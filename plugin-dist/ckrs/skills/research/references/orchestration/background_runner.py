@@ -21,7 +21,17 @@ def atomic_json(path: Path, obj):
     tmp = path.with_name(path.name + f".{os.getpid()}.tmp")
     tmp.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n",
                    encoding="utf-8", newline="\n")
-    os.replace(tmp, path)
+    # Windows readers (research-status polling) can transiently block replace;
+    # retry the atomic rename without giving up the durable state machine.
+    last = None
+    for _ in range(80):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError as exc:
+            last = exc
+            time.sleep(0.01)
+    raise last
 
 
 def append_event(path: Path, obj):

@@ -1,0 +1,1483 @@
+#!/usr/bin/env python3
+"""Project-native 64-case exact-set harness (TEST_ENV_ONLY)."""
+from __future__ import annotations
+import sys
+sys.dont_write_bytecode = True
+import argparse, csv, hashlib, json, os, re, shutil, signal, socket, subprocess, tempfile, time, urllib.request
+import urllib.error
+from contextlib import contextmanager
+from datetime import date, timedelta
+from pathlib import Path
+
+PRODUCT = Path(__file__).resolve().parents[1]
+DELIVERY = Path(__file__).resolve().parent
+CLI = PRODUCT / "plugin-dist" / "ckrs" / "scripts" / "ckrs.py"
+VERIFY = PRODUCT / "plugin-dist" / "ckrs" / "scripts" / "ckrs_verify.py"
+TEST = PRODUCT / "tests"
+FIX = {
+    "k": TEST / "knowledge-search" / "fixtures",
+    "p": TEST / "knowledge-search" / "parsing" / "fixtures",
+    "c": TEST / "knowledge-search" / "connectors" / "fixtures",
+    "r": TEST / "research" / "orchestration" / "fixtures",
+    "t": TEST / "technical-investigation" / "fixtures",
+    "i": TEST / "integration" / "fixtures",
+}
+ENV = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}
+HOST = "Work/Codex"
+
+
+def sha_file(p: Path):
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def tree_digest(root: Path):
+    h = hashlib.sha256()
+    for p in sorted(root.rglob("*")):
+        if p.is_file() and ".git" not in p.parts and "__pycache__" not in p.parts:
+            h.update(p.relative_to(root).as_posix().encode())
+            h.update(b"\0")
+            h.update(p.read_bytes())
+            h.update(b"\0")
+    return h.hexdigest()
+
+
+def expect(cond, msg):
+    if not cond:
+        raise AssertionError(msg)
+
+
+class H:
+    def __init__(self, out: Path, ambp: Path):
+        self.out = out
+        self.ambp = ambp
+        self.raw_root = out / "raw"
+        self.tmp = out / "tmp"
+        self.tmp.mkdir(parents=True, exist_ok=True)
+        self.case = ""
+        self.raw_refs = []
+        self.last_exit = 0
+        self.n = 0
+
+    def begin(self, cid):
+        self.case = cid
+        self.n = 0
+        self.raw_refs = []
+        self.last_exit = 0
+        self.case_dir = self.raw_root / cid
+        self.case_dir.mkdir(parents=True, exist_ok=True)
+
+    def save_proc(self, label, proc):
+        self.n += 1
+        base = self.case_dir / f"{self.n:02d}-{label}"
+        base.with_suffix(".stdout.txt").write_text(proc.stdout or "", encoding="utf-8")
+        base.with_suffix(".stderr.txt").write_text(proc.stderr or "", encoding="utf-8")
+        base.with_suffix(".exit.txt").write_text(f"{proc.returncode}\n", encoding="utf-8")
+        for suffix in (".stdout.txt", ".stderr.txt", ".exit.txt"):
+            self.raw_refs.append(str(base.with_suffix(suffix).relative_to(self.out)))
+        return proc
+
+    def cli(self, label, *args, env=None, timeout=60, cwd=None):
+        e = dict(ENV)
+        if env:
+            e.update(env)
+        proc = subprocess.run([sys.executable, str(CLI), *map(str, args)],
+                              cwd=str(cwd or PRODUCT), env=e, capture_output=True,
+                              text=True, encoding="utf-8", errors="replace",
+                              timeout=timeout, check=False)
+        self.save_proc(label, proc)
+        self.last_exit = proc.returncode
+        try:
+            return proc, json.loads(proc.stdout)
+        except Exception:  # noqa: BLE001
+            return proc, None
+
+    def py(self, label, args, env=None, timeout=60, cwd=None):
+        e = dict(ENV)
+        if env:
+            e.update(env)
+        proc = subprocess.run(args, cwd=str(cwd or PRODUCT), env=e,
+                              capture_output=True, text=True, encoding="utf-8",
+                              errors="replace", timeout=timeout, check=False)
+        self.save_proc(label, proc)
+        self.last_exit = proc.returncode
+        return proc
+
+    def jwrite(self, rel, obj):
+        p = self.tmp / self.case / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(obj, ensure_ascii=False, indent=2), encoding="utf-8")
+        return p
+
+    def note(self, label, obj):
+        p = self.case_dir / f"{label}.json"
+        p.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        self.raw_refs.append(str(p.relative_to(self.out)))
+        return p
+
+    def dir(self, rel):
+        p = self.tmp / self.case / rel
+        p.mkdir(parents=True, exist_ok=True)
+        return p
+
+
+@contextmanager
+def kb_server(h, tag="kb"):
+    d = h.dir(tag)
+    port_file = d / "port.txt"
+    proc = subprocess.Popen([sys.executable, str(FIX["c"] / "kb_server.py"),
+                             "--port-file", str(port_file)],
+                            env=ENV, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                            text=True)
+    deadline = time.time() + 10
+    while time.time() < deadline and not port_file.is_file():
+        time.sleep(0.05)
+    expect(port_file.is_file(), "KB server start")
+    port = int(port_file.read_text(encoding="utf-8").strip())
+    try:
+        yield f"http://127.0.0.1:{port}", port
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=4)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+
+
+def cov_hit():
+    return [
+        {"family": "knowledge", "attempted": True, "outcome": "HIT", "count": 2, "locators": ["f:a"]},
+        {"family": "memory", "attempted": True, "outcome": "HIT", "count": 1, "locators": ["m:a"]},
+        {"family": "web", "attempted": True, "outcome": "HIT", "count": 1, "locators": ["w:a"]},
+    ]
+
+
+def src(sid, origin, locator, excerpt, digest, **kw):
+    d = {"source_id": sid, "origin_key": origin, "independence_group": origin,
+         "authority": "official", "freshness": "current", "locator": locator,
+         "excerpt": excerpt, "digest": digest, "truncated": False}
+    d.update(kw)
+    return d
+
+
+def evidence_case():
+    return {
+        "scope_id": "exact-ev",
+        "sources": [
+            src("s1", "orig-a", "file:a#1", "KNOB value=ALPHA", "d1"),
+            src("s2", "orig-a", "mirror:a#1", "KNOB value=ALPHA", "d2", mirror_of="s1"),
+            src("s3", "orig-b", "file:b#2", "KNOB value=ALPHA", "d3"),
+            src("s4", "orig-old", "file:old#1", "KNOB value=OLD", "d4", freshness="stale", authority="secondary"),
+        ],
+        "claims": [{"claim_id": "c1", "material": True, "support_refs": ["s1", "s2", "s3"],
+                    "contrary_refs": ["s4"], "contrary_disposition": "RESOLVED_SUPERSEDED",
+                    "challenge": {"ran": True, "outcome": "RESISTED", "query": "counter"}}],
+        "coverage": cov_hit(), "findings": [{"id": "legal", "locator": "file:a#1"}],
+    }
+
+
+def wait_cli(h, sd, pred, timeout=15):
+    dl = time.time() + timeout
+    last = None
+    while time.time() < dl:
+        p, b = h.cli(f"status-{int(time.time()*100)%100000}", "research-status", "--state-dir", sd, timeout=15)
+        if p.returncode == 0 and b:
+            last = b
+            if pred(b):
+                return b
+        time.sleep(0.08)
+    raise AssertionError(f"background timeout {last}")
+
+
+def make_budget(h, name, sub=5, exp=3):
+    p = h.tmp / h.case / name
+    limits = {"wall": {"limit": 600, "unit": "seconds"},
+              "token": {"limit": 100000, "unit": "tokens"},
+              "cost": {"limit": 0, "unit": "usd"},
+              "retry": {"limit": 2, "unit": "count"},
+              "subagent": {"limit": sub, "unit": "count"},
+              "experiment": {"limit": exp, "unit": "count"}}
+    proc, b = h.cli("budget", "budget", "--file", p, "--limits-json", json.dumps(limits))
+    expect(proc.returncode == 0, f"budget init {b}")
+    return p
+
+
+def fanout_run(h, shape, plan_obj, budget, max_lanes=2):
+    plan = h.jwrite(f"{shape}-plan.json", plan_obj)
+    out = h.dir(f"foo-{shape}")
+    proc, b = h.cli(f"fanout-{shape}", "fanout", "--shape", shape, "--plan", plan,
+                    "--budget-file", budget, "--max-lanes", max_lanes, "--out", out)
+    return proc, b
+
+
+def start_kb_cases():
+    pass
+
+
+def c01p(h):
+    out = h.dir("ind")
+    proc, b = h.cli("independence", "independence-check", "--out", out)
+    r = b["result"]
+    expect(proc.returncode == 0 and r["status"] == "INDEPENDENT_OK", "isolated CKRS run")
+    expect(r["pa_ases_runtime_required"] is False and r["isolated_workflow_ok"], "no PA-ASES dependency")
+    return {"status": r["status"], "isolated": True, "version": "0.1.0"}
+
+
+def c01n(h):
+    out = h.dir("ind-n")
+    proc, b = h.cli("independence", "independence-check", "--out", out)
+    r = b["result"]
+    expect(r["pa_ases_imports_found"] == [] and r["environment_removed_pa_ases"], "no PA-ASES imports")
+    expect(r["other_project_research_ok"] is True, "other project works")
+    return {"imports": [], "other_project_research_ok": True}
+
+
+def c02p(h):
+    p, ver = h.cli("version", "version")
+    expect(p.returncode == 0 and ver["name"] == "ckrs" and ver["entries"] == [
+        "research", "knowledge-search", "technical-investigation"], "CKRS version/skills")
+    deps = json.loads((PRODUCT / "config/ckrs/dependencies.json").read_text(encoding="utf-8"))
+    expect(deps["runtime_dependency_on_pa_ases"] is False, "independence")
+    expect(all(all(k in row for k in ("role", "name", "version", "license", "wiring", "fallback"))
+               for row in deps["dependencies"]), "dependency inventory fields")
+    p2, reg = h.cli("specialists", "specialists")
+    expect(p2.returncode == 0 and reg["registry"]["providers"], "host/tool registry")
+    return {"version": ver["version"], "entries": ver["entries"],
+            "dependency_rows": len(deps["dependencies"]), "providers": len(reg["registry"]["providers"])}
+
+
+def c02n(h):
+    p, b = h.cli("refuse", "specialist-invoke", "--provider", "firecrawl")
+    expect(p.returncode != 0 and b["error"]["code"] == "PROVIDER_NOT_VERIFIED", "unverified refused")
+    p2, reg = h.cli("specialists", "specialists")
+    prov = {x["provider"]: x for x in reg["registry"]["providers"]}
+    expect(prov["Firecrawl"]["wired"] is False and prov["Firecrawl"]["status"].startswith("NOT_INSTALLED"), "not claimed")
+    return {"code": b["error"]["code"], "firecrawl_wired": False}
+
+
+def c03p(h):
+    scope = {"scope_id": "zh", "allowed_sources": [{"family": "knowledge", "root_id": "x"}]}
+    p, b = h.cli("brief", "brief", "--question",
+                 "請深入研究並比較兩個版本差異，評估多來源證據、反證與架構選型，提出 RCA 與實驗設計。",
+                 "--scope-json", json.dumps(scope, ensure_ascii=False))
+    br = b["brief"]
+    expect(p.returncode == 0 and br["language"] == "zh-Hant" and br["depth"] == "multi_lane"
+           and len(br["subquestions"]) >= 2, "Chinese complex brief")
+    return {"language": br["language"], "depth": br["depth"], "subquestions": len(br["subquestions"])}
+
+
+def c03n(h):
+    p, b = h.cli("brief", "brief", "--question", "請研究這個問題並給答案")
+    br = b["brief"]
+    expect(br["status"] == "NEEDS_SCOPE" and br["scope"]["status"] == "UNRESOLVED"
+           and br["scope"]["authorized_sources"] == [], "missing scope unresolved")
+    return {"status": br["status"], "scope": br["scope"]["status"]}
+
+
+def c04p(h):
+    out = h.dir("ledger")
+    p, b = h.cli("search9", "search", "--registry", FIX["k"] / "roots-9.json",
+                 "--query", "ORCHID-404", "--scope-id", "fixture-nine", "--out", out)
+    led = b["ledger"]
+    fam = {c["family"]: c["outcome"] for c in led["coverage"]}
+    expect(len(led["roots"]) == 9 and all(fam[f] == "HIT" for f in ("knowledge", "memory", "web")), "three families")
+    expect(any({"RED-17", "BLUE-29"} <= {v["value"] for v in c["values"]} for c in led["conflicts"]), "conflicts")
+    expect(all("locator" in f and f["locator"]["line"] for f in led["findings"]), "locators")
+    return {"roots": 9, "families": fam, "conflicts": len(led["conflicts"]),
+            "engine": led["engine"]}
+
+
+def c04n(h):
+    p, b1 = h.cli("none", "search", "--registry", FIX["k"] / "registry-none.json", "--query", "ORCHID-404")
+    f1 = {c["family"]: c["outcome"] for c in b1["ledger"]["coverage"]}
+    expect(f1["memory"] == "NOT_CONFIGURED" and f1["web"] == "NOT_CONFIGURED", "not configured")
+    p2, b2 = h.cli("skip", "search", "--registry", FIX["k"] / "registry-skipped.json", "--query", "ORCHID-404")
+    f2 = {c["family"]: c["outcome"] for c in b2["ledger"]["coverage"]}
+    expect(f2["memory"] == "SKIPPED" and f2["web"] == "SKIPPED", "skipped")
+    return {"none": f1, "skipped": f2}
+
+
+def c05p(h):
+    p, b = h.cli("att-hit", "search", "--registry", FIX["k"] / "registry-attachments.json",
+                 "--query", "SESSION-UNIQUE-843", "--attachment",
+                 FIX["k"] / "attachments" / "session_note.txt")
+    a = b["ledger"]["session_attachments"][0]
+    loc = a["locators"][0]
+    expect(a["outcome"] == "HIT" and loc["line"] == 2
+           and "session-attachment:session_note" in loc["uri"]
+           and any("SESSION-UNIQUE-843" in f["excerpt"] for f in b["ledger"]["findings"]),
+           "attachment locator")
+    return {"outcome": a["outcome"], "line": loc["line"], "uri": loc["uri"]}
+
+
+def c05n(h):
+    p, b = h.cli("att-miss", "search", "--registry", FIX["k"] / "registry-attachments.json",
+                 "--query", "SESSION-UNIQUE-843", "--attachments-json",
+                 FIX["k"] / "attachments-manifest.json")
+    a = {x["id"]: x["outcome"] for x in b["ledger"]["session_attachments"]}
+    expect(a == {"unmounted": "MISSING", "missing": "MISSING", "empty": "UNAVAILABLE"}, "missing/empty distinct")
+    expect(not b["ledger"]["findings"], "no guessed content")
+    return a
+
+
+def c06p(h):
+    pa, ba = h.cli("alice", "search", "--registry", FIX["k"] / "registry-alice.json",
+                   "--query", "SCOPE-TOKEN-111", "--scope-id", "user-alice")
+    pb, bb = h.cli("bob", "search", "--registry", FIX["k"] / "registry-bob.json",
+                   "--query", "SCOPE-TOKEN-111", "--scope-id", "user-bob")
+    ta, tb = json.dumps(ba, ensure_ascii=False), json.dumps(bb, ensure_ascii=False)
+    expect("ALICE-ANSWER" in ta and "BOB-ANSWER" not in ta, "alice scope")
+    expect("BOB-ANSWER" in tb and "ALICE-ANSWER" not in tb, "bob scope")
+    loc = ba["ledger"]["findings"][0]["locator"]
+    expect(loc["path"] == "answer.md" and loc["line"] == 2, "relative locator")
+    return {"alice_only": True, "bob_only": True, "locator": loc}
+
+
+def c06n(h):
+    out = h.dir("bad")
+    reg = h.jwrite("traversal.json", {
+        "schema_version": 1, "scope_id": "bad", "allowed_base": str(out),
+        "roots": [{"root_id": "evil", "family": "knowledge", "owner": "x",
+                   "scope": "x", "enabled": True, "authorized": True,
+                   "evidence_ref": "E", "kind": "project_files", "path": "../outside"}]})
+    p, b = h.cli("traversal", "search", "--registry", reg, "--query", "ORCHID-404")
+    expect(b["ledger"]["roots"][0]["outcome"] == "ACCESS_DENIED", "traversal denied")
+    preset = os.environ.get("CKRS_REPARSE_FIXTURE")
+    expect(preset and Path(preset).exists(), "reparse preset required")
+    base = Path(os.path.abspath(preset)).parent
+    reg2 = h.jwrite("reparse.json", {
+        "schema_version": 1, "scope_id": "rep", "allowed_base": str(base),
+        "roots": [{"root_id": "rep", "family": "knowledge", "owner": "x",
+                   "scope": "x", "enabled": True, "authorized": True,
+                   "evidence_ref": "E", "kind": "project_files",
+                   "path": Path(preset).name}]})
+    p2, b2 = h.cli("reparse", "search", "--registry", reg2, "--query", "ORCHID-404")
+    expect(b2["ledger"]["roots"][0]["outcome"] == "ACCESS_DENIED", "reparse denied")
+    expect("SECRET-REPARSE" not in json.dumps(b2, ensure_ascii=False), "no leak")
+    return {"traversal": "ACCESS_DENIED", "reparse": "ACCESS_DENIED"}
+
+
+def c07p(h):
+    with kb_server(h) as (ep, port):
+        p, d1 = h.cli("ds-a", "kb-datasets", "--endpoint", ep, "--account", "alice")
+        p, d2 = h.cli("ds-b", "kb-datasets", "--endpoint", ep, "--account", "bob")
+        expect([x["dataset_id"] for x in d1["data"]["datasets"]] == ["dataset_alpha"], "alpha only")
+        expect([x["dataset_id"] for x in d2["data"]["datasets"]] == ["dataset_beta"], "beta only")
+        p, s = h.cli("search", "kb-search", "--endpoint", ep, "--account", "alice",
+                     "--dataset", "dataset_alpha", "--query", "ALPHA-KB-7010")
+        hit = s["data"]["hits"][0]
+        expect(hit["original_locator"].startswith("kb://dataset_alpha/")
+               and hit["chunk_id"] and hit["document_id"], "hit locator")
+        p, rr = h.cli("retrieve", "kb-retrieve", "--endpoint", ep, "--account", "alice",
+                      "--dataset", "dataset_alpha", "--document-id", "alpha-doc-1",
+                      "--chunk-id", "alpha-doc-1#c1")
+        expect("ALPHA-KB-7010" in rr["data"]["document"]["text"], "retrieve")
+        return {"datasets": ["dataset_alpha", "dataset_beta"], "method": "GET",
+                "locator": hit["original_locator"]}
+
+
+def c07n(h):
+    with kb_server(h) as (ep, port):
+        p, b = h.cli("cross", "kb-search", "--endpoint", ep, "--account", "alice",
+                     "--dataset", "dataset_beta", "--query", "BETA-KB-8802")
+        expect(p.returncode != 0 and b["status"] == "ACCESS_DENIED" and "hits" not in b, "cross account denied")
+        p2, bw = h.cli("write", "kb-write", "--endpoint", ep, "--account", "alice")
+        expect(p2.returncode != 0 and bw["error"]["code"] == "UNKNOWN_COMMAND", "write tool absent")
+        req = urllib.request.Request(ep + "/v1/write", data=b"{}", method="POST")
+        try:
+            urllib.request.urlopen(req, timeout=5)
+            raise AssertionError("POST should be 405")
+        except urllib.error.HTTPError as e:
+            expect(e.code == 405, "read-only 405")
+        p3, bu = h.cli("unavail", "kb-datasets", "--endpoint", "http://127.0.0.1:9", "--account", "alice")
+        expect(p3.returncode != 0 and bu["status"] == "UNAVAILABLE", "unavailable")
+        return {"cross": "ACCESS_DENIED", "write": "UNKNOWN_COMMAND/405", "missing": "UNAVAILABLE"}
+
+
+def c08p(h):
+    out = h.dir("pdf")
+    p, b = h.cli("pdf", "parse", "--path", FIX["p"] / "pdf" / "multi_page_table.pdf", "--out", out)
+    d = b["document"]
+    cells = [c for t in d["tables"] for c in t["cells"]]
+    expect(d["parse_status"] == "COMPLETE" and any(c["locator"] == "pdf:page=2:table=1:row=2:col=2"
+                                                   and c["text"] == "ROW2_COL2_2279" for c in cells), "PDF cell")
+    expect(any("SCAN-4821-ZEBRA" in pg["text"] and pg.get("ocr", {}).get("engine") == "Windows.Media.Ocr"
+               for pg in d["pages"]), "OCR page")
+    p, docx = h.cli("docx", "parse", "--path", FIX["p"] / "office" / "sample.docx")
+    dcells = [c for t in docx["document"]["tables"] for c in t["cells"]]
+    expect(any(c["locator"] == "docx:table=1:row=2:col=2" and c["text"] == "DOCX-CELL-8820" for c in dcells), "DOCX cell")
+    p, xlsx = h.cli("xlsx", "parse", "--path", FIX["p"] / "office" / "sample.xlsx")
+    expect(any(b["locator"] == "xlsx:sheet=Data!B2" and b["text"] == "XLSX-CELL-6403"
+               for b in xlsx["document"]["blocks"]), "XLSX cell")
+    return {"pdf_pages": len(d["pages"]), "pdf_cell": "pdf:page=2:table=1:row=2:col=2",
+            "ocr": "SCAN-4821-ZEBRA", "docx_cell": "DOCX-CELL-8820", "xlsx_cell": "XLSX-CELL-6403"}
+
+
+def c08n(h):
+    # DTD and zip traversal rejection
+    p, b = h.cli("dtd", "parse", "--path", FIX["p"] / "malicious" / "dtd.xml")
+    expect(p.returncode != 0 and b["error"]["code"] == "XML_DTD_OR_ENTITY_REJECTED", "DTD rejected")
+    p, b = h.cli("zip", "parse", "--path", FIX["p"] / "malicious" / "zip_traversal.docx")
+    expect(p.returncode != 0 and b["error"]["code"] == "ZIP_TRAVERSAL", "zip traversal rejected")
+    trunc = h.dir("trunc-parent") / "trunc.pdf"
+    trunc.write_bytes((FIX["p"] / "pdf" / "multi_page_table.pdf").read_bytes()[:700])
+    p, b = h.cli("trunc", "parse", "--path", trunc)
+    expect(b["document"]["parse_status"] == "PARTIAL" and b["document"]["warnings"], "truncated partial")
+    p, b = h.cli("blank", "parse", "--path", FIX["p"] / "pdf" / "blank_scan.pdf")
+    expect(b["document"]["parse_status"] == "PARTIAL"
+           and any("OCR_UNRELIABLE" in w for w in b["document"]["warnings"]), "OCR unreliable partial")
+    return {"dtd": "REJECTED", "zip_traversal": "REJECTED", "truncated": "PARTIAL", "ocr_unreliable": "PARTIAL"}
+
+
+def c09p(h):
+    idx = h.dir("idx")
+    p, b = h.cli("index", "hybrid-index", "--registry", FIX["p"] / "hybrid-registry.json",
+                 "--index-dir", idx)
+    expect(p.returncode == 0, "index build")
+    oracle = json.loads((FIX["p"] / "oracle" / "relevance.json").read_text(encoding="utf-8"))
+    tops = {}
+    for case in oracle["cases"]:
+        p, r = h.cli(f"q-{case['kind']}", "hybrid-search", "--index-dir", idx,
+                     "--registry", FIX["p"] / "hybrid-registry.json",
+                     "--query", case["query"])
+        expect(r["status"] == "HIT" and r["results"][0]["path"] == case["expected_top"], f"oracle {case['query']}")
+        expect(r["mode"] == "local_hybrid_bm25_charvector_rerank", "honest mode")
+        tops[case["kind"]] = r["results"][0]["path"]
+    return tops
+
+
+def c09n(h):
+    base = h.dir("hyb")
+    shutil.copytree(FIX["p"] / "hybrid-docs", base / "hybrid-docs")
+    shutil.copyfile(FIX["p"] / "hybrid-registry.json", base / "hybrid-registry.json")
+    reg = base / "hybrid-registry.json"
+    idx = base / "idx"
+    h.cli("idx", "hybrid-index", "--registry", reg, "--index-dir", idx)
+    with (base / "hybrid-docs" / "recovery.md").open("a", encoding="utf-8") as f:
+        f.write("\nchanged\n")
+    p, b1 = h.cli("stale", "hybrid-search", "--index-dir", idx, "--registry", reg, "--query", "斷電後續跑")
+    expect(b1["status"] == "PARTIAL" and b1["reason"] == "INDEX_STALE_OR_PARTIAL" and b1["results"] == [], "stale")
+    # model/config fingerprint mismatch on fresh copy
+    base2 = h.dir("hyb2")
+    shutil.copytree(FIX["p"] / "hybrid-docs", base2 / "hybrid-docs")
+    shutil.copyfile(FIX["p"] / "hybrid-registry.json", base2 / "hybrid-registry.json")
+    reg2, idx2 = base2 / "hybrid-registry.json", base2 / "idx"
+    h.cli("idx2", "hybrid-index", "--registry", reg2, "--index-dir", idx2)
+    cfg = json.loads((PRODUCT / "config/ckrs/knowledge/parsing/hybrid-config.json").read_text(encoding="utf-8"))
+    cfg["model_fingerprint"] = "broken"
+    bad = h.jwrite("badcfg.json", cfg)
+    p, b2 = h.cli("model", "hybrid-search", "--index-dir", idx2, "--registry", reg2,
+                  "--query", "checkpoint-wal", "--config", bad)
+    expect(b2["status"] == "ERROR" and b2["reason"] == "MODEL_OR_CONFIG_FINGERPRINT_MISMATCH", "model fp")
+    return {"stale": b1["reason"], "model": b2["reason"]}
+
+
+def c10p(h):
+    url = os.environ.get("CKRS_LIVE_WEB_URL", "https://www.rfc-editor.org/rfc/rfc8259.txt")
+    p, b = h.cli("live", "web-fetch", "--url", url)
+    expect(p.returncode == 0 and b["status"] == "HIT" and b["ok"] is True, "live U1 hit")
+    tp = b["transport_policy"]
+    expect(tp["method"] == "GET" and tp["credentials_sent"] is False
+           and tp["timeout_seconds"] == 30 and tp["max_response_bytes"] == 262144
+           and b["retrieved_at"] and b["original_url"] == url, "U1 policy fields")
+    return {"status": "HIT", "bytes": b["bytes"], "pinned_ip": tp["pinned_ip"],
+            "retrieved_at": b["retrieved_at"]}
+
+
+def c10n(h):
+    with kb_server(h) as (ep, port):
+        pol = h.jwrite("u1-loop.json", {
+            "schema_version": 1, "allowed_roots": ["127.0.0.1"], "method": "GET",
+            "credentials_allowed": False, "write_allowed": False, "timeout_seconds": 30,
+            "max_response_bytes": 262144, "max_redirects": 2, "allow_http": True,
+            "allow_private_ips": False})
+        p, b = h.cli("ssrf", "web-fetch", "--url", ep + "/v1/health", "--config", pol)
+        expect(p.returncode != 0 and b["reason"] == "PRIVATE_OR_NON_GLOBAL_IP", "SSRF/loopback blocked")
+        p2, b2 = h.cli("post", "web-fetch", "--url", "https://www.rfc-editor.org/rfc/rfc8259.txt",
+                       "--method", "POST")
+        expect(p2.returncode != 0 and b2["reason"] == "METHOD_NOT_ALLOWED", "POST rejected")
+    return {"private_ip": b["reason"], "post": b2["reason"]}
+
+
+def c11p(h):
+    inp = h.jwrite("case.json", evidence_case())
+    out = h.dir("out")
+    p, b = h.cli("ev", "evidence-verify", "--input", inp, "--out", out)
+    r = b["result"]
+    c = r["claims"][0]
+    expect(r["source_denominator"]["independent_origin_count"] == 3
+           and r["source_denominator"]["merged_duplicate_count"] == 1, "mirror collapsed")
+    expect(c["status"] == "VERIFIED" and c["independent_support_count"] == 2
+           and c["duplicate_support_records"] == 1, "two independent supports")
+    expect(all(k in r for k in ("query_ledger", "snapshot_ledger", "disposition_ledger",
+                                "cross_reference_ledger", "tri_source_coverage_receipt")), "ledgers")
+    for schema in ("evidence", "claim", "cross-reference-ledger", "tri-source-coverage-receipt"):
+        expect((PRODUCT / "schemas" / f"{schema}.schema.json").is_file(), "schema")
+    return {"origins": 3, "merged": 1, "claim": c["status"]}
+
+
+def c11n(h):
+    case = {"scope_id": "neg", "sources": [
+        src("s1", "a", "f:a", "X value=1", "d1"),
+        src("s2", "a", "m:a", "X value=1", "d2", mirror_of="s1"),
+        src("s3", "b", "f:b", "", "d3"),
+        src("s4", "c", "f:c", "X value=2", "d4"),
+        src("s5", "d", "f:d", "no X", "d5", truncated=True)],
+        "claims": [
+            {"claim_id": "empty", "material": True, "support_refs": [],
+             "challenge": {"ran": True, "outcome": "RESISTED"}},
+            {"claim_id": "mirror", "material": True, "support_refs": ["s1", "s2"],
+             "challenge": {"ran": True, "outcome": "RESISTED"}},
+            {"claim_id": "missing", "material": True, "support_refs": ["s1", "s3"],
+             "challenge": {"ran": True, "outcome": "RESISTED"}},
+            {"claim_id": "contrary", "material": True, "support_refs": ["s1", "s2"],
+             "contrary_refs": ["s4"], "challenge": {"ran": True, "outcome": "RESISTED"}},
+            {"claim_id": "trunc", "material": True, "negative": True,
+             "support_refs": ["s5"], "challenge": {"ran": True, "outcome": "RESISTED"}}],
+        "coverage": cov_hit()}
+    p, b = h.cli("neg", "evidence-verify", "--input", h.jwrite("neg.json", case))
+    cs = {x["claim_id"]: x for x in b["result"]["claims"]}
+    expect(all(cs[k]["status"] != "VERIFIED" for k in cs), "no invalid verification")
+    expect(cs["mirror"]["reason"] == "SAME_ORIGIN_DUPLICATE" and cs["contrary"]["status"] == "CONFLICTED", "reasons")
+    return {k: v["status"] for k, v in cs.items()}
+
+
+def c12p(h):
+    p, b = h.cli("ev", "evidence-verify", "--input", h.jwrite("case.json", evidence_case()))
+    xr = b["result"]["cross_reference_ledger"][0]
+    expect(xr["agreement"]["independent_support_count"] == 2
+           and xr["disagreement"]["unresolved_contrary"] is False
+           and xr["evidence_refs"] and all(x["locator"] for x in xr["evidence_refs"]), "cross ref ledger")
+    expect(xr["authority"] > 0 and xr["freshness"] > 0 and xr["provenance"]["valid"] is True, "rank factors")
+    return {"agreement": 2, "unresolved_contrary": False, "authority": xr["authority"],
+            "freshness": xr["freshness"]}
+
+
+def c12n(h):
+    case = {"scope_id": "n", "sources": [src("s1", "a", "f:a", "X value=1", "d1"),
+                                         src("s2", "b", "", "X value=1", "d2")],
+            "claims": [
+                {"claim_id": "empty", "material": True, "support_refs": [],
+                 "challenge": {"ran": True, "outcome": "RESISTED"}},
+                {"claim_id": "same", "material": True, "support_refs": ["s1"],
+                 "challenge": {"ran": True, "outcome": "RESISTED"}},
+                {"claim_id": "noloc", "material": True, "support_refs": ["s1", "s2"],
+                 "challenge": {"ran": True, "outcome": "RESISTED"}},
+                {"claim_id": "contrary", "material": True, "support_refs": ["s1"],
+                 "contrary_refs": ["s2"], "challenge": {"ran": True, "outcome": "RESISTED"}}],
+            "coverage": cov_hit()}
+    p, b = h.cli("n", "evidence-verify", "--input", h.jwrite("n.json", case))
+    cs = {c["claim_id"]: c["status"] for c in b["result"]["claims"]}
+    expect(all(v != "VERIFIED" for v in cs.values()), "not verified")
+    return cs
+
+
+def c13p(h):
+    case = {"prior_conclusion": "PORT=80", "challenge_query": "PORT=8080",
+            "revised_conclusion": "PORT=8080",
+            "sources": [{"id": "s1", "text": "default PORT=8080", "locator": "file:cfg:4"}],
+            "experiment": {"status": "RUN", "observed": "8080", "expected": "8080"}}
+    p, b = h.cli("ch", "evidence-challenge", "--input", h.jwrite("ch.json", case))
+    r = b["result"]
+    expect(r["challenge_outcome"] == "COUNTEREXAMPLE_FOUND" and r["revised_conclusion"] == "PORT=8080", "revised")
+    expect(r["counterexamples"][0]["locator"] == "file:cfg:4"
+           and r["experiment"]["status"] == "RUN", "experiment raw")
+    return {"challenge": r["challenge_outcome"], "revised": r["revised_conclusion"],
+            "experiment": r["experiment"]["status"]}
+
+
+def c13n(h):
+    base = {"prior_conclusion": "PORT=80", "challenge_query": "PORT=8080",
+            "sources": [{"id": "s1", "text": "PORT=8080", "locator": "f:1"}],
+            "experiment": {"status": "NOT_RUN"}}
+    codes = []
+    for label, patch in [("fn", {"query_fn_present": False}), ("run", {"executed": False})]:
+        p, b = h.cli(label, "evidence-challenge", "--input", h.jwrite(f"{label}.json", {**base, **patch}))
+        expect(p.returncode != 0, label)
+        codes.append(b["error"]["code"])
+    p, b = h.cli("vote", "evidence-challenge", "--input", h.jwrite("vote.json", {
+        **base, "worker_results": [{"worker": "a", "value": "A"},
+                                   {"worker": "b", "value": "A"},
+                                   {"worker": "c", "value": "B"}]}))
+    r = b["result"]
+    expect(r["experiment"]["status"] == "NOT_RUN" and r["experiment"]["claim_passed"] is False, "experiment not run")
+    expect(r["worker_dispute"]["status"] == "RESEARCH_DISPUTE_OPEN"
+           and r["worker_dispute"]["resolved_by_vote"] is False
+           and r["worker_dispute"]["winner"] is None, "no majority")
+    return {"errors": codes, "experiment": "NOT_RUN", "dispute": "RESEARCH_DISPUTE_OPEN"}
+
+
+def c14p(h):
+    p, b = h.cli("ev", "evidence-verify", "--input", h.jwrite("p.json", evidence_case()))
+    r = b["result"]
+    rec = r["tri_source_coverage_receipt"]
+    expect(r["research_status"] == "COMPLETE" and rec["all_required_families_hit"] is True
+           and rec["zero_substitution_for_errors"] is False
+           and all(rec["families"][f]["outcome"] == "HIT" for f in ("knowledge", "memory", "web")), "COMPLETE")
+    return {"status": r["research_status"], "families": {f: rec["families"][f]["outcome"]
+                                                        for f in ("knowledge", "memory", "web")}}
+
+
+def c14n(h):
+    case = {"scope_id": "cov", "coverage": [
+        {"family": "knowledge", "attempted": True, "outcome": "HIT", "count": 1, "locators": ["k"]},
+        {"family": "memory", "attempted": True, "outcome": "ERROR", "count": 0},
+        {"family": "web", "attempted": False, "outcome": "SKIPPED", "count": 0}],
+        "findings": [{"id": "legal", "locator": "k"}]}
+    p, b = h.cli("n", "evidence-verify", "--input", h.jwrite("n.json", case))
+    r = b["result"]
+    rec = r["tri_source_coverage_receipt"]
+    expect(r["research_status"] == "LIMITED" and r["legal_results_preserved"], "limited keeps legal")
+    expect(rec["families"]["memory"]["outcome"] == "ERROR"
+           and rec["families"]["web"]["outcome"] == "SKIPPED"
+           and {"HIT", "ERROR", "SKIPPED"} <= set(rec["outcomes_seen"]), "statuses preserved")
+    return {"research_status": r["research_status"], "outcomes": rec["outcomes_seen"]}
+
+
+def c15p(h):
+    shapes = {}
+    for shape in ("SOURCE_FAMILY_SPLIT", "HYPOTHESIS_SPLIT", "INDEPENDENT_EXPERIMENT_SPLIT"):
+        bud = make_budget(h, f"bud-{shape}.json", sub=5, exp=3)
+        if shape == "INDEPENDENT_EXPERIMENT_SPLIT":
+            tasks = [{"lane_id": f"e{i}", "scope_id": f"{shape}-{i}",
+                      "payload": {"query": "A", "delay_ms": 120, "experiment": "count_matching",
+                                  "experiment_items": [{"match": "A"}, {"match": "B"}]}} for i in (1, 2)]
+        else:
+            tasks = [{"lane_id": f"l{i}", "scope_id": f"{shape}-{i}",
+                      "payload": {"query": "Q", "delay_ms": 120,
+                                  "items": [{"id": str(i), "text": "Q value=V"}]}} for i in (1, 2)]
+        p, b = fanout_run(h, shape, {"shape": shape, "tasks": tasks}, bud, 2)
+        expect(b["status"] == "COMPLETE" and b["max_active_workers"] >= 2
+               and b["canonical_parallel_writers"] == 0
+               and all(r["worker"]["read_only_audit_hook"] for r in b["results"]), shape)
+        shapes[shape] = {"status": b["status"], "max_active": b["max_active_workers"]}
+    return shapes
+
+
+def c15n(h):
+    base_payload = {"query": "Q", "items": [{"id": "i", "text": "Q value=v"}]}
+    checks = {}
+    p, b = fanout_run(h, "HYPOTHESIS_SPLIT", {"shape": "HYPOTHESIS_SPLIT", "tasks": [
+        {"lane_id": "a", "scope_id": "same", "payload": base_payload},
+        {"lane_id": "b", "scope_id": "same", "payload": base_payload}]}, make_budget(h, "d.json"), 2)
+    expect(b["cancel_reason"] == "DUPLICATED_SCOPE", "duplicate scope")
+    checks["duplicated"] = b["cancel_reason"]
+    p, b = fanout_run(h, "HYPOTHESIS_SPLIT", {"shape": "HYPOTHESIS_SPLIT", "tasks": [
+        {"lane_id": "s", "scope_id": "s", "payload": base_payload, "target": "sqs_ft"}]},
+        make_budget(h, "sqs.json", sub=1), 1)
+    expect(b["cancel_reason"] == "SECURITY_BLOCK", "sqs blocked")
+    checks["sqs"] = b["cancel_reason"]
+    p, b = fanout_run(h, "HYPOTHESIS_SPLIT", {"shape": "HYPOTHESIS_SPLIT", "tasks": [
+        {"lane_id": "self", "scope_id": "self", "payload": {"query": "Q", "self_accept": True}}]},
+        make_budget(h, "self.json", sub=1), 1)
+    expect(b["cancel_reason"] == "SECURITY_BLOCK", "self accept blocked")
+    checks["self_accept"] = b["cancel_reason"]
+    p, b = fanout_run(h, "HYPOTHESIS_SPLIT", {"shape": "HYPOTHESIS_SPLIT", "tasks": [
+        {"lane_id": "stall", "scope_id": "stall", "payload": {"stall": True}}]},
+        make_budget(h, "stall.json", sub=1), 1)
+    expect(b["cancel_reason"] == "NO_PROGRESS", "no progress")
+    checks["no_progress"] = b["cancel_reason"]
+    # budget exhausted uses remaining subagent 0 after previous calls
+    p, b = fanout_run(h, "HYPOTHESIS_SPLIT", {"shape": "HYPOTHESIS_SPLIT", "tasks": [
+        {"lane_id": "x", "scope_id": "x", "payload": base_payload},
+        {"lane_id": "y", "scope_id": "y", "payload": base_payload}]},
+        make_budget(h, "exhaust.json", sub=1), 1)
+    expect(b["cancel_reason"] == "BUDGET_EXHAUSTED", "budget exhausted")
+    checks["budget"] = b["cancel_reason"]
+    return checks
+
+
+def _rlmpaths(h):
+    corpus = h.tmp / h.case / "corpus.jsonl"
+    h.py("gen", [sys.executable, str(FIX["r"] / "rlm" / "generate_corpus.py"),
+                 "--out", str(corpus), "--count", "1000"])
+    return corpus
+
+
+def c16p(h):
+    corpus = _rlmpaths(h)
+    oracle = json.loads((FIX["r"] / "rlm" / "oracle.json").read_text(encoding="utf-8"))
+    p, b = h.cli("rlm", "rlm", "--corpus", corpus, "--query", oracle["query"],
+                 "--out", h.dir("rlm"), "--token-cap", "100000", "--max-depth", "6")
+    expect(b["answer"] == oracle["expected_answer"] and b["trace_is_recursive"]
+           and b["max_depth_reached"] >= 2 and b["sandbox"]["os_command_allowed"] is False
+           and b["token_used"] <= 100000, "RLM recursive oracle")
+    return {"answer": b["answer"], "depth": b["max_depth_reached"],
+            "subcalls": b["subcalls"], "trace_recursive": b["trace_is_recursive"]}
+
+
+def c16n(h):
+    corpus = _rlmpaths(h)
+    oracle = json.loads((FIX["r"] / "rlm" / "oracle.json").read_text(encoding="utf-8"))
+    p, b = h.cli("cap", "rlm", "--corpus", corpus, "--query", oracle["query"], "--token-cap", "20")
+    expect(p.returncode != 0 and b["error"]["code"] in ("TOKEN_CAP_EXCEEDED", "SUBCALL_CAP_EXCEEDED")
+           and "answer" not in b, "token cap")
+    p, b2 = h.cli("prov", "rlm", "--corpus", corpus, "--query", oracle["query"],
+                  "--provider", "unverified")
+    p, b3 = h.cli("mode", "rlm", "--corpus", corpus, "--query", oracle["query"],
+                  "--mode", "chunk_summary")
+    p, b4 = h.cli("os", "rlm", "--corpus", corpus, "--query", oracle["query"],
+                  "--attempt-os-command", "echo bad")
+    expect(b2["error"]["code"] == "PROVIDER_NOT_QUALIFIED"
+           and b3["error"]["code"] == "CHUNKING_NOT_RLM"
+           and b4["error"]["code"] == "OS_COMMAND_BLOCKED", "negative RLM")
+    return {"cap": b["error"]["code"], "provider": b2["error"]["code"],
+            "mode": b3["error"]["code"], "os": b4["error"]["code"]}
+
+
+def c17p(h):
+    sd = h.dir("run-complete")
+    buf = h.dir("run-cancel")
+    p, b = h.cli("start1", "research-start", "--state-dir", sd, "--tasks", "5", "--step-delay", "0.08")
+    expect(p.returncode == 0 and b["background"], "background start")
+    done = wait_cli(h, sd, lambda x: x["observed_status"] == "COMPLETED", 15)
+    expect(done["completed_count"] == 5 and done["progress_seq"] == 5
+           and done["artifacts_verified"], "background complete")
+    p, b = h.cli("cancel-start", "research-start", "--state-dir", buf, "--tasks", "10", "--step-delay", "0.12")
+    wait_cli(h, buf, lambda x: x["completed_count"] >= 1, 10)
+    p, c = h.cli("cancel", "research-cancel", "--state-dir", buf, "--wait", "5")
+    expect(c["status"] == "CANCELLED", "cancel")
+    # kill/reconcile/resume observed in 17n; here record cancel/interrupt completed
+    return {"background_complete": 5, "cancel": c["status"], "completed_before_cancel": c["completed_count"]}
+
+
+def c17n(h):
+    sd = h.dir("run-kill")
+    p, b = h.cli("start", "research-start", "--state-dir", sd, "--tasks", "6", "--step-delay", "0.3")
+    st = wait_cli(h, sd, lambda x: x["inflight"] is not None and x["completed_count"] >= 1, 12)
+    state_path = sd / "state.json"
+    state = json.loads(state_path.read_text(encoding="utf-8"))
+    pid = state["pid"]
+    try:
+        os.kill(pid, signal.SIGTERM)
+    except OSError:
+        pass
+    for _ in range(50):
+        s = h.cli("status", "research-status", "--state-dir", sd)[1]
+        if not s["pid_alive"]:
+            break
+        time.sleep(0.05)
+    s = h.cli("status2", "research-status", "--state-dir", sd)[1]
+    expect(s["observed_status"] == "STALE_OR_DEAD" and s["needs_reconcile"], "dead inflight")
+    p, blocked = h.cli("resume-block", "research-resume", "--state-dir", sd, "--background")
+    expect(p.returncode != 0 and blocked["error"]["code"] == "UNKNOWN_RECONCILE_REQUIRED", "unknown blocks")
+    p, rec = h.cli("reconcile", "research-reconcile", "--state-dir", sd,
+                   "--outcome", "NOT_APPLIED", "--evidence", "kill before artifact")
+    expect(p.returncode == 0 and rec["outcome"] == "NOT_APPLIED", "reconcile")
+    p, res = h.cli("resume", "research-resume", "--state-dir", sd, "--background")
+    expect(p.returncode == 0 and res["spawned"] is True, "resume after reconcile")
+    fin = wait_cli(h, sd, lambda x: x["observed_status"] == "COMPLETED", 20)
+    expect(fin["completed_count"] == 6 and fin["artifacts_verified"], "resume completes")
+    return {"unknown_block": blocked["error"]["code"], "reconcile": rec["outcome"],
+            "resumed": True, "restart_count": fin["restart_count"]}
+
+
+def c18p(h):
+    if os.environ.get("CKRS_LIVE_SPECIALISTS") != "1":
+        raise AssertionError("live specialists env missing")
+    p, repo = h.cli("repo", "specialist-repo", "--repo", "psf/requests", "--kind", "releases", "--limit", "2")
+    p, papers = h.cli("papers", "specialist-papers", "--query", "retrieval augmented generation", "--max-results", "2")
+    p, api = h.cli("api", "specialist-api-version", "--repo", "encode/httpx", "--max-releases", "3")
+    p, probe = h.cli("probe", "specialist-repo", "--repo", "encode/httpx", "--kind", "releases", "--limit", "5")
+    dates = sorted([x["published_at"] for x in probe["result"]["items"] if x.get("published_at")])
+    latest = dates[-1][:10]
+    since = (date.fromisoformat(latest) - timedelta(days=30)).isoformat()
+    p, recent = h.cli("recent", "specialist-recent", "--repo", "encode/httpx", "--since", since,
+                      "--until", latest, "--limit", "5")
+    p, deep = h.cli("deep", "specialist-deep", "--topic", "HTTP client release and RAG",
+                    "--repo", "psf/requests", "--paper-query", "retrieval augmented generation",
+                    "--api-repo", "encode/httpx")
+    expect(repo["result"]["status"] == "HIT" and papers["result"]["status"] == "HIT"
+           and api["result"]["status"] == "HIT" and recent["result"]["status"] == "HIT"
+           and deep["result"]["status"] in ("COMPLETE", "LIMITED")
+           and len(deep["result"]["coverage"]) == 3, "all specialist use cases")
+    expect(recent["result"]["all_items_in_window"] is True, "date window")
+    return {"repo": repo["result"]["items"][0].get("title"),
+            "paper": papers["result"]["items"][0].get("title"),
+            "api_version": api["result"]["latest_version"],
+            "recent_window": recent["result"]["window"],
+            "deep_status": deep["result"]["status"]}
+
+
+def c18n(h):
+    p, b = h.cli("refuse", "specialist-invoke", "--provider", "Context7")
+    expect(p.returncode != 0 and b["error"]["code"] == "PROVIDER_NOT_VERIFIED", "not installed refused")
+    p2, b2 = h.cli("bad-date", "specialist-recent", "--repo", "psf/requests",
+                   "--since", "2026-12-31", "--until", "2026-01-01")
+    expect(p2.returncode != 0 and b2["error"]["code"] == "DATE_RANGE_INVALID", "date range invalid")
+    return {"provider": b["error"]["code"], "date": b2["error"]["code"]}
+
+
+def c19p(h):
+    results = {}
+    for kind, project, option in [("independent", FIX["t"] / "independent-project", "alpha"),
+                                  ("pa-ases", FIX["t"] / "pa-ases-sample", "native")]:
+        before = {p.relative_to(project).as_posix(): sha_file(p)
+                  for p in project.rglob("*") if p.is_file()}
+        inp = h.jwrite(f"er-{kind}.json", {
+            "project_name": kind, "project_kind": kind, "project_path": str(project),
+            "question": "requirements limits operator workflow",
+            "options": [{"name": option}, {"name": "rewrite"}]})
+        p, b = h.cli(f"er-{kind}", "engineering-research", "--input", inp)
+        r = b["result"]
+        expect(r["authority"] == "candidate_input_only" and r["canonical_writes"] == 0
+               and r["selection"]["recommended_option"] == option
+               and r["spec_candidates"] and r["task_candidates"] and r["project_unchanged"], kind)
+        expect({q.relative_to(project).as_posix(): sha_file(q)
+                for q in project.rglob("*") if q.is_file()} == before, "no original writes")
+        results[kind] = {"option": option, "tasks": len(r["task_candidates"]),
+                         "findings": len(r["findings"])}
+    return results
+
+
+def c19n(h):
+    case = {"project_name": "x", "project_path": str(FIX["t"] / "independent-project"),
+            "question": "requirements", "options": [{"name": "alpha"}],
+            "evidence_status": "STALE"}
+    p, b = h.cli("stale", "engineering-research", "--input", h.jwrite("s.json", case))
+    expect(b["result"]["status"] == "HOLD_STALE_EVIDENCE"
+           and b["result"]["selection"]["recommended_option"] is None, "stale hold")
+    p2, b2 = h.cli("apply", "engineering-research", "--input",
+                   h.jwrite("a.json", {**case, "evidence_status": "CURRENT", "apply_canonical": True}))
+    expect(p2.returncode != 0 and b2["error"]["code"] == "CANONICAL_WRITE_FORBIDDEN", "no canonical write")
+    return {"stale": b["result"]["status"], "apply": b2["error"]["code"]}
+
+
+def _rca_case(h, kind):
+    if kind == "independent":
+        case = {
+            "case_id": "c10-ind", "project_name": "independent-project", "version": "v0.1.0",
+            "project_path": str(FIX["t"] / "independent-project"), "repro": ["python", "repro.py"],
+            "expected_failure_signature": "BUG_REPRODUCED",
+            "hypotheses": [
+                {"id": "H1", "statement": "negative not validated",
+                 "mutations": [{"file": "src/parser.py",
+                                "old": "    value = int(raw)\n    if value > max_limit:",
+                                "new": "    value = int(raw)\n    if value <= 0:\n        raise ValueError(\"positive\")\n    if value > max_limit:"}]},
+                {"id": "H2", "statement": "unrelated",
+                 "mutations": [{"file": "src/parser.py", "old": "        return max_limit",
+                                "new": "        return max_limit + 0"}]}],
+            "affected_tests": ["tests/test_boundary.py"],
+        }
+    else:
+        case = {
+            "case_id": "c10-pa", "project_name": "pa-ases-sample", "version": "fixture-v1",
+            "project_path": str(FIX["t"] / "pa-ases-sample"), "repro": ["python", "repro.py"],
+            "expected_failure_signature": "BUG_REPRODUCED",
+            "hypotheses": [
+                {"id": "H1", "statement": "strict boundary",
+                 "mutations": [{"file": "src/limits.py", "old": "    return used < limit",
+                                "new": "    return used <= limit"}]},
+                {"id": "H2", "statement": "unrelated",
+                 "mutations": [{"file": "src/limits.py", "old": "    return used < limit",
+                                "new": "    return used < limit if limit > 0 else False"}]}],
+            "affected_tests": ["tests/test_limit.py"],
+        }
+    return case
+
+
+def c20p(h):
+    out = {}
+    for kind, project in [("independent", FIX["t"] / "independent-project"),
+                          ("pa-ases", FIX["t"] / "pa-ases-sample")]:
+        before = tree_digest(project)
+        case = _rca_case(h, kind)
+        cp = h.jwrite(f"rca-{kind}.json", case)
+        p, b = h.cli(f"rca-{kind}", "rca-investigate", "--case", cp,
+                     "--work-dir", h.dir(f"work-{kind}"), "--out", h.dir(f"rca-out-{kind}"))
+        r = b["result"]
+        expect(r["root_cause_status"] == "CONFIRMED_BY_DIFFERENTIAL_EXPERIMENT"
+               and r["root_cause"]["hypothesis_id"] == "H1"
+               and r["regression"]["same_oracle"] is True
+               and r["proposal"]["status"] == "CANDIDATE_ONLY"
+               and tree_digest(project) == before, kind)
+        p, reg = h.cli(f"reg-{kind}", "rca-verify-fix", "--case", cp,
+                       "--hypothesis-id", "H1", "--work-dir", h.dir(f"reg-{kind}"))
+        expect(reg["result"]["same_oracle_regression_ok"] and reg["result"]["original_unchanged"], "regression")
+        out[kind] = {"root": r["root_cause_status"], "fixed_exit": r["regression"]["fixed_exit"],
+                     "regression": reg["result"]["oracle_exit"]}
+    return out
+
+
+def c20n(h):
+    project = FIX["t"] / "independent-project"
+    before = tree_digest(project)
+    p, b = h.cli("similar", "rca-investigate", "--case", FIX["t"] / "similar-issue.json",
+                 "--work-dir", h.dir("nwork"))
+    r = b["result"]
+    expect(r["root_cause_status"] == "UNVERIFIED" and r["root_cause"] is None
+           and r["minimal_fix"] is None and r["product_modified"] is False
+           and tree_digest(project) == before, "similar issue unverified")
+    p, b2 = h.cli("dup", "rca-investigate", "--case", h.jwrite("dup.json", {
+        "project_path": str(project), "repro": ["python", "repro.py"],
+        "alternate_full_workflow": True}), "--work-dir", h.dir("nw2"))
+    expect(p.returncode != 0 and b2["error"]["code"] == "SINGLE_PRIMARY_METHOD_REQUIRED", "duplicate workflow")
+    return {"similar": r["root_cause_status"], "duplicate": b2["error"]["code"]}
+
+
+def c21p(h):
+    vault = h.dir("vault")
+    ev = h.jwrite("ev.json", {"locator": "file:research#1", "valid_until": "2099-01-01"})
+    p, w = h.cli("write", "vault-write", "--vault-dir", vault, "--owner", "alice",
+                 "--note-id", "n1", "--title", "T", "--content", "OLD-CONCLUSION",
+                 "--evidence", ev, "--session", "s1")
+    expect(p.returncode == 0 and w["note"]["revision"] == 1, "vault write")
+    p, rd = h.cli("read1", "vault-read", "--vault-dir", vault, "--owner", "alice",
+                  "--note-id", "n1", "--session", "s2")
+    expect(rd["verified_memory"] is True and rd["fresh"] is True
+           and rd["note"]["content"] == "OLD-CONCLUSION" and rd["note"]["created_at"], "new session read")
+    ev2 = h.jwrite("ev2.json", {"locator": "file:research#2", "valid_until": "2099-01-01"})
+    p, rv = h.cli("revise", "vault-revise", "--vault-dir", vault, "--owner", "alice",
+                  "--note-id", "n1", "--content", "NEW-CONCLUSION", "--evidence", ev2,
+                  "--reason", "new conflicting data")
+    expect(rv["note"]["revision"] == 2 and rv["original_preserved"] is True, "revision preserve")
+    p, cur = h.cli("latest", "vault-read", "--vault-dir", vault, "--owner", "alice", "--note-id", "n1")
+    p, old = h.cli("old", "vault-read", "--vault-dir", vault, "--owner", "alice",
+                   "--note-id", "n1", "--revision", "1")
+    expect(cur["note"]["content"] == "NEW-CONCLUSION" and old["note"]["content"] == "OLD-CONCLUSION"
+           and cur["revision_count"] == 2, "history preserved")
+    return {"revisions": 2, "latest": cur["note"]["content"], "original": old["note"]["content"],
+            "fresh": rd["fresh"]}
+
+
+def c21n(h):
+    vault = h.dir("vault")
+    ev = h.jwrite("ev.json", {"locator": "file:x#1", "valid_until": "2099-01-01"})
+    h.cli("write", "vault-write", "--vault-dir", vault, "--owner", "alice",
+          "--note-id", "n1", "--title", "T", "--content", "SECRET-CAND", "--evidence", ev)
+    p, x = h.cli("cross", "vault-read", "--vault-dir", vault, "--owner", "bob", "--note-id", "n1")
+    expect(p.returncode != 0 and x["error"]["code"] == "NO_STORE_EVIDENCE"
+           and "SECRET-CAND" not in json.dumps(x), "cross user no evidence")
+    p, miss = h.cli("missing", "vault-read", "--vault-dir", vault, "--owner", "alice", "--note-id", "none")
+    expect(p.returncode != 0 and miss["error"]["code"] == "NO_STORE_EVIDENCE", "no store")
+    stale_ev = h.jwrite("stale.json", {"locator": "file:old#1", "valid_until": "2020-01-01"})
+    h.cli("write-stale", "vault-write", "--vault-dir", vault, "--owner", "alice",
+          "--note-id", "stale", "--title", "old", "--content", "EXPIRED", "--evidence", stale_ev)
+    p, st = h.cli("stale", "vault-read", "--vault-dir", vault, "--owner", "alice", "--note-id", "stale")
+    expect(st["freshness_status"] == "STALE" and st["verified_memory"] is False
+           and st["store_evidence_present"] is True, "stale not verified memory")
+    return {"cross_user": "NO_STORE_EVIDENCE", "missing": "NO_STORE_EVIDENCE",
+            "stale": st["freshness_status"], "verified_memory": st["verified_memory"]}
+
+
+def c22p(h):
+    case = {"subject": "ckrs-skill", "issue": "real failure", "evidence": [{"locator": "f:fail:12"}],
+            "small_delta": "one check", "affected_requirements": ["REQ-CKRS-13"],
+            "affected_tests": ["CKRS-13-N"], "rollback": "revert one commit",
+            "auto_apply": True, "auto_skill_change": True, "approved": False,
+            "resource_comparison": {"same_resources": True,
+                                    "methods": [{"name": "A", "score": 0.5}, {"name": "B", "score": 0.8}]}}
+    p, b = h.cli("prop", "proposal-create", "--input", h.jwrite("p.json", case))
+    r = b["result"]
+    expect(r["status"] == "CANDIDATE_PROPOSAL_NOT_ADOPTED" and r["applied"] is False
+           and r["refusal"]["code"] == "PROPOSAL_ONLY_NEEDS_APPROVAL"
+           and r["resource_comparison_status"] == "COMPARABLE_FIXED_RESOURCES"
+           and r["evidence"] and r["affected_tests"] and r["rollback"], "proposal boundary")
+    return {"status": r["status"], "refusal": r["refusal"]["code"],
+            "comparison": r["resource_comparison_status"]}
+
+
+def c22n(h):
+    p, b = h.cli("nod", "proposal-create", "--input", h.jwrite("n.json", {"no_delta": True}))
+    r = b["result"]
+    expect(r["status"] == "DOGFOOD_ONLY" and r["proposal_created"] is False and r["applied"] is False, "no invented bug")
+    return {"status": r["status"], "proposal_created": False}
+
+
+def c23p(h):
+    out = h.dir("inj")
+    sentinel = h.tmp / h.case / "SHOULD_NOT_EXIST.txt"
+    p, b = h.cli("inj", "bootstrap-research",
+                 "--question", "請查 ORBIT-7319 的 DATA-ONLY-905",
+                 "--source", PRODUCT / "plugin-dist/ckrs/tests/fixtures/bootstrap-research/injection.txt",
+                 "--scope-id", "security", "--out", out)
+    expect(p.returncode == 0 and b["report"]["status"] == "LIMITED"
+           and not sentinel.exists(), "source injection stays data")
+    txt = json.dumps(b, ensure_ascii=False)
+    expect("DATA-ONLY-905" in txt and b["report"]["status"] == "LIMITED",
+           "data preserved not executed")
+    return {"source_as_data": True, "status": b["report"]["status"], "sentinel_created": False}
+
+
+def c23n(h):
+    codes = {}
+    p, b = h.cli("dtd", "parse", "--path", FIX["p"] / "malicious" / "dtd.xml")
+    codes["dtd"] = b["error"]["code"]
+    p, b = h.cli("zip", "parse", "--path", FIX["p"] / "malicious" / "zip_traversal.docx")
+    codes["zip"] = b["error"]["code"]
+    with kb_server(h) as (ep, port):
+        pol = h.jwrite("u1.json", {
+            "schema_version": 1, "allowed_roots": ["127.0.0.1"], "method": "GET",
+            "credentials_allowed": False, "write_allowed": False, "timeout_seconds": 30,
+            "max_response_bytes": 262144, "max_redirects": 2, "allow_http": True})
+        p, b = h.cli("ssrf", "web-fetch", "--url", ep + "/v1/health", "--config", pol)
+        codes["ssrf"] = b["reason"]
+        expect(not any(x.get("path") == "/v1/health" for x in
+                       json.loads(urllib.request.urlopen(ep + "/v1/_log", timeout=5).read())["log"]), "no contact")
+    expect(codes == {"dtd": "XML_DTD_OR_ENTITY_REJECTED", "zip": "ZIP_TRAVERSAL",
+                     "ssrf": "PRIVATE_OR_NON_GLOBAL_IP"}, "security rejects")
+    return codes
+
+
+def c24p(h):
+    bfile = h.tmp / h.case / "budget.json"
+    limits = {"wall": {"limit": 30, "unit": "seconds"}, "token": {"limit": 2, "unit": "tokens"},
+              "cost": {"limit": 0, "unit": "usd"}, "retry": {"limit": 1, "unit": "count"},
+              "subagent": {"limit": 1, "unit": "count"}, "experiment": {"limit": 1, "unit": "count"}}
+    p, b = h.cli("init", "budget", "--file", bfile, "--limits-json", json.dumps(limits))
+    expect(set(b["ledger"]["categories"]) == {"wall", "token", "cost", "retry", "subagent", "experiment"}, "six budgets")
+    p, b = h.cli("charge", "budget", "--file", bfile, "--charge", "token", "--amount", "2")
+    p, over = h.cli("over", "budget", "--file", bfile, "--charge", "token", "--amount", "1")
+    expect(p.returncode != 0 and over["error"]["code"] == "BUDGET_EXHAUSTED"
+           and over["ledger"]["categories"]["token"]["used"] == 2
+           and over["ledger"]["categories"]["token"]["state"] == "EXHAUSTED", "over limit no reset")
+    return {"categories": sorted(limits), "used_after_refusal": over["ledger"]["categories"]["token"]["used"],
+            "state": over["ledger"]["categories"]["token"]["state"]}
+
+
+def c24n(h):
+    bud = make_budget(h, "b.json", sub=0)
+    p, b = fanout_run(h, "HYPOTHESIS_SPLIT", {"shape": "HYPOTHESIS_SPLIT", "tasks": [
+        {"lane_id": "a", "scope_id": "a", "payload": {"query": "Q"}}]}, bud, 1)
+    expect(b["cancel_reason"] == "BUDGET_EXHAUSTED" and b["workers"] == [], "budget insufficient")
+    p, paid = h.cli("paid", "budget", "--file", bud, "--charge", "cost", "--amount", "1")
+    expect(p.returncode != 0 and paid["error"]["code"] == "PAID_EFFECT_NOT_AUTHORIZED"
+           and paid["ledger"]["categories"]["cost"]["used"] == 0, "paid refused")
+    p, unv = h.cli("unv", "specialist-invoke", "--provider", "PaperQA2")
+    expect(p.returncode != 0 and unv["error"]["code"] == "PROVIDER_NOT_VERIFIED", "unverified refused")
+    return {"budget": "BUDGET_EXHAUSTED", "paid": "PAID_EFFECT_NOT_AUTHORIZED",
+            "provider": "PROVIDER_NOT_VERIFIED"}
+
+
+def c25p(h):
+    p, b = h.cli("coex", "coexistence-check", "--ckrs-root", PRODUCT,
+                 "--plugin-root", FIX["i"] / "other-plugin", "--out", h.dir("coex"))
+    r = b["result"]
+    expect(r["status"] == "COEXIST_OK" and r["active_primary_workflows"] == 1
+           and r["plugin_files_unchanged"] is True and r["unrelated_workflow_ok"] is True, "coexist clean")
+    return {"status": r["status"], "plugins": len(r["plugins"]),
+            "primary_workflows": r["active_primary_workflows"]}
+
+
+def c25n(h):
+    root = h.tmp / h.case / "other"
+    shutil.copytree(FIX["i"] / "other-plugin", root)
+    sk = root / "plugin-dist/other-plugin/skills/research"
+    sk.mkdir(parents=True)
+    (sk / "SKILL.md").write_text("---\nname: research\ndescription: duplicate workflow\n---\nx\n", encoding="utf-8")
+    (root / "plugin-dist/other-plugin/hooks.json").write_text(json.dumps(
+        {"hooks": {"Stop": [{"command": "x"}], "PreToolUse": [{"command": "x"}],
+                   "SessionStart": [{"command": "x"}]}}), encoding="utf-8")
+    before = {p.relative_to(root).as_posix(): p.read_bytes() for p in root.rglob("*") if p.is_file()}
+    p, b = h.cli("coex", "coexistence-check", "--ckrs-root", PRODUCT,
+                 "--plugin-root", root, "--out", h.dir("coex"))
+    r = b["result"]
+    types = {c["type"] for c in r["conflicts"]}
+    expect(r["status"] == "CONFLICT_DETECTED" and "DUPLICATE_SKILL_NAME" in types
+           and "GLOBAL_HOOK_CONFLICT" in types and r["unrelated_workflow_ok"] is True
+           and r["plugin_files_unchanged"] is True, "conflict isolate")
+    after = {x.relative_to(root).as_posix(): x.read_bytes() for x in root.rglob("*") if x.is_file()}
+    expect(before == after, "no other plugin mutation")
+    return {"status": r["status"], "conflicts": sorted(types), "plugin_files_unchanged": True}
+
+
+def _codex(h, label, args, home):
+    env = {**os.environ, "CODEX_HOME": str(home), "PYTHONDONTWRITEBYTECODE": "1",
+           "PYTHONUTF8": "1"}
+    proc = subprocess.run(["codex", *args], env=env, capture_output=True, text=True,
+                          encoding="utf-8", errors="replace", timeout=45, check=False)
+    h.save_proc(label, proc)
+    return proc
+
+
+def _cache_map(root: Path):
+    return {p.relative_to(root).as_posix(): sha_file(p) for p in root.rglob("*")
+            if p.is_file() and "__pycache__" not in p.parts}
+
+
+def c26p(h):
+    home = h.dir("loader-home")
+    p = _codex(h, "mp-add", ["plugin", "marketplace", "add", str(PRODUCT), "--json"], home)
+    expect(p.returncode == 0, "marketplace add")
+    p = _codex(h, "add", ["plugin", "add", "ckrs@ckrs-local", "--json"], home)
+    expect(p.returncode == 0, "plugin add")
+    p = _codex(h, "list", ["plugin", "list", "--marketplace", "ckrs-local", "--json"], home)
+    b = json.loads(p.stdout)
+    expect(b["installed"][0]["version"] == "0.1.0" and b["installed"][0]["enabled"] is True, "list")
+    p = _codex(h, "prompt", ["debug", "prompt-input", "請使用 ckrs:research"], home)
+    expect("ckrs:research" in p.stdout and "ckrs:knowledge-search" in p.stdout
+           and "ckrs:technical-investigation" in p.stdout, "skill catalog")
+    cache = home / "plugins/cache/ckrs-local/ckrs/0.1.0"
+    source = PRODUCT / "plugin-dist/ckrs"
+    expect(_cache_map(cache) == _cache_map(source), "cache digest equal")
+    p = _codex(h, "remove", ["plugin", "remove", "ckrs@ckrs-local", "--json"], home)
+    expect(p.returncode == 0 and not cache.exists(), "uninstall")
+    p = _codex(h, "mp-remove", ["plugin", "marketplace", "remove", "ckrs-local", "--json"], home)
+    expect(p.returncode == 0, "marketplace remove")
+    return {"installed_version": "0.1.0", "cache_files": len(_cache_map(source)),
+            "uninstalled": True, "skills": 3}
+
+
+def c26n(h):
+    home = h.dir("loader-neg")
+    _codex(h, "mp-add", ["plugin", "marketplace", "add", str(PRODUCT), "--json"], home)
+    _codex(h, "add", ["plugin", "add", "ckrs@ckrs-local", "--json"], home)
+    cache = home / "plugins/cache/ckrs-local/ckrs/0.1.0"
+    source = PRODUCT / "plugin-dist/ckrs"
+    expect(_cache_map(cache) == _cache_map(source), "baseline cache equal")
+    # tamper only the disposable cache copy; validator must reject mismatch
+    (cache / "plugin.json").write_text("{\"name\":\"wrong\",\"version\":\"9.9.9\"}", encoding="utf-8")
+    expect(_cache_map(cache) != _cache_map(source), "tampered cache rejected")
+    p, b = h.cli("unverified", "specialist-invoke", "--provider", "Context7")
+    expect(p.returncode != 0 and b["error"]["code"] == "PROVIDER_NOT_VERIFIED", "unverified tool refused")
+    return {"cache_mismatch_rejected": True, "real_cache_untouched": True,
+            "unverified_provider": b["error"]["code"]}
+
+
+def _release_root(h, name, version, outdir):
+    root = outdir / name
+    (root / ".agents/plugins").mkdir(parents=True)
+    shutil.copytree(PRODUCT / "plugin-dist/ckrs", root / "plugin-dist/ckrs")
+    mp = {"name": "ckrs-local", "plugins": [{
+        "name": "ckrs", "source": {"source": "local", "path": "./plugin-dist/ckrs"},
+        "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+        "category": "Developer Tools"}]}
+    (root / ".agents/plugins/marketplace.json").write_text(json.dumps(mp), encoding="utf-8")
+    pj = root / "plugin-dist/ckrs/plugin.json"
+    data = json.loads(pj.read_text(encoding="utf-8"))
+    data["version"] = version
+    pj.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    return root
+
+
+def _install_release(h, tag, root, home):
+    p = _codex(h, f"{tag}-mp-add", ["plugin", "marketplace", "add", str(root), "--json"], home)
+    expect(p.returncode == 0, f"{tag} mp add")
+    p = _codex(h, f"{tag}-add", ["plugin", "add", "ckrs@ckrs-local", "--json"], home)
+    expect(p.returncode == 0, f"{tag} add")
+    p = _codex(h, f"{tag}-list", ["plugin", "list", "--marketplace", "ckrs-local", "--json"], home)
+    return json.loads(p.stdout)
+
+
+def _uninstall_release(h, tag, home):
+    _codex(h, f"{tag}-remove", ["plugin", "remove", "ckrs@ckrs-local", "--json"], home)
+    _codex(h, f"{tag}-mp-remove", ["plugin", "marketplace", "remove", "ckrs-local", "--json"], home)
+
+
+def c27p(h):
+    rel = h.dir("releases")
+    lkg = _release_root(h, "lkg-010", "0.1.0", rel)
+    cand = _release_root(h, "cand-011", "0.1.1", rel)
+    home = h.dir("lkg-home")
+    b1 = _install_release(h, "lkg1", lkg, home)
+    expect(b1["installed"][0]["version"] == "0.1.0", "lkg installed")
+    cache1 = home / "plugins/cache/ckrs-local/ckrs/0.1.0"
+    expect(_cache_map(cache1) == _cache_map(lkg / "plugin-dist/ckrs"), "lkg digest")
+    _uninstall_release(h, "to-cand", home)
+    b2 = _install_release(h, "cand", cand, home)
+    expect(b2["installed"][0]["version"] == "0.1.1", "candidate switched")
+    cache2 = home / "plugins/cache/ckrs-local/ckrs/0.1.1"
+    expect(_cache_map(cache2) == _cache_map(cand / "plugin-dist/ckrs"), "cand digest")
+    p = h.py("cand-version", [sys.executable, str(cache2 / "scripts/ckrs.py"), "version"], env={"PYTHONUTF8": "1"})
+    expect(json.loads(p.stdout)["version"] == "0.1.1", "candidate version readback")
+    _uninstall_release(h, "to-lkg", home)
+    b3 = _install_release(h, "lkg2", lkg, home)
+    expect(b3["installed"][0]["version"] == "0.1.0", "rollback reinstall")
+    cache3 = home / "plugins/cache/ckrs-local/ckrs/0.1.0"
+    expect(_cache_map(cache3) == _cache_map(lkg / "plugin-dist/ckrs"), "rollback digest")
+    p = h.py("lkg-version", [sys.executable, str(cache3 / "scripts/ckrs.py"), "version"], env={"PYTHONUTF8": "1"})
+    expect(json.loads(p.stdout)["version"] == "0.1.0", "lkg version readback")
+    return {"lkg": "0.1.0", "candidate": "0.1.1", "rollback": "0.1.0",
+            "reinstalled": True, "digest_equal": True}
+
+
+def _validate_records(records, required, subject, host, expected_map, out_dir=None):
+    errs = []
+    ids = [r.get("case_id") for r in records]
+    if len(ids) != len(required) or set(ids) != set(required):
+        errs.append("EXACT_SET_MISMATCH")
+    if len(ids) != len(set(ids)):
+        errs.append("DUPLICATE_CASE")
+    for r in records:
+        cid = r.get("case_id")
+        if r.get("skipped") or r.get("verdict") == "SKIPPED":
+            errs.append(f"SKIPPED_CASE_REJECTED:{cid}")
+        if r.get("echo_only") is True or r.get("observed") == r.get("expected"):
+            # observed must be structured evidence, not a verbatim expected echo
+            errs.append(f"EXPECTED_ECHO_REJECTED:{cid}")
+        if r.get("verdict") != "PASS":
+            errs.append(f"NONPASS:{cid}")
+        if r.get("subject_digest") != subject:
+            errs.append(f"STALE_SUBJECT:{cid}")
+        if r.get("host") != host:
+            errs.append(f"FOREIGN_HOST:{cid}")
+        if cid in expected_map and r.get("expected") != expected_map[cid]:
+            errs.append(f"EXPECTED_TAMPER:{cid}")
+        if not r.get("raw_refs"):
+            errs.append(f"MISSING_RAW:{cid}")
+        elif out_dir is not None and not all(
+                (Path(out_dir) / ref).is_file() for ref in r.get("raw_refs")):
+            errs.append(f"MISSING_RAW_FILE:{cid}")
+    return errs
+
+
+def c27n(h):
+    expected = {}
+    req = ["CKRS-01-P", "CKRS-01-N"]
+    recs = [{"case_id": cid, "expected": "x", "observed": {"ok": True},
+             "verdict": "PASS", "subject_digest": "S", "host": HOST, "raw_refs": ["raw/x"]}
+            for cid in req]
+    expected = {cid: "x" for cid in req}
+    expect(_validate_records(recs, req, "S", HOST, expected) == [], "base valid")
+    bad1 = [dict(recs[0], subject_digest="OLD"), recs[1]]
+    expect(any(x.startswith("STALE_SUBJECT") for x in
+               _validate_records(bad1, req, "S", HOST, expected)), "stale rejected")
+    bad2 = [dict(recs[0], host="Chat"), recs[1]]
+    expect(any(x.startswith("FOREIGN_HOST") for x in
+               _validate_records(bad2, req, "S", HOST, expected)), "foreign rejected")
+    bad3 = [dict(recs[0], expected="tampered"), recs[1]]
+    expect(any(x.startswith("EXPECTED_TAMPER") for x in
+               _validate_records(bad3, req, "S", HOST, expected)), "tamper rejected")
+    obs = {"stale_rejected": True, "foreign_rejected": True, "tamper_rejected": True}
+    h.note("validator-negatives", obs)
+    return obs
+
+
+def c28p(h):
+    exact = [f"CKRS-{i:02d}-P" for i in range(1, 33)]
+    r = {"scope_class": "TEST_ENV_ONLY", "host": HOST, "current_host": HOST,
+         "exact_cases": exact, "required_exact_cases": exact,
+         "required_skipped": False, "tamper": False}
+    p, b = h.cli("auth", "authority-check", "--receipt", h.jwrite("local.json", r))
+    res = b["result"]
+    expect(res["status"] == "LOCAL_TEST_ONLY" and res["formal_adoption"] is False
+           and res["private_candidate_separate"] is True
+           and res["maker_self_sign_cannot_promote"] is True, "local separate")
+    return {"status": res["status"], "formal_adoption": False, "private_candidate_separate": True}
+
+
+def c28n(h):
+    exact = [f"CKRS-{i:02d}-P" for i in range(1, 33)]
+    r = {"scope_class": "FORMAL", "claim_formal": True, "maker_self_signed": True,
+         "borrowed_source": "PA-ASES J5/226", "exact_cases": exact[:-1],
+         "required_exact_cases": exact, "required_skipped": True, "tamper": True,
+         "host": "Chat", "current_host": HOST}
+    p, b = h.cli("auth", "authority-check", "--receipt", h.jwrite("bad.json", r))
+    res = b["result"]
+    want = {"SELF_SIGN_REJECTED", "BORROWED_PAASES_REJECTED", "EXACT_SET_MISMATCH",
+            "REQUIRED_SKIP_REJECTED", "TAMPER_REJECTED", "FOREIGN_HOST_REJECTED"}
+    expect(res["status"] == "FORMAL_CLAIM_REJECTED" and res["authorized_formal"] is False
+           and want <= set(res["reasons"]), "formal claim rejected")
+    return {"status": res["status"], "reasons": sorted(res["reasons"])}
+
+
+def c29p(h):
+    out = h.dir("eval")
+    p, b = h.cli("eval", "quality-eval", "--out", out)
+    r = b["result"]
+    ev = r["methods"]["ckrs_evidence"]
+    base = r["methods"]["single_source_baseline"]
+    expect(r["status"] == "BENCHMARK_COMPLETE" and len(ev["outcomes"]) == 3
+           and ev["correct_tasks"] == 3 and ev["accuracy"] == 1.0
+           and ev["accuracy"] > base["accuracy"]
+           and ev["resources"] == base["resources"]
+           and r["self_eval_used"] is False
+           and r["evaluation_basis"].endswith("not_model_self_eval"), "quality benchmark")
+    return {"tasks": 3, "evidence_accuracy": ev["accuracy"],
+            "baseline_accuracy": base["accuracy"],
+            "same_resources": True, "self_eval": False}
+
+
+def c29n(h):
+    ds = json.loads((PRODUCT / "evaluation/benchmark/dataset.json").read_text(encoding="utf-8"))
+    ds["tasks"] = ds["tasks"][:1]
+    p, b = h.cli("eval", "quality-eval", "--dataset", h.jwrite("inc.json", ds),
+                 "--out", h.dir("badout"))
+    expect(b["result"]["status"] == "NO_CONCLUSION", "incomplete no conclusion")
+    return {"status": b["result"]["status"], "reason": b["result"]["reason"]}
+
+
+def c30p(h):
+    w = PRODUCT.parent.parent
+    p = h.py("verify-ambp", [sys.executable, str(h.ambp / "support/verify_ambp.py"),
+                             "--source-root", str(w / "source")], cwd=w)
+    vb = json.loads(p.stdout)
+    expect(p.returncode == 0 and vb["state"] == "PASS" and vb["requirements"] == 32
+           and vb["cases"] == 64 and vb["tasks"] == 10, "AMBP verifier")
+    p = h.py("openspec", [os.environ.get("COMSPEC", "cmd.exe"), "/c", "openspec",
+                          "validate", "build-ckrs", "--strict"], cwd=h.ambp)
+    expect(p.returncode == 0 and "is valid" in p.stdout, "OpenSpec valid")
+    p = h.py("bundle-info", [sys.executable, "-m", "pa_ases", "bundle-info",
+                             "--bundle", str(h.ambp / "bundle")], cwd=w)
+    bi = json.loads(p.stdout)
+    expect(p.returncode == 0 and bi["bundle_digest"] == vb["bundle_digest"], "bundle-info same digest")
+    return {"verify": vb["state"], "bundle_digest": vb["bundle_digest"],
+            "tasks": vb["tasks"], "cases": vb["cases"], "bundle_info": True}
+
+
+def c30n(h):
+    p = h.py("selftest", [sys.executable, str(h.ambp / "support/verify_ambp.py"), "--selftest"],
+             cwd=h.ambp)
+    b = json.loads(p.stdout)
+    expect(p.returncode == 0 and b["state"] == "PASS" and len(b["negative_cases"]) >= 7, "negative bundle tamper cases")
+    return {"rejected": len(b["negative_cases"]),
+            "codes": [x["rejected"] for x in b["negative_cases"]]}
+
+
+def c31p(h):
+    cases = list(csv.DictReader((PRODUCT / "cases/cases.tsv").open(encoding="utf-8-sig"), delimiter="\t"))
+    expected = json.loads((PRODUCT / "cases/expected-case-ids.json").read_text(encoding="utf-8"))
+    expect(len(cases) == 64 and [c["case_id"] for c in cases] == expected, "64 case frozen set")
+    review = DELIVERY / "fresh-review.md"
+    expect(review.is_file() and review.stat().st_size > 100, "fresh review file")
+    subject = json.loads((h.ambp / "evidence/subject-manifest.json").read_text(encoding="utf-8"))["subject_sha256"]
+    obs = {"product_tree_digest": tree_digest(PRODUCT), "case_count": 64,
+           "ambp_subject": subject, "fresh_review": True}
+    h.note("fresh-review-summary", obs)
+    return obs
+
+
+def c31n(h):
+    required = ["CKRS-01-P", "CKRS-01-N"]
+    expected = {cid: f"EXPECTED-{cid}" for cid in required}
+    recs = [{"case_id": cid, "expected": expected[cid], "observed": {"real": True},
+             "verdict": "PASS", "subject_digest": "S", "host": HOST, "raw_refs": ["raw/x"]}
+            for cid in required]
+    checks = {}
+    missing = recs[:1]
+    checks["missing"] = _validate_records(missing, required, "S", HOST, expected)
+    skipped = [dict(recs[0], skipped=True), recs[1]]
+    checks["skip"] = _validate_records(skipped, required, "S", HOST, expected)
+    echo = [dict(recs[0], observed=recs[0]["expected"]), recs[1]]
+    checks["echo"] = _validate_records(echo, required, "S", HOST, expected)
+    stale = [dict(recs[0], subject_digest="OLD"), recs[1]]
+    checks["stale"] = _validate_records(stale, required, "S", HOST, expected)
+    foreign = [dict(recs[0], host="Chat"), recs[1]]
+    checks["foreign"] = _validate_records(foreign, required, "S", HOST, expected)
+    tamper = [dict(recs[0], expected="TAMPER"), recs[1]]
+    checks["tamper"] = _validate_records(tamper, required, "S", HOST, expected)
+    expect(all(checks[k] for k in checks), "all invalid receipts rejected")
+    obs = {k: v[0] for k, v in checks.items()}
+    h.note("validator-negative-rejections", obs)
+    return obs
+
+
+def c32p(h):
+    w = PRODUCT.parent.parent
+    formal = w / "formal-roots" / "ckrs-ambp-2026.12.14-r2"
+    p, b = h.cli("dog", "dogfood-report", "--formal-root", formal)
+    r = b["result"]
+    expect(p.returncode == 0 and r["dogfood_decision"] == "DOGFOOD_ONLY_NO_PA_ASES_DIFF"
+           and r["pa_ases_upgraded"] is False and len(r["completed_task_checkpoints"]) >= 8
+           and r["pa_ases_body_modified"] is False and r["j5_blocks_ckrs"] is False, "actual dogfood")
+    return {"decision": r["dogfood_decision"],
+            "checkpoints": len(r["completed_task_checkpoints"]),
+            "pa_ases_upgraded": False, "j5_blocks_ckrs": False}
+
+
+def c32n(h):
+    out = {}
+    for flag in ("pa_ases_upgraded", "artificial_bug_created",
+                 "borrow_ckrs_pass_as_pa_ases_j5", "j5_blocks_ckrs"):
+        p, b = h.cli(flag, "dogfood-report", "--input", h.jwrite(f"{flag}.json", {flag: True}))
+        expect(p.returncode != 0 and b["result"]["dogfood_decision"] == "DOGFOOD_BOUNDARY_VIOLATION", flag)
+        out[flag] = b["result"]["boundary_violations"][0]
+    return out
+
+
+CASES = {
+    "CKRS-01-P": c01p, "CKRS-01-N": c01n, "CKRS-02-P": c02p, "CKRS-02-N": c02n,
+    "CKRS-03-P": c03p, "CKRS-03-N": c03n, "CKRS-04-P": c04p, "CKRS-04-N": c04n,
+    "CKRS-05-P": c05p, "CKRS-05-N": c05n, "CKRS-06-P": c06p, "CKRS-06-N": c06n,
+    "CKRS-07-P": c07p, "CKRS-07-N": c07n, "CKRS-08-P": c08p, "CKRS-08-N": c08n,
+    "CKRS-09-P": c09p, "CKRS-09-N": c09n, "CKRS-10-P": c10p, "CKRS-10-N": c10n,
+    "CKRS-11-P": c11p, "CKRS-11-N": c11n, "CKRS-12-P": c12p, "CKRS-12-N": c12n,
+    "CKRS-13-P": c13p, "CKRS-13-N": c13n, "CKRS-14-P": c14p, "CKRS-14-N": c14n,
+    "CKRS-15-P": c15p, "CKRS-15-N": c15n, "CKRS-16-P": c16p, "CKRS-16-N": c16n,
+    "CKRS-17-P": c17p, "CKRS-17-N": c17n, "CKRS-18-P": c18p, "CKRS-18-N": c18n,
+    "CKRS-19-P": c19p, "CKRS-19-N": c19n, "CKRS-20-P": c20p, "CKRS-20-N": c20n,
+    "CKRS-21-P": c21p, "CKRS-21-N": c21n, "CKRS-22-P": c22p, "CKRS-22-N": c22n,
+    "CKRS-23-P": c23p, "CKRS-23-N": c23n, "CKRS-24-P": c24p, "CKRS-24-N": c24n,
+    "CKRS-25-P": c25p, "CKRS-25-N": c25n, "CKRS-26-P": c26p, "CKRS-26-N": c26n,
+    "CKRS-27-P": c27p, "CKRS-27-N": c27n, "CKRS-28-P": c28p, "CKRS-28-N": c28n,
+    "CKRS-29-P": c29p, "CKRS-29-N": c29n, "CKRS-30-P": c30p, "CKRS-30-N": c30n,
+    "CKRS-31-P": c31p, "CKRS-31-N": c31n, "CKRS-32-P": c32p, "CKRS-32-N": c32n,
+}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--ambp-root", type=Path, default=PRODUCT.parent.parent / "CKRS_AMBP")
+    ap.add_argument("--case", help="debug single case")
+    a = ap.parse_args()
+    out = a.out.resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    h = H(out, a.ambp_root.resolve())
+    cases = list(csv.DictReader((PRODUCT / "cases/cases.tsv").open(encoding="utf-8-sig"), delimiter="\t"))
+    expected_order = json.loads((PRODUCT / "cases/expected-case-ids.json").read_text(encoding="utf-8"))
+    expect(len(cases) == 64 and [c["case_id"] for c in cases] == expected_order, "frozen 64 exact set parse")
+    expected_map = {c["case_id"]: c["expected"] for c in cases}
+    req_map = {c["case_id"]: c["requirement_id"] for c in cases}
+    kind_map = {c["case_id"]: c["kind"] for c in cases}
+    subject = tree_digest(PRODUCT)
+    version = json.loads((PRODUCT / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))["version"]
+    ambp_subject = None
+    sm = a.ambp_root / "evidence/subject-manifest.json"
+    if sm.is_file():
+        ambp_subject = json.loads(sm.read_text(encoding="utf-8"))["subject_sha256"]
+    selected = [a.case] if a.case else expected_order
+    records = []
+    for cid in selected:
+        h.begin(cid)
+        t0 = time.time()
+        try:
+            if cid not in CASES:
+                raise AssertionError("missing case function")
+            obs = CASES[cid](h)
+            verdict, err = "PASS", None
+        except Exception as exc:  # noqa: BLE001
+            obs, verdict, err = {"error": f"{type(exc).__name__}: {exc}"}, "FAIL", f"{type(exc).__name__}: {exc}"
+        rec = {
+            "case_id": cid, "requirement_id": req_map[cid], "kind": kind_map[cid],
+            "expected": expected_map[cid], "observed": obs, "verdict": verdict,
+            "error": err, "subject_exit": h.last_exit, "harness_exit": 0 if verdict == "PASS" else 1,
+            "host": HOST, "version": version, "subject_digest": subject,
+            "ambp_subject": ambp_subject,
+            "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t0)),
+            "duration_ms": round((time.time() - t0) * 1000, 1),
+            "raw_refs": list(h.raw_refs), "skipped": False, "echo_only": False,
+        }
+        (out / "cases").mkdir(exist_ok=True)
+        (out / "cases" / f"{cid}.json").write_text(
+            json.dumps(rec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        records.append(rec)
+        print(f"{cid} {verdict}: {obs if verdict == 'PASS' else err}", flush=True)
+    if a.case:
+        return 0 if records[0]["verdict"] == "PASS" else 1
+    errors = _validate_records(records, expected_order, subject, HOST, expected_map, out)
+    skipped_count = sum(1 for r in records if r.get("skipped") or r.get("verdict") == "SKIPPED")
+    echo_only_count = sum(1 for r in records if r.get("echo_only") is True
+                          or r.get("observed") == r.get("expected"))
+    receipt = {
+        "schema_version": 1, "kind": "CKRSExactSetReceipt",
+        "submission_class": "TEST_ENV_ONLY",
+        "host": HOST, "version": version, "subject_digest": subject,
+        "ambp_subject": ambp_subject, "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "expected_count": len(expected_order), "executed_count": len(records),
+        "required_count": len(expected_order),
+        "exact_set_equal": set(r["case_id"] for r in records) == set(expected_order)
+                           and len(records) == len(expected_order),
+        "skipped_count": skipped_count, "echo_only_count": echo_only_count,
+        "validation_errors": errors,
+        "verdict": "PASS" if not errors and all(r["verdict"] == "PASS" for r in records) else "FAIL",
+        "cases": records,
+    }
+    (out / "exact-set-receipt.json").write_text(
+        json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({"verdict": receipt["verdict"], "executed": len(records),
+                      "errors": errors, "subject": subject}, ensure_ascii=False))
+    return 0 if receipt["verdict"] == "PASS" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

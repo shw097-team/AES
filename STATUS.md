@@ -20,6 +20,7 @@
 | M16 fresh review | `evidence/fresh-review.md`（REJECT → 已修補） |
 | M17 修補與重驗 | `evidence/self-check.json`、`evidence/review-fixes.md` |
 | M18 本機交付／公開讀回 | `VERSION.json`、`evidence/public-readback.json` |
+| 工程衛生與結案 | `evidence/hygiene.md`、`CLOSEOUT.md`、`HANDOFF.md`、`MANIFEST.json` |
 
 ## 未完成（不在本 Mission）
 

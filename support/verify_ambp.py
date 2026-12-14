@@ -134,7 +134,9 @@ def main() -> None:
             fail(f"traceability row {rid}")
     checks.append("traceability")
 
-    current = json.loads((ROOT / "candidate-root" / "current.json").read_text(encoding="utf-8"))
+    current = json.loads(
+        (ROOT / "evidence" / "candidate-import" / "current.json").read_text(encoding="utf-8")
+    )
     if current["bundle_digest"] != declared_bundle or current.get("formal") is not False:
         fail("candidate import readback")
     if current.get("scope_state") != "OPEN":

@@ -35,5 +35,5 @@ PA-ASES native compiler 的 `scope_state` 只表示「機械編譯是否有 bloc
 ## 對 downstream 的硬規則
 
 - 看到 `bundle/scope_state=OPEN` 時，仍必須讀本檔；`execute_allowed=false` 優先。
-- `candidate-root/current.json` 的 `formal=false` 是事實，不是待升級的旗標。
+- `evidence/candidate-import/current.json` 的 `formal=false` 是事實，不是待升級的旗標。
 - 不得手改本檔或 `construction-gate.json` 來繞過；變更須有新的批准與證據。

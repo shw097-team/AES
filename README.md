@@ -14,6 +14,7 @@ C01–C10 施工 DAG、64 個正負驗收案例、PA-ASES native Bundle、來源
 > **不是** Owner 對產品施工的授權。
 > **施工閘門**：[`CONSTRUCTION-GATE.md`](CONSTRUCTION-GATE.md)／[`construction-gate.json`](construction-gate.json)
 > 為 `HOLD`、`execute_allowed=false`；它 override 機械 `OPEN`。
+> **交付身分**：Git tag `ambp-2026.12.14-r1`；content commit `c53a96a`。
 
 ## 快速導覽
 
@@ -28,6 +29,9 @@ C01–C10 施工 DAG、64 個正負驗收案例、PA-ASES native Bundle、來源
 | CR 與剩餘風險 | [`sources/CR-register.md`](sources/CR-register.md) |
 | 研究與工具鏈 | [`research/`](research/)、[`evidence/tool-baseline.json`](evidence/tool-baseline.json) |
 | 接續入口 | [`BOOTSTRAP-START.md`](BOOTSTRAP-START.md)、[`RESUME.md`](RESUME.md)、[`STATUS.md`](STATUS.md) |
+| 本次結案 | [`CLOSEOUT.md`](CLOSEOUT.md) |
+| 下一 Session 交接 | [`HANDOFF.md`](HANDOFF.md) |
+| 檔案層級與 digest | [`MANIFEST.json`](MANIFEST.json) |
 | native Bundle | [`bundle/`](bundle/) |
 | 驗證讀回 | [`evidence/`](evidence/) |
 
@@ -72,11 +76,14 @@ construction-gate.json    同上，機器可讀
 BOOTSTRAP-START.md        乾淨 Session 的開工／邊界
 RESUME.md                 接續點與下一 READY
 STATUS.md                 完成／未完成
+CLOSEOUT.md               本次結案
+HANDOFF.md                下一 Session 交接
+MANIFEST.json             主用／舊版／候選證據／公開層
 VERSION.json              版本、digest、工具基線
 dag.tsv                   C01–C10 DAG（鏡像 bundle/dag.tsv）
 packs/                    四 PACK 鏡像（與 bundle 逐 byte 相同）
 bundle/                   PA-ASES native Bundle（權威）
-candidate-root/           candidate import 讀回（formal: false）
+evidence/candidate-import/  candidate import 讀回（formal: false；證據層）
 openspec/                 唯一 OpenSpec change: build-ckrs
 sources/                  sources.json、清冊、DISCOVERY、decisions、traceability、CR
 cases/                    64 案、expected set、verification plan

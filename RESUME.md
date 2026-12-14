@@ -15,9 +15,10 @@
 | 施工任務 | `openspec/changes/build-ckrs/tasks.md`、`dag.tsv` |
 | 驗收分母 | `cases/cases.tsv`、`cases/expected-case-ids.json` |
 | Bundle | `bundle/`（digest 見 `VERSION.json`） |
-| 候選匯入讀回 | `candidate-root/current.json` |
+| 候選匯入讀回 | `evidence/candidate-import/current.json` |
 | 未關 CR | `sources/CR-register.md` |
 | 公開交付 | `https://github.com/shw097-team/CKRS`（見 `evidence/public-readback.json`） |
+| 結案／交接 | `CLOSEOUT.md`、`HANDOFF.md`、`MANIFEST.json` |
 
 ## 下一 READY（依 Owner 指令三選一）
 
@@ -30,7 +31,7 @@
 - 不重跑同件 `compile` 到既有 `bundle/`（`OUT_EXISTS`）；新版本用新目錄。
 - 不用 `revise` 改 DAG／HOLD／來源。
 - 不手改 `bundle.json`、`current.json`、digest、exact set。
-- 不把 `candidate-root` 當產品 activation。
+- 不把 `evidence/candidate-import` 當產品 activation。
 
 ## 重新接管檢查
 

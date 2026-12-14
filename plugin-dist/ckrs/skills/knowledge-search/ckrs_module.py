@@ -1,0 +1,562 @@
+"""C02 authorized source discovery, local exact search and session attachments."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+from ckrs_runtime.core import (
+    CliError, SCHEMA_VERSION, has_reparse_in_existing_path, is_reparse_point,
+    read_file_checked, read_json, utc_now, write_json_atomic,
+)
+
+
+FAMILIES = ("knowledge", "memory", "web")
+VALUE_RE = re.compile(
+    r"(?:value|值|答案|代號)\s*[:=：]\s*([A-Za-z0-9._-]+)", re.IGNORECASE)
+
+
+class JsonParser(argparse.ArgumentParser):
+    def error(self, message):
+        raise CliError("BAD_ARGUMENTS", message, 2)
+
+
+def _same_path(a: Path, b: Path) -> bool:
+    return os.path.normcase(str(Path(a).resolve())) == os.path.normcase(
+        str(Path(b).resolve()))
+
+
+def _inside(child: Path, parent: Path) -> bool:
+    try:
+        child.relative_to(parent)
+        return True
+    except ValueError:
+        return False
+
+
+def _load_registry(path: Path):
+    raw_bytes, resolved, truncated = read_file_checked(path)
+    if truncated:
+        raise CliError("REGISTRY_TOO_LARGE", "root registry 超過大小限制", 2)
+    try:
+        data = json.loads(raw_bytes.decode("utf-8-sig"))
+    except Exception as exc:  # noqa: BLE001
+        raise CliError("REGISTRY_INVALID", f"registry JSON 無效：{exc}", 2) from exc
+    if not isinstance(data, dict) or data.get("schema_version") != 1:
+        raise CliError("REGISTRY_INVALID", "registry schema_version 必須為 1", 2)
+    scope_id = data.get("scope_id")
+    if not isinstance(scope_id, str) or not scope_id.strip():
+        raise CliError("REGISTRY_INVALID", "registry 缺 scope_id", 2)
+    base_raw = data.get("allowed_base", ".")
+    base = Path(base_raw)
+    if not base.is_absolute():
+        base = resolved.parent / base
+    if not base.exists() or has_reparse_in_existing_path(base):
+        raise CliError("REGISTRY_BASE", f"allowed_base 不安全或不存在：{base}", 3)
+    base = base.resolve()
+    if not base.is_dir():
+        raise CliError("REGISTRY_BASE", "allowed_base 必須是目錄", 2)
+    roots = data.get("roots")
+    if not isinstance(roots, list):
+        raise CliError("REGISTRY_INVALID", "registry roots 必須是 list", 2)
+    seen = set()
+    normalized = []
+    for idx, root in enumerate(roots):
+        if not isinstance(root, dict):
+            raise CliError("REGISTRY_INVALID", f"roots[{idx}] 不是 object", 2)
+        missing = [
+            k for k in (
+                "root_id", "family", "owner", "scope", "enabled",
+                "authorized", "evidence_ref", "path", "kind")
+            if k not in root
+        ]
+        if missing:
+            raise CliError(
+                "REGISTRY_INVALID",
+                f"roots[{idx}] 缺欄位 {','.join(missing)}", 2)
+        rid = str(root["root_id"])
+        if rid in seen:
+            raise CliError("REGISTRY_INVALID", f"root_id 重複：{rid}", 2)
+        seen.add(rid)
+        if root["family"] not in FAMILIES:
+            raise CliError("REGISTRY_INVALID",
+                           f"{rid} family 不合法：{root['family']}", 2)
+        normalized.append({**root, "root_id": rid})
+    return {
+        "registry_path": str(resolved),
+        "scope_id": scope_id,
+        "allowed_base": base,
+        "roots": normalized,
+        "truncated": False,
+    }
+
+
+def _has_reparse_between(path: Path, base: Path) -> bool:
+    cur = Path(path)
+    base_str = os.path.normcase(str(base.resolve()))
+    while True:
+        if cur.exists() or cur.is_symlink():
+            if is_reparse_point(cur):
+                return True
+        if os.path.normcase(str(cur)) == base_str:
+            return False
+        if cur.parent == cur:
+            return False
+        cur = cur.parent
+
+
+def _walk_safe(root: Path):
+    files: list[Path] = []
+    blocked: list[dict] = []
+
+    def walk(directory: Path):
+        try:
+            entries = sorted(os.scandir(directory), key=lambda e: e.name.lower())
+        except OSError as exc:
+            blocked.append({"path": str(directory), "reason": f"SCAN_ERROR:{exc}"})
+            return
+        for entry in entries:
+            p = Path(entry.path)
+            if is_reparse_point(p):
+                blocked.append({
+                    "path": p.relative_to(root).as_posix(),
+                    "reason": "REPARSE_POINT",
+                })
+                continue
+            try:
+                if entry.is_dir(follow_symlinks=False):
+                    walk(p)
+                elif entry.is_file(follow_symlinks=False):
+                    resolved = p.resolve(strict=True)
+                    if _inside(resolved, root):
+                        files.append(resolved)
+                    else:
+                        blocked.append({
+                            "path": p.relative_to(root).as_posix(),
+                            "reason": "PATH_ESCAPE",
+                        })
+            except OSError as exc:
+                blocked.append({
+                    "path": p.relative_to(root).as_posix(),
+                    "reason": f"ENTRY_ERROR:{exc}",
+                })
+
+    walk(root)
+    return sorted(files), blocked
+
+
+def _search_files_raw(query: str, files: list[Path]):
+    """Return (matches[(path,line,col,text)], engine, errors)."""
+    if not files:
+        return [], "none", []
+    rg = shutil.which("rg")
+    if rg:
+        matches = []
+        errors = []
+        for start in range(0, len(files), 200):
+            chunk = files[start:start + 200]
+            command = [
+                rg, "--json", "--ignore-case", "--fixed-strings",
+                "--no-config", "--color", "never", "--",
+                query, *[str(p) for p in chunk],
+            ]
+            proc = subprocess.run(
+                command, capture_output=True, text=True, encoding="utf-8",
+                errors="replace", timeout=30, check=False)
+            if proc.returncode not in (0, 1):
+                errors.append({"engine": "ripgrep", "exit": proc.returncode,
+                               "stderr": (proc.stderr or "")[-400:]})
+                continue
+            for line in (proc.stdout or "").splitlines():
+                try:
+                    event = json.loads(line)
+                except Exception:  # noqa: BLE001
+                    continue
+                if event.get("type") != "match":
+                    continue
+                data = event.get("data") or {}
+                pth = (data.get("path") or {}).get("text")
+                line_no = data.get("line_number")
+                subs = data.get("submatches") or []
+                text = (data.get("lines") or {}).get("text", "").rstrip("\r\n")
+                if not pth or not isinstance(line_no, int) or not subs:
+                    continue
+                col = int(subs[0].get("start", 0)) + 1
+                matches.append((Path(pth), line_no, col, text))
+        if matches or not errors:
+            return matches, "ripgrep", errors
+        # Fall through to literal fallback only if ripgrep errored; the
+        # fallback is explicitly labeled, never reported as ripgrep.
+    matches = []
+    for p in files:
+        try:
+            raw = p.read_bytes()[:4 * 1024 * 1024]
+        except OSError:
+            continue
+        text = raw.decode("utf-8-sig", errors="replace")
+        low_q = query.casefold()
+        for line_no, line in enumerate(text.splitlines(), start=1):
+            pos = line.casefold().find(low_q)
+            if pos >= 0:
+                matches.append((p, line_no, pos + 1, line.strip()))
+    return matches, "python_fallback", errors
+
+
+def _locator_for(path: Path, root: Path, line: int, col: int,
+                 root_id: str, family: str, kind: str) -> dict:
+    resolved = path.resolve()
+    if root.is_file():
+        rel = root.name
+    else:
+        try:
+            rel = resolved.relative_to(root).as_posix()
+        except ValueError:
+            rel = resolved.name
+    return {
+        "kind": kind,
+        "root_id": root_id,
+        "family": family,
+        "path": rel,
+        "line": line,
+        "column": col,
+    }
+
+
+def _evaluate_root(root: dict, base: Path, query: str):
+    summary = {
+        "root_id": root["root_id"],
+        "family": root["family"],
+        "owner": root["owner"],
+        "scope": root["scope"],
+        "evidence_ref": root["evidence_ref"],
+        "kind": root["kind"],
+        "enabled": bool(root["enabled"]),
+        "authorized": bool(root["authorized"]),
+        "query": query,
+        "attempted": False,
+        "outcome": "SKIPPED",
+        "result_count": 0,
+        "locators": [],
+        "reason": None,
+        "blocked_reparse": [],
+    }
+    findings = []
+    engine = "none"
+    if not root["enabled"]:
+        summary["reason"] = "DISABLED"
+        return summary, findings, engine
+    if not root["authorized"]:
+        summary["reason"] = "NOT_AUTHORIZED"
+        return summary, findings, engine
+    summary["attempted"] = True
+    rel_str = str(root["path"])
+    rel = Path(rel_str)
+    if rel.is_absolute() or ".." in rel.parts or not rel_str.strip():
+        summary["outcome"] = "ACCESS_DENIED"
+        summary["reason"] = "PATH_OUTSIDE_ALLOWED_BASE"
+        return summary, findings, engine
+    raw = base / rel
+    if _has_reparse_between(raw, base):
+        summary["outcome"] = "ACCESS_DENIED"
+        summary["reason"] = "REPARSE_OR_SYMLINK"
+        return summary, findings, engine
+    if not raw.exists() and not raw.is_symlink():
+        summary["outcome"] = "UNAVAILABLE"
+        summary["reason"] = "PATH_MISSING"
+        return summary, findings, engine
+    if is_reparse_point(raw):
+        summary["outcome"] = "ACCESS_DENIED"
+        summary["reason"] = "REPARSE_OR_SYMLINK"
+        return summary, findings, engine
+    try:
+        resolved = raw.resolve(strict=True)
+    except OSError:
+        summary["outcome"] = "UNAVAILABLE"
+        summary["reason"] = "PATH_UNREADABLE"
+        return summary, findings, engine
+    if not _inside(resolved, base):
+        summary["outcome"] = "ACCESS_DENIED"
+        summary["reason"] = "PATH_OUTSIDE_ALLOWED_BASE"
+        return summary, findings, engine
+    if resolved.is_file():
+        files, blocked = [resolved], []
+        root_for_rel = resolved
+    elif resolved.is_dir():
+        files, blocked = _walk_safe(resolved)
+        root_for_rel = resolved
+    else:
+        summary["outcome"] = "UNAVAILABLE"
+        summary["reason"] = "NOT_FILE_OR_DIRECTORY"
+        return summary, findings, engine
+    summary["blocked_reparse"] = blocked
+    matches, engine, errors = _search_files_raw(query, files)
+    if errors and not matches and not files:
+        summary["outcome"] = "ERROR"
+        summary["reason"] = "SEARCH_ENGINE_ERROR"
+        return summary, findings, engine
+    for p, line, col, text in matches:
+        locator = _locator_for(
+            p, root_for_rel, line, col, root["root_id"], root["family"],
+            str(root["kind"]))
+        findings.append({
+            "excerpt": text[:800],
+            "locator": locator,
+            "origin_key": f"{root['family']}:{root['root_id']}",
+        })
+    summary["locators"] = [f["locator"] for f in findings]
+    summary["result_count"] = len(findings)
+    if findings:
+        summary["outcome"] = "HIT"
+    elif blocked:
+        summary["outcome"] = "PARTIAL"
+        summary["reason"] = "SOME_PATHS_BLOCKED"
+    else:
+        summary["outcome"] = "NO_MATCH"
+    return summary, findings, engine
+
+
+def _family_coverage(raw_families: dict[str, list[dict]]) -> list[dict]:
+    coverage = []
+    for family in FAMILIES:
+        roots = raw_families.get(family, [])
+        if not roots:
+            coverage.append({
+                "family": family, "attempted": False,
+                "outcome": "NOT_CONFIGURED", "result_count": 0,
+                "locators": [], "sources": [],
+            })
+            continue
+        outcomes = [r["outcome"] for r in roots]
+        attempted = any(r["attempted"] for r in roots)
+        if "HIT" in outcomes:
+            outcome = "HIT"
+        elif "ERROR" in outcomes:
+            outcome = "ERROR"
+        elif "ACCESS_DENIED" in outcomes:
+            outcome = "ACCESS_DENIED"
+        elif "PARTIAL" in outcomes:
+            outcome = "PARTIAL"
+        elif "NO_MATCH" in outcomes:
+            outcome = "NO_MATCH"
+        elif all(x == "SKIPPED" for x in outcomes):
+            outcome = "SKIPPED"
+        elif "UNAVAILABLE" in outcomes:
+            outcome = "UNAVAILABLE"
+        else:
+            outcome = "PARTIAL"
+        locators = [loc for r in roots for loc in r["locators"]]
+        coverage.append({
+            "family": family, "attempted": attempted, "outcome": outcome,
+            "result_count": sum(r["result_count"] for r in roots),
+            "locators": locators, "sources": roots,
+        })
+    return coverage
+
+
+def _conflicts(query: str, findings: list[dict]) -> list[dict]:
+    values: dict[str, list[dict]] = {}
+    for finding in findings:
+        match = VALUE_RE.search(finding["excerpt"])
+        if match:
+            values.setdefault(match.group(1), []).append(finding["locator"])
+    if len(values) <= 1:
+        return []
+    ordered = sorted(values.items())
+    return [{
+        "query": query,
+        "status": "CONFLICT",
+        "values": [
+            {"value": value, "count": len(locs), "locators": locs}
+            for value, locs in ordered
+        ],
+        "evidence_refs": [loc for _, locs in ordered for loc in locs],
+        "comparison": {
+            "rule": "explicit_value_conflict",
+            "resolution": "UNRESOLVED_NO_VOTE",
+        },
+    }]
+
+
+def _attachment_specs(ns, registry_path: Path):
+    specs = []
+    for raw in ns.attachment or []:
+        p = Path(raw)
+        specs.append({
+            "id": p.stem, "name": p.name, "path": str(p), "mounted": True,
+            "base": None,
+        })
+    if ns.attachments_json:
+        manifest_path = Path(ns.attachments_json)
+        raw_bytes, resolved, _ = read_file_checked(manifest_path)
+        try:
+            manifest = json.loads(raw_bytes.decode("utf-8-sig"))
+        except Exception as exc:  # noqa: BLE001
+            raise CliError("ATTACHMENT_MANIFEST",
+                           f"附件 manifest 無效：{exc}", 2) from exc
+        items = manifest.get("attachments") if isinstance(manifest, dict) else None
+        if not isinstance(items, list):
+            raise CliError("ATTACHMENT_MANIFEST", "attachments 必須是 list", 2)
+        for idx, item in enumerate(items):
+            if not isinstance(item, dict):
+                continue
+            name = str(item.get("name") or Path(str(item.get("path", ""))).name)
+            specs.append({
+                "id": str(item.get("id") or f"attachment-{idx + 1}"),
+                "name": name,
+                "path": item.get("path"),
+                "mounted": item.get("mounted", True) is not False,
+                "has_bytes": item.get("has_bytes", True) is not False,
+                "base": resolved.parent,
+            })
+    return specs
+
+
+def _run_attachments(specs: list[dict], query: str):
+    summaries = []
+    findings = []
+    engines = []
+    for spec in specs:
+        summary = {
+            "id": spec["id"], "name": spec["name"], "query": query,
+            "attempted": False, "outcome": "MISSING", "result_count": 0,
+            "locators": [], "reason": None,
+        }
+        items = []
+        if not spec["mounted"]:
+            summary["reason"] = "NOT_MOUNTED"
+            summaries.append(summary)
+            continue
+        raw_path = spec.get("path")
+        if not raw_path:
+            summary["reason"] = "NO_PATH"
+            summaries.append(summary)
+            continue
+        p = Path(str(raw_path))
+        if not p.is_absolute() and spec.get("base"):
+            p = Path(spec["base"]) / p
+        if has_reparse_in_existing_path(p):
+            summary["outcome"] = "ACCESS_DENIED"
+            summary["reason"] = "REPARSE_OR_SYMLINK"
+            summaries.append(summary)
+            continue
+        if not p.exists() or not p.is_file():
+            summary["reason"] = "FILE_MISSING"
+            summaries.append(summary)
+            continue
+        if spec.get("has_bytes") is False or p.stat().st_size == 0:
+            summary["outcome"] = "UNAVAILABLE"
+            summary["reason"] = "NO_BYTES"
+            summaries.append(summary)
+            continue
+        resolved = p.resolve(strict=True)
+        summary["attempted"] = True
+        matches, engine, errors = _search_files_raw(query, [resolved])
+        engines.append(engine)
+        for _, line, col, text in matches:
+            locator = {
+                "kind": "session_attachment",
+                "attachment_id": spec["id"],
+                "name": spec["name"],
+                "line": line,
+                "column": col,
+                "uri": (
+                    f"session-attachment:{spec['id']}:{spec['name']}:"
+                    f"{line}:{col}"),
+            }
+            findings.append({
+                "excerpt": text[:800],
+                "locator": locator,
+                "origin_key": f"session-attachment:{spec['id']}",
+            })
+            summary["locators"].append(locator)
+        summary["result_count"] = len(matches)
+        summary["outcome"] = "HIT" if matches else "NO_MATCH"
+        summaries.append(summary)
+    return summaries, findings, engines
+
+
+def cmd_search(args: list[str], ctx: dict) -> dict:
+    del ctx
+    parser = JsonParser(prog="ckrs search", add_help=False)
+    parser.add_argument("--registry", type=Path, required=True)
+    parser.add_argument("--query", required=True)
+    parser.add_argument("--scope-id")
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--attachment", action="append")
+    parser.add_argument("--attachments-json")
+    ns = parser.parse_args(args)
+    registry = _load_registry(ns.registry)
+    if ns.scope_id and ns.scope_id != registry["scope_id"]:
+        raise CliError(
+            "SCOPE_MISMATCH",
+            f"要求 scope {ns.scope_id!r}，但 registry 為 {registry['scope_id']!r}",
+            3)
+    query = ns.query.strip()
+    if not query:
+        raise CliError("QUERY_EMPTY", "query 不得為空", 2)
+    root_summaries = []
+    all_findings = []
+    engines = []
+    raw_families = {f: [] for f in FAMILIES}
+    for root in registry["roots"]:
+        summary, findings, engine = _evaluate_root(
+            root, registry["allowed_base"], query)
+        root_summaries.append(summary)
+        raw_families[summary["family"]].append(summary)
+        all_findings.extend(findings)
+        if engine != "none":
+            engines.append(engine)
+    specs = _attachment_specs(ns, Path(registry["registry_path"]))
+    att_summaries, att_findings, att_engines = _run_attachments(specs, query)
+    all_findings.extend(att_findings)
+    engines.extend(att_engines)
+    coverage = _family_coverage(raw_families)
+    conflicts = _conflicts(query, all_findings)
+    engine = ("ripgrep" if "ripgrep" in engines else
+              "python_fallback" if engines else "none")
+    ledger = {
+        "schema_version": SCHEMA_VERSION,
+        "kind": "QueryLedger",
+        "created_at": utc_now(),
+        "scope_id": registry["scope_id"],
+        "registry": registry["registry_path"],
+        "query": query,
+        "engine": engine,
+        "roots": root_summaries,
+        "coverage": coverage,
+        "session_attachments": att_summaries,
+        "findings": all_findings,
+        "conflicts": conflicts,
+        "status": "LIMITED",
+        "limitations": [
+            "C02 source discovery/exact query only; evidence verification and synthesis are C07",
+            "Local web snapshots are fixture sources, not public U1 network fetches",
+        ],
+        "requested_out": str(ns.out) if ns.out else None,
+    }
+    if ns.out:
+        out = Path(ns.out)
+        if out.exists() and out.is_symlink():
+            raise CliError("OUTPUT_UNSAFE", f"拒絕 symlink 輸出：{out}", 3)
+        out.mkdir(parents=True, exist_ok=True)
+        write_json_atomic(out / "query-ledger.json", ledger)
+        write_json_atomic(out / "roots-snapshot.json", {
+            "schema_version": SCHEMA_VERSION,
+            "kind": "RootDiscoverySnapshot",
+            "at": ledger["created_at"],
+            "scope_id": registry["scope_id"],
+            "query": query,
+            "roots": root_summaries,
+        })
+    return {"ok": True, "ledger": ledger}
+
+
+def register(api) -> None:
+    api.command("search", cmd_search,
+                "主動盤點授權 roots 與 Session 附件並執行精確查詢",
+                aliases=("knowledge-search",))

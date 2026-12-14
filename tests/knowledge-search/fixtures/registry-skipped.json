@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "scope_id": "skipped-memory-web",
+  "allowed_base": "roots9",
+  "roots": [
+    {
+      "root_id": "root_k_project",
+      "family": "knowledge",
+      "owner": "fixture-project",
+      "scope": "project",
+      "enabled": true,
+      "authorized": true,
+      "evidence_ref": "E-01",
+      "kind": "project_files",
+      "path": "knowledge/project"
+    },
+    {
+      "root_id": "root_m_denied",
+      "family": "memory",
+      "owner": "other-user",
+      "scope": "memory",
+      "enabled": true,
+      "authorized": false,
+      "evidence_ref": "E-10",
+      "kind": "memory_vault",
+      "path": "memory/vault"
+    },
+    {
+      "root_id": "root_w_denied",
+      "family": "web",
+      "owner": "other-owner",
+      "scope": "web",
+      "enabled": true,
+      "authorized": false,
+      "evidence_ref": "E-11",
+      "kind": "local_web_snapshot",
+      "path": "web/snapshots"
+    }
+  ]
+}

@@ -1,69 +1,144 @@
-# HANDOFF — 給全新 Session
+# HANDOFF — 給全新 Session（CKRS-AMBP r2）
 
-你接手的是 **CKRS_AMBP r2 可施工藍圖**，不是產品完成品。
+你接手的是 **已升格主用、已正式匯入、已授權可執行施工** 的 CKRS-AMBP r2。
+產品 C01–C10 **尚未執行**；本 Session 沒有做產品實作。
+
+## 0. 一句話
+
+主用 `CKRS_AMBP` r2（私有 bundle `0bf8feec…`；公開投影 `71e293e8…`；subject `57490ce5…`）已 READY；formal root
+`私有 formal root` 為 `formal=true／scope OPEN`；下一 READY 是 **C01**。
 
 ## 1. 先讀（10 分鐘）
 
-1. `STATUS.md`、`RESUME.md`
-2. `CONSTRUCTION-GATE.md`（READY；C01）
+1. `CLOSEOUT.md`（本 Session 做了什麼、升格層級、衛生、殘留）
+2. `STATUS.md`、`RESUME.md`、`CONSTRUCTION-GATE.md`
 3. `openspec/changes/build-ckrs/proposal.md`、`design.md`、`tasks.md`
 4. `openspec/changes/build-ckrs/specs/**/spec.md`（32 REQ）
 5. `cases/cases.tsv`、`sources/traceability.tsv`、`sources/intent-map.tsv`
 6. `sources/tooling.candidates.tsv`、`sources/pins.json`
 7. `sources/CR-register.md`
+8. `approvals/OWNER-CONSTRUCTION-AUTHORIZATION-2026.12.14.json`
 
-## 2. 現況一句話
-
-檢查修補、r2 Bundle、正式匯入與 C01 READY 已完成；C01–C10 產品未施工，G05–G08 未驗。
-
-## 3. 先跑這四條（只讀）
+## 2. 接手前必跑（只讀）
 
 ```powershell
 cd <workspace>\CKRS_AMBP
 openspec validate build-ckrs --strict
-python support\verify_ambp.py --public
+python support\verify_ambp.py --source-root ..\source
 python support\verify_ambp.py --selftest
-# 私有 AMBP 專用：python support\construction_entry.py --root .
+python support\construction_entry.py --root .
 ```
 
-預期：`valid`、PASS、7 負測全拒、`next_task: C01`。
+預期：
+
+- `Change 'build-ckrs' is valid`
+- `"state": "PASS"`、`"gate": "READY"`
+- `negative_cases` 7 項全被拒
+- `"next_task": "C01"`、`"formal": true`
+
+任一失敗：先修復／記錄，不要開始 C01。
+
+## 3. 授權與同件
+
+| 項目 | 位置／值 |
+|---|---|
+| Owner 施工授權 | `approvals/OWNER-CONSTRUCTION-AUTHORIZATION-2026.12.14.json`（C01–C10） |
+| delegated approval | `approvals/CKRS-AMBP-2026.12.14-r2.approval.json` |
+| snapshot | `snapshots/ckrs-ambp-2026.12.14-r2.snapshot.json` |
+| subject | `57490ce5e750dd6eb9e4ffd95ec6cc9db0894f5d22ee8c790fd2d8d79a65d5df` |
+| formal root | `..\formal-roots\ckrs-ambp-2026.12.14-r2` |
+| product checkout | `..\product\CKRS-c01`（`product/c01`） |
+| 公開 head/tag | `c23ac86`／`ambp-2026.12.14-r2`（tag commit `f09e143`） |
+
+授權範圍是施工，不是產品驗收或正式發布。G05–G08、license/NOTICE、正式 release 仍另案。
 
 ## 4. 下一 READY：C01
 
-- 寫域：`AGENTS.md; README.md; plugin-dist/ckrs/; .agents/plugins/; config/ckrs/`
-- 退出：真私人成員、真 skill invocation、REQ01/02/03/26 初次 raw；不得以 skeleton 為完整產品。
-- 使用 `support/construction_execute.py`；`ckrs_registry.py` 先以 fail-closed placeholder 擋住。
-- C01 不得改 `openspec/`、`cases/`、`bundle/`、gate 或 expected。
+### 目標
+
+建 CKRS private plugin walking skeleton：單一 manifest／marketplace、官方 Loader 可安裝、
+乾淨 Session 可呼叫三個 namespaced Skills 的入口骨架；不是完整產品。
+
+### 寫域（互斥）
+
+```text
+AGENTS.md; README.md; plugin-dist/ckrs/; .agents/plugins/; config/ckrs/
+```
+
+### 退出條件
+
+- 真私人成員（manifest／marketplace／plugin-dist）
+- `codex plugin` 真 install/list／new session／Skill invocation 讀回
+- REQ01/02/03/26 的初次 raw（不是 skeleton 冒充完整產品）
+- 不改 `openspec/`、`cases/`、`bundle/`、gate、expected
+
+### 執行入口（唯一合法）
+
+```powershell
+# 先確認 C01 READY
+python support\construction_entry.py --root .
+
+# 施工（native execute 由 wrapper 檢查 gate/formal/subject 後呼叫）
+python support\construction_execute.py `
+  --product-root ..\product\CKRS-c01 `
+  --registry support\ckrs_registry.py `
+  --max-tasks 1
+```
+
+`support/ckrs_registry.py` 目前是 fail-closed placeholder：C01–C10 會回
+`*_NOT_IMPLEMENTED_IN_REPAIR_MISSION`。新 Mission 必須先在 product checkout 實作 C01，
+再把 registry 對應到真 TaskRef。不得把 placeholder FAILED 記成 APPLIED。
 
 ## 5. 絕對不要做
 
-- 不要直接 `pa_ases execute/import`：native 不讀 gate、product_root 預設 PA-ASES、approval-only 也 formal。
-- 不要因 `scope_state=OPEN` 就執行；gate 才是授權。
-- 不要手改 `bundle.json`、`current.json`、digest、subject、cases。
-- 不要用 `revise` 改 DAG／HOLD／來源；新 COMPILE 到新目錄。
-- 不要宣 C01–C10、G05–G08 或正式發布 PASS。
+- 不要直接 `python -m pa_ases execute` 或 `import`：
+  native 不讀 gate、`product_root` 預設指 PA-ASES private、approval-only 也會 formal=true、
+  同 digest 會 no-op、import 不驗 DAG。
+- 不要因 `bundle/scope_state=OPEN` 或 gate READY 就宣產品 PASS。
+- 不要手改 `bundle.json`、`current.json`、`subject`、`cases`、`gate`、digest。
+- 不要用 `revise` 改 DAG／HOLD／來源；變更走新 COMPILE。
+- 不要把 `evidence/candidate-import`（formal=false）當 activation。
+- 不要在 `repo/CKRS` 做產品施工；它是公開投影。
+- 不要改 PA-ASES 本體、FAR 原件、plugin cache 或其他 Repo。
 
 ## 6. 檔案層級
 
 | 層 | 位置 | 用途 |
 |---|---|---|
-| 主用 | `bundle/`、`openspec/`、`cases/`、`packs/`、`dag.tsv` | 唯一規格／投影／Bundle |
-| 施工 | `construction-gate.json`、`support/construction_*.py` | 機器和入口 |
-| 證據 | `evidence/`、`sources/`、`research/`、`approvals/`、`snapshots/` | 讀回、追溯、研究、授權 |
-| 舊版 | `history/` | 舊 bundle 審計，不再使用 |
-| 公開 | `../repo/CKRS/` | redacted 投影 |
+| 主用 | `CKRS_AMBP/bundle`、`openspec/`、`cases/`、`packs/`、`dag.tsv` | 唯一規格／投影／Bundle |
+| 施工授權 | `CKRS_AMBP/construction-gate.json`、`approvals/`、`snapshots/` | gate／approval／subject |
+| 施工入口 | `CKRS_AMBP/support/construction_*.py`、`ckrs_registry.py` | wrapper 與 registry 模板 |
+| 正式 root | `私有 formal root` | native import 的執行根 |
+| 產品 checkout | `私有 product checkout` | C01–C10 寫入目標（worktree） |
+| 公開 | `repo/CKRS` → GitHub | redacted 投影 |
+| 歷史 | `CKRS_AMBP/私有 AMBP history/r1-2026.12.14` | r1 快照（HOLD） |
+| 證據 | `CKRS_AMBP/evidence/`、`私有 work/repair-2026.12.14-r2/audit/` | 讀回與審查 |
+| 工作 | `私有 work/repair-2026.12.14-r2/` | audit／tools；不是交付 |
 
-## 7. 交接鎖
+## 7. 失敗／中斷續行
 
-- Bundle：`2026.12.14-ckrs-2` / `0bf8feec32e1ee54ae15daade5bb6cfce5eb435b9daf82c6858bbe18a8822069`
-- subject：`57490ce5e750dd6eb9e4ffd95ec6cc9db0894f5d22ee8c790fd2d8d79a65d5df`
-- formal root：`私有 formal root（不在此 Repo）`（formal=true, scope OPEN）
-- product checkout：`私有 product checkout`（product/c01, f5299d7 / ffb2e5f）
-- 下一 READY：C01
+1. 讀 `CLOSEOUT.md` → `RESUME.md`。
+2. 跑第 2 節四條；任一失敗先修復。
+3. 檢查 `evidence/public-readback.json` 與 GitHub：
+   `git -C ..\repo\CKRS log -1`、`git -C ..\repo\CKRS status`。
+4. 若 C01 中斷：讀 `formal-roots/.../state/` checkpoint 與 `artifacts/`；
+   同一根因最多兩種策略，無進展只封相依工作。
+5. 若 formal root／gate／subject 不一致：FAIL-CLOSED，不重送、不手改。
 
-## 8. 若 Session 中斷
+## 8. 開放 CR（不阻 C01）
 
-1. 讀 `RESUME.md`。
-2. 跑第 3 節四條；任一失敗先修復。
-3. 檢查 `evidence/public-readback.json` 與 GitHub 是否同件。
-4. 從 C01 續行；不要重跑已完成編制。
+- CR04 Hyperresearch v0.13.3 隔離 PoC
+- CR06 QMD v2.9.0／Docling v2.159.0
+- CR07 RAGFlow／既有 RAG read-only endpoint
+- CR08 RLM provider（v1.0.0 候選）
+- CR09 真背景／長程
+- CR10 last30days／ARIS／Context7／Firecrawl（U1 gate）
+- CR11 license/NOTICE、CR12 正式發布（發布前提）
+- CR13 2,176 原件逐字審計 PARTIAL
+
+## 9. 停止條件
+
+- 無有效授權／formal root／subject 同件 → 停止相依效果。
+- digest／exact set／DAG／gate 不一致 → FAIL-CLOSED。
+- 同一阻斷三次且無新證據 → 記 `BLOCKED/HOLD` 與精準續行點。
+- 不得以 Goal 完成、UI 狀態或 self-check PASS 代替產品驗收。

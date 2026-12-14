@@ -4,6 +4,8 @@
 
 > 狀態：`REPAIR_COMPLETE`／`PRIVATE_CANDIDATE`。
 > 施工閘門：`READY`，下一 READY 是 **C01**。
+> Owner 已明確授權 C01–C10 可執行施工（`approvals/OWNER-CONSTRUCTION-AUTHORIZATION-2026.12.14.json`）；
+> 本 Session 未執行產品任務。
 > CKRS 產品 C01–C10 **尚未執行**；G05–G08 與正式發布仍 `NOT_RUN`／`NOT_APPLICABLE`。
 
 本 Repo 是 CKRS 的可施工 AMBP：唯一 OpenSpec（32 REQ／64 scenario）、C01–C10 施工 DAG、
@@ -33,13 +35,16 @@
 | 欄位 | 值 |
 |---|---|
 | AMBP revision | `2026.12.14-r2` |
-| Bundle revision | `2026.12.14-ckrs-2` |
-| bundle_digest | `0bf8feec32e1ee54ae15daade5bb6cfce5eb435b9daf82c6858bbe18a8822069` |
-| content_digest | `55cde6e5bea15825c4c2dd80abb562e164675abbebaf50f6363be84104cf809b` |
+| Bundle revision | `2026.12.14-ckrs-2-public`（私有 `2026.12.14-ckrs-2`） |
+| bundle_digest | `71e293e821c5b1a09d7d0362bbf673f7f98f1e5746ffa852472f6ccb9a7f9a6c`（私有 `0bf8feec…`） |
+| content_digest | `6ffd52cdf4eedc7917ca928ed49743806048ec1c9f00ced6cfd5ae22501fd684` |
 | subject_sha256（target_ref） | `57490ce5e750dd6eb9e4ffd95ec6cc9db0894f5d22ee8c790fd2d8d79a65d5df` |
 | base_ref（r1 bundle） | `9d746a446440a6bf35c4557212d385ecc72d9fab7bb7849b0734598b89d3589a` |
 | formal root | 私有；`formal=true`、`scope OPEN` |
-| product checkout | `product/CKRS-c01`（`product/c01`，baseline `f5299d7`） |
+| product checkout | `私有 product checkout`（`product/c01`，baseline `f5299d7`） |
+
+> 本 Repo 是公開去敏投影：與私有版同 subject，但 PACK01 已去敏，bundle digest 不同。
+> 正式 formal root、approval 與 product checkout 只在私有 AMBP，不隨本 Repo 發布。
 
 ## 實際跑過的驗證
 
@@ -57,8 +62,8 @@ construction_entry.py                      -> C01 READY
 ## 施工入口（下一 Mission）
 
 ```powershell
-# 私有 AMBP 專用：python support\construction_entry.py --root .
-python support\construction_execute.py --product-root 私有 product checkout `
+python support\construction_entry.py --root .
+python support\construction_execute.py --product-root ..\product\CKRS-c01 `
   --registry support\ckrs_registry.py --max-tasks 1
 ```
 

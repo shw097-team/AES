@@ -9,7 +9,7 @@
 | Codex CLI | `codex-cli 0.164.0` | `codex --version` |
 | Blueprint Compiler plugin | `pa-ases-blueprint-compiler` 0.3.4（created-by-me-remote；enabled） | plugin manifest／宿主技能 |
 | Plugin 來源 cache | `<codex-home>\plugins\cache\created-by-me-remote\pa-ases-blueprint-compiler\0.3.4` | 本 Session |
-| PA-ASES CLI | `pa-ases 0.1.0`（`PYTHONPATH=<PA-ASES_PRIVATE>\src`） | `python -m pa_ases --version` |
+| PA-ASES CLI | `pa-ases 0.1.0`（`PYTHONPATH=<PA-ASES private>\src`） | `python -m pa_ases --version` |
 | OpenSpec | `2.0.0`（schema `spec-driven`） | `openspec --version` |
 | Git | `2.53.0.windows.1` | `git --version` |
 | Python | `3.11.9` | `python --version` |
@@ -41,14 +41,14 @@ member bytes，再呼叫 native import。
 ## 3. 隔離與權限
 
 - Main 是唯一 canonical writer；子代理只回傳候選文字，不寫正式規格、不接觸憑證、不推送。
-- 正式 root 與產品 checkout 分離：`formal-roots/ckrs-ambp-2026.12.14-r2`（執行根）與
-  `product/CKRS-c01`（product/c01 worktree）；不在公開交付 checkout 施工。
+- 正式 root 與產品 checkout 分離：`私有 formal root`（執行根）與
+  `私有 product checkout`（product/c01 worktree）；不在公開交付 checkout 施工。
 - GitHub 憑證只在短生命週期子程序內使用；不進 argv、URL、log 或工件。
 - 公開 Repo 採 allowlist stage＋staged diff＋secret scan。
 
 ## 4. 已知限制
 
-- native `pa_ases execute` 不讀 gate，且 `product_root` 預設指 PA-ASES_PRIVATE；必須經
+- native `pa_ases execute` 不讀 gate，且 `product_root` 預設指 PA-ASES private；必須經
   `support/construction_execute.py` 與 `CKRS_PRODUCT_ROOT` registry。
 - native `pa_ases import` 只給 approval 也會 formal=true、同 digest 會 no-op、不驗 DAG；
   必須經 `support/formal_import.py`。

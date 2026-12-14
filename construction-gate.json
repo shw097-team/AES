@@ -31,7 +31,8 @@
     "type": "OWNER_STANDING_GRANT_DELEGATED",
     "quote": "用戶預授權，對於進行『檢測、檢查、修補』後產出的修補升級新版定案，直接升格/授權/宣達為『主用 + 可執行施工』。",
     "source": "CKRS_AMBP_REPAIR_EXECPLAN_2026.12.14-r2.md §1（Owner 本輪明示摘錄）",
-    "limits": "不改 PA-ASES 本體；不擴張未准外送/付費/其他 Repo/U1；不宣 C01–C10 或 G05–G08 PASS"
+    "limits": "不改 PA-ASES 本體；不擴張未准外送/付費/其他 Repo/U1；不宣 C01–C10 或 G05–G08 PASS",
+    "owner_authorization": "用戶授權，把修補新版升格為主用+授權可執行施工。（本輪 Owner 逐字）"
   },
   "approval_path": "approvals/CKRS-AMBP-2026.12.14-r2.approval.json",
   "snapshot_path": "snapshots/ckrs-ambp-2026.12.14-r2.snapshot.json",
@@ -42,13 +43,15 @@
   },
   "known_host_limits": [
     "native pa_ases execute 不讀 construction-gate.json；必須經 support/construction_execute.py",
-    "native execute 的 product_root 預設指 PA-ASES_PRIVATE；registry 必須由 CKRS_PRODUCT_ROOT 綁定",
+    "native execute 的 product_root 預設指 PA-ASES private；registry 必須由 CKRS_PRODUCT_ROOT 綁定",
     "native import 只給 approval 也會 formal=true；必須經 support/formal_import.py（approval+snapshot 兩件）",
     "native import 同 digest 重匯入是 no-op；wrapper 先驗既有成員 bytes",
     "native import 不驗 DAG；wrapper 先跑 cycle/self/unknown/empty/互斥檢查"
   ],
-  "verified_at": "2026-12-14T22:20:00+08:00",
+  "verified_at": "2026-12-14T23:20:00+08:00",
   "note": "施工就緒與 C01 READY；C01–C10 未執行，G05–G08 NOT_RUN，正式產品發布 NOT_APPLICABLE。",
-  "public_projection": true,
-  "private_bundle_digest": "0bf8feec32e1ee54ae15daade5bb6cfce5eb435b9daf82c6858bbe18a8822069"
+  "construction_authorized": true,
+  "authorized_scope": "C01–C10",
+  "owner_authorization_path": "approvals/OWNER-CONSTRUCTION-AUTHORIZATION-2026.12.14.json",
+  "public_projection": true
 }

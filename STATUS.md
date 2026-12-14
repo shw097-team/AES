@@ -12,12 +12,15 @@
 | G05–G08 | `NOT_RUN` | 不得宣產品驗收或正式發布 |
 | 正式產品發布 | `NOT_APPLICABLE` | CR11/CR12 仍待有權者 |
 
+> 本 Repo 是公開投影：Bundle `2026.12.14-ckrs-2-public`／`71e293e8…`；
+> 私有主用是 `2026.12.14-ckrs-2`／`0bf8feec…`。同 subject，不同 digest。
+
 ## 本輪實際完成
 
 | 工作 | 證據 |
 |---|---|
 | A 基線實跑 | OpenSpec strict valid、`9d746a…` 自檢 PASS、正式／候選狀態辨識 |
-| B 三工作面反查 | `work/repair-2026.12.14-r2/audit/B1-intent.md`、`B2-toolchain.md`、`B3-destructive.md` |
+| B 三工作面反查 | `私有 work/repair-2026.12.14-r2/audit/B1-intent.md`、`B2-toolchain.md`、`B3-destructive.md` |
 | C 最小修補 | 閘門三層化、DAG 寫域互斥、12 條弱覆蓋 THEN 補強、工具 registry/pins、來源反向映射 |
 | D 原生重編 | `2026.12.14-ckrs-2`；digest `0bf8feec…8822069`；self-check＋7 負測 PASS |
 | E 正式匯入 | 新 formal root；`formal=true`、`scope OPEN`、C01 READY；approval+snapshot 同件 |
@@ -42,3 +45,33 @@
 | G05 研究品質、G06 安全共存、G07 私人交付 | NOT_RUN |
 | G08 正式發布 | NOT_APPLICABLE |
 | 外部 specialist | UNVERIFIED／NOT_INSTALLED（逐項見 `sources/tooling.candidates.tsv`） |
+
+## 升格層級稽核（2026-12-14 結案複核）
+
+| 項目 | 層級 | 判定 |
+|---|---|---|
+| r2 OpenSpec／tasks／cases／DAG | 主用 `CKRS_AMBP` | 已升格 |
+| r2 Bundle／subject／formal root | 主用＋正式 root | 已升格、formal=true |
+| approval／snapshot／Owner 施工授權 | 主用 `approvals/`、`snapshots/` | 已升格 |
+| gate／VERSION／README／BOOTSTRAP／RESUME | 主用 r2 READY | 已升格 |
+| verifier／wrapper／registry 模板／tooling registry | 主用 `support/`、`sources/` | 已升格 |
+| 公開投影 | `repo/CKRS`＋GitHub | 已上推、已讀回 |
+| r1 完整快照 | `私有 AMBP history/r1-2026.12.14` | 歷史層（正確） |
+| r1 candidate import（formal=false） | `evidence/candidate-import` | 證據層（非 activation，已加 README） |
+| `work/candidate`、`public`、`bundle-ckrs-2`、`public-bundle` | 已刪除 | 與主用同 digest，可重建 |
+| C01–C10 產品 | NOT_RUN | 未施工，不是漏升格 |
+
+## 工程衛生（2026-12-14）
+
+- 刪除 `私有 work/repair-2026.12.14-r2/candidate`、`public/`、`public-bundle/`、`bundle-ckrs-2/`：
+  與主用／公開相同 digest 的重複副本，避免第二主用。
+- 刪除 `audit/sandbox/`（B3 可重建實驗副本）、`askpass.cmd`（短生命週期 helper）、
+  `__pycache__`、`_tmp*`。
+- 保留 `audit/B1–B3`、`tools/`；`私有 work/repair-2026.12.14-r2` 約 219 KB。
+- 新增 `.gitattributes` `* -text`，確保公開 checkout 不做 CRLF 轉換、bundle digest 可重現。
+- `evidence/candidate-import/README.md` 與 `私有 AMBP history/r1-2026.12.14/README.md` 標明非主用。
+
+## 結案文件
+
+- `CLOSEOUT.md`：升格、驗證、衛生、安全、殘留、回復點。
+- `HANDOFF.md`：新 Session 的接手步驟、C01 入口、禁止事項、停止條件。

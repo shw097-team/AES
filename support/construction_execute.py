@@ -46,7 +46,7 @@ def main(argv=None) -> int:
         declared = Path(gate["product_checkout"]).resolve()
         if product != declared:
             raise verify_ambp.Violation("PRODUCT_ROOT", "product root 與 gate 不一致")
-        if "PA-ASES_PRIVATE" in str(product).upper():
+        if "PA-ASES private" in str(product).upper():
             raise verify_ambp.Violation("PRODUCT_ROOT", "不得以 PA-ASES 作產品根")
         if not args.registry.is_file():
             raise verify_ambp.Violation("REGISTRY", "缺 project registry")

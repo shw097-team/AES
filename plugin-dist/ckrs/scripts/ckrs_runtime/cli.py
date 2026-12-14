@@ -1,0 +1,79 @@
+"""CKRS CLI dispatcher with honest extension discovery."""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+from . import builtin
+from .core import CliError
+from .extension_api import ExtensionRegistry
+
+
+def _emit(obj) -> None:
+    sys.stdout.write(json.dumps(obj, ensure_ascii=False, indent=2) + "\n")
+
+
+def main(argv: list[str] | None = None) -> int:
+    raw_argv = list(sys.argv[1:] if argv is None else argv)
+    argv_clean = [a for a in raw_argv if a != "--json"]
+    plugin_root = Path(__file__).resolve().parents[2]
+    product_root = plugin_root.parents[1]
+    registry = ExtensionRegistry(plugin_root, product_root)
+    context = {
+        "plugin_root": plugin_root,
+        "product_root": product_root,
+        "registry": registry,
+    }
+    try:
+        builtin.register(
+            type("API", (), {
+                "command": lambda self, name, handler, help_="", aliases=():
+                    registry.add(name, handler, help_, aliases)
+            })(),
+            context,
+        )
+        registry.load_extensions()
+        if not argv_clean or argv_clean[0] in ("-h", "--help", "help"):
+            _emit({
+                "ok": True,
+                "name": "ckrs",
+                "usage": "python plugin-dist/ckrs/scripts/ckrs.py <command> [options]",
+                "commands": registry.describe()["commands"],
+                "load_errors": registry.load_errors,
+            })
+            return 0
+        command = registry.resolve(argv_clean[0])
+        handler = registry.handlers.get(command)
+        if handler is None:
+            raise CliError(
+                "UNKNOWN_COMMAND",
+                f"未知或尚未註冊的能力：{argv_clean[0]}；先執行 plugins 查看",
+                2)
+        result = handler(argv_clean[1:], context)
+        code = 0
+        if isinstance(result, tuple) and len(result) == 2:
+            result, code = result
+        _emit(result)
+        return int(code)
+    except CliError as exc:
+        payload = {
+            "ok": False,
+            "error": {"code": exc.code, "message": exc.message},
+        }
+        payload.update(exc.payload)
+        _emit(payload)
+        return int(exc.exit_code)
+    except SystemExit as exc:
+        code = exc.code if isinstance(exc.code, int) else 2
+        return code
+    except Exception as exc:  # noqa: BLE001
+        _emit({
+            "ok": False,
+            "error": {
+                "code": "INTERNAL_ERROR",
+                "message": f"{type(exc).__name__}: {exc}",
+            },
+        })
+        return 2

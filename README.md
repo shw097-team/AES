@@ -1,5 +1,37 @@
 # CKRS — Composable Knowledge & Research Stack
 
+## Product plugin
+
+The C01 product foundation is a single private Codex plugin at
+`plugin-dist/ckrs/`, registered by `.agents/plugins/marketplace.json`
+(`ckrs@ckrs-local`, version `0.1.0`). It contains the three own Skills
+`research`, `knowledge-search` and `technical-investigation`, plus the Python
+entry `plugin-dist/ckrs/scripts/ckrs.py`.
+
+The plugin runs independently of PA-ASES and uses Native Codex as its only host.
+Install with the official CLI:
+
+```powershell
+codex plugin marketplace add <CKRS-repository-root>
+codex plugin add ckrs@ckrs-local
+codex plugin list --marketplace ckrs-local --json
+```
+
+Try the local C01 entry:
+
+```powershell
+python plugin-dist/ckrs/scripts/ckrs.py version
+python plugin-dist/ckrs/scripts/ckrs.py brief --question "請研究這個問題" --scope-json "{\"scope_id\":\"local\",\"allowed_sources\":[{\"family\":\"knowledge\",\"root_id\":\"explicit\"}]}"
+```
+
+C01 output is explicitly `C01_BOOTSTRAP_NOT_FULL` / `LIMITED`; full capabilities
+are added slice by slice under their OpenSpec write scopes. Dependency roles,
+versions, licenses, wiring and fallbacks are in `config/ckrs/dependencies.json`.
+
+---
+
+# CKRS AMBP — 2026.12.14-r2
+
 **施工藍圖｜CKRS-AMBP｜2026.12.14-r2｜Mission CKRS-AMBP-REPAIR**
 
 > 狀態：`REPAIR_COMPLETE`／`PRIVATE_CANDIDATE`。

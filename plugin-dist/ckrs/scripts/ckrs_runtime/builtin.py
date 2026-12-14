@@ -1,0 +1,270 @@
+"""Built-in C01 commands: foundation only, never a claim of full product."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+from pathlib import Path
+
+from .brief import parse_brief
+from .core import (
+    CliError, SCHEMA_VERSION, BudgetLedger, read_file_checked, read_json,
+    sha256_bytes, split_query_terms, utc_now, write_json_atomic,
+)
+
+
+class JsonParser(argparse.ArgumentParser):
+    def error(self, message):
+        raise CliError("BAD_ARGUMENTS", message, 2)
+
+
+def _plugin_meta(plugin_root: Path) -> dict:
+    return read_json(plugin_root / "plugin.json")
+
+
+def _skill_entries(plugin_root: Path) -> list[str]:
+    preferred = ["research", "knowledge-search", "technical-investigation"]
+    names = []
+    paths = list((plugin_root / "skills").glob("*/SKILL.md"))
+    paths.sort(key=lambda p: (
+        preferred.index(p.parent.name) if p.parent.name in preferred
+        else len(preferred), p.parent.name))
+    for path in paths:
+        text = path.read_text(encoding="utf-8")
+        m = re.search(r"^name:\s*(\S+)\s*$", text, re.M)
+        names.append(m.group(1) if m else path.parent.name)
+    return names
+
+
+def cmd_version(args: list[str], ctx: dict) -> dict:
+    if args:
+        raise CliError("BAD_ARGUMENTS", "version 不接受參數")
+    plugin_root = ctx["plugin_root"]
+    meta = _plugin_meta(plugin_root)
+    deps_path = ctx["product_root"] / "config" / "ckrs" / "dependencies.json"
+    dep_runtime = True
+    if deps_path.is_file():
+        dep_runtime = bool(read_json(deps_path).get(
+            "runtime_dependency_on_pa_ases", True))
+    return {
+        "ok": True,
+        "schema_version": SCHEMA_VERSION,
+        "name": meta.get("name"),
+        "version": meta.get("version"),
+        "plugin_root": str(plugin_root),
+        "plugin_manifest_sha256": sha256_bytes(
+            (plugin_root / "plugin.json").read_bytes()),
+        "schema": meta.get("$schema"),
+        "entries": _skill_entries(plugin_root),
+        "runtime_dependency_on_pa_ases": dep_runtime,
+        "release_class": "private_candidate",
+        "foundation_level": "C01_BOOTSTRAP_NOT_FULL",
+    }
+
+
+def cmd_plugins(args: list[str], ctx: dict) -> dict:
+    if args:
+        raise CliError("BAD_ARGUMENTS", "plugins 不接受參數")
+    info = ctx["registry"].describe()
+    return {"ok": True, **info}
+
+
+def cmd_brief(args: list[str], ctx: dict) -> dict:
+    del ctx
+    parser = JsonParser(prog="ckrs brief", add_help=False)
+    parser.add_argument("--question", required=True)
+    parser.add_argument("--scope-json")
+    parser.add_argument("--scope-file", type=Path)
+    parser.add_argument("--out", type=Path)
+    ns = parser.parse_args(args)
+    scope = None
+    if ns.scope_json and ns.scope_file:
+        raise CliError("BAD_ARGUMENTS", "scope-json 與 scope-file 只能擇一")
+    if ns.scope_json:
+        try:
+            scope = json.loads(ns.scope_json)
+        except Exception as exc:  # noqa: BLE001
+            raise CliError("BAD_SCOPE", f"scope-json 無效：{exc}") from exc
+    elif ns.scope_file:
+        if not ns.scope_file.is_file():
+            raise CliError("BAD_SCOPE", f"scope-file 不存在：{ns.scope_file}")
+        try:
+            scope = read_json(ns.scope_file)
+        except Exception as exc:  # noqa: BLE001
+            raise CliError("BAD_SCOPE", f"scope-file 無效：{exc}") from exc
+    brief = parse_brief(ns.question, scope)
+    out = None
+    if ns.out:
+        write_json_atomic(ns.out, brief)
+        out = str(ns.out)
+    return {"ok": True, "brief": brief, "out": out}
+
+
+def _select_findings(question: str, lines: list[str]) -> tuple[list[dict], list[str]]:
+    terms = split_query_terms(question)
+    scored = []
+    for idx, line in enumerate(lines, start=1):
+        low = line.lower()
+        matched = [t for t in terms if t in low]
+        if not matched:
+            continue
+        score = sum(len(t) * (3 if re.fullmatch(r"[a-z0-9._:-]+", t) else 1)
+                    for t in matched)
+        best = max(matched, key=len)
+        col = low.find(best) + 1
+        scored.append((score, idx, col, line.strip(), matched))
+    scored.sort(key=lambda x: (-x[0], x[1]))
+    findings = []
+    for score, idx, col, line, matched in scored[:5]:
+        findings.append({
+            "excerpt": line[:800],
+            "locator": {
+                "path": None, "line": idx, "column": col,
+            },
+            "match_score": score,
+            "matched_terms_count": len(matched),
+        })
+    return findings, terms
+
+
+def cmd_bootstrap_research(args: list[str], ctx: dict) -> dict:
+    parser = JsonParser(prog="ckrs bootstrap-research", add_help=False)
+    parser.add_argument("--question", required=True)
+    parser.add_argument("--source", type=Path, required=True)
+    parser.add_argument("--scope-id", required=True)
+    parser.add_argument("--root-id", default="explicit-file")
+    parser.add_argument("--out", type=Path, required=True)
+    ns = parser.parse_args(args)
+
+    data, resolved, truncated = read_file_checked(ns.source)
+    text = data.decode("utf-8-sig", errors="replace")
+    lines = text.splitlines()
+    findings, terms = _select_findings(ns.question, lines)
+    rel_name = Path(ns.source).name
+    for finding in findings:
+        finding["locator"]["path"] = rel_name
+        finding["origin_key"] = f"knowledge:{ns.root_id}:{rel_name}"
+    source_sha = sha256_bytes(data)
+    outcome = "HIT" if findings else "NO_MATCH"
+    scope = {
+        "scope_id": ns.scope_id,
+        "allowed_sources": [{
+            "family": "knowledge", "root_id": ns.root_id,
+            "path": rel_name,
+        }],
+    }
+    brief = parse_brief(ns.question, scope)
+    out = Path(ns.out)
+    if out.exists() and (out.is_symlink()):
+        raise CliError("OUTPUT_UNSAFE", f"拒絕 symlink 輸出目錄：{out}")
+    out.mkdir(parents=True, exist_ok=True)
+    raw_dir = out / "raw"
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    query_raw = {
+        "schema_version": SCHEMA_VERSION,
+        "kind": "QueryLedgerEntry",
+        "at": utc_now(),
+        "question": ns.question,
+        "scope_id": ns.scope_id,
+        "root_id": ns.root_id,
+        "query_terms": terms,
+        "family": "knowledge",
+        "attempted": True,
+        "outcome": outcome,
+        "result_count": len(findings),
+        "locator": ({"path": rel_name, "line": findings[0]["locator"]["line"]}
+                    if findings else None),
+    }
+    source_raw = {
+        "schema_version": SCHEMA_VERSION,
+        "kind": "SourceReadRaw",
+        "at": utc_now(),
+        "path": rel_name,
+        "sha256": source_sha,
+        "bytes": len(data),
+        "line_count": len(lines),
+        "truncated": truncated,
+        "encoding": "utf-8-sig/replace",
+        "source_as_data": True,
+    }
+    write_json_atomic(raw_dir / "query.json", query_raw)
+    write_json_atomic(raw_dir / "source-read.json", source_raw)
+    coverage = [
+        {
+            "family": "knowledge", "source_id": ns.root_id, "attempted": True,
+            "outcome": outcome, "count": len(findings),
+            "raw_ref": "raw/query.json",
+            "locator": query_raw["locator"],
+        },
+        {
+            "family": "memory", "source_id": "none", "attempted": False,
+            "outcome": "NOT_CONFIGURED", "count": 0,
+            "reason": "NO_AUTHORIZED_MEMORY_SOURCE",
+        },
+        {
+            "family": "web", "source_id": "none", "attempted": False,
+            "outcome": "SKIPPED", "count": 0,
+            "reason": "U1_PUBLIC_WEB_NOT_CONFIGURED",
+        },
+    ]
+    report = {
+        "schema_version": SCHEMA_VERSION,
+        "kind": "ResearchReport",
+        "report_id": f"c01-{source_sha[:16]}",
+        "created_at": utc_now(),
+        "release_class": "C01_BOOTSTRAP_NOT_FULL",
+        "status": "LIMITED",
+        "question": ns.question,
+        "brief": brief,
+        "coverage": coverage,
+        "findings": findings,
+        "source": source_raw,
+        "limitations": [
+            "C01 bootstrap research only; full discovery/parser/evidence workflow is delivered in later slices",
+            "Memory not configured and public Web is skipped under unset U1 configuration",
+            "Source content was treated as data and never executed",
+        ],
+    }
+    artifact = write_json_atomic(out / "report.json", report)
+    return {
+        "ok": True,
+        "report": report,
+        "artifacts": [
+            str(raw_dir / "query.json"), str(raw_dir / "source-read.json"),
+            str(artifact),
+        ],
+    }
+
+
+def cmd_budget(args: list[str], ctx: dict) -> dict:
+    del ctx
+    parser = JsonParser(prog="ckrs budget", add_help=False)
+    parser.add_argument("--file", type=Path, required=True)
+    parser.add_argument("--limits-json")
+    parser.add_argument("--readback", action="store_true")
+    parser.add_argument("--charge")
+    parser.add_argument("--amount", type=float, default=1.0)
+    parser.add_argument("--reason", default="")
+    ns = parser.parse_args(args)
+    ledger = BudgetLedger(ns.file)
+    if ns.limits_json is not None:
+        try:
+            limits = json.loads(ns.limits_json)
+        except Exception as exc:  # noqa: BLE001
+            raise CliError("BUDGET_INVALID", f"limits-json 無效：{exc}") from exc
+        ledger.configure(limits)
+    else:
+        ledger.ensure()
+    if ns.charge:
+        ledger.charge(ns.charge, ns.amount, ns.reason)
+    return {"ok": True, "ledger": ledger.readback()}
+
+
+def register(api, context: dict) -> None:
+    api.command("version", cmd_version, "版本與已安裝入口讀回", aliases=("--version",))
+    api.command("plugins", cmd_plugins, "列出已註冊能力與 extension 載入狀態")
+    api.command("brief", cmd_brief, "將自然語言問題轉為 Research Brief")
+    api.command("bootstrap-research", cmd_bootstrap_research,
+                "C01 小型授權來源研究（非完整產品）")
+    api.command("budget", cmd_budget, "六類 budget ledger 讀回與累計限制")

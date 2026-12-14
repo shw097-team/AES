@@ -1,0 +1,298 @@
+"""Shared deterministic helpers for the CKRS plugin.
+
+This module deliberately depends only on the Python standard library. Later
+capability modules add their adapters under their own DAG write scopes.
+"""
+
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+import os
+import re
+import stat
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+
+SCHEMA_VERSION = 1
+STATUS_VALUES = (
+    "HIT", "NO_MATCH", "UNAVAILABLE", "NOT_CONFIGURED", "ACCESS_DENIED",
+    "ERROR", "PARTIAL", "SKIPPED", "NOT_APPLICABLE", "NOT_RUN",
+)
+RESEARCH_STATUS_VALUES = ("COMPLETE", "LIMITED", "BLOCKED")
+BUDGET_KEYS = ("wall", "token", "cost", "retry", "subagent", "experiment")
+BUDGET_UNITS = {
+    "wall": "seconds",
+    "token": "tokens",
+    "cost": "usd",
+    "retry": "count",
+    "subagent": "count",
+    "experiment": "count",
+}
+DEFAULT_LIMITS = {
+    "wall": 30,
+    "token": 10000,
+    "cost": 0,
+    "retry": 2,
+    "subagent": 0,
+    "experiment": 0,
+}
+
+
+class CliError(Exception):
+    """Structured fail-closed CLI error."""
+
+    def __init__(self, code: str, message: str, exit_code: int = 2,
+                 payload: dict | None = None):
+        super().__init__(f"{code}: {message}")
+        self.code = code
+        self.message = message
+        self.exit_code = exit_code
+        self.payload = payload or {}
+
+
+def utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def canonical_bytes(obj) -> bytes:
+    return json.dumps(
+        obj, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+    ).encode("utf-8")
+
+
+def sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with Path(path).open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def read_json(path: Path):
+    return json.loads(Path(path).read_text(encoding="utf-8-sig"))
+
+
+def atomic_write_bytes(path: Path, data: bytes) -> Path:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, temp_name = tempfile.mkstemp(
+        prefix=f".{path.name}.", suffix=".tmp", dir=str(path.parent))
+    try:
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(data)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(temp_name, path)
+    except Exception:
+        try:
+            os.unlink(temp_name)
+        except OSError:
+            pass
+        raise
+    return path
+
+
+def write_json_atomic(path: Path, obj) -> Path:
+    return atomic_write_bytes(
+        path, (json.dumps(obj, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+
+
+def is_reparse_point(path: Path) -> bool:
+    try:
+        st = os.lstat(path)
+    except FileNotFoundError:
+        return False
+    if stat.S_ISLNK(st.st_mode):
+        return True
+    flags = getattr(st, "st_file_attributes", 0)
+    return bool(flags & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400))
+
+
+def has_reparse_in_existing_path(path: Path) -> bool:
+    cur = Path(os.path.abspath(path))
+    while True:
+        try:
+            if cur.exists() or cur.is_symlink():
+                if is_reparse_point(cur):
+                    return True
+        except OSError:
+            return True
+        if cur.parent == cur:
+            return False
+        cur = cur.parent
+
+
+def read_file_checked(path: Path, max_bytes: int = 8 * 1024 * 1024):
+    """Read an explicitly authorized file while rejecting reparse escapes."""
+    raw = Path(path)
+    if not raw.exists() and not raw.is_symlink():
+        raise CliError("SOURCE_MISSING", f"來源不存在：{raw}", 2)
+    if has_reparse_in_existing_path(raw):
+        raise CliError("ACCESS_DENIED",
+                       f"拒絕 symlink/reparse 路徑：{raw}", 3)
+    if not raw.is_file():
+        raise CliError("SOURCE_UNAVAILABLE", f"來源不是檔案：{raw}", 2)
+    resolved = raw.resolve(strict=True)
+    if is_reparse_point(resolved):
+        raise CliError("ACCESS_DENIED", f"拒絕 reparse 來源：{resolved}", 3)
+    with resolved.open("rb") as fh:
+        data = fh.read(max_bytes + 1)
+    truncated = len(data) > max_bytes
+    if truncated:
+        data = data[:max_bytes]
+    return data, resolved, truncated
+
+
+class BudgetLedger:
+    """Persistent six-category budget; refuses reset/expansion/paid effects."""
+
+    def __init__(self, path: Path):
+        self.path = Path(path)
+        self.data: dict | None = None
+
+    def load(self) -> dict | None:
+        if self.data is not None:
+            return self.data
+        if not self.path.is_file():
+            return None
+        data = read_json(self.path)
+        if not isinstance(data, dict) or data.get("kind") != "BudgetLedger":
+            raise CliError("BUDGET_INVALID", "budget ledger 格式不合法")
+        cats = data.get("categories")
+        if not isinstance(cats, dict) or set(cats) != set(BUDGET_KEYS):
+            raise CliError("BUDGET_INVALID", "budget ledger 六類欄位不完整")
+        self.data = data
+        return data
+
+    @staticmethod
+    def _normalize_one(key: str, raw) -> tuple[float | int, str]:
+        if isinstance(raw, dict):
+            limit = raw.get("limit")
+            unit = raw.get("unit", BUDGET_UNITS[key])
+        else:
+            limit = raw
+            unit = BUDGET_UNITS[key]
+        if isinstance(limit, bool) or not isinstance(limit, (int, float)) or limit < 0:
+            raise CliError("BUDGET_INVALID", f"{key} limit 必須是非負數")
+        if unit != BUDGET_UNITS[key]:
+            raise CliError("BUDGET_INVALID", f"{key} unit 必須是 {BUDGET_UNITS[key]}")
+        return limit, unit
+
+    def configure(self, limits: dict) -> dict:
+        if not isinstance(limits, dict):
+            raise CliError("BUDGET_INVALID", "limits 必須是 object")
+        existing = self.load()
+        base = copy.deepcopy(existing) if existing else {
+            "schema_version": SCHEMA_VERSION,
+            "kind": "BudgetLedger",
+            "created_at": utc_now(),
+            "paid_effects_allowed": False,
+            "categories": {
+                key: {
+                    "limit": DEFAULT_LIMITS[key],
+                    "used": 0,
+                    "unit": BUDGET_UNITS[key],
+                    "state": ("EXHAUSTED" if DEFAULT_LIMITS[key] <= 0 else "AVAILABLE"),
+                }
+                for key in BUDGET_KEYS
+            },
+        }
+        for key in BUDGET_KEYS:
+            if key not in limits:
+                continue
+            limit, unit = self._normalize_one(key, limits[key])
+            old = base["categories"][key]
+            if existing and limit > old["limit"]:
+                raise CliError(
+                    "BUDGET_EXPANSION",
+                    f"不得擴張 {key} limit {old['limit']} → {limit}", 3)
+            used = old["used"]
+            base["categories"][key] = {
+                "limit": limit,
+                "used": used,
+                "unit": unit,
+                "state": "EXHAUSTED" if limit <= used else "AVAILABLE",
+            }
+        base["paid_effects_allowed"] = False
+        base["updated_at"] = utc_now()
+        self.data = base
+        write_json_atomic(self.path, base)
+        return self.readback()
+
+    def ensure(self) -> dict:
+        if self.load() is None:
+            return self.configure(DEFAULT_LIMITS)
+        return self.readback()
+
+    def charge(self, category: str, amount: float, reason: str = "") -> dict:
+        if category not in BUDGET_KEYS:
+            raise CliError("BUDGET_INVALID", f"未知 budget 類別：{category}")
+        if isinstance(amount, bool) or not isinstance(amount, (int, float)) or amount < 0:
+            raise CliError("BUDGET_INVALID", "charge amount 必須是非負數")
+        self.ensure()
+        data = self.data
+        assert data is not None
+        if category == "cost" and amount > 0:
+            raise CliError(
+                "PAID_EFFECT_NOT_AUTHORIZED",
+                "未批准付費新增效果；拒絕 cost charge", 3,
+                {"ledger": self.readback()})
+        cat = data["categories"][category]
+        new_used = cat["used"] + amount
+        at = utc_now()
+        if new_used > cat["limit"]:
+            cat["state"] = "EXHAUSTED"
+            data["last_refusal"] = {
+                "at": at, "category": category, "amount": amount,
+                "reason": reason, "code": "BUDGET_EXHAUSTED",
+            }
+            data["updated_at"] = at
+            write_json_atomic(self.path, data)
+            raise CliError(
+                "BUDGET_EXHAUSTED",
+                f"{category} 超限：{cat['used']}+{amount} > {cat['limit']}", 3,
+                {"ledger": self.readback()})
+        cat["used"] = new_used
+        cat["state"] = "EXHAUSTED" if new_used >= cat["limit"] else "AVAILABLE"
+        data["last_charge"] = {
+            "at": at, "category": category, "amount": amount, "reason": reason,
+        }
+        data["updated_at"] = at
+        write_json_atomic(self.path, data)
+        return self.readback()
+
+    def readback(self) -> dict:
+        if self.data is not None:
+            return copy.deepcopy(self.data)
+        data = self.load()
+        if data is not None:
+            return copy.deepcopy(data)
+        return {
+            "schema_version": SCHEMA_VERSION,
+            "kind": "BudgetLedger",
+            "configured": False,
+            "paid_effects_allowed": False,
+            "categories": {},
+        }
+
+
+def split_query_terms(question: str) -> list[str]:
+    terms: set[str] = set()
+    for token in re.findall(r"[A-Za-z0-9][A-Za-z0-9._:-]{2,}", question):
+        terms.add(token.lower())
+    for chunk in re.findall(r"[\u3400-\u9fff]{2,}", question):
+        terms.add(chunk.lower())
+        for n in (2, 3, 4, 5):
+            if len(chunk) < n:
+                continue
+            for i in range(0, len(chunk) - n + 1):
+                terms.add(chunk[i:i + n].lower())
+    return sorted(terms, key=lambda x: (-len(x), x))

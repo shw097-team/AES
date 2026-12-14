@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "note": "Role/version/license/wiring/fallback inventory. Not a claim that every named external specialist is installed or wired.",
+  "runtime_dependency_on_pa_ases": false,
+  "dependencies": [
+    {
+      "role": "host",
+      "name": "codex-cli",
+      "version": "0.164.0 (local verified)",
+      "license": "Apache-2.0 for CLI; hosted features follow service terms",
+      "wiring": "Native plugin loader, Skills, Session, Subagents and shell/file tools",
+      "fallback": "None; Native Codex is the required host",
+      "state": "local verified; CKRS install verified per slice"
+    },
+    {
+      "role": "runtime",
+      "name": "python",
+      "version": ">=3.11 (local 3.11.9 verified)",
+      "license": "PSF-2.0",
+      "wiring": "plugin-dist/ckrs/scripts/ckrs.py and project-owned verifier",
+      "fallback": "None for CLI execution",
+      "state": "C01 verified"
+    },
+    {
+      "role": "runtime",
+      "name": "CKRS Python stdlib",
+      "version": "Python 3.11",
+      "license": "PSF-2.0",
+      "wiring": "core Brief, BudgetLedger, safe paths, JSON raw artifacts",
+      "fallback": "None",
+      "state": "C01 verified"
+    },
+    {
+      "role": "development-test",
+      "name": "pytest",
+      "version": "9.1.1 (local verified)",
+      "license": "MIT",
+      "wiring": "Project-native tests and slice verification",
+      "fallback": "unittest for minimal environments",
+      "state": "local verified; not required at research runtime"
+    },
+    {
+      "role": "retrieval",
+      "name": "ripgrep",
+      "version": "15.2.0 (local verified)",
+      "license": "Unlicense",
+      "wiring": "Planned C02 exact local search on explicitly authorized roots",
+      "fallback": "Python safe walker + literal scan",
+      "state": "available; C02 wiring not yet claimed"
+    },
+    {
+      "role": "retrieval-http",
+      "name": "httpx",
+      "version": "0.28.1 (local verified)",
+      "license": "BSD-3-Clause",
+      "wiring": "Planned C04 U1 GET-only transport; policy enforced outside client defaults",
+      "fallback": "No public-web fallback without equivalent enforcement",
+      "state": "available; C04 wiring not yet claimed"
+    },
+    {
+      "role": "hybrid-local",
+      "name": "qmd",
+      "version": "v2.9.0 candidate; local MISSING",
+      "license": "MIT (upstream)",
+      "wiring": "Optional QMD hybrid adapter, only if isolated PoC passes",
+      "fallback": "Exact/local lexical modes with honest LIMITED coverage; never relabel as QMD hybrid",
+      "state": "NOT_INSTALLED / HOLD"
+    },
+    {
+      "role": "document-parser",
+      "name": "docling",
+      "version": "v2.159.0 candidate; local MISSING",
+      "license": "MIT (upstream)",
+      "wiring": "Optional advanced PDF/Office/OCR structure adapter, only after PoC",
+      "fallback": "Available local parser stack with explicit PARTIAL limits; never fabricate page locators",
+      "state": "NOT_INSTALLED / HOLD"
+    },
+    {
+      "role": "deep-research",
+      "name": "hyperresearch",
+      "version": "v0.13.3 candidate; local MISSING",
+      "license": "MIT (upstream)",
+      "wiring": "Scoped isolated Hook/Vault/resume PoC before adoption",
+      "fallback": "Native bounded research workflow; no global hooks",
+      "state": "NOT_INSTALLED / HOLD"
+    },
+    {
+      "role": "recursive-context",
+      "name": "rlm-provider",
+      "version": "alexzhang13/rlm v1.0.0 candidate or qualified native equivalent; local MISSING",
+      "license": "MIT (candidate upstream)",
+      "wiring": "Requires real recursive trace, sandbox boundary and token cap",
+      "fallback": "Chunking or context expansion is not RLM and must not be reported as RLM",
+      "state": "NOT_INSTALLED / HOLD"
+    },
+    {
+      "role": "external-specialists",
+      "name": "last30days / ARIS selected / PaperQA2 / Context7 / Firecrawl",
+      "version": "unverified; local MISSING",
+      "license": "per upstream; not adopted",
+      "wiring": "Per-item U1/CR05 approval required; auth/POST/write channels skipped",
+      "fallback": "Approved U1 GET-only adapters where genuinely equivalent; otherwise LIMITED/HOLD",
+      "state": "UNVERIFIED / NOT_INSTALLED"
+    }
+  ]
+}

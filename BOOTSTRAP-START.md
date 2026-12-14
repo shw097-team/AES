@@ -4,46 +4,43 @@
 
 ## 1. 硬邊界
 
-- 本目錄是 **編制交付**，不是 CKRS 產品施工現場。C01–C10 尚未執行。
-- 不要把 `bundle/scope_state=OPEN` 當成 Owner 授權；它不是。
-- 不要改 PA-ASES、FAR 原件、plugin cache 或其他 Repo。
-- 不要把 research 子代理的候選文字升為正式規格或 Owner 明示。
+- 本目錄是 **可施工 AMBP**，不是產品施工完成品。C01–C10 尚未執行。
+- `bundle/scope_state=OPEN` 只是機械編譯；施工授權看 `construction-gate.json`（READY）。
+- 不要直接跑 `pa_ases execute`／`import`；用 `support/construction_execute.py`／`formal_import.py`。
+- 不要把 `evidence/candidate-import`（formal=false）當 activation。
+- 不改 PA-ASES、FAR 原件、plugin cache 或其他 Repo。
 
 ## 2. 讀取順序（只讀）
 
 1. `README.md` → `STATUS.md` → `RESUME.md`
-2. `MASTER-BLUEPRINT.md` §0、§2、§5.10、§6、§7
+2. `CONSTRUCTION-GATE.md`、`construction-gate.json`
 3. `openspec/changes/build-ckrs/proposal.md`、`design.md`、`tasks.md`
 4. `openspec/changes/build-ckrs/specs/` 的 32 條 REQ
-5. `cases/cases.tsv` 與 `sources/traceability.tsv`
-6. `sources/CR-register.md`
+5. `cases/cases.tsv`、`sources/traceability.tsv`、`sources/intent-map.tsv`
+6. `sources/tooling.candidates.tsv`、`sources/pins.json`
+7. `sources/CR-register.md`
 
 ## 3. 驗證現況（可重跑）
 
 ```powershell
 cd <path-to-CKRS_AMBP>
 openspec validate build-ckrs --strict
-python support\verify_ambp.py
+python support\verify_ambp.py --source-root ..\source
+python support\verify_ambp.py --selftest
+python support\construction_entry.py --root .
 ```
 
-預期：`Change 'build-ckrs' is valid`、`"state": "PASS"`。
+預期：`valid`、`"state": "PASS"`、`negative_cases` 全拒、`next_task: C01`。
 
-PA-ASES native 讀回（若要做 Bundle 比對）：
+## 4. 下一 READY
 
-```powershell
-$env:PYTHONPATH = "<PA-ASES_PRIVATE>\src"
-python -m pa_ases bundle-info --bundle bundle
-```
-
-## 4. 下一 READY 的選擇規則
-
-- 若 Owner 要 **採納規格**：只凍結 `openspec/changes/build-ckrs/` 與 exact set，記錄批准；不施工。
-- 若 Owner 要 **施工 CKRS 產品**：另立產品 Mission／Grant，先讀 CR01/03/05/11/12，建立真 Repo 目標、
-  Loader、license、凍結 cases；依 C01→C02→… 單一 Main、互斥寫域。
-- 若 Owner 要 **補研究**：先關 CR04/06/07/08/09/10 的具名證據；不可用工具名冒充已跑。
+- **C01**：建 CKRS private plugin walking skeleton（manifest、marketplace、Loader、Skill invocation）。
+- 寫域與退出見 `openspec/changes/build-ckrs/tasks.md` C01。
+- C01 不得改 `openspec/`、`cases/`、`bundle/` 或 gate；Builder 不改 oracle。
+- 產品 Mission 另立；本 AMBP 不代跑 C01。
 
 ## 5. 停止條件
 
-- 缺有效 Grant／目標 ref／license／必要原件 → 停止相依效果，保留其他合法工作。
-- 任何 digest、exact set、DAG 依賴或 HOLD 不一致 → FAIL-CLOSED，不匯入、不施工。
-- 無合法 READY 或重複同一阻斷三次 → 記 `BLOCKED/HOLD` 與精準續行點。
+- 缺有效 approval／formal root／subject 同件 → 停止相依效果。
+- 任何 digest、subject、exact set、DAG、gate 不一致 → FAIL-CLOSED，不匯入、不施工。
+- 無合法 READY 或同一阻斷三次 → 記 `BLOCKED/HOLD` 與精準續行點。

@@ -1,6 +1,6 @@
 # Engineering Hygiene — 2026-12-14
 
-範圍：本 Session 在 `<CKRS_Workspace>` 產生的檔案。
+範圍：本 Session 在 `<workspace>` 產生的檔案。
 
 ## 1. Before → After
 
@@ -56,3 +56,10 @@
 `support/generate_ambp.py` 可从 `source/` 重建 OpenSpec、sources、cases、DAG（私有）。
 `support/verify_blueprint_inputs.py`、`support/verify_ambp.py` 可獨立重算。
 產生器不進公開 Repo（含私有路徑假設）。
+
+## 6. 來源完整性事件（已復原）
+
+- 本次在 W 根建立 EP 副本時，`source/EP & GOAL/CKRS_AMBP_EXECPLAN_2026.12.14-r1.md` 一度與根副本內容同步，出現 `[x]` 與進度文字。
+- 已於結案前把 source 原件還原為未勾選原文（`- [ ]`、無「成果：」、Living Notes 原句），根副本保留本次進度。
+- 驗證：source 的 `[x]`／`成果：` 計數為 0；root 為 7 個 `[x]` 與進度。GOAL 兩份 hash 相同。
+- 這是本次唯一的來源寫入事件；未改其他 source 檔案。後續 Session 不得再對 `source/` 寫入。

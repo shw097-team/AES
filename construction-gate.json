@@ -1,21 +1,54 @@
 {
-  "schema_version": 1,
-  "status": "HOLD",
-  "execute_allowed": false,
-  "open_scope_state_is_mechanical": true,
-  "bundle_digest": "9d746a446440a6bf35c4557212d385ecc72d9fab7bb7849b0734598b89d3589a",
-  "blocking": [
-    "CR03: Owner adoption and CKRS product target/scope not established",
-    "CR05: U1 vs hosted search/MCP/POST delta not approved",
-    "CR11: license/NOTICE and CKRS manifest/Loader not established",
-    "CR12: no formal release authority"
+  "schema_version": 2,
+  "status": "READY",
+  "execute_allowed": true,
+  "stage": "construction_ready",
+  "bundle_digest": "71e293e821c5b1a09d7d0362bbf673f7f98f1e5746ffa852472f6ccb9a7f9a6c",
+  "subject_sha256": "57490ce5e750dd6eb9e4ffd95ec6cc9db0894f5d22ee8c790fd2d8d79a65d5df",
+  "revision": "2026.12.14-ckrs-2-public",
+  "scope_ref": "ckrs-ambp/2026.12.14-r2-public",
+  "acceptance_ref": "openspec:build-ckrs@2026.12.14-r2",
+  "formal_root": "private-only",
+  "formal_root_scope": "private",
+  "product_checkout": "private-only",
+  "product_baseline_commit": "f5299d79158a2bc33a3a8d603c86624d0378c081",
+  "product_baseline_tree": "ffb2e5f1e5172f003d264ebda1e9233e433beb51",
+  "product_branch": "product/c01",
+  "ready_task": "C01",
+  "blocking": [],
+  "slice_pending": [
+    "CR04 Hyperresearch v0.13.3 隔離 PoC（Hook/Vault/resume/uninstall）",
+    "CR06 QMD v2.9.0 / Docling v2.159.0 Windows/中文/表格/掃描 PoC",
+    "CR07 RAGFlow v1.1.0 或既有 RAG read-only endpoint/ACL",
+    "CR08 RLM provider（alexzhang13/rlm v1.0.0 候選）遞迴 trace/sandbox/token cap",
+    "CR09 真背景/長程 verified-progress",
+    "CR10 last30days/ARIS/Context7/Firecrawl 逐項 U1 gate"
   ],
-  "requires": [
-    "written adoption of openspec/changes/build-ckrs and the 64-case exact set",
-    "product checkout, target ref and subject digest",
-    "license/NOTICE decision by the authorized owner",
-    "real CKRS loader/install readback",
-    "fresh verification per C-task"
+  "product_acceptance": "NOT_RUN",
+  "g05_g08": "NOT_RUN",
+  "release": "NOT_APPLICABLE",
+  "authority": {
+    "type": "OWNER_STANDING_GRANT_DELEGATED",
+    "quote": "用戶預授權，對於進行『檢測、檢查、修補』後產出的修補升級新版定案，直接升格/授權/宣達為『主用 + 可執行施工』。",
+    "source": "CKRS_AMBP_REPAIR_EXECPLAN_2026.12.14-r2.md §1（Owner 本輪明示摘錄）",
+    "limits": "不改 PA-ASES 本體；不擴張未准外送/付費/其他 Repo/U1；不宣 C01–C10 或 G05–G08 PASS"
+  },
+  "approval_path": "approvals/CKRS-AMBP-2026.12.14-r2.approval.json",
+  "snapshot_path": "snapshots/ckrs-ambp-2026.12.14-r2.snapshot.json",
+  "entry": {
+    "check": "python support/construction_entry.py --root <AMBP>",
+    "execute": "python support/construction_execute.py --product-root <product> --registry support/ckrs_registry.py --max-tasks 1",
+    "formal_import": "python support/formal_import.py --root <formal-root> --approval <approval> --snapshot <snapshot>"
+  },
+  "known_host_limits": [
+    "native pa_ases execute 不讀 construction-gate.json；必須經 support/construction_execute.py",
+    "native execute 的 product_root 預設指 PA-ASES_PRIVATE；registry 必須由 CKRS_PRODUCT_ROOT 綁定",
+    "native import 只給 approval 也會 formal=true；必須經 support/formal_import.py（approval+snapshot 兩件）",
+    "native import 同 digest 重匯入是 no-op；wrapper 先驗既有成員 bytes",
+    "native import 不驗 DAG；wrapper 先跑 cycle/self/unknown/empty/互斥檢查"
   ],
-  "note": "This gate overrides a mechanical bundle scope_state=OPEN for construction purposes."
+  "verified_at": "2026-12-14T22:20:00+08:00",
+  "note": "施工就緒與 C01 READY；C01–C10 未執行，G05–G08 NOT_RUN，正式產品發布 NOT_APPLICABLE。",
+  "public_projection": true,
+  "private_bundle_digest": "0bf8feec32e1ee54ae15daade5bb6cfce5eb435b9daf82c6858bbe18a8822069"
 }

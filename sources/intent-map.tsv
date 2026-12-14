@@ -1,0 +1,25 @@
+intent_id	group	intent	disposition	mapped_to	next_task	evidence
+U1-1	U1	三類來源自動掃描；9 roots 與決定性相關性	COVERED	REQ-04/06 + Root registry contract	C02	USER_DECISION_FAR_RETRIEVAL L15-20
+U1-2	U1	HGK knowledge_fts(FTS5)+memory_records 自動查詢	DEFERRED	REQ-04/21 + Source coverage contract	C02/C04	U1 L21-22；後端需實際 endpoint/ACL
+U1-3	U1	公開 web GET-only/無憑證/30s/256KB/allowed roots/預設文獻 roots	COVERED	REQ-10/23	C04/C06	U1 L23-24,32-35
+U1-4	U1	三通道交叉比對 CrossReferenceLedger	COVERED	REQ-11/12 + CrossReferenceLedger contract	C07	U1 L25-27
+U1-5	U1	source-as-data、未宣告 root→SKIPPED、不靜默	COVERED	REQ-14/23	C02/C07	U1 L32-35；DEC05
+U2-1	U2	研究預設多子代理	COVERED	REQ-15	C05	U2 L18-19
+U2-2	U2	三 fanout shapes	COVERED	REQ-15-P	C05	U2 L20；CKRS-15-P
+U2-3	U2	max_lanes 受 budget	COVERED	REQ-15/24 + Budget contract	C05	U2 L21；CKRS-15-P
+U2-4	U2	canonical_parallel_writers=0、五 cancel、不投票、read-only、不自簽、不寫 SQS	COVERED	REQ-15/23/28	C05/C07	U2 L22-26；CKRS-15-N
+U2-5	U2	單線仍合法；swarm 是預設非強制	COVERED	REQ-15	C05	U2 L27
+E-09	synthesis	synthesis 十項輸出被壓縮	WEAK-COVERED	REQ-12/13 + Report contract	C07	B1 §2.6；Report 契約
+E-16	verified-progress	長程 verified-progress delta	DEFERRED	REQ-17	C05	B1 §2.6；需真背景 PoC
+F-13	receipt	TriSourceCoverageReceipt 九狀態	COVERED	REQ-14 + TriSourceCoverageReceipt contract	C07	CKRS-14-P；U1
+F-15	authority	authority×freshness×provenance 仲裁	COVERED	REQ-12 + CrossReferenceLedger contract	C07	CKRS-12-P
+F-22	claim-class	claim class 與狀態	COVERED	REQ-11/12 + Claim contract	C07	CKRS-11-P；Claim
+CAP-17	capability	WorkOrder 物件	REJECTED	歷史 FAR runtime；非 CKRS 物件	-	R01/DEC01 不搬舊實作
+CAP-43	capability	SQS FT/broker	REJECTED	負向不寫入；不建第二 queue	-	R01；CKRS-15-N
+CAP-C1	capability	CAPC	REJECTED	歷史 FAR 專屬	-	R01/DEC01
+N1-dogfood	origin	首次 Dogfood/升級	DEFERRED	REQ-32 + 產品 Mission	C10	N1 L18；CR15 NOT_RUN
+DEC10-name	origin	正式英文全名	WEAK-COVERED	DEC10 working title	-	Owner 最終採納另記
+55-candidates	tooling	55 外部候選逐項處置	COVERED	sources/tooling.candidates.tsv + pins.json	C02-C10	B2 40 合併列；15 為歷史變體
+ARIS-whole	tooling	ARIS 整套 runtime	REJECTED	只選具名 skills	C06	B2 §1.3
+Prime	tooling	Prime specialist	OUT_OF_SCOPE	無 upstream/license/entry	-	B2 F06
+22-templates	history	22 模板	REJECTED	歷史 FAR 資產	-	R01/DEC01

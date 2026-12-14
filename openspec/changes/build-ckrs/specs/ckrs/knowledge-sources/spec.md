@@ -16,13 +16,13 @@
 
 - **GIVEN** 已採納需求、固定測試資料與適用宿主／授權。
 - **WHEN** 實際呼叫對應 CKRS 入口或工程接縫。
-- **THEN** 已設定三類來源、含唯一關鍵詞與衝突值；真三類 query/結果與比較證據存在。
+- **THEN** 已設定三類來源與 9 roots 清冊（每 root 有 family/owner/授權範圍），以唯一關鍵詞與衝突值真發三類 query；QueryLedger 記 query/status/result/locator，衝突值有比較證據。
 
 #### Scenario: CKRS-04-N — 負向／邊界行為
 
 - **GIVEN** 預先凍結之缺件、越權、錯誤輸入、或故障情境。
 - **WHEN** 由同一真入口執行，並獨立讀回結果。
-- **THEN** 未設定 memory 或 web roots 未准時分別 NOT_CONFIGURED/SKIPPED；不得假稱完成三類。
+- **THEN** 未設定 memory 或 web roots 未准時分別 NOT_CONFIGURED/SKIPPED；9 roots 中未授權或不存在者記 SKIPPED/UNAVAILABLE；不得假稱完成三類。
 
 ### Requirement: REQ-CKRS-05 — Session 附件及上下文
 
@@ -124,7 +124,7 @@
 
 - **GIVEN** 已採納需求、固定測試資料與適用宿主／授權。
 - **WHEN** 實際呼叫對應 CKRS 入口或工程接縫。
-- **THEN** 已准官方/文獻測試來源真 HIT，記擷取時間、原始 URL/locator、transport policy；日期範圍與題目一致。
+- **THEN** 已准官方/文獻測試來源真 HIT，記擷取時間、原始 URL/locator、transport policy（GET-only／無憑證／30s／256KB／allowed roots）；日期範圍與題目一致。
 
 #### Scenario: CKRS-10-N — 負向／邊界行為
 
@@ -142,7 +142,7 @@
 
 - **GIVEN** 已採納需求、固定測試資料與適用宿主／授權。
 - **WHEN** 實際呼叫對應 CKRS 入口或工程接縫。
-- **THEN** 具備三類真 query 且必要 claim/反證完成才 COMPLETE；無結果實查標 NO_MATCH。
+- **THEN** 具備三類真 query 且必要 claim/反證完成才 COMPLETE；TriSourceCoverageReceipt 逐一記 HIT/NO_MATCH/UNAVAILABLE/NOT_CONFIGURED/ACCESS_DENIED/ERROR/PARTIAL/SKIPPED/NOT_APPLICABLE，不得互相代替。
 
 #### Scenario: CKRS-14-N — 負向／邊界行為
 

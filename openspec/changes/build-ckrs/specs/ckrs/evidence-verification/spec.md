@@ -16,7 +16,7 @@
 
 - **GIVEN** 已採納需求、固定測試資料與適用宿主／授權。
 - **WHEN** 實際呼叫對應 CKRS 入口或工程接縫。
-- **THEN** 兩獨立原件＋同源轉載 fixture，結果將同源合併並保留原始定位。
+- **THEN** 同一 claim 至少兩個非同一上游之獨立來源；SourceDenominator/QueryLedger/SnapshotLedger/DispositionLedger 皆有欄位與 raw；同源 mirror 合併為一個來源。
 
 #### Scenario: CKRS-11-N — 負向／邊界行為
 
@@ -34,7 +34,7 @@
 
 - **GIVEN** 已採納需求、固定測試資料與適用宿主／授權。
 - **WHEN** 實際呼叫對應 CKRS 入口或工程接縫。
-- **THEN** 凍結支持/反對 oracle 的資料集，Main 回查引用及主張，兩真獨立支持才 VERIFIED。
+- **THEN** 重大 claim 以 authority×freshness×provenance 裁定；CrossReferenceLedger 記 agreement/disagreement/overlap；支持與反對證據皆可回原文 locator。
 
 #### Scenario: CKRS-12-N — 負向／邊界行為
 

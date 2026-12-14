@@ -1,16 +1,11 @@
 # CKRS_AMBP_藍圖｜Composable Knowledge & Research Stack
-> **PUBLIC REDACTED PROJECTION**：本檔是 r1 設計候選的公開去敏投影。
-> 私有原件的 SHA-256 為 `9e845cc8e2dfb26e2dc58116527241a4a5ec0edae136791936435a477c38eb94`；
-> 本檔 SHA-256 見 `VERSION.json` 的 `blueprint.public_sha256`。兩者不可互換。
-> 已移除：§8.7 的逐字對話候選、附錄 A–C 的歷史矩陣與 ZIP 成員清冊。
 
-
-> **文件識別** `CKRS-AMBP-2026.12.14-r1-CANDIDATE`  
+> **文件識別** `CKRS-AMBP-2026.12.14-r2`  
 > **日期** 2026-12-14（Asia/Taipei）  
 > **產品** CKRS；能力描述 Composable Deep Research & Knowledge Retrieval Stack（沿用 Owner 提議，英文正式展開為本藍圖推薦決策，非商標清查結果）  
-> **最終裁決** **FAIL-CLOSED（正式採用、施工啟動及發布）**；本文件為完整工程設計候選、可供本機收件及依本藍圖閉合缺口，非已匯入的 PA-ASES Bundle。  
+> **最終裁決** **ADOPTED_FOR_CONSTRUCTION（C01 READY）；產品驗收與發布仍 NOT_RUN／NOT_APPLICABLE**。本文件為 r2 閱讀投影；衝突處以 §9、OpenSpec、`dag.tsv` 與 `construction-gate.json` 為準。  
 > **核心結論** 以 Native Codex 為唯一通用 Agent 宿主、成熟研究與知識檢索工具為可組合專業能力、CKRS 為獨立產品；使用現版 PA-ASES 編譯及開發，但不在 Runtime 依賴 PA-ASES，不以自舉升級阻斷 CKRS。  
-> **本次實際效果** 本地唯讀研究及單一 Markdown 交付；未安裝、未變更 Repo、未執行 CKRS 產品、未冒充正式授權或 PASS。
+> **本次實際效果** 完成檢查修補、語義自檢、負測、r2 Bundle 編譯與正式匯入讀回；未執行 C01–C10、未宣 G05–G08 或產品 PASS。
 
 ## 0. 閱讀、收件與權威
 
@@ -2091,33 +2086,31 @@ CKRS-32-N	REQ-CKRS-32	NEG	預先升級 PA-ASES、借 CKRS PASS 自稱自舉、�
 ```
 
 
-### 8.7 sources.candidate.json（公開投影已移除）
 
-公開版不包含逐字 Owner prompt、U1/U2 決策全文、歷史矩陣明細或全量 ZIP 成員清冊；
-這些內容保留在私有 AMBP 的 `MASTER-BLUEPRINT.md`（SHA-256
-`9e845cc8e2dfb26e2dc58116527241a4a5ec0edae136791936435a477c38eb94`）。
-本公開投影的 §0–§7、§8.1–§8.6 與附錄 D 未改；檔案 digest 因此不同，不得與私有原件互換身分。
+---
 
-# 附錄 D｜本次文件機械自檢與交接
+> **公開投影說明**：本檔保留 §0–§8.6 與 §9；已移除 §8.7（逐字 Owner prompt 與 U1/U2 全文）及附錄 A–D（歷史矩陣、ZIP 成員清冊與私有自檢細節）。行為規格仍以 OpenSpec 為唯一 SSOT；公開 digest 與私有原件不同，不得互換。
 
-實際執行 §6.7 Python preflight 範本於記憶體測試：真候選必須拒絕；另以標示 synthetic 的複本、真附件雜湊及候選規格測結構；未建立任何正式授權、未運行原生 PA-ASES compile/import、未執行產品案例。
+## 9. r2 修補附錄（2026-12-14，優先於前述衝突段落）
 
-| 檢查 | 結果 | 觀測 |
+本節記錄本輪實際修補與取代關係；舊文保留作歷史，不再作施工依據。
+
+| 項目 | r2 狀態 | 權威位置 |
 |---|---|---|
+| 行為規格 | 32 REQ／64 scenario；OpenSpec strict valid；12 條弱覆蓋 THEN 已補 U1/U2/ledger/budget/loader 可驗條件 | `openspec/changes/build-ckrs/specs/**` |
+| 施工任務 | C01–C10；寫域縮至互斥子目錄，非祖先重疊為 0；C01 READY | `openspec/changes/build-ckrs/tasks.md`、`dag.tsv` |
+| 驗收分母 | 64 case 全 REQUIRED；case expected 與 spec THEN 逐一相等 | `cases/cases.tsv`、`cases/expected-case-ids.json` |
+| Bundle | `2026.12.14-ckrs-2`；`base_ref` = r1 digest；`target_ref` = 冷凍主體 SHA-256 | `bundle/`、`VERSION.json` |
+| 採納 | Owner 本輪預授權之 delegated approval；非 Owner 手簽 | `approvals/` |
+| 正式匯入 | 新隔離 formal root；`formal=true`、`scope_state=OPEN` | `construction-gate.json` 的 `formal_root` |
+| 閘門 | 三層：施工就緒 READY／切片就緒／產品驗收與發布；C01–C10 未執行 | `CONSTRUCTION-GATE.md` |
+| 工具選型 | 40 具名候選與 local/upstream pin；未安裝者 UNVERIFIED／MISSING | `sources/tooling.candidates.tsv`、`sources/pins.json` |
+| 來源 | N1–N5 改原話節錄；新增本輪 G02/G03；32 REQ 來源反向映射 | `sources/sources.json`、`sources/source-to-requirements.tsv` |
+| 自檢 | 重算 digest＋spec/case 相等＋trace 外鍵＋DAG cycle/互斥＋gate/formal 同件＋七項負測 | `support/verify_ambp.py` |
 
-| actual blocked candidate | PASS (rejected as intended) | missing reference target_ref |
+取代規則：
 
-| synthetic structural fixture | PASS | {'state': 'STRUCTURAL_PASS_ONLY', 'requirements': 32, 'tasks': 10, 'cases': 64, 'attachments': 19} |
-
-| tamper | PASS (rejected as intended) | attachment digest/size mismatch ATT-01 |
-
-| cycle | PASS (rejected as intended) | DAG cycle |
-
-| AI explicit | PASS (rejected as intended) | non-Owner explicit turn N1 |
-
-| missing case | PASS (rejected as intended) | acceptance exact set mismatch |
-
-
-歷史矩陣實際列數：book1_master=173；04_需求覆蓋矩陣.csv=64；07_階段演進對照.csv=25；21_外部復用候選與網路證據.csv=55；22_自建vs復用決策矩陣.csv=18；13_外部技術選型矩陣.csv=36；14_能力域對帳.csv=56；15_技術域對帳.csv=41；16_產品功能域對照.csv=48。ZIP 成員：FAR.zip=2176；FAR_第一冊_意圖原意需求_20261214.zip=20；FAR_第三冊_原生能力復用與最小自建_20261214.zip=17；FAR_第二冊_全域產品技術能力_20261214.zip=21。
-
-**最終裁決仍為 FAIL-CLOSED**：此單一 MD 為可接續編制之完整設計候選，不是已正式採納、已原生匯入或已驗收的 CKRS 產品。本次自檢只證明預檢器對指定結構與故障輸入的行為，不解除任何 CR_OPEN。依 §7 關閉真缺口，正式採用後按 §6 原生工具路徑施工；不得將本次候選檔本身當成 release authority。
+1. 原 §5.10 的 REQ 文字與 §6.2 的 DAG 寫域，以 OpenSpec 與 `dag.tsv` 為準；本節不另造第二份規格。
+2. 原 §6 閘門表中「C01 前必須完成 G05–G08／正式發布」的寫法，僅適用產品驗收與發布；施工就緒與 C01 READY 由 `construction-gate.json` 判定。
+3. 原 §7 CR12 正式產品發布仍不阻 C01–C10 施工；不得把本輪採納擴張為產品發布資格。
+4. 原 §8 候選狀態與 FAIL-CLOSED 結論，已由本輪 delegated approval 與正式匯入讀回取代；產品本身仍 NOT_RUN。

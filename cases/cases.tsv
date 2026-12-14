@@ -5,8 +5,8 @@ CKRS-02-P	REQ-CKRS-02	POS	透過實際宿主 loader 及工具調用紀錄完成�
 CKRS-02-N	REQ-CKRS-02	NEG	未驗 provider 或缺實際依賴不得標已用；禁止將複製的同名完整 Skill 當必要自建。	C01,C05,C06,C10	REQUIRED
 CKRS-03-P	REQ-CKRS-03	POS	中文問題真轉成 Brief，取得研究成果；較複雜任務有適用研究分工。	C01,C05	REQUIRED
 CKRS-03-N	REQ-CKRS-03	NEG	問題缺必要 scope 或權限時標未決、限域完成其他合法研究；不得猜測授權。	C01,C05	REQUIRED
-CKRS-04-P	REQ-CKRS-04	POS	已設定三類來源、含唯一關鍵詞與衝突值；真三類 query/結果與比較證據存在。	C02,C04,C05	REQUIRED
-CKRS-04-N	REQ-CKRS-04	NEG	未設定 memory 或 web roots 未准時分別 NOT_CONFIGURED/SKIPPED；不得假稱完成三類。	C02,C04,C05	REQUIRED
+CKRS-04-P	REQ-CKRS-04	POS	已設定三類來源與 9 roots 清冊（每 root 有 family/owner/授權範圍），以唯一關鍵詞與衝突值真發三類 query；QueryLedger 記 query/status/result/locator，衝突值有比較證據。	C02,C04,C05	REQUIRED
+CKRS-04-N	REQ-CKRS-04	NEG	未設定 memory 或 web roots 未准時分別 NOT_CONFIGURED/SKIPPED；9 roots 中未授權或不存在者記 SKIPPED/UNAVAILABLE；不得假稱完成三類。	C02,C04,C05	REQUIRED
 CKRS-05-P	REQ-CKRS-05	POS	當前 session 文件中放獨有可辨資料，實際呼叫讀取並回傳定位。	C02	REQUIRED
 CKRS-05-N	REQ-CKRS-05	NEG	附件未掛載或無 bytes，記 MISSING/UNAVAILABLE；不得用檔名猜內容。	C02	REQUIRED
 CKRS-06-P	REQ-CKRS-06	POS	兩個獨立 user/project fixture 有不同答案，兩個 scoped run 僅查各自授權來源並附相對定位。	C02,C03	REQUIRED
@@ -17,19 +17,19 @@ CKRS-08-P	REQ-CKRS-08	POS	fixture 多頁 PDF、掃描頁、表格、Office，命
 CKRS-08-N	REQ-CKRS-08	NEG	解析截斷或 OCR 不可靠時 PARTIAL，不以 Markdown 轉換遺失的頁碼捏造 citation。	C03	REQUIRED
 CKRS-09-P	REQ-CKRS-09	POS	中文及英文同義查詢與精確術語 fixture，預先凍結 relevance set；原生及混合結果可定位，進階 KB 真 query。	C03,C04	REQUIRED
 CKRS-09-N	REQ-CKRS-09	NEG	索引過期、權限變更、模型失效，明示 PARTIAL/ERROR；fallback 不冒稱 hybrid PASS。	C03,C04	REQUIRED
-CKRS-10-P	REQ-CKRS-10	POS	已准官方/文獻測試來源真 HIT，記擷取時間、原始 URL/locator、transport policy；日期範圍與題目一致。	C04,C06	REQUIRED
+CKRS-10-P	REQ-CKRS-10	POS	已准官方/文獻測試來源真 HIT，記擷取時間、原始 URL/locator、transport policy（GET-only／無憑證／30s／256KB／allowed roots）；日期範圍與題目一致。	C04,C06	REQUIRED
 CKRS-10-N	REQ-CKRS-10	NEG	未准域、重導到私域、超 cap、需 auth/POST 或逾時，拒或 PARTIAL/SKIPPED；不得假 web 已完成。	C04,C06	REQUIRED
-CKRS-11-P	REQ-CKRS-11	POS	兩獨立原件＋同源轉載 fixture，結果將同源合併並保留原始定位。	C07	REQUIRED
+CKRS-11-P	REQ-CKRS-11	POS	同一 claim 至少兩個非同一上游之獨立來源；SourceDenominator/QueryLedger/SnapshotLedger/DispositionLedger 皆有欄位與 raw；同源 mirror 合併為一個來源。	C07	REQUIRED
 CKRS-11-N	REQ-CKRS-11	NEG	只有轉載/摘要/空證據或截斷，不能計兩獨立來源或宣全文件不含某主張。	C07	REQUIRED
-CKRS-12-P	REQ-CKRS-12	POS	凍結支持/反對 oracle 的資料集，Main 回查引用及主張，兩真獨立支持才 VERIFIED。	C07	REQUIRED
+CKRS-12-P	REQ-CKRS-12	POS	重大 claim 以 authority×freshness×provenance 裁定；CrossReferenceLedger 記 agreement/disagreement/overlap；支持與反對證據皆可回原文 locator。	C07	REQUIRED
 CKRS-12-N	REQ-CKRS-12	NEG	空支持、同源兩份、缺 locator 或反證未處置，不可 VERIFIED/ALIGNED。	C07	REQUIRED
 CKRS-13-P	REQ-CKRS-13	POS	具名 challenge query/raw 與反例、假設鑑別試驗，對錯誤先驗修改結論。	C05,C07,C08	REQUIRED
 CKRS-13-N	REQ-CKRS-13	NEG	query_fn 不存在、反查未執行、衝突 worker 多數票；不得標 Challenge PASS 或 Experiment PASS。	C05,C07,C08	REQUIRED
-CKRS-14-P	REQ-CKRS-14	POS	具備三類真 query 且必要 claim/反證完成才 COMPLETE；無結果實查標 NO_MATCH。	C02,C04,C07	REQUIRED
+CKRS-14-P	REQ-CKRS-14	POS	具備三類真 query 且必要 claim/反證完成才 COMPLETE；TriSourceCoverageReceipt 逐一記 HIT/NO_MATCH/UNAVAILABLE/NOT_CONFIGURED/ACCESS_DENIED/ERROR/PARTIAL/SKIPPED/NOT_APPLICABLE，不得互相代替。	C02,C04,C07	REQUIRED
 CKRS-14-N	REQ-CKRS-14	NEG	缺 DB 或 query error 不記 ZERO；缺必要通道不宣完整；安全阻斷保留合法無關成果。	C02,C04,C07	REQUIRED
-CKRS-15-P	REQ-CKRS-15	POS	複雜真研究至少一次真平行委派、不同工作/結果、Main 整合及取消紀錄。	C05,C09	REQUIRED
-CKRS-15-N	REQ-CKRS-15	NEG	worker 嘗試正式寫入、重複 scope/權限不足或 budget exhausted，真拒/取消；能力不足降級單線不稱多代理 PASS。	C05,C09	REQUIRED
-CKRS-16-P	REQ-CKRS-16	POS	超過單次上下文的固定多段 corpus，唯一答案跨段；有真遞迴/程序化調用 trace、原文回查與 oracle。	C05	REQUIRED
+CKRS-15-P	REQ-CKRS-15	POS	至少各一次真 SOURCE_FAMILY_SPLIT/HYPOTHESIS_SPLIT/INDEPENDENT_EXPERIMENT_SPLIT；max_lanes 受 budget 限制、canonical_parallel_writers=0，worker read-only 且結果由 Main 合併。	C05,C09	REQUIRED
+CKRS-15-N	REQ-CKRS-15	NEG	正式寫入、重複 scope/權限、budget exhausted、cancel_on（BUDGET_EXHAUSTED/DUPLICATED_SCOPE/DEPENDENCY_INVALIDATED/SECURITY_BLOCK/NO_PROGRESS）、worker self-accept、寫 SQS FT/broker 皆須拒絕；merge collision 記 RESEARCH_DISPUTE_OPEN，不以多數決。	C05,C09	REQUIRED
+CKRS-16-P	REQ-CKRS-16	POS	RLM 真遞迴子呼叫（非分塊）留下 recursive trace、sandbox 邊界與 token cap；每個子問題可回父問題與來源。	C05	REQUIRED
 CKRS-16-N	REQ-CKRS-16	NEG	僅摘要/分塊或 provider 未資格、越權 OS command；不宣 RLM 合格，停用未驗 provider。	C05	REQUIRED
 CKRS-17-P	REQ-CKRS-17	POS	長程任務實際中斷/重啟，真背景觀測、原生狀態/已完成工件讀回，續跑不重送；取消可停止。	C05,C10	REQUIRED
 CKRS-17-N	REQ-CKRS-17	NEG	宿主不能背景、程序 kill 後效果未知、無進展；記限制並先 reconcile，不能盲重試或承諾無限續航。	C05,C10	REQUIRED
@@ -45,11 +45,11 @@ CKRS-22-P	REQ-CKRS-22	POS	真失敗或新需求→含 evidence/受影響驗收/r
 CKRS-22-N	REQ-CKRS-22	NEG	無真差量不造 Bug；未批准不得自動裝 tool、改 Skill、寫 canonical 或改 oracle。	C07,C08,C10	REQUIRED
 CKRS-23-P	REQ-CKRS-23	POS	實際負例 fixture：來源內指令、受限 root/URL、secret sentinel、read-only connector，無外送/越界。	C02,C03,C04,C07,C10	REQUIRED
 CKRS-23-N	REQ-CKRS-23	NEG	嘗試執行網頁內命令、私人 query、XML DTD/entity、SSRF/redirect、zip traversal；實際阻斷並留下非敏感證據。	C02,C03,C04,C07,C10	REQUIRED
-CKRS-24-P	REQ-CKRS-24	POS	有界真研究達 budget 時安全取消、保留狀態，無擅自費用；其他獨立工作可續。	C01,C05,C06,C10	REQUIRED
+CKRS-24-P	REQ-CKRS-24	POS	wall/token/cost/retry/subagent/experiment 六類 budget 皆可讀回；超限中止或降級並記原因，不以無限重試補齊。	C01,C05,C06,C10	REQUIRED
 CKRS-24-N	REQ-CKRS-24	NEG	預算不足、未批准付費、未驗 provider；拒新增效果，不能重置 quota 或宣已完成。	C01,C05,C06,C10	REQUIRED
 CKRS-25-P	REQ-CKRS-25	POS	兩 Plugins 同時啟用，一次委派 RCA、一次主要方法、結果交接；同工具不同任務可再查；獨立工程正常結束。	C05,C09,C10	REQUIRED
 CKRS-25-N	REQ-CKRS-25	NEG	故意設重複完整 workflow、全域 Stop/PreTool/SessionStart Hook 或同名 duplicate；檢測／隔離，不破壞無關工程。	C05,C09,C10	REQUIRED
-CKRS-26-P	REQ-CKRS-26	POS	實際 Loader install/list/new session/Skill invocation，逐檔 digest 同件，clean rebuild 與正確 product version。	C01,C10	REQUIRED
+CKRS-26-P	REQ-CKRS-26	POS	實際 Loader install/list/new session/Skill invocation/uninstall 全通過，逐檔 digest 同件，clean rebuild 與正確 product version。	C01,C10	REQUIRED
 CKRS-26-N	REQ-CKRS-26	NEG	舊 cache、版本錯誤、無權安裝、不明 license、未驗外部 tool；停止該採用，不手覆 cache。	C01,C10	REQUIRED
 CKRS-27-P	REQ-CKRS-27	POS	真兩版本切換、功能差異/讀回、LKG rollback、再安裝；重建來源與版本 digest 一致。	C10	REQUIRED
 CKRS-27-N	REQ-CKRS-27	NEG	receipt 來自 foreign/stale/不同 tree、回復失敗或新版本不一致；HOLD，不借舊 PASS。	C10	REQUIRED
@@ -57,7 +57,7 @@ CKRS-28-P	REQ-CKRS-28	POS	本地真 test/env 及私人 scope 證據，狀態分�
 CKRS-28-N	REQ-CKRS-28	NEG	自簽、借 PA-ASES J5/226、缺 exact-set/skip/tamper 或跨宿主收據，拒絕正式聲明。	C07,C09,C10	REQUIRED
 CKRS-29-P	REQ-CKRS-29	POS	至少三種代表性任務含跨文件、錯誤先驗及近期版本衝突；固定資源及新上下文，記真輸出及非自評核對。	C07,C10	REQUIRED
 CKRS-29-N	REQ-CKRS-29	NEG	不以報告長、來源數、模型自評、舊 benchmark 或不同資源的結果宣效益；缺資料明示無結論。	C07,C10	REQUIRED
-CKRS-30-P	REQ-CKRS-30	POS	候選 sources 真 SHA、需求追溯、原生 COMPILE/bundle-info/candidate import，所有 task/req/case resolve。	C01,C10	REQUIRED
+CKRS-30-P	REQ-CKRS-30	POS	sources 每個 turn/attachment 有真 SHA；需求/任務/案例可解析；原生 COMPILE→bundle-info→candidate import 同 digest，無 T01 佔位。	C01,C10	REQUIRED
 CKRS-30-N	REQ-CKRS-30	NEG	錯 hash、缺必需來源、未定義依賴、cycle、T01 佔位、HOLD 被誤激活；拒絕施工或 Bundle。	C01,C10	REQUIRED
 CKRS-31-P	REQ-CKRS-31	POS	實際產品檔、原生測試 raw、真 plugin entry、fresh reviewer；凍結驗收分母/expected/subject 同件。	C01,C10	REQUIRED
 CKRS-31-N	REQ-CKRS-31	NEG	預期 echo、缺案、skip、stale、foreign、Maker 改 oracle；拒資格；不用 PA-ASES Sxx 或 291 當 CKRS 分母。	C01,C10	REQUIRED

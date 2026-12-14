@@ -1,80 +1,21 @@
 {
   "schema_version": 1,
-  "captured_at": "2026-12-14T20:20:00+08:00",
-  "host": {
-    "os": "Windows",
-    "shell": "PowerShell",
-    "timezone": "Asia/Taipei"
-  },
+  "captured_at": "2026-12-14T22:30:00+08:00",
+  "host": {"os": "Windows", "shell": "PowerShell", "timezone": "Asia/Taipei"},
   "tools": [
-    {
-      "name": "codex",
-      "version": "codex-cli 0.164.0",
-      "path": "codex (PATH)",
-      "status": "OK"
-    },
-    {
-      "name": "pa-ases",
-      "version": "pa-ases 0.1.0",
-      "path": "<PA-ASES_PRIVATE>\\src",
-      "usage": "PYTHONPATH + python -m pa_ases",
-      "status": "OK"
-    },
-    {
-      "name": "openspec",
-      "version": "2.0.0",
-      "path": "openspec (npm global)",
-      "status": "OK"
-    },
-    {
-      "name": "git",
-      "version": "2.53.0.windows.1",
-      "path": "git (PATH)",
-      "status": "OK"
-    },
-    {
-      "name": "gh",
-      "version": null,
-      "path": null,
-      "status": "UNAVAILABLE",
-      "note": "未安裝；公開 Repo 建立與推送改用受控 PowerShell + Git（token 只進短生命週期環境變數）"
-    },
-    {
-      "name": "python",
-      "version": "3.11.9",
-      "path": "python (PATH)",
-      "status": "OK"
-    },
-    {
-      "name": "node",
-      "version": "24.19.0",
-      "path": "node (PATH)",
-      "status": "OK"
-    },
-    {
-      "name": "npm",
-      "version": "11.17.0",
-      "path": "npm (PATH)",
-      "status": "OK"
-    }
+    {"name": "codex", "version": "codex-cli 0.164.0", "path": "codex (PATH)", "status": "OK"},
+    {"name": "pa-ases", "version": "pa-ases 0.1.0", "path": "<pa-ases-private>/src", "usage": "PYTHONPATH + python -m pa_ases", "status": "OK"},
+    {"name": "openspec", "version": "2.0.0", "path": "openspec (npm global)", "status": "OK"},
+    {"name": "git", "version": "2.53.0.windows.1", "path": "git (PATH)", "status": "OK"},
+    {"name": "gh", "version": null, "path": null, "status": "UNAVAILABLE", "note": "公開交付用受控 Git；token 只在短生命週期環境變數"},
+    {"name": "python", "version": "3.11.9", "path": "<python>", "status": "OK"},
+    {"name": "node", "version": "24.19.0", "path": "node (PATH)", "status": "OK"},
+    {"name": "npm", "version": "11.17.0", "path": "npm (PATH)", "status": "OK"}
   ],
   "plugins": [
-    {
-      "name": "pa-ases-blueprint-compiler@pa-ases-local",
-      "version": "0.3.4",
-      "status": "installed, enabled",
-      "source": "<plugin-dist>/pa-ases-blueprint-compiler"
-    }
+    {"name": "pa-ases-blueprint-compiler", "version": "0.3.4", "status": "installed, enabled", "source": "<codex-home>/plugins/cache/created-by-me-remote/pa-ases-blueprint-compiler/0.3.4"}
   ],
-  "scope": "本次編制所需工具（G03 compile-only）；不代表 CKRS 產品 Runtime 或外部 specialist 已驗。",
-  "unverified": [
-    "Hyperresearch",
-    "QMD",
-    "Docling",
-    "RAGFlow",
-    "last30days",
-    "ARIS",
-    "Context7",
-    "Firecrawl"
-  ]
+  "pins": "sources/pins.json",
+  "scope": "AMBP 修補與施工入口；不代表 CKRS 產品 Runtime 或外部 specialist 已驗。",
+  "unverified": ["Hyperresearch", "QMD", "Docling", "RAGFlow", "last30days", "ARIS", "Context7", "Firecrawl", "RLM provider"]
 }

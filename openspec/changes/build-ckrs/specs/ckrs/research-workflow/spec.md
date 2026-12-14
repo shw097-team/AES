@@ -34,13 +34,13 @@
 
 - **GIVEN** 已採納需求、固定測試資料與適用宿主／授權。
 - **WHEN** 實際呼叫對應 CKRS 入口或工程接縫。
-- **THEN** 複雜真研究至少一次真平行委派、不同工作/結果、Main 整合及取消紀錄。
+- **THEN** 至少各一次真 SOURCE_FAMILY_SPLIT/HYPOTHESIS_SPLIT/INDEPENDENT_EXPERIMENT_SPLIT；max_lanes 受 budget 限制、canonical_parallel_writers=0，worker read-only 且結果由 Main 合併。
 
 #### Scenario: CKRS-15-N — 負向／邊界行為
 
 - **GIVEN** 預先凍結之缺件、越權、錯誤輸入、或故障情境。
 - **WHEN** 由同一真入口執行，並獨立讀回結果。
-- **THEN** worker 嘗試正式寫入、重複 scope/權限不足或 budget exhausted，真拒/取消；能力不足降級單線不稱多代理 PASS。
+- **THEN** 正式寫入、重複 scope/權限、budget exhausted、cancel_on（BUDGET_EXHAUSTED/DUPLICATED_SCOPE/DEPENDENCY_INVALIDATED/SECURITY_BLOCK/NO_PROGRESS）、worker self-accept、寫 SQS FT/broker 皆須拒絕；merge collision 記 RESEARCH_DISPUTE_OPEN，不以多數決。
 
 ### Requirement: REQ-CKRS-16 — RLM／程序化大上下文
 
@@ -52,7 +52,7 @@
 
 - **GIVEN** 已採納需求、固定測試資料與適用宿主／授權。
 - **WHEN** 實際呼叫對應 CKRS 入口或工程接縫。
-- **THEN** 超過單次上下文的固定多段 corpus，唯一答案跨段；有真遞迴/程序化調用 trace、原文回查與 oracle。
+- **THEN** RLM 真遞迴子呼叫（非分塊）留下 recursive trace、sandbox 邊界與 token cap；每個子問題可回父問題與來源。
 
 #### Scenario: CKRS-16-N — 負向／邊界行為
 

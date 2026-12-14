@@ -17,6 +17,18 @@ PA-ASES Bundle，**不施工 C01–C10、不啟動 CKRS 產品**。
 - 以 64 個 `CKRS-xx-P/N` 作為凍結驗收 exact set，供 PA-ASES `sources.json` 與 Bundle 消費。
 - 建立來源清冊、決策追溯、CR 登錄、四 PACK 投影、candidate Bundle 與公開交付。
 
+### r2 修補差量（2026-12-14）
+
+- 施工閘門拆為「施工就緒／切片就緒／產品驗收與發布」三層，移除 C01 開工循環。
+- 新 Bundle `2026.12.14-ckrs-2`：`target_ref` 綁冷凍主體 SHA-256，`base_ref` 指 r1 bundle。
+- C01–C10 寫域縮到互斥子目錄；非祖先任務不得重疊。
+- 12 條弱覆蓋 scenario 補上 U1/U2/ledger/budget/loader 的可驗條件（仍 32 REQ／64 case）。
+- 新增 `sources/tooling.candidates.tsv`、`sources/pins.json`、`sources/source-registry.tsv`、
+  `sources/source-to-requirements.tsv`；traceability 加來源欄。
+- `support/verify_ambp.py` 加語義對帳與負測；新增 `support/subject_manifest.py`、
+  `support/construction_entry.py`。
+- Owner 本輪預授權以 delegated approval + snapshot 落成正式匯入；產品 C01–C10 仍未執行。
+
 ## Capabilities
 
 ### New Capabilities

@@ -52,7 +52,7 @@ CKRS 產品獨立性、原生宿主復用、官方私人封裝與工程可施工
 
 - **GIVEN** 已採納需求、固定測試資料與適用宿主／授權。
 - **WHEN** 實際呼叫對應 CKRS 入口或工程接縫。
-- **THEN** 實際 Loader install/list/new session/Skill invocation，逐檔 digest 同件，clean rebuild 與正確 product version。
+- **THEN** 實際 Loader install/list/new session/Skill invocation/uninstall 全通過，逐檔 digest 同件，clean rebuild 與正確 product version。
 
 #### Scenario: CKRS-26-N — 負向／邊界行為
 
@@ -70,7 +70,7 @@ CKRS 產品獨立性、原生宿主復用、官方私人封裝與工程可施工
 
 - **GIVEN** 已採納需求、固定測試資料與適用宿主／授權。
 - **WHEN** 實際呼叫對應 CKRS 入口或工程接縫。
-- **THEN** 候選 sources 真 SHA、需求追溯、原生 COMPILE/bundle-info/candidate import，所有 task/req/case resolve。
+- **THEN** sources 每個 turn/attachment 有真 SHA；需求/任務/案例可解析；原生 COMPILE→bundle-info→candidate import 同 digest，無 T01 佔位。
 
 #### Scenario: CKRS-30-N — 負向／邊界行為
 

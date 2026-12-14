@@ -1,11 +1,11 @@
 task_id	depends_on	write_scope	expected
-C01		AGENTS.md; README.md; plugin-dist/ckrs/; .agents/plugins/; config/;	真私人成員、真 skill invocation 及 REQ01/02/03/26 初次 raw；不得以 skeleton 為完整產品
-C02	C01	plugin-dist/ckrs/skills/knowledge-search/; config/; scripts/; tests/	REQ04–06、14、23 的原生部分真通過；query/raw/locator
-C03	C02	plugin-dist/ckrs/skills/knowledge-search/references/; config/; tests/	REQ06/08/09/23 實際本機/解析/混合驗收；非只 README
-C04	C02,C03	plugin-dist/ckrs/skills/knowledge-search/references/; config/; tests/	REQ04/07/09/10/14/23 真 connector/search/ACL/SSRF/timeout 等；未准部分 HOLD
-C05	C02	plugin-dist/ckrs/skills/research/; plugin-dist/ckrs/skills/research/references/; tests/	REQ03/04/13/15–18/24/25 真研究，真 parallel、recursive、background/kill-recover；適用依賴未完則不宣完整
-C06	C02,C05	plugin-dist/ckrs/skills/research/references/; config/; tests/	REQ10/18/24：真專業查詢與正確日期/版本/原文；不是假調用
-C07	C03,C04,C05,C06	plugin-dist/ckrs/skills/research/; schemas/; scripts/; tests/; evaluation/	REQ11–14/21–23/28/29，空證據與衝突負測、二 session、研究集 raw
-C08	C07	plugin-dist/ckrs/skills/technical-investigation/; plugin-dist/ckrs/skills/technical-investigation/references/; tests/	REQ19/20/22：真工程研究與 RCA cause、修補/回歸交接及 improvement candidate
-C09	C07,C08	plugin-dist/ckrs/skills/research/references/; plugin-dist/ckrs/skills/knowledge-search/references/; plugin-dist/ckrs/skills/technical-investigation/references/; tests/; delivery/	REQ01/15/19/20/25/28/32：無依賴與無重複主流程、真使用；PA-ASES 自改另案
-C10	C07,C08,C09	delivery/; .github/workflows/（僅授權）	REQ01–32 適用 exact set，無 required skip，raw/subject；private candidate / adopted / formal 分欄
+C01		AGENTS.md; README.md; plugin-dist/ckrs/; .agents/plugins/; config/ckrs/	真私人成員、真 skill invocation 及 REQ01/02/03/26 初次 raw；不得以 skeleton 為完整產品
+C02	C01	plugin-dist/ckrs/skills/knowledge-search/; config/ckrs/knowledge/; scripts/; tests/knowledge-search/	REQ04–06、14、23 的原生部分真通過；query/raw/locator
+C03	C02	plugin-dist/ckrs/skills/knowledge-search/references/parsing/; config/ckrs/knowledge/parsing/; tests/knowledge-search/parsing/	REQ06/08/09/23 實際本機/解析/混合驗收；非只 README
+C04	C02,C03	plugin-dist/ckrs/skills/knowledge-search/references/connectors/; config/ckrs/knowledge/connectors/; tests/knowledge-search/connectors/	REQ04/07/09/10/14/23 真 connector/search/ACL/SSRF/timeout 等；未准部分 HOLD
+C05	C02	plugin-dist/ckrs/skills/research/; plugin-dist/ckrs/skills/research/references/orchestration/; tests/research/orchestration/	REQ03/04/13/15–18/24/25 真研究，真 parallel、recursive、background/kill-recover；適用依賴未完則不宣完整
+C06	C02,C05	plugin-dist/ckrs/skills/research/references/specialists/; config/ckrs/research/specialists/; tests/research/specialists/	REQ10/18/24：真專業查詢與正確日期/版本/原文；不是假調用
+C07	C03,C04,C05,C06	plugin-dist/ckrs/skills/research/references/evidence/; schemas/; scripts/; tests/evidence/; evaluation/	REQ11–14/21–23/28/29，空證據與衝突負測、二 session、研究集 raw
+C08	C07	plugin-dist/ckrs/skills/technical-investigation/; plugin-dist/ckrs/skills/technical-investigation/references/; tests/technical-investigation/	REQ19/20/22：真工程研究與 RCA cause、修補/回歸交接及 improvement candidate
+C09	C07,C08	plugin-dist/ckrs/skills/research/references/knowledge/; plugin-dist/ckrs/skills/knowledge-search/references/shared/; plugin-dist/ckrs/skills/technical-investigation/references/shared/; tests/integration/; delivery/	REQ01/15/19/20/25/28/32：無依賴與無重複主流程、真使用；PA-ASES 自改另案
+C10	C07,C08,C09	delivery/; .github/workflows/	REQ01–32 適用 exact set，無 required skip，raw/subject；private candidate / adopted / formal 分欄

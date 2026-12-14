@@ -16,7 +16,7 @@
 
 - **GIVEN** 已採納需求、固定測試資料與適用宿主／授權。
 - **WHEN** 實際呼叫對應 CKRS 入口或工程接縫。
-- **THEN** 有界真研究達 budget 時安全取消、保留狀態，無擅自費用；其他獨立工作可續。
+- **THEN** wall/token/cost/retry/subagent/experiment 六類 budget 皆可讀回；超限中止或降級並記原因，不以無限重試補齊。
 
 #### Scenario: CKRS-24-N — 負向／邊界行為
 

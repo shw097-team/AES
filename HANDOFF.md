@@ -1,94 +1,69 @@
 # HANDOFF — 給全新 Session
 
-你現在接手的是 **CKRS_AMBP 編制交付**，不是產品施工現場。
+你接手的是 **CKRS_AMBP r2 可施工藍圖**，不是產品完成品。
 
 ## 1. 先讀（10 分鐘）
 
-1. `CLOSEOUT.md`（本 Session 做了什麼、升格了什麼、還缺什麼）
-2. `STATUS.md`、`RESUME.md`
-3. `CONSTRUCTION-GATE.md`（HOLD；override 機械 OPEN）
-4. `openspec/changes/build-ckrs/proposal.md`、`design.md`、`tasks.md`
-5. `openspec/changes/build-ckrs/specs/**/spec.md`（32 REQ）
-6. `cases/cases.tsv`、`cases/expected-case-ids.json`
+1. `STATUS.md`、`RESUME.md`
+2. `CONSTRUCTION-GATE.md`（READY；C01）
+3. `openspec/changes/build-ckrs/proposal.md`、`design.md`、`tasks.md`
+4. `openspec/changes/build-ckrs/specs/**/spec.md`（32 REQ）
+5. `cases/cases.tsv`、`sources/traceability.tsv`、`sources/intent-map.tsv`
+6. `sources/tooling.candidates.tsv`、`sources/pins.json`
 7. `sources/CR-register.md`
 
 ## 2. 現況一句話
 
-32 條需求、C01–C10 任務、64 案與 native Bundle 均已編制並核證；產品未施工、未採納、未發布。
+檢查修補、r2 Bundle、正式匯入與 C01 READY 已完成；C01–C10 產品未施工，G05–G08 未驗。
 
-## 3. 先跑這三條（只讀）
+## 3. 先跑這四條（只讀）
 
 ```powershell
-cd <path-to-CKRS_AMBP>
+cd <workspace>\CKRS_AMBP
 openspec validate build-ckrs --strict
-python support\verify_ambp.py
-git -C ..\repo\CKRS log -1 --format="%H %s"
+python support\verify_ambp.py --source-root ..\source
+python support\verify_ambp.py --selftest
+python support\construction_entry.py --root .
 ```
 
-預期：`valid`、`"state": "PASS"`、HEAD 指向 `ambp-2026.12.14-r1` 的 commit。
+預期：`valid`、PASS、7 負測全拒、`next_task: C01`。
 
-PA-ASES native 讀回（可選）：
+## 4. 下一 READY：C01
 
-```powershell
-$env:PYTHONPATH = "<PA-ASES_PRIVATE>\src"
-python -m pa_ases bundle-info --bundle bundle
-```
-
-## 4. 下一 READY（三選一，不可混做）
-
-### A. 採納規格（Owner 書面批准）
-
-- 凍結 `openspec/changes/build-ckrs/` 與 64 案。
-- 記錄批准者、scope、target、日期；不改 expected。
-- 採納後 CR03 才可從 PARTIAL 轉 CLOSED；施工閘門仍需其餘條件。
-
-### B. 施工 C01（另立產品 Mission／Grant）
-
-前置：CR03 產品 repo/target、CR11 license/Loader、CR05 安全差量、CR12 權面。
-
-- 建產品 checkout（**不要**在 `repo/CKRS` 交付 repo 上施工）。
-- 依 `tasks.md` C01 walking skeleton；一個 Main、互斥寫域。
-- C01 不得改 `openspec/` 或 `cases/`；Builder 不改 oracle。
-
-### C. 補研究（不施工）
-
-按 CR04（Hyperresearch）、CR06（QMD/Docling）、CR07（RAGFlow/既有 KB）、
-CR08（RLM）、CR09（長程/背景）、CR10（specialists）逐項做隔離實證；
-無 trace／無 raw 不升格。
+- 寫域：`AGENTS.md; README.md; plugin-dist/ckrs/; .agents/plugins/; config/ckrs/`
+- 退出：真私人成員、真 skill invocation、REQ01/02/03/26 初次 raw；不得以 skeleton 為完整產品。
+- 使用 `support/construction_execute.py`；`ckrs_registry.py` 先以 fail-closed placeholder 擋住。
+- C01 不得改 `openspec/`、`cases/`、`bundle/`、gate 或 expected。
 
 ## 5. 絕對不要做
 
-- 不要因 `bundle/scope_state=OPEN` 就 `pa_ases execute`；先看 `construction-gate.json`。
-- 不要把 `evidence/candidate-import` 當 activation；它是 `formal=false` 的證據。
-- 不要手改 `bundle.json`、`current.json`、digest、cases expected。
+- 不要直接 `pa_ases execute/import`：native 不讀 gate、product_root 預設 PA-ASES、approval-only 也 formal。
+- 不要因 `scope_state=OPEN` 就執行；gate 才是授權。
+- 不要手改 `bundle.json`、`current.json`、digest、subject、cases。
 - 不要用 `revise` 改 DAG／HOLD／來源；新 COMPILE 到新目錄。
-- 不要把 `history/bundle-v1` 的 `50fd…` 當現行版本。
-- 不要在 `repo/CKRS` 做產品施工或放私料；它只是公開交付。
-- 不要把外部工具「有 repo」當成「已整合／已驗」。
+- 不要宣 C01–C10、G05–G08 或正式發布 PASS。
 
 ## 6. 檔案層級
 
 | 層 | 位置 | 用途 |
 |---|---|---|
-| 主用（本 Mission） | `bundle/`、`openspec/`、`cases/`、`packs/`、`dag.tsv` | 唯一規格／投影／Bundle |
-| 證據 | `evidence/`、`sources/`、`research/` | 讀回、追溯、研究 |
-| 舊版 | `history/` | v1 審計，不再使用 |
-| 候選證據 | `evidence/candidate-import/` | native import 讀回，非產品 |
-| 交付 | `../repo/CKRS/` | 公開 redacted 交付 |
-| 唯讀原件 | `../source/` | 不得修改 |
-| 工作區 | `../work/` | 只放未升格草稿 |
+| 主用 | `bundle/`、`openspec/`、`cases/`、`packs/`、`dag.tsv` | 唯一規格／投影／Bundle |
+| 施工 | `construction-gate.json`、`support/construction_*.py` | 機器和入口 |
+| 證據 | `evidence/`、`sources/`、`research/`、`approvals/`、`snapshots/` | 讀回、追溯、研究、授權 |
+| 舊版 | `history/` | 舊 bundle 審計，不再使用 |
+| 公開 | `../repo/CKRS/` | redacted 投影 |
 
-## 7. 交接鎖與續行點
+## 7. 交接鎖
 
-- 現行 Bundle：`9d746a446440a6bf35c4557212d385ecc72d9fab7bb7849b0734598b89d3589a`
-- OpenSpec：`build-ckrs`，strict valid
-- 公開 content commit：`c53a96ab07443ae1b008c990c798a9f883b9f730`
-- 公開 tag：`ambp-2026.12.14-r1`
-- 下一個決策不是技術問題，而是 **Owner 是否採納**（CR03）。
+- Bundle：`2026.12.14-ckrs-2` / `0bf8feec32e1ee54ae15daade5bb6cfce5eb435b9daf82c6858bbe18a8822069`
+- subject：`57490ce5e750dd6eb9e4ffd95ec6cc9db0894f5d22ee8c790fd2d8d79a65d5df`
+- formal root：`formal-roots\ckrs-ambp-2026.12.14-r2`（formal=true, scope OPEN）
+- product checkout：`product\CKRS-c01`（product/c01, f5299d7 / ffb2e5f）
+- 下一 READY：C01
 
 ## 8. 若 Session 中斷
 
-1. 讀 `CLOSEOUT.md` → `RESUME.md`。
-2. 跑第 3 節三條；任一失敗先修復，不要繼續施工。
-3. 檢查 `evidence/public-readback.json` 與 GitHub tag 是否同件。
-4. 從 `HANDOFF.md` 第 4 節選一個 READY；不要重跑已完成編制。
+1. 讀 `RESUME.md`。
+2. 跑第 3 節四條；任一失敗先修復。
+3. 檢查 `evidence/public-readback.json` 與 GitHub 是否同件。
+4. 從 C01 續行；不要重跑已完成編制。

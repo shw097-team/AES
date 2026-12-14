@@ -25,9 +25,9 @@
 ```powershell
 cd <path-to-CKRS_AMBP>
 openspec validate build-ckrs --strict
-python support\verify_ambp.py --source-root ..\source
+python support\verify_ambp.py --public
 python support\verify_ambp.py --selftest
-python support\construction_entry.py --root .
+# 私有 AMBP 專用：python support\construction_entry.py --root .
 ```
 
 預期：`valid`、`"state": "PASS"`、`negative_cases` 全拒、`next_task: C01`。

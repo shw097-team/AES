@@ -16,8 +16,8 @@
 | 驗收分母 | `cases/cases.tsv`、`cases/expected-case-ids.json` |
 | Bundle | `bundle/`（`0bf8feec…8822069`） |
 | 冷凍主體 | `evidence/subject-manifest.json`（`57490ce5…`） |
-| 正式 root | `..\formal-roots\ckrs-ambp-2026.12.14-r2`（formal=true） |
-| 產品 checkout | `..\product\CKRS-c01`（`product/c01`） |
+| 正式 root | `私有 formal root（不在此 Repo）`（formal=true） |
+| 產品 checkout | `私有 product checkout`（`product/c01`） |
 | 施工閘門 | `construction-gate.json`（READY／C01） |
 | 未關 CR | `sources/CR-register.md` |
 | 公開交付 | `https://github.com/shw097-team/CKRS`（見 `evidence/public-readback.json`） |
@@ -27,7 +27,7 @@
 **C01**：CKRS private plugin walking skeleton。命令：
 
 ```powershell
-python support\construction_execute.py --product-root ..\product\CKRS-c01 `
+python support\construction_execute.py --product-root 私有 product checkout `
   --registry support\ckrs_registry.py --max-tasks 1
 ```
 
@@ -45,9 +45,9 @@ product checkout 實作，再執行。不得把 placeholder 的 FAILED 記成 AP
 ## 重新接管檢查
 
 1. `openspec validate build-ckrs --strict` valid？
-2. `python support\verify_ambp.py --source-root ..\source` PASS？
+2. `python support\verify_ambp.py --public` PASS？
 3. `python support\verify_ambp.py --selftest` 全拒？
-4. `python support\construction_entry.py --root .` C01 READY？
+4. `# 私有 AMBP 專用：python support\construction_entry.py --root .` C01 READY？
 5. `sources/CR-register.md` 有無新證據可關 CR？
 
 任一失敗：先修復／記錄，再談下一 READY。

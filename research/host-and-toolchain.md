@@ -29,9 +29,9 @@ openspec validate build-ckrs --strict
 python -m pa_ases compile --sources sources\sources.json --out <new-dir>
 python -m pa_ases bundle-info --bundle bundle
 python support\formal_import.py --root <formal-root> --approval <approval> --snapshot <snapshot>
-python support\verify_ambp.py --source-root ..\source
+python support\verify_ambp.py --public
 python support\verify_ambp.py --selftest
-python support\construction_entry.py --root .
+# 私有 AMBP 專用：python support\construction_entry.py --root .
 ```
 
 不修改 PA-ASES cache／安裝、不改 plugin-dist、不手寫 digest。Bundle 由 native compiler 產生，

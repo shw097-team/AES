@@ -57,8 +57,8 @@ construction_entry.py                      -> C01 READY
 ## 施工入口（下一 Mission）
 
 ```powershell
-python support\construction_entry.py --root .
-python support\construction_execute.py --product-root ..\product\CKRS-c01 `
+# 私有 AMBP 專用：python support\construction_entry.py --root .
+python support\construction_execute.py --product-root 私有 product checkout `
   --registry support\ckrs_registry.py --max-tasks 1
 ```
 

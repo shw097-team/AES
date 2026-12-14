@@ -21,9 +21,9 @@
 ```powershell
 cd <workspace>\CKRS_AMBP
 openspec validate build-ckrs --strict
-python support\verify_ambp.py --source-root ..\source
+python support\verify_ambp.py --public
 python support\verify_ambp.py --selftest
-python support\construction_entry.py --root .
+# 私有 AMBP 專用：python support\construction_entry.py --root .
 ```
 
 預期：`valid`、PASS、7 負測全拒、`next_task: C01`。
@@ -57,8 +57,8 @@ python support\construction_entry.py --root .
 
 - Bundle：`2026.12.14-ckrs-2` / `0bf8feec32e1ee54ae15daade5bb6cfce5eb435b9daf82c6858bbe18a8822069`
 - subject：`57490ce5e750dd6eb9e4ffd95ec6cc9db0894f5d22ee8c790fd2d8d79a65d5df`
-- formal root：`formal-roots\ckrs-ambp-2026.12.14-r2`（formal=true, scope OPEN）
-- product checkout：`product\CKRS-c01`（product/c01, f5299d7 / ffb2e5f）
+- formal root：`私有 formal root（不在此 Repo）`（formal=true, scope OPEN）
+- product checkout：`私有 product checkout`（product/c01, f5299d7 / ffb2e5f）
 - 下一 READY：C01
 
 ## 8. 若 Session 中斷

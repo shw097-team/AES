@@ -48,7 +48,7 @@ python support\construction_entry.py --root .
 | subject | `57490ce5e750dd6eb9e4ffd95ec6cc9db0894f5d22ee8c790fd2d8d79a65d5df` |
 | formal root | `..\formal-roots\ckrs-ambp-2026.12.14-r2` |
 | product checkout | `..\product\CKRS-c01`（`product/c01`） |
-| 公開 head/tag | `c23ac86`／`ambp-2026.12.14-r2`（tag commit `f09e143`） |
+| 公開 head/tag | `35069d1`／`ambp-2026.12.14-r2`（tag commit `f09e143`） |
 
 授權範圍是施工，不是產品驗收或正式發布。G05–G08、license/NOTICE、正式 release 仍另案。
 

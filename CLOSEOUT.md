@@ -35,7 +35,7 @@
 | base_ref | `9d746a446440a6bf35c4557212d385ecc72d9fab7bb7849b0734598b89d3589a`（r1） |
 | formal root | `私有 formal root`（`formal=true`、`scope OPEN`） |
 | product checkout | `私有 product checkout`（`product/c01`，`f5299d7`／tree `ffb2e5f`） |
-| 公開 head | `c23ac86983ba30c330d3a1c965a99a9994085674`／tree `e82b89cb…` |
+| 公開 head | `35069d1bafd7640972b577044f5dab07ac5ff481`／tree `63b1d27…` |
 | 公開 tag | `ambp-2026.12.14-r2`（annotated `92e7bfeb…`；tag commit `f09e143`） |
 | 公開 content | `58bfd886eeff52ab19d73a08ff39292b29534706`／tree `6e339733…` |
 | 公開 Bundle | `71e293e821c5b1a09d7d0362bbf673f7f98f1e5746ffa852472f6ccb9a7f9a6c`（去敏投影） |
@@ -73,7 +73,7 @@ verify_ambp.py                              -> PASS（digest＋語義＋gate＋s
 verify_ambp.py --selftest                   -> 7/7 negative cases rejected
 construction_entry.py                       -> C01 READY
 git archive HEAD → verify --public          -> PASS（LF／digest 可重現）
-GitHub readback                             -> main c23ac86 / tag ambp-2026.12.14-r2
+GitHub readback                             -> main 35069d1 / tag ambp-2026.12.14-r2
 ```
 
 ## 5. 本輪修補摘要
@@ -130,7 +130,7 @@ GitHub readback                             -> main c23ac86 / tag ambp-2026.12.1
 - r2 私有 bundle：`bundle/`（`0bf8feec…`）
 - r2 formal root：`私有 formal root`
 - r2 公開 tag：`ambp-2026.12.14-r2`（tag commit `f09e143`）
-- 公開 head：`c23ac86`（receipt commit 可再追加，tag 不動）
+- 公開 head：`35069d1`（receipt commit 可再追加，tag 不動）
 
 ## 10. 判定
 

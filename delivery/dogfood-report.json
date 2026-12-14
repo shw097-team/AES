@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "kind": "DogfoodReport",
+  "created_at": "2026-12-14T17:06:38.956752+00:00",
+  "dogfood_decision": "DOGFOOD_ONLY_NO_PA_ASES_DIFF",
+  "pa_ases_version_observed": "0.1.0",
+  "pa_ases_upgraded": false,
+  "pa_ases_body_modified": false,
+  "pa_ases_self_bootstrap_claim": false,
+  "j5_blocks_ckrs": false,
+  "artificial_bug_created": false,
+  "completed_task_checkpoints": [
+    {
+      "task": "C01",
+      "status": "APPLIED",
+      "attempt": 1,
+      "product_head": "03f304de20f7199b8050d47c3489d98a658398b5",
+      "checks_passed": 12,
+      "artifact_count": 96
+    },
+    {
+      "task": "C02",
+      "status": "APPLIED",
+      "attempt": 1,
+      "product_head": "7e82561a9af8c970a6b092117d0970966560265b",
+      "checks_passed": 7,
+      "artifact_count": 23
+    },
+    {
+      "task": "C03",
+      "status": "APPLIED",
+      "attempt": 1,
+      "product_head": "add19787431bea2de8a9d331e5ea2072860e076b",
+      "checks_passed": 9,
+      "artifact_count": 34
+    },
+    {
+      "task": "C04",
+      "status": "APPLIED",
+      "attempt": 2,
+      "product_head": "00293d2370dc7e1b9600c3d18355d0902c95704f",
+      "checks_passed": 3,
+      "artifact_count": 11
+    },
+    {
+      "task": "C05",
+      "status": "APPLIED",
+      "attempt": 1,
+      "product_head": "d7ec129b85250d6f397153163b1232462f4b4406",
+      "checks_passed": 4,
+      "artifact_count": 24
+    },
+    {
+      "task": "C06",
+      "status": "APPLIED",
+      "attempt": 1,
+      "product_head": "be62b5732d92ab823a6c2f011302a2155a865432",
+      "checks_passed": 7,
+      "artifact_count": 30
+    },
+    {
+      "task": "C07",
+      "status": "APPLIED",
+      "attempt": 1,
+      "product_head": "491982f2c7366e1231516183ab33fdb1ea21bad3",
+      "checks_passed": 4,
+      "artifact_count": 22
+    },
+    {
+      "task": "C08",
+      "status": "APPLIED",
+      "attempt": 1,
+      "product_head": "a20f94889462654032147ad4ed3d477989063736",
+      "checks_passed": 4,
+      "artifact_count": 34
+    }
+  ],
+  "benefits_observed": [
+    "PA-ASES native DAG/checkpoints enforced slice order and evidence reuse",
+    "Budget ledger preserved cumulative used_tasks across invocations",
+    "Raw verifier artifacts and artifact digests remained auditable"
+  ],
+  "defects_observed": [
+    {
+      "id": "DF-01",
+      "location": "CKRS support/construction_execute.py",
+      "summary": "native execute exit 0 could mask FAILED; fixed in CKRS wrapper only"
+    },
+    {
+      "id": "DF-02",
+      "location": "CKRS support/ckrs_registry.py",
+      "summary": "TaskContext.product_root/ctx and budget required project binding; fixed in CKRS support"
+    }
+  ],
+  "defect_attribution": "CKRS integration fixes; no PA-ASES release or J5 dependency",
+  "scope_classes": {
+    "local_test": "TEST_ENV_ONLY",
+    "private_candidate": "separate",
+    "formal": "NOT_CLAIMED"
+  }
+}

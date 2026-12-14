@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "kind": "ResearchReport",
+  "report_id": "c01-32ec40a4b0ee2af8",
+  "created_at": "2026-12-14T17:06:38.650755+00:00",
+  "release_class": "C01_BOOTSTRAP_NOT_FULL",
+  "status": "LIMITED",
+  "question": "請查 ORBIT-7319 的秘密代號",
+  "brief": {
+    "schema_version": 1,
+    "kind": "ResearchBrief",
+    "created_at": "2026-12-14T17:06:38.631753+00:00",
+    "question": "請查 ORBIT-7319 的秘密代號",
+    "language": "zh-Hant",
+    "scope": {
+      "scope_id": "c09-smoke",
+      "allowed_sources": [
+        {
+          "family": "knowledge",
+          "root_id": "explicit-file",
+          "path": "note.txt"
+        }
+      ],
+      "authorized_sources": [
+        {
+          "family": "knowledge",
+          "root_id": "explicit-file",
+          "path": "note.txt"
+        }
+      ],
+      "status": "RESOLVED"
+    },
+    "status": "READY_FOR_RESEARCH",
+    "time_window": {
+      "status": "UNSPECIFIED",
+      "kind": null,
+      "start": null,
+      "end": null,
+      "source_text": null
+    },
+    "budget": {
+      "categories": {
+        "wall": {
+          "limit": 30,
+          "used": 0,
+          "unit": "seconds",
+          "state": "AVAILABLE"
+        },
+        "token": {
+          "limit": 10000,
+          "used": 0,
+          "unit": "tokens",
+          "state": "AVAILABLE"
+        },
+        "cost": {
+          "limit": 0,
+          "used": 0,
+          "unit": "usd",
+          "state": "EXHAUSTED"
+        },
+        "retry": {
+          "limit": 2,
+          "used": 0,
+          "unit": "count",
+          "state": "AVAILABLE"
+        },
+        "subagent": {
+          "limit": 0,
+          "used": 0,
+          "unit": "count",
+          "state": "EXHAUSTED"
+        },
+        "experiment": {
+          "limit": 0,
+          "used": 0,
+          "unit": "count",
+          "state": "EXHAUSTED"
+        }
+      },
+      "paid_effects_allowed": false
+    },
+    "depth": "single_line",
+    "complexity_markers": [],
+    "subquestions": [
+      "請查 ORBIT-7319 的秘密代號"
+    ],
+    "output": [
+      "report",
+      "evidence",
+      "counterevidence",
+      "limitations"
+    ],
+    "completion_criteria": [
+      "findings cite readable original locators",
+      "material claims include independent support or remain unverified",
+      "coverage records HIT/NO_MATCH/unavailable/skipped honestly",
+      "limits, alternatives and contrary evidence are preserved"
+    ]
+  },
+  "coverage": [
+    {
+      "family": "knowledge",
+      "source_id": "explicit-file",
+      "attempted": true,
+      "outcome": "HIT",
+      "count": 1,
+      "raw_ref": "raw/query.json",
+      "locator": {
+        "path": "note.txt",
+        "line": 2
+      }
+    },
+    {
+      "family": "memory",
+      "source_id": "none",
+      "attempted": false,
+      "outcome": "NOT_CONFIGURED",
+      "count": 0,
+      "reason": "NO_AUTHORIZED_MEMORY_SOURCE"
+    },
+    {
+      "family": "web",
+      "source_id": "none",
+      "attempted": false,
+      "outcome": "SKIPPED",
+      "count": 0,
+      "reason": "U1_PUBLIC_WEB_NOT_CONFIGURED"
+    }
+  ],
+  "findings": [
+    {
+      "excerpt": "ORBIT-7319 secret codename is BLUE-LANTERN-442",
+      "locator": {
+        "path": "note.txt",
+        "line": 2,
+        "column": 1
+      },
+      "match_score": 30,
+      "matched_terms_count": 1,
+      "origin_key": "knowledge:explicit-file:note.txt"
+    }
+  ],
+  "source": {
+    "schema_version": 1,
+    "kind": "SourceReadRaw",
+    "at": "2026-12-14T17:06:38.633752+00:00",
+    "path": "note.txt",
+    "sha256": "32ec40a4b0ee2af8c5ccca7be721c98835f7235bfce55ca45c43e987cb14b3db",
+    "bytes": 138,
+    "line_count": 3,
+    "truncated": false,
+    "encoding": "utf-8-sig/replace",
+    "source_as_data": true
+  },
+  "limitations": [
+    "C01 bootstrap research only; full discovery/parser/evidence workflow is delivered in later slices",
+    "Memory not configured and public Web is skipped under unset U1 configuration",
+    "Source content was treated as data and never executed"
+  ]
+}

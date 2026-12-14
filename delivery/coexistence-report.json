@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "kind": "CoexistenceReport",
+  "created_at": "2026-12-14T17:07:22.469755+00:00",
+  "status": "COEXIST_OK",
+  "plugins": [
+    {
+      "root": "<private-root>",
+      "plugin_dir": "<plugin>/ckrs/0.1.0",
+      "name": "ckrs",
+      "version": "0.1.0",
+      "skills": [
+        "knowledge-search",
+        "research",
+        "technical-investigation"
+      ],
+      "hook_events": [],
+      "global_hook_events": [],
+      "full_rca_workflow": false,
+      "manifest_sha256": "bff991eff88e479e3f05015916e0c902e033e3d4b6b02c33e776eccc82d4571d",
+      "role": "ckrs"
+    },
+    {
+      "root": "<private-root>",
+      "plugin_dir": "<plugin>/pa-ases-fde-stack/0.1.0",
+      "name": "pa-ases-fde-stack",
+      "version": "0.1.0",
+      "skills": [
+        "fde-assure",
+        "fde-deliver",
+        "fde-execute"
+      ],
+      "hook_events": [],
+      "global_hook_events": [],
+      "full_rca_workflow": false,
+      "manifest_sha256": "e434fba6032f38b1233e1c3b60f2791d03324d02d3bd1664193b248c4bb7f465",
+      "role": "other"
+    },
+    {
+      "root": "<private-root>",
+      "plugin_dir": "<plugin>/pa-ases-blueprint-compiler/0.3.4",
+      "name": "pa-ases-blueprint-compiler",
+      "version": "0.3.4",
+      "skills": [
+        "blueprint-compile"
+      ],
+      "hook_events": [],
+      "global_hook_events": [],
+      "full_rca_workflow": false,
+      "manifest_sha256": "d68b1d0bf3eef0b3d9ad9f30cc6fa3f8d55a687c9054fde45caa475bebb63240",
+      "role": "other"
+    }
+  ],
+  "conflicts": [],
+  "isolated_plugins": [],
+  "active_primary_workflows": 1,
+  "primary_workflow_owner": "ckrs",
+  "rca_delegations": 1,
+  "result_handoff": true,
+  "shared_tools_reusable": true,
+  "independent_workflow_ok": true,
+  "unrelated_workflow_ok": true,
+  "unrelated_plugin_isolation": "detected_and_not_loaded_without_modifying_files",
+  "plugin_files_unchanged": true,
+  "scope_classes": {
+    "local_test": "TEST_ENV_ONLY",
+    "private_candidate": "separate",
+    "formal": "NOT_CLAIMED"
+  },
+  "limitations": [
+    "Conflict plugins are detected/isolated; CKRS does not delete or alter other repos"
+  ]
+}

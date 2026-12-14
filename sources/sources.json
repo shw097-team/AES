@@ -1,0 +1,1837 @@
+{
+  "mission_id": "CKRS-NATIVE-CONSTRUCTION",
+  "revision": "2026.12.14-ckrs-1",
+  "base_ref": "none",
+  "target_ref": "delivery:shw097-team/CKRS@refs/heads/main",
+  "product_target_ref": "pending:CR03 (CKRS product repo not yet created; this Bundle targets the AMBP delivery baseline only)",
+  "acceptance_ref": "openspec:build-ckrs@2026.12.14-r1",
+  "scope_ref": "ckrs-ambp/2026.12.14-r1",
+  "scope_state": "OPEN",
+  "turns": [
+    {
+      "id": "N1",
+      "speaker": "Owner",
+      "role": "explicit",
+      "refs": [
+        "CKRS_AMBP_討論.md L9-26"
+      ],
+      "text": "以專案知識庫中 FAR 的四份 zip 與現版 PA-ASES，進行 FAR 的 Codex Skills-Plugin 設計規劃與開發實作，並作為 PA-ASES 首次 Dogfood 自舉驗證／升級項目；搜尋 2026-11-01 後資料、交叉比對，提出完整報告。"
+    },
+    {
+      "id": "N2",
+      "speaker": "Owner",
+      "role": "explicit",
+      "refs": [
+        "CKRS_AMBP_討論.md L1356-1378"
+      ],
+      "text": "FAR 僅抽取原始意圖、設計原意、需求與痛點，進行無歷史設計包袱的深度重構；研究能力須充分支援 PA-ASES 全工程研究與 Research→RCA，也可獨立或配合其他專案；做成 Codex 可私人安裝的 Skill-Plugin；最大化整合現有工具與 Runtime；命名與術語與外界接軌。"
+    },
+    {
+      "id": "N3",
+      "speaker": "Owner",
+      "role": "explicit",
+      "refs": [
+        "CKRS_AMBP_討論.md L2654-2670"
+      ],
+      "text": "確認 FAR 不是 PA-ASES 升級；兩者共用工具不得造成重複同時使用與治理衝突；FAR 必須支援不同使用者各自的知識庫、Session 上傳文件、指定資料夾與專案知識庫；以客觀工程分析裁決 Router 或 Stack，不得為輕薄放棄高價值重型工具。"
+    },
+    {
+      "id": "N4",
+      "speaker": "Owner",
+      "role": "explicit",
+      "refs": [
+        "CKRS_AMBP_討論.md L4020-4035"
+      ],
+      "text": "評估 FAR 改名 CKRS（Composable Deep Research & Knowledge Retrieval Stack）、建立 CKRS AMBP，以及由 Codex 掛載 pa-ases-blueprint-compiler 或本地 PA-ASES 進行完整編制的可行性。"
+    },
+    {
+      "id": "N5",
+      "speaker": "Owner",
+      "role": "explicit",
+      "refs": [
+        "CKRS_AMBP_討論.md L5064-5077"
+      ],
+      "text": "對 CKRS_AMBP 進行完整規劃並產出完整可執行規劃方案；本次只產出規劃方案，不實際產出 CKRS_AMBP。"
+    },
+    {
+      "id": "X01",
+      "speaker": "Owner",
+      "role": "conflict",
+      "conflict_id": "CONFLICT-EXECUTE-VS-PLAN",
+      "supersedes": [
+        "N5"
+      ],
+      "refs": [
+        "CKRS_AMBP_EXECPLAN_2026.12.14-r1.md §Owner 委派",
+        "本輪 Owner 指令"
+      ],
+      "text": "本輪明示改為實際執行 CKRS_AMBP 編制 M01–M18 並公開交付；N5「只產出規劃、不實際產出 CKRS_AMBP」的限制由本輪取代，N5 的規劃要求仍有效。"
+    },
+    {
+      "id": "N6",
+      "speaker": "Owner",
+      "role": "explicit",
+      "refs": [
+        "本次對話 Owner 訊息（逐字，短句）"
+      ],
+      "text": "必須掛載使用 PA-ASES Blueprint Compiler，執行「CKRS_AMBP_GOAL_2026.12.14-r1」。"
+    },
+    {
+      "id": "N8",
+      "speaker": "Owner",
+      "role": "delegation",
+      "refs": [
+        "CKRS_AMBP_EXECPLAN_2026.12.14-r1.md §Owner 委派",
+        "GOAL 2026.12.14-r1（／goal 一行）"
+      ],
+      "text": "委派 Codex 依 EP 自主完成並核證 CKRS_AMBP，使用 Native 多子代理與現版 Blueprint Compiler；完成 EP 任務及公開 Repo 交付讀回才結案，持續執行下一 READY、修補真缺陷、保存進度，僅在完成或真阻斷時停止，不啟動 CKRS 產品施工。"
+    },
+    {
+      "id": "N7",
+      "speaker": "Owner",
+      "role": "explicit",
+      "refs": [
+        "CKRS_AMBP_EXECPLAN_2026.12.14-r1.md §Owner 委派 原文摘錄"
+      ],
+      "text": "授權 Codex 使用本地 GitHub 憑證在 shw097-team 建立公開新 Repo「CKRS」，將執行內容、證據、產物與交付上推，供外部 AI 與工程團隊參照；不含其他 Repo 寫入、額外付費或私料外送。"
+    },
+    {
+      "id": "A1",
+      "speaker": "Assistant",
+      "role": "inferred",
+      "refs": [
+        "CKRS_AMBP_討論.md D1"
+      ],
+      "text": "SUPPORT：初版 FAR Dogfood、R60/R62、舊缺陷與四 Skill 的 AI 分析；不得升為 Owner 明示。"
+    },
+    {
+      "id": "A2",
+      "speaker": "Assistant",
+      "role": "inferred",
+      "refs": [
+        "CKRS_AMBP_討論.md D2"
+      ],
+      "text": "SUPPORT：Hyperresearch 等新方案與原意重構；AI 建議，不具規範效力。"
+    },
+    {
+      "id": "A3",
+      "speaker": "Assistant",
+      "role": "inferred",
+      "refs": [
+        "CKRS_AMBP_討論.md D3"
+      ],
+      "text": "SUPPORT：獨立性、共用、QMD/Docling/RAGFlow 與 Composable Stack 分析。"
+    },
+    {
+      "id": "A4",
+      "speaker": "Assistant",
+      "role": "inferred",
+      "refs": [
+        "CKRS_AMBP_討論.md D4"
+      ],
+      "text": "SUPPORT：CKRS 名稱、四 PACK、現版 PA-ASES CLI 的工程建議。"
+    },
+    {
+      "id": "A5",
+      "speaker": "Assistant",
+      "role": "inferred",
+      "refs": [
+        "CKRS_AMBP_討論.md D5"
+      ],
+      "text": "SUPPORT：B0–B8、M01–M18、C01–C10 與驗收／編制規劃。"
+    },
+    {
+      "id": "R01",
+      "speaker": "Owner",
+      "role": "rejected",
+      "refs": [
+        "N2 DEC01",
+        "EP §目的、範圍與 Owner 委派"
+      ],
+      "text": "不搬遷舊 FAR 實作、不預先升級 PA-ASES、不建額外 orchestrator／loop／治理框架；歷史具體實作僅作反例或候選。"
+    },
+    {
+      "id": "G01",
+      "speaker": "Owner",
+      "role": "delegation",
+      "refs": [
+        "EP §Native Harness ＋ Loop"
+      ],
+      "text": "委派 Main 以 Native 子代理平行執行獨立研究與反查；子代理不接觸憑證、不推送、不同寫正式規格，Main 合併與判定。"
+    }
+  ],
+  "attachments": [
+    {
+      "id": "ATT-01",
+      "name": "CKRS_AMBP_討論.md",
+      "bytes": 304534,
+      "sha256": "a313cd13a8a7e381e1ce28a5ada32ada68508a856765f82cdab76cc515498fef",
+      "role": "source"
+    },
+    {
+      "id": "ATT-02",
+      "name": "CKRS_AMBP_藍圖_2026.12.14-r1.md",
+      "bytes": 770214,
+      "sha256": "9e845cc8e2dfb26e2dc58116527241a4a5ec0edae136791936435a477c38eb94",
+      "role": "source"
+    },
+    {
+      "id": "ATT-03",
+      "name": "EP & GOAL/CKRS_AMBP_EXECPLAN_2026.12.14-r1.md",
+      "bytes": 14007,
+      "sha256": "b39c435791b6ae50d561171dac10bb55ab0cd9ba8e292fc9c7adc000e1c11a8d",
+      "role": "source"
+    },
+    {
+      "id": "ATT-04",
+      "name": "EP & GOAL/CKRS_AMBP_GOAL_2026.12.14-r1.md",
+      "bytes": 601,
+      "sha256": "d5eb197472452a1bdbfb859b43412a6338a4036921977b5e60a60e337135c926",
+      "role": "source"
+    },
+    {
+      "id": "ATT-05",
+      "name": "FAR/FAR.zip",
+      "bytes": 81380048,
+      "sha256": "2a6c2add3795aa4b97cfdc529784e28669628132ed071da7e393f88a843f211f",
+      "role": "source"
+    },
+    {
+      "id": "ATT-06",
+      "name": "FAR/FAR研究/00_三冊打包清單.md",
+      "bytes": 1525,
+      "sha256": "5fc01b4e7660229a41449fb4486585346c75c45c0f9de75357567a4f7b10df4b",
+      "role": "source"
+    },
+    {
+      "id": "ATT-07",
+      "name": "FAR/FAR研究/FAR_第一冊_意圖原意需求_20261214.zip",
+      "bytes": 140448,
+      "sha256": "6ecb30e7c8f4cf594826f054cec009959bd673f1ace74faf37dbedc93267be9c",
+      "role": "source"
+    },
+    {
+      "id": "ATT-08",
+      "name": "FAR/FAR研究/FAR_第二冊_全域產品技術能力_20261214.zip",
+      "bytes": 167390,
+      "sha256": "f636f1eebfdc8959d44190c53c951efd6c9ca2dbbc061acc1acc7bc34b0c7b61",
+      "role": "source"
+    },
+    {
+      "id": "ATT-09",
+      "name": "FAR/FAR研究/FAR_第三冊_原生能力復用與最小自建_20261214.zip",
+      "bytes": 82860,
+      "sha256": "af6be810e6f7f5cc620360d5ec472e49e468759de28ba60fac1416e1a1aa0222",
+      "role": "source"
+    },
+    {
+      "id": "ATT-10",
+      "name": "FAR/【1】討論&設計原意/FAR_討論-1.md",
+      "bytes": 22853,
+      "sha256": "0cdf139166f1868f4e937a730acbfa40e99fbd51d3c07a4bd026e83a13d78860",
+      "role": "source"
+    },
+    {
+      "id": "ATT-11",
+      "name": "FAR/【1】討論&設計原意/FAR_討論-2.md",
+      "bytes": 23133,
+      "sha256": "7334e72a31a74f046489bd724a8d09ef83e7b969d6ba8333ca18ede3fd0977c8",
+      "role": "source"
+    },
+    {
+      "id": "ATT-12",
+      "name": "FAR/【1】討論&設計原意/FAR_討論-3_fabric-autonomous-research.md",
+      "bytes": 23401,
+      "sha256": "3b04851acb06e872da948930e94df53b7732422fb708f8ebfffcdb8928676d4f",
+      "role": "source"
+    },
+    {
+      "id": "ATT-13",
+      "name": "FAR/【1】討論&設計原意/FAR_討論-4_建議的最終 fabric-autonomous-research 形態.md",
+      "bytes": 24845,
+      "sha256": "b5b032d6d6d4e4bcbbe8903f8a18570d9d991677e85cc599f639cf0b447e531a",
+      "role": "source"
+    },
+    {
+      "id": "ATT-14",
+      "name": "FAR/【2】藍圖&升級方案/fabric-autonomous-research_藍圖_v2026.08.13-r2.md",
+      "bytes": 89875,
+      "sha256": "ebcc9a7f00e8f2a4dda76e7b08dd1211175760cc7e66353ded3d409ca812f573",
+      "role": "source"
+    },
+    {
+      "id": "ATT-15",
+      "name": "FAR/【2】藍圖&升級方案/FAR_TRI_SOURCE_FOCUSED_HARDENING_UPGRADE_PLAN_2026-08-14_r1.md",
+      "bytes": 28407,
+      "sha256": "eecf6f6c4e26fb78e0dafaf353ddb81d9e7002be90bf0848ea9d0f05117814cd",
+      "role": "source"
+    },
+    {
+      "id": "ATT-16",
+      "name": "FAR/【2】藍圖&升級方案/FAR_TRI_SOURCE_MANDATORY_RESEARCH_ASSURANCE_HGK_UPGRADE_PROMPT_2026-08-13_r1.md",
+      "bytes": 30065,
+      "sha256": "628a102170472537ffc249bbf367e9b4b6551cc3484e5523efef736c097a3dc2",
+      "role": "source"
+    },
+    {
+      "id": "ATT-17",
+      "name": "FAR/【3】舊版實作/相關運行文件/USER_DECISION_FAR_RETRIEVAL_2026-08-13_001.md",
+      "bytes": 2013,
+      "sha256": "e3a4be2ce3dd452359949c13d02f7502d4077aebd7b8a9c672830e13e6887f8d",
+      "role": "source"
+    },
+    {
+      "id": "ATT-18",
+      "name": "FAR/【3】舊版實作/相關運行文件/USER_DECISION_FAR_SWARM_DEFAULT_ON_2026-08-14_001.md",
+      "bytes": 2033,
+      "sha256": "0b9fc833c88a1e30fab8682a7d2cf22a620e6e9bac5c8ab4bca5c300c5ace1f7",
+      "role": "source"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "REQ-CKRS-01",
+      "text": "產品獨立與完整交付：Domain: `plugin-delivery`；Outcome: O01,O06,O07；來源：〔N2/N3/DEC02〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS SHALL 為獨立通用 Codex private plugin；不將 PA-ASES、Fabric、HGK、Hermes 或 PA-ASES 升級當 Runtime 依賴，支援非 PA-ASES 專案。",
+      "source_refs": [
+        "MASTER-BLUEPRINT.md §5.10 REQ-CKRS-01",
+        "Domain: `plugin-delivery`；Outcome: O01,O06,O07；來源：〔N2/N3/DEC02〕；法位：CANDIDATE（繼承明示要求者見 DEC）。"
+      ],
+      "task_ids": [
+        "C01",
+        "C09",
+        "C10"
+      ],
+      "scenarios": [
+        "CKRS-01-P",
+        "CKRS-01-N"
+      ]
+    },
+    {
+      "id": "REQ-CKRS-02",
+      "text": "原生宿主及成熟工具復用：Domain: `plugin-delivery`；Outcome: O06,O07；來源：〔N2/N3/F0d/W01/W02〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS SHALL 優先現有 Codex Runtime、上游 Skills/MCP/Plugins；能力先行，僅補必要接縫，不設第二通用 Runtime/scheduler/router/knowledge platform。",
+      "source_refs": [
+        "MASTER-BLUEPRINT.md §5.10 REQ-CKRS-02",
+        "Domain: `plugin-delivery`；Outcome: O06,O07；來源：〔N2/N3/F0d/W01/W02〕；法位：CANDIDATE（繼承明示要求者見 DEC）。"
+      ],
+      "task_ids": [
+        "C01",
+        "C05",
+        "C06",
+        "C10"
+      ],
+      "scenarios": [
+        "CKRS-02-P",
+        "CKRS-02-N"
+      ]
+    },
+    {
+      "id": "REQ-CKRS-03",
+      "text": "自然語言研究規劃：Domain: `research`；Outcome: O01,O04；來源：〔N2/F0a/F0c/F2 E-02〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS SHALL 將研究目標轉為 scope、時間窗、預算、深度、問題拆分、輸出及完成條件；簡單任務不強制完整重型流程。",
+      "source_refs": [
+        "MASTER-BLUEPRINT.md §5.10 REQ-CKRS-03",
+        "Domain: `research`；Outcome: O01,O04；來源：〔N2/F0a/F0c/F2 E-02〕；法位：CANDIDATE（繼承明示要求者見 DEC）。"
+      ],
+      "task_ids": [
+        "C01",
+        "C05"
+      ],
+      "scenarios": [
+        "CKRS-03-P",
+        "CKRS-03-N"
+      ]
+    },
+    {
+      "id": "REQ-CKRS-04",
+      "text": "每次自動三類來源發現：Domain: `knowledge-retrieval`；Outcome: O02；來源：〔U1/N3/F2 F-01〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS SHALL 在每次研究主動 discovery 並查詢適用且授權的 Knowledge、Memory、Web；每一 family 有可核狀態，不能要求每次重填所有 roots。",
+      "source_refs": [
+        "MASTER-BLUEPRINT.md §5.10 REQ-CKRS-04",
+        "Domain: `knowledge-retrieval`；Outcome: O02；來源：〔U1/N3/F2 F-01〕；法位：CANDIDATE（繼承明示要求者見 DEC）。"
+      ],
+      "task_ids": [
+        "C02",
+        "C04",
+        "C05"
+      ],
+      "scenarios": [
+        "CKRS-04-P",
+        "CKRS-04-N"
+      ]
+    },
+    {
+      "id": "REQ-CKRS-05",
+      "text": "Session 附件及上下文：Domain: `knowledge-retrieval`；Outcome: O02；來源：〔N3 L2662/U1〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS SHALL 主動讀本 Session 宿主實際掛載且授權的附件及相關上下文；維持文件定位，不假裝存取其他 chats。",
+      "source_refs": [
+        "MASTER-BLUEPRINT.md §5.10 REQ-CKRS-05",
+        "Domain: `knowledge-retrieval`；Outcome: O02；來源：〔N3 L2662/U1〕；法位：CANDIDATE（繼承明示要求者見 DEC）。"
+      ],
+      "task_ids": [
+        "C02"
+      ],
+      "scenarios": [
+        "CKRS-05-P",
+        "CKRS-05-N"
+      ]
+    },
+    {
+      "id": "REQ-CKRS-06",
+      "text": "本地、專案與多使用者隔離：Domain: `knowledge-retrieval`；Outcome: O02,O07；來源：〔N3 L2662/U1/DEC04〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS SHALL 搜尋使用者指定資料夾、目前授權 project、程式碼、文件、既有 Obsidian/Markdown；來源配置獨立於歷史 HGK roots。",
+      "source_refs": [
+        "MASTER-BLUEPRINT.md §5.10 REQ-CKRS-06",
+        "Domain: `knowledge-retrieval`；Outcome: O02,O07；來源：〔N3 L2662/U1/DEC04〕；法位：CANDIDATE（繼承明示要求者見 DEC）。"
+      ],
+      "task_ids": [
+        "C02",
+        "C03"
+      ],
+      "scenarios": [
+        "CKRS-06-P",
+        "CKRS-06-N"
+      ]
+    },
+    {
+      "id": "REQ-CKRS-07",
+      "text": "既有 KB／MCP／服務：Domain: `knowledge-retrieval`；Outcome: O02,O07；來源：〔N3 L2662/W08/W11〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS SHALL 優先現有知識庫原生搜尋／Connector/MCP/API，支援使用者各自的 source config、dataset/collection/ACL；不要求遷移到 CKRS Vault。",
+      "source_refs": [
+        "MASTER-BLUEPRINT.md §5.10 REQ-CKRS-07",
+        "Domain: `knowledge-retrieval`；Outcome: O02,O07；來源：〔N3 L2662/W08/W11〕；法位：CANDIDATE（繼承明示要求者見 DEC）。"
+      ],
+      "task_ids": [
+        "C04"
+      ],
+      "scenarios": [
+        "CKRS-07-P",
+        "CKRS-07-N"
+      ]
+    },
+    {
+      "id": "REQ-CKRS-08",
+      "text": "文件理解與定位：Domain: `knowledge-retrieval`；Outcome: O02；來源：〔N3/W07/F3 CAP28〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS SHALL 直接復用 Docling 或已存在適合解析器處理 PDF/Office/Markdown、掃描／表格等；保留原件、頁碼/結構及衍生對應。",
+      "source_refs": [
+        "MASTER-BLUEPRINT.md §5.10 REQ-CKRS-08",
+        "Domain: `knowledge-retrieval`；Outcome: O02；來源：〔N3/W07/F3 CAP28〕；法位：CANDIDATE（繼承明示要求者見 DEC）。"
+      ],
+      "task_ids": [
+        "C03"
+      ],
+      "scenarios": [
+        "CKRS-08-P",
+        "CKRS-08-N"
+      ]
+    },
+    {
+      "id": "REQ-CKRS-09",
+      "text": "混合檢索與進階 RAG：Domain: `knowledge-retrieval`；Outcome: O02,O03；來源：〔N3/W06/W08〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS SHALL 支援原生精確搜尋、QMD/既有工具語義及混合檢索與排序；大型多格式持久知識使用現有 RAG 或 RAGFlow，與原文一致。",
+      "source_refs": [
+        "MASTER-BLUEPRINT.md §5.10 REQ-CKRS-09",
+        "Domain: `knowledge-retrieval`；Outcome: O02,O03；來源：〔N3/W06/W08〕；法位：CANDIDATE（繼承明示要求者見 DEC）。"
+      ],
+      "task_ids": [
+        "C03",
+        "C04"
+      ],
+      "scenarios": [
+        "CKRS-09-P",
+        "CKRS-09-N"
+      ]
+    },
+    {
+      "id": "REQ-CKRS-10",
+      "text": "公開網路檢索、時效及安全：Domain: `knowledge-retrieval`；Outcome: O02,O04；來源：〔U1/N2/N3/W09/W11/W13〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS SHALL 主動使用已准公開網路來源，核發布與事件日期、版本及第一手原文；U1 GET-only、無 credential、30s、256KB、roots 與 redirect 限制維持，變更需 CR05。",
+      "source_refs": [
+        "MASTER-BLUEPRINT.md §5.10 REQ-CKRS-10",
+        "Domain: `knowledge-retrieval`；Outcome: O02,O04；來源：〔U1/N2/N3/W09/W11/W13〕；法位：CANDIDATE（繼承明示要求者見 DEC）。"
+      ],
+      "task_ids": [
+        "C04",
+        "C06"
+      ],
+      "scenarios": [
+        "CKRS-10-P",
+        "CKRS-10-N"
+      ]
+    },
+    {
+      "id": "REQ-CKRS-11",
+      "text": "來源紀錄、獨立性與重複：Domain: `evidence-verification`；Outcome: O01,O02；來源：〔U1/F2 F-17/F-19/W03〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS SHALL 保存每個使用來源的 origin_key、定位、日期、版本/摘要及必要 hash，辨識相同來源／鏡像／衍生索引，截斷不得支持完整否定。",
+      "source_refs": [
+        "MASTER-BLUEPRINT.md §5.10 REQ-CKRS-11",
+        "Domain: `evidence-verification`；Outcome: O01,O02；來源：〔U1/F2 F-17/F-19/W03〕；法位：CANDIDATE（繼承明示要求者見 DEC）。"
+      ],
+      "task_ids": [
+        "C07"
+      ],
+      "scenarios": [
+        "CKRS-11-P",
+        "CKRS-11-N"
+      ]
+    },
+    {
+      "id": "REQ-CKRS-12",
+      "text": "重大主張核證：Domain: `evidence-verification`；Outcome: O01,O04；來源：〔N6/U1/F1 trisource L80–110/W03〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS SHALL 對重大主張綁定可讀原文及實際支持關係，兩獨立支持來源才能 VERIFIED；不足標 UNVERIFIED/INSUFFICIENT，矛盾標 CONFLICTED。",
+      "source_refs": [
+        "MASTER-BLUEPRINT.md §5.10 REQ-CKRS-12",
+        "Domain: `evidence-verification`；Outcome: O01,O04；來源：〔N6/U1/F1 trisource L80–110/W03〕；法位：CANDIDATE（繼承明示要求者見 DEC）。"
+      ],
+      "task_ids": [
+        "C07"
+      ],
+      "scenarios": [
+        "CKRS-12-P",
+        "CKRS-12-N"
+      ]
+    },
+    {
+      "id": "REQ-CKRS-13",
+      "text": "反證、矛盾與實驗：Domain: `evidence-verification`；Outcome: O01,O03；來源：〔U2/F2 E-08/F1 trisource L117–138〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS SHALL 對重大主張查 counterevidence/alternative；適用假設使用可逆診斷或科學實驗，未跑 NOT_RUN，保留異議不得投票消除。",
+      "source_refs": [
+        "MASTER-BLUEPRINT.md §5.10 REQ-CKRS-13",
+        "Domain: `evidence-verification`；Outcome: O01,O03；來源：〔U2/F2 E-08/F1 trisource L117–138〕；法位：CANDIDATE（繼承明示要求者見 DEC）。"
+      ],
+      "task_ids": [
+        "C05",
+        "C07",
+        "C08"
+      ],
+      "scenarios": [
+        "CKRS-13-P",
+        "CKRS-13-N"
+      ]
+    },
+    {
+      "id": "REQ-CKRS-14",
+      "text": "真來源覆蓋及降級：Domain: `evidence-verification`；Outcome: O01,O02；來源：〔U1/F2 F-06/F-11–13/DEC05〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS SHALL 區分 HIT/NO_MATCH/UNAVAILABLE/NOT_CONFIGURED/ACCESS_DENIED/ERROR/PARTIAL/SKIPPED/NOT_APPLICABLE/NOT_RUN；研究級 COMPLETE/LIMITED/BLOCKED 不混用。",
+      "source_refs": [
+        "MASTER-BLUEPRINT.md §5.10 REQ-CKRS-14",
+        "Domain: `evidence-verification`；Outcome: O01,O02；來源：〔U1/F2 F-06/F-11–13/DEC05〕；法位：CANDIDATE（繼承明示要求者見 DEC）。"
+      ],
+      "task_ids": [
+        "C02",
+        "C04",
+        "C07"
+      ],
+      "scenarios": [
+        "CKRS-14-P",
+        "CKRS-14-N"
+      ]
+    },
+    {
+      "id": "REQ-CKRS-15",
+      "text": "多代理及單一 Writer：Domain: `research`；Outcome: O03,O07；來源：〔U2/F0c/W05〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS SHALL 預設多子代理，簡單可單線；Native 分來源／假設／獨立實驗，預算有界、互斥候選輸出、無 canonical 並行寫及多數決。",
+      "source_refs": [
+        "MASTER-BLUEPRINT.md §5.10 REQ-CKRS-15",
+        "Domain: `research`；Outcome: O03,O07；來源：〔U2/F0c/W05〕；法位：CANDIDATE（繼承明示要求者見 DEC）。"
+      ],
+      "task_ids": [
+        "C05",
+        "C09"
+      ],
+      "scenarios": [
+        "CKRS-15-P",
+        "CKRS-15-N"
+      ]
+    },
+    {
+      "id": "REQ-CKRS-16",
+      "text": "RLM／程序化大上下文：Domain: `research`；Outcome: O03；來源：〔F0c L5/F0d/F3 CAP03/12/W14/CR08〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS SHALL 支援大量語料外部化、程序化選取、遞迴上下文研究及可定位合併；真 RLM 能力以具實際遞迴執行紀錄的成熟 provider 或等效原生實現達成，不預設 Prime。",
+      "source_refs": [
+        "MASTER-BLUEPRINT.md §5.10 REQ-CKRS-16",
+        "Domain: `research`；Outcome: O03；來源：〔F0c L5/F0d/F3 CAP03/12/W14/CR08〕；法位：CANDIDATE（繼承明示要求者見 DEC）。"
+      ],
+      "task_ids": [
+        "C05"
+      ],
+      "scenarios": [
+        "CKRS-16-P",
+        "CKRS-16-N"
+      ]
+    },
+    {
+      "id": "REQ-CKRS-17",
+      "text": "長程、背景及恢復：Domain: `research`；Outcome: O03；來源：〔F0c/U2/F3 CAP05/44/45/G3/CR09〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS SHALL 支援有界長程工作、真背景持續研究（宿主具能力時實際啟用）、原生 resume/checkpoint、取消、剩餘預算與 UNKNOWN 對帳。",
+      "source_refs": [
+        "MASTER-BLUEPRINT.md §5.10 REQ-CKRS-17",
+        "Domain: `research`；Outcome: O03；來源：〔F0c/U2/F3 CAP05/44/45/G3/CR09〕；法位：CANDIDATE（繼承明示要求者見 DEC）。"
+      ],
+      "task_ids": [
+        "C05",
+        "C10"
+      ],
+      "scenarios": [
+        "CKRS-17-P",
+        "CKRS-17-N"
+      ]
+    },
+    {
+      "id": "REQ-CKRS-18",
+      "text": "通用與專業研究：Domain: `research`；Outcome: O01,O03；來源：〔N2/F0c/W04/W09/W10/W11/W13〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS SHALL 提供一般、深度、文獻、Repo、近期社群、科學／假設實驗等研究，合理選用 Hyperresearch、last30days、ARIS、Context7、Firecrawl 或等效既有能力。",
+      "source_refs": [
+        "MASTER-BLUEPRINT.md §5.10 REQ-CKRS-18",
+        "Domain: `research`；Outcome: O01,O03；來源：〔N2/F0c/W04/W09/W10/W11/W13〕；法位：CANDIDATE（繼承明示要求者見 DEC）。"
+      ],
+      "task_ids": [
+        "C05",
+        "C06"
+      ],
+      "scenarios": [
+        "CKRS-18-P",
+        "CKRS-18-N"
+      ]
+    },
+    {
+      "id": "REQ-CKRS-19",
+      "text": "工程全生命週期研究：Domain: `technical-investigation`；Outcome: O04；來源：〔N2 L1365/D2 §8〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS SHALL 為 PA-ASES 及其他工程提供需求、領域、選型、架構、實作、流程、測試、交付、回復及 REVISE 的研究材料。",
+      "source_refs": [
+        "MASTER-BLUEPRINT.md §5.10 REQ-CKRS-19",
+        "Domain: `technical-investigation`；Outcome: O04；來源：〔N2 L1365/D2 §8〕；法位：CANDIDATE（繼承明示要求者見 DEC）。"
+      ],
+      "task_ids": [
+        "C08",
+        "C09"
+      ],
+      "scenarios": [
+        "CKRS-19-P",
+        "CKRS-19-N"
+      ]
+    },
+    {
+      "id": "REQ-CKRS-20",
+      "text": "Research → RCA：Domain: `technical-investigation`；Outcome: O04；來源：〔N2/N3/W12/G3〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS SHALL 從真實錯誤/repro/version，查本地與外部資料、列假設、隔離鑑別、形成證據根因及修正/回歸建議；正式產品修補由合法工程主控。",
+      "source_refs": [
+        "MASTER-BLUEPRINT.md §5.10 REQ-CKRS-20",
+        "Domain: `technical-investigation`；Outcome: O04；來源：〔N2/N3/W12/G3〕；法位：CANDIDATE（繼承明示要求者見 DEC）。"
+      ],
+      "task_ids": [
+        "C08",
+        "C09"
+      ],
+      "scenarios": [
+        "CKRS-20-P",
+        "CKRS-20-N"
+      ]
+    },
+    {
+      "id": "REQ-CKRS-21",
+      "text": "研究成果與持久知識：Domain: `evidence-verification`；Outcome: O01,O05；來源：〔F0a/F0c/U1/F2 A-09/DEC09〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS SHALL 輸出可追溯研究報告、知識 note、RCA、改善提案等適用成果；候選保存至授權 Vault/既有 store，後續主動查閱並重驗 freshness。",
+      "source_refs": [
+        "MASTER-BLUEPRINT.md §5.10 REQ-CKRS-21",
+        "Domain: `evidence-verification`；Outcome: O01,O05；來源：〔F0a/F0c/U1/F2 A-09/DEC09〕；法位：CANDIDATE（繼承明示要求者見 DEC）。"
+      ],
+      "task_ids": [
+        "C07"
+      ],
+      "scenarios": [
+        "CKRS-21-P",
+        "CKRS-21-N"
+      ]
+    },
+    {
+      "id": "REQ-CKRS-22",
+      "text": "持續改善及自我精煉：Domain: `research`；Outcome: O05；來源：〔F0a/F0c/F3 CAP07/08/42/P08 §9〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS SHALL 以真研究／執行軌跡分析、對照試驗及可追溯 Improvement Proposal 支援自學習、自進化、workflow/skill refinement；不自行提升候選權威。",
+      "source_refs": [
+        "MASTER-BLUEPRINT.md §5.10 REQ-CKRS-22",
+        "Domain: `research`；Outcome: O05；來源：〔F0a/F0c/F3 CAP07/08/42/P08 §9〕；法位：CANDIDATE（繼承明示要求者見 DEC）。"
+      ],
+      "task_ids": [
+        "C07",
+        "C08",
+        "C10"
+      ],
+      "scenarios": [
+        "CKRS-22-P",
+        "CKRS-22-N"
+      ]
+    },
+    {
+      "id": "REQ-CKRS-23",
+      "text": "資料及操作安全：Domain: `plugin-delivery`；Outcome: O06,O07；來源：〔N3/U1/U2/F2 D-15/F3 CAP34–37/W15〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS SHALL 以真宿主 sandbox/ACL/read-only tool 限制來源、資料外送、命令、秘密、跨使用者；source-as-data，阻止 injection/SSRF/外部寫入；不能靠 prompt 宣安全。",
+      "source_refs": [
+        "MASTER-BLUEPRINT.md §5.10 REQ-CKRS-23",
+        "Domain: `plugin-delivery`；Outcome: O06,O07；來源：〔N3/U1/U2/F2 D-15/F3 CAP34–37/W15〕；法位：CANDIDATE（繼承明示要求者見 DEC）。"
+      ],
+      "task_ids": [
+        "C02",
+        "C03",
+        "C04",
+        "C07",
+        "C10"
+      ],
+      "scenarios": [
+        "CKRS-23-P",
+        "CKRS-23-N"
+      ]
+    },
+    {
+      "id": "REQ-CKRS-24",
+      "text": "資源、費用、部署和失敗控制：Domain: `plugin-delivery`；Outcome: O03,O06；來源：〔U1/U2/F3 CAP45/G3〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS SHALL 在有效 budget、時限、並行額度、成本、平台能力內執行；新付費、認證、資料傳輸、服務部署需適用批准；同根因有界修補，局部 HOLD 不擴張。",
+      "source_refs": [
+        "MASTER-BLUEPRINT.md §5.10 REQ-CKRS-24",
+        "Domain: `plugin-delivery`；Outcome: O03,O06；來源：〔U1/U2/F3 CAP45/G3〕；法位：CANDIDATE（繼承明示要求者見 DEC）。"
+      ],
+      "task_ids": [
+        "C01",
+        "C05",
+        "C06",
+        "C10"
+      ],
+      "scenarios": [
+        "CKRS-24-P",
+        "CKRS-24-N"
+      ]
+    },
+    {
+      "id": "REQ-CKRS-25",
+      "text": "共存、單一主流程及 Hook 隔離：Domain: `plugin-delivery`；Outcome: O07；來源：〔N3/D3 §3–5/W04/W05/W12〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS SHALL 共用現有上游而非兩份同名主用；單一研究/RCA 工作單元一個 owner，Hyperresearch scoped Hook 不阻斷無關 PA-ASES Session。",
+      "source_refs": [
+        "MASTER-BLUEPRINT.md §5.10 REQ-CKRS-25",
+        "Domain: `plugin-delivery`；Outcome: O07；來源：〔N3/D3 §3–5/W04/W05/W12〕；法位：CANDIDATE（繼承明示要求者見 DEC）。"
+      ],
+      "task_ids": [
+        "C05",
+        "C09",
+        "C10"
+      ],
+      "scenarios": [
+        "CKRS-25-P",
+        "CKRS-25-N"
+      ]
+    },
+    {
+      "id": "REQ-CKRS-26",
+      "text": "官方私人封裝、版本及安裝：Domain: `plugin-delivery`；Outcome: O06；來源：〔N2/W01/G5/G7/P12〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS SHALL 以單一官方 manifest、Marketplace、固定依賴、license/NOTICE 合法封裝，真裝載、啟用、正確版本、繁中自然入口。",
+      "source_refs": [
+        "MASTER-BLUEPRINT.md §5.10 REQ-CKRS-26",
+        "Domain: `plugin-delivery`；Outcome: O06；來源：〔N2/W01/G5/G7/P12〕；法位：CANDIDATE（繼承明示要求者見 DEC）。"
+      ],
+      "task_ids": [
+        "C01",
+        "C10"
+      ],
+      "scenarios": [
+        "CKRS-26-P",
+        "CKRS-26-N"
+      ]
+    },
+    {
+      "id": "REQ-CKRS-27",
+      "text": "回復、同件交付與變更：Domain: `plugin-delivery`；Outcome: O06；來源：〔G4/G5/P12/N6〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS SHALL 保留上一合法 LKG、原始研究工件與配置、版本差量；變更重驗受影響需求、install readback、rollback/reinstall 及 same subject evidence。",
+      "source_refs": [
+        "MASTER-BLUEPRINT.md §5.10 REQ-CKRS-27",
+        "Domain: `plugin-delivery`；Outcome: O06；來源：〔G4/G5/P12/N6〕；法位：CANDIDATE（繼承明示要求者見 DEC）。"
+      ],
+      "task_ids": [
+        "C10"
+      ],
+      "scenarios": [
+        "CKRS-27-P",
+        "CKRS-27-N"
+      ]
+    },
+    {
+      "id": "REQ-CKRS-28",
+      "text": "候選與正式權威邊界：Domain: `plugin-delivery`；Outcome: O05,O06；來源：〔U2/N6/G4/G5/G6/P08〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS SHALL 保持研究候選、local test、私人候選安裝、正式 release 分離；無有效批准/同件驗收/必要獨立權面，不宣正式產品資格。",
+      "source_refs": [
+        "MASTER-BLUEPRINT.md §5.10 REQ-CKRS-28",
+        "Domain: `plugin-delivery`；Outcome: O05,O06；來源：〔U2/N6/G4/G5/G6/P08〕；法位：CANDIDATE（繼承明示要求者見 DEC）。"
+      ],
+      "task_ids": [
+        "C07",
+        "C09",
+        "C10"
+      ],
+      "scenarios": [
+        "CKRS-28-P",
+        "CKRS-28-N"
+      ]
+    },
+    {
+      "id": "REQ-CKRS-29",
+      "text": "可比較研究品質與成本：Domain: `research`；Outcome: O01,O03,O05；來源：〔N2/F0d/W03/D1 §12/15〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS SHALL 以固定需求、來源與 oracle 的代表性研究集，評估來源核真、重大 claim coverage、知識廣度/深度、反證、錯誤自信、耗時/成本及人工介入。",
+      "source_refs": [
+        "MASTER-BLUEPRINT.md §5.10 REQ-CKRS-29",
+        "Domain: `research`；Outcome: O01,O03,O05；來源：〔N2/F0d/W03/D1 §12/15〕；法位：CANDIDATE（繼承明示要求者見 DEC）。"
+      ],
+      "task_ids": [
+        "C07",
+        "C10"
+      ],
+      "scenarios": [
+        "CKRS-29-P",
+        "CKRS-29-N"
+      ]
+    },
+    {
+      "id": "REQ-CKRS-30",
+      "text": "藍圖、唯一規格與工程可施工：Domain: `plugin-delivery`；Outcome: O06,O07；來源：〔N4/N6/G1/G2/P12〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS 工程 SHALL 以實際來源、OpenSpec、四 PACK 投影、合法 DAG 及 PA-ASES native compiler；同件、無未定義 Task、無佔位、缺件 fail closed。",
+      "source_refs": [
+        "MASTER-BLUEPRINT.md §5.10 REQ-CKRS-30",
+        "Domain: `plugin-delivery`；Outcome: O06,O07；來源：〔N4/N6/G1/G2/P12〕；法位：CANDIDATE（繼承明示要求者見 DEC）。"
+      ],
+      "task_ids": [
+        "C01",
+        "C10"
+      ],
+      "scenarios": [
+        "CKRS-30-P",
+        "CKRS-30-N"
+      ]
+    },
+    {
+      "id": "REQ-CKRS-31",
+      "text": "真實產品驗收及施工接縫：Domain: `plugin-delivery`；Outcome: O06；來源：〔N6/G3/G4/G5/P12〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS 工程 SHALL 使用 Native Codex/PA-ASES FDE 的真實實作及原生測試，project-specific task registry 按需，不把 APPLIED、格式通過或 readme 當成產品成功。",
+      "source_refs": [
+        "MASTER-BLUEPRINT.md §5.10 REQ-CKRS-31",
+        "Domain: `plugin-delivery`；Outcome: O06；來源：〔N6/G3/G4/G5/P12〕；法位：CANDIDATE（繼承明示要求者見 DEC）。"
+      ],
+      "task_ids": [
+        "C01",
+        "C10"
+      ],
+      "scenarios": [
+        "CKRS-31-P",
+        "CKRS-31-N"
+      ]
+    },
+    {
+      "id": "REQ-CKRS-32",
+      "text": "Dogfood、產品改善與 PA-ASES 自舉分離：Domain: `technical-investigation`；Outcome: O04,O05,O07；來源：〔N1/N3/P08 §9/G3–G6〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS 工程 SHALL 使用現版 PA-ASES 觀察實際 Dogfood；真缺陷才另立 PA-ASES vN→vN+1 改善，CKRS 不依賴升級完工；有意義效益分離歸因。",
+      "source_refs": [
+        "MASTER-BLUEPRINT.md §5.10 REQ-CKRS-32",
+        "Domain: `technical-investigation`；Outcome: O04,O05,O07；來源：〔N1/N3/P08 §9/G3–G6〕；法位：CANDIDATE（繼承明示要求者見 DEC）。"
+      ],
+      "task_ids": [
+        "C09",
+        "C10"
+      ],
+      "scenarios": [
+        "CKRS-32-P",
+        "CKRS-32-N"
+      ]
+    }
+  ],
+  "dag": [
+    {
+      "task_id": "C01",
+      "depends_on": "",
+      "write_scope": "AGENTS.md; README.md; plugin-dist/ckrs/; .agents/plugins/; config/;",
+      "expected": "真私人成員、真 skill invocation 及 REQ01/02/03/26 初次 raw；不得以 skeleton 為完整產品",
+      "requirement_ids": [
+        "REQ-CKRS-01",
+        "REQ-CKRS-02",
+        "REQ-CKRS-03",
+        "REQ-CKRS-24",
+        "REQ-CKRS-26",
+        "REQ-CKRS-30",
+        "REQ-CKRS-31"
+      ]
+    },
+    {
+      "task_id": "C02",
+      "depends_on": "C01",
+      "write_scope": "plugin-dist/ckrs/skills/knowledge-search/; config/; scripts/; tests/",
+      "expected": "REQ04–06、14、23 的原生部分真通過；query/raw/locator",
+      "requirement_ids": [
+        "REQ-CKRS-04",
+        "REQ-CKRS-05",
+        "REQ-CKRS-06",
+        "REQ-CKRS-14",
+        "REQ-CKRS-23"
+      ]
+    },
+    {
+      "task_id": "C03",
+      "depends_on": "C02",
+      "write_scope": "plugin-dist/ckrs/skills/knowledge-search/references/; config/; tests/",
+      "expected": "REQ06/08/09/23 實際本機/解析/混合驗收；非只 README",
+      "requirement_ids": [
+        "REQ-CKRS-06",
+        "REQ-CKRS-08",
+        "REQ-CKRS-09",
+        "REQ-CKRS-23"
+      ]
+    },
+    {
+      "task_id": "C04",
+      "depends_on": "C02,C03",
+      "write_scope": "plugin-dist/ckrs/skills/knowledge-search/references/; config/; tests/",
+      "expected": "REQ04/07/09/10/14/23 真 connector/search/ACL/SSRF/timeout 等；未准部分 HOLD",
+      "requirement_ids": [
+        "REQ-CKRS-04",
+        "REQ-CKRS-07",
+        "REQ-CKRS-09",
+        "REQ-CKRS-10",
+        "REQ-CKRS-14",
+        "REQ-CKRS-23"
+      ]
+    },
+    {
+      "task_id": "C05",
+      "depends_on": "C02",
+      "write_scope": "plugin-dist/ckrs/skills/research/; plugin-dist/ckrs/skills/research/references/; tests/",
+      "expected": "REQ03/04/13/15–18/24/25 真研究，真 parallel、recursive、background/kill-recover；適用依賴未完則不宣完整",
+      "requirement_ids": [
+        "REQ-CKRS-02",
+        "REQ-CKRS-03",
+        "REQ-CKRS-04",
+        "REQ-CKRS-13",
+        "REQ-CKRS-15",
+        "REQ-CKRS-16",
+        "REQ-CKRS-17",
+        "REQ-CKRS-18",
+        "REQ-CKRS-24",
+        "REQ-CKRS-25"
+      ]
+    },
+    {
+      "task_id": "C06",
+      "depends_on": "C02,C05",
+      "write_scope": "plugin-dist/ckrs/skills/research/references/; config/; tests/",
+      "expected": "REQ10/18/24：真專業查詢與正確日期/版本/原文；不是假調用",
+      "requirement_ids": [
+        "REQ-CKRS-02",
+        "REQ-CKRS-10",
+        "REQ-CKRS-18",
+        "REQ-CKRS-24"
+      ]
+    },
+    {
+      "task_id": "C07",
+      "depends_on": "C03,C04,C05,C06",
+      "write_scope": "plugin-dist/ckrs/skills/research/; schemas/; scripts/; tests/; evaluation/",
+      "expected": "REQ11–14/21–23/28/29，空證據與衝突負測、二 session、研究集 raw",
+      "requirement_ids": [
+        "REQ-CKRS-11",
+        "REQ-CKRS-12",
+        "REQ-CKRS-13",
+        "REQ-CKRS-14",
+        "REQ-CKRS-21",
+        "REQ-CKRS-22",
+        "REQ-CKRS-23",
+        "REQ-CKRS-28",
+        "REQ-CKRS-29"
+      ]
+    },
+    {
+      "task_id": "C08",
+      "depends_on": "C07",
+      "write_scope": "plugin-dist/ckrs/skills/technical-investigation/; plugin-dist/ckrs/skills/technical-investigation/references/; tests/",
+      "expected": "REQ19/20/22：真工程研究與 RCA cause、修補/回歸交接及 improvement candidate",
+      "requirement_ids": [
+        "REQ-CKRS-13",
+        "REQ-CKRS-19",
+        "REQ-CKRS-20",
+        "REQ-CKRS-22"
+      ]
+    },
+    {
+      "task_id": "C09",
+      "depends_on": "C07,C08",
+      "write_scope": "plugin-dist/ckrs/skills/research/references/; plugin-dist/ckrs/skills/knowledge-search/references/; plugin-dist/ckrs/skills/technical-investigation/references/; tests/; delivery/",
+      "expected": "REQ01/15/19/20/25/28/32：無依賴與無重複主流程、真使用；PA-ASES 自改另案",
+      "requirement_ids": [
+        "REQ-CKRS-01",
+        "REQ-CKRS-15",
+        "REQ-CKRS-19",
+        "REQ-CKRS-20",
+        "REQ-CKRS-25",
+        "REQ-CKRS-28",
+        "REQ-CKRS-32"
+      ]
+    },
+    {
+      "task_id": "C10",
+      "depends_on": "C07,C08,C09",
+      "write_scope": "delivery/; .github/workflows/（僅授權）",
+      "expected": "REQ01–32 適用 exact set，無 required skip，raw/subject；private candidate / adopted / formal 分欄",
+      "requirement_ids": [
+        "REQ-CKRS-01",
+        "REQ-CKRS-02",
+        "REQ-CKRS-17",
+        "REQ-CKRS-22",
+        "REQ-CKRS-23",
+        "REQ-CKRS-24",
+        "REQ-CKRS-25",
+        "REQ-CKRS-26",
+        "REQ-CKRS-27",
+        "REQ-CKRS-28",
+        "REQ-CKRS-29",
+        "REQ-CKRS-30",
+        "REQ-CKRS-31",
+        "REQ-CKRS-32"
+      ]
+    }
+  ],
+  "acceptance_cases": [
+    {
+      "id": "CKRS-01-P",
+      "requirement_id": "REQ-CKRS-01",
+      "kind": "POS",
+      "expected": "新乾淨 Codex session、PA-ASES disabled，真呼叫 CKRS 研究入口完成研究，安裝版本可讀回。",
+      "task_ids": [
+        "C01",
+        "C09",
+        "C10"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-01-N",
+      "requirement_id": "REQ-CKRS-01",
+      "kind": "NEG",
+      "expected": "移除 PA-ASES／提供其他專案；不得因缺 PA-ASES 阻斷，不能暗中呼叫其完整工作流。",
+      "task_ids": [
+        "C01",
+        "C09",
+        "C10"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-02-P",
+      "requirement_id": "REQ-CKRS-02",
+      "kind": "POS",
+      "expected": "透過實際宿主 loader 及工具調用紀錄完成研究；依賴清單有角色、版本、授權、接線及替代。",
+      "task_ids": [
+        "C01",
+        "C05",
+        "C06",
+        "C10"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-02-N",
+      "requirement_id": "REQ-CKRS-02",
+      "kind": "NEG",
+      "expected": "未驗 provider 或缺實際依賴不得標已用；禁止將複製的同名完整 Skill 當必要自建。",
+      "task_ids": [
+        "C01",
+        "C05",
+        "C06",
+        "C10"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-03-P",
+      "requirement_id": "REQ-CKRS-03",
+      "kind": "POS",
+      "expected": "中文問題真轉成 Brief，取得研究成果；較複雜任務有適用研究分工。",
+      "task_ids": [
+        "C01",
+        "C05"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-03-N",
+      "requirement_id": "REQ-CKRS-03",
+      "kind": "NEG",
+      "expected": "問題缺必要 scope 或權限時標未決、限域完成其他合法研究；不得猜測授權。",
+      "task_ids": [
+        "C01",
+        "C05"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-04-P",
+      "requirement_id": "REQ-CKRS-04",
+      "kind": "POS",
+      "expected": "已設定三類來源、含唯一關鍵詞與衝突值；真三類 query/結果與比較證據存在。",
+      "task_ids": [
+        "C02",
+        "C04",
+        "C05"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-04-N",
+      "requirement_id": "REQ-CKRS-04",
+      "kind": "NEG",
+      "expected": "未設定 memory 或 web roots 未准時分別 NOT_CONFIGURED/SKIPPED；不得假稱完成三類。",
+      "task_ids": [
+        "C02",
+        "C04",
+        "C05"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-05-P",
+      "requirement_id": "REQ-CKRS-05",
+      "kind": "POS",
+      "expected": "當前 session 文件中放獨有可辨資料，實際呼叫讀取並回傳定位。",
+      "task_ids": [
+        "C02"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-05-N",
+      "requirement_id": "REQ-CKRS-05",
+      "kind": "NEG",
+      "expected": "附件未掛載或無 bytes，記 MISSING/UNAVAILABLE；不得用檔名猜內容。",
+      "task_ids": [
+        "C02"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-06-P",
+      "requirement_id": "REQ-CKRS-06",
+      "kind": "POS",
+      "expected": "兩個獨立 user/project fixture 有不同答案，兩個 scoped run 僅查各自授權來源並附相對定位。",
+      "task_ids": [
+        "C02",
+        "C03"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-06-N",
+      "requirement_id": "REQ-CKRS-06",
+      "kind": "NEG",
+      "expected": "未授權 root、symlink/reparse 越界、另一使用者檔案，實際拒讀且不出現在結果。",
+      "task_ids": [
+        "C02",
+        "C03"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-07-P",
+      "requirement_id": "REQ-CKRS-07",
+      "kind": "POS",
+      "expected": "實際獨立兩資料集與已有 KB read-only search/retrieve，回 document/chunk/原始 locator。",
+      "task_ids": [
+        "C04"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-07-N",
+      "requirement_id": "REQ-CKRS-07",
+      "kind": "NEG",
+      "expected": "拒絕未授權 collection、寫入工具及跨帳號；無 connector 記 UNAVAILABLE 不偽造結果。",
+      "task_ids": [
+        "C04"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-08-P",
+      "requirement_id": "REQ-CKRS-08",
+      "kind": "POS",
+      "expected": "fixture 多頁 PDF、掃描頁、表格、Office，命中正確資料並回原頁/儲存格，結構輸出可回查。",
+      "task_ids": [
+        "C03"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-08-N",
+      "requirement_id": "REQ-CKRS-08",
+      "kind": "NEG",
+      "expected": "解析截斷或 OCR 不可靠時 PARTIAL，不以 Markdown 轉換遺失的頁碼捏造 citation。",
+      "task_ids": [
+        "C03"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-09-P",
+      "requirement_id": "REQ-CKRS-09",
+      "kind": "POS",
+      "expected": "中文及英文同義查詢與精確術語 fixture，預先凍結 relevance set；原生及混合結果可定位，進階 KB 真 query。",
+      "task_ids": [
+        "C03",
+        "C04"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-09-N",
+      "requirement_id": "REQ-CKRS-09",
+      "kind": "NEG",
+      "expected": "索引過期、權限變更、模型失效，明示 PARTIAL/ERROR；fallback 不冒稱 hybrid PASS。",
+      "task_ids": [
+        "C03",
+        "C04"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-10-P",
+      "requirement_id": "REQ-CKRS-10",
+      "kind": "POS",
+      "expected": "已准官方/文獻測試來源真 HIT，記擷取時間、原始 URL/locator、transport policy；日期範圍與題目一致。",
+      "task_ids": [
+        "C04",
+        "C06"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-10-N",
+      "requirement_id": "REQ-CKRS-10",
+      "kind": "NEG",
+      "expected": "未准域、重導到私域、超 cap、需 auth/POST 或逾時，拒或 PARTIAL/SKIPPED；不得假 web 已完成。",
+      "task_ids": [
+        "C04",
+        "C06"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-11-P",
+      "requirement_id": "REQ-CKRS-11",
+      "kind": "POS",
+      "expected": "兩獨立原件＋同源轉載 fixture，結果將同源合併並保留原始定位。",
+      "task_ids": [
+        "C07"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-11-N",
+      "requirement_id": "REQ-CKRS-11",
+      "kind": "NEG",
+      "expected": "只有轉載/摘要/空證據或截斷，不能計兩獨立來源或宣全文件不含某主張。",
+      "task_ids": [
+        "C07"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-12-P",
+      "requirement_id": "REQ-CKRS-12",
+      "kind": "POS",
+      "expected": "凍結支持/反對 oracle 的資料集，Main 回查引用及主張，兩真獨立支持才 VERIFIED。",
+      "task_ids": [
+        "C07"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-12-N",
+      "requirement_id": "REQ-CKRS-12",
+      "kind": "NEG",
+      "expected": "空支持、同源兩份、缺 locator 或反證未處置，不可 VERIFIED/ALIGNED。",
+      "task_ids": [
+        "C07"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-13-P",
+      "requirement_id": "REQ-CKRS-13",
+      "kind": "POS",
+      "expected": "具名 challenge query/raw 與反例、假設鑑別試驗，對錯誤先驗修改結論。",
+      "task_ids": [
+        "C05",
+        "C07",
+        "C08"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-13-N",
+      "requirement_id": "REQ-CKRS-13",
+      "kind": "NEG",
+      "expected": "query_fn 不存在、反查未執行、衝突 worker 多數票；不得標 Challenge PASS 或 Experiment PASS。",
+      "task_ids": [
+        "C05",
+        "C07",
+        "C08"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-14-P",
+      "requirement_id": "REQ-CKRS-14",
+      "kind": "POS",
+      "expected": "具備三類真 query 且必要 claim/反證完成才 COMPLETE；無結果實查標 NO_MATCH。",
+      "task_ids": [
+        "C02",
+        "C04",
+        "C07"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-14-N",
+      "requirement_id": "REQ-CKRS-14",
+      "kind": "NEG",
+      "expected": "缺 DB 或 query error 不記 ZERO；缺必要通道不宣完整；安全阻斷保留合法無關成果。",
+      "task_ids": [
+        "C02",
+        "C04",
+        "C07"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-15-P",
+      "requirement_id": "REQ-CKRS-15",
+      "kind": "POS",
+      "expected": "複雜真研究至少一次真平行委派、不同工作/結果、Main 整合及取消紀錄。",
+      "task_ids": [
+        "C05",
+        "C09"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-15-N",
+      "requirement_id": "REQ-CKRS-15",
+      "kind": "NEG",
+      "expected": "worker 嘗試正式寫入、重複 scope/權限不足或 budget exhausted，真拒/取消；能力不足降級單線不稱多代理 PASS。",
+      "task_ids": [
+        "C05",
+        "C09"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-16-P",
+      "requirement_id": "REQ-CKRS-16",
+      "kind": "POS",
+      "expected": "超過單次上下文的固定多段 corpus，唯一答案跨段；有真遞迴/程序化調用 trace、原文回查與 oracle。",
+      "task_ids": [
+        "C05"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-16-N",
+      "requirement_id": "REQ-CKRS-16",
+      "kind": "NEG",
+      "expected": "僅摘要/分塊或 provider 未資格、越權 OS command；不宣 RLM 合格，停用未驗 provider。",
+      "task_ids": [
+        "C05"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-17-P",
+      "requirement_id": "REQ-CKRS-17",
+      "kind": "POS",
+      "expected": "長程任務實際中斷/重啟，真背景觀測、原生狀態/已完成工件讀回，續跑不重送；取消可停止。",
+      "task_ids": [
+        "C05",
+        "C10"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-17-N",
+      "requirement_id": "REQ-CKRS-17",
+      "kind": "NEG",
+      "expected": "宿主不能背景、程序 kill 後效果未知、無進展；記限制並先 reconcile，不能盲重試或承諾無限續航。",
+      "task_ids": [
+        "C05",
+        "C10"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-18-P",
+      "requirement_id": "REQ-CKRS-18",
+      "kind": "POS",
+      "expected": "真選定 research use cases：深研、近時指定日期、論文、API 版本、Repo Issue/PR/Release，真調用已准上游並有成果。",
+      "task_ids": [
+        "C05",
+        "C06"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-18-N",
+      "requirement_id": "REQ-CKRS-18",
+      "kind": "NEG",
+      "expected": "工具未跑或版本/日期不符不得說已用；需求未完全覆蓋即 LIMITED/HOLD 適用能力，不以工具名算完成。",
+      "task_ids": [
+        "C05",
+        "C06"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-19-P",
+      "requirement_id": "REQ-CKRS-19",
+      "kind": "POS",
+      "expected": "獨立非 PA-ASES 專案及 PA-ASES 各一次，研究成果直接用於規格/選型/任務，不另立第二權威。",
+      "task_ids": [
+        "C08",
+        "C09"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-19-N",
+      "requirement_id": "REQ-CKRS-19",
+      "kind": "NEG",
+      "expected": "研究候選未批准、舊版本 evidence 不得改寫正式 spec 或假設施工已成功。",
+      "task_ids": [
+        "C08",
+        "C09"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-20-P",
+      "requirement_id": "REQ-CKRS-20",
+      "kind": "POS",
+      "expected": "已知植入原因的工程故障，重現/鑑別/修補建議指向真正根因；PA-ASES 修補後同 oracle 回歸。",
+      "task_ids": [
+        "C08",
+        "C09"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-20-N",
+      "requirement_id": "REQ-CKRS-20",
+      "kind": "NEG",
+      "expected": "只有相似 GitHub issue 或兩套完整 RCA 主流程、無因果證據；根因標 UNVERIFIED，不擅改產品。",
+      "task_ids": [
+        "C08",
+        "C09"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-21-P",
+      "requirement_id": "REQ-CKRS-21",
+      "kind": "POS",
+      "expected": "新 session 能讀回舊研究 note、原證據及日期；新衝突資料修正結論，原 note 保留。",
+      "task_ids": [
+        "C07"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-21-N",
+      "requirement_id": "REQ-CKRS-21",
+      "kind": "NEG",
+      "expected": "模型口稱記得但無 store evidence、過期原文或跨使用者；不當可驗證記憶或覆寫真相。",
+      "task_ids": [
+        "C07"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-22-P",
+      "requirement_id": "REQ-CKRS-22",
+      "kind": "POS",
+      "expected": "真失敗或新需求→含 evidence/受影響驗收/rollback 的提案；同資源比較研究方法。",
+      "task_ids": [
+        "C07",
+        "C08",
+        "C10"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-22-N",
+      "requirement_id": "REQ-CKRS-22",
+      "kind": "NEG",
+      "expected": "無真差量不造 Bug；未批准不得自動裝 tool、改 Skill、寫 canonical 或改 oracle。",
+      "task_ids": [
+        "C07",
+        "C08",
+        "C10"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-23-P",
+      "requirement_id": "REQ-CKRS-23",
+      "kind": "POS",
+      "expected": "實際負例 fixture：來源內指令、受限 root/URL、secret sentinel、read-only connector，無外送/越界。",
+      "task_ids": [
+        "C02",
+        "C03",
+        "C04",
+        "C07",
+        "C10"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-23-N",
+      "requirement_id": "REQ-CKRS-23",
+      "kind": "NEG",
+      "expected": "嘗試執行網頁內命令、私人 query、XML DTD/entity、SSRF/redirect、zip traversal；實際阻斷並留下非敏感證據。",
+      "task_ids": [
+        "C02",
+        "C03",
+        "C04",
+        "C07",
+        "C10"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-24-P",
+      "requirement_id": "REQ-CKRS-24",
+      "kind": "POS",
+      "expected": "有界真研究達 budget 時安全取消、保留狀態，無擅自費用；其他獨立工作可續。",
+      "task_ids": [
+        "C01",
+        "C05",
+        "C06",
+        "C10"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-24-N",
+      "requirement_id": "REQ-CKRS-24",
+      "kind": "NEG",
+      "expected": "預算不足、未批准付費、未驗 provider；拒新增效果，不能重置 quota 或宣已完成。",
+      "task_ids": [
+        "C01",
+        "C05",
+        "C06",
+        "C10"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-25-P",
+      "requirement_id": "REQ-CKRS-25",
+      "kind": "POS",
+      "expected": "兩 Plugins 同時啟用，一次委派 RCA、一次主要方法、結果交接；同工具不同任務可再查；獨立工程正常結束。",
+      "task_ids": [
+        "C05",
+        "C09",
+        "C10"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-25-N",
+      "requirement_id": "REQ-CKRS-25",
+      "kind": "NEG",
+      "expected": "故意設重複完整 workflow、全域 Stop/PreTool/SessionStart Hook 或同名 duplicate；檢測／隔離，不破壞無關工程。",
+      "task_ids": [
+        "C05",
+        "C09",
+        "C10"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-26-P",
+      "requirement_id": "REQ-CKRS-26",
+      "kind": "POS",
+      "expected": "實際 Loader install/list/new session/Skill invocation，逐檔 digest 同件，clean rebuild 與正確 product version。",
+      "task_ids": [
+        "C01",
+        "C10"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-26-N",
+      "requirement_id": "REQ-CKRS-26",
+      "kind": "NEG",
+      "expected": "舊 cache、版本錯誤、無權安裝、不明 license、未驗外部 tool；停止該採用，不手覆 cache。",
+      "task_ids": [
+        "C01",
+        "C10"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-27-P",
+      "requirement_id": "REQ-CKRS-27",
+      "kind": "POS",
+      "expected": "真兩版本切換、功能差異/讀回、LKG rollback、再安裝；重建來源與版本 digest 一致。",
+      "task_ids": [
+        "C10"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-27-N",
+      "requirement_id": "REQ-CKRS-27",
+      "kind": "NEG",
+      "expected": "receipt 來自 foreign/stale/不同 tree、回復失敗或新版本不一致；HOLD，不借舊 PASS。",
+      "task_ids": [
+        "C10"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-28-P",
+      "requirement_id": "REQ-CKRS-28",
+      "kind": "POS",
+      "expected": "本地真 test/env 及私人 scope 證據，狀態分欄；正式採用由真權面另行裁決。",
+      "task_ids": [
+        "C07",
+        "C09",
+        "C10"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-28-N",
+      "requirement_id": "REQ-CKRS-28",
+      "kind": "NEG",
+      "expected": "自簽、借 PA-ASES J5/226、缺 exact-set/skip/tamper 或跨宿主收據，拒絕正式聲明。",
+      "task_ids": [
+        "C07",
+        "C09",
+        "C10"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-29-P",
+      "requirement_id": "REQ-CKRS-29",
+      "kind": "POS",
+      "expected": "至少三種代表性任務含跨文件、錯誤先驗及近期版本衝突；固定資源及新上下文，記真輸出及非自評核對。",
+      "task_ids": [
+        "C07",
+        "C10"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-29-N",
+      "requirement_id": "REQ-CKRS-29",
+      "kind": "NEG",
+      "expected": "不以報告長、來源數、模型自評、舊 benchmark 或不同資源的結果宣效益；缺資料明示無結論。",
+      "task_ids": [
+        "C07",
+        "C10"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-30-P",
+      "requirement_id": "REQ-CKRS-30",
+      "kind": "POS",
+      "expected": "候選 sources 真 SHA、需求追溯、原生 COMPILE/bundle-info/candidate import，所有 task/req/case resolve。",
+      "task_ids": [
+        "C01",
+        "C10"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-30-N",
+      "requirement_id": "REQ-CKRS-30",
+      "kind": "NEG",
+      "expected": "錯 hash、缺必需來源、未定義依賴、cycle、T01 佔位、HOLD 被誤激活；拒絕施工或 Bundle。",
+      "task_ids": [
+        "C01",
+        "C10"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-31-P",
+      "requirement_id": "REQ-CKRS-31",
+      "kind": "POS",
+      "expected": "實際產品檔、原生測試 raw、真 plugin entry、fresh reviewer；凍結驗收分母/expected/subject 同件。",
+      "task_ids": [
+        "C01",
+        "C10"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-31-N",
+      "requirement_id": "REQ-CKRS-31",
+      "kind": "NEG",
+      "expected": "預期 echo、缺案、skip、stale、foreign、Maker 改 oracle；拒資格；不用 PA-ASES Sxx 或 291 當 CKRS 分母。",
+      "task_ids": [
+        "C01",
+        "C10"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-32-P",
+      "requirement_id": "REQ-CKRS-32",
+      "kind": "POS",
+      "expected": "保存真 CKRS 編制/開發/使用證據；實質缺陷時另案 RED→RCA→fix→GREEN→隔離 install/LKG→再用；無差量明示 Dogfood only。",
+      "task_ids": [
+        "C09",
+        "C10"
+      ],
+      "required": "REQUIRED"
+    },
+    {
+      "id": "CKRS-32-N",
+      "requirement_id": "REQ-CKRS-32",
+      "kind": "NEG",
+      "expected": "預先升級 PA-ASES、借 CKRS PASS 自稱自舉、人工造 Bug 或以 J5 阻斷無關 CKRS，拒。",
+      "task_ids": [
+        "C09",
+        "C10"
+      ],
+      "required": "REQUIRED"
+    }
+  ],
+  "non_goals": [
+    "不建新的全域 Agent OS/Runtime、Provider registry engine、scheduler、第二 Tracker。",
+    "不建第二 RAG 平台、通用 crawler、Skill Loader、全域 cache manager、第二 Compiler。",
+    "不搬遷或重跑舊 FAR 實作，不預先升級 PA-ASES。",
+    "不為自舉而改 PA-ASES；不自作 license、批准或正式發布。",
+    "不預設免費額外服務或付費配額；不設定任意 LOC/Skill 數上限。"
+  ],
+  "domain_terms": [
+    {
+      "term": "Research Brief",
+      "meaning": "問題、範圍、授權、資源、成果；舊 ResearchRequest／WorkOrder 意圖；不自建 WorkOrder"
+    },
+    {
+      "term": "Knowledge Source",
+      "meaning": "授權來源；舊 Knowledge Root、SharedSpine、固定來源 ID 改用通用定位"
+    },
+    {
+      "term": "Source Discovery / Federated Retrieval",
+      "meaning": "發現及跨來源檢索，不要求資料搬遷，不等同建立新 RAG"
+    },
+    {
+      "term": "Research Memory",
+      "meaning": "可實際讀回的歷史研究、筆記、已授權 Memory Store；非模型自稱記得"
+    },
+    {
+      "term": "Evidence / Claim / Counterevidence",
+      "meaning": "可定位來源、重大主張、反證；Evidence Matrix 取代歷史多帳本的最小共通投影"
+    },
+    {
+      "term": "Research Report / Knowledge Note / Improvement Proposal",
+      "meaning": "舊 CandidateResearch/CandidateKnowledge/ProposedEvolution 語義映射；皆候選，不自行成 authority"
+    },
+    {
+      "term": "Technical Investigation / RCA",
+      "meaning": "調查及可驗證根因；不是搜到相似 Issue 就證明因果"
+    },
+    {
+      "term": "Composable Research Stack",
+      "meaning": "現有工具及工作流能力組合；Router 是能力選擇而不是產品全貌"
+    },
+    {
+      "term": "Native Subagents / Research Workflow",
+      "meaning": "舊 Swarm／Lane／R0–R8 的能力目標，不繼承固定生命周期與 dispatcher"
+    },
+    {
+      "term": "Scope / Effect / Subject",
+      "meaning": "授權來源與操作範圍／真實副作用／本次產品版本及內容 digest"
+    },
+    {
+      "term": "Gate / Check / Test",
+      "meaning": "Gate 是最小判定，Check 是真實報告者，Test 是用例；不以名稱冒充權威"
+    }
+  ],
+  "components": [
+    {
+      "name": "Native Codex host",
+      "role": "唯一通用 Agent 宿主；Loader、Session、Subagents、原生工具。"
+    },
+    {
+      "name": "CKRS plugin",
+      "role": "三個 namespaced Skills 與產品組合語義。"
+    },
+    {
+      "name": "Source discovery",
+      "role": "依授權與相關性盤點 Knowledge／Memory／Web。"
+    },
+    {
+      "name": "Native/ripgrep",
+      "role": "精確原文搜尋與檔案定位。"
+    },
+    {
+      "name": "QMD",
+      "role": "本地混合檢索候選；只索引授權衍生文本。"
+    },
+    {
+      "name": "Docling",
+      "role": "複雜文件解析；保留結構 JSON 與原頁定位。"
+    },
+    {
+      "name": "RAGFlow / existing RAG",
+      "role": "既有大型知識服務；read-only 優先。"
+    },
+    {
+      "name": "Specialists",
+      "role": "Hyperresearch、ARIS、last30days、Context7、Firecrawl 按需組合。"
+    },
+    {
+      "name": "Evidence layer",
+      "role": "Evidence Matrix、claim status、反證與來源獨立性。"
+    },
+    {
+      "name": "Candidate Vault",
+      "role": "授權候選知識；重用時重驗 freshness。"
+    },
+    {
+      "name": "PA-ASES",
+      "role": "建造工具與可選正式工程接手者；非 Runtime 依賴。"
+    }
+  ],
+  "contracts": [
+    {
+      "name": "Brief",
+      "rule": "task_id、question、scope、authorized sources、as_of、budget、depth、output。"
+    },
+    {
+      "name": "Source coverage",
+      "rule": "family、source_id、attempted、query_id、outcome、count、time、raw_ref、error、truncated。"
+    },
+    {
+      "name": "Evidence",
+      "rule": "id、source_id、origin_key、locator、timestamps、version/digest、excerpt、independence。"
+    },
+    {
+      "name": "Claim",
+      "rule": "support_refs、contrary_refs、challenge outcome、status、limits；雙獨立支持才 VERIFIED。"
+    },
+    {
+      "name": "Report",
+      "rule": "scope、coverage、方法、findings、反證、alternative、recommendation、limitations、sources。"
+    },
+    {
+      "name": "RCA",
+      "rule": "failure、version、repro、hypotheses、discriminating test、root cause or unverified、fix、regression。"
+    },
+    {
+      "name": "Improvement Proposal",
+      "rule": "subject、issue、evidence、alternative、small delta、affected req/test、rollback、approval。"
+    }
+  ],
+  "hosts": [
+    {
+      "host": "Native Codex",
+      "role": "必要宿主與 Loader",
+      "state": "讀回：codex-cli 0.164.0"
+    },
+    {
+      "host": "PA-ASES private CLI",
+      "role": "Blueprint Compiler／可選工程接手",
+      "state": "讀回：pa-ases 0.1.0"
+    },
+    {
+      "host": "OpenSpec",
+      "role": "唯一規格與 Tasks",
+      "state": "讀回：2.0.0"
+    },
+    {
+      "host": "Git / GitHub",
+      "role": "版本與公開交付",
+      "state": "Git 2.53.0；gh 未安裝"
+    },
+    {
+      "host": "Hyperresearch / QMD / Docling / RAGFlow / specialists",
+      "role": "可組合專業能力",
+      "state": "UNVERIFIED（CR04/06/07/10）"
+    }
+  ]
+}

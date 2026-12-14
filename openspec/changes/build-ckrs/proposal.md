@@ -1,0 +1,37 @@
+# Proposal
+
+## Why
+
+`CKRS_AMBP_藍圖_2026.12.14-r1`（SHA-256
+`9e845cc8e2dfb26e2dc58116527241a4a5ec0edae136791936435a477c38eb94`）已完成產品定位、
+領域、架構、32 條候選行為需求、C01–C10 施工 DAG 與 64 個正負驗收案例的設計候選。
+本 change 把該設計候選物化為唯一 OpenSpec 行為／任務 SSOT，讓後續施工只依據此處，
+不再平行修改藍圖正文。依本次 Owner 委派，本 Mission 只編制規格、任務、驗收與
+PA-ASES Bundle，**不施工 C01–C10、不啟動 CKRS 產品**。
+
+## What Changes
+
+- 建立 `openspec/changes/build-ckrs/` 的 proposal、design、tasks 與六個 capability delta spec。
+- 以 32 條 `REQ-CKRS-*` 作為唯一行為分母；每條保留正向與負向 scenario。
+- 以 C01–C10 作為後續產品施工 DAG；本 Mission 只投影，不勾選、不執行。
+- 以 64 個 `CKRS-xx-P/N` 作為凍結驗收 exact set，供 PA-ASES `sources.json` 與 Bundle 消費。
+- 建立來源清冊、決策追溯、CR 登錄、四 PACK 投影、candidate Bundle 與公開交付。
+
+## Capabilities
+
+### New Capabilities
+
+- `ckrs/product-foundation`: CKRS 產品獨立性、原生宿主復用、官方私人封裝與工程可施工契約。
+- `ckrs/knowledge-sources`: 授權來源發現、Session／本地／專案／既有 KB 檢索、文件理解與受控公開網路。
+- `ckrs/research-workflow`: 自然語言研究規劃、多代理、RLM、長程背景、專業研究與品質成本比較。
+- `ckrs/evidence-verification`: 來源紀錄、證據核證、反證、持久研究知識與持續改善提案。
+- `ckrs/engineering-research`: 工程全生命週期研究、Research→RCA 與 Dogfood 分離。
+- `ckrs/delivery-governance`: 資源費用控制、共存隔離、回復同件交付、候選與正式權威邊界。
+
+### Modified Capabilities
+
+## Impact
+
+- 新增 CKRS 專案規格與施工任務；不改 PA-ASES、FAR 歷史原件或其他 Repo。
+- 不新增 Runtime、scheduler、router 或第二套 RAG/compiler。
+- Bookmark: `openspec validate build-ckrs --strict` 為本 Mission 的規格閘門。

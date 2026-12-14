@@ -38,3 +38,25 @@ call a second complete primary workflow when an admitted one is already active.
    Oracle, Skills, tools or other repositories.
 8. On interruption, read real checkpoints and reconcile `UNKNOWN` effects before
    retrying. Report actual tool invocation and limitations; never invent a call.
+
+## C05 orchestration entry
+
+The plugin CLI exposes bounded, traceable orchestration commands:
+
+```powershell
+python <plugin-root>/scripts/ckrs.py fanout --shape HYPOTHESIS_SPLIT --plan <plan.json> --budget-file <budget.json> --max-lanes 2 --out <dir>
+python <plugin-root>/scripts/ckrs.py rlm --corpus <corpus.jsonl> --query "<query>" --out <dir> --token-cap 100000
+python <plugin-root>/scripts/ckrs.py research-start --state-dir <run-dir> --tasks 6
+python <plugin-root>/scripts/ckrs.py research-status --state-dir <run-dir>
+python <plugin-root>/scripts/ckrs.py research-cancel --state-dir <run-dir>
+python <plugin-root>/scripts/ckrs.py research-reconcile --state-dir <run-dir> --outcome NOT_APPLIED --evidence "<readback>"
+python <plugin-root>/scripts/ckrs.py research-resume --state-dir <run-dir> --background
+```
+
+Workers are read-only processes with an audit hook and stdout-only results; Main
+merges candidates and is the only canonical writer. Conflicts remain
+`RESEARCH_DISPUTE_OPEN` and are never decided by a majority vote. `rlm` uses a
+real recursive decomposition trace, no OS commands and a token cap; chunk-summary
+mode or unverified providers are refused rather than labeled RLM. Background
+runs checkpoint every effect; kill/restart requires explicit reconciliation and
+does not resend completed tasks.

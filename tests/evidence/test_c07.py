@@ -1,0 +1,421 @@
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import jsonschema
+
+ROOT = Path(__file__).resolve().parents[2]
+CLI = ROOT / "plugin-dist" / "ckrs" / "scripts" / "ckrs.py"
+SCHEMAS = ROOT / "schemas"
+ENV = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}
+
+
+def cli(*args: str):
+    proc = subprocess.run([sys.executable, str(CLI), *args], cwd=str(ROOT),
+                          env=ENV, capture_output=True, text=True,
+                          encoding="utf-8", errors="replace", timeout=60,
+                          check=False)
+    try:
+        body = json.loads(proc.stdout)
+    except Exception:  # noqa: BLE001
+        body = None
+    return proc, body
+
+
+def write_case(path: Path, obj):
+    path.write_text(json.dumps(obj, ensure_ascii=False, indent=2), encoding="utf-8")
+    return path
+
+
+def source(sid, origin, locator, excerpt, digest, **kw):
+    base = {
+        "source_id": sid, "origin_key": origin, "independence_group": origin,
+        "authority": "official", "freshness": "current",
+        "locator": locator, "excerpt": excerpt, "digest": digest,
+        "truncated": False, "retrieved_at": "2026-12-15T00:00:00Z",
+    }
+    base.update(kw)
+    return base
+
+
+def coverage_all_hit():
+    return [
+        {"family": "knowledge", "attempted": True, "outcome": "HIT", "count": 2,
+         "locators": ["file:a#1"]},
+        {"family": "memory", "attempted": True, "outcome": "HIT", "count": 1,
+         "locators": ["mem://1"]},
+        {"family": "web", "attempted": True, "outcome": "HIT", "count": 1,
+         "locators": ["web://1"]},
+    ]
+
+
+def test_evidence_positive_mirror_collapse_two_origins_and_schemas(tmp_path):
+    case = {
+        "scope_id": "c07-positive",
+        "query": "ALPHA-1",
+        "sources": [
+            source("s1", "orig-a", "file:a#1", "A value=ALPHA-1", "sha1"),
+            source("s2", "orig-a", "mirror:a#1", "A value=ALPHA-1", "sha2",
+                   mirror_of="s1"),
+            source("s3", "orig-b", "file:b#2", "A value=ALPHA-1", "sha3"),
+            source("s4", "orig-old", "file:old#1", "A value=OLD-0", "sha4",
+                   freshness="stale", authority="secondary"),
+        ],
+        "claims": [{
+            "claim_id": "c1", "text": "A is ALPHA-1", "material": True,
+            "support_refs": ["s1", "s2", "s3"], "contrary_refs": ["s4"],
+            "contrary_disposition": "RESOLVED_SUPERSEDED",
+            "challenge": {"ran": True, "outcome": "RESISTED",
+                          "query": "counter A"},
+        }],
+        "coverage": coverage_all_hit(),
+        "findings": [{"id": "f1", "locator": "file:a#1"}],
+    }
+    inp = write_case(tmp_path / "case.json", case)
+    out = tmp_path / "out"
+    proc, body = cli("evidence-verify", "--input", str(inp), "--out", str(out))
+    assert proc.returncode == 0 and body["ok"] is True
+    res = body["result"]
+    assert res["research_status"] == "COMPLETE"
+    denom = res["source_denominator"]
+    assert denom["source_records"] == 4
+    assert denom["independent_origin_count"] == 3
+    assert denom["merged_duplicate_count"] == 1
+    claim = res["claims"][0]
+    assert claim["status"] == "VERIFIED"
+    assert claim["independent_support_count"] == 2
+    assert claim["duplicate_support_records"] == 1
+    assert claim["selected_value"] == "ALPHA-1"
+    assert claim["support_refs"][0]["locator"] == "file:a#1"
+    xr = res["cross_reference_ledger"][0]
+    assert xr["agreement"]["independent_support_count"] == 2
+    assert xr["disagreement"]["unresolved_contrary"] is False
+    assert xr["overlap"]["mirror_collapsed"] == 1
+    assert xr["evidence_refs"] and all(x["locator"] for x in xr["evidence_refs"])
+    receipt = res["tri_source_coverage_receipt"]
+    assert receipt["kind"] == "TriSourceCoverageReceipt"
+    assert receipt["all_required_families_hit"] is True
+    assert all(receipt["families"][f]["outcome"] == "HIT"
+               for f in ("knowledge", "memory", "web"))
+    for ledger in ("query_ledger", "snapshot_ledger", "disposition_ledger"):
+        assert ledger in res
+    assert res["legal_results_preserved"]
+    jsonschema.validate(
+        res, json.loads((SCHEMAS / "evidence.schema.json").read_text(encoding="utf-8")))
+    jsonschema.validate(
+        claim, json.loads((SCHEMAS / "claim.schema.json").read_text(encoding="utf-8")))
+    jsonschema.validate(
+        xr, json.loads((SCHEMAS / "cross-reference-ledger.schema.json").read_text(encoding="utf-8")))
+    jsonschema.validate(
+        receipt, json.loads((SCHEMAS / "tri-source-coverage-receipt.schema.json").read_text(encoding="utf-8")))
+    assert (out / "evidence-result.json").is_file()
+
+
+def test_evidence_negatives_never_verify_empty_same_origin_missing_contrary(tmp_path):
+    case = {
+        "scope_id": "c07-neg",
+        "sources": [
+            source("s1", "orig-a", "file:a#1", "X value=ONE", "sha1"),
+            source("s2", "orig-a", "mirror:a#1", "X value=ONE", "sha2",
+                   mirror_of="s1"),
+            source("s3", "orig-b", "", "X value=ONE", "sha3"),
+            source("s4", "orig-c", "file:c#1", "X value=TWO", "sha4"),
+            source("s5", "orig-d", "file:d#1", "no other value", "sha5",
+                   truncated=True),
+        ],
+        "claims": [
+            {"claim_id": "empty", "material": True, "support_refs": [],
+             "challenge": {"ran": True, "outcome": "RESISTED"}},
+            {"claim_id": "same", "material": True, "support_refs": ["s1", "s2"],
+             "challenge": {"ran": True, "outcome": "RESISTED"}},
+            {"claim_id": "missing_loc", "material": True,
+             "support_refs": ["s1", "s3"],
+             "challenge": {"ran": True, "outcome": "RESISTED"}},
+            {"claim_id": "contrary", "material": True,
+             "support_refs": ["s1", "s2"], "contrary_refs": ["s4"],
+             "challenge": {"ran": True, "outcome": "RESISTED"}},
+            {"claim_id": "norun", "material": True, "support_refs": ["s1", "s2"],
+             "challenge": {"ran": False}},
+            {"claim_id": "trunc_neg", "material": True, "negative": True,
+             "text": "document contains no X", "support_refs": ["s5"],
+             "challenge": {"ran": True, "outcome": "RESISTED"}},
+        ],
+        "coverage": coverage_all_hit(),
+    }
+    inp = write_case(tmp_path / "neg.json", case)
+    proc, body = cli("evidence-verify", "--input", str(inp))
+    assert proc.returncode == 0
+    claims = {c["claim_id"]: c for c in body["result"]["claims"]}
+    assert claims["empty"]["status"] == "UNVERIFIED"
+    assert claims["same"]["status"] == "INSUFFICIENT"
+    assert claims["same"]["reason"] == "SAME_ORIGIN_DUPLICATE"
+    assert claims["missing_loc"]["status"] == "INSUFFICIENT"
+    assert claims["contrary"]["status"] == "CONFLICTED"
+    assert claims["norun"]["status"] == "UNVERIFIED"
+    assert claims["norun"]["reason"] == "CHALLENGE_NOT_RUN"
+    assert claims["trunc_neg"]["status"] != "VERIFIED"
+    assert body["result"]["research_status"] == "LIMITED"
+
+
+def test_coverage_receipt_preserves_distinct_statuses_and_legal_results(tmp_path):
+    case = {
+        "scope_id": "c07-coverage",
+        "coverage": [
+            {"family": "knowledge", "attempted": True, "outcome": "HIT",
+             "count": 1, "locators": ["file:legal#1"], "query": "q"},
+            {"family": "memory", "attempted": True, "outcome": "ERROR",
+             "count": 0, "query": "q", "error": "DB_DOWN"},
+            {"family": "web", "attempted": False, "outcome": "SKIPPED",
+             "count": 0, "reason": "U1_NOT_CONFIGURED"},
+        ],
+        "findings": [{"id": "legal", "locator": "file:legal#1"}],
+        "claims": [],
+    }
+    inp = write_case(tmp_path / "coverage.json", case)
+    proc, body = cli("evidence-verify", "--input", str(inp))
+    assert proc.returncode == 0
+    r = body["result"]
+    assert r["research_status"] == "LIMITED"
+    assert r["legal_results_preserved"] == [{"id": "legal", "locator": "file:legal#1"}]
+    receipt = r["tri_source_coverage_receipt"]
+    assert set(receipt["outcomes_seen"]) >= {"HIT", "ERROR", "SKIPPED"}
+    assert receipt["families"]["memory"]["outcome"] == "ERROR"
+    assert receipt["families"]["web"]["outcome"] == "SKIPPED"
+    assert receipt["zero_substitution_for_errors"] is False
+    assert receipt["all_required_families_hit"] is False
+
+    case2 = {
+        "scope_id": "c07-unconfigured",
+        "coverage": [
+            {"family": "knowledge", "attempted": True, "outcome": "HIT",
+             "count": 1, "locators": ["k"]},
+            {"family": "web", "attempted": True, "outcome": "UNAVAILABLE",
+             "count": 0},
+        ],
+        "findings": [{"id": "k"}],
+    }
+    inp2 = write_case(tmp_path / "u.json", case2)
+    _, body2 = cli("evidence-verify", "--input", str(inp2))
+    fam = body2["result"]["tri_source_coverage_receipt"]["families"]
+    assert fam["memory"]["outcome"] == "NOT_CONFIGURED"
+    assert fam["web"]["outcome"] == "UNAVAILABLE"
+    assert body2["result"]["research_status"] == "LIMITED"
+
+
+def test_challenge_revises_wrong_prior_requires_execution_and_no_vote(tmp_path):
+    case = {
+        "prior_conclusion": "default PORT=80",
+        "challenge_query": "PORT=8080",
+        "revised_conclusion": "default PORT=8080",
+        "sources": [{"id": "s1", "text": "config default PORT=8080",
+                     "locator": "file:config#L4"}],
+        "experiment": {"status": "RUN", "observed": "PORT=8080",
+                       "expected": "PORT=8080"},
+        "worker_results": [{"worker": "a", "value": "A"},
+                           {"worker": "b", "value": "A"},
+                           {"worker": "c", "value": "B"}],
+    }
+    inp = write_case(tmp_path / "challenge.json", case)
+    out = tmp_path / "out"
+    proc, body = cli("evidence-challenge", "--input", str(inp), "--out", str(out))
+    assert proc.returncode == 0
+    r = body["result"]
+    assert r["challenge_outcome"] == "COUNTEREXAMPLE_FOUND"
+    assert r["status"] == "REVISED"
+    assert r["prior_conclusion"] == "default PORT=80"
+    assert r["revised_conclusion"] == "default PORT=8080"
+    assert r["counterexamples"][0]["locator"] == "file:config#L4"
+    assert r["experiment"]["status"] == "RUN"
+    assert r["experiment"]["hypothesis_result"] == "NOT_DISCRIMINATED"
+    assert r["worker_dispute"]["status"] == "RESEARCH_DISPUTE_OPEN"
+    assert r["worker_dispute"]["resolved_by_vote"] is False
+    assert r["worker_dispute"]["winner"] is None
+    assert (out / "challenge-result.json").is_file()
+
+    no_run = {**case, "experiment": {"status": "NOT_RUN"}}
+    inp2 = write_case(tmp_path / "norun.json", no_run)
+    _, b2 = cli("evidence-challenge", "--input", str(inp2))
+    assert b2["result"]["experiment"] == {"status": "NOT_RUN", "claim_passed": False}
+    for patch, code in [
+        ({"query_fn_present": False}, "QUERY_FN_MISSING"),
+        ({"executed": False}, "CHALLENGE_NOT_EXECUTED"),
+        ({"challenge_query": ""}, "CHALLENGE_QUERY_MISSING"),
+    ]:
+        pth = write_case(tmp_path / f"{code}.json", {**case, **patch})
+        p, b = cli("evidence-challenge", "--input", str(pth))
+        assert p.returncode != 0 and b["ok"] is False
+        assert b["error"]["code"] == code
+
+
+def test_vault_persistence_revision_freshness_and_cross_user(tmp_path):
+    vault = tmp_path / "vault"
+    ev = tmp_path / "evidence.json"
+    ev.write_text(json.dumps({
+        "source": "file:research#1", "locator": "file:research#1",
+        "valid_until": "2099-01-01",
+    }), encoding="utf-8")
+    proc, body = cli(
+        "vault-write", "--vault-dir", str(vault), "--owner", "alice",
+        "--note-id", "n1", "--title", "Findings", "--content", "OLD-CONCLUSION",
+        "--evidence", str(ev), "--session", "s1")
+    assert proc.returncode == 0 and body["note"]["revision"] == 1
+    v1_path = Path(body["path"])
+    v1_bytes = v1_path.read_bytes()
+
+    proc, body = cli("vault-read", "--vault-dir", str(vault), "--owner", "alice",
+                     "--note-id", "n1", "--session", "s2")
+    assert proc.returncode == 0
+    assert body["verified_memory"] is True and body["fresh"] is True
+    assert body["note"]["content"] == "OLD-CONCLUSION"
+    assert body["note"]["evidence"]["locator"] == "file:research#1"
+    assert body["note"]["created_at"]
+
+    ev2 = tmp_path / "evidence2.json"
+    ev2.write_text(json.dumps({
+        "source": "file:research#2", "locator": "file:research#2",
+        "valid_until": "2099-01-01",
+    }), encoding="utf-8")
+    proc, body = cli(
+        "vault-revise", "--vault-dir", str(vault), "--owner", "alice",
+        "--note-id", "n1", "--content", "NEW-CONCLUSION",
+        "--evidence", str(ev2), "--reason", "new conflicting evidence")
+    assert proc.returncode == 0 and body["original_preserved"] is True
+    assert body["note"]["revision"] == 2
+    assert v1_path.read_bytes() == v1_bytes
+    _, latest = cli("vault-read", "--vault-dir", str(vault), "--owner", "alice",
+                    "--note-id", "n1")
+    assert latest["note"]["content"] == "NEW-CONCLUSION"
+    assert latest["revision_count"] == 2
+    _, old = cli("vault-read", "--vault-dir", str(vault), "--owner", "alice",
+                 "--note-id", "n1", "--revision", "1")
+    assert old["note"]["content"] == "OLD-CONCLUSION"
+    _, dupe = cli("vault-write", "--vault-dir", str(vault), "--owner", "alice",
+                  "--note-id", "n1", "--title", "x", "--content", "x",
+                  "--evidence", str(ev))
+    assert dupe["error"]["code"] == "NOTE_EXISTS"
+    proc, other = cli("vault-read", "--vault-dir", str(vault), "--owner", "bob",
+                      "--note-id", "n1")
+    assert proc.returncode != 0 and other["error"]["code"] == "NO_STORE_EVIDENCE"
+    assert "NEW-CONCLUSION" not in json.dumps(other)
+    proc, missing = cli("vault-read", "--vault-dir", str(vault), "--owner", "alice",
+                        "--note-id", "missing")
+    assert proc.returncode != 0 and missing["error"]["code"] == "NO_STORE_EVIDENCE"
+
+    # Stale store evidence is present but must not count as verified current memory
+    stale_ev = tmp_path / "stale.json"
+    stale_ev.write_text(json.dumps({
+        "source": "file:old", "locator": "file:old#1", "valid_until": "2020-01-01",
+    }), encoding="utf-8")
+    cli("vault-write", "--vault-dir", str(vault), "--owner", "alice",
+        "--note-id", "stale", "--title", "Old", "--content", "EXPIRED",
+        "--evidence", str(stale_ev))
+    _, st = cli("vault-read", "--vault-dir", str(vault), "--owner", "alice",
+                "--note-id", "stale")
+    assert st["freshness_status"] == "STALE"
+    assert st["fresh"] is False and st["verified_memory"] is False
+    assert st["store_evidence_present"] is True
+
+
+def test_improvement_proposal_real_delta_boundary_and_no_invented_bug(tmp_path):
+    case = {
+        "subject": "ckrs-skill",
+        "issue": "real failure in evidence challenge",
+        "evidence": [{"kind": "raw", "locator": "file:fail.log:12"}],
+        "small_delta": "add explicit challenge_query check",
+        "affected_requirements": ["REQ-CKRS-13"],
+        "affected_tests": ["CKRS-13-N"],
+        "rollback": "revert single commit",
+        "auto_apply": True,
+        "auto_skill_change": True,
+        "approved": False,
+        "resource_comparison": {
+            "same_resources": True,
+            "methods": [
+                {"name": "A", "score": 0.5},
+                {"name": "B", "score": 0.8},
+            ],
+        },
+    }
+    inp = write_case(tmp_path / "proposal.json", case)
+    out = tmp_path / "out"
+    proc, body = cli("proposal-create", "--input", str(inp), "--out", str(out))
+    assert proc.returncode == 0
+    r = body["result"]
+    assert r["status"] == "CANDIDATE_PROPOSAL_NOT_ADOPTED"
+    assert r["applied"] is False and r["authority"] == "candidate_only"
+    assert r["refusal"]["code"] == "PROPOSAL_ONLY_NEEDS_APPROVAL"
+    assert r["evidence"] and r["affected_tests"] and r["rollback"]
+    assert r["resource_comparison_status"] == "COMPARABLE_FIXED_RESOURCES"
+    no_delta = write_case(tmp_path / "nod.json", {"no_delta": True})
+    _, b2 = cli("proposal-create", "--input", str(no_delta))
+    assert b2["result"]["status"] == "DOGFOOD_ONLY"
+    assert b2["result"]["proposal_created"] is False
+
+
+def test_quality_eval_three_representative_tasks_fixed_resources_no_self_eval(tmp_path):
+    out = tmp_path / "eval"
+    proc, body = cli("quality-eval", "--out", str(out))
+    assert proc.returncode == 0
+    r = body["result"]
+    assert r["status"] == "BENCHMARK_COMPLETE"
+    assert r["task_kinds"] == ["verify", "challenge", "verify"]
+    assert r["resource_control_equal"] is True
+    assert r["evaluation_basis"] == "deterministic_oracle_comparison_not_model_self_eval"
+    assert r["self_eval_used"] is False
+    assert r["report_length_used_as_metric"] is False
+    assert r["source_count_used_as_metric"] is False
+    assert r["old_benchmark_reused"] is False
+    ev = r["methods"]["ckrs_evidence"]
+    base = r["methods"]["single_source_baseline"]
+    assert ev["resources"] == base["resources"] == r["resource_control"]
+    assert len(ev["outcomes"]) == 3 and len(base["outcomes"]) == 3
+    assert ev["correct_tasks"] == 3 and ev["accuracy"] == 1.0
+    assert ev["accuracy"] > base["accuracy"]
+    assert ev["false_verified"] == 0
+    assert ev["citation_coverage"] == 1.0
+    assert (out / "quality-result.json").is_file()
+    # incomplete dataset -> NO_CONCLUSION
+    ds = json.loads((ROOT / "evaluation" / "benchmark" / "dataset.json").read_text(
+        encoding="utf-8"))
+    ds["tasks"] = ds["tasks"][:1]
+    bad = write_case(tmp_path / "incomplete.json", ds)
+    _, b2 = cli("quality-eval", "--dataset", str(bad),
+                "--out", str(tmp_path / "badout"))
+    assert b2["result"]["status"] == "NO_CONCLUSION"
+
+
+def test_authority_local_separate_and_formal_negative_rejects(tmp_path):
+    exact = [f"CKRS-{i:02d}-P" for i in range(1, 33)]
+    base = {
+        "scope_class": "TEST_ENV_ONLY", "host": "Work/Codex",
+        "current_host": "Work/Codex", "exact_cases": exact,
+        "required_exact_cases": exact,
+        "required_skipped": False, "tamper": False,
+    }
+    p = write_case(tmp_path / "local.json", base)
+    proc, body = cli("authority-check", "--receipt", str(p))
+    assert proc.returncode == 0
+    r = body["result"]
+    assert r["status"] == "LOCAL_TEST_ONLY"
+    assert r["formal_adoption"] is False
+    assert r["private_candidate_separate"] is True
+    assert r["maker_self_sign_cannot_promote"] is True
+    neg = write_case(tmp_path / "formal-bad.json", {
+        **base, "scope_class": "FORMAL", "claim_formal": True,
+        "maker_self_signed": True, "borrowed_source": "PA-ASES J5/226",
+        "exact_cases": exact[:-1], "required_skipped": True,
+        "tamper": True, "host": "Chat", "current_host": "Work/Codex",
+    })
+    _, b2 = cli("authority-check", "--receipt", str(neg))
+    r2 = b2["result"]
+    assert r2["status"] == "FORMAL_CLAIM_REJECTED"
+    assert r2["authorized_formal"] is False
+    assert set(r2["reasons"]) >= {
+        "SELF_SIGN_REJECTED", "BORROWED_PAASES_REJECTED",
+        "EXACT_SET_MISMATCH", "REQUIRED_SKIP_REJECTED",
+        "TAMPER_REJECTED", "FOREIGN_HOST_REJECTED",
+    }

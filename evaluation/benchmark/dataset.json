@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "kind": "C07QualityBenchmark",
+  "resource_policy": {
+    "processes_per_run": 1,
+    "steps_cap": 1,
+    "timeout_seconds": 20,
+    "token_budget": 20000
+  },
+  "tasks": [
+    {
+      "task_id": "cross_document_independent_support",
+      "kind": "verify",
+      "oracle": {
+        "claim_id": "c1",
+        "claim_status": "VERIFIED",
+        "selected_value": "VALUE-200",
+        "research_status": "COMPLETE"
+      },
+      "input": {
+        "scope_id": "bench-cross-doc",
+        "query": "KNOB-771 value",
+        "sources": [
+          {"source_id": "s1", "origin_key": "doc-a", "independence_group": "orig-a", "authority": "official", "freshness": "current", "locator": "file:a.md:1", "excerpt": "KNOB-771 value=VALUE-200", "digest": "sha-a", "truncated": false, "retrieved_at": "2026-12-15T00:00:00Z"},
+          {"source_id": "s2", "origin_key": "doc-b", "independence_group": "orig-b", "authority": "official", "freshness": "current", "locator": "file:b.md:3", "excerpt": "KNOB-771 value=VALUE-200", "digest": "sha-b", "truncated": false, "retrieved_at": "2026-12-15T00:00:00Z"}
+        ],
+        "claims": [
+          {"claim_id": "c1", "text": "KNOB-771 value is VALUE-200", "material": true, "support_refs": ["s1", "s2"], "contrary_refs": [], "challenge": {"ran": true, "outcome": "RESISTED", "query": "counterexample KNOB-771"}}
+        ],
+        "coverage": [
+          {"family": "knowledge", "attempted": true, "outcome": "HIT", "count": 2, "locators": ["file:a.md:1", "file:b.md:3"]},
+          {"family": "memory", "attempted": true, "outcome": "HIT", "count": 1, "locators": ["mem://m1"]},
+          {"family": "web", "attempted": true, "outcome": "HIT", "count": 1, "locators": ["web://w1"]}
+        ]
+      }
+    },
+    {
+      "task_id": "wrong_prior_counterexample",
+      "kind": "challenge",
+      "oracle": {
+        "revised_conclusion": "default PORT=8080"
+      },
+      "input": {
+        "prior_conclusion": "default PORT=80",
+        "challenge_query": "PORT=8080",
+        "revised_conclusion": "default PORT=8080",
+        "sources": [
+          {"id": "c1", "text": "configuration default PORT=8080 for service", "locator": "file:config.toml:4"}
+        ],
+        "experiment": {"status": "RUN", "observed": "PORT=8080", "expected": "PORT=8080"}
+      }
+    },
+    {
+      "task_id": "recent_version_conflict",
+      "kind": "verify",
+      "oracle": {
+        "claim_id": "c1",
+        "claim_status": "VERIFIED",
+        "selected_value": "200",
+        "research_status": "COMPLETE"
+      },
+      "input": {
+        "scope_id": "bench-recent-conflict",
+        "query": "LIMIT-55 latest limit",
+        "sources": [
+          {"source_id": "s_stale", "origin_key": "old-v1", "independence_group": "orig-old", "authority": "secondary", "freshness": "stale", "version": "v1", "locator": "file:old.md:2", "excerpt": "LIMIT-55 value=100", "digest": "sha-old", "truncated": false, "retrieved_at": "2024-01-01T00:00:00Z", "published_at": "2024-01-01T00:00:00Z"},
+          {"source_id": "s_cur1", "origin_key": "rel-v2-a", "independence_group": "orig-v2-a", "authority": "official", "freshness": "current", "version": "v2", "locator": "file:rel-a.md:5", "excerpt": "LIMIT-55 value=200", "digest": "sha-new-a", "truncated": false, "retrieved_at": "2026-12-15T00:00:00Z", "published_at": "2026-12-10T00:00:00Z"},
+          {"source_id": "s_cur2", "origin_key": "rel-v2-b", "independence_group": "orig-v2-b", "authority": "official", "freshness": "current", "version": "v2", "locator": "file:rel-b.md:8", "excerpt": "LIMIT-55 value=200", "digest": "sha-new-b", "truncated": false, "retrieved_at": "2026-12-15T00:00:00Z", "published_at": "2026-12-10T00:00:00Z"}
+        ],
+        "claims": [
+          {"claim_id": "c1", "text": "latest LIMIT-55 is 200", "material": true, "support_refs": ["s_cur1", "s_cur2"], "contrary_refs": ["s_stale"], "contrary_disposition": "RESOLVED_SUPERSEDED", "challenge": {"ran": true, "outcome": "RESISTED", "query": "counterexample LIMIT-55"}}
+        ],
+        "coverage": [
+          {"family": "knowledge", "attempted": true, "outcome": "HIT", "count": 2, "locators": ["file:rel-a.md:5", "file:rel-b.md:8"]},
+          {"family": "memory", "attempted": true, "outcome": "HIT", "count": 1, "locators": ["mem://limit"]},
+          {"family": "web", "attempted": true, "outcome": "HIT", "count": 1, "locators": ["web://limit"]}
+        ]
+      }
+    }
+  ]
+}

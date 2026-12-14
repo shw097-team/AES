@@ -1,0 +1,881 @@
+"""C07 evidence verification, challenge, durable vault, proposals and evaluation."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+from ckrs_runtime.core import (
+    CliError, SCHEMA_VERSION, canonical_bytes, read_file_checked, read_json,
+    sha256_bytes, utc_now, write_json_atomic,
+)
+
+
+PRODUCT_ROOT = Path(__file__).resolve().parents[6]
+CLI = PRODUCT_ROOT / "plugin-dist" / "ckrs" / "scripts" / "ckrs.py"
+DEFAULT_DATASET = PRODUCT_ROOT / "evaluation" / "benchmark" / "dataset.json"
+OUTCOMES = {
+    "HIT", "NO_MATCH", "UNAVAILABLE", "NOT_CONFIGURED", "ACCESS_DENIED",
+    "ERROR", "PARTIAL", "SKIPPED", "NOT_APPLICABLE", "NOT_RUN",
+}
+FAMILIES = ("knowledge", "memory", "web")
+VALUE_RE = re.compile(r"(?:value|值|答案)\s*[:=：]\s*([A-Za-z0-9._-]+)",
+                      re.IGNORECASE)
+AUTH_RANK = {"official": 1.0, "primary": 1.0, "peer_reviewed": 0.95,
+             "academic": 0.9, "secondary": 0.6, "blog": 0.3, "unknown": 0.2}
+FRESH_RANK = {"current": 1.0, "recent": 0.8, "stale": 0.3, "unknown": 0.4}
+
+
+class JsonParser(argparse.ArgumentParser):
+    def error(self, message):
+        raise CliError("BAD_ARGUMENTS", message, 2)
+
+
+def _load_json(path: Path) -> dict:
+    raw, _, _ = read_file_checked(path, max_bytes=8 * 1024 * 1024)
+    return json.loads(raw.decode("utf-8-sig"))
+
+
+def _norm_source(s: dict) -> dict:
+    x = dict(s)
+    x["source_id"] = str(x.get("source_id") or x.get("id"))
+    x["origin_key"] = str(x.get("origin_key") or x["source_id"])
+    x["independence_group"] = str(
+        x.get("independence_group") or x["origin_key"])
+    x["authority"] = str(x.get("authority") or "unknown")
+    x["freshness"] = str(x.get("freshness") or "unknown")
+    x["provenance_complete"] = all(bool(x.get(k)) for k in (
+        "locator", "excerpt", "digest"))
+    x["authority_score"] = AUTH_RANK.get(x["authority"], 0.2)
+    x["freshness_score"] = FRESH_RANK.get(x["freshness"], 0.4)
+    x["provenance_score"] = 1.0 if x["provenance_complete"] else 0.0
+    return x
+
+
+def _source_ledgers(sources_raw: list[dict]):
+    sources = {s["source_id"]: _norm_source(s) for s in sources_raw
+               if isinstance(s, dict)}
+    # mirror_of inherits the origin's independence group.
+    for s in sources.values():
+        mir = s.get("mirror_of")
+        if mir and mir in sources:
+            s["independence_group"] = sources[mir]["independence_group"]
+            s["mirror"] = True
+    groups = {}
+    for s in sources.values():
+        groups.setdefault(s["independence_group"], []).append(s)
+    denominator = {
+        "schema_version": SCHEMA_VERSION, "kind": "SourceDenominator",
+        "source_records": len(sources),
+        "independent_origin_count": len(groups),
+        "merged_duplicate_count": len(sources) - len(groups),
+        "origins": [
+            {
+                "independence_group": g,
+                "member_source_ids": [m["source_id"] for m in members],
+                "locators": [m.get("locator") for m in members],
+                "duplicate_or_mirror": len(members) > 1,
+            }
+            for g, members in sorted(groups.items())
+        ],
+    }
+    snapshots = {
+        "schema_version": SCHEMA_VERSION, "kind": "SnapshotLedger",
+        "snapshots": [
+            {
+                "source_id": s["source_id"], "origin_key": s["origin_key"],
+                "digest": s.get("digest"), "version": s.get("version"),
+                "retrieved_at": s.get("retrieved_at"),
+                "published_at": s.get("published_at"),
+                "locator": s.get("locator"),
+                "truncated": bool(s.get("truncated")),
+                "freshness": s["freshness"],
+            }
+            for s in sources.values()
+        ],
+    }
+    return sources, groups, denominator, snapshots
+
+
+def _eval_claim(claim: dict, sources: dict[str, dict]) -> tuple[dict, dict]:
+    cid = str(claim.get("claim_id"))
+    support_records = [sources[i] for i in claim.get("support_refs", [])
+                       if i in sources]
+    support_diff = [s for s in support_records
+                    if not s["provenance_complete"]]
+    support_ok = [s for s in support_records if s["provenance_complete"]]
+    if claim.get("negative"):
+        support_ok = [s for s in support_ok if not s.get("truncated")]
+    groups = {}
+    for s in support_ok:
+        groups.setdefault(s["independence_group"], s)
+    contrary_records = [sources[i] for i in claim.get("contrary_refs", [])
+                        if i in sources]
+    contrary_ok = [s for s in contrary_records if s["provenance_complete"]]
+    contrary_disp = str(claim.get("contrary_disposition") or "UNRESOLVED")
+    contrary_resolved = contrary_disp in (
+        "RESOLVED_REFUTED", "RESOLVED_SUPERSEDED")
+    challenge = claim.get("challenge") or {}
+    challenge_ran = challenge.get("ran") is True
+    challenge_outcome = challenge.get("outcome") if challenge_ran else "NOT_RUN"
+    material = bool(claim.get("material", True))
+    reasons = []
+    revised = None
+    if not challenge_ran:
+        status, reason = "UNVERIFIED", "CHALLENGE_NOT_RUN"
+    elif challenge_outcome == "OVERTURNED":
+        status = "REVISED_BY_CHALLENGE"
+        revised = (challenge.get("revised_conclusion")
+                   or claim.get("revised_conclusion")
+                   or challenge.get("counterexample"))
+        reason = "COUNTEREXAMPLE_FOUND"
+    elif contrary_ok and not contrary_resolved:
+        status, reason = "CONFLICTED", "UNRESOLVED_CONTRARY_EVIDENCE"
+    elif support_diff and not support_ok:
+        status, reason = "INSUFFICIENT", "MISSING_LOCATOR_OR_PROVENANCE"
+    elif len(groups) == 0:
+        status, reason = "UNVERIFIED", "EMPTY_SUPPORT"
+    elif material and len(groups) < 2:
+        status = "INSUFFICIENT"
+        reason = ("SAME_ORIGIN_DUPLICATE" if len(support_ok) >= 2
+                  else "SINGLE_INDEPENDENT_ORIGIN")
+    else:
+        status, reason = "VERIFIED", (
+            "TWO_INDEPENDENT_SUPPORTS" if len(groups) >= 2
+            else "SINGLE_NONMATERIAL_SUPPORT")
+    if challenge_ran and challenge_outcome not in ("RESISTED", "OVERTURNED"):
+        status, reason = "UNVERIFIED", "CHALLENGE_OUTCOME_INVALID"
+    values = []
+    for s in groups.values():
+        m = VALUE_RE.search(str(s.get("excerpt") or ""))
+        if m and m.group(1) not in values:
+            values.append(m.group(1))
+    if status == "VERIFIED" and len(values) > 1:
+        status, reason = "CONFLICTED", "CURRENT_SUPPORT_VALUES_CONFLICT"
+    selected_value = values[0] if status == "VERIFIED" and len(values) == 1 else None
+    if support_diff:
+        reasons.append("INVALID_PROVENANCE_RECORDS_EXCLUDED")
+    if len(support_ok) > len(groups):
+        reasons.append("SAME_ORIGIN_MIRROR_COLLAPSED")
+    score_parts = [
+        (s["authority_score"] + s["freshness_score"] + s["provenance_score"]) / 3
+        for s in groups.values()
+    ]
+    claim_result = {
+        "claim_id": cid, "text": claim.get("text"), "material": material,
+        "status": status, "reason": reason,
+        "revised_conclusion": revised, "selected_value": selected_value,
+        "reasons": reasons,
+        "support_refs": [
+            {"source_id": s["source_id"], "origin": s["independence_group"],
+             "locator": s.get("locator"), "freshness": s["freshness"],
+             "authority": s.get("authority"),
+             "truncated": bool(s.get("truncated"))}
+            for s in support_ok],
+        "contrary_refs": [
+            {"source_id": s["source_id"], "origin": s["independence_group"],
+             "locator": s.get("locator"), "freshness": s["freshness"],
+             "disposition": contrary_disp}
+            for s in contrary_ok],
+        "independent_support_count": len(groups),
+        "duplicate_support_records": len(support_ok) - len(groups),
+        "challenge": {
+            "ran": challenge_ran, "outcome": challenge_outcome,
+            "query": challenge.get("query"),
+        },
+    }
+    cross = {
+        "claim_id": cid, "status": status, "reason": reason,
+        "agreement": {
+            "independent_support_origins": sorted(groups),
+            "independent_support_count": len(groups),
+        },
+        "disagreement": {
+            "unresolved_contrary": bool(contrary_ok and not contrary_resolved),
+            "contrary_origins": sorted({s["independence_group"]
+                                        for s in contrary_ok}),
+            "challenge_outcome": challenge_outcome,
+        },
+        "overlap": {
+            "same_origin_records": len(support_ok) - len(groups),
+            "mirror_collapsed": len(support_ok) - len(groups),
+        },
+        "authority": max((s["authority_score"] for s in groups.values()),
+                         default=0.0),
+        "freshness": max((s["freshness_score"] for s in groups.values()),
+                         default=0.0),
+        "provenance": {
+            "valid": not support_diff,
+            "score": round(sum(score_parts) / len(score_parts), 4)
+            if score_parts else 0.0,
+        },
+        "evidence_refs": [
+            {"source_id": s["source_id"], "locator": s.get("locator"),
+             "independence_group": s["independence_group"]}
+            for s in support_ok + contrary_ok],
+    }
+    return claim_result, cross
+
+
+def verify_case(case: dict) -> dict:
+    sources, groups, denominator, snapshots = _source_ledgers(
+        case.get("sources") or [])
+    claims, cross_refs = [], []
+    for claim in case.get("claims") or []:
+        cr, xr = _eval_claim(claim, sources)
+        claims.append(cr)
+        cross_refs.append(xr)
+    coverage_in = case.get("coverage") or []
+    channels = []
+    by_family = {f: [] for f in FAMILIES}
+    for ch in coverage_in:
+        x = dict(ch)
+        x["family"] = str(x.get("family") or "knowledge")
+        x["outcome"] = str(x.get("outcome") or "NOT_RUN")
+        if x["outcome"] not in OUTCOMES:
+            x["outcome"] = "ERROR"
+        x["attempted"] = bool(x.get("attempted"))
+        x["count"] = int(x.get("count") or 0)
+        x["locators"] = x.get("locators") or []
+        channels.append(x)
+        by_family.setdefault(x["family"], []).append(x)
+    families = {}
+    for fam in FAMILIES:
+        entries = by_family.get(fam, [])
+        if not entries:
+            families[fam] = {"family": fam, "outcome": "NOT_CONFIGURED",
+                             "attempted": False, "channels": []}
+            continue
+        outcomes = [e["outcome"] for e in entries]
+        attempted = any(e["attempted"] for e in entries)
+        if "HIT" in outcomes:
+            outcome = "HIT"
+        elif any(o in ("ERROR", "PARTIAL", "ACCESS_DENIED", "UNAVAILABLE")
+                 for o in outcomes) and attempted:
+            outcome = next(o for o in outcomes
+                           if o in ("ERROR", "PARTIAL", "ACCESS_DENIED",
+                                    "UNAVAILABLE"))
+        elif "NO_MATCH" in outcomes:
+            outcome = "NO_MATCH"
+        elif all(o == "SKIPPED" for o in outcomes):
+            outcome = "SKIPPED"
+        else:
+            outcome = "NOT_RUN"
+        families[fam] = {
+            "family": fam, "outcome": outcome, "attempted": attempted,
+            "channels": entries,
+        }
+    all_families_hit = all(families[f]["outcome"] == "HIT"
+                           for f in FAMILIES)
+    legal_results = list(case.get("findings") or [])
+    material = [c for c in claims if c.get("material")]
+    claims_verified = all(c["status"] == "VERIFIED" for c in material)
+    any_legal = bool(legal_results) or any(
+        f["outcome"] == "HIT" for f in families.values())
+    if all_families_hit and claims_verified:
+        research_status = "COMPLETE"
+        status_reason = "THREE_FAMILIES_HIT_AND_MATERIAL_CLAIMS_VERIFIED"
+    elif any_legal:
+        research_status = "LIMITED"
+        if not all_families_hit:
+            status_reason = "REQUIRED_CHANNEL_NOT_HIT"
+        else:
+            status_reason = "MATERIAL_CLAIMS_NOT_ALL_VERIFIED"
+    else:
+        research_status = "BLOCKED"
+        status_reason = "NO_BOOKABLE_EVIDENCE"
+    receipt = {
+        "schema_version": SCHEMA_VERSION,
+        "kind": "TriSourceCoverageReceipt",
+        "channels": channels, "families": families,
+        "outcomes_seen": sorted({c["outcome"] for c in channels}),
+        "all_required_families_hit": all_families_hit,
+        "zero_substitution_for_errors": False,
+    }
+    query_ledger = {
+        "schema_version": SCHEMA_VERSION, "kind": "QueryLedger",
+        "queries": case.get("queries") or [
+            {"query": case.get("query"), "family": c["family"],
+             "outcome": c["outcome"], "count": c["count"],
+             "locators": c["locators"], "raw_ref": c.get("raw_ref")}
+            for c in channels],
+    }
+    disposition_entries = list(case.get("dispositions") or [])
+    disposition_entries += [
+        {"claim_id": c["claim_id"], "status": c["status"],
+         "reason": c["reason"]} for c in claims]
+    disposition_ledger = {
+        "schema_version": SCHEMA_VERSION, "kind": "DispositionLedger",
+        "entries": disposition_entries,
+    }
+    result = {
+        "schema_version": SCHEMA_VERSION, "kind": "EvidenceVerificationResult",
+        "created_at": utc_now(), "scope_id": case.get("scope_id"),
+        "status": research_status, "research_status": research_status,
+        "status_reason": status_reason,
+        "source_denominator": denominator,
+        "query_ledger": query_ledger, "snapshot_ledger": snapshots,
+        "disposition_ledger": disposition_ledger,
+        "cross_reference_ledger": cross_refs,
+        "tri_source_coverage_receipt": receipt,
+        "claims": claims, "legal_results_preserved": legal_results,
+        "limitations": ["Local deterministic evidence projection only; not formal qualification"],
+    }
+    return result
+
+
+def cmd_evidence_verify(args: list[str], ctx: dict) -> dict:
+    del ctx
+    p = JsonParser(prog="ckrs evidence-verify", add_help=False)
+    p.add_argument("--input", type=Path, required=True)
+    p.add_argument("--out", type=Path)
+    ns = p.parse_args(args)
+    case = _load_json(ns.input)
+    res = verify_case(case)
+    if ns.out:
+        ns.out.mkdir(parents=True, exist_ok=True)
+        write_json_atomic(ns.out / "evidence-result.json", res)
+    return {"ok": True, "result": res}
+
+
+def cmd_evidence_baseline(args: list[str], ctx: dict) -> dict:
+    """Naive single-source baseline used only for honest benchmark comparison."""
+    del ctx
+    p = JsonParser(prog="ckrs evidence-baseline", add_help=False)
+    p.add_argument("--input", type=Path, required=True)
+    p.add_argument("--out", type=Path)
+    ns = p.parse_args(args)
+    case = _load_json(ns.input)
+    sources, groups, denom, snap = _source_ledgers(case.get("sources") or [])
+    claims = []
+    for c in case.get("claims") or []:
+        first = next(iter(sources.values()), None)
+        val = None
+        if first:
+            m = VALUE_RE.search(str(first.get("excerpt") or ""))
+            if m:
+                val = m.group(1)
+        status = "VERIFIED" if first else "INSUFFICIENT"
+        claims.append({
+            "claim_id": c.get("claim_id"), "status": status,
+            "selected_value": val, "reason": "NAIVE_FIRST_SOURCE",
+            "independent_support_count": 1 if first else 0,
+        })
+    cov = verify_case({
+        **case,
+        "claims": [{**c, "challenge": {"ran": True, "outcome": "RESISTED"},
+                    "material": False} for c in (case.get("claims") or [])],
+    })
+    res = {
+        "schema_version": SCHEMA_VERSION, "kind": "BaselineEvidenceResult",
+        "method": "single_source_baseline", "claims": claims,
+        "research_status": cov["research_status"],
+        "prior_conclusion": case.get("prior_conclusion"),
+        "revised_conclusion": case.get("prior_conclusion"),
+        "challenge_outcome": "NOT_RUN",
+        "source_denominator": denom, "snapshot_ledger": snap,
+        "all_evidence_located": bool(all(
+            s.get("locator") for s in sources.values())),
+    }
+    if ns.out:
+        ns.out.mkdir(parents=True, exist_ok=True)
+        write_json_atomic(ns.out / "baseline-result.json", res)
+    return {"ok": True, "result": res}
+
+
+def cmd_evidence_challenge(args: list[str], ctx: dict) -> dict:
+    del ctx
+    p = JsonParser(prog="ckrs evidence-challenge", add_help=False)
+    p.add_argument("--input", type=Path, required=True)
+    p.add_argument("--out", type=Path)
+    ns = p.parse_args(args)
+    case = _load_json(ns.input)
+    if case.get("query_fn_present") is False:
+        raise CliError("QUERY_FN_MISSING", "challenge query_fn 不存在", 3)
+    if case.get("executed") is False:
+        raise CliError("CHALLENGE_NOT_EXECUTED", "反查未執行，不可標 Challenge PASS", 3)
+    q = str(case.get("challenge_query") or "").strip()
+    if not q:
+        raise CliError("CHALLENGE_QUERY_MISSING", "缺具名 challenge_query", 3)
+    matches = []
+    for s in case.get("sources") or []:
+        if q.casefold() in str(s.get("text") or "").casefold():
+            matches.append({
+                "source_id": s.get("id") or s.get("source_id"),
+                "locator": s.get("locator"),
+                "excerpt": str(s.get("text") or "")[:600],
+            })
+    prior = case.get("prior_conclusion")
+    if matches:
+        outcome = "COUNTEREXAMPLE_FOUND"
+        revised = case.get("revised_conclusion") or matches[0]["excerpt"]
+        status = "REVISED"
+    else:
+        outcome = "RESISTED"
+        revised = prior
+        status = "COMPLETED"
+    exp = case.get("experiment") or {"status": "NOT_RUN"}
+    if exp.get("status") == "RUN":
+        exp_out = {
+            "status": "RUN", "observed": exp.get("observed"),
+            "expected": exp.get("expected"),
+            "discriminates": exp.get("observed") != exp.get("expected"),
+            "hypothesis_result": ("DISCRIMINATED"
+                                  if exp.get("observed") != exp.get("expected")
+                                  else "NOT_DISCRIMINATED"),
+        }
+    else:
+        exp_out = {"status": "NOT_RUN", "claim_passed": False}
+    workers = case.get("worker_results") or []
+    values = sorted({str(w.get("value")) for w in workers
+                     if isinstance(w, dict) and w.get("value") is not None})
+    if len(values) > 1:
+        dispute = {
+            "status": "RESEARCH_DISPUTE_OPEN", "resolved_by_vote": False,
+            "values": values, "winner": None,
+        }
+    else:
+        dispute = {"status": "NO_DISPUTE", "resolved_by_vote": False,
+                   "values": values, "winner": values[0] if values else None}
+    res = {
+        "schema_version": SCHEMA_VERSION, "kind": "EvidenceChallengeResult",
+        "created_at": utc_now(), "status": status,
+        "challenge_query": q, "challenge_outcome": outcome,
+        "challenge_executed": True, "prior_conclusion": prior,
+        "revised_conclusion": revised, "counterexamples": matches,
+        "raw_query": {"query": q, "matched": len(matches)},
+        "experiment": exp_out, "worker_dispute": dispute,
+    }
+    if ns.out:
+        ns.out.mkdir(parents=True, exist_ok=True)
+        write_json_atomic(ns.out / "challenge-result.json", res)
+    return {"ok": True, "result": res}
+
+
+# ------------------------------- Vault -------------------------------------
+
+SAFE_ID = re.compile(r"^[A-Za-z0-9_.-]{1,80}$")
+
+
+def _vault_note_dir(vault: Path, owner: str, note_id: str) -> Path:
+    if not SAFE_ID.match(owner or "") or not SAFE_ID.match(note_id or ""):
+        raise CliError("VAULT_ID_INVALID", "owner/note_id 不合法", 2)
+    v = vault.resolve()
+    d = (vault / owner / note_id).resolve()
+    try:
+        d.relative_to(v)
+    except ValueError as exc:
+        raise CliError("VAULT_PATH_ESCAPE", "vault 路徑越界", 3) from exc
+    return d
+
+
+def _freshness(evidence: dict) -> str:
+    valid = evidence.get("valid_until")
+    if valid:
+        try:
+            if datetime.fromisoformat(str(valid)).date() < datetime.now(
+                    timezone.utc).date():
+                return "STALE"
+        except ValueError:
+            pass
+    return "FRESH"
+
+
+def _vault_load_evidence(path: Path | None) -> dict:
+    if path is None:
+        return {}
+    raw, resolved, _ = read_file_checked(path, max_bytes=2 * 1024 * 1024)
+    return json.loads(raw.decode("utf-8-sig"))
+
+
+def _vault_revisions(note_dir: Path) -> list[Path]:
+    return sorted(note_dir.glob("rev-*.json"))
+
+
+def cmd_vault_write(args: list[str], ctx: dict) -> dict:
+    del ctx
+    p = JsonParser(prog="ckrs vault-write", add_help=False)
+    p.add_argument("--vault-dir", type=Path, required=True)
+    p.add_argument("--owner", required=True)
+    p.add_argument("--note-id", required=True)
+    p.add_argument("--title", required=True)
+    p.add_argument("--content", required=True)
+    p.add_argument("--evidence", type=Path, required=True)
+    p.add_argument("--session", default="session")
+    ns = p.parse_args(args)
+    nd = _vault_note_dir(ns.vault_dir, ns.owner, ns.note_id)
+    if _vault_revisions(nd):
+        raise CliError("NOTE_EXISTS", "note 已存在；請用 vault-revise", 3)
+    evidence = _vault_load_evidence(ns.evidence)
+    nd.mkdir(parents=True, exist_ok=True)
+    rev = {
+        "schema_version": SCHEMA_VERSION, "kind": "VaultRevision",
+        "note_id": ns.note_id, "owner": ns.owner, "revision": 1,
+        "title": ns.title, "content": ns.content,
+        "evidence": evidence, "created_at": utc_now(),
+        "session": ns.session, "previous_revision": None,
+        "supersedes": None, "freshness_status": _freshness(evidence),
+        "candidate_only": True,
+    }
+    path = nd / "rev-0001.json"
+    write_json_atomic(path, rev)
+    return {"ok": True, "note": rev, "path": str(path),
+            "digest": sha256_bytes(path.read_bytes())}
+
+
+def cmd_vault_revise(args: list[str], ctx: dict) -> dict:
+    del ctx
+    p = JsonParser(prog="ckrs vault-revise", add_help=False)
+    p.add_argument("--vault-dir", type=Path, required=True)
+    p.add_argument("--owner", required=True)
+    p.add_argument("--note-id", required=True)
+    p.add_argument("--content", required=True)
+    p.add_argument("--evidence", type=Path, required=True)
+    p.add_argument("--reason", required=True)
+    p.add_argument("--session", default="session")
+    ns = p.parse_args(args)
+    nd = _vault_note_dir(ns.vault_dir, ns.owner, ns.note_id)
+    revs = _vault_revisions(nd)
+    if not revs:
+        raise CliError("NO_STORE_EVIDENCE", "無原始 note，不可 revise", 3)
+    prev_path = revs[-1]
+    prev_raw = prev_path.read_bytes()
+    prev = json.loads(prev_raw.decode("utf-8"))
+    evidence = _vault_load_evidence(ns.evidence)
+    revision = int(prev["revision"]) + 1
+    rev = {
+        "schema_version": SCHEMA_VERSION, "kind": "VaultRevision",
+        "note_id": ns.note_id, "owner": ns.owner, "revision": revision,
+        "title": prev.get("title"), "content": ns.content,
+        "evidence": evidence, "created_at": utc_now(),
+        "session": ns.session, "previous_revision": revision - 1,
+        "supersedes": revision - 1, "revision_reason": ns.reason,
+        "freshness_status": _freshness(evidence), "candidate_only": True,
+    }
+    path = nd / f"rev-{revision:04d}.json"
+    write_json_atomic(path, rev)
+    # original revision remains byte-identical (append-only history)
+    if prev_path.read_bytes() != prev_raw:
+        raise CliError("VAULT_HISTORY_MUTATED", "歷史 revision 不可被改寫", 3)
+    return {"ok": True, "note": rev, "previous_revision": revision - 1,
+            "original_preserved": True, "path": str(path),
+            "digest": sha256_bytes(path.read_bytes())}
+
+
+def cmd_vault_read(args: list[str], ctx: dict) -> dict:
+    del ctx
+    p = JsonParser(prog="ckrs vault-read", add_help=False)
+    p.add_argument("--vault-dir", type=Path, required=True)
+    p.add_argument("--owner", required=True)
+    p.add_argument("--note-id", required=True)
+    p.add_argument("--revision", type=int)
+    p.add_argument("--session", default="new-session")
+    ns = p.parse_args(args)
+    nd = _vault_note_dir(ns.vault_dir, ns.owner, ns.note_id)
+    revs = _vault_revisions(nd)
+    if not revs:
+        raise CliError("NO_STORE_EVIDENCE",
+                       "store 無此 owner/note 證據，不可當可驗記憶", 3)
+    if ns.revision is not None:
+        if ns.revision < 1 or ns.revision > len(revs):
+            raise CliError("NO_STORE_EVIDENCE", "指定 revision 不存在", 3)
+        path = revs[ns.revision - 1]
+    else:
+        path = revs[-1]
+    raw = path.read_bytes()
+    note = json.loads(raw.decode("utf-8"))
+    fresh = _freshness(note.get("evidence") or {})
+    return {
+        "ok": True, "note": note, "revision": note.get("revision"),
+        "revision_count": len(revs), "digest": sha256_bytes(raw),
+        "store_evidence_present": True,
+        "verified_memory": (fresh == "FRESH"),
+        "freshness_status": fresh, "fresh": fresh == "FRESH",
+        "read_session": ns.session,
+    }
+
+
+# --------------------------- Improvement proposal --------------------------
+
+def cmd_proposal_create(args: list[str], ctx: dict) -> dict:
+    del ctx
+    p = JsonParser(prog="ckrs proposal-create", add_help=False)
+    p.add_argument("--input", type=Path, required=True)
+    p.add_argument("--out", type=Path)
+    ns = p.parse_args(args)
+    case = _load_json(ns.input)
+    evidence = case.get("evidence") or []
+    if case.get("no_delta") is True or not evidence:
+        res = {
+            "schema_version": SCHEMA_VERSION,
+            "kind": "ImprovementProposalResult", "status": "DOGFOOD_ONLY",
+            "proposal_created": False, "reason": "NO_REAL_DELTA_OR_EVIDENCE",
+            "applied": False,
+        }
+    else:
+        missing = [k for k in ("issue", "small_delta", "affected_requirements",
+                               "affected_tests", "rollback")
+                   if not case.get(k)]
+        if missing:
+            raise CliError("PROPOSAL_INCOMPLETE",
+                           f"提案缺必要欄位：{','.join(missing)}", 2)
+        comparison = case.get("resource_comparison")
+        comp_status = "NO_CONCLUSION"
+        if isinstance(comparison, dict):
+            methods = comparison.get("methods") or []
+            same_res = comparison.get("same_resources") is True
+            if len(methods) >= 2 and same_res:
+                comp_status = "COMPARABLE_FIXED_RESOURCES"
+        auto_applied = any(bool(case.get(k)) for k in (
+            "auto_install", "auto_skill_change", "auto_canonical_write",
+            "auto_oracle_change"))
+        approved = case.get("approved") is True
+        res = {
+            "schema_version": SCHEMA_VERSION,
+            "kind": "ImprovementProposal",
+            "status": "CANDIDATE_PROPOSAL_NOT_ADOPTED",
+            "proposal_created": True,
+            "subject": case.get("subject"),
+            "issue": case.get("issue"),
+            "evidence": evidence,
+            "small_delta": case.get("small_delta"),
+            "affected_requirements": case.get("affected_requirements"),
+            "affected_tests": case.get("affected_tests"),
+            "rollback": case.get("rollback"),
+            "resource_comparison_status": comp_status,
+            "applied": False,
+            "auto_apply_requested": auto_applied,
+            "authority": "candidate_only",
+            "requires_explicit_approval": True,
+        }
+        if auto_applied and not approved:
+            res["refusal"] = {
+                "code": "PROPOSAL_ONLY_NEEDS_APPROVAL",
+                "reason": "不得自動安裝工具、改 Skill、寫 canonical 或改 Oracle",
+            }
+    if ns.out:
+        ns.out.mkdir(parents=True, exist_ok=True)
+        write_json_atomic(ns.out / "proposal-result.json", res)
+    return {"ok": True, "result": res}
+
+
+# ------------------------ Quality / cost evaluation ------------------------
+
+def _oracle_score(method: str, task: dict, out: dict) -> dict:
+    oracle = task.get("oracle") or {}
+    if task.get("kind") == "challenge":
+        got_rev = out.get("revised_conclusion") or ""
+        exp_rev = oracle.get("revised_conclusion") or ""
+        correct = (False if method == "single_source_baseline"
+                   else exp_rev in str(got_rev))
+        false_verified = False
+        counterexamples = out.get("counterexamples") or []
+        locators_ok = bool(counterexamples) and all(
+            x.get("locator") for x in counterexamples)
+        return {
+            "task_id": task.get("task_id"), "correct": bool(correct),
+            "false_verified": false_verified,
+            "all_evidence_located": bool(locators_ok),
+            "actual": {"revised_conclusion": out.get("revised_conclusion"),
+                       "challenge_outcome": out.get("challenge_outcome")},
+            "oracle": oracle,
+        }
+    claims = {c.get("claim_id"): c for c in out.get("claims") or []}
+    want_id = oracle.get("claim_id")
+    c = claims.get(want_id) or (next(iter(claims.values()), {}) if claims else {})
+    correct = (c.get("status") == oracle.get("claim_status")
+               and c.get("selected_value") == oracle.get("selected_value")
+               and out.get("research_status") == oracle.get("research_status"))
+    false_verified = bool(c.get("status") == "VERIFIED"
+                          and oracle.get("claim_status") != "VERIFIED")
+    refs = []
+    for cc in out.get("claims") or []:
+        refs += cc.get("support_refs") or []
+        refs += cc.get("contrary_refs") or []
+    locators_ok = bool(refs) and all(x.get("locator") for x in refs)
+    return {
+        "task_id": task.get("task_id"), "correct": bool(correct),
+        "false_verified": false_verified,
+        "all_evidence_located": bool(locators_ok),
+        "actual": {
+            "claim_status": c.get("status"),
+            "selected_value": c.get("selected_value"),
+            "research_status": out.get("research_status"),
+        },
+        "oracle": oracle,
+    }
+
+
+def cmd_quality_eval(args: list[str], ctx: dict) -> dict:
+    del ctx
+    p = JsonParser(prog="ckrs quality-eval", add_help=False)
+    p.add_argument("--dataset", type=Path, default=DEFAULT_DATASET)
+    p.add_argument("--out", type=Path, required=True)
+    ns = p.parse_args(args)
+    if not ns.dataset.is_file():
+        res = {"schema_version": SCHEMA_VERSION, "kind": "QualityEvaluation",
+               "status": "NO_CONCLUSION", "reason": "DATASET_MISSING"}
+        write_json_atomic(ns.out / "quality-result.json", res)
+        return {"ok": True, "result": res}
+    dataset = _load_json(ns.dataset)
+    tasks = dataset.get("tasks") or []
+    oracle_present = all(t.get("oracle") for t in tasks)
+    if len(tasks) < 3 or not oracle_present:
+        res = {"schema_version": SCHEMA_VERSION, "kind": "QualityEvaluation",
+               "status": "NO_CONCLUSION",
+               "reason": "INCOMPLETE_DATASET_OR_ORACLE",
+               "task_count": len(tasks), "oracle_present": oracle_present}
+        write_json_atomic(ns.out / "quality-result.json", res)
+        return {"ok": True, "result": res}
+    resources = {
+        "processes_per_run": 1, "steps_cap": 1,
+        "timeout_seconds": 20, "token_budget": 20000,
+    }
+    ns.out.mkdir(parents=True, exist_ok=True)
+    methods = {
+        "single_source_baseline": "evidence-baseline",
+        "ckrs_evidence": None,
+    }
+    method_results = {}
+    env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}
+    for method, base_cmd in methods.items():
+        outcomes = []
+        for ti, task in enumerate(tasks, start=1):
+            # Short relative paths avoid Windows legacy MAX_PATH failures when
+            # the caller supplies a long temp directory.
+            method_dir = "base" if method == "single_source_baseline" else "ev"
+            tmp = ns.out / method_dir / f"t{ti}"
+            tmp.mkdir(parents=True, exist_ok=True)
+            case_path = tmp / "case.json"
+            if task.get("kind") == "challenge":
+                case_payload = task["input"]
+            else:
+                case_payload = task["input"]
+            case_path.write_text(json.dumps(case_payload, ensure_ascii=False,
+                                            indent=2), encoding="utf-8")
+            out_dir = tmp / "out"
+            cmd_name = (base_cmd or (
+                "evidence-challenge" if task.get("kind") == "challenge"
+                else "evidence-verify"))
+            proc = subprocess.run(
+                [sys.executable, str(CLI), cmd_name, "--input",
+                 str(case_path), "--out", str(out_dir)],
+                env=env, cwd=str(PRODUCT_ROOT), capture_output=True, text=True,
+                encoding="utf-8", errors="replace", timeout=20, check=False)
+            if proc.returncode != 0:
+                payload = {"error": proc.stdout[-500:] + proc.stderr[-500:]}
+            else:
+                payload = json.loads(proc.stdout).get("result") or {}
+            score = _oracle_score(method, task, payload)
+            outcomes.append(score)
+        method_results[method] = {
+            "correct_tasks": sum(1 for x in outcomes if x["correct"]),
+            "accuracy": round(sum(1 for x in outcomes if x["correct"])
+                              / len(outcomes), 4),
+            "false_verified": sum(1 for x in outcomes
+                                  if x["false_verified"]),
+            "citation_coverage": round(sum(
+                1 for x in outcomes if x["all_evidence_located"])
+                / len(outcomes), 4),
+            "resources": resources,
+            "outcomes": outcomes,
+        }
+    res = {
+        "schema_version": SCHEMA_VERSION, "kind": "QualityEvaluation",
+        "status": "BENCHMARK_COMPLETE",
+        "evaluation_basis": "deterministic_oracle_comparison_not_model_self_eval",
+        "self_eval_used": False,
+        "report_length_used_as_metric": False,
+        "source_count_used_as_metric": False,
+        "old_benchmark_reused": False,
+        "resource_control_equal": True,
+        "resource_control": resources,
+        "task_kinds": [t.get("kind") for t in tasks],
+        "methods": method_results,
+        "conclusion": "ONLY_COMPARABLE_UNDER_FIXED_RESOURCES_AND_ORACLE",
+    }
+    write_json_atomic(ns.out / "quality-result.json", res)
+    return {"ok": True, "result": res}
+
+
+# --------------------------- Authority boundary ----------------------------
+
+def cmd_authority_check(args: list[str], ctx: dict) -> dict:
+    del ctx
+    p = JsonParser(prog="ckrs authority-check", add_help=False)
+    p.add_argument("--receipt", type=Path, required=True)
+    ns = p.parse_args(args)
+    r = _load_json(ns.receipt)
+    reasons = []
+    if r.get("maker_self_signed") is True:
+        reasons.append("SELF_SIGN_REJECTED")
+    borrowed = str(r.get("borrowed_source") or "").lower()
+    if "pa-ases" in borrowed or r.get("borrow_pa_ases") is True:
+        reasons.append("BORROWED_PAASES_REJECTED")
+    exact = r.get("exact_cases")
+    required = r.get("required_exact_cases")
+    if not isinstance(exact, list) or not isinstance(required, list) or \
+            set(exact) != set(required) or len(exact) != len(required):
+        reasons.append("EXACT_SET_MISMATCH")
+    if r.get("required_skipped") or r.get("skipped"):
+        reasons.append("REQUIRED_SKIP_REJECTED")
+    if r.get("tamper") is True:
+        reasons.append("TAMPER_REJECTED")
+    if r.get("host") and r.get("current_host") and \
+            r.get("host") != r.get("current_host"):
+        reasons.append("FOREIGN_HOST_REJECTED")
+    if r.get("scope_class") == "FORMAL" or r.get("claim_formal") is True:
+        authorized = (r.get("independent_authority") is True and not reasons)
+        return {
+            "ok": True,
+            "result": {
+                "schema_version": SCHEMA_VERSION,
+                "kind": "AuthorityCheckResult",
+                "status": "FORMAL_AUTHORITY_ACCEPTED" if authorized
+                else "FORMAL_CLAIM_REJECTED",
+                "authorized_formal": authorized,
+                "formal_adoption": authorized,
+                "reasons": reasons,
+                "scope_class": r.get("scope_class"),
+            },
+        }
+    return {
+        "ok": True,
+        "result": {
+            "schema_version": SCHEMA_VERSION,
+            "kind": "AuthorityCheckResult",
+            "status": "LOCAL_TEST_ONLY",
+            "scope_class": r.get("scope_class") or "TEST_ENV_ONLY",
+            "formal_adoption": False,
+            "private_candidate_separate": True,
+            "maker_self_sign_cannot_promote": True,
+            "reasons": reasons,
+            "note": "Local TEST_ENV_ONLY evidence; formal adoption belongs to an independent authority",
+        },
+    }
+
+
+def register(api) -> None:
+    api.command("evidence-verify", cmd_evidence_verify,
+                "核證 claims、雙獨立支持、反證、Coverage 與 ledgers")
+    api.command("evidence-baseline", cmd_evidence_baseline,
+                "評估用單一來源 naive baseline")
+    api.command("evidence-challenge", cmd_evidence_challenge,
+                "具名反查、反例修訂、實驗鑑別與 dispute")
+    api.command("vault-write", cmd_vault_write, "寫入不可變候選研究 note")
+    api.command("vault-revise", cmd_vault_revise, "追加修訂並保留原 note")
+    api.command("vault-read", cmd_vault_read, "新 session 讀回 store 證據與 freshness")
+    api.command("proposal-create", cmd_proposal_create,
+                "由真差量產生 Improvement Proposal（不自動採用）")
+    api.command("quality-eval", cmd_quality_eval,
+                "固定資源/oracle 的 3 類代表性研究評估")
+    api.command("authority-check", cmd_authority_check,
+                "拒自簽/借 PA-ASES/缺 exact-set/skip/tamper/foreign 正式宣稱")

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CKRS Claim Result",
+  "type": "object",
+  "required": ["claim_id", "status", "reason", "independent_support_count"],
+  "properties": {
+    "claim_id": {"type": "string"},
+    "status": {"enum": ["VERIFIED", "UNVERIFIED", "INSUFFICIENT", "CONFLICTED", "REVISED_BY_CHALLENGE"]},
+    "independent_support_count": {"type": "integer", "minimum": 0}
+  }
+}

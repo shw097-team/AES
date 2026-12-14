@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CKRS Evidence Verification Result",
+  "type": "object",
+  "required": ["schema_version", "kind", "status", "source_denominator", "query_ledger", "snapshot_ledger", "disposition_ledger", "cross_reference_ledger", "claims", "tri_source_coverage_receipt"],
+  "properties": {
+    "kind": {"const": "EvidenceVerificationResult"},
+    "status": {"enum": ["COMPLETE", "LIMITED", "BLOCKED"]},
+    "claims": {"type": "array"},
+    "cross_reference_ledger": {"type": "array"},
+    "source_denominator": {"type": "object"},
+    "tri_source_coverage_receipt": {"type": "object"}
+  }
+}

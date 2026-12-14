@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CKRS TriSourceCoverageReceipt",
+  "type": "object",
+  "required": ["schema_version", "kind", "channels", "families", "all_required_families_hit", "zero_substitution_for_errors"],
+  "properties": {
+    "kind": {"const": "TriSourceCoverageReceipt"},
+    "channels": {"type": "array"},
+    "families": {"type": "object"},
+    "all_required_families_hit": {"type": "boolean"},
+    "zero_substitution_for_errors": {"const": false}
+  }
+}

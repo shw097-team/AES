@@ -86,9 +86,11 @@ def main():
         "ok": True, "task": "C04",
         "evidence": [
             {"kind": "pytest", "raw": f"{a.artifact_rel_dir}/raw/pytest.stdout.txt"},
-            {"kind": "live-u1" if live_url else "live-u1-not-run",
-             "raw": f"{a.artifact_rel_dir}/raw/live_u1_fetch.stdout.txt"}
-            if live_url else f"{a.artifact_rel_dir}/verification-summary.json"},
+            ({"kind": "live-u1",
+              "raw": f"{a.artifact_rel_dir}/raw/live_u1_fetch.stdout.txt"}
+             if live_url else
+             {"kind": "live-u1-not-run",
+              "raw": f"{a.artifact_rel_dir}/verification-summary.json"}),
             {"kind": "summary",
              "raw": f"{a.artifact_rel_dir}/verification-summary.json"},
         ],

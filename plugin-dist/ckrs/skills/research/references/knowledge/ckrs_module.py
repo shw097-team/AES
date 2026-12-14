@@ -257,7 +257,7 @@ def cmd_independence(args: list[str], ctx: dict) -> dict:
         "TEMP": str(out), "TMP": str(out),
     }
     proc = subprocess.run(
-        [sys.executable, "-I", str(CLI), "version"], cwd=str(out),
+        [sys.executable, "-I", "-B", str(CLI), "version"], cwd=str(out),
         env=isolated_env, capture_output=True, text=True, encoding="utf-8",
         errors="replace", timeout=30, check=False)
     version_ok = False

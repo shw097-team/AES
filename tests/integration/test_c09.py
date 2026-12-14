@@ -121,6 +121,7 @@ def test_independence_without_pa_ases_runtime_and_other_project(tmp_path):
     assert r["environment_removed_pa_ases"] is True
     assert r["product_source_unchanged"] is True
     assert (out / "independence-report.json").is_file()
+    assert not list((ROOT / "plugin-dist" / "ckrs").rglob("__pycache__"))
 
 
 def test_dogfood_report_boundary_accepts_only_real_no_diff_and_rejects_flags(tmp_path):

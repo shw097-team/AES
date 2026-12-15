@@ -7,9 +7,10 @@ It contains three own Skills (`research`, `knowledge-search`,
 The plugin is independent of PA-ASES at runtime. It uses the Native Codex host and
 Python standard library, with optional external tools listed in
 `config/ckrs/dependencies.json`. Missing or unverified tools are never reported
-as used. This candidate is verified locally (`TEST_ENV_ONLY`); formal release
-authority remains outside the Maker. Read `capabilities` for configured
-runtime status.
+as used. Acceptance is not inferred from this file or from source presence: it
+is recorded by receipts bound to the frozen product subject outside the product
+tree. Formal release authority remains outside the Maker. Read `capabilities`
+for configured runtime status.
 
 ## Local entry
 

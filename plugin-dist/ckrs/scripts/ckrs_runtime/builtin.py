@@ -38,16 +38,27 @@ def _skill_entries(plugin_root: Path) -> list[str]:
     return names
 
 
+def _dependency_metadata(plugin_root: Path, product_root: Path) -> tuple[dict, str]:
+    """Prefer metadata bundled with the installed plugin, never a parent guess."""
+    for candidate in (plugin_root / "dependencies.json",
+                      product_root / "config" / "ckrs" / "dependencies.json"):
+        if candidate.is_file():
+            return read_json(candidate), str(candidate)
+    raise CliError(
+        "DEPENDENCY_METADATA_MISSING",
+        "找不到 bundled plugin dependencies.json；拒絕猜測執行期依賴狀態", 3)
+
+
 def cmd_version(args: list[str], ctx: dict) -> dict:
     if args:
         raise CliError("BAD_ARGUMENTS", "version 不接受參數")
     plugin_root = ctx["plugin_root"]
     meta = _plugin_meta(plugin_root)
-    deps_path = ctx["product_root"] / "config" / "ckrs" / "dependencies.json"
-    dep_runtime = True
-    if deps_path.is_file():
-        dep_runtime = bool(read_json(deps_path).get(
-            "runtime_dependency_on_pa_ases", True))
+    deps, deps_source = _dependency_metadata(plugin_root, ctx["product_root"])
+    dep_runtime = deps.get("runtime_dependency_on_pa_ases")
+    if dep_runtime is not False:
+        raise CliError("DEPENDENCY_METADATA_INVALID",
+                       "CKRS bundled dependency metadata 必須明示 runtime_dependency_on_pa_ases=false", 3)
     return {
         "ok": True,
         "schema_version": SCHEMA_VERSION,
@@ -59,6 +70,7 @@ def cmd_version(args: list[str], ctx: dict) -> dict:
         "schema": meta.get("$schema"),
         "entries": _skill_entries(plugin_root),
         "runtime_dependency_on_pa_ases": dep_runtime,
+        "dependency_metadata_source": deps_source,
         "release_class": "private_candidate",
         "foundation_level": "CONVERGENCE_PRIVATE_CANDIDATE_READ_CAPABILITIES",
     }
@@ -71,9 +83,7 @@ def cmd_capabilities(args: list[str], ctx: dict) -> dict:
     product_root = ctx["product_root"]
     meta = _plugin_meta(plugin_root)
     deps = {}
-    deps_path = product_root / "config/ckrs/dependencies.json"
-    if deps_path.is_file():
-        deps = read_json(deps_path)
+    deps, deps_source = _dependency_metadata(plugin_root, product_root)
     rows = []
     for row in deps.get("dependencies") or []:
         rows.append({
@@ -121,6 +131,7 @@ def cmd_capabilities(args: list[str], ctx: dict) -> dict:
         "ok": True, "schema_version": SCHEMA_VERSION, "name": "ckrs",
         "version": meta.get("version"),
         "overall_status": "PARTIAL_BLOCKED_CAPABILITIES" if blocked else "COMPLETE",
+        "dependency_metadata_source": deps_source,
         "capabilities": capabilities, "blocked_or_hold": blocked,
         "dependency_inventory": rows,
     }

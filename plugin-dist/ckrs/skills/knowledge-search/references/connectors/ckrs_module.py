@@ -281,7 +281,21 @@ class U1Client:
             if len(raw) > cap:
                 truncated = True
                 raw = raw[:cap]
-            if re.search(rb"<!\s*(?:DOCTYPE|ENTITY)\b", raw, re.IGNORECASE):
+            has_entity = bool(re.search(rb"<!\s*ENTITY\b", raw, re.IGNORECASE))
+            doctypes = list(re.finditer(rb"<!\s*DOCTYPE\b([^>]*)>", raw,
+                                        re.IGNORECASE | re.DOTALL))
+            unsafe_doctype = any(
+                b"[" in m.group(1)
+                or b"SYSTEM" in m.group(1).upper()
+                or b"PUBLIC" in m.group(1).upper()
+                for m in doctypes)
+            html_doctype = bool(doctypes) and all(
+                re.fullmatch(rb"\s*html\s*", m.group(1), re.IGNORECASE)
+                for m in doctypes)
+            if (has_entity or unsafe_doctype
+                    or (doctypes and not (
+                        "text/html" in (headers.get("content-type") or "").lower()
+                        and html_doctype))):
                 return self._blocked_result(
                     "XML_DTD_OR_ENTITY_REJECTED", "DTD/entity in fetched bytes",
                     original_url, redirects)

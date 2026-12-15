@@ -4,16 +4,18 @@
 |---|---|
 | Mission | `CKRS-CAPABILITY-CONVERGENCE` |
 | Candidate | CKRS plugin `v0.2.0` convergence candidate (not formally released) |
-| Outcome | **COMPLETE — PRIVATE CANDIDATE / TEST_ENV_ONLY; formal release NOT_AUTHORIZED** |
-| A takeover & RED | Complete: independent 32 REQ/64 THEN matrix; 7/7 named RED reproduced in isolation |
-| B mature reuse | Complete locally: QMD v2.9.0 PoC/wiring, mature PDF/OOXML/OCR equivalent, HMAC bearer server-ACL KB, Hyperresearch scoped PoC, ARIS selected methods, public U1 specialist renew |
-| C native real research/RCA | Complete via real host receipts: clean first-layer 3-skill E2E, three Native split shapes, Native recursive model RLM, Native session background/resume/cancel, RCA closed loop |
-| D same-subject 64 | TEST_ENV_ONLY PASS 64/64 with same-subject raw/review receipt; legacy v0.1.0 receipt untouched |
-| E private/public | Official Loader v0.2.0 installed/read back, v0.1.0 LKG rollback/reinstall verified; public delivery/CI/readback recorded |
-| Formal release | `NOT_APPLICABLE / NOT_AUTHORIZED` |
+| Outcome | **PRIVATE CANDIDATE TREE — acceptance is receipt-bound outside this subject; formal release NOT_AUTHORIZED** |
+| A takeover & RED | Contract/harness included in this tree; raw evidence is subject-bound externally |
+| B mature reuse | Implementations/wiring included; exact local acceptance verdict lives in bound receipts |
+| C native real research/RCA | Native execution evidence must be post-freeze host-session receipts; none is asserted by this file |
+| D same-subject 64 | Not self-declared here; read the external exact-set receipt + independent review bound to the product tree digest |
+| E private/public | Official Loader install/rollback and public delivery readback are recorded externally after verification |
+| Formal release | `NOT_AUTHORIZED` |
 
-The authoritative evidence and boundaries are in `HANDOFF.md` and `STATUS.md`.
-Formal release authority remains outside the Maker.
+This frozen product tree deliberately does not embed mutable pass/fail claims.
+The authoritative evidence and boundaries are the external same-subject
+receipts together with `HANDOFF.md` and `STATUS.md`. Formal release authority
+remains outside the Maker.
 
 ---
 

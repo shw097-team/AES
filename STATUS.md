@@ -1,20 +1,21 @@
 # STATUS — Current: CKRS-CAPABILITY-CONVERGENCE (2026-12-15)
 
-| Layer | Status | Evidence |
-|---|---|---|
-| Candidate | `PRIVATE CANDIDATE / verified local` | v0.2.0 convergence candidate on `product/c01`; formal release NOT_AUTHORIZED |
-| Required RLM | `VERIFIED VIA NATIVE RECEIPT` | host-model recursive subagent receipt validates corpus/parent-child trace/locators/token usage; default still fail-closed; deterministic helper unqualified |
-| Required mature reuse | `VERIFIED LOCALLY` | pinned QMD v2.9.0 real semantic/exact/rerank/ACL/update; mature PDF/OOXML/Windows OCR equivalent; HMAC bearer server-ACL KB; Hyperresearch v0.13.3 scoped install/vault/resume; ARIS selected prompt methods; public U1 specialist renew verified |
-| Native first-layer E2E | `PASS IN CLEAN ISOLATED HOME` | official `codex exec --approve-for-me`, workspace-contained CODEX_HOME, all three installed CKRS Skills executed with command traces + real token usage |
-| Native subagents/background | `PASS VIA HOST RECEIPTS` | three real native split shapes, real cancel, host session interruption/STALE_OR_DEAD/reconcile/resume without resend |
-| Evidence/RCA hardening | `VERIFIED` | prefilled conclusion/experiment rejected; persisted challenge query receipts; raw stdout-derived experiment; RCA isolated differential tests pass |
-| Exact-set 64 | `TEST_ENV_ONLY PASS 64/64` | receipt-bound same-subject final verification; old v0.1.0 receipt remains historical only |
-| Main private install / LKG | `v0.2.0 installed/enabled; v0.1.0 LKG retained` | official Loader install/list/readback + rollback/reinstall evidence; local data preserved |
-| Formal release | `NOT_AUTHORIZED` | outside Maker authority |
+## Current product state (does not self-declare acceptance)
 
-Current handoff and evidence are in `HANDOFF.md`, `RESUME.md`, `CLOSEOUT.md`;
-installed capability status is readable with
-`python plugin-dist/ckrs/scripts/ckrs.py capabilities`.
+| Layer | State in this frozen tree | Where the verdict lives |
+|---|---|---|
+| Plugin identity | `v0.2.0` private candidate, branch `product/c01` | `plugin-dist/ckrs/plugin.json` |
+| Acceptance subject | Frozen by the product tree digest, not by this document | same-subject `CKRSExactSetReceipt` under the workspace convergence work area |
+| Exact-set 64 | Not claimed inside the subject tree | bound receipt + raw hashes + independent fresh-review receipt outside the tree |
+| Private install / LKG rollback | Not claimed inside the subject tree | official Loader readback and release-switch receipts outside the tree |
+| Required implementations | Present fail-closed source/harness only | positive/negative raw cases bound to the frozen subject |
+| Formal release (G08) | `NOT_AUTHORIZED` | outside Maker authority |
+
+This document intentionally does not assert an acceptance verdict: changing a
+document inside the product tree changes the frozen subject. Read
+`plugin-dist/ckrs/scripts/ckrs.py capabilities` for runtime configuration
+status, and read the external bound receipt for acceptance, installation and
+delivery results. Historical CKRS-AMBP records below remain history only.
 
 ---
 

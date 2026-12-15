@@ -7,14 +7,13 @@ CKRS is a private Codex plugin (`plugin-dist/ckrs/`, `ckrs@ckrs-local`,
 `knowledge-search` and `technical-investigation`. It runs independently of
 PA-ASES and uses Native Codex as its host.
 
-> **Status: PRIVATE CANDIDATE — local TEST_ENV_ONLY capability convergence
-> complete.** This candidate closes the named false greens and adds real
-> native-session E2E, native subagent fanout/background/scoped resume,
-> native-model recursive RLM receipts, pinned QMD v2.9.0 hybrid retrieval,
-> mature PDF/OOXML/OCR parsing, authenticated read-only KB wiring,
-> Hyperresearch scoped PoC, selected ARIS method adaptation and same-subject
-> receipt gating. Formal release (G08) remains `NOT_AUTHORIZED`; the previous
-> `v0.1.0` snapshot remains the rollback LKG.
+> **Status: PRIVATE CANDIDATE — acceptance is receipt-bound outside this tree.**
+> This product tree ships the convergence implementation and harness, but it
+> does not self-declare acceptance. Pass/fail status, the exact subject digest,
+> raw evidence hashes, private install/rollback results and public delivery
+> readback are recorded only by receipts bound to this frozen subject under the
+> workspace convergence work area. Formal release (G08) remains
+> `NOT_AUTHORIZED`; the archived `v0.1.0` snapshot remains the rollback LKG.
 
 Install with the official CLI (never hand-edit the plugin cache):
 

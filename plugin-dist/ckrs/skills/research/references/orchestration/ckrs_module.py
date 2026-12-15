@@ -729,6 +729,39 @@ def _validate_native_rlm_receipt(receipt_path: Path, corpus_arg: Path | None,
     if str(receipt.get("answer")) not in trace_text:
         raise CliError("NATIVE_RLM_TRACE_INCOMPLETE",
                        "trace 缺合成答案", 3)
+    frozen_at = str(receipt.get("subject_frozen_at") or "").strip()
+    if not frozen_at:
+        raise CliError("NATIVE_RLM_SESSION_PRE_FREEZE",
+                       "receipt 缺 subject_frozen_at，不能綁定凍結主體", 3)
+    try:
+        frozen = datetime.fromisoformat(frozen_at.replace("Z", "+00:00"))
+        trace_obj = json.loads(trace_text)
+        child_sessions = trace_obj.get("child_sessions") or []
+        if not child_sessions:
+            raise ValueError("no child sessions")
+        for cs in child_sessions:
+            rp = Path(str(cs.get("rollout_copy") or ""))
+            rr, _, _ = read_file_checked(rp, max_bytes=64 * 1024 * 1024)
+            if sha256_bytes(rr) != cs.get("rollout_sha256"):
+                raise ValueError("rollout hash mismatch")
+            first_ts = None
+            for line in rr.decode("utf-8", errors="replace").splitlines():
+                if not line.strip():
+                    continue
+                j = json.loads(line)
+                if j.get("timestamp"):
+                    first_ts = j["timestamp"]
+                    break
+            if not first_ts:
+                raise ValueError("rollout has no timestamp")
+            started = datetime.fromisoformat(str(first_ts).replace("Z", "+00:00"))
+            if started < frozen:
+                raise ValueError(f"session {cs.get('agent_id')} started before frozen subject")
+    except CliError:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        raise CliError("NATIVE_RLM_SESSION_PRE_FREEZE",
+                       f"Native RLM sessions not bound after subject freeze：{exc}", 3) from exc
     sandbox = receipt.get("sandbox") or {}
     if (sandbox.get("canonical_parallel_writers") != 0
             or sandbox.get("source_content_as_data") is not True

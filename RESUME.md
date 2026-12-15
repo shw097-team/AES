@@ -3,8 +3,9 @@
 ## Current resume point (2026-12-15)
 
 - Candidate: `plugin-dist/ckrs` **v0.2.0**, product branch `product/c01`.
-- Mission status: `PRIVATE CANDIDATE / verified local`; A–E complete in
-  TEST_ENV_ONLY scope. Formal release remains NOT_AUTHORIZED.
+- Acceptance is receipt-bound outside this product tree; treat this tree as a
+  private candidate until the external same-subject receipt and independent
+  fresh review are read. Formal release remains NOT_AUTHORIZED.
 - First checks:
 
 ```powershell

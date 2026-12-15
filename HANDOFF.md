@@ -3,19 +3,19 @@
 ## Current takeover (read this first)
 
 - Mission: `CKRS-CAPABILITY-CONVERGENCE`; candidate plugin **v0.2.0** (`product/c01`).
-- State: **A–E complete in local TEST_ENV_ONLY private-candidate scope**;
-  formal release G08 remains `NOT_AUTHORIZED`.
-- All seven named false greens are closed with real raw receipts: Native E2E
-  uses clean isolated `CODEX_HOME` + official `--approve-for-me`; Native
-  fanout/background use real host subagent sessions; RLM uses a validated
-  NativeRLMReceipt (3 child sessions, recursive follow-up, exact host rollout
-  token usage); QMD v2.9.0 and mature parser/OCR/KB auth/Hyperresearch/ARIS
-  reuse are receipt-bound.
-- Same-subject 64/64 exact-set, fresh reviewer receipt, private official Loader
-  install/readback, v0.1.0 LKG rollback/reinstall and public CI/readback are
-  recorded outside product subject under the workspace convergence evidence.
-- Formal promotion remains outside the Maker; never reuse old v0.1.0 receipt as
-  new acceptance.
+- State: **private candidate read via external bound acceptance receipts**;
+  this product tree does not self-declare PASS.
+- Required evidence is same-subject and timestamped after the freeze: clean
+  installed Native E2E; native fanout/background/cancel; native-model recursive
+  RLM; two-plugin coexistence; real research benchmark; paper full-text/
+  versioned-docs/deep synthesis; QMD/mature parser/KB auth/Hyperresearch/ARIS
+  reuse. Read the external receipts and their SHA-256 bindings rather than
+  trusting source presence.
+- Same-subject exact-set, fresh reviewer receipt, official Loader
+  install/rollback/reinstall and public repo/CI readback belong outside the
+  product subject under the workspace convergence evidence.
+- Formal promotion remains outside the Maker; never reuse old v0.1.0 or
+  pre-freeze receipts as new acceptance.
 - Read: `STATUS.md`, `README.md`, `sources/pins.json`,
   `config/ckrs/dependencies.json`, `delivery/ckrs_exact_set.py`,
   `python plugin-dist/ckrs/scripts/ckrs.py capabilities`.

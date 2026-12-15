@@ -159,8 +159,34 @@ def src(sid, origin, locator, excerpt, digest, **kw):
     return d
 
 
-def evidence_case():
-    return {
+def attach_challenge_receipts(h, case, name="q", query="counter"):
+    sources = case.get("sources") or []
+    matched = [s for s in sources
+               if query.casefold() in str(s.get("excerpt") or "").casefold()]
+    payload = {
+        "schema_version": 1, "kind": "ChallengeQueryReceipt",
+        "query": query,
+        "query_sha256": hashlib.sha256(query.encode()).hexdigest(),
+        "executed_at": "2026-12-15T00:00:00Z", "query_exit": 0,
+        "execution_basis": "LOCAL_SOURCE_SCAN",
+        "searched_source_hashes": sorted(
+            hashlib.sha256(str(s.get("excerpt") or "").encode()).hexdigest()
+            for s in sources),
+        "matched_source_ids": [s.get("source_id") for s in matched],
+        "matched_locators": [s.get("locator") for s in matched],
+        "counterexamples": [],
+    }
+    p = h.jwrite(f"{name}-challenge-query-receipt.json", payload)
+    sha = sha_file(p)
+    for claim in case.get("claims") or []:
+        challenge = claim.get("challenge") or {}
+        if challenge.get("query") == query:
+            challenge.update({"receipt_path": str(p), "receipt_sha256": sha})
+    return case
+
+
+def evidence_case(h=None):
+    case = {
         "scope_id": "exact-ev",
         "sources": [
             src("s1", "orig-a", "file:a#1", "KNOB value=ALPHA", "d1"),
@@ -173,6 +199,9 @@ def evidence_case():
                     "challenge": {"ran": True, "outcome": "RESISTED", "query": "counter"}}],
         "coverage": cov_hit(), "findings": [{"id": "legal", "locator": "file:a#1"}],
     }
+    if h is not None:
+        attach_challenge_receipts(h, case, "evidence")
+    return case
 
 
 def wait_cli(h, sd, pred, timeout=15):
@@ -568,7 +597,7 @@ def c10n(h):
 
 
 def c11p(h):
-    inp = h.jwrite("case.json", evidence_case())
+    inp = h.jwrite("case.json", evidence_case(h))
     out = h.dir("out")
     p, b = h.cli("ev", "evidence-verify", "--input", inp, "--out", out)
     r = b["result"]
@@ -603,6 +632,7 @@ def c11n(h):
             {"claim_id": "trunc", "material": True, "negative": True,
              "support_refs": ["s5"], "challenge": {"query": "counter"}}],
         "coverage": cov_hit()}
+    attach_challenge_receipts(h, case, "neg")
     p, b = h.cli("neg", "evidence-verify", "--input", h.jwrite("neg.json", case))
     cs = {x["claim_id"]: x for x in b["result"]["claims"]}
     expect(all(cs[k]["status"] != "VERIFIED" for k in cs), "no invalid verification")
@@ -611,7 +641,7 @@ def c11n(h):
 
 
 def c12p(h):
-    p, b = h.cli("ev", "evidence-verify", "--input", h.jwrite("case.json", evidence_case()))
+    p, b = h.cli("ev", "evidence-verify", "--input", h.jwrite("case.json", evidence_case(h)))
     xr = b["result"]["cross_reference_ledger"][0]
     expect(xr["agreement"]["independent_support_count"] == 2
            and xr["disagreement"]["unresolved_contrary"] is False
@@ -634,6 +664,7 @@ def c12n(h):
                 {"claim_id": "contrary", "material": True, "support_refs": ["s1"],
                  "contrary_refs": ["s2"], "challenge": {"query": "counter"}}],
             "coverage": cov_hit()}
+    attach_challenge_receipts(h, case, "n2")
     p, b = h.cli("n", "evidence-verify", "--input", h.jwrite("n.json", case))
     cs = {c["claim_id"]: c["status"] for c in b["result"]["claims"]}
     expect(all(v != "VERIFIED" for v in cs.values()), "not verified")
@@ -706,7 +737,7 @@ def c13n(h):
 
 
 def c14p(h):
-    p, b = h.cli("ev", "evidence-verify", "--input", h.jwrite("p.json", evidence_case()))
+    p, b = h.cli("ev", "evidence-verify", "--input", h.jwrite("p.json", evidence_case(h)))
     r = b["result"]
     rec = r["tri_source_coverage_receipt"]
     expect(r["research_status"] == "COMPLETE" and rec["all_required_families_hit"] is True

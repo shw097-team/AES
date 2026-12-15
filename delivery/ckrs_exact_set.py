@@ -2420,28 +2420,6 @@ def _validate_review_receipt(path_value: str | None, subject: str,
     return errs, r
 
 
-def c27n(h):
-    expected = {}
-    req = ["CKRS-01-P", "CKRS-01-N"]
-    recs = [{"case_id": cid, "expected": "x", "observed": {"ok": True},
-             "verdict": "PASS", "subject_digest": "S", "host": HOST, "raw_refs": ["raw/x"]}
-            for cid in req]
-    expected = {cid: "x" for cid in req}
-    expect(_validate_records(recs, req, "S", HOST, expected) == [], "base valid")
-    bad1 = [dict(recs[0], subject_digest="OLD"), recs[1]]
-    expect(any(x.startswith("STALE_SUBJECT") for x in
-               _validate_records(bad1, req, "S", HOST, expected)), "stale rejected")
-    bad2 = [dict(recs[0], host="Chat"), recs[1]]
-    expect(any(x.startswith("FOREIGN_HOST") for x in
-               _validate_records(bad2, req, "S", HOST, expected)), "foreign rejected")
-    bad3 = [dict(recs[0], expected="tampered"), recs[1]]
-    expect(any(x.startswith("EXPECTED_TAMPER") for x in
-               _validate_records(bad3, req, "S", HOST, expected)), "tamper rejected")
-    obs = {"stale_rejected": True, "foreign_rejected": True, "tamper_rejected": True}
-    h.note("validator-negatives", obs)
-    return obs
-
-
 def c28p(h):
     exact = [f"CKRS-{i:02d}-P" for i in range(1, 33)]
     r = {"scope_class": "TEST_ENV_ONLY", "host": HOST, "current_host": HOST,

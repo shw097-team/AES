@@ -73,7 +73,30 @@ def write_challenge_receipt(tmp_path: Path, name: str, query: str, sources: list
     return p, hashlib.sha256(p.read_bytes()).hexdigest()
 
 
-def coverage_all_hit():
+def coverage_all_hit(root: Path | None = None, query: str = "ALPHA-1"):
+    if root is not None:
+        fixtures = {
+            "coverage-source.md": f"KNOB value={query}\n",
+            "memory-note.md": f"MEMORY {query} current\n",
+            "web-snapshot.html": "<html>\n" + f"WEB {query} snapshot\n" + "</html>\n",
+            "coverage-k.json": json.dumps({"query": query}) + "\n",
+            "coverage-m.json": json.dumps({"query": query}) + "\n",
+            "coverage-w.json": json.dumps({"query": query}) + "\n",
+        }
+        for name, text in fixtures.items():
+            (root / name).write_text(text, encoding="utf-8")
+        return [
+            {"family": "knowledge", "attempted": True, "outcome": "HIT",
+             "count": 1, "query": query,
+             "locators": ["file:coverage-source.md:1"],
+             "raw_ref": "file:coverage-k.json"},
+            {"family": "memory", "attempted": True, "outcome": "HIT",
+             "count": 1, "query": query, "locators": ["file:memory-note.md:1"],
+             "raw_ref": "file:coverage-m.json"},
+            {"family": "web", "attempted": True, "outcome": "HIT",
+             "count": 1, "query": query, "locators": ["file:web-snapshot.html:2"],
+             "raw_ref": "file:coverage-w.json"},
+        ]
     return [
         {"family": "knowledge", "attempted": True, "outcome": "HIT", "count": 2,
          "locators": ["file:a#1"]},
@@ -109,7 +132,7 @@ def test_evidence_positive_mirror_collapse_two_origins_and_schemas(tmp_path):
             "challenge": {"ran": True, "outcome": "RESISTED",
                           "query": "counter A"},
         }],
-        "coverage": coverage_all_hit(),
+        "coverage": coverage_all_hit(srcroot),
         "findings": [{"id": "f1", "locator": "file:a#1"}],
     }
     rp, rsha = write_challenge_receipt(
@@ -195,7 +218,7 @@ def test_evidence_negatives_never_verify_empty_same_origin_missing_contrary(tmp_
              "text": "document contains no X", "support_refs": ["s5"],
              "challenge": {"query": "counter"}},
         ],
-        "coverage": coverage_all_hit(),
+        "coverage": coverage_all_hit(srcroot, "X value=ONE"),
     }
     rp, rsha = write_challenge_receipt(
         tmp_path, "negative-query-receipt", "counter", case["sources"])
@@ -220,25 +243,33 @@ def test_evidence_negatives_never_verify_empty_same_origin_missing_contrary(tmp_
 
 
 def test_coverage_receipt_preserves_distinct_statuses_and_legal_results(tmp_path):
+    root = tmp_path / "coverage-sources"
+    root.mkdir()
+    (root / "legal.md").write_text("LEGAL-7419 current\n", encoding="utf-8")
+    (root / "coverage-legal.json").write_text(
+        '{"query":"LEGAL-7419"}\n', encoding="utf-8")
     case = {
         "scope_id": "c07-coverage",
         "coverage": [
             {"family": "knowledge", "attempted": True, "outcome": "HIT",
-             "count": 1, "locators": ["file:legal#1"], "query": "q"},
+             "count": 1, "locators": ["file:legal.md:1"],
+             "query": "LEGAL-7419", "raw_ref": "file:coverage-legal.json"},
             {"family": "memory", "attempted": True, "outcome": "ERROR",
              "count": 0, "query": "q", "error": "DB_DOWN"},
             {"family": "web", "attempted": False, "outcome": "SKIPPED",
              "count": 0, "reason": "U1_NOT_CONFIGURED"},
         ],
-        "findings": [{"id": "legal", "locator": "file:legal#1"}],
+        "findings": [{"id": "legal", "locator": "file:legal.md:1"}],
         "claims": [],
     }
     inp = write_case(tmp_path / "coverage.json", case)
-    proc, body = cli("evidence-verify", "--input", str(inp))
+    proc, body = cli("evidence-verify", "--input", str(inp),
+                     "--source-root", str(root))
     assert proc.returncode == 0
     r = body["result"]
     assert r["research_status"] == "LIMITED"
-    assert r["legal_results_preserved"] == [{"id": "legal", "locator": "file:legal#1"}]
+    assert r["legal_results_preserved"] == [
+        {"id": "legal", "locator": "file:legal.md:1"}]
     receipt = r["tri_source_coverage_receipt"]
     assert set(receipt["outcomes_seen"]) >= {"HIT", "ERROR", "SKIPPED"}
     assert receipt["families"]["memory"]["outcome"] == "ERROR"
@@ -250,14 +281,16 @@ def test_coverage_receipt_preserves_distinct_statuses_and_legal_results(tmp_path
         "scope_id": "c07-unconfigured",
         "coverage": [
             {"family": "knowledge", "attempted": True, "outcome": "HIT",
-             "count": 1, "locators": ["k"]},
+             "count": 1, "locators": ["file:legal.md:1"],
+             "query": "LEGAL-7419", "raw_ref": "file:coverage-legal.json"},
             {"family": "web", "attempted": True, "outcome": "UNAVAILABLE",
              "count": 0},
         ],
         "findings": [{"id": "k"}],
     }
     inp2 = write_case(tmp_path / "u.json", case2)
-    _, body2 = cli("evidence-verify", "--input", str(inp2))
+    _, body2 = cli("evidence-verify", "--input", str(inp2),
+                   "--source-root", str(root))
     fam = body2["result"]["tri_source_coverage_receipt"]["families"]
     assert fam["memory"]["outcome"] == "NOT_CONFIGURED"
     assert fam["web"]["outcome"] == "UNAVAILABLE"
@@ -402,10 +435,13 @@ def test_evidence_provenance_rejects_non_hash_fake_locator_and_missing_root(tmp_
 
 def test_vault_persistence_revision_freshness_and_cross_user(tmp_path):
     vault = tmp_path / "vault"
+    research = tmp_path / "research.md"
+    research.write_text("OLD-CONCLUSION original evidence\n", encoding="utf-8")
     ev = tmp_path / "evidence.json"
     ev.write_text(json.dumps({
-        "source": "file:research#1", "locator": "file:research#1",
-        "valid_until": "2099-01-01",
+        "locator": "file:research.md:1",
+        "sha256": hashlib.sha256(research.read_bytes()).hexdigest(),
+        "excerpt": "OLD-CONCLUSION", "valid_until": "2099-01-01",
     }), encoding="utf-8")
     proc, body = cli(
         "vault-write", "--vault-dir", str(vault), "--owner", "alice",
@@ -419,14 +455,19 @@ def test_vault_persistence_revision_freshness_and_cross_user(tmp_path):
                      "--note-id", "n1", "--session", "s2")
     assert proc.returncode == 0
     assert body["verified_memory"] is True and body["fresh"] is True
+    assert body["evidence_resolved"] is True
     assert body["note"]["content"] == "OLD-CONCLUSION"
-    assert body["note"]["evidence"]["locator"] == "file:research#1"
+    assert body["note"]["evidence"]["locator"] == "file:research.md:1"
+    assert body["note"]["evidence"]["file_sha256"]
     assert body["note"]["created_at"]
 
+    research2 = tmp_path / "research2.md"
+    research2.write_text("NEW-CONCLUSION conflicting evidence\n", encoding="utf-8")
     ev2 = tmp_path / "evidence2.json"
     ev2.write_text(json.dumps({
-        "source": "file:research#2", "locator": "file:research#2",
-        "valid_until": "2099-01-01",
+        "locator": "file:research2.md:1",
+        "sha256": hashlib.sha256(research2.read_bytes()).hexdigest(),
+        "excerpt": "NEW-CONCLUSION", "valid_until": "2099-01-01",
     }), encoding="utf-8")
     proc, body = cli(
         "vault-revise", "--vault-dir", str(vault), "--owner", "alice",
@@ -455,9 +496,13 @@ def test_vault_persistence_revision_freshness_and_cross_user(tmp_path):
     assert proc.returncode != 0 and missing["error"]["code"] == "NO_STORE_EVIDENCE"
 
     # Stale store evidence is present but must not count as verified current memory
+    old = tmp_path / "old.md"
+    old.write_text("EXPIRED old evidence\n", encoding="utf-8")
     stale_ev = tmp_path / "stale.json"
     stale_ev.write_text(json.dumps({
-        "source": "file:old", "locator": "file:old#1", "valid_until": "2020-01-01",
+        "locator": "file:old.md:1",
+        "sha256": hashlib.sha256(old.read_bytes()).hexdigest(),
+        "excerpt": "EXPIRED", "valid_until": "2020-01-01",
     }), encoding="utf-8")
     cli("vault-write", "--vault-dir", str(vault), "--owner", "alice",
         "--note-id", "stale", "--title", "Old", "--content", "EXPIRED",
@@ -466,14 +511,24 @@ def test_vault_persistence_revision_freshness_and_cross_user(tmp_path):
                 "--note-id", "stale")
     assert st["freshness_status"] == "STALE"
     assert st["fresh"] is False and st["verified_memory"] is False
+    assert st["evidence_resolved"] is True
     assert st["store_evidence_present"] is True
 
 
 def test_improvement_proposal_real_delta_boundary_and_no_invented_bug(tmp_path):
+    failure = tmp_path / "failure.log"
+    failure.write_text("\n".join(
+        ["line-1"] * 11 + ["real failure reproduced in regression oracle"]
+    ) + "\n", encoding="utf-8")
     case = {
         "subject": "ckrs-skill",
         "issue": "real failure in evidence challenge",
-        "evidence": [{"kind": "raw", "locator": "file:fail.log:12"}],
+        "evidence": [{
+            "kind": "raw", "locator": "file:failure.log:12",
+            "artifact_path": str(failure),
+            "sha256": hashlib.sha256(failure.read_bytes()).hexdigest(),
+            "excerpt": "real failure reproduced",
+        }],
         "small_delta": "add explicit challenge_query check",
         "affected_requirements": ["REQ-CKRS-13"],
         "affected_tests": ["CKRS-13-N"],

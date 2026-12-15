@@ -116,6 +116,73 @@ def _verify_source_file(x: dict, source_roots: list[Path]) -> tuple[bool, str, d
     return False, "SOURCE_FILE_NOT_FOUND", {}
 
 
+def _find_under_roots(rel: str, source_roots: list[Path]) -> Path | None:
+    if not rel or Path(rel).is_absolute() or ".." in Path(
+            rel.replace("\\", "/")).parts:
+        return None
+    for root in source_roots:
+        rr = root.resolve()
+        if not rr.is_dir():
+            continue
+        fp = (rr / rel).resolve()
+        try:
+            fp.relative_to(rr)
+        except ValueError:
+            continue
+        if fp.is_file():
+            return fp
+    return None
+
+
+def _verify_coverage_channel(x: dict, source_roots: list[Path]):
+    if x.get("outcome") != "HIT":
+        return True, "OUTCOME_NOT_HIT", {}
+    query = str(x.get("query") or "").strip()
+    if not query:
+        return False, "COVERAGE_QUERY_MISSING", {}
+    locators = [str(v) for v in x.get("locators") or []]
+    if not locators:
+        return False, "COVERAGE_LOCATOR_MISSING", {}
+    if not source_roots:
+        return False, "COVERAGE_SOURCE_ROOT_REQUIRED", {}
+    checked = []
+    for locator in locators:
+        parsed = _parse_file_locator(locator)
+        if not parsed:
+            return False, "COVERAGE_LOCATOR_NOT_FILE_LINE", {"locator": locator}
+        rel, line_no = parsed
+        fp = _find_under_roots(rel, source_roots)
+        if fp is None:
+            return False, "COVERAGE_SOURCE_FILE_NOT_FOUND", {"locator": locator}
+        data, resolved, _ = read_file_checked(fp, max_bytes=16 * 1024 * 1024)
+        lines = data.decode("utf-8-sig", errors="replace").splitlines()
+        if line_no > len(lines):
+            return False, "COVERAGE_LOCATOR_LINE_OUT_OF_RANGE", {"locator": locator}
+        actual = lines[line_no - 1]
+        if query.casefold() not in actual.casefold():
+            return False, "COVERAGE_QUERY_LINE_MISMATCH", {
+                "locator": locator, "query": query}
+        checked.append({"locator": locator, "resolved_path": str(resolved),
+                        "line": line_no,
+                        "line_sha256": sha256_bytes(actual.encode())})
+    raw_ref = str(x.get("raw_ref") or "").strip()
+    if not raw_ref.startswith("file:"):
+        return False, "COVERAGE_RAW_REF_REQUIRED", {}
+    raw_rel = raw_ref[5:]
+    raw_fp = _find_under_roots(raw_rel, source_roots)
+    if raw_fp is None:
+        return False, "COVERAGE_RAW_REF_NOT_FOUND", {"raw_ref": raw_ref}
+    raw_data, resolved_raw, _ = read_file_checked(
+        raw_fp, max_bytes=8 * 1024 * 1024)
+    if query.casefold() not in raw_data.decode(
+            "utf-8-sig", errors="replace").casefold():
+        return False, "COVERAGE_RAW_REF_QUERY_MISMATCH", {"raw_ref": raw_ref}
+    return True, "VERIFIED_FILE_QUERY_AND_RAW_REF", {
+        "locators": checked, "raw_ref": str(resolved_raw),
+        "raw_ref_sha256": sha256_bytes(raw_data),
+    }
+
+
 def _norm_source(s: dict, source_roots: list[Path] | None = None) -> dict:
     x = dict(s)
     x["source_id"] = str(x.get("source_id") or x.get("id"))
@@ -368,6 +435,16 @@ def verify_case(case: dict, source_roots: list[Path] | None = None) -> dict:
         x["attempted"] = bool(x.get("attempted"))
         x["count"] = int(x.get("count") or 0)
         x["locators"] = x.get("locators") or []
+        ok, cv_reason, cv_details = _verify_coverage_channel(
+            x, source_roots or [])
+        x["coverage_validation"] = {
+            "ok": ok, "reason": cv_reason, "details": cv_details,
+        }
+        if not ok:
+            x["declared_outcome"] = x["outcome"]
+            x["outcome"] = "ERROR"
+            x["count"] = 0
+            x["coverage_error"] = cv_reason
         channels.append(x)
         by_family.setdefault(x["family"], []).append(x)
     families = {}
@@ -422,13 +499,15 @@ def verify_case(case: dict, source_roots: list[Path] | None = None) -> dict:
         "outcomes_seen": sorted({c["outcome"] for c in channels}),
         "all_required_families_hit": all_families_hit,
         "zero_substitution_for_errors": False,
+        "coverage_validation_required": True,
     }
     query_ledger = {
         "schema_version": SCHEMA_VERSION, "kind": "QueryLedger",
         "queries": case.get("queries") or [
             {"query": case.get("query"), "family": c["family"],
              "outcome": c["outcome"], "count": c["count"],
-             "locators": c["locators"], "raw_ref": c.get("raw_ref")}
+             "locators": c["locators"], "raw_ref": c.get("raw_ref"),
+             "coverage_validation": c.get("coverage_validation")}
             for c in channels],
     }
     disposition_entries = list(case.get("dispositions") or [])
@@ -821,7 +900,59 @@ def _vault_load_evidence(path: Path | None) -> dict:
     if path is None:
         return {}
     raw, resolved, _ = read_file_checked(path, max_bytes=2 * 1024 * 1024)
-    return json.loads(raw.decode("utf-8-sig"))
+    evidence = json.loads(raw.decode("utf-8-sig"))
+    parsed = _parse_file_locator(str(evidence.get("locator") or ""))
+    if not parsed:
+        raise CliError("EVIDENCE_FILE_UNRESOLVED",
+                       "vault evidence locator 必須是 file:<relative>:<line>", 3)
+    rel, line_no = parsed
+    digest = str(evidence.get("sha256") or evidence.get("digest") or "").lower()
+    if not HEX64.match(digest):
+        raise CliError("EVIDENCE_FILE_UNRESOLVED",
+                       "vault evidence 必須提供真實 SHA-256", 3)
+    base = resolved.parent.resolve()
+    source = (base / rel).resolve()
+    try:
+        source.relative_to(base)
+    except ValueError as exc:
+        raise CliError("EVIDENCE_FILE_UNRESOLVED",
+                       "vault evidence 路徑越界", 3) from exc
+    if not source.is_file():
+        raise CliError("EVIDENCE_FILE_UNRESOLVED",
+                       f"vault evidence 原始檔不存在：{rel}", 3)
+    data, source_resolved, _ = read_file_checked(
+        source, max_bytes=16 * 1024 * 1024)
+    if sha256_bytes(data) != digest:
+        raise CliError("EVIDENCE_FILE_UNRESOLVED",
+                       "vault evidence 檔案 SHA-256 不符", 3)
+    lines = data.decode("utf-8-sig", errors="replace").splitlines()
+    if line_no < 1 or line_no > len(lines):
+        raise CliError("EVIDENCE_FILE_UNRESOLVED",
+                       "vault evidence locator 行號越界", 3)
+    excerpt = str(evidence.get("excerpt") or "").strip()
+    if excerpt and excerpt not in lines[line_no - 1]:
+        raise CliError("EVIDENCE_FILE_UNRESOLVED",
+                       "vault evidence excerpt 與原檔行不符", 3)
+    evidence = dict(evidence)
+    evidence.update({
+        "sha256": digest, "file_sha256": digest,
+        "resolved_path": str(source_resolved), "line": line_no,
+        "provenance_basis": "REAL_FILE_SHA256_AND_LINE",
+    })
+    return evidence
+
+
+def _vault_evidence_state(evidence: dict) -> tuple[bool, str]:
+    fp = Path(str(evidence.get("resolved_path") or ""))
+    digest = str(evidence.get("file_sha256") or "").lower()
+    if not fp.is_file():
+        return False, "EVIDENCE_FILE_MISSING"
+    if not HEX64.match(digest):
+        return False, "EVIDENCE_FILE_SHA256_MISSING"
+    data, _, _ = read_file_checked(fp, max_bytes=16 * 1024 * 1024)
+    if sha256_bytes(data) != digest:
+        return False, "EVIDENCE_FILE_TAMPERED"
+    return True, "EVIDENCE_FILE_SHA256_MATCH"
 
 
 def _vault_revisions(note_dir: Path) -> list[Path]:
@@ -921,17 +1052,60 @@ def cmd_vault_read(args: list[str], ctx: dict) -> dict:
     raw = path.read_bytes()
     note = json.loads(raw.decode("utf-8"))
     fresh = _freshness(note.get("evidence") or {})
+    evidence_resolved, evidence_state = _vault_evidence_state(
+        note.get("evidence") or {})
     return {
         "ok": True, "note": note, "revision": note.get("revision"),
         "revision_count": len(revs), "digest": sha256_bytes(raw),
         "store_evidence_present": True,
-        "verified_memory": (fresh == "FRESH"),
+        "verified_memory": (fresh == "FRESH" and evidence_resolved),
         "freshness_status": fresh, "fresh": fresh == "FRESH",
+        "evidence_resolved": evidence_resolved,
+        "evidence_state": evidence_state,
         "read_session": ns.session,
     }
 
 
 # --------------------------- Improvement proposal --------------------------
+
+def _validate_proposal_evidence(evidence: list, input_path: Path) -> list:
+    out = []
+    for item in evidence:
+        if not isinstance(item, dict):
+            raise CliError("PROPOSAL_EVIDENCE_UNRESOLVED",
+                           "proposal evidence 必須是物件", 3)
+        artifact = str(item.get("artifact_path") or item.get("path") or "").strip()
+        digest = str(item.get("sha256") or item.get("digest") or "").lower()
+        if not artifact or not HEX64.match(digest):
+            raise CliError("PROPOSAL_EVIDENCE_UNRESOLVED",
+                           "proposal evidence 必須提供 artifact_path 與 SHA-256", 3)
+        fp = Path(artifact)
+        if not fp.is_absolute():
+            fp = input_path.parent / fp
+        fp = fp.resolve()
+        if not fp.is_file():
+            raise CliError("PROPOSAL_EVIDENCE_UNRESOLVED",
+                           f"proposal evidence 檔案不存在：{fp}", 3)
+        data, resolved, _ = read_file_checked(fp, max_bytes=16 * 1024 * 1024)
+        if sha256_bytes(data) != digest:
+            raise CliError("PROPOSAL_EVIDENCE_UNRESOLVED",
+                           "proposal evidence SHA-256 不符", 3)
+        parsed = _parse_file_locator(str(item.get("locator") or ""))
+        if parsed:
+            _, line_no = parsed
+            lines = data.decode("utf-8-sig", errors="replace").splitlines()
+            if line_no < 1 or line_no > len(lines):
+                raise CliError("PROPOSAL_EVIDENCE_UNRESOLVED",
+                               "proposal evidence locator 行號越界", 3)
+            excerpt = str(item.get("excerpt") or "").strip()
+            if excerpt and excerpt not in lines[line_no - 1]:
+                raise CliError("PROPOSAL_EVIDENCE_UNRESOLVED",
+                               "proposal evidence excerpt 與原檔行不符", 3)
+        copy = dict(item)
+        copy.update({"artifact_path": str(resolved),
+                     "sha256": digest, "file_sha256": digest})
+        out.append(copy)
+    return out
 
 def cmd_proposal_create(args: list[str], ctx: dict) -> dict:
     del ctx
@@ -941,6 +1115,8 @@ def cmd_proposal_create(args: list[str], ctx: dict) -> dict:
     ns = p.parse_args(args)
     case = _load_json(ns.input)
     evidence = case.get("evidence") or []
+    if evidence and case.get("no_delta") is not True:
+        evidence = _validate_proposal_evidence(evidence, ns.input)
     if case.get("no_delta") is True or not evidence:
         res = {
             "schema_version": SCHEMA_VERSION,

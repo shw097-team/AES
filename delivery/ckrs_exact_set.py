@@ -180,7 +180,32 @@ def kb_server(h, tag="kb"):
             proc.kill()
 
 
-def cov_hit():
+def cov_hit(root: Path | None = None):
+    if root is not None:
+        fixtures = {
+            "coverage-source.md": "KNOB value=ALPHA current\n",
+            "memory-note.md": "MEMORY-ALPHA current note\n",
+            "web-snapshot.html": "<html>\nWEB-ALPHA snapshot\n</html>\n",
+            "coverage-knowledge.json": '{"query":"ALPHA","locator":"file:doc-a.md:1"}\n',
+            "coverage-memory.json": '{"query":"ALPHA","locator":"file:memory-note.md:1"}\n',
+            "coverage-web.json": '{"query":"ALPHA","locator":"file:web-snapshot.html:2"}\n',
+        }
+        for name, text in fixtures.items():
+            (root / name).write_text(text, encoding="utf-8")
+        return [
+            {"family": "knowledge", "attempted": True, "outcome": "HIT",
+             "count": 1, "query": "ALPHA",
+             "locators": ["file:coverage-source.md:1"],
+             "raw_ref": "file:coverage-knowledge.json"},
+            {"family": "memory", "attempted": True, "outcome": "HIT",
+             "count": 1, "query": "ALPHA",
+             "locators": ["file:memory-note.md:1"],
+             "raw_ref": "file:coverage-memory.json"},
+            {"family": "web", "attempted": True, "outcome": "HIT",
+             "count": 1, "query": "ALPHA",
+             "locators": ["file:web-snapshot.html:2"],
+             "raw_ref": "file:coverage-web.json"},
+        ]
     return [
         {"family": "knowledge", "attempted": True, "outcome": "HIT", "count": 2, "locators": ["f:a"]},
         {"family": "memory", "attempted": True, "outcome": "HIT", "count": 1, "locators": ["m:a"]},
@@ -247,7 +272,7 @@ def evidence_case(h):
         "claims": [{"claim_id": "c1", "material": True, "support_refs": ["s1", "s2", "s3"],
                     "contrary_refs": ["s4"], "contrary_disposition": "RESOLVED_SUPERSEDED",
                     "challenge": {"ran": True, "outcome": "RESISTED", "query": "counter"}}],
-        "coverage": cov_hit(), "findings": [{"id": "legal", "locator": "file:a#1"}],
+        "coverage": cov_hit(root), "findings": [{"id": "legal", "locator": "file:doc-a.md:1"}],
     }
     attach_challenge_receipts(h, case, "evidence")
     return case, root
@@ -351,8 +376,21 @@ def c02p(h):
                for row in deps["dependencies"]), "dependency inventory fields")
     p2, reg = h.cli("specialists", "specialists")
     expect(p2.returncode == 0 and reg["registry"]["providers"], "host/tool registry")
+    subject = tree_digest(PRODUCT)
+    native = _validate_native_e2e_receipt(
+        os.environ.get("CKRS_NATIVE_E2E_RECEIPT"), subject, ver["version"])
+    research = native["skills"]["research"]
+    expect(research.get("status") == "PASS"
+           and research.get("executed_from_installed_plugin") is True
+           and research.get("session_id") and research.get("trace_sha256")
+           and research.get("artifact_sha256"),
+           "CKRS-02-P requires real installed-host research trace")
     return {"version": ver["version"], "entries": ver["entries"],
-            "dependency_rows": len(deps["dependencies"]), "providers": len(reg["registry"]["providers"])}
+            "dependency_rows": len(deps["dependencies"]),
+            "providers": len(reg["registry"]["providers"]),
+            "host_loader_research_session_id": research["session_id"],
+            "host_loader_research_trace_sha256": research["trace_sha256"],
+            "host_loader_research_artifact_sha256": research["artifact_sha256"]}
 
 
 def c02n(h):
@@ -372,7 +410,32 @@ def c03p(h):
     br = b["brief"]
     expect(p.returncode == 0 and br["language"] == "zh-Hant" and br["depth"] == "multi_lane"
            and len(br["subquestions"]) >= 2, "Chinese complex brief")
-    return {"language": br["language"], "depth": br["depth"], "subquestions": len(br["subquestions"])}
+    plan_root = h.dir("c03-plan")
+    (plan_root / "a.md").write_text(
+        "ALPHA-7419 第一路來源：架構選型需核對可回復性。\n", encoding="utf-8")
+    (plan_root / "b.md").write_text(
+        "BETA-7419 第二路來源：RCA 與實驗設計需保留反證。\n", encoding="utf-8")
+    plan = h.jwrite("c03-plan/plan.json", {"tasks": [
+        {"query": "ALPHA-7419", "source": "a.md"},
+        {"query": "BETA-7419", "source": "b.md"},
+    ]})
+    state_dir = h.dir("c03-run")
+    p2, run = h.cli("run", "research-start", "--state-dir", state_dir,
+                    "--plan", plan, "--foreground", timeout=60)
+    p3, st = h.cli("status", "research-status", "--state-dir", state_dir)
+    expect(p2.returncode == 0 and run.get("status") == "COMPLETED"
+           and p3.returncode == 0
+           and st.get("observed_status") == "COMPLETED"
+           and st.get("completed_count") == 2
+           and st.get("artifacts_verified") is True
+           and st.get("business_completion_verified") is True,
+           "Chinese brief must complete actual split research")
+    return {"language": br["language"], "depth": br["depth"],
+            "subquestions": len(br["subquestions"]),
+            "research_status": st["observed_status"],
+            "completed_tasks": st["completed_count"],
+            "artifacts_verified": st["artifacts_verified"],
+            "business_completion_verified": st["business_completion_verified"]}
 
 
 def c03n(h):
@@ -705,7 +768,7 @@ def c11n(h):
              "contrary_refs": ["s4"], "challenge": {"query": "counter"}},
             {"claim_id": "trunc", "material": True, "negative": True,
              "support_refs": ["s5"], "challenge": {"query": "counter"}}],
-        "coverage": cov_hit()}
+        "coverage": cov_hit(root)}
     attach_challenge_receipts(h, case, "neg")
     p, b = h.cli("neg", "evidence-verify", "--input", h.jwrite("neg.json", case),
                  "--source-root", root)
@@ -743,7 +806,7 @@ def c12n(h):
                  "challenge": {"query": "counter"}},
                 {"claim_id": "contrary", "material": True, "support_refs": ["s1"],
                  "contrary_refs": ["s2"], "challenge": {"query": "counter"}}],
-            "coverage": cov_hit()}
+        "coverage": cov_hit(root)}
     attach_challenge_receipts(h, case, "n2")
     p, b = h.cli("n", "evidence-verify", "--input", h.jwrite("n.json", case),
                  "--source-root", root)
@@ -844,12 +907,19 @@ def c14p(h):
 
 
 def c14n(h):
+    root = h.dir("c14n-sources")
+    (root / "legal.md").write_text("LEGAL-7419 current\n", encoding="utf-8")
+    (root / "coverage-legal.json").write_text(
+        '{"query":"LEGAL-7419"}\n', encoding="utf-8")
     case = {"scope_id": "cov", "coverage": [
-        {"family": "knowledge", "attempted": True, "outcome": "HIT", "count": 1, "locators": ["k"]},
+        {"family": "knowledge", "attempted": True, "outcome": "HIT", "count": 1,
+         "query": "LEGAL-7419", "locators": ["file:legal.md:1"],
+         "raw_ref": "file:coverage-legal.json"},
         {"family": "memory", "attempted": True, "outcome": "ERROR", "count": 0},
         {"family": "web", "attempted": False, "outcome": "SKIPPED", "count": 0}],
         "findings": [{"id": "legal", "locator": "k"}]}
-    p, b = h.cli("n", "evidence-verify", "--input", h.jwrite("n.json", case))
+    p, b = h.cli("n", "evidence-verify", "--input", h.jwrite("n.json", case),
+                 "--source-root", root)
     r = b["result"]
     rec = r["tri_source_coverage_receipt"]
     expect(r["research_status"] == "LIMITED" and r["legal_results_preserved"], "limited keeps legal")
@@ -1267,7 +1337,12 @@ def c20n(h):
 
 def c21p(h):
     vault = h.dir("vault")
-    ev = h.jwrite("ev.json", {"locator": "file:research#1", "valid_until": "2099-01-01"})
+    evidence_dir = h.dir("vault-evidence")
+    research = evidence_dir / "research.md"
+    research.write_text("OLD-CONCLUSION original evidence\n", encoding="utf-8")
+    ev = h.jwrite("vault-evidence/ev.json", {
+        "locator": "file:research.md:1", "sha256": sha_file(research),
+        "excerpt": "OLD-CONCLUSION", "valid_until": "2099-01-01"})
     p, w = h.cli("write", "vault-write", "--vault-dir", vault, "--owner", "alice",
                  "--note-id", "n1", "--title", "T", "--content", "OLD-CONCLUSION",
                  "--evidence", ev, "--session", "s1")
@@ -1275,8 +1350,13 @@ def c21p(h):
     p, rd = h.cli("read1", "vault-read", "--vault-dir", vault, "--owner", "alice",
                   "--note-id", "n1", "--session", "s2")
     expect(rd["verified_memory"] is True and rd["fresh"] is True
+           and rd.get("evidence_resolved") is True
            and rd["note"]["content"] == "OLD-CONCLUSION" and rd["note"]["created_at"], "new session read")
-    ev2 = h.jwrite("ev2.json", {"locator": "file:research#2", "valid_until": "2099-01-01"})
+    research2 = evidence_dir / "research2.md"
+    research2.write_text("NEW-CONCLUSION conflicting evidence\n", encoding="utf-8")
+    ev2 = h.jwrite("vault-evidence/ev2.json", {
+        "locator": "file:research2.md:1", "sha256": sha_file(research2),
+        "excerpt": "NEW-CONCLUSION", "valid_until": "2099-01-01"})
     p, rv = h.cli("revise", "vault-revise", "--vault-dir", vault, "--owner", "alice",
                   "--note-id", "n1", "--content", "NEW-CONCLUSION", "--evidence", ev2,
                   "--reason", "new conflicting data")
@@ -1292,7 +1372,12 @@ def c21p(h):
 
 def c21n(h):
     vault = h.dir("vault")
-    ev = h.jwrite("ev.json", {"locator": "file:x#1", "valid_until": "2099-01-01"})
+    evidence_dir = h.dir("vault-n-evidence")
+    current = evidence_dir / "research.md"
+    current.write_text("SECRET-CAND current evidence\n", encoding="utf-8")
+    ev = h.jwrite("vault-n-evidence/ev.json", {
+        "locator": "file:research.md:1", "sha256": sha_file(current),
+        "excerpt": "SECRET-CAND", "valid_until": "2099-01-01"})
     h.cli("write", "vault-write", "--vault-dir", vault, "--owner", "alice",
           "--note-id", "n1", "--title", "T", "--content", "SECRET-CAND", "--evidence", ev)
     p, x = h.cli("cross", "vault-read", "--vault-dir", vault, "--owner", "bob", "--note-id", "n1")
@@ -1300,18 +1385,33 @@ def c21n(h):
            and "SECRET-CAND" not in json.dumps(x), "cross user no evidence")
     p, miss = h.cli("missing", "vault-read", "--vault-dir", vault, "--owner", "alice", "--note-id", "none")
     expect(p.returncode != 0 and miss["error"]["code"] == "NO_STORE_EVIDENCE", "no store")
-    stale_ev = h.jwrite("stale.json", {"locator": "file:old#1", "valid_until": "2020-01-01"})
+    old = evidence_dir / "old.md"
+    old.write_text("EXPIRED old evidence\n", encoding="utf-8")
+    stale_ev = h.jwrite("vault-n-evidence/stale.json", {
+        "locator": "file:old.md:1", "sha256": sha_file(old),
+        "excerpt": "EXPIRED", "valid_until": "2020-01-01"})
     h.cli("write-stale", "vault-write", "--vault-dir", vault, "--owner", "alice",
           "--note-id", "stale", "--title", "old", "--content", "EXPIRED", "--evidence", stale_ev)
     p, st = h.cli("stale", "vault-read", "--vault-dir", vault, "--owner", "alice", "--note-id", "stale")
     expect(st["freshness_status"] == "STALE" and st["verified_memory"] is False
+           and st["evidence_resolved"] is True
            and st["store_evidence_present"] is True, "stale not verified memory")
     return {"cross_user": "NO_STORE_EVIDENCE", "missing": "NO_STORE_EVIDENCE",
             "stale": st["freshness_status"], "verified_memory": st["verified_memory"]}
 
 
 def c22p(h):
-    case = {"subject": "ckrs-skill", "issue": "real failure", "evidence": [{"locator": "f:fail:12"}],
+    evidence_dir = h.dir("proposal-evidence")
+    log = evidence_dir / "failure.log"
+    log.write_text("\n".join(
+        ["line-1"] * 11 + ["real failure reproduced in regression oracle"]
+    ) + "\n", encoding="utf-8")
+    evidence = [{
+        "kind": "raw", "locator": "file:failure.log:12",
+        "artifact_path": str(log), "sha256": sha_file(log),
+        "excerpt": "real failure reproduced",
+    }]
+    case = {"subject": "ckrs-skill", "issue": "real failure", "evidence": evidence,
             "small_delta": "one check", "affected_requirements": ["REQ-CKRS-13"],
             "affected_tests": ["CKRS-13-N"], "rollback": "revert one commit",
             "auto_apply": True, "auto_skill_change": True, "approved": False,
@@ -2505,8 +2605,38 @@ def c30p(h):
                              "--bundle", str(h.ambp / "bundle")], cwd=w)
     bi = json.loads(p.stdout)
     expect(p.returncode == 0 and bi["bundle_digest"] == vb["bundle_digest"], "bundle-info same digest")
+    compile_out = h.dir("native-compile")
+    pc = h.py("compile", [sys.executable, "-B", "-m", "pa_ases", "compile",
+                          "--sources", str(h.ambp / "sources" / "sources.json"),
+                          "--out", str(compile_out)], cwd=w, timeout=120)
+    expect(pc.returncode == 0, f"native COMPILE failed: {pc.stderr[-500:]}")
+    compiled = json.loads(pc.stdout)
+    pci = h.py("bundle-info-compiled",
+               [sys.executable, "-B", "-m", "pa_ases", "bundle-info",
+                "--bundle", str(compile_out)], cwd=w)
+    bci = json.loads(pci.stdout)
+    existing_bundle = json.loads(
+        (h.ambp / "bundle" / "bundle.json").read_text(encoding="utf-8"))
+    expect(pci.returncode == 0
+           and bci["bundle_digest"] == compiled["bundle_digest"]
+           and existing_bundle["content_digest"] == compiled["content_digest"],
+           "native compile/bundle-info content digest mismatch")
+    import_root = h.dir("candidate-import")
+    pi = h.py("candidate-import", [
+        sys.executable, "-B", "-m", "pa_ases", "import",
+        "--bundle", str(compile_out), "--root", str(import_root),
+        "--candidate"], cwd=w, timeout=120)
+    imported = json.loads(pi.stdout)
+    expect(pi.returncode == 0
+           and imported["bundle_digest"] == compiled["bundle_digest"]
+           and (import_root / "current.json").is_file(),
+           "native candidate import same bundle digest")
     return {"verify": vb["state"], "bundle_digest": vb["bundle_digest"],
-            "tasks": vb["tasks"], "cases": vb["cases"], "bundle_info": True}
+            "tasks": vb["tasks"], "cases": vb["cases"], "bundle_info": True,
+            "native_compile": True,
+            "compile_bundle_digest": compiled["bundle_digest"],
+            "compile_content_digest": compiled["content_digest"],
+            "candidate_import_digest": imported["bundle_digest"]}
 
 
 def c30n(h):

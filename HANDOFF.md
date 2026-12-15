@@ -1,4 +1,28 @@
-# HANDOFF — 給全新 Session（CKRS-AMBP r2）
+# HANDOFF — Current: CKRS-CAPABILITY-CONVERGENCE (2026-12-15)
+
+## Current takeover (read this first)
+
+- Mission: `CKRS-CAPABILITY-CONVERGENCE`; candidate plugin **v0.2.0** (`product/c01`).
+- State: **A complete; B/C/D/E PARTIAL / HOLD** — not complete private product.
+- Closed false greens: RLM `qualified=true`, sleep background completion, Python
+  fanout mislabeled as native, `LIMITED` deep positive, prefilled
+  evidence-challenge answers/experiments, catalog-only Native E2E, and
+  file-length-only fresh review.
+- Remaining blockers (need real host/install/credentials/services, not more
+  local claims): qualified RLM provider; Native first-layer CKRS Skill
+  execution receipt (host execpolicy currently refuses child shell tools);
+  Native fanout/background receipts; Docling; QMD; production KB real auth;
+  live U1 specialist network for final acceptance; substantive fresh review
+  receipt on frozen candidate.
+- Main private install remains known-good **v0.1.0**; do not promote v0.2.0
+  until final same-subject 64-case acceptance passes.
+- Read: `STATUS.md`, `README.md`, `sources/pins.json`,
+  `config/ckrs/dependencies.json`, `delivery/ckrs_exact_set.py`,
+  `python plugin-dist/ckrs/scripts/ckrs.py capabilities`.
+
+---
+
+# Historical HANDOFF — CKRS-AMBP r2 (superseded)
 
 你接手的是 **已升格主用、已正式匯入、已授權可執行施工** 的 CKRS-AMBP r2。
 產品 C01–C10 **尚未執行**；本 Session 沒有做產品實作。

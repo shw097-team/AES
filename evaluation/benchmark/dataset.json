@@ -37,17 +37,19 @@
     {
       "task_id": "wrong_prior_counterexample",
       "kind": "challenge",
+      "experiment_program": {
+        "path": "evaluation/benchmark/experiments/port_check.py",
+        "expected_observation": "default PORT=8080"
+      },
       "oracle": {
         "revised_conclusion": "default PORT=8080"
       },
       "input": {
         "prior_conclusion": "default PORT=80",
         "challenge_query": "PORT=8080",
-        "revised_conclusion": "default PORT=8080",
         "sources": [
           {"id": "c1", "text": "configuration default PORT=8080 for service", "locator": "file:config.toml:4"}
-        ],
-        "experiment": {"status": "RUN", "observed": "PORT=8080", "expected": "PORT=8080"}
+        ]
       }
     },
     {

@@ -42,3 +42,9 @@ explicit manifest with `--attachments-json <manifest.json>`. The QueryLedger
 keeps per-root query/outcome/result_count/locator, separates knowledge/memory/web
 coverage, reports conflicts without voting, and records missing or empty
 attachments as `MISSING`/`UNAVAILABLE` instead of guessing their content.
+
+The local `kb-server` HTTP fixture is a read-only **contract test only**. It
+trusts a caller-supplied `X-CKRS-Account` header without authentication, so its
+header match is not a production server identity/ACL. A real KB/RAGFlow/Search
+API positive requires an authorized endpoint, real identity and server ACL
+receipt; absent those, report `NOT_CONFIGURED`/`BLOCKED`, not PASS.

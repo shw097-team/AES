@@ -91,8 +91,22 @@ def main():
        and receipt.get("ambp_subject") == bundle.get("target_ref"),
        "formal root and frozen AMBP subject")
     for name in ("README.md", "coexistence-report.json", "independence-report.json",
-                 "dogfood-report.json", "fresh-review.md"):
+                 "dogfood-report.json"):
         ok(f"delivery_{name}", (DELIVERY / name).is_file() and (DELIVERY / name).stat().st_size > 0, name)
+    # Historical fresh-review.md is not acceptance evidence. Require a
+    # receipt-bound fresh reviewer for the actual frozen product subject.
+    review_path = os.environ.get("CKRS_REVIEW_RECEIPT")
+    if review_path:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "ckrs_exact_set_review", DELIVERY / "ckrs_exact_set.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        rerrs, _rev = mod._validate_review_receipt(review_path, subject)
+        ok("fresh_review_receipt_bound", not rerrs, str(rerrs))
+    else:
+        ok("fresh_review_receipt_bound", False,
+           "HOST_UNVERIFIED:REVIEW_RECEIPT_MISSING")
     # immutable final delivery receipt snapshot
     delivery_receipt = {
         "schema_version": 1, "kind": "CKRSFinalDeliveryReceipt",

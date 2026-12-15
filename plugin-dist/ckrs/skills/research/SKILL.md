@@ -45,18 +45,39 @@ The plugin CLI exposes bounded, traceable orchestration commands:
 
 ```powershell
 python <plugin-root>/scripts/ckrs.py fanout --shape HYPOTHESIS_SPLIT --plan <plan.json> --budget-file <budget.json> --max-lanes 2 --out <dir>
-python <plugin-root>/scripts/ckrs.py rlm --corpus <corpus.jsonl> --query "<query>" --out <dir> --token-cap 100000
-python <plugin-root>/scripts/ckrs.py research-start --state-dir <run-dir> --tasks 6
+python <plugin-root>/scripts/ckrs.py recursive-retrieval --corpus <corpus.jsonl> --query "<query>" --out <dir> --token-cap 100000
+python <plugin-root>/scripts/ckrs.py rlm --corpus <corpus.jsonl> --query "<query>" --out <dir>
+python <plugin-root>/scripts/ckrs.py research-start --state-dir <run-dir> --plan <plan.json>
 python <plugin-root>/scripts/ckrs.py research-status --state-dir <run-dir>
 python <plugin-root>/scripts/ckrs.py research-cancel --state-dir <run-dir>
 python <plugin-root>/scripts/ckrs.py research-reconcile --state-dir <run-dir> --outcome NOT_APPLIED --evidence "<readback>"
 python <plugin-root>/scripts/ckrs.py research-resume --state-dir <run-dir> --background
 ```
 
-Workers are read-only processes with an audit hook and stdout-only results; Main
-merges candidates and is the only canonical writer. Conflicts remain
-`RESEARCH_DISPUTE_OPEN` and are never decided by a majority vote. `rlm` uses a
-real recursive decomposition trace, no OS commands and a token cap; chunk-summary
-mode or unverified providers are refused rather than labeled RLM. Background
-runs checkpoint every effect; kill/restart requires explicit reconciliation and
-does not resend completed tasks.
+`fanout` is an explicit **Python worker contract helper/fixture**
+(`execution_backend=python_worker_fixture`, `native_subagents=false`,
+`host_sandbox=false`). It is not Native Codex subagents; true Native fanout
+requires a host-session receipt at acceptance. Workers are read-only processes
+with a Python audit hook and stdout-only results; Main merges candidates and is
+the only canonical writer. Conflicts remain `RESEARCH_DISPUTE_OPEN` and are
+never decided by a majority vote.
+
+`recursive-retrieval` is a deterministic lexical retrieval helper. It reports
+`qualified=false`, `rlm_qualified=false`, `answer=null`, `model_calls=0` and
+estimated characters rather than model tokens. The `rlm` entry fails closed
+with `RLM_PROVIDER_NOT_INSTALLED` until a qualified real-model/Native recursive
+provider is wired; helper output must never be used as RLM positive evidence.
+
+`research-start` requires an explicit `--plan` containing real `query` and
+authorized `source` (or explicit items) tasks. Each task runs the read-only
+worker and persists stdout/stderr digests; `COMPLETED` is reported only after
+worker exit 0 and verified artifacts. The backend is labeled
+`python_bounded_local_runner` / `native_background=false`. Kill/restart requires
+explicit reconciliation and does not resend completed tasks.
+
+`evidence-challenge` rejects prefilled `revised_conclusion` and refuses
+`experiment.status=RUN` without an executable Python `command` plus
+`--workspace`. It derives the revision from the raw counterexample and
+`observed` from executed experiment stdout; raw exit/stdout/stderr hashes are
+retained. `specialist-deep` returns `COMPLETE` only when all three U1 branches
+are HIT; `LIMITED` is never a complete positive PASS.

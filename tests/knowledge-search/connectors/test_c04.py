@@ -71,7 +71,7 @@ def _http_log(endpoint: str):
         return json.loads(r.read().decode("utf-8"))["log"]
 
 
-def test_kb_two_datasets_acl_search_retrieve_and_readonly(kb_endpoint):
+def test_kb_contract_fixture_two_datasets_search_retrieve_readonly_not_auth(kb_endpoint):
     endpoint = kb_endpoint
     proc, body = cli("kb-datasets", "--endpoint", endpoint, "--account", "alice")
     assert proc.returncode == 0 and body["ok"] is True
@@ -93,7 +93,8 @@ def test_kb_two_datasets_acl_search_retrieve_and_readonly(kb_endpoint):
     assert hit["chunk_id"] == "alpha-doc-1#c1"
     assert hit["revision"] == "rev-1"
     assert hit["original_locator"] == "kb://dataset_alpha/alpha-doc-1/page=1#c1"
-    assert hit["acl_evidence"] == "SERVER_ACL_ALLOWED"
+    assert hit["acl_evidence"] == "FIXTURE_HEADER_MATCH_NOT_AUTH"
+    assert body["data"]["acl"] == "UNAUTHENTICATED_HEADER_CONTRACT_FIXTURE"
 
     proc, body = cli("kb-retrieve", "--endpoint", endpoint, "--account", "alice",
                      "--dataset", "dataset_alpha", "--document-id", "alpha-doc-1",
@@ -138,6 +139,19 @@ def test_kb_two_datasets_acl_search_retrieve_and_readonly(kb_endpoint):
     proc, body = cli("kb-datasets", "--endpoint", "http://127.0.0.1:9",
                      "--account", "alice")
     assert proc.returncode != 0 and body["status"] == "UNAVAILABLE"
+
+    # Negative security proof: the fixture trusts a caller-supplied header without
+    # any credential, so it is NOT a real server-identity ACL and cannot satisfy
+    # required production KB positive acceptance.
+    req = urllib.request.Request(
+        endpoint + "/v1/datasets",
+        headers={"X-CKRS-Account": "bob"}, method="GET")
+    with urllib.request.urlopen(req, timeout=5) as resp:
+        spoofed = json.loads(resp.read().decode("utf-8"))
+    assert resp.status == 200
+    assert spoofed["account"] == "bob"
+    assert [d["dataset_id"] for d in spoofed["datasets"]] == ["dataset_beta"]
+    assert spoofed["acl"] == "UNAUTHENTICATED_HEADER_CONTRACT_FIXTURE"
 
 
 class FakeResponse:

@@ -69,7 +69,8 @@ def main():
     b = json.loads(p.stdout) if p.returncode == 0 else {}
     r = b.get("result") or {}
     ok("independence",
-       p.returncode == 0 and r.get("status") == "INDEPENDENT_OK"
+        p.returncode == 0 and r.get("status") == "INDEPENDENCE_VERIFIED_SMOKE_LIMITED"
+        and r.get("full_workflow_verified") is False
        and r.get("pa_ases_runtime_required") is False
        and r.get("isolated_workflow_ok") is True,
        f"status={r.get('status')}")

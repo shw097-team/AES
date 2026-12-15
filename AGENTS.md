@@ -27,8 +27,11 @@ own Skills: `research`, `knowledge-search` and `technical-investigation`.
 - Public Web defaults to U1: GET-only, no credentials, 30-second timeout,
   256 KiB cap, allowed roots and redirect/SSRF policy. Unset channels are
   `NOT_CONFIGURED` / `SKIPPED`, never `NO_MATCH`.
-- `C01_BOOTSTRAP_NOT_FULL` and `LIMITED` are not complete-product acceptance.
-  Do not promote local candidate evidence to formal release.
+- `C01_BOOTSTRAP_NOT_FULL`, `LIMITED`, Python worker fixtures and
+  `recursive-retrieval` helpers are not complete-product acceptance. Do not
+  promote local candidate evidence or v0.2.0 PARTIAL status to formal release.
+- Read `python plugin-dist/ckrs/scripts/ckrs.py capabilities` for the current
+  HOLD/BLOCKED list before claiming any capability.
 
 ## Product CLI and tests
 

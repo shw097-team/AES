@@ -12,10 +12,12 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@f548e57e6b0a8fcbe0057f6c6d5d1a4380817222
+      # Fresh upstream readback 2026-12-15: v7.0.1 commit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+      # Fresh upstream readback 2026-12-15: v7.1.0 commit
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.11"
       - name: Validate manifests, JSON configs, and Python syntax
@@ -28,6 +30,8 @@ jobs:
           for p in list(root.glob("plugin-dist/ckrs/**/*.py")) + list(root.glob("delivery/*.py")):
               py_compile.compile(str(p), doraise=True)
           plugin = json.loads((root / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))
-          assert plugin["name"] == "ckrs" and plugin["version"] == "0.1.0"
+          assert plugin["name"] == "ckrs" and plugin["version"] == "0.2.0"
+          configs = json.loads((root / "config/ckrs/dependencies.json").read_text(encoding="utf-8"))
+          assert configs["runtime_dependency_on_pa_ases"] is False
           print("static validation PASS")
           PY

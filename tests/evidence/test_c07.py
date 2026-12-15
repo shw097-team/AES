@@ -129,20 +129,20 @@ def test_evidence_negatives_never_verify_empty_same_origin_missing_contrary(tmp_
         ],
         "claims": [
             {"claim_id": "empty", "material": True, "support_refs": [],
-             "challenge": {"ran": True, "outcome": "RESISTED"}},
+             "challenge": {"query": "counter"}},
             {"claim_id": "same", "material": True, "support_refs": ["s1", "s2"],
-             "challenge": {"ran": True, "outcome": "RESISTED"}},
+             "challenge": {"query": "counter"}},
             {"claim_id": "missing_loc", "material": True,
              "support_refs": ["s1", "s3"],
-             "challenge": {"ran": True, "outcome": "RESISTED"}},
+             "challenge": {"query": "counter"}},
             {"claim_id": "contrary", "material": True,
              "support_refs": ["s1", "s2"], "contrary_refs": ["s4"],
-             "challenge": {"ran": True, "outcome": "RESISTED"}},
+             "challenge": {"query": "counter"}},
             {"claim_id": "norun", "material": True, "support_refs": ["s1", "s2"],
              "challenge": {"ran": False}},
             {"claim_id": "trunc_neg", "material": True, "negative": True,
              "text": "document contains no X", "support_refs": ["s5"],
-             "challenge": {"ran": True, "outcome": "RESISTED"}},
+             "challenge": {"query": "counter"}},
         ],
         "coverage": coverage_all_hit(),
     }
@@ -207,30 +207,49 @@ def test_coverage_receipt_preserves_distinct_statuses_and_legal_results(tmp_path
 
 
 def test_challenge_revises_wrong_prior_requires_execution_and_no_vote(tmp_path):
+    workspace = tmp_path / "experiment-ws"
+    workspace.mkdir()
+    (workspace / "exp.py").write_text(
+        "import json\nprint(json.dumps({'observed': 'default PORT=8080'}))\n",
+        encoding="utf-8")
     case = {
         "prior_conclusion": "default PORT=80",
         "challenge_query": "PORT=8080",
-        "revised_conclusion": "default PORT=8080",
         "sources": [{"id": "s1", "text": "config default PORT=8080",
                      "locator": "file:config#L4"}],
-        "experiment": {"status": "RUN", "observed": "PORT=8080",
-                       "expected": "PORT=8080"},
+        "experiment": {
+            "command": ["python", "exp.py"],
+            "expected_observation": "default PORT=8080",
+            "observed": "PREFILLED-MUST-BE-IGNORED",
+        },
         "worker_results": [{"worker": "a", "value": "A"},
                            {"worker": "b", "value": "A"},
                            {"worker": "c", "value": "B"}],
     }
     inp = write_case(tmp_path / "challenge.json", case)
     out = tmp_path / "out"
-    proc, body = cli("evidence-challenge", "--input", str(inp), "--out", str(out))
+    proc, body = cli("evidence-challenge", "--input", str(inp), "--out", str(out),
+                     "--workspace", str(workspace))
     assert proc.returncode == 0
     r = body["result"]
     assert r["challenge_outcome"] == "COUNTEREXAMPLE_FOUND"
     assert r["status"] == "REVISED"
     assert r["prior_conclusion"] == "default PORT=80"
     assert r["revised_conclusion"] == "default PORT=8080"
+    assert r["revision_basis"].startswith("DERIVED_FROM_COUNTEREXAMPLE_LOCATOR")
     assert r["counterexamples"][0]["locator"] == "file:config#L4"
+    assert r["counterexamples"][0]["source_provenance"]["text_sha256"]
+    assert r["challenge_query_receipt"]["kind"] == "ChallengeQueryExecution"
+    assert r["challenge_query_receipt"]["matched_locators"] == ["file:config#L4"]
+    assert r["challenge_query_receipt"]["execution_basis"] == "LOCAL_SOURCE_SCAN"
     assert r["experiment"]["status"] == "RUN"
-    assert r["experiment"]["hypothesis_result"] == "NOT_DISCRIMINATED"
+    assert r["experiment"]["observed"] == "default PORT=8080"
+    assert r["experiment"]["observed_derived_from"] == "RAW_EXPERIMENT_STDOUT"
+    assert r["experiment"]["raw"]["exit"] == 0
+    assert r["experiment"]["raw_exit"] == 0
+    assert r["experiment"]["input_observation_ignored"] is True
+    assert r["experiment"]["hypothesis_result"] == "MATCHES_EXPECTATION"
+    assert r["experiment"]["raw"]["stdout_sha256"]
     assert r["worker_dispute"]["status"] == "RESEARCH_DISPUTE_OPEN"
     assert r["worker_dispute"]["resolved_by_vote"] is False
     assert r["worker_dispute"]["winner"] is None
@@ -241,14 +260,20 @@ def test_challenge_revises_wrong_prior_requires_execution_and_no_vote(tmp_path):
     _, b2 = cli("evidence-challenge", "--input", str(inp2))
     assert b2["result"]["experiment"] == {"status": "NOT_RUN", "claim_passed": False}
     for patch, code in [
-        ({"query_fn_present": False}, "QUERY_FN_MISSING"),
-        ({"executed": False}, "CHALLENGE_NOT_EXECUTED"),
+        ({"revised_conclusion": "PREFILLED"}, "PREFILLED_CONCLUSION_FORBIDDEN"),
+        ({"experiment": {"status": "RUN", "observed": "X"}}, "EXPERIMENT_RAW_REQUIRED"),
         ({"challenge_query": ""}, "CHALLENGE_QUERY_MISSING"),
+        ({"sources": [{"id": "s1", "text": "config default PORT=8080"}]},
+         "COUNTEREXAMPLE_LOCATOR_MISSING"),
     ]:
         pth = write_case(tmp_path / f"{code}.json", {**case, **patch})
-        p, b = cli("evidence-challenge", "--input", str(pth))
+        p, b = cli("evidence-challenge", "--input", str(pth),
+                   "--workspace", str(workspace))
         assert p.returncode != 0 and b["ok"] is False
         assert b["error"]["code"] == code
+    pth = write_case(tmp_path / "no-workspace.json", case)
+    p, b = cli("evidence-challenge", "--input", str(pth))
+    assert p.returncode != 0 and b["error"]["code"] == "EXPERIMENT_WORKSPACE_REQUIRED"
 
 
 def test_vault_persistence_revision_freshness_and_cross_user(tmp_path):
@@ -374,7 +399,12 @@ def test_quality_eval_three_representative_tasks_fixed_resources_no_self_eval(tm
     assert ev["resources"] == base["resources"] == r["resource_control"]
     assert len(ev["outcomes"]) == 3 and len(base["outcomes"]) == 3
     assert ev["correct_tasks"] == 3 and ev["accuracy"] == 1.0
-    assert ev["accuracy"] > base["accuracy"]
+    # Both methods use the exact same scorer; baseline is not hard-coded wrong.
+    assert base["correct_tasks"] == sum(
+        1 for x in base["outcomes"] if x["correct"])
+    for outcome in ev["outcomes"] + base["outcomes"]:
+        assert set(("correct", "false_verified", "all_evidence_located",
+                    "actual", "oracle")) <= set(outcome)
     assert ev["false_verified"] == 0
     assert ev["citation_coverage"] == 1.0
     assert (out / "quality-result.json").is_file()

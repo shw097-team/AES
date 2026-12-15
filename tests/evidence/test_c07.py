@@ -42,6 +42,29 @@ def source(sid, origin, locator, excerpt, digest, **kw):
     return base
 
 
+def write_challenge_receipt(tmp_path: Path, name: str, query: str, sources: list[dict]):
+    import hashlib
+    matched = [s for s in sources
+               if query.casefold() in str(s.get("excerpt") or "").casefold()]
+    payload = {
+        "schema_version": 1, "kind": "ChallengeQueryReceipt",
+        "query": query, "query_sha256": hashlib.sha256(query.encode()).hexdigest(),
+        "executed_at": "2026-12-15T00:00:00Z", "query_exit": 0,
+        "execution_basis": "LOCAL_SOURCE_SCAN",
+        "searched_source_hashes": sorted(
+            hashlib.sha256(str(s.get("excerpt") or "").encode()).hexdigest()
+            for s in sources),
+        "matched_source_ids": [s["source_id"] for s in matched],
+        "matched_locators": [s.get("locator") for s in matched],
+        "counterexamples": [{"source_id": s["source_id"],
+                             "locator": s.get("locator"),
+                             "excerpt": s.get("excerpt")} for s in matched],
+    }
+    p = tmp_path / f"{name}.json"
+    p.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+    return p, hashlib.sha256(p.read_bytes()).hexdigest()
+
+
 def coverage_all_hit():
     return [
         {"family": "knowledge", "attempted": True, "outcome": "HIT", "count": 2,
@@ -75,6 +98,10 @@ def test_evidence_positive_mirror_collapse_two_origins_and_schemas(tmp_path):
         "coverage": coverage_all_hit(),
         "findings": [{"id": "f1", "locator": "file:a#1"}],
     }
+    rp, rsha = write_challenge_receipt(
+        tmp_path, "positive-query-receipt", "counter A", case["sources"])
+    case["claims"][0]["challenge"].update(
+        {"receipt_path": str(rp), "receipt_sha256": rsha})
     inp = write_case(tmp_path / "case.json", case)
     out = tmp_path / "out"
     proc, body = cli("evidence-verify", "--input", str(inp), "--out", str(out))
@@ -146,6 +173,12 @@ def test_evidence_negatives_never_verify_empty_same_origin_missing_contrary(tmp_
         ],
         "coverage": coverage_all_hit(),
     }
+    rp, rsha = write_challenge_receipt(
+        tmp_path, "negative-query-receipt", "counter", case["sources"])
+    for claim in case["claims"]:
+        if claim.get("challenge", {}).get("query"):
+            claim["challenge"].update(
+                {"receipt_path": str(rp), "receipt_sha256": rsha})
     inp = write_case(tmp_path / "neg.json", case)
     proc, body = cli("evidence-verify", "--input", str(inp))
     assert proc.returncode == 0

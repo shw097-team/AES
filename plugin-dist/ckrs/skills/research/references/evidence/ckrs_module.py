@@ -126,22 +126,51 @@ def _eval_claim(claim: dict, sources: dict[str, dict]) -> tuple[dict, dict]:
         "RESOLVED_REFUTED", "RESOLVED_SUPERSEDED")
     challenge = claim.get("challenge") or {}
     challenge_query = str(challenge.get("query") or "").strip()
-    # Never trust caller-supplied ran/outcome: execute the named query against
-    # the supplied source excerpts in this invocation.
+    challenge_ran = False
+    challenge_failure = "CHALLENGE_NOT_RUN"
     challenge_matches = []
-    if challenge_query:
-        for s in sources.values():
-            if challenge_query.casefold() in str(s.get("excerpt") or "").casefold():
-                challenge_matches.append(s)
-    challenge_ran = bool(challenge_query)
-    challenge_outcome = (
-        "NOT_RUN" if not challenge_ran else
-        "OVERTURNED" if challenge_matches else "RESISTED")
+    challenge_receipt = None
+    receipt_path = challenge.get("receipt_path") or challenge.get("query_receipt_path")
+    if challenge_query and receipt_path:
+        try:
+            rp = Path(str(receipt_path))
+            raw_r = rp.read_bytes()
+            if (challenge.get("receipt_sha256")
+                    and sha256_bytes(raw_r) != challenge.get("receipt_sha256")):
+                raise ValueError("receipt_digest_mismatch")
+            cr = json.loads(raw_r.decode("utf-8"))
+            if (cr.get("kind") != "ChallengeQueryReceipt"
+                    or cr.get("query") != challenge_query
+                    or cr.get("query_exit") != 0):
+                raise ValueError("receipt_identity_mismatch")
+            computed = []
+            for s in sources.values():
+                if challenge_query.casefold() in str(s.get("excerpt") or "").casefold():
+                    computed.append(s)
+            expected_hashes = sorted(
+                sha256_bytes(str(s.get("excerpt") or "").encode())
+                for s in sources.values())
+            if sorted(cr.get("searched_source_hashes") or []) != expected_hashes:
+                raise ValueError("receipt_source_snapshot_mismatch")
+            r_matched = cr.get("matched_source_ids") or []
+            c_ids = [s["source_id"] for s in computed]
+            if r_matched != c_ids:
+                raise ValueError("receipt_match_mismatch")
+            challenge_matches = computed
+            challenge_receipt = cr
+            challenge_ran = True
+            challenge_outcome = "OVERTURNED" if challenge_matches else "RESISTED"
+        except Exception:  # noqa: BLE001
+            challenge_ran = False
+            challenge_failure = "CHALLENGE_RECEIPT_INVALID"
+    elif challenge_query:
+        challenge_failure = "CHALLENGE_RECEIPT_MISSING"
+    challenge_outcome = "NOT_RUN" if not challenge_ran else challenge_outcome
     material = bool(claim.get("material", True))
     reasons = []
     revised = None
     if not challenge_ran:
-        status, reason = "UNVERIFIED", "CHALLENGE_NOT_RUN"
+        status, reason = "UNVERIFIED", challenge_failure
     elif challenge_outcome == "OVERTURNED":
         status = "REVISED_BY_CHALLENGE"
         revised, _basis = _derive_revised_conclusion(
@@ -200,9 +229,11 @@ def _eval_claim(claim: dict, sources: dict[str, dict]) -> tuple[dict, dict]:
         "duplicate_support_records": len(support_ok) - len(groups),
         "challenge": {
             "ran": challenge_ran, "outcome": challenge_outcome,
-            "execution_basis": "LOCAL_QUERY_SCAN_EXECUTED",
+            "execution_basis": "RECEIPT_VERIFIED_LOCAL_QUERY_SCAN" if challenge_ran
+                               else challenge_failure,
             "query": challenge.get("query"),
             "matched_source_ids": [s["source_id"] for s in challenge_matches],
+            "receipt_path": receipt_path,
         },
     }
     cross = {
@@ -563,6 +594,7 @@ def cmd_evidence_challenge(args: list[str], ctx: dict) -> dict:
                 "source_id": sid,
                 "locator": locator,
                 "excerpt": str(s.get("text") or "")[:600],
+                "digest": text_hash,
                 "text_sha256": text_hash,
                 "source_provenance": {
                     "source_id": sid, "locator": locator,
@@ -594,6 +626,27 @@ def cmd_evidence_challenge(args: list[str], ctx: dict) -> dict:
     else:
         dispute = {"status": "NO_DISPUTE", "resolved_by_vote": False,
                    "values": values, "winner": values[0] if values else None}
+    query_receipt = {
+        "schema_version": SCHEMA_VERSION,
+        "kind": "ChallengeQueryReceipt",
+        "query": q,
+        "query_sha256": sha256_bytes(q.encode()),
+        "executed_at": utc_now(),
+        "query_exit": 0,
+        "execution_basis": "LOCAL_SOURCE_SCAN",
+        "searched_source_hashes": sorted(
+            sha256_bytes(str(s.get("text") or "").encode())
+            for s in (case.get("sources") or []) if isinstance(s, dict)),
+        "matched_source_ids": [m["source_id"] for m in matches],
+        "matched_locators": [m["locator"] for m in matches],
+        "counterexamples": matches,
+    }
+    receipt_dir = ns.out or ns.workspace or (
+        Path(tempfile.gettempdir()) / "ckrs-challenge-receipts")
+    receipt_path = receipt_dir / f"challenge-query-{sha256_bytes(q.encode())[:16]}.json"
+    write_json_atomic(receipt_path, query_receipt)
+    receipt_path = receipt_path.resolve()
+    receipt_sha = sha256_bytes(receipt_path.read_bytes())
     res = {
         "schema_version": SCHEMA_VERSION, "kind": "EvidenceChallengeResult",
         "created_at": utc_now(), "status": status,
@@ -607,6 +660,9 @@ def cmd_evidence_challenge(args: list[str], ctx: dict) -> dict:
             "query": q, "matched": len(matches),
             "matched_source_ids": [m["source_id"] for m in matches],
             "matched_locators": [m["locator"] for m in matches],
+            "receipt_path": str(receipt_path),
+            "receipt_sha256": receipt_sha,
+            "query_exit": 0,
         },
         "challenge_query_receipt": {
             "kind": "ChallengeQueryExecution",
@@ -619,6 +675,8 @@ def cmd_evidence_challenge(args: list[str], ctx: dict) -> dict:
             "source_text_hashes": {
                 m["source_id"]: m["text_sha256"] for m in matches
             },
+            "receipt_path": str(receipt_path),
+            "receipt_sha256": receipt_sha,
         },
         "experiment": exp_out, "worker_dispute": dispute,
     }
@@ -956,6 +1014,43 @@ def cmd_quality_eval(args: list[str], ctx: dict) -> dict:
                     }
             else:
                 case_payload = task["input"]
+                # Materialize an actual local query receipt for benchmark
+                # verify tasks; evidence-verify never trusts inline ran/outcome.
+                case_payload = json.loads(json.dumps(case_payload, ensure_ascii=False))
+                sources = case_payload.get("sources") or []
+                rdir = tmp / "challenge-receipts"
+                rdir.mkdir(parents=True, exist_ok=True)
+                for claim in case_payload.get("claims") or []:
+                    ch = claim.get("challenge") or {}
+                    q = str(ch.get("query") or "").strip()
+                    if not q or ch.get("receipt_path"):
+                        continue
+                    matched = [
+                        s for s in sources
+                        if q.casefold() in str(s.get("excerpt") or "").casefold()]
+                    rr = {
+                        "schema_version": SCHEMA_VERSION,
+                        "kind": "ChallengeQueryReceipt",
+                        "query": q,
+                        "query_sha256": sha256_bytes(q.encode()),
+                        "executed_at": utc_now(),
+                        "query_exit": 0,
+                        "execution_basis": "BENCHMARK_LOCAL_SOURCE_SCAN",
+                        "searched_source_hashes": sorted(
+                            sha256_bytes(str(s.get("excerpt") or "").encode())
+                            for s in sources),
+                        "matched_source_ids": [
+                            str(s.get("source_id") or s.get("id")) for s in matched],
+                        "matched_locators": [s.get("locator") for s in matched],
+                        "counterexamples": [],
+                    }
+                    rpath = rdir / (
+                        f"query-{sha256_bytes((claim.get('claim_id') or 'c').encode())[:12]}.json")
+                    write_json_atomic(rpath, rr)
+                    ch.update({
+                        "receipt_path": str(rpath),
+                        "receipt_sha256": sha256_bytes(rpath.read_bytes()),
+                    })
             case_path.write_text(json.dumps(case_payload, ensure_ascii=False,
                                             indent=2), encoding="utf-8")
             out_dir = tmp / "out"

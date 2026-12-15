@@ -75,13 +75,21 @@ def write_challenge_receipt(tmp_path: Path, name: str, query: str, sources: list
 
 def coverage_all_hit(root: Path | None = None, query: str = "ALPHA-1"):
     if root is not None:
+        ledger_text = json.dumps({
+            "kind": "QueryLedger", "query": query,
+            "coverage": [
+                {"family": "knowledge", "outcome": "HIT"},
+                {"family": "memory", "outcome": "HIT"},
+                {"family": "web", "outcome": "HIT"},
+            ],
+        }) + "\n"
         fixtures = {
             "coverage-source.md": f"KNOB value={query}\n",
             "memory-note.md": f"MEMORY {query} current\n",
             "web-snapshot.html": "<html>\n" + f"WEB {query} snapshot\n" + "</html>\n",
-            "coverage-k.json": json.dumps({"query": query}) + "\n",
-            "coverage-m.json": json.dumps({"query": query}) + "\n",
-            "coverage-w.json": json.dumps({"query": query}) + "\n",
+            "coverage-k.json": ledger_text,
+            "coverage-m.json": ledger_text,
+            "coverage-w.json": ledger_text,
         }
         for name, text in fixtures.items():
             (root / name).write_text(text, encoding="utf-8")
@@ -247,7 +255,9 @@ def test_coverage_receipt_preserves_distinct_statuses_and_legal_results(tmp_path
     root.mkdir()
     (root / "legal.md").write_text("LEGAL-7419 current\n", encoding="utf-8")
     (root / "coverage-legal.json").write_text(
-        '{"query":"LEGAL-7419"}\n', encoding="utf-8")
+        '{"kind":"QueryLedger","query":"LEGAL-7419",'
+        '"coverage":[{"family":"knowledge","outcome":"HIT"}]}\n',
+        encoding="utf-8")
     case = {
         "scope_id": "c07-coverage",
         "coverage": [
@@ -520,6 +530,17 @@ def test_improvement_proposal_real_delta_boundary_and_no_invented_bug(tmp_path):
     failure.write_text("\n".join(
         ["line-1"] * 11 + ["real failure reproduced in regression oracle"]
     ) + "\n", encoding="utf-8")
+    resources = {"processes": 1, "timeout_seconds": 10, "input_items": 3}
+    methods = []
+    for name, score in (("A", 0.5), ("B", 0.8)):
+        artifact = tmp_path / f"method-{name}.json"
+        artifact.write_text(json.dumps({
+            "method": name, "score": score, "resources": resources,
+        }), encoding="utf-8")
+        methods.append({
+            "name": name, "artifact_path": str(artifact),
+            "sha256": hashlib.sha256(artifact.read_bytes()).hexdigest(),
+        })
     case = {
         "subject": "ckrs-skill",
         "issue": "real failure in evidence challenge",
@@ -538,10 +559,8 @@ def test_improvement_proposal_real_delta_boundary_and_no_invented_bug(tmp_path):
         "approved": False,
         "resource_comparison": {
             "same_resources": True,
-            "methods": [
-                {"name": "A", "score": 0.5},
-                {"name": "B", "score": 0.8},
-            ],
+            "resources": resources,
+            "methods": methods,
         },
     }
     inp = write_case(tmp_path / "proposal.json", case)

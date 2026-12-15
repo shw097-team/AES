@@ -247,6 +247,37 @@ def attach_challenge_receipts(h, case, name="q", query="counter"):
     return case
 
 
+def attach_real_challenge_receipts(h, case, name="q", query="counter",
+                                   source_roots=None):
+    challenge_input = {
+        "prior_conclusion": "prior conclusion",
+        "challenge_query": query,
+        "sources": [{
+            "id": s["source_id"], "text": s["excerpt"],
+            "excerpt": s["excerpt"], "locator": s["locator"],
+            "digest": s["digest"],
+        } for s in case.get("sources") or []],
+        "experiment": {"status": "NOT_RUN"},
+    }
+    inp = h.jwrite(f"{name}-challenge-input.json", challenge_input)
+    out = h.dir(f"{name}-challenge-receipts")
+    args = ["evidence-challenge", "--input", inp, "--out", out]
+    for root in source_roots or []:
+        args += ["--source-root", root]
+    proc, body = h.cli(f"{name}-challenge-query", *args)
+    expect(proc.returncode == 0, f"real challenge query failed: {body}")
+    qr = body["result"]["challenge_query_receipt"]
+    receipt_path = qr["receipt_path"]
+    for claim in case.get("claims") or []:
+        challenge = claim.get("challenge") or {}
+        if challenge.get("query") == query:
+            challenge.update({
+                "receipt_path": receipt_path,
+                "receipt_sha256": qr["receipt_sha256"],
+            })
+    return case
+
+
 def evidence_case(h):
     root = h.dir("evidence-sources")
     files = {
@@ -257,6 +288,30 @@ def evidence_case(h):
     }
     for name, text in files.items():
         (root / name).write_text(text, encoding="utf-8")
+    coverage_out = root / "coverage-query"
+    cp, cb = h.cli("coverage-search", "search",
+                   "--registry", FIX["k"] / "roots-9.json",
+                   "--query", "ORCHID-404",
+                   "--scope-id", "fixture-nine",
+                   "--out", coverage_out)
+    expect(cp.returncode == 0 and cb.get("ok") is True,
+           f"real coverage query failed: {cb}")
+    ledger = cb["ledger"]
+    registry = json.loads((FIX["k"] / "roots-9.json").read_text(encoding="utf-8"))
+    root_paths = {r["root_id"]: r["path"] for r in registry["roots"]}
+    coverage = []
+    for fam in ledger["coverage"]:
+        locs = []
+        for loc in fam.get("locators") or []:
+            base = root_paths.get(loc.get("root_id"), "")
+            rel = f"{base}/{loc.get('path')}" if base else loc.get("path")
+            locs.append(f"file:{rel}:{loc.get('line')}")
+        coverage.append({
+            "family": fam["family"], "attempted": fam["attempted"],
+            "outcome": fam["outcome"], "count": fam.get("result_count", 0),
+            "query": ledger["query"], "locators": locs,
+            "raw_ref": "file:coverage-query/query-ledger.json",
+        })
     case = {
         "scope_id": "exact-ev",
         "sources": [
@@ -272,10 +327,12 @@ def evidence_case(h):
         "claims": [{"claim_id": "c1", "material": True, "support_refs": ["s1", "s2", "s3"],
                     "contrary_refs": ["s4"], "contrary_disposition": "RESOLVED_SUPERSEDED",
                     "challenge": {"ran": True, "outcome": "RESISTED", "query": "counter"}}],
-        "coverage": cov_hit(root), "findings": [{"id": "legal", "locator": "file:doc-a.md:1"}],
+        "coverage": coverage,
+        "findings": [{"id": "legal", "locator": "file:doc-a.md:1"}],
     }
-    attach_challenge_receipts(h, case, "evidence")
-    return case, root
+    source_roots = [root, FIX["k"] / "roots9"]
+    attach_real_challenge_receipts(h, case, "evidence", "counter", source_roots)
+    return case, source_roots
 
 
 def wait_cli(h, sd, pred, timeout=15):
@@ -726,11 +783,13 @@ def c10n(h):
 
 
 def c11p(h):
-    ev_case, source_root = evidence_case(h)
+    ev_case, source_roots = evidence_case(h)
     inp = h.jwrite("case.json", ev_case)
     out = h.dir("out")
-    p, b = h.cli("ev", "evidence-verify", "--input", inp, "--out", out,
-                 "--source-root", source_root)
+    args = ["evidence-verify", "--input", inp, "--out", out]
+    for root in source_roots:
+        args += ["--source-root", root]
+    p, b = h.cli("ev", *args)
     r = b["result"]
     c = r["claims"][0]
     expect(r["source_denominator"]["independent_origin_count"] == 3
@@ -739,9 +798,16 @@ def c11p(h):
            and c["duplicate_support_records"] == 1, "two independent supports")
     expect(all(k in r for k in ("query_ledger", "snapshot_ledger", "disposition_ledger",
                                 "cross_reference_ledger", "tri_source_coverage_receipt")), "ledgers")
+    expect(r["query_ledger"]["queries"]
+           and all(q.get("query") for q in r["query_ledger"]["queries"])
+           and all(q.get("raw_ref") for q in r["query_ledger"]["queries"])
+           and r["tri_source_coverage_receipt"]["all_required_families_hit"] is True,
+           "real query ledger and three-family coverage")
     for schema in ("evidence", "claim", "cross-reference-ledger", "tri-source-coverage-receipt"):
         expect((PRODUCT / "schemas" / f"{schema}.schema.json").is_file(), "schema")
-    return {"origins": 3, "merged": 1, "claim": c["status"]}
+    return {"origins": 3, "merged": 1, "claim": c["status"],
+            "queries": len(r["query_ledger"]["queries"]),
+            "families_hit": True}
 
 
 def c11n(h):
@@ -779,9 +845,11 @@ def c11n(h):
 
 
 def c12p(h):
-    ev_case, source_root = evidence_case(h)
-    p, b = h.cli("ev", "evidence-verify", "--input", h.jwrite("case.json", ev_case),
-                 "--source-root", source_root)
+    ev_case, source_roots = evidence_case(h)
+    args = ["evidence-verify", "--input", h.jwrite("case.json", ev_case)]
+    for root in source_roots:
+        args += ["--source-root", root]
+    p, b = h.cli("ev", *args)
     xr = b["result"]["cross_reference_ledger"][0]
     expect(xr["agreement"]["independent_support_count"] == 2
            and xr["disagreement"]["unresolved_contrary"] is False
@@ -894,9 +962,11 @@ def c13n(h):
 
 
 def c14p(h):
-    ev_case, source_root = evidence_case(h)
-    p, b = h.cli("ev", "evidence-verify", "--input", h.jwrite("p.json", ev_case),
-                 "--source-root", source_root)
+    ev_case, source_roots = evidence_case(h)
+    args = ["evidence-verify", "--input", h.jwrite("p.json", ev_case)]
+    for root in source_roots:
+        args += ["--source-root", root]
+    p, b = h.cli("ev", *args)
     r = b["result"]
     rec = r["tri_source_coverage_receipt"]
     expect(r["research_status"] == "COMPLETE" and rec["all_required_families_hit"] is True
@@ -910,7 +980,9 @@ def c14n(h):
     root = h.dir("c14n-sources")
     (root / "legal.md").write_text("LEGAL-7419 current\n", encoding="utf-8")
     (root / "coverage-legal.json").write_text(
-        '{"query":"LEGAL-7419"}\n', encoding="utf-8")
+        '{"kind":"QueryLedger","query":"LEGAL-7419",'
+        '"coverage":[{"family":"knowledge","outcome":"HIT"}]}\n',
+        encoding="utf-8")
     case = {"scope_id": "cov", "coverage": [
         {"family": "knowledge", "attempted": True, "outcome": "HIT", "count": 1,
          "query": "LEGAL-7419", "locators": ["file:legal.md:1"],
@@ -1402,29 +1474,76 @@ def c21n(h):
 
 def c22p(h):
     evidence_dir = h.dir("proposal-evidence")
-    log = evidence_dir / "failure.log"
-    log.write_text("\n".join(
-        ["line-1"] * 11 + ["real failure reproduced in regression oracle"]
-    ) + "\n", encoding="utf-8")
+    repro = evidence_dir / "repro_failure.py"
+    repro.write_text(
+        "value = -1\n"
+        "assert value > 0, 'negative limit accepted: FAILURE-22'\n",
+        encoding="utf-8")
+    p_fail = h.py("failure-repro", [sys.executable, "-B", str(repro)],
+                  cwd=evidence_dir)
+    expect(p_fail.returncode != 0, "failure reproduction must actually fail")
+    stderr_path = h.case_dir / "01-failure-repro.stderr.txt"
+    stderr_lines = stderr_path.read_text(
+        encoding="utf-8", errors="replace").splitlines()
+    excerpt = next((line.strip() for line in reversed(stderr_lines)
+                    if line.strip()), "")
+    line_no = next(i for i, line in enumerate(stderr_lines, 1)
+                   if line.strip() == excerpt)
+    expect("FAILURE-22" in excerpt, "actual failing assertion evidence missing")
     evidence = [{
-        "kind": "raw", "locator": "file:failure.log:12",
-        "artifact_path": str(log), "sha256": sha_file(log),
-        "excerpt": "real failure reproduced",
+        "kind": "executed_failure_repro",
+        "command": [sys.executable, "-B", str(repro)],
+        "exit_code": p_fail.returncode,
+        "locator": f"file:01-failure-repro.stderr.txt:{line_no}",
+        "artifact_path": str(stderr_path),
+        "sha256": sha_file(stderr_path),
+        "excerpt": excerpt,
     }]
+    compare = evidence_dir / "compare_methods.py"
+    compare.write_text(
+        "import json, sys\n"
+        "method = sys.argv[1]\n"
+        "score = 0.5 if method == 'A' else 1.0 if method == 'B' else None\n"
+        "if score is None: raise SystemExit(2)\n"
+        "print(json.dumps({'method': method, 'score': score, "
+        "'resources': {'processes': 1, 'timeout_seconds': 10, "
+        "'input_items': 3}}))\n",
+        encoding="utf-8")
+    p_a = h.py("method-A", [sys.executable, "-B", str(compare), "A"],
+               cwd=evidence_dir)
+    p_b = h.py("method-B", [sys.executable, "-B", str(compare), "B"],
+               cwd=evidence_dir)
+    expect(p_a.returncode == 0 and p_b.returncode == 0,
+           "same-resource method comparison must execute")
+    a_artifact = h.case_dir / "02-method-A.stdout.txt"
+    b_artifact = h.case_dir / "03-method-B.stdout.txt"
+    resources = {"processes": 1, "timeout_seconds": 10, "input_items": 3}
+    resource_comparison = {
+        "same_resources": True, "resources": resources,
+        "methods": [
+            {"name": "A", "artifact_path": str(a_artifact),
+             "sha256": sha_file(a_artifact)},
+            {"name": "B", "artifact_path": str(b_artifact),
+             "sha256": sha_file(b_artifact)},
+        ],
+    }
     case = {"subject": "ckrs-skill", "issue": "real failure", "evidence": evidence,
             "small_delta": "one check", "affected_requirements": ["REQ-CKRS-13"],
             "affected_tests": ["CKRS-13-N"], "rollback": "revert one commit",
             "auto_apply": True, "auto_skill_change": True, "approved": False,
-            "resource_comparison": {"same_resources": True,
-                                    "methods": [{"name": "A", "score": 0.5}, {"name": "B", "score": 0.8}]}}
+            "resource_comparison": resource_comparison}
     p, b = h.cli("prop", "proposal-create", "--input", h.jwrite("p.json", case))
     r = b["result"]
     expect(r["status"] == "CANDIDATE_PROPOSAL_NOT_ADOPTED" and r["applied"] is False
            and r["refusal"]["code"] == "PROPOSAL_ONLY_NEEDS_APPROVAL"
            and r["resource_comparison_status"] == "COMPARABLE_FIXED_RESOURCES"
+           and len(r.get("resource_comparison", {}).get("validated_methods") or []) == 2
            and r["evidence"] and r["affected_tests"] and r["rollback"], "proposal boundary")
     return {"status": r["status"], "refusal": r["refusal"]["code"],
-            "comparison": r["resource_comparison_status"]}
+            "comparison": r["resource_comparison_status"],
+            "failure_exit": p_fail.returncode,
+            "validated_methods": [m["name"] for m in
+                                  r["resource_comparison"]["validated_methods"]]}
 
 
 def c22n(h):

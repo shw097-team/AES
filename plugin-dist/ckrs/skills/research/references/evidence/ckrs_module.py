@@ -174,9 +174,20 @@ def _verify_coverage_channel(x: dict, source_roots: list[Path]):
         return False, "COVERAGE_RAW_REF_NOT_FOUND", {"raw_ref": raw_ref}
     raw_data, resolved_raw, _ = read_file_checked(
         raw_fp, max_bytes=8 * 1024 * 1024)
-    if query.casefold() not in raw_data.decode(
-            "utf-8-sig", errors="replace").casefold():
+    raw_text = raw_data.decode("utf-8-sig", errors="replace")
+    try:
+        raw_obj = json.loads(raw_text)
+    except Exception:
+        return False, "COVERAGE_RAW_REF_NOT_QUERY_LEDGER", {"raw_ref": raw_ref}
+    if raw_obj.get("kind") != "QueryLedger":
+        return False, "COVERAGE_RAW_REF_NOT_QUERY_LEDGER", {"raw_ref": raw_ref}
+    if str(raw_obj.get("query") or "") != query:
         return False, "COVERAGE_RAW_REF_QUERY_MISMATCH", {"raw_ref": raw_ref}
+    ledger_cov = raw_obj.get("coverage") or []
+    if not any(isinstance(c, dict) and c.get("family") == x.get("family")
+               and c.get("outcome") == "HIT" for c in ledger_cov):
+        return False, "COVERAGE_RAW_REF_FAMILY_NOT_HIT", {
+            "raw_ref": raw_ref, "family": x.get("family")}
     return True, "VERIFIED_FILE_QUERY_AND_RAW_REF", {
         "locators": checked, "raw_ref": str(resolved_raw),
         "raw_ref_sha256": sha256_bytes(raw_data),
@@ -504,7 +515,7 @@ def verify_case(case: dict, source_roots: list[Path] | None = None) -> dict:
     query_ledger = {
         "schema_version": SCHEMA_VERSION, "kind": "QueryLedger",
         "queries": case.get("queries") or [
-            {"query": case.get("query"), "family": c["family"],
+            {"query": c.get("query") or case.get("query"), "family": c["family"],
              "outcome": c["outcome"], "count": c["count"],
              "locators": c["locators"], "raw_ref": c.get("raw_ref"),
              "coverage_validation": c.get("coverage_validation")}
@@ -1107,6 +1118,52 @@ def _validate_proposal_evidence(evidence: list, input_path: Path) -> list:
         out.append(copy)
     return out
 
+def _validate_proposal_comparison(comparison, input_path: Path):
+    if not isinstance(comparison, dict):
+        return "NO_CONCLUSION", []
+    if comparison.get("same_resources") is not True:
+        return "NO_CONCLUSION", []
+    resources = comparison.get("resources")
+    methods = comparison.get("methods") or []
+    if not isinstance(resources, dict) or not resources or len(methods) < 2:
+        return "NO_CONCLUSION", []
+    validated = []
+    for item in methods:
+        if not isinstance(item, dict):
+            return "NO_CONCLUSION", []
+        artifact = str(item.get("artifact_path") or item.get("path") or "").strip()
+        digest = str(item.get("sha256") or item.get("digest") or "").lower()
+        if not artifact or not HEX64.match(digest):
+            return "NO_CONCLUSION", []
+        fp = Path(artifact)
+        if not fp.is_absolute():
+            fp = input_path.parent / fp
+        fp = fp.resolve()
+        if not fp.is_file():
+            return "NO_CONCLUSION", []
+        data, resolved, _ = read_file_checked(fp, max_bytes=8 * 1024 * 1024)
+        if sha256_bytes(data) != digest:
+            return "NO_CONCLUSION", []
+        try:
+            body = json.loads(data.decode("utf-8-sig"))
+        except Exception:
+            return "NO_CONCLUSION", []
+        if body.get("resources") != resources:
+            return "NO_CONCLUSION", []
+        if str(body.get("method") or "") != str(item.get("name") or ""):
+            return "NO_CONCLUSION", []
+        score = body.get("score")
+        if score is None and isinstance(body.get("metrics"), dict):
+            score = body["metrics"].get("score")
+        if not isinstance(score, (int, float)):
+            return "NO_CONCLUSION", []
+        validated.append({
+            "name": item.get("name"), "score": score,
+            "artifact_path": str(resolved), "sha256": digest,
+            "resources": resources,
+        })
+    return "COMPARABLE_FIXED_RESOURCES", validated
+
 def cmd_proposal_create(args: list[str], ctx: dict) -> dict:
     del ctx
     p = JsonParser(prog="ckrs proposal-create", add_help=False)
@@ -1132,12 +1189,8 @@ def cmd_proposal_create(args: list[str], ctx: dict) -> dict:
             raise CliError("PROPOSAL_INCOMPLETE",
                            f"提案缺必要欄位：{','.join(missing)}", 2)
         comparison = case.get("resource_comparison")
-        comp_status = "NO_CONCLUSION"
-        if isinstance(comparison, dict):
-            methods = comparison.get("methods") or []
-            same_res = comparison.get("same_resources") is True
-            if len(methods) >= 2 and same_res:
-                comp_status = "COMPARABLE_FIXED_RESOURCES"
+        comp_status, validated_methods = _validate_proposal_comparison(
+            comparison, ns.input)
         auto_applied = any(bool(case.get(k)) for k in (
             "auto_install", "auto_skill_change", "auto_canonical_write",
             "auto_oracle_change"))
@@ -1155,6 +1208,13 @@ def cmd_proposal_create(args: list[str], ctx: dict) -> dict:
             "affected_tests": case.get("affected_tests"),
             "rollback": case.get("rollback"),
             "resource_comparison_status": comp_status,
+            "resource_comparison": {
+                "same_resources": bool(isinstance(comparison, dict)
+                                       and comparison.get("same_resources") is True),
+                "resources": comparison.get("resources")
+                if isinstance(comparison, dict) else None,
+                "validated_methods": validated_methods,
+            },
             "applied": False,
             "auto_apply_requested": auto_applied,
             "authority": "candidate_only",

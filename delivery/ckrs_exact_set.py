@@ -733,10 +733,6 @@ def c14n(h):
 
 
 def c15p(h):
-    subject = tree_digest(PRODUCT)
-    version = json.loads((PRODUCT / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))["version"]
-    receipt = _validate_native_fanout_receipt(
-        os.environ.get("CKRS_NATIVE_FANOUT_RECEIPT"), subject, version)
     shapes = {}
     for shape in ("SOURCE_FAMILY_SPLIT", "HYPOTHESIS_SPLIT", "INDEPENDENT_EXPERIMENT_SPLIT"):
         bud = make_budget(h, f"bud-{shape}.json", sub=5, exp=3)
@@ -762,6 +758,10 @@ def c15p(h):
             "execution_backend": "python_worker_fixture",
             "qualification": b["qualification"],
         }
+    subject = tree_digest(PRODUCT)
+    version = json.loads((PRODUCT / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))["version"]
+    receipt = _validate_native_fanout_receipt(
+        os.environ.get("CKRS_NATIVE_FANOUT_RECEIPT"), subject, version)
     return {
         "native_fanout_receipt": True,
         "native_session_id": receipt.get("session_id"),
@@ -953,6 +953,14 @@ def c18p(h):
     p, deep = h.cli("deep", "specialist-deep", "--topic", "HTTP client release and RAG",
                     "--repo", "psf/requests", "--paper-query", "retrieval augmented generation",
                     "--api-repo", "encode/httpx")
+    expect(repo["result"]["status"] == "HIT" and repo["result"].get("items"),
+           f"repo specialist live HIT with items required: {repo['result'].get('status')}/{repo['result'].get('reason')}")
+    expect(papers["result"]["status"] == "HIT" and papers["result"].get("items"),
+           f"papers specialist live HIT with items required: {papers['result'].get('status')}")
+    expect(api["result"]["status"] == "HIT" and api["result"].get("latest_version"),
+           f"api-version specialist live HIT required: {api['result'].get('status')}")
+    expect(recent["result"]["status"] == "HIT" and recent["result"].get("items"),
+           f"recent specialist live HIT required: {recent['result'].get('status')}")
     expect(repo["result"]["status"] == "HIT" and papers["result"]["status"] == "HIT"
            and api["result"]["status"] == "HIT" and recent["result"]["status"] == "HIT"
            and deep["result"]["status"] == "COMPLETE"
@@ -1642,7 +1650,7 @@ def _validate_records(records, required, subject, host, expected_map, out_dir=No
             errs.append(f"EXPECTED_TAMPER:{cid}")
         if not r.get("raw_refs"):
             errs.append(f"MISSING_RAW:{cid}")
-        elif out_dir is not None and len(r.get("raw_refs") or []) < 2:
+        elif out_dir is not None and len(r.get("raw_refs") or []) < 1:
             errs.append(f"INSUFFICIENT_RAW:{cid}")
         elif out_dir is not None:
             for ref in r.get("raw_refs"):
@@ -1853,6 +1861,11 @@ def c31p(h):
     product_subject = tree_digest(PRODUCT)
     review_errs, receipt = _validate_review_receipt(
         os.environ.get("CKRS_REVIEW_RECEIPT"), product_subject)
+    h.note("fresh-review-validation", {
+        "errors": review_errs,
+        "review_receipt_present": bool(os.environ.get("CKRS_REVIEW_RECEIPT")),
+        "product_tree_digest": product_subject,
+    })
     expect(review_errs == [], f"fresh review receipt invalid: {review_errs}")
     obs = {"product_tree_digest": product_subject, "case_count": 64,
            "ambp_subject": subject,

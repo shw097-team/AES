@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 from pathlib import Path
 
@@ -80,21 +81,32 @@ def cmd_capabilities(args: list[str], ctx: dict) -> dict:
             "state": row.get("state"), "wiring": row.get("wiring"),
             "fallback": row.get("fallback"),
         })
+    mature_py = os.environ.get("CKRS_MATURE_PYTHON")
+    if not mature_py:
+        cand = Path(os.environ.get("USERPROFILE") or str(Path.home())) / \
+            ".cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe"
+        mature_py = str(cand) if cand.is_file() else None
+    qmd_bin = os.environ.get("CKRS_QMD_BIN")
+    qmd_available = bool(qmd_bin and Path(qmd_bin).is_file())
     capabilities = [
         {"capability": "authorized_local_search", "status": "AVAILABLE",
          "basis": "rg exact search with path/reparse/scope checks; lexical fallback is not semantic"},
-        {"capability": "advanced_parser_docling", "status": "BLOCKED",
-         "basis": "docling not installed; basic parser remains explicit fallback/LIMITED"},
-        {"capability": "hybrid_semantic_qmd", "status": "BLOCKED",
-         "basis": "QMD not installed; BM25/char-vector remains lexical fallback only"},
+        {"capability": "advanced_parser_mature_equivalent",
+         "status": "AVAILABLE_CONFIGURED" if mature_py else "BLOCKED",
+         "basis": ("parse-mature via existing pdfplumber/pypdfium2/python-docx/openpyxl/python-pptx runtime; Docling itself not claimed"
+                   if mature_py else "mature runtime not configured; basic parser is LIMITED fallback")},
+        {"capability": "hybrid_semantic_qmd",
+         "status": "AVAILABLE_CONFIGURED" if qmd_available else "BLOCKED_CONFIGURATION_MISSING",
+         "basis": ("QMD v2.9.0 wiring via CKRS_QMD_BIN/CKRS_QMD_NODE; BM25/char-vector remains named fallback"
+                   if qmd_available else "QMD not configured; BM25/char-vector remains lexical fallback only")},
         {"capability": "kb_fixture_contract", "status": "CONTRACT_TEST_ONLY",
          "basis": "local HTTP fixture ACL trusts caller-supplied account header; not real auth"},
-        {"capability": "kb_production_connectors", "status": "NOT_CONFIGURED",
-         "basis": "no authorized production KB/MCP/Search API endpoint/identity configured"},
+        {"capability": "kb_production_connectors", "status": "WIRING_AVAILABLE_ENDPOINT_REQUIRED",
+         "basis": "read-only bearer-token-file identity + server ACL wiring available; production endpoint must be explicitly configured; header fixture remains contract-only"},
         {"capability": "native_subagent_orchestration", "status": "HOST_RECEIPT_REQUIRED",
          "basis": "Python fanout is an explicit helper fixture, never claimed as Native subagents"},
-        {"capability": "conditional_rlm", "status": "HOLD",
-         "basis": "qualified model/recursive provider not wired; deterministic recursive helper is unqualified"},
+        {"capability": "conditional_rlm", "status": "NATIVE_RECEIPT_PROVIDER_SUPPORTED_DEFAULT_HOLD",
+         "basis": "rlm accepts a validated NativeRLMReceipt from real host-model recursive subagent sessions; default without receipt fails closed; deterministic helper unqualified"},
         {"capability": "background_research", "status": "LOCAL_RUNNER_AVAILABLE",
          "basis": "python bounded local runner executes real plan tasks; native_background=false"},
         {"capability": "evidence_challenge", "status": "RAW_DERIVED_AVAILABLE",
@@ -103,8 +115,8 @@ def cmd_capabilities(args: list[str], ctx: dict) -> dict:
          "basis": "COMPLETE requires all U1 branches HIT; LIMITED is never positive PASS"},
     ]
     blocked = [c["capability"] for c in capabilities
-               if c["status"] in ("BLOCKED", "HOLD", "NOT_CONFIGURED",
-                                  "HOST_RECEIPT_REQUIRED")]
+               if c["status"] in ("BLOCKED", "BLOCKED_CONFIGURATION_MISSING",
+                                  "HOLD", "NOT_CONFIGURED", "HOST_RECEIPT_REQUIRED")]
     return {
         "ok": True, "schema_version": SCHEMA_VERSION, "name": "ckrs",
         "version": meta.get("version"),

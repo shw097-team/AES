@@ -38,6 +38,9 @@ call a second complete primary workflow when an admitted one is already active.
    Oracle, Skills, tools or other repositories.
 8. On interruption, read real checkpoints and reconcile `UNKNOWN` effects before
    retrying. Report actual tool invocation and limitations; never invent a call.
+9. When auditing citations, experiments or numeric claims, the read-only
+   checklist in `references/methods/aris-selected-methods.md` may be used; it is
+   adapted method text only (ARIS runtime/MCP/hooks are not installed).
 
 ## C05 orchestration entry
 
@@ -65,8 +68,11 @@ never decided by a majority vote.
 `recursive-retrieval` is a deterministic lexical retrieval helper. It reports
 `qualified=false`, `rlm_qualified=false`, `answer=null`, `model_calls=0` and
 estimated characters rather than model tokens. The `rlm` entry fails closed
-with `RLM_PROVIDER_NOT_INSTALLED` until a qualified real-model/Native recursive
-provider is wired; helper output must never be used as RLM positive evidence.
+without a receipt; `rlm --native-receipt <NativeRLMReceipt.json> --corpus
+<corpus-dir> --query <query> --token-cap <cap>` validates a real host-model
+recursive subagent receipt (corpus hashes, parent/child trace, source
+locators, per-child host rollout token usage within cap). Helper output must
+never be used as RLM positive evidence.
 
 `research-start` requires an explicit `--plan` containing real `query` and
 authorized `source` (or explicit items) tasks. Each task runs the read-only

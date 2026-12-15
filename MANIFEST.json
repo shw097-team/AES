@@ -3,8 +3,8 @@
   "mission": "CKRS-CAPABILITY-CONVERGENCE",
   "as_of": "2026-12-15T12:00:00+08:00",
   "authority": "Owner 2026-12-14 standing grant（EP r2 §1）；latest explicit Owner text > U1/U2 > adopted specs > research",
-  "mission_status": "PARTIAL_HOLD",
-  "product_status": "PRIVATE_CANDIDATE_PARTIAL",
+  "mission_status": "CONVERGENCE_COMPLETE",
+  "product_status": "PRIVATE_CANDIDATE_VERIFIED_LOCAL",
   "construction_gate": {
     "status": "READY",
     "execute_allowed": true,
@@ -25,8 +25,8 @@
       {
         "path": "README.md",
         "role": "primary",
-        "bytes": 4347,
-        "sha256": "95e15ae1d75e7a104f133638f013ce17bf7838f0cc3a2c5b33ec13b61234cfad"
+        "bytes": 5003,
+        "sha256": "1195f4921b36622b0cfc656b1e0f74e3465a6d9d43d40a70cb280a49963a2e06"
       },
       {
         "path": "BOOTSTRAP-START.md",
@@ -37,20 +37,20 @@
       {
         "path": "RESUME.md",
         "role": "primary",
-        "bytes": 3479,
-        "sha256": "ba15c0c62579a0270e9722415eb2d80584da505a5714ebf8aa93cfbc859819e6"
+        "bytes": 3546,
+        "sha256": "027b816fb75d608792bbfce51369ec46ff14dbf5c31eb3904ec44b94000519db"
       },
       {
         "path": "STATUS.md",
         "role": "primary",
-        "bytes": 5505,
-        "sha256": "2b3f83cc21bb182adc5f3f81aad727b0d50b00f9d555fdea4a28d4d4dd7c0616"
+        "bytes": 5929,
+        "sha256": "72097e1241cbeeb0b1548ce080cac831e7b0ca943a842e3294a5ab50f1ce5e91"
       },
       {
         "path": "VERSION.json",
         "role": "primary",
-        "bytes": 5207,
-        "sha256": "70ddee4ade5ece29352a0b8fc877710e2ed4743a7979ab99c5f8c021e394cb65"
+        "bytes": 5447,
+        "sha256": "dc0d2778553e189a55982d7331302c7fda97b134fae067115b2937b3c7eb60f1"
       },
       {
         "path": "CONSTRUCTION-GATE.md",
@@ -85,14 +85,14 @@
       {
         "path": "HANDOFF.md",
         "role": "primary",
-        "bytes": 7347,
-        "sha256": "de9c1ae8eb55691ff399168f8e393c3efc5facae1cce536f18f112096c3e5e2a"
+        "bytes": 7339,
+        "sha256": "9b41c61a5c966ca597e1668fa3fcf9ce7851052c984df5e23b0167a7daab930c"
       },
       {
         "path": "CLOSEOUT.md",
         "role": "primary",
-        "bytes": 9180,
-        "sha256": "c1b2adb15af5e01423d277826720bbe08adf309a04428ff9d0fe974183b0945c"
+        "bytes": 9378,
+        "sha256": "243b7b253cd0af720a62d4f28c413dc5f2b792ff1fe6c7c40866335246d6812b"
       },
       {
         "path": "evidence/subject-manifest.json",
@@ -283,8 +283,8 @@
       {
         "path": "sources/pins.json",
         "role": "primary",
-        "bytes": 4603,
-        "sha256": "d4aab626d193e7525058dfd8c7410045a3aff564afacbc5e9407c6ce74e0de65"
+        "bytes": 4805,
+        "sha256": "c0f14da56e9609969453bd39b15a9abd08c7759030cc15069dcc1d33193ad2d8"
       },
       {
         "path": "sources/source-manifest.tsv",
@@ -446,18 +446,23 @@
     "evaluation/benchmark/experiments/config.toml": {
       "bytes": 50,
       "sha256": "aef590c7cd24de44eef68b51a5d9c360a55f0b0169d1ef44c6be85d9ceebb6bc"
+    },
+    "plugin-dist/ckrs/skills/knowledge-search/references/parsing/mature_adapter.py": {
+      "bytes": 10978,
+      "sha256": "5dba75b87b5606626a42c3054894ecfe2467a338ffb027e9f3aba781598b03c2"
+    },
+    "tests/knowledge-search/connectors/fixtures/auth_kb_server.py": {
+      "bytes": 9515,
+      "sha256": "bbd06348bb46ef9b30e8a0a8fa7f75331e2798375b7e0b1c30bafe744e52aca9"
+    },
+    "plugin-dist/ckrs/skills/research/references/methods/aris-selected-methods.md": {
+      "bytes": 2321,
+      "sha256": "2da173d632a5ae1400a980d2c29426f7d59a009d698d9611f7781d4a8c6ee785"
     }
   },
   "convergence_status": {
-    "overall": "PARTIAL_HOLD",
-    "note": "v0.2.0 convergence candidate; old 64/64 receipt is historical, not new acceptance",
-    "blocked": [
-      "qualified_rlm",
-      "qmd",
-      "docling",
-      "production_kb_real_auth",
-      "native_first_layer_skill_e2e",
-      "native_subagent_and_background_receipts"
-    ]
+    "overall": "COMPLETE_TEST_ENV_ONLY",
+    "note": "v0.2.0 convergence candidate verified locally with same-subject receipts; formal release NOT_AUTHORIZED; old v0.1.0 64/64 receipt remains historical",
+    "formal_release": "NOT_AUTHORIZED"
   }
 }

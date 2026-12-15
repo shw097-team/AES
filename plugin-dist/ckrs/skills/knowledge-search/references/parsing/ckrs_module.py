@@ -12,6 +12,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import zipfile
 import zlib
@@ -709,6 +710,315 @@ def cmd_parse(args: list[str], ctx: dict) -> dict:
     return {"ok": True, "document": doc, "artifacts": artifacts}
 
 
+def _find_mature_python() -> str | None:
+    explicit = os.environ.get("CKRS_MATURE_PYTHON")
+    candidates = []
+    if explicit:
+        candidates.append(Path(explicit))
+    home = Path(os.environ.get("USERPROFILE") or str(Path.home()))
+    candidates.append(home / ".cache/codex-runtimes/codex-primary-runtime/"
+                      "dependencies/python/python.exe")
+    for c in candidates:
+        if c.is_file():
+            return str(c)
+    try:
+        import importlib.util
+        if importlib.util.find_spec("pdfplumber") and importlib.util.find_spec("docx"):
+            return sys.executable
+    except Exception:  # noqa: BLE001
+        pass
+    return None
+
+
+def cmd_parse_mature(args: list[str], ctx: dict) -> dict:
+    del ctx
+    parser = JsonParser(prog="ckrs parse-mature", add_help=False)
+    parser.add_argument("--path", type=Path, required=True)
+    parser.add_argument("--out", type=Path)
+    ns = parser.parse_args(args)
+    data, resolved, truncated = read_file_checked(ns.path, max_bytes=16 * 1024 * 1024)
+    ext = resolved.suffix.lower()
+    if ext not in (".pdf", ".docx", ".xlsx", ".pptx"):
+        raise CliError("MATURE_FORMAT_UNSUPPORTED",
+                       f"mature parser 只處理 PDF/DOCX/XLSX/PPTX：{ext}", 3)
+    py = _find_mature_python()
+    if not py:
+        raise CliError("MATURE_RUNTIME_UNAVAILABLE",
+                       "找不到已配置的成熟解析 runtime（CKRS_MATURE_PYTHON）", 3)
+    adapter = OCR_SCRIPT.parent / "mature_adapter.py"
+    ocr_script = OCR_SCRIPT
+    if not adapter.is_file() or not ocr_script.is_file():
+        raise CliError("MATURE_ADAPTER_MISSING", "adapter/OCR script missing", 3)
+    tmp_dir = ns.out if ns.out else Path(tempfile.gettempdir()) / "ckrs-mature-parse"
+    if tmp_dir.exists() and tmp_dir.is_symlink():
+        raise CliError("OUTPUT_UNSAFE", "拒絕 symlink 輸出", 3)
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+    raw_out = tmp_dir / f".mature-{os.getpid()}.json"
+    env = {
+        "PATH": os.environ.get("PATH", ""),
+        "SYSTEMROOT": os.environ.get("SYSTEMROOT", ""),
+        "USERPROFILE": os.environ.get("USERPROFILE", ""),
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+    }
+    try:
+        proc = subprocess.run(
+            [py, "-B", str(adapter), "--path", str(resolved),
+             "--out", str(raw_out), "--ocr-script", str(ocr_script)],
+            env=env, capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=90, check=False)
+        if proc.returncode != 0 or not raw_out.is_file():
+            msg = (proc.stderr or proc.stdout or "").strip()[-800:]
+            code = "ZIP_TRAVERSAL" if "ZIP_TRAVERSAL" in msg else "MATURE_PARSE_FAILED"
+            raise CliError(code, msg or "mature adapter failed", 3)
+        adapt = json.loads(raw_out.read_text(encoding="utf-8"))
+    finally:
+        try:
+            raw_out.unlink()
+        except OSError:
+            pass
+    if truncated and adapt.get("parse_status") == "COMPLETE":
+        adapt["parse_status"] = "PARTIAL"
+        adapt.setdefault("warnings", []).append("SOURCE_TRUNCATED")
+    sha = sha256_bytes(data)
+    media = {
+        ".pdf": "application/pdf",
+        ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    }[ext]
+    doc = {
+        "schema_version": SCHEMA_VERSION,
+        "kind": "ParsedDocument",
+        "doc_id": f"doc-{sha[:16]}",
+        "path": Path(ns.path).name,
+        "source_sha256": sha,
+        "bytes": len(data),
+        "media_type": media,
+        "derived_only": True,
+        **adapt,
+        "mature_runtime": {
+            "python": py,
+            "stdout_sha256": sha256_bytes((proc.stdout or "").encode()),
+            "stderr_sha256": sha256_bytes((proc.stderr or "").encode()),
+            "source_truncated": truncated,
+        },
+    }
+    artifacts = []
+    if ns.out:
+        out = ns.out / "document.json" if ns.out.suffix.lower() != ".json" else ns.out
+        write_json_atomic(out, doc)
+        artifacts.append(str(out))
+    return {"ok": True, "document": doc, "artifacts": artifacts}
+
+
+def _qmd_runtime():
+    qmd = os.environ.get("CKRS_QMD_BIN")
+    if not qmd:
+        raise CliError("QMD_NOT_INSTALLED",
+                       "未配置 CKRS_QMD_BIN；不得以本地 fallback 冒稱 QMD", 3)
+    qp = Path(qmd)
+    if not qp.is_file():
+        raise CliError("QMD_BINARY_MISSING", f"找不到 QMD：{qp}", 3)
+    node = os.environ.get("CKRS_QMD_NODE")
+    if qp.suffix.lower() in (".cmd", ".bat"):
+        cmd_prefix = [os.environ.get("COMSPEC", "cmd.exe"), "/c", str(qp)]
+    elif node:
+        cmd_prefix = [node, str(qp)]
+    else:
+        cmd_prefix = [str(qp)]
+    pkg = qp.resolve().parent.parent / "package.json"
+    version = None
+    if pkg.is_file():
+        try:
+            version = json.loads(pkg.read_text(encoding="utf-8")).get("version")
+        except Exception:  # noqa: BLE001
+            version = None
+    return cmd_prefix, qp.resolve(), version
+
+
+def _run_qmd(ns, subargs: list[str], timeout: float = 180.0):
+    cmd_prefix, qp, version = _qmd_runtime()
+    wd = ns.work_dir.resolve()
+    if not wd.is_dir() or is_reparse_point(wd):
+        raise CliError("QMD_WORKDIR_INVALID", f"work-dir 不合法：{wd}", 2)
+    env = {
+        **os.environ,
+        "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1",
+    }
+    if getattr(ns, "config_dir", None):
+        cd = Path(ns.config_dir).resolve()
+        cd.mkdir(parents=True, exist_ok=True)
+        env["QMD_CONFIG_DIR"] = str(cd)
+        env["XDG_CONFIG_HOME"] = str(cd)
+    if getattr(ns, "cache_dir", None):
+        ca = Path(ns.cache_dir).resolve()
+        ca.mkdir(parents=True, exist_ok=True)
+        env["XDG_CACHE_HOME"] = str(ca)
+    proc = subprocess.run(
+        [*cmd_prefix, *subargs], cwd=str(wd), env=env, capture_output=True,
+        text=True, encoding="utf-8", errors="replace", timeout=timeout,
+        check=False)
+    if getattr(ns, "out", None):
+        ns.out.mkdir(parents=True, exist_ok=True)
+        write_json_atomic(ns.out / "qmd-raw.json", {
+            "argv": [*cmd_prefix, *subargs], "cwd": str(wd),
+            "exit": proc.returncode, "stdout": proc.stdout,
+            "stderr": proc.stderr,
+        })
+    return proc, qp, version
+
+
+def _qmd_parser(prog: str):
+    p = JsonParser(prog=prog, add_help=False)
+    p.add_argument("--work-dir", type=Path, required=True)
+    p.add_argument("--config-dir", type=Path)
+    p.add_argument("--cache-dir", type=Path)
+    p.add_argument("--out", type=Path)
+    return p
+
+
+def cmd_qmd_init(args: list[str], ctx: dict) -> dict:
+    del ctx
+    ns = _qmd_parser("ckrs qmd-init").parse_args(args)
+    proc, qp, version = _run_qmd(ns, ["init"])
+    if proc.returncode != 0:
+        raise CliError("QMD_INIT_FAILED",
+                       (proc.stderr or proc.stdout or "")[-500:], 3)
+    return {"schema_version": SCHEMA_VERSION, "kind": "QMDInitResult",
+            "ok": True, "engine": "qmd", "qmd_version": version,
+            "work_dir": str(ns.work_dir.resolve()), "exit": proc.returncode,
+            "stdout": proc.stdout.strip(), "stderr": proc.stderr.strip(),
+            "stdout_sha256": sha256_bytes(proc.stdout.encode()),
+            "stderr_sha256": sha256_bytes(proc.stderr.encode())}
+
+
+def cmd_qmd_index(args: list[str], ctx: dict) -> dict:
+    del ctx
+    p = _qmd_parser("ckrs qmd-index")
+    p.add_argument("--collection", required=True)
+    p.add_argument("--path", type=Path, required=True)
+    p.add_argument("--embed", action="store_true")
+    p.add_argument("--update", action="store_true")
+    ns = p.parse_args(args)
+    wd = ns.work_dir.resolve()
+    target = ns.path if ns.path.is_absolute() else (wd / ns.path)
+    target = target.resolve()
+    try:
+        rel = target.relative_to(wd)
+    except ValueError as exc:
+        raise CliError("QMD_PATH_OUTSIDE_WORKDIR",
+                       "QMD collection 路徑必須在隔離 work-dir 內", 3) from exc
+    if not target.is_dir() or is_reparse_point(target):
+        raise CliError("QMD_PATH_INVALID", str(target), 2)
+    steps = []
+    proc, _qp, version = _run_qmd(
+        ns, ["collection", "add", str(target), "--name", ns.collection])
+    steps.append({"step": "collection-add", "exit": proc.returncode,
+                  "stdout": proc.stdout.strip(), "stderr": proc.stderr.strip()})
+    if proc.returncode != 0:
+        raise CliError("QMD_COLLECTION_ADD_FAILED",
+                       (proc.stderr or proc.stdout or "")[-500:], 3)
+    if ns.update or ns.embed:
+        proc_u, _, _ = _run_qmd(ns, ["update"])
+        steps.append({"step": "update", "exit": proc_u.returncode,
+                      "stdout": proc_u.stdout.strip(), "stderr": proc_u.stderr.strip()})
+        if proc_u.returncode != 0:
+            raise CliError("QMD_UPDATE_FAILED",
+                           (proc_u.stderr or proc_u.stdout or "")[-500:], 3)
+    if ns.embed:
+        proc_e, _, _ = _run_qmd(ns, ["embed"], timeout=300)
+        steps.append({"step": "embed", "exit": proc_e.returncode,
+                      "stdout": proc_e.stdout.strip(), "stderr": proc_e.stderr.strip()})
+        if proc_e.returncode != 0:
+            raise CliError("QMD_EMBED_FAILED",
+                           (proc_e.stderr or proc_e.stdout or "")[-500:], 3)
+    idx = wd / ".qmd" / "index.sqlite"
+    if not idx.is_file():
+        raise CliError("QMD_INDEX_MISSING", "QMD 未建立 .qmd/index.sqlite", 3)
+    return {"schema_version": SCHEMA_VERSION, "kind": "QMDIndexResult",
+            "ok": True, "engine": "qmd", "qmd_version": version,
+            "collection": ns.collection, "path": rel.as_posix(),
+            "index_sqlite_sha256": sha256_file(idx), "steps": steps,
+            "semantic_model_used": bool(ns.embed)}
+
+
+def cmd_qmd_search(args: list[str], ctx: dict) -> dict:
+    del ctx
+    p = _qmd_parser("ckrs qmd-search")
+    p.add_argument("--query", required=True)
+    p.add_argument("--collection", required=True)
+    p.add_argument("--mode", choices=["query", "search", "vsearch"],
+                   default="query")
+    p.add_argument("--limit", type=int, default=5)
+    ns = p.parse_args(args)
+    proc, _qp, version = _run_qmd(
+        ns, [ns.mode, ns.query, "-c", ns.collection, "--json",
+             "-n", str(max(1, min(ns.limit, 20)))])
+    if proc.returncode != 0:
+        raise CliError("QMD_SEARCH_FAILED",
+                       (proc.stderr or proc.stdout or "")[-800:], 3)
+    try:
+        raw_results = json.loads(proc.stdout)
+    except Exception as exc:  # noqa: BLE001
+        raise CliError("QMD_OUTPUT_INVALID", f"QMD JSON 無效：{exc}", 3) from exc
+    if not isinstance(raw_results, list):
+        raw_results = []
+    scoped, leaked = [], []
+    prefix = f"qmd://{ns.collection}/"
+    for r in raw_results:
+        if not isinstance(r, dict):
+            continue
+        f = str(r.get("file") or "")
+        if not f.startswith(prefix):
+            leaked.append(f)
+            continue
+        scoped.append({
+            "docid": r.get("docid"), "score": r.get("score"),
+            "file": f, "line": r.get("line"), "title": r.get("title"),
+            "snippet": r.get("snippet"),
+            "locator": f"{f}#L{r.get('line', 1)}",
+        })
+    if leaked:
+        raise CliError("QMD_ACL_SCOPE_LEAK",
+                       f"QMD 回傳非授權 collection：{leaked[:3]}", 3)
+    return {
+        "schema_version": SCHEMA_VERSION, "kind": "QMDHybridSearchResult",
+        "ok": True, "engine": "qmd", "qmd_version": version,
+        "mode": ns.mode, "collection": ns.collection, "query": ns.query,
+        "status": "HIT" if scoped else "NO_MATCH",
+        "acl_scope_filter_verified": True,
+        "results": scoped,
+        "stderr_diagnostics": proc.stderr.strip()[-1200:],
+        "stdout_sha256": sha256_bytes(proc.stdout.encode()),
+        "stderr_sha256": sha256_bytes(proc.stderr.encode()),
+    }
+
+
+def cmd_qmd_update(args: list[str], ctx: dict) -> dict:
+    del ctx
+    p = _qmd_parser("ckrs qmd-update")
+    p.add_argument("--embed", action="store_true")
+    ns = p.parse_args(args)
+    proc, _qp, version = _run_qmd(ns, ["update"])
+    if proc.returncode != 0:
+        raise CliError("QMD_UPDATE_FAILED",
+                       (proc.stderr or proc.stdout or "")[-500:], 3)
+    steps = [{"step": "update", "exit": proc.returncode,
+              "stdout": proc.stdout.strip(), "stderr": proc.stderr.strip()}]
+    if ns.embed:
+        proc_e, _, _ = _run_qmd(ns, ["embed"], timeout=300)
+        steps.append({"step": "embed", "exit": proc_e.returncode,
+                      "stdout": proc_e.stdout.strip(), "stderr": proc_e.stderr.strip()})
+        if proc_e.returncode != 0:
+            raise CliError("QMD_EMBED_FAILED",
+                           (proc_e.stderr or proc_e.stdout or "")[-500:], 3)
+    idx = ns.work_dir.resolve() / ".qmd" / "index.sqlite"
+    return {"schema_version": SCHEMA_VERSION, "kind": "QMDUpdateResult",
+            "ok": True, "engine": "qmd", "qmd_version": version,
+            "steps": steps, "index_sqlite_sha256": sha256_file(idx) if idx.is_file() else None}
+
+
 # ------------------------- Local hybrid retrieval -------------------------
 
 def _load_registry(path: Path):
@@ -1160,6 +1470,16 @@ def cmd_hybrid_search(args: list[str], ctx: dict) -> dict:
 def register(api) -> None:
     api.command("parse", cmd_parse,
                 "解析 PDF/OOXML/Markdown/text，保留頁/表格/儲存格/OCR locator")
+    api.command("parse-mature", cmd_parse_mature,
+                "以既有成熟 runtime 解析 PDF/OOXML，保留原頁/表格/儲存格/OCR locator")
+    api.command("qmd-init", cmd_qmd_init,
+                "在隔離 work-dir 初始化 pinned QMD 專案索引")
+    api.command("qmd-index", cmd_qmd_index,
+                "加入授權範圍內 collection、更新並建立 QMD 語義向量")
+    api.command("qmd-search", cmd_qmd_search,
+                "透過已安裝 QMD 執行 scoped hybrid/rerank 或精確搜尋")
+    api.command("qmd-update", cmd_qmd_update,
+                "更新 pinned QMD 索引並可重建語義向量")
     api.command("hybrid-index", cmd_hybrid_index,
                 "建立本機 BM25+char-vector 索引")
     api.command("hybrid-search", cmd_hybrid_search,

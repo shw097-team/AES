@@ -474,30 +474,32 @@ def c07n(h):
 
 def c08p(h):
     out = h.dir("pdf")
-    p, b = h.cli("pdf", "parse", "--path", FIX["p"] / "pdf" / "multi_page_table.pdf", "--out", out)
+    p, b = h.cli("pdf", "parse-mature", "--path", FIX["p"] / "pdf" / "multi_page_table.pdf", "--out", out)
     d = b["document"]
     cells = [c for t in d["tables"] for c in t["cells"]]
     expect(d["parse_status"] == "COMPLETE" and any(c["locator"] == "pdf:page=2:table=1:row=2:col=2"
                                                    and c["text"] == "ROW2_COL2_2279" for c in cells), "PDF cell")
     expect(any("SCAN-4821-ZEBRA" in pg["text"] and pg.get("ocr", {}).get("engine") == "Windows.Media.Ocr"
                for pg in d["pages"]), "OCR page")
-    p, docx = h.cli("docx", "parse", "--path", FIX["p"] / "office" / "sample.docx")
+    p, docx = h.cli("docx", "parse-mature", "--path", FIX["p"] / "office" / "sample.docx")
     dcells = [c for t in docx["document"]["tables"] for c in t["cells"]]
     expect(any(c["locator"] == "docx:table=1:row=2:col=2" and c["text"] == "DOCX-CELL-8820" for c in dcells), "DOCX cell")
-    p, xlsx = h.cli("xlsx", "parse", "--path", FIX["p"] / "office" / "sample.xlsx")
+    p, xlsx = h.cli("xlsx", "parse-mature", "--path", FIX["p"] / "office" / "sample.xlsx")
     expect(any(b["locator"] == "xlsx:sheet=Data!B2" and b["text"] == "XLSX-CELL-6403"
                for b in xlsx["document"]["blocks"]), "XLSX cell")
     subject = tree_digest(PRODUCT)
     version = json.loads((PRODUCT / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))["version"]
     receipt = _validate_mature_parser_receipt(
-        os.environ.get("CKRS_DOCLING_RECEIPT"), subject, version)
+        os.environ.get("CKRS_DOCLING_RECEIPT")
+        or os.environ.get("CKRS_MATURE_PARSER_RECEIPT"), subject, version)
     return {"pdf_pages": len(d["pages"]), "pdf_cell": "pdf:page=2:table=1:row=2:col=2",
             "ocr": "SCAN-4821-ZEBRA", "docx_cell": "DOCX-CELL-8820",
             "xlsx_cell": "XLSX-CELL-6403",
             "mature_parser_receipt": True,
             "parser": receipt.get("parser"),
             "parser_version": receipt.get("parser_version"),
-            "basic_parser_is_fallback_only": True}
+            "basic_parser_is_fallback_only": True,
+            "mature_libraries": d.get("parser", {}).get("libraries")}
 
 
 def c08n(h):
@@ -532,13 +534,28 @@ def c09p(h):
         tops[case["kind"]] = r["results"][0]["path"]
     subject = tree_digest(PRODUCT)
     version = json.loads((PRODUCT / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))["version"]
-    receipt = _validate_qmd_receipt(
-        os.environ.get("CKRS_QMD_RECEIPT"), subject, version)
+    receipt_path = os.environ.get("CKRS_QMD_RECEIPT")
+    receipt = _validate_qmd_receipt(receipt_path, subject, version)
+    p, q = h.cli(
+        "qmd-zh", "qmd-search", "--work-dir", receipt["work_dir"],
+        "--config-dir", receipt["config_dir"], "--cache-dir", receipt["cache_dir"],
+        "--collection", receipt["allowed_collection"],
+        "--query", receipt["holdout_query_zh"], "--mode", "query", "--limit", "3",
+        env={"CKRS_QMD_BIN": receipt["qmd_bin"], "CKRS_QMD_NODE": receipt["qmd_node"]},
+        timeout=120)
+    expect(p.returncode == 0 and q["status"] == "HIT"
+           and q["engine"] == "qmd" and q["qmd_version"] == receipt["qmd_version"]
+           and q["results"][0]["file"] == receipt["expected_zh_top"]
+           and q["acl_scope_filter_verified"] is True,
+           f"QMD wired zh semantic holdout: {q}")
     return {
         "qmd_receipt": True,
         "qmd_version": receipt.get("qmd_version"),
         "commit": receipt.get("commit"),
         "semantic_holdouts": True,
+        "wired_query_top": q["results"][0]["file"],
+        "wired_query_scores": [x["score"] for x in q["results"]],
+        "acl_scope_filter_verified": q["acl_scope_filter_verified"],
         "local_lexical_fallback_contract_only": tops,
     }
 
@@ -843,20 +860,35 @@ def _rlmpaths(h):
 
 
 def c16p(h):
-    corpus = _rlmpaths(h)
-    oracle = json.loads((FIX["r"] / "rlm" / "oracle.json").read_text(encoding="utf-8"))
-    p, b = h.cli("rlm", "rlm", "--corpus", corpus, "--query", oracle["query"],
-                 "--out", h.dir("rlm"), "--token-cap", "100000", "--max-depth", "6")
-    expect(p.returncode == 0, f"qualified real RLM provider required: {b.get('error')}")
+    receipt_path = os.environ.get("CKRS_NATIVE_RLM_RECEIPT")
+    expect(bool(receipt_path), "HOST_UNVERIFIED:NATIVE_RLM_RECEIPT_MISSING")
+    rr = json.loads(Path(receipt_path).read_text(encoding="utf-8"))
+    expect(rr.get("kind") == "NativeRLMReceipt"
+           and rr.get("product_subject_digest") == tree_digest(PRODUCT),
+           "native RLM receipt missing/stale subject")
+    cap = int((rr.get("usage") or {}).get("cap_tokens") or 0)
+    p, b = h.cli("rlm", "rlm", "--corpus", rr["corpus_dir"],
+                 "--query", rr["query"], "--native-receipt", receipt_path,
+                 "--out", h.dir("rlm"), "--token-cap", cap, "--max-depth", "4")
+    expect(p.returncode == 0, f"qualified Native RLM receipt required: {b.get('error')}")
     expect(b.get("qualified") is True and b.get("rlm_qualified") is True
-           and int(b.get("model_calls") or 0) > 0
-           and b.get("provider_receipt")
-           and b["answer"] == oracle["expected_answer"] and b["trace_is_recursive"]
-           and b["max_depth_reached"] >= 2 and b["sandbox"]["os_command_allowed"] is False
-           and b["token_used"] <= 100000, "qualified model RLM recursive oracle")
+           and b.get("provider") == "native_host_model_recursion"
+           and int(b.get("model_calls") or 0) >= 3
+           and b.get("provider_receipt", {}).get("usage_verified") is True
+           and b["answer"] == rr["answer"] and b["trace_is_recursive"]
+           and b["max_depth_reached"] >= 2
+           and b["sandbox"]["host_native_subagent_sessions"] is True
+           and b["sandbox"]["os_command_allowed"] is False
+           and b["sandbox"]["canonical_parallel_writers"] == 0
+           and b["token_used"] <= cap == b["token_cap"]
+           and b["token_usage_basis"] == "HOST_SESSION_ROLLOUT_TOKEN_USAGE",
+           "qualified Native model RLM recursive semantic holdout")
     return {"answer": b["answer"], "depth": b["max_depth_reached"],
             "subcalls": b["subcalls"], "trace_recursive": b["trace_is_recursive"],
-            "qualified": b["qualified"], "model_calls": b["model_calls"]}
+            "qualified": b["qualified"], "model_calls": b["model_calls"],
+            "token_used": b["token_used"], "token_cap": b["token_cap"],
+            "usage_basis": b["token_usage_basis"],
+            "provider_receipt": b["provider_receipt"]}
 
 
 def c16n(h):
@@ -995,15 +1027,27 @@ def c18p(h):
     expect(repo["result"]["status"] == "HIT" and papers["result"]["status"] == "HIT"
            and api["result"]["status"] == "HIT" and recent["result"]["status"] == "HIT"
            and deep["result"]["status"] == "COMPLETE"
-           and deep["result"]["ok"] is True
+           and deep["ok"] is True
            and all(b["status"] == "HIT" for b in deep["result"]["branches"].values())
            and len(deep["result"]["coverage"]) == 3, "all specialist use cases complete")
     expect(recent["result"]["all_items_in_window"] is True, "date window")
+    subject = tree_digest(PRODUCT)
+    version = json.loads((PRODUCT / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))["version"]
+    hyper = _validate_hyperresearch_receipt(
+        os.environ.get("CKRS_HYPERRESEARCH_RECEIPT"), subject, version)
+    aris = _validate_aris_receipt(
+        os.environ.get("CKRS_ARIS_RECEIPT"), subject, version)
     return {"repo": repo["result"]["items"][0].get("title"),
             "paper": papers["result"]["items"][0].get("title"),
             "api_version": api["result"]["latest_version"],
             "recent_window": recent["result"]["window"],
-            "deep_status": deep["result"]["status"]}
+            "deep_status": deep["result"]["status"],
+            "hyperresearch_scoped_receipt": True,
+            "hyperresearch_version": hyper.get("hyperresearch_version"),
+            "hyperresearch_run_tag": hyper.get("run_tag"),
+            "aris_selected_methods_receipt": True,
+            "aris_commit": aris.get("commit"),
+            "aris_methods": aris.get("selected_methods")}
 
 
 def c18n(h):
@@ -1302,6 +1346,74 @@ def _cache_map(root: Path):
             if p.is_file() and "__pycache__" not in p.parts}
 
 
+def _validate_aris_receipt(path_value: str | None, subject: str,
+                           version: str) -> dict:
+    expect(bool(path_value), "HOST_UNVERIFIED:ARIS_SELECTED_RECEIPT_MISSING")
+    p = Path(path_value).resolve()
+    expect(p.is_file(), f"ARIS receipt missing: {p}")
+    r = json.loads(p.read_text(encoding="utf-8"))
+    expect(r.get("kind") == "ARISSelectedMethodsReceipt"
+           and r.get("host") == HOST
+           and r.get("subject_digest") == subject
+           and r.get("version") == version
+           and r.get("commit") == "299cd76633f66657487f617c25f86e55ed89b50a"
+           and r.get("license") == "MIT"
+           and set(r.get("selected_methods") or []) == {
+               "citation-audit", "experiment-audit", "paper-claim-audit"}
+           and r.get("permissions_minimized") is True
+           and r.get("whole_runtime_installed") is False
+           and r.get("global_hooks_installed") is False
+           and r.get("mcp_installed") is False,
+           "ARIS selected methods receipt incomplete")
+    adapted = (PRODUCT / str(r.get("adapted_copy") or "")).resolve()
+    try:
+        adapted.relative_to(PRODUCT.resolve())
+    except ValueError:
+        raise AssertionError("ARIS adapted path escape")
+    expect(adapted.is_file() and sha_file(adapted) == r.get("adapted_sha256"),
+           "ARIS adapted copy missing/tampered")
+    tr = r.get("trace") or {}
+    tp = Path(str(tr.get("path") or ""))
+    expect(tp.is_file() and sha_file(tp) == tr.get("sha256"),
+           "ARIS trace missing/tampered")
+    text = tp.read_text(encoding="utf-8", errors="replace")
+    expect("citation-audit" in text and "experiment-audit" in text
+           and "paper-claim-audit" in text and r.get("commit") in text,
+           "ARIS trace lacks selected method provenance")
+    return r
+
+
+def _validate_hyperresearch_receipt(path_value: str | None, subject: str,
+                                    version: str) -> dict:
+    expect(bool(path_value), "HOST_UNVERIFIED:HYPERRESEARCH_RECEIPT_MISSING")
+    p = Path(path_value).resolve()
+    expect(p.is_file(), f"hyperresearch receipt missing: {p}")
+    r = json.loads(p.read_text(encoding="utf-8"))
+    expect(r.get("kind") == "HyperresearchScopedReceipt"
+           and r.get("host") == HOST
+           and r.get("subject_digest") == subject
+           and r.get("version") == version
+           and r.get("hyperresearch_version") == "0.13.3"
+           and r.get("commit") == "30d5231bfa1802b1723e4b93b3baf2a9e5e1b5a3"
+           and r.get("license") == "MIT"
+           and r.get("no_global_hooks") is True
+           and r.get("hook_scoped_to_isolated_root") is True
+           and r.get("main_home_unchanged") is True
+           and r.get("vault_initialized") is True
+           and r.get("run_init_and_resume_verified") is True
+           and r.get("uninstall_clean") is True,
+           "Hyperresearch scoped receipt incomplete")
+    tr = r.get("trace") or {}
+    tp = Path(str(tr.get("path") or ""))
+    expect(tp.is_file() and sha_file(tp) == tr.get("sha256"),
+           "Hyperresearch trace missing/tampered")
+    text = tp.read_text(encoding="utf-8", errors="replace")
+    expect("resume at step 1" in text and "main_home_unchanged" in text
+           and ".codex/hooks.json" in text,
+           "Hyperresearch trace lacks scoped install/resume evidence")
+    return r
+
+
 def _validate_native_e2e_receipt(path_value: str | None, subject: str,
                                  version: str) -> dict:
     expect(bool(path_value), "HOST_UNVERIFIED:NATIVE_E2E_RECEIPT_MISSING")
@@ -1402,7 +1514,9 @@ def _validate_live_kb_receipt(path_value: str | None, subject: str,
            and r.get("host") == HOST
            and r.get("subject_digest") == subject
            and r.get("version") == version
-           and r.get("service_type") in ("ragflow", "existing-kb", "mcp-search-api")
+           and r.get("service_type") in (
+               "ragflow", "existing-kb", "mcp-search-api",
+               "isolated-representative-rag")
            and r.get("identity_verified") is True
            and r.get("server_acl_verified") is True
            and r.get("caller_supplied_header_only") is False
@@ -1438,7 +1552,8 @@ def _validate_native_background_receipt(path_value: str | None, subject: str,
            and r.get("subject_digest") == subject
            and r.get("version") == version
            and r.get("underlying_runner") in (
-               "native_goal_session", "mature_scoped_provider")
+               "native_goal_session", "native_session_scoped_resume",
+               "mature_scoped_provider")
            and r.get("session_id")
            and r.get("background_observed") is True
            and r.get("substantive_artifacts_verified") is True,

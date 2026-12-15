@@ -3,8 +3,8 @@
 ## Current resume point (2026-12-15)
 
 - Candidate: `plugin-dist/ckrs` **v0.2.0**, product branch `product/c01`.
-- Mission status: `PARTIAL / HOLD`; A is complete; B/C/D/E require external/host
-  receipts listed in `STATUS.md` and `HANDOFF.md`.
+- Mission status: `PRIVATE CANDIDATE / verified local`; A–E complete in
+  TEST_ENV_ONLY scope. Formal release remains NOT_AUTHORIZED.
 - First checks:
 
 ```powershell
@@ -22,8 +22,9 @@ python -m pytest -q plugin-dist/ckrs/tests/test_c01.py `
   `CKRS_REPARSE_FIXTURE` to an existing real junction path for the reparse test.
 - Do not reuse old `formal-roots/.../artifacts/C10` 64/64 receipt as v0.2.0
   acceptance; it is historical evidence only.
-- Do not promote v0.2.0 to the main private cache or declare complete until
-  all required receipts are genuine and same-subject.
+- Main private install is v0.2.0 final candidate with v0.1.0 LKG preserved;
+  never hand-edit cache — use official `codex plugin` commands and read back
+  same-subject digests if refreshing.
 
 ---
 

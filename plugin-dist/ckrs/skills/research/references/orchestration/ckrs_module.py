@@ -594,24 +594,221 @@ def cmd_recursive_retrieval(args: list[str], ctx: dict) -> dict:
     return result
 
 
+def _validate_native_rlm_receipt(receipt_path: Path, corpus_arg: Path | None,
+                                 query: str | None, token_cap: int,
+                                 max_depth: int):
+    raw, resolved, _ = read_file_checked(receipt_path, max_bytes=8 * 1024 * 1024)
+    receipt = json.loads(raw.decode("utf-8-sig"))
+    if (receipt.get("kind") != "NativeRLMReceipt"
+            or receipt.get("host") != "Work/Codex"
+            or receipt.get("provider_class") != "NATIVE_HOST_MODEL_RECURSION"):
+        raise CliError("NATIVE_RLM_RECEIPT_INVALID",
+                       "Native RLM receipt 身分/provider_class 不符", 3)
+    rq = str(receipt.get("query") or "").strip()
+    if not rq or (query and query.strip() != rq):
+        raise CliError("RLM_QUERY_MISMATCH",
+                       "Native RLM receipt query 與本次查詢不同", 3)
+    if not receipt.get("answer") or receipt.get("answer_in_input") is not False:
+        raise CliError("NATIVE_RLM_ANSWER_INVALID",
+                       "Native RLM 必須有模型合成答案且答案不預先放入輸入", 3)
+    if receipt.get("fixed_marker_used") is not False:
+        raise CliError("FIXED_MARKER_NOT_RLM",
+                       "固定 marker/fragment 拼接不是 Native RLM", 3)
+    corpus_dir = Path(str(receipt.get("corpus_dir") or "")).resolve()
+    if corpus_arg is not None:
+        cp = corpus_arg.resolve()
+        if cp.is_dir() and cp != corpus_dir:
+            raise CliError("RLM_CORPUS_MISMATCH",
+                           "corpus 目錄與 receipt 不同", 3)
+    if not corpus_dir.is_dir():
+        raise CliError("RLM_CORPUS_MISSING", str(corpus_dir), 2)
+    corpus_files = receipt.get("corpus_files") or []
+    if not corpus_files:
+        raise CliError("NATIVE_RLM_CORPUS_MANIFEST_MISSING",
+                       "receipt 需要 corpus_files hash manifest", 3)
+    manifest = hashlib.sha256()
+    corpus_bytes = {}
+    for item in sorted(corpus_files, key=lambda x: str(x.get("path") or "")):
+        rel = Path(str(item.get("path") or ""))
+        fp = (corpus_dir / rel).resolve()
+        try:
+            fp.relative_to(corpus_dir)
+        except ValueError as exc:
+            raise CliError("RLM_CORPUS_PATH_ESCAPE", str(rel), 3) from exc
+        data, _, _ = read_file_checked(fp, max_bytes=8 * 1024 * 1024)
+        digest = sha256_bytes(data)
+        if digest != item.get("sha256"):
+            raise CliError("RLM_CORPUS_HASH_MISMATCH", str(rel), 3)
+        rel_posix = rel.as_posix()
+        manifest.update(rel_posix.encode())
+        manifest.update(b"\0")
+        manifest.update(digest.encode())
+        manifest.update(b"\n")
+        corpus_bytes[rel_posix] = data.decode("utf-8-sig", errors="replace").splitlines()
+    manifest_digest = manifest.hexdigest()
+    if manifest_digest != receipt.get("corpus_manifest_sha256"):
+        raise CliError("RLM_CORPUS_MANIFEST_MISMATCH",
+                       "corpus manifest digest 不符", 3)
+    nodes = receipt.get("nodes") or []
+    if not isinstance(nodes, list) or len(nodes) < 4:
+        raise CliError("NATIVE_RLM_TRACE_INCOMPLETE",
+                       "Native RLM 需要 parent + >=3 child nodes", 3)
+    ids = {n.get("node_id") for n in nodes if isinstance(n, dict)}
+    if None in ids or len(ids) != len(nodes):
+        raise CliError("NATIVE_RLM_TRACE_INCOMPLETE", "node_id 缺漏/重複", 3)
+    roots = [n for n in nodes if n.get("parent_id") is None]
+    if len(roots) != 1 or roots[0].get("depth") != 0:
+        raise CliError("NATIVE_RLM_TRACE_INCOMPLETE", "需要單一 root depth 0", 3)
+    deepest = max(int(n.get("depth") or 0) for n in nodes)
+    if deepest < 2:
+        raise CliError("NOT_RLM_DEPTH",
+                       "Native RLM receipt 深度必須 >=2", 3)
+    if max_depth < 2 or deepest > max_depth:
+        raise CliError(
+            "NOT_RLM_DEPTH" if max_depth < 2 else "RLM_DEPTH_CAP_EXCEEDED",
+            f"depth {deepest} 與 max-depth {max_depth} 不相容", 3)
+    child_nodes = [n for n in nodes if n.get("parent_id") is not None]
+    agent_ids = set()
+    for n in nodes:
+        if n.get("parent_id") is not None:
+            if n.get("parent_id") not in ids:
+                raise CliError("NATIVE_RLM_TRACE_INCOMPLETE",
+                               "parent_id 指向不存在節點", 3)
+            aid = str(n.get("agent_id") or "")
+            if not aid or not n.get("subquestion"):
+                raise CliError("NATIVE_RLM_TRACE_INCOMPLETE",
+                               "child 缺真 agent_id/subquestion", 3)
+            if aid in agent_ids:
+                raise CliError("NATIVE_RLM_TRACE_INCOMPLETE",
+                               "child agent_id 重複", 3)
+            agent_ids.add(aid)
+            locs = n.get("source_locators") or []
+            if not locs:
+                raise CliError("NATIVE_RLM_SOURCE_MISSING",
+                               "child 節點缺來源 locator", 3)
+            for loc in locs:
+                m = re.match(r"^([^:]+):(\d+)$", str(loc))
+                if not m or m.group(1) not in corpus_bytes:
+                    raise CliError("NATIVE_RLM_LOCATOR_INVALID", str(loc), 3)
+                ln = int(m.group(2))
+                if ln < 1 or ln > len(corpus_bytes[m.group(1)]):
+                    raise CliError("NATIVE_RLM_LOCATOR_INVALID", str(loc), 3)
+    model_calls = int(receipt.get("model_calls") or 0)
+    if model_calls < len(child_nodes) or model_calls < 3:
+        raise CliError("NATIVE_RLM_NO_MODEL_CALLS",
+                       "receipt model_calls 與真子代理節點不符", 3)
+    usage = receipt.get("usage") or {}
+    if (usage.get("verified") is not True
+            or usage.get("basis") != "HOST_SESSION_ROLLOUT_TOKEN_USAGE"):
+        raise CliError("RLM_USAGE_UNVERIFIED",
+                       "需要宿主 session rollout 真實 token usage", 3)
+    per_child = usage.get("per_child") or []
+    if len(per_child) != len(child_nodes):
+        raise CliError("RLM_USAGE_UNVERIFIED",
+                       "per_child usage 數量與 child 節點不符", 3)
+    total = sum(int(x.get("total_tokens") or 0) for x in per_child)
+    if total <= 0 or int(usage.get("total_tokens") or 0) != total:
+        raise CliError("RLM_USAGE_UNVERIFIED",
+                       "receipt total_tokens 與 per_child 加總不符", 3)
+    effective_cap = min(int(token_cap), int(usage.get("cap_tokens") or 0))
+    if effective_cap <= 0 or total > effective_cap:
+        raise CliError("TOKEN_CAP_EXCEEDED",
+                       f"host token usage {total} > cap {effective_cap}", 3,
+                       {"token_used": total, "token_cap": effective_cap})
+    trace = receipt.get("trace") or {}
+    trace_path = Path(str(trace.get("path") or ""))
+    trace_raw, _, _ = read_file_checked(trace_path, max_bytes=64 * 1024 * 1024)
+    if sha256_bytes(trace_raw) != trace.get("sha256"):
+        raise CliError("NATIVE_RLM_TRACE_TAMPERED",
+                       "trace digest 不符", 3)
+    trace_text = trace_raw.decode("utf-8", errors="replace")
+    for aid in agent_ids:
+        if aid not in trace_text:
+            raise CliError("NATIVE_RLM_TRACE_INCOMPLETE",
+                           f"trace 缺 agent {aid}", 3)
+    if str(receipt.get("answer")) not in trace_text:
+        raise CliError("NATIVE_RLM_TRACE_INCOMPLETE",
+                       "trace 缺合成答案", 3)
+    sandbox = receipt.get("sandbox") or {}
+    if (sandbox.get("canonical_parallel_writers") != 0
+            or sandbox.get("source_content_as_data") is not True
+            or sandbox.get("child_scopes_disjoint_and_read_only") is not True):
+        raise CliError("NATIVE_RLM_SANDBOX_INVALID",
+                       "Native RLM sandbox/read-only 邊界證據不足", 3)
+    return receipt, resolved, manifest_digest, total, effective_cap
+
+
 def cmd_rlm(args: list[str], ctx: dict) -> dict:
-    """Reserved RLM entry. Fail closed until a qualified provider is wired."""
+    """Qualified Native host-model recursion via receipt; otherwise fail closed."""
     del ctx
     p = JsonParser(prog="ckrs rlm", add_help=False)
+    p.add_argument("--corpus", type=Path)
+    p.add_argument("--query")
+    p.add_argument("--out", type=Path)
     p.add_argument("--provider", default=RLM_PROVIDER)
+    p.add_argument("--native-receipt", type=Path)
+    p.add_argument("--token-cap", type=int, default=20000)
+    p.add_argument("--max-depth", type=int, default=4)
     ns, _unknown = p.parse_known_args(args)
     if ns.provider != RLM_PROVIDER:
         raise CliError("PROVIDER_NOT_QUALIFIED",
                        f"未驗 RLM provider 停用：{ns.provider}", 3)
+    if ns.native_receipt is not None:
+        receipt, resolved, manifest_digest, total_tokens, cap = \
+            _validate_native_rlm_receipt(
+                ns.native_receipt, ns.corpus, ns.query,
+                ns.token_cap, ns.max_depth)
+        result = {
+            "schema_version": SCHEMA_VERSION,
+            "kind": "NativeRLMRecursiveResult",
+            "created_at": utc_now(),
+            "provider": "native_host_model_recursion",
+            "qualified": True,
+            "rlm_qualified": True,
+            "mode": "native_recursive_subagents",
+            "status": "HIT",
+            "answer": receipt.get("answer"),
+            "query": receipt.get("query"),
+            "evidence": receipt.get("evidence") or [],
+            "model_calls": int(receipt.get("model_calls") or 0),
+            "subcalls": len([n for n in receipt.get("nodes") or []
+                             if n.get("parent_id") is not None]),
+            "max_depth": int(ns.max_depth),
+            "max_depth_reached": max(
+                int(n.get("depth") or 0) for n in receipt.get("nodes") or []),
+            "trace_is_recursive": True,
+            "recursive_trace": receipt.get("nodes") or [],
+            "token_cap": cap,
+            "token_used": total_tokens,
+            "token_usage_basis": "HOST_SESSION_ROLLOUT_TOKEN_USAGE",
+            "corpus_manifest_sha256": manifest_digest,
+            "provider_receipt": {
+                "path": str(resolved),
+                "sha256": sha256_bytes(resolved.read_bytes()),
+                "usage_verified": True,
+            },
+            "sandbox": {
+                "writes_allowed": False,
+                "os_command_allowed": False,
+                "host_native_subagent_sessions": True,
+                "canonical_parallel_writers": 0,
+                "boundary": "Native host subagents read-only shards; Main single canonical writer",
+            },
+        }
+        if ns.out:
+            ns.out.mkdir(parents=True, exist_ok=True)
+            write_json_atomic(ns.out / "rlm-result.json", result)
+        return result
     raise CliError(
         "RLM_PROVIDER_NOT_INSTALLED",
-        "尚未接線合格真模型/宿主 RLM provider；deterministic_lexical_helper "
+        "未提供合格 Native RLM receipt/provider；deterministic_lexical_helper "
         "只提供遞迴詞彙檢索，不得作為 RLM 正向 PASS。", 3,
         {
             "qualified": False,
             "rlm_qualified": False,
             "capability_status": "HOLD",
             "helper_command": "recursive-retrieval",
+            "native_receipt_option": "--native-receipt <NativeRLMReceipt.json>",
         },
     )
 

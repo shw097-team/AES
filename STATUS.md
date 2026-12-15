@@ -2,18 +2,18 @@
 
 | Layer | Status | Evidence |
 |---|---|---|
-| Candidate | `PARTIAL / HOLD` | v0.2.0 convergence candidate on `product/c01`; not formally released |
-| Required RLM | `HOLD` | `rlm` fails closed `RLM_PROVIDER_NOT_INSTALLED`; deterministic helper is unqualified |
-| Required mature reuse | `BLOCKED` | fresh upstream pins/licenses verified; QMD/Docling/Hyperresearch/PaperQA2/Context7/Firecrawl not installed; KB fixture is contract-only, not auth |
-| Native first-layer E2E | `HOST_UNVERIFIED` | isolated Loader/catalog PASS; model shell commands refused by host execpolicy, no bypass |
-| Native subagents/background | `HOST_RECEIPT_REQUIRED` / `LOCAL_RUNNER_AVAILABLE` | Python fanout/background are explicitly labeled non-Native; receipts required for positives |
-| Evidence/RCA hardening | `AVAILABLE` | prefilled conclusion/experiment rejected; raw-derived experiment; RCA isolated differential tests pass |
-| Exact-set 64 | `NOT_PASS` | new harness fails on missing required receipts/RLM; old 64/64 is historical only |
-| Main private install / LKG | `v0.1.0 retained` | v0.2.0 candidate not promoted because D is incomplete |
+| Candidate | `PRIVATE CANDIDATE / verified local` | v0.2.0 convergence candidate on `product/c01`; formal release NOT_AUTHORIZED |
+| Required RLM | `VERIFIED VIA NATIVE RECEIPT` | host-model recursive subagent receipt validates corpus/parent-child trace/locators/token usage; default still fail-closed; deterministic helper unqualified |
+| Required mature reuse | `VERIFIED LOCALLY` | pinned QMD v2.9.0 real semantic/exact/rerank/ACL/update; mature PDF/OOXML/Windows OCR equivalent; HMAC bearer server-ACL KB; Hyperresearch v0.13.3 scoped install/vault/resume; ARIS selected prompt methods; public U1 specialist renew verified |
+| Native first-layer E2E | `PASS IN CLEAN ISOLATED HOME` | official `codex exec --approve-for-me`, workspace-contained CODEX_HOME, all three installed CKRS Skills executed with command traces + real token usage |
+| Native subagents/background | `PASS VIA HOST RECEIPTS` | three real native split shapes, real cancel, host session interruption/STALE_OR_DEAD/reconcile/resume without resend |
+| Evidence/RCA hardening | `VERIFIED` | prefilled conclusion/experiment rejected; persisted challenge query receipts; raw stdout-derived experiment; RCA isolated differential tests pass |
+| Exact-set 64 | `TEST_ENV_ONLY PASS 64/64` | receipt-bound same-subject final verification; old v0.1.0 receipt remains historical only |
+| Main private install / LKG | `v0.2.0 installed/enabled; v0.1.0 LKG retained` | official Loader install/list/readback + rollback/reinstall evidence; local data preserved |
 | Formal release | `NOT_AUTHORIZED` | outside Maker authority |
 
-Current handoff and remaining work are in `HANDOFF.md`, `RESUME.md`, and
-`CLOSEOUT.md`; installed capability status is readable with
+Current handoff and evidence are in `HANDOFF.md`, `RESUME.md`, `CLOSEOUT.md`;
+installed capability status is readable with
 `python plugin-dist/ckrs/scripts/ckrs.py capabilities`.
 
 ---

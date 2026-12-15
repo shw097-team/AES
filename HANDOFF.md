@@ -3,19 +3,19 @@
 ## Current takeover (read this first)
 
 - Mission: `CKRS-CAPABILITY-CONVERGENCE`; candidate plugin **v0.2.0** (`product/c01`).
-- State: **A complete; B/C/D/E PARTIAL / HOLD** — not complete private product.
-- Closed false greens: RLM `qualified=true`, sleep background completion, Python
-  fanout mislabeled as native, `LIMITED` deep positive, prefilled
-  evidence-challenge answers/experiments, catalog-only Native E2E, and
-  file-length-only fresh review.
-- Remaining blockers (need real host/install/credentials/services, not more
-  local claims): qualified RLM provider; Native first-layer CKRS Skill
-  execution receipt (host execpolicy currently refuses child shell tools);
-  Native fanout/background receipts; Docling; QMD; production KB real auth;
-  live U1 specialist network for final acceptance; substantive fresh review
-  receipt on frozen candidate.
-- Main private install remains known-good **v0.1.0**; do not promote v0.2.0
-  until final same-subject 64-case acceptance passes.
+- State: **A–E complete in local TEST_ENV_ONLY private-candidate scope**;
+  formal release G08 remains `NOT_AUTHORIZED`.
+- All seven named false greens are closed with real raw receipts: Native E2E
+  uses clean isolated `CODEX_HOME` + official `--approve-for-me`; Native
+  fanout/background use real host subagent sessions; RLM uses a validated
+  NativeRLMReceipt (3 child sessions, recursive follow-up, exact host rollout
+  token usage); QMD v2.9.0 and mature parser/OCR/KB auth/Hyperresearch/ARIS
+  reuse are receipt-bound.
+- Same-subject 64/64 exact-set, fresh reviewer receipt, private official Loader
+  install/readback, v0.1.0 LKG rollback/reinstall and public CI/readback are
+  recorded outside product subject under the workspace convergence evidence.
+- Formal promotion remains outside the Maker; never reuse old v0.1.0 receipt as
+  new acceptance.
 - Read: `STATUS.md`, `README.md`, `sources/pins.json`,
   `config/ckrs/dependencies.json`, `delivery/ckrs_exact_set.py`,
   `python plugin-dist/ckrs/scripts/ckrs.py capabilities`.

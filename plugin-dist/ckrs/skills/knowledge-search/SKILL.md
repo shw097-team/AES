@@ -48,3 +48,21 @@ trusts a caller-supplied `X-CKRS-Account` header without authentication, so its
 header match is not a production server identity/ACL. A real KB/RAGFlow/Search
 API positive requires an authorized endpoint, real identity and server ACL
 receipt; absent those, report `NOT_CONFIGURED`/`BLOCKED`, not PASS.
+
+For authenticated read-only KB calls use `--auth-token-file <file>` (Bearer
+token, no account header); the server verifies identity and computes dataset
+ACL. Never log or echo token contents.
+
+For advanced documents use `parse-mature --path <file>` when the configured
+mature runtime is available; it uses official-runtime pdfplumber/pypdfium2/
+python-docx/openpyxl/python-pptx and Windows OCR, preserving original page/
+cell/sheet/slide locators. The stdlib `parse` remains an explicit LIMITED
+fallback and must not be labelled Docling.
+
+For true semantic hybrid retrieval use the configured pinned QMD wiring:
+`qmd-init`, `qmd-index --collection <name> --path <dir> --update`, `qmd-update
+--embed`, and `qmd-search --collection <authorized-name> --query <q> --mode
+query`. Changes in indexed files require `qmd-update` (and `--embed` when
+vectors changed); stale-index searches are not silently claimed fresh. Check
+every result belongs to the authorized collection; never label the local
+BM25/char-vector fallback as QMD.

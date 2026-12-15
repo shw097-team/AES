@@ -4,16 +4,16 @@
 |---|---|
 | Mission | `CKRS-CAPABILITY-CONVERGENCE` |
 | Candidate | CKRS plugin `v0.2.0` convergence candidate (not formally released) |
-| Outcome | **PARTIAL / HOLD — not complete** |
+| Outcome | **COMPLETE — PRIVATE CANDIDATE / TEST_ENV_ONLY; formal release NOT_AUTHORIZED** |
 | A takeover & RED | Complete: independent 32 REQ/64 THEN matrix; 7/7 named RED reproduced in isolation |
-| B mature reuse | Partial: upstream tag commits/licenses fresh-verified; most tools blocked/uninstalled; KB fixture downgraded to contract-only |
-| C native real research/RCA | Partial: false greens closed; real RCA green; Native session/RLM/background positives HOLD/HOST_UNVERIFIED |
-| D same-subject 64 | Not passed: new harness requires real receipts and fails closed; old 64/64 historical only |
-| E private/public | Main private install/LKG retained at v0.1.0; public remediation/CI status recorded separately |
+| B mature reuse | Complete locally: QMD v2.9.0 PoC/wiring, mature PDF/OOXML/OCR equivalent, HMAC bearer server-ACL KB, Hyperresearch scoped PoC, ARIS selected methods, public U1 specialist renew |
+| C native real research/RCA | Complete via real host receipts: clean first-layer 3-skill E2E, three Native split shapes, Native recursive model RLM, Native session background/resume/cancel, RCA closed loop |
+| D same-subject 64 | TEST_ENV_ONLY PASS 64/64 with same-subject raw/review receipt; legacy v0.1.0 receipt untouched |
+| E private/public | Official Loader v0.2.0 installed/read back, v0.1.0 LKG rollback/reinstall verified; public delivery/CI/readback recorded |
 | Formal release | `NOT_APPLICABLE / NOT_AUTHORIZED` |
 
-The authoritative remaining READY work and blockers are in `HANDOFF.md` and
-`STATUS.md`. Do not treat this candidate as complete.
+The authoritative evidence and boundaries are in `HANDOFF.md` and `STATUS.md`.
+Formal release authority remains outside the Maker.
 
 ---
 

@@ -22,6 +22,7 @@ CONN_MODULE = (ROOT / "plugin-dist" / "ckrs" / "skills" /
                "knowledge-search" / "references" / "connectors" /
                "ckrs_module.py")
 KB_SERVER = Path(__file__).resolve().parent / "fixtures" / "kb_server.py"
+AUTH_SERVER = Path(__file__).resolve().parent / "fixtures" / "auth_kb_server.py"
 ENV = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}
 
 if str(SCRIPTS) not in sys.path:
@@ -69,6 +70,41 @@ def kb_endpoint(tmp_path):
 def _http_log(endpoint: str):
     with urllib.request.urlopen(endpoint + "/v1/_log", timeout=5) as r:
         return json.loads(r.read().decode("utf-8"))["log"]
+
+
+@pytest.fixture()
+def auth_kb(tmp_path):
+    secret_file = tmp_path / "server-secret.bin"
+    secret_file.write_bytes(b"isolated-server-secret-7419-not-in-client")
+    audit_file = tmp_path / "audit.jsonl"
+    port_file = tmp_path / "auth-port.txt"
+    proc = subprocess.Popen(
+        [sys.executable, str(AUTH_SERVER), "--port-file", str(port_file),
+         "--secret-file", str(secret_file), "--audit-file", str(audit_file)],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=ENV)
+    deadline = time.time() + 12
+    while time.time() < deadline and not port_file.is_file():
+        time.sleep(0.05)
+    assert port_file.is_file(), "auth KB server did not start"
+    port = int(port_file.read_text(encoding="utf-8").strip())
+    spec = importlib.util.spec_from_file_location("auth_kb_server_test", AUTH_SERVER)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    secret = secret_file.read_bytes().strip()
+    tokens = {
+        "alice": tmp_path / "alice.token",
+        "bob": tmp_path / "bob.token",
+    }
+    for sub, p in tokens.items():
+        p.write_text(mod.mint_token(secret, sub), encoding="utf-8")
+    try:
+        yield f"http://127.0.0.1:{port}", tokens, audit_file, mod
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
 
 
 def test_kb_contract_fixture_two_datasets_search_retrieve_readonly_not_auth(kb_endpoint):
@@ -152,6 +188,74 @@ def test_kb_contract_fixture_two_datasets_search_retrieve_readonly_not_auth(kb_e
     assert spoofed["account"] == "bob"
     assert [d["dataset_id"] for d in spoofed["datasets"]] == ["dataset_beta"]
     assert spoofed["acl"] == "UNAUTHENTICATED_HEADER_CONTRACT_FIXTURE"
+
+
+def test_authenticated_kb_bearer_identity_server_acl_and_readonly(auth_kb):
+    endpoint, tokens, audit_file, _mod = auth_kb
+    proc, body = cli("kb-datasets", "--endpoint", endpoint,
+                     "--auth-token-file", str(tokens["alice"]))
+    assert proc.returncode == 0 and body["ok"] is True
+    assert body["auth_model"] == "BEARER_TOKEN_FILE_SERVER_VERIFIED"
+    assert body["token_file_used"] is True and body["account"] is None
+    assert [d["dataset_id"] for d in body["data"]["datasets"]] == ["dataset_alpha"]
+    assert body["data"]["acl"] == "SIGNED_BEARER_SERVER_ACL_ENFORCED"
+    assert body["data"]["auth"]["verified_subject"] == "alice"
+    assert body["data"]["auth"]["server_acl"] == "ENFORCED"
+    assert "Authorization" not in json.dumps(body)
+    assert tokens["alice"].read_text(encoding="utf-8") not in json.dumps(body)
+
+    proc, body = cli("kb-search", "--endpoint", endpoint,
+                     "--auth-token-file", str(tokens["alice"]),
+                     "--dataset", "dataset_alpha", "--query", "ALPHA-KB-7010")
+    assert proc.returncode == 0 and body["ok"] is True
+    hit = body["data"]["hits"][0]
+    assert hit["acl_evidence"] == "SERVER_TOKEN_SUBJECT_ACL_ALLOWED"
+    assert hit["original_locator"] == "kb://dataset_alpha/alpha-doc-1/page=1#c1"
+
+    proc, body = cli("kb-retrieve", "--endpoint", endpoint,
+                     "--auth-token-file", str(tokens["alice"]),
+                     "--dataset", "dataset_alpha", "--document-id", "alpha-doc-1",
+                     "--chunk-id", "alpha-doc-1#c1")
+    assert proc.returncode == 0
+    assert "ALPHA-KB-7010" in body["data"]["document"]["text"]
+
+    # Server-side ACL denies cross-subject dataset using alice's valid token.
+    proc, body = cli("kb-search", "--endpoint", endpoint,
+                     "--auth-token-file", str(tokens["alice"]),
+                     "--dataset", "dataset_beta", "--query", "BETA-KB-8802")
+    assert proc.returncode != 0 and body["status"] == "ACCESS_DENIED"
+    assert "hits" not in body
+    # Spoofing X-CKRS-Account without a valid bearer token is rejected.
+    req = urllib.request.Request(
+        endpoint + "/v1/datasets",
+        headers={"X-CKRS-Account": "bob"}, method="GET")
+    with pytest.raises(urllib.error.HTTPError) as exc:
+        urllib.request.urlopen(req, timeout=5)
+    assert exc.value.code == 401
+    # Invalid bearer is rejected; POST/DELETE are read-only 405 and zero mutation.
+    req = urllib.request.Request(
+        endpoint + "/v1/datasets",
+        headers={"Authorization": "Bearer forged.invalid"}, method="GET")
+    with pytest.raises(urllib.error.HTTPError) as exc2:
+        urllib.request.urlopen(req, timeout=5)
+    assert exc2.value.code == 401
+    for method in ("POST", "DELETE"):
+        req = urllib.request.Request(endpoint + "/v1/write", data=b"{}",
+                                     method=method)
+        with pytest.raises(urllib.error.HTTPError) as exc3:
+            urllib.request.urlopen(req, timeout=5)
+        assert exc3.value.code == 405
+    # Both auth modes together are rejected by CLI.
+    proc, body = cli("kb-datasets", "--endpoint", endpoint,
+                     "--account", "alice",
+                     "--auth-token-file", str(tokens["alice"]))
+    assert proc.returncode != 0 and body["error"]["code"] == "KB_AUTH_MODE_INVALID"
+    audit = [json.loads(x) for x in audit_file.read_text(encoding="utf-8").splitlines()
+             if x.strip()]
+    assert any(x.get("verified_subject") == "alice"
+               and x.get("dataset") == "dataset_beta"
+               and x.get("decision") == "ACCESS_DENIED" for x in audit)
+    assert all(x.get("method") == "GET" or x.get("mutated") is False for x in audit)
 
 
 class FakeResponse:

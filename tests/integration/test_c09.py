@@ -38,15 +38,17 @@ def test_clean_two_plugin_coexistence_single_primary_and_no_writes(tmp_path):
                      "--plugin-root", str(OTHER), "--out", str(out))
     assert proc.returncode == 0, proc.stderr
     r = body["result"]
-    assert r["status"] == "COEXIST_OK"
+    assert r["status"] == "FIXTURE_CONCORDANCE_ONLY_NOT_HOST_VERIFIED"
     assert r["conflicts"] == []
     assert len(r["plugins"]) == 2
-    assert r["active_primary_workflows"] == 1
-    assert r["primary_workflow_owner"] == "ckrs"
-    assert r["rca_delegations"] == 1 and r["result_handoff"] is True
-    assert r["shared_tools_reusable"] is True
-    assert r["independent_workflow_ok"] is True
-    assert r["unrelated_workflow_ok"] is True
+    assert r["host_session_verified"] is False
+    assert r["active_primary_workflows"] == 0
+    assert r["primary_workflow_owner"] is None
+    assert r["rca_delegations"] == 0 and r["result_handoff"] is False
+    assert r["shared_tools_reusable"] is False
+    assert r["independent_workflow_ok"] is False
+    assert r["unrelated_workflow_ok"] is False
+    assert r["fixture_standalone_smoke_ok"] is True
     assert r["plugin_files_unchanged"] is True
     assert r["scope_classes"]["local_test"] == "TEST_ENV_ONLY"
     assert r["scope_classes"]["formal"] == "NOT_CLAIMED"
@@ -94,7 +96,9 @@ def test_conflicts_duplicate_skill_plugin_hook_and_workflow_are_isolated(tmp_pat
         types = {c["type"] for c in r["conflicts"]}
         assert expected in types
         assert all(c["isolated"] is True for c in r["conflicts"])
-        assert r["unrelated_workflow_ok"] is True
+        assert r["host_session_verified"] is False
+        assert r["fixture_standalone_smoke_ok"] is True
+        assert r["unrelated_workflow_ok"] is False
         assert r["plugin_files_unchanged"] is True
         after = {p.relative_to(other).as_posix():
                  p.read_bytes() for p in other.rglob("*") if p.is_file()}

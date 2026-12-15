@@ -188,17 +188,20 @@ def cmd_coexistence(args: list[str], ctx: dict) -> dict:
     result = {
         "schema_version": SCHEMA_VERSION, "kind": "CoexistenceReport",
         "created_at": utc_now(),
-        "status": "CONFLICT_DETECTED" if conflicts else "COEXIST_OK",
+        "status": ("CONFLICT_DETECTED" if conflicts
+                   else "FIXTURE_CONCORDANCE_ONLY_NOT_HOST_VERIFIED"),
         "plugins": discovered, "conflicts": conflicts,
         "isolated_plugins": sorted({c.get("plugin") or "duplicate"
                                     for c in conflicts if c.get("isolated")}),
-        "active_primary_workflows": 1 if smoke_ok else 0,
-        "primary_workflow_owner": "ckrs",
-        "rca_delegations": 1 if smoke_ok else 0,
-        "result_handoff": smoke_ok,
-        "shared_tools_reusable": True,
-        "independent_workflow_ok": smoke_ok,
-        "unrelated_workflow_ok": smoke_ok,
+        "host_session_verified": False,
+        "active_primary_workflows": 0,
+        "primary_workflow_owner": None,
+        "rca_delegations": 0,
+        "result_handoff": False,
+        "shared_tools_reusable": False,
+        "independent_workflow_ok": False,
+        "unrelated_workflow_ok": False,
+        "fixture_standalone_smoke_ok": smoke_ok,
         "unrelated_plugin_isolation": "detected_and_not_loaded_without_modifying_files",
         "plugin_files_unchanged": before == after,
         "scope_classes": {
@@ -207,6 +210,7 @@ def cmd_coexistence(args: list[str], ctx: dict) -> dict:
         },
         "limitations": [
             "Conflict plugins are detected/isolated; CKRS does not delete or alter other repos",
+            "This command is a static/fixture concordance check only; a real two-plugin host-session receipt is required for CKRS-25-P",
         ],
     }
     if ns.out:

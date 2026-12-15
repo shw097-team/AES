@@ -281,7 +281,21 @@ class U1Client:
             if len(raw) > cap:
                 truncated = True
                 raw = raw[:cap]
-            if re.search(rb"<!\s*(?:DOCTYPE|ENTITY)\b", raw, re.IGNORECASE):
+            has_entity = bool(re.search(rb"<!\s*ENTITY\b", raw, re.IGNORECASE))
+            doctypes = list(re.finditer(rb"<!\s*DOCTYPE\b([^>]*)>", raw,
+                                        re.IGNORECASE | re.DOTALL))
+            unsafe_doctype = any(
+                b"[" in m.group(1)
+                or b"SYSTEM" in m.group(1).upper()
+                or b"PUBLIC" in m.group(1).upper()
+                for m in doctypes)
+            html_doctype = bool(doctypes) and all(
+                re.fullmatch(rb"\s*html\s*", m.group(1), re.IGNORECASE)
+                for m in doctypes)
+            if (has_entity or unsafe_doctype
+                    or (doctypes and not (
+                        "text/html" in (headers.get("content-type") or "").lower()
+                        and html_doctype))):
                 return self._blocked_result(
                     "XML_DTD_OR_ENTITY_REJECTED", "DTD/entity in fetched bytes",
                     original_url, redirects)
@@ -378,12 +392,18 @@ def cmd_web_fetch(args: list[str], ctx: dict) -> dict:
     return result, code
 
 
-def _kb_request(endpoint: str, path: str, account: str, params: dict,
-                timeout: float = 10.0) -> dict:
+def _kb_request(endpoint: str, path: str, account: str | None, params: dict,
+                timeout: float = 10.0, auth_token_file: Path | None = None) -> dict:
     parsed = urllib.parse.urlsplit(endpoint)
     if parsed.scheme not in ("http", "https") or not parsed.hostname:
         raise CliError("KB_ENDPOINT_INVALID", "endpoint 必須是 http(s) URL", 2)
-    if not account or not account.strip():
+    token = None
+    if auth_token_file is not None:
+        raw_tok, _, _ = read_file_checked(auth_token_file, max_bytes=4096)
+        token = raw_tok.decode("utf-8-sig", errors="strict").strip()
+        if not token:
+            raise CliError("KB_AUTH_TOKEN_EMPTY", "auth token 不可為空", 3)
+    elif not account or not account.strip():
         raise CliError("KB_ACCOUNT_REQUIRED", "account 不可為空", 3)
     host = parsed.hostname.lower()
     if host in ("169.254.169.254", "metadata.google.internal"):
@@ -396,11 +416,19 @@ def _kb_request(endpoint: str, path: str, account: str, params: dict,
     conn = conn_cls(parsed.hostname, parsed.port or (
         443 if parsed.scheme == "https" else 80), timeout=timeout)
     try:
-        conn.request("GET", full_path, headers={
-            "X-CKRS-Account": account,
-            "Accept": "application/json",
-            "Connection": "close",
-        })
+        if token is not None:
+            headers = {
+                "Authorization": f"Bearer {token}",
+                "Accept": "application/json",
+                "Connection": "close",
+            }
+        else:
+            headers = {
+                "X-CKRS-Account": account,
+                "Accept": "application/json",
+                "Connection": "close",
+            }
+        conn.request("GET", full_path, headers=headers)
         resp = conn.getresponse()
         body = resp.read(2 * 1024 * 1024)
         try:
@@ -417,17 +445,23 @@ def _kb_request(endpoint: str, path: str, account: str, params: dict,
 
 
 def _kb_op(ns, path: str, params: dict):
-    res = _kb_request(ns.endpoint, path, ns.account, params)
+    res = _kb_request(ns.endpoint, path, ns.account, params,
+                      auth_token_file=ns.auth_token_file)
+    server_auth = (res.get("data") or {}).get("auth") if isinstance(res.get("data"), dict) else None
+    token_mode = ns.auth_token_file is not None
     base = {
         "schema_version": SCHEMA_VERSION,
         "kind": "ReadOnlyKBConnectorResult",
         "connector": "ckrs_readonly_kb_http",
-        "auth_model": "CALLER_SUPPLIED_HEADER_FIXTURE_ONLY_NOT_AUTH",
+        "auth_model": ("BEARER_TOKEN_FILE_SERVER_VERIFIED" if token_mode
+                       else "CALLER_SUPPLIED_HEADER_FIXTURE_ONLY_NOT_AUTH"),
         "production_auth_verified": False,
+        "server_reported_auth": server_auth,
         "method": "GET",
         "write_attempted": False,
         "endpoint": ns.endpoint,
-        "account": ns.account,
+        "account": None if token_mode else ns.account,
+        "token_file_used": token_mode,
         "retrieved_at": utc_now(),
         "status_code": res["status_code"],
     }
@@ -457,7 +491,8 @@ def _kb_op(ns, path: str, params: dict):
 def _kb_parser(prog):
     p = JsonParser(prog=prog, add_help=False)
     p.add_argument("--endpoint", required=True)
-    p.add_argument("--account", required=True)
+    p.add_argument("--account")
+    p.add_argument("--auth-token-file", type=Path)
     p.add_argument("--out", type=Path)
     return p
 
@@ -465,6 +500,9 @@ def _kb_parser(prog):
 def cmd_kb_datasets(args: list[str], ctx: dict) -> dict:
     del ctx
     ns = _kb_parser("ckrs kb-datasets").parse_args(args)
+    if bool(ns.account) == bool(ns.auth_token_file):
+        raise CliError("KB_AUTH_MODE_INVALID",
+                       "account 與 auth-token-file 必須擇一", 2)
     return _kb_op(ns, "/v1/datasets", {})
 
 
@@ -474,6 +512,9 @@ def cmd_kb_search(args: list[str], ctx: dict) -> dict:
     p.add_argument("--dataset", required=True)
     p.add_argument("--query", required=True)
     ns = p.parse_args(args)
+    if bool(ns.account) == bool(ns.auth_token_file):
+        raise CliError("KB_AUTH_MODE_INVALID",
+                       "account 與 auth-token-file 必須擇一", 2)
     return _kb_op(ns, "/v1/search",
                   {"dataset": ns.dataset, "q": ns.query})
 
@@ -485,6 +526,9 @@ def cmd_kb_retrieve(args: list[str], ctx: dict) -> dict:
     p.add_argument("--document-id", required=True)
     p.add_argument("--chunk-id", required=True)
     ns = p.parse_args(args)
+    if bool(ns.account) == bool(ns.auth_token_file):
+        raise CliError("KB_AUTH_MODE_INVALID",
+                       "account 與 auth-token-file 必須擇一", 2)
     return _kb_op(ns, "/v1/retrieve", {
         "dataset": ns.dataset, "document_id": ns.document_id,
         "chunk_id": ns.chunk_id})

@@ -6,7 +6,7 @@ sys.dont_write_bytecode = True
 import argparse, csv, hashlib, json, os, re, shutil, signal, socket, subprocess, tempfile, time, urllib.request
 import urllib.error
 from contextlib import contextmanager
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 PRODUCT = Path(__file__).resolve().parents[1]
@@ -28,6 +28,43 @@ HOST = "Work/Codex"
 
 def sha_file(p: Path):
     return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def _parse_iso_ts(text) -> datetime:
+    value = str(text or "").strip()
+    expect(bool(value), "TIMESTAMP_MISSING")
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except Exception as exc:  # noqa: BLE001
+        raise AssertionError(f"TIMESTAMP_INVALID:{value}:{exc}") from exc
+
+
+def _rollout_first_ts(path: Path) -> str:
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        if not line.strip():
+            continue
+        try:
+            j = json.loads(line)
+        except Exception:
+            continue
+        if j.get("timestamp"):
+            return str(j["timestamp"])
+    raise AssertionError(f"SESSION_TRACE_NO_TIMESTAMP:{path}")
+
+
+def _expect_sessions_after_freeze(r: dict, trace_paths: list[Path], label: str):
+    frozen_text = r.get("subject_frozen_at")
+    frozen = _parse_iso_ts(frozen_text)
+    expect(trace_paths, f"{label}: no session traces")
+    earliest = None
+    for tp in trace_paths:
+        ts_text = _rollout_first_ts(tp)
+        ts = _parse_iso_ts(ts_text)
+        expect(ts >= frozen,
+               f"{label}: session {tp.name} started {ts_text} before frozen subject {frozen_text}")
+        if earliest is None or ts < earliest:
+            earliest = ts
+    return frozen, earliest
 
 
 def tree_digest(root: Path):
@@ -143,7 +180,32 @@ def kb_server(h, tag="kb"):
             proc.kill()
 
 
-def cov_hit():
+def cov_hit(root: Path | None = None):
+    if root is not None:
+        fixtures = {
+            "coverage-source.md": "KNOB value=ALPHA current\n",
+            "memory-note.md": "MEMORY-ALPHA current note\n",
+            "web-snapshot.html": "<html>\nWEB-ALPHA snapshot\n</html>\n",
+            "coverage-knowledge.json": '{"query":"ALPHA","locator":"file:doc-a.md:1"}\n',
+            "coverage-memory.json": '{"query":"ALPHA","locator":"file:memory-note.md:1"}\n',
+            "coverage-web.json": '{"query":"ALPHA","locator":"file:web-snapshot.html:2"}\n',
+        }
+        for name, text in fixtures.items():
+            (root / name).write_text(text, encoding="utf-8")
+        return [
+            {"family": "knowledge", "attempted": True, "outcome": "HIT",
+             "count": 1, "query": "ALPHA",
+             "locators": ["file:coverage-source.md:1"],
+             "raw_ref": "file:coverage-knowledge.json"},
+            {"family": "memory", "attempted": True, "outcome": "HIT",
+             "count": 1, "query": "ALPHA",
+             "locators": ["file:memory-note.md:1"],
+             "raw_ref": "file:coverage-memory.json"},
+            {"family": "web", "attempted": True, "outcome": "HIT",
+             "count": 1, "query": "ALPHA",
+             "locators": ["file:web-snapshot.html:2"],
+             "raw_ref": "file:coverage-web.json"},
+        ]
     return [
         {"family": "knowledge", "attempted": True, "outcome": "HIT", "count": 2, "locators": ["f:a"]},
         {"family": "memory", "attempted": True, "outcome": "HIT", "count": 1, "locators": ["m:a"]},
@@ -185,23 +247,92 @@ def attach_challenge_receipts(h, case, name="q", query="counter"):
     return case
 
 
-def evidence_case(h=None):
+def attach_real_challenge_receipts(h, case, name="q", query="counter",
+                                   source_roots=None):
+    challenge_input = {
+        "prior_conclusion": "prior conclusion",
+        "challenge_query": query,
+        "sources": [{
+            "id": s["source_id"], "text": s["excerpt"],
+            "excerpt": s["excerpt"], "locator": s["locator"],
+            "digest": s["digest"],
+        } for s in case.get("sources") or []],
+        "experiment": {"status": "NOT_RUN"},
+    }
+    inp = h.jwrite(f"{name}-challenge-input.json", challenge_input)
+    out = h.dir(f"{name}-challenge-receipts")
+    args = ["evidence-challenge", "--input", inp, "--out", out]
+    for root in source_roots or []:
+        args += ["--source-root", root]
+    proc, body = h.cli(f"{name}-challenge-query", *args)
+    expect(proc.returncode == 0, f"real challenge query failed: {body}")
+    qr = body["result"]["challenge_query_receipt"]
+    receipt_path = qr["receipt_path"]
+    for claim in case.get("claims") or []:
+        challenge = claim.get("challenge") or {}
+        if challenge.get("query") == query:
+            challenge.update({
+                "receipt_path": receipt_path,
+                "receipt_sha256": qr["receipt_sha256"],
+            })
+    return case
+
+
+def evidence_case(h):
+    root = h.dir("evidence-sources")
+    files = {
+        "doc-a.md": "KNOB value=ALPHA\n",
+        "mirror-a.md": "KNOB value=ALPHA\n",
+        "doc-b.md": "KNOB value=ALPHA\n",
+        "old.md": "KNOB value=OLD\n",
+    }
+    for name, text in files.items():
+        (root / name).write_text(text, encoding="utf-8")
+    coverage_out = root / "coverage-query"
+    cp, cb = h.cli("coverage-search", "search",
+                   "--registry", FIX["k"] / "roots-9.json",
+                   "--query", "ORCHID-404",
+                   "--scope-id", "fixture-nine",
+                   "--out", coverage_out)
+    expect(cp.returncode == 0 and cb.get("ok") is True,
+           f"real coverage query failed: {cb}")
+    ledger = cb["ledger"]
+    registry = json.loads((FIX["k"] / "roots-9.json").read_text(encoding="utf-8"))
+    root_paths = {r["root_id"]: r["path"] for r in registry["roots"]}
+    coverage = []
+    for fam in ledger["coverage"]:
+        locs = []
+        for loc in fam.get("locators") or []:
+            base = root_paths.get(loc.get("root_id"), "")
+            rel = f"{base}/{loc.get('path')}" if base else loc.get("path")
+            locs.append(f"file:{rel}:{loc.get('line')}")
+        coverage.append({
+            "family": fam["family"], "attempted": fam["attempted"],
+            "outcome": fam["outcome"], "count": fam.get("result_count", 0),
+            "query": ledger["query"], "locators": locs,
+            "raw_ref": "file:coverage-query/query-ledger.json",
+        })
     case = {
         "scope_id": "exact-ev",
         "sources": [
-            src("s1", "orig-a", "file:a#1", "KNOB value=ALPHA", "d1"),
-            src("s2", "orig-a", "mirror:a#1", "KNOB value=ALPHA", "d2", mirror_of="s1"),
-            src("s3", "orig-b", "file:b#2", "KNOB value=ALPHA", "d3"),
-            src("s4", "orig-old", "file:old#1", "KNOB value=OLD", "d4", freshness="stale", authority="secondary"),
+            src("s1", "orig-a", "file:doc-a.md:1", "KNOB value=ALPHA",
+                sha_file(root / "doc-a.md")),
+            src("s2", "orig-a", "file:mirror-a.md:1", "KNOB value=ALPHA",
+                sha_file(root / "mirror-a.md"), mirror_of="s1"),
+            src("s3", "orig-b", "file:doc-b.md:1", "KNOB value=ALPHA",
+                sha_file(root / "doc-b.md")),
+            src("s4", "orig-old", "file:old.md:1", "KNOB value=OLD",
+                sha_file(root / "old.md"), freshness="stale", authority="secondary"),
         ],
         "claims": [{"claim_id": "c1", "material": True, "support_refs": ["s1", "s2", "s3"],
                     "contrary_refs": ["s4"], "contrary_disposition": "RESOLVED_SUPERSEDED",
                     "challenge": {"ran": True, "outcome": "RESISTED", "query": "counter"}}],
-        "coverage": cov_hit(), "findings": [{"id": "legal", "locator": "file:a#1"}],
+        "coverage": coverage,
+        "findings": [{"id": "legal", "locator": "file:doc-a.md:1"}],
     }
-    if h is not None:
-        attach_challenge_receipts(h, case, "evidence")
-    return case
+    source_roots = [root, FIX["k"] / "roots9"]
+    attach_real_challenge_receipts(h, case, "evidence", "counter", source_roots)
+    return case, source_roots
 
 
 def wait_cli(h, sd, pred, timeout=15):
@@ -302,8 +433,21 @@ def c02p(h):
                for row in deps["dependencies"]), "dependency inventory fields")
     p2, reg = h.cli("specialists", "specialists")
     expect(p2.returncode == 0 and reg["registry"]["providers"], "host/tool registry")
+    subject = tree_digest(PRODUCT)
+    native = _validate_native_e2e_receipt(
+        os.environ.get("CKRS_NATIVE_E2E_RECEIPT"), subject, ver["version"])
+    research = native["skills"]["research"]
+    expect(research.get("status") == "PASS"
+           and research.get("executed_from_installed_plugin") is True
+           and research.get("session_id") and research.get("trace_sha256")
+           and research.get("artifact_sha256"),
+           "CKRS-02-P requires real installed-host research trace")
     return {"version": ver["version"], "entries": ver["entries"],
-            "dependency_rows": len(deps["dependencies"]), "providers": len(reg["registry"]["providers"])}
+            "dependency_rows": len(deps["dependencies"]),
+            "providers": len(reg["registry"]["providers"]),
+            "host_loader_research_session_id": research["session_id"],
+            "host_loader_research_trace_sha256": research["trace_sha256"],
+            "host_loader_research_artifact_sha256": research["artifact_sha256"]}
 
 
 def c02n(h):
@@ -323,7 +467,32 @@ def c03p(h):
     br = b["brief"]
     expect(p.returncode == 0 and br["language"] == "zh-Hant" and br["depth"] == "multi_lane"
            and len(br["subquestions"]) >= 2, "Chinese complex brief")
-    return {"language": br["language"], "depth": br["depth"], "subquestions": len(br["subquestions"])}
+    plan_root = h.dir("c03-plan")
+    (plan_root / "a.md").write_text(
+        "ALPHA-7419 第一路來源：架構選型需核對可回復性。\n", encoding="utf-8")
+    (plan_root / "b.md").write_text(
+        "BETA-7419 第二路來源：RCA 與實驗設計需保留反證。\n", encoding="utf-8")
+    plan = h.jwrite("c03-plan/plan.json", {"tasks": [
+        {"query": "ALPHA-7419", "source": "a.md"},
+        {"query": "BETA-7419", "source": "b.md"},
+    ]})
+    state_dir = h.dir("c03-run")
+    p2, run = h.cli("run", "research-start", "--state-dir", state_dir,
+                    "--plan", plan, "--foreground", timeout=60)
+    p3, st = h.cli("status", "research-status", "--state-dir", state_dir)
+    expect(p2.returncode == 0 and run.get("status") == "COMPLETED"
+           and p3.returncode == 0
+           and st.get("observed_status") == "COMPLETED"
+           and st.get("completed_count") == 2
+           and st.get("artifacts_verified") is True
+           and st.get("business_completion_verified") is True,
+           "Chinese brief must complete actual split research")
+    return {"language": br["language"], "depth": br["depth"],
+            "subquestions": len(br["subquestions"]),
+            "research_status": st["observed_status"],
+            "completed_tasks": st["completed_count"],
+            "artifacts_verified": st["artifacts_verified"],
+            "business_completion_verified": st["business_completion_verified"]}
 
 
 def c03n(h):
@@ -474,30 +643,32 @@ def c07n(h):
 
 def c08p(h):
     out = h.dir("pdf")
-    p, b = h.cli("pdf", "parse", "--path", FIX["p"] / "pdf" / "multi_page_table.pdf", "--out", out)
+    p, b = h.cli("pdf", "parse-mature", "--path", FIX["p"] / "pdf" / "multi_page_table.pdf", "--out", out)
     d = b["document"]
     cells = [c for t in d["tables"] for c in t["cells"]]
     expect(d["parse_status"] == "COMPLETE" and any(c["locator"] == "pdf:page=2:table=1:row=2:col=2"
                                                    and c["text"] == "ROW2_COL2_2279" for c in cells), "PDF cell")
     expect(any("SCAN-4821-ZEBRA" in pg["text"] and pg.get("ocr", {}).get("engine") == "Windows.Media.Ocr"
                for pg in d["pages"]), "OCR page")
-    p, docx = h.cli("docx", "parse", "--path", FIX["p"] / "office" / "sample.docx")
+    p, docx = h.cli("docx", "parse-mature", "--path", FIX["p"] / "office" / "sample.docx")
     dcells = [c for t in docx["document"]["tables"] for c in t["cells"]]
     expect(any(c["locator"] == "docx:table=1:row=2:col=2" and c["text"] == "DOCX-CELL-8820" for c in dcells), "DOCX cell")
-    p, xlsx = h.cli("xlsx", "parse", "--path", FIX["p"] / "office" / "sample.xlsx")
+    p, xlsx = h.cli("xlsx", "parse-mature", "--path", FIX["p"] / "office" / "sample.xlsx")
     expect(any(b["locator"] == "xlsx:sheet=Data!B2" and b["text"] == "XLSX-CELL-6403"
                for b in xlsx["document"]["blocks"]), "XLSX cell")
     subject = tree_digest(PRODUCT)
     version = json.loads((PRODUCT / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))["version"]
     receipt = _validate_mature_parser_receipt(
-        os.environ.get("CKRS_DOCLING_RECEIPT"), subject, version)
+        os.environ.get("CKRS_DOCLING_RECEIPT")
+        or os.environ.get("CKRS_MATURE_PARSER_RECEIPT"), subject, version)
     return {"pdf_pages": len(d["pages"]), "pdf_cell": "pdf:page=2:table=1:row=2:col=2",
             "ocr": "SCAN-4821-ZEBRA", "docx_cell": "DOCX-CELL-8820",
             "xlsx_cell": "XLSX-CELL-6403",
             "mature_parser_receipt": True,
             "parser": receipt.get("parser"),
             "parser_version": receipt.get("parser_version"),
-            "basic_parser_is_fallback_only": True}
+            "basic_parser_is_fallback_only": True,
+            "mature_libraries": d.get("parser", {}).get("libraries")}
 
 
 def c08n(h):
@@ -532,13 +703,28 @@ def c09p(h):
         tops[case["kind"]] = r["results"][0]["path"]
     subject = tree_digest(PRODUCT)
     version = json.loads((PRODUCT / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))["version"]
-    receipt = _validate_qmd_receipt(
-        os.environ.get("CKRS_QMD_RECEIPT"), subject, version)
+    receipt_path = os.environ.get("CKRS_QMD_RECEIPT")
+    receipt = _validate_qmd_receipt(receipt_path, subject, version)
+    p, q = h.cli(
+        "qmd-zh", "qmd-search", "--work-dir", receipt["work_dir"],
+        "--config-dir", receipt["config_dir"], "--cache-dir", receipt["cache_dir"],
+        "--collection", receipt["allowed_collection"],
+        "--query", receipt["holdout_query_zh"], "--mode", "query", "--limit", "3",
+        env={"CKRS_QMD_BIN": receipt["qmd_bin"], "CKRS_QMD_NODE": receipt["qmd_node"]},
+        timeout=120)
+    expect(p.returncode == 0 and q["status"] == "HIT"
+           and q["engine"] == "qmd" and q["qmd_version"] == receipt["qmd_version"]
+           and q["results"][0]["file"] == receipt["expected_zh_top"]
+           and q["acl_scope_filter_verified"] is True,
+           f"QMD wired zh semantic holdout: {q}")
     return {
         "qmd_receipt": True,
         "qmd_version": receipt.get("qmd_version"),
         "commit": receipt.get("commit"),
         "semantic_holdouts": True,
+        "wired_query_top": q["results"][0]["file"],
+        "wired_query_scores": [x["score"] for x in q["results"]],
+        "acl_scope_filter_verified": q["acl_scope_filter_verified"],
         "local_lexical_fallback_contract_only": tops,
     }
 
@@ -597,9 +783,13 @@ def c10n(h):
 
 
 def c11p(h):
-    inp = h.jwrite("case.json", evidence_case(h))
+    ev_case, source_roots = evidence_case(h)
+    inp = h.jwrite("case.json", ev_case)
     out = h.dir("out")
-    p, b = h.cli("ev", "evidence-verify", "--input", inp, "--out", out)
+    args = ["evidence-verify", "--input", inp, "--out", out]
+    for root in source_roots:
+        args += ["--source-root", root]
+    p, b = h.cli("ev", *args)
     r = b["result"]
     c = r["claims"][0]
     expect(r["source_denominator"]["independent_origin_count"] == 3
@@ -608,18 +798,31 @@ def c11p(h):
            and c["duplicate_support_records"] == 1, "two independent supports")
     expect(all(k in r for k in ("query_ledger", "snapshot_ledger", "disposition_ledger",
                                 "cross_reference_ledger", "tri_source_coverage_receipt")), "ledgers")
+    expect(r["query_ledger"]["queries"]
+           and all(q.get("query") for q in r["query_ledger"]["queries"])
+           and all(q.get("raw_ref") for q in r["query_ledger"]["queries"])
+           and r["tri_source_coverage_receipt"]["all_required_families_hit"] is True,
+           "real query ledger and three-family coverage")
     for schema in ("evidence", "claim", "cross-reference-ledger", "tri-source-coverage-receipt"):
         expect((PRODUCT / "schemas" / f"{schema}.schema.json").is_file(), "schema")
-    return {"origins": 3, "merged": 1, "claim": c["status"]}
+    return {"origins": 3, "merged": 1, "claim": c["status"],
+            "queries": len(r["query_ledger"]["queries"]),
+            "families_hit": True}
 
 
 def c11n(h):
+    root = h.dir("ev-neg-sources")
+    (root / "a.md").write_text("X value=1\n", encoding="utf-8")
+    (root / "b.md").write_text("X value=1\n", encoding="utf-8")
+    (root / "empty.md").write_text("X value=1\n", encoding="utf-8")
+    (root / "c.md").write_text("X value=2\n", encoding="utf-8")
+    (root / "d.md").write_text("no X\n", encoding="utf-8")
     case = {"scope_id": "neg", "sources": [
-        src("s1", "a", "f:a", "X value=1", "d1"),
-        src("s2", "a", "m:a", "X value=1", "d2", mirror_of="s1"),
-        src("s3", "b", "f:b", "", "d3"),
-        src("s4", "c", "f:c", "X value=2", "d4"),
-        src("s5", "d", "f:d", "no X", "d5", truncated=True)],
+        src("s1", "a", "file:a.md:1", "X value=1", sha_file(root / "a.md")),
+        src("s2", "a", "file:b.md:1", "X value=1", sha_file(root / "b.md"), mirror_of="s1"),
+        src("s3", "b", "file:empty.md:1", "", sha_file(root / "empty.md")),
+        src("s4", "c", "file:c.md:1", "X value=2", sha_file(root / "c.md")),
+        src("s5", "d", "file:d.md:1", "no X", sha_file(root / "d.md"), truncated=True)],
         "claims": [
             {"claim_id": "empty", "material": True, "support_refs": [],
              "challenge": {"query": "counter"}},
@@ -631,9 +834,10 @@ def c11n(h):
              "contrary_refs": ["s4"], "challenge": {"query": "counter"}},
             {"claim_id": "trunc", "material": True, "negative": True,
              "support_refs": ["s5"], "challenge": {"query": "counter"}}],
-        "coverage": cov_hit()}
+        "coverage": cov_hit(root)}
     attach_challenge_receipts(h, case, "neg")
-    p, b = h.cli("neg", "evidence-verify", "--input", h.jwrite("neg.json", case))
+    p, b = h.cli("neg", "evidence-verify", "--input", h.jwrite("neg.json", case),
+                 "--source-root", root)
     cs = {x["claim_id"]: x for x in b["result"]["claims"]}
     expect(all(cs[k]["status"] != "VERIFIED" for k in cs), "no invalid verification")
     expect(cs["mirror"]["reason"] == "SAME_ORIGIN_DUPLICATE" and cs["contrary"]["status"] == "CONFLICTED", "reasons")
@@ -641,7 +845,11 @@ def c11n(h):
 
 
 def c12p(h):
-    p, b = h.cli("ev", "evidence-verify", "--input", h.jwrite("case.json", evidence_case(h)))
+    ev_case, source_roots = evidence_case(h)
+    args = ["evidence-verify", "--input", h.jwrite("case.json", ev_case)]
+    for root in source_roots:
+        args += ["--source-root", root]
+    p, b = h.cli("ev", *args)
     xr = b["result"]["cross_reference_ledger"][0]
     expect(xr["agreement"]["independent_support_count"] == 2
            and xr["disagreement"]["unresolved_contrary"] is False
@@ -652,8 +860,11 @@ def c12p(h):
 
 
 def c12n(h):
-    case = {"scope_id": "n", "sources": [src("s1", "a", "f:a", "X value=1", "d1"),
-                                         src("s2", "b", "", "X value=1", "d2")],
+    root = h.dir("ev-n2-sources")
+    (root / "a.md").write_text("X value=1\n", encoding="utf-8")
+    case = {"scope_id": "n", "sources": [
+        src("s1", "a", "file:a.md:1", "X value=1", sha_file(root / "a.md")),
+        src("s2", "b", "", "X value=1", "d2")],
             "claims": [
                 {"claim_id": "empty", "material": True, "support_refs": [],
                  "challenge": {"query": "counter"}},
@@ -663,9 +874,10 @@ def c12n(h):
                  "challenge": {"query": "counter"}},
                 {"claim_id": "contrary", "material": True, "support_refs": ["s1"],
                  "contrary_refs": ["s2"], "challenge": {"query": "counter"}}],
-            "coverage": cov_hit()}
+        "coverage": cov_hit(root)}
     attach_challenge_receipts(h, case, "n2")
-    p, b = h.cli("n", "evidence-verify", "--input", h.jwrite("n.json", case))
+    p, b = h.cli("n", "evidence-verify", "--input", h.jwrite("n.json", case),
+                 "--source-root", root)
     cs = {c["claim_id"]: c["status"] for c in b["result"]["claims"]}
     expect(all(v != "VERIFIED" for v in cs.values()), "not verified")
     return cs
@@ -676,23 +888,29 @@ def c13p(h):
     (ws / "exp.py").write_text(
         "import json\nprint(json.dumps({'observed': 'PORT=8080'}))\n",
         encoding="utf-8")
+    (ws / "cfg.md").write_text(
+        "line1\nline2\nline3\nconfig default PORT=8080 now\n", encoding="utf-8")
+    cfg_digest = sha_file(ws / "cfg.md")
+    cfg_line = "config default PORT=8080 now"
     case = {"prior_conclusion": "default PORT=80", "challenge_query": "PORT=8080",
-            "sources": [{"id": "s1", "text": "default PORT=8080", "locator": "file:cfg:4"}],
+            "sources": [{"id": "s1", "text": cfg_line, "excerpt": cfg_line,
+                         "locator": "file:cfg.md:4", "digest": cfg_digest}],
             "experiment": {
                 "command": ["python", "exp.py"],
                 "expected_observation": "PORT=8080",
                 "observed": "PREFILLED-IGNORED"}}
     p, b = h.cli("ch", "evidence-challenge", "--input", h.jwrite("ch.json", case),
-                 "--workspace", ws)
+                 "--workspace", ws, "--source-root", ws)
     r = b["result"]
     expect(r["challenge_outcome"] == "COUNTEREXAMPLE_FOUND"
            and r["revised_conclusion"] == "default PORT=8080"
            and r["revision_basis"].startswith("DERIVED_FROM_COUNTEREXAMPLE_LOCATOR"),
            "revised from raw")
-    expect(r["counterexamples"][0]["locator"] == "file:cfg:4"
+    expect(r["counterexamples"][0]["locator"] == "file:cfg.md:4"
            and r["counterexamples"][0]["source_provenance"]["text_sha256"]
            and r["challenge_query_receipt"]["kind"] == "ChallengeQueryExecution"
-           and r["challenge_query_receipt"]["matched_locators"] == ["file:cfg:4"]
+           and r["challenge_query_receipt"]["matched_locators"] == ["file:cfg.md:4"]
+           and r["counterexamples"][0]["source_provenance"]["file_sha256"] == cfg_digest
            and r["experiment"]["status"] == "RUN"
            and r["experiment"]["raw_exit"] == 0
            and r["experiment"]["observed_derived_from"] == "RAW_EXPERIMENT_STDOUT"
@@ -706,14 +924,20 @@ def c13p(h):
 
 
 def c13n(h):
+    root = h.dir("challenge-neg-sources")
+    (root / "cfg.md").write_text("config default PORT=8080 now\n", encoding="utf-8")
+    digest = sha_file(root / "cfg.md")
     base = {"prior_conclusion": "PORT=80", "challenge_query": "PORT=8080",
-            "sources": [{"id": "s1", "text": "PORT=8080", "locator": "f:1"}],
+            "sources": [{"id": "s1", "text": "config default PORT=8080 now",
+                         "excerpt": "config default PORT=8080 now",
+                         "locator": "file:cfg.md:1", "digest": digest}],
             "experiment": {"status": "NOT_RUN"}}
     codes = []
     for label, patch in [
             ("prefill", {"revised_conclusion": "PREFILLED"}),
             ("run", {"experiment": {"status": "RUN", "observed": "PREFILLED"}})]:
-        p, b = h.cli(label, "evidence-challenge", "--input", h.jwrite(f"{label}.json", {**base, **patch}))
+        p, b = h.cli(label, "evidence-challenge", "--input", h.jwrite(f"{label}.json", {**base, **patch}),
+                     "--source-root", root)
         expect(p.returncode != 0, label)
         codes.append(b["error"]["code"])
     expect(codes == ["PREFILLED_CONCLUSION_FORBIDDEN", "EXPERIMENT_RAW_REQUIRED"],
@@ -727,7 +951,8 @@ def c13n(h):
     p, b = h.cli("vote", "evidence-challenge", "--input", h.jwrite("vote.json", {
         **base, "worker_results": [{"worker": "a", "value": "A"},
                                    {"worker": "b", "value": "A"},
-                                   {"worker": "c", "value": "B"}]}))
+                                   {"worker": "c", "value": "B"}]}),
+                 "--source-root", root)
     r = b["result"]
     expect(r["experiment"]["status"] == "NOT_RUN" and r["experiment"]["claim_passed"] is False, "experiment not run")
     expect(r["worker_dispute"]["status"] == "RESEARCH_DISPUTE_OPEN"
@@ -737,7 +962,11 @@ def c13n(h):
 
 
 def c14p(h):
-    p, b = h.cli("ev", "evidence-verify", "--input", h.jwrite("p.json", evidence_case(h)))
+    ev_case, source_roots = evidence_case(h)
+    args = ["evidence-verify", "--input", h.jwrite("p.json", ev_case)]
+    for root in source_roots:
+        args += ["--source-root", root]
+    p, b = h.cli("ev", *args)
     r = b["result"]
     rec = r["tri_source_coverage_receipt"]
     expect(r["research_status"] == "COMPLETE" and rec["all_required_families_hit"] is True
@@ -748,12 +977,21 @@ def c14p(h):
 
 
 def c14n(h):
+    root = h.dir("c14n-sources")
+    (root / "legal.md").write_text("LEGAL-7419 current\n", encoding="utf-8")
+    (root / "coverage-legal.json").write_text(
+        '{"kind":"QueryLedger","query":"LEGAL-7419",'
+        '"coverage":[{"family":"knowledge","outcome":"HIT"}]}\n',
+        encoding="utf-8")
     case = {"scope_id": "cov", "coverage": [
-        {"family": "knowledge", "attempted": True, "outcome": "HIT", "count": 1, "locators": ["k"]},
+        {"family": "knowledge", "attempted": True, "outcome": "HIT", "count": 1,
+         "query": "LEGAL-7419", "locators": ["file:legal.md:1"],
+         "raw_ref": "file:coverage-legal.json"},
         {"family": "memory", "attempted": True, "outcome": "ERROR", "count": 0},
         {"family": "web", "attempted": False, "outcome": "SKIPPED", "count": 0}],
         "findings": [{"id": "legal", "locator": "k"}]}
-    p, b = h.cli("n", "evidence-verify", "--input", h.jwrite("n.json", case))
+    p, b = h.cli("n", "evidence-verify", "--input", h.jwrite("n.json", case),
+                 "--source-root", root)
     r = b["result"]
     rec = r["tri_source_coverage_receipt"]
     expect(r["research_status"] == "LIMITED" and r["legal_results_preserved"], "limited keeps legal")
@@ -843,20 +1081,35 @@ def _rlmpaths(h):
 
 
 def c16p(h):
-    corpus = _rlmpaths(h)
-    oracle = json.loads((FIX["r"] / "rlm" / "oracle.json").read_text(encoding="utf-8"))
-    p, b = h.cli("rlm", "rlm", "--corpus", corpus, "--query", oracle["query"],
-                 "--out", h.dir("rlm"), "--token-cap", "100000", "--max-depth", "6")
-    expect(p.returncode == 0, f"qualified real RLM provider required: {b.get('error')}")
+    receipt_path = os.environ.get("CKRS_NATIVE_RLM_RECEIPT")
+    expect(bool(receipt_path), "HOST_UNVERIFIED:NATIVE_RLM_RECEIPT_MISSING")
+    rr = json.loads(Path(receipt_path).read_text(encoding="utf-8"))
+    expect(rr.get("kind") == "NativeRLMReceipt"
+           and rr.get("product_subject_digest") == tree_digest(PRODUCT),
+           "native RLM receipt missing/stale subject")
+    cap = int((rr.get("usage") or {}).get("cap_tokens") or 0)
+    p, b = h.cli("rlm", "rlm", "--corpus", rr["corpus_dir"],
+                 "--query", rr["query"], "--native-receipt", receipt_path,
+                 "--out", h.dir("rlm"), "--token-cap", cap, "--max-depth", "4")
+    expect(p.returncode == 0, f"qualified Native RLM receipt required: {b.get('error')}")
     expect(b.get("qualified") is True and b.get("rlm_qualified") is True
-           and int(b.get("model_calls") or 0) > 0
-           and b.get("provider_receipt")
-           and b["answer"] == oracle["expected_answer"] and b["trace_is_recursive"]
-           and b["max_depth_reached"] >= 2 and b["sandbox"]["os_command_allowed"] is False
-           and b["token_used"] <= 100000, "qualified model RLM recursive oracle")
+           and b.get("provider") == "native_host_model_recursion"
+           and int(b.get("model_calls") or 0) >= 3
+           and b.get("provider_receipt", {}).get("usage_verified") is True
+           and b["answer"] == rr["answer"] and b["trace_is_recursive"]
+           and b["max_depth_reached"] >= 2
+           and b["sandbox"]["host_native_subagent_sessions"] is True
+           and b["sandbox"]["os_command_allowed"] is False
+           and b["sandbox"]["canonical_parallel_writers"] == 0
+           and b["token_used"] <= cap == b["token_cap"]
+           and b["token_usage_basis"] == "HOST_SESSION_ROLLOUT_TOKEN_USAGE",
+           "qualified Native model RLM recursive semantic holdout")
     return {"answer": b["answer"], "depth": b["max_depth_reached"],
             "subcalls": b["subcalls"], "trace_recursive": b["trace_is_recursive"],
-            "qualified": b["qualified"], "model_calls": b["model_calls"]}
+            "qualified": b["qualified"], "model_calls": b["model_calls"],
+            "token_used": b["token_used"], "token_cap": b["token_cap"],
+            "usage_basis": b["token_usage_basis"],
+            "provider_receipt": b["provider_receipt"]}
 
 
 def c16n(h):
@@ -995,15 +1248,47 @@ def c18p(h):
     expect(repo["result"]["status"] == "HIT" and papers["result"]["status"] == "HIT"
            and api["result"]["status"] == "HIT" and recent["result"]["status"] == "HIT"
            and deep["result"]["status"] == "COMPLETE"
-           and deep["result"]["ok"] is True
+           and deep["ok"] is True
            and all(b["status"] == "HIT" for b in deep["result"]["branches"].values())
            and len(deep["result"]["coverage"]) == 3, "all specialist use cases complete")
     expect(recent["result"]["all_items_in_window"] is True, "date window")
+    subject = tree_digest(PRODUCT)
+    version = json.loads((PRODUCT / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))["version"]
+    hyper = _validate_hyperresearch_receipt(
+        os.environ.get("CKRS_HYPERRESEARCH_RECEIPT"), subject, version)
+    aris = _validate_aris_receipt(
+        os.environ.get("CKRS_ARIS_RECEIPT"), subject, version)
+    fulltext = _validate_paper_fulltext_qa_receipt(
+        os.environ.get("CKRS_PAPER_FULLTEXT_QA_RECEIPT"), subject, version)
+    versioned_docs = _validate_versioned_docs_receipt(
+        os.environ.get("CKRS_VERSIONED_DOCS_RECEIPT"), subject, version)
+    deep_synth = _validate_deep_synthesis_receipt(
+        os.environ.get("CKRS_DEEP_SYNTHESIS_RECEIPT"), subject, version)
     return {"repo": repo["result"]["items"][0].get("title"),
             "paper": papers["result"]["items"][0].get("title"),
             "api_version": api["result"]["latest_version"],
             "recent_window": recent["result"]["window"],
-            "deep_status": deep["result"]["status"]}
+            "deep_status": deep["result"]["status"],
+            "hyperresearch_scoped_receipt": True,
+            "hyperresearch_version": hyper.get("hyperresearch_version"),
+            "hyperresearch_run_tag": hyper.get("run_tag"),
+            "aris_selected_methods_receipt": True,
+            "aris_commit": aris.get("commit"),
+            "aris_methods": aris.get("selected_methods"),
+            "paper_fulltext_qa": {
+                "paper_id": fulltext.get("paper_id"),
+                "title": fulltext.get("title"),
+                "word_count": (fulltext.get("full_text") or {}).get("word_count"),
+                "transport_method": (fulltext.get("transport") or {}).get("method"),
+            },
+            "versioned_api_docs": {
+                "source_url": versioned_docs.get("source_url"),
+                "document_version": versioned_docs.get("document_version"),
+            },
+            "deep_native_synthesis": {
+                "sources": [s.get("id") for s in deep_synth.get("sources") or []],
+                "answer_agent_id": deep_synth.get("answer_agent_id"),
+            }}
 
 
 def c18n(h):
@@ -1124,7 +1409,12 @@ def c20n(h):
 
 def c21p(h):
     vault = h.dir("vault")
-    ev = h.jwrite("ev.json", {"locator": "file:research#1", "valid_until": "2099-01-01"})
+    evidence_dir = h.dir("vault-evidence")
+    research = evidence_dir / "research.md"
+    research.write_text("OLD-CONCLUSION original evidence\n", encoding="utf-8")
+    ev = h.jwrite("vault-evidence/ev.json", {
+        "locator": "file:research.md:1", "sha256": sha_file(research),
+        "excerpt": "OLD-CONCLUSION", "valid_until": "2099-01-01"})
     p, w = h.cli("write", "vault-write", "--vault-dir", vault, "--owner", "alice",
                  "--note-id", "n1", "--title", "T", "--content", "OLD-CONCLUSION",
                  "--evidence", ev, "--session", "s1")
@@ -1132,8 +1422,13 @@ def c21p(h):
     p, rd = h.cli("read1", "vault-read", "--vault-dir", vault, "--owner", "alice",
                   "--note-id", "n1", "--session", "s2")
     expect(rd["verified_memory"] is True and rd["fresh"] is True
+           and rd.get("evidence_resolved") is True
            and rd["note"]["content"] == "OLD-CONCLUSION" and rd["note"]["created_at"], "new session read")
-    ev2 = h.jwrite("ev2.json", {"locator": "file:research#2", "valid_until": "2099-01-01"})
+    research2 = evidence_dir / "research2.md"
+    research2.write_text("NEW-CONCLUSION conflicting evidence\n", encoding="utf-8")
+    ev2 = h.jwrite("vault-evidence/ev2.json", {
+        "locator": "file:research2.md:1", "sha256": sha_file(research2),
+        "excerpt": "NEW-CONCLUSION", "valid_until": "2099-01-01"})
     p, rv = h.cli("revise", "vault-revise", "--vault-dir", vault, "--owner", "alice",
                   "--note-id", "n1", "--content", "NEW-CONCLUSION", "--evidence", ev2,
                   "--reason", "new conflicting data")
@@ -1149,7 +1444,12 @@ def c21p(h):
 
 def c21n(h):
     vault = h.dir("vault")
-    ev = h.jwrite("ev.json", {"locator": "file:x#1", "valid_until": "2099-01-01"})
+    evidence_dir = h.dir("vault-n-evidence")
+    current = evidence_dir / "research.md"
+    current.write_text("SECRET-CAND current evidence\n", encoding="utf-8")
+    ev = h.jwrite("vault-n-evidence/ev.json", {
+        "locator": "file:research.md:1", "sha256": sha_file(current),
+        "excerpt": "SECRET-CAND", "valid_until": "2099-01-01"})
     h.cli("write", "vault-write", "--vault-dir", vault, "--owner", "alice",
           "--note-id", "n1", "--title", "T", "--content", "SECRET-CAND", "--evidence", ev)
     p, x = h.cli("cross", "vault-read", "--vault-dir", vault, "--owner", "bob", "--note-id", "n1")
@@ -1157,31 +1457,93 @@ def c21n(h):
            and "SECRET-CAND" not in json.dumps(x), "cross user no evidence")
     p, miss = h.cli("missing", "vault-read", "--vault-dir", vault, "--owner", "alice", "--note-id", "none")
     expect(p.returncode != 0 and miss["error"]["code"] == "NO_STORE_EVIDENCE", "no store")
-    stale_ev = h.jwrite("stale.json", {"locator": "file:old#1", "valid_until": "2020-01-01"})
+    old = evidence_dir / "old.md"
+    old.write_text("EXPIRED old evidence\n", encoding="utf-8")
+    stale_ev = h.jwrite("vault-n-evidence/stale.json", {
+        "locator": "file:old.md:1", "sha256": sha_file(old),
+        "excerpt": "EXPIRED", "valid_until": "2020-01-01"})
     h.cli("write-stale", "vault-write", "--vault-dir", vault, "--owner", "alice",
           "--note-id", "stale", "--title", "old", "--content", "EXPIRED", "--evidence", stale_ev)
     p, st = h.cli("stale", "vault-read", "--vault-dir", vault, "--owner", "alice", "--note-id", "stale")
     expect(st["freshness_status"] == "STALE" and st["verified_memory"] is False
+           and st["evidence_resolved"] is True
            and st["store_evidence_present"] is True, "stale not verified memory")
     return {"cross_user": "NO_STORE_EVIDENCE", "missing": "NO_STORE_EVIDENCE",
             "stale": st["freshness_status"], "verified_memory": st["verified_memory"]}
 
 
 def c22p(h):
-    case = {"subject": "ckrs-skill", "issue": "real failure", "evidence": [{"locator": "f:fail:12"}],
+    evidence_dir = h.dir("proposal-evidence")
+    repro = evidence_dir / "repro_failure.py"
+    repro.write_text(
+        "value = -1\n"
+        "assert value > 0, 'negative limit accepted: FAILURE-22'\n",
+        encoding="utf-8")
+    p_fail = h.py("failure-repro", [sys.executable, "-B", str(repro)],
+                  cwd=evidence_dir)
+    expect(p_fail.returncode != 0, "failure reproduction must actually fail")
+    stderr_path = h.case_dir / "01-failure-repro.stderr.txt"
+    stderr_lines = stderr_path.read_text(
+        encoding="utf-8", errors="replace").splitlines()
+    excerpt = next((line.strip() for line in reversed(stderr_lines)
+                    if line.strip()), "")
+    line_no = next(i for i, line in enumerate(stderr_lines, 1)
+                   if line.strip() == excerpt)
+    expect("FAILURE-22" in excerpt, "actual failing assertion evidence missing")
+    evidence = [{
+        "kind": "executed_failure_repro",
+        "command": [sys.executable, "-B", str(repro)],
+        "exit_code": p_fail.returncode,
+        "locator": f"file:01-failure-repro.stderr.txt:{line_no}",
+        "artifact_path": str(stderr_path),
+        "sha256": sha_file(stderr_path),
+        "excerpt": excerpt,
+    }]
+    compare = evidence_dir / "compare_methods.py"
+    compare.write_text(
+        "import json, sys\n"
+        "method = sys.argv[1]\n"
+        "score = 0.5 if method == 'A' else 1.0 if method == 'B' else None\n"
+        "if score is None: raise SystemExit(2)\n"
+        "print(json.dumps({'method': method, 'score': score, "
+        "'resources': {'processes': 1, 'timeout_seconds': 10, "
+        "'input_items': 3}}))\n",
+        encoding="utf-8")
+    p_a = h.py("method-A", [sys.executable, "-B", str(compare), "A"],
+               cwd=evidence_dir)
+    p_b = h.py("method-B", [sys.executable, "-B", str(compare), "B"],
+               cwd=evidence_dir)
+    expect(p_a.returncode == 0 and p_b.returncode == 0,
+           "same-resource method comparison must execute")
+    a_artifact = h.case_dir / "02-method-A.stdout.txt"
+    b_artifact = h.case_dir / "03-method-B.stdout.txt"
+    resources = {"processes": 1, "timeout_seconds": 10, "input_items": 3}
+    resource_comparison = {
+        "same_resources": True, "resources": resources,
+        "methods": [
+            {"name": "A", "artifact_path": str(a_artifact),
+             "sha256": sha_file(a_artifact)},
+            {"name": "B", "artifact_path": str(b_artifact),
+             "sha256": sha_file(b_artifact)},
+        ],
+    }
+    case = {"subject": "ckrs-skill", "issue": "real failure", "evidence": evidence,
             "small_delta": "one check", "affected_requirements": ["REQ-CKRS-13"],
             "affected_tests": ["CKRS-13-N"], "rollback": "revert one commit",
             "auto_apply": True, "auto_skill_change": True, "approved": False,
-            "resource_comparison": {"same_resources": True,
-                                    "methods": [{"name": "A", "score": 0.5}, {"name": "B", "score": 0.8}]}}
+            "resource_comparison": resource_comparison}
     p, b = h.cli("prop", "proposal-create", "--input", h.jwrite("p.json", case))
     r = b["result"]
     expect(r["status"] == "CANDIDATE_PROPOSAL_NOT_ADOPTED" and r["applied"] is False
            and r["refusal"]["code"] == "PROPOSAL_ONLY_NEEDS_APPROVAL"
            and r["resource_comparison_status"] == "COMPARABLE_FIXED_RESOURCES"
+           and len(r.get("resource_comparison", {}).get("validated_methods") or []) == 2
            and r["evidence"] and r["affected_tests"] and r["rollback"], "proposal boundary")
     return {"status": r["status"], "refusal": r["refusal"]["code"],
-            "comparison": r["resource_comparison_status"]}
+            "comparison": r["resource_comparison_status"],
+            "failure_exit": p_fail.returncode,
+            "validated_methods": [m["name"] for m in
+                                  r["resource_comparison"]["validated_methods"]]}
 
 
 def c22n(h):
@@ -1260,10 +1622,26 @@ def c25p(h):
     p, b = h.cli("coex", "coexistence-check", "--ckrs-root", PRODUCT,
                  "--plugin-root", FIX["i"] / "other-plugin", "--out", h.dir("coex"))
     r = b["result"]
-    expect(r["status"] == "COEXIST_OK" and r["active_primary_workflows"] == 1
-           and r["plugin_files_unchanged"] is True and r["unrelated_workflow_ok"] is True, "coexist clean")
-    return {"status": r["status"], "plugins": len(r["plugins"]),
-            "primary_workflows": r["active_primary_workflows"]}
+    expect(r["status"] == "FIXTURE_CONCORDANCE_ONLY_NOT_HOST_VERIFIED"
+           and r["host_session_verified"] is False
+           and r["plugin_files_unchanged"] is True
+           and r["fixture_standalone_smoke_ok"] is True
+           and r["active_primary_workflows"] == 0
+           and r["rca_delegations"] == 0
+           and r["result_handoff"] is False,
+           "coexistence fixture honestly separated from host session")
+    subject = tree_digest(PRODUCT)
+    version = json.loads((PRODUCT / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))["version"]
+    receipt = _validate_coexistence_receipt(
+        os.environ.get("CKRS_COEXISTENCE_RECEIPT"), subject, version)
+    return {"fixture_concordance_only": True, "plugins": len(r["plugins"]),
+            "host_coexistence_receipt": True,
+            "primary_workflows": receipt["primary_workflows"],
+            "rca_delegations": receipt["rca_delegations"],
+            "result_handoff": True,
+            "shared_tools": receipt.get("shared_tools"),
+            "independent_project_completed": receipt["independent_project"]["completed"],
+            "both_plugins_enabled": True}
 
 
 def c25n(h):
@@ -1281,11 +1659,15 @@ def c25n(h):
     r = b["result"]
     types = {c["type"] for c in r["conflicts"]}
     expect(r["status"] == "CONFLICT_DETECTED" and "DUPLICATE_SKILL_NAME" in types
-           and "GLOBAL_HOOK_CONFLICT" in types and r["unrelated_workflow_ok"] is True
+           and "GLOBAL_HOOK_CONFLICT" in types
+           and r["fixture_standalone_smoke_ok"] is True
            and r["plugin_files_unchanged"] is True, "conflict isolate")
     after = {x.relative_to(root).as_posix(): x.read_bytes() for x in root.rglob("*") if x.is_file()}
     expect(before == after, "no other plugin mutation")
-    return {"status": r["status"], "conflicts": sorted(types), "plugin_files_unchanged": True}
+    return {"status": r["status"], "conflicts": sorted(types),
+            "plugin_files_unchanged": True,
+            "fixture_smoke_ok": True,
+            "host_session_verified": False}
 
 
 def _codex(h, label, args, home):
@@ -1300,6 +1682,336 @@ def _codex(h, label, args, home):
 def _cache_map(root: Path):
     return {p.relative_to(root).as_posix(): sha_file(p) for p in root.rglob("*")
             if p.is_file() and "__pycache__" not in p.parts}
+
+
+def _validate_aris_receipt(path_value: str | None, subject: str,
+                           version: str) -> dict:
+    expect(bool(path_value), "HOST_UNVERIFIED:ARIS_SELECTED_RECEIPT_MISSING")
+    p = Path(path_value).resolve()
+    expect(p.is_file(), f"ARIS receipt missing: {p}")
+    r = json.loads(p.read_text(encoding="utf-8"))
+    expect(r.get("kind") == "ARISSelectedMethodsReceipt"
+           and r.get("host") == HOST
+           and r.get("subject_digest") == subject
+           and r.get("version") == version
+           and r.get("commit") == "299cd76633f66657487f617c25f86e55ed89b50a"
+           and r.get("license") == "MIT"
+           and set(r.get("selected_methods") or []) == {
+               "citation-audit", "experiment-audit", "paper-claim-audit"}
+           and r.get("permissions_minimized") is True
+           and r.get("whole_runtime_installed") is False
+           and r.get("global_hooks_installed") is False
+           and r.get("mcp_installed") is False,
+           "ARIS selected methods receipt incomplete")
+    adapted = (PRODUCT / str(r.get("adapted_copy") or "")).resolve()
+    try:
+        adapted.relative_to(PRODUCT.resolve())
+    except ValueError:
+        raise AssertionError("ARIS adapted path escape")
+    expect(adapted.is_file() and sha_file(adapted) == r.get("adapted_sha256"),
+           "ARIS adapted copy missing/tampered")
+    tr = r.get("trace") or {}
+    tp = Path(str(tr.get("path") or ""))
+    expect(tp.is_file() and sha_file(tp) == tr.get("sha256"),
+           "ARIS trace missing/tampered")
+    text = tp.read_text(encoding="utf-8", errors="replace")
+    expect("citation-audit" in text and "experiment-audit" in text
+           and "paper-claim-audit" in text and r.get("commit") in text,
+           "ARIS trace lacks selected method provenance")
+    return r
+
+
+def _file_with_sha(path_value, digest, label):
+    p = Path(str(path_value or ""))
+    expect(p.is_file() and sha_file(p) == digest, f"{label} missing/tampered")
+    return p
+
+
+def _validate_coexistence_receipt(path_value: str | None, subject: str,
+                                  version: str) -> dict:
+    expect(bool(path_value),
+           "HOST_UNVERIFIED:COEXISTENCE_RECEIPT_MISSING")
+    p = Path(path_value).resolve()
+    expect(p.is_file(), f"coexistence receipt missing: {p}")
+    r = json.loads(p.read_text(encoding="utf-8"))
+    expect(r.get("kind") == "CKRSCoexistenceReceipt"
+           and r.get("host") == HOST
+           and r.get("subject_digest") == subject
+           and r.get("version") == version
+           and r.get("fresh_session") is True
+           and r.get("session_id")
+           and r.get("canonical_parallel_writers") == 0,
+           "coexistence receipt identity invalid")
+    plugins = r.get("plugins") or {}
+    expect(plugins.get("ckrs", {}).get("id") == "ckrs@ckrs-local"
+           and plugins["ckrs"].get("enabled") is True
+           and plugins["ckrs"].get("version") == version
+           and plugins.get("pa_ases", {}).get("id") == "pa-ases-fde-stack@pa-ases-local"
+           and plugins["pa_ases"].get("enabled") is True
+           and plugins["pa_ases"].get("version") == "0.1.0",
+           "coexistence must have both CKRS and PA-ASES enabled")
+    pl = r.get("plugin_list_readback") or {}
+    pl_path = _file_with_sha(pl.get("path"), pl.get("sha256"),
+                             "plugin list readback")
+    pl_text = pl_path.read_text(encoding="utf-8", errors="replace")
+    expect("ckrs@ckrs-local" in pl_text
+           and "pa-ases-fde-stack@pa-ases-local" in pl_text,
+           "plugin list readback lacks both enabled plugins")
+    expect(r.get("primary_workflows") == 1
+           and r.get("rca_delegations") == 1
+           and r.get("result_handoff_verified") is True
+           and r.get("shared_tools_reusable") is True
+           and r.get("unrelated_workflow_ok") is True,
+           "coexistence counts/handoff controls invalid")
+    primary = r.get("primary_workflow") or {}
+    expect(primary.get("owner") == "ckrs"
+           and primary.get("skill") == "ckrs:research"
+           and primary.get("status") == "COMPLETE"
+           and primary.get("agent_id"),
+           "primary CKRS workflow missing")
+    _file_with_sha(primary.get("trace_path"), primary.get("trace_sha256"),
+                   "primary workflow trace")
+    _file_with_sha(primary.get("result_path"), primary.get("result_sha256"),
+                   "primary workflow result")
+    rca = r.get("rca_delegation") or {}
+    expect(rca.get("delegated_by") == "primary_ckrs_worker"
+           and rca.get("delegate_agent_id")
+           and rca.get("method") == "technical-investigation"
+           and rca.get("status") == "COMPLETE"
+           and rca.get("root_cause_status") in (
+               "CONFIRMED_BY_DIFFERENTIAL_EXPERIMENT", "UNVERIFIED"),
+           "RCA delegation receipt invalid")
+    _file_with_sha(rca.get("trace_path"), rca.get("trace_sha256"),
+                   "RCA delegate trace")
+    _file_with_sha(rca.get("result_path"), rca.get("result_sha256"),
+                   "RCA delegate result")
+    handoff = r.get("result_handoff") or {}
+    hp = _file_with_sha(handoff.get("path"), handoff.get("sha256"),
+                        "result handoff")
+    htext = hp.read_text(encoding="utf-8", errors="replace")
+    expect(handoff.get("from") == primary.get("agent_id")
+           and handoff.get("to") == "Main"
+           and handoff.get("accepted") is True
+           and (rca.get("delegate_agent_id") in hp.as_posix()
+                or rca.get("result_path") in htext),
+           "result handoff not bound to delegate/result")
+    tools = r.get("shared_tools") or []
+    expect(len(tools) >= 2
+           and all(isinstance(t, dict) and t.get("reusable") is True
+                   and t.get("invoked_in_session") is True
+                   and t.get("name") for t in tools),
+           "shared tool reuse evidence incomplete")
+    indep = r.get("independent_project") or {}
+    expect(indep.get("completed") is True
+           and indep.get("original_unchanged") is True
+           and indep.get("path"),
+           "independent project workflow incomplete")
+    _file_with_sha(indep.get("result_path"), indep.get("result_sha256"),
+                   "independent project result")
+    tr = r.get("trace") or {}
+    tp = _file_with_sha(tr.get("path"), tr.get("sha256"),
+                        "coexistence session trace")
+    ttext = tp.read_text(encoding="utf-8", errors="replace")
+    for needle in ("ckrs@ckrs-local", "pa-ases-fde-stack@pa-ases-local",
+                   str(primary.get("agent_id")), str(rca.get("delegate_agent_id")),
+                   "result_handoff"):
+        expect(needle in ttext,
+               f"coexistence trace lacks bound marker: {needle}")
+    return r
+
+
+def _validate_hyperresearch_receipt(path_value: str | None, subject: str,
+                                    version: str) -> dict:
+    expect(bool(path_value), "HOST_UNVERIFIED:HYPERRESEARCH_RECEIPT_MISSING")
+    p = Path(path_value).resolve()
+    expect(p.is_file(), f"hyperresearch receipt missing: {p}")
+    r = json.loads(p.read_text(encoding="utf-8"))
+    expect(r.get("kind") == "HyperresearchScopedReceipt"
+           and r.get("host") == HOST
+           and r.get("subject_digest") == subject
+           and r.get("version") == version
+           and r.get("hyperresearch_version") == "0.13.3"
+           and r.get("commit") == "30d5231bfa1802b1723e4b93b3baf2a9e5e1b5a3"
+           and r.get("license") == "MIT"
+           and r.get("no_global_hooks") is True
+           and r.get("hook_scoped_to_isolated_root") is True
+           and r.get("main_home_unchanged") is True
+           and r.get("vault_initialized") is True
+           and r.get("run_init_and_resume_verified") is True
+           and r.get("uninstall_clean") is True,
+           "Hyperresearch scoped receipt incomplete")
+    tr = r.get("trace") or {}
+    tp = Path(str(tr.get("path") or ""))
+    expect(tp.is_file() and sha_file(tp) == tr.get("sha256"),
+           "Hyperresearch trace missing/tampered")
+    text = tp.read_text(encoding="utf-8", errors="replace")
+    expect("resume at step 1" in text and "main_home_unchanged" in text
+           and ".codex/hooks.json" in text,
+           "Hyperresearch trace lacks scoped install/resume evidence")
+    return r
+
+
+def _load_bound_json(path_value, digest, label):
+    p = _file_with_sha(path_value, digest, label)
+    return p, json.loads(p.read_text(encoding="utf-8"))
+
+
+def _validate_qa_answer_block(answer: dict, prompt_file: Path):
+    out = str(answer.get("actual_output") or "")
+    req = [str(x) for x in answer.get("required_substrings") or []]
+    expect(out.strip() and req and all(x in out for x in req),
+           "answer output does not contain required oracle-derived facts")
+    prompt = prompt_file.read_text(encoding="utf-8", errors="replace")
+    for token in req:
+        expect(token not in prompt,
+               f"oracle token leaked into worker prompt: {token}")
+    expect(answer.get("required_substrings_withheld") is True,
+           "withheld oracle flag missing")
+
+
+def _validate_session_answer_common(r: dict, label: str,
+                                    answer_key: str = "answer"):
+    answer_ref = r.get(answer_key) or {}
+    _, answer = _load_bound_json(answer_ref.get("path"),
+                                 answer_ref.get("sha256"),
+                                 f"{label} answer")
+    prompt_file = _file_with_sha(
+        (r.get("question_prompt") or {}).get("path"),
+        (r.get("question_prompt") or {}).get("sha256"),
+        f"{label} worker prompt")
+    _validate_qa_answer_block(answer, prompt_file)
+    trace = r.get("trace") or {}
+    _file_with_sha(trace.get("path"), trace.get("sha256"), f"{label} trace")
+    usage = r.get("token_usage") or {}
+    expect(usage.get("verified") is True
+           and usage.get("basis") == "HOST_SESSION_ROLLOUT_TOKEN_USAGE"
+           and int(usage.get("total_tokens") or 0) > 0,
+           f"{label} token usage unverified")
+    expect(isinstance(r.get("elapsed_ms"), (int, float)) and r["elapsed_ms"] > 0
+           and r.get("interventions") == 0,
+           f"{label} timing/intervention missing")
+    return answer
+
+
+def _validate_paper_fulltext_qa_receipt(path_value, subject, version) -> dict:
+    expect(bool(path_value),
+           "HOST_UNVERIFIED:PAPER_FULLTEXT_QA_RECEIPT_MISSING")
+    p = Path(path_value).resolve()
+    expect(p.is_file(), f"paper fulltext receipt missing: {p}")
+    r = json.loads(p.read_text(encoding="utf-8"))
+    expect(r.get("kind") == "PaperFullTextQAReceipt"
+           and r.get("host") == HOST
+           and r.get("subject_digest") == subject
+           and r.get("version") == version
+           and r.get("paper_id") == "1706.03762"
+           and r.get("title") == "Attention Is All You Need"
+           and r.get("paperqa2_named_tool_claimed") is False,
+           "paper fulltext QA receipt identity invalid")
+    fetch_p, fetch = _load_bound_json(
+        (r.get("source_fetch") or {}).get("path"),
+        (r.get("source_fetch") or {}).get("sha256"), "paper fulltext source")
+    _file_with_sha((r.get("raw_html") or {}).get("path"),
+                   (r.get("raw_html") or {}).get("sha256"), "paper raw html")
+    tr = r.get("transport") or {}
+    expect(tr.get("method") == "GET"
+           and tr.get("credentials_sent") is False
+           and tr.get("cookies_sent") is False
+           and tr.get("timeout_seconds") == 30
+           and tr.get("max_response_bytes") == 262144
+           and tr.get("truncated") is False
+           and tr.get("status") == "HIT"
+           and int(tr.get("bytes") or 0) <= 262144
+           and tr.get("content_sha256"),
+           "paper fulltext U1 transport invalid")
+    ft = fetch.get("result") or fetch
+    expect(ft.get("full_text_complete") is True
+           and int(ft.get("paragraph_count") or 0) >= 5
+           and int(ft.get("section_count") or 0) >= 3
+           and int(ft.get("word_count") or 0) >= 500,
+           "paper fulltext extraction incomplete")
+    answer = _validate_session_answer_common(r, "paper-fulltext-qa")
+    locators = set(str(b.get("locator")) for b in ft.get("blocks") or []
+                   if isinstance(b, dict) and b.get("locator"))
+    cites = [str(x) for x in answer.get("citations") or []]
+    out = str(answer.get("actual_output") or "")
+    expect(cites and all(c in locators and c in out for c in cites),
+           "paper QA citations not grounded in parsed source locators")
+    return r
+
+
+def _validate_versioned_docs_receipt(path_value, subject, version) -> dict:
+    expect(bool(path_value),
+           "HOST_UNVERIFIED:VERSIONED_DOCS_RECEIPT_MISSING")
+    p = Path(path_value).resolve()
+    expect(p.is_file(), f"versioned docs receipt missing: {p}")
+    r = json.loads(p.read_text(encoding="utf-8"))
+    expect(r.get("kind") == "VersionedAPIDocsReceipt"
+           and r.get("host") == HOST
+           and r.get("subject_digest") == subject
+           and r.get("version") == version
+           and r.get("document_version") == "3.11"
+           and str(r.get("source_url") or "").startswith(
+               "https://docs.python.org/3.11/")
+           and r.get("context7_named_tool_claimed") is False,
+           "versioned docs receipt identity invalid")
+    _, fetch = _load_bound_json(
+        (r.get("fetch") or {}).get("path"),
+        (r.get("fetch") or {}).get("sha256"), "versioned docs fetch")
+    f = fetch.get("result") or fetch
+    tp = f.get("transport_policy") or {}
+    expect(f.get("status") == "HIT" and f.get("truncated") is False
+           and int(f.get("bytes") or 0) <= 262144
+           and tp.get("method") == "GET"
+           and tp.get("credentials_sent") is False
+           and tp.get("timeout_seconds") == 30
+           and tp.get("max_response_bytes") == 262144,
+           "versioned docs U1 policy fields invalid")
+    lines_file = _file_with_sha(
+        (r.get("page_lines") or {}).get("path"),
+        (r.get("page_lines") or {}).get("sha256"), "versioned docs lines")
+    line_count = len(lines_file.read_text(encoding="utf-8",
+                                          errors="replace").splitlines())
+    answer = _validate_session_answer_common(r, "versioned-docs-qa")
+    cites = [str(x) for x in answer.get("citations") or []]
+    out = str(answer.get("actual_output") or "")
+    expect(cites and all(re.fullmatch(r"page-line:\d+", c) and c in out
+                         and 1 <= int(c.split(":")[1]) <= line_count
+                         for c in cites),
+           "versioned docs citations not grounded in fetched page lines")
+    return r
+
+
+def _validate_deep_synthesis_receipt(path_value, subject, version) -> dict:
+    expect(bool(path_value),
+           "HOST_UNVERIFIED:DEEP_SYNTHESIS_RECEIPT_MISSING")
+    p = Path(path_value).resolve()
+    expect(p.is_file(), f"deep synthesis receipt missing: {p}")
+    r = json.loads(p.read_text(encoding="utf-8"))
+    expect(r.get("kind") == "DeepNativeSynthesisReceipt"
+           and r.get("host") == HOST
+           and r.get("subject_digest") == subject
+           and r.get("version") == version
+           and r.get("named_tool_overclaims") == []
+           and r.get("counterevidence_recorded") is True,
+           "deep synthesis receipt identity/controls invalid")
+    srcs = r.get("sources") or []
+    expect(len(srcs) >= 3
+           and all(isinstance(s, dict) and s.get("id") and s.get("kind")
+                   and s.get("locator") for s in srcs),
+           "deep synthesis needs >=3 real sources")
+    for s in srcs:
+        fp = _file_with_sha(s.get("artifact_path"), s.get("sha256"),
+                            f"deep source {s.get('id')}")
+        expect(fp.is_file(), f"deep source missing {s.get('id')}")
+    answer = _validate_session_answer_common(r, "deep-synthesis")
+    cites = [str(x) for x in answer.get("citations") or []]
+    out = str(answer.get("actual_output") or "")
+    expect(len(cites) >= 3 and all(c in out for c in cites),
+           "deep synthesis citations missing from answer")
+    cited_sources = {str(c.get("source_id")) for c in answer.get("source_citations") or []}
+    expect(cited_sources == {str(s.get("id")) for s in srcs},
+           "deep synthesis must cite every independent source")
+    return r
 
 
 def _validate_native_e2e_receipt(path_value: str | None, subject: str,
@@ -1334,6 +2046,10 @@ def _validate_native_e2e_receipt(path_value: str | None, subject: str,
         text = tf.read_text(encoding="utf-8", errors="replace")
         expect(name in text and str(s["output_marker"]) in text,
                f"native E2E trace lacks skill/output evidence: {name}")
+    expect(r.get("subject_frozen_at"), "native E2E subject_frozen_at missing")
+    _expect_sessions_after_freeze(
+        r, [Path(str(s["trace_file"])) for s in skills.values()],
+        "native-e2e")
     return r
 
 
@@ -1389,6 +2105,11 @@ def _validate_native_fanout_receipt(path_value: str | None, subject: str,
     bp = Path(str(budget.get("path") or ""))
     expect(bp.is_file() and sha_file(bp) == budget.get("sha256"),
            "native fanout budget trace invalid")
+    expect(r.get("subject_frozen_at"), "native fanout subject_frozen_at missing")
+    _expect_sessions_after_freeze(
+        r, [Path(str(a["trace_path"])) for s in shapes.values()
+            for a in s.get("subagents") or []],
+        "native-fanout")
     return r
 
 
@@ -1402,7 +2123,9 @@ def _validate_live_kb_receipt(path_value: str | None, subject: str,
            and r.get("host") == HOST
            and r.get("subject_digest") == subject
            and r.get("version") == version
-           and r.get("service_type") in ("ragflow", "existing-kb", "mcp-search-api")
+           and r.get("service_type") in (
+               "ragflow", "existing-kb", "mcp-search-api",
+               "isolated-representative-rag")
            and r.get("identity_verified") is True
            and r.get("server_acl_verified") is True
            and r.get("caller_supplied_header_only") is False
@@ -1438,7 +2161,8 @@ def _validate_native_background_receipt(path_value: str | None, subject: str,
            and r.get("subject_digest") == subject
            and r.get("version") == version
            and r.get("underlying_runner") in (
-               "native_goal_session", "mature_scoped_provider")
+               "native_goal_session", "native_session_scoped_resume",
+               "mature_scoped_provider")
            and r.get("session_id")
            and r.get("background_observed") is True
            and r.get("substantive_artifacts_verified") is True,
@@ -1471,6 +2195,14 @@ def _validate_native_background_receipt(path_value: str | None, subject: str,
     expect(budget.get("remaining_preserved") is True
            and bp.is_file() and sha_file(bp) == budget.get("ledger_sha256"),
            "native background budget evidence invalid")
+    expect(r.get("subject_frozen_at"),
+           "native background subject_frozen_at missing")
+    sess = r.get("session_trace") or {}
+    sp = Path(str(sess.get("path") or ""))
+    expect(sp.is_file() and sha_file(sp) == sess.get("sha256"),
+           "native background session rollout missing/tampered")
+    _expect_sessions_after_freeze(
+        r, [sp], "native-background")
     return r
 
 
@@ -1595,22 +2327,6 @@ def c26n(h):
             "unverified_provider": b["error"]["code"]}
 
 
-def _release_root(h, name, version, outdir):
-    root = outdir / name
-    (root / ".agents/plugins").mkdir(parents=True)
-    shutil.copytree(PRODUCT / "plugin-dist/ckrs", root / "plugin-dist/ckrs")
-    mp = {"name": "ckrs-local", "plugins": [{
-        "name": "ckrs", "source": {"source": "local", "path": "./plugin-dist/ckrs"},
-        "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
-        "category": "Developer Tools"}]}
-    (root / ".agents/plugins/marketplace.json").write_text(json.dumps(mp), encoding="utf-8")
-    pj = root / "plugin-dist/ckrs/plugin.json"
-    data = json.loads(pj.read_text(encoding="utf-8"))
-    data["version"] = version
-    pj.write_text(json.dumps(data, indent=2), encoding="utf-8")
-    return root
-
-
 def _install_release(h, tag, root, home):
     p = _codex(h, f"{tag}-mp-add", ["plugin", "marketplace", "add", str(root), "--json"], home)
     expect(p.returncode == 0, f"{tag} mp add")
@@ -1625,33 +2341,175 @@ def _uninstall_release(h, tag, home):
     _codex(h, f"{tag}-mp-remove", ["plugin", "marketplace", "remove", "ckrs-local", "--json"], home)
 
 
+def _real_lkg_root():
+    root = PRODUCT.parent.parent / "releases/ckrs-0.1.0-lkg"
+    expect((root / "plugin-dist/ckrs/plugin.json").is_file(),
+           f"real archived v0.1.0 LKG missing: {root}")
+    return root
+
+
+def _installed_readback(h, tag, root, home, expected_version, candidate):
+    cache = home / f"plugins/cache/ckrs-local/ckrs/{expected_version}"
+    expect(_cache_map(cache) == _cache_map(root / "plugin-dist/ckrs"),
+           f"{tag}: installed cache digest differs from release root")
+    p = h.py(f"{tag}-version", [sys.executable, "-B", str(cache / "scripts/ckrs.py"),
+                                "version"], env={"PYTHONUTF8": "1"})
+    expect(p.returncode == 0, f"{tag}: installed version CLI failed")
+    vb = json.loads(p.stdout)
+    expect(vb.get("version") == expected_version, f"{tag}: version readback")
+    cap = h.py(f"{tag}-capabilities",
+               [sys.executable, "-B", str(cache / "scripts/ckrs.py"), "capabilities"],
+               env={"PYTHONUTF8": "1"})
+    if candidate:
+        expect(cap.returncode == 0, f"{tag}: candidate capabilities failed")
+        cb = json.loads(cap.stdout)
+        expect(cb.get("dependency_metadata_source", "").startswith(str(cache)),
+               f"{tag}: installed bundled metadata not used")
+        expect(vb.get("runtime_dependency_on_pa_ases") is False,
+               f"{tag}: installed dependency flag false")
+    else:
+        expect(cap.returncode != 0 and json.loads(cap.stdout)["error"]["code"] == "UNKNOWN_COMMAND",
+               f"{tag}: historical LKG lacks capabilities command (functional difference)")
+    return {"version": expected_version, "cache_files": len(_cache_map(cache)),
+            "cache_digest_equal": True, "cli_version": vb["version"],
+            "capabilities_exit": cap.returncode,
+            "capabilities_supported": cap.returncode == 0,
+            "runtime_dependency_on_pa_ases": vb.get("runtime_dependency_on_pa_ases")}
+
+
+def _write_release_receipt(h, label, home, root, version, subject, host=HOST):
+    cache = home / f"plugins/cache/ckrs-local/ckrs/{version}"
+    files = _cache_map(cache)
+    receipt = {
+        "schema_version": 1, "kind": "CKRSPrivateReleaseInstallReceipt",
+        "version": version, "host": host, "subject_digest": subject,
+        "release_root": str(root), "cache_root": str(cache),
+        "file_count": len(files), "file_digests": files,
+        "tree_digest": hashlib.sha256(json.dumps(
+            files, sort_keys=True, ensure_ascii=False).encode()).hexdigest(),
+        "release_tree_digest": hashlib.sha256(json.dumps(
+            _cache_map(root / "plugin-dist/ckrs"), sort_keys=True,
+            ensure_ascii=False).encode()).hexdigest(),
+    }
+    return h.jwrite(f"{label}-release-install-receipt.json", receipt)
+
+
+def _validate_release_receipt(path, subject, host=HOST):
+    r = json.loads(Path(path).read_text(encoding="utf-8"))
+    errs = []
+    if r.get("kind") != "CKRSPrivateReleaseInstallReceipt":
+        errs.append("RELEASE_KIND_INVALID")
+    if r.get("subject_digest") != subject:
+        errs.append("RELEASE_STALE_OR_FOREIGN_SUBJECT")
+    if r.get("host") != host:
+        errs.append("RELEASE_FOREIGN_HOST")
+    if r.get("tree_digest") != r.get("release_tree_digest"):
+        errs.append("RELEASE_CACHE_TREE_MISMATCH")
+    if r.get("file_count") != len(r.get("file_digests") or {}):
+        errs.append("RELEASE_FILE_COUNT_MISMATCH")
+    return errs
+
+
 def c27p(h):
-    rel = h.dir("releases")
-    lkg = _release_root(h, "lkg-010", "0.1.0", rel)
-    cand = _release_root(h, "cand-011", "0.1.1", rel)
+    lkg = _real_lkg_root()
+    cand = PRODUCT
+    lkg_version = json.loads(
+        (lkg / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))["version"]
+    cand_version = json.loads(
+        (cand / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))["version"]
+    expect(lkg_version == "0.1.0" and cand_version == "0.2.0",
+           "real LKG and candidate versions")
     home = h.dir("lkg-home")
+    data_file = home / "ckrs-user-data-sentinel.txt"
+    data_file.write_text("preserve-data-7419\n", encoding="utf-8")
+    data_sha = sha_file(data_file)
+    subject = tree_digest(PRODUCT)
     b1 = _install_release(h, "lkg1", lkg, home)
-    expect(b1["installed"][0]["version"] == "0.1.0", "lkg installed")
-    cache1 = home / "plugins/cache/ckrs-local/ckrs/0.1.0"
-    expect(_cache_map(cache1) == _cache_map(lkg / "plugin-dist/ckrs"), "lkg digest")
+    expect(b1["installed"][0]["version"] == lkg_version, "lkg installed")
+    rb_lkg1 = _installed_readback(h, "lkg1", lkg, home, lkg_version, False)
+    expect(sha_file(data_file) == data_sha, "data preserved after LKG install")
     _uninstall_release(h, "to-cand", home)
     b2 = _install_release(h, "cand", cand, home)
-    expect(b2["installed"][0]["version"] == "0.1.1", "candidate switched")
-    cache2 = home / "plugins/cache/ckrs-local/ckrs/0.1.1"
-    expect(_cache_map(cache2) == _cache_map(cand / "plugin-dist/ckrs"), "cand digest")
-    p = h.py("cand-version", [sys.executable, str(cache2 / "scripts/ckrs.py"), "version"], env={"PYTHONUTF8": "1"})
-    expect(json.loads(p.stdout)["version"] == "0.1.1", "candidate version readback")
+    expect(b2["installed"][0]["version"] == cand_version, "candidate switched")
+    rb_c1 = _installed_readback(h, "cand1", cand, home, cand_version, True)
+    expect(sha_file(data_file) == data_sha, "data preserved after candidate install")
+    rec1 = _write_release_receipt(h, "cand1", home, cand, cand_version, subject)
+    expect(_validate_release_receipt(rec1, subject) == [], "same-subject release receipt valid")
     _uninstall_release(h, "to-lkg", home)
     b3 = _install_release(h, "lkg2", lkg, home)
-    expect(b3["installed"][0]["version"] == "0.1.0", "rollback reinstall")
-    cache3 = home / "plugins/cache/ckrs-local/ckrs/0.1.0"
-    expect(_cache_map(cache3) == _cache_map(lkg / "plugin-dist/ckrs"), "rollback digest")
-    p = h.py("lkg-version", [sys.executable, str(cache3 / "scripts/ckrs.py"), "version"], env={"PYTHONUTF8": "1"})
-    expect(json.loads(p.stdout)["version"] == "0.1.0", "lkg version readback")
-    return {"lkg": "0.1.0", "candidate": "0.1.1", "rollback": "0.1.0",
-            "reinstalled": True, "digest_equal": True}
+    expect(b3["installed"][0]["version"] == lkg_version, "rollback reinstall")
+    rb_lkg2 = _installed_readback(h, "lkg2", lkg, home, lkg_version, False)
+    expect(sha_file(data_file) == data_sha, "data preserved after LKG rollback")
+    _uninstall_release(h, "to-final", home)
+    b4 = _install_release(h, "cand2", cand, home)
+    expect(b4["installed"][0]["version"] == cand_version, "final reinstall")
+    rb_c2 = _installed_readback(h, "cand2", cand, home, cand_version, True)
+    expect(sha_file(data_file) == data_sha, "data preserved after final reinstall")
+    return {"lkg": lkg_version, "candidate": cand_version, "rollback": lkg_version,
+            "reinstalled": cand_version, "real_lkg_root": str(lkg),
+            "functional_difference": "0.1.0 lacks capabilities; 0.2.0 supports it",
+            "data_preserved": True, "digest_equal": True,
+            "lkg_readback": rb_lkg1, "candidate_readback": rb_c1,
+            "rollback_readback": rb_lkg2, "reinstall_readback": rb_c2}
 
 
+def c27n(h):
+    # 1) Real corrupt-LKG rollback failure, followed by recovery to candidate.
+    home = h.dir("failed-rollback-home")
+    lkg = _real_lkg_root()
+    cand = PRODUCT
+    cand_version = json.loads(
+        (cand / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))["version"]
+    lkg_version = json.loads(
+        (lkg / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))["version"]
+    data_file = home / "data.txt"
+    data_file.write_text("preserve-on-failed-rollback\n", encoding="utf-8")
+    data_sha = sha_file(data_file)
+    _install_release(h, "base-cand", cand, home)
+    _uninstall_release(h, "remove-base", home)
+    corrupt = h.dir("corrupt-lkg")
+    shutil.copytree(lkg, corrupt, dirs_exist_ok=True)
+    (corrupt / "plugin-dist/ckrs/scripts/ckrs.py").unlink()
+    rollback_failed = False
+    try:
+        _install_release(h, "bad-rollback", corrupt, home)
+        cache = home / f"plugins/cache/ckrs-local/ckrs/{lkg_version}"
+        p = h.py("bad-rollback-version",
+                 [sys.executable, "-B", str(cache / "scripts/ckrs.py"), "version"],
+                 env={"PYTHONUTF8": "1"})
+        rollback_failed = p.returncode != 0
+        more = _cache_map(cache) != _cache_map(lkg / "plugin-dist/ckrs")
+        rollback_failed = rollback_failed or more
+    except AssertionError:
+        rollback_failed = True
+    expect(rollback_failed, "corrupt LKG rollback rejected/failed")
+    # Clean any partial bad install using official CLI and recover candidate.
+    _codex(h, "bad-clean", ["plugin", "remove", "ckrs@ckrs-local", "--json"], home)
+    _codex(h, "bad-mp-clean", ["plugin", "marketplace", "remove", "ckrs-local", "--json"], home)
+    rec = _install_release(h, "recover-cand", cand, home)
+    expect(rec["installed"][0]["version"] == cand_version, "recover candidate after failed rollback")
+    _installed_readback(h, "recover-cand", cand, home, cand_version, True)
+    # 2) Real stale/foreign receipt files rejected by validator.
+    subject = tree_digest(PRODUCT)
+    good = _write_release_receipt(h, "neg-good", home, cand, cand_version, subject)
+    expect(_validate_release_receipt(good, subject) == [], "control receipt accepted")
+    stale_path = h.jwrite("stale-release-receipt.json", {
+        **json.loads(Path(good).read_text(encoding="utf-8")),
+        "subject_digest": "17069a5a025551ea07215e8c2a9454948123457e807fc8bab7deac887ab3abc6",
+    })
+    foreign_path = h.jwrite("foreign-release-receipt.json", {
+        **json.loads(Path(good).read_text(encoding="utf-8")),
+        "host": "Chat",
+    })
+    stale_errs = _validate_release_receipt(stale_path, subject)
+    foreign_errs = _validate_release_receipt(foreign_path, subject)
+    expect("RELEASE_STALE_OR_FOREIGN_SUBJECT" in stale_errs
+           and "RELEASE_FOREIGN_HOST" in foreign_errs,
+           "real stale/foreign receipt files rejected")
+    expect(sha_file(data_file) == data_sha, "data preserved after failed rollback/recovery")
+    return {"corrupt_lkg_rollback_failed": True,
+            "candidate_recovered": True, "data_preserved": True,
+            "stale_receipt_errors": stale_errs, "foreign_receipt_errors": foreign_errs}
 def _validate_records(records, required, subject, host, expected_map, out_dir=None,
                       version=None, ambp_subject=None):
     errs = []
@@ -1781,28 +2639,6 @@ def _validate_review_receipt(path_value: str | None, subject: str,
     return errs, r
 
 
-def c27n(h):
-    expected = {}
-    req = ["CKRS-01-P", "CKRS-01-N"]
-    recs = [{"case_id": cid, "expected": "x", "observed": {"ok": True},
-             "verdict": "PASS", "subject_digest": "S", "host": HOST, "raw_refs": ["raw/x"]}
-            for cid in req]
-    expected = {cid: "x" for cid in req}
-    expect(_validate_records(recs, req, "S", HOST, expected) == [], "base valid")
-    bad1 = [dict(recs[0], subject_digest="OLD"), recs[1]]
-    expect(any(x.startswith("STALE_SUBJECT") for x in
-               _validate_records(bad1, req, "S", HOST, expected)), "stale rejected")
-    bad2 = [dict(recs[0], host="Chat"), recs[1]]
-    expect(any(x.startswith("FOREIGN_HOST") for x in
-               _validate_records(bad2, req, "S", HOST, expected)), "foreign rejected")
-    bad3 = [dict(recs[0], expected="tampered"), recs[1]]
-    expect(any(x.startswith("EXPECTED_TAMPER") for x in
-               _validate_records(bad3, req, "S", HOST, expected)), "tamper rejected")
-    obs = {"stale_rejected": True, "foreign_rejected": True, "tamper_rejected": True}
-    h.note("validator-negatives", obs)
-    return obs
-
-
 def c28p(h):
     exact = [f"CKRS-{i:02d}-P" for i in range(1, 33)]
     r = {"scope_class": "TEST_ENV_ONLY", "host": HOST, "current_host": HOST,
@@ -1832,20 +2668,37 @@ def c28n(h):
 
 
 def c29p(h):
+    receipt_path = os.environ.get("CKRS_RESEARCH_BENCHMARK_RECEIPT")
+    expect(bool(receipt_path),
+           "HOST_UNVERIFIED:RESEARCH_BENCHMARK_RECEIPT_MISSING")
     out = h.dir("eval")
-    p, b = h.cli("eval", "quality-eval", "--out", out)
+    p, b = h.cli("eval", "quality-eval", "--research-receipt", receipt_path,
+                 "--out", out)
     r = b["result"]
     ev = r["methods"]["ckrs_evidence"]
     base = r["methods"]["single_source_baseline"]
-    expect(r["status"] == "BENCHMARK_COMPLETE" and len(ev["outcomes"]) == 3
+    expect(r["status"] == "BENCHMARK_COMPLETE"
+           and r.get("eligible_for_required_positive") is True
+           and r["evaluation_basis"].startswith("real_native_research_comparison")
+           and len(ev["outcomes"]) == 3 and len(base["outcomes"]) == 3
            and ev["correct_tasks"] == 3 and ev["accuracy"] == 1.0
-           and ev["accuracy"] > base["accuracy"]
-           and ev["resources"] == base["resources"]
+           and base["correct_tasks"] == sum(1 for x in base["outcomes"] if x["correct"])
+           and r["resource_control_equal"] is True
+           and r["answers_withheld_from_workers"] is True
+           and r["same_model"] is True and r["same_scorer"] is True
            and r["self_eval_used"] is False
-           and r["evaluation_basis"].endswith("not_model_self_eval"), "quality benchmark")
+           and all(o.get("elapsed_ms", 0) > 0
+                   and o["token_usage"].get("verified") is True
+                   and o["token_usage"].get("total_tokens", 0) > 0
+                   for m in (ev, base) for o in m["outcomes"])
+           and all(x["correct"] for x in ev["outcomes"]),
+           "real native research benchmark comparison")
     return {"tasks": 3, "evidence_accuracy": ev["accuracy"],
             "baseline_accuracy": base["accuracy"],
-            "same_resources": True, "self_eval": False}
+            "baseline_correct_tasks": base["correct_tasks"],
+            "same_resources": True, "same_model": True, "same_scorer": True,
+            "answers_withheld": True, "self_eval": False,
+            "task_kinds": r.get("task_kinds")}
 
 
 def c29n(h):
@@ -1871,8 +2724,38 @@ def c30p(h):
                              "--bundle", str(h.ambp / "bundle")], cwd=w)
     bi = json.loads(p.stdout)
     expect(p.returncode == 0 and bi["bundle_digest"] == vb["bundle_digest"], "bundle-info same digest")
+    compile_out = h.dir("native-compile")
+    pc = h.py("compile", [sys.executable, "-B", "-m", "pa_ases", "compile",
+                          "--sources", str(h.ambp / "sources" / "sources.json"),
+                          "--out", str(compile_out)], cwd=w, timeout=120)
+    expect(pc.returncode == 0, f"native COMPILE failed: {pc.stderr[-500:]}")
+    compiled = json.loads(pc.stdout)
+    pci = h.py("bundle-info-compiled",
+               [sys.executable, "-B", "-m", "pa_ases", "bundle-info",
+                "--bundle", str(compile_out)], cwd=w)
+    bci = json.loads(pci.stdout)
+    existing_bundle = json.loads(
+        (h.ambp / "bundle" / "bundle.json").read_text(encoding="utf-8"))
+    expect(pci.returncode == 0
+           and bci["bundle_digest"] == compiled["bundle_digest"]
+           and existing_bundle["content_digest"] == compiled["content_digest"],
+           "native compile/bundle-info content digest mismatch")
+    import_root = h.dir("candidate-import")
+    pi = h.py("candidate-import", [
+        sys.executable, "-B", "-m", "pa_ases", "import",
+        "--bundle", str(compile_out), "--root", str(import_root),
+        "--candidate"], cwd=w, timeout=120)
+    imported = json.loads(pi.stdout)
+    expect(pi.returncode == 0
+           and imported["bundle_digest"] == compiled["bundle_digest"]
+           and (import_root / "current.json").is_file(),
+           "native candidate import same bundle digest")
     return {"verify": vb["state"], "bundle_digest": vb["bundle_digest"],
-            "tasks": vb["tasks"], "cases": vb["cases"], "bundle_info": True}
+            "tasks": vb["tasks"], "cases": vb["cases"], "bundle_info": True,
+            "native_compile": True,
+            "compile_bundle_digest": compiled["bundle_digest"],
+            "compile_content_digest": compiled["content_digest"],
+            "candidate_import_digest": imported["bundle_digest"]}
 
 
 def c30n(h):

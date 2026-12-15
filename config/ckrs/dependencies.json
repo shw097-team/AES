@@ -6,20 +6,20 @@
     {
       "role": "host",
       "name": "codex-cli",
-      "version": "0.164.0 (local verified)",
+      "version": "0.164.0 (local observed)",
       "license": "Apache-2.0 for CLI; hosted features follow service terms",
       "wiring": "Native plugin loader, Skills, Session, Subagents and shell/file tools",
       "fallback": "None; Native Codex is the required host",
-      "state": "local verified; CKRS install verified per slice"
+      "state": "local observed; per-slice verdict belongs to bound receipts"
     },
     {
       "role": "runtime",
       "name": "python",
-      "version": ">=3.11 (local 3.11.9 verified)",
+      "version": ">=3.11 (local 3.11.9 observed)",
       "license": "PSF-2.0",
       "wiring": "plugin-dist/ckrs/scripts/ckrs.py and project-owned verifier",
       "fallback": "None for CLI execution",
-      "state": "C01 verified"
+      "state": "C01 contract implemented; receipt-bound verdict outside subject"
     },
     {
       "role": "runtime",
@@ -28,21 +28,21 @@
       "license": "PSF-2.0",
       "wiring": "core Brief, BudgetLedger, safe paths, JSON raw artifacts",
       "fallback": "None",
-      "state": "C01 verified"
+      "state": "C01 contract implemented; receipt-bound verdict outside subject"
     },
     {
       "role": "development-test",
       "name": "pytest",
-      "version": "9.1.1 (local verified)",
+      "version": "9.1.1 (local observed)",
       "license": "MIT",
       "wiring": "Project-native tests and slice verification",
       "fallback": "unittest for minimal environments",
-      "state": "local verified; not required at research runtime"
+      "state": "local observed; not required at research runtime"
     },
     {
       "role": "retrieval",
       "name": "ripgrep",
-      "version": "15.2.0 (local verified)",
+      "version": "15.2.0 (local observed)",
       "license": "Unlicense",
       "wiring": "C02 exact local search on explicitly authorized roots",
       "fallback": "Python safe walker + literal scan",
@@ -51,7 +51,7 @@
     {
       "role": "retrieval-http",
       "name": "httpx",
-      "version": "0.28.1 (local verified)",
+      "version": "0.28.1 (local observed)",
       "license": "BSD-3-Clause",
       "wiring": "C04 U1 GET-only transport; policy enforced outside client defaults",
       "fallback": "No public-web fallback without equivalent enforcement",
@@ -62,45 +62,45 @@
       "name": "qmd",
       "version": "v2.9.0; upstream commit aa247d0ee2e5dc3b83e1270714c0f06ca94e2514; local MISSING",
       "license": "MIT (upstream)",
-      "wiring": "Optional QMD hybrid adapter, only if isolated PoC passes",
-      "fallback": "Exact/local lexical modes with honest LIMITED coverage; never relabel as QMD hybrid",
-      "state": "BLOCKED; local network DNS unavailable and QMD not installed"
+      "wiring": "ckrs qmd-init/qmd-index/qmd-update/qmd-search via CKRS_QMD_BIN + CKRS_QMD_NODE isolated config/cache; scoped collection enforced",
+      "fallback": "Exact/local lexical modes with honest LIMITED coverage; never relabel fallback as QMD hybrid",
+      "state": "ISOLATED POC WIRED v2.9.0; receipt required; not globally installed"
     },
     {
       "role": "document-parser",
-      "name": "docling",
-      "version": "v2.159.0; upstream commit 03cdaad0a23b529185e93a195d6f19a232d0ce25; local MISSING",
-      "license": "MIT (upstream)",
-      "wiring": "Optional advanced PDF/Office/OCR structure adapter, only after PoC",
-      "fallback": "Available local parser stack with explicit PARTIAL limits; never fabricate page locators",
-      "state": "BLOCKED; basic parser retained only as explicit LIMITED fallback"
+      "name": "mature-parser (docling candidate not installed)",
+      "version": "docling v2.159.0 candidate commit 03cdaad0a23b529185e93a195d6f19a232d0ce25; mature equivalent pdfplumber 0.11.9/pypdfium2 5.14.0/python-docx 1.2.0/openpyxl 3.1.5/python-pptx 1.0.2/Pillow 12.3.0",
+      "license": "docling MIT upstream; pdfplumber MIT; pypdfium2 BSD-3-Clause/Apache-2.0; python-docx MIT; openpyxl MIT; python-pptx MIT; Pillow HPND; Windows.Media.Ocr host API",
+      "wiring": "ckrs parse-mature invokes mature libraries in configured official runtime (CKRS_MATURE_PYTHON or discovered primary runtime); preserves page/cell/sheet/slide locators and Windows OCR",
+      "fallback": "Basic parser remains explicit LIMITED fallback; never claim Docling installed",
+      "state": "MATURE EQUIVALENT WIRED; receipt required; Docling itself NOT_INSTALLED"
     },
     {
       "role": "deep-research",
       "name": "hyperresearch",
-      "version": "v0.13.3; upstream commit 30d5231bfa1802b1723e4b93b3baf2a9e5e1b5a3; local MISSING",
+      "version": "v0.13.3; upstream commit 30d5231bfa1802b1723e4b93b3baf2a9e5e1b5a3; isolated PoC installed",
       "license": "MIT (upstream)",
-      "wiring": "Scoped isolated Hook/Vault/resume PoC before adoption",
+      "wiring": "Isolated scoped install --target codex; vault/run init-status-resume; no global hooks; scoped removal is receipt-bound",
       "fallback": "Native bounded research workflow; no global hooks",
-      "state": "BLOCKED; native bounded fallback is not a Hyperresearch claim"
+      "state": "ISOLATED SCOPED POC CONFIGURED v0.13.3; receipt required; full Hyperresearch pipeline not run; native bounded fallback not a Hyperresearch claim"
     },
     {
       "role": "recursive-context",
       "name": "qualified-rlm-provider",
       "version": "alexzhang13/rlm v0.1.4; upstream commit 11bca9a755ab7ec62fde89481ca118d3046cea56; local MISSING",
       "license": "MIT (candidate upstream)",
-      "wiring": "CKRS rlm fails closed until a qualified model/host recursive provider is wired",
+      "wiring": "CKRS rlm --native-receipt validates real host-model recursive subagent trace/corpus/locators/rollout token usage/cap",
       "fallback": "deterministic recursive-retrieval helper only; qualified=false and answer=null, never RLM PASS",
-      "state": "RLM_HOLD; deterministic lexical helper available and explicitly unqualified"
+      "state": "NATIVE RECEIPT PROVIDER WIRED; verdict requires a bound receipt; default without receipt fails closed; deterministic helper explicitly unqualified"
     },
     {
       "role": "external-specialists",
       "name": "last30days / ARIS selected / PaperQA2 / Context7 / Firecrawl",
       "version": "unverified; local MISSING",
       "license": "per upstream; not adopted",
-      "wiring": "Per-item U1/CR05 approval required; auth/POST/write channels skipped",
+      "wiring": "Approved U1 GET-only branches + selected ARIS prompt-only methods adapted; auth/POST/write hosted channels skipped",
       "fallback": "Approved U1 GET-only adapters where genuinely equivalent; otherwise LIMITED/HOLD",
-      "state": "BLOCKED / U1-CR05 HOLD; none adopted"
+      "state": "U1/mature equivalents wired (bound receipt required); ARIS selected methods adapted (runtime NOT_INSTALLED); hosted auth/POST items not adopted"
     },
     {
       "role": "host-orchestration",
@@ -109,7 +109,7 @@
       "license": "host terms",
       "wiring": "Native File/Skill/Session/Subagent tools; CKRS Python fanout is a helper fixture only",
       "fallback": "bounded Python worker fixture for contract tests; native_subagents=false",
-      "state": "HOST_RECEIPT_REQUIRED for CKRS-15-P/26-P"
+      "state": "NATIVE RECEIPTS REQUIRED for three split shapes and clean first-layer three-skill E2E; Python worker still labeled fixture"
     },
     {
       "role": "background-runner",
@@ -118,7 +118,7 @@
       "license": "PSF-2.0 inherited runtime",
       "wiring": "research-start --plan executes read-only worker per task and verifies stdout/stderr digests",
       "fallback": "no sleep/completed marker; requires verified worker raw and exit 0",
-      "state": "LOCAL_RUNNER_AVAILABLE; native_background=false"
+      "state": "LOCAL_RUNNER_AVAILABLE; native_background=false; Native session background requires a bound receipt"
     }
   ]
 }

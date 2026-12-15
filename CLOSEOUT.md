@@ -4,16 +4,18 @@
 |---|---|
 | Mission | `CKRS-CAPABILITY-CONVERGENCE` |
 | Candidate | CKRS plugin `v0.2.0` convergence candidate (not formally released) |
-| Outcome | **PARTIAL / HOLD — not complete** |
-| A takeover & RED | Complete: independent 32 REQ/64 THEN matrix; 7/7 named RED reproduced in isolation |
-| B mature reuse | Partial: upstream tag commits/licenses fresh-verified; most tools blocked/uninstalled; KB fixture downgraded to contract-only |
-| C native real research/RCA | Partial: false greens closed; real RCA green; Native session/RLM/background positives HOLD/HOST_UNVERIFIED |
-| D same-subject 64 | Not passed: new harness requires real receipts and fails closed; old 64/64 historical only |
-| E private/public | Main private install/LKG retained at v0.1.0; public remediation/CI status recorded separately |
-| Formal release | `NOT_APPLICABLE / NOT_AUTHORIZED` |
+| Outcome | **PRIVATE CANDIDATE TREE — acceptance is receipt-bound outside this subject; formal release NOT_AUTHORIZED** |
+| A takeover & RED | Contract/harness included in this tree; raw evidence is subject-bound externally |
+| B mature reuse | Implementations/wiring included; exact local acceptance verdict lives in bound receipts |
+| C native real research/RCA | Native execution evidence must be post-freeze host-session receipts; none is asserted by this file |
+| D same-subject 64 | Not self-declared here; read the external exact-set receipt + independent review bound to the product tree digest |
+| E private/public | Official Loader install/rollback and public delivery readback are recorded externally after verification |
+| Formal release | `NOT_AUTHORIZED` |
 
-The authoritative remaining READY work and blockers are in `HANDOFF.md` and
-`STATUS.md`. Do not treat this candidate as complete.
+This frozen product tree deliberately does not embed mutable pass/fail claims.
+The authoritative evidence and boundaries are the external same-subject
+receipts together with `HANDOFF.md` and `STATUS.md`. Formal release authority
+remains outside the Maker.
 
 ---
 

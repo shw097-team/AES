@@ -5,6 +5,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -218,3 +219,47 @@ def test_unauthorized_root_traversal_and_reparse_are_rejected(tmp_path):
             assert body["ledger"]["roots"][0]["outcome"] == "ACCESS_DENIED"
             assert "TRAVERSAL-SECRET" not in json.dumps(body, ensure_ascii=False)
             os.rmdir(allowed / "linked")
+
+
+def test_installed_cache_version_uses_bundled_dependency_metadata(tmp_path):
+    version = json.loads((PLUGIN / "plugin.json").read_text(encoding="utf-8"))[
+        "version"]
+    base = Path(tempfile.mkdtemp(prefix="ckrs-cache-"))
+    cache = base / "p" / "c" / "ckrs" / version
+    try:
+        shutil.copytree(PLUGIN, cache)
+
+        def run_installed(*args: str):
+            proc = subprocess.run(
+                [sys.executable, "-B", str(cache / "scripts" / "ckrs.py"), *args],
+                cwd=str(base), capture_output=True, text=True, encoding="utf-8",
+                errors="replace", timeout=45, check=False,
+                env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1",
+                     "PYTHONUTF8": "1"})
+            try:
+                body = json.loads(proc.stdout)
+            except Exception:  # noqa: BLE001
+                body = None
+            return proc, body
+
+        proc, body = run_installed("version")
+        assert proc.returncode == 0, proc.stderr
+        assert body["version"] == version
+        assert body["runtime_dependency_on_pa_ases"] is False
+        src = Path(body["dependency_metadata_source"]).resolve()
+        assert src == (cache / "dependencies.json").resolve()
+        assert src.is_relative_to(cache.resolve())
+
+        proc, cap = run_installed("capabilities")
+        assert proc.returncode == 0, proc.stderr
+        assert Path(cap["dependency_metadata_source"]).resolve() == src
+        assert cap["version"] == version
+
+        # Without bundled metadata, an installed cache must fail closed rather than
+        # assuming the false/true dependency state from a guessed parent directory.
+        (cache / "dependencies.json").unlink()
+        proc, bad = run_installed("version")
+        assert proc.returncode != 0 and bad["ok"] is False
+        assert bad["error"]["code"] == "DEPENDENCY_METADATA_MISSING"
+    finally:
+        shutil.rmtree(base, ignore_errors=True)

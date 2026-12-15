@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import argparse
+import html
 import importlib.util
 import json
 import re
 import urllib.parse
 import xml.etree.ElementTree as ET
 from datetime import date
+from html.parser import HTMLParser
 from pathlib import Path
 
 from ckrs_runtime.core import (
@@ -94,6 +96,130 @@ def _base_coverage(result: dict, source_id: str, upstream: str) -> dict:
 
 def _fetch_text(client, url: str):
     return client.get(url, method="GET")
+
+
+class _PaperHTMLParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.blocks = []
+        self.title = ""
+        self._skip = 0
+        self._in_title = False
+        self._heading = ""
+        self._heading_buf = []
+        self._in_heading = False
+        self._para_buf = []
+        self._para_no = 0
+
+    def _flush_para(self):
+        text = html.unescape(" ".join(" ".join(self._para_buf).split()))
+        self._para_buf = []
+        if text:
+            self._para_no += 1
+            self.blocks.append({
+                "kind": "paragraph",
+                "section": self._heading or self.title or "front-matter",
+                "paragraph": self._para_no,
+                "text": text,
+                "locator": (
+                    f"html:section={self._heading or self.title or 'front-matter'}"
+                    f":paragraph={self._para_no}"),
+            })
+
+    def handle_starttag(self, tag, attrs):
+        t = tag.lower()
+        if t in ("script", "style", "noscript"):
+            self._skip += 1
+        elif t == "title":
+            self._in_title = True
+        elif t in ("h1", "h2", "h3", "h4", "h5", "h6"):
+            self._flush_para()
+            self._in_heading = True
+            self._heading_buf = []
+            self._para_no = 0
+        elif t in ("p", "li", "tr", "div"):
+            self._flush_para()
+
+    def handle_endtag(self, tag):
+        t = tag.lower()
+        if t in ("script", "style", "noscript") and self._skip:
+            self._skip -= 1
+        elif t == "title":
+            self._in_title = False
+        elif t in ("h1", "h2", "h3", "h4", "h5", "h6"):
+            self._heading = html.unescape(" ".join(" ".join(self._heading_buf).split()))
+            self._heading_buf = []
+            self._in_heading = False
+            self.blocks.append({
+                "kind": "heading", "section": self._heading,
+                "text": self._heading,
+                "locator": f"html:heading={self._heading}",
+            })
+        elif t in ("p", "li", "tr", "div"):
+            self._flush_para()
+
+    def handle_data(self, data):
+        if self._skip:
+            return
+        if self._in_title:
+            self.title += data
+        elif self._in_heading:
+            self._heading_buf.append(data)
+        else:
+            self._para_buf.append(data)
+
+    def close(self):
+        self._flush_para()
+        super().close()
+
+
+def cmd_paper_fulltext(args: list[str], ctx: dict) -> dict:
+    del ctx
+    p = JsonParser(prog="ckrs specialist-paper-fulltext", add_help=False)
+    p.add_argument("--paper-id", required=True)
+    p.add_argument("--out", type=Path)
+    ns = p.parse_args(args)
+    pid = ns.paper_id.strip()
+    if not re.fullmatch(r"\d{4}\.\d{4,5}(?:v\d+)?", pid):
+        raise CliError("PAPER_ID_INVALID", f"arXiv paper id 不合法：{pid}", 2)
+    url = f"https://export.arxiv.org/html/{pid}"
+    client = _client()
+    raw = _fetch_text(client, url)
+    if raw.get("status") != "HIT" or not raw.get("content_text"):
+        raise CliError("PAPER_FULLTEXT_FETCH_FAILED",
+                       f"status={raw.get('status')} reason={raw.get('reason')}", 3)
+    parser = _PaperHTMLParser()
+    parser.feed(raw["content_text"])
+    parser.close()
+    paragraphs = [b for b in parser.blocks if b.get("kind") == "paragraph"]
+    if len(paragraphs) < 5:
+        raise CliError("PAPER_FULLTEXT_EXTRACTION_INCOMPLETE",
+                       "HTML extraction yielded too few paragraphs", 3)
+    res = {
+        "schema_version": SCHEMA_VERSION,
+        "kind": "PaperFullTextResult",
+        "paper_id": pid, "url": url,
+        "title": parser.title.strip(),
+        "status": "HIT",
+        "retrieved_at": raw.get("retrieved_at"),
+        "bytes": raw.get("bytes"), "truncated": False,
+        "content_sha256": raw.get("content_sha256"),
+        "content_type": raw.get("content_type"),
+        "transport_policy": raw.get("transport_policy"),
+        "full_text_complete": len(raw.get("content_text") or "") > 1024,
+        "blocks": parser.blocks,
+        "paragraph_count": len(paragraphs),
+        "section_count": len({b["section"] for b in paragraphs}),
+        "word_count": sum(len(b["text"].split()) for b in paragraphs),
+        "limitations": [
+            "U1 GET-only arXiv HTML full text; no auth/POST; raw HTML and section/paragraph locators retained"
+        ],
+    }
+    if ns.out:
+        ns.out.mkdir(parents=True, exist_ok=True)
+        write_json_atomic(ns.out / "paper-fulltext.json", res)
+        (ns.out / "raw.html").write_text(raw["content_text"], encoding="utf-8")
+    return {"ok": True, "result": res}
 
 
 def _repo_fetch(client, repo: str, kind: str, limit: int):
@@ -493,6 +619,8 @@ def register(api) -> None:
                 "U1 指定日期窗近期研究（非 last30days）")
     api.command("specialist-papers", cmd_papers,
                 "U1 arXiv metadata/abstract 論文研究")
+    api.command("specialist-paper-fulltext", cmd_paper_fulltext,
+                "U1 arXiv HTML 全文取得與 section/paragraph locator 抽取")
     api.command("specialist-api-version", cmd_api_version,
                 "U1 官方 Release API 版本查詢")
     api.command("specialist-deep", cmd_deep,

@@ -45,7 +45,156 @@ def _load_json(path: Path) -> dict:
     return json.loads(raw.decode("utf-8-sig"))
 
 
-def _norm_source(s: dict) -> dict:
+HEX64 = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _parse_file_locator(locator: str):
+    text = str(locator or "")
+    if not text.startswith("file:"):
+        return None
+    body = text[5:]
+    if ":" not in body:
+        return None
+    rel, line_s = body.rsplit(":", 1)
+    if not rel or ".." in Path(rel.replace("\\", "/")).parts:
+        return None
+    if Path(rel).is_absolute() or ":" in rel:
+        return None
+    try:
+        line = int(line_s)
+    except ValueError:
+        return None
+    if line < 1:
+        return None
+    return rel.replace("\\", "/"), line
+
+
+def _verify_source_file(x: dict, source_roots: list[Path]) -> tuple[bool, str, dict]:
+    digest = str(x.get("digest") or "").lower()
+    if not HEX64.match(digest):
+        return False, "DIGEST_NOT_SHA256", {}
+    parsed = _parse_file_locator(str(x.get("locator") or ""))
+    if not parsed:
+        return False, "LOCATOR_NOT_FILE_LINE", {}
+    rel, line = parsed
+    excerpt = str(x.get("excerpt") or "")
+    if not excerpt.strip():
+        return False, "EXCERPT_MISSING", {}
+    if not source_roots:
+        return False, "SOURCE_ROOT_REQUIRED", {}
+    for root in source_roots:
+        rr = root.resolve()
+        if not rr.is_dir():
+            continue
+        fp = (rr / rel).resolve()
+        try:
+            fp.relative_to(rr)
+        except ValueError:
+            continue
+        if not fp.is_file():
+            continue
+        try:
+            data, resolved, _ = read_file_checked(fp, max_bytes=16 * 1024 * 1024)
+        except CliError:
+            continue
+        if sha256_bytes(data) != digest:
+            return False, "DIGEST_MISMATCH", {
+                "resolved_path": str(resolved), "root": str(rr)}
+        lines = data.decode("utf-8-sig", errors="replace").splitlines()
+        if line > len(lines):
+            return False, "LOCATOR_LINE_OUT_OF_RANGE", {
+                "resolved_path": str(resolved), "line": line}
+        actual = lines[line - 1]
+        if excerpt.strip() not in actual:
+            return False, "LOCATOR_LINE_EXCERPT_MISMATCH", {
+                "resolved_path": str(resolved), "line": line}
+        return True, "FILE_SHA256_AND_LOCATOR_LINE", {
+            "resolved_path": str(resolved), "source_root": str(rr),
+            "line": line, "file_sha256": digest,
+            "actual_line_sha256": sha256_bytes(actual.encode()),
+        }
+    return False, "SOURCE_FILE_NOT_FOUND", {}
+
+
+def _find_under_roots(rel: str, source_roots: list[Path]) -> Path | None:
+    if not rel or Path(rel).is_absolute() or ".." in Path(
+            rel.replace("\\", "/")).parts:
+        return None
+    for root in source_roots:
+        rr = root.resolve()
+        if not rr.is_dir():
+            continue
+        fp = (rr / rel).resolve()
+        try:
+            fp.relative_to(rr)
+        except ValueError:
+            continue
+        if fp.is_file():
+            return fp
+    return None
+
+
+def _verify_coverage_channel(x: dict, source_roots: list[Path]):
+    if x.get("outcome") != "HIT":
+        return True, "OUTCOME_NOT_HIT", {}
+    query = str(x.get("query") or "").strip()
+    if not query:
+        return False, "COVERAGE_QUERY_MISSING", {}
+    locators = [str(v) for v in x.get("locators") or []]
+    if not locators:
+        return False, "COVERAGE_LOCATOR_MISSING", {}
+    if not source_roots:
+        return False, "COVERAGE_SOURCE_ROOT_REQUIRED", {}
+    checked = []
+    for locator in locators:
+        parsed = _parse_file_locator(locator)
+        if not parsed:
+            return False, "COVERAGE_LOCATOR_NOT_FILE_LINE", {"locator": locator}
+        rel, line_no = parsed
+        fp = _find_under_roots(rel, source_roots)
+        if fp is None:
+            return False, "COVERAGE_SOURCE_FILE_NOT_FOUND", {"locator": locator}
+        data, resolved, _ = read_file_checked(fp, max_bytes=16 * 1024 * 1024)
+        lines = data.decode("utf-8-sig", errors="replace").splitlines()
+        if line_no > len(lines):
+            return False, "COVERAGE_LOCATOR_LINE_OUT_OF_RANGE", {"locator": locator}
+        actual = lines[line_no - 1]
+        if query.casefold() not in actual.casefold():
+            return False, "COVERAGE_QUERY_LINE_MISMATCH", {
+                "locator": locator, "query": query}
+        checked.append({"locator": locator, "resolved_path": str(resolved),
+                        "line": line_no,
+                        "line_sha256": sha256_bytes(actual.encode())})
+    raw_ref = str(x.get("raw_ref") or "").strip()
+    if not raw_ref.startswith("file:"):
+        return False, "COVERAGE_RAW_REF_REQUIRED", {}
+    raw_rel = raw_ref[5:]
+    raw_fp = _find_under_roots(raw_rel, source_roots)
+    if raw_fp is None:
+        return False, "COVERAGE_RAW_REF_NOT_FOUND", {"raw_ref": raw_ref}
+    raw_data, resolved_raw, _ = read_file_checked(
+        raw_fp, max_bytes=8 * 1024 * 1024)
+    raw_text = raw_data.decode("utf-8-sig", errors="replace")
+    try:
+        raw_obj = json.loads(raw_text)
+    except Exception:
+        return False, "COVERAGE_RAW_REF_NOT_QUERY_LEDGER", {"raw_ref": raw_ref}
+    if raw_obj.get("kind") != "QueryLedger":
+        return False, "COVERAGE_RAW_REF_NOT_QUERY_LEDGER", {"raw_ref": raw_ref}
+    if str(raw_obj.get("query") or "") != query:
+        return False, "COVERAGE_RAW_REF_QUERY_MISMATCH", {"raw_ref": raw_ref}
+    ledger_cov = raw_obj.get("coverage") or []
+    if not any(isinstance(c, dict) and c.get("family") == x.get("family")
+               and c.get("outcome") == "HIT" for c in ledger_cov):
+        return False, "COVERAGE_RAW_REF_FAMILY_NOT_HIT", {
+            "raw_ref": raw_ref, "family": x.get("family")}
+    return True, "VERIFIED_FILE_QUERY_AND_RAW_REF", {
+        "locators": checked, "raw_ref": str(resolved_raw),
+        "raw_ref_sha256": sha256_bytes(raw_data),
+    }
+
+
+def _norm_source(s: dict, source_roots: list[Path] | None = None) -> dict:
     x = dict(s)
     x["source_id"] = str(x.get("source_id") or x.get("id"))
     x["origin_key"] = str(x.get("origin_key") or x["source_id"])
@@ -53,16 +202,20 @@ def _norm_source(s: dict) -> dict:
         x.get("independence_group") or x["origin_key"])
     x["authority"] = str(x.get("authority") or "unknown")
     x["freshness"] = str(x.get("freshness") or "unknown")
-    x["provenance_complete"] = all(bool(x.get(k)) for k in (
-        "locator", "excerpt", "digest"))
+    ok, reason, details = _verify_source_file(x, source_roots or [])
+    x["provenance_complete"] = ok
+    x["provenance_reason"] = reason
+    x["provenance_details"] = details
+    x["provenance_basis"] = ("REAL_FILE_SHA256_AND_LINE"
+                             if ok else "UNVERIFIED_CALLER_METADATA")
     x["authority_score"] = AUTH_RANK.get(x["authority"], 0.2)
     x["freshness_score"] = FRESH_RANK.get(x["freshness"], 0.4)
     x["provenance_score"] = 1.0 if x["provenance_complete"] else 0.0
     return x
 
 
-def _source_ledgers(sources_raw: list[dict]):
-    sources = {s["source_id"]: _norm_source(s) for s in sources_raw
+def _source_ledgers(sources_raw: list[dict], source_roots: list[Path] | None = None):
+    sources = {s["source_id"]: _norm_source(s, source_roots) for s in sources_raw
                if isinstance(s, dict)}
     # mirror_of inherits the origin's independence group.
     for s in sources.values():
@@ -99,6 +252,10 @@ def _source_ledgers(sources_raw: list[dict]):
                 "locator": s.get("locator"),
                 "truncated": bool(s.get("truncated")),
                 "freshness": s["freshness"],
+                "provenance_complete": bool(s["provenance_complete"]),
+                "provenance_reason": s["provenance_reason"],
+                "provenance_basis": s["provenance_basis"],
+                "resolved_path": s["provenance_details"].get("resolved_path"),
             }
             for s in sources.values()
         ],
@@ -269,9 +426,9 @@ def _eval_claim(claim: dict, sources: dict[str, dict]) -> tuple[dict, dict]:
     return claim_result, cross
 
 
-def verify_case(case: dict) -> dict:
+def verify_case(case: dict, source_roots: list[Path] | None = None) -> dict:
     sources, groups, denominator, snapshots = _source_ledgers(
-        case.get("sources") or [])
+        case.get("sources") or [], source_roots)
     claims, cross_refs = [], []
     for claim in case.get("claims") or []:
         cr, xr = _eval_claim(claim, sources)
@@ -289,6 +446,16 @@ def verify_case(case: dict) -> dict:
         x["attempted"] = bool(x.get("attempted"))
         x["count"] = int(x.get("count") or 0)
         x["locators"] = x.get("locators") or []
+        ok, cv_reason, cv_details = _verify_coverage_channel(
+            x, source_roots or [])
+        x["coverage_validation"] = {
+            "ok": ok, "reason": cv_reason, "details": cv_details,
+        }
+        if not ok:
+            x["declared_outcome"] = x["outcome"]
+            x["outcome"] = "ERROR"
+            x["count"] = 0
+            x["coverage_error"] = cv_reason
         channels.append(x)
         by_family.setdefault(x["family"], []).append(x)
     families = {}
@@ -343,13 +510,15 @@ def verify_case(case: dict) -> dict:
         "outcomes_seen": sorted({c["outcome"] for c in channels}),
         "all_required_families_hit": all_families_hit,
         "zero_substitution_for_errors": False,
+        "coverage_validation_required": True,
     }
     query_ledger = {
         "schema_version": SCHEMA_VERSION, "kind": "QueryLedger",
         "queries": case.get("queries") or [
-            {"query": case.get("query"), "family": c["family"],
+            {"query": c.get("query") or case.get("query"), "family": c["family"],
              "outcome": c["outcome"], "count": c["count"],
-             "locators": c["locators"], "raw_ref": c.get("raw_ref")}
+             "locators": c["locators"], "raw_ref": c.get("raw_ref"),
+             "coverage_validation": c.get("coverage_validation")}
             for c in channels],
     }
     disposition_entries = list(case.get("dispositions") or [])
@@ -381,9 +550,10 @@ def cmd_evidence_verify(args: list[str], ctx: dict) -> dict:
     p = JsonParser(prog="ckrs evidence-verify", add_help=False)
     p.add_argument("--input", type=Path, required=True)
     p.add_argument("--out", type=Path)
+    p.add_argument("--source-root", type=Path, action="append", default=[])
     ns = p.parse_args(args)
     case = _load_json(ns.input)
-    res = verify_case(case)
+    res = verify_case(case, ns.source_root)
     if ns.out:
         ns.out.mkdir(parents=True, exist_ok=True)
         write_json_atomic(ns.out / "evidence-result.json", res)
@@ -396,9 +566,11 @@ def cmd_evidence_baseline(args: list[str], ctx: dict) -> dict:
     p = JsonParser(prog="ckrs evidence-baseline", add_help=False)
     p.add_argument("--input", type=Path, required=True)
     p.add_argument("--out", type=Path)
+    p.add_argument("--source-root", type=Path, action="append", default=[])
     ns = p.parse_args(args)
     case = _load_json(ns.input)
-    sources, groups, denom, snap = _source_ledgers(case.get("sources") or [])
+    sources, groups, denom, snap = _source_ledgers(
+        case.get("sources") or [], ns.source_root)
     claims = []
     for c in case.get("claims") or []:
         first = next(iter(sources.values()), None)
@@ -417,7 +589,7 @@ def cmd_evidence_baseline(args: list[str], ctx: dict) -> dict:
         **case,
         "claims": [{**c, "challenge": {"ran": True, "outcome": "RESISTED"},
                     "material": False} for c in (case.get("claims") or [])],
-    })
+    }, ns.source_root)
     res = {
         "schema_version": SCHEMA_VERSION, "kind": "BaselineEvidenceResult",
         "method": "single_source_baseline", "claims": claims,
@@ -569,6 +741,7 @@ def cmd_evidence_challenge(args: list[str], ctx: dict) -> dict:
     p.add_argument("--input", type=Path, required=True)
     p.add_argument("--out", type=Path)
     p.add_argument("--workspace", type=Path)
+    p.add_argument("--source-root", type=Path, action="append", default=[])
     ns = p.parse_args(args)
     case = _load_json(ns.input)
     if "revised_conclusion" in case:
@@ -579,27 +752,47 @@ def cmd_evidence_challenge(args: list[str], ctx: dict) -> dict:
     if not q:
         raise CliError("CHALLENGE_QUERY_MISSING", "缺具名 challenge_query", 3)
     matches = []
+    verified_source_lines = []
     for s in case.get("sources") or []:
-        if q.casefold() in str(s.get("text") or "").casefold():
-            sid = str(s.get("id") or s.get("source_id") or "").strip()
-            locator = str(s.get("locator") or "").strip()
-            if not sid:
-                raise CliError("COUNTEREXAMPLE_SOURCE_ID_MISSING",
-                               "反例來源缺 source id，不可採信", 3)
-            if not locator:
-                raise CliError("COUNTEREXAMPLE_LOCATOR_MISSING",
-                               "反例來源缺 locator，不可作修訂依據", 3)
-            text_hash = sha256_bytes(str(s.get("text") or "").encode())
+        if not isinstance(s, dict):
+            continue
+        sid = str(s.get("id") or s.get("source_id") or "").strip()
+        locator = str(s.get("locator") or "").strip()
+        if not sid:
+            raise CliError("COUNTEREXAMPLE_SOURCE_ID_MISSING",
+                           "來源缺 source id，不可採信", 3)
+        if not locator:
+            raise CliError("COUNTEREXAMPLE_LOCATOR_MISSING",
+                           "來源缺 locator，不可作反例依據", 3)
+        supplied_text = str(s.get("excerpt") if s.get("excerpt") is not None
+                            else s.get("text") or "")
+        norm = _norm_source({**s, "excerpt": supplied_text}, ns.source_root)
+        if not norm["provenance_complete"]:
+            raise CliError(
+                "SOURCE_PROVENANCE_INVALID",
+                f"{sid}: {norm['provenance_reason']}", 3,
+                {"source_id": sid, "reason": norm["provenance_reason"],
+                 "details": norm["provenance_details"]})
+        details = norm["provenance_details"]
+        file_lines = Path(details["resolved_path"]).read_text(
+            encoding="utf-8-sig", errors="replace").splitlines()
+        actual_line = file_lines[int(details["line"]) - 1]
+        verified_source_lines.append(actual_line)
+        if q.casefold() in actual_line.casefold():
+            text_hash = sha256_bytes(actual_line.encode())
             matches.append({
                 "source_id": sid,
                 "locator": locator,
-                "excerpt": str(s.get("text") or "")[:600],
-                "digest": text_hash,
+                "excerpt": actual_line[:600],
+                "digest": details["file_sha256"],
                 "text_sha256": text_hash,
                 "source_provenance": {
                     "source_id": sid, "locator": locator,
                     "text_sha256": text_hash,
-                    "basis": "SUPPLIED_SOURCE_TEXT_WITH_LOCATOR",
+                    "file_sha256": details["file_sha256"],
+                    "resolved_path": details["resolved_path"],
+                    "line": details["line"],
+                    "basis": "VERIFIED_FILE_SHA256_AND_LINE",
                 },
             })
     prior = case.get("prior_conclusion")
@@ -635,8 +828,7 @@ def cmd_evidence_challenge(args: list[str], ctx: dict) -> dict:
         "query_exit": 0,
         "execution_basis": "LOCAL_SOURCE_SCAN",
         "searched_source_hashes": sorted(
-            sha256_bytes(str(s.get("text") or "").encode())
-            for s in (case.get("sources") or []) if isinstance(s, dict)),
+            sha256_bytes(line.encode()) for line in verified_source_lines),
         "matched_source_ids": [m["source_id"] for m in matches],
         "matched_locators": [m["locator"] for m in matches],
         "counterexamples": matches,
@@ -719,7 +911,59 @@ def _vault_load_evidence(path: Path | None) -> dict:
     if path is None:
         return {}
     raw, resolved, _ = read_file_checked(path, max_bytes=2 * 1024 * 1024)
-    return json.loads(raw.decode("utf-8-sig"))
+    evidence = json.loads(raw.decode("utf-8-sig"))
+    parsed = _parse_file_locator(str(evidence.get("locator") or ""))
+    if not parsed:
+        raise CliError("EVIDENCE_FILE_UNRESOLVED",
+                       "vault evidence locator 必須是 file:<relative>:<line>", 3)
+    rel, line_no = parsed
+    digest = str(evidence.get("sha256") or evidence.get("digest") or "").lower()
+    if not HEX64.match(digest):
+        raise CliError("EVIDENCE_FILE_UNRESOLVED",
+                       "vault evidence 必須提供真實 SHA-256", 3)
+    base = resolved.parent.resolve()
+    source = (base / rel).resolve()
+    try:
+        source.relative_to(base)
+    except ValueError as exc:
+        raise CliError("EVIDENCE_FILE_UNRESOLVED",
+                       "vault evidence 路徑越界", 3) from exc
+    if not source.is_file():
+        raise CliError("EVIDENCE_FILE_UNRESOLVED",
+                       f"vault evidence 原始檔不存在：{rel}", 3)
+    data, source_resolved, _ = read_file_checked(
+        source, max_bytes=16 * 1024 * 1024)
+    if sha256_bytes(data) != digest:
+        raise CliError("EVIDENCE_FILE_UNRESOLVED",
+                       "vault evidence 檔案 SHA-256 不符", 3)
+    lines = data.decode("utf-8-sig", errors="replace").splitlines()
+    if line_no < 1 or line_no > len(lines):
+        raise CliError("EVIDENCE_FILE_UNRESOLVED",
+                       "vault evidence locator 行號越界", 3)
+    excerpt = str(evidence.get("excerpt") or "").strip()
+    if excerpt and excerpt not in lines[line_no - 1]:
+        raise CliError("EVIDENCE_FILE_UNRESOLVED",
+                       "vault evidence excerpt 與原檔行不符", 3)
+    evidence = dict(evidence)
+    evidence.update({
+        "sha256": digest, "file_sha256": digest,
+        "resolved_path": str(source_resolved), "line": line_no,
+        "provenance_basis": "REAL_FILE_SHA256_AND_LINE",
+    })
+    return evidence
+
+
+def _vault_evidence_state(evidence: dict) -> tuple[bool, str]:
+    fp = Path(str(evidence.get("resolved_path") or ""))
+    digest = str(evidence.get("file_sha256") or "").lower()
+    if not fp.is_file():
+        return False, "EVIDENCE_FILE_MISSING"
+    if not HEX64.match(digest):
+        return False, "EVIDENCE_FILE_SHA256_MISSING"
+    data, _, _ = read_file_checked(fp, max_bytes=16 * 1024 * 1024)
+    if sha256_bytes(data) != digest:
+        return False, "EVIDENCE_FILE_TAMPERED"
+    return True, "EVIDENCE_FILE_SHA256_MATCH"
 
 
 def _vault_revisions(note_dir: Path) -> list[Path]:
@@ -819,17 +1063,106 @@ def cmd_vault_read(args: list[str], ctx: dict) -> dict:
     raw = path.read_bytes()
     note = json.loads(raw.decode("utf-8"))
     fresh = _freshness(note.get("evidence") or {})
+    evidence_resolved, evidence_state = _vault_evidence_state(
+        note.get("evidence") or {})
     return {
         "ok": True, "note": note, "revision": note.get("revision"),
         "revision_count": len(revs), "digest": sha256_bytes(raw),
         "store_evidence_present": True,
-        "verified_memory": (fresh == "FRESH"),
+        "verified_memory": (fresh == "FRESH" and evidence_resolved),
         "freshness_status": fresh, "fresh": fresh == "FRESH",
+        "evidence_resolved": evidence_resolved,
+        "evidence_state": evidence_state,
         "read_session": ns.session,
     }
 
 
 # --------------------------- Improvement proposal --------------------------
+
+def _validate_proposal_evidence(evidence: list, input_path: Path) -> list:
+    out = []
+    for item in evidence:
+        if not isinstance(item, dict):
+            raise CliError("PROPOSAL_EVIDENCE_UNRESOLVED",
+                           "proposal evidence 必須是物件", 3)
+        artifact = str(item.get("artifact_path") or item.get("path") or "").strip()
+        digest = str(item.get("sha256") or item.get("digest") or "").lower()
+        if not artifact or not HEX64.match(digest):
+            raise CliError("PROPOSAL_EVIDENCE_UNRESOLVED",
+                           "proposal evidence 必須提供 artifact_path 與 SHA-256", 3)
+        fp = Path(artifact)
+        if not fp.is_absolute():
+            fp = input_path.parent / fp
+        fp = fp.resolve()
+        if not fp.is_file():
+            raise CliError("PROPOSAL_EVIDENCE_UNRESOLVED",
+                           f"proposal evidence 檔案不存在：{fp}", 3)
+        data, resolved, _ = read_file_checked(fp, max_bytes=16 * 1024 * 1024)
+        if sha256_bytes(data) != digest:
+            raise CliError("PROPOSAL_EVIDENCE_UNRESOLVED",
+                           "proposal evidence SHA-256 不符", 3)
+        parsed = _parse_file_locator(str(item.get("locator") or ""))
+        if parsed:
+            _, line_no = parsed
+            lines = data.decode("utf-8-sig", errors="replace").splitlines()
+            if line_no < 1 or line_no > len(lines):
+                raise CliError("PROPOSAL_EVIDENCE_UNRESOLVED",
+                               "proposal evidence locator 行號越界", 3)
+            excerpt = str(item.get("excerpt") or "").strip()
+            if excerpt and excerpt not in lines[line_no - 1]:
+                raise CliError("PROPOSAL_EVIDENCE_UNRESOLVED",
+                               "proposal evidence excerpt 與原檔行不符", 3)
+        copy = dict(item)
+        copy.update({"artifact_path": str(resolved),
+                     "sha256": digest, "file_sha256": digest})
+        out.append(copy)
+    return out
+
+def _validate_proposal_comparison(comparison, input_path: Path):
+    if not isinstance(comparison, dict):
+        return "NO_CONCLUSION", []
+    if comparison.get("same_resources") is not True:
+        return "NO_CONCLUSION", []
+    resources = comparison.get("resources")
+    methods = comparison.get("methods") or []
+    if not isinstance(resources, dict) or not resources or len(methods) < 2:
+        return "NO_CONCLUSION", []
+    validated = []
+    for item in methods:
+        if not isinstance(item, dict):
+            return "NO_CONCLUSION", []
+        artifact = str(item.get("artifact_path") or item.get("path") or "").strip()
+        digest = str(item.get("sha256") or item.get("digest") or "").lower()
+        if not artifact or not HEX64.match(digest):
+            return "NO_CONCLUSION", []
+        fp = Path(artifact)
+        if not fp.is_absolute():
+            fp = input_path.parent / fp
+        fp = fp.resolve()
+        if not fp.is_file():
+            return "NO_CONCLUSION", []
+        data, resolved, _ = read_file_checked(fp, max_bytes=8 * 1024 * 1024)
+        if sha256_bytes(data) != digest:
+            return "NO_CONCLUSION", []
+        try:
+            body = json.loads(data.decode("utf-8-sig"))
+        except Exception:
+            return "NO_CONCLUSION", []
+        if body.get("resources") != resources:
+            return "NO_CONCLUSION", []
+        if str(body.get("method") or "") != str(item.get("name") or ""):
+            return "NO_CONCLUSION", []
+        score = body.get("score")
+        if score is None and isinstance(body.get("metrics"), dict):
+            score = body["metrics"].get("score")
+        if not isinstance(score, (int, float)):
+            return "NO_CONCLUSION", []
+        validated.append({
+            "name": item.get("name"), "score": score,
+            "artifact_path": str(resolved), "sha256": digest,
+            "resources": resources,
+        })
+    return "COMPARABLE_FIXED_RESOURCES", validated
 
 def cmd_proposal_create(args: list[str], ctx: dict) -> dict:
     del ctx
@@ -839,6 +1172,8 @@ def cmd_proposal_create(args: list[str], ctx: dict) -> dict:
     ns = p.parse_args(args)
     case = _load_json(ns.input)
     evidence = case.get("evidence") or []
+    if evidence and case.get("no_delta") is not True:
+        evidence = _validate_proposal_evidence(evidence, ns.input)
     if case.get("no_delta") is True or not evidence:
         res = {
             "schema_version": SCHEMA_VERSION,
@@ -854,12 +1189,8 @@ def cmd_proposal_create(args: list[str], ctx: dict) -> dict:
             raise CliError("PROPOSAL_INCOMPLETE",
                            f"提案缺必要欄位：{','.join(missing)}", 2)
         comparison = case.get("resource_comparison")
-        comp_status = "NO_CONCLUSION"
-        if isinstance(comparison, dict):
-            methods = comparison.get("methods") or []
-            same_res = comparison.get("same_resources") is True
-            if len(methods) >= 2 and same_res:
-                comp_status = "COMPARABLE_FIXED_RESOURCES"
+        comp_status, validated_methods = _validate_proposal_comparison(
+            comparison, ns.input)
         auto_applied = any(bool(case.get(k)) for k in (
             "auto_install", "auto_skill_change", "auto_canonical_write",
             "auto_oracle_change"))
@@ -877,6 +1208,13 @@ def cmd_proposal_create(args: list[str], ctx: dict) -> dict:
             "affected_tests": case.get("affected_tests"),
             "rollback": case.get("rollback"),
             "resource_comparison_status": comp_status,
+            "resource_comparison": {
+                "same_resources": bool(isinstance(comparison, dict)
+                                       and comparison.get("same_resources") is True),
+                "resources": comparison.get("resources")
+                if isinstance(comparison, dict) else None,
+                "validated_methods": validated_methods,
+            },
             "applied": False,
             "auto_apply_requested": auto_applied,
             "authority": "candidate_only",
@@ -940,12 +1278,168 @@ def _oracle_score(method: str, task: dict, out: dict) -> dict:
     }
 
 
+def _product_tree_digest(root: Path) -> str:
+    h = hashlib.sha256()
+    for p in sorted(root.rglob("*")):
+        if p.is_file() and ".git" not in p.parts and "__pycache__" not in p.parts:
+            h.update(p.relative_to(root).as_posix().encode())
+            h.update(b"\0")
+            h.update(p.read_bytes())
+            h.update(b"\0")
+    return h.hexdigest()
+
+
+def _score_real_research(task: dict, outcome: dict) -> dict:
+    """Same scorer for both methods: oracle tokens must appear in actual output
+    and every required locator must be present in the recorded locators."""
+    oracle = task.get("oracle") or {}
+    output = str(outcome.get("actual_output") or "")
+    locators = [str(x) for x in (outcome.get("locators") or [])]
+    tokens = [str(x) for x in (oracle.get("required_substrings") or [])]
+    need_locs = [str(x) for x in (oracle.get("required_locators") or [])]
+    content_ok = bool(tokens) and all(t in output for t in tokens)
+    loc_ok = bool(need_locs) and all(l in locators for l in need_locs)
+    return {
+        "correct": bool(content_ok and loc_ok),
+        "content_match": content_ok,
+        "locator_match": loc_ok,
+        "missing_tokens": [t for t in tokens if t not in output],
+        "missing_locators": [l for l in need_locs if l not in locators],
+    }
+
+
+def _validate_research_benchmark_receipt(path: Path) -> dict:
+    raw, resolved, _ = read_file_checked(path, max_bytes=16 * 1024 * 1024)
+    r = json.loads(raw.decode("utf-8-sig"))
+    errors = []
+    if r.get("kind") != "NativeResearchBenchmarkReceipt":
+        errors.append("KIND_INVALID")
+    if r.get("host") != "Work/Codex":
+        errors.append("HOST_INVALID")
+    subject = _product_tree_digest(PRODUCT_ROOT)
+    if r.get("subject_digest") != subject:
+        errors.append("SUBJECT_MISMATCH")
+    version = json.loads((PRODUCT_ROOT / "plugin-dist/ckrs/plugin.json").read_text(
+        encoding="utf-8"))["version"]
+    if r.get("version") != version:
+        errors.append("VERSION_MISMATCH")
+    tasks = r.get("tasks") or []
+    kinds = [t.get("kind") for t in tasks if isinstance(t, dict)]
+    if len(tasks) != 3 or set(kinds) != {
+            "cross_file", "wrong_prior", "recent_version_conflict"}:
+        errors.append("THREE_REPRESENTATIVE_TASKS_REQUIRED")
+    if r.get("answers_withheld_from_workers") is not True:
+        errors.append("ANSWER_WITHHELD_NOT_VERIFIED")
+    if r.get("same_scorer") is not True or r.get("same_model") is not True:
+        errors.append("CONTROL_EQUALITY_NOT_VERIFIED")
+    if r.get("resource_control_equal") is not True:
+        errors.append("RESOURCE_CONTROL_NOT_EQUAL")
+    if r.get("self_eval_used") is not False:
+        errors.append("SELF_EVAL_NOT_ALLOWED")
+    model = r.get("model")
+    if not str(model or "").strip():
+        errors.append("MODEL_MISSING")
+    methods_in = r.get("methods") or {}
+    methods_out = {}
+    for method_name in ("ckrs_evidence", "single_source_baseline"):
+        m = methods_in.get(method_name) or {}
+        outcomes = m.get("outcomes") or []
+        if len(outcomes) != 3:
+            errors.append(f"OUTCOMES_INCOMPLETE:{method_name}")
+            continue
+        by_task = {str(o.get("task_id")): o for o in outcomes if isinstance(o, dict)}
+        task_by_id = {str(t.get("task_id")): t for t in tasks if isinstance(t, dict)}
+        if set(by_task) != set(task_by_id):
+            errors.append(f"TASK_SET_MISMATCH:{method_name}")
+            continue
+        scored_outcomes = []
+        for tid, task in task_by_id.items():
+            o = by_task[tid]
+            scored = _score_real_research(task, o)
+            if o.get("correct") is not None and bool(o.get("correct")) != scored["correct"]:
+                errors.append(f"SCORE_MISMATCH:{method_name}:{tid}")
+            if not str(o.get("actual_output") or "").strip():
+                errors.append(f"ACTUAL_OUTPUT_MISSING:{method_name}:{tid}")
+            if o.get("model") != model:
+                errors.append(f"MODEL_MISMATCH:{method_name}:{tid}")
+            usage = o.get("token_usage") or {}
+            if (usage.get("verified") is not True
+                    or usage.get("basis") != "HOST_SESSION_ROLLOUT_TOKEN_USAGE"
+                    or int(usage.get("total_tokens") or 0) <= 0):
+                errors.append(f"TOKEN_USAGE_UNVERIFIED:{method_name}:{tid}")
+            if not isinstance(o.get("elapsed_ms"), (int, float)) or o["elapsed_ms"] <= 0:
+                errors.append(f"ELAPSED_TIME_MISSING:{method_name}:{tid}")
+            if not isinstance(o.get("interventions"), int) or o["interventions"] < 0:
+                errors.append(f"INTERVENTIONS_INVALID:{method_name}:{tid}")
+            tf = Path(str(o.get("trace_file") or ""))
+            if not tf.is_file() or sha256_bytes(tf.read_bytes()) != o.get("trace_sha256"):
+                errors.append(f"TRACE_MISSING_OR_TAMPERED:{method_name}:{tid}")
+            pf = Path(str(o.get("prompt_file") or ""))
+            if not pf.is_file() or sha256_bytes(pf.read_bytes()) != o.get("prompt_sha256"):
+                errors.append(f"PROMPT_MISSING_OR_TAMPERED:{method_name}:{tid}")
+            else:
+                ptext = pf.read_text(encoding="utf-8", errors="replace")
+                for token in task.get("oracle", {}).get("required_substrings") or []:
+                    if str(token) in ptext:
+                        errors.append(f"ORACLE_LEAKED_IN_PROMPT:{method_name}:{tid}")
+            scored_outcomes.append({
+                "task_id": tid, "correct": scored["correct"],
+                "content_match": scored["content_match"],
+                "locator_match": scored["locator_match"],
+                "actual_output": str(o.get("actual_output") or "")[:2000],
+                "elapsed_ms": o.get("elapsed_ms"),
+                "token_usage": usage,
+                "interventions": o.get("interventions"),
+                "trace_file": str(tf), "trace_sha256": o.get("trace_sha256"),
+            })
+        methods_out[method_name] = {
+            "correct_tasks": sum(1 for x in scored_outcomes if x["correct"]),
+            "accuracy": round(sum(1 for x in scored_outcomes if x["correct"])
+                              / max(1, len(scored_outcomes)), 4),
+            "outcomes": scored_outcomes,
+            "resources": m.get("resources") or r.get("resources"),
+        }
+    if errors:
+        return {
+            "schema_version": SCHEMA_VERSION, "kind": "QualityEvaluation",
+            "status": "NO_CONCLUSION", "reason": "REAL_RESEARCH_RECEIPT_INVALID",
+            "validation_errors": errors,
+            "eligible_for_required_positive": False,
+        }
+    return {
+        "schema_version": SCHEMA_VERSION, "kind": "QualityEvaluation",
+        "status": "BENCHMARK_COMPLETE",
+        "evaluation_basis": "real_native_research_comparison_same_model_sources_resources_oracle",
+        "eligible_for_required_positive": True,
+        "self_eval_used": False,
+        "report_length_used_as_metric": False,
+        "source_count_used_as_metric": False,
+        "old_benchmark_reused": False,
+        "resource_control_equal": True,
+        "resource_control": r.get("resources"),
+        "model": model,
+        "task_kinds": sorted(kinds),
+        "methods": methods_out,
+        "answers_withheld_from_workers": True,
+        "same_scorer": True,
+        "same_model": True,
+        "receipt": {"path": str(resolved), "sha256": sha256_bytes(raw)},
+        "conclusion": "COMPARABLE_REAL_RESEARCH_OUTPUTS_UNDER_SAME_CONTROLS",
+    }
+
+
 def cmd_quality_eval(args: list[str], ctx: dict) -> dict:
     del ctx
     p = JsonParser(prog="ckrs quality-eval", add_help=False)
     p.add_argument("--dataset", type=Path, default=DEFAULT_DATASET)
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--research-receipt", type=Path)
     ns = p.parse_args(args)
+    if ns.research_receipt is not None:
+        res = _validate_research_benchmark_receipt(ns.research_receipt)
+        ns.out.mkdir(parents=True, exist_ok=True)
+        write_json_atomic(ns.out / "quality-result.json", res)
+        return {"ok": True, "result": res}
     if not ns.dataset.is_file():
         res = {"schema_version": SCHEMA_VERSION, "kind": "QualityEvaluation",
                "status": "NO_CONCLUSION", "reason": "DATASET_MISSING"}
@@ -961,6 +1455,7 @@ def cmd_quality_eval(args: list[str], ctx: dict) -> dict:
                "task_count": len(tasks), "oracle_present": oracle_present}
         write_json_atomic(ns.out / "quality-result.json", res)
         return {"ok": True, "result": res}
+    source_root = PRODUCT_ROOT / "evaluation/benchmark/sources"
     resources = {
         "processes_per_run": 1, "steps_cap": 1,
         "timeout_seconds": 20, "token_budget": 20000,
@@ -1059,8 +1554,11 @@ def cmd_quality_eval(args: list[str], ctx: dict) -> dict:
                 else "evidence-verify"))
             argv = [sys.executable, str(CLI), cmd_name, "--input",
                     str(case_path), "--out", str(out_dir)]
+            if task.get("kind") != "challenge":
+                argv += ["--source-root", str(source_root)]
             if task.get("kind") == "challenge":
-                argv += ["--workspace", str(workspace)]
+                argv += ["--workspace", str(workspace), "--source-root",
+                         str(source_root)]
             proc = subprocess.run(
                 argv,
                 env=env, cwd=str(PRODUCT_ROOT), capture_output=True, text=True,
@@ -1085,8 +1583,9 @@ def cmd_quality_eval(args: list[str], ctx: dict) -> dict:
         }
     res = {
         "schema_version": SCHEMA_VERSION, "kind": "QualityEvaluation",
-        "status": "BENCHMARK_COMPLETE",
-        "evaluation_basis": "deterministic_oracle_comparison_not_model_self_eval",
+        "status": "FIXTURE_CONTRACT_ONLY",
+        "eligible_for_required_positive": False,
+        "evaluation_basis": "deterministic_fixture_contract_only_not_research_quality",
         "self_eval_used": False,
         "report_length_used_as_metric": False,
         "source_count_used_as_metric": False,

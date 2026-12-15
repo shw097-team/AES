@@ -7,13 +7,13 @@ CKRS is a private Codex plugin (`plugin-dist/ckrs/`, `ckrs@ckrs-local`,
 `knowledge-search` and `technical-investigation`. It runs independently of
 PA-ASES and uses Native Codex as its host.
 
-> **Status: PARTIAL / capability HOLD.** This candidate hardens false-green
-> acceptance and delivers real local search, parsing, evidence/RCA, bounded
-> background worker and raw-derived evidence-challenge paths. Required
-> native-session E2E, qualified RLM, mature Docling/QMD/KB auth receipts and
-> Native background receipts are still HOLD/BLOCKED in this environment.
-> The known-good main private install remains `v0.1.0`; `v0.2.0` is a candidate,
-> not a formal release.
+> **Status: PRIVATE CANDIDATE — acceptance is receipt-bound outside this tree.**
+> This product tree ships the convergence implementation and harness, but it
+> does not self-declare acceptance. Pass/fail status, the exact subject digest,
+> raw evidence hashes, private install/rollback results and public delivery
+> readback are recorded only by receipts bound to this frozen subject under the
+> workspace convergence work area. Formal release (G08) remains
+> `NOT_AUTHORIZED`; the archived `v0.1.0` snapshot remains the rollback LKG.
 
 Install with the official CLI (never hand-edit the plugin cache):
 
@@ -33,12 +33,15 @@ python plugin-dist/ckrs/scripts/ckrs.py plugins
 
 ## Capability boundaries changed in v0.2.0
 
-- `rlm` fails closed with `RLM_PROVIDER_NOT_INSTALLED`. The deterministic
-  `recursive-retrieval` helper reports `qualified=false`, `answer=null` and
-  `model_calls=0`; it is never accepted as RLM positive evidence.
-- `research-start` requires an explicit task `--plan`; tasks execute a
-  read-only Python worker and persist verified stdout/stderr/artifact digests.
-  It is labeled `python_bounded_local_runner`, `native_background=false`.
+- `rlm` fails closed without a receipt; `rlm --native-receipt` validates a
+  host-model recursive subagent receipt (corpus hashes, parent/child trace,
+  source locators, host rollout token usage/cap). The deterministic
+  `recursive-retrieval` helper remains `qualified=false` and is never accepted
+  as RLM positive evidence.
+- `research-start` requires an explicit task `--plan`; the local worker runner
+  persists verified stdout/stderr/artifact digests and remains labeled
+  `native_background=false`. Native session background/restart/cancel evidence
+  is accepted only via receipt-bound host session traces.
 - `fanout` is a Python worker contract fixture, explicitly
   `native_subagents=false` / `host_sandbox=false`; Native subagent acceptance
   requires a host-session receipt.
@@ -52,9 +55,15 @@ python plugin-dist/ckrs/scripts/ckrs.py plugins
 - `specialist-deep` is `COMPLETE` only when all U1 branches are HIT; `LIMITED`
   is never a complete positive PASS. The local HTTP KB fixture is labeled as a
   contract-only unauthenticated header fixture, not a real ACL.
+- `parse-mature` uses existing official-runtime pdfplumber/pypdfium2/
+  python-docx/openpyxl/python-pptx and Windows OCR as a qualified mature
+  equivalent; `qmd-init/index/update/search` wire pinned QMD v2.9.0 through
+  isolated config/cache and scoped collections; KB connectors support
+  bearer-token-file identity against server ACLs.
 - `delivery/ckrs_exact_set.py` requires receipt-bound same-subject evidence for
-  Native E2E/fanout, real KB auth, Docling, QMD and fresh review; legacy
-  `fresh-review.md` length is no longer sufficient.
+  Native E2E/fanout/RLM/background, real KB auth, mature parser, QMD,
+  Hyperresearch/ARIS selected reuse and fresh review; legacy `fresh-review.md`
+  length is no longer sufficient.
 
 Dependencies, pinned upstream commits, licenses and fallbacks are in
 `config/ckrs/dependencies.json`, `config/ckrs/research/specialists/registry.json`

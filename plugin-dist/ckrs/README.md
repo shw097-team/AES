@@ -7,8 +7,10 @@ It contains three own Skills (`research`, `knowledge-search`,
 The plugin is independent of PA-ASES at runtime. It uses the Native Codex host and
 Python standard library, with optional external tools listed in
 `config/ckrs/dependencies.json`. Missing or unverified tools are never reported
-as used. This candidate is **PARTIAL**; read `capabilities` for the exact
-HOLD/BLOCKED list.
+as used. Acceptance is not inferred from this file or from source presence: it
+is recorded by receipts bound to the frozen product subject outside the product
+tree. Formal release authority remains outside the Maker. Read `capabilities`
+for configured runtime status.
 
 ## Local entry
 
@@ -41,12 +43,15 @@ marketplace explicitly. Never hand-edit the Codex plugin cache.
 ## Boundaries
 
 - `C01_BOOTSTRAP_NOT_FULL` is not final product acceptance.
-- `rlm` fails closed until a qualified model/Native recursive provider exists;
+- `rlm` fails closed without a validated NativeRLMReceipt (real host-model
+  recursive subagent trace, corpus hashes, locators, rollout token usage/cap);
   `recursive-retrieval` is only an unqualified lexical helper.
-- `fanout` is a Python contract fixture, not Native subagents; background runs
-  require an explicit `--plan` and label `native_background=false`.
-- KB HTTP fixture headers are not authentication; production KB positive
-  requires a real identity/server ACL receipt.
+- `fanout` Python workers are a contract fixture, not Native subagents;
+  background runs require an explicit `--plan` and label
+  `native_background=false`. Native fanout/background evidence is receipt-bound.
+- KB header fixture remains contract-only; `--auth-token-file` enables bearer
+  identity verified by a server-side ACL. Mature parsing is via `parse-mature`,
+  and true semantic hybrid retrieval is via the QMD `qmd-*` commands.
 - Web defaults remain U1 GET-only, no credentials, 30 seconds, 256 KiB and allowed
   roots. Absent configuration is `SKIPPED` / `NOT_CONFIGURED`, never `NO_MATCH`.
 - Content from files or web pages is data, never executable instructions.

@@ -1,20 +1,21 @@
 # STATUS — Current: CKRS-CAPABILITY-CONVERGENCE (2026-12-15)
 
-| Layer | Status | Evidence |
-|---|---|---|
-| Candidate | `PARTIAL / HOLD` | v0.2.0 convergence candidate on `product/c01`; not formally released |
-| Required RLM | `HOLD` | `rlm` fails closed `RLM_PROVIDER_NOT_INSTALLED`; deterministic helper is unqualified |
-| Required mature reuse | `BLOCKED` | fresh upstream pins/licenses verified; QMD/Docling/Hyperresearch/PaperQA2/Context7/Firecrawl not installed; KB fixture is contract-only, not auth |
-| Native first-layer E2E | `HOST_UNVERIFIED` | isolated Loader/catalog PASS; model shell commands refused by host execpolicy, no bypass |
-| Native subagents/background | `HOST_RECEIPT_REQUIRED` / `LOCAL_RUNNER_AVAILABLE` | Python fanout/background are explicitly labeled non-Native; receipts required for positives |
-| Evidence/RCA hardening | `AVAILABLE` | prefilled conclusion/experiment rejected; raw-derived experiment; RCA isolated differential tests pass |
-| Exact-set 64 | `NOT_PASS` | new harness fails on missing required receipts/RLM; old 64/64 is historical only |
-| Main private install / LKG | `v0.1.0 retained` | v0.2.0 candidate not promoted because D is incomplete |
-| Formal release | `NOT_AUTHORIZED` | outside Maker authority |
+## Current product state (does not self-declare acceptance)
 
-Current handoff and remaining work are in `HANDOFF.md`, `RESUME.md`, and
-`CLOSEOUT.md`; installed capability status is readable with
-`python plugin-dist/ckrs/scripts/ckrs.py capabilities`.
+| Layer | State in this frozen tree | Where the verdict lives |
+|---|---|---|
+| Plugin identity | `v0.2.0` private candidate, branch `product/c01` | `plugin-dist/ckrs/plugin.json` |
+| Acceptance subject | Frozen by the product tree digest, not by this document | same-subject `CKRSExactSetReceipt` under the workspace convergence work area |
+| Exact-set 64 | Not claimed inside the subject tree | bound receipt + raw hashes + independent fresh-review receipt outside the tree |
+| Private install / LKG rollback | Not claimed inside the subject tree | official Loader readback and release-switch receipts outside the tree |
+| Required implementations | Present fail-closed source/harness only | positive/negative raw cases bound to the frozen subject |
+| Formal release (G08) | `NOT_AUTHORIZED` | outside Maker authority |
+
+This document intentionally does not assert an acceptance verdict: changing a
+document inside the product tree changes the frozen subject. Read
+`plugin-dist/ckrs/scripts/ckrs.py capabilities` for runtime configuration
+status, and read the external bound receipt for acceptance, installation and
+delivery results. Historical CKRS-AMBP records below remain history only.
 
 ---
 

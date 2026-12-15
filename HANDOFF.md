@@ -3,19 +3,19 @@
 ## Current takeover (read this first)
 
 - Mission: `CKRS-CAPABILITY-CONVERGENCE`; candidate plugin **v0.2.0** (`product/c01`).
-- State: **A complete; B/C/D/E PARTIAL / HOLD** — not complete private product.
-- Closed false greens: RLM `qualified=true`, sleep background completion, Python
-  fanout mislabeled as native, `LIMITED` deep positive, prefilled
-  evidence-challenge answers/experiments, catalog-only Native E2E, and
-  file-length-only fresh review.
-- Remaining blockers (need real host/install/credentials/services, not more
-  local claims): qualified RLM provider; Native first-layer CKRS Skill
-  execution receipt (host execpolicy currently refuses child shell tools);
-  Native fanout/background receipts; Docling; QMD; production KB real auth;
-  live U1 specialist network for final acceptance; substantive fresh review
-  receipt on frozen candidate.
-- Main private install remains known-good **v0.1.0**; do not promote v0.2.0
-  until final same-subject 64-case acceptance passes.
+- State: **private candidate read via external bound acceptance receipts**;
+  this product tree does not self-declare PASS.
+- Required evidence is same-subject and timestamped after the freeze: clean
+  installed Native E2E; native fanout/background/cancel; native-model recursive
+  RLM; two-plugin coexistence; real research benchmark; paper full-text/
+  versioned-docs/deep synthesis; QMD/mature parser/KB auth/Hyperresearch/ARIS
+  reuse. Read the external receipts and their SHA-256 bindings rather than
+  trusting source presence.
+- Same-subject exact-set, fresh reviewer receipt, official Loader
+  install/rollback/reinstall and public repo/CI readback belong outside the
+  product subject under the workspace convergence evidence.
+- Formal promotion remains outside the Maker; never reuse old v0.1.0 or
+  pre-freeze receipts as new acceptance.
 - Read: `STATUS.md`, `README.md`, `sources/pins.json`,
   `config/ckrs/dependencies.json`, `delivery/ckrs_exact_set.py`,
   `python plugin-dist/ckrs/scripts/ckrs.py capabilities`.

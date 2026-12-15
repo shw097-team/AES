@@ -46,6 +46,30 @@
       "use_cases": ["api-version"]
     },
     {
+      "provider": "papers-fulltext",
+      "named_tool": "PaperQA2 (NOT_INSTALLED) / Native U1 full-text HTML + host-model QA",
+      "role": "Full-text literature retrieval and grounded QA",
+      "version_observed": "arXiv HTML endpoint observed 2026-12-15; local thin wiring",
+      "license": "arXiv API/HTML terms; CKRS adapter license pending CR11",
+      "wiring": "U1 GET-only export.arxiv.org/html/<id> (<=256KiB) -> section/paragraph locators -> native host-model QA",
+      "fallback": "No PaperQA2 name claim; metadata/abstract remains LIMITED only",
+      "status": "WIRED_NATIVE_EQUIVALENT",
+      "wired": true,
+      "use_cases": ["papers"]
+    },
+    {
+      "provider": "versioned-docs",
+      "named_tool": "Context7 (NOT_INSTALLED) / official versioned docs U1",
+      "role": "Versioned official API documentation retrieval",
+      "version_observed": "docs.python.org/3.11 observed 2026-12-15",
+      "license": "PSF documentation license; Context7 not installed",
+      "wiring": "U1 GET-only official versioned docs URL -> page-line locators -> native host-model QA",
+      "fallback": "No Context7 name claim; GitHub release API remains separate",
+      "status": "WIRED_NATIVE_EQUIVALENT",
+      "wired": true,
+      "use_cases": ["api-version"]
+    },
+    {
       "provider": "recent",
       "named_tool": "last30days (MISSING; Bash/Write/WebSearch U1 conflict)",
       "role": "Recent time-window research",

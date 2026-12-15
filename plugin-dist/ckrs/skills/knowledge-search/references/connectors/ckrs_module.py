@@ -422,6 +422,8 @@ def _kb_op(ns, path: str, params: dict):
         "schema_version": SCHEMA_VERSION,
         "kind": "ReadOnlyKBConnectorResult",
         "connector": "ckrs_readonly_kb_http",
+        "auth_model": "CALLER_SUPPLIED_HEADER_FIXTURE_ONLY_NOT_AUTH",
+        "production_auth_verified": False,
         "method": "GET",
         "write_attempted": False,
         "endpoint": ns.endpoint,
@@ -492,8 +494,8 @@ def register(api) -> None:
     api.command("web-fetch", cmd_web_fetch,
                 "U1 GET-only/no-credential/30s/256KiB/allowlist/SSRF fetcher")
     api.command("kb-datasets", cmd_kb_datasets,
-                "唯讀知識庫 connector：列出 account 可見 datasets")
+                "唯讀 KB HTTP 合約 connector：自填 header 非真認證，production 未證")
     api.command("kb-search", cmd_kb_search,
-                "唯讀知識庫 connector：經 server ACL 搜尋")
+                "唯讀 KB 合約搜尋；fixture header 結果不得充 production ACL 正向")
     api.command("kb-retrieve", cmd_kb_retrieve,
                 "唯讀知識庫 connector：取回 chunk 與 original locator")

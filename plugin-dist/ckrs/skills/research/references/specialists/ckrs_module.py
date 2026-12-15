@@ -465,7 +465,8 @@ def cmd_deep(args: list[str], ctx: dict) -> dict:
         ],
     }
     _out(ns.out, res)
-    return {"ok": status != "BLOCKED", "result": res}
+    # LIMITED is a valid honest partial result, never a complete positive PASS.
+    return {"ok": status == "COMPLETE", "result": res}, (0 if status == "COMPLETE" else 3)
 
 
 def cmd_invoke(args: list[str], ctx: dict) -> dict:

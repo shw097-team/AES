@@ -10,6 +10,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -124,8 +125,18 @@ def _eval_claim(claim: dict, sources: dict[str, dict]) -> tuple[dict, dict]:
     contrary_resolved = contrary_disp in (
         "RESOLVED_REFUTED", "RESOLVED_SUPERSEDED")
     challenge = claim.get("challenge") or {}
-    challenge_ran = challenge.get("ran") is True
-    challenge_outcome = challenge.get("outcome") if challenge_ran else "NOT_RUN"
+    challenge_query = str(challenge.get("query") or "").strip()
+    # Never trust caller-supplied ran/outcome: execute the named query against
+    # the supplied source excerpts in this invocation.
+    challenge_matches = []
+    if challenge_query:
+        for s in sources.values():
+            if challenge_query.casefold() in str(s.get("excerpt") or "").casefold():
+                challenge_matches.append(s)
+    challenge_ran = bool(challenge_query)
+    challenge_outcome = (
+        "NOT_RUN" if not challenge_ran else
+        "OVERTURNED" if challenge_matches else "RESISTED")
     material = bool(claim.get("material", True))
     reasons = []
     revised = None
@@ -133,9 +144,9 @@ def _eval_claim(claim: dict, sources: dict[str, dict]) -> tuple[dict, dict]:
         status, reason = "UNVERIFIED", "CHALLENGE_NOT_RUN"
     elif challenge_outcome == "OVERTURNED":
         status = "REVISED_BY_CHALLENGE"
-        revised = (challenge.get("revised_conclusion")
-                   or claim.get("revised_conclusion")
-                   or challenge.get("counterexample"))
+        revised, _basis = _derive_revised_conclusion(
+            str(claim.get("text") or ""),
+            str(challenge_matches[0].get("excerpt") or ""))
         reason = "COUNTEREXAMPLE_FOUND"
     elif contrary_ok and not contrary_resolved:
         status, reason = "CONFLICTED", "UNRESOLVED_CONTRARY_EVIDENCE"
@@ -189,7 +200,9 @@ def _eval_claim(claim: dict, sources: dict[str, dict]) -> tuple[dict, dict]:
         "duplicate_support_records": len(support_ok) - len(groups),
         "challenge": {
             "ran": challenge_ran, "outcome": challenge_outcome,
+            "execution_basis": "LOCAL_QUERY_SCAN_EXECUTED",
             "query": challenge.get("query"),
+            "matched_source_ids": [s["source_id"] for s in challenge_matches],
         },
     }
     cross = {
@@ -391,49 +404,185 @@ def cmd_evidence_baseline(args: list[str], ctx: dict) -> dict:
     return {"ok": True, "result": res}
 
 
+def _derive_revised_conclusion(prior: str, excerpt: str) -> tuple[str, str]:
+    """Derive revision only from counterexample raw excerpt; never trust input."""
+    assignment = re.compile(r"\b([A-Za-z_][A-Za-z0-9_.-]{1,40})\s*=\s*([^\s,;，。]+)")
+    prior_matches = list(assignment.finditer(prior))
+    for pm in prior_matches:
+        key, old = pm.group(1), pm.group(2)
+        for om in assignment.finditer(excerpt):
+            if om.group(1) == key and om.group(2) != old:
+                revised = prior[:pm.start()] + om.group(0) + prior[pm.end():]
+                return revised, f"DERIVED_FROM_COUNTEREXAMPLE_LOCATOR:{om.group(0)}"
+    return f"{prior} → {excerpt[:300]}", "DERIVED_FROM_RAW_COUNTEREXAMPLE_EXCERPT"
+
+
+def _run_challenge_experiment(exp: dict, workspace: Path | None) -> dict:
+    if not isinstance(exp, dict):
+        raise CliError("EXPERIMENT_INVALID", "experiment 必須是 object", 2)
+    if exp.get("status") == "RUN" and not exp.get("command"):
+        raise CliError(
+            "EXPERIMENT_RAW_REQUIRED",
+            "拒收自填 experiment.status=RUN；需提供可實跑 command 與 workspace", 3)
+    cmd = exp.get("command")
+    if not cmd:
+        return {"status": "NOT_RUN", "claim_passed": False}
+    if not isinstance(cmd, list) or not cmd:
+        raise CliError("EXPERIMENT_INVALID", "experiment.command 必須是非空 argv", 2)
+    if workspace is None:
+        raise CliError("EXPERIMENT_WORKSPACE_REQUIRED",
+                       "執行實驗必須提供 --workspace 隔離目錄", 3)
+    ws = workspace.resolve()
+    if not ws.is_dir():
+        raise CliError("EXPERIMENT_WORKSPACE_MISSING", str(ws), 2)
+    argv = [str(x) for x in cmd]
+    if argv[0] in ("python", "{python}", "sys.executable"):
+        argv[0] = sys.executable
+    if Path(argv[0]).name.lower() not in (
+            Path(sys.executable).name.lower(), "python.exe", "python"):
+        raise CliError("EXPERIMENT_COMMAND_DISALLOWED",
+                       "實驗只允許 Python 程式，不得直接啟動其他 OS 命令", 3)
+    for token in argv[1:]:
+        p = Path(token)
+        if p.is_absolute():
+            try:
+                p.resolve().relative_to(ws)
+            except ValueError as exc:
+                raise CliError("EXPERIMENT_PATH_OUTSIDE_WORKSPACE", token, 3) from exc
+    script = argv[1] if len(argv) > 1 and not argv[1].startswith("-") else None
+    if script is not None:
+        sp = (ws / script).resolve()
+        try:
+            sp.relative_to(ws)
+        except ValueError as exc:
+            raise CliError("EXPERIMENT_PATH_OUTSIDE_WORKSPACE", script, 3) from exc
+        if not sp.is_file():
+            raise CliError("EXPERIMENT_SCRIPT_MISSING", script, 2)
+    timeout = max(0.1, min(float(exp.get("timeout_seconds") or 20), 120))
+    env = {
+        "PATH": os.environ.get("PATH", ""),
+        "SYSTEMROOT": os.environ.get("SYSTEMROOT", ""),
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONUTF8": "1",
+        "HOME": str(ws),
+        "TEMP": str(ws),
+        "TMP": str(ws),
+    }
+    started = time.time()
+    try:
+        proc = subprocess.run(
+            argv, cwd=str(ws), env=env, capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=timeout, check=False)
+        raw = {
+            "argv": ["python" if i == 0 else x for i, x in enumerate(argv)],
+            "cwd": str(ws),
+            "exit": proc.returncode,
+            "stdout": proc.stdout,
+            "stderr": proc.stderr,
+            "stdout_sha256": sha256_bytes((proc.stdout or "").encode()),
+            "stderr_sha256": sha256_bytes((proc.stderr or "").encode()),
+            "timed_out": False,
+            "duration_ms": round((time.time() - started) * 1000, 2),
+            "sandbox_boundary": "ISOLATED_CWD_ENV_ONLY_NOT_OS_SANDBOX",
+        }
+    except subprocess.TimeoutExpired as exc:
+        raw = {
+            "argv": ["python" if i == 0 else x for i, x in enumerate(argv)],
+            "cwd": str(ws),
+            "exit": None,
+            "stdout": str(exc.stdout or ""),
+            "stderr": str(exc.stderr or ""),
+            "stdout_sha256": sha256_bytes(str(exc.stdout or "").encode()),
+            "stderr_sha256": sha256_bytes(str(exc.stderr or "").encode()),
+            "timed_out": True,
+            "duration_ms": round((time.time() - started) * 1000, 2),
+            "sandbox_boundary": "ISOLATED_CWD_ENV_ONLY_NOT_OS_SANDBOX",
+        }
+    observed = None
+    text = raw["stdout"].strip()
+    if text:
+        try:
+            parsed = json.loads(text)
+            if isinstance(parsed, dict) and parsed.get("observed") is not None:
+                observed = str(parsed["observed"])
+        except Exception:  # noqa: BLE001
+            pass
+    if observed is None and text:
+        observed = text.splitlines()[0].strip()[:1000]
+    expected = exp.get("expected_observation")
+    if expected is None:
+        expected = exp.get("expected")
+    return {
+        "status": "RUN",
+        "observed": observed,
+        "observed_derived_from": "RAW_EXPERIMENT_STDOUT",
+        "expected_observation": str(expected) if expected is not None else None,
+        "matches_expectation": (observed is not None and expected is not None
+                                and observed == str(expected)),
+        "discriminates": (observed is not None and expected is not None
+                          and observed != str(expected)),
+        "hypothesis_result": (
+            "NO_OBSERVATION" if observed is None else
+            "MATCHES_EXPECTATION" if expected is not None and observed == str(expected)
+            else "CONTRADICTS_EXPECTATION"),
+        "raw": raw,
+        "raw_exit": raw["exit"],
+        "raw_sha256": sha256_bytes(canonical_bytes(raw)),
+        "input_observation_ignored": "observed" in exp,
+    }
+
+
 def cmd_evidence_challenge(args: list[str], ctx: dict) -> dict:
     del ctx
     p = JsonParser(prog="ckrs evidence-challenge", add_help=False)
     p.add_argument("--input", type=Path, required=True)
     p.add_argument("--out", type=Path)
+    p.add_argument("--workspace", type=Path)
     ns = p.parse_args(args)
     case = _load_json(ns.input)
-    if case.get("query_fn_present") is False:
-        raise CliError("QUERY_FN_MISSING", "challenge query_fn 不存在", 3)
-    if case.get("executed") is False:
-        raise CliError("CHALLENGE_NOT_EXECUTED", "反查未執行，不可標 Challenge PASS", 3)
+    if "revised_conclusion" in case:
+        raise CliError(
+            "PREFILLED_CONCLUSION_FORBIDDEN",
+            "拒收預填 revised_conclusion；修訂只能由 raw 反例與實驗導出", 3)
     q = str(case.get("challenge_query") or "").strip()
     if not q:
         raise CliError("CHALLENGE_QUERY_MISSING", "缺具名 challenge_query", 3)
     matches = []
     for s in case.get("sources") or []:
         if q.casefold() in str(s.get("text") or "").casefold():
+            sid = str(s.get("id") or s.get("source_id") or "").strip()
+            locator = str(s.get("locator") or "").strip()
+            if not sid:
+                raise CliError("COUNTEREXAMPLE_SOURCE_ID_MISSING",
+                               "反例來源缺 source id，不可採信", 3)
+            if not locator:
+                raise CliError("COUNTEREXAMPLE_LOCATOR_MISSING",
+                               "反例來源缺 locator，不可作修訂依據", 3)
+            text_hash = sha256_bytes(str(s.get("text") or "").encode())
             matches.append({
-                "source_id": s.get("id") or s.get("source_id"),
-                "locator": s.get("locator"),
+                "source_id": sid,
+                "locator": locator,
                 "excerpt": str(s.get("text") or "")[:600],
+                "text_sha256": text_hash,
+                "source_provenance": {
+                    "source_id": sid, "locator": locator,
+                    "text_sha256": text_hash,
+                    "basis": "SUPPLIED_SOURCE_TEXT_WITH_LOCATOR",
+                },
             })
     prior = case.get("prior_conclusion")
     if matches:
         outcome = "COUNTEREXAMPLE_FOUND"
-        revised = case.get("revised_conclusion") or matches[0]["excerpt"]
+        revised, revision_basis = _derive_revised_conclusion(
+            str(prior or ""), matches[0]["excerpt"])
         status = "REVISED"
     else:
         outcome = "RESISTED"
         revised = prior
+        revision_basis = "NO_COUNTEREXAMPLE_KEEP_PRIOR"
         status = "COMPLETED"
     exp = case.get("experiment") or {"status": "NOT_RUN"}
-    if exp.get("status") == "RUN":
-        exp_out = {
-            "status": "RUN", "observed": exp.get("observed"),
-            "expected": exp.get("expected"),
-            "discriminates": exp.get("observed") != exp.get("expected"),
-            "hypothesis_result": ("DISCRIMINATED"
-                                  if exp.get("observed") != exp.get("expected")
-                                  else "NOT_DISCRIMINATED"),
-        }
-    else:
-        exp_out = {"status": "NOT_RUN", "claim_passed": False}
+    exp_out = _run_challenge_experiment(exp, ns.workspace)
     workers = case.get("worker_results") or []
     values = sorted({str(w.get("value")) for w in workers
                      if isinstance(w, dict) and w.get("value") is not None})
@@ -449,9 +598,28 @@ def cmd_evidence_challenge(args: list[str], ctx: dict) -> dict:
         "schema_version": SCHEMA_VERSION, "kind": "EvidenceChallengeResult",
         "created_at": utc_now(), "status": status,
         "challenge_query": q, "challenge_outcome": outcome,
-        "challenge_executed": True, "prior_conclusion": prior,
+        "challenge_executed": True,
+        "challenge_execution_basis": "LOCAL_SOURCE_SCAN_EXECUTED_BY_COMMAND",
+        "prior_conclusion": prior,
         "revised_conclusion": revised, "counterexamples": matches,
-        "raw_query": {"query": q, "matched": len(matches)},
+        "revision_basis": revision_basis,
+        "raw_query": {
+            "query": q, "matched": len(matches),
+            "matched_source_ids": [m["source_id"] for m in matches],
+            "matched_locators": [m["locator"] for m in matches],
+        },
+        "challenge_query_receipt": {
+            "kind": "ChallengeQueryExecution",
+            "query": q,
+            "query_sha256": sha256_bytes(q.encode()),
+            "executed_at": utc_now(),
+            "execution_basis": "LOCAL_SOURCE_SCAN",
+            "matched_source_ids": [m["source_id"] for m in matches],
+            "matched_locators": [m["locator"] for m in matches],
+            "source_text_hashes": {
+                m["source_id"]: m["text_sha256"] for m in matches
+            },
+        },
         "experiment": exp_out, "worker_dispute": dispute,
     }
     if ns.out:
@@ -674,8 +842,8 @@ def _oracle_score(method: str, task: dict, out: dict) -> dict:
     if task.get("kind") == "challenge":
         got_rev = out.get("revised_conclusion") or ""
         exp_rev = oracle.get("revised_conclusion") or ""
-        correct = (False if method == "single_source_baseline"
-                   else exp_rev in str(got_rev))
+        # Same scorer for every method: baseline is not hard-coded wrong.
+        correct = bool(exp_rev) and exp_rev in str(got_rev)
         false_verified = False
         counterexamples = out.get("counterexamples") or []
         locators_ok = bool(counterexamples) and all(
@@ -757,6 +925,35 @@ def cmd_quality_eval(args: list[str], ctx: dict) -> dict:
             case_path = tmp / "case.json"
             if task.get("kind") == "challenge":
                 case_payload = task["input"]
+                workspace = tmp / "workspace"
+                workspace.mkdir(parents=True, exist_ok=True)
+                prog = task.get("experiment_program")
+                if isinstance(prog, dict):
+                    rel = Path(str(prog.get("path") or ""))
+                    src = (PRODUCT_ROOT / rel).resolve()
+                    try:
+                        src.relative_to(PRODUCT_ROOT.resolve())
+                    except ValueError as exc:
+                        raise CliError(
+                            "BENCHMARK_PROGRAM_OUTSIDE_PRODUCT",
+                            str(rel), 3) from exc
+                    if not src.is_file():
+                        raise CliError(
+                            "BENCHMARK_PROGRAM_MISSING", str(rel), 2)
+                    (workspace / "experiment.py").write_bytes(src.read_bytes())
+                    fixture = src.parent / "config.toml"
+                    if fixture.is_file():
+                        (workspace / "config.toml").write_bytes(
+                            fixture.read_bytes())
+                    case_payload = {
+                        **case_payload,
+                        "experiment": {
+                            "command": ["python", "experiment.py"],
+                            "expected_observation": prog.get(
+                                "expected_observation"),
+                            "timeout_seconds": 20,
+                        },
+                    }
             else:
                 case_payload = task["input"]
             case_path.write_text(json.dumps(case_payload, ensure_ascii=False,
@@ -765,9 +962,12 @@ def cmd_quality_eval(args: list[str], ctx: dict) -> dict:
             cmd_name = (base_cmd or (
                 "evidence-challenge" if task.get("kind") == "challenge"
                 else "evidence-verify"))
+            argv = [sys.executable, str(CLI), cmd_name, "--input",
+                    str(case_path), "--out", str(out_dir)]
+            if task.get("kind") == "challenge":
+                argv += ["--workspace", str(workspace)]
             proc = subprocess.run(
-                [sys.executable, str(CLI), cmd_name, "--input",
-                 str(case_path), "--out", str(out_dir)],
+                argv,
                 env=env, cwd=str(PRODUCT_ROOT), capture_output=True, text=True,
                 encoding="utf-8", errors="replace", timeout=20, check=False)
             if proc.returncode != 0:

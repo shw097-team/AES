@@ -188,6 +188,27 @@ def wait_cli(h, sd, pred, timeout=15):
     raise AssertionError(f"background timeout {last}")
 
 
+def bg_plan(h, name, count, pacing_ms=0):
+    base = h.dir(f"plan-{name}")
+    src = base / "corpus.txt"
+    src.write_text(
+        "research-evidence entry=alpha\n"
+        "research-evidence entry=beta\n"
+        "unrelated line\n",
+        encoding="utf-8")
+    tasks = [{
+        "task_id": f"t{i + 1:03d}",
+        "query": "research-evidence" if i % 2 == 0 else "unrelated",
+        "source": "corpus.txt",
+        "test_pacing_ms": pacing_ms,
+    } for i in range(count)]
+    path = base / "plan.json"
+    path.write_text(json.dumps({
+        "schema_version": 1, "allowed_root": ".", "tasks": tasks,
+    }, ensure_ascii=False, indent=2), encoding="utf-8")
+    return path
+
+
 def make_budget(h, name, sub=5, exp=3):
     p = h.tmp / h.case / name
     limits = {"wall": {"limit": 600, "unit": "seconds"},
@@ -217,9 +238,20 @@ def c01p(h):
     out = h.dir("ind")
     proc, b = h.cli("independence", "independence-check", "--out", out)
     r = b["result"]
-    expect(proc.returncode == 0 and r["status"] == "INDEPENDENT_OK", "isolated CKRS run")
+    expect(proc.returncode == 0
+           and r["status"] == "INDEPENDENCE_VERIFIED_SMOKE_LIMITED"
+           and r["smoke_status"] == "LIMITED_BOOTSTRAP_ONLY"
+           and r["full_workflow_verified"] is False, "isolated smoke honestly LIMITED")
     expect(r["pa_ases_runtime_required"] is False and r["isolated_workflow_ok"], "no PA-ASES dependency")
-    return {"status": r["status"], "isolated": True, "version": "0.1.0"}
+    version = json.loads((PRODUCT / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))["version"]
+    receipt = _validate_native_e2e_receipt(
+        os.environ.get("CKRS_NATIVE_E2E_RECEIPT"), tree_digest(PRODUCT), version)
+    return {"status": r["status"], "isolated": True, "version": version,
+            "smoke_status": r["smoke_status"],
+            "full_workflow_verified": False,
+            "clean_codx_home": receipt.get("clean_codx_home") is True,
+            "native_e2e_session_id": receipt.get("session_id"),
+            "native_e2e_receipt": True}
 
 
 def c01n(h):
@@ -371,8 +403,26 @@ def c07p(h):
                       "--dataset", "dataset_alpha", "--document-id", "alpha-doc-1",
                       "--chunk-id", "alpha-doc-1#c1")
         expect("ALPHA-KB-7010" in rr["data"]["document"]["text"], "retrieve")
-        return {"datasets": ["dataset_alpha", "dataset_beta"], "method": "GET",
-                "locator": hit["original_locator"]}
+        contract = {
+            "datasets": ["dataset_alpha", "dataset_beta"], "method": "GET",
+            "locator": hit["original_locator"],
+            "auth_model": s.get("auth_model"),
+            "production_auth_verified": s.get("production_auth_verified"),
+        }
+        expect(s.get("auth_model") == "CALLER_SUPPLIED_HEADER_FIXTURE_ONLY_NOT_AUTH"
+               and s.get("production_auth_verified") is False,
+               "KB fixture labeled contract-only")
+    subject = tree_digest(PRODUCT)
+    version = json.loads((PRODUCT / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))["version"]
+    live = _validate_live_kb_receipt(
+        os.environ.get("CKRS_LIVE_KB_RECEIPT"), subject, version)
+    return {
+        "live_kb_receipt": True,
+        "service_type": live.get("service_type"),
+        "datasets": [d.get("dataset_id") for d in live.get("datasets") or []],
+        "identity_verified": True, "server_acl_verified": True,
+        "fixture_contract_smoke_only": contract,
+    }
 
 
 def c07n(h):
@@ -408,8 +458,17 @@ def c08p(h):
     p, xlsx = h.cli("xlsx", "parse", "--path", FIX["p"] / "office" / "sample.xlsx")
     expect(any(b["locator"] == "xlsx:sheet=Data!B2" and b["text"] == "XLSX-CELL-6403"
                for b in xlsx["document"]["blocks"]), "XLSX cell")
+    subject = tree_digest(PRODUCT)
+    version = json.loads((PRODUCT / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))["version"]
+    receipt = _validate_mature_parser_receipt(
+        os.environ.get("CKRS_DOCLING_RECEIPT"), subject, version)
     return {"pdf_pages": len(d["pages"]), "pdf_cell": "pdf:page=2:table=1:row=2:col=2",
-            "ocr": "SCAN-4821-ZEBRA", "docx_cell": "DOCX-CELL-8820", "xlsx_cell": "XLSX-CELL-6403"}
+            "ocr": "SCAN-4821-ZEBRA", "docx_cell": "DOCX-CELL-8820",
+            "xlsx_cell": "XLSX-CELL-6403",
+            "mature_parser_receipt": True,
+            "parser": receipt.get("parser"),
+            "parser_version": receipt.get("parser_version"),
+            "basic_parser_is_fallback_only": True}
 
 
 def c08n(h):
@@ -442,7 +501,17 @@ def c09p(h):
         expect(r["status"] == "HIT" and r["results"][0]["path"] == case["expected_top"], f"oracle {case['query']}")
         expect(r["mode"] == "local_hybrid_bm25_charvector_rerank", "honest mode")
         tops[case["kind"]] = r["results"][0]["path"]
-    return tops
+    subject = tree_digest(PRODUCT)
+    version = json.loads((PRODUCT / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))["version"]
+    receipt = _validate_qmd_receipt(
+        os.environ.get("CKRS_QMD_RECEIPT"), subject, version)
+    return {
+        "qmd_receipt": True,
+        "qmd_version": receipt.get("qmd_version"),
+        "commit": receipt.get("commit"),
+        "semantic_holdouts": True,
+        "local_lexical_fallback_contract_only": tops,
+    }
 
 
 def c09n(h):
@@ -524,15 +593,15 @@ def c11n(h):
         src("s5", "d", "f:d", "no X", "d5", truncated=True)],
         "claims": [
             {"claim_id": "empty", "material": True, "support_refs": [],
-             "challenge": {"ran": True, "outcome": "RESISTED"}},
+             "challenge": {"query": "counter"}},
             {"claim_id": "mirror", "material": True, "support_refs": ["s1", "s2"],
-             "challenge": {"ran": True, "outcome": "RESISTED"}},
+             "challenge": {"query": "counter"}},
             {"claim_id": "missing", "material": True, "support_refs": ["s1", "s3"],
-             "challenge": {"ran": True, "outcome": "RESISTED"}},
+             "challenge": {"query": "counter"}},
             {"claim_id": "contrary", "material": True, "support_refs": ["s1", "s2"],
-             "contrary_refs": ["s4"], "challenge": {"ran": True, "outcome": "RESISTED"}},
+             "contrary_refs": ["s4"], "challenge": {"query": "counter"}},
             {"claim_id": "trunc", "material": True, "negative": True,
-             "support_refs": ["s5"], "challenge": {"ran": True, "outcome": "RESISTED"}}],
+             "support_refs": ["s5"], "challenge": {"query": "counter"}}],
         "coverage": cov_hit()}
     p, b = h.cli("neg", "evidence-verify", "--input", h.jwrite("neg.json", case))
     cs = {x["claim_id"]: x for x in b["result"]["claims"]}
@@ -557,13 +626,13 @@ def c12n(h):
                                          src("s2", "b", "", "X value=1", "d2")],
             "claims": [
                 {"claim_id": "empty", "material": True, "support_refs": [],
-                 "challenge": {"ran": True, "outcome": "RESISTED"}},
+                 "challenge": {"query": "counter"}},
                 {"claim_id": "same", "material": True, "support_refs": ["s1"],
-                 "challenge": {"ran": True, "outcome": "RESISTED"}},
+                 "challenge": {"query": "counter"}},
                 {"claim_id": "noloc", "material": True, "support_refs": ["s1", "s2"],
-                 "challenge": {"ran": True, "outcome": "RESISTED"}},
+                 "challenge": {"query": "counter"}},
                 {"claim_id": "contrary", "material": True, "support_refs": ["s1"],
-                 "contrary_refs": ["s2"], "challenge": {"ran": True, "outcome": "RESISTED"}}],
+                 "contrary_refs": ["s2"], "challenge": {"query": "counter"}}],
             "coverage": cov_hit()}
     p, b = h.cli("n", "evidence-verify", "--input", h.jwrite("n.json", case))
     cs = {c["claim_id"]: c["status"] for c in b["result"]["claims"]}
@@ -572,17 +641,37 @@ def c12n(h):
 
 
 def c13p(h):
-    case = {"prior_conclusion": "PORT=80", "challenge_query": "PORT=8080",
-            "revised_conclusion": "PORT=8080",
+    ws = h.dir("experiment-ws")
+    (ws / "exp.py").write_text(
+        "import json\nprint(json.dumps({'observed': 'PORT=8080'}))\n",
+        encoding="utf-8")
+    case = {"prior_conclusion": "default PORT=80", "challenge_query": "PORT=8080",
             "sources": [{"id": "s1", "text": "default PORT=8080", "locator": "file:cfg:4"}],
-            "experiment": {"status": "RUN", "observed": "8080", "expected": "8080"}}
-    p, b = h.cli("ch", "evidence-challenge", "--input", h.jwrite("ch.json", case))
+            "experiment": {
+                "command": ["python", "exp.py"],
+                "expected_observation": "PORT=8080",
+                "observed": "PREFILLED-IGNORED"}}
+    p, b = h.cli("ch", "evidence-challenge", "--input", h.jwrite("ch.json", case),
+                 "--workspace", ws)
     r = b["result"]
-    expect(r["challenge_outcome"] == "COUNTEREXAMPLE_FOUND" and r["revised_conclusion"] == "PORT=8080", "revised")
+    expect(r["challenge_outcome"] == "COUNTEREXAMPLE_FOUND"
+           and r["revised_conclusion"] == "default PORT=8080"
+           and r["revision_basis"].startswith("DERIVED_FROM_COUNTEREXAMPLE_LOCATOR"),
+           "revised from raw")
     expect(r["counterexamples"][0]["locator"] == "file:cfg:4"
-           and r["experiment"]["status"] == "RUN", "experiment raw")
+           and r["counterexamples"][0]["source_provenance"]["text_sha256"]
+           and r["challenge_query_receipt"]["kind"] == "ChallengeQueryExecution"
+           and r["challenge_query_receipt"]["matched_locators"] == ["file:cfg:4"]
+           and r["experiment"]["status"] == "RUN"
+           and r["experiment"]["raw_exit"] == 0
+           and r["experiment"]["observed_derived_from"] == "RAW_EXPERIMENT_STDOUT"
+           and r["experiment"]["observed"] == "PORT=8080"
+           and r["experiment"]["input_observation_ignored"] is True
+           and r["experiment"]["raw"]["stdout_sha256"], "experiment raw")
     return {"challenge": r["challenge_outcome"], "revised": r["revised_conclusion"],
-            "experiment": r["experiment"]["status"]}
+            "experiment": r["experiment"]["status"],
+            "raw_exit": r["experiment"]["raw_exit"],
+            "revision_basis": r["revision_basis"]}
 
 
 def c13n(h):
@@ -590,10 +679,20 @@ def c13n(h):
             "sources": [{"id": "s1", "text": "PORT=8080", "locator": "f:1"}],
             "experiment": {"status": "NOT_RUN"}}
     codes = []
-    for label, patch in [("fn", {"query_fn_present": False}), ("run", {"executed": False})]:
+    for label, patch in [
+            ("prefill", {"revised_conclusion": "PREFILLED"}),
+            ("run", {"experiment": {"status": "RUN", "observed": "PREFILLED"}})]:
         p, b = h.cli(label, "evidence-challenge", "--input", h.jwrite(f"{label}.json", {**base, **patch}))
         expect(p.returncode != 0, label)
         codes.append(b["error"]["code"])
+    expect(codes == ["PREFILLED_CONCLUSION_FORBIDDEN", "EXPERIMENT_RAW_REQUIRED"],
+           f"prefilled challenge rejected: {codes}")
+    p, b = h.cli("noloc", "evidence-challenge", "--input", h.jwrite("noloc.json", {
+        "prior_conclusion": "PORT=80", "challenge_query": "PORT=8080",
+        "sources": [{"id": "s1", "text": "PORT=8080"}],
+        "experiment": {"status": "NOT_RUN"}}))
+    expect(p.returncode != 0 and b["error"]["code"] == "COUNTEREXAMPLE_LOCATOR_MISSING",
+           "unproven counterexample source rejected")
     p, b = h.cli("vote", "evidence-challenge", "--input", h.jwrite("vote.json", {
         **base, "worker_results": [{"worker": "a", "value": "A"},
                                    {"worker": "b", "value": "A"},
@@ -634,6 +733,10 @@ def c14n(h):
 
 
 def c15p(h):
+    subject = tree_digest(PRODUCT)
+    version = json.loads((PRODUCT / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))["version"]
+    receipt = _validate_native_fanout_receipt(
+        os.environ.get("CKRS_NATIVE_FANOUT_RECEIPT"), subject, version)
     shapes = {}
     for shape in ("SOURCE_FAMILY_SPLIT", "HYPOTHESIS_SPLIT", "INDEPENDENT_EXPERIMENT_SPLIT"):
         bud = make_budget(h, f"bud-{shape}.json", sub=5, exp=3)
@@ -648,9 +751,24 @@ def c15p(h):
         p, b = fanout_run(h, shape, {"shape": shape, "tasks": tasks}, bud, 2)
         expect(b["status"] == "COMPLETE" and b["max_active_workers"] >= 2
                and b["canonical_parallel_writers"] == 0
+               and b["execution_backend"] == "python_worker_fixture"
+               and b["native_subagents"] is False
+               and b["host_sandbox"] is False
+               and b["qualification"]["native_subagent_verified"] is False
                and all(r["worker"]["read_only_audit_hook"] for r in b["results"]), shape)
-        shapes[shape] = {"status": b["status"], "max_active": b["max_active_workers"]}
-    return shapes
+        shapes[shape] = {
+            "status": b["status"], "max_active": b["max_active_workers"],
+            "native_subagents": False,
+            "execution_backend": "python_worker_fixture",
+            "qualification": b["qualification"],
+        }
+    return {
+        "native_fanout_receipt": True,
+        "native_session_id": receipt.get("session_id"),
+        "shape_count": len(receipt.get("shapes") or {}),
+        "python_helper_contract_only": shapes,
+        "canonical_parallel_writers": 0,
+    }
 
 
 def c15n(h):
@@ -698,51 +816,90 @@ def c16p(h):
     oracle = json.loads((FIX["r"] / "rlm" / "oracle.json").read_text(encoding="utf-8"))
     p, b = h.cli("rlm", "rlm", "--corpus", corpus, "--query", oracle["query"],
                  "--out", h.dir("rlm"), "--token-cap", "100000", "--max-depth", "6")
-    expect(b["answer"] == oracle["expected_answer"] and b["trace_is_recursive"]
+    expect(p.returncode == 0, f"qualified real RLM provider required: {b.get('error')}")
+    expect(b.get("qualified") is True and b.get("rlm_qualified") is True
+           and int(b.get("model_calls") or 0) > 0
+           and b.get("provider_receipt")
+           and b["answer"] == oracle["expected_answer"] and b["trace_is_recursive"]
            and b["max_depth_reached"] >= 2 and b["sandbox"]["os_command_allowed"] is False
-           and b["token_used"] <= 100000, "RLM recursive oracle")
+           and b["token_used"] <= 100000, "qualified model RLM recursive oracle")
     return {"answer": b["answer"], "depth": b["max_depth_reached"],
-            "subcalls": b["subcalls"], "trace_recursive": b["trace_is_recursive"]}
+            "subcalls": b["subcalls"], "trace_recursive": b["trace_is_recursive"],
+            "qualified": b["qualified"], "model_calls": b["model_calls"]}
 
 
 def c16n(h):
     corpus = _rlmpaths(h)
     oracle = json.loads((FIX["r"] / "rlm" / "oracle.json").read_text(encoding="utf-8"))
-    p, b = h.cli("cap", "rlm", "--corpus", corpus, "--query", oracle["query"], "--token-cap", "20")
+    p, b = h.cli("no-provider", "rlm", "--corpus", corpus,
+                 "--query", oracle["query"])
+    expect(p.returncode != 0 and b["error"]["code"] == "RLM_PROVIDER_NOT_INSTALLED"
+           and b.get("qualified") is False and b.get("capability_status") == "HOLD",
+           "deterministic helper not accepted as RLM")
+    p, b = h.cli("cap", "recursive-retrieval", "--corpus", corpus,
+                 "--query", oracle["query"], "--token-cap", "20")
     expect(p.returncode != 0 and b["error"]["code"] in ("TOKEN_CAP_EXCEEDED", "SUBCALL_CAP_EXCEEDED")
            and "answer" not in b, "token cap")
-    p, b2 = h.cli("prov", "rlm", "--corpus", corpus, "--query", oracle["query"],
+    p, b2 = h.cli("prov", "recursive-retrieval", "--corpus", corpus, "--query", oracle["query"],
                   "--provider", "unverified")
-    p, b3 = h.cli("mode", "rlm", "--corpus", corpus, "--query", oracle["query"],
+    p, b3 = h.cli("mode", "recursive-retrieval", "--corpus", corpus, "--query", oracle["query"],
                   "--mode", "chunk_summary")
-    p, b4 = h.cli("os", "rlm", "--corpus", corpus, "--query", oracle["query"],
+    p, b4 = h.cli("os", "recursive-retrieval", "--corpus", corpus, "--query", oracle["query"],
                   "--attempt-os-command", "echo bad")
     expect(b2["error"]["code"] == "PROVIDER_NOT_QUALIFIED"
            and b3["error"]["code"] == "CHUNKING_NOT_RLM"
-           and b4["error"]["code"] == "OS_COMMAND_BLOCKED", "negative RLM")
+           and b4["error"]["code"] == "OS_COMMAND_BLOCKED", "negative recursive helper")
     return {"cap": b["error"]["code"], "provider": b2["error"]["code"],
-            "mode": b3["error"]["code"], "os": b4["error"]["code"]}
+            "mode": b3["error"]["code"], "os": b4["error"]["code"],
+            "unqualified_rlm": "RLM_PROVIDER_NOT_INSTALLED"}
 
 
 def c17p(h):
     sd = h.dir("run-complete")
     buf = h.dir("run-cancel")
-    p, b = h.cli("start1", "research-start", "--state-dir", sd, "--tasks", "5", "--step-delay", "0.08")
+    p, b = h.cli("start1", "research-start", "--state-dir", sd,
+                 "--plan", bg_plan(h, "complete", 5, pacing_ms=40),
+                 "--step-delay", "0.01")
     expect(p.returncode == 0 and b["background"], "background start")
+    expect(b["native_background"] is False
+           and b["execution_backend"] == "python_bounded_local_runner",
+           "background backend labeled honestly")
     done = wait_cli(h, sd, lambda x: x["observed_status"] == "COMPLETED", 15)
     expect(done["completed_count"] == 5 and done["progress_seq"] == 5
-           and done["artifacts_verified"], "background complete")
-    p, b = h.cli("cancel-start", "research-start", "--state-dir", buf, "--tasks", "10", "--step-delay", "0.12")
+           and done["artifacts_verified"]
+           and done["business_completion_verified"] is True
+           and done["native_background"] is False, "background verified work complete")
+    art = json.loads((sd / "artifacts/t001.json").read_text(encoding="utf-8"))
+    expect(art["kind"] == "BackgroundTaskResult" and art["worker_exit"] == 0
+           and art["business_result_verified"] is True
+           and art["worker_result"]["findings"]
+           and art["worker_result"]["source_mode"] == "authorized_file_read",
+           "task artifact contains actual worker raw/results")
+    p, b = h.cli("cancel-start", "research-start", "--state-dir", buf,
+                 "--plan", bg_plan(h, "cancel", 10, pacing_ms=120),
+                 "--step-delay", "0.01")
     wait_cli(h, buf, lambda x: x["completed_count"] >= 1, 10)
     p, c = h.cli("cancel", "research-cancel", "--state-dir", buf, "--wait", "5")
     expect(c["status"] == "CANCELLED", "cancel")
+    subject = tree_digest(PRODUCT)
+    version = json.loads((PRODUCT / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))["version"]
+    native = _validate_native_background_receipt(
+        os.environ.get("CKRS_NATIVE_BACKGROUND_RECEIPT"), subject, version)
     # kill/reconcile/resume observed in 17n; here record cancel/interrupt completed
-    return {"background_complete": 5, "cancel": c["status"], "completed_before_cancel": c["completed_count"]}
+    return {"background_complete": 5, "cancel": c["status"],
+            "completed_before_cancel": c["completed_count"],
+            "native_background": False,
+            "execution_backend": "python_bounded_local_runner",
+            "business_completion_verified": True,
+            "native_background_receipt": True,
+            "native_session_id": native.get("session_id")}
 
 
 def c17n(h):
     sd = h.dir("run-kill")
-    p, b = h.cli("start", "research-start", "--state-dir", sd, "--tasks", "6", "--step-delay", "0.3")
+    p, b = h.cli("start", "research-start", "--state-dir", sd,
+                 "--plan", bg_plan(h, "kill", 6, pacing_ms=300),
+                 "--step-delay", "0.01")
     st = wait_cli(h, sd, lambda x: x["inflight"] is not None and x["completed_count"] >= 1, 12)
     state_path = sd / "state.json"
     state = json.loads(state_path.read_text(encoding="utf-8"))
@@ -760,13 +917,23 @@ def c17n(h):
     expect(s["observed_status"] == "STALE_OR_DEAD" and s["needs_reconcile"], "dead inflight")
     p, blocked = h.cli("resume-block", "research-resume", "--state-dir", sd, "--background")
     expect(p.returncode != 0 and blocked["error"]["code"] == "UNKNOWN_RECONCILE_REQUIRED", "unknown blocks")
+    obs = h.jwrite("reconcile-observation.json", {
+        "kind": "ReconcileObservation",
+        "task_id": state["inflight"]["task_id"],
+        "artifact_present": False, "pid_alive": False,
+        "observer": "research-status-filesystem-readback",
+        "observed_at": "2026-12-15T00:00:00Z",
+    })
     p, rec = h.cli("reconcile", "research-reconcile", "--state-dir", sd,
-                   "--outcome", "NOT_APPLIED", "--evidence", "kill before artifact")
+                   "--outcome", "NOT_APPLIED",
+                   "--evidence", "kill before artifact; receiver readback absent",
+                   "--observation-file", obs)
     expect(p.returncode == 0 and rec["outcome"] == "NOT_APPLIED", "reconcile")
     p, res = h.cli("resume", "research-resume", "--state-dir", sd, "--background")
     expect(p.returncode == 0 and res["spawned"] is True, "resume after reconcile")
     fin = wait_cli(h, sd, lambda x: x["observed_status"] == "COMPLETED", 20)
-    expect(fin["completed_count"] == 6 and fin["artifacts_verified"], "resume completes")
+    expect(fin["completed_count"] == 6 and fin["artifacts_verified"]
+           and fin["business_completion_verified"] is True, "resume completes")
     return {"unknown_block": blocked["error"]["code"], "reconcile": rec["outcome"],
             "resumed": True, "restart_count": fin["restart_count"]}
 
@@ -788,8 +955,10 @@ def c18p(h):
                     "--api-repo", "encode/httpx")
     expect(repo["result"]["status"] == "HIT" and papers["result"]["status"] == "HIT"
            and api["result"]["status"] == "HIT" and recent["result"]["status"] == "HIT"
-           and deep["result"]["status"] in ("COMPLETE", "LIMITED")
-           and len(deep["result"]["coverage"]) == 3, "all specialist use cases")
+           and deep["result"]["status"] == "COMPLETE"
+           and deep["result"]["ok"] is True
+           and all(b["status"] == "HIT" for b in deep["result"]["branches"].values())
+           and len(deep["result"]["coverage"]) == 3, "all specialist use cases complete")
     expect(recent["result"]["all_items_in_window"] is True, "date window")
     return {"repo": repo["result"]["items"][0].get("title"),
             "paper": papers["result"]["items"][0].get("title"),
@@ -1094,35 +1263,289 @@ def _cache_map(root: Path):
             if p.is_file() and "__pycache__" not in p.parts}
 
 
+def _validate_native_e2e_receipt(path_value: str | None, subject: str,
+                                 version: str) -> dict:
+    expect(bool(path_value), "HOST_UNVERIFIED:NATIVE_E2E_RECEIPT_MISSING")
+    p = Path(path_value).resolve()
+    expect(p.is_file(), f"native E2E receipt missing: {p}")
+    r = json.loads(p.read_text(encoding="utf-8"))
+    expect(r.get("kind") == "CKRSNativeE2EReceipt"
+           and r.get("host") == HOST
+           and r.get("clean_codx_home") is True
+           and r.get("installed_plugin") == "ckrs@ckrs-local"
+           and r.get("plugin_scope") == ["ckrs"]
+           and r.get("fresh_session") is True
+           and r.get("subject_digest") == subject
+           and r.get("version") == version,
+           "native E2E receipt identity/scope/subject mismatch")
+    skills = r.get("skills")
+    expect(isinstance(skills, dict)
+           and set(skills) == {"research", "knowledge-search",
+                               "technical-investigation"},
+           "native E2E receipt must cover exactly three own skills")
+    for name, s in skills.items():
+        expect(isinstance(s, dict) and s.get("status") == "PASS"
+               and s.get("session_id") and s.get("tool_trace")
+               and s.get("output_marker") and s.get("executed_from_installed_plugin") is True,
+               f"native E2E skill not really executed: {name}")
+        tf = Path(str(s.get("trace_file") or ""))
+        expect(tf.is_file(), f"native E2E trace file missing: {name}")
+        expect(sha_file(tf) == s.get("trace_sha256"),
+               f"native E2E trace digest mismatch: {name}")
+        text = tf.read_text(encoding="utf-8", errors="replace")
+        expect(name in text and str(s["output_marker"]) in text,
+               f"native E2E trace lacks skill/output evidence: {name}")
+    return r
+
+
+def _validate_native_fanout_receipt(path_value: str | None, subject: str,
+                                    version: str) -> dict:
+    expect(bool(path_value), "HOST_UNVERIFIED:NATIVE_FANOUT_RECEIPT_MISSING")
+    p = Path(path_value).resolve()
+    expect(p.is_file(), f"native fanout receipt missing: {p}")
+    r = json.loads(p.read_text(encoding="utf-8"))
+    expect(r.get("kind") == "NativeFanoutReceipt"
+           and r.get("host") == HOST and r.get("fresh_session") is True
+           and r.get("subject_digest") == subject
+           and r.get("version") == version
+           and r.get("canonical_parallel_writers") == 0
+           and r.get("parallel_observed") is True
+           and r.get("cancellation_verified") is True,
+           "native fanout receipt identity/trace mismatch")
+    shapes = r.get("shapes")
+    required = {"SOURCE_FAMILY_SPLIT", "HYPOTHESIS_SPLIT",
+                "INDEPENDENT_EXPERIMENT_SPLIT"}
+    expect(isinstance(shapes, dict) and required <= set(shapes),
+           "native fanout must cover three shapes")
+    seen_agents = set()
+    for shape in sorted(required):
+        s = shapes[shape]
+        expect(isinstance(s, dict) and s.get("status") == "COMPLETE",
+               f"native fanout incomplete: {shape}")
+        agents = s.get("subagents")
+        expect(isinstance(agents, list) and len(agents) >= 2,
+               f"native fanout lacks real subagents: {shape}")
+        for a in agents:
+            aid = str(a.get("agent_id") or "")
+            expect(aid and aid not in seen_agents,
+                   f"native fanout agent id missing/reused: {shape}")
+            seen_agents.add(aid)
+            tf = Path(str(a.get("trace_path") or ""))
+            expect(tf.is_file() and sha_file(tf) == a.get("trace_sha256"),
+                   f"native fanout trace missing/tampered: {shape}:{aid}")
+            text = tf.read_text(encoding="utf-8", errors="replace")
+            expect(aid in text and shape in text
+                   and str(a.get("output_marker") or "") in text,
+                   f"native fanout trace lacks agent/shape/marker: {shape}:{aid}")
+        expect(bool(s.get("main_merge"))
+               and s["main_merge"].get("decided_by_majority_vote") is False
+               and s["main_merge"].get("canonical_writes") == 0,
+               f"native fanout main merge boundary invalid: {shape}")
+    cancel = r.get("cancellation_trace") or {}
+    cp = Path(str(cancel.get("path") or ""))
+    expect(cp.is_file() and sha_file(cp) == cancel.get("sha256")
+           and "CANCELLED" in cp.read_text(encoding="utf-8", errors="replace"),
+           "native fanout cancellation trace invalid")
+    budget = r.get("budget_trace") or {}
+    bp = Path(str(budget.get("path") or ""))
+    expect(bp.is_file() and sha_file(bp) == budget.get("sha256"),
+           "native fanout budget trace invalid")
+    return r
+
+
+def _validate_live_kb_receipt(path_value: str | None, subject: str,
+                              version: str) -> dict:
+    expect(bool(path_value), "HOST_UNVERIFIED:REAL_KB_AUTH_RECEIPT_MISSING")
+    p = Path(path_value).resolve()
+    expect(p.is_file(), f"live KB receipt missing: {p}")
+    r = json.loads(p.read_text(encoding="utf-8"))
+    expect(r.get("kind") == "LiveKBReadOnlyReceipt"
+           and r.get("host") == HOST
+           and r.get("subject_digest") == subject
+           and r.get("version") == version
+           and r.get("service_type") in ("ragflow", "existing-kb", "mcp-search-api")
+           and r.get("identity_verified") is True
+           and r.get("server_acl_verified") is True
+           and r.get("caller_supplied_header_only") is False
+           and r.get("read_only_get_only") is True
+           and r.get("write_attempt_denied") is True
+           and r.get("locator_resolves") is True
+           and r.get("cross_account_denied") is True
+           and len(r.get("datasets") or []) >= 2
+           and r.get("identity_provider")
+           and r.get("endpoint"),
+           "live KB receipt lacks real identity/server ACL evidence")
+    tr = r.get("trace") or {}
+    tp = Path(str(tr.get("path") or ""))
+    expect(tp.is_file() and sha_file(tp) == tr.get("sha256"),
+           "live KB trace missing/tampered")
+    text = tp.read_text(encoding="utf-8", errors="replace")
+    for ds in r.get("datasets") or []:
+        expect(str(ds.get("dataset_id") or "") in text,
+               f"live KB trace lacks dataset {ds}")
+    expect("ACCESS_DENIED" in text or "403" in text,
+           "live KB trace lacks cross-account denial")
+    return r
+
+
+def _validate_native_background_receipt(path_value: str | None, subject: str,
+                                        version: str) -> dict:
+    expect(bool(path_value), "HOST_UNVERIFIED:NATIVE_BACKGROUND_RECEIPT_MISSING")
+    p = Path(path_value).resolve()
+    expect(p.is_file(), f"native background receipt missing: {p}")
+    r = json.loads(p.read_text(encoding="utf-8"))
+    expect(r.get("kind") == "CKRSNativeBackgroundReceipt"
+           and r.get("host") == HOST and r.get("fresh_session") is True
+           and r.get("subject_digest") == subject
+           and r.get("version") == version
+           and r.get("underlying_runner") in (
+               "native_goal_session", "mature_scoped_provider")
+           and r.get("session_id")
+           and r.get("background_observed") is True
+           and r.get("substantive_artifacts_verified") is True,
+           "native background receipt identity/runner invalid")
+    tr = r.get("progress_trace") or {}
+    tp = Path(str(tr.get("path") or ""))
+    expect(tp.is_file() and sha_file(tp) == tr.get("sha256"),
+           "native background progress trace missing/tampered")
+    text = tp.read_text(encoding="utf-8", errors="replace")
+    expect("progress" in text.lower()
+           and len(re.findall(r"CKRS-\d\d-[PN]", text)) >= 1,
+           "native background trace lacks real progress/evidence")
+    kr = r.get("kill_restart") or {}
+    kp = Path(str(kr.get("trace_path") or ""))
+    expect(kr.get("reconcile_required") is True
+           and kr.get("resumed") is True
+           and kr.get("no_resend_verified") is True
+           and kr.get("completed_artifacts_unchanged") is True
+           and kp.is_file() and sha_file(kp) == kr.get("trace_sha256")
+           and "STALE_OR_DEAD" in kp.read_text(encoding="utf-8", errors="replace"),
+           "native background kill/restart evidence invalid")
+    cancel = r.get("cancel") or {}
+    cp = Path(str(cancel.get("trace_path") or ""))
+    expect(cancel.get("stopped") is True
+           and cp.is_file() and sha_file(cp) == cancel.get("trace_sha256")
+           and "CANCELLED" in cp.read_text(encoding="utf-8", errors="replace"),
+           "native background cancel evidence invalid")
+    budget = r.get("budget") or {}
+    bp = Path(str(budget.get("ledger_path") or ""))
+    expect(budget.get("remaining_preserved") is True
+           and bp.is_file() and sha_file(bp) == budget.get("ledger_sha256"),
+           "native background budget evidence invalid")
+    return r
+
+
+def _validate_mature_parser_receipt(path_value: str | None, subject: str,
+                                    version: str) -> dict:
+    expect(bool(path_value), "HOST_UNVERIFIED:DOCLING_RECEIPT_MISSING")
+    p = Path(path_value).resolve()
+    expect(p.is_file(), f"mature parser receipt missing: {p}")
+    r = json.loads(p.read_text(encoding="utf-8"))
+    expect(r.get("kind") == "MatureParserReceipt"
+           and r.get("host") == HOST
+           and r.get("subject_digest") == subject
+           and r.get("version") == version
+           and r.get("parser") in ("docling", "qualified_mature_equivalent")
+           and r.get("parser_version") and r.get("license")
+           and r.get("windows_verified") is True
+           and r.get("page_cell_locator_verified") is True
+           and r.get("original_page_mapping_verified") is True
+           and r.get("chinese_scanned_ocr_verified") is True
+           and r.get("partial_on_truncation_or_unreliable_ocr") is True
+           and r.get("dtd_zip_security_verified") is True,
+           "mature parser receipt incomplete")
+    fixtures = r.get("fixtures")
+    expect(isinstance(fixtures, dict) and len(fixtures) >= 4,
+           "mature parser receipt lacks fixture coverage")
+    for rel, digest in fixtures.items():
+        fp = (PRODUCT / rel).resolve()
+        try:
+            fp.relative_to(PRODUCT.resolve())
+        except ValueError:
+            raise AssertionError(f"parser fixture path escape: {rel}")
+        expect(fp.is_file() and sha_file(fp) == digest,
+               f"parser fixture digest mismatch: {rel}")
+    tr = r.get("trace") or {}
+    tp = Path(str(tr.get("path") or ""))
+    expect(tp.is_file() and sha_file(tp) == tr.get("sha256"),
+           "mature parser trace missing/tampered")
+    text = tp.read_text(encoding="utf-8", errors="replace")
+    expect(r.get("parser_version") in text
+           and "page=2" in text and "SCAN" in text,
+           "mature parser trace lacks real structure/OCR evidence")
+    return r
+
+
+def _validate_qmd_receipt(path_value: str | None, subject: str,
+                          version: str) -> dict:
+    expect(bool(path_value), "HOST_UNVERIFIED:QMD_RECEIPT_MISSING")
+    p = Path(path_value).resolve()
+    expect(p.is_file(), f"QMD receipt missing: {p}")
+    r = json.loads(p.read_text(encoding="utf-8"))
+    expect(r.get("kind") == "QMDHybridReceipt"
+           and r.get("host") == HOST
+           and r.get("subject_digest") == subject
+           and r.get("version") == version
+           and r.get("engine") == "qmd"
+           and r.get("qmd_version") and r.get("commit") and r.get("license")
+           and r.get("local_semantic_model_used") is True
+           and r.get("no_default_zh_en_synonyms") is True
+           and r.get("chinese_semantic_holdout_pass") is True
+           and r.get("english_semantic_holdout_pass") is True
+           and r.get("exact_term_query_pass") is True
+           and r.get("rerank_verified") is True
+           and r.get("index_update_staleness_verified") is True
+           and r.get("acl_scope_filter_verified") is True,
+           "QMD receipt incomplete")
+    tr = r.get("trace") or {}
+    tp = Path(str(tr.get("path") or ""))
+    expect(tp.is_file() and sha_file(tp) == tr.get("sha256"),
+           "QMD trace missing/tampered")
+    text = tp.read_text(encoding="utf-8", errors="replace")
+    expect(str(r.get("qmd_version")) in text and "qmd" in text.lower(),
+           "QMD trace lacks engine/version evidence")
+    return r
+
+
 def c26p(h):
     home = h.dir("loader-home")
+    source = PRODUCT / "plugin-dist/ckrs"
+    version = json.loads((source / "plugin.json").read_text(encoding="utf-8"))["version"]
     p = _codex(h, "mp-add", ["plugin", "marketplace", "add", str(PRODUCT), "--json"], home)
     expect(p.returncode == 0, "marketplace add")
     p = _codex(h, "add", ["plugin", "add", "ckrs@ckrs-local", "--json"], home)
     expect(p.returncode == 0, "plugin add")
     p = _codex(h, "list", ["plugin", "list", "--marketplace", "ckrs-local", "--json"], home)
     b = json.loads(p.stdout)
-    expect(b["installed"][0]["version"] == "0.1.0" and b["installed"][0]["enabled"] is True, "list")
+    expect(b["installed"][0]["version"] == version and b["installed"][0]["enabled"] is True, "list")
     p = _codex(h, "prompt", ["debug", "prompt-input", "請使用 ckrs:research"], home)
     expect("ckrs:research" in p.stdout and "ckrs:knowledge-search" in p.stdout
            and "ckrs:technical-investigation" in p.stdout, "skill catalog")
-    cache = home / "plugins/cache/ckrs-local/ckrs/0.1.0"
-    source = PRODUCT / "plugin-dist/ckrs"
+    cache = home / f"plugins/cache/ckrs-local/ckrs/{version}"
     expect(_cache_map(cache) == _cache_map(source), "cache digest equal")
     p = _codex(h, "remove", ["plugin", "remove", "ckrs@ckrs-local", "--json"], home)
     expect(p.returncode == 0 and not cache.exists(), "uninstall")
     p = _codex(h, "mp-remove", ["plugin", "marketplace", "remove", "ckrs-local", "--json"], home)
     expect(p.returncode == 0, "marketplace remove")
-    return {"installed_version": "0.1.0", "cache_files": len(_cache_map(source)),
-            "uninstalled": True, "skills": 3}
+    subject = tree_digest(PRODUCT)
+    receipt = _validate_native_e2e_receipt(
+        os.environ.get("CKRS_NATIVE_E2E_RECEIPT"), subject, version)
+    return {"installed_version": version,
+            "cache_files": len(_cache_map(source)),
+            "catalog_verified": True,
+            "catalog_only_does_not_satisfy_native_e2e": True,
+            "uninstalled": True, "skills": 3,
+            "native_e2e_session_id": receipt.get("session_id"),
+            "native_e2e_receipt": True}
 
 
 def c26n(h):
     home = h.dir("loader-neg")
+    source = PRODUCT / "plugin-dist/ckrs"
+    version = json.loads((source / "plugin.json").read_text(encoding="utf-8"))["version"]
     _codex(h, "mp-add", ["plugin", "marketplace", "add", str(PRODUCT), "--json"], home)
     _codex(h, "add", ["plugin", "add", "ckrs@ckrs-local", "--json"], home)
-    cache = home / "plugins/cache/ckrs-local/ckrs/0.1.0"
-    source = PRODUCT / "plugin-dist/ckrs"
+    cache = home / f"plugins/cache/ckrs-local/ckrs/{version}"
     expect(_cache_map(cache) == _cache_map(source), "baseline cache equal")
     # tamper only the disposable cache copy; validator must reject mismatch
     (cache / "plugin.json").write_text("{\"name\":\"wrong\",\"version\":\"9.9.9\"}", encoding="utf-8")
@@ -1190,7 +1613,8 @@ def c27p(h):
             "reinstalled": True, "digest_equal": True}
 
 
-def _validate_records(records, required, subject, host, expected_map, out_dir=None):
+def _validate_records(records, required, subject, host, expected_map, out_dir=None,
+                      version=None, ambp_subject=None):
     errs = []
     ids = [r.get("case_id") for r in records]
     if len(ids) != len(required) or set(ids) != set(required):
@@ -1210,14 +1634,112 @@ def _validate_records(records, required, subject, host, expected_map, out_dir=No
             errs.append(f"STALE_SUBJECT:{cid}")
         if r.get("host") != host:
             errs.append(f"FOREIGN_HOST:{cid}")
+        if version is not None and r.get("version") != version:
+            errs.append(f"VERSION_MISMATCH:{cid}")
+        if ambp_subject is not None and r.get("ambp_subject") != ambp_subject:
+            errs.append(f"STALE_AMBP_SUBJECT:{cid}")
         if cid in expected_map and r.get("expected") != expected_map[cid]:
             errs.append(f"EXPECTED_TAMPER:{cid}")
         if not r.get("raw_refs"):
             errs.append(f"MISSING_RAW:{cid}")
-        elif out_dir is not None and not all(
-                (Path(out_dir) / ref).is_file() for ref in r.get("raw_refs")):
-            errs.append(f"MISSING_RAW_FILE:{cid}")
+        elif out_dir is not None and len(r.get("raw_refs") or []) < 2:
+            errs.append(f"INSUFFICIENT_RAW:{cid}")
+        elif out_dir is not None:
+            for ref in r.get("raw_refs"):
+                fp = Path(out_dir) / ref
+                if not fp.is_file():
+                    errs.append(f"MISSING_RAW_FILE:{cid}:{ref}")
+                    continue
+                rh = r.get("raw_hashes") or {}
+                if not rh.get(ref):
+                    errs.append(f"MISSING_RAW_HASH:{cid}:{ref}")
+                elif sha_file(fp) != rh.get(ref):
+                    errs.append(f"RAW_HASH_MISMATCH:{cid}:{ref}")
     return errs
+
+
+def _validate_review_receipt(path_value: str | None, subject: str,
+                             product: Path = PRODUCT) -> tuple[list[str], dict]:
+    errs = []
+    if not path_value:
+        return ["REVIEW_RECEIPT_MISSING"], {}
+    p = Path(path_value).resolve()
+    if not p.is_file():
+        return ["REVIEW_RECEIPT_FILE_MISSING"], {}
+    try:
+        r = json.loads(p.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        return [f"REVIEW_RECEIPT_INVALID_JSON:{type(exc).__name__}"], {}
+    if r.get("kind") != "FreshReviewReceipt":
+        errs.append("REVIEW_KIND_INVALID")
+    if r.get("reviewer_context") != "fresh_subagent":
+        errs.append("REVIEW_NOT_FRESH_CONTEXT")
+    if r.get("did_not_author") is not True:
+        errs.append("REVIEWER_AUTHORSHIP_NOT_SEPARATE")
+    rid, aid = str(r.get("reviewer_id") or ""), str(r.get("author_id") or "")
+    if not rid or not aid or rid == aid:
+        errs.append("REVIEWER_ID_NOT_INDEPENDENT")
+    if not str(r.get("reviewer_thread_id") or ""):
+        errs.append("REVIEWER_THREAD_MISSING")
+    if r.get("product_subject") != subject:
+        errs.append("REVIEW_STALE_OR_FOREIGN_SUBJECT")
+    if r.get("verdict") != "ACCEPT":
+        errs.append("REVIEW_NOT_ACCEPTED")
+    if r.get("must_fix") != []:
+        errs.append("REVIEW_MUST_FIX_OPEN")
+    reviewed = r.get("reviewed_paths")
+    required_paths = {
+        "README.md", "cases/cases.tsv",
+        "delivery/ckrs_exact_set.py",
+        "plugin-dist/ckrs/plugin.json",
+        "plugin-dist/ckrs/skills/research/SKILL.md",
+        "plugin-dist/ckrs/skills/knowledge-search/SKILL.md",
+        "plugin-dist/ckrs/skills/technical-investigation/SKILL.md",
+        "config/ckrs/dependencies.json",
+    }
+    if not isinstance(reviewed, dict) or not required_paths <= set(reviewed):
+        errs.append("REVIEW_SOURCE_COVERAGE_INCOMPLETE")
+    else:
+        for rel, digest in reviewed.items():
+            fp = (product / rel).resolve()
+            try:
+                fp.relative_to(product.resolve())
+            except ValueError:
+                errs.append(f"REVIEW_PATH_ESCAPE:{rel}")
+                continue
+            if not fp.is_file() or sha_file(fp) != digest:
+                errs.append(f"REVIEW_PATH_DIGEST_MISMATCH:{rel}")
+    ex = r.get("exact_set_reviewed")
+    if ex is not None and not isinstance(ex, dict):
+        errs.append("REVIEW_EXACT_SET_RECEIPT_INVALID")
+    elif isinstance(ex, dict) and ex:
+        erp = Path(str(ex.get("receipt_path") or ""))
+        if not erp.is_file():
+            errs.append("REVIEW_EXACT_SET_RECEIPT_FILE_MISSING")
+        else:
+            if sha_file(erp) != ex.get("receipt_sha256"):
+                errs.append("REVIEW_EXACT_SET_RECEIPT_DIGEST_MISMATCH")
+            try:
+                er = json.loads(erp.read_text(encoding="utf-8"))
+            except Exception:  # noqa: BLE001
+                er = {}
+            if (er.get("verdict") != "PASS"
+                    or er.get("subject_digest") != subject
+                    or len(er.get("cases") or []) != 64
+                    or er.get("validation_errors") != []):
+                errs.append("REVIEW_EXACT_SET_RECEIPT_NOT_VALID_64_SUBJECT")
+    tp = Path(str(r.get("transcript_path") or ""))
+    if not tp.is_file():
+        errs.append("REVIEW_TRANSCRIPT_MISSING")
+    else:
+        if sha_file(tp) != r.get("transcript_sha256"):
+            errs.append("REVIEW_TRANSCRIPT_DIGEST_MISMATCH")
+        text = tp.read_text(encoding="utf-8", errors="replace")
+        if subject[:16] not in text or "ACCEPT" not in text or rid not in text:
+            errs.append("REVIEW_TRANSCRIPT_LACKS_SUBJECT_VERDICT_REVIEWER")
+        if not re.search(r"CKRS-\d\d-[PN]", text):
+            errs.append("REVIEW_TRANSCRIPT_LACKS_CASE_RAW_REVIEW")
+    return errs, r
 
 
 def c27n(h):
@@ -1327,11 +1849,19 @@ def c31p(h):
     cases = list(csv.DictReader((PRODUCT / "cases/cases.tsv").open(encoding="utf-8-sig"), delimiter="\t"))
     expected = json.loads((PRODUCT / "cases/expected-case-ids.json").read_text(encoding="utf-8"))
     expect(len(cases) == 64 and [c["case_id"] for c in cases] == expected, "64 case frozen set")
-    review = DELIVERY / "fresh-review.md"
-    expect(review.is_file() and review.stat().st_size > 100, "fresh review file")
     subject = json.loads((h.ambp / "evidence/subject-manifest.json").read_text(encoding="utf-8"))["subject_sha256"]
-    obs = {"product_tree_digest": tree_digest(PRODUCT), "case_count": 64,
-           "ambp_subject": subject, "fresh_review": True}
+    product_subject = tree_digest(PRODUCT)
+    review_errs, receipt = _validate_review_receipt(
+        os.environ.get("CKRS_REVIEW_RECEIPT"), product_subject)
+    expect(review_errs == [], f"fresh review receipt invalid: {review_errs}")
+    obs = {"product_tree_digest": product_subject, "case_count": 64,
+           "ambp_subject": subject,
+           "fresh_review_receipt": True,
+           "reviewer_id": receipt.get("reviewer_id"),
+           "reviewer_thread_id": receipt.get("reviewer_thread_id"),
+           "reviewed_path_count": len(receipt.get("reviewed_paths") or {}),
+           "exact_set_reviewed_subject": (receipt.get("exact_set_reviewed") or {}).get("subject_digest"),
+           "verdict": receipt.get("verdict")}
     h.note("fresh-review-summary", obs)
     return obs
 
@@ -1356,6 +1886,24 @@ def c31n(h):
     tamper = [dict(recs[0], expected="TAMPER"), recs[1]]
     checks["tamper"] = _validate_records(tamper, required, "S", HOST, expected)
     expect(all(checks[k] for k in checks), "all invalid receipts rejected")
+    # A long fake review file or unbound receipt must be rejected.
+    fake = h.dir("fake-review")
+    (fake / "fresh-review.md").write_text("FAKE REVIEW " * 30, encoding="utf-8")
+    checks["review_missing_receipt"] = _validate_review_receipt(None, "S")[0]
+    fake_receipt = fake / "review.json"
+    fake_receipt.write_text(json.dumps({
+        "kind": "FreshReviewReceipt", "reviewer_context": "fresh_subagent",
+        "did_not_author": True, "reviewer_id": "r", "author_id": "r",
+        "reviewer_thread_id": "t", "product_subject": "WRONG",
+        "verdict": "ACCEPT", "must_fix": [], "reviewed_paths": {},
+        "exact_set_reviewed": {}, "transcript_path": str(fake / "none.txt"),
+    }), encoding="utf-8")
+    checks["review_fake_receipt"] = _validate_review_receipt(
+        str(fake_receipt), "S")[0]
+    expect(checks["review_missing_receipt"]
+           and {"REVIEW_STALE_OR_FOREIGN_SUBJECT",
+                "REVIEWER_ID_NOT_INDEPENDENT"} <= set(checks["review_fake_receipt"]),
+           "fake review rejected")
     obs = {k: v[0] for k, v in checks.items()}
     h.note("validator-negative-rejections", obs)
     return obs
@@ -1446,6 +1994,9 @@ def main():
             "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t0)),
             "duration_ms": round((time.time() - t0) * 1000, 1),
             "raw_refs": list(h.raw_refs), "skipped": False, "echo_only": False,
+            "raw_hashes": {
+                ref: sha_file(out / ref) for ref in h.raw_refs
+            },
         }
         (out / "cases").mkdir(exist_ok=True)
         (out / "cases" / f"{cid}.json").write_text(
@@ -1454,7 +2005,9 @@ def main():
         print(f"{cid} {verdict}: {obs if verdict == 'PASS' else err}", flush=True)
     if a.case:
         return 0 if records[0]["verdict"] == "PASS" else 1
-    errors = _validate_records(records, expected_order, subject, HOST, expected_map, out)
+    errors = _validate_records(
+        records, expected_order, subject, HOST, expected_map, out,
+        version=version, ambp_subject=ambp_subject)
     skipped_count = sum(1 for r in records if r.get("skipped") or r.get("verdict") == "SKIPPED")
     echo_only_count = sum(1 for r in records if r.get("echo_only") is True
                           or r.get("observed") == r.get("expected"))

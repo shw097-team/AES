@@ -22,3 +22,17 @@ ckrs-local --json` and `--marketplace pa-ases-local --json` both report
 `installed`/`enabled`; `codex debug prompt-input` contains both CKRS and
 PA-ASES Skill catalogs. Local test evidence is `TEST_ENV_ONLY`; private
 candidate and formal product release remain separate.
+
+## Convergence candidate v0.2.0 (2026-12-15)
+
+`ckrs_exact_set.py` now fails closed on semantic gaps instead of accepting
+fixture-only evidence. Required positive cases reject `LIMITED`/catalog-only,
+Python-worker fanout, sleep-marker background, deterministic helper RLM,
+prefilled challenge answers/RUN experiments, unverified KB headers and
+file-length-only reviews. Receipt-bound same-subject evidence is required via
+the `CKRS_NATIVE_E2E_RECEIPT`, `CKRS_NATIVE_FANOUT_RECEIPT`,
+`CKRS_NATIVE_BACKGROUND_RECEIPT`, `CKRS_LIVE_KB_RECEIPT`,
+`CKRS_DOCLING_RECEIPT`, `CKRS_QMD_RECEIPT` and `CKRS_REVIEW_RECEIPT`
+environment variables where applicable. Without them the case fails as
+`HOST_UNVERIFIED`, not PASS. The old v0.1.0 `fresh-review.md` is superseded
+history only.

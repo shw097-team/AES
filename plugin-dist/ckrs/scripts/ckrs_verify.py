@@ -82,6 +82,8 @@ def run_raw(raw_dir: Path, name: str, command: list[str],
 
 def run_c01(formal_root: Path, artifact_dir: Path,
             artifact_rel: str) -> int:
+    expected_version = json.loads(
+        (PLUGIN_ROOT / "plugin.json").read_text(encoding="utf-8"))["version"]
     raw = artifact_dir / "raw"
     raw.mkdir(parents=True, exist_ok=True)
     checks: list[dict] = []
@@ -107,7 +109,7 @@ def run_c01(formal_root: Path, artifact_dir: Path,
         "cli_version",
         ver["exit"] == 0 and ver_json.get("ok") is True
         and ver_json.get("name") == "ckrs"
-        and ver_json.get("version") == "0.1.0"
+        and ver_json.get("version") == expected_version
         and ver_json.get("runtime_dependency_on_pa_ases") is False,
         ver_json)
 
@@ -156,7 +158,7 @@ def run_c01(formal_root: Path, artifact_dir: Path,
     add_check("loader_list_available",
               list_avant["exit"] == 0
               and any(p.get("pluginId") == "ckrs@ckrs-local"
-                      and p.get("version") == "0.1.0"
+                      and p.get("version") == expected_version
                       for p in avant.get("available", [])),
               avant)
     add = run_raw(
@@ -166,7 +168,7 @@ def run_c01(formal_root: Path, artifact_dir: Path,
     add_json = json.loads(add["stdout"]) if add["exit"] == 0 else {}
     add_check("loader_plugin_add",
               add["exit"] == 0 and add_json.get("pluginId") == "ckrs@ckrs-local"
-              and add_json.get("version") == "0.1.0",
+              and add_json.get("version") == expected_version,
               add_json)
     listed = run_raw(
         raw, "loader_list_installed",
@@ -179,11 +181,11 @@ def run_c01(formal_root: Path, artifact_dir: Path,
               and installed[0].get("pluginId") == "ckrs@ckrs-local"
               and installed[0].get("installed") is True
               and installed[0].get("enabled") is True
-              and installed[0].get("version") == "0.1.0",
+              and installed[0].get("version") == expected_version,
               listed_json)
 
     installed_root = (codex_home / "plugins" / "cache" / "ckrs-local" /
-                      "ckrs" / "0.1.0")
+                      "ckrs" / expected_version)
     cache_files = {
         p.relative_to(installed_root).as_posix(): sha256(p)
         for p in installed_root.rglob("*") if p.is_file()
@@ -232,7 +234,7 @@ def run_c01(formal_root: Path, artifact_dir: Path,
         "kind": "C01HostLoaderLifecycle",
         "host_version": "codex-cli 0.164.0",
         "codex_home": str(codex_home),
-        "installed_version": "0.1.0",
+        "installed_version": expected_version,
         "cache_file_count": len(cache_files),
         "cache_files": cache_files,
         "checks": checks,

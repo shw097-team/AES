@@ -1,4 +1,24 @@
-# STATUS
+# STATUS — Current: CKRS-CAPABILITY-CONVERGENCE (2026-12-15)
+
+| Layer | Status | Evidence |
+|---|---|---|
+| Candidate | `PARTIAL / HOLD` | v0.2.0 convergence candidate on `product/c01`; not formally released |
+| Required RLM | `HOLD` | `rlm` fails closed `RLM_PROVIDER_NOT_INSTALLED`; deterministic helper is unqualified |
+| Required mature reuse | `BLOCKED` | fresh upstream pins/licenses verified; QMD/Docling/Hyperresearch/PaperQA2/Context7/Firecrawl not installed; KB fixture is contract-only, not auth |
+| Native first-layer E2E | `HOST_UNVERIFIED` | isolated Loader/catalog PASS; model shell commands refused by host execpolicy, no bypass |
+| Native subagents/background | `HOST_RECEIPT_REQUIRED` / `LOCAL_RUNNER_AVAILABLE` | Python fanout/background are explicitly labeled non-Native; receipts required for positives |
+| Evidence/RCA hardening | `AVAILABLE` | prefilled conclusion/experiment rejected; raw-derived experiment; RCA isolated differential tests pass |
+| Exact-set 64 | `NOT_PASS` | new harness fails on missing required receipts/RLM; old 64/64 is historical only |
+| Main private install / LKG | `v0.1.0 retained` | v0.2.0 candidate not promoted because D is incomplete |
+| Formal release | `NOT_AUTHORIZED` | outside Maker authority |
+
+Current handoff and remaining work are in `HANDOFF.md`, `RESUME.md`, and
+`CLOSEOUT.md`; installed capability status is readable with
+`python plugin-dist/ckrs/scripts/ckrs.py capabilities`.
+
+---
+
+# Historical STATUS — CKRS-AMBP r2 / C01–C10 (2026-12-15 earlier)
 
 更新：2026-12-14（Asia/Taipei）｜Mission：`CKRS-AMBP-REPAIR`
 

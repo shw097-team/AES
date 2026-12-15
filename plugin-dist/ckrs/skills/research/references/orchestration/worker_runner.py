@@ -121,6 +121,9 @@ def main():
         "ok": True, "lane_id": lane, "shape": shape, "pid": os.getpid(),
         "progress": True, "findings": findings, "candidates": candidates,
         "experiment": experiment,
+        "source_mode": payload.get("source_mode"),
+        "source_sha256": payload.get("source_sha256"),
+        "source_bytes_read": payload.get("source_bytes_read"),
         "elapsed_ms": round((time.time() - start) * 1000, 2),
         "read_only_audit_hook": True,
     })

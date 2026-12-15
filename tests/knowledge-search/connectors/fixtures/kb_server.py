@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Isolated real HTTP read-only KB fixture: two datasets, server-side ACL."""
+"""Isolated HTTP contract fixture. Caller-supplied account header is NOT auth."""
 from __future__ import annotations
 
 import argparse
@@ -86,7 +86,7 @@ class Handler(BaseHTTPRequestHandler):
             allowed = [{"dataset_id": k, "revision": v["docs"][0]["revision"]}
                        for k, v in DATASETS.items() if v["owner"] == account]
             return self._send(200, {"account": account, "datasets": allowed,
-                                    "acl": "SERVER_ENFORCED"})
+                                    "acl": "UNAUTHENTICATED_HEADER_CONTRACT_FIXTURE"})
         if parsed.path in ("/v1/search", "/v1/retrieve"):
             dataset = (qs.get("dataset") or [""])[0]
             if dataset not in DATASETS:
@@ -107,17 +107,18 @@ class Handler(BaseHTTPRequestHandler):
                             "title": d["title"],
                             "excerpt": d["text"],
                             "original_locator": d["locator"],
-                            "acl_evidence": "SERVER_ACL_ALLOWED",
+                            "acl_evidence": "FIXTURE_HEADER_MATCH_NOT_AUTH",
                         })
                 return self._send(200, {"dataset": dataset, "query": q,
-                                        "hits": hits, "acl": "SERVER_ENFORCED"})
+                                        "hits": hits,
+                                        "acl": "UNAUTHENTICATED_HEADER_CONTRACT_FIXTURE"})
             document_id = (qs.get("document_id") or [""])[0]
             chunk_id = (qs.get("chunk_id") or [""])[0]
             for d in docs:
                 if d["document_id"] == document_id and d["chunk_id"] == chunk_id:
                     return self._send(200, {
                         "dataset": dataset, "document": d,
-                        "acl": "SERVER_ENFORCED"})
+                        "acl": "UNAUTHENTICATED_HEADER_CONTRACT_FIXTURE"})
             return self._send(404, {"error": "CHUNK_NOT_FOUND"})
         return self._send(404, {"error": "NOT_FOUND"})
 

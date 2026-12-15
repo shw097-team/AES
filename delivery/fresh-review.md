@@ -1,3 +1,9 @@
+# HISTORICAL v0.1.0 REVIEW — SUPERSEDED, NOT v0.2.0 ACCEPTANCE
+
+> Retained only as historical v0.1.0 context. v0.2.0 acceptance requires a
+> receipt-bound fresh reviewer on the frozen candidate subject and raw cases;
+> file existence/length is no longer accepted.
+
 # C10 quick fresh-context review — updated for exact-dev4
 
 Review date: 2026-12-15 (Asia/Taipei). **Final verdict for the reviewed TEST_ENV_ONLY scope: ACCEPT — no remaining must-fix found in the re-read exact-set harness and latest log.** This supersedes the earlier CHANGES REQUIRED verdict based on exact-dev2. It is a narrow fresh-context review, not a rerun, a formal publication decision, or a clean-session host acceptance test.

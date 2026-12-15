@@ -1,4 +1,33 @@
-# RESUME
+# RESUME — Current: CKRS-CAPABILITY-CONVERGENCE
+
+## Current resume point (2026-12-15)
+
+- Candidate: `plugin-dist/ckrs` **v0.2.0**, product branch `product/c01`.
+- Mission status: `PARTIAL / HOLD`; A is complete; B/C/D/E require external/host
+  receipts listed in `STATUS.md` and `HANDOFF.md`.
+- First checks:
+
+```powershell
+python plugin-dist/ckrs/scripts/ckrs.py version
+python plugin-dist/ckrs/scripts/ckrs.py capabilities
+python -m pytest -q plugin-dist/ckrs/tests/test_c01.py `
+  tests/knowledge-search/test_c02.py tests/knowledge-search/parsing/test_c03.py `
+  tests/knowledge-search/connectors/test_c04.py `
+  tests/research/orchestration/test_c05.py `
+  tests/research/specialists/test_c06.py tests/evidence/test_c07.py `
+  tests/technical-investigation/test_c08.py tests/integration/test_c09.py
+```
+
+- On Windows sandbox where `mklink` is denied, set
+  `CKRS_REPARSE_FIXTURE` to an existing real junction path for the reparse test.
+- Do not reuse old `formal-roots/.../artifacts/C10` 64/64 receipt as v0.2.0
+  acceptance; it is historical evidence only.
+- Do not promote v0.2.0 to the main private cache or declare complete until
+  all required receipts are genuine and same-subject.
+
+---
+
+# Historical RESUME — CKRS-AMBP r2 (superseded)
 
 ## 本次 Mission 狀態
 

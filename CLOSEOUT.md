@@ -1,4 +1,23 @@
-# CLOSEOUT — CKRS-AMBP-REPAIR（2026.12.14-r2）
+# CLOSEOUT — Current: CKRS-CAPABILITY-CONVERGENCE (2026-12-15)
+
+| Item | Value |
+|---|---|
+| Mission | `CKRS-CAPABILITY-CONVERGENCE` |
+| Candidate | CKRS plugin `v0.2.0` convergence candidate (not formally released) |
+| Outcome | **PARTIAL / HOLD — not complete** |
+| A takeover & RED | Complete: independent 32 REQ/64 THEN matrix; 7/7 named RED reproduced in isolation |
+| B mature reuse | Partial: upstream tag commits/licenses fresh-verified; most tools blocked/uninstalled; KB fixture downgraded to contract-only |
+| C native real research/RCA | Partial: false greens closed; real RCA green; Native session/RLM/background positives HOLD/HOST_UNVERIFIED |
+| D same-subject 64 | Not passed: new harness requires real receipts and fails closed; old 64/64 historical only |
+| E private/public | Main private install/LKG retained at v0.1.0; public remediation/CI status recorded separately |
+| Formal release | `NOT_APPLICABLE / NOT_AUTHORIZED` |
+
+The authoritative remaining READY work and blockers are in `HANDOFF.md` and
+`STATUS.md`. Do not treat this candidate as complete.
+
+---
+
+# Historical CLOSEOUT — CKRS-AMBP-REPAIR（2026.12.14-r2，superseded）
 
 | 項目 | 值 |
 |---|---|

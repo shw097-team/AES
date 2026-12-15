@@ -44,54 +44,54 @@
       "name": "ripgrep",
       "version": "15.2.0 (local verified)",
       "license": "Unlicense",
-      "wiring": "Planned C02 exact local search on explicitly authorized roots",
+      "wiring": "C02 exact local search on explicitly authorized roots",
       "fallback": "Python safe walker + literal scan",
-      "state": "available; C02 wiring not yet claimed"
+      "state": "available; wired and regression-tested"
     },
     {
       "role": "retrieval-http",
       "name": "httpx",
       "version": "0.28.1 (local verified)",
       "license": "BSD-3-Clause",
-      "wiring": "Planned C04 U1 GET-only transport; policy enforced outside client defaults",
+      "wiring": "C04 U1 GET-only transport; policy enforced outside client defaults",
       "fallback": "No public-web fallback without equivalent enforcement",
-      "state": "available; C04 wiring not yet claimed"
+      "state": "available; wired and regression-tested"
     },
     {
       "role": "hybrid-local",
       "name": "qmd",
-      "version": "v2.9.0 candidate; local MISSING",
+      "version": "v2.9.0; upstream commit aa247d0ee2e5dc3b83e1270714c0f06ca94e2514; local MISSING",
       "license": "MIT (upstream)",
       "wiring": "Optional QMD hybrid adapter, only if isolated PoC passes",
       "fallback": "Exact/local lexical modes with honest LIMITED coverage; never relabel as QMD hybrid",
-      "state": "NOT_INSTALLED / HOLD"
+      "state": "BLOCKED; local network DNS unavailable and QMD not installed"
     },
     {
       "role": "document-parser",
       "name": "docling",
-      "version": "v2.159.0 candidate; local MISSING",
+      "version": "v2.159.0; upstream commit 03cdaad0a23b529185e93a195d6f19a232d0ce25; local MISSING",
       "license": "MIT (upstream)",
       "wiring": "Optional advanced PDF/Office/OCR structure adapter, only after PoC",
       "fallback": "Available local parser stack with explicit PARTIAL limits; never fabricate page locators",
-      "state": "NOT_INSTALLED / HOLD"
+      "state": "BLOCKED; basic parser retained only as explicit LIMITED fallback"
     },
     {
       "role": "deep-research",
       "name": "hyperresearch",
-      "version": "v0.13.3 candidate; local MISSING",
+      "version": "v0.13.3; upstream commit 30d5231bfa1802b1723e4b93b3baf2a9e5e1b5a3; local MISSING",
       "license": "MIT (upstream)",
       "wiring": "Scoped isolated Hook/Vault/resume PoC before adoption",
       "fallback": "Native bounded research workflow; no global hooks",
-      "state": "NOT_INSTALLED / HOLD"
+      "state": "BLOCKED; native bounded fallback is not a Hyperresearch claim"
     },
     {
       "role": "recursive-context",
-      "name": "rlm-provider",
-      "version": "alexzhang13/rlm v1.0.0 candidate or qualified native equivalent; local MISSING",
+      "name": "qualified-rlm-provider",
+      "version": "alexzhang13/rlm v0.1.4; upstream commit 11bca9a755ab7ec62fde89481ca118d3046cea56; local MISSING",
       "license": "MIT (candidate upstream)",
-      "wiring": "Requires real recursive trace, sandbox boundary and token cap",
-      "fallback": "Chunking or context expansion is not RLM and must not be reported as RLM",
-      "state": "NOT_INSTALLED / HOLD"
+      "wiring": "CKRS rlm fails closed until a qualified model/host recursive provider is wired",
+      "fallback": "deterministic recursive-retrieval helper only; qualified=false and answer=null, never RLM PASS",
+      "state": "RLM_HOLD; deterministic lexical helper available and explicitly unqualified"
     },
     {
       "role": "external-specialists",
@@ -100,7 +100,25 @@
       "license": "per upstream; not adopted",
       "wiring": "Per-item U1/CR05 approval required; auth/POST/write channels skipped",
       "fallback": "Approved U1 GET-only adapters where genuinely equivalent; otherwise LIMITED/HOLD",
-      "state": "UNVERIFIED / NOT_INSTALLED"
+      "state": "BLOCKED / U1-CR05 HOLD; none adopted"
+    },
+    {
+      "role": "host-orchestration",
+      "name": "native-codex-subagents",
+      "version": "Codex 0.164.0 native host",
+      "license": "host terms",
+      "wiring": "Native File/Skill/Session/Subagent tools; CKRS Python fanout is a helper fixture only",
+      "fallback": "bounded Python worker fixture for contract tests; native_subagents=false",
+      "state": "HOST_RECEIPT_REQUIRED for CKRS-15-P/26-P"
+    },
+    {
+      "role": "background-runner",
+      "name": "ckrs-local-background-runner",
+      "version": "0.2.0 bundled",
+      "license": "PSF-2.0 inherited runtime",
+      "wiring": "research-start --plan executes read-only worker per task and verifies stdout/stderr digests",
+      "fallback": "no sleep/completed marker; requires verified worker raw and exit 0",
+      "state": "LOCAL_RUNNER_AVAILABLE; native_background=false"
     }
   ]
 }

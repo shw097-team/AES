@@ -18,7 +18,7 @@ from pathlib import Path
 
 from ckrs_runtime.core import (
     BudgetLedger, CliError, SCHEMA_VERSION, read_file_checked, read_json,
-    sha256_bytes, utc_now, write_json_atomic,
+    sha256_bytes, split_query_terms, utc_now, write_json_atomic,
 )
 
 
@@ -30,6 +30,7 @@ SHAPES = {
     "SOURCE_FAMILY_SPLIT", "HYPOTHESIS_SPLIT", "INDEPENDENT_EXPERIMENT_SPLIT",
 }
 RLM_PROVIDER = "ckrs_native_recursive_v1"
+HELPER_PROVIDER = "deterministic_lexical_helper"
 
 
 class JsonParser(argparse.ArgumentParser):
@@ -189,6 +190,14 @@ def cmd_fanout(args: list[str], ctx: dict) -> dict:
         "created_at": utc_now(), "shape": ns.shape,
         "max_lanes_requested": ns.max_lanes,
         "canonical_parallel_writers": 0,
+        "execution_backend": "python_worker_fixture",
+        "native_subagents": False,
+        "host_sandbox": False,
+        "isolation_boundary": "python_audit_hook_only",
+        "qualification": {
+            "native_subagent_verified": False,
+            "reason": "LOCAL_PROCESS_WORKERS_ONLY_NOT_NATIVE_HOST_SUBAGENTS",
+        },
         "cancel_on": [
             "BUDGET_EXHAUSTED", "DUPLICATED_SCOPE", "DEPENDENCY_INVALIDATED",
             "SECURITY_BLOCK", "NO_PROGRESS",
@@ -310,6 +319,8 @@ def cmd_fanout(args: list[str], ctx: dict) -> dict:
             result["workers"].append({
                 "lane_id": lane, "pid": res.get("worker_pid") or res.get("pid"),
                 "elapsed_ms": res.get("elapsed_ms"), "ok": res.get("ok"),
+                "execution_backend": "python_worker_fixture",
+                "native_subagent": False,
             })
             if res.get("ok") is not True:
                 result["results"].append({"lane_id": lane, "worker": res})
@@ -407,13 +418,13 @@ class _RlmCap(Exception):
         self.code = code
 
 
-def cmd_rlm(args: list[str], ctx: dict) -> dict:
+def cmd_recursive_retrieval(args: list[str], ctx: dict) -> dict:
     del ctx
-    p = JsonParser(prog="ckrs rlm", add_help=False)
+    p = JsonParser(prog="ckrs recursive-retrieval", add_help=False)
     p.add_argument("--corpus", type=Path, required=True)
     p.add_argument("--query", required=True)
     p.add_argument("--out", type=Path)
-    p.add_argument("--provider", default=RLM_PROVIDER)
+    p.add_argument("--provider", default=HELPER_PROVIDER)
     p.add_argument("--mode", default="recursive")
     p.add_argument("--token-cap", type=int, default=20000)
     p.add_argument("--max-depth", type=int, default=4)
@@ -421,18 +432,18 @@ def cmd_rlm(args: list[str], ctx: dict) -> dict:
     p.add_argument("--leaf-size", type=int, default=16)
     p.add_argument("--attempt-os-command")
     ns = p.parse_args(args)
-    if ns.provider != RLM_PROVIDER:
+    if ns.provider != HELPER_PROVIDER:
         raise CliError("PROVIDER_NOT_QUALIFIED",
-                       f"未驗 RLM provider 停用：{ns.provider}", 3)
+                       f"遞迴檢索 helper 僅接受 {HELPER_PROVIDER}：{ns.provider}", 3)
     if ns.mode != "recursive":
         raise CliError("CHUNKING_NOT_RLM",
-                       "摘要/分塊模式不得冒充 RLM", 3)
+                       "此 helper 只做分層詞彙候選定位，不提供摘要/語義答案", 3)
     if ns.attempt_os_command:
         raise CliError("OS_COMMAND_BLOCKED",
-                       "RLM sandbox 禁止 OS command", 3)
+                       "helper 禁止 OS command", 3)
     if ns.max_depth < 2:
         raise CliError("NOT_RLM_DEPTH",
-                       "max-depth <2 不是遞迴 RLM", 3)
+                       "max-depth <2 不做分層檢索", 3)
     raw, resolved, _ = read_file_checked(ns.corpus, max_bytes=32 * 1024 * 1024)
     corpus = []
     for line in raw.decode("utf-8-sig").splitlines():
@@ -443,9 +454,9 @@ def cmd_rlm(args: list[str], ctx: dict) -> dict:
             "id": str(item["id"]), "text": str(item.get("text", "")),
             "locator": str(item.get("locator", "")),
         })
-    marker_match = re.search(r"[A-Z][A-Z0-9-]{4,}", ns.query)
-    marker = (marker_match.group(0) if marker_match else
-              ns.query.split()[0] if ns.query.split() else ns.query)
+    terms = split_query_terms(ns.query)
+    # This is a lexical recursive retrieval helper. It never calls a language
+    # model and therefore must not be reported as qualified RLM.
     nodes = []
     token_used = 0
     subcalls = 0
@@ -475,10 +486,14 @@ def cmd_rlm(args: list[str], ctx: dict) -> dict:
                 raise _RlmCap("TOKEN_CAP_EXCEEDED")
             matches = []
             for x in leaf_items:
-                if marker.casefold() in x["text"].casefold():
+                low = x["text"].casefold()
+                hit_terms = [t for t in terms if t and t.casefold() in low]
+                if hit_terms:
                     matches.append({
                         "id": x["id"], "locator": x["locator"],
                         "excerpt": x["text"][:500],
+                        "matched_terms": hit_terms,
+                        "score": len(hit_terms),
                     })
             node.update({
                 "status": "DONE", "leaf": True,
@@ -534,26 +549,33 @@ def cmd_rlm(args: list[str], ctx: dict) -> dict:
                        f"RLM cap exceeded: token_used={token_used}", 3,
                        {"partial_trace": nodes, "token_used": token_used,
                         "provider": ns.provider, "mode": "recursive"}) from exc
-    fragments = {}
-    for m in matches:
-        for fm in re.finditer(r"fragment\s+([A-Z])=([A-Za-z0-9-]+)",
-                              m["excerpt"], re.IGNORECASE):
-            fragments[fm.group(1).upper()] = fm.group(2)
-    answer = "-".join(fragments[k] for k in sorted(fragments)) \
-        if fragments else (matches[0]["excerpt"] if len(matches) == 1 else None)
     internal = [n for n in nodes if not n.get("leaf")]
     deepest = max((n["depth"] for n in nodes), default=0)
     trace_is_recursive = bool(deepest >= 2 and any(
         n["depth"] >= 1 and not n.get("leaf") for n in nodes))
     result = {
-        "schema_version": SCHEMA_VERSION, "kind": "RLMRecursiveResult",
+        "schema_version": SCHEMA_VERSION,
+        "kind": "RecursiveRetrievalHelperResult",
         "created_at": utc_now(), "provider": ns.provider,
-        "qualified": True, "mode": "recursive",
-        "not_plain_chunking": trace_is_recursive,
-        "status": "HIT" if answer is not None else "NO_MATCH",
-        "answer": answer, "query": ns.query, "marker": marker,
+        "qualified": False,
+        "rlm_qualified": False,
+        "semantic_reasoning_verified": False,
+        "execution_class": "DETERMINISTIC_LEXICAL_RETRIEVAL_HELPER",
+        "qualification": {
+            "qualified": False,
+            "reason": "NO_REAL_MODEL_INVOCATIONS_NO_SEMANTIC_SYNTHESIS",
+            "eligible_for_required_rlm_positive": False,
+        },
+        "mode": "recursive_lexical_retrieval",
+        "status": "HIT" if matches else "NO_MATCH",
+        "answer": None,
+        "query": ns.query,
         "evidence": matches,
-        "token_cap": ns.token_cap, "token_used": token_used,
+        "candidate_count": len(matches),
+        "model_calls": 0,
+        "token_cap": ns.token_cap,
+        "token_used_estimate": token_used,
+        "token_usage_basis": "character_estimate_not_model_tokens",
         "subcalls": subcalls, "max_depth": ns.max_depth,
         "max_depth_reached": deepest,
         "leaf_count": sum(1 for n in nodes if n.get("leaf")),
@@ -563,13 +585,35 @@ def cmd_rlm(args: list[str], ctx: dict) -> dict:
         "sandbox": {
             "writes_allowed": False, "os_command_allowed": False,
             "external_provider_process": False,
-            "boundary": "in-process recursive solver; no OS command or workspace write",
+            "boundary": "in-process lexical helper; no model, OS command or workspace write",
         },
     }
     if ns.out:
         ns.out.mkdir(parents=True, exist_ok=True)
-        write_json_atomic(ns.out / "rlm-result.json", result)
+        write_json_atomic(ns.out / "recursive-retrieval-result.json", result)
     return result
+
+
+def cmd_rlm(args: list[str], ctx: dict) -> dict:
+    """Reserved RLM entry. Fail closed until a qualified provider is wired."""
+    del ctx
+    p = JsonParser(prog="ckrs rlm", add_help=False)
+    p.add_argument("--provider", default=RLM_PROVIDER)
+    ns, _unknown = p.parse_known_args(args)
+    if ns.provider != RLM_PROVIDER:
+        raise CliError("PROVIDER_NOT_QUALIFIED",
+                       f"未驗 RLM provider 停用：{ns.provider}", 3)
+    raise CliError(
+        "RLM_PROVIDER_NOT_INSTALLED",
+        "尚未接線合格真模型/宿主 RLM provider；deterministic_lexical_helper "
+        "只提供遞迴詞彙檢索，不得作為 RLM 正向 PASS。", 3,
+        {
+            "qualified": False,
+            "rlm_qualified": False,
+            "capability_status": "HOLD",
+            "helper_command": "recursive-retrieval",
+        },
+    )
 
 
 # ------------------------- Background / resume -----------------------------
@@ -585,31 +629,80 @@ def cmd_research_start(args: list[str], ctx: dict) -> dict:
     del ctx
     p = JsonParser(prog="ckrs research-start", add_help=False)
     p.add_argument("--state-dir", type=Path, required=True)
-    p.add_argument("--tasks", type=int, default=6)
-    p.add_argument("--step-delay", type=float, default=0.08)
+    p.add_argument("--plan", type=Path, required=True)
+    p.add_argument("--step-delay", type=float, default=0.0)
     p.add_argument("--foreground", action="store_true")
     ns = p.parse_args(args)
     sd = ns.state_dir
     if (sd / "state.json").exists():
         raise CliError("RUN_EXISTS", "state-dir 已有 run，拒絕覆寫", 2)
-    if ns.tasks <= 0 or ns.tasks > 100:
-        raise CliError("TASKS_INVALID", "tasks 必須在 1..100", 2)
+    raw_plan, plan_resolved, _ = read_file_checked(ns.plan, max_bytes=4 * 1024 * 1024)
+    try:
+        plan = json.loads(raw_plan.decode("utf-8-sig"))
+    except Exception as exc:  # noqa: BLE001
+        raise CliError("PLAN_INVALID", f"plan JSON 無效：{exc}", 2) from exc
+    plan_tasks = plan.get("tasks") if isinstance(plan, dict) else None
+    if not isinstance(plan_tasks, list) or not (1 <= len(plan_tasks) <= 100):
+        raise CliError("PLAN_INVALID", "background research plan 需要 1..100 個真任務", 2)
+    allowed_root = Path(str(plan.get("allowed_root") or "."))
+    if not allowed_root.is_absolute():
+        allowed_root = (plan_resolved.parent / allowed_root).resolve()
+    allowed_root.mkdir(parents=True, exist_ok=True)
     sd.mkdir(parents=True, exist_ok=True)
     run_id = "run-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S") + \
         "-" + str(os.getpid())
     tasks = []
-    for i in range(ns.tasks):
-        tid = f"t{i + 1:03d}"
+    seen = set()
+    for i, raw_task in enumerate(plan_tasks):
+        if not isinstance(raw_task, dict):
+            raise CliError("PLAN_INVALID", f"tasks[{i}] 必須是 object", 2)
+        tid = str(raw_task.get("task_id") or f"t{i + 1:03d}")
+        if not re.fullmatch(r"[A-Za-z0-9_.-]{1,40}", tid) or tid in seen:
+            raise CliError("PLAN_INVALID", f"task_id 不合法或重複：{tid}", 2)
+        seen.add(tid)
+        if not str(raw_task.get("query") or "").strip():
+            raise CliError("PLAN_INVALID", f"{tid} 缺 query", 2)
+        has_source = bool(raw_task.get("source"))
+        has_items = isinstance(raw_task.get("items"), list)
+        if not has_source and not has_items:
+            raise CliError(
+                "PLAN_INVALID",
+                f"{tid} 需 source（授權檔案）或明確 items；拒絕無工作 sleep 任務", 2)
+        if has_source:
+            src = (allowed_root / str(raw_task["source"])).resolve()
+            try:
+                src.relative_to(allowed_root)
+            except ValueError as exc:
+                raise CliError("PLAN_PATH_ESCAPE", f"{tid} source 越界", 3) from exc
+            if src.exists() and read_file_checked(src, max_bytes=2 * 1024 * 1024)[2]:
+                raw_task["source_truncated_at_bytes"] = 2 * 1024 * 1024
+        payload = {
+            "query": str(raw_task["query"]),
+            "source": raw_task.get("source"),
+            "items": raw_task.get("items") if has_items else None,
+            "claim_key": raw_task.get("claim_key"),
+            "test_pacing_ms": max(0, min(int(raw_task.get("test_pacing_ms") or 0), 5000)),
+        }
         tasks.append({
             "task_id": tid, "status": "PENDING", "attempt": 0,
-            "input_digest": sha256_bytes(f"{run_id}|{tid}|v1".encode()),
+            "input_digest": sha256_bytes(json.dumps(
+                payload, ensure_ascii=False, sort_keys=True).encode()),
+            "payload": payload,
         })
+    # Persist the normalized plan inside the run so resume is independent of
+    # the caller's original file. Source files remain confined to plan_root.
+    write_json_atomic(sd / "plan.json", {"tasks": tasks})
     state = {
         "schema_version": SCHEMA_VERSION, "kind": "BackgroundResearchRun",
         "run_id": run_id, "created_at": utc_now(), "status": "STARTING",
         "pid": None, "tasks": tasks, "completed": [], "inflight": None,
         "progress_seq": 0, "step_delay": ns.step_delay, "max_restarts": 3,
         "restart_count": 0, "heartbeat_at": utc_now(),
+        "plan_sha256": sha256_bytes(raw_plan),
+        "plan_root": str(allowed_root),
+        "execution_backend": "python_bounded_local_runner",
+        "native_background": False,
+        "business_completion_rule": "EVERY_TASK_HAS_VERIFIED_WORKER_RAW_AND_EXIT0",
     }
     write_json_atomic(sd / "state.json", state)
     if ns.foreground:
@@ -621,9 +714,13 @@ def cmd_research_start(args: list[str], ctx: dict) -> dict:
                               check=False)
         final = _state_read(sd)
         return {"ok": proc.returncode == 0, "run_id": run_id,
-                "background": False, "status": final.get("status")}
+                "background": False, "native_background": False,
+                "execution_backend": "python_bounded_local_runner",
+                "status": final.get("status")}
     pid = _spawn_background(sd)
     return {"ok": True, "run_id": run_id, "background": True,
+            "native_background": False,
+            "execution_backend": "python_bounded_local_runner",
             "pid": pid, "status": "STARTING",
             "state_dir": str(sd)}
 
@@ -645,13 +742,37 @@ def cmd_research_status(args: list[str], ctx: dict) -> dict:
     tasks = state.get("tasks") or []
     completed = [t for t in tasks if t.get("status") == "COMPLETED"]
     artifacts_verified = True
+    business_result_verified = bool(tasks) and len(completed) == len(tasks)
     for t in completed:
         rel = t.get("artifact_rel")
         sha = t.get("artifact_sha256")
         pth = ns.state_dir / rel if rel else None
         if not pth or not pth.is_file() or sha256_bytes(pth.read_bytes()) != sha:
             artifacts_verified = False
+            business_result_verified = False
             break
+        try:
+            art = read_json(pth)
+        except Exception:  # noqa: BLE001
+            artifacts_verified = False
+            business_result_verified = False
+            break
+        stdout_rel = art.get("raw_stdout_rel")
+        stderr_rel = art.get("raw_stderr_rel")
+        stdout_path = ns.state_dir / stdout_rel if stdout_rel else None
+        stderr_path = ns.state_dir / stderr_rel if stderr_rel else None
+        if (t.get("business_result_verified") is not True
+                or art.get("business_result_verified") is not True
+                or art.get("worker_exit") != 0
+                or not stdout_path or not stdout_path.is_file()
+                or not stderr_path or not stderr_path.is_file()
+                or sha256_bytes(stdout_path.read_bytes()) != art.get("stdout_sha256")
+                or sha256_bytes(stderr_path.read_bytes()) != art.get("stderr_sha256")):
+            artifacts_verified = False
+            business_result_verified = False
+            break
+    if stored == "COMPLETED" and not business_result_verified:
+        observed = "FAILED_VERIFICATION"
     return {
         "ok": True, "run_id": state.get("run_id"),
         "stored_status": stored, "observed_status": observed,
@@ -666,6 +787,10 @@ def cmd_research_status(args: list[str], ctx: dict) -> dict:
         "heartbeat_at": state.get("heartbeat_at"),
         "restart_count": state.get("restart_count", 0),
         "cancel_requested": (ns.state_dir / "CANCEL").is_file(),
+        "execution_backend": state.get("execution_backend"),
+        "native_background": state.get("native_background", False),
+        "business_completion_verified": business_result_verified,
+        "business_completion_rule": state.get("business_completion_rule"),
     }
 
 
@@ -706,6 +831,7 @@ def cmd_research_reconcile(args: list[str], ctx: dict) -> dict:
     p.add_argument("--state-dir", type=Path, required=True)
     p.add_argument("--outcome", required=True, choices=["APPLIED", "NOT_APPLIED"])
     p.add_argument("--evidence", required=True)
+    p.add_argument("--observation-file", type=Path, required=True)
     ns = p.parse_args(args)
     sd = ns.state_dir
     state = _state_read(sd)
@@ -715,22 +841,47 @@ def cmd_research_reconcile(args: list[str], ctx: dict) -> dict:
                        "沒有 IN_FLIGHT/UNKNOWN effect 可對帳", 2)
     if not ns.evidence.strip():
         raise CliError("EVIDENCE_REQUIRED", "evidence 不可為空", 2)
+    obs_raw, _, _ = read_file_checked(
+        ns.observation_file, max_bytes=256 * 1024)
+    try:
+        observation = json.loads(obs_raw.decode("utf-8-sig"))
+    except Exception as exc:  # noqa: BLE001
+        raise CliError("RECONCILE_OBSERVATION_INVALID",
+                       f"observation JSON 無效：{exc}", 2) from exc
+    if (not isinstance(observation, dict)
+            or observation.get("kind") != "ReconcileObservation"
+            or observation.get("task_id") != inflight.get("task_id")
+            or not str(observation.get("observed_at") or "").strip()
+            or not str(observation.get("observer") or "").strip()):
+        raise CliError("RECONCILE_OBSERVATION_INVALID",
+                       "需具名 receiver observation（kind/task_id/observer/observed_at）", 3)
+    if observation.get("pid_alive") is True:
+        raise CliError("RECONCILE_RUNNER_STILL_ALIVE",
+                       "runner 尚存活，不可對帳為 UNKNOWN", 3)
     idx = inflight["task_index"]
     task = state["tasks"][idx]
     artifact_path = sd / inflight["artifact_rel"]
+    artifact_present = artifact_path.is_file()
+    if observation.get("artifact_present") is not artifact_present:
+        raise CliError("RECONCILE_OBSERVATION_MISMATCH",
+                       "observation artifact_present 與實際 receiver 狀態不符", 3)
     at = utc_now()
     if ns.outcome == "APPLIED":
-        if not artifact_path.is_file():
+        if not artifact_present:
             raise CliError("APPLIED_EVIDENCE_MISSING",
                            "APPLIED 必須有實際 artifact，拒絕手動標成功", 3)
         digest = sha256_bytes(artifact_path.read_bytes())
+        if (observation.get("artifact_sha256")
+                and observation.get("artifact_sha256") != digest):
+            raise CliError("RECONCILE_OBSERVATION_DIGEST_MISMATCH",
+                           "observation artifact digest 與實際檔案不符", 3)
         task.update({
             "status": "COMPLETED", "artifact_rel": inflight["artifact_rel"],
             "artifact_sha256": digest, "completed_at": at,
         })
         state["progress_seq"] = int(state.get("progress_seq", 0)) + 1
     else:
-        if artifact_path.is_file():
+        if artifact_present:
             raise CliError("ARTIFACT_EXISTS_FOR_NOT_APPLIED",
                            "發現 artifact；不可標 NOT_APPLIED，請查 receiver", 3)
         task["status"] = "PENDING"
@@ -741,6 +892,11 @@ def cmd_research_reconcile(args: list[str], ctx: dict) -> dict:
     _append_event(sd / "events.jsonl", {
         "event": "reconciled", "task_id": inflight["task_id"],
         "outcome": ns.outcome, "evidence": ns.evidence.strip(), "at": at,
+        "observation": {
+            "observer": observation.get("observer"),
+            "observed_at": observation.get("observed_at"),
+            "artifact_present": artifact_present,
+        },
     })
     return {"ok": True, "outcome": ns.outcome,
             "task_id": inflight["task_id"], "status": "RECONCILED",
@@ -792,11 +948,13 @@ def cmd_research_resume(args: list[str], ctx: dict) -> dict:
 
 def register(api) -> None:
     api.command("fanout", cmd_fanout,
-                "三種真並行 fanout、budget/cancel/merge dispute")
+                "三種並行 Python worker 合約 fixture/helper（非 Native 子代理）")
+    api.command("recursive-retrieval", cmd_recursive_retrieval,
+                "確定性遞迴詞彙檢索 helper（不具 RLM/語義資格）")
     api.command("rlm", cmd_rlm,
-                "原生等效遞迴 RLM：recursive trace/sandbox/token cap")
+                "保留 RLM 入口；未有合格模型 provider 前 fail closed")
     api.command("research-start", cmd_research_start,
-                "啟動有界真背景研究 run 與 checkpoint")
+                "以真 plan 啟動有界本機背景 worker run 與 checkpoint")
     api.command("research-status", cmd_research_status,
                 "讀回背景 run 狀態、progress 與 artifact digest")
     api.command("research-cancel", cmd_research_cancel,

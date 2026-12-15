@@ -59,7 +59,58 @@ def cmd_version(args: list[str], ctx: dict) -> dict:
         "entries": _skill_entries(plugin_root),
         "runtime_dependency_on_pa_ases": dep_runtime,
         "release_class": "private_candidate",
-        "foundation_level": "C01_BOOTSTRAP_NOT_FULL",
+        "foundation_level": "CONVERGENCE_PRIVATE_CANDIDATE_READ_CAPABILITIES",
+    }
+
+
+def cmd_capabilities(args: list[str], ctx: dict) -> dict:
+    if args:
+        raise CliError("BAD_ARGUMENTS", "capabilities 不接受參數")
+    plugin_root = ctx["plugin_root"]
+    product_root = ctx["product_root"]
+    meta = _plugin_meta(plugin_root)
+    deps = {}
+    deps_path = product_root / "config/ckrs/dependencies.json"
+    if deps_path.is_file():
+        deps = read_json(deps_path)
+    rows = []
+    for row in deps.get("dependencies") or []:
+        rows.append({
+            "role": row.get("role"), "name": row.get("name"),
+            "state": row.get("state"), "wiring": row.get("wiring"),
+            "fallback": row.get("fallback"),
+        })
+    capabilities = [
+        {"capability": "authorized_local_search", "status": "AVAILABLE",
+         "basis": "rg exact search with path/reparse/scope checks; lexical fallback is not semantic"},
+        {"capability": "advanced_parser_docling", "status": "BLOCKED",
+         "basis": "docling not installed; basic parser remains explicit fallback/LIMITED"},
+        {"capability": "hybrid_semantic_qmd", "status": "BLOCKED",
+         "basis": "QMD not installed; BM25/char-vector remains lexical fallback only"},
+        {"capability": "kb_fixture_contract", "status": "CONTRACT_TEST_ONLY",
+         "basis": "local HTTP fixture ACL trusts caller-supplied account header; not real auth"},
+        {"capability": "kb_production_connectors", "status": "NOT_CONFIGURED",
+         "basis": "no authorized production KB/MCP/Search API endpoint/identity configured"},
+        {"capability": "native_subagent_orchestration", "status": "HOST_RECEIPT_REQUIRED",
+         "basis": "Python fanout is an explicit helper fixture, never claimed as Native subagents"},
+        {"capability": "conditional_rlm", "status": "HOLD",
+         "basis": "qualified model/recursive provider not wired; deterministic recursive helper is unqualified"},
+        {"capability": "background_research", "status": "LOCAL_RUNNER_AVAILABLE",
+         "basis": "python bounded local runner executes real plan tasks; native_background=false"},
+        {"capability": "evidence_challenge", "status": "RAW_DERIVED_AVAILABLE",
+         "basis": "rejects prefilled conclusion/observed; derives from counterexample and executed stdout"},
+        {"capability": "specialist_deep_positive", "status": "U1_DEPENDENT",
+         "basis": "COMPLETE requires all U1 branches HIT; LIMITED is never positive PASS"},
+    ]
+    blocked = [c["capability"] for c in capabilities
+               if c["status"] in ("BLOCKED", "HOLD", "NOT_CONFIGURED",
+                                  "HOST_RECEIPT_REQUIRED")]
+    return {
+        "ok": True, "schema_version": SCHEMA_VERSION, "name": "ckrs",
+        "version": meta.get("version"),
+        "overall_status": "PARTIAL_BLOCKED_CAPABILITIES" if blocked else "COMPLETE",
+        "capabilities": capabilities, "blocked_or_hold": blocked,
+        "dependency_inventory": rows,
     }
 
 
@@ -263,6 +314,7 @@ def cmd_budget(args: list[str], ctx: dict) -> dict:
 
 def register(api, context: dict) -> None:
     api.command("version", cmd_version, "版本與已安裝入口讀回", aliases=("--version",))
+    api.command("capabilities", cmd_capabilities, "已矩陣化能力與 BLOCKED/HOLD 狀態讀回")
     api.command("plugins", cmd_plugins, "列出已註冊能力與 extension 載入狀態")
     api.command("brief", cmd_brief, "將自然語言問題轉為 Research Brief")
     api.command("bootstrap-research", cmd_bootstrap_research,

@@ -112,7 +112,9 @@ def test_independence_without_pa_ases_runtime_and_other_project(tmp_path):
     proc, body = cli("independence-check", "--out", str(out))
     assert proc.returncode == 0 and body["ok"] is True
     r = body["result"]
-    assert r["status"] == "INDEPENDENT_OK"
+    assert r["status"] == "INDEPENDENCE_VERIFIED_SMOKE_LIMITED"
+    assert r["smoke_status"] == "LIMITED_BOOTSTRAP_ONLY"
+    assert r["full_workflow_verified"] is False
     assert r["pa_ases_runtime_required"] is False
     assert r["pa_ases_imports_found"] == []
     assert r["isolated_python_version_ok"] is True

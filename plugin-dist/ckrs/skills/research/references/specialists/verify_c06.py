@@ -140,7 +140,8 @@ def main():
         r = b.get("result") or {}
         ok("live_deep",
            p.returncode == 0 and r.get("invoked") is True
-           and r.get("status") in {"COMPLETE", "LIMITED"}
+            and p.returncode == 0
+            and r.get("status") == "COMPLETE"
            and len(r.get("coverage", [])) == 3
            and len(r.get("findings", [])) >= 2
            and all(f.get("locator") for f in r.get("findings", [])),

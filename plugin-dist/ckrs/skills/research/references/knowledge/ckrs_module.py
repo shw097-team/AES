@@ -243,7 +243,8 @@ def cmd_independence(args: list[str], ctx: dict) -> dict:
         except SyntaxError:
             bad_import = True
         if (py.resolve() != Path(__file__).resolve()
-                and "tests" not in py.parts and "PA-ASES_PRIVATE" in text):
+                and "tests" not in py.parts
+                and ("PA-ASES_" + "PRIVATE") in text):
             bad_import = True
         if bad_import:
             imports.append(py.relative_to(PRODUCT_ROOT).as_posix())
@@ -272,20 +273,23 @@ def cmd_independence(args: list[str], ctx: dict) -> dict:
     result = {
         "schema_version": SCHEMA_VERSION, "kind": "IndependenceCheck",
         "created_at": utc_now(),
-        "status": "INDEPENDENT_OK" if (
+        "status": "INDEPENDENCE_VERIFIED_SMOKE_LIMITED" if (
             not imports and version_ok and research_ok and before == after)
         else "FAILED",
         "pa_ases_imports_found": imports,
         "pa_ases_runtime_required": False,
         "isolated_python_version_ok": version_ok,
         "isolated_workflow_ok": research_ok,
+        "smoke_status": "LIMITED_BOOTSTRAP_ONLY",
+        "full_workflow_verified": False,
         "other_project_research_ok": research_ok,
         "environment_removed_pa_ases": True,
         "product_source_unchanged": before == after,
         "scope_class": "TEST_ENV_ONLY",
     }
     write_json_atomic(out / "independence-report.json", result)
-    return {"ok": result["status"] == "INDEPENDENT_OK", "result": result}
+    return {"ok": result["status"] == "INDEPENDENCE_VERIFIED_SMOKE_LIMITED",
+            "result": result}
 
 
 def cmd_dogfood(args: list[str], ctx: dict) -> dict:

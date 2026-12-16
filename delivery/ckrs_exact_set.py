@@ -4085,7 +4085,11 @@ def c31n(h):
     recs = [{"case_id": cid, "kind": kinds[cid], "expected": expected[cid],
              "observed": {"real": True}, "verdict": "PASS", "error": None,
              "subject_exit": 0, "harness_exit": 0, "subject_digest": "S",
-             "host": HOST, "raw_refs": ["raw/x"]}
+             "host": HOST, "raw_refs": ["raw/x"],
+             "subject_exit_source": "measured_process_exit",
+             "subject_exit_raw_ref": "raw/x.exit.txt",
+             "measured_exits": [{"ref": "raw/x.exit.txt", "label": "subject",
+                                 "exit_code": 0}]}
             for cid in required]
     checks = {}
     # positive control: valid minimal records must be accepted
@@ -4117,15 +4121,24 @@ def c31n(h):
     exit_file = fake_raw / "raw" / "case.exit.txt"
     exit_file.write_text("7\n", encoding="utf-8")
     mismatch_rec = dict(recs[0], subject_exit=0, raw_refs=["raw/case.exit.txt"],
-                        raw_hashes={"raw/case.exit.txt": sha_file(exit_file)})
+                        raw_hashes={"raw/case.exit.txt": sha_file(exit_file)},
+                        subject_exit_raw_ref="raw/case.exit.txt",
+                        measured_exits=[{"ref": "raw/case.exit.txt",
+                                         "label": "subject", "exit_code": 0}])
     checks["raw_exit_mismatch"] = _validate_records(
         [mismatch_rec, recs[1]], required, "S", HOST, expected,
         out_dir=fake_raw, kind_map=kinds)
     exit_file.write_text("0\n", encoding="utf-8")
     ok_rec = dict(recs[0], subject_exit=0, raw_refs=["raw/case.exit.txt"],
-                  raw_hashes={"raw/case.exit.txt": sha_file(exit_file)})
+                  raw_hashes={"raw/case.exit.txt": sha_file(exit_file)},
+                  subject_exit_raw_ref="raw/case.exit.txt",
+                  measured_exits=[{"ref": "raw/case.exit.txt",
+                                   "label": "subject", "exit_code": 0}])
     ok_rec_neg = dict(recs[1], subject_exit=0, raw_refs=["raw/case.exit.txt"],
-                      raw_hashes={"raw/case.exit.txt": sha_file(exit_file)})
+                      raw_hashes={"raw/case.exit.txt": sha_file(exit_file)},
+                      subject_exit_raw_ref="raw/case.exit.txt",
+                      measured_exits=[{"ref": "raw/case.exit.txt",
+                                       "label": "subject", "exit_code": 0}])
     ok_errors = _validate_records(
         [ok_rec, ok_rec_neg], required, "S", HOST, expected,
         out_dir=fake_raw, kind_map=kinds)

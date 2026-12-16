@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "kind": "CKRSPublicDeliveryReceipt",
+  "created_at": "2026-12-16T04:43:58Z",
+  "mission": "CKRS-FINAL-CLOSURE",
+  "remote": "https://github.com/shw097-team/CKRS",
+  "branch": "main",
+  "visibility": "public",
+  "product": {
+    "version": "0.2.1",
+    "product_commit": "8c32d7e00c4b3b87a69b7dc871f8e7df1dbe0196",
+    "product_git_tree": "4f414c96cb3093f6c1285bf9c6993ab0c9fc9027",
+    "frozen_worktree_subject_digest": "21485568bae79feaa63a949496abee2379062fd776decae3cf0e0579d429022b",
+    "subject_frozen_at": "2026-12-16T01:51:45Z"
+  },
+  "public_content": {
+    "commit": "3aa6b9141691aee593ce5e898394c84b371e6ef3",
+    "git_tree": "37a4e8f8c4997aed46fdac65ac461c5d66c10c9e",
+    "parent_before_push": "5c21629eb2ca860e127f3f4621d3d1a1407ece52",
+    "fast_forward": true,
+    "file_count": 237,
+    "checkout_tree_digest": "21485568bae79feaa63a949496abee2379062fd776decae3cf0e0579d429022b",
+    "tree_digest_algorithm": "SHA-256 over sorted (relative POSIX path + NUL + raw file bytes + NUL), excluding .git and __pycache__",
+    "projection_rule": "The public content commit is a byte-for-byte copy of the 237 files in the frozen product working tree; the prior delivery receipt was removed from the content tree and is replaced only by a later receipt commit. Raw private receipts, logs, reviewer/acceptance evidence, credentials and workspace-local paths remain outside this repository.",
+    "projection_matches_product_worktree_bytes": true,
+    "git_tree_note": "The public content worktree is byte-for-byte identical to the frozen 237-file product worktree (subject digest 21485568...). The product Git object tree stores LF-normalized blobs for 21 text files whose Windows worktree contains CRLF; the public content commit stores those CRLF bytes directly. Those 21 paths are the only Git-object-tree differences, and a fresh checkout of the public content commit reproduces the frozen worktree bytes/digest.",
+    "line_ending_normalized_paths": [
+      "bundle/packs/02-domain-requirements.md",
+      "cases/expected-case-ids.json",
+      "cases/verification-plan.md",
+      "evidence/candidate-import.txt",
+      "evidence/candidate-import/current.json",
+      "evidence/candidate-import/imports/9d746a446440a6bf/dag.tsv",
+      "evidence/candidate-import/imports/9d746a446440a6bf/discovery.json",
+      "evidence/candidate-import/imports/9d746a446440a6bf/import.json",
+      "evidence/candidate-import/imports/9d746a446440a6bf/packs/01-intent-outcomes.md",
+      "evidence/candidate-import/imports/9d746a446440a6bf/packs/02-domain-requirements.md",
+      "evidence/candidate-import/imports/9d746a446440a6bf/packs/03-architecture-contracts.md",
+      "evidence/candidate-import/imports/9d746a446440a6bf/packs/04-implementation-verification.md",
+      "evidence/git-version.txt",
+      "evidence/preflight.json",
+      "openspec/changes/build-ckrs/specs/ckrs/engineering-research/spec.md",
+      "openspec/config.yaml",
+      "packs/02-domain-requirements.md",
+      "research/deep-research-stack.md",
+      "research/knowledge-stack.md",
+      "sources/decisions.md",
+      "support/verify_blueprint_inputs.py"
+    ]
+  },
+  "readback": {
+    "api_ref_main_equals_content_commit": true,
+    "ls_remote_main_equals_content_commit": true,
+    "api_tree_sha_equals_commit_tree": true,
+    "tree_not_truncated": true,
+    "tree_file_count": 237,
+    "tree_entries_match_local_content": true,
+    "key_blobs_checked": 22,
+    "key_blobs_matched": 22,
+    "evidence_scope": "Sanitized readback evidence is stored outside the repository with the workspace delivery records."
+  },
+  "ci": [
+    {
+      "workflow": "CKRS static validation",
+      "run_id": 49720052157,
+      "head_sha": "3aa6b9141691aee593ce5e898394c84b371e6ef3",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/shw097-team/CKRS/actions/runs/49720052157",
+      "updated_at": "2026-12-16T04:40:12Z",
+      "run_started_at": "2026-12-16T04:39:56Z"
+    }
+  ],
+  "secret_scan": {
+    "scanned_files": 237,
+    "private_path_or_credential_material_found": false,
+    "benign_negative_test_matches": 2,
+    "matches": [
+      {
+        "path": "plugin-dist/ckrs/tests/test_c01.py",
+        "line": 105,
+        "pattern": "github_token_filename",
+        "classification": "benign negative-test assertion with no credential value"
+      },
+      {
+        "path": "plugin-dist/ckrs/tests/test_c01.py",
+        "line": 107,
+        "pattern": "api_key_phrase",
+        "classification": "benign negative-test assertion with no credential value"
+      }
+    ]
+  },
+  "web_transport_vm_check": {
+    "checked": true,
+    "dns_fake_ip_198_18_present": false,
+    "env_proxy_present": false,
+    "real_dns_ips_global": true,
+    "live_public_get_rfc8259": "HIT",
+    "simulated_fake_ip_or_reserved_resolver": "PRIVATE_OR_NON_GLOBAL_IP",
+    "proxy_behavior": "U1Client pins the resolved IP and deliberately ignores environment proxies; fake-IP/proxy-only VM configurations fail closed rather than bypass SSRF."
+  },
+  "receipt_commit_scope": "PUBLIC_ONLY_RECEIPT_NOT_PART_OF_FROZEN_PRODUCT_SUBJECT",
+  "receipt_commit_note": "This file is added by a separate receipt commit on top of public content commit 3aa6b9141691aee593ce5e898394c84b371e6ef3. It does not alter that commit or its tree and is not part of the frozen product subject. CI/readback for this receipt commit are recorded outside the repository to avoid self-reference.",
+  "formal_release": "NOT_AUTHORIZED",
+  "license_status": "See LICENSE-PENDING.md and NOTICE.md; formal release and redistribution licensing (CR11/G08) remain outside this private candidate delivery."
+}

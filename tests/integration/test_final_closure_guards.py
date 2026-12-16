@@ -62,7 +62,7 @@ def _write_rollout(path: Path, *, final_phase: bool, structured_exit: bool) -> N
 def test_host_rollout_requires_final_answer_and_structured_exit(tmp_path):
     mod = _load_validator()
     no_final = tmp_path / "no-final.jsonl"
-    _write_rollout(no_final, final_phase=False, structured_exit=False)
+    _write_rollout(no_final, final_phase=False, structured_exit=True)
     parsed = mod._parse_host_rollout(no_final, "guard-no-final")
     assert parsed["completed"] is False
     assert not parsed["final_answer"]

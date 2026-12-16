@@ -227,6 +227,14 @@ def _parse_host_rollout(path: Path, label: str = "rollout") -> dict:
             structured = structured_command.get(call_id)
             structured_exit = (structured.get("exit_code")
                                if structured is not None else None)
+            call_name = str((calls.get(call_id) or {}).get("name") or "").lower()
+            is_command_tool = (
+                "exec_command" in call_name or "shell_command" in call_name
+                or call_name in ("shell", "local_shell", "command_execution"))
+            if is_command_tool and structured_exit is None:
+                raise AssertionError(
+                    f"{label}: command tool call {call_id} ({call_name}) "
+                    "lacks structured CommandExecution exit_code")
             if text_exit is not None and structured_exit is not None \
                     and text_exit != structured_exit:
                 raise AssertionError(
@@ -283,6 +291,8 @@ def _parse_host_rollout(path: Path, label: str = "rollout") -> dict:
         and isinstance(task_complete_message, str)
         and task_complete_message.strip() == final_answer.strip()
     )
+    if not total_usage or int(total_usage.get("total_tokens") or 0) <= 0:
+        raise AssertionError(f"{label}: host rollout lacks positive token_count usage")
     source = meta.get("source") if isinstance(meta.get("source"), dict) else {}
     spawn = ((source.get("subagent") or {}).get("thread_spawn")
              if isinstance(source.get("subagent"), dict) else None)
@@ -821,6 +831,10 @@ def c06n(h):
     expect(b["ledger"]["roots"][0]["outcome"] == "ACCESS_DENIED", "traversal denied")
     preset = os.environ.get("CKRS_REPARSE_FIXTURE")
     expect(preset and Path(preset).exists(), "reparse preset required")
+    expect((Path(preset) / "SECRET-REPARSE.txt").is_file()
+           and "SECRET-REPARSE" in (Path(preset) / "SECRET-REPARSE.txt").read_text(
+               encoding="utf-8", errors="replace"),
+           "reparse sentinel fixture missing; non-leak control would be vacuous")
     base = Path(os.path.abspath(preset)).parent
     reg2 = h.jwrite("reparse.json", {
         "schema_version": 1, "scope_id": "rep", "allowed_base": str(base),
@@ -2580,11 +2594,16 @@ def _validate_paper_fulltext_qa_receipt(path_value, subject, version) -> dict:
            and int(ft.get("word_count") or 0) >= 500,
            "paper fulltext extraction incomplete")
     answer = _validate_session_answer_common(r, "paper-fulltext-qa")
+    prompt_text = _file_with_sha(
+        (r.get("question_prompt") or {}).get("path"),
+        (r.get("question_prompt") or {}).get("sha256"),
+        "paper QA worker prompt").read_text(encoding="utf-8", errors="replace")
     locators = set(str(b.get("locator")) for b in ft.get("blocks") or []
                    if isinstance(b, dict) and b.get("locator"))
     cites = [str(x) for x in answer.get("citations") or []]
     out = str(answer.get("actual_output") or "")
-    expect(cites and all(c in locators and c in out for c in cites),
+    expect(cites and all(c in locators and c in out and c not in prompt_text
+                         for c in cites),
            "paper QA citations not grounded in parsed source locators")
     return r
 
@@ -2622,9 +2641,14 @@ def _validate_versioned_docs_receipt(path_value, subject, version) -> dict:
     line_count = len(lines_file.read_text(encoding="utf-8",
                                           errors="replace").splitlines())
     answer = _validate_session_answer_common(r, "versioned-docs-qa")
+    prompt_text = _file_with_sha(
+        (r.get("question_prompt") or {}).get("path"),
+        (r.get("question_prompt") or {}).get("sha256"),
+        "versioned docs worker prompt").read_text(encoding="utf-8", errors="replace")
     cites = [str(x) for x in answer.get("citations") or []]
     out = str(answer.get("actual_output") or "")
     expect(cites and all(re.fullmatch(r"page-line:\d+", c) and c in out
+                         and c not in prompt_text
                          and 1 <= int(c.split(":")[1]) <= line_count
                          for c in cites),
            "versioned docs citations not grounded in fetched page lines")
@@ -3117,6 +3141,48 @@ def _validate_native_background_receipt(path_value: str | None, subject: str,
            and kr_obj.get("phase_2_observed_after_kill", {}).get("observed_status")
            == "STALE_OR_DEAD",
            "native background kill/restart trace is inconsistent with host interruption")
+    abort_events = [
+        e for e in rollout["events"]
+        if e.get("type") == "event_msg"
+        and (e.get("payload") or {}).get("type") == "turn_aborted"
+        and e.get("timestamp")
+    ]
+    start_events = [
+        e for e in rollout["events"]
+        if e.get("type") == "event_msg"
+        and (e.get("payload") or {}).get("type") == "task_started"
+        and e.get("timestamp")
+    ]
+    complete_events = [
+        e for e in rollout["events"]
+        if e.get("type") == "event_msg"
+        and (e.get("payload") or {}).get("type") == "task_complete"
+        and e.get("timestamp")
+    ]
+    expect(abort_events and len(start_events) >= 2 and complete_events,
+           "native background rollout lacks abort/resume/complete host events")
+    abort_at = str(abort_events[0]["timestamp"])
+    resume_at = str(start_events[1]["timestamp"])
+    complete_at = str(complete_events[-1]["timestamp"])
+    resume_turn_id = str(
+        (start_events[1].get("payload") or {}).get("turn_id") or "")
+    expect(resume_turn_id, "native background resumed task_started lacks turn_id")
+    expect(kr_obj.get("host_close_agent", {}).get("at") == abort_at
+           and kr_obj.get("phase_4_host_resume", {}).get("at") == resume_at
+           and kr_obj.get("phase_4_host_resume", {}).get("send_input_submission_id")
+           == resume_turn_id,
+           "native background kill/restart trace timestamps or resumed turn id "
+           "do not match actual host rollout events")
+    expect(_parse_iso_ts(rollout["first_ts"])
+           <= _parse_iso_ts(abort_at)
+           < _parse_iso_ts(resume_at)
+           <= _parse_iso_ts(complete_at),
+           "native background kill/restart chronology is not monotonic with host events")
+    expect(kr_obj.get("phase_2_observed_after_kill", {}).get("observed_at")
+           == abort_at
+           and kr_obj.get("phase_5_completed", {}).get("completed_at")
+           == complete_at,
+           "native background observed/completed timestamps do not match host events")
     cancel = r.get("cancel") or {}
     cp = Path(str(cancel.get("trace_path") or ""))
     expect(cancel.get("stopped") is True
@@ -4210,6 +4276,91 @@ def c31n(h):
         native_rejected = str(exc)
     expect(bool(native_rejected), "marker-only native trace was accepted")
     checks["native_marker_only"] = [native_rejected]
+    # Structured host rollout controls: positive structured+text-consistent
+    # command exit, missing final_answer, missing structured exit, conflicting
+    # exits, and missing/zero token usage must all be distinguished.
+    rollout_dir = h.dir("host-rollout-controls")
+
+    def _write_host_rollout_control(name, *, include_structured=True,
+                                    structured_exit=5, text_exit=5,
+                                    include_final=True, tokens=42):
+        events = [
+            {"timestamp": "2026-12-16T00:00:00Z", "type": "session_meta",
+             "payload": {"id": f"control-{name}", "cli_version": "0.164.0",
+                         "cwd": str(PRODUCT),
+                         "timestamp": "2026-12-16T00:00:00Z"}},
+            {"timestamp": "2026-12-16T00:00:01Z", "type": "response_item",
+             "payload": {"type": "function_call", "call_id": "call_1",
+                         "name": "exec_command",
+                         "arguments": "{\"cmd\":\"echo ok\"}"}},
+            {"timestamp": "2026-12-16T00:00:02Z", "type": "response_item",
+             "payload": {"type": "function_call_output", "call_id": "call_1",
+                         "output": (
+                             f"Process exited with code {text_exit}"
+                             if text_exit is not None else "ok")}},
+        ]
+        if include_structured:
+            events.append({
+                "timestamp": "2026-12-16T00:00:03Z", "type": "event_msg",
+                "payload": {"type": "item_completed", "item": {
+                    "type": "CommandExecution", "id": "call_1",
+                    "status": "completed", "exit_code": structured_exit}},
+            })
+        events.append({
+            "timestamp": "2026-12-16T00:00:04Z", "type": "event_msg",
+            "payload": {"type": "token_count", "info": {
+                "total_token_usage": {"total_tokens": tokens}}},
+        })
+        if include_final:
+            events.append({
+                "timestamp": "2026-12-16T00:00:05Z", "type": "response_item",
+                "payload": {"type": "message", "role": "assistant",
+                            "phase": "final_answer", "status": "completed",
+                            "content": [{"type": "output_text", "text": "done"}]},
+            })
+        events.append({
+            "timestamp": "2026-12-16T00:00:06Z", "type": "event_msg",
+            "payload": {"type": "task_complete",
+                        "last_agent_message": "done"},
+        })
+        path = rollout_dir / f"{name}.jsonl"
+        path.write_text("\n".join(json.dumps(e) for e in events) + "\n",
+                        encoding="utf-8")
+        return path
+
+    valid_path = _write_host_rollout_control("valid")
+    valid_rollout = _parse_host_rollout(valid_path, "control-valid")
+    expect(valid_rollout["completed"] is True
+           and valid_rollout["final_answer"] == "done"
+           and int((valid_rollout["total_usage"] or {}).get("total_tokens") or 0) == 42
+           and valid_rollout["tools"][0]["exit_code"] == 5
+           and valid_rollout["tools"][0]["structured_exit_code"] == 5
+           and valid_rollout["tools"][0]["text_exit_code"] == 5,
+           "valid structured host rollout positive control rejected")
+    checks["host_rollout_valid_control"] = ["ACCEPTED:completed=True;exit=5;tokens=42"]
+    no_final_path = _write_host_rollout_control("no-final", include_final=False)
+    no_final_rollout = _parse_host_rollout(no_final_path, "control-no-final")
+    expect(no_final_rollout["completed"] is False
+           and not no_final_rollout["final_answer"],
+           "host rollout without final_answer was accepted as completed")
+    checks["host_rollout_missing_final_answer"] = ["REJECTED:completed=False"]
+    for key, kwargs, needle in (
+        ("host_rollout_missing_structured_exit",
+         {"include_structured": False}, "structured CommandExecution exit_code"),
+        ("host_rollout_conflicting_exit",
+         {"structured_exit": 7, "text_exit": 5}, "exit code conflict"),
+        ("host_rollout_zero_tokens",
+         {"tokens": 0}, "positive token_count"),
+    ):
+        path = _write_host_rollout_control(key, **kwargs)
+        rejected = ""
+        try:
+            _parse_host_rollout(path, f"control-{key}")
+        except AssertionError as exc:
+            rejected = str(exc)
+        expect(needle in rejected,
+               f"{key} control not rejected with expected reason: {rejected}")
+        checks[key] = [rejected]
     obs = {k: v[0] for k, v in checks.items()}
     h.note("validator-negative-rejections", obs)
     return obs

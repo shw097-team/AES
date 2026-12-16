@@ -19,8 +19,9 @@
       "Add strict CKRS U1 policy validation (GET, no credentials/write, 30s/256KiB/5-redirect caps, exact-host only, no wildcard or IP-literal hosts).",
       "Use deterministic snapshot bytes (no volatile timestamp inside snapshot) and hash exact bytes, fixing Windows line-ending digest mismatch.",
       "Use HTTPResponse-based response parsing, redirect chain receipts, bounded DTD/entity rejection and gzip/deflate cap enforcement.",
+      "Enforce a total per-attempt deadline across CONNECT, TLS handshake, headers and body reads.",
       "Add structured APPROVAL_REQUIRED responses for unapproved direct or redirect hosts; exits with code 4.",
-      "Record base allowlist, extra_hosts_approved, attempts/retry_count, TLS verification mode and coverage labels in receipts.",
+      "Record base allowlist, extra_hosts_approved (fetch only), attempts/retry_count, TLS verification mode and coverage labels in receipts.",
       "Add discovery receipt persistence and bounded timeout/connection retries for discovery as well as fetch.",
       "Reject URL credentials, IP-literal/local hostnames and non-HTTPS URLs."
     ],

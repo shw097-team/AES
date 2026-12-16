@@ -20,6 +20,9 @@ CrossReferenceLedger）。`web-muse` 另外提供：
   - `unresolved-gaps.md`
   - `delivery-manifest.json` / `ckrs-web-muse-bundle.zip`
 
+主張分級表每列包含 claim ID、CKRS 分級、獨立支持數、`file:snapshot:line` locator、
+快照 SHA-256，以及對應 bridge receipt 路徑與 SHA-256，可逐條回溯到原始快照行。
+
 ## 誠實邊界
 
 - 所有 bridge 檢索標 `BRIDGE_RETRIEVAL_NOT_CKRS_U1`，不冒充 CKRS U1 HIT。

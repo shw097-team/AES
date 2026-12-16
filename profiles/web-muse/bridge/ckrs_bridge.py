@@ -304,15 +304,24 @@ def fetch_once(url: str, policy: dict, proxy: dict) -> dict:
     target = parse_target_url(url, policy["allowed_roots"])
     timeout = float(policy["timeout_seconds"])
     cap = int(policy["max_response_bytes"])
-    raw_sock = connect_tunnel(proxy, target["host"], target["port"], timeout)
+    deadline = time.monotonic() + timeout
+    raw_sock = connect_tunnel(proxy, target["host"], target["port"],
+                              max(0.001, deadline - time.monotonic()))
     tls = None
     resp = None
     try:
         ctx = ssl.create_default_context()
         if ctx.verify_mode != ssl.CERT_REQUIRED or not ctx.check_hostname:
             raise BridgeError("TLS_CONTEXT_UNSAFE", "TLS verification is not enforced")
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError("deadline exceeded before TLS handshake")
+        raw_sock.settimeout(remaining)
         tls = ctx.wrap_socket(raw_sock, server_hostname=target["host"])
-        tls.settimeout(timeout)
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError("deadline exceeded during TLS handshake")
+        tls.settimeout(remaining)
         host_header = target["host"] if target["port"] == 443 else f"{target['host']}:{target['port']}"
         request = (
             f"GET {target['path']} HTTP/1.1\r\n"
@@ -324,6 +333,10 @@ def fetch_once(url: str, policy: dict, proxy: dict) -> dict:
         )
         tls.sendall(request.encode("ascii"))
         resp = http.client.HTTPResponse(tls, method="GET")
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError("deadline exceeded before response headers")
+        tls.settimeout(remaining)
         resp.begin()
         status = int(resp.status)
         headers = {k.lower(): v for k, v in resp.getheaders()}
@@ -331,6 +344,10 @@ def fetch_once(url: str, policy: dict, proxy: dict) -> dict:
         truncated = False
         if 200 <= status < 300:
             while len(collected) <= cap:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise TimeoutError("deadline exceeded while reading body")
+                tls.settimeout(remaining)
                 chunk = resp.read(min(8192, cap + 1 - len(collected)))
                 if not chunk:
                     break
@@ -638,7 +655,7 @@ def cmd_discover(args: argparse.Namespace) -> tuple[dict, int]:
     base_policy = load_policy(args.config)
     proxy = parse_proxy(args.proxy_env)
     limit = max(1, min(int(args.limit), MAX_DISCOVERY_LIMIT))
-    result = _result_base("discover", base_policy, [DISCOVERY_HOST], args.config,
+    result = _result_base("discover", base_policy, [], args.config,
                           proxy is not None, args.proxy_env)
     result.update({
         "ok": False, "status": "ERROR", "reason": None,

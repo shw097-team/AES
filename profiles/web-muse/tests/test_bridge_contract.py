@@ -306,3 +306,17 @@ def test_discovery_empty_is_explicit_and_public_doctype_is_discovery_only(net, t
     ])
     assert proc4.returncode != 0, body4
     assert body4["search_attempts"][0]["reason"] == "XML_DTD_OR_ENTITY_REJECTED"
+
+    # HTTP failures are FAILED, not silently reported as an empty result set.
+    net.set_route("lite.duckduckgo.com", "/lite/", status=500,
+                  headers={"Content-Type": "text/plain"}, body="server error\n")
+    net.set_route("html.duckduckgo.com", "/html/", status=500,
+                  headers={"Content-Type": "text/plain"}, body="server error\n")
+    proc5, body5 = run_bridge([
+        "discover", "--query", "server errors", "--config", str(policy),
+        "--out", str(tmp_path / "failed-disc"), "--retries", "0", "--limit", "10",
+    ])
+    assert proc5.returncode == 3, body5
+    assert body5["status"] == "DISCOVERY_FAILED"
+    assert body5["reason"] == "ALL_ENDPOINTS_FAILED"
+    assert [a["status"] for a in body5["search_attempts"]] == ["HTTP_500", "HTTP_500"]

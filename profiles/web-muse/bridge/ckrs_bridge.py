@@ -796,20 +796,28 @@ def cmd_discover(args: argparse.Namespace) -> tuple[dict, int]:
         "retry_count": primary.get("retry_count") or 0,
     })
     if chosen is None:
-        saw_http = [a for a in attempts if a.get("http_status") is not None]
-        if saw_http:
+        empty_attempts = [a for a in attempts if a.get("status") == "EMPTY"]
+        if empty_attempts:
             result.update({
                 "status": "DISCOVERY_EMPTY",
                 "reason": "NO_CANDIDATES",
                 "message": "keyless discovery endpoints returned no candidate URLs",
-                "truncated": any(bool(a.get("truncated")) for a in saw_http),
+                "truncated": any(bool(a.get("truncated")) for a in empty_attempts),
             })
         else:
             first = attempts[0]
             result.update({
-                "status": first.get("status") or "ERROR",
-                "reason": first.get("reason") or "DISCOVERY_FAILED",
-                "message": first.get("message") or "",
+                "status": "DISCOVERY_FAILED",
+                "reason": "ALL_ENDPOINTS_FAILED",
+                "message": "; ".join(
+                    f"{a.get('host')}: {a.get('status')} {a.get('reason') or ''}".strip()
+                    for a in attempts
+                ),
+                "primary_failure": {
+                    "status": first.get("status"),
+                    "reason": first.get("reason"),
+                    "http_status": first.get("http_status"),
+                },
             })
         _write_json(out_dir / "discovery.json", result)
         return result, 3

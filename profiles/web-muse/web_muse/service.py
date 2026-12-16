@@ -360,7 +360,10 @@ class WebMuseService:
         self._save_raw(task_dir, "discover", raw)
         if not body.get("ok"):
             status = str(body.get("status") or "FAILED")
-            code = "DISCOVERY_EMPTY" if status == "DISCOVERY_EMPTY" else f"DISCOVERY_{status}"
+            code = (
+                status if status in ("DISCOVERY_EMPTY", "DISCOVERY_FAILED")
+                else f"DISCOVERY_{status}"
+            )
             append_event(
                 task_dir, "discovery_failed", status=status,
                 reason=body.get("reason"), http_status=body.get("http_status"),

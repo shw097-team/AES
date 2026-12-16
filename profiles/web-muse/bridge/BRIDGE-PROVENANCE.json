@@ -26,7 +26,8 @@
       "Reject URL credentials, IP-literal/local hostnames and non-HTTPS URLs.",
       "2026-12-16 discovery repair: probe lite.duckduckgo.com/lite/ first and html.duckduckgo.com/html/ as fallback. Measured with the bridge User-Agent: lite returned HTTP 200 with 10 real uddg result links (HTML 4.01 PUBLIC doctype, 25002 bytes, sha256 68a7570d4ffbb487cac86801e753edb0c393e8e3bb0230c098f9f5aae75aca44), while html returned HTTP 202 with 0 result links (15161 bytes, sha256 ff47532d025fa7401738586e3b06f3e2435a9f6e4b616dbbe0de0c0400ec88e1).",
       "Allow a PUBLIC HTML doctype only when decoding discovery responses (text/html or application/xhtml+xml, root element html, no internal subset). <!ENTITY> declarations, SYSTEM doctypes and non-HTML doctypes remain rejected. Evidence fetches keep the strict rule and reject PUBLIC doctypes.",
-      "Zero discovery candidates no longer report ok=true/NO_MATCH: the receipt returns ok=false, status DISCOVERY_EMPTY, reason NO_CANDIDATES plus search_host, http_status, response_bytes and response_sha256, and per-endpoint search_attempts.",
+      "Zero discovery candidates no longer report ok=true/NO_MATCH: a reachable 2xx response with no candidates returns ok=false, status DISCOVERY_EMPTY, reason NO_CANDIDATES plus search_host, http_status, response_bytes, response_sha256 and per-endpoint search_attempts.",
+      "If every discovery endpoint fails at HTTP/transport level without any 2xx empty response, the receipt returns DISCOVERY_FAILED / ALL_ENDPOINTS_FAILED with primary_failure and the per-endpoint failures, so failure is not misreported as an empty index.",
       "Fetch receipts record approval_source (discovery_candidate or operator_seeded) so operator-seeded approvals are distinguishable from discovery candidates."
     ],
     "coverage_label": "BRIDGE_RETRIEVAL_NOT_CKRS_U1",

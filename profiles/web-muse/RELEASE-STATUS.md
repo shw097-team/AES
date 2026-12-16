@@ -20,7 +20,7 @@ preserved unchanged.
 
 ## Evidence basis
 
-- Local profile tests: 15 passed at the tagged release commit; 18 passed after the
+- Local profile tests: 15 passed at the tagged release commit; 19 passed after the
   2026-12-16 discovery/seed repair on the local branch (see below).
 - Existing CKRS tests: 58 passed.
 - Existing exact-set harness finalize on frozen `product/CKRS-c01`: PASS 64/64,

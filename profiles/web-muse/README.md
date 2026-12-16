@@ -51,7 +51,9 @@ CrossReferenceLedger）。`web-muse` 另外提供：
   `work/web-muse-2026.12.16-r1/reports/discovery-evidence/`。
 - 0 candidates 不再靜默 `ok=true`：回 `DISCOVERY_EMPTY / NO_CANDIDATES`，附
   `search_host`、`http_status`、`response_bytes`、`response_sha256` 與逐端點
-  `search_attempts`。
+  `search_attempts`。若所有端點都是 HTTP／傳輸失敗、沒有任何 2xx 空結果，則回
+  `DISCOVERY_FAILED / ALL_ENDPOINTS_FAILED`（含 `primary_failure`），不把故障
+  謊報成空索引。
 - 只有 discovery 解碼允許 `text/html`（或 `application/xhtml+xml`）的 PUBLIC HTML
   doctype（DDG Lite 的 HTML 4.01 頁）；`<!ENTITY>`、SYSTEM doctype、非 HTML doctype
   仍一律拒絕。`fetch` 的證據快照維持嚴格：PUBLIC doctype 仍會被拒。

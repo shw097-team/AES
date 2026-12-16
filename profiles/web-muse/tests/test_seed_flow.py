@@ -177,3 +177,67 @@ def test_discovery_empty_then_operator_seed_completes_flow(tmp_path, net):
     assert "BRIDGE_RETRIEVAL_NOT_CKRS_U1" in conclusion
     gaps = (tdir / "deliverables" / "unresolved-gaps.md").read_text(encoding="utf-8")
     assert "C2" in gaps and "C3" in gaps
+
+
+def test_failed_discovery_seed_records_failed_state_then_seeded(tmp_path, net):
+    net.set_route("lite.duckduckgo.com", "/lite/", status=500,
+                  headers={"Content-Type": "text/plain"}, body="server error\n")
+    net.set_route("html.duckduckgo.com", "/html/", status=500,
+                  headers={"Content-Type": "text/plain"}, body="server error\n")
+    policy = make_policy(tmp_path / "policy.json", allowed_roots=["base.example.test"],
+                         timeout_seconds=0.5, max_response_bytes=4096)
+    service = WebMuseService(tmp_path / "data", policy_path=policy)
+    st = service.create_task(
+        "Failed discovery with operator seed",
+        "seed-failed", ["approved.example.test", "second.example.test"],
+        search_query="CKRS failed discovery", retries=0,
+    )
+    tid = st["task_id"]
+    tdir = service.tasks_dir / tid
+    with pytest.raises(WebMuseError) as ei:
+        service.discover(tid)
+    assert ei.value.code == "DISCOVERY_FAILED"
+    st = service.get_task(tid)
+    assert st["discovery"]["status"] == "DISCOVERY_FAILED"
+    assert st["discovery"]["effective_state"] == "FAILED"
+    assert st["discovery"]["search_attempts"][0]["status"] == "HTTP_500"
+
+    st = service.approve(tid, urls=[
+        "https://approved.example.test/doc.md",
+        "https://second.example.test/note.md",
+    ], actor="user")
+    assert st["approvals"]["discovery_status"] == "DISCOVERY_FAILED"
+    discovery_stage = next(s for s in st["stages"] if s["key"] == "discovery")
+    assert discovery_stage["detail"]["effective_status"] == "SEEDED"
+    st = service.fetch(tid)
+    assert all(f["status"] == "HIT" for f in st["fetches"])
+    assert all(f["discovery_status"] == "DISCOVERY_FAILED" for f in st["fetches"])
+
+    synth = {
+        "conclusion_md": "discovery 為 FAILED；兩個 operator seed 來源支持 C1。",
+        "claims": [{
+            "claim_id": "C1",
+            "text": "CKRS is a Composable Knowledge & Research Stack.",
+            "material": True,
+            "challenge_query": "NO-COUNTER-TOKEN-FAILED",
+            "support": [
+                find_citation(tdir, "fetch-001", "Composable Knowledge & Research Stack"),
+                find_citation(tdir, "fetch-002", "Composable Knowledge & Research Stack"),
+            ],
+        }],
+        "unresolved_gaps": ["discovery 失敗，來源由操作者種子提供"],
+    }
+    st = service.synthesize(tid, synth)
+    assert st["completed"] is True
+    assert st["grading"]["research_status"] == "LIMITED"
+    assert st["grading"]["claims"][0]["status"] == "VERIFIED"
+    ledger = json.loads(
+        (tdir / "deliverables" / "coverage-ledger.json").read_text(encoding="utf-8")
+    )
+    assert ledger["discovery"]["status"] == "DISCOVERY_FAILED"
+    assert ledger["discovery"]["effective_state"] == "SEEDED"
+    assert ledger["discovery"]["discovery_hit"] is False
+    assert ledger["discovery"]["operator_seeded"] is True
+    assert ledger["status"]["discovery_effective_state"] == "SEEDED"
+    conclusion = (tdir / "deliverables" / "conclusion.md").read_text(encoding="utf-8")
+    assert "SEEDED" in conclusion

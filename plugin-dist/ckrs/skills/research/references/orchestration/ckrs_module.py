@@ -671,6 +671,14 @@ def _load_host_child_rollout(path: Path) -> dict:
             m = re.search(r"(?:Process exited with code|Exit code:)\s*(-?\d+)", out)
             text_exit = int(m.group(1)) if m else None
             structured_exit = structured_commands.get(cid)
+            call_name = str((calls.get(cid) or {}).get("name") or "").lower()
+            is_command_tool = (
+                "exec_command" in call_name or "shell_command" in call_name
+                or call_name in ("shell", "local_shell", "command_execution"))
+            if is_command_tool and structured_exit is None:
+                raise ValueError(
+                    f"host rollout command tool call {cid} ({call_name}) "
+                    "lacks structured CommandExecution exit_code")
             if (text_exit is not None and structured_exit is not None
                     and text_exit != structured_exit):
                 raise ValueError(f"host rollout exit conflict for {cid}")

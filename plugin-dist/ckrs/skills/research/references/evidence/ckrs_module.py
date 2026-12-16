@@ -1361,10 +1361,23 @@ def _host_rollout_evidence(path: Path) -> dict:
             out = str(payload.get("output") or "")
             m = re.search(r"(?:Process exited with code|Exit code:)\s*(-?\d+)", out)
             text_exit = int(m.group(1)) if m else None
+            call_name = str((calls.get(cid) or {}).get("name") or "").lower()
+            is_command_tool = (
+                "exec_command" in call_name or "shell_command" in call_name
+                or call_name in ("shell", "local_shell", "command_execution"))
+            structured = structured_exit.get(cid)
+            if is_command_tool and structured is None:
+                raise ValueError(
+                    f"command tool call {cid} ({call_name}) lacks structured "
+                    "CommandExecution exit_code")
+            if text_exit is not None and structured is not None \
+                    and text_exit != structured:
+                raise ValueError(
+                    f"exit code conflict for {cid}: text={text_exit} "
+                    f"structured={structured}")
             results[cid] = {
                 "output": out,
-                "exit_code": (structured_exit[cid]
-                              if cid in structured_exit else text_exit),
+                "exit_code": structured if structured is not None else text_exit,
             }
         elif typ == "message" and payload.get("role") == "assistant":
             texts = []
@@ -1385,8 +1398,8 @@ def _host_rollout_evidence(path: Path) -> dict:
             usage = (payload.get("info") or {}).get("total_token_usage") or {}
             if usage.get("total_tokens"):
                 total_tokens = int(usage["total_tokens"])
-    if not total_tokens:
-        raise ValueError("host rollout token_count missing")
+    if not total_tokens or int(total_tokens) <= 0:
+        raise ValueError("host rollout token_count missing or non-positive")
     completed = bool(
         final_answer and final_answer_index is not None
         and task_complete_index is not None

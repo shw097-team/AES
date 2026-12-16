@@ -3,7 +3,7 @@
 from __future__ import annotations
 import sys
 sys.dont_write_bytecode = True
-import argparse, csv, hashlib, json, os, re, shutil, signal, socket, subprocess, tempfile, time, urllib.request
+import argparse, csv, hashlib, importlib.util, json, os, re, shutil, signal, socket, subprocess, tempfile, time, urllib.request
 import urllib.error
 from contextlib import contextmanager
 from datetime import date, datetime, timedelta
@@ -4293,19 +4293,21 @@ def c31n(h):
              "payload": {"type": "function_call", "call_id": "call_1",
                          "name": "exec_command",
                          "arguments": "{\"cmd\":\"echo ok\"}"}},
+        ]
+        if include_structured:
+            events.append({
+                "timestamp": "2026-12-16T00:00:01.5Z", "type": "event_msg",
+                "payload": {"type": "item_completed", "item": {
+                    "type": "CommandExecution", "id": "call_1",
+                    "status": "completed", "exit_code": structured_exit}},
+            })
+        events.extend([
             {"timestamp": "2026-12-16T00:00:02Z", "type": "response_item",
              "payload": {"type": "function_call_output", "call_id": "call_1",
                          "output": (
                              f"Process exited with code {text_exit}"
                              if text_exit is not None else "ok")}},
-        ]
-        if include_structured:
-            events.append({
-                "timestamp": "2026-12-16T00:00:03Z", "type": "event_msg",
-                "payload": {"type": "item_completed", "item": {
-                    "type": "CommandExecution", "id": "call_1",
-                    "status": "completed", "exit_code": structured_exit}},
-            })
+        ])
         events.append({
             "timestamp": "2026-12-16T00:00:04Z", "type": "event_msg",
             "payload": {"type": "token_count", "info": {
@@ -4357,6 +4359,72 @@ def c31n(h):
         try:
             _parse_host_rollout(path, f"control-{key}")
         except AssertionError as exc:
+            rejected = str(exc)
+        expect(needle in rejected,
+               f"{key} control not rejected with expected reason: {rejected}")
+        checks[key] = [rejected]
+    # Production plugin parser controls: the same strict structured-exit
+    # contract must hold in the evidence and orchestration modules used by
+    # quality-eval and ckrs rlm, not only in this harness parser.
+    plugin_scripts = PRODUCT / "plugin-dist/ckrs/scripts"
+    if str(plugin_scripts) not in sys.path:
+        sys.path.insert(0, str(plugin_scripts))
+
+    def _load_plugin_module(rel_path, module_name):
+        spec = importlib.util.spec_from_file_location(
+            module_name, PRODUCT / rel_path)
+        expect(spec is not None and spec.loader is not None,
+               f"cannot load production plugin module: {rel_path}")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+
+    evidence_mod = _load_plugin_module(
+        "plugin-dist/ckrs/skills/research/references/evidence/ckrs_module.py",
+        "ckrs_guard_evidence_r3")
+    orchestration_mod = _load_plugin_module(
+        "plugin-dist/ckrs/skills/research/references/orchestration/ckrs_module.py",
+        "ckrs_guard_orchestration_r3")
+    prod_evidence_valid = evidence_mod._host_rollout_evidence(valid_path)
+    expect(prod_evidence_valid.get("completed") is True
+           and int(prod_evidence_valid.get("total_tokens") or 0) == 42
+           and prod_evidence_valid["tools"][0]["exit_code"] == 5,
+           "production evidence parser rejected valid structured rollout")
+    checks["production_evidence_valid_control"] = [
+        "ACCEPTED:completed=True;exit=5;tokens=42"]
+    prod_orch_valid = orchestration_mod._load_host_child_rollout(valid_path)
+    expect(prod_orch_valid.get("completed") is True
+           and int(prod_orch_valid.get("total_tokens") or 0) == 42
+           and prod_orch_valid["tools"][0]["exit_code"] == 5,
+           "production orchestration parser rejected valid structured rollout")
+    checks["production_orchestration_valid_control"] = [
+        "ACCEPTED:completed=True;exit=5;tokens=42"]
+    for key, kwargs, needle in (
+        ("production_evidence_missing_structured_exit",
+         {"include_structured": False}, "structured CommandExecution exit_code"),
+        ("production_evidence_conflicting_exit",
+         {"structured_exit": 7, "text_exit": 5}, "exit code conflict"),
+    ):
+        path = _write_host_rollout_control(key, **kwargs)
+        rejected = ""
+        try:
+            evidence_mod._host_rollout_evidence(path)
+        except ValueError as exc:
+            rejected = str(exc)
+        expect(needle in rejected,
+               f"{key} control not rejected with expected reason: {rejected}")
+        checks[key] = [rejected]
+    for key, kwargs, needle in (
+        ("production_orchestration_missing_structured_exit",
+         {"include_structured": False}, "structured CommandExecution exit_code"),
+        ("production_orchestration_conflicting_exit",
+         {"structured_exit": 7, "text_exit": 5}, "exit conflict"),
+    ):
+        path = _write_host_rollout_control(key, **kwargs)
+        rejected = ""
+        try:
+            orchestration_mod._load_host_child_rollout(path)
+        except ValueError as exc:
             rejected = str(exc)
         expect(needle in rejected,
                f"{key} control not rejected with expected reason: {rejected}")

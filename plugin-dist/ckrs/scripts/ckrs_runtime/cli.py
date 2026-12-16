@@ -11,11 +11,25 @@ from .core import CliError, resolve_product_root
 from .extension_api import ExtensionRegistry
 
 
+def _configure_utf8_stdio() -> None:
+    """Keep the JSON protocol parseable on non-UTF-8 Windows consoles."""
+    for name in ("stdout", "stderr"):
+        stream = getattr(sys, name, None)
+        reconfigure = getattr(stream, "reconfigure", None)
+        if not callable(reconfigure):
+            continue
+        try:
+            reconfigure(encoding="utf-8", errors="replace")
+        except Exception:  # noqa: BLE001
+            pass
+
+
 def _emit(obj) -> None:
     sys.stdout.write(json.dumps(obj, ensure_ascii=False, indent=2) + "\n")
 
 
 def main(argv: list[str] | None = None) -> int:
+    _configure_utf8_stdio()
     raw_argv = list(sys.argv[1:] if argv is None else argv)
     argv_clean = [a for a in raw_argv if a != "--json"]
     plugin_root = Path(__file__).resolve().parents[2]

@@ -126,8 +126,9 @@ E2E_SKILL_SUBCOMMANDS = {
     },
     "knowledge-search": {
         "search", "parse", "parse-mature", "hybrid-index", "hybrid-search",
-        "qmd-init", "qmd-index", "qmd-update", "qmd-search", "kb-datasets",
-        "kb-search", "kb-retrieve", "web-fetch",
+        "qmd-doctor", "qmd-init", "qmd-sectionize", "qmd-index",
+        "qmd-update", "qmd-search", "kb-datasets", "kb-search",
+        "kb-retrieve", "web-fetch",
     },
     "technical-investigation": {
         "rca-investigate", "rca-verify-fix", "engineering-research",
@@ -3510,7 +3511,7 @@ def c27p(h):
         (lkg / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))["version"]
     cand_version = json.loads(
         (cand / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))["version"]
-    expect(lkg_version == "0.1.0" and cand_version == "0.2.1",
+    expect(lkg_version == "0.1.0" and cand_version == "0.2.2",
            "real LKG and candidate versions")
     home = h.dir("lkg-home")
     data_file = home / "ckrs-user-data-sentinel.txt"

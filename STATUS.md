@@ -1,17 +1,20 @@
-# STATUS — Current: CKRS-FINAL-CLOSURE (2026-12-16)
+# STATUS — Current: CKRS-QMD-HARDENING candidate (2026-12-16)
 
 ## Current product state (does not self-declare acceptance)
 
 | Layer | State in this frozen tree | Where the verdict lives |
 |---|---|---|
-| Plugin identity | `v0.2.1` final-closure private candidate, branch `product/c01` | `plugin-dist/ckrs/plugin.json` |
+| Plugin identity | `v0.2.2` QMD-hardening local candidate, branch `feature/ckrs-0.2.2-qmd-hardening-20261216` | `plugin-dist/ckrs/plugin.json` |
 | Acceptance subject | Frozen by the product tree digest, not by this document | same-subject `CKRSExactSetReceipt` under the workspace convergence work area |
-| Exact-set 64 | Not claimed inside the subject tree | bound receipt + raw hashes + independent fresh-review receipt outside the tree |
-| Private install / LKG rollback | Not claimed inside the subject tree | official Loader readback and release-switch receipts outside the tree |
+| Exact-set 64 | Not claimed inside the subject tree for v0.2.2 | v0.2.1 receipts are historical; new same-subject acceptance remains external |
+| Private install / LKG rollback | Not claimed inside the subject tree for v0.2.2 | official Loader readback and release-switch receipts outside the tree |
 | Required implementations | Present fail-closed source/harness only | positive/negative raw cases bound to the frozen subject |
 | Formal release (G08) | `NOT_AUTHORIZED` | outside Maker authority |
 
-The v0.2.1 final-closure delta makes the installed plugin self-sufficient
+The v0.2.2 QMD-hardening delta adds section-aware QMD provenance,
+`qmd-doctor`, Node-aware QMD capability checks and UTF-8 stdio hardening while
+preserving the additive web-muse v0.2.1 base metadata. The v0.2.1 final-closure
+delta makes the installed plugin self-sufficient
 (bundled runtime config/registry/policy under `plugin-dist/ckrs/config/ckrs/`,
 single plugin-root `dependencies.json`, no dev-repo path guesses), adds the
 `native-plan`/Skill native host branch, and strengthens the exact-set and

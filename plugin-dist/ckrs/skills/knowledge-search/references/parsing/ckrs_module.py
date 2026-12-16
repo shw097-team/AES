@@ -20,7 +20,8 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 from ckrs_runtime.core import (
-    CliError, SCHEMA_VERSION, bundled_config_path, canonical_bytes,
+    CliError, SCHEMA_VERSION, atomic_write_bytes, bundled_config_path,
+    canonical_bytes,
     has_reparse_in_existing_path, is_reparse_point, read_file_checked,
     read_json, sha256_bytes, sha256_file, utc_now, write_json_atomic,
 )
@@ -811,6 +812,42 @@ def cmd_parse_mature(args: list[str], ctx: dict) -> dict:
     return {"ok": True, "document": doc, "artifacts": artifacts}
 
 
+QMD_EXPECTED_VERSION = "2.9.0"
+QMD_EXPECTED_COMMIT = "aa247d0ee2e5dc3b83e1270714c0f06ca94e2514"
+QMD_MODEL_FILENAMES = (
+    "embeddinggemma-300M-Q8_0.gguf",
+    "qmd-query-expansion-1.7B-q4_k_m.gguf",
+    "qwen3-reranker-0.6b-q8_0.gguf",
+)
+QMD_MODEL_CACHE_ALIASES = {
+    "embeddinggemma-300M-Q8_0.gguf": (
+        "embeddinggemma-300M-Q8_0.gguf",
+        "hf_ggml-org_embeddinggemma-300M-Q8_0.gguf",
+    ),
+    "qmd-query-expansion-1.7B-q4_k_m.gguf": (
+        "qmd-query-expansion-1.7B-q4_k_m.gguf",
+        "hf_tobil_qmd-query-expansion-1.7B-q4_k_m.gguf",
+    ),
+    "qwen3-reranker-0.6b-q8_0.gguf": (
+        "qwen3-reranker-0.6b-q8_0.gguf",
+        "hf_ggml-org_qwen3-reranker-0.6b-q8_0.gguf",
+    ),
+}
+QMD_HEADING_RE = re.compile(r"^(#{1,6})[ \t]+(.+?)[ \t]*$")
+QMD_FENCE_RE = re.compile(r"^[ \t]{0,3}(`{3,}|~{3,})")
+
+
+def _qmd_package_info(qp: Path) -> tuple[Path, str | None]:
+    pkg = qp.resolve().parent.parent / "package.json"
+    version = None
+    if pkg.is_file():
+        try:
+            version = json.loads(pkg.read_text(encoding="utf-8")).get("version")
+        except Exception:  # noqa: BLE001
+            version = None
+    return pkg, version
+
+
 def _qmd_runtime():
     qmd = os.environ.get("CKRS_QMD_BIN")
     if not qmd:
@@ -826,21 +863,144 @@ def _qmd_runtime():
         cmd_prefix = [node, str(qp)]
     else:
         cmd_prefix = [str(qp)]
-    pkg = qp.resolve().parent.parent / "package.json"
-    version = None
-    if pkg.is_file():
-        try:
-            version = json.loads(pkg.read_text(encoding="utf-8")).get("version")
-        except Exception:  # noqa: BLE001
-            version = None
+    _pkg, version = _qmd_package_info(qp)
     return cmd_prefix, qp.resolve(), version
+
+
+def _qmd_workdir(ns) -> Path:
+    raw = Path(ns.work_dir)
+    if has_reparse_in_existing_path(raw) or is_reparse_point(raw):
+        raise CliError("QMD_WORKDIR_INVALID",
+                       f"拒絕 symlink/reparse work-dir：{raw}", 2)
+    wd = raw.resolve()
+    if not wd.is_dir():
+        raise CliError("QMD_WORKDIR_INVALID", f"work-dir 不合法：{wd}", 2)
+    return wd
+
+
+def _qmd_safe_child(work_dir: Path, raw_path: str | Path) -> Path:
+    supplied = Path(raw_path)
+    candidate = supplied if supplied.is_absolute() else (work_dir / supplied)
+    if (has_reparse_in_existing_path(candidate)
+            or is_reparse_point(candidate)):
+        raise CliError("QMD_REPARSE_PATH_REJECTED",
+                       f"拒絕 symlink/reparse 路徑：{candidate}", 3)
+    try:
+        resolved = candidate.resolve(strict=False)
+        resolved.relative_to(work_dir)
+    except (OSError, ValueError) as exc:
+        raise CliError("QMD_PATH_OUTSIDE_WORKDIR",
+                       f"路徑必須在 work-dir 內：{raw_path}", 3) from exc
+    return candidate
+
+
+def _qmd_collection_name(name: str) -> bool:
+    return bool(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", name))
+
+
+def _qmd_manifest_path(work_dir: Path, collection: str) -> Path:
+    return work_dir / ".ckrs" / "qmd-sections" / f"{collection}.manifest.json"
+
+
+def _qmd_parse_sections(text: str) -> list[dict]:
+    lines = text.splitlines()
+    if not lines:
+        return []
+    events: list[tuple[int, int, str]] = []
+    fence: str | None = None
+    for idx, line in enumerate(lines, start=1):
+        fm = QMD_FENCE_RE.match(line)
+        if fm:
+            token = fm.group(1)[0]
+            if fence is None:
+                fence = token
+            elif fence == token:
+                fence = None
+            continue
+        if fence is not None:
+            continue
+        hm = QMD_HEADING_RE.match(line)
+        if hm:
+            events.append((idx, len(hm.group(1)), hm.group(2).strip()))
+    sections: list[dict] = []
+    if not events:
+        return [{
+            "heading": None,
+            "heading_path": [],
+            "source_line_start": 1,
+            "source_line_end": len(lines),
+            "content": "\n".join(lines) + "\n",
+        }]
+    if events[0][0] > 1:
+        sections.append({
+            "heading": None,
+            "heading_path": [],
+            "source_line_start": 1,
+            "source_line_end": events[0][0] - 1,
+            "content": "\n".join(lines[:events[0][0] - 1]) + "\n",
+        })
+    stack: list[tuple[int, str]] = []
+    for pos, (line_no, level, title) in enumerate(events):
+        while stack and stack[-1][0] >= level:
+            stack.pop()
+        stack.append((level, title))
+        next_line = (events[pos + 1][0]
+                     if pos + 1 < len(events) else len(lines) + 1)
+        end_line = next_line - 1
+        content = "\n".join(lines[line_no - 1:end_line]) + "\n"
+        sections.append({
+            "heading": title,
+            "heading_path": [item[1] for item in stack],
+            "source_line_start": line_no,
+            "source_line_end": end_line,
+            "content": content,
+        })
+    return sections
+
+
+def _qmd_load_section_manifest(work_dir: Path,
+                               collection: str) -> dict | None:
+    if not _qmd_collection_name(collection):
+        return None
+    path = _qmd_manifest_path(work_dir, collection)
+    if (not path.is_file() or is_reparse_point(path)
+            or has_reparse_in_existing_path(path)):
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return None
+    if (not isinstance(data, dict)
+            or data.get("kind") != "QMDSectionManifest"
+            or data.get("collection") != collection
+            or not isinstance(data.get("source"), dict)
+            or not isinstance(data.get("sections"), list)):
+        return None
+    derived_raw = data.get("derived_path")
+    source_path = data["source"].get("path")
+    if not isinstance(derived_raw, str) or Path(derived_raw).is_absolute():
+        return None
+    if not isinstance(source_path, str) or Path(source_path).is_absolute():
+        return None
+    try:
+        (work_dir / derived_raw).resolve().relative_to(work_dir)
+        (work_dir / source_path).resolve().relative_to(work_dir)
+    except (OSError, ValueError):
+        return None
+    by_file: dict[str, dict] = {}
+    for item in data["sections"]:
+        if (not isinstance(item, dict) or not isinstance(item.get("file"), str)
+                or not isinstance(item.get("source_line_start"), int)
+                or not isinstance(item.get("source_line_end"), int)):
+            return None
+        by_file[Path(item["file"]).name] = item
+    data["by_file"] = by_file
+    return data
 
 
 def _run_qmd(ns, subargs: list[str], timeout: float = 180.0):
     cmd_prefix, qp, version = _qmd_runtime()
-    wd = ns.work_dir.resolve()
-    if not wd.is_dir() or is_reparse_point(wd):
-        raise CliError("QMD_WORKDIR_INVALID", f"work-dir 不合法：{wd}", 2)
+    wd = _qmd_workdir(ns)
     env = {
         **os.environ,
         "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1",
@@ -900,9 +1060,8 @@ def cmd_qmd_index(args: list[str], ctx: dict) -> dict:
     p.add_argument("--embed", action="store_true")
     p.add_argument("--update", action="store_true")
     ns = p.parse_args(args)
-    wd = ns.work_dir.resolve()
-    target = ns.path if ns.path.is_absolute() else (wd / ns.path)
-    target = target.resolve()
+    wd = _qmd_workdir(ns)
+    target = _qmd_safe_child(wd, ns.path).resolve()
     try:
         rel = target.relative_to(wd)
     except ValueError as exc:
@@ -965,6 +1124,8 @@ def cmd_qmd_search(args: list[str], ctx: dict) -> dict:
         raw_results = []
     scoped, leaked = [], []
     prefix = f"qmd://{ns.collection}/"
+    wd = _qmd_workdir(ns)
+    manifest = _qmd_load_section_manifest(wd, ns.collection)
     for r in raw_results:
         if not isinstance(r, dict):
             continue
@@ -972,12 +1133,48 @@ def cmd_qmd_search(args: list[str], ctx: dict) -> dict:
         if not f.startswith(prefix):
             leaked.append(f)
             continue
-        scoped.append({
+        raw_line = r.get("line")
+        line = raw_line if isinstance(raw_line, int) and raw_line >= 1 else None
+        item = {
             "docid": r.get("docid"), "score": r.get("score"),
-            "file": f, "line": r.get("line"), "title": r.get("title"),
+            "file": f, "line": line, "title": r.get("title"),
             "snippet": r.get("snippet"),
-            "locator": f"{f}#L{r.get('line', 1)}",
-        })
+            "locator": f"{f}#L{line}" if line is not None else f,
+            "source_locator": None,
+            "locator_resolved": False,
+            "exact_line_resolved": False,
+            "source": None,
+        }
+        if manifest:
+            rel_file = f[len(prefix):]
+            sec = manifest["by_file"].get(Path(rel_file).name)
+            if sec is not None:
+                start = int(sec["source_line_start"])
+                end = int(sec["source_line_end"])
+                source_path = manifest["source"]["path"]
+                original_line = start + line - 1 if line is not None else None
+                exact = (original_line is not None
+                         and start <= original_line <= end)
+                if exact:
+                    source_locator = f"{source_path}#L{original_line}"
+                else:
+                    source_locator = f"{source_path}#L{start}-L{end}"
+                item["source_locator"] = source_locator
+                item["locator_resolved"] = True
+                item["exact_line_resolved"] = exact
+                item["source"] = {
+                    "path": source_path,
+                    "sha256": manifest["source"].get("sha256"),
+                    "bytes": manifest["source"].get("bytes"),
+                    "collection": ns.collection,
+                    "section_id": sec.get("id"),
+                    "heading": sec.get("heading"),
+                    "heading_path": sec.get("heading_path", []),
+                    "line_start": start,
+                    "line_end": end,
+                    "line": original_line if exact else None,
+                }
+        scoped.append(item)
     if leaked:
         raise CliError("QMD_ACL_SCOPE_LEAK",
                        f"QMD 回傳非授權 collection：{leaked[:3]}", 3)
@@ -987,6 +1184,12 @@ def cmd_qmd_search(args: list[str], ctx: dict) -> dict:
         "mode": ns.mode, "collection": ns.collection, "query": ns.query,
         "status": "HIT" if scoped else "NO_MATCH",
         "acl_scope_filter_verified": True,
+        "collection_scope_filter_verified": True,
+        "authorization_basis": (
+            "caller-requested collection prefix scope only; not a server ACL"
+        ),
+        "retrieval_mode": ns.mode,
+        "hybrid_reranked": ns.mode == "query",
         "results": scoped,
         "stderr_diagnostics": proc.stderr.strip()[-1200:],
         "stdout_sha256": sha256_bytes(proc.stdout.encode()),
@@ -1016,6 +1219,222 @@ def cmd_qmd_update(args: list[str], ctx: dict) -> dict:
     return {"schema_version": SCHEMA_VERSION, "kind": "QMDUpdateResult",
             "ok": True, "engine": "qmd", "qmd_version": version,
             "steps": steps, "index_sqlite_sha256": sha256_file(idx) if idx.is_file() else None}
+
+
+def cmd_qmd_sectionize(args: list[str], ctx: dict) -> dict:
+    del ctx
+    p = JsonParser(prog="ckrs qmd-sectionize")
+    p.add_argument("--work-dir", type=Path, required=True)
+    p.add_argument("--collection", required=True)
+    p.add_argument("--source", required=True)
+    p.add_argument("--out", type=Path)
+    ns = p.parse_args(args)
+    wd = _qmd_workdir(ns)
+    if not _qmd_collection_name(ns.collection):
+        raise CliError("QMD_COLLECTION_INVALID",
+                       "collection 僅接受 1-64 字元 [A-Za-z0-9._-]", 2)
+    source = _qmd_safe_child(wd, ns.source)
+    data, resolved, truncated = read_file_checked(
+        source, max_bytes=16 * 1024 * 1024)
+    if truncated:
+        raise CliError("QMD_SOURCE_TOO_LARGE",
+                       "來源超過 16 MiB 上限，拒絕產生衍生索引投影", 3)
+    try:
+        text = data.decode("utf-8-sig")
+    except UnicodeDecodeError as exc:
+        raise CliError("QMD_SOURCE_ENCODING_INVALID",
+                       f"Markdown 來源必須為 UTF-8：{exc}", 2) from exc
+    sections = _qmd_parse_sections(text)
+    if not sections:
+        raise CliError("QMD_SOURCE_EMPTY",
+                       "空白來源不建立 QMD section 投影", 2)
+    base = wd / ".ckrs" / "qmd-sections"
+    if has_reparse_in_existing_path(base):
+        raise CliError("QMD_REPARSE_PATH_REJECTED",
+                       f"拒絕 reparse sections 目錄：{base}", 3)
+    base.mkdir(parents=True, exist_ok=True)
+    derived = base / ns.collection
+    if derived.exists() and (not derived.is_dir() or is_reparse_point(derived)):
+        raise CliError("QMD_SECTION_OUTPUT_INVALID",
+                       f"section 輸出不是安全目錄：{derived}", 3)
+    derived.mkdir(parents=True, exist_ok=True)
+    for child in derived.iterdir():
+        if child.name.startswith("sec-") and child.suffix.lower() == ".md":
+            if (child.is_symlink() or is_reparse_point(child)
+                    or not child.is_file()):
+                raise CliError("QMD_REPARSE_PATH_REJECTED",
+                               f"拒絕不安全衍生檔：{child}", 3)
+            child.unlink()
+    manifest_sections = []
+    for idx, section in enumerate(sections, start=1):
+        sid = f"sec-{idx:04d}"
+        filename = f"{sid}.md"
+        payload = section["content"].encode("utf-8")
+        atomic_write_bytes(derived / filename, payload)
+        manifest_sections.append({
+            "id": sid,
+            "file": filename,
+            "heading": section["heading"],
+            "heading_path": section["heading_path"],
+            "source_line_start": section["source_line_start"],
+            "source_line_end": section["source_line_end"],
+            "chars": len(section["content"]),
+            "sha256": sha256_bytes(payload),
+        })
+    source_rel = resolved.relative_to(wd).as_posix()
+    derived_rel = derived.resolve().relative_to(wd).as_posix()
+    manifest = {
+        "schema_version": SCHEMA_VERSION,
+        "kind": "QMDSectionManifest",
+        "collection": ns.collection,
+        "source": {
+            "path": source_rel,
+            "sha256": sha256_bytes(data),
+            "bytes": len(data),
+            "line_count": len(text.splitlines()),
+        },
+        "derived_path": derived_rel,
+        "section_count": len(manifest_sections),
+        "sections": manifest_sections,
+    }
+    manifest_path = _qmd_manifest_path(wd, ns.collection)
+    write_json_atomic(manifest_path, manifest)
+    result = {
+        "schema_version": SCHEMA_VERSION,
+        "kind": "QMDSectionizeResult",
+        "ok": True,
+        "collection": ns.collection,
+        "source": manifest["source"],
+        "derived_path": derived_rel,
+        "manifest_path": manifest_path.resolve().relative_to(wd).as_posix(),
+        "manifest_sha256": sha256_file(manifest_path),
+        "section_count": len(manifest_sections),
+    }
+    if ns.out:
+        write_json_atomic(ns.out / "qmd-sectionize.json", result)
+    return result
+
+
+def _qmd_models_dir(cache_dir: Path | None) -> Path:
+    if cache_dir is not None:
+        base = Path(cache_dir).resolve()
+    else:
+        base = Path(os.environ.get("XDG_CACHE_HOME")
+                    or (Path.home() / ".cache")).resolve()
+    return base / "qmd" / "models"
+
+
+def cmd_qmd_doctor(args: list[str], ctx: dict) -> dict:
+    del ctx
+    p = JsonParser(prog="ckrs qmd-doctor")
+    p.add_argument("--cache-dir", type=Path)
+    p.add_argument("--out", type=Path)
+    ns = p.parse_args(args)
+    qmd_raw = os.environ.get("CKRS_QMD_BIN")
+    node_raw = os.environ.get("CKRS_QMD_NODE")
+    models_dir = _qmd_models_dir(ns.cache_dir)
+    present = [
+        name for name in QMD_MODEL_FILENAMES
+        if any((models_dir / alias).is_file()
+               for alias in QMD_MODEL_CACHE_ALIASES[name])
+    ]
+    missing = [name for name in QMD_MODEL_FILENAMES if name not in present]
+    models = {
+        "cache_dir": str(models_dir),
+        "required": list(QMD_MODEL_FILENAMES),
+        "present": present,
+        "missing": missing,
+        "ready": not missing,
+        "check": "filename_presence_only",
+    }
+    qmd_info = {
+        "env_bin_present": bool(qmd_raw),
+        "env_node_present": bool(node_raw),
+        "bin": None,
+        "node": node_raw,
+        "requires_node": False,
+        "node_present": False,
+        "version": None,
+        "version_matches_pin": False,
+    }
+    probe = {
+        "attempted": False, "exit": None, "stdout": None, "stderr": None,
+        "version_observed": None, "ok": False,
+    }
+    result = {
+        "schema_version": SCHEMA_VERSION,
+        "kind": "QMDDoctorResult",
+        "ok": True,
+        "ready": False,
+        "status": "QMD_BIN_MISSING",
+        "expected": {
+            "version": QMD_EXPECTED_VERSION,
+            "commit": QMD_EXPECTED_COMMIT,
+            "models": list(QMD_MODEL_FILENAMES),
+        },
+        "qmd": qmd_info,
+        "probe": probe,
+        "models": models,
+        "limitations": [
+            "no network access and no model downloads",
+            "model check verifies expected filenames only, not model digests",
+            "probe executes only the configured QMD binary with --version",
+        ],
+    }
+
+    def finish(status: str) -> dict:
+        result["status"] = status
+        result["ready"] = status == "READY"
+        if ns.out:
+            write_json_atomic(ns.out / "qmd-doctor.json", result)
+        return result
+
+    if not qmd_raw:
+        return finish("QMD_BIN_MISSING")
+    qp = Path(qmd_raw)
+    if not qp.is_file():
+        qmd_info["bin"] = str(qp)
+        return finish("QMD_BIN_MISSING")
+    qmd_info["bin"] = str(qp.resolve())
+    requires_node = (os.name == "nt"
+                     and qp.suffix.lower() not in (".cmd", ".bat"))
+    qmd_info["requires_node"] = requires_node
+    qmd_info["node_present"] = (not requires_node) or bool(
+        node_raw and Path(node_raw).is_file())
+    _pkg, version = _qmd_package_info(qp)
+    qmd_info["version"] = version
+    qmd_info["version_matches_pin"] = version == QMD_EXPECTED_VERSION
+    if requires_node and not qmd_info["node_present"]:
+        return finish("NODE_MISSING")
+    try:
+        cmd_prefix, _qp, _version = _qmd_runtime()
+        proc = subprocess.run(
+            [*cmd_prefix, "--version"], capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=15, check=False)
+        match = re.search(r"qmd\s+([0-9][^\s]*)", proc.stdout or "")
+        observed = match.group(1) if match else None
+        probe.update({
+            "attempted": True,
+            "exit": proc.returncode,
+            "stdout": (proc.stdout or "").strip()[-500:],
+            "stderr": (proc.stderr or "").strip()[-500:],
+            "version_observed": observed,
+            "ok": (proc.returncode == 0
+                   and observed == QMD_EXPECTED_VERSION),
+        })
+    except Exception as exc:  # noqa: BLE001
+        probe.update({
+            "attempted": True, "ok": False,
+            "stderr": f"{type(exc).__name__}: {exc}"[-500:],
+        })
+        return finish("PROBE_FAILED")
+    if not probe["ok"]:
+        return finish("PROBE_FAILED")
+    if not qmd_info["version_matches_pin"]:
+        return finish("VERSION_MISMATCH")
+    if not models["ready"]:
+        return finish("MODELS_MISSING")
+    return finish("READY")
 
 
 # ------------------------- Local hybrid retrieval -------------------------
@@ -1479,6 +1898,10 @@ def register(api) -> None:
                 "透過已安裝 QMD 執行 scoped hybrid/rerank 或精確搜尋")
     api.command("qmd-update", cmd_qmd_update,
                 "更新 pinned QMD 索引並可重建語義向量")
+    api.command("qmd-sectionize", cmd_qmd_sectionize,
+                "將授權 Markdown 安全投影為 heading sections 與來源行號 manifest")
+    api.command("qmd-doctor", cmd_qmd_doctor,
+                "唯讀檢查 QMD binary、Node、版本與模型快取，不下載模型")
     api.command("hybrid-index", cmd_hybrid_index,
                 "建立本機 BM25+char-vector 索引")
     api.command("hybrid-search", cmd_hybrid_search,

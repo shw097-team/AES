@@ -66,3 +66,22 @@ query`. Changes in indexed files require `qmd-update` (and `--embed` when
 vectors changed); stale-index searches are not silently claimed fresh. Check
 every result belongs to the authorized collection; never label the local
 BM25/char-vector fallback as QMD.
+
+For long or monolithic Markdown, first inspect installation health with the
+read-only `qmd-doctor --cache-dir <cache-root>` (it never downloads models).
+Create a deterministic heading-aware projection inside the isolated work-dir:
+
+```powershell
+python <plugin-root>/scripts/ckrs.py qmd-sectionize --work-dir <work-dir> --collection <name> --source <relative-markdown>
+python <plugin-root>/scripts/ckrs.py qmd-init --work-dir <work-dir>
+python <plugin-root>/scripts/ckrs.py qmd-index --work-dir <work-dir> --collection <name> --path .ckrs/qmd-sections/<name> --update --embed
+python <plugin-root>/scripts/ckrs.py qmd-search --work-dir <work-dir> --collection <name> --query "<question>" --mode query
+```
+
+The derived section files and manifest are not canonical documents. When a
+section manifest exists, `qmd-search` attaches additive `source_locator` and
+`source` fields mapped to the original authorized file and line range while
+preserving the legacy derived `locator`. If QMD omits a line number, do not
+invent `#L1`; cite the reported section range or treat the locator as
+unresolved (`locator_resolved=false`). Verify source hashes and re-run
+`qmd-update --embed` after any source change.

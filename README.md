@@ -1,9 +1,10 @@
 # CKRS — Composable Knowledge & Research Stack
 
-## Current status (2026-12-16 final-closure candidate)
+## Current status (2026-12-16 QMD-hardening candidate)
 
 CKRS is a private Codex plugin (`plugin-dist/ckrs/`, `ckrs@ckrs-local`,
-**v0.2.1 final-closure candidate**) with three own Skills: `research`,
+**v0.2.2 QMD-hardening candidate**, based on v0.2.1 plus the additive
+web-muse profile) with three own Skills: `research`,
 `knowledge-search` and `technical-investigation`. It runs independently of
 PA-ASES and uses Native Codex as its host.
 
@@ -30,6 +31,23 @@ python plugin-dist/ckrs/scripts/ckrs.py version
 python plugin-dist/ckrs/scripts/ckrs.py capabilities
 python plugin-dist/ckrs/scripts/ckrs.py plugins
 ```
+
+## QMD hardening changes in v0.2.2 (2026-12-16)
+
+- **Section projection and provenance:** `qmd-sectionize` writes deterministic
+  heading-aware derived files plus `QMDSectionManifest` (source SHA-256,
+  heading paths, original line ranges). `qmd-search` adds compatible
+  `source_locator`/`source` fields when a manifest exists and never invents
+  `#L1` when QMD omits a line.
+- **Read-only preflight:** `qmd-doctor` checks env, binary, required Node,
+  package version and expected model-cache filenames without network or
+  downloads. `capabilities` now reflects missing Node requirements.
+- **Windows protocol hardening:** CLI stdio is reconfigured to UTF-8 before
+  emission, so cp950 consoles cannot turn successful Unicode output into
+  `UnicodeEncodeError`.
+- **Compatibility boundary:** frozen cases/expected/Oracle/receipts and the
+  additive web-muse profile's v0.2.1 metadata are unchanged; all local
+  evidence remains `TEST_ENV_ONLY`.
 
 ## Final-closure changes in v0.2.1 (2026-12-16)
 

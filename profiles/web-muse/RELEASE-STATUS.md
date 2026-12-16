@@ -7,9 +7,13 @@
 - Release status: **Owner-authorized available profile release**
 - Release tag: `web-muse-2026.12.16-r2`
 - Supersedes: `web-muse-2026.12.16-r1` (`98d1da3`; GitHub Release not created)
-- GitHub Release: **not created**; publication remains paused pending separate authorization
+- GitHub Release: **created** — https://github.com/shw097-team/CKRS/releases/tag/web-muse-2026.12.16-r2
+  (release id `484612478`; published `2026-12-16T10:25:30Z`; `make_latest=false`, so
+  `v0.2.1` remains the repository's Latest release)
 - Owner authorization (2026-12-16, verbatim):
   > 用戶授權，把新版升格為可用，並且上推併入MAIN，並保持凍結原CKRS的主用位階和主MAIN位置
+- Publication authorization (2026-12-16, verbatim):
+  > 用戶授權要一併建立 `web-muse-2026.12.16-r2` 的 GitHub Release
 - Earlier release authorization (2026-12-16, verbatim):
   > 用戶授權，把「CKRS 網頁端 MUSE 專用版」升格為可用，並且上推併入MAIN+授權發布。
   > 但同時保持原CKRS v0.2.1的主用位格和MAIN的位置。
@@ -26,6 +30,11 @@ preserved unchanged.
 The r2 release carries the discovery/operator-seed repair accepted on the Muse
 VM at code commit `9bed488`; this release commit only updates this status file
 on top of `9bed488`.
+
+The `web-muse-2026.12.16-r2` tag points at `7ded333`; its tagged snapshot's
+status file predates the separate Owner publication authorization. This
+main-branch update records the subsequent GitHub Release creation without
+moving the tag.
 
 - Discovery probes `lite.duckduckgo.com/lite/` first with
   `html.duckduckgo.com/html/` as fallback. Zero candidates from a reachable
@@ -62,6 +71,16 @@ on top of `9bed488`.
   (237 files) unchanged; `v0.2.1` tag remains `7cfe492`.
 - All local evidence is `TEST_ENV_ONLY`; this is not third-party certification
   or J5 independent qualification.
+
+## GitHub Release readback
+
+- Release id: `484612478`; tag: `web-muse-2026.12.16-r2`; target:
+  `7ded3335b0c78a415698333390644637bd3c0476`; draft: `false`; prerelease: `false`.
+- Published: `2026-12-16T10:25:30Z`; body bytes: 3,636; body sha256:
+  `98dbef3d5dbb1f407bcbc7a53dbdf7d96ff76d533561601ee1afe320599438fc`.
+- `make_latest=false`: `/releases/latest` still returns `v0.2.1` (release id
+  `484293879`), so the frozen original CKRS remains the repository's Latest
+  release while the additive web-muse profile is available via its own release.
 
 ## License / NOTICE
 

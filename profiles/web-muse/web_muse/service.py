@@ -38,6 +38,28 @@ from .state import (
 ACTION_STATE_MAP = {"discover": "discovery", "fetch": "fetch", "synthesize": "grading"}
 
 
+def _seed_target(url) -> dict:
+    """Validate an operator-supplied HTTPS seed URL (host-only scope check)."""
+    if not isinstance(url, str) or not url.strip():
+        raise WebMuseError("SEED_URL_INVALID", "url must be nonblank", 400)
+    raw = url.strip()
+    parsed = urlsplit(raw)
+    if parsed.scheme != "https" or not parsed.hostname:
+        raise WebMuseError("SEED_URL_INVALID", f"https URL required: {raw!r}", 400)
+    if parsed.username or parsed.password:
+        raise WebMuseError("SEED_URL_INVALID", "URL userinfo is forbidden", 400)
+    host = normalize_host(parsed.hostname)
+    return {"url": raw, "host": host}
+
+
+def _seed_urls(approvals: dict) -> list[str]:
+    return sorted({
+        str(c.get("url"))
+        for c in approvals.get("candidate_approvals") or []
+        if isinstance(c, dict) and c.get("url") and c.get("operator_seeded")
+    })
+
+
 class WebMuseService:
     def __init__(self, data_dir: Path, policy_path: Path | None = None,
                  ckrs_cli: Path | None = None, bridge_cli: Path | None = None):
@@ -337,8 +359,17 @@ class WebMuseService:
                                     int(task.get("retries", 2)), self.bridge_cli)
         self._save_raw(task_dir, "discover", raw)
         if not body.get("ok"):
+            status = str(body.get("status") or "FAILED")
+            code = "DISCOVERY_EMPTY" if status == "DISCOVERY_EMPTY" else f"DISCOVERY_{status}"
+            append_event(
+                task_dir, "discovery_failed", status=status,
+                reason=body.get("reason"), http_status=body.get("http_status"),
+                response_bytes=body.get("response_bytes"),
+                response_sha256=body.get("response_sha256"),
+                search_attempts=body.get("search_attempts") or [],
+            )
             raise WebMuseError(
-                f"DISCOVERY_{body.get('status') or 'FAILED'}",
+                code,
                 f"{body.get('reason') or ''} {body.get('message') or ''}".strip(),
                 422,
             )
@@ -376,8 +407,12 @@ class WebMuseService:
                 raise WebMuseError("TASK_BUSY", "another operation is running for this task", 409)
             self._assert_policy_integrity(task_dir, task)
             discovery = read_json(task_dir / "discovery.json") if (task_dir / "discovery.json").is_file() else None
-            if not isinstance(discovery, dict) or not discovery.get("candidates"):
-                raise WebMuseError("DISCOVERY_REQUIRED", "discovery must complete before approval", 409)
+            discovery_status = str((discovery or {}).get("status") or "NOT_RUN")
+            discovery_ok = (
+                isinstance(discovery, dict)
+                and bool(discovery.get("ok"))
+                and bool(discovery.get("candidates"))
+            )
             ledger_path = task_dir / "approvals.json"
             if ledger_path.is_file():
                 ledger = read_json(ledger_path)
@@ -388,12 +423,14 @@ class WebMuseService:
                     "authorized_hosts": task.get("authorized_hosts") or [],
                     "records": [], "host_approvals": {},
                     "candidate_approvals": [], "pending_hosts": [],
+                    "operator_seeded_urls": [], "discovery_status": None,
                 }
             ledger.setdefault("records", [])
             ledger.setdefault("host_approvals", {})
             ledger.setdefault("candidate_approvals", [])
             ledger.setdefault("pending_hosts", [])
-            candidates = discovery.get("candidates") or []
+            ledger.setdefault("operator_seeded_urls", [])
+            candidates = (discovery or {}).get("candidates") or []
             cand_by_id = {c.get("candidate_id"): c for c in candidates if isinstance(c, dict)}
             cand_by_url = {c.get("url"): c for c in candidates if isinstance(c, dict)}
             targets: list[dict] = []
@@ -401,12 +438,27 @@ class WebMuseService:
                 c = cand_by_id.get(cid)
                 if not c:
                     raise WebMuseError("CANDIDATE_NOT_FOUND", str(cid), 404)
-                targets.append({"host": c["host"], "url": c["url"], "candidate_id": c["candidate_id"]})
+                targets.append({
+                    "host": c["host"], "url": c["url"],
+                    "candidate_id": c["candidate_id"],
+                    "source": "discovery_candidate",
+                })
             for url in urls:
                 c = cand_by_url.get(url)
-                if not c:
+                if c:
+                    targets.append({
+                        "host": c["host"], "url": c["url"],
+                        "candidate_id": c["candidate_id"],
+                        "source": "discovery_candidate",
+                    })
+                    continue
+                if discovery_ok:
                     raise WebMuseError("CANDIDATE_NOT_FOUND", str(url), 404)
-                targets.append({"host": c["host"], "url": c["url"], "candidate_id": c["candidate_id"]})
+                seed = _seed_target(url)
+                targets.append({
+                    "host": seed["host"], "url": seed["url"],
+                    "candidate_id": None, "source": "operator_seeded",
+                })
             pending_by_host = {
                 p.get("host"): p for p in ledger["pending_hosts"]
                 if isinstance(p, dict) and p.get("status") == "PENDING"
@@ -415,18 +467,30 @@ class WebMuseService:
                 host = normalize_host(raw_host)
                 if host in pending_by_host:
                     pending = pending_by_host[host]
-                    if pending.get("kind") == "CANDIDATE_APPROVAL":
+                    if pending.get("kind") in ("CANDIDATE_APPROVAL", "OPERATOR_SEED_APPROVAL"):
                         targets.append({
                             "host": host, "url": pending.get("url"),
                             "candidate_id": pending.get("candidate_id"),
+                            "source": pending.get("source") or (
+                                "operator_seeded"
+                                if pending.get("kind") == "OPERATOR_SEED_APPROVAL"
+                                else "discovery_candidate"
+                            ),
                         })
                     else:
-                        targets.append({"host": host, "url": None, "candidate_id": None})
+                        targets.append({
+                            "host": host, "url": None, "candidate_id": None,
+                            "source": "host_approval",
+                        })
                 else:
                     matching = [c for c in candidates if c.get("host") == host]
                     if matching:
                         for c in matching:
-                            targets.append({"host": host, "url": c["url"], "candidate_id": c["candidate_id"]})
+                            targets.append({
+                                "host": host, "url": c["url"],
+                                "candidate_id": c["candidate_id"],
+                                "source": "discovery_candidate",
+                            })
                     else:
                         raise WebMuseError("HOST_NOT_IN_DISCOVERY", host, 404)
             authorized = set(task.get("authorized_hosts") or [])
@@ -442,19 +506,29 @@ class WebMuseService:
             def next_pending_id() -> str:
                 return f"pend-{len(ledger['pending_hosts']) + 1:03d}"
 
+            def next_seed_id() -> str:
+                used = sum(
+                    1 for c in ledger["candidate_approvals"]
+                    if isinstance(c, dict) and str(c.get("candidate_id") or "").startswith("seed-")
+                )
+                return f"seed-{used + 1:03d}"
+
             def add_pending(host: str, url: str | None, candidate_id: str | None,
                             reason: str, requested_by: str,
-                            kind: str = "CANDIDATE_APPROVAL") -> dict:
+                            kind: str = "CANDIDATE_APPROVAL",
+                            source: str = "discovery_candidate") -> dict:
                 for p in ledger["pending_hosts"]:
                     if (isinstance(p, dict) and p.get("status") == "PENDING"
                             and p.get("host") == host):
                         if url and not p.get("url"):
                             p["url"] = url
+                            p["source"] = source
                         return p
                 p = {
                     "pending_id": next_pending_id(), "host": host, "url": url,
                     "original_url": url, "candidate_id": candidate_id,
-                    "kind": kind,
+                    "kind": kind, "source": source,
+                    "operator_seeded": source == "operator_seeded",
                     "reason": reason, "requested_at": utc_now(),
                     "requested_by": requested_by, "status": "PENDING",
                 }
@@ -464,28 +538,38 @@ class WebMuseService:
             for t in unique_targets:
                 host = normalize_host(t["host"])
                 within = host in authorized
+                target_source = t.get("source") or "discovery_candidate"
+                pending_kind = (
+                    "OPERATOR_SEED_APPROVAL" if target_source == "operator_seeded"
+                    else "CANDIDATE_APPROVAL" if t.get("url") and t.get("candidate_id")
+                    else "HOST_APPROVAL"
+                )
                 if actor == "agent" and not within:
                     add_pending(host, t.get("url"), t.get("candidate_id"),
                                 "OUT_OF_TASK_SCOPE_AGENT_MUST_ASK_USER", "agent",
-                                kind="CANDIDATE_APPROVAL" if t.get("url") and t.get("candidate_id") else "HOST_APPROVAL")
+                                kind=pending_kind, source=target_source)
                     ledger["records"].append({
                         "approval_id": None, "host": host, "actor": "agent",
                         "decision": "PENDING_USER", "within_task_scope": False,
                         "basis": "AGENT_CANNOT_APPROVE_OUTSIDE_USER_TASK_SCOPE",
                         "user_confirmed": False, "recorded_at": utc_now(),
                         "url": t.get("url"), "candidate_id": t.get("candidate_id"),
+                        "source": target_source,
+                        "operator_seeded": target_source == "operator_seeded",
                     })
                     continue
                 if actor == "user" and not within and not user_confirmed:
                     add_pending(host, t.get("url"), t.get("candidate_id"),
                                 "USER_CONFIRMATION_REQUIRED", "user",
-                                kind="CANDIDATE_APPROVAL" if t.get("url") and t.get("candidate_id") else "HOST_APPROVAL")
+                                kind=pending_kind, source=target_source)
                     ledger["records"].append({
                         "approval_id": None, "host": host, "actor": "user",
                         "decision": "PENDING_USER", "within_task_scope": False,
                         "basis": "EXPLICIT_USER_CONFIRMATION_REQUIRED_OUTSIDE_SCOPE",
                         "user_confirmed": False, "recorded_at": utc_now(),
                         "url": t.get("url"), "candidate_id": t.get("candidate_id"),
+                        "source": target_source,
+                        "operator_seeded": target_source == "operator_seeded",
                     })
                     continue
                 if host not in ledger["host_approvals"]:
@@ -501,6 +585,7 @@ class WebMuseService:
                         "decision": "APPROVED", "within_task_scope": bool(within),
                         "basis": basis, "user_confirmed": bool(user_confirmed),
                         "recorded_at": utc_now(), "candidate_ids": [], "urls": [],
+                        "sources": [], "operator_seeded": False,
                     }
                     ledger["records"].append(rec)
                     ledger["host_approvals"][host] = approval_id
@@ -512,12 +597,21 @@ class WebMuseService:
                         rec["candidate_ids"].append(t["candidate_id"])
                     if t.get("url") and t["url"] not in rec["urls"]:
                         rec["urls"].append(t["url"])
-                if t.get("url") and t.get("candidate_id"):
-                    if not any(c.get("candidate_id") == t["candidate_id"] and c.get("url") == t["url"]
+                    sources = rec.setdefault("sources", [])
+                    if target_source not in sources:
+                        sources.append(target_source)
+                    if target_source == "operator_seeded":
+                        rec["operator_seeded"] = True
+                if t.get("url"):
+                    candidate_id = t.get("candidate_id") or next_seed_id()
+                    if not any(c.get("url") == t["url"] and c.get("host") == host
                                for c in ledger["candidate_approvals"]):
                         ledger["candidate_approvals"].append({
-                            "candidate_id": t["candidate_id"], "url": t["url"],
+                            "candidate_id": candidate_id, "url": t["url"],
                             "host": host, "approval_id": approval_id,
+                            "source": target_source,
+                            "operator_seeded": target_source == "operator_seeded",
+                            "discovery_status": discovery_status,
                             "approved_at": utc_now(),
                         })
                 for p in ledger["pending_hosts"]:
@@ -526,11 +620,15 @@ class WebMuseService:
                         p["resolution"] = "APPROVED"
                         p["resolved_at"] = utc_now()
                         p["resolved_by"] = actor
+            ledger["operator_seeded_urls"] = _seed_urls(ledger)
+            ledger["discovery_status"] = "HIT" if discovery_ok else discovery_status
+            ledger["discovery_ok"] = discovery_ok
             ledger["updated_at"] = utc_now()
             write_json_atomic(ledger_path, ledger)
             append_event(task_dir, "approval_updated", actor=actor,
                          selected=len(unique_targets),
                          approved_hosts=sorted(ledger["host_approvals"].keys()),
+                         operator_seeded_urls=ledger["operator_seeded_urls"],
                          open_pending=sum(1 for p in ledger["pending_hosts"]
                                           if isinstance(p, dict) and p.get("status") == "PENDING"))
             return derive_state(task_dir, task)
@@ -596,10 +694,20 @@ class WebMuseService:
         brief = read_json(task_dir / "brief.json") if (task_dir / "brief.json").is_file() else None
         if not isinstance(brief, dict) or brief.get("status") != "READY_FOR_RESEARCH":
             raise WebMuseError("BRIEF_NOT_READY", "CKRS brief is not ready", 409)
-        discovery = read_json(task_dir / "discovery.json") if (task_dir / "discovery.json").is_file() else None
-        if not isinstance(discovery, dict) or not discovery.get("ok"):
-            raise WebMuseError("DISCOVERY_REQUIRED", "successful discovery is required before fetch", 409)
         approvals = read_json(task_dir / "approvals.json") if (task_dir / "approvals.json").is_file() else {}
+        discovery = read_json(task_dir / "discovery.json") if (task_dir / "discovery.json").is_file() else None
+        seed_urls = _seed_urls(approvals)
+        discovery_ok = (
+            isinstance(discovery, dict)
+            and bool(discovery.get("ok"))
+            and bool(discovery.get("candidates"))
+        )
+        if not (discovery_ok or seed_urls):
+            raise WebMuseError(
+                "DISCOVERY_REQUIRED",
+                "successful discovery or an approved operator seed URL is required before fetch",
+                409,
+            )
         open_pending = [p for p in approvals.get("pending_hosts") or []
                         if isinstance(p, dict) and p.get("status") == "PENDING"]
         if open_pending:
@@ -615,7 +723,7 @@ class WebMuseService:
         to_fetch = [u for u in approved_urls if u not in terminal_urls]
         if not to_fetch:
             return
-        candidates_by_url = {c.get("url"): c for c in discovery.get("candidates") or []
+        candidates_by_url = {c.get("url"): c for c in (discovery or {}).get("candidates") or []
                              if isinstance(c, dict)}
         approved_hosts = sorted(host_approvals.keys())
         for url in to_fetch:
@@ -623,9 +731,12 @@ class WebMuseService:
             fetch_dir = task_dir / "fetches" / fetch_id
             fetch_dir.mkdir(parents=True, exist_ok=True)
             candidate = candidates_by_url.get(url) or {}
+            operator_seeded = url in seed_urls
+            approval_source = "operator_seeded" if operator_seeded else "discovery_candidate"
             body, raw, _snapshot_dir = bridge_fetch(
                 task_dir, fetch_id, url, policy_path, approved_hosts,
                 int(task.get("retries", 2)), self.bridge_cli,
+                source=approval_source,
             )
             self._save_fetch_raw(fetch_dir, raw)
             host = candidate.get("host") or normalize_host(urlsplit(url).hostname or "")
@@ -633,6 +744,9 @@ class WebMuseService:
                 "schema_version": 1, "kind": "WebMuseFetchRecord",
                 "task_id": task["task_id"], "fetch_id": fetch_id,
                 "candidate_id": candidate.get("candidate_id"),
+                "source": approval_source,
+                "operator_seeded": operator_seeded,
+                "discovery_status": (discovery or {}).get("status") or "NOT_RUN",
                 "original_url": url, "url": url, "host": host,
                 "attempted_at": utc_now(), "approved_hosts": approved_hosts,
                 "status": body.get("status"), "ok": bool(body.get("ok")),
@@ -667,7 +781,8 @@ class WebMuseService:
                         or receipt.get("snapshot_sha256") != snap_sha
                         or body.get("snapshot_sha256") != snap_sha
                         or receipt.get("snapshot_file") != snapshot_file
-                        or receipt.get("coverage_label") != BRIDGE_RETRIEVAL_LABEL):
+                        or receipt.get("coverage_label") != BRIDGE_RETRIEVAL_LABEL
+                        or receipt.get("approval_source") != approval_source):
                     raise WebMuseError("BRIDGE_RECEIPT_MISMATCH", "snapshot digest or label mismatch", 502)
                 if sorted(set(receipt.get("extra_hosts_approved") or [])) != approved_hosts:
                     raise WebMuseError("BRIDGE_APPROVAL_RECORD_MISMATCH", "extra_hosts_approved mismatch", 502)
@@ -1044,7 +1159,10 @@ class WebMuseService:
         write_json_atomic(grading_dir / "sources.json", sources_enriched)
         decision_digest = build_decision_digest(task, sources_enriched, result)
         generated_at = utc_now()
-        discovery = read_json(task_dir / "discovery.json")
+        discovery_path = task_dir / "discovery.json"
+        discovery = read_json(discovery_path) if discovery_path.is_file() else {
+            "status": "NOT_RUN", "ok": False, "candidates": [],
+        }
         build_deliverables(
             task_dir, task, result, sources_enriched, evidence_records,
             discovery, approvals, synthesis, decision_digest, generated_at,

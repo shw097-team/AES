@@ -12,6 +12,8 @@ from web_muse.server import create_server
 from web_muse.service import WebMuseService
 
 _OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+PROFILE_DIR = Path(__file__).resolve().parents[1]
+DISCOVERY_FIXTURES = PROFILE_DIR / "fixtures" / "discovery-2026-12-16"
 
 
 def request(base: str, path: str, method: str = "GET", body=None):
@@ -140,6 +142,97 @@ def test_http_ui_and_full_background_flow(tmp_path, net):
         assert status == 404
         status, raw, _ = request(base, "/api/tasks")
         assert status == 200 and json.loads(raw)["tasks"][0]["task_id"] == tid
+    finally:
+        srv.shutdown()
+        srv.server_close()
+        thread.join(timeout=5)
+
+
+def test_http_seed_path_after_empty_discovery(tmp_path, net):
+    challenge = (DISCOVERY_FIXTURES / "ddg-html-bot-challenge.html").read_text(encoding="utf-8")
+    net.set_route("lite.duckduckgo.com", "/lite/", status=200,
+                  headers={"Content-Type": "text/html; charset=utf-8"}, body=challenge)
+    policy = make_policy(tmp_path / "policy.json", allowed_roots=["base.example.test"],
+                         timeout_seconds=0.5, max_response_bytes=4096)
+    service = WebMuseService(tmp_path / "data", policy_path=policy)
+    srv = create_server(service, "127.0.0.1", 0)
+    thread = threading.Thread(target=srv.serve_forever, daemon=True)
+    thread.start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}"
+    try:
+        status, raw, _ = request(base, "/api/tasks", "POST", {
+            "question": "HTTP seed path: CKRS stack and bridge label",
+            "scope_id": "http-seed",
+            "authorized_hosts": ["approved.example.test", "second.example.test"],
+            "retries": 0,
+        })
+        assert status == 201
+        tid = json.loads(raw)["task_id"]
+        status, _, _ = request(base, f"/api/tasks/{tid}/discover", "POST", {})
+        assert status == 202
+        st = wait_task(
+            base, tid,
+            lambda s: not s.get("active_job")
+            and (s.get("discovery") or {}).get("status") == "DISCOVERY_EMPTY",
+        )
+        assert st["current_state"] == "discovery"
+        assert st["discovery"]["effective_state"] == "EMPTY"
+        assert st["last_error"]["code"] == "DISCOVERY_EMPTY"
+
+        status, raw, _ = request(base, f"/api/tasks/{tid}/approve", "POST", {
+            "urls": [
+                "https://approved.example.test/doc.md",
+                "https://second.example.test/note.md",
+            ],
+            "actor": "user",
+        })
+        assert status == 200
+        st = json.loads(raw)
+        assert len(st["approvals"]["operator_seeded_urls"]) == 2
+        assert st["current_state"] == "fetch"
+
+        status, _, _ = request(base, f"/api/tasks/{tid}/fetch", "POST", {})
+        assert status == 202
+        st = wait_task(base, tid,
+                       lambda s: not s.get("active_job") and s["current_state"] == "grading")
+        assert all(f["operator_seeded"] is True for f in st["fetches"])
+        assert all(f["status"] == "HIT" for f in st["fetches"])
+
+        tdir = tmp_path / "data" / "tasks" / tid
+
+        def cite(fetch_id: str) -> dict:
+            snap = next((tdir / "snapshots" / fetch_id).glob("*.md"))
+            lines = snap.read_text(encoding="utf-8").splitlines()
+            for i, line in enumerate(lines, start=1):
+                if "Composable Knowledge & Research Stack" in line:
+                    return {"fetch_id": fetch_id, "line": i,
+                            "excerpt": "Composable Knowledge & Research Stack"}
+            raise AssertionError("excerpt missing")
+
+        synth = {
+            "conclusion_md": "兩個 operator seed 來源支持 CKRS 定位；其餘未驗證。",
+            "claims": [{
+                "claim_id": "C1",
+                "text": "CKRS is a Composable Knowledge & Research Stack.",
+                "material": True,
+                "challenge_query": "NO-COUNTER-TOKEN",
+                "support": [cite("fetch-001"), cite("fetch-002")],
+            }],
+            "unresolved_gaps": ["discovery 為 EMPTY，來源由操作者種子提供"],
+        }
+        status, _, _ = request(base, f"/api/tasks/{tid}/synthesize", "POST", synth)
+        assert status == 202
+        st = wait_task(base, tid, lambda s: s.get("completed") is True, timeout=20)
+        assert st["grading"]["research_status"] == "LIMITED"
+        assert st["grading"]["claims"][0]["status"] == "VERIFIED"
+        status, raw, _ = request(
+            base, f"/api/tasks/{tid}/download/coverage-ledger.json")
+        assert status == 200
+        ledger = json.loads(raw)
+        assert ledger["discovery"]["effective_state"] == "SEEDED"
+        assert ledger["discovery"]["discovery_hit"] is False
+        assert ledger["discovery"]["operator_seeded"] is True
+        assert len(st["downloads"]) == 7
     finally:
         srv.shutdown()
         srv.server_close()

@@ -22,6 +22,7 @@ from urllib.parse import urlsplit
 
 
 FIXTURE_HOSTS = [
+    "lite.duckduckgo.com",
     "html.duckduckgo.com",
     "approved.example.test",
     "second.example.test",

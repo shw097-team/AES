@@ -34,6 +34,13 @@
     "source_supplied": "ckrs-muse-bridge v0.2 (2026-12-16 tar.gz)",
     "transport": "HTTP CONNECT proxy + end-to-end TLS hostname verification",
     "coverage_label": "BRIDGE_RETRIEVAL_NOT_CKRS_U1",
+    "discovery": {
+      "primary": "https://lite.duckduckgo.com/lite/",
+      "fallback": "https://html.duckduckgo.com/html/",
+      "empty_status": "DISCOVERY_EMPTY",
+      "public_html_doctype": "allowed for discovery text/html only; ENTITY/SYSTEM/non-HTML doctypes rejected; fetch stays strict",
+      "operator_seed": "approve --url within exact authorized_hosts; recorded as operator_seeded; coverage ledger effective_state HIT/EMPTY/FAILED/SEEDED"
+    },
     "u1_contract": {
       "method": "GET",
       "scheme": "https-only",

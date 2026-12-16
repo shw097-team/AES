@@ -113,7 +113,22 @@ def _brief_stage(task_dir: Path) -> tuple[bool, dict, str | None]:
 
 def _discovery_stage(task_dir: Path) -> tuple[bool, dict, str | None]:
     disc = _maybe_json(task_dir / "discovery.json")
+    approvals = _maybe_json(task_dir / "approvals.json") or {}
+    seed_urls = sorted({
+        str(c.get("url"))
+        for c in approvals.get("candidate_approvals") or []
+        if isinstance(c, dict) and c.get("url") and c.get("operator_seeded")
+    })
     if not isinstance(disc, dict) or disc.get("kind") != "BridgeDiscoveryReceipt":
+        if seed_urls:
+            return True, {
+                "present": False,
+                "skipped": True,
+                "skipped_reason": "skipped_operator_seeded",
+                "effective_status": "SEEDED",
+                "operator_seeded": True,
+                "operator_seed_urls": seed_urls,
+            }, None
         return False, {"present": False}, None
     candidates = disc.get("candidates") or []
     ok = bool(disc.get("ok")) and disc.get("status") == "HIT" and bool(candidates)
@@ -127,8 +142,33 @@ def _discovery_stage(task_dir: Path) -> tuple[bool, dict, str | None]:
         "attempts": disc.get("attempts"),
         "retry_count": disc.get("retry_count"),
         "coverage_label": disc.get("coverage_label"),
+        "search_host": disc.get("search_host"),
+        "search_host_used": disc.get("search_host_used"),
+        "http_status": disc.get("http_status"),
+        "response_bytes": disc.get("response_bytes"),
+        "response_sha256": disc.get("response_sha256"),
+        "search_attempts": disc.get("search_attempts") or [],
+        "discovery_hit": ok,
         "candidates": candidates,
     }
+    if not ok and seed_urls:
+        detail.update({
+            "skipped": True,
+            "skipped_reason": "skipped_operator_seeded",
+            "effective_status": "SEEDED",
+            "operator_seeded": True,
+            "operator_seed_urls": seed_urls,
+        })
+        return True, detail, None
+    detail.update({
+        "skipped": False,
+        "effective_status": (
+            "HIT" if ok
+            else "EMPTY" if disc.get("status") == "DISCOVERY_EMPTY"
+            else "FAILED"
+        ),
+        "operator_seeded": False,
+    })
     error = None
     if not ok:
         error = f"DISCOVERY_{disc.get('status') or 'INCOMPLETE'}: {disc.get('reason') or ''}".strip()
@@ -374,9 +414,20 @@ def derive_state(task_dir: Path, task: dict | None = None) -> dict:
         "discovery": {
             "present": bool(disc_detail.get("present")),
             "ok": bool(discovery.get("ok")),
+            "skipped": bool(disc_detail.get("skipped")),
+            "skipped_reason": disc_detail.get("skipped_reason"),
+            "effective_state": disc_detail.get("effective_status"),
+            "operator_seeded": bool(disc_detail.get("operator_seeded")),
+            "operator_seed_urls": disc_detail.get("operator_seed_urls") or [],
             "status": discovery.get("status"),
             "reason": discovery.get("reason"),
             "query": discovery.get("query"),
+            "search_host": discovery.get("search_host"),
+            "search_host_used": discovery.get("search_host_used"),
+            "http_status": discovery.get("http_status"),
+            "response_bytes": discovery.get("response_bytes"),
+            "response_sha256": discovery.get("response_sha256"),
+            "search_attempts": discovery.get("search_attempts") or [],
             "candidate_count": len(discovery.get("candidates") or []),
             "coverage_label": discovery.get("coverage_label"),
             "attempts": discovery.get("attempts"),
@@ -389,6 +440,10 @@ def derive_state(task_dir: Path, task: dict | None = None) -> dict:
             "approved_hosts": sorted(host_approvals.keys()),
             "candidate_approvals": cand_approvals,
             "approved_urls": approved_urls,
+            "operator_seeded_urls": approvals.get("operator_seeded_urls")
+            or sorted(str(c.get("url")) for c in cand_approvals
+                      if isinstance(c, dict) and c.get("url") and c.get("operator_seeded")),
+            "discovery_status": approvals.get("discovery_status"),
             "pending_hosts": approval_detail.get("pending_hosts") or [],
             "records": approvals.get("records") or [],
         },

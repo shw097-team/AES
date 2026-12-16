@@ -41,6 +41,27 @@ CrossReferenceLedger）。`web-muse` 另外提供：
   不取代原 CKRS v0.2.1 的主用位格，也不把 `TEST_ENV_ONLY` 本地證據冒充第三方認證或
   J5 獨立資格。正式核心 v0.2.1 的 primary 狀態仍保持不變。
 
+## Discovery 端點與人工 URL 種子（2026-12-16 修復）
+
+- discovery 先查 `lite.duckduckgo.com/lite/`；0 candidates 或硬失敗時再查
+  `html.duckduckgo.com/html/`。兩者都只提供候選 URL，本身不是證據。
+- 以 bridge User-Agent 實測：DDG Lite 回 HTTP 200、10 個 `uddg` 結果；
+  DDG html 回 HTTP 202 anomaly 頁、0 結果。另以一般瀏覽器型 UA 實測 Bing RSS
+  回空 channel（0 `<item>`），故不採用。原始 bytes、sha256 與判定保存在
+  `work/web-muse-2026.12.16-r1/reports/discovery-evidence/`。
+- 0 candidates 不再靜默 `ok=true`：回 `DISCOVERY_EMPTY / NO_CANDIDATES`，附
+  `search_host`、`http_status`、`response_bytes`、`response_sha256` 與逐端點
+  `search_attempts`。
+- 只有 discovery 解碼允許 `text/html`（或 `application/xhtml+xml`）的 PUBLIC HTML
+  doctype（DDG Lite 的 HTML 4.01 頁）；`<!ENTITY>`、SYSTEM doctype、非 HTML doctype
+  仍一律拒絕。`fetch` 的證據快照維持嚴格：PUBLIC doctype 仍會被拒。
+- discovery 失敗或空時，操作者可用
+  `approve --url https://<已授權主機>/<path>` 直接建立種子批准。host 必須 exact 在
+  任務 `authorized_hosts`；範圍外仍走 user-confirmation pending，不能藉此繞過。
+  `approvals.json` 與 fetch receipt 會標 `operator_seeded`，coverage ledger 的
+  `discovery.effective_state` 誠實揭露 `HIT / EMPTY / FAILED / SEEDED`，種子絕不標成
+  discovery HIT。
+
 ## 快速啟動
 
 從 CKRS repo 根目錄：
@@ -62,6 +83,9 @@ python profiles\web-muse\run.py --data-dir work\web-muse-data create-task `
 python profiles\web-muse\run.py --data-dir work\web-muse-data discover --task-id <task-id>
 python profiles\web-muse\run.py --data-dir work\web-muse-data approve --task-id <task-id> `
   --candidate-id cand-001 --actor user
+# discovery 失敗/空時的人工種子（host 必須在 authorized_hosts 內）：
+python profiles\web-muse\run.py --data-dir work\web-muse-data approve --task-id <task-id> `
+  --url https://docs.python.org/3/ --actor user
 python profiles\web-muse\run.py --data-dir work\web-muse-data fetch --task-id <task-id>
 python profiles\web-muse\run.py --data-dir work\web-muse-data synthesize --task-id <task-id> `
   --synthesis <synthesis.json>

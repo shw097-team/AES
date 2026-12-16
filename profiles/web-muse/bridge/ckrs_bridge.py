@@ -43,7 +43,15 @@ from urllib.parse import quote_plus, unquote, urljoin, urlsplit
 BRIDGE_VERSION = "ckrs-muse-bridge/0.2-webmuse.1"
 COVERAGE_LABEL = "BRIDGE_RETRIEVAL_NOT_CKRS_U1"
 DISCOVERY_LABEL = "BRIDGE_DISCOVERY_NOT_CKRS_U1"
-DISCOVERY_HOST = "html.duckduckgo.com"
+DISCOVERY_HOST = "lite.duckduckgo.com"
+DISCOVERY_PATH = "/lite/"
+# Ordered keyless discovery endpoints. The first entry is the primary; later
+# entries are only probed when the primary yields zero candidates or a hard
+# transport/status failure. Evidence for this ordering (2026-12-16): with the
+# bridge's own User-Agent, lite.duckduckgo.com returned 10 real result links
+# (HTML 4.01 PUBLIC doctype) while html.duckduckgo.com returned a 202 anomaly
+# page with zero result links.
+DISCOVERY_FALLBACKS = (("html.duckduckgo.com", "/html/"),)
 MAX_TIMEOUT_SECONDS = 30.0
 MAX_RESPONSE_BYTES = 262144
 MAX_REDIRECTS = 5
@@ -379,7 +387,8 @@ def fetch_once(url: str, policy: dict, proxy: dict) -> dict:
             pass
 
 
-def _decode_body(body: bytes, headers: dict, cap: int, truncated: bool) -> tuple[bytes, bool, str]:
+def _decode_body(body: bytes, headers: dict, cap: int, truncated: bool,
+                 *, allow_public_html_doctype: bool = False) -> tuple[bytes, bool, str]:
     encoding = (headers.get("content-encoding") or "").strip().lower()
     raw = body
     if encoding in ("gzip", "deflate"):
@@ -398,24 +407,34 @@ def _decode_body(body: bytes, headers: dict, cap: int, truncated: bool) -> tuple
     if len(raw) > cap:
         truncated = True
         raw = raw[:cap]
-    has_entity = bool(re.search(rb"<!\s*ENTITY\b", raw, re.IGNORECASE))
-    doctypes = list(re.finditer(rb"<!\s*DOCTYPE\b([^>]*)>", raw, re.IGNORECASE | re.DOTALL))
-    unsafe_doctype = any(
-        b"[" in m.group(1)
-        or b"SYSTEM" in m.group(1).upper()
-        or b"PUBLIC" in m.group(1).upper()
-        for m in doctypes
-    )
-    html_doctype = bool(doctypes) and all(
-        re.fullmatch(rb"\s*html\s*", m.group(1), re.IGNORECASE) for m in doctypes
-    )
     content_type = (headers.get("content-type") or "").lower()
-    if has_entity or unsafe_doctype or (doctypes and not ("text/html" in content_type and html_doctype)):
-        raise BridgeError("XML_DTD_OR_ENTITY_REJECTED", "DTD/entity in fetched bytes")
+    html_content = "text/html" in content_type or "application/xhtml+xml" in content_type
+    if re.search(rb"<!\s*ENTITY\b", raw, re.IGNORECASE):
+        raise BridgeError("XML_DTD_OR_ENTITY_REJECTED", "ENTITY declaration in fetched bytes")
+    doctypes = list(re.finditer(rb"<!\s*DOCTYPE\b([^>]*)>", raw, re.IGNORECASE | re.DOTALL))
+    for m in doctypes:
+        decl = m.group(1)
+        upper = decl.upper()
+        if b"[" in decl:
+            raise BridgeError("XML_DTD_OR_ENTITY_REJECTED", "internal DTD subset in fetched bytes")
+        if b"ENTITY" in upper:
+            raise BridgeError("XML_DTD_OR_ENTITY_REJECTED", "ENTITY declaration in DOCTYPE")
+        if b"SYSTEM" in upper:
+            raise BridgeError("XML_DTD_OR_ENTITY_REJECTED", "SYSTEM doctype is forbidden")
+        if not html_content:
+            raise BridgeError("XML_DTD_OR_ENTITY_REJECTED", "doctype on non-HTML content")
+        if not re.match(rb"html\b", decl.strip(), re.IGNORECASE):
+            raise BridgeError("XML_DTD_OR_ENTITY_REJECTED", "non-HTML doctype")
+        if b"PUBLIC" in upper and not allow_public_html_doctype:
+            raise BridgeError(
+                "XML_DTD_OR_ENTITY_REJECTED",
+                "PUBLIC doctype is allowed only for discovery HTML",
+            )
     return raw, truncated, content_type
 
 
-def _fetch_with_hops(url: str, policy: dict, proxy: dict, retries: int) -> dict:
+def _fetch_with_hops(url: str, policy: dict, proxy: dict, retries: int,
+                     *, allow_public_html_doctype: bool = False) -> dict:
     original_url = url
     current = url
     redirects: list[dict] = []
@@ -478,7 +497,8 @@ def _fetch_with_hops(url: str, policy: dict, proxy: dict, retries: int) -> dict:
             raise HTTPStatusError(status)
         cap = int(policy["max_response_bytes"])
         raw_body, truncated, content_type = _decode_body(
-            response["raw_body"], headers, cap, response["truncated"]
+            response["raw_body"], headers, cap, response["truncated"],
+            allow_public_html_doctype=allow_public_html_doctype,
         )
         return {
             "original_url": original_url,
@@ -559,6 +579,7 @@ def cmd_fetch(args: argparse.Namespace) -> tuple[dict, int]:
         "retry_count": 0,
         "proxy_credentials_used": bool(proxy and proxy.get("username") is not None),
         "tls_verification": "CERT_REQUIRED+check_hostname",
+        "approval_source": args.approval_source,
     })
     if proxy is None:
         result.update({"ok": False, "status": "SKIPPED", "reason": "NO_PROXY_CONFIGURED"})
@@ -651,18 +672,52 @@ def cmd_fetch(args: argparse.Namespace) -> tuple[dict, int]:
     return result_copy, (0 if status in ("HIT", "PARTIAL") else 3)
 
 
+def _discovery_url(host: str, path: str, query: str) -> str:
+    return f"https://{host}{path}?q={quote_plus(query)}"
+
+
+def _parse_discovery_candidates(raw_html: str, base_allowed_roots: list[str],
+                                limit: int) -> list[dict]:
+    urls: list[str] = []
+    for m in re.finditer(r"""uddg=([^&"'<>\s]+)""", html.unescape(raw_html)):
+        candidate = unquote(m.group(1)).strip()
+        if candidate.startswith("https://") and candidate not in urls:
+            urls.append(candidate)
+    candidates = []
+    for url in urls[:limit]:
+        try:
+            host = normalize_host(urlsplit(url).hostname or "")
+        except PolicyError:
+            continue
+        candidates.append({
+            "candidate_id": f"cand-{len(candidates) + 1:03d}",
+            "url": url,
+            "host": host,
+            "already_in_base_allowlist": host in base_allowed_roots,
+            "approved": False,
+        })
+    return candidates
+
+
 def cmd_discover(args: argparse.Namespace) -> tuple[dict, int]:
     base_policy = load_policy(args.config)
     proxy = parse_proxy(args.proxy_env)
     limit = max(1, min(int(args.limit), MAX_DISCOVERY_LIMIT))
+    endpoints = [(DISCOVERY_HOST, DISCOVERY_PATH), *DISCOVERY_FALLBACKS]
+    primary_host, primary_path = endpoints[0]
     result = _result_base("discover", base_policy, [], args.config,
                           proxy is not None, args.proxy_env)
     result.update({
         "ok": False, "status": "ERROR", "reason": None,
         "query": args.query, "limit": limit,
-        "search_host": DISCOVERY_HOST,
-        "search_endpoint": f"https://{DISCOVERY_HOST}/html/?q={quote_plus(args.query)}",
+        "search_host": primary_host,
+        "search_endpoint": _discovery_url(primary_host, primary_path, args.query),
+        "search_endpoints": [_discovery_url(h, p, args.query) for h, p in endpoints],
+        "search_attempts": [],
+        "search_host_used": None,
         "http_status": None,
+        "response_bytes": 0,
+        "response_sha256": None,
         "attempts": 0, "retry_count": 0, "redirects": 0,
         "candidates": [],
     })
@@ -674,69 +729,107 @@ def cmd_discover(args: argparse.Namespace) -> tuple[dict, int]:
         return result, 2
     search_policy = copy.deepcopy(base_policy)
     search_policy["allowed_roots"] = sorted(
-        set(base_policy["allowed_roots"]) | {DISCOVERY_HOST}
+        set(base_policy["allowed_roots"]) | {h for h, _p in endpoints}
     )
-    search_url = f"https://{DISCOVERY_HOST}/html/?q={quote_plus(args.query)}"
-    try:
-        fetched = _fetch_with_hops(search_url, search_policy, proxy, args.retries)
-    except ApprovalRequired as exc:
-        result.update({
-            "status": "APPROVAL_REQUIRED", "reason": "HOST_NOT_APPROVED",
-            "approval_required_host": exc.host,
-            "approval_required_url": exc.url,
-            "requested_from": exc.requested_from,
-            "redirect_chain": exc.redirect_chain,
-        })
-        _write_json(out_dir / "discovery.json", result)
-        return result, 4
-    except BridgeError as exc:
-        result.update({
-            "status": f"HTTP_{exc.http_status}" if exc.http_status else exc.output_status,
-            "reason": exc.code, "message": str(exc), "http_status": exc.http_status,
-        })
-        _write_json(out_dir / "discovery.json", result)
-        return result, exc.exit_code
-    except Exception as exc:  # noqa: BLE001
-        result.update({"status": "ERROR", "reason": "INTERNAL_ERROR",
-                       "message": f"{type(exc).__name__}: {exc}"})
+    attempts: list[dict] = []
+    chosen = None
+    chosen_candidates: list[dict] = []
+    for idx, (host, path) in enumerate(endpoints):
+        url = _discovery_url(host, path, args.query)
+        attempt = {
+            "host": host, "endpoint": url, "status": "ERROR", "reason": None,
+            "http_status": None, "bytes": 0, "sha256": None,
+            "candidate_count": 0, "truncated": False,
+            "attempts": 0, "retry_count": 0,
+        }
+        fetched = None
+        try:
+            fetched = _fetch_with_hops(
+                url, search_policy, proxy,
+                args.retries if idx == 0 else 0,
+                allow_public_html_doctype=True,
+            )
+        except ApprovalRequired as exc:
+            attempt.update({
+                "status": "APPROVAL_REQUIRED", "reason": "HOST_NOT_APPROVED",
+                "approval_required_host": exc.host,
+                "approval_required_url": exc.url,
+            })
+        except BridgeError as exc:
+            attempt.update({
+                "status": f"HTTP_{exc.http_status}" if exc.http_status else exc.output_status,
+                "reason": exc.code, "message": str(exc),
+                "http_status": exc.http_status,
+            })
+        except Exception as exc:  # noqa: BLE001
+            attempt.update({"status": "ERROR", "reason": "INTERNAL_ERROR",
+                            "message": f"{type(exc).__name__}: {exc}"})
+        if fetched is not None:
+            body = fetched["raw_body"]
+            candidates = _parse_discovery_candidates(
+                body.decode("utf-8-sig", errors="replace"),
+                base_policy["allowed_roots"], limit,
+            )
+            attempt.update({
+                "status": "HIT" if candidates else "EMPTY",
+                "http_status": fetched["status_code"],
+                "bytes": len(body),
+                "sha256": sha256_bytes(body),
+                "candidate_count": len(candidates),
+                "truncated": bool(fetched["truncated"]),
+                "attempts": fetched["attempts"],
+                "retry_count": fetched["retry_count"],
+            })
+            if candidates and chosen is None:
+                chosen = fetched
+                chosen_candidates = candidates
+        attempts.append(attempt)
+        if chosen is not None:
+            break
+    result["search_attempts"] = attempts
+    primary = attempts[0]
+    result.update({
+        "http_status": primary.get("http_status"),
+        "response_bytes": primary.get("bytes") or 0,
+        "response_sha256": primary.get("sha256"),
+        "attempts": primary.get("attempts") or 0,
+        "retry_count": primary.get("retry_count") or 0,
+    })
+    if chosen is None:
+        saw_http = [a for a in attempts if a.get("http_status") is not None]
+        if saw_http:
+            result.update({
+                "status": "DISCOVERY_EMPTY",
+                "reason": "NO_CANDIDATES",
+                "message": "keyless discovery endpoints returned no candidate URLs",
+                "truncated": any(bool(a.get("truncated")) for a in saw_http),
+            })
+        else:
+            first = attempts[0]
+            result.update({
+                "status": first.get("status") or "ERROR",
+                "reason": first.get("reason") or "DISCOVERY_FAILED",
+                "message": first.get("message") or "",
+            })
         _write_json(out_dir / "discovery.json", result)
         return result, 3
-    raw_html = fetched["raw_body"].decode("utf-8-sig", errors="replace")
-    urls: list[str] = []
-    for m in re.finditer(r"""uddg=([^&"'<>\s]+)""", html.unescape(raw_html)):
-        candidate = unquote(m.group(1)).strip()
-        if candidate.startswith("https://") and candidate not in urls:
-            urls.append(candidate)
-    candidates = []
-    for idx, url in enumerate(urls[:limit], start=1):
-        try:
-            host = normalize_host(urlsplit(url).hostname or "")
-        except PolicyError:
-            continue
-        candidates.append({
-            "candidate_id": f"cand-{len(candidates) + 1:03d}",
-            "url": url,
-            "host": host,
-            "already_in_base_allowlist": host in base_policy["allowed_roots"],
-            "approved": False,
-        })
-    if fetched["truncated"]:
-        result.update({
-            "ok": False, "status": "PARTIAL", "reason": "MAX_RESPONSE_BYTES_EXCEEDED",
-            "truncated": True,
-        })
-    else:
-        result.update({"ok": True, "status": "HIT" if candidates else "NO_MATCH"})
     result.update({
-        "final_url": fetched["final_url"],
-        "http_status": fetched["status_code"],
-        "attempts": fetched["attempts"],
-        "retry_count": fetched["retry_count"],
-        "redirects": len(fetched["redirects"]),
-        "redirect_chain": fetched["redirects"],
-        "candidates": candidates,
-        "candidate_count": len(candidates),
-        "candidate_urls": [c["url"] for c in candidates],
+        "ok": not chosen["truncated"],
+        "status": "PARTIAL" if chosen["truncated"] else "HIT",
+        "reason": "MAX_RESPONSE_BYTES_EXCEEDED" if chosen["truncated"] else None,
+        "truncated": bool(chosen["truncated"]),
+        "final_url": chosen["final_url"],
+        "http_status": chosen["status_code"],
+        "response_bytes": len(chosen["raw_body"]),
+        "response_sha256": sha256_bytes(chosen["raw_body"]),
+        "attempts": chosen["attempts"],
+        "retry_count": chosen["retry_count"],
+        "redirects": len(chosen["redirects"]),
+        "redirect_chain": chosen["redirects"],
+        "search_host_used": urlsplit(chosen["original_url"]).hostname,
+        "candidates": chosen_candidates,
+        "candidate_count": len(chosen_candidates),
+        "candidate_urls": [c["url"] for c in chosen_candidates],
         "retrieved_at": utc_now(),
         "limitations": [
             "Discovery search index is not itself evidence; candidates must be approved and fetched.",
@@ -744,7 +837,7 @@ def cmd_discover(args: argparse.Namespace) -> tuple[dict, int]:
         ],
     })
     _write_json(out_dir / "discovery.json", result)
-    return result, (0 if result["ok"] else (3 if result["status"] != "PARTIAL" else 0))
+    return result, 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -759,6 +852,8 @@ def build_parser() -> argparse.ArgumentParser:
         if name == "fetch":
             p.add_argument("--url", required=True)
             p.add_argument("--allow-host", action="append", default=[])
+            p.add_argument("--approval-source", default="discovery_candidate",
+                           choices=("discovery_candidate", "operator_seeded"))
         else:
             p.add_argument("--query", required=True)
             p.add_argument("--limit", type=int, default=10)

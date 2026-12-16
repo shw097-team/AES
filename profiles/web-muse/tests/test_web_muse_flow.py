@@ -249,7 +249,7 @@ def test_approval_model_out_of_scope_stops_and_records(tmp_path, net):
 
 def test_redirect_host_requires_user_approval_then_resumes(tmp_path, net):
     net.set_route(
-        "html.duckduckgo.com", "/html/",
+        "lite.duckduckgo.com", "/lite/",
         headers={"Content-Type": "text/html; charset=utf-8"},
         body=(
             "<html><body>"
@@ -287,7 +287,7 @@ def test_redirect_host_requires_user_approval_then_resumes(tmp_path, net):
 
 def test_honest_blocked_and_never_complete_on_failed_coverage(tmp_path, net):
     net.set_route(
-        "html.duckduckgo.com", "/html/",
+        "lite.duckduckgo.com", "/lite/",
         headers={"Content-Type": "text/html; charset=utf-8"},
         body=(
             "<html><body>"
@@ -320,7 +320,7 @@ def test_honest_blocked_and_never_complete_on_failed_coverage(tmp_path, net):
 
 def test_reject_pending_marks_fetch_terminal_and_avoids_loop(tmp_path, net):
     net.set_route(
-        "html.duckduckgo.com", "/html/",
+        "lite.duckduckgo.com", "/lite/",
         headers={"Content-Type": "text/html; charset=utf-8"},
         body=(
             "<html><body>"
@@ -346,7 +346,7 @@ def test_reject_pending_marks_fetch_terminal_and_avoids_loop(tmp_path, net):
 
 
 def test_timeout_retry_receipts_in_service_flow(tmp_path, net):
-    net.proxy.delay_first_by_host["html.duckduckgo.com"] = [0.6]
+    net.proxy.delay_first_by_host["lite.duckduckgo.com"] = [0.6]
     net.proxy.delay_first_by_host["approved.example.test"] = [0.6]
     service = make_service(tmp_path, net, allowed_roots=["base.example.test"],
                            timeout_seconds=0.2, max_response_bytes=4096)

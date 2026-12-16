@@ -31,7 +31,7 @@ def run_aif_regression(tmp_path, net):
         '<a href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fdocs.example.test%2FCKRS-README.md&amp;rut=b">CKRS</a>'
         "</body></html>"
     )
-    net.set_route("html.duckduckgo.com", "/html/",
+    net.set_route("lite.duckduckgo.com", "/lite/",
                   headers={"Content-Type": "text/html; charset=utf-8"}, body=discovery_html)
     net.set_route("aif.example.test", "/2026-12-16/aif-comparison",
                   headers={"Content-Type": "text/markdown; charset=utf-8"}, body=AIF_BODY)
@@ -135,6 +135,9 @@ def test_aif_comparison_2026_12_16_regression_reproducible(tmp_path, net):
     assert len(run1["snapshot_hashes"]) == 2
     assert all(len(h) == 64 for h in run1["snapshot_hashes"])
     assert run1["decision_digest"] == run2["decision_digest"]
+    assert run1["decision_digest"] == (
+        "e9232b9832c7057df7663407846de0029a105b5d0d8c5b93318f72d09cf02a47"
+    )
     assert len(run1["decision_digest"]) == 64
     # Ledger core (statuses, families, digest) is reproducible even though local
     # task ids and wall-clock fields differ between runs.

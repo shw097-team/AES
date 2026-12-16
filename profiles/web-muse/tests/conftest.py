@@ -9,6 +9,7 @@ import pytest
 
 HERE = Path(__file__).resolve().parent
 PROFILE_DIR = HERE.parent
+DISCOVERY_FIXTURES = PROFILE_DIR / "fixtures" / "discovery-2026-12-16"
 if str(PROFILE_DIR) not in sys.path:
     sys.path.insert(0, str(PROFILE_DIR))
 if str(HERE) not in sys.path:
@@ -40,17 +41,18 @@ class NetBundle:
 
 
 def default_routes():
+    lite_body = (DISCOVERY_FIXTURES / "ddg-lite-public-doctype.html").read_text(encoding="utf-8")
+    challenge_body = (DISCOVERY_FIXTURES / "ddg-html-bot-challenge.html").read_text(encoding="utf-8")
     return {
-        ("html.duckduckgo.com", "/html/"): {
+        ("lite.duckduckgo.com", "/lite/"): {
             "status": 200,
+            "headers": {"Content-Type": "text/html; charset=UTF-8"},
+            "body": lite_body,
+        },
+        ("html.duckduckgo.com", "/html/"): {
+            "status": 202,
             "headers": {"Content-Type": "text/html; charset=utf-8"},
-            "body": (
-                "<html><body>"
-                '<a href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fapproved.example.test%2Fdoc.md&amp;rut=x">A</a>'
-                '<a href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fsecond.example.test%2Fnote.md&amp;rut=y">B</a>'
-                '<a href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fblocked.example.test%2Fsecret.md&amp;rut=z">C</a>'
-                "</body></html>"
-            ),
+            "body": challenge_body,
         },
         ("approved.example.test", "/doc.md"): {
             "status": 200,

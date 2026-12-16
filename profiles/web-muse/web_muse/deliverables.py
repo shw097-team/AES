@@ -286,6 +286,34 @@ def build_decision_digest(task: dict, sources_enriched: list[dict], result: dict
     ).hexdigest()
 
 
+def _discovery_ledger_state(discovery: dict, approvals: dict) -> dict:
+    """Honest discovery state: never report a seed as a discovery HIT."""
+    candidates = discovery.get("candidates") or []
+    status = discovery.get("status") or "NOT_RUN"
+    hit = bool(discovery.get("ok")) and status == "HIT" and bool(candidates)
+    seeds = sorted({
+        str(c.get("url"))
+        for c in approvals.get("candidate_approvals") or []
+        if isinstance(c, dict) and c.get("url") and c.get("operator_seeded")
+    })
+    if hit:
+        effective = "HIT"
+    elif seeds:
+        effective = "SEEDED"
+    elif status == "DISCOVERY_EMPTY":
+        effective = "EMPTY"
+    elif status == "NOT_RUN":
+        effective = "NOT_RUN"
+    else:
+        effective = "FAILED"
+    return {
+        "discovery_hit": hit,
+        "effective_state": effective,
+        "operator_seeded": bool(seeds),
+        "operator_seed_urls": seeds,
+    }
+
+
 def build_deliverables(
     task_dir: Path, task: dict, result: dict, sources_enriched: list[dict],
     fetch_records: list[dict], discovery: dict, approvals: dict,
@@ -296,6 +324,7 @@ def build_deliverables(
     sources_by_id = {s["source_id"]: s for s in sources_enriched}
     claim_rows = _claim_rows(result, sources_by_id)
     coverage_rows = _coverage_rows(result)
+    discovery_state = _discovery_ledger_state(discovery, approvals)
     gaps = _build_gaps(task, result, claim_rows, fetch_records, approvals, synthesis, coverage_rows)
 
     claim_table = _claim_table_markdown(claim_rows)
@@ -321,7 +350,7 @@ def build_deliverables(
         f"- generated_at: `{generated_at}`",
         f"- decision_digest: `{decision_digest}`",
         f"- brief: `brief.json`",
-        f"- discovery: `discovery.json` (query `{task.get('search_query')}`; candidates `{len(discovery.get('candidates') or [])}`)",
+        f"- discovery: `discovery.json` (query `{task.get('search_query')}`; candidates `{len(discovery.get('candidates') or [])}`; effective `{discovery_state['effective_state']}`; operator_seeded `{str(discovery_state['operator_seeded']).lower()}`)",
         f"- approvals: `approvals.json` (approved hosts `{', '.join(sorted((approvals.get('host_approvals') or {}).keys())) or 'none'}`)",
         f"- fetches: `{len(fetch_records)}` record(s)",
         f"- evidence result: `grading/evidence-result.json`",
@@ -386,12 +415,24 @@ def build_deliverables(
                 "primary_status": BASE_CORE_PRIMARY_STATUS,
             },
             "retrieval_label": BRIDGE_RETRIEVAL_LABEL,
+            "discovery_effective_state": discovery_state["effective_state"],
         },
         "decision_digest": decision_digest,
         "brief": json.loads((Path(task_dir) / "brief.json").read_text(encoding="utf-8")),
         "discovery": {
             "query": discovery.get("query"),
             "coverage_label": discovery.get("coverage_label"),
+            "status": discovery.get("status") or "NOT_RUN",
+            "effective_state": discovery_state["effective_state"],
+            "discovery_hit": discovery_state["discovery_hit"],
+            "operator_seeded": discovery_state["operator_seeded"],
+            "operator_seed_urls": discovery_state["operator_seed_urls"],
+            "search_host": discovery.get("search_host"),
+            "search_host_used": discovery.get("search_host_used"),
+            "http_status": discovery.get("http_status"),
+            "response_bytes": discovery.get("response_bytes"),
+            "response_sha256": discovery.get("response_sha256"),
+            "search_attempts": discovery.get("search_attempts") or [],
             "candidate_count": len(discovery.get("candidates") or []),
             "candidates": discovery.get("candidates") or [],
             "attempts": discovery.get("attempts"),

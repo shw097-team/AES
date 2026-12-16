@@ -53,12 +53,16 @@ def discover(task_dir: Path, query: str, policy_path: Path, retries: int,
 
 def fetch(task_dir: Path, fetch_id: str, url: str, policy_path: Path,
           approved_hosts: list[str], retries: int,
-          bridge_cli: Path = DEFAULT_BRIDGE_CLI) -> tuple[dict, dict, Path]:
+          bridge_cli: Path = DEFAULT_BRIDGE_CLI,
+          source: str = "discovery_candidate") -> tuple[dict, dict, Path]:
     snapshot_dir = Path(task_dir) / "snapshots" / fetch_id
     snapshot_dir.mkdir(parents=True, exist_ok=True)
+    if source not in ("discovery_candidate", "operator_seeded"):
+        source = "discovery_candidate"
     args = [
         "fetch", "--url", url, "--config", str(policy_path),
         "--out", str(snapshot_dir), "--retries", str(retries),
+        "--approval-source", source,
     ]
     for host in sorted(set(approved_hosts)):
         args.extend(["--allow-host", host])

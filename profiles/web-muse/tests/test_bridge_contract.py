@@ -14,6 +14,7 @@ from conftest import make_policy
 
 PROFILE_DIR = Path(__file__).resolve().parents[1]
 BRIDGE = PROFILE_DIR / "bridge" / "ckrs_bridge.py"
+DISCOVERY_FIXTURES = PROFILE_DIR / "fixtures" / "discovery-2026-12-16"
 
 
 def run_bridge(args: list[str], env: dict | None = None):
@@ -161,7 +162,7 @@ def test_redirect_rechecks_allowlist_and_pauses_for_approval(net, tmp_path):
 def test_timeout_retries_for_discovery_and_fetch(net, tmp_path):
     policy = make_policy(tmp_path / "policy.json", timeout_seconds=0.15, max_response_bytes=2048)
     net.proxy.delay_first_by_host["slow.example.test"] = [0.6]
-    net.proxy.delay_first_by_host["html.duckduckgo.com"] = [0.6]
+    net.proxy.delay_first_by_host["lite.duckduckgo.com"] = [0.6]
     proc, body = run_bridge(fetch_args(
         "https://slow.example.test/slow", policy, tmp_path / "slow",
         allow_hosts=["slow.example.test"], retries=1,
@@ -242,3 +243,66 @@ def test_proxy_credentials_only_used_for_connect(net, tmp_path, monkeypatch):
     assert "authorization" not in req["headers"]
     serialized = json.dumps(body, ensure_ascii=False)
     assert "bridgeuser" not in serialized and "bridgepass" not in serialized
+
+
+def test_discovery_empty_is_explicit_and_public_doctype_is_discovery_only(net, tmp_path):
+    policy = make_policy(tmp_path / "policy.json", allowed_roots=["base.example.test"])
+    challenge = (DISCOVERY_FIXTURES / "ddg-html-bot-challenge.html").read_text(encoding="utf-8")
+    net.set_route("lite.duckduckgo.com", "/lite/", status=200,
+                  headers={"Content-Type": "text/html; charset=utf-8"}, body=challenge)
+    disc_out = tmp_path / "empty-disc"
+    proc, body = run_bridge([
+        "discover", "--query", "MCP latest specification", "--config", str(policy),
+        "--out", str(disc_out), "--retries", "0", "--limit", "10",
+    ])
+    assert proc.returncode == 3, body
+    assert body["ok"] is False
+    assert body["status"] == "DISCOVERY_EMPTY"
+    assert body["reason"] == "NO_CANDIDATES"
+    assert body["search_host"] == "lite.duckduckgo.com"
+    assert body["http_status"] == 200
+    assert body["response_bytes"] > 0
+    assert len(body["response_sha256"]) == 64
+    assert [a["status"] for a in body["search_attempts"]] == ["EMPTY", "EMPTY"]
+    persisted = json.loads((disc_out / "discovery.json").read_text(encoding="utf-8"))
+    assert persisted["status"] == "DISCOVERY_EMPTY"
+    assert persisted["response_sha256"] == body["response_sha256"]
+
+    # Restore the real-shape PUBLIC-doctype result page: discovery accepts it.
+    lite_body = (DISCOVERY_FIXTURES / "ddg-lite-public-doctype.html").read_text(encoding="utf-8")
+    net.set_route("lite.duckduckgo.com", "/lite/", status=200,
+                  headers={"Content-Type": "text/html; charset=utf-8"}, body=lite_body)
+    proc2, body2 = run_bridge([
+        "discover", "--query", "MCP latest specification", "--config", str(policy),
+        "--out", str(tmp_path / "doctype-disc"), "--retries", "0", "--limit", "10",
+    ])
+    assert proc2.returncode == 0, body2
+    assert body2["status"] == "HIT"
+    assert body2["search_host_used"] == "lite.duckduckgo.com"
+    assert [c["host"] for c in body2["candidates"]] == [
+        "approved.example.test", "second.example.test", "blocked.example.test",
+    ]
+
+    # Evidence fetches stay strict: PUBLIC doctype is rejected for fetch.
+    net.set_route(
+        "approved.example.test", "/doc.md", status=200,
+        headers={"Content-Type": "text/html; charset=utf-8"},
+        body=lite_body,
+    )
+    proc3, body3 = run_bridge(fetch_args(
+        "https://approved.example.test/doc.md", policy, tmp_path / "public-fetch",
+        allow_hosts=["approved.example.test"], retries=0,
+    ))
+    assert proc3.returncode == 3, body3
+    assert body3["reason"] == "XML_DTD_OR_ENTITY_REJECTED"
+
+    # SYSTEM doctype remains rejected even for discovery.
+    net.set_route("lite.duckduckgo.com", "/lite/", status=200,
+                  headers={"Content-Type": "text/html; charset=utf-8"},
+                  body='<!DOCTYPE html SYSTEM "about:legacy-compat"><html><body>x</body></html>')
+    proc4, body4 = run_bridge([
+        "discover", "--query", "system doctype", "--config", str(policy),
+        "--out", str(tmp_path / "system-disc"), "--retries", "0", "--limit", "10",
+    ])
+    assert proc4.returncode != 0, body4
+    assert body4["search_attempts"][0]["reason"] == "XML_DTD_OR_ENTITY_REJECTED"

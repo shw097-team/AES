@@ -1,6 +1,10 @@
 # CKRS Web-Muse Profile（CKRS 網頁端 MUSE 專用版）
 
-版本：`0.2.1-web-muse.1`（base CKRS `0.2.1`；`PRIVATE_PROFILE_CANDIDATE`；formal release `NOT_AUTHORIZED`）
+版本：`0.2.1-web-muse.1`（base CKRS `0.2.1`；`OWNER_AUTHORIZED_AVAILABLE_PROFILE`；Owner 授權發布）
+
+此 profile 已由 Owner 授權升格為可用並發布，但仍是 **additive profile**：
+`profile_placement: ADDITIVE_PROFILE_NOT_PRIMARY`。原 CKRS v0.2.1 的主用位格與
+`main` 作為 CKRS canonical branch 的位置不變；本 profile 不取代核心 v0.2.1。
 
 此目錄是 CKRS repo 的**新增 profile 與呈現層**，不修改凍結的 `openspec/`、`cases/`、
 Oracle、gate 或 `plugin-dist/ckrs` 核心。治理仍直接呼叫 CKRS v0.2.1 CLI：
@@ -33,7 +37,9 @@ CrossReferenceLedger）。`web-muse` 另外提供：
   256 KiB、redirect 逐跳重查、來源站無憑證、TLS 端到端驗證、timeout 重試。
 - 覆蓋不足時由 CKRS `evidence-verify` 判 `LIMITED` 或 `BLOCKED`；web-only profile
   不會虛構 knowledge/memory 通道來得到 `COMPLETE`。
-- `formal_release` 永遠 `NOT_AUTHORIZED`（本 profile 不自我宣稱正式發布或 PASS）。
+- Owner 已授權 `web-muse` profile 升格為可用並發布；此為 additive profile release，
+  不取代原 CKRS v0.2.1 的主用位格，也不把 `TEST_ENV_ONLY` 本地證據冒充第三方認證或
+  J5 獨立資格。正式核心 v0.2.1 的 primary 狀態仍保持不變。
 
 ## 快速啟動
 

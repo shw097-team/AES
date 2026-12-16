@@ -13,7 +13,8 @@ from pathlib import Path
 
 from . import __version__
 from .util import (
-    BRIDGE_RETRIEVAL_LABEL, FORMAL_RELEASE, RELEASE_CLASS, STAGES,
+    BASE_CORE_PRIMARY_STATUS, BRIDGE_RETRIEVAL_LABEL, FORMAL_RELEASE,
+    PROFILE_PLACEMENT, RELEASE_CLASS, STAGES,
     WebMuseError, canonical_sha256, read_json, safe_task_dir, sha256_bytes,
     sha256_file, utc_now, write_json_atomic,
 )
@@ -219,6 +220,8 @@ def _grading_stage(task_dir: Path) -> tuple[bool, dict, str | None]:
         "families": families,
         "decision_digest": (run_meta or {}).get("decision_digest"),
         "formal_release": FORMAL_RELEASE,
+        "profile_placement": PROFILE_PLACEMENT,
+        "base_core_primary_status": BASE_CORE_PRIMARY_STATUS,
     }
     error = None if fresh else "STALE_GRADING: evidence inputs changed after grading"
     return bool(fresh), detail, error
@@ -352,6 +355,11 @@ def derive_state(task_dir: Path, task: dict | None = None) -> dict:
         "core_version": "0.2.1",
         "formal_release": FORMAL_RELEASE,
         "release_class": RELEASE_CLASS,
+        "profile_placement": PROFILE_PLACEMENT,
+        "base_core": {
+            "version": "0.2.1",
+            "primary_status": BASE_CORE_PRIMARY_STATUS,
+        },
         "retrieval_label": BRIDGE_RETRIEVAL_LABEL,
         "created_at": task.get("created_at"),
         "question": task.get("question"),

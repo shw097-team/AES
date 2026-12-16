@@ -133,7 +133,9 @@ def test_full_flow_grading_delivery_and_receipt_provenance(tmp_path, net):
     conclusion = (deliv / "conclusion.md").read_text(encoding="utf-8")
     assert "**LIMITED**" in conclusion
     assert "BRIDGE_RETRIEVAL_NOT_CKRS_U1" in conclusion
-    assert "NOT_AUTHORIZED" in conclusion
+    assert "OWNER_AUTHORIZED_PROFILE_RELEASE" in conclusion
+    assert "ADDITIVE_PROFILE_NOT_PRIMARY" in conclusion
+    assert "PRIMARY_UNCHANGED" in conclusion
     assert "file:snapshots/fetch-001/" in conclusion
     table = (deliv / "claim-grades-table.md").read_text(encoding="utf-8")
     assert "C1" in table and "C2" in table and "C3" in table
@@ -153,14 +155,18 @@ def test_full_flow_grading_delivery_and_receipt_provenance(tmp_path, net):
     ledger = json.loads((deliv / "coverage-ledger.json").read_text(encoding="utf-8"))
     assert ledger["kind"] == "WebMuseCoverageLedger"
     assert ledger["status"]["research_status"] == "LIMITED"
-    assert ledger["status"]["formal_release"] == "NOT_AUTHORIZED"
+    assert ledger["status"]["formal_release"] == "OWNER_AUTHORIZED_PROFILE_RELEASE"
+    assert ledger["status"]["profile_placement"] == "ADDITIVE_PROFILE_NOT_PRIMARY"
+    assert ledger["status"]["base_core"]["primary_status"] == "PRIMARY_UNCHANGED"
     assert ledger["status"]["retrieval_label"] == "BRIDGE_RETRIEVAL_NOT_CKRS_U1"
     assert ledger["decision_digest"] == grading["decision_digest"]
     assert ledger["claim_grades"][0]["support_refs"][0]["source_digest"] == hashlib.sha256(
         Path(tdir / ledger["claim_grades"][0]["support_refs"][0]["locator"][5:].rsplit(":", 1)[0]).read_bytes()
     ).hexdigest()
     manifest = json.loads((deliv / "delivery-manifest.json").read_text(encoding="utf-8"))
-    assert manifest["formal_release"] == "NOT_AUTHORIZED"
+    assert manifest["formal_release"] == "OWNER_AUTHORIZED_PROFILE_RELEASE"
+    assert manifest["profile_placement"] == "ADDITIVE_PROFILE_NOT_PRIMARY"
+    assert manifest["base_core"]["primary_status"] == "PRIMARY_UNCHANGED"
     assert manifest["research_status"] == "LIMITED"
     assert len(manifest["files"]) == 5
     with zipfile.ZipFile(deliv / "ckrs-web-muse-bundle.zip") as zf:

@@ -56,14 +56,21 @@ def test_http_ui_and_full_background_flow(tmp_path, net):
         for state in ("brief", "discovery", "approval", "fetch", "grading", "delivery"):
             assert f'data-stage="{state}"' in html
         assert "BRIDGE_RETRIEVAL_NOT_CKRS_U1" in html
-        assert "NOT_AUTHORIZED" in html
+        assert "OWNER_AUTHORIZED" in html
+        assert "CKRS v0.2.1 primary unchanged" in html
         status, raw, headers = request(base, "/static/app.js")
         assert status == 200 and "state-machine" in raw.decode("utf-8")
         status, raw, _ = request(base, "/api/profile")
         assert status == 200
         prof = json.loads(raw)
         assert prof["runtime"]["profile_id"] == "web-muse"
-        assert prof["runtime"]["formal_release"] == "NOT_AUTHORIZED"
+        assert prof["profile"]["status"] == "OWNER_AUTHORIZED_AVAILABLE_PROFILE"
+        assert prof["profile"]["profile_placement"] == "ADDITIVE_PROFILE_NOT_PRIMARY"
+        assert prof["profile"]["base_core_primary_status"] == "PRIMARY_UNCHANGED"
+        assert prof["runtime"]["formal_release"] == "OWNER_AUTHORIZED_PROFILE_RELEASE"
+        assert prof["runtime"]["profile_placement"] == "ADDITIVE_PROFILE_NOT_PRIMARY"
+        assert prof["runtime"]["base_core_version"] == "0.2.1"
+        assert prof["runtime"]["base_core_primary_status"] == "PRIMARY_UNCHANGED"
         assert len(prof["states"]) == 6
 
         status, raw, _ = request(base, "/api/tasks", "POST", {

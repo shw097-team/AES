@@ -9,7 +9,8 @@ from pathlib import Path
 
 from . import __version__, CORE_VERSION, PROFILE_ID
 from .util import (
-    BRIDGE_RETRIEVAL_LABEL, FORMAL_RELEASE, RELEASE_CLASS,
+    BASE_CORE_PRIMARY_STATUS, BRIDGE_RETRIEVAL_LABEL, FORMAL_RELEASE,
+    PROFILE_PLACEMENT, RELEASE_CLASS,
     atomic_write_bytes, canonical_json, md_escape_cell, sha256_file,
     write_json_atomic, write_text_atomic,
 )
@@ -306,7 +307,9 @@ def build_deliverables(
         gaps_md_lines.append("- （目前無由分級規則推導的未解缺口）")
     gaps_md_lines += [
         "",
-        f"- Formal release: `{FORMAL_RELEASE}`（本 profile 為本地私人 profile 候選，不自宣正式 PASS）。",
+        f"- Profile release: `{FORMAL_RELEASE}`（Owner 授權可用之 additive profile）。",
+        f"- Placement: `{PROFILE_PLACEMENT}`；原 CKRS v{CORE_VERSION} 主用位格 `{BASE_CORE_PRIMARY_STATUS}`。",
+        "- Evidence basis: `TEST_ENV_ONLY`（不冒充第三方認證或 J5 獨立資格）。",
         f"- Retrieval label: `{BRIDGE_RETRIEVAL_LABEL}`（bridge 檢索不冒充 CKRS U1 HIT）。",
         "",
     ]
@@ -322,7 +325,8 @@ def build_deliverables(
         f"- approvals: `approvals.json` (approved hosts `{', '.join(sorted((approvals.get('host_approvals') or {}).keys())) or 'none'}`)",
         f"- fetches: `{len(fetch_records)}` record(s)",
         f"- evidence result: `grading/evidence-result.json`",
-        f"- formal_release: `{FORMAL_RELEASE}`",
+        f"- profile_release: `{FORMAL_RELEASE}`",
+        f"- placement: `{PROFILE_PLACEMENT}` (base CKRS v{CORE_VERSION} primary `{BASE_CORE_PRIMARY_STATUS}`)",
     ]
     conclusion_md = "\n".join([
         f"# CKRS Web-Muse 研究交付 — {md_escape_cell(task.get('question'))}",
@@ -333,7 +337,9 @@ def build_deliverables(
         f"- **Overall status (CKRS evidence-verify)**: **{result.get('research_status')}**",
         f"- **Status reason**: `{result.get('status_reason')}`",
         f"- **Retrieval label**: `{BRIDGE_RETRIEVAL_LABEL}`（bridge 檢索，不是 CKRS U1 HIT）",
-        f"- **Formal release**: `{FORMAL_RELEASE}`（`{RELEASE_CLASS}`；本交付不自我宣稱正式資格）",
+        f"- **Profile release**: `{FORMAL_RELEASE}`（`{RELEASE_CLASS}`；Owner 授權可用之 additive profile）",
+        f"- **Placement**: `{PROFILE_PLACEMENT}`；原 CKRS v{CORE_VERSION} 主用位格 `{BASE_CORE_PRIMARY_STATUS}`",
+        "- **Evidence basis**: `TEST_ENV_ONLY`（不冒充第三方認證或 J5 獨立資格）",
         "",
         "## 結論",
         "",
@@ -374,6 +380,11 @@ def build_deliverables(
             "status_reason": result.get("status_reason"),
             "formal_release": FORMAL_RELEASE,
             "release_class": RELEASE_CLASS,
+            "profile_placement": PROFILE_PLACEMENT,
+            "base_core": {
+                "version": CORE_VERSION,
+                "primary_status": BASE_CORE_PRIMARY_STATUS,
+            },
             "retrieval_label": BRIDGE_RETRIEVAL_LABEL,
         },
         "decision_digest": decision_digest,
@@ -430,6 +441,12 @@ def build_deliverables(
         "core_version": CORE_VERSION,
         "release_class": RELEASE_CLASS,
         "formal_release": FORMAL_RELEASE,
+        "profile_placement": PROFILE_PLACEMENT,
+        "base_core": {
+            "version": CORE_VERSION,
+            "primary_status": BASE_CORE_PRIMARY_STATUS,
+        },
+        "evidence_basis": "TEST_ENV_ONLY",
         "research_status": result.get("research_status"),
         "status_reason": result.get("status_reason"),
         "decision_digest": decision_digest,

@@ -94,7 +94,10 @@ def run_aif_regression(tmp_path, net):
         assert grading["families"][fam]["outcome"] == outcome
     ledger = json.loads((tdir / "deliverables" / "coverage-ledger.json").read_text(encoding="utf-8"))
     assert ledger["status"]["retrieval_label"] == "BRIDGE_RETRIEVAL_NOT_CKRS_U1"
-    assert ledger["status"]["formal_release"] == "NOT_AUTHORIZED"
+    assert ledger["status"]["formal_release"] == "OWNER_AUTHORIZED_PROFILE_RELEASE"
+    assert ledger["status"]["profile_placement"] == "ADDITIVE_PROFILE_NOT_PRIMARY"
+    assert ledger["status"]["base_core"]["version"] == "0.2.1"
+    assert ledger["status"]["base_core"]["primary_status"] == "PRIMARY_UNCHANGED"
     assert ledger["claim_grades"][0]["grade_bucket"] == "VERIFIED"
     assert ledger["claim_grades"][1]["grade_bucket"] == "INSUFFICIENT"
     assert ledger["claim_grades"][2]["grade_bucket"] == "UNVERIFIED"

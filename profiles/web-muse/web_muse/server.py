@@ -10,7 +10,8 @@ from urllib.parse import unquote, urlsplit
 
 from . import CORE_VERSION, PROFILE_ID, __version__
 from .util import (
-    BRIDGE_RETRIEVAL_LABEL, FORMAL_RELEASE, RELEASE_CLASS, STAGES,
+    BASE_CORE_PRIMARY_STATUS, BRIDGE_RETRIEVAL_LABEL, FORMAL_RELEASE,
+    PROFILE_PLACEMENT, RELEASE_CLASS, STAGES,
     WebMuseError, read_json,
 )
 
@@ -101,6 +102,9 @@ class WebMuseHandler(BaseHTTPRequestHandler):
                         "profile_id": PROFILE_ID, "profile_version": __version__,
                         "core_version": CORE_VERSION,
                         "formal_release": FORMAL_RELEASE,
+                        "profile_placement": PROFILE_PLACEMENT,
+                        "base_core_version": CORE_VERSION,
+                        "base_core_primary_status": BASE_CORE_PRIMARY_STATUS,
                         "retrieval_label": BRIDGE_RETRIEVAL_LABEL,
                         "release_class": RELEASE_CLASS,
                     },
@@ -201,6 +205,9 @@ def serve(service, host: str = "127.0.0.1", port: int = 8765) -> None:
         "ok": True, "serving": f"http://{addr[0]}:{addr[1]}",
         "profile": PROFILE_ID, "profile_version": __version__,
         "formal_release": FORMAL_RELEASE,
+        "profile_placement": PROFILE_PLACEMENT,
+        "base_core_version": CORE_VERSION,
+        "base_core_primary_status": BASE_CORE_PRIMARY_STATUS,
         "retrieval_label": BRIDGE_RETRIEVAL_LABEL,
     }, ensure_ascii=False), flush=True)
     try:

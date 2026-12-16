@@ -20,9 +20,6 @@ from ckrs_runtime.core import (
 from ckrs_runtime.core import is_reparse_point
 
 
-PRODUCT_ROOT = Path(__file__).resolve().parents[5]
-
-
 class JsonParser(argparse.ArgumentParser):
     def error(self, message):
         raise CliError("BAD_ARGUMENTS", message, 2)

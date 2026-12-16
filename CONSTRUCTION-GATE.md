@@ -1,5 +1,9 @@
 # CONSTRUCTION GATE — READY（公開投影）
 
+> **Historical only (read-only).** This is the retained AMBP r2 construction
+> gate (C01–C10 historical APPLIED). It is not the current product runbook or
+> current acceptance state; see `STATUS.md` and `plugin-dist/ckrs/`.
+
 公開 Bundle digest：`71e293e821c5b1a0`；正式 formal root 只在私有 AMBP，不在此 Repo。
 
 | 欄位 | 值 |

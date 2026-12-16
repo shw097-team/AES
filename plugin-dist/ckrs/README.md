@@ -1,16 +1,28 @@
-# CKRS private plugin (v0.2.0 convergence candidate)
+# CKRS private plugin (v0.2.1 final-closure candidate)
 
 `ckrs` is the single private Codex plugin for the Composable Knowledge & Research Stack.
 It contains three own Skills (`research`, `knowledge-search`,
 `technical-investigation`) and a Python CLI at `scripts/ckrs.py`.
 
 The plugin is independent of PA-ASES at runtime. It uses the Native Codex host and
-Python standard library, with optional external tools listed in
-`config/ckrs/dependencies.json`. Missing or unverified tools are never reported
+Python standard library, with optional external tools listed in the single
+plugin-root `dependencies.json`; runtime policy/registry/config files are
+bundled under `config/ckrs/` inside this plugin root. Missing or unverified tools are never reported
 as used. Acceptance is not inferred from this file or from source presence: it
 is recorded by receipts bound to the frozen product subject outside the product
 tree. Formal release authority remains outside the Maker. Read `capabilities`
 for configured runtime status.
+
+## Plugin-only self-sufficiency (v0.2.1)
+
+The installed plugin resolves every runtime policy/registry/config from its own
+root (`config/ckrs/`, `dependencies.json`, `skills/`), never from a development
+repository sibling. `python <plugin-root>/scripts/ckrs.py specialists` and
+`web-fetch` work after copying only `plugin-dist/ckrs` to an unrelated folder;
+`tests/integration/test_plugin_self_sufficiency.py` is the regression gate.
+Native subagent/RLM/background flows use the host's real native tools per the
+research SKILL (`native-plan` prepares read-only lane prompts only); when the
+host lacks them the result is `HOLD`, never a fabricated receipt.
 
 ## Local entry
 

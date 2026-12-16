@@ -15,13 +15,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from ckrs_runtime.core import (
-    CliError, SCHEMA_VERSION, canonical_bytes, read_file_checked, read_json,
-    sha256_bytes, utc_now, write_json_atomic,
+    CliError, PLUGIN_ROOT, SCHEMA_VERSION, canonical_bytes, read_file_checked,
+    read_json, resolve_product_root, sha256_bytes, utc_now, write_json_atomic,
 )
 
 
-PRODUCT_ROOT = Path(__file__).resolve().parents[6]
-CLI = PRODUCT_ROOT / "plugin-dist" / "ckrs" / "scripts" / "ckrs.py"
+PRODUCT_ROOT = resolve_product_root()
+CLI = PLUGIN_ROOT / "scripts" / "ckrs.py"
 DEFAULT_DATASET = PRODUCT_ROOT / "evaluation" / "benchmark" / "dataset.json"
 OUTCOMES = {
     "HIT", "NO_MATCH", "UNAVAILABLE", "NOT_CONFIGURED", "ACCESS_DENIED",
@@ -1308,7 +1308,75 @@ def _score_real_research(task: dict, outcome: dict) -> dict:
     }
 
 
-def _validate_research_benchmark_receipt(path: Path) -> dict:
+def _host_rollout_evidence(path: Path) -> dict:
+    raw, _, _ = read_file_checked(path, max_bytes=64 * 1024 * 1024)
+    events = []
+    for line in raw.decode("utf-8", errors="replace").splitlines():
+        if line.strip():
+            events.append(json.loads(line))
+    if len(events) < 4 or events[0].get("type") != "session_meta":
+        raise ValueError("host session_meta missing")
+    meta = events[0].get("payload") or {}
+    if not meta.get("id") or not meta.get("cli_version") or not meta.get("timestamp"):
+        raise ValueError("host session_meta fields missing")
+    calls, results = {}, {}
+    assistant = []
+    total_tokens = None
+    for event in events:
+        if event.get("type") != "response_item":
+            continue
+        payload = event.get("payload") or {}
+        typ = payload.get("type")
+        if typ in ("function_call", "custom_tool_call"):
+            cid = str(payload.get("call_id") or "")
+            if not cid:
+                raise ValueError("tool call without call_id")
+            if typ == "function_call":
+                try:
+                    arg = json.loads(payload.get("arguments") or "{}")
+                except Exception:
+                    arg = {}
+                cmd = arg.get("cmd") if isinstance(arg, dict) and isinstance(arg.get("cmd"), str) else str(payload.get("arguments") or "")
+            else:
+                cmd = str(payload.get("input") or "")
+            calls[cid] = {"command": cmd, "name": payload.get("name")}
+        elif typ in ("function_call_output", "custom_tool_call_output"):
+            cid = str(payload.get("call_id") or "")
+            out = str(payload.get("output") or "")
+            m = re.search(r"(?:Process exited with code|Exit code:)\s*(-?\d+)", out)
+            results[cid] = {"output": out, "exit_code": int(m.group(1)) if m else None}
+        elif typ == "message" and payload.get("role") == "assistant":
+            for part in payload.get("content") or []:
+                if isinstance(part, dict) and part.get("text"):
+                    assistant.append(str(part["text"]))
+    if not calls or any(cid not in results for cid in calls):
+        raise ValueError("host tool call/result events missing")
+    tools = [{**calls[cid], **results[cid]} for cid in calls]
+    for event in events:
+        payload = event.get("payload") or {}
+        if event.get("type") == "event_msg" and payload.get("type") == "token_count":
+            usage = (payload.get("info") or {}).get("total_token_usage") or {}
+            if usage.get("total_tokens"):
+                total_tokens = int(usage["total_tokens"])
+    if not total_tokens:
+        raise ValueError("host rollout token_count missing")
+    return {"tools": tools, "assistant_texts": assistant,
+            "total_tokens": total_tokens,
+            "model_provider": str(meta.get("model_provider") or ""),
+            "session_id": str(meta.get("id"))}
+
+
+_CKRS_BENCH_SUBCOMMANDS = {
+    "brief", "search", "native-plan", "research-start", "vault-write",
+    "vault-read", "vault-revise", "evidence-verify", "evidence-challenge",
+    "specialists", "specialist-repo", "specialist-papers",
+    "specialist-api-version", "specialist-paper-fulltext", "parse",
+    "parse-mature",
+}
+
+
+def _validate_research_benchmark_receipt(path: Path,
+                                         subject_root: Path | None = None) -> dict:
     raw, resolved, _ = read_file_checked(path, max_bytes=16 * 1024 * 1024)
     r = json.loads(raw.decode("utf-8-sig"))
     errors = []
@@ -1316,10 +1384,10 @@ def _validate_research_benchmark_receipt(path: Path) -> dict:
         errors.append("KIND_INVALID")
     if r.get("host") != "Work/Codex":
         errors.append("HOST_INVALID")
-    subject = _product_tree_digest(PRODUCT_ROOT)
+    subject = _product_tree_digest(subject_root or PRODUCT_ROOT)
     if r.get("subject_digest") != subject:
         errors.append("SUBJECT_MISMATCH")
-    version = json.loads((PRODUCT_ROOT / "plugin-dist/ckrs/plugin.json").read_text(
+    version = json.loads((PLUGIN_ROOT / "plugin.json").read_text(
         encoding="utf-8"))["version"]
     if r.get("version") != version:
         errors.append("VERSION_MISMATCH")
@@ -1374,6 +1442,30 @@ def _validate_research_benchmark_receipt(path: Path) -> dict:
             tf = Path(str(o.get("trace_file") or ""))
             if not tf.is_file() or sha256_bytes(tf.read_bytes()) != o.get("trace_sha256"):
                 errors.append(f"TRACE_MISSING_OR_TAMPERED:{method_name}:{tid}")
+            else:
+                try:
+                    rollout = _host_rollout_evidence(tf)
+                except Exception:  # noqa: BLE001
+                    errors.append(f"HOST_ROLLOUT_INVALID:{method_name}:{tid}")
+                    rollout = None
+                if rollout is not None:
+                    if int(rollout["total_tokens"]) != int(usage.get("total_tokens") or 0):
+                        errors.append(f"TOKEN_USAGE_ROLLOUT_MISMATCH:{method_name}:{tid}")
+                    if str(o.get("actual_output") or "").strip() not in "\n".join(
+                            rollout["assistant_texts"]):
+                        errors.append(f"ACTUAL_OUTPUT_NOT_FROM_HOST_ROLLOUT:{method_name}:{tid}")
+                    if rollout["model_provider"] and rollout["model_provider"] != str(model):
+                        errors.append(f"MODEL_ROLLOUT_MISMATCH:{method_name}:{tid}")
+                    if method_name == "ckrs_evidence":
+                        cli_ok = False
+                        for tool in rollout["tools"]:
+                            cmd = str(tool.get("command") or "")
+                            if (tool.get("exit_code") == 0
+                                    and "ckrs.py" in cmd
+                                    and any(sub in cmd for sub in _CKRS_BENCH_SUBCOMMANDS)):
+                                cli_ok = True
+                        if not cli_ok:
+                            errors.append(f"CKRS_TREATMENT_CLI_NOT_EXECUTED:{method_name}:{tid}")
             pf = Path(str(o.get("prompt_file") or ""))
             if not pf.is_file() or sha256_bytes(pf.read_bytes()) != o.get("prompt_sha256"):
                 errors.append(f"PROMPT_MISSING_OR_TAMPERED:{method_name}:{tid}")
@@ -1432,17 +1524,21 @@ def cmd_quality_eval(args: list[str], ctx: dict) -> dict:
     del ctx
     p = JsonParser(prog="ckrs quality-eval", add_help=False)
     p.add_argument("--dataset", type=Path, default=DEFAULT_DATASET)
+    p.add_argument("--subject-root", type=Path, default=PRODUCT_ROOT)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--research-receipt", type=Path)
     ns = p.parse_args(args)
     if ns.research_receipt is not None:
-        res = _validate_research_benchmark_receipt(ns.research_receipt)
+        res = _validate_research_benchmark_receipt(
+            ns.research_receipt, ns.subject_root)
         ns.out.mkdir(parents=True, exist_ok=True)
         write_json_atomic(ns.out / "quality-result.json", res)
         return {"ok": True, "result": res}
-    if not ns.dataset.is_file():
+    if ns.dataset is None or not ns.dataset.is_file():
         res = {"schema_version": SCHEMA_VERSION, "kind": "QualityEvaluation",
-               "status": "NO_CONCLUSION", "reason": "DATASET_MISSING"}
+               "status": "NO_CONCLUSION",
+               "reason": "DATASET_REQUIRED" if ns.dataset is None else "DATASET_MISSING"}
+        ns.out.mkdir(parents=True, exist_ok=True)
         write_json_atomic(ns.out / "quality-result.json", res)
         return {"ok": True, "result": res}
     dataset = _load_json(ns.dataset)
@@ -1455,7 +1551,10 @@ def cmd_quality_eval(args: list[str], ctx: dict) -> dict:
                "task_count": len(tasks), "oracle_present": oracle_present}
         write_json_atomic(ns.out / "quality-result.json", res)
         return {"ok": True, "result": res}
-    source_root = PRODUCT_ROOT / "evaluation/benchmark/sources"
+    bench_root = ns.dataset.resolve().parent
+    source_root = bench_root / "sources"
+    program_root = (bench_root.parents[1]
+                    if len(bench_root.parents) >= 2 else bench_root)
     resources = {
         "processes_per_run": 1, "steps_cap": 1,
         "timeout_seconds": 20, "token_budget": 20000,
@@ -1483,9 +1582,9 @@ def cmd_quality_eval(args: list[str], ctx: dict) -> dict:
                 prog = task.get("experiment_program")
                 if isinstance(prog, dict):
                     rel = Path(str(prog.get("path") or ""))
-                    src = (PRODUCT_ROOT / rel).resolve()
+                    src = (program_root / rel).resolve()
                     try:
-                        src.relative_to(PRODUCT_ROOT.resolve())
+                        src.relative_to(program_root.resolve())
                     except ValueError as exc:
                         raise CliError(
                             "BENCHMARK_PROGRAM_OUTSIDE_PRODUCT",
@@ -1561,7 +1660,7 @@ def cmd_quality_eval(args: list[str], ctx: dict) -> dict:
                          str(source_root)]
             proc = subprocess.run(
                 argv,
-                env=env, cwd=str(PRODUCT_ROOT), capture_output=True, text=True,
+                env=env, cwd=str(program_root), capture_output=True, text=True,
                 encoding="utf-8", errors="replace", timeout=20, check=False)
             if proc.returncode != 0:
                 payload = {"error": proc.stdout[-500:] + proc.stderr[-500:]}

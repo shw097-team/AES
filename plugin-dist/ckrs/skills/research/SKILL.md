@@ -87,3 +87,47 @@ explicit reconciliation and does not resend completed tasks.
 `observed` from executed experiment stdout; raw exit/stdout/stderr hashes are
 retained. `specialist-deep` returns `COMPLETE` only when all three U1 branches
 are HIT; `LIMITED` is never a complete positive PASS.
+
+## Native host-subagent / RLM / background branch (v0.2.1)
+
+When the current first-layer Codex host actually exposes native subagent or
+session tools (for example `spawn_agent` / `wait_agent` / `send_input` /
+`close_agent`, or the host's equivalent native spawn/merge/session controls),
+use them directly from this research main flow. A Python worker or sleep marker
+is never a substitute for host-native evidence. If the current host has no such
+tools, report `HOST_UNVERIFIED` / `HOLD`; do not fabricate a receipt.
+
+1. **Prepare read-only lanes (executable helper, no scheduler):**
+   ```powershell
+   python <plugin-root>/scripts/ckrs.py native-plan --kind fanout --shape HYPOTHESIS_SPLIT --question "<question>" --lanes 2 --out <plan-dir>
+   ```
+   This writes lane prompts and `native-plan.json`; it intentionally does not
+   spawn anything. Use `--kind rlm` with `--max-depth 2` for recursive shards,
+   or `--kind background` for a long-running native task.
+2. **Spawn with the host's native tool:** call the host native spawn tool once
+   per lane using the generated prompt. Keep scopes disjoint and read-only,
+   record the returned agent/session IDs, and have workers return candidate
+   findings, locators, markers and limitations. Never claim `exec_command` or a
+   Python subprocess is a native subagent.
+3. **RLM recursion:** spawn initial shard children from corpus selections; only
+   after reading their actual results, ask the host to spawn the next-level
+   child (depth 2+) with a subquestion derived from those results and the
+   original corpus. Main synthesizes the final answer from actual child output;
+   never put the answer or oracle in a prompt. Seal per-child host session
+   rollout paths, hashes and token usage, then validate with
+   `python <plugin-root>/scripts/ckrs.py rlm --corpus <dir> --query "<q>" --native-receipt <NativeRLMReceipt.json> --token-cap <cap>`.
+   The `rlm` CLI is a validator of real host evidence, not a substitute for
+   calling the host's native tools.
+4. **Fanout merge and cancellation:** wait for the native lanes, merge
+   candidates yourself as the single canonical writer, and record disputes
+   (`RESEARCH_DISPUTE_OPEN`) without majority voting. For cancellation or
+   budget exhaustion, call the host native `close_agent`/cancel tool, keep the
+   real host result, and stop further lane effects.
+5. **Background, interruption and resume:** start a long-running task in a
+   native host session/subagent; continue other work while it runs. Use host
+   `close_agent`/interrupt, read back real artifacts/inflight state, reconcile
+   an unknown effect before retry (`NOT_APPLIED` only when the artifact is
+   absent), resume with the host native resume/`send_input` tool, and preserve
+   the remaining budget. `research-start` / `research-cancel` remain explicitly
+   labelled `native_background=false` local fallbacks and cannot satisfy a
+   Native background positive.

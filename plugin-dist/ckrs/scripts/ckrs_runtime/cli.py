@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 from . import builtin
-from .core import CliError
+from .core import CliError, resolve_product_root
 from .extension_api import ExtensionRegistry
 
 
@@ -19,7 +19,7 @@ def main(argv: list[str] | None = None) -> int:
     raw_argv = list(sys.argv[1:] if argv is None else argv)
     argv_clean = [a for a in raw_argv if a != "--json"]
     plugin_root = Path(__file__).resolve().parents[2]
-    product_root = plugin_root.parents[1]
+    product_root = resolve_product_root()
     registry = ExtensionRegistry(plugin_root, product_root)
     context = {
         "plugin_root": plugin_root,

@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "model_fingerprint": "ckrs-charvec-tfidf-v1",
+  "engine_label": "local_hybrid_bm25_charvector_rerank",
+  "bm25": {
+    "k1": 1.5,
+    "b": 0.75
+  },
+  "weights": {
+    "bm25": 0.55,
+    "vector": 0.35,
+    "rerank": 0.10
+  },
+  "synonyms": {
+    "斷電後續跑": ["recovery", "resume", "checkpoint", "power loss"],
+    "續跑": ["resume", "recovery"],
+    "檢查點": ["checkpoint"],
+    "交易日誌": ["journal", "write-ahead log", "wal"],
+    "持久化": ["durability", "persistent", "fsync"]
+  },
+  "notes": [
+    "This is CKRS local hybrid retrieval (BM25 + character-vector cosine + deterministic rerank + explicit synonym expansion).",
+    "QMD is not installed; this engine must never be labeled QMD_HYBRID."
+  ]
+}

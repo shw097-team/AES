@@ -14,19 +14,17 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from ckrs_runtime.core import (
-    CliError, SCHEMA_VERSION, read_file_checked, sha256_bytes, utc_now,
-    write_json_atomic,
+    CliError, PLUGIN_ROOT, SCHEMA_VERSION, bundled_config_path,
+    read_file_checked, sha256_bytes, utc_now, write_json_atomic,
 )
 
 
-PRODUCT_ROOT = Path(__file__).resolve().parents[6]
 SPEC_DIR = Path(__file__).resolve().parent
-REGISTRY_PATH = (PRODUCT_ROOT / "config" / "ckrs" / "research" /
-                 "specialists" / "registry.json")
-POLICY_PATH = (PRODUCT_ROOT / "config" / "ckrs" / "research" /
-               "specialists" / "u1-specialists-policy.json")
-CONNECTORS = (PRODUCT_ROOT / "plugin-dist" / "ckrs" / "skills" /
-              "knowledge-search" / "references" / "connectors" / "ckrs_module.py")
+REGISTRY_PATH = bundled_config_path("research", "specialists", "registry.json")
+POLICY_PATH = bundled_config_path(
+    "research", "specialists", "u1-specialists-policy.json")
+CONNECTORS = (PLUGIN_ROOT / "skills" / "knowledge-search" / "references" /
+              "connectors" / "ckrs_module.py")
 ATOM = "{http://www.w3.org/2005/Atom}"
 
 

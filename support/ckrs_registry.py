@@ -1,13 +1,10 @@
 #!/usr/bin/env python3
-"""CKRS project TaskRef registry template.
+"""Historical CKRS AMBP r2 TaskRef registry template (read-only history).
 
-Native ``pa_ases execute`` sets ``TaskContext.product_root`` to the PA-ASES
-source tree (a known defect for this host). This registry binds the real CKRS
-product checkout from ``CKRS_PRODUCT_ROOT`` instead.
-
-The C01–C10 callables are fail-closed placeholders. The product Mission must
-implement them in the product checkout; until then a task returns FAILED and
-must never be reported as APPLIED.
+C01-C10 were completed in the earlier construction mission. This helper is
+retained only so historical AMBP evidence remains inspectable; it is not the
+current product entry and never creates new effects. Current product entry is
+``STATUS.md`` and ``plugin-dist/ckrs/`` (v0.2.1 candidate).
 """
 
 from __future__ import annotations
@@ -26,15 +23,15 @@ def _product_root() -> Path:
     return root
 
 
-def _not_implemented(task: str):
+def _historical_only(task: str):
     def run(row):
         raise RuntimeError(
-            f"{task}_NOT_IMPLEMENTED_IN_REPAIR_MISSION: "
-            "implement in the product checkout before executing")
+            f"HISTORICAL_ONLY:{task}: AMBP r2 C01-C10 were already APPLIED; "
+            "use the current product entry (STATUS.md / plugin-dist/ckrs) instead")
     return run
 
 
 def registry(tc):
     root = _product_root()
     tc.product_root = root
-    return {f"C{i:02d}": _not_implemented(f"C{i:02d}") for i in range(1, 11)}
+    return {f"C{i:02d}": _historical_only(f"C{i:02d}") for i in range(1, 11)}

@@ -1,15 +1,23 @@
-# STATUS — Current: CKRS-CAPABILITY-CONVERGENCE (2026-12-15)
+# STATUS — Current: CKRS-FINAL-CLOSURE (2026-12-16)
 
 ## Current product state (does not self-declare acceptance)
 
 | Layer | State in this frozen tree | Where the verdict lives |
 |---|---|---|
-| Plugin identity | `v0.2.0` private candidate, branch `product/c01` | `plugin-dist/ckrs/plugin.json` |
+| Plugin identity | `v0.2.1` final-closure private candidate, branch `product/c01` | `plugin-dist/ckrs/plugin.json` |
 | Acceptance subject | Frozen by the product tree digest, not by this document | same-subject `CKRSExactSetReceipt` under the workspace convergence work area |
 | Exact-set 64 | Not claimed inside the subject tree | bound receipt + raw hashes + independent fresh-review receipt outside the tree |
 | Private install / LKG rollback | Not claimed inside the subject tree | official Loader readback and release-switch receipts outside the tree |
 | Required implementations | Present fail-closed source/harness only | positive/negative raw cases bound to the frozen subject |
 | Formal release (G08) | `NOT_AUTHORIZED` | outside Maker authority |
+
+The v0.2.1 final-closure delta makes the installed plugin self-sufficient
+(bundled runtime config/registry/policy under `plugin-dist/ckrs/config/ckrs/`,
+single plugin-root `dependencies.json`, no dev-repo path guesses), adds the
+`native-plan`/Skill native host branch, and strengthens the exact-set and
+fresh-review validators to derive observations from real host rollouts, exit
+files and a sealed pre-review behavior set. Acceptance, install/LKG and public
+delivery verdicts remain outside this product subject as bound receipts.
 
 This document intentionally does not assert an acceptance verdict: changing a
 document inside the product tree changes the frozen subject. Read

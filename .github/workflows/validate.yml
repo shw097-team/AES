@@ -30,7 +30,7 @@ jobs:
           for p in list(root.glob("plugin-dist/ckrs/**/*.py")) + list(root.glob("delivery/*.py")):
               py_compile.compile(str(p), doraise=True)
           plugin = json.loads((root / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))
-          assert plugin["name"] == "ckrs" and plugin["version"] == "0.2.0"
+          assert plugin["name"] == "ckrs" and plugin["version"] == "0.2.1"
           configs = json.loads((root / "config/ckrs/dependencies.json").read_text(encoding="utf-8"))
           assert configs["runtime_dependency_on_pa_ases"] is False
           print("static validation PASS")

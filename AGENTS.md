@@ -29,7 +29,12 @@ own Skills: `research`, `knowledge-search` and `technical-investigation`.
   `NOT_CONFIGURED` / `SKIPPED`, never `NO_MATCH`.
 - `C01_BOOTSTRAP_NOT_FULL`, `LIMITED`, Python worker fixtures and
   `recursive-retrieval` helpers are not complete-product acceptance. Do not
-  promote local candidate evidence or v0.2.0 PARTIAL status to formal release.
+  promote local candidate evidence or the v0.2.1 candidate tree to formal
+  release; acceptance and live receipts are external and formal release
+  remains NOT_AUTHORIZED.
+- Runtime policy/registry/config must resolve only from the installed plugin
+  root (`plugin-dist/ckrs/config/ckrs/`, plugin-root `dependencies.json`);
+  never add a development-repository path fallback.
 - Read `python plugin-dist/ckrs/scripts/ckrs.py capabilities` for the current
   HOLD/BLOCKED list before claiming any capability.
 

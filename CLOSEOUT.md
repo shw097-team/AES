@@ -1,9 +1,9 @@
-# CLOSEOUT — Current: CKRS-CAPABILITY-CONVERGENCE (2026-12-15)
+# CLOSEOUT — Current: CKRS-FINAL-CLOSURE (2026-12-16)
 
 | Item | Value |
 |---|---|
-| Mission | `CKRS-CAPABILITY-CONVERGENCE` |
-| Candidate | CKRS plugin `v0.2.0` convergence candidate (not formally released) |
+| Mission | `CKRS-FINAL-CLOSURE` |
+| Candidate | CKRS plugin `v0.2.1` final-closure candidate (not formally released) |
 | Outcome | **PRIVATE CANDIDATE TREE — acceptance is receipt-bound outside this subject; formal release NOT_AUTHORIZED** |
 | A takeover & RED | Contract/harness included in this tree; raw evidence is subject-bound externally |
 | B mature reuse | Implementations/wiring included; exact local acceptance verdict lives in bound receipts |
@@ -11,6 +11,7 @@
 | D same-subject 64 | Not self-declared here; read the external exact-set receipt + independent review bound to the product tree digest |
 | E private/public | Official Loader install/rollback and public delivery readback are recorded externally after verification |
 | Formal release | `NOT_AUTHORIZED` |
+| v0.2.1 delta | plugin-root self-sufficiency, native host branch, rollout/exit/review integrity; verdicts remain external receipts |
 
 This frozen product tree deliberately does not embed mutable pass/fail claims.
 The authoritative evidence and boundaries are the external same-subject

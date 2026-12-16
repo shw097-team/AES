@@ -174,6 +174,21 @@ def _parse_host_rollout(path: Path, label: str = "rollout") -> dict:
     first_ts = _parse_iso_ts(meta.get("timestamp") or meta_events[0].get("timestamp"))
     calls = {}
     results = {}
+    structured_command = {}
+    for event in events:
+        if event.get("type") != "event_msg":
+            continue
+        payload = event.get("payload") or {}
+        if payload.get("type") != "item_completed":
+            continue
+        item = payload.get("item") or {}
+        if item.get("type") == "CommandExecution":
+            item_id = str(item.get("id") or "")
+            if item_id and isinstance(item.get("exit_code"), int):
+                structured_command[item_id] = {
+                    "exit_code": int(item["exit_code"]),
+                    "status": str(item.get("status") or ""),
+                }
     timestamps = [first_ts]
     for event in events:
         if event.get("timestamp"):
@@ -208,9 +223,20 @@ def _parse_host_rollout(path: Path, label: str = "rollout") -> dict:
             call_id = str(payload.get("call_id") or "")
             output = str(payload.get("output") or "")
             m = re.search(r"(?:Process exited with code|Exit code:)\s*(-?\d+)", output)
+            text_exit = int(m.group(1)) if m else None
+            structured = structured_command.get(call_id)
+            structured_exit = (structured.get("exit_code")
+                               if structured is not None else None)
+            if text_exit is not None and structured_exit is not None \
+                    and text_exit != structured_exit:
+                raise AssertionError(
+                    f"{label}: exit code conflict for {call_id}: "
+                    f"text={text_exit} structured={structured_exit}")
             results[call_id] = {
                 "output": output,
-                "exit_code": int(m.group(1)) if m else None,
+                "exit_code": structured_exit if structured_exit is not None else text_exit,
+                "text_exit_code": text_exit,
+                "structured_exit_code": structured_exit,
                 "output_timestamp": event.get("timestamp"),
             }
     tools = []
@@ -221,9 +247,13 @@ def _parse_host_rollout(path: Path, label: str = "rollout") -> dict:
         tools.append({**call, **result})
     expect(tools, f"{label}: host rollout contains no matched tool call/result events")
     assistant_texts = []
+    final_answer = None
+    final_answer_index = None
     total_usage = None
     task_complete = False
-    for event in events:
+    task_complete_index = None
+    task_complete_message = None
+    for index, event in enumerate(events):
         payload = event.get("payload") or {}
         if event.get("type") == "event_msg":
             if payload.get("type") == "token_count":
@@ -232,20 +262,44 @@ def _parse_host_rollout(path: Path, label: str = "rollout") -> dict:
                     total_usage = usage
             if payload.get("type") == "task_complete":
                 task_complete = True
+                task_complete_index = index
+                task_complete_message = payload.get("last_agent_message")
         if (event.get("type") == "response_item"
                 and payload.get("type") == "message"
                 and payload.get("role") == "assistant"):
+            message_texts = []
             for part in payload.get("content") or []:
                 if isinstance(part, dict) and part.get("text"):
                     assistant_texts.append(str(part["text"]))
+                    message_texts.append(str(part["text"]))
+            if (payload.get("phase") == "final_answer"
+                    and payload.get("status") == "completed" and message_texts):
+                final_answer = "\n".join(message_texts)
+                final_answer_index = index
+    completed = bool(
+        final_answer and task_complete_index is not None
+        and final_answer_index is not None
+        and task_complete_index > final_answer_index
+        and isinstance(task_complete_message, str)
+        and task_complete_message.strip() == final_answer.strip()
+    )
+    source = meta.get("source") if isinstance(meta.get("source"), dict) else {}
+    spawn = ((source.get("subagent") or {}).get("thread_spawn")
+             if isinstance(source.get("subagent"), dict) else None)
+    spawn = spawn if isinstance(spawn, dict) else {}
     return {
         "events": events, "meta": meta, "session_id": sid,
         "parent_thread_id": meta.get("parent_thread_id"),
+        "subagent_depth": spawn.get("depth"),
+        "subagent_parent_thread_id": spawn.get("parent_thread_id"),
+        "agent_path": spawn.get("agent_path"),
         "cli_version": cli_version, "cwd": cwd,
         "first_ts": first_ts, "last_ts": max(timestamps),
         "all_timestamps": timestamps, "tools": tools,
         "assistant_texts": assistant_texts,
+        "final_answer": final_answer, "completed": completed,
         "total_usage": total_usage, "task_complete": task_complete,
+        "task_complete_message": task_complete_message,
     }
 
 
@@ -265,6 +319,10 @@ class H:
         self.case = ""
         self.raw_refs = []
         self.last_exit = 0
+        self.last_exit_ref = None
+        self.exit_records = []
+        self.measured_subject_exit = None
+        self.measured_subject_ref = None
         self.n = 0
 
     def begin(self, cid):
@@ -272,6 +330,10 @@ class H:
         self.n = 0
         self.raw_refs = []
         self.last_exit = 0
+        self.last_exit_ref = None
+        self.exit_records = []
+        self.measured_subject_exit = None
+        self.measured_subject_ref = None
         self.case_dir = self.raw_root / cid
         self.case_dir.mkdir(parents=True, exist_ok=True)
 
@@ -281,9 +343,22 @@ class H:
         base.with_suffix(".stdout.txt").write_text(proc.stdout or "", encoding="utf-8")
         base.with_suffix(".stderr.txt").write_text(proc.stderr or "", encoding="utf-8")
         base.with_suffix(".exit.txt").write_text(f"{proc.returncode}\n", encoding="utf-8")
+        exit_ref = str(base.with_suffix(".exit.txt").relative_to(self.out))
+        self.last_exit_ref = exit_ref
+        self.exit_records.append({
+            "ref": exit_ref, "label": str(label), "exit_code": int(proc.returncode),
+        })
         for suffix in (".stdout.txt", ".stderr.txt", ".exit.txt"):
             self.raw_refs.append(str(base.with_suffix(suffix).relative_to(self.out)))
         return proc
+
+    def mark_subject(self):
+        """Mark the most recent real subprocess as this case's decisive subject."""
+        if self.last_exit_ref is None or not self.exit_records:
+            raise AssertionError("mark_subject called without a measured subprocess")
+        last = self.exit_records[-1]
+        self.measured_subject_exit = int(last["exit_code"])
+        self.measured_subject_ref = str(last["ref"])
 
     def cli(self, label, *args, env=None, timeout=60, cwd=None):
         e = dict(ENV)
@@ -625,6 +700,7 @@ def c02p(h):
 def c02n(h):
     p, b = h.cli("refuse", "specialist-invoke", "--provider", "firecrawl")
     expect(p.returncode != 0 and b["error"]["code"] == "PROVIDER_NOT_VERIFIED", "unverified refused")
+    h.mark_subject()
     p2, reg = h.cli("specialists", "specialists")
     prov = {x["provider"]: x for x in reg["registry"]["providers"]}
     expect(prov["Firecrawl"]["wired"] is False and prov["Firecrawl"]["status"].startswith("NOT_INSTALLED"), "not claimed")
@@ -849,6 +925,7 @@ def c08n(h):
     expect(p.returncode != 0 and b["error"]["code"] == "XML_DTD_OR_ENTITY_REJECTED", "DTD rejected")
     p, b = h.cli("zip", "parse", "--path", FIX["p"] / "malicious" / "zip_traversal.docx")
     expect(p.returncode != 0 and b["error"]["code"] == "ZIP_TRAVERSAL", "zip traversal rejected")
+    h.mark_subject()
     trunc = h.dir("trunc-parent") / "trunc.pdf"
     trunc.write_bytes((FIX["p"] / "pdf" / "multi_page_table.pdf").read_bytes()[:700])
     p, b = h.cli("trunc", "parse", "--path", trunc)
@@ -1120,6 +1197,7 @@ def c13n(h):
         "experiment": {"status": "NOT_RUN"}}))
     expect(p.returncode != 0 and b["error"]["code"] == "COUNTEREXAMPLE_LOCATOR_MISSING",
            "unproven counterexample source rejected")
+    h.mark_subject()
     p, b = h.cli("vote", "evidence-challenge", "--input", h.jwrite("vote.json", {
         **base, "worker_results": [{"worker": "a", "value": "A"},
                                    {"worker": "b", "value": "A"},
@@ -1252,6 +1330,98 @@ def _rlmpaths(h):
     return corpus
 
 
+def _validate_native_rlm_host_tree(rr: dict) -> dict:
+    """Independently bind RLM node parent/depth to real host rollout metadata."""
+    trace_ref = rr.get("trace") or {}
+    trace_path = Path(str(trace_ref.get("path") or ""))
+    expect(trace_path.is_file() and sha_file(trace_path) == trace_ref.get("sha256"),
+           "native RLM trace missing/tampered")
+    trace = json.loads(trace_path.read_text(encoding="utf-8"))
+    root_spec = trace.get("root_session")
+    expect(isinstance(root_spec, dict)
+           and root_spec.get("rollout_copy") and root_spec.get("rollout_sha256"),
+           "native RLM trace lacks root_session host rollout")
+    root_path = Path(str(root_spec["rollout_copy"]))
+    expect(root_path.is_file() and sha_file(root_path) == root_spec["rollout_sha256"],
+           "native RLM root rollout missing/tampered")
+    root_roll = _parse_host_rollout(root_path, "native-rlm-root")
+    root_id = str(root_spec.get("agent_id") or root_roll["session_id"])
+    expect(root_roll["session_id"] == root_id
+           and str(root_roll.get("parent_thread_id") or "") == ""
+           and root_roll["subagent_depth"] in (None, 0)
+           and root_roll["completed"] is True,
+           "native RLM root rollout is not a completed host root")
+    nodes = rr.get("nodes") or []
+    node_by_id = {str(n.get("node_id")): n for n in nodes if isinstance(n, dict)}
+    child_nodes = [n for n in nodes if n.get("parent_id") is not None]
+    child_sessions = trace.get("child_sessions") or []
+    expect(len(child_nodes) == len(child_sessions) and len(child_nodes) >= 3,
+           "native RLM child session/node count mismatch")
+    node_by_agent = {str(n.get("agent_id")): n for n in child_nodes}
+    roll_by_agent = {}
+    for cs in child_sessions:
+        aid = str(cs.get("agent_id") or "")
+        node = node_by_agent.get(aid)
+        expect(node is not None and aid not in roll_by_agent,
+               f"native RLM child rollout node mismatch: {aid}")
+        rp = Path(str(cs.get("rollout_copy") or ""))
+        expect(rp.is_file() and sha_file(rp) == cs.get("rollout_sha256"),
+               f"native RLM child rollout missing/tampered: {aid}")
+        roll = _parse_host_rollout(rp, f"native-rlm-child:{aid}")
+        expect(roll["session_id"] == aid, f"native RLM child session mismatch: {aid}")
+        parent_node = node_by_id[str(node.get("parent_id"))]
+        expected_parent = (str(parent_node.get("agent_id"))
+                           if parent_node.get("agent_id") else root_id)
+        node_depth = int(node.get("depth") or 0)
+        expect(node_depth == int(parent_node.get("depth") or 0) + 1,
+               f"native RLM logical node depth invalid: {aid}")
+        expect(roll["subagent_depth"] == node_depth,
+               f"native RLM host metadata depth mismatch for {aid}: "
+               f"node={node_depth} host={roll['subagent_depth']}")
+        expect(str(roll.get("parent_thread_id") or "") == expected_parent
+               and str(roll.get("subagent_parent_thread_id") or "")
+               == expected_parent,
+               f"native RLM host metadata parent mismatch for {aid}")
+        expect(roll["completed"] is True and bool(roll["final_answer"]),
+               f"native RLM child did not finish with final_answer: {aid}")
+        roll_by_agent[aid] = roll
+    expect(set(roll_by_agent) == set(node_by_agent),
+           "native RLM not every child node has a host rollout")
+    all_rollouts = {root_id: root_roll, **roll_by_agent}
+    for node in child_nodes:
+        aid = str(node.get("agent_id"))
+        parent_node = node_by_id[str(node.get("parent_id"))]
+        parent_aid = (str(parent_node.get("agent_id"))
+                      if parent_node.get("agent_id") else root_id)
+        parent_roll = all_rollouts[parent_aid]
+        spawn_ok = False
+        for tool in parent_roll["tools"]:
+            if not str(tool.get("name") or "").lower().endswith("spawn_agent"):
+                continue
+            try:
+                obj = json.loads(str(tool.get("output") or ""))
+            except Exception:  # noqa: BLE001
+                obj = None
+            if isinstance(obj, dict) and str(obj.get("agent_id") or "") == aid:
+                spawn_ok = True
+                break
+        expect(spawn_ok,
+               f"native RLM parent host rollout lacks spawn_agent for {aid}")
+        marker = str(node.get("marker") or "")
+        wait_ok = any(
+            "wait" in str(t.get("name") or "").lower()
+            and aid in (str(t.get("command") or "") + str(t.get("output") or ""))
+            and (not marker or marker in str(t.get("output") or ""))
+            for t in parent_roll["tools"])
+        expect(wait_ok,
+               f"native RLM parent host rollout did not wait for child result: {aid}")
+    host_depth = max(int(roll_by_agent[str(n.get("agent_id"))]["subagent_depth"])
+                     for n in child_nodes)
+    expect(host_depth >= 2, "native RLM host metadata depth < 2")
+    return {"host_max_depth": host_depth, "root_agent_id": root_id,
+            "edges": len(child_nodes), "host_parent_metadata_verified": True}
+
+
 def c16p(h):
     receipt_path = os.environ.get("CKRS_NATIVE_RLM_RECEIPT")
     expect(bool(receipt_path), "HOST_UNVERIFIED:NATIVE_RLM_RECEIPT_MISSING")
@@ -1287,12 +1457,15 @@ def c16p(h):
                  "--query", rr["query"], "--native-receipt", receipt_path,
                  "--out", h.dir("rlm"), "--token-cap", cap, "--max-depth", "4")
     expect(p.returncode == 0, f"qualified Native RLM receipt required: {b.get('error')}")
+    host_tree = _validate_native_rlm_host_tree(rr)
     expect(b.get("qualified") is True and b.get("rlm_qualified") is True
            and b.get("provider") == "native_host_model_recursion"
            and int(b.get("model_calls") or 0) >= 3
            and b.get("provider_receipt", {}).get("usage_verified") is True
            and b["answer"] == rr["answer"] and b["trace_is_recursive"]
-           and b["max_depth_reached"] >= 2
+           and b["max_depth_reached"] == host_tree["host_max_depth"] >= 2
+           and b.get("recursion_evidence", {}).get(
+               "host_parent_metadata_verified") is True
            and b["sandbox"]["host_native_subagent_sessions"] is True
            and b["sandbox"]["os_command_allowed"] is False
            and b["sandbox"]["canonical_parallel_writers"] == 0
@@ -1396,6 +1569,7 @@ def c17n(h):
     expect(s["observed_status"] == "STALE_OR_DEAD" and s["needs_reconcile"], "dead inflight")
     p, blocked = h.cli("resume-block", "research-resume", "--state-dir", sd, "--background")
     expect(p.returncode != 0 and blocked["error"]["code"] == "UNKNOWN_RECONCILE_REQUIRED", "unknown blocks")
+    h.mark_subject()
     obs = h.jwrite("reconcile-observation.json", {
         "kind": "ReconcileObservation",
         "task_id": state["inflight"]["task_id"],
@@ -1652,6 +1826,7 @@ def c21n(h):
            and "SECRET-CAND" not in json.dumps(x), "cross user no evidence")
     p, miss = h.cli("missing", "vault-read", "--vault-dir", vault, "--owner", "alice", "--note-id", "none")
     expect(p.returncode != 0 and miss["error"]["code"] == "NO_STORE_EVIDENCE", "no store")
+    h.mark_subject()
     old = evidence_dir / "old.md"
     old.write_text("EXPIRED old evidence\n", encoding="utf-8")
     stale_ev = h.jwrite("vault-n-evidence/stale.json", {
@@ -1838,6 +2013,7 @@ def c24p(h):
     p, b = h.cli("init", "budget", "--file", bfile, "--limits-json", json.dumps(limits))
     expect(set(b["ledger"]["categories"]) == {"wall", "token", "cost", "retry", "subagent", "experiment"}, "six budgets")
     p, b = h.cli("charge", "budget", "--file", bfile, "--charge", "token", "--amount", "2")
+    h.mark_subject()
     p, over = h.cli("over", "budget", "--file", bfile, "--charge", "token", "--amount", "1")
     expect(p.returncode != 0 and over["error"]["code"] == "BUDGET_EXHAUSTED"
            and over["ledger"]["categories"]["token"]["used"] == 2
@@ -2045,24 +2221,69 @@ def _validate_coexistence_receipt(path_value: str | None, subject: str,
            "coexistence primary rollout parent != main_session_id")
     expect(p_rollout["first_ts"] >= frozen,
            "coexistence primary rollout started before frozen subject")
+    expect(p_rollout["completed"] is True and bool(p_rollout["final_answer"]),
+           "coexistence primary host session did not complete")
     p_text = primary_result.read_text(encoding="utf-8", errors="replace")
     expect(primary.get("marker") and str(primary.get("marker")) in p_text,
            "coexistence primary result lacks marker")
     try:
-        json.loads(p_text)
+        p_obj = json.loads(p_text)
     except Exception as exc:  # noqa: BLE001
         raise AssertionError(f"coexistence primary result is not JSON: {exc}") from exc
+    expect(isinstance(p_obj, dict)
+           and p_obj.get("kind") != "ResearchBrief"
+           and p_obj.get("status") != "READY_FOR_RESEARCH"
+           and p_obj.get("observed_status") == "COMPLETED"
+           and p_obj.get("business_completion_verified") is True
+           and p_obj.get("artifacts_verified") is True
+           and int(p_obj.get("completed_count") or 0) >= 1,
+           "coexistence primary result is not a completed substantive CKRS workflow "
+           "(ResearchBrief/READY_FOR_RESEARCH and brief-only results rejected)")
+    cli_prefix = f"plugins/cache/ckrs-local/ckrs/{version}/scripts/ckrs.py".lower()
     p_cli = [t for t in p_rollout["tools"]
              if t.get("exit_code") == 0
-             and f"plugins/cache/ckrs-local/ckrs/{version}/scripts/ckrs.py".lower()
-             in str(t.get("command") or "").replace("\\", "/").lower()
-             and any(sub in E2E_SKILL_SUBCOMMANDS["research"]
-                     for sub in _cli_subcommands(str(t.get("command") or "")))]
-    expect(p_cli, "coexistence primary rollout lacks successful installed-cache CKRS CLI execution")
+             and cli_prefix in str(t.get("command") or "").replace("\\", "/").lower()]
+    p_subcommands = {
+        sub for t in p_cli for sub in _cli_subcommands(str(t.get("command") or ""))
+    }
+    expect({"research-start", "research-status"} <= p_subcommands,
+           "coexistence primary rollout lacks substantive installed-cache CKRS "
+           "workflow (research-start + research-status); brief-only CLI is rejected")
     p_outputs = "\n".join(str(t.get("output") or "") for t in p_rollout["tools"])
+    expect("COMPLETED" in p_outputs and "business_completion_verified" in p_outputs,
+           "coexistence primary host rollout lacks observed completed workflow output")
     expect(str(primary.get("marker")) in p_outputs
            or str(primary.get("marker")) in "\n".join(p_rollout["assistant_texts"]),
            "coexistence primary marker not observed in host rollout output")
+    pa_tools = []
+    for t in p_rollout["tools"]:
+        cmd = str(t.get("command") or "")
+        norm = cmd.replace("\\", "/").lower()
+        if t.get("exit_code") != 0 or "pa_ases" not in norm:
+            continue
+        subs = re.findall(r"-m\s+pa_ases[\"']?\s+([A-Za-z0-9_-]+)", cmd, re.I)
+        if not any(s in ("status", "bundle-info", "doctor", "verify") for s in subs):
+            continue
+        try:
+            out_obj = json.loads(str(t.get("output") or ""))
+        except Exception:  # noqa: BLE001
+            out_obj = None
+        if isinstance(out_obj, dict) and any(
+                k in out_obj for k in ("bundle_digest", "bundle", "state", "current")):
+            pa_tools.append(t)
+    expect(pa_tools,
+           "coexistence primary rollout lacks a successful functional PA-ASES "
+           "read-only invocation beyond version")
+    pa_ref = r.get("pa_ases_invocation") or {}
+    pa_file = _file_with_sha(pa_ref.get("path"), pa_ref.get("sha256"),
+                             "coexistence PA-ASES read-only invocation readback")
+    try:
+        pa_obj = json.loads(pa_file.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        raise AssertionError(f"coexistence PA-ASES invocation readback is not JSON: {exc}") from exc
+    expect(isinstance(pa_obj, dict)
+           and any(k in pa_obj for k in ("bundle_digest", "bundle", "state", "current")),
+           "coexistence PA-ASES invocation readback lacks functional result")
     rca = r.get("rca_delegation") or {}
     expect(rca.get("delegated_by") == "Main"
            and rca.get("requested_by_primary") == primary.get("agent_id")
@@ -2083,6 +2304,8 @@ def _validate_coexistence_receipt(path_value: str | None, subject: str,
            "coexistence RCA delegate parent != main_session_id")
     expect(r_rollout["first_ts"] >= frozen,
            "coexistence RCA delegate started before frozen subject")
+    expect(r_rollout["completed"] is True and bool(r_rollout["final_answer"]),
+           "coexistence RCA delegate host session did not complete")
     rca_text = rca_result.read_text(encoding="utf-8", errors="replace")
     expect(str(rca.get("root_cause_status")) in rca_text,
            "coexistence RCA result lacks root cause status")
@@ -2097,16 +2320,58 @@ def _validate_coexistence_receipt(path_value: str | None, subject: str,
              and any(sub in ("rca-investigate", "rca-verify-fix", "engineering-research")
                      for sub in _cli_subcommands(str(t.get("command") or "")))]
     expect(r_cli, "coexistence RCA delegate lacks successful installed-cache CKRS CLI execution")
+    ms_ref = r.get("main_session_trace") or {}
+    expect(bool(ms_ref.get("path")), "coexistence main session handoff trace missing")
+    ms_trace = _file_with_sha(ms_ref.get("path"), ms_ref.get("sha256"),
+                              "coexistence main session trace")
+    ms_rollout = _parse_host_rollout(ms_trace, "coexistence-main-session")
+    expect(ms_rollout["session_id"] == main_session
+           and str(ms_rollout.get("parent_thread_id") or "") == ""
+           and ms_rollout["first_ts"] >= frozen
+           and ms_rollout["completed"] is True,
+           "coexistence main session handoff trace is not a completed empty-parent host root")
     handoff = r.get("result_handoff") or {}
     hp = _file_with_sha(handoff.get("path"), handoff.get("sha256"),
                         "result handoff")
     htext = hp.read_text(encoding="utf-8", errors="replace")
-    expect(handoff.get("from") == primary.get("agent_id")
-           and handoff.get("to") == "Main"
+    try:
+        handoff_obj = json.loads(htext)
+    except Exception as exc:  # noqa: BLE001
+        raise AssertionError(f"result handoff is not JSON: {exc}") from exc
+    expect(isinstance(handoff_obj, dict)
+           and handoff.get("from") == primary.get("agent_id")
+           and handoff_obj.get("from") == primary.get("agent_id")
+           and str(handoff_obj.get("to") or "") in ("Main", main_session)
            and handoff.get("accepted") is True
+           and handoff_obj.get("accepted") is True
+           and handoff_obj.get("delegate_agent_id") == rca.get("delegate_agent_id")
            and (rca.get("delegate_agent_id") in hp.as_posix()
                 or rca.get("result_path") in htext),
            "result handoff not bound to delegate/result")
+    handoff_name = hp.name.lower()
+    host_written = []
+    for t in ms_rollout["tools"]:
+        cmd = str(t.get("command") or "")
+        out = str(t.get("output") or "")
+        name = str(t.get("name") or "")
+        blob = (cmd + "\n" + out).lower()
+        if handoff_name not in blob and hp.as_posix().lower() not in blob:
+            continue
+        write_indicator = (
+            "apply_patch" in name.lower() or "apply_patch" in cmd.lower()
+            or "*** add file:" in cmd.lower()
+            or any(k in cmd.lower() for k in (
+                "set-content", "out-file", "writealltext", "write_text",
+                "add-content"))
+            or bool(re.search(r"(?:^|\s)>\s*\S", cmd))
+        )
+        exit_ok = (t.get("exit_code") == 0
+                   or ("apply_patch" in name.lower() and bool(out.strip())))
+        if write_indicator and exit_ok:
+            host_written.append(t)
+    expect(host_written,
+           "coexistence result handoff was not written by the main host session "
+           "tool; externally authored handoff rejected")
     tools = r.get("shared_tools") or []
     p_tool_names = {str(t.get("name")) for t in p_rollout["tools"]
                     if t.get("exit_code") == 0}
@@ -2139,6 +2404,7 @@ def _validate_coexistence_receipt(path_value: str | None, subject: str,
                         "coexistence session trace")
     ttext = tp.read_text(encoding="utf-8", errors="replace")
     for needle in ("ckrs@ckrs-local", "pa-ases-fde-stack@pa-ases-local",
+                   str(main_session),
                    str(primary.get("agent_id")), str(rca.get("delegate_agent_id")),
                    "result_handoff"):
         expect(needle in ttext,
@@ -2244,6 +2510,8 @@ def _validate_session_answer_common(r: dict, label: str,
     trace_path = _file_with_sha(trace.get("path"), trace.get("sha256"),
                                 f"{label} trace")
     rollout = _parse_host_rollout(trace_path, f"{label} trace")
+    expect(rollout["completed"] is True and bool(rollout["final_answer"]),
+           f"{label} host rollout did not finish with a final_answer item")
     usage = r.get("token_usage") or {}
     expect(usage.get("verified") is True
            and usage.get("basis") == "HOST_SESSION_ROLLOUT_TOKEN_USAGE"
@@ -2439,7 +2707,7 @@ def _validate_native_e2e_receipt(path_value: str | None, subject: str,
                f"native E2E trace session_meta.id != receipt session_id: {name}")
         expect(rollout["first_ts"] >= frozen,
                f"native E2E session started before frozen subject: {name}")
-        expect(rollout["task_complete"] is True,
+        expect(rollout["completed"] is True and bool(rollout["final_answer"]),
                f"native E2E session did not complete: {name}")
         usage = rollout["total_usage"] or {}
         expect(int(usage.get("total_tokens") or 0) > 0,
@@ -2540,6 +2808,8 @@ def _validate_native_fanout_receipt(path_value: str | None, subject: str,
             expect(tf.is_file() and sha_file(tf) == a.get("trace_sha256"),
                    f"native fanout trace missing/tampered: {shape}:{aid}")
             rollout = _parse_host_rollout(tf, f"native-fanout:{shape}:{aid}")
+            expect(rollout["completed"] is True and bool(rollout["final_answer"]),
+                   f"native fanout child did not finish with final_answer: {shape}:{aid}")
             expect(rollout["session_id"] == aid,
                    f"native fanout trace session_meta.id != agent_id: {shape}:{aid}")
             expect(str(rollout.get("parent_thread_id") or "") == main_session,
@@ -2765,8 +3035,8 @@ def _validate_native_background_receipt(path_value: str | None, subject: str,
            "native background rollout is not a native child/session rollout")
     expect(rollout["first_ts"] >= frozen,
            "native background rollout started before frozen subject")
-    expect(rollout["task_complete"] is True,
-           "native background rollout did not complete")
+    expect(rollout["completed"] is True and bool(rollout["final_answer"]),
+           "native background rollout did not finish with a final_answer item")
     usage = rollout["total_usage"] or {}
     expect(int(usage.get("total_tokens") or 0) > 0,
            "native background rollout lacks host token usage")
@@ -2777,7 +3047,9 @@ def _validate_native_background_receipt(path_value: str | None, subject: str,
     expect("turn_aborted" in event_types and event_types.count("task_started") >= 2,
            "native background rollout lacks real host interruption + resumed task turns")
     final_answer = str(r.get("final_answer") or "")
-    expect(bool(final_answer) and final_answer in "\n".join(rollout["assistant_texts"]),
+    expect(bool(final_answer)
+           and (final_answer == str(rollout["final_answer"] or "").strip()
+                or final_answer in "\n".join(rollout["assistant_texts"])),
            "native background final_answer not found in host assistant output")
     tr = r.get("progress_trace") or {}
     tp = Path(str(tr.get("path") or ""))
@@ -3304,6 +3576,28 @@ def _validate_records(records, required, subject, host, expected_map, out_dir=No
             errs.append(f"STALE_AMBP_SUBJECT:{cid}")
         if cid in expected_map and r.get("expected") != expected_map[cid]:
             errs.append(f"EXPECTED_TAMPER:{cid}")
+        measured_exits = r.get("measured_exits")
+        exit_source = r.get("subject_exit_source")
+        subject_exit_ref = r.get("subject_exit_raw_ref")
+        if exit_source not in ("measured_process_exit",
+                               "direct_harness_no_subprocess"):
+            errs.append(f"SUBJECT_EXIT_MEASUREMENT_MISSING:{cid}")
+        elif exit_source == "measured_process_exit":
+            if (not isinstance(measured_exits, list) or not measured_exits
+                    or not subject_exit_ref):
+                errs.append(f"SUBJECT_EXIT_MEASUREMENT_MISSING:{cid}")
+            else:
+                matching = [m for m in measured_exits
+                            if isinstance(m, dict)
+                            and m.get("ref") == subject_exit_ref
+                            and m.get("exit_code") == se]
+                if not matching:
+                    errs.append(f"SUBJECT_EXIT_NOT_IN_MEASURED_EXITS:{cid}")
+        else:
+            if measured_exits not in ([], None) or subject_exit_ref not in (None, ""):
+                errs.append(f"DIRECT_HARNESS_SUBJECT_EXIT_HAS_PROCESS:{cid}")
+            if se != 0:
+                errs.append(f"DIRECT_HARNESS_SUBJECT_EXIT_NONZERO:{cid}:{se}")
         if not r.get("raw_refs"):
             errs.append(f"MISSING_RAW:{cid}")
         elif out_dir is not None and len(r.get("raw_refs") or []) < 1:
@@ -3336,6 +3630,18 @@ def _validate_records(records, required, subject, host, expected_map, out_dir=No
                         f"SUBJECT_EXIT_RAW_MISMATCH:{cid}:{se} not in {sorted(set(raw_exits))}")
             elif isinstance(se, int) and se != 0:
                 errs.append(f"SUBJECT_EXIT_WITHOUT_RAW:{cid}:{se}")
+            if exit_source == "measured_process_exit":
+                if subject_exit_ref not in set(r.get("raw_refs") or []):
+                    errs.append(f"SUBJECT_EXIT_REF_NOT_BOUND:{cid}:{subject_exit_ref}")
+                else:
+                    refp = Path(out_dir) / str(subject_exit_ref)
+                    try:
+                        ref_exit = int(refp.read_text(encoding="utf-8").strip())
+                    except Exception:  # noqa: BLE001
+                        ref_exit = None
+                    if ref_exit != se:
+                        errs.append(
+                            f"SUBJECT_EXIT_REF_RAW_MISMATCH:{cid}:{se}!={ref_exit}")
     return errs
 
 
@@ -3548,6 +3854,8 @@ def _validate_review_receipt(path_value: str | None, subject: str,
             errs.append(f"REVIEWER_HOST_TRACE_INVALID:{str(exc)[:120]}")
             review_rollout = None
         if review_rollout is not None:
+            if review_rollout.get("completed") is not True:
+                errs.append("REVIEWER_HOST_TRACE_DID_NOT_COMPLETE")
             if review_rollout["session_id"] != str(r.get("reviewer_thread_id") or ""):
                 errs.append("REVIEWER_HOST_TRACE_SESSION_MISMATCH")
             try:
@@ -3943,11 +4251,26 @@ def _run_case_records(h, out, selected, req_map, kind_map, expected_map,
         except Exception as exc:  # noqa: BLE001
             obs = {"error": f"{type(exc).__name__}: {exc}"}
             verdict, err = "FAIL", f"{type(exc).__name__}: {exc}"
+        if h.measured_subject_exit is not None:
+            subject_exit = int(h.measured_subject_exit)
+            subject_exit_ref = h.measured_subject_ref
+            subject_exit_source = "measured_process_exit"
+        elif h.exit_records:
+            subject_exit = int(h.exit_records[-1]["exit_code"])
+            subject_exit_ref = str(h.exit_records[-1]["ref"])
+            subject_exit_source = "measured_process_exit"
+        else:
+            subject_exit = 0
+            subject_exit_ref = None
+            subject_exit_source = "direct_harness_no_subprocess"
         rec = {
             "case_id": cid, "requirement_id": req_map[cid], "kind": kind_map[cid],
             "expected": expected_map[cid], "observed": obs, "verdict": verdict,
             "error": err,
-            "subject_exit": _expected_subject_exit(cid, kind_map[cid]),
+            "subject_exit": subject_exit,
+            "subject_exit_source": subject_exit_source,
+            "subject_exit_raw_ref": subject_exit_ref,
+            "measured_exits": list(h.exit_records),
             "last_cli_exit": h.last_exit,
             "harness_exit": 0 if verdict == "PASS" else 1,
             "host": HOST, "version": version, "subject_digest": subject,

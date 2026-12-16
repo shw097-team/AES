@@ -1322,10 +1322,26 @@ def _host_rollout_evidence(path: Path) -> dict:
     calls, results = {}, {}
     assistant = []
     total_tokens = None
-    for event in events:
+    structured_exit = {}
+    final_answer = None
+    final_answer_index = None
+    task_complete_index = None
+    task_complete_message = None
+    for index, event in enumerate(events):
+        payload = event.get("payload") or {}
+        if event.get("type") == "event_msg":
+            if payload.get("type") == "item_completed":
+                item = payload.get("item") or {}
+                if (item.get("type") == "CommandExecution"
+                        and item.get("id")
+                        and isinstance(item.get("exit_code"), int)):
+                    structured_exit[str(item["id"])] = int(item["exit_code"])
+            elif payload.get("type") == "task_complete":
+                task_complete_index = index
+                task_complete_message = payload.get("last_agent_message")
+            continue
         if event.get("type") != "response_item":
             continue
-        payload = event.get("payload") or {}
         typ = payload.get("type")
         if typ in ("function_call", "custom_tool_call"):
             cid = str(payload.get("call_id") or "")
@@ -1344,11 +1360,22 @@ def _host_rollout_evidence(path: Path) -> dict:
             cid = str(payload.get("call_id") or "")
             out = str(payload.get("output") or "")
             m = re.search(r"(?:Process exited with code|Exit code:)\s*(-?\d+)", out)
-            results[cid] = {"output": out, "exit_code": int(m.group(1)) if m else None}
+            text_exit = int(m.group(1)) if m else None
+            results[cid] = {
+                "output": out,
+                "exit_code": (structured_exit[cid]
+                              if cid in structured_exit else text_exit),
+            }
         elif typ == "message" and payload.get("role") == "assistant":
+            texts = []
             for part in payload.get("content") or []:
                 if isinstance(part, dict) and part.get("text"):
                     assistant.append(str(part["text"]))
+                    texts.append(str(part["text"]))
+            if (payload.get("phase") == "final_answer"
+                    and payload.get("status") == "completed" and texts):
+                final_answer = "\n".join(texts)
+                final_answer_index = index
     if not calls or any(cid not in results for cid in calls):
         raise ValueError("host tool call/result events missing")
     tools = [{**calls[cid], **results[cid]} for cid in calls]
@@ -1360,19 +1387,30 @@ def _host_rollout_evidence(path: Path) -> dict:
                 total_tokens = int(usage["total_tokens"])
     if not total_tokens:
         raise ValueError("host rollout token_count missing")
+    completed = bool(
+        final_answer and final_answer_index is not None
+        and task_complete_index is not None
+        and task_complete_index > final_answer_index
+        and isinstance(task_complete_message, str)
+        and task_complete_message.strip() == final_answer.strip()
+    )
     return {"tools": tools, "assistant_texts": assistant,
+            "final_answer": final_answer, "completed": completed,
             "total_tokens": total_tokens,
             "model_provider": str(meta.get("model_provider") or ""),
             "session_id": str(meta.get("id"))}
 
 
-_CKRS_BENCH_SUBCOMMANDS = {
-    "brief", "search", "native-plan", "research-start", "vault-write",
-    "vault-read", "vault-revise", "evidence-verify", "evidence-challenge",
-    "specialists", "specialist-repo", "specialist-papers",
-    "specialist-api-version", "specialist-paper-fulltext", "parse",
-    "parse-mature",
+_CKRS_BENCH_TREATMENT_SUBCOMMANDS = {
+    "evidence-verify", "evidence-challenge", "evidence-research",
 }
+_CKRS_BENCH_BASELINE_SUBCOMMANDS = {"evidence-baseline"}
+
+
+def _bench_cli_subcommands(command: str) -> list[str]:
+    return [m.group(1) for m in re.finditer(
+        r"ckrs\.py[\"']?\s+([A-Za-z0-9_-]+)",
+        str(command or ""), re.I)]
 
 
 def _validate_research_benchmark_receipt(path: Path,
@@ -1409,14 +1447,26 @@ def _validate_research_benchmark_receipt(path: Path,
         errors.append("MODEL_MISSING")
     methods_in = r.get("methods") or {}
     methods_out = {}
+    task_by_id = {str(t.get("task_id")): t for t in tasks if isinstance(t, dict)}
+    base_resources = r.get("resources")
+    for tid, task in task_by_id.items():
+        ci = task.get("case_input") or {}
+        ip = Path(str(ci.get("path") or ""))
+        digest = str(ci.get("sha256") or "")
+        if not ip.is_file() or sha256_bytes(ip.read_bytes()) != digest:
+            errors.append(f"CASE_INPUT_MISSING_OR_TAMPERED:{tid}")
+        sr = Path(str(task.get("source_root") or ""))
+        if not sr.is_dir():
+            errors.append(f"SOURCE_ROOT_MISSING:{tid}")
     for method_name in ("ckrs_evidence", "single_source_baseline"):
         m = methods_in.get(method_name) or {}
+        if m.get("resources") != base_resources:
+            errors.append(f"RESOURCE_CONTROL_NOT_EQUAL:{method_name}")
         outcomes = m.get("outcomes") or []
         if len(outcomes) != 3:
             errors.append(f"OUTCOMES_INCOMPLETE:{method_name}")
             continue
         by_task = {str(o.get("task_id")): o for o in outcomes if isinstance(o, dict)}
-        task_by_id = {str(t.get("task_id")): t for t in tasks if isinstance(t, dict)}
         if set(by_task) != set(task_by_id):
             errors.append(f"TASK_SET_MISMATCH:{method_name}")
             continue
@@ -1439,6 +1489,12 @@ def _validate_research_benchmark_receipt(path: Path,
                 errors.append(f"ELAPSED_TIME_MISSING:{method_name}:{tid}")
             if not isinstance(o.get("interventions"), int) or o["interventions"] < 0:
                 errors.append(f"INTERVENTIONS_INVALID:{method_name}:{tid}")
+            ci = task.get("case_input") or {}
+            case_input_path = Path(str(ci.get("path") or ""))
+            case_input_sha = str(ci.get("sha256") or "")
+            source_root = Path(str(task.get("source_root") or ""))
+            if o.get("case_input_sha256") != case_input_sha:
+                errors.append(f"CASE_INPUT_BINDING_MISMATCH:{method_name}:{tid}")
             tf = Path(str(o.get("trace_file") or ""))
             if not tf.is_file() or sha256_bytes(tf.read_bytes()) != o.get("trace_sha256"):
                 errors.append(f"TRACE_MISSING_OR_TAMPERED:{method_name}:{tid}")
@@ -1449,6 +1505,8 @@ def _validate_research_benchmark_receipt(path: Path,
                     errors.append(f"HOST_ROLLOUT_INVALID:{method_name}:{tid}")
                     rollout = None
                 if rollout is not None:
+                    if rollout.get("completed") is not True:
+                        errors.append(f"HOST_ROLLOUT_NOT_COMPLETED:{method_name}:{tid}")
                     if int(rollout["total_tokens"]) != int(usage.get("total_tokens") or 0):
                         errors.append(f"TOKEN_USAGE_ROLLOUT_MISMATCH:{method_name}:{tid}")
                     if str(o.get("actual_output") or "").strip() not in "\n".join(
@@ -1456,16 +1514,41 @@ def _validate_research_benchmark_receipt(path: Path,
                         errors.append(f"ACTUAL_OUTPUT_NOT_FROM_HOST_ROLLOUT:{method_name}:{tid}")
                     if rollout["model_provider"] and rollout["model_provider"] != str(model):
                         errors.append(f"MODEL_ROLLOUT_MISMATCH:{method_name}:{tid}")
-                    if method_name == "ckrs_evidence":
-                        cli_ok = False
-                        for tool in rollout["tools"]:
-                            cmd = str(tool.get("command") or "")
-                            if (tool.get("exit_code") == 0
-                                    and "ckrs.py" in cmd
-                                    and any(sub in cmd for sub in _CKRS_BENCH_SUBCOMMANDS)):
-                                cli_ok = True
-                        if not cli_ok:
-                            errors.append(f"CKRS_TREATMENT_CLI_NOT_EXECUTED:{method_name}:{tid}")
+                    if task.get("kind") == "wrong_prior":
+                        expected_subcommand = (
+                            "evidence-challenge" if method_name == "ckrs_evidence"
+                            else "evidence-baseline")
+                    else:
+                        expected_subcommand = (
+                            "evidence-verify" if method_name == "ckrs_evidence"
+                            else "evidence-baseline")
+                    expected_result_kind = {
+                        "evidence-verify": "EvidenceVerificationResult",
+                        "evidence-challenge": "EvidenceChallengeResult",
+                        "evidence-baseline": "BaselineEvidenceResult",
+                    }[expected_subcommand]
+                    input_norm = str(case_input_path).replace("\\", "/").lower()
+                    source_norm = str(source_root).replace("\\", "/").lower()
+                    cli_ok = False
+                    for tool in rollout["tools"]:
+                        cmd = str(tool.get("command") or "")
+                        cmd_norm = cmd.replace("\\", "/").lower()
+                        out_text = str(tool.get("output") or "")
+                        if (tool.get("exit_code") == 0
+                                and "ckrs.py" in cmd_norm
+                                and expected_subcommand in _bench_cli_subcommands(cmd)
+                                and "--input" in cmd_norm
+                                and input_norm in cmd_norm
+                                and "--source-root" in cmd_norm
+                                and source_norm in cmd_norm
+                                and expected_result_kind in out_text):
+                            cli_ok = True
+                            break
+                    if not cli_ok:
+                        prefix = ("CKRS_TREATMENT_EVIDENCE_CLI_NOT_EXECUTED"
+                                  if method_name == "ckrs_evidence"
+                                  else "BASELINE_EVIDENCE_CLI_NOT_EXECUTED")
+                        errors.append(f"{prefix}:{method_name}:{tid}")
             pf = Path(str(o.get("prompt_file") or ""))
             if not pf.is_file() or sha256_bytes(pf.read_bytes()) != o.get("prompt_sha256"):
                 errors.append(f"PROMPT_MISSING_OR_TAMPERED:{method_name}:{tid}")

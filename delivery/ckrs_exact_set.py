@@ -2264,10 +2264,18 @@ def _validate_coexistence_receipt(path_value: str | None, subject: str,
         subs = re.findall(r"-m\s+pa_ases[\"']?\s+([A-Za-z0-9_-]+)", cmd, re.I)
         if not any(s in ("status", "bundle-info", "doctor", "verify") for s in subs):
             continue
+        out_text = str(t.get("output") or "")
         try:
-            out_obj = json.loads(str(t.get("output") or ""))
+            out_obj = json.loads(out_text)
         except Exception:  # noqa: BLE001
             out_obj = None
+            start = out_text.find("{")
+            end = out_text.rfind("}")
+            if start >= 0 and end > start:
+                try:
+                    out_obj = json.loads(out_text[start:end + 1])
+                except Exception:  # noqa: BLE001
+                    out_obj = None
         if isinstance(out_obj, dict) and any(
                 k in out_obj for k in ("bundle_digest", "bundle", "state", "current")):
             pa_tools.append(t)

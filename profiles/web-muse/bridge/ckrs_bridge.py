@@ -52,6 +52,8 @@ DISCOVERY_PATH = "/lite/"
 # (HTML 4.01 PUBLIC doctype) while html.duckduckgo.com returned a 202 anomaly
 # page with zero result links.
 DISCOVERY_FALLBACKS = (("html.duckduckgo.com", "/html/"),)
+# U8 second index: Bing RSS (fixture shape in fixtures/discovery-2026-12-16)
+BING_RSS_ENDPOINT = ("www.bing.com", "/search")
 MAX_TIMEOUT_SECONDS = 30.0
 MAX_RESPONSE_BYTES = 262144
 MAX_REDIRECTS = 5
@@ -453,7 +455,8 @@ def _fetch_with_hops(url: str, policy: dict, proxy: dict, retries: int,
                 exc.requested_from = exc.requested_from or (current if redirects else None)
                 exc.redirect_chain = list(redirects)
                 raise
-            except (TimeoutError, socket.timeout, ConnectionError) as exc:
+            except (TimeoutError, socket.timeout, ConnectionError,
+                    http.client.IncompleteRead, http.client.RemoteDisconnected) as exc:
                 last_exc = exc
                 if attempt < retries:
                     retry_count += 1
@@ -699,17 +702,42 @@ def _parse_discovery_candidates(raw_html: str, base_allowed_roots: list[str],
     return candidates
 
 
+def _parse_bing_rss_candidates(raw_xml: str, base_allowed_roots: list[str],
+                               limit: int) -> list[dict]:
+    urls: list[str] = []
+    for m in re.finditer(r"<link>(https://[^<\s]+)</link>", html.unescape(raw_xml)):
+        candidate = m.group(1).strip()
+        if "bing.com" in (urlsplit(candidate).hostname or ""):
+            continue
+        if candidate not in urls:
+            urls.append(candidate)
+    candidates = []
+    for url in urls[:limit]:
+        try:
+            host = normalize_host(urlsplit(url).hostname or "")
+        except PolicyError:
+            continue
+        candidates.append({
+            "candidate_id": f"cand-{len(candidates) + 1:03d}",
+            "url": url, "host": host,
+            "already_in_base_allowlist": host in base_allowed_roots,
+            "approved": False,
+        })
+    return candidates
+
+
 def cmd_discover(args: argparse.Namespace) -> tuple[dict, int]:
     base_policy = load_policy(args.config)
     proxy = parse_proxy(args.proxy_env)
     limit = max(1, min(int(args.limit), MAX_DISCOVERY_LIMIT))
-    endpoints = [(DISCOVERY_HOST, DISCOVERY_PATH), *DISCOVERY_FALLBACKS]
+    engine = getattr(args, "engine", "ddg") or "ddg"
+    endpoints = [BING_RSS_ENDPOINT] if engine == "bing-rss" else [(DISCOVERY_HOST, DISCOVERY_PATH), *DISCOVERY_FALLBACKS]
     primary_host, primary_path = endpoints[0]
     result = _result_base("discover", base_policy, [], args.config,
                           proxy is not None, args.proxy_env)
     result.update({
         "ok": False, "status": "ERROR", "reason": None,
-        "query": args.query, "limit": limit,
+        "query": args.query, "limit": limit, "engine": engine,
         "search_host": primary_host,
         "search_endpoint": _discovery_url(primary_host, primary_path, args.query),
         "search_endpoints": [_discovery_url(h, p, args.query) for h, p in endpoints],
@@ -735,7 +763,8 @@ def cmd_discover(args: argparse.Namespace) -> tuple[dict, int]:
     chosen = None
     chosen_candidates: list[dict] = []
     for idx, (host, path) in enumerate(endpoints):
-        url = _discovery_url(host, path, args.query)
+        url = (_discovery_url(host, path, args.query) + "&format=rss"
+               if engine == "bing-rss" else _discovery_url(host, path, args.query))
         attempt = {
             "host": host, "endpoint": url, "status": "ERROR", "reason": None,
             "http_status": None, "bytes": 0, "sha256": None,
@@ -766,7 +795,8 @@ def cmd_discover(args: argparse.Namespace) -> tuple[dict, int]:
                             "message": f"{type(exc).__name__}: {exc}"})
         if fetched is not None:
             body = fetched["raw_body"]
-            candidates = _parse_discovery_candidates(
+            parser = _parse_bing_rss_candidates if engine == "bing-rss" else _parse_discovery_candidates
+            candidates = parser(
                 body.decode("utf-8-sig", errors="replace"),
                 base_policy["allowed_roots"], limit,
             )
@@ -861,10 +891,11 @@ def build_parser() -> argparse.ArgumentParser:
             p.add_argument("--url", required=True)
             p.add_argument("--allow-host", action="append", default=[])
             p.add_argument("--approval-source", default="discovery_candidate",
-                           choices=("discovery_candidate", "operator_seeded"))
+                           choices=("discovery_candidate", "operator_seeded", "jit_fetch"))
         else:
             p.add_argument("--query", required=True)
             p.add_argument("--limit", type=int, default=10)
+            p.add_argument("--engine", default="ddg", choices=("ddg", "bing-rss"))
     return ap
 
 

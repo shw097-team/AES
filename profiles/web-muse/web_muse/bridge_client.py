@@ -43,10 +43,12 @@ def _run_bridge(bridge_cli: Path, args: list[str], timeout: int = 120) -> tuple[
 
 
 def discover(task_dir: Path, query: str, policy_path: Path, retries: int,
-             bridge_cli: Path = DEFAULT_BRIDGE_CLI) -> tuple[dict, dict]:
+             bridge_cli: Path = DEFAULT_BRIDGE_CLI,
+             engine: str = "ddg", limit: int = 10) -> tuple[dict, dict]:
     args = [
         "discover", "--query", query, "--config", str(policy_path),
-        "--out", str(task_dir), "--retries", str(retries), "--limit", "10",
+        "--out", str(task_dir), "--retries", str(retries),
+        "--limit", str(limit), "--engine", engine,
     ]
     return _run_bridge(bridge_cli, args, timeout=120)
 
@@ -57,7 +59,7 @@ def fetch(task_dir: Path, fetch_id: str, url: str, policy_path: Path,
           source: str = "discovery_candidate") -> tuple[dict, dict, Path]:
     snapshot_dir = Path(task_dir) / "snapshots" / fetch_id
     snapshot_dir.mkdir(parents=True, exist_ok=True)
-    if source not in ("discovery_candidate", "operator_seeded"):
+    if source not in ("discovery_candidate", "operator_seeded", "jit_fetch"):
         source = "discovery_candidate"
     args = [
         "fetch", "--url", url, "--config", str(policy_path),

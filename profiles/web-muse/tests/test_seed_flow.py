@@ -66,13 +66,13 @@ def test_discovery_empty_then_operator_seed_completes_flow(tmp_path, net):
     st = service.reject_pending(tid, pending["pending_id"])
     assert st["approvals"]["pending_hosts"] == []
 
-    # Exact-host scope is mandatory even for seeds (subdomain is out of scope).
+    # U1: subdomain of an authorized root inherits scope, basis recorded.
     st = service.approve(tid, urls=["https://sub.approved.example.test/doc.md"],
                          actor="user")
-    assert st["approvals"]["approved_hosts"] == []
-    assert st["approvals"]["pending_hosts"][0]["host"] == "sub.approved.example.test"
-    st = service.reject_pending(tid, st["approvals"]["pending_hosts"][0]["pending_id"])
-    assert st["approvals"]["pending_hosts"] == []
+    assert st["approvals"]["approved_hosts"] == ["sub.approved.example.test"]
+    sub = st["approvals"]["candidate_approvals"][0]
+    assert sub["host_basis"] == "SUBDOMAIN_INHERITED"
+    assert sub["authorized_root"] == "approved.example.test"
 
     # In-scope seeds approve directly and are marked operator_seeded.
     st = service.approve(tid, urls=[
@@ -82,6 +82,7 @@ def test_discovery_empty_then_operator_seed_completes_flow(tmp_path, net):
     assert st["approvals"]["approved_urls"] == [
         "https://approved.example.test/doc.md",
         "https://second.example.test/note.md",
+        "https://sub.approved.example.test/doc.md",
     ]
     assert st["approvals"]["operator_seeded_urls"] == st["approvals"]["approved_urls"]
     assert st["approvals"]["discovery_status"] == "DISCOVERY_EMPTY"
@@ -93,9 +94,12 @@ def test_discovery_empty_then_operator_seed_completes_flow(tmp_path, net):
     assert discovery_stage["detail"]["skipped_reason"] == "skipped_operator_seeded"
     assert st["current_state"] == "fetch"
 
+    net.set_route("sub.approved.example.test", "/doc.md", status=200,
+                  headers={"Content-Type": "text/markdown; charset=utf-8"},
+                  body="# Sub Fixture\nSubdomain inherited scope fixture.\n")
     st = service.fetch(tid)
     assert st["current_state"] == "grading"
-    assert len(st["fetches"]) == 2
+    assert len(st["fetches"]) == 3
     assert all(f["status"] == "HIT" for f in st["fetches"])
     assert all(f["operator_seeded"] is True for f in st["fetches"])
     assert all(f["source"] == "operator_seeded" for f in st["fetches"])
@@ -161,6 +165,7 @@ def test_discovery_empty_then_operator_seed_completes_flow(tmp_path, net):
     assert ledger["discovery"]["operator_seed_urls"] == [
         "https://approved.example.test/doc.md",
         "https://second.example.test/note.md",
+        "https://sub.approved.example.test/doc.md",
     ]
     assert ledger["discovery"]["response_sha256"] == st["discovery"]["response_sha256"]
     assert ledger["status"]["discovery_effective_state"] == "SEEDED"

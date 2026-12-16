@@ -5,8 +5,8 @@
 - Base core: CKRS `0.2.1` (`PRIMARY_UNCHANGED`)
 - Profile placement: `ADDITIVE_PROFILE_NOT_PRIMARY`
 - Release status: **Owner-authorized available profile release**
-- Release tag: `web-muse-2026.12.16-r2`
-- Supersedes: `web-muse-2026.12.16-r1` (`98d1da3`; GitHub Release not created)
+- Release tag: `web-muse-2026.12.17-r3`
+- Supersedes: `web-muse-2026.12.16-r2`
 - GitHub Release: **created** — https://github.com/shw097-team/CKRS/releases/tag/web-muse-2026.12.16-r2
   (release id `484612478`; published `2026-12-16T10:25:30Z`; `make_latest=false`, so
   `v0.2.1` remains the repository's Latest release)
@@ -87,3 +87,29 @@ moving the tag.
 CR11 license/NOTICE selection remains pending. No open-source license is
 selected or implied; CKRS original content remains All rights reserved until the
 Owner specifies license terms. See `LICENSE-PENDING.md` and `NOTICE.md`.
+
+
+## r3 changes (2026-12-17): U1-U8 + JIT/JIT+ governance
+
+Owner authorization (2026-12-17, verbatim):
+> 用戶授權你讀取並使用"C:\Projects\Agent_Workspace\API KEY\GITHUB-REPO_SHW097-4.txt"，把本次內容上推到REPO，並公佈可用
+
+- U1-U8 upgrade: host normalization/subdomain inheritance, seed relaxation,
+  multi-query discovery, auto-approve/fetch backfill, evidence automation,
+  local-source leg, failure package, Bing RSS second index.
+- JIT governance mode (`--mode pipeline|jit`, pipeline default unchanged):
+  fetch/claims/deliver gates, hash-chain ledger, fail-closed delivery.
+- Operator-fed intake leg with per-claim evidence classes
+  (DIRECT_FETCH / OPERATOR_FED_NOT_DIRECT_FETCH / LOCAL_SOURCE),
+  zero per-domain approval cards.
+- JIT+ operating protocol + programmatic `jit-check` gate: exploration
+  floors, eight-section completeness, source-URL traceability, local leg,
+  parallel lanes, adversarial round, gap-fill loop, controlled budget
+  2-3x native research cost.
+- Source-quality gate: five-class grading, legacy+third-party share <=25%,
+  material claims require current-primary or independent-measurement support.
+- Verification (Muse VM, TEST_ENV_ONLY): pytest 57 passed; blind
+  single-instruction verdicts JIT+ 92 vs native 89 (tie-band upper bound).
+- Core CKRS v0.2.1 remains PRIMARY_UNCHANGED; profile remains
+  ADDITIVE_PROFILE_NOT_PRIMARY. `make_latest=false` for the r3 release so
+  `v0.2.1` remains the repository Latest.

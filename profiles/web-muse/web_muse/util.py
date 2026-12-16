@@ -160,6 +160,31 @@ def normalize_hosts(values) -> list[str]:
     return out
 
 
+def host_authorized(host, authorized_hosts) -> tuple[bool, str | None, str | None]:
+    """U1: exact host or subdomain of an authorized root (www-insensitive).
+
+    Returns (within, matched_authorized_root, basis). Ledger callers record
+    basis so inheritance is auditable, never silent.
+    """
+    try:
+        h = normalize_host(str(host))
+    except WebMuseError:
+        return False, None, None
+    for raw in authorized_hosts or []:
+        try:
+            root = normalize_host(str(raw))
+        except WebMuseError:
+            continue
+        bare = root[4:] if root.startswith("www.") else root
+        if h == root:
+            return True, root, "EXACT_HOST"
+        if h == bare or h == "www." + bare:
+            return True, root, "WWW_NORMALIZED"
+        if h.endswith("." + bare):
+            return True, root, "SUBDOMAIN_INHERITED"
+    return False, None, None
+
+
 def origin_group(host: str) -> str:
     host = normalize_host(host)
     return host[4:] if host.startswith("www.") else host

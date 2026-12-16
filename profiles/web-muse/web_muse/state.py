@@ -15,7 +15,7 @@ from . import __version__
 from .util import (
     BASE_CORE_PRIMARY_STATUS, BRIDGE_RETRIEVAL_LABEL, FORMAL_RELEASE,
     PROFILE_PLACEMENT, RELEASE_CLASS, STAGES,
-    WebMuseError, canonical_sha256, read_json, safe_task_dir, sha256_bytes,
+    WebMuseError, canonical_sha256, host_authorized, read_json, safe_task_dir, sha256_bytes,
     sha256_file, utc_now, write_json_atomic,
 )
 
@@ -114,6 +114,33 @@ def _brief_stage(task_dir: Path) -> tuple[bool, dict, str | None]:
 def _discovery_stage(task_dir: Path) -> tuple[bool, dict, str | None]:
     disc = _maybe_json(task_dir / "discovery.json")
     approvals = _maybe_json(task_dir / "approvals.json") or {}
+    jit_urls = sorted({
+        str(c.get("url"))
+        for c in approvals.get("candidate_approvals") or []
+        if isinstance(c, dict) and c.get("url") and c.get("source") == "jit_fetch"
+    })
+    intake_urls = sorted({
+        str(r.get("original_url")) for r in fetch_records(task_dir)
+        if r.get("source") == "operator_fed_intake" and r.get("original_url")
+    })
+    if intake_urls and not jit_urls and not (
+            isinstance(disc, dict)
+            and disc.get("kind") == "BridgeDiscoveryReceipt"):
+        return True, {
+            "present": False, "skipped": True,
+            "skipped_reason": "skipped_jit_operator_fed_intake",
+            "effective_status": "JIT_INTAKE", "operator_seeded": False,
+            "jit_intake_urls": intake_urls,
+            "evidence_class": "OPERATOR_FED_NOT_DIRECT_FETCH",
+        }, None
+    if jit_urls and not (isinstance(disc, dict)
+                         and disc.get("kind") == "BridgeDiscoveryReceipt"):
+        return True, {
+            "present": False, "skipped": True,
+            "skipped_reason": "skipped_jit_exploration",
+            "effective_status": "JIT", "operator_seeded": False,
+            "jit_fetch_urls": jit_urls,
+        }, None
     seed_urls = sorted({
         str(c.get("url"))
         for c in approvals.get("candidate_approvals") or []
@@ -185,8 +212,13 @@ def _approval_stage(task_dir: Path) -> tuple[bool, dict, str | None, list[str]]:
         str(c.get("url")) for c in candidate_approvals
         if isinstance(c, dict) and c.get("url") and c.get("host") in host_approvals
     })
-    done = bool(approved_urls) and not open_pending
+    intake_urls = sorted({
+        str(r.get("original_url")) for r in fetch_records(task_dir)
+        if r.get("source") == "operator_fed_intake" and r.get("original_url")
+    })
+    done = bool(approved_urls or intake_urls) and not open_pending
     detail = {
+        "operator_fed_intake_urls": intake_urls,
         "approved_hosts": sorted(host_approvals.keys()),
         "approved_urls": approved_urls,
         "candidate_approvals": candidate_approvals,
@@ -207,7 +239,9 @@ def _fetch_stage(task_dir: Path, approved_urls: list[str]) -> tuple[bool, dict, 
         if rec.get("status") not in (None, "APPROVAL_REQUIRED", "RUNNING"):
             terminal[rec.get("original_url")] = rec
     missing = [u for u in approved_urls if u not in terminal]
-    done = bool(approved_urls) and not missing
+    intake_terminal = [r for r in terminal.values()
+                       if r.get("source") == "operator_fed_intake"]
+    done = bool(approved_urls or intake_terminal) and not missing
     statuses = {}
     for rec in records:
         statuses[rec.get("status")] = statuses.get(rec.get("status"), 0) + 1
@@ -372,8 +406,8 @@ def derive_state(task_dir: Path, task: dict | None = None) -> dict:
         candidates_ui.append({
             **cand,
             "approval_status": approval_status,
-            "within_task_scope": host in authorized,
-            "needs_user_approval": host not in authorized,
+            "within_task_scope": host_authorized(host, authorized)[0],
+            "needs_user_approval": not host_authorized(host, authorized)[0],
         })
     delivery_available = bool((task_dir / "deliverables" / "delivery-manifest.json").is_file())
     downloads = []
@@ -403,6 +437,7 @@ def derive_state(task_dir: Path, task: dict | None = None) -> dict:
         "retrieval_label": BRIDGE_RETRIEVAL_LABEL,
         "created_at": task.get("created_at"),
         "question": task.get("question"),
+        "mode": task.get("mode") or "pipeline",
         "scope_id": task.get("scope_id"),
         "authorized_hosts": task.get("authorized_hosts") or [],
         "search_query": task.get("search_query"),

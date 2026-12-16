@@ -36,6 +36,8 @@ FIXTURE_HOSTS = [
     "docs.example.test",
     "github.com",
     "raw.githubusercontent.com",
+    "sub.approved.example.test",
+    "www.bing.com",
 ]
 
 

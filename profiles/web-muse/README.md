@@ -135,3 +135,140 @@ python -B -m pytest -q -p no:cacheprovider profiles\web-muse\tests
 ```
 
 測試使用本地 fake CONNECT proxy + TLS origin 模擬 fake-IP+proxy 環境，不需外網。
+
+## JIT 治理模式（--mode jit）
+
+前置治理（先建 task/寫主張/核准主機）改為閘門式 JIT 治理：探索自由，
+治理只在 fetch／主張／交付三個時點介入。舊 pipeline 模式不變（預設）。
+
+```bash
+# Fetch 閘門：task 延遲建立，第一次 fetch 主機時即時核准+快照/receipt 入帳，
+# 同主機後續 fetch 不重複核准
+python profiles/web-muse/run.py --data-dir <dir> jit-fetch \
+  --url https://example.org/doc --question "<研究問題>" --scope-id <scope>
+python profiles/web-muse/run.py --data-dir <dir> jit-fetch \
+  --url https://other.example.net/page --task-id <task-id>
+
+# 主張閘門：草稿後登記/抽取主張逐條綁快照；無支撐者開 NEEDS_EVIDENCE
+# 標記（append-only，不可刪除，只能補證 RESOLVED 或降級 DOWNGRADED）
+python profiles/web-muse/run.py --data-dir <dir> jit-claims \
+  --task-id <task-id> --draft draft.md [--claims claims.json]
+
+# 交付閘門：未解 material 標記未降級時 fail-closed 阻擋；
+# 通過後跑 CKRS evidence-verify+獨立性分級+對抗 challenge，產七件交付
+python profiles/web-muse/run.py --data-dir <dir> jit-deliver \
+  --task-id <task-id> --draft draft.md --claims claims.json [--downgrade C2]
+```
+
+- 綜合由操作者原生寫作（draft.md），profile 做閘門+分級+ledger，
+  JIT 模式不做模板 synthesize。
+- 全程事件入 hash-chain append-only ledger（`jit-ledger.jsonl`），
+  竄改可偵測且閘門 fail-closed（`JIT_LEDGER_TAMPERED`）。
+- JIT 核准 basis 為 `JIT_FIRST_FETCH_HOST_APPROVAL` 明示入帳，
+  不冒充用戶逐主機預授權；bridge U1 政策與 coverage label 不變。
+- 主張抽取為確定性規則（數字/量化句）+操作者登記，非語意 entailment。
+- pipeline 與 jit 入口互斥（`MODE_MISMATCH`），不得繞過閘門。
+
+### JIT intake 腿（operator-fed，證據分級）
+
+`jit-fetch` 直連外網會觸發平台逐網域核准卡；intake 腿改由操作者以平台
+`browser.search`/`browser.open` 抓頁、檔案餵入，profile 不直連、零核准卡：
+
+```bash
+# intake.json：單筆物件、清單，或 {"items":[...]}；每筆必填
+# url / text（抽取文字）/ retrieved_at / operator_statement，title/source_tool 選填
+python profiles/web-muse/run.py --data-dir <dir> jit-intake \
+  --file intake.json --question "<研究問題>" --scope-id <scope>
+python profiles/web-muse/run.py --data-dir <dir> jit-intake \
+  --file more.json --task-id <task-id>
+# 之後 jit-claims / jit-deliver 同上，閘門規則不變
+```
+
+證據分級（不可移除、不可升級冒充）：
+
+- `DIRECT_FETCH`：bridge 直連 fetch 快照（有 TLS/redirect receipt）。
+- `OPERATOR_FED_NOT_DIRECT_FETCH`：intake 快照。hash 綁平台抽取文字而非
+  來源原文，無 TLS/redirect receipt，操作者聲明不可由 profile 獨立驗證。
+- `LOCAL_SOURCE`：授權本地檔案。
+
+分級標記寫入快照檔頭、receipt（`OperatorFedIntakeReceipt`）、fetch record、
+coverage channel 與交付物；每條主張在 claim-grades/conclusion 揭露
+`evidence_class_counts`（直連/intake/local 分開計），unresolved-gaps 對
+intake 支撐主張加揭露行。竄改快照/receipt/record 或刪除檔案與 ledger
+交叉核對不符時 fail-closed（`JIT_LEDGER_TAMPERED`）。關鍵主張建議以
+`jit-fetch` 直連補強，intake 只作日常探索與次級證據。
+
+### JIT 操作協定（探索下限與完整性，2026-12-16 驗收教訓）
+
+JIT 閘門只保證證據治理，不保證探索深度。驗收實測顯示：閘門通過即交卷的
+操作者投入不足（開頁太少、報告太窄），成果輸給原生研究。以下為 JIT 模式
+操作者必須遵守的協定（「做到最好」的可檢查版本）：
+
+1. **探索下限**（交付前逐項核對，未達不得進交付閘門）：
+   - 搜尋 ≥20 次、開頁 ≥12 次（intake 來源 ≥15，一手/提交者來源 ≥8）；
+   - 每個比較對象至少 3 個一手來源（官方文件/repo/論文/提交者記錄）；
+   - 至少 2 個獨立測量或第三方稽核來源；找不到須明示並降級相關主張。
+2. **完整性檢查清單**（報告必備章節，缺一不可）：
+   架構/機制比較、效能與成本宣稱分級（廠商自測/競品/獨立分開）、
+   矛盾與爭議專節、維運與風險、適用場景矩陣、參考架構或決策樹、
+   可執行驗證協定（POC/bake-off 與預先寫定的切換門檻）、證據缺口清單。
+3. **缺口補查輪**：草稿完成、登記主張之前，強制一輪對抗補查——
+   找反證、找更新版本、找獨立測量；補查結果入 intake 並更新草稿，
+   才進 `jit-claims`。不得以「閘門已可通過」為由跳過。
+4. **篇幅不是目標，覆蓋是**：下限是地板不是天花板；達到下限後仍以
+   「讀者能否據此做決定」為準，未答問題寫入證據缺口而非默默省略。
+
+### JIT+ 組合形態（原生探索+本地腿+平行+對抗+補查+程式閘門）
+
+目標：一次指令成果勝原生。治理只是門票，增益來自原生沒有的五件事：
+本地知識腿、平行多線探索、形式化對抗輪、證據驅動補查迴圈、程式強制完整性。
+
+**受控高容許預算 = 原生研究成本 2~3 倍**（不可無上限）。
+原生單次典型成本（實測）：搜尋 25–30、開頁 15–20、耗時 2–5 分鐘。
+換算：下限目標 2 倍投入（搜尋 ≥50、開頁 ≥30）；上限 3 倍
+（搜尋 ≤90、開頁 ≤60、intake ≤60、牆鐘 ≤15 分鐘）。
+平行拆線 ≤4 條；對抗輪 1 輪；補查迴圈 ≤2 輪。超限須停並揭露。
+驗收 META 須報告實際成本倍率（對照原生臂同題實測的搜尋/開頁/耗時）。
+
+操作流程：
+1. **本地腿先行**：QMD `--mode vsearch` 與 CKRS local/memory search
+   各至少 1 輪；命中結果入證據（LOCAL_SOURCE 或 intake 揭露
+   `hits_in_intake_disclosed`），無命中須明示 `no_hit_disclosed`。
+   帶入過去結論、查與舊結論的矛盾。
+2. **平行拆線**：每比較對象/主張群一條子代理線（≤4），各自原生探索
+   後合併 intake；主操作者負責綜合寫作。
+3. **草稿+八章節+來源 URL 清單**：報告必附來源清單且 URL 與 intake
+   來源逐一對應（報告本身可回溯）。
+4. **對抗輪**：獨立子代理找反證+逐主張語意 entailment 查核；
+   不支撐者補證、改寫或降級。
+5. **補查迴圈**：INSUFFICIENT 主張定向補查（≤2 輪），解決或降級。
+6. **程式閘門** `jit-check`（或 `jit-deliver --meta` 前置強制）：
+
+```bash
+python profiles/web-muse/run.py --data-dir <dir> jit-check \
+  --task-id <task-id> --draft draft.md --meta meta.json [--waive <item>]
+# meta.json 申報：searches/opens/primary_sources/independent_measurements/
+# parallel_lanes/adversarial_rounds/gap_rounds/wall_seconds/
+# local_leg{qmd_vsearch_rounds,ckrs_local_search_rounds,local_hits,
+# no_hit_disclosed}；intake 數與 URL 由 ledger 交叉核對
+```
+
+未達下限/缺章節/來源 URL 不對應/超預算 → fail-closed 列缺項；
+`--waive` 逐項豁免入 ledger 揭露，完整性項目（計數不符）不可豁免。
+停止條件：預算任一上限觸及即停、揭露超限並以現有證據交付或降級。
+
+**來源品質協定（v4）**：intake 每筆申報 `source_quality`：
+`CURRENT_PRIMARY`（現行官方文件/repo/論文/提交者）／`LEGACY`（舊版文件，
+僅作歷史對照須標註）／`THIRD_PARTY_SUMMARY`（第三方彙整/SEO 綜述，
+僅作線索，不作關鍵主張唯一支撐）／`INDEPENDENT_MEASUREMENT`／
+`COMPETITOR`。優先現行一手。`jit-check` 程式閘門：LEGACY+
+THIRD_PARTY_SUMMARY 占 intake ≤25%（可豁免揭露）；material 主張
+support 至少 1 個 CURRENT_PRIMARY 或 INDEPENDENT_MEASUREMENT
+（不可豁免）；部分申報 fail-closed（不可豁免）；URL/標題啟發式
+交叉檢查可疑申報並揭露（可豁免接受，不自動改級、不假裝完全驗證）。
+全未申報為舊模式相容（閘門未啟用，交付物揭露 UNDECLARED 構成）；
+JIT+ 驗收必須全量申報。coverage-ledger/claim-grades/manifest
+揭露 source_quality 構成統計。
+JIT+ META 必須申報 `"source_quality_gate": true` 且先跑 `jit-claims`
+再跑 `jit-check`（無主張登記或草稿已變更時品質閘 fail-closed）；
+同 URL re-intake 以最新申報為準（更正路徑）；比例以正規化 URL 去重。

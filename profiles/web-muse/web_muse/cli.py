@@ -53,6 +53,45 @@ def build_parser() -> argparse.ArgumentParser:
     p_create.add_argument("--authorized-host", action="append", default=[])
     p_create.add_argument("--search-query", default=None)
     p_create.add_argument("--retries", type=int, default=2)
+    p_create.add_argument("--local-root", action="append", default=[])
+    p_create.add_argument("--local-file", action="append", default=[])
+    p_create.add_argument("--no-upgrade", action="store_true")
+    p_create.add_argument("--mode", choices=["pipeline", "jit"], default="pipeline")
+
+    p_jfetch = sub.add_parser("jit-fetch")
+    p_jfetch.add_argument("--url", required=True)
+    p_jfetch.add_argument("--task-id", default=None)
+    p_jfetch.add_argument("--question", default=None)
+    p_jfetch.add_argument("--scope-id", default=None)
+    p_jfetch.add_argument("--actor", choices=["agent"], default="agent")
+
+    p_jintake = sub.add_parser("jit-intake")
+    p_jintake.add_argument("--file", required=True,
+                           help="intake JSON: object, list, or {items:[...]}")
+    p_jintake.add_argument("--task-id", default=None)
+    p_jintake.add_argument("--question", default=None)
+    p_jintake.add_argument("--scope-id", default=None)
+    p_jintake.add_argument("--actor", choices=["agent"], default="agent")
+
+    p_jclaims = sub.add_parser("jit-claims")
+    p_jclaims.add_argument("--task-id", required=True)
+    p_jclaims.add_argument("--draft", required=True, help="path to draft markdown")
+    p_jclaims.add_argument("--claims", default=None, help="path to claims JSON list")
+
+    p_jcheck = sub.add_parser("jit-check")
+    p_jcheck.add_argument("--task-id", required=True)
+    p_jcheck.add_argument("--draft", required=True, help="path to draft markdown")
+    p_jcheck.add_argument("--meta", required=True, help="path to META JSON")
+    p_jcheck.add_argument("--waive", action="append", default=[])
+
+    p_jdeliver = sub.add_parser("jit-deliver")
+    p_jdeliver.add_argument("--task-id", required=True)
+    p_jdeliver.add_argument("--draft", required=True, help="path to draft markdown")
+    p_jdeliver.add_argument("--claims", default=None, help="path to claims JSON list")
+    p_jdeliver.add_argument("--downgrade", action="append", default=[])
+    p_jdeliver.add_argument("--meta", default=None,
+                            help="META JSON; enforces jit-check pre-gate")
+    p_jdeliver.add_argument("--waive", action="append", default=[])
 
     p_disc = sub.add_parser("discover")
     p_disc.add_argument("--task-id", required=True)
@@ -64,10 +103,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_approve.add_argument("--host", action="append", default=[])
     p_approve.add_argument("--actor", choices=["user", "agent"], default="user")
     p_approve.add_argument("--user-confirmed", action="store_true")
+    p_approve.add_argument("--auto", action="store_true")
+    p_approve.add_argument("--top", type=int, default=3)
 
     p_reject = sub.add_parser("reject-pending")
     p_reject.add_argument("--task-id", required=True)
     p_reject.add_argument("--pending-id", required=True)
+
+    p_fail = sub.add_parser("failure-package")
+    p_fail.add_argument("--task-id", required=True)
+    p_fail.add_argument("--reason", default="")
 
     p_fetch = sub.add_parser("fetch")
     p_fetch.add_argument("--task-id", required=True)
@@ -93,10 +138,17 @@ def main(argv: list[str] | None = None) -> int:
             return _emit(service.get_task(ns.task_id))
         if ns.cmd == "create-task":
             st = service.create_task(ns.question, ns.scope_id, ns.authorized_host,
-                                     search_query=ns.search_query, retries=ns.retries)
+                                     search_query=ns.search_query, retries=ns.retries,
+                                     local_roots=ns.local_root, local_files=ns.local_file,
+                                     upgrade_defaults=not ns.no_upgrade,
+                                     mode=ns.mode)
             return _emit(st)
         if ns.cmd == "discover":
             return _emit(service.discover(ns.task_id))
+        if ns.cmd == "failure-package":
+            return _emit(service.failure_package(ns.task_id, ns.reason))
+        if ns.cmd == "approve" and ns.auto:
+            return _emit(service.approve_auto(ns.task_id, top=ns.top))
         if ns.cmd == "approve":
             st = service.approve(
                 ns.task_id, candidate_ids=ns.candidate_id, urls=ns.url,
@@ -110,6 +162,39 @@ def main(argv: list[str] | None = None) -> int:
         if ns.cmd == "synthesize":
             synthesis = read_json(Path(ns.synthesis))
             return _emit(service.synthesize(ns.task_id, synthesis))
+        if ns.cmd == "jit-fetch":
+            return _emit(service.jit_fetch(
+                ns.url, task_id=ns.task_id, question=ns.question,
+                scope_id=ns.scope_id, actor=ns.actor))
+        if ns.cmd == "jit-intake":
+            payload = read_json(Path(ns.file))
+            return _emit(service.jit_intake(
+                payload, task_id=ns.task_id, question=ns.question,
+                scope_id=ns.scope_id, actor=ns.actor))
+        if ns.cmd == "jit-check":
+            from pathlib import Path as _P
+            draft = _P(ns.draft).read_text(encoding="utf-8")
+            meta = read_json(_P(ns.meta))
+            result = service.jit_check(ns.task_id, draft, meta,
+                                       waive=ns.waive)
+            return _emit(result, 0 if result["ok"] else 2)
+        if ns.cmd in ("jit-claims", "jit-deliver"):
+            from pathlib import Path as _P
+            draft = _P(ns.draft).read_text(encoding="utf-8")
+            claims = read_json(_P(ns.claims)) if ns.claims else None
+            if ns.cmd == "jit-claims":
+                return _emit(service.jit_claims(ns.task_id, draft, claims))
+            if ns.meta:
+                check = service.jit_check(
+                    ns.task_id, draft, read_json(_P(ns.meta)),
+                    waive=ns.waive)
+                if not check["ok"]:
+                    return _emit({"ok": False, "error": {
+                        "code": "JIT_CHECK_BLOCKED",
+                        "message": "jit-check pre-gate failed",
+                        "failures": check["failures"]}}, 2)
+            return _emit(service.jit_deliver(
+                ns.task_id, draft, claims, downgrade_claim_ids=ns.downgrade))
         raise WebMuseError("COMMAND_UNKNOWN", str(ns.cmd), 400)
     except WebMuseError as exc:
         _emit({"ok": False, "error": {"code": exc.code, "message": exc.message}})

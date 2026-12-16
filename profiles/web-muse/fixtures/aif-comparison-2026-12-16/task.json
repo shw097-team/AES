@@ -1,0 +1,63 @@
+{
+  "fixture_id": "aif-comparison-2026-12-16",
+  "kind": "WebMuseAIFRegressionFixture",
+  "created_for_date": "2026-12-16",
+  "question": "依 2026-12-16 AIF 對比任務，重跑 CKRS 工程定位與倉庫數量主張的分級與覆蓋帳本。",
+  "scope_id": "aif-comparison-2026-12-16",
+  "authorized_hosts": ["aif.example.test", "docs.example.test"],
+  "search_query": "2026-12-16 AIF comparison CKRS",
+  "candidate_urls": [
+    "https://aif.example.test/2026-12-16/aif-comparison",
+    "https://docs.example.test/CKRS-README.md"
+  ],
+  "provenance": {
+    "derived_from_note": "Public-safe excerpt fixture for reproducibility of the 2026-12-16 AIF comparison task; the full private discussion export stays outside the repository.",
+    "source_file_name": "Autonomous Intelligence Fabric（AIF）_討論.md",
+    "source_file_sha256": "4273d2bfb23517ec76b6ae2c35a99495843ab7ccfbe59b59154597154f7ab827",
+    "source_file_bytes": 303889,
+    "excerpt_only": true
+  },
+  "snapshots": {
+    "aif_discussion_excerpt": "aif-comparison-excerpt.md",
+    "ckrs_readme_excerpt": "ckrs-readme-excerpt.md"
+  },
+  "claims": [
+    {
+      "claim_id": "C1",
+      "text": "2026-12-16 AIF comparison identifies CKRS as a Composable Knowledge & Research Stack.",
+      "material": true,
+      "challenge_query": "NO-COUNTEREVIDENCE-TOKEN",
+      "support": [
+        {"source": "aif_discussion_excerpt", "excerpt": "Composable Knowledge & Research Stack"},
+        {"source": "ckrs_readme_excerpt", "excerpt": "Composable Knowledge & Research Stack"}
+      ],
+      "expected_status": "VERIFIED"
+    },
+    {
+      "claim_id": "C2",
+      "text": "AIF comparison records 10 directly related repositories.",
+      "material": true,
+      "quantitative": true,
+      "challenge_query": "REPO-COUNT-CONFLICT",
+      "support": [
+        {"source": "aif_discussion_excerpt", "excerpt": "10 directly related repositories"}
+      ],
+      "expected_status": "INSUFFICIENT"
+    },
+    {
+      "claim_id": "C3",
+      "text": "AIF comparison proves all 19 repositories are accessible.",
+      "material": true,
+      "quantitative": true,
+      "challenge_query": "ACCESS-19-CONFLICT",
+      "support": [],
+      "expected_status": "UNVERIFIED"
+    }
+  ],
+  "expected_research_status": "LIMITED",
+  "expected_coverage_families": {
+    "web": "HIT",
+    "knowledge": "NOT_CONFIGURED",
+    "memory": "NOT_CONFIGURED"
+  }
+}

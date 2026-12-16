@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "kind": "BridgeDerivativeProvenance",
+  "profile": "web-muse",
+  "derived_from": {
+    "archive": "ckrs-muse-bridge_v0.2_2026-12-16.tar.gz",
+    "archive_sha256": "5923871d413e190193426d1dbf22eb431e720b23464d159b99e9690a73939f2b",
+    "archive_bytes": 5386,
+    "members": {
+      "ckrs-muse-bridge/README.md": "ffe92c59b4c6bb9d9849b614c4bdcf62736809650897598ce2b7f6277e6ade35",
+      "ckrs-muse-bridge/SKILL.md": "3acde815952ef18ed6d749e3b105bb96537115b18b3818a20da189dc3e9f604c",
+      "ckrs-muse-bridge/scripts/ckrs_bridge.py": "1863246c86308077b2e9e014dbebb943dbfe1fe47e07620d47b1677cc7ad50ae"
+    }
+  },
+  "derivative": {
+    "path": "profiles/web-muse/bridge/ckrs_bridge.py",
+    "version": "ckrs-muse-bridge/0.2-webmuse.1",
+    "changes": [
+      "Add strict CKRS U1 policy validation (GET, no credentials/write, 30s/256KiB/5-redirect caps, exact-host only, no wildcard or IP-literal hosts).",
+      "Use deterministic snapshot bytes (no volatile timestamp inside snapshot) and hash exact bytes, fixing Windows line-ending digest mismatch.",
+      "Use HTTPResponse-based response parsing, redirect chain receipts, bounded DTD/entity rejection and gzip/deflate cap enforcement.",
+      "Add structured APPROVAL_REQUIRED responses for unapproved direct or redirect hosts; exits with code 4.",
+      "Record base allowlist, extra_hosts_approved, attempts/retry_count, TLS verification mode and coverage labels in receipts.",
+      "Add discovery receipt persistence and bounded timeout/connection retries for discovery as well as fetch.",
+      "Reject URL credentials, IP-literal/local hostnames and non-HTTPS URLs."
+    ],
+    "coverage_label": "BRIDGE_RETRIEVAL_NOT_CKRS_U1",
+    "discovery_label": "BRIDGE_DISCOVERY_NOT_CKRS_U1",
+    "core_ckrs_modified": false
+  }
+}

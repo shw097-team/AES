@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CKRS Web-Muse Profile</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>CKRS Web-Muse Profile</h1>
+      <p class="subtitle">CKRS v0.2.1 治理骨架 · bridge 檢索腿 · Muse 原生綜合</p>
+    </div>
+    <div class="chips">
+      <span class="chip" id="chip-profile">web-muse</span>
+      <span class="chip warn">BRIDGE_RETRIEVAL_NOT_CKRS_U1</span>
+      <span class="chip danger">formal release: NOT_AUTHORIZED</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="card" id="create-card">
+      <h2>1. 建立研究 Brief</h2>
+      <form id="create-form">
+        <label>研究問題
+          <textarea id="question" rows="3" required placeholder="輸入研究問題"></textarea>
+        </label>
+        <div class="grid-4">
+          <label>Scope ID
+            <input id="scope-id" value="web-muse-task" required>
+          </label>
+          <label>授權主機（每行或逗號分隔，exact host）
+            <input id="authorized-hosts" placeholder="docs.python.org, approved.example.test">
+          </label>
+          <label>Discovery 查詢字串
+            <input id="search-query" placeholder="預設同研究問題">
+          </label>
+          <label>Timeout 重試次數
+            <input id="retries" type="number" min="0" max="5" value="2">
+          </label>
+        </div>
+        <div class="actions">
+          <button type="submit" id="btn-create">建立 Brief</button>
+          <span class="hint">使用者授權任務範圍；範圍外主機必須停下詢問使用者。</span>
+        </div>
+        <p class="error" id="create-error"></p>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="row-between">
+        <h2>2. 研究任務與六狀態</h2>
+        <div class="actions">
+          <select id="task-select"><option value="">（尚無任務）</option></select>
+          <button type="button" id="btn-refresh-task">重新讀取</button>
+        </div>
+      </div>
+      <div id="task-summary" class="summary muted">尚未建立任務。</div>
+      <ol class="state-machine" id="state-machine">
+        <li data-stage="brief"><span class="state-name">brief</span><span class="state-label">Brief 研究啟動</span><span class="state-status">pending</span></li>
+        <li data-stage="discovery"><span class="state-name">discovery</span><span class="state-label">Discovery 候選來源</span><span class="state-status">pending</span></li>
+        <li data-stage="approval"><span class="state-name">approval</span><span class="state-label">Approval 批准留痕</span><span class="state-status">pending</span></li>
+        <li data-stage="fetch"><span class="state-name">fetch</span><span class="state-label">Fetch 抓取快照</span><span class="state-status">pending</span></li>
+        <li data-stage="grading"><span class="state-name">grading</span><span class="state-label">Grading 證據分級</span><span class="state-status">pending</span></li>
+        <li data-stage="delivery"><span class="state-name">delivery</span><span class="state-label">Delivery 交付下載</span><span class="state-status">pending</span></li>
+      </ol>
+      <div id="job-banner" class="job-banner hidden"></div>
+      <div id="last-error" class="error"></div>
+    </section>
+
+    <section class="card" id="brief-card">
+      <h2>Brief</h2>
+      <div id="brief-view" class="kv muted">建立任務後顯示 CKRS brief。</div>
+    </section>
+
+    <section class="card" id="discovery-card">
+      <div class="row-between">
+        <h2>Discovery 候選來源與批准</h2>
+        <div class="actions">
+          <button id="btn-discover" type="button">執行 Discovery</button>
+          <button id="btn-agent-approve" type="button" class="secondary">Agent 範圍內自動批准</button>
+          <button id="btn-approve-selected" type="button">批准所選（User）</button>
+          <button id="btn-fetch" type="button">抓取已批准來源</button>
+        </div>
+      </div>
+      <p class="hint">勾選後可按「批准所選」；agent 只能自動批准落在使用者 authorized_hosts 內的主機。</p>
+      <div class="table-wrap">
+        <table id="candidate-table">
+          <thead><tr><th>選取</th><th>Candidate ID</th><th>Host</th><th>URL</th><th>任務範圍</th><th>批准狀態</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div id="pending-approvals" class="pending-box hidden">
+        <h3>需要使用者明確批准的主機</h3>
+        <div id="pending-list"></div>
+      </div>
+    </section>
+
+    <section class="card" id="fetch-card">
+      <h2>Fetch 快照與 Receipt</h2>
+      <div class="table-wrap">
+        <table id="fetch-table">
+          <thead><tr><th>Fetch ID</th><th>URL / Host</th><th>Status</th><th>Attempts / Retry</th><th>Snapshot SHA-256</th><th>覆蓋標籤</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="synthesis-card">
+      <h2>Muse 原生綜合（提交後由 CKRS evidence-verify 分級）</h2>
+      <p class="hint">每條 claim 必須綁 claim_id、fetch_id、line 與該行原文字串（excerpt）；provenance 真核驗通過且達獨立來源門檻才可能 VERIFIED。</p>
+      <textarea id="synthesis-json" rows="14" spellcheck="false" placeholder="貼上 Muse synthesis JSON"></textarea>
+      <div class="actions">
+        <button id="btn-template" type="button" class="secondary">填入 Synthesis 範本</button>
+        <button id="btn-synthesize" type="button">提交綜合並分級／交付</button>
+      </div>
+      <p class="error" id="synthesis-error"></p>
+    </section>
+
+    <section class="card" id="grading-card">
+      <h2>Grading 與 Delivery</h2>
+      <div id="grade-banner" class="summary muted">尚未分級。</div>
+      <div class="legend">
+        <span class="badge verified">VERIFIED</span>
+        <span class="badge unverified">UNVERIFIED</span>
+        <span class="badge insufficient">INSUFFICIENT</span>
+        <span class="badge blocked">BLOCKED</span>
+      </div>
+      <div class="table-wrap">
+        <table id="grade-table">
+          <thead><tr><th>Claim ID</th><th>主張</th><th>分級</th><th>CKRS 狀態／理由</th><th>獨立支持</th><th>Challenge</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table id="coverage-table">
+          <thead><tr><th>Family</th><th>Outcome</th><th>Attempted</th><th>Label / Reason</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div id="gaps-view" class="gaps"></div>
+      <div id="downloads" class="downloads"></div>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "kind": "CKRSProfile",
+  "id": "web-muse",
+  "name": "CKRS 網頁端 MUSE 專用版",
+  "version": "0.2.1-web-muse.1",
+  "base_ckrs_version": "0.2.1",
+  "status": "PRIVATE_PROFILE_CANDIDATE",
+  "formal_release": "NOT_AUTHORIZED",
+  "release_class": "PRIVATE_PROFILE_CANDIDATE",
+  "description": "CKRS 治理骨架 + ckrs-muse-bridge 檢索腿 + Muse 原生綜合；六狀態研究流程與固定格式可下載交付。",
+  "governance": {
+    "engine": "CKRS v0.2.1 CLI",
+    "commands": ["brief", "evidence-verify"],
+    "single_source_of_truth": [
+      "brief.json",
+      "discovery.json",
+      "approvals.json",
+      "fetches/*/record.json",
+      "grading/evidence-result.json",
+      "deliverables/delivery-manifest.json"
+    ],
+    "frozen_core_touched": false
+  },
+  "retrieval": {
+    "bridge": "ckrs-muse-bridge/0.2-webmuse.1",
+    "source_supplied": "ckrs-muse-bridge v0.2 (2026-12-16 tar.gz)",
+    "transport": "HTTP CONNECT proxy + end-to-end TLS hostname verification",
+    "coverage_label": "BRIDGE_RETRIEVAL_NOT_CKRS_U1",
+    "u1_contract": {
+      "method": "GET",
+      "scheme": "https-only",
+      "allowlist": "exact-host only",
+      "timeout_seconds_max": 30,
+      "max_response_bytes": 262144,
+      "max_redirects": 5,
+      "redirect_recheck": true,
+      "origin_credentials": false,
+      "retries": "bounded timeout/connection retries"
+    },
+    "approval_model": "user authorizes task scope; agent may auto-approve hosts within scope; out-of-scope or redirect hosts pause for explicit user confirmation; approvals recorded in approvals.json and bridge receipts extra_hosts_approved"
+  },
+  "synthesis": "Muse native synthesis submitted at grading stage; every claim binds claim_id and file:line locator plus snapshot SHA-256",
+  "states": [
+    {"key": "brief", "label": "Brief 研究啟動"},
+    {"key": "discovery", "label": "Discovery 候選來源"},
+    {"key": "approval", "label": "Approval 批准留痕"},
+    {"key": "fetch", "label": "Fetch 抓取快照"},
+    {"key": "grading", "label": "Grading 證據分級"},
+    {"key": "delivery", "label": "Delivery 交付下載"}
+  ],
+  "deliverables": [
+    "conclusion.md",
+    "claim-grades-table.md",
+    "claim-grades.json",
+    "coverage-ledger.json",
+    "unresolved-gaps.md",
+    "delivery-manifest.json",
+    "ckrs-web-muse-bundle.zip"
+  ],
+  "claim_grades_visible": ["VERIFIED", "UNVERIFIED", "INSUFFICIENT", "BLOCKED"],
+  "entrypoints": {
+    "cli": "python profiles/web-muse/run.py --data-dir <dir> serve --host 127.0.0.1 --port 8765",
+    "module": "PYTHONPATH=profiles/web-muse python -m web_muse --data-dir <dir> serve"
+  }
+}

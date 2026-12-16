@@ -23,16 +23,29 @@ ckrs-local --json` and `--marketplace pa-ases-local --json` both report
 PA-ASES Skill catalogs. Local test evidence is `TEST_ENV_ONLY`; private
 candidate and formal product release remain separate.
 
-## Convergence candidate v0.2.0 (2026-12-15)
+## Final-closure candidate v0.2.1 (2026-12-16)
 
 `ckrs_exact_set.py` now fails closed on semantic gaps instead of accepting
 fixture-only evidence. Required positive cases reject `LIMITED`/catalog-only,
 Python-worker fanout, sleep-marker background, deterministic helper RLM,
 prefilled challenge answers/RUN experiments, unverified KB headers and
 file-length-only reviews. Receipt-bound same-subject evidence is required via
-the `CKRS_NATIVE_E2E_RECEIPT`, `CKRS_NATIVE_FANOUT_RECEIPT`,
+`CKRS_NATIVE_E2E_RECEIPT`, `CKRS_NATIVE_FANOUT_RECEIPT`,
+`CKRS_NATIVE_RLM_RECEIPT`, `CKRS_RLM_ORACLE`,
 `CKRS_NATIVE_BACKGROUND_RECEIPT`, `CKRS_LIVE_KB_RECEIPT`,
-`CKRS_DOCLING_RECEIPT`, `CKRS_QMD_RECEIPT` and `CKRS_REVIEW_RECEIPT`
-environment variables where applicable. Without them the case fails as
-`HOST_UNVERIFIED`, not PASS. The old v0.1.0 `fresh-review.md` is superseded
-history only.
+`CKRS_MATURE_PARSER_RECEIPT`, `CKRS_QMD_RECEIPT`,
+`CKRS_HYPERRESEARCH_RECEIPT`, `CKRS_ARIS_RECEIPT`,
+`CKRS_COEXISTENCE_RECEIPT`, `CKRS_RESEARCH_BENCHMARK_RECEIPT`,
+`CKRS_PAPER_FULLTEXT_QA_RECEIPT`, `CKRS_VERSIONED_DOCS_RECEIPT`,
+`CKRS_DEEP_SYNTHESIS_RECEIPT` and `CKRS_REVIEW_RECEIPT` where applicable.
+Without them the case fails as `HOST_UNVERIFIED`, not PASS.
+
+v0.2.1 review is acyclic and two-phase: run `--mode behavior` to seal the 63
+substantive cases (excluding `CKRS-31-P`) in `behavior-set-receipt.json`; a
+fresh reviewer reads that receipt and raw case files, writes its own
+transcript/data and host rollout evidence, and binds all 63 case-record hashes
+(no verdict is prompted, no self-reference); then run `--mode finalize
+--review-receipt <receipt>` to adjudicate `CKRS-31-P` and emit the final
+64-case `exact-set-receipt.json`. Every case checks `harness_exit == 0`, the
+original-Oracle subject exit is present in raw `.exit.txt` files, and raw
+hashes match. The old v0.1.0 `fresh-review.md` is superseded history only.

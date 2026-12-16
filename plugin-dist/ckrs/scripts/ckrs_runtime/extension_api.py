@@ -71,7 +71,6 @@ class ExtensionRegistry:
         candidates: list[tuple[str, Path]] = []
         for rel in EXTENSION_SUBDIRS:
             candidates.append((rel, self.plugin_root / rel / "ckrs_module.py"))
-        candidates.append(("scripts", self.product_root / "scripts" / "ckrs_module.py"))
         for label, path in candidates:
             if not path.is_file():
                 continue

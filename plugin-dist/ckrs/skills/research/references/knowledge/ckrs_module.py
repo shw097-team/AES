@@ -12,13 +12,12 @@ import sys
 from pathlib import Path
 
 from ckrs_runtime.core import (
-    CliError, SCHEMA_VERSION, read_file_checked, sha256_bytes, utc_now,
-    write_json_atomic,
+    CliError, PLUGIN_ROOT, SCHEMA_VERSION, read_file_checked, sha256_bytes,
+    utc_now, write_json_atomic,
 )
 
 
-PRODUCT_ROOT = Path(__file__).resolve().parents[6]
-CLI = PRODUCT_ROOT / "plugin-dist" / "ckrs" / "scripts" / "ckrs.py"
+CLI = PLUGIN_ROOT / "scripts" / "ckrs.py"
 GLOBAL_HOOK_EVENTS = {
     "Stop", "PreToolUse", "PostToolUse", "SessionStart", "SessionEnd",
     "UserPromptSubmit", "Notification", "PreCompact",
@@ -104,14 +103,15 @@ def _inspect_plugin(root: Path, declared_name: str, pdir: Path) -> dict:
 
 
 def _cli_smoke(out_dir: Path) -> bool:
-    fixture = (PRODUCT_ROOT / "plugin-dist" / "ckrs" / "tests" /
-               "fixtures" / "bootstrap-research" / "note.txt")
+    out_dir = Path(out_dir).resolve()
+    fixture = (PLUGIN_ROOT / "tests" / "fixtures" /
+               "bootstrap-research" / "note.txt")
     proc = subprocess.run(
         [sys.executable, str(CLI), "bootstrap-research",
          "--question", "請查 ORBIT-7319 的秘密代號",
          "--source", str(fixture), "--scope-id", "c09-smoke",
          "--out", str(out_dir)],
-        cwd=str(PRODUCT_ROOT), env=ENV, capture_output=True, text=True,
+        cwd=str(PLUGIN_ROOT), env=ENV, capture_output=True, text=True,
         encoding="utf-8", errors="replace", timeout=30, check=False)
     if proc.returncode != 0:
         return False
@@ -125,7 +125,7 @@ def _cli_smoke(out_dir: Path) -> bool:
 def cmd_coexistence(args: list[str], ctx: dict) -> dict:
     del ctx
     p = JsonParser(prog="ckrs coexistence-check", add_help=False)
-    p.add_argument("--ckrs-root", type=Path, default=PRODUCT_ROOT)
+    p.add_argument("--ckrs-root", type=Path, default=PLUGIN_ROOT)
     p.add_argument("--plugin-root", type=Path, action="append", default=[])
     p.add_argument("--out", type=Path)
     p.add_argument("--redact-paths", action="store_true")
@@ -233,7 +233,7 @@ def cmd_independence(args: list[str], ctx: dict) -> dict:
     out = ns.out or Path(os.environ.get("TEMP", ".")) / "ckrs-independence"
     out.mkdir(parents=True, exist_ok=True)
     imports = []
-    for py in sorted((PRODUCT_ROOT / "plugin-dist" / "ckrs").rglob("*.py")):
+    for py in sorted(PLUGIN_ROOT.rglob("*.py")):
         text = py.read_text(encoding="utf-8", errors="ignore")
         bad_import = False
         try:
@@ -251,8 +251,8 @@ def cmd_independence(args: list[str], ctx: dict) -> dict:
                 and ("PA-ASES_" + "PRIVATE") in text):
             bad_import = True
         if bad_import:
-            imports.append(py.relative_to(PRODUCT_ROOT).as_posix())
-    before = _tree_hash(PRODUCT_ROOT / "plugin-dist" / "ckrs")
+            imports.append(py.relative_to(PLUGIN_ROOT).as_posix())
+    before = _tree_hash(PLUGIN_ROOT)
     isolated_env = {
         "PATH": os.environ.get("PATH", ""),
         "SYSTEMROOT": os.environ.get("SYSTEMROOT", ""),
@@ -273,7 +273,7 @@ def cmd_independence(args: list[str], ctx: dict) -> dict:
     except Exception:  # noqa: BLE001
         pass
     research_ok = _cli_smoke(out / "isolated-smoke")
-    after = _tree_hash(PRODUCT_ROOT / "plugin-dist" / "ckrs")
+    after = _tree_hash(PLUGIN_ROOT)
     result = {
         "schema_version": SCHEMA_VERSION, "kind": "IndependenceCheck",
         "created_at": utc_now(),

@@ -20,9 +20,9 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 from ckrs_runtime.core import (
-    CliError, SCHEMA_VERSION, canonical_bytes, has_reparse_in_existing_path,
-    is_reparse_point, read_file_checked, read_json, sha256_bytes, sha256_file,
-    utc_now, write_json_atomic,
+    CliError, SCHEMA_VERSION, bundled_config_path, canonical_bytes,
+    has_reparse_in_existing_path, is_reparse_point, read_file_checked,
+    read_json, sha256_bytes, sha256_file, utc_now, write_json_atomic,
 )
 
 try:  # real hardened XML when available
@@ -31,7 +31,6 @@ except Exception:  # noqa: BLE001
     DEFUSED_ET = None
 
 
-PRODUCT_ROOT = Path(__file__).resolve().parents[6]
 OCR_SCRIPT = Path(__file__).with_name("ocr_windows.ps1")
 W_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 MAIN_NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
@@ -1101,7 +1100,7 @@ def _trigrams(text: str) -> list[str]:
 
 def _load_hybrid_config(path: Path | None) -> dict:
     if path is None:
-        path = PRODUCT_ROOT / "config" / "ckrs" / "knowledge" / "parsing" / "hybrid-config.json"
+        path = bundled_config_path("knowledge", "parsing", "hybrid-config.json")
     raw, resolved, _ = read_file_checked(path)
     data = json.loads(raw.decode("utf-8-sig"))
     if not isinstance(data, dict):

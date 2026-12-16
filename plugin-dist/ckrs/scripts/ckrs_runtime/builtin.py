@@ -38,12 +38,11 @@ def _skill_entries(plugin_root: Path) -> list[str]:
     return names
 
 
-def _dependency_metadata(plugin_root: Path, product_root: Path) -> tuple[dict, str]:
-    """Prefer metadata bundled with the installed plugin, never a parent guess."""
-    for candidate in (plugin_root / "dependencies.json",
-                      product_root / "config" / "ckrs" / "dependencies.json"):
-        if candidate.is_file():
-            return read_json(candidate), str(candidate)
+def _dependency_metadata(plugin_root: Path) -> tuple[dict, str]:
+    """Read the single bundled dependency inventory inside this plugin root."""
+    candidate = plugin_root / "dependencies.json"
+    if candidate.is_file():
+        return read_json(candidate), str(candidate)
     raise CliError(
         "DEPENDENCY_METADATA_MISSING",
         "找不到 bundled plugin dependencies.json；拒絕猜測執行期依賴狀態", 3)
@@ -54,7 +53,7 @@ def cmd_version(args: list[str], ctx: dict) -> dict:
         raise CliError("BAD_ARGUMENTS", "version 不接受參數")
     plugin_root = ctx["plugin_root"]
     meta = _plugin_meta(plugin_root)
-    deps, deps_source = _dependency_metadata(plugin_root, ctx["product_root"])
+    deps, deps_source = _dependency_metadata(plugin_root)
     dep_runtime = deps.get("runtime_dependency_on_pa_ases")
     if dep_runtime is not False:
         raise CliError("DEPENDENCY_METADATA_INVALID",
@@ -83,7 +82,7 @@ def cmd_capabilities(args: list[str], ctx: dict) -> dict:
     product_root = ctx["product_root"]
     meta = _plugin_meta(plugin_root)
     deps = {}
-    deps, deps_source = _dependency_metadata(plugin_root, product_root)
+    deps, deps_source = _dependency_metadata(plugin_root)
     rows = []
     for row in deps.get("dependencies") or []:
         rows.append({

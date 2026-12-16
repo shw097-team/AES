@@ -18,6 +18,31 @@ from pathlib import Path
 
 
 SCHEMA_VERSION = 1
+PLUGIN_ROOT = Path(__file__).resolve().parents[2]
+
+
+def bundled_config_path(*parts: str) -> Path:
+    """Resolve a policy/registry/config file bundled with the installed plugin."""
+    return PLUGIN_ROOT.joinpath("config", "ckrs", *parts)
+
+
+def resolve_product_root() -> Path:
+    """Locate the development product checkout only when one actually exists.
+
+    Installed plugins execute from the Codex plugin cache and must never infer
+    a sibling development checkout. An explicit CKRS_PRODUCT_ROOT is honoured
+    for development/acceptance commands that operate on product-level fixtures.
+    """
+    override = os.environ.get("CKRS_PRODUCT_ROOT")
+    if override:
+        return Path(override).resolve()
+    if (PLUGIN_ROOT.parent.name == "plugin-dist"
+            and (PLUGIN_ROOT.parents[1] / "cases").is_dir()
+            and (PLUGIN_ROOT.parents[1] / "plugin-dist").is_dir()):
+        return PLUGIN_ROOT.parents[1].resolve()
+    return PLUGIN_ROOT
+
+
 STATUS_VALUES = (
     "HIT", "NO_MATCH", "UNAVAILABLE", "NOT_CONFIGURED", "ACCESS_DENIED",
     "ERROR", "PARTIAL", "SKIPPED", "NOT_APPLICABLE", "NOT_RUN",

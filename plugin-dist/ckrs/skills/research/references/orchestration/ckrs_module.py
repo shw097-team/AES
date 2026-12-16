@@ -23,7 +23,6 @@ from ckrs_runtime.core import (
 
 
 HERE = Path(__file__).resolve().parent
-PRODUCT_ROOT = Path(__file__).resolve().parents[6]
 WORKER = HERE / "worker_runner.py"
 BG_RUNNER = HERE / "background_runner.py"
 SHAPES = {
@@ -594,6 +593,172 @@ def cmd_recursive_retrieval(args: list[str], ctx: dict) -> dict:
     return result
 
 
+def _load_host_child_rollout(path: Path) -> dict:
+    raw, _, _ = read_file_checked(path, max_bytes=64 * 1024 * 1024)
+    events = []
+    for lineno, line in enumerate(
+            raw.decode("utf-8", errors="replace").splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            obj = json.loads(line)
+        except Exception as exc:  # noqa: BLE001
+            raise ValueError(f"host rollout invalid JSONL line {lineno}: {exc}") from exc
+        if isinstance(obj, dict):
+            events.append(obj)
+    if len(events) < 4 or events[0].get("type") != "session_meta":
+        raise ValueError("host rollout missing session_meta (marker-only trace rejected)")
+    meta = events[0].get("payload") or {}
+    sid = str(meta.get("id") or "")
+    cli_version = str(meta.get("cli_version") or "")
+    first_ts = str(meta.get("timestamp") or "")
+    if not sid or not cli_version or not first_ts:
+        raise ValueError("host rollout session_meta missing id/cli_version/timestamp")
+    calls, results = {}, {}
+    structured_commands = {}
+    assistant_texts = []
+    final_answer = None
+    final_answer_index = None
+    task_complete_index = None
+    task_complete_message = None
+    total_tokens = None
+    for index, event in enumerate(events):
+        payload = event.get("payload") or {}
+        if event.get("type") == "event_msg":
+            if payload.get("type") == "token_count":
+                usage = (payload.get("info") or {}).get("total_token_usage") or {}
+                if usage.get("total_tokens") is not None:
+                    total_tokens = int(usage["total_tokens"])
+            elif payload.get("type") == "item_completed":
+                item = payload.get("item") or {}
+                if item.get("type") == "CommandExecution":
+                    item_id = str(item.get("id") or "")
+                    if item_id and isinstance(item.get("exit_code"), int):
+                        structured_commands[item_id] = int(item["exit_code"])
+            elif payload.get("type") == "task_complete":
+                task_complete_index = index
+                task_complete_message = payload.get("last_agent_message")
+            continue
+        if event.get("type") != "response_item":
+            continue
+        typ = payload.get("type")
+        if typ in ("function_call", "custom_tool_call"):
+            cid = str(payload.get("call_id") or "")
+            if not cid:
+                raise ValueError("host rollout tool call missing call_id")
+            if typ == "function_call":
+                raw_args = payload.get("arguments")
+                try:
+                    arg_obj = (json.loads(raw_args) if isinstance(raw_args, str)
+                               else raw_args if isinstance(raw_args, dict) else {})
+                except Exception:  # noqa: BLE001
+                    arg_obj = {}
+                command = (arg_obj.get("cmd") if isinstance(arg_obj, dict)
+                           and isinstance(arg_obj.get("cmd"), str)
+                           else str(raw_args or ""))
+                raw_command = str(raw_args or "")
+            else:
+                command = str(payload.get("input") or "")
+                raw_command = command
+            calls[cid] = {
+                "call_id": cid, "name": str(payload.get("name") or ""),
+                "command": command, "raw_arguments": raw_command,
+                "call_index": index,
+            }
+        elif typ in ("function_call_output", "custom_tool_call_output"):
+            cid = str(payload.get("call_id") or "")
+            out = str(payload.get("output") or "")
+            m = re.search(r"(?:Process exited with code|Exit code:)\s*(-?\d+)", out)
+            text_exit = int(m.group(1)) if m else None
+            structured_exit = structured_commands.get(cid)
+            call_name = str((calls.get(cid) or {}).get("name") or "").lower()
+            is_command_tool = (
+                "exec_command" in call_name or "shell_command" in call_name
+                or call_name in ("shell", "local_shell", "command_execution"))
+            if is_command_tool and structured_exit is None:
+                raise ValueError(
+                    f"host rollout command tool call {cid} ({call_name}) "
+                    "lacks structured CommandExecution exit_code")
+            if (text_exit is not None and structured_exit is not None
+                    and text_exit != structured_exit):
+                raise ValueError(f"host rollout exit conflict for {cid}")
+            results[cid] = {"output": out,
+                            "exit_code": (structured_exit
+                                          if structured_exit is not None else text_exit),
+                            "result_index": index}
+        elif typ == "message" and payload.get("role") == "assistant":
+            message_texts = []
+            for part in payload.get("content") or []:
+                if isinstance(part, dict) and part.get("text"):
+                    assistant_texts.append(str(part["text"]))
+                    message_texts.append(str(part["text"]))
+            if (payload.get("phase") == "final_answer"
+                    and payload.get("status") == "completed" and message_texts):
+                final_answer = "\n".join(message_texts)
+                final_answer_index = index
+    if not calls or any(cid not in results for cid in calls):
+        raise ValueError("host rollout lacks matched tool call/result events")
+    if not total_tokens or total_tokens <= 0:
+        raise ValueError("host rollout lacks positive token_count usage")
+    completed = bool(
+        final_answer and final_answer_index is not None
+        and task_complete_index is not None
+        and task_complete_index > final_answer_index
+        and isinstance(task_complete_message, str)
+        and task_complete_message.strip() == final_answer.strip()
+    )
+    tools = []
+    for cid, call in calls.items():
+        result = results[cid]
+        tools.append({
+            "call_id": cid, "name": call["name"], "command": call["command"],
+            "raw_arguments": call["raw_arguments"],
+            "output": result["output"], "exit_code": result["exit_code"],
+            "call_index": call["call_index"], "result_index": result["result_index"],
+        })
+    source = meta.get("source") if isinstance(meta.get("source"), dict) else {}
+    spawn = ((source.get("subagent") or {}).get("thread_spawn")
+             if isinstance(source.get("subagent"), dict) else None)
+    spawn = spawn if isinstance(spawn, dict) else {}
+    return {
+        "session_id": sid, "cli_version": cli_version,
+        "first_ts": first_ts, "parent_thread_id": meta.get("parent_thread_id"),
+        "subagent_depth": spawn.get("depth"),
+        "subagent_parent_thread_id": spawn.get("parent_thread_id"),
+        "agent_path": spawn.get("agent_path"),
+        "tools": tools,
+        "assistant_texts": assistant_texts, "total_tokens": total_tokens,
+        "final_answer": final_answer, "completed": completed,
+        "raw_sha256": sha256_bytes(raw),
+    }
+
+
+def _is_spawn_tool(name: object) -> bool:
+    norm = str(name or "").lower().replace(".", "__")
+    return norm.endswith("spawn_agent")
+
+
+def _is_wait_tool(name: object) -> bool:
+    norm = str(name or "").lower().replace(".", "__")
+    return norm.endswith("wait_agent") or norm in ("wait", "wait_agent")
+
+
+def _tool_output_json(output: str):
+    try:
+        obj = json.loads(str(output or ""))
+        return obj if isinstance(obj, (dict, list)) else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _spawn_output_agent_id(output: str) -> str:
+    obj = _tool_output_json(output)
+    if isinstance(obj, dict) and obj.get("agent_id"):
+        return str(obj["agent_id"])
+    m = re.search(r'"agent_id"\s*:\s*"([^"]+)"', str(output or ""))
+    return m.group(1) if m else ""
+
+
 def _validate_native_rlm_receipt(receipt_path: Path, corpus_arg: Path | None,
                                  query: str | None, token_cap: int,
                                  max_depth: int):
@@ -669,11 +834,17 @@ def _validate_native_rlm_receipt(receipt_path: Path, corpus_arg: Path | None,
             f"depth {deepest} 與 max-depth {max_depth} 不相容", 3)
     child_nodes = [n for n in nodes if n.get("parent_id") is not None]
     agent_ids = set()
+    node_by_id = {str(n.get("node_id")): n for n in nodes}
     for n in nodes:
         if n.get("parent_id") is not None:
             if n.get("parent_id") not in ids:
                 raise CliError("NATIVE_RLM_TRACE_INCOMPLETE",
                                "parent_id 指向不存在節點", 3)
+            parent_node = node_by_id[str(n.get("parent_id"))]
+            if int(n.get("depth") or 0) != int(parent_node.get("depth") or 0) + 1:
+                raise CliError(
+                    "NATIVE_RLM_HOST_DEPTH_UNPROVEN",
+                    "node depth 與 parent depth 不一致", 3)
             aid = str(n.get("agent_id") or "")
             if not aid or not n.get("subquestion"):
                 raise CliError("NATIVE_RLM_TRACE_INCOMPLETE",
@@ -736,39 +907,177 @@ def _validate_native_rlm_receipt(receipt_path: Path, corpus_arg: Path | None,
     try:
         frozen = datetime.fromisoformat(frozen_at.replace("Z", "+00:00"))
         trace_obj = json.loads(trace_text)
+        root_spec = trace_obj.get("root_session")
+        root_id = str((root_spec or {}).get("agent_id") or
+                      trace_obj.get("parent_thread_id") or "")
+        if not isinstance(root_spec, dict) or not root_id:
+            raise CliError(
+                "NATIVE_RLM_HOST_DEPTH_UNPROVEN",
+                "trace 缺 root_session host rollout，不能證真巢狀遞迴", 3)
+        root_rp = Path(str(root_spec.get("rollout_copy") or ""))
+        if (not root_rp.is_file()
+                or sha256_bytes(read_file_checked(
+                    root_rp, max_bytes=64 * 1024 * 1024)[0])
+                != root_spec.get("rollout_sha256")):
+            raise CliError(
+                "NATIVE_RLM_HOST_DEPTH_UNPROVEN",
+                "root_session rollout 缺檔/hash 不符", 3)
+        root_roll = _load_host_child_rollout(root_rp)
+        if (root_roll["session_id"] != root_id
+                or str(root_roll.get("parent_thread_id") or "") != ""
+                or root_roll.get("subagent_depth") not in (None, 0)):
+            raise CliError(
+                "NATIVE_RLM_HOST_DEPTH_UNPROVEN",
+                "root_session host metadata 不是 root", 3)
+        if root_roll.get("completed") is not True or not root_roll.get("final_answer"):
+            raise ValueError("root host rollout did not complete with final_answer")
         child_sessions = trace_obj.get("child_sessions") or []
-        if not child_sessions:
-            raise ValueError("no child sessions")
+        node_by_agent = {str(n.get("agent_id")): n for n in child_nodes}
+        usage_by_agent = {str(x.get("agent_id")): x for x in per_child}
+        if len(child_sessions) != len(child_nodes):
+            raise ValueError("child_sessions count != child nodes")
+        seen_cs = set()
+        child_rollouts = {}
         for cs in child_sessions:
+            aid = str(cs.get("agent_id") or "")
+            if aid not in node_by_agent or aid in seen_cs:
+                raise ValueError(f"child rollout agent mismatch/reused: {aid}")
+            seen_cs.add(aid)
             rp = Path(str(cs.get("rollout_copy") or ""))
-            rr, _, _ = read_file_checked(rp, max_bytes=64 * 1024 * 1024)
-            if sha256_bytes(rr) != cs.get("rollout_sha256"):
+            if sha256_bytes(read_file_checked(rp, max_bytes=64 * 1024 * 1024)[0]) != cs.get("rollout_sha256"):
                 raise ValueError("rollout hash mismatch")
-            first_ts = None
-            for line in rr.decode("utf-8", errors="replace").splitlines():
-                if not line.strip():
-                    continue
-                j = json.loads(line)
-                if j.get("timestamp"):
-                    first_ts = j["timestamp"]
-                    break
-            if not first_ts:
-                raise ValueError("rollout has no timestamp")
-            started = datetime.fromisoformat(str(first_ts).replace("Z", "+00:00"))
+            roll = _load_host_child_rollout(rp)
+            if roll["session_id"] != aid:
+                raise ValueError(f"rollout session_meta.id != agent_id: {aid}")
+            node = node_by_agent[aid]
+            parent_node = node_by_id[str(node.get("parent_id"))]
+            expected_parent = (
+                str(parent_node.get("agent_id"))
+                if parent_node.get("agent_id") else root_id)
+            node_depth = int(node.get("depth") or 0)
+            host_depth = roll.get("subagent_depth")
+            if host_depth is None or int(host_depth) != node_depth:
+                raise CliError(
+                    "NATIVE_RLM_HOST_DEPTH_MISMATCH",
+                    f"node {aid} claims depth {node_depth} but host metadata "
+                    f"depth={host_depth}", 3)
+            if (str(roll.get("parent_thread_id") or "") != expected_parent
+                    or str(roll.get("subagent_parent_thread_id") or "")
+                    != expected_parent):
+                raise CliError(
+                    "NATIVE_RLM_HOST_PARENT_MISMATCH",
+                    f"node {aid} parent mismatch vs host metadata "
+                    f"(expected {expected_parent})", 3)
+            if roll.get("completed") is not True or not roll.get("final_answer"):
+                raise ValueError(
+                    f"child host rollout did not complete with final_answer: {aid}")
+            started = datetime.fromisoformat(roll["first_ts"].replace("Z", "+00:00"))
             if started < frozen:
-                raise ValueError(f"session {cs.get('agent_id')} started before frozen subject")
+                raise ValueError(f"session {aid} started before frozen subject")
+            pc = usage_by_agent.get(aid) or {}
+            if roll["total_tokens"] != int(pc.get("total_tokens") or -1):
+                raise ValueError(f"per-child token usage != host rollout token_count: {aid}")
+            final_text = "\n".join(roll["assistant_texts"])
+            all_output = "\n".join(str(t.get("output") or "") for t in roll["tools"]) + "\n" + final_text
+            marker = str(node.get("marker") or "")
+            if marker and marker not in all_output:
+                raise ValueError(f"child rollout lacks node marker: {aid}")
+            if cs.get("final_message") and str(cs["final_message"]).strip() not in final_text:
+                raise ValueError(f"child final_message not in host assistant output: {aid}")
+            if not any(t.get("exit_code") == 0 for t in roll["tools"]):
+                raise ValueError(f"child rollout has no successful tool result: {aid}")
+            child_rollouts[aid] = roll
+        if seen_cs != set(node_by_agent):
+            raise ValueError("not every child node has a host rollout")
+        deepest_agents = [str(n.get("agent_id")) for n in child_nodes
+                          if int(n.get("depth") or 0) == deepest]
+        if not any(str(receipt.get("answer")) in str(
+                child_rollouts[a]["final_answer"] or "") for a in deepest_agents):
+            raise ValueError("synthesized answer not found in deepest child host assistant output")
+        if not any(n.get("triggered_by_results_from") for n in child_nodes):
+            raise ValueError("no child subquestion was triggered by sibling results")
+        for n in child_nodes:
+            for ref in n.get("triggered_by_results_from") or []:
+                if ref not in ids:
+                    raise ValueError(f"triggered_by_results_from references unknown node: {ref}")
+        rollouts_by_agent = {root_id: root_roll, **child_rollouts}
+        verified_edges = []
+        for node in child_nodes:
+            aid = str(node.get("agent_id"))
+            parent_node = node_by_id[str(node.get("parent_id"))]
+            parent_aid = (str(parent_node.get("agent_id"))
+                          if parent_node.get("agent_id") else root_id)
+            parent_roll = rollouts_by_agent.get(parent_aid)
+            if parent_roll is None:
+                raise CliError(
+                    "NATIVE_RLM_HOST_PARENT_MISMATCH",
+                    f"missing host rollout for parent {parent_aid}", 3)
+            spawn_tools = [
+                t for t in parent_roll["tools"]
+                if _is_spawn_tool(t.get("name"))
+                and _spawn_output_agent_id(str(t.get("output") or "")) == aid
+            ]
+            if not spawn_tools:
+                raise CliError(
+                    "NATIVE_RLM_HOST_SPAWN_MISSING",
+                    f"parent {parent_aid} host rollout lacks spawn_agent for {aid}", 3)
+            spawn_tool = spawn_tools[0]
+            marker = str(node.get("marker") or "")
+            wait_tools = [
+                t for t in parent_roll["tools"]
+                if _is_wait_tool(t.get("name"))
+                and aid in (str(t.get("raw_arguments") or "")
+                            + str(t.get("output") or ""))
+                and (not marker or marker in str(t.get("output") or ""))
+                and int(t.get("result_index") or -1) > int(
+                    spawn_tool.get("call_index") or -1)
+            ]
+            if not wait_tools:
+                raise CliError(
+                    "NATIVE_RLM_HOST_WAIT_MISSING",
+                    f"parent {parent_aid} did not wait for child {aid} result", 3)
+            for ref in node.get("triggered_by_results_from") or []:
+                ref_node = node_by_id[str(ref)]
+                ref_aid = str(ref_node.get("agent_id") or "")
+                ref_marker = str(ref_node.get("marker") or "")
+                prior_wait = [
+                    t for t in parent_roll["tools"]
+                    if _is_wait_tool(t.get("name"))
+                    and ref_aid in (str(t.get("raw_arguments") or "")
+                                    + str(t.get("output") or ""))
+                    and (not ref_marker or ref_marker in str(t.get("output") or ""))
+                    and int(t.get("result_index") or -1) < int(
+                        spawn_tool.get("call_index") or -1)
+                ]
+                if not prior_wait:
+                    raise CliError(
+                        "NATIVE_RLM_RESULT_TRIGGER_UNPROVEN",
+                        f"child {aid} was not spawned after parent waited for {ref}", 3)
+            verified_edges.append({
+                "parent_agent_id": parent_aid, "child_agent_id": aid,
+                "node_id": str(node.get("node_id")),
+                "host_depth": int(node.get("depth") or 0),
+                "parent_thread_id": expected_parent,
+            })
+        topology = {
+            "root_agent_id": root_id,
+            "verified_max_depth": deepest,
+            "verified_recursive": bool(deepest >= 2),
+            "host_parent_metadata_verified": True,
+            "verified_edges": verified_edges,
+        }
     except CliError:
         raise
     except Exception as exc:  # noqa: BLE001
-        raise CliError("NATIVE_RLM_SESSION_PRE_FREEZE",
-                       f"Native RLM sessions not bound after subject freeze：{exc}", 3) from exc
+        raise CliError("NATIVE_RLM_TRACE_INCOMPLETE",
+                       f"Native RLM host rollout evidence invalid：{exc}", 3) from exc
     sandbox = receipt.get("sandbox") or {}
     if (sandbox.get("canonical_parallel_writers") != 0
             or sandbox.get("source_content_as_data") is not True
             or sandbox.get("child_scopes_disjoint_and_read_only") is not True):
         raise CliError("NATIVE_RLM_SANDBOX_INVALID",
                        "Native RLM sandbox/read-only 邊界證據不足", 3)
-    return receipt, resolved, manifest_digest, total, effective_cap
+    return receipt, resolved, manifest_digest, total, effective_cap, topology
 
 
 def cmd_rlm(args: list[str], ctx: dict) -> dict:
@@ -787,7 +1096,7 @@ def cmd_rlm(args: list[str], ctx: dict) -> dict:
         raise CliError("PROVIDER_NOT_QUALIFIED",
                        f"未驗 RLM provider 停用：{ns.provider}", 3)
     if ns.native_receipt is not None:
-        receipt, resolved, manifest_digest, total_tokens, cap = \
+        receipt, resolved, manifest_digest, total_tokens, cap, topology = \
             _validate_native_rlm_receipt(
                 ns.native_receipt, ns.corpus, ns.query,
                 ns.token_cap, ns.max_depth)
@@ -807,10 +1116,10 @@ def cmd_rlm(args: list[str], ctx: dict) -> dict:
             "subcalls": len([n for n in receipt.get("nodes") or []
                              if n.get("parent_id") is not None]),
             "max_depth": int(ns.max_depth),
-            "max_depth_reached": max(
-                int(n.get("depth") or 0) for n in receipt.get("nodes") or []),
-            "trace_is_recursive": True,
+            "max_depth_reached": int(topology["verified_max_depth"]),
+            "trace_is_recursive": bool(topology["verified_recursive"]),
             "recursive_trace": receipt.get("nodes") or [],
+            "recursion_evidence": topology,
             "token_cap": cap,
             "token_used": total_tokens,
             "token_usage_basis": "HOST_SESSION_ROLLOUT_TOKEN_USAGE",
@@ -1176,7 +1485,83 @@ def cmd_research_resume(args: list[str], ctx: dict) -> dict:
             "run_id": state.get("run_id")}
 
 
+def cmd_native_plan(args: list[str], ctx: dict) -> dict:
+    """Prepare read-only prompts for the host's native subagent/session tools.
+
+    This is deliberately only a plan builder: it never starts a scheduler or
+    pretends a Python worker is a native agent. The host model executes the
+    native spawn/merge/cancel tools from the research SKILL and Main remains
+    the single canonical writer.
+    """
+    del ctx
+    p = JsonParser(prog="ckrs native-plan", add_help=False)
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--kind", choices=["fanout", "rlm", "background"],
+                   default="fanout")
+    p.add_argument("--question", required=True)
+    p.add_argument("--shape", choices=sorted(SHAPES),
+                   default="HYPOTHESIS_SPLIT")
+    p.add_argument("--lanes", type=int, default=2)
+    p.add_argument("--max-depth", type=int, default=2)
+    p.add_argument("--source", action="append", default=[])
+    ns = p.parse_args(args)
+    if not (1 <= ns.lanes <= 4):
+        raise CliError("BAD_ARGUMENTS", "lanes 必須在 1..4", 2)
+    if not (1 <= ns.max_depth <= 4):
+        raise CliError("BAD_ARGUMENTS", "max-depth 必須在 1..4", 2)
+    out = ns.out
+    out.mkdir(parents=True, exist_ok=True)
+    lanes = []
+    for index in range(1, ns.lanes + 1):
+        lane = f"lane-{index}"
+        prompt = (
+            f"# CKRS native {ns.kind} / {lane}\n\n"
+            f"Marker: CKRS_NATIVE_{ns.kind.upper()}_{lane.upper()}_REQUIRED\n"
+            f"Question: {ns.question}\n"
+            f"Shape: {ns.shape}\n"
+            f"Read-only scope: inspect only the caller-authorized sources; "
+            f"write candidate findings only to the lane output directory; "
+            f"never modify canonical product/spec files.\n"
+            f"Return: findings, source locators, assumptions, contrary "
+            f"evidence, and your exact output marker. Do not self-accept.\n")
+        prompt_path = out / f"{lane}.md"
+        prompt_path.write_text(prompt, encoding="utf-8", newline="\n")
+        lanes.append({
+            "lane": lane,
+            "prompt_path": str(prompt_path),
+            "prompt_sha256": sha256_bytes(prompt.encode("utf-8")),
+            "read_only": True,
+            "canonical_writer": False,
+        })
+    plan = {
+        "schema_version": SCHEMA_VERSION,
+        "kind": "NativeDispatchPlan",
+        "created_at": utc_now(),
+        "plan_kind": ns.kind,
+        "question": ns.question,
+        "shape": ns.shape,
+        "sources": list(ns.source),
+        "lanes": lanes,
+        "max_depth": ns.max_depth,
+        "execution_backend": "HOST_NATIVE_SUBAGENT_REQUIRED",
+        "scheduler_created": False,
+        "python_worker_fixture": False,
+        "host_action_required": True,
+        "host_tool_contract": [
+            "spawn_agent (or host equivalent) per lane with the lane prompt",
+            "wait_agent / result handoff into Main",
+            "close_agent / send_input for cancellation, budget and resume",
+            "Main merges candidates as the single canonical writer; no majority vote",
+            "seal only actual host session/rollout evidence for acceptance",
+        ],
+    }
+    write_json_atomic(out / "native-plan.json", plan)
+    return plan
+
+
 def register(api) -> None:
+    api.command("native-plan", cmd_native_plan,
+                "為宿主原生 subagent/session 工具準備唯讀 lane prompts（不啟動 scheduler，不冒稱已執行）")
     api.command("fanout", cmd_fanout,
                 "三種並行 Python worker 合約 fixture/helper（非 Native 子代理）")
     api.command("recursive-retrieval", cmd_recursive_retrieval,

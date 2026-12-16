@@ -1,8 +1,8 @@
-# RESUME — Current: CKRS-CAPABILITY-CONVERGENCE
+# RESUME — Current: CKRS-FINAL-CLOSURE (2026-12-16)
 
-## Current resume point (2026-12-15)
+## Current resume point (2026-12-16)
 
-- Candidate: `plugin-dist/ckrs` **v0.2.0**, product branch `product/c01`.
+- Candidate: `plugin-dist/ckrs` **v0.2.1**, product branch `product/c01`.
 - Acceptance is receipt-bound outside this product tree; treat this tree as a
   private candidate until the external same-subject receipt and independent
   fresh review are read. Formal release remains NOT_AUTHORIZED.
@@ -16,16 +16,17 @@ python -m pytest -q plugin-dist/ckrs/tests/test_c01.py `
   tests/knowledge-search/connectors/test_c04.py `
   tests/research/orchestration/test_c05.py `
   tests/research/specialists/test_c06.py tests/evidence/test_c07.py `
-  tests/technical-investigation/test_c08.py tests/integration/test_c09.py
+  tests/technical-investigation/test_c08.py tests/integration/test_c09.py `
+  tests/integration/test_plugin_self_sufficiency.py
 ```
 
 - On Windows sandbox where `mklink` is denied, set
   `CKRS_REPARSE_FIXTURE` to an existing real junction path for the reparse test.
-- Do not reuse old `formal-roots/.../artifacts/C10` 64/64 receipt as v0.2.0
+- Do not reuse old `formal-roots/.../artifacts/C10` 64/64 receipt as v0.2.1
   acceptance; it is historical evidence only.
-- Main private install is v0.2.0 final candidate with v0.1.0 LKG preserved;
-  never hand-edit cache — use official `codex plugin` commands and read back
-  same-subject digests if refreshing.
+- Candidate snapshot/install evidence is external and same-subject; preserve
+  the v0.1.0 LKG at `releases/ckrs-0.1.0-lkg`; never hand-edit cache — use
+  official `codex plugin` commands and read back same-subject digests.
 
 ---
 

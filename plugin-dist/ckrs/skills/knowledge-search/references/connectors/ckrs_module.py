@@ -17,12 +17,11 @@ import zlib
 from pathlib import Path
 
 from ckrs_runtime.core import (
-    CliError, SCHEMA_VERSION, read_file_checked, sha256_bytes, utc_now,
-    write_json_atomic,
+    CliError, SCHEMA_VERSION, bundled_config_path, read_file_checked,
+    sha256_bytes, utc_now, write_json_atomic,
 )
 
 
-PRODUCT_ROOT = Path(__file__).resolve().parents[6]
 TRANSPORT_POLICY_KEYS = {
     "allowed_roots", "method", "credentials_allowed", "write_allowed",
     "timeout_seconds", "max_response_bytes", "max_redirects",
@@ -373,10 +372,8 @@ def cmd_web_fetch(args: list[str], ctx: dict) -> dict:
     parser.add_argument("--method", default="GET")
     parser.add_argument("--out", type=Path)
     ns = parser.parse_args(args)
-    cfg_path = ns.config or (PRODUCT_ROOT / "config" / "ckrs" / "knowledge" /
-                             "connectors" / "u1-policy.json")
-    if ns.config is None:
-        cfg_path = PRODUCT_ROOT / "config" / "ckrs" / "knowledge" / "connectors" / "u1-policy.json"
+    cfg_path = ns.config or bundled_config_path(
+        "knowledge", "connectors", "u1-policy.json")
     data, resolved = _load_json_file(cfg_path)
     policy = _validate_u1_policy(data)
     client = U1Client(policy)

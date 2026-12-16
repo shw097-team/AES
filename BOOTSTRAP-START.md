@@ -2,6 +2,12 @@
 
 目的：讓下一個合法 Codex Session 在 5 分鐘內定位規格、理解邊界、選出下一 READY。
 
+> **Historical AMBP r2 bootstrap (read-only).** C01–C10 were APPLIED and the
+> current product is `plugin-dist/ckrs` v0.2.1. `construction-gate.json`,
+> `support/`, C01 READY text and `CONSTRUCTION-GATE.md` below are retained as
+> history only; they are not the current execution entry. Current entry:
+> `STATUS.md`, `README.md`, `HANDOFF.md`, `RESUME.md`.
+
 ## 1. 硬邊界
 
 - 本目錄是 **可施工 AMBP**，不是產品施工完成品。C01–C10 尚未執行。

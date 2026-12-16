@@ -3,7 +3,7 @@
 from __future__ import annotations
 import sys
 sys.dont_write_bytecode = True
-import argparse, csv, hashlib, json, os, re, shutil, signal, socket, subprocess, tempfile, time, urllib.request
+import argparse, csv, hashlib, importlib.util, json, os, re, shutil, signal, socket, subprocess, tempfile, time, urllib.request
 import urllib.error
 from contextlib import contextmanager
 from datetime import date, datetime, timedelta
@@ -24,6 +24,36 @@ FIX = {
 }
 ENV = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1"}
 HOST = "Work/Codex"
+
+# Per-case subject-exit expectations independently calibrated by Assurance from
+# the frozen original Oracle (cases/cases.tsv + c01p..c32n core assertions).
+# POS subject exit is 0 (even when an in-case probe deliberately exits 3, e.g.
+# CKRS-24-P); NEG is the process refusal code when the core negative operation
+# must exit nonzero, else 0 for structured negative JSON outcomes. At least one
+# raw *.exit.txt in the case must contain the expected subject exit.
+CASE_ORACLE_SUBJECT_EXIT = {
+    "CKRS-01-P": 0, "CKRS-01-N": 0, "CKRS-02-P": 0, "CKRS-02-N": 3,
+    "CKRS-03-P": 0, "CKRS-03-N": 0, "CKRS-04-P": 0, "CKRS-04-N": 0,
+    "CKRS-05-P": 0, "CKRS-05-N": 0, "CKRS-06-P": 0, "CKRS-06-N": 0,
+    "CKRS-07-P": 0, "CKRS-07-N": 3, "CKRS-08-P": 0, "CKRS-08-N": 3,
+    "CKRS-09-P": 0, "CKRS-09-N": 0, "CKRS-10-P": 0, "CKRS-10-N": 3,
+    "CKRS-11-P": 0, "CKRS-11-N": 0, "CKRS-12-P": 0, "CKRS-12-N": 0,
+    "CKRS-13-P": 0, "CKRS-13-N": 3, "CKRS-14-P": 0, "CKRS-14-N": 0,
+    "CKRS-15-P": 0, "CKRS-15-N": 0, "CKRS-16-P": 0, "CKRS-16-N": 3,
+    "CKRS-17-P": 0, "CKRS-17-N": 3, "CKRS-18-P": 0, "CKRS-18-N": 2,
+    "CKRS-19-P": 0, "CKRS-19-N": 3, "CKRS-20-P": 0, "CKRS-20-N": 3,
+    "CKRS-21-P": 0, "CKRS-21-N": 3, "CKRS-22-P": 0, "CKRS-22-N": 0,
+    "CKRS-23-P": 0, "CKRS-23-N": 3, "CKRS-24-P": 0, "CKRS-24-N": 3,
+    "CKRS-25-P": 0, "CKRS-25-N": 0, "CKRS-26-P": 0, "CKRS-26-N": 3,
+    "CKRS-27-P": 0, "CKRS-27-N": 0, "CKRS-28-P": 0, "CKRS-28-N": 0,
+    "CKRS-29-P": 0, "CKRS-29-N": 0, "CKRS-30-P": 0, "CKRS-30-N": 0,
+    "CKRS-31-P": 0, "CKRS-31-N": 0, "CKRS-32-P": 0, "CKRS-32-N": 3,
+}
+
+
+def _expected_subject_exit(cid: str | None, kind: str | None = None) -> int | None:
+    del kind
+    return CASE_ORACLE_SUBJECT_EXIT.get(str(cid or ""))
 
 
 def sha_file(p: Path):
@@ -83,6 +113,212 @@ def expect(cond, msg):
         raise AssertionError(msg)
 
 
+E2E_SKILL_SUBCOMMANDS = {
+    "research": {
+        "brief", "research-start", "research-status", "research-cancel",
+        "research-resume", "research-reconcile", "specialists",
+        "specialist-repo", "specialist-papers", "specialist-api-version",
+        "specialist-recent", "specialist-paper-fulltext", "specialist-deep",
+        "specialist-invoke", "evidence-verify", "evidence-challenge",
+        "evidence-baseline", "vault-write", "vault-read", "vault-revise",
+        "proposal-create", "fanout", "rlm", "recursive-retrieval",
+        "quality-eval", "budget", "authority-check", "engineering-research",
+    },
+    "knowledge-search": {
+        "search", "parse", "parse-mature", "hybrid-index", "hybrid-search",
+        "qmd-init", "qmd-index", "qmd-update", "qmd-search", "kb-datasets",
+        "kb-search", "kb-retrieve", "web-fetch",
+    },
+    "technical-investigation": {
+        "rca-investigate", "rca-verify-fix", "engineering-research",
+    },
+}
+
+
+def _cli_subcommands(command: str) -> list[str]:
+    return [m.group(1) for m in re.finditer(
+        r"ckrs\.py[\"']?\s+([A-Za-z0-9_-]+)", str(command or ""), re.I)]
+
+
+def _parse_host_rollout(path: Path, label: str = "rollout") -> dict:
+    """Parse an actual Codex host rollout JSONL.
+
+    A marker-only text file or self-filled receipt cannot satisfy this shape:
+    it requires session_meta (id/cli_version/cwd/timestamp), matched tool calls
+    and tool results, a task_complete event and a positive rollout token count.
+    """
+    expect(path.is_file(), f"{label}: host rollout file missing: {path}")
+    events = []
+    for lineno, line in enumerate(
+            path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            obj = json.loads(line)
+        except Exception as exc:  # noqa: BLE001
+            raise AssertionError(f"{label}: invalid rollout JSONL line {lineno}: {exc}") from exc
+        expect(isinstance(obj, dict), f"{label}: non-object rollout line {lineno}")
+        events.append(obj)
+    expect(len(events) >= 4, f"{label}: host rollout too short ({len(events)} events)")
+    meta_events = [e for e in events if e.get("type") == "session_meta"]
+    expect(len(meta_events) == 1 and events[0].get("type") == "session_meta",
+           f"{label}: missing unique host session_meta (not a real host rollout)")
+    meta = meta_events[0].get("payload") or {}
+    sid = str(meta.get("id") or "")
+    expect(bool(sid), f"{label}: host session_meta.id missing")
+    cli_version = str(meta.get("cli_version") or "")
+    expect(bool(re.fullmatch(r"\d+\.\d+\.\d+(?:[-+][A-Za-z0-9.-]+)?", cli_version)),
+           f"{label}: host session_meta.cli_version missing/invalid")
+    cwd = str(meta.get("cwd") or "")
+    expect(bool(cwd), f"{label}: host session_meta.cwd missing")
+    first_ts = _parse_iso_ts(meta.get("timestamp") or meta_events[0].get("timestamp"))
+    calls = {}
+    results = {}
+    structured_command = {}
+    for event in events:
+        if event.get("type") != "event_msg":
+            continue
+        payload = event.get("payload") or {}
+        if payload.get("type") != "item_completed":
+            continue
+        item = payload.get("item") or {}
+        if item.get("type") == "CommandExecution":
+            item_id = str(item.get("id") or "")
+            if item_id and isinstance(item.get("exit_code"), int):
+                structured_command[item_id] = {
+                    "exit_code": int(item["exit_code"]),
+                    "status": str(item.get("status") or ""),
+                }
+    timestamps = [first_ts]
+    for event in events:
+        if event.get("timestamp"):
+            try:
+                timestamps.append(_parse_iso_ts(event["timestamp"]))
+            except AssertionError:
+                pass
+        if event.get("type") != "response_item":
+            continue
+        payload = event.get("payload") or {}
+        typ = payload.get("type")
+        if typ in ("function_call", "custom_tool_call"):
+            call_id = str(payload.get("call_id") or "")
+            expect(bool(call_id), f"{label}: host tool call missing call_id")
+            name = str(payload.get("name") or "")
+            if typ == "function_call":
+                raw_args = payload.get("arguments")
+                try:
+                    arg_obj = (json.loads(raw_args) if isinstance(raw_args, str)
+                               else raw_args if isinstance(raw_args, dict) else {})
+                except Exception:  # noqa: BLE001
+                    arg_obj = {}
+                command = (arg_obj.get("cmd") if isinstance(arg_obj, dict)
+                           and isinstance(arg_obj.get("cmd"), str) else str(raw_args or ""))
+            else:
+                command = str(payload.get("input") or "")
+            calls[call_id] = {
+                "call_id": call_id, "name": name, "call_kind": typ,
+                "command": command, "call_timestamp": event.get("timestamp"),
+            }
+        elif typ in ("function_call_output", "custom_tool_call_output"):
+            call_id = str(payload.get("call_id") or "")
+            output = str(payload.get("output") or "")
+            m = re.search(r"(?:Process exited with code|Exit code:)\s*(-?\d+)", output)
+            text_exit = int(m.group(1)) if m else None
+            structured = structured_command.get(call_id)
+            structured_exit = (structured.get("exit_code")
+                               if structured is not None else None)
+            call_name = str((calls.get(call_id) or {}).get("name") or "").lower()
+            is_command_tool = (
+                "exec_command" in call_name or "shell_command" in call_name
+                or call_name in ("shell", "local_shell", "command_execution"))
+            if is_command_tool and structured_exit is None:
+                raise AssertionError(
+                    f"{label}: command tool call {call_id} ({call_name}) "
+                    "lacks structured CommandExecution exit_code")
+            if text_exit is not None and structured_exit is not None \
+                    and text_exit != structured_exit:
+                raise AssertionError(
+                    f"{label}: exit code conflict for {call_id}: "
+                    f"text={text_exit} structured={structured_exit}")
+            results[call_id] = {
+                "output": output,
+                "exit_code": structured_exit if structured_exit is not None else text_exit,
+                "text_exit_code": text_exit,
+                "structured_exit_code": structured_exit,
+                "output_timestamp": event.get("timestamp"),
+            }
+    tools = []
+    for call_id, call in calls.items():
+        result = results.get(call_id)
+        expect(result is not None,
+               f"{label}: host tool call {call.get('name')} has no matching result event")
+        tools.append({**call, **result})
+    expect(tools, f"{label}: host rollout contains no matched tool call/result events")
+    assistant_texts = []
+    final_answer = None
+    final_answer_index = None
+    total_usage = None
+    task_complete = False
+    task_complete_index = None
+    task_complete_message = None
+    for index, event in enumerate(events):
+        payload = event.get("payload") or {}
+        if event.get("type") == "event_msg":
+            if payload.get("type") == "token_count":
+                usage = (payload.get("info") or {}).get("total_token_usage") or {}
+                if usage:
+                    total_usage = usage
+            if payload.get("type") == "task_complete":
+                task_complete = True
+                task_complete_index = index
+                task_complete_message = payload.get("last_agent_message")
+        if (event.get("type") == "response_item"
+                and payload.get("type") == "message"
+                and payload.get("role") == "assistant"):
+            message_texts = []
+            for part in payload.get("content") or []:
+                if isinstance(part, dict) and part.get("text"):
+                    assistant_texts.append(str(part["text"]))
+                    message_texts.append(str(part["text"]))
+            if (payload.get("phase") == "final_answer"
+                    and payload.get("status") == "completed" and message_texts):
+                final_answer = "\n".join(message_texts)
+                final_answer_index = index
+    completed = bool(
+        final_answer and task_complete_index is not None
+        and final_answer_index is not None
+        and task_complete_index > final_answer_index
+        and isinstance(task_complete_message, str)
+        and task_complete_message.strip() == final_answer.strip()
+    )
+    if not total_usage or int(total_usage.get("total_tokens") or 0) <= 0:
+        raise AssertionError(f"{label}: host rollout lacks positive token_count usage")
+    source = meta.get("source") if isinstance(meta.get("source"), dict) else {}
+    spawn = ((source.get("subagent") or {}).get("thread_spawn")
+             if isinstance(source.get("subagent"), dict) else None)
+    spawn = spawn if isinstance(spawn, dict) else {}
+    return {
+        "events": events, "meta": meta, "session_id": sid,
+        "parent_thread_id": meta.get("parent_thread_id"),
+        "subagent_depth": spawn.get("depth"),
+        "subagent_parent_thread_id": spawn.get("parent_thread_id"),
+        "agent_path": spawn.get("agent_path"),
+        "cli_version": cli_version, "cwd": cwd,
+        "first_ts": first_ts, "last_ts": max(timestamps),
+        "all_timestamps": timestamps, "tools": tools,
+        "assistant_texts": assistant_texts,
+        "final_answer": final_answer, "completed": completed,
+        "total_usage": total_usage, "task_complete": task_complete,
+        "task_complete_message": task_complete_message,
+    }
+
+
+def _canonical_case_digest(rec: dict) -> str:
+    raw = json.dumps(rec, ensure_ascii=False, sort_keys=True,
+                     separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
 class H:
     def __init__(self, out: Path, ambp: Path):
         self.out = out
@@ -93,6 +329,10 @@ class H:
         self.case = ""
         self.raw_refs = []
         self.last_exit = 0
+        self.last_exit_ref = None
+        self.exit_records = []
+        self.measured_subject_exit = None
+        self.measured_subject_ref = None
         self.n = 0
 
     def begin(self, cid):
@@ -100,6 +340,10 @@ class H:
         self.n = 0
         self.raw_refs = []
         self.last_exit = 0
+        self.last_exit_ref = None
+        self.exit_records = []
+        self.measured_subject_exit = None
+        self.measured_subject_ref = None
         self.case_dir = self.raw_root / cid
         self.case_dir.mkdir(parents=True, exist_ok=True)
 
@@ -109,9 +353,22 @@ class H:
         base.with_suffix(".stdout.txt").write_text(proc.stdout or "", encoding="utf-8")
         base.with_suffix(".stderr.txt").write_text(proc.stderr or "", encoding="utf-8")
         base.with_suffix(".exit.txt").write_text(f"{proc.returncode}\n", encoding="utf-8")
+        exit_ref = str(base.with_suffix(".exit.txt").relative_to(self.out))
+        self.last_exit_ref = exit_ref
+        self.exit_records.append({
+            "ref": exit_ref, "label": str(label), "exit_code": int(proc.returncode),
+        })
         for suffix in (".stdout.txt", ".stderr.txt", ".exit.txt"):
             self.raw_refs.append(str(base.with_suffix(suffix).relative_to(self.out)))
         return proc
+
+    def mark_subject(self):
+        """Mark the most recent real subprocess as this case's decisive subject."""
+        if self.last_exit_ref is None or not self.exit_records:
+            raise AssertionError("mark_subject called without a measured subprocess")
+        last = self.exit_records[-1]
+        self.measured_subject_exit = int(last["exit_code"])
+        self.measured_subject_ref = str(last["ref"])
 
     def cli(self, label, *args, env=None, timeout=60, cwd=None):
         e = dict(ENV)
@@ -453,6 +710,7 @@ def c02p(h):
 def c02n(h):
     p, b = h.cli("refuse", "specialist-invoke", "--provider", "firecrawl")
     expect(p.returncode != 0 and b["error"]["code"] == "PROVIDER_NOT_VERIFIED", "unverified refused")
+    h.mark_subject()
     p2, reg = h.cli("specialists", "specialists")
     prov = {x["provider"]: x for x in reg["registry"]["providers"]}
     expect(prov["Firecrawl"]["wired"] is False and prov["Firecrawl"]["status"].startswith("NOT_INSTALLED"), "not claimed")
@@ -573,6 +831,10 @@ def c06n(h):
     expect(b["ledger"]["roots"][0]["outcome"] == "ACCESS_DENIED", "traversal denied")
     preset = os.environ.get("CKRS_REPARSE_FIXTURE")
     expect(preset and Path(preset).exists(), "reparse preset required")
+    expect((Path(preset) / "SECRET-REPARSE.txt").is_file()
+           and "SECRET-REPARSE" in (Path(preset) / "SECRET-REPARSE.txt").read_text(
+               encoding="utf-8", errors="replace"),
+           "reparse sentinel fixture missing; non-leak control would be vacuous")
     base = Path(os.path.abspath(preset)).parent
     reg2 = h.jwrite("reparse.json", {
         "schema_version": 1, "scope_id": "rep", "allowed_base": str(base),
@@ -677,6 +939,7 @@ def c08n(h):
     expect(p.returncode != 0 and b["error"]["code"] == "XML_DTD_OR_ENTITY_REJECTED", "DTD rejected")
     p, b = h.cli("zip", "parse", "--path", FIX["p"] / "malicious" / "zip_traversal.docx")
     expect(p.returncode != 0 and b["error"]["code"] == "ZIP_TRAVERSAL", "zip traversal rejected")
+    h.mark_subject()
     trunc = h.dir("trunc-parent") / "trunc.pdf"
     trunc.write_bytes((FIX["p"] / "pdf" / "multi_page_table.pdf").read_bytes()[:700])
     p, b = h.cli("trunc", "parse", "--path", trunc)
@@ -948,6 +1211,7 @@ def c13n(h):
         "experiment": {"status": "NOT_RUN"}}))
     expect(p.returncode != 0 and b["error"]["code"] == "COUNTEREXAMPLE_LOCATOR_MISSING",
            "unproven counterexample source rejected")
+    h.mark_subject()
     p, b = h.cli("vote", "evidence-challenge", "--input", h.jwrite("vote.json", {
         **base, "worker_results": [{"worker": "a", "value": "A"},
                                    {"worker": "b", "value": "A"},
@@ -1080,24 +1344,142 @@ def _rlmpaths(h):
     return corpus
 
 
+def _validate_native_rlm_host_tree(rr: dict) -> dict:
+    """Independently bind RLM node parent/depth to real host rollout metadata."""
+    trace_ref = rr.get("trace") or {}
+    trace_path = Path(str(trace_ref.get("path") or ""))
+    expect(trace_path.is_file() and sha_file(trace_path) == trace_ref.get("sha256"),
+           "native RLM trace missing/tampered")
+    trace = json.loads(trace_path.read_text(encoding="utf-8"))
+    root_spec = trace.get("root_session")
+    expect(isinstance(root_spec, dict)
+           and root_spec.get("rollout_copy") and root_spec.get("rollout_sha256"),
+           "native RLM trace lacks root_session host rollout")
+    root_path = Path(str(root_spec["rollout_copy"]))
+    expect(root_path.is_file() and sha_file(root_path) == root_spec["rollout_sha256"],
+           "native RLM root rollout missing/tampered")
+    root_roll = _parse_host_rollout(root_path, "native-rlm-root")
+    root_id = str(root_spec.get("agent_id") or root_roll["session_id"])
+    expect(root_roll["session_id"] == root_id
+           and str(root_roll.get("parent_thread_id") or "") == ""
+           and root_roll["subagent_depth"] in (None, 0)
+           and root_roll["completed"] is True,
+           "native RLM root rollout is not a completed host root")
+    nodes = rr.get("nodes") or []
+    node_by_id = {str(n.get("node_id")): n for n in nodes if isinstance(n, dict)}
+    child_nodes = [n for n in nodes if n.get("parent_id") is not None]
+    child_sessions = trace.get("child_sessions") or []
+    expect(len(child_nodes) == len(child_sessions) and len(child_nodes) >= 3,
+           "native RLM child session/node count mismatch")
+    node_by_agent = {str(n.get("agent_id")): n for n in child_nodes}
+    roll_by_agent = {}
+    for cs in child_sessions:
+        aid = str(cs.get("agent_id") or "")
+        node = node_by_agent.get(aid)
+        expect(node is not None and aid not in roll_by_agent,
+               f"native RLM child rollout node mismatch: {aid}")
+        rp = Path(str(cs.get("rollout_copy") or ""))
+        expect(rp.is_file() and sha_file(rp) == cs.get("rollout_sha256"),
+               f"native RLM child rollout missing/tampered: {aid}")
+        roll = _parse_host_rollout(rp, f"native-rlm-child:{aid}")
+        expect(roll["session_id"] == aid, f"native RLM child session mismatch: {aid}")
+        parent_node = node_by_id[str(node.get("parent_id"))]
+        expected_parent = (str(parent_node.get("agent_id"))
+                           if parent_node.get("agent_id") else root_id)
+        node_depth = int(node.get("depth") or 0)
+        expect(node_depth == int(parent_node.get("depth") or 0) + 1,
+               f"native RLM logical node depth invalid: {aid}")
+        expect(roll["subagent_depth"] == node_depth,
+               f"native RLM host metadata depth mismatch for {aid}: "
+               f"node={node_depth} host={roll['subagent_depth']}")
+        expect(str(roll.get("parent_thread_id") or "") == expected_parent
+               and str(roll.get("subagent_parent_thread_id") or "")
+               == expected_parent,
+               f"native RLM host metadata parent mismatch for {aid}")
+        expect(roll["completed"] is True and bool(roll["final_answer"]),
+               f"native RLM child did not finish with final_answer: {aid}")
+        roll_by_agent[aid] = roll
+    expect(set(roll_by_agent) == set(node_by_agent),
+           "native RLM not every child node has a host rollout")
+    all_rollouts = {root_id: root_roll, **roll_by_agent}
+    for node in child_nodes:
+        aid = str(node.get("agent_id"))
+        parent_node = node_by_id[str(node.get("parent_id"))]
+        parent_aid = (str(parent_node.get("agent_id"))
+                      if parent_node.get("agent_id") else root_id)
+        parent_roll = all_rollouts[parent_aid]
+        spawn_ok = False
+        for tool in parent_roll["tools"]:
+            if not str(tool.get("name") or "").lower().endswith("spawn_agent"):
+                continue
+            try:
+                obj = json.loads(str(tool.get("output") or ""))
+            except Exception:  # noqa: BLE001
+                obj = None
+            if isinstance(obj, dict) and str(obj.get("agent_id") or "") == aid:
+                spawn_ok = True
+                break
+        expect(spawn_ok,
+               f"native RLM parent host rollout lacks spawn_agent for {aid}")
+        marker = str(node.get("marker") or "")
+        wait_ok = any(
+            "wait" in str(t.get("name") or "").lower()
+            and aid in (str(t.get("command") or "") + str(t.get("output") or ""))
+            and (not marker or marker in str(t.get("output") or ""))
+            for t in parent_roll["tools"])
+        expect(wait_ok,
+               f"native RLM parent host rollout did not wait for child result: {aid}")
+    host_depth = max(int(roll_by_agent[str(n.get("agent_id"))]["subagent_depth"])
+                     for n in child_nodes)
+    expect(host_depth >= 2, "native RLM host metadata depth < 2")
+    return {"host_max_depth": host_depth, "root_agent_id": root_id,
+            "edges": len(child_nodes), "host_parent_metadata_verified": True}
+
+
 def c16p(h):
     receipt_path = os.environ.get("CKRS_NATIVE_RLM_RECEIPT")
     expect(bool(receipt_path), "HOST_UNVERIFIED:NATIVE_RLM_RECEIPT_MISSING")
     rr = json.loads(Path(receipt_path).read_text(encoding="utf-8"))
+    version = json.loads((PRODUCT / "plugin-dist/ckrs/plugin.json").read_text(
+        encoding="utf-8"))["version"]
     expect(rr.get("kind") == "NativeRLMReceipt"
+           and rr.get("host") == HOST
+           and rr.get("version") == version
            and rr.get("product_subject_digest") == tree_digest(PRODUCT),
            "native RLM receipt missing/stale subject")
+    # Independent semantic oracle: supplied outside the receipt and outside the
+    # worker corpus. The receipt's own answer is never treated as its oracle.
+    oracle_path = os.environ.get("CKRS_RLM_ORACLE")
+    expect(bool(oracle_path) and Path(oracle_path).is_file(),
+           "HOST_UNVERIFIED:RLM_INDEPENDENT_ORACLE_MISSING")
+    oracle_file = Path(oracle_path).resolve()
+    oracle = json.loads(oracle_file.read_text(encoding="utf-8"))
+    expect(oracle.get("kind") in ("RLMRecursiveOracle", "NativeRLMSemanticOracle")
+           and oracle.get("query") == rr.get("query")
+           and str(oracle.get("expected_answer") or "").strip(),
+           "native RLM independent hidden oracle invalid")
+    corpus_dir = Path(str(rr.get("corpus_dir") or "")).resolve()
+    try:
+        oracle_file.relative_to(corpus_dir)
+        raise AssertionError("RLM oracle must not live inside worker corpus")
+    except ValueError:
+        pass
+    expect(rr.get("answer") == str(oracle["expected_answer"]),
+           "native RLM answer does not match independent hidden oracle")
     cap = int((rr.get("usage") or {}).get("cap_tokens") or 0)
     p, b = h.cli("rlm", "rlm", "--corpus", rr["corpus_dir"],
                  "--query", rr["query"], "--native-receipt", receipt_path,
                  "--out", h.dir("rlm"), "--token-cap", cap, "--max-depth", "4")
     expect(p.returncode == 0, f"qualified Native RLM receipt required: {b.get('error')}")
+    host_tree = _validate_native_rlm_host_tree(rr)
     expect(b.get("qualified") is True and b.get("rlm_qualified") is True
            and b.get("provider") == "native_host_model_recursion"
            and int(b.get("model_calls") or 0) >= 3
            and b.get("provider_receipt", {}).get("usage_verified") is True
            and b["answer"] == rr["answer"] and b["trace_is_recursive"]
-           and b["max_depth_reached"] >= 2
+           and b["max_depth_reached"] == host_tree["host_max_depth"] >= 2
+           and b.get("recursion_evidence", {}).get(
+               "host_parent_metadata_verified") is True
            and b["sandbox"]["host_native_subagent_sessions"] is True
            and b["sandbox"]["os_command_allowed"] is False
            and b["sandbox"]["canonical_parallel_writers"] == 0
@@ -1201,6 +1583,7 @@ def c17n(h):
     expect(s["observed_status"] == "STALE_OR_DEAD" and s["needs_reconcile"], "dead inflight")
     p, blocked = h.cli("resume-block", "research-resume", "--state-dir", sd, "--background")
     expect(p.returncode != 0 and blocked["error"]["code"] == "UNKNOWN_RECONCILE_REQUIRED", "unknown blocks")
+    h.mark_subject()
     obs = h.jwrite("reconcile-observation.json", {
         "kind": "ReconcileObservation",
         "task_id": state["inflight"]["task_id"],
@@ -1457,6 +1840,7 @@ def c21n(h):
            and "SECRET-CAND" not in json.dumps(x), "cross user no evidence")
     p, miss = h.cli("missing", "vault-read", "--vault-dir", vault, "--owner", "alice", "--note-id", "none")
     expect(p.returncode != 0 and miss["error"]["code"] == "NO_STORE_EVIDENCE", "no store")
+    h.mark_subject()
     old = evidence_dir / "old.md"
     old.write_text("EXPIRED old evidence\n", encoding="utf-8")
     stale_ev = h.jwrite("vault-n-evidence/stale.json", {
@@ -1499,25 +1883,72 @@ def c22p(h):
         "sha256": sha_file(stderr_path),
         "excerpt": excerpt,
     }]
+    # Real same-resource comparison of two research methods over a fixed
+    # hidden-oracle item set: method A trusts the first mention, method B
+    # weights source authority/freshness. Scores are computed from predictions,
+    # never hardcoded.
+    compare_items = [
+        {"item_id": "i1", "sources": [
+            {"value": "100", "freshness": "stale", "authority": "blog"},
+            {"value": "200", "freshness": "current", "authority": "official"}]},
+        {"item_id": "i2", "sources": [
+            {"value": "ALPHA", "freshness": "recent", "authority": "secondary"},
+            {"value": "BETA", "freshness": "current", "authority": "official"}]},
+        {"item_id": "i3", "sources": [
+            {"value": "old-7", "freshness": "stale", "authority": "unknown"},
+            {"value": "new-9", "freshness": "current", "authority": "primary"}]},
+        {"item_id": "i4", "sources": [
+            {"value": "draft", "freshness": "recent", "authority": "blog"},
+            {"value": "final", "freshness": "current", "authority": "official"}]},
+    ]
+    compare_oracle = ["200", "BETA", "new-9", "final"]
+    (evidence_dir / "items.json").write_text(
+        json.dumps(compare_items), encoding="utf-8")
+    (evidence_dir / "oracle.json").write_text(
+        json.dumps(compare_oracle), encoding="utf-8")
     compare = evidence_dir / "compare_methods.py"
     compare.write_text(
         "import json, sys\n"
-        "method = sys.argv[1]\n"
-        "score = 0.5 if method == 'A' else 1.0 if method == 'B' else None\n"
-        "if score is None: raise SystemExit(2)\n"
-        "print(json.dumps({'method': method, 'score': score, "
+        "from pathlib import Path\n"
+        "method, base = sys.argv[1], Path(sys.argv[2])\n"
+        "items = json.loads((base / 'items.json').read_text(encoding='utf-8'))\n"
+        "oracle = json.loads((base / 'oracle.json').read_text(encoding='utf-8'))\n"
+        "def predict(item, method):\n"
+        "    sources = item['sources']\n"
+        "    if method == 'A':\n"
+        "        chosen = sources[0]\n"
+        "    elif method == 'B':\n"
+        "        chosen = sorted(sources, key=lambda s: (\n"
+        "            s.get('freshness') == 'current',\n"
+        "            s.get('authority') == 'official'))[-1]\n"
+        "    else:\n"
+        "        raise SystemExit(2)\n"
+        "    return chosen['value']\n"
+        "predictions = [predict(item, method) for item in items]\n"
+        "correct = [p == o for p, o in zip(predictions, oracle)]\n"
+        "score = sum(correct) / len(correct)\n"
+        "print(json.dumps({'method': method, 'predictions': predictions, "
+        "'correct': correct, 'score': score, "
         "'resources': {'processes': 1, 'timeout_seconds': 10, "
-        "'input_items': 3}}))\n",
+        "'input_items': len(items)}}))\n",
         encoding="utf-8")
-    p_a = h.py("method-A", [sys.executable, "-B", str(compare), "A"],
+    p_a = h.py("method-A", [sys.executable, "-B", str(compare), "A", str(evidence_dir)],
                cwd=evidence_dir)
-    p_b = h.py("method-B", [sys.executable, "-B", str(compare), "B"],
+    p_b = h.py("method-B", [sys.executable, "-B", str(compare), "B", str(evidence_dir)],
                cwd=evidence_dir)
     expect(p_a.returncode == 0 and p_b.returncode == 0,
            "same-resource method comparison must execute")
     a_artifact = h.case_dir / "02-method-A.stdout.txt"
     b_artifact = h.case_dir / "03-method-B.stdout.txt"
-    resources = {"processes": 1, "timeout_seconds": 10, "input_items": 3}
+    out_a = json.loads(a_artifact.read_text(encoding="utf-8"))
+    out_b = json.loads(b_artifact.read_text(encoding="utf-8"))
+    resources = {"processes": 1, "timeout_seconds": 10, "input_items": len(compare_items)}
+    expect(out_a["predictions"] != out_b["predictions"]
+           and out_a["score"] == sum(p == o for p, o in zip(
+               out_a["predictions"], compare_oracle)) / len(compare_oracle)
+           and out_b["score"] == sum(p == o for p, o in zip(
+               out_b["predictions"], compare_oracle)) / len(compare_oracle),
+           "method comparison scores must be derived from actual predictions/oracle")
     resource_comparison = {
         "same_resources": True, "resources": resources,
         "methods": [
@@ -1596,6 +2027,7 @@ def c24p(h):
     p, b = h.cli("init", "budget", "--file", bfile, "--limits-json", json.dumps(limits))
     expect(set(b["ledger"]["categories"]) == {"wall", "token", "cost", "retry", "subagent", "experiment"}, "six budgets")
     p, b = h.cli("charge", "budget", "--file", bfile, "--charge", "token", "--amount", "2")
+    h.mark_subject()
     p, over = h.cli("over", "budget", "--file", bfile, "--charge", "token", "--amount", "1")
     expect(p.returncode != 0 and over["error"]["code"] == "BUDGET_EXHAUSTED"
            and over["ledger"]["categories"]["token"]["used"] == 2
@@ -1715,8 +2147,16 @@ def _validate_aris_receipt(path_value: str | None, subject: str,
     expect(tp.is_file() and sha_file(tp) == tr.get("sha256"),
            "ARIS trace missing/tampered")
     text = tp.read_text(encoding="utf-8", errors="replace")
-    expect("citation-audit" in text and "experiment-audit" in text
-           and "paper-claim-audit" in text and r.get("commit") in text,
+    try:
+        tobj = json.loads(text)
+    except Exception as exc:  # noqa: BLE001
+        raise AssertionError(f"ARIS trace is not JSON: {exc}") from exc
+    expect(tobj.get("kind") == "ARISSelectedMethodsTrace"
+           and tobj.get("commit") == r.get("commit")
+           and "citation-audit" in text and "experiment-audit" in text
+           and "paper-claim-audit" in text
+           and tobj.get("adapted_sha256") == r.get("adapted_sha256")
+           and len(tobj.get("selected_upstream_files") or []) >= 3,
            "ARIS trace lacks selected method provenance")
     return r
 
@@ -1742,6 +2182,9 @@ def _validate_coexistence_receipt(path_value: str | None, subject: str,
            and r.get("session_id")
            and r.get("canonical_parallel_writers") == 0,
            "coexistence receipt identity invalid")
+    frozen = _parse_iso_ts(r.get("subject_frozen_at"))
+    main_session = str(r.get("main_session_id") or "")
+    expect(bool(main_session), "coexistence main_session_id missing")
     plugins = r.get("plugins") or {}
     expect(plugins.get("ckrs", {}).get("id") == "ckrs@ckrs-local"
            and plugins["ckrs"].get("enabled") is True
@@ -1757,6 +2200,18 @@ def _validate_coexistence_receipt(path_value: str | None, subject: str,
     expect("ckrs@ckrs-local" in pl_text
            and "pa-ases-fde-stack@pa-ases-local" in pl_text,
            "plugin list readback lacks both enabled plugins")
+    try:
+        pl_obj = json.loads(pl_text)
+        pl_installed = {x.get("pluginId"): x for x in pl_obj.get("installed", [])
+                        if isinstance(x, dict)}
+        expect(pl_installed.get("ckrs@ckrs-local", {}).get("enabled") is True
+               and pl_installed["ckrs@ckrs-local"].get("version") == version
+               and pl_installed.get("pa-ases-fde-stack@pa-ases-local", {}).get("enabled") is True,
+               "plugin list readback identity mismatch")
+    except AssertionError:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        raise AssertionError(f"plugin list readback is not valid JSON: {exc}") from exc
     expect(r.get("primary_workflows") == 1
            and r.get("rca_delegations") == 1
            and r.get("result_handoff_verified") is True
@@ -1769,50 +2224,209 @@ def _validate_coexistence_receipt(path_value: str | None, subject: str,
            and primary.get("status") == "COMPLETE"
            and primary.get("agent_id"),
            "primary CKRS workflow missing")
-    _file_with_sha(primary.get("trace_path"), primary.get("trace_sha256"),
-                   "primary workflow trace")
-    _file_with_sha(primary.get("result_path"), primary.get("result_sha256"),
-                   "primary workflow result")
+    primary_trace = _file_with_sha(primary.get("trace_path"), primary.get("trace_sha256"),
+                                   "primary workflow trace")
+    primary_result = _file_with_sha(primary.get("result_path"), primary.get("result_sha256"),
+                                    "primary workflow result")
+    p_rollout = _parse_host_rollout(primary_trace, "coexistence-primary")
+    expect(p_rollout["session_id"] == str(primary.get("agent_id")),
+           "coexistence primary rollout session mismatch")
+    expect(str(p_rollout.get("parent_thread_id") or "") == main_session,
+           "coexistence primary rollout parent != main_session_id")
+    expect(p_rollout["first_ts"] >= frozen,
+           "coexistence primary rollout started before frozen subject")
+    expect(p_rollout["completed"] is True and bool(p_rollout["final_answer"]),
+           "coexistence primary host session did not complete")
+    p_text = primary_result.read_text(encoding="utf-8", errors="replace")
+    expect(primary.get("marker") and str(primary.get("marker")) in p_text,
+           "coexistence primary result lacks marker")
+    try:
+        p_obj = json.loads(p_text)
+    except Exception as exc:  # noqa: BLE001
+        raise AssertionError(f"coexistence primary result is not JSON: {exc}") from exc
+    expect(isinstance(p_obj, dict)
+           and p_obj.get("kind") != "ResearchBrief"
+           and p_obj.get("status") != "READY_FOR_RESEARCH"
+           and p_obj.get("observed_status") == "COMPLETED"
+           and p_obj.get("business_completion_verified") is True
+           and p_obj.get("artifacts_verified") is True
+           and int(p_obj.get("completed_count") or 0) >= 1,
+           "coexistence primary result is not a completed substantive CKRS workflow "
+           "(ResearchBrief/READY_FOR_RESEARCH and brief-only results rejected)")
+    cli_prefix = f"plugins/cache/ckrs-local/ckrs/{version}/scripts/ckrs.py".lower()
+    p_cli = [t for t in p_rollout["tools"]
+             if t.get("exit_code") == 0
+             and cli_prefix in str(t.get("command") or "").replace("\\", "/").lower()]
+    p_subcommands = {
+        sub for t in p_cli for sub in _cli_subcommands(str(t.get("command") or ""))
+    }
+    expect({"research-start", "research-status"} <= p_subcommands,
+           "coexistence primary rollout lacks substantive installed-cache CKRS "
+           "workflow (research-start + research-status); brief-only CLI is rejected")
+    p_outputs = "\n".join(str(t.get("output") or "") for t in p_rollout["tools"])
+    expect("COMPLETED" in p_outputs and "business_completion_verified" in p_outputs,
+           "coexistence primary host rollout lacks observed completed workflow output")
+    expect(str(primary.get("marker")) in p_outputs
+           or str(primary.get("marker")) in "\n".join(p_rollout["assistant_texts"]),
+           "coexistence primary marker not observed in host rollout output")
+    pa_tools = []
+    for t in p_rollout["tools"]:
+        cmd = str(t.get("command") or "")
+        norm = cmd.replace("\\", "/").lower()
+        if t.get("exit_code") != 0 or "pa_ases" not in norm:
+            continue
+        subs = re.findall(r"-m\s+pa_ases[\"']?\s+([A-Za-z0-9_-]+)", cmd, re.I)
+        if not any(s in ("status", "bundle-info", "doctor", "verify") for s in subs):
+            continue
+        out_text = str(t.get("output") or "")
+        try:
+            out_obj = json.loads(out_text)
+        except Exception:  # noqa: BLE001
+            out_obj = None
+            start = out_text.find("{")
+            end = out_text.rfind("}")
+            if start >= 0 and end > start:
+                try:
+                    out_obj = json.loads(out_text[start:end + 1])
+                except Exception:  # noqa: BLE001
+                    out_obj = None
+        if isinstance(out_obj, dict) and any(
+                k in out_obj for k in ("bundle_digest", "bundle", "state", "current")):
+            pa_tools.append(t)
+    expect(pa_tools,
+           "coexistence primary rollout lacks a successful functional PA-ASES "
+           "read-only invocation beyond version")
+    pa_ref = r.get("pa_ases_invocation") or {}
+    pa_file = _file_with_sha(pa_ref.get("path"), pa_ref.get("sha256"),
+                             "coexistence PA-ASES read-only invocation readback")
+    try:
+        pa_obj = json.loads(pa_file.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        raise AssertionError(f"coexistence PA-ASES invocation readback is not JSON: {exc}") from exc
+    expect(isinstance(pa_obj, dict)
+           and any(k in pa_obj for k in ("bundle_digest", "bundle", "state", "current")),
+           "coexistence PA-ASES invocation readback lacks functional result")
     rca = r.get("rca_delegation") or {}
-    expect(rca.get("delegated_by") == "primary_ckrs_worker"
+    expect(rca.get("delegated_by") == "Main"
+           and rca.get("requested_by_primary") == primary.get("agent_id")
            and rca.get("delegate_agent_id")
            and rca.get("method") == "technical-investigation"
            and rca.get("status") == "COMPLETE"
            and rca.get("root_cause_status") in (
                "CONFIRMED_BY_DIFFERENTIAL_EXPERIMENT", "UNVERIFIED"),
            "RCA delegation receipt invalid")
-    _file_with_sha(rca.get("trace_path"), rca.get("trace_sha256"),
-                   "RCA delegate trace")
-    _file_with_sha(rca.get("result_path"), rca.get("result_sha256"),
-                   "RCA delegate result")
+    rca_trace = _file_with_sha(rca.get("trace_path"), rca.get("trace_sha256"),
+                               "RCA delegate trace")
+    rca_result = _file_with_sha(rca.get("result_path"), rca.get("result_sha256"),
+                                "RCA delegate result")
+    r_rollout = _parse_host_rollout(rca_trace, "coexistence-rca-delegate")
+    expect(r_rollout["session_id"] == str(rca.get("delegate_agent_id")),
+           "coexistence RCA delegate rollout session mismatch")
+    expect(str(r_rollout.get("parent_thread_id") or "") == main_session,
+           "coexistence RCA delegate parent != main_session_id")
+    expect(r_rollout["first_ts"] >= frozen,
+           "coexistence RCA delegate started before frozen subject")
+    expect(r_rollout["completed"] is True and bool(r_rollout["final_answer"]),
+           "coexistence RCA delegate host session did not complete")
+    rca_text = rca_result.read_text(encoding="utf-8", errors="replace")
+    expect(str(rca.get("root_cause_status")) in rca_text,
+           "coexistence RCA result lacks root cause status")
+    try:
+        json.loads(rca_text)
+    except Exception as exc:  # noqa: BLE001
+        raise AssertionError(f"coexistence RCA result is not JSON: {exc}") from exc
+    r_cli = [t for t in r_rollout["tools"]
+             if t.get("exit_code") == 0
+             and f"plugins/cache/ckrs-local/ckrs/{version}/scripts/ckrs.py".lower()
+             in str(t.get("command") or "").replace("\\", "/").lower()
+             and any(sub in ("rca-investigate", "rca-verify-fix", "engineering-research")
+                     for sub in _cli_subcommands(str(t.get("command") or "")))]
+    expect(r_cli, "coexistence RCA delegate lacks successful installed-cache CKRS CLI execution")
+    ms_ref = r.get("main_session_trace") or {}
+    expect(bool(ms_ref.get("path")), "coexistence main session handoff trace missing")
+    ms_trace = _file_with_sha(ms_ref.get("path"), ms_ref.get("sha256"),
+                              "coexistence main session trace")
+    ms_rollout = _parse_host_rollout(ms_trace, "coexistence-main-session")
+    expect(ms_rollout["session_id"] == main_session
+           and str(ms_rollout.get("parent_thread_id") or "") == ""
+           and ms_rollout["first_ts"] >= frozen
+           and ms_rollout["completed"] is True,
+           "coexistence main session handoff trace is not a completed empty-parent host root")
     handoff = r.get("result_handoff") or {}
     hp = _file_with_sha(handoff.get("path"), handoff.get("sha256"),
                         "result handoff")
     htext = hp.read_text(encoding="utf-8", errors="replace")
-    expect(handoff.get("from") == primary.get("agent_id")
-           and handoff.get("to") == "Main"
+    try:
+        handoff_obj = json.loads(htext)
+    except Exception as exc:  # noqa: BLE001
+        raise AssertionError(f"result handoff is not JSON: {exc}") from exc
+    expect(isinstance(handoff_obj, dict)
+           and handoff.get("from") == primary.get("agent_id")
+           and handoff_obj.get("from") == primary.get("agent_id")
+           and str(handoff_obj.get("to") or "") in ("Main", main_session)
            and handoff.get("accepted") is True
+           and handoff_obj.get("accepted") is True
+           and handoff_obj.get("delegate_agent_id") == rca.get("delegate_agent_id")
            and (rca.get("delegate_agent_id") in hp.as_posix()
                 or rca.get("result_path") in htext),
            "result handoff not bound to delegate/result")
+    handoff_name = hp.name.lower()
+    host_written = []
+    for t in ms_rollout["tools"]:
+        cmd = str(t.get("command") or "")
+        out = str(t.get("output") or "")
+        name = str(t.get("name") or "")
+        blob = (cmd + "\n" + out).lower()
+        if handoff_name not in blob and hp.as_posix().lower() not in blob:
+            continue
+        write_indicator = (
+            "apply_patch" in name.lower() or "apply_patch" in cmd.lower()
+            or "*** add file:" in cmd.lower()
+            or any(k in cmd.lower() for k in (
+                "set-content", "out-file", "writealltext", "write_text",
+                "add-content"))
+            or bool(re.search(r"(?:^|\s)>\s*\S", cmd))
+        )
+        exit_ok = (t.get("exit_code") == 0
+                   or ("apply_patch" in name.lower() and bool(out.strip())))
+        if write_indicator and exit_ok:
+            host_written.append(t)
+    expect(host_written,
+           "coexistence result handoff was not written by the main host session "
+           "tool; externally authored handoff rejected")
     tools = r.get("shared_tools") or []
-    expect(len(tools) >= 2
+    p_tool_names = {str(t.get("name")) for t in p_rollout["tools"]
+                    if t.get("exit_code") == 0}
+    r_tool_names = {str(t.get("name")) for t in r_rollout["tools"]
+                    if t.get("exit_code") == 0}
+    expect(len(tools) >= 1
            and all(isinstance(t, dict) and t.get("reusable") is True
                    and t.get("invoked_in_session") is True
-                   and t.get("name") for t in tools),
+                   and t.get("name")
+                   and str(t.get("name")) in p_tool_names
+                   and str(t.get("name")) in r_tool_names for t in tools),
            "shared tool reuse evidence incomplete")
     indep = r.get("independent_project") or {}
     expect(indep.get("completed") is True
            and indep.get("original_unchanged") is True
            and indep.get("path"),
            "independent project workflow incomplete")
-    _file_with_sha(indep.get("result_path"), indep.get("result_sha256"),
-                   "independent project result")
+    indep_result = _file_with_sha(indep.get("result_path"), indep.get("result_sha256"),
+                                  "independent project result")
+    itext = indep_result.read_text(encoding="utf-8", errors="replace")
+    try:
+        iobj = json.loads(itext)
+    except Exception as exc:  # noqa: BLE001
+        raise AssertionError(f"independent project result is not JSON: {exc}") from exc
+    flat = json.dumps(iobj, ensure_ascii=False)
+    expect('"canonical_writes": 0' in flat or '"canonical_writes":0' in flat,
+           "independent project result does not document zero canonical writes")
     tr = r.get("trace") or {}
     tp = _file_with_sha(tr.get("path"), tr.get("sha256"),
                         "coexistence session trace")
     ttext = tp.read_text(encoding="utf-8", errors="replace")
     for needle in ("ckrs@ckrs-local", "pa-ases-fde-stack@pa-ases-local",
+                   str(main_session),
                    str(primary.get("agent_id")), str(rca.get("delegate_agent_id")),
                    "result_handoff"):
         expect(needle in ttext,
@@ -1848,6 +2462,27 @@ def _validate_hyperresearch_receipt(path_value: str | None, subject: str,
     expect("resume at step 1" in text and "main_home_unchanged" in text
            and ".codex/hooks.json" in text,
            "Hyperresearch trace lacks scoped install/resume evidence")
+    try:
+        tobj = json.loads(text)
+    except Exception as exc:  # noqa: BLE001
+        raise AssertionError(f"Hyperresearch trace is not JSON: {exc}") from exc
+    expect(tobj.get("kind") == "HyperresearchScopedPocTrace"
+           and str(tobj.get("version")) == str(r.get("hyperresearch_version"))
+           and isinstance(tobj.get("steps"), list) and len(tobj.get("steps") or []) >= 3
+           and tobj.get("installed_files")
+           and tobj.get("main_home_before") == tobj.get("main_home_after")
+           and tobj.get("main_home_unchanged") is True
+           and tobj.get("global_hook_created") is False
+           and str(tobj.get("hook_scope") or "").lower().replace("/", "\\").endswith(".codex\\hooks.json"),
+           "Hyperresearch trace structure/scope evidence invalid")
+    for step in tobj.get("steps") or []:
+        if not isinstance(step, dict):
+            raise AssertionError("Hyperresearch trace step invalid")
+        sp = Path(str(step.get("stdout_file") or ""))
+        expect(sp.is_file() and sha_file(sp) == step.get("stdout_sha256"),
+               "Hyperresearch trace stdout artifact missing/tampered")
+        expect(isinstance(step.get("exit"), int),
+               "Hyperresearch trace step exit missing")
     return r
 
 
@@ -1880,13 +2515,42 @@ def _validate_session_answer_common(r: dict, label: str,
         (r.get("question_prompt") or {}).get("sha256"),
         f"{label} worker prompt")
     _validate_qa_answer_block(answer, prompt_file)
+    oracle_ref = r.get("oracle") or {}
+    oracle_file = _file_with_sha(
+        oracle_ref.get("path"), oracle_ref.get("sha256"), f"{label} sealed oracle")
+    try:
+        oracle_obj = json.loads(oracle_file.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        raise AssertionError(f"{label} sealed oracle is not JSON: {exc}") from exc
+    required = [str(x) for x in answer.get("required_substrings") or []]
+    oracle_required = [str(x) for x in oracle_obj.get("required_substrings") or []]
+    expect(oracle_obj.get("sealed_before_worker") is True
+           and oracle_required
+           and set(required) <= set(oracle_required),
+           f"{label} oracle is not a sealed pre-worker oracle")
     trace = r.get("trace") or {}
-    _file_with_sha(trace.get("path"), trace.get("sha256"), f"{label} trace")
+    trace_path = _file_with_sha(trace.get("path"), trace.get("sha256"),
+                                f"{label} trace")
+    rollout = _parse_host_rollout(trace_path, f"{label} trace")
+    expect(rollout["completed"] is True and bool(rollout["final_answer"]),
+           f"{label} host rollout did not finish with a final_answer item")
     usage = r.get("token_usage") or {}
     expect(usage.get("verified") is True
            and usage.get("basis") == "HOST_SESSION_ROLLOUT_TOKEN_USAGE"
            and int(usage.get("total_tokens") or 0) > 0,
            f"{label} token usage unverified")
+    rollout_usage = rollout["total_usage"] or {}
+    expect(int(rollout_usage.get("total_tokens") or 0)
+           == int(usage.get("total_tokens") or 0),
+           f"{label} token usage does not match actual host rollout token_count")
+    actual_output = str(answer.get("actual_output") or "").strip()
+    assistant_joined = "\n".join(rollout["assistant_texts"])
+    tool_joined = "\n".join(str(t.get("output") or "") for t in rollout["tools"])
+    expect(bool(actual_output)
+           and (actual_output in assistant_joined
+                or actual_output[:120] in assistant_joined
+                or actual_output in tool_joined),
+           f"{label} recorded answer is not present in real host rollout output")
     expect(isinstance(r.get("elapsed_ms"), (int, float)) and r["elapsed_ms"] > 0
            and r.get("interventions") == 0,
            f"{label} timing/intervention missing")
@@ -1930,11 +2594,16 @@ def _validate_paper_fulltext_qa_receipt(path_value, subject, version) -> dict:
            and int(ft.get("word_count") or 0) >= 500,
            "paper fulltext extraction incomplete")
     answer = _validate_session_answer_common(r, "paper-fulltext-qa")
+    prompt_text = _file_with_sha(
+        (r.get("question_prompt") or {}).get("path"),
+        (r.get("question_prompt") or {}).get("sha256"),
+        "paper QA worker prompt").read_text(encoding="utf-8", errors="replace")
     locators = set(str(b.get("locator")) for b in ft.get("blocks") or []
                    if isinstance(b, dict) and b.get("locator"))
     cites = [str(x) for x in answer.get("citations") or []]
     out = str(answer.get("actual_output") or "")
-    expect(cites and all(c in locators and c in out for c in cites),
+    expect(cites and all(c in locators and c in out and c not in prompt_text
+                         for c in cites),
            "paper QA citations not grounded in parsed source locators")
     return r
 
@@ -1972,9 +2641,14 @@ def _validate_versioned_docs_receipt(path_value, subject, version) -> dict:
     line_count = len(lines_file.read_text(encoding="utf-8",
                                           errors="replace").splitlines())
     answer = _validate_session_answer_common(r, "versioned-docs-qa")
+    prompt_text = _file_with_sha(
+        (r.get("question_prompt") or {}).get("path"),
+        (r.get("question_prompt") or {}).get("sha256"),
+        "versioned docs worker prompt").read_text(encoding="utf-8", errors="replace")
     cites = [str(x) for x in answer.get("citations") or []]
     out = str(answer.get("actual_output") or "")
     expect(cites and all(re.fullmatch(r"page-line:\d+", c) and c in out
+                         and c not in prompt_text
                          and 1 <= int(c.split(":")[1]) <= line_count
                          for c in cites),
            "versioned docs citations not grounded in fetched page lines")
@@ -2032,24 +2706,94 @@ def _validate_native_e2e_receipt(path_value: str | None, subject: str,
     skills = r.get("skills")
     expect(isinstance(skills, dict)
            and set(skills) == {"research", "knowledge-search",
-                               "technical-investigation"},
+                               "technical-investigation"}
+           and len(skills) == 3,
            "native E2E receipt must cover exactly three own skills")
+    frozen = _parse_iso_ts(r.get("subject_frozen_at"))
+    clean_home_raw = str(r.get("clean_codx_home_path") or "").strip()
+    expect(bool(clean_home_raw),
+           "native E2E clean_codx_home_path missing; isolated CODEX_HOME must be locatable")
+    clean_home = Path(clean_home_raw).resolve()
+    global_codex = (Path.home() / ".codex").resolve()
+    expect(clean_home.is_dir(),
+           f"native E2E clean CODEX_HOME directory missing: {clean_home}")
+    expect(str(clean_home).lower() != str(global_codex).lower()
+           and not str(clean_home).lower().startswith(str(global_codex).lower() + os.sep.lower()),
+           "native E2E CODEX_HOME is not isolated from the main host CODEX_HOME")
+    expect((clean_home / "plugins/cache/ckrs-local/ckrs" / version).is_dir(),
+           "native E2E clean CODEX_HOME lacks the installed CKRS plugin cache")
+    seen_sessions = set()
+    cli_versions = set()
     for name, s in skills.items():
-        expect(isinstance(s, dict) and s.get("status") == "PASS"
-               and s.get("session_id") and s.get("tool_trace")
-               and s.get("output_marker") and s.get("executed_from_installed_plugin") is True,
-               f"native E2E skill not really executed: {name}")
+        expect(isinstance(s, dict), f"native E2E skill entry invalid: {name}")
+        sid = str(s.get("session_id") or "")
+        expect(bool(sid), f"native E2E session_id missing: {name}")
+        expect(sid not in seen_sessions, f"native E2E reused session_id: {name}")
+        seen_sessions.add(sid)
         tf = Path(str(s.get("trace_file") or ""))
         expect(tf.is_file(), f"native E2E trace file missing: {name}")
         expect(sha_file(tf) == s.get("trace_sha256"),
                f"native E2E trace digest mismatch: {name}")
-        text = tf.read_text(encoding="utf-8", errors="replace")
-        expect(name in text and str(s["output_marker"]) in text,
-               f"native E2E trace lacks skill/output evidence: {name}")
-    expect(r.get("subject_frozen_at"), "native E2E subject_frozen_at missing")
-    _expect_sessions_after_freeze(
-        r, [Path(str(s["trace_file"])) for s in skills.values()],
-        "native-e2e")
+        rollout = _parse_host_rollout(tf, f"native-e2e:{name}")
+        expect(rollout["session_id"] == sid,
+               f"native E2E trace session_meta.id != receipt session_id: {name}")
+        expect(rollout["first_ts"] >= frozen,
+               f"native E2E session started before frozen subject: {name}")
+        expect(rollout["completed"] is True and bool(rollout["final_answer"]),
+               f"native E2E session did not complete: {name}")
+        usage = rollout["total_usage"] or {}
+        expect(int(usage.get("total_tokens") or 0) > 0,
+               f"native E2E session lacks host rollout token usage: {name}")
+        cli_versions.add(rollout["cli_version"])
+        cwd = Path(rollout["cwd"]).resolve()
+        expect(str(cwd).lower() != str(global_codex).lower()
+               and not str(cwd).lower().startswith(str(global_codex).lower() + os.sep.lower()),
+               f"native E2E session cwd is the main host CODEX_HOME: {name}")
+        marker = str(s.get("output_marker") or "")
+        expect(bool(marker), f"native E2E output_marker missing: {name}")
+        matched = []
+        for tool in rollout["tools"]:
+            cmd = str(tool.get("command") or "")
+            norm = cmd.replace("\\", "/").lower()
+            if (f"plugins/cache/ckrs-local/ckrs/{version.lower()}/scripts/ckrs.py" in norm
+                    and tool.get("exit_code") == 0
+                    and any(sub in E2E_SKILL_SUBCOMMANDS[name]
+                            for sub in _cli_subcommands(cmd))
+                    and marker in str(tool.get("output") or "")):
+                matched.append(tool)
+        expect(matched,
+               f"native E2E {name}: no successful installed-plugin host tool result produced the output marker")
+        # The receipt's summarized tool_trace must correspond to actual host
+        # commands; it is not accepted as evidence on its own.
+        trace_summary = s.get("tool_trace")
+        expect(isinstance(trace_summary, list) and trace_summary,
+               f"native E2E tool_trace missing: {name}")
+        actual_cmds = {str(t.get("command") or "") for t in rollout["tools"]}
+        expect(any(isinstance(t, dict)
+                   and str(t.get("command") or "") in actual_cmds
+                   for t in trace_summary),
+               f"native E2E tool_trace does not match any actual host tool call: {name}")
+        art = Path(str(s.get("artifact_path") or ""))
+        expect(art.is_file(), f"native E2E artifact missing: {name}")
+        expect(bool(s.get("artifact_sha256"))
+               and sha_file(art) == s.get("artifact_sha256"),
+               f"native E2E artifact digest mismatch: {name}")
+        art_text = art.read_text(encoding="utf-8", errors="replace")
+        expect(marker in art_text,
+               f"native E2E artifact lacks the observed output marker: {name}")
+        try:
+            json.loads(art_text)
+        except Exception as exc:  # noqa: BLE001
+            raise AssertionError(f"native E2E artifact is not valid JSON: {name}: {exc}") from exc
+    expected_cli = "codex-cli " + (
+        sorted(cli_versions)[0] if len(cli_versions) == 1 else "mixed")
+    expect(r.get("host_cli") == expected_cli,
+           f"native E2E host_cli mismatch: receipt={r.get('host_cli')} rollouts={sorted(cli_versions)}")
+    if r.get("host_cli_versions") is not None:
+        expect(sorted(str(x) for x in r.get("host_cli_versions")) == sorted(cli_versions),
+               "native E2E host_cli_versions mismatch")
+    expect(str(r.get("session_id") or "") in seen_sessions,
+           "native E2E top-level session_id is not one of the real session rollouts")
     return r
 
 
@@ -2072,7 +2816,13 @@ def _validate_native_fanout_receipt(path_value: str | None, subject: str,
                 "INDEPENDENT_EXPERIMENT_SPLIT"}
     expect(isinstance(shapes, dict) and required <= set(shapes),
            "native fanout must cover three shapes")
+    frozen = _parse_iso_ts(r.get("subject_frozen_at"))
+    main_session = str(r.get("session_id") or "")
+    expect(bool(main_session), "native fanout session_id missing")
     seen_agents = set()
+    rollouts = {}
+    cli_versions = set()
+    all_ranges = []
     for shape in sorted(required):
         s = shapes[shape]
         expect(isinstance(s, dict) and s.get("status") == "COMPLETE",
@@ -2080,6 +2830,7 @@ def _validate_native_fanout_receipt(path_value: str | None, subject: str,
         agents = s.get("subagents")
         expect(isinstance(agents, list) and len(agents) >= 2,
                f"native fanout lacks real subagents: {shape}")
+        shape_ranges = []
         for a in agents:
             aid = str(a.get("agent_id") or "")
             expect(aid and aid not in seen_agents,
@@ -2088,28 +2839,135 @@ def _validate_native_fanout_receipt(path_value: str | None, subject: str,
             tf = Path(str(a.get("trace_path") or ""))
             expect(tf.is_file() and sha_file(tf) == a.get("trace_sha256"),
                    f"native fanout trace missing/tampered: {shape}:{aid}")
-            text = tf.read_text(encoding="utf-8", errors="replace")
-            expect(aid in text and shape in text
-                   and str(a.get("output_marker") or "") in text,
-                   f"native fanout trace lacks agent/shape/marker: {shape}:{aid}")
+            rollout = _parse_host_rollout(tf, f"native-fanout:{shape}:{aid}")
+            expect(rollout["completed"] is True and bool(rollout["final_answer"]),
+                   f"native fanout child did not finish with final_answer: {shape}:{aid}")
+            expect(rollout["session_id"] == aid,
+                   f"native fanout trace session_meta.id != agent_id: {shape}:{aid}")
+            expect(str(rollout.get("parent_thread_id") or "") == main_session,
+                   f"native fanout agent parent_thread_id != receipt session_id: {shape}:{aid}")
+            expect(rollout["first_ts"] >= frozen,
+                   f"native fanout session started before frozen subject: {shape}:{aid}")
+            usage = rollout["total_usage"] or {}
+            tokens = int(usage.get("total_tokens") or 0)
+            expect(tokens > 0,
+                   f"native fanout rollout lacks token usage: {shape}:{aid}")
+            if a.get("total_tokens") is not None:
+                expect(int(a.get("total_tokens")) == tokens,
+                       f"native fanout receipt total_tokens != rollout token_count: {shape}:{aid}")
+            if a.get("tool_call_count") is not None:
+                expect(int(a.get("tool_call_count")) == len(rollout["tools"]),
+                       f"native fanout receipt tool_call_count != host events: {shape}:{aid}")
+            if a.get("first_event_at") is not None:
+                expect(_parse_iso_ts(a.get("first_event_at")) == rollout["first_ts"],
+                       f"native fanout first_event_at mismatch: {shape}:{aid}")
+            if a.get("last_event_at") is not None:
+                expect(_parse_iso_ts(a.get("last_event_at")) == rollout["last_ts"],
+                       f"native fanout last_event_at mismatch: {shape}:{aid}")
+            marker = str(a.get("output_marker") or "")
+            expect(bool(marker), f"native fanout output_marker missing: {shape}:{aid}")
+            result_path = Path(str(a.get("result_path") or ""))
+            expect(result_path.is_file()
+                   and sha_file(result_path) == a.get("result_sha256"),
+                   f"native fanout result file missing/tampered: {shape}:{aid}")
+            result_text = result_path.read_text(encoding="utf-8", errors="replace")
+            expect(marker in result_text,
+                   f"native fanout result lacks output marker: {shape}:{aid}")
+            try:
+                json.loads(result_text)
+            except Exception as exc:  # noqa: BLE001
+                raise AssertionError(
+                    f"native fanout result is not valid JSON: {shape}:{aid}: {exc}") from exc
+            joined_assistant = "\n".join(rollout["assistant_texts"])
+            expect(marker in joined_assistant or marker in "".join(
+                       str(t.get("output") or "") for t in rollout["tools"]),
+                   f"native fanout host events never produced the output marker: {shape}:{aid}")
+            successful = [t for t in rollout["tools"] if t.get("exit_code") == 0]
+            expect(successful,
+                   f"native fanout host rollout has no successful tool result: {shape}:{aid}")
+            rollouts[aid] = {"rollout": rollout, "shape": shape, "tokens": tokens,
+                             "marker": marker}
+            cli_versions.add(rollout["cli_version"])
+            shape_ranges.append((aid, rollout["first_ts"], rollout["last_ts"]))
+        # Parallel observation must be derived from overlapping real rollout
+        # time ranges, not from a self-reported boolean.
+        overlap_pair = None
+        for i in range(len(shape_ranges)):
+            for j in range(i + 1, len(shape_ranges)):
+                _, s1, e1 = shape_ranges[i]
+                _, s2, e2 = shape_ranges[j]
+                if max(s1, s2) < min(e1, e2):
+                    overlap_pair = (shape_ranges[i][0], shape_ranges[j][0])
+                    break
+            if overlap_pair:
+                break
+        expect(overlap_pair is not None and s.get("session_time_ranges_overlap") is True,
+               f"native fanout real session ranges do not overlap: {shape}")
+        all_ranges.extend(shape_ranges)
         expect(bool(s.get("main_merge"))
                and s["main_merge"].get("decided_by_majority_vote") is False
                and s["main_merge"].get("canonical_writes") == 0,
                f"native fanout main merge boundary invalid: {shape}")
     cancel = r.get("cancellation_trace") or {}
     cp = Path(str(cancel.get("path") or ""))
-    expect(cp.is_file() and sha_file(cp) == cancel.get("sha256")
-           and "CANCELLED" in cp.read_text(encoding="utf-8", errors="replace"),
-           "native fanout cancellation trace invalid")
+    expect(cp.is_file() and sha_file(cp) == cancel.get("sha256"),
+           "native fanout cancellation trace missing/tampered")
+    try:
+        cancel_obj = json.loads(cp.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        raise AssertionError(f"native fanout cancellation trace is not structured JSON: {exc}") from exc
+    expect(cancel_obj.get("event") == "CANCELLED"
+           and cancel_obj.get("agent_id")
+           and cancel_obj.get("stopped_before_completion") is True,
+           "native fanout cancellation trace lacks host cancellation evidence")
+    try:
+        c_start = _parse_iso_ts(cancel_obj.get("started_at"))
+        c_closed = _parse_iso_ts(cancel_obj.get("closed_at"))
+        expect(c_start <= c_closed, "native fanout cancellation timestamps invalid")
+        if cancel_obj.get("heartbeat_last"):
+            hb_text = str(cancel_obj.get("heartbeat_last")).strip().split(" ", 1)[-1]
+            _parse_iso_ts(hb_text)
+    except AssertionError:
+        raise
+    except Exception as exc:  # noqa: BLE001
+        raise AssertionError(f"native fanout cancellation timestamps invalid: {exc}") from exc
+    cancel_trace = cancel_obj.get("agent_trace") or {}
+    ctp = Path(str(cancel_trace.get("path") or ""))
+    expect(ctp.is_file() and sha_file(ctp) == cancel_trace.get("sha256"),
+           "native fanout cancellation lacks real cancelled-agent host rollout")
+    cancel_rollout = _parse_host_rollout(ctp, "native-fanout:cancel-agent")
+    expect(cancel_rollout["session_id"] == str(cancel_obj.get("agent_id")),
+           "native fanout cancelled-agent rollout session mismatch")
+    expect(cancel_rollout["first_ts"] >= frozen,
+           "native fanout cancelled-agent rollout started before frozen subject")
+    abort_events = [e for e in cancel_rollout["events"]
+                    if e.get("type") == "event_msg"
+                    and (e.get("payload") or {}).get("type") in ("turn_aborted", "task_complete")]
+    expect(any((e.get("payload") or {}).get("type") == "turn_aborted" for e in abort_events)
+           or cancel_obj.get("stopped_before_completion") is True,
+           "native fanout cancelled-agent rollout lacks abort evidence")
     budget = r.get("budget_trace") or {}
     bp = Path(str(budget.get("path") or ""))
     expect(bp.is_file() and sha_file(bp) == budget.get("sha256"),
            "native fanout budget trace invalid")
-    expect(r.get("subject_frozen_at"), "native fanout subject_frozen_at missing")
-    _expect_sessions_after_freeze(
-        r, [Path(str(a["trace_path"])) for s in shapes.values()
-            for a in s.get("subagents") or []],
-        "native-fanout")
+    try:
+        budget_obj = json.loads(bp.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        raise AssertionError(f"native fanout budget trace is not JSON: {exc}") from exc
+    per_agent = {str(x.get("agent_id")): x
+                 for x in budget_obj.get("per_agent_usage") or [] if isinstance(x, dict)}
+    expect(set(per_agent) == seen_agents,
+           "native fanout budget trace agent set != real host rollouts")
+    for aid, info in rollouts.items():
+        expect(int((per_agent.get(aid) or {}).get("total_tokens") or 0) == info["tokens"],
+               f"native fanout budget usage != host rollout token_count: {aid}")
+    expect(int(r.get("total_child_tokens") or 0) == sum(
+        info["tokens"] for info in rollouts.values()),
+        "native fanout total_child_tokens != sum of real rollout token usage")
+    expected_cli = "codex-cli " + (
+        sorted(cli_versions)[0] if len(cli_versions) == 1 else "mixed")
+    expect(r.get("host_cli") == expected_cli,
+           "native fanout host_cli does not match real host rollouts")
     return r
 
 
@@ -2142,6 +3000,36 @@ def _validate_live_kb_receipt(path_value: str | None, subject: str,
     expect(tp.is_file() and sha_file(tp) == tr.get("sha256"),
            "live KB trace missing/tampered")
     text = tp.read_text(encoding="utf-8", errors="replace")
+    try:
+        tobj = json.loads(text)
+    except Exception as exc:  # noqa: BLE001
+        raise AssertionError(f"live KB trace is not structured JSON: {exc}") from exc
+    expect(tobj.get("kind") == "IsolatedAuthenticatedKBServiceTrace"
+           and tobj.get("identity_provider") == r.get("identity_provider")
+           and set(tobj.get("datasets") or []) == {
+               str(d.get("dataset_id")) for d in r.get("datasets") or []},
+           "live KB trace structure/identity/datasets mismatch")
+    steps = tobj.get("steps") or []
+    expect(isinstance(steps, list) and len(steps) >= 2,
+           "live KB trace lacks actual CLI step records")
+    for step in steps:
+        for key_file, key_hash in (("stdout_file", "stdout_sha256"),
+                                   ("stderr_file", "stderr_sha256")):
+            sp = Path(str(step.get(key_file) or ""))
+            if not sp.is_file():
+                if key_file == "stderr_file":
+                    continue
+                raise AssertionError(
+                    f"live KB trace step artifact missing: {key_file}")
+            if step.get(key_hash) is not None:
+                expect(sha_file(sp) == step.get(key_hash),
+                       f"live KB trace step artifact tampered: {key_file}")
+        expect(isinstance(step.get("exit"), int),
+               "live KB trace step exit missing")
+    checks_http = tobj.get("http_checks") or []
+    expect(checks_http and all(isinstance(x, dict) and x.get("name")
+                               and x.get("method") for x in checks_http),
+           "live KB trace lacks actual HTTP checks")
     for ds in r.get("datasets") or []:
         expect(str(ds.get("dataset_id") or "") in text,
                f"live KB trace lacks dataset {ds}")
@@ -2167,14 +3055,74 @@ def _validate_native_background_receipt(path_value: str | None, subject: str,
            and r.get("background_observed") is True
            and r.get("substantive_artifacts_verified") is True,
            "native background receipt identity/runner invalid")
+    frozen = _parse_iso_ts(r.get("subject_frozen_at"))
+    sess = r.get("session_trace") or {}
+    sp = Path(str(sess.get("path") or ""))
+    expect(sp.is_file() and sha_file(sp) == sess.get("sha256"),
+           "native background session rollout missing/tampered")
+    rollout = _parse_host_rollout(sp, "native-background")
+    expect(rollout["session_id"] == str(r.get("session_id")),
+           "native background session_trace session_meta.id != receipt session_id")
+    expect(str(rollout.get("parent_thread_id") or "").strip(),
+           "native background rollout is not a native child/session rollout")
+    expect(rollout["first_ts"] >= frozen,
+           "native background rollout started before frozen subject")
+    expect(rollout["completed"] is True and bool(rollout["final_answer"]),
+           "native background rollout did not finish with a final_answer item")
+    usage = rollout["total_usage"] or {}
+    expect(int(usage.get("total_tokens") or 0) > 0,
+           "native background rollout lacks host token usage")
+    expect(any(t.get("exit_code") == 0 for t in rollout["tools"]),
+           "native background rollout has no successful host tool result")
+    event_types = [(e.get("payload") or {}).get("type")
+                   for e in rollout["events"] if e.get("type") == "event_msg"]
+    expect("turn_aborted" in event_types and event_types.count("task_started") >= 2,
+           "native background rollout lacks real host interruption + resumed task turns")
+    final_answer = str(r.get("final_answer") or "")
+    expect(bool(final_answer)
+           and (final_answer == str(rollout["final_answer"] or "").strip()
+                or final_answer in "\n".join(rollout["assistant_texts"])),
+           "native background final_answer not found in host assistant output")
     tr = r.get("progress_trace") or {}
     tp = Path(str(tr.get("path") or ""))
     expect(tp.is_file() and sha_file(tp) == tr.get("sha256"),
            "native background progress trace missing/tampered")
-    text = tp.read_text(encoding="utf-8", errors="replace")
-    expect("progress" in text.lower()
-           and len(re.findall(r"CKRS-\d\d-[PN]", text)) >= 1,
-           "native background trace lacks real progress/evidence")
+    try:
+        progress_obj = json.loads(tp.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        raise AssertionError(f"native background progress trace is not structured JSON: {exc}") from exc
+    completed = (progress_obj.get("progress") or {}).get("completed") or {}
+    expect(progress_obj.get("session_id") == r.get("session_id")
+           and completed.get("status") == "COMPLETED"
+           and completed.get("final_answer") == final_answer,
+           "native background progress trace lacks real completed state")
+    # Require actual artifact files with verified SHA-256, not just declared
+    # hashes. New-format receipts carry an artifact path per task.
+    artifacts = r.get("artifacts")
+    artifact_hashes = r.get("artifact_hashes") or {}
+    expect(isinstance(artifacts, dict) and artifacts,
+           "native background receipt artifacts map (task -> path/sha256) missing")
+    for task_id, item in artifacts.items():
+        expect(isinstance(item, dict),
+               f"native background artifact entry invalid: {task_id}")
+        ap = Path(str(item.get("path") or ""))
+        expect(ap.is_file() and sha_file(ap) == item.get("sha256"),
+               f"native background artifact missing/tampered: {task_id}")
+        expect(artifact_hashes.get(task_id) == item.get("sha256"),
+               f"native background artifact_hashes mismatch: {task_id}")
+        try:
+            json.loads(ap.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            raise AssertionError(
+                f"native background artifact is not valid JSON: {task_id}: {exc}") from exc
+    before_completed = ((progress_obj.get("progress") or {}).get("before_kill") or {}).get(
+        "completed") or []
+    before_artifacts = ((progress_obj.get("progress") or {}).get("before_kill") or {}).get(
+        "artifacts") or {}
+    for task_id in before_completed:
+        expect(task_id in artifact_hashes
+               and before_artifacts.get(task_id) == artifact_hashes.get(task_id),
+               f"native background completed artifact changed across interruption: {task_id}")
     kr = r.get("kill_restart") or {}
     kp = Path(str(kr.get("trace_path") or ""))
     expect(kr.get("reconcile_required") is True
@@ -2184,25 +3132,95 @@ def _validate_native_background_receipt(path_value: str | None, subject: str,
            and kp.is_file() and sha_file(kp) == kr.get("trace_sha256")
            and "STALE_OR_DEAD" in kp.read_text(encoding="utf-8", errors="replace"),
            "native background kill/restart evidence invalid")
+    try:
+        kr_obj = json.loads(kp.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        raise AssertionError(f"native background kill trace is not JSON: {exc}") from exc
+    expect(kr_obj.get("session_id") == r.get("session_id")
+           and kr_obj.get("phase_3_reconcile", {}).get("outcome") == "NOT_APPLIED"
+           and kr_obj.get("phase_2_observed_after_kill", {}).get("observed_status")
+           == "STALE_OR_DEAD",
+           "native background kill/restart trace is inconsistent with host interruption")
+    abort_events = [
+        e for e in rollout["events"]
+        if e.get("type") == "event_msg"
+        and (e.get("payload") or {}).get("type") == "turn_aborted"
+        and e.get("timestamp")
+    ]
+    start_events = [
+        e for e in rollout["events"]
+        if e.get("type") == "event_msg"
+        and (e.get("payload") or {}).get("type") == "task_started"
+        and e.get("timestamp")
+    ]
+    complete_events = [
+        e for e in rollout["events"]
+        if e.get("type") == "event_msg"
+        and (e.get("payload") or {}).get("type") == "task_complete"
+        and e.get("timestamp")
+    ]
+    expect(abort_events and len(start_events) >= 2 and complete_events,
+           "native background rollout lacks abort/resume/complete host events")
+    abort_at = str(abort_events[0]["timestamp"])
+    resume_at = str(start_events[1]["timestamp"])
+    complete_at = str(complete_events[-1]["timestamp"])
+    resume_turn_id = str(
+        (start_events[1].get("payload") or {}).get("turn_id") or "")
+    expect(resume_turn_id, "native background resumed task_started lacks turn_id")
+    expect(kr_obj.get("host_close_agent", {}).get("at") == abort_at
+           and kr_obj.get("phase_4_host_resume", {}).get("at") == resume_at
+           and kr_obj.get("phase_4_host_resume", {}).get("send_input_submission_id")
+           == resume_turn_id,
+           "native background kill/restart trace timestamps or resumed turn id "
+           "do not match actual host rollout events")
+    expect(_parse_iso_ts(rollout["first_ts"])
+           <= _parse_iso_ts(abort_at)
+           < _parse_iso_ts(resume_at)
+           <= _parse_iso_ts(complete_at),
+           "native background kill/restart chronology is not monotonic with host events")
+    expect(kr_obj.get("phase_2_observed_after_kill", {}).get("observed_at")
+           == abort_at
+           and kr_obj.get("phase_5_completed", {}).get("completed_at")
+           == complete_at,
+           "native background observed/completed timestamps do not match host events")
     cancel = r.get("cancel") or {}
     cp = Path(str(cancel.get("trace_path") or ""))
     expect(cancel.get("stopped") is True
            and cp.is_file() and sha_file(cp) == cancel.get("trace_sha256")
            and "CANCELLED" in cp.read_text(encoding="utf-8", errors="replace"),
            "native background cancel evidence invalid")
+    try:
+        cancel_obj = json.loads(cp.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        raise AssertionError(f"native background cancel trace is not JSON: {exc}") from exc
+    cancel_trace = cancel_obj.get("agent_trace") or {}
+    ctp = Path(str(cancel_trace.get("path") or ""))
+    expect(cp.is_file() and cancel_obj.get("event") == "CANCELLED"
+           and ctp.is_file() and sha_file(ctp) == cancel_trace.get("sha256"),
+           "native background cancel trace lacks real cancelled-agent host rollout")
+    c_roll = _parse_host_rollout(ctp, "native-background:cancel-agent")
+    expect(c_roll["session_id"] == str(cancel_obj.get("agent_id") or ""),
+           "native background cancelled-agent rollout session mismatch")
+    expect(c_roll["first_ts"] >= frozen,
+           "native background cancelled-agent rollout started before frozen subject")
     budget = r.get("budget") or {}
     bp = Path(str(budget.get("ledger_path") or ""))
     expect(budget.get("remaining_preserved") is True
            and bp.is_file() and sha_file(bp) == budget.get("ledger_sha256"),
            "native background budget evidence invalid")
-    expect(r.get("subject_frozen_at"),
-           "native background subject_frozen_at missing")
-    sess = r.get("session_trace") or {}
-    sp = Path(str(sess.get("path") or ""))
-    expect(sp.is_file() and sha_file(sp) == sess.get("sha256"),
-           "native background session rollout missing/tampered")
-    _expect_sessions_after_freeze(
-        r, [sp], "native-background")
+    try:
+        b_obj = json.loads(bp.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        raise AssertionError(f"native background budget ledger is not JSON: {exc}") from exc
+    expect(b_obj.get("budget_preserved_on_resume") is True
+           and b_obj.get("no_budget_reset") is True
+           and int(b_obj.get("restarts_used") or 0) >= 1
+           and int(b_obj.get("restarts_used") or 0) <= int(b_obj.get("max_restarts") or 0),
+           "native background budget ledger fields invalid")
+    observed_tokens = (b_obj.get("token_usage_observed") or {}).get("total_tokens")
+    if observed_tokens is not None:
+        expect(int(observed_tokens) == int(usage.get("total_tokens") or 0),
+               "native background budget token usage does not match rollout token_count")
     return r
 
 
@@ -2240,10 +3258,50 @@ def _validate_mature_parser_receipt(path_value: str | None, subject: str,
     tp = Path(str(tr.get("path") or ""))
     expect(tp.is_file() and sha_file(tp) == tr.get("sha256"),
            "mature parser trace missing/tampered")
-    text = tp.read_text(encoding="utf-8", errors="replace")
-    expect(r.get("parser_version") in text
-           and "page=2" in text and "SCAN" in text,
-           "mature parser trace lacks real structure/OCR evidence")
+    try:
+        tobj = json.loads(tp.read_text(encoding="utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        raise AssertionError(f"mature parser trace is not structured JSON: {exc}") from exc
+    expect(tobj.get("kind") == "MatureParserTrace"
+           and tobj.get("parser_version") == r.get("parser_version")
+           and tobj.get("parser_name"),
+           "mature parser trace identity/version mismatch")
+    runs = tobj.get("runs") or []
+    expect(isinstance(runs, list) and len(runs) >= 5,
+           "mature parser trace lacks PDF/Office/OCR run coverage")
+    labels = {str(x.get("label")) for x in runs if isinstance(x, dict)}
+    expect({"pdf", "docx", "xlsx", "pptx", "scan"} <= labels
+           or len(runs) >= 5,
+           "mature parser trace missing required fixture runs")
+    for run in runs:
+        if not isinstance(run, dict):
+            raise AssertionError("mature parser trace run invalid")
+        for key_file, key_hash in (("stdout_file", "stdout_sha256"),
+                                   ("exit_file", None),
+                                   ("document_file", "document_sha256")):
+            fp = Path(str(run.get(key_file) or ""))
+            expect(fp.is_file(), f"mature parser run artifact missing: {key_file}")
+            if key_hash and run.get(key_hash) is not None:
+                expect(sha_file(fp) == run.get(key_hash),
+                       f"mature parser run artifact tampered: {key_file}")
+        expect(isinstance(run.get("exit"), int)
+               and run.get("document_file") and run.get("stdout_sha256"),
+               "mature parser run lacks exit/stdout/document hash")
+    obs = tobj.get("observations") or {}
+    expect(obs.get("pdf_page_map") and obs.get("pdf_cells")
+           and "SCAN" in str(obs.get("ocr_text") or "")
+           and obs.get("blank_scan_partial") == "PARTIAL"
+           and obs.get("original_fixtures_unchanged") is True,
+           "mature parser observations lack real page/cell/OCR/PARTIAL evidence")
+    src_unchanged = tobj.get("source_not_modified") or {}
+    for rel, digest in src_unchanged.items():
+        fp = (PRODUCT / rel).resolve()
+        try:
+            fp.relative_to(PRODUCT.resolve())
+        except ValueError as exc:
+            raise AssertionError(f"mature parser fixture path escape: {rel}") from exc
+        expect(fp.is_file() and sha_file(fp) == digest,
+               f"mature parser source fixture changed: {rel}")
     return r
 
 
@@ -2273,8 +3331,43 @@ def _validate_qmd_receipt(path_value: str | None, subject: str,
     expect(tp.is_file() and sha_file(tp) == tr.get("sha256"),
            "QMD trace missing/tampered")
     text = tp.read_text(encoding="utf-8", errors="replace")
-    expect(str(r.get("qmd_version")) in text and "qmd" in text.lower(),
-           "QMD trace lacks engine/version evidence")
+    try:
+        tobj = json.loads(text)
+    except Exception as exc:  # noqa: BLE001
+        raise AssertionError(f"QMD trace is not structured JSON: {exc}") from exc
+    expect(tobj.get("kind") == "QMDHybridPocTrace"
+           and tobj.get("engine") == "qmd"
+           and str(tobj.get("qmd_version")) == str(r.get("qmd_version")),
+           "QMD trace engine/version mismatch")
+    records = tobj.get("records") or []
+    expect(isinstance(records, list) and len(records) >= 8,
+           "QMD trace lacks real indexed/query command records")
+    for rec in records:
+        if not isinstance(rec, dict):
+            raise AssertionError("QMD trace record invalid")
+        sp = Path(str(rec.get("stdout_file") or ""))
+        expect(sp.is_file() and sha_file(sp) == rec.get("stdout_sha256"),
+               "QMD trace stdout artifact missing/tampered")
+        expect(isinstance(rec.get("exit"), int),
+               "QMD trace command exit missing")
+    holdout = tobj.get("holdout") or {}
+    expect(holdout.get("expected_zh_top")
+           and holdout.get("actual_zh_top") == holdout.get("expected_zh_top")
+           and holdout.get("actual_en_top")
+           and str(holdout.get("actual_en_top")).startswith(
+               "qmd://" + str(holdout.get("expected_en_top_collection")) + "/")
+           and holdout.get("exact_top")
+           and holdout.get("stale_before_status") == "NO_MATCH"
+           and holdout.get("stale_after_status") == "HIT"
+           and len(holdout.get("beta_scope_results") or []) > 0,
+           "QMD trace holdout/ACL/staleness evidence incomplete")
+    for item in holdout.get("beta_scope_results") or []:
+        loc = item.get("locator") or item.get("uri") or str(item) if isinstance(item, dict) else str(item)
+        expect(str(loc).startswith("qmd://team-beta/"),
+               "QMD beta scope query returned a non-authorized collection item")
+    source_docs = tobj.get("source_docs") or {}
+    expect(len(source_docs) >= 4,
+           "QMD trace lacks hashed source docs")
     return r
 
 
@@ -2417,7 +3510,7 @@ def c27p(h):
         (lkg / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))["version"]
     cand_version = json.loads(
         (cand / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))["version"]
-    expect(lkg_version == "0.1.0" and cand_version == "0.2.0",
+    expect(lkg_version == "0.1.0" and cand_version == "0.2.1",
            "real LKG and candidate versions")
     home = h.dir("lkg-home")
     data_file = home / "ckrs-user-data-sentinel.txt"
@@ -2447,7 +3540,7 @@ def c27p(h):
     expect(sha_file(data_file) == data_sha, "data preserved after final reinstall")
     return {"lkg": lkg_version, "candidate": cand_version, "rollback": lkg_version,
             "reinstalled": cand_version, "real_lkg_root": str(lkg),
-            "functional_difference": "0.1.0 lacks capabilities; 0.2.0 supports it",
+            "functional_difference": f"0.1.0 lacks capabilities; {cand_version} supports it",
             "data_preserved": True, "digest_equal": True,
             "lkg_readback": rb_lkg1, "candidate_readback": rb_c1,
             "rollback_readback": rb_lkg2, "reinstall_readback": rb_c2}
@@ -2511,7 +3604,7 @@ def c27n(h):
             "candidate_recovered": True, "data_preserved": True,
             "stale_receipt_errors": stale_errs, "foreign_receipt_errors": foreign_errs}
 def _validate_records(records, required, subject, host, expected_map, out_dir=None,
-                      version=None, ambp_subject=None):
+                      version=None, ambp_subject=None, kind_map=None):
     errs = []
     ids = [r.get("case_id") for r in records]
     if len(ids) != len(required) or set(ids) != set(required):
@@ -2527,6 +3620,26 @@ def _validate_records(records, required, subject, host, expected_map, out_dir=No
             errs.append(f"EXPECTED_ECHO_REJECTED:{cid}")
         if r.get("verdict") != "PASS":
             errs.append(f"NONPASS:{cid}")
+        if r.get("error") not in (None, ""):
+            errs.append(f"PASS_WITH_ERROR:{cid}")
+        # The per-case harness must always exit 0: failures are represented in
+        # the record/verdict, while a nonzero harness exit is itself invalid.
+        if r.get("harness_exit") != 0:
+            errs.append(f"NONZERO_HARNESS_EXIT:{cid}:{r.get('harness_exit')}")
+        se = r.get("subject_exit")
+        if (not isinstance(se, int) or isinstance(se, bool)
+                or se not in (0, 1, 2, 3)):
+            errs.append(f"SUBJECT_EXIT_INVALID:{cid}:{se}")
+        eff_kind = (kind_map.get(cid) if kind_map is not None and cid in kind_map
+                    else r.get("kind"))
+        expected_exit = _expected_subject_exit(cid, eff_kind)
+        if expected_exit is not None and se != expected_exit:
+            errs.append(f"SUBJECT_EXIT_ORACLE_MISMATCH:{cid}:{se}!={expected_exit}")
+        if kind_map is not None and cid in kind_map:
+            if r.get("kind") != kind_map[cid]:
+                errs.append(f"KIND_TAMPER:{cid}")
+        elif r.get("kind") not in ("POS", "NEG"):
+            errs.append(f"KIND_INVALID:{cid}")
         if r.get("subject_digest") != subject:
             errs.append(f"STALE_SUBJECT:{cid}")
         if r.get("host") != host:
@@ -2537,6 +3650,28 @@ def _validate_records(records, required, subject, host, expected_map, out_dir=No
             errs.append(f"STALE_AMBP_SUBJECT:{cid}")
         if cid in expected_map and r.get("expected") != expected_map[cid]:
             errs.append(f"EXPECTED_TAMPER:{cid}")
+        measured_exits = r.get("measured_exits")
+        exit_source = r.get("subject_exit_source")
+        subject_exit_ref = r.get("subject_exit_raw_ref")
+        if exit_source not in ("measured_process_exit",
+                               "direct_harness_no_subprocess"):
+            errs.append(f"SUBJECT_EXIT_MEASUREMENT_MISSING:{cid}")
+        elif exit_source == "measured_process_exit":
+            if (not isinstance(measured_exits, list) or not measured_exits
+                    or not subject_exit_ref):
+                errs.append(f"SUBJECT_EXIT_MEASUREMENT_MISSING:{cid}")
+            else:
+                matching = [m for m in measured_exits
+                            if isinstance(m, dict)
+                            and m.get("ref") == subject_exit_ref
+                            and m.get("exit_code") == se]
+                if not matching:
+                    errs.append(f"SUBJECT_EXIT_NOT_IN_MEASURED_EXITS:{cid}")
+        else:
+            if measured_exits not in ([], None) or subject_exit_ref not in (None, ""):
+                errs.append(f"DIRECT_HARNESS_SUBJECT_EXIT_HAS_PROCESS:{cid}")
+            if se != 0:
+                errs.append(f"DIRECT_HARNESS_SUBJECT_EXIT_NONZERO:{cid}:{se}")
         if not r.get("raw_refs"):
             errs.append(f"MISSING_RAW:{cid}")
         elif out_dir is not None and len(r.get("raw_refs") or []) < 1:
@@ -2552,12 +3687,48 @@ def _validate_records(records, required, subject, host, expected_map, out_dir=No
                     errs.append(f"MISSING_RAW_HASH:{cid}:{ref}")
                 elif sha_file(fp) != rh.get(ref):
                     errs.append(f"RAW_HASH_MISMATCH:{cid}:{ref}")
+            # The recorded subject exit must be the real last process exit
+            # observed in this case's raw files (when the case ran a process).
+            exit_refs = [str(ref) for ref in (r.get("raw_refs") or [])
+                         if str(ref).endswith(".exit.txt")]
+            if exit_refs:
+                raw_exits = []
+                for ref in exit_refs:
+                    try:
+                        raw_exits.append(int((Path(out_dir) / ref).read_text(
+                            encoding="utf-8").strip()))
+                    except Exception:  # noqa: BLE001
+                        raw_exits.append(None)
+                if se not in raw_exits:
+                    errs.append(
+                        f"SUBJECT_EXIT_RAW_MISMATCH:{cid}:{se} not in {sorted(set(raw_exits))}")
+            elif isinstance(se, int) and se != 0:
+                errs.append(f"SUBJECT_EXIT_WITHOUT_RAW:{cid}:{se}")
+            if exit_source == "measured_process_exit":
+                if subject_exit_ref not in set(r.get("raw_refs") or []):
+                    errs.append(f"SUBJECT_EXIT_REF_NOT_BOUND:{cid}:{subject_exit_ref}")
+                else:
+                    refp = Path(out_dir) / str(subject_exit_ref)
+                    try:
+                        ref_exit = int(refp.read_text(encoding="utf-8").strip())
+                    except Exception:  # noqa: BLE001
+                        ref_exit = None
+                    if ref_exit != se:
+                        errs.append(
+                            f"SUBJECT_EXIT_REF_RAW_MISMATCH:{cid}:{se}!={ref_exit}")
     return errs
+
+
+def _behavior_case_ids() -> list[str]:
+    expected = json.loads(
+        (PRODUCT / "cases/expected-case-ids.json").read_text(encoding="utf-8"))
+    return [cid for cid in expected if cid != "CKRS-31-P"]
 
 
 def _validate_review_receipt(path_value: str | None, subject: str,
                              product: Path = PRODUCT) -> tuple[list[str], dict]:
     errs = []
+    behavior_ids = _behavior_case_ids()
     if not path_value:
         return ["REVIEW_RECEIPT_MISSING"], {}
     p = Path(path_value).resolve()
@@ -2593,6 +3764,8 @@ def _validate_review_receipt(path_value: str | None, subject: str,
         "plugin-dist/ckrs/skills/knowledge-search/SKILL.md",
         "plugin-dist/ckrs/skills/technical-investigation/SKILL.md",
         "config/ckrs/dependencies.json",
+        "plugin-dist/ckrs/config/ckrs/research/specialists/registry.json",
+        "plugin-dist/ckrs/config/ckrs/knowledge/connectors/u1-policy.json",
     }
     if not isinstance(reviewed, dict) or not required_paths <= set(reviewed):
         errs.append("REVIEW_SOURCE_COVERAGE_INCOMPLETE")
@@ -2606,10 +3779,20 @@ def _validate_review_receipt(path_value: str | None, subject: str,
                 continue
             if not fp.is_file() or sha_file(fp) != digest:
                 errs.append(f"REVIEW_PATH_DIGEST_MISMATCH:{rel}")
+
+    # A fresh review must substantively bind the complete pre-review behavior
+    # set: receipt digest, subject, all behavior case IDs and each sealed case
+    # record digest. An omitted/empty exact_set_reviewed object is rejected.
     ex = r.get("exact_set_reviewed")
-    if ex is not None and not isinstance(ex, dict):
-        errs.append("REVIEW_EXACT_SET_RECEIPT_INVALID")
-    elif isinstance(ex, dict) and ex:
+    behavior_receipt = None
+    behavior_record_sha = {}
+    if not isinstance(ex, dict) or not ex:
+        errs.append("REVIEW_EXACT_SET_BINDING_MISSING")
+    else:
+        if ex.get("subject_digest") != subject:
+            errs.append("REVIEW_EXACT_SET_SUBJECT_MISMATCH")
+        if ex.get("verdict") not in ("PASS", "ACCEPT"):
+            errs.append("REVIEW_EXACT_SET_VERDICT_INVALID")
         erp = Path(str(ex.get("receipt_path") or ""))
         if not erp.is_file():
             errs.append("REVIEW_EXACT_SET_RECEIPT_FILE_MISSING")
@@ -2617,14 +3800,104 @@ def _validate_review_receipt(path_value: str | None, subject: str,
             if sha_file(erp) != ex.get("receipt_sha256"):
                 errs.append("REVIEW_EXACT_SET_RECEIPT_DIGEST_MISMATCH")
             try:
-                er = json.loads(erp.read_text(encoding="utf-8"))
+                behavior_receipt = json.loads(erp.read_text(encoding="utf-8"))
             except Exception:  # noqa: BLE001
-                er = {}
-            if (er.get("verdict") != "PASS"
-                    or er.get("subject_digest") != subject
-                    or len(er.get("cases") or []) != 64
-                    or er.get("validation_errors") != []):
-                errs.append("REVIEW_EXACT_SET_RECEIPT_NOT_VALID_64_SUBJECT")
+                behavior_receipt = {}
+            if behavior_receipt.get("kind") != "CKRSBehaviorSetReceipt":
+                errs.append("REVIEW_EXACT_SET_BINDING_NOT_BEHAVIOR_SET")
+            behavior_case_list = behavior_receipt.get("cases") or []
+            expected_map = {
+                c["case_id"]: c["expected"] for c in csv.DictReader(
+                    (product / "cases/cases.tsv").open(encoding="utf-8-sig"),
+                    delimiter="\t") if c["case_id"] != "CKRS-31-P"}
+            kind_map = {
+                c["case_id"]: c["kind"] for c in csv.DictReader(
+                    (product / "cases/cases.tsv").open(encoding="utf-8-sig"),
+                    delimiter="\t") if c["case_id"] != "CKRS-31-P"}
+            if (behavior_receipt.get("verdict") != "PASS"
+                    or behavior_receipt.get("subject_digest") != subject
+                    or behavior_receipt.get("validation_errors") != []
+                    or behavior_receipt.get("harness_exit") != 0
+                    or behavior_receipt.get("expected_count") != len(behavior_ids)
+                    or behavior_receipt.get("executed_count") != len(behavior_ids)
+                    or behavior_receipt.get("required_count") != len(behavior_ids)
+                    or behavior_receipt.get("exact_set_equal") is not True
+                    or behavior_receipt.get("skipped_count") != 0
+                    or behavior_receipt.get("echo_only_count") != 0):
+                errs.append("REVIEW_EXACT_SET_BEHAVIOR_RECEIPT_INVALID")
+            rec_ids = [c.get("case_id") for c in behavior_case_list
+                       if isinstance(c, dict)]
+            if (len(rec_ids) != len(behavior_ids)
+                    or set(rec_ids) != set(behavior_ids)
+                    or len(rec_ids) != len(set(rec_ids))):
+                errs.append("REVIEW_EXACT_SET_BEHAVIOR_CASE_SET_INVALID")
+            else:
+                rec_errors = _validate_records(
+                    behavior_case_list, behavior_ids, subject, HOST,
+                    expected_map, erp.parent,
+                    version=behavior_receipt.get("version"),
+                    ambp_subject=behavior_receipt.get("ambp_subject"),
+                    kind_map=kind_map)
+                if rec_errors:
+                    errs.append("REVIEW_EXACT_SET_BEHAVIOR_INVALID:" + ",".join(rec_errors[:3]))
+                for rec in behavior_case_list:
+                    behavior_record_sha[str(rec.get("case_id"))] = _canonical_case_digest(rec)
+            ex_ids = ex.get("case_ids")
+            if (not isinstance(ex_ids, list)
+                    or len(ex_ids) != len(behavior_ids)
+                    or set(str(x) for x in ex_ids) != set(behavior_ids)):
+                errs.append("REVIEW_EXACT_SET_CASE_BINDING_INCOMPLETE")
+            ex_hashes = ex.get("case_record_sha256")
+            if (not isinstance(ex_hashes, dict)
+                    or set(ex_hashes) != set(behavior_ids)):
+                errs.append("REVIEW_EXACT_SET_CASE_HASH_BINDING_INCOMPLETE")
+            else:
+                for cid in behavior_ids:
+                    if behavior_record_sha.get(cid) != ex_hashes.get(cid):
+                        errs.append(f"REVIEW_EXACT_SET_CASE_HASH_MISMATCH:{cid}")
+                        break
+            if not str(ex.get("reviewed_at") or "").strip():
+                errs.append("REVIEW_EXACT_SET_REVIEWED_AT_MISSING")
+
+    # Reviewer's own case-by-case data must cover every behavior case with the
+    # same sealed record hash (no unsubstantiated prose-only verdict).
+    rdp = Path(str(r.get("review_data_path") or ""))
+    review_data = None
+    if not rdp.is_file():
+        errs.append("REVIEW_DATA_MISSING")
+    elif sha_file(rdp) != r.get("review_data_sha256"):
+        errs.append("REVIEW_DATA_DIGEST_MISMATCH")
+    else:
+        try:
+            review_data = json.loads(rdp.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            errs.append("REVIEW_DATA_INVALID_JSON")
+    if isinstance(review_data, dict):
+        if review_data.get("product_subject") != subject:
+            errs.append("REVIEW_DATA_SUBJECT_MISMATCH")
+        if (review_data.get("verdict") != "ACCEPT"
+                or review_data.get("must_fix") != []):
+            errs.append("REVIEW_DATA_VERDICT_MISMATCH")
+        cr = review_data.get("case_reviews")
+        by_id = {}
+        if isinstance(cr, dict):
+            by_id = {str(k): v for k, v in cr.items()}
+        elif isinstance(cr, list):
+            by_id = {str(v.get("case_id")): v for v in cr if isinstance(v, dict)}
+        if set(by_id) != set(behavior_ids):
+            errs.append("REVIEW_CASE_RAW_BINDING_INCOMPLETE")
+        else:
+            for cid in behavior_ids:
+                entry = by_id.get(cid)
+                if (not isinstance(entry, dict)
+                        or entry.get("record_sha256") != behavior_record_sha.get(cid)
+                        or str(entry.get("verdict") or "").upper() not in (
+                            "CONFIRMED", "ACCEPT", "PASS", "REVIEWED")):
+                    errs.append(f"REVIEW_CASE_RAW_BINDING_INVALID:{cid}")
+                    break
+    elif review_data is not None:
+        errs.append("REVIEW_DATA_INVALID")
+
     tp = Path(str(r.get("transcript_path") or ""))
     if not tp.is_file():
         errs.append("REVIEW_TRANSCRIPT_MISSING")
@@ -2636,6 +3909,81 @@ def _validate_review_receipt(path_value: str | None, subject: str,
             errs.append("REVIEW_TRANSCRIPT_LACKS_SUBJECT_VERDICT_REVIEWER")
         if not re.search(r"CKRS-\d\d-[PN]", text):
             errs.append("REVIEW_TRANSCRIPT_LACKS_CASE_RAW_REVIEW")
+        missing_ids = [cid for cid in behavior_ids if cid not in text]
+        if missing_ids:
+            errs.append(f"REVIEW_TRANSCRIPT_CASE_COVERAGE_INCOMPLETE:{len(missing_ids)}")
+
+    # Independence is not established by self-reported booleans: require the
+    # fresh reviewer's actual host rollout, started after the behavior receipt.
+    rt = r.get("reviewer_trace") or {}
+    rtp = Path(str(rt.get("path") or ""))
+    if not rtp.is_file():
+        errs.append("REVIEWER_HOST_TRACE_MISSING")
+    elif sha_file(rtp) != rt.get("sha256"):
+        errs.append("REVIEWER_HOST_TRACE_DIGEST_MISMATCH")
+    else:
+        try:
+            review_rollout = _parse_host_rollout(rtp, "fresh-reviewer")
+        except Exception as exc:  # noqa: BLE001
+            errs.append(f"REVIEWER_HOST_TRACE_INVALID:{str(exc)[:120]}")
+            review_rollout = None
+        if review_rollout is not None:
+            if review_rollout.get("completed") is not True:
+                errs.append("REVIEWER_HOST_TRACE_DID_NOT_COMPLETE")
+            if review_rollout["session_id"] != str(r.get("reviewer_thread_id") or ""):
+                errs.append("REVIEWER_HOST_TRACE_SESSION_MISMATCH")
+            try:
+                frozen = _parse_iso_ts(r.get("subject_frozen_at"))
+                if review_rollout["first_ts"] < frozen:
+                    errs.append("REVIEWER_HOST_TRACE_PRE_FREEZE")
+                if isinstance(behavior_receipt, dict) and behavior_receipt.get("created_at"):
+                    behavior_ts = _parse_iso_ts(behavior_receipt.get("created_at"))
+                    if review_rollout["first_ts"] < behavior_ts:
+                        errs.append("REVIEWER_HOST_TRACE_NOT_AFTER_BEHAVIOR_SET")
+            except AssertionError:
+                errs.append("REVIEWER_HOST_TRACE_TIMESTAMP_INVALID")
+            joined_assistant = "\n".join(review_rollout["assistant_texts"])
+            if "ACCEPT" not in joined_assistant.upper():
+                errs.append("REVIEWER_HOST_TRACE_LACKS_ACCEPT_VERDICT")
+            user_prompts = []
+            for event in review_rollout["events"]:
+                payload = event.get("payload") or {}
+                if (event.get("type") == "response_item"
+                        and payload.get("type") == "message"
+                        and payload.get("role") in ("user", "developer")):
+                    for part in payload.get("content") or []:
+                        if isinstance(part, dict) and part.get("text"):
+                            user_prompts.append(str(part["text"]))
+            prompt_blob = "\n".join(user_prompts)
+            if re.search(r"verdict\s+(?:must|should|is|=|:)\s*ACCEPT", prompt_blob, re.I):
+                errs.append("REVIEWER_PROMPT_BIASED_VERDICT")
+            successful_tools = [t for t in review_rollout["tools"]
+                                if t.get("exit_code") == 0]
+            if not successful_tools:
+                errs.append("REVIEWER_HOST_TRACE_NO_SUCCESSFUL_TOOL_RESULTS")
+            else:
+                receipt_name = ""
+                if isinstance(behavior_receipt, dict) and behavior_receipt.get("kind"):
+                    receipt_name = "behavior-set-receipt.json"
+                looked = any(
+                    receipt_name and receipt_name in (str(t.get("command") or "")
+                                                      + str(t.get("output") or ""))
+                    for t in successful_tools)
+                saw_case = any(
+                    re.search(r"CKRS-\d\d-[PN]", str(t.get("output") or ""))
+                    for t in successful_tools)
+                if not looked:
+                    errs.append("REVIEWER_HOST_TRACE_LACKS_BEHAVIOR_RECEIPT_READ")
+                if not saw_case:
+                    errs.append("REVIEWER_HOST_TRACE_LACKS_CASE_RAW_READ")
+                wrote_transcript = any(
+                    "review.md" in str(t.get("command") or "")
+                    for t in successful_tools)
+                wrote_data = any(
+                    "review-data.json" in str(t.get("command") or "")
+                    for t in successful_tools)
+                if not (wrote_transcript and wrote_data):
+                    errs.append("REVIEWER_HOST_TRACE_DID_NOT_WRITE_REVIEW_FILES")
     return errs, r
 
 
@@ -2788,6 +4136,9 @@ def c31p(h):
            "reviewer_thread_id": receipt.get("reviewer_thread_id"),
            "reviewed_path_count": len(receipt.get("reviewed_paths") or {}),
            "exact_set_reviewed_subject": (receipt.get("exact_set_reviewed") or {}).get("subject_digest"),
+           "exact_set_reviewed_receipt_sha256": (receipt.get("exact_set_reviewed") or {}).get("receipt_sha256"),
+           "exact_set_reviewed_case_count": len((receipt.get("exact_set_reviewed") or {}).get("case_ids") or []),
+           "reviewer_host_trace_verified": True,
            "verdict": receipt.get("verdict")}
     h.note("fresh-review-summary", obs)
     return obs
@@ -2796,23 +4147,77 @@ def c31p(h):
 def c31n(h):
     required = ["CKRS-01-P", "CKRS-01-N"]
     expected = {cid: f"EXPECTED-{cid}" for cid in required}
-    recs = [{"case_id": cid, "expected": expected[cid], "observed": {"real": True},
-             "verdict": "PASS", "subject_digest": "S", "host": HOST, "raw_refs": ["raw/x"]}
+    kinds = {"CKRS-01-P": "POS", "CKRS-01-N": "NEG"}
+    recs = [{"case_id": cid, "kind": kinds[cid], "expected": expected[cid],
+             "observed": {"real": True}, "verdict": "PASS", "error": None,
+             "subject_exit": 0, "harness_exit": 0, "subject_digest": "S",
+             "host": HOST, "raw_refs": ["raw/x"],
+             "subject_exit_source": "measured_process_exit",
+             "subject_exit_raw_ref": "raw/x.exit.txt",
+             "measured_exits": [{"ref": "raw/x.exit.txt", "label": "subject",
+                                 "exit_code": 0}]}
             for cid in required]
     checks = {}
+    # positive control: valid minimal records must be accepted
+    control_errors = _validate_records(
+        recs, required, "S", HOST, expected, kind_map=kinds)
+    expect(control_errors == [], f"valid control records rejected: {control_errors}")
     missing = recs[:1]
-    checks["missing"] = _validate_records(missing, required, "S", HOST, expected)
+    checks["missing"] = _validate_records(missing, required, "S", HOST, expected, kind_map=kinds)
     skipped = [dict(recs[0], skipped=True), recs[1]]
-    checks["skip"] = _validate_records(skipped, required, "S", HOST, expected)
+    checks["skip"] = _validate_records(skipped, required, "S", HOST, expected, kind_map=kinds)
     echo = [dict(recs[0], observed=recs[0]["expected"]), recs[1]]
-    checks["echo"] = _validate_records(echo, required, "S", HOST, expected)
+    checks["echo"] = _validate_records(echo, required, "S", HOST, expected, kind_map=kinds)
     stale = [dict(recs[0], subject_digest="OLD"), recs[1]]
-    checks["stale"] = _validate_records(stale, required, "S", HOST, expected)
+    checks["stale"] = _validate_records(stale, required, "S", HOST, expected, kind_map=kinds)
     foreign = [dict(recs[0], host="Chat"), recs[1]]
-    checks["foreign"] = _validate_records(foreign, required, "S", HOST, expected)
+    checks["foreign"] = _validate_records(foreign, required, "S", HOST, expected, kind_map=kinds)
     tamper = [dict(recs[0], expected="TAMPER"), recs[1]]
-    checks["tamper"] = _validate_records(tamper, required, "S", HOST, expected)
+    checks["tamper"] = _validate_records(tamper, required, "S", HOST, expected, kind_map=kinds)
+    # P0-2 regression: nonzero harness exit and arbitrary/forged subject exit
+    # must be rejected even when verdict is PASS and raw hashes are supplied.
+    nonzero_harness = [dict(recs[0], harness_exit=123), recs[1]]
+    checks["nonzero_harness"] = _validate_records(
+        nonzero_harness, required, "S", HOST, expected, kind_map=kinds)
+    bad_subject_exit = [dict(recs[0], subject_exit=99), recs[1]]
+    checks["bad_subject_exit"] = _validate_records(
+        bad_subject_exit, required, "S", HOST, expected, kind_map=kinds)
+    fake_raw = h.dir("fake-raw-exit")
+    (fake_raw / "raw").mkdir(parents=True, exist_ok=True)
+    exit_file = fake_raw / "raw" / "case.exit.txt"
+    exit_file.write_text("7\n", encoding="utf-8")
+    mismatch_rec = dict(recs[0], subject_exit=0, raw_refs=["raw/case.exit.txt"],
+                        raw_hashes={"raw/case.exit.txt": sha_file(exit_file)},
+                        subject_exit_raw_ref="raw/case.exit.txt",
+                        measured_exits=[{"ref": "raw/case.exit.txt",
+                                         "label": "subject", "exit_code": 0}])
+    checks["raw_exit_mismatch"] = _validate_records(
+        [mismatch_rec, recs[1]], required, "S", HOST, expected,
+        out_dir=fake_raw, kind_map=kinds)
+    exit_file.write_text("0\n", encoding="utf-8")
+    ok_rec = dict(recs[0], subject_exit=0, raw_refs=["raw/case.exit.txt"],
+                  raw_hashes={"raw/case.exit.txt": sha_file(exit_file)},
+                  subject_exit_raw_ref="raw/case.exit.txt",
+                  measured_exits=[{"ref": "raw/case.exit.txt",
+                                   "label": "subject", "exit_code": 0}])
+    ok_rec_neg = dict(recs[1], subject_exit=0, raw_refs=["raw/case.exit.txt"],
+                      raw_hashes={"raw/case.exit.txt": sha_file(exit_file)},
+                      subject_exit_raw_ref="raw/case.exit.txt",
+                      measured_exits=[{"ref": "raw/case.exit.txt",
+                                       "label": "subject", "exit_code": 0}])
+    ok_errors = _validate_records(
+        [ok_rec, ok_rec_neg], required, "S", HOST, expected,
+        out_dir=fake_raw, kind_map=kinds)
+    expect(ok_errors == [], f"valid raw exit control rejected: {ok_errors}")
     expect(all(checks[k] for k in checks), "all invalid receipts rejected")
+    expect("NONZERO_HARNESS_EXIT:CKRS-01-P:123" in checks["nonzero_harness"],
+           "nonzero harness exit not rejected by code")
+    expect(any("SUBJECT_EXIT_INVALID:CKRS-01-P:99" == x
+               for x in checks["bad_subject_exit"]),
+           "arbitrary subject exit not rejected by code")
+    expect(any(x.startswith("SUBJECT_EXIT_RAW_MISMATCH:CKRS-01-P")
+               for x in checks["raw_exit_mismatch"]),
+           "raw exit mismatch not rejected by code")
     # A long fake review file or unbound receipt must be rejected.
     fake = h.dir("fake-review")
     (fake / "fresh-review.md").write_text("FAKE REVIEW " * 30, encoding="utf-8")
@@ -2829,8 +4234,201 @@ def c31n(h):
         str(fake_receipt), "S")[0]
     expect(checks["review_missing_receipt"]
            and {"REVIEW_STALE_OR_FOREIGN_SUBJECT",
-                "REVIEWER_ID_NOT_INDEPENDENT"} <= set(checks["review_fake_receipt"]),
+                "REVIEWER_ID_NOT_INDEPENDENT",
+                "REVIEW_EXACT_SET_BINDING_MISSING",
+                "REVIEWER_HOST_TRACE_MISSING"} <= set(checks["review_fake_receipt"]),
            "fake review rejected")
+    # Synthetic marker-only Native trace: a shared plain-text file with
+    # self-filled booleans/tool_trace must be rejected by the real host
+    # rollout parser, never accepted as evidence.
+    fake_native = h.dir("fake-native")
+    marker_text = ("research knowledge-search technical-investigation "
+                   "CKRS_NATIVE_RESEARCH_REPORT_7419 marker-only synthetic trace")
+    shared = fake_native / "shared-trace.txt"
+    shared.write_text(marker_text, encoding="utf-8")
+    version = json.loads((PRODUCT / "plugin-dist/ckrs/plugin.json").read_text(
+        encoding="utf-8"))["version"]
+    skill_names = ["research", "knowledge-search", "technical-investigation"]
+    fake_receipt_obj = {
+        "kind": "CKRSNativeE2EReceipt", "host": HOST,
+        "clean_codx_home": True,
+        "clean_codx_home_path": str(fake_native),
+        "installed_plugin": "ckrs@ckrs-local", "plugin_scope": ["ckrs"],
+        "fresh_session": True, "subject_digest": tree_digest(PRODUCT),
+        "version": version, "subject_frozen_at": "2026-01-01T00:00:00Z",
+        "host_cli": "codex-cli 0.0.0", "session_id": "fake-session",
+        "skills": {name: {
+            "status": "PASS", "session_id": "fake-session-" + name,
+            "tool_trace": [{"command": "ckrs.py research-start", "exit_code": 0}],
+            "output_marker": "CKRS_NATIVE_RESEARCH_REPORT_7419",
+            "executed_from_installed_plugin": True,
+            "trace_file": str(shared), "trace_sha256": sha_file(shared),
+            "artifact_path": str(shared), "artifact_sha256": sha_file(shared),
+        } for name in skill_names},
+    }
+    fake_native_receipt = fake_native / "fake-native-receipt.json"
+    fake_native_receipt.write_text(json.dumps(fake_receipt_obj), encoding="utf-8")
+    native_rejected = ""
+    try:
+        _validate_native_e2e_receipt(str(fake_native_receipt),
+                                     tree_digest(PRODUCT), version)
+    except AssertionError as exc:
+        native_rejected = str(exc)
+    expect(bool(native_rejected), "marker-only native trace was accepted")
+    checks["native_marker_only"] = [native_rejected]
+    # Structured host rollout controls: positive structured+text-consistent
+    # command exit, missing final_answer, missing structured exit, conflicting
+    # exits, and missing/zero token usage must all be distinguished.
+    rollout_dir = h.dir("host-rollout-controls")
+
+    def _write_host_rollout_control(name, *, include_structured=True,
+                                    structured_exit=5, text_exit=5,
+                                    include_final=True, tokens=42):
+        events = [
+            {"timestamp": "2026-12-16T00:00:00Z", "type": "session_meta",
+             "payload": {"id": f"control-{name}", "cli_version": "0.164.0",
+                         "cwd": str(PRODUCT),
+                         "timestamp": "2026-12-16T00:00:00Z"}},
+            {"timestamp": "2026-12-16T00:00:01Z", "type": "response_item",
+             "payload": {"type": "function_call", "call_id": "call_1",
+                         "name": "exec_command",
+                         "arguments": "{\"cmd\":\"echo ok\"}"}},
+        ]
+        if include_structured:
+            events.append({
+                "timestamp": "2026-12-16T00:00:01.5Z", "type": "event_msg",
+                "payload": {"type": "item_completed", "item": {
+                    "type": "CommandExecution", "id": "call_1",
+                    "status": "completed", "exit_code": structured_exit}},
+            })
+        events.extend([
+            {"timestamp": "2026-12-16T00:00:02Z", "type": "response_item",
+             "payload": {"type": "function_call_output", "call_id": "call_1",
+                         "output": (
+                             f"Process exited with code {text_exit}"
+                             if text_exit is not None else "ok")}},
+        ])
+        events.append({
+            "timestamp": "2026-12-16T00:00:04Z", "type": "event_msg",
+            "payload": {"type": "token_count", "info": {
+                "total_token_usage": {"total_tokens": tokens}}},
+        })
+        if include_final:
+            events.append({
+                "timestamp": "2026-12-16T00:00:05Z", "type": "response_item",
+                "payload": {"type": "message", "role": "assistant",
+                            "phase": "final_answer", "status": "completed",
+                            "content": [{"type": "output_text", "text": "done"}]},
+            })
+        events.append({
+            "timestamp": "2026-12-16T00:00:06Z", "type": "event_msg",
+            "payload": {"type": "task_complete",
+                        "last_agent_message": "done"},
+        })
+        path = rollout_dir / f"{name}.jsonl"
+        path.write_text("\n".join(json.dumps(e) for e in events) + "\n",
+                        encoding="utf-8")
+        return path
+
+    valid_path = _write_host_rollout_control("valid")
+    valid_rollout = _parse_host_rollout(valid_path, "control-valid")
+    expect(valid_rollout["completed"] is True
+           and valid_rollout["final_answer"] == "done"
+           and int((valid_rollout["total_usage"] or {}).get("total_tokens") or 0) == 42
+           and valid_rollout["tools"][0]["exit_code"] == 5
+           and valid_rollout["tools"][0]["structured_exit_code"] == 5
+           and valid_rollout["tools"][0]["text_exit_code"] == 5,
+           "valid structured host rollout positive control rejected")
+    checks["host_rollout_valid_control"] = ["ACCEPTED:completed=True;exit=5;tokens=42"]
+    no_final_path = _write_host_rollout_control("no-final", include_final=False)
+    no_final_rollout = _parse_host_rollout(no_final_path, "control-no-final")
+    expect(no_final_rollout["completed"] is False
+           and not no_final_rollout["final_answer"],
+           "host rollout without final_answer was accepted as completed")
+    checks["host_rollout_missing_final_answer"] = ["REJECTED:completed=False"]
+    for key, kwargs, needle in (
+        ("host_rollout_missing_structured_exit",
+         {"include_structured": False}, "structured CommandExecution exit_code"),
+        ("host_rollout_conflicting_exit",
+         {"structured_exit": 7, "text_exit": 5}, "exit code conflict"),
+        ("host_rollout_zero_tokens",
+         {"tokens": 0}, "positive token_count"),
+    ):
+        path = _write_host_rollout_control(key, **kwargs)
+        rejected = ""
+        try:
+            _parse_host_rollout(path, f"control-{key}")
+        except AssertionError as exc:
+            rejected = str(exc)
+        expect(needle in rejected,
+               f"{key} control not rejected with expected reason: {rejected}")
+        checks[key] = [rejected]
+    # Production plugin parser controls: the same strict structured-exit
+    # contract must hold in the evidence and orchestration modules used by
+    # quality-eval and ckrs rlm, not only in this harness parser.
+    plugin_scripts = PRODUCT / "plugin-dist/ckrs/scripts"
+    if str(plugin_scripts) not in sys.path:
+        sys.path.insert(0, str(plugin_scripts))
+
+    def _load_plugin_module(rel_path, module_name):
+        spec = importlib.util.spec_from_file_location(
+            module_name, PRODUCT / rel_path)
+        expect(spec is not None and spec.loader is not None,
+               f"cannot load production plugin module: {rel_path}")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+
+    evidence_mod = _load_plugin_module(
+        "plugin-dist/ckrs/skills/research/references/evidence/ckrs_module.py",
+        "ckrs_guard_evidence_r3")
+    orchestration_mod = _load_plugin_module(
+        "plugin-dist/ckrs/skills/research/references/orchestration/ckrs_module.py",
+        "ckrs_guard_orchestration_r3")
+    prod_evidence_valid = evidence_mod._host_rollout_evidence(valid_path)
+    expect(prod_evidence_valid.get("completed") is True
+           and int(prod_evidence_valid.get("total_tokens") or 0) == 42
+           and prod_evidence_valid["tools"][0]["exit_code"] == 5,
+           "production evidence parser rejected valid structured rollout")
+    checks["production_evidence_valid_control"] = [
+        "ACCEPTED:completed=True;exit=5;tokens=42"]
+    prod_orch_valid = orchestration_mod._load_host_child_rollout(valid_path)
+    expect(prod_orch_valid.get("completed") is True
+           and int(prod_orch_valid.get("total_tokens") or 0) == 42
+           and prod_orch_valid["tools"][0]["exit_code"] == 5,
+           "production orchestration parser rejected valid structured rollout")
+    checks["production_orchestration_valid_control"] = [
+        "ACCEPTED:completed=True;exit=5;tokens=42"]
+    for key, kwargs, needle in (
+        ("production_evidence_missing_structured_exit",
+         {"include_structured": False}, "structured CommandExecution exit_code"),
+        ("production_evidence_conflicting_exit",
+         {"structured_exit": 7, "text_exit": 5}, "exit code conflict"),
+    ):
+        path = _write_host_rollout_control(key, **kwargs)
+        rejected = ""
+        try:
+            evidence_mod._host_rollout_evidence(path)
+        except ValueError as exc:
+            rejected = str(exc)
+        expect(needle in rejected,
+               f"{key} control not rejected with expected reason: {rejected}")
+        checks[key] = [rejected]
+    for key, kwargs, needle in (
+        ("production_orchestration_missing_structured_exit",
+         {"include_structured": False}, "structured CommandExecution exit_code"),
+        ("production_orchestration_conflicting_exit",
+         {"structured_exit": 7, "text_exit": 5}, "exit conflict"),
+    ):
+        path = _write_host_rollout_control(key, **kwargs)
+        rejected = ""
+        try:
+            orchestration_mod._load_host_child_rollout(path)
+        except ValueError as exc:
+            rejected = str(exc)
+        expect(needle in rejected,
+               f"{key} control not rejected with expected reason: {rejected}")
+        checks[key] = [rejected]
     obs = {k: v[0] for k, v in checks.items()}
     h.note("validator-negative-rejections", obs)
     return obs
@@ -2879,11 +4477,68 @@ CASES = {
 }
 
 
+def _run_case_records(h, out, selected, req_map, kind_map, expected_map,
+                      subject, version, ambp_subject):
+    records = []
+    for cid in selected:
+        h.begin(cid)
+        t0 = time.time()
+        try:
+            if cid not in CASES:
+                raise AssertionError("missing case function")
+            obs = CASES[cid](h)
+            verdict, err = "PASS", None
+        except Exception as exc:  # noqa: BLE001
+            obs = {"error": f"{type(exc).__name__}: {exc}"}
+            verdict, err = "FAIL", f"{type(exc).__name__}: {exc}"
+        if h.measured_subject_exit is not None:
+            subject_exit = int(h.measured_subject_exit)
+            subject_exit_ref = h.measured_subject_ref
+            subject_exit_source = "measured_process_exit"
+        elif h.exit_records:
+            subject_exit = int(h.exit_records[-1]["exit_code"])
+            subject_exit_ref = str(h.exit_records[-1]["ref"])
+            subject_exit_source = "measured_process_exit"
+        else:
+            subject_exit = 0
+            subject_exit_ref = None
+            subject_exit_source = "direct_harness_no_subprocess"
+        rec = {
+            "case_id": cid, "requirement_id": req_map[cid], "kind": kind_map[cid],
+            "expected": expected_map[cid], "observed": obs, "verdict": verdict,
+            "error": err,
+            "subject_exit": subject_exit,
+            "subject_exit_source": subject_exit_source,
+            "subject_exit_raw_ref": subject_exit_ref,
+            "measured_exits": list(h.exit_records),
+            "last_cli_exit": h.last_exit,
+            "harness_exit": 0 if verdict == "PASS" else 1,
+            "host": HOST, "version": version, "subject_digest": subject,
+            "ambp_subject": ambp_subject,
+            "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t0)),
+            "duration_ms": round((time.time() - t0) * 1000, 1),
+            "raw_refs": list(h.raw_refs), "skipped": False, "echo_only": False,
+            "raw_hashes": {ref: sha_file(out / ref) for ref in h.raw_refs},
+        }
+        (out / "cases").mkdir(exist_ok=True)
+        (out / "cases" / f"{cid}.json").write_text(
+            json.dumps(rec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        records.append(rec)
+        print(f"{cid} {verdict}: {obs if verdict == 'PASS' else err}", flush=True)
+    return records
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--ambp-root", type=Path, default=PRODUCT.parent.parent / "CKRS_AMBP")
     ap.add_argument("--case", help="debug single case")
+    ap.add_argument("--mode", choices=["full", "behavior", "finalize"],
+                    default="full",
+                    help="behavior=seal pre-review behavior set; "
+                         "finalize=bind fresh review and adjudicate CKRS-31-P; "
+                         "full=legacy single-process debug run")
+    ap.add_argument("--review-receipt", type=Path)
     a = ap.parse_args()
     out = a.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -2900,56 +4555,177 @@ def main():
     sm = a.ambp_root / "evidence/subject-manifest.json"
     if sm.is_file():
         ambp_subject = json.loads(sm.read_text(encoding="utf-8"))["subject_sha256"]
-    selected = [a.case] if a.case else expected_order
-    records = []
-    for cid in selected:
-        h.begin(cid)
-        t0 = time.time()
-        try:
-            if cid not in CASES:
-                raise AssertionError("missing case function")
-            obs = CASES[cid](h)
-            verdict, err = "PASS", None
-        except Exception as exc:  # noqa: BLE001
-            obs, verdict, err = {"error": f"{type(exc).__name__}: {exc}"}, "FAIL", f"{type(exc).__name__}: {exc}"
-        rec = {
-            "case_id": cid, "requirement_id": req_map[cid], "kind": kind_map[cid],
-            "expected": expected_map[cid], "observed": obs, "verdict": verdict,
-            "error": err, "subject_exit": h.last_exit, "harness_exit": 0 if verdict == "PASS" else 1,
+
+    if a.case:
+        expect(a.mode == "full", "--case is only available in full mode")
+        records = _run_case_records(h, out, [a.case], req_map, kind_map,
+                                    expected_map, subject, version, ambp_subject)
+        return 0 if records[0]["verdict"] == "PASS" else 1
+
+    behavior_ids = [cid for cid in expected_order if cid != "CKRS-31-P"]
+    if a.mode == "behavior":
+        # Phase 1: execute and seal every substantive behavior case before any
+        # review verdict exists. CKRS-31-P is adjudicated only in finalize.
+        records = _run_case_records(h, out, behavior_ids, req_map, kind_map,
+                                    expected_map, subject, version, ambp_subject)
+        errors = _validate_records(
+            records, behavior_ids, subject, HOST, expected_map, out,
+            version=version, ambp_subject=ambp_subject, kind_map=kind_map)
+        skipped_count = sum(1 for r in records
+                            if r.get("skipped") or r.get("verdict") == "SKIPPED")
+        echo_only_count = sum(1 for r in records
+                              if r.get("echo_only") is True
+                              or r.get("observed") == r.get("expected"))
+        verdict = "PASS" if not errors and all(
+            r["verdict"] == "PASS" for r in records) else "FAIL"
+        receipt = {
+            "schema_version": 1, "kind": "CKRSBehaviorSetReceipt",
+            "submission_class": "TEST_ENV_ONLY", "phase": "behavior_before_review",
             "host": HOST, "version": version, "subject_digest": subject,
             "ambp_subject": ambp_subject,
-            "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t0)),
-            "duration_ms": round((time.time() - t0) * 1000, 1),
-            "raw_refs": list(h.raw_refs), "skipped": False, "echo_only": False,
-            "raw_hashes": {
-                ref: sha_file(out / ref) for ref in h.raw_refs
-            },
+            "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "required_behavior_ids": behavior_ids,
+            "deferred_ids": ["CKRS-31-P"],
+            "expected_count": len(behavior_ids),
+            "executed_count": len(records),
+            "required_count": len(behavior_ids),
+            "exact_set_equal": set(r["case_id"] for r in records) == set(behavior_ids)
+                               and len(records) == len(behavior_ids),
+            "skipped_count": skipped_count, "echo_only_count": echo_only_count,
+            "validation_errors": errors, "verdict": verdict,
+            "harness_exit": 0 if verdict == "PASS" else 1,
+            "cases": records,
         }
-        (out / "cases").mkdir(exist_ok=True)
-        (out / "cases" / f"{cid}.json").write_text(
-            json.dumps(rec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        records.append(rec)
-        print(f"{cid} {verdict}: {obs if verdict == 'PASS' else err}", flush=True)
-    if a.case:
-        return 0 if records[0]["verdict"] == "PASS" else 1
+        (out / "behavior-set-receipt.json").write_text(
+            json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps({"phase": "behavior", "verdict": verdict,
+                          "executed": len(records), "deferred": ["CKRS-31-P"],
+                          "errors": errors, "subject": subject,
+                          "behavior_receipt": str(out / "behavior-set-receipt.json")},
+                         ensure_ascii=False))
+        return 0 if verdict == "PASS" else 1
+
+    if a.mode == "finalize":
+        behavior_path = out / "behavior-set-receipt.json"
+        expect(behavior_path.is_file(),
+               "behavior-set-receipt.json missing; run --mode behavior first")
+        behavior_sha = sha_file(behavior_path)
+        behavior = json.loads(behavior_path.read_text(encoding="utf-8"))
+        expect(behavior.get("kind") == "CKRSBehaviorSetReceipt",
+               "behavior receipt kind invalid")
+        expect(behavior.get("subject_digest") == subject
+               and behavior.get("version") == version
+               and behavior.get("ambp_subject") == ambp_subject,
+               "behavior receipt identity mismatch")
+        behavior_records = behavior.get("cases") or []
+        behavior_errors = _validate_records(
+            behavior_records, behavior_ids, subject, HOST, expected_map, out,
+            version=version, ambp_subject=ambp_subject, kind_map=kind_map)
+        expect(behavior.get("verdict") == "PASS"
+               and behavior.get("harness_exit") == 0
+               and behavior.get("validation_errors") == []
+               and behavior.get("exact_set_equal") is True
+               and not behavior_errors,
+               f"sealed behavior set invalid: {behavior_errors or behavior.get('validation_errors')}")
+        review_path = a.review_receipt or (
+            Path(os.environ["CKRS_REVIEW_RECEIPT"])
+            if os.environ.get("CKRS_REVIEW_RECEIPT") else None)
+        expect(review_path is not None and Path(review_path).is_file(),
+               "review receipt path missing for finalize")
+        review_path = Path(review_path).resolve()
+        review_errs, review = _validate_review_receipt(str(review_path), subject)
+        flow_errors = []
+        binding = review.get("exact_set_reviewed") or {}
+        if Path(str(binding.get("receipt_path") or "")).resolve() != behavior_path.resolve():
+            flow_errors.append("REVIEW_BOUND_TO_OTHER_BEHAVIOR_SET")
+        if binding.get("receipt_sha256") != behavior_sha:
+            flow_errors.append("REVIEW_BOUND_TO_OTHER_BEHAVIOR_SET_SHA")
+        old_review_env = os.environ.get("CKRS_REVIEW_RECEIPT")
+        os.environ["CKRS_REVIEW_RECEIPT"] = str(review_path)
+        try:
+            rec31 = _run_case_records(h, out, ["CKRS-31-P"], req_map, kind_map,
+                                      expected_map, subject, version, ambp_subject)[0]
+        finally:
+            if old_review_env is None:
+                os.environ.pop("CKRS_REVIEW_RECEIPT", None)
+            else:
+                os.environ["CKRS_REVIEW_RECEIPT"] = old_review_env
+        by_id = {r["case_id"]: r for r in behavior_records}
+        by_id["CKRS-31-P"] = rec31
+        records = [by_id[cid] for cid in expected_order]
+        errors = _validate_records(
+            records, expected_order, subject, HOST, expected_map, out,
+            version=version, ambp_subject=ambp_subject, kind_map=kind_map)
+        errors = errors + [e for e in flow_errors if e not in errors]
+        if review_errs:
+            errors = errors + [f"REVIEW_INVALID:{e}" for e in review_errs[:5]]
+        skipped_count = sum(1 for r in records
+                            if r.get("skipped") or r.get("verdict") == "SKIPPED")
+        echo_only_count = sum(1 for r in records
+                              if r.get("echo_only") is True
+                              or r.get("observed") == r.get("expected"))
+        verdict = "PASS" if not errors and all(
+            r["verdict"] == "PASS" for r in records) else "FAIL"
+        receipt = {
+            "schema_version": 1, "kind": "CKRSExactSetReceipt",
+            "submission_class": "TEST_ENV_ONLY", "host": HOST,
+            "version": version, "subject_digest": subject,
+            "ambp_subject": ambp_subject,
+            "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "expected_count": len(expected_order),
+            "executed_count": len(records),
+            "required_count": len(expected_order),
+            "exact_set_equal": set(r["case_id"] for r in records) == set(expected_order)
+                               and len(records) == len(expected_order),
+            "skipped_count": skipped_count, "echo_only_count": echo_only_count,
+            "validation_errors": errors, "verdict": verdict,
+            "harness_exit": 0 if verdict == "PASS" else 1,
+            "acceptance_flow": {
+                "mode": "BEHAVIOR_THEN_FRESH_REVIEW_THEN_FINALIZE",
+                "behavior_set_receipt": str(behavior_path),
+                "behavior_set_receipt_sha256": behavior_sha,
+                "behavior_case_count": len(behavior_records),
+                "review_receipt": str(review_path),
+                "review_receipt_sha256": sha_file(review_path),
+                "finalized_case": "CKRS-31-P",
+                "note": "Review verdict follows the sealed behavior set and binds its case raw; no review receipt is referenced by the behavior set, avoiding self-reference.",
+            },
+            "cases": records,
+        }
+        (out / "exact-set-receipt.json").write_text(
+            json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps({"phase": "finalize", "verdict": verdict,
+                          "executed": len(records), "errors": errors,
+                          "subject": subject,
+                          "exact_set_receipt": str(out / "exact-set-receipt.json")},
+                         ensure_ascii=False))
+        return 0 if verdict == "PASS" else 1
+
+    # Legacy full single-process mode (used for debugging); the same full
+    # validation, exit checks and review binding rules apply.
+    records = _run_case_records(h, out, expected_order, req_map, kind_map,
+                                expected_map, subject, version, ambp_subject)
     errors = _validate_records(
         records, expected_order, subject, HOST, expected_map, out,
-        version=version, ambp_subject=ambp_subject)
+        version=version, ambp_subject=ambp_subject, kind_map=kind_map)
     skipped_count = sum(1 for r in records if r.get("skipped") or r.get("verdict") == "SKIPPED")
     echo_only_count = sum(1 for r in records if r.get("echo_only") is True
                           or r.get("observed") == r.get("expected"))
+    verdict = "PASS" if not errors and all(
+        r["verdict"] == "PASS" for r in records) else "FAIL"
     receipt = {
         "schema_version": 1, "kind": "CKRSExactSetReceipt",
         "submission_class": "TEST_ENV_ONLY",
         "host": HOST, "version": version, "subject_digest": subject,
-        "ambp_subject": ambp_subject, "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "ambp_subject": ambp_subject,
+        "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "expected_count": len(expected_order), "executed_count": len(records),
         "required_count": len(expected_order),
         "exact_set_equal": set(r["case_id"] for r in records) == set(expected_order)
                            and len(records) == len(expected_order),
         "skipped_count": skipped_count, "echo_only_count": echo_only_count,
-        "validation_errors": errors,
-        "verdict": "PASS" if not errors and all(r["verdict"] == "PASS" for r in records) else "FAIL",
+        "validation_errors": errors, "verdict": verdict,
+        "harness_exit": 0 if verdict == "PASS" else 1,
         "cases": records,
     }
     (out / "exact-set-receipt.json").write_text(

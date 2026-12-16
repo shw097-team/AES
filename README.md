@@ -1,9 +1,9 @@
 # CKRS — Composable Knowledge & Research Stack
 
-## Current status (2026-12-15 convergence candidate)
+## Current status (2026-12-16 final-closure candidate)
 
 CKRS is a private Codex plugin (`plugin-dist/ckrs/`, `ckrs@ckrs-local`,
-**v0.2.0 convergence candidate**) with three own Skills: `research`,
+**v0.2.1 final-closure candidate**) with three own Skills: `research`,
 `knowledge-search` and `technical-investigation`. It runs independently of
 PA-ASES and uses Native Codex as its host.
 
@@ -30,6 +30,30 @@ python plugin-dist/ckrs/scripts/ckrs.py version
 python plugin-dist/ckrs/scripts/ckrs.py capabilities
 python plugin-dist/ckrs/scripts/ckrs.py plugins
 ```
+
+## Final-closure changes in v0.2.1 (2026-12-16)
+
+- **Plugin-only self-sufficiency:** runtime policy, registry and default config
+  files are bundled inside `plugin-dist/ckrs/config/ckrs/`; `dependencies.json`
+  lives only at the plugin root. Runtime modules resolve from the installed
+  plugin root and no longer infer a development repository path. A full plugin
+  relocation test exercises the three skill entries without the dev repo.
+- **Native main-flow branch:** `native-plan` prepares read-only lane prompts for
+  the host's own native subagent/session tools; `research/SKILL.md` specifies the
+  real spawn/merge/cancel/resume branch. `rlm --native-receipt` validates real
+  host child rollouts (identity, parent/tool events, output, token usage) and
+  remains a validator, not a substitute for host calls; it fails closed HOLD
+  when the host lacks native capability.
+- **Acceptance integrity:** Native/QA/benchmark validators parse actual host
+  rollout JSONL events and tool results; per-case subject exit is checked
+  against the original Oracle and raw `.exit.txt` values, and `harness_exit`
+  must be 0. Review is acyclic: behavior set (63 cases) is sealed first, a fresh
+  reviewer binds all case record hashes and its own host rollout, then finalize
+  adjudicates `CKRS-31-P` into the final 64-case receipt.
+- **Evidence depth:** `c22p` measures two methods over a fixed hidden oracle
+  (no hardcoded scores); `c16p` compares the answer with an independent oracle
+  outside the worker corpus; KB, mature-parser, QMD, Hyperresearch, ARIS and QA
+  traces are structurally verified, not just marker-matched.
 
 ## Capability boundaries changed in v0.2.0
 
@@ -83,7 +107,7 @@ and `sources/pins.json`.
 | Historical AMBP artifacts | `bundle/`, `packs/`, `snapshots/`, `support/` |
 
 Historical C01–C10 APPLIED checkpoints and the old 64/64 `TEST_ENV_ONLY`
-receipt are retained as history only; they are not reused as v0.2.0 acceptance.
+receipt are retained as history only; they are not reused as v0.2.1 acceptance.
 
 ## Boundaries
 

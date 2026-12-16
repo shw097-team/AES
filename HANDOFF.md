@@ -1,16 +1,21 @@
-# HANDOFF — Current: CKRS-CAPABILITY-CONVERGENCE (2026-12-15)
+# HANDOFF — Current: CKRS-FINAL-CLOSURE (2026-12-16)
 
 ## Current takeover (read this first)
 
-- Mission: `CKRS-CAPABILITY-CONVERGENCE`; candidate plugin **v0.2.0** (`product/c01`).
+- Mission: `CKRS-FINAL-CLOSURE`; candidate plugin **v0.2.1** (`product/c01`).
 - State: **private candidate read via external bound acceptance receipts**;
   this product tree does not self-declare PASS.
+- v0.2.1 fixes the two P0 defect groups from the 2026-12-16 audit: the
+  installed plugin is self-sufficient after relocation (bundled config, no
+  dev-repo paths), and acceptance derives from real host rollout events,
+  per-case Oracle exit/raw checks, and a fresh review bound to a sealed
+  pre-review behavior set before `CKRS-31-P` is finalized without self-reference.
 - Required evidence is same-subject and timestamped after the freeze: clean
-  installed Native E2E; native fanout/background/cancel; native-model recursive
-  RLM; two-plugin coexistence; real research benchmark; paper full-text/
-  versioned-docs/deep synthesis; QMD/mature parser/KB auth/Hyperresearch/ARIS
-  reuse. Read the external receipts and their SHA-256 bindings rather than
-  trusting source presence.
+  installed Native E2E for three skills; native host-subagent fanout/RLM/
+  background/cancel/resume; two-plugin coexistence; real research benchmark;
+  paper full-text/versioned-docs/deep synthesis; QMD/mature parser/KB auth/
+  Hyperresearch/ARIS reuse. Read the external receipts and their SHA-256
+  bindings rather than trusting source presence.
 - Same-subject exact-set, fresh reviewer receipt, official Loader
   install/rollback/reinstall and public repo/CI readback belong outside the
   product subject under the workspace convergence evidence.

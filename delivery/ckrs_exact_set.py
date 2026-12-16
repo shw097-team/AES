@@ -3808,8 +3808,10 @@ def c31n(h):
     exit_file.write_text("0\n", encoding="utf-8")
     ok_rec = dict(recs[0], subject_exit=0, raw_refs=["raw/case.exit.txt"],
                   raw_hashes={"raw/case.exit.txt": sha_file(exit_file)})
+    ok_rec_neg = dict(recs[1], subject_exit=0, raw_refs=["raw/case.exit.txt"],
+                      raw_hashes={"raw/case.exit.txt": sha_file(exit_file)})
     ok_errors = _validate_records(
-        [ok_rec, recs[1]], required, "S", HOST, expected,
+        [ok_rec, ok_rec_neg], required, "S", HOST, expected,
         out_dir=fake_raw, kind_map=kinds)
     expect(ok_errors == [], f"valid raw exit control rejected: {ok_errors}")
     expect(all(checks[k] for k in checks), "all invalid receipts rejected")

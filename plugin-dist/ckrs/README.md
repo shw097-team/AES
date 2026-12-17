@@ -1,4 +1,9 @@
-# CKRS private plugin (v0.2.2 QMD-hardening candidate)
+# CKRS private plugin (v0.3.0 r5-upgraded candidate)
+
+The r5 delta adds the thin evidence/intake/evaluation contract commands
+(`operator-fed-intake`, `evidence-r5-verify`, `research-eval-check`,
+`budget-track-check`), keeps U1 GET-only/no-credential/30 s/256 KiB limits,
+and enforces a 15 s QMD query deadline with explicit lexical `FALLBACK`.
 
 `ckrs` is the single private Codex plugin for the Composable Knowledge & Research Stack.
 It contains three own Skills (`research`, `knowledge-search`,

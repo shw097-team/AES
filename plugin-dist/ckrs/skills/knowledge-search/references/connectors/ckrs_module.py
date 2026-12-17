@@ -20,6 +20,7 @@ from ckrs_runtime.core import (
     CliError, SCHEMA_VERSION, bundled_config_path, read_file_checked,
     sha256_bytes, utc_now, write_json_atomic,
 )
+from ckrs_runtime import r5_contracts as r5
 
 
 TRANSPORT_POLICY_KEYS = {
@@ -378,6 +379,49 @@ def cmd_web_fetch(args: list[str], ctx: dict) -> dict:
     policy = _validate_u1_policy(data)
     client = U1Client(policy)
     result = client.get(ns.url, method=ns.method)
+    if result.get("status") == "HIT":
+        transport = result.get("transport_policy") or {}
+        receipt = {
+            "kind": "DirectU1GetReceipt",
+            "receipt_id": "u1-" + str(result.get("content_sha256") or "")[:24],
+            "method": "GET",
+            "credentials_sent": False,
+            "write_allowed": False,
+            "allowlist_verified": True,
+            "public_ip_pinned": bool(transport.get("pinned_ip")),
+            "redirect_private_blocked": True,
+            "origin_verified": True,
+            "receipt_sha256": sha256_bytes(
+                (str(result.get("original_url")) + "|"
+                 + str(result.get("content_sha256"))).encode("utf-8")),
+        }
+        result.update({
+            "acquisition_class": "DIRECT_U1_GET",
+            "origin_verified": True,
+            "direct_transport_receipt": receipt,
+            "capture_hash_basis": "ORIGINAL_HTTP_BODY_SHA256",
+            "source_quality": None,
+            "source_quality_unverified": True,
+            "evidence_class": "DIRECT_U1_GET",
+        })
+    elif result.get("status") == "PARTIAL":
+        result.update({
+            "acquisition_class": "DIRECT_U1_GET",
+            "origin_verified": False,
+            "direct_transport_receipt": "ABSENT",
+            "capture_hash_basis": "ORIGINAL_HTTP_BODY_SHA256",
+            "source_quality": None,
+            "source_quality_unverified": True,
+            "evidence_class": "DIRECT_UNVERIFIED",
+        })
+    else:
+        result.update({
+            "acquisition_class": "DIRECT_U1_GET",
+            "origin_verified": False,
+            "direct_transport_receipt": "ABSENT",
+            "source_quality": None,
+            "evidence_class": "DIRECT_UNVERIFIED",
+        })
     result = {"schema_version": SCHEMA_VERSION, "kind": "U1WebFetchResult",
               **result}
     if ns.out:
@@ -387,6 +431,21 @@ def cmd_web_fetch(args: list[str], ctx: dict) -> dict:
     if result.get("status") in ("REJECTED", "ERROR", "SKIPPED"):
         code = 3
     return result, code
+
+
+def cmd_operator_fed_intake(args: list[str], ctx: dict) -> dict:
+    """Record platform/operator-fed public text as non-independent evidence."""
+    del ctx
+    p = JsonParser(prog="ckrs operator-fed-intake", add_help=False)
+    p.add_argument("--input", type=Path, required=True)
+    p.add_argument("--out", type=Path, required=True)
+    ns = p.parse_args(args)
+    raw, _, _ = read_file_checked(ns.input, max_bytes=1024 * 1024)
+    record = json.loads(raw.decode("utf-8-sig"))
+    result = r5.operator_intake_record(record)
+    ns.out.mkdir(parents=True, exist_ok=True)
+    write_json_atomic(ns.out / "operator-intake.json", result)
+    return {"ok": True, "result": result}
 
 
 def _kb_request(endpoint: str, path: str, account: str | None, params: dict,
@@ -534,6 +593,8 @@ def cmd_kb_retrieve(args: list[str], ctx: dict) -> dict:
 def register(api) -> None:
     api.command("web-fetch", cmd_web_fetch,
                 "U1 GET-only/no-credential/30s/256KiB/allowlist/SSRF fetcher")
+    api.command("operator-fed-intake", cmd_operator_fed_intake,
+                "平台/operator-fed 文字 intake：固定 OPERATOR_FED_NOT_DIRECT_FETCH，不升格 DIRECT")
     api.command("kb-datasets", cmd_kb_datasets,
                 "唯讀 KB HTTP 合約 connector：自填 header 非真認證，production 未證")
     api.command("kb-search", cmd_kb_search,

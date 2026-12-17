@@ -1,13 +1,13 @@
-# STATUS — Current: CKRS-QMD-HARDENING candidate (2026-12-16)
+# STATUS — Current: CKRS r5-upgraded candidate (v0.3.0, 2026-12-17)
 
 ## Current product state (does not self-declare acceptance)
 
 | Layer | State in this frozen tree | Where the verdict lives |
 |---|---|---|
-| Plugin identity | `v0.2.2` QMD-hardening local candidate, branch `feature/ckrs-0.2.2-qmd-hardening-20261216` | `plugin-dist/ckrs/plugin.json` |
+| Plugin identity | `v0.3.0` r5-upgraded local candidate on `product/c01` (source baseline `4199fbf`) | `plugin-dist/ckrs/plugin.json` |
 | Acceptance subject | Frozen by the product tree digest, not by this document | same-subject `CKRSExactSetReceipt` under the workspace convergence work area |
-| Exact-set 64 | Not claimed inside the subject tree for v0.2.2 | v0.2.1 receipts are historical; new same-subject acceptance remains external |
-| Private install / LKG rollback | Not claimed inside the subject tree for v0.2.2 | official Loader readback and release-switch receipts outside the tree |
+| Exact-set 64 | Not claimed inside the subject tree for v0.3.0 | r5 local native test evidence is TEST_ENV_ONLY; same-subject exact-set acceptance remains external |
+| Private install / LKG rollback | Not claimed inside the subject tree for v0.3.0 | official Loader readback and release-switch receipts outside the tree |
 | Required implementations | Present fail-closed source/harness only | positive/negative raw cases bound to the frozen subject |
 | Formal release (G08) | `NOT_AUTHORIZED` | outside Maker authority |
 

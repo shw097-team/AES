@@ -41,6 +41,14 @@ call a second complete primary workflow when an admitted one is already active.
 9. When auditing citations, experiments or numeric claims, the read-only
    checklist in `references/methods/aris-selected-methods.md` may be used; it is
    adapted method text only (ARIS runtime/MCP/hooks are not installed).
+10. For standards/RFC/contract questions, always apply
+    `references/methods/normative-completeness.md`: split by actor/client type,
+    preserve MUST/SHOULD/MAY strength, and include every conditional `MAY`
+    alternative and exception. In particular, for confidential OpenID Connect
+    clients do not omit the conditional `MAY` alternative using the OpenID
+    Connect nonce and ID Token Claim with additional precautions while keeping
+    PKCE `RECOMMENDED` (not `MUST`) for confidential clients and `MUST` for
+    public clients.
 
 ## C05 orchestration entry
 
@@ -131,3 +139,33 @@ tools, report `HOST_UNVERIFIED` / `HOLD`; do not fabricate a receipt.
    the remaining budget. `research-start` / `research-cancel` remain explicitly
    labelled `native_background=false` local fallbacks and cannot satisfy a
    Native background positive.
+
+## r5 evidence, intake and evaluation entries
+
+- `python <plugin-root>/scripts/ckrs.py operator-fed-intake --input <json>
+  --out <dir>` records platform/operator-fed text only as
+  `OPERATOR_FED_NOT_DIRECT_FETCH`; it is never counted as an independent source
+  or `VERIFIED` support and never upgraded to `DIRECT_U1_GET`.
+- `python <plugin-root>/scripts/ckrs.py evidence-r5-verify --input <json>
+  --out <dir>` applies the four-axis disposition: untriggered deep checks are
+  `DEFERRED` (not PASS); triggered material claims need two distinct upstream
+  organizations with valid direct receipts, a valid material source-quality
+  declaration (`CURRENT_PRIMARY` or `INDEPENDENT_MEASUREMENT`), and no
+  unresolved contrary evidence. It emits evidence-class counts, source-quality
+  summary, host telemetry provenance, anchor state and a canonical
+  `formal_digest` covering claim dispositions; relabeling invalidates the old
+  digest. Local hash-chains without an external anchor remain `UNANCHORED`.
+- `python <plugin-root>/scripts/ckrs.py research-eval-check --input <json>
+  --out <dir>` checks the fresh pre-upgrade baseline -> frozen target/deficits
+  -> three-arm matrix contract. A formal `UPGRADE_EFFECTIVE` requires at least
+  48 tasks, S1–S4 strata, two repeats per task×arm, complete cells, raw
+  relative-path SHA-256 provenance, host telemetry (not self-report), positive
+  cost fields, measurable required improvements mapped to evaluator fields,
+  quality non-degradation, zero critical errors and a passing selected cost
+  track. Fixture/`TEST_ENV_ONLY`/small samples remain an iteration baseline,
+  never `UPGRADE_EFFECTIVE`.
+- `budget-track-check` validates standard ≤1.0x by default, or pre-execution
+  opt-in `high_allowance` (2x soft / 2.5x target / 3x hard; any mean/p90/max
+  >2x needs `extension_authorization`, >3x is rejected, cross-track claims are
+  forbidden). The default budget ledger starts available as an adaptive soft
+  budget, never pre-exhausted zero quotas.

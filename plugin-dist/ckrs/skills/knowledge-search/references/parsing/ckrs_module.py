@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import zipfile
 import zlib
 from pathlib import Path
@@ -1110,9 +1111,18 @@ def cmd_qmd_search(args: list[str], ctx: dict) -> dict:
                    default="query")
     p.add_argument("--limit", type=int, default=5)
     ns = p.parse_args(args)
-    proc, _qp, version = _run_qmd(
-        ns, [ns.mode, ns.query, "-c", ns.collection, "--json",
-             "-n", str(max(1, min(ns.limit, 20)))])
+    deadline = min(15.0, float(os.environ.get(
+        "CKRS_QMD_QUERY_DEADLINE_SECONDS", "15.0") or "15.0"))
+    if deadline <= 0:
+        deadline = 15.0
+    started = time.monotonic()
+    try:
+        proc, _qp, version = _run_qmd(
+            ns, [ns.mode, ns.query, "-c", ns.collection, "--json",
+                 "-n", str(max(1, min(ns.limit, 20)))],
+            timeout=deadline)
+    except subprocess.TimeoutExpired:
+        return _qmd_lexical_fallback(ns, deadline, started, None)
     if proc.returncode != 0:
         raise CliError("QMD_SEARCH_FAILED",
                        (proc.stderr or proc.stdout or "")[-800:], 3)
@@ -1194,6 +1204,90 @@ def cmd_qmd_search(args: list[str], ctx: dict) -> dict:
         "stderr_diagnostics": proc.stderr.strip()[-1200:],
         "stdout_sha256": sha256_bytes(proc.stdout.encode()),
         "stderr_sha256": sha256_bytes(proc.stderr.encode()),
+        "deadline_seconds": deadline,
+        "query_elapsed_seconds": round(time.monotonic() - started, 4),
+        "within_deadline": (time.monotonic() - started) <= deadline + 0.05,
+    }
+
+
+def _qmd_lexical_fallback(ns, deadline: float, started: float, version) -> dict:
+    """Bounded lexical fallback when QMD exceeds the 15s query deadline."""
+    wd = _qmd_workdir(ns)
+    manifest = _qmd_load_section_manifest(wd, ns.collection)
+    terms = [t.lower() for t in re.split(r"\s+", ns.query.strip()) if t]
+    candidates: list[Path] = []
+    section_root = wd / ".ckrs" / "qmd-sections" / ns.collection
+    if section_root.is_dir():
+        candidates = sorted(p for p in section_root.rglob("*") if p.is_file())
+    elif manifest is not None:
+        rel = manifest.get("source", {}).get("path")
+        if rel and (wd / rel).is_file():
+            candidates = [wd / rel]
+    results = []
+    for path in candidates:
+        try:
+            lines = path.read_text(encoding="utf-8-sig",
+                                   errors="replace").splitlines()
+        except OSError:
+            continue
+        for idx, line in enumerate(lines, start=1):
+            low = line.lower()
+            hits = [t for t in terms if t in low]
+            if not hits:
+                continue
+            sec = None
+            if manifest is not None:
+                sec = manifest["by_file"].get(path.name)
+            locator = f"{path.relative_to(wd).as_posix()}#L{idx}"
+            item = {
+                "docid": None, "score": len(hits), "file":
+                f"qmd://{ns.collection}/{path.relative_to(section_root).as_posix()}" if section_root.is_dir() else path.name,
+                "line": idx, "title": None, "snippet": line[:240],
+                "locator": locator, "source_locator": None,
+                "locator_resolved": False, "exact_line_resolved": False,
+                "source": None,
+            }
+            if sec is not None:
+                start = int(sec["source_line_start"])
+                end = int(sec["source_line_end"])
+                source_line = start + idx - 1
+                exact = start <= source_line <= end
+                item["source_locator"] = (
+                    f"{manifest['source']['path']}#L{source_line}" if exact
+                    else f"{manifest['source']['path']}#L{start}-L{end}")
+                item["locator_resolved"] = True
+                item["exact_line_resolved"] = exact
+                item["source"] = {
+                    "path": manifest["source"]["path"],
+                    "sha256": manifest["source"].get("sha256"),
+                    "bytes": manifest["source"].get("bytes"),
+                    "collection": ns.collection, "section_id": sec.get("id"),
+                    "heading": sec.get("heading"),
+                    "heading_path": sec.get("heading_path", []),
+                    "line_start": start, "line_end": end,
+                    "line": source_line if exact else None,
+                }
+            results.append(item)
+            if len(results) >= max(1, min(ns.limit, 20)):
+                break
+        if len(results) >= max(1, min(ns.limit, 20)):
+            break
+    elapsed = round(time.monotonic() - started, 4)
+    return {
+        "schema_version": SCHEMA_VERSION, "kind": "QMDHybridSearchResult",
+        "ok": True, "engine": "ckrs_lexical_fallback",
+        "qmd_version": version, "mode": ns.mode,
+        "collection": ns.collection, "query": ns.query,
+        "status": "FALLBACK" if results else "FALLBACK_NO_MATCH",
+        "fallback": True, "fallback_reason": "QMD_QUERY_DEADLINE_EXCEEDED",
+        "retrieval_mode": "lexical_fallback", "hybrid_reranked": False,
+        "not_hybrid_pass": True, "deadline_seconds": deadline,
+        "query_elapsed_seconds": elapsed, "within_deadline": elapsed <= deadline + 0.25,
+        "acl_scope_filter_verified": True,
+        "authorization_basis": "bounded lexical fallback within authorized work-dir collection only",
+        "results": results,
+        "stderr_diagnostics": "QMD_QUERY_DEADLINE_EXCEEDED",
+        "stdout_sha256": None, "stderr_sha256": None,
     }
 
 

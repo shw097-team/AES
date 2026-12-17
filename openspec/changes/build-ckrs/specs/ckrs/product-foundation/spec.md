@@ -8,7 +8,7 @@ CKRS 產品獨立性、原生宿主復用、官方私人封裝與工程可施工
 
 ### Requirement: REQ-CKRS-01 — 產品獨立與完整交付
 
-- Domain: `plugin-delivery`；Outcome: O01,O06,O07；來源：〔N2/N3/DEC02〕；法位：CANDIDATE（繼承明示要求者見 DEC）。
+- Domain: `plugin-delivery`；Outcome: O01,O06,O07；來源：〔N2/N3/DEC02/N9/N10/N11〕；法位：CANDIDATE（繼承明示要求者見 DEC）。
 - CKRS SHALL 為獨立通用 Codex private plugin；不將 PA-ASES、Fabric、HGK、Hermes 或 PA-ASES 升級當 Runtime 依賴，支援非 PA-ASES 專案。
 - 施工：C01,C09,C10。
 
@@ -26,7 +26,7 @@ CKRS 產品獨立性、原生宿主復用、官方私人封裝與工程可施工
 
 ### Requirement: REQ-CKRS-02 — 原生宿主及成熟工具復用
 
-- Domain: `plugin-delivery`；Outcome: O06,O07；來源：〔N2/N3/F0d/W01/W02〕；法位：CANDIDATE（繼承明示要求者見 DEC）。
+- Domain: `plugin-delivery`；Outcome: O06,O07；來源：〔N2/N3/F0d/W01/W02/N9/N10/N11〕；法位：CANDIDATE（繼承明示要求者見 DEC）。
 - CKRS SHALL 優先現有 Codex Runtime、上游 Skills/MCP/Plugins；能力先行，僅補必要接縫，不設第二通用 Runtime/scheduler/router/knowledge platform。
 - 施工：C01,C05,C06,C10。
 
@@ -44,7 +44,7 @@ CKRS 產品獨立性、原生宿主復用、官方私人封裝與工程可施工
 
 ### Requirement: REQ-CKRS-26 — 官方私人封裝、版本及安裝
 
-- Domain: `plugin-delivery`；Outcome: O06；來源：〔N2/W01/G5/G7/P12〕；法位：CANDIDATE（繼承明示要求者見 DEC）。
+- Domain: `plugin-delivery`；Outcome: O06；來源：〔N2/W01/G5/G7/P12/N9/N10/N11〕；法位：CANDIDATE（繼承明示要求者見 DEC）。
 - CKRS SHALL 以單一官方 manifest、Marketplace、固定依賴、license/NOTICE 合法封裝，真裝載、啟用、正確版本、繁中自然入口。
 - 施工：C01,C10。
 
@@ -62,7 +62,7 @@ CKRS 產品獨立性、原生宿主復用、官方私人封裝與工程可施工
 
 ### Requirement: REQ-CKRS-30 — 藍圖、唯一規格與工程可施工
 
-- Domain: `plugin-delivery`；Outcome: O06,O07；來源：〔N4/N6/G1/G2/P12〕；法位：CANDIDATE（繼承明示要求者見 DEC）。
+- Domain: `plugin-delivery`；Outcome: O06,O07；來源：〔N4/N6/G1/G2/P12/N9/N10/N11〕；法位：CANDIDATE（繼承明示要求者見 DEC）。
 - CKRS 工程 SHALL 以實際來源、OpenSpec、四 PACK 投影、合法 DAG 及 PA-ASES native compiler；同件、無未定義 Task、無佔位、缺件 fail closed。
 - 施工：C01,C10。
 
@@ -70,7 +70,7 @@ CKRS 產品獨立性、原生宿主復用、官方私人封裝與工程可施工
 
 - **GIVEN** 已採納需求、固定測試資料與適用宿主／授權。
 - **WHEN** 實際呼叫對應 CKRS 入口或工程接縫。
-- **THEN** sources 每個 turn/attachment 有真 SHA；需求/任務/案例可解析；原生 COMPILE→bundle-info→candidate import 同 digest，無 T01 佔位。
+- **THEN** sources 每個實體附件（attachments）有真 bytes／SHA-256，對話 turn 以 turn id＋引用 locator 留存（存檔 turn 另附 SHA）；需求/任務/案例可解析；原生 COMPILE→bundle-info→candidate import 同 digest，無 T01 佔位。
 
 #### Scenario: CKRS-30-N — 負向／邊界行為
 
@@ -80,7 +80,7 @@ CKRS 產品獨立性、原生宿主復用、官方私人封裝與工程可施工
 
 ### Requirement: REQ-CKRS-31 — 真實產品驗收及施工接縫
 
-- Domain: `plugin-delivery`；Outcome: O06；來源：〔N6/G3/G4/G5/P12〕；法位：CANDIDATE（繼承明示要求者見 DEC）。
+- Domain: `plugin-delivery`；Outcome: O06；來源：〔N6/G3/G4/G5/P12/N9/N10/N11〕；法位：CANDIDATE（繼承明示要求者見 DEC）。
 - CKRS 工程 SHALL 使用 Native Codex/PA-ASES FDE 的真實實作及原生測試，project-specific task registry 按需，不把 APPLIED、格式通過或 readme 當成產品成功。
 - 施工：C01,C10。
 

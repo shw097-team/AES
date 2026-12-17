@@ -1,5 +1,14 @@
 # CKRS — Composable Knowledge & Research Stack
 
+> **r5 upgraded candidate (v0.3.0, 2026-12-17)**: upgraded from the v0.2.2
+> QMD-hardening baseline using CKRS_AMBP r5. It adds the r5 evidence/intake
+> contracts (`operator-fed-intake`, `evidence-r5-verify`, `research-eval-check`,
+> `budget-track-check`), Tier-1/Tier-2 public-source boundaries, source-quality
+> and upstream de-duplication, 15 s QMD query deadline with explicit lexical
+> fallback, adaptive soft default budgets, and the OIDC confidential-client
+> conditional-MAY completeness fix in the research workflow. Local evidence is
+> `TEST_ENV_ONLY`; no formal release or G05–G08 is claimed.
+
 ## Current status (2026-12-16 QMD-hardening candidate)
 
 CKRS is a private Codex plugin (`plugin-dist/ckrs/`, `ckrs@ckrs-local`,

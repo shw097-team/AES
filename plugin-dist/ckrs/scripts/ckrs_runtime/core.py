@@ -58,12 +58,15 @@ BUDGET_UNITS = {
     "experiment": "count",
 }
 DEFAULT_LIMITS = {
-    "wall": 30,
-    "token": 10000,
-    "cost": 0,
-    "retry": 2,
-    "subagent": 0,
-    "experiment": 0,
+    # r5: budgets start AVAILABLE as an adaptive soft budget, never as
+    # pre-exhausted zero quotas.  Charging paid cost still requires separate
+    # authorization (paid_effects_allowed=false).
+    "wall": 3600,
+    "token": 100000,
+    "cost": 10.0,
+    "retry": 3,
+    "subagent": 4,
+    "experiment": 4,
 }
 
 
@@ -220,12 +223,14 @@ class BudgetLedger:
             "kind": "BudgetLedger",
             "created_at": utc_now(),
             "paid_effects_allowed": False,
+            "budget_mode": "adaptive_soft_default",
             "categories": {
                 key: {
                     "limit": DEFAULT_LIMITS[key],
                     "used": 0,
                     "unit": BUDGET_UNITS[key],
-                    "state": ("EXHAUSTED" if DEFAULT_LIMITS[key] <= 0 else "AVAILABLE"),
+                    "state": "AVAILABLE",
+                    "soft": True,
                 }
                 for key in BUDGET_KEYS
             },
@@ -244,7 +249,8 @@ class BudgetLedger:
                 "limit": limit,
                 "used": used,
                 "unit": unit,
-                "state": "EXHAUSTED" if limit <= used else "AVAILABLE",
+                "state": ("EXHAUSTED" if limit <= used else "AVAILABLE"),
+                "soft": True,
             }
         base["paid_effects_allowed"] = False
         base["updated_at"] = utc_now()

@@ -1,0 +1,39 @@
+# Normative completeness checklist (r5)
+
+Use this checklist whenever a research question asks about standards, RFCs,
+security requirements, API contracts or version differences.
+
+1. **Split the answer by actor / client type / token type.** Never answer for
+   "clients" or "servers" as one undifferentiated group when the document
+   distinguishes public vs confidential clients, authorization server vs
+   resource server, access vs refresh vs ID tokens, or response types.
+2. **Preserve the exact normative strength.** Keep `MUST`, `MUST NOT`,
+   `SHOULD`, `SHOULD NOT`, `RECOMMENDED`, `MAY` and `OPTIONAL` separate. Do not
+   upgrade `RECOMMENDED`/`MAY` into `MUST`, and do not flatten a conditional
+   `SHOULD NOT` into an unconditional ban.
+3. **Include every conditional alternative and exception.** If a clause says a
+   client type `MAY` use an alternative when additional precautions are met,
+   state both the alternative and its conditions. Example from OpenID Connect /
+   RFC 9700 §2.1.1: public clients MUST use PKCE; confidential clients have
+   PKCE RECOMMENDED, and confidential OpenID Connect clients MAY instead use
+   the OpenID Connect nonce and ID Token Claim with additional precautions.
+   Omitting such a `MAY` branch is a completeness defect even if the main rule
+   is correct.
+4. **Name the unique/current method and its qualifier.** If the source says
+   `currently the only such method` for `S256`, quote that qualifier rather than
+   stating an unqualified eternal rule.
+5. **Separate what a client does from what an authorization server must
+   support / enforce.** State both obligations with their own locators.
+6. **Cite exact readable locators for every material claim** (file + line
+   range/section + short verbatim quote). A quote within line bounds is not by
+   itself proof of semantic entailment; read the surrounding sentence.
+7. **State uncertainties and forbidden overstatements.** If a condition is
+   unclear or absent from the authorized corpus, mark it `UNVERIFIED` rather
+   than filling from memory.
+
+Machine helper:
+
+`python <plugin-root>/scripts/ckrs.py evidence-r5-verify --input <json> --out <dir>`
+records source quality, operator-fed isolation, `DEFERRED` vs verified claim
+dispositions and the formal digest. It complements, never replaces, reading the
+original passage.

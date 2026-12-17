@@ -29,3 +29,5 @@
 - U1/U2、四份討論、四份 ZIP 與 r1 藍圖均有 bytes/hash。
 - ATT-03 r1 EP 現地 bytes 與原記差 304 bytes（CRLF 正規化），已記 `evidence/source-drift.md`。
 - 外部工具版本、Windows 相容、ACL 與費用未現地實測者標 UNVERIFIED，見 CR 與 `tooling.candidates.tsv`。
+| N9 | Owner | explicit | 〔2026-12-16 r3 指示〕整合前回合鑑定，對 CKRS_AMBP 進行 JIT 微重構升級修補；目標新版 CKRS 全面勝過現版與原生；先備份。 | 本輪 Owner 訊息 |
+| N10 | Owner | explicit | 〔2026-12-16 r4 指示〕對 CKRS_AMBP r3 進行完整檢查修補（12 類審查）；預授權升格「主用＋可執行施工」；憑證上推。 | 本輪 Owner 訊息 |

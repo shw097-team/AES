@@ -8,7 +8,7 @@
 
 ### Requirement: REQ-CKRS-19 — 工程全生命週期研究
 
-- Domain: `technical-investigation`；Outcome: O04；來源：〔N2 L1365/D2 §8〕；法位：CANDIDATE（繼承明示要求者見 DEC）。
+- Domain: `technical-investigation`；Outcome: O04；來源：〔N2/D2/N9/N10/N11〕；法位：CANDIDATE（繼承明示要求者見 DEC）。
 - CKRS SHALL 為 PA-ASES 及其他工程提供需求、領域、選型、架構、實作、流程、測試、交付、回復及 REVISE 的研究材料。
 - 施工：C08,C09。
 
@@ -26,7 +26,7 @@
 
 ### Requirement: REQ-CKRS-20 — Research → RCA
 
-- Domain: `technical-investigation`；Outcome: O04；來源：〔N2/N3/W12/G3〕；法位：CANDIDATE（繼承明示要求者見 DEC）。
+- Domain: `technical-investigation`；Outcome: O04；來源：〔N2/N3/W12/G3/N9/N10/N11〕；法位：CANDIDATE（繼承明示要求者見 DEC）。
 - CKRS SHALL 從真實錯誤/repro/version，查本地與外部資料、列假設、隔離鑑別、形成證據根因及修正/回歸建議；正式產品修補由合法工程主控。
 - 施工：C08,C09。
 
@@ -44,15 +44,15 @@
 
 ### Requirement: REQ-CKRS-32 — Dogfood、產品改善與 PA-ASES 自舉分離
 
-- Domain: `technical-investigation`；Outcome: O04,O05,O07；來源：〔N1/N3/P08 §9/G3–G6〕；法位：CANDIDATE（繼承明示要求者見 DEC）。
-- CKRS 工程 SHALL 使用現版 PA-ASES 觀察實際 Dogfood；真缺陷才另立 PA-ASES vN→vN+1 改善，CKRS 不依賴升級完工；有意義效益分離歸因。
+- Domain: `technical-investigation`；Outcome: O04,O05,O07；來源：〔N1/N3/P08/G3/G4/G5/G6/N9/N10/N11〕；法位：CANDIDATE（繼承明示要求者見 DEC）。
+- CKRS 工程 SHALL 使用現版 PA-ASES 觀察實際 Dogfood；真缺陷才另立 PA-ASES vN→vN+1 改善，CKRS 不依賴升級完工；有意義效益分離歸因；Native E2E 閉環：研究→證據核證→決策／修補→授權執行→測試／回歸→resume／rollback 全程可觀測且各步驟有可讀回證據，缺口顯式化。
 - 施工：C09,C10。
 
 #### Scenario: CKRS-32-P — 正向可觀測行為
 
 - **GIVEN** 已採納需求、固定測試資料與適用宿主／授權。
 - **WHEN** 實際呼叫對應 CKRS 入口或工程接縫。
-- **THEN** 保存真 CKRS 編制/開發/使用證據；實質缺陷時另案 RED→RCA→fix→GREEN→隔離 install/LKG→再用；無差量明示 Dogfood only。
+- **THEN** 保存真 CKRS 編制/開發/使用證據；實質缺陷時另案 RED→RCA→fix→GREEN→隔離 install/LKG→再用；無差量明示 Dogfood only；Native E2E 各步驟（研究→核證→決策→授權執行→回歸→resume/rollback）可讀回且連續。
 
 #### Scenario: CKRS-32-N — 負向／邊界行為
 

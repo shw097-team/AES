@@ -67,6 +67,33 @@ vectors changed); stale-index searches are not silently claimed fresh. Check
 every result belongs to the authorized collection; never label the local
 BM25/char-vector fallback as QMD.
 
+## r5 public-source and operator-fed intake rules
+
+- Public U1 stays GET-only, no credential, 30 s timeout, 256 KiB cap,
+  allowlisted roots and SSRF/redirect checks. Tier-1 is only the Owner/CR05
+  allowlist registry; JIT cannot promote a host to Tier-1. A Tier-2 JIT
+  authorization must bind `approval_provenance`, `approval_actor`,
+  `delegation_ref`, `scope_ref` and `ttl`; operator self-approval or
+  `user_confirmed=false` is invalid.
+- Platform/operator-fed search or opened-page text is recorded through
+  `operator-fed-intake --input <json> --out <dir>` as
+  `OPERATOR_FED_NOT_DIRECT_FETCH` / `transport_state=NOT_APPLIED_OPERATOR_FED`
+  / `capture_hash_basis=PLATFORM_EXTRACTED_TEXT` / `origin_verified=false` /
+  `direct_transport_receipt=ABSENT`. It is supplementary only, never upgraded
+  to `DIRECT_U1_GET`, never counted as an independent source or VERIFIED
+  support.
+- Web provenance may declare unverified `source_quality` as one of
+  `CURRENT_PRIMARY`, `LEGACY`, `THIRD_PARTY_SUMMARY`,
+  `INDEPENDENT_MEASUREMENT`, `COMPETITOR`. Partial/undeclared declarations fail
+  closed at the material gate; suspicious declarations are disclosed only and
+  never auto-reclassified. The same publisher/organization subdomain, mirror,
+  derived index or duplicate URL version collapses to one upstream (the latest
+  normalized URL version supersedes the older one and keeps `superseded`).
+- `qmd-search` enforces a 15-second query deadline; when QMD cannot answer in
+  time it returns explicit `FALLBACK` with bounded lexical results in the
+  authorized work-dir collection (`hybrid_reranked=false`) and never claims a
+  hybrid PASS. First lazy doctor/index setup time is accounted separately.
+
 For long or monolithic Markdown, first inspect installation health with the
 read-only `qmd-doctor --cache-dir <cache-root>` (it never downloads models).
 Create a deterministic heading-aware projection inside the isolated work-dir:

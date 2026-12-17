@@ -353,6 +353,10 @@ def cmd_budget(args: list[str], ctx: dict) -> dict:
     parser.add_argument("--charge")
     parser.add_argument("--amount", type=float, default=1.0)
     parser.add_argument("--reason", default="")
+    parser.add_argument("--approve-extension")
+    parser.add_argument("--approved-by", default="")
+    parser.add_argument("--scope-ref", default="")
+    parser.add_argument("--ttl", default="")
     ns = parser.parse_args(args)
     ledger = BudgetLedger(ns.file)
     if ns.limits_json is not None:
@@ -363,6 +367,9 @@ def cmd_budget(args: list[str], ctx: dict) -> dict:
         ledger.configure(limits)
     else:
         ledger.ensure()
+    if ns.approve_extension:
+        ledger.approve_extension(ns.approve_extension, ns.approved_by,
+                                 ns.scope_ref, ns.ttl)
     if ns.charge:
         ledger.charge(ns.charge, ns.amount, ns.reason)
     return {"ok": True, "ledger": ledger.readback()}

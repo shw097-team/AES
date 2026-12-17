@@ -317,6 +317,7 @@ class U1Client:
                 "content_sha256": sha256_bytes(raw),
                 "content_type": headers.get("content-type"),
                 "content_text": text,
+                "raw_bytes_private": raw,
                 "safe_headers": safe_headers,
                 "redirects": redirects,
                 "transport_policy": {
@@ -379,12 +380,19 @@ def cmd_web_fetch(args: list[str], ctx: dict) -> dict:
     policy = _validate_u1_policy(data)
     client = U1Client(policy)
     result = client.get(ns.url, method=ns.method)
-    if result.get("status") == "HIT":
+    raw_bytes = result.pop("raw_bytes_private", None)
+    if result.get("status") == "HIT" and isinstance(raw_bytes, bytes) and ns.out:
+        raw_dir = ns.out / "u1-raw"
+        raw_dir.mkdir(parents=True, exist_ok=True)
+        content_sha = str(result.get("content_sha256") or "")
+        raw_ref = f"u1-raw/{content_sha}.bin"
+        (ns.out / raw_ref).write_bytes(raw_bytes)
         transport = result.get("transport_policy") or {}
         receipt = r5.make_direct_receipt(
             str(result.get("original_url") or ns.url),
-            str(result.get("content_sha256") or ""),
-            "u1-" + str(result.get("content_sha256") or "")[:24],
+            content_sha,
+            "u1-" + content_sha[:24],
+            raw_ref,
             pinned_ip=bool(transport.get("pinned_ip")))
         result.update({
             "acquisition_class": "DIRECT_U1_GET",
@@ -394,6 +402,17 @@ def cmd_web_fetch(args: list[str], ctx: dict) -> dict:
             "source_quality": None,
             "source_quality_unverified": True,
             "evidence_class": "DIRECT_U1_GET",
+        })
+    elif result.get("status") == "HIT":
+        result.update({
+            "acquisition_class": "DIRECT_U1_GET",
+            "origin_verified": False,
+            "direct_transport_receipt": "ABSENT",
+            "capture_hash_basis": "ORIGINAL_HTTP_BODY_SHA256",
+            "source_quality": None,
+            "source_quality_unverified": True,
+            "evidence_class": "DIRECT_UNVERIFIED",
+            "reason": "RAW_CAPTURE_OUTPUT_REQUIRED_FOR_RECEIPT",
         })
     elif result.get("status") == "PARTIAL":
         result.update({

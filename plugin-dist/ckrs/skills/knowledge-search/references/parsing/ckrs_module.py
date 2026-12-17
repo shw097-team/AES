@@ -1122,11 +1122,15 @@ def cmd_qmd_search(args: list[str], ctx: dict) -> dict:
     if deadline <= 0:
         deadline = 15.0
     started = time.monotonic()
+    # Reserve a small bounded slice of the 15s query deadline for the lexical
+    # fallback so a QMD timeout can still return honest degraded results.
+    fallback_reserve = min(1.0, max(0.05, deadline * 0.2))
+    qmd_timeout = max(0.05, deadline - fallback_reserve)
     try:
         proc, _qp, version = _run_qmd(
             ns, [ns.mode, ns.query, "-c", ns.collection, "--json",
                  "-n", str(max(1, min(ns.limit, 20)))],
-            timeout=deadline)
+            timeout=qmd_timeout)
     except subprocess.TimeoutExpired:
         return _qmd_lexical_fallback(ns, deadline, started, None)
     if proc.returncode != 0:
@@ -1141,9 +1145,6 @@ def cmd_qmd_search(args: list[str], ctx: dict) -> dict:
     scoped, leaked = [], []
     prefix = f"qmd://{ns.collection}/"
     wd = _qmd_workdir(ns)
-    wd_resolved = wd.resolve()
-    fallback_deadline = started + deadline
-    timed_out_scan = False
     manifest = _qmd_load_section_manifest(wd, ns.collection)
     for r in raw_results:
         if not isinstance(r, dict):
@@ -1222,6 +1223,9 @@ def cmd_qmd_search(args: list[str], ctx: dict) -> dict:
 def _qmd_lexical_fallback(ns, deadline: float, started: float, version) -> dict:
     """Bounded lexical fallback when QMD exceeds the 15s query deadline."""
     wd = _qmd_workdir(ns)
+    wd_resolved = wd.resolve()
+    fallback_deadline = started + deadline
+    timed_out_scan = False
     manifest = _qmd_load_section_manifest(wd, ns.collection)
     terms = [t.lower() for t in re.split(r"\s+", ns.query.strip()) if t]
     candidates: list[Path] = []
@@ -1246,8 +1250,15 @@ def _qmd_lexical_fallback(ns, deadline: float, started: float, version) -> dict:
             candidates.append(p)
     elif manifest is not None:
         rel = manifest.get("source", {}).get("path")
-        if rel and (wd / rel).is_file():
-            candidates = [wd / rel]
+        if rel:
+            candidate = wd / rel
+            try:
+                if (candidate.is_file() and not is_reparse_point(candidate)
+                        and not has_reparse_in_existing_path(candidate)):
+                    candidate.resolve(strict=True).relative_to(wd_resolved)
+                    candidates = [candidate]
+            except (OSError, ValueError):
+                candidates = []
     results = []
     for path in candidates:
         if time.monotonic() > fallback_deadline:
@@ -1304,9 +1315,8 @@ def _qmd_lexical_fallback(ns, deadline: float, started: float, version) -> dict:
         if len(results) >= max(1, min(ns.limit, 20)):
             break
     elapsed = round(time.monotonic() - started, 4)
-    elapsed = min(elapsed, round(deadline + 0.25, 4)) if timed_out_scan else elapsed
     status = "FALLBACK" if results else "FALLBACK_NO_MATCH"
-    if elapsed > deadline + 0.25:
+    if timed_out_scan and elapsed > deadline + 0.05:
         status = "PARTIAL_FALLBACK"
     return {
         "schema_version": SCHEMA_VERSION, "kind": "QMDHybridSearchResult",
@@ -1319,7 +1329,8 @@ def _qmd_lexical_fallback(ns, deadline: float, started: float, version) -> dict:
         "fallback_reparse_filtered": True,
         "retrieval_mode": "lexical_fallback", "hybrid_reranked": False,
         "not_hybrid_pass": True, "deadline_seconds": deadline,
-        "query_elapsed_seconds": elapsed, "within_deadline": elapsed <= deadline + 0.25,
+        "query_elapsed_seconds": elapsed,
+        "within_deadline": elapsed <= deadline + 0.05,
         "acl_scope_filter_verified": True,
         "authorization_basis": "bounded lexical fallback within authorized work-dir collection only",
         "results": results,

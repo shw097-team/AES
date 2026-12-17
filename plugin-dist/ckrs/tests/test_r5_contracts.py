@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import subprocess
+import sys
 import sys
 from pathlib import Path
 
@@ -29,7 +31,7 @@ def digest_obj(obj) -> str:
     return sha(raw)
 
 
-def direct_receipt(org: str, digest: str, url: str) -> dict:
+def direct_receipt(org: str, digest: str, url: str, raw_ref: str) -> dict:
     receipt = {
         "kind": "DirectU1GetReceipt",
         "issuer": "ckrs_u1_client",
@@ -38,6 +40,7 @@ def direct_receipt(org: str, digest: str, url: str) -> dict:
         "allowlist_verified": True, "public_ip_pinned": True,
         "redirect_private_blocked": True, "origin_verified": True,
         "original_url": url, "content_sha256": digest,
+        "raw_ref": raw_ref, "raw_sha256": digest,
     }
     body = json.dumps(receipt, ensure_ascii=False, sort_keys=True,
                       separators=(",", ":")).encode("utf-8")
@@ -45,10 +48,16 @@ def direct_receipt(org: str, digest: str, url: str) -> dict:
     return receipt
 
 
-def source(sid: str, org: str, quality: str, *, acq="DIRECT_U1_GET",
-           origin=True, operator_fed=False, mirror_of=None, **extra) -> dict:
-    digest = sha(f"{sid}:{org}".encode())
+def source(sid: str, org: str, quality: str, base_dir: Path | None = None, *,
+           acq="DIRECT_U1_GET", origin=True, operator_fed=False,
+           mirror_of=None, **extra) -> dict:
+    content = f"{sid}:{org}".encode()
+    digest = sha(content)
     url = f"https://{org}/doc/{sid}"
+    raw_ref = f"raw-src/{sid}.txt"
+    if base_dir is not None:
+        (base_dir / "raw-src").mkdir(parents=True, exist_ok=True)
+        (base_dir / raw_ref).write_bytes(content)
     out = {
         "source_id": sid,
         "source_id_digest": digest,
@@ -60,7 +69,9 @@ def source(sid: str, org: str, quality: str, *, acq="DIRECT_U1_GET",
         "origin_verified": origin,
         "operator_fed": operator_fed,
         "direct_transport_receipt": (
-            direct_receipt(org, digest, url) if acq == "DIRECT_U1_GET" and origin else "ABSENT"),
+            direct_receipt(org, digest, url, raw_ref)
+            if acq == "DIRECT_U1_GET" and origin and base_dir is not None
+            else "ABSENT"),
         "locator": f"file:doc/{sid}.md:1",
         "retrieved_at": "2026-12-17T01:00:00Z",
     }
@@ -79,8 +90,8 @@ def test_r5_evidence_operator_fed_and_quality_guards(tmp_path):
         "locator": "platform:browser.search:1",
         "retrieved_at": "2026-12-17T01:00:00Z",
     }
-    d1 = source("d1", "openid.net", "CURRENT_PRIMARY")
-    d2 = source("d2", "iana.org", "INDEPENDENT_MEASUREMENT")
+    d1 = source("d1", "openid.net", "CURRENT_PRIMARY", tmp_path)
+    d2 = source("d2", "iana.org", "INDEPENDENT_MEASUREMENT", tmp_path)
     case = {
         "policy_version": "r5", "sources": [fed, d1],
         "claims": [{
@@ -93,7 +104,7 @@ def test_r5_evidence_operator_fed_and_quality_guards(tmp_path):
     inp = tmp_path / "case.json"
     inp.write_text(json.dumps(case, ensure_ascii=False), encoding="utf-8")
     out = tmp_path / "out"
-    proc, body = run_cli("evidence-r5-verify", "--input", str(inp), "--out", str(out))
+    proc, body = run_cli("evidence-r5-verify", "--input", str(inp), "--raw-root", str(tmp_path), "--out", str(out))
     assert proc.returncode == 0, proc.stderr
     r = body["result"]
     claim = r["claims"][0]
@@ -117,29 +128,29 @@ def test_r5_evidence_operator_fed_and_quality_guards(tmp_path):
             "ledger_anchor": {"external_anchor": True, "anchor_proof": "tsa:1"}}
     inp2 = tmp_path / "good.json"
     inp2.write_text(json.dumps(good, ensure_ascii=False), encoding="utf-8")
-    _, b2 = run_cli("evidence-r5-verify", "--input", str(inp2), "--out", str(tmp_path / "o2"))
+    _, b2 = run_cli("evidence-r5-verify", "--input", str(inp2), "--raw-root", str(tmp_path), "--out", str(tmp_path / "o2"))
     assert b2["result"]["claims"][0]["disposition"] == "VERIFIED"
     assert b2["result"]["claims"][0]["independent_support_count"] == 2
     assert b2["result"]["evidence_class_counts"]
     assert b2["result"]["ledger_anchor_state"] == "ANCHORED"
 
-    mirror = source("d2m", "openid.net", "CURRENT_PRIMARY", mirror_of="d1")
+    mirror = source("d2m", "openid.net", "CURRENT_PRIMARY", tmp_path, mirror_of="d1")
     same_org = {"policy_version": "r5", "sources": [d1, mirror],
                 "claims": good["claims"]}
     inp3 = tmp_path / "mirror.json"
     inp3.write_text(json.dumps(same_org, ensure_ascii=False), encoding="utf-8")
-    _, b3 = run_cli("evidence-r5-verify", "--input", str(inp3), "--out", str(tmp_path / "o3"))
+    _, b3 = run_cli("evidence-r5-verify", "--input", str(inp3), "--raw-root", str(tmp_path), "--out", str(tmp_path / "o3"))
     assert b3["result"]["claims"][0]["disposition"] != "VERIFIED"
 
     # Undeclared/partial quality and unanchored formal gate fail closed.
-    partial = source("p1", "openid.net", "CURRENT_PRIMARY",
+    partial = source("p1", "openid.net", "CURRENT_PRIMARY", tmp_path,
                      source_quality={"class": "CURRENT_PRIMARY", "partial": True})
     case_p = {"policy_version": "r5", "sources": [partial, d2],
               "claims": good["claims"], "gate": True,
               "telemetry": {"provenance": "SELF_REPORTED", "self_reported": True}}
     inp4 = tmp_path / "partial.json"
     inp4.write_text(json.dumps(case_p, ensure_ascii=False), encoding="utf-8")
-    _, b4 = run_cli("evidence-r5-verify", "--input", str(inp4), "--out", str(tmp_path / "o4"))
+    _, b4 = run_cli("evidence-r5-verify", "--input", str(inp4), "--raw-root", str(tmp_path), "--out", str(tmp_path / "o4"))
     r4 = b4["result"]
     assert r4["compliant"] is False
     assert "GATE_EXTERNAL_ANCHOR_REQUIRED" in r4["reasons"]
@@ -148,8 +159,8 @@ def test_r5_evidence_operator_fed_and_quality_guards(tmp_path):
 
 
 def test_r5_formal_digest_relabel_and_deferred(tmp_path):
-    d1 = source("d1", "openid.net", "CURRENT_PRIMARY")
-    d2 = source("d2", "iana.org", "INDEPENDENT_MEASUREMENT")
+    d1 = source("d1", "openid.net", "CURRENT_PRIMARY", tmp_path)
+    d2 = source("d2", "iana.org", "INDEPENDENT_MEASUREMENT", tmp_path)
     case = {
         "policy_version": "r5", "sources": [d1, d2],
         "claims": [
@@ -164,7 +175,7 @@ def test_r5_formal_digest_relabel_and_deferred(tmp_path):
     inp = tmp_path / "case.json"
     inp.write_text(json.dumps(case, ensure_ascii=False), encoding="utf-8")
     out = tmp_path / "out"
-    _, body = run_cli("evidence-r5-verify", "--input", str(inp), "--out", str(out))
+    _, body = run_cli("evidence-r5-verify", "--input", str(inp), "--raw-root", str(tmp_path), "--out", str(out))
     r = body["result"]
     assert r["claims"][0]["disposition"] == "DEFERRED"
     assert r["claims"][1]["disposition"] == "VERIFIED"
@@ -174,7 +185,7 @@ def test_r5_formal_digest_relabel_and_deferred(tmp_path):
     case["formal_digest"] = r["formal_digest"]
     inp_bad = tmp_path / "relabel.json"
     inp_bad.write_text(json.dumps(case, ensure_ascii=False), encoding="utf-8")
-    _, b2 = run_cli("evidence-r5-verify", "--input", str(inp_bad), "--out", str(tmp_path / "o2"))
+    _, b2 = run_cli("evidence-r5-verify", "--input", str(inp_bad), "--raw-root", str(tmp_path), "--out", str(tmp_path / "o2"))
     assert b2["result"]["compliant"] is False
     assert "FORMAL_DIGEST_MISMATCH_AFTER_RELABEL" in b2["result"]["reasons"]
     # Local hash-chain without external anchor is only UNANCHORED.
@@ -182,7 +193,7 @@ def test_r5_formal_digest_relabel_and_deferred(tmp_path):
     case["ledger_anchor"] = {"local_hash_chain": True}
     inp_un = tmp_path / "unanchored.json"
     inp_un.write_text(json.dumps(case, ensure_ascii=False), encoding="utf-8")
-    _, b3 = run_cli("evidence-r5-verify", "--input", str(inp_un), "--out", str(tmp_path / "o3"))
+    _, b3 = run_cli("evidence-r5-verify", "--input", str(inp_un), "--raw-root", str(tmp_path), "--out", str(tmp_path / "o3"))
     assert b3["result"]["ledger_anchor_state"] == "UNANCHORED"
 
 
@@ -343,15 +354,15 @@ def test_r5_operator_fed_intake_and_budget_defaults(tmp_path):
 
 
 def test_r5_p1_same_org_subdomains_and_forged_receipts_rejected(tmp_path):
-    d1 = source("d1", "openid.net", "CURRENT_PRIMARY")
-    d2 = source("d2", "specs.openid.net", "INDEPENDENT_MEASUREMENT")
+    d1 = source("d1", "openid.net", "CURRENT_PRIMARY", tmp_path)
+    d2 = source("d2", "specs.openid.net", "INDEPENDENT_MEASUREMENT", tmp_path)
     case = {"policy_version": "r5", "sources": [d1, d2],
             "claims": [{"claim_id": "c1", "text": "claim",
                         "material": True, "jit_triggered": True,
                         "support_refs": ["d1", "d2"]}]}
     p = tmp_path / "sub.json"
     p.write_text(json.dumps(case), encoding="utf-8")
-    _, b = run_cli("evidence-r5-verify", "--input", str(p),
+    _, b = run_cli("evidence-r5-verify", "--input", str(p), "--raw-root", str(tmp_path),
                    "--out", str(tmp_path / "o1"))
     assert b["result"]["claims"][0]["disposition"] != "VERIFIED"
     assert b["result"]["claims"][0]["independent_support_count"] == 1
@@ -372,14 +383,32 @@ def test_r5_p1_same_org_subdomains_and_forged_receipts_rejected(tmp_path):
                          "support_refs": ["fake1", "d2"]}]}
     p2 = tmp_path / "fake.json"
     p2.write_text(json.dumps(case2), encoding="utf-8")
-    _, b2 = run_cli("evidence-r5-verify", "--input", str(p2),
+    _, b2 = run_cli("evidence-r5-verify", "--input", str(p2), "--raw-root", str(tmp_path),
                     "--out", str(tmp_path / "o2"))
     assert b2["result"]["claims"][0]["disposition"] != "VERIFIED"
     assert any("DIRECT_RECEIPT_REQUIRED" in r for r in b2["result"]["reasons"])
 
+    # A self-consistent receipt whose raw capture does not exist must fail too.
+    selfmade = source("raw_missing", "example.org", "CURRENT_PRIMARY", tmp_path)
+    forged_digest = sha(b"never captured")
+    selfmade["content_sha256"] = forged_digest
+    selfmade["direct_transport_receipt"] = direct_receipt(
+        "example.org", forged_digest, selfmade["url"],
+        "raw-src/raw_missing.txt")
+    case3 = {"policy_version": "r5", "sources": [selfmade, d2],
+             "claims": [{"claim_id": "c3", "text": "claim",
+                         "material": True, "jit_triggered": True,
+                         "support_refs": ["raw_missing", "d2"]}]}
+    p3 = tmp_path / "selfmade.json"
+    p3.write_text(json.dumps(case3), encoding="utf-8")
+    _, b3 = run_cli("evidence-r5-verify", "--input", str(p3),
+                    "--raw-root", str(tmp_path), "--out", str(tmp_path / "o3"))
+    assert b3["result"]["claims"][0]["disposition"] != "VERIFIED"
+    assert any("DIRECT_RECEIPT_REQUIRED" in r for r in b3["result"]["reasons"])
+
 
 def test_r5_p1_cache_cannot_override_deferred_or_single_source(tmp_path):
-    d1 = source("d1", "openid.net", "CURRENT_PRIMARY")
+    d1 = source("d1", "openid.net", "CURRENT_PRIMARY", tmp_path)
     base_claim = {"claim_id": "c1", "text": "single", "material": True,
                   "jit_triggered": True, "support_refs": ["d1"]}
     # Forge a cache object carrying only the old two fields.
@@ -390,7 +419,7 @@ def test_r5_p1_cache_cannot_override_deferred_or_single_source(tmp_path):
     case = {"policy_version": "r5", "sources": [d1], "claims": [forged]}
     p = tmp_path / "cache.json"
     p.write_text(json.dumps(case, ensure_ascii=False), encoding="utf-8")
-    _, b = run_cli("evidence-r5-verify", "--input", str(p),
+    _, b = run_cli("evidence-r5-verify", "--input", str(p), "--raw-root", str(tmp_path),
                    "--out", str(tmp_path / "o"))
     r = b["result"]["claims"][0]
     assert r["disposition"] != "VERIFIED"
@@ -409,7 +438,7 @@ def test_r5_p1_cache_cannot_override_deferred_or_single_source(tmp_path):
     p2 = tmp_path / "cache2.json"
     p2.write_text(json.dumps({"policy_version": "r5", "sources": [d1],
                               "claims": [deferred]}), encoding="utf-8")
-    _, b2 = run_cli("evidence-r5-verify", "--input", str(p2),
+    _, b2 = run_cli("evidence-r5-verify", "--input", str(p2), "--raw-root", str(tmp_path),
                     "--out", str(tmp_path / "o2"))
     assert b2["result"]["claims"][0]["disposition"] == "DEFERRED"
     assert b2["result"]["compliant"] is False
@@ -454,3 +483,87 @@ def test_r5_p2_missing_budget_usage_and_operator_fields(tmp_path):
     assert b["result"]["status"] == "HOLD"
     assert any("OPERATOR_FED_FIELD_MISSING:source_tool" in e
                for e in b["result"]["errors"])
+
+
+def test_r5_qmd_timeout_returns_explicit_fallback(tmp_path):
+    wd = tmp_path / "qmd-work"
+    sec = wd / ".ckrs" / "qmd-sections" / "col"
+    sec.mkdir(parents=True)
+    (sec / "s1.md").write_text("alpha\nNEEDLE-QMD-7319\nomega\n", encoding="utf-8")
+    fake = tmp_path / "fake_qmd.py"
+    fake.write_text("import time\ntime.sleep(5)\nprint('[]')\n", encoding="ascii")
+    old_bin = os.environ.get("CKRS_QMD_BIN")
+    old_node = os.environ.get("CKRS_QMD_NODE")
+    old_deadline = os.environ.get("CKRS_QMD_QUERY_DEADLINE_SECONDS")
+    os.environ["CKRS_QMD_BIN"] = str(fake)
+    os.environ["CKRS_QMD_NODE"] = sys.executable
+    os.environ["CKRS_QMD_QUERY_DEADLINE_SECONDS"] = "0.6"
+    try:
+        proc, body = run_cli(
+            "qmd-search", "--work-dir", str(wd), "--collection", "col",
+            "--query", "NEEDLE-QMD-7319", "--mode", "query",
+            "--limit", "3", "--out", str(tmp_path / "qmd-out"))
+    finally:
+        if old_bin is None:
+            os.environ.pop("CKRS_QMD_BIN", None)
+        else:
+            os.environ["CKRS_QMD_BIN"] = old_bin
+        if old_node is None:
+            os.environ.pop("CKRS_QMD_NODE", None)
+        else:
+            os.environ["CKRS_QMD_NODE"] = old_node
+        if old_deadline is None:
+            os.environ.pop("CKRS_QMD_QUERY_DEADLINE_SECONDS", None)
+        else:
+            os.environ["CKRS_QMD_QUERY_DEADLINE_SECONDS"] = old_deadline
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert body["status"] in ("FALLBACK", "FALLBACK_NO_MATCH", "PARTIAL_FALLBACK")
+    assert body["engine"] == "ckrs_lexical_fallback"
+    assert body["fallback"] is True and body["hybrid_reranked"] is False
+    assert body["not_hybrid_pass"] is True
+    assert body["results"] and "NEEDLE-QMD-7319" in body["results"][0]["snippet"]
+
+
+def test_r5_soft_budget_pause_extension_and_hard_limit(tmp_path):
+    ledger = tmp_path / "budget.json"
+    _, b = run_cli("budget", "--file", str(ledger), "--limits-json",
+                   json.dumps({"token": {"limit": 10, "soft_limit": 5,
+                                         "hard_limit": 10, "unit": "tokens"}}))
+    assert b["ok"] is True
+    proc, b = run_cli("budget", "--file", str(ledger), "--charge", "token",
+                      "--amount", "6", "--reason", "soft")
+    assert proc.returncode != 0 and b["error"]["code"] == "BUDGET_SOFT_LIMIT_PAUSED"
+    assert b["ledger"]["categories"]["token"]["state"] == \
+        "PAUSED_SOFT_LIMIT_REQUEST_EXTENSION"
+    assert b["ledger"]["extension_request"]["requested_action"] == \
+        "REQUEST_JIT_EXTENSION_OR_DEGRADE"
+    _, b = run_cli("budget", "--file", str(ledger), "--approve-extension",
+                   "token", "--approved-by", "Owner", "--scope-ref", "r5",
+                   "--ttl", "PT1H")
+    assert b["ledger"]["extension_approved"]["token"]["approved_by"] == "Owner"
+    proc, b = run_cli("budget", "--file", str(ledger), "--charge", "token",
+                      "--amount", "6", "--reason", "after extension")
+    assert proc.returncode == 0 and b["ledger"]["categories"]["token"]["used"] == 6
+    proc, b = run_cli("budget", "--file", str(ledger), "--charge", "token",
+                      "--amount", "5", "--reason", "hard")
+    assert proc.returncode != 0 and b["error"]["code"] == "BUDGET_EXHAUSTED"
+
+
+def test_r5_eval_additional_type_and_judge_binding(tmp_path):
+    for name, overrides, expected in [
+        ("ratio_type", {"observations.usage_ratios": {
+            "mean": "abc", "p90": 0.98, "max": 1.0}},
+         "COST_RATIO_FIELD_MISSING_OR_INVALID:mean"),
+        ("ratio_negative", {"observations.usage_ratios": {
+            "mean": 0.95, "p90": -0.1, "max": 1.0}},
+         "COST_RATIO_FIELD_NONPOSITIVE:p90"),
+        ("missing_versions", {"protocol.upgrade_version": "",
+                              "protocol.current_version": ""},
+         "VERSION_BINDING_MISSING"),
+        ("no_judges", {"observations.judges": []}, "BLIND_JUDGE_MISSING"),
+    ]:
+        d = tmp_path / name
+        d.mkdir()
+        _, b = _eval_case(d, **overrides)
+        assert b["result"]["status"] != "UPGRADE_EFFECTIVE", (name, b["result"])
+        assert expected in b["result"]["reasons"], (name, b["result"])

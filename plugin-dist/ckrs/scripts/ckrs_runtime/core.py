@@ -282,6 +282,25 @@ class BudgetLedger:
             return self.configure(DEFAULT_LIMITS)
         return self.readback()
 
+    def approve_extension(self, category: str, approved_by: str,
+                          scope_ref: str, ttl: str) -> dict:
+        """Record a bounded JIT extension approval for a soft-limit pause."""
+        if category not in BUDGET_KEYS:
+            raise CliError("BUDGET_INVALID", f"未知 budget 類別：{category}")
+        if not all(isinstance(x, str) and x.strip()
+                   for x in (approved_by, scope_ref, ttl)):
+            raise CliError("BUDGET_EXTENSION_INVALID",
+                           "extension 需 approved_by/scope_ref/ttl")
+        self.ensure()
+        assert self.data is not None
+        self.data.setdefault("extension_approved", {})[category] = {
+            "approved_by": approved_by, "scope_ref": scope_ref, "ttl": ttl,
+            "at": utc_now(),
+        }
+        self.data["updated_at"] = utc_now()
+        write_json_atomic(self.path, self.data)
+        return self.readback()
+
     def charge(self, category: str, amount: float, reason: str = "") -> dict:
         if category not in BUDGET_KEYS:
             raise CliError("BUDGET_INVALID", f"未知 budget 類別：{category}")

@@ -57,6 +57,16 @@ call a second complete primary workflow when an admitted one is already active.
     When a prompt contrasts a newer RFC with an earlier RFC (for example RFC
     9700 with RFC 6749), include both the newer normative rule and the earlier
     RFC's stated preconditions/context; do not answer only one side.
+12. For every RFC section named or directly implicated by the question, run
+    a section-normative sweep for the actors and artifacts in the scenario:
+    include relevant token-request duties, identifier/proof fields (for
+    example `jti`, `ath`, `client_id` secrecy and binding), replay/one-time
+    rules, transport/endpoint-authentication duties, error-response duties,
+    and preconditions that appear in that section or its directly linked
+    subsection, even when the prompt does not repeat those words. Answer with
+    precise locators; mark anything not stated in the corpus `UNSPECIFIED`.
+    Keep the answer concise: use targeted `rg` plus small line slices rather
+    than reading whole RFCs, and obey the research deadline/fallback rules.
 
 ## C05 orchestration entry
 

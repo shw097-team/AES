@@ -38,6 +38,14 @@ security requirements, API contracts or version differences.
    prompt contrasts two RFCs, state both sides and their differing normative
    strength/preconditions; omitting one side is a completeness defect even if
    the other side is accurate.
+9. **Named/implicated section sweep.** For each RFC section named or directly
+   implicated by the scenario, scan its normative sentences for the relevant
+   actors and artifacts, not only the prompt's literal wording. Include
+   applicable obligations such as client_id transmission/non-secrecy,
+   proof identifiers (`jti`, `ath`), TLS/server-authentication requirements,
+   redirect/URI scheme restrictions, token-request duties and error responses.
+   This deeper coverage is expected on the controlled high-allowance track, but
+   must remain concise and cite readable original locators.
 
 Machine helper:
 

@@ -15,6 +15,20 @@ import subprocess
 import time
 from pathlib import Path
 
+# Background-only child processes (pytest, codex loader, CLI) on Windows.
+if os.name == "nt":
+    _SP = __import__("subprocess")
+    _orig_popen_init = _SP.Popen.__init__
+    def _hidden_popen_init(self, *args, **kwargs):
+        kwargs["creationflags"] = int(kwargs.get("creationflags", 0) or 0) | getattr(
+            _SP, "CREATE_NO_WINDOW", 0x08000000)
+        si = kwargs.get("startupinfo") or _SP.STARTUPINFO()
+        si.dwFlags |= getattr(_SP, "STARTF_USESHOWWINDOW", 0x00000001)
+        si.wShowWindow = 0
+        kwargs["startupinfo"] = si
+        return _orig_popen_init(self, *args, **kwargs)
+    _SP.Popen.__init__ = _hidden_popen_init
+
 
 PRODUCT_ROOT = Path(__file__).resolve().parents[3]
 PLUGIN_ROOT = PRODUCT_ROOT / "plugin-dist" / "ckrs"

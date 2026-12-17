@@ -1,6 +1,21 @@
 #!/usr/bin/env python3
 """Project-native 64-case exact-set harness (TEST_ENV_ONLY)."""
 from __future__ import annotations
+
+# Background-only child processes on Windows (pytest/CLI/Codex loader).
+import os as _os
+if _os.name == "nt":
+    import subprocess as _sp
+    _orig_popen_init = _sp.Popen.__init__
+    def _hidden_popen_init(self, *args, **kwargs):
+        kwargs["creationflags"] = int(kwargs.get("creationflags", 0) or 0) | getattr(
+            _sp, "CREATE_NO_WINDOW", 0x08000000)
+        si = kwargs.get("startupinfo") or _sp.STARTUPINFO()
+        si.dwFlags |= getattr(_sp, "STARTF_USESHOWWINDOW", 0x00000001)
+        si.wShowWindow = 0
+        kwargs["startupinfo"] = si
+        return _orig_popen_init(self, *args, **kwargs)
+    _sp.Popen.__init__ = _hidden_popen_init
 import sys
 sys.dont_write_bytecode = True
 import argparse, csv, hashlib, importlib.util, json, os, re, shutil, signal, socket, subprocess, tempfile, time, urllib.request

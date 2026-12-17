@@ -204,10 +204,22 @@ def test_qmd_search_adds_mapped_source_locator_and_never_invents_line_one(tmp_pa
     assert row["source"]["section_id"] == "sec-0001"
     assert row["source"]["line"] == 2
     assert row["source"]["heading_path"] == ["Title"]
-    assert body["retrieval_mode"] == "query"
-    assert body["hybrid_reranked"] is True
+    assert body["retrieval_mode"] == "query_rrf_no_rerank"
+    assert body["hybrid_retrieval"] is True
+    assert body["hybrid_reranked"] is False
+    assert body["rerank_mode"] == "rrf_only"
     assert body["collection_scope_filter_verified"] is True
     assert "caller" in body["authorization_basis"]
+
+    proc, reranked = run_cli(
+        "qmd-search", "--work-dir", str(work), "--collection", "probe",
+        "--query", "alpha", "--mode", "query", "--rerank", "--limit", "3",
+        env=env,
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert reranked["hybrid_reranked"] is True
+    assert reranked["rerank_mode"] == "llm"
+    assert reranked["retrieval_mode"] == "query"
 
     proc, missing = run_cli(
         "qmd-search", "--work-dir", str(work), "--collection", "probe",

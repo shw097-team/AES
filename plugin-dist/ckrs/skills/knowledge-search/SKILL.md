@@ -21,8 +21,8 @@ Use this entry for authorized retrieval and locator-preserving answers.
    versions and page/line/section/cell/slide locators. Derived indexes are not
    canonical documents. If a parser loses page structure, mark `PARTIAL`; do not
    fabricate citations from Markdown conversion.
-5. Keep modes separate: exact lexical, FTS/BM25 and true hybrid/rerank must be
-   labeled honestly. Fallback text search is not evidence of QMD/hybrid PASS.
+5. Keep modes separate: exact lexical, FTS/BM25, hybrid RRF and LLM rerank must
+   be labeled honestly. Fallback text search is not evidence of QMD/hybrid PASS.
 6. Public web is U1 GET-only with no credential/auth, 30-second deadline, 256 KiB
    cap, allowed roots and redirect/SSRF checks. Unconfigured Web is `SKIPPED`;
    auth/POST/write channels are refused until separately approved.
@@ -89,10 +89,13 @@ BM25/char-vector fallback as QMD.
   never auto-reclassified. The same publisher/organization subdomain, mirror,
   derived index or duplicate URL version collapses to one upstream (the latest
   normalized URL version supersedes the older one and keeps `superseded`).
-- `qmd-search` enforces a 15-second query deadline; when QMD cannot answer in
-  time it returns explicit `FALLBACK` with bounded lexical results in the
-  authorized work-dir collection (`hybrid_reranked=false`) and never claims a
-  hybrid PASS. First lazy doctor/index setup time is accounted separately.
+- `qmd-search` enforces a 15-second query deadline. Its default `--mode query`
+  runs QMD hybrid retrieval (BM25 + vector RRF) with `--no-rerank`, labeled
+  `retrieval_mode=query_rrf_no_rerank`; LLM reranking is opt-in via `--rerank`
+  and is still bounded by the same deadline. If QMD cannot answer in time, it
+  returns explicit `FALLBACK` with bounded lexical results in the authorized
+  work-dir collection and never claims a hybrid PASS. First lazy doctor/index
+  setup time is accounted separately.
 
 For long or monolithic Markdown, first inspect installation health with the
 read-only `qmd-doctor --cache-dir <cache-root>` (it never downloads models).

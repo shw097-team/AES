@@ -1162,6 +1162,8 @@ def cmd_qmd_search(args: list[str], ctx: dict) -> dict:
     p.add_argument("--collection", required=True)
     p.add_argument("--mode", choices=["query", "search", "vsearch"],
                    default="query")
+    p.add_argument("--rerank", action="store_true",
+                   help="opt in to QMD LLM reranking (still bounded by 15s deadline)")
     p.add_argument("--limit", type=int, default=5)
     ns = p.parse_args(args)
     try:
@@ -1179,10 +1181,22 @@ def cmd_qmd_search(args: list[str], ctx: dict) -> dict:
     # fallback so a QMD timeout can still return honest degraded results.
     fallback_reserve = min(1.0, max(0.01, deadline * 0.2))
     qmd_timeout = min(deadline, max(0.01, deadline - fallback_reserve))
+    use_rerank = bool(ns.mode == "query" and ns.rerank)
+    subargs = [
+        ns.mode, ns.query, "-c", ns.collection, "--json",
+        "-n", str(max(1, min(ns.limit, 20))),
+    ]
+    # QMD 2.9.0 query defaults to an LLM expansion/rerank pass that regularly
+    # exceeds the CKRS query deadline on CPU-only hosts. The default path uses
+    # QMD hybrid retrieval (BM25 + vector RRF) without LLM reranking so it can
+    # complete inside the <=15s deadline. Callers may opt in to the reranker
+    # explicitly with --rerank; the same hard deadline and explicit fallback
+    # remain in force.
+    if ns.mode == "query" and not use_rerank:
+        subargs.append("--no-rerank")
     try:
         proc, _qp, version = _run_qmd(
-            ns, [ns.mode, ns.query, "-c", ns.collection, "--json",
-                 "-n", str(max(1, min(ns.limit, 20)))],
+            ns, subargs,
             timeout=qmd_timeout)
     except subprocess.TimeoutExpired:
         return _qmd_lexical_fallback(ns, deadline, started, None)
@@ -1262,8 +1276,18 @@ def cmd_qmd_search(args: list[str], ctx: dict) -> dict:
         "authorization_basis": (
             "caller-requested collection prefix scope only; not a server ACL"
         ),
-        "retrieval_mode": ns.mode,
-        "hybrid_reranked": ns.mode == "query",
+        "retrieval_mode": (
+            "query_rrf_no_rerank"
+            if ns.mode == "query" and not use_rerank
+            else ns.mode
+        ),
+        "hybrid_retrieval": ns.mode == "query",
+        "hybrid_reranked": use_rerank,
+        "rerank_requested": use_rerank,
+        "rerank_mode": (
+            "llm" if use_rerank
+            else ("rrf_only" if ns.mode == "query" else "not_applicable")
+        ),
         "results": scoped,
         "stderr_diagnostics": proc.stderr.strip()[-1200:],
         "stdout_sha256": sha256_bytes(proc.stdout.encode()),

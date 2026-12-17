@@ -3,7 +3,8 @@
 The r5 delta adds the thin evidence/intake/evaluation contract commands
 (`operator-fed-intake`, `evidence-r5-verify`, `research-eval-check`,
 `budget-track-check`), keeps U1 GET-only/no-credential/30 s/256 KiB limits,
-and enforces a 15 s QMD query deadline with explicit lexical `FALLBACK`.
+and enforces a 15 s QMD query deadline with a default fast hybrid-RRF query
+(`--no-rerank`), opt-in `--rerank`, and explicit lexical `FALLBACK`.
 
 `ckrs` is the single private Codex plugin for the Composable Knowledge & Research Stack.
 It contains three own Skills (`research`, `knowledge-search`,

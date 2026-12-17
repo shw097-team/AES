@@ -34,7 +34,7 @@
 
 - **GIVEN** 已採納需求、固定測試資料與適用宿主／授權。
 - **WHEN** 實際呼叫對應 CKRS 入口或工程接縫。
-- **THEN** 兩 Plugins 同時啟用，一次委派 RCA、一次主要方法、結果交接；同工具不同任務可再查；獨立工程正常結束。
+- **THEN** 兩 Plugins 同時啟用，一次委派 RCA、一次主要方法、結果交接；同工具不同任務可再查；獨立工程正常結束；若相應 live-scope receipt 未設定，本地 contract smoke 仍須真跑並明示 EXPLICIT_CAPABILITY_SCOPE_LIMITED（不得宣該能力已驗或 G05–G08），有 receipt 時始依嚴格規則驗證。
 
 #### Scenario: CKRS-25-N — 負向／邊界行為
 

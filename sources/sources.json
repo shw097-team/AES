@@ -1,11 +1,11 @@
 {
   "mission_id": "CKRS-NATIVE-CONSTRUCTION",
-  "revision": "2026.12.17-ckrs-6",
-  "base_ref": "04a02a9e62cb3bdc2524cfe421c8457456f18ef8aeed8c001f19029cc6d05b06",
-  "target_ref": "5e70a3c7c528f818aa9cdf74fd8e048f5c0ce08ab7c69627c07b8ef51e47eda6",
+  "revision": "2026.12.17-ckrs-7",
+  "base_ref": "6c85d6d0a84642dcd47069ab55c5246ad5b2f0e99afb56c0d9d7a89e0227c090",
+  "target_ref": "9df64f4245c3cfb54c3c64e9ecf3bb2938a05248f09677a6666682ae0650175a",
   "product_target_ref": "product:shw097-team/CKRS@refs/heads/main (gate baseline f5299d79158a2bc33a3a8d603c86624d0378c081; current product checkout HEAD 8c32d7e00c4b3b87a69b7dc871f8e7df1dbe0196 v0.2.1; r5 construction baseline target v0.2.2 4199fbfa08798239558e86c3fbb408e0edd76b64 tree ba6f768ca53ba182c83fa3ac9cf5adf7f706a350 via controlled fast-forward before first r5 C01 work; not applied in AMBP-only r5; subject bound by target_ref)",
-  "acceptance_ref": "openspec:build-ckrs@2026.12.17-r6",
-  "scope_ref": "ckrs-ambp/2026.12.17-r6",
+  "acceptance_ref": "openspec:build-ckrs@2026.12.17-r7",
+  "scope_ref": "ckrs-ambp/2026.12.17-r7",
   "scope_state": "OPEN",
   "turns": [
     {
@@ -228,6 +228,15 @@
       "text": "〔Owner 2026-12-17 r6 修補指示〕先修正 GOAL 和 EXECPLAN；使用 CKRS 與 PA-ASES Blueprint Compiler 修正 AMBP；再使用 PA-ASES FDE Stack 進行正式修補，以 HARNESS+LOOP 直到完工結案。",
       "refs": [
         "本輪 Owner 訊息（2026-12-17 r6）"
+      ]
+    },
+    {
+      "id": "A6",
+      "speaker": "Assistant",
+      "role": "inferred",
+      "text": "〔2026-12-17 r6 RCA〕C10 行為集實跑顯示 12 個 live-scope 能力案例 仍以環境 receipt 缺失直接 FAIL，與 r6 REQ-27/28/31 所述 live-scope 僅能力條件化不一致；r7 原位修訂為有 receipt 嚴格驗真、無 receipt 真跑本地 contract 並明示 EXPLICIT_CAPABILITY_SCOPE_LIMITED，不宣能力或 G05–G08。",
+      "refs": [
+        "work/ckrs-ambp-repair-r6-2026.12.17/raw/c10-behavior.stdout.txt"
       ]
     }
   ],
@@ -1251,7 +1260,7 @@
       "id": "CKRS-01-P",
       "requirement_id": "REQ-CKRS-01",
       "kind": "POS",
-      "expected": "新乾淨 Codex session、PA-ASES disabled，真呼叫 CKRS 研究入口完成研究，安裝版本可讀回。",
+      "expected": "新乾淨 Codex session、PA-ASES disabled，真呼叫 CKRS 研究入口完成研究，安裝版本可讀回；若相應 live-scope receipt 未設定，本地 contract smoke 仍須真跑並明示 EXPLICIT_CAPABILITY_SCOPE_LIMITED（不得宣該能力已驗或 G05–G08），有 receipt 時始依嚴格規則驗證。",
       "task_ids": [
         "C01",
         "C09",
@@ -1275,7 +1284,7 @@
       "id": "CKRS-02-P",
       "requirement_id": "REQ-CKRS-02",
       "kind": "POS",
-      "expected": "透過實際宿主 loader 及工具調用紀錄完成研究；依賴清單有角色、版本、授權、接線及替代。",
+      "expected": "透過實際宿主 loader 及工具調用紀錄完成研究；依賴清單有角色、版本、授權、接線及替代；若相應 live-scope receipt 未設定，本地 contract smoke 仍須真跑並明示 EXPLICIT_CAPABILITY_SCOPE_LIMITED（不得宣該能力已驗或 G05–G08），有 receipt 時始依嚴格規則驗證。",
       "task_ids": [
         "C01",
         "C05",
@@ -1389,7 +1398,7 @@
       "id": "CKRS-07-P",
       "requirement_id": "REQ-CKRS-07",
       "kind": "POS",
-      "expected": "實際獨立兩資料集與已有 KB read-only search/retrieve，回 document/chunk/原始 locator。",
+      "expected": "實際獨立兩資料集與已有 KB read-only search/retrieve，回 document/chunk/原始 locator；若相應 live-scope receipt 未設定，本地 contract smoke 仍須真跑並明示 EXPLICIT_CAPABILITY_SCOPE_LIMITED（不得宣該能力已驗或 G05–G08），有 receipt 時始依嚴格規則驗證。",
       "task_ids": [
         "C04"
       ],
@@ -1409,7 +1418,7 @@
       "id": "CKRS-08-P",
       "requirement_id": "REQ-CKRS-08",
       "kind": "POS",
-      "expected": "fixture 多頁 PDF、掃描頁、表格、Office，命中正確資料並回原頁/儲存格，結構輸出可回查。",
+      "expected": "fixture 多頁 PDF、掃描頁、表格、Office，命中正確資料並回原頁/儲存格，結構輸出可回查；若相應 live-scope receipt 未設定，本地 contract smoke 仍須真跑並明示 EXPLICIT_CAPABILITY_SCOPE_LIMITED（不得宣該能力已驗或 G05–G08），有 receipt 時始依嚴格規則驗證。",
       "task_ids": [
         "C03"
       ],
@@ -1429,7 +1438,7 @@
       "id": "CKRS-09-P",
       "requirement_id": "REQ-CKRS-09",
       "kind": "POS",
-      "expected": "中文及英文同義查詢與精確術語 fixture，預先凍結 relevance set；原生及混合結果可定位，進階 KB 真 query；QMD 可用時 hybrid 結果附 source_locator，逾時則 15 秒 deadline 內標 FALLBACK 並回降級結果（首次 lazy doctor／索引時間另計）。",
+      "expected": "中文及英文同義查詢與精確術語 fixture，預先凍結 relevance set；原生及混合結果可定位，進階 KB 真 query；QMD 可用時 hybrid 結果附 source_locator，逾時則 15 秒 deadline 內標 FALLBACK 並回降級結果（首次 lazy doctor／索引時間另計）；若相應 live-scope receipt 未設定，本地 contract smoke 仍須真跑並明示 EXPLICIT_CAPABILITY_SCOPE_LIMITED（不得宣該能力已驗或 G05–G08），有 receipt 時始依嚴格規則驗證。",
       "task_ids": [
         "C03",
         "C04"
@@ -1561,7 +1570,7 @@
       "id": "CKRS-15-P",
       "requirement_id": "REQ-CKRS-15",
       "kind": "POS",
-      "expected": "至少各一次真 SOURCE_FAMILY_SPLIT/HYPOTHESIS_SPLIT/INDEPENDENT_EXPERIMENT_SPLIT；max_lanes 受 budget 限制、canonical_parallel_writers=0，worker read-only 且結果由 Main 合併。",
+      "expected": "至少各一次真 SOURCE_FAMILY_SPLIT/HYPOTHESIS_SPLIT/INDEPENDENT_EXPERIMENT_SPLIT；max_lanes 受 budget 限制、canonical_parallel_writers=0，worker read-only 且結果由 Main 合併；若相應 live-scope receipt 未設定，本地 contract smoke 仍須真跑並明示 EXPLICIT_CAPABILITY_SCOPE_LIMITED（不得宣該能力已驗或 G05–G08），有 receipt 時始依嚴格規則驗證。",
       "task_ids": [
         "C05",
         "C09"
@@ -1583,7 +1592,7 @@
       "id": "CKRS-16-P",
       "requirement_id": "REQ-CKRS-16",
       "kind": "POS",
-      "expected": "RLM 真遞迴子呼叫（非分塊）留下 recursive trace、sandbox 邊界與 token cap；每個子問題可回父問題與來源。",
+      "expected": "RLM 真遞迴子呼叫（非分塊）留下 recursive trace、sandbox 邊界與 token cap；每個子問題可回父問題與來源；若相應 live-scope receipt 未設定，本地 contract smoke 仍須真跑並明示 EXPLICIT_CAPABILITY_SCOPE_LIMITED（不得宣該能力已驗或 G05–G08），有 receipt 時始依嚴格規則驗證。",
       "task_ids": [
         "C05"
       ],
@@ -1603,7 +1612,7 @@
       "id": "CKRS-17-P",
       "requirement_id": "REQ-CKRS-17",
       "kind": "POS",
-      "expected": "長程任務實際中斷/重啟，真背景觀測、原生狀態/已完成工件讀回，續跑不重送；取消可停止；全流程非互動、狀態可機讀。",
+      "expected": "長程任務實際中斷/重啟，真背景觀測、原生狀態/已完成工件讀回，續跑不重送；取消可停止；全流程非互動、狀態可機讀；若相應 live-scope receipt 未設定，本地 contract smoke 仍須真跑並明示 EXPLICIT_CAPABILITY_SCOPE_LIMITED（不得宣該能力已驗或 G05–G08），有 receipt 時始依嚴格規則驗證。",
       "task_ids": [
         "C05",
         "C10"
@@ -1625,7 +1634,7 @@
       "id": "CKRS-18-P",
       "requirement_id": "REQ-CKRS-18",
       "kind": "POS",
-      "expected": "真選定 research use cases：深研、近時指定日期、論文、API 版本、Repo Issue/PR/Release，真調用已准上游並有成果；tooling.candidates.tsv／pins.json 逐列具名並含替代欄。",
+      "expected": "真選定 research use cases：深研、近時指定日期、論文、API 版本、Repo Issue/PR/Release，真調用已准上游並有成果；tooling.candidates.tsv／pins.json 逐列具名並含替代欄；若相應 live-scope receipt 未設定，本地 contract smoke 仍須真跑並明示 EXPLICIT_CAPABILITY_SCOPE_LIMITED（不得宣該能力已驗或 G05–G08），有 receipt 時始依嚴格規則驗證。",
       "task_ids": [
         "C05",
         "C06"
@@ -1789,7 +1798,7 @@
       "id": "CKRS-25-P",
       "requirement_id": "REQ-CKRS-25",
       "kind": "POS",
-      "expected": "兩 Plugins 同時啟用，一次委派 RCA、一次主要方法、結果交接；同工具不同任務可再查；獨立工程正常結束。",
+      "expected": "兩 Plugins 同時啟用，一次委派 RCA、一次主要方法、結果交接；同工具不同任務可再查；獨立工程正常結束；若相應 live-scope receipt 未設定，本地 contract smoke 仍須真跑並明示 EXPLICIT_CAPABILITY_SCOPE_LIMITED（不得宣該能力已驗或 G05–G08），有 receipt 時始依嚴格規則驗證。",
       "task_ids": [
         "C05",
         "C09",
@@ -1813,7 +1822,7 @@
       "id": "CKRS-26-P",
       "requirement_id": "REQ-CKRS-26",
       "kind": "POS",
-      "expected": "實際 Loader install/list/new session/Skill invocation/uninstall 全通過，逐檔 digest 同件，clean rebuild 與正確 product version。",
+      "expected": "實際 Loader install/list/new session/Skill invocation/uninstall 全通過，逐檔 digest 同件，clean rebuild 與正確 product version；若相應 live-scope receipt 未設定，本地 contract smoke 仍須真跑並明示 EXPLICIT_CAPABILITY_SCOPE_LIMITED（不得宣該能力已驗或 G05–G08），有 receipt 時始依嚴格規則驗證。",
       "task_ids": [
         "C01",
         "C10"
@@ -1879,7 +1888,7 @@
       "id": "CKRS-29-P",
       "requirement_id": "REQ-CKRS-29",
       "kind": "POS",
-      "expected": "至少三種代表性任務含跨文件、錯誤先驗及近期版本衝突；固定資源及新上下文，記真輸出及非自評核對；評估來源核真、claim coverage、廣度／深度、反證、錯誤自信、成本、人工介入與治理開銷（wall／token／receipt-ledger 數／逾時誤攔），並驗證 JIT 分層後品質不降、開銷下降；以可重跑凍結 baseline／rubric／oracle 與明列門檻執行。研究升級先完成 fresh 升級前 empirical baseline（native／current，可含 reference）並凍結含 baseline_digest、target_digest 與衍生 deficits 的 upgrade_target；候選另跑同 protocol 的 fresh native/current/upgrade 同題集，至少 48 tasks、S1–S4 四 strata、每 task×arm 2 repeats 全格完成，三臂版本／工具鏈與產出各自可讀回；UPGRADE_EFFECTIVE 僅於全部 gates 通過、correctness 非劣、critical_errors=0、traceability 達標、預先明列 required_improvements 全數達標、品質不降且所選成本軌合格時成立。成本軌依 REQ-24（standard 預設 ≤1x；high_allowance 執行前 opt-in），track_policy 優先於 legacy criteria.max_cost_ratio；target 的 required_improvements／deficits／min_gain 必須對應 baseline 與 evaluator 的原始可量測欄位，否則該 target 為 incomplete、不得作正式 UPGRADE_EFFECTIVE 判定或要求造數。formal raw_refs 為受限相對 path+SHA-256 且重算一致，material snapshot 對應已驗 raw_ref，主成本欄為正且未零填缺值；盲評隱去 mapping 並保留原始判斷／disagree，客觀 quote-in-range 僅輔助且不宣稱語意 entailment。",
+      "expected": "至少三種代表性任務含跨文件、錯誤先驗及近期版本衝突；固定資源及新上下文，記真輸出及非自評核對；評估來源核真、claim coverage、廣度／深度、反證、錯誤自信、成本、人工介入與治理開銷（wall／token／receipt-ledger 數／逾時誤攔），並驗證 JIT 分層後品質不降、開銷下降；以可重跑凍結 baseline／rubric／oracle 與明列門檻執行。研究升級先完成 fresh 升級前 empirical baseline（native／current，可含 reference）並凍結含 baseline_digest、target_digest 與衍生 deficits 的 upgrade_target；候選另跑同 protocol 的 fresh native/current/upgrade 同題集，至少 48 tasks、S1–S4 四 strata、每 task×arm 2 repeats 全格完成，三臂版本／工具鏈與產出各自可讀回；UPGRADE_EFFECTIVE 僅於全部 gates 通過、correctness 非劣、critical_errors=0、traceability 達標、預先明列 required_improvements 全數達標、品質不降且所選成本軌合格時成立。成本軌依 REQ-24（standard 預設 ≤1x；high_allowance 執行前 opt-in），track_policy 優先於 legacy criteria.max_cost_ratio；target 的 required_improvements／deficits／min_gain 必須對應 baseline 與 evaluator 的原始可量測欄位，否則該 target 為 incomplete、不得作正式 UPGRADE_EFFECTIVE 判定或要求造數。formal raw_refs 為受限相對 path+SHA-256 且重算一致，material snapshot 對應已驗 raw_ref，主成本欄為正且未零填缺值；盲評隱去 mapping 並保留原始判斷／disagree，客觀 quote-in-range 僅輔助且不宣稱語意 entailment；若相應 live-scope receipt 未設定，本地 contract smoke 仍須真跑並明示 EXPLICIT_CAPABILITY_SCOPE_LIMITED（不得宣該能力已驗或 G05–G08），有 receipt 時始依嚴格規則驗證。",
       "task_ids": [
         "C07",
         "C10"

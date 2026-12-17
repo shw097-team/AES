@@ -113,3 +113,15 @@ delivery results. Historical CKRS-AMBP records below remain history only.
 - `delivery/fresh_review_receipt.py` 驗證並封存獨立 fresh_subagent 的 behavior-set、逐案 review-data、transcript 與 host rollout；不代寫、不自簽。
 - C01–C09 施工就緒與 C10 獨立驗收分層；缺 `CKRS_REVIEW_RECEIPT` 回 `C10_HOLD_REVIEW_RECEIPT_MISSING`。
 - 本地產品測試：98 passed；不宣產品驗收、G05–G08 或正式 release。
+
+## r7 live-scope conditionalization
+
+- `delivery/ckrs_exact_set.py` now distinguishes live-scope receipts: with a
+  valid receipt it strictly validates real host/live evidence; without one it
+  still runs real local contract smoke and returns
+  `EXPLICIT_CAPABILITY_SCOPE_LIMITED`, with no capability PASS or G05-G08 claim.
+- `delivery/verify_c10.py` records `scope_limited_cases` and explicitly marks
+  capability claims excluded when live-scope receipts are absent.
+- r7 AMBP bundle `2026.12.17-ckrs-7` / `b7ba7ee63be5cf403916fef5940fdad97d9ae0ad788cf928a219ec2cbda21523` /
+  subject `9df64f4245c3cfb54c3c64e9ecf3bb2938a05248f09677a6666682ae0650175a`; Owner remains sole final authority and is not required
+  to hand-sign receipts.

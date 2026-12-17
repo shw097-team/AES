@@ -120,3 +120,9 @@ sources.json + OpenSpec + cases + dag
 | 閘門分層 | `construction-gate` 的 `READY` 只代表工程施工接縫已授權可用；C01–C09 施工就緒與 C10 獨立驗收分欄；C10 缺 fresh reviewer receipt 時回結構化 C10 HOLD，不把 C10 驗收待辦誤報為整體施工尚未就緒。 |
 | HARNESS+LOOP | 正式修補包含 RED→GREEN、原生測試、fresh-context 複審、RCA、回歸與可回滾交付；不自簽、不造假 rollout、不以 live-scope 全部收據嚇阻或轉嫁 Owner。 |
 | 分母 | 維持 32 REQ／64 scenario／64 case／C01–C10；原位修訂 REQ-CKRS-27/28/31/32 與 8 個案例 expected。 |
+
+### r7 live-scope 條件化正式修補裁決（2026-12-17）
+
+- r6 行為集實跑發現：12 個 live-scope 能力案例在 receipt 未設定時仍直接 FAIL，與 r6「live-scope 僅能力條件化、不列 C10 基本前置」不一致。
+- r7 原位修訂這 12 案 expected 為兩分支：有有效 receipt 時維持嚴格真能力驗證；無 receipt 時本地 contract smoke 仍真跑，回傳 `EXPLICIT_CAPABILITY_SCOPE_LIMITED`，不宣該能力已驗或 G05–G08，且不得 skip／echo／冒充 PASS 能力。
+- 維護 C10 基本 exact-set 可誠實結案，同時不降級真實 live 能力主張；維持 32 REQ／64 scenario／64 case／C01–C10。

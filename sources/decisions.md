@@ -18,3 +18,4 @@
 | DEC14 | Owner 2026-12-16 r4 指示 | 完整檢查修補（12 類審查）；單一自然人 Owner 為最終授權主體、Codex Main 僅 delegated operator；預授權修補版升格「主用＋可執行施工」；憑證上推 | NORMATIVE（r4） |
 | DEC15 | Owner 2026-12-17 r5 指示＋fresh V2／Web-Muse JIT+ 鑑定 | 最小原位修補五條需求（10/11/14/24/29）：納入 empirical baseline→target→candidate 評測與標準／高容許成本軌；operator-fed intake 與未驗來源品質宣告，不得升格 DIRECT／VERIFIED；同組織／mirror 不合計獨立來源；telemetry 自報與無錨點 ledger 降格揭露；JIT+ 絕對數字僅 profile 參考、不建第二 Runtime／ledger／authority、核心不可 waive。維持 32 REQ／64 scenario／64 case／C01–C10；r5 不實作 CKRS 產品。 | NORMATIVE（r5） |
 | DEC16 | N12/N13 | r6 修正：Owner 仍為唯一最終權威；fresh reviewer receipt 是可由 host-native fresh_subagent 自動化編排的獨立證據閘門，不是 Owner 手工簽收或第二 Owner；Maker 不代寫 reviewer 證據；exact-set 本地產生；live-scope 收據條件化；C01–C09 施工就緒與 C10 驗收 HOLD 分層。 | NORMATIVE（r6） |
+| DEC17 | A6/r6 RCA | live-scope receipt 缺失不得摧毀 C10 基本 contract 結案；有 receipt 嚴格驗真，無 receipt 真跑本地 contract 並明示 EXPLICIT_CAPABILITY_SCOPE_LIMITED，不得宣能力或 G05–G08；維持分母。 | NORMATIVE／CANDIDATE（r7） |

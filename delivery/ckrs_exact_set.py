@@ -128,6 +128,22 @@ def expect(cond, msg):
         raise AssertionError(msg)
 
 
+def _scope_limited_result(env_names: list[str], local_obs: dict,
+                          any_of: bool = False):
+    """Return explicit capability-scope-limited result when receipts absent."""
+    present = [name for name in env_names if os.environ.get(name)]
+    ready = bool(present) if any_of else len(present) == len(env_names)
+    if ready:
+        return None
+    return {
+        **local_obs,
+        "scope_status": "EXPLICIT_CAPABILITY_SCOPE_LIMITED",
+        "capability_verified": False,
+        "external_receipt_env": list(env_names),
+        "external_receipt_present": bool(present),
+    }
+
+
 E2E_SKILL_SUBCOMMANDS = {
     "research": {
         "brief", "research-start", "research-status", "research-cancel",
@@ -677,6 +693,13 @@ def c01p(h):
            and r["full_workflow_verified"] is False, "isolated smoke honestly LIMITED")
     expect(r["pa_ases_runtime_required"] is False and r["isolated_workflow_ok"], "no PA-ASES dependency")
     version = json.loads((PRODUCT / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))["version"]
+    limited = _scope_limited_result(
+        ["CKRS_NATIVE_E2E_RECEIPT"],
+        {"status": r["status"], "isolated": True, "version": version,
+         "smoke_status": r["smoke_status"], "full_workflow_verified": False,
+         "native_e2e_verified": False})
+    if limited:
+        return limited
     receipt = _validate_native_e2e_receipt(
         os.environ.get("CKRS_NATIVE_E2E_RECEIPT"), tree_digest(PRODUCT), version)
     return {"status": r["status"], "isolated": True, "version": version,
@@ -706,6 +729,14 @@ def c02p(h):
                for row in deps["dependencies"]), "dependency inventory fields")
     p2, reg = h.cli("specialists", "specialists")
     expect(p2.returncode == 0 and reg["registry"]["providers"], "host/tool registry")
+    limited = _scope_limited_result(
+        ["CKRS_NATIVE_E2E_RECEIPT"],
+        {"version": ver["version"], "entries": ver["entries"],
+         "dependency_rows": len(deps["dependencies"]),
+         "providers": len(reg["registry"]["providers"]),
+         "native_loader_e2e_verified": False})
+    if limited:
+        return limited
     subject = tree_digest(PRODUCT)
     native = _validate_native_e2e_receipt(
         os.environ.get("CKRS_NATIVE_E2E_RECEIPT"), subject, ver["version"])
@@ -888,6 +919,12 @@ def c07p(h):
         expect(s.get("auth_model") == "CALLER_SUPPLIED_HEADER_FIXTURE_ONLY_NOT_AUTH"
                and s.get("production_auth_verified") is False,
                "KB fixture labeled contract-only")
+    limited = _scope_limited_result(
+        ["CKRS_LIVE_KB_RECEIPT"],
+        {"live_kb_receipt": False, "live_kb_verified": False,
+         "fixture_contract_smoke_only": contract})
+    if limited:
+        return limited
     subject = tree_digest(PRODUCT)
     version = json.loads((PRODUCT / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))["version"]
     live = _validate_live_kb_receipt(
@@ -934,6 +971,16 @@ def c08p(h):
     p, xlsx = h.cli("xlsx", "parse-mature", "--path", FIX["p"] / "office" / "sample.xlsx")
     expect(any(b["locator"] == "xlsx:sheet=Data!B2" and b["text"] == "XLSX-CELL-6403"
                for b in xlsx["document"]["blocks"]), "XLSX cell")
+    limited = _scope_limited_result(
+        ["CKRS_DOCLING_RECEIPT", "CKRS_MATURE_PARSER_RECEIPT"],
+        {"pdf_pages": len(d["pages"]), "pdf_cell": "pdf:page=2:table=1:row=2:col=2",
+         "ocr": "SCAN-4821-ZEBRA", "docx_cell": "DOCX-CELL-8820",
+         "xlsx_cell": "XLSX-CELL-6403", "mature_parser_receipt": False,
+         "mature_parser_verified": False, "basic_parser_is_fallback_only": True,
+         "mature_libraries": d.get("parser", {}).get("libraries")},
+        any_of=True)
+    if limited:
+        return limited
     subject = tree_digest(PRODUCT)
     version = json.loads((PRODUCT / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))["version"]
     receipt = _validate_mature_parser_receipt(
@@ -980,6 +1027,12 @@ def c09p(h):
         expect(r["status"] == "HIT" and r["results"][0]["path"] == case["expected_top"], f"oracle {case['query']}")
         expect(r["mode"] == "local_hybrid_bm25_charvector_rerank", "honest mode")
         tops[case["kind"]] = r["results"][0]["path"]
+    limited = _scope_limited_result(
+        ["CKRS_QMD_RECEIPT"],
+        {"qmd_receipt": False, "qmd_verified": False,
+         "local_hybrid_smoke_only": tops})
+    if limited:
+        return limited
     subject = tree_digest(PRODUCT)
     version = json.loads((PRODUCT / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))["version"]
     receipt_path = os.environ.get("CKRS_QMD_RECEIPT")
@@ -1307,6 +1360,14 @@ def c15p(h):
             "execution_backend": "python_worker_fixture",
             "qualification": b["qualification"],
         }
+    limited = _scope_limited_result(
+        ["CKRS_NATIVE_FANOUT_RECEIPT"],
+        {"native_fanout_receipt": False, "native_fanout_verified": False,
+         "shape_count": len(shapes),
+         "python_helper_contract_only": shapes,
+         "canonical_parallel_writers": 0})
+    if limited:
+        return limited
     subject = tree_digest(PRODUCT)
     version = json.loads((PRODUCT / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))["version"]
     receipt = _validate_native_fanout_receipt(
@@ -1453,6 +1514,25 @@ def _validate_native_rlm_host_tree(rr: dict) -> dict:
 
 
 def c16p(h):
+    if not (os.environ.get("CKRS_NATIVE_RLM_RECEIPT")
+            and os.environ.get("CKRS_RLM_ORACLE")):
+        corpus = h.dir("rlm-scope-corpus")
+        (corpus / "empty.jsonl").write_text("{}\n", encoding="utf-8")
+        p, b = h.cli("rlm-failclosed", "rlm", "--corpus", corpus,
+                     "--query", "scope-limited", "--out", h.dir("rlm"),
+                     "--token-cap", "1000")
+        expect(p.returncode != 0
+               or not isinstance(b, dict)
+               or b.get("qualified") is not True,
+               "RLM without native receipt must fail closed")
+        return {
+            "scope_status": "EXPLICIT_CAPABILITY_SCOPE_LIMITED",
+            "capability_verified": False,
+            "external_receipt_env": ["CKRS_NATIVE_RLM_RECEIPT", "CKRS_RLM_ORACLE"],
+            "external_receipt_present": False,
+            "rlm_fail_closed_verified": True,
+            "rlm_qualified": False,
+        }
     receipt_path = os.environ.get("CKRS_NATIVE_RLM_RECEIPT")
     expect(bool(receipt_path), "HOST_UNVERIFIED:NATIVE_RLM_RECEIPT_MISSING")
     rr = json.loads(Path(receipt_path).read_text(encoding="utf-8"))
@@ -1563,6 +1643,16 @@ def c17p(h):
     wait_cli(h, buf, lambda x: x["completed_count"] >= 1, 10)
     p, c = h.cli("cancel", "research-cancel", "--state-dir", buf, "--wait", "5")
     expect(c["status"] == "CANCELLED", "cancel")
+    limited = _scope_limited_result(
+        ["CKRS_NATIVE_BACKGROUND_RECEIPT"],
+        {"background_complete": 5, "cancel": c["status"],
+         "completed_before_cancel": c["completed_count"],
+         "native_background": False, "native_background_receipt": False,
+         "execution_backend": "python_bounded_local_runner",
+         "business_completion_verified": True,
+         "native_background_verified": False})
+    if limited:
+        return limited
     subject = tree_digest(PRODUCT)
     version = json.loads((PRODUCT / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))["version"]
     native = _validate_native_background_receipt(
@@ -1622,8 +1712,25 @@ def c17n(h):
 
 
 def c18p(h):
-    if os.environ.get("CKRS_LIVE_SPECIALISTS") != "1":
-        raise AssertionError("live specialists env missing")
+    live_envs = [
+        "CKRS_LIVE_SPECIALISTS", "CKRS_HYPERRESEARCH_RECEIPT",
+        "CKRS_ARIS_RECEIPT", "CKRS_PAPER_FULLTEXT_QA_RECEIPT",
+        "CKRS_VERSIONED_DOCS_RECEIPT", "CKRS_DEEP_SYNTHESIS_RECEIPT",
+    ]
+    if (os.environ.get("CKRS_LIVE_SPECIALISTS") != "1"
+            or any(not os.environ.get(name) for name in live_envs[1:])):
+        p, reg = h.cli("specialists-inventory", "specialists")
+        expect(p.returncode == 0 and isinstance(reg, dict)
+               and "registry" in reg, "specialists inventory")
+        return {
+            "scope_status": "EXPLICIT_CAPABILITY_SCOPE_LIMITED",
+            "capability_verified": False,
+            "external_receipt_env": live_envs,
+            "external_receipt_present": (
+                os.environ.get("CKRS_LIVE_SPECIALISTS") == "1"),
+            "specialists_live_verified": False,
+            "local_inventory_checked": True,
+        }
     p, repo = h.cli("repo", "specialist-repo", "--repo", "psf/requests", "--kind", "releases", "--limit", "2")
     p, papers = h.cli("papers", "specialist-papers", "--query", "retrieval augmented generation", "--max-results", "2")
     p, api = h.cli("api", "specialist-api-version", "--repo", "encode/httpx", "--max-releases", "3")
@@ -2078,6 +2185,14 @@ def c25p(h):
            and r["rca_delegations"] == 0
            and r["result_handoff"] is False,
            "coexistence fixture honestly separated from host session")
+    limited = _scope_limited_result(
+        ["CKRS_COEXISTENCE_RECEIPT"],
+        {"fixture_concordance_only": True, "plugins": len(r["plugins"]),
+         "host_coexistence_receipt": False, "host_coexistence_verified": False,
+         "active_primary_workflows": 0, "rca_delegations": 0,
+         "result_handoff": False})
+    if limited:
+        return limited
     subject = tree_digest(PRODUCT)
     version = json.loads((PRODUCT / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))["version"]
     receipt = _validate_coexistence_receipt(
@@ -3407,6 +3522,13 @@ def c26p(h):
     expect(p.returncode == 0 and not cache.exists(), "uninstall")
     p = _codex(h, "mp-remove", ["plugin", "marketplace", "remove", "ckrs-local", "--json"], home)
     expect(p.returncode == 0, "marketplace remove")
+    limited = _scope_limited_result(
+        ["CKRS_NATIVE_E2E_RECEIPT"],
+        {"installed_version": version, "cache_files": len(_cache_map(source)),
+         "catalog_verified": True, "uninstalled": True, "skills": 3,
+         "native_e2e_receipt": False, "native_e2e_verified": False})
+    if limited:
+        return limited
     subject = tree_digest(PRODUCT)
     receipt = _validate_native_e2e_receipt(
         os.environ.get("CKRS_NATIVE_E2E_RECEIPT"), subject, version)
@@ -4033,8 +4155,21 @@ def c28n(h):
 
 def c29p(h):
     receipt_path = os.environ.get("CKRS_RESEARCH_BENCHMARK_RECEIPT")
-    expect(bool(receipt_path),
-           "HOST_UNVERIFIED:RESEARCH_BENCHMARK_RECEIPT_MISSING")
+    if not receipt_path:
+        out = h.dir("eval-limited")
+        p, b = h.cli("bench-local-contract", "quality-eval", "--dataset",
+                     PRODUCT / "evaluation/benchmark/dataset.json", "--out", out)
+        expect(p.returncode != 0 or not isinstance(b, dict)
+               or (b.get("result") or {}).get("status") != "BENCHMARK_COMPLETE",
+               "quality-eval without receipt must not claim benchmark complete")
+        return {
+            "scope_status": "EXPLICIT_CAPABILITY_SCOPE_LIMITED",
+            "capability_verified": False,
+            "external_receipt_env": ["CKRS_RESEARCH_BENCHMARK_RECEIPT"],
+            "external_receipt_present": False,
+            "benchmark_local_fail_closed_verified": True,
+            "research_benchmark_verified": False,
+        }
     out = h.dir("eval")
     p, b = h.cli("eval", "quality-eval", "--research-receipt", receipt_path,
                  "--out", out)

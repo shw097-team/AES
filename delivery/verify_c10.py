@@ -132,6 +132,15 @@ def main():
             "live_scope_receipts": "capability_scoped_only_not_all_c10_prerequisites",
             "owner_role": "sole final authority; Owner does not hand-sign",
         },
+        "scope_limited_cases": [
+            c.get("case_id") for c in cases
+            if isinstance(c.get("observed"), dict)
+            and c["observed"].get("scope_status")
+            == "EXPLICIT_CAPABILITY_SCOPE_LIMITED"
+        ],
+        "capability_claims_excluded": (
+            "live-scope receipts absent: no live capability or G05-G08 PASS is claimed"
+        ),
         "formal_release": "NOT_AUTHORIZED",
         "private_candidate": "VERIFIED_LOCAL",
     }

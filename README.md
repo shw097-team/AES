@@ -153,3 +153,15 @@ receipt are retained as history only; they are not reused as v0.2.1 acceptance.
 - C01–C09 construction readiness is separated from C10 independent verification; missing `CKRS_REVIEW_RECEIPT` reports `C10_HOLD_REVIEW_RECEIPT_MISSING`.
 - Exact-set 64 is generated locally by `delivery/ckrs_exact_set.py`; live-scope receipts are capability-scoped, not blanket C10 prerequisites.
 - Owner remains the sole final authority and is not required to hand-sign receipts.
+
+## r7 live-scope conditionalization
+
+- `delivery/ckrs_exact_set.py` now distinguishes live-scope receipts: with a
+  valid receipt it strictly validates real host/live evidence; without one it
+  still runs real local contract smoke and returns
+  `EXPLICIT_CAPABILITY_SCOPE_LIMITED`, with no capability PASS or G05-G08 claim.
+- `delivery/verify_c10.py` records `scope_limited_cases` and explicitly marks
+  capability claims excluded when live-scope receipts are absent.
+- r7 AMBP bundle `2026.12.17-ckrs-7` / `b7ba7ee63be5cf403916fef5940fdad97d9ae0ad788cf928a219ec2cbda21523` /
+  subject `9df64f4245c3cfb54c3c64e9ecf3bb2938a05248f09677a6666682ae0650175a`; Owner remains sole final authority and is not required
+  to hand-sign receipts.

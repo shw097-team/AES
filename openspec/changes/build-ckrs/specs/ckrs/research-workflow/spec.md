@@ -34,7 +34,7 @@
 
 - **GIVEN** 已採納需求、固定測試資料與適用宿主／授權。
 - **WHEN** 實際呼叫對應 CKRS 入口或工程接縫。
-- **THEN** 至少各一次真 SOURCE_FAMILY_SPLIT/HYPOTHESIS_SPLIT/INDEPENDENT_EXPERIMENT_SPLIT；max_lanes 受 budget 限制、canonical_parallel_writers=0，worker read-only 且結果由 Main 合併。
+- **THEN** 至少各一次真 SOURCE_FAMILY_SPLIT/HYPOTHESIS_SPLIT/INDEPENDENT_EXPERIMENT_SPLIT；max_lanes 受 budget 限制、canonical_parallel_writers=0，worker read-only 且結果由 Main 合併；若相應 live-scope receipt 未設定，本地 contract smoke 仍須真跑並明示 EXPLICIT_CAPABILITY_SCOPE_LIMITED（不得宣該能力已驗或 G05–G08），有 receipt 時始依嚴格規則驗證。
 
 #### Scenario: CKRS-15-N — 負向／邊界行為
 
@@ -52,7 +52,7 @@
 
 - **GIVEN** 已採納需求、固定測試資料與適用宿主／授權。
 - **WHEN** 實際呼叫對應 CKRS 入口或工程接縫。
-- **THEN** RLM 真遞迴子呼叫（非分塊）留下 recursive trace、sandbox 邊界與 token cap；每個子問題可回父問題與來源。
+- **THEN** RLM 真遞迴子呼叫（非分塊）留下 recursive trace、sandbox 邊界與 token cap；每個子問題可回父問題與來源；若相應 live-scope receipt 未設定，本地 contract smoke 仍須真跑並明示 EXPLICIT_CAPABILITY_SCOPE_LIMITED（不得宣該能力已驗或 G05–G08），有 receipt 時始依嚴格規則驗證。
 
 #### Scenario: CKRS-16-N — 負向／邊界行為
 
@@ -70,7 +70,7 @@
 
 - **GIVEN** 已採納需求、固定測試資料與適用宿主／授權。
 - **WHEN** 實際呼叫對應 CKRS 入口或工程接縫。
-- **THEN** 長程任務實際中斷/重啟，真背景觀測、原生狀態/已完成工件讀回，續跑不重送；取消可停止；全流程非互動、狀態可機讀。
+- **THEN** 長程任務實際中斷/重啟，真背景觀測、原生狀態/已完成工件讀回，續跑不重送；取消可停止；全流程非互動、狀態可機讀；若相應 live-scope receipt 未設定，本地 contract smoke 仍須真跑並明示 EXPLICIT_CAPABILITY_SCOPE_LIMITED（不得宣該能力已驗或 G05–G08），有 receipt 時始依嚴格規則驗證。
 
 #### Scenario: CKRS-17-N — 負向／邊界行為
 
@@ -88,7 +88,7 @@
 
 - **GIVEN** 已採納需求、固定測試資料與適用宿主／授權。
 - **WHEN** 實際呼叫對應 CKRS 入口或工程接縫。
-- **THEN** 真選定 research use cases：深研、近時指定日期、論文、API 版本、Repo Issue/PR/Release，真調用已准上游並有成果；tooling.candidates.tsv／pins.json 逐列具名並含替代欄。
+- **THEN** 真選定 research use cases：深研、近時指定日期、論文、API 版本、Repo Issue/PR/Release，真調用已准上游並有成果；tooling.candidates.tsv／pins.json 逐列具名並含替代欄；若相應 live-scope receipt 未設定，本地 contract smoke 仍須真跑並明示 EXPLICIT_CAPABILITY_SCOPE_LIMITED（不得宣該能力已驗或 G05–G08），有 receipt 時始依嚴格規則驗證。
 
 #### Scenario: CKRS-18-N — 負向／邊界行為
 
@@ -106,7 +106,7 @@
 
 - **GIVEN** 已採納需求、固定測試資料與適用宿主／授權。
 - **WHEN** 實際呼叫對應 CKRS 入口或工程接縫。
-- **THEN** 至少三種代表性任務含跨文件、錯誤先驗及近期版本衝突；固定資源及新上下文，記真輸出及非自評核對；評估來源核真、claim coverage、廣度／深度、反證、錯誤自信、成本、人工介入與治理開銷（wall／token／receipt-ledger 數／逾時誤攔），並驗證 JIT 分層後品質不降、開銷下降；以可重跑凍結 baseline／rubric／oracle 與明列門檻執行。研究升級先完成 fresh 升級前 empirical baseline（native／current，可含 reference）並凍結含 baseline_digest、target_digest 與衍生 deficits 的 upgrade_target；候選另跑同 protocol 的 fresh native/current/upgrade 同題集，至少 48 tasks、S1–S4 四 strata、每 task×arm 2 repeats 全格完成，三臂版本／工具鏈與產出各自可讀回；UPGRADE_EFFECTIVE 僅於全部 gates 通過、correctness 非劣、critical_errors=0、traceability 達標、預先明列 required_improvements 全數達標、品質不降且所選成本軌合格時成立。成本軌依 REQ-24（standard 預設 ≤1x；high_allowance 執行前 opt-in），track_policy 優先於 legacy criteria.max_cost_ratio；target 的 required_improvements／deficits／min_gain 必須對應 baseline 與 evaluator 的原始可量測欄位，否則該 target 為 incomplete、不得作正式 UPGRADE_EFFECTIVE 判定或要求造數。formal raw_refs 為受限相對 path+SHA-256 且重算一致，material snapshot 對應已驗 raw_ref，主成本欄為正且未零填缺值；盲評隱去 mapping 並保留原始判斷／disagree，客觀 quote-in-range 僅輔助且不宣稱語意 entailment。
+- **THEN** 至少三種代表性任務含跨文件、錯誤先驗及近期版本衝突；固定資源及新上下文，記真輸出及非自評核對；評估來源核真、claim coverage、廣度／深度、反證、錯誤自信、成本、人工介入與治理開銷（wall／token／receipt-ledger 數／逾時誤攔），並驗證 JIT 分層後品質不降、開銷下降；以可重跑凍結 baseline／rubric／oracle 與明列門檻執行。研究升級先完成 fresh 升級前 empirical baseline（native／current，可含 reference）並凍結含 baseline_digest、target_digest 與衍生 deficits 的 upgrade_target；候選另跑同 protocol 的 fresh native/current/upgrade 同題集，至少 48 tasks、S1–S4 四 strata、每 task×arm 2 repeats 全格完成，三臂版本／工具鏈與產出各自可讀回；UPGRADE_EFFECTIVE 僅於全部 gates 通過、correctness 非劣、critical_errors=0、traceability 達標、預先明列 required_improvements 全數達標、品質不降且所選成本軌合格時成立。成本軌依 REQ-24（standard 預設 ≤1x；high_allowance 執行前 opt-in），track_policy 優先於 legacy criteria.max_cost_ratio；target 的 required_improvements／deficits／min_gain 必須對應 baseline 與 evaluator 的原始可量測欄位，否則該 target 為 incomplete、不得作正式 UPGRADE_EFFECTIVE 判定或要求造數。formal raw_refs 為受限相對 path+SHA-256 且重算一致，material snapshot 對應已驗 raw_ref，主成本欄為正且未零填缺值；盲評隱去 mapping 並保留原始判斷／disagree，客觀 quote-in-range 僅輔助且不宣稱語意 entailment；若相應 live-scope receipt 未設定，本地 contract smoke 仍須真跑並明示 EXPLICIT_CAPABILITY_SCOPE_LIMITED（不得宣該能力已驗或 G05–G08），有 receipt 時始依嚴格規則驗證。
 
 #### Scenario: CKRS-29-N — 負向／邊界行為
 

@@ -16,7 +16,7 @@ CKRS 產品獨立性、原生宿主復用、官方私人封裝與工程可施工
 
 - **GIVEN** 已採納需求、固定測試資料與適用宿主／授權。
 - **WHEN** 實際呼叫對應 CKRS 入口或工程接縫。
-- **THEN** 新乾淨 Codex session、PA-ASES disabled，真呼叫 CKRS 研究入口完成研究，安裝版本可讀回。
+- **THEN** 新乾淨 Codex session、PA-ASES disabled，真呼叫 CKRS 研究入口完成研究，安裝版本可讀回；若相應 live-scope receipt 未設定，本地 contract smoke 仍須真跑並明示 EXPLICIT_CAPABILITY_SCOPE_LIMITED（不得宣該能力已驗或 G05–G08），有 receipt 時始依嚴格規則驗證。
 
 #### Scenario: CKRS-01-N — 負向／邊界行為
 
@@ -34,7 +34,7 @@ CKRS 產品獨立性、原生宿主復用、官方私人封裝與工程可施工
 
 - **GIVEN** 已採納需求、固定測試資料與適用宿主／授權。
 - **WHEN** 實際呼叫對應 CKRS 入口或工程接縫。
-- **THEN** 透過實際宿主 loader 及工具調用紀錄完成研究；依賴清單有角色、版本、授權、接線及替代。
+- **THEN** 透過實際宿主 loader 及工具調用紀錄完成研究；依賴清單有角色、版本、授權、接線及替代；若相應 live-scope receipt 未設定，本地 contract smoke 仍須真跑並明示 EXPLICIT_CAPABILITY_SCOPE_LIMITED（不得宣該能力已驗或 G05–G08），有 receipt 時始依嚴格規則驗證。
 
 #### Scenario: CKRS-02-N — 負向／邊界行為
 
@@ -52,7 +52,7 @@ CKRS 產品獨立性、原生宿主復用、官方私人封裝與工程可施工
 
 - **GIVEN** 已採納需求、固定測試資料與適用宿主／授權。
 - **WHEN** 實際呼叫對應 CKRS 入口或工程接縫。
-- **THEN** 實際 Loader install/list/new session/Skill invocation/uninstall 全通過，逐檔 digest 同件，clean rebuild 與正確 product version。
+- **THEN** 實際 Loader install/list/new session/Skill invocation/uninstall 全通過，逐檔 digest 同件，clean rebuild 與正確 product version；若相應 live-scope receipt 未設定，本地 contract smoke 仍須真跑並明示 EXPLICIT_CAPABILITY_SCOPE_LIMITED（不得宣該能力已驗或 G05–G08），有 receipt 時始依嚴格規則驗證。
 
 #### Scenario: CKRS-26-N — 負向／邊界行為
 

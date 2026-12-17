@@ -70,7 +70,7 @@
 
 - **GIVEN** 已採納需求、固定測試資料與適用宿主／授權。
 - **WHEN** 實際呼叫對應 CKRS 入口或工程接縫。
-- **THEN** 實際獨立兩資料集與已有 KB read-only search/retrieve，回 document/chunk/原始 locator。
+- **THEN** 實際獨立兩資料集與已有 KB read-only search/retrieve，回 document/chunk/原始 locator；若相應 live-scope receipt 未設定，本地 contract smoke 仍須真跑並明示 EXPLICIT_CAPABILITY_SCOPE_LIMITED（不得宣該能力已驗或 G05–G08），有 receipt 時始依嚴格規則驗證。
 
 #### Scenario: CKRS-07-N — 負向／邊界行為
 
@@ -88,7 +88,7 @@
 
 - **GIVEN** 已採納需求、固定測試資料與適用宿主／授權。
 - **WHEN** 實際呼叫對應 CKRS 入口或工程接縫。
-- **THEN** fixture 多頁 PDF、掃描頁、表格、Office，命中正確資料並回原頁/儲存格，結構輸出可回查。
+- **THEN** fixture 多頁 PDF、掃描頁、表格、Office，命中正確資料並回原頁/儲存格，結構輸出可回查；若相應 live-scope receipt 未設定，本地 contract smoke 仍須真跑並明示 EXPLICIT_CAPABILITY_SCOPE_LIMITED（不得宣該能力已驗或 G05–G08），有 receipt 時始依嚴格規則驗證。
 
 #### Scenario: CKRS-08-N — 負向／邊界行為
 
@@ -106,7 +106,7 @@
 
 - **GIVEN** 已採納需求、固定測試資料與適用宿主／授權。
 - **WHEN** 實際呼叫對應 CKRS 入口或工程接縫。
-- **THEN** 中文及英文同義查詢與精確術語 fixture，預先凍結 relevance set；原生及混合結果可定位，進階 KB 真 query；QMD 可用時 hybrid 結果附 source_locator，逾時則 15 秒 deadline 內標 FALLBACK 並回降級結果（首次 lazy doctor／索引時間另計）。
+- **THEN** 中文及英文同義查詢與精確術語 fixture，預先凍結 relevance set；原生及混合結果可定位，進階 KB 真 query；QMD 可用時 hybrid 結果附 source_locator，逾時則 15 秒 deadline 內標 FALLBACK 並回降級結果（首次 lazy doctor／索引時間另計）；若相應 live-scope receipt 未設定，本地 contract smoke 仍須真跑並明示 EXPLICIT_CAPABILITY_SCOPE_LIMITED（不得宣該能力已驗或 G05–G08），有 receipt 時始依嚴格規則驗證。
 
 #### Scenario: CKRS-09-N — 負向／邊界行為
 

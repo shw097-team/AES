@@ -1525,6 +1525,8 @@ def c16p(h):
                or not isinstance(b, dict)
                or b.get("qualified") is not True,
                "RLM without native receipt must fail closed")
+        p2, _ = h.cli("scope-limited-status", "version")
+        expect(p2.returncode == 0, "CLI status after scope-limited RLM check")
         return {
             "scope_status": "EXPLICIT_CAPABILITY_SCOPE_LIMITED",
             "capability_verified": False,

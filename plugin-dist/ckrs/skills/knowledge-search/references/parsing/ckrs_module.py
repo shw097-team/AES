@@ -999,6 +999,35 @@ def _qmd_load_section_manifest(work_dir: Path,
     return data
 
 
+def _hidden_popen_kwargs() -> dict:
+    """Keep every QMD helper process windowless on Windows."""
+    if os.name != "nt":
+        return {}
+    flags = int(getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000))
+    si = subprocess.STARTUPINFO()
+    si.dwFlags |= int(getattr(subprocess, "STARTF_USESHOWWINDOW", 1))
+    si.wShowWindow = 0
+    return {"creationflags": flags, "startupinfo": si}
+
+
+def _terminate_tree_async(pid: int, child) -> None:
+    """Request process-tree termination without waiting on inherited handles."""
+    if os.name == "nt":
+        try:
+            subprocess.Popen(
+                ["taskkill", "/F", "/T", "/PID", str(pid)],
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL, close_fds=True,
+                **_hidden_popen_kwargs())
+            return
+        except OSError:
+            pass
+    try:
+        child.kill()
+    except OSError:
+        pass
+
+
 def _run_qmd(ns, subargs: list[str], timeout: float = 180.0):
     cmd_prefix, qp, version = _qmd_runtime()
     wd = _qmd_workdir(ns)
@@ -1015,10 +1044,31 @@ def _run_qmd(ns, subargs: list[str], timeout: float = 180.0):
         ca = Path(ns.cache_dir).resolve()
         ca.mkdir(parents=True, exist_ok=True)
         env["XDG_CACHE_HOME"] = str(ca)
-    proc = subprocess.run(
-        [*cmd_prefix, *subargs], cwd=str(wd), env=env, capture_output=True,
-        text=True, encoding="utf-8", errors="replace", timeout=timeout,
-        check=False)
+    argv = [*cmd_prefix, *subargs]
+    # Redirect stdout/stderr to temporary files instead of pipes.  On timeout
+    # a .cmd wrapper or grandchild can inherit pipe handles indefinitely; file
+    # handles cannot block wait() and do not require communicate() on cleanup.
+    with tempfile.TemporaryFile(mode="w+b") as out_f, \
+            tempfile.TemporaryFile(mode="w+b") as err_f:
+        child = subprocess.Popen(
+            argv, cwd=str(wd), env=env, stdin=subprocess.DEVNULL,
+            stdout=out_f, stderr=err_f, close_fds=True,
+            **_hidden_popen_kwargs())
+        timed_out = False
+        try:
+            returncode = child.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            timed_out = True
+            returncode = 124
+            _terminate_tree_async(child.pid, child)
+        if timed_out:
+            out, err = "", ""
+        else:
+            out_f.seek(0)
+            err_f.seek(0)
+            out = out_f.read().decode("utf-8", errors="replace")
+            err = err_f.read().decode("utf-8", errors="replace")
+        proc = subprocess.CompletedProcess(argv, returncode, out, err)
     if getattr(ns, "out", None):
         ns.out.mkdir(parents=True, exist_ok=True)
         write_json_atomic(ns.out / "qmd-raw.json", {
@@ -1026,6 +1076,9 @@ def _run_qmd(ns, subargs: list[str], timeout: float = 180.0):
             "exit": proc.returncode, "stdout": proc.stdout,
             "stderr": proc.stderr,
         })
+    if timed_out:
+        raise subprocess.TimeoutExpired(argv, timeout, output=proc.stdout,
+                                        stderr=proc.stderr)
     return proc, qp, version
 
 
@@ -1124,8 +1177,8 @@ def cmd_qmd_search(args: list[str], ctx: dict) -> dict:
     started = time.monotonic()
     # Reserve a small bounded slice of the 15s query deadline for the lexical
     # fallback so a QMD timeout can still return honest degraded results.
-    fallback_reserve = min(1.0, max(0.05, deadline * 0.2))
-    qmd_timeout = max(0.05, deadline - fallback_reserve)
+    fallback_reserve = min(1.0, max(0.01, deadline * 0.2))
+    qmd_timeout = max(0.01, deadline - fallback_reserve)
     try:
         proc, _qp, version = _run_qmd(
             ns, [ns.mode, ns.query, "-c", ns.collection, "--json",
@@ -1198,6 +1251,7 @@ def cmd_qmd_search(args: list[str], ctx: dict) -> dict:
     if leaked:
         raise CliError("QMD_ACL_SCOPE_LEAK",
                        f"QMD 回傳非授權 collection：{leaked[:3]}", 3)
+    elapsed = round(time.monotonic() - started, 4)
     return {
         "schema_version": SCHEMA_VERSION, "kind": "QMDHybridSearchResult",
         "ok": True, "engine": "qmd", "qmd_version": version,
@@ -1215,8 +1269,8 @@ def cmd_qmd_search(args: list[str], ctx: dict) -> dict:
         "stdout_sha256": sha256_bytes(proc.stdout.encode()),
         "stderr_sha256": sha256_bytes(proc.stderr.encode()),
         "deadline_seconds": deadline,
-        "query_elapsed_seconds": round(time.monotonic() - started, 4),
-        "within_deadline": (time.monotonic() - started) <= deadline + 0.05,
+        "query_elapsed_seconds": elapsed,
+        "within_deadline": elapsed <= deadline,
     }
 
 
@@ -1316,7 +1370,7 @@ def _qmd_lexical_fallback(ns, deadline: float, started: float, version) -> dict:
             break
     elapsed = round(time.monotonic() - started, 4)
     status = "FALLBACK" if results else "FALLBACK_NO_MATCH"
-    if timed_out_scan and elapsed > deadline + 0.05:
+    if timed_out_scan:
         status = "PARTIAL_FALLBACK"
     return {
         "schema_version": SCHEMA_VERSION, "kind": "QMDHybridSearchResult",
@@ -1330,7 +1384,7 @@ def _qmd_lexical_fallback(ns, deadline: float, started: float, version) -> dict:
         "retrieval_mode": "lexical_fallback", "hybrid_reranked": False,
         "not_hybrid_pass": True, "deadline_seconds": deadline,
         "query_elapsed_seconds": elapsed,
-        "within_deadline": elapsed <= deadline + 0.05,
+        "within_deadline": elapsed <= deadline,
         "acl_scope_filter_verified": True,
         "authorization_basis": "bounded lexical fallback within authorized work-dir collection only",
         "results": results,

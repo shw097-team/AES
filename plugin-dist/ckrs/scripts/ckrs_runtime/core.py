@@ -9,11 +9,12 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import math
 import os
 import re
 import stat
 import tempfile
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 
@@ -84,6 +85,33 @@ class CliError(Exception):
 
 def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+def ttl_to_seconds(ttl: str) -> float:
+    """Parse a bounded ISO-8601 duration such as PT1H/PT30M/P1D."""
+    if not isinstance(ttl, str) or not ttl.strip():
+        raise CliError("BUDGET_EXTENSION_INVALID", "ttl 必須為 ISO-8601 duration")
+    match = re.fullmatch(
+        r"P(?:(\d+(?:\.\d+)?)D)?"
+        r"(?:T(?:(\d+(?:\.\d+)?)H)?(?:(\d+(?:\.\d+)?)M)?(?:(\d+(?:\.\d+)?)S)?)?",
+        ttl.strip().upper())
+    if not match or not any(match.groups()):
+        raise CliError("BUDGET_EXTENSION_INVALID", f"ttl 無效：{ttl}")
+    if "T" in ttl.strip().upper() and not any(match.groups()[1:]):
+        raise CliError("BUDGET_EXTENSION_INVALID", "ttl 的 T 後需有時間分量")
+    days, hours, minutes, seconds = (
+        float(x) if x is not None else 0.0 for x in match.groups())
+    total = days * 86400 + hours * 3600 + minutes * 60 + seconds
+    if not math.isfinite(total) or total <= 0:
+        raise CliError("BUDGET_EXTENSION_INVALID", "ttl 必須大於 0 且有限")
+    return total
+
+
+def _parse_utc_timestamp(ts: str) -> datetime:
+    value = datetime.fromisoformat(str(ts).replace("Z", "+00:00"))
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
 
 
 def canonical_bytes(obj) -> bytes:
@@ -283,7 +311,9 @@ class BudgetLedger:
         return self.readback()
 
     def approve_extension(self, category: str, approved_by: str,
-                          scope_ref: str, ttl: str) -> dict:
+                          scope_ref: str, ttl: str, *,
+                          approval_provenance: str = "",
+                          approval_ref: str = "") -> dict:
         """Record a bounded JIT extension approval for a soft-limit pause."""
         if category not in BUDGET_KEYS:
             raise CliError("BUDGET_INVALID", f"未知 budget 類別：{category}")
@@ -291,17 +321,35 @@ class BudgetLedger:
                    for x in (approved_by, scope_ref, ttl)):
             raise CliError("BUDGET_EXTENSION_INVALID",
                            "extension 需 approved_by/scope_ref/ttl")
+        if approval_provenance != "OWNER_APPROVAL":
+            raise CliError(
+                "BUDGET_EXTENSION_INVALID",
+                "extension 需 approval_provenance=OWNER_APPROVAL", 3)
+        if not isinstance(approval_ref, str) or not approval_ref.strip():
+            raise CliError(
+                "BUDGET_EXTENSION_INVALID",
+                "extension 需 approval_ref 指向 Owner 核准來源", 3)
+        ttl_seconds = ttl_to_seconds(ttl)
+        approved_at = datetime.now(timezone.utc)
+        expires_at = approved_at + timedelta(seconds=ttl_seconds)
         self.ensure()
         assert self.data is not None
         self.data.setdefault("extension_approved", {})[category] = {
-            "approved_by": approved_by, "scope_ref": scope_ref, "ttl": ttl,
-            "at": utc_now(),
+            "category": category,
+            "approved_by": approved_by.strip(),
+            "approval_provenance": "OWNER_APPROVAL",
+            "approval_ref": approval_ref.strip(),
+            "scope_ref": scope_ref.strip(), "ttl": ttl.strip(),
+            "ttl_seconds": ttl_seconds,
+            "at": approved_at.isoformat(),
+            "expires_at": expires_at.isoformat(),
         }
         self.data["updated_at"] = utc_now()
         write_json_atomic(self.path, self.data)
         return self.readback()
 
-    def charge(self, category: str, amount: float, reason: str = "") -> dict:
+    def charge(self, category: str, amount: float, reason: str = "",
+               scope_ref: str = "") -> dict:
         if category not in BUDGET_KEYS:
             raise CliError("BUDGET_INVALID", f"未知 budget 類別：{category}")
         if isinstance(amount, bool) or not isinstance(amount, (int, float)) or amount < 0:
@@ -316,7 +364,8 @@ class BudgetLedger:
                 {"ledger": self.readback()})
         cat = data["categories"][category]
         new_used = cat["used"] + amount
-        at = utc_now()
+        at_dt = datetime.now(timezone.utc)
+        at = at_dt.isoformat()
         hard_limit = cat.get("hard_limit", cat["limit"])
         soft_limit = cat.get("soft_limit", hard_limit)
         if new_used > hard_limit:
@@ -331,8 +380,27 @@ class BudgetLedger:
                 "BUDGET_EXHAUSTED",
                 f"{category} 逾硬上限：{cat['used']}+{amount} > {hard_limit}", 3,
                 {"ledger": self.readback()})
-        if new_used > soft_limit and not data.get(
-                "extension_approved", {}).get(category):
+        extension = data.get("extension_approved", {}).get(category)
+        extension_errors: list[str] = []
+        extension_ok = False
+        if isinstance(extension, dict):
+            if extension.get("approval_provenance") != "OWNER_APPROVAL" \
+                    or not str(extension.get("approval_ref") or "").strip():
+                extension_errors.append("APPROVAL_PROVENANCE_INVALID")
+            if extension.get("category") not in (None, category):
+                extension_errors.append("EXTENSION_CATEGORY_MISMATCH")
+            try:
+                if _parse_utc_timestamp(extension.get("expires_at") or "") <= at_dt:
+                    extension_errors.append("EXTENSION_EXPIRED")
+            except (TypeError, ValueError):
+                extension_errors.append("EXTENSION_EXPIRY_INVALID")
+            if (not isinstance(scope_ref, str) or not scope_ref.strip()
+                    or scope_ref.strip() != extension.get("scope_ref")):
+                extension_errors.append("EXTENSION_SCOPE_MISMATCH")
+            extension_ok = not extension_errors
+        elif extension is not None:
+            extension_errors.append("EXTENSION_INVALID")
+        if new_used > soft_limit and not extension_ok:
             cat["state"] = "PAUSED_SOFT_LIMIT_REQUEST_EXTENSION"
             data["extension_request"] = {
                 "at": at, "category": category, "amount": amount,
@@ -340,6 +408,8 @@ class BudgetLedger:
                 "hard_limit": hard_limit, "reason": reason,
                 "code": "BUDGET_SOFT_LIMIT_PAUSED",
                 "requested_action": "REQUEST_JIT_EXTENSION_OR_DEGRADE",
+                "extension_approval_valid": extension_ok,
+                "extension_validation_errors": sorted(set(extension_errors)),
             }
             data["updated_at"] = at
             write_json_atomic(self.path, data)
@@ -352,6 +422,8 @@ class BudgetLedger:
                         else "AVAILABLE")
         data["last_charge"] = {
             "at": at, "category": category, "amount": amount, "reason": reason,
+            "scope_ref": scope_ref.strip() if isinstance(scope_ref, str) else "",
+            "extension_used": bool(new_used > soft_limit and extension_ok),
         }
         data["updated_at"] = at
         write_json_atomic(self.path, data)

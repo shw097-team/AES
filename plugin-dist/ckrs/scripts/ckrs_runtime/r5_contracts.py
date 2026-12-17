@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import re
 import stat
@@ -55,6 +56,15 @@ def digest_obj(obj) -> str:
 
 def _lower(value) -> str:
     return str(value or "").strip().lower()
+
+
+def _int_or_zero(value) -> int:
+    if isinstance(value, bool) or value is None:
+        return 0
+    try:
+        return int(value)
+    except (TypeError, ValueError, OverflowError):
+        return 0
 
 
 def canonical_url(url: str) -> str:
@@ -157,22 +167,13 @@ def _direct_receipt_valid(receipt, src: dict, raw_root: Path | None = None) -> b
         return False
     # The receipt must bind an actual captured raw file under the caller's
     # explicit raw root; the raw file's bytes must hash to content_sha256.
-    if raw_root is None:
+    target = _safe_raw_file(raw_root, raw_ref)
+    if target is None:
         return False
     try:
-        root_res = Path(raw_root).resolve(strict=True)
-        if not root_res.is_dir():
-            return False
-        if any(_is_reparse_on_path(Path(raw_root) / p)
-               for p in Path(raw_ref).parts):
-            return False
-        target = (Path(raw_root) / raw_ref).resolve(strict=True)
-        target.relative_to(root_res)
-        if not target.is_file():
-            return False
         if sha256_bytes(target.read_bytes()) != content_sha:
             return False
-    except (OSError, ValueError):
+    except OSError:
         return False
     src_urls = {
         str(src.get("url") or ""), str(src.get("final_url") or ""),
@@ -219,6 +220,54 @@ def _is_reparse_on_path(path: Path) -> bool:
         return False
     attrs = getattr(st, "st_file_attributes", 0)
     return stat.S_ISLNK(st.st_mode) or bool(attrs & 0x400)
+
+
+def _has_reparse_chain(path: Path) -> bool:
+    """Reject symlink/junction reparse points at the path or any ancestor."""
+    cur = Path(os.path.abspath(path))
+    while True:
+        try:
+            st = os.lstat(cur)
+        except FileNotFoundError:
+            pass
+        except OSError:
+            return True
+        else:
+            attrs = getattr(st, "st_file_attributes", 0)
+            if stat.S_ISLNK(st.st_mode) or bool(attrs & 0x400):
+                return True
+        if cur.parent == cur:
+            return False
+        cur = cur.parent
+
+
+def _safe_raw_file(raw_root: Path | None, rel: str) -> Path | None:
+    """Resolve a confined raw ref only when neither root nor ref reparse."""
+    if raw_root is None:
+        return None
+    rel_text = str(rel or "")
+    if (not rel_text or rel_text.startswith(("/", "\\"))
+            or ":" in rel_text or ".." in Path(rel_text).parts):
+        return None
+    try:
+        root_abs = Path(os.path.abspath(raw_root))
+        if _has_reparse_chain(root_abs):
+            return None
+        root_res = root_abs.resolve(strict=True)
+        if not root_res.is_dir():
+            return None
+        cur = root_res
+        for part in Path(rel_text).parts:
+            cur = cur / part
+            if _is_reparse_on_path(cur):
+                return None
+        full = cur.resolve(strict=True)
+        full.relative_to(root_res)
+        if not full.is_file():
+            return None
+        return full
+    except (OSError, ValueError):
+        return None
 
 
 def normalize_source(src: dict, raw_root: Path | None = None) -> tuple[dict, list[str]]:
@@ -303,6 +352,44 @@ def build_source_ledger(sources: list[dict], raw_root: Path | None = None) -> di
         n, r = normalize_source(s, raw_root)
         normalized.append(n)
         reasons.extend(r)
+    # A direct receipt and its raw capture are single-use bindings.  Reusing
+    # any receipt identity, receipt digest, raw path or raw capture digest for
+    # multiple sources never gives two independent upstreams.
+    seen_bindings: dict[tuple[str, str], str] = {}
+    for src in normalized:
+        if (src.get("acquisition_class") != "DIRECT_U1_GET"
+                or src.get("origin_verified") is not True):
+            continue
+        receipt = src.get("direct_transport_receipt")
+        if not isinstance(receipt, dict):
+            continue
+        tokens = {
+            "receipt_id": str(receipt.get("receipt_id") or ""),
+            "receipt_sha256": str(receipt.get("receipt_sha256") or ""),
+            "raw_ref": str(receipt.get("raw_ref") or ""),
+            "raw_sha256": str(receipt.get("raw_sha256") or "").lower(),
+        }
+        reused = False
+        duplicate_fields: list[str] = []
+        for field, value in tokens.items():
+            if not value:
+                continue
+            key = (field, value)
+            if key in seen_bindings:
+                reused = True
+                duplicate_fields.append(field)
+                reasons.append(f"REUSED_DIRECT_RECEIPT_RAW:{field}")
+        # A reused binding cannot claim a fresh upstream identity.  The first
+        # compliant source keeps its claim; later duplicates are excluded.
+        if reused:
+            src["reused_binding"] = True
+            src["reused_binding_fields"] = sorted(set(duplicate_fields))
+            src["origin_verified"] = False
+            src["counts_as_independent"] = False
+            src["evidence_class"] = "DIRECT_REUSED_BINDING_UNVERIFIED"
+        for field, value in tokens.items():
+            if value:
+                seen_bindings.setdefault((field, value), src["source_id"])
     by_id = {s["source_id"]: s for s in normalized}
     # Resolve mirror/derivative/duplicate-version to one upstream group.
     upstream: dict[str, str] = {}
@@ -332,10 +419,16 @@ def build_source_ledger(sources: list[dict], raw_root: Path | None = None) -> di
             return (str(x.get("retrieved_at") or ""),
                     str(x.get("version") or ""), x.get("source_id") or "")
         ordered = sorted(items, key=version_key)
-        for old in ordered[:-1]:
-            old["superseded"] = True
-            old["counts_as_independent"] = False
-        ordered[-1]["superseded"] = False
+        # Prefer a non-reused binding when deduplicating same-URL versions so
+        # a rejected duplicate cannot shadow the legitimate source capture.
+        preferred = [x for x in ordered if not x.get("reused_binding")]
+        winner = (preferred or ordered)[-1]
+        for item in ordered:
+            if item is winner:
+                item["superseded"] = False
+            else:
+                item["superseded"] = True
+                item["counts_as_independent"] = False
     counts: dict[str, int] = {}
     for src in normalized:
         counts[src["evidence_class"]] = counts.get(src["evidence_class"], 0) + 1
@@ -609,7 +702,8 @@ def evaluate_budget_track(usage: dict, mode: str = "standard",
     missing = []
     for key in ("mean", "p90", "max"):
         value = usage.get(key)
-        if isinstance(value, bool) or not isinstance(value, (int, float)):
+        if (isinstance(value, bool) or not isinstance(value, (int, float))
+                or not math.isfinite(float(value)) or float(value) < 0):
             missing.append(key)
     if missing:
         return {
@@ -678,13 +772,16 @@ def _check_raw_refs(refs, raw_root: Path | None) -> list[str]:
             errors.append(f"RAW_REF_PATH_OR_SHA_INVALID:{rel}")
             continue
         if raw_root is not None:
-            full = (raw_root / rel).resolve()
-            try:
-                full.relative_to(raw_root.resolve())
-            except ValueError:
+            full = _safe_raw_file(raw_root, rel)
+            if full is None:
                 errors.append(f"RAW_REF_ESCAPE:{rel}")
                 continue
-            if not full.is_file() or sha256_bytes(full.read_bytes()) != digest:
+            try:
+                actual = sha256_bytes(full.read_bytes())
+            except OSError:
+                errors.append(f"RAW_REF_DIGEST_MISMATCH:{rel}")
+                continue
+            if actual != digest:
                 errors.append(f"RAW_REF_DIGEST_MISMATCH:{rel}")
     return errors
 
@@ -695,10 +792,24 @@ def validate_research_evaluation(case: dict, raw_root: Path | None = None) -> di
         return {"kind": "R5ResearchEvaluation", "status": "HOLD_INCOMPLETE",
                 "reasons": ["CASE_NOT_OBJECT"]}
     reasons: list[str] = []
-    baseline = case.get("baseline") or {}
-    target = case.get("target") or {}
-    protocol = case.get("protocol") or {}
-    observations = case.get("observations") or {}
+    raw_sections = {
+        "baseline": case.get("baseline"),
+        "target": case.get("target"),
+        "protocol": case.get("protocol"),
+        "observations": case.get("observations"),
+    }
+    sections: dict[str, dict] = {}
+    for name, raw in raw_sections.items():
+        if isinstance(raw, dict):
+            sections[name] = raw
+        else:
+            sections[name] = {}
+            if raw is not None:
+                reasons.append(f"SCHEMA_OBJECT_INVALID:{name}")
+    baseline = sections["baseline"]
+    target = sections["target"]
+    protocol = sections["protocol"]
+    observations = sections["observations"]
     # 1) Baseline before upgrade target with frozen digests.
     if not isinstance(baseline, dict) or not baseline.get("frozen") is True:
         reasons.append("BASELINE_NOT_FROZEN")
@@ -721,7 +832,10 @@ def validate_research_evaluation(case: dict, raw_root: Path | None = None) -> di
             or not re.fullmatch(r"[0-9a-f]{64}", str(target.get("target_digest"))) \
             or target.get("target_digest") != target_integrity:
         reasons.append("TARGET_DIGEST_MISMATCH")
-    metrics = case.get("evaluator_metrics") or []
+    raw_metrics = case.get("evaluator_metrics")
+    if raw_metrics is not None and not isinstance(raw_metrics, list):
+        reasons.append("EVALUATOR_METRICS_INVALID")
+    metrics = raw_metrics if isinstance(raw_metrics, list) else []
     metric_names = {str(m) for m in metrics}
     reqs = target.get("required_improvements") or []
     if not isinstance(reqs, list) or not reqs:
@@ -736,9 +850,12 @@ def validate_research_evaluation(case: dict, raw_root: Path | None = None) -> di
                 reasons.append(f"REQUIRED_IMPROVEMENT_NOT_MEASURABLE:{metric}")
             if item.get("min_gain") is None or isinstance(item.get("min_gain"), bool):
                 reasons.append(f"REQUIRED_IMPROVEMENT_MIN_GAIN_MISSING:{metric}")
+            elif not isinstance(item.get("min_gain"), (int, float)) \
+                    or not math.isfinite(float(item.get("min_gain"))):
+                reasons.append(f"REQUIRED_IMPROVEMENT_MIN_GAIN_INVALID:{metric}")
     # 2) Matrix formal dimensions.
-    arms = protocol.get("arms") or []
-    arm_set = set(arms) if isinstance(arms, list) else set()
+    arms = protocol.get("arms") if isinstance(protocol.get("arms"), list) else []
+    arm_set = {a for a in arms if isinstance(a, str)}
     if arm_set != {"native", "current", "upgrade"}:
         reasons.append("THREE_ARMS_REQUIRED")
     if protocol.get("same_task_set") is not True:
@@ -752,15 +869,33 @@ def validate_research_evaluation(case: dict, raw_root: Path | None = None) -> di
         reasons.append("VERSION_BINDING_MISSING")
     elif upgrade_version == current_version:
         reasons.append("UPGRADE_VERSION_NOT_DISTINCT")
-    tasks = int(protocol.get("tasks") or 0)
-    strata = set(protocol.get("strata") or [])
-    repeats = int(protocol.get("repeats") or 0)
-    matrix = observations.get("matrix") or {}
+    tasks = _int_or_zero(protocol.get("tasks"))
+    if (protocol.get("tasks") is not None
+            and (isinstance(protocol.get("tasks"), bool)
+                 or not isinstance(protocol.get("tasks"), (int, float)))):
+        reasons.append("PROTOCOL_FIELD_INVALID:tasks")
+    raw_strata = protocol.get("strata")
+    if (raw_strata is not None and not isinstance(raw_strata, list)):
+        reasons.append("PROTOCOL_FIELD_INVALID:strata")
+    strata = ({s for s in raw_strata if isinstance(s, str)}
+              if isinstance(raw_strata, list) else set())
+    repeats = _int_or_zero(protocol.get("repeats"))
+    if (protocol.get("repeats") is not None
+            and (isinstance(protocol.get("repeats"), bool)
+                 or not isinstance(protocol.get("repeats"), (int, float)))):
+        reasons.append("PROTOCOL_FIELD_INVALID:repeats")
+    if (observations.get("matrix") is not None
+            and not isinstance(observations.get("matrix"), dict)):
+        reasons.append("MATRIX_INVALID")
+    matrix = (observations.get("matrix")
+              if isinstance(observations.get("matrix"), dict) else {})
+    cells_expected = _int_or_zero(matrix.get("cells_expected"))
+    cells_executed = _int_or_zero(matrix.get("cells_executed"))
     formal = (tasks >= 48 and strata == {"S1", "S2", "S3", "S4"}
               and repeats >= 2
               and matrix.get("cells_complete") is True
-              and int(matrix.get("cells_expected") or 0) == tasks * 3 * repeats
-              and int(matrix.get("cells_executed") or 0) == int(matrix.get("cells_expected") or -1))
+              and cells_expected == tasks * 3 * repeats
+              and cells_executed == cells_expected)
     fixture_or_limited = bool(case.get("fixture") or case.get("test_env_only")
                               or protocol.get("fixture")
                               or tasks < 48 or repeats < 2
@@ -771,7 +906,8 @@ def validate_research_evaluation(case: dict, raw_root: Path | None = None) -> di
     # 3) Raw provenance, telemetry, cost no-zero-fill.
     raw_errors = _check_raw_refs(observations.get("raw_refs"), raw_root)
     reasons.extend(raw_errors)
-    telemetry = observations.get("telemetry") or {}
+    telemetry = (observations.get("telemetry")
+                 if isinstance(observations.get("telemetry"), dict) else {})
     if telemetry.get("provenance") != "HOST_TELEMETRY" \
             or telemetry.get("self_reported") is True:
         reasons.append("HOST_TELEMETRY_REQUIRED_OR_SELF_REPORTED")
@@ -782,11 +918,14 @@ def validate_research_evaluation(case: dict, raw_root: Path | None = None) -> di
     for k in ("native_mean_cost", "current_mean_cost", "upgrade_mean_cost"):
         v = cost.get(k)
         if (v is None or isinstance(v, bool)
-                or not isinstance(v, (int, float)) or float(v) <= 0):
+                or not isinstance(v, (int, float))
+                or not math.isfinite(float(v)) or float(v) <= 0):
             reasons.append(f"COST_FIELD_MISSING_OR_NONPOSITIVE:{k}")
     for k in ("wall_seconds", "tokens", "usd", "searches", "opens"):
         v = cost.get(k)
         if v is None or isinstance(v, bool) or not isinstance(v, (int, float)):
+            reasons.append(f"COST_FIELD_MISSING_OR_NONPOSITIVE:{k}")
+        elif not math.isfinite(float(v)):
             reasons.append(f"COST_FIELD_MISSING_OR_NONPOSITIVE:{k}")
         elif k in ("wall_seconds", "tokens", "usd") and float(v) <= 0:
             reasons.append(f"COST_FIELD_MISSING_OR_NONPOSITIVE:{k}")
@@ -799,24 +938,28 @@ def validate_research_evaluation(case: dict, raw_root: Path | None = None) -> di
         v = usage.get(k)
         if isinstance(v, bool) or not isinstance(v, (int, float)):
             reasons.append(f"COST_RATIO_FIELD_MISSING_OR_INVALID:{k}")
+        elif not math.isfinite(float(v)):
+            reasons.append(f"COST_RATIO_FIELD_MISSING_OR_INVALID:{k}")
         elif float(v) <= 0:
             reasons.append(f"COST_RATIO_FIELD_NONPOSITIVE:{k}")
     # Material snapshots must bind a verified raw_ref (and its SHA-256).
     if not fixture_or_limited:
         verified_refs: dict[str, str] = {}
-        for ref in observations.get("raw_refs") or []:
+        raw_refs_list = observations.get("raw_refs")
+        for ref in raw_refs_list if isinstance(raw_refs_list, list) else []:
             if not isinstance(ref, dict):
                 continue
             rel = str(ref.get("path") or ref.get("relpath") or "")
             dg = str(ref.get("sha256") or "")
             if raw_root is not None:
-                full = (Path(raw_root) / rel).resolve()
-                try:
-                    full.relative_to(Path(raw_root).resolve())
-                except ValueError:
+                full = _safe_raw_file(raw_root, rel)
+                if full is None:
                     continue
-                if full.is_file() and sha256_bytes(full.read_bytes()) == dg:
-                    verified_refs[rel] = dg
+                try:
+                    if sha256_bytes(full.read_bytes()) == dg:
+                        verified_refs[rel] = dg
+                except OSError:
+                    continue
         snaps = observations.get("material_snapshots")
         if not isinstance(snaps, list) or not snaps:
             reasons.append("MATERIAL_SNAPSHOT_MISSING")
@@ -832,12 +975,27 @@ def validate_research_evaluation(case: dict, raw_root: Path | None = None) -> di
                     reasons.append("MATERIAL_SNAPSHOT_HASH_MISMATCH")
     # 4) Quality and track selection: track_policy precedence over legacy.
     track_policy = target.get("track_policy") or "standard"
-    if track_policy not in TRACK_POLICY_KEYS:
+    if not isinstance(track_policy, str) or track_policy not in TRACK_POLICY_KEYS:
         reasons.append("TRACK_POLICY_INVALID")
         selected_track = None
     else:
         selected_track = track_policy
-    legacy_ratio = (target.get("criteria") or {}).get("max_cost_ratio")
+    criteria = target.get("criteria")
+    if criteria is None:
+        criteria = {}
+    elif not isinstance(criteria, dict):
+        reasons.append("TARGET_CRITERIA_INVALID")
+        criteria = {}
+    legacy_ratio = criteria.get("max_cost_ratio")
+    if (legacy_ratio is not None
+            and (isinstance(legacy_ratio, bool)
+                 or not isinstance(legacy_ratio, (int, float))
+                 or not math.isfinite(float(legacy_ratio)))):
+        reasons.append("TARGET_CRITERIA_MAX_COST_RATIO_INVALID")
+        legacy_ratio = None
+    budget_policy = case.get("budget_policy")
+    if not isinstance(budget_policy, dict):
+        budget_policy = {}
     track_result = (
         evaluate_budget_track(
             {k: (usage.get(k) if isinstance(usage.get(k), (int, float))
@@ -845,24 +1003,28 @@ def validate_research_evaluation(case: dict, raw_root: Path | None = None) -> di
              for k in ("mean", "p90", "max")},
             mode=selected_track,
             opt_in=bool(case.get("high_allowance_opt_in")),
-            policy=case.get("budget_policy") or {})
+            policy=budget_policy)
         if selected_track is not None else
         {"status": "HOLD", "reasons": ["TRACK_POLICY_INVALID"]})
     if track_result.get("status") != "PASS":
-        if selected_track == "standard" and legacy_ratio is not None and float(legacy_ratio) > 1.0:
+        if (selected_track == "standard" and legacy_ratio is not None
+                and float(legacy_ratio) > 1.0):
             reasons.append("LEGACY_MAX_COST_RATIO_MAY_NOT_OVERRIDE_TRACK_POLICY")
         reasons.extend(track_result.get("reasons") or [])
     # 5) Quality/success conditions and blind judging.
-    quality = observations.get("quality") or {}
+    quality = (observations.get("quality")
+               if isinstance(observations.get("quality"), dict) else {})
     if quality.get("quality_not_degraded") is not True:
         reasons.append("QUALITY_DEGRADED_OR_UNKNOWN")
     if quality.get("correctness_non_inferior") is not True:
         reasons.append("CORRECTNESS_INFERIOR")
-    if int(quality.get("critical_errors") or 0) != 0:
+    if _int_or_zero(quality.get("critical_errors")) != 0:
         reasons.append("CRITICAL_ERRORS_NONZERO")
     if quality.get("traceability_ok") is not True:
         reasons.append("TRACEABILITY_GATE_FAILED")
-    req_results = observations.get("required_improvement_results") or {}
+    req_results = (observations.get("required_improvement_results")
+                   if isinstance(observations.get("required_improvement_results"), dict)
+                   else {})
     for item in reqs if isinstance(reqs, list) else []:
         if not isinstance(item, dict):
             continue
@@ -879,7 +1041,19 @@ def validate_research_evaluation(case: dict, raw_root: Path | None = None) -> di
     if observations.get("quote_in_range_as_entailment") is True:
         reasons.append("QUOTE_IN_RANGE_IS_NOT_ENTAILMENT")
     reasons = sorted(set(reasons))
-    if fixture_or_limited or case.get("test_env_only"):
+    schema_invalid = any(
+        r == "SCHEMA_OBJECT_INVALID:baseline"
+        or r == "SCHEMA_OBJECT_INVALID:target"
+        or r == "SCHEMA_OBJECT_INVALID:protocol"
+        or r == "SCHEMA_OBJECT_INVALID:observations"
+        or r.startswith(("EVALUATOR_METRICS_INVALID", "PROTOCOL_FIELD_INVALID",
+                         "MATRIX_INVALID", "TARGET_CRITERIA"))
+        for r in reasons)
+    if schema_invalid and not any(
+            r in reasons for r in ("BASELINE_DIGEST_MISMATCH",
+                                   "TARGET_DIGEST_MISMATCH")):
+        status = "HOLD_INCOMPLETE"
+    elif fixture_or_limited or case.get("test_env_only"):
         tampered = any(
             r in reasons for r in ("BASELINE_DIGEST_MISMATCH", "TARGET_DIGEST_MISMATCH",
                                    "UPGRADE_ARM_NOT_INDEPENDENT", "ARMS_NOT_SAME_TASK_SET"))

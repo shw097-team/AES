@@ -1853,6 +1853,22 @@ def cmd_authority_check(args: list[str], ctx: dict) -> dict:
     }
 
 
+def _embedded_raw_root(input_path: Path, value) -> Path | None:
+    """Allow only a relative embedded raw_root confined under the input dir."""
+    if not isinstance(value, str) or not value.strip():
+        return None
+    rel = Path(value.strip())
+    if rel.is_absolute() or rel.drive or ".." in rel.parts:
+        return None
+    try:
+        base = input_path.resolve().parent
+        candidate = (base / rel).resolve(strict=False)
+        candidate.relative_to(base)
+        return candidate
+    except (OSError, ValueError):
+        return None
+
+
 def cmd_evidence_r5_verify(args: list[str], ctx: dict) -> dict:
     """r5 four-axis evidence verification with four-way source isolation."""
     del ctx
@@ -1863,8 +1879,8 @@ def cmd_evidence_r5_verify(args: list[str], ctx: dict) -> dict:
     ns = p.parse_args(args)
     case = _load_json(ns.input)
     raw_root = ns.raw_root
-    if raw_root is None and isinstance(case.get("raw_root"), str):
-        raw_root = (ns.input.parent / case["raw_root"]).resolve()
+    if raw_root is None:
+        raw_root = _embedded_raw_root(ns.input, case.get("raw_root"))
     result = r5.verify_evidence_case(case, raw_root=raw_root)
     ns.out.mkdir(parents=True, exist_ok=True)
     write_json_atomic(ns.out / "r5-evidence-result.json", result)
@@ -1881,8 +1897,8 @@ def cmd_research_eval_check(args: list[str], ctx: dict) -> dict:
     ns = p.parse_args(args)
     case = _load_json(ns.input)
     raw_root = ns.raw_root
-    if raw_root is None and isinstance(case.get("raw_root"), str):
-        raw_root = (ns.input.parent / case["raw_root"]).resolve()
+    if raw_root is None:
+        raw_root = _embedded_raw_root(ns.input, case.get("raw_root"))
     result = r5.validate_research_evaluation(case, raw_root=raw_root)
     ns.out.mkdir(parents=True, exist_ok=True)
     write_json_atomic(ns.out / "research-eval-result.json", result)

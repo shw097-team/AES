@@ -406,6 +406,88 @@ def test_r5_p1_same_org_subdomains_and_forged_receipts_rejected(tmp_path):
     assert b3["result"]["claims"][0]["disposition"] != "VERIFIED"
     assert any("DIRECT_RECEIPT_REQUIRED" in r for r in b3["result"]["reasons"])
 
+    # A receipt/raw capture cannot be reused for a second source organization.
+    reuse = dict(d1)
+    reuse["source_id"] = "reuse1"
+    reuse["publisher"] = "alpha.example"
+    case4 = {"policy_version": "r5", "sources": [d1, reuse],
+             "claims": [{"claim_id": "c4", "text": "claim",
+                         "material": True, "jit_triggered": True,
+                         "support_refs": ["d1", "reuse1"]}]}
+    p4 = tmp_path / "reuse.json"
+    p4.write_text(json.dumps(case4), encoding="utf-8")
+    _, b4 = run_cli("evidence-r5-verify", "--input", str(p4),
+                    "--raw-root", str(tmp_path), "--out", str(tmp_path / "o4"))
+    assert b4["result"]["claims"][0]["disposition"] != "VERIFIED"
+    assert b4["result"]["claims"][0]["independent_support_count"] == 1
+    assert any("REUSED_DIRECT_RECEIPT_RAW" in r for r in b4["result"]["reasons"])
+
+    # Different receipt IDs/URLs and different raw paths still cannot reuse
+    # the same captured bytes to manufacture a second independent upstream.
+    shared = b"same captured body for two declared organizations"
+    shared_sha = sha(shared)
+    (tmp_path / "raw-src" / "shared-a.txt").write_bytes(shared)
+    (tmp_path / "raw-src" / "shared-b.txt").write_bytes(shared)
+
+    def shared_source(sid, org, quality, raw_ref):
+        url = f"https://{org}/shared/{sid}"
+        return {
+            "source_id": sid, "url": url, "publisher": org,
+            "content_sha256": shared_sha,
+            "source_quality": {"class": quality},
+            "acquisition_class": "DIRECT_U1_GET",
+            "direct_transport_receipt": direct_receipt(
+                org, shared_sha, url, raw_ref),
+            "locator": f"file:doc/{sid}.md:1",
+            "retrieved_at": "2026-12-17T02:00:00Z",
+        }
+
+    sa = shared_source("shared_a", "openid.net", "CURRENT_PRIMARY",
+                       "raw-src/shared-a.txt")
+    sb = shared_source("shared_b", "iana.org", "INDEPENDENT_MEASUREMENT",
+                       "raw-src/shared-b.txt")
+    case5 = {"policy_version": "r5", "sources": [sa, sb],
+             "claims": [{"claim_id": "c5", "text": "claim",
+                         "material": True, "jit_triggered": True,
+                         "support_refs": ["shared_a", "shared_b"]}]}
+    p5 = tmp_path / "reuse_raw_sha.json"
+    p5.write_text(json.dumps(case5), encoding="utf-8")
+    _, b5 = run_cli("evidence-r5-verify", "--input", str(p5),
+                    "--raw-root", str(tmp_path), "--out", str(tmp_path / "o5"))
+    assert b5["result"]["claims"][0]["disposition"] != "VERIFIED"
+    assert b5["result"]["claims"][0]["independent_support_count"] == 1
+    assert any("REUSED_DIRECT_RECEIPT_RAW:raw_sha256" in r
+               for r in b5["result"]["reasons"])
+
+
+def test_r5_embedded_raw_root_must_be_confined_relative(tmp_path):
+    d1 = source("d1", "openid.net", "CURRENT_PRIMARY", tmp_path)
+    d2 = source("d2", "iana.org", "INDEPENDENT_MEASUREMENT", tmp_path)
+    base_claim = {"claim_id": "c1", "text": "claim", "material": True,
+                  "jit_triggered": True, "support_refs": ["d1", "d2"]}
+    case = {"policy_version": "r5", "sources": [d1, d2],
+            "claims": [base_claim], "raw_root": "."}
+    rel = tmp_path / "relative.json"
+    rel.write_text(json.dumps(case), encoding="utf-8")
+    _, ok = run_cli("evidence-r5-verify", "--input", str(rel),
+                    "--out", str(tmp_path / "orel"))
+    assert ok["result"]["claims"][0]["disposition"] == "VERIFIED"
+
+    case_abs = dict(case, raw_root=str(tmp_path.resolve()))
+    ab = tmp_path / "absolute.json"
+    ab.write_text(json.dumps(case_abs), encoding="utf-8")
+    _, bad = run_cli("evidence-r5-verify", "--input", str(ab),
+                     "--out", str(tmp_path / "oabs"))
+    assert bad["result"]["claims"][0]["disposition"] != "VERIFIED"
+    assert bad["result"]["status"] == "HOLD"
+
+    case_escape = dict(case, raw_root="../outside")
+    esc = tmp_path / "escape.json"
+    esc.write_text(json.dumps(case_escape), encoding="utf-8")
+    _, bad2 = run_cli("evidence-r5-verify", "--input", str(esc),
+                      "--out", str(tmp_path / "oesc"))
+    assert bad2["result"]["claims"][0]["disposition"] != "VERIFIED"
+
 
 def test_r5_p1_cache_cannot_override_deferred_or_single_source(tmp_path):
     d1 = source("d1", "openid.net", "CURRENT_PRIMARY", tmp_path)
@@ -523,6 +605,85 @@ def test_r5_qmd_timeout_returns_explicit_fallback(tmp_path):
     assert body["not_hybrid_pass"] is True
     assert body["results"] and "NEEDLE-QMD-7319" in body["results"][0]["snippet"]
 
+    # A .cmd wrapper with a sleeping grandchild must also be tree-killed and
+    # return fallback promptly, not hang on inherited stdout/stderr pipes.
+    wrapper = tmp_path / "fake-qmd.cmd"
+    wrapper.write_text(
+        "@echo off\r\n"
+        f"\"{sys.executable}\" \"{fake}\" %*\r\n", encoding="ascii")
+    old_bin = os.environ.get("CKRS_QMD_BIN")
+    old_node = os.environ.get("CKRS_QMD_NODE")
+    old_deadline = os.environ.get("CKRS_QMD_QUERY_DEADLINE_SECONDS")
+    os.environ["CKRS_QMD_BIN"] = str(wrapper)
+    os.environ.pop("CKRS_QMD_NODE", None)
+    os.environ["CKRS_QMD_QUERY_DEADLINE_SECONDS"] = "0.6"
+    import time as _time
+    t0 = _time.monotonic()
+    try:
+        proc2, body2 = run_cli(
+            "qmd-search", "--work-dir", str(wd), "--collection", "col",
+            "--query", "NEEDLE-QMD-7319", "--mode", "query",
+            "--limit", "3", "--out", str(tmp_path / "qmd-out-cmd"))
+    finally:
+        if old_bin is None:
+            os.environ.pop("CKRS_QMD_BIN", None)
+        else:
+            os.environ["CKRS_QMD_BIN"] = old_bin
+        if old_node is not None:
+            os.environ["CKRS_QMD_NODE"] = old_node
+        if old_deadline is None:
+            os.environ.pop("CKRS_QMD_QUERY_DEADLINE_SECONDS", None)
+        else:
+            os.environ["CKRS_QMD_QUERY_DEADLINE_SECONDS"] = old_deadline
+    elapsed = _time.monotonic() - t0
+    assert proc2.returncode == 0, proc2.stdout + proc2.stderr
+    assert elapsed < 3.0
+    assert body2["engine"] == "ckrs_lexical_fallback"
+    assert body2["fallback"] is True and body2["hybrid_reranked"] is False
+
+
+def test_r5_qmd_tiny_deadline_is_bounded_and_honest(tmp_path):
+    wd = tmp_path / "qmd-work"
+    sec = wd / ".ckrs" / "qmd-sections" / "col"
+    sec.mkdir(parents=True)
+    (sec / "s1.md").write_text("alpha\nNEEDLE-TINY-7319\nomega\n",
+                               encoding="utf-8")
+    fake = tmp_path / "fake_qmd.py"
+    fake.write_text("import time\ntime.sleep(5)\nprint('[]')\n",
+                    encoding="ascii")
+    old_bin = os.environ.get("CKRS_QMD_BIN")
+    old_node = os.environ.get("CKRS_QMD_NODE")
+    old_deadline = os.environ.get("CKRS_QMD_QUERY_DEADLINE_SECONDS")
+    os.environ["CKRS_QMD_BIN"] = str(fake)
+    os.environ["CKRS_QMD_NODE"] = sys.executable
+    os.environ["CKRS_QMD_QUERY_DEADLINE_SECONDS"] = "0.05"
+    try:
+        proc, body = run_cli(
+            "qmd-search", "--work-dir", str(wd), "--collection", "col",
+            "--query", "NEEDLE-TINY-7319", "--mode", "query",
+            "--limit", "3", "--out", str(tmp_path / "qmd-tiny-out"))
+    finally:
+        if old_bin is None:
+            os.environ.pop("CKRS_QMD_BIN", None)
+        else:
+            os.environ["CKRS_QMD_BIN"] = old_bin
+        if old_node is None:
+            os.environ.pop("CKRS_QMD_NODE", None)
+        else:
+            os.environ["CKRS_QMD_NODE"] = old_node
+        if old_deadline is None:
+            os.environ.pop("CKRS_QMD_QUERY_DEADLINE_SECONDS", None)
+        else:
+            os.environ["CKRS_QMD_QUERY_DEADLINE_SECONDS"] = old_deadline
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert body["engine"] == "ckrs_lexical_fallback"
+    assert body["fallback"] is True and body["not_hybrid_pass"] is True
+    assert body["query_elapsed_seconds"] < 2.0
+    assert body["within_deadline"] is (
+        body["query_elapsed_seconds"] <= body["deadline_seconds"])
+    if body["fallback_scan_timed_out"]:
+        assert body["status"] == "PARTIAL_FALLBACK"
+
 
 def test_r5_soft_budget_pause_extension_and_hard_limit(tmp_path):
     ledger = tmp_path / "budget.json"
@@ -539,14 +700,59 @@ def test_r5_soft_budget_pause_extension_and_hard_limit(tmp_path):
         "REQUEST_JIT_EXTENSION_OR_DEGRADE"
     _, b = run_cli("budget", "--file", str(ledger), "--approve-extension",
                    "token", "--approved-by", "Owner", "--scope-ref", "r5",
-                   "--ttl", "PT1H")
+                   "--ttl", "PT1H", "--approval-provenance", "OWNER_APPROVAL",
+                   "--approval-ref", "owner-approval:r5:token")
     assert b["ledger"]["extension_approved"]["token"]["approved_by"] == "Owner"
+    assert b["ledger"]["extension_approved"]["token"]["expires_at"]
+    assert b["ledger"]["extension_approved"]["token"]["approval_provenance"] == \
+        "OWNER_APPROVAL"
+    # A charge beyond soft limit requires the matching approved scope.
     proc, b = run_cli("budget", "--file", str(ledger), "--charge", "token",
-                      "--amount", "6", "--reason", "after extension")
+                      "--amount", "6", "--reason", "wrong scope",
+                      "--scope-ref", "another-task")
+    assert proc.returncode != 0 and b["error"]["code"] == "BUDGET_SOFT_LIMIT_PAUSED"
+    assert any("EXTENSION_SCOPE_MISMATCH" in e for e in
+               b["ledger"]["extension_request"]["extension_validation_errors"])
+    proc, b = run_cli("budget", "--file", str(ledger), "--charge", "token",
+                      "--amount", "6", "--reason", "after extension",
+                      "--scope-ref", "r5")
     assert proc.returncode == 0 and b["ledger"]["categories"]["token"]["used"] == 6
     proc, b = run_cli("budget", "--file", str(ledger), "--charge", "token",
                       "--amount", "5", "--reason", "hard")
     assert proc.returncode != 0 and b["error"]["code"] == "BUDGET_EXHAUSTED"
+    # Missing provenance/approval_ref or malformed TTL fails closed.
+    for extra in (
+        ["--approved-by", "Owner", "--scope-ref", "r5", "--ttl", "PT1H"],
+        ["--approved-by", "Owner", "--scope-ref", "r5", "--ttl", "bad",
+         "--approval-provenance", "OWNER_APPROVAL", "--approval-ref", "x"],
+        ["--approved-by", "Owner", "--scope-ref", "r5", "--ttl", "PT1H",
+         "--approval-provenance", "SELF_ASSERTED", "--approval-ref", "x"],
+    ):
+        proc, b = run_cli("budget", "--file", str(ledger),
+                          "--approve-extension", "retry", *extra)
+        assert proc.returncode != 0
+        assert b["error"]["code"] == "BUDGET_EXTENSION_INVALID"
+    # An approved extension whose TTL has elapsed fails closed at charge time.
+    exp_ledger = tmp_path / "expired-budget.json"
+    run_cli("budget", "--file", str(exp_ledger), "--limits-json",
+            json.dumps({"retry": {"limit": 10, "soft_limit": 5,
+                                  "hard_limit": 10, "unit": "count"}}))
+    _, approved = run_cli(
+        "budget", "--file", str(exp_ledger), "--approve-extension", "retry",
+        "--approved-by", "Owner", "--scope-ref", "r5", "--ttl", "PT1H",
+        "--approval-provenance", "OWNER_APPROVAL",
+        "--approval-ref", "owner-approval:r5:retry")
+    saved = json.loads(exp_ledger.read_text(encoding="utf-8"))
+    saved["extension_approved"]["retry"]["expires_at"] = \
+        "2000-01-01T00:00:00+00:00"
+    exp_ledger.write_text(json.dumps(saved), encoding="utf-8")
+    proc, b = run_cli("budget", "--file", str(exp_ledger), "--charge", "retry",
+                      "--amount", "6", "--reason", "expired",
+                      "--scope-ref", "r5")
+    assert proc.returncode != 0
+    assert b["error"]["code"] == "BUDGET_SOFT_LIMIT_PAUSED"
+    assert any("EXTENSION_EXPIRED" in e for e in
+               b["ledger"]["extension_request"]["extension_validation_errors"])
 
 
 def test_r5_eval_additional_type_and_judge_binding(tmp_path):
@@ -561,6 +767,14 @@ def test_r5_eval_additional_type_and_judge_binding(tmp_path):
                               "protocol.current_version": ""},
          "VERSION_BINDING_MISSING"),
         ("no_judges", {"observations.judges": []}, "BLIND_JUDGE_MISSING"),
+        ("nan_cost", {"observations.cost.usd": float("nan")},
+         "COST_FIELD_MISSING_OR_NONPOSITIVE:usd"),
+        ("baseline_type", {"baseline": "bad"},
+         "SCHEMA_OBJECT_INVALID:baseline"),
+        ("criteria_type", {"target.criteria": "bad"},
+         "TARGET_CRITERIA_INVALID"),
+        ("tasks_type", {"protocol.tasks": "abc"},
+         "PROTOCOL_FIELD_INVALID:tasks"),
     ]:
         d = tmp_path / name
         d.mkdir()

@@ -49,6 +49,14 @@ call a second complete primary workflow when an admitted one is already active.
     Connect nonce and ID Token Claim with additional precautions while keeping
     PKCE `RECOMMENDED` (not `MUST`) for confidential clients and `MUST` for
     public clients.
+11. Before finalizing any standards/security answer, run a literal
+    question-clause closure pass: enumerate every sub-question, requested
+    comparison, false-premise correction, actor, token/response type, explicit
+    RFC section and cross-reference in the prompt; give each a substantive
+    answer with a supporting locator or an explicit `UNSPECIFIED`/uncertainty.
+    When a prompt contrasts a newer RFC with an earlier RFC (for example RFC
+    9700 with RFC 6749), include both the newer normative rule and the earlier
+    RFC's stated preconditions/context; do not answer only one side.
 
 ## C05 orchestration entry
 

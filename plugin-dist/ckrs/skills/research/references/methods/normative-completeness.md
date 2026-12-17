@@ -30,6 +30,14 @@ security requirements, API contracts or version differences.
 7. **State uncertainties and forbidden overstatements.** If a condition is
    unclear or absent from the authorized corpus, mark it `UNVERIFIED` rather
    than filling from memory.
+8. **Literal question-clause closure.** Before emitting the final answer,
+   enumerate every explicit clause and cross-reference in the question:
+   each sub-question, actor/client type, comparison pair, false premise to
+   correct, named RFC section, and any referenced earlier/later RFC. Answer
+   each with a readable locator or mark it `UNSPECIFIED`/uncertainty. When a
+   prompt contrasts two RFCs, state both sides and their differing normative
+   strength/preconditions; omitting one side is a completeness defect even if
+   the other side is accurate.
 
 Machine helper:
 

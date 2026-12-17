@@ -94,8 +94,10 @@ BM25/char-vector fallback as QMD.
   `retrieval_mode=query_rrf_no_rerank`; LLM reranking is opt-in via `--rerank`
   and is still bounded by the same deadline. If QMD cannot answer in time, it
   returns explicit `FALLBACK` with bounded lexical results in the authorized
-  work-dir collection and never claims a hybrid PASS. First lazy doctor/index
-  setup time is accounted separately.
+  work-dir collection and never claims a hybrid PASS. Host CPU contention can
+  still delay model loading past the deadline; in that case honor the explicit
+  FALLBACK label and continue with local/lexical evidence. First lazy
+  doctor/index setup time is accounted separately.
 
 For long or monolithic Markdown, first inspect installation health with the
 read-only `qmd-doctor --cache-dir <cache-root>` (it never downloads models).

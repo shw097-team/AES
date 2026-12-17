@@ -57,7 +57,11 @@ def main():
     r = body.get("result") or {}
     ev = (r.get("methods") or {}).get("ckrs_evidence") or {}
     ok("quality_benchmark",
-       p.returncode == 0 and r.get("status") == "BENCHMARK_COMPLETE"
+       p.returncode == 0
+       and r.get("status") == "FIXTURE_CONTRACT_ONLY"
+       and r.get("eligible_for_required_positive") is False
+       and r.get("evaluation_basis") ==
+           "deterministic_fixture_contract_only_not_research_quality"
        and ev.get("correct_tasks") == 3 and ev.get("accuracy") == 1.0
        and r.get("resource_control_equal") is True
        and r.get("self_eval_used") is False,

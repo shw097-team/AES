@@ -1,14 +1,14 @@
-# HANDOFF — Current: CKRS r5-upgraded candidate (v0.3.0, 2026-12-17)
+# HANDOFF — Current: CKRS r6 review-gate repaired candidate (v0.3.0, 2026-12-17)
 
 ## Current takeover (read this first)
 
-- Mission: `CKRS-R5-UPGRADE`; candidate plugin **v0.3.0** (`product/c01`)
-  aligned from v0.2.2 `4199fbf` via CKRS_AMBP r5.
+- Mission: `CKRS-R6-REVIEW-GATE-REPAIR`; candidate plugin **v0.3.0** (`product/c01`)
+  aligned from v0.2.2 `4199fbf` via CKRS_AMBP r6 review-gate repair.
 - State: **C01–C09 APPLIED, gate READY next C10**; C10 requires external
   fresh/foreign `CKRS_REVIEW_RECEIPT` and exact-set receipts bound to the
   final product tree. `product_acceptance=NOT_RUN`, `g05_g08=NOT_RUN`,
   release `NOT_APPLICABLE`; this product tree does not self-declare PASS.
-- Local r5 verification: 15 contract tests + 94 product regression tests
+- Local r6 verification: 15 contract tests + 98 product regression tests
   passed (TEST_ENV_ONLY); formal existence/acceptance remains external.
 - Historical v0.2.1 fixes below remain preserved for lineage: the
   installed plugin is self-sufficient after relocation (bundled config, no
@@ -176,3 +176,9 @@ python support\construction_execute.py `
 - digest／exact set／DAG／gate 不一致 → FAIL-CLOSED。
 - 同一阻斷三次且無新證據 → 記 `BLOCKED/HOLD` 與精準續行點。
 - 不得以 Goal 完成、UI 狀態或 self-check PASS 代替產品驗收。
+
+## r6 review-gate repair (2026-12-17)
+
+- Fresh review receipt automation seam: `delivery/fresh_review_receipt.py` binds real independent reviewer transcript/review-data/host-rollout; Maker never authors them.
+- C10 verification is separate from C01–C09 construction readiness; missing `CKRS_REVIEW_RECEIPT` is `HOLD`, not Owner hand-signature work.
+- exact-set 64 is local; live-scope receipts only apply to their corresponding capability claims.

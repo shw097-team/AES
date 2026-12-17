@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "product": "CKRS (Composable Knowledge & Research Stack)",
-  "mission": "CKRS-R5-UPGRADE",
+  "mission": "CKRS-R6-REVIEW-GATE-REPAIR",
   "mission_status": "LOCAL_CANDIDATE_TEST_ENV_ONLY",
   "product_status": "PRIVATE_CANDIDATE",
   "plugin_version": "0.3.0",
@@ -58,20 +58,20 @@
   "bundle": {
     "path": "bundle",
     "mission_id": "CKRS-NATIVE-CONSTRUCTION",
-    "revision": "2026.12.17-ckrs-5",
-    "bundle_digest": "04a02a9e62cb3bdc2524cfe421c8457456f18ef8aeed8c001f19029cc6d05b06",
-    "content_digest": "c9fda50fe267daf7baa1732a64d220523412d6f34e76a0796f0daa80aa63dd52",
+    "revision": "2026.12.17-ckrs-6",
+    "bundle_digest": "6c85d6d0a84642dcd47069ab55c5246ad5b2f0e99afb56c0d9d7a89e0227c090",
+    "content_digest": "741a9e9708f9914165e6f3549f509ec363f923b9cc5f492b972f50ee36a66ab2",
     "scope_state": "OPEN",
     "formal": true,
-    "target_ref": "b6b70fe68baf128310c9e2083afb4b21f03824a219840ca4063645574f26580b",
-    "base_ref": "216be66ce004e5f45fba7d8ae032202c94fc25a0e372c100631a37060ca18d10",
+    "target_ref": "5e70a3c7c528f818aa9cdf74fd8e048f5c0ce08ab7c69627c07b8ef51e47eda6",
+    "base_ref": "04a02a9e62cb3bdc2524cfe421c8457456f18ef8aeed8c001f19029cc6d05b06",
     "private_bundle_digest": "0bf8feec32e1ee54ae15daade5bb6cfce5eb435b9daf82c6858bbe18a8822069"
   },
   "subject": {
     "manifest": "evidence/subject-manifest.json",
-    "sha256": "b6b70fe68baf128310c9e2083afb4b21f03824a219840ca4063645574f26580b",
+    "sha256": "5e70a3c7c528f818aa9cdf74fd8e048f5c0ce08ab7c69627c07b8ef51e47eda6",
     "frozen": "spec/tasks/cases/DAG",
-    "note": "r5 formal manifest lives in CKRS_AMBP; product carries the synced r5 specs/cases/DAG."
+    "note": "r6 formal manifest lives in CKRS_AMBP; product carries synced r6 specs/cases/DAG."
   },
   "construction_gate": {
     "path": "construction-gate.json",
@@ -85,8 +85,21 @@
     "product_baseline_commit": "4199fbfa08798239558e86c3fbb408e0edd76b64",
     "product_baseline_tree": "ba6f768ca53ba182c83fa3ac9cf5adf7f706a350",
     "construction_authorized": true,
-    "owner_authorization": "CKRS_AMBP/approvals/OWNER-CONSTRUCTION-AUTHORIZATION-2026.12.17-r5.json",
+    "owner_authorization": "CKRS_AMBP/approvals/OWNER-CONSTRUCTION-AUTHORIZATION-2026.12.17-r6.json",
     "authorized_scope": "C01–C10",
+    "c10_verification_policy": {
+      "model": "split_construction_ready_and_independent_verification",
+      "construction_scope": "C01-C09",
+      "verification_task": "C10",
+      "missing_receipt_status": "C10_HOLD_REVIEW_RECEIPT_MISSING",
+      "fresh_review_receipt": "CKRS_REVIEW_RECEIPT",
+      "reviewer_context": "fresh_subagent",
+      "reviewer_independence": "reviewer_id != author_id; host rollout, behavior-set receipt, per-case review-data, transcript bound to frozen product subject",
+      "exact_set_generation": "local_by_product_delivery_ckrs_exact_set",
+      "live_scope_receipts": "capability_scoped_only_not_all_c10_prerequisites",
+      "owner_role": "sole final authority; Owner is not required to hand-sign or hand-create receipts",
+      "maker_limits": "Maker may orchestrate and assemble references but must not author reviewer verdict/files or self-sign"
+    },
     "completed_tasks": [
       "C01",
       "C02",
@@ -108,9 +121,10 @@
     "self_check": "PASS",
     "negative_tests": 33,
     "g05_g08": "NOT_RUN",
-    "product_tasks": "C01_C09_APPLIED_C10_PENDING_EXTERNAL_RECEIPTS",
+    "product_tasks": "R6_REPAIR_VERIFIED_AWAITING_C10_INDEPENDENT_REVIEW",
     "local_r5_contracts": "15 passed",
-    "local_product_regression": "94 passed"
+    "local_product_regression": "94 passed",
+    "local_r6_product_regression": "98 passed"
   },
   "toolchain": {
     "codex": "0.164.0",
@@ -247,5 +261,31 @@
     "release": "NOT_APPLICABLE",
     "contract_baseline_commit": "15a0bc7d240e0cff8d2f2c597c7601963d7f15da",
     "note": "Git HEAD is the authoritative product commit; tracked VERSION does not self-reference its own commit hash."
+  },
+  "r6_repair": {
+    "state": "R6_AMBP_COMPILED_IMPORTED_PRODUCT_REPAIR_READY",
+    "product_version": "0.3.0",
+    "baseline_v022": "4199fbfa08798239558e86c3fbb408e0edd76b64",
+    "bundle_revision": "2026.12.17-ckrs-6",
+    "bundle_digest": "6c85d6d0a84642dcd47069ab55c5246ad5b2f0e99afb56c0d9d7a89e0227c090",
+    "subject_sha256": "5e70a3c7c528f818aa9cdf74fd8e048f5c0ce08ab7c69627c07b8ef51e47eda6",
+    "c10_policy": {
+      "model": "split_construction_ready_and_independent_verification",
+      "construction_scope": "C01-C09",
+      "verification_task": "C10",
+      "missing_receipt_status": "C10_HOLD_REVIEW_RECEIPT_MISSING",
+      "fresh_review_receipt": "CKRS_REVIEW_RECEIPT",
+      "reviewer_context": "fresh_subagent",
+      "reviewer_independence": "reviewer_id != author_id; host rollout, behavior-set receipt, per-case review-data, transcript bound to frozen product subject",
+      "exact_set_generation": "local_by_product_delivery_ckrs_exact_set",
+      "live_scope_receipts": "capability_scoped_only_not_all_c10_prerequisites",
+      "owner_role": "sole final authority; Owner is not required to hand-sign or hand-create receipts",
+      "maker_limits": "Maker may orchestrate and assemble references but must not author reviewer verdict/files or self-sign"
+    },
+    "fresh_review_receipt_assembler": "delivery/fresh_review_receipt.py",
+    "product_acceptance": "NOT_RUN",
+    "g05_g08": "NOT_RUN",
+    "release": "NOT_APPLICABLE",
+    "note": "Tracked VERSION does not self-reference its own commit hash; git HEAD is authoritative."
   }
 }

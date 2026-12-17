@@ -80,19 +80,19 @@ CKRS 產品獨立性、原生宿主復用、官方私人封裝與工程可施工
 
 ### Requirement: REQ-CKRS-31 — 真實產品驗收及施工接縫
 
-- Domain: `plugin-delivery`；Outcome: O06；來源：〔N6/G3/G4/G5/P12/N9/N10/N11〕；法位：CANDIDATE（繼承明示要求者見 DEC）。
-- CKRS 工程 SHALL 使用 Native Codex/PA-ASES FDE 的真實實作及原生測試，project-specific task registry 按需，不把 APPLIED、格式通過或 readme 當成產品成功。
+- Domain: `plugin-delivery`；Outcome: O06；來源：〔N6/G3/G4/G5/P12/N9/N10/N11/N12/N13〕；法位：CANDIDATE（繼承明示要求者見 DEC）。
+- CKRS 工程 SHALL 使用 Native Codex/PA-ASES FDE 的真實實作及原生測試，project-specific registry 按需，不把 APPLIED／格式／readme 當產品成功；C01–C09 施工就緒與 C10 驗收 HOLD 分層；C10 以 host-native fresh_subagent 新上下文產生獨立 reviewer receipt（reviewer_id != author_id，綁 behavior-set／逐案 review-data／transcript／host rollout），產品驗證並本地產生 exact-set 64；缺 receipt 回 C10 HOLD，不要求 Owner 手工簽收。
 - 施工：C01,C10。
 
 #### Scenario: CKRS-31-P — 正向可觀測行為
 
 - **GIVEN** 已採納需求、固定測試資料與適用宿主／授權。
 - **WHEN** 實際呼叫對應 CKRS 入口或工程接縫。
-- **THEN** 實際產品檔、原生測試 raw、真 plugin entry、fresh reviewer；凍結驗收分母/expected/subject 同件。
+- **THEN** 實際產品檔、原生測試 raw、真 plugin entry、fresh reviewer；new-subagent 獨立 receipt 綁 behavior-set／逐案 review-data／transcript／host rollout；產品本地產生 exact-set 64；凍結驗收分母/expected/subject 同件；C01–C09 施工就緒與 C10 驗收分層。
 
 #### Scenario: CKRS-31-N — 負向／邊界行為
 
 - **GIVEN** 預先凍結之缺件、越權、錯誤輸入、或故障情境。
 - **WHEN** 由同一真入口執行，並獨立讀回結果。
-- **THEN** 預期 echo、缺案、skip、stale、foreign、Maker 改 oracle；拒資格；不用 PA-ASES Sxx 或 291 當 CKRS 分母。
+- **THEN** 預期 echo、缺案、skip、stale、foreign、Maker 改 oracle、自簽或缺 fresh reviewer receipt；拒資格；C10 明確 HOLD 不冒充整體施工前置；不用 PA-ASES Sxx 或 291 當 CKRS 分母。
 

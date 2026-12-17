@@ -1,6 +1,6 @@
 # CKRS — Composable Knowledge & Research Stack
 
-> **r5 upgraded candidate (v0.3.0, 2026-12-17)**: upgraded from the v0.2.2
+> **r6 review-gate repaired candidate (v0.3.0, 2026-12-17)**: upgraded from the v0.2.2
 > QMD-hardening baseline using CKRS_AMBP r5. It adds the r5 evidence/intake
 > contracts (`operator-fed-intake`, `evidence-r5-verify`, `research-eval-check`,
 > `budget-track-check`), Tier-1/Tier-2 public-source boundaries, source-quality
@@ -9,7 +9,7 @@
 > conditional-MAY completeness fix in the research workflow. Local evidence is
 > `TEST_ENV_ONLY`; no formal release or G05–G08 is claimed.
 
-## Current status (2026-12-17 r5-upgraded candidate, v0.3.0)
+## Current status (2026-12-17 r6 review-gate repaired candidate, v0.3.0)
 
 CKRS is a private Codex plugin (`plugin-dist/ckrs/`, `ckrs@ckrs-local`,
 **v0.3.0 r5-upgraded candidate** based on the v0.2.2 QMD-hardening baseline plus the additive
@@ -146,3 +146,10 @@ receipt are retained as history only; they are not reused as v0.2.1 acceptance.
   CKRS does not modify PA-ASES, FAR originals, other repositories or caches
   directly.
 - Formal release and G08 authority remain outside the Maker and are not claimed.
+
+## r6 review-gate repair
+
+- `delivery/fresh_review_receipt.py` assembles a FreshReviewReceipt only from actual independent reviewer artifacts and host rollout; it never authors reviewer evidence or self-signs.
+- C01–C09 construction readiness is separated from C10 independent verification; missing `CKRS_REVIEW_RECEIPT` reports `C10_HOLD_REVIEW_RECEIPT_MISSING`.
+- Exact-set 64 is generated locally by `delivery/ckrs_exact_set.py`; live-scope receipts are capability-scoped, not blanket C10 prerequisites.
+- Owner remains the sole final authority and is not required to hand-sign receipts.

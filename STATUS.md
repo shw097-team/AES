@@ -1,10 +1,10 @@
-# STATUS — Current: CKRS r5-upgraded candidate (v0.3.0, 2026-12-17)
+# STATUS — Current: CKRS r6 review-gate repaired candidate (v0.3.0, 2026-12-17)
 
 ## Current product state (does not self-declare acceptance)
 
 | Layer | State in this frozen tree | Where the verdict lives |
 |---|---|---|
-| Plugin identity | `v0.3.0` r5-upgraded local candidate on `product/c01` (source baseline `4199fbf`) | `plugin-dist/ckrs/plugin.json` |
+| Plugin identity | `v0.3.0` r6 review-gate repaired local candidate on `product/c01` (source baseline `4199fbf`) | `plugin-dist/ckrs/plugin.json` |
 | Acceptance subject | Frozen by the product tree digest, not by this document | same-subject `CKRSExactSetReceipt` under the workspace convergence work area |
 | Exact-set 64 | Not claimed inside the subject tree for v0.3.0 | r5 local native test evidence is TEST_ENV_ONLY; same-subject exact-set acceptance remains external |
 | Private install / LKG rollback | Not claimed inside the subject tree for v0.3.0 | official Loader readback and release-switch receipts outside the tree |
@@ -107,3 +107,9 @@ delivery results. Historical CKRS-AMBP records below remain history only.
 
 - `CLOSEOUT.md`：升格、驗證、衛生、安全、殘留、回復點。
 - `HANDOFF.md`：新 Session 的接手步驟、C01 入口、禁止事項、停止條件。
+
+## r6 review-gate repair
+
+- `delivery/fresh_review_receipt.py` 驗證並封存獨立 fresh_subagent 的 behavior-set、逐案 review-data、transcript 與 host rollout；不代寫、不自簽。
+- C01–C09 施工就緒與 C10 獨立驗收分層；缺 `CKRS_REVIEW_RECEIPT` 回 `C10_HOLD_REVIEW_RECEIPT_MISSING`。
+- 本地產品測試：98 passed；不宣產品驗收、G05–G08 或正式 release。

@@ -108,3 +108,15 @@ sources.json + OpenSpec + cases + dag
 | 來源與追溯 | N11／W16／W17 登錄 sources、registry、traceability 與反向表；雙向 set/count/orphan 由 verifier 檢查；N6 與 sources 定義一致；tooling 45 列逐列 pin_ref 對應 pins，參考型不得冒充產品已驗。 |
 | C01 施工前置 | r5 gate 維持 `HOLD`（`execute_allowed=false`，ready_task C01）；blocking 為 C01 前必須完成之事項：由 Owner／delegated operator 以保留 lineage 的受控 fast-forward 將 product/c01 對齊 v0.2.2 `4199fbf`（tree `ba6f768c…`；r5 不改 product）；同步產品 verifier／expected 為 r5 並修 C01 loader cache race；C10 前取得 fresh／foreign review receipt；wrapper 未具 lock／extend-budget 前僅監督式執行；blocking 解除並重簽 gate／approval／formal root 後才可轉 READY。 |
 | 本輪邊界 | 只改 CKRS_AMBP 與研究／交付證據；不執行 C01–C10、不改 CKRS 產品或 PA-ASES 本體、不宣正式 release／G08；產品驗收與 g05_g08 保持 NOT_RUN。 |
+
+### r6 閘門分層與獨立複審自動化裁決（2026-12-17）
+
+| 決策 | 裁決 |
+|---|---|
+| 唯一 Owner | Owner 仍為最終授權與正式採納主體；fresh reviewer、exact-set、live-scope 收據只是證據閘門，不構成第二 Owner。Owner 不需親自簽收或手工製作 receipts。 |
+| 複審責任 | 執行流程以 host-native `fresh_subagent` 新上下文編排獨立 reviewer（`reviewer_id != author_id`），封存行為集 receipt、逐案 review data、transcript、host rollout；Maker 可組裝引用 receipt，但不得代寫 reviewer verdict／檔案或自簽。 |
+| exact-set | 64 案 exact-set receipt 由產品 `delivery/ckrs_exact_set.py` 驗證時本地產生；不是 Owner 事先交付項目。 |
+| live-scope | Native E2E／fanout／RLM／background／live-KB／QMD／mature-parser 等 live-scope receipts 條件化，只對應能力或 G05–G08 宣稱，不一律列為 C10 基本 exact-set 前置。 |
+| 閘門分層 | `construction-gate` 的 `READY` 只代表工程施工接縫已授權可用；C01–C09 施工就緒與 C10 獨立驗收分欄；C10 缺 fresh reviewer receipt 時回結構化 C10 HOLD，不把 C10 驗收待辦誤報為整體施工尚未就緒。 |
+| HARNESS+LOOP | 正式修補包含 RED→GREEN、原生測試、fresh-context 複審、RCA、回歸與可回滾交付；不自簽、不造假 rollout、不以 live-scope 全部收據嚇阻或轉嫁 Owner。 |
+| 分母 | 維持 32 REQ／64 scenario／64 case／C01–C10；原位修訂 REQ-CKRS-27/28/31/32 與 8 個案例 expected。 |

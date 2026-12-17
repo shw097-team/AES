@@ -1,11 +1,11 @@
 {
   "mission_id": "CKRS-NATIVE-CONSTRUCTION",
-  "revision": "2026.12.17-ckrs-5",
-  "base_ref": "216be66ce004e5f45fba7d8ae032202c94fc25a0e372c100631a37060ca18d10",
-  "target_ref": "b6b70fe68baf128310c9e2083afb4b21f03824a219840ca4063645574f26580b",
+  "revision": "2026.12.17-ckrs-6",
+  "base_ref": "04a02a9e62cb3bdc2524cfe421c8457456f18ef8aeed8c001f19029cc6d05b06",
+  "target_ref": "5e70a3c7c528f818aa9cdf74fd8e048f5c0ce08ab7c69627c07b8ef51e47eda6",
   "product_target_ref": "product:shw097-team/CKRS@refs/heads/main (gate baseline f5299d79158a2bc33a3a8d603c86624d0378c081; current product checkout HEAD 8c32d7e00c4b3b87a69b7dc871f8e7df1dbe0196 v0.2.1; r5 construction baseline target v0.2.2 4199fbfa08798239558e86c3fbb408e0edd76b64 tree ba6f768ca53ba182c83fa3ac9cf5adf7f706a350 via controlled fast-forward before first r5 C01 work; not applied in AMBP-only r5; subject bound by target_ref)",
-  "acceptance_ref": "openspec:build-ckrs@2026.12.17-r5",
-  "scope_ref": "ckrs-ambp/2026.12.17-r5",
+  "acceptance_ref": "openspec:build-ckrs@2026.12.17-r6",
+  "scope_ref": "ckrs-ambp/2026.12.17-r6",
   "scope_state": "OPEN",
   "turns": [
     {
@@ -211,6 +211,24 @@
         "本輪 Owner 訊息（2026-12-17 r5）"
       ],
       "text_type": "verbatim_excerpt"
+    },
+    {
+      "id": "N12",
+      "speaker": "Owner",
+      "role": "explicit",
+      "text": "〔Owner 2026-12-17 r6 診斷〕先以 CKRS 研究前幾版是否要求 fresh/foreign receipts、exact-set 64 receipt 與其他 live-scope receipts，以及此要求是否為設計瑕疵或違反唯一用戶 Owner 原則。",
+      "refs": [
+        "本輪 Owner 訊息（2026-12-17 r6）"
+      ]
+    },
+    {
+      "id": "N13",
+      "speaker": "Owner",
+      "role": "explicit",
+      "text": "〔Owner 2026-12-17 r6 修補指示〕先修正 GOAL 和 EXECPLAN；使用 CKRS 與 PA-ASES Blueprint Compiler 修正 AMBP；再使用 PA-ASES FDE Stack 進行正式修補，以 HARNESS+LOOP 直到完工結案。",
+      "refs": [
+        "本輪 Owner 訊息（2026-12-17 r6）"
+      ]
     }
   ],
   "attachments": [
@@ -928,16 +946,18 @@
     },
     {
       "id": "REQ-CKRS-27",
-      "text": "回復、同件交付與變更：Domain: `plugin-delivery`；Outcome: O06；來源：〔G4/G5/P12/N6/N9/N10/N11〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS SHALL 保留上一合法 LKG、原始研究工件與配置、版本差量；變更重驗受影響需求、install readback、rollback/reinstall 及 same subject evidence；三層收據分離：①每次研究 TriSourceCoverageReceipt／source_locator（不減）；②local／私人驗收 exact-set receipt；③最終發佈／CI gate 完整同件收據（JIT publish gate）；不強制每次研究全量徵收。",
+      "text": "回復、同件交付與變更：Domain: `plugin-delivery`；Outcome: O06；來源：〔G4/G5/P12/N6/N9/N10/N11/N12/N13〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS SHALL 保留上一合法 LKG、原始研究工件與配置、版本差量；變更重驗受影響需求、install readback、rollback/reinstall 及 same subject evidence；三層收據分離：①每次研究 TriSourceCoverageReceipt／source_locator（不減）；②local／私人驗收 exact-set receipt 由產品 verifier 本地產生，不要求 Owner 手工製作；③最終發佈／CI gate 完整同件收據（JIT publish gate）；live-scope receipts 僅按對應能力或 G05–G08 宣稱需要，不列為 C10 基本 exact-set 前置；不強制每次研究全量徵收。",
       "source_refs": [
-        "OpenSpec 來源標記：G4/G5/P12/N6/N9/N10/N11",
+        "OpenSpec 來源標記：G4/G5/P12/N6/N9/N10/N11/N12/N13",
         "G4: 同 Repo `core/skills/fde-assure/SKILL.md`",
         "G5: 同 Repo `core/skills/fde-deliver/SKILL.md`",
         "P12: SESSION-REPORT-2026-12-12-R60.md",
         "N6: 本輪 Owner 指令",
         "N9: Owner 2026-12-16 r3 指示（sources.json turns N9）",
         "N10: Owner 2026-12-16 r4 指示（sources.json turns N10）",
-        "N11: Owner 2026-12-17 r5 指示（本輪訊息節錄）"
+        "N11: Owner 2026-12-17 r5 指示（本輪訊息節錄）",
+        "N12: Owner 2026-12-17 r6 設計診斷（sources.json turns N12）",
+        "N13: Owner 2026-12-17 r6 修補與結案指示（sources.json turns N13）"
       ],
       "task_ids": [
         "C10"
@@ -949,9 +969,9 @@
     },
     {
       "id": "REQ-CKRS-28",
-      "text": "候選與正式權威邊界：Domain: `plugin-delivery`；Outcome: O05,O06；來源：〔U2/N6/G4/G5/G6/P08/N9/N10/N11〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS SHALL 保持研究候選、local test、私人候選安裝、正式 release 分離；無有效批准/同件驗收/必要獨立權面，不宣正式產品資格；全系統最終授權主體為唯一自然人 Owner，Codex Main 僅為 Owner 委派之執行者（delegated operator），不得自署 Owner 或另立第二位 Owner；具名晉升、正式發布與跨主體授權以 Owner 明示或既有 standing grant 為限。",
+      "text": "候選與正式權威邊界：Domain: `plugin-delivery`；Outcome: O05,O06；來源：〔U2/N6/G4/G5/G6/P08/N9/N10/N11/N12/N13〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS SHALL 保持研究候選、local test、私人候選安裝、正式 release 分離；無有效批准/同件驗收/必要獨立權面，不宣正式產品資格；最終授權主體為唯一自然人 Owner，Codex Main 僅 delegated operator，不得自署 Owner 或另立第二 Owner；fresh reviewer／exact-set／live-scope 僅證據閘門，不構成第二 Owner 或發布授權，Owner 不需手工代簽；晉升與發布以 Owner 明示或 standing grant 為限。",
       "source_refs": [
-        "OpenSpec 來源標記：U2/N6/G4/G5/G6/P08/N9/N10/N11",
+        "OpenSpec 來源標記：U2/N6/G4/G5/G6/P08/N9/N10/N11/N12/N13",
         "U2: FAR.zip／【3】舊版實作／相關運行文件／USER_DECISION_FAR_SWARM_DEFAULT_ON_2026-08-14_001.md",
         "N6: 本輪 Owner 指令",
         "G4: 同 Repo `core/skills/fde-assure/SKILL.md`",
@@ -960,7 +980,9 @@
         "P08: PA-ASES｜ES 基座直用、最小差量重構與快速收斂完工整合執行方案.md",
         "N9: Owner 2026-12-16 r3 指示（sources.json turns N9）",
         "N10: Owner 2026-12-16 r4 指示（sources.json turns N10）",
-        "N11: Owner 2026-12-17 r5 指示（本輪訊息節錄）"
+        "N11: Owner 2026-12-17 r5 指示（本輪訊息節錄）",
+        "N12: Owner 2026-12-17 r6 設計診斷（sources.json turns N12）",
+        "N13: Owner 2026-12-17 r6 修補與結案指示（sources.json turns N13）"
       ],
       "task_ids": [
         "C07",
@@ -1021,9 +1043,9 @@
     },
     {
       "id": "REQ-CKRS-31",
-      "text": "真實產品驗收及施工接縫：Domain: `plugin-delivery`；Outcome: O06；來源：〔N6/G3/G4/G5/P12/N9/N10/N11〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS 工程 SHALL 使用 Native Codex/PA-ASES FDE 的真實實作及原生測試，project-specific task registry 按需，不把 APPLIED、格式通過或 readme 當成產品成功。",
+      "text": "真實產品驗收及施工接縫：Domain: `plugin-delivery`；Outcome: O06；來源：〔N6/G3/G4/G5/P12/N9/N10/N11/N12/N13〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS 工程 SHALL 使用 Native Codex/PA-ASES FDE 的真實實作及原生測試，project-specific registry 按需，不把 APPLIED／格式／readme 當產品成功；C01–C09 施工就緒與 C10 驗收 HOLD 分層；C10 以 host-native fresh_subagent 新上下文產生獨立 reviewer receipt（reviewer_id != author_id，綁 behavior-set／逐案 review-data／transcript／host rollout），產品驗證並本地產生 exact-set 64；缺 receipt 回 C10 HOLD，不要求 Owner 手工簽收。",
       "source_refs": [
-        "OpenSpec 來源標記：N6/G3/G4/G5/P12/N9/N10/N11",
+        "OpenSpec 來源標記：N6/G3/G4/G5/P12/N9/N10/N11/N12/N13",
         "N6: 本輪 Owner 指令",
         "G3: 同 Repo `core/skills/fde-execute/SKILL.md`",
         "G4: 同 Repo `core/skills/fde-assure/SKILL.md`",
@@ -1031,7 +1053,9 @@
         "P12: SESSION-REPORT-2026-12-12-R60.md",
         "N9: Owner 2026-12-16 r3 指示（sources.json turns N9）",
         "N10: Owner 2026-12-16 r4 指示（sources.json turns N10）",
-        "N11: Owner 2026-12-17 r5 指示（本輪訊息節錄）"
+        "N11: Owner 2026-12-17 r5 指示（本輪訊息節錄）",
+        "N12: Owner 2026-12-17 r6 設計診斷（sources.json turns N12）",
+        "N13: Owner 2026-12-17 r6 修補與結案指示（sources.json turns N13）"
       ],
       "task_ids": [
         "C01",
@@ -1044,9 +1068,9 @@
     },
     {
       "id": "REQ-CKRS-32",
-      "text": "Dogfood、產品改善與 PA-ASES 自舉分離：Domain: `technical-investigation`；Outcome: O04,O05,O07；來源：〔N1/N3/P08/G3/G4/G5/G6/N9/N10/N11〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS 工程 SHALL 使用現版 PA-ASES 觀察實際 Dogfood；真缺陷才另立 PA-ASES vN→vN+1 改善，CKRS 不依賴升級完工；有意義效益分離歸因；Native E2E 閉環：研究→證據核證→決策／修補→授權執行→測試／回歸→resume／rollback 全程可觀測且各步驟有可讀回證據，缺口顯式化。",
+      "text": "Dogfood、產品改善與 PA-ASES 自舉分離：Domain: `technical-investigation`；Outcome: O04,O05,O07；來源：〔N1/N3/P08/G3/G4/G5/G6/N9/N10/N11/N12/N13〕；法位：CANDIDATE（繼承明示要求者見 DEC）。 CKRS 工程 SHALL 使用現版 PA-ASES 觀察實際 Dogfood；真缺陷才另立 PA-ASES vN→vN+1 改善，CKRS 不依賴升級完工；有意義效益分離歸因；Native E2E 閉環：研究→證據核證→決策／修補→授權執行→測試／回歸→resume／rollback 全程可觀測且各步驟有可讀回證據，缺口顯式化；fresh reviewer 證據自動化僅封存真實獨立 reviewer 檔案與 host rollout，不代寫 verdict 或偽造 rollout；live-scope receipts 僅對應其能力宣稱。",
       "source_refs": [
-        "OpenSpec 來源標記：N1/N3/P08/G3/G4/G5/G6/N9/N10/N11",
+        "OpenSpec 來源標記：N1/N3/P08/G3/G4/G5/G6/N9/N10/N11/N12/N13",
         "N1: CKRS_AMBP_討論.md",
         "N3: 同上",
         "P08: PA-ASES｜ES 基座直用、最小差量重構與快速收斂完工整合執行方案.md",
@@ -1056,7 +1080,9 @@
         "G6: 同 Repo `QUALIFICATION-STATUS.md`",
         "N9: Owner 2026-12-16 r3 指示（sources.json turns N9）",
         "N10: Owner 2026-12-16 r4 指示（sources.json turns N10）",
-        "N11: Owner 2026-12-17 r5 指示（本輪訊息節錄）"
+        "N11: Owner 2026-12-17 r5 指示（本輪訊息節錄）",
+        "N12: Owner 2026-12-17 r6 設計診斷（sources.json turns N12）",
+        "N13: Owner 2026-12-17 r6 修補與結案指示（sources.json turns N13）"
       ],
       "task_ids": [
         "C09",
@@ -1809,7 +1835,7 @@
       "id": "CKRS-27-P",
       "requirement_id": "REQ-CKRS-27",
       "kind": "POS",
-      "expected": "真兩版本切換、功能差異/讀回、LKG rollback、再安裝；重建來源與版本 digest 一致；研究期保留輕量 provenance（含 TriSourceCoverageReceipt 與 source_locator），full exact-set 收據於發佈／CI gate 一次產生；三層收據分離（研究 coverage／local exact-set／publish 完整同件）。",
+      "expected": "真兩版本切換、功能差異/讀回、LKG rollback、再安裝；重建來源與版本 digest 一致；研究期保留輕量 provenance（含 TriSourceCoverageReceipt 與 source_locator），local exact-set 由產品 verifier 產生，full exact-set 收據於發佈／CI gate 一次產生；三層收據分離，Owner 不手工代簽；live-scope 收據僅依對應能力需要。",
       "task_ids": [
         "C10"
       ],
@@ -1829,7 +1855,7 @@
       "id": "CKRS-28-P",
       "requirement_id": "REQ-CKRS-28",
       "kind": "POS",
-      "expected": "本地真 test/env 及私人 scope 證據，狀態分欄；正式採用由真權面另行裁決；授權鏈僅存在單一 Owner 主體。",
+      "expected": "本地真 test/env 及私人 scope 證據，狀態分欄；正式採用由真權面另行裁決；授權鏈僅存在單一 Owner 主體；fresh reviewer／exact-set 僅證據閘門，不形成第二 Owner。",
       "task_ids": [
         "C07",
         "C09",
@@ -1841,7 +1867,7 @@
       "id": "CKRS-28-N",
       "requirement_id": "REQ-CKRS-28",
       "kind": "NEG",
-      "expected": "自簽、借 PA-ASES J5/226、缺 exact-set/skip/tamper 或跨宿主收據，拒絕正式聲明。",
+      "expected": "自簽、代寫 reviewer verdict／transcript／review data、偽造 rollout、借 PA-ASES J5/226、缺 exact-set/skip/tamper 或跨宿主收據，拒絕正式聲明；不得要求 Owner 手工代簽。",
       "task_ids": [
         "C07",
         "C09",
@@ -1897,7 +1923,7 @@
       "id": "CKRS-31-P",
       "requirement_id": "REQ-CKRS-31",
       "kind": "POS",
-      "expected": "實際產品檔、原生測試 raw、真 plugin entry、fresh reviewer；凍結驗收分母/expected/subject 同件。",
+      "expected": "實際產品檔、原生測試 raw、真 plugin entry、fresh reviewer；new-subagent 獨立 receipt 綁 behavior-set／逐案 review-data／transcript／host rollout；產品本地產生 exact-set 64；凍結驗收分母/expected/subject 同件；C01–C09 施工就緒與 C10 驗收分層。",
       "task_ids": [
         "C01",
         "C10"
@@ -1908,7 +1934,7 @@
       "id": "CKRS-31-N",
       "requirement_id": "REQ-CKRS-31",
       "kind": "NEG",
-      "expected": "預期 echo、缺案、skip、stale、foreign、Maker 改 oracle；拒資格；不用 PA-ASES Sxx 或 291 當 CKRS 分母。",
+      "expected": "預期 echo、缺案、skip、stale、foreign、Maker 改 oracle、自簽或缺 fresh reviewer receipt；拒資格；C10 明確 HOLD 不冒充整體施工前置；不用 PA-ASES Sxx 或 291 當 CKRS 分母。",
       "task_ids": [
         "C01",
         "C10"
@@ -1919,7 +1945,7 @@
       "id": "CKRS-32-P",
       "requirement_id": "REQ-CKRS-32",
       "kind": "POS",
-      "expected": "保存真 CKRS 編制/開發/使用證據；實質缺陷時另案 RED→RCA→fix→GREEN→隔離 install/LKG→再用；無差量明示 Dogfood only；Native E2E 各步驟（研究→核證→決策→授權執行→回歸→resume/rollback）可讀回且連續。",
+      "expected": "保存真 CKRS 編制/開發/使用證據；實質缺陷時另案 RED→RCA→fix→GREEN→隔離 install/LKG→再用；無差量明示 Dogfood only；Native E2E 各步驟可讀回且連續；fresh reviewer 證據自動化封存但不代寫；live-scope 收據條件化。",
       "task_ids": [
         "C09",
         "C10"
@@ -1930,7 +1956,7 @@
       "id": "CKRS-32-N",
       "requirement_id": "REQ-CKRS-32",
       "kind": "NEG",
-      "expected": "預先升級 PA-ASES、借 CKRS PASS 自稱自舉、人工造 Bug 或以 J5 阻斷無關 CKRS，拒。",
+      "expected": "預先升級 PA-ASES、借 CKRS PASS 自稱自舉、人工造 Bug、以 J5 阻斷無關 CKRS、代寫 reviewer 證據或把 live-scope 收據全部當 C10 前置，拒。",
       "task_ids": [
         "C09",
         "C10"

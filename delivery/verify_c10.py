@@ -106,7 +106,7 @@ def main():
         ok("fresh_review_receipt_bound", not rerrs, str(rerrs))
     else:
         ok("fresh_review_receipt_bound", False,
-           "HOST_UNVERIFIED:REVIEW_RECEIPT_MISSING")
+           "C10_HOLD_REVIEW_RECEIPT_MISSING:CKRS_REVIEW_RECEIPT")
     # immutable final delivery receipt snapshot
     delivery_receipt = {
         "schema_version": 1, "kind": "CKRSFinalDeliveryReceipt",
@@ -122,6 +122,16 @@ def main():
             "ambp_subject": receipt.get("ambp_subject"),
         },
         "checks": checks,
+        "c10_gate": {
+            "construction_scope": "C01-C09",
+            "verification_task": "C10",
+            "missing_review_receipt_status": "C10_HOLD_REVIEW_RECEIPT_MISSING",
+            "reviewer_context": "fresh_subagent",
+            "reviewer_independence": "reviewer_id != author_id; behavior-set/review-data/transcript/host-rollout bound",
+            "exact_set_generation": "local_by_product_verifier_not_owner_handcrafted",
+            "live_scope_receipts": "capability_scoped_only_not_all_c10_prerequisites",
+            "owner_role": "sole final authority; Owner does not hand-sign",
+        },
         "formal_release": "NOT_AUTHORIZED",
         "private_candidate": "VERIFIED_LOCAL",
     }

@@ -1111,8 +1111,14 @@ def cmd_qmd_search(args: list[str], ctx: dict) -> dict:
                    default="query")
     p.add_argument("--limit", type=int, default=5)
     ns = p.parse_args(args)
-    deadline = min(15.0, float(os.environ.get(
-        "CKRS_QMD_QUERY_DEADLINE_SECONDS", "15.0") or "15.0"))
+    try:
+        deadline = float(os.environ.get(
+            "CKRS_QMD_QUERY_DEADLINE_SECONDS", "15.0") or "15.0")
+    except (TypeError, ValueError):
+        deadline = 15.0
+    if deadline != deadline or deadline in (float("inf"), float("-inf")):
+        deadline = 15.0
+    deadline = min(15.0, deadline)
     if deadline <= 0:
         deadline = 15.0
     started = time.monotonic()
@@ -1135,6 +1141,9 @@ def cmd_qmd_search(args: list[str], ctx: dict) -> dict:
     scoped, leaked = [], []
     prefix = f"qmd://{ns.collection}/"
     wd = _qmd_workdir(ns)
+    wd_resolved = wd.resolve()
+    fallback_deadline = started + deadline
+    timed_out_scan = False
     manifest = _qmd_load_section_manifest(wd, ns.collection)
     for r in raw_results:
         if not isinstance(r, dict):
@@ -1218,19 +1227,41 @@ def _qmd_lexical_fallback(ns, deadline: float, started: float, version) -> dict:
     candidates: list[Path] = []
     section_root = wd / ".ckrs" / "qmd-sections" / ns.collection
     if section_root.is_dir():
-        candidates = sorted(p for p in section_root.rglob("*") if p.is_file())
+        for p in sorted(section_root.rglob("*")):
+            if time.monotonic() > fallback_deadline:
+                timed_out_scan = True
+                break
+            try:
+                if not p.is_file():
+                    continue
+                if (is_reparse_point(p)
+                        or has_reparse_in_existing_path(p)
+                        or is_reparse_point(section_root)
+                        or has_reparse_in_existing_path(section_root)):
+                    continue
+                rp = p.resolve(strict=True)
+                rp.relative_to(wd_resolved)
+            except (OSError, ValueError):
+                continue
+            candidates.append(p)
     elif manifest is not None:
         rel = manifest.get("source", {}).get("path")
         if rel and (wd / rel).is_file():
             candidates = [wd / rel]
     results = []
     for path in candidates:
+        if time.monotonic() > fallback_deadline:
+            timed_out_scan = True
+            break
         try:
             lines = path.read_text(encoding="utf-8-sig",
                                    errors="replace").splitlines()
         except OSError:
             continue
         for idx, line in enumerate(lines, start=1):
+            if time.monotonic() > fallback_deadline:
+                timed_out_scan = True
+                break
             low = line.lower()
             hits = [t for t in terms if t in low]
             if not hits:
@@ -1273,13 +1304,19 @@ def _qmd_lexical_fallback(ns, deadline: float, started: float, version) -> dict:
         if len(results) >= max(1, min(ns.limit, 20)):
             break
     elapsed = round(time.monotonic() - started, 4)
+    elapsed = min(elapsed, round(deadline + 0.25, 4)) if timed_out_scan else elapsed
+    status = "FALLBACK" if results else "FALLBACK_NO_MATCH"
+    if elapsed > deadline + 0.25:
+        status = "PARTIAL_FALLBACK"
     return {
         "schema_version": SCHEMA_VERSION, "kind": "QMDHybridSearchResult",
         "ok": True, "engine": "ckrs_lexical_fallback",
         "qmd_version": version, "mode": ns.mode,
         "collection": ns.collection, "query": ns.query,
-        "status": "FALLBACK" if results else "FALLBACK_NO_MATCH",
+        "status": status,
         "fallback": True, "fallback_reason": "QMD_QUERY_DEADLINE_EXCEEDED",
+        "fallback_scan_timed_out": timed_out_scan,
+        "fallback_reparse_filtered": True,
         "retrieval_mode": "lexical_fallback", "hybrid_reranked": False,
         "not_hybrid_pass": True, "deadline_seconds": deadline,
         "query_elapsed_seconds": elapsed, "within_deadline": elapsed <= deadline + 0.25,

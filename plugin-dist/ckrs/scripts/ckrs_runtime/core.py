@@ -238,12 +238,29 @@ class BudgetLedger:
         for key in BUDGET_KEYS:
             if key not in limits:
                 continue
-            limit, unit = self._normalize_one(key, limits[key])
+            raw_spec = limits[key]
+            limit, unit = self._normalize_one(key, raw_spec)
             old = base["categories"][key]
             if existing and limit > old["limit"]:
                 raise CliError(
                     "BUDGET_EXPANSION",
                     f"不得擴張 {key} limit {old['limit']} → {limit}", 3)
+            soft_limit = limit
+            hard_limit = limit
+            if isinstance(raw_spec, dict):
+                soft_limit = raw_spec.get("soft_limit", limit)
+                hard_limit = raw_spec.get("hard_limit", limit)
+                for label, value in (("soft_limit", soft_limit),
+                                     ("hard_limit", hard_limit)):
+                    if isinstance(value, bool) or not isinstance(
+                            value, (int, float)) or value < 0:
+                        raise CliError(
+                            "BUDGET_INVALID",
+                            f"{key} {label} 必須是非負數")
+                if soft_limit > hard_limit:
+                    raise CliError(
+                        "BUDGET_INVALID",
+                        f"{key} soft_limit 不得大於 hard_limit")
             used = old["used"]
             base["categories"][key] = {
                 "limit": limit,
@@ -251,6 +268,8 @@ class BudgetLedger:
                 "unit": unit,
                 "state": ("EXHAUSTED" if limit <= used else "AVAILABLE"),
                 "soft": True,
+                "soft_limit": soft_limit,
+                "hard_limit": hard_limit,
             }
         base["paid_effects_allowed"] = False
         base["updated_at"] = utc_now()
@@ -279,7 +298,9 @@ class BudgetLedger:
         cat = data["categories"][category]
         new_used = cat["used"] + amount
         at = utc_now()
-        if new_used > cat["limit"]:
+        hard_limit = cat.get("hard_limit", cat["limit"])
+        soft_limit = cat.get("soft_limit", hard_limit)
+        if new_used > hard_limit:
             cat["state"] = "EXHAUSTED"
             data["last_refusal"] = {
                 "at": at, "category": category, "amount": amount,
@@ -289,10 +310,27 @@ class BudgetLedger:
             write_json_atomic(self.path, data)
             raise CliError(
                 "BUDGET_EXHAUSTED",
-                f"{category} 超限：{cat['used']}+{amount} > {cat['limit']}", 3,
+                f"{category} 逾硬上限：{cat['used']}+{amount} > {hard_limit}", 3,
                 {"ledger": self.readback()})
+        if new_used > soft_limit and not data.get(
+                "extension_approved", {}).get(category):
+            cat["state"] = "PAUSED_SOFT_LIMIT_REQUEST_EXTENSION"
+            data["extension_request"] = {
+                "at": at, "category": category, "amount": amount,
+                "used": cat["used"], "soft_limit": soft_limit,
+                "hard_limit": hard_limit, "reason": reason,
+                "code": "BUDGET_SOFT_LIMIT_PAUSED",
+                "requested_action": "REQUEST_JIT_EXTENSION_OR_DEGRADE",
+            }
+            data["updated_at"] = at
+            write_json_atomic(self.path, data)
+            raise CliError(
+                "BUDGET_SOFT_LIMIT_PAUSED",
+                f"{category} 超軟閾值：{cat['used']}+{amount} > {soft_limit}；"
+                "先暫停並請求擴額或降級", 3, {"ledger": self.readback()})
         cat["used"] = new_used
-        cat["state"] = "EXHAUSTED" if new_used >= cat["limit"] else "AVAILABLE"
+        cat["state"] = ("EXHAUSTED" if new_used > hard_limit
+                        else "AVAILABLE")
         data["last_charge"] = {
             "at": at, "category": category, "amount": amount, "reason": reason,
         }

@@ -381,20 +381,11 @@ def cmd_web_fetch(args: list[str], ctx: dict) -> dict:
     result = client.get(ns.url, method=ns.method)
     if result.get("status") == "HIT":
         transport = result.get("transport_policy") or {}
-        receipt = {
-            "kind": "DirectU1GetReceipt",
-            "receipt_id": "u1-" + str(result.get("content_sha256") or "")[:24],
-            "method": "GET",
-            "credentials_sent": False,
-            "write_allowed": False,
-            "allowlist_verified": True,
-            "public_ip_pinned": bool(transport.get("pinned_ip")),
-            "redirect_private_blocked": True,
-            "origin_verified": True,
-            "receipt_sha256": sha256_bytes(
-                (str(result.get("original_url")) + "|"
-                 + str(result.get("content_sha256"))).encode("utf-8")),
-        }
+        receipt = r5.make_direct_receipt(
+            str(result.get("original_url") or ns.url),
+            str(result.get("content_sha256") or ""),
+            "u1-" + str(result.get("content_sha256") or "")[:24],
+            pinned_ip=bool(transport.get("pinned_ip")))
         result.update({
             "acquisition_class": "DIRECT_U1_GET",
             "origin_verified": True,

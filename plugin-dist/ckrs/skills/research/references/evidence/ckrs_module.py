@@ -1913,9 +1913,14 @@ def cmd_budget_track_check(args: list[str], ctx: dict) -> dict:
     p.add_argument("--out", type=Path, required=True)
     ns = p.parse_args(args)
     case = _load_json(ns.input)
+    policy = case.get("policy")
+    if not isinstance(policy, dict):
+        policy = {}
     result = r5.evaluate_budget_track(
         case.get("usage") or {}, mode=case.get("mode") or "standard",
-        opt_in=bool(case.get("opt_in")), policy=case.get("policy") or {})
+        opt_in=bool(case.get("opt_in")), policy=policy,
+        scope_ref=str(case.get("scope_ref")
+                      or policy.get("scope_ref") or "").strip())
     ns.out.mkdir(parents=True, exist_ok=True)
     write_json_atomic(ns.out / "budget-track-result.json", result)
     return {"ok": True, "result": result}

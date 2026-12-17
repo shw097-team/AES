@@ -9,11 +9,11 @@
 > conditional-MAY completeness fix in the research workflow. Local evidence is
 > `TEST_ENV_ONLY`; no formal release or G05–G08 is claimed.
 
-## Current status (2026-12-16 QMD-hardening candidate)
+## Current status (2026-12-17 r5-upgraded candidate, v0.3.0)
 
 CKRS is a private Codex plugin (`plugin-dist/ckrs/`, `ckrs@ckrs-local`,
-**v0.2.2 QMD-hardening candidate**, based on v0.2.1 plus the additive
-web-muse profile) with three own Skills: `research`,
+**v0.3.0 r5-upgraded candidate** based on the v0.2.2 QMD-hardening baseline plus the additive
+web-muse profile and CKRS_AMBP r5 contracts) with three own Skills: `research`,
 `knowledge-search` and `technical-investigation`. It runs independently of
 PA-ASES and uses Native Codex as its host.
 

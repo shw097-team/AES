@@ -359,6 +359,7 @@ def cmd_budget(args: list[str], ctx: dict) -> dict:
     parser.add_argument("--ttl", default="")
     parser.add_argument("--approval-provenance", default="")
     parser.add_argument("--approval-ref", default="")
+    parser.add_argument("--approval-file", type=Path)
     ns = parser.parse_args(args)
     ledger = BudgetLedger(ns.file)
     if ns.limits_json is not None:
@@ -373,7 +374,8 @@ def cmd_budget(args: list[str], ctx: dict) -> dict:
         ledger.approve_extension(ns.approve_extension, ns.approved_by,
                                  ns.scope_ref, ns.ttl,
                                  approval_provenance=ns.approval_provenance,
-                                 approval_ref=ns.approval_ref)
+                                 approval_ref=ns.approval_ref,
+                                 approval_file=ns.approval_file)
     if ns.charge:
         ledger.charge(ns.charge, ns.amount, ns.reason,
                       scope_ref=ns.scope_ref)

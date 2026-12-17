@@ -1178,7 +1178,7 @@ def cmd_qmd_search(args: list[str], ctx: dict) -> dict:
     # Reserve a small bounded slice of the 15s query deadline for the lexical
     # fallback so a QMD timeout can still return honest degraded results.
     fallback_reserve = min(1.0, max(0.01, deadline * 0.2))
-    qmd_timeout = max(0.01, deadline - fallback_reserve)
+    qmd_timeout = min(deadline, max(0.01, deadline - fallback_reserve))
     try:
         proc, _qp, version = _run_qmd(
             ns, [ns.mode, ns.query, "-c", ns.collection, "--json",
@@ -1285,23 +1285,38 @@ def _qmd_lexical_fallback(ns, deadline: float, started: float, version) -> dict:
     candidates: list[Path] = []
     section_root = wd / ".ckrs" / "qmd-sections" / ns.collection
     if section_root.is_dir():
-        for p in sorted(section_root.rglob("*")):
-            if time.monotonic() > fallback_deadline:
-                timed_out_scan = True
-                break
-            try:
-                if not p.is_file():
-                    continue
-                if (is_reparse_point(p)
-                        or has_reparse_in_existing_path(p)
-                        or is_reparse_point(section_root)
-                        or has_reparse_in_existing_path(section_root)):
-                    continue
-                rp = p.resolve(strict=True)
-                rp.relative_to(wd_resolved)
-            except (OSError, ValueError):
-                continue
-            candidates.append(p)
+        if (not is_reparse_point(section_root)
+                and not has_reparse_in_existing_path(section_root)):
+            for dirpath, dirnames, filenames in os.walk(
+                    section_root, topdown=True, followlinks=False):
+                if time.monotonic() > fallback_deadline:
+                    timed_out_scan = True
+                    break
+                kept_dirs = []
+                for d in dirnames:
+                    dp = Path(dirpath) / d
+                    if (not is_reparse_point(dp)
+                            and not has_reparse_in_existing_path(dp)):
+                        kept_dirs.append(d)
+                dirnames[:] = sorted(kept_dirs)
+                for name in sorted(filenames):
+                    if time.monotonic() > fallback_deadline:
+                        timed_out_scan = True
+                        break
+                    p = Path(dirpath) / name
+                    try:
+                        if not p.is_file():
+                            continue
+                        if (is_reparse_point(p)
+                                or has_reparse_in_existing_path(p)):
+                            continue
+                        rp = p.resolve(strict=True)
+                        rp.relative_to(wd_resolved)
+                    except (OSError, ValueError):
+                        continue
+                    candidates.append(p)
+                if timed_out_scan:
+                    break
     elif manifest is not None:
         rel = manifest.get("source", {}).get("path")
         if rel:

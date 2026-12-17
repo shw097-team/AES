@@ -313,7 +313,8 @@ class BudgetLedger:
     def approve_extension(self, category: str, approved_by: str,
                           scope_ref: str, ttl: str, *,
                           approval_provenance: str = "",
-                          approval_ref: str = "") -> dict:
+                          approval_ref: str = "",
+                          approval_file: Path | None = None) -> dict:
         """Record a bounded JIT extension approval for a soft-limit pause."""
         if category not in BUDGET_KEYS:
             raise CliError("BUDGET_INVALID", f"未知 budget 類別：{category}")
@@ -329,6 +330,62 @@ class BudgetLedger:
             raise CliError(
                 "BUDGET_EXTENSION_INVALID",
                 "extension 需 approval_ref 指向 Owner 核准來源", 3)
+        ref_hex = approval_ref.strip().lower()
+        if not re.fullmatch(r"[0-9a-f]{64}", ref_hex):
+            raise CliError(
+                "BUDGET_EXTENSION_INVALID",
+                "approval_ref 必須是核准來源檔案的 SHA-256", 3)
+        if approval_file is None:
+            raise CliError(
+                "BUDGET_EXTENSION_INVALID",
+                "extension 需 approval_file 供解析比對", 3)
+        try:
+            file_path = Path(approval_file)
+            raw = file_path.read_bytes()
+        except OSError as exc:
+            raise CliError(
+                "BUDGET_EXTENSION_INVALID",
+                f"approval_file 無法讀取：{exc}", 3) from exc
+        if len(raw) > 1024 * 1024:
+            raise CliError(
+                "BUDGET_EXTENSION_INVALID", "approval_file 超過 1 MiB", 3)
+        if hashlib.sha256(raw).hexdigest() != ref_hex:
+            raise CliError(
+                "BUDGET_EXTENSION_INVALID",
+                "approval_ref 與 approval_file SHA-256 不符", 3)
+        try:
+            approval_doc = json.loads(raw.decode("utf-8-sig"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise CliError(
+                "BUDGET_EXTENSION_INVALID",
+                f"approval_file JSON 無效：{exc}", 3) from exc
+        if not isinstance(approval_doc, dict):
+            raise CliError(
+                "BUDGET_EXTENSION_INVALID", "approval_file 必須為 object", 3)
+        if (approval_doc.get("approval_provenance") != "OWNER_APPROVAL"
+                or approval_doc.get("decision") not in ("APPROVED", "APPROVE")
+                or not str(approval_doc.get("approval_id") or "").strip()
+                or approval_doc.get("category") != category
+                or str(approval_doc.get("approved_by") or "").strip()
+                != approved_by.strip()
+                or str(approval_doc.get("scope_ref") or "").strip()
+                != scope_ref.strip()
+                or str(approval_doc.get("ttl") or "").strip() != ttl.strip()):
+            raise CliError(
+                "BUDGET_EXTENSION_INVALID",
+                "approval_file 的 provenance/decision/id/category/approver/"
+                "scope/ttl 與要求不符", 3)
+        if approval_doc.get("expires_at") is not None:
+            try:
+                if _parse_utc_timestamp(
+                        approval_doc.get("expires_at")) <= datetime.now(timezone.utc):
+                    raise CliError(
+                        "BUDGET_EXTENSION_INVALID",
+                        "approval_file 已過期", 3)
+            except (TypeError, ValueError) as exc:
+                raise CliError(
+                    "BUDGET_EXTENSION_INVALID",
+                    "approval_file expires_at 無效", 3) from exc
         ttl_seconds = ttl_to_seconds(ttl)
         approved_at = datetime.now(timezone.utc)
         expires_at = approved_at + timedelta(seconds=ttl_seconds)
@@ -338,7 +395,8 @@ class BudgetLedger:
             "category": category,
             "approved_by": approved_by.strip(),
             "approval_provenance": "OWNER_APPROVAL",
-            "approval_ref": approval_ref.strip(),
+            "approval_ref": ref_hex,
+            "approval_id": str(approval_doc.get("approval_id")).strip(),
             "scope_ref": scope_ref.strip(), "ttl": ttl.strip(),
             "ttl_seconds": ttl_seconds,
             "at": approved_at.isoformat(),
@@ -384,8 +442,11 @@ class BudgetLedger:
         extension_errors: list[str] = []
         extension_ok = False
         if isinstance(extension, dict):
-            if extension.get("approval_provenance") != "OWNER_APPROVAL" \
-                    or not str(extension.get("approval_ref") or "").strip():
+            if (extension.get("approval_provenance") != "OWNER_APPROVAL"
+                    or not re.fullmatch(
+                        r"[0-9a-f]{64}",
+                        str(extension.get("approval_ref") or "").strip().lower())
+                    or not str(extension.get("approval_id") or "").strip()):
                 extension_errors.append("APPROVAL_PROVENANCE_INVALID")
             if extension.get("category") not in (None, category):
                 extension_errors.append("EXTENSION_CATEGORY_MISMATCH")

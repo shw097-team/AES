@@ -15,6 +15,7 @@ import math
 import os
 import re
 import stat
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 
@@ -65,6 +66,74 @@ def _int_or_zero(value) -> int:
         return int(value)
     except (TypeError, ValueError, OverflowError):
         return 0
+
+
+def _finite_float(value, default=None):
+    """Return a finite float or default, without leaking OverflowError."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return default
+    try:
+        number = float(value)
+    except (OverflowError, ValueError):
+        return default
+    return number if math.isfinite(number) else default
+
+
+def _ttl_seconds(value) -> float | None:
+    if not isinstance(value, str) or not value.strip():
+        return None
+    text = value.strip().upper()
+    match = re.fullmatch(
+        r"P(?:(\d+(?:\.\d+)?)D)?"
+        r"(?:T(?:(\d+(?:\.\d+)?)H)?(?:(\d+(?:\.\d+)?)M)?(?:(\d+(?:\.\d+)?)S)?)?",
+        text)
+    if not match or not any(match.groups()):
+        return None
+    if "T" in text and not any(match.groups()[1:]):
+        return None
+    days, hours, minutes, seconds = (
+        float(x) if x is not None else 0.0 for x in match.groups())
+    total = days * 86400 + hours * 3600 + minutes * 60 + seconds
+    return total if math.isfinite(total) and total > 0 else None
+
+
+def _parse_utc(value) -> datetime | None:
+    if not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+def _valid_extension_auth(ext, scope_ref: str = "") -> bool:
+    if not isinstance(ext, dict):
+        return False
+    if ext.get("approval_provenance") != "OWNER_APPROVAL":
+        return False
+    if not all(isinstance(ext.get(k), str) and ext.get(k).strip()
+               for k in ("approved_by", "scope_ref", "approval_ref",
+                         "approval_id")):
+        return False
+    if not re.fullmatch(r"[0-9a-f]{64}",
+                        ext.get("approval_ref").strip().lower()):
+        return False
+    if scope_ref and ext.get("scope_ref") != scope_ref:
+        return False
+    ttl_seconds = _ttl_seconds(ext.get("ttl"))
+    if ttl_seconds is None:
+        return False
+    now = datetime.now(timezone.utc)
+    if ext.get("expires_at") is not None:
+        expires = _parse_utc(ext.get("expires_at"))
+        return expires is not None and expires > now
+    approved = _parse_utc(ext.get("approved_at") or ext.get("at"))
+    if approved is None:
+        return False
+    return approved.timestamp() + ttl_seconds > now.timestamp()
 
 
 def canonical_url(url: str) -> str:
@@ -391,20 +460,47 @@ def build_source_ledger(sources: list[dict], raw_root: Path | None = None) -> di
             if value:
                 seen_bindings.setdefault((field, value), src["source_id"])
     by_id = {s["source_id"]: s for s in normalized}
-    # Resolve mirror/derivative/duplicate-version to one upstream group.
-    upstream: dict[str, str] = {}
+    # Resolve mirror/derivative/duplicate chains to one canonical upstream
+    # group independent of input array order.  Chains are collapsed to their
+    # root's org/url identity; cycles use a canonical member-id key.
+    root_memo: dict[str, str] = {}
+
+    def root_key(sid: str) -> str:
+        if sid in root_memo:
+            return root_memo[sid]
+        path: list[str] = []
+        positions: dict[str, int] = {}
+        cur = sid
+        while True:
+            if cur in root_memo:
+                key = root_memo[cur]
+                for node in path:
+                    root_memo[node] = key
+                return key
+            if cur in positions:
+                cycle = path[positions[cur]:]
+                key = "cycle:" + ",".join(sorted(cycle))
+                for node in path:
+                    root_memo[node] = key
+                return key
+            positions[cur] = len(path)
+            path.append(cur)
+            node_src = by_id[cur]
+            base = str(node_src.get("mirror_of")
+                       or node_src.get("derived_from")
+                       or node_src.get("duplicate_of") or "")
+            if base and base in by_id and base != cur:
+                cur = base
+                continue
+            key = (f"org:{node_src['org_domain']}"
+                   if node_src["org_domain"]
+                   else f"url:{node_src['canonical_url'] or node_src['source_id']}")
+            for node in path:
+                root_memo[node] = key
+            return key
+
     for src in normalized:
-        base = str(src.get("mirror_of") or src.get("derived_from")
-                   or src.get("duplicate_of") or "")
-        if base and base in by_id:
-            parent = by_id[base]
-            key = upstream.get(base) or (
-                f"url:{parent['canonical_url']}" if parent["canonical_url"]
-                else f"org:{parent['org_domain'] or base}")
-        else:
-            key = (f"org:{src['org_domain']}" if src["org_domain"]
-                   else f"url:{src['canonical_url'] or src['source_id']}")
-        upstream[src["source_id"]] = key
+        key = root_key(src["source_id"])
         src["upstream_key"] = key
         src["independence_group"] = key
     # Same normalized URL multiple versions: latest wins, older superseded.
@@ -448,7 +544,7 @@ def build_source_ledger(sources: list[dict], raw_root: Path | None = None) -> di
     return {
         "sources": normalized, "by_id": by_id, "errors": sorted(set(reasons)),
         "evidence_class_counts": counts, "source_quality_summary": quality_summary,
-        "unique_upstreams": sorted(set(upstream.values())),
+        "unique_upstreams": sorted({s["upstream_key"] for s in normalized}),
     }
 
 
@@ -693,7 +789,8 @@ def verify_evidence_case(case: dict, raw_root: Path | None = None) -> dict:
 
 
 def evaluate_budget_track(usage: dict, mode: str = "standard",
-                          opt_in: bool = False, policy: dict | None = None) -> dict:
+                          opt_in: bool = False, policy: dict | None = None,
+                          scope_ref: str = "") -> dict:
     """Validate cost track ratios (standard <=1.0x; opt-in high 2/2.5/3x)."""
     policy = policy or {}
     mode = str(mode or "standard")
@@ -701,9 +798,8 @@ def evaluate_budget_track(usage: dict, mode: str = "standard",
         usage = {}
     missing = []
     for key in ("mean", "p90", "max"):
-        value = usage.get(key)
-        if (isinstance(value, bool) or not isinstance(value, (int, float))
-                or not math.isfinite(float(value)) or float(value) < 0):
+        value = _finite_float(usage.get(key))
+        if value is None or value < 0:
             missing.append(key)
     if missing:
         return {
@@ -717,7 +813,7 @@ def evaluate_budget_track(usage: dict, mode: str = "standard",
             return {"status": "HOLD", "reasons": ["STANDARD_TRACK_OPT_IN_INVALID"],
                     "track": mode, "effective_limit": limit}
         over = [k for k in ("mean", "p90", "max")
-                if float(usage.get(k, 0.0)) > 1.0 + 1e-12]
+                if _finite_float(usage.get(k), 0.0) > 1.0 + 1e-12]
         reasons = ["STANDARD_EXCEEDS_1_0X"] if over else []
         return {
             "status": "PASS" if not reasons else "HOLD",
@@ -732,15 +828,14 @@ def evaluate_budget_track(usage: dict, mode: str = "standard",
         if policy.get("cross_track_claim") is True or policy.get("claim_standard") is True:
             return {"status": "HOLD", "track": mode,
                     "reasons": ["CROSS_TRACK_CLAIM_FORBIDDEN"]}
-        mean = float(usage.get("mean", 0.0))
-        p90 = float(usage.get("p90", 0.0))
-        mx = float(usage.get("max", 0.0))
+        mean = _finite_float(usage.get("mean"), 0.0)
+        p90 = _finite_float(usage.get("p90"), 0.0)
+        mx = _finite_float(usage.get("max"), 0.0)
         reasons: list[str] = []
         if min(mean, p90, mx) <= 0:
             reasons.append("COST_USAGE_MISSING_OR_NONPOSITIVE")
         extension = policy.get("extension_authorization")
-        ext_ok = isinstance(extension, dict) and bool(extension.get("approved_by")) \
-            and bool(extension.get("scope_ref")) and bool(extension.get("ttl"))
+        ext_ok = _valid_extension_auth(extension, str(scope_ref or "").strip())
         if any(v > 2.0 + 1e-12 for v in (mean, p90, mx)) and not ext_ok:
             reasons.append("EXTENSION_AUTHORIZATION_REQUIRED_OVER_2_0X")
         if any(v > 3.0 + 1e-12 for v in (mean, p90, mx)):
@@ -850,8 +945,7 @@ def validate_research_evaluation(case: dict, raw_root: Path | None = None) -> di
                 reasons.append(f"REQUIRED_IMPROVEMENT_NOT_MEASURABLE:{metric}")
             if item.get("min_gain") is None or isinstance(item.get("min_gain"), bool):
                 reasons.append(f"REQUIRED_IMPROVEMENT_MIN_GAIN_MISSING:{metric}")
-            elif not isinstance(item.get("min_gain"), (int, float)) \
-                    or not math.isfinite(float(item.get("min_gain"))):
+            elif _finite_float(item.get("min_gain")) is None:
                 reasons.append(f"REQUIRED_IMPROVEMENT_MIN_GAIN_INVALID:{metric}")
     # 2) Matrix formal dimensions.
     arms = protocol.get("arms") if isinstance(protocol.get("arms"), list) else []
@@ -916,31 +1010,25 @@ def validate_research_evaluation(case: dict, raw_root: Path | None = None) -> di
         cost = {}
         reasons.append("COST_FIELD_MISSING_OR_NONPOSITIVE:cost_bundle")
     for k in ("native_mean_cost", "current_mean_cost", "upgrade_mean_cost"):
-        v = cost.get(k)
-        if (v is None or isinstance(v, bool)
-                or not isinstance(v, (int, float))
-                or not math.isfinite(float(v)) or float(v) <= 0):
+        v = _finite_float(cost.get(k))
+        if v is None or v <= 0:
             reasons.append(f"COST_FIELD_MISSING_OR_NONPOSITIVE:{k}")
     for k in ("wall_seconds", "tokens", "usd", "searches", "opens"):
-        v = cost.get(k)
-        if v is None or isinstance(v, bool) or not isinstance(v, (int, float)):
+        v = _finite_float(cost.get(k))
+        if v is None:
             reasons.append(f"COST_FIELD_MISSING_OR_NONPOSITIVE:{k}")
-        elif not math.isfinite(float(v)):
+        elif k in ("wall_seconds", "tokens", "usd") and v <= 0:
             reasons.append(f"COST_FIELD_MISSING_OR_NONPOSITIVE:{k}")
-        elif k in ("wall_seconds", "tokens", "usd") and float(v) <= 0:
-            reasons.append(f"COST_FIELD_MISSING_OR_NONPOSITIVE:{k}")
-        elif float(v) < 0:
+        elif v < 0:
             reasons.append(f"COST_FIELD_MISSING_OR_NONPOSITIVE:{k}")
     usage = observations.get("usage_ratios") or {}
     if not isinstance(usage, dict):
         usage = {}
     for k in ("mean", "p90", "max"):
-        v = usage.get(k)
-        if isinstance(v, bool) or not isinstance(v, (int, float)):
+        v = _finite_float(usage.get(k))
+        if v is None:
             reasons.append(f"COST_RATIO_FIELD_MISSING_OR_INVALID:{k}")
-        elif not math.isfinite(float(v)):
-            reasons.append(f"COST_RATIO_FIELD_MISSING_OR_INVALID:{k}")
-        elif float(v) <= 0:
+        elif v <= 0:
             reasons.append(f"COST_RATIO_FIELD_NONPOSITIVE:{k}")
     # Material snapshots must bind a verified raw_ref (and its SHA-256).
     if not fixture_or_limited:
@@ -987,10 +1075,9 @@ def validate_research_evaluation(case: dict, raw_root: Path | None = None) -> di
         reasons.append("TARGET_CRITERIA_INVALID")
         criteria = {}
     legacy_ratio = criteria.get("max_cost_ratio")
-    if (legacy_ratio is not None
-            and (isinstance(legacy_ratio, bool)
-                 or not isinstance(legacy_ratio, (int, float))
-                 or not math.isfinite(float(legacy_ratio)))):
+    legacy_ratio_value = (_finite_float(legacy_ratio)
+                          if legacy_ratio is not None else None)
+    if legacy_ratio is not None and legacy_ratio_value is None:
         reasons.append("TARGET_CRITERIA_MAX_COST_RATIO_INVALID")
         legacy_ratio = None
     budget_policy = case.get("budget_policy")
@@ -1003,7 +1090,9 @@ def validate_research_evaluation(case: dict, raw_root: Path | None = None) -> di
              for k in ("mean", "p90", "max")},
             mode=selected_track,
             opt_in=bool(case.get("high_allowance_opt_in")),
-            policy=budget_policy)
+            policy=budget_policy,
+            scope_ref=str(case.get("scope_ref")
+                          or budget_policy.get("scope_ref") or "").strip())
         if selected_track is not None else
         {"status": "HOLD", "reasons": ["TRACK_POLICY_INVALID"]})
     if track_result.get("status") != "PASS":
@@ -1018,7 +1107,11 @@ def validate_research_evaluation(case: dict, raw_root: Path | None = None) -> di
         reasons.append("QUALITY_DEGRADED_OR_UNKNOWN")
     if quality.get("correctness_non_inferior") is not True:
         reasons.append("CORRECTNESS_INFERIOR")
-    if _int_or_zero(quality.get("critical_errors")) != 0:
+    raw_critical = quality.get("critical_errors", 0)
+    critical_value = _finite_float(raw_critical)
+    if critical_value is None or critical_value < 0:
+        reasons.append("CRITICAL_ERRORS_INVALID")
+    elif critical_value != 0:
         reasons.append("CRITICAL_ERRORS_NONZERO")
     if quality.get("traceability_ok") is not True:
         reasons.append("TRACEABILITY_GATE_FAILED")
@@ -1047,7 +1140,8 @@ def validate_research_evaluation(case: dict, raw_root: Path | None = None) -> di
         or r == "SCHEMA_OBJECT_INVALID:protocol"
         or r == "SCHEMA_OBJECT_INVALID:observations"
         or r.startswith(("EVALUATOR_METRICS_INVALID", "PROTOCOL_FIELD_INVALID",
-                         "MATRIX_INVALID", "TARGET_CRITERIA"))
+                         "MATRIX_INVALID", "TARGET_CRITERIA",
+                         "CRITICAL_ERRORS_INVALID"))
         for r in reasons)
     if schema_invalid and not any(
             r in reasons for r in ("BASELINE_DIGEST_MISMATCH",

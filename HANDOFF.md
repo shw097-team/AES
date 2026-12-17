@@ -1,11 +1,16 @@
-# HANDOFF — Current: CKRS-FINAL-CLOSURE (2026-12-16)
+# HANDOFF — Current: CKRS r5-upgraded candidate (v0.3.0, 2026-12-17)
 
 ## Current takeover (read this first)
 
-- Mission: `CKRS-FINAL-CLOSURE`; candidate plugin **v0.2.1** (`product/c01`).
-- State: **private candidate read via external bound acceptance receipts**;
-  this product tree does not self-declare PASS.
-- v0.2.1 fixes the two P0 defect groups from the 2026-12-16 audit: the
+- Mission: `CKRS-R5-UPGRADE`; candidate plugin **v0.3.0** (`product/c01`)
+  aligned from v0.2.2 `4199fbf` via CKRS_AMBP r5.
+- State: **C01–C09 APPLIED, gate READY next C10**; C10 requires external
+  fresh/foreign `CKRS_REVIEW_RECEIPT` and exact-set receipts bound to the
+  final product tree. `product_acceptance=NOT_RUN`, `g05_g08=NOT_RUN`,
+  release `NOT_APPLICABLE`; this product tree does not self-declare PASS.
+- Local r5 verification: 15 contract tests + 94 product regression tests
+  passed (TEST_ENV_ONLY); formal existence/acceptance remains external.
+- Historical v0.2.1 fixes below remain preserved for lineage: the
   installed plugin is self-sufficient after relocation (bundled config, no
   dev-repo paths), and acceptance derives from real host rollout events,
   per-case Oracle exit/raw checks, and a fresh review bound to a sealed

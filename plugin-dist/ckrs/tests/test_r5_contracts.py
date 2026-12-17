@@ -222,12 +222,41 @@ def test_r5_budget_tracks(tmp_path):
     assert b["result"]["status"] == "HOLD"
     assert "EXTENSION_AUTHORIZATION_REQUIRED_OVER_2_0X" in b["result"]["reasons"]
     _, b = check({"usage": {"mean": 2.1, "p90": 2.0, "max": 2.1},
+                  "scope_ref": "r5",
                   "mode": "high_allowance", "opt_in": True,
                   "policy": {"budget_mode": "high",
                              "extension_authorization": {
                                  "approved_by": "Owner", "scope_ref": "r5",
-                                 "ttl": "PT2H"}}})
+                                 "ttl": "PT2H",
+                                 "approval_id": "owner-approval:r5:test",
+                                 "approval_provenance": "OWNER_APPROVAL",
+                                 "approval_ref": "a" * 64,
+                                 "expires_at": "2099-01-01T00:00:00+00:00"}}})
     assert b["result"]["status"] == "PASS"
+    _, b = check({"usage": {"mean": 2.1, "p90": 2.0, "max": 2.1},
+                  "scope_ref": "r5",
+                  "mode": "high_allowance", "opt_in": True,
+                  "policy": {"budget_mode": "high",
+                             "extension_authorization": {
+                                 "approved_by": "Owner", "scope_ref": "other",
+                                 "ttl": "PT2H",
+                                 "approval_id": "owner-approval:r5:test",
+                                 "approval_provenance": "OWNER_APPROVAL",
+                                 "approval_ref": "a" * 64,
+                                 "expires_at": "2099-01-01T00:00:00+00:00"}}})
+    assert b["result"]["status"] == "HOLD"
+    _, b = check({"usage": {"mean": 2.1, "p90": 2.0, "max": 2.1},
+                  "scope_ref": "r5",
+                  "mode": "high_allowance", "opt_in": True,
+                  "policy": {"budget_mode": "high",
+                             "extension_authorization": {
+                                 "approved_by": "Owner", "scope_ref": "r5",
+                                 "ttl": "PT2H",
+                                 "approval_id": "owner-approval:r5:test",
+                                 "approval_provenance": "OWNER_APPROVAL",
+                                 "approval_ref": "a" * 64,
+                                 "expires_at": "2000-01-01T00:00:00+00:00"}}})
+    assert b["result"]["status"] == "HOLD"
     _, b = check({"usage": {"mean": 3.1, "p90": 3.0, "max": 3.1},
                   "mode": "high_allowance", "opt_in": True,
                   "policy": {"budget_mode": "high"}})
@@ -366,6 +395,26 @@ def test_r5_p1_same_org_subdomains_and_forged_receipts_rejected(tmp_path):
                    "--out", str(tmp_path / "o1"))
     assert b["result"]["claims"][0]["disposition"] != "VERIFIED"
     assert b["result"]["claims"][0]["independent_support_count"] == 1
+
+    # Mirror grouping is order-independent: putting the mirror first and
+    # declaring a different publisher still collapses it into the parent root.
+    mirror_first = source("mirror_first", "mirror.example",
+                          "INDEPENDENT_MEASUREMENT", tmp_path,
+                          mirror_of="d1")
+    reversed_case = {
+        "policy_version": "r5", "sources": [mirror_first, d1],
+        "claims": [{"claim_id": "c1r", "text": "claim",
+                    "material": True, "jit_triggered": True,
+                    "support_refs": ["mirror_first", "d1"]}],
+    }
+    pr = tmp_path / "mirror_reversed.json"
+    pr.write_text(json.dumps(reversed_case), encoding="utf-8")
+    _, br = run_cli("evidence-r5-verify", "--input", str(pr),
+                    "--raw-root", str(tmp_path), "--out", str(tmp_path / "o1r"))
+    assert br["result"]["claims"][0]["disposition"] != "VERIFIED"
+    assert br["result"]["claims"][0]["independent_support_count"] == 1
+    keys = {s["source_id"]: s["upstream_key"] for s in br["result"]["sources"]}
+    assert keys["mirror_first"] == keys["d1"]
 
     fake = dict(d1)
     fake["source_id"] = "fake1"
@@ -683,6 +732,34 @@ def test_r5_qmd_tiny_deadline_is_bounded_and_honest(tmp_path):
         body["query_elapsed_seconds"] <= body["deadline_seconds"])
     if body["fallback_scan_timed_out"]:
         assert body["status"] == "PARTIAL_FALLBACK"
+    # A sub-10ms deadline must not be widened by the qmd timeout clamp.
+    old_deadline = os.environ.get("CKRS_QMD_QUERY_DEADLINE_SECONDS")
+    os.environ["CKRS_QMD_BIN"] = str(fake)
+    os.environ["CKRS_QMD_NODE"] = sys.executable
+    os.environ["CKRS_QMD_QUERY_DEADLINE_SECONDS"] = "0.001"
+    try:
+        proc2, body2 = run_cli(
+            "qmd-search", "--work-dir", str(wd), "--collection", "col",
+            "--query", "NEEDLE-TINY-7319", "--mode", "query",
+            "--limit", "3", "--out", str(tmp_path / "qmd-subms-out"))
+    finally:
+        if old_bin is None:
+            os.environ.pop("CKRS_QMD_BIN", None)
+        else:
+            os.environ["CKRS_QMD_BIN"] = old_bin
+        if old_node is None:
+            os.environ.pop("CKRS_QMD_NODE", None)
+        else:
+            os.environ["CKRS_QMD_NODE"] = old_node
+        if old_deadline is None:
+            os.environ.pop("CKRS_QMD_QUERY_DEADLINE_SECONDS", None)
+        else:
+            os.environ["CKRS_QMD_QUERY_DEADLINE_SECONDS"] = old_deadline
+    assert proc2.returncode == 0, proc2.stdout + proc2.stderr
+    assert body2["deadline_seconds"] == 0.001
+    assert body2["engine"] == "ckrs_lexical_fallback"
+    assert body2["within_deadline"] is (
+        body2["query_elapsed_seconds"] <= 0.001)
 
 
 def test_r5_soft_budget_pause_extension_and_hard_limit(tmp_path):
@@ -698,10 +775,20 @@ def test_r5_soft_budget_pause_extension_and_hard_limit(tmp_path):
         "PAUSED_SOFT_LIMIT_REQUEST_EXTENSION"
     assert b["ledger"]["extension_request"]["requested_action"] == \
         "REQUEST_JIT_EXTENSION_OR_DEGRADE"
+    approval_doc = {
+        "approval_id": "owner-approval:r5:token",
+        "approval_provenance": "OWNER_APPROVAL",
+        "decision": "APPROVED", "category": "token",
+        "approved_by": "Owner", "scope_ref": "r5", "ttl": "PT1H",
+    }
+    approval_file = tmp_path / "owner-approval-token.json"
+    approval_file.write_text(json.dumps(approval_doc), encoding="utf-8")
+    approval_ref = sha(approval_file.read_bytes())
     _, b = run_cli("budget", "--file", str(ledger), "--approve-extension",
                    "token", "--approved-by", "Owner", "--scope-ref", "r5",
                    "--ttl", "PT1H", "--approval-provenance", "OWNER_APPROVAL",
-                   "--approval-ref", "owner-approval:r5:token")
+                   "--approval-ref", approval_ref,
+                   "--approval-file", str(approval_file))
     assert b["ledger"]["extension_approved"]["token"]["approved_by"] == "Owner"
     assert b["ledger"]["extension_approved"]["token"]["expires_at"]
     assert b["ledger"]["extension_approved"]["token"]["approval_provenance"] == \
@@ -727,6 +814,10 @@ def test_r5_soft_budget_pause_extension_and_hard_limit(tmp_path):
          "--approval-provenance", "OWNER_APPROVAL", "--approval-ref", "x"],
         ["--approved-by", "Owner", "--scope-ref", "r5", "--ttl", "PT1H",
          "--approval-provenance", "SELF_ASSERTED", "--approval-ref", "x"],
+        ["--approved-by", "Owner", "--scope-ref", "r5", "--ttl", "PT1H",
+         "--approval-provenance", "OWNER_APPROVAL",
+         "--approval-ref", approval_ref,
+         "--approval-file", str(approval_file), "--scope-ref", "wrong"],
     ):
         proc, b = run_cli("budget", "--file", str(ledger),
                           "--approve-extension", "retry", *extra)
@@ -737,11 +828,16 @@ def test_r5_soft_budget_pause_extension_and_hard_limit(tmp_path):
     run_cli("budget", "--file", str(exp_ledger), "--limits-json",
             json.dumps({"retry": {"limit": 10, "soft_limit": 5,
                                   "hard_limit": 10, "unit": "count"}}))
+    retry_doc = dict(approval_doc, approval_id="owner-approval:r5:retry",
+                     category="retry")
+    retry_file = tmp_path / "owner-approval-retry.json"
+    retry_file.write_text(json.dumps(retry_doc), encoding="utf-8")
+    retry_ref = sha(retry_file.read_bytes())
     _, approved = run_cli(
         "budget", "--file", str(exp_ledger), "--approve-extension", "retry",
         "--approved-by", "Owner", "--scope-ref", "r5", "--ttl", "PT1H",
         "--approval-provenance", "OWNER_APPROVAL",
-        "--approval-ref", "owner-approval:r5:retry")
+        "--approval-ref", retry_ref, "--approval-file", str(retry_file))
     saved = json.loads(exp_ledger.read_text(encoding="utf-8"))
     saved["extension_approved"]["retry"]["expires_at"] = \
         "2000-01-01T00:00:00+00:00"
@@ -775,6 +871,11 @@ def test_r5_eval_additional_type_and_judge_binding(tmp_path):
          "TARGET_CRITERIA_INVALID"),
         ("tasks_type", {"protocol.tasks": "abc"},
          "PROTOCOL_FIELD_INVALID:tasks"),
+        ("huge_cost", {"observations.cost.wall_seconds": 10 ** 309},
+         "COST_FIELD_MISSING_OR_NONPOSITIVE:wall_seconds"),
+        ("bad_critical_errors",
+         {"observations.quality.critical_errors": "bad"},
+         "CRITICAL_ERRORS_INVALID"),
     ]:
         d = tmp_path / name
         d.mkdir()

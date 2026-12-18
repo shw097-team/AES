@@ -92,7 +92,7 @@ Owner specifies license terms. See `LICENSE-PENDING.md` and `NOTICE.md`.
 ## r3 changes (2026-12-17): U1-U8 + JIT/JIT+ governance
 
 Owner authorization (2026-12-17, verbatim):
-> 用戶授權你讀取並使用"C:\Projects\Agent_Workspace\API KEY\GITHUB-REPO_SHW097-4.txt"，把本次內容上推到REPO，並公佈可用
+> 用戶授權你讀取並使用「已授權的本機 GitHub 憑證檔（路徑已於公開 repo 去識別化）」，把本次內容上推到REPO，並公佈可用
 
 - U1-U8 upgrade: host normalization/subdomain inheritance, seed relaxation,
   multi-query discovery, auto-approve/fetch backfill, evidence automation,

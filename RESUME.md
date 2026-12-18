@@ -17,7 +17,7 @@ python -B plugin-dist/ckrs/scripts/ckrs.py plugins
 python -B -m pytest -q -p no:cacheprovider --ignore=tests/technical-investigation/fixtures tests plugin-dist/ckrs/tests
 ```
 
-Set `TEMP`/`TMP` to a short workspace path (for example `C:\Projects\Agent_Workspace\CKRS_Workspace\ptmp`) on Windows if long temporary paths or symlink privileges cause unrelated environment failures.
+Set `TEMP`/`TMP` to a short local temp directory on Windows if long temporary paths or symlink privileges cause unrelated environment failures.
 
 ## History
 

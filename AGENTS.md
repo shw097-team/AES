@@ -43,13 +43,13 @@ python -B plugin-dist/ckrs/scripts/ckrs.py plugins
 python -B -m pytest -q -p no:cacheprovider --ignore=tests/technical-investigation/fixtures tests plugin-dist/ckrs/tests
 ```
 
-Expected release verification: **86 passed** (about 1.5 minutes). On Windows, set `TEMP`/`TMP` to a short workspace temp path (for example `C:\Projects\Agent_Workspace\CKRS_Workspace\ptmp`) if long temp paths or symlink privileges cause unrelated test-environment failures.
+Expected release verification: **86 passed** (about 1.5 minutes). On Windows, set `TEMP`/`TMP` to a short local temp directory if long temp paths or symlink privileges cause unrelated test-environment failures.
 
-Formal evaluation harness (local workspace, outside this repository's product tree):
+Formal evaluation v2 evidence is vendored in this repository:
 
-- v2 evidence root: `C:\Projects\Agent_Workspace\CKRS_Workspace\work\research-capability-formal-v2-2026.12.18\`
+- evidence root: `research/evidence-v2-2026.12.18/`
 - final report: `research/evidence-v2-2026.12.18/report/EVALUATION_V2_REPORT.md`
-- official evaluator: `CKRS_RESEARCH_EVAL_2026.12.17/.../scripts/research_eval.py` (score / compare / verify).
+- official evaluator: `CKRS_RESEARCH_EVAL_2026.12.17/.../scripts/research_eval.py` in the local workspace (score / compare / verify).
 
 ## Change and release workflow
 

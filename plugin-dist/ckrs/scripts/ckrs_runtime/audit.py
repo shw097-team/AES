@@ -4,14 +4,15 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 from pathlib import Path
 
 from .brief import DIMENSION_HINTS
 from .core import (
-    CliError, is_reparse_point, read_file_checked, sha256_bytes, utc_now,
-    write_json_atomic,
+    CliError, has_reparse_in_existing_path, is_reparse_point,
+    read_file_checked, sha256_bytes, utc_now, write_json_atomic,
 )
 
 
@@ -24,7 +25,8 @@ EXTRA_DIMENSION_LABELS = {
 }
 
 LOCATOR_PATTERNS = (
-    ("file_ref", re.compile(r"\bfile:[^\s`'\"<>]+:\d+")),
+    ("file_ref", re.compile(
+        r"\bfile:[^\s`'\"<>]+:\d+(?:\s*[-–]\s*\d+)?")),
     ("bracket_ref", re.compile(r"《[^》\n]{1,100}》\s*[:：]\s*\d+(?:\s*[-–]\s*\d+)?")),
     ("L_ref", re.compile(r"\bL\d+(?:\s*[-–]\s*L?\d+)?")),
     ("line_cn", re.compile(r"第\s*\d+\s*行")),
@@ -67,11 +69,14 @@ def _safe_rel(value: str) -> str | None:
 
 
 def _scan_inventory(root: Path):
-    root = root.resolve()
-    if not root.is_dir():
-        raise CliError("SOURCE_ROOT_MISSING", f"source root 不存在：{root}", 2)
-    if is_reparse_point(root):
+    raw_root = Path(root)
+    if not raw_root.exists():
+        raise CliError("SOURCE_ROOT_MISSING", f"source root 不存在：{raw_root}", 2)
+    if has_reparse_in_existing_path(raw_root) or is_reparse_point(raw_root):
         raise CliError("SOURCE_ROOT_UNSAFE", "source root 不可為 reparse", 3)
+    root = raw_root.resolve(strict=True)
+    if not root.is_dir():
+        raise CliError("SOURCE_ROOT_MISSING", "source root 必須是目錄", 2)
     files: list[Path] = []
     errors: list[str] = []
     skip_parts = {".git", "__pycache__", ".pytest_cache"}
@@ -152,15 +157,25 @@ def _validate_explicit_locators(refs: list[str], inventory: set[str],
     for ref in refs:
         rel = None
         line = None
+        line_end = None
         if ref.startswith("file:"):
             body = ref[5:]
-            if ":" in body:
-                candidate, line_s = body.rsplit(":", 1)
+            parts = body.rsplit(":", 1)
+            if len(parts) == 2:
+                candidate, line_s = parts
                 rel = _safe_rel(candidate)
-                try:
-                    line = int(line_s)
-                except ValueError:
-                    line = None
+                mline = re.fullmatch(r"(\d+)(?:\s*[-–]\s*(\d+))?", line_s)
+                if mline:
+                    line = int(mline.group(1))
+                    line_end = int(mline.group(2)) if mline.group(2) else line
+            if rel is None or line is None:
+                checked += 1
+                invalid.append({
+                    "ref": ref,
+                    "reason": ("UNSAFE_OR_INVALID_PATH" if rel is None
+                               else "INVALID_LINE"),
+                })
+                continue
         else:
             m = re.match(r"(.+)\.(?:md|txt|json|html|htm|pdf|docx|xlsx|pptx)\s*[:：]\s*(\d+)", ref, re.I)
             if m:
@@ -168,6 +183,7 @@ def _validate_explicit_locators(refs: list[str], inventory: set[str],
                 if name_counts.get(name) == 1:
                     rel = unique_rel[name]
                     line = int(m.group(2))
+                    line_end = line
         if not rel or line is None:
             continue
         checked += 1
@@ -179,12 +195,44 @@ def _validate_explicit_locators(refs: list[str], inventory: set[str],
         except Exception:  # noqa: BLE001
             invalid.append({"ref": ref, "reason": "FILE_UNREADABLE"})
             continue
-        if line < 1 or line > maximum:
+        if line_end is None:
+            line_end = line
+        if line < 1 or line_end < line or line_end > maximum:
             invalid.append({"ref": ref, "reason": "LINE_OUT_OF_RANGE",
-                            "line": line, "max_line": maximum})
+                            "line": line, "line_end": line_end,
+                            "max_line": maximum})
             continue
         valid += 1
     return {"checked": checked, "valid": valid, "invalid": invalid}
+
+
+def _dimension_covered(report_text: str, hints: tuple[str, ...]) -> bool:
+    low_hints = [str(h).casefold() for h in hints]
+    for raw in report_text.splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        low = line.casefold()
+        first = low[:120]
+        is_heading = bool(re.match(r"^#{1,6}\s+", line))
+        is_list_or_bold = bool(
+            re.match(r"^(?:[-*+]\s+|\d+[.)、]\s*)", line)
+            or line.startswith("**") or line.startswith("__"))
+        is_table = line.startswith("|")
+        if not (is_heading or is_list_or_bold or is_table):
+            continue
+        window = low if is_heading else first
+        if any(h in window for h in low_hints):
+            return True
+    return False
+
+
+def _threshold_value(value, name: str) -> float | int:
+    if (isinstance(value, bool) or not isinstance(value, (int, float))
+            or not math.isfinite(value) or value < 0):
+        raise CliError(
+            "BAD_THRESHOLD", f"{name} 必須是有限非負數：{value!r}", 2)
+    return value
 
 
 def cmd_report_audit(args: list[str], ctx: dict) -> dict:
@@ -202,6 +250,10 @@ def cmd_report_audit(args: list[str], ctx: dict) -> dict:
     ns = p.parse_args(args)
     if not ns.report.is_file():
         raise CliError("REPORT_MISSING", f"report 不存在：{ns.report}", 2)
+    report_raw, _, _ = read_file_checked(ns.report, max_bytes=16 * 1024 * 1024)
+    report_text = report_raw.decode("utf-8-sig", errors="replace")
+    report_sha = sha256_bytes(report_raw)
+    report_bytes = len(report_raw)
 
     dimensions: list[str] = []
     threshold = {
@@ -219,8 +271,9 @@ def cmd_report_audit(args: list[str], ctx: dict) -> dict:
         obligations = brief_contract.get("coverage_obligations") or {}
         configured = obligations.get("audit_thresholds") or {}
         for key in threshold:
-            if isinstance(configured.get(key), (int, float)):
-                threshold[key] = configured[key]
+            if key in configured:
+                threshold[key] = _threshold_value(
+                    configured[key], f"brief.audit_thresholds.{key}")
     for dim in ns.dimension:
         if dim not in dimensions:
             dimensions.append(dim)
@@ -234,15 +287,16 @@ def cmd_report_audit(args: list[str], ctx: dict) -> dict:
         threshold["min_distinct_source_files"] = ns.min_source_files
     if ns.min_source_coverage is not None:
         threshold["min_source_coverage_ratio"] = ns.min_source_coverage
+    for key in list(threshold):
+        threshold[key] = _threshold_value(threshold[key], key)
 
-    report_text = _read_text(ns.report, "report")
     report_norm = report_text.casefold()
     labels = _label_map()
     covered = []
     missing = []
     for dim in dimensions:
         hints = labels.get(dim, (dim.replace("_", " "), dim))
-        if any(str(h).casefold() in report_norm for h in hints):
+        if _dimension_covered(report_text, hints):
             covered.append(dim)
         else:
             missing.append(dim)
@@ -253,13 +307,28 @@ def cmd_report_audit(args: list[str], ctx: dict) -> dict:
     warnings: list[str] = []
     inventory_rels: list[str] = []
     root = None
+    scan_errors: list[str] = []
+    if ns.strict_coverage and not ns.source_root:
+        errors.append("SOURCE_ROOT_REQUIRED_FOR_STRICT_COVERAGE")
     if ns.source_root:
         root, inventory_rels, scan_errors = _scan_inventory(ns.source_root)
         inv_set = set(inventory_rels)
+        name_counts: dict[str, int] = {}
+        stem_counts: dict[str, int] = {}
+        for rel in inventory_rels:
+            pth = Path(rel)
+            name_counts[pth.name.casefold()] = name_counts.get(
+                pth.name.casefold(), 0) + 1
+            stem_counts[pth.stem.casefold()] = stem_counts.get(
+                pth.stem.casefold(), 0) + 1
         referenced = []
         for rel in inventory_rels:
             pth = Path(rel)
-            names = {rel.casefold(), pth.name.casefold(), pth.stem.casefold()}
+            names = {rel.casefold()}
+            if name_counts.get(pth.name.casefold()) == 1:
+                names.add(pth.name.casefold())
+            if stem_counts.get(pth.stem.casefold()) == 1:
+                names.add(pth.stem.casefold())
             if any(len(n) >= 4 and n in report_norm for n in names):
                 referenced.append(rel)
         coverage_ratio = (
@@ -278,6 +347,9 @@ def cmd_report_audit(args: list[str], ctx: dict) -> dict:
         }
         explicit_validation = _validate_explicit_locators(
             matches, inv_set, root)
+        if scan_errors:
+            msg = f"SOURCE_SCAN_INCOMPLETE:{len(scan_errors)}"
+            (errors if ns.strict_coverage else warnings).append(msg)
     else:
         explicit_validation = _validate_explicit_locators(
             matches, set(), None)
@@ -287,10 +359,15 @@ def cmd_report_audit(args: list[str], ctx: dict) -> dict:
     for bad in explicit_validation["invalid"]:
         errors.append("INVALID_FILE_LOCATOR:" + str(bad.get("ref")))
     locator_count = len(matches)
+    distinct_locator_count = len(distinct)
     min_locators = int(threshold["min_locators"])
-    if locator_count < min_locators:
-        msg = f"LOCATOR_COUNT_BELOW_MIN:{locator_count}:{min_locators}"
+    if distinct_locator_count < min_locators:
+        msg = (f"LOCATOR_COUNT_BELOW_MIN:{distinct_locator_count}:"
+               f"{min_locators}")
         (errors if ns.strict_coverage else warnings).append(msg)
+    if (ns.strict_coverage and ns.source_root
+            and explicit_validation["valid"] < 1):
+        errors.append("NO_VALIDATED_FILE_LOCATOR")
     if source_info is not None:
         min_sources = int(threshold["min_distinct_source_files"])
         min_ratio = float(threshold["min_source_coverage_ratio"])
@@ -311,15 +388,15 @@ def cmd_report_audit(args: list[str], ctx: dict) -> dict:
         "kind": "ReportAudit",
         "at": utc_now(),
         "report_ref": ns.report.name,
-        "report_sha256": sha256_bytes(ns.report.read_bytes()),
-        "report_bytes": ns.report.stat().st_size,
+        "report_sha256": report_sha,
+        "report_bytes": report_bytes,
         "report_lines": len(report_text.splitlines()),
         "non_whitespace_chars": len(re.sub(r"\s+", "", report_text)),
         "requested_dimensions": dimensions,
         "covered_dimensions": covered,
         "missing_dimensions": missing,
         "locator_count": locator_count,
-        "distinct_locator_count": len(distinct),
+        "distinct_locator_count": distinct_locator_count,
         "locator_pattern_counts": pattern_counts,
         "distinct_locator_sample": distinct[:30],
         "explicit_file_locators": explicit_validation,

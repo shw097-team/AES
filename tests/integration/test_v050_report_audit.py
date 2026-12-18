@@ -176,3 +176,78 @@ def test_v05_report_audit_fail_closed_cases(tmp_path):
     assert len(invalid) == 2
     assert any(e.startswith("INVALID_FILE_LOCATOR:")
                for e in body["errors"])
+
+
+def test_v05_report_audit_rejects_unsafe_duplicate_and_bad_thresholds(tmp_path):
+    src = tmp_path / "sources"
+    make_sources(src, 3)
+
+    # Traversal / absolute file refs must be invalid, not silently skipped.
+    unsafe = tmp_path / "unsafe.md"
+    unsafe.write_text(
+        "# 原始意圖\nfile:../outside.md:1 file:/etc/passwd:1 "
+        "file:C:\\secret.md:1\n",
+        encoding="utf-8")
+    proc, body = cli(
+        "report-audit", "--report", str(unsafe),
+        "--dimension", "original_intent",
+        "--source-root", str(src),
+        "--min-locators", "0", "--strict-coverage")
+    assert proc.returncode != 0
+    invalid = body["explicit_file_locators"]["invalid"]
+    assert len(invalid) == 3
+    assert all(x["reason"] in {"UNSAFE_OR_INVALID_PATH", "INVALID_LINE"}
+               for x in invalid)
+    assert any(e.startswith("INVALID_FILE_LOCATOR:")
+               for e in body["errors"])
+
+    # Repeated identical locators must not satisfy distinct-locator threshold.
+    repeated = tmp_path / "repeated.md"
+    repeated.write_text(
+        "# 原始意圖\n" + " ".join(["L1"] * 12) + "\n",
+        encoding="utf-8")
+    proc, body = cli(
+        "report-audit", "--report", str(repeated),
+        "--dimension", "original_intent",
+        "--min-locators", "3", "--strict-coverage",
+        "--source-root", str(src))
+    assert proc.returncode != 0
+    assert body["distinct_locator_count"] == 1
+    assert any(e.startswith("LOCATOR_COUNT_BELOW_MIN:")
+               for e in body["errors"])
+    assert "NO_VALIDATED_FILE_LOCATOR" in body["errors"]
+
+    # Strict coverage without source-root fails closed.
+    report = tmp_path / "basic.md"
+    report.write_text("# 原始意圖\nfile:doc1.md:1\n", encoding="utf-8")
+    proc, body = cli(
+        "report-audit", "--report", str(report),
+        "--dimension", "original_intent",
+        "--strict-coverage")
+    assert proc.returncode != 0
+    assert "SOURCE_ROOT_REQUIRED_FOR_STRICT_COVERAGE" in body["errors"]
+
+    # Invalid thresholds fail closed (negative / NaN).
+    proc, body = cli(
+        "report-audit", "--report", str(report),
+        "--dimension", "original_intent",
+        "--min-source-coverage", "-1")
+    assert proc.returncode != 0
+    assert body["error"]["code"] == "BAD_THRESHOLD"
+    proc, body = cli(
+        "report-audit", "--report", str(report),
+        "--dimension", "original_intent",
+        "--min-source-coverage", "nan")
+    assert proc.returncode != 0
+    assert body["error"]["code"] == "BAD_THRESHOLD"
+
+    # Incidental mention in prose is not a substantive dimension coverage.
+    incidental = tmp_path / "incidental.md"
+    incidental.write_text(
+        "# 摘要\n這份報告尚未處理需求，也沒有來源證據。\n",
+        encoding="utf-8")
+    proc, body = cli(
+        "report-audit", "--report", str(incidental),
+        "--dimension", "requirements", "--min-locators", "0")
+    assert proc.returncode != 0
+    assert "requirements" in body["missing_dimensions"]

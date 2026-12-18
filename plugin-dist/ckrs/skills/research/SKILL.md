@@ -72,14 +72,17 @@ native Codex tools rather than rebuilding search, planners or observability.
      --report <run-dir>/<canonical_report> `
      --brief-file <run-dir>/brief.json `
      --source-root <authorized-source-root> `
-     --strict-coverage --out <run-dir>/report-audit.json
+     --out <run-dir>/report-audit.json
    ```
-   It reports `missing_dimensions`, locator counts, source-inventory coverage,
-   and invalid explicit file locators. If any error appears (missing dimension,
-   `LOCATOR_COUNT_BELOW_MIN`, `SOURCE_COVERAGE_BELOW_MIN`, invalid locator),
-   treat it as an O4 coverage gap: run targeted O1b/O3b re-read, update the
-   report, and rerun the audit before marking O8 done. The audit is a coverage
-   heuristic, not a semantic truth judge.
+   Add `--strict-coverage` when `coverage_obligations.strict_coverage_recommended`
+   is true (long/multi-source work) or the user asks for strict coverage; keep
+   quick/single-line tasks advisory. The audit reports `missing_dimensions`,
+   locator counts, source-inventory coverage, and invalid explicit file
+   locators. Missing dimensions and invalid explicit locators always fail.
+   In strict mode, locator or source-coverage failures also fail; treat any
+   audit failure as an O4 coverage gap, run targeted O1b/O3b re-read, update
+   the report, and rerun the audit before marking O8 done. The audit is a
+   coverage heuristic, not a semantic truth judge.
 
 5. **Evidence axes and triggers.** For structured claims use
    `evidence-verify`. It reports four separate axes: `provenance`,

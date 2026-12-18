@@ -12,11 +12,11 @@
 | P03 | 聚合 baseline、score、凍結 target v2、verify | DONE | `judging/baseline-evaluation-v2.json`、`target-v2/frozen/upgrade_target.json`（digest `d39af11c...`）、verify PASS |
 | P04 | Dev split（8 題 repeat-1）候選生成 → 3 judges → 收斂檢查 | DONE（通過） | `dev/dev-prompt.txt`、`dev/answers/upgrade/repeat-1`、`judging/dev-evaluation-v2.json`（upgrade 全 1.0000、CE=0；cost mean 1.19x、max 2.306x） |
 | P05 | 凍結正式候選 prompt/commit | DONE | `candidate-freeze.json`、`formal-prompts/upgrade/repeat-{1,2}/S{1..4}.txt` |
-| P06 | 正式 upgrade 候選生成一次：8 batches（48×2=96 答） | IN_PROGRESS | `answers/upgrade/repeat-{1,2}`、`protocol/ledger-formal.jsonl` |
-| P07 | 候選 citation 驗證、遥測邊界計算、prepare formal bundles（V2-U1/U2） | PENDING | `protocol/telemetry-upgrade-formal.json`、`judging/bundle-map-formal.json` |
-| P08 | 正式盲評：2 bundles × 3 judges = 6 judge 檔（同一凍結協定） | PENDING | `judging/results/V2-U{1,2}-J{1,2,3}.json` |
-| P09 | 正式聚合、score、compare、v2 decision、RCA/驗收 | PENDING | `result-bundle-v2.json`、`judging/candidate-evaluation-v2.json`、`judging/comparison-v2.json`、`v2-decision.json` |
-| P10 | 報告、證據打包、GitHub 公開 repo 推送與 readback | PENDING | `report/`、`repo-push-readback.json` |
+| P06 | 正式 upgrade 候選生成一次：8 batches（48×2=96 答） | DONE | `answers/upgrade/repeat-{1,2}`、`protocol/ledger-formal.jsonl`（96/96；citation 0 errors） |
+| P07 | 候選 citation 驗證、遥測邊界計算、prepare formal bundles（V2-U1/U2） | DONE | `protocol/telemetry-upgrade-formal.json`（96/96 traceable）、`judging/bundle-map-formal.json` |
+| P08 | 正式盲評：2 bundles × 3 judges = 6 judge 檔（同一凍結協定） | DONE | `judging/results/V2-U{1,2}-J{1,2,3}.json`（6/6 自檢 PASS） |
+| P09 | 正式聚合、score、compare、v2 decision、RCA/驗收 | DONE | `result-bundle-v2.json`、`candidate-evaluation-v2.json`、`comparison-v2.json`（`UPGRADE_EFFECTIVE`，digest `b39a7f89...`）、`v2-decision.json` |
+| P10 | 報告、證據打包、GitHub 公開 repo 推送與 readback | DONE | `report/EVALUATION_V2_REPORT.md`、`repo-export/`、`repo-push-readback.json`；remote branches `research/eval-v2-2026.12.18`、`research/eval-v2-product-2026.12.18` |
 
 ## 執行順序與最小化規則
 

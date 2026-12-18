@@ -362,6 +362,12 @@ def test_t11_jit_dynamic_dag_gap_loop_trigger_skip_and_budget(tmp_path):
                         "--node", "O6", "--status", bad_status)
         assert proc.returncode != 0
         assert err["error"]["code"] == "TRIGGERED_CHALLENGE_CANNOT_SKIP"
+    proc, err = cli(
+        "jit-advance", "--state-file", str(state3),
+        "--node", "O6", "--status", "NOT_TRIGGERED",
+        "--triggered", "false")
+    assert proc.returncode != 0
+    assert err["error"]["code"] == "TRIGGERED_CANNOT_BE_CLEARED"
 
     # Budget configured but zero usage recorded cannot complete at O8.
     run4 = tmp_path / "run-budget-zero"

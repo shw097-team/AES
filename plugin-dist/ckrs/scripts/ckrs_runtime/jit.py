@@ -327,7 +327,12 @@ def cmd_jit_advance(args: list[str], ctx: dict) -> dict:
     if ns.node not in nodes:
         raise CliError("NODE_UNKNOWN", f"未知 DAG 節點：{ns.node}", 2)
     if ns.triggered is not None:
-        state["triggered"] = ns.triggered == "true"
+        requested_trigger = ns.triggered == "true"
+        if state.get("triggered") is True and not requested_trigger:
+            raise CliError(
+                "TRIGGERED_CANNOT_BE_CLEARED",
+                "trigger 一旦為 true 不得在同一或後續命令清為 false", 3)
+        state["triggered"] = requested_trigger
         if nodes.get("O6", {}).get("status") == "NOT_TRIGGERED" and state["triggered"]:
             nodes["O6"]["status"] = "PENDING"
     node = nodes[ns.node]

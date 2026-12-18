@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "product": "CKRS (Composable Knowledge & Research Stack)",
-  "mission": "CKRS-R7-LIVE-SCOPE-REPAIR",
-  "mission_status": "LOCAL_CANDIDATE_TEST_ENV_ONLY",
-  "product_status": "PRIVATE_CANDIDATE",
+  "mission": "CKRS-V0.3.0-FORMAL-RELEASE",
+  "mission_status": "COMPLETE",
+  "product_status": "FORMAL_RELEASED_PRIMARY_CLOSED",
   "plugin_version": "0.3.0",
-  "as_of": "2026-12-17",
+  "as_of": "2026-12-18",
   "qmd_hardening": {
     "base_version": "0.2.1",
     "qmd_pin": "2.9.0",
@@ -32,7 +32,7 @@
     "c_native_research_rca": "NATIVE_RECEIPTS_OUTSIDE_SUBJECT",
     "d_exact_set_64": "BOUND_EXACT_SET_RECEIPT_OUTSIDE_SUBJECT",
     "e_private_lkg": "OFFICIAL_LOADER_RECEIPTS_OUTSIDE_SUBJECT",
-    "formal_release": "NOT_AUTHORIZED",
+    "formal_release": "AUTHORIZED_RELEASED_2026-12-18",
     "blocked_capabilities": [],
     "environmental_limits": [
       "Production KB endpoint and external paid/auth specialist services are not bundled; local authenticated representative KB and approved U1/mature equivalents are used.",
@@ -193,7 +193,7 @@
     "head_policy": "tag ambp-2026.12.14-r2 on final metadata commit; receipt commit follows"
   },
   "license": "PENDING (see LICENSE-PENDING.md)",
-  "release": "NOT_APPLICABLE (product not built)",
+  "release": "RELEASED (v0.3.0, Owner-authorized 2026-12-18; main; tag v0.3.0)",
   "projection": {
     "public_bundle_digest": "71e293e821c5b1a09d7d0362bbf673f7f98f1e5746ffa852472f6ccb9a7f9a6c",
     "private_bundle_digest": "0bf8feec32e1ee54ae15daade5bb6cfce5eb435b9daf82c6858bbe18a8822069",
@@ -317,5 +317,83 @@
     "g05_g08": "NOT_RUN",
     "release": "NOT_APPLICABLE",
     "note": "Tracked VERSION does not self-reference its own commit hash; git HEAD is authoritative."
+  },
+  "release_2026_12_18": {
+    "version": "0.3.0",
+    "status": "FORMAL_RELEASED_PRIMARY_CLOSED",
+    "date": "2026-12-18",
+    "owner_authorization": "正式升格主用、對外發布、產品結案；授權上推REPO併入MAIN、工程衛生整理、README/AGENTS重構、產出最新版zip供上傳到GPT進行外掛更新。",
+    "canonical_branch": "main",
+    "release_tag": "v0.3.0",
+    "rollback_lkg": "v0.2.1",
+    "release_artifact": {
+      "path": "releases/ckrs-0.3.0-skills-plugin.zip",
+      "sha256": "cdaaecd485ab8c6cc1ebe7fbee7eba9b36e04068643cc5e0e60d13fa1bd21ba0",
+      "bytes": 184919,
+      "files": 45,
+      "layout": "plugin.json at ZIP root; skills/<name>/SKILL.md; scripts/, config/, dependencies.json, README.md; excludes tests/, __pycache__/, *.pyc, .pytest_cache/",
+      "target_host": "GPT (ChatGPT) skills-plugin update"
+    },
+    "verification": {
+      "product_tests": "86 passed",
+      "answers_citation_valid": "288/288",
+      "judge_files_valid": "21/21 (18 formal + 3 dev)",
+      "target_verify": "PASS (baseline_rechecked=true)"
+    },
+    "hygiene": {
+      "gitignore_added": true,
+      "pytest_cache_removed": true,
+      "ci_version_assertion": "0.3.0",
+      "tracked_local_path_or_secret_hits": 0,
+      "docs_refactored": [
+        "README.md",
+        "AGENTS.md",
+        "plugin-dist/ckrs/README.md",
+        "STATUS.md",
+        "RELEASE-STATUS.md",
+        "CLOSEOUT.md",
+        "HANDOFF.md",
+        "RESUME.md"
+      ]
+    },
+    "license": "PENDING — All rights reserved until Owner specifies license terms (LICENSE-PENDING.md, NOTICE.md)"
+  },
+  "formal_evaluation_v2": {
+    "protocol": "pre-registered common 3-judge median/majority; 3 fresh blind judges per 48-answer bundle; all 3 arms re-judged; dev split before one formal 48x2x3 run",
+    "verdict": "UPGRADE_EFFECTIVE",
+    "official_compare_ok": true,
+    "digests": {
+      "freeze": "07b81cb2aac7931382dad73a0758ef826b64f0005f3ca6f3fa3f84bbcd602576",
+      "baseline": "56e1bddffd5b11c9c116cffd3befc583f618b1728c2710940ad26c0718b9b722",
+      "target": "d39af11cbdb7b5950da8bcde6ad00fe8595de59898302075ea72fa1ade09d111",
+      "candidate_evaluation": "bb4c819dd095250783e6b2dbc448979655db4864c352ca38881941910edd5961",
+      "comparison": "b39a7f8918161c0ad05659f101e9246d369d7f1713f499536bf7bcc3f450363d"
+    },
+    "upgrade_metrics": {
+      "correctness": 0.9881944444444443,
+      "critical_errors": 0.0,
+      "traceability": 0.9979166666666667,
+      "breadth": 0.9979166666666667,
+      "depth": 0.9932870370370371,
+      "overall_coverage": 0.9955548745518596,
+      "usability": 0.9812499999999998
+    },
+    "deltas_vs_current": {
+      "correctness": 0.03263888888888866,
+      "critical_errors": -1.0,
+      "traceability": 0.026388888888888906,
+      "breadth": 0.04236111111111107,
+      "depth": 0.042592592592592515,
+      "overall_coverage": 0.042471793146772074,
+      "usability": 0.0499999999999996
+    },
+    "cost_task_level": {
+      "mean": 1.0758664684917956,
+      "p90": 1.6707595605251195,
+      "max": 1.79275165305072,
+      "cap": 3.0
+    },
+    "evidence_path": "research/evidence-v2-2026.12.18/",
+    "report": "research/evidence-v2-2026.12.18/report/EVALUATION_V2_REPORT.md"
   }
 }

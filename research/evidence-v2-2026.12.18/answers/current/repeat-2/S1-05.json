@@ -1,0 +1,35 @@
+{
+  "task_id": "S1-05",
+  "answer": "依 RFC 6749 §3.3：(1) scope 參數的值表示為以空格分隔、大小寫敏感的系列字串；這些字串由授權伺服器定義。若值包含多個以空格分隔的字串，其順序不影響結果，且每個字串都會為所請求的 scope 增加一項額外存取範圍。(2) ABNF 為：scope = scope-token *( SP scope-token )，scope-token = 1*( %x21 / %x23-5B / %x5D-7E )；亦即 scope 至少有一個 scope-token，其後可為零或多個「空格加 scope-token」，而每個 scope-token 由一個以上、屬於所列字元範圍的字元組成。(3) 授權伺服器 MAY 依其授權伺服器政策或資源所有者的指示，完全或部分忽略客戶端請求的 scope；若簽發的存取權杖範圍與客戶端請求不同，授權伺服器 MUST 在回應中包含 \"scope\" 參數，以告知客戶端實際授予的範圍。(4) 若客戶端在請求授權時省略 scope 參數，授權伺服器 MUST 採下列二選一：使用預先定義的預設值處理該請求，或以無效 scope 為由使請求失敗。授權伺服器 SHOULD 記錄其 scope 要求及預設值（若有定義）。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 1277,
+      "line_end": 1281,
+      "section": "3.3",
+      "quote": "The value of the scope parameter is expressed as a list of space- delimited, case-sensitive strings. The strings are defined by the authorization server. If the value contains multiple space-delimited strings, their order does not matter, and each string adds an additional access range to the requested scope."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1283,
+      "line_end": 1284,
+      "section": "3.3",
+      "quote": "scope = scope-token *( SP scope-token ) scope-token = 1*( %x21 / %x23-5B / %x5D-7E )"
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1286,
+      "line_end": 1291,
+      "section": "3.3",
+      "quote": "The authorization server MAY fully or partially ignore the scope requested by the client, based on the authorization server policy or the resource owner's instructions. If the issued access token scope is different from the one requested by the client, the authorization server MUST include the \"scope\" response parameter to inform the client of the actual scope granted."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1293,
+      "line_end": 1297,
+      "section": "3.3",
+      "quote": "If the client omits the scope parameter when requesting authorization, the authorization server MUST either process the request using a pre-defined default value or fail the request indicating an invalid scope. The authorization server SHOULD document its scope requirements and default value (if defined)."
+    }
+  ],
+  "uncertainties": []
+}

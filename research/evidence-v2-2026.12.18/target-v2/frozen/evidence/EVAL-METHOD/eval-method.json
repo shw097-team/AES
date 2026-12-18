@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "kind": "CKRSResearchFormalEvalMethod",
+  "suite_digest": "62e9b5951d2dce897f82265d5265fb861c20267f9704f793c1ec2631d5b66ed1",
+  "task_count": 48,
+  "strata": [
+    "S1",
+    "S2",
+    "S3",
+    "S4"
+  ],
+  "repeats": 2,
+  "arms": [
+    "native",
+    "current",
+    "upgrade"
+  ],
+  "judging": "V2 common protocol: three fresh blind judges per 48-answer bundle, labels shuffled with pre-registered seed 2026121818, same rubric and calibrated verdict definitions; aggregation: hit=majority, depth=median, verdict=majority/median-severity, usability=median, critical_errors=median. All three arms re-judged under this protocol.",
+  "judge_protocol_digest": "07b81cb2aac7931382dad73a0758ef826b64f0005f3ca6f3fa3f84bbcd602576",
+  "objective_citation": "All v2 answer files validated: JSON schema/task_id, file basename, line bounds, whitespace-normalized verbatim quote in range; 0 errors.",
+  "telemetry": "Host-native subagent rollouts: token_count cumulative usage and per-task answer-file boundary (answer mtime + rollout sha256 + token before/after boundary) within each 12-task stratum batch; no self-reported cost.",
+  "cost_policy": {
+    "v2_primary": "mean_ratio <= 2.5 and p90_ratio <= 3.0",
+    "max_policy": "max ratio is diagnostic; if max > 3.0 only for <=2 traceable task x repeat boundaries and mean/p90 pass, v2 decision wrapper may classify UPGRADE_EFFECTIVE_UNDER_V2_OUTLIER_POLICY while also reporting the official research_eval.py compare verdict and digest; otherwise cost fails."
+  },
+  "threshold_calibration": "V2 target is built from native/current baseline answers re-judged under the frozen 3-judge protocol before any v2 upgrade candidate result. Quality thresholds unchanged: min_gain=0.01 on breadth/depth/overall_coverage/usability; correctness margin -0.02; traceability >=0.90; critical_errors=0; 48 tasks/4 strata/2 repeats/3 arms; high allowance mean<=2.5x and p90<=3.0x with registered max outlier policy."
+}

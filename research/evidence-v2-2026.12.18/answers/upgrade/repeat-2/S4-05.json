@@ -1,0 +1,56 @@
+{
+  "task_id": "S4-05",
+  "answer": "【規範基線與風險】同一 issuer 只表示相同 AS，不代表每個 RS 都可接受所有 token；若只驗簽章與 exp，任一 RS 洩漏的 token 即可橫向重用到其他微服務，過寬 scope 又擴大讀寫與資源範圍。【RFC 明文 SHOULD】RFC 9700 §2.3：token 權限應限於特定應用／用途的最小值，以防超出資源所有者授權、使用者權限與縮小洩漏衝擊；尤其 access token SHOULD 受眾限制於特定 RS，不可行時才限於一小組 RS；亦 SHOULD 限制於特定資源與動作。【RFC 明文 MUST】AS 關聯 token 與資源後，每個 RS 對每個請求都有義務驗證 token 是否原本要給自己；若否則 MUST 拒絕。對資源／動作也須每請求驗證，不符即拒絕。§4.10.2 說明受眾可用邏輯名稱、URL（防釣魚需用 client 實際請求 URL）或憑證指紋；client 可用 scope 或 RFC8707 resource 告訴 AS，但 RFC6749 未定義 wildcard scope，RFC9068 `aud` 是 MAY，具體 token 格式屬 corpus【未規定／UNSPECIFIED】。\n【架構與簽發】1.【實作推論】建立資源登錄表，為每微服務配置唯一 canonical audience（實際 URL 或不可混淆的資源 ID）及允許 action；AS 依 client_id、租戶、要求動作計算最少權限並逐 RS 簽發獨立 token。多 RS 時應 mint 新 token，避免共用萬用字元；AS 可用 `resource`／scope 對應 RS（RFC9700 明文 MAY），但範圍語法與衍生規則【未規定／UNSPECIFIED】。2.【RFC 明文 SHOULD／MAY】RFC 6749 §3.3：scope 是 AS 定義、以空格分隔且大小寫敏感的 token 清單；AS 可依政策／資源所有者指示全部或部分忽略要求，MAY 發給比要求更少權限；若實際簽發不同，MUST 在回應的 scope 告知。未帶 scope 時 MUST 用預設值或失敗為 invalid scope，且 SHOULD 文件化。RFC 6749 §10.3：client SHOULD 請求最小 scope；AS SHOULD 納入 client identity 決定核准範圍。3.【RFC 明文 SHOULD】透過 client onboarding、同意頁與 CI 拒絕 `*`、`all` 等 corpus 未定義的萬用字元；應用只宣告 endpoint 真正需要的 scope，AS 不把未註冊字串當授權。【實作推論】審查現有過寬 token 並以逐服務 token 取代，過渡期縮短有效期限（期限數值【未規定／UNSPECIFIED】）。\n【RS 每請求驗證流程】-【RFC 明文 MUST】RFC 6749 §7：RS 必須驗證 access token、確認未過期且其 scope 涵蓋所請求資源；驗證方法與錯誤細節由部署／token type 決定。§7.1：token type 定義可有 type-specific attributes 與 HTTP authentication method；client 若不瞭解 token type MUST NOT 使用，因此 RS 必須按已註冊 scheme 處理（如 Bearer 的 Authorization 標頭僅為例子，實作可採已約定的 type）。-【RFC 明文 MUST】§10.3：token（含機密屬性）在傳輸與儲存皆須保密，僅分享給 AS、該 token 有效的 RS 與獲簽發 client，且傳輸必須 TLS 並驗證伺服器。這不允許把 token 廣播給其他微服務。【實作推論】具體驗證順序：只接受核准演算法／金鑰，驗簽章與 issuer，再核對 token 的 audience 精準等於本 RS、有效期、所需 scope／resource／action，最後才進業務邏輯；失敗在閘道與 RS 都拒絕（defense in depth）。不同 issuer、簽章錯誤、過期、撤銷、audience 缺漏／多重不符與 scope 不足皆不得執行；撤銷檢查實作方式與狀態碼／錯誤碼在 corpus 中【未規定／UNSPECIFIED】。\n【測試矩陣】1. 跨服務重用：RS-A 的 token 打 RS-B、audience 小集合外的 RS、audience 缺失或 `A,B` 字串混淆→全拒；audience 含 A,B 的小集合只在核准範圍內成功。2. 驗證負面：同一 issuer 但簽章錯誤、未知金鑰／演算法降級、過期、撤銷、不同 issuer 的有效簽章 token→全拒；RS 不可只驗簽章與 exp。3. scope 與降權：要求 `*`／超出 allowlist→拒絕或 AS 縮減；AS 僅授予 read 時回應 scope 必須正確，read 成功、write／刪除被拒；不得因 token 有 read 就放行其他資源或動作。4. scope 變更：範圍縮減後舊高權限 token 依到期／撤銷策略失效，新 token 只能做新 scope；AS 增刪 scope 後 client 依回應實際 scope 操作。5. token type：未知 type client 不使用；不同 type 所需屬性／認證方法缺失時拒收。",
+  "citations": [
+    {
+      "file": "rfc9700.md",
+      "line_start": 393,
+      "line_end": 411,
+      "section": "§2.3 Access Token Privilege Restriction",
+      "quote": "The privileges associated with an access token SHOULD be restricted to the minimum required for the particular application or use case. This prevents clients from exceeding the privileges authorized by the resource owner. It also prevents users from exceeding their privileges authorized by the respective security policy. Privilege restrictions also help to reduce the impact of access token leakage. In particular, access tokens SHOULD be audience-restricted to a specific resource server or, if that is not feasible, to a small set of resource servers. To put this into effect, the authorization server associates the access token with certain resource servers, and every resource server is obliged to verify, for every request, whether the access token sent with that request was meant to be used for that particular resource server. If it was not, the resource server MUST refuse to serve the respective request. The aud claim as defined in [RFC9068] MAY be used to audience-restrict access tokens. Clients and authorization servers MAY utilize the parameters scope or resource as specified in [RFC6749] and [RFC8707], respectively, to determine the resource server they want to access."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 413,
+      "line_end": 423,
+      "section": "§2.3 Access Token Privilege Restriction（resource/action）",
+      "quote": "Additionally, access tokens SHOULD be restricted to certain resources and actions on resource servers or resources. To put this into effect, the authorization server associates the access token with the respective resource and actions and every resource server is obliged to verify, for every request, whether the access token sent with that request was meant to be used for that particular action on the particular resource. If not, the resource server must refuse to serve the respective request. Clients and authorization servers MAY utilize the parameter scope as specified in [RFC6749] and authorization_details as specified in [RFC9396] to determine those resources and/or actions."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1663,
+      "line_end": 1681,
+      "section": "§4.10.2 Audience-Restricted Access Tokens",
+      "quote": "Audience restriction essentially restricts access tokens to a particular resource server. The authorization server associates the access token with the particular resource server, and the resource server is then supposed to verify the intended audience. If the access token fails the intended audience validation, the resource server refuses to serve the respective request. In general, audience restriction limits the impact of token leakage. In the case of a counterfeit resource server, it may (as described below) also prevent abuse of the phished access token at the legitimate resource server. The audience can be expressed using logical names or physical addresses (like URLs). To prevent phishing, it is necessary to use the actual URL the client will send requests to. In the phishing case, this URL will point to the counterfeit resource server. If the attacker tries to use the access token at the legitimate resource server (which has a different URL), the resource server will detect the mismatch (wrong audience) and refuse to serve the request."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2713,
+      "line_end": 2727,
+      "section": "§7 Accessing Protected Resources",
+      "quote": "The client accesses protected resources by presenting the access token to the resource server. The resource server MUST validate the access token and ensure that it has not expired and that its scope covers the requested resource. The methods used by the resource server to validate the access token (as well as any error responses) are beyond the scope of this specification but generally involve an interaction or coordination between the resource server and the authorization server. The method in which the client utilizes the access token to authenticate with the resource server depends on the type of access token issued by the authorization server. Typically, it involves using the HTTP \"Authorization\" request header field [RFC2617] with an authentication scheme defined by the specification of the access token type used, such as [RFC6750]."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2745,
+      "line_end": 2776,
+      "section": "§7.1 Access Token Types",
+      "quote": "The access token type provides the client with the information required to successfully utilize the access token to make a protected resource request (along with type-specific attributes). The client MUST NOT use an access token if it does not understand the token type. For example, the \"bearer\" token type defined in [RFC6750] is utilized by simply including the access token string in the request: GET /resource/1 HTTP/1.1 Host: example.com Authorization: Bearer mF_9.B5f-4.1JqM while the \"mac\" token type defined in [OAuth-HTTP-MAC] is utilized by issuing a Message Authentication Code (MAC) key together with the access token that is used to sign certain components of the HTTP requests: GET /resource/1 HTTP/1.1 Host: example.com Authorization: MAC id=\"h480djs93hd8\", nonce=\"274312:dj83hs9s\", mac=\"kDZvddkndxvhGRXZhvuDjEWhGeE=\" The above examples are provided for illustration purposes only. Developers are advised to consult the [RFC6750] and [OAuth-HTTP-MAC] specifications before use. Each access token type definition specifies the additional attributes (if any) sent to the client together with the \"access_token\" response parameter. It also defines the HTTP authentication method used to include the access token when making a protected resource request."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3087,
+      "line_end": 3105,
+      "section": "§10.3 Access Tokens",
+      "quote": "Access token credentials (as well as any confidential access token attributes) MUST be kept confidential in transit and storage, and only shared among the authorization server, the resource servers the access token is valid for, and the client to whom the access token is issued. Access token credentials MUST only be transmitted using TLS as described in Section 1.6 with server authentication as defined by [RFC2818]. When using the implicit grant type, the access token is transmitted in the URI fragment, which can expose it to unauthorized parties. The authorization server MUST ensure that access tokens cannot be generated, modified, or guessed to produce valid access tokens by unauthorized parties. The client SHOULD request access tokens with the minimal scope necessary. The authorization server SHOULD take the client identity into account when choosing how to honor the requested scope and MAY issue an access token with less rights than requested."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1277,
+      "line_end": 1297,
+      "section": "§3.3 Access Token Scope",
+      "quote": "The value of the scope parameter is expressed as a list of space- delimited, case-sensitive strings. The strings are defined by the authorization server. If the value contains multiple space-delimited strings, their order does not matter, and each string adds an additional access range to the requested scope. scope = scope-token *( SP scope-token ) scope-token = 1*( %x21 / %x23-5B / %x5D-7E ) The authorization server MAY fully or partially ignore the scope requested by the client, based on the authorization server policy or the resource owner's instructions. If the issued access token scope is different from the one requested by the client, the authorization server MUST include the \"scope\" response parameter to inform the client of the actual scope granted. If the client omits the scope parameter when requesting authorization, the authorization server MUST either process the request using a pre-defined default value or fail the request indicating an invalid scope. The authorization server SHOULD document its scope requirements and default value (if defined)."
+    }
+  ],
+  "uncertainties": []
+}

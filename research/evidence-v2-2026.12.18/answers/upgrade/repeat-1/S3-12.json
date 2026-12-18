@@ -1,0 +1,49 @@
+{
+  "task_id": "S3-12",
+  "answer": "結論：這位工程師的說法為假。HTTPS 只保護網路傳輸，不會阻止 authorization code 或 access token 進入瀏覽器歷史、Referer 或裝置日誌；authorization code 放在 redirect query 也照樣可能留在 history。RFC 9700 §4.3.2 更明文要求 client **MUST NOT pass access tokens in a URI query parameter**，短效期與 HTTPS 都不是例外。\n\n1. **HTTPS redirect 仍會把 authorization code 留在瀏覽器歷史。** §4.3.1 描述：當瀏覽器因授權端點的重導而導向 `client.example/redirection_endpoint?code=abcd`，包含 authorization code 的該 URL 可能會進入瀏覽器歷史；能存取裝置的攻擊者可取得 code 並嘗試重放。這段並未以 HTTPS 為免除條件：HTTPS 對應的是 RFC 9700 §2.1 要求的「授權回應不得經未加密網路傳送」，它防的是傳輸竊聽，不是本機 URL 記錄。原文列出的對策是 authorization code replay prevention（依 RFC 6819 §4.4.1.1 與 RFC 9700 §4.5）以及使用 form post response mode 取代 redirect；故「HTTPS 即不會進 history、只有 fragment 才有風險」是錯的，code 以 query 形式回傳本身就是歷史紀錄風險。【RFC 風險明文及對策；HTTPS 要求不等於 history 保護】\n\n2. **access token 在 URI query 並非無妨，而是明文 MUST NOT。** §4.3.2 指出，當 client 或已持有 token 的網站刻意導向 `provider.com/get_user_profile?access_token=abcdef`，access token 可能進入瀏覽器歷史；RFC 6750 不鼓勵這種做法並建議改由 header 傳遞，但實務上網站常把 token 放在 query。RFC 9700 的規範對策非常明確：**Clients MUST NOT pass access tokens in a URI query parameter in the way described in Section 2.3 of [RFC 6750]**；可使用 authorization code grant 或 form post response mode 等替代方式。故即使： (a) 連線全程 HTTPS、 (b) token 很快過期，都不能把 query token 變成合規；過期只縮短可重放窗口，歷史紀錄中的 token 值仍存在，且在有效期內被竊即可重放。【RFC 明文 MUST NOT】\n\n3. **不只 fragment 有風險，query、Referer、fragment history 都涵蓋。** §4.3 開頭明言 authorization codes 與 access tokens 都可能留在瀏覽器歷史。§4.3.2 也承認 implicit grant 的 `#access_token=abcdef` 可能因重導進入歷史；所以 fragment 也非唯一風險類別。§4.2 進一步指出 authorization request URI／response URI 的內容可能經 Referer HTTP header 洩漏給攻擊者，尤其 authorization codes 或 `state` 值；且雖 RFC 9110 另有規定，fragment 中的 access tokens 也可能因瀏覽器實作問題而經 Referer 外洩（原文舉 Chromium 已修復問題）。可見攻擊面同時包含 history 與 Referer，並非僅 fragment。【RFC 明文風險陳述】\n\n4. **控制、邊界與正反測試（【實作推論】）。**\n   - 控制：access token 一律以 Authorization header 傳遞，禁止出現在 query string、fragment、表單 URL 或日誌；authorization code 優先用 form post response mode，若仍用 redirect，AS 須配合短效、一次性 code，client 必須實作重放偵測／拒絕（form post 或 replay prevention 為原文對策）。前端與文件設定避免把含 code 的 callback URL 當成可分享頁面或外洩到 Referer，並在 AS／client 日誌遮罩敏感參數。HTTPS 仍須啟用，但它只是必要傳輸保護，不能拿來替代上述控制；「很快過期」也不構成例外。\n   - 正測試：authorization code 經 form post 回應模式送到 client，且 client 拒絕任何重放；需要 redirect 時，callback URL 雖可能含 code，但 server 立即以一次性兌換並阻擋第二次使用；access token 只出現在 Authorization header，歷史與 Referer 中沒有 token。\n   - 負測試：HTTPS callback `?code=...` 後從瀏覽器歷史重放 code，必須被拒；`?access_token=...` 即使連線為 HTTPS、token 效期只有數秒仍判違反 MUST NOT；fragment token 的重放／Referer 外洩測試亦須失敗；檢查 access token 到期後瀏覽器歷史、快取與日誌仍不得存在明文 token。",
+  "citations": [
+    {
+      "file": "rfc9700.md",
+      "line_start": 486,
+      "line_end": 490,
+      "section": "RFC 9700 §2.1 Protecting Redirect-Based Flows — HTTPS requirement",
+      "quote": "Authorization responses MUST NOT be transmitted over unencrypted network connections. To this end, authorization servers MUST NOT allow redirection URIs that use the http scheme except for native clients that use loopback interface redirection as described in Section 7.3 of [RFC8252]."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 831,
+      "line_end": 840,
+      "section": "RFC 9700 §4.2 Credential Leakage via Referer Headers",
+      "quote": "The contents of the authorization request URI or the authorization response URI can unintentionally be disclosed to attackers through the Referer HTTP header (see Section 10.1.3 of [RFC9110]), by leaking from either the authorization server's or the client's website, respectively. Most importantly, authorization codes or state values can be disclosed in this way. Although specified otherwise in Section 10.1.3 of [RFC9110], the same may happen to access tokens conveyed in URI fragments due to browser implementation issues, as illustrated by a (now fixed) issue in the Chromium project [bug.chromium]."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 920,
+      "line_end": 922,
+      "section": "RFC 9700 §4.3 Credential Leakage via Browser History",
+      "quote": "Authorization codes and access tokens can end up in the browser's history of visited URLs, enabling the attacks described in the following."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 926,
+      "line_end": 937,
+      "section": "RFC 9700 §4.3.1 Authorization Code in Browser History",
+      "quote": "When a browser navigates to client.example/ redirection_endpoint?code=abcd as a result of a redirect from a provider's authorization endpoint, the URL including the authorization code may end up in the browser's history. An attacker with access to the device could obtain the code and try to replay it. Countermeasures: * Authorization code replay prevention as described in Section 4.4.1.1 of [RFC6819], and Section 4.5. * Use the form post response mode instead of redirect for the authorization response (see [OAuth.Post])."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 941,
+      "line_end": 951,
+      "section": "RFC 9700 §4.3.2 Access Token in Browser History — query and fragment",
+      "quote": "An access token may end up in the browser history if a client or a website that already has a token deliberately navigates to a page like provider.com/get_user_profile?access_token=abcdef. [RFC6750] discourages this practice and advises transferring tokens via a header, but in practice websites often pass access tokens in query parameters. In the case of implicit grant, a URL like client.example/ redirection_endpoint#access_token=abcdef may also end up in the browser history as a result of a redirect from a provider's authorization endpoint."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 953,
+      "line_end": 958,
+      "section": "RFC 9700 §4.3.2 Access Token in Browser History — MUST NOT query parameter",
+      "quote": "Countermeasures: * Clients MUST NOT pass access tokens in a URI query parameter in the way described in Section 2.3 of [RFC6750]. The authorization code grant or alternative OAuth response modes like the form post response mode [OAuth.Post] can be used to this end."
+    }
+  ],
+  "uncertainties": []
+}

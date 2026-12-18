@@ -1,0 +1,67 @@
+{
+  "task_id": "S4-11",
+  "answer": "設計/流程方案：\n1. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】純 OAuth 用戶端 MUST 為 redirection endpoint 實作 CSRF 防護；若未依賴已確認支援的 PKCE 或 OpenID Connect nonce，必須透過 state 傳遞一次性 CSRF token，並將其安全綁定到 user-agent 的已認證狀態。State 的綁定值必須不可猜測，且 user-agent 的認證狀態（例如工作階段 cookie 或僅用戶端可存取的位置）必須受同源政策保護。只產生不可猜的 state 而沒有存入並比對目前登入工作階段，不能算完成綁定。\n2. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】只有在用戶端 MUST 確保 authorization server 支援 PKCE 之後，才 MAY 以 PKCE 取代 state/nonce 作為 CSRF 防線；若 AS 不支援 PKCE，state 或 nonce MUST 用於 CSRF。RFC 9700 進一步要求 AS 在支援 PKCE 時，若 token request 帶了 code_verifier，但原本 authorization request 沒有 code_challenge，MUST 拒絕該請求，以阻止 PKCE 降級。\n3. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】若 state 用於承載應用狀態且內容完整性是顧慮，用戶端 MUST 防止 state 被篡改或掉包；可用方式包括把內容綁定到瀏覽器工作階段，及/或對 state 簽章或加密。不能把可直接修改的應用狀態（例如 return URL、tenant、UI context）放進未受完整性保護的 state 後就信任它。\n4. 【實作推論】每個授權交易都應建立獨立且與目前瀏覽器工作階段綁定的 pending record，至少包含不可猜測的一次性 CSRF token、所啟動的 client/redirect_uri/AS、必要的 PKCE challenge 或 protected state；state 只作為查詢/驗證此交易的憑證，不把未受保護的應用狀態直接視為可信輸入。若 state 要攜帶應用狀態，建議使用伺服器端不透明交易 ID，或對 state 使用具完整性的簽章/加密並另與工作階段綁定；驗證失敗時不解析或套用其中的應用狀態。\n5. 【實作推論】Callback 必須先檢查 state：是否存在、是否與目前 user-agent 的登入工作階段相符、是否對應尚未完成且唯一的授權交易、完整性驗證是否通過、是否已被使用；任何缺少、重複、不相符、未綁定工作階段或重播都中止，不得拿 code 去換權杖。成功處理後立即消耗該筆 state/pending record；RFC 稱 state SHOULD 在 redirection endpoint 第一次使用後失效，因此後續 replay 必須失敗。\n6. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】若使用 PKCE 而非 state 作為 CSRF 防線，用戶端除確認 AS 支援外，還須確認 AS 對此流程強制檢查 challenge 與 verifier；AS 若允許無 challenge 流程，攻擊者可移除 challenge 並降級，故不能把這種部署的 PKCE 當成可靠 CSRF 防線。若無法確認 AS 支援/enforcement，必須使用 state/nonce；若 state 同時承載應用狀態，仍須套用上述完整性保護。\n7. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】AS 端必須為 authorization endpoint 實作 CSRF 防護，並確保惡意 client 無法在使用者不知情且未明確同意的情況下取得授權。第三方網站以跨站表單或自動提交送往 AS 同意頁的請求，若缺少該 AS 使用者工作階段綁定的有效 CSRF 防護、或不是明確的使用者授權動作，必須拒絕，不可沿用其他網站的表單送出而自動核准。\n8. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】AS 必須防止 clickjacking；RFC 9700 建議用 CSP level 2 以上（尤其 frame-ancestors）於 authorization endpoint、登入頁、同意頁、錯誤頁等，並與 X-Frame-Options/frame-busting 等舊瀏覽器防護並用。任何未授權的第三方頁面都不應能嵌入 AS 同意頁並誘導使用者點擊。\n9. 【實作推論】AS 的同意/授權 CSRF token 應與使用者已認證的 AS 工作階段及該次授權請求綁定，並以一次性/不可猜測方式驗證；同意頁本身只接受經此驗證的使用者明確決定。若部署允許嵌入（例如受信任的第一方 wizard），僅能限於明確設定且受信任的 origin，預設應拒絕第三方 iframe。\n可執行控制清單：\n- 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】用戶端對每次授權使用不可猜測的 state/CSRF token，存入僅該 user-agent 可存取且受同源保護的狀態，並在 callback 比對；不使用、不綁 session、或 callback 不檢查 state 的流程一律不合格。\n- 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】若 state 帶應用狀態且需完整性，必須以 session binding 搭配簽章/加密或等效內容完整性保護，拒絕任何篡改、掉包或來自其他工作階段的 state。\n- 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】PKCE-only 防護僅在已確認 AS 支援並強制執行 PKCE 時使用；AS 必須在無 code_challenge 卻收到 code_verifier 時拒絕（防止降級），不支援 PKCE 時回退 state/nonce。\n- 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】AS authorization endpoint 與同意頁必須有 CSRF 防護且不能缺少明確資源所有者同意；第三方跨站表單不能代為提交有效同意。\n- 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】AS 以 CSP frame-ancestors 與 X-Frame-Options/frame-busting 防止 clickjacking，套用到登入、授權、同意與錯誤頁；必要時允許的 framing origin 僅限明確設定。\n- 【實作推論】Callback 驗證與應用狀態解析分離：先驗證 state 的交易存在、session 綁定、完整性與一次性，再讀取其中應用狀態；任何失敗回錯誤頁且不呼叫 token endpoint、不建立登入 session。\n- 【實作推論】避免把 state 暴露給第三方內容；客戶端與 AS 頁面避免載入會透過 Referer 取得 state 的第三方資源，並在首次使用後立即失效 state。\n- 【未規定／UNSPECIFIED】RFC 未規定 state 的固定長度、加密演算法、cookie 名稱、CSRF header 名稱或同意頁 UI 技術；設計不得把特定產品或固定位元數寫成 RFC 強制值。\nCallback 注入、狀態重播與跨站授權測試：\n- 【實作推論】Callback 注入負向：攻擊者在 victim callback 放入攻擊者自己的合法 code 但缺少、猜錯、過期、或屬於另一瀏覽器工作階段的 state，用戶端必須拒絕且不得兌換 code；攻擊者把自己的 code 與 victim 的舊 state 併送也要失敗。\n- 【實作推論】狀態重播負向：第一次合法 callback 成功並消耗 state 後，立即重送同一 callback（即使 code 尚未或已經兌換）必須拒絕；兩個 callback 併發時只能有一個被接受；同一 state 值用於另一工作階段不得通過。\n- 【實作推論】State 完整性負向：若 state 攜帶 return URL/tenant/role 等應用狀態，修改其中任何欄位、交換兩個工作階段的 state、或使用未簽章/未綁定的 state 都必須被拒絕，且不得把被改寫的 return URL 當作重導目標。\n- 【實作推論】純 OAuth 與 PKCE 測試：若用戶端沒有 state 而選擇依賴 PKCE，必須先證明 AS 支援且強制 PKCE；攻擊者注入自己的授權碼時，因為 victim 用不同 code_verifier/challenge，token exchange 必須失敗。若 AS 在原始請求無 code_challenge 時仍接受 token request 的 code_verifier，即測出 PKCE downgrade，必須視為失敗並改用 state/nonce。AS 不支援 PKCE 時，用戶端必須實際送出並檢查 state 或 nonce。\n- 【實作推論】AS 跨站表單負向：以第三方網站自動 POST 或跨站表單向已登入使用者的 AS 同意頁送出授權決定，但沒有有效 AS session-bound CSRF token/正確同意動作時，必須不產生 code 或不完成同意；使用者需親自在正確上下文明確同意。\n- 【實作推論】Clickjacking 負向：從外部 origin 以 iframe 嵌入 authorization/consent/login 頁時，瀏覽器必須因 CSP frame-ancestors/X-Frame-Options 拒絕呈現或被 frame-busting 阻擋；不能讓攻擊者覆蓋假按鈕誘騙授權。\n- 【實作推論】State 洩漏/重播測試：模擬成功 callback 後 state 被攻擊者從參考來源或日誌取得，因為 state 已在 redirection endpoint 首次使用後失效，重播必須被拒絕；若 state 尚未在 client 使用就在 AS 頁面洩漏，則必須靠 session binding 與完整性控制阻擋。",
+  "citations": [
+    {
+      "file": "rfc9700.md",
+      "line_start": 257,
+      "line_end": 266,
+      "section": "2.1. Protecting Redirect-Based Flows",
+      "quote": "Clients MUST prevent Cross-Site Request Forgery (CSRF). In this context, CSRF refers to requests to the redirection endpoint that do not originate at the authorization server, but at a malicious third party (see Section 4.4.1.8 of [RFC6819] for details). Clients that have ensured that the authorization server supports Proof Key for Code Exchange (PKCE) [RFC7636] MAY rely on the CSRF protection provided by PKCE. In OpenID Connect flows, the nonce parameter provides CSRF protection. Otherwise, one-time use CSRF tokens carried in the state parameter that are securely bound to the user agent MUST be used for CSRF protection (see Section 4.7.1)."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1402,
+      "line_end": 1415,
+      "section": "4.7.1. Countermeasures",
+      "quote": "The long-established countermeasure is that clients pass a random value, also known as a CSRF Token, in the state parameter that links the request to the redirection URI to the user agent session as described. This countermeasure is described in detail in Section 5.3.5 of [RFC6819]. The same protection is provided by PKCE or the OpenID Connect nonce value. When using PKCE instead of state or nonce for CSRF protection, it is important to note that: * Clients MUST ensure that the authorization server supports PKCE before using PKCE for CSRF protection. If an authorization server does not support PKCE, state or nonce MUST be used for CSRF protection."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1417,
+      "line_end": 1422,
+      "section": "4.7.1. Countermeasures",
+      "quote": "* If state is used for carrying application state, and the integrity of its contents is a concern, clients MUST protect state against tampering and swapping. This can be achieved by binding the contents of state to the browser session and/or by signing/ encrypting state values. One example of this is discussed in the expired Internet-Draft [JWT-ENCODED-STATE]."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3332,
+      "line_end": 3350,
+      "section": "10.12. Cross-Site Request Forgery",
+      "quote": "The client MUST implement CSRF protection for its redirection URI. This is typically accomplished by requiring any request sent to the redirection URI endpoint to include a value that binds the request to the user-agent's authenticated state (e.g., a hash of the session cookie used to authenticate the user-agent). The client SHOULD utilize the \"state\" request parameter to deliver this value to the authorization server when making an authorization request. Once authorization has been obtained from the end-user, the authorization server redirects the end-user's user-agent back to the client with the required binding value contained in the \"state\" parameter. The binding value enables the client to verify the validity of the request by matching the binding value to the user-agent's authenticated state. The binding value used for CSRF protection MUST contain a non-guessable value (as described in Section 10.10), and the user-agent's authenticated state (e.g., session cookie, HTML5 local storage) MUST be kept in a location accessible only to the client and the user-agent (i.e., protected by same-origin policy)."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3352,
+      "line_end": 3359,
+      "section": "10.12. Cross-Site Request Forgery",
+      "quote": "A CSRF attack against the authorization server's authorization endpoint can result in an attacker obtaining end-user authorization for a malicious client without involving or alerting the end-user. The authorization server MUST implement CSRF protection for its authorization endpoint and ensure that a malicious client cannot obtain authorization without the awareness and explicit consent of the resource owner."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 2085,
+      "line_end": 2107,
+      "section": "4.16. Clickjacking",
+      "quote": "Authorization servers MUST prevent clickjacking attacks. Multiple countermeasures are described in [RFC6819], including the use of the X-Frame-Options HTTP response header field and frame-busting JavaScript. In addition to those, authorization servers SHOULD also use Content Security Policy (CSP) level 2 [W3C.CSP-2] or greater. To be effective, CSP must be used on the authorization endpoint and, if applicable, other endpoints used to authenticate the user and authorize the client (e.g., the device authorization endpoint, login pages, error pages, etc.). This prevents framing by unauthorized origins in user agents that support CSP. The client MAY permit being framed by some other origin than the one used in its redirection endpoint. For this reason, authorization servers SHOULD allow administrators to configure allowed origins for particular clients and/or for clients to register these dynamically. Using CSP allows authorization servers to specify multiple origins in a single response header field and to constrain these using flexible patterns (see [W3C.CSP-2] for details). Level 2 of CSP provides a robust mechanism for protecting against clickjacking by using policies that restrict the origin of frames (by using frame- ancestors) together with those that restrict the sources of scripts allowed to execute on an HTML page (by using script-src). A non-"
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1519,
+      "line_end": 1523,
+      "section": "4.8.2. Countermeasures",
+      "quote": "Beyond this, to prevent PKCE downgrade attacks, the authorization server MUST ensure that if there was no code_challenge in the authorization request, a request to the token endpoint containing a code_verifier is rejected."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 906,
+      "line_end": 913,
+      "section": "4.2.4. Countermeasures",
+      "quote": "* The state value SHOULD be invalidated by the client after its first use at the redirection endpoint. If this is implemented, and an attacker receives a token through the Referer header from the client's website, the state was already used, invalidated by the client and cannot be used again by the attacker. (This does not help if the state leaks from the authorization server's website, since then the state has not been used at the redirection endpoint at the client yet.)"
+    }
+  ],
+  "uncertainties": [
+    "RFC 未規定 state 的固定長度、特定簽章/加密演算法、cookie/session 儲存技術、CSRF token 欄位名稱或同意頁 UI 實作；本文不捏造固定規格值。",
+    "RFC 6749 要求 AS 與 client 的 CSRF 防護，但 corpus 未完整指定同意頁的 HTTP 方法、CSRF header 名稱、Origin/Referer 驗證細節或同源政策實作；相關細節列為【實作推論】。",
+    "RFC 9700 對 state 首次使用後失效使用 SHOULD，不是 MUST；只有「不使用 PKCE/nonce 時以 state 承載一次性 CSRF token」及 AS 的 CSRF/clickjacking 防護是 MUST。"
+  ]
+}

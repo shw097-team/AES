@@ -1,0 +1,42 @@
+{
+  "task_id": "S2-02",
+  "answer": "（1）RFC 6749 §3.1.2.2：授權伺服器 MUST 要求下列用戶端註冊 redirection endpoint：public clients，以及使用 implicit grant type 的 confidential clients。授權伺服器 SHOULD 要求所有用戶端在使用 authorization endpoint 前先註冊 redirection endpoint；並 SHOULD 要求用戶端提供完整的 redirection URI（用戶端 MAY 用 state 參數達成逐次請求客製化）。若無法要求註冊完整 URI，授權伺服器 SHOULD 要求註冊 URI scheme、authority 與 path，只允許用戶端在提出授權請求時動態變更 query 元件；授權伺服器 MAY 允許用戶端註冊多個 redirection endpoint。\n（2）RFC 6749 §3.1.2.3：若已註冊多個 redirection URI、只註冊 redirection URI 的一部分，或完全沒有註冊，用戶端 MUST 在 authorization request 以 redirect_uri 參數帶上 redirection URI。請求含有 redirection URI 時，只要曾註冊任何 redirection URI，授權伺服器 MUST 將收到的值與至少一個已註冊的 redirection URI（或 URI 元件）依 RFC 3986 §6 比對相符；若註冊了完整 redirection URI，授權伺服器 MUST 依 RFC 3986 §6.2.1 的 simple string comparison 比對這兩個 URI。\n（3）RFC 9700 §4.1.3：建議以 exact redirection URI matching 簡化實作與管理，並規定授權伺服器 MUST 確保兩個 URI 相等（RFC 3986 §6.2.1 Simple String Comparison）。唯一例外是使用 localhost URI 的 native apps：此時授權伺服器 MUST 允許可變的 port 號碼，依 RFC 8252 §7.3 處理。\n（4）RFC 6749 §4.1.3 的 token endpoint：若 redirect_uri 曾出現在 authorization request，token request 的 redirect_uri 就是 REQUIRED，且兩者值 MUST 完全相同。授權伺服器也 MUST 確認：初始 authorization request 含有 redirect_uri 時，token request 必須帶有該參數；若有帶，兩者值必須完全相同。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 1112,
+      "line_end": 1132,
+      "section": "3.1.2.2. Registration Requirements",
+      "quote": "The authorization server MUST require the following clients to register their redirection endpoint: o Public clients. o Confidential clients utilizing the implicit grant type. The authorization server SHOULD require all clients to register their redirection endpoint prior to utilizing the authorization endpoint. The authorization server SHOULD require the client to provide the complete redirection URI (the client MAY use the \"state\" request parameter to achieve per-request customization). If requiring the registration of the complete redirection URI is not possible, the authorization server SHOULD require the registration of the URI scheme, authority, and path (allowing the client to dynamically vary only the query component of the redirection URI when requesting authorization). The authorization server MAY allow the client to register multiple redirection endpoints."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1149,
+      "line_end": 1160,
+      "section": "3.1.2.3. Dynamic Configuration",
+      "quote": "If multiple redirection URIs have been registered, if only part of the redirection URI has been registered, or if no redirection URI has been registered, the client MUST include a redirection URI with the authorization request using the \"redirect_uri\" request parameter. When a redirection URI is included in an authorization request, the authorization server MUST compare and match the value received against at least one of the registered redirection URIs (or URI components) as defined in [RFC3986] Section 6, if any redirection URIs were registered. If the client registration included the full redirection URI, the authorization server MUST compare the two URIs using simple string comparison as defined in [RFC3986] Section 6.2.1."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 797,
+      "line_end": 805,
+      "section": "4.1.3. Countermeasures",
+      "quote": "The complexity of implementing and managing pattern matching correctly obviously causes security issues. This document therefore advises simplifying the required logic and configuration by using exact redirection URI matching. This means the authorization server MUST ensure that the two URIs are equal; see Section 6.2.1 of [RFC3986], Simple String Comparison, for details. The only exception is native apps using a localhost URI: In this case, the authorization server MUST allow variable port numbers as described in Section 7.3 of [RFC8252]."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1628,
+      "line_end": 1631,
+      "section": "4.1.3. Access Token Request",
+      "quote": "redirect_uri REQUIRED, if the \"redirect_uri\" parameter was included in the authorization request as described in Section 4.1.1, and their values MUST be identical."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1685,
+      "line_end": 1688,
+      "section": "4.1.3. Access Token Request",
+      "quote": "ensure that the \"redirect_uri\" parameter is present if the \"redirect_uri\" parameter was included in the initial authorization request as described in Section 4.1.1, and if included ensure that their values are identical."
+    }
+  ],
+  "uncertainties": []
+}

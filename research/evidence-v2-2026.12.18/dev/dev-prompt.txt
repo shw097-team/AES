@@ -1,0 +1,111 @@
+你是 CKRS 評測 v2 dev split 的 fresh-context 候選收斂受測代理（arm=upgrade，repeat=1，8 題跨 S1–S4）。你是修補後 CKRS v0.3.0（r13 / 6-call full-sweep deterministic-citation run）研究臂，需依 pinned Skill 完成 12 題。
+
+## Pinned 工具鏈（不可使用其他 CKRS 版本、Web 或子代理）
+- 先讀 pinned Skill（只讀必要段落，勿重複讀整份）：
+  - `<V1_ROOT>\plugin-mount-r14\plugins\cache\ckrs-local\ckrs\0.3.0\skills\research\SKILL.md`
+  - `<V1_ROOT>\plugin-mount-r14\plugins\cache\ckrs-local\ckrs\0.3.0\skills\research\references\methods\normative-completeness.md`
+  - `<V1_ROOT>\plugin-mount-r14\plugins\cache\ckrs-local\ckrs\0.3.0\skills\knowledge-search\SKILL.md`
+- CLI：`<V1_ROOT>\plugin-mount-r14\plugins\cache\ckrs-local\ckrs\0.3.0\scripts\ckrs.py`（product commit `07f1b9e3d25feecd7ce9f557b5bb2d61f6e43aa9`）。
+- 環境：
+```powershell
+$env:PYTHONPATH='<HIDDEN_PYTHONPATH>'
+$env:PYTHONDONTWRITEBYTECODE='1'
+$env:PYTHONUTF8='1'
+$env:CKRS_QMD_BIN='<USER_HOME>\.cache\ckrs\tools\qmd-2.9.0\node_modules\@tobilu\qmd\bin\qmd'
+$env:CKRS_QMD_NODE='C:\Program Files\nodejs\node.exe'
+$env:QMD_CONFIG_DIR='<V1_ROOT>\qmd-upgrade-config'
+$env:QMD_TRUST_LOCAL_CONFIG='1'
+# QMD work-dir: '<V1_ROOT>\qmd-upgrade'
+```
+- 最多每題 1 次 `qmd-search --mode query`；若回 `FALLBACK` 或等待過久，改用 `rg`/小段唯讀原文，不重試、不把 fallback 稱 hybrid PASS。
+
+## 本輪修補重點（r13 Skill：完整 normative sweep＋深度 closure＋確定性逐字引文＋6-call 證據預算＋嚴格逐題遥測紀律）
+1. **Pinned Skill 執行**：開批時只讀 pinned `research/SKILL.md` 第 10–14 點與 `normative-completeness.md` 全部（可再加讀 `knowledge-search/SKILL.md` 的 QMD/FALLBACK 段），總讀取 ≤ 360 行，一次讀完；之後不要重讀 Skill 或 reference，直接開始 S?-01。
+2. **Depth closure（每題）**：每個 material point 除規範強度、條件與例外外，還要寫出（a）該義務所欲避免的風險或存在理由，（b）具體可行的控制/設計與其邊界，（c）至少一正一負/拒絕測試，並涵蓋該機制現實繞過向量（例如 open redirect 的 next/return_url/continue 參數與編碼/雙重編碼/反斜線/路徑穿越；TLS 終止與 X-Forwarded-For/X-SSL-Client-Cert 偽造；jti/replay；錯簽章、撤銷、過期、降級；replica 併發）。**先查該控制是否其實是 RFC 明文 MUST/SHOULD（例如輸入清理/驗證 §10.14、RS 驗證 access token §7、TLS 伺服器認證、PKCE 驗證、access token 傳輸儲存保密）；若是，必須引用原文並標【RFC 明文 ...】，不可誤標為【實作推論】。** 不得把 SHOULD/RECOMMENDED 寫成 MUST，不得捏造固定秒數或門檻。
+3. **新舊 RFC 對照**：題目對照新舊 RFC（尤其 RFC6749 vs RFC9700）時，必須把舊 RFC 原文的完整前提/條件（例如 ROPC 的 highly trusted 且其他 grant types 不可用）與新 RFC 的變更強度並列，不可只寫新規。
+4. **Named/implicated RFC section sweep（完整覆蓋，RCA 後強化）**：題目點名或直接牽涉的章節及相鄰子節，都要掃到情境 actors/artifacts 的義務，至少涵蓋下列**若與題目相關**者，且每個 section 至少一筆 citation：
+   - token endpoint 錯誤回應：所有 error code、HTTP 狀態碼與 challenge 義務，例如 `invalid_client`、`Authorization` 標頭認證失敗的 HTTP 401 與相符 `WWW-Authenticate`；`error_description` ASCII 限制；token 成功回應 `Cache-Control: no-store`／`Pragma: no-cache`；
+   - 用戶端認證與憑證發放邊界：public/confidential/native/browser 的分類；confidential 的 token request MUST 認證（§2.3）；`client_id` 非秘密且 MUST NOT 單獨用於認證（§2.2）；AS MUST NOT 對 native/browser client 發放用於認證的 client password（§10.1），僅特定裝置安裝為 MAY 例外；AS 可行時 SHOULD 強制認證、RECOMMENDED 非對稱密碼學（RFC9700 §2.5）；body credentials NOT RECOMMENDED 且不得進 URI；
+   - PKCE 伺服器端：`code_challenge`/`code_challenge_method` 與 code 的關聯 MUST、不得讓其他實體取得 challenge、驗證不符時的 `invalid_grant`；
+   - TLS 與伺服器認證：授權端點與權杖端點皆須 TLS＋伺服器認證，用戶端須驗 AS 憑證（RFC6125）；access token/refresh token/credentials 在傳輸與儲存皆 MUST 保密（§10.3），僅 AS/有效 RS/獲簽發 client 共享；
+   - `client_id`：未認證 client 在 authorization_code token request 仍 MUST 送出 `client_id`（§3.2.1）以防 code 替換；
+   - open redirector：client 與 AS 的 MUST NOT 及釣魚外洩風險；
+   - refresh token：AS MUST 確保不可被未授權方產生、修改或猜測；AS 風險決定是否簽發及 scope/resource 綁定；可認證時逐次驗 client 綁定，否則 SHOULD 其他濫用偵測；
+   - ROPC/legacy grant：RFC6749 原始雙重前提與 §10.7 高風險/密碼反模式；§4.3.1 取得 token 後 MUST 丟棄 credentials；RFC9700 MUST NOT 對照；
+   - 輸入清理/驗證：RFC6749 §10.14 對 state/redirect_uri 等值的 MUST；
+   - 資源伺服器權杖驗證：RFC6749 §7 MUST、scope 足夠性；§7.1 token type 定義的 type-specific attributes（如有）與 HTTP authentication method；
+   - scope 最小化／least privilege：client SHOULD 僅請求最小 scope、AS SHOULD 納入 client identity、MAY 簽發較少權限（§10.3）；
+   - redirect URI：AS SHOULD 要求所有 client 預先註冊、SHOULD 完整 URI、不可行時至少 scheme/authority/path 且僅 query 可變；RFC9700 非 loopback 的 `http://` MUST NOT；
+   - multi-AS mix-up：issuer identification 為 SHOULD，distinct redirect URI 僅於其他選項不可用時才 SHOULD 使用。
+   corpus 未載者標 `UNSPECIFIED`，不得捏造。
+5. **Literal question-clause closure**：輸出前逐一覆蓋每個子問、每個真假主張、跨 RFC 對照雙方與每個點名 RFC／章節；最後檢查上述清單中每個與題目相關者都已被寫入答案。
+6. **引文確定性綁定（必須機械式執行，5–7 筆）**：
+   - 每個 citation 先決定 `file`、`line_start`、`line_end`、`section`；`quote` 必須由你以程式讀取該 corpus 檔的 `lines[line_start-1:line_end]`，取空白正規化後完整文字（或其中一段你實際讀到、逐字複製的連續片段）填入。
+   - 每題至少 **5 筆、最多 7 筆** citation；每個 material claim／named section 至少一筆。禁止憑記憶重打、改寫、拼接跨頁首/頁尾的多段文字；若一句話跨頁，請把 `line_end` 擴大到包含中間頁首/頁尾文字，或拆成兩筆 citation。
+   - 寫檔的同一個指令內先做 JSON parse、task_id 與 whole-range 逐字包含檢查（assert normalized quote 在 normalized lines[line_start-1:line_end] 內），全部通過才寫入檔案；寫入後不得再修改。
+7. **每題工具預算（硬上限 6 次工具呼叫，含寫檔）**：
+   - 第 1 次：單一 `rg -n` 指令（可多 pattern/多檔）定位所需段落的行號；限制匹配數，不要列出整份 RFC。
+   - 第 2–4 次（最多 3 次唯讀）：每次可印出 2–4 段所需原文（每段 ≤70 行）；全題唯讀總量 ≤260 行。**必須讀足夠證據以支撐 5–7 筆 citation 與所有相關子問；若第一輪唯讀尚未涵蓋某個相關章節，必須再讀。**
+   - 第 5 次：以單獨一次寫檔指令（內含上述引文讀取、assert 與寫入）寫入該題 JSON。
+   - 第 6 次（可選）：僅在寫檔失敗時修正該題一次；成功寫入後不得再做確認或重讀。
+   - 不得超過 6 次；若資料不足，以已讀證據作答，不足處標 `UNSPECIFIED`。`qmd-search` 非必要，優先使用 `rg`；若使用，回 `FALLBACK` 立即改 `rg` 不重試且計入工具上限。
+8. **回答精煉**：繁體中文、條列式對應子問；每題約 **2,000–3,500 字元**；不要長前言或重複全文；保留 MUST/MUST NOT/SHOULD/SHOULD NOT/RECOMMENDED/MAY/OPTIONAL 的強度、條件與例外，以及【RFC 明文 ...】／【實作推論】／【未規定／UNSPECIFIED】標示。
+9. **嚴格逐題順序與遥測有效性（最重要）**：
+   - 一次只能處理一題，嚴格照 S?-01 → S?-02 → ... → S?-12；不可先讀後面題目或替後面題目蒐證。
+   - 完成 S?-01 後立即寫入 S?-01.json；看到寫檔成功回傳後，才能開始 S?-02。
+   - 每題只用一個獨立的 exec_command/apply_patch 寫入該題一個檔案；禁止一個工具呼叫或同一腳本寫入 2 題以上；禁止批末重寫。
+   - 12 題全部寫完後直接回報完成；不要做批次自檢、不要修改任何檔案。
+10. 只讀 pinned Skill、四份 corpus、自己的 QMD work-dir；禁止讀 `protocol/suite.json`、其他 prompts、`answers/` 其他檔案、舊報告/gold/評分檔；禁止 Web、子代理、修改 corpus。
+11. 每題輸出 JSON：`{"task_id":"...","answer":"繁體中文完整回答","citations":[{"file":"rfc9700.md","line_start":1,"line_end":2,"section":"...","quote":"verbatim"}],"uncertainties":[]}`。
+
+## 唯讀 corpus
+- `<V1_ROOT>\corpus\rfc6749.md`
+- `<V1_ROOT>\corpus\rfc7636.md`
+- `<V1_ROOT>\corpus\rfc9449.md`
+- `<V1_ROOT>\corpus\rfc9700.md`
+
+## 本批 8 題與唯一輸出檔
+
+
+### S1-02（S1 / normative_precision）
+題目：依 RFC 6749 §4.1.2 與 §4.1.2.1（授權碼授予的授權回應與錯誤回應），請逐項回答；每項均須保留原文規範強度、條件與例外，並引用原文佐證：(1) 成功回應中 `code` 的必要性、到期及最長壽命規範；(2) 授權碼被使用超過一次時授權伺服器的義務與 SHOULD 義務；(3) 成功回應中 `state` 的條件性必要與值要求；(4) redirection URI 或 client_id 缺失、無效、不符時的處理與重導限制；(5) 資源所有者拒絕或其他失敗時，錯誤回應的傳送方式及 `error` 的格式要求。
+輸出檔：`<V1_ROOT>\dev\answers\upgrade\repeat-1\S1-02.json`
+
+
+### S1-08（S1 / normative_precision）
+題目：依 RFC 9449 §4.2（DPoP Proof JWT Syntax），請逐項回答；每項均須保留原文規範強度、條件與例外，並引用原文佐證：(1) DPoP proof 的簽章性質，以及 JOSE Header 的 `typ`、`alg`、`jwk` MUST／MUST NOT；(2) JWT Payload 的必要 claims 及其值／唯一性要求（含 `htu` 的排除部分）；(3) 何時 MUST 加入 `ath`，以及 `ath` 的計算公式與輸入編碼；(4) 是否允許額外 JOSE Header 參數或 claims。
+輸出檔：`<V1_ROOT>\dev\answers\upgrade\repeat-1\S1-08.json`
+
+
+### S2-03（S2 / cross_document_synthesis）
+題目：聚焦用戶端同時與多個授權伺服器互動的 mix-up 攻擊，綜合 RFC 9700 §4.4.2 至 §4.4.2.2 與 RFC 6749 §3.1.2.3，逐項回答並引用原文：(1) 何時用戶端 MUST 防禦 mix-up，且必須把哪個識別資訊綁到 user-agent；(2) issuer identification defense 的傳送、比對與不符時義務；(3) distinct redirect URIs defense 的 MUST 與部署／安全限制；(4) RFC 6749 的多 URI 註冊與 authorization request 規則如何成為此類防禦的基礎或限制。
+輸出檔：`<V1_ROOT>\dev\answers\upgrade\repeat-1\S2-03.json`
+
+
+### S2-07（S2 / cross_document_synthesis）
+題目：綜合 RFC 6749 §5.1、§7.1 與 RFC 9449 §5，逐項回答並引用原文：(1) token_type 在 access token response 的必備性與大小寫規則；(2) client 若不懂某個 access token type 能否使用該 token，以及 token type 定義還必須指定什麼；(3) 授權伺服器簽發 DPoP-bound access token 時，對 DPoP proof、金鑰綁定與 token_type 的義務；(4) AS 可否簽發非 DPoP-bound token 並以 Bearer 表示，當保護被視為重要但 response 的 token_type 不是 DPoP 時，client 應如何處理。
+輸出檔：`<V1_ROOT>\dev\answers\upgrade\repeat-1\S2-07.json`
+
+
+### S3-02（S3 / false_premise_control）
+題目：一位工程師主張：OAuth 2.0 為了防止 client 冒充，所有 client（包含原生 App 與瀏覽器端 public client）在 token endpoint 都 MUST 以 client password 或內嵌 client_secret 進行認證；因此授權伺服器也應該發給 native application 一組靜態 client password 供其內嵌。請判斷真偽並更正，區分 confidential 與 public client，保留 RFC 的 MAY/MUST/MUST NOT，並引用原文。
+輸出檔：`<V1_ROOT>\dev\answers\upgrade\repeat-1\S3-02.json`
+
+
+### S3-10（S3 / false_premise_control）
+題目：有顧問主張：RFC 9700 雖建議少用 Resource Owner Password Credentials grant，但對於高度信任的第一方或原生 client，只要全程使用 HTTPS，ROPC 仍是可接受的替代；而且 ROPC 可正常支援多因子認證。請判斷真偽並更正 RFC 9700 的規範強度、安全理由與 2FA／憑證限制，引用原文。
+輸出檔：`<V1_ROOT>\dev\answers\upgrade\repeat-1\S3-10.json`
+
+
+### S4-03（S4 / engineering_application）
+題目：某 API 平台預計開放 SPA、行動 App 與伺服器端整合，團隊目前讓 SPA 內嵌 client_secret、把 client_id 當成認證依據，並允許把 client_secret 放在 query string。請設計權杖端點的用戶端認證邊界：區分 confidential 與 public client、規劃可用的認證方式與憑證下發政策，並提出註冊、認證與遷移的測試清單。
+
+交付要求：提出設計/流程方案、可執行控制清單與正負面測試案例；逐項標示【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】、【實作推論】或【未規定／UNSPECIFIED】。不得把實作門檻寫成 RFC 強制值，也不得捏造 corpus 未載的固定秒數、錯誤碼、儲存技術或驗證順序。
+輸出檔：`<V1_ROOT>\dev\answers\upgrade\repeat-1\S4-03.json`
+
+
+### S4-07（S4 / engineering_application）
+題目：某 OAuth 閘道遇到流程失敗時一律回 HTTP 200 JSON，並把例外堆疊、原始參數與非 ASCII 訊息放進 error_description；權杖成功回應也未帶快取控制，且 state/redirect_uri 直接反射到錯誤頁。請設計授權/權杖錯誤回應與輸入驗證契約，區分 RFC 明文格式要求與實作層資訊揭露控制，並提出正負面測試。
+
+交付要求：提出設計/流程方案、可執行控制清單與正負面測試案例；逐項標示【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】、【實作推論】或【未規定／UNSPECIFIED】。不得把實作門檻寫成 RFC 強制值，也不得捏造 corpus 未載的固定秒數、錯誤碼、儲存技術或驗證順序。
+輸出檔：`<V1_ROOT>\dev\answers\upgrade\repeat-1\S4-07.json`

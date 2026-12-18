@@ -1,0 +1,42 @@
+{
+  "task_id": "S3-11",
+  "answer": "結論：該登入流程的說法為假。307 的「保留原請求方法」不是安全優點，而是會把使用者提交給 AS 的 POST credentials 原封不動重送到 client 的致命缺陷。RFC 9700 §4.12 對可能含使用者憑證的重導，明文是授權伺服器 **MUST NOT use the HTTP 307 status code**；若使用 HTTP 重導（而非例如 JavaScript），才以 **SHOULD use HTTP status code 303 (See Other)** 規範。因此授權碼流程沒有豁免，不能推薦 307。\n\n1. **典型流程與 307 的實際效果。** §4.12 描述：使用者先以 HTTP POST 將 credentials 提交給 authorization endpoint；AS 檢查成功後，再把 user-agent 重導到 client 的 redirection endpoint。RFC 6749 範例用 302，並容許其它 user-agent 可用的重導方法；但若改用 307，user-agent 會依 307 規則把使用者的 credentials 以 **HTTP POST** 再送到 client。原文說這將敏感 credentials 揭露給 client；若 client 惡意，可用這些密碼在 AS 冒充使用者。這正是「307 保留 method」帶來的風險，而非保護。【RFC 明文 §4.12 描述及風險】\n\n2. **開發者意外與 request-body 外洩。** §4.12 指出，這種行為對開發者可能出乎意料，但 RFC 9110 §15.4.8 明定 307 不要求 user-agent 把 POST request 改寫成 GET，也不會因此丟棄 POST request body 中的表單資料。也就是說，AS 以為 307 只是「叫瀏覽器去 client callback」，瀏覽器實際上可能（依 307 定義需）把包含帳密的 form body 送達 client 端點；TLS 只加密連線，不會阻止 client 讀取明文表單或阻止惡意 client 冒充登入。授權碼流程完成登入後仍以同一個 authorization endpoint 的 POST 表單起頭，故不能因最後回傳 code 而把 307 視為安全。【RFC 明文 §4.12／RFC 9110 引用】\n\n3. **為何 303 才是安全的 HTTP 重導語意。** §4.12 明言在 HTTP standard 中，**only the status code 303 unambiguously enforces rewriting the HTTP POST request to an HTTP GET request**；其他 status code（包括常見的 302）user-agent 可以選擇不把 POST 改寫成 GET，因而可能使使用者 credentials 暴露給 client；實務上多數 user-agent 只在 307 顯示此行為。因此正確選擇是 303：瀏覽器改以無 request body 的 GET 導向 client redirection endpoint，只攜帶授權回應參數（例如 code、state），不把帳密帶給 client。相較之下 307 保留 POST body；302 是「可能被保留」的風險來源，而非可保證安全者。【RFC 明文 only 303／SHOULD】\n\n4. **規範強度與適用邊界。** RFC 9700 §2.1 先要求：AS 重導一個可能含有使用者 credentials 的請求時，**MUST avoid forwarding these user credentials accidentally**（詳見 §4.12）。§4.12 然後以 **MUST NOT** 禁止 307；以 **SHOULD** 對「使用 HTTP 重導而非例如 JavaScript」的結構要求 303。故不能把 SHOULD 303 升格成无条件 MUST 303，也不能因有非 HTTP 替代而弱化 MUST NOT 307。無論 first-party／third-party、native／browser、authorization code 或其他授權流程，只要該 HTTP 重導可能帶有使用者 credentials，307 禁令都適用。【RFC 明文 MUST／MUST NOT／SHOULD】\n\n5. **控制設計與正反測試（【實作推論】）。**\n   - 控制：授權端點在驗證 POST 登入表單後，以 303 See Other 回 client redirection endpoint；`Location` 僅含 OAuth 回應參數與 state，response body 不重送表單、密碼或憑證；在 proxy／reverse proxy／framework redirect helper 層禁止因保留 method 而選用 307，並記錄／告警任何對登入 POST 回應 307 的行為。重導前仍須驗證 redirect_uri 精確註冊（此為另一必要檢查），但即使 URI 已驗證，307 仍錯誤。\n   - 正測試：POST 提交帳密且驗證成功後，回應為 303；user-agent 跟隨後對 client callback 發出的是 GET，request body 為空，client 只收到 code/state 等授權回應；MFA／登入失敗的路徑也不得把帳密轉交 client。\n   - 負測試：登入提交後回 307（即使 Location 是 HTTPS、即使 client 是受信任第一方、即使是授權碼流程）均判失敗；測試 client callback／反向代理／CDN 不會收到 username/password 欄位；檢查 302 被瀏覽器保留 POST 的風險並要求改為 303；模擬惡意 client 擷取 callback 時，請求中不得出現密碼；任何將表單 body 或 credentials 寫入 URL 的替代方案亦拒絕。",
+  "citations": [
+    {
+      "file": "rfc9700.md",
+      "line_start": 283,
+      "line_end": 285,
+      "section": "RFC 9700 §2.1 Protecting Redirect-Based Flows — avoid forwarding user credentials",
+      "quote": "An authorization server that redirects a request potentially containing user credentials MUST avoid forwarding these user credentials accidentally (see Section 4.12 for details)."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1852,
+      "line_end": 1863,
+      "section": "RFC 9700 §4.12 307 Redirect — POST login and 307 behavior",
+      "quote": "At the authorization endpoint, a typical protocol flow is that the authorization server prompts the user to enter their credentials in a form that is then submitted (using the HTTP POST method) back to the authorization server. The authorization server checks the credentials and, if successful, redirects the user agent to the client's redirection endpoint. In [RFC6749], the HTTP status code 302 (Found) is used for this purpose, but \"any other method available via the user-agent to accomplish this redirection is allowed\". When the status code 307 is used for redirection instead, the user agent will send the user's credentials via HTTP POST to the client."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1865,
+      "line_end": 1872,
+      "section": "RFC 9700 §4.12 307 Redirect — credential disclosure and impersonation",
+      "quote": "This discloses the sensitive credentials to the client. If the client is malicious, it can use the credentials to impersonate the user at the authorization server. The behavior might be unexpected for developers but is defined in Section 15.4.8 of [RFC9110]. This status code (307) does not require the user agent to rewrite the POST request to a GET request and thereby drop the form data in the POST request body."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1874,
+      "line_end": 1880,
+      "section": "RFC 9700 §4.12 307 Redirect — 303 versus other status codes",
+      "quote": "In the HTTP standard [RFC9110], only the status code 303 unambiguously enforces rewriting the HTTP POST request to an HTTP GET request. For all other status codes, including the popular 302, user agents can opt not to rewrite POST to GET requests, thereby causing the user's credentials to be revealed to the client. (In practice, however, most user agents will only show this behavior for 307 redirects.)"
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1882,
+      "line_end": 1886,
+      "section": "RFC 9700 §4.12 307 Redirect — normative MUST NOT and SHOULD",
+      "quote": "Authorization servers that redirect a request that potentially contains the user's credentials therefore MUST NOT use the HTTP 307 status code for redirection. If an HTTP redirection (and not, for example, JavaScript) is used for such a request, the authorization server SHOULD use HTTP status code 303 (See Other)."
+    }
+  ],
+  "uncertainties": []
+}

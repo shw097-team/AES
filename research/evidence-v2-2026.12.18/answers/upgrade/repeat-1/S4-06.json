@@ -1,0 +1,56 @@
+{
+  "task_id": "S4-06",
+  "answer": "【一、端到端 TLS 與 URI 政策】\n- RFC6749 §3.1 要求 authorization endpoint 的請求使用 TLS；§3.2 要求送往 token endpoint 的請求使用 TLS。§10.8 規定 access/refresh token、resource owner 密碼與 client credentials MUST NOT 以明文傳輸，authorization code SHOULD NOT 以明文傳輸；state 與 scope 不應含敏感明文。§10.9 更規定：為防中間人，AS 對 authorization 與 token endpoint 都 MUST 要求具 server authentication 的 TLS，client MUST 依 RFC6125 驗證 AS 的 TLS 憑證。【RFC 明文 MUST／SHOULD NOT／SHOULD】\n- RFC9700 §2.1：client 到 RS 間 RECOMMENDED 使用符合 BCP195 的端到端 TLS；若 TLS 在 intermediary 終止，須依 §4.13 另做控制。Authorization responses MUST NOT 經未加密網路傳輸；AS MUST NOT 允許使用 http scheme 的 redirect URI，唯一例外是 native client 使用 RFC8252 §7.3 的 loopback interface redirection。【RFC 明文 RECOMMENDED／MUST NOT／MUST；例外僅 loopback native】\n- Authorization code 是明文 bearer credential；若 client 依賴該 code 做自身 resource-owner 認證，client redirection endpoint MUST 使用 TLS（RFC6749 §10.5）。因此公開網際網路的 `http://` callback 必須關閉，不能以「內部轉純 HTTP」為由對外開放；已註冊的 http 公共 callback 要遷至 `https://`。非 native loopback 的 http callback 一律拒絕註冊（RFC9700 MUST NOT）；native loopback 例外不得擴張到公開網域，其他 loopback 位址格式細節本題證據未載，標【未規定／UNSPECIFIED】。\n\n【二、Proxy 信任邊界與 header 防偽】\n- RFC9700 §4.13 指出的正是本情境：reverse proxy 常以 HTTP header 將來源 IP、token-binding ID、TLS client certificate 資料傳給 upstream；若 proxy 原樣放行外部 header，攻擊者可注入偽造值繞過控制（例如在 X-Forwarded-For 加入被允許的 IP）。因此 reverse proxy MUST sanitize 所有入站請求，確保所有與 application server 安全相關的 header 之真實性與完整性。【RFC 明文 MUST】\n- 實作邊界（【實作推論】）：① 在公網入口 proxy 先刪除/覆寫所有外部傳入的 `Forwarded`、`X-Forwarded-For`、`X-Forwarded-Host`、`X-Forwarded-Proto`、`X-Real-IP`、`X-SSL-Client-Cert`、其他自訂 client-cert/使用者身分標頭與 RFC9440 標頭，不可「保留再加一筆」。② Proxy 依實際 socket peer 與自己終止的 TLS 會話重建唯一可信值（包含外部 scheme=https、外部 host、來源 IP），再以專用內部通道送給 app。③ App 只信任來自已認證 proxy 的請求；直接連入 app 的流量一律拒絕，於網路層/監聽器層隔離，不依賴 header 判斷是否來自 proxy。④ 應用不可把外部 X-Forwarded-Proto 或 X-Forwarded-Host 當成生成 URL/redirect 的依據；外部 URL 由受信 proxy 的正確設定產生，並再次核對已在 allowlist 的 https redirect URI。⑤ Proxy 只有真的終止並驗證過 client mTLS 時，才可產生「已驗證 client cert」欄位；收到任何外部 client-cert 標頭必須先清除，不能用 header 字串冒充憑證。\n- 內部鏈路：RFC9700 §4.13 要求確保 proxy 與 application server 間溝通實體的真實性，且兩者間通信連結 MUST 防止竊聽、注入與訊息重播。純 HTTP 即使在「內網」也無法阻止同網段攻擊者竊聽、改寫、重播；因此不能只靠網路隔離。實作推論：internal hop 採具雙向認證的加密通道（例如 mutual TLS）或等效防竊聽/防注入/防重播機制、限制只有受信 proxy 可連 app，並將內網存取視為高信任邊界而非無邊界。【RFC 明文 MUST；具體通道技術為實作推論】\n\n【三、控制清單與測試】\n- 正例：外部 HTTPS 終止於 proxy，proxy 驗證 client（若需要）並覆寫 header 後，經雙向認證加密通道到 app；app 取得的來源 IP、scheme、client-cert 狀態皆與實際連線一致時，合法授權與回呼成功；公開用戶端註冊 `https://app.example/cb` 可用；native loopback http 例外可用。\n- Header 偽造負例：從公網送 `X-Forwarded-For: 127.0.0.1` 或管理 IP、`X-Forwarded-Host: evil.example`、`X-Forwarded-Proto: https` 偽造、`X-SSL-Client-Cert`/RFC9440 風格自訂憑證標頭、重複或多值 header；結果必須由 proxy 清除/覆蓋，app 不得因此繞過 IP allowlist、假裝 TLS、得到已認證 client 身分或改寫 redirect 目的地。直連 app port 的請求必須被拒絕。\n- 內部鏈路負例：proxy→app 改回純 HTTP、錯 proxy 憑證/未雙向認證、外部主機冒充 proxy、擷取並重放內部請求、於鏈路竄改 header/body 均須失敗或無法連通；僅允許受信 proxy 端點且重播/篡改被偵測。\n- HTTP callback 負例：AS 與 CI 註冊掃描拒絕任何非 native loopback 的 `http://` redirect URI（包括 `http://app.example/cb`、提交時由管理員覆寫 scheme、混合大小寫或帶 userinfo 偽裝）；授權回應不得送往未加密 URI，且不得在同一 callback 上接受 redirect 到未註冊 http 位址。TLS 憑證錯誤、主機名不符、過期憑證或降級到明文連線的 client 必須拒絕連線（RFC6749 §10.9）。【測試為實作推論】",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 1011,
+      "line_end": 1021,
+      "section": "RFC6749 §3.1 Authorization Endpoint TLS",
+      "quote": "which MUST be retained when adding additional query parameters. The endpoint URI MUST NOT include a fragment component. Since requests to the authorization endpoint result in user authentication and the transmission of clear-text credentials (in the HTTP response), the authorization server MUST require the use of TLS as described in Section 1.6 when sending requests to the authorization endpoint. The authorization server MUST support the use of the HTTP \"GET\" method [RFC2616] for the authorization endpoint and MAY support the"
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1213,
+      "line_end": 1219,
+      "section": "RFC6749 §3.2 Token Endpoint TLS",
+      "quote": "Since requests to the token endpoint result in the transmission of clear-text credentials (in the HTTP request and response), the authorization server MUST require the use of TLS as described in Section 1.6 when sending requests to the token endpoint. The client MUST use the HTTP \"POST\" method when making access token requests."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3151,
+      "line_end": 3165,
+      "section": "RFC6749 §10.5 Authorization Codes",
+      "quote": "# 10.5. Authorization Codes The transmission of authorization codes SHOULD be made over a secure channel, and the client SHOULD require the use of TLS with its redirection URI if the URI identifies a network resource. Since authorization codes are transmitted via user-agent redirections, they could potentially be disclosed through user-agent history and HTTP referrer headers. Authorization codes operate as plaintext bearer credentials, used to verify that the resource owner who granted authorization at the authorization server is the same resource owner returning to the client to complete the process. Therefore, if the client relies on the authorization code for its own resource owner authentication, the client redirection endpoint MUST require the use of TLS."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3256,
+      "line_end": 3273,
+      "section": "RFC6749 §10.8-10.9 Request Confidentiality and Endpoint Authenticity",
+      "quote": "# 10.8. Request Confidentiality Access tokens, refresh tokens, resource owner passwords, and client credentials MUST NOT be transmitted in the clear. Authorization codes SHOULD NOT be transmitted in the clear. The \"state\" and \"scope\" parameters SHOULD NOT include sensitive client or resource owner information in plain text, as they can be transmitted over insecure channels or stored insecurely. # 10.9. Ensuring Endpoint Authenticity In order to prevent man-in-the-middle attacks, the authorization server MUST require the use of TLS with server authentication as defined by [RFC2818] for any request sent to the authorization and token endpoints. The client MUST validate the authorization server's TLS certificate as defined by [RFC6125] and in accordance with its requirements for server identity authentication."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 481,
+      "line_end": 490,
+      "section": "RFC9700 §2.1 TLS and redirection URI scheme restrictions",
+      "quote": "It is RECOMMENDED to use end-to-end TLS according to [BCP195] between the client and the resource server. If TLS traffic needs to be terminated at an intermediary, refer to Section 4.13 for further security advice. Authorization responses MUST NOT be transmitted over unencrypted network connections. To this end, authorization servers MUST NOT allow redirection URIs that use the http scheme except for native clients that use loopback interface redirection as described in Section 7.3 of [RFC8252]."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1890,
+      "line_end": 1920,
+      "section": "RFC9700 §4.13 TLS terminating reverse proxies/header sanitization",
+      "quote": "A common deployment architecture for HTTP applications is to hide the application server behind a reverse proxy that terminates the TLS connection and dispatches the incoming requests to the respective application server nodes. This section highlights some attack angles of this deployment architecture with relevance to OAuth and gives recommendations for security controls. In some situations, the reverse proxy needs to pass security-related data to the upstream application servers for further processing. Examples include the IP address of the request originator, token- binding IDs, and authenticated TLS client certificates. This data is usually passed in HTTP headers added to the upstream request. While the headers are often custom, application-specific headers, standardized header fields for client certificates and client certificate chains are defined in [RFC9440]. If the reverse proxy passes through any header sent from the outside, an attacker could try to directly send the faked header values through the proxy to the application server in order to circumvent security controls that way. For example, it is standard practice of reverse proxies to accept X-Forwarded-For headers and just add the origin of the inbound request (making it a list). Depending on the logic performed in the application server, the attacker could simply add an allowed IP address to the header and render the protection useless. A reverse proxy MUST therefore sanitize any inbound requests to ensure the authenticity and integrity of all header values relevant for the security of the application servers."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1922,
+      "line_end": 1928,
+      "section": "RFC9700 §4.13 internal proxy-application link",
+      "quote": "If an attacker were able to get access to the internal network between the proxy and application server, the attacker could also try to circumvent security controls in place. Therefore, it is essential to ensure the authenticity of the communicating entities. Furthermore, the communication link between the reverse proxy and application server MUST be protected against eavesdropping, injection, and replay of messages."
+    }
+  ],
+  "uncertainties": []
+}

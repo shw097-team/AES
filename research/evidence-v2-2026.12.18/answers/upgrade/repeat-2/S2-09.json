@@ -1,0 +1,56 @@
+{
+  "task_id": "S2-09",
+  "answer": "S2-09（RFC 7636 §4.1／§4.5／§4.6；RFC 9449 §10／§11.9）\n\n1) code_verifier 的產生、字元集、長度與熵\n- 【RFC 明文】RFC 7636 §4.1：client 對每個 OAuth 2.0 authorization request 先產生 code_verifier。它是高熵的密碼學隨機 STRING，使用 RFC 3986 §2.3 的 unreserved 字元：[A-Z]、[a-z]、[0-9]、\"-\"、\".\"、\"_\"、\"~\"；長度至少 43 字元、至多 128 字元。ABNF：code-verifier = 43*128unreserved，unreserved = ALPHA / DIGIT / \"-\" / \".\" / \"_\" / \"~\"。\n- 【RFC 明文 SHOULD／RECOMMENDED】§4.1：code_verifier「SHOULD」有足夠熵，使猜測其值不切實際；建議（RECOMMENDED）用適當隨機數產生器輸出 32-octet 序列，再以 base64url 編碼成 43-octet 的 URL-safe 字串作為 verifier。故 32 octets／43 chars 是建議做法，不是任何長度都必須恰好 43；但不得短於 43 或超過 128，亦不得用低熵可預測字串。\n- 測試：43–128 合法字元且高熵→通過；42 字元、129 字元、含空白／\"+\"／\"/\"／\"=\" 等非 unreserved 字元或可預測低熵值→拒絕；每個授權請求重新產生，不由固定密碼重用（【實作推論】）。\n\n2) token request 傳送、server 比對 challenge 的義務、失敗錯誤\n- 【RFC 明文 REQUIRED／MUST】§4.5：client 收到 authorization code 後向 token endpoint 送 access token request，除 RFC 6749 §4.1.3 參數外，送 code_verifier，且它為 REQUIRED。code_challenge_method 在 authorization code 簽發時即綁到該 code；token endpoint「MUST」使用該綁定的方法來驗證 code_verifier。\n- 【RFC 明文 MUST】§4.6：token endpoint 收到請求後，依 client 原指定的 code_challenge_method 轉換收到的 code_verifier，再與先前關聯的 code_challenge 比對。若方法為 S256，計算 BASE64URL-ENCODE(SHA256(ASCII(code_verifier))) 後比對 code_challenge；若為 plain，則直接比對 code_verifier == code_challenge。\n- 【RFC 明文 MUST】§4.6：兩值相等時，token endpoint「MUST」照一般 OAuth 2.0 繼續處理；不相等時，「MUST」回傳 error 為「invalid_grant」的錯誤回應（RFC 6749 §5.2）。風險控制：驗證把 token 兌換綁到發起授權的 client；負測試：錯 verifier、用另一 flow 的 verifier、S256／plain 方法錯置、篡改 challenge→invalid_grant 且不得發 token；正測試：正確 verifier 與相符 challenge→正常換發。是否另與 dpop_jkt 併用不改變 PKCE 的驗證義務。\n\n3) dpop_jkt 的意義、AS 在 token request 的驗證與不符義務\n- 【RFC 明文定義／OPTIONAL】RFC 9449 §10：dpop_jkt 是 authorization request 參數，用於把發給 client 的 authorization code 綁到其 proof-of-possession 金鑰，實現授權流程端到端綁定。其值為該 PoP 公開金鑰以 SHA-256 計算的 JWK Thumbprint（RFC 7638），與 §6.1 的 jkt confirmation method 所用值相同。dpop_jkt 的使用是 OPTIONAL，且「MAY」與 PKCE（RFC 7636）合併使用。\n- 【RFC 明文 MUST】§10：AS 收到 token request 時，計算該 DPoP proof 中 proof-of-possession 公開金鑰的 JWK Thumbprint，並驗證它符合 authorization request 的 dpop_jkt 參數值；若兩者不符，AS「MUST reject the request」。這表示 AS 須比較的是「DPoP proof 公鑰指紋」與「當初授權請求承諾的 dpop_jkt」，不是只看 proof 簽章有效或 client_id 相同；不符時不得改發 token，惟 §10 就該拒絕的特定 OAuth error code 未明定（UNSPECIFIED）。\n- 【RFC 明文限制】§10：dpop_jkt 只在每個 authorization request 使用唯一 DPoP 金鑰時，才提供類似的保護。測試：授權請求 dpop_jkt=K 指紋，兌換時 DPoP proof 用同一 K→通過；攻擊者用自己的 A 金鑰產生有效 proof→指紋不符，AS MUST 拒絕；缺 dpop_jkt 則走一般（可選）流程，不得捏造必須使用。\n\n4) 為何即使 code 單次使用未嚴格執行、攻擊者已有 code 與 code_verifier，仍能阻止 token 綁到攻擊者金鑰\n- 【RFC 明文】§11.9：把 authorization code 密碼學綁到 DPoP 公鑰，防止攻擊者取得 code 後，以不同於 client 的 PoP 金鑰建立 DPoP proof 並兌換 code；它確保端到端只有 client 的 DPoP key 能用，阻止捕獲的 code 被外流到非其簽發目的位置使用。\n- 【RFC 明文攻擊模型】§11.9：code 可能從日誌等處被收集；即使努力實作單次使用，實務上常存在可重放的時間窗口，例如可擴展的 replicated AS 中某些 replica 尚未同步防重放資訊。若 AS 未（或不能）嚴格執行 code 單次使用，而攻擊者可取得 code（且若有 PKCE，也取得 code_verifier），攻擊者就能偽造 token request，把產生的 token 綁到攻擊者控制的 key；例如 XSS 可取得 code 與 PKCE 參數。dpop_jkt 正是阻止此攻擊。\n- 原因／邊界：PKCE 只證明兌換者知道 code_verifier，無法證明其持有當初授權請求指定的 DPoP 私鑰；攻擊者即使偷到 code 與 verifier，用自己的 DPoP 金鑰證明時其 JWK thumbprint 與 dpop_jkt 不同，AS 依 §10 MUST 拒絕，故 token 不會綁到攻擊者金鑰。若攻擊者竊得原 client 的 DPoP 私鑰、可竄改授權請求中的 dpop_jkt，或同一 DPoP key 跨多請求重用，§10／§11.9 的保護會弱化／失效（最後為【實作推論】及 §10 明示的唯一金鑰前提）。正測試：原金鑰＋有效 code/verifier→成功；負測試：被竊 code＋verifier 搭配攻擊者有效 DPoP proof→拒絕；跨 replica 重放雖一時未察覺單次使用，指紋不符仍拒發。",
+  "citations": [
+    {
+      "file": "rfc7636.md",
+      "line_start": 410,
+      "line_end": 429,
+      "section": "RFC 7636 §4.1 Client Creates a Code Verifier",
+      "quote": "The client first creates a code verifier, \"code_verifier\", for each OAuth 2.0 [RFC6749] Authorization Request, in the following manner: code_verifier = high-entropy cryptographic random STRING using the unreserved characters [A-Z] / [a-z] / [0-9] / \"-\" / \".\" / \"_\" / \"~\" from Section 2.3 of [RFC3986], with a minimum length of 43 characters and a maximum length of 128 characters. ABNF for \"code_verifier\" is as follows. code-verifier = 43*128unreserved unreserved = ALPHA / DIGIT / \"-\" / \".\" / \"_\" / \"~\" ALPHA = %x41-5A / %x61-7A DIGIT = %x30-39 NOTE: The code verifier SHOULD have enough entropy to make it impractical to guess the value. It is RECOMMENDED that the output of a suitable random number generator be used to create a 32-octet sequence. The octet sequence is then base64url-encoded to produce a 43-octet URL safe string to use as the code verifier."
+    },
+    {
+      "file": "rfc7636.md",
+      "line_start": 530,
+      "line_end": 540,
+      "section": "RFC 7636 §4.5 Client sends code_verifier and bound challenge method",
+      "quote": "Upon receipt of the Authorization Code, the client sends the Access Token Request to the token endpoint. In addition to the parameters defined in the OAuth 2.0 Access Token Request (Section 4.1.3 of [RFC6749]), it sends the following parameter: code_verifier REQUIRED. Code verifier The \"code_challenge_method\" is bound to the Authorization Code when the Authorization Code is issued. That is the method that the token endpoint MUST use to verify the \"code_verifier\"."
+    },
+    {
+      "file": "rfc7636.md",
+      "line_start": 544,
+      "line_end": 564,
+      "section": "RFC 7636 §4.6 Server verifies code_verifier and returns invalid_grant on mismatch",
+      "quote": "Upon receipt of the request at the token endpoint, the server verifies it by calculating the code challenge from the received \"code_verifier\" and comparing it with the previously associated \"code_challenge\", after first transforming it according to the \"code_challenge_method\" method specified by the client. If the \"code_challenge_method\" from Section 4.3 was \"S256\", the received \"code_verifier\" is hashed by SHA-256, base64url-encoded, and then compared to the \"code_challenge\", i.e.: BASE64URL-ENCODE(SHA256(ASCII(code_verifier))) == code_challenge If the \"code_challenge_method\" from Section 4.3 was \"plain\", they are compared directly, i.e.: code_verifier == code_challenge. If the values are equal, the token endpoint MUST continue processing as normal (as defined by OAuth 2.0 [RFC6749]). If the values are not equal, an error response indicating \"invalid_grant\" as described in Section 5.2 of [RFC6749] MUST be returned."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 1239,
+      "line_end": 1252,
+      "section": "RFC 9449 §10 dpop_jkt definition and token-request MUST rejection",
+      "quote": "Binding the authorization code issued to the client's proof-of- possession key can enable end-to-end binding of the entire authorization flow. This specification defines the dpop_jkt authorization request parameter for this purpose. The value of the dpop_jkt authorization request parameter is the JWK Thumbprint [RFC7638] of the proof-of-possession public key using the SHA-256 hash function, which is the same value as used for the jkt confirmation method defined in Section 6.1. When a token request is received, the authorization server computes the JWK Thumbprint of the proof-of-possession public key in the DPoP proof and verifies that it matches the dpop_jkt parameter value in the authorization request. If they do not match, it MUST reject the request."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 1267,
+      "line_end": 1273,
+      "section": "RFC 9449 §10 dpop_jkt OPTIONAL, PKCE combination, unique-key caveat",
+      "quote": "Use of the dpop_jkt authorization request parameter is OPTIONAL. Note that the dpop_jkt authorization request parameter MAY also be used in combination with Proof Key for Code Exchange (PKCE) [RFC7636], which is recommended by [SECURITY-TOPICS] as a countermeasure to authorization code injection. The dpop_jkt authorization request parameter only provides similar protections when a unique DPoP key is used for each authorization request."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 1484,
+      "line_end": 1501,
+      "section": "RFC 9449 §11.9 End-to-end binding and single-use/replica replay limitation",
+      "quote": "Cryptographic binding of the authorization code to the DPoP public key is specified in Section 10. This binding prevents attacks in which the attacker captures the authorization code and creates a DPoP proof using a proof-of-possession key other than the one held by the client and redeems the authorization code using that DPoP proof. By ensuring end to end that only the client's DPoP key can be used, this prevents captured authorization codes from being exfiltrated and used at locations other than the one to which the authorization code was issued. Authorization codes can, for instance, be harvested by attackers from places where the HTTP messages containing them are logged. Even when efforts are made to make authorization codes one-time-use, in practice, there is often a time window during which attackers can replay them. For instance, when authorization servers are implemented as scalable replicated services, some replicas may temporarily not yet have the information needed to prevent replay. DPoP binding of the authorization code solves these problems."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 1503,
+      "line_end": 1510,
+      "section": "RFC 9449 §11.9 Attacker with code and code_verifier binds token to attacker key",
+      "quote": "If an authorization server does not (or cannot) strictly enforce the single-use limitation for authorization codes and an attacker can access the authorization code (and if PKCE is used, the code_verifier), the attacker can create a forged token request, binding the resulting token to an attacker-controlled key. For example, using XSS, attackers might obtain access to the authorization code and PKCE parameters. Use of the dpop_jkt parameter prevents this attack."
+    }
+  ],
+  "uncertainties": []
+}

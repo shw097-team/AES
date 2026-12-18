@@ -1,0 +1,49 @@
+{
+  "task_id": "S1-12",
+  "answer": "依 RFC 9700 §4.1.3：\n(1) 實作與管理 pattern matching 的複雜性會造成安全問題，因此文件建議簡化所需邏輯與設定，採 exact redirection URI matching：AS `MUST` 確保兩個 URI 相等（equal），細節依 RFC 3986 §6.2.1「Simple String Comparison」；亦即按字串簡單比較，而非以寬鬆模式比對（C1）。原文將此列為核心必要防護，因為不精確的 URI 比對可能允許攻擊者改寫/重導授權回應。\n(2) 唯一例外是使用 localhost URI 的 native apps：在此情形 AS `MUST` 允許可變埠號（variable port numbers），如 RFC 8252 §7.3 所述；除此之外不得放寬精確比對（C2）。因此可變埠號僅限「native apps 的 localhost redirection URI」，不得延伸為任意 web client、任意 host 或任意 scheme/path 差異；RFC 8252 §7.3 的具體埠號範圍/規則不在此 corpus 的 §4.1.3 本文中，標 UNSPECIFIED，須依該外部引用辦理。\n(3) 託管 redirection URI 的 Web servers `MUST NOT` 暴露 open redirectors（見 §4.11）（C3）。原因是開放重導端點可把瀏覽器從合法 redirect URI 轉往攻擊者站點，造成授權碼、權杖或狀態值外洩；【實作推論】此類繞過常見於 `next`、`return_url`、`redirect`、`continue` 等可控制目標參數，以及百分比編碼/雙重編碼、反斜線、路徑穿越、scheme-relative URL 或 host 混淆；驗證時須拒絕外部目標並檢視解碼後路徑，不能只檢查字串前綴。\n(4) 瀏覽器只有在 Location header 的 URL **尚未含 fragment** 時，才會把原 URL 的 fragment 重新附加（reattach）到重導目標；故伺服器 `MAY` 在 Location headers 的 URL 附加任意 fragment identifier（例如 `#_`），以防瀏覽器重新附加原 fragment（C4）。這是明文 MAY（非 MUST），但可用來避免含 fragment 的敏感資料被帶往他處。\n(5) 若含有 redirection URI 的 authorization request 之來源（origin）與完整性（integrity）可被驗證，例如使用 RFC 9101 或 RFC 9126 並搭配 client authentication，AS `MAY` 不再進一步檢查而信任該 redirection URI（C6）。此為有條件的 MAY 例外，前提是請求本身來源與完整性已受驗證，不能只因使用 TLS、客戶端有登入或 URI 看似熟悉就套用。\n原文另列：clients `SHOULD` 使用 authorization code response type，而非會在 authorization endpoint 簽發 access token 的回應類型；此有助於降低洩漏憑證在兌換過程被重用，並透過 sender-constraining access tokens 降低權杖重放（C5）。\n深度閉環【RFC 明文＋實作推論】：風險是寬鬆 pattern/URI 正規化差異造成 redirect URI bypass，讓授權碼、權杖或 state 被送至攻擊者；託管端若有開放重導器，即使註冊 URI 精確仍會被當跳板外洩；瀏覽器 fragment 重附加則可能把 URL fragment 內的權杖帶往第三方。控制上，AS 對註冊 URI 與請求 URI 做 exact string 相等比對，唯一放寬是 native localhost app 的可變埠號；託管伺服器封鎖開放重導器；伺服器可用 `#_` 等 fragment 阻止重附加；僅在 RFC 9101/9126＋client authentication 等使來源與完整性可驗證時，才使用 MAY trust。正向測試：完全相同字串 URI 通過；native app 的 `http://localhost:<不同埠>` 依規定允許；無重導參數直接回應；Location 附加 `#_` 不帶出原 fragment；具完整性驗證的 RFC 9101/9126 請求走 MAY 信任分支。負向/繞過測試：非 localhost/non-native 偷換埠號、大小寫/編碼/斜線或 query 差異、`next`/`return_url`/`continue` 等參數、雙重編碼、反斜線與路徑穿越造成轉址，均須拒絕；未驗證來源完整性就略過檢查，或仍用會在授權端發權杖的回應類型，均與本節要求/建議不符。界限：精確比對與 open-redirector 禁令為 MUST/MUST NOT，native localhost 變埠為唯一 MUST 例外；fragment 附加與信任例外是 MAY；授權碼 response type 是 SHOULD，均不得升格或降格。",
+  "citations": [
+    {
+      "file": "rfc9700.md",
+      "line_start": 797,
+      "line_end": 802,
+      "section": "RFC 9700 §4.1.3 Countermeasures",
+      "quote": "The complexity of implementing and managing pattern matching correctly obviously causes security issues. This document therefore advises simplifying the required logic and configuration by using exact redirection URI matching. This means the authorization server MUST ensure that the two URIs are equal; see Section 6.2.1 of [RFC3986], Simple String Comparison, for details. The only exception"
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 803,
+      "line_end": 805,
+      "section": "RFC 9700 §4.1.3 Countermeasures",
+      "quote": "is native apps using a localhost URI: In this case, the authorization server MUST allow variable port numbers as described in Section 7.3 of [RFC8252]."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 809,
+      "line_end": 810,
+      "section": "RFC 9700 §4.1.3 Countermeasures",
+      "quote": "* Web servers on which redirection URIs are hosted MUST NOT expose open redirectors (see Section 4.11)."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 811,
+      "line_end": 816,
+      "section": "RFC 9700 §4.1.3 Countermeasures",
+      "quote": "* Browsers reattach URL fragments to Location redirection URLs only if the URL in the Location header does not already contain a fragment. Therefore, servers MAY prevent browsers from reattaching fragments to redirection URLs by attaching an arbitrary fragment identifier, for example #_, to URLs in Location headers."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 817,
+      "line_end": 822,
+      "section": "RFC 9700 §4.1.3 Countermeasures",
+      "quote": "* Clients SHOULD use the authorization code response type instead of response types that cause access token issuance at the authorization endpoint. This offers countermeasures against the reuse of leaked credentials through the exchange process with the authorization server and against token replay through sender- constraining of the access tokens."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 824,
+      "line_end": 827,
+      "section": "RFC 9700 §4.1.3 Countermeasures",
+      "quote": "If the origin and integrity of the authorization request containing the redirection URI can be verified, for example, when using [RFC9101] or [RFC9126] with client authentication, the authorization server MAY trust the redirection URI without further checks."
+    }
+  ],
+  "uncertainties": []
+}

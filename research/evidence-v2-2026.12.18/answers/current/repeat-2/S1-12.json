@@ -1,0 +1,42 @@
+{
+  "task_id": "S1-12",
+  "answer": "依 RFC 9700 §4.1.3：(1) 文件建議以精確的重導 URI 比對簡化必要邏輯與設定；授權伺服器 MUST 確保兩個 URI 相等，並採 [RFC3986] §6.2.1 的 Simple String Comparison（簡單字串比較）。(2) 唯一例外是使用 localhost URI 的原生應用程式；在此情形下，授權伺服器 MUST 依 [RFC8252] §7.3 允許可變的埠號。(3) 託管重導 URI 的 Web 伺服器 MUST NOT 暴露開放重導器（open redirectors，參見 §4.11）。(4) 瀏覽器僅在 Location 標頭中的 URL 尚未包含 fragment 時，才會將 URL fragments 重新附加至 Location 重導 URL；因此，伺服器 MAY 在 Location 標頭的 URL 附加任意 fragment 識別碼（例如 #_），以防止瀏覽器將 fragments 重新附加至重導 URL。(5) 若可驗證包含重導 URI 之授權請求的來源與完整性，例如依 [RFC9101] 或 [RFC9126] 且具客戶端驗證時，授權伺服器 MAY 不再進一步檢查而信任該重導 URI。",
+  "citations": [
+    {
+      "file": "rfc9700.md",
+      "line_start": 797,
+      "line_end": 802,
+      "section": "4.1.3",
+      "quote": "The complexity of implementing and managing pattern matching correctly obviously causes security issues. This document therefore advises simplifying the required logic and configuration by using exact redirection URI matching. This means the authorization server MUST ensure that the two URIs are equal; see Section 6.2.1 of [RFC3986], Simple String Comparison, for details."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 802,
+      "line_end": 805,
+      "section": "4.1.3",
+      "quote": "The only exception is native apps using a localhost URI: In this case, the authorization server MUST allow variable port numbers as described in Section 7.3 of [RFC8252]."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 809,
+      "line_end": 810,
+      "section": "4.1.3",
+      "quote": "Web servers on which redirection URIs are hosted MUST NOT expose open redirectors (see Section 4.11)."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 811,
+      "line_end": 816,
+      "section": "4.1.3",
+      "quote": "Browsers reattach URL fragments to Location redirection URLs only if the URL in the Location header does not already contain a fragment. Therefore, servers MAY prevent browsers from reattaching fragments to redirection URLs by attaching an arbitrary fragment identifier, for example #_, to URLs in Location headers."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 824,
+      "line_end": 827,
+      "section": "4.1.3",
+      "quote": "If the origin and integrity of the authorization request containing the redirection URI can be verified, for example, when using [RFC9101] or [RFC9126] with client authentication, the authorization server MAY trust the redirection URI without further checks."
+    }
+  ],
+  "uncertainties": []
+}

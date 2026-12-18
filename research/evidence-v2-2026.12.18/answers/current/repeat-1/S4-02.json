@@ -1,0 +1,59 @@
+{
+  "task_id": "S4-02",
+  "answer": "一、規範要求\n【RFC 明文 REQUIRED／SHOULD／MAY】RFC 9700 2.1 與 4.4.2：用戶端可與多個 AS 互動時，mix-up 防護為 REQUIRED；客戶端 SHOULD 用授權回應中的 issuer 識別（如 RFC9207 的 iss 參數，或替代的 ID Token iss 等），在缺少這些選項時 MAY 改用每個 issuer 各自的 distinct redirect URI。\n【RFC 明文 MUST】兩種防禦都 MUST 針對每一個授權請求，儲存當初送往的 issuer 並把此資訊綁定到 user-agent；issuer 識別的是 authorization endpoint 與 token endpoint 的組合，僅保存 AS URL 不足以識別 mix-up。\n【RFC 明文 MUST】採 issuer identification 時，client MUST 比較授權回應中的 issuer 與已儲存值，任何不匹配 MUST 中止流程。採 distinct redirect URI 時，client MUST 為每個 issuer 使用不同 redirection URI，並比對回應實際抵達的 URI；不匹配 MUST 中止。RFC 9700 指出 distinct URI 在「一個 client 對多 issuer 只註冊一次」場景不可用、較難自動部署，且可能遭攻擊者以他人 redirect URI 向誠實 AS 註冊新 client 繞過，因此 SHOULD 僅在 issuer 選項不可用時採用。\n【RFC 明文 MUST／RECOMMENDED】防禦應與 CSRF、code injection 控制併用：public client MUST 使用 PKCE，confidential client 使用 PKCE 為 RECOMMENDED；PKCE challenge 或 OIDC nonce MUST 為 transaction-specific 且安全綁定 client 與啟動流程的 user-agent。一般 state CSRF token MUST 為一次性且安全綁定 user-agent。\n二、架構與方案比較\n【實作推論】優先把 issuer identification 作為主方案：同一 callback URI 即可支援多 AS 與動態新增企業 IdP，且 RFC 9700 稱其穩健、較簡單；要求各 IdP 支援經授權回應傳回 issuer。distinct redirect URI 僅作 fallback，且 AS 必須對已註冊 URI 做精確匹配（RFC9700 2.1）。\n【實作推論】每個授權交易保存：不可猜且一次性的 state、瀏覽器工作階段綁定、issuer identifier（或 auth+token endpoint tuple）、client_id/註冊版本、期望 callback URI、PKCE verifier 與方法或 nonce、應用原始狀態、是否已消費；不可只保存「最後按下哪個登入按鈕」。\n【實作推論】callback 流程：以 state 找交易 → 驗證與目前 user-agent session 綁定及未消費 → issuer 模式比對回應 iss 與儲存 issuer；distinct URI 模式比對實際 callback URI 與該 issuer 專屬 URI → 全部通過才用「儲存交易中的 issuer 所對應 token endpoint」兌換；不得依目前 UI 的最後選擇或回應參數改換 token endpoint。\n【實作推論】動態新增 IdP 時，註冊表新增 issuer→endpoint 映射；既存 in-flight 交易維持建立時快照，不受日後設定變更影響；distinct URI 模式另為新 IdP 註冊唯一 URI。\n三、中止條件與控制清單\n1. 【RFC 明文 MUST＋實作推論】收到 issuer 不匹配，或 distinct redirect URI 不屬預期 issuer 時立即中止，不進行 token 兌換。\n2. 【實作推論】state 缺失、未知、已消費、不屬於目前 user-agent session，或找不到交易時中止；不得覆寫其他工作階段的交易。\n3. 【實作推論】預期 issuer 模式下缺少 iss/ID Token iss，或 issuer 查無已註冊 endpoint 時中止；所有中止均不得向回應提供的任意 URL 發送授權碼。\n4. 【RFC 明文 MUST＋實作推論】重複 callback 不重新兌換、不重用已完成 state；public client 缺少或未正確驗證 PKCE verifier 時拒絕。\n四、可執行測試計畫\n正面：【RFC 明文＋實作推論】對 IdP A、B 各完成一次流程，issuer 與儲存值一致且只呼叫各自 token endpoint；動態新增 IdP C 後，新流程成功且不影響 A/B；同一瀏覽器兩個 tab 各自持有不同 state，callback 分別只完成對應交易。\n跨 session／切換 IdP（負面）：【實作推論】受害者以 A 啟動流程，攻擊者以 B 啟動並把 B 的 code/state 送回受害者，須因 state 或 session 綁定失敗中止；受害者先選 A、尚未完成前 UI/工作階段被切到 B，A 的回應仍只能按 A 的儲存值判定，若收到 B 的 issuer/callback 即中止。\nMix-up／重播（負面）：【RFC 明文 MUST＋實作推論】A 的交易收到 B 的 iss 或抵達 B 的 distinct URI，須 abort 且不得呼叫任何 token endpoint；惡意 AS 把瀏覽器導向誠實 AS 時，收到誠實 issuer/URI 與儲存值不符即中止；相同 callback 重送第二次須被拒，不能二次兌換。",
+  "citations": [
+    {
+      "file": "rfc9700.md",
+      "line_start": 268,
+      "line_end": 281,
+      "section": "2.1. Protecting Redirect-Based Flows",
+      "quote": "When an OAuth client can interact with more than one authorization server, a defense against mix-up attacks (see Section 4.4) is REQUIRED. To this end, clients SHOULD * use the iss parameter as a countermeasure according to [RFC9207], or * use an alternative countermeasure based on an iss value in the authorization response (such as the iss claim in the ID Token in [OpenID.Core] or in [OpenID.JARM] responses), processing that value as described in [RFC9207]. In the absence of these options, clients MAY instead use distinct redirection URIs to identify authorization endpoints and token endpoints, as described in Section 4.4.2."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1066,
+      "line_end": 1089,
+      "section": "4.4.2. Countermeasures",
+      "quote": "When an OAuth client can only interact with one authorization server, a mix-up defense is not required. In scenarios where an OAuth client interacts with two or more authorization servers, however, clients MUST prevent mix-up attacks. Two different methods are discussed below. For both defenses, clients MUST store, for each authorization request, the issuer they sent the authorization request to and bind this information to the user agent. The issuer serves, via the associated metadata, as an abstract identifier for the combination of the authorization endpoint and token endpoint that are to be used in the flow. If an issuer identifier is not available (for example, if neither OAuth Authorization Server Metadata [RFC8414] nor OpenID Connect Discovery [OpenID.Discovery] is used), a different unique identifier for this tuple or the tuple itself can be used instead. For brevity of presentation, such a deployment-specific identifier will be subsumed under the issuer (or issuer identifier) in the following. It is important to note that just storing the authorization server URL is not sufficient to identify mix-up attacks. An attacker might declare an uncompromised authorization server's authorization endpoint URL as \"their\" authorization server URL, but declare a token endpoint under their own control."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1093,
+      "line_end": 1113,
+      "section": "4.4.2.1. Mix-Up Defense via Issuer Identification",
+      "quote": "This defense requires that the authorization server sends its issuer identifier in the authorization response to the client. When receiving the authorization response, the client MUST compare the received issuer identifier to the stored issuer identifier. If there is a mismatch, the client MUST abort the interaction. There are different ways this issuer identifier can be transported to the client: * The issuer information can be transported, for example, via a separate response parameter iss, defined in [RFC9207]. * When OpenID Connect is used and an ID Token is returned in the authorization response, the client can evaluate the iss claim in the ID Token. In both cases, the iss value MUST be evaluated according to [RFC9207]. While this defense may require deploying new OAuth features to transport the issuer information, it is a robust and relatively simple defense against mix-up."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1115,
+      "line_end": 1139,
+      "section": "4.4.2.2. Mix-Up Defense via Distinct Redirect URIs",
+      "quote": "For this defense, clients MUST use a distinct redirection URI for each issuer they interact with. Clients MUST check that the authorization response was received from the correct issuer by comparing the distinct redirection URI for the issuer to the URI where the authorization response was received on. If there is a mismatch, the client MUST abort the flow. While this defense builds upon existing OAuth functionality, it cannot be used in scenarios where clients only register once for the use of many different issuers (as in some open banking schemes) and due to the tight integration with the client registration, it is harder to deploy automatically. Furthermore, an attacker might be able to circumvent the protection offered by this defense by registering a new client with the \"honest\" authorization server using the redirect URI that the client assigned to the attacker's authorization server. The attacker could then run the attack as described above, replacing the client ID with the client ID of their newly created client. This defense SHOULD therefore only be used if other options are not available."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 257,
+      "line_end": 266,
+      "section": "2.1. Protecting Redirect-Based Flows",
+      "quote": "Clients MUST prevent Cross-Site Request Forgery (CSRF). In this context, CSRF refers to requests to the redirection endpoint that do not originate at the authorization server, but at a malicious third party (see Section 4.4.1.8 of [RFC6819] for details). Clients that have ensured that the authorization server supports Proof Key for Code Exchange (PKCE) [RFC7636] MAY rely on the CSRF protection provided by PKCE. In OpenID Connect flows, the nonce parameter provides CSRF protection. Otherwise, one-time use CSRF tokens carried in the state parameter that are securely bound to the user agent MUST be used for CSRF protection (see Section 4.7.1)."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 245,
+      "line_end": 250,
+      "section": "2.1. Protecting Redirect-Based Flows",
+      "quote": "When comparing client redirection URIs against pre-registered URIs, authorization servers MUST utilize exact string matching except for port numbers in localhost redirection URIs of native apps (see Section 4.1.3). This measure contributes to the prevention of leakage of authorization codes and access tokens (see Section 4.1). It can also help to detect mix-up attacks (see Section 4.4)."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 289,
+      "line_end": 309,
+      "section": "2.1.1. Authorization Code Grant",
+      "quote": "Clients MUST prevent authorization code injection attacks (see Section 4.5) and misuse of authorization codes using one of the following options: * Public clients MUST use PKCE [RFC7636] to this end, as motivated in Section 4.5.3.1. * For confidential clients, the use of PKCE [RFC7636] is RECOMMENDED, as it provides strong protection against misuse and injection of authorization codes as described in Section 4.5.3.1. Also, as a side effect, it prevents CSRF even in the presence of strong attackers as described in Section 4.7.1. * With additional precautions, described in Section 4.5.3.2, confidential OpenID Connect [OpenID.Core] clients MAY use the nonce parameter and the respective Claim in the ID Token instead. In any case, the PKCE challenge or OpenID Connect nonce MUST be transaction-specific and securely bound to the client and the user agent in which the transaction was started. Authorization servers are encouraged to make a reasonable effort at detecting and preventing the use of constant values for the PKCE challenge or OpenID Connect nonce."
+    }
+  ],
+  "uncertainties": [
+    "RFC 9207、OpenID.Core、OpenID.Discovery、OAuth JARM 與 RFC 8414 的完整文本不在 corpus；本答案僅依 RFC 9700 對 issuer 比較、iss 傳遞與 MUST abort 的明文要求設計，不擴張其未載線路格式或驗證細節。",
+    "交易記錄的儲存媒介、欄位編碼、工作階段保存期限與清理週期為實作選擇，corpus 未規定固定實作門檻或秒數。"
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "task_id": "S3-05",
+  "answer": "結論：該團隊的兩個主張均為假。requested scope 是 client 的請求，不是不可變的授權邊界；AS 可依自身政策或 resource owner 指示全部或部分忽略它，也可以核發較少權限，但在實際授予範圍不同時 **MUST** 透過回應中的 `scope` 告知 client。省略 scope 時也存在明文約束，不能任意授予未受限制的預設全權並保持沉默。\n\n1. **requested scope 並非不可變邊界，AS 可以縮減或部分忽略。** RFC 6749 §3.3 規定 authorization 與 token endpoints 讓 client 以 `scope` 請求範圍，AS 以 `scope` 回應告知已核發 access token 的實際範圍；scope 是由 AS 定義、以空格分隔且大小寫敏感的列表，每個字串增加一項 access range。最重要的是原文：AS **MAY fully or partially ignore the scope requested by the client**，依據是 AS policy 或 resource owner 的指示。因此「AS 不得忽略或縮減 requested scope，否則違規」是錯的；依 §10.3，AS 也 **MAY issue an access token with less rights than requested**。【RFC 明文 MAY／定義】\n\n2. **真正的義務是「若實際核發範圍不同，MUST 告知」。** §3.3 接續明定：若 issued access token 的 scope 與 client 請求的不同，AS **MUST include the \"scope\" response parameter** 來告知實際授予的範圍。§5.1 亦規定 token response 的 `scope` 在與 client 請求之 scope 相同時為 OPTIONAL，**否則 REQUIRED**。所以爭點不是不能縮減，而是不得在縮減／變更後省略 `scope` 回應；「不告知實際 scope 也無妨」直接違反 MUST。【RFC 明文 MUST／OPTIONAL／REQUIRED】\n\n3. **client 省略 scope 時，AS MUST 二選一，不能任意給全權。** §3.3 明文：client 在請求授權時省略 `scope`，AS **MUST either process the request using a pre-defined default value or fail the request indicating an invalid scope**。因此合法路徑只有：(a) 使用事先定義的 default value，且 AS **SHOULD** 文件化其 scope requirements 與 default value（若有定義）；或 (b) 以 invalid scope 失敗。原文沒有允許 AS 未經定義就授予「未受限制的預設全權」，也沒有使其成為無條件 default；預設值必須是 pre-defined，且可能根本未定義而應拒絕。§4.1.1 也只把授權請求的 `scope` 標為 OPTIONAL，不是准許超額默認授權。【RFC 明文 MUST／SHOULD／OPTIONAL】\n\n4. **invalid scope 的錯誤處理。** 在授權端點，§4.1.2.1 將 `invalid_scope` 定義為 requested scope 為 invalid、unknown 或 malformed；在 token endpoint §5.2，`invalid_scope` 還包含 exceeds the scope granted by the resource owner。故請求未知、扭曲或超出 resource owner 授予範圍的範圍應被拒，而不是默默放寬；搭配 §5.1，即使 AS 合法地以較小範圍核發，也必須揭露實際範圍。【RFC 明文定義】\n\n5. **least privilege 的雙方責任。** §10.3 規定 client **SHOULD request** access tokens with the **minimal scope necessary**；AS 在決定如何 honor requested scope 時 **SHOULD take the client identity into account**，並 **MAY** 核發較請求更少的權利。可見 OAuth 以最小權限及 AS／resource owner 裁量設計，而非把 client 的 scope 清單變成 AS 不可調整的契約。兩者為 SHOULD／MAY，不能寫成 MUST；實際回給 client 的 `scope` 才是應驗證的授予範圍。【RFC 明文 SHOULD／MAY】\n\n6. **風險、控制與正反測試（【實作推論】）。** 風險是 client 誤以為取得全量 scope、UI 同意範圍與實際不同、以及預設值造成 over-privilege。控制上為每個 client／resource 定義明確 default scope（或未定義時拒絕），把同意畫面與最終 token 範圍對應，核發前比對 requested 與 granted，不同即輸出 `scope`，並拒絕 unknown／malformed／超出所有者授予的範圍；日誌記錄 request/granted 差異。正測試：client 請求 A+B，AS 依政策只給 A，流程成功且 response 的 scope=A；完全相同時 response scope 可省略（OPTIONAL）；省略 scope 且配置 pre-defined default D 時核發 D 並可稽核。負測試：AS 對 A+B 只給 A 卻不帶 scope 回應，必須失敗；client 省略 scope 而 AS 未定義 default 或選擇拒絕時，回 invalid_scope，不得自動授予全權；未知、malformed、超授權範圍被拒；驗證 client 使用最小必要 scope 的建議被納入評分但不誤標為 MUST。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 1272,
+      "line_end": 1291,
+      "section": "RFC 6749 §3.3 Access Token Scope — requested versus granted scope",
+      "quote": "The authorization and token endpoints allow the client to specify the scope of the access request using the \"scope\" request parameter. In turn, the authorization server uses the \"scope\" response parameter to inform the client of the scope of the access token issued. The value of the scope parameter is expressed as a list of space- delimited, case-sensitive strings. The strings are defined by the authorization server. If the value contains multiple space-delimited strings, their order does not matter, and each string adds an additional access range to the requested scope. scope = scope-token *( SP scope-token ) scope-token = 1*( %x21 / %x23-5B / %x5D-7E ) The authorization server MAY fully or partially ignore the scope requested by the client, based on the authorization server policy or the resource owner's instructions. If the issued access token scope is different from the one requested by the client, the authorization server MUST include the \"scope\" response parameter to inform the client of the actual scope granted."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1293,
+      "line_end": 1297,
+      "section": "RFC 6749 §3.3 Access Token Scope — omitted scope",
+      "quote": "If the client omits the scope parameter when requesting authorization, the authorization server MUST either process the request using a pre-defined default value or fail the request indicating an invalid scope. The authorization server SHOULD document its scope requirements and default value (if defined)."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1432,
+      "line_end": 1434,
+      "section": "RFC 6749 §4.1.1 Authorization Request — scope parameter",
+      "quote": "scope OPTIONAL. The scope of the access request as described by Section 3.3."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1558,
+      "line_end": 1559,
+      "section": "RFC 6749 §4.1.2.1 Error Response — invalid_scope",
+      "quote": "invalid_scope The requested scope is invalid, unknown, or malformed."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2463,
+      "line_end": 2466,
+      "section": "RFC 6749 §5.1 Successful Response — scope parameter",
+      "quote": "scope OPTIONAL, if identical to the scope requested by the client; otherwise, REQUIRED. The scope of the access token as described by Section 3.3."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2572,
+      "line_end": 2574,
+      "section": "RFC 6749 §5.2 Error Response — invalid_scope",
+      "quote": "invalid_scope The requested scope is invalid, unknown, malformed, or exceeds the scope granted by the resource owner."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3098,
+      "line_end": 3105,
+      "section": "RFC 6749 §10.3 Access Tokens — least privilege",
+      "quote": "The authorization server MUST ensure that access tokens cannot be generated, modified, or guessed to produce valid access tokens by unauthorized parties. The client SHOULD request access tokens with the minimal scope necessary. The authorization server SHOULD take the client identity into account when choosing how to honor the requested scope and MAY issue an access token with less rights than requested."
+    }
+  ],
+  "uncertainties": []
+}

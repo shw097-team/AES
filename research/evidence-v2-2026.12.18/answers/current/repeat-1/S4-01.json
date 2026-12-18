@@ -1,0 +1,65 @@
+{
+  "task_id": "S4-01",
+  "answer": "一、規範基線\n【RFC 明文 MUST】RFC 9700 2.1 要求授權伺服器對已註冊 redirect URI 採 exact string matching；唯一例外是 native app 的 localhost redirection URI 可變 port。RFC 9700 4.1.3 進一步要求兩 URI 相等（RFC3986 6.2.1 simple string comparison），且此 localhost 例外 MUST 容許可變 port；因此舊有網域萬用字元、子網域 glob 與可變 path 前綴都應退出驗證路徑，不得以 regex/prefix 放行。\n【RFC 明文 MUST NOT】用戶端與授權伺服器 MUST NOT 暴露 open redirector；授權伺服器也不得把 query 參數未經驗證就轉送為任意目標 URL。\n【RFC 明文 SHOULD／MAY】RFC 6749 3.1.2.2 要求 SHOULD 讓所有用戶端註冊 redirect endpoint（public client 與使用 implicit 的 confidential client 為 MUST），並 SHOULD 要求完整 URI；僅在無法完整註冊時，才 SHOULD 退為註冊 scheme、authority、path，且只允許 query 動態變化，並 MAY 註冊多個 endpoint。每請求動態資料應優先放入 state（MAY 用於 per-request customization），不要讓租戶自訂萬用字元 redirect_uri。\n【RFC 明文 MUST】RFC 6749 3.1.2 要求 redirect endpoint 為 absolute URI，可含 form-encoded query component 且在附加參數時 MUST 保留，MUST NOT 含 fragment。3.1.2.3 復規定：多 URI、部分 URI 或未註冊 URI 時，client MUST 帶 redirect_uri；授權伺服器必須與註冊值比對，完整註冊時 MUST 採 simple string comparison。\n【RFC 明文 SHOULD／MUST NOT】RFC 6749 3.1.2.4：redirect URI 缺失、無效或不匹配時，SHOULD 告知 resource owner，且 MUST NOT 自動把 user-agent 重導向到該無效 URI。\n二、可執行設計與控制清單\n1. 【實作推論】以 tenant_id + client_id 維護多筆「完整 absolute URI」allowlist；不接受 '*','/*'、路徑前綴、regex、子網域規則，也不在比對前做 host 大小寫、百分比解碼、尾斜線或 dot-segment 等會擴大匹配面的正規化。\n2. 【實作推論】驗證流程：解析並確認格式與無 fragment → 取原始字串做精確比對 → 不匹配即在授權伺服器本地顯示錯誤並告知使用者，不簽發轉址到該 URI；流程順序本身不是 RFC 強制。\n3. 【RFC 明文 MUST＋實作推論】僅對已註冊且標記為 native app 的 localhost URI 開放「port 可變」；仍比對其他已註冊部分，且不得對公開網域或 web/SPA client 套用此例外。\n4. 【RFC 明文 MUST／SHOULD＋實作推論】授權伺服器必須先驗證使用者，除 silent authentication 外，在重導向前提示憑證；每次轉導前依風險評估決定是否信任 redirect URI，只 SHOULD 對受信任 URI 自動轉導，未受信任時 MAY 告知並交由使用者決定。租戶新網域先完成人工/風險審核再列入精確 allowlist。\n5. 【RFC 明文 MUST＋實作推論】對 state 與 redirect_uri 做輸入清理與驗證（RFC 6749 10.14）；錯誤頁不得把未驗證 state/redirect_uri 當作跳轉目的地。\n6. 【RFC 明文 MUST NOT】回呼頁與授權端不得提供 redirect_to、next、return_url 等任意轉址代理；避免以合法 client 作為 open redirector 再搭配 fragment 攻擊。\n三、CI／整合回歸測試\n正面：【RFC 明文】完整註冊 URI 精確匹配可通過；註冊內含 query 時附加 state 後原 query 仍保留；多個明確註冊 URI 各自可使用；native app localhost URI 不同 port MUST 被接受。\n負面：【RFC 明文＋實作推論】替換子網域、把惡意 host 放入 wildcard 可匹配位置、路徑前綴相似但不相同、尾斜線、大小寫/編碼變體、dot-segment 繞過，皆須拒絕；非 native app 或非 localhost 不得套用 port 例外。缺失/不匹配 redirect_uri 時，斷言回應不包含指向攻擊者 URI 的 Location／自動重導，且有本機錯誤提示；注入 redirect_to 或 encoded 參數亦不得產生外部轉址。",
+  "citations": [
+    {
+      "file": "rfc9700.md",
+      "line_start": 245,
+      "line_end": 255,
+      "section": "2.1. Protecting Redirect-Based Flows",
+      "quote": "When comparing client redirection URIs against pre-registered URIs, authorization servers MUST utilize exact string matching except for port numbers in localhost redirection URIs of native apps (see Section 4.1.3). This measure contributes to the prevention of leakage of authorization codes and access tokens (see Section 4.1). It can also help to detect mix-up attacks (see Section 4.4). Clients and authorization servers MUST NOT expose URLs that forward the user's browser to arbitrary URIs obtained from a query parameter (open redirectors) as described in Section 4.11. Open redirectors can enable exfiltration of authorization codes and access tokens."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 797,
+      "line_end": 805,
+      "section": "4.1.3. Countermeasures",
+      "quote": "The complexity of implementing and managing pattern matching correctly obviously causes security issues. This document therefore advises simplifying the required logic and configuration by using exact redirection URI matching. This means the authorization server MUST ensure that the two URIs are equal; see Section 6.2.1 of [RFC3986], Simple String Comparison, for details. The only exception is native apps using a localhost URI: In this case, the authorization server MUST allow variable port numbers as described in Section 7.3 of [RFC8252]."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1119,
+      "line_end": 1132,
+      "section": "3.1.2.2. Registration Requirements",
+      "quote": "The authorization server SHOULD require all clients to register their redirection endpoint prior to utilizing the authorization endpoint. The authorization server SHOULD require the client to provide the complete redirection URI (the client MAY use the \"state\" request parameter to achieve per-request customization). If requiring the registration of the complete redirection URI is not possible, the authorization server SHOULD require the registration of the URI scheme, authority, and path (allowing the client to dynamically vary only the query component of the redirection URI when requesting authorization). The authorization server MAY allow the client to register multiple redirection endpoints."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1149,
+      "line_end": 1160,
+      "section": "3.1.2.3. Dynamic Configuration",
+      "quote": "If multiple redirection URIs have been registered, if only part of the redirection URI has been registered, or if no redirection URI has been registered, the client MUST include a redirection URI with the authorization request using the \"redirect_uri\" request parameter. When a redirection URI is included in an authorization request, the authorization server MUST compare and match the value received against at least one of the registered redirection URIs (or URI components) as defined in [RFC3986] Section 6, if any redirection URIs were registered. If the client registration included the full redirection URI, the authorization server MUST compare the two URIs using simple string comparison as defined in [RFC3986] Section 6.2.1."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1070,
+      "line_end": 1075,
+      "section": "3.1.2. Redirection Endpoint",
+      "quote": "The redirection endpoint URI MUST be an absolute URI as defined by [RFC3986] Section 4.3. The endpoint URI MAY include an \"application/x-www-form-urlencoded\" formatted (per Appendix B) query component ([RFC3986] Section 3.4), which MUST be retained when adding additional query parameters. The endpoint URI MUST NOT include a fragment component."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1164,
+      "line_end": 1167,
+      "section": "3.1.2.4. Invalid Endpoint",
+      "quote": "If an authorization request fails validation due to a missing, invalid, or mismatching redirection URI, the authorization server SHOULD inform the resource owner of the error and MUST NOT automatically redirect the user-agent to the invalid redirection URI."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1834,
+      "line_end": 1848,
+      "section": "4.11.2. Authorization Server as Open Redirector",
+      "quote": "The authorization server MUST take precautions to prevent these threats. The authorization server MUST always authenticate the user first and, with the exception of the silent authentication use case, prompt the user for credentials when needed, before redirecting the user. Based on its risk assessment, the authorization server needs to decide whether or not it can trust the redirection URI. It could take into account URI analytics done internally or through some external service to evaluate the credibility and trustworthiness of content behind the URI, and the source of the redirection URI and other client data. The authorization server SHOULD only automatically redirect the user agent if it trusts the redirection URI. If the URI is not trusted, the authorization server MAY inform the user and rely on the user to make the correct decision."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3401,
+      "line_end": 3403,
+      "section": "10.14. Code Injection and Input Validation",
+      "quote": "The authorization server and client MUST sanitize (and validate when possible) any value received -- in particular, the value of the \"state\" and \"redirect_uri\" parameters."
+    }
+  ],
+  "uncertainties": [
+    "RFC 9700 對 localhost 例外指向 RFC 8252 的細節未收錄於本 corpus；本答案僅套用 corpus 明文：native app 的 localhost redirection URI 可變 port，不延伸推論其他 loopback 位址或 URI 格式規則。"
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "task_id": "S3-03",
+  "answer": "結論：檢核表為假。access token 正是必須在傳輸與儲存全程保密的憑證，不能因其為 bearer token 或短效期就允許明文 HTTP；RFC 6749 對 access token、refresh token、resource owner password、client credentials 的傳輸要求是 **MUST NOT** 在 clear channel 傳送，不是只保護密碼與 client_secret。\n\n1. **access token 的保密強度最高層級，不能用短效期換取明文傳輸。** §10.3 明文要求 access token credentials（以及任何 confidential access token attributes）在 **transit and storage MUST be kept confidential**，且僅得在 AS、該 token 對其有效的 resource servers、以及獲簽發的 client 之間共享；access token credentials **MUST only be transmitted using TLS**（並具 server authentication）。因此「短效期內可走明文 HTTP」沒有任何 RFC 例外；short lifetime 只縮小被盜用窗口，不會使竊得者不能重放，也不把 MUST 降級為建議。§10.8 再把 access tokens、refresh tokens、resource owner passwords、client credentials 並列：這些憑證 **MUST NOT be transmitted in the clear**。【RFC 明文 MUST／MUST NOT】\n\n2. **TLS 與端點認證是雙邊義務。** 因為對 authorization endpoint 的請求會涉及 user authentication 及 HTTP response 中 clear-text credentials 傳輸，AS **MUST require TLS**（§3.1）；因為 token endpoint 的 HTTP request 與 response 會傳輸 clear-text credentials，AS 同樣 **MUST require TLS**（§3.2）。§10.9 進一步要求 AS 對 authorization 與 token endpoints 的請求 **MUST require TLS with server authentication**，而 client **MUST validate the AS 的 TLS certificate**（依 RFC 6125 的伺服器身分認證要求），以防中間人攻擊。【RFC 明文 MUST】\n\n3. **其他憑證也同等保密。** refresh tokens 在 **transit and storage MUST be kept confidential**，且僅在 AS 與獲簽發 client 間共享；AS **MUST maintain** 它與 client 的綁定，且 refresh tokens **MUST only be transmitted using TLS**。當 client identity 可認證時 AS **MUST verify** token 與 client 的綁定；無法認證時則 **SHOULD** 採其他方式偵測 refresh token abuse。resource owner passwords 與 client credentials 則受 §10.8 的 **MUST NOT transmitted in the clear** 拘束。故「真正必須保護的只有 password 與 client_secret」也是錯的：access token、refresh token、password、client credentials 均受強制保護。【RFC 明文 MUST／MUST NOT／SHOULD】\n\n4. **authorization code 的強度需精確區分，不能誤寫成一律 MUST NOT 明文。** §10.5 說 authorization code 的傳送 **SHOULD** 經 secure channel，且若 redirection URI 指向 network resource，client **SHOULD** 要求 TLS；因其透過 user-agent 重導，可能經瀏覽器歷史與 HTTP Referer 揭露。授權碼是 **plaintext bearer credentials**；若 client 依賴 authorization code 作自身的 resource owner authentication，其 redirection endpoint **MUST require TLS**。§10.8 則規定 authorization codes **SHOULD NOT** 在 clear 傳送（與 access token 等的 MUST NOT 不同）。此外 §10.5 要求授權碼 **MUST be short lived and single-use**，並在觀察到多次兌換時 **SHOULD** 嘗試撤銷已據此核發的 access tokens。所以原句把 authorization code 說成唯一／一律 MUST NOT，既抬高其一般強度，也漏掉 access token 的 MUST。【RFC 明文 SHOULD／SHOULD NOT／MUST】\n\n5. **控制設計與正反測試（【實作推論】）。** 控制上應在授權與權杖端點強制 TLS，client 啟用憑證鏈與主機名稱驗證（含正確信任根、有效期、名稱）；禁止以 HTTP fallback、停用憑證驗證或把 token 放在明文 redirect／Referer 可外洩的位置。儲存面只讓 AS、有效 RS 與原 client 存取 access token，refresh token 僅 AS 與原 client 可存取並驗證 client 綁定。正測試：HTTPS 且 AS 憑證有效時，合法授權碼／token 流程成功；符合條件的授權碼走 TLS redirect。負測試：HTTPS 被降級為 HTTP、TLS 憑證錯誤／主機名稱不符、clear channel 傳送 access token、refresh token、password 或 client credentials，均須拒絕；短效期 token 在未到期前以明文傳送仍拒；重複兌換授權碼須拒絕並評估撤銷。儲存與日誌去識別化屬於上述風險的實作控制，不可改寫 RFC 的 MUST／SHOULD 強度。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 1014,
+      "line_end": 1018,
+      "section": "RFC 6749 §3.1 Authorization Endpoint — TLS",
+      "quote": "Since requests to the authorization endpoint result in user authentication and the transmission of clear-text credentials (in the HTTP response), the authorization server MUST require the use of TLS as described in Section 1.6 when sending requests to the authorization endpoint."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1213,
+      "line_end": 1216,
+      "section": "RFC 6749 §3.2 Token Endpoint — TLS",
+      "quote": "Since requests to the token endpoint result in the transmission of clear-text credentials (in the HTTP request and response), the authorization server MUST require the use of TLS as described in Section 1.6 when sending requests to the token endpoint."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3087,
+      "line_end": 3093,
+      "section": "RFC 6749 §10.3 Access Tokens — confidentiality and TLS",
+      "quote": "Access token credentials (as well as any confidential access token attributes) MUST be kept confidential in transit and storage, and only shared among the authorization server, the resource servers the access token is valid for, and the client to whom the access token is issued. Access token credentials MUST only be transmitted using TLS as described in Section 1.6 with server authentication as defined by [RFC2818]."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3116,
+      "line_end": 3128,
+      "section": "RFC 6749 §10.4 Refresh Tokens — confidentiality, TLS, binding",
+      "quote": "Refresh tokens MUST be kept confidential in transit and storage, and shared only among the authorization server and the client to whom the refresh tokens were issued. The authorization server MUST maintain the binding between a refresh token and the client to whom it was issued. Refresh tokens MUST only be transmitted using TLS as described in Section 1.6 with server authentication as defined by [RFC2818]. The authorization server MUST verify the binding between the refresh token and client identity whenever the client identity can be authenticated. When client authentication is not possible, the authorization server SHOULD deploy other means to detect refresh token abuse."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3153,
+      "line_end": 3165,
+      "section": "RFC 6749 §10.5 Authorization Codes — secure channel and bearer credential",
+      "quote": "The transmission of authorization codes SHOULD be made over a secure channel, and the client SHOULD require the use of TLS with its redirection URI if the URI identifies a network resource. Since authorization codes are transmitted via user-agent redirections, they could potentially be disclosed through user-agent history and HTTP referrer headers. Authorization codes operate as plaintext bearer credentials, used to verify that the resource owner who granted authorization at the authorization server is the same resource owner returning to the client to complete the process. Therefore, if the client relies on the authorization code for its own resource owner authentication, the client redirection endpoint MUST require the use of TLS."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3258,
+      "line_end": 3260,
+      "section": "RFC 6749 §10.8 Request Confidentiality",
+      "quote": "Access tokens, refresh tokens, resource owner passwords, and client credentials MUST NOT be transmitted in the clear. Authorization codes SHOULD NOT be transmitted in the clear."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3268,
+      "line_end": 3273,
+      "section": "RFC 6749 §10.9 Ensuring Endpoint Authenticity",
+      "quote": "In order to prevent man-in-the-middle attacks, the authorization server MUST require the use of TLS with server authentication as defined by [RFC2818] for any request sent to the authorization and token endpoints. The client MUST validate the authorization server's TLS certificate as defined by [RFC6125] and in accordance with its requirements for server identity authentication."
+    }
+  ],
+  "uncertainties": []
+}

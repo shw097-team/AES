@@ -1,0 +1,35 @@
+{
+  "task_id": "S1-11",
+  "answer": "依 RFC 9700 §4.7.1：(1) 長久以來建立的對策，是由客戶端在 state 參數中傳遞隨機值（亦稱 CSRF Token），將請求與重導 URI 連結至使用者代理工作階段；此對策詳述於 RFC6819 §5.3.5。PKCE 或 OpenID Connect nonce 值也提供相同的保護。(2) 當以 PKCE 取代 state 或 nonce 進行 CSRF 保護時，客戶端 MUST 先確保授權伺服器支援 PKCE，才能使用 PKCE 作為 CSRF 保護；若授權伺服器不支援 PKCE，則 MUST 使用 state 或 nonce 進行 CSRF 保護。(3) 若 state 用於承載應用狀態，且其內容的完整性是關切事項，客戶端 MUST 保護 state 免於被竄改與掉包（tampering and swapping）；這可透過將 state 的內容綁定至瀏覽器工作階段，及／或對 state 值簽章或加密來達成。(4) 因此，授權伺服器 MUST 提供一種可偵測其是否支援 PKCE 的方式；RECOMMENDED 使用依 [RFC8414] 的 Authorization Server Metadata，但授權伺服器 MAY 改用部署特定的方式來確保或判定 PKCE 支援。",
+  "citations": [
+    {
+      "file": "rfc9700.md",
+      "line_start": 1402,
+      "line_end": 1407,
+      "section": "4.7.1",
+      "quote": "The long-established countermeasure is that clients pass a random value, also known as a CSRF Token, in the state parameter that links the request to the redirection URI to the user agent session as described. This countermeasure is described in detail in Section 5.3.5 of [RFC6819]. The same protection is provided by PKCE or the OpenID Connect nonce value."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1409,
+      "line_end": 1415,
+      "section": "4.7.1",
+      "quote": "When using PKCE instead of state or nonce for CSRF protection, it is important to note that: * Clients MUST ensure that the authorization server supports PKCE before using PKCE for CSRF protection. If an authorization server does not support PKCE, state or nonce MUST be used for CSRF protection."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1417,
+      "line_end": 1422,
+      "section": "4.7.1",
+      "quote": "If state is used for carrying application state, and the integrity of its contents is a concern, clients MUST protect state against tampering and swapping. This can be achieved by binding the contents of state to the browser session and/or by signing/ encrypting state values. One example of this is discussed in the expired Internet-Draft [JWT-ENCODED-STATE]."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1424,
+      "line_end": 1428,
+      "section": "4.7.1",
+      "quote": "The authorization server therefore MUST provide a way to detect their support for PKCE. Using Authorization Server Metadata according to [RFC8414] is RECOMMENDED, but authorization servers MAY instead provide a deployment-specific way to ensure or determine PKCE support."
+    }
+  ],
+  "uncertainties": []
+}

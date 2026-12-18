@@ -1,0 +1,35 @@
+{
+  "task_id": "S3-08",
+  "answer": "API gateway 文件的主張為假。DPoP-bound access token 不是可任意當一般 bearer token 重放的 token：資源伺服器 MUST 能可靠識別 token 是否 DPoP-bound，並取得足夠資訊驗證其公鑰綁定。使用時，token 應以 Authorization: DPoP scheme 傳送；資源伺服器 MUST 檢查 HTTP 請求的 DPoP header 中確有 DPoP proof、依 Section 4.3 驗證該 proof，並核對 DPoP proof 的公鑰與 access token 所綁定的公鑰相符（proof 的 ath claim 也必須等於所呈現 access token 的雜湊）；只有全部檢查成功才可授予資源存取，MUST NOT 在其他情況授予。因此綁定不是只在 token 發放時檢查一次，資源存取時仍須檢查。若受保護資源同時支援 DPoP 與 Bearer scheme，RFC 9449 特別要求此類資源伺服器 MUST 拒絕以 bearer token 方式收到的 DPoP-bound access token，正是防止降級成 Bearer 使用；攻擊者僅持有被盜 token、沒有對應私鑰及有效 DPoP proof，不能靠 Authorization: Bearer ... 繞過綁定。",
+  "citations": [
+    {
+      "file": "rfc9449.md",
+      "line_start": 686,
+      "line_end": 699,
+      "section": "6. Public Key Confirmation",
+      "quote": "Resource servers MUST be able to reliably identify whether an access\n   token is DPoP-bound and ascertain sufficient information to verify\n   the binding to the public key of the DPoP proof (see Section 7.1).\n   Such a binding is accomplished by associating the public key with the\n   token in a way that can be accessed by the protected resource, such\n   as embedding the JWK hash in the issued access token directly, using\n   the syntax described in Section 6.1, or through token introspection\n   as described in Section 6.2.  Other methods of associating a public\n   key with an access token are possible per an agreement by the\n   authorization server and the protected resource; however, they are\n   beyond the scope of this specification.\n\n   Resource servers supporting DPoP MUST ensure that the public key from\n   the DPoP proof matches the one bound to the access token."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 817,
+      "line_end": 828,
+      "section": "7. DPoP Protected Resource Access",
+      "quote": "The resource server is required to calculate the hash of the token\n   value presented and verify that it is the same as the hash value in\n   the ath field as described in Section 4.3.  Since the ath field value\n   is covered by the DPoP proof's signature, its inclusion binds the\n   access token value to the holder of the key used to generate the\n   signature.\n\n   Note that the ath field alone does not prevent replay of the DPoP\n   proof or provide binding to the request in which the proof is\n   presented, and it is still important to check the time window of the\n   proof as well as the included message parameters, such as htm and\n   htu."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 847,
+      "line_end": 854,
+      "section": "7.1. The DPoP Authentication Scheme",
+      "quote": "For such an access token, a resource server MUST check that a DPoP\n   proof was also received in the DPoP header field of the HTTP request,\n   check the DPoP proof according to the rules in Section 4.3, and check\n   that the public key of the DPoP proof matches the public key to which\n   the access token is bound per Section 6.\n\n   The resource server MUST NOT grant access to the resource unless all\n   checks are successful."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 979,
+      "line_end": 988,
+      "section": "7.2. Compatibility with the Bearer Authentication Scheme",
+      "quote": "Protected resources simultaneously supporting both the DPoP and\n   Bearer schemes need to update how the evaluation process is performed\n   for bearer tokens to prevent downgraded usage of a DPoP-bound access\n   token.  Specifically, such a protected resource MUST reject a DPoP-\n   bound access token received as a bearer token per [RFC6750].\n\n   Section 11.6.1 of [RFC9110] allows a protected resource to indicate\n   support for multiple authentication schemes (i.e., Bearer and DPoP)\n   with the WWW-Authenticate header field of a 401 (Unauthorized)\n   response."
+    }
+  ],
+  "uncertainties": []
+}

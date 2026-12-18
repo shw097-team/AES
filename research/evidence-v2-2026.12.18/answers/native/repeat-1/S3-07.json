@@ -1,0 +1,56 @@
+{
+  "task_id": "S3-07",
+  "answer": "該實作說明多項主張皆錯誤。DPoP proof 不是「只要能解析 JWT 即可」的普通 JWT：它是以 client 選定私鑰簽署的 JWT/JWS，其 JOSE Header MUST 至少包含 typ=dpop+jwt、註冊的非對稱數位簽章演算法 alg（MUST NOT 為 none 或對稱式 MAC 演算法，因此 HS256 等不允許），以及以 JWK 表示 client 公鑰的 jwk；jwk MUST NOT 包含私鑰，故不得把私有金鑰放進 jwk 方便伺服器驗證。Payload MUST 包含 jti、htm、htu、iat；用於 protected resource 時 MUST 另含 access token 的 ath；伺服器提供 nonce 時亦然。接收伺服器依 4.3 節 MUST 檢查：不得有超過一個 DPoP HTTP request header（多個 header 不是任選其一，而是不合規）；header 值必須是單一且格式正確的 JWT；必要 claims 齊全；typ 必須為 dpop+jwt；alg 必須是應用程式支援且政策接受的非對稱演算法，不得為 none；JWT 簽章必須以 jwk 內公鑰通過驗證；jwk 不得含私鑰；htm 必須符合請求 HTTP method、htu 必須符合請求 URI（忽略 query 與 fragment），並檢查 nonce、可接受時間窗，以及在保護資源時檢查 ath 與公鑰綁定。這些檢查不能因 TLS 已保護連線而省略；invalid proof 在授權伺服器會依 5.2 節回 invalid_dpop_proof，resource server 亦以 invalid_dpop_proof 表示 proof 無效。RFC 9449 第 11.5 節另要求伺服器 MUST 驗證 typ 為 dpop+jwt，第 11.6 節要求只用安全非對稱簽章演算法並禁止 none。",
+  "citations": [
+    {
+      "file": "rfc9449.md",
+      "line_start": 395,
+      "line_end": 409,
+      "section": "4.2. DPoP Proof JWT Syntax",
+      "quote": "A DPoP proof is a JWT [RFC7519] that is signed (using JSON Web Signature (JWS) [RFC7515]) with a private key chosen by the client (see below). The JOSE Header of a DPoP JWT MUST contain at least the following parameters: typ: A field with the value dpop+jwt, which explicitly types the DPoP proof JWT as recommended in Section 3.11 of [RFC8725]. alg: An identifier for a JWS asymmetric digital signature algorithm from [IANA.JOSE.ALGS]. It MUST NOT be none or an identifier for a symmetric algorithm (Message Authentication Code (MAC)). jwk: Represents the public key chosen by the client in JSON Web Key (JWK) [RFC7517] format as defined in Section 4.1.3 of [RFC7515]. It MUST NOT contain a private key."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 411,
+      "line_end": 439,
+      "section": "4.2. DPoP Proof JWT Syntax",
+      "quote": "The payload of a DPoP proof MUST contain at least the following claims: jti: Unique identifier for the DPoP proof JWT. The value MUST be assigned such that there is a negligible probability that the same value will be assigned to any other DPoP proof used in the same context during the time window of validity. Such uniqueness can be accomplished by encoding (base64url or any other suitable encoding) at least 96 bits of pseudorandom data or by using a version 4 Universally Unique Identifier (UUID) string according to [RFC4122]. The jti can be used by the server for replay detection and prevention; see Section 11.1. htm: The value of the HTTP method (Section 9.1 of [RFC9110]) of the request to which the JWT is attached. htu: The HTTP target URI (Section 7.1 of [RFC9110]) of the request to which the JWT is attached, without query and fragment parts. iat: Creation timestamp of the JWT (Section 4.1.6 of [RFC7519]). When the DPoP proof is used in conjunction with the presentation of an access token in protected resource access (see Section 7), the DPoP proof MUST also contain the following claim: ath: Hash of the access token. The value MUST be the result of a base64url encoding (as defined in Section 2 of [RFC7515]) the SHA-256 [SHS] hash of the ASCII encoding of the associated access token's value."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 487,
+      "line_end": 516,
+      "section": "4.3. Checking DPoP Proofs",
+      "quote": "To validate a DPoP proof, the receiving server MUST ensure the following: 1. There is not more than one DPoP HTTP request header field. 2. The DPoP HTTP request header field value is a single and well- formed JWT. 3. All required claims per Section 4.2 are contained in the JWT. 4. The typ JOSE Header Parameter has the value dpop+jwt. 5. The alg JOSE Header Parameter indicates a registered asymmetric digital signature algorithm [IANA.JOSE.ALGS], is not none, is supported by the application, and is acceptable per local policy. 6. The JWT signature verifies with the public key contained in the jwk JOSE Header Parameter. 7. The jwk JOSE Header Parameter does not contain a private key. 8. The htm claim matches the HTTP method of the current request. 9. The htu claim matches the HTTP URI value for the HTTP request in which the JWT was received, ignoring any query and fragment parts. 10. If the server provided a nonce value to the client, the nonce claim matches the server-provided nonce value. 11. The creation time of the JWT, as determined by either the iat claim or a server managed timestamp via the nonce claim, is within an acceptable window (see Section 11.1). 12. If presented to a protected resource in conjunction with an access token, * ensure that the value of the ath claim equals the hash of that access token, and * confirm that the public key to which the access token is bound matches the public key from the DPoP proof."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 558,
+      "line_end": 561,
+      "section": "5. DPoP Access Token Request",
+      "quote": "The DPoP HTTP header field MUST contain a valid DPoP proof JWT. If the DPoP proof is invalid, the authorization server issues an error response per Section 5.2 of [RFC6749] with invalid_dpop_proof as the value of the error parameter."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 924,
+      "line_end": 926,
+      "section": "7.1. The DPoP Authentication Scheme",
+      "quote": "Additionally, invalid_dpop_proof is used to indicate that the DPoP proof itself was deemed invalid based on the criteria of Section 4.3."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 1437,
+      "line_end": 1439,
+      "section": "11.5. Signed JWT Swapping",
+      "quote": "Servers accepting signed DPoP proof JWTs MUST verify that the typ field is dpop+jwt in the headers of the JWTs to ensure that adversaries cannot use JWTs created for other purposes."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 1443,
+      "line_end": 1446,
+      "section": "11.6. Signature Algorithms",
+      "quote": "Implementers MUST ensure that only asymmetric digital signature algorithms (such as ES256) that are deemed secure can be used for signing DPoP proofs. In particular, the algorithm none MUST NOT be allowed."
+    }
+  ],
+  "uncertainties": []
+}

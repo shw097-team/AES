@@ -1,0 +1,56 @@
+{
+  "task_id": "S2-01",
+  "answer": "S2-01（RFC 6749 §2.3.1 對照 RFC 9700 §2.5）\n\n1) HTTP Basic 與 request-body 密碼參數的規範地位\n- 【RFC 明文 MUST／MAY】RFC 6749 §2.3.1：持有 client password 的用戶端「MAY」以 HTTP Basic 向 AS 認證（client_id、client_secret 先依 application/x-www-form-urlencoded 編碼）；相對地，授權伺服器「MUST」支援 HTTP Basic，以認證那些已被發給 client password 的用戶端。同一節另規定用戶端「MUST NOT」在單次請求使用一種以上的認證方法。\n- 【RFC 明文 MAY＋NOT RECOMMENDED／SHOULD】request-body 的 client_id/client_secret 只是替代方案：AS「MAY」支援；把憑證放在 request-body「NOT RECOMMENDED」，且「SHOULD be limited」於無法直接使用 HTTP Basic（或其他密碼式 HTTP 認證）的用戶端。這兩個參數只能在 request-body，且「MUST NOT」放入 request URI。風險在於 URL 易落入存取日誌、歷史、Referer 或監控；控制邊界是不得把 body 方案升格成一般推薦或 URI 參數。測試：Basic 用戶端獲接受；URI 帶 client_secret 必須拒絕；同一請求同時帶 Basic 與 body 憑證須拒絕。\n\n2) 使用密碼驗證時 AS 的 TLS 與防暴力破解義務\n- 【RFC 明文 MUST】RFC 6749 §2.3.1：AS 在使用密碼認證傳送請求時「MUST」要求依 §1.6 使用 TLS；因方法涉及密碼，AS 對任何使用此方法的端點「MUST」防禦暴力破解攻擊。理由分別是避免密碼在傳輸中遭竊聽／竄改，以及阻止線上猜測、撞庫與反覆嘗試。\n- 【實作推論】RFC 未指定固定次數、延遲秒數或鎖定門檻（UNSPECIFIED）；實作可採速率限制、指數退避、異常監控及依風險暫鎖。部署須在可信 TLS 終止點後只信任由代理清除偽造標頭後注入的用戶端資訊（勿信外部 X-Forwarded-*、X-SSL-Client-Cert），並在同源或受控通道維持 TLS，否則等於繞過傳輸義務。正測試：TLS 上有效 Basic 成功且正常失敗被節流；負測試：純 HTTP、憑證於 query、重複／並行猜測或 spoofed proxy header 均不得通過。\n- 【RFC 明文 MUST／MAY】§5.2 的錯誤處理：client 認證失敗回 invalid_client；若嘗試用 Authorization request header 認證，AS「MUST」回 HTTP 401 並附與所用認證方案相符的 WWW-Authenticate；其他情況 AS「MAY」回 401。這可避免認證挑戰與實際 scheme 不一致。error_description 若提供，其值限 ASCII 範圍（§5.2）。\n\n3) RFC 9700 對強制用戶端驗證的建議強度與前提\n- 【RFC 明文 SHOULD（附條件）】RFC 9700 §2.5：AS「SHOULD enforce client authentication if it is feasible」——前提是該部署能建立用戶端憑證的發放／註冊流程，並確保這些憑證的機密性。故力道是附條件 SHOULD，不是無條件 MUST；若無法確保憑證保密或無法建立發放流程，不得說成強制。\n\n4) 為何 RECOMMENDED 優先採非對稱密碼學\n- 【RFC 明文 RECOMMENDED】§2.5 建議使用非對稱密碼學進行用戶端認證，例如 mutual TLS for OAuth 2.0（RFC 8705）或簽章 JWT／Private Key JWT（RFC 7521、RFC 7523；OpenID.Core 稱 private_key_jwt）。理由為 AS 不必儲存敏感的對稱金鑰，因此較能抵抗金鑰洩漏：資料庫或 AS 端外洩不會直接交出可冒充用戶端的共享秘密，攻擊者亦無法只靠竊得伺服器端存放值重放認證。\n- 【實作推論】邊界是私鑰／憑證仍須妥善保護、驗簽、檢查有效期與撤銷狀態，mTLS 須由受信任 TLS 層驗證憑證而非信任可偽造標頭；RFC 9700 §2.5 未給演算法或輪替門檻（UNSPECIFIED）。正測試：有效私鑰簽章或 mTLS 憑證通過；負測試：錯簽章、過期／撤銷憑證、複製對稱密鑰假設下不存在的金鑰重用及篡改代理標頭皆拒絕。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 879,
+      "line_end": 892,
+      "section": "RFC 6749 §2.3/§2.3.1 Client Authentication / Client Password",
+      "quote": "The client MUST NOT use more than one authentication method in each request. # 2.3.1. Client Password Clients in possession of a client password MAY use the HTTP Basic authentication scheme as defined in [RFC2617] to authenticate with the authorization server. The client identifier is encoded using the \"application/x-www-form-urlencoded\" encoding algorithm per Appendix B, and the encoded value is used as the username; the client password is encoded using the same algorithm and used as the password. The authorization server MUST support the HTTP Basic authentication scheme for authenticating clients that were issued a client password."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 898,
+      "line_end": 900,
+      "section": "RFC 6749 §2.3.1 Client Password (request-body alternative)",
+      "quote": "Alternatively, the authorization server MAY support including the client credentials in the request-body using the following parameters:"
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 919,
+      "line_end": 924,
+      "section": "RFC 6749 §2.3.1 Client Password (NOT RECOMMENDED / URI prohibition)",
+      "quote": "Including the client credentials in the request-body using the two parameters is NOT RECOMMENDED and SHOULD be limited to clients unable to directly utilize the HTTP Basic authentication scheme (or other password-based HTTP authentication schemes). The parameters can only be transmitted in the request-body and MUST NOT be included in the request URI."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 937,
+      "line_end": 942,
+      "section": "RFC 6749 §2.3.1 TLS and brute-force protection",
+      "quote": "The authorization server MUST require the use of TLS as described in Section 1.6 when sending requests using password authentication. Since this client authentication method involves a password, the authorization server MUST protect any endpoint utilizing it against brute force attacks."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 445,
+      "line_end": 448,
+      "section": "RFC 9700 §2.5 Client Authentication (conditional SHOULD)",
+      "quote": "Authorization servers SHOULD enforce client authentication if it is feasible, in the particular deployment, to establish a process for issuance/registration of credentials for clients and ensuring the confidentiality of those credentials."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 450,
+      "line_end": 457,
+      "section": "RFC 9700 §2.5 Client Authentication (asymmetric RECOMMENDED)",
+      "quote": "It is RECOMMENDED to use asymmetric cryptography for client authentication, such as mutual TLS for OAuth 2.0 [RFC8705] or signed JWTs (\"Private Key JWT\") in accordance with [RFC7521] and [RFC7523]. The latter is defined in [OpenID.Core] as the client authentication method private_key_jwt). When asymmetric cryptography for client authentication is used, authorization servers do not need to store sensitive symmetric keys, making these methods more robust against leakage of keys."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2532,
+      "line_end": 2542,
+      "section": "RFC 6749 §5.2 Error Response (invalid_client)",
+      "quote": "invalid_client Client authentication failed (e.g., unknown client, no client authentication included, or unsupported authentication method). The authorization server MAY return an HTTP 401 (Unauthorized) status code to indicate which HTTP authentication schemes are supported. If the client attempted to authenticate via the \"Authorization\" request header field, the authorization server MUST respond with an HTTP 401 (Unauthorized) status code and include the \"WWW-Authenticate\" response header field matching the authentication scheme used by the client."
+    }
+  ],
+  "uncertainties": []
+}

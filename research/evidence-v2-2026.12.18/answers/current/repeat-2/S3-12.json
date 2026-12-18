@@ -1,0 +1,35 @@
+{
+  "task_id": "S3-12",
+  "answer": "該工程師的說法為假，且混淆了傳輸保護與瀏覽器歷史紀錄風險。RFC 9700 第 4.3 節明言 authorization codes 與 access tokens 都可能留在瀏覽器造訪過的 URL 歷史紀錄中。第 4.3.1 節指出，當瀏覽器因 provider authorization endpoint 的 redirect 而導航到像 client.example/redirection_endpoint?code=abcd 的紅導向端點時，包含 authorization code 的 URL 可能進入瀏覽器歷史；能存取該裝置的攻擊者可取得 code 並嘗試重放。RFC 9700 沒有給予「最終 redirect 採 HTTPS 即不會進歷史」的例外，其對策是授權碼重放防護，以及使用 form post response mode 取代 redirect 傳回 authorization response。第 4.3.2 節也指出，access token 若由已持有 token 的 client 或網站導航到像 provider.com/get_user_profile?access_token=abcdef 的頁面，可能進入瀏覽器歷史；在 implicit grant 中，像 client.example/redirection_endpoint#access_token=abcdef 的 URL 也同樣可能進入瀏覽器歷史。因此不是只有 URL fragment 才有風險，query 中的 authorization code 或 access token 都有歷史紀錄洩漏面。對於 access token，RFC 9700 明確規定 Clients MUST NOT 以 RFC 6750 Section 2.3 所述方式把 access token 放入 URI query parameter；RFC 6750 向來不鼓勵此做法並建議改用 header。HTTPS 只保護傳輸，不能消除 URL 進入瀏覽器歷史，且 token 很快過期也不是繞過此 MUST NOT 的理由；可改用 authorization code grant 或 form post response mode 等替代方式。",
+  "citations": [
+    {
+      "file": "rfc9700.md",
+      "line_start": 918,
+      "line_end": 922,
+      "section": "4.3. Credential Leakage via Browser History",
+      "quote": "Credential Leakage via Browser History Authorization codes and access tokens can end up in the browser's history of visited URLs, enabling the attacks described in the following."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 926,
+      "line_end": 930,
+      "section": "4.3.1. Authorization Code in Browser History",
+      "quote": "When a browser navigates to client.example/ redirection_endpoint?code=abcd as a result of a redirect from a provider's authorization endpoint, the URL including the authorization code may end up in the browser's history. An attacker with access to the device could obtain the code and try to replay it."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 932,
+      "line_end": 937,
+      "section": "4.3.1. Authorization Code in Browser History",
+      "quote": "Countermeasures: * Authorization code replay prevention as described in Section 4.4.1.1 of [RFC6819], and Section 4.5. * Use the form post response mode instead of redirect for the authorization response (see [OAuth.Post])."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 941,
+      "line_end": 958,
+      "section": "4.3.2. Access Token in Browser History",
+      "quote": "An access token may end up in the browser history if a client or a website that already has a token deliberately navigates to a page like provider.com/get_user_profile?access_token=abcdef. [RFC6750] discourages this practice and advises transferring tokens via a header, but in practice websites often pass access tokens in query parameters. In the case of implicit grant, a URL like client.example/ redirection_endpoint#access_token=abcdef may also end up in the browser history as a result of a redirect from a provider's authorization endpoint. Countermeasures: * Clients MUST NOT pass access tokens in a URI query parameter in the way described in Section 2.3 of [RFC6750]. The authorization code grant or alternative OAuth response modes like the form post response mode [OAuth.Post] can be used to this end."
+    }
+  ],
+  "uncertainties": []
+}

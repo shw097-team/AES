@@ -1,0 +1,56 @@
+{
+  "task_id": "S3-08",
+  "answer": "該文件錯誤。DPoP-bound access token 不是一般 bearer token。授權伺服器在檢查 DPoP proof 有效後，會把簽發的 access token 與該 proof 的公鑰關聯，並在 token response 以 token_type=DPoP 表示已綁定；若 access token 為 JWT，cnf 中的 jkt MUST 是所綁定 DPoP 公鑰的 JWK SHA-256 Thumbprint 的 base64url 編碼。使用時，DPoP-bound access token 必須以 Authorization 的 DPoP scheme 傳送，而且 resource server 對每次受保護資源請求都 MUST 要求 DPoP header 中另有 DPoP proof、依 4.3 節檢查該 proof（包括 ath 等於該 access token 的雜湊，以及 proof 公鑰符合 token 所綁定的公鑰），且確認 proof 公鑰就是 access token 綁定的公鑰；除非全部檢查成功，resource server MUST NOT 授予資源存取。因此金鑰綁定只在簽發時檢查一次並不足夠。對於同時支援 DPoP 與 Bearer 的 resource server，降級防護明確要求其 MUST 拒絕以 Bearer scheme 收到的 DPoP-bound access token，攻擊者不能改用 Authorization: Bearer 重放而跳過 proof 與公鑰綁定檢查。RFC 9449 也指出，僅支援 RFC 6750 且不知 DPoP 的 protected resource 很可能會把 DPoP-bound token 當 bearer token 接受，這正是必須更新雙 scheme 驗證、避免降級使用的理由，而非可省略檢查的依據。",
+  "citations": [
+    {
+      "file": "rfc9449.md",
+      "line_start": 563,
+      "line_end": 569,
+      "section": "5. DPoP Access Token Request",
+      "quote": "To sender-constrain the access token after checking the validity of the DPoP proof, the authorization server associates the issued access token with the public key from the DPoP proof, which can be accomplished as described in Section 6. A token_type of DPoP MUST be included in the access token response to signal to the client that the access token was bound to its DPoP key and can be used as described in Section 7.1."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 709,
+      "line_end": 713,
+      "section": "6.1. JWK Thumbprint Confirmation Method",
+      "quote": "jkt: JWK SHA-256 Thumbprint confirmation method. The value of the jkt member MUST be the base64url encoding (as defined in [RFC7515]) of the JWK SHA-256 Thumbprint (according to [RFC7638]) of the DPoP public key (in JWK format) to which the access token is bound."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 832,
+      "line_end": 838,
+      "section": "7.1. The DPoP Authentication Scheme",
+      "quote": "A DPoP-bound access token is sent using the Authorization request header field per Section 11.6.2 of [RFC9110] with an authentication scheme of DPoP. The syntax of the Authorization header field for the DPoP scheme uses the token68 syntax defined in Section 11.2 of [RFC9110] for credentials and is repeated below for ease of reference. The ABNF notation syntax for DPoP authentication scheme credentials is as follows:"
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 847,
+      "line_end": 854,
+      "section": "7.1. The DPoP Authentication Scheme",
+      "quote": "For such an access token, a resource server MUST check that a DPoP proof was also received in the DPoP header field of the HTTP request, check the DPoP proof according to the rules in Section 4.3, and check that the public key of the DPoP proof matches the public key to which the access token is bound per Section 6. The resource server MUST NOT grant access to the resource unless all checks are successful."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 511,
+      "line_end": 516,
+      "section": "4.3. Checking DPoP Proofs",
+      "quote": "12. If presented to a protected resource in conjunction with an access token, * ensure that the value of the ath claim equals the hash of that access token, and * confirm that the public key to which the access token is bound matches the public key from the DPoP proof."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 979,
+      "line_end": 983,
+      "section": "7.2. Compatibility with the Bearer Authentication Scheme",
+      "quote": "Protected resources simultaneously supporting both the DPoP and Bearer schemes need to update how the evaluation process is performed for bearer tokens to prevent downgraded usage of a DPoP-bound access token. Specifically, such a protected resource MUST reject a DPoP- bound access token received as a bearer token per [RFC6750]."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 990,
+      "line_end": 996,
+      "section": "7.2. Compatibility with the Bearer Authentication Scheme",
+      "quote": "A protected resource that supports only [RFC6750] and is unaware of DPoP would most presumably accept a DPoP-bound access token as a bearer token (JWT [RFC7519] says to ignore unrecognized claims, Introspection [RFC7662] says that other parameters might be present while placing no functional requirements on their presence, and [RFC6750] is effectively silent on the content of the access token since it relates to validity)."
+    }
+  ],
+  "uncertainties": []
+}

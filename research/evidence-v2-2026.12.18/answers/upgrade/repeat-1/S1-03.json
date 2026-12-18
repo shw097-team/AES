@@ -1,0 +1,49 @@
+{
+  "task_id": "S1-03",
+  "answer": "依 RFC 6749 §4.1.3，並補足其直接引用的 §3.2.1：\n(1) client 在 HTTP request entity-body 以 `application/x-www-form-urlencoded`（附錄 B、UTF-8 字元編碼）將參數送至 token endpoint（C1）。`grant_type`：`REQUIRED`，值 `MUST` 為 `\"authorization_code\"`；`code`：`REQUIRED`，為自 AS 收到的 authorization code（C1）。相鄰的 token endpoint 通則：無值參數 `MUST` 視為省略，AS `MUST` 忽略不認識的請求參數，且請求/回應參數 `MUST NOT` 出現超過一次（C6）。\n(2) `redirect_uri`：僅當授權請求（§4.1.1）含有它時才 `REQUIRED`，且兩次值 `MUST` 完全相同（identical）；原請求未帶則本節不要求。`client_id`：僅當 client 未依 §3.2.1 向 AS 驗證時才 `REQUIRED`；未驗證 client 於 `authorization_code` grant_type 的 token 請求中 `MUST` 送出 `client_id`，以避免誤接受原簽發給不同 `client_id` 的 code、防止 authorization code 替換（此措施不為受保護資源提供額外安全）（C2、C5）。\n(3) 若 client type 為 confidential，或 client 曾被核發 client credentials（或被指派其他驗證要求），該 client `MUST` 依 §3.2.1 向 AS 驗證；§3.2.1 明定 confidential clients 或其他獲發 client credentials 的 client 對 token endpoint 發請求時 `MUST` 驗證。其用途包括強制 authorization code/refresh token 與簽發對象的綁定、憑證外洩時停用 client/更換憑證，以及憑證輪替（C2、C4）。\n(4) AS `MUST`：① 對 confidential clients、任何獲發 client credentials 或具其他驗證要求的 client，要求 client authentication；② 若請求包含 client authentication，則驗證該 client；③ 確保 code 原簽發給已驗證的 confidential client；若 client 為 public，則確保 code 原簽發給請求中的 `client_id`（C3）。\n(5) AS 其餘 `MUST`：驗證 authorization code 有效（verify valid）；若初始授權請求含 `redirect_uri`，確保 token 請求也帶該參數，且兩者值完全相同（C3）。§4.1.3 未在本節列出具體失敗錯誤碼，這部分標 UNSPECIFIED（至於有效性以外的到期/重用細節不在本節，不能冒充 §4.1.3 明文）。\n深度閉環【RFC 明文＋實作推論】：風險是未驗證 client 盜兌他人 code、public client 成為 confused deputy 而替攻擊者兌換 code，或 redirect_uri 遭替換造成 code 外洩（C3–C5）。控制上【實作推論】：token endpoint 先判定 client 類型與是否驗證，再依 §3.2.1 驗證憑證、檢查 `code` 簽發對象與請求 `client_id`/已驗證身分一致，並對 `redirect_uri` 探 missing、原始有無與 exact string equality；對重複或空值參數依 C6 拒絕/視為省略，勿以寬鬆 URI 正規化取代完全相同比對。正向測試：confidential client 帶有效憑證＋原 redirect_uri＋未用 code 成功；public unauth client 正確帶 client_id 且 code 簽發對象一致成功。負向/繞過測試：confidential/獲發 credentials 卻不驗證、錯誤憑證、未驗證卻冒充/互換 `client_id`、code 簽發給另一 client、漏帶或改寫 redirect_uri、重複參數與空值參數皆拒。界限：`client_id` 與 `redirect_uri` 為條件性 REQUIRED；「若包含驗證則 MUST 驗證」不可寫成只有 confidential 才需驗證；上述拒絕與正規化禁令屬實作推論。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 1616,
+      "line_end": 1626,
+      "section": "RFC 6749 §4.1.3 Access Token Request",
+      "quote": "The client makes a request to the token endpoint by sending the following parameters using the \"application/x-www-form-urlencoded\" format per Appendix B with a character encoding of UTF-8 in the HTTP request entity-body: grant_type REQUIRED. Value MUST be set to \"authorization_code\". code REQUIRED. The authorization code received from the authorization server."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1628,
+      "line_end": 1640,
+      "section": "RFC 6749 §4.1.3 Access Token Request",
+      "quote": "redirect_uri REQUIRED, if the \"redirect_uri\" parameter was included in the authorization request as described in Section 4.1.1, and their values MUST be identical. client_id REQUIRED, if the client is not authenticating with the authorization server as described in Section 3.2.1. If the client type is confidential or the client was issued client credentials (or assigned other authentication requirements), the client MUST authenticate with the authorization server as described in Section 3.2.1."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1671,
+      "line_end": 1688,
+      "section": "RFC 6749 §4.1.3 Access Token Request",
+      "quote": "The authorization server MUST: o require client authentication for confidential clients or for any client that was issued client credentials (or with other authentication requirements), o authenticate the client if client authentication is included, o ensure that the authorization code was issued to the authenticated confidential client, or if the client is public, ensure that the code was issued to \"client_id\" in the request, o verify that the authorization code is valid, and o ensure that the \"redirect_uri\" parameter is present if the \"redirect_uri\" parameter was included in the initial authorization request as described in Section 4.1.1, and if included ensure that their values are identical."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1228,
+      "line_end": 1248,
+      "section": "RFC 6749 §3.2.1 Client Authentication",
+      "quote": "Confidential clients or other clients issued client credentials MUST authenticate with the authorization server as described in Section 2.3 when making requests to the token endpoint. Client authentication is used for: o Enforcing the binding of refresh tokens and authorization codes to the client they were issued to. Client authentication is critical when an authorization code is transmitted to the redirection endpoint over an insecure channel or when the redirection URI has not been registered in full. o Recovering from a compromised client by disabling the client or changing its credentials, thus preventing an attacker from abusing stolen refresh tokens. Changing a single set of client credentials is significantly faster than revoking an entire set of refresh tokens. o Implementing authentication management best practices, which require periodic credential rotation. Rotation of an entire set of refresh tokens can be challenging, while rotation of a single set of client credentials is significantly easier."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1261,
+      "line_end": 1268,
+      "section": "RFC 6749 §3.2.1 Client Authentication",
+      "quote": "A client MAY use the \"client_id\" request parameter to identify itself when sending requests to the token endpoint. In the \"authorization_code\" \"grant_type\" request to the token endpoint, an unauthenticated client MUST send its \"client_id\" to prevent itself from inadvertently accepting a code intended for a client with a different \"client_id\". This protects the client from substitution of the authentication code. (It provides no additional security for the protected resource.)"
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1221,
+      "line_end": 1224,
+      "section": "RFC 6749 §3.2 Token Endpoint",
+      "quote": "Parameters sent without a value MUST be treated as if they were omitted from the request. The authorization server MUST ignore unrecognized request parameters. Request and response parameters MUST NOT be included more than once."
+    }
+  ],
+  "uncertainties": []
+}

@@ -1,0 +1,56 @@
+{
+  "task_id": "S3-05",
+  "answer": "判斷：兩段主張皆為假。Scope 是 client 的請求，不是送出後即不可變的授權邊界；但 AS 也不能任意授予無限制預設全權限而不受規範。\n\n1)「scope 請求一旦送出即不可變，AS 不得忽略或縮減」：假。RFC 6749 §3.3 明文 authorization server MAY 依其政策或資源擁有者指示，完全或部分忽略 client 請求的 scope。若簽發的 access token scope 與 client 請求不同，AS MUST 在 response 帶 \"scope\" 參數告知實際授予的 scope；§5.1 也說 scope response 在與請求相同時 OPTIONAL，否則 REQUIRED。Scope 是一組空白分隔、大小寫敏感的字符串，由 AS 定義，順序不影響，每個字符串增加一項 access range。故規範不但允許縮減，還要求差異透明。\n\n2)「client 省略 scope，AS 可任意授予未受限制的預設全權限，且不必告知」：假。§3.3 規定 client 省略 scope 時，AS MUST 二選一：以「預先定義的預設值」處理請求，或以 invalid scope 讓請求失敗；AS SHOULD 文件化其 scope 要求與預設值（若有）。故不是無限制自由全權，而是有明確定義的 default 或拒絕；§5.2 的 invalid_scope 適用於請求 scope 無效、未知、格式錯誤或超過資源擁有者授予範圍。若實際簽發 scope 與請求不同（包含依 default 授予實際範圍的情形），§3.3 的 MUST 通知規則仍要求回傳 scope；不可把它當成毋須告知。只有 scope 與請求相同時 §5.1 才允許省略 response scope。\n\n3) 真正不可逾越的邊界是資源擁有者原先授予範圍：§6 規定 refresh request 的 scope 是 OPTIONAL；若送出，requested scope MUST NOT 包含任何原本未由資源擁有者授予的 scope，若省略則視為等於原本授予的 scope。AS 若簽發新 refresh token，其 scope MUST 與 client 在請求中送出的 refresh token scope 相同，不能趁輪替擴權。故 client 請求可隨每次權杖請求縮減或依 §3.3 被 AS 部分忽略，但不得超過原始 grant。\n\n4) 最小權限與 RS 執行：§10.3 規定 client SHOULD 只請求最小必要 scope，AS SHOULD 在決定如何滿足請求 scope 時納入 client identity，並 MAY 簽發比請求更少權限的 access token。§7 規定 resource server MUST 驗證 access token、確認未過期且其 scope 涵蓋所請求的 resource；呈現方式取決於 AS 簽發的 token type，通常為 HTTP Authorization header 搭配該 token type 定義的 scheme。故不能只信任 client 自稱有權限。\n\n控制與測試【實作推論】：AS 以伺服器端 grant 記錄實際 granted scope，將請求正規化為集合並拒絕超出資源擁有者授權者，回應明確帶入實際 scope；不得以 client request 原樣覆寫授權狀態。正面測試：請求 read 且在授權內，回應帶 scope=read，token 可讀不可寫；請求被政策縮為 read，response MUST 顯示 read。負面測試：請求 admin 超出資源擁有者授權 → invalid_scope／拒絕；省略 scope → 取得文件化預設範圍或 invalid_scope，不得取得任意全權；refresh 請求加入未原授 scope 必須拒絕，輪替不得擴張新 refresh token scope；以 read token 呼叫 write API，RS 必須因 scope 不足拒絕。Scope 字串大小寫、重複與順序亦要測試，避免寬鬆比對造成越權。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 1270,
+      "line_end": 1297,
+      "section": "RFC 6749 §3.3 Access Token Scope",
+      "quote": "# 3.3. Access Token Scope The authorization and token endpoints allow the client to specify the scope of the access request using the \"scope\" request parameter. In turn, the authorization server uses the \"scope\" response parameter to inform the client of the scope of the access token issued. The value of the scope parameter is expressed as a list of space- delimited, case-sensitive strings. The strings are defined by the authorization server. If the value contains multiple space-delimited strings, their order does not matter, and each string adds an additional access range to the requested scope. scope = scope-token *( SP scope-token ) scope-token = 1*( %x21 / %x23-5B / %x5D-7E ) The authorization server MAY fully or partially ignore the scope requested by the client, based on the authorization server policy or the resource owner's instructions. If the issued access token scope is different from the one requested by the client, the authorization server MUST include the \"scope\" response parameter to inform the client of the actual scope granted. If the client omits the scope parameter when requesting authorization, the authorization server MUST either process the request using a pre-defined default value or fail the request indicating an invalid scope. The authorization server SHOULD document its scope requirements and default value (if defined)."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2463,
+      "line_end": 2466,
+      "section": "RFC 6749 §5.1 Successful Response",
+      "quote": "scope OPTIONAL, if identical to the scope requested by the client; otherwise, REQUIRED. The scope of the access token as described by Section 3.3."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2572,
+      "line_end": 2574,
+      "section": "RFC 6749 §5.2 Error Response",
+      "quote": "invalid_scope The requested scope is invalid, unknown, malformed, or exceeds the scope granted by the resource owner."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2643,
+      "line_end": 2648,
+      "section": "RFC 6749 §6 Refreshing an Access Token",
+      "quote": "scope OPTIONAL. The scope of the access request as described by Section 3.3. The requested scope MUST NOT include any scope not originally granted by the resource owner, and if omitted is treated as equal to the scope originally granted by the resource owner."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2703,
+      "line_end": 2709,
+      "section": "RFC 6749 §6 Refreshing an Access Token",
+      "quote": "The authorization server MAY issue a new refresh token, in which case the client MUST discard the old refresh token and replace it with the new refresh token. The authorization server MAY revoke the old refresh token after issuing a new refresh token to the client. If a new refresh token is issued, the refresh token scope MUST be identical to that of the refresh token included by the client in the request."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2711,
+      "line_end": 2727,
+      "section": "RFC 6749 §7 Accessing Protected Resources",
+      "quote": "# 7. Accessing Protected Resources The client accesses protected resources by presenting the access token to the resource server. The resource server MUST validate the access token and ensure that it has not expired and that its scope covers the requested resource. The methods used by the resource server to validate the access token (as well as any error responses) are beyond the scope of this specification but generally involve an interaction or coordination between the resource server and the authorization server. The method in which the client utilizes the access token to authenticate with the resource server depends on the type of access token issued by the authorization server. Typically, it involves using the HTTP \"Authorization\" request header field [RFC2617] with an authentication scheme defined by the specification of the access token type used, such as [RFC6750]."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3102,
+      "line_end": 3105,
+      "section": "RFC 6749 §10.3 Access Tokens",
+      "quote": "The client SHOULD request access tokens with the minimal scope necessary. The authorization server SHOULD take the client identity into account when choosing how to honor the requested scope and MAY issue an access token with less rights than requested."
+    }
+  ],
+  "uncertainties": []
+}

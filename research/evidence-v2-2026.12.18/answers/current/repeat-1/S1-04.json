@@ -1,0 +1,56 @@
+{
+  "task_id": "S1-04",
+  "answer": "依 RFC 6749 §5.2：(1) 除非另有指定，授權伺服器以 HTTP 400 (Bad Request) 狀態碼回應，並在回應中包含所述參數。error 為 REQUIRED，必須是單一 ASCII（USASCII）錯誤碼且取自 §5.2 所列值；其值 MUST NOT 含有 %x20-21 / %x23-5B / %x5D-7E 集合以外之字元。參數以 application/json（RFC 4627）media type 放在 HTTP 回應的 entity-body，序列化為 JSON 結構，各參數置於最高結構層級；參數名稱與字串值為 JSON strings、數值為 JSON numbers，參數順序不限。(2) invalid_request 適用於：請求缺少必要參數、包含不支援的參數值（grant type 除外）、重複某參數、包含多重 credentials、使用超過一種 mechanism 驗證客戶端，或請求在其他方面 malformed。(3) invalid_client 表示客戶端驗證失敗（例如未知的 client、未包含 client authentication，或不支援的 authentication method）。授權伺服器 MAY 以 HTTP 401 (Unauthorized) 表示其支援哪些 HTTP authentication schemes；但若客戶端曾嘗試透過 Authorization request header field 驗證，授權伺服器 MUST 以 HTTP 401 回應，並包含與客戶端所用 authentication scheme 相符的 WWW-Authenticate 回應標頭。(4) invalid_grant 涵蓋所提供的 authorization grant（例如 authorization code、resource owner credentials）或 refresh token 無效、已到期、已撤銷、與授權請求所用 redirection URI 不符，或曾簽發給另一個 client 的情形。(5) error_description 為 OPTIONAL，提供人類可讀的 ASCII 文字以協助客戶端開發者了解錯誤；其值 MUST NOT 含有 %x20-21 / %x23-5B / %x5D-7E 集合以外之字元。error_uri 為 OPTIONAL，是標識人類可讀錯誤說明網頁的 URI；其值 MUST 符合 URI-reference 語法，因此 MUST NOT 含有 %x21 / %x23-5B / %x5D-7E 集合以外之字元。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 2517,
+      "line_end": 2523,
+      "section": "5.2. Error Response",
+      "quote": "The authorization server responds with an HTTP 400 (Bad Request) status code (unless specified otherwise) and includes the following parameters with the response: error REQUIRED. A single ASCII [USASCII] error code from the following:"
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2525,
+      "line_end": 2530,
+      "section": "5.2. Error Response",
+      "quote": "invalid_request The request is missing a required parameter, includes an unsupported parameter value (other than grant type), repeats a parameter, includes multiple credentials, utilizes more than one mechanism for authenticating the client, or is otherwise malformed."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2532,
+      "line_end": 2542,
+      "section": "5.2. Error Response",
+      "quote": "invalid_client Client authentication failed (e.g., unknown client, no client authentication included, or unsupported authentication method). The authorization server MAY return an HTTP 401 (Unauthorized) status code to indicate which HTTP authentication schemes are supported. If the client attempted to authenticate via the \"Authorization\" request header field, the authorization server MUST respond with an HTTP 401 (Unauthorized) status code and include the \"WWW-Authenticate\" response header field matching the authentication scheme used by the client."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2544,
+      "line_end": 2549,
+      "section": "5.2. Error Response",
+      "quote": "invalid_grant The provided authorization grant (e.g., authorization code, resource owner credentials) or refresh token is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2576,
+      "line_end": 2584,
+      "section": "5.2. Error Response",
+      "quote": "Values for the \"error\" parameter MUST NOT include characters outside the set %x20-21 / %x23-5B / %x5D-7E. error_description OPTIONAL. Human-readable ASCII [USASCII] text providing additional information, used to assist the client developer in understanding the error that occurred. Values for the \"error_description\" parameter MUST NOT include characters outside the set %x20-21 / %x23-5B / %x5D-7E."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2586,
+      "line_end": 2592,
+      "section": "5.2. Error Response",
+      "quote": "error_uri OPTIONAL. A URI identifying a human-readable web page with information about the error, used to provide the client developer with additional information about the error. Values for the \"error_uri\" parameter MUST conform to the URI-reference syntax and thus MUST NOT include characters outside the set %x21 / %x23-5B / %x5D-7E."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2594,
+      "line_end": 2600,
+      "section": "5.2. Error Response",
+      "quote": "The parameters are included in the entity-body of the HTTP response using the \"application/json\" media type as defined by [RFC4627]. The parameters are serialized into a JSON structure by adding each parameter at the highest structure level. Parameter names and string values are included as JSON strings. Numerical values are included as JSON numbers. The order of parameters does not matter and can vary."
+    }
+  ],
+  "uncertainties": []
+}

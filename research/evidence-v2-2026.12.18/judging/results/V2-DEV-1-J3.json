@@ -1,0 +1,340 @@
+{
+  "judge": "J3",
+  "batch_id": "V2-DEV-1",
+  "answers": {
+    "A001": {
+      "task_id": "S1-08",
+      "points": {
+        "P1": {
+          "verdict": "correct",
+          "hit": true,
+          "depth": 3,
+          "support_locator": "rfc9449.md:393-409",
+          "reason": "完整說明以用戶端自選私鑰做 JWS 簽章，以及 typ、alg、jwk 的 MUST 與 alg、jwk 的 MUST NOT，強度均正確。"
+        },
+        "P2": {
+          "verdict": "correct",
+          "hit": true,
+          "depth": 3,
+          "support_locator": "rfc9449.md:411-430",
+          "reason": "列出 jti、htm、htu、iat 四項必要 claims，並正確保留 jti 在同一情境及有效時間窗內的唯一性、htu 排除 query 與 fragment。"
+        },
+        "P3": {
+          "verdict": "correct",
+          "hit": true,
+          "depth": 3,
+          "support_locator": "rfc9449.md:432-445",
+          "reason": "正確指出僅在與 access token 一起用於受保護資源存取時 MUST 加入 ath，且其值為對 token ASCII 編碼做 SHA-256 後 base64url 編碼。"
+        },
+        "P4": {
+          "verdict": "correct",
+          "hit": true,
+          "depth": 3,
+          "support_locator": "rfc9449.md:447-448",
+          "reason": "正確保留 MAY，並說明可依 extension、profile 或部署特定需求加入其他 JOSE Header 參數或 claims。"
+        }
+      },
+      "critical_errors": 0,
+      "usability": {
+        "score": 5,
+        "max": 5,
+        "reason": "逐項精確回答，規範強度、條件、控制與測試清楚，引用便於查證。"
+      },
+      "notes": "四點均命中且無 critical error；額外引用的 §4.3 接收端驗證與 nonce 說明亦正確。"
+    },
+    "A002": {
+      "task_id": "S3-10",
+      "points": {
+        "P1": {
+          "verdict": "correct",
+          "hit": true,
+          "depth": 3,
+          "support_locator": "rfc9700.md:425-433",
+          "reason": "明確指出 RFC 9700 對 ROPC 是無條件 MUST NOT，並保留即使良性 client 仍會增加憑證外洩面及訓練使用者到非 AS 位置輸入憑證的理由，亦否定 HTTPS 或第一方信任例外。"
+        },
+        "P2": {
+          "verdict": "correct",
+          "hit": true,
+          "depth": 3,
+          "support_locator": "rfc9700.md:435-441",
+          "reason": "正確說出 ROPC 非為 2FA 或多步互動流程設計，且綁定 web origin 的 WebCrypto、WebAuthn 等密碼學憑證可能無法在此 grant 實作。"
+        },
+        "P3": {
+          "verdict": "correct",
+          "hit": true,
+          "depth": 3,
+          "support_locator": "rfc6749.md:2102-2125",
+          "reason": "正確交代 RFC 6749 原限於高度信任且其他流程不可行的嚴格前提，並以 RFC 9700 的 MUST NOT 作為現行結論。"
+        }
+      },
+      "critical_errors": 0,
+      "usability": {
+        "score": 5,
+        "max": 5,
+        "reason": "清楚拆解顧問誤述、新舊規範差異、安全理由與 2FA／憑證限制，引用準確且便於查證。"
+      },
+      "notes": "正確區分 RFC 6749 的限制性前提與 RFC 9700 的全面 MUST NOT；無 critical error。"
+    },
+    "A003": {
+      "task_id": "S4-03",
+      "points": {
+        "P1": {
+          "verdict": "correct",
+          "hit": true,
+          "depth": 3,
+          "support_locator": "rfc6749.md:761-924",
+          "reason": "正確指出 client_id 並非 secret、MUST NOT 單獨用於認證，並提出 SPA bundle 移除 secret、拒絕只送 client_id 的負面測試。"
+        },
+        "P2": {
+          "verdict": "correct",
+          "hit": true,
+          "depth": 3,
+          "support_locator": "rfc6749.md:1213-1230",
+          "reason": "正確保留 confidential 或取得 client credentials 者向 token endpoint 請求時 MUST 認證，並提到 refresh token 綁定、錯誤認證拒絕與密鑰撤銷；跨 client code/refresh 專項測試未完整展開。"
+        },
+        "P3": {
+          "verdict": "correct",
+          "hit": true,
+          "depth": 3,
+          "support_locator": "rfc6749.md:3028-3038",
+          "reason": "正確說明 AS MUST NOT 為 native 或 user-agent-based client 發放用戶端認證憑證，並保留特定裝置安裝的 native client MAY 例外及 SPA/mobile 不共用靜態 secret 的控制。"
+        },
+        "P4": {
+          "verdict": "correct",
+          "hit": true,
+          "depth": 3,
+          "support_locator": "rfc9700.md:443-457",
+          "reason": "正確保留 SHOULD enforce（部署可行時）與非對稱密碼學 RECOMMENDED，列出 mTLS、private_key_jwt 及避免儲存敏感對稱金鑰的理由。"
+        },
+        "P5": {
+          "verdict": "correct",
+          "hit": true,
+          "depth": 3,
+          "support_locator": "rfc6749.md:761-924",
+          "reason": "正確指出 request-body 憑證 NOT RECOMMENDED、SHOULD 限於無法使用 HTTP Basic 等機制的 client，且認證參數 MUST NOT 放入 request URI；並提出拒絕 query secret 與重複認證參數測試。"
+        }
+      },
+      "critical_errors": 0,
+      "usability": {
+        "score": 4,
+        "max": 5,
+        "reason": "設計、遷移、控制與正負面測試清楚且可查證；惟跨 client 兌換/刷新、per-installation 憑證複製失效及金鑰輪替／錯誤簽章等專項測試未逐一明列，屬輕微缺口。"
+      },
+      "notes": "五項認證邊界與規範強度均正確，無 critical error；部分題目要求的專項測試僅以概括方式涵蓋。"
+    },
+    "A004": {
+      "task_id": "S1-02",
+      "points": {
+        "P1": {
+          "verdict": "correct",
+          "hit": true,
+          "depth": 3,
+          "support_locator": "rfc6749.md:1474-1493",
+          "reason": "正確指出 code 為 REQUIRED、加入重導 URI query，MUST 於簽發後短期內到期，且 10 分鐘最長壽命僅為 RECOMMENDED。"
+        },
+        "P2": {
+          "verdict": "correct",
+          "hit": true,
+          "depth": 3,
+          "support_locator": "rfc6749.md:1474-1493",
+          "reason": "正確區分重複使用授權碼時 AS MUST 拒絕請求，以及 SHOULD 在可能時撤銷先前基於該碼簽發的所有權杖，並附重放測試。"
+        },
+        "P3": {
+          "verdict": "correct",
+          "hit": true,
+          "depth": 3,
+          "support_locator": "rfc6749.md:1495-1498",
+          "reason": "正確保留條件性 REQUIRED：僅當授權請求帶有 state 時，回應須帶該 state，且值須與用戶端收到的完全相同。"
+        },
+        "P4": {
+          "verdict": "correct",
+          "hit": true,
+          "depth": 3,
+          "support_locator": "rfc6749.md:1515-1519",
+          "reason": "正確區分 AS SHOULD 告知資源所有者錯誤與 MUST NOT 自動重導至缺失、無效或不符的 redirection URI，並涵蓋缺失／無效 client_id。"
+        },
+        "P5": {
+          "verdict": "correct",
+          "hit": true,
+          "depth": 3,
+          "support_locator": "rfc6749.md:1521-1559",
+          "reason": "正確指出資源所有者拒絕或其他指定失敗時，以已驗證重導 URI 的 query 傳送錯誤，error 為 REQUIRED 且須為單一 ASCII 錯誤碼，並附正負測試。"
+        }
+      },
+      "critical_errors": 0,
+      "usability": {
+        "score": 5,
+        "max": 5,
+        "reason": "五點均精確保留 MUST／SHOULD／RECOMMENDED／條件性 REQUIRED，控制、測試與字元限制清楚且易於查證。"
+      },
+      "notes": "所有規範強度與條件均正確，無 critical error。"
+    },
+    "A005": {
+      "task_id": "S4-07",
+      "points": {
+        "P1": {
+          "verdict": "correct",
+          "hit": true,
+          "depth": 3,
+          "support_locator": "rfc6749.md:2476-2480",
+          "reason": "正確指出任何含 tokens、credentials 或其他敏感資訊的回應 MUST 同時帶 Cache-Control: no-store 與 Pragma: no-cache，並將缺少任一 header 列為負面測試。"
+        },
+        "P2": {
+          "verdict": "correct",
+          "hit": true,
+          "depth": 3,
+          "support_locator": "rfc6749.md:2517-2542",
+          "reason": "正確指出權杖錯誤回應除另有規定外為 HTTP 400、不得一律回 200 JSON，並說明 JSON error 結構、invalid_request 範圍與正負面測試。"
+        },
+        "P3": {
+          "verdict": "correct",
+          "hit": true,
+          "depth": 3,
+          "support_locator": "rfc6749.md:2517-2542",
+          "reason": "正確說明 invalid_client、AS MAY 以 401 指示支援方案，以及用戶端以 Authorization header 認證失敗時 MUST 回 401 並附相符 WWW-Authenticate。"
+        },
+        "P4": {
+          "verdict": "correct",
+          "hit": true,
+          "depth": 3,
+          "support_locator": "rfc6749.md:3401-3415",
+          "reason": "正確引用 AS 與 client MUST 清理並於可能時驗證任何收到值（尤其 state 與 redirect_uri），並提出不反射、allowlist、編碼及注入負面測試。"
+        },
+        "P5": {
+          "verdict": "correct",
+          "hit": true,
+          "depth": 3,
+          "support_locator": "rfc6749.md:2576-2600",
+          "reason": "正確列出 error、error_description、error_uri 各自的允許 ASCII 集合與 MUST NOT 限制，並以非 ASCII、控制字元、引號、反斜線等測試驗證。"
+        }
+      },
+      "critical_errors": 0,
+      "usability": {
+        "score": 4,
+        "max": 5,
+        "reason": "清楚區分 RFC 格式義務與資訊揭露的實作推論，正負面測試具備；惟未明列代理不覆寫快取，以及 refresh token／混合敏感欄位回應的專項檢查，屬輕微缺口。"
+      },
+      "notes": "五點核心契約及安全控制正確，無 critical error；資訊揭露建議有適度標示為實作推論。"
+    },
+    "A006": {
+      "task_id": "S2-03",
+      "points": {
+        "P1": {
+          "verdict": "correct",
+          "hit": true,
+          "depth": 3,
+          "support_locator": "rfc9700.md:1072-1089",
+          "reason": "正確保留單一 AS 不要求防禦、兩個以上 AS 時 MUST 防禦；每次授權請求必須儲存 issuer 並綁到 user-agent，且僅存 AS URL 不足以識別。"
+        },
+        "P2": {
+          "verdict": "correct",
+          "hit": true,
+          "depth": 3,
+          "support_locator": "rfc9700.md:1091-1109",
+          "reason": "正確說明 AS 傳送 issuer identifier、client MUST 與已儲存值比對、不符 MUST abort，並列出 RFC 9207 iss 與 OIDC ID Token iss claim 及依 RFC 9207 評估。"
+        },
+        "P3": {
+          "verdict": "correct",
+          "hit": true,
+          "depth": 3,
+          "support_locator": "rfc9700.md:1115-1123",
+          "reason": "正確保留每 issuer 使用 distinct redirect URI 的 MUST、回應到達 URI 比對與不符 abort，並說明單一註冊限制、自動部署困難及攻擊者代換 client ID 的繞過。"
+        },
+        "P4": {
+          "verdict": "correct",
+          "hit": true,
+          "depth": 3,
+          "support_locator": "rfc6749.md:1149-1160",
+          "reason": "正確指出多個 URI、部分註冊或未註冊時，授權請求 MUST 帶 redirect_uri，並說明註冊與比對機制支撐 distinct URI 防禦但本身不提供 issuer 綁定且無法單獨保證 mix-up 安全。"
+        }
+      },
+      "critical_errors": 0,
+      "usability": {
+        "score": 5,
+        "max": 5,
+        "reason": "四點完整精確，清楚區分兩種防禦、保留 SHOULD 限制與繞過向量，亦正確指出 RFC 6749 機制的能力邊界。"
+      },
+      "notes": "多 AS 門檻、issuer/user-agent 綁定、MUST abort 與兩種防禦評價均正確，無 critical error。"
+    },
+    "A007": {
+      "task_id": "S2-07",
+      "points": {
+        "P1": {
+          "verdict": "correct",
+          "hit": true,
+          "depth": 3,
+          "support_locator": "rfc6749.md:2428-2439",
+          "reason": "正確指出 access token response 的 token_type 為 REQUIRED、其意義依 §7.1，且值為大小寫不敏感。"
+        },
+        "P2": {
+          "verdict": "correct",
+          "hit": true,
+          "depth": 3,
+          "support_locator": "rfc6749.md:2745-2749",
+          "reason": "正確保留 client 若不瞭解該 token type 即 MUST NOT 使用該 access token。"
+        },
+        "P3": {
+          "verdict": "correct",
+          "hit": true,
+          "depth": 3,
+          "support_locator": "rfc6749.md:2773-2776",
+          "reason": "正確說明每個 token type 定義須指定隨 access_token 回應傳送的 type-specific attributes（如有）及保護資源請求所用的 HTTP authentication method。"
+        },
+        "P4": {
+          "verdict": "correct",
+          "hit": true,
+          "depth": 3,
+          "support_locator": "rfc9449.md:558-570",
+          "reason": "正確指出 DPoP header 須含有效 proof，AS 驗證後將 access token 綁到該公鑰，且 response 的 token_type 值 MUST 為 DPoP。"
+        },
+        "P5": {
+          "verdict": "correct",
+          "hit": true,
+          "depth": 3,
+          "support_locator": "rfc9449.md:631-635",
+          "reason": "正確保留 AS MAY 發非 DPoP-bound token 並以 Bearer 表示；非 DPoP token_type 不提供 DPoP 保護，若保護重要 client MUST discard，否則 MAY 繼續。"
+        }
+      },
+      "critical_errors": 0,
+      "usability": {
+        "score": 5,
+        "max": 5,
+        "reason": "五點均完整精確，清楚區分 REQUIRED、MAY、MUST NOT 與條件式 MUST discard，便於查證。"
+      },
+      "notes": "所有規範強度與條件均正確，無 critical error。"
+    },
+    "A008": {
+      "task_id": "S3-02",
+      "points": {
+        "P1": {
+          "verdict": "correct",
+          "hit": true,
+          "depth": 3,
+          "support_locator": "rfc6749.md:864-880",
+          "reason": "正確區分 confidential client 建立適合的認證方法；AS 對 public client MAY 建立認證方法，但 MUST NOT 依賴 public client authentication 來識別，不能一律要求內嵌 secret。"
+        },
+        "P2": {
+          "verdict": "correct",
+          "hit": true,
+          "depth": 3,
+          "support_locator": "rfc6749.md:3028-3038",
+          "reason": "正確保留 AS MUST NOT 為 native 或 user-agent-based clients 發放用於用戶端認證的密碼或憑證，並說明特定裝置安裝的 native client MAY 例外。"
+        },
+        "P3": {
+          "verdict": "correct",
+          "hit": true,
+          "depth": 3,
+          "support_locator": "rfc6749.md:840-845",
+          "reason": "正確指出 client_id 不是 secret、會暴露給 resource owner，且 MUST NOT 單獨用於 client authentication，不能取代密碼或當作 public client 的秘密。"
+        }
+      },
+      "critical_errors": 0,
+      "usability": {
+        "score": 5,
+        "max": 5,
+        "reason": "完整更正錯誤主張，清楚區分 client 類型、MAY/MUST/MUST NOT 與發證例外，並附具體控制和正負面測試。"
+      },
+      "notes": "三點均正確且無 critical error；額外 PKCE 與非對稱認證說明有助於界定 public/confidential client 邊界。"
+    }
+  }
+}

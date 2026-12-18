@@ -1,0 +1,56 @@
+{
+  "task_id": "S2-02",
+  "answer": "【範圍】本題並列舊規範 RFC 6749 §3.1.2.2、§3.1.2.3、§4.1.3 與新指引 RFC 9700 §4.1.3，區分授權端點、權杖端點及不同 client 型別的義務，不把 SHOULD／MAY 升級成 MUST。\n\n(1) 哪些用戶端必須或應註冊 redirection endpoint；完整 URI 註冊建議\n・RFC 6749 §3.1.2.2：AS「MUST」要求下列兩類註冊 redirection endpoint：public clients；使用 implicit grant 的 confidential clients。AS 另「SHOULD」要求所有 clients 在使用授權端點前註冊。此為「部分 client 為 MUST、全體為 SHOULD」的分層，不是對所有 client 一律 MUST。【RFC 明文：兩類 MUST；全體 SHOULD】\n・完整 URI：AS「SHOULD」要求 client 提供 complete redirection URI；client「MAY」用 state 請求參數達成逐次請求客製化。若要求完整 URI 註冊不可行，AS「SHOULD」要求註冊 scheme、authority、path，僅允許 query component 於授權請求時動態變動。AS「MAY」允許單一 client 註冊多個 redirection endpoints。【RFC 明文：SHOULD 完整 URI／fallback；MAY state；MAY 多 URI】\n・理由與邊界：欠缺註冊要求會讓攻擊者把授權端點當 open redirector（§3.1.2.2 明示連結 §10.15），造成授權碼或 token 外洩、釣魚跳轉；完整註冊加比對可收斂跳轉目的地。\n\n(2) 多個／部分／未註冊 URI 時，授權請求與 AS 比對義務\nRFC 6749 §3.1.2.3：若註冊多個 redirection URIs、僅註冊一部分 URI、或完全未註冊，client「MUST」在授權請求以 redirect_uri 帶入 redirection URI。當請求帶 redirect_uri 時，AS「MUST」將收到的值與至少一個已註冊 redirection URI（或 URI components）依 RFC 3986 §6 比較並相符，若已有註冊；若註冊包含完整 redirection URI，AS「MUST」依 RFC 3986 §6.2.1 以 simple string comparison 比較兩者。【RFC 明文：client 有前提 MUST；AS 有前提 MUST 比對，完整 URI 時 MUST simple string comparison】\n\n(3) RFC 9700 exact matching MUST 與 native app localhost 例外\n・RFC 9700 §4.1.3 指出正確管理 pattern matching 複雜且易出安全問題，因此建議以 exact redirection URI matching 簡化；並明定 AS「MUST」確保兩個 URIs 相等（依 RFC 3986 §6.2.1 Simple String Comparison）。【RFC 明文 AS MUST】\n・唯一例外是使用 localhost URI 的 native apps：此時 AS「MUST」允許可變的埠號，依 RFC 8252 §7.3 辦理。這是明文指定的唯一例外；不能把 localhost 例外擴張成任意 native scheme 或任何 query 都可變。【RFC 明文：MUST 允許 variable port numbers；僅此例外】\n・§4.1.3 鄰近建議亦須保留：託管 redirection URIs 的 web servers「MUST NOT」暴露 open redirectors；servers「MAY」在 Location URL 加上任意 fragment（例：#_）以防瀏覽器重附加 fragment；clients「SHOULD」使用 authorization code response type，而非在授權端點直接發 token 的 response type；若授權請求之來源與完整性可驗證（例如 RFC 9101 或 RFC 9126 搭配 client auth），AS「MAY」不再額外檢查即信任 redirection URI。【RFC 明文：MUST NOT；MAY；SHOULD；附條件 MAY】\n\n(4) 權杖端點如何再綁定 redirect_uri 與初始授權請求\nRFC 6749 §4.1.3：token request 的 redirect_uri「REQUIRED, if」初始 authorization request 包含該參數，且兩次值「MUST be identical」。AS「MUST」確保：若初始授權請求含 redirect_uri，token request 必須帶且值完全相同；同時 AS 須確保碼發給已認證的 confidential client，或就 public client 確保碼發給請求中的 client_id；未以用戶端認證身分送出的 client_id 亦為 REQUIRED（本節）。這使授權碼、client、redirection URI 三者綁定，阻擋把受害者碼替換／轉交攻擊者用戶端或改跳目的地。【RFC 明文：REQUIRED 與 MUST；client_id 於未認證時 REQUIRED】\n\n(5) 深度控制與正負向測試\n・正向：完整註冊且請求 URI 完全字串相等者放行；native localhost 僅埠號變動且依 RFC 8252 §7.3 者放行；token request 原樣帶回相同 redirect_uri 與正確 client 身分而成功。\n・負向／拒絕：公開客户端或 implicit confidential client 未註冊；請求省略 redirect_uri；主機、scheme、authority、path、query、編碼或埠號造成不相等；非 localhost 任意改埠；token request 省略或竄改 redirect_uri；code 被 autre client 兌換。以上應拒絕。測試 next、return_url、反斜線、路徑穿越、百分比／雙重編碼、子網域後綴與 open redirector 等繞過向量並驗證不跟隨寬鬆 match；這些具體向量與 fuzz/正規化邊界屬【實作推論】，不得以自行正規化規避明文 exact string comparison。文件中未載固定埠範圍或快取秒數，標【未規定／UNSPECIFIED】。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 1112,
+      "line_end": 1120,
+      "section": "3.1.2.2 Registration Requirements",
+      "quote": "The authorization server MUST require the following clients to register their redirection endpoint: o Public clients. o Confidential clients utilizing the implicit grant type. The authorization server SHOULD require all clients to register their redirection endpoint prior to utilizing the authorization endpoint."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1122,
+      "line_end": 1132,
+      "section": "3.1.2.2 Registration Requirements",
+      "quote": "The authorization server SHOULD require the client to provide the complete redirection URI (the client MAY use the \"state\" request parameter to achieve per-request customization). If requiring the registration of the complete redirection URI is not possible, the authorization server SHOULD require the registration of the URI scheme, authority, and path (allowing the client to dynamically vary only the query component of the redirection URI when requesting authorization). The authorization server MAY allow the client to register multiple redirection endpoints."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1134,
+      "line_end": 1136,
+      "section": "3.1.2.2 Registration Requirements",
+      "quote": "Lack of a redirection URI registration requirement can enable an attacker to use the authorization endpoint as an open redirector as described in Section 10.15."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1149,
+      "line_end": 1160,
+      "section": "3.1.2.3 Dynamic Configuration",
+      "quote": "If multiple redirection URIs have been registered, if only part of the redirection URI has been registered, or if no redirection URI has been registered, the client MUST include a redirection URI with the authorization request using the \"redirect_uri\" request parameter. When a redirection URI is included in an authorization request, the authorization server MUST compare and match the value received against at least one of the registered redirection URIs (or URI components) as defined in [RFC3986] Section 6, if any redirection URIs were registered. If the client registration included the full redirection URI, the authorization server MUST compare the two URIs using simple string comparison as defined in [RFC3986] Section 6.2.1."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1628,
+      "line_end": 1635,
+      "section": "4.1.3 Access Token Request",
+      "quote": "redirect_uri REQUIRED, if the \"redirect_uri\" parameter was included in the authorization request as described in Section 4.1.1, and their values MUST be identical. client_id REQUIRED, if the client is not authenticating with the authorization server as described in Section 3.2.1."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1679,
+      "line_end": 1688,
+      "section": "4.1.3 Access Token Request",
+      "quote": "o ensure that the authorization code was issued to the authenticated confidential client, or if the client is public, ensure that the code was issued to \"client_id\" in the request, o verify that the authorization code is valid, and o ensure that the \"redirect_uri\" parameter is present if the \"redirect_uri\" parameter was included in the initial authorization request as described in Section 4.1.1, and if included ensure that their values are identical."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 797,
+      "line_end": 822,
+      "section": "4.1.3 Countermeasures",
+      "quote": "The complexity of implementing and managing pattern matching correctly obviously causes security issues. This document therefore advises simplifying the required logic and configuration by using exact redirection URI matching. This means the authorization server MUST ensure that the two URIs are equal; see Section 6.2.1 of [RFC3986], Simple String Comparison, for details. The only exception is native apps using a localhost URI: In this case, the authorization server MUST allow variable port numbers as described in Section 7.3 of [RFC8252]. Additional recommendations: * Web servers on which redirection URIs are hosted MUST NOT expose open redirectors (see Section 4.11). * Browsers reattach URL fragments to Location redirection URLs only if the URL in the Location header does not already contain a fragment. Therefore, servers MAY prevent browsers from reattaching fragments to redirection URLs by attaching an arbitrary fragment identifier, for example #_, to URLs in Location headers. * Clients SHOULD use the authorization code response type instead of response types that cause access token issuance at the authorization endpoint. This offers countermeasures against the reuse of leaked credentials through the exchange process with the authorization server and against token replay through sender- constraining of the access tokens."
+    }
+  ],
+  "uncertainties": []
+}

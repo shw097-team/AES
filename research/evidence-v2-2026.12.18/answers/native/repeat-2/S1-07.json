@@ -1,0 +1,28 @@
+{
+  "task_id": "S1-07",
+  "answer": "(1) 客戶端為每個 OAuth 2.0 Authorization Request 建立高熵（high-entropy）的密碼學隨機字串 `code_verifier`。其字元取自 [RFC3986] §2.3 的 unreserved 字元：`[A-Z] / [a-z] / [0-9] / \"-\" / \".\" / \"_\" / \"~\"`；長度最短 43 個字元、最長 128 個字元，ABNF 為 `code-verifier = 43*128unreserved`，其中 `unreserved = ALPHA / DIGIT / \"-\" / \".\" / \"_\" / \"~\"`。`code_verifier` SHOULD 具有足夠熵值，使其值在實務上不可猜測；RECOMMENDED 使用合適 random number generator 的輸出建立 32-octet 序列，再以 base64url 編碼產生 43-octet URL-safe 字串作為 `code_verifier`。\n(2) 收到 authorization code 後，客戶端向 token endpoint 發送 Access Token Request；除 RFC 6749 §4.1.3 定義的參數外，`code_verifier` 為 REQUIRED。`code_challenge_method` 在 authorization code 核發時即與授權碼綁定，token endpoint MUST 使用該方法驗證 `code_verifier`。\n(3) token endpoint 收到請求後，先依客戶端指定的 `code_challenge_method` 轉換收到的 `code_verifier`，計算出 code challenge，再與先前關聯的 `code_challenge` 比對。若方法為 `S256`，對收到的 `code_verifier` 做 SHA-256、base64url 編碼後再與 `code_challenge` 比對，即 `BASE64URL-ENCODE(SHA256(ASCII(code_verifier))) == code_challenge`；若為 `plain`，則直接比對，即 `code_verifier == code_challenge`。\n(4) 若兩值相等，token endpoint MUST 照 OAuth 2.0 正常程序繼續處理；若兩值不相等，MUST 回傳 `invalid_grant` 錯誤回應，如 RFC 6749 §5.2 所述。",
+  "citations": [
+    {
+      "file": "rfc7636.md",
+      "line_start": 410,
+      "line_end": 429,
+      "section": "4.1. Client Creates a Code Verifier",
+      "quote": "The client first creates a code verifier, \"code_verifier\", for each OAuth 2.0 [RFC6749] Authorization Request, in the following manner: code_verifier = high-entropy cryptographic random STRING using the unreserved characters [A-Z] / [a-z] / [0-9] / \"-\" / \".\" / \"_\" / \"~\" from Section 2.3 of [RFC3986], with a minimum length of 43 characters and a maximum length of 128 characters. ABNF for \"code_verifier\" is as follows. code-verifier = 43*128unreserved unreserved = ALPHA / DIGIT / \"-\" / \".\" / \"_\" / \"~\" ALPHA = %x41-5A / %x61-7A DIGIT = %x30-39 NOTE: The code verifier SHOULD have enough entropy to make it impractical to guess the value. It is RECOMMENDED that the output of a suitable random number generator be used to create a 32-octet sequence. The octet sequence is then base64url-encoded to produce a 43-octet URL safe string to use as the code verifier."
+    },
+    {
+      "file": "rfc7636.md",
+      "line_start": 530,
+      "line_end": 540,
+      "section": "4.5. Client Sends the Authorization Code and the Code Verifier to the Token Endpoint",
+      "quote": "Upon receipt of the Authorization Code, the client sends the Access Token Request to the token endpoint. In addition to the parameters defined in the OAuth 2.0 Access Token Request (Section 4.1.3 of [RFC6749]), it sends the following parameter: code_verifier REQUIRED. Code verifier The \"code_challenge_method\" is bound to the Authorization Code when the Authorization Code is issued. That is the method that the token endpoint MUST use to verify the \"code_verifier\"."
+    },
+    {
+      "file": "rfc7636.md",
+      "line_start": 544,
+      "line_end": 564,
+      "section": "4.6. Server Verifies code_verifier before Returning the Tokens",
+      "quote": "Upon receipt of the request at the token endpoint, the server verifies it by calculating the code challenge from the received \"code_verifier\" and comparing it with the previously associated \"code_challenge\", after first transforming it according to the \"code_challenge_method\" method specified by the client. If the \"code_challenge_method\" from Section 4.3 was \"S256\", the received \"code_verifier\" is hashed by SHA-256, base64url-encoded, and then compared to the \"code_challenge\", i.e.: BASE64URL-ENCODE(SHA256(ASCII(code_verifier))) == code_challenge If the \"code_challenge_method\" from Section 4.3 was \"plain\", they are compared directly, i.e.: code_verifier == code_challenge. If the values are equal, the token endpoint MUST continue processing as normal (as defined by OAuth 2.0 [RFC6749]). If the values are not equal, an error response indicating \"invalid_grant\" as described in Section 5.2 of [RFC6749] MUST be returned."
+    }
+  ],
+  "uncertainties": []
+}

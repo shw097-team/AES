@@ -1,0 +1,35 @@
+{
+  "task_id": "S1-08",
+  "answer": "依 RFC 9449 §4.2：(1) DPoP proof 是以 JSON Web Signature (JWS) [RFC7515] 簽章的 JWT [RFC7519]，簽章私鑰由客戶端自行選擇。其 JOSE Header MUST 至少包含：typ，值為 \"dpop+jwt\"（明確標示此為 DPoP proof JWT，如 [RFC8725] §3.11 所建議）；alg，為 [IANA.JOSE.ALGS] 中的 JWS 非對稱數位簽章演算法識別碼，且 MUST NOT 為 \"none\" 或對稱演算法（消息驗證碼，MAC）識別碼；jwk，以 [RFC7517] 的 JSON Web Key (JWK) 格式（依 [RFC7515] §4.1.3 定義）表示客戶端所選公鑰，且 MUST NOT 包含私鑰。(2) DPoP proof 的 payload MUST 至少包含下列 claims：jti，是此 DPoP proof JWT 的唯一識別碼，其值 MUST 被指派成：在有效時間窗內、同一脈絡下，同一值被指派給任何其他 DPoP proof 的機率可忽略；可藉由編碼至少 96 bits 的偽隨機資料（base64url 或其他適當編碼）或使用符合 [RFC4122] 的 version 4 UUID 字串達成；jti 可供伺服器做重播偵測與防範。htm，值為此 JWT 所附著之 HTTP 請求的 HTTP method（[RFC9110] §9.1）。htu，值為所附著請求的 HTTP target URI（[RFC9110] §7.1），但排除 query 與 fragment 部分。iat，為此 JWT 的建立時間戳記（[RFC7519] §4.1.6）。(3) 當 DPoP proof 與存取權杖的出示併用於受保護資源存取時（§7），proof MUST 另含 ath：其值 MUST 為把相關存取權杖值的 ASCII 編碼以 SHA-256 [SHS] 雜湊後，再做 base64url 編碼（依 [RFC7515] §2）的結果，即 base64url(SHA-256(ASCII(access_token)))。此外，當認證伺服器或資源伺服器在回應中提供 DPoP-Nonce HTTP 標頭時（§8、§9），proof MUST 另含 nonce，值為透過該 DPoP-Nonce HTTP 標頭最近提供的 nonce。(4) 可以：DPoP proof MAY 包含由擴充、profile 或部署特定需求所定義的其他 JOSE Header Parameters 或 claims。",
+  "citations": [
+    {
+      "file": "rfc9449.md",
+      "line_start": 395,
+      "line_end": 409,
+      "section": "4.2. DPoP Proof JWT Syntax",
+      "quote": "A DPoP proof is a JWT [RFC7519] that is signed (using JSON Web Signature (JWS) [RFC7515]) with a private key chosen by the client (see below). The JOSE Header of a DPoP JWT MUST contain at least the following parameters: typ: A field with the value dpop+jwt, which explicitly types the DPoP proof JWT as recommended in Section 3.11 of [RFC8725]. alg: An identifier for a JWS asymmetric digital signature algorithm from [IANA.JOSE.ALGS]. It MUST NOT be none or an identifier for a symmetric algorithm (Message Authentication Code (MAC)). jwk: Represents the public key chosen by the client in JSON Web Key (JWK) [RFC7517] format as defined in Section 4.1.3 of [RFC7515]. It MUST NOT contain a private key."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 411,
+      "line_end": 430,
+      "section": "4.2. DPoP Proof JWT Syntax",
+      "quote": "The payload of a DPoP proof MUST contain at least the following claims: jti: Unique identifier for the DPoP proof JWT. The value MUST be assigned such that there is a negligible probability that the same value will be assigned to any other DPoP proof used in the same context during the time window of validity. Such uniqueness can be accomplished by encoding (base64url or any other suitable encoding) at least 96 bits of pseudorandom data or by using a version 4 Universally Unique Identifier (UUID) string according to [RFC4122]. The jti can be used by the server for replay detection and prevention; see Section 11.1. htm: The value of the HTTP method (Section 9.1 of [RFC9110]) of the request to which the JWT is attached. htu: The HTTP target URI (Section 7.1 of [RFC9110]) of the request to which the JWT is attached, without query and fragment parts. iat: Creation timestamp of the JWT (Section 4.1.6 of [RFC7519])."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 432,
+      "line_end": 445,
+      "section": "4.2. DPoP Proof JWT Syntax",
+      "quote": "When the DPoP proof is used in conjunction with the presentation of an access token in protected resource access (see Section 7), the DPoP proof MUST also contain the following claim: ath: Hash of the access token. The value MUST be the result of a base64url encoding (as defined in Section 2 of [RFC7515]) the SHA-256 [SHS] hash of the ASCII encoding of the associated access token's value. When the authentication server or resource server provides a DPoP- Nonce HTTP header in a response (see Sections 8 and 9), the DPoP proof MUST also contain the following claim: nonce: A recent nonce provided via the DPoP-Nonce HTTP header."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 447,
+      "line_end": 448,
+      "section": "4.2. DPoP Proof JWT Syntax",
+      "quote": "A DPoP proof MAY contain other JOSE Header Parameters or claims as defined by extension, profile, or deployment-specific requirements."
+    }
+  ],
+  "uncertainties": []
+}

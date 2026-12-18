@@ -1,0 +1,56 @@
+{
+  "task_id": "S3-04",
+  "answer": "結論：該開發者的錯誤碼對應正好顛倒，且「Authorization header 認證失敗不必 HTTP 401」也錯。RFC 6749 §5.2 把「client authentication 失敗」歸為 `invalid_client`，把授權碼本身無效、過期、撤銷、redirect_uri 不符或發給別的 client 歸為 `invalid_grant`；兩者不可互換。\n\n1. **client authentication 失敗 → `invalid_client`，不是 `invalid_grant`。** §5.2 定義 `invalid_client` 為 client authentication failed（例如未知 client、未附 client authentication、或不支援的認證方法）。Authorization header 規則如下：若 client 嘗試以 **\"Authorization\" request header field** 認證，AS **MUST 回 HTTP 401 (Unauthorized)**，並在 `WWW-Authenticate` response header 帶上與 client 所用認證 scheme 相符的值；只有在此情境以外，原文才說 AS **MAY** 回 HTTP 401 以指示支援哪些 HTTP authentication schemes（一般預設仍為 HTTP 400，除另有規定）。所以只要錯的 `client_secret` 是隨 Authorization header 提交，拒絕時就必須 401 ＋ 相符 `WWW-Authenticate`，並非「不必然需要 401」。【RFC 明文 MUST／MAY】\n\n2. **授權碼過期、撤銷、redirect_uri 不符或發給他 client → `invalid_grant`，不是 `invalid_client`。** §5.2 明定 `invalid_grant` 適用於所提供的 authorization grant（例如 authorization code、resource owner credentials）或 refresh token 為 invalid、expired、revoked、不符合授權請求所用之 redirection URI，或 was issued to another client。§4.1.3 則要求 AS 驗證 client（confidential 要認證）、確認 code 發給該 authenticated client／請求中的 `client_id`、確認 code valid，並在初次請求曾含 `redirect_uri` 時確認 token request 有提供且值完全相同。這些授權碼／grant 驗證失敗或授權不成立，就屬 `invalid_grant` 領域，不應回 `invalid_client`。【RFC 明文定義／MUST】\n\n3. **完整錯誤碼與 HTTP 狀態 sweep。** §5.2 預設回應 HTTP **400 (Bad Request)**（除另有規定），`error` 為 **REQUIRED**、單一 ASCII 錯誤碼，包含：\n   - `invalid_request`：缺必要參數、含不支援的參數值（grant type 除外）、重複參數、多組 credentials、使用多於一種 client 認證機制，或其它 malformed 請求。\n   - `invalid_client`：如上，client authentication 失敗；401 規則亦如上。\n   - `invalid_grant`：如上，grant／refresh token 無效、過期、撤銷、redirect URI 不符或發給別 client。\n   - `unauthorized_client`：已認證 client 未被授權使用該 grant type。\n   - `unsupported_grant_type`：AS 不支援該授權 grant type。\n   - `invalid_scope`：請求的 scope 無效、未知、格式錯誤，或超出 resource owner 授予的範圍。\n   這些層級與狀態均應在錯誤對應表中保留，不可把不同的失敗一律折成同一碼。【RFC 明文】\n\n4. **錯誤內容格式與敏感性。** `error_description` 是 **OPTIONAL**、人類可讀 ASCII，用於協助開發者理解錯誤；其值 **MUST NOT** 含 %x20-21 / %x23-5B / %x5D-7E 以外的字元（`error` 亦同）。`error_uri` 是 OPTIONAL，值 **MUST** 符合 URI-reference syntax 且 **MUST NOT** 含該集合以外字元；錯誤參數以 JSON、`application/json` 放在實體主體。實作不可把未過濾的 HTML、標點或敏感資訊直接塞入錯誤碼／描述。【RFC 明文 MUST／MUST NOT／OPTIONAL】\n\n5. **成功回應快取義務。** 任何包含 tokens、credentials 或其他敏感資訊的回應，AS **MUST** 包含 HTTP `Cache-Control: no-store`，並包含 `Pragma: no-cache`。錯誤範例亦展示 `Cache-Control: no-store` 與 `Pragma: no-cache`；成功與失敗回應都不得被當成可快取祕密內容。RFC §5.1／§5.2 的範例並列提醒實作保持此標頭。【RFC 明文 MUST；錯誤範例為原文示例】\n\n6. **風險、控制與正反測試（【實作推論】）。** 風險在於錯誤碼錯置會使 client 誤判應重送憑證、誤以為 grant 無效而重新登入，或讓維運掩蓋認證攻擊／授權碼重放；正確分流也支撐憑證挑戰協商。控制上建立集中式錯誤映射：Authorization header 驗證失敗固定 `invalid_client`＋401＋相符 `WWW-Authenticate`，其餘 grant 錯誤固定 `invalid_grant`；預設 400，僅採原文例外；輸出前驗證 ASCII 與 JSON。正測試：有效 client／有效碼回 200 JSON 並含 no-store／no-cache。負測試：Basic header 錯 secret 回 401、`invalid_client` 且 challenge scheme 相符；過期、撤銷、redirect URI 不符、他 client 的 code 均回 `invalid_grant`；缺參數／重複參數／多認證機制回 `invalid_request`；已認證但無權使用 grant 回 `unauthorized_client`；不支援 grant 回 `unsupported_grant_type`；超授權 scope 回 `invalid_scope`；非 ASCII error/error_description 被拒；上述失敗不得被快取。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 2476,
+      "line_end": 2480,
+      "section": "RFC 6749 §5.1 Successful Response — cache headers",
+      "quote": "The authorization server MUST include the HTTP \"Cache-Control\" response header field [RFC2616] with a value of \"no-store\" in any response containing tokens, credentials, or other sensitive information, as well as the \"Pragma\" response header field [RFC2616] with a value of \"no-cache\"."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2517,
+      "line_end": 2530,
+      "section": "RFC 6749 §5.2 Error Response — default status and invalid_request",
+      "quote": "The authorization server responds with an HTTP 400 (Bad Request) status code (unless specified otherwise) and includes the following parameters with the response: error REQUIRED. A single ASCII [USASCII] error code from the following: invalid_request The request is missing a required parameter, includes an unsupported parameter value (other than grant type), repeats a parameter, includes multiple credentials, utilizes more than one mechanism for authenticating the client, or is otherwise malformed."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2532,
+      "line_end": 2542,
+      "section": "RFC 6749 §5.2 Error Response — invalid_client and HTTP 401",
+      "quote": "invalid_client Client authentication failed (e.g., unknown client, no client authentication included, or unsupported authentication method). The authorization server MAY return an HTTP 401 (Unauthorized) status code to indicate which HTTP authentication schemes are supported. If the client attempted to authenticate via the \"Authorization\" request header field, the authorization server MUST respond with an HTTP 401 (Unauthorized) status code and include the \"WWW-Authenticate\" response header field matching the authentication scheme used by the client."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2544,
+      "line_end": 2549,
+      "section": "RFC 6749 §5.2 Error Response — invalid_grant",
+      "quote": "invalid_grant The provided authorization grant (e.g., authorization code, resource owner credentials) or refresh token is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2551,
+      "line_end": 2577,
+      "section": "RFC 6749 §5.2 Error Response — remaining error codes and ASCII set",
+      "quote": "unauthorized_client The authenticated client is not authorized to use this authorization grant type. unsupported_grant_type The authorization grant type is not supported by the authorization server. Hardt Standards Track [Page 45] RFC 6749 OAuth 2.0 October 2012 invalid_scope The requested scope is invalid, unknown, malformed, or exceeds the scope granted by the resource owner. Values for the \"error\" parameter MUST NOT include characters outside the set %x20-21 / %x23-5B / %x5D-7E."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2579,
+      "line_end": 2592,
+      "section": "RFC 6749 §5.2 Error Response — error_description and error_uri",
+      "quote": "error_description OPTIONAL. Human-readable ASCII [USASCII] text providing additional information, used to assist the client developer in understanding the error that occurred. Values for the \"error_description\" parameter MUST NOT include characters outside the set %x20-21 / %x23-5B / %x5D-7E. error_uri OPTIONAL. A URI identifying a human-readable web page with information about the error, used to provide the client developer with additional information about the error. Values for the \"error_uri\" parameter MUST conform to the URI-reference syntax and thus MUST NOT include characters outside the set %x21 / %x23-5B / %x5D-7E."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1671,
+      "line_end": 1688,
+      "section": "RFC 6749 §4.1.3 Token Request — server validation duties",
+      "quote": "The authorization server MUST: o require client authentication for confidential clients or for any client that was issued client credentials (or with other authentication requirements), o authenticate the client if client authentication is included, o ensure that the authorization code was issued to the authenticated confidential client, or if the client is public, ensure that the code was issued to \"client_id\" in the request, o verify that the authorization code is valid, and o ensure that the \"redirect_uri\" parameter is present if the \"redirect_uri\" parameter was included in the initial authorization request as described in Section 4.1.1, and if included ensure that their values are identical."
+    }
+  ],
+  "uncertainties": []
+}

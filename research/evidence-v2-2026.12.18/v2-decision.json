@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "kind": "CKRSResearchEvalV2Decision",
+  "official_verdict": "UPGRADE_EFFECTIVE",
+  "official_comparison_digest": "b39a7f8918161c0ad05659f101e9246d369d7f1713f499536bf7bcc3f450363d",
+  "official_reasons": [],
+  "v2_verdict": "UPGRADE_EFFECTIVE",
+  "v2_ok": true,
+  "rationale": "Official research_eval compare passed all gates.",
+  "noncost_gates_ok": true,
+  "cost_summary": {
+    "mean": 1.0758664684917956,
+    "p90": 1.6707595605251195,
+    "max": 1.79275165305072,
+    "mean_le_2.5": true,
+    "p90_le_3.0": true,
+    "max_le_3.0": true,
+    "outliers_gt_3.0": [
+      {
+        "task_id": "S3-09",
+        "repeat": 1,
+        "ratio": 3.3018,
+        "upgrade_tokens": 825527,
+        "native_tokens": 250025,
+        "boundary_traceable": true
+      }
+    ],
+    "outlier_policy_ok": true
+  },
+  "required_improvements": {
+    "ok": true,
+    "metrics": {
+      "breadth": {
+        "ok": true,
+        "delta_vs_current": 0.04236111111111107,
+        "required_gain": 0.01
+      },
+      "depth": {
+        "ok": true,
+        "delta_vs_current": 0.042592592592592515,
+        "required_gain": 0.01
+      },
+      "overall_coverage": {
+        "ok": true,
+        "delta_vs_current": 0.042471793146772074,
+        "required_gain": 0.01
+      },
+      "usability": {
+        "ok": true,
+        "delta_vs_current": 0.0499999999999996,
+        "required_gain": 0.01
+      }
+    }
+  },
+  "deltas": {
+    "upgrade_minus_native": {
+      "correctness": 0.03819444444444442,
+      "critical_errors": -1.0,
+      "traceability": 0.03750000000000009,
+      "breadth": 0.04583333333333339,
+      "depth": 0.048263888888888884,
+      "overall_coverage": 0.04709726543222781,
+      "usability": 0.06041666666666634
+    },
+    "upgrade_minus_current": {
+      "correctness": 0.03263888888888866,
+      "critical_errors": -1.0,
+      "traceability": 0.026388888888888906,
+      "breadth": 0.04236111111111107,
+      "depth": 0.042592592592592515,
+      "overall_coverage": 0.042471793146772074,
+      "usability": 0.0499999999999996
+    },
+    "cost_ratio_native": 1.0758664684917956
+  }
+}

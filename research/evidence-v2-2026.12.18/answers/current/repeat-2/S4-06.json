@@ -1,0 +1,52 @@
+{
+  "task_id": "S4-06",
+  "answer": "設計/流程方案：\n1. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】建議（RECOMMENDED）在用戶端與 resource server 間使用端到端 TLS；若 TLS 必須在中介 reverse proxy 終止，須依 RFC 9700 Section 4.13 的 proxy 安全要求處理。proxy 與應用伺服器間的通訊連結 MUST 防止竊聽、注入與訊息重放，因此「公網 TLS、內部純明文 HTTP」不能直接視為合規；應以具完整性、機密性與重放防護且可認證的通訊（例如雙向 TLS 之類的實作）保護，或將受保護通道延伸到應用，不能只靠外部流量看似加密。\n2. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】reverse proxy MUST 對所有會影響應用伺服器安全判斷的 inbound header 做 sanitize，確保其真實性與完整性；RFC 9700 明示外部可嘗試偽造 X-Forwarded-For 繞過 IP 控制，亦可傳入偽造的 client-certificate header。Proxy 應移除用戶端送入的 X-Forwarded-For、Forwarded、X-Forwarded-Proto、X-SSL-Client-Cert 等外部可信外觀標頭，僅由實際 TCP/ TLS 連線結果重建安全相關資訊；應用只能從已認證的 proxy 通道接受這些 canonical 值，且不得讓直接連線或繞過 proxy 的路徑送入此類標頭。\n3. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】存取 authorization 與 token endpoint 的通訊 MUST 使用具 server authentication 的 TLS；用戶端 MUST 驗證 AS 的 TLS 憑證。access token、refresh token、resource owner password 與 client credentials MUST NOT 以明文傳輸；authorization code SHOULD NOT 以明文傳輸。authorization response 亦 MUST NOT 經未加密網路傳送。\n4. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】授權伺服器 MUST NOT 允許 http scheme 的 redirection URI，唯一例外是 native client 使用 loopback interface redirection（RFC 8252 Section 7.3）。RFC 6749 另要求 redirection endpoint 在回應類型為 code/token 或將傳送敏感憑證時 SHOULD 使用 TLS，若無 TLS 則 AS SHOULD 在重新導向前警告 resource owner；RFC 9700 的 MUST NOT 限制較嚴格，不能用警告取代 http callback 的禁止。\n5. 【實作推論】Proxy 應驗證終端 TLS（有 client certificate 時也在此完成驗證），成功後才把已驗證的 client identity、client cert 摘要/資訊與來源 IP 以單一 canonical 形式送到應用；應用讀取 `X-SSL-Client-Cert` 前必須確認此值是該受信任 proxy 對真實 TLS 連線產生，而不是攻擊者帶入。對於 X-Forwarded-For，不要讓應用把最左側或任意外部提供的 IP 當成真實來源，而是只採信 proxy 寫入且通道認證的來源資訊。\n6. 【實作推論】應用產生對外 URL、redirect_uri 驗證或絕對連結時，應使用受信任的對外設定與經 sanitize 的對外 scheme/host，不得直接採用未驗證的 Host、X-Forwarded-Host 或 X-Forwarded-Proto，避免 proxy 後的 scheme/host 混淆或開放重導。\n可執行控制清單：\n- 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】Proxy 在入口清除或覆寫所有安全相關 forwarding 與 client-certificate 標頭，不接受外部提供的可信值；應用只信任已認證的 proxy 網路路徑。\n- 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】Proxy→應用的內部連線必須有防竊聽、防注入、防重放的保護；若目前是純 HTTP，應改成受保護的內部 TLS/雙向認證通道或等效網路安全機制，並阻止直達應用的旁路。\n- 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】授權與權杖端點在公網入口強制 TLS 及 server authentication；用戶端驗證 AS 憑證。任何 access/refresh token、密碼或 client credentials 的明文路徑都必須關閉；authorization code 不得走明文，authorization response 也不得在未加密網路傳送。\n- 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】Redirection URI 註冊與執行時拒絕所有非例外 `http://` callback；僅 native client 的 loopback interface redirection 可按 RFC 8252 例外。舊的 web/confidential 或非 loopback 的 `http://` 客戶端必須先改為 HTTPS callback，否則不得使用授權端點。\n- 【實作推論】Proxy 與應用間的 header 契約要固定且可驗證：proxy 拒收注入的重複/衝突 header、覆寫單一 canonical header；應用若沒有來自受認證 proxy 的完整安全脈絡即 fail closed。Client certificate 驗證結果只能由 proxy 的 TLS 層產生，不能由外部 `X-SSL-Client-Cert` 決定。\n- 【實作推論】所有 rate limit、存取控制、audit 來源 IP、mTLS 身分與 callback URL 組裝只使用上述已驗證脈絡，不使用原始外部 forwarding/cert header。\n驗證與回歸測試：\n- 【實作推論】Header 偽造負向：外部請求送入偽造且看似內部允許值的 `X-Forwarded-For`、重複的 forwarding headers、偽造的 `X-SSL-Client-Cert`、以及 `X-Forwarded-Proto: https`；proxy 必須剝除/覆寫，應用必須只看到真實來源與未驗證 client cert 狀態，不得據偽造值放行。\n- 【實作推論】Header 偽造正向：經真正 TLS/mTLS 連線由受信任 proxy 送入的來源 IP 與已驗證 client cert 身分，應用能正確接受並用於授權；同一個值若直接送到應用或經未認證路徑送入，必須拒絕。\n- 【實作推論】內部鏈路：嘗試以純 HTTP 或未認證的內部連線呼叫應用安全敏感端點必須失敗；在內部鏈路上模擬竊聽、封包竄改或重放，連線/請求不得被接受，證明 proxy→app 有機密性、完整性與 replay 防護。\n- 【實作推論】HTTP callback 負向：註冊或授權請求使用 `http://example.com/cb`、非 loopback 的 http 位址、或把已註冊 HTTPS callback 降級成 HTTP，必須被拒絕且不得傳送 code/token；非 native client 嘗試使用 loopback http 例外也必須被拒。\n- 【實作推論】HTTP callback 例外正向：若政策支援 native client 的 loopback redirection，確認只有符合 native loopback 例外的目標可通過，且不能被其他主機、其他 client 或路徑前綴濫用；其他所有 callback 一律要求 HTTPS。\n- 【實作推論】Endpoint TLS：以明文 HTTP 呼叫 authorization/token endpoint 必須被阻擋；invalid/mismatched AS TLS 憑證要被用戶端拒絕；即使外部 TLS 正確，也不能因內部是明文 HTTP 而讓安全敏感 header 或 token 暴露。\n- 【實作推論】外部 URL 組裝：注入偽造的 Host、X-Forwarded-Host、X-Forwarded-Proto 後，應用產生的 callback/登入 URL 仍固定為設定的外部 HTTPS origin，且不得變成可導向攻擊者的 URL。",
+  "citations": [
+    {
+      "file": "rfc9700.md",
+      "line_start": 481,
+      "line_end": 490,
+      "section": "2.6. Other Recommendations",
+      "quote": "It is RECOMMENDED to use end-to-end TLS according to [BCP195] between the client and the resource server. If TLS traffic needs to be terminated at an intermediary, refer to Section 4.13 for further security advice. Authorization responses MUST NOT be transmitted over unencrypted network connections. To this end, authorization servers MUST NOT allow redirection URIs that use the http scheme except for native clients that use loopback interface redirection as described in Section 7.3 of [RFC8252]."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1908,
+      "line_end": 1920,
+      "section": "4.13. TLS Terminating Reverse Proxies",
+      "quote": "If the reverse proxy passes through any header sent from the outside, an attacker could try to directly send the faked header values through the proxy to the application server in order to circumvent security controls that way. For example, it is standard practice of reverse proxies to accept X-Forwarded-For headers and just add the origin of the inbound request (making it a list). Depending on the logic performed in the application server, the attacker could simply add an allowed IP address to the header and render the protection useless. A reverse proxy MUST therefore sanitize any inbound requests to ensure the authenticity and integrity of all header values relevant for the security of the application servers."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1922,
+      "line_end": 1928,
+      "section": "4.13. TLS Terminating Reverse Proxies",
+      "quote": "If an attacker were able to get access to the internal network between the proxy and application server, the attacker could also try to circumvent security controls in place. Therefore, it is essential to ensure the authenticity of the communicating entities. Furthermore, the communication link between the reverse proxy and application server MUST be protected against eavesdropping, injection, and replay of messages."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3256,
+      "line_end": 3260,
+      "section": "10.8. Request Confidentiality",
+      "quote": "Access tokens, refresh tokens, resource owner passwords, and client credentials MUST NOT be transmitted in the clear. Authorization codes SHOULD NOT be transmitted in the clear."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3266,
+      "line_end": 3273,
+      "section": "10.9. Ensuring Endpoint Authenticity",
+      "quote": "In order to prevent man-in-the-middle attacks, the authorization server MUST require the use of TLS with server authentication as defined by [RFC2818] for any request sent to the authorization and token endpoints. The client MUST validate the authorization server's TLS certificate as defined by [RFC6125] and in accordance with its requirements for server identity authentication."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1092,
+      "line_end": 1101,
+      "section": "3.1.2.1. Endpoint Request Confidentiality",
+      "quote": "The redirection endpoint SHOULD require the use of TLS as described in Section 1.6 when the requested response type is \"code\" or \"token\", or when the redirection request will result in the transmission of sensitive credentials over an open network. This specification does not mandate the use of TLS because at the time of this writing, requiring clients to deploy TLS is a significant hurdle for many client developers. If TLS is not available, the authorization server SHOULD warn the resource owner about the insecure endpoint prior to redirection (e.g., display a message during the authorization request)."
+    }
+  ],
+  "uncertainties": [
+    "RFC 8252 Section 7.3 的具體 loopback URI 格式與允許範圍未收錄於本 corpus；本文只依 RFC 9700 所述保留 native client loopback redirection 例外，不補造其細節。",
+    "RFC 未規定內部 proxy→app 通道的具體產品/協定、client certificate header 格式、proxy hop 數、TLS 終止產品設定或固定逾時秒數；本文以通過 MUST/SHOULD 性質為驗收依據。"
+  ]
+}

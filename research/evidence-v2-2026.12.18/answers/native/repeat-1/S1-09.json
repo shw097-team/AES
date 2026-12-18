@@ -1,0 +1,35 @@
+{
+  "task_id": "S1-09",
+  "answer": "依 RFC 9449 §10 與 §10.1：(1) dpop_jkt 是授權請求參數，用於把簽發給客戶端的授權碼綁定至其持有證明（proof-of-possession）公鑰；其值為以 SHA-256 雜湊函數計算該公鑰所得的 JWK Thumbprint [RFC7638]，與 §6.1 所定義 jkt 確認方法使用的值相同。(2) 收到權杖請求時，授權伺服器會計算 DPoP proof 中持有證明清單公鑰的 JWK Thumbprint，並驗證其與原始授權請求中的 dpop_jkt 參數值相符；若不相符，授權伺服器 MUST 拒絕該請求。(3) 使用 dpop_jkt 授權請求參數是 OPTIONAL。它 MAY 與 PKCE [RFC7636] 合併使用，而 PKCE 被建議作為授權碼注入的對策；不過 dpop_jkt 授權請求參數只有在每次授權請求都使用唯一 DPoP 金鑰時，才提供類似的保護。(4) 使用 PAR 搭配 DPoP 時，有兩種傳達 DPoP 金鑰的方式：其一，如 §10 所述使用 dpop_jkt 綁定授權碼，此情況下 dpop_jkt MUST 與其他授權請求參數一起包含在 PAR 請求的 POST 主體中；其二，替代方式是將 DPoP 標頭加入 PAR 請求，此時授權伺服器 MUST 依 §4.3 檢查所提供的 DPoP proof JWT，並且 MUST 進一步如同該標頭所含公鑰的 thumbprint 是透過 dpop_jkt 提供一般地處理，亦即除非後續權杖請求提供了同一金鑰的 DPoP proof，否則拒絕該權杖請求。此方式可簡化客戶端實作（可對授權伺服器所有請求一律附加 DPoP 標頭），且因 DPoP 標頭包含私鑰持有的證明而提供更強的綁定。(5) 同時支援 PAR 與 DPoP 的授權伺服器 MUST 支援上述兩種機制；若兩種機制同時使用，而 dpop_jkt 中的 JWK Thumbprint 與 DPoP 標頭中的公鑰不符，授權伺服器 MUST 拒絕該請求。",
+  "citations": [
+    {
+      "file": "rfc9449.md",
+      "line_start": 1241,
+      "line_end": 1252,
+      "section": "10. Authorization Code Binding to a DPoP Key",
+      "quote": "This specification defines the dpop_jkt authorization request parameter for this purpose. The value of the dpop_jkt authorization request parameter is the JWK Thumbprint [RFC7638] of the proof-of-possession public key using the SHA-256 hash function, which is the same value as used for the jkt confirmation method defined in Section 6.1. When a token request is received, the authorization server computes the JWK Thumbprint of the proof-of-possession public key in the DPoP proof and verifies that it matches the dpop_jkt parameter value in the authorization request. If they do not match, it MUST reject the request."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 1267,
+      "line_end": 1273,
+      "section": "10. Authorization Code Binding to a DPoP Key",
+      "quote": "Use of the dpop_jkt authorization request parameter is OPTIONAL. Note that the dpop_jkt authorization request parameter MAY also be used in combination with Proof Key for Code Exchange (PKCE) [RFC7636], which is recommended by [SECURITY-TOPICS] as a countermeasure to authorization code injection. The dpop_jkt authorization request parameter only provides similar protections when a unique DPoP key is used for each authorization request."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 1277,
+      "line_end": 1295,
+      "section": "10.1. DPoP with Pushed Authorization Requests",
+      "quote": "When Pushed Authorization Requests (PARs) [RFC9126] are used in conjunction with DPoP, there are two ways in which the DPoP key can be communicated in the PAR request: * The dpop_jkt parameter can be used as described in Section 10 to bind the issued authorization code to a specific key. In this case, dpop_jkt MUST be included alongside other authorization request parameters in the POST body of the PAR request. * Alternatively, the DPoP header can be added to the PAR request. In this case, the authorization server MUST check the provided DPoP proof JWT as defined in Section 4.3. It MUST further behave as if the contained public key's thumbprint was provided using dpop_jkt, i.e., reject the subsequent token request unless a DPoP proof for the same key is provided. This can help to simplify the implementation of the client, as it can \"blindly\" attach the DPoP header to all requests to the authorization server regardless of the type of request. Additionally, it provides a stronger binding, as the DPoP header contains a proof of possession of the private key."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 1297,
+      "line_end": 1301,
+      "section": "10.1. DPoP with Pushed Authorization Requests",
+      "quote": "Both mechanisms MUST be supported by an authorization server that supports PAR and DPoP. If both mechanisms are used at the same time, the authorization server MUST reject the request if the JWK Thumbprint in dpop_jkt does not match the public key in the DPoP header."
+    }
+  ],
+  "uncertainties": []
+}

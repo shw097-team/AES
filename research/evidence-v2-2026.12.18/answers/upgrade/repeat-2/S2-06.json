@@ -1,0 +1,56 @@
+{
+  "task_id": "S2-06",
+  "answer": "S2-06（RFC 6749 §3.3／§7；RFC 9700 §2.3／§4.10.2）\n\n1) scope 語法、項目排序與部分授予\n- 【RFC 明文】RFC 6749 §3.3：客戶端用 scope 請求參數指定存取範圍，AS 以 scope 回應參數告知實際授予範圍。scope 值是以空格分隔、大小寫敏感的字符串清單，各字符串由 AS 定義；ABNF 為 scope = scope-token *( SP scope-token )，scope-token = 1*( %x21 / %x23-5B / %x5D-7E )。\n- 【RFC 明文】多個空格分隔字符串時，順序不影響語意（order does not matter），每個字符串各自增加一項請求的存取範圍；因此不得把「A B」與「B A」當成不同授權集合。\n- 【RFC 明文 MAY／MUST】AS「MAY」依其政策或 resource owner 指示，完全或部分忽略 client 請求的 scope；若簽發的 access token scope 與請求不同，AS「MUST」在回應包含 scope 參數告知實際授予的 scope（部分授予不得靜默擴張或讓 client 誤認）。\n- 【RFC 明文 MUST／SHOULD】client 省略 scope 請求授權時，AS「MUST」以預先定義的預設值處理，或失敗並表示 invalid scope；AS「SHOULD」記載其 scope 需求及預設值（若有）。文件未規定固定 token 數或具體 scope 名稱（UNSPECIFIED）。\n\n2) Resource server 驗證 access token 時對 scope 的基本義務\n- 【RFC 明文 MUST】RFC 6749 §7：resource server「MUST」驗證 access token，確保它尚未過期（not expired）且其 scope 涵蓋所請求的 resource。若任一不滿足，即不得以該 token 提供受保護資源。\n- 【RFC 明文】驗證 access token 的具體方法及錯誤回應超 RFC 6749 範圍（UNSPECIFIED in 6749），通常涉及 RS 與 AS 的互動／協調。client 如何向 RS 呈遞 token 取決於 AS 簽發的 token type；通常用 Authorization HTTP 標頭及該 token type 規範定義的認證方案（例如 Bearer RFC 6750）。\n- 【實作推論】控制上須檢查簽章／issuer／有效期／撤銷狀態（依所採 token 格式），再逐請求做 scope 與資源對應；正測試：未過期且 scope 涵蓋→允許；負測試：過期、簽章錯誤、缺必要 scope、權限被降級或撤銷→拒絕。不得因 token 簽章有效就跳過 scope 檢查。\n\n3) RFC 9700 最小權限、audience、resource/action restriction 的強度與 AS/RS 分工\n- 【RFC 明文 SHOULD】§2.3：access token 所附權限「SHOULD」限制在特定應用或使用情境所需的最小範圍，避免 client 超出 resource owner 授權，也避免使用者超出安全政策權限，並降低 token 洩漏影響。\n- 【RFC 明文 SHOULD／MUST】Access tokens「SHOULD」將 audience 限於特定 resource server；不可行時限於一小組 resource servers。AS 負責把 access token 與各 resource server 關聯；每個 RS 對每一請求都須驗證該 token 是否是針對它而簽發，若不是，RS「MUST refuse」服務該請求。aud claim（RFC 9068）「MAY」用於 audience restriction；client 與 AS「MAY」用 scope（RFC 6749）或 resource（RFC 8707）參數表達欲存取的 resource server。\n- 【RFC 明文 SHOULD／拒絕】Access tokens 另「SHOULD」限制到特定的 resources 與 actions；AS 負責把 token 關聯到各 resource/action，RS 每請求都須驗證 token 是否針對該 resource 上的該 action 而發，若不是須拒絕。client/AS「MAY」用 scope 或 authorization_details（RFC 9396）決定 resource/actions。故最小權限是 SHOULD，但一旦 AS 已完成綁定，RS 的逐請求檢查與不符拒絕是明確義務（條文以 must refuse 表述）。\n\n4) 為何 audience restriction 能降低被竊 token 或 counterfeit resource server 的影響\n- 【RFC 明文】§4.10.2：audience restriction 把 token 限制到特定 RS；RS 驗證 intended audience 失敗即拒絕，因此一般可限制 token 洩漏的影響。對 counterfeit resource server，若 access token 的 audience 使用 client 實際送請求的 URL（即攻擊者的偽造 RS URL），攻擊者想把 phished token 改拿到合法 RS 使用時，合法 RS 的 URL 不同，會偵測 audience mismatch 而拒絕，故可防止在合法 RS 濫用。\n- 【RFC 明文 MAY／設計】AS 若已知所有 RS URLs，「may」拒絕為未知 RS URL 簽發 token。要發揮效果，client 須告知 AS 預定 RS（RFC 8707 或 scope）；亦可使用 RS X.509 憑證指紋作 audience，以偵測用不同 CA 取得的有效 TLS 憑證冒充合法 RS URL。代價是 token 綁定特定 RS，client 存取多個 RS 時需分別取得多個 RS-specific tokens（RFC 8707 可協助）。\n- 【實作推論／邊界】audience 限制只減少外洩或釣魚後的可用範圍，不阻止攻擊者在原定 RS 重放被竊 token；仍須有效期、撤銷及 sender-constraining 等。測試：aud 為 RS-A 的 token 在 RS-B→拒絕；合法 RS 拒絕 counterfeit RS 誘導的 token（URL／憑證指紋不符）；只有 scope 足夠但 action/resource 不符→拒絕；正確 aud、resource/action 且未過期→允許。URL 比對應避免前綴、子網域或尾斜線混淆（【實作推論】）。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 1277,
+      "line_end": 1291,
+      "section": "RFC 6749 §3.3 Access Token Scope (syntax, order, partial grant)",
+      "quote": "The value of the scope parameter is expressed as a list of space- delimited, case-sensitive strings. The strings are defined by the authorization server. If the value contains multiple space-delimited strings, their order does not matter, and each string adds an additional access range to the requested scope. scope = scope-token *( SP scope-token ) scope-token = 1*( %x21 / %x23-5B / %x5D-7E ) The authorization server MAY fully or partially ignore the scope requested by the client, based on the authorization server policy or the resource owner's instructions. If the issued access token scope is different from the one requested by the client, the authorization server MUST include the \"scope\" response parameter to inform the client of the actual scope granted."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1293,
+      "line_end": 1297,
+      "section": "RFC 6749 §3.3 Omitted scope and default/invalid scope",
+      "quote": "If the client omits the scope parameter when requesting authorization, the authorization server MUST either process the request using a pre-defined default value or fail the request indicating an invalid scope. The authorization server SHOULD document its scope requirements and default value (if defined)."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2713,
+      "line_end": 2727,
+      "section": "RFC 6749 §7 Accessing Protected Resources (RS validation and scope)",
+      "quote": "The client accesses protected resources by presenting the access token to the resource server. The resource server MUST validate the access token and ensure that it has not expired and that its scope covers the requested resource. The methods used by the resource server to validate the access token (as well as any error responses) are beyond the scope of this specification but generally involve an interaction or coordination between the resource server and the authorization server. The method in which the client utilizes the access token to authenticate with the resource server depends on the type of access token issued by the authorization server. Typically, it involves using the HTTP \"Authorization\" request header field [RFC2617] with an authentication scheme defined by the specification of the access token type used, such as [RFC6750]."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 393,
+      "line_end": 411,
+      "section": "RFC 9700 §2.3 Least privilege and audience restriction",
+      "quote": "The privileges associated with an access token SHOULD be restricted to the minimum required for the particular application or use case. This prevents clients from exceeding the privileges authorized by the resource owner. It also prevents users from exceeding their privileges authorized by the respective security policy. Privilege restrictions also help to reduce the impact of access token leakage. In particular, access tokens SHOULD be audience-restricted to a specific resource server or, if that is not feasible, to a small set of resource servers. To put this into effect, the authorization server associates the access token with certain resource servers, and every resource server is obliged to verify, for every request, whether the access token sent with that request was meant to be used for that particular resource server. If it was not, the resource server MUST refuse to serve the respective request. The aud claim as defined in [RFC9068] MAY be used to audience-restrict access tokens. Clients and authorization servers MAY utilize the parameters scope or resource as specified in [RFC6749] and [RFC8707], respectively, to determine the resource server they want to access."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 413,
+      "line_end": 423,
+      "section": "RFC 9700 §2.3 Resource/action restriction",
+      "quote": "Additionally, access tokens SHOULD be restricted to certain resources and actions on resource servers or resources. To put this into effect, the authorization server associates the access token with the respective resource and actions and every resource server is obliged to verify, for every request, whether the access token sent with that request was meant to be used for that particular action on the particular resource. If not, the resource server must refuse to serve the respective request. Clients and authorization servers MAY utilize the parameter scope as specified in [RFC6749] and authorization_details as specified in [RFC9396] to determine those resources and/or actions."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1663,
+      "line_end": 1681,
+      "section": "RFC 9700 §4.10.2 Audience restriction and counterfeit resource server",
+      "quote": "Audience restriction essentially restricts access tokens to a particular resource server. The authorization server associates the access token with the particular resource server, and the resource server is then supposed to verify the intended audience. If the access token fails the intended audience validation, the resource server refuses to serve the respective request. In general, audience restriction limits the impact of token leakage. In the case of a counterfeit resource server, it may (as described below) also prevent abuse of the phished access token at the legitimate resource server. The audience can be expressed using logical names or physical addresses (like URLs). To prevent phishing, it is necessary to use the actual URL the client will send requests to. In the phishing case, this URL will point to the counterfeit resource server. If the attacker tries to use the access token at the legitimate resource server (which has a different URL), the resource server will detect the mismatch (wrong audience) and refuse to serve the request."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1683,
+      "line_end": 1709,
+      "section": "RFC 9700 §4.10.2 URL/fingerprint design, unknown URLs, and multi-RS tradeoff",
+      "quote": "In deployments where the authorization server knows the URLs of all resource servers, the authorization server may just refuse to issue access tokens for unknown resource server URLs. For this to work, the client needs to tell the authorization server the intended resource server. The mechanism in [RFC8707] can be used for this or the information can be encoded in the scope value (Section 3.3 of [RFC6749]). Instead of the URL, it is also possible to utilize the fingerprint of the resource server's X.509 certificate as the audience value. This variant would also allow detection of an attempt to spoof the legitimate resource server's URL by using a valid TLS certificate obtained from a different CA. It might also be considered a privacy benefit to hide the resource server URL from the authorization server. Audience restriction may seem easier to use since it does not require any cryptography on the client side. Still, since every access token is bound to a specific resource server, the client also needs to obtain a single resource server-specific access token when accessing several resource servers. (Resource indicators, as specified in [RFC8707], can help to achieve this.) [TOKEN-BINDING] had the same property since different token-binding IDs must be associated with the access token. Using mutual TLS for OAuth 2.0 [RFC8705], on the other hand, allows a client to use the access token at multiple resource servers."
+    }
+  ],
+  "uncertainties": []
+}

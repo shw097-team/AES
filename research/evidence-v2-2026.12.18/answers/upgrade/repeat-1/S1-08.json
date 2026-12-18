@@ -1,0 +1,49 @@
+{
+  "task_id": "S1-08",
+  "answer": "依 RFC 9449 §4.2：\n(1) DPoP proof 是以 client 所選私鑰、透過 JWS（RFC 7515）簽章的 JWT（RFC 7519）。JOSE Header `MUST` 至少包含：`typ`，值為 `\"dpop+jwt\"`，明確標示其為 DPoP proof JWT；`alg`，須是 IANA JOSE.ALGS 登錄的 JWS **非對稱**數位簽章演算法識別碼，`MUST NOT` 為 `none` 或對稱演算法（MAC）識別碼；`jwk`，以 JWK（RFC 7517、RFC 7515 §4.1.3）表示 client 所選的公開金鑰，且 `MUST NOT` 包含私鑰（C1、C2）。故簽章須可驗、金鑰為非對稱公開金鑰且私鑰不得嵌入；範例使用 ES256 僅為示例，不表示只能使用該演算法。\n(2) Payload `MUST` 至少包含（C3、C4）：\n- `jti`：DPoP proof JWT 的唯一識別碼；其值 `MUST` 使在同一 context、validity time window 內，同一值再被分配給任何其他 DPoP proof 的機率可忽略（negligible）。原文舉例說明可用至少 96 bits pseudorandom data 的 base64url 或其他適當編碼，或 RFC 4122 的 version 4 UUID；原文用「can be accomplished」，故 96 bits/UUID 是示例而非唯一 MUST。伺服器可用 `jti` 做 replay detection and prevention（§11.1）。\n- `htm`：此 JWT 所附之 HTTP request 的 HTTP method 值（RFC 9110 §9.1）。\n- `htu`：所附 request 的 HTTP target URI（RFC 9110 §7.1），且 **不含 query 與 fragment parts**。\n- `iat`：JWT 的 creation timestamp（RFC 7519 §4.1.6）。\n另外，當 authentication server 或 resource server 在回應提供 `DPoP-Nonce` HTTP header 時，proof `MUST` 另含 `nonce` claim，值為透過該 header 提供的近期 nonce（C5）。\n(3) `ath` 的觸發條件：當 DPoP proof 與 **access token 的呈現在 protected resource access 中一起使用**（§7）時，proof `MUST` 另含 `ath`。`ath` 值 `MUST` 是先取 associated access token 值的 ASCII encoding，計算 SHA-256 雜湊，再以 base64url（RFC 7515 §2）編碼的結果，即 `BASE64URL-ENCODE(SHA256(ASCII(access_token_value)))`（C5）。注意輸入是 access token 值的 ASCII 編碼，且此為受保護資源存取使用 access token 時的條件性必要 claim，不宜誤寫為所有 token 請求一律必備。\n(4) 允許額外參數：DPoP proof `MAY` 包含其他 JOSE Header Parameters 或 claims，只要係由 extension、profile 或 deployment-specific requirements 所定義；額外欄位不是一律禁止（C6）。\n深度閉環【RFC 明文＋實作推論】：風險在於 `alg: none`/對稱 MAC 或嵌入私鑰會破壞簽章證明；`jti` 可重複會弱化 replay 偵測；`htu` 未排除 query/fragment 易造成目標比對偏差；`ath`/`nonce` 缺失會讓 proof 與 token/新鮮性脫鉤。控制與邊界：嚴格驗 `typ`、非對稱 registered `alg`、公開 `jwk`、簽章、必要 claims 與 extension 規則；以原綁定 context 保留 `jti` 作 replay 偵測；`htu` 不含 query/fragment；在受保護資源存取帶正確 `ath`，伺服器曾發 `DPoP-Nonce` 時帶對應 `nonce`。正向測試：ES256 等非對稱簽章、無私鑰 JWK、唯一 jti、method/URI 相符（htu 無 query/fragment）、有效 iat；資源存取另帶正確 ath；收到 nonce 後帶新 nonce。負向/繞過測試：`alg:none`、HMAC 對稱 alg、JWK 含私鑰欄位、缺 typ/錯 typ、jti 重用或碰撞、htu 夾帶 query/fragment 或 htm/htu 不符、受保護資源請求漏帶/錯帶 ath、伺服器發 nonce 卻漏帶或錯帶 nonce，均應拒絕；合法 extension 額外欄位不得僅因陌生就概括拒絕，須依其定義驗證。界限：額外欄位為 `MAY`；ath 與 nonce 均有明文條件；96 bits 等是 `jti` 唯一性實作示例，非可任意升格的通用門檻。",
+  "citations": [
+    {
+      "file": "rfc9449.md",
+      "line_start": 395,
+      "line_end": 405,
+      "section": "RFC 9449 §4.2 DPoP Proof JWT Syntax",
+      "quote": "A DPoP proof is a JWT [RFC7519] that is signed (using JSON Web Signature (JWS) [RFC7515]) with a private key chosen by the client (see below). The JOSE Header of a DPoP JWT MUST contain at least the following parameters: typ: A field with the value dpop+jwt, which explicitly types the DPoP proof JWT as recommended in Section 3.11 of [RFC8725]. alg: An identifier for a JWS asymmetric digital signature algorithm from [IANA.JOSE.ALGS]. It MUST NOT be none or an identifier for a symmetric algorithm (Message Authentication Code (MAC))."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 407,
+      "line_end": 409,
+      "section": "RFC 9449 §4.2 DPoP Proof JWT Syntax",
+      "quote": "jwk: Represents the public key chosen by the client in JSON Web Key (JWK) [RFC7517] format as defined in Section 4.1.3 of [RFC7515]. It MUST NOT contain a private key."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 411,
+      "line_end": 422,
+      "section": "RFC 9449 §4.2 DPoP Proof JWT Syntax",
+      "quote": "The payload of a DPoP proof MUST contain at least the following claims: jti: Unique identifier for the DPoP proof JWT. The value MUST be assigned such that there is a negligible probability that the same value will be assigned to any other DPoP proof used in the same context during the time window of validity. Such uniqueness can be accomplished by encoding (base64url or any other suitable encoding) at least 96 bits of pseudorandom data or by using a version 4 Universally Unique Identifier (UUID) string according to [RFC4122]. The jti can be used by the server for replay detection and prevention; see Section 11.1."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 424,
+      "line_end": 430,
+      "section": "RFC 9449 §4.2 DPoP Proof JWT Syntax",
+      "quote": "htm: The value of the HTTP method (Section 9.1 of [RFC9110]) of the request to which the JWT is attached. htu: The HTTP target URI (Section 7.1 of [RFC9110]) of the request to which the JWT is attached, without query and fragment parts. iat: Creation timestamp of the JWT (Section 4.1.6 of [RFC7519])."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 432,
+      "line_end": 445,
+      "section": "RFC 9449 §4.2 DPoP Proof JWT Syntax",
+      "quote": "When the DPoP proof is used in conjunction with the presentation of an access token in protected resource access (see Section 7), the DPoP proof MUST also contain the following claim: ath: Hash of the access token. The value MUST be the result of a base64url encoding (as defined in Section 2 of [RFC7515]) the SHA-256 [SHS] hash of the ASCII encoding of the associated access token's value. When the authentication server or resource server provides a DPoP- Nonce HTTP header in a response (see Sections 8 and 9), the DPoP proof MUST also contain the following claim: nonce: A recent nonce provided via the DPoP-Nonce HTTP header."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 447,
+      "line_end": 448,
+      "section": "RFC 9449 §4.2 DPoP Proof JWT Syntax",
+      "quote": "A DPoP proof MAY contain other JOSE Header Parameters or claims as defined by extension, profile, or deployment-specific requirements."
+    }
+  ],
+  "uncertainties": []
+}

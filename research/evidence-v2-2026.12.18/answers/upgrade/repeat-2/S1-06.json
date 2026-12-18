@@ -1,0 +1,56 @@
+{
+  "task_id": "S1-06",
+  "answer": "【RFC 6749 §2.3.1 逐項】\n1. **HTTP Basic 的 MAY、編碼與 AS 的 MUST**：持有 client password 的客戶端 **MAY** 依 [RFC2617] 使用 HTTP Basic authentication scheme 向 AS 驗證。做法是先以 `application/x-www-form-urlencoded`（Appendix B）編碼 `client_id`，將編碼後的值作為 username；再以同一演算法編碼 client password，作為 password。對曾獲核發 client password 的客戶端，AS **MUST** 支援以 HTTP Basic 進行驗證。此為客戶端 MAY 選用、但 AS 對已發密碼客戶端 MUST 支援。\n2. **請求主體憑證的 MAY、必要欄位與空密碼例外**：另外，AS **MAY** 支援把 client credentials 放在 request-body，使用 `client_id` 與 `client_secret`。使用此方式時，`client_id` 為 **REQUIRED**（依 §2.2 於註冊程序發給客端之識別碼）；`client_secret` 亦為 **REQUIRED**，但若 client secret 是空字串，客戶端 **MAY** 省略該參數。原文只說 AS MAY 支援 body 驗證，並非 AS MUST 支援；且括號中之空字串例外不可擴張成任意密碼可省略。\n3. **主體憑證的限制、位置與 URI 禁令**：以這兩個參數在 request-body 放入客戶端憑證為 **NOT RECOMMENDED**，且 **SHOULD** 僅限於無法直接使用 HTTP Basic（或其他以密碼為基礎的 HTTP authentication schemes）之客戶端。此二參數**只能**在 request-body 傳送，且 **MUST NOT** 被納入 request URI（不可放在 query；亦不得因日誌／轉址而循 URI 外洩）。\n4. **TLS 要求**：AS 在使用密碼驗證送出／接收請求時，**MUST** 依 §1.6 要求使用 TLS。這是 AS 的 MUST，不是可選建議。\n5. **暴力破解防護**：因這種客戶端驗證方法牽涉密碼，AS **MUST** 保護任何使用它的端點免於暴力破解攻擊；§10.10 並要求 AS **MUST** 防止攻擊者猜出 access tokens、authorization codes、refresh tokens、resource owner passwords 與 client credentials（對產生且非供終端使用者處理之憑證，猜中機率 MUST ≤ 2^-128、SHOULD ≤ 2^-160）。原文未指定應採哪種速率限制、鎖定或門檻數字。\n【相鄰客戶端認證邊界（規範掃描）】\n- `client_id` 不是秘密，且 **MUST NOT** 單獨用於客戶端驗證（§2.2），故只有 `client_id` 不構成有效 client password 驗證。\n- Web application clients **MUST** 確保 client passwords 及其他 client credentials 的保密性；AS 對 native 或 user-agent-based clients **MUST NOT** 為客戶端驗證目的核發 client passwords 或其他 credentials，僅對 native client 在特定裝置上的特定安裝 **MAY** 核發（§10.1）。此界線防止秘密被嵌入公開可分發軟體而使密碼驗證失效。\n【風險、控制與測試（深度閉合）】\n- **理由／風險**：密碼若放進 URI、URL 日誌、瀏覽器歷史或 Referrer 易洩漏；無防猜措施可遭線上爆破；對 public／native/browser 發布共享密碼無法保密；`client_id` 遭誤當認證因子則可冒充。\n- **控制邊界【實作推論】**：有能力者優先 Basic、保留 body 僅供受限舊客戶端；伺服器端拒絕 query 中的 `client_id`／`client_secret`、未 TLS 的密碼驗證，並採速率限制／鎖定／稽核等防爆破（原文明定 MUST 防爆破，但未指定機制與數值）。避免把 Basic 的 form-urlencoded 層再誤當普通明文或二次解碼；日誌遮罩 secret。不得把 NOT RECOMMENDED、SHOULD 限用或「AS MAY 支援 body」寫成無條件 MUST。\n- **正／負測試**：正測：已發密碼客戶端以正確 form-urlencoded 的 Basic 憑證經 TLS 驗證成功；無法用 Basic 的受限客戶端以 body 傳 `client_id`＋`client_secret`；空 secret 可省略 `client_secret`。負測：只送 `client_id` 應拒絕；secret 錯誤／重複參數／同時使用 header 與 body 多種機制應拒絕；URI query 帶 secret、非 TLS、未知客戶端、反覆猜測密碼須被阻擋或回錯誤；對 native／browser 客戶端核發用於驗證之共用密碼應判政策違規。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 840,
+      "line_end": 850,
+      "section": "2.2 Client Identifier",
+      "quote": "The authorization server issues the registered client a client identifier -- a unique string representing the registration information provided by the client. The client identifier is not a secret; it is exposed to the resource owner and MUST NOT be used alone for client authentication. The client identifier is unique to the authorization server. The client identifier string size is left undefined by this specification. The client should avoid making assumptions about the identifier size. The authorization server SHOULD document the size of any identifier it issues."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 884,
+      "line_end": 892,
+      "section": "2.3.1 Client Password",
+      "quote": "Clients in possession of a client password MAY use the HTTP Basic authentication scheme as defined in [RFC2617] to authenticate with the authorization server. The client identifier is encoded using the \"application/x-www-form-urlencoded\" encoding algorithm per Appendix B, and the encoded value is used as the username; the client password is encoded using the same algorithm and used as the password. The authorization server MUST support the HTTP Basic authentication scheme for authenticating clients that were issued a client password."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 898,
+      "line_end": 908,
+      "section": "2.3.1 Client Password",
+      "quote": "Alternatively, the authorization server MAY support including the client credentials in the request-body using the following parameters: client_id REQUIRED. The client identifier issued to the client during the registration process described by Section 2.2. client_secret REQUIRED. The client secret. The client MAY omit the parameter if the client secret is an empty string."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 919,
+      "line_end": 924,
+      "section": "2.3.1 Client Password",
+      "quote": "Including the client credentials in the request-body using the two parameters is NOT RECOMMENDED and SHOULD be limited to clients unable to directly utilize the HTTP Basic authentication scheme (or other password-based HTTP authentication schemes). The parameters can only be transmitted in the request-body and MUST NOT be included in the request URI."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 937,
+      "line_end": 942,
+      "section": "2.3.1 Client Password",
+      "quote": "The authorization server MUST require the use of TLS as described in Section 1.6 when sending requests using password authentication. Since this client authentication method involves a password, the authorization server MUST protect any endpoint utilizing it against brute force attacks."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3010,
+      "line_end": 3033,
+      "section": "10.1 Client Authentication",
+      "quote": "The authorization server establishes client credentials with web application clients for the purpose of client authentication. The authorization server is encouraged to consider stronger client authentication means than a client password. Web application clients MUST ensure confidentiality of client passwords and other client credentials. Hardt Standards Track [Page 53] RFC 6749 OAuth 2.0 October 2012 The authorization server MUST NOT issue client passwords or other client credentials to native application or user-agent-based application clients for the purpose of client authentication. The authorization server MAY issue a client password or other credentials for a specific installation of a native application client on a specific device."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3277,
+      "line_end": 3286,
+      "section": "10.10 Credentials-Guessing Attacks",
+      "quote": "The authorization server MUST prevent attackers from guessing access tokens, authorization codes, refresh tokens, resource owner passwords, and client credentials. The probability of an attacker guessing generated tokens (and other credentials not intended for handling by end-users) MUST be less than or equal to 2^(-128) and SHOULD be less than or equal to 2^(-160). The authorization server MUST utilize other means to protect credentials intended for end-user usage."
+    }
+  ],
+  "uncertainties": []
+}

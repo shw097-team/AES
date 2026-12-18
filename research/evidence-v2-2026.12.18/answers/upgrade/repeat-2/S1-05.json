@@ -1,0 +1,42 @@
+{
+  "task_id": "S1-05",
+  "answer": "【RFC 6749 §3.3 逐項】\n1. **表示、大小寫、順序與多個 scope-token**：授權端點與權杖端點以 `scope` 請求參數讓客戶端指定存取範圍；AS 再以 `scope` 回應參數告知實際簽發之存取權杖範圍。值由空格分隔的**大小寫敏感**字串構成，各字串由 AS 定義。若含多個空格分隔字串，其**順序不影響意義**，且每個字串是對所請求 scope **新增**一個存取範圍（不是覆蓋或取交集）。因此 `read write` 與 `write read` 等價，但 `Read` 與 `read` 是不同 token。\n2. **ABNF 語法**：原文為 `scope = scope-token *( SP scope-token )`；`scope-token = 1*( %x21 / %x23-5B / %x5D-7E )`。即 scope-token 至少一字元，可含 `!`（%x21）、`#`–`[`（%x23-5B）與 `]`–`~`（%x5D-7E），以 SP（%x20）分隔；排除雙引號、反斜線、空白及其他控制／非 ASCII 字元。\n3. **AS 忽略請求 scope 與差異告知**：AS **MAY** 依其政策或資源所有者指示，完全或部分忽略客戶端請求的 scope。惟若簽發的 access token scope 與客戶端請求不同，AS **MUST** 在回應包含 `scope` 參數，告知客戶端實際核准的範圍。此 MUST 觸發於「不同」，不是要求 AS 必須接受或必須縮減請求。\n4. **客戶端省略 scope**：客戶端未送 `scope` 時，AS **MUST** 二選一：以預先定義的 default value 處理請求，或使請求失敗並指出 invalid scope（此處對應 `invalid_scope`：請求 scope 無效、未知或格式錯誤）。AS **SHOULD** 文件化其 scope 要求及（如有定義的）預設值。此為 SHOULD，非 MUST；且原文未要求一律給預設值或一律拒絕。\n5. **最小權限之相鄰規範（§10.3）**：客戶端 **SHOULD** 請求達成目的所需的最小 scope；AS 選擇如何滿足請求 scope 時 **SHOULD** 考慮客戶端識別，並 **MAY** 簽發比請求更少權限的存取權杖。這補足 §3.3 的忽略／差異告知規則，但未把最小化提升為無條件 MUST。\n【風險、控制與測試（深度閉合）】\n- **理由／風險**：過寬 scope 會擴大權杖遭竊或濫用時的權限；若 AS 暗中縮減或改寫 scope 卻未回報，客戶端會誤以為有未取得之權限；語法／大小寫混淆則可能造成權限判定不一致。\n- **控制與邊界【實作推論】**：客戶端以實際所需功能推導最小 scope；AS 依政策、資源所有者指示與客戶端識別核准，保留「MAY 少發」彈性。AS 以大小寫敏感方式解析、拒絕非法字元與未知 scope，內部維護規範化權限集合及排序無關比較，但回傳實際授予範圍；未送 scope 時必須明確實作「文件化預設」或「拒絕 invalid scope」之一，不應默默擴張。勿把 SHOULD 最小化寫成硬性上限，亦未規定通用預設值。\n- **正／負測試**：正測：`scope=read write` 與重排順序等價；AS 僅核准 `read` 時回應必含 `scope=read`；省略 scope 且符合文件化預設可成功，或依政策回 invalid scope。負測：大小寫不同（`Read`／`read`）不得誤認同；含未編碼空格外之非法字元、雙引號、反斜線、控制字元或未知 scope 須拒絕；AS 縮減或調整 scope 而未回 `scope` 應判不合規；客戶端要求超出資源所有者授權範圍時不得簽發超出權限。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 1272,
+      "line_end": 1284,
+      "section": "3.3 Access Token Scope",
+      "quote": "The authorization and token endpoints allow the client to specify the scope of the access request using the \"scope\" request parameter. In turn, the authorization server uses the \"scope\" response parameter to inform the client of the scope of the access token issued. The value of the scope parameter is expressed as a list of space- delimited, case-sensitive strings. The strings are defined by the authorization server. If the value contains multiple space-delimited strings, their order does not matter, and each string adds an additional access range to the requested scope. scope = scope-token *( SP scope-token ) scope-token = 1*( %x21 / %x23-5B / %x5D-7E )"
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1286,
+      "line_end": 1291,
+      "section": "3.3 Access Token Scope",
+      "quote": "The authorization server MAY fully or partially ignore the scope requested by the client, based on the authorization server policy or the resource owner's instructions. If the issued access token scope is different from the one requested by the client, the authorization server MUST include the \"scope\" response parameter to inform the client of the actual scope granted."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1293,
+      "line_end": 1297,
+      "section": "3.3 Access Token Scope",
+      "quote": "If the client omits the scope parameter when requesting authorization, the authorization server MUST either process the request using a pre-defined default value or fail the request indicating an invalid scope. The authorization server SHOULD document its scope requirements and default value (if defined)."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1558,
+      "line_end": 1559,
+      "section": "4.1.2.1 Error Response / invalid_scope",
+      "quote": "invalid_scope The requested scope is invalid, unknown, or malformed."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3098,
+      "line_end": 3105,
+      "section": "10.3 Access Tokens",
+      "quote": "The authorization server MUST ensure that access tokens cannot be generated, modified, or guessed to produce valid access tokens by unauthorized parties. The client SHOULD request access tokens with the minimal scope necessary. The authorization server SHOULD take the client identity into account when choosing how to honor the requested scope and MAY issue an access token with less rights than requested."
+    }
+  ],
+  "uncertainties": []
+}

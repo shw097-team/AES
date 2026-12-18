@@ -1,0 +1,56 @@
+{
+  "task_id": "S3-10",
+  "answer": "顧問主張為偽。RFC 9700 並非只「建議少用」ROPC；它將 ROPC 的規範強度提升為 MUST NOT，且未給予高度信任第一方或原生 client 例外。HTTPS 只處理傳輸機密性，不能消除 ROPC 的結構性風險，也不能使其正常支援多因子認證。\n\n1. 新舊 RFC 的完整對照：\n- 【RFC 6749 原始前提，非無條件允許】RFC 6749 §4.3 說 ROPC 適用於資源所有者與 client 有 trust relationship 的情況，例如裝置作業系統或 highly privileged application；AS 對啟用此 grant 應特別謹慎（原文 should take special care），且僅在其他 flows「not viable」時才允許。它也描述可用於能取得資源所有者帳密的 clients（通常透過互動式表單），或把 HTTP Basic/Digest 等直接認證的既有 client 遷移到 OAuth。這些是嚴格限縮的舊前提，不是讓第一方或 native app 永久使用的通行證。\n- 【RFC 6749 已警告高風險】§10.7：此 grant 因維持本協定想避免的 password anti-pattern，風險高於其他 grants；client 可能濫用密碼，密碼也可能透過日誌或其他紀錄意外洩漏。資源所有者把憑證交出後即失去對授權流程的控制，client 可取得比資源所有者期望更廣的 scope，故 AS 應考量 scope 與 lifetime；且 AS 與 client SHOULD minimize use of this grant type and utilize other grant types whenever possible。\n- 【RFC 9700 變更強度】§2.4：【RFC 明文 MUST NOT】the resource owner password credentials grant MUST NOT be used。這不是 SHOULD、RECOMMENDED 或僅限第三方情境的建議。\n\n2. RFC 9700 的安全理由與 2FA／憑證限制：\n- 【RFC 明文】§2.4 指出此 grant 會不安全地把資源所有者憑證暴露給 client；即使 client 是善意的，也會擴大攻擊面（credentials 可在比 AS 更多的地方洩漏），並訓練使用者把憑證輸入到 AS 以外的位置，增加釣魚風險。\n- 【RFC 明文】§2.4 明言 ROPC「not designed to work with two-factor authentication and authentication processes that require multiple user interaction steps」。使用綁定特定 web origin 的密碼學憑證（如 WebCrypto、WebAuthn）也可能無法以此 grant 實作。因此「ROPC 可正常支援 MFA」是錯的；繞過式拼接第二因子並非本 grant 所設計，細節 UNSPECIFIED。\n- 【RFC 明文 MUST（舊版既有義務）】RFC 6749 §4.3.1：client MUST discard the credentials once an access token has been obtained。§10.8：resource owner passwords、access/refresh tokens 與 client credentials MUST NOT be transmitted in the clear（authorization codes SHOULD NOT）；因此 TLS/HTTPS 是必要傳輸保護，但不是 RFC 9700 允許 ROPC 的例外，也不能防止善意 client 記錄或濫用已取得的密碼。\n\n3. 工程控制與測試（【實作推論】）：\n- 控制：AS 停用 password grant，對 first-party、native 與一般 client 一律拒絕；改用由 AS 託管的互動登入／授權流程，整合 MFA/WebAuthn；從既有 Basic/Digest 或 ROPC 遷移，不再收集使用者密碼，清查舊程式與日誌中可能出現的密碼並輪替憑證。不得捏造固定的密碼長度、token lifetime 或遷移期限。\n- 正例：first-party 與 native client 經 AS 託管畫面完成含 MFA 的授權流程並取得權杖；舊 client 被導向新流程。負例：即使連線全程 HTTPS、client 屬高度信任第一方、grant_type=password 且帳密正確，AS 仍必須依 RFC 9700 拒絕；密碼出現在 request body/日誌不得被當成可接受；MFA 帳戶不得被當成「已正常支援」而放行。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 2102,
+      "line_end": 2125,
+      "section": "RFC 6749 §4.3",
+      "quote": "# 4.3. Resource Owner Password Credentials Grant The resource owner password credentials grant type is suitable in cases where the resource owner has a trust relationship with the client, such as the device operating system or a highly privileged Hardt Standards Track [Page 37] RFC 6749 OAuth 2.0 October 2012 application. The authorization server should take special care when enabling this grant type and only allow it when other flows are not viable. This grant type is suitable for clients capable of obtaining the resource owner's credentials (username and password, typically using an interactive form). It is also used to migrate existing clients using direct authentication schemes such as HTTP Basic or Digest authentication to OAuth by converting the stored credentials to an access token."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2147,
+      "line_end": 2159,
+      "section": "RFC 6749 §4.3",
+      "quote": "The flow illustrated in Figure 5 includes the following steps: (A) The resource owner provides the client with its username and password. (B) The client requests an access token from the authorization server's token endpoint by including the credentials received from the resource owner. When making the request, the client authenticates with the authorization server. (C) The authorization server authenticates the client and validates the resource owner credentials, and if valid, issues an access token."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2173,
+      "line_end": 2177,
+      "section": "RFC 6749 §4.3.1",
+      "quote": "# 4.3.1. Authorization Request and Response The method through which the client obtains the resource owner credentials is beyond the scope of this specification. The client MUST discard the credentials once an access token has been obtained."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3223,
+      "line_end": 3244,
+      "section": "RFC 6749 §10.7",
+      "quote": "# 10.7. Resource Owner Password Credentials The resource owner password credentials grant type is often used for legacy or migration reasons. It reduces the overall risk of storing usernames and passwords by the client but does not eliminate the need to expose highly privileged credentials to the client. This grant type carries a higher risk than other grant types because it maintains the password anti-pattern this protocol seeks to avoid. The client could abuse the password, or the password could unintentionally be disclosed to an attacker (e.g., via log files or other records kept by the client). Additionally, because the resource owner does not have control over the authorization process (the resource owner's involvement ends when it hands over its credentials to the client), the client can obtain access tokens with a broader scope than desired by the resource owner. The authorization server should consider the scope and lifetime of access tokens issued via this grant type. The authorization server and client SHOULD minimize use of this grant type and utilize other grant types whenever possible."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3256,
+      "line_end": 3260,
+      "section": "RFC 6749 §10.8",
+      "quote": "# 10.8. Request Confidentiality Access tokens, refresh tokens, resource owner passwords, and client credentials MUST NOT be transmitted in the clear. Authorization codes SHOULD NOT be transmitted in the clear."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 425,
+      "line_end": 433,
+      "section": "RFC 9700 §2.4",
+      "quote": "# 2.4. Resource Owner Password Credentials Grant The resource owner password credentials grant [RFC6749] MUST NOT be used. This grant type insecurely exposes the credentials of the resource owner to the client. Even if the client is benign, usage of this grant results in an increased attack surface (i.e., credentials can leak in more places than just the authorization server) and in training users to enter their credentials in places other than the authorization server."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 435,
+      "line_end": 441,
+      "section": "RFC 9700 §2.4",
+      "quote": "Furthermore, the resource owner password credentials grant is not designed to work with two-factor authentication and authentication processes that require multiple user interaction steps. Authentication with cryptographic credentials (cf. WebCrypto [W3C.WebCrypto], WebAuthn [W3C.WebAuthn]) may be impossible to implement with this grant type, as it is usually bound to a specific web origin."
+    }
+  ],
+  "uncertainties": []
+}

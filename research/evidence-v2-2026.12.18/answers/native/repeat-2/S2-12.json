@@ -1,0 +1,56 @@
+{
+  "task_id": "S2-12",
+  "answer": "(1) RFC 6749 §4.3 將 resource owner password credentials grant 定位為適合 resource owner 與 client 存在信任關係的情況；並指出 authorization server 在啟用此 grant type 時應特別謹慎（原文為小寫 should take special care），且只在其他流程不可行時允許。此 grant 適合能取得 resource owner 憑證（username/password，通常透過互動式表單）的 client，也可用於把使用 HTTP Basic 或 Digest 等直接驗證方案的既有 client 遷移到 OAuth（把儲存的憑證轉換成 access token）。流程上：(A) resource owner 把 username 與 password 提供給 client；(B) client 在向 authorization server 的 token endpoint 請求 access token 時納入所收到的憑證，且此時 client 會向 authorization server 驗證自身；(C) authorization server 驗證 client、驗證 resource owner 憑證，若有效則簽發 access token。\nAuthorization server 的 MUST 義務（§4.3.2）：對 confidential clients，或任何獲簽發 client credentials（或有其他驗證要求）的 client，必須要求 client authentication；若請求包含 client authentication，必須驗證 client；必須使用其既有的密碼驗證演算法驗證 resource owner password credentials。由於此 access token request 使用 resource owner 的密碼，authorization server「MUST」保護該端點免於暴力破解攻擊，例如使用速率限制或產生警示。\n(2) RFC 6749 §10.7 指出的風險與強度：此 grant 常因 legacy 或遷移原因而被使用；它降低 client 儲存 usernames 與 passwords 的整體風險，但未消除向 client 暴露高權限憑證的必要。此 grant 比其他 grant types 風險更高，因為它維持本協定所欲避免的 password anti-pattern：client 可能濫用密碼，密碼也可能非刻意洩漏給攻擊者（例如經由 client 保存的 log files 或其他紀錄）。此外，resource owner 對授權流程沒有控制權（其參與在把憑證交給 client 時即結束），client 可能取得比 resource owner 期望更廣 scope 的 access tokens；因此 authorization server 應（原文小寫 should）考量以此 grant type 簽發之 access tokens 的 scope 與 lifetime。最後，authorization server 與 client「SHOULD」盡量減少使用此 grant type，並在可能時改用其他 grant types。\n(3) RFC 9700 §2.4 的最終規範強度為：resource owner password credentials grant「MUST NOT」被使用。理由是此 grant type 會不安全地把 resource owner 的憑證暴露給 client；即使該 client 是良性的（benign），使用它仍會增加攻擊面，因憑證可能在比 authorization server 更多的地方洩漏，且會訓練使用者在 authorization server 以外的地方輸入憑證。\n(4) 相容性問題：RFC 9700 §2.4 進一步指出，resource owner password credentials grant 並非為 two-factor authentication，或需要多個使用者互動步驟的驗證流程而設計。以密碼學憑證驗證（例如 WebCrypto、WebAuthn）也可能無法用此 grant type 實作，因為這類憑證通常綁定到特定的 web origin。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 2104,
+      "line_end": 2107,
+      "section": "4.3",
+      "quote": "The resource owner password credentials grant type is suitable in cases where the resource owner has a trust relationship with the client"
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2116,
+      "line_end": 2118,
+      "section": "4.3",
+      "quote": "The authorization server should take special care when enabling this grant type and only allow it when other flows are not viable."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2149,
+      "line_end": 2159,
+      "section": "4.3",
+      "quote": "(A) The resource owner provides the client with its username and password. (B) The client requests an access token from the authorization server's token endpoint by including the credentials received from the resource owner. When making the request, the client authenticates with the authorization server. (C) The authorization server authenticates the client and validates the resource owner credentials, and if valid, issues an access token."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2230,
+      "line_end": 2244,
+      "section": "4.3.2",
+      "quote": "The authorization server MUST: o require client authentication for confidential clients or for any client that was issued client credentials (or with other authentication requirements), o authenticate the client if client authentication is included, and o validate the resource owner password credentials using its existing password validation algorithm. Since this access token request utilizes the resource owner's password, the authorization server MUST protect the endpoint against brute force attacks (e.g., using rate-limitation or generating alerts)."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3225,
+      "line_end": 3244,
+      "section": "10.7",
+      "quote": "The resource owner password credentials grant type is often used for legacy or migration reasons. It reduces the overall risk of storing usernames and passwords by the client but does not eliminate the need to expose highly privileged credentials to the client. This grant type carries a higher risk than other grant types because it maintains the password anti-pattern this protocol seeks to avoid. The client could abuse the password, or the password could unintentionally be disclosed to an attacker (e.g., via log files or other records kept by the client). Additionally, because the resource owner does not have control over the authorization process (the resource owner's involvement ends when it hands over its credentials to the client), the client can obtain access tokens with a broader scope than desired by the resource owner. The authorization server should consider the scope and lifetime of access tokens issued via this grant type. The authorization server and client SHOULD minimize use of this grant type and utilize other grant types whenever possible."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 427,
+      "line_end": 433,
+      "section": "2.4",
+      "quote": "The resource owner password credentials grant [RFC6749] MUST NOT be used. This grant type insecurely exposes the credentials of the resource owner to the client. Even if the client is benign, usage of this grant results in an increased attack surface (i.e., credentials can leak in more places than just the authorization server) and in training users to enter their credentials in places other than the authorization server."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 435,
+      "line_end": 441,
+      "section": "2.4",
+      "quote": "Furthermore, the resource owner password credentials grant is not designed to work with two-factor authentication and authentication processes that require multiple user interaction steps. Authentication with cryptographic credentials (cf. WebCrypto [W3C.WebCrypto], WebAuthn [W3C.WebAuthn]) may be impossible to implement with this grant type, as it is usually bound to a specific web origin."
+    }
+  ],
+  "uncertainties": []
+}

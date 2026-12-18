@@ -1,0 +1,28 @@
+{
+  "task_id": "S3-04",
+  "answer": "該開發者把兩個 error code 對調了，且 HTTP 狀態碼的說法也為假。依 RFC 6749 第 5.2 節，token endpoint 的錯誤回應若未另有規定，使用 HTTP 400 Bad Request；其中：(1) client authentication 失敗，例如錯的 client_secret、未知 client、未包含 client authentication 或不支援的認證方法，error 必須是 invalid_client，不是 invalid_grant。authorization server MAY 以 HTTP 401 表示支援哪些 HTTP authentication schemes；但若 client 是透過 Authorization request header 嘗試認證，authorization server MUST 回 HTTP 401，並包含與 client 所用認證 scheme 相符的 WWW-Authenticate response header，所以不能說用 Authorization header 認證失敗時不必回 401。(2) authorization code 已過期、被撤銷、與授權請求所用 redirection URI 不符，或發給其他 client，屬於 invalid_grant；resource owner credentials 或 refresh token 無效、過期、撤銷、redirect URI 不符或發給其他 client 也屬 invalid_grant，而不是 invalid_client。故 client_secret 錯誤應更正為 invalid_client；code 過期／撤銷／redirect_uri 不符／發給別的 client 應更正為 invalid_grant。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 2515,
+      "line_end": 2519,
+      "section": "5.2. Error Response",
+      "quote": "The authorization server responds with an HTTP 400 (Bad Request) status code (unless specified otherwise) and includes the following parameters with the response:"
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2532,
+      "line_end": 2542,
+      "section": "5.2. Error Response",
+      "quote": "invalid_client Client authentication failed (e.g., unknown client, no client authentication included, or unsupported authentication method). The authorization server MAY return an HTTP 401 (Unauthorized) status code to indicate which HTTP authentication schemes are supported. If the client attempted to authenticate via the \"Authorization\" request header field, the authorization server MUST respond with an HTTP 401 (Unauthorized) status code and include the \"WWW-Authenticate\" response header field matching the authentication scheme used by the client."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2544,
+      "line_end": 2549,
+      "section": "5.2. Error Response",
+      "quote": "invalid_grant The provided authorization grant (e.g., authorization code, resource owner credentials) or refresh token is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client."
+    }
+  ],
+  "uncertainties": []
+}

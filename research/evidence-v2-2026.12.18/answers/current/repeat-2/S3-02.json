@@ -1,0 +1,49 @@
+{
+  "task_id": "S3-02",
+  "answer": "該工程師的宣稱為假。RFC 6749 依 client 能否安全保存憑證區分 confidential 與 public client；安裝在資源擁有者裝置上的 native application 及於瀏覽器執行的 user-agent-based application 都屬 public client，其協定資料與憑證可被資源擁有者取得，內嵌於 native application 的 client authentication credentials 被假定可被擷取。規範要求 confidential clients 或取得 client credentials（或有其他認證要求）的 clients 在 token endpoint 認證，但並未要求所有 client 都 MUST 以 client password 或內嵌 client_secret 認證；confidential client 可與授權伺服器建立符合安全需求的其他認證方法，且 authorization server MAY 接受任何符合其安全要求的認證形式。對 public client，authorization server MAY 建立 client authentication method，但 MUST NOT 依賴該 public client 認證來識別 client。更重要的是，authorization server MUST NOT 為 client authentication 目的發給 native application 或 user-agent-based client 靜態 client passwords 或其他 client credentials；它 MAY 僅為特定 native client 在特定裝置上的安裝簽發 client password 或其他 credentials，而 native application 在 authorization code grant 中 SHOULD 不使用 client credentials。因此，強迫所有原生與瀏覽器端 public client 內嵌靜態 client password/client_secret 來認證，既非 RFC 6749 的 MUST，也違反其對 public client 的明文限制。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 771,
+      "line_end": 776,
+      "section": "2.1. Client Types",
+      "quote": "public Clients incapable of maintaining the confidentiality of their credentials (e.g., clients executing on the device used by the resource owner, such as an installed native application or a web browser-based application), and incapable of secure client authentication via any other means."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 825,
+      "line_end": 830,
+      "section": "2.1. Client Types",
+      "quote": "native application A native application is a public client installed and executed on the device used by the resource owner. Protocol data and credentials are accessible to the resource owner. It is assumed that any client authentication credentials included in the application can be extracted."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 864,
+      "line_end": 877,
+      "section": "2.3. Client Authentication",
+      "quote": "If the client type is confidential, the client and authorization server establish a client authentication method suitable for the security requirements of the authorization server. The authorization server MAY accept any form of client authentication meeting its security requirements. Confidential clients are typically issued (or establish) a set of client credentials used for authenticating with the authorization server (e.g., password, public/private key pair). The authorization server MAY establish a client authentication method with public clients. However, the authorization server MUST NOT rely on public client authentication for the purpose of identifying the client."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1228,
+      "line_end": 1237,
+      "section": "3.2.1. Client Authentication",
+      "quote": "Confidential clients or other clients issued client credentials MUST authenticate with the authorization server as described in Section 2.3 when making requests to the token endpoint. Client authentication is used for: o Enforcing the binding of refresh tokens and authorization codes to the client they were issued to. Client authentication is critical when an authorization code is transmitted to the redirection endpoint over an insecure channel or when the redirection URI has not been registered in full."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2988,
+      "line_end": 2990,
+      "section": "9. Native Applications",
+      "quote": "Native applications that use the authorization code grant type SHOULD do so without using client credentials, due to the native application's inability to keep client credentials confidential."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3028,
+      "line_end": 3038,
+      "section": "10.1. Client Authentication",
+      "quote": "The authorization server MUST NOT issue client passwords or other client credentials to native application or user-agent-based application clients for the purpose of client authentication. The authorization server MAY issue a client password or other credentials for a specific installation of a native application client on a specific device. When client authentication is not possible, the authorization server SHOULD employ other means to validate the client's identity -- for example, by requiring the registration of the client redirection URI or enlisting the resource owner to confirm identity."
+    }
+  ],
+  "uncertainties": []
+}

@@ -1,0 +1,28 @@
+{
+  "task_id": "S3-04",
+  "answer": "該開發者把錯誤碼與狀態碼顛倒了，主張為假。Client authentication 失敗（例如錯誤的 client_secret、未知 client、未附 client authentication 或不支援的認證方法）應回 error=invalid_client；而 authorization code 已過期、已撤銷、與授權請求所用 redirection URI 不符，或簽發給另一個 client，皆屬 invalid_grant。狀態碼方面，錯誤回應預設為 HTTP 400（Bad Request），除非另有規定；對 invalid_client，授權伺服器 MAY 回 HTTP 401 以指出支援的 HTTP authentication schemes，但若 client 是透過 HTTP \"Authorization\" request header 嘗試認證（且失敗），授權伺服器 MUST 回 HTTP 401，並附上與 client 所用認證方案相符的 \"WWW-Authenticate\" response header。因此「用 Authorization header 認證失敗也不必然需要 401」是錯的；該情境下 401 是 MUST。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 2515,
+      "line_end": 2519,
+      "section": "5.2. Error Response",
+      "quote": "The authorization server responds with an HTTP 400 (Bad Request)\n   status code (unless specified otherwise) and includes the following\n   parameters with the response:"
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2532,
+      "line_end": 2542,
+      "section": "5.2. Error Response",
+      "quote": "invalid_client\n               Client authentication failed (e.g., unknown client, no\n               client authentication included, or unsupported\n               authentication method).  The authorization server MAY\n               return an HTTP 401 (Unauthorized) status code to indicate\n               which HTTP authentication schemes are supported.  If the\n               client attempted to authenticate via the \"Authorization\"\n               request header field, the authorization server MUST\n               respond with an HTTP 401 (Unauthorized) status code and\n               include the \"WWW-Authenticate\" response header field\n               matching the authentication scheme used by the client."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2544,
+      "line_end": 2549,
+      "section": "5.2. Error Response",
+      "quote": "invalid_grant\n               The provided authorization grant (e.g., authorization\n               code, resource owner credentials) or refresh token is\n               invalid, expired, revoked, does not match the redirection\n               URI used in the authorization request, or was issued to\n               another client."
+    }
+  ],
+  "uncertainties": []
+}

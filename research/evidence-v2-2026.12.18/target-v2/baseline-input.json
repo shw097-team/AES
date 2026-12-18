@@ -1,0 +1,267 @@
+{
+  "schema_version": 1,
+  "kind": "CKRSResearchEvalBaselineInput",
+  "mission_id": "CKRS-RESEARCH-CAPABILITY-FORMAL-2026.12.17",
+  "captured_at": "2026-12-18T04:47:46+00:00",
+  "evidence_level": "FORMAL",
+  "task_suite": {
+    "id": "CKRS-RESEARCH-CAPABILITY-48-2026.12.17",
+    "task_count": 48,
+    "benchmarks": [
+      "CKRSResearchCapability48"
+    ],
+    "repeats": {
+      "formal": 2
+    },
+    "strata": [
+      "S1",
+      "S2",
+      "S3",
+      "S4"
+    ],
+    "description": "Frozen 48-task suite; v2 common 3-judge protocol; 3 arms; 2 repeats; dev split pre-registered separately."
+  },
+  "sources": [
+    {
+      "id": "SUITE",
+      "path": "sources/suite.json",
+      "sha256": "c9a3a765e832a2c922ba44bdd2e63487c687f55dab4a9ac9845a854538b034a1",
+      "bytes": 312941,
+      "benchmark": "CKRSResearchCapability48",
+      "role": "frozen_suite"
+    },
+    {
+      "id": "BASELINE-ARMS",
+      "path": "sources/baseline-arms.json",
+      "sha256": "323ef0f684220a07882ff4a3ed68f3568a1d6cf37613bb4042310bee81c02f8d",
+      "bytes": 2040,
+      "benchmark": "CKRSResearchCapability48",
+      "role": "pre_upgrade_native_current_metrics"
+    },
+    {
+      "id": "EVAL-METHOD",
+      "path": "sources/eval-method.json",
+      "sha256": "5456fd77a6405752e6493ff6701c7875d39a7aada6c67f2feedfca624ecc0e61",
+      "bytes": 1995,
+      "benchmark": "CKRSResearchCapability48",
+      "role": "evaluation_method_and_calibration"
+    }
+  ],
+  "arms": [
+    {
+      "arm_id": "NATIVE-48",
+      "role": "native",
+      "version": "Codex native file tools (fresh-context batch, 2026-12-17)",
+      "toolchain": [
+        "native-codex"
+      ],
+      "budget_mode": "standard"
+    },
+    {
+      "arm_id": "CURRENT-022",
+      "role": "current",
+      "version": "CKRS v0.2.2 + QMD 2.9.0",
+      "toolchain": [
+        "ckrs@4199fbfa08798239558e86c3fbb408e0edd76b64",
+        "qmd-2.9.0"
+      ],
+      "budget_mode": "standard"
+    }
+  ],
+  "observations": [
+    {
+      "arm_id": "NATIVE-48",
+      "source_id": "BASELINE-ARMS",
+      "metric": "correctness",
+      "value": 0.9499999999999998,
+      "max": 1.0,
+      "note": "native 48-task x 2-repeat aggregate, v2 3-judge median/majority consensus"
+    },
+    {
+      "arm_id": "NATIVE-48",
+      "source_id": "BASELINE-ARMS",
+      "metric": "traceability",
+      "value": 0.9604166666666666,
+      "max": 1.0,
+      "note": "native 48-task x 2-repeat aggregate, v2 3-judge median/majority consensus"
+    },
+    {
+      "arm_id": "NATIVE-48",
+      "source_id": "BASELINE-ARMS",
+      "metric": "breadth",
+      "value": 0.9520833333333333,
+      "max": 1.0,
+      "note": "native 48-task x 2-repeat aggregate, v2 3-judge median/majority consensus"
+    },
+    {
+      "arm_id": "NATIVE-48",
+      "source_id": "BASELINE-ARMS",
+      "metric": "depth",
+      "value": 0.9450231481481483,
+      "max": 1.0,
+      "note": "native 48-task x 2-repeat aggregate, v2 3-judge median/majority consensus"
+    },
+    {
+      "arm_id": "NATIVE-48",
+      "source_id": "BASELINE-ARMS",
+      "metric": "overall_coverage",
+      "value": 0.9484576091196318,
+      "max": 1.0,
+      "note": "native 48-task x 2-repeat aggregate, v2 3-judge median/majority consensus"
+    },
+    {
+      "arm_id": "NATIVE-48",
+      "source_id": "BASELINE-ARMS",
+      "metric": "usability",
+      "value": 0.9208333333333335,
+      "max": 1.0,
+      "note": "native 48-task x 2-repeat aggregate, v2 3-judge median/majority consensus"
+    },
+    {
+      "arm_id": "CURRENT-022",
+      "source_id": "BASELINE-ARMS",
+      "metric": "correctness",
+      "value": 0.9555555555555556,
+      "max": 1.0,
+      "note": "current 48-task x 2-repeat aggregate, v2 3-judge median/majority consensus"
+    },
+    {
+      "arm_id": "CURRENT-022",
+      "source_id": "BASELINE-ARMS",
+      "metric": "traceability",
+      "value": 0.9715277777777778,
+      "max": 1.0,
+      "note": "current 48-task x 2-repeat aggregate, v2 3-judge median/majority consensus"
+    },
+    {
+      "arm_id": "CURRENT-022",
+      "source_id": "BASELINE-ARMS",
+      "metric": "breadth",
+      "value": 0.9555555555555556,
+      "max": 1.0,
+      "note": "current 48-task x 2-repeat aggregate, v2 3-judge median/majority consensus"
+    },
+    {
+      "arm_id": "CURRENT-022",
+      "source_id": "BASELINE-ARMS",
+      "metric": "depth",
+      "value": 0.9506944444444446,
+      "max": 1.0,
+      "note": "current 48-task x 2-repeat aggregate, v2 3-judge median/majority consensus"
+    },
+    {
+      "arm_id": "CURRENT-022",
+      "source_id": "BASELINE-ARMS",
+      "metric": "overall_coverage",
+      "value": 0.9530830814050876,
+      "max": 1.0,
+      "note": "current 48-task x 2-repeat aggregate, v2 3-judge median/majority consensus"
+    },
+    {
+      "arm_id": "CURRENT-022",
+      "source_id": "BASELINE-ARMS",
+      "metric": "usability",
+      "value": 0.9312500000000002,
+      "max": 1.0,
+      "note": "current 48-task x 2-repeat aggregate, v2 3-judge median/majority consensus"
+    }
+  ],
+  "cost_observations": [
+    {
+      "arm_id": "NATIVE-48",
+      "source_id": "BASELINE-ARMS",
+      "metric": "tokens",
+      "value": 605297.125,
+      "unit": "tokens",
+      "ratio_to_native": 1.0,
+      "note": "Host rollout token increment allocated per task within stratum batch; traceable boundaries."
+    },
+    {
+      "arm_id": "NATIVE-48",
+      "source_id": "BASELINE-ARMS",
+      "metric": "wall_seconds",
+      "value": 64.85752083333335,
+      "unit": "s",
+      "ratio_to_native": 1.0,
+      "note": "Host rollout answer mtime segment."
+    },
+    {
+      "arm_id": "CURRENT-022",
+      "source_id": "BASELINE-ARMS",
+      "metric": "tokens",
+      "value": 622549.0416666666,
+      "unit": "tokens",
+      "ratio_to_native": null,
+      "note": "Host rollout token increment allocated per task within stratum batch; traceable boundaries."
+    },
+    {
+      "arm_id": "CURRENT-022",
+      "source_id": "BASELINE-ARMS",
+      "metric": "wall_seconds",
+      "value": 81.27776041666667,
+      "unit": "s",
+      "ratio_to_native": null,
+      "note": "Host rollout answer mtime segment."
+    }
+  ],
+  "thresholds": {
+    "min_tasks": 48,
+    "min_repeats": 2,
+    "required_strata": [
+      "S1",
+      "S2",
+      "S3",
+      "S4"
+    ],
+    "required_arms": [
+      "native",
+      "current",
+      "upgrade"
+    ],
+    "required_improvements": [
+      "breadth",
+      "depth",
+      "overall_coverage",
+      "usability"
+    ],
+    "min_gain": {
+      "breadth": 0.01,
+      "depth": 0.01,
+      "overall_coverage": 0.01,
+      "usability": 0.01
+    },
+    "max_cost_ratio": 3.0,
+    "min_traceability": 0.9,
+    "correctness_noninferiority_margin": -0.02,
+    "critical_errors_zero": true
+  },
+  "track_policy": {
+    "standard_efficiency": {
+      "enabled": true,
+      "default": true,
+      "max_cost_ratio": 1.0
+    },
+    "high_allowance": {
+      "enabled": true,
+      "requires_opt_in": true,
+      "soft_ratio": 2.0,
+      "target_ratio": 2.5,
+      "hard_ratio": 3.0,
+      "ratio_rule": "mean<=2.5 and p90<=3.0; max>3.0 only via pre-registered v2 outlier policy (<=2 traceable tasks, decision wrapper reports official verdict too)"
+    },
+    "cross_track_claim_forbidden": true
+  },
+  "known_strengths": [
+    "Native/current baseline answers are high quality on 48-task suite; v2 re-judges them under a common 3-judge calibrated protocol.",
+    "All v2 answers are citation-validated before judging; host telemetry is traceable per task."
+  ],
+  "known_deficits": [
+    "Previous 2-judge panels had hit-rate spread 0.938-0.991; v2 uses 3-judge median/majority to reduce outlier influence.",
+    "Baseline answer generation was from the existing 12-task batch harness; v2 unifies judging and cost policy, not baseline regeneration."
+  ],
+  "limitations": [
+    "LLM judging remains stochastic; raw three-judge scores are retained for audit.",
+    "Dev split is a pre-registered subset of the same 48 tasks, used only for candidate convergence before the one formal run.",
+    "V2 cost outlier policy allows <=2 traceable >3x tasks only when mean<=2.5 and p90<=3.0; official compare output is still reported."
+  ]
+}

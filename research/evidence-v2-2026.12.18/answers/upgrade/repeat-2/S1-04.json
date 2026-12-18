@@ -1,0 +1,49 @@
+{
+  "task_id": "S1-04",
+  "answer": "【RFC 6749 §5.2 逐項】\n1. **一般狀態碼與 `error` 格式**：AS 以 HTTP **400 (Bad Request)** 回應（另有明定者除外）；回應參數置於 HTTP response entity-body，使用 `application/json`，參數名與字串值為 JSON 字串，順序不拘。`error` 為 **REQUIRED**，須為單一 ASCII 錯誤碼（本節列有 `invalid_request`、`invalid_client`、`invalid_grant`、`unauthorized_client`、`unsupported_grant_type`、`invalid_scope`），且值 **MUST NOT** 含 `%x20-21 / %x23-5B / %x5D-7E` 以外的字元。另 `unauthorized_client` 指已驗證客戶端無權使用該 grant type；`unsupported_grant_type` 指 AS 不支援該 grant type；`invalid_scope` 指請求 scope 無效、未知、格式錯誤或超出資源所有者核准範圍。\n2. **`invalid_request`**：適用於請求缺少必要參數、含不支援的參數值（**grant type 除外**）、重複參數、含多重 credentials、使用多於一種客戶端驗證機制，或其他格式錯誤；故 grant type 不支援時走 `unsupported_grant_type`，不是本碼。\n3. **`invalid_client`**：指客戶端驗證失敗，例如未知客戶端、未包含客戶端驗證或不支援的驗證方法。AS **MAY** 為表明支援哪些 HTTP authentication schemes 而回 HTTP **401 (Unauthorized)**。但若客戶端是經由 `Authorization` request header field 嘗試驗證，AS **MUST** 回 HTTP 401，並包含 `WWW-Authenticate` response header field，且其中的 scheme 須與客戶端所用 authentication scheme 相符。此 MUST 僅限後者，不能把前句 MAY 一律升級成任何 invalid_client 都 MUST 401。\n4. **`invalid_grant`**：所提供的 authorization grant（例如 authorization code、resource owner credentials）或 refresh token 無效、已過期、已撤銷、與授權請求所用 redirection URI 不符，或是簽發給另一位客戶端。\n5. **`error_description`／`error_uri`**：兩者均為 **OPTIONAL**。`error_description` 是協助開發者理解錯誤的人類可讀 ASCII 文字，值 **MUST NOT** 含 `%x20-21 / %x23-5B / %x5D-7E` 以外的字元；`error_uri` 是標識錯誤說明網頁的 URI，值 **MUST** 符合 URI-reference syntax，故 **MUST NOT** 含 `%x21 / %x23-5B / %x5D-7E` 以外的字元。兩者皆不取代必要之 `error`。\n【風險、控制與測試（深度閉合）】\n- **理由／風險**：分類不清會使客戶端誤判（例如把不支援 grant type 當參數錯）；401／challenge 不一致可破壞 HTTP auth 互通並成憑證探測面；錯誤字串若接受控制／分隔字元、或 `error_uri` 非合法 URI-reference，可能造成注入與誤導。\n- **控制邊界【實作推論】**：回應固定 JSON、正確 HTTP 狀態與單一錯誤碼；`invalid_request` 與 `unsupported_grant_type` 分流；Authorization header 驗證失敗必回 401 並帶相符 `WWW-Authenticate`，勿回不相符 scheme。`error_description` 僅供除錯，不應回傳密碼、token、堆疊或內部主機細節；UI 顯示時仍須輸出編碼。RFC 未強制所有錯誤皆 401，亦未規定描述文字不得含一般商用資訊；勿捏造額外碼或固定門檻。\n- **正／負測試**：正測：格式錯誤請求→400、JSON 含 `error=invalid_request`；Basic header 驗證失敗→401 且 `WWW-Authenticate: Basic...`；合法 `error_description` ASCII 與合法 `error_uri` 可接受。負測：不支援 grant type→`unsupported_grant_type`；重複參數／多重 credentials／同時用 header 與 body 驗證→`invalid_request`；未知客戶端或無效驗證→`invalid_client`；授權碼過期、撤銷、重導 URI 不符或簽發給他人→`invalid_grant`；缺 `error`、錯誤碼非白名單、注入換行或 quote／反斜線、URI-reference 非法均須拒絕或修正。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 2517,
+      "line_end": 2530,
+      "section": "5.2 Error Response",
+      "quote": "The authorization server responds with an HTTP 400 (Bad Request) status code (unless specified otherwise) and includes the following parameters with the response: error REQUIRED. A single ASCII [USASCII] error code from the following: invalid_request The request is missing a required parameter, includes an unsupported parameter value (other than grant type), repeats a parameter, includes multiple credentials, utilizes more than one mechanism for authenticating the client, or is otherwise malformed."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2532,
+      "line_end": 2542,
+      "section": "5.2 Error Response",
+      "quote": "invalid_client Client authentication failed (e.g., unknown client, no client authentication included, or unsupported authentication method). The authorization server MAY return an HTTP 401 (Unauthorized) status code to indicate which HTTP authentication schemes are supported. If the client attempted to authenticate via the \"Authorization\" request header field, the authorization server MUST respond with an HTTP 401 (Unauthorized) status code and include the \"WWW-Authenticate\" response header field matching the authentication scheme used by the client."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2544,
+      "line_end": 2557,
+      "section": "5.2 Error Response",
+      "quote": "invalid_grant The provided authorization grant (e.g., authorization code, resource owner credentials) or refresh token is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client. unauthorized_client The authenticated client is not authorized to use this authorization grant type. unsupported_grant_type The authorization grant type is not supported by the authorization server."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2572,
+      "line_end": 2577,
+      "section": "5.2 Error Response",
+      "quote": "invalid_scope The requested scope is invalid, unknown, malformed, or exceeds the scope granted by the resource owner. Values for the \"error\" parameter MUST NOT include characters outside the set %x20-21 / %x23-5B / %x5D-7E."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2579,
+      "line_end": 2600,
+      "section": "5.2 Error Response",
+      "quote": "error_description OPTIONAL. Human-readable ASCII [USASCII] text providing additional information, used to assist the client developer in understanding the error that occurred. Values for the \"error_description\" parameter MUST NOT include characters outside the set %x20-21 / %x23-5B / %x5D-7E. error_uri OPTIONAL. A URI identifying a human-readable web page with information about the error, used to provide the client developer with additional information about the error. Values for the \"error_uri\" parameter MUST conform to the URI-reference syntax and thus MUST NOT include characters outside the set %x21 / %x23-5B / %x5D-7E. The parameters are included in the entity-body of the HTTP response using the \"application/json\" media type as defined by [RFC4627]. The parameters are serialized into a JSON structure by adding each parameter at the highest structure level. Parameter names and string values are included as JSON strings. Numerical values are included as JSON numbers. The order of parameters does not matter and can vary."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3401,
+      "line_end": 3403,
+      "section": "10.14 Code Injection and Input Validation",
+      "quote": "The authorization server and client MUST sanitize (and validate when possible) any value received -- in particular, the value of the \"state\" and \"redirect_uri\" parameters."
+    }
+  ],
+  "uncertainties": []
+}

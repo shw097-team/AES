@@ -1,0 +1,66 @@
+{
+  "task_id": "S4-03",
+  "answer": "一、規範邊界\n【RFC 明文】RFC 6749 2.1 依能否維持憑證機密與安全認證區分 client：secure server 上的 web application 可為 confidential；執行於瀏覽器、user-agent 或使用者裝置的 SPA/native application 屬 public。若同一軟體含 server 與 browser 元件，client SHOULD 分開註冊為不同 client；AS SHOULD NOT 自行假設 client 類型。\n【RFC 明文 MUST NOT】client_id 不是秘密，MUST NOT 單獨作為 client authentication；public client 的認證不得被 AS 用來識別 client。\n【RFC 明文 MAY／MUST NOT】AS MAY 與 public client 建立認證方式，但 MUST NOT 依賴該認證識別 client；AS MUST NOT 為 native 或 user-agent-based client 的 client authentication 目的核發 client password 或其他 client credentials。對特定裝置上特定 native app installation，AS MAY 核發裝置專屬憑證。\n【RFC 明文 MUST】confidential client 與 AS 建立合適認證；每次請求 client MUST NOT 使用超過一種認證方式。RFC 9700 2.5 要求 AS 在可建立憑證核發/註冊並保密流程時 SHOULD 強制 client authentication，且 RECOMMENDED 使用非對稱密碼學（如 mTLS 或 Private Key JWT）。\n二、權杖端點認證與憑證下發政策\n1. 【RFC 明文 MUST／NOT RECOMMENDED】對已核發 client password 的 confidential client，AS MUST 支援 HTTP Basic；body 的 client_id/client_secret 僅 NOT RECOMMENDED for clients unable to use HTTP Basic 等情況，且憑證只能置於 body、MUST NOT 出現在 request URI。因此 query string 的 client_secret 一律不得作為認證來源。\n2. 【RFC 明文 RECOMMENDED】後端伺服器整合優先配置每 client 獨立的非對稱金鑰認證（mTLS 或 Private Key JWT）；若仍用 password，核發給可保密的 server-side client，並維持每 client 憑證機密。\n3. 【RFC 明文 MUST】SPA 與瀏覽器端一律視為 public client：不得把 client_secret 嵌入 JS bundle、source map 或 API 回應；RFC 9700 2.1.1 要求 AS 支援 PKCE、public client MUST 使用 PKCE，且 challenge/verifier 需 transaction-specific 並綁定 client 與 user-agent。\n4. 【RFC 明文 MUST／RECOMMENDED】PKCE method 應採不暴露 verifier 的方法；目前 S256 是唯一此類方法，故遷移目標採用 S256。AS 收到有效 code_challenge 後，token endpoint MUST 驗證 code_verifier；若原始授權請求沒有 challenge，token 請求帶 verifier 時 AS MUST 拒絕以阻擋 downgrade。\n5. 【RFC 明文 RECOMMENDED】行動 App 屬 public client，使用 PKCE；若評估核發特定 installation 的裝置憑證，RFC 6749 10.1 僅 MAY 允許該特定裝置綁定憑證，不得等於內嵌共享 secret；此裝置憑證與認證模式細節屬實作設計。\n6. 【實作推論】遷移流程：先盤點哪些 client 由真實後端持有憑證；把 SPA、mobile、瀏覽器元件另註冊為 public client。對已嵌入 secret 的 SPA，部署不含 secret 的新版本並啟用 PKCE S256 → 輪替並撤銷舊 secret → 在切換完成後拒絕舊 secret 與 query 憑證；後端服務繼續以獨立 confidential client 憑證連線。\n7. 【實作推論】AS 對帶 query client_secret 的請求拒絕並記錄安全事件，日誌遮罩；同一請求出現多種認證方式即拒絕。這是依 RFC MUST／MUST NOT 延伸的實作控制，並非宣稱 RFC 指定了特定錯誤碼或驗證順序。\n三、CI／整合測試清單\n正面：【RFC 明文】持有 password 的 confidential client 以 HTTP Basic 成功；受政策允許的 client 以 body 憑證成功；配置非對稱認證的後端成功；public SPA 無 client_secret 且以有效 PKCE S256 完成授權碼兌換；native app 使用裝置專屬憑證時僅該 installation 可用。\n負面：【RFC 明文】query string 帶 client_secret 不得成功；同一請求同時用 Basic 與 body／多種認證方式須拒絕；confidential client 缺認證或憑證錯誤須拒絕；client_id 單獨出現不得被當成 confidential 已認證；public client 送出別人的 authorization code 或錯誤 code_verifier 須拒絕；缺少 code_challenge 的流程在 token 端補送 code_verifier 須被拒。\n遷移回歸：【實作推論】驗證 SPA bundle 不含 secret；舊版內嵌 secret 撤銷後失敗；新 public client + PKCE 成功；同一 SPA/client_id 不能兌換核發給其他 client 的 code；伺服端元件仍以個別 confidential client 身分成功，且不能再共用 SPA 的 client_id。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 761,
+      "line_end": 789,
+      "section": "2.1. Client Types",
+      "quote": "OAuth defines two client types, based on their ability to authenticate securely with the authorization server (i.e., ability to maintain the confidentiality of their client credentials): confidential Clients capable of maintaining the confidentiality of their credentials (e.g., client implemented on a secure server with restricted access to the client credentials), or capable of secure client authentication using other means. public Clients incapable of maintaining the confidentiality of their credentials (e.g., clients executing on the device used by the resource owner, such as an installed native application or a web browser-based application), and incapable of secure client authentication via any other means. The client type designation is based on the authorization server's definition of secure authentication and its acceptable exposure levels of client credentials. The authorization server SHOULD NOT make assumptions about the client type. A client may be implemented as a distributed set of components, each with a different client type and security context (e.g., a distributed client with both a confidential server-based component and a public browser-based component). If the authorization server does not provide support for such clients or does not provide guidance with regard to their registration, the client SHOULD register each component as a separate client."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 840,
+      "line_end": 845,
+      "section": "2.2. Client Identifier",
+      "quote": "The authorization server issues the registered client a client identifier -- a unique string representing the registration information provided by the client. The client identifier is not a secret; it is exposed to the resource owner and MUST NOT be used alone for client authentication. The client identifier is unique to the authorization server."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 862,
+      "line_end": 880,
+      "section": "2.3. Client Authentication",
+      "quote": "If the client type is confidential, the client and authorization server establish a client authentication method suitable for the security requirements of the authorization server. The authorization server MAY accept any form of client authentication meeting its security requirements. Confidential clients are typically issued (or establish) a set of client credentials used for authenticating with the authorization server (e.g., password, public/private key pair). The authorization server MAY establish a client authentication method with public clients. However, the authorization server MUST NOT rely on public client authentication for the purpose of identifying the client. The client MUST NOT use more than one authentication method in each request."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 884,
+      "line_end": 892,
+      "section": "2.3.1. Client Password",
+      "quote": "Clients in possession of a client password MAY use the HTTP Basic authentication scheme as defined in [RFC2617] to authenticate with the authorization server. The client identifier is encoded using the \"application/x-www-form-urlencoded\" encoding algorithm per Appendix B, and the encoded value is used as the username; the client password is encoded using the same algorithm and used as the password. The authorization server MUST support the HTTP Basic authentication scheme for authenticating clients that were issued a client password."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 919,
+      "line_end": 924,
+      "section": "2.3.1. Client Password",
+      "quote": "Including the client credentials in the request-body using the two parameters is NOT RECOMMENDED and SHOULD be limited to clients unable to directly utilize the HTTP Basic authentication scheme (or other password-based HTTP authentication schemes). The parameters can only be transmitted in the request-body and MUST NOT be included in the request URI."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3028,
+      "line_end": 3033,
+      "section": "10.1. Client Authentication",
+      "quote": "The authorization server MUST NOT issue client passwords or other client credentials to native application or user-agent-based application clients for the purpose of client authentication. The authorization server MAY issue a client password or other credentials for a specific installation of a native application client on a specific device."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 445,
+      "line_end": 457,
+      "section": "2.5. Client Authentication",
+      "quote": "Authorization servers SHOULD enforce client authentication if it is feasible, in the particular deployment, to establish a process for issuance/registration of credentials for clients and ensuring the confidentiality of those credentials. It is RECOMMENDED to use asymmetric cryptography for client authentication, such as mutual TLS for OAuth 2.0 [RFC8705] or signed JWTs (\"Private Key JWT\") in accordance with [RFC7521] and [RFC7523]. The latter is defined in [OpenID.Core] as the client authentication method private_key_jwt). When asymmetric cryptography for client authentication is used, authorization servers do not need to store sensitive symmetric keys, making these methods more robust against leakage of keys."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 289,
+      "line_end": 330,
+      "section": "2.1.1. Authorization Code Grant",
+      "quote": "Clients MUST prevent authorization code injection attacks (see Section 4.5) and misuse of authorization codes using one of the following options: * Public clients MUST use PKCE [RFC7636] to this end, as motivated in Section 4.5.3.1. * For confidential clients, the use of PKCE [RFC7636] is RECOMMENDED, as it provides strong protection against misuse and injection of authorization codes as described in Section 4.5.3.1. Also, as a side effect, it prevents CSRF even in the presence of strong attackers as described in Section 4.7.1. * With additional precautions, described in Section 4.5.3.2, confidential OpenID Connect [OpenID.Core] clients MAY use the nonce parameter and the respective Claim in the ID Token instead. In any case, the PKCE challenge or OpenID Connect nonce MUST be transaction-specific and securely bound to the client and the user agent in which the transaction was started. Authorization servers are encouraged to make a reasonable effort at detecting and preventing the use of constant values for the PKCE challenge or OpenID Connect nonce. Note: Although PKCE was designed as a mechanism to protect native apps, this advice applies to all kinds of OAuth clients, including web applications. When using PKCE, clients SHOULD use PKCE code challenge methods that do not expose the PKCE verifier in the authorization request. Otherwise, attackers that can read the authorization request (cf. Attacker (A4) in Section 3) can break the security provided by PKCE. Currently, S256 is the only such method. Authorization servers MUST support PKCE [RFC7636]. If a client sends a valid PKCE code_challenge parameter in the authorization request, the authorization server MUST enforce the correct usage of code_verifier at the token endpoint. Authorization servers MUST mitigate PKCE downgrade attacks by ensuring that a token request containing a code_verifier parameter is accepted only if a code_challenge parameter was present in the authorization request; see Section 4.8.2 for details."
+    }
+  ],
+  "uncertainties": [
+    "RFC 9700 2.5 所引用之 RFC 8705、RFC 7521、RFC 7523、OpenID.Core 完整文本不在 corpus；故此處僅陳述 corpus 明載的非對稱認證 RECOMMENDED 與例子，不推論其金鑰格式、輪替週期或協定細節。",
+    "corpus 未規定 SPA 移除 secret 的過渡期限、固定輪替間隔、特定錯誤碼或日誌保留政策；這些屬實作決策。"
+  ]
+}

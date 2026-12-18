@@ -1,0 +1,35 @@
+{
+  "task_id": "S1-08",
+  "answer": "依 RFC 9449 §4.2：(1) DPoP proof 是一個 JWT，使用客戶端所選的私密金鑰並以 JSON Web Signature (JWS) 簽署。其 JOSE Header MUST 至少包含下列參數：typ 的值為 dpop+jwt，用以明確標示此為 DPoP proof JWT（如 RFC8725 §3.11 所建議）；alg 為 [IANA.JOSE.ALGS] 中 JWS 非對稱數位簽章演算法的識別碼，MUST NOT 為 none 或對稱演算法（Message Authentication Code, MAC）的識別碼；jwk 以 JSON Web Key (JWK) 格式表示客戶端所選的公鑰（依 RFC7515 §4.1.3），且 MUST NOT 包含私密金鑰。(2) Payload MUST 至少包含：jti，為此 DPoP proof JWT 的唯一識別碼，其值 MUST 被指派到：在同一有效性時間窗內、同一情境中使用的任何其他 DPoP proof，與其獲得相同值的機率可忽略不計；可透過編碼至少 96 位元的偽隨機資料（base64url 或其他適當編碼），或使用符合 [RFC4122] 的 version 4 UUID 字串來達成。jti 可供伺服器進行重放偵測與防範（§11.1）。htm 為此 JWT 所附請求的 HTTP 方法值；htu 為此 JWT 所附請求的 HTTP 目標 URI，但不含 query 與 fragment 部分；iat 為 JWT 的建立時間戳記。另當 DPoP proof 與存取權杖的呈現併用於受保護資源存取（§7）時，MUST 額外包含 ath；當授權伺服器或資源伺服器在回應中提供 DPoP-Nonce HTTP 標頭（§8、§9）時，MUST 額外包含 nonce，其值為透過 DPoP-Nonce HTTP 標頭提供的最新 nonce。(3) ath 僅在前述「與存取權杖的呈現併用於受保護資源存取」時為 MUST；其值 MUST 為：對相關存取權杖值的 ASCII 編碼計算 SHA-256 雜湊，再對該雜湊結果作 base64url 編碼（依 RFC7515 §2）。(4) 允許額外參數：DPoP proof MAY 包含其他 JOSE Header Parameters 或 claims，但須依 extension、profile 或 deployment-specific requirements 所定義。",
+  "citations": [
+    {
+      "file": "rfc9449.md",
+      "line_start": 395,
+      "line_end": 409,
+      "section": "4.2",
+      "quote": "A DPoP proof is a JWT [RFC7519] that is signed (using JSON Web Signature (JWS) [RFC7515]) with a private key chosen by the client (see below). The JOSE Header of a DPoP JWT MUST contain at least the following parameters: typ: A field with the value dpop+jwt, which explicitly types the DPoP proof JWT as recommended in Section 3.11 of [RFC8725]. alg: An identifier for a JWS asymmetric digital signature algorithm from [IANA.JOSE.ALGS]. It MUST NOT be none or an identifier for a symmetric algorithm (Message Authentication Code (MAC)). jwk: Represents the public key chosen by the client in JSON Web Key (JWK) [RFC7517] format as defined in Section 4.1.3 of [RFC7515]. It MUST NOT contain a private key."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 411,
+      "line_end": 430,
+      "section": "4.2",
+      "quote": "The payload of a DPoP proof MUST contain at least the following claims: jti: Unique identifier for the DPoP proof JWT. The value MUST be assigned such that there is a negligible probability that the same value will be assigned to any other DPoP proof used in the same context during the time window of validity. Such uniqueness can be accomplished by encoding (base64url or any other suitable encoding) at least 96 bits of pseudorandom data or by using a version 4 Universally Unique Identifier (UUID) string according to [RFC4122]. The jti can be used by the server for replay detection and prevention; see Section 11.1. htm: The value of the HTTP method (Section 9.1 of [RFC9110]) of the request to which the JWT is attached. htu: The HTTP target URI (Section 7.1 of [RFC9110]) of the request to which the JWT is attached, without query and fragment parts. iat: Creation timestamp of the JWT (Section 4.1.6 of [RFC7519])."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 432,
+      "line_end": 439,
+      "section": "4.2",
+      "quote": "When the DPoP proof is used in conjunction with the presentation of an access token in protected resource access (see Section 7), the DPoP proof MUST also contain the following claim: ath: Hash of the access token. The value MUST be the result of a base64url encoding (as defined in Section 2 of [RFC7515]) the SHA-256 [SHS] hash of the ASCII encoding of the associated access token's value."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 441,
+      "line_end": 448,
+      "section": "4.2",
+      "quote": "When the authentication server or resource server provides a DPoP- Nonce HTTP header in a response (see Sections 8 and 9), the DPoP proof MUST also contain the following claim: nonce: A recent nonce provided via the DPoP-Nonce HTTP header. A DPoP proof MAY contain other JOSE Header Parameters or claims as defined by extension, profile, or deployment-specific requirements."
+    }
+  ],
+  "uncertainties": []
+}

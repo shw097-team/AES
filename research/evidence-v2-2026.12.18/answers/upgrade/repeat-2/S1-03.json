@@ -1,0 +1,56 @@
+{
+  "task_id": "S1-03",
+  "answer": "【RFC 6749 §4.1.3 逐項】\n1. **編碼與必要參數**：客戶端向權杖端點送出請求時，以 `application/x-www-form-urlencoded`（Appendix B）將參數置於 HTTP request entity-body，字元編碼為 UTF-8。`grant_type` 為 **REQUIRED**，值 **MUST** 為 `\"authorization_code\"`；`code` 為 **REQUIRED**，值是由授權伺服器收到的授權碼。\n2. **`redirect_uri` 與 `client_id`**：`redirect_uri` 是條件性 **REQUIRED**：若初始授權請求（§4.1.1）含有 `redirect_uri`，此處即須送出，且兩次的值 **MUST** 完全相同。`client_id` 也是條件性 **REQUIRED**：僅在客戶端未依 §3.2.1 向 AS 驗證時須送。§3.2.1 進一步說明，授權碼授予之權杖請求中，未驗證客戶端 **MUST** 送出 `client_id`，避免誤接受簽發給其他 `client_id` 的授權碼，從而防止授權碼替換；此保護不增加受保護資源之安全性。\n3. **哪些客戶端何時 MUST 驗證**：若客戶端類型為 **confidential**，或該客戶端曾被核發 **client credentials**（或被指定其他驗證要求），客戶端 **MUST** 依 §3.2.1／§2.3 向 AS 驗證。§3.2.1 亦明定 confidential clients 或獲發 credentials 的其他客戶端，於存取權杖端點請求時 **MUST** 驗證。未受此要求之未驗證客戶端（例如無 credentials 的 public client）則按前述規則送 `client_id`；本節未把所有 public clients 一律寫成 MUST 驗證。\n4. **AS MUST 執行的檢查**：AS **MUST**：(a) 對 confidential clients，或任何獲發 client credentials（或有其他驗證要求）的客戶端，要求客戶端驗證；(b) 當請求含客戶端驗證時，驗證該客戶端；(c) 確保授權碼是簽發給所驗證的 confidential client，或若為 public client，確保授權碼是簽發給請求中的 `client_id`；(d) 驗證授權碼有效；(e) 若初始授權請求含 `redirect_uri`，確保權杖請求亦含該參數，且值完全相同。§3.2.1 指出驗證用於強制授權碼與 refresh token 對原客戶端的綁定、洩漏後停用／輪替憑證，以及憑證輪替管理。\n5. **有效性／重導 URI 之其餘 MUST 檢查**：除上述外，AS 必須確認 code 確實有效；§10.5 補充授權碼 **MUST** 短命且單次使用，若觀察到多次兌換嘗試，AS **SHOULD** 嘗試撤銷依遭侵害授權碼已核發的全部 access tokens。§10.14 要求 AS 與客戶端 **MUST** 清理並於可能時驗證收到的任何值（尤其 `state`、`redirect_uri`）。§10.5 並謂若可驗證客戶端，AS **MUST** 驗證客戶端並確認 code 簽發給同一客戶端。\n【風險、控制與測試（深度閉合）】\n- **理由／風險**：被竊授權碼可能被另一客戶端兌換（code substitution／client impersonation），寬鬆或遭操控的 `redirect_uri` 比對可致授權碼外洩，重放與併發兌換可重複取得權杖。\n- **控制與邊界【實作推論】**：AS 以伺服器端狀態把 code 綁到 `client_id`、重導 URI、到期與一次使用旗標，兌換採原子交易（跨 replica 亦然）；比對採嚴格字串等值，先驗證必要參數與客戶端，拒絕重複參數、缺漏欄位、錯誤編碼與不一致值。必須保留原文強度：confidential／獲發 credentials 客戶端才是本節 MUST 驗證核心，10 分鐘並非 §4.1.3 的 MUST 上限，撤銷則為 SHOULD。\n- **正／負測試**：正測：confidential client 完成驗證、code 有效且 `redirect_uri` 等值、歸屬相符時簽發權杖；public client 正確送出 `client_id`。負測：缺 `grant_type`／`code`、非 `authorization_code`、confidential 或獲發 credentials 方未驗證、public 方未送 `client_id`、code 簽發給他人、缺 `redirect_uri` 或值僅編碼／大小寫／路徑變形而不同、code 過期／已用／兩副本同時兌換，均須拒絕且不得簽發權杖。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 1616,
+      "line_end": 1626,
+      "section": "4.1.3 Access Token Request",
+      "quote": "The client makes a request to the token endpoint by sending the following parameters using the \"application/x-www-form-urlencoded\" format per Appendix B with a character encoding of UTF-8 in the HTTP request entity-body: grant_type REQUIRED. Value MUST be set to \"authorization_code\". code REQUIRED. The authorization code received from the authorization server."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1628,
+      "line_end": 1640,
+      "section": "4.1.3 Access Token Request",
+      "quote": "redirect_uri REQUIRED, if the \"redirect_uri\" parameter was included in the authorization request as described in Section 4.1.1, and their values MUST be identical. client_id REQUIRED, if the client is not authenticating with the authorization server as described in Section 3.2.1. If the client type is confidential or the client was issued client credentials (or assigned other authentication requirements), the client MUST authenticate with the authorization server as described in Section 3.2.1."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1671,
+      "line_end": 1688,
+      "section": "4.1.3 Access Token Request",
+      "quote": "The authorization server MUST: o require client authentication for confidential clients or for any client that was issued client credentials (or with other authentication requirements), o authenticate the client if client authentication is included, o ensure that the authorization code was issued to the authenticated confidential client, or if the client is public, ensure that the code was issued to \"client_id\" in the request, o verify that the authorization code is valid, and o ensure that the \"redirect_uri\" parameter is present if the \"redirect_uri\" parameter was included in the initial authorization request as described in Section 4.1.1, and if included ensure that their values are identical."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1228,
+      "line_end": 1237,
+      "section": "3.2.1 Client Authentication",
+      "quote": "Confidential clients or other clients issued client credentials MUST authenticate with the authorization server as described in Section 2.3 when making requests to the token endpoint. Client authentication is used for: o Enforcing the binding of refresh tokens and authorization codes to the client they were issued to. Client authentication is critical when an authorization code is transmitted to the redirection endpoint over an insecure channel or when the redirection URI has not been registered in full."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1261,
+      "line_end": 1268,
+      "section": "3.2.1 Client Authentication",
+      "quote": "A client MAY use the \"client_id\" request parameter to identify itself when sending requests to the token endpoint. In the \"authorization_code\" \"grant_type\" request to the token endpoint, an unauthenticated client MUST send its \"client_id\" to prevent itself from inadvertently accepting a code intended for a client with a different \"client_id\". This protects the client from substitution of the authentication code. (It provides no additional security for the protected resource.)"
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3160,
+      "line_end": 3171,
+      "section": "10.5 Authorization Codes",
+      "quote": "Authorization codes operate as plaintext bearer credentials, used to verify that the resource owner who granted authorization at the authorization server is the same resource owner returning to the client to complete the process. Therefore, if the client relies on the authorization code for its own resource owner authentication, the client redirection endpoint MUST require the use of TLS. Authorization codes MUST be short lived and single-use. If the authorization server observes multiple attempts to exchange an authorization code for an access token, the authorization server SHOULD attempt to revoke all access tokens already granted based on the compromised authorization code."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3401,
+      "line_end": 3403,
+      "section": "10.14 Code Injection and Input Validation",
+      "quote": "The authorization server and client MUST sanitize (and validate when possible) any value received -- in particular, the value of the \"state\" and \"redirect_uri\" parameters."
+    }
+  ],
+  "uncertainties": []
+}

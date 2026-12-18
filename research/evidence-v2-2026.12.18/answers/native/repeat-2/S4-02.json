@@ -1,0 +1,59 @@
+{
+  "task_id": "S4-02",
+  "answer": "【結論】不要再以「工作階段只記最後一個登入按鈕」承載多 AS 流程。每個授權請求建立獨立交易，在轉向 AS 前把 issuer（或能唯一代表 authorization endpoint＋token endpoint 組合的識別值）與 user-agent 綁定；首選在授權回應帶 issuer 並比對，distinct redirect URI 僅作可用時的補充或在其他方案不可行時採用。\n\n【RFC 規範要求】\n1. 【RFC 明文 MUST】client 可與兩個以上 AS 互動時，MUST 防範 mix-up attacks；只有一個 AS 時才不需 mix-up defense（RFC9700 §4.4.2）。\n2. 【RFC 明文 MUST】對每個授權請求，client MUST 儲存「請求被送往哪個 issuer」，並把此資訊綁定到 user-agent。issuer（或無 issuer 時該端點組合的唯一識別）代表授權端點與權杖端點的整體；僅存 authorization server URL 不夠，因攻擊者可把誠實 AS 的 authorization endpoint 說成自己的，卻把 token endpoint 指向攻擊者（RFC9700 §4.4.2）。\n3. 【RFC 明文 MUST】issuer identification 方案要求 AS 在授權回應送出 issuer identifier（例如 RFC9207 的 iss 參數，或 OpenID Connect ID Token 的 iss claim）；client 收到回應時 MUST 把收到的 issuer identifier 與先前儲存值比較，不符即 MUST 中止互動。iss 值並 MUST 依 RFC9207 評估（RFC9700 §4.4.2.1）。\n4. 【RFC 明文 MUST】distinct redirect URI 方案要求 client 為每個互動的 issuer 使用不同的 redirection URI；callback 時 MUST 比對「該 issuer 專屬的 redirection URI」與實際收到回應的 URI，不符即 MUST 中止流程（RFC9700 §4.4.2.2）。\n5. 【RFC 明文 SHOULD】distinct redirect URI 有 deployment 限制：若所有 issuer 共用同一 client registration，難以逐 issuer 區分；攻擊者也可能在誠實 AS 以相同 redirect URI 另註冊 client 來繞過。因此 RFC9700 表示此方案 SHOULD 僅在其他選項不可用時使用（§4.4.2.2）。\n\n【架構設計與可執行控制清單】\n- 【實作推論】建立「授權交易」而非單一 last-selected-IdP：撈取或動態建立企業 IdP 時，由受信任設定／metadata 建立 issuer 到 authorization endpoint、token endpoint、client_id、redirect_uri、金鑰／端點屬性的不可混淆對照；不從 callback 的任意參數臨時改寫 endpoint。\n- 【RFC 明文 MUST＋實作推論】轉址前，以高熵不可猜的交易 handle 產生並持久化：issuer identifier（或完整端點 tuple 的 ID）、選定 AS 的 authorization/token endpoint、client_id、預期 redirect_uri、state 綁定值、PKCE verifier/challenge（若流程使用）、user-agent/session 綁定值、狀態（pending/consumed/aborted）。把 handle 放入 state（或其他經驗證的請求關聯方式）；不把 issuer 信任決策只託付給可被客戶端改寫的可見欄位。\n- 【RFC 明文 MUST＋實作推論】把交易同時綁定 user-agent 的已認證 session／瀏覽器關聯，不能只靠 global「最後按下的 IdP」。同一使用者開多個 tab 時各交易並存，後開的 tab 不得覆蓋前一交易。交易查詢、過期、加密、儲存技術與清理時間在 corpus 屬【未規定／UNSPECIFIED】，由實作依風險決定，不能假造 RFC 固定秒數。\n- 【RFC 明文 MUST＋實作推論】callback 先解析 state／交易 handle，驗證它存在、尚未使用、與當前 user-agent/session 綁定一致；再依防護模式比對：(a) issuer identification：收到的 iss 必須等於交易記錄的 issuer（值評估依 RFC9207；細節不在本 corpus）；(b) distinct redirect URI：實際 callback route 必須等於該 issuer 專屬 URI。任一缺值、不符、解析失敗或交易不存在即中止，不把 code 送往「目前選定的 AS」或任何猜測的 token endpoint。\n- 【實作推論】只有在所有比對成功後，才以同交易的 token endpoint／client_id／redirect_uri／PKCE 資訊兌換代碼；兌換前以原子操作把交易標記 consumed，失敗即不再重試其他 AS。不要把錯誤 callback 當成可自動切換到另一個 IdP 的訊號。\n- 【RFC 明文 MUST 對 issuer 防線；實作推論 對並用】企業 IdP 動態加入時，優先把 issuer identification 作為主要防線；若各 IdP 能各自註冊唯一 callback path／URI，可同時實作 distinct redirect URI 作縱深防禦。兩者並用是工程加強，RFC9700 並未以 MUST 要求同時實作兩種；如果只能做 distinct redirect URI，應明記其共用註冊與攻擊者另註冊 client 的限制，不可當成與 issuer 比對等價。\n- 【實作推論】以集中式路由表與 allowlist 產生每個 IdP 的 callback；不一致時 fail closed、記錄安全事件，且不把授權碼或錯誤中的敏感資料送到未經驗證端點。\n\n【正負面測試計畫】\n跨 session／跨 user-agent：\n- 正面：交易 A 由 session A 發起，callback 回到同一 session A 且 issuer／redirect URI 均匹配，成功兌換；並行交易 B 不影響 A。\n- 負面：攻擊者從另一瀏覽器或 session 注入自己取得的 code/state 到受害者 callback，因 session 綁定或交易不存在而中止，不兌換。缺 state、偽造 handle、其他使用者交易 handle 均拒絕。\n切換／動態 IdP：\n- 負面重現 RFC9700 情境：client 選 A-AS（攻擊者），A-AS 把瀏覽器送到 H-AS；若 H-AS 的 code 回到共用 callback，issuer 方案須因收到 H-AS iss 與儲存的 A-AS 不符而中止；distinct redirect URI 方案須因回應落在他路徑而非 A-AS 專屬 callback 而中止。\n- 使用者在流程途中再按另一個 IdP 登入按鈕：原交易仍保留原 issuer，舊 callback 不得被新選擇污染；新交易只接受新 issuer。動態新增企業 IdP 後，未經受信任對照的 issuer、metadata 或不符 tuple 均拒絕。\n- 攻擊者 AS 宣稱誠實 authorization endpoint 但換掉 token endpoint：僅比對 AS 網址的實作應被抓出失敗；應以 issuer／完整 tuple 對照驗證。\n重複 callback／重播：\n- 同一成功 callback 重送第二次必須失敗（交易已 consumed），不得換發第二份權杖或改送往其他 AS；並發兩份相同 callback 只能至多一份成功，此併發消費屬【實作推論／RFC 未在本 corpus 明定】。\n- 缺失 iss、iss 為 attacker、iss 與交易記錄不一致、route 與該 issuer 專屬 redirect_uri 不一致、redirect URI 尾碼／query 變體，皆必須 fail closed 且不進行 token exchange。",
+  "citations": [
+    {
+      "file": "rfc9700.md",
+      "line_start": 1066,
+      "line_end": 1069,
+      "section": "4.4.2. Countermeasures",
+      "quote": "When an OAuth client can only interact with one authorization server, a mix-up defense is not required. In scenarios where an OAuth client interacts with two or more authorization servers, however, clients MUST prevent mix-up attacks."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1072,
+      "line_end": 1083,
+      "section": "4.4.2. Countermeasures",
+      "quote": "For both defenses, clients MUST store, for each authorization request, the issuer they sent the authorization request to and bind this information to the user agent. The issuer serves, via the associated metadata, as an abstract identifier for the combination of the authorization endpoint and token endpoint that are to be used in the flow. If an issuer identifier is not available (for example, if neither OAuth Authorization Server Metadata [RFC8414] nor OpenID Connect Discovery [OpenID.Discovery] is used), a different unique identifier for this tuple or the tuple itself can be used instead. For brevity of presentation, such a deployment-specific identifier will be subsumed under the issuer (or issuer identifier) in the following."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1085,
+      "line_end": 1089,
+      "section": "4.4.2. Countermeasures",
+      "quote": "It is important to note that just storing the authorization server URL is not sufficient to identify mix-up attacks. An attacker might declare an uncompromised authorization server's authorization endpoint URL as \"their\" authorization server URL, but declare a token endpoint under their own control."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1093,
+      "line_end": 1097,
+      "section": "4.4.2.1. Mix-Up Defense via Issuer Identification",
+      "quote": "This defense requires that the authorization server sends its issuer identifier in the authorization response to the client. When receiving the authorization response, the client MUST compare the received issuer identifier to the stored issuer identifier. If there is a mismatch, the client MUST abort the interaction."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1108,
+      "line_end": 1109,
+      "section": "4.4.2.1. Mix-Up Defense via Issuer Identification",
+      "quote": "In both cases, the iss value MUST be evaluated according to [RFC9207]."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1117,
+      "line_end": 1123,
+      "section": "4.4.2.2. Mix-Up Defense via Distinct Redirect URIs",
+      "quote": "For this defense, clients MUST use a distinct redirection URI for each issuer they interact with. Clients MUST check that the authorization response was received from the correct issuer by comparing the distinct redirection URI for the issuer to the URI where the authorization response was received on. If there is a mismatch, the client MUST abort the flow."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1131,
+      "line_end": 1139,
+      "section": "4.4.2.2. Mix-Up Defense via Distinct Redirect URIs",
+      "quote": "Furthermore, an attacker might be able to circumvent the protection offered by this defense by registering a new client with the \"honest\" authorization server using the redirect URI that the client assigned to the attacker's authorization server. The attacker could then run the attack as described above, replacing the client ID with the client ID of their newly created client. This defense SHOULD therefore only be used if other options are not available."
+    }
+  ],
+  "uncertainties": [
+    "本 corpus 未收錄 RFC9207，iss 參數的詳細格式／驗證演算法僅被指向該文件；本作答不自行補造。",
+    "交易 TTL、原子消費的儲存技術、明確錯誤碼與並發鎖機制在 corpus 未規定，屬實作設計。"
+  ]
+}

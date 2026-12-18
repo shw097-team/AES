@@ -1,0 +1,60 @@
+{
+  "task_id": "S4-09",
+  "answer": "一、RFC 明文基線\n【RFC 明文 MUST】RFC 9449 10：dpop_jkt 是 proof-of-possession 公鑰的 JWK Thumbprint（SHA-256），與 jkt confirmation method 相同。Authorization server 收到 token request 時，必須計算 DPoP proof 內公鑰的 thumbprint，並與授權請求中的 dpop_jkt 比對；不符時 MUST 拒絕。\n【RFC 明文 MAY／條件】dpop_jkt 為 OPTIONAL，MAY 與 PKCE 併用；RFC 9449 指出 dpop_jkt 只有在「每一筆授權請求使用唯一 DPoP key」時才提供類似的 code-injection 防護。因此是否強制每交易使用新 key 或要求高風險流程預先綁定，屬部署風險政策，不是 RFC 對所有 client 的固定規定。\n【RFC 明文 MUST】PAR 併用 DPoP 時有兩種方式，且支援 PAR 與 DPoP 的 AS MUST 兩者都支援：\n1. 在 PAR POST body 的授權參數中放 dpop_jkt；此方式綁定後續 code。\n2. 在 PAR 請求加 DPoP header，且 AS MUST 依 RFC 9449 4.3 驗證該 proof；通過後等同以該 proof 公鑰的 thumbprint 作為 dpop_jkt，後續 token request 必須提供同一公鑰的 DPoP proof，否則拒絕。\n【RFC 明文 MUST】若 PAR 同時使用 dpop_jkt 與 DPoP header，AS 必須比對 dpop_jkt 與 DPoP header 的公鑰 thumbprint；不一致時 MUST 拒絕 PAR 請求。（一致時可繼續並綁定同一 thumbprint，為前述兩規則的直接應用。）\n【RFC 明文背景】RFC 9449 11.9：code 可能從日誌或 replica 尚未同步的窗口被擷取；DPoP 公鑰綁定可防止攻擊者以自有金鑰建立 proof 來兌換被捕獲的 code，即使 AS 無法嚴格即時維持跨 replica 單次 code 檢查亦然；若 code 與 PKCE verifier 同被盜，dpop_jkt 仍能阻擋攻擊者將 token 綁到自己金鑰。\n二、端到端設計與流程\n1. 【實作推論】高風險授權流程要求 end-to-end binding：client 在授權/PAR 階段承諾公鑰 thumbprint（dpop_jkt 或 PAR DPoP header），AS 將該 thumbprint 與 authorization code 原子綁定；token endpoint 驗證 DPoP proof 有效後，取其 jwk 公鑰計算 thumbprint，與 code 綁定值嚴格相等才發 token。只有 token endpoint 首次帶任何 DPoP proof 而先前沒有 code 綁定，不足以保護被盜 code；可採較嚴格前置綁定政策（此政策非 RFC 對所有流程的 MUST）。\n2. 【RFC 明文＋實作推論】PAR 模式 A（dpop_jkt only）：PAR body 的授權參數含有效 dpop_jkt；AS 驗證參數格式並把 thumbprint 綁到 PAR 產生的授權交易/code。後續 token request 要帶 DPoP proof；無 proof 或公鑰 thumbprint 不符皆拒絕。\n3. 【RFC 明文＋實作推論】PAR 模式 B（DPoP header only）：AS 依 4.3 驗 PAR 請求的 proof：單一 header、typ、alg、簽章、jwk、htm=POST、htu 對應 PAR endpoint、iat 在窗內、jti 未重播；passed 後以 proof jwk thumbprint 作為綁定值。不得只解析 header 裡的 jwk 而不驗簽章。\n4. 【RFC 明文＋實作推論】PAR 模式 C（兩者並用）：先驗 dpop_jkt 格式與 DPoP header proof（4.3）；再比對兩者 JWK Thumbprint。任一 proof 驗證失敗或 thumbprint 不一致即拒絕，且不得發給 request_uri/產生可兌換 code；一致時只保存單一權威 thumbprint。\n5. 【RFC 明文＋實作推論】Token request 與後續 authorization code：code 記錄須包含原綁定 thumbprint；AS 以 proof 公鑰計算 SHA-256 JWK Thumbprint，使用安全比較，全程只接受同一公鑰；不以 client 自行在 token request 覆寫 dpop_jkt 為準。綁定檢查與 PKCE、client/redirect URI、一次性 code 控制並行，不由 DPoP 取代其他 MUST 檢查。\n6. 【實作推論】金鑰生命週期：授權交易（PAR→authorization→token）期間不得輪替、刪除或更換 DPoP key；若必須輪替，需在新交易重新綁定。建議高保證流程每筆授權請求使用獨立 DPoP key，並把私鑰保存在 client 控制範圍；但 RFC 未規定固定輪替週期、金鑰保存技術或過期秒數。Server 端只保存 thumbprint，不保存或要求 client 私鑰。\n三、可執行測試與拒絕案例\n正面：【RFC 明文】直接授權帶 dpop_jkt(K1)；token request 以 K1 私鑰簽 DPoP proof，thumbprint 相符且其餘 OAuth/PKCE 檢查成功→簽發 token。PAR 僅帶 dpop_jkt(K1) + 後續 K1 proof→成功。PAR 僅帶有效 DPoP header(K1) + 後續 K1 proof→成功。PAR 同時帶 dpop_jkt(K1) 與同一 K1 有效 DPoP header→成功。dpop_jkt 與 PKCE S256 併用成功。\n拒絕—比對失敗：【RFC 明文 MUST】dpop_jkt=K1 但 token request 的 proof 用 K2→拒絕；PAR 同時帶 dpop_jkt(K1) 與用 K2 簽的有效 DPoP header→拒絕 PAR；token request 更換 key、缺 DPoP proof、DPoP header 多於一個、簽章無效、htu/htm/iat/jti 驗證失敗→全部拒絕。\n拒絕—盜用情境與生命週期：【RFC 明文＋實作推論】模擬 code 從日誌/replica 洩漏（連 PKCE verifier 一併洩漏），攻擊者以 K2 簽 proof 兌換 K1 綁定的 code→必須因 thumbprint 不符拒絕；同一 client 在 PAR 後輪替成 K2 再兌換→拒絕；在 binding 前重播或重送同一 PAR jti→拒絕；若採嚴格的預綁定政策，未帶 dpop_jkt 或 PAR DPoP header 的高風險流程應在授權/PAR 端被拒，且不產生 token。",
+  "citations": [
+    {
+      "file": "rfc9449.md",
+      "line_start": 1239,
+      "line_end": 1252,
+      "section": "10. Authorization Code Binding to a DPoP Key",
+      "quote": "Binding the authorization code issued to the client's proof-of- possession key can enable end-to-end binding of the entire authorization flow. This specification defines the dpop_jkt authorization request parameter for this purpose. The value of the dpop_jkt authorization request parameter is the JWK Thumbprint [RFC7638] of the proof-of-possession public key using the SHA-256 hash function, which is the same value as used for the jkt confirmation method defined in Section 6.1. When a token request is received, the authorization server computes the JWK Thumbprint of the proof-of-possession public key in the DPoP proof and verifies that it matches the dpop_jkt parameter value in the authorization request. If they do not match, it MUST reject the request."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 1267,
+      "line_end": 1273,
+      "section": "10. Authorization Code Binding to a DPoP Key",
+      "quote": "Use of the dpop_jkt authorization request parameter is OPTIONAL. Note that the dpop_jkt authorization request parameter MAY also be used in combination with Proof Key for Code Exchange (PKCE) [RFC7636], which is recommended by [SECURITY-TOPICS] as a countermeasure to authorization code injection. The dpop_jkt authorization request parameter only provides similar protections when a unique DPoP key is used for each authorization request."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 1277,
+      "line_end": 1295,
+      "section": "10.1. DPoP with Pushed Authorization Requests",
+      "quote": "When Pushed Authorization Requests (PARs) [RFC9126] are used in conjunction with DPoP, there are two ways in which the DPoP key can be communicated in the PAR request: * The dpop_jkt parameter can be used as described in Section 10 to bind the issued authorization code to a specific key. In this case, dpop_jkt MUST be included alongside other authorization request parameters in the POST body of the PAR request. * Alternatively, the DPoP header can be added to the PAR request. In this case, the authorization server MUST check the provided DPoP proof JWT as defined in Section 4.3. It MUST further behave as if the contained public key's thumbprint was provided using dpop_jkt, i.e., reject the subsequent token request unless a DPoP proof for the same key is provided. This can help to simplify the implementation of the client, as it can \"blindly\" attach the DPoP header to all requests to the authorization server regardless of the type of request. Additionally, it provides a stronger binding, as the DPoP header contains a proof of possession of the private key."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 1297,
+      "line_end": 1301,
+      "section": "10.1. DPoP with Pushed Authorization Requests",
+      "quote": "Both mechanisms MUST be supported by an authorization server that supports PAR and DPoP. If both mechanisms are used at the same time, the authorization server MUST reject the request if the JWK Thumbprint in dpop_jkt does not match the public key in the DPoP header."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 1482,
+      "line_end": 1501,
+      "section": "11.9. Authorization Code and Public Key Binding",
+      "quote": "Cryptographic binding of the authorization code to the DPoP public key is specified in Section 10. This binding prevents attacks in which the attacker captures the authorization code and creates a DPoP proof using a proof-of-possession key other than the one held by the client and redeems the authorization code using that DPoP proof. By ensuring end to end that only the client's DPoP key can be used, this prevents captured authorization codes from being exfiltrated and used at locations other than the one to which the authorization code was issued. Authorization codes can, for instance, be harvested by attackers from places where the HTTP messages containing them are logged. Even when efforts are made to make authorization codes one-time-use, in practice, there is often a time window during which attackers can replay them. For instance, when authorization servers are implemented as scalable replicated services, some replicas may temporarily not yet have the information needed to prevent replay. DPoP binding of the authorization code solves these problems."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 1503,
+      "line_end": 1514,
+      "section": "11.9. Authorization Code and Public Key Binding",
+      "quote": "If an authorization server does not (or cannot) strictly enforce the single-use limitation for authorization codes and an attacker can access the authorization code (and if PKCE is used, the code_verifier), the attacker can create a forged token request, binding the resulting token to an attacker-controlled key. For example, using XSS, attackers might obtain access to the authorization code and PKCE parameters. Use of the dpop_jkt parameter prevents this attack. The binding of the authorization code to the DPoP public key uses a JWK Thumbprint of the public key, just as the access token binding does. The same JWK Thumbprint considerations apply."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 487,
+      "line_end": 516,
+      "section": "4.3. Checking DPoP Proofs",
+      "quote": "To validate a DPoP proof, the receiving server MUST ensure the following: 1. There is not more than one DPoP HTTP request header field. 2. The DPoP HTTP request header field value is a single and well- formed JWT. 3. All required claims per Section 4.2 are contained in the JWT. 4. The typ JOSE Header Parameter has the value dpop+jwt. 5. The alg JOSE Header Parameter indicates a registered asymmetric digital signature algorithm [IANA.JOSE.ALGS], is not none, is supported by the application, and is acceptable per local policy. 6. The JWT signature verifies with the public key contained in the jwk JOSE Header Parameter. 7. The jwk JOSE Header Parameter does not contain a private key. 8. The htm claim matches the HTTP method of the current request. 9. The htu claim matches the HTTP URI value for the HTTP request in which the JWT was received, ignoring any query and fragment parts. 10. If the server provided a nonce value to the client, the nonce claim matches the server-provided nonce value. 11. The creation time of the JWT, as determined by either the iat claim or a server managed timestamp via the nonce claim, is within an acceptable window (see Section 11.1). 12. If presented to a protected resource in conjunction with an access token, * ensure that the value of the ath claim equals the hash of that access token, and * confirm that the public key to which the access token is bound matches the public key from the DPoP proof."
+    }
+  ],
+  "uncertainties": [
+    "RFC 9449 未規定固定 DPoP 金鑰輪替週期、保存期限、硬體/軟體保存方式、伺服端 thumbprint 儲存技術或 PAR request_uri 有效期；本答案不捏造固定秒數或技術。",
+    "RFC 7638、RFC 9126 的完整文本不在 corpus；本答案只使用 RFC 9449 明載的 SHA-256 JWK Thumbprint 與 PAR 行為，不補寫其未載格式細節。",
+    "dpop_jkt 與 PAR DPoP header 不一致時 RFC 只明說 AS MUST reject；拒絕的精確錯誤碼或 HTTP 狀態未在本段指定，本答案不捏造。"
+  ]
+}

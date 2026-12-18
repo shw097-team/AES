@@ -1,0 +1,67 @@
+{
+  "task_id": "S4-08",
+  "answer": "設計/流程方案：\n1. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】AS 與 RS 共用同一套 DPoP proof 驗證契約時，首先要拒絕不合法的 DPoP HTTP header 形狀：同一個請求 MUST 驗證沒有超過一個 DPoP header field，且其值 MUST 是單一且格式良好的 JWT。因 HTTP header 名稱大小寫不敏感，`DPoP` 與 `dpop` 同時出現也算兩個；缺失、重複或以逗號/多值合併的值都不得接受。值必須符合 token68 語法。\n2. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】DPoP proof JWT 的 JOSE header MUST 至少有 `typ=dpop+jwt`、非對稱簽章演算法 `alg`（MUST NOT 為 `none` 或對稱 MAC 演算法，且須為應用支援且政策接受者）與公開 `jwk`；`jwk` MUST NOT 含私鑰。payload MUST 至少含 `jti`、`htm`、`htu`、`iat`；`jti` 必須在其有效期與相同 context 中具極低重複機率、足夠不可猜測/唯一，用於 replay 偵測。當 proof 搭配 access token 存取受保護資源時，MUST 另含 `ath`（ASCII access token 值的 SHA-256 後做 base64url 編碼）。伺服器 MUST 以 JOSE header 內的公開 `jwk` 驗證 JWT 簽章。\n3. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】`htm` MUST 等於目前 HTTP request 的 method；`htu` MUST 等於目前 request 的 target URI，且比較時忽略 query 與 fragment。伺服器 SHOULD 在比較 `htu` 前做 RFC 3986 的 syntax-based normalization 與 scheme-based normalization 以降低 false negative；不可用寬鬆前綴或任意忽略 host/path 的方式比對。RFC 明示各項檢查可依任何順序執行，但不能漏掉任何 MUST 檢查。\n4. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】在 token endpoint，DPoP access token 請求 MUST 帶有效 DPoP proof；proof 無效時 AS 依 RFC 6749 5.2 回 `invalid_dpop_proof` 錯誤。\n5. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】在 protected resource，RS MUST 同時取得 DPoP-bound access token 與 DPoP header 中的 proof，依 Section 4.3 檢查 proof，並確認 proof 的公開金鑰與 access token 所綁定的公開金鑰相符；且 `ath` 必須等於實際 access token 的雜湊。所有檢查成功前 RS MUST NOT 授予資源存取。只驗簽章不足以完成 DPoP 驗證；DPoP proof 本身也不是獨立的認證或存取控制機制，仍須與正確綁定的 access token 一起使用。\n6. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】同時支援 Bearer 與 DPoP 的 RS，MUST 拒絕把 DPoP-bound access token 當成 Bearer token 送來的請求，避免認證方案降級。\n7. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】Replay 與時間窗：伺服器 MUST 只在 proof 建立後有限時間內接受，且該期間最好相對短暫（文件僅說 seconds/minutes 等級，未規定固定秒數）。伺服器可在該驗收時間窗內記錄每個 DPoP proof 的 `jti`，同一 URI context 再出現已見過的 `jti` 時拒絕；若多個 replica 沒有共享狀態，嚴格單次使用可能不可行，必須明確承認此限制或採共享 replay 狀態。為防記憶體耗盡，伺服器 SHOULD 拒絕不必要地大的 `jti`，或僅儲存其 hash。\n8. 【實作推論】AS/RS 的共用驗證服務應產出統一結果：header 數量、JWT 格式、typ、alg、jwk、簽章、required claims、htm/htu、iat 時間窗、ath 與 token-key binding 全部合格才放行；任何一項失敗即拒絕。將 `jti` replay 狀態以已驗證的 context（例如 target URI/verifier namespace，加上視需要加入的 key thumbprint）與 jti 或 jti digest 關聯，並在時間窗內做跨 replica 的原子 consume；若無法確認共享狀態，安全敏感端點應 fail closed，而不是退回只看簽章。\n9. 【實作推論】Replay cache 的 key 不應使用未驗證、可任意膨脹的原始輸入；先限制 header 數、JWT/header/jti 大小，採 bounded concurrency/資源預算，並只保存必要的 digest。`jti` 是攻擊者可控制輸入，不應讓它造成 unbounded memory、CPU 或 log ingestion；replay 紀錄的有效期只需覆蓋 proof acceptance window。\n10. 【實作推論】日誌不要保存完整 raw jti；若需追蹤，改記不可逆或 keyed/truncated fingerprint、拒絕原因與必要 context，並限制保存期限與存取權限。RFC 明示的是大量 jti 造成 memory exhaustion 時可拒絕或存 hash；日誌最小化屬工程控制，不應誤稱為 RFC 逐字禁止記錄 jti。\n可執行控制清單：\n- 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】檢查 header 名稱不分大小寫，拒絕 0 個（當流程要求 proof 時）或 >1 個 DPoP header，並拒絕非 token68、非單一 JWT、malformed JSON/JWS 的值。\n- 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】拒絕 wrong typ、`alg=none`、對稱 MAC、不支援或政策禁止的演算法、含私鑰的 jwk、簽章認證錯誤、缺少必要 claims。\n- 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】以實際 request 比對 htm/htu（htu 忽略 query/fragment）；RS 驗證 ath 與 access token 公鑰綁定；拒絕 DPoP token 走 Bearer 降級；token endpoint proof 失敗回 invalid_dpop_proof。\n- 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】所有 DPoP proof 都必須落在有限時間窗內；追蹤 jti 並拒絕時間窗內同一 context 的重複使用；拒絕過大 jti 或只存 hash。\n- 【實作推論】跨 replica 的 replay 判定必須有明確一致性策略；需要嚴格單次使用時，使用共享/原子 consume 狀態並對無法連線的狀態 fail closed，不得讓每個 replica 各自以本機 empty cache 接受同一 proof。\n- 【實作推論】限制 HTTP header 總量、JWT 長度、jti 長度與同時驗簽工作量，實作 rate limiting/CPU 預算；日誌遮罩或雜湊 jti。\n拒絕與 DoS 回歸測試：\n- 【實作推論】Header 測試：單一合法 DPoP proof 可通過；無 DPoP header（需要時）拒絕；同時送 `DPoP` 與 `dpop`、重複同名 header、逗號串接多 JWT、非 token68/截斷 JWT 均拒絕。\n- 【實作推論】JWT/JOSE 測試：typ 錯誤、alg 為 none/HS256、演算法未支援、jwk 含私鑰、以另一金鑰簽章、payload 缺少 jti/htm/htu/iat/ath 均拒絕；有效非對稱簽章與公開 jwk 則通過。\n- 【實作推論】Request binding 測試：GET proof 被拿來配 POST、htu 指向另一 host/path、htu 含 query/fragment、或請求 URI 與 proof 不一致時拒絕；對同一請求附帶 query 但 proof htu 為正確不含 query 的 URI 之案例，依規格應可比對成功；不同 endpoint 的方法/URI 交換必須失敗。\n- 【實作推論】時間窗測試：iat 超出設定的可接受視窗（過舊或過度未來）拒絕，視窗內接受；測試不得假設 corpus 有固定秒數，只驗部署政策與 clock-skew 處理。\n- 【實作推論】Replay 測試：第一個合法 proof 通過後，同一 context 重送同一 jti/proof（含同步未完成時送到另一 replica）拒絕；並發多個相同 proof 最多一個成功；換新 jti 的新 proof 可正常通過。\n- 【實作推論】Resource binding 測試：DPoP token 缺少 proof、ath 與 token 不符、token 綁定的公鑰與 proof 的 jwk 不同、把 DPoP-bound token 以 Bearer scheme 傳送，全部拒絕；有效的 token+proof+key 綁定才成功。\n- 【實作推論】DoS/日誌測試：送出超大 DPoP header/JWT/jti、大量重複無效 proof 或大量新 jti，驗證有大小/速率/資源上限且不造成無界記憶體成長；檢查日誌不保存完整 raw jti（若有追蹤只出現 digest/fingerprint），且失敗診斷不吞掉拒絕原因。",
+  "citations": [
+    {
+      "file": "rfc9449.md",
+      "line_start": 379,
+      "line_end": 391,
+      "section": "4.1. The DPoP HTTP Header",
+      "quote": "Note that per [RFC9110], header field names are case insensitive; thus, DPoP, DPOP, dpop, etc., are all valid and equivalent header field names. However, case is significant in the header field value. The DPoP HTTP header field value uses the token68 syntax defined in Section 11.2 of [RFC9110] and is repeated below in Figure 3 for ease of reference. DPoP = token68 token68 = 1*( ALPHA / DIGIT / \"-\" / \".\" / \"_\" / \"~\" / \"+\" / \"/\" ) *\"=\""
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 393,
+      "line_end": 439,
+      "section": "4.2. DPoP Proof JWT Syntax",
+      "quote": "A DPoP proof is a JWT [RFC7519] that is signed (using JSON Web Signature (JWS) [RFC7515]) with a private key chosen by the client (see below). The JOSE Header of a DPoP JWT MUST contain at least the following parameters: typ: A field with the value dpop+jwt, which explicitly types the DPoP proof JWT as recommended in Section 3.11 of [RFC8725]. alg: An identifier for a JWS asymmetric digital signature algorithm from [IANA.JOSE.ALGS]. It MUST NOT be none or an identifier for a symmetric algorithm (Message Authentication Code (MAC)). jwk: Represents the public key chosen by the client in JSON Web Key (JWK) [RFC7517] format as defined in Section 4.1.3 of [RFC7515]. It MUST NOT contain a private key. The payload of a DPoP proof MUST contain at least the following claims: jti: Unique identifier for the DPoP proof JWT. The value MUST be assigned such that there is a negligible probability that the same value will be assigned to any other DPoP proof used in the same context during the time window of validity. Such uniqueness can be accomplished by encoding (base64url or any other suitable encoding) at least 96 bits of pseudorandom data or by using a version 4 Universally Unique Identifier (UUID) string according to [RFC4122]. The jti can be used by the server for replay detection and prevention; see Section 11.1. htm: The value of the HTTP method (Section 9.1 of [RFC9110]) of the request to which the JWT is attached. htu: The HTTP target URI (Section 7.1 of [RFC9110]) of the request to which the JWT is attached, without query and fragment parts. iat: Creation timestamp of the JWT (Section 4.1.6 of [RFC7519]). When the DPoP proof is used in conjunction with the presentation of an access token in protected resource access (see Section 7), the DPoP proof MUST also contain the following claim: ath: Hash of the access token. The value MUST be the result of a base64url encoding (as defined in Section 2 of [RFC7515]) the SHA-256 [SHS] hash of the ASCII encoding of the associated access token's value."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 485,
+      "line_end": 523,
+      "section": "4.3. Checking DPoP Proofs",
+      "quote": "To validate a DPoP proof, the receiving server MUST ensure the following: 1. There is not more than one DPoP HTTP request header field. 2. The DPoP HTTP request header field value is a single and well- formed JWT. 3. All required claims per Section 4.2 are contained in the JWT. 4. The typ JOSE Header Parameter has the value dpop+jwt. 5. The alg JOSE Header Parameter indicates a registered asymmetric digital signature algorithm [IANA.JOSE.ALGS], is not none, is supported by the application, and is acceptable per local policy. 6. The JWT signature verifies with the public key contained in the jwk JOSE Header Parameter. 7. The jwk JOSE Header Parameter does not contain a private key. 8. The htm claim matches the HTTP method of the current request. 9. The htu claim matches the HTTP URI value for the HTTP request in which the JWT was received, ignoring any query and fragment parts. 10. If the server provided a nonce value to the client, the nonce claim matches the server-provided nonce value. 11. The creation time of the JWT, as determined by either the iat claim or a server managed timestamp via the nonce claim, is within an acceptable window (see Section 11.1). 12. If presented to a protected resource in conjunction with an access token, * ensure that the value of the ath claim equals the hash of that access token, and * confirm that the public key to which the access token is bound matches the public key from the DPoP proof. To reduce the likelihood of false negatives, servers SHOULD employ syntax-based normalization (Section 6.2.2 of [RFC3986]) and scheme- based normalization (Section 6.2.3 of [RFC3986]) before comparing the htu claim. These checks may be performed in any order."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 558,
+      "line_end": 561,
+      "section": "5. DPoP Access Token Request",
+      "quote": "The DPoP HTTP header field MUST contain a valid DPoP proof JWT. If the DPoP proof is invalid, the authorization server issues an error response per Section 5.2 of [RFC6749] with invalid_dpop_proof as the value of the error parameter."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 847,
+      "line_end": 854,
+      "section": "7.1. The DPoP Authentication Scheme",
+      "quote": "For such an access token, a resource server MUST check that a DPoP proof was also received in the DPoP header field of the HTTP request, check the DPoP proof according to the rules in Section 4.3, and check that the public key of the DPoP proof matches the public key to which the access token is bound per Section 6. The resource server MUST NOT grant access to the resource unless all checks are successful."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 979,
+      "line_end": 983,
+      "section": "7.2. Compatibility with the Bearer Authentication Scheme",
+      "quote": "Protected resources simultaneously supporting both the DPoP and Bearer schemes need to update how the evaluation process is performed for bearer tokens to prevent downgraded usage of a DPoP-bound access token. Specifically, such a protected resource MUST reject a DPoP- bound access token received as a bearer token per [RFC6750]."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 1322,
+      "line_end": 1342,
+      "section": "11.1. DPoP Proof Replay",
+      "quote": "If an adversary is able to get hold of a DPoP proof JWT, the adversary could replay that token at the same endpoint (the HTTP endpoint and method are enforced via the respective claims in the JWTs). To limit this, servers MUST only accept DPoP proofs for a limited time after their creation (preferably only for a relatively brief period on the order of seconds or minutes). In the context of the target URI, servers can store the jti value of each DPoP proof for the time window in which the respective DPoP proof JWT would be accepted to prevent multiple uses of the same DPoP proof. HTTP requests to the same URI for which the jti value has been seen before would be declined. When strictly enforced, such a single-use check provides a very strong protection against DPoP proof replay, but it may not always be feasible in practice, e.g., when multiple servers behind a single endpoint have no shared state. In order to guard against memory exhaustion attacks, a server that is tracking jti values should reject DPoP proof JWTs with unnecessarily large jti values or store only a hash thereof."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 351,
+      "line_end": 357,
+      "section": "4. DPoP Proof JWTs",
+      "quote": "The DPoP proof demonstrates possession of a key and, by itself, is not an authentication or access control mechanism. When presented in conjunction with a key-bound access token as described in Section 7.1, the DPoP proof provides additional assurance about the legitimacy of the client to present the access token. However, a valid DPoP proof JWT is not sufficient alone to make access control decisions."
+    }
+  ],
+  "uncertainties": [
+    "RFC 9449 未規定 iat 可接受時間窗的固定秒數、clock skew 容許值、jti 最大長度或 replay cache 保存演算法；本文只要求有限時間窗與 bounded 資源，不捏造固定數字。",
+    "RFC 未明文把 jti 定義為不可記錄的 secret，也未規定日誌遮罩格式；不保存完整 raw jti 屬【實作推論】的最小化控制，而拒絕過大 jti/存 hash 則有 RFC 明文依據。",
+    "RFC 9449 指出多個無共享狀態的伺服器難以嚴格執行 jti single-use；跨 replica 共用 replay 狀態的具體儲存或一致性機制屬部署實作，未由 corpus 規定。"
+  ]
+}

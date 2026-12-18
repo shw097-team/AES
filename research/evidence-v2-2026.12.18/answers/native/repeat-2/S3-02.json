@@ -1,0 +1,42 @@
+{
+  "task_id": "S3-02",
+  "answer": "該主張為假。RFC 6749 並非要求所有 client 都在 token endpoint 以 client password 或內嵌 client_secret 認證。Confidential clients（以及被簽發 client credentials 的其他 clients）MUST 依 Section 2.3 對授權伺服器認證；但 native application 與瀏覽器端應用程式屬 public clients，是不具備安全保存憑證能力、也無法以其他方式安全認證者。授權伺服器 MAY 與 public clients 建立某種 client authentication method，但 MUST NOT 依賴 public client authentication 來識別 client。就 client password 而言，持有密碼的 client MAY 使用 HTTP Basic；授權伺服器對被簽發 client password 的 clients MUST 支援 HTTP Basic。至於 native application，因其 client authentication credentials 被假定可被擷取，授權伺服器 MUST NOT 為 client authentication 目的簽發 client password 或其他 client credentials 給 native application 或 user-agent-based application；僅 MAY 為 native application 在特定裝置上的特定安裝簽發 client password 或其他 credentials。因此也不應為 native application 內嵌一組靜態 client password 作為一般 client authentication。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 771,
+      "line_end": 776,
+      "section": "2.1. Client Types",
+      "quote": "public\n      Clients incapable of maintaining the confidentiality of their\n      credentials (e.g., clients executing on the device used by the\n      resource owner, such as an installed native application or a web\n      browser-based application), and incapable of secure client\n      authentication via any other means."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 825,
+      "line_end": 830,
+      "section": "2.1. Client Types",
+      "quote": "native application\n      A native application is a public client installed and executed on\n      the device used by the resource owner.  Protocol data and\n      credentials are accessible to the resource owner.  It is assumed\n      that any client authentication credentials included in the\n      application can be extracted."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 862,
+      "line_end": 877,
+      "section": "2.3. Client Authentication",
+      "quote": "If the client type is confidential, the client and authorization\n   server establish a client authentication method suitable for the\n   security requirements of the authorization server.  The authorization\n   server MAY accept any form of client authentication meeting its\n   security requirements.\n\n   Confidential clients are typically issued (or establish) a set of\n   client credentials used for authenticating with the authorization\n   server (e.g., password, public/private key pair).\n\n   The authorization server MAY establish a client authentication method\n   with public clients.  However, the authorization server MUST NOT rely\n   on public client authentication for the purpose of identifying the\n   client."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1226,
+      "line_end": 1230,
+      "section": "3.2.1. Client Authentication",
+      "quote": "Confidential clients or other clients issued client credentials MUST\n   authenticate with the authorization server as described in\n   Section 2.3 when making requests to the token endpoint."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3028,
+      "line_end": 3033,
+      "section": "10.1. Client Authentication",
+      "quote": "The authorization server MUST NOT issue client passwords or other\n   client credentials to native application or user-agent-based\n   application clients for the purpose of client authentication.  The\n   authorization server MAY issue a client password or other credentials\n   for a specific installation of a native application client on a\n   specific device."
+    }
+  ],
+  "uncertainties": []
+}

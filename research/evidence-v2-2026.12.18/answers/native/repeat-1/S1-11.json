@@ -1,0 +1,42 @@
+{
+  "task_id": "S1-11",
+  "answer": "依 RFC 9700 §4.7.1：(1) 傳統對策是客戶端在 state 參數中傳送一個隨機值（也稱為 CSRF Token），把請求與重導 URI 關聯到 user agent 工作階段；此對策詳見 [RFC6819] §5.3.5。相同的保護可由 PKCE 或 OpenID Connect 的 nonce 值提供。進一步而言，PKCE 即使面對能讀取授權回應的攻擊者（§3 的 Attacker (A3)）仍提供強健的 CSRF 防禦；使用 state 或在授權回應傳回 ID Token（例如 response_type=code+id_token）時，攻擊者可得知 state 值並重播到偽造的授權回應，或從 ID Token 擷取 nonce，再利用該 nonce 向授權伺服器發出新請求以鑄造具有相同 nonce 的 ID Token，再以該新 ID Token 進行 CSRF 攻擊。(2) 當使用 PKCE 取代 state 或 nonce 來做 CSRF 保護時：客戶端 MUST 先確保授權伺服器支援 PKCE，才能使用 PKCE 進行 CSRF 保護；若授權伺服器不支援 PKCE，則 MUST 使用 state 或 nonce 來做 CSRF 保護。(3) 若 state 被用於承載應用狀態，且其內容的完整性是關注點，客戶端 MUST 保護 state 免受竄改與替換（tampering and swapping）；可藉由把 state 內容綁定到瀏覽器工作階段，及／或對 state 值簽章／加密來達成。(4) 授權伺服器 MUST 提供一種能偵測其是否支援 PKCE 的方式。使用符合 [RFC8414] 的 Authorization Server Metadata 是 RECOMMENDED，但授權伺服器也 MAY 改以部署特定的方式來確保或判定對 PKCE 的支援。",
+  "citations": [
+    {
+      "file": "rfc9700.md",
+      "line_start": 1402,
+      "line_end": 1407,
+      "section": "4.7.1. Countermeasures",
+      "quote": "The long-established countermeasure is that clients pass a random value, also known as a CSRF Token, in the state parameter that links the request to the redirection URI to the user agent session as described. This countermeasure is described in detail in Section 5.3.5 of [RFC6819]. The same protection is provided by PKCE or the OpenID Connect nonce value."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1412,
+      "line_end": 1415,
+      "section": "4.7.1. Countermeasures",
+      "quote": "Clients MUST ensure that the authorization server supports PKCE before using PKCE for CSRF protection. If an authorization server does not support PKCE, state or nonce MUST be used for CSRF protection."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1417,
+      "line_end": 1422,
+      "section": "4.7.1. Countermeasures",
+      "quote": "If state is used for carrying application state, and the integrity of its contents is a concern, clients MUST protect state against tampering and swapping. This can be achieved by binding the contents of state to the browser session and/or by signing/ encrypting state values. One example of this is discussed in the expired Internet-Draft [JWT-ENCODED-STATE]."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1424,
+      "line_end": 1428,
+      "section": "4.7.1. Countermeasures",
+      "quote": "The authorization server therefore MUST provide a way to detect their support for PKCE. Using Authorization Server Metadata according to [RFC8414] is RECOMMENDED, but authorization servers MAY instead provide a deployment-specific way to ensure or determine PKCE support."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1430,
+      "line_end": 1438,
+      "section": "4.7.1. Countermeasures",
+      "quote": "PKCE provides robust protection against CSRF attacks even in the presence of an attacker that can read the authorization response (see Attacker (A3) in Section 3). When state is used or an ID Token is returned in the authorization response (e.g., response_type=code+id_token), the attacker either learns the state value and can replay it into the forged authorization response, or can extract the nonce from the ID Token and use it in a new request to the authorization server to mint an ID Token with the same nonce. The new ID Token can then be used for the CSRF attack."
+    }
+  ],
+  "uncertainties": []
+}

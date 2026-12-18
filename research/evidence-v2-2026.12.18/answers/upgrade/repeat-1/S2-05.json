@@ -1,0 +1,56 @@
+{
+  "task_id": "S2-05",
+  "answer": "【主軸】RFC 6749 按「能否安全認證／維持用戶端憑證機密性」區分 public 與 confidential；RFC 9700 §4.10.1 將 DPoP 定位為可搭配 public clients、也可與 confidential clients 認證併用的 sender-constraining 機制，不可與 client authentication 混同。\n\n(1) public 與 confidential 的分類判準\n・RFC 6749 §2.1：分類依 client 能否安全地向 AS 認證，即能否維持 client credentials 機密性。\n　– confidential：能維持憑證機密（如安全伺服器上受限存取），或能以其他方式安全進行 client authentication。\n　– public：不能維持憑證機密（如在 resource owner 裝置執行的 installed native app 或瀏覽器端 UA-based app），且不能以任何其他方式安全認證。\n・AS 依自身對 secure authentication 的定義及可接受 credentials exposure levels 判定型別，且「SHOULD NOT」對 client type 作假設。【RFC 明文：AS SHOULD NOT 假設】\n・實例：web application 是跑在 web server 的 confidential client，憑證與 access token 不暴露給 resource owner；UA-based application 是下載後在 user-agent 執行的 public client，資料與憑證易被存取；native application 是安裝在使用者裝置的 public client，內嵌憑證可被擷取，但動態簽發的 access/refresh token 仍可受合理保護。【RFC 明文】\n\n(2) 分散式多元件 client 的註冊\nRFC 6749 §2.1：client 可由多個元件組成，各有不同 client type 與 security context（如 confidential server component 加 public browser component）。若 AS 不支援此類 client，或未提供註冊指引，client「SHOULD」將各元件註冊為獨立 client；係附條件 SHOULD，非無條件 MUST。【RFC 明文】\n\n(3) AS MUST NOT 依賴 public client 認證識別 client；native／UA client 密碼憑證限制\n・RFC 6749 §2.3：confidential client 與 AS 建立符合安全需求的認證方法，AS「MAY」接受任何達標的 client authentication（通常用 password 或公私鑰憑證）。AS「MAY」與 public clients 建立認證方法，但「MUST NOT」依賴 public client authentication 識別 client；client 於單一請求「MUST NOT」使用多於一種認證方法。【RFC 明文：AS MAY；MUST NOT 依賴識別；client MUST NOT 多用】\n・理由：public client 程式與資料可被使用者／攻擊者存取，內嵌憑證可被抽出，其自稱認證不能證明身分；client_id 並非秘密，不能單獨作為身分依據。\n・RFC 6749 §10.1：AS「MUST NOT」向 native application 或 UA-based application clients 發放 client passwords 或其他 client credentials 用於 client authentication；例外為 AS「MAY」對「specific installation of a native application client on a specific device」發放 client password 或其他 credentials。【RFC 明文：原則 MUST NOT；特定裝置安裝例外 MAY】\n・同節：web application clients「MUST」確保 client passwords 與其他 credentials 保密；AS 被鼓勵考慮比密碼更強方法。當 client authentication 不可行，AS「SHOULD」用其他方式驗證身分（如要求註冊 redirection URI 或請 resource owner 確認）；有效 redirection URI 單獨不足以在授權時驗證 client 身分。【RFC 明文：MUST／SHOULD／不足】\n\n(4) 為何 DPoP 可用於 public clients，也可與 confidential clients 認證併用\n・RFC 9700 §4.10.1：DPoP（RFC 9449）是 application-level sender-constraining access/refresh token 機制，以 public/private key pair 的 proof-of-possession 與 application-level signing 證明持有；原文稱「DPoP can be used with public clients」，confidential clients 則「can be combined with any client authentication method」。【RFC 明文】\n・原因：public clients 無法安全保管共享密碼，但可用 DPoP 私鑰對請求簽章，使 token 與 sender key 綁定，無須在不可信程式放 long-lived secret；confidential clients 的認證負責 token endpoint 的用戶端身分，DPoP 額外證明 token holder，兩者可正交併用（架構整合屬【實作推論】）。\n・邊界：若攻擊者同時取得 token 與金鑰，尤其 corrupted client software 或 browser XSS，sender-constrained 安全仍被破壞；若金鑰由硬體／軟體安全模組保護或僅經 TLS stack 間接存取，至少在 client 離線、模組不可用時可防使用。DPoP 不是已完全遭陷 client 的萬靈丹。【RFC 明文限制】\n\n(5) 控制與正負向測試\n・正向：public native client 以 DPoP 私鑰對每次使用簽章並通過 RS 驗證；confidential client 以 mTLS 或 private_key_jwt 單一方法認證，再併用 DPoP。\n・負向／拒絕：AS 一般性對 native/UA client 發 client password 應拒（僅特定裝置安裝例外 MAY）；以 public client 自稱認證作為唯一識別應拒；同請求送兩種認證方法違反 §2.3 MUST NOT；竊得 DPoP-bound token 卻無私鑰、錯金鑰重簽或重放舊證明應拒；token 與金鑰同遭 XSS 竊取時 DPoP 無效，需另加裝置綁定／金鑰隔離。演算法盤點、nonce/replay 快取、硬體金鑰保護屬【實作推論】；固定輪替秒數【未規定／UNSPECIFIED】。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 761,
+      "line_end": 781,
+      "section": "2.1 Client Types",
+      "quote": "OAuth defines two client types, based on their ability to authenticate securely with the authorization server (i.e., ability to maintain the confidentiality of their client credentials): confidential Clients capable of maintaining the confidentiality of their credentials (e.g., client implemented on a secure server with restricted access to the client credentials), or capable of secure client authentication using other means. public Clients incapable of maintaining the confidentiality of their credentials (e.g., clients executing on the device used by the resource owner, such as an installed native application or a web browser-based application), and incapable of secure client authentication via any other means. The client type designation is based on the authorization server's definition of secure authentication and its acceptable exposure levels of client credentials. The authorization server SHOULD NOT make assumptions about the client type."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 783,
+      "line_end": 789,
+      "section": "2.1 Client Types",
+      "quote": "A client may be implemented as a distributed set of components, each with a different client type and security context (e.g., a distributed client with both a confidential server-based component and a public browser-based component). If the authorization server does not provide support for such clients or does not provide guidance with regard to their registration, the client SHOULD register each component as a separate client."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 816,
+      "line_end": 835,
+      "section": "2.1 Client Types",
+      "quote": "user-agent-based application A user-agent-based application is a public client in which the client code is downloaded from a web server and executes within a user-agent (e.g., web browser) on the device used by the resource owner. Protocol data and credentials are easily accessible (and often visible) to the resource owner. Since such applications reside within the user-agent, they can make seamless use of the user-agent capabilities when requesting authorization. native application A native application is a public client installed and executed on the device used by the resource owner. Protocol data and credentials are accessible to the resource owner. It is assumed that any client authentication credentials included in the application can be extracted. On the other hand, dynamically issued credentials such as access tokens or refresh tokens can receive an acceptable level of protection. At a minimum, these credentials are protected from hostile servers with which the application may interact. On some platforms, these credentials might be protected from other applications residing on the same"
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 864,
+      "line_end": 880,
+      "section": "2.3 Client Authentication",
+      "quote": "If the client type is confidential, the client and authorization server establish a client authentication method suitable for the security requirements of the authorization server. The authorization server MAY accept any form of client authentication meeting its security requirements. Confidential clients are typically issued (or establish) a set of client credentials used for authenticating with the authorization server (e.g., password, public/private key pair). The authorization server MAY establish a client authentication method with public clients. However, the authorization server MUST NOT rely on public client authentication for the purpose of identifying the client. The client MUST NOT use more than one authentication method in each request."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3010,
+      "line_end": 3038,
+      "section": "10.1 Client Authentication",
+      "quote": "The authorization server establishes client credentials with web application clients for the purpose of client authentication. The authorization server is encouraged to consider stronger client authentication means than a client password. Web application clients MUST ensure confidentiality of client passwords and other client credentials. Hardt Standards Track [Page 53] RFC 6749 OAuth 2.0 October 2012 The authorization server MUST NOT issue client passwords or other client credentials to native application or user-agent-based application clients for the purpose of client authentication. The authorization server MAY issue a client password or other credentials for a specific installation of a native application client on a specific device. When client authentication is not possible, the authorization server SHOULD employ other means to validate the client's identity -- for example, by requiring the registration of the client redirection URI or enlisting the resource owner to confirm identity. A valid"
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1642,
+      "line_end": 1648,
+      "section": "4.10.1 Sender-Constrained Access Tokens",
+      "quote": "* \"OAuth 2.0 Demonstrating Proof of Possession (DPoP)\" [RFC9449]: DPoP outlines an application-level mechanism for sender- constraining access and refresh tokens. It uses proof-of- possession based on a public/private key pair and application- level signing. DPoP can be used with public clients and, in the case of confidential clients, can be combined with any client authentication method."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1650,
+      "line_end": 1659,
+      "section": "4.10.1 Sender-Constrained Access Tokens",
+      "quote": "Note that the security of sender-constrained tokens is undermined when an attacker gets access to the token and the key material. This is, in particular, the case for corrupted client software and cross- site scripting attacks (when the client is running in the browser). If the key material is protected in a hardware or software security module or only indirectly accessible (like in a TLS stack), sender- constrained tokens at least protect against the use of the token when the client is offline, i.e., when the security module or interface is not available to the attacker. This applies to access tokens as well as to refresh tokens (see Section 4.14)."
+    }
+  ],
+  "uncertainties": []
+}

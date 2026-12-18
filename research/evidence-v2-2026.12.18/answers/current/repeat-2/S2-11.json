@@ -1,0 +1,56 @@
+{
+  "task_id": "S2-11",
+  "answer": "（1）RFC 6749 §3.1.2.2 指出，若缺乏 redirection URI 註冊要求，攻擊者可能得以把 authorization endpoint 當作 open redirector 使用（詳 §10.15）。§3.1.2.4 規定：若 authorization request 因 redirection URI 缺失、無效或不相符而驗證失敗，授權伺服器 SHOULD 告知資源擁有者該錯誤，且 MUST NOT 自動把 user-agent 重導至該無效的 redirection URI。\n（2）RFC 9700 §4.11.1：用戶端 MUST NOT 暴露 open redirectors。攻擊者可利用 open redirector 產生指向該用戶端的 URL，藉此外洩 authorization codes 與 access tokens（詳 §4.1.2）；另一濫用方式是產生看似指向用戶端的 URL，誘使使用者信任並在瀏覽器跟隨，可用於釣魚。為防止 open redirection，原文以非規範強度的小寫 should 表示：用戶端只有在目標 URL 被允許，或請求的來源與完整性可被驗證時才應重導；OWASP 亦提供 open redirection 對策。\n（3）RFC 9700 §4.11.2：攻擊者可利用使用者對授權伺服器（尤其其 URL）的信任進行釣魚；授權伺服器通常會把使用者重導至其他網站（用戶端），但必須安全地做。RFC 6749 §4.1.2.1 已規定：在 client_id 與 redirect_uri 的無效組合下，授權伺服器 MUST NOT 自動重導 user-agent。不過攻擊者仍可利用正確註冊的 redirection URI：例如透過動態用戶端註冊（RFC 7591）註冊用戶端後，(1) 刻意送出錯誤授權請求（如無效 scope），誘使授權伺服器重導至其釣魚網站；(2) 送出含攻擊者控制之 client_id 與 redirect_uri 的有效授權請求，使用者驗證後，授權伺服器提示同意；即使使用者發現問題而拒絕，授權伺服器仍重導至釣魚網站，亦即不論使用者採取何動作都會被重導；(3) 送出含攻擊者控制之 client_id 與 redirect_uri 的有效 silent authentication request（prompt=none），授權伺服器會自動重導 user-agent 至釣魚網站。\n針對這些威脅，RFC 9700 規定：授權伺服器 MUST 採取防範措施；授權伺服器 MUST 一律先驗證使用者，且除 silent authentication 使用案例外，於重導前需要時 MUST 提示使用者輸入憑證。授權伺服器須依其風險評估決定是否可信賴該 redirection URI，可考量內部或外部服務之 URI analytics，以評估 URI 背後內容的可信度，以及 redirection URI 的來源與其他用戶端資料。授權伺服器 SHOULD 僅在其信任該 redirection URI 時自動重導 user-agent；若 URI 不受信任，授權伺服器 MAY 告知使用者並仰賴使用者作出正確決定。\n（4）RFC 6749 §10.15：授權伺服器、authorization endpoint 與用戶端 redirection endpoint 都可能因設定不當而成為 open redirector。Open redirector 的定義是：一個端點使用某參數，卻未經任何驗證就自動把 user-agent 重導至該參數值指定的位置。Open redirectors 可用於釣魚攻擊，或讓攻擊者利用熟悉且受信任目的地之 URI authority 元件，誘使終端使用者造訪惡意網站。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 1134,
+      "line_end": 1136,
+      "section": "3.1.2.2. Registration Requirements",
+      "quote": "Lack of a redirection URI registration requirement can enable an attacker to use the authorization endpoint as an open redirector as described in Section 10.15."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1164,
+      "line_end": 1167,
+      "section": "3.1.2.4. Invalid Endpoint",
+      "quote": "If an authorization request fails validation due to a missing, invalid, or mismatching redirection URI, the authorization server SHOULD inform the resource owner of the error and MUST NOT automatically redirect the user-agent to the invalid redirection URI."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1788,
+      "line_end": 1798,
+      "section": "4.11.1. Client as Open Redirector",
+      "quote": "Clients MUST NOT expose open redirectors. Attackers may use open redirectors to produce URLs pointing to the client and utilize them to exfiltrate authorization codes and access tokens, as described in Section 4.1.2. Another abuse case is to produce URLs that appear to point to the client. This might trick users into trusting the URL and following it in their browser. This can be abused for phishing. In order to prevent open redirection, clients should only redirect if the target URLs are allowed or if the origin and integrity of a request can be authenticated. Countermeasures against open redirection are described by OWASP [owasp.redir]."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1802,
+      "line_end": 1811,
+      "section": "4.11.2. Authorization Server as Open Redirector",
+      "quote": "Just as with clients, attackers could try to utilize a user's trust in the authorization server (and its URL in particular) for performing phishing attacks. OAuth authorization servers regularly redirect users to other websites (the clients), but they must do so safely. Section 4.1.2.1 of [RFC6749] already prevents open redirects by stating that the authorization server MUST NOT automatically redirect the user agent in case of an invalid combination of client_id and redirect_uri."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1813,
+      "line_end": 1832,
+      "section": "4.11.2. Authorization Server as Open Redirector",
+      "quote": "However, an attacker could also utilize a correctly registered redirection URI to perform phishing attacks. The attacker could, for example, register a client via dynamic client registration [RFC7591] and execute one of the following attacks: 1. Intentionally send an erroneous authorization request, e.g., by using an invalid scope value, thus instructing the authorization server to redirect the user agent to its phishing site. 2. Intentionally send a valid authorization request with client_id and redirect_uri controlled by the attacker. After the user authenticates, the authorization server prompts the user to provide consent to the request. If the user notices an issue with the request and declines the request, the authorization server still redirects the user agent to the phishing site. In this case, the user agent will be redirected to the phishing site regardless of the action taken by the user. 3. Intentionally send a valid silent authentication request (prompt=none) with client_id and redirect_uri controlled by the attacker. In this case, the authorization server will automatically redirect the user agent to the phishing site."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1834,
+      "line_end": 1848,
+      "section": "4.11.2. Authorization Server as Open Redirector",
+      "quote": "The authorization server MUST take precautions to prevent these threats. The authorization server MUST always authenticate the user first and, with the exception of the silent authentication use case, prompt the user for credentials when needed, before redirecting the user. Based on its risk assessment, the authorization server needs to decide whether or not it can trust the redirection URI. It could take into account URI analytics done internally or through some external service to evaluate the credibility and trustworthiness of content behind the URI, and the source of the redirection URI and other client data. The authorization server SHOULD only automatically redirect the user agent if it trusts the redirection URI. If the URI is not trusted, the authorization server MAY inform the user and rely on the user to make the correct decision."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3407,
+      "line_end": 3415,
+      "section": "10.15. Open Redirectors",
+      "quote": "The authorization server, authorization endpoint, and client redirection endpoint can be improperly configured and operate as open redirectors. An open redirector is an endpoint using a parameter to automatically redirect a user-agent to the location specified by the parameter value without any validation. Open redirectors can be used in phishing attacks, or by an attacker to get end-users to visit malicious sites by using the URI authority component of a familiar and trusted destination."
+    }
+  ],
+  "uncertainties": []
+}

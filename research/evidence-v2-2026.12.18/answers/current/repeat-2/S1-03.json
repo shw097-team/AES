@@ -1,0 +1,35 @@
+{
+  "task_id": "S1-03",
+  "answer": "依 RFC 6749 §4.1.3：(1) 客戶端以 application/x-www-form-urlencoded 格式（Appendix B）並使用 UTF-8 字元編碼，於 HTTP 請求實體主體中傳送參數。grant_type 為 REQUIRED，值 MUST 設為 \"authorization_code\"；code 為 REQUIRED，係從授權伺服器收到的授權碼。(2) redirect_uri 只有在初始授權請求含有 redirect_uri 時才為 REQUIRED，且其值 MUST 與初始請求中的值完全相同。client_id 僅在客戶端未依 §3.2.1 向授權伺服器驗證時為 REQUIRED。(3) 若客戶端類型為機密客戶端，或該客戶端曾獲核發客戶端憑證（或受指派其他驗證要求），客戶端 MUST 依 §3.2.1 向授權伺服器驗證。(4) 授權伺服器 MUST：對機密客戶端或任何獲核發客戶端憑證（或具其他驗證要求）的客戶端要求客戶端驗證；若有客戶端驗證則予以驗證；確保授權碼是簽發給已驗證的機密客戶端，若為公開客戶端，則確保授權碼是簽發給請求中的 \"client_id\"。(5) 授權伺服器並 MUST 驗證授權碼有效，且若初始授權請求含有 redirect_uri，確保存取權杖請求中的 redirect_uri 參數存在；若有包含，並確保兩者值完全相同。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 1616,
+      "line_end": 1626,
+      "section": "4.1.3",
+      "quote": "The client makes a request to the token endpoint by sending the following parameters using the \"application/x-www-form-urlencoded\" format per Appendix B with a character encoding of UTF-8 in the HTTP request entity-body: grant_type REQUIRED. Value MUST be set to \"authorization_code\". code REQUIRED. The authorization code received from the authorization server."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1628,
+      "line_end": 1635,
+      "section": "4.1.3",
+      "quote": "redirect_uri REQUIRED, if the \"redirect_uri\" parameter was included in the authorization request as described in Section 4.1.1, and their values MUST be identical. client_id REQUIRED, if the client is not authenticating with the authorization server as described in Section 3.2.1."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1637,
+      "line_end": 1640,
+      "section": "4.1.3",
+      "quote": "If the client type is confidential or the client was issued client credentials (or assigned other authentication requirements), the client MUST authenticate with the authorization server as described in Section 3.2.1."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1671,
+      "line_end": 1688,
+      "section": "4.1.3",
+      "quote": "The authorization server MUST: o require client authentication for confidential clients or for any client that was issued client credentials (or with other authentication requirements), o authenticate the client if client authentication is included, o ensure that the authorization code was issued to the authenticated confidential client, or if the client is public, ensure that the code was issued to \"client_id\" in the request, o verify that the authorization code is valid, and o ensure that the \"redirect_uri\" parameter is present if the \"redirect_uri\" parameter was included in the initial authorization request as described in Section 4.1.1, and if included ensure that their values are identical."
+    }
+  ],
+  "uncertainties": []
+}

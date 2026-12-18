@@ -1,0 +1,56 @@
+{
+  "task_id": "S2-03",
+  "answer": "S2-03（mix-up 攻擊：RFC 9700 §4.4.2–§4.4.2.2 對照 RFC 6749 §3.1.2.3）\n\n1) 何時 MUST 防禦 mix-up、綁定的識別資訊\n- 【RFC 明文】RFC 9700 §4.4.2：OAuth client 若只能互動單一 AS，不需要 mix-up defense；若互動兩個或更多 AS，client「MUST」防止 mix-up。為何：攻擊者可讓 client 誤用攻擊者的 AS／token endpoint，將合法 AS 發出的授權碼或 token 送往錯誤端點而遭竊或誤用。\n- 【RFC 明文 MUST】對兩種防禦共同前提：client 對每個 authorization request「MUST」儲存它送出請求的 issuer，並把此資訊綁定到 user agent。issuer 經由相關 metadata，是本次流程所使用 authorization endpoint 與 token endpoint 組合的抽象識別；若 issuer identifier 不可得（例如未使用 OAuth AS Metadata RFC 8414 或 OpenID Connect Discovery），可用該 tuple 的另一唯一識別值或 tuple 本身。\n- 【RFC 明文】只儲存 AS URL 不足以辨識 mix-up：攻擊者可宣稱使用未受損 AS 的 authorization endpoint URL，卻提供自己控制的 token endpoint。故比對必須涵蓋 issuer／完整端點 tuple，不是只看授權端點主機名稱。\n- 【RFC 明文 UNSPECIFIED】RFC 9700 未指定實際儲存媒介或 cookie/session 實作細節，也未給固定有效期；綁到 user agent 可由受實作驗證的 session 狀態完成（【實作推論】）。\n\n2) Issuer identification defense：傳送、比對、不符義務\n- 【RFC 明文】§4.4.2.1：AS 必須在 authorization response 向 client 傳送其 issuer identifier。傳送方式例如依 RFC 9207 的獨立回應參數 iss，或在 OpenID Connect 回傳 ID Token 時由 client 評估 ID Token 的 iss claim；兩者中之 iss 值均「MUST」依 RFC 9207 評估。\n- 【RFC 明文 MUST】client 收到授權回應時，「MUST」將收到之 issuer identifier 與先前儲存的 issuer identifier 比對；若有 mismatch，client「MUST abort the interaction」。\n- 理由／邊界：此防禦雖可能須部署新的 OAuth 功能以傳送 issuer，但被 RFC 9700 形容為穩健且相對簡單。測試：同 issuer 的回應→繼續流程；來自 attacker AS、缺少/錯誤或遭替換的 iss→終止，且不得仍以儲存端點兌換 code。iss 解析、實值比較須依 RFC 9207（【RFC 明文 precert】）；對惡意 issuer 控制回應的流量攔截不作超出 TLS 的保證。\n\n3) Distinct redirect URIs defense：MUST、部署與安全限制\n- 【RFC 明文 MUST】§4.4.2.2：client「MUST」對其互動的每個 issuer 使用不同的 redirection URI；收到授權回應後，client「MUST」以該 issuer 對應之 distinct redirection URI 比對實際收到回應的 URI，確認來自正確 issuer；mismatch 時「MUST abort flow」。\n- 【部署限制】此法建立在既有 OAuth 功能上，但當 client 只註冊一次卻服務多個 issuer（如某些 open banking schemes）時不可使用；且因與 client registration 緊耦合，較難自動部署。\n- 【安全限制與 SHOULD】攻擊者可在誠實 AS 以 client 分配給攻擊者 AS 的 redirect URI 註冊新 client，然後把原 attack 中的 client ID 換成自己的新 client ID，藉此繞過；因此此防禦「SHOULD」只在其他選項不可用時才使用。這不是只要每個 issuer 配不同 callback path 即萬無一失。\n- 測試：不同 issuer 各走專屬 callback，回應落於正確 URI→通過；回應落到其他 issuer 的 callback→abort；同為誠實 AS 但 client ID 被換成攻擊者預註冊者的混合流程→列為拒絕案例。部署需確認 AS 支援並嚴格驗證每個註冊 URI，否則只是表面區分（【實作推論】）。\n\n4) RFC 6749 §3.1.2.3 的基礎與限制\n- 【RFC 明文 MAY】RFC 6749 §3.1.2.2：AS「MAY」允許 client 註冊多個 redirection endpoints；沒有註冊要求時可能使 authorization endpoint 變成 open redirector（§10.15）。這提供 distinct URIs 的部署基礎，但僅為 MAY，非要求 AS 必有多 URI 註冊。\n- 【RFC 明文 MUST】§3.1.2.3：已註冊多個 URI、只註冊部分 URI，或完全未註冊時，client「MUST」在 authorization request 以 redirect_uri 參數送出 URI；有送出時，AS「MUST」把值與至少一個已註冊 URI（或 URI components）依 RFC 3986 §6 比對，若註冊完整 URI 則「MUST」用 RFC 3986 §6.2.1 simple string comparison。\n- 【限制】RFC 6749 本身不要求 issuer 儲存、綁定 user agent 或 issuer 比對（UNSPECIFIED）；它只提供多 URI 註冊與授權請求比對的基礎。若 AS 只允許單一 callback、允許寬鬆 pattern 或註冊不足，mix-up 的 distinct-URI 防禦便不可靠；exact matching 的正負測試也須拒絕前綴、子網域、path traversal 等近似值（後者為【實作推論】）。",
+  "citations": [
+    {
+      "file": "rfc9700.md",
+      "line_start": 1066,
+      "line_end": 1089,
+      "section": "RFC 9700 §4.4.2 Countermeasures (scope, issuer storage/binding, URL insufficiency)",
+      "quote": "When an OAuth client can only interact with one authorization server, a mix-up defense is not required. In scenarios where an OAuth client interacts with two or more authorization servers, however, clients MUST prevent mix-up attacks. Two different methods are discussed below. For both defenses, clients MUST store, for each authorization request, the issuer they sent the authorization request to and bind this information to the user agent. The issuer serves, via the associated metadata, as an abstract identifier for the combination of the authorization endpoint and token endpoint that are to be used in the flow. If an issuer identifier is not available (for example, if neither OAuth Authorization Server Metadata [RFC8414] nor OpenID Connect Discovery [OpenID.Discovery] is used), a different unique identifier for this tuple or the tuple itself can be used instead. For brevity of presentation, such a deployment-specific identifier will be subsumed under the issuer (or issuer identifier) in the following. It is important to note that just storing the authorization server URL is not sufficient to identify mix-up attacks. An attacker might declare an uncompromised authorization server's authorization endpoint URL as \"their\" authorization server URL, but declare a token endpoint under their own control."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1093,
+      "line_end": 1109,
+      "section": "RFC 9700 §4.4.2.1 Issuer identification defense",
+      "quote": "This defense requires that the authorization server sends its issuer identifier in the authorization response to the client. When receiving the authorization response, the client MUST compare the received issuer identifier to the stored issuer identifier. If there is a mismatch, the client MUST abort the interaction. There are different ways this issuer identifier can be transported to the client: * The issuer information can be transported, for example, via a separate response parameter iss, defined in [RFC9207]. * When OpenID Connect is used and an ID Token is returned in the authorization response, the client can evaluate the iss claim in the ID Token. In both cases, the iss value MUST be evaluated according to [RFC9207]."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1117,
+      "line_end": 1129,
+      "section": "RFC 9700 §4.4.2.2 Distinct redirect URIs (MUST and deployment limits)",
+      "quote": "For this defense, clients MUST use a distinct redirection URI for each issuer they interact with. Clients MUST check that the authorization response was received from the correct issuer by comparing the distinct redirection URI for the issuer to the URI where the authorization response was received on. If there is a mismatch, the client MUST abort the flow. While this defense builds upon existing OAuth functionality, it cannot be used in scenarios where clients only register once for the use of many different issuers (as in some open banking schemes) and due to the tight integration with the client registration, it is harder to deploy automatically."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1131,
+      "line_end": 1139,
+      "section": "RFC 9700 §4.4.2.2 Security circumvention and conditional SHOULD",
+      "quote": "Furthermore, an attacker might be able to circumvent the protection offered by this defense by registering a new client with the \"honest\" authorization server using the redirect URI that the client assigned to the attacker's authorization server. The attacker could then run the attack as described above, replacing the client ID with the client ID of their newly created client. This defense SHOULD therefore only be used if other options are not available."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1131,
+      "line_end": 1136,
+      "section": "RFC 6749 §3.1.2.2 Multiple redirection endpoints and open redirector risk",
+      "quote": "The authorization server MAY allow the client to register multiple redirection endpoints. Lack of a redirection URI registration requirement can enable an attacker to use the authorization endpoint as an open redirector as described in Section 10.15."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1149,
+      "line_end": 1152,
+      "section": "RFC 6749 §3.1.2.3 Client MUST include redirect_uri",
+      "quote": "If multiple redirection URIs have been registered, if only part of the redirection URI has been registered, or if no redirection URI has been registered, the client MUST include a redirection URI with the authorization request using the \"redirect_uri\" request parameter."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1154,
+      "line_end": 1160,
+      "section": "RFC 6749 §3.1.2.3 Authorization server matching obligation",
+      "quote": "When a redirection URI is included in an authorization request, the authorization server MUST compare and match the value received against at least one of the registered redirection URIs (or URI components) as defined in [RFC3986] Section 6, if any redirection URIs were registered. If the client registration included the full redirection URI, the authorization server MUST compare the two URIs using simple string comparison as defined in [RFC3986] Section 6.2.1."
+    }
+  ],
+  "uncertainties": []
+}

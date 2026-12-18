@@ -138,11 +138,12 @@ def _extract_locators(text: str):
 def _validate_explicit_locators(refs: list[str], inventory: set[str],
                                 root: Path | None) -> dict:
     if root is None:
-        return {"checked": 0, "valid": 0, "invalid": [],
+        return {"checked": 0, "valid": 0, "invalid": [], "unresolved": [],
                 "skipped": "SOURCE_ROOT_NOT_PROVIDED"}
     line_cache: dict[str, int] = {}
     checked = valid = 0
     invalid: list[dict] = []
+    unresolved: list[dict] = []
     unique_rel = {Path(rel).name: rel for rel in inventory}
     name_counts: dict[str, int] = {}
     for rel in inventory:
@@ -189,8 +190,7 @@ def _validate_explicit_locators(refs: list[str], inventory: set[str],
                     line = int(m.group(2))
                     line_end = int(m.group(3)) if m.group(3) else line
                 else:
-                    checked += 1
-                    invalid.append({
+                    unresolved.append({
                         "ref": ref,
                         "reason": "UNKNOWN_OR_AMBIGUOUS_SOURCE",
                     })
@@ -214,7 +214,12 @@ def _validate_explicit_locators(refs: list[str], inventory: set[str],
                             "max_line": maximum})
             continue
         valid += 1
-    return {"checked": checked, "valid": valid, "invalid": invalid}
+    return {
+        "checked": checked,
+        "valid": valid,
+        "invalid": invalid,
+        "unresolved": unresolved,
+    }
 
 
 def _dimension_covered(report_text: str, hints: tuple[str, ...]) -> bool:

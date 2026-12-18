@@ -288,4 +288,5 @@ def test_v05_report_audit_rejects_unsafe_duplicate_and_bad_thresholds(tmp_path):
         "--strict-coverage")
     assert proc.returncode != 0
     assert any(x["reason"] == "UNKNOWN_OR_AMBIGUOUS_SOURCE"
-               for x in body["explicit_file_locators"]["invalid"])
+               for x in body["explicit_file_locators"]["unresolved"])
+    assert "NO_VALIDATED_FILE_LOCATOR" in body["errors"]

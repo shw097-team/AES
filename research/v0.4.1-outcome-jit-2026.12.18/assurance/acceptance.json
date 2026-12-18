@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "kind": "CandidateAcceptance",
+  "subject": {
+    "version": "0.4.1",
+    "branch": "feat/ckrs-v0.4.1-outcome-jit-2026.12.18",
+    "commit": "798b9590b83bdba050dc8dfda16a2b255c30acd8",
+    "plugin_tree_sha256": "9b427456519cf275af72ead4b2195db9036e63209dae6a4aa690f1ff79b79c01",
+    "release_class": "private_candidate_not_formally_released"
+  },
+  "overall_status": "PARTIAL_CANDIDATE_ACCEPTANCE_PENDING_ISOLATED_AB",
+  "test_result": {
+    "passed": 101,
+    "failed": 0,
+    "raw_log": "evidence/full-pytest-final.txt",
+    "raw_sha256": "5ee27942b18b28f9eea332d4d10bfd3bb037df8d878adeae4c942a7113cc7e03",
+    "receipt": "evidence/full-pytest-final-receipt.json"
+  },
+  "ambp": {
+    "mission_id": "CKRS-V041-OUTCOME-JIT",
+    "revision": "2026.12.18-ckrs-v041-3",
+    "bundle_digest": "51fafdcada09ad71e168877ed598c193c101949496fd9225e572dde7447dd340",
+    "import_formal": false,
+    "scope_state": "OPEN",
+    "blueprint_ref": "blueprint/bundle.json"
+  },
+  "criteria": [
+    {
+      "id": "A1",
+      "status": "PASS",
+      "evidence": "plugin-dist/ckrs/tests/test_c01.py::test_simple_research_prompt_defaults_to_adaptive_outcome_contract"
+    },
+    {
+      "id": "A2",
+      "status": "PASS",
+      "evidence": "plugin-dist/ckrs/tests/test_c01.py + tests/integration/test_v041_outcome_jit_manifest.py"
+    },
+    {
+      "id": "A3",
+      "status": "PASS",
+      "evidence": "tests/evidence/test_v041_evidence_axes.py::test_t2_not_triggered_challenge_does_not_block_independent_claim,test_t3_sentinel_and_shared_queries_are_vacuous_never_resisted"
+    },
+    {
+      "id": "A4",
+      "status": "PASS",
+      "evidence": "tests/evidence/test_v041_evidence_axes.py::test_t3_material_claim_without_semantic_alignment_fails_closed,test_t5_source_cardinality_splits_records_locators_files_and_origins"
+    },
+    {
+      "id": "A5",
+      "status": "PASS",
+      "evidence": "tests/knowledge-search/test_c02.py::test_query_ledger_summary_first_and_separated_status; tests/integration/test_v041_outcome_jit_manifest.py::test_t8_query_summary_is_recomputed_from_all_ledgers"
+    },
+    {
+      "id": "A6",
+      "status": "PASS",
+      "evidence": "tests/integration/test_v041_outcome_jit_manifest.py::test_t7_t10_manifest_detects_drift_unlisted_missing_unsafe_and_duplicate"
+    },
+    {
+      "id": "A7",
+      "status": "PASS",
+      "evidence": "tests/integration/test_v041_outcome_jit_manifest.py::test_t11_jit_dynamic_dag_gap_loop_trigger_skip_and_budget"
+    },
+    {
+      "id": "A8",
+      "status": "PASS_WITH_REVIEW_CLOSURE",
+      "evidence": "101 passed on 798b959; review findings fixed; reviews/REVIEW_CLOSURE.md"
+    },
+    {
+      "id": "A9",
+      "status": "NOT_RUN_BLOCKED",
+      "evidence": "ab_protocol/PROTOCOL.md; Owner credential approval required for isolated child-process model calls"
+    },
+    {
+      "id": "A10",
+      "status": "IN_PROGRESS_PENDING_PUSH_READBACK",
+      "evidence": "branch commit and push receipt to be recorded under evidence/push-readback.json"
+    }
+  ],
+  "limitations": [
+    "v0.3.0 tag and frozen research/evidence-v2-2026.12.18 unchanged",
+    "v0.4.1 outcome-JIT is a candidate; isolated A/B not run and no claim of beating Native",
+    "semantic_alignment is caller-declared quote-bound, not deterministic entailment",
+    "logical cwd/CODEX_HOME separation is not an OS security boundary"
+  ]
+}

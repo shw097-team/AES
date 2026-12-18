@@ -74,7 +74,11 @@ call a second complete primary workflow when an admitted one is already active.
     authorization and token endpoints, `client_id` transmission/non-secrecy,
     legacy-grant risk and preconditions (for example ROPC), input
     sanitisation duties, resource-server token validation and token-type
-    metadata duties.
+    metadata duties. Also check client-authentication and credential-issuance
+    boundaries (public/confidential/native/browser clients), access-token and
+    credential confidentiality in transit and storage, scope minimisation and
+    resource/action restriction, and refresh-token binding and unforgeability
+    where the scenario touches them.
     Keep the answer concise: use targeted `rg` plus small line slices rather
     than reading whole RFCs, and obey the research deadline/fallback rules.
 13. For standards/security engineering answers, close each material point at

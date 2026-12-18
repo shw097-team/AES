@@ -1,0 +1,56 @@
+{
+  "task_id": "S1-11",
+  "answer": "【RFC 9700 §4.7.1 逐項】\n1. **`state` 作為 CSRF token 的傳統作法及與 PKCE／OIDC nonce 的關係**：長久以來的對策是客戶端在 `state` 參數傳送隨機值（亦稱 CSRF Token），把導向 redirection URI 的請求與 user-agent session 連結（詳見 RFC 6819 §5.3.5）。原文明確稱 PKCE 或 OpenID Connect `nonce` 值提供**相同保護**；§4.7 並謂客戶端 **MUST** 防 CSRF，已確保 AS 支援 PKCE 的客戶端 **MAY** 依賴 PKCE 的 CSRF 保護，而 OpenID Connect flows 的 `nonce` 提供 CSRF 保護；否則，**MUST** 使用以 `state` 攜帶、安全綁定至 user agent 的單次 CSRF token。\n2. **以 PKCE 取代 `state`／`nonce` 的客戶端 MUST 條件**：第一，客戶端 **MUST** 先確保 authorization server 支援 PKCE，才能以 PKCE 作 CSRF 保護；若 AS 不支援 PKCE，**MUST** 改用 `state` 或 `nonce` 作 CSRF 保護。這兩個 MUST 均以「已確認 AS 支援」為前提：不確認支持就不得直接依賴 PKCE，也不能因送了 challenge 就假設會被驗證。\n3. **`state` 承載應用狀態且完整性受關注時**：若 `state` 用於攜帶 application state，而其內容的完整性是顧慮，客戶端 **MUST** 保護 `state` 免於 **tampering（竄改）與 swapping（掉包）**。原文提供的可行方式為把 `state` 內容綁定至 browser session，及／或對 `state` 值簽章（signing）或加密（encrypting）；並舉已過期 Internet-Draft [JWT-ENCODED-STATE] 為例。此為可選實作手法，原文未限定單一演算法或固定欄位。\n4. **AS 提供偵測 PKCE 支援之 MUST、RECOMMENDED、MAY**：AS **MUST** 提供偵測其是否支援 PKCE 的方式。使用符合 [RFC8414] 的 Authorization Server Metadata 是 **RECOMMENDED**；更具體地，AS **RECOMMENDED** 在 metadata 發布 `code_challenge_methods_supported` 元素，列出支援的 PKCE challenge methods，供客戶端偵測。AS **MAY** 改用部署特定方式來確認或判定其 PKCE 支援。不可把 metadata 或特定元素寫成唯一 MUST，MUST 在於「提供某種可偵測方式」。\n【相鄰 PKCE 義務與風險閉合】\n- **相鄰 MUST**：AS **MUST** 支援 PKCE；客戶端送出有效 `code_challenge` 時，AS **MUST** 在 token endpoint 強制正確使用 `code_verifier`；AS 並 **MUST** 緩解 PKCE downgrade attacks，確保含 `code_verifier` 的 token request 只在授權請求曾含 `code_challenge` 時才被接受。\n- **理由／風險**：CSRF 可讓攻擊者把其授權碼／權杖注入受害者 client session，造成會話或資源混淆。攻擊者若能讀取授權回應，傳統 `state` 可能被學到並重放，OIDC `nonce` 也可能被抽取重用；PKCE 讓偽造回應中的 attacker code 缺少正確 verifier 而不能兌換。另 `state` 可被竄改／掉包以操縱應用狀態，故需完整性保護。\n- **控制與測試【實作推論】**：先從受信任 metadata 或部署設定確認 AS 支援 PKCE，否則一律使用單次、隨機、綁定 session 的 `state`／nonce。`state` 承載應用狀態時，以伺服器端 session reference 或簽章／加密保護完整性，回呼時驗證綁定、拒絕重放與掉包。正測：已確認 AS 支援 PKCE，合法 verifier 與原 challenge 相符時完成流程；`state` 簽章／session 綁定有效時可安全取用狀態。負測：無法確認 AS 支援 PKCE 卻不送 `state`／nonce 應失敗；偽造或掉包 `state`、跨 session 重用 code、錯 verifier、無 challenge 卻送 verifier 的降級嘗試均須拒絕；偵測方式僅靠未受信任提示時不得視為已確認支援。",
+  "citations": [
+    {
+      "file": "rfc9700.md",
+      "line_start": 1402,
+      "line_end": 1407,
+      "section": "4.7.1 Countermeasures",
+      "quote": "The long-established countermeasure is that clients pass a random value, also known as a CSRF Token, in the state parameter that links the request to the redirection URI to the user agent session as described. This countermeasure is described in detail in Section 5.3.5 of [RFC6819]. The same protection is provided by PKCE or the OpenID Connect nonce value."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1409,
+      "line_end": 1415,
+      "section": "4.7.1 Countermeasures",
+      "quote": "When using PKCE instead of state or nonce for CSRF protection, it is important to note that: * Clients MUST ensure that the authorization server supports PKCE before using PKCE for CSRF protection. If an authorization server does not support PKCE, state or nonce MUST be used for CSRF protection."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1417,
+      "line_end": 1422,
+      "section": "4.7.1 Countermeasures",
+      "quote": "* If state is used for carrying application state, and the integrity of its contents is a concern, clients MUST protect state against tampering and swapping. This can be achieved by binding the contents of state to the browser session and/or by signing/ encrypting state values. One example of this is discussed in the expired Internet-Draft [JWT-ENCODED-STATE]."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1424,
+      "line_end": 1428,
+      "section": "4.7.1 Countermeasures",
+      "quote": "The authorization server therefore MUST provide a way to detect their support for PKCE. Using Authorization Server Metadata according to [RFC8414] is RECOMMENDED, but authorization servers MAY instead provide a deployment-specific way to ensure or determine PKCE support."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 257,
+      "line_end": 266,
+      "section": "4.7 CSRF Protection",
+      "quote": "Clients MUST prevent Cross-Site Request Forgery (CSRF). In this context, CSRF refers to requests to the redirection endpoint that do not originate at the authorization server, but at a malicious third party (see Section 4.4.1.8 of [RFC6819] for details). Clients that have ensured that the authorization server supports Proof Key for Code Exchange (PKCE) [RFC7636] MAY rely on the CSRF protection provided by PKCE. In OpenID Connect flows, the nonce parameter provides CSRF protection. Otherwise, one-time use CSRF tokens carried in the state parameter that are securely bound to the user agent MUST be used for CSRF protection (see Section 4.7.1)."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 321,
+      "line_end": 330,
+      "section": "2.1.1 PKCE",
+      "quote": "Authorization servers MUST support PKCE [RFC7636]. If a client sends a valid PKCE code_challenge parameter in the authorization request, the authorization server MUST enforce the correct usage of code_verifier at the token endpoint. Authorization servers MUST mitigate PKCE downgrade attacks by ensuring that a token request containing a code_verifier parameter is accepted only if a code_challenge parameter was present in the authorization request; see Section 4.8.2 for details."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 332,
+      "line_end": 338,
+      "section": "2.1.1 PKCE",
+      "quote": "Authorization servers MUST provide a way to detect their support for PKCE. It is RECOMMENDED for authorization servers to publish the element code_challenge_methods_supported in their Authorization Server Metadata [RFC8414] containing the supported PKCE challenge methods (which can be used by the client to detect PKCE support). Authorization servers MAY instead provide a deployment-specific way to ensure or determine PKCE support by the authorization server."
+    }
+  ],
+  "uncertainties": []
+}

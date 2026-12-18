@@ -1,0 +1,49 @@
+{
+  "task_id": "S2-07",
+  "answer": "（1）RFC 6749 §5.1 規定 access token response 的 token_type 為 REQUIRED，代表所簽發權杖的型態（依 §7.1），其值不區分大小寫（case insensitive）。\n（2）RFC 6749 §7.1：access token type 提供用戶端成功使用 access token 對受保護資源提出請求所需的資訊（連同型態特定屬性）。若用戶端不了解該 token type，MUST NOT 使用該 access token。每個 access token type 定義也必須指定（若有）隨 access_token 回應參數送給用戶端的額外屬性，並定義在受保護資源請求中以何種 HTTP 驗證方法帶入 access token。\n（3）RFC 9449 §5：用戶端向授權伺服器的 token endpoint 請求以 DPoP 綁定至公鑰的 access token 時，MUST 在 DPoP HTTP header 提供有效的 DPoP proof JWT；此要求適用於所有 grant type 的 access token 請求。DPoP HTTP header 欄位 MUST 包含有效的 DPoP proof JWT；若 proof 無效，授權伺服器依 RFC 6749 §5.2 回傳錯誤，錯誤參數值為 invalid_dpop_proof。授權伺服器在檢查 proof 有效性後，為對 access token 施加發送者約束，會把簽發的 access token 與 DPoP proof 中的公鑰關聯（可依 §6 實作）；access token response 中 MUST 包含值為 DPoP 的 token_type，以告知用戶端該 access token 已綁定其 DPoP 金鑰，並可依 §7.1 使用。\n（4）RFC 9449 §5：授權伺服器 MAY 選擇簽發非 DPoP 綁定的 access token，並以 token_type 參數的值 Bearer（依 RFC 6750）告知用戶端；對同時獲簽發 refresh token 的 public client，這會造成只有 refresh token 受 DPoP 綁定，即使受保護資源尚未支援 DPoP，仍可改善安全態勢。若 access token response 的 token_type 不是 DPoP，則不提供 DPoP 所帶來的 access token 保護；若此保護被視為對應用程式安全重要，用戶端 MUST 丟棄該回應，否則用戶端 may 如一般 OAuth 互動繼續進行。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 2437,
+      "line_end": 2439,
+      "section": "5.1. Successful Response",
+      "quote": "token_type REQUIRED. The type of the token issued as described in Section 7.1. Value is case insensitive."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2745,
+      "line_end": 2749,
+      "section": "7.1. Access Token Types",
+      "quote": "The access token type provides the client with the information required to successfully utilize the access token to make a protected resource request (along with type-specific attributes). The client MUST NOT use an access token if it does not understand the token type."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2773,
+      "line_end": 2776,
+      "section": "7.1. Access Token Types",
+      "quote": "Each access token type definition specifies the additional attributes (if any) sent to the client together with the \"access_token\" response parameter. It also defines the HTTP authentication method used to include the access token when making a protected resource request."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 527,
+      "line_end": 533,
+      "section": "5. DPoP Access Token Request",
+      "quote": "To request an access token that is bound to a public key using DPoP, the client MUST provide a valid DPoP proof JWT in a DPoP header when making an access token request to the authorization server's token endpoint. This is applicable for all access token requests regardless of grant type (e.g., the common authorization_code and refresh_token grant types and extension grants such as the JWT authorization grant [RFC7523])."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 558,
+      "line_end": 569,
+      "section": "5. DPoP Access Token Request",
+      "quote": "The DPoP HTTP header field MUST contain a valid DPoP proof JWT. If the DPoP proof is invalid, the authorization server issues an error response per Section 5.2 of [RFC6749] with invalid_dpop_proof as the value of the error parameter. To sender-constrain the access token after checking the validity of the DPoP proof, the authorization server associates the issued access token with the public key from the DPoP proof, which can be accomplished as described in Section 6. A token_type of DPoP MUST be included in the access token response to signal to the client that the access token was bound to its DPoP key and can be used as described in Section 7.1."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 623,
+      "line_end": 635,
+      "section": "5. DPoP Access Token Request",
+      "quote": "An authorization server MAY elect to issue access tokens that are not DPoP bound, which is signaled to the client with a value of Bearer in the token_type parameter of the access token response per [RFC6750]. For a public client that is also issued a refresh token, this has the effect of DPoP-binding the refresh token alone, which can improve the security posture even when protected resources are not updated to support DPoP. If the access token response contains a different token_type value than DPoP, the access token protection provided by DPoP is not given. The client MUST discard the response in this case if this protection is deemed important for the security of the application; otherwise, the client may continue as in a regular OAuth interaction."
+    }
+  ],
+  "uncertainties": []
+}

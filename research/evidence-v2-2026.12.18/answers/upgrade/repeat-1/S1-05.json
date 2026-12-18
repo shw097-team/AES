@@ -1,0 +1,49 @@
+{
+  "task_id": "S1-05",
+  "answer": "依 RFC 6749 §3.3，並補足直接相關的 §10.3 最小權限條文：\n(1) 表示法與效果：authorization endpoint 與 token endpoint 允許 client 以 `scope` request parameter 指定存取請求範圍；AS 以 `scope` response parameter 告知 client 所簽發 access token 的範圍（C1）。scope 值是**以單一空格分隔、大小寫敏感（case-sensitive）**的字串清單，字串由 AS 定義；若含多個以空格分隔的字串，其**順序不影響效果**，且每個字串都是對所請求 scope **增加**一個額外存取範圍（加總，而非互斥二選一）（C2）。\n(2) ABNF（C3）：\n`scope = scope-token *( SP scope-token )`\n`scope-token = 1*( %x21 / %x23-5B / %x5D-7E )`\n即一或多個非空 scope-token，以單一 SP（%x20）分隔；token 內允許 `%x21`、`%x23-5B`、`%x5D-7E`，不允許空格本身、`%x22`（雙引號）、`%x5C`（反斜線）及該範圍外字元（含非 ASCII）。\n(3) AS `MAY` 依其政策或 resource owner 指示，完全或部分忽略 client 請求的 scope；若所簽發 access token 的 scope 與 client 請求不同，AS `MUST` 在回應包含 `scope` response parameter，告知實際授予範圍（C4）。§3.3 僅對「不同」課予此明文 MUST；相同時未明定必填，屬 UNSPECIFIED/不強制。另 §10.3：client `SHOULD` 只請求必要的 minimal scope；AS 選擇如何滿足請求 scope 時 `SHOULD` 納入 client identity，並 `MAY` 簽發權利較請求更少的 access token（C6）。\n(4) 若 client 於請求授權時省略 scope parameter，AS `MUST` 二選一：以預先定義的 default value 處理該請求，或使請求失敗並表示 invalid scope。AS `SHOULD` 文件化其 scope requirements 與 default value（如有定義）（C5）。此處「invalid scope」為原文表述；未於本節另定 HTTP 狀態或固定門檻。\n深度閉環【RFC 明文＋實作推論】：風險在於誤將大小寫正規化或把多 token 當替代，可能擴大權限；未回報縮減範圍會讓 client 錯估權杖能力；過度請求 scope 則違反最小權限。控制上，AS 對請求與回應皆精確按單一 SP 與 case-sensitive 解析、拒絕不合 ABNF 字元，並在部分忽略/縮減時必帶實際 `scope`；client 只請求必要權限並核對回應（但核對回應與具體 fail-closed 行為屬【實作推論】）。正向測試：`scope=read write` 被視為兩個疊加範圍且 `write read` 效果相同（大小寫各自不同）；AS 僅核准 `read` 時回應必含 `scope=read`；省略 scope 時走已定義預設或回報 invalid scope。負向/繞過測試：`Read` 與 `read` 視為不同；token 內含雙引號、反斜線、非 ASCII、空白或空 token 應拒絕；若 AS 縮減卻未回傳 `scope`、或未定義預設卻默默授權，應判不合規。界限：忽略 scope 是 `MAY`，最小請求/納入 client identity 是 `SHOULD`，僅「範圍不同必回 `scope`」與省略時二選一為 `MUST`；不得升格或捏造重複 token、狀態碼等本節未定規則。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 1272,
+      "line_end": 1275,
+      "section": "RFC 6749 §3.3 Access Token Scope",
+      "quote": "The authorization and token endpoints allow the client to specify the scope of the access request using the \"scope\" request parameter. In turn, the authorization server uses the \"scope\" response parameter to inform the client of the scope of the access token issued."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1277,
+      "line_end": 1281,
+      "section": "RFC 6749 §3.3 Access Token Scope",
+      "quote": "The value of the scope parameter is expressed as a list of space- delimited, case-sensitive strings. The strings are defined by the authorization server. If the value contains multiple space-delimited strings, their order does not matter, and each string adds an additional access range to the requested scope."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1283,
+      "line_end": 1284,
+      "section": "RFC 6749 §3.3 Access Token Scope",
+      "quote": "scope = scope-token *( SP scope-token ) scope-token = 1*( %x21 / %x23-5B / %x5D-7E )"
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1286,
+      "line_end": 1291,
+      "section": "RFC 6749 §3.3 Access Token Scope",
+      "quote": "The authorization server MAY fully or partially ignore the scope requested by the client, based on the authorization server policy or the resource owner's instructions. If the issued access token scope is different from the one requested by the client, the authorization server MUST include the \"scope\" response parameter to inform the client of the actual scope granted."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1293,
+      "line_end": 1297,
+      "section": "RFC 6749 §3.3 Access Token Scope",
+      "quote": "If the client omits the scope parameter when requesting authorization, the authorization server MUST either process the request using a pre-defined default value or fail the request indicating an invalid scope. The authorization server SHOULD document its scope requirements and default value (if defined)."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3102,
+      "line_end": 3105,
+      "section": "RFC 6749 §10.3 Access Tokens",
+      "quote": "The client SHOULD request access tokens with the minimal scope necessary. The authorization server SHOULD take the client identity into account when choosing how to honor the requested scope and MAY issue an access token with less rights than requested."
+    }
+  ],
+  "uncertainties": []
+}

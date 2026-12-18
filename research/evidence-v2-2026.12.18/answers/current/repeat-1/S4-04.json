@@ -1,0 +1,66 @@
+{
+  "task_id": "S4-04",
+  "answer": "一、規範基線\n【RFC 明文 MUST／RECOMMENDED】RFC 6749 4.1.2：authorization code MUST 儘快到期以降低洩漏風險；最長 10 分鐘是 RECOMMENDED（非硬性 MUST）。\n【RFC 明文 MUST／SHOULD】同一 code 被使用超過一次時，AS MUST 拒絕，並 SHOULD（在可能時）撤銷先前依該 code 發出的所有 tokens；code 必須綁定 client identifier 與 redirection URI。若可驗證 client，AS MUST 認證並確認 code 發給同一 client。\n【RFC 明文 MUST】Token request 的 redirect_uri 若在授權請求出現過即 REQUIRED，且值 MUST 相同；confidential client 或獲發 client credentials 的 client MUST 認證。RFC 6749 4.1.3 要求 AS MUST 確認 code 發給已認證的 confidential client（public client 則確認發給請求中的 client_id）並確認 redirect_uri 相同。\n【RFC 明文 MUST】RFC 7636 4.4 要求 AS MUST 將 code_challenge 與 code_challenge_method 關聯到 authorization code 以供稍後驗證；4.6 要求用已綁定方法驗證 verifier，不符時 MUST 回 invalid_grant。RFC 9700 2.1.1 要求 public client MUST 使用 PKCE、AS MUST 支援 PKCE、有效 challenge 必須在 token endpoint 驗證 verifier，且 MUST 阻擋 PKCE downgrade。\n二、交易生命週期與跨 replica 控制\n1. 【實作推論】授權端成功時建立伺服端 code 記錄：保存 code 的不可猜識別（儲存時可用不可逆摘要）、client_id、完整 redirect_uri、resource owner/scope、code_challenge、code_challenge_method、發行時間、到期時間、狀態（未使用／已消費／已撤銷）及已核發 token 的關聯。具體儲存技術由實作決定，RFC 未指定。\n2. 【RFC 明文 MUST＋實作推論】單次兌換以「檢查未使用並原子轉為已消費」的單一強一致操作完成，且該判斷必須來自跨 replica 的權威狀態，不可依賴延遲同步副本、本地快取或先讀後寫。兩個併發請求即使抵達不同 replica，也只能有一個原子取得消費權；其餘一律拒絕。\n3. 【RFC 明文 MUST／SHOULD＋實作推論】拒絕第二次使用後，保留 code→已發 token 的關聯以執行 RFC 所述「可能時撤銷先前 tokens」；同時產生安全告警。若發現因副本延遲曾讓同一 code 成功兩次，應撤銷該 code 先前核發的 tokens 並阻斷後續兌換。\n4. 【RFC 明文 MUST】兌換時驗證 client 身分、code 歸屬的 client_id、redirect_uri 與授權請求一致；任何一項缺失或不符即拒絕。public client 即使不持有 secret，仍須證明 code 為發給該 client_id，且其 PKCE verifier 相符。\n5. 【RFC 明文 MUST＋實作推論】PKCE 狀態必須隨 code 原子保存：授權請求有 challenge 時，token 請求必須帶 verifier 並按原綁定方法驗證；授權請求沒有 challenge 時，若 token 請求帶 code_verifier，AS 必須拒絕（不可補驗後放行）。public client 應強制使用 PKCE；不可讓 verifier 在未綁 challenge 的流程中創造成功結果。\n6. 【實作推論】code 到期與撤銷也要由同一權威狀態判定；到期後不接受，且 expiry 政策應在短時間內。測試可使用可控時鐘，不把 10 分鐘 RECOMMENDED 說成 RFC 強制固定值。\n三、CI／整合與故障注入測試\n正面：【RFC 明文】在政策效期內，以正確 client、相同 redirect_uri、綁定 challenge 與正確 verifier 單次兌換成功；public client 使用 PKCE S256 成功；confidential client 通過認證後成功；合法 scope/resource 不受影響。\n負面—生命週期與綁定：【RFC 明文】同一 code 第二次兌換拒絕；不同 client_id、未認證 confidential client、redirect_uri 缺失或不同、錯誤/缺失 verifier 均拒絕；verifier 不符時得到 RFC 7636 定義的 invalid_grant；code 到期後拒絕。\n負面—PKCE 降級：【RFC 明文 MUST】授權請求未帶 code_challenge，token 請求卻補帶 code_verifier 時必須拒絕；challenge_method 已綁定時不得改用其他方法驗證；public client 完全略過 PKCE 的流程須被阻擋。\n併發／跨 replica：【RFC 明文 MUST＋實作推論】對同一 code 同時發射多個請求並路由到不同 replica（另做延遲同步、切換 primary、重送相同 payload、回應遺失後重試），斷言恰好一個成功取得 tokens、其餘全數拒絕，且資料庫中只存在一次消費；在成功後向落後副本重播，亦不得再兌換成功，並驗證舊 tokens 的撤銷行為。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 1476,
+      "line_end": 1479,
+      "section": "4.1.2. Authorization Response",
+      "quote": "The authorization code MUST expire shortly after it is issued to mitigate the risk of leaks. A maximum authorization code lifetime of 10 minutes is RECOMMENDED."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1489,
+      "line_end": 1493,
+      "section": "4.1.2. Authorization Response",
+      "quote": "If an authorization code is used more than once, the authorization server MUST deny the request and SHOULD revoke (when possible) all tokens previously issued based on that authorization code. The authorization code is bound to the client identifier and redirection URI."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1628,
+      "line_end": 1640,
+      "section": "4.1.3. Access Token Request",
+      "quote": "redirect_uri REQUIRED, if the \"redirect_uri\" parameter was included in the authorization request as described in Section 4.1.1, and their values MUST be identical. client_id REQUIRED, if the client is not authenticating with the authorization server as described in Section 3.2.1. If the client type is confidential or the client was issued client credentials (or assigned other authentication requirements), the client MUST authenticate with the authorization server as described in Section 3.2.1."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1671,
+      "line_end": 1688,
+      "section": "4.1.3. Access Token Request",
+      "quote": "The authorization server MUST: o require client authentication for confidential clients or for any client that was issued client credentials (or with other authentication requirements), o authenticate the client if client authentication is included, o ensure that the authorization code was issued to the authenticated confidential client, or if the client is public, ensure that the code was issued to \"client_id\" in the request, o verify that the authorization code is valid, and o ensure that the \"redirect_uri\" parameter is present if the \"redirect_uri\" parameter was included in the initial authorization request as described in Section 4.1.1, and if included ensure that their values are identical."
+    },
+    {
+      "file": "rfc7636.md",
+      "line_start": 485,
+      "line_end": 494,
+      "section": "4.4. Server Returns the Code",
+      "quote": "When the server issues the authorization code in the authorization response, it MUST associate the \"code_challenge\" and \"code_challenge_method\" values with the authorization code so it can be verified later. Typically, the \"code_challenge\" and \"code_challenge_method\" values are stored in encrypted form in the \"code\" itself but could alternatively be stored on the server associated with the code."
+    },
+    {
+      "file": "rfc7636.md",
+      "line_start": 538,
+      "line_end": 540,
+      "section": "4.5. Client Sends the Authorization Code and the Code Verifier to the Token Endpoint",
+      "quote": "The \"code_challenge_method\" is bound to the Authorization Code when the Authorization Code is issued. That is the method that the token endpoint MUST use to verify the \"code_verifier\"."
+    },
+    {
+      "file": "rfc7636.md",
+      "line_start": 544,
+      "line_end": 564,
+      "section": "4.6. Server Verifies code_verifier before Returning the Tokens",
+      "quote": "Upon receipt of the request at the token endpoint, the server verifies it by calculating the code challenge from the received \"code_verifier\" and comparing it with the previously associated \"code_challenge\", after first transforming it according to the \"code_challenge_method\" method specified by the client. If the \"code_challenge_method\" from Section 4.3 was \"S256\", the received \"code_verifier\" is hashed by SHA-256, base64url-encoded, and then compared to the \"code_challenge\", i.e.: BASE64URL-ENCODE(SHA256(ASCII(code_verifier))) == code_challenge If the \"code_challenge_method\" from Section 4.3 was \"plain\", they are compared directly, i.e.: code_verifier == code_challenge. If the values are equal, the token endpoint MUST continue processing as normal (as defined by OAuth 2.0 [RFC6749]). If the values are not equal, an error response indicating \"invalid_grant\" as described in Section 5.2 of [RFC6749] MUST be returned."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 289,
+      "line_end": 330,
+      "section": "2.1.1. Authorization Code Grant",
+      "quote": "Clients MUST prevent authorization code injection attacks (see Section 4.5) and misuse of authorization codes using one of the following options: * Public clients MUST use PKCE [RFC7636] to this end, as motivated in Section 4.5.3.1. * For confidential clients, the use of PKCE [RFC7636] is RECOMMENDED, as it provides strong protection against misuse and injection of authorization codes as described in Section 4.5.3.1. Also, as a side effect, it prevents CSRF even in the presence of strong attackers as described in Section 4.7.1. * With additional precautions, described in Section 4.5.3.2, confidential OpenID Connect [OpenID.Core] clients MAY use the nonce parameter and the respective Claim in the ID Token instead. In any case, the PKCE challenge or OpenID Connect nonce MUST be transaction-specific and securely bound to the client and the user agent in which the transaction was started. Authorization servers are encouraged to make a reasonable effort at detecting and preventing the use of constant values for the PKCE challenge or OpenID Connect nonce. Note: Although PKCE was designed as a mechanism to protect native apps, this advice applies to all kinds of OAuth clients, including web applications. When using PKCE, clients SHOULD use PKCE code challenge methods that do not expose the PKCE verifier in the authorization request. Otherwise, attackers that can read the authorization request (cf. Attacker (A4) in Section 3) can break the security provided by PKCE. Currently, S256 is the only such method. Authorization servers MUST support PKCE [RFC7636]. If a client sends a valid PKCE code_challenge parameter in the authorization request, the authorization server MUST enforce the correct usage of code_verifier at the token endpoint. Authorization servers MUST mitigate PKCE downgrade attacks by ensuring that a token request containing a code_verifier parameter is accepted only if a code_challenge parameter was present in the authorization request; see Section 4.8.2 for details."
+    }
+  ],
+  "uncertainties": [
+    "RFC 未規定特定資料庫、快取、交易隔離實作、replica 同步上限或驗證執行順序；本設計以跨 replica 原子單次消費作為實作推論，不宣稱某項儲存技術為 RFC 強制。",
+    "Authorization code 的 10 分鐘最長效期是 RECOMMENDED 而非固定 MUST；其他拒絕情境的特定 HTTP 狀態或錯誤碼未逐一由 corpus 指定，除 RFC 7636 明載 verifier 不符回 invalid_grant 外，不捏造固定代碼。"
+  ]
+}

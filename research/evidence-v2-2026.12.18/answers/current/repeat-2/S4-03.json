@@ -1,0 +1,65 @@
+{
+  "task_id": "S4-03",
+  "answer": "設計/流程方案：\n1. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】先按能否維持憑證機密性區分 client type：SPA（user-agent-based）與行動 App（native application）屬於 public client；可把憑證保存在伺服器端且不暴露給終端使用者的後端整合屬於 confidential client。若同一系統由不同安全情境的元件組成且 AS 未提供整合註冊指引，用戶端 SHOULD 將各元件分開註冊，不可用同一組機密憑證涵蓋瀏覽器、App 與後端。\n2. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】client_id 不是 secret，且 MUST NOT 被單獨用來進行 client authentication；token endpoint 上僅帶 client_id 不得當成 confidential client 已認證。\n3. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】confidential client（或其他取得 client credentials 的用戶端）在 token endpoint MUST 依雙方建立的 client authentication method 認證；AS MAY 接受合乎其安全需求的認證方式，且用戶端每次請求 MUST NOT 使用超過一種認證方式。若核發 client password，AS MUST 支援 HTTP Basic；把 client_id/client_secret 放在 request body 的密碼認證方式屬 NOT RECOMMENDED，SHOULD 僅限無法直接使用 HTTP Basic 的用戶端，且該等參數只能放在 request body、MUST NOT 放在 request URI（因此 query string 永遠不合格）。\n4. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】AS 若在可行部署中能建立憑證核發/註冊流程並維護機密性，SHOULD 強制 client authentication；RECOMMENDED 使用非對稱密碼學方式，例如 mTLS for OAuth 2.0 或 Private Key JWT。既有 client password 可作受限方式，但應規劃遷移到強認證；對 public client，AS 雖 MAY 建立某種認證方法，MUST NOT 依賴 public client authentication 來識別用戶端。\n5. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】AS MUST NOT 為 client authentication 目的，核發 client password 或其他 client credentials 給 native application 或 user-agent-based application；RFC 亦允許在特定裝置上的特定 native app 安裝核發密碼或憑證的 MAY 例外，但這不放寬對共用內嵌 SPA/行動 App secret 的禁止，也不把 public client 變成可安全保存共享 secret 的 confidential client。\n6. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】token endpoint MUST 要求 TLS，且用戶端 MUST 以 HTTP POST 呼叫；這些要求涵蓋請求中傳輸的明文憑證。\n7. 【未規定／UNSPECIFIED】RFC 未規定 client secret 的固定長度、格式、輪替週期、撤銷生效秒數、儲存技術或特定錯誤碼；設計不得把這些實作參數寫成 RFC 強制值。\n可執行控制清單：\n- 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】註冊流程必須明確產生 client type；SPA 與行動 App 以 public client 註冊且不核發用於 client authentication 的 shared secret；後端整合以 confidential client 另行註冊並取得專屬認證設定。若歷史資料只有一組含 secret 的 SPA/後端混合註冊，先拆分元件。\n- 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】token endpoint 對 confidential client 要求認證；接受 HTTP Basic 作為已核發 client password 的必備方式，並可採用 mTLS/Private Key JWT 等更強方式。body 密碼認證只保留給確實無法使用 Basic 的舊式 confidential client，標記 NOT RECOMMENDED 並排入移除。\n- 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】任何把 client_secret 放在 URL query 的請求都不得作為認證成功；token endpoint 亦不得把同一請求中的 Basic、body 或其他認證欄位並用視為合法。client_id-only 請求不得通過 confidential client 認證。\n- 【實作推論】遷移時先盤點所有註冊與呼叫端：讓 SPA/行動 App 移除內嵌 secret 並改用獨立的 public client 註冊；後端改用獨立的 confidential client 憑證或金鑰；撤銷及輪替曾暴露於前端或 query 的舊 secret，並關閉舊共享註冊。此遷移不得以「已加速率限制」替代移除 public client secret。\n- 【實作推論】token endpoint 的日誌與錯誤輸出不得回顯 URL 中的 client_secret；對舊 client 的 cutover 以能否認證成功與是否仍外洩 secret 驗收，不設定 corpus 未載的固定寬限秒數。\n註冊、認證與遷移測試清單：\n- 【實作推論】正面：SPA 與行動 App 以 public client 註冊後，可在不帶 client_secret 的公開流程中運作；後端 confidential client 以 HTTP Basic 或部署的 mTLS/Private Key JWT 成功認證；確有需要的舊式 confidential client 使用 body 密碼參數且不使用 URI 時，僅在其受限例外政策下可通過。\n- 【實作推論】負面：SPA/行動 App 嘗試取得或使用 shared client credential 進行 client authentication 時，註冊或 token 請求必須失敗；僅帶 client_id 的 confidential token 請求、缺少認證、錯誤 secret、已撤銷或輪替前的舊 secret 均不得取得權杖。\n- 【實作推論】負面：把 client_secret 放在 query string（即使其他欄位正確）必須被拒絕且不發權杖；同時使用 Basic 與 body credentials、重複 client_id/client_secret 參數或把憑證放在非 body/URI 位置亦不得通過。\n- 【實作推論】遷移驗收：split 前的舊 SPA secret 已失效；舊後端改用新專屬憑證後可成功呼叫 token endpoint；新產生的前端 bundle/App 設定中沒有 client_secret；以明文 HTTP 打 token endpoint 的測試必須被 TLS 強制政策阻擋。\n- 【實作推論】相容性負面：不得把 public client 的 client_id 與已洩漏的舊 secret 組合成 confidential 認證繞過；舊共享 secret 只能用於移除前必要輪替，且 body 認證不得延伸到新的 SPA/行動 App 註冊。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 761,
+      "line_end": 789,
+      "section": "2.1. Client Types",
+      "quote": "OAuth defines two client types, based on their ability to authenticate securely with the authorization server (i.e., ability to maintain the confidentiality of their client credentials): confidential Clients capable of maintaining the confidentiality of their credentials (e.g., client implemented on a secure server with restricted access to the client credentials), or capable of secure client authentication using other means. public Clients incapable of maintaining the confidentiality of their credentials (e.g., clients executing on the device used by the resource owner, such as an installed native application or a web browser-based application), and incapable of secure client authentication via any other means. The client type designation is based on the authorization server's definition of secure authentication and its acceptable exposure levels of client credentials. The authorization server SHOULD NOT make assumptions about the client type. A client may be implemented as a distributed set of components, each with a different client type and security context (e.g., a distributed client with both a confidential server-based component and a public browser-based component). If the authorization server does not provide support for such clients or does not provide guidance with regard to their registration, the client SHOULD register each component as a separate client."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 840,
+      "line_end": 845,
+      "section": "2.2. Client Identifier",
+      "quote": "The authorization server issues the registered client a client identifier -- a unique string representing the registration information provided by the client. The client identifier is not a secret; it is exposed to the resource owner and MUST NOT be used alone for client authentication. The client identifier is unique to the authorization server."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 862,
+      "line_end": 880,
+      "section": "2.3. Client Authentication",
+      "quote": "If the client type is confidential, the client and authorization server establish a client authentication method suitable for the security requirements of the authorization server. The authorization server MAY accept any form of client authentication meeting its security requirements. Confidential clients are typically issued (or establish) a set of client credentials used for authenticating with the authorization server (e.g., password, public/private key pair). The authorization server MAY establish a client authentication method with public clients. However, the authorization server MUST NOT rely on public client authentication for the purpose of identifying the client. The client MUST NOT use more than one authentication method in each request."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 884,
+      "line_end": 892,
+      "section": "2.3.1. Client Password",
+      "quote": "Clients in possession of a client password MAY use the HTTP Basic authentication scheme as defined in [RFC2617] to authenticate with the authorization server. The client identifier is encoded using the \"application/x-www-form-urlencoded\" encoding algorithm per Appendix B, and the encoded value is used as the username; the client password is encoded using the same algorithm and used as the password. The authorization server MUST support the HTTP Basic authentication scheme for authenticating clients that were issued a client password."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 919,
+      "line_end": 924,
+      "section": "2.3.1. Client Password",
+      "quote": "Including the client credentials in the request-body using the two parameters is NOT RECOMMENDED and SHOULD be limited to clients unable to directly utilize the HTTP Basic authentication scheme (or other password-based HTTP authentication schemes). The parameters can only be transmitted in the request-body and MUST NOT be included in the request URI."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1213,
+      "line_end": 1230,
+      "section": "3.2./3.2.1. Token Endpoint and Client Authentication",
+      "quote": "Since requests to the token endpoint result in the transmission of clear-text credentials (in the HTTP request and response), the authorization server MUST require the use of TLS as described in Section 1.6 when sending requests to the token endpoint. The client MUST use the HTTP \"POST\" method when making access token requests. Parameters sent without a value MUST be treated as if they were omitted from the request. The authorization server MUST ignore unrecognized request parameters. Request and response parameters MUST NOT be included more than once. # 3.2.1. Client Authentication Confidential clients or other clients issued client credentials MUST authenticate with the authorization server as described in Section 2.3 when making requests to the token endpoint."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3028,
+      "line_end": 3033,
+      "section": "10.1. Client Authentication",
+      "quote": "The authorization server MUST NOT issue client passwords or other client credentials to native application or user-agent-based application clients for the purpose of client authentication. The authorization server MAY issue a client password or other credentials for a specific installation of a native application client on a specific device."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 443,
+      "line_end": 457,
+      "section": "2.5. Client Authentication",
+      "quote": "Authorization servers SHOULD enforce client authentication if it is feasible, in the particular deployment, to establish a process for issuance/registration of credentials for clients and ensuring the confidentiality of those credentials. It is RECOMMENDED to use asymmetric cryptography for client authentication, such as mutual TLS for OAuth 2.0 [RFC8705] or signed JWTs (\"Private Key JWT\") in accordance with [RFC7521] and [RFC7523]. The latter is defined in [OpenID.Core] as the client authentication method private_key_jwt). When asymmetric cryptography for client authentication is used, authorization servers do not need to store sensitive symmetric keys, making these methods more robust against leakage of keys."
+    }
+  ],
+  "uncertainties": [
+    "RFC 未規定 client secret 的固定長度、輪替週期、撤銷生效時間、儲存技術、具體錯誤碼或特定的 wide cutover 時程；本文不補造這些門檻。"
+  ]
+}

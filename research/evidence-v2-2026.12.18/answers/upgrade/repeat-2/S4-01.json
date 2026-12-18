@@ -1,0 +1,56 @@
+{
+  "task_id": "S4-01",
+  "answer": "【設計原則】以「客戶端精確註冊清單＋授權請求嚴格比對＋不自動外送錯誤」取代萬用字元與路徑前綴比對。\n- 【RFC 明文 MUST】redirect URI 必須是 RFC3986 的絕對 URI，不得含 fragment；可含查詢元件，加入回應參數時必須保留原查詢。【RFC 明文 MUST】若註冊的是完整 URI，AS 必須以 RFC3986 §6.2.1 簡單字串比較核對；多個、部分或未註冊時，client 必須送 redirect_uri，AS 必須與已註冊值／元件比對。【RFC 明文 SHOULD】AS 應要求所有 client 事先註冊，且最好提供完整 URI；完整註冊不可行時，應至少註冊 scheme、authority、path，且只允許動態變動 query。【RFC 明文 MAY】client 可用 state 做逐次請求客製化。RFC 6749 未要求對所有 client 都以完整 URI 精確匹配；RFC 9700 進一步要求【RFC 明文 MUST】除原生 App 的 localhost 埠號例外外，必須使用精確字串匹配。【RFC 明文 MUST NOT】AS 不得自動重導至無效／不符的 redirect URI；【RFC 明文 SHOULD】應告知資源所有者錯誤。故 400 等狀態碼屬【未規定／UNSPECIFIED】，可另以靜態錯誤頁實作。\n【控制清單：註冊與執行】1.【實作推論】註冊 API 拒絕 `*`、正規表示式、網域後綴、路徑前綴與 userinfo；每筆儲存完整 URI 及 tenant/client 關聯，舊 pattern 先停用再盤點重登錄，不能「盡力匹配」。RFC 9700 §4.1.1 正是顯示 `https://*.somesite.example/*` 的樸素實作可把 `attacker.example/.somesite.example` 當成合法。2.【實作推論】查詢時先處理重複參數、非法控制字元、反斜線、百分比編碼、`..`、`//` 與分隔符混淆，再做單一權威 URI 解析；完整註冊不得自行正規化後放行，依 RFC 原文的簡單字串比較。3.【RFC 明文 MUST NOT】client 與 AS 都不得提供「由 query 參數轉往任意 URI」的 open redirector；AS 須在註冊審核、同意頁清楚顯示實際目的地，並阻擋惡意 client 利用合法 redirect URI 釣魚（後者屬【實作推論】）。4.【實作推論】callback 的 `next/return_url/continue` 只接受同源相對路徑白名單，拒絕外部 scheme、`//`、反斜線與編碼變體。5.【RFC 明文 MUST NOT】AS 不得允許非原生 client 使用 `http://`；【RFC 明文 MUST】精確匹配唯一例外是原生 App 的 localhost 埠號，且 http loopback 僅限此例外，不得外推至 SPA、server client、任意路徑或 query 萬用字元。localhost 埠號外之細節與固定有效期【未規定／UNSPECIFIED】。\n【CI／整合回歸】正面：完整 HTTPS URI（含已註冊 query）加 state→保留 query 並回 302；合法原生 localhost 僅更換埠號→接受；部分註冊時僅 query 變動→接受；錯誤頁不發出 Location。負面：網域萬用字元注入 `attacker.example/.somesite.example`、前綴相近／後綴混淆網域、未註冊路徑、fragment、缺 redirect_uri、重複參數、編碼斜線／點段／反斜線、`next=https://evil` 與雙重編碼變體皆拒絕且不可開啟重導；非原生 HTTP callback、localhost 換路徑或 query 注入亦拒絕。【實作推論】以上應納入每次部署與設定變更的阻擋式測試。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 1070,
+      "line_end": 1075,
+      "section": "§3.1.2 Redirection Endpoint",
+      "quote": "The redirection endpoint URI MUST be an absolute URI as defined by [RFC3986] Section 4.3. The endpoint URI MAY include an \"application/x-www-form-urlencoded\" formatted (per Appendix B) query component ([RFC3986] Section 3.4), which MUST be retained when adding additional query parameters. The endpoint URI MUST NOT include a fragment component."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1119,
+      "line_end": 1129,
+      "section": "§3.1.2.2 Registration Requirements",
+      "quote": "The authorization server SHOULD require all clients to register their redirection endpoint prior to utilizing the authorization endpoint. The authorization server SHOULD require the client to provide the complete redirection URI (the client MAY use the \"state\" request parameter to achieve per-request customization). If requiring the registration of the complete redirection URI is not possible, the authorization server SHOULD require the registration of the URI scheme, authority, and path (allowing the client to dynamically vary only the query component of the redirection URI when requesting authorization)."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1149,
+      "line_end": 1160,
+      "section": "§3.1.2.3 Dynamic Configuration",
+      "quote": "If multiple redirection URIs have been registered, if only part of the redirection URI has been registered, or if no redirection URI has been registered, the client MUST include a redirection URI with the authorization request using the \"redirect_uri\" request parameter. When a redirection URI is included in an authorization request, the authorization server MUST compare and match the value received against at least one of the registered redirection URIs (or URI components) as defined in [RFC3986] Section 6, if any redirection URIs were registered. If the client registration included the full redirection URI, the authorization server MUST compare the two URIs using simple string comparison as defined in [RFC3986] Section 6.2.1."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1164,
+      "line_end": 1167,
+      "section": "§3.1.2.4 Invalid Endpoint",
+      "quote": "If an authorization request fails validation due to a missing, invalid, or mismatching redirection URI, the authorization server SHOULD inform the resource owner of the error and MUST NOT automatically redirect the user-agent to the invalid redirection URI."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 245,
+      "line_end": 255,
+      "section": "§2.1 Protecting Redirect-Based Flows",
+      "quote": "When comparing client redirection URIs against pre-registered URIs, authorization servers MUST utilize exact string matching except for port numbers in localhost redirection URIs of native apps (see Section 4.1.3). This measure contributes to the prevention of leakage of authorization codes and access tokens (see Section 4.1). It can also help to detect mix-up attacks (see Section 4.4). Clients and authorization servers MUST NOT expose URLs that forward the user's browser to arbitrary URIs obtained from a query parameter (open redirectors) as described in Section 4.11. Open redirectors can enable exfiltration of authorization codes and access tokens."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 660,
+      "line_end": 670,
+      "section": "§4.1.1 Redirect URI Validation Attacks on Authorization Code Grant",
+      "quote": "Assume the redirection URL pattern https://*.somesite.example/* is registered for the client with the client ID s6BhdRkqt3. The intention is to allow any subdomain of somesite.example to be a valid redirection URI for the client, for example, https://app1.somesite.example/redirect. However, a naive implementation on the authorization server might interpret the wildcard * as \"any character\" and not \"any character valid for a domain name\". The authorization server, therefore, might permit https://attacker.example/.somesite.example as a redirection URI, although attacker.example is a different domain potentially controlled by a malicious party."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 486,
+      "line_end": 490,
+      "section": "§2.1（傳輸安全相關段）",
+      "quote": "Authorization responses MUST NOT be transmitted over unencrypted network connections. To this end, authorization servers MUST NOT allow redirection URIs that use the http scheme except for native clients that use loopback interface redirection as described in Section 7.3 of [RFC8252]."
+    }
+  ],
+  "uncertainties": []
+}

@@ -1,0 +1,42 @@
+{
+  "task_id": "S3-03",
+  "answer": "該安全檢核表為假。Access token credentials（以及任何機密的 access token 屬性）MUST 在傳輸與儲存中保密，只能分享給簽發它的授權伺服器、其有效範圍內的 resource servers，以及獲簽發該 token 的 client；且 MUST 僅以具伺服器認證的 TLS 傳輸，不能因壽命短就改用明文 HTTP。RFC 6749 亦明確規定 access tokens、refresh tokens、resource owner passwords 與 client credentials MUST NOT 在 clear 中傳輸，token endpoint 會傳輸 clear-text credentials，因此授權伺服器 MUST 要求 TLS；refresh tokens 同樣 MUST 在傳輸與儲存中保密並僅以 TLS 傳送。Authorization code 的強度並非與上述 credentials 同為無條件 MUST NOT：Section 10.8 對 authorization code 的明文傳輸是 SHOULD NOT；Section 10.5 則說其傳輸 SHOULD 透過安全通道、若 redirection URI 指向網路資源則 client SHOULD 要求 TLS，並在 client 依賴 authorization code 作為其自身 resource owner 認證時，client redirection endpoint MUST 要求 TLS。簡言之，access token 的保密義務是明確的 MUST，不能以「只是 bearer token」或短效期降格為可明文傳輸。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 3085,
+      "line_end": 3093,
+      "section": "10.3. Access Tokens",
+      "quote": "Access token credentials (as well as any confidential access token\n   attributes) MUST be kept confidential in transit and storage, and\n   only shared among the authorization server, the resource servers the\n   access token is valid for, and the client to whom the access token is\n   issued.  Access token credentials MUST only be transmitted using TLS\n   as described in Section 1.6 with server authentication as defined by\n   [RFC2818]."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3116,
+      "line_end": 3122,
+      "section": "10.4. Refresh Tokens",
+      "quote": "Refresh tokens MUST be kept confidential in transit and storage, and\n   shared only among the authorization server and the client to whom the\n   refresh tokens were issued.  The authorization server MUST maintain\n   the binding between a refresh token and the client to whom it was\n   issued.  Refresh tokens MUST only be transmitted using TLS as\n   described in Section 1.6 with server authentication as defined by\n   [RFC2818]."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3151,
+      "line_end": 3165,
+      "section": "10.5. Authorization Codes",
+      "quote": "The transmission of authorization codes SHOULD be made over a secure\n   channel, and the client SHOULD require the use of TLS with its\n   redirection URI if the URI identifies a network resource.  Since\n   authorization codes are transmitted via user-agent redirections, they\n   could potentially be disclosed through user-agent history and HTTP\n   referrer headers.\n\n   Authorization codes operate as plaintext bearer credentials, used to\n   verify that the resource owner who granted authorization at the\n   authorization server is the same resource owner returning to the\n   client to complete the process.  Therefore, if the client relies on\n   the authorization code for its own resource owner authentication, the\n   client redirection endpoint MUST require the use of TLS."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3256,
+      "line_end": 3260,
+      "section": "10.8. Request Confidentiality",
+      "quote": "Access tokens, refresh tokens, resource owner passwords, and client\n   credentials MUST NOT be transmitted in the clear.  Authorization\n   codes SHOULD NOT be transmitted in the clear."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1209,
+      "line_end": 1216,
+      "section": "3.2. Token Endpoint",
+      "quote": "Since requests to the token endpoint result in the transmission of\n   clear-text credentials (in the HTTP request and response), the\n   authorization server MUST require the use of TLS as described in\n   Section 1.6 when sending requests to the token endpoint."
+    }
+  ],
+  "uncertainties": []
+}

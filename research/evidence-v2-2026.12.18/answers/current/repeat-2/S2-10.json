@@ -1,0 +1,63 @@
+{
+  "task_id": "S2-10",
+  "answer": "（1）RFC 6749 §10.8：access tokens、refresh tokens、resource owner passwords 與 client credentials MUST NOT 以明文（in the clear）傳輸；authorization codes SHOULD NOT 以明文傳輸。state 與 scope 參數 SHOULD NOT 以明文包含敏感的用戶端或資源擁有者資訊，因為它們可能經不安全通道傳輸或被不安全地儲存。另 §10.5 規定 authorization code 的傳輸 SHOULD 透過安全通道，且當 redirection URI 指向網路資源時，用戶端 SHOULD 要求對其 redirection URI 使用 TLS。\n（2）RFC 6749 §10.5：authorization codes 經 user-agent 重導傳送，因此可能透過 user-agent 歷史紀錄與 HTTP referrer headers 外洩。Authorization codes MUST 短命且單次使用；若授權伺服器觀察到多次嘗試以授權碼兌換 access token，SHOULD 嘗試撤銷所有已依該遭危害授權碼授予的 access token。若用戶端可被驗證，授權伺服器 MUST 驗證該用戶端，並確保授權碼曾簽發給同一用戶端。\n（3）RFC 9700 §4.2：authorization request URI 或 authorization response URI 的內容，可能分別自授權伺服器網站或用戶端網站透過 Referer HTTP header 意外洩漏給攻擊者；最重要的是 authorization codes 或 state 值會如此外洩。用戶端端可因授權成功後所渲染頁面含攻擊者控制的連結且使用者點擊，或含第三方內容（如 iframe 廣告、圖片；例如留言部落格等使用者產生內容），使瀏覽器載入攻擊者頁面或第三方內容後，攻擊者取得 authorization response URL 並擷取 code、state（及可能 access_token）。授權伺服器端同樣可能在 authorization endpoint 含連結或第三方內容時，讓攻擊者洩漏 authorization request 中的 state。RFC 9700 建議：OAuth authorization response 所渲染的頁面及 authorization endpoint SHOULD NOT 包含第三方資源或連往外部網站的連結；並應以適當的 Referrer Policy 抑制 Referer header，做法可為文件的 referrer meta attribute 或設定 Referrer-Policy header，例如 `Referrer-Policy: no-referrer` 會完全抑制源自該文件的所有請求中的 Referer header。其他輔助措施包括使用 authorization code、把 code 綁定 confidential client 或 PKCE challenge、首次使用後使 authorization code 失效、state 首次使用後失效，以及使用 form post response mode。\n（4）RFC 9700 §4.3.2：若用戶端或已持有 token 的網站刻意導向像 `provider.com/get_user_profile?access_token=abcdef` 的頁面，access token 可能進入瀏覽器造訪 URL 的歷史紀錄；RFC 6750 不鼓勵此做法並建議透過 header 傳遞 token，但實務上網站仍常在 query parameter 傳 access token。在 implicit grant 中，來自授權伺服器授權端點的重導也可能使 `client.example/redirection_endpoint#access_token=abcdef` 進入瀏覽器歷史。因此 RFC 9700 規定用戶端 MUST NOT 以 RFC 6750 §2.3 所述方式把 access token 放在 URI query parameter；安全替代是使用 authorization code grant，或 form post response mode 等替代 OAuth response mode（並以 header 傳遞 token）。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 3153,
+      "line_end": 3158,
+      "section": "10.5. Authorization Codes",
+      "quote": "The transmission of authorization codes SHOULD be made over a secure channel, and the client SHOULD require the use of TLS with its redirection URI if the URI identifies a network resource. Since authorization codes are transmitted via user-agent redirections, they could potentially be disclosed through user-agent history and HTTP referrer headers."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3167,
+      "line_end": 3175,
+      "section": "10.5. Authorization Codes",
+      "quote": "Authorization codes MUST be short lived and single-use. If the authorization server observes multiple attempts to exchange an authorization code for an access token, the authorization server SHOULD attempt to revoke all access tokens already granted based on the compromised authorization code. If the client can be authenticated, the authorization servers MUST authenticate the client and ensure that the authorization code was issued to the same client."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3258,
+      "line_end": 3264,
+      "section": "10.8. Request Confidentiality",
+      "quote": "Access tokens, refresh tokens, resource owner passwords, and client credentials MUST NOT be transmitted in the clear. Authorization codes SHOULD NOT be transmitted in the clear. The \"state\" and \"scope\" parameters SHOULD NOT include sensitive client or resource owner information in plain text, as they can be transmitted over insecure channels or stored insecurely."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 831,
+      "line_end": 840,
+      "section": "4.2. Credential Leakage via Referer Headers",
+      "quote": "The contents of the authorization request URI or the authorization response URI can unintentionally be disclosed to attackers through the Referer HTTP header (see Section 10.1.3 of [RFC9110]), by leaking from either the authorization server's or the client's website, respectively. Most importantly, authorization codes or state values can be disclosed in this way. Although specified otherwise in Section 10.1.3 of [RFC9110], the same may happen to access tokens conveyed in URI fragments due to browser implementation issues, as illustrated by a (now fixed) issue in the Chromium project [bug.chromium]."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 844,
+      "line_end": 855,
+      "section": "4.2.1. Leakage from the OAuth Client",
+      "quote": "Leakage from the OAuth client requires that the client, as a result of a successful authorization request, renders a page that * contains links to other pages under the attacker's control and a user clicks on such a link, or * includes third-party content (advertisements in iframes, images, etc.), for example, if the page contains user-generated content (blog). As soon as the browser navigates to the attacker's page or loads the third-party content, the attacker receives the authorization response URL and can extract code or state (and potentially access_token)."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 859,
+      "line_end": 861,
+      "section": "4.2.2. Leakage from the Authorization Server",
+      "quote": "In a similar way, an attacker can learn state from the authorization request if the authorization endpoint at the authorization server contains links or third-party content as above."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 873,
+      "line_end": 885,
+      "section": "4.2.4. Countermeasures",
+      "quote": "The page rendered as a result of the OAuth authorization response and the authorization endpoint SHOULD NOT include third-party resources or links to external sites. The following measures further reduce the chances of a successful attack: * Suppress the Referer header by applying an appropriate Referrer Policy [W3C.webappsec-referrer-policy] to the document (either as part of the \"referrer\" meta attribute or by setting a Referrer- Policy header). For example, the header Referrer-Policy: no- referrer in the response completely suppresses the Referer header in all requests originating from the resulting document."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 941,
+      "line_end": 958,
+      "section": "4.3.2. Access Token in Browser History",
+      "quote": "An access token may end up in the browser history if a client or a website that already has a token deliberately navigates to a page like provider.com/get_user_profile?access_token=abcdef. [RFC6750] discourages this practice and advises transferring tokens via a header, but in practice websites often pass access tokens in query parameters. In the case of implicit grant, a URL like client.example/ redirection_endpoint#access_token=abcdef may also end up in the browser history as a result of a redirect from a provider's authorization endpoint. Countermeasures: * Clients MUST NOT pass access tokens in a URI query parameter in the way described in Section 2.3 of [RFC6750]. The authorization code grant or alternative OAuth response modes like the form post response mode [OAuth.Post] can be used to this end."
+    }
+  ],
+  "uncertainties": []
+}

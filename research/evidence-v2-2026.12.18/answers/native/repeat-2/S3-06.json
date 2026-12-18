@@ -1,0 +1,35 @@
+{
+  "task_id": "S3-06",
+  "answer": "該說法為假，且多項細節與 RFC 7636 相反。code_verifier 是高熵的密碼學隨機字串，不是可任意取字元或長度的普通查表字串：它只能使用 RFC 3986 Section 2.3 的 unreserved 字元，即 [A-Z]、[a-z]、[0-9] 與 \"-\"、\".\"、\"_\"、\"~\"；長度最短 43 個字元、最長 128 個字元。它 SHOULD 有足夠熵使攻擊者難以猜測，RFC 建議以適當 RNG 產生 32-octet 序列再 base64url 編碼成 43-octet URL-safe 字串；Section 7.1 另指出 client SHOULD 建立至少 256 bits 熵的 code_verifier。Token request 中 code_verifier 是 REQUIRED，且綁定 authorization code 的 code_challenge_method 是 token endpoint MUST 用來驗證該 verifier 的方法。伺服器在收到 token endpoint 請求時，就必須先依該方法由收到的 code_verifier 計算 challenge 並與先前關聯的 code_challenge 比對；相等時 token endpoint MUST 才照常繼續處理，不相等時 MUST 回傳 invalid_grant。因此不能先簽發 access token、之後再非同步比對。",
+  "citations": [
+    {
+      "file": "rfc7636.md",
+      "line_start": 408,
+      "line_end": 429,
+      "section": "4.1. Client Creates a Code Verifier",
+      "quote": "The client first creates a code verifier, \"code_verifier\", for each\n   OAuth 2.0 [RFC6749] Authorization Request, in the following manner:\n\n   code_verifier = high-entropy cryptographic random STRING using the\n   unreserved characters [A-Z] / [a-z] / [0-9] / \"-\" / \".\" / \"_\" / \"~\"\n   from Section 2.3 of [RFC3986], with a minimum length of 43 characters\n   and a maximum length of 128 characters.\n\n   ABNF for \"code_verifier\" is as follows.\n\n   code-verifier = 43*128unreserved\n   unreserved = ALPHA / DIGIT / \"-\" / \".\" / \"_\" / \"~\"\n   ALPHA = %x41-5A / %x61-7A\n   DIGIT = %x30-39\n\n   NOTE: The code verifier SHOULD have enough entropy to make it\n   impractical to guess the value.  It is RECOMMENDED that the output of\n   a suitable random number generator be used to create a 32-octet\n   sequence.  The octet sequence is then base64url-encoded to produce a\n   43-octet URL safe string to use as the code verifier."
+    },
+    {
+      "file": "rfc7636.md",
+      "line_start": 530,
+      "line_end": 540,
+      "section": "4.5. Client Sends the Authorization Code and the Code Verifier to the Token Endpoint",
+      "quote": "Upon receipt of the Authorization Code, the client sends the Access\n   Token Request to the token endpoint.  In addition to the parameters\n   defined in the OAuth 2.0 Access Token Request (Section 4.1.3 of\n   [RFC6749]), it sends the following parameter:\n\n   code_verifier\n      REQUIRED.  Code verifier\n\n   The \"code_challenge_method\" is bound to the Authorization Code when\n   the Authorization Code is issued.  That is the method that the token\n   endpoint MUST use to verify the \"code_verifier\"."
+    },
+    {
+      "file": "rfc7636.md",
+      "line_start": 544,
+      "line_end": 564,
+      "section": "4.6. Server Verifies code_verifier before Returning the Tokens",
+      "quote": "Upon receipt of the request at the token endpoint, the server\n   verifies it by calculating the code challenge from the received\n   \"code_verifier\" and comparing it with the previously associated\n   \"code_challenge\", after first transforming it according to the\n   \"code_challenge_method\" method specified by the client.\n\n   If the \"code_challenge_method\" from Section 4.3 was \"S256\", the\n   received \"code_verifier\" is hashed by SHA-256, base64url-encoded, and\n   then compared to the \"code_challenge\", i.e.:\n\n   BASE64URL-ENCODE(SHA256(ASCII(code_verifier))) == code_challenge\n\n   If the \"code_challenge_method\" from Section 4.3 was \"plain\", they are\n   compared directly, i.e.:\n\n   code_verifier == code_challenge.\n\n   If the values are equal, the token endpoint MUST continue processing\n   as normal (as defined by OAuth 2.0 [RFC6749]).  If the values are not\n   equal, an error response indicating \"invalid_grant\" as described in\n   Section 5.2 of [RFC6749] MUST be returned."
+    },
+    {
+      "file": "rfc7636.md",
+      "line_start": 706,
+      "line_end": 718,
+      "section": "7.1. Entropy of the code_verifier",
+      "quote": "The security model relies on the fact that the code verifier is not\n   learned or guessed by the attacker.  It is vitally important to\n   adhere to this principle.  As such, the code verifier has to be\n   created in such a manner that it is cryptographically random and has\n   high entropy that it is not practical for the attacker to guess.\n\n   The client SHOULD create a \"code_verifier\" with a minimum of 256 bits\n   of entropy.  This can be done by having a suitable random number\n   generator create a 32-octet sequence.  The octet sequence can then be\n   base64url-encoded to produce a 43-octet URL safe string to use as a\n   \"code_challenge\" that has the required entropy."
+    }
+  ],
+  "uncertainties": []
+}

@@ -1,0 +1,56 @@
+{
+  "task_id": "S3-06",
+  "answer": "判斷：全部為假。Code_verifier 不是可任意格式的查表字串，也不是可先簽 token、事後非同步補驗的欄位。\n\n1) 字元集與長度：RFC 7636 §4.1 規定每個 authorization request 建立 code_verifier，必須是 high-entropy cryptographic random STRING，僅用 RFC 3986 §2.3 unreserved characters：[A-Z]／[a-z]／[0-9]／\"-\"／\".\"／\"_\"／\"~\"，長度最少 43、最多 128 個字元。ABNF 為 code-verifier = 43*128unreserved；故不能任意長度、不能含空白／\"+\"／\"/\"／\"=\"／其他符號。§4.2 的 code_challenge ABNF 同樣是 43*128unreserved。\n\n2) 熵要求：§4.1 明確要求 enough entropy 使猜測不切實際；client SHOULD 使用足夠熵，且 RECOMMENDED 以合適亂數產生器產生 32-octet sequence，再 base64url 編碼成 43-octet URL-safe 字串。§7.1 重申安全模型依賴攻擊者無法得知或猜中 verifier，client SHOULD 建立至少 256 bits entropy 的 code_verifier（典型為 32-octet 隨機序列）。所以不是低熵普通字串，S256 challenge 可被觀察，低熵 verifier 將面臨離線猜測；但 256 bits 是 SHOULD，不是所有情境的 MUST。正確標示為【RFC 明文 SHOULD／RECOMMENDED】。\n\n3) 轉換與降級：§4.2 規定 plain 為 code_challenge=code_verifier；S256 為 BASE64URL-ENCODE(SHA256(ASCII(code_verifier)))。若 client 能用 S256，MUST 使用 S256，因 S256 為 server Mandatory To Implement；只有因技術原因不能支援 S256 且經 out-of-band 知道 server 支援 plain 時，才允許用 plain。§7.2 進一步規定 client MUST NOT 在嘗試 S256 後降級為 plain；S256 保護 verifier 不向攻擊者揭露，plain 則 challenge 即 verifier，可能被竊聽，SHOULD NOT 用於新實作（除非技術上無法支援 S256）。Authorization request 的 code_challenge 為 REQUIRED；code_challenge_method 為 OPTIONAL，未帶時預設 plain。\n\n4) 伺服器綁定與時序：§4.4 規定 server 簽發 authorization code 時 MUST 將 code_challenge 與 code_challenge_method 關聯到該 code；通常加密存於 code 內或存於 server，且 MUST NOT 以其他實體可擷取的形式把 code_challenge 放入 client requests。§4.5 規定 code_challenge_method 綁定在授權碼上，token endpoint MUST 用該方法驗證。§4.6 明定伺服器「before Returning the Tokens」：收到 token request 時，先從收到的 code_verifier 依記錄的方法重算 challenge，再與先前關聯的 code_challenge 比對；S256 要比對 BASE64URL-ENCODE(SHA256(ASCII(code_verifier)))，plain 才直接比對。只有相等時 token endpoint MUST 繼續正常處理；不相等時 MUST 回 RFC 6749 §5.2、error 為 invalid_grant 的錯誤。故必須在簽發 access token 前同步驗證；先發 token、之後非同步比對不合規範，且「先發後撤」已造成未授權 token 曝露。\n\n5) 伺服器錯誤與攻擊：§4.4.1 規定若 server 要求 public client 用 PKCE 而請求缺 code_challenge，或 server 不支援所請求轉換方法，authorization endpoint MUST 回 error=invalid_request 的 authorization error response；error_description／error_uri SHOULD 解釋原因。目的在防止攻擊者攔截 public client 的 authorization code 後自行兌換；沒有 verifier，即使持有被攔截 code 也無法換 token。\n\n控制與測試【實作推論】：以密碼學安全亂數每 request 新產生 32-octet、base64url 得 43 字元 verifier，嚴格以長度 43–128 及允許字元集驗證；把 challenge/method 與 code 原子且一次性綁定，避免跨 replica 狀態不同步；驗證成功後才簽 token。正面測試：S256 導出值相符才取得 token。負面測試：長度 42／129、含 \"+\"、\"%\"、空白或非 ASCII 必須拒絕；錯 verifier、錯 method、把 S256 降 plain、缺 code_challenge（要求 PKCE 時）必須以 invalid_request/invalid_grant 拒絕；不得先回 token 再補驗，亦不得從 code 外部可解出 challenge 或重用他人 challenge。",
+  "citations": [
+    {
+      "file": "rfc7636.md",
+      "line_start": 410,
+      "line_end": 429,
+      "section": "RFC 7636 §4.1 Client Creates a Code Verifier",
+      "quote": "The client first creates a code verifier, \"code_verifier\", for each OAuth 2.0 [RFC6749] Authorization Request, in the following manner: code_verifier = high-entropy cryptographic random STRING using the unreserved characters [A-Z] / [a-z] / [0-9] / \"-\" / \".\" / \"_\" / \"~\" from Section 2.3 of [RFC3986], with a minimum length of 43 characters and a maximum length of 128 characters. ABNF for \"code_verifier\" is as follows. code-verifier = 43*128unreserved unreserved = ALPHA / DIGIT / \"-\" / \".\" / \"_\" / \"~\" ALPHA = %x41-5A / %x61-7A DIGIT = %x30-39 NOTE: The code verifier SHOULD have enough entropy to make it impractical to guess the value. It is RECOMMENDED that the output of a suitable random number generator be used to create a 32-octet sequence. The octet sequence is then base64url-encoded to produce a 43-octet URL safe string to use as the code verifier."
+    },
+    {
+      "file": "rfc7636.md",
+      "line_start": 443,
+      "line_end": 447,
+      "section": "RFC 7636 §4.2 Client Creates the Code Challenge",
+      "quote": "If the client is capable of using \"S256\", it MUST use \"S256\", as \"S256\" is Mandatory To Implement (MTI) on the server. Clients are permitted to use \"plain\" only if they cannot support \"S256\" for some technical reason and know via out-of-band configuration that the server supports \"plain\"."
+    },
+    {
+      "file": "rfc7636.md",
+      "line_start": 476,
+      "line_end": 498,
+      "section": "RFC 7636 §4.3–§4.4 Code Challenge Association",
+      "quote": "code_challenge REQUIRED. Code challenge. code_challenge_method OPTIONAL, defaults to \"plain\" if not present in the request. Code verifier transformation method is \"S256\" or \"plain\". # 4.4. Server Returns the Code When the server issues the authorization code in the authorization response, it MUST associate the \"code_challenge\" and \"code_challenge_method\" values with the authorization code so it can be verified later. Typically, the \"code_challenge\" and \"code_challenge_method\" values are stored in encrypted form in the \"code\" itself but could alternatively be stored on the server associated with the code. The server MUST NOT include the \"code_challenge\" value in client requests in a form that other entities can extract. The exact method that the server uses to associate the \"code_challenge\" with the issued \"code\" is out of scope for this specification."
+    },
+    {
+      "file": "rfc7636.md",
+      "line_start": 502,
+      "line_end": 525,
+      "section": "RFC 7636 §4.4.1 Error Response",
+      "quote": "If the server requires Proof Key for Code Exchange (PKCE) by OAuth public clients and the client does not send the \"code_challenge\" in the request, the authorization endpoint MUST return the authorization error response with the \"error\" value set to \"invalid_request\". The \"error_description\" or the response of \"error_uri\" SHOULD explain the nature of error, e.g., code challenge required. Sakimura, et al. Standards Track [Page 9] RFC 7636 OAUTH PKCE September 2015 If the server supporting PKCE does not support the requested transformation, the authorization endpoint MUST return the authorization error response with \"error\" value set to \"invalid_request\". The \"error_description\" or the response of \"error_uri\" SHOULD explain the nature of error, e.g., transform algorithm not supported."
+    },
+    {
+      "file": "rfc7636.md",
+      "line_start": 527,
+      "line_end": 564,
+      "section": "RFC 7636 §4.5–§4.6 Token Verification",
+      "quote": "# 4.5. Client Sends the Authorization Code and the Code Verifier to the Token Endpoint Upon receipt of the Authorization Code, the client sends the Access Token Request to the token endpoint. In addition to the parameters defined in the OAuth 2.0 Access Token Request (Section 4.1.3 of [RFC6749]), it sends the following parameter: code_verifier REQUIRED. Code verifier The \"code_challenge_method\" is bound to the Authorization Code when the Authorization Code is issued. That is the method that the token endpoint MUST use to verify the \"code_verifier\". # 4.6. Server Verifies code_verifier before Returning the Tokens Upon receipt of the request at the token endpoint, the server verifies it by calculating the code challenge from the received \"code_verifier\" and comparing it with the previously associated \"code_challenge\", after first transforming it according to the \"code_challenge_method\" method specified by the client. If the \"code_challenge_method\" from Section 4.3 was \"S256\", the received \"code_verifier\" is hashed by SHA-256, base64url-encoded, and then compared to the \"code_challenge\", i.e.: BASE64URL-ENCODE(SHA256(ASCII(code_verifier))) == code_challenge If the \"code_challenge_method\" from Section 4.3 was \"plain\", they are compared directly, i.e.: code_verifier == code_challenge. If the values are equal, the token endpoint MUST continue processing as normal (as defined by OAuth 2.0 [RFC6749]). If the values are not equal, an error response indicating \"invalid_grant\" as described in Section 5.2 of [RFC6749] MUST be returned."
+    },
+    {
+      "file": "rfc7636.md",
+      "line_start": 706,
+      "line_end": 718,
+      "section": "RFC 7636 §7.1 Entropy of the code_verifier",
+      "quote": "# 7.1. Entropy of the code_verifier The security model relies on the fact that the code verifier is not learned or guessed by the attacker. It is vitally important to adhere to this principle. As such, the code verifier has to be created in such a manner that it is cryptographically random and has high entropy that it is not practical for the attacker to guess. The client SHOULD create a \"code_verifier\" with a minimum of 256 bits of entropy. This can be done by having a suitable random number generator create a 32-octet sequence. The octet sequence can then be base64url-encoded to produce a 43-octet URL safe string to use as a \"code_challenge\" that has the required entropy."
+    },
+    {
+      "file": "rfc7636.md",
+      "line_start": 722,
+      "line_end": 752,
+      "section": "RFC 7636 §7.2 Protection against Eavesdroppers",
+      "quote": "Clients MUST NOT downgrade to \"plain\" after trying the \"S256\" method. Servers that support PKCE are required to support \"S256\", and servers that do not support PKCE will simply ignore the unknown \"code_verifier\". Because of this, an error when \"S256\" is presented can only mean that the server is faulty or that a MITM attacker is trying a downgrade attack. The \"S256\" method protects against eavesdroppers observing or intercepting the \"code_challenge\", because the challenge cannot be used without the verifier. With the \"plain\" method, there is a chance that \"code_challenge\" will be observed by the attacker on the device or in the http request. Since the code challenge is the same as the code verifier in this case, the \"plain\" method does not protect against the eavesdropping of the initial request. The use of \"S256\" protects against disclosure of the \"code_verifier\" value to an attacker. Sakimura, et al. Standards Track [Page 13] RFC 7636 OAUTH PKCE September 2015 Because of this, \"plain\" SHOULD NOT be used and exists only for compatibility with deployed implementations where the request path is already protected. The \"plain\" method SHOULD NOT be used in new implementations, unless they cannot support \"S256\" for some technical reason."
+    }
+  ],
+  "uncertainties": []
+}

@@ -1,0 +1,56 @@
+{
+  "task_id": "S3-12",
+  "answer": "判斷：全部主張為假。HTTPS 只保護網路傳輸，不會讓瀏覽器不把含敏感參數的 URL 存入歷史、快取、Referer 或伺服器 log；authorization code 放 query 與 access token 放 URI query 都有洩漏風險。\n\n1) HTTPS 不消除瀏覽器歷史：RFC 9700 §4.3 明文說 authorization codes 與 access tokens 都「can end up in the browser's history of visited URLs」。§4.3.1 說明 browser 經 provider 的 authorization endpoint 重導到 client.example/redirection_endpoint?code=abcd 時，含 code 的 URL 可能進入瀏覽器歷史；取得裝置存取權的攻擊者可取得 code 並嘗試重放。這與最終是否 HTTPS 無關，因為瀏覽器仍記錄完整 URL、query 與路徑。RFC 6749 §10.5 也指出 authorization code 經 user-agent redirection 傳送，可能透過 user-agent history 與 HTTP referrer header 外洩。故「只有把 token 放 fragment 的流程才有洩漏風險」為假：code 在 query 就會進歷史；fragment 本身也仍可能因瀏覽器實作問題進歷史或 Referer（RFC 9700 §4.2 提到 access tokens conveyed in URI fragments 可能如此），且 RFC 9700 §2.1.1 要 client SHOULD NOT 使用 implicit grant（response type token）等由授權回應直接發 access token 的型態，除能防止 token injection 並減緩洩漏向量；SHOULD 優先使用 code 等於 token response 發 token 的型態，使 access tokens 不出現在 URL。\n\n2) Access token 放 URI query 不是「無妨」：RFC 9700 §4.3.2 指出 client 或已有 token 的網站故意導覽至 provider.com/get_user_profile?access_token=abcdef 時，token 可能留在瀏覽器歷史；RFC 6750 不鼓勵且建議用 header 傳，但實務網站常放 query。該節 Countermeasures 明確規定：Clients「MUST NOT pass access tokens in a URI query parameter in the way described in Section 2.3 of [RFC 6750]」；可使用 authorization code grant 或 form post response mode 等。故這不是 SHOULD、也不是效期短就可豁免的建議，而是 MUST NOT。HTTPS 只保障 hop 傳輸不被竊聽，URL 仍會進瀏覽器歷史、反向代理／CDN／server access log、監控與 analytics，並可能隨 Referer 標頭送到第三方；短效期只縮短遭立即濫用的窗口，不會消除已外洩記錄，也不能用來合理化明文 URL 參數【RFC 明文 MUST NOT，延伸風險為實作推論】。\n\n3) Referer 與其他外洩：RFC 9700 §4.2 指 authorization request/response URI 內容可經 Referer HTTP header 從 AS 或 client 網站外洩，最重要是 authorization code 與 state；即使 URI 有 TLS，瀏覽器在載入第三方影像、廣告、iframe 或點擊外部連結時仍可能送出含敏感資料的 URL。§4.2.4 建議回應頁 SHOULD NOT 載入第三方資源或外部連結，並可用 Referrer-Policy（例如 no-referrer）抑制 Referer、改用 authorization code、將 code 綁定 confidential client 或 PKCE challenge、code 首次兌換後失效及 state 首次使用後失效、必要時用 form post response mode。RFC 6749 §10.3 亦規定 access token credentials 與機密 attributes MUST 在傳輸與儲存中保密，只能分享給 AS、有效 RS 與獲簽發 client，且 access token credentials MUST only 以 TLS 加 server authentication 傳送；這支持 TLS 是底線，不容許把 token 放明了 URI。\n\n4) Authorization code 的保護與正確設計：RFC 6749 §10.5 對 code 傳輸是 SHOULD 使用 secure channel、client SHOULD 對網路型 redirection URI 要求 TLS，並提醒 history/referrer 外洩；RFC 9700 §4.3.1 的對策包含授權碼重放防護（單次使用、重複兌換時撤銷等）與改用 form post response mode。故 code 不應只靠 HTTPS 就放心放 query，宜由 AS 以 form_post 將 code 送回 client，避免出現在 URL；若仍用 redirect，縮短有效期、單次化、PKCE 只降低重放後果，不讓 code 從歷史消失。\n\n控制與測試【實作推論】：授權回應優先採 form_post，由 client 以 POST 接收 code，再從後端對 token endpoint 以 TLS POST 換 token；token 存於受保護儲存並用 Authorization header 傳給 RS，絕不放 URL query。Client callback 頁套用 Referrer-Policy: no-referrer、不嵌入第三方資源、不記錄完整 query、state 單次驗證與 code 單次兌換。正面測試：完成登入後檢視瀏覽器歷史與後退，授權 URL 不含 code/token；callback 頁不送往第三方的 Referer 含 code。負面測試：callback 或 API 出現 ?access_token=／?code= 應被安全檢測攔截（code redirect 者應改 form_post／短效單次）；開啟第三方 iframe 不應洩漏 URL；共用裝置查看歷史不得看到仍可兌換的 code，重放該 code 必須被 token endpoint 拒絕。",
+  "citations": [
+    {
+      "file": "rfc9700.md",
+      "line_start": 353,
+      "line_end": 365,
+      "section": "RFC 9700 §2.1.1 Authorization Code Grant",
+      "quote": "In order to avoid these issues, clients SHOULD NOT use the implicit grant (response type token) or other response types issuing access tokens in the authorization response, unless access token injection in the authorization response is prevented and the aforementioned token leakage vectors are mitigated. Clients SHOULD instead use the response type code (i.e., authorization code grant type) as specified in Section 2.1.1 or any other response type that causes the authorization server to issue access tokens in the token response, such as the code id_token response type. This allows the authorization server to detect replay attempts by attackers and generally reduces the attack surface since access tokens are not exposed in URLs. It also allows the"
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 829,
+      "line_end": 840,
+      "section": "RFC 9700 §4.2 Credential Leakage via Referer Headers",
+      "quote": "# 4.2. Credential Leakage via Referer Headers The contents of the authorization request URI or the authorization response URI can unintentionally be disclosed to attackers through the Referer HTTP header (see Section 10.1.3 of [RFC9110]), by leaking from either the authorization server's or the client's website, respectively. Most importantly, authorization codes or state values can be disclosed in this way. Although specified otherwise in Section 10.1.3 of [RFC9110], the same may happen to access tokens conveyed in URI fragments due to browser implementation issues, as illustrated by a (now fixed) issue in the Chromium project [bug.chromium]."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 873,
+      "line_end": 888,
+      "section": "RFC 9700 §4.2.4 Countermeasures",
+      "quote": "The page rendered as a result of the OAuth authorization response and the authorization endpoint SHOULD NOT include third-party resources or links to external sites. The following measures further reduce the chances of a successful attack: * Suppress the Referer header by applying an appropriate Referrer Policy [W3C.webappsec-referrer-policy] to the document (either as part of the \"referrer\" meta attribute or by setting a Referrer- Policy header). For example, the header Referrer-Policy: no- referrer in the response completely suppresses the Referer header in all requests originating from the resulting document. * Use authorization code instead of response types causing access token issuance from the authorization endpoint."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 918,
+      "line_end": 937,
+      "section": "RFC 9700 §4.3–§4.3.1 Browser History",
+      "quote": "# 4.3. Credential Leakage via Browser History Authorization codes and access tokens can end up in the browser's history of visited URLs, enabling the attacks described in the following. # 4.3.1. Authorization Code in Browser History When a browser navigates to client.example/ redirection_endpoint?code=abcd as a result of a redirect from a provider's authorization endpoint, the URL including the authorization code may end up in the browser's history. An attacker with access to the device could obtain the code and try to replay it. Countermeasures: * Authorization code replay prevention as described in Section 4.4.1.1 of [RFC6819], and Section 4.5. * Use the form post response mode instead of redirect for the authorization response (see [OAuth.Post])."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 939,
+      "line_end": 958,
+      "section": "RFC 9700 §4.3.2 Access Token in Browser History",
+      "quote": "# 4.3.2. Access Token in Browser History An access token may end up in the browser history if a client or a website that already has a token deliberately navigates to a page like provider.com/get_user_profile?access_token=abcdef. [RFC6750] discourages this practice and advises transferring tokens via a header, but in practice websites often pass access tokens in query parameters. In the case of implicit grant, a URL like client.example/ redirection_endpoint#access_token=abcdef may also end up in the browser history as a result of a redirect from a provider's authorization endpoint. Countermeasures: * Clients MUST NOT pass access tokens in a URI query parameter in the way described in Section 2.3 of [RFC6750]. The authorization code grant or alternative OAuth response modes like the form post response mode [OAuth.Post] can be used to this end."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3087,
+      "line_end": 3093,
+      "section": "RFC 6749 §10.3 Access Tokens",
+      "quote": "Access token credentials (as well as any confidential access token attributes) MUST be kept confidential in transit and storage, and only shared among the authorization server, the resource servers the access token is valid for, and the client to whom the access token is issued. Access token credentials MUST only be transmitted using TLS as described in Section 1.6 with server authentication as defined by [RFC2818]."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3153,
+      "line_end": 3158,
+      "section": "RFC 6749 §10.5 Authorization Codes",
+      "quote": "The transmission of authorization codes SHOULD be made over a secure channel, and the client SHOULD require the use of TLS with its redirection URI if the URI identifies a network resource. Since authorization codes are transmitted via user-agent redirections, they could potentially be disclosed through user-agent history and HTTP referrer headers."
+    }
+  ],
+  "uncertainties": []
+}

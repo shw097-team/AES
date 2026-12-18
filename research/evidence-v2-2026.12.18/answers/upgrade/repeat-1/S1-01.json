@@ -1,0 +1,56 @@
+{
+  "task_id": "S1-01",
+  "answer": "依 RFC 6749 §4.1.1，並就原文直接引用的 §2.2、§3.1.2、§10.12 補足：\n(1) `response_type`：`REQUIRED`，值 `MUST` 為 `\"code\"`（C1）。`client_id`：`REQUIRED`，為 §2.2 所稱之 client identifier；§2.2 定義其為向 AS 註冊、對該 AS 唯一之字串，並非秘密且 `MUST NOT` 單獨用於 client authentication；字串長度未定，client「should」避免假設，AS `SHOULD` 文件化其簽發識別碼的大小（C1、C5）。§4.1.1 未另列格式限制；此處屬 UNSPECIFIED。\n(2) `redirect_uri`：§4.1.1 列為 `OPTIONAL`，細節依 §3.1.2（C2）。採為 redirect endpoint 時，URI `MUST` 為 RFC 3986 §4.3 定義之 absolute URI，可含經 `application/x-www-form-urlencoded` 編碼的 query component，附加參數時該 query `MUST` 保留，且 `MUST NOT` 含 fragment（C6）。\n(3) `scope`：`OPTIONAL`，其存取請求範圍依 §3.3（C3）。§4.1.1 本段未另設必填例外；其餘效果見 §3.3。\n(4) `state`：`RECOMMENDED`（非 `REQUIRED`），是由 client 用於維持授權請求與 callback 間狀態的不透明值；AS 重導使用者代理回 client 時會帶回此值；該參數 `SHOULD` 用於防止 CSRF，依 §10.12（C3）。§10.12 另規定：client 對其 redirection URI `MUST` 實作 CSRF 防護，通常/典型以要求回呼請求帶有綁定使用者代理已認證狀態的值為之，client `SHOULD` 以 `state` 傳送此綁定值；供 CSRF 保護的綁定值 `MUST` 含不可猜測值（依 §10.10），且使用者代理的已認證狀態（如 session cookie、HTML5 local storage）`MUST` 存於僅 client 與使用者代理可存取、受 same-origin policy 保護的位置（C7）。AS 於其 authorization endpoint `MUST` 實作 CSRF 防護，並確保惡意 client 無法在使用者不知情、未明示同意下取得授權（C7）。故不能把 `state` 本身寫成 `MUST` 攜帶；MUST 的是 client/AS 的 CSRF 防護義務。\n(5) 請求驗證與後續處理：AS validates request，確保所有必要參數存在且有效；若有效，AS 認證 resource owner 並取得授權決定（詢問 resource owner 或以其他方式取得核准）；決定成立後，以 HTTP redirection response 或經使用者代理的其他可用方式，導向 client redirection URI（C4）。§4.1.1 本段未載明無效請求之錯誤碼或禁止重導細節，標為 UNSPECIFIED（另見 §4.1.2.1）。\n深度閉環【RFC 明文＋實作推論】：風險在於缺漏/無效參數可能繞過授權決策，`state` 缺失或被猜中則可促成 CSRF、把攻擊者授權碼/權杖注入受害者 client（C7）；`client_id` 外洩亦不能當認證（C5）。控制上【實作推論】：AS 在任何授權决定前驗齊必要參數與 redirect URI，拒絕不符者；client 產生高熵一次性 state 並與瀏覽器工作階段嚴格比對，且不將 `client_id` 當秘密。正向測試：有效 `response_type=code`、註冊 `client_id`、合法無 fragment `redirect_uri`，完成認證取得決定後正確重導；負向/繞過測試：缺 `response_type`/`client_id`、`response_type` 非 `code`、重複或污染參數、fragment/相對 URI、回呼 `state` 缺失或與工作階段不符均拒絕，並確認錯誤不誤導向未驗證 URI。界限：上述拒絕與重複參數檢查係安全實作推論，不假稱為 §4.1.1 明文；`state` 的 `RECOMMENDED/SHOULD` 強度亦不得升格為 `MUST`。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 1409,
+      "line_end": 1414,
+      "section": "RFC 6749 §4.1.1 Authorization Request",
+      "quote": "The client constructs the request URI by adding the following parameters to the query component of the authorization endpoint URI using the \"application/x-www-form-urlencoded\" format, per Appendix B: response_type REQUIRED. Value MUST be set to \"code\"."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1416,
+      "line_end": 1420,
+      "section": "RFC 6749 §4.1.1 Authorization Request",
+      "quote": "client_id REQUIRED. The client identifier as described in Section 2.2. redirect_uri OPTIONAL. As described in Section 3.1.2."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1432,
+      "line_end": 1441,
+      "section": "RFC 6749 §4.1.1 Authorization Request",
+      "quote": "scope OPTIONAL. The scope of the access request as described by Section 3.3. state RECOMMENDED. An opaque value used by the client to maintain state between the request and callback. The authorization server includes this value when redirecting the user-agent back to the client. The parameter SHOULD be used for preventing cross-site request forgery as described in Section 10.12."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1455,
+      "line_end": 1464,
+      "section": "RFC 6749 §4.1.1 Authorization Request",
+      "quote": "The authorization server validates the request to ensure that all required parameters are present and valid. If the request is valid, the authorization server authenticates the resource owner and obtains an authorization decision (by asking the resource owner or by establishing approval via other means). When a decision is established, the authorization server directs the user-agent to the provided client redirection URI using an HTTP redirection response, or by other means available to it via the user-agent."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 838,
+      "line_end": 850,
+      "section": "RFC 6749 §2.2 Client Identifier",
+      "quote": "# 2.2. Client Identifier The authorization server issues the registered client a client identifier -- a unique string representing the registration information provided by the client. The client identifier is not a secret; it is exposed to the resource owner and MUST NOT be used alone for client authentication. The client identifier is unique to the authorization server. The client identifier string size is left undefined by this specification. The client should avoid making assumptions about the identifier size. The authorization server SHOULD document the size of any identifier it issues."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1070,
+      "line_end": 1075,
+      "section": "RFC 6749 §3.1.2 Redirection Endpoint",
+      "quote": "The redirection endpoint URI MUST be an absolute URI as defined by [RFC3986] Section 4.3. The endpoint URI MAY include an \"application/x-www-form-urlencoded\" formatted (per Appendix B) query component ([RFC3986] Section 3.4), which MUST be retained when adding additional query parameters. The endpoint URI MUST NOT include a fragment component."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3332,
+      "line_end": 3359,
+      "section": "RFC 6749 §10.12 Cross-Site Request Forgery",
+      "quote": "The client MUST implement CSRF protection for its redirection URI. This is typically accomplished by requiring any request sent to the redirection URI endpoint to include a value that binds the request to the user-agent's authenticated state (e.g., a hash of the session cookie used to authenticate the user-agent). The client SHOULD utilize the \"state\" request parameter to deliver this value to the authorization server when making an authorization request. Once authorization has been obtained from the end-user, the authorization server redirects the end-user's user-agent back to the client with the required binding value contained in the \"state\" parameter. The binding value enables the client to verify the validity of the request by matching the binding value to the user-agent's authenticated state. The binding value used for CSRF protection MUST contain a non-guessable value (as described in Section 10.10), and the user-agent's authenticated state (e.g., session cookie, HTML5 local storage) MUST be kept in a location accessible only to the client and the user-agent (i.e., protected by same-origin policy). A CSRF attack against the authorization server's authorization endpoint can result in an attacker obtaining end-user authorization for a malicious client without involving or alerting the end-user. The authorization server MUST implement CSRF protection for its authorization endpoint and ensure that a malicious client cannot obtain authorization without the awareness and explicit consent of the resource owner."
+    }
+  ],
+  "uncertainties": []
+}

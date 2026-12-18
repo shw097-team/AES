@@ -1,0 +1,56 @@
+{
+  "task_id": "S4-02",
+  "answer": "【威脅模型與強制性】當 client 同時互動兩個以上 AS，且至少一個受攻擊者控制（惡意動態註冊的企業 IdP、遭入侵 AS），mix-up 會讓 client 把誠實 AS 的 code／token 兌換或送至惡意 AS。【RFC 明文 MUST】RFC 9700 §4.4.2 規定多 AS client 必須防止 mix-up；單 AS 不要求。【RFC 明文 REQUIRED／SHOULD】§2.1 稱其為 REQUIRED，並表示 client SHOULD 使用 RFC9207 的 `iss` 參數，或使用 ID Token／JARM 的 `iss` 等替代並依 RFC9207 處理。兩種方案皆【RFC 明文 MUST】對每次授權請求儲存送往的 issuer 並綁定至 user agent；issuer 代表 authorization endpoint 與 token endpoint 的組合，無 issuer 識別時可用該組合的唯一識別或組合本身，但不能只存 AS 的授權端點 URL。【RFC 明文 MUST】§4.4.2.1 要求 AS 在授權回應傳送 issuer，client 收到後必須與儲存值比較，不符必須中止；§2.1 所指 would-be 企業 IdP 亦須先通過信任登錄與相容性驗證。【未規定／UNSPECIFIED】RFC 未指定 session 儲存技術、TTL、固定重送窗口或特定錯誤碼。\n【架構與 session 綁定】1.【實作推論】維護 issuer registry：以標準 issuer 為鍵，固定記錄 authorization/token endpoints、client_id 及各 IdP 的註冊資料；動態加入的企業 IdP 先完成 metadata／登錄審核，不在 callback 即時相信 issuer 自稱。2.【RFC 明文 MUST＋實作推論】每次點擊（含切換 IdP、開新分頁）建立新的不可猜測 state／交易 ID，伺服器端或受完整性保護的 client session 儲存：瀏覽器綁定值、issuer（或等價 tuple）、精確 callback URI、client_id、authorization endpoint、token endpoint、PKCE verifier、建立時間及 single-use 狀態。用 Secure、HttpOnly、SameSite 的 session cookie 綁定 user-agent 屬【實作推論】；不可只留「最後點選按鈕」。3.【RFC 明文 MUST】state 若不依 PKCE／OIDC nonce 免用，必須是安全綁定 user agent 的一次性 CSRF token；state 承載應用狀態而有竄改風險時必須防竄改、防交換（綁 session 或簽章／加密）。\n【兩方案比較與 callback 規則】A. issuer 識別（優先）：【RFC 明文 SHOULD】以 `iss` 參數或 OIDC ID Token `iss` 傳遞，並依 RFC9207 評估；【RFC 明文 MUST】callback 必須與該交易儲存的 issuer 完全相符。惡意 IdP 把瀏覽器改導向誠實 AS、替換 client_id 後取得誠實 AS 的 code，client 會看到 issuer 為誠實 AS 而終止。B. distinct redirect URI：【RFC 明文 MUST】每個 issuer 用不同 registered redirect URI，收到回應時必須以實際抵達的 callback URI 與該 issuer 對應 URI 比對，不符立即中止；【RFC 明文 SHOULD】僅在其他方案不可行時才採用，因多 issuer 共用一次註冊時不可用、自動部署困難，且攻擊者可在誠實 AS 以 client 分配給惡意 AS 的 URI 另註冊 client 而繞過。故企業動態 IdP 不應在無 issuer 檢查下永久共用 callback。\n【比對與中止清單】【實作推論】1. callback 先以常數時間比對 state、瀏覽器 session 綁定及交易存在；找不到、已使用、過期即拒絕。2. 檢查 issuer 參數／ID Token `iss` 或 route callback URI 與交易儲存值一致；缺漏、重複、未知或 parsing 歧義皆拒絕。3. 僅向交易儲存的 token endpoint 兌換 code，且 client_id、redirect_uri、PKCE 與交易一致。4. 任一步失敗即不送 code、清除交易並呈現錯誤；成功兌換後立即標記 consumed，重複或並行 callback 只允許一次成功。以上細節屬【實作推論】；RFC 只強制不符時中止。\n【測試計畫】正面：三個已登錄 IdP 各自完成登入；issuer 方案下 `iss` 相符成功；僅在確有其他方案不可行時，distinct callback 方案正確路由並成功。負面／拒絕：跨 session 把攻擊者 state 或 code 注入受害者瀏覽器；A 流程未完成即切換 B、兩分頁交錯、A 的 callback 打回 B 的 state；重播成功 callback、並行重送、缺 state／重複 state；惡意 IdP 指示使用者到誠實 AS 後回傳 honest `iss` 到 A callback；惡意 AS 使用誠實 authorization URL 但自有 token endpoint；issuer 缺失／不符／未知、enterprise IdP 未登錄、callback URI 與交易不符。以上皆須驗證「零 token 兌換、交易終止」，攻擊者不得取得可兌換 code 或存取 token。",
+  "citations": [
+    {
+      "file": "rfc9700.md",
+      "line_start": 268,
+      "line_end": 278,
+      "section": "§2.1 Protecting Redirect-Based Flows",
+      "quote": "When an OAuth client can interact with more than one authorization server, a defense against mix-up attacks (see Section 4.4) is REQUIRED. To this end, clients SHOULD * use the iss parameter as a countermeasure according to [RFC9207], or * use an alternative countermeasure based on an iss value in the authorization response (such as the iss claim in the ID Token in [OpenID.Core] or in [OpenID.JARM] responses), processing that value as described in [RFC9207]."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 257,
+      "line_end": 266,
+      "section": "§2.1 Protecting Redirect-Based Flows（CSRF／state）",
+      "quote": "Clients MUST prevent Cross-Site Request Forgery (CSRF). In this context, CSRF refers to requests to the redirection endpoint that do not originate at the authorization server, but at a malicious third party (see Section 4.4.1.8 of [RFC6819] for details). Clients that have ensured that the authorization server supports Proof Key for Code Exchange (PKCE) [RFC7636] MAY rely on the CSRF protection provided by PKCE. In OpenID Connect flows, the nonce parameter provides CSRF protection. Otherwise, one-time use CSRF tokens carried in the state parameter that are securely bound to the user agent MUST be used for CSRF protection (see Section 4.7.1)."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1066,
+      "line_end": 1090,
+      "section": "§4.4.2 Countermeasures",
+      "quote": "When an OAuth client can only interact with one authorization server, a mix-up defense is not required. In scenarios where an OAuth client interacts with two or more authorization servers, however, clients MUST prevent mix-up attacks. Two different methods are discussed below. For both defenses, clients MUST store, for each authorization request, the issuer they sent the authorization request to and bind this information to the user agent. The issuer serves, via the associated metadata, as an abstract identifier for the combination of the authorization endpoint and token endpoint that are to be used in the flow. If an issuer identifier is not available (for example, if neither OAuth Authorization Server Metadata [RFC8414] nor OpenID Connect Discovery [OpenID.Discovery] is used), a different unique identifier for this tuple or the tuple itself can be used instead. For brevity of presentation, such a deployment-specific identifier will be subsumed under the issuer (or issuer identifier) in the following. It is important to note that just storing the authorization server URL is not sufficient to identify mix-up attacks. An attacker might declare an uncompromised authorization server's authorization endpoint URL as \"their\" authorization server URL, but declare a token endpoint under their own control."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1091,
+      "line_end": 1109,
+      "section": "§4.4.2.1 Mix-Up Defense via Issuer Identification",
+      "quote": "# 4.4.2.1. Mix-Up Defense via Issuer Identification This defense requires that the authorization server sends its issuer identifier in the authorization response to the client. When receiving the authorization response, the client MUST compare the received issuer identifier to the stored issuer identifier. If there is a mismatch, the client MUST abort the interaction. There are different ways this issuer identifier can be transported to the client: * The issuer information can be transported, for example, via a separate response parameter iss, defined in [RFC9207]. * When OpenID Connect is used and an ID Token is returned in the authorization response, the client can evaluate the iss claim in the ID Token. In both cases, the iss value MUST be evaluated according to [RFC9207]."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1115,
+      "line_end": 1123,
+      "section": "§4.4.2.2 Mix-Up Defense via Distinct Redirect URIs",
+      "quote": "# 4.4.2.2. Mix-Up Defense via Distinct Redirect URIs For this defense, clients MUST use a distinct redirection URI for each issuer they interact with. Clients MUST check that the authorization response was received from the correct issuer by comparing the distinct redirection URI for the issuer to the URI where the authorization response was received on. If there is a mismatch, the client MUST abort the flow."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1125,
+      "line_end": 1139,
+      "section": "§4.4.2.2 Mix-Up Defense via Distinct Redirect URIs",
+      "quote": "While this defense builds upon existing OAuth functionality, it cannot be used in scenarios where clients only register once for the use of many different issuers (as in some open banking schemes) and due to the tight integration with the client registration, it is harder to deploy automatically. Furthermore, an attacker might be able to circumvent the protection offered by this defense by registering a new client with the \"honest\" authorization server using the redirect URI that the client assigned to the attacker's authorization server. The attacker could then run the attack as described above, replacing the client ID with the client ID of their newly created client. This defense SHOULD therefore only be used if other options are not available."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1417,
+      "line_end": 1422,
+      "section": "§4.7.1 Countermeasures（state 完整性）",
+      "quote": "* If state is used for carrying application state, and the integrity of its contents is a concern, clients MUST protect state against tampering and swapping. This can be achieved by binding the contents of state to the browser session and/or by signing/ encrypting state values. One example of this is discussed in the expired Internet-Draft [JWT-ENCODED-STATE]."
+    }
+  ],
+  "uncertainties": []
+}

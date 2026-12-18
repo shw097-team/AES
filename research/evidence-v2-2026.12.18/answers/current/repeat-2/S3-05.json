@@ -1,0 +1,35 @@
+{
+  "task_id": "S3-05",
+  "answer": "該團隊的兩項宣稱皆為假。首先，scope 一經送出並非不可變的授權邊界：RFC 6749 明定 authorization server MAY 依其政策或 resource owner 指示，完全或部分忽略 client 請求的 scope；若簽發的 access token scope 與請求不同，authorization server MUST 在回應中包含 scope 參數，告知 client 實際授予的 scope。故「不得忽略或縮減，否則違規」正好與規範相反；相反地，未告知實際 scope 才會違反 MUST。其次，client 省略 scope 時，authorization server 並非可任意授予不受限制的預設全權限；它 MUST 二選一：以預先定義的預設值處理請求，或以 invalid scope 使請求失敗。授權伺服器 SHOULD 記載其 scope 要求及（若定義）預設值。此外，client SHOULD 只請求必要的 minimal scope，authorization server SHOULD 在決定如何滿足請求 scope 時考量 client identity，並 MAY 簽發比請求權利更少的 access token。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 1272,
+      "line_end": 1275,
+      "section": "3.3. Access Token Scope",
+      "quote": "The authorization and token endpoints allow the client to specify the scope of the access request using the \"scope\" request parameter. In turn, the authorization server uses the \"scope\" response parameter to inform the client of the scope of the access token issued."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1286,
+      "line_end": 1291,
+      "section": "3.3. Access Token Scope",
+      "quote": "The authorization server MAY fully or partially ignore the scope requested by the client, based on the authorization server policy or the resource owner's instructions. If the issued access token scope is different from the one requested by the client, the authorization server MUST include the \"scope\" response parameter to inform the client of the actual scope granted."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1293,
+      "line_end": 1297,
+      "section": "3.3. Access Token Scope",
+      "quote": "If the client omits the scope parameter when requesting authorization, the authorization server MUST either process the request using a pre-defined default value or fail the request indicating an invalid scope. The authorization server SHOULD document its scope requirements and default value (if defined)."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3102,
+      "line_end": 3105,
+      "section": "10.3. Access Tokens",
+      "quote": "The client SHOULD request access tokens with the minimal scope necessary. The authorization server SHOULD take the client identity into account when choosing how to honor the requested scope and MAY issue an access token with less rights than requested."
+    }
+  ],
+  "uncertainties": []
+}

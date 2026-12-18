@@ -1,0 +1,56 @@
+{
+  "task_id": "S3-02",
+  "answer": "判斷：兩項核心主張皆為假，且把「防止冒充」誤解為對所有 client 一律要求靜態秘密。\n\n1)「所有 client（含原生 App、瀏覽器端）在 token endpoint 都 MUST 用 client password／內嵌 client_secret 認證」：假。RFC 6749 §2.1 依能否安全保存憑證區分兩類：confidential client 能把憑證保存在受限制存取的伺服器端，public client 則不能，典型為原生應用與瀏覽器端 user-agent 應用；原生應用中的任何內嵌 client authentication credentials 都被假定可被擷取。§3.2.1 的 MUST 只限「confidential clients or other clients issued client credentials」，要求其向 token endpoint 認證，用於綁定 refresh token／authorization code 至原 client、遭盜用時停用或輪替憑證，以及憑證輪替。§2.3 對 public client 僅說 authorization server MAY 建立認證方法，但 MUST NOT 依賴 public client authentication 來識別 client，因此不能把 public client 的認證升格為「所有 client MUST」。\n\n2)「授權伺服器應發給 native application 靜態 client password 內嵌」：假。§10.1 明文：authorization server MUST NOT 為 client authentication 目的，對原生或 user-agent 應用發放 client password 或其他 client credentials；唯一 MAY 例外是針對「特定裝置上的特定安裝」核發 client password 或其他 credentials，並非把同一靜態密碼內嵌到所有安裝。Web application client 則 MUST 確保 client passwords 等憑證機密；AS 被鼓勵考慮比密碼更強的認證。當無法認證時，AS SHOULD 用其他方法驗證 client 身分，例如要求註冊 redirection URI 或由資源擁有者確認；有效 redirect URI 不足以在授權請求時證明 client 身分，但可防止把憑證交給仿冒 client。AS 仍須考慮未認證 client 的風險並限制曝露（如 refresh token）。\n\n3) client_id 不是秘密：§2.2 明文 client identifier 會向資源擁有者曝露，MUST NOT 單獨用於 client authentication；不能用「每個 App 都有 client_id」假裝完成認證。\n\n4) 其他邊界：§2.3.1 對能持有 client password 的 client 允許 HTTP Basic；把憑證放 request body 是 NOT RECOMMENDED，SHOULD 僅限無法直接用 HTTP Basic 或其他 password-based HTTP 認證的 client，且僅得放 body、MUST NOT 放進 request URI。Password 認證端點 MUST 使用 TLS，AS MUST 防暴力破解。RFC 9700 §2.5 進一步說 AS SHOULD 在部署上能建立憑證發放／註冊與保密流程時執行 client authentication，RECOMMENDED 使用非對稱密碼學（mTLS 或 Private Key JWT），因 AS 不必儲存敏感對稱金鑰而較能抵抗金鑰洩漏；這是 SHOULD／RECOMMENDED，不是所有 public client 的無條件 MUST。\n\n控制與測試【實作推論】：confidential/伺服器端 client 用 mTLS 或 private_key_jwt、金鑰輪替與最小權限；public client 不內嵌或信賴靜態秘密，而以短暫、可撤銷且綁定之授權與其他濫用偵測控制。負面測試：從原生 App 擷取內嵌 secret 後冒充、只送 client_id、錯誤／重複憑證、URI 內含憑證、redirect URI 被替換都應遭拒；正面測試：合法 confidential client 用 mTLS／簽章 JWT 取得成功，而無秘密的 native client 不被假設為已認證，只能取得受限制之授權。切勿以 TLS 終止後可偽造的 X-Forwarded-* 標頭推定 client 身分。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 761,
+      "line_end": 836,
+      "section": "RFC 6749 §2.1 Client Types",
+      "quote": "OAuth defines two client types, based on their ability to authenticate securely with the authorization server (i.e., ability to maintain the confidentiality of their client credentials): confidential Clients capable of maintaining the confidentiality of their credentials (e.g., client implemented on a secure server with restricted access to the client credentials), or capable of secure client authentication using other means. public Clients incapable of maintaining the confidentiality of their credentials (e.g., clients executing on the device used by the resource owner, such as an installed native application or a web browser-based application), and incapable of secure client authentication via any other means. The client type designation is based on the authorization server's definition of secure authentication and its acceptable exposure levels of client credentials. The authorization server SHOULD NOT make assumptions about the client type. A client may be implemented as a distributed set of components, each with a different client type and security context (e.g., a distributed client with both a confidential server-based component and a public browser-based component). If the authorization server does not provide support for such clients or does not provide guidance with regard to their registration, the client SHOULD register each component as a separate client. Hardt Standards Track [Page 14] RFC 6749 OAuth 2.0 October 2012 This specification has been designed around the following client profiles: web application A web application is a confidential client running on a web server. Resource owners access the client via an HTML user interface rendered in a user-agent on the device used by the resource owner. The client credentials as well as any access token issued to the client are stored on the web server and are not exposed to or accessible by the resource owner. user-agent-based application A user-agent-based application is a public client in which the client code is downloaded from a web server and executes within a user-agent (e.g., web browser) on the device used by the resource owner. Protocol data and credentials are easily accessible (and often visible) to the resource owner. Since such applications reside within the user-agent, they can make seamless use of the user-agent capabilities when requesting authorization. native application A native application is a public client installed and executed on the device used by the resource owner. Protocol data and credentials are accessible to the resource owner. It is assumed that any client authentication credentials included in the application can be extracted. On the other hand, dynamically issued credentials such as access tokens or refresh tokens can receive an acceptable level of protection. At a minimum, these credentials are protected from hostile servers with which the application may interact. On some platforms, these credentials might be protected from other applications residing on the same device."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 840,
+      "line_end": 845,
+      "section": "RFC 6749 §2.2 Client Identifier",
+      "quote": "The authorization server issues the registered client a client identifier -- a unique string representing the registration information provided by the client. The client identifier is not a secret; it is exposed to the resource owner and MUST NOT be used alone for client authentication. The client identifier is unique to the authorization server."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 864,
+      "line_end": 880,
+      "section": "RFC 6749 §2.3 Client Authentication",
+      "quote": "If the client type is confidential, the client and authorization server establish a client authentication method suitable for the security requirements of the authorization server. The authorization server MAY accept any form of client authentication meeting its security requirements. Confidential clients are typically issued (or establish) a set of client credentials used for authenticating with the authorization server (e.g., password, public/private key pair). The authorization server MAY establish a client authentication method with public clients. However, the authorization server MUST NOT rely on public client authentication for the purpose of identifying the client. The client MUST NOT use more than one authentication method in each request."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 919,
+      "line_end": 942,
+      "section": "RFC 6749 §2.3.1 Client Password",
+      "quote": "Including the client credentials in the request-body using the two parameters is NOT RECOMMENDED and SHOULD be limited to clients unable to directly utilize the HTTP Basic authentication scheme (or other password-based HTTP authentication schemes). The parameters can only be transmitted in the request-body and MUST NOT be included in the request URI. For example, a request to refresh an access token (Section 6) using the body parameters (with extra line breaks for display purposes only): POST /token HTTP/1.1 Host: server.example.com Content-Type: application/x-www-form-urlencoded grant_type=refresh_token&refresh_token=tGzv3JOkF0XG5Qx2TlKWIA &client_id=s6BhdRkqt3&client_secret=7Fjfp0ZBr1KtDRbnfVdmIw The authorization server MUST require the use of TLS as described in Section 1.6 when sending requests using password authentication. Since this client authentication method involves a password, the authorization server MUST protect any endpoint utilizing it against brute force attacks."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1228,
+      "line_end": 1237,
+      "section": "RFC 6749 §3.2.1 Client Authentication",
+      "quote": "Confidential clients or other clients issued client credentials MUST authenticate with the authorization server as described in Section 2.3 when making requests to the token endpoint. Client authentication is used for: o Enforcing the binding of refresh tokens and authorization codes to the client they were issued to. Client authentication is critical when an authorization code is transmitted to the redirection endpoint over an insecure channel or when the redirection URI has not been registered in full."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3028,
+      "line_end": 3047,
+      "section": "RFC 6749 §10.1 Client Authentication",
+      "quote": "The authorization server MUST NOT issue client passwords or other client credentials to native application or user-agent-based application clients for the purpose of client authentication. The authorization server MAY issue a client password or other credentials for a specific installation of a native application client on a specific device. When client authentication is not possible, the authorization server SHOULD employ other means to validate the client's identity -- for example, by requiring the registration of the client redirection URI or enlisting the resource owner to confirm identity. A valid redirection URI is not sufficient to verify the client's identity when asking for resource owner authorization but can be used to prevent delivering credentials to a counterfeit client after obtaining resource owner authorization. The authorization server must consider the security implications of interacting with unauthenticated clients and take measures to limit the potential exposure of other credentials (e.g., refresh tokens) issued to such clients."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 445,
+      "line_end": 457,
+      "section": "RFC 9700 §2.5 Client Authentication",
+      "quote": "Authorization servers SHOULD enforce client authentication if it is feasible, in the particular deployment, to establish a process for issuance/registration of credentials for clients and ensuring the confidentiality of those credentials. It is RECOMMENDED to use asymmetric cryptography for client authentication, such as mutual TLS for OAuth 2.0 [RFC8705] or signed JWTs (\"Private Key JWT\") in accordance with [RFC7521] and [RFC7523]. The latter is defined in [OpenID.Core] as the client authentication method private_key_jwt). When asymmetric cryptography for client authentication is used, authorization servers do not need to store sensitive symmetric keys, making these methods more robust against leakage of keys."
+    }
+  ],
+  "uncertainties": []
+}

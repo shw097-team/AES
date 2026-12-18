@@ -1,0 +1,49 @@
+{
+  "task_id": "S2-05",
+  "answer": "(1) RFC 6749 §2.1 以用戶端能否安全地向授權伺服器驗證（亦即能否維持其 client credentials 的機密性）區分兩類：confidential client 能維持憑證機密（例如在存取受限制的安全伺服器上實作），或能以其他方式安全進行用戶端驗證；public client 則不能維持憑證機密（例如在資源擁有者裝置上執行的 native application 或瀏覽器型應用），且不能以任何其他方式安全驗證。client type 的分類取決於授權伺服器對「安全驗證」的定義及可接受的憑證暴露程度，授權伺服器 SHOULD NOT 對 client type 作假定。\n(2) 用戶端可以是分散式多元件系統，各元件有不同 client type 與安全脈絡（例如同時含 confidential 伺服器端元件與 public 瀏覽器端元件）。若授權伺服器不支援此類用戶端，或未就其註冊提供指引，用戶端 SHOULD 將每個元件分別註冊為獨立的 client。\n(3) RFC 6749 §2.3 允許授權伺服器與 public client 建立某種用戶端驗證方法，但規定授權伺服器 MUST NOT 為了識別該 client 而依賴 public client 的驗證；這源於 public client 按定義無法保密 credentials，也無法以其他方式安全驗證。因此 §10.1 進一步規定：授權伺服器 MUST NOT 對 native application 或 user-agent-based application clients 核發 client password 或其他 client credentials 來作 client authentication；但授權伺服器 MAY 為特定裝置上的某個 native application 安裝實例核發 client password 或其他 credentials。\n(4) RFC 9700 §4.10.1 指出 DPoP 是應用層的 sender-constraining 機制，可限制 access 與 refresh tokens 的適用對象，並以公／私鑰對及應用層簽章實作持有證明；因此它不依賴用戶端共享密碼，能用於 public clients，而在 confidential clients 情形又可與任何一種用戶端驗證方法併用，兩者形成互補而非互斥的防護。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 761,
+      "line_end": 781,
+      "section": "2.1. Client Types",
+      "quote": "OAuth defines two client types, based on their ability to authenticate securely with the authorization server (i.e., ability to maintain the confidentiality of their client credentials): confidential Clients capable of maintaining the confidentiality of their credentials (e.g., client implemented on a secure server with restricted access to the client credentials), or capable of secure client authentication using other means. public Clients incapable of maintaining the confidentiality of their credentials (e.g., clients executing on the device used by the resource owner, such as an installed native application or a web browser-based application), and incapable of secure client authentication via any other means. The client type designation is based on the authorization server's definition of secure authentication and its acceptable exposure levels of client credentials. The authorization server SHOULD NOT make assumptions about the client type."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 783,
+      "line_end": 789,
+      "section": "2.1. Client Types",
+      "quote": "A client may be implemented as a distributed set of components, each with a different client type and security context (e.g., a distributed client with both a confidential server-based component and a public browser-based component). If the authorization server does not provide support for such clients or does not provide guidance with regard to their registration, the client SHOULD register each component as a separate client."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 816,
+      "line_end": 830,
+      "section": "2.1. Client Types",
+      "quote": "A user-agent-based application is a public client in which the client code is downloaded from a web server and executes within a user-agent (e.g., web browser) on the device used by the resource owner. Protocol data and credentials are easily accessible (and often visible) to the resource owner. Since such applications reside within the user-agent, they can make seamless use of the user-agent capabilities when requesting authorization. native application A native application is a public client installed and executed on the device used by the resource owner. Protocol data and credentials are accessible to the resource owner. It is assumed that any client authentication credentials included in the application can be extracted."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 874,
+      "line_end": 877,
+      "section": "2.3. Client Authentication",
+      "quote": "The authorization server MAY establish a client authentication method with public clients. However, the authorization server MUST NOT rely on public client authentication for the purpose of identifying the client."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3028,
+      "line_end": 3033,
+      "section": "10.1. Client Authentication",
+      "quote": "The authorization server MUST NOT issue client passwords or other client credentials to native application or user-agent-based application clients for the purpose of client authentication. The authorization server MAY issue a client password or other credentials for a specific installation of a native application client on a specific device."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1643,
+      "line_end": 1648,
+      "section": "4.10.1. Sender-Constrained Access Tokens",
+      "quote": "DPoP outlines an application-level mechanism for sender- constraining access and refresh tokens. It uses proof-of- possession based on a public/private key pair and application- level signing. DPoP can be used with public clients and, in the case of confidential clients, can be combined with any client authentication method."
+    }
+  ],
+  "uncertainties": []
+}

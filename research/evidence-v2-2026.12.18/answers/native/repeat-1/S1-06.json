@@ -1,0 +1,42 @@
+{
+  "task_id": "S1-06",
+  "answer": "依 RFC 6749 §2.3.1：(1) 持有客戶端密碼的客戶端 MAY 使用 [RFC2617] 所定義的 HTTP Basic 驗證方案向授權伺服器驗證。客戶端識別碼以 Appendix B 的 application/x-www-form-urlencoded 編碼演算法編碼後作為 username，客戶端密碼以相同演算法編碼後作為 password。授權伺服器 MUST 支援 HTTP Basic 驗證方案，以驗證曾獲核發客戶端密碼的客戶端。(2) 作為替代方式，授權伺服器 MAY 支援把客戶端憑證納入請求主體，使用 client_id 與 client_secret 兩參數：client_id 為 REQUIRED，值為 §2.2 註冊程序所核發的客戶端識別碼；client_secret 為 REQUIRED，值為客戶端密碼，但若客戶端密碼為空字串，客戶端 MAY 省略 client_secret 參數。(3) 使用這兩個參數把憑證放入請求主體是 NOT RECOMMENDED，且 SHOULD 僅限於無法直接使用 HTTP Basic（或其他以密碼為基礎的 HTTP 驗證方案）的客戶端。此二參數只能傳送於請求主體，且 MUST NOT 納入請求 URI。(4) 授權伺服器 MUST 要求在使用密碼驗證傳送請求時使用 §1.6 所述的 TLS。(5) 由於此客戶端驗證方法涉及密碼，授權伺服器 MUST 保護任何採用此方法的端點，防範暴力破解攻擊。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 884,
+      "line_end": 892,
+      "section": "2.3.1. Client Password",
+      "quote": "Clients in possession of a client password MAY use the HTTP Basic authentication scheme as defined in [RFC2617] to authenticate with the authorization server. The client identifier is encoded using the \"application/x-www-form-urlencoded\" encoding algorithm per Appendix B, and the encoded value is used as the username; the client password is encoded using the same algorithm and used as the password. The authorization server MUST support the HTTP Basic authentication scheme for authenticating clients that were issued a client password."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 898,
+      "line_end": 908,
+      "section": "2.3.1. Client Password",
+      "quote": "Alternatively, the authorization server MAY support including the client credentials in the request-body using the following parameters: client_id REQUIRED. The client identifier issued to the client during the registration process described by Section 2.2. client_secret REQUIRED. The client secret. The client MAY omit the parameter if the client secret is an empty string."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 919,
+      "line_end": 924,
+      "section": "2.3.1. Client Password",
+      "quote": "Including the client credentials in the request-body using the two parameters is NOT RECOMMENDED and SHOULD be limited to clients unable to directly utilize the HTTP Basic authentication scheme (or other password-based HTTP authentication schemes). The parameters can only be transmitted in the request-body and MUST NOT be included in the request URI."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 937,
+      "line_end": 938,
+      "section": "2.3.1. Client Password",
+      "quote": "The authorization server MUST require the use of TLS as described in Section 1.6 when sending requests using password authentication."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 940,
+      "line_end": 942,
+      "section": "2.3.1. Client Password",
+      "quote": "Since this client authentication method involves a password, the authorization server MUST protect any endpoint utilizing it against brute force attacks."
+    }
+  ],
+  "uncertainties": []
+}

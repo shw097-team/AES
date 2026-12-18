@@ -1,0 +1,56 @@
+{
+  "task_id": "S2-12",
+  "answer": "（1）RFC 6749 §4.3：resource owner password credentials grant 適用於資源擁有者與用戶端有信任關係的情況，例如裝置作業系統或高度特權的應用程式；授權伺服器在啟用此 grant type 時應特別謹慎（原文用小寫 should），且僅在其他流程不可行時允許。此 grant 適用於能取得資源擁有者憑證（通常經互動式表單取得帳密）的用戶端，也用於把採用 HTTP Basic 或 Digest 等直接驗證方案的既有用戶端，透過將儲存憑證轉換為 access token 而遷移到 OAuth。§4.3.1 規定用戶端在取得 access token 後 MUST 丟棄該資源擁有者憑證。§4.3.2 規定，若用戶端型態為 confidential、曾獲簽發 client credentials 或被賦予其他驗證要求，用戶端 MUST 依 §3.2.1 向授權伺服器驗證。授權伺服器則 MUST：對 confidential clients 或任何獲簽發 client credentials（或具其他驗證要求）的用戶端要求用戶端驗證；若請求包含用戶端驗證則 MUST 驗證用戶端；並 MUST 使用其既有的密碼驗證演算法驗證資源擁有者密碼憑證。由於此 access token request 使用資源擁有者密碼，授權伺服器 MUST 保護該端點免於暴力破解攻擊（例如使用速率限制或產生警示）。\n（2）RFC 6749 §10.7：此 grant 常因舊系統或遷移理由被使用。它降低用戶端儲存使用者名稱與密碼的整體風險，但未消除把高度特權憑證暴露給用戶端的需要。它較其他 grant types 風險更高，因維持本協定欲避免的密碼反模式（password anti-pattern）：用戶端可能濫用密碼，密碼也可能意外洩漏給攻擊者（例如經用戶端的日誌檔案或其他紀錄）。此外，資源擁有者對授權流程沒有控制權（其參與在把憑證交給用戶端時結束），用戶端可能取得比資源擁有者期望更廣 scope 的 access token；授權伺服器應考量透過此 grant 簽發之 access token 的 scope 與 lifetime。授權伺服器與用戶端 SHOULD 盡量減少使用此 grant，並在可能時改用其他 grant types。\n（3）RFC 9700 §2.4 對 resource owner password credentials grant 的最終規範強度為 MUST NOT：resource owner password credentials grant MUST NOT 被使用。理由是此 grant 不安全地把資源擁有者憑證暴露給用戶端；即使用戶端是良性的，使用此 grant 仍會增加攻擊面（憑證可能比只在授權伺服器洩漏於更多地方），並訓練使用者在授權伺服器以外的地方輸入憑證。\n（4）同節指出，resource owner password credentials grant 並非為雙因素驗證（two-factor authentication）及需要多個使用者互動步驟的驗證流程所設計；使用密碼學憑證的驗證（例如 WebCrypto、WebAuthn）可能無法以此 grant 實作，因為這類驗證通常綁定於特定 web origin。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 2104,
+      "line_end": 2106,
+      "section": "4.3. Resource Owner Password Credentials Grant",
+      "quote": "The resource owner password credentials grant type is suitable in cases where the resource owner has a trust relationship with the client, such as the device operating system or a highly privileged"
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2116,
+      "line_end": 2125,
+      "section": "4.3. Resource Owner Password Credentials Grant",
+      "quote": "application. The authorization server should take special care when enabling this grant type and only allow it when other flows are not viable. This grant type is suitable for clients capable of obtaining the resource owner's credentials (username and password, typically using an interactive form). It is also used to migrate existing clients using direct authentication schemes such as HTTP Basic or Digest authentication to OAuth by converting the stored credentials to an access token."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2175,
+      "line_end": 2177,
+      "section": "4.3.1. Authorization Request and Response",
+      "quote": "The method through which the client obtains the resource owner credentials is beyond the scope of this specification. The client MUST discard the credentials once an access token has been obtained."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2199,
+      "line_end": 2202,
+      "section": "4.3.2. Access Token Request",
+      "quote": "If the client type is confidential or the client was issued client credentials (or assigned other authentication requirements), the client MUST authenticate with the authorization server as described in Section 3.2.1."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2230,
+      "line_end": 2244,
+      "section": "4.3.2. Access Token Request",
+      "quote": "The authorization server MUST: o require client authentication for confidential clients or for any client that was issued client credentials (or with other authentication requirements), o authenticate the client if client authentication is included, and o validate the resource owner password credentials using its existing password validation algorithm. Since this access token request utilizes the resource owner's password, the authorization server MUST protect the endpoint against brute force attacks (e.g., using rate-limitation or generating alerts)."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3225,
+      "line_end": 3244,
+      "section": "10.7. Resource Owner Password Credentials",
+      "quote": "The resource owner password credentials grant type is often used for legacy or migration reasons. It reduces the overall risk of storing usernames and passwords by the client but does not eliminate the need to expose highly privileged credentials to the client. This grant type carries a higher risk than other grant types because it maintains the password anti-pattern this protocol seeks to avoid. The client could abuse the password, or the password could unintentionally be disclosed to an attacker (e.g., via log files or other records kept by the client). Additionally, because the resource owner does not have control over the authorization process (the resource owner's involvement ends when it hands over its credentials to the client), the client can obtain access tokens with a broader scope than desired by the resource owner. The authorization server should consider the scope and lifetime of access tokens issued via this grant type. The authorization server and client SHOULD minimize use of this grant type and utilize other grant types whenever possible."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 427,
+      "line_end": 441,
+      "section": "2.4. Resource Owner Password Credentials Grant",
+      "quote": "The resource owner password credentials grant [RFC6749] MUST NOT be used. This grant type insecurely exposes the credentials of the resource owner to the client. Even if the client is benign, usage of this grant results in an increased attack surface (i.e., credentials can leak in more places than just the authorization server) and in training users to enter their credentials in places other than the authorization server. Furthermore, the resource owner password credentials grant is not designed to work with two-factor authentication and authentication processes that require multiple user interaction steps. Authentication with cryptographic credentials (cf. WebCrypto [W3C.WebCrypto], WebAuthn [W3C.WebAuthn]) may be impossible to implement with this grant type, as it is usually bound to a specific web origin."
+    }
+  ],
+  "uncertainties": []
+}

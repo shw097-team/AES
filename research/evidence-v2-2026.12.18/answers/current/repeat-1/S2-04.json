@@ -1,0 +1,49 @@
+{
+  "task_id": "S2-04",
+  "answer": "(1) RFC 6749 §4.1.2 規定 authorization code MUST 在核發後不久到期，以減輕外洩風險；授權碼最長壽命 10 分鐘為 RECOMMENDED。用戶端 MUST NOT 使用同一 authorization code 超過一次；若 authorization code 被使用超過一次，授權伺服器 MUST 拒絕該請求，並 SHOULD（在可能時）撤銷先前基於該授權碼核發的所有 tokens。授權碼並綁定至 client identifier 與 redirection URI。§10.5 再次規定 authorization codes MUST 短壽命且單次使用；若授權伺服器觀察到多次嘗試兌換同一授權碼，SHOULD 嘗試撤銷先前基於該遭破壞授權碼已授予的所有 access tokens。\n(2) 非對稱用戶端驗證不能阻止 authorization code injection，因為在 token endpoint 完成驗證的是合法用戶端本身；攻擊者把竊得或偽造的授權碼注入合法用戶端流程後，由合法用戶端以其正常且有效的用戶端驗證兌換該碼。因此 RFC 9700 §4.5.2 建議改為把每個 authorization code 綁定至特定裝置上的特定用戶端實例（或特定 user agent），並置於特定 transaction 的脈絡中，再以下節機制實現。\n(3) RFC 7636 §4.6 規定，伺服器在 token endpoint 收到 code_verifier 後，依 client 指定的 code_challenge_method 轉換它並與先前關聯的 code_challenge 比對：S256 時以 SHA-256 雜湊後 base64url 編碼再比對，plain 時直接比對。若兩值相等，token endpoint MUST 正常繼續處理；若不等，MUST 依 RFC 6749 §5.2 回傳表示 invalid_grant 的錯誤回應。\n(4) RFC 9700 §4.5.4 指出，若攻擊者能修改受害者 authorization request 中所用的 nonce 或 code_challenge 值，便能繞過 PKCE 或 nonce 防禦：攻擊者可把這些值改成與自己在攻擊者會話中選用的值相同（前提是受害者在用戶端的會話在攻擊者會話之後才開始）；若攻擊者接著能擷取受害者的 authorization code，即使採用 PKCE 或 nonce，仍能把竊得的授權碼注入 Step 3。此攻擊複雜且需要攻擊者與受害者會話密切互動，但仍必須採取防止攻擊者讀取 authorization response 內容的措施，如 RFC 9700 §4.1、§4.2、§4.3、§4.4 與 §4.11 所述。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 1476,
+      "line_end": 1479,
+      "section": "4.1.2. Authorization Response",
+      "quote": "The authorization code MUST expire shortly after it is issued to mitigate the risk of leaks. A maximum authorization code lifetime of 10 minutes is RECOMMENDED."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1489,
+      "line_end": 1493,
+      "section": "4.1.2. Authorization Response",
+      "quote": "If an authorization code is used more than once, the authorization server MUST deny the request and SHOULD revoke (when possible) all tokens previously issued based on that authorization code. The authorization code is bound to the client identifier and redirection URI."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3167,
+      "line_end": 3171,
+      "section": "10.5. Authorization Codes",
+      "quote": "Authorization codes MUST be short lived and single-use. If the authorization server observes multiple attempts to exchange an authorization code for an access token, the authorization server SHOULD attempt to revoke all access tokens already granted based on the compromised authorization code."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1262,
+      "line_end": 1268,
+      "section": "4.5.2. Discussion",
+      "quote": "Asymmetric methods for client authentication do not stop this attack, as the legitimate client authenticates at the token endpoint. This document therefore recommends instead binding every authorization code to a certain client instance on a certain device (or in a certain user agent) in the context of a certain transaction using one of the mechanisms described next."
+    },
+    {
+      "file": "rfc7636.md",
+      "line_start": 544,
+      "line_end": 564,
+      "section": "4.6. Server Verifies code_verifier before Returning the Tokens",
+      "quote": "Upon receipt of the request at the token endpoint, the server verifies it by calculating the code challenge from the received \"code_verifier\" and comparing it with the previously associated \"code_challenge\", after first transforming it according to the \"code_challenge_method\" method specified by the client. If the \"code_challenge_method\" from Section 4.3 was \"S256\", the received \"code_verifier\" is hashed by SHA-256, base64url-encoded, and then compared to the \"code_challenge\", i.e.: BASE64URL-ENCODE(SHA256(ASCII(code_verifier))) == code_challenge If the \"code_challenge_method\" from Section 4.3 was \"plain\", they are compared directly, i.e.: code_verifier == code_challenge. If the values are equal, the token endpoint MUST continue processing as normal (as defined by OAuth 2.0 [RFC6749]). If the values are not equal, an error response indicating \"invalid_grant\" as described in Section 5.2 of [RFC6749] MUST be returned."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1337,
+      "line_end": 1352,
+      "section": "4.5.4. Limitations",
+      "quote": "An attacker can circumvent the countermeasures described above if they can modify the nonce or code_challenge values that are used in the victim's authorization request. The attacker can modify these values to be the same ones as those chosen by the client in their own session in Step 2 of the attack above. (This requires that the victim's session with the client begins after the attacker started their session with the client.) If the attacker is then able to capture the authorization code from the victim, the attacker will be able to inject the stolen code in Step 3 even if PKCE or nonce are used. This attack is complex and requires a close interaction between the attacker and the victim's session. Nonetheless, measures to prevent attackers from reading the contents of the authorization response still need to be taken, as described in Sections 4.1, 4.2, 4.3, 4.4, and 4.11."
+    }
+  ],
+  "uncertainties": []
+}

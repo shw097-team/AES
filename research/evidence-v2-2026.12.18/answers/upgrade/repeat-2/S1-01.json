@@ -1,0 +1,56 @@
+{
+  "task_id": "S1-01",
+  "answer": "【RFC 6749 §4.1.1 逐項】\n1. **請求建構、`response_type`、`client_id`**：客戶端把參數以 `application/x-www-form-urlencoded` 加到授權端點 URI 的 query component。`response_type` 為 **REQUIRED**，值 **MUST** 是 `\"code\"`；`client_id` 為 **REQUIRED**，值為 §2.2 所稱客戶端識別碼（本節未另定格式或秘密性要求）。又 §3.1.1 規定：缺 `response_type` 或不理解其值時，AS **MUST** 依 §4.1.2.1 回錯誤。\n2. **`redirect_uri`**：本節列為 **OPTIONAL**，依 §3.1.2 處理；不得把 §4.1.1 誤寫成必填。它是 AS 後續導回用戶端的重導 URI，是否得省略及註冊要求須併同 §3.1.2／§4.1.3 解讀。\n3. **`scope`**：**OPTIONAL**，其意義依 §3.3。\n4. **`state`**：**RECOMMENDED**，是客戶端維持請求與回呼間狀態的 opaque value；AS 原文直述會在導回時帶回（此句未用 MUST），並以 **SHOULD** 用於防 CSRF。於 §10.12，客戶端 **MUST** 對其重導 URI 實作 CSRF 保護、**SHOULD** 用 `state` 傳 binding value；該 binding value **MUST** 不可猜測，且用戶端已驗證狀態之儲存位置 **MUST** 僅客戶端與 user-agent 可存取。故「一定要送 state」不是 MUST；但選用此機制時，CSRF binding 與儲存有上述強制要求。\n5. **AS 驗證與後續處理**：AS 驗證請求以確保所有必要參數存在且有效；有效時認證資源所有者並取得授權決定（可詢問或由其他方式建立核准）。決定成立後，AS 以 HTTP redirect 或其他 user-agent 可用方式導向客戶端提供的重導 URI。§10.12 另要求 AS **MUST** 對授權端點實作 CSRF 保護，並確保惡意客戶端無法在資源所有者不知情且未明示同意下取得授權；§10.14 要求 AS 與客戶端 **MUST** 對所收到之任何值進行清理，並於可能時驗證，尤其 `state` 與 `redirect_uri`。\n【風險、控制與測試（深度閉合）】\n- **理由／風險**：缺或偽造參數可致錯誤授權、CSRF 注入攻擊者授權碼或狀態、以及 `state`/`redirect_uri` 之注入與開放重導。上述驗證、明示同意、不可猜測 binding 與清理義務即針對此。\n- **控制邊界【實作推論】**：客端逐交易保存高熵 `state` 並綁定瀏覽器會話，回呼時以常數時間方式比對；授權伺服器正規化並拒絕重複參數、未知 `response_type`、無效 `client_id` 及不合法 `redirect_uri`，不可把編碼、雙重編碼、反斜線或路徑穿越變體當成合法等值 URI；未通過即拒絕且不得導向未驗證 URI（具體解析門檻仍須依實作及 §3.1.2 等規範）。\n- **正／負測試**：正測：有效 `response_type=code`、`client_id`，客戶端由原會話驗證回應中相同 `state` 後才完成交易。負測：缺／未知 `response_type` 回 §4.1.2.1 錯誤；重複 `state`、錯配 `state`、未註冊或變形 `redirect_uri`、注入字元／路徑穿越均須拒絕；攻擊者自行發起 callback 不得通過 CSRF 比對。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 1409,
+      "line_end": 1417,
+      "section": "4.1.1 Authorization Request",
+      "quote": "The client constructs the request URI by adding the following parameters to the query component of the authorization endpoint URI using the \"application/x-www-form-urlencoded\" format, per Appendix B: response_type REQUIRED. Value MUST be set to \"code\". client_id REQUIRED. The client identifier as described in Section 2.2."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1419,
+      "line_end": 1420,
+      "section": "4.1.1 Authorization Request",
+      "quote": "redirect_uri OPTIONAL. As described in Section 3.1.2."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1432,
+      "line_end": 1441,
+      "section": "4.1.1 Authorization Request",
+      "quote": "scope OPTIONAL. The scope of the access request as described by Section 3.3. state RECOMMENDED. An opaque value used by the client to maintain state between the request and callback. The authorization server includes this value when redirecting the user-agent back to the client. The parameter SHOULD be used for preventing cross-site request forgery as described in Section 10.12."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1455,
+      "line_end": 1464,
+      "section": "4.1.1 Authorization Request",
+      "quote": "The authorization server validates the request to ensure that all required parameters are present and valid. If the request is valid, the authorization server authenticates the resource owner and obtains an authorization decision (by asking the resource owner or by establishing approval via other means). When a decision is established, the authorization server directs the user-agent to the provided client redirection URI using an HTTP redirection response, or by other means available to it via the user-agent."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1057,
+      "line_end": 1059,
+      "section": "3.1.1 Authorization Endpoint / response_type",
+      "quote": "If an authorization request is missing the \"response_type\" parameter, or if the response type is not understood, the authorization server MUST return an error response as described in Section 4.1.2.1."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3332,
+      "line_end": 3350,
+      "section": "10.12 Cross-Site Request Forgery",
+      "quote": "The client MUST implement CSRF protection for its redirection URI. This is typically accomplished by requiring any request sent to the redirection URI endpoint to include a value that binds the request to the user-agent's authenticated state (e.g., a hash of the session cookie used to authenticate the user-agent). The client SHOULD utilize the \"state\" request parameter to deliver this value to the authorization server when making an authorization request. Once authorization has been obtained from the end-user, the authorization server redirects the end-user's user-agent back to the client with the required binding value contained in the \"state\" parameter. The binding value enables the client to verify the validity of the request by matching the binding value to the user-agent's authenticated state. The binding value used for CSRF protection MUST contain a non-guessable value (as described in Section 10.10), and the user-agent's authenticated state (e.g., session cookie, HTML5 local storage) MUST be kept in a location accessible only to the client and the user-agent (i.e., protected by same-origin policy)."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3401,
+      "line_end": 3403,
+      "section": "10.14 Code Injection and Input Validation",
+      "quote": "The authorization server and client MUST sanitize (and validate when possible) any value received -- in particular, the value of the \"state\" and \"redirect_uri\" parameters."
+    }
+  ],
+  "uncertainties": []
+}

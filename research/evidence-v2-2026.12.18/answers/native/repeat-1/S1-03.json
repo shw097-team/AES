@@ -1,0 +1,35 @@
+{
+  "task_id": "S1-03",
+  "answer": "依 RFC 6749 §4.1.3：(1) 客戶端向權杖端點發出請求，於 HTTP 請求實體主體中使用 application/x-www-form-urlencoded 格式（依 Appendix B），字元編碼為 UTF-8。grant_type 為 REQUIRED，值 MUST 設為 \"authorization_code\"；code 為 REQUIRED，其值為從授權伺服器收到的授權碼。(2) redirect_uri 僅在原始授權請求曾包含 redirect_uri 時為 REQUIRED，且權杖請求中的值 MUST 與原始請求中的值完全相同。client_id 則在客戶端未依 §3.2.1 向授權伺服器進行驗證時為 REQUIRED。(3) 若客戶端類型為機密客戶端（confidential），或該客戶端曾獲核發客戶端憑證（或被指派其他驗證要求），客戶端 MUST 依 §3.2.1 向授權伺服器驗證。(4) 授權伺服器 MUST：對機密客戶端、任何曾獲核發客戶端憑證的客戶端（或具其他驗證要求者）要求客戶端驗證；若請求包含客戶端驗證，則驗證該客戶端；確保授權碼是簽發給已驗證的機密客戶端，或當客戶端為公開客戶端時，確保授權碼是簽發給請求中的 client_id；驗證授權碼有效；以及確保若原始授權請求含有 redirect_uri，權杖請求中的 redirect_uri 存在且兩者值完全相同。(5) 承上述最後兩項 MUST 檢查：授權伺服器必須驗證授權碼有效；若初始授權請求含 redirect_uri，必須確保該參數存在，且若納入即確保其值與初始值一致。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 1616,
+      "line_end": 1626,
+      "section": "4.1.3. Access Token Request",
+      "quote": "The client makes a request to the token endpoint by sending the following parameters using the \"application/x-www-form-urlencoded\" format per Appendix B with a character encoding of UTF-8 in the HTTP request entity-body: grant_type REQUIRED. Value MUST be set to \"authorization_code\". code REQUIRED. The authorization code received from the authorization server."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1628,
+      "line_end": 1635,
+      "section": "4.1.3. Access Token Request",
+      "quote": "redirect_uri REQUIRED, if the \"redirect_uri\" parameter was included in the authorization request as described in Section 4.1.1, and their values MUST be identical. client_id REQUIRED, if the client is not authenticating with the authorization server as described in Section 3.2.1."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1637,
+      "line_end": 1640,
+      "section": "4.1.3. Access Token Request",
+      "quote": "If the client type is confidential or the client was issued client credentials (or assigned other authentication requirements), the client MUST authenticate with the authorization server as described in Section 3.2.1."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1671,
+      "line_end": 1688,
+      "section": "4.1.3. Access Token Request",
+      "quote": "The authorization server MUST: o require client authentication for confidential clients or for any client that was issued client credentials (or with other authentication requirements), o authenticate the client if client authentication is included, o ensure that the authorization code was issued to the authenticated confidential client, or if the client is public, ensure that the code was issued to \"client_id\" in the request, o verify that the authorization code is valid, and o ensure that the \"redirect_uri\" parameter is present if the \"redirect_uri\" parameter was included in the initial authorization request as described in Section 4.1.1, and if included ensure that their values are identical."
+    }
+  ],
+  "uncertainties": []
+}

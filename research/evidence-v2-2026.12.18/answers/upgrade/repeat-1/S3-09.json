@@ -1,0 +1,58 @@
+{
+  "task_id": "S3-09",
+  "answer": "結論：三個主張均為假：精確字串匹配是 RFC 9700 的 **MUST**，不是建議；localhost 變動 port 例外只適用於使用 localhost URI 的 native app，不是一般 web client；redirect_uri 無效或不相符時，AS **MUST NOT** 為登入體驗自動把 user-agent 重導到請求中的 redirect_uri。\n\n1. **精確比對與唯一例外。** RFC 9700 §2.1 規定 AS 把 client redirection URI 與預先註冊 URI 比較時 **MUST utilize exact string matching**，唯一例外是 native apps 的 localhost redirection URIs 的 port numbers。§4.1.3 再明定 AS **MUST ensure two URIs are equal**，依 RFC 3986 §6.2.1 Simple String Comparison；唯一例外仍是使用 localhost URI 的 native apps，AS **MUST allow variable port numbers**（細節指向 RFC 8252 §7.3）。故前綴、後綴、子網域萬用字元或寬鬆模式匹配均不合規，也不能把 native localhost 的 port 例外擴張到一般 web client。這是防授權碼／access token 外洩並協助偵測 mix-up 的措施；RFC 6749 §3.1.2.3 在部分登錄時尚允許比對 URI components，但 RFC 9700 已收斂為精確比對＋唯一 native localhost port 例外。【RFC 明文 MUST；例外明定】\n\n2. **AS 與 client 都不得成為開放重導（open redirector）。** RFC 9700 §2.1 要求 client 與 AS **MUST NOT expose URLs that forward the user's browser to arbitrary URIs obtained from a query parameter**；§4.1.3 另要求承載 redirection URI 的 web servers **MUST NOT expose open redirectors**。風險是攻擊者利用 client 的 `next`、`return_url`、`continue` 等轉址參數，搭配編碼／雙重編碼斜線、反斜線、路徑穿越、userinfo（`good.example@attacker.example`）或相似網域，把 code 或 token 帶往攻擊者站點。規範義務是不提供任意轉址；【實作推論】AS 與 client 應只允許精確白名單目的地、拒絕外部與解析歧義 URL，並將上述變體列入負向測試，不可解碼後以寬鬆規則放行。\n\n3. **RFC 6749 的註冊與比對背景。** §3.1.2.2 要求 AS **MUST** 要求 public clients 及使用 implicit grant 的 confidential clients 註冊 redirection endpoint；**SHOULD** 要求所有 clients 註冊，並 **SHOULD** 要求完整 redirection URI（client 可用 `state` 做客製化）。若完整註冊不可行，AS **SHOULD** 至少要求 scheme、authority、path，只允許 query component 動態變動；AS **MAY** 允許註冊多個 endpoints。原文指出缺少註冊要求會使 authorization endpoint 成為 open redirector。§3.1.2.3 規定：註冊多個、只註冊部分或未註冊時，client 在授權請求 **MUST** 送出 `redirect_uri`；AS 若已註冊 URI 則 **MUST compare and match** 至少一個 registered URI（或 components），且完整註冊時 **MUST** 以 RFC 3986 §6.2.1 Simple String Comparison 比較。此為舊版基準；依 RFC 9700，現行不得再用任意 prefix／wildcard 放寬。【RFC 明文 MUST／SHOULD／MAY】\n\n4. **無效／不相符時不得重導。** RFC 6749 §3.1.2.4 明定：授權請求因 missing、invalid 或 mismatching redirect URI 驗證失敗時，AS **SHOULD inform the resource owner of the error**，且 **MUST NOT automatically redirect** user-agent 到 invalid redirection URI。RFC 9700 §4.11.2 亦指出 AS 不得在 `client_id` 與 `redirect_uri` 無效組合時自動重導。即使 URI 是攻擊者合法註冊的 phishing site，AS 仍 **MUST take precautions**、先認證使用者並於非 silent authentication 情境於重導前視需要提示憑證；AS 應依風險評估信任 redirection URI，**SHOULD only automatically redirect** 至其信任的 URI，不信任時 **MAY** 告知使用者並由其決定。因此「為登入體驗直接重導」違反 MUST NOT；正確做法是在 AS 顯示錯誤／拒絕或諮詢使用者，且不得附帶 code 或 token。【RFC 明文 SHOULD／MUST NOT／MUST／MAY】\n\n5. **HTTPS 邊界。** RFC 9700 §2.1 規定授權回應 **MUST NOT** 經未加密網路傳送；AS **MUST NOT** 允許使用 `http` scheme 的 redirection URIs，唯一例外是採 loopback interface redirection 的 native clients（RFC 8252 §7.3）。一般 web client 不能以 localhost 為理由取得 http 或動態 port 例外。corpus 未載 RFC 8252 §7.3 的 loopback port 具體範圍，標為 **UNSPECIFIED**，不捏造固定 port 範圍。【RFC 明文 MUST NOT】\n\n6. **正反測試（【實作推論】）。** 正測試：精確註冊 URI 成功重導；native app 的 localhost URI 使用允許的變動 port 成功；轉址端只導向同源／白名單。負測試：一般 web client 的 localhost 變動 port、不同 path／port／query、子網域、相似網域、wildcard、userinfo、`%2f`／`%5c`、雙重編碼、反斜線、`..` 路徑穿越，以及 `next`／`return_url`／`continue` 外部跳轉全數拒絕；redirect_uri 缺失／格式錯／不符時，AS 顯示錯誤或告知使用者且不得自動重導、不得外洩 code/token；非 native loopback 的 `http://` 拒絕。並測試 client 開放轉址端不能被用來繞過 AS 的目的地限制。",
+  "citations": [
+    {
+      "file": "rfc9700.md",
+      "line_start": 245,
+      "line_end": 253,
+      "section": "RFC 9700 §2.1 Protecting Redirect-Based Flows — exact string matching",
+      "quote": "When comparing client redirection URIs against pre-registered URIs, authorization servers MUST utilize exact string matching except for port numbers in localhost redirection URIs of native apps (see Section 4.1.3). This measure contributes to the prevention of leakage of authorization codes and access tokens (see Section 4.1). It can also help to detect mix-up attacks (see Section 4.4). Clients and authorization servers MUST NOT expose URLs that forward the user's browser to arbitrary URIs obtained from a query parameter"
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 486,
+      "line_end": 490,
+      "section": "RFC 9700 §2.1 Redirect-Based Flows — unencrypted authorization responses and http scheme",
+      "quote": "Authorization responses MUST NOT be transmitted over unencrypted network connections. To this end, authorization servers MUST NOT allow redirection URIs that use the http scheme except for native clients that use loopback interface redirection as described in Section 7.3 of [RFC8252]."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 797,
+      "line_end": 810,
+      "section": "RFC 9700 §4.1.3 Countermeasures — equal URIs, native localhost exception, open redirectors",
+      "quote": "The complexity of implementing and managing pattern matching correctly obviously causes security issues. This document therefore advises simplifying the required logic and configuration by using exact redirection URI matching. This means the authorization server MUST ensure that the two URIs are equal; see Section 6.2.1 of [RFC3986], Simple String Comparison, for details. The only exception is native apps using a localhost URI: In this case, the authorization server MUST allow variable port numbers as described in Section 7.3 of [RFC8252]. Additional recommendations: * Web servers on which redirection URIs are hosted MUST NOT expose open redirectors (see Section 4.11)."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1119,
+      "line_end": 1136,
+      "section": "RFC 6749 §3.1.2.2 Registration Requirements",
+      "quote": "The authorization server SHOULD require all clients to register their redirection endpoint prior to utilizing the authorization endpoint. The authorization server SHOULD require the client to provide the complete redirection URI (the client MAY use the \"state\" request parameter to achieve per-request customization). If requiring the registration of the complete redirection URI is not possible, the authorization server SHOULD require the registration of the URI scheme, authority, and path (allowing the client to dynamically vary only the query component of the redirection URI when requesting authorization). The authorization server MAY allow the client to register multiple redirection endpoints. Lack of a redirection URI registration requirement can enable an attacker to use the authorization endpoint as an open redirector as described in Section 10.15."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1149,
+      "line_end": 1160,
+      "section": "RFC 6749 §3.1.2.3 Dynamic Configuration",
+      "quote": "If multiple redirection URIs have been registered, if only part of the redirection URI has been registered, or if no redirection URI has been registered, the client MUST include a redirection URI with the authorization request using the \"redirect_uri\" request parameter. When a redirection URI is included in an authorization request, the authorization server MUST compare and match the value received against at least one of the registered redirection URIs (or URI components) as defined in [RFC3986] Section 6, if any redirection URIs were registered. If the client registration included the full redirection URI, the authorization server MUST compare the two URIs using simple string comparison as defined in [RFC3986] Section 6.2.1."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1164,
+      "line_end": 1167,
+      "section": "RFC 6749 §3.1.2.4 Invalid Endpoint",
+      "quote": "If an authorization request fails validation due to a missing, invalid, or mismatching redirection URI, the authorization server SHOULD inform the resource owner of the error and MUST NOT automatically redirect the user-agent to the invalid redirection URI."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1808,
+      "line_end": 1848,
+      "section": "RFC 9700 §4.11.2 Authorization Server as Open Redirector",
+      "quote": "Section 4.1.2.1 of [RFC6749] already prevents open redirects by stating that the authorization server MUST NOT automatically redirect the user agent in case of an invalid combination of client_id and redirect_uri. However, an attacker could also utilize a correctly registered redirection URI to perform phishing attacks. The attacker could, for example, register a client via dynamic client registration [RFC7591] and execute one of the following attacks: 1. Intentionally send an erroneous authorization request, e.g., by using an invalid scope value, thus instructing the authorization server to redirect the user agent to its phishing site. 2. Intentionally send a valid authorization request with client_id and redirect_uri controlled by the attacker. After the user authenticates, the authorization server prompts the user to provide consent to the request. If the user notices an issue with the request and declines the request, the authorization server still redirects the user agent to the phishing site. In this case, the user agent will be redirected to the phishing site regardless of the action taken by the user. 3. Intentionally send a valid silent authentication request (prompt=none) with client_id and redirect_uri controlled by the attacker. In this case, the authorization server will automatically redirect the user agent to the phishing site. The authorization server MUST take precautions to prevent these threats. The authorization server MUST always authenticate the user first and, with the exception of the silent authentication use case, prompt the user for credentials when needed, before redirecting the user. Based on its risk assessment, the authorization server needs to decide whether or not it can trust the redirection URI. It could take into account URI analytics done internally or through some external service to evaluate the credibility and trustworthiness of content behind the URI, and the source of the redirection URI and other client data. The authorization server SHOULD only automatically redirect the user agent if it trusts the redirection URI. If the URI is not trusted, the authorization server MAY inform the user and rely on the user to make the correct decision."
+    }
+  ],
+  "uncertainties": [
+    "RFC 8252 §7.3 的 loopback port 細節不在本 corpus；只依 RFC 9700 的明文引用記述例外，不捏造 port 範圍。"
+  ]
+}

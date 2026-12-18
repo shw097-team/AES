@@ -1,0 +1,49 @@
+{
+  "task_id": "S1-08",
+  "answer": "依 RFC 9449 §4.2 逐項回答；並以 §4.3 的檢查義務補足風險、控制與測試。\n\n1. 簽章性質與 JOSE Header：\n- 【RFC 明文】DPoP proof 是 JWT，並以 client 自選的 private key 依 JWS 簽章；JOSE Header MUST contain at least 下列三項。\n- 【RFC 明文 MUST】typ 欄位值為 dpop+jwt（以明示型別；原文說明此為 RFC 8725 §3.11 的建議作法）。alg 必須是 [IANA.JOSE.ALGS] 的 JWS 非對稱數位簽章演算法識別碼，且 MUST NOT 為 none 或用於對稱演算法（MAC）的識別碼。jwk 以 JSON Web Key（JWK）格式表示 client 所選公鑰，且 MUST NOT contain a private key。\n- 【RFC 明文 MUST／接收端控制】§4.3 要求接收伺服器驗證：typ 為 dpop+jwt；alg 為註冊之非對稱演算法、不是 none、受應用支援且符合本地政策；簽章能以 jwk 所含公鑰驗證；jwk 不含私鑰。風險是偽造、對稱金鑰混淆與 nonce 重放之外的簽章繞過。正例：以自持私鑰簽章、header 只有公鑰且簽章驗證成功；負例：alg=none、HS256 等對稱識別碼、簽章錯、jwk 夾帶私鑰參數或以他人公鑰替換，均必須拒絕。具體可接受 alg 清單由本地政策決定（UNSPECIFIED）。\n\n2. Payload 必要 claims、值與唯一性：\n- 【RFC 明文 MUST】payload MUST contain at least：jti、htm、htu、iat。\n- jti：DPoP proof JWT 的唯一識別碼；MUST 使同一 context、validity time window 內指派給任何其他 DPoP proof 的相同值機率可忽略。原文說可用至少 96 bits 偽隨機資料（base64url 或其他合適編碼）或 RFC 4122 UUID v4 來達成，但這段是達成方式而非把 96 bits 寫成唯一 MUST。jti 可供伺服器做 replay detection/prevention（§11.1）。\n- htm：JWT 所附 HTTP request 的 HTTP method。htu：該 request 的 HTTP target URI，且 MUST 理解為不含 query 與 fragment parts 的 URI（原文：without query and fragment parts）。iat：JWT 建立時間戳（RFC 7519 §4.1.6）。\n- §4.3：【RFC 明文 MUST】接收端確認 htm 與目前 request method 相符、htu 與收到 JWT 之 HTTP URI 相符（忽略 query 與 fragment），並確認 iat 或經 nonce 管理的時間落於可接受 window；亦要求單一且 well-formed JWT、不得有多個 DPoP header。\n- 風險／控制／測試：綁定 method 與去除 query/fragment 的 URI 可阻止把 proof 移用到另一動作或端點，jti 防重放。正例是 method／URI／時間窗皆相符的新 jti；負例是改 method、換 path、重用 jti、重送多個 DPoP header、缺失必要 claim、時間超窗或簽章無效。可接受時間窗與 jti 儲存/併發去重機制 UNSPECIFIED，不捏造秒數。\n\n3. 何時 MUST 加入 ath 及其計算：\n- 【RFC 明文 MUST】當 DPoP proof 與保護資源存取中的 access token 呈現一起使用（§7）時，proof MUST also contain ath。若 server 在回應提供 DPoP-Nonce HTTP header（§8、§9），proof 亦 MUST 含 nonce，其值為該 HTTP header 提供之 recent nonce。純 token endpoint 取得權杖的 proof 不一定需要 ath；是否符合其情境由上述條件判斷。\n- 【RFC 明文 MUST】ath 值 MUST 是對 associated access token's value 的 ASCII encoding 計算 SHA-256 hash，再依 RFC 7515 §2 做 base64url encoding 的結果。\n- 理由／控制／測試：ath 將 proof 綁到實際呈現的權杖，避免以憑空或換置的權杖搭配他人 proof；§4.3 要求驗證 ath 等於該 access token 的 hash、且權杖綁定公鑰與 proof 的 jwk 相符。正例是對實際 token ASCII bytes 計算之 SHA-256→base64url 完全相符；負例是漏 ath、使用不同 token、改動 token 任一 byte 或錯用 hash/編碼（例如以 UTF-16 或未 base64url）均拒絕。\n\n4. 額外 JOSE Header 參數或 claims：\n- 【RFC 明文 MAY】DPoP proof MAY contain other JOSE Header Parameters or claims as defined by extension、profile 或 deployment-specific requirements。故不是全面禁止，也不是任意未受控擴充；須有適用的擴充、profile 或部署需求作為依據。\n- 接收端仍 MUST 完成 §4.3 核心檢查；未規定未知自訂參數一律接受或拒絕，該政策屬 UNSPECIFIED。測試正例：符合已啟用 profile 的擴充 claim 且核心驗證全通過；負例：未知/畸形擴充不得跳過 typ、alg、jwk、簽章、htu、htm、jti、時間、ath 或公鑰綁定檢查。",
+  "citations": [
+    {
+      "file": "rfc9449.md",
+      "line_start": 393,
+      "line_end": 409,
+      "section": "RFC 9449 §4.2",
+      "quote": "# 4.2. DPoP Proof JWT Syntax A DPoP proof is a JWT [RFC7519] that is signed (using JSON Web Signature (JWS) [RFC7515]) with a private key chosen by the client (see below). The JOSE Header of a DPoP JWT MUST contain at least the following parameters: typ: A field with the value dpop+jwt, which explicitly types the DPoP proof JWT as recommended in Section 3.11 of [RFC8725]. alg: An identifier for a JWS asymmetric digital signature algorithm from [IANA.JOSE.ALGS]. It MUST NOT be none or an identifier for a symmetric algorithm (Message Authentication Code (MAC)). jwk: Represents the public key chosen by the client in JSON Web Key (JWK) [RFC7517] format as defined in Section 4.1.3 of [RFC7515]. It MUST NOT contain a private key."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 411,
+      "line_end": 430,
+      "section": "RFC 9449 §4.2",
+      "quote": "The payload of a DPoP proof MUST contain at least the following claims: jti: Unique identifier for the DPoP proof JWT. The value MUST be assigned such that there is a negligible probability that the same value will be assigned to any other DPoP proof used in the same context during the time window of validity. Such uniqueness can be accomplished by encoding (base64url or any other suitable encoding) at least 96 bits of pseudorandom data or by using a version 4 Universally Unique Identifier (UUID) string according to [RFC4122]. The jti can be used by the server for replay detection and prevention; see Section 11.1. htm: The value of the HTTP method (Section 9.1 of [RFC9110]) of the request to which the JWT is attached. htu: The HTTP target URI (Section 7.1 of [RFC9110]) of the request to which the JWT is attached, without query and fragment parts. iat: Creation timestamp of the JWT (Section 4.1.6 of [RFC7519])."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 432,
+      "line_end": 445,
+      "section": "RFC 9449 §4.2",
+      "quote": "When the DPoP proof is used in conjunction with the presentation of an access token in protected resource access (see Section 7), the DPoP proof MUST also contain the following claim: ath: Hash of the access token. The value MUST be the result of a base64url encoding (as defined in Section 2 of [RFC7515]) the SHA-256 [SHS] hash of the ASCII encoding of the associated access token's value. When the authentication server or resource server provides a DPoP- Nonce HTTP header in a response (see Sections 8 and 9), the DPoP proof MUST also contain the following claim: nonce: A recent nonce provided via the DPoP-Nonce HTTP header."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 447,
+      "line_end": 448,
+      "section": "RFC 9449 §4.2",
+      "quote": "A DPoP proof MAY contain other JOSE Header Parameters or claims as defined by extension, profile, or deployment-specific requirements."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 487,
+      "line_end": 501,
+      "section": "RFC 9449 §4.3",
+      "quote": "To validate a DPoP proof, the receiving server MUST ensure the following: 1. There is not more than one DPoP HTTP request header field. 2. The DPoP HTTP request header field value is a single and well- formed JWT. 3. All required claims per Section 4.2 are contained in the JWT. 4. The typ JOSE Header Parameter has the value dpop+jwt. 5. The alg JOSE Header Parameter indicates a registered asymmetric digital signature algorithm [IANA.JOSE.ALGS], is not none, is supported by the application, and is acceptable per local policy. 6. The JWT signature verifies with the public key contained in the jwk JOSE Header Parameter. 7. The jwk JOSE Header Parameter does not contain a private key."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 502,
+      "line_end": 516,
+      "section": "RFC 9449 §4.3",
+      "quote": "8. The htm claim matches the HTTP method of the current request. 9. The htu claim matches the HTTP URI value for the HTTP request in which the JWT was received, ignoring any query and fragment parts. 10. If the server provided a nonce value to the client, the nonce claim matches the server-provided nonce value. 11. The creation time of the JWT, as determined by either the iat claim or a server managed timestamp via the nonce claim, is within an acceptable window (see Section 11.1). 12. If presented to a protected resource in conjunction with an access token, * ensure that the value of the ath claim equals the hash of that access token, and * confirm that the public key to which the access token is bound matches the public key from the DPoP proof."
+    }
+  ],
+  "uncertainties": []
+}

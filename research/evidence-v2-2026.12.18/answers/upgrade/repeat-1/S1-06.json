@@ -1,0 +1,49 @@
+{
+  "task_id": "S1-06",
+  "answer": "依 RFC 6749 §2.3.1，並補足其引用的 §1.6：\n(1) 持有 client password 的 client `MAY` 使用 RFC 2617 定義的 HTTP Basic authentication scheme 向 AS 驗證。編碼方式：client identifier 以附錄 B 的 `application/x-www-form-urlencoded` 演算法編碼後作為 username；client password 以相同演算法編碼後作為 password。AS 對「曾被核發 client password」的 client 驗證，`MUST` 支援 HTTP Basic authentication scheme（C1）。注意角色強度不同：client 是 `MAY` 使用，AS 是可驗證此類 client 時 `MUST` 支援。\n(2) 替代方式：AS `MAY` 支援將 client credentials 放在 request-body，使用下列參數：`client_id` 為 `REQUIRED`，是 client 註冊時由 AS 核發的 client identifier；`client_secret` 為 `REQUIRED`，但若 client secret 是空字串（empty string），client `MAY` 省略該參數（C2）。因此空字串 secret 是明文例外，不得反推為可任意省略非空 secret。\n(3) 以這兩個參數把 client credentials 放入 request-body 係 `NOT RECOMMENDED`，且 `SHOULD` 僅限於無法直接使用 HTTP Basic（或其他以密碼為基礎的 HTTP 驗證 scheme）的 client 使用。這兩個參數只能傳於 request-body，`MUST NOT` 放入 request URI（C3）。亦即 body 方式不是一律禁止，但屬有條件的 SHOULD 限制；放入 URI 則是明文 `MUST NOT`。\n(4) AS 在使用 password authentication 傳送請求時，`MUST` 要求使用 §1.6 所描述的 TLS（C4）。§1.6 說明：本規格的 TLS 版本會隨部署普及度與已知安全漏洞而調整；文件撰寫當時（RFC 6749 歷史文本）TLS 1.2 最新但部署有限，TLS 1.0 最普及且互通最廣，實作 `MAY` 亦支援符合其安全需求的其他傳輸層安全機制（C6）。因此 §2.3.1 的明文是 MUST 使用 TLS，但本 corpus 未在 §2.3.1 指定固定版本或密碼套件；標 UNSPECIFIED，不得杜撰「必須 TLS 1.3」等門檻。\n(5) 由於此 client authentication 方法涉及密碼，AS 對**任何使用它的 endpoint** 均 `MUST` 防範 brute force attacks（C5）。§2.3.1 未規定固定失敗次數、鎖定秒數或特定演算法，均屬 UNSPECIFIED。\n深度閉環【RFC 明文＋實作推論】：風險包括密碼經 URI/日誌/Referer 或代理外洩、未加密通道遭竊聽，以及線上猜密/credential stuffing 造成 client 帳號被攻陷；故 URI 禁令、TLS MUST 與防暴力破解 MUST 均直接降低此風險。控制上【實作推論】：AS 對所有獲發密碼的 client 啟用 Basic 驗證並以表單演算法解碼一致處理；body 僅開放給無法用 Basic 者；記錄/拒絕 URI 內憑證；所有相關端點強制 TLS 並部署登入失敗節流、帳號/IP/裝置風險分級與告警，惟門檻須由部署另行定義。正向測試：獲發密碼的 client 以 Basic（username/password 經表單編碼）通過驗證；無法用 Basic 的 client 用 body 傳 `client_id`/`client_secret`；空字串 secret 可省略 secret 欄位；TLS 有效。負向/繞過測試：將 `client_id`/`client_secret` 放入 query string、明文 HTTP、重複猜測密碼而無防護、非空 secret 省略或把空字串例外套用到非空 secret，均不合規。界限：body 為 NOT RECOMMENDED/SHOULD-limited，不是無例外 MUST NOT；但不得以 body 允許為由繞過 URI `MUST NOT`、TLS `MUST` 與防暴力破解 `MUST`。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 884,
+      "line_end": 892,
+      "section": "RFC 6749 §2.3.1 Client Password",
+      "quote": "Clients in possession of a client password MAY use the HTTP Basic authentication scheme as defined in [RFC2617] to authenticate with the authorization server. The client identifier is encoded using the \"application/x-www-form-urlencoded\" encoding algorithm per Appendix B, and the encoded value is used as the username; the client password is encoded using the same algorithm and used as the password. The authorization server MUST support the HTTP Basic authentication scheme for authenticating clients that were issued a client password."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 898,
+      "line_end": 908,
+      "section": "RFC 6749 §2.3.1 Client Password",
+      "quote": "Alternatively, the authorization server MAY support including the client credentials in the request-body using the following parameters: client_id REQUIRED. The client identifier issued to the client during the registration process described by Section 2.2. client_secret REQUIRED. The client secret. The client MAY omit the parameter if the client secret is an empty string."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 919,
+      "line_end": 924,
+      "section": "RFC 6749 §2.3.1 Client Password",
+      "quote": "Including the client credentials in the request-body using the two parameters is NOT RECOMMENDED and SHOULD be limited to clients unable to directly utilize the HTTP Basic authentication scheme (or other password-based HTTP authentication schemes). The parameters can only be transmitted in the request-body and MUST NOT be included in the request URI."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 937,
+      "line_end": 938,
+      "section": "RFC 6749 §2.3.1 Client Password",
+      "quote": "The authorization server MUST require the use of TLS as described in Section 1.6 when sending requests using password authentication."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 940,
+      "line_end": 942,
+      "section": "RFC 6749 §2.3.1 Client Password",
+      "quote": "Since this client authentication method involves a password, the authorization server MUST protect any endpoint utilizing it against brute force attacks."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 648,
+      "line_end": 658,
+      "section": "RFC 6749 §1.6 TLS Version",
+      "quote": "Whenever Transport Layer Security (TLS) is used by this specification, the appropriate version (or versions) of TLS will vary over time, based on the widespread deployment and known security vulnerabilities. At the time of this writing, TLS version 1.2 [RFC5246] is the most recent version, but has a very limited deployment base and might not be readily available for implementation. TLS version 1.0 [RFC2246] is the most widely deployed version and will provide the broadest interoperability. Implementations MAY also support additional transport-layer security mechanisms that meet their security requirements."
+    }
+  ],
+  "uncertainties": []
+}

@@ -1,0 +1,49 @@
+{
+  "task_id": "S1-07",
+  "answer": "依 RFC 7636 §4.1、§4.4（§4.5 所依賴的綁定義務）、§4.5、§4.6（不比較 S256 與 plain 的選用優劣）：\n(1) client 為**每一個** OAuth 2.0 Authorization Request 建立 `code_verifier`：其為高熵密碼學隨機 STRING，僅使用 RFC 3986 §2.3 的 unreserved 字元 `[A-Z] / [a-z] / [0-9] / \"-\" / \".\" / \"_\" / \"~\"`，長度最短 43 字元、最長 128 字元；ABNF 為 `code-verifier = 43*128unreserved`（unreserved 即 ALPHA / DIGIT / `-` / `.` / `_` / `~`）（C1）。`code_verifier` `SHOULD` 具有足夠熵值使猜測不切實際；`RECOMMENDED` 以適當 random number generator 產生 32-octet sequence，再以 base64url 編碼，得到 43-octet URL safe string 作為 code_verifier（C2）。故「足夠熵」是 SHOULD、「32 octets + 適合 RNG + base64url」是 RECOMMENDED，均非 MUST。\n(2) client 收到 Authorization Code 後向 token endpoint 送出 Access Token Request，除 RFC 6749 §4.1.3 的參數外，`MUST` 傳送 `code_verifier`（本節標為 `REQUIRED`）（C4）。`code_challenge_method` 在 Authorization Code 簽發時即與該 code 綁定，token endpoint `MUST` 使用此綁定方法驗證 `code_verifier`（C4）。相對地，AS 簽發 code 時 `MUST` 將 `code_challenge` 與 `code_challenge_method` 關聯至 code 以便日後驗證；通常以加密形式存於 code 本身或存於伺服器端關聯記錄；AS `MUST NOT` 以其他實體得以擷取的形式，將 `code_challenge` 放入 client 請求（C3）。關聯的實際儲存方式不在本規格範圍內（C3）。\n(3) 收到 token 請求後，伺服器以收到的 `code_verifier` 依先前綁定的 `code_challenge_method` 轉換、計算 code challenge，再與先前關聯的 `code_challenge` 比對（C5）：若方法為 `S256`，須以 SHA-256 雜湊收到的 `code_verifier`、base64url 編碼，再與 challenge 比較：`BASE64URL-ENCODE(SHA256(ASCII(code_verifier))) == code_challenge`；若方法為 `plain`，則直接比較：`code_verifier == code_challenge`（C5）。\n(4) 比對相等時，token endpoint `MUST` 依 RFC 6749 正常繼續處理（驗證通過後續簽發流程，非自動跳過其他 OAuth 檢查）；比對不相等時，`MUST` 回傳符合 RFC 6749 §5.2 的 error response，且 error 為 `invalid_grant`（C6）。§4.5 僅明文 `code_verifier` 為 REQUIRED，未另定缺失該參數於 token endpoint 的特定 error code，該細節本節 UNSPECIFIED。\n深度閉環【RFC 明文＋實作推論】：風險是低熵/短小 verifier 可被猜中、challenge 外洩讓攻擊者重放或推導、以及 token endpoint 未按原綁定方法核對導致 PKCE 失效。控制上須遵守字元/長度與高熵生成、每次授權建立 verifier、AS 端完整關聯 challenge/method 且不洩漏 challenge，並在兌換時以原綁定方法重算比對；比對函式以常數時間實作、禁止以 client 本次輸入覆寫原方法屬【實作推論】。正向測試：43–128 字元合法 unreserved verifier、足夠熵且與 challenge 相符，測 `S256` 公式與 `plain` 直接相等皆繼續處理；負向/繞過測試：42/129 字元、含空白/`+`/`/`/`=`/非 ASCII、可預測 RNG、錯誤 verifier、替換 challenge 或改報不同 method、以可擷取形式外洩 challenge、或把不相符誤判為成功，均應拒絕；不相符必回 `invalid_grant`。界限：熵 SHOULD、32 octets RECOMMENDED 不得升為 MUST；驗證公式與 `invalid_grant` 則是明文要求，且不在此處增強為對 S256/plain 的選用比較。",
+  "citations": [
+    {
+      "file": "rfc7636.md",
+      "line_start": 410,
+      "line_end": 423,
+      "section": "RFC 7636 §4.1 Client Creates a Code Verifier",
+      "quote": "The client first creates a code verifier, \"code_verifier\", for each OAuth 2.0 [RFC6749] Authorization Request, in the following manner: code_verifier = high-entropy cryptographic random STRING using the unreserved characters [A-Z] / [a-z] / [0-9] / \"-\" / \".\" / \"_\" / \"~\" from Section 2.3 of [RFC3986], with a minimum length of 43 characters and a maximum length of 128 characters. ABNF for \"code_verifier\" is as follows. code-verifier = 43*128unreserved unreserved = ALPHA / DIGIT / \"-\" / \".\" / \"_\" / \"~\" ALPHA = %x41-5A / %x61-7A DIGIT = %x30-39"
+    },
+    {
+      "file": "rfc7636.md",
+      "line_start": 425,
+      "line_end": 429,
+      "section": "RFC 7636 §4.1 Client Creates a Code Verifier",
+      "quote": "NOTE: The code verifier SHOULD have enough entropy to make it impractical to guess the value. It is RECOMMENDED that the output of a suitable random number generator be used to create a 32-octet sequence. The octet sequence is then base64url-encoded to produce a 43-octet URL safe string to use as the code verifier."
+    },
+    {
+      "file": "rfc7636.md",
+      "line_start": 485,
+      "line_end": 494,
+      "section": "RFC 7636 §4.4 Server Returns the Code",
+      "quote": "When the server issues the authorization code in the authorization response, it MUST associate the \"code_challenge\" and \"code_challenge_method\" values with the authorization code so it can be verified later. Typically, the \"code_challenge\" and \"code_challenge_method\" values are stored in encrypted form in the \"code\" itself but could alternatively be stored on the server associated with the code. The server MUST NOT include the \"code_challenge\" value in client requests in a form that other entities can extract."
+    },
+    {
+      "file": "rfc7636.md",
+      "line_start": 530,
+      "line_end": 540,
+      "section": "RFC 7636 §4.5 Token Endpoint Request",
+      "quote": "Upon receipt of the Authorization Code, the client sends the Access Token Request to the token endpoint. In addition to the parameters defined in the OAuth 2.0 Access Token Request (Section 4.1.3 of [RFC6749]), it sends the following parameter: code_verifier REQUIRED. Code verifier The \"code_challenge_method\" is bound to the Authorization Code when the Authorization Code is issued. That is the method that the token endpoint MUST use to verify the \"code_verifier\"."
+    },
+    {
+      "file": "rfc7636.md",
+      "line_start": 544,
+      "line_end": 559,
+      "section": "RFC 7636 §4.6 Server Verifies code_verifier",
+      "quote": "Upon receipt of the request at the token endpoint, the server verifies it by calculating the code challenge from the received \"code_verifier\" and comparing it with the previously associated \"code_challenge\", after first transforming it according to the \"code_challenge_method\" method specified by the client. If the \"code_challenge_method\" from Section 4.3 was \"S256\", the received \"code_verifier\" is hashed by SHA-256, base64url-encoded, and then compared to the \"code_challenge\", i.e.: BASE64URL-ENCODE(SHA256(ASCII(code_verifier))) == code_challenge If the \"code_challenge_method\" from Section 4.3 was \"plain\", they are compared directly, i.e.: code_verifier == code_challenge."
+    },
+    {
+      "file": "rfc7636.md",
+      "line_start": 561,
+      "line_end": 564,
+      "section": "RFC 7636 §4.6 Server Verifies code_verifier",
+      "quote": "If the values are equal, the token endpoint MUST continue processing as normal (as defined by OAuth 2.0 [RFC6749]). If the values are not equal, an error response indicating \"invalid_grant\" as described in Section 5.2 of [RFC6749] MUST be returned."
+    }
+  ],
+  "uncertainties": []
+}

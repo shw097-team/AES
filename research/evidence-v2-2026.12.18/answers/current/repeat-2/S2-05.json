@@ -1,0 +1,56 @@
+{
+  "task_id": "S2-05",
+  "answer": "（1）RFC 6749 §2.1 依用戶端能否安全地向授權伺服器驗證（亦即能否維持用戶端憑證的機密性）區分兩種型態：confidential client 能維持其憑證機密性（例如執行於存取受限制的安全伺服器上的用戶端），或以其他方式進行安全用戶端驗證；public client 則不能維持其憑證機密性（例如在資源擁有者裝置上執行的原生安裝應用程式或瀏覽器型應用程式），也不能透過任何其他方式安全地驗證用戶端。型態判定依授權伺服器對安全驗證的定義及可接受的用戶端憑證暴露程度；授權伺服器 SHOULD NOT 對用戶端型態自行作假設。\n（2）用戶端可實作為一組分散式元件，各元件具有不同的用戶端型態與安全脈絡（例如同時有 confidential 伺服器端元件與 public 瀏覽器端元件）。若授權伺服器不支援這類用戶端，或未提供其註冊指引，用戶端 SHOULD 把每個元件分別註冊為獨立的用戶端。\n（3）RFC 6749 §2.3：授權伺服器 MAY 與 public clients 建立用戶端驗證方法，但授權伺服器 MUST NOT 依賴 public client 的驗證來識別該用戶端。§10.1：授權伺服器 MUST NOT 為用戶端驗證目的，對 native application 或 user-agent-based application clients 簽發 client passwords 或其他 client credentials；但授權伺服器 MAY 就原生應用程式在特定裝置上的特定安裝簽發 client password 或其他憑證。當無法進行用戶端驗證時，授權伺服器 SHOULD 採用其他方式驗證用戶端身分，例如要求註冊 redirection URI 或請資源擁有者確認身分；有效的 redirection URI 不足以在請求資源擁有者授權時驗證用戶端身分，但可在取得授權後防止把憑證交付給冒充的用戶端。\n（4）RFC 9700 §4.10.1 將 DPoP 列為 sender-constrained access token 的 proof-of-possession 方法：它運用基於公／私鑰對及應用層簽章的 proof-of-possession，並可在應用層綁定權杖的適用對象（sender）。因此 DPoP 可用於 public clients；而對 confidential clients，DPoP 可與任何用戶端驗證方法併用——用戶端驗證用於向授權伺服器證明用戶端身分，DPoP 則另行提供權杖的發送者約束。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 761,
+      "line_end": 781,
+      "section": "2.1. Client Types",
+      "quote": "OAuth defines two client types, based on their ability to authenticate securely with the authorization server (i.e., ability to maintain the confidentiality of their client credentials): confidential Clients capable of maintaining the confidentiality of their credentials (e.g., client implemented on a secure server with restricted access to the client credentials), or capable of secure client authentication using other means. public Clients incapable of maintaining the confidentiality of their credentials (e.g., clients executing on the device used by the resource owner, such as an installed native application or a web browser-based application), and incapable of secure client authentication via any other means. The client type designation is based on the authorization server's definition of secure authentication and its acceptable exposure levels of client credentials. The authorization server SHOULD NOT make assumptions about the client type."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 783,
+      "line_end": 789,
+      "section": "2.1. Client Types",
+      "quote": "A client may be implemented as a distributed set of components, each with a different client type and security context (e.g., a distributed client with both a confidential server-based component and a public browser-based component). If the authorization server does not provide support for such clients or does not provide guidance with regard to their registration, the client SHOULD register each component as a separate client."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 874,
+      "line_end": 877,
+      "section": "2.3. Client Authentication",
+      "quote": "The authorization server MAY establish a client authentication method with public clients. However, the authorization server MUST NOT rely on public client authentication for the purpose of identifying the client."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3028,
+      "line_end": 3033,
+      "section": "10.1. Client Authentication",
+      "quote": "The authorization server MUST NOT issue client passwords or other client credentials to native application or user-agent-based application clients for the purpose of client authentication. The authorization server MAY issue a client password or other credentials for a specific installation of a native application client on a specific device."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3035,
+      "line_end": 3042,
+      "section": "10.1. Client Authentication",
+      "quote": "When client authentication is not possible, the authorization server SHOULD employ other means to validate the client's identity -- for example, by requiring the registration of the client redirection URI or enlisting the resource owner to confirm identity. A valid redirection URI is not sufficient to verify the client's identity when asking for resource owner authorization but can be used to prevent delivering credentials to a counterfeit client after obtaining resource owner authorization."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1599,
+      "line_end": 1602,
+      "section": "4.10.1. Sender-Constrained Access Tokens",
+      "quote": "As the name suggests, sender-constrained access tokens scope the applicability of an access token to a certain sender. This sender is obliged to demonstrate knowledge of a certain secret as a prerequisite for the acceptance of that token at a resource server."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1642,
+      "line_end": 1648,
+      "section": "4.10.1. Sender-Constrained Access Tokens",
+      "quote": "* \"OAuth 2.0 Demonstrating Proof of Possession (DPoP)\" [RFC9449]: DPoP outlines an application-level mechanism for sender- constraining access and refresh tokens. It uses proof-of- possession based on a public/private key pair and application- level signing. DPoP can be used with public clients and, in the case of confidential clients, can be combined with any client authentication method."
+    }
+  ],
+  "uncertainties": []
+}

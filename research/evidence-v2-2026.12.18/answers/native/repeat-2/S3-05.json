@@ -1,0 +1,28 @@
+{
+  "task_id": "S3-05",
+  "answer": "該團隊的兩項宣稱皆為假。第一，requested scope 並非送出後即不可變更的授權邊界：授權伺服器 MAY 依其政策或 resource owner 的指示，完全或部分忽略 client 請求的 scope（因此可縮減）；但若實際簽發的 access token scope 與 client 請求不同，授權伺服器 MUST 在回應中包含 \"scope\" response parameter，告知 client 實際授予的 scope（在 token response 中，scope 只有與請求相同時才是 OPTIONAL，否則 REQUIRED）。第二，若 client 省略 scope，授權伺服器不是任意授予未受限制的全權限，而是 MUST 二選一：使用預先定義的 default value 處理請求，或失敗並指出 invalid scope；且授權伺服器 SHOULD 記錄其 scope 要求及 default value（如有定義）。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 1286,
+      "line_end": 1291,
+      "section": "3.3. Access Token Scope",
+      "quote": "The authorization server MAY fully or partially ignore the scope\n   requested by the client, based on the authorization server policy or\n   the resource owner's instructions.  If the issued access token scope\n   is different from the one requested by the client, the authorization\n   server MUST include the \"scope\" response parameter to inform the\n   client of the actual scope granted."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1293,
+      "line_end": 1297,
+      "section": "3.3. Access Token Scope",
+      "quote": "If the client omits the scope parameter when requesting\n   authorization, the authorization server MUST either process the\n   request using a pre-defined default value or fail the request\n   indicating an invalid scope.  The authorization server SHOULD\n   document its scope requirements and default value (if defined)."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2463,
+      "line_end": 2466,
+      "section": "5.1. Successful Response",
+      "quote": "scope\n         OPTIONAL, if identical to the scope requested by the client;\n         otherwise, REQUIRED.  The scope of the access token as\n         described by Section 3.3."
+    }
+  ],
+  "uncertainties": []
+}

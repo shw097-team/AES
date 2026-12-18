@@ -1,0 +1,14 @@
+{
+  "task_id": "S3-10",
+  "answer": "該顧問主張為假。RFC 9700 對 Resource Owner Password Credentials grant（ROPC）並非僅「建議少用」或列為普通 SHOULD，而是明確規定 MUST NOT be used。這項禁令沒有因高度信任的第一方、原生 client 或全程 HTTPS 而開放例外；HTTPS 只保護傳輸，不能消除此 grant 本質上把 resource owner 的密碼憑證暴露給 client 的問題。RFC 9700 指出的安全理由是：即使 client 本身善意，使用此 grant 也會增加攻擊面，讓憑證可能在比授權伺服器更多的地方外洩，並訓練使用者在授權伺服器之外的場所輸入憑證。此外，ROPC 並非設計用來支援 two-factor authentication 或需要多個使用者互動步驟的認證流程；以密碼學憑證（如 WebCrypto、WebAuthn）認證也常因其綁定特定 web origin 而無法以此 grant 實作。因此「只要 HTTPS 就仍可接受」及「可正常支援多因子認證」皆不成立。",
+  "citations": [
+    {
+      "file": "rfc9700.md",
+      "line_start": 425,
+      "line_end": 441,
+      "section": "2.4. Resource Owner Password Credentials Grant",
+      "quote": "The resource owner password credentials grant [RFC6749] MUST NOT be\n   used.  This grant type insecurely exposes the credentials of the\n   resource owner to the client.  Even if the client is benign, usage of\n   this grant results in an increased attack surface (i.e., credentials\n   can leak in more places than just the authorization server) and in\n   training users to enter their credentials in places other than the\n   authorization server.\n\n   Furthermore, the resource owner password credentials grant is not\n   designed to work with two-factor authentication and authentication\n   processes that require multiple user interaction steps.\n   Authentication with cryptographic credentials (cf. WebCrypto\n   [W3C.WebCrypto], WebAuthn [W3C.WebAuthn]) may be impossible to\n   implement with this grant type, as it is usually bound to a specific\n   web origin."
+    }
+  ],
+  "uncertainties": []
+}

@@ -1,0 +1,42 @@
+{
+  "task_id": "S1-01",
+  "answer": "(1) `response_type` 為 REQUIRED，且值 MUST 設為 `\"code\"`；`client_id` 為 REQUIRED，值是依 §2.2 的 client identifier。二者都必須出現在送往授權端點的請求 URI 查詢元件中（以 application/x-www-form-urlencoded 格式加入）。\n(2) `redirect_uri` 為 OPTIONAL；其意義與使用依 §3.1.2。\n(3) `scope` 為 OPTIONAL，用來表達依 §3.3 的存取請求範圍。\n(4) `state` 為 RECOMMENDED，不是 REQUIRED：它是客戶端在請求與回呼之間維持狀態的不透明值，授權伺服器在把 user-agent 重導回客戶端時會帶回此值；此參數 SHOULD 用於防止 CSRF，依 §10.12 所述。\n(5) 授權伺服器會驗證請求，以確保所有必要參數皆存在且有效；若請求有效，授權伺服器會對資源所有者進行認證並取得授權決定（可透過詢問資源所有者或採其他方式確認同意）。決定成立後，授權伺服器以 HTTP 重導回應或透過 user-agent 可用的其他方式，把 user-agent 導向客戶端所提供的重導 URI。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 1407,
+      "line_end": 1417,
+      "section": "4.1.1. Authorization Request",
+      "quote": "The client constructs the request URI by adding the following parameters to the query component of the authorization endpoint URI using the \"application/x-www-form-urlencoded\" format, per Appendix B: response_type REQUIRED. Value MUST be set to \"code\". client_id REQUIRED. The client identifier as described in Section 2.2."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1419,
+      "line_end": 1420,
+      "section": "4.1.1. Authorization Request",
+      "quote": "redirect_uri OPTIONAL. As described in Section 3.1.2."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1432,
+      "line_end": 1434,
+      "section": "4.1.1. Authorization Request",
+      "quote": "scope OPTIONAL. The scope of the access request as described by Section 3.3."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1436,
+      "line_end": 1441,
+      "section": "4.1.1. Authorization Request",
+      "quote": "state RECOMMENDED. An opaque value used by the client to maintain state between the request and callback. The authorization server includes this value when redirecting the user-agent back to the client. The parameter SHOULD be used for preventing cross-site request forgery as described in Section 10.12."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1455,
+      "line_end": 1464,
+      "section": "4.1.1. Authorization Request",
+      "quote": "The authorization server validates the request to ensure that all required parameters are present and valid. If the request is valid, the authorization server authenticates the resource owner and obtains an authorization decision (by asking the resource owner or by establishing approval via other means). When a decision is established, the authorization server directs the user-agent to the provided client redirection URI using an HTTP redirection response, or by other means available to it via the user-agent."
+    }
+  ],
+  "uncertainties": []
+}

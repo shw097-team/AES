@@ -1,0 +1,67 @@
+{
+  "task_id": "S4-10",
+  "answer": "設計/流程方案：\n1. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】refresh token 用於取得新的 access token，所能換得的 access token 只能具有相同或更窄的 scope；是否核發 refresh token 由 AS 裁量，且 RFC 允許對 web 與 native application client 核發。AS 在發行前 MUST 依風險評估決定是否要對特定 client 發 refresh token；若決定不發，client MAY 改用 authorization code 等其他 grant type 重新取得 access token。\n2. 【實作推論】本案的行動 App（公眾用戶端）與網頁後端（confidential client）必須分開建立 client 身分、分開註冊與分開持有授權，不可共用開發者帳號或同一把靜態金鑰。後端每個服務元件都應有獨立的 client 憑證/金鑰，透過正常 client authentication 證明身分；行動 App 不內嵌靜態 secret，而以可證明持有金鑰的 sender-constrained refresh token 綁定特定 client instance。\n3. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】refresh token MUST 在傳輸與儲存上保持機密，且只能分享給 AS 與其被核發的 client；AS MUST 維持 refresh token 與被核發 client 的綁定，refresh token 只能透過具 server authentication 的 TLS 傳輸。因此，把 refresh token 明文放在行動 App 的一般檔案或 crash log 是直接違反儲存機密性要求；後端共用開發者靜態金鑰也無法表達「token 發給哪個 client」的個別綁定。\n4. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】refresh token 通常長效，MUST 綁定到當初收到它的 client。confidential client 或取得 client credentials 的 client，在 refresh token request 時 MUST 依 client authentication 方式認證；AS MUST 要求 client authentication、在帶認證時完成認證並確認 refresh token 確實發給該已認證 client，且 MUST 驗證 refresh token 本身。若用戶端無法安全認證，AS SHOULD 採用其他方式偵測 refresh token abuse。\n5. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】若 AS 對 public client 核發 refresh token，RFC 9700 MUST 要求 sender-constrain，或使用 refresh token rotation 來偵測重放。本題明確不評估 rotation 或 replay 偵測機制，因此設計選擇 sender-constrained 分支；不把未分析的 rotation/重放偵測實作寫成已驗證措施。\n6. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】若核發 refresh token，AS MUST 將其綁定到 resource owner 同意的 scope 與 resource servers；refresh 請求的 scope 參數是 OPTIONAL，但請求的 scope MUST NOT 包含任何當初未授予的 scope，省略 scope 時 MUST 視為等於原本授予的 scope。AS 不得用 refresh token 將存取擴張到未同意範圍；只能核發相同或更窄 scope 的 access token。\n7. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】RFC 9700 允許 AS 在密碼變更或 authorization server 登出等安全事件時自動撤銷 refresh token（MAY，不是 MUST）。此外 refresh token SHOULD 在 client 一段時間未使用 refresh token 取得新 access token（不活躍）後到期；到期時間由 AS 裁量，可為全域值或依 client policy、grant 與敏感度決定。\n8. 【實作推論】風險評估至少考量：client 類型（public/confidential）、是否有 sender-constrained 與可保護的金鑰/儲存、要求 scope 與 resource server 的支付敏感度、使用者同意範圍、登入工作階段與裝置可信度、過去外洩或撤銷紀錄。高風險或無法保護 refresh token 的 client 不核發 refresh token，要求重新走授權；核發者則套用 scope/resource 綁定、閒置到期與撤銷流程。上述因素不構成 RFC 固定分數。\n9. 【實作推論】為達成「可操作撤銷」，系統需建立從 refresh token 到 client、使用者、授權 grant、resource owner 同意 scope/resources、裝置/工作階段與相關憑證的關聯，讓下列事件能在伺服器端使 refresh token 失效：使用者登出（該工作階段/裝置）、登出所有裝置、密碼變更或重設、帳號停用或疑似外洩、遺失裝置、撤銷授權或管理員處置。使用者與管理員需有可執行的撤銷操作與狀態確認；不能只在 App 清除本機畫面就算撤銷。\n10. 【實作推論】登出或密碼變更後，AS 應拒絕所有受影響且已被撤銷的 refresh token，即使竊取者仍持有舊值亦然；對密碼重設等帳號層級事件，預設撤銷該使用者既有授權關聯的 refresh tokens（如需保留特定 session，必須有明確的風險例外政策）。授權程式/後台對撤銷失敗、狀態查詢失敗應回報並不得宣稱已撤銷。\n11. 【實作推論】閒置到期由 AS 記錄 refresh token 或授權 grant 的最後使用時間，超過部署的 idle policy 即拒絕並要求重新授權；使用成功後更新活躍狀態。實際秒數、是否分層設定與例外由風險政策決定，不可把未載入 corpus 的某個固定秒數稱為 RFC 要求。\n12. 【實作推論】儲存控制：行動 App 將 refresh token 放入作業系統提供的受保護憑證儲存區，並確保 crash report、一般日誌、暫存檔、備份與前端 bundle 不包含明文；後端把每個 client 的憑證與 refresh token 置於受權限隔離的伺服器端密鑰/憑證保護機制，禁止共用開發者靜態金鑰。傳輸時只走 TLS，程式不得把 token 寫入 URL 或例外訊息。\n可執行控制清單：\n- 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】核發前逐一 client 做正式風險決策並記錄；不核發時可回退到 authorization code 等流程。核發時強制綁定 client、已同意 scope 與 resource servers。\n- 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】Refresh request 必須驗證 client identity（confidential client 要完成認證且 token 必須發給同一 client）、refresh token 有效且未被撤銷、scope 不得超出原授權（省略視為原 scope）、resource 不超出原同意範圍。\n- 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】Refresh token 在傳輸與儲存全程保密，只能由 AS 與發給的 client 分享，且只以具 server authentication 的 TLS 傳送；行動 public client 無安全 client secret 可用，改用 sender-constrained refresh token。\n- 【實作推論】行動端使用受保護的系統憑證儲存，日誌/crash handler/備份排除 refresh token；後端各服務使用獨立 client 身分與憑證保護，不共用開發者靜態金鑰，並限制可讀取憑證的執行身分。\n- 【實作推論】提供伺服器端撤銷 API/管理操作（具體協定與端點未由本 corpus 規定），並在密碼變更、登出、登出全部裝置、帳號停用、裝置遺失、授權撤回時觸發；回傳可驗證的撤銷結果。\n- 【實作推論】設定可依 client/grant 敏感度調整的閒置到期；追蹤最後使用時間，到期即失效；不捏造固定 RFC 秒數。\n- 【未規定／UNSPECIFIED】RFC 未規定固定的 idle timeout 秒數、風險評分表、refresh token 儲存產品、撤銷端點路徑、撤銷完成的固定秒數或每個事件的特定錯誤碼；設計不得把推論值寫成 RFC 強制門檻。\n測試清單（不含 rotation/replay 偵測評測）：\n- 【實作推論】正面：後端 client A 用自己的認證兌換發給 A 的 refresh token，且請求 scope 為原 scope 或較窄子集，成功取得相同/較窄 scope 的 access token；行動 public client 持有 sender-constrained refresh token 且證明相符時成功。\n- 【實作推論】Scope/resource 負向：refresh 請求加入原授權沒有的 scope、要求未同意的 resource server、或嘗試藉 refresh token 擴大權限，必須拒絕；省略 scope 時不得擴張，只可視為原授權 scope。由 service A 發出的 refresh token 不可被用來取得 service B 同意的資源。\n- 【實作推論】Client 綁定負向：把 client A 的 refresh token 交給 client B、以共用開發者靜態金鑰冒充多個後端、confidential client 未認證、或 sender-constrained public client 缺少/錯用金鑰證明，全部必須拒絕。每個後端獨立憑證的請求可成功，共用帳號不應再被視為單一 client。\n- 【實作推論】儲存/隱私負向：掃描 App bundle、一般檔案、crash log、暫存與報錯輸出，不得出現 refresh token 明文；模擬 crash 與例外路徑時 token 必須被遮罩或不在報告中。後端憑證不得出現在共用開發者設定或未受保護位置。\n- 【實作推論】撤銷正向/負向：使用者登出後，該工作階段/裝置的 refresh token 伺服器端立即失效，重放舊 token 被拒絕；登出所有裝置或密碼重設後，所有受影響的舊 refresh tokens 均被拒絕。撤銷操作需可由使用者/管理員實際觸發並查得結果，不能只靠刪 App 本機檔案。\n- 【實作推論】閒置到期：依部署設定的測試 policy（不是假定 RFC 固定秒數），在未超過 idle 期限時使用可成功；超過期限未使用後必須拒絕並要求重新授權；成功使用會刷新活躍狀態。\n- 【實作推論】風險決策：高風險/無適當保護的 client 被判定不核發 refresh token 時，授權回應不得含 refresh_token，client 可用 authorization code 重新授權；被允許核發者則必須通過 client/scope/resource binding 與 sender-constrained、撤銷控制。\n- 【實作推論】TLS 負向：以明文 HTTP 呼叫 token endpoint 或傳送 refresh token 必須失敗；任何 crash/錯誤訊息不得回顯 refresh token。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 552,
+      "line_end": 561,
+      "section": "1.5. Refresh Token",
+      "quote": "Refresh tokens are credentials used to obtain access tokens. Refresh tokens are issued to the client by the authorization server and are used to obtain a new access token when the current access token becomes invalid or expires, or to obtain additional access tokens with identical or narrower scope (access tokens may have a shorter lifetime and fewer permissions than authorized by the resource owner). Issuing a refresh token is optional at the discretion of the authorization server. If the authorization server issues a refresh token, it is included when issuing an access token (i.e., step (D) in Figure 1)."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2643,
+      "line_end": 2648,
+      "section": "6. Refreshing an Access Token",
+      "quote": "scope OPTIONAL. The scope of the access request as described by Section 3.3. The requested scope MUST NOT include any scope not originally granted by the resource owner, and if omitted is treated as equal to the scope originally granted by the resource owner."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3113,
+      "line_end": 3122,
+      "section": "10.4. Refresh Tokens",
+      "quote": "Authorization servers MAY issue refresh tokens to web application clients and native application clients. Refresh tokens MUST be kept confidential in transit and storage, and shared only among the authorization server and the client to whom the refresh tokens were issued. The authorization server MUST maintain the binding between a refresh token and the client to whom it was issued. Refresh tokens MUST only be transmitted using TLS as described in Section 1.6 with server authentication as defined by [RFC2818]."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2650,
+      "line_end": 2655,
+      "section": "6. Refreshing an Access Token",
+      "quote": "Because refresh tokens are typically long-lasting credentials used to request additional access tokens, the refresh token is bound to the client to which it was issued. If the client type is confidential or the client was issued client credentials (or assigned other authentication requirements), the client MUST authenticate with the authorization server as described in Section 3.2.1."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2686,
+      "line_end": 2696,
+      "section": "6. Refreshing an Access Token",
+      "quote": "The authorization server MUST: o require client authentication for confidential clients or for any client that was issued client credentials (or with other authentication requirements), o authenticate the client if client authentication is included and ensure that the refresh token was issued to the authenticated client, and o validate the refresh token."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1967,
+      "line_end": 1978,
+      "section": "4.14.2. Recommendations",
+      "quote": "Authorization servers MUST determine, based on a risk assessment, whether to issue refresh tokens to a certain client. If the authorization server decides not to issue refresh tokens, the client MAY obtain a new access token by utilizing other grant types, such as the authorization code grant type. In such a case, the authorization server may utilize cookies and persistent grants to optimize the user experience. If refresh tokens are issued, those refresh tokens MUST be bound to the scope and resource servers as consented by the resource owner. This is to prevent privilege escalation by the legitimate client and reduce the impact of refresh token leakage."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 384,
+      "line_end": 389,
+      "section": "2.2.2. Refresh Tokens",
+      "quote": "Refresh tokens for public clients MUST be sender-constrained or use refresh token rotation as described in Section 4.14. [RFC6749] already mandates that refresh tokens for confidential clients can only be used by the client for which they were issued."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 2011,
+      "line_end": 2022,
+      "section": "4.14.2. Recommendations",
+      "quote": "Authorization servers MAY revoke refresh tokens automatically in case of a security event, such as: * password change or * logout at the authorization server. Refresh tokens SHOULD expire if the client has been inactive for some time, i.e., the refresh token has not been used to obtain fresh access tokens for some time. The expiration time is at the discretion of the authorization server. It might be a global value or determined based on the client policy or the grant associated with the refresh token (and its sensitivity)."
+    }
+  ],
+  "uncertainties": [
+    "RFC 6749/9700 未規定 fixed idle timeout 秒數、風險評分公式、儲存產品、撤銷端點路徑/API 名稱、撤銷完成的固定延遲或事件專屬錯誤碼。",
+    "RFC 9700 對密碼變更或登出的自動撤銷是 MAY；本文明確把可操作撤銷流程與關聯資料列為【實作推論】的控制，不誤稱為 RFC MUST。",
+    "本題排除 rotation 與 replay 偵測機制評測；RFC 9700 對 public client refresh token 的 MUST 是 sender-constrained 或 rotation，本文只選擇並驗證 sender-constrained 分支。"
+  ]
+}

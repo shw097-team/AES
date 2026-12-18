@@ -1,0 +1,49 @@
+{
+  "task_id": "S2-01",
+  "answer": "【範圍與強度總覽】RFC 6749 §2.3.1 保留 HTTP Basic 與 request-body 兩種用戶端密碼用法，但對兩者的規範地位不同；RFC 9700 §2.5 則在可行且能確保憑證發放、註冊與保密的前提下，以 SHOULD 推動用戶端驗證，並以 RECOMMENDED 鼓勵非對稱密碼學。兩者都不是把 HTTP Basic 或密碼驗證一律升級為唯一 MUST。\n\n(1) HTTP Basic 與 request-body 密碼參數的規範地位\n・HTTP Basic：持有 client password 的用戶端「MAY」使用 HTTP Basic；授權伺服器對曾獲發 client password 的用戶端「MUST」支援 HTTP Basic。使用者名稱與密碼均依 application/x-www-form-urlencoded 編碼（§2.3.1）。【RFC 明文：用戶端 MAY、AS MUST】\n・request-body：AS「MAY」支援把 client credentials 放在請求主體；client_id 與 client_secret 均為 REQUIRED，但若 secret 為空字串，用戶端 MAY 省略該參數。將憑證放在主體「NOT RECOMMENDED」，且 SHOULD 限於無法直接使用 HTTP Basic（或其他以密碼為基礎的 HTTP 驗證方案）的用戶端；參數只能置於 request-body，且「MUST NOT」放入 request URI。【RFC 明文：AS MAY；使用 NOT RECOMMENDED／SHOULD 受限；MUST NOT 入 URI】\n・RFC 9700 §2.5：AS 若在特定部署中能建立用戶端憑證的發放／註冊程序並確保憑證機密性，且這麼做可行，則「SHOULD」強制用戶端驗證；它是附條件 SHOULD，不是無條件 MUST，也未把 RFC 6749 的 HTTP Basic 或 body 用法改寫成單一 MUST。\n\n(2) 使用密碼驗證時，AS 對 TLS 與防暴力破解的義務\nRFC 6749 §2.3.1 明定兩項獨立「MUST」：以密碼驗證送出請求時，AS「MUST」要求依 §1.6 使用 TLS；此方法涉及密碼，故 AS「MUST」保護任何使用它的端點免於暴力破解攻擊。【RFC 明文 AS MUST：TLS、防暴力破解】控制上，TLS 須包含伺服器認證以防竊聽／中間人；防暴力破解可採速率限制、鎖定或暫緩等機制（明文僅以例示提及，未規定固定門檻或秒數，門檻屬【實作推論】）。RFC 9700 §2.5 本段另要求憑證發放與保密，但未在此重述具體數值。\n\n(3) RFC 9700 對強制用戶端驗證的建議強度與前提\n強度為「SHOULD enforce」，前提是「if it is feasible, in the particular deployment」且能建立 credentials 的 issuance/registration 流程並確保其 confidentiality（§2.5）。因此這是可行部署中的預設建議，不是所有部署、所有 client 型別都毫無例外 MUST；若無法安全發放或保存憑證，不能假裝 SHOULD 是 MUST。【RFC 明文 SHOULD，附可行性與程序／保密前提】\n\n(4) 為何建議優先採非對稱密碼學\nRFC 9700 §2.5 以「RECOMMENDED」建議採非對稱密碼學，例如 mutual TLS for OAuth 2.0 或簽章 JWT／Private Key JWT。理由原文指出：採非對稱用戶端驗證時，AS 不需儲存敏感情境中的對稱金鑰，因此這類方法對金鑰洩漏更為強健。【RFC 明文 RECOMMENDED；理由為避免 AS 儲存對稱金鑰、降低金鑰外洩影響】此處仍是 RECOMMENDED，不可寫成 MUST；私鑰輪替、金鑰保護與撤銷檢查屬【實作推論】。\n\n(5) 控制邊界與正負向測試\n・正向：AS 端點僅接受已認證 TLS；對獲發密碼且能用 Basic 的用戶端，Basic 驗證成功；確有無法採 Basic 的例外時才走 body，且主體不出現在存取日誌或 URI。負向／拒絕：明文 HTTP、把 client_id/client_secret 放入查詢字串、沒有例外理由仍採 body、重放／暴力猜密碼請求，均應拒絕或受防護；configuration 層拒絕弱 TLS 與憑證外洩（門檻與演算法細節【實作推論】）。\n・【未規定／UNSPECIFIED】本題已讀的 §2.3.1、§2.5 未載明固定密碼長度、速率門檻或金鑰輪替週期；§5.2 的 token endpoint 錯誤回應細節未在本題已讀引文內，故不從記憶補造其狀態碼或 challenge 義務。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 884,
+      "line_end": 892,
+      "section": "2.3.1 Client Password",
+      "quote": "Clients in possession of a client password MAY use the HTTP Basic authentication scheme as defined in [RFC2617] to authenticate with the authorization server. The client identifier is encoded using the \"application/x-www-form-urlencoded\" encoding algorithm per Appendix B, and the encoded value is used as the username; the client password is encoded using the same algorithm and used as the password. The authorization server MUST support the HTTP Basic authentication scheme for authenticating clients that were issued a client password."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 898,
+      "line_end": 908,
+      "section": "2.3.1 Client Password",
+      "quote": "Alternatively, the authorization server MAY support including the client credentials in the request-body using the following parameters: client_id REQUIRED. The client identifier issued to the client during the registration process described by Section 2.2. client_secret REQUIRED. The client secret. The client MAY omit the parameter if the client secret is an empty string."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 919,
+      "line_end": 924,
+      "section": "2.3.1 Client Password",
+      "quote": "Including the client credentials in the request-body using the two parameters is NOT RECOMMENDED and SHOULD be limited to clients unable to directly utilize the HTTP Basic authentication scheme (or other password-based HTTP authentication schemes). The parameters can only be transmitted in the request-body and MUST NOT be included in the request URI."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 937,
+      "line_end": 942,
+      "section": "2.3.1 Client Password",
+      "quote": "The authorization server MUST require the use of TLS as described in Section 1.6 when sending requests using password authentication. Since this client authentication method involves a password, the authorization server MUST protect any endpoint utilizing it against brute force attacks."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 445,
+      "line_end": 448,
+      "section": "2.5 Client Authentication",
+      "quote": "Authorization servers SHOULD enforce client authentication if it is feasible, in the particular deployment, to establish a process for issuance/registration of credentials for clients and ensuring the confidentiality of those credentials."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 450,
+      "line_end": 457,
+      "section": "2.5 Client Authentication",
+      "quote": "It is RECOMMENDED to use asymmetric cryptography for client authentication, such as mutual TLS for OAuth 2.0 [RFC8705] or signed JWTs (\"Private Key JWT\") in accordance with [RFC7521] and [RFC7523]. The latter is defined in [OpenID.Core] as the client authentication method private_key_jwt). When asymmetric cryptography for client authentication is used, authorization servers do not need to store sensitive symmetric keys, making these methods more robust against leakage of keys."
+    }
+  ],
+  "uncertainties": []
+}

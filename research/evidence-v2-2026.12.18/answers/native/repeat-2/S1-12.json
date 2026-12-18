@@ -1,0 +1,28 @@
+{
+  "task_id": "S1-12",
+  "answer": "(1) 為簡化所需邏輯與設定，RFC 建議使用精確的 redirection URI 比對：授權伺服器 MUST 確保兩個 URI 相等；所採比較方法為 [RFC3986] §6.2.1 的 Simple String Comparison（簡單字串比較）。\n(2) 唯一例外是使用 localhost URI 的原生應用程式（native apps）：在此情形，授權伺服器 MUST 依 [RFC8252] §7.3 允許可變的 port numbers。\n(3) 託管 redirection URIs 的 Web 伺服器 MUST NOT 暴露 open redirectors（參見 §4.11）。\n(4) 瀏覽器只有在 Location header 中的 URL 尚未含 fragment 時，才會把 URL fragments 重新附加到 Location 重導 URL。因此，伺服器 MAY 在 Location headers 的 URL 加上任意 fragment identifier（例如 `#_`），以防瀏覽器重新附加 fragments 至重導 URL。\n(5) 若能驗證包含 redirection URI 之授權請求的 origin 與 integrity——例如使用 [RFC9101] 或 [RFC9126] 並搭配 client authentication 時——授權伺服器 MAY 不再做進一步檢查，直接信任該 redirection URI。",
+  "citations": [
+    {
+      "file": "rfc9700.md",
+      "line_start": 797,
+      "line_end": 805,
+      "section": "4.1.3. Countermeasures",
+      "quote": "The complexity of implementing and managing pattern matching correctly obviously causes security issues. This document therefore advises simplifying the required logic and configuration by using exact redirection URI matching. This means the authorization server MUST ensure that the two URIs are equal; see Section 6.2.1 of [RFC3986], Simple String Comparison, for details. The only exception is native apps using a localhost URI: In this case, the authorization server MUST allow variable port numbers as described in Section 7.3 of [RFC8252]."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 809,
+      "line_end": 816,
+      "section": "4.1.3. Countermeasures",
+      "quote": "* Web servers on which redirection URIs are hosted MUST NOT expose open redirectors (see Section 4.11). * Browsers reattach URL fragments to Location redirection URLs only if the URL in the Location header does not already contain a fragment. Therefore, servers MAY prevent browsers from reattaching fragments to redirection URLs by attaching an arbitrary fragment identifier, for example #_, to URLs in Location headers."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 824,
+      "line_end": 827,
+      "section": "4.1.3. Countermeasures",
+      "quote": "If the origin and integrity of the authorization request containing the redirection URI can be verified, for example, when using [RFC9101] or [RFC9126] with client authentication, the authorization server MAY trust the redirection URI without further checks."
+    }
+  ],
+  "uncertainties": []
+}

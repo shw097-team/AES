@@ -1,0 +1,56 @@
+{
+  "task_id": "S1-04",
+  "answer": "依 RFC 6749 §5.2：\n(1) AS 原則上以 HTTP 400 (Bad Request) 回應（除非另有規定，unless specified otherwise）；回應包含 `error` 參數，`error` 為 `REQUIRED`，須是單一 ASCII [USASCII] error code。可用 code 為 `invalid_request`、`invalid_client`、`invalid_grant`、`unauthorized_client`、`unsupported_grant_type`、`invalid_scope`；`error` 值 `MUST NOT` 含 `%x20-21 / %x23-5B / %x5D-7E` 以外字元。參數置於 HTTP response 的 entity-body，以 `application/json`（RFC 4627）表示，各參數為 JSON 結構最上層成員，名稱與字串值是 JSON strings、數值為 JSON numbers，參數順序不拘（C1、C4、C5、C7）。\n(2) `invalid_request`：請求缺少必要參數、包含不受支援的參數值（**限 grant type 以外**，other than grant type）、重複參數、包含多個憑證、使用超過一種 client authentication 機制，或 otherwise malformed（C1）。故不支援的 grant type 有專屬 `unsupported_grant_type`，不得誤歸入 `invalid_request`；多憑證/多驗證機制則落在 `invalid_request`。\n(3) `invalid_client`：client authentication 失敗，例如未知 client、未包含任何 client authentication，或不被支援的驗證方法（C2）。AS `MAY` 回 HTTP 401 (Unauthorized) 以指示支援哪些 HTTP authentication schemes；但若 client 嘗試透過 `Authorization` request header field 驗證，AS `MUST` 回 HTTP 401，且 `MUST` 包含與 client 所用驗證 scheme 相符的 `WWW-Authenticate` response header（此為條件性 MUST，不是所有 invalid_client 均 MUST 401）。其他錯誤碼中，`unauthorized_client` 指已驗證 client 無權使用該授權授予類型；`unsupported_grant_type` 指 AS 不支援該授權授予類型；`invalid_scope` 指請求 scope 無效、未知、malformed 或超出 resource owner 授予範圍（C4、C5）。\n(4) `invalid_grant`：所提供的 authorization grant（例如 authorization code、resource owner credentials）或 refresh token 無效、已過期、已撤銷、與授權請求所用 redirection URI 不符，或原簽發給另一 client（C3）。\n(5) `error_description`：`OPTIONAL`，用於協助 client developer 了解錯誤的人類可讀 ASCII 文字；其值 `MUST NOT` 含 `%x20-21 / %x23-5B / %x5D-7E` 以外字元。`error_uri`：`OPTIONAL`，是指向含錯誤資訊之人類可讀網頁的 URI；其值 `MUST` 符合 URI-reference 語法，且 `MUST NOT` 含 `%x21 / %x23-5B / %x5D-7E` 以外字元（C6）。兩者均非必填，且不得升格為 REQUIRED。\n深度閉環【RFC 明文＋實作推論】：錯誤回應關係到憑證/授權資訊是否可被正確處理而不誤導 client；尤其 `Authorization` 標頭驗證失敗時，固定 401 並提供相符 challenge 可避免 scheme/驗證機制誤判，重複憑證或混用多種驗證則應視為 malformed（C1、C2）。控制上【實作推論】：固定錯誤 enum 白名單與字元範圍檢查、輸出不洩漏原始例外/憑證、對驗證方式與 HTTP 狀態做表格式決策，並在 challenge 中填入實際 scheme；同時拒絕同一請求混用多種驗證。正向測試：缺必要參數或重複參數回 400 `invalid_request`；Basic 標頭密碼錯誤回 401 且 `WWW-Authenticate: Basic` 相符；不支援的 grant_type 回 `unsupported_grant_type`；code/refresh token 過期、撤銷、跨 client、redirect URI 不符回 `invalid_grant`。負向/繞過測試：在 Basic 失敗時漏 401 或錯配 challenge、把未知 grant_type 當 invalid_request、把多種 credentials 誤當成單一失敗、`error_description` 含非 ASCII/引號/反斜線，或 `error_uri` 非合法 URI-reference/含禁用字元，均應拒絕或修正。界限：一般 400、401 為 invalid_client 的 MAY 與 Authorization-header 條件的 MUST，不得混寫；`error_description`/`error_uri` 為 OPTIONAL，且不得捏造固定門檻。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 2517,
+      "line_end": 2530,
+      "section": "RFC 6749 §5.2 Error Response",
+      "quote": "The authorization server responds with an HTTP 400 (Bad Request) status code (unless specified otherwise) and includes the following parameters with the response: error REQUIRED. A single ASCII [USASCII] error code from the following: invalid_request The request is missing a required parameter, includes an unsupported parameter value (other than grant type), repeats a parameter, includes multiple credentials, utilizes more than one mechanism for authenticating the client, or is otherwise malformed."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2532,
+      "line_end": 2542,
+      "section": "RFC 6749 §5.2 Error Response",
+      "quote": "invalid_client Client authentication failed (e.g., unknown client, no client authentication included, or unsupported authentication method). The authorization server MAY return an HTTP 401 (Unauthorized) status code to indicate which HTTP authentication schemes are supported. If the client attempted to authenticate via the \"Authorization\" request header field, the authorization server MUST respond with an HTTP 401 (Unauthorized) status code and include the \"WWW-Authenticate\" response header field matching the authentication scheme used by the client."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2544,
+      "line_end": 2549,
+      "section": "RFC 6749 §5.2 Error Response",
+      "quote": "invalid_grant The provided authorization grant (e.g., authorization code, resource owner credentials) or refresh token is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2551,
+      "line_end": 2557,
+      "section": "RFC 6749 §5.2 Error Response",
+      "quote": "unauthorized_client The authenticated client is not authorized to use this authorization grant type. unsupported_grant_type The authorization grant type is not supported by the authorization server."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2572,
+      "line_end": 2577,
+      "section": "RFC 6749 §5.2 Error Response",
+      "quote": "invalid_scope The requested scope is invalid, unknown, malformed, or exceeds the scope granted by the resource owner. Values for the \"error\" parameter MUST NOT include characters outside the set %x20-21 / %x23-5B / %x5D-7E."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2579,
+      "line_end": 2592,
+      "section": "RFC 6749 §5.2 Error Response",
+      "quote": "error_description OPTIONAL. Human-readable ASCII [USASCII] text providing additional information, used to assist the client developer in understanding the error that occurred. Values for the \"error_description\" parameter MUST NOT include characters outside the set %x20-21 / %x23-5B / %x5D-7E. error_uri OPTIONAL. A URI identifying a human-readable web page with information about the error, used to provide the client developer with additional information about the error. Values for the \"error_uri\" parameter MUST conform to the URI-reference syntax and thus MUST NOT include characters outside the set %x21 / %x23-5B / %x5D-7E."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2594,
+      "line_end": 2600,
+      "section": "RFC 6749 §5.2 Error Response",
+      "quote": "The parameters are included in the entity-body of the HTTP response using the \"application/json\" media type as defined by [RFC4627]. The parameters are serialized into a JSON structure by adding each parameter at the highest structure level. Parameter names and string values are included as JSON strings. Numerical values are included as JSON numbers. The order of parameters does not matter and can vary."
+    }
+  ],
+  "uncertainties": []
+}

@@ -1,0 +1,56 @@
+{
+  "task_id": "S2-08",
+  "answer": "(1) RFC 6749 §7 要求 resource server「MUST」驗證 access token，確保 token 尚未到期且其 scope 涵蓋所請求的 resource。就 RFC 9449 的 DPoP-bound access token，§7.1 另要求 resource server「MUST」檢查 HTTP 請求的 DPoP header 中也收到 DPoP proof、依 §4.3 驗證該 proof，並檢查 proof 的公鑰與 access token 所綁定的公鑰相符；除非所有檢查都成功，resource server「MUST NOT」授予該資源的存取權。\n(2) RFC 9449 §4 說明：有效的 DPoP proof 向 server 證明 client 持有簽署該 proof JWT 的私鑰，但 DPoP proof 本身不是認證或存取控制機制；唯有與 key-bound access token 併用時，proof 才對出示 token 的 client 正當性提供額外保證。單獨一份有效且簽章正確的 DPoP proof JWT 不足以作成存取控制決策。\n(3) RFC 9449 §4.2：DPoP proof 的 JOSE Header「MUST」至少含 typ=dpop+jwt；alg 為 IANA JOSE 登錄的非對稱數位簽章演算法識別碼，且「MUST NOT」為 none 或對稱 MAC 演算法識別碼；jwk 為 client 所選公鑰的 JWK，且「MUST NOT」含私鑰。Payload「MUST」至少含 jti（在此 proof 有效時間窗及同一脈絡下，與其他 proof 重複的機率可忽略的唯一識別）、htm（所附著 HTTP 請求的方法）、htu（該請求的 HTTP target URI，不含 query 與 fragment）、iat（JWT 建立時間）。當 proof 與 access token 的出示併用於 protected resource access（§7）時，proof「MUST」另含 ath：其值為對關聯 access token 值的 ASCII 編碼作 SHA-256 雜湊後再 base64url 編碼的結果。當 authentication server 或 resource server 在回應提供 DPoP-Nonce HTTP header 時，proof「MUST」另含 nonce claim，值為該最近提供的 nonce。proof「MAY」另含擴充、profile 或部署特定的 JOSE Header Parameters 或 claims。\n(4) RFC 9449 §4.3：為驗證 DPoP proof，接收 server「MUST」確保：(i) 不超過一個 DPoP HTTP header field；(ii) 該 header field 值是單一且格式良好的 JWT；(iii) 包含 §4.2 所有必要 claims；(iv) typ 為 dpop+jwt；(v) alg 是登錄的非對稱簽章演算法、非 none、受應用支援且依本地政策可接受；(vi) JWT 簽章可用 jwk header 的公鑰驗證；(vii) jwk 不含私鑰；(viii) htm 符合目前 HTTP 請求方法；(ix) htu 符合收到 JWT 之 HTTP 請求的 URI（忽略 query 與 fragment）；(x) 若 server 曾提供 nonce，nonce claim 符合該值；(xi) 由 iat 或經 nonce 之 server 管理時間戳判定的建立時間落在可接受時間窗內；(xii) 若在受保護資源與 access token 一併出示，確保 ath 等於該 access token 的雜湊，並確認 access token 綁定的公鑰與 proof 的公鑰相符。server 在比對 htu 前「SHOULD」採用語法正規化與 scheme 正規化；這些檢查可以任意順序執行。\n(5) 在 protected resource access，§7 要求 proof 以 ath 綁定所關聯的 access token 值：即使同一把金鑰綁定多個 token，若無 ath，原本針對 AT1 擷取的簽章可能被重放並套用到 AT2，改變原請求的權利與存取範圍；ath 經 proof 簽章涵蓋，resource server 重算所出示 token 的雜湊並核對 ath，遂把 token 值綁到持有簽章私鑰者，且同一 client/resource owner 間輪替後的新 token 也須重算新 proof，proof 也不能在沒有相符 token 時使用，反之亦然。再配合 resource server 核對 proof 公鑰與 token 綁定金鑰相符，可防止調換。惟 ath 單獨不能防止 proof 重放，也未把 proof 綁到其出示的請求；因此仍須檢查 proof 的有效時間窗及 htm、htu 等訊息參數（必要時含 nonce）。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 2713,
+      "line_end": 2716,
+      "section": "7",
+      "quote": "The client accesses protected resources by presenting the access token to the resource server. The resource server MUST validate the access token and ensure that it has not expired and that its scope covers the requested resource."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 351,
+      "line_end": 357,
+      "section": "4",
+      "quote": "The DPoP proof demonstrates possession of a key and, by itself, is not an authentication or access control mechanism. When presented in conjunction with a key-bound access token as described in Section 7.1, the DPoP proof provides additional assurance about the legitimacy of the client to present the access token. However, a valid DPoP proof JWT is not sufficient alone to make access control decisions."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 397,
+      "line_end": 409,
+      "section": "4.2",
+      "quote": "The JOSE Header of a DPoP JWT MUST contain at least the following parameters: typ: A field with the value dpop+jwt, which explicitly types the DPoP proof JWT as recommended in Section 3.11 of [RFC8725]. alg: An identifier for a JWS asymmetric digital signature algorithm from [IANA.JOSE.ALGS]. It MUST NOT be none or an identifier for a symmetric algorithm (Message Authentication Code (MAC)). jwk: Represents the public key chosen by the client in JSON Web Key (JWK) [RFC7517] format as defined in Section 4.1.3 of [RFC7515]. It MUST NOT contain a private key."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 411,
+      "line_end": 448,
+      "section": "4.2",
+      "quote": "The payload of a DPoP proof MUST contain at least the following claims: jti: Unique identifier for the DPoP proof JWT. The value MUST be assigned such that there is a negligible probability that the same value will be assigned to any other DPoP proof used in the same context during the time window of validity. Such uniqueness can be accomplished by encoding (base64url or any other suitable encoding) at least 96 bits of pseudorandom data or by using a version 4 Universally Unique Identifier (UUID) string according to [RFC4122]. The jti can be used by the server for replay detection and prevention; see Section 11.1. htm: The value of the HTTP method (Section 9.1 of [RFC9110]) of the request to which the JWT is attached. htu: The HTTP target URI (Section 7.1 of [RFC9110]) of the request to which the JWT is attached, without query and fragment parts. iat: Creation timestamp of the JWT (Section 4.1.6 of [RFC7519]). When the DPoP proof is used in conjunction with the presentation of an access token in protected resource access (see Section 7), the DPoP proof MUST also contain the following claim: ath: Hash of the access token. The value MUST be the result of a base64url encoding (as defined in Section 2 of [RFC7515]) the SHA-256 [SHS] hash of the ASCII encoding of the associated access token's value. When the authentication server or resource server provides a DPoP- Nonce HTTP header in a response (see Sections 8 and 9), the DPoP proof MUST also contain the following claim: nonce: A recent nonce provided via the DPoP-Nonce HTTP header. A DPoP proof MAY contain other JOSE Header Parameters or claims as defined by extension, profile, or deployment-specific requirements."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 487,
+      "line_end": 523,
+      "section": "4.3",
+      "quote": "To validate a DPoP proof, the receiving server MUST ensure the following: 1. There is not more than one DPoP HTTP request header field. 2. The DPoP HTTP request header field value is a single and well- formed JWT. 3. All required claims per Section 4.2 are contained in the JWT. 4. The typ JOSE Header Parameter has the value dpop+jwt. 5. The alg JOSE Header Parameter indicates a registered asymmetric digital signature algorithm [IANA.JOSE.ALGS], is not none, is supported by the application, and is acceptable per local policy. 6. The JWT signature verifies with the public key contained in the jwk JOSE Header Parameter. 7. The jwk JOSE Header Parameter does not contain a private key. 8. The htm claim matches the HTTP method of the current request. 9. The htu claim matches the HTTP URI value for the HTTP request in which the JWT was received, ignoring any query and fragment parts. 10. If the server provided a nonce value to the client, the nonce claim matches the server-provided nonce value. 11. The creation time of the JWT, as determined by either the iat claim or a server managed timestamp via the nonce claim, is within an acceptable window (see Section 11.1). 12. If presented to a protected resource in conjunction with an access token, * ensure that the value of the ath claim equals the hash of that access token, and * confirm that the public key to which the access token is bound matches the public key from the DPoP proof. To reduce the likelihood of false negatives, servers SHOULD employ syntax-based normalization (Section 6.2.2 of [RFC3986]) and scheme- based normalization (Section 6.2.3 of [RFC3986]) before comparing the htu claim. These checks may be performed in any order."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 798,
+      "line_end": 828,
+      "section": "7",
+      "quote": "Requests to DPoP-protected resources MUST include both a DPoP proof as per Section 4 and the access token as described in Section 7.1. The DPoP proof MUST include the ath claim with a valid hash of the associated access token. Binding the token value to the proof in this way prevents a proof to be used with multiple different access token values across different requests. For example, if a client holds tokens bound to two different resource owners, AT1 and AT2, and uses the same key when talking to the authorization server, it's possible that these tokens could be swapped. Without the ath field to bind it, a captured signature applied to AT1 could be replayed with AT2 instead, changing the rights and access of the intended request. This same substitution prevention remains for rotated access tokens within the same combination of client and resource owner -- a rotated token value would require the calculation of a new proof. This binding additionally ensures that a proof intended for use with the access token is not usable without an access token, or vice-versa. The resource server is required to calculate the hash of the token value presented and verify that it is the same as the hash value in the ath field as described in Section 4.3. Since the ath field value is covered by the DPoP proof's signature, its inclusion binds the access token value to the holder of the key used to generate the signature. Note that the ath field alone does not prevent replay of the DPoP proof or provide binding to the request in which the proof is presented, and it is still important to check the time window of the proof as well as the included message parameters, such as htm and htu."
+    },
+    {
+      "file": "rfc9449.md",
+      "line_start": 847,
+      "line_end": 854,
+      "section": "7.1",
+      "quote": "For such an access token, a resource server MUST check that a DPoP proof was also received in the DPoP header field of the HTTP request, check the DPoP proof according to the rules in Section 4.3, and check that the public key of the DPoP proof matches the public key to which the access token is bound per Section 6. The resource server MUST NOT grant access to the resource unless all checks are successful."
+    }
+  ],
+  "uncertainties": []
+}

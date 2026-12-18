@@ -1,0 +1,42 @@
+{
+  "task_id": "S1-11",
+  "answer": "依 RFC 9700 §4.7.1：\n(1) 傳統作法是 client 於 `state` parameter 傳送隨機值（亦稱 CSRF Token），將送往 redirection URI 的請求連結到 user agent session（詳 RFC 6819 §5.3.5）；原文並指出 PKCE 或 OpenID Connect nonce 值提供相同的保護（C1）。即 `state` 是傳統 CSRF 對策，PKCE 或 OIDC nonce 是該節承認的替代；此為三者保護關係的敘述，不等於一律要求改用 PKCE。\n(2) 當 client 以 PKCE **取代** `state` 或 nonce 作 CSRF 保護時，兩個明文 MUST 條件為（C2）：① client `MUST` 在使用 PKCE 作 CSRF 保護前，確保 AS 支援 PKCE；② 若 AS 不支援 PKCE，則 `MUST` 使用 `state` 或 nonce 作 CSRF 保護。不得在未確認支援下直接以 PKCE 取代而留下防護缺口。\n(3) 若 `state` 被用來承載 application state，且其內容的完整性（integrity）受到關注，client `MUST` 保護 `state` 免於 tampering 與 swapping（C3）。原文說明可透過將 `state` 內容綁定到瀏覽器 session，及/或對 `state` 值簽章/加密來達成；並舉已過期的 Internet-Draft [JWT-ENCODED-STATE] 為例（非本節強制格式）（C3）。因此不能只做隨機 CSRF 值就忽略應用內容被改寫或跨 session 調換的風險。\n(4) AS 方面（C4）：AS `MUST` 提供可偵測其 PKCE 支援的方式；依 RFC 8414 使用 Authorization Server Metadata 為 `RECOMMENDED`；AS `MAY` 改以 deployment-specific 方式確保或判定其 PKCE 支援。三者強度分别是 MUST、RECOMMENDED、MAY，不得混同。\n原文另補充（C5）：即使攻擊者可讀取 authorization response，PKCE 對 CSRF 仍提供強健保護；反之，若使用 `state` 或授權回應含 ID Token（例如 `response_type=code+id_token`），該攻擊者可得知 `state` 值並重放於偽造授權回應，或從 ID Token 擷取 nonce，再向 AS 新請求鑄造具相同 nonce 的 ID Token 以發動 CSRF。\n深度閉環【RFC 明文＋實作推論】：風險包括偽造回呼／登入 CSRF、PKCE 降級或 AS 未支援時誤以為有保護，以及 `state` 內應用狀態遭竄改/跨工作階段調換。控制上，client 先確認 AS 的 PKCE 支援（metadata 或部署特定機制），不支援即回落 `state`/nonce；若 `state` 攜帶應用資料，至少以瀏覽器 session 綁定及/或簽章/加密保護（實際演算法、金鑰管理與常數時間核對屬【實作推論】，本節未定固定演算法）；AS 則以 metadata 或部署特定方式揭露支援。正向測試：AS 公告支援 PKCE 後以 PKCE 作 CSRF 對策成功；不支援時 fallback 到一次性 `state` 或 OIDC nonce；受保護 `state` 經綁定/簽章/加密且未被改動時接受。負向/繞過測試：未確認 AS 支援即依賴 PKCE、AS 不支援卻既無 `state` 也無 nonce、重播被攻擊者讀到的 `state` 或 nonce、跨 session 調換或修改 `state` 內容、AS 無法讓 client 偵測 PKCE 支援，均應判定保護失效或不合規。界限：`state` 傳統作法與 PKCE/nonce 替代關係如原文；兩個 MUST 條件僅在「以 PKCE 取代 state/nonce 作 CSRF 保護」時適用；`state` 完整性保護是在「承載應用狀態且完整性受關注」時觸發；AS metadata 為 RECOMMENDED、部署特定方式為 MAY，且不杜撰固定 token 長度或加密標準。",
+  "citations": [
+    {
+      "file": "rfc9700.md",
+      "line_start": 1402,
+      "line_end": 1407,
+      "section": "RFC 9700 §4.7.1 Countermeasures",
+      "quote": "The long-established countermeasure is that clients pass a random value, also known as a CSRF Token, in the state parameter that links the request to the redirection URI to the user agent session as described. This countermeasure is described in detail in Section 5.3.5 of [RFC6819]. The same protection is provided by PKCE or the OpenID Connect nonce value."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1409,
+      "line_end": 1415,
+      "section": "RFC 9700 §4.7.1 Countermeasures",
+      "quote": "When using PKCE instead of state or nonce for CSRF protection, it is important to note that: * Clients MUST ensure that the authorization server supports PKCE before using PKCE for CSRF protection. If an authorization server does not support PKCE, state or nonce MUST be used for CSRF protection."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1417,
+      "line_end": 1422,
+      "section": "RFC 9700 §4.7.1 Countermeasures",
+      "quote": "* If state is used for carrying application state, and the integrity of its contents is a concern, clients MUST protect state against tampering and swapping. This can be achieved by binding the contents of state to the browser session and/or by signing/ encrypting state values. One example of this is discussed in the expired Internet-Draft [JWT-ENCODED-STATE]."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1424,
+      "line_end": 1428,
+      "section": "RFC 9700 §4.7.1 Countermeasures",
+      "quote": "The authorization server therefore MUST provide a way to detect their support for PKCE. Using Authorization Server Metadata according to [RFC8414] is RECOMMENDED, but authorization servers MAY instead provide a deployment-specific way to ensure or determine PKCE support."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1430,
+      "line_end": 1438,
+      "section": "RFC 9700 §4.7.1 Countermeasures",
+      "quote": "PKCE provides robust protection against CSRF attacks even in the presence of an attacker that can read the authorization response (see Attacker (A3) in Section 3). When state is used or an ID Token is returned in the authorization response (e.g., response_type=code+id_token), the attacker either learns the state value and can replay it into the forged authorization response, or can extract the nonce from the ID Token and use it in a new request to the authorization server to mint an ID Token with the same nonce. The new ID Token can then be used for the CSRF attack."
+    }
+  ],
+  "uncertainties": []
+}

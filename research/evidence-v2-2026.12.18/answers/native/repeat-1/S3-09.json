@@ -1,0 +1,35 @@
+{
+  "task_id": "S3-09",
+  "answer": "該設計文件錯誤。RFC 9700 規定，將 client 的 redirection URI 與預先註冊值比對時，授權伺服器 MUST 採用精確字串比對；唯一例外是 native apps 的 localhost redirection URI 中的 port number。第 4.1.3 節更要求授權伺服器 MUST 確保兩個 URI 相等，依 RFC 3986 第 6.2.1 節 Simple String Comparison 判斷；唯一例外是使用 localhost URI 的 native app，此時授權伺服器 MUST 允許可變的 port number（依 RFC 8252 第 7.3 節）。因此，前綴匹配、子網域萬用字元匹配或其他模式匹配都不合規，且該 localhost 可變 port 例外不得套用到一般 web client。當 redirection URI 缺失、無效或不相符，或 client identifier 缺失或無效時，RFC 6749 規定授權伺服器 SHOULD 告知 resource owner 錯誤，且 MUST NOT 自動把 user-agent 重導至該無效的 redirection URI；不可為了登入體驗而直接重導。只有在請求因「缺失或無效 redirection URI」以外的原因失敗（例如 resource owner 拒絕）時，授權伺服器才會透過 redirection URI 的 query component 加入 error 等參數通知 client。",
+  "citations": [
+    {
+      "file": "rfc9700.md",
+      "line_start": 245,
+      "line_end": 250,
+      "section": "2.1. Protecting Redirect-Based Flows",
+      "quote": "When comparing client redirection URIs against pre-registered URIs, authorization servers MUST utilize exact string matching except for port numbers in localhost redirection URIs of native apps (see Section 4.1.3). This measure contributes to the prevention of leakage of authorization codes and access tokens (see Section 4.1). It can also help to detect mix-up attacks (see Section 4.4)."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 797,
+      "line_end": 805,
+      "section": "4.1.3. Countermeasures",
+      "quote": "The complexity of implementing and managing pattern matching correctly obviously causes security issues. This document therefore advises simplifying the required logic and configuration by using exact redirection URI matching. This means the authorization server MUST ensure that the two URIs are equal; see Section 6.2.1 of [RFC3986], Simple String Comparison, for details. The only exception is native apps using a localhost URI: In this case, the authorization server MUST allow variable port numbers as described in Section 7.3 of [RFC8252]."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1515,
+      "line_end": 1519,
+      "section": "4.1.2.1. Error Response",
+      "quote": "If the request fails due to a missing, invalid, or mismatching redirection URI, or if the client identifier is missing or invalid, the authorization server SHOULD inform the resource owner of the error and MUST NOT automatically redirect the user-agent to the invalid redirection URI."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1521,
+      "line_end": 1524,
+      "section": "4.1.2.1. Error Response",
+      "quote": "If the resource owner denies the access request or if the request fails for reasons other than a missing or invalid redirection URI, the authorization server informs the client by adding the following parameters to the query component of the redirection URI using the"
+    }
+  ],
+  "uncertainties": []
+}

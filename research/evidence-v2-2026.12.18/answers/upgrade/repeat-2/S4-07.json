@@ -1,0 +1,56 @@
+{
+  "task_id": "S4-07",
+  "answer": "【端點契約：不可一律 HTTP 200 JSON】1. 授權端點（有效 redirect_uri 的錯誤）：【RFC 明文 MUST】RFC 6749 §4.1.2.1 以 form-urlencoded 回應參數傳 `error`；error REQUIRED，為單一 USASCII 代碼（invalid_request、unauthorized_client、access_denied、unsupported_response_type、invalid_scope、server_error、temporarily_unavailable），字元限於指定集合。`error_description` OPTIONAL、人可讀 ASCII，MUST NOT 使用指定 ASCII 集以外的字元；`error_uri` OPTIONAL，MUST 為合法 URI-reference。若請求帶 state，回應 state REQUIRED 且必須原樣帶回。【RFC 明文 MUST NOT／SHOULD】若 redirect_uri 缺失、無效或不符，AS SHOULD 告知資源所有者，MUST NOT 自動重導至無效 URI（§3.1.2.4），此時直接顯示信任網域錯誤頁；具體狀態碼【未規定／UNSPECIFIED】。2. 權杖端點錯誤：【RFC 明文 MUST】§5.2 非另有規定時回 HTTP 400 Bad Request，JSON 實體之 `error` REQUIRED，單一 ASCII 代碼可為 invalid_request、invalid_client、invalid_grant、unauthorized_client、unsupported_grant_type、invalid_scope；error_description 為 OPTIONAL ASCII 且 MUST NOT 超出指定字元集，error_uri 同上述 URI 限制，回應媒體類型為 application/json（§5.2）。【RFC 明文 MUST／MAY】invalid_client 一般 MAY 回 401 以指示支援的認證方式；但 client 經 `Authorization` 標頭嘗試認證時，MUST 回 HTTP 401 並附相符 scheme 的 `WWW-Authenticate`。所以閘道一律 200 JSON 同時違反權杖錯誤狀態與授權錯誤回應格式。\n【成功回應快取控制】【RFC 明文 MUST】§5.1：任何含 token、credentials 或其他敏感資訊的 HTTP 回應，AS MUST 帶 `Cache-Control: no-store`，並帶 `Pragma: no-cache`；權杖成功回應漏帶即違規。JSON 為 application/json、參數置於最高層 JSON 物件。【實作推論】錯誤回應也可比照 no-store／no-cache，避免含錯誤細節或前端流程資料被快取；於 corpus 無明文 MUST 的範圍，不得誤標 RFC 強制。\n【輸入驗證、反射與資訊揭露】【RFC 明文 MUST】§10.14：AS 與 client MUST sanitize（清理／淨化）並在可能時 validate 任何收到的值，尤其 state 與 redirect_uri；否則可能 code injection、DoS 或取得裝置／資料。相關風險含 XSS、標頭／重導注入、日誌與錯誤頁洩漏。【RFC 明文】error_description／error 的非 ASCII 與保留字元禁令，以及 error_uri 語法檢查屬格式義務；【實作推論】下列為強化控制：- 不以原始 state、redirect_uri 或其他輸入拼 HTML；錯誤頁使用固定模板與 allowlist 代碼到固定文案，必須顯示時做上下文編碼（HTML/屬性/URL），並加 CSP、正確 charset、nosniff。回傳 state 只在其正確的位置與正確編碼。 - error_description 不放置例外堆疊、SQL、密鑰、token、密碼、完整原始參數或內部主機資訊；可省略欄位或只回核准 ASCII 訊息，詳細診斷僅寫入去識別化伺服器日誌，以隨機關聯 ID 對應。 - 嚴格拒絕重複參數、型別錯誤、超長或控制字元，所有端點共用同一正規化與錯誤映射，避免某些路徑回 200。此等門檻值在 corpus 中【未規定／UNSPECIFIED】。\n【正負面測試】正面：授權錯誤→正確 redirect URI 收到 query、單一 ASCII error 且 state 等值；token invalid_request→400 JSON；invalid_client 經 Authorization→401 並有相符 WWW-Authenticate；任何成功 token 回應同時有兩個必需快取標頭；安全文案全 ASCII。負面／拒絕：(1) 任一 token failure 回 200→測試失敗；(2) error_description 含中文／emoji／換行控制字元→拒絕（不得輸出）；(3) 注入堆疊、原始 client_secret、authorization code、request body→錯誤頁與回應皆不得出現；(4) state 或 redirect_uri 含 `<script>`、引號、HTML 事件、CRLF→不反射、不逃逸、不形成新標頭；(5) 缺失／不符 redirect_uri→不得出現指向攻擊者 URI 的 Location，SSO 僅顯示本地錯誤頁；(6) error_uri 含非法字元或外部未知站→拒發；(7) 成功與錯誤回應皆不得被快取。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 1527,
+      "line_end": 1591,
+      "section": "§4.1.2.1 Error Response",
+      "quote": "error REQUIRED. A single ASCII [USASCII] error code from the following: invalid_request The request is missing a required parameter, includes an invalid parameter value, includes a parameter more than once, or is otherwise malformed. Hardt Standards Track [Page 27] RFC 6749 OAuth 2.0 October 2012 unauthorized_client The client is not authorized to request an authorization code using this method. access_denied The resource owner or authorization server denied the request. unsupported_response_type The authorization server does not support obtaining an authorization code using this method. invalid_scope The requested scope is invalid, unknown, or malformed. server_error The authorization server encountered an unexpected condition that prevented it from fulfilling the request. (This error code is needed because a 500 Internal Server Error HTTP status code cannot be returned to the client via an HTTP redirect.) temporarily_unavailable The authorization server is currently unable to handle the request due to a temporary overloading or maintenance of the server. (This error code is needed because a 503 Service Unavailable HTTP status code cannot be returned to the client via an HTTP redirect.) Values for the \"error\" parameter MUST NOT include characters outside the set %x20-21 / %x23-5B / %x5D-7E. error_description OPTIONAL. Human-readable ASCII [USASCII] text providing additional information, used to assist the client developer in understanding the error that occurred. Values for the \"error_description\" parameter MUST NOT include characters outside the set %x20-21 / %x23-5B / %x5D-7E. error_uri OPTIONAL. A URI identifying a human-readable web page with information about the error, used to provide the client developer with additional information about the error. Values for the \"error_uri\" parameter MUST conform to the URI-reference syntax and thus MUST NOT include characters outside the set %x21 / %x23-5B / %x5D-7E."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1603,
+      "line_end": 1606,
+      "section": "§4.1.2.1 Error Response（state）",
+      "quote": "state REQUIRED if a \"state\" parameter was present in the client authorization request. The exact value received from the client."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2468,
+      "line_end": 2480,
+      "section": "§5.1 Successful Response（JSON 與快取）",
+      "quote": "The parameters are included in the entity-body of the HTTP response using the \"application/json\" media type as defined by [RFC4627]. The parameters are serialized into a JavaScript Object Notation (JSON) structure by adding each parameter at the highest structure level. Parameter names and string values are included as JSON strings. Numerical values are included as JSON numbers. The order of parameters does not matter and can vary. The authorization server MUST include the HTTP \"Cache-Control\" response header field [RFC2616] with a value of \"no-store\" in any response containing tokens, credentials, or other sensitive information, as well as the \"Pragma\" response header field [RFC2616] with a value of \"no-cache\"."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2517,
+      "line_end": 2574,
+      "section": "§5.2 Error Response（HTTP 400 與 error code）",
+      "quote": "The authorization server responds with an HTTP 400 (Bad Request) status code (unless specified otherwise) and includes the following parameters with the response: error REQUIRED. A single ASCII [USASCII] error code from the following: invalid_request The request is missing a required parameter, includes an unsupported parameter value (other than grant type), repeats a parameter, includes multiple credentials, utilizes more than one mechanism for authenticating the client, or is otherwise malformed. invalid_client Client authentication failed (e.g., unknown client, no client authentication included, or unsupported authentication method). The authorization server MAY return an HTTP 401 (Unauthorized) status code to indicate which HTTP authentication schemes are supported. If the client attempted to authenticate via the \"Authorization\" request header field, the authorization server MUST respond with an HTTP 401 (Unauthorized) status code and include the \"WWW-Authenticate\" response header field matching the authentication scheme used by the client. invalid_grant The provided authorization grant (e.g., authorization code, resource owner credentials) or refresh token is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client. unauthorized_client The authenticated client is not authorized to use this authorization grant type. unsupported_grant_type The authorization grant type is not supported by the authorization server. Hardt Standards Track [Page 45] RFC 6749 OAuth 2.0 October 2012 invalid_scope The requested scope is invalid, unknown, malformed, or exceeds the scope granted by the resource owner."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2579,
+      "line_end": 2600,
+      "section": "§5.2 Error Response（error_description/error_uri/JSON）",
+      "quote": "error_description OPTIONAL. Human-readable ASCII [USASCII] text providing additional information, used to assist the client developer in understanding the error that occurred. Values for the \"error_description\" parameter MUST NOT include characters outside the set %x20-21 / %x23-5B / %x5D-7E. error_uri OPTIONAL. A URI identifying a human-readable web page with information about the error, used to provide the client developer with additional information about the error. Values for the \"error_uri\" parameter MUST conform to the URI-reference syntax and thus MUST NOT include characters outside the set %x21 / %x23-5B / %x5D-7E. The parameters are included in the entity-body of the HTTP response using the \"application/json\" media type as defined by [RFC4627]. The parameters are serialized into a JSON structure by adding each parameter at the highest structure level. Parameter names and string values are included as JSON strings. Numerical values are included as JSON numbers. The order of parameters does not matter and can vary."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3395,
+      "line_end": 3403,
+      "section": "§10.14 Code Injection and Input Validation",
+      "quote": "A code injection attack occurs when an input or otherwise external variable is used by an application unsanitized and causes modification to the application logic. This may allow an attacker to gain access to the application device or its data, cause denial of service, or introduce a wide range of malicious side-effects. The authorization server and client MUST sanitize (and validate when possible) any value received -- in particular, the value of the \"state\" and \"redirect_uri\" parameters."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1164,
+      "line_end": 1167,
+      "section": "§3.1.2.4 Invalid Endpoint",
+      "quote": "If an authorization request fails validation due to a missing, invalid, or mismatching redirection URI, the authorization server SHOULD inform the resource owner of the error and MUST NOT automatically redirect the user-agent to the invalid redirection URI."
+    }
+  ],
+  "uncertainties": []
+}

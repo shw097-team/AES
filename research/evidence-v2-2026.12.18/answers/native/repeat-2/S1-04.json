@@ -1,0 +1,35 @@
+{
+  "task_id": "S1-04",
+  "answer": "(1) 一般情況下，授權伺服器以 HTTP 400 (Bad Request) status code 回應，除非另有 specified；回應包含參數。`error` 為 REQUIRED，必須是所列單一 ASCII [USASCII] error code；其值 MUST NOT 包含 `%x20-21 / %x23-5B / %x5D-7E` 集合外的字元。參數以 `application/json` media type 放在 HTTP response entity-body，各參數置於 JSON 結構最高層，參數名與字串值為 JSON strings、數值為 JSON numbers，參數順序無關且可變。\n(2) `invalid_request` 表示：請求缺少必要參數、含有不受支援的參數值（但 grant type 除外）、重複某參數、包含多組 credentials、採用多於一種 client authentication 機制，或請求在其他方面格式錯誤。\n(3) `invalid_client` 表示 client authentication 失敗，例如未知客戶端、未包含 client authentication，或使用不受支援的認證方法。授權伺服器 MAY 回傳 HTTP 401 (Unauthorized) status code，以表示支援哪些 HTTP authentication schemes。若客戶端嘗試透過 `Authorization` request header field 驗證，授權伺服器 MUST 以 HTTP 401 (Unauthorized) 回應，並包含與客戶端所用認證方案相符的 `WWW-Authenticate` response header field。\n(4) `invalid_grant` 表示所提供的 authorization grant（例如 authorization code、resource owner credentials）或 refresh token 無效、已到期、已撤銷、與授權請求所用 redirection URI 不符，或曾被核發給另一個客戶端。\n(5) `error_description` 與 `error_uri` 都是 OPTIONAL。`error_description` 是人類可讀的 ASCII [USASCII] 文字，提供可協助客戶端開發者了解錯誤的額外資訊；其值 MUST NOT 包含 `%x20-21 / %x23-5B / %x5D-7E` 集合外的字元。`error_uri` 是標識人類可讀錯誤資訊網頁的 URI，以提供額外資訊；其值 MUST 符合 URI-reference syntax，且因此 MUST NOT 包含 `%x21 / %x23-5B / %x5D-7E` 集合外的字元。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 2517,
+      "line_end": 2530,
+      "section": "5.2. Error Response",
+      "quote": "The authorization server responds with an HTTP 400 (Bad Request) status code (unless specified otherwise) and includes the following parameters with the response: error REQUIRED. A single ASCII [USASCII] error code from the following: invalid_request The request is missing a required parameter, includes an unsupported parameter value (other than grant type), repeats a parameter, includes multiple credentials, utilizes more than one mechanism for authenticating the client, or is otherwise malformed."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2532,
+      "line_end": 2549,
+      "section": "5.2. Error Response",
+      "quote": "invalid_client Client authentication failed (e.g., unknown client, no client authentication included, or unsupported authentication method). The authorization server MAY return an HTTP 401 (Unauthorized) status code to indicate which HTTP authentication schemes are supported. If the client attempted to authenticate via the \"Authorization\" request header field, the authorization server MUST respond with an HTTP 401 (Unauthorized) status code and include the \"WWW-Authenticate\" response header field matching the authentication scheme used by the client. invalid_grant The provided authorization grant (e.g., authorization code, resource owner credentials) or refresh token is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2576,
+      "line_end": 2584,
+      "section": "5.2. Error Response",
+      "quote": "Values for the \"error\" parameter MUST NOT include characters outside the set %x20-21 / %x23-5B / %x5D-7E. error_description OPTIONAL. Human-readable ASCII [USASCII] text providing additional information, used to assist the client developer in understanding the error that occurred. Values for the \"error_description\" parameter MUST NOT include characters outside the set %x20-21 / %x23-5B / %x5D-7E."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2586,
+      "line_end": 2600,
+      "section": "5.2. Error Response",
+      "quote": "error_uri OPTIONAL. A URI identifying a human-readable web page with information about the error, used to provide the client developer with additional information about the error. Values for the \"error_uri\" parameter MUST conform to the URI-reference syntax and thus MUST NOT include characters outside the set %x21 / %x23-5B / %x5D-7E. The parameters are included in the entity-body of the HTTP response using the \"application/json\" media type as defined by [RFC4627]. The parameters are serialized into a JSON structure by adding each parameter at the highest structure level. Parameter names and string values are included as JSON strings. Numerical values are included as JSON numbers. The order of parameters does not matter and can vary."
+    }
+  ],
+  "uncertainties": []
+}

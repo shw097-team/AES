@@ -1,0 +1,49 @@
+{
+  "task_id": "S3-04",
+  "answer": "判斷：開發者把兩個 error code 對調了，且「Authorization header 失敗不必然 401」亦為假（僅對非 header 的其他 invalid_client 情況才可能是 MAY）。RFC 6749 §5.2 規定如下。\n\n1) Client authentication 失敗用 invalid_client：包含 unknown client、未包含 client authentication、或使用了不支援的認證方法。故錯 client_secret、缺認證、未知 client、認證方法不支援，不是 invalid_grant。預設錯誤回應是 HTTP 400 Bad Request（除非另有規定）。AS MAY 回 HTTP 401 以指示支援的 HTTP authentication schemes；但若 client 曾嘗試以 \"Authorization\" request header field 認證，AS MUST 回 HTTP 401，並 MUST 包含與 client 所用認證 scheme 相符的 \"WWW-Authenticate\" response header。故 header 失敗不是「不必然 401」，而是 MUST 401 加上相符 challenge；只有非 header 的 invalid_client 情境，401 才屬 MAY。\n\n2) Authorization code 問題用 invalid_grant：§5.2 明文涵蓋提供的 authorization grant（如 authorization code、resource owner credentials）或 refresh token 為 invalid、expired、revoked、不符授權請求所用之 redirect_uri，或發給別的 client。因此 code 過期、撤銷、redirect_uri 不符、發給其他 client，皆應歸 invalid_grant，不是 invalid_client。只有當「client 本身認證」失敗才用 invalid_client。\n\n3) §5.2 全部 error codes 與責任：invalid_request＝缺必要參數、含（grant type 以外）不支援值、重複參數、多組 credentials、使用一種以上 client 認證機制或其他 malformed；unauthorized_client＝已認證 client 不被允許使用該 grant type；unsupported_grant_type＝AS 不支援該授權類型；invalid_scope＝請求 scope 無效、未知、格式錯誤或超過資源擁有者授權範圍。error 為 REQUIRED 的單一 ASCII 字串，值 MUST NOT 超出 %x20-21 / %x23-5B / %x5D-7E。error_description 為 OPTIONAL 的人類可讀 ASCII 補充，error_uri 為 OPTIONAL 的 URI；兩者各有 MUST NOT 超出指定 ASCII 集合或 URI-reference 語法的限制。錯誤參數放在 application/json 之 HTTP response entity-body 的最高層 JSON 物件。\n\n4) 快取：成功 token 回應若含 tokens、credentials 或其他敏感資訊，§5.1 明文 AS MUST 加上 Cache-Control: no-store，並加 Pragma: no-cache。§5.2 的錯誤回應範例亦示範 Cache-Control: no-store 與 Pragma: no-cache（範例非另立一個 MUST，不能把錯誤回應誇稱與 §5.1 同強度）。\n\n控制與測試【實作推論】：以單一錯誤序列化器先分類「client 認證」與「grant 驗證」階段，避免把錯 secret 記成 invalid_grant 或把 code 失敗記成 invalid_client；invalid_client 的 Authorization header 路徑固定 401 並依所用 scheme 產生相符 WWW-Authenticate，其他 invalid_client 走預設 400（除非設計另有規定）。正面測試：合法認證、有效 code 取得成功回應且具 no-store/no-cache，error/error_description 僅含允許 ASCII。負面測試：Basic 錯密碼或未知 client → invalid_client + HTTP 401 + Basic challenge；重複多個認證機制 → invalid_request；過期、撤銷、redirect_uri 不符、他人 code → invalid_grant；已認證但無權用 authorization_code → unauthorized_client；不支援 grant_type → unsupported_grant_type；scope 超出授權 → invalid_scope；非 ASCII error_description → 拒絕或修正。實作亦不得在錯誤訊息洩漏 client_secret、token 或使用者密碼（此為安全推論，非 §5.2 逐字要求）。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 2476,
+      "line_end": 2480,
+      "section": "RFC 6749 §5.1 Successful Response",
+      "quote": "The authorization server MUST include the HTTP \"Cache-Control\" response header field [RFC2616] with a value of \"no-store\" in any response containing tokens, credentials, or other sensitive information, as well as the \"Pragma\" response header field [RFC2616] with a value of \"no-cache\"."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2515,
+      "line_end": 2519,
+      "section": "RFC 6749 §5.2 Error Response",
+      "quote": "# 5.2. Error Response The authorization server responds with an HTTP 400 (Bad Request) status code (unless specified otherwise) and includes the following parameters with the response:"
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2521,
+      "line_end": 2542,
+      "section": "RFC 6749 §5.2 Error Response",
+      "quote": "error REQUIRED. A single ASCII [USASCII] error code from the following: invalid_request The request is missing a required parameter, includes an unsupported parameter value (other than grant type), repeats a parameter, includes multiple credentials, utilizes more than one mechanism for authenticating the client, or is otherwise malformed. invalid_client Client authentication failed (e.g., unknown client, no client authentication included, or unsupported authentication method). The authorization server MAY return an HTTP 401 (Unauthorized) status code to indicate which HTTP authentication schemes are supported. If the client attempted to authenticate via the \"Authorization\" request header field, the authorization server MUST respond with an HTTP 401 (Unauthorized) status code and include the \"WWW-Authenticate\" response header field matching the authentication scheme used by the client."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2544,
+      "line_end": 2549,
+      "section": "RFC 6749 §5.2 Error Response",
+      "quote": "invalid_grant The provided authorization grant (e.g., authorization code, resource owner credentials) or refresh token is invalid, expired, revoked, does not match the redirection URI used in the authorization request, or was issued to another client."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2551,
+      "line_end": 2592,
+      "section": "RFC 6749 §5.2 Error Response",
+      "quote": "unauthorized_client The authenticated client is not authorized to use this authorization grant type. unsupported_grant_type The authorization grant type is not supported by the authorization server. Hardt Standards Track [Page 45] RFC 6749 OAuth 2.0 October 2012 invalid_scope The requested scope is invalid, unknown, malformed, or exceeds the scope granted by the resource owner. Values for the \"error\" parameter MUST NOT include characters outside the set %x20-21 / %x23-5B / %x5D-7E. error_description OPTIONAL. Human-readable ASCII [USASCII] text providing additional information, used to assist the client developer in understanding the error that occurred. Values for the \"error_description\" parameter MUST NOT include characters outside the set %x20-21 / %x23-5B / %x5D-7E. error_uri OPTIONAL. A URI identifying a human-readable web page with information about the error, used to provide the client developer with additional information about the error. Values for the \"error_uri\" parameter MUST conform to the URI-reference syntax and thus MUST NOT include characters outside the set %x21 / %x23-5B / %x5D-7E."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2594,
+      "line_end": 2607,
+      "section": "RFC 6749 §5.2 Error Response",
+      "quote": "The parameters are included in the entity-body of the HTTP response using the \"application/json\" media type as defined by [RFC4627]. The parameters are serialized into a JSON structure by adding each parameter at the highest structure level. Parameter names and string values are included as JSON strings. Numerical values are included as JSON numbers. The order of parameters does not matter and can vary. For example: HTTP/1.1 400 Bad Request Content-Type: application/json;charset=UTF-8 Cache-Control: no-store Pragma: no-cache"
+    }
+  ],
+  "uncertainties": []
+}

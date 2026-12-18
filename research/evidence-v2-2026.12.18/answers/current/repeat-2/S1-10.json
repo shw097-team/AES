@@ -1,0 +1,42 @@
+{
+  "task_id": "S1-10",
+  "answer": "依 RFC 9700 §4.4.2、§4.4.2.1 與 §4.4.2.2：(1) 當 OAuth 客戶端只能與單一授權伺服器互動時，不需要 mix-up 防禦；但當客戶端與兩個或更多授權伺服器互動時，客戶端 MUST 防止 mix-up 攻擊，該節討論兩種方法。(2) 對兩種防禦，客戶端 MUST 為每個授權請求儲存其送出授權請求的 issuer，並將此資訊綁定至使用者代理。issuer 透過關聯的 metadata，作為該流程所用授權端點與權杖端點組合的抽象識別碼。若沒有可用的 issuer 識別碼（例如既未使用 OAuth Authorization Server Metadata [RFC8414]，也未使用 OpenID Connect Discovery），則可使用該 tuple 的不同唯一識別碼或 tuple 本身替代；此類部署特定識別碼在後續討論中納入「issuer（或 issuer identifier）」一詞。僅儲存授權伺服器 URL 不足以識別 mix-up 攻擊，因為攻擊者可能把未受侵害授權伺服器的授權端點 URL 宣告為「其」授權伺服器 URL，卻將權杖端點宣告為由攻擊者控制。(3) issuer 識別防禦要求授權伺服器在授權回應中將其 issuer 識別碼傳送給客戶端。收到授權回應時，客戶端 MUST 將收到的 issuer 識別碼與所儲存的 issuer 識別碼比對；若不符，客戶端 MUST 中止互動。issuer 可例如透過 [RFC9207] 定義的獨立回應參數 iss 傳送；使用 OpenID Connect 且授權回應回傳 ID Token 時，客戶端也可評估 ID Token 中的 iss claim；兩種情形下，iss 值均 MUST 依 [RFC9207] 評估。(4) 使用不同重導 URI 防禦時，客戶端 MUST 對與其互動的每個 issuer 使用不同的重導 URI；客戶端 MUST 比對該 issuer 的專屬重導 URI 與實際收到授權回應所在的 URI，以檢查授權回應確實來自正確 issuer；若不符，客戶端 MUST 中止流程。(5) 此防禦雖建立在既有 OAuth 功能上，但在客戶端僅註冊一次便要對許多不同 issuer 使用的場景（例如某些開放銀行方案）無法使用，且因其與客戶端註冊緊密整合，較難自動部署。此外，攻擊者可能透過在「誠實」授權伺服器以客戶端分配給攻擊者授權伺服器的重導 URI 註冊新客戶端，再以新客戶端 ID 取代客戶端 ID 來規避此防禦。因此，此防禦 SHOULD 僅在其他選項不可使用時採用。",
+  "citations": [
+    {
+      "file": "rfc9700.md",
+      "line_start": 1066,
+      "line_end": 1070,
+      "section": "4.4.2",
+      "quote": "When an OAuth client can only interact with one authorization server, a mix-up defense is not required. In scenarios where an OAuth client interacts with two or more authorization servers, however, clients MUST prevent mix-up attacks. Two different methods are discussed below."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1072,
+      "line_end": 1089,
+      "section": "4.4.2",
+      "quote": "For both defenses, clients MUST store, for each authorization request, the issuer they sent the authorization request to and bind this information to the user agent. The issuer serves, via the associated metadata, as an abstract identifier for the combination of the authorization endpoint and token endpoint that are to be used in the flow. If an issuer identifier is not available (for example, if neither OAuth Authorization Server Metadata [RFC8414] nor OpenID Connect Discovery [OpenID.Discovery] is used), a different unique identifier for this tuple or the tuple itself can be used instead. For brevity of presentation, such a deployment-specific identifier will be subsumed under the issuer (or issuer identifier) in the following. It is important to note that just storing the authorization server URL is not sufficient to identify mix-up attacks. An attacker might declare an uncompromised authorization server's authorization endpoint URL as \"their\" authorization server URL, but declare a token endpoint under their own control."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1093,
+      "line_end": 1109,
+      "section": "4.4.2.1",
+      "quote": "This defense requires that the authorization server sends its issuer identifier in the authorization response to the client. When receiving the authorization response, the client MUST compare the received issuer identifier to the stored issuer identifier. If there is a mismatch, the client MUST abort the interaction. There are different ways this issuer identifier can be transported to the client: * The issuer information can be transported, for example, via a separate response parameter iss, defined in [RFC9207]. * When OpenID Connect is used and an ID Token is returned in the authorization response, the client can evaluate the iss claim in the ID Token. In both cases, the iss value MUST be evaluated according to [RFC9207]."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1117,
+      "line_end": 1123,
+      "section": "4.4.2.2",
+      "quote": "For this defense, clients MUST use a distinct redirection URI for each issuer they interact with. Clients MUST check that the authorization response was received from the correct issuer by comparing the distinct redirection URI for the issuer to the URI where the authorization response was received on. If there is a mismatch, the client MUST abort the flow."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1125,
+      "line_end": 1139,
+      "section": "4.4.2.2",
+      "quote": "While this defense builds upon existing OAuth functionality, it cannot be used in scenarios where clients only register once for the use of many different issuers (as in some open banking schemes) and due to the tight integration with the client registration, it is harder to deploy automatically. Furthermore, an attacker might be able to circumvent the protection offered by this defense by registering a new client with the \"honest\" authorization server using the redirect URI that the client assigned to the attacker's authorization server. The attacker could then run the attack as described above, replacing the client ID with the client ID of their newly created client. This defense SHOULD therefore only be used if other options are not available."
+    }
+  ],
+  "uncertainties": []
+}

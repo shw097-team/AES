@@ -1,0 +1,67 @@
+{
+  "task_id": "S4-12",
+  "answer": "設計/流程方案：\n1. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】現行 RFC 9700 的規範強度是：Resource Owner Password Credentials Grant（ROPC，grant_type=password）MUST NOT 被使用。理由是它使資源所有者憑證暴露給 client，即使 client 本身無惡意也擴大攻擊面、使憑證在更多位置外洩，並訓練使用者在 AS 以外輸入憑證；此外 ROPC 不是為 2FA 或多步驟驗證設計，也無法配合 WebCrypto/WebAuthn 等綁定特定 origin 的密碼學認證。\n2. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】RFC 6749 是較早的 baseline：當時允許在高度信任關係且其他 grant type（例如 authorization code）不可用的情況下使用，要求 AS 特別小心啟用、只在其他 flow 不可行時允許；RFC 6749 SHOULD 盡量少用並在其他 grant type 可行時改用。也就是說，RFC 6749 的「有條件允許、SHOULD 減少」已被 RFC 9700 的「MUST NOT 使用」取代；團隊不能以 RFC 6749 的歷史文字正當化永久保留。\n3. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】即使在 RFC 6749 既有文字下，保護 token endpoint 免受暴力破解本來就是 AS 的 MUST（例如使用 rate-limitation 或產生 alerts）。因此「加速率限制後永久保留 ROPC」不是新增的合規方案：速率限制只是本來就必須的防御之一，不能消除 RFC 9700 的 MUST NOT，也不能解決密碼交給 client、2FA/WebAuthn 不相容、以及密碼被 client 濫用或從日誌外洩的結構風險。\n4. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】在 ROPC 請求中，confidential client 或取得 credentials 的 client MUST 先完成 client authentication；AS MUST 驗證 client identity（若請求帶認證）並以既有密碼驗證程序核對 resource owner password。Client MUST 在取得 access token 後丟棄 resource owner credentials；AS 不應把密碼當成可長期保存的 client 狀態。\n5. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】Resource owner password、access/refresh token 與 client credentials MUST NOT 以明文傳送；傳輸必須受機密性保護。AS MUST 防止攻擊者猜測 resource owner password、access token、authorization code、refresh token 與 client credentials，並對供終端使用者使用的憑證採用其他保護措施。\n6. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】RFC 6749 建議 AS 權衡 ROPC 的風險並考量此 grant 所發 access token 的 scope 與 lifetime；AS 與 client SHOULD 盡量減少 ROPC 並在其他 grant types 可行時改用。RFC 9700 的 MUST NOT 意味最終目標不是永久隔離一小群 legacy client，而是讓 ROPC 使用退場；任何過渡期例外都不應被對外表述為符合現行規範。\n遷移/退場架構：\n1. 【實作推論】決策與治理：將 RFC 9700 的 MUST NOT 作為現行基線，正式否決「加上速率限制後永久保留」。建立 ROPC 清單，逐一登錄舊版同步軟體、合作廠商、client_id、使用帳號/scope/resource、維護者與替代方案；未列於過渡白名單者不得使用 password grant。RFC 未規定固定退場日，方案應以每個 client 完成遷移與驗收作為移除條件，而不是捏造天數。\n2. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】阻擋新用戶端：AS 的 client 註冊與設定介面不得再為新 client 啟用 grant_type=password；新 client 即使套用速率限制也不得成功取得 token。只允許既有、經核准且已有退場計畫的 legacy client 暫時使用；任何新 client 或未列入白名單者一律拒絕，並產生告警。將 SDK/文件/範例與合作廠商 onboarding 範本中的 password grant 移除，讓新整合只能走非 ROPC flow。\n3. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】替代流程：依 RFC 6749 10.7 的 SHOULD，其他 grant type 可行時應改用其他 flow；舊版同步軟體與合作廠商應遷移到 authorization code 等非 ROPC flow，讓使用者在 AS 端輸入密碼並明確同意，而不是把密碼交給同步軟體或廠商。Public/native client 應使用授權碼流程搭配 appropriate PKCE 防護；confidential 後端以自己的 client authentication 與授權碼流程整合。舊軟體若不支援，先更新或改由後端代理授權，不能繼續讓 client 收集密碼。\n4. 【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】過渡期間的舊 client：只在其白名單視窗內維持 ROPC，並遵守 RFC 6749 的 client authentication、密碼驗證、憑證丟棄與防暴力破解 MUST；AS 必須以速率限制、失敗嘗試告警/監控、異常偵測等防護 token endpoint，但不得把這些防護說成可讓 ROPC 永久合法。密碼、token、client credentials 不得以明文傳送；禁止把密碼放入 URL、日誌或 crash report。\n5. 【實作推論】密碼最小化與外洩處理：過渡期的舊 client 只能為完成該次 token request 短暫持有密碼，成功或失敗後不得保存；移除密碼寫入應用日誌、例外、debug dump 與同步備份的路徑。若舊同步軟體會落地密碼，應先用更新版或供應商修正版取代；若無法避免，應視為需要加速退場的高風險例外並限制可用 scope、縮短 access token lifetime 與加強告警（scope/lifetime 的具體值由政策決定，非 RFC 固定值）。\n6. 【實作推論】遷移執行：先讓低風險/可更新的 client 與 partner 切到 authorization code flow，逐案以並行驗收確認新流程可用後，關閉其 password grant；最後處理無法更新的舊版同步軟體，停止舊版本或要求升級後才可同步。每一階段都更新白名單、通知使用者/廠商並驗證舊端點不再被使用。\n7. 【實作推論】新 client 阻擋與持續偵測：token endpoint 對 `grant_type=password` 先檢查 client 是否在 legacy allowlist，不在即拒絕並告警；監控所有 password grant 成功/失敗次數與 client_id，任何新 client_id 出現即視為政策違規。AS 可對 legacy client 設定最小 scope/lifetime 與憑證輪替要求，但不得將其視為合規終態。\n8. 【未規定／UNSPECIFIED】RFC 未規定退場截止日期、rate-limit 閾值、鎖定秒數、告警管道、密碼最大長度、特定停用錯誤碼、每個舊客戶端的替代 grant 選擇或儲存技術；這些必須由組織風險決策，不能包裝成 RFC 固定門檻。\n可驗證的退場測試清單：\n- 【實作推論】新 client 阻擋：以新註冊 client 或未列入 allowlist 的 client 呼叫 `grant_type=password`，即使提供正確帳密且速率限制尚未觸發，也必須拒絕且不得發 token；註冊 API/設定介面嘗試對新 client 啟用 ROPC 也必須失敗。\n- 【實作推論】白名單/退場切換：已列入過渡白名單的 legacy client 在完成其退場步驟前可依限制使用；一旦關閉該 client 的 password grant，所有後續 password 請求必須拒絕且不再發 token。最終所有原 legacy client/合作廠商都關閉後，任何 password grant 成功次數必須為零。\n- 【實作推論】遷移正向：更新後的同步軟體與合作廠商走 authorization code 等非 ROPC flow 時，可完成使用者登入/同意並取得所需 token；帳號要求 2FA/WebAuthn 時，應走可支援的流程，不能要求 client 收集密碼或宣告 ROPC 可替代 2FA。\n- 【實作推論】密碼處理：過渡期 legacy client 在成功或失敗後不保存 resource owner credentials；檢查 app 儲存、crash log、一般日誌、debug dump 與網路 URL，不得出現密碼；token endpoint 只接受受保護的 HTTPS/TLS 傳輸，拒絕明文 request。\n- 【實作推論】暴力破解防御：對 legacy token endpoint 模擬連續錯誤密碼與跨 client/帳號的猜測嘗試，必須觸發部署設定的 rate-limiting/告警與封鎖策略，且錯誤回應不洩漏帳號是否存在或密碼細節；測試使用設定的 policy 邊界，不假定 corpus 有固定秒數或次數。\n- 【實作推論】Scope/lifetime 邊界：檢查任何過渡期 ROPC token 只能取得政策允許的 scope，且 access token lifetime 受政策限制，不得因 ROPC 而取得超過授權範圍的權限；測試不把某個 scope/lifetime 數值寫成 RFC 強制值。\n- 【實作推論】告警與稽核：新 client 嘗試、白名單外使用、密碼猜測達 policy 門檻、以及每個 legacy client 的退場/停用事件都應有可查驗的記錄與告警；稽核中不得包含明文密碼或完整敏感 token。\n- 【實作推論】最終退場驗收：掃描設定與文件確認沒有任何新 client 可啟用 ROPC、沒有任何仍在運作的 allowlist 例外；執行 black-box 測試確認 `grant_type=password` 對所有 client 均失敗；若仍有已授權的過渡例外，必須有具名負責人與完成條件，且不能被標示為永久合規。",
+  "citations": [
+    {
+      "file": "rfc9700.md",
+      "line_start": 425,
+      "line_end": 441,
+      "section": "2.4. Resource Owner Password Credentials Grant",
+      "quote": "The resource owner password credentials grant [RFC6749] MUST NOT be used. This grant type insecurely exposes the credentials of the resource owner to the client. Even if the client is benign, usage of this grant results in an increased attack surface (i.e., credentials can leak in more places than just the authorization server) and in training users to enter their credentials in places other than the authorization server. Furthermore, the resource owner password credentials grant is not designed to work with two-factor authentication and authentication processes that require multiple user interaction steps. Authentication with cryptographic credentials (cf. WebCrypto [W3C.WebCrypto], WebAuthn [W3C.WebAuthn]) may be impossible to implement with this grant type, as it is usually bound to a specific web origin."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 482,
+      "line_end": 497,
+      "section": "1.3.3. Resource Owner Password Credentials",
+      "quote": "The resource owner password credentials (i.e., username and password) can be used directly as an authorization grant to obtain an access token. The credentials should only be used when there is a high degree of trust between the resource owner and the client (e.g., the client is part of the device operating system or a highly privileged application), and when other authorization grant types are not available (such as an authorization code). Even though this grant type requires direct client access to the resource owner credentials, the resource owner credentials are used for a single request and are exchanged for an access token. This grant type can eliminate the need for the client to store the resource owner credentials for future use, by exchanging the credentials with a long-lived access token or refresh token."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2116,
+      "line_end": 2125,
+      "section": "4.3. Resource Owner Password Credentials Grant",
+      "quote": "The authorization server should take special care when enabling this grant type and only allow it when other flows are not viable. This grant type is suitable for clients capable of obtaining the resource owner's credentials (username and password, typically using an interactive form). It is also used to migrate existing clients using direct authentication schemes such as HTTP Basic or Digest authentication to OAuth by converting the stored credentials to an access token."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2175,
+      "line_end": 2177,
+      "section": "4.3.1. Authorization Request and Response",
+      "quote": "The method through which the client obtains the resource owner credentials is beyond the scope of this specification. The client MUST discard the credentials once an access token has been obtained."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 2230,
+      "line_end": 2244,
+      "section": "4.3.2. Access Token Request",
+      "quote": "The authorization server MUST: o require client authentication for confidential clients or for any client that was issued client credentials (or with other authentication requirements), o authenticate the client if client authentication is included, and o validate the resource owner password credentials using its existing password validation algorithm. Since this access token request utilizes the resource owner's password, the authorization server MUST protect the endpoint against brute force attacks (e.g., using rate-limitation or generating alerts)."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3256,
+      "line_end": 3260,
+      "section": "10.8. Request Confidentiality",
+      "quote": "Access tokens, refresh tokens, resource owner passwords, and client credentials MUST NOT be transmitted in the clear. Authorization codes SHOULD NOT be transmitted in the clear."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3225,
+      "line_end": 3244,
+      "section": "10.7. Resource Owner Password Credentials",
+      "quote": "The resource owner password credentials grant type is often used for legacy or migration reasons. It reduces the overall risk of storing usernames and passwords by the client but does not eliminate the need to expose highly privileged credentials to the client. This grant type carries a higher risk than other grant types because it maintains the password anti-pattern this protocol seeks to avoid. The client could abuse the password, or the password could unintentionally be disclosed to an attacker (e.g., via log files or other records kept by the client). Additionally, because the resource owner does not have control over the authorization process (the resource owner's involvement ends when it hands over its credentials to the client), the client can obtain access tokens with a broader scope than desired by the resource owner. The authorization server should consider the scope and lifetime of access tokens issued via this grant type. The authorization server and client SHOULD minimize use of this grant type and utilize other grant types whenever possible."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3275,
+      "line_end": 3286,
+      "section": "10.10. Credentials-Guessing Attacks",
+      "quote": "The authorization server MUST prevent attackers from guessing access tokens, authorization codes, refresh tokens, resource owner passwords, and client credentials. The probability of an attacker guessing generated tokens (and other credentials not intended for handling by end-users) MUST be less than or equal to 2^(-128) and SHOULD be less than or equal to 2^(-160). The authorization server MUST utilize other means to protect credentials intended for end-user usage."
+    }
+  ],
+  "uncertainties": [
+    "RFC 未規定 ROPC 退場截止日期、rate-limit 閾值/鎖定秒數、告警通道、密碼複雜度、特定停用錯誤碼、替代 grant 對每個 legacy client 的選擇或儲存技術；本文不捏造固定規範值。",
+    "RFC 9700 的現行強度是 MUST NOT；任何期間性 legacy allowlist 都是實作/風險治理上的暫時例外，若仍允許 password grant，不應標示為符合 RFC 9700 的長期方案。",
+    "RFC 6749 所稱防暴力破解只舉 rate-limitation 或 alerts 為例，未規定固定次數或實作產品；具體防護閾值需由部署風險政策決定。"
+  ]
+}

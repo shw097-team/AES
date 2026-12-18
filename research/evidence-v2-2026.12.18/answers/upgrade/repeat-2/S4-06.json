@@ -1,0 +1,56 @@
+{
+  "task_id": "S4-06",
+  "answer": "【端到端規範與威脅】【RFC 明文 MUST】RFC 6749 §3.1／§3.2：授權端點與權杖端點請求傳送認證資訊，AS 必須要求 TLS。【RFC 明文 MUST】§10.9：AS 對授權／權杖端點必須使用具伺服器認證的 TLS，client 必須依 RFC6125 驗證 AS 憑證，否則遭中間人劫持仍無法保證端到端安全。【RFC 明文 MUST】§10.3：access token 及機密屬性傳輸／儲存都須保密，僅分享 AS、有效 RS、獲簽發 client，傳輸必須用 TLS 及伺服器認證；refresh token 同樣須保密且只分享 AS 與獲簽發 client，傳輸必須 TLS／伺服器認證，AS 必須維持其 client 綁定。【RFC 明文 RECOMMENDED／MUST NOT】RFC 9700 §2.1：client 到 RS 建議端到端 TLS；授權回應不得經未加密網路傳送，AS 不得允許 `http://` redirect URI，唯一例外是 native client 使用 loopback interface redirection（依 RFC8252 §7.3）。因此「公網 HTTPS、內部純 HTTP」不是端到端安全；edge 終止後內網明文可被竊聽、注入或重播。\n【proxy 信任邊界設計】1.【RFC 明文 MUST】RFC 9700 §4.13：若反向代理會轉送安全相關資料（來源 IP、token-binding ID、已認證 TLS client cert），且把外部標頭原樣傳入，攻擊者可偽造 trusted header；代理必須淨化所有入站請求，確保所有影響應用安全之標頭值的真實性與完整性。§4.13 也要求確保 proxy 與應用間通訊實體的真實性，且該鏈路必須防竊聽、注入、重播。2.【實作推論】建立唯一入口信任邊界：edge 驗證外部 TLS；proxy→app 以 mTLS 重新終止 TLS（或等價已認證加密通道）且 app 只綁定 proxy 可達的內部位址，拒絕直連。不要在 app 直接信任公網可送的 `X-Forwarded-For`、`X-Forwarded-Proto`、`X-SSL-Client-Cert`；proxy 應刪除所有外部同名／變體標頭，再依自身驗證結果重新產生可信中繼資料。若必須保留 client cert 資料，只由已驗證 proxy 通道注入，app 只讀該通道提供、不可由 client 直接控制的值（或 RFC9440 標準欄位）；client IP 不可當唯一認證或授權依據。3.【RFC 明文 MUST NOT】AS 對網頁／SPA／機密 client 不得接受 `http://` callback；現有部分 HTTP callback 須停用並遷移 HTTPS（native loopback 例外另審核）；絕不可因 proxy 告訴 app「外部是 HTTPS」而把註冊的 http URI 在 AS 驗證時改寫成 https。固定 TLS 版本、cipher suite 或 header 編碼格式在 corpus 中【未規定／UNSPECIFIED】，應由現行 BCP 與部署政策選定（【實作推論】）。\n【可執行控制與拒絕測試】正面：公網 HTTPS 到 AS 的授權與 token 端點、app 驗證憑證；proxy 以 mTLS 連 app，app 正確識別 scheme、受眾與已認證 client；合法 native loopback callback 依例外通過。負面／拒絕：(1) 外部送 `X-Forwarded-For: <allowed IP>`、重複／逗號串列／大小寫變體、IPv6 混淆→proxy 淨化，不得繞過來源限制；(2) 外部偽造 `X-SSL-Client-Cert`／RFC9440 標頭冒用 mTLS client→標頭被丟棄，驗證失敗；(3) 直接連 app 繞過 proxy、proxy 未驗身分或鏈路被竊聽／竄改／重播→拒絕或不傳機密；(4) 以 HTTP 連入、TLS 降級、憑證主機名不符／不受信任 CA→拒絕；(5) 非 native 的 `http://` callback、混合內容 callback 或利用 proxy header 篡改 redirect URI→拒絕授權／不得交付 code 或 token。以上均應有自動化安全回歸測試；具體連線重試與偵測門檻【未規定／UNSPECIFIED】。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 1014,
+      "line_end": 1018,
+      "section": "§3.1 Authorization Endpoint",
+      "quote": "Since requests to the authorization endpoint result in user authentication and the transmission of clear-text credentials (in the HTTP response), the authorization server MUST require the use of TLS as described in Section 1.6 when sending requests to the authorization endpoint."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1213,
+      "line_end": 1216,
+      "section": "§3.2 Token Endpoint",
+      "quote": "Since requests to the token endpoint result in the transmission of clear-text credentials (in the HTTP request and response), the authorization server MUST require the use of TLS as described in Section 1.6 when sending requests to the token endpoint."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3268,
+      "line_end": 3273,
+      "section": "§10.9 Ensuring Endpoint Authenticity",
+      "quote": "In order to prevent man-in-the-middle attacks, the authorization server MUST require the use of TLS with server authentication as defined by [RFC2818] for any request sent to the authorization and token endpoints. The client MUST validate the authorization server's TLS certificate as defined by [RFC6125] and in accordance with its requirements for server identity authentication."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 3087,
+      "line_end": 3122,
+      "section": "§10.3–10.4 Access and Refresh Tokens",
+      "quote": "Access token credentials (as well as any confidential access token attributes) MUST be kept confidential in transit and storage, and only shared among the authorization server, the resource servers the access token is valid for, and the client to whom the access token is issued. Access token credentials MUST only be transmitted using TLS as described in Section 1.6 with server authentication as defined by [RFC2818]. When using the implicit grant type, the access token is transmitted in the URI fragment, which can expose it to unauthorized parties. The authorization server MUST ensure that access tokens cannot be generated, modified, or guessed to produce valid access tokens by unauthorized parties. The client SHOULD request access tokens with the minimal scope necessary. The authorization server SHOULD take the client identity into account when choosing how to honor the requested scope and MAY issue an access token with less rights than requested. This specification does not provide any methods for the resource server to ensure that an access token presented to it by a given client was issued to that client by the authorization server. # 10.4. Refresh Tokens Authorization servers MAY issue refresh tokens to web application clients and native application clients. Refresh tokens MUST be kept confidential in transit and storage, and shared only among the authorization server and the client to whom the refresh tokens were issued. The authorization server MUST maintain the binding between a refresh token and the client to whom it was issued. Refresh tokens MUST only be transmitted using TLS as described in Section 1.6 with server authentication as defined by [RFC2818]."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 481,
+      "line_end": 490,
+      "section": "§2.1 Protecting Redirect-Based Flows（TLS）",
+      "quote": "It is RECOMMENDED to use end-to-end TLS according to [BCP195] between the client and the resource server. If TLS traffic needs to be terminated at an intermediary, refer to Section 4.13 for further security advice. Authorization responses MUST NOT be transmitted over unencrypted network connections. To this end, authorization servers MUST NOT allow redirection URIs that use the http scheme except for native clients that use loopback interface redirection as described in Section 7.3 of [RFC8252]."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1908,
+      "line_end": 1920,
+      "section": "§4.13 TLS Terminating Reverse Proxies",
+      "quote": "If the reverse proxy passes through any header sent from the outside, an attacker could try to directly send the faked header values through the proxy to the application server in order to circumvent security controls that way. For example, it is standard practice of reverse proxies to accept X-Forwarded-For headers and just add the origin of the inbound request (making it a list). Depending on the logic performed in the application server, the attacker could simply add an allowed IP address to the header and render the protection useless. A reverse proxy MUST therefore sanitize any inbound requests to ensure the authenticity and integrity of all header values relevant for the security of the application servers."
+    },
+    {
+      "file": "rfc9700.md",
+      "line_start": 1922,
+      "line_end": 1928,
+      "section": "§4.13 TLS Terminating Reverse Proxies（內鏈保護）",
+      "quote": "If an attacker were able to get access to the internal network between the proxy and application server, the attacker could also try to circumvent security controls in place. Therefore, it is essential to ensure the authenticity of the communicating entities. Furthermore, the communication link between the reverse proxy and application server MUST be protected against eavesdropping, injection, and replay of messages."
+    }
+  ],
+  "uncertainties": []
+}

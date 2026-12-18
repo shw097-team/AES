@@ -1,0 +1,49 @@
+{
+  "task_id": "S1-01",
+  "answer": "依 RFC 6749 §4.1.1：(1) 客戶端以 application/x-www-form-urlencoded 格式把參數加入授權端點 URI 的查詢元件。response_type 為 REQUIRED，其值 MUST 設為 \"code\"；client_id 為 REQUIRED，值為 §2.2 所定的客戶端識別碼。(2) redirect_uri 為 OPTIONAL，依 §3.1.2 規定；因此並非在所有授權請求中都要求出現。(3) scope 為 OPTIONAL，代表 §3.3 所述的存取請求範圍；並非 REQUIRED。(4) state 為 RECOMMENDED（不是 REQUIRED）：它是客戶端用以維持請求與回呼之間狀態的 opaque value，授權伺服器在將使用者代理重導回客戶端時加入此值；該參數 SHOULD 用於防止跨網站請求偽造（CSRF），如 §10.12 所述。原文對防止 CSRF 的強度是 SHOULD，而非 MUST。(5) 客戶端可用 HTTP 重導或透過使用者代理可用的其他方式，將資源所有者導向其建構的 URI。授權伺服器會驗證請求，以確保所有必要參數皆存在且有效；若請求有效，授權伺服器會驗證資源所有者並取得授權決定（可藉由詢問資源所有者或其他方式建立核准）。決定成立後，授權伺服器以 HTTP 重導回應，或透過使用者代理可用的其他方式，將使用者代理導向客戶端所提供的重導 URI。",
+  "citations": [
+    {
+      "file": "rfc6749.md",
+      "line_start": 1409,
+      "line_end": 1411,
+      "section": "4.1.1. Authorization Request",
+      "quote": "The client constructs the request URI by adding the following parameters to the query component of the authorization endpoint URI using the \"application/x-www-form-urlencoded\" format, per Appendix B:"
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1413,
+      "line_end": 1417,
+      "section": "4.1.1. Authorization Request",
+      "quote": "response_type REQUIRED. Value MUST be set to \"code\". client_id REQUIRED. The client identifier as described in Section 2.2."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1419,
+      "line_end": 1420,
+      "section": "4.1.1. Authorization Request",
+      "quote": "redirect_uri OPTIONAL. As described in Section 3.1.2."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1432,
+      "line_end": 1434,
+      "section": "4.1.1. Authorization Request",
+      "quote": "scope OPTIONAL. The scope of the access request as described by Section 3.3."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1436,
+      "line_end": 1441,
+      "section": "4.1.1. Authorization Request",
+      "quote": "state RECOMMENDED. An opaque value used by the client to maintain state between the request and callback. The authorization server includes this value when redirecting the user-agent back to the client. The parameter SHOULD be used for preventing cross-site request forgery as described in Section 10.12."
+    },
+    {
+      "file": "rfc6749.md",
+      "line_start": 1455,
+      "line_end": 1464,
+      "section": "4.1.1. Authorization Request",
+      "quote": "The authorization server validates the request to ensure that all required parameters are present and valid. If the request is valid, the authorization server authenticates the resource owner and obtains an authorization decision (by asking the resource owner or by establishing approval via other means). When a decision is established, the authorization server directs the user-agent to the provided client redirection URI using an HTTP redirection response, or by other means available to it via the user-agent."
+    }
+  ],
+  "uncertainties": []
+}

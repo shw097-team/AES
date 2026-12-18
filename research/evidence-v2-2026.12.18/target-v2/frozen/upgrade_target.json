@@ -1,0 +1,232 @@
+{
+  "schema_version": 1,
+  "kind": "CKRSResearchEvalUpgradeTarget",
+  "mission_id": "CKRS-RESEARCH-CAPABILITY-FORMAL-2026.12.17",
+  "created_at": "2026-12-18T04:47:46+00:00",
+  "baseline_digest": "56e1bddffd5b11c9c116cffd3befc583f618b1728c2710940ad26c0718b9b722",
+  "evidence_level": "FORMAL",
+  "claim_scope": "ITERATION_TARGET",
+  "task_suite": {
+    "id": "CKRS-RESEARCH-CAPABILITY-48-2026.12.17",
+    "task_count": 48,
+    "benchmarks": [
+      "CKRSResearchCapability48"
+    ],
+    "repeats": {
+      "formal": 2
+    },
+    "strata": [
+      "S1",
+      "S2",
+      "S3",
+      "S4"
+    ],
+    "description": "Frozen 48-task suite; v2 common 3-judge protocol; 3 arms; 2 repeats; dev split pre-registered separately."
+  },
+  "criteria": {
+    "min_tasks": 48,
+    "min_repeats": 2,
+    "required_strata": [
+      "S1",
+      "S2",
+      "S3",
+      "S4"
+    ],
+    "required_arms": [
+      "native",
+      "current",
+      "upgrade"
+    ],
+    "required_improvements": [
+      "breadth",
+      "depth",
+      "overall_coverage",
+      "usability"
+    ],
+    "min_gain": {
+      "breadth": 0.01,
+      "depth": 0.01,
+      "overall_coverage": 0.01,
+      "usability": 0.01
+    },
+    "max_cost_ratio": 3.0,
+    "min_traceability": 0.9,
+    "correctness_noninferiority_margin": -0.02,
+    "critical_errors_zero": true
+  },
+  "track_policy": {
+    "standard_efficiency": {
+      "enabled": true,
+      "default": true,
+      "max_cost_ratio": 1.0
+    },
+    "high_allowance": {
+      "enabled": true,
+      "requires_opt_in": true,
+      "soft_ratio": 2.0,
+      "target_ratio": 2.5,
+      "hard_ratio": 3.0,
+      "ratio_rule": "mean<=2.5 and p90<=3.0; max>3.0 only via pre-registered v2 outlier policy (<=2 traceable tasks, decision wrapper reports official verdict too)"
+    },
+    "cross_track_claim_forbidden": true
+  },
+  "baseline_metrics": {
+    "NATIVE-48": {
+      "correctness": 0.9499999999999998,
+      "traceability": 0.9604166666666666,
+      "breadth": 0.9520833333333333,
+      "depth": 0.9450231481481483,
+      "overall_coverage": 0.9484576091196318,
+      "usability": 0.9208333333333335
+    },
+    "CURRENT-022": {
+      "correctness": 0.9555555555555556,
+      "traceability": 0.9715277777777778,
+      "breadth": 0.9555555555555556,
+      "depth": 0.9506944444444446,
+      "overall_coverage": 0.9530830814050876,
+      "usability": 0.9312500000000002
+    }
+  },
+  "baseline_cost": {
+    "NATIVE-48": {
+      "tokens": 605297.125,
+      "tokens_ratio_to_native": 1.0,
+      "wall_seconds": 64.85752083333335,
+      "wall_seconds_ratio_to_native": 1.0
+    },
+    "CURRENT-022": {
+      "tokens": 622549.0416666666,
+      "wall_seconds": 81.27776041666667
+    }
+  },
+  "native": {
+    "arm_id": "NATIVE-48",
+    "role": "native",
+    "version": "Codex native file tools (fresh-context batch, 2026-12-17)",
+    "toolchain": [
+      "native-codex"
+    ],
+    "budget_mode": "standard",
+    "metrics": {
+      "correctness": 0.9499999999999998,
+      "traceability": 0.9604166666666666,
+      "breadth": 0.9520833333333333,
+      "depth": 0.9450231481481483,
+      "overall_coverage": 0.9484576091196318,
+      "usability": 0.9208333333333335
+    },
+    "cost": {
+      "tokens": 605297.125,
+      "tokens_ratio_to_native": 1.0,
+      "wall_seconds": 64.85752083333335,
+      "wall_seconds_ratio_to_native": 1.0
+    }
+  },
+  "current": {
+    "arm_id": "CURRENT-022",
+    "role": "current",
+    "version": "CKRS v0.2.2 + QMD 2.9.0",
+    "toolchain": [
+      "ckrs@4199fbfa08798239558e86c3fbb408e0edd76b64",
+      "qmd-2.9.0"
+    ],
+    "budget_mode": "standard",
+    "metrics": {
+      "correctness": 0.9555555555555556,
+      "traceability": 0.9715277777777778,
+      "breadth": 0.9555555555555556,
+      "depth": 0.9506944444444446,
+      "overall_coverage": 0.9530830814050876,
+      "usability": 0.9312500000000002
+    },
+    "cost": {
+      "tokens": 622549.0416666666,
+      "wall_seconds": 81.27776041666667
+    }
+  },
+  "reference": null,
+  "deficits": [
+    {
+      "metric": "breadth",
+      "native": 0.9520833333333333,
+      "current": 0.9555555555555556,
+      "gap_current_minus_native": 0.003472222222222321,
+      "deficit": false
+    },
+    {
+      "metric": "correctness",
+      "native": 0.9499999999999998,
+      "current": 0.9555555555555556,
+      "gap_current_minus_native": 0.005555555555555758,
+      "deficit": false
+    },
+    {
+      "metric": "depth",
+      "native": 0.9450231481481483,
+      "current": 0.9506944444444446,
+      "gap_current_minus_native": 0.005671296296296369,
+      "deficit": false
+    },
+    {
+      "metric": "overall_coverage",
+      "native": 0.9484576091196318,
+      "current": 0.9530830814050876,
+      "gap_current_minus_native": 0.004625472285455734,
+      "deficit": false
+    },
+    {
+      "metric": "traceability",
+      "native": 0.9604166666666666,
+      "current": 0.9715277777777778,
+      "gap_current_minus_native": 0.011111111111111183,
+      "deficit": false
+    },
+    {
+      "metric": "usability",
+      "native": 0.9208333333333335,
+      "current": 0.9312500000000002,
+      "gap_current_minus_native": 0.01041666666666674,
+      "deficit": false
+    }
+  ],
+  "required_matrix": {
+    "min_tasks": 48,
+    "min_repeats": 2,
+    "required_strata": [
+      "S1",
+      "S2",
+      "S3",
+      "S4"
+    ],
+    "required_arms": [
+      "native",
+      "current",
+      "upgrade"
+    ]
+  },
+  "baseline_sources": [
+    "SUITE",
+    "BASELINE-ARMS",
+    "EVAL-METHOD"
+  ],
+  "known_strengths": [
+    "Native/current baseline answers are high quality on 48-task suite; v2 re-judges them under a common 3-judge calibrated protocol.",
+    "All v2 answers are citation-validated before judging; host telemetry is traceable per task."
+  ],
+  "known_deficits": [
+    "Previous 2-judge panels had hit-rate spread 0.938-0.991; v2 uses 3-judge median/majority to reduce outlier influence.",
+    "Baseline answer generation was from the existing 12-task batch harness; v2 unifies judging and cost policy, not baseline regeneration."
+  ],
+  "limitations": [
+    "LLM judging remains stochastic; raw three-judge scores are retained for audit.",
+    "Dev split is a pre-registered subset of the same 48 tasks, used only for candidate convergence before the one formal run.",
+    "V2 cost outlier policy allows <=2 traceable >3x tasks only when mean<=2.5 and p90<=3.0; official compare output is still reported."
+  ],
+  "required_next_evidence": [
+    "Full typed 48-task/4-stratum candidate bundle before any production claim.",
+    "Host telemetry plus source snapshots and locators for material claims.",
+    "Independent fresh review; tool output is TEST_ENV_ONLY until accepted."
+  ],
+  "target_digest": "d39af11cbdb7b5950da8bcde6ad00fe8595de59898302075ea72fa1ade09d111"
+}

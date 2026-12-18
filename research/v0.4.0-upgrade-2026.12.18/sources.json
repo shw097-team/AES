@@ -1,0 +1,81 @@
+{
+  "mission_id": "CKRS-V040-UPGRADE",
+  "revision": "2026.12.18-ckrs-v040-1",
+  "base_ref": "none",
+  "target_ref": "refs/heads/feat/ckrs-v0.4.0-2026.12.18",
+  "acceptance_ref": "work/ckrs-v040-upgrade-2026.12.18/assurance/acceptance.json",
+  "scope_ref": "scope:ckrs-v040-upgrade",
+  "turns": [
+    {"id":"U01","role":"explicit","speaker":"Owner","text":"用簡單的研究 PROMPT，也能在全面能力表現上勝過 CODEX 的原生研究能力、表現。"},
+    {"id":"U02","role":"explicit","speaker":"Owner","text":"先用 CKRS + PA-ASES Blueprint Compiler + 工具鏈，研究並編制 CKRS 的 AMBP，再對 AMBP 自檢修補。"},
+    {"id":"U03","role":"explicit","speaker":"Owner","text":"再用 PA-ASES FDE Stack 落地 CKRS AMBP、實作、實跑、檢測、審查、研究、RCA、修補、回歸、驗收。"},
+    {"id":"U04","role":"explicit","speaker":"Owner","text":"先制定完整可用的 Exec Plan 與 Goal、完整任務清單並設原生 goal，2者不重複內容/約束/治理，且輕薄精簡最小。"},
+    {"id":"U05","role":"explicit","speaker":"Owner","text":"啟用原生多子代理並行協作與相關外掛工具鏈；以 JIT orchestration + HARNESS + LOOP + 動態 DAG 自主迭代直至完成。"},
+    {"id":"U06","role":"explicit","speaker":"Owner","text":"執行過程產物放在 CKRS 指定工作區；授權用本地 GitHub 憑證把內容、證據、產物與交付推上 REPO 供外部 AI 與工程團隊參照。"},
+    {"id":"I01","role":"inferred","speaker":"Assistant synthesis","text":"依前回合證據，將升級收斂為 v0.4.0 adaptive research：修 Windows 搜尋長路徑、QueryLedger 狀態/摘要、brief 模式與嚴格 budget、research exhaustive 交付契約；完整 P1 claim graph 等列後續，不冒稱已完成。"}
+  ],
+  "attachments": [],
+  "requirements": [
+    {"id":"REQ-01","text":"大型授權資料夾在 Windows 長路徑下可用精確搜尋，無 WinError 206，結果等價且保留來源定位。"},
+    {"id":"REQ-02","text":"QueryLedger 明確區分操作狀態、檢索模式與 scope 限制；支援 summary-first 與完整 findings artifact，兼顧 legacy 相容。"},
+    {"id":"REQ-03","text":"brief 支援 quick/standard/exhaustive 模式、deliverable manifest、嚴格 budget key 與 advisory/enforced 標示，不顯示誤導的 used=0 強制假象。"},
+    {"id":"REQ-04","text":"research skill 移除單獨 least-friction 錨定；簡單長篇研究 prompt 在 exhaustive 模式可得到必要證據包與 reverse audit，不只輸出薄報告。"},
+    {"id":"REQ-05","text":"保留 source-as-data、U1、file boundary、native subagent、單一 writer、citation、no-self-sign 與 v2 frozen evidence 邊界。"},
+    {"id":"REQ-06","text":"產品完整測試、針對長路徑/budget/mode/ledger 的回歸、真入口實跑與 fresh-context review 完成；失敗走 RCA/修補/回歸。"},
+    {"id":"REQ-07","text":"在不改 v0.3.0 tag/v2 evidence 下建立候選 v0.4.0 分支，完成隔離打包/安裝/讀回/LKG rollback 證據。"},
+    {"id":"REQ-08","text":"去敏、secret/path scan 後推送分支、commit 與證據至授權 repo，使用憑證但不入庫、不輸出 secrets。"}
+  ],
+  "non_goals": [
+    "不自造搜尋引擎、memory、dashboard、judge platform 或第二 canonical spec。",
+    "不修改 v0.3.0 tag/Release 或 research/evidence-v2-2026.12.18 凍結證據。",
+    "不自簽正式 release verdict；正式升格需 Owner。",
+    "不更動 License pending 決策。"
+  ],
+  "domain_terms": [
+    {"term":"ResearchMode","meaning":"quick/standard/exhaustive 三種由 brief 決定的研究深度與交付契約。"},
+    {"term":"DeliverableManifest","meaning":"由模式決定必須產出的研究檔/章節/證據/審計項目。"},
+    {"term":"BudgetProjection","meaning":"brief 的規劃預算顯示，不等於已強制的持久化 ledger。"},
+    {"term":"BudgetEnforcement","meaning":"ADVISORY 或 HOST_ENFORCED，讓使用者知道上限是否真的會被拒絕。"},
+    {"term":"OperationStatus","meaning":"SUCCESS/PARTIAL/ERROR，與檢索模式及 scope 限制分離。"},
+    {"term":"SummaryFirst","meaning":"預設回傳有界摘要/參照，完整 findings 寫至 artifact，避免 context 膨脹。"}
+  ],
+  "components": [
+    {"name":"knowledge-search module","role":"C02 搜尋、ledger 與長路徑批次。"},
+    {"name":"brief runtime","role":"把問題轉成模式、交付 manifest、budget projection 與完成條件。"},
+    {"name":"research skill","role":"以模式約束的研究程序與 exhaustive output contract。"},
+    {"name":"test suite","role":"原生 pytest 回歸與新增負向測試。"},
+    {"name":"PA-ASES FDE seam","role":"bundle import、checkpoint、assure、deliver；不改產品 runtime 依賴。"}
+  ],
+  "contracts": [
+    {"name":"SearchManifest","rule":"大型檔案清單以 manifest 或長度自適應批次傳給 ripgrep；無 argv 長度爆掉，保留原始 path 子字串與 Windows 安全規則。"},
+    {"name":"QueryLedgerV2","rule":"operation_status + retrieval_mode + scope_limitations 分離；legacy status 兼容；summary-first 有界，full findings 可外置。"},
+    {"name":"ResearchBriefV2","rule":"research_mode、deliverable_manifest、budget_projection、budget_enforcement 明確輸出；未知 budget key fail-closed。"},
+    {"name":"ResearchModePolicy","rule":"quick/standard/exhaustive 各有必要輸出與成本策略；exhaustive 不得省略證據帳本/覆蓋/reverse audit。"}
+  ],
+  "hosts": [
+    {"host":"Codex native host","role":"Native Goal/Plan/subagent 與 repo worktree","state":"VERIFIED"},
+    {"host":"CKRS venv/Python 3.11","role":"CLI/test runtime","state":"VERIFIED"},
+    {"host":"PA-ASES private CLI","role":"blueprint compile/import/assure/deliver seam","state":"VERIFIED"},
+    {"host":"GitHub authorized repo","role":"remote delivery branch","state":"UNVERIFIED_UNTIL_PUSH_READBACK"}
+  ],
+  "dag": [
+    {"task_id":"T01","depends_on":"","expected":"readonly lanes report compatibility/tests/risks","write_scope":"none"},
+    {"task_id":"T02","depends_on":"T01","expected":"long path search regression GREEN","write_scope":"knowledge-search module; test_c02"},
+    {"task_id":"T03","depends_on":"T01","expected":"QueryLedger v2 status + summary-first GREEN","write_scope":"knowledge-search module; test_c02"},
+    {"task_id":"T04","depends_on":"T01","expected":"brief modes + strict budget contract GREEN","write_scope":"brief.py; builtin.py; core.py; tests"},
+    {"task_id":"T05","depends_on":"T04","expected":"research skill mode contract + reverse audit required GREEN","write_scope":"skills/research/SKILL.md; tests"},
+    {"task_id":"T06","depends_on":"T02,T03,T04,T05","expected":"full tests + smoke + fresh review + RCA closure GREEN","write_scope":"allowed patch scope; evidence"},
+    {"task_id":"T07","depends_on":"T06","expected":"dist build/install/readback/rollback evidence","write_scope":"evidence/dist only"},
+    {"task_id":"T08","depends_on":"T07","expected":"sanitized commit pushed and remote readback","write_scope":"new branch; evidence"}
+  ],
+  "acceptance_cases": [
+    {"id":"A1","expected":"Windows long-path manifest search returns identical hits and no WinError 206"},
+    {"id":"A2","expected":"QueryLedger exposes separated status/mode/limitations and bounded summary-first output"},
+    {"id":"A3","expected":"Unknown budget keys fail closed; enforcement field is truthful"},
+    {"id":"A4","expected":"quick/standard/exhaustive brief contracts materialize and research skill enforces exhaustive bundle"},
+    {"id":"A5","expected":"Existing product test suite plus new regressions pass"},
+    {"id":"A6","expected":"Fresh-context review finds no unresolved P0/P1 and v2 frozen evidence/tag unchanged"},
+    {"id":"A7","expected":"Candidate dist self-test/install/readback/LKG rollback pass"},
+    {"id":"A8","expected":"Branch pushed to authorized repo; secret/path scan zero; remote commit readback matches"}
+  ]
+}

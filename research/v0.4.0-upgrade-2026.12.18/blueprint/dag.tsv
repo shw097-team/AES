@@ -1,0 +1,9 @@
+task_id	depends_on	write_scope	expected
+T01		none	readonly lanes report compatibility/tests/risks
+T02	T01	knowledge-search module; test_c02	long path search regression GREEN
+T03	T01	knowledge-search module; test_c02	QueryLedger v2 status + summary-first GREEN
+T04	T01	brief.py; builtin.py; core.py; tests	brief modes + strict budget contract GREEN
+T05	T04	skills/research/SKILL.md; tests	research skill mode contract + reverse audit required GREEN
+T06	T02,T03,T04,T05	allowed patch scope; evidence	full tests + smoke + fresh review + RCA closure GREEN
+T07	T06	evidence/dist only	dist build/install/readback/rollback evidence
+T08	T07	new branch; evidence	sanitized commit pushed and remote readback

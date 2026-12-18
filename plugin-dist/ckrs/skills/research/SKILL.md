@@ -61,12 +61,27 @@ call a second complete primary workflow when an admitted one is already active.
     a section-normative sweep for the actors and artifacts in the scenario:
     include relevant token-request duties, identifier/proof fields (for
     example `jti`, `ath`, `client_id` secrecy and binding), replay/one-time
-    rules, transport/endpoint-authentication duties, error-response duties,
-    and preconditions that appear in that section or its directly linked
+    rules, scope-minimisation/least-privilege duties,
+    transport/endpoint-authentication duties, error-response duties, and
+    preconditions that appear in that section or its directly linked
     subsection, even when the prompt does not repeat those words. Answer with
     precise locators; mark anything not stated in the corpus `UNSPECIFIED`.
     Keep the answer concise: use targeted `rg` plus small line slices rather
     than reading whole RFCs, and obey the research deadline/fallback rules.
+13. For standards/security engineering answers, close each material point at
+    depth: state (a) the exact normative strength plus preconditions and
+    exceptions, (b) why the obligation exists or the risk it prevents, (c) a
+    concrete control or design choice with its boundary and assumptions, and
+    (d) positive and negative tests, including the scenario's realistic
+    attack vectors and rejection cases. Label engineering inferences as
+    implementation inference and never turn a SHOULD/RECOMMENDED into a MUST.
+    When controls or tests are requested, cover the specific bypass classes
+    implied by the mechanism (for example open-redirect parameters and URL
+    parsing bypasses; header forgery and TLS-termination trust boundaries;
+    replay/jti caches; downgrade, wrong-signature, revoked or expired
+    credentials; concurrent or cross-replica races) rather than only generic
+    assertions. Keep the extra depth concise and within the question's
+    read/write budget.
 
 ## C05 orchestration entry
 

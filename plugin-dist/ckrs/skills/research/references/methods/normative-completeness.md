@@ -46,6 +46,21 @@ security requirements, API contracts or version differences.
    redirect/URI scheme restrictions, token-request duties and error responses.
    This deeper coverage is expected on the controlled high-allowance track, but
    must remain concise and cite readable original locators.
+10. **Depth closure for each material point.** Do not stop at naming the rule.
+    Pair each material point with its exact normative strength, its conditions
+    and exceptions, the risk or rationale it addresses, a concrete actionable
+    control, and positive and negative/rejection tests when the question asks
+    for engineering application. Cover the attack vectors specific to the
+    mechanism (for example open-redirect parameters and encoded/backslash/path
+    variants, spoofed forwarding or client-certificate headers, replay or jti
+    reuse, wrong signature, revocation/expiry, downgrade, or replica races)
+    and label engineering inferences as implementation inference. When
+    contrasting an older and a newer RFC, quote the older rule's full
+    preconditions as well as the newer rule's changed strength (for example,
+    the original ROPC premises that the client is highly trusted and other
+    grant types are unavailable versus RFC 9700's MUST NOT). Never pad depth
+    by inventing thresholds, error codes, algorithms or storage requirements
+    absent from the corpus.
 
 Machine helper:
 

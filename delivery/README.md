@@ -49,3 +49,22 @@ transcript/data and host rollout evidence, and binds all 63 case-record hashes
 64-case `exact-set-receipt.json`. Every case checks `harness_exit == 0`, the
 original-Oracle subject exit is present in raw `.exit.txt` files, and raw
 hashes match. The old v0.1.0 `fresh-review.md` is superseded history only.
+## r6 review-gate clarification (2026-12-17)
+
+- Owner remains the sole final authority. Fresh reviewer, exact-set and
+  live-scope receipts are evidence gates, never a second Owner or release grant.
+- Owner is not required to hand-sign or hand-create receipts. The execution
+  harness may orchestrate a host-native `fresh_subagent` in a new context and
+  assemble a wrapper from that reviewer's actual artifacts via
+  `delivery/fresh_review_receipt.py`; the Maker must not author reviewer
+  verdicts/transcripts/review-data or fabricate host rollouts.
+- The 64-case exact-set receipt is generated locally by
+  `delivery/ckrs_exact_set.py` during verification; it is not an Owner
+  prerequisite.
+- Live-scope receipts (`CKRS_NATIVE_*`, live KB, QMD, parser, benchmark, etc.)
+  are capability-scoped and apply only to claims for those capabilities or
+  G05–G08, not as blanket prerequisites for the base C10 exact set.
+- C01–C09 construction readiness is separated from C10 independent
+  verification: missing `CKRS_REVIEW_RECEIPT` yields structured
+  `C10_HOLD_REVIEW_RECEIPT_MISSING`, not a false claim that construction
+  itself was never ready.

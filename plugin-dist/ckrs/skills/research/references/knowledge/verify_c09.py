@@ -58,8 +58,11 @@ def main():
     b = json.loads(p.stdout) if p.returncode == 0 else {}
     r = b.get("result") or {}
     ok("coexist_clean",
-       p.returncode == 0 and r.get("status") == "COEXIST_OK"
-       and r.get("active_primary_workflows") == 1
+       p.returncode == 0
+       and r.get("status") == "FIXTURE_CONCORDANCE_ONLY_NOT_HOST_VERIFIED"
+       and r.get("host_session_verified") is False
+       and r.get("fixture_standalone_smoke_ok") is True
+       and r.get("active_primary_workflows") == 0
        and r.get("plugin_files_unchanged") is True,
        f"status={r.get('status')}")
 

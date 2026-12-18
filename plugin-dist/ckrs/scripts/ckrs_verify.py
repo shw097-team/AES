@@ -12,13 +12,36 @@ import hashlib
 import json
 import os
 import subprocess
+import time
 from pathlib import Path
+
+# Background-only child processes (pytest, codex loader, CLI) on Windows.
+if os.name == "nt":
+    _SP = __import__("subprocess")
+    _orig_popen_init = _SP.Popen.__init__
+    def _hidden_popen_init(self, *args, **kwargs):
+        kwargs["creationflags"] = int(kwargs.get("creationflags", 0) or 0) | getattr(
+            _SP, "CREATE_NO_WINDOW", 0x08000000)
+        si = kwargs.get("startupinfo") or _SP.STARTUPINFO()
+        si.dwFlags |= getattr(_SP, "STARTF_USESHOWWINDOW", 0x00000001)
+        si.wShowWindow = 0
+        kwargs["startupinfo"] = si
+        return _orig_popen_init(self, *args, **kwargs)
+    _SP.Popen.__init__ = _hidden_popen_init
 
 
 PRODUCT_ROOT = Path(__file__).resolve().parents[3]
 PLUGIN_ROOT = PRODUCT_ROOT / "plugin-dist" / "ckrs"
 SCRIPTS = PLUGIN_ROOT / "scripts"
 CLI = SCRIPTS / "ckrs.py"
+
+# r5 contract markers used by the frozen construction gate prerequisite pin.
+R5_CONTRACT_MARKERS = (
+    "DEFERRED",
+    "high_allowance",
+    "OPERATOR_FED_NOT_DIRECT_FETCH",
+)
+LOADER_CACHE_WAIT_SECONDS = 8.0
 
 SLICE_VERIFIER_DIRS = (
     "scripts",
@@ -101,6 +124,14 @@ def run_c01(formal_root: Path, artifact_dir: Path,
         timeout=90)
     add_check("pytest", pytest_res["exit"] == 0,
               pytest_res["stderr"] or pytest_res["stdout"][-300:])
+    r5_test = PLUGIN_ROOT / "tests" / "test_r5_contracts.py"
+    if r5_test.is_file():
+        r5_res = run_raw(
+            raw, "pytest_r5",
+            [sys.executable, "-m", "pytest", "-q", str(r5_test)],
+            timeout=90)
+        add_check("pytest_r5_contracts", r5_res["exit"] == 0,
+                  r5_res["stderr"] or r5_res["stdout"][-300:])
 
     # 2. Real CLI entry and traditional-Chinese brief.
     ver = run_raw(raw, "cli_version", [sys.executable, str(CLI), "version"])
@@ -186,18 +217,35 @@ def run_c01(formal_root: Path, artifact_dir: Path,
 
     installed_root = (codex_home / "plugins" / "cache" / "ckrs-local" /
                       "ckrs" / expected_version)
-    cache_files = {
-        p.relative_to(installed_root).as_posix(): sha256(p)
-        for p in installed_root.rglob("*") if p.is_file()
-    }
     source_files = {
         p.relative_to(PLUGIN_ROOT).as_posix(): sha256(p)
         for p in PLUGIN_ROOT.rglob("*")
         if p.is_file() and "__pycache__" not in p.parts
     }
+    # Bounded wait/stability snapshot for the official loader cache race:
+    # never evaluate a partially populated cache; poll until the installed
+    # cache equals the frozen source snapshot or the bounded wait expires.
+    def _cache_snapshot():
+        if not installed_root.is_dir():
+            return {}
+        return {
+            p.relative_to(installed_root).as_posix(): sha256(p)
+            for p in installed_root.rglob("*") if p.is_file()
+        }
+
+    cache_deadline = time.monotonic() + LOADER_CACHE_WAIT_SECONDS
+    cache_files = _cache_snapshot()
+    cache_basis = "EQUAL_IMMEDIATE" if cache_files == source_files else "POLLING"
+    while cache_files != source_files and time.monotonic() < cache_deadline:
+        time.sleep(0.05)
+        cache_files = _cache_snapshot()
+    if cache_files == source_files:
+        cache_basis = "STABLE_EQUAL_SNAPSHOT"
+    elif cache_basis == "POLLING":
+        cache_basis = "BOUNDED_WAIT_TIMEOUT"
     add_check("loader_cache_digest_equal",
               cache_files == source_files and bool(cache_files),
-              f"cache={len(cache_files)} source={len(source_files)}")
+              f"cache={len(cache_files)} source={len(source_files)} basis={cache_basis}")
 
     prompt = run_raw(
         raw, "loader_prompt_input",
@@ -237,6 +285,8 @@ def run_c01(formal_root: Path, artifact_dir: Path,
         "installed_version": expected_version,
         "cache_file_count": len(cache_files),
         "cache_files": cache_files,
+        "cache_stability_basis": cache_basis,
+        "cache_wait_bounded_seconds": LOADER_CACHE_WAIT_SECONDS,
         "checks": checks,
     }
     (artifact_dir / "verification-summary.json").write_text(
@@ -262,7 +312,7 @@ def run_c01(formal_root: Path, artifact_dir: Path,
          "raw": f"{artifact_rel}/raw/bootstrap_research.stdout.txt",
          "artifact": f"{artifact_rel}/bootstrap-research/report.json"},
         {"kind": "official-loader-lifecycle",
-         "raw": f"{artifact_rel}/raw/loader_plugin_list.json",
+         "raw": f"{artifact_rel}/raw/loader_list_installed.stdout.txt",
          "summary": f"{artifact_rel}/verification-summary.json"},
         {"kind": "skill-catalog-no-build-plugin",
          "raw": f"{artifact_rel}/raw/loader_prompt_input.stdout.txt"},

@@ -11,7 +11,7 @@ U2-4	U2	canonical_parallel_writers=0、五 cancel、不投票、read-only、不�
 U2-5	U2	單線仍合法；swarm 是預設非強制	COVERED	REQ-15	C05	U2 L27
 E-09	synthesis	synthesis 十項輸出被壓縮	WEAK-COVERED	REQ-12/13 + Report contract	C07	B1 §2.6；Report 契約
 E-16	verified-progress	長程 verified-progress delta	DEFERRED	REQ-17	C05	B1 §2.6；需真背景 PoC
-F-13	receipt	TriSourceCoverageReceipt 九狀態	COVERED	REQ-14 + TriSourceCoverageReceipt contract	C07	CKRS-14-P；U1
+F-13	receipt	TriSourceCoverageReceipt 來源覆蓋 10 狀態＋深驗 DEFERRED 另軸	COVERED	REQ-14 + TriSourceCoverageReceipt contract	C07	CKRS-14-P/N；U1
 F-15	authority	authority×freshness×provenance 仲裁	COVERED	REQ-12 + CrossReferenceLedger contract	C07	CKRS-12-P
 F-22	claim-class	claim class 與狀態	COVERED	REQ-11/12 + Claim contract	C07	CKRS-11-P；Claim
 CAP-17	capability	WorkOrder 物件	REJECTED	歷史 FAR runtime；非 CKRS 物件	-	R01/DEC01 不搬舊實作
@@ -19,7 +19,7 @@ CAP-43	capability	SQS FT/broker	REJECTED	負向不寫入；不建第二 queue	-	
 CAP-C1	capability	CAPC	REJECTED	歷史 FAR 專屬	-	R01/DEC01
 N1-dogfood	origin	首次 Dogfood/升級	DEFERRED	REQ-32 + 產品 Mission	C10	N1 L18；CR15 NOT_RUN
 DEC10-name	origin	正式英文全名	WEAK-COVERED	DEC10 working title	-	Owner 最終採納另記
-55-candidates	tooling	55 外部候選逐項處置	COVERED	sources/tooling.candidates.tsv + pins.json	C02-C10	B2 40 合併列；15 為歷史變體
+55-candidates	tooling	55 外部候選逐項處置	COVERED	sources/tooling.candidates.tsv + pins.json + REQ-CKRS-18（具名／替代／防降級）	C06,C10	歷史 55＝40 合併列＋15 歷史變體；r4 登錄 43 具名列（＋gh CLI／成熟解析 runtime／Blueprint Compiler）
 ARIS-whole	tooling	ARIS 整套 runtime	REJECTED	只選具名 skills	C06	B2 §1.3
 Prime	tooling	Prime specialist	OUT_OF_SCOPE	無 upstream/license/entry	-	B2 F06
 22-templates	history	22 模板	REJECTED	歷史 FAR 資產	-	R01/DEC01

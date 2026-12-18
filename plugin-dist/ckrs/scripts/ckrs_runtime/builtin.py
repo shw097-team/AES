@@ -96,7 +96,42 @@ def cmd_capabilities(args: list[str], ctx: dict) -> dict:
             ".cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe"
         mature_py = str(cand) if cand.is_file() else None
     qmd_bin = os.environ.get("CKRS_QMD_BIN")
-    qmd_available = bool(qmd_bin and Path(qmd_bin).is_file())
+    qmd_node = os.environ.get("CKRS_QMD_NODE")
+    if not qmd_bin:
+        qmd_available = False
+        qmd_basis = "CKRS_QMD_BIN not set; BM25/char-vector remains lexical fallback only"
+    elif not Path(qmd_bin).is_file():
+        qmd_available = False
+        qmd_basis = (
+            f"CKRS_QMD_BIN is not a file ({qmd_bin}); "
+            "run qmd-doctor; BM25/char-vector remains fallback only"
+        )
+    else:
+        qmd_path = Path(qmd_bin).resolve()
+        requires_node = (os.name == "nt"
+                         and qmd_path.suffix.lower() not in (".cmd", ".bat"))
+        node_present = (not requires_node) or bool(
+            qmd_node and Path(qmd_node).is_file())
+        version = None
+        package = qmd_path.parent.parent / "package.json"
+        if package.is_file():
+            try:
+                version = read_json(package).get("version")
+            except Exception:  # noqa: BLE001
+                version = None
+        if requires_node and not node_present:
+            qmd_available = False
+            qmd_basis = (
+                "CKRS_QMD_NODE executable is required for a non-.cmd/.bat "
+                "QMD launcher; run qmd-doctor; fallback remains lexical only"
+            )
+        else:
+            qmd_available = True
+            qmd_basis = (
+                f"QMD {version or 'version-unverified'} wiring via "
+                "CKRS_QMD_BIN/CKRS_QMD_NODE; run qmd-doctor for node/version/"
+                "model-cache probe; BM25/char-vector remains named fallback"
+            )
     capabilities = [
         {"capability": "authorized_local_search", "status": "AVAILABLE",
          "basis": "rg exact search with path/reparse/scope checks; lexical fallback is not semantic"},
@@ -106,8 +141,7 @@ def cmd_capabilities(args: list[str], ctx: dict) -> dict:
                    if mature_py else "mature runtime not configured; basic parser is LIMITED fallback")},
         {"capability": "hybrid_semantic_qmd",
          "status": "AVAILABLE_CONFIGURED" if qmd_available else "BLOCKED_CONFIGURATION_MISSING",
-         "basis": ("QMD v2.9.0 wiring via CKRS_QMD_BIN/CKRS_QMD_NODE; BM25/char-vector remains named fallback"
-                   if qmd_available else "QMD not configured; BM25/char-vector remains lexical fallback only")},
+         "basis": qmd_basis},
         {"capability": "kb_fixture_contract", "status": "CONTRACT_TEST_ONLY",
          "basis": "local HTTP fixture ACL trusts caller-supplied account header; not real auth"},
         {"capability": "kb_production_connectors", "status": "WIRING_AVAILABLE_ENDPOINT_REQUIRED",
@@ -319,6 +353,13 @@ def cmd_budget(args: list[str], ctx: dict) -> dict:
     parser.add_argument("--charge")
     parser.add_argument("--amount", type=float, default=1.0)
     parser.add_argument("--reason", default="")
+    parser.add_argument("--approve-extension")
+    parser.add_argument("--approved-by", default="")
+    parser.add_argument("--scope-ref", default="")
+    parser.add_argument("--ttl", default="")
+    parser.add_argument("--approval-provenance", default="")
+    parser.add_argument("--approval-ref", default="")
+    parser.add_argument("--approval-file", type=Path)
     ns = parser.parse_args(args)
     ledger = BudgetLedger(ns.file)
     if ns.limits_json is not None:
@@ -329,8 +370,15 @@ def cmd_budget(args: list[str], ctx: dict) -> dict:
         ledger.configure(limits)
     else:
         ledger.ensure()
+    if ns.approve_extension:
+        ledger.approve_extension(ns.approve_extension, ns.approved_by,
+                                 ns.scope_ref, ns.ttl,
+                                 approval_provenance=ns.approval_provenance,
+                                 approval_ref=ns.approval_ref,
+                                 approval_file=ns.approval_file)
     if ns.charge:
-        ledger.charge(ns.charge, ns.amount, ns.reason)
+        ledger.charge(ns.charge, ns.amount, ns.reason,
+                      scope_ref=ns.scope_ref)
     return {"ok": True, "ledger": ledger.readback()}
 
 

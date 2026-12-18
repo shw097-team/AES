@@ -18,6 +18,7 @@ from ckrs_runtime.core import (
     CliError, PLUGIN_ROOT, SCHEMA_VERSION, canonical_bytes, read_file_checked,
     read_json, resolve_product_root, sha256_bytes, utc_now, write_json_atomic,
 )
+from ckrs_runtime import r5_contracts as r5
 
 
 PRODUCT_ROOT = resolve_product_root()
@@ -1852,6 +1853,79 @@ def cmd_authority_check(args: list[str], ctx: dict) -> dict:
     }
 
 
+def _embedded_raw_root(input_path: Path, value) -> Path | None:
+    """Allow only a relative embedded raw_root confined under the input dir."""
+    if not isinstance(value, str) or not value.strip():
+        return None
+    rel = Path(value.strip())
+    if rel.is_absolute() or rel.drive or ".." in rel.parts:
+        return None
+    try:
+        base = input_path.resolve().parent
+        candidate = (base / rel).resolve(strict=False)
+        candidate.relative_to(base)
+        return candidate
+    except (OSError, ValueError):
+        return None
+
+
+def cmd_evidence_r5_verify(args: list[str], ctx: dict) -> dict:
+    """r5 four-axis evidence verification with four-way source isolation."""
+    del ctx
+    p = JsonParser(prog="ckrs evidence-r5-verify", add_help=False)
+    p.add_argument("--input", type=Path, required=True)
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--raw-root", type=Path)
+    ns = p.parse_args(args)
+    case = _load_json(ns.input)
+    raw_root = ns.raw_root
+    if raw_root is None:
+        raw_root = _embedded_raw_root(ns.input, case.get("raw_root"))
+    result = r5.verify_evidence_case(case, raw_root=raw_root)
+    ns.out.mkdir(parents=True, exist_ok=True)
+    write_json_atomic(ns.out / "r5-evidence-result.json", result)
+    return {"ok": True, "result": result}
+
+
+def cmd_research_eval_check(args: list[str], ctx: dict) -> dict:
+    """r5 fresh baseline -> target -> three-arm research evaluation contract."""
+    del ctx
+    p = JsonParser(prog="ckrs research-eval-check", add_help=False)
+    p.add_argument("--input", type=Path, required=True)
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--raw-root", type=Path)
+    ns = p.parse_args(args)
+    case = _load_json(ns.input)
+    raw_root = ns.raw_root
+    if raw_root is None:
+        raw_root = _embedded_raw_root(ns.input, case.get("raw_root"))
+    result = r5.validate_research_evaluation(case, raw_root=raw_root)
+    ns.out.mkdir(parents=True, exist_ok=True)
+    write_json_atomic(ns.out / "research-eval-result.json", result)
+    return {"ok": True, "result": result}
+
+
+def cmd_budget_track_check(args: list[str], ctx: dict) -> dict:
+    """r5 standard/high_allowance cost track validation."""
+    del ctx
+    p = JsonParser(prog="ckrs budget-track-check", add_help=False)
+    p.add_argument("--input", type=Path, required=True)
+    p.add_argument("--out", type=Path, required=True)
+    ns = p.parse_args(args)
+    case = _load_json(ns.input)
+    policy = case.get("policy")
+    if not isinstance(policy, dict):
+        policy = {}
+    result = r5.evaluate_budget_track(
+        case.get("usage") or {}, mode=case.get("mode") or "standard",
+        opt_in=bool(case.get("opt_in")), policy=policy,
+        scope_ref=str(case.get("scope_ref")
+                      or policy.get("scope_ref") or "").strip())
+    ns.out.mkdir(parents=True, exist_ok=True)
+    write_json_atomic(ns.out / "budget-track-result.json", result)
+    return {"ok": True, "result": result}
+
+
 def register(api) -> None:
     api.command("evidence-verify", cmd_evidence_verify,
                 "核證 claims、雙獨立支持、反證、Coverage 與 ledgers")
@@ -1868,3 +1942,9 @@ def register(api) -> None:
                 "固定資源/oracle 的 3 類代表性研究評估")
     api.command("authority-check", cmd_authority_check,
                 "拒自簽/借 PA-ASES/缺 exact-set/skip/tamper/foreign 正式宣稱")
+    api.command("evidence-r5-verify", cmd_evidence_r5_verify,
+                "r5 四軸證據、operator-fed 隔離、來源品質、organizations 去重與 formal digest")
+    api.command("research-eval-check", cmd_research_eval_check,
+                "r5 fresh baseline/target/三臂矩陣、成本軌與 UPGRADE_EFFECTIVE 契約")
+    api.command("budget-track-check", cmd_budget_track_check,
+                "r5 standard ≤1.0x 與 opt-in high_allowance 2x/2.5x/3x 成本軌")

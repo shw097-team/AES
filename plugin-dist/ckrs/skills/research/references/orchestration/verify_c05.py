@@ -58,17 +58,36 @@ def main():
     ok("rlm_corpus", p.returncode == 0 and corpus.is_file(),
        f"records={len(corpus.read_text(encoding='utf-8').splitlines()) if corpus.is_file() else 0}")
     oracle = json.loads((FIX / "rlm" / "oracle.json").read_text(encoding="utf-8"))
+    # r5: deterministic recursive retrieval is an honest helper only; it must
+    # not claim qualified RLM.  The RLM command must fail closed without a
+    # receipt-bound native provider.
     p = run(raw, "rlm_recursive", [
-        sys.executable, str(CLI), "rlm", "--corpus", str(corpus),
-        "--query", oracle["query"], "--out", str(art / "rlm-out"),
-        "--token-cap", "100000", "--max-depth", "6", "--leaf-size", "16"])
+        sys.executable, str(CLI), "recursive-retrieval",
+        "--corpus", str(corpus), "--query", oracle["query"],
+        "--out", str(art / "rlm-out"), "--token-cap", "100000",
+        "--max-depth", "6", "--leaf-size", "16"])
     body = json.loads(p.stdout) if p.returncode == 0 else {}
     ok("rlm_oracle_trace",
-       p.returncode == 0 and body.get("answer") == oracle["expected_answer"]
+       p.returncode == 0
+       and body.get("kind") == "RecursiveRetrievalHelperResult"
+       and body.get("status") == "HIT"
+       and body.get("answer") is None
+       and body.get("qualified") is False
+       and body.get("rlm_qualified") is False
+       and body.get("model_calls") == 0
        and body.get("trace_is_recursive") is True
-       and body.get("max_depth_reached", 0) >= 2
+       and body.get("max_depth_reached", 0) >= oracle.get("require_depth_at_least", 2)
        and body.get("sandbox", {}).get("os_command_allowed") is False,
-       f"answer={body.get('answer')} depth={body.get('max_depth_reached')}")
+       f"qualified={body.get('qualified')} depth={body.get('max_depth_reached')}")
+    p2 = run(raw, "rlm_fail_closed", [
+        sys.executable, str(CLI), "rlm", "--corpus", str(corpus),
+        "--query", oracle["query"], "--out", str(art / "rlm-out-fail")])
+    body2 = json.loads(p2.stdout) if p2.stdout else {}
+    ok("rlm_fail_closed_without_receipt",
+       p2.returncode != 0
+       and (body2.get("error") or {}).get("code") == "RLM_PROVIDER_NOT_INSTALLED"
+       and body2.get("rlm_qualified") is False,
+       f"exit={p2.returncode} code={(body2.get('error') or {}).get('code')}")
 
     # separate fanout raw evidence
     budget = art / "fanout-budget.json"

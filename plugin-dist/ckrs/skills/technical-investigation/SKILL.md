@@ -43,3 +43,10 @@ the same repro command in isolated copies with hypothesis mutations, confirms a
 root cause only when exactly one discriminating experiment fixes the failure, and
 otherwise returns `UNVERIFIED`. The original project is hash-checked and remains
 unchanged; the engineering owner applies any formal fix and reruns the oracle.
+
+For r5 evidence handoff, declare each source's `acquisition_class` and
+unverified `source_quality`; operator-fed platform text stays
+`OPERATOR_FED_NOT_DIRECT_FETCH` and cannot support a `VERIFIED` claim. Use
+`evidence-r5-verify` to emit claim dispositions (`VERIFIED`, `INSUFFICIENT`,
+`CONFLICTED`, `UNVERIFIED`, `DEFERRED`) and the canonical formal digest before
+reporting a fix or regression result.

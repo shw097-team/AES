@@ -41,6 +41,73 @@ call a second complete primary workflow when an admitted one is already active.
 9. When auditing citations, experiments or numeric claims, the read-only
    checklist in `references/methods/aris-selected-methods.md` may be used; it is
    adapted method text only (ARIS runtime/MCP/hooks are not installed).
+10. For standards/RFC/contract questions, always apply
+    `references/methods/normative-completeness.md`: split by actor/client type,
+    preserve MUST/SHOULD/MAY strength, and include every conditional `MAY`
+    alternative and exception. In particular, for confidential OpenID Connect
+    clients do not omit the conditional `MAY` alternative using the OpenID
+    Connect nonce and ID Token Claim with additional precautions while keeping
+    PKCE `RECOMMENDED` (not `MUST`) for confidential clients and `MUST` for
+    public clients.
+11. Before finalizing any standards/security answer, run a literal
+    question-clause closure pass: enumerate every sub-question, requested
+    comparison, false-premise correction, actor, token/response type, explicit
+    RFC section and cross-reference in the prompt; give each a substantive
+    answer with a supporting locator or an explicit `UNSPECIFIED`/uncertainty.
+    When a prompt contrasts a newer RFC with an earlier RFC (for example RFC
+    9700 with RFC 6749), include both the newer normative rule and the earlier
+    RFC's stated preconditions/context; do not answer only one side.
+12. For every RFC section named or directly implicated by the question, run
+    a section-normative sweep for the actors and artifacts in the scenario:
+    include relevant token-request duties, identifier/proof fields (for
+    example `jti`, `ath`, `client_id` secrecy and binding), replay/one-time
+    rules, scope-minimisation/least-privilege duties,
+    transport/endpoint-authentication duties, error-response duties, and
+    preconditions that appear in that section or its directly linked
+    subsection, even when the prompt does not repeat those words. Answer with
+    precise locators; mark anything not stated in the corpus `UNSPECIFIED`.
+    Where the scenario implicates them, include token-endpoint error status
+    and challenge duties (for example `invalid_client`, HTTP 401 and a
+    matching `WWW-Authenticate` scheme), PKCE server-side challenge/code
+    association and `invalid_grant` on mismatch, refresh-token
+    unforgeability, open-redirector bans, TLS server authentication at both
+    authorization and token endpoints, `client_id` transmission/non-secrecy,
+    legacy-grant risk and preconditions (for example ROPC), input
+    sanitisation duties, resource-server token validation and token-type
+    metadata duties. Also check client-authentication and credential-issuance
+    boundaries (public/confidential/native/browser clients), access-token and
+    credential confidentiality in transit and storage, scope minimisation and
+    resource/action restriction, and refresh-token binding and unforgeability
+    where the scenario touches them.
+    Keep the answer concise: use targeted `rg` plus small line slices rather
+    than reading whole RFCs, and obey the research deadline/fallback rules.
+13. For standards/security engineering answers, close each material point at
+    depth: state (a) the exact normative strength plus preconditions and
+    exceptions, (b) why the obligation exists or the risk it prevents, (c) a
+    concrete control or design choice with its boundary and assumptions, and
+    (d) positive and negative tests, including the scenario's realistic
+    attack vectors and rejection cases. Label engineering inferences as
+    implementation inference and never turn a SHOULD/RECOMMENDED into a MUST.
+    Before labelling a control as implementation inference, check whether the
+    cited RFC section itself states a MUST/SHOULD for it (for example input
+    sanitisation, resource-server token validation or TLS server
+    authentication); if so, cite that clause and state its normative strength
+    instead of downgrading it to inference.
+    When controls or tests are requested, cover the specific bypass classes
+    implied by the mechanism (for example open-redirect parameters and URL
+    parsing bypasses; header forgery and TLS-termination trust boundaries;
+    replay/jti caches; downgrade, wrong-signature, revoked or expired
+    credentials; concurrent or cross-replica races) rather than only generic
+    assertions. Keep the extra depth concise and within the question's
+    read/write budget.
+14. Bind citations mechanically, not from memory: for each structured citation,
+    take `line_start`/`line_end` from the actual source snapshot and populate
+    `quote` from that exact line range (whitespace-normalized) or a contiguous
+    slice within it. Do not hand-retype, paraphrase, or stitch text across
+    page headers/footers; if a claim spans a page break, widen the range to
+    include the verbatim page text or split it into separate citations.
+    Validate JSON and quote bounds before the single write of each answer so
+    no post-write rewrite is needed.
 
 ## C05 orchestration entry
 
@@ -131,3 +198,33 @@ tools, report `HOST_UNVERIFIED` / `HOLD`; do not fabricate a receipt.
    the remaining budget. `research-start` / `research-cancel` remain explicitly
    labelled `native_background=false` local fallbacks and cannot satisfy a
    Native background positive.
+
+## r5 evidence, intake and evaluation entries
+
+- `python <plugin-root>/scripts/ckrs.py operator-fed-intake --input <json>
+  --out <dir>` records platform/operator-fed text only as
+  `OPERATOR_FED_NOT_DIRECT_FETCH`; it is never counted as an independent source
+  or `VERIFIED` support and never upgraded to `DIRECT_U1_GET`.
+- `python <plugin-root>/scripts/ckrs.py evidence-r5-verify --input <json>
+  --out <dir>` applies the four-axis disposition: untriggered deep checks are
+  `DEFERRED` (not PASS); triggered material claims need two distinct upstream
+  organizations with valid direct receipts, a valid material source-quality
+  declaration (`CURRENT_PRIMARY` or `INDEPENDENT_MEASUREMENT`), and no
+  unresolved contrary evidence. It emits evidence-class counts, source-quality
+  summary, host telemetry provenance, anchor state and a canonical
+  `formal_digest` covering claim dispositions; relabeling invalidates the old
+  digest. Local hash-chains without an external anchor remain `UNANCHORED`.
+- `python <plugin-root>/scripts/ckrs.py research-eval-check --input <json>
+  --out <dir>` checks the fresh pre-upgrade baseline -> frozen target/deficits
+  -> three-arm matrix contract. A formal `UPGRADE_EFFECTIVE` requires at least
+  48 tasks, S1–S4 strata, two repeats per task×arm, complete cells, raw
+  relative-path SHA-256 provenance, host telemetry (not self-report), positive
+  cost fields, measurable required improvements mapped to evaluator fields,
+  quality non-degradation, zero critical errors and a passing selected cost
+  track. Fixture/`TEST_ENV_ONLY`/small samples remain an iteration baseline,
+  never `UPGRADE_EFFECTIVE`.
+- `budget-track-check` validates standard ≤1.0x by default, or pre-execution
+  opt-in `high_allowance` (2x soft / 2.5x target / 3x hard; any mean/p90/max
+  >2x needs `extension_authorization`, >3x is rejected, cross-track claims are
+  forbidden). The default budget ledger starts available as an adaptive soft
+  budget, never pre-exhausted zero quotas.

@@ -60,11 +60,11 @@
     {
       "role": "hybrid-local",
       "name": "qmd",
-      "version": "v2.9.0; upstream commit aa247d0ee2e5dc3b83e1270714c0f06ca94e2514; local MISSING",
+      "version": "v2.9.0; upstream commit aa247d0ee2e5dc3b83e1270714c0f06ca94e2514",
       "license": "MIT (upstream)",
-      "wiring": "ckrs qmd-init/qmd-index/qmd-update/qmd-search via CKRS_QMD_BIN + CKRS_QMD_NODE isolated config/cache; scoped collection enforced",
+      "wiring": "ckrs qmd-doctor/qmd-init/qmd-sectionize/qmd-index/qmd-update/qmd-search via CKRS_QMD_BIN + CKRS_QMD_NODE isolated config/cache; section manifest maps canonical source locator; scoped collection enforced",
       "fallback": "Exact/local lexical modes with honest LIMITED coverage; never relabel fallback as QMD hybrid",
-      "state": "ISOLATED POC WIRED v2.9.0; receipt required; not globally installed"
+      "state": "WIRED v2.9.0 with section provenance and read-only doctor; runtime requires configured binary/node/models; receipt required"
     },
     {
       "role": "document-parser",
@@ -114,7 +114,7 @@
     {
       "role": "background-runner",
       "name": "ckrs-local-background-runner",
-      "version": "0.2.1 bundled",
+      "version": "0.2.2 bundled",
       "license": "PSF-2.0 inherited runtime",
       "wiring": "research-start --plan executes read-only worker per task and verifies stdout/stderr digests",
       "fallback": "no sleep/completed marker; requires verified worker raw and exit 0",

@@ -2,6 +2,10 @@
   "schema_version": 1,
   "allowed_roots": [
     "www.rfc-editor.org",
+    "datatracker.ietf.org",
+    "openid.net",
+    "www.nist.gov",
+    "owasp.org",
     "developers.openai.com",
     "docs.python.org"
   ],
@@ -13,5 +17,40 @@
   "max_redirects": 3,
   "allow_http": false,
   "allow_private_ips": false,
-  "transport": "pinned-public-ip-get-only"
+  "transport": "pinned-public-ip-get-only",
+  "tier1_allowlist_registry": {
+    "authority": "Owner/CR05",
+    "revision": "r5",
+    "domains": [
+      "www.rfc-editor.org",
+      "datatracker.ietf.org",
+      "openid.net",
+      "www.nist.gov",
+      "owasp.org",
+      "developers.openai.com",
+      "docs.python.org"
+    ],
+    "jit_may_promote_tier1": false
+  },
+  "tier2_jit_approval": {
+    "required_fields": [
+      "approval_provenance",
+      "approval_actor",
+      "delegation_ref",
+      "scope_ref",
+      "ttl"
+    ],
+    "operator_self_approval_allowed": false,
+    "user_confirmed_false_valid": false
+  },
+  "operator_fed_intake": {
+    "acquisition_class": "OPERATOR_FED_NOT_DIRECT_FETCH",
+    "transport_state": "NOT_APPLIED_OPERATOR_FED",
+    "capture_hash_basis": "PLATFORM_EXTRACTED_TEXT",
+    "origin_verified": false,
+    "direct_transport_receipt": "ABSENT",
+    "may_upgrade_to_direct": false,
+    "counts_as_independent": false,
+    "supplementary_only": true
+  }
 }

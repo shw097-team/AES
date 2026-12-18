@@ -62,7 +62,7 @@ sources.json + OpenSpec + cases + dag
   -> subject manifest (SHA-256) = bundle target_ref = approval subject
   -> pa_ases compile -> bundle -> bundle-info -> candidate import
   -> verify_ambp.py (digest + semantics + negative tests)
-  -> formal import (approval + snapshot) -> construction-gate READY
+  -> formal import (approval + snapshot) -> [C01 blocking cleared + re-signed] construction-gate READY (current r5: HOLD)
   -> C01 READY (product tasks still NOT_RUN)
 ```
 
@@ -87,3 +87,42 @@ sources.json + OpenSpec + cases + dag
 
 - 正式英文全名與 product ID 的 Owner 最終確認（目前沿用 working title）。
 - 是否採用 CI、具體 license/NOTICE 與正式發布權面待有權者裁決。
+
+### r3 JIT 微重構裁決（2026-12-16）
+
+| 決策 | 裁決 |
+|---|---|
+| 治理分層 | L0 硬不變量（路徑／SSRF／GET-only／schema／副作用 default-deny）常駐；L1 風險分診；L2 深驗（雙來源、challenge、JIT 核准）僅事件觸發；L3 自適應軟預算與熔斷。 |
+| 預設可用 | 不預設 cost/subagent/experiment=0 EXHAUSTED；預設軟預算，超軟閾值才暫停並請求 JIT 擴額或降級。 |
+| 來源分層 | Tier-1 官方標準域（rfc-editor／datatracker／openid／nist／owasp）預准；Tier-2 JIT 單次授權（TTL＋範圍）；Tier-3 拒絕；U1 GET-only／無憑證／30s／256KB／SSRF 規則不變。 |
+| 驗證快取 | 複合鍵 `(claim_digest, policy_version, independence_pair, source_hash, locator)` 快取已驗 claim，受 TTL 與新反證失效；未觸發者標 DEFERRED（≠PASS、≠失敗、≠LIMITED 樣本）。 |
+| 收據 | 三層分離：每次研究 coverage receipt／source_locator；local exact-set receipt；發佈／CI gate 完整同件收據。 |
+| 分母 | 32 REQ／64 scenario／64 case／C01–C10 不變（原位修訂、不刪案、不擴分母）。 |
+
+### r5 升級修補裁決（2026-12-17）
+
+| 決策 | 裁決 |
+|---|---|
+| 評測與成本軌 | 先 fresh empirical baseline（native/current）→凍結 target/deficits→再跑同 protocol 三臂；正式矩陣為 ≥48 tasks、S1–S4、每 task×arm ≥2 repeats；source root 未驗、缺格、fixture/TEST_ENV_ONLY、小樣本皆不得 `UPGRADE_EFFECTIVE`。standard 預設 ≤1.0x；`high_allowance` 執行前 opt-in，2x/2.5x/3x，>2x 需 extension_authorization，跨軌禁互宣。 |
+| Web-Muse JIT+ 移植 | 只薄採：operator-fed intake 證據分類、來源品質宣告與 material primary/independent 支撐、同 publisher/mirror 合併、自報／無錨點 ledger 降格、fail-closed 核心不可 waive、相對成本倍率。不移植：第二 Runtime／ledger／CLI、operator 自批 Owner／Tier-1、固定八章節／50–90 搜尋／30–60 開頁／15 分鐘／層級 waive 配額、可選 `source_quality_gate` 繞道。 |
+| 來源與追溯 | N11／W16／W17 登錄 sources、registry、traceability 與反向表；雙向 set/count/orphan 由 verifier 檢查；N6 與 sources 定義一致；tooling 45 列逐列 pin_ref 對應 pins，參考型不得冒充產品已驗。 |
+| C01 施工前置 | r5 gate 維持 `HOLD`（`execute_allowed=false`，ready_task C01）；blocking 為 C01 前必須完成之事項：由 Owner／delegated operator 以保留 lineage 的受控 fast-forward 將 product/c01 對齊 v0.2.2 `4199fbf`（tree `ba6f768c…`；r5 不改 product）；同步產品 verifier／expected 為 r5 並修 C01 loader cache race；C10 前取得 fresh／foreign review receipt；wrapper 未具 lock／extend-budget 前僅監督式執行；blocking 解除並重簽 gate／approval／formal root 後才可轉 READY。 |
+| 本輪邊界 | 只改 CKRS_AMBP 與研究／交付證據；不執行 C01–C10、不改 CKRS 產品或 PA-ASES 本體、不宣正式 release／G08；產品驗收與 g05_g08 保持 NOT_RUN。 |
+
+### r6 閘門分層與獨立複審自動化裁決（2026-12-17）
+
+| 決策 | 裁決 |
+|---|---|
+| 唯一 Owner | Owner 仍為最終授權與正式採納主體；fresh reviewer、exact-set、live-scope 收據只是證據閘門，不構成第二 Owner。Owner 不需親自簽收或手工製作 receipts。 |
+| 複審責任 | 執行流程以 host-native `fresh_subagent` 新上下文編排獨立 reviewer（`reviewer_id != author_id`），封存行為集 receipt、逐案 review data、transcript、host rollout；Maker 可組裝引用 receipt，但不得代寫 reviewer verdict／檔案或自簽。 |
+| exact-set | 64 案 exact-set receipt 由產品 `delivery/ckrs_exact_set.py` 驗證時本地產生；不是 Owner 事先交付項目。 |
+| live-scope | Native E2E／fanout／RLM／background／live-KB／QMD／mature-parser 等 live-scope receipts 條件化，只對應能力或 G05–G08 宣稱，不一律列為 C10 基本 exact-set 前置。 |
+| 閘門分層 | `construction-gate` 的 `READY` 只代表工程施工接縫已授權可用；C01–C09 施工就緒與 C10 獨立驗收分欄；C10 缺 fresh reviewer receipt 時回結構化 C10 HOLD，不把 C10 驗收待辦誤報為整體施工尚未就緒。 |
+| HARNESS+LOOP | 正式修補包含 RED→GREEN、原生測試、fresh-context 複審、RCA、回歸與可回滾交付；不自簽、不造假 rollout、不以 live-scope 全部收據嚇阻或轉嫁 Owner。 |
+| 分母 | 維持 32 REQ／64 scenario／64 case／C01–C10；原位修訂 REQ-CKRS-27/28/31/32 與 8 個案例 expected。 |
+
+### r7 live-scope 條件化正式修補裁決（2026-12-17）
+
+- r6 行為集實跑發現：12 個 live-scope 能力案例在 receipt 未設定時仍直接 FAIL，與 r6「live-scope 僅能力條件化、不列 C10 基本前置」不一致。
+- r7 原位修訂這 12 案 expected 為兩分支：有有效 receipt 時維持嚴格真能力驗證；無 receipt 時本地 contract smoke 仍真跑，回傳 `EXPLICIT_CAPABILITY_SCOPE_LIMITED`，不宣該能力已驗或 G05–G08，且不得 skip／echo／冒充 PASS 能力。
+- 維護 C10 基本 exact-set 可誠實結案，同時不降級真實 live 能力主張；維持 32 REQ／64 scenario／64 case／C01–C10。

@@ -1,11 +1,25 @@
 {
   "schema_version": 1,
   "product": "CKRS (Composable Knowledge & Research Stack)",
-  "mission": "CKRS-FINAL-CLOSURE",
-  "mission_status": "RECEIPT_BOUND_ACCEPTANCE_OUTSIDE_SUBJECT",
-  "product_status": "PRIVATE_CANDIDATE",
-  "plugin_version": "0.2.1",
-  "as_of": "2026-12-16",
+  "mission": "CKRS-V0.3.0-FORMAL-RELEASE",
+  "mission_status": "COMPLETE",
+  "product_status": "FORMAL_RELEASED_PRIMARY_CLOSED",
+  "plugin_version": "0.3.0",
+  "as_of": "2026-12-18",
+  "qmd_hardening": {
+    "base_version": "0.2.1",
+    "qmd_pin": "2.9.0",
+    "status": "LOCAL_CANDIDATE_TEST_ENV_ONLY",
+    "capabilities": [
+      "qmd-sectionize",
+      "qmd-search source_locator provenance",
+      "qmd-doctor",
+      "node-aware capabilities",
+      "UTF-8 stdio hardening"
+    ],
+    "historical_v0_2_1_sections_preserved": true,
+    "note": "Legacy final_closure/final_closure_additions and v0.2.1 receipts below describe the frozen v0.2.1 subject only, not v0.2.2."
+  },
   "historical_mission": {
     "mission": "CKRS-AMBP-REPAIR",
     "mission_status": "REPAIR_COMPLETE",
@@ -18,7 +32,7 @@
     "c_native_research_rca": "NATIVE_RECEIPTS_OUTSIDE_SUBJECT",
     "d_exact_set_64": "BOUND_EXACT_SET_RECEIPT_OUTSIDE_SUBJECT",
     "e_private_lkg": "OFFICIAL_LOADER_RECEIPTS_OUTSIDE_SUBJECT",
-    "formal_release": "NOT_AUTHORIZED",
+    "formal_release": "AUTHORIZED_RELEASED_2026-12-18",
     "blocked_capabilities": [],
     "environmental_limits": [
       "Production KB endpoint and external paid/auth specialist services are not bundled; local authenticated representative KB and approved U1/mature equivalents are used.",
@@ -39,46 +53,97 @@
     "requirements": 32,
     "scenarios": 64,
     "strict": "PASS",
-    "revision": "2026.12.14-r2"
+    "revision": "2026.12.17-r5"
   },
   "bundle": {
     "path": "bundle",
     "mission_id": "CKRS-NATIVE-CONSTRUCTION",
-    "revision": "2026.12.14-ckrs-2-public",
-    "bundle_digest": "71e293e821c5b1a09d7d0362bbf673f7f98f1e5746ffa852472f6ccb9a7f9a6c",
-    "content_digest": "6ffd52cdf4eedc7917ca928ed49743806048ec1c9f00ced6cfd5ae22501fd684",
+    "revision": "2026.12.17-ckrs-7",
+    "bundle_digest": "b7ba7ee63be5cf403916fef5940fdad97d9ae0ad788cf928a219ec2cbda21523",
+    "content_digest": "f752af9d1a8da9ecae09e30ddc1d13f053d6a5c2a67f1f776e307e4f84b11a6c",
     "scope_state": "OPEN",
-    "formal": false,
-    "target_ref": "57490ce5e750dd6eb9e4ffd95ec6cc9db0894f5d22ee8c790fd2d8d79a65d5df",
-    "base_ref": "9d746a446440a6bf35c4557212d385ecc72d9fab7bb7849b0734598b89d3589a",
+    "formal": true,
+    "target_ref": "9df64f4245c3cfb54c3c64e9ecf3bb2938a05248f09677a6666682ae0650175a",
+    "base_ref": "6c85d6d0a84642dcd47069ab55c5246ad5b2f0e99afb56c0d9d7a89e0227c090",
     "private_bundle_digest": "0bf8feec32e1ee54ae15daade5bb6cfce5eb435b9daf82c6858bbe18a8822069"
   },
   "subject": {
     "manifest": "evidence/subject-manifest.json",
-    "sha256": "57490ce5e750dd6eb9e4ffd95ec6cc9db0894f5d22ee8c790fd2d8d79a65d5df",
-    "frozen": "spec/tasks/cases/DAG"
+    "sha256": "9df64f4245c3cfb54c3c64e9ecf3bb2938a05248f09677a6666682ae0650175a",
+    "frozen": "spec/tasks/cases/DAG",
+    "note": "r6 formal manifest lives in CKRS_AMBP; product carries synced r6 specs/cases/DAG."
   },
   "construction_gate": {
     "path": "construction-gate.json",
     "status": "READY",
     "execute_allowed": true,
+    "stage": "construction_ready_c01_c09",
     "ready_task": "C01",
     "formal_root": "private-only (not in public repo)",
     "product_checkout": "private-only",
     "product_branch": "product/c01",
-    "product_baseline_commit": "f5299d79158a2bc33a3a8d603c86624d0378c081",
-    "product_baseline_tree": "ffb2e5f1e5172f003d264ebda1e9233e433beb51",
+    "product_baseline_commit": "4199fbfa08798239558e86c3fbb408e0edd76b64",
+    "product_baseline_tree": "ba6f768ca53ba182c83fa3ac9cf5adf7f706a350",
     "construction_authorized": true,
-    "owner_authorization": "approvals/OWNER-CONSTRUCTION-AUTHORIZATION-2026.12.14.json",
-    "authorized_scope": "C01–C10"
+    "owner_authorization": "CKRS_AMBP/approvals/OWNER-CONSTRUCTION-AUTHORIZATION-2026.12.17-r6.json",
+    "authorized_scope": "C01–C10",
+    "c10_verification_policy": {
+      "model": "split_construction_ready_and_independent_verification",
+      "construction_scope": "C01-C09",
+      "verification_task": "C10",
+      "missing_receipt_status": "C10_HOLD_REVIEW_RECEIPT_MISSING",
+      "fresh_review_receipt": "CKRS_REVIEW_RECEIPT",
+      "reviewer_context": "fresh_subagent",
+      "reviewer_independence": "reviewer_id != author_id; host rollout, behavior-set receipt, per-case review-data, transcript bound to frozen product subject",
+      "exact_set_generation": "local_by_product_delivery_ckrs_exact_set",
+      "live_scope_receipts": "capability_scoped_only_not_all_c10_prerequisites",
+      "owner_role": "sole final authority; Owner is not required to hand-sign or hand-create receipts",
+      "maker_limits": "Maker may orchestrate and assemble references but must not author reviewer verdict/files or self-sign",
+      "capability_scope": {
+        "env_receipt_present": "strict_validation_required",
+        "env_receipt_absent": "EXPLICIT_CAPABILITY_SCOPE_LIMITED_no_capability_or_G05_G08_claim",
+        "affected_cases": [
+          "CKRS-01-P",
+          "CKRS-02-P",
+          "CKRS-07-P",
+          "CKRS-08-P",
+          "CKRS-09-P",
+          "CKRS-15-P",
+          "CKRS-16-P",
+          "CKRS-17-P",
+          "CKRS-18-P",
+          "CKRS-25-P",
+          "CKRS-26-P",
+          "CKRS-29-P"
+        ]
+      }
+    },
+    "completed_tasks": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08",
+      "C09"
+    ],
+    "pending_tasks": [
+      "C10"
+    ]
   },
   "verification": {
     "cases": 64,
     "tasks": 10,
     "self_check": "PASS",
-    "negative_tests": 7,
+    "negative_tests": 33,
     "g05_g08": "NOT_RUN",
-    "product_tasks": "NOT_RUN"
+    "product_tasks": "R7_REPAIR_VERIFIED_AWAITING_C10",
+    "local_r5_contracts": "15 passed",
+    "local_product_regression": "94 passed",
+    "local_r6_product_regression": "98 passed",
+    "local_r7_product_regression": "pending final; r6 98 passed + r7 scope tests"
   },
   "toolchain": {
     "codex": "0.164.0",
@@ -128,7 +193,7 @@
     "head_policy": "tag ambp-2026.12.14-r2 on final metadata commit; receipt commit follows"
   },
   "license": "PENDING (see LICENSE-PENDING.md)",
-  "release": "NOT_APPLICABLE (product not built)",
+  "release": "RELEASED (v0.3.0, Owner-authorized 2026-12-18; main; tag v0.3.0)",
   "projection": {
     "public_bundle_digest": "71e293e821c5b1a09d7d0362bbf673f7f98f1e5746ffa852472f6ccb9a7f9a6c",
     "private_bundle_digest": "0bf8feec32e1ee54ae15daade5bb6cfce5eb435b9daf82c6858bbe18a8822069",
@@ -204,5 +269,131 @@
       "bytes": 2198,
       "sha256": "200bef96d8bc4cc0f0a0ccbbf04341bb43c866262e2f175bca0ff924d9a4c458"
     }
+  },
+  "r5_upgrade": {
+    "state": "C01_C09_APPLIED_C10_PENDING_EXTERNAL_RECEIPTS",
+    "product_version": "0.3.0",
+    "baseline_v022": "4199fbfa08798239558e86c3fbb408e0edd76b64",
+    "c10_requirement": "external fresh/foreign CKRS_REVIEW_RECEIPT and exact-set receipts bound to the final product tree; Maker must not self-sign",
+    "product_acceptance": "NOT_RUN",
+    "g05_g08": "NOT_RUN",
+    "release": "NOT_APPLICABLE",
+    "contract_baseline_commit": "15a0bc7d240e0cff8d2f2c597c7601963d7f15da",
+    "note": "Git HEAD is the authoritative product commit; tracked VERSION does not self-reference its own commit hash."
+  },
+  "r6_repair": {
+    "state": "R6_AMBP_COMPILED_IMPORTED_PRODUCT_REPAIR_READY",
+    "product_version": "0.3.0",
+    "baseline_v022": "4199fbfa08798239558e86c3fbb408e0edd76b64",
+    "bundle_revision": "2026.12.17-ckrs-6",
+    "bundle_digest": "6c85d6d0a84642dcd47069ab55c5246ad5b2f0e99afb56c0d9d7a89e0227c090",
+    "subject_sha256": "5e70a3c7c528f818aa9cdf74fd8e048f5c0ce08ab7c69627c07b8ef51e47eda6",
+    "c10_policy": {
+      "model": "split_construction_ready_and_independent_verification",
+      "construction_scope": "C01-C09",
+      "verification_task": "C10",
+      "missing_receipt_status": "C10_HOLD_REVIEW_RECEIPT_MISSING",
+      "fresh_review_receipt": "CKRS_REVIEW_RECEIPT",
+      "reviewer_context": "fresh_subagent",
+      "reviewer_independence": "reviewer_id != author_id; host rollout, behavior-set receipt, per-case review-data, transcript bound to frozen product subject",
+      "exact_set_generation": "local_by_product_delivery_ckrs_exact_set",
+      "live_scope_receipts": "capability_scoped_only_not_all_c10_prerequisites",
+      "owner_role": "sole final authority; Owner is not required to hand-sign or hand-create receipts",
+      "maker_limits": "Maker may orchestrate and assemble references but must not author reviewer verdict/files or self-sign"
+    },
+    "fresh_review_receipt_assembler": "delivery/fresh_review_receipt.py",
+    "product_acceptance": "NOT_RUN",
+    "g05_g08": "NOT_RUN",
+    "release": "NOT_APPLICABLE",
+    "note": "Tracked VERSION does not self-reference its own commit hash; git HEAD is authoritative."
+  },
+  "r7_repair": {
+    "state": "R7_COMPILED_IMPORTED_PRODUCT_SCOPE_REPAIR",
+    "bundle_revision": "2026.12.17-ckrs-7",
+    "bundle_digest": "b7ba7ee63be5cf403916fef5940fdad97d9ae0ad788cf928a219ec2cbda21523",
+    "subject_sha256": "9df64f4245c3cfb54c3c64e9ecf3bb2938a05248f09677a6666682ae0650175a",
+    "scope_limited_policy": "live receipt present -> strict validation; absent -> real local contract smoke + EXPLICIT_CAPABILITY_SCOPE_LIMITED, no capability/G05-G08 claim",
+    "product_acceptance": "NOT_RUN",
+    "g05_g08": "NOT_RUN",
+    "release": "NOT_APPLICABLE",
+    "note": "Tracked VERSION does not self-reference its own commit hash; git HEAD is authoritative."
+  },
+  "release_2026_12_18": {
+    "version": "0.3.0",
+    "status": "FORMAL_RELEASED_PRIMARY_CLOSED",
+    "date": "2026-12-18",
+    "owner_authorization": "正式升格主用、對外發布、產品結案；授權上推REPO併入MAIN、工程衛生整理、README/AGENTS重構、產出最新版zip供上傳到GPT進行外掛更新。",
+    "canonical_branch": "main",
+    "release_tag": "v0.3.0",
+    "rollback_lkg": "v0.2.1",
+    "release_artifact": {
+      "path": "releases/ckrs-0.3.0-skills-plugin.zip",
+      "sha256": "cdaaecd485ab8c6cc1ebe7fbee7eba9b36e04068643cc5e0e60d13fa1bd21ba0",
+      "bytes": 184919,
+      "files": 45,
+      "layout": "plugin.json at ZIP root; skills/<name>/SKILL.md; scripts/, config/, dependencies.json, README.md; excludes tests/, __pycache__/, *.pyc, .pytest_cache/",
+      "target_host": "GPT (ChatGPT) skills-plugin update"
+    },
+    "verification": {
+      "product_tests": "86 passed",
+      "answers_citation_valid": "288/288",
+      "judge_files_valid": "21/21 (18 formal + 3 dev)",
+      "target_verify": "PASS (baseline_rechecked=true)"
+    },
+    "hygiene": {
+      "gitignore_added": true,
+      "pytest_cache_removed": true,
+      "ci_version_assertion": "0.3.0",
+      "tracked_local_path_or_secret_hits": 0,
+      "docs_refactored": [
+        "README.md",
+        "AGENTS.md",
+        "plugin-dist/ckrs/README.md",
+        "STATUS.md",
+        "RELEASE-STATUS.md",
+        "CLOSEOUT.md",
+        "HANDOFF.md",
+        "RESUME.md"
+      ]
+    },
+    "license": "PENDING — All rights reserved until Owner specifies license terms (LICENSE-PENDING.md, NOTICE.md)"
+  },
+  "formal_evaluation_v2": {
+    "protocol": "pre-registered common 3-judge median/majority; 3 fresh blind judges per 48-answer bundle; all 3 arms re-judged; dev split before one formal 48x2x3 run",
+    "verdict": "UPGRADE_EFFECTIVE",
+    "official_compare_ok": true,
+    "digests": {
+      "freeze": "07b81cb2aac7931382dad73a0758ef826b64f0005f3ca6f3fa3f84bbcd602576",
+      "baseline": "56e1bddffd5b11c9c116cffd3befc583f618b1728c2710940ad26c0718b9b722",
+      "target": "d39af11cbdb7b5950da8bcde6ad00fe8595de59898302075ea72fa1ade09d111",
+      "candidate_evaluation": "bb4c819dd095250783e6b2dbc448979655db4864c352ca38881941910edd5961",
+      "comparison": "b39a7f8918161c0ad05659f101e9246d369d7f1713f499536bf7bcc3f450363d"
+    },
+    "upgrade_metrics": {
+      "correctness": 0.9881944444444443,
+      "critical_errors": 0.0,
+      "traceability": 0.9979166666666667,
+      "breadth": 0.9979166666666667,
+      "depth": 0.9932870370370371,
+      "overall_coverage": 0.9955548745518596,
+      "usability": 0.9812499999999998
+    },
+    "deltas_vs_current": {
+      "correctness": 0.03263888888888866,
+      "critical_errors": -1.0,
+      "traceability": 0.026388888888888906,
+      "breadth": 0.04236111111111107,
+      "depth": 0.042592592592592515,
+      "overall_coverage": 0.042471793146772074,
+      "usability": 0.0499999999999996
+    },
+    "cost_task_level": {
+      "mean": 1.0758664684917956,
+      "p90": 1.6707595605251195,
+      "max": 1.79275165305072,
+      "cap": 3.0
+    },
+    "evidence_path": "research/evidence-v2-2026.12.18/",
+    "report": "research/evidence-v2-2026.12.18/report/EVALUATION_V2_REPORT.md"
   }
 }

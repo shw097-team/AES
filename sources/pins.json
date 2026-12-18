@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
-  "as_of": "2026-12-15",
+  "as_of": "2026-12-17",
   "policy": "local 與 upstream 分欄；不同 subject 不得互冒充。未安裝者不得標已整合。",
   "pins": [
     {
       "name": "codex",
-      "local": "0.164.0",
+      "local": "0.164.0 (CLI)；本輪宿主 CODEX_VERSION 0.178.0-alpha.5",
       "upstream_observed": "0.177.4 (r1 snapshot); repo HEAD af745241…",
-      "status": "local VERIFIED; r1 snapshot drift"
+      "status": "local VERIFIED; host/CLI version 分記"
     },
     {
       "name": "pa_ases",
@@ -29,21 +29,17 @@
     },
     {
       "name": "qmd",
-      "local": "MISSING",
+      "local": "2.9.0 (cache; CKRS_QMD_BIN/CKRS_QMD_NODE; not on PATH)",
       "upstream_observed": "v2.9.0",
-      "upstream_commit": "aa247d0ee2e5dc3b83e1270714c0f06ca94e2514",
-      "license": "MIT",
-      "upstream_published": "2026-11-18T03:48:03Z",
-      "status": "UPSTREAM_FRESH_VERIFIED; ISOLATED POC VERIFIED v2.9.0; wired via CKRS_QMD_BIN/NODE; not globally installed"
+      "status": "ISOLATED CACHE VERIFIED v2.9.0 (aa247d0e); qmd-doctor READY; wired in v0.2.2; Windows v0.2.2 smoke 13/13 HIT；非全域安裝；中文/GPU/完整隔離 PoC 未驗",
+      "install_state": "ISOLATED_CACHE_NOT_GLOBAL"
     },
     {
       "name": "docling",
-      "local": "MISSING",
-      "upstream_observed": "v2.159.0",
-      "upstream_commit": "03cdaad0a23b529185e93a195d6f19a232d0ce25",
-      "license": "MIT",
-      "upstream_published": "2026-12-14T09:57:09Z",
-      "status": "UPSTREAM_FRESH_VERIFIED; docling NOT_INSTALLED; qualified mature equivalent runtime parser/OCR verified"
+      "local": "MISSING（Docling 本體）；mature equivalent runtime AVAILABLE_CONFIGURED",
+      "upstream_observed": "v2.159.0 (+docling-parse separate)",
+      "status": "UPSTREAM_FRESH_VERIFIED; docling NOT_INSTALLED; qualified mature equivalent runtime parser/OCR verified",
+      "install_state": "BODY_NOT_INSTALLED_EQUIVALENT_BUNDLED"
     },
     {
       "name": "markitdown",
@@ -53,93 +49,252 @@
     },
     {
       "name": "hyperresearch",
-      "local": "MISSING",
+      "local": "MISSING（無全域安裝；歷史 isolated scoped PoC 工件）",
       "upstream_observed": "v0.13.3",
-      "upstream_commit": "30d5231bfa1802b1723e4b93b3baf2a9e5e1b5a3",
-      "license": "MIT",
-      "upstream_published": "2026-11-16T20:07:17Z",
-      "status": "UPSTREAM_FRESH_VERIFIED; ISOLATED SCOPED POC VERIFIED v0.13.3; no global hooks; full deep pipeline not run"
+      "status": "UPSTREAM_FRESH_VERIFIED; isolated scoped PoC artifacts exist; full deep pipeline not run; not globally installed"
     },
     {
       "name": "last30days",
       "local": "MISSING",
       "upstream_observed": "v4.10.0",
+      "status": "NOT_INSTALLED; U1 conflict (Bash/Write/WebSearch)",
       "upstream_commit": "392dc4f4fb2b1a7ff8286b4481f17276a07f262b",
-      "license": "MIT",
-      "status": "NOT_INSTALLED; U1 conflict (Bash/Write/WebSearch)"
+      "license": "MIT"
     },
     {
       "name": "aris",
-      "local": "MISSING",
+      "local": "MISSING（runtime）；selected prompt-only methods 已改寫",
       "upstream_observed": "v0.4.28",
-      "upstream_commit": "299cd76633f66657487f617c25f86e55ed89b50a",
-      "license": "MIT",
-      "status": "UPSTREAM FRESH VERIFIED; selected prompt-only methods adapted from citation/experiment/paper-claim audit; runtime/MCP/hooks NOT_INSTALLED"
+      "status": "UPSTREAM FRESH VERIFIED; selected prompt-only methods adapted; runtime/MCP/hooks NOT_INSTALLED"
     },
     {
       "name": "paperqa2",
       "local": "MISSING",
       "upstream_observed": "v2026.08.12",
+      "status": "NOT_INSTALLED",
       "upstream_commit": "57e89f7223b0960d5ee5ea048c69e3c47e088572",
-      "license": "Apache-2.0",
-      "status": "NOT_INSTALLED"
+      "license": "Apache-2.0"
     },
     {
       "name": "context7",
       "local": "MISSING",
       "upstream_observed": "@upstash/context7-mcp@4.9.9 (latest release; prior pin conflict resolved)",
+      "status": "NOT_INSTALLED; hosted MCP",
       "upstream_commit": "02e1bc114027159b90cdc106daf17b17babe87fc",
-      "license": "MIT",
-      "status": "NOT_INSTALLED; hosted MCP / U1 HOLD"
+      "license": "MIT"
     },
     {
       "name": "firecrawl",
       "local": "MISSING",
       "upstream_observed": "no release tag; HEAD 419c37b0088dc7c31829e9fd09b563c72b8f5bf4",
-      "license": "MIT (plugin)",
-      "status": "NOT_INSTALLED; auth/POST -> CR05 gate"
+      "status": "NOT_INSTALLED; auth/POST -> CR05 gate",
+      "license": "MIT (plugin)"
     },
     {
       "name": "rlm",
-      "local": "MISSING",
+      "local": "MISSING（外部 provider）；native receipt validator 已接線",
       "upstream_observed": "v0.1.4 (candidate ledger v1.0.0 was stale)",
-      "upstream_commit": "11bca9a755ab7ec62fde89481ca118d3046cea56",
-      "license": "MIT",
-      "status": "NO_PROVIDER; recursive trace/sandbox/cap required"
+      "status": "NO_PROVIDER; native receipt validator wired; recursive trace/sandbox/cap required",
+      "install_state": "PROVIDER_NOT_INSTALLED_VALIDATOR_WIRED"
     },
     {
       "name": "superpowers",
       "local": "not installed (cache manifest 6.3.0)",
       "upstream_observed": "v7.1.0",
+      "status": "NOT_INSTALLED; standalone duplicates exist",
       "upstream_commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
-      "license": "MIT",
-      "status": "NOT_INSTALLED; standalone duplicates exist"
+      "license": "MIT"
     },
     {
       "name": "mattpocock-skills",
       "local": "partial",
       "upstream_observed": "v1.3.2",
+      "status": "PARTIAL; avoid plugin+skills.sh duplicate",
       "upstream_commit": "665a2d04a818b88e57e5f535f958794134857c25",
-      "license": "MIT",
-      "status": "PARTIAL; avoid plugin+skills.sh duplicate"
+      "license": "MIT"
     },
     {
       "name": "jsonschema",
-      "local": "4.26.0",
+      "local": "4.26.0（repo schemas/evidence.schema.json 已 pin Draft 2020-12）",
       "upstream_observed": "v4.26.0",
-      "status": "VERIFIED"
+      "status": "VERIFIED（local + schema 存在）"
     },
     {
       "name": "pytest",
-      "local": "9.1.1",
+      "local": "9.1.1（repo tests/ 已存在）",
       "upstream_observed": "9.2.0",
-      "status": "VERIFIED"
+      "status": "VERIFIED（local + tests 存在）"
     },
     {
       "name": "httpx",
       "local": "0.28.1",
       "upstream_observed": "0.29.0",
       "status": "VERIFIED; U1 wrapper mandatory"
+    },
+    {
+      "name": "blueprint_compiler",
+      "local": "0.3.4；pa_ases 0.1.0（PYTHONPATH=PA-ASES_PRIVATE/src）",
+      "upstream_observed": "local plugin pa-ases-blueprint-compiler 0.3.4 / pa_ases 0.1.0",
+      "status": "D✓ R✓ K✓ H✓ P✓ T✗（r5 pin_ref 對帳；tooling row 43）",
+      "license": "private（PA-ASES）",
+      "source_row": "43",
+      "note": "r5 tooling.candidates.tsv pin_ref sync; local/upstream 分記，未安裝者不冒充已整合。"
+    },
+    {
+      "name": "ckrs_research_eval",
+      "local": "0.1.0；plugin commit 2645201fb4d1ef2507e32b52af80d27063972d96；zip sha256 8fdf097db3c01d67ac8db53fe08c1dac4e6ad7ec035dd754f306847c32780ed7",
+      "upstream_observed": "local research-eval-plugin; remote shw097-team/CKRS branch feature/ckrs-research-eval-20261217",
+      "status": "LOCAL TEST_ENV_ONLY；未產品化；不阻 C01（r5 pin_ref 對帳；tooling row 44）",
+      "license": "private candidate（TEST_ENV_ONLY；非 CKRS runtime 依賴）",
+      "source_row": "44",
+      "note": "r5 tooling.candidates.tsv pin_ref sync; local/upstream 分記，未安裝者不冒充已整合。",
+      "install_state": "TEST_ENV_ONLY_NOT_PRODUCTIZED"
+    },
+    {
+      "name": "commonmark",
+      "local": "無版本 pin；CKRS 未指定 CommonMark／GFM dialect",
+      "upstream_observed": "https://commonmark.org/",
+      "status": "D✓ R✗ K✗ H✗ P✗ T✗（r5 pin_ref 對帳；tooling row 34）",
+      "license": "N/A（格式）",
+      "source_row": "34",
+      "note": "r5 tooling.candidates.tsv pin_ref sync; local/upstream 分記，未安裝者不冒充已整合。"
+    },
+    {
+      "name": "existing_rag",
+      "local": "MISSING；版本／API 未取得",
+      "upstream_observed": "N/A（使用者提供）",
+      "status": "D✓ R✗ K✓ H✗ P✓ T✗（r5 pin_ref 對帳；tooling row 20）",
+      "license": "服務特定",
+      "source_row": "20",
+      "note": "r5 tooling.candidates.tsv pin_ref sync; local/upstream 分記，未安裝者不冒充已整合。"
+    },
+    {
+      "name": "existing_search_api",
+      "local": "MISSING；無 endpoint／API 版本",
+      "upstream_observed": "N/A（使用者提供）",
+      "status": "D✗ R✗ K✗ H✗ P✗ T✗（r5 pin_ref 對帳；tooling row 21）",
+      "license": "服務特定",
+      "source_row": "21",
+      "note": "r5 tooling.candidates.tsv pin_ref sync; local/upstream 分記，未安裝者不冒充已整合。"
+    },
+    {
+      "name": "gh",
+      "local": "local 未安裝（gh unavailable）",
+      "upstream_observed": "https://github.com/cli/cli",
+      "status": "D✓ R✗ K✗ H✗ P✓ T✗（r5 pin_ref 對帳；tooling row 41）",
+      "license": "MIT",
+      "source_row": "41",
+      "note": "r5 tooling.candidates.tsv pin_ref sync; local/upstream 分記，未安裝者不冒充已整合。"
+    },
+    {
+      "name": "git",
+      "local": "`2.53.0.windows.1` local",
+      "upstream_observed": "https://git-scm.com/",
+      "status": "D✓ R✗ K✗ H✓ P✓ T✗（r5 pin_ref 對帳；tooling row 12）",
+      "license": "GPL-2.0",
+      "source_row": "12",
+      "note": "r5 tooling.candidates.tsv pin_ref sync; local/upstream 分記，未安裝者不冒充已整合。"
+    },
+    {
+      "name": "github_actions",
+      "local": "repo `.github/workflows/validate.yml` 使用 checkout `3d3c42e5…`（舊記 v4.2.2／f548e57e… 為歷史）",
+      "upstream_observed": "https://github.com/actions/checkout",
+      "status": "D✗ R✗ K✗ H✗ P✗ T✗（r5 pin_ref 對帳；tooling row 39）",
+      "license": "MIT（action）；GitHub 服務條款",
+      "source_row": "39",
+      "note": "r5 tooling.candidates.tsv pin_ref sync; local/upstream 分記，未安裝者不冒充已整合。"
+    },
+    {
+      "name": "mature_parser",
+      "local": "pdfplumber 0.11.9；pypdfium2 5.14.0；python-docx 1.2.0；openpyxl 3.1.5；python-pptx 1.0.2；Pillow 12.3.0",
+      "upstream_observed": "PyPI official packages + Windows.Media.Ocr",
+      "status": "AVAILABLE_CONFIGURED_IN_BUNDLED_RUNTIME；需 bundled runtime Python（本機 PATH Python 未含模組）",
+      "license": "MIT/BSD/Apache/HPND（各包）",
+      "source_row": "42",
+      "note": "r5 tooling.candidates.tsv pin_ref sync; local/upstream 分記，未安裝者不冒充已整合。"
+    },
+    {
+      "name": "mcp",
+      "local": "協議 schema 未 pin；spec repo license API 回 `NOASSERTION`",
+      "upstream_observed": "https://modelcontextprotocol.io/",
+      "status": "D✓ R✗ K✓ H✗ P✗ T✗（r5 pin_ref 對帳；tooling row 9）",
+      "license": "NOASSERTION（spec）；各 server 各自",
+      "source_row": "9",
+      "note": "r5 tooling.candidates.tsv pin_ref sync; local/upstream 分記，未安裝者不冒充已整合。"
+    },
+    {
+      "name": "openssf_scorecard",
+      "local": "`v5.7.0`；`315fcf48…`；未執行",
+      "upstream_observed": "https://github.com/ossf/scorecard",
+      "status": "D✗ R✗ K✗ H✗ P✗ T✗（r5 pin_ref 對帳；tooling row 40）",
+      "license": "Apache-2.0",
+      "source_row": "40",
+      "note": "r5 tooling.candidates.tsv pin_ref sync; local/upstream 分記，未安裝者不冒充已整合。"
+    },
+    {
+      "name": "plugin_creator",
+      "local": "local `0.1.28`",
+      "upstream_observed": "https://github.com/openai/openai/tree/master/chatgpt/oai-maintained-plugins/plugins/plugin-creator",
+      "status": "D✗ R✗ K✗ H✗ P✗ T✗（r5 pin_ref 對帳；tooling row 14）",
+      "license": "Proprietary",
+      "source_row": "14",
+      "note": "r5 tooling.candidates.tsv pin_ref sync; local/upstream 分記，未安裝者不冒充已整合。"
+    },
+    {
+      "name": "prime",
+      "local": "MISSING；無 tag／commit",
+      "upstream_observed": "MISSING；r1 未給 repo／文件",
+      "status": "D✗ R✗ K✗ H✗ P✗ T✗（r5 pin_ref 對帳；tooling row 31）",
+      "license": "MISSING",
+      "source_row": "31",
+      "note": "r5 tooling.candidates.tsv pin_ref sync; local/upstream 分記，未安裝者不冒充已整合。"
+    },
+    {
+      "name": "promptfoo",
+      "local": "`0.128.0`；`aa42098f…`；local 未安裝",
+      "upstream_observed": "https://github.com/promptfoo/promptfoo",
+      "status": "D✗ R✗ K✗ H✗ P✗ T✗（r5 pin_ref 對帳；tooling row 38）",
+      "license": "MIT",
+      "source_row": "38",
+      "note": "r5 tooling.candidates.tsv pin_ref sync; local/upstream 分記，未安裝者不冒充已整合。"
+    },
+    {
+      "name": "ragflow",
+      "local": "`v1.1.0`；`4cfdeea8…`；r1 同版",
+      "upstream_observed": "https://github.com/infiniflow/ragflow",
+      "status": "D✓ R✗ K✓ H✗ P✓ T✗（r5 pin_ref 對帳；tooling row 19）",
+      "license": "Apache-2.0",
+      "source_row": "19",
+      "note": "r5 tooling.candidates.tsv pin_ref sync; local/upstream 分記，未安裝者不冒充已整合。"
+    },
+    {
+      "name": "rfc8259_json",
+      "local": "無版本 pin；未指定 schema draft",
+      "upstream_observed": "https://www.rfc-editor.org/rfc/rfc8259",
+      "status": "D✓ R✗ K✗ H✗ P✗ T✗（r5 pin_ref 對帳；tooling row 35）",
+      "license": "N/A（格式）",
+      "source_row": "35",
+      "note": "r5 tooling.candidates.tsv pin_ref sync; local/upstream 分記，未安裝者不冒充已整合。"
+    },
+    {
+      "name": "trafilatura",
+      "local": "`v2.4.0`；`16b6fdf4…`；local import 失敗",
+      "upstream_observed": "https://github.com/adbar/trafilatura",
+      "status": "D✗ R✗ K✓ H✗ P✗ T✗（r5 pin_ref 對帳；tooling row 22）",
+      "license": "Apache-2.0",
+      "source_row": "22",
+      "note": "r5 tooling.candidates.tsv pin_ref sync; local/upstream 分記，未安裝者不冒充已整合。"
+    },
+    {
+      "name": "web_muse_jitplus_profile",
+      "local": "work-tree 2026-12-17；JIT v1 / intake v2 / JIT+ v3 / source-quality v4；pytest 57 passed（prototype）",
+      "upstream_observed": "local work/research-web-muse-vs-ambp-2026.12.17/profile-jitplus（未 commit／未安裝）",
+      "status": "PROTOTYPE_REFERENCE_ONLY；未安裝、未 commit、未進入 CKRS 產品（r5 pin_ref 對帳；tooling row 45）",
+      "license": "private prototype（未提交公開發布；非 CKRS 產品）",
+      "source_row": "45",
+      "note": "r5 tooling.candidates.tsv pin_ref sync; local/upstream 分記，未安裝者不冒充已整合。",
+      "install_state": "PROTOTYPE_REFERENCE_ONLY"
     }
-  ]
+  ],
+  "note": "r5 sync 2026-12-17：tooling 45 列逐列 pin_ref 對應；local/upstream 分記，未安裝者不冒充已整合；QMD cache 2.9.0 已接線，Docling 本體 NOT_INSTALLED／mature equivalent AVAILABLE_CONFIGURED。"
 }

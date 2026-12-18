@@ -35,7 +35,8 @@ def _tree_hash(root: Path, exclude: Path | None = None) -> dict:
     ex = exclude.resolve() if exclude else None
     out = {}
     for p in sorted(root.rglob("*")):
-        if not p.is_file() or "__pycache__" in p.parts:
+        if not p.is_file() or any(part in ("__pycache__", ".git")
+                                  for part in p.parts):
             continue
         if ex is not None:
             try:

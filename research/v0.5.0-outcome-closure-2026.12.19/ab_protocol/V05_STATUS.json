@@ -1,7 +1,35 @@
 {
   "schema_version": 1,
   "kind": "V05ABStatus",
-  "execution_status": "NOT_RUN_AWAITING_AUTHORIZATION",
-  "reason": "Owner HQMCF payload authorization was explicitly scoped to the v0.4.1 A/B; v0.5 has not been run against the external model.",
-  "note": "Runner/protocol can be adapted after explicit v0.5 authorization."
+  "execution_status": "RFC_DEV_PILOT_EXECUTED",
+  "run_id": "r3",
+  "verdict": "COST_FAIL",
+  "target_met": false,
+  "summary": {
+    "tasks": 4,
+    "arms": 2,
+    "repeats_per_arm_per_task": 1,
+    "valid_cells": 8,
+    "runtime_probe_ok": true,
+    "infrastructure_errors": 0,
+    "usage_audit": {
+      "ckrs_command_marker_cells": 4,
+      "native_command_marker_cells": 0
+    },
+    "wall_ratio_ckrs_over_native": 1.7285,
+    "main_tokens_ratio_ckrs_over_native": 3.0561,
+    "aggregate_tokens_ratio_ckrs_over_native": 3.1428,
+    "judge_case_mean": {
+      "j1": {"native": 32.0, "ckrs": 31.75},
+      "j2": {"native": 31.75, "ckrs": 31.5}
+    },
+    "preference_votes": {"native": 4, "ckrs": 4, "tie": 0},
+    "critical_errors": {"native": 0, "ckrs": 0}
+  },
+  "evidence": "ab_rfc_pilot_2026-12-19/results/result.json",
+  "rca": [
+    "ab_rfc_pilot_2026-12-19/results/RCA_RESULT_V05.md",
+    "ab_rfc_pilot_2026-12-19/results/RCA_PRE_R3.md"
+  ],
+  "note": "v0.5 did not meet the cost or quality superiority gates in this 4-task public-RFC dev pilot; v0.6 fast-path/tool-turn budget proposals are not implemented."
 }

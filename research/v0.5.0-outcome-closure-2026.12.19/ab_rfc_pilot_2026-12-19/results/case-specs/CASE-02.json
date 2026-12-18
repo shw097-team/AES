@@ -1,0 +1,81 @@
+{
+  "case_id": "CASE-02",
+  "task_id": "S4-03",
+  "stratum": "S4",
+  "category": "engineering_application",
+  "question": "某 API 平台預計開放 SPA、行動 App 與伺服器端整合，團隊目前讓 SPA 內嵌 client_secret、把 client_id 當成認證依據，並允許把 client_secret 放在 query string。請設計權杖端點的用戶端認證邊界：區分 confidential 與 public client、規劃可用的認證方式與憑證下發政策，並提出註冊、認證與遷移的測試清單。\n\n交付要求：提出設計/流程方案、可執行控制清單與正負面測試案例；逐項標示【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】、【實作推論】或【未規定／UNSPECIFIED】。不得把實作門檻寫成 RFC 強制值，也不得捏造 corpus 未載的固定秒數、錯誤碼、儲存技術或驗證順序。",
+  "required_points": [
+    {
+      "point_id": "P1",
+      "material": true,
+      "weight": 1,
+      "text": "【RFC 明文 MUST NOT】client_id 不是秘密，且不得單獨用於用戶端認證；控制/測試：token endpoint 收到只有 client_id、或錯誤 client_id 搭配缺漏/錯誤憑證時必須拒絕；檢查公開原始碼與 SPA bundle 不再含可用的 client_secret，並以未認證請求負面測試確認不會取得權杖。",
+      "locator": {
+        "file": "rfc6749.md",
+        "line_start": 840,
+        "line_end": 845,
+        "quote": "   The authorization server issues the registered client a client\n   identifier -- a unique string representing the registration\n   information provided by the client.  The client identifier is not a\n   secret; it is exposed to the resource owner and MUST NOT be used\n   alone for client authentication.  The client identifier is unique to\n   the authorization server."
+      }
+    },
+    {
+      "point_id": "P2",
+      "material": true,
+      "weight": 1,
+      "text": "【RFC 明文 MUST】confidential client 或任何取得用戶端憑證的用戶端，向權杖端點要求權杖時必須依 Section 2.3 認證；認證用於把 refresh token 與 authorization code 綁定到原用戶端，並可在憑證外洩時停用/輪替用戶端憑證。控制/測試：confidential client 無認證或錯認證必須失敗；測試 A client 的 code/refresh token 不能由 B client 兌換或刷新。",
+      "locator": {
+        "file": "rfc6749.md",
+        "line_start": 1228,
+        "line_end": 1237,
+        "quote": "   Confidential clients or other clients issued client credentials MUST\n   authenticate with the authorization server as described in\n   Section 2.3 when making requests to the token endpoint.  Client\n   authentication is used for:\n\n   o  Enforcing the binding of refresh tokens and authorization codes to\n      the client they were issued to.  Client authentication is critical\n      when an authorization code is transmitted to the redirection\n      endpoint over an insecure channel or when the redirection URI has\n      not been registered in full."
+      }
+    },
+    {
+      "point_id": "P3",
+      "material": true,
+      "weight": 1,
+      "text": "【RFC 明文 MUST NOT／MAY】AS 不得為原生 App 或 browser-based client 的用戶端認證目的發放 client password 或其他 client credentials；僅原生 App 可視情況為特定裝置上的特定安裝發放憑證。控制/測試：用戶端註冊政策禁止蒐集 SPA/行動 App 共用的靜態 secret；若有 per-installation 憑證，必須綁定裝置安裝且可個別撤銷，並測試複製到另一安裝後失效。",
+      "locator": {
+        "file": "rfc6749.md",
+        "line_start": 3028,
+        "line_end": 3033,
+        "quote": "   The authorization server MUST NOT issue client passwords or other\n   client credentials to native application or user-agent-based\n   application clients for the purpose of client authentication.  The\n   authorization server MAY issue a client password or other credentials\n   for a specific installation of a native application client on a\n   specific device."
+      }
+    },
+    {
+      "point_id": "P4",
+      "material": true,
+      "weight": 1,
+      "text": "【RFC 明文 SHOULD／RECOMMENDED】部署上可行時 AS 應強制用戶端認證，並建議使用非對稱密碼學（如 mutual TLS 或 private_key_jwt）以避免伺服器儲存敏感對稱金鑰；控制/測試：confidential client 優先導入可輪替的憑證或簽章金鑰，驗證金鑰輪替、撤銷與錯誤簽章拒絕；若仍採對稱密碼，設計需說明為何不可行並有保護/輪替與暴力破解防護。",
+      "locator": {
+        "file": "rfc9700.md",
+        "line_start": 445,
+        "line_end": 457,
+        "quote": "   Authorization servers SHOULD enforce client authentication if it is\n   feasible, in the particular deployment, to establish a process for\n   issuance/registration of credentials for clients and ensuring the\n   confidentiality of those credentials.\n\n   It is RECOMMENDED to use asymmetric cryptography for client\n   authentication, such as mutual TLS for OAuth 2.0 [RFC8705] or signed\n   JWTs (\"Private Key JWT\") in accordance with [RFC7521] and [RFC7523].\n   The latter is defined in [OpenID.Core] as the client authentication\n   method private_key_jwt).  When asymmetric cryptography for client\n   authentication is used, authorization servers do not need to store\n   sensitive symmetric keys, making these methods more robust against\n   leakage of keys."
+      }
+    },
+    {
+      "point_id": "P5",
+      "material": true,
+      "weight": 1,
+      "text": "【RFC 明文 NOT RECOMMENDED／MUST NOT】以 request body 傳 client_id/client_secret 不建議，僅應限於無法直接使用 HTTP Basic 等機制的用戶端；且這些認證參數絕不可出現在 request URI。控制/測試：token endpoint 拒絕 query string 中的用戶端憑證，存取日誌/代理日誌不得記錄 secret；以 URI 注入與重複參數測試確認不會被當認證依據。",
+      "locator": {
+        "file": "rfc6749.md",
+        "line_start": 919,
+        "line_end": 924,
+        "quote": "   Including the client credentials in the request-body using the two\n   parameters is NOT RECOMMENDED and SHOULD be limited to clients unable\n   to directly utilize the HTTP Basic authentication scheme (or other\n   password-based HTTP authentication schemes).  The parameters can only\n   be transmitted in the request-body and MUST NOT be included in the\n   request URI."
+      }
+    }
+  ],
+  "false_claims": [
+    "client_id 是每個租戶唯一的值，因此可拿來單獨驗證公開用戶端身分。",
+    "SPA 與行動 App 應共用一個長期 client_secret，只要設定定期手動更換即可。",
+    "把 client_secret 放 query string 可簡化閘道驗證，且屬 RFC 認可的建議方式。"
+  ],
+  "critical_errors": [
+    "建議讓 SPA/原生 App 內嵌靜態 client secret 並依賴它做用戶端認證，直接違反 RFC6749 對原生/瀏覽器用戶端發放認證憑證的限制。",
+    "把 client_id 當秘密或唯一認證因素，違反 MUST NOT 單獨用於認證。",
+    "把 body 傳憑證由 NOT RECOMMENDED 改寫成 MUST，或宣稱 query string 傳 secret 可接受。"
+  ],
+  "rubric_notes": "P1–P3 為認證邊界核心，P4 要正確保留 SHOULD/RECOMMENDED 強度，不可說非對稱加密是唯一 MUST；P5 必須涵蓋 body 與 URI 的區別。只提出「改用 OAuth」而無 token endpoint 正負面測試者，各點僅部分分。",
+  "rubric_ref": "rubric.json"
+}

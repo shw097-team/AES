@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Run the frozen CKRS v0.4.1 vs Native SUNF-VNMCE A/B gate.
+"""Run an isolated CKRS v0.5.0 vs Native A/B gate.
 
 This harness never reads, copies, prints, or installs credentials. The Owner
 must provide four *fresh, pre-authenticated, isolated* CODEX_HOME directories
 under --homes-root: native-01, native-02, ckrs-01, ckrs-02. For CKRS homes the
-official Codex CLI installs the local v0.4.1 plugin (or it must already be
+official Codex CLI installs the local matching-version plugin (or it must already be
 installed) and the installed tree digest is verified against the product tree.
 """
 
@@ -107,11 +107,11 @@ def product_version(product: Path) -> dict:
     return json.loads(proc.stdout)
 
 
-def installed_ckrs_version(home: Path) -> dict | None:
+def installed_ckrs_version(home: Path, expected_version: str) -> dict | None:
     cache = home / "plugins" / "cache" / "ckrs-local" / "ckrs"
     if not cache.is_dir():
         return None
-    cli = cache / "0.4.1" / "scripts" / "ckrs.py"
+    cli = cache / expected_version / "scripts" / "ckrs.py"
     if not cli.is_file():
         return None
     proc = subprocess.run(
@@ -152,7 +152,7 @@ def install_ckrs(home: Path, product: Path, codex_cmd: str,
 
 
 def validate_home(home: Path, arm: str, product: Path,
-                  expected_tree: str, codex_cmd: str, *,
+                  expected_tree: str, expected_version: str, codex_cmd: str, *,
                   install_if_missing: bool, logs_dir: Path) -> dict:
     if not home.is_dir():
         raise RuntimeError(f"{arm}: CODEX_HOME missing: {home}")
@@ -171,11 +171,13 @@ def validate_home(home: Path, arm: str, product: Path,
             "arm": arm, "home_ref": home.name, "auth_json_present": auth_present,
             "config_present": config_path.is_file(), "ckrs_absent": True,
         }
-    if install_if_missing and installed_ckrs_version(home) is None:
+    if install_if_missing and installed_ckrs_version(
+            home, expected_version) is None:
         install_ckrs(home, product, codex_cmd, logs_dir)
-    ver = installed_ckrs_version(home)
-    if not ver or ver.get("version") != "0.4.1":
-        raise RuntimeError(f"{home}: CKRS 0.4.1 is not installed")
+    ver = installed_ckrs_version(home, expected_version)
+    if not ver or ver.get("version") != expected_version:
+        raise RuntimeError(
+            f"{home}: CKRS {expected_version} is not installed")
     if ver.get("plugin_tree_sha256") != expected_tree:
         raise RuntimeError(
             f"{home}: installed tree {ver.get('plugin_tree_sha256')} != {expected_tree}")
@@ -264,21 +266,29 @@ def list_rollouts(home: Path) -> set[Path]:
     return set(root.rglob("rollout-*.jsonl"))
 
 
-def copy_delivery(work: Path, dest: Path) -> list[str]:
+def copy_delivery(work: Path, dest: Path,
+                  seed_manifest: dict[str, str] | None = None
+                  ) -> tuple[list[str], list[str]]:
     copied = []
+    seed_mutated = []
     if not work.is_dir():
-        return copied
+        return copied, seed_mutated
     for path in sorted(work.rglob("*")):
         if not path.is_file():
             continue
         rel = path.relative_to(work)
         if any(part == "__pycache__" for part in rel.parts):
             continue
+        rel_posix = rel.as_posix()
+        if seed_manifest and rel_posix in seed_manifest:
+            if sha256_file(path) == seed_manifest[rel_posix]:
+                continue
+            seed_mutated.append(rel_posix)
         target = dest / rel
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, target)
-        copied.append(rel.as_posix())
-    return copied
+        copied.append(rel_posix)
+    return copied, seed_mutated
 
 
 def run_cell(spec: dict, *, prompt: str, codex_cmd: str,
@@ -290,6 +300,17 @@ def run_cell(spec: dict, *, prompt: str, codex_cmd: str,
     work.mkdir(parents=True, exist_ok=True)
     tmp.mkdir(parents=True, exist_ok=True)
     raw.mkdir(parents=True, exist_ok=True)
+    seed_manifest: dict[str, str] = {}
+    seed_dir = spec.get("seed_dir")
+    if seed_dir:
+        seed = Path(seed_dir)
+        if not seed.is_dir():
+            raise RuntimeError(f"seed dir missing: {seed}")
+        shutil.copytree(seed, work, dirs_exist_ok=True)
+        seed_manifest = {
+            p.relative_to(seed).as_posix(): sha256_file(p)
+            for p in sorted(seed.rglob("*")) if p.is_file()
+        }
     home = Path(spec["home"])
     before = list_rollouts(home)
     env = {
@@ -325,7 +346,7 @@ def run_cell(spec: dict, *, prompt: str, codex_cmd: str,
         main_rollout = max(pool, key=lambda r: r.get("total_tokens") or 0)
     delivery = cell_dir / "delivery"
     delivery.mkdir(parents=True, exist_ok=True)
-    copied = copy_delivery(work, delivery)
+    copied, seed_mutated = copy_delivery(work, delivery, seed_manifest)
     cell = {
         "cell_id": spec["cell_id"],
         "arm": spec["arm"],
@@ -335,6 +356,8 @@ def run_cell(spec: dict, *, prompt: str, codex_cmd: str,
         "elapsed_seconds": result["elapsed_seconds"],
         "last_message_present": last_message.is_file(),
         "delivery_files": copied,
+        "seed_files": len(seed_manifest),
+        "seed_mutated": seed_mutated,
         "stdout_sha256": sha256_file(raw / "stdout.jsonl"),
         "stderr_sha256": sha256_file(raw / "stderr.txt"),
         "new_rollouts": rollout_metrics,
@@ -351,7 +374,8 @@ def run_cell(spec: dict, *, prompt: str, codex_cmd: str,
     return cell
 
 
-def blind_copy(out_root: Path, cells: list[dict], mapping: dict) -> None:
+def blind_copy(out_root: Path, cells: list[dict], mapping: dict,
+               task_label: str = "SUNF-VNMCE") -> None:
     blind_root = out_root / "blind"
     for cell in cells:
         cid = cell["cell_id"]
@@ -367,14 +391,14 @@ def blind_copy(out_root: Path, cells: list[dict], mapping: dict) -> None:
                             dirs_exist_ok=True)
         write_json(dst / "CASE.json", {
             "case_id": cid,
-            "task": "SUNF-VNMCE",
+            "task": task_label,
             "rubric_ref": "rubric.json",
         })
     write_json(out_root / "control" / "mapping.json", mapping)
 
 
 def summarize(cells: list[dict]) -> dict:
-    by_arm = {"native": [], "ckrs_v041": []}
+    by_arm = {"native": [], "ckrs": []}
     for c in cells:
         m = c.get("main_rollout") or {}
         by_arm[c["arm"]].append({
@@ -402,7 +426,7 @@ def summarize(cells: list[dict]) -> dict:
             "cell_count": len(rows),
         }
     n = summary["telemetry_means"]["native"]
-    c = summary["telemetry_means"]["ckrs_v041"]
+    c = summary["telemetry_means"]["ckrs"]
     ratios = {}
     for key in ("activity_seconds", "total_tokens",
                 "aggregate_total_tokens", "elapsed_seconds"):
@@ -465,6 +489,8 @@ def main(argv=None) -> int:
     parser.add_argument("--product", type=Path, required=False)
     parser.add_argument("--expected-tree-sha")
     parser.add_argument("--prompts", type=Path)
+    parser.add_argument("--seed-dir", type=Path,
+                        help="read-only corpus directory copied into each cell work dir")
     parser.add_argument("--codex-cmd", default="codex")
     parser.add_argument("--repeats", type=int, default=2)
     parser.add_argument("--max-parallel", type=int, default=2)
@@ -486,6 +512,10 @@ def main(argv=None) -> int:
             f"CLI says {args.repeats}")
     codex_cmd = resolve_codex_command(args.codex_cmd)
     pv = product_version(args.product.resolve())
+    if prompts.get("plugin_version") not in (None, pv.get("version")):
+        raise SystemExit(
+            f"prompt plugin_version {prompts.get('plugin_version')!r} != "
+            f"product version {pv.get('version')!r}")
     expected_tree = args.expected_tree_sha or pv["plugin_tree_sha256"]
     if args.out_root and args.out_root.exists():
         raise SystemExit(f"out-root already exists; refusing overwrite: {args.out_root}")
@@ -495,15 +525,17 @@ def main(argv=None) -> int:
     control.mkdir(parents=True, exist_ok=True)
     validations = []
     specs = []
-    for arm, prefix in (("native", "native"), ("ckrs_v041", "ckrs")):
+    for arm, prefix in (("native", "native"), ("ckrs", "ckrs")):
         for idx in range(1, args.repeats + 1):
             home = args.homes_root / f"{prefix}-{idx:02d}"
             validations.append(validate_home(
                 home, arm, args.product.resolve(), expected_tree,
-                codex_cmd, install_if_missing=args.install_ckrs,
+                pv["version"], codex_cmd,
+                install_if_missing=args.install_ckrs,
                 logs_dir=control))
             specs.append({"arm": arm, "repeat": idx,
-                          "home": str(home), "prompt": prompts["arms"][arm]})
+                          "home": str(home), "prompt": prompts["arms"][arm],
+                          "seed_dir": str(args.seed_dir) if args.seed_dir else None})
     write_json(control / "preflight.json", {
         "schema_version": 1, "kind": "ABPreflight",
         "at": datetime.now(timezone.utc).isoformat(),
@@ -535,7 +567,7 @@ def main(argv=None) -> int:
     # neutral shuffled cell ids for blind copies.
     ordered_specs = []
     for repeat in range(1, args.repeats + 1):
-        for arm in ("native", "ckrs_v041"):
+        for arm in ("native", "ckrs"):
             ordered_specs.append(next(
                 s for s in specs if s["arm"] == arm and s["repeat"] == repeat))
     write_json(control / "mapping.json", mapping)
@@ -561,7 +593,9 @@ def main(argv=None) -> int:
                 write_json(cells_dir / cid / "cell.json", cell)
                 cells.append(cell)
     cells.sort(key=lambda c: c["cell_id"])
-    blind_copy(out_root, cells, mapping)
+    blind_copy(out_root, cells, mapping,
+               task_label=str(prompts.get("task_id")
+                              or prompts.get("task") or "unknown"))
     summary = summarize(cells)
     summary["subject_commit"] = subprocess.run(
         ["git", "-C", str(args.product.resolve()), "rev-parse", "HEAD"],

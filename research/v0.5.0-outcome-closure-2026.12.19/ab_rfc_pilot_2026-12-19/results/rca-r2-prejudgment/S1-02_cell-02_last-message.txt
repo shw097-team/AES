@@ -1,0 +1,40 @@
+以下僅依據目前工作目錄內的 `rfc6749.md`（RFC 6749）§4.1.2 與 §4.1.2.1，未使用 CKRS 外掛。
+
+### (1) 成功回應中 `code` 的必要性、到期及最長壽命
+
+- **前提條件**：若資源所有者准許存取請求，授權伺服器會核發授權碼，並以 `application/x-www-form-urlencoded` 格式，將回應參數加入 redirection URI 的 query component 後傳給客戶端（`rfc6749.md` §4.1.2，行 1468–1472）。
+- **必要性**：`code` 為 **REQUIRED**，是授權伺服器所產生的授權碼（行 1474–1476）。
+- **到期義務**：授權碼 **MUST expire shortly after it is issued**，以降低洩漏風險（行 1476–1478）。
+- **最長壽命**：最長壽命 **10 分鐘**為 **RECOMMENDED**，並非以 MUST 規定的 10 分鐘強制上限（行 1478–1479）。
+
+### (2) 授權碼被使用超過一次時的授權伺服器義務
+
+- 客戶端 **MUST NOT use the authorization code more than once**（行 1479、1489）。
+- 若授權碼被使用超過一次：
+  - 授權伺服器 **MUST deny the request**（必須拒絕該請求）；
+  - 且 **SHOULD revoke (when possible) all tokens previously issued based on that authorization code**，也就是應在可行時撤銷所有先前依該授權碼核發的權杖（行 1489–1492）。此處是 **SHOULD**，且保留 **「when possible」** 的限定。
+- 另明定授權碼繫結於 **client identifier 與 redirection URI**（行 1492–1493）。
+
+### (3) 成功回應中 `state` 的條件性必要與值要求
+
+- `state` 並非無條件必要，而是：**REQUIRED if the "state" parameter was present in the client authorization request**；即僅於客戶端授權請求中曾帶有 `state` 時，成功回應中的 `state` 才屬必要（行 1495–1497）。
+- 其值必須是 **the exact value received from the client**，即原樣保留客戶端送來的值（行 1497–1498）。
+
+### (4) redirection URI 或 client_id 缺失、無效、不符時的處理與重導限制
+
+- **觸發原因**：若請求失敗係因 redirection URI **missing, invalid, or mismatching**，或 client identifier **missing or invalid**（行 1515–1517）。原文中「mismatching」明列於 redirection URI；對 client identifier 該句僅列 missing 或 invalid。
+- **告知義務**：授權伺服器 **SHOULD inform the resource owner of the error**，是 **SHOULD**，且告知對象為資源所有者（行 1517–1518）。
+- **重導限制**：授權伺服器 **MUST NOT automatically redirect the user-agent to the invalid redirection URI**，即不得自動把 user-agent 重導至該無效的 redirection URI（行 1518–1519）。
+
+### (5) 資源所有者拒絕或其他失敗時的錯誤回應傳送與 `error` 格式
+
+- **適用條件**：若資源所有者拒絕存取請求，或請求因 **missing or invalid redirection URI 以外**的原因失敗，授權伺服器透過將錯誤參數加入 **redirection URI 的 query component** 來通知客戶端，格式為 **`application/x-www-form-urlencoded` per Appendix B**（`rfc6749.md` §4.1.2.1，行 1521–1525）。
+- **`error` 必要性與代碼格式**：`error` 為 **REQUIRED**，必須是 **a single ASCII [USASCII] error code**，且限於下列代碼之一（行 1527–1573）：
+  - `invalid_request`（行 1531–1534）
+  - `unauthorized_client`（行 1546–1548）
+  - `access_denied`（行 1550–1552；定義包含資源所有者或授權伺服器拒絕請求）
+  - `unsupported_response_type`（行 1554–1556）
+  - `invalid_scope`（行 1558–1559）
+  - `server_error`（行 1561–1566）
+  - `temporarily_unavailable`（行 1568–1573）
+- **字元限制**：`error` 的值 **MUST NOT include characters outside the set `%x20-21 / %x23-5B / %x5D-7E`**（行 1575–1576）。

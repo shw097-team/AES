@@ -3,11 +3,14 @@
 日期：2026-12-19（Asia/Taipei）  
 分支：`feat/ckrs-v0.5-outcome-closure-2026-12-19`  
 產品 commit：`d54ab3b6bb69684e973498ca2c909b4fc4caf596`  
+Pilot 執行時 branch HEAD：`2e682754d7a6c983b83853c46d145f41552ea034`  
 Plugin tree SHA-256：`cd64938f76e484c4585b9b1f2d41a2864efcbc476d4dd3b70ac1887d727ae778`  
-狀態：**V0.5.0_CANDIDATE / REGRESSION_GREEN / REVIEW_CLOSED / MODEL_AB_NOT_RUN**
+狀態：**V0.5.0_CANDIDATE / REGRESSION_GREEN / REVIEW_CLOSED /
+RFC_PILOT_COST_FAIL（原效能目標未達）**
 
-> v0.5 建基於 v0.4.1 SUNF-VNMCE 任務級 A/B 通過證據；v0.5 本身尚未做模型 A/B，
-> 不可把 v0.4.1 成績當成 v0.5 成績，也不宣稱 v0.5 已勝出或正式發布。
+> v0.5 建基於 v0.4.1 SUNF-VNMCE 任務級 A/B 通過證據；v0.5 本身已執行
+> 4 題公開 RFC dev pilot，結果為 `COST_FAIL`，不可把 v0.4.1 成績當成
+> v0.5 成績，也不宣稱 v0.5 已全面勝出或正式發布。
 
 ## 1. 為何升級 v0.5
 
@@ -21,7 +24,7 @@ main tokens 1.4834×、aggregate tokens 1.5537×；critical errors 0；兩評審
 - 個別編號口徑張力（如 EB16? vs EB01–14）。
 
 因此 v0.5 最小新增 **report-audit + coverage obligations**，用可重現的
-維度／定位／來源覆蓋檢查把缺口送回 JIT O4/O1b/O3b 再讀，不新增重型平台。
+維度／定位／來源覆蓋檢查把缺口送回 JIT O4/O1b/O3b 再讀。
 
 ## 2. 實作變更
 
@@ -33,7 +36,7 @@ main tokens 1.4834×、aggregate tokens 1.5537×；critical errors 0；兩評審
   - completion criteria 加入 report-audit 步驟。
 - **`report-audit` CLI（新 runtime 模組 `audit.py`）**
   - 檢查 requested dimensions 是否以標題／清單／粗體／表格／段落標籤實質出現。
-  - 統計多種定位格式（`file:path:line`、`《alias》:line`、`L123`、`第N行`）。
+  - 統計多種定位格式（`file:path:line`、`《alias》:line`、`L123`、第N行）。
   - 以 distinct locator 計數避免重複充數；strict 模式要求至少一個有效
     explicit file locator。
   - 掃描來源 inventory，計算 referenced source files / coverage ratio；
@@ -83,15 +86,44 @@ main tokens 1.4834×、aggregate tokens 1.5537×；critical errors 0；兩評審
   `0901a1a64d50e4472f71df797116f9df65c3fc5b3efeb22f8308d6b389497e44`；
   四 PACK + dag.tsv + discovery 自檢通過；`pa_ases import --candidate` 已匯入 `ambp/`。
 - 官方隔離 CODEX_HOME 使用 `codex plugin marketplace add` + `plugin add`
-  安裝 `0.5.0`；installed tree 與來源同為 `030d2873...165cfb`。
+  安裝 `0.5.0`；installed tree 與來源同為
+  `cd64938f76e484c4585b9b1f2d41a2864efcbc476d4dd3b70ac1887d727ae778`。
 - 私人候選交付包 `ckrs-0.5.0-skills-plugin.zip`：48 files、207,160 bytes、
   SHA-256 `69113b831dc95256fc09e567ce0db30d50021827a13daec2371c5e55eb4b9136`；
   私人安裝 / LKG `0.4.1` rollback 讀回通過。
 
-## 6. 未證與下一步
+## 6. 公開 RFC dev pilot（r3，2026-12-19）
 
-- **v0.5 模型 A/B 未執行**：先前 Owner 的 payload 外送授權是針對 v0.4.1
-  A/B；v0.5 若要再送 HQMCF 至外部模型，需另行明確確認。
-- 未正式發布；v0.3.0 tag、v0.4.1 證據、凍結 v2 evidence 均不改。
-- v0.5 目前只能宣稱：local candidate、104 tests passed、review P0/P1 關閉、
-  交付與安裝 rollback 通過；不能宣稱 v0.5 品質勝過 Native。
+- 設計：既有 formal-v2 dev split 4 題（S1-02、S2-03、S3-02、S4-03）
+  × 2 臂 × 1 repeat = 8 格；公開 RFC 6749/7636/9449/9700 語料，未送 HQMCF。
+- 有效性：8/8 valid、exit 0、無種子改寫、安裝樹匹配、無 sandbox
+  infrastructure 錯誤、runtime probe `ok=true`、auth 已移除；usage audit
+  CKRS command marker 4/4、Native 0/4。
+- 成本：
+  - wall（activity）：CKRS 288.978s vs Native 167.184s = **1.7285×**（>1.5×）
+  - main tokens：731,234 vs 239,274 = **3.0561×**（>2×）
+  - aggregate tokens：751,981 vs 239,274 = **3.1428×**（>2×）
+- 品質（2 位 fresh-context 盲評）：
+  - 平均每案 /32：J1 CKRS 31.75 vs Native 32.0；J2 CKRS 31.5 vs Native 31.75。
+  - preferences：S1-02、S2-03 兩裁判皆偏好 CKRS；S3-02、S4-03 兩裁判
+    皆偏好 Native；合計 4/4，critical errors 0/0，required points 17/17。
+- **Verdict：`COST_FAIL`。** 詳細分題、根因與 v0.6 建議見
+  `ab_rfc_pilot_2026-12-19/results/RCA_RESULT_V05.md`。
+- 根因摘要：CKRS skill 在短題產生 20–29 次工具呼叫（Native 4–16 次），
+  累積上下文使 main tokens 達 540k–982k（Native 64k–471k）；S3/S4 另暴露
+  跨 RFC 替代防護與 negative-test 覆蓋不如 Native。
+
+## 7. 未證與下一步
+
+- **v0.5 未達原效能目標**：不能在 ≤1.5× wall／≤2× tokens 宣稱勝過 Native；
+  未正式發布；v0.3.0 tag、v0.4.1 證據、凍結 v2 evidence 均不改。
+- v0.5 可保留為 local candidate（104 tests passed、review closed、
+  package/install/rollback passed、pilot 方法與原始證據完整），但不能作為
+  預設掛載優於 Native 的證明。
+- v0.6 建議（未實作）：短題 O0–O2 fast path、合併 search/ledger、
+  設工具回合預算、裁剪工具輸出、保留規範強度但避免重讀，並補跨 RFC
+  false-premise／engineering checklist；新一輪需另立 pre-registration。
+- 程序事件：r1 在 cell 前因 driver bug 中止；r2 因 legacy elevated sandbox
+  provisioning 間歇失敗污染而中止（未評分）；r3 改走 `prefer_mxc` +
+  `windows_sandbox_service` 並加 runtime probe／infra-error gate。
+  post-run 聚合器有一個統計 lookup bug，僅修正於隔離副本，原始資料未改。

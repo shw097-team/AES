@@ -241,6 +241,15 @@ def test_v05_report_audit_rejects_unsafe_duplicate_and_bad_thresholds(tmp_path):
     assert proc.returncode != 0
     assert body["error"]["code"] == "BAD_THRESHOLD"
 
+    # Plain paragraph label without markdown heading still counts.
+    plain = tmp_path / "plain.md"
+    plain.write_text("原始意圖：單一段落標籤也要被辨識。\n", encoding="utf-8")
+    proc, body = cli(
+        "report-audit", "--report", str(plain),
+        "--dimension", "original_intent",
+        "--min-locators", "0")
+    assert proc.returncode == 0 and body["missing_dimensions"] == []
+
     # Incidental mention in prose is not a substantive dimension coverage.
     incidental = tmp_path / "incidental.md"
     incidental.write_text(

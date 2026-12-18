@@ -214,6 +214,9 @@ def _dimension_covered(report_text: str, hints: tuple[str, ...]) -> bool:
             continue
         low = line.casefold()
         first = low[:120]
+        plain = re.sub(r"^[\s#>*_`+\-]+", "", low)
+        if any(plain.startswith(h) for h in low_hints):
+            return True
         is_heading = bool(re.match(r"^#{1,6}\s+", line))
         is_list_or_bold = bool(
             re.match(r"^(?:[-*+]\s+|\d+[.)、]\s*)", line)

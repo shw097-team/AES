@@ -74,7 +74,7 @@ native Codex tools rather than rebuilding search, planners or observability.
      --source-root <authorized-source-root> `
      --out <run-dir>/report-audit.json
    ```
-   Add `--strict-coverage` when `coverage_obligations.strict_coverage_recommended`
+   Add `--strict-coverage` when `outcome_contract.coverage_obligations.audit_thresholds.strict_coverage_recommended`
    is true (long/multi-source work) or the user asks for strict coverage; keep
    quick/single-line tasks advisory. The audit reports `missing_dimensions`,
    locator counts, source-inventory coverage, and invalid explicit file

@@ -31,7 +31,7 @@ def test_single_portable_manifest_and_marketplace():
     assert plugin["$schema"] == "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
     assert plugin["name"] == "ckrs"
     assert re.fullmatch(r"\d+\.\d+\.\d+", plugin["version"])
-    assert plugin["version"] == "0.4.0"
+    assert plugin["version"] == "0.4.1"
     assert (PLUGIN / "plugin.json").is_file()
     assert not (PLUGIN / ".codex-plugin" / "plugin.json").exists()
 
@@ -112,7 +112,9 @@ def test_cli_version_is_real_entrypoint():
     assert proc.returncode == 0, proc.stderr
     assert body["ok"] is True
     assert body["name"] == "ckrs"
-    assert body["version"] == "0.4.0"
+    assert body["version"] == "0.4.1"
+    assert len(body["plugin_tree_sha256"]) == 64
+    assert body["plugin_identity"]["tree_sha256"] == body["plugin_tree_sha256"]
     assert body["plugin_root"] == str(PLUGIN.resolve())
     assert body["entries"] == [
         "research", "knowledge-search", "technical-investigation"]
@@ -185,7 +187,7 @@ def test_brief_modes_deliverable_manifest_and_budget_projection():
     assert any("reverse audit" in c for c in fb["completion_criteria"])
 
 
-def test_simple_research_prompt_defaults_to_exhaustive():
+def test_simple_research_prompt_defaults_to_adaptive_outcome_contract():
     scope = {
         "scope_id": "default-mode",
         "allowed_sources": [{"family": "knowledge", "root_id": "fixture"}],
@@ -194,8 +196,22 @@ def test_simple_research_prompt_defaults_to_exhaustive():
         "brief", "--question", "請研究這個問題",
         "--scope-json", json.dumps(scope, ensure_ascii=False))
     assert proc.returncode == 0, proc.stderr
-    assert body["brief"]["research_mode"] == "exhaustive"
-    assert body["brief"]["deliverable_manifest"]["reverse_audit"] is True
+    brief = body["brief"]
+    assert brief["research_mode"] == "adaptive"
+    assert brief["default_mode"] == "adaptive"
+    assert brief["deliverable_manifest"]["required_files"] == ["research-report.md"]
+    assert brief["deliverable_manifest"]["reverse_audit"] is False
+    assert brief["deliverable_manifest"]["lazy_artifacts"]
+    contract = brief["outcome_contract"]
+    assert contract["kind"] == "OutcomeContract"
+    assert contract["requested_dimensions"]
+    assert contract["evidence_policy"]["challenge_policy"] == "trigger_only"
+    assert contract["evidence_policy"]["semantic_alignment_if_absent"] == "NOT_PERFORMED"
+    assert contract["canonical_report"] == "research-report.md"
+    assert contract["dynamic_dag"]["executable"] is True
+    assert {n["id"] for n in contract["dynamic_dag"]["nodes"]} >= {
+        "O0", "O1", "O2", "O3", "O4", "O5", "O6", "O7", "O8"}
+
 
 
 def test_brief_unknown_budget_key_fails_closed():

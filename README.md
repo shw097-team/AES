@@ -1,12 +1,10 @@
 # CKRS — Composable Knowledge & Research Stack
 
-**Version `0.3.0` · Released / Primary / Main (2026-12-18) · Formal Evaluation v2: `UPGRADE_EFFECTIVE`**
+**Released `main`: v0.3.0 · Primary (2026-12-18) · Formal Evaluation v2: `UPGRADE_EFFECTIVE`**
 
-> **v0.4.0 upgrade branch note:** `feat/ckrs-v0.4.0-2026.12.18` is a candidate upgrade
-> adding length-aware Windows search batching, QueryLedger status/mode separation with
-> summary-first artifacts, mode-aware briefs and strict budget-key validation. It does
-> not alter the released v0.3.0 tag or frozen v2 evaluation evidence; formal promotion
-> remains an Owner decision after new evaluation.
+**This branch candidate: v0.4.1 Outcome-Driven JIT — not formally released; isolated A/B NOT_RUN.**
+
+> **v0.4.1 candidate branch note:** `feat/ckrs-v0.4.1-outcome-jit-2026.12.18` adds adaptive OutcomeContract, executable O0-O8 JIT DAG, trigger-based challenge, four-axis evidence, lazy search drilldown, portable manifests and tree-digest identity on top of v0.4.0. It does not alter the released v0.3.0 tag or frozen v2 evaluation evidence; formal promotion remains an Owner decision after clean isolated evaluation.
 
 CKRS is a self-sufficient Codex plugin that composes Native Codex research with authorized knowledge sources, QMD section-aware retrieval, evidence synthesis, technical investigation and RCA. It runs independently of PA-ASES at runtime.
 

@@ -1,9 +1,9 @@
-"""Natural-language Research Brief construction (C01 foundation)."""
+"""Outcome-driven Research Brief construction (adaptive default)."""
 
 from __future__ import annotations
 
-import re
 import math
+import re
 from datetime import date, datetime, timedelta
 
 from .core import (BUDGET_KEYS, BUDGET_UNITS, CliError, DEFAULT_LIMITS,
@@ -16,14 +16,82 @@ COMPLEX_MARKERS = (
     "challenge", "compare", "architecture", "root cause", "experiment",
 )
 
-RESEARCH_MODES = ("quick", "standard", "exhaustive")
+RESEARCH_MODES = ("adaptive", "quick", "standard", "exhaustive")
+DEFAULT_RESEARCH_MODE = "adaptive"
+
+DIMENSION_HINTS = (
+    ("original_intent", ("原始意圖", "原意", "意圖")),
+    ("design_intent", ("設計原意", "設計意圖")),
+    ("requirements", ("需求", "要求")),
+    ("pain_points", ("痛點", "痛處", "問題點")),
+    ("functions", ("功能", "能力", "機制")),
+    ("positioning", ("定位",)),
+    ("goals", ("目標", "目的", "成果")),
+    ("comparison", ("比較", "對照", "差異", "vs", "對比")),
+    ("counterevidence", ("反證", "反例", "質疑")),
+    ("root_cause", ("RCA", "根因", "原因")),
+    ("tradeoffs", ("取捨", "成本", "風險")),
+    ("recommendation", ("建議", "方案", "規劃")),
+)
+
+STANDARD_SECTIONS = ["summary", "findings", "evidence", "limitations"]
+LAZY_ARTIFACTS = [
+    "evidence-ledger.md",
+    "coverage-matrix.csv",
+    "source-manifest.json",
+    "reverse-audit.md",
+    "intent-quotes.md",
+]
+
+
+def _requested_dimensions(question: str, multi_lane: bool) -> list[str]:
+    q = question or ""
+    low = q.casefold()
+    dims: list[str] = []
+    for canonical, hints in DIMENSION_HINTS:
+        if any(h.casefold() in low for h in hints) and canonical not in dims:
+            dims.append(canonical)
+    if not dims:
+        if multi_lane:
+            dims = ["findings", "evidence", "limitations"]
+        else:
+            dims = ["answer", "source_locator", "limitations"]
+    for required in ("evidence", "limitations"):
+        if required not in dims:
+            dims.append(required)
+    return dims
+
+
+def _dynamic_dag_profile() -> dict:
+    """The executable graph lives in ckrs jit-init; brief carries only the
+    stable node contract so it stays small and does not pretend a static
+    deliverable list is a scheduler."""
+    nodes = [
+        {"id": "O0", "purpose": "corpus map and prompt obligations", "trigger": "always"},
+        {"id": "O1", "purpose": "parallel targeted retrieval", "trigger": "always"},
+        {"id": "O2", "purpose": "coverage outline across requested dimensions", "trigger": "always"},
+        {"id": "O3", "purpose": "deep read and cross-document synthesis", "trigger": "always"},
+        {"id": "O4", "purpose": "coverage gap check", "trigger": "always"},
+        {"id": "O1b", "purpose": "JIT targeted re-read on coverage gap", "trigger": "gap_detected", "optional": True},
+        {"id": "O3b", "purpose": "JIT gap synthesis then O4 recheck", "trigger": "gap_detected", "optional": True},
+        {"id": "O5", "purpose": "material-claim provenance and evidence axes", "trigger": "when_material_claims"},
+        {"id": "O6", "purpose": "triggered challenge or independent check", "trigger": "contrary_or_high_risk_or_decision_flip", "optional": True},
+        {"id": "O7", "purpose": "single canonical report finalization", "trigger": "always"},
+        {"id": "O8", "purpose": "coverage, citations, manifest, budget and consistency check", "trigger": "always"},
+    ]
+    return {
+        "controller": "ckrs jit-init / jit-advance / jit-status",
+        "executable": True,
+        "static_bundle_is_dag": False,
+        "nodes": nodes,
+    }
 
 
 def _deliverable_manifest(mode: str) -> dict:
-    common_sections = ["summary", "findings", "evidence", "limitations"]
     if mode == "quick":
         return {
             "research_mode": "quick",
+            "canonical_report": "answer.md",
             "required_files": ["answer.md"],
             "required_sections": ["answer", "source_locator", "limitations"],
             "evidence_ledger": False,
@@ -31,22 +99,43 @@ def _deliverable_manifest(mode: str) -> dict:
             "coverage_matrix": False,
             "reverse_audit": False,
             "native_subagents": "not_required",
+            "lazy_artifacts": [],
+            "artifact_policy": "canonical_only",
             "cost_policy": "lean: direct manifest search; avoid full index unless needed",
+        }
+    if mode == "adaptive":
+        return {
+            "research_mode": "adaptive",
+            "canonical_report": "research-report.md",
+            "required_files": ["research-report.md"],
+            "required_sections": STANDARD_SECTIONS,
+            "evidence_ledger": False,
+            "source_manifest": False,
+            "coverage_matrix": False,
+            "reverse_audit": False,
+            "native_subagents": "when_needed",
+            "lazy_artifacts": LAZY_ARTIFACTS,
+            "artifact_policy": "materialize_only_when_requested_or_gap_requires",
+            "cost_policy": "outcome-driven: reserve >=60% core reading/synthesis/report; lazy artifacts; triggered verification",
         }
     if mode == "standard":
         return {
             "research_mode": "standard",
+            "canonical_report": "research-report.md",
             "required_files": ["research-report.md", "source-manifest.json"],
-            "required_sections": common_sections,
+            "required_sections": STANDARD_SECTIONS,
             "evidence_ledger": False,
             "source_manifest": True,
             "coverage_matrix": False,
             "reverse_audit": False,
             "native_subagents": "when_needed",
-            "cost_policy": "balanced: summary-first retrieval; bounded findings",
+            "lazy_artifacts": ["evidence-ledger.md", "coverage-matrix.csv", "reverse-audit.md", "intent-quotes.md"],
+            "artifact_policy": "canonical_report_plus_manifest_only",
+            "cost_policy": "balanced: summary-first retrieval; bounded findings; lazy deeper evidence",
         }
     return {
         "research_mode": "exhaustive",
+        "canonical_report": "research-report.md",
         "required_files": [
             "research-report.md", "evidence-ledger.md", "source-manifest.json",
             "coverage-matrix.csv", "reverse-audit.md", "intent-quotes.md",
@@ -61,20 +150,21 @@ def _deliverable_manifest(mode: str) -> dict:
         "coverage_matrix": True,
         "reverse_audit": True,
         "native_subagents": "required_for_multi_source_lanes",
+        "lazy_artifacts": [],
+        "artifact_policy": "explicit_exhaustive_opt_in_only",
         "cost_policy": "evidence_complete: explicit soft token/wall cap and checkpoints",
     }
 
 
 def _select_mode(question: str, markers: list[str], requested: str | None) -> str:
+    del question, markers
     if requested is not None:
         if requested not in RESEARCH_MODES:
             raise CliError(
                 "BAD_RESEARCH_MODE",
                 f"research_mode 必須是 {'/'.join(RESEARCH_MODES)}", 2)
         return requested
-    # Default to exhaustive so even a simple research prompt can produce the
-    # auditable bundle; callers may explicitly choose quick or standard.
-    return "exhaustive"
+    return DEFAULT_RESEARCH_MODE
 
 
 def _parse_time_window(question: str, today: date) -> dict:
@@ -219,12 +309,26 @@ def _subquestions(question: str, multi_lane: bool) -> list[str]:
     return seen[:8]
 
 
+def _budget_profile() -> dict:
+    return {
+        "reference_baseline": "native",
+        "soft_multipliers": {"wall": 1.5, "total_tokens": 2.0},
+        "hard_stop_policy": "stop_or_degrade_before_overrun; never invent telemetry",
+        "token_allocation_targets": {
+            "core_reading_reasoning_report": 0.60,
+            "evidence_and_citations": 0.15,
+            "triggered_verification": 0.10,
+            "orchestration_and_artifacts_max": 0.10,
+        },
+        "enforcement": "ADVISORY_UNLESS_HOST_BUDGET_LEDGER_ENFORCED",
+    }
+
+
 def parse_brief(question: str, scope=None, now: datetime | None = None,
                 research_mode: str | None = None) -> dict:
     question = (question or "").strip()
     today = (now or datetime.now()).date()
     lang = "zh-Hant" if re.search(r"[\u3400-\u9fff]", question) else "en"
-    # Validate budget on the raw scope even when scope is unresolved.
     if isinstance(scope, dict):
         _budget_categories(scope)
     scope_out = _normalize_scope(scope)
@@ -233,20 +337,54 @@ def parse_brief(question: str, scope=None, now: datetime | None = None,
     depth = "multi_lane" if multi_lane else "single_line"
     mode = _select_mode(question, markers, research_mode)
     manifest = _deliverable_manifest(mode)
+    dimensions = _requested_dimensions(question, multi_lane)
+    dag_profile = _dynamic_dag_profile()
+    budget_profile = _budget_profile()
     completion = [
-        "findings cite readable original locators",
-        "material claims include independent support or remain unverified",
+        "canonical report covers every requested dimension or records an explicit gap",
+        "material findings bind to readable original locators and exact excerpts",
+        "material claims keep provenance, independence, semantic alignment and challenge distinct",
         "coverage records HIT/NO_MATCH/unavailable/skipped honestly",
         "limits, alternatives and contrary evidence are preserved",
     ]
     if manifest["source_manifest"]:
-        completion.append("source manifest records paths, hashes, dates and roles")
+        completion.append("source manifest records relative paths, hashes, dates and roles")
+    if mode == "adaptive":
+        completion.extend([
+            "single canonical report is self-sufficient; lazy artifacts are materialized only when required",
+            "challenge runs only on trigger; semantic alignment is never claimed when NOT_PERFORMED",
+        ])
     if manifest["reverse_audit"]:
         completion.extend([
             "exhaustive mode emits evidence ledger, coverage matrix and reverse audit",
-            "all required deliverable files are materialized with matching manifest hashes",
+            "all required deliverable files materialize with matching relative manifest hashes",
         ])
     budget_categories = _budget_categories(scope_out)
+    outcome_contract = {
+        "schema_version": SCHEMA_VERSION,
+        "kind": "OutcomeContract",
+        "objective": question,
+        "language": lang,
+        "research_mode": mode,
+        "requested_dimensions": dimensions,
+        "minimum_depth": depth,
+        "evidence_policy": {
+            "citations": "exact_readable_locator_and_excerpt",
+            "min_independent_origins_for_verified": 2,
+            "semantic_alignment_required_for_material_verified": True,
+            "semantic_alignment_if_absent": "NOT_PERFORMED",
+            "challenge_policy": "trigger_only",
+            "preserve_contrary_evidence": True,
+            "missing_source_is_not_zero_results": True,
+        },
+        "budget_profile": budget_profile,
+        "canonical_report": manifest["canonical_report"],
+        "required_sections": list(manifest["required_sections"]),
+        "lazy_artifacts": list(manifest["lazy_artifacts"]),
+        "artifact_policy": manifest["artifact_policy"],
+        "dynamic_dag": dag_profile,
+        "completion_criteria": list(completion),
+    }
     return {
         "schema_version": SCHEMA_VERSION,
         "kind": "ResearchBrief",
@@ -258,7 +396,10 @@ def parse_brief(question: str, scope=None, now: datetime | None = None,
                    else "READY_FOR_RESEARCH"),
         "time_window": _parse_time_window(question, today),
         "research_mode": mode,
+        "default_mode": DEFAULT_RESEARCH_MODE,
         "deliverable_manifest": manifest,
+        "outcome_contract": outcome_contract,
+        "dag_profile": dag_profile,
         "budget": {
             "categories": budget_categories,
             "enforcement": "ADVISORY",
@@ -276,8 +417,6 @@ def parse_brief(question: str, scope=None, now: datetime | None = None,
         "depth": depth,
         "complexity_markers": markers,
         "subquestions": _subquestions(question, multi_lane),
-        # Compatibility semantic outputs; concrete filenames live only in
-        # deliverable_manifest.required_files.
         "output": ["report", "evidence", "counterevidence", "limitations"],
         "completion_criteria": completion,
     }

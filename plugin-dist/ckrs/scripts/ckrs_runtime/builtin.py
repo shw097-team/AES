@@ -8,7 +8,7 @@ import os
 import re
 from pathlib import Path
 
-from .brief import parse_brief
+from .brief import RESEARCH_MODES, parse_brief
 from .core import (
     CliError, SCHEMA_VERSION, BudgetLedger, read_file_checked, read_json,
     sha256_bytes, split_query_terms, utc_now, write_json_atomic,
@@ -48,6 +48,22 @@ def _dependency_metadata(plugin_root: Path) -> tuple[dict, str]:
         "找不到 bundled plugin dependencies.json；拒絕猜測執行期依賴狀態", 3)
 
 
+def _plugin_tree_sha256(plugin_root: Path) -> str:
+    """Stable content identity; excludes tests and runtime caches."""
+    skip_parts = {"tests", "__pycache__", ".pytest_cache", ".git"}
+    rows = []
+    for path in plugin_root.rglob("*"):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(plugin_root)
+        if any(part in skip_parts for part in rel.parts):
+            continue
+        rows.append(
+            rel.as_posix() + "\0" + sha256_bytes(path.read_bytes()) + "\n"
+        )
+    return sha256_bytes("".join(sorted(rows)).encode("utf-8"))
+
+
 def cmd_version(args: list[str], ctx: dict) -> dict:
     if args:
         raise CliError("BAD_ARGUMENTS", "version 不接受參數")
@@ -58,6 +74,7 @@ def cmd_version(args: list[str], ctx: dict) -> dict:
     if dep_runtime is not False:
         raise CliError("DEPENDENCY_METADATA_INVALID",
                        "CKRS bundled dependency metadata 必須明示 runtime_dependency_on_pa_ases=false", 3)
+    tree_sha = _plugin_tree_sha256(plugin_root)
     return {
         "ok": True,
         "schema_version": SCHEMA_VERSION,
@@ -66,6 +83,13 @@ def cmd_version(args: list[str], ctx: dict) -> dict:
         "plugin_root": str(plugin_root),
         "plugin_manifest_sha256": sha256_bytes(
             (plugin_root / "plugin.json").read_bytes()),
+        "plugin_tree_sha256": tree_sha,
+        "plugin_identity": {
+            "name": meta.get("name"),
+            "version": meta.get("version"),
+            "tree_sha256": tree_sha,
+            "identity_basis": "VERSION_AND_CONTENT_TREE_NOT_CACHE_PATH",
+        },
         "schema": meta.get("$schema"),
         "entries": _skill_entries(plugin_root),
         "runtime_dependency_on_pa_ases": dep_runtime,
@@ -156,6 +180,10 @@ def cmd_capabilities(args: list[str], ctx: dict) -> dict:
          "basis": "rejects prefilled conclusion/observed; derives from counterexample and executed stdout"},
         {"capability": "specialist_deep_positive", "status": "U1_DEPENDENT",
          "basis": "COMPLETE requires all U1 branches HIT; LIMITED is never positive PASS"},
+        {"capability": "outcome_driven_jit_dag", "status": "AVAILABLE",
+         "basis": "local executable O0-O8 state contract; native host executes retrieval/subagents and Main remains the single canonical writer"},
+        {"capability": "portable_delivery_manifest", "status": "AVAILABLE",
+         "basis": "manifest-build/manifest-verify with relative paths, SHA-256 and drift/omission checks"},
     ]
     blocked = [c["capability"] for c in capabilities
                if c["status"] in ("BLOCKED", "BLOCKED_CONFIGURATION_MISSING",
@@ -184,8 +212,8 @@ def cmd_brief(args: list[str], ctx: dict) -> dict:
     parser.add_argument("--scope-json")
     parser.add_argument("--scope-file", type=Path)
     parser.add_argument("--mode", "--research-mode", dest="mode",
-                        choices=("quick", "standard", "exhaustive"),
-                        help="研究模式；未指定時預設 exhaustive")
+                        choices=RESEARCH_MODES,
+                        help="研究模式；未指定時預設 adaptive")
     parser.add_argument("--out", type=Path)
     ns = parser.parse_args(args)
     scope = None
@@ -204,11 +232,18 @@ def cmd_brief(args: list[str], ctx: dict) -> dict:
         except Exception as exc:  # noqa: BLE001
             raise CliError("BAD_SCOPE", f"scope-file 無效：{exc}") from exc
     brief = parse_brief(ns.question, scope, research_mode=ns.mode)
-    out = None
     if ns.out:
         write_json_atomic(ns.out, brief)
-        out = str(ns.out)
-    return {"ok": True, "brief": brief, "out": out}
+        return {
+            "ok": True,
+            "kind": "BriefReceipt",
+            "brief_ref": ns.out.name,
+            "brief_sha256": sha256_bytes(ns.out.read_bytes()),
+            "research_mode": brief["research_mode"],
+            "status": brief["status"],
+            "outcome_contract_kind": brief["outcome_contract"]["kind"],
+        }
+    return {"ok": True, "brief": brief, "out": None}
 
 
 def _select_findings(question: str, lines: list[str]) -> tuple[list[dict], list[str]]:
@@ -393,3 +428,6 @@ def register(api, context: dict) -> None:
     api.command("bootstrap-research", cmd_bootstrap_research,
                 "C01 小型授權來源研究（非完整產品）")
     api.command("budget", cmd_budget, "六類 budget ledger 讀回與累計限制")
+    from . import artifacts, jit
+    jit.register(api)
+    artifacts.register(api)

@@ -40,7 +40,9 @@ def test_nine_root_three_family_query_conflict_and_coverage(tmp_path):
         "--out", str(out))
     assert proc.returncode == 0, proc.stderr
     assert body["ok"] is True
-    ledger = body["ledger"]
+    assert body["kind"] == "SearchReceipt"
+    assert "ledger" not in body
+    ledger = json.loads((out / "query-ledger.json").read_text(encoding="utf-8"))
     assert ledger["scope_id"] == "fixture-nine"
     assert len(ledger["roots"]) == 9
     roots = by_id(ledger["roots"])
@@ -223,17 +225,32 @@ def test_query_ledger_summary_first_and_separated_status(tmp_path):
         "--query", "ORCHID-404", "--scope-id", "fixture-nine",
         "--summary-only", "--out", str(out))
     assert proc.returncode == 0, proc.stderr
-    ledger = body["ledger"]
+    assert body["kind"] == "SearchReceipt"
+    assert "ledger" not in body
+    ledger = json.loads((out / "query-ledger.json").read_text(encoding="utf-8"))
     assert ledger["operation_status"] == "SUCCESS"
     assert ledger["retrieval_mode"].startswith("exact_lexical")
     assert ledger["scope_limitations"]
     assert ledger["findings"] == []
     assert ledger["findings_total"] > 0
     assert ledger["findings_truncated"] is True
-    assert ledger["findings_ref"] == "findings-full.json"
-    full = json.loads((out / "findings-full.json").read_text(encoding="utf-8"))
-    assert len(full["findings"]) == ledger["findings_total"]
+    assert ledger["findings_ref"] is None
+    assert ledger["drilldown"]["required"] is True
+    assert ledger["drilldown"]["materialized"] is False
+    assert not (out / "findings-full.json").exists()
     assert ledger["status"] == "LIMITED"  # compatibility alias only
+
+    proc2, body2 = run_search(
+        "--registry", str(FIX / "roots-9.json"),
+        "--query", "ORCHID-404", "--scope-id", "fixture-nine",
+        "--drilldown", "--out", str(out))
+    assert proc2.returncode == 0, proc2.stderr
+    assert body2["findings_ref"] == "findings-full.json"
+    drill = json.loads((out / "query-ledger.json").read_text(encoding="utf-8"))
+    assert drill["drilldown"]["materialized"] is True
+    full = json.loads((out / "findings-full.json").read_text(encoding="utf-8"))
+    assert len(full["findings"]) == drill["findings_total"]
+    assert full["findings_total"] == ledger["findings_total"]
 
 
 def _make_junction(link: Path, target: Path) -> None:

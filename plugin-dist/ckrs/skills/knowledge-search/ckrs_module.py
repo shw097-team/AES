@@ -12,7 +12,7 @@ from pathlib import Path
 
 from ckrs_runtime.core import (
     CliError, SCHEMA_VERSION, has_reparse_in_existing_path, is_reparse_point,
-    read_file_checked, read_json, utc_now, write_json_atomic,
+    read_file_checked, read_json, sha256_bytes, utc_now, write_json_atomic,
 )
 
 
@@ -540,11 +540,17 @@ def cmd_search(args: list[str], ctx: dict) -> dict:
     parser.add_argument("--attachment", action="append")
     parser.add_argument("--attachments-json")
     parser.add_argument("--max-findings", type=int, default=None,
-                        help="限制 findings 數量；未指定時維持 v0.3.x 完整輸出")
-    parser.add_argument("--summary-only", action="store_true")
+                        help="限制 ledger 內 findings 數量")
+    parser.add_argument("--summary-only", action="store_true",
+                        help="只落 query-ledger/roots-snapshot，不落 findings-full")
+    parser.add_argument("--drilldown", action="store_true",
+                        help="明確 drilldown 時才落 findings-full.json")
     ns = parser.parse_args(args)
     if ns.max_findings is not None and ns.max_findings < 0:
         raise CliError("BAD_ARGUMENTS", "--max-findings 必須 >= 0", 2)
+    if ns.summary_only and ns.drilldown:
+        raise CliError("BAD_ARGUMENTS",
+                       "--summary-only 與 --drilldown 不可同時使用", 2)
     registry = _load_registry(ns.registry)
     if ns.scope_id and ns.scope_id != registry["scope_id"]:
         raise CliError(
@@ -574,12 +580,22 @@ def cmd_search(args: list[str], ctx: dict) -> dict:
     conflicts = _conflicts(query, all_findings)
     engine = ("ripgrep" if "ripgrep" in engines else
               "python_fallback" if engines else "none")
-    limit = 0 if ns.summary_only else ns.max_findings
+    if ns.summary_only:
+        limit = 0
+    elif ns.drilldown:
+        limit = 0 if ns.max_findings is None else ns.max_findings
+    else:
+        limit = ns.max_findings
     truncated = limit is not None and len(all_findings) > limit
+    persist_full = (
+        ns.drilldown
+        or (not ns.summary_only and ns.max_findings is not None and truncated)
+    )
+    findings_ref = "findings-full.json" if persist_full else None
     # Bound every match-derived summary array; full hits live in
-    # findings-full.json only when persisted with --out.
+    # findings-full.json only on explicit drilldown or bounded legacy export.
     summary_locator_cap = (
-        20 if ns.summary_only
+        20 if ns.summary_only or ns.drilldown
         else 10**9 if limit is None
         else max(20, min(limit, 100)))
 
@@ -636,19 +652,26 @@ def cmd_search(args: list[str], ctx: dict) -> dict:
     errored_atts = [a for a in att_summaries if a.get("outcome") in {"ERROR", "PARTIAL"}]
     if errored_atts:
         scope_limitations.append(f"{len(errored_atts)} attachment(s) had search-engine errors")
-    if truncated:
+    if ns.summary_only and all_findings:
+        scope_limitations.append(
+            f"summary-only: returned 0 of {len(all_findings)} findings; full findings deferred until explicit --drilldown")
+    elif ns.drilldown:
+        scope_limitations.append(
+            f"drilldown: materialized {len(all_findings)} findings at findings-full.json; returned {limit if limit is not None else len(all_findings)} in ledger")
+    elif truncated:
         if ns.out:
             scope_limitations.append(
                 f"returned {limit} of {len(all_findings)} findings; full findings at findings-full.json")
         else:
             scope_limitations.append(
-                f"returned {limit} of {len(all_findings)} findings; rerun with --out to persist full findings")
+                f"returned {limit} of {len(all_findings)} findings; rerun with --out --drilldown to persist full findings")
     ledger = {
         "schema_version": SCHEMA_VERSION,
         "kind": "QueryLedger",
         "created_at": utc_now(),
         "scope_id": registry["scope_id"],
-        "registry": registry["registry_path"],
+        "registry_ref": Path(str(registry["registry_path"])).name,
+        "registry_basis": "caller_authorized_external_basename_only",
         "query": query,
         "engine": engine,
         "roots": root_summaries,
@@ -656,8 +679,16 @@ def cmd_search(args: list[str], ctx: dict) -> dict:
         "session_attachments": att_summaries,
         "findings": all_findings if limit is None else all_findings[:limit],
         "findings_total": len(all_findings),
+        "findings_returned": (len(all_findings) if limit is None
+                              else min(len(all_findings), limit)),
         "findings_truncated": truncated,
-        "findings_ref": "findings-full.json" if truncated and ns.out else None,
+        "findings_ref": findings_ref if (persist_full and ns.out) else None,
+        "drilldown": {
+            "required": bool(all_findings) and (ns.summary_only or truncated),
+            "materialized": bool(persist_full and ns.out),
+            "mode": "rerun_search_with_--drilldown",
+            "artifact_ref": findings_ref if persist_full and ns.out else None,
+        },
         "conflicts": conflicts,
         "operation_status": operation_status,
         "retrieval_mode": retrieval_mode,
@@ -666,7 +697,6 @@ def cmd_search(args: list[str], ctx: dict) -> dict:
         # separate operation_status / retrieval_mode / scope_limitations.
         "status": "LIMITED",
         "limitations": scope_limitations,
-        "requested_out": str(ns.out) if ns.out else None,
     }
     if ns.out:
         out = Path(ns.out)
@@ -674,8 +704,9 @@ def cmd_search(args: list[str], ctx: dict) -> dict:
             raise CliError("OUTPUT_UNSAFE", f"拒絕 symlink 輸出：{out}", 3)
         out.mkdir(parents=True, exist_ok=True)
         write_json_atomic(out / "query-ledger.json", ledger)
-        if truncated:
-            write_json_atomic(out / "findings-full.json", {
+        full_path = out / "findings-full.json"
+        if persist_full:
+            write_json_atomic(full_path, {
                 "schema_version": SCHEMA_VERSION,
                 "kind": "QueryFindingsFull",
                 "query": query,
@@ -683,9 +714,8 @@ def cmd_search(args: list[str], ctx: dict) -> dict:
                 "findings": all_findings,
             })
         else:
-            stale = out / "findings-full.json"
-            if stale.is_file() and not stale.is_symlink():
-                stale.unlink()
+            if full_path.is_file() and not full_path.is_symlink():
+                full_path.unlink()
         write_json_atomic(out / "roots-snapshot.json", {
             "schema_version": SCHEMA_VERSION,
             "kind": "RootDiscoverySnapshot",
@@ -694,6 +724,31 @@ def cmd_search(args: list[str], ctx: dict) -> dict:
             "query": query,
             "roots": root_summaries,
         })
+        artifacts = [
+            {
+                "path": name,
+                "sha256": sha256_bytes((out / name).read_bytes()),
+                "bytes": (out / name).stat().st_size,
+            }
+            for name in ("query-ledger.json", "roots-snapshot.json",
+                         "findings-full.json")
+            if (out / name).is_file()
+        ]
+        return {
+            "ok": True,
+            "kind": "SearchReceipt",
+            "scope_id": ledger["scope_id"],
+            "query": query,
+            "operation_status": operation_status,
+            "retrieval_mode": retrieval_mode,
+            "findings_total": ledger["findings_total"],
+            "findings_returned": ledger["findings_returned"],
+            "findings_truncated": ledger["findings_truncated"],
+            "findings_ref": ledger["findings_ref"],
+            "drilldown": ledger["drilldown"],
+            "artifacts": artifacts,
+            "scope_limitations": scope_limitations,
+        }
     return {"ok": True, "ledger": ledger}
 
 

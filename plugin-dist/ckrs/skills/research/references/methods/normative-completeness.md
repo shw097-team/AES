@@ -47,6 +47,13 @@ security requirements, API contracts or version differences.
    applicable obligations such as client_id transmission/non-secrecy,
    proof identifiers (`jti`, `ath`), TLS/server-authentication requirements,
    redirect/URI scheme restrictions, token-request duties and error responses.
+   Where implicated, also check error status/challenge duties such as
+   `invalid_client` with HTTP 401 and `WWW-Authenticate`, PKCE server-side
+   challenge/code association and `invalid_grant` on mismatch, refresh-token
+   unforgeability, open-redirector bans, TLS server authentication at both
+   authorization and token endpoints, `client_id` non-secrecy and token-request
+   transmission, legacy-grant risk/preconditions, input sanitisation,
+   resource-server token validation and token-type metadata.
    This deeper coverage is expected on the controlled high-allowance track, but
    must remain concise and cite readable original locators.
 10. **Depth closure for each material point.** Do not stop at naming the rule.
@@ -58,6 +65,11 @@ security requirements, API contracts or version differences.
     variants, spoofed forwarding or client-certificate headers, replay or jti
     reuse, wrong signature, revocation/expiry, downgrade, or replica races)
     and label engineering inferences as implementation inference. When
+    deciding whether a control is inference or normative, first check whether
+    the cited RFC section states a MUST/SHOULD for that control (for example
+    input sanitisation, resource-server token validation, TLS server
+    authentication); cite the clause and preserve its strength rather than
+    mislabelling it as inference. When
     contrasting an older and a newer RFC, quote the older rule's full
     preconditions as well as the newer rule's changed strength (for example,
     the original ROPC premises that the client is highly trusted and other

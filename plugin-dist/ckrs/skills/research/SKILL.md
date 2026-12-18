@@ -66,6 +66,15 @@ call a second complete primary workflow when an admitted one is already active.
     preconditions that appear in that section or its directly linked
     subsection, even when the prompt does not repeat those words. Answer with
     precise locators; mark anything not stated in the corpus `UNSPECIFIED`.
+    Where the scenario implicates them, include token-endpoint error status
+    and challenge duties (for example `invalid_client`, HTTP 401 and a
+    matching `WWW-Authenticate` scheme), PKCE server-side challenge/code
+    association and `invalid_grant` on mismatch, refresh-token
+    unforgeability, open-redirector bans, TLS server authentication at both
+    authorization and token endpoints, `client_id` transmission/non-secrecy,
+    legacy-grant risk and preconditions (for example ROPC), input
+    sanitisation duties, resource-server token validation and token-type
+    metadata duties.
     Keep the answer concise: use targeted `rg` plus small line slices rather
     than reading whole RFCs, and obey the research deadline/fallback rules.
 13. For standards/security engineering answers, close each material point at
@@ -75,6 +84,11 @@ call a second complete primary workflow when an admitted one is already active.
     (d) positive and negative tests, including the scenario's realistic
     attack vectors and rejection cases. Label engineering inferences as
     implementation inference and never turn a SHOULD/RECOMMENDED into a MUST.
+    Before labelling a control as implementation inference, check whether the
+    cited RFC section itself states a MUST/SHOULD for it (for example input
+    sanitisation, resource-server token validation or TLS server
+    authentication); if so, cite that clause and state its normative strength
+    instead of downgrading it to inference.
     When controls or tests are requested, cover the specific bypass classes
     implied by the mechanism (for example open-redirect parameters and URL
     parsing bypasses; header forgery and TLS-termination trust boundaries;

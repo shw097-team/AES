@@ -1,6 +1,12 @@
 # CKRS — Composable Knowledge & Research Stack (Codex plugin)
 
-**Version `0.3.0` · Released / Primary (2026-12-18) · Formal Evaluation v2: `UPGRADE_EFFECTIVE`**
+**Version `0.4.0` · Candidate upgrade on `feat/ckrs-v0.4.0-2026.12.18`**
+
+v0.4.0 adds length-aware Windows search batching, separated QueryLedger
+operation/mode/limitations fields with bounded summary-first findings, mode-aware
+research briefs (`quick`/`standard`/`exhaustive`) with deliverable manifests, strict
+budget-key validation, and a mode-constrained research skill. v0.3.0 release claims
+and frozen v2 evidence remain historical and unchanged.
 
 `ckrs` is the self-sufficient Codex plugin for Composable Knowledge & Research Stack. It ships three Skills (`research`, `knowledge-search`, `technical-investigation`) and a Python CLI at `scripts/ckrs.py`. It runs independently of PA-ASES and uses the Native Codex host plus Python standard library and optional tools declared in the plugin-root `dependencies.json`.
 

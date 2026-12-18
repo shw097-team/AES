@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import importlib.util
 import os
 import shutil
 import subprocess
@@ -150,6 +151,89 @@ def test_two_scoped_runs_are_isolated_and_relative_located(tmp_path):
     assert proc_wrong.returncode != 0
     assert body_wrong["ok"] is False
     assert body_wrong["error"]["code"] == "SCOPE_MISMATCH"
+
+
+def test_long_windows_path_list_uses_length_aware_batches(tmp_path):
+    allowed = tmp_path / "long-paths"
+    allowed.mkdir()
+    # >32K UTF-16 chars if all paths are passed in one rg argv, but each
+    # individual path stays short enough for the filesystem.
+    stem = "long-path-segment-" + ("x" * 112)
+    for i in range(170):
+        p = allowed / f"{stem}-{i:03d}.txt"
+        p.write_text("nothing here\n" if i else "LONG-PATH-HIT\n", encoding="utf-8")
+    registry = tmp_path / "registry.json"
+    registry.write_text(json.dumps({
+        "schema_version": 1, "scope_id": "long-path-fixture",
+        "allowed_base": str(allowed),
+        "roots": [{
+            "root_id": "long-root", "family": "knowledge", "owner": "x",
+            "scope": "fixture", "enabled": True, "authorized": True,
+            "evidence_ref": "fixture", "kind": "project_files", "path": ".",
+        }],
+    }), encoding="utf-8")
+    proc, body = run_search(
+        "--registry", str(registry), "--query", "LONG-PATH-HIT")
+    assert proc.returncode == 0, proc.stderr
+    assert body["ok"] is True
+    assert body["ledger"]["findings_total"] == 1
+    assert body["ledger"]["operation_status"] == "SUCCESS"
+    assert body["ledger"]["retrieval_mode"].startswith("exact_lexical")
+
+
+def test_search_batches_by_windows_utf16_command_length(monkeypatch):
+    scripts = str((PLUGIN / "scripts").resolve())
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+    spec = importlib.util.spec_from_file_location(
+        "ckrs_c02_batch_test",
+        PLUGIN / "skills" / "knowledge-search" / "ckrs_module.py")
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    files = [
+        Path("C:/授權資料/長路徑 segment") / f"{'字' * 90}-{i:03d}.md"
+        for i in range(400)
+    ]
+    calls = []
+
+    def fake_run(command, **kwargs):
+        calls.append(list(command))
+        return subprocess.CompletedProcess(command, 1, "", "")
+
+    monkeypatch.setattr(module.shutil, "which", lambda _: "rg")
+    monkeypatch.setattr(module.subprocess, "run", fake_run)
+    matches, engine, errors = module._search_files_raw("UNIQUE-TOKEN", files)
+    assert matches == [] and engine == "ripgrep" and errors == []
+    assert len(calls) > 1
+    seen = []
+    for command in calls:
+        args = command[command.index("--") + 2:]
+        seen.extend(args)
+        units = len(module.subprocess.list2cmdline(command).encode(
+            "utf-16-le", "surrogatepass")) // 2
+        assert units <= 24000
+    assert seen == [str(p) for p in files]
+
+
+def test_query_ledger_summary_first_and_separated_status(tmp_path):
+    out = tmp_path / "ledger-summary"
+    proc, body = run_search(
+        "--registry", str(FIX / "roots-9.json"),
+        "--query", "ORCHID-404", "--scope-id", "fixture-nine",
+        "--summary-only", "--out", str(out))
+    assert proc.returncode == 0, proc.stderr
+    ledger = body["ledger"]
+    assert ledger["operation_status"] == "SUCCESS"
+    assert ledger["retrieval_mode"].startswith("exact_lexical")
+    assert ledger["scope_limitations"]
+    assert ledger["findings"] == []
+    assert ledger["findings_total"] > 0
+    assert ledger["findings_truncated"] is True
+    assert ledger["findings_ref"] == "findings-full.json"
+    full = json.loads((out / "findings-full.json").read_text(encoding="utf-8"))
+    assert len(full["findings"]) == ledger["findings_total"]
+    assert ledger["status"] == "LIMITED"  # compatibility alias only
 
 
 def _make_junction(link: Path, target: Path) -> None:

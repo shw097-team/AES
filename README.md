@@ -2,6 +2,12 @@
 
 **Version `0.3.0` · Released / Primary / Main (2026-12-18) · Formal Evaluation v2: `UPGRADE_EFFECTIVE`**
 
+> **v0.4.0 upgrade branch note:** `feat/ckrs-v0.4.0-2026.12.18` is a candidate upgrade
+> adding length-aware Windows search batching, QueryLedger status/mode separation with
+> summary-first artifacts, mode-aware briefs and strict budget-key validation. It does
+> not alter the released v0.3.0 tag or frozen v2 evaluation evidence; formal promotion
+> remains an Owner decision after new evaluation.
+
 CKRS is a self-sufficient Codex plugin that composes Native Codex research with authorized knowledge sources, QMD section-aware retrieval, evidence synthesis, technical investigation and RCA. It runs independently of PA-ASES at runtime.
 
 ## Release status

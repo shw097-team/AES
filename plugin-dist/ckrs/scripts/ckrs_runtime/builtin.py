@@ -183,6 +183,9 @@ def cmd_brief(args: list[str], ctx: dict) -> dict:
     parser.add_argument("--question", required=True)
     parser.add_argument("--scope-json")
     parser.add_argument("--scope-file", type=Path)
+    parser.add_argument("--mode", "--research-mode", dest="mode",
+                        choices=("quick", "standard", "exhaustive"),
+                        help="研究模式；未指定時預設 exhaustive")
     parser.add_argument("--out", type=Path)
     ns = parser.parse_args(args)
     scope = None
@@ -200,7 +203,7 @@ def cmd_brief(args: list[str], ctx: dict) -> dict:
             scope = read_json(ns.scope_file)
         except Exception as exc:  # noqa: BLE001
             raise CliError("BAD_SCOPE", f"scope-file 無效：{exc}") from exc
-    brief = parse_brief(ns.question, scope)
+    brief = parse_brief(ns.question, scope, research_mode=ns.mode)
     out = None
     if ns.out:
         write_json_atomic(ns.out, brief)
@@ -261,7 +264,7 @@ def cmd_bootstrap_research(args: list[str], ctx: dict) -> dict:
             "path": rel_name,
         }],
     }
-    brief = parse_brief(ns.question, scope)
+    brief = parse_brief(ns.question, scope, research_mode="standard")
     out = Path(ns.out)
     if out.exists() and (out.is_symlink()):
         raise CliError("OUTPUT_UNSAFE", f"拒絕 symlink 輸出目錄：{out}")

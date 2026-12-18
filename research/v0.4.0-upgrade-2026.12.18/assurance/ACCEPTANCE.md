@@ -11,6 +11,6 @@ Status: `TEST_ENV_ONLY_LOCAL_ASSURANCE` — not a self-signed formal release ver
 | A5 regression | PASS | full suite 92 passed on commit `4112ee7e3e3afc3fdd310c2078f1f053f5bf98af`; receipt bound to raw output |
 | A6 fresh review | PASS | `reviews/FRESH_REVIEW.md` ACCEPT; P0/P1=0; v2 frozen evidence and v0.3.0 tag unchanged |
 | A7 delivery | PASS | candidate zip 189,114 bytes / 45 files; private 0.3.0→0.4.0 install, rollback to 0.3.0, reinstall 0.4.0 all exit 0 |
-| A8 push | PENDING_UNTIL_REMOTE_READBACK | branch push and remote hash readback performed by delivery step |
+| A8 push | PASS | branch `feat/ckrs-v0.4.0-2026.12.18` pushed to `shw097-team/CKRS`; remote hash `e5796cebf54fd2cf5cba4e5cf39f04927cb75cdc` matches local |
 
 Formal promotion, production readiness and independent qualification remain `NOT_CLAIMED`.

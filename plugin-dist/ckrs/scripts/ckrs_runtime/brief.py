@@ -340,8 +340,27 @@ def parse_brief(question: str, scope=None, now: datetime | None = None,
     dimensions = _requested_dimensions(question, multi_lane)
     dag_profile = _dynamic_dag_profile()
     budget_profile = _budget_profile()
+    multi_source_required = bool(multi_lane or mode in ("standard", "exhaustive"))
+    min_locators = 3 if mode == "quick" else (12 if multi_lane else 8)
+    min_sources = 1 if mode == "quick" else (3 if multi_source_required else 2)
+    min_ratio = 0.0 if mode == "quick" else (0.25 if multi_lane else 0.15)
+    coverage_obligations = {
+        "requested_dimensions": list(dimensions),
+        "source_inventory_required": multi_source_required,
+        "later_or_contrary_sources_required": multi_lane,
+        "minimum_depth": depth,
+        "audit_thresholds": {
+            "min_locators": min_locators,
+            "min_distinct_source_files": min_sources,
+            "min_source_coverage_ratio": min_ratio,
+            "strict_coverage_recommended": bool(
+                mode in ("adaptive", "standard", "exhaustive") and multi_lane),
+            "min_source_coverage_note": "ratio of referenced filenames to authorized source inventory; advisory heuristic, not proof of reading",
+        },
+    }
     completion = [
         "canonical report covers every requested dimension or records an explicit gap",
+        "run report-audit and resolve missing dimensions / coverage gaps before finalization",
         "material findings bind to readable original locators and exact excerpts",
         "material claims keep provenance, independence, semantic alignment and challenge distinct",
         "coverage records HIT/NO_MATCH/unavailable/skipped honestly",
@@ -382,6 +401,7 @@ def parse_brief(question: str, scope=None, now: datetime | None = None,
         "required_sections": list(manifest["required_sections"]),
         "lazy_artifacts": list(manifest["lazy_artifacts"]),
         "artifact_policy": manifest["artifact_policy"],
+        "coverage_obligations": coverage_obligations,
         "dynamic_dag": dag_profile,
         "completion_criteria": list(completion),
     }

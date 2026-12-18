@@ -59,9 +59,27 @@ native Codex tools rather than rebuilding search, planners or observability.
    `<run-dir>/<canonical_report>` (default `research-report.md`; `answer.md` for
    quick). Do not copy it to the workspace root or elsewhere. Expand every
    requested dimension with substantive inventories, comparisons, constraints,
-   gaps and later routes—not just names. Bind material statements to exact
-   `file:line` / source locators and short verbatim excerpts. Preserve contrary
-   evidence, unresolved conflicts and `UNVERIFIED`/`INSUFFICIENT` limitations.
+   gaps and later routes—not just names. For long or heterogeneous corpora,
+   inventory the authorized source files and cover the major documents, later
+   revisions, named lists and contrary evidence; do not stop after the first
+   thin pass over the most obvious files. Bind material statements to exact
+   locators and short verbatim excerpts. Keep the main report concise and free
+   of CLI/tool narration; put methodology and ledgers in attachments.
+
+   Before finalizing, run the deterministic coverage audit:
+   ```powershell
+   python <plugin-root>/scripts/ckrs.py report-audit `
+     --report <run-dir>/<canonical_report> `
+     --brief-file <run-dir>/brief.json `
+     --source-root <authorized-source-root> `
+     --strict-coverage --out <run-dir>/report-audit.json
+   ```
+   It reports `missing_dimensions`, locator counts, source-inventory coverage,
+   and invalid explicit file locators. If any error appears (missing dimension,
+   `LOCATOR_COUNT_BELOW_MIN`, `SOURCE_COVERAGE_BELOW_MIN`, invalid locator),
+   treat it as an O4 coverage gap: run targeted O1b/O3b re-read, update the
+   report, and rerun the audit before marking O8 done. The audit is a coverage
+   heuristic, not a semantic truth judge.
 
 5. **Evidence axes and triggers.** For structured claims use
    `evidence-verify`. It reports four separate axes: `provenance`,

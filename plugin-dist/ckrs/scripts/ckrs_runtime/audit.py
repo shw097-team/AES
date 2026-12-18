@@ -1,0 +1,365 @@
+"""Deterministic report audit: dimensions, locators and source coverage."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+from pathlib import Path
+
+from .brief import DIMENSION_HINTS
+from .core import (
+    CliError, is_reparse_point, read_file_checked, sha256_bytes, utc_now,
+    write_json_atomic,
+)
+
+
+EXTRA_DIMENSION_LABELS = {
+    "evidence": ("證據", "引用", "來源", "evidence"),
+    "limitations": ("限制", "局限", "未證", "limitations"),
+    "answer": ("答案", "結論", "answer"),
+    "source_locator": ("定位", "來源", "locator"),
+    "findings": ("發現", "整理", "結果", "findings"),
+}
+
+LOCATOR_PATTERNS = (
+    ("file_ref", re.compile(r"\bfile:[^\s`'\"<>]+:\d+")),
+    ("bracket_ref", re.compile(r"《[^》\n]{1,100}》\s*[:：]\s*\d+(?:\s*[-–]\s*\d+)?")),
+    ("L_ref", re.compile(r"\bL\d+(?:\s*[-–]\s*L?\d+)?")),
+    ("line_cn", re.compile(r"第\s*\d+\s*行")),
+    ("filename_line", re.compile(
+        r"[A-Za-z0-9_.\-\u4e00-\u9fff]+"
+        r"\.(?:md|txt|json|html|htm|pdf|docx|xlsx|pptx)\s*[:：]\s*\d+"
+        r"(?:\s*[-–]\s*\d+)?")),
+)
+
+
+class JsonParser(argparse.ArgumentParser):
+    def error(self, message):
+        raise CliError("BAD_ARGUMENTS", message, 2)
+
+
+def _read_json(path: Path, label: str) -> dict:
+    raw, _, _ = read_file_checked(path, max_bytes=8 * 1024 * 1024)
+    try:
+        obj = json.loads(raw.decode("utf-8-sig"))
+    except Exception as exc:  # noqa: BLE001
+        raise CliError("JSON_INVALID", f"{label} JSON 無效：{exc}", 2) from exc
+    if not isinstance(obj, dict):
+        raise CliError("JSON_INVALID", f"{label} 必須是 object", 2)
+    return obj
+
+
+def _read_text(path: Path, label: str) -> str:
+    raw, _, _ = read_file_checked(path, max_bytes=16 * 1024 * 1024)
+    return raw.decode("utf-8-sig", errors="replace")
+
+
+def _safe_rel(value: str) -> str | None:
+    text = str(value or "").replace("\\", "/").strip()
+    if (not text or text.startswith("/") or ":" in text):
+        return None
+    p = Path(text)
+    if p.is_absolute() or ".." in p.parts or "." in p.parts:
+        return None
+    return p.as_posix()
+
+
+def _scan_inventory(root: Path):
+    root = root.resolve()
+    if not root.is_dir():
+        raise CliError("SOURCE_ROOT_MISSING", f"source root 不存在：{root}", 2)
+    if is_reparse_point(root):
+        raise CliError("SOURCE_ROOT_UNSAFE", "source root 不可為 reparse", 3)
+    files: list[Path] = []
+    errors: list[str] = []
+    skip_parts = {".git", "__pycache__", ".pytest_cache"}
+
+    def walk(directory: Path) -> None:
+        try:
+            entries = sorted(os.scandir(directory), key=lambda e: e.name.lower())
+        except OSError as exc:
+            errors.append(f"SCAN_ERROR:{directory.name}:{exc}")
+            return
+        for entry in entries:
+            p = Path(entry.path)
+            if any(part in skip_parts for part in p.relative_to(root).parts):
+                continue
+            if is_reparse_point(p):
+                errors.append("REPARSE_SKIPPED:" + p.relative_to(root).as_posix())
+                continue
+            try:
+                if entry.is_dir(follow_symlinks=False):
+                    walk(p)
+                elif entry.is_file(follow_symlinks=False):
+                    files.append(p)
+            except OSError as exc:
+                errors.append(
+                    "ENTRY_ERROR:" + p.relative_to(root).as_posix() + ":" + str(exc))
+
+    walk(root)
+    rels = sorted(p.relative_to(root).as_posix() for p in files)
+    return root, rels, errors
+
+
+def _label_map() -> dict[str, tuple[str, ...]]:
+    labels = {k: tuple(v) for k, v in DIMENSION_HINTS}
+    for k, v in EXTRA_DIMENSION_LABELS.items():
+        labels[k] = tuple(dict.fromkeys((*labels.get(k, ()), *v)))
+    return labels
+
+
+def _extract_locators(text: str):
+    counts: dict[str, int] = {}
+    matches: list[str] = []
+    file_spans: list[tuple[int, int]] = []
+    for name, regex in LOCATOR_PATTERNS:
+        found = []
+        for m in regex.finditer(text):
+            start, end = m.span()
+            if name == "filename_line" and any(
+                    a <= start and end <= b for a, b in file_spans):
+                continue
+            found.append(m.group(0))
+        counts[name] = len(found)
+        matches.extend(found)
+        if name == "file_ref":
+            file_spans = [m.span() for m in regex.finditer(text)]
+    distinct = sorted(set(matches))
+    return matches, distinct, counts
+
+
+def _validate_explicit_locators(refs: list[str], inventory: set[str],
+                                root: Path | None) -> dict:
+    if root is None:
+        return {"checked": 0, "valid": 0, "invalid": [],
+                "skipped": "SOURCE_ROOT_NOT_PROVIDED"}
+    line_cache: dict[str, int] = {}
+    checked = valid = 0
+    invalid: list[dict] = []
+    unique_rel = {Path(rel).name: rel for rel in inventory}
+    name_counts: dict[str, int] = {}
+    for rel in inventory:
+        name_counts[Path(rel).name] = name_counts.get(Path(rel).name, 0) + 1
+
+    def line_count(rel: str) -> int:
+        if rel not in line_cache:
+            text = _read_text(root / rel, "source")
+            line_cache[rel] = len(text.splitlines())
+        return line_cache[rel]
+
+    for ref in refs:
+        rel = None
+        line = None
+        if ref.startswith("file:"):
+            body = ref[5:]
+            if ":" in body:
+                candidate, line_s = body.rsplit(":", 1)
+                rel = _safe_rel(candidate)
+                try:
+                    line = int(line_s)
+                except ValueError:
+                    line = None
+        else:
+            m = re.match(r"(.+)\.(?:md|txt|json|html|htm|pdf|docx|xlsx|pptx)\s*[:：]\s*(\d+)", ref, re.I)
+            if m:
+                name = Path(ref.split(":", 1)[0]).name
+                if name_counts.get(name) == 1:
+                    rel = unique_rel[name]
+                    line = int(m.group(2))
+        if not rel or line is None:
+            continue
+        checked += 1
+        if rel not in inventory or not (root / rel).is_file():
+            invalid.append({"ref": ref, "reason": "FILE_NOT_FOUND"})
+            continue
+        try:
+            maximum = line_count(rel)
+        except Exception:  # noqa: BLE001
+            invalid.append({"ref": ref, "reason": "FILE_UNREADABLE"})
+            continue
+        if line < 1 or line > maximum:
+            invalid.append({"ref": ref, "reason": "LINE_OUT_OF_RANGE",
+                            "line": line, "max_line": maximum})
+            continue
+        valid += 1
+    return {"checked": checked, "valid": valid, "invalid": invalid}
+
+
+def cmd_report_audit(args: list[str], ctx: dict) -> dict:
+    del ctx
+    p = JsonParser(prog="ckrs report-audit", add_help=False)
+    p.add_argument("--report", type=Path, required=True)
+    p.add_argument("--brief-file", type=Path)
+    p.add_argument("--dimension", action="append", default=[])
+    p.add_argument("--source-root", type=Path)
+    p.add_argument("--min-locators", type=int)
+    p.add_argument("--min-source-files", type=int)
+    p.add_argument("--min-source-coverage", type=float)
+    p.add_argument("--strict-coverage", action="store_true")
+    p.add_argument("--out", type=Path)
+    ns = p.parse_args(args)
+    if not ns.report.is_file():
+        raise CliError("REPORT_MISSING", f"report 不存在：{ns.report}", 2)
+
+    dimensions: list[str] = []
+    threshold = {
+        "min_locators": 12,
+        "min_distinct_source_files": 3,
+        "min_source_coverage_ratio": 0.25,
+    }
+    brief_contract = None
+    if ns.brief_file:
+        brief = _read_json(ns.brief_file, "brief")
+        if brief.get("kind") != "ResearchBrief":
+            raise CliError("BRIEF_INVALID", "report-audit 需要 ResearchBrief", 2)
+        brief_contract = brief.get("outcome_contract") or {}
+        dimensions.extend(brief_contract.get("requested_dimensions") or [])
+        obligations = brief_contract.get("coverage_obligations") or {}
+        configured = obligations.get("audit_thresholds") or {}
+        for key in threshold:
+            if isinstance(configured.get(key), (int, float)):
+                threshold[key] = configured[key]
+    for dim in ns.dimension:
+        if dim not in dimensions:
+            dimensions.append(dim)
+    if not dimensions:
+        raise CliError(
+            "DIMENSIONS_REQUIRED",
+            "需要 --brief-file 或至少一個 --dimension", 2)
+    if ns.min_locators is not None:
+        threshold["min_locators"] = ns.min_locators
+    if ns.min_source_files is not None:
+        threshold["min_distinct_source_files"] = ns.min_source_files
+    if ns.min_source_coverage is not None:
+        threshold["min_source_coverage_ratio"] = ns.min_source_coverage
+
+    report_text = _read_text(ns.report, "report")
+    report_norm = report_text.casefold()
+    labels = _label_map()
+    covered = []
+    missing = []
+    for dim in dimensions:
+        hints = labels.get(dim, (dim.replace("_", " "), dim))
+        if any(str(h).casefold() in report_norm for h in hints):
+            covered.append(dim)
+        else:
+            missing.append(dim)
+    matches, distinct, pattern_counts = _extract_locators(report_text)
+
+    source_info = None
+    errors: list[str] = []
+    warnings: list[str] = []
+    inventory_rels: list[str] = []
+    root = None
+    if ns.source_root:
+        root, inventory_rels, scan_errors = _scan_inventory(ns.source_root)
+        inv_set = set(inventory_rels)
+        referenced = []
+        for rel in inventory_rels:
+            pth = Path(rel)
+            names = {rel.casefold(), pth.name.casefold(), pth.stem.casefold()}
+            if any(len(n) >= 4 and n in report_norm for n in names):
+                referenced.append(rel)
+        coverage_ratio = (
+            round(len(referenced) / len(inventory_rels), 4)
+            if inventory_rels else 0.0)
+        source_info = {
+            "source_root_basename": Path(ns.source_root).name,
+            "inventory_file_count": len(inventory_rels),
+            "referenced_source_files": len(referenced),
+            "source_coverage_ratio": coverage_ratio,
+            "referenced_sample": referenced[:30],
+            "unreferenced_sample": [
+                rel for rel in inventory_rels if rel not in set(referenced)
+            ][:30],
+            "scan_errors": scan_errors[:20],
+        }
+        explicit_validation = _validate_explicit_locators(
+            matches, inv_set, root)
+    else:
+        explicit_validation = _validate_explicit_locators(
+            matches, set(), None)
+
+    for dim in missing:
+        errors.append("MISSING_DIMENSION:" + dim)
+    for bad in explicit_validation["invalid"]:
+        errors.append("INVALID_FILE_LOCATOR:" + str(bad.get("ref")))
+    locator_count = len(matches)
+    min_locators = int(threshold["min_locators"])
+    if locator_count < min_locators:
+        msg = f"LOCATOR_COUNT_BELOW_MIN:{locator_count}:{min_locators}"
+        (errors if ns.strict_coverage else warnings).append(msg)
+    if source_info is not None:
+        min_sources = int(threshold["min_distinct_source_files"])
+        min_ratio = float(threshold["min_source_coverage_ratio"])
+        if source_info["referenced_source_files"] < min_sources and min_sources > 0:
+            msg = (
+                f"SOURCE_FILE_COUNT_BELOW_MIN:"
+                f"{source_info['referenced_source_files']}:{min_sources}")
+            (errors if ns.strict_coverage else warnings).append(msg)
+        if source_info["source_coverage_ratio"] < min_ratio:
+            msg = (
+                f"SOURCE_COVERAGE_BELOW_MIN:"
+                f"{source_info['source_coverage_ratio']}:{min_ratio}")
+            (errors if ns.strict_coverage else warnings).append(msg)
+    errors = sorted(set(errors))
+    warnings = sorted(set(warnings))
+    result = {
+        "schema_version": 1,
+        "kind": "ReportAudit",
+        "at": utc_now(),
+        "report_ref": ns.report.name,
+        "report_sha256": sha256_bytes(ns.report.read_bytes()),
+        "report_bytes": ns.report.stat().st_size,
+        "report_lines": len(report_text.splitlines()),
+        "non_whitespace_chars": len(re.sub(r"\s+", "", report_text)),
+        "requested_dimensions": dimensions,
+        "covered_dimensions": covered,
+        "missing_dimensions": missing,
+        "locator_count": locator_count,
+        "distinct_locator_count": len(distinct),
+        "locator_pattern_counts": pattern_counts,
+        "distinct_locator_sample": distinct[:30],
+        "explicit_file_locators": explicit_validation,
+        "source_inventory": source_info,
+        "thresholds": {
+            "min_locators": min_locators,
+            "min_distinct_source_files": int(
+                threshold["min_distinct_source_files"]),
+            "min_source_coverage_ratio": float(
+                threshold["min_source_coverage_ratio"]),
+            "strict_coverage": bool(ns.strict_coverage),
+        },
+        "errors": errors,
+        "warnings": warnings,
+        "ok": not errors,
+        "limitations": [
+            "Deterministic coverage audit only; it does not prove semantic truth or completeness of every cited passage.",
+            "Source coverage detects filename mentions, not necessarily substantive reading.",
+        ],
+    }
+    status = 0 if result["ok"] else 1
+    if ns.out:
+        ns.out.parent.mkdir(parents=True, exist_ok=True)
+        write_json_atomic(ns.out, result)
+        return {
+            "ok": result["ok"],
+            "kind": "ReportAuditReceipt",
+            "result_ref": ns.out.name,
+            "result_sha256": sha256_bytes(ns.out.read_bytes()),
+            "missing_dimensions": missing,
+            "locator_count": locator_count,
+            "source_coverage_ratio": (
+                source_info["source_coverage_ratio"] if source_info else None),
+            "errors": errors,
+            "warnings": warnings,
+        }, status
+    return result, status
+
+
+def register(api) -> None:
+    api.command(
+        "report-audit", cmd_report_audit,
+        "檢查 canonical report 的 requested dimensions、定位計數與來源文件覆蓋")

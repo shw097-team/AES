@@ -1,19 +1,28 @@
 # CKRS — Composable Knowledge & Research Stack (Codex plugin)
 
-**Version `0.4.1` · Outcome-Driven JIT candidate on `feat/ckrs-v0.4.1-outcome-jit-2026.12.18`**
+**Version `0.5.0` · Outcome-Driven Closure candidate on `feat/ckrs-v0.5-outcome-closure-2026-12-19`**
 
-v0.4.1 fixes the v0.4.0 cost-allocation and verification defects found in the
-clean A/B RCA: adaptive brief by default, executable O0–O8 dynamic research
-DAG, trigger-based challenge, four-axis evidence (provenance / independence /
-semantic_alignment / challenge), lazy search artifacts, recomputed query
-summary, portable delivery manifests, and honest plugin tree identity.
+v0.5.0 builds on the v0.4.1 Outcome-Driven JIT candidate. v0.4.1 passed the
+SUNF-VNMCE isolated A/B task gate (CKRS 122/256 vs Native 113/256; wall
+1.30×; tokens 1.48×; critical errors 0) and its blind-review weaknesses drove
+v0.5's deterministic closure audit:
 
-The released `v0.3.0` tag and frozen `research/evidence-v2-2026.12.18/` remain
-unchanged. v0.4.1 is a **candidate** until a clean, isolated A/B passes the
-Owner's acceptance gate and the Owner authorizes promotion.
+- **report-audit** checks requested dimensions, locator counts across common
+  citation styles, source-inventory coverage and explicit `file:line` bounds.
+- **coverage_obligations** in `brief` carry dimension/source/locator targets
+  and recommend strict coverage for long multi-source tasks.
+- **Skill** treats audit gaps as JIT O4 gaps, triggers targeted O1b/O3b
+  re-read, and keeps CLI narration out of the main report.
+
+The released `v0.3.0` tag, v0.4.1 A/B evidence and frozen
+`research/evidence-v2-2026.12.18/` remain unchanged. v0.5.0 is a **candidate**
+and has not been formally released or independently A/B-tested as v0.5.
 
 ## Highlights
 
+- **Report audit (`report-audit`)** — deterministic dimension/locator/source
+  coverage audit with `--strict-coverage` fail-closed mode and file:line bound
+  validation; does not pretend semantic entailment.
 - **OutcomeContract (`brief`)** — defaults to `adaptive`; `quick`, `standard`
   and explicit `exhaustive` remain available. Carries requested dimensions,
   minimum depth, evidence policy, budget profile, canonical report and lazy
@@ -74,7 +83,7 @@ python -B -m pytest -q -p no:cacheprovider `
   --ignore=tests/technical-investigation/fixtures tests plugin-dist/ckrs/tests
 ```
 
-Candidate regression: **101 passed**. The v0.4.0 clean A/B result
+v0.4.1 regression: **101 passed**; v0.5 adds report-audit tests. The v0.4.0 clean A/B result
 **Native 62/64 vs CKRS v0.4.0 57/64** remains historical evidence; v0.4.1's
 A/B validation must be run separately in an isolated environment and is not
 claimed by this README.

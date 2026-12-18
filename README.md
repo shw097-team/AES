@@ -2,9 +2,9 @@
 
 **Released `main`: v0.3.0 · Primary (2026-12-18) · Formal Evaluation v2: `UPGRADE_EFFECTIVE`**
 
-**This branch candidate: v0.4.1 Outcome-Driven JIT — not formally released; isolated A/B NOT_RUN.**
+**This branch candidate: v0.5.0 Outcome-Driven Closure — built on v0.4.1 SUNF-VNMCE task-gate PASS; not formally released.**
 
-> **v0.4.1 candidate branch note:** `feat/ckrs-v0.4.1-outcome-jit-2026.12.18` adds adaptive OutcomeContract, executable O0-O8 JIT DAG, trigger-based challenge, four-axis evidence, lazy search drilldown, portable manifests and tree-digest identity on top of v0.4.0. It does not alter the released v0.3.0 tag or frozen v2 evaluation evidence; formal promotion remains an Owner decision after clean isolated evaluation.
+> **v0.5 candidate branch note:** `feat/ckrs-v0.5-outcome-closure-2026-12-19` adds deterministic report-audit and coverage obligations on top of the v0.4.1 Outcome-JIT candidate (which passed the SUNF-VNMCE task gate). It does not alter the released v0.3.0 tag, v0.4.1 evidence, or frozen v2 evaluation; formal promotion remains an Owner decision.
 
 CKRS is a self-sufficient Codex plugin that composes Native Codex research with authorized knowledge sources, QMD section-aware retrieval, evidence synthesis, technical investigation and RCA. It runs independently of PA-ASES at runtime.
 

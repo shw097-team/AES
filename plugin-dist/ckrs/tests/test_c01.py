@@ -31,7 +31,7 @@ def test_single_portable_manifest_and_marketplace():
     assert plugin["$schema"] == "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
     assert plugin["name"] == "ckrs"
     assert re.fullmatch(r"\d+\.\d+\.\d+", plugin["version"])
-    assert plugin["version"] == "0.4.1"
+    assert plugin["version"] == "0.5.0"
     assert (PLUGIN / "plugin.json").is_file()
     assert not (PLUGIN / ".codex-plugin" / "plugin.json").exists()
 
@@ -112,7 +112,7 @@ def test_cli_version_is_real_entrypoint():
     assert proc.returncode == 0, proc.stderr
     assert body["ok"] is True
     assert body["name"] == "ckrs"
-    assert body["version"] == "0.4.1"
+    assert body["version"] == "0.5.0"
     assert len(body["plugin_tree_sha256"]) == 64
     assert body["plugin_identity"]["tree_sha256"] == body["plugin_tree_sha256"]
     assert body["plugin_root"] == str(PLUGIN.resolve())

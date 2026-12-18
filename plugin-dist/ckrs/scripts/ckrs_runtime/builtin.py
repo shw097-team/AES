@@ -184,6 +184,8 @@ def cmd_capabilities(args: list[str], ctx: dict) -> dict:
          "basis": "local executable O0-O8 state contract; native host executes retrieval/subagents and Main remains the single canonical writer"},
         {"capability": "portable_delivery_manifest", "status": "AVAILABLE",
          "basis": "manifest-build/manifest-verify with relative paths, SHA-256 and drift/omission checks"},
+        {"capability": "report_coverage_audit", "status": "AVAILABLE",
+         "basis": "report-audit checks requested dimensions, locator counts, source inventory coverage and explicit file:line bounds"},
     ]
     blocked = [c["capability"] for c in capabilities
                if c["status"] in ("BLOCKED", "BLOCKED_CONFIGURATION_MISSING",
@@ -428,6 +430,7 @@ def register(api, context: dict) -> None:
     api.command("bootstrap-research", cmd_bootstrap_research,
                 "C01 小型授權來源研究（非完整產品）")
     api.command("budget", cmd_budget, "六類 budget ledger 讀回與累計限制")
-    from . import artifacts, jit
+    from . import artifacts, audit, jit
     jit.register(api)
     artifacts.register(api)
+    audit.register(api)

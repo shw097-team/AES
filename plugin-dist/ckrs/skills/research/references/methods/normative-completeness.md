@@ -27,6 +27,9 @@ security requirements, API contracts or version differences.
 6. **Cite exact readable locators for every material claim** (file + line
    range/section + short verbatim quote). A quote within line bounds is not by
    itself proof of semantic entailment; read the surrounding sentence.
+   Build each quote by extracting the cited line range from the authorized
+   snapshot (whitespace-normalized), not by retyping from memory; never stitch
+   across page headers/footers—widen the range or split the citation instead.
 7. **State uncertainties and forbidden overstatements.** If a condition is
    unclear or absent from the authorized corpus, mark it `UNVERIFIED` rather
    than filling from memory.

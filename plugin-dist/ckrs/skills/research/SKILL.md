@@ -82,6 +82,14 @@ call a second complete primary workflow when an admitted one is already active.
     credentials; concurrent or cross-replica races) rather than only generic
     assertions. Keep the extra depth concise and within the question's
     read/write budget.
+14. Bind citations mechanically, not from memory: for each structured citation,
+    take `line_start`/`line_end` from the actual source snapshot and populate
+    `quote` from that exact line range (whitespace-normalized) or a contiguous
+    slice within it. Do not hand-retype, paraphrase, or stitch text across
+    page headers/footers; if a claim spans a page break, widen the range to
+    include the verbatim page text or split it into separate citations.
+    Validate JSON and quote bounds before the single write of each answer so
+    no post-write rewrite is needed.
 
 ## C05 orchestration entry
 

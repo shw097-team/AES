@@ -195,6 +195,21 @@ def cmd_manifest_verify(args: list[str], ctx: dict) -> dict:
         listed[rel] = row
     errors.extend("UNSAFE_PATH:" + p for p in unsafe_paths)
     errors.extend("DUPLICATE_MANIFEST_PATH:" + p for p in duplicate_paths)
+    if manifest.get("root_ref") != ".":
+        errors.append("ROOT_REF_INVALID")
+    if manifest.get("ok") is not True:
+        errors.append("MANIFEST_OK_NOT_TRUE")
+    if manifest.get("file_count") != len(listed):
+        errors.append("FILE_COUNT_MISMATCH")
+    listed_bytes_total = 0
+    for rel, row in listed.items():
+        value = row.get("bytes")
+        if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+            errors.append("FILE_ROW_BYTES_MISSING:" + rel)
+        else:
+            listed_bytes_total += value
+    if manifest.get("total_bytes") != listed_bytes_total:
+        errors.append("TOTAL_BYTES_MISMATCH")
     missing = sorted(set(listed) - set(actual))
     unlisted = sorted(set(actual) - set(listed))
     hash_mismatch: list[str] = []

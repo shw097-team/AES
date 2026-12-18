@@ -136,6 +136,27 @@ def test_t7_t10_manifest_detects_drift_unlisted_missing_unsafe_and_duplicate(tmp
                        "--run-dir", str(run))
     assert proc.returncode == 0 and verify["ok"] is True
 
+    # Tampered summary fields and missing bytes must fail closed.
+    tampered = tmp_path / "tampered-manifest.json"
+    bad_summary = json.loads(manifest.read_text(encoding="utf-8"))
+    bad_summary["file_count"] = 999
+    bad_summary["total_bytes"] = 0
+    tampered.write_text(json.dumps(bad_summary), encoding="utf-8")
+    proc, verify = cli("manifest-verify", "--manifest", str(tampered),
+                       "--run-dir", str(run))
+    assert proc.returncode != 0
+    assert "FILE_COUNT_MISMATCH" in verify["errors"]
+    assert "TOTAL_BYTES_MISMATCH" in verify["errors"]
+    no_bytes = tmp_path / "no-bytes-manifest.json"
+    bad_row = json.loads(manifest.read_text(encoding="utf-8"))
+    bad_row["files"][0].pop("bytes", None)
+    no_bytes.write_text(json.dumps(bad_row), encoding="utf-8")
+    proc, verify = cli("manifest-verify", "--manifest", str(no_bytes),
+                       "--run-dir", str(run))
+    assert proc.returncode != 0
+    assert any(e.startswith("FILE_ROW_BYTES_MISSING:")
+               for e in verify["errors"])
+
     # Hash drift.
     original_report = report.read_text(encoding="utf-8")
     report.write_text(original_report + "drift\n", encoding="utf-8")
@@ -226,6 +247,11 @@ def test_t11_jit_dynamic_dag_gap_loop_trigger_skip_and_budget(tmp_path):
         "--node", "O1", "--status", "DONE")
     assert proc.returncode != 0
     assert err["error"]["code"] == "DEPENDENCY_NOT_DONE"
+    proc, err = cli(
+        "jit-advance", "--state-file", str(state_path),
+        "--node", "O0", "--status", "SKIPPED")
+    assert proc.returncode != 0
+    assert err["error"]["code"] == "REQUIRED_NODE_CANNOT_SKIP"
 
     for node in ("O0", "O1", "O2", "O3"):
         proc, body = cli(
@@ -242,7 +268,14 @@ def test_t11_jit_dynamic_dag_gap_loop_trigger_skip_and_budget(tmp_path):
     assert "O1b" in adv["next_actions"]
     state = json.loads(state_path.read_text(encoding="utf-8"))
     assert state["nodes"]["O1b"]["status"] == "READY"
+    assert state["nodes"]["O4"]["status"] == "WAITING_GAP_CLOSURE"
+    assert state["pending_gap_closure"] is True
     assert state["gap_rounds"] == 1
+    proc, err = cli(
+        "jit-advance", "--state-file", str(state_path),
+        "--node", "O4", "--status", "DONE")
+    assert proc.returncode != 0
+    assert err["error"]["code"] == "GAP_CLOSURE_IN_PROGRESS"
 
     proc, _ = cli(
         "jit-advance", "--state-file", str(state_path),
@@ -307,3 +340,50 @@ def test_t11_jit_dynamic_dag_gap_loop_trigger_skip_and_budget(tmp_path):
         "--charge-reason", "within-soft-limit")
     assert proc.returncode == 0, proc.stderr
     assert body["node_status"] == "DONE"
+
+    # A triggered O6 cannot be skipped.
+    run3 = tmp_path / "run-trigger"
+    run3.mkdir()
+    proc, _ = cli("jit-init", "--brief-file", str(brief_file), "--out", str(run3))
+    assert proc.returncode == 0
+    state3 = run3 / "jit-state.json"
+    for node in ("O0", "O1", "O2", "O3"):
+        proc, _ = cli("jit-advance", "--state-file", str(state3),
+                      "--node", node, "--status", "DONE")
+        assert proc.returncode == 0
+    proc, _ = cli("jit-advance", "--state-file", str(state3),
+                  "--node", "O4", "--status", "DONE")
+    assert proc.returncode == 0
+    proc, _ = cli("jit-advance", "--state-file", str(state3),
+                  "--node", "O5", "--status", "DONE", "--triggered", "true")
+    assert proc.returncode == 0
+    for bad_status in ("SKIPPED", "NOT_TRIGGERED"):
+        proc, err = cli("jit-advance", "--state-file", str(state3),
+                        "--node", "O6", "--status", bad_status)
+        assert proc.returncode != 0
+        assert err["error"]["code"] == "TRIGGERED_CHALLENGE_CANNOT_SKIP"
+
+    # Budget configured but zero usage recorded cannot complete at O8.
+    run4 = tmp_path / "run-budget-zero"
+    run4.mkdir()
+    budget4 = run4 / "budget.json"
+    proc, _ = cli("budget", "--file", str(budget4), "--limits-json",
+                  json.dumps({"token": {"limit": 20, "soft_limit": 10,
+                                        "hard_limit": 20}}))
+    assert proc.returncode == 0
+    proc, _ = cli("jit-init", "--brief-file", str(brief_file),
+                  "--out", str(run4), "--budget-file", str(budget4))
+    assert proc.returncode == 0
+    state4 = run4 / "jit-state.json"
+    for node in ("O0", "O1", "O2", "O3", "O4", "O5"):
+        proc, _ = cli("jit-advance", "--state-file", str(state4),
+                      "--node", node, "--status", "DONE",
+                      "--triggered", "false")
+        assert proc.returncode == 0
+    proc, _ = cli("jit-advance", "--state-file", str(state4),
+                  "--node", "O7", "--status", "DONE")
+    assert proc.returncode == 0
+    proc, err = cli("jit-advance", "--state-file", str(state4),
+                    "--node", "O8", "--status", "DONE")
+    assert proc.returncode != 0
+    assert err["error"]["code"] == "BUDGET_USAGE_NOT_RECORDED"

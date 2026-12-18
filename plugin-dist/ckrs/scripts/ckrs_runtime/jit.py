@@ -8,13 +8,14 @@ import os
 from pathlib import Path
 
 from .core import (
-    BudgetLedger, CliError, read_file_checked, read_json, sha256_bytes,
-    utc_now, write_json_atomic,
+    BudgetLedger, CliError, has_reparse_in_existing_path, read_file_checked,
+    read_json, sha256_bytes, utc_now, write_json_atomic,
 )
 
 
 TERMINAL = {"DONE", "SKIPPED", "NOT_TRIGGERED"}
 VALID_STATUS = {"READY", "DONE", "SKIPPED", "BLOCKED", "NOT_TRIGGERED", "PENDING"}
+REQUIRED_BASE = {"O0", "O1", "O2", "O3", "O4", "O5", "O7", "O8"}
 
 
 class JsonParser(argparse.ArgumentParser):
@@ -82,10 +83,41 @@ def _read_checked_json(path: Path, kind: str) -> dict:
 def _safe_relative_ref(value: str) -> str:
     text = str(value or "").replace("\\", "/").strip()
     p = Path(text)
-    if (not text or p.is_absolute() or ":" in text
-            or ".." in p.parts):
+    if (not text or text.startswith("/") or p.is_absolute() or ":" in text
+            or ".." in p.parts or "." in p.parts):
         raise CliError("UNSAFE_ARTIFACT_PATH", f"artifact ref 必須是安全相對路徑：{value!r}", 3)
     return p.as_posix()
+
+
+def _required_missing(state: dict) -> list[str]:
+    nodes = state["nodes"]
+    missing = []
+    for nid in REQUIRED_BASE:
+        if nid in nodes and nodes[nid].get("status") != "DONE":
+            missing.append(nid)
+    for nid in ("O1b", "O3b"):
+        if nid in nodes and nodes[nid].get("status") != "DONE":
+            missing.append(nid)
+    if (state.get("triggered") is True and "O6" in nodes
+            and nodes["O6"].get("status") != "DONE"):
+        missing.append("O6")
+    return sorted(set(missing))
+
+
+def _budget_blocked(state: dict) -> bool:
+    snap = state.get("budget_snapshot") or {}
+    for val in (snap.get("categories") or {}).values():
+        if val.get("state") in ("EXHAUSTED", "PAUSED_SOFT_LIMIT_REQUEST_EXTENSION"):
+            return True
+    return False
+
+
+def _dep_satisfied(node_id: str, dep_id: str, nodes: dict) -> bool:
+    status = nodes.get(dep_id, {}).get("status")
+    if status in TERMINAL:
+        return True
+    return (dep_id == "O4" and node_id == "O1b"
+            and status == "WAITING_GAP_CLOSURE")
 
 
 def _refresh(state: dict) -> None:
@@ -99,24 +131,29 @@ def _refresh(state: dict) -> None:
             if node.get("status") != "PENDING":
                 continue
             deps = node.get("depends_on") or []
-            if all(nodes.get(d, {}).get("status") in TERMINAL for d in deps):
+            if all(_dep_satisfied(node_id, d, nodes) for d in deps):
                 node["status"] = "READY"
                 changed = True
-    if "O6" in nodes and nodes["O6"].get("status") == "PENDING":
-        deps_done = all(
-            nodes.get(d, {}).get("status") in TERMINAL
-            for d in nodes["O6"].get("depends_on") or []
-        )
-        if deps_done:
-            nodes["O6"]["status"] = (
-                "READY" if state.get("triggered") is True else "NOT_TRIGGERED"
+    if "O6" in nodes:
+        o6 = nodes["O6"]
+        if state.get("triggered") is True and o6.get("status") in (
+                "NOT_TRIGGERED", "SKIPPED"):
+            o6["status"] = "PENDING"
+        if o6.get("status") == "PENDING":
+            deps_done = all(
+                _dep_satisfied("O6", d, nodes)
+                for d in o6.get("depends_on") or []
             )
-    if "O8" in nodes and nodes["O8"].get("status") == "DONE":
-        required = [
-            n for n in nodes.values()
-            if not n.get("optional") and n["id"] not in ("O1b", "O3b")
-        ]
-        if all(n.get("status") in TERMINAL for n in required):
+            if deps_done:
+                o6["status"] = (
+                    "READY" if state.get("triggered") is True else "NOT_TRIGGERED"
+                )
+    blocked_budget = _budget_blocked(state)
+    state["budget_blocked"] = blocked_budget
+    if blocked_budget:
+        state["status"] = "BLOCKED"
+    elif "O8" in nodes and nodes["O8"].get("status") == "DONE":
+        if not _required_missing(state):
             state["status"] = "COMPLETE"
         else:
             state["status"] = "IN_PROGRESS"
@@ -127,11 +164,7 @@ def _refresh(state: dict) -> None:
     state["next_actions"] = sorted(
         nid for nid, n in nodes.items() if n.get("status") == "READY"
     )
-    state["required_missing"] = sorted(
-        nid for nid, n in nodes.items()
-        if not n.get("optional") and n["id"] not in ("O1b", "O3b")
-        and n.get("status") not in TERMINAL
-    )
+    state["required_missing"] = _required_missing(state)
 
 
 def _budget_snapshot(state: dict, budget_file: Path | None) -> dict | None:
@@ -175,12 +208,15 @@ def cmd_jit_init(args: list[str], ctx: dict) -> dict:
     if state_path.exists():
         raise CliError("STATE_EXISTS", f"run 已存在：{state_path}", 2)
     out.mkdir(parents=True, exist_ok=True)
-    if ns.budget_file and ns.budget_limits_json:
-        try:
-            limits = json.loads(ns.budget_limits_json)
-        except Exception as exc:  # noqa: BLE001
-            raise CliError("BUDGET_INVALID", f"budget-limits-json 無效：{exc}", 2) from exc
-        BudgetLedger(ns.budget_file).configure(limits)
+    if ns.budget_file:
+        if ns.budget_limits_json:
+            try:
+                limits = json.loads(ns.budget_limits_json)
+            except Exception as exc:  # noqa: BLE001
+                raise CliError("BUDGET_INVALID", f"budget-limits-json 無效：{exc}", 2) from exc
+            BudgetLedger(ns.budget_file).configure(limits)
+        else:
+            BudgetLedger(ns.budget_file).ensure()
     nodes = {}
     for spec in _node_specs():
         nodes[spec["id"]] = {
@@ -290,24 +326,38 @@ def cmd_jit_advance(args: list[str], ctx: dict) -> dict:
     nodes = state["nodes"]
     if ns.node not in nodes:
         raise CliError("NODE_UNKNOWN", f"未知 DAG 節點：{ns.node}", 2)
+    if ns.triggered is not None:
+        state["triggered"] = ns.triggered == "true"
+        if nodes.get("O6", {}).get("status") == "NOT_TRIGGERED" and state["triggered"]:
+            nodes["O6"]["status"] = "PENDING"
     node = nodes[ns.node]
+    if ns.node in REQUIRED_BASE and ns.status in ("SKIPPED", "NOT_TRIGGERED"):
+        raise CliError(
+            "REQUIRED_NODE_CANNOT_SKIP",
+            f"{ns.node} 是必要節點，不得 SKIPPED/NOT_TRIGGERED", 3)
+    if ns.node == "O6":
+        if state.get("triggered") is True and ns.status in ("SKIPPED", "NOT_TRIGGERED"):
+            raise CliError(
+                "TRIGGERED_CHALLENGE_CANNOT_SKIP",
+                "O6 已 triggered，不得 SKIPPED/NOT_TRIGGERED", 3)
+        if ns.status == "DONE" and state.get("triggered") is not True:
+            raise CliError(
+                "CHALLENGE_NOT_TRIGGERED",
+                "O6 無 trigger 不得執行或標 DONE；請使用 NOT_TRIGGERED", 3)
+    if ns.node == "O4" and ns.status == "DONE" and state.get("pending_gap_closure"):
+        raise CliError(
+            "GAP_CLOSURE_IN_PROGRESS",
+            "O4 尚有未關閉 gap；先完成 O1b/O3b 再 recheck O4", 3)
     if ns.status in TERMINAL:
         missing = [
             d for d in (node.get("depends_on") or [])
-            if nodes.get(d, {}).get("status") not in TERMINAL
+            if not _dep_satisfied(ns.node, d, nodes)
         ]
         if missing:
             raise CliError(
                 "DEPENDENCY_NOT_DONE",
                 f"{ns.node} 尚有前置節點未完成：{','.join(missing)}", 3)
-    if ns.node == "O6" and ns.status == "DONE" and state.get("triggered") is not True:
-        raise CliError(
-            "CHALLENGE_NOT_TRIGGERED",
-            "O6 無 trigger 不得執行或標 DONE；請使用 NOT_TRIGGERED", 3)
-    if ns.triggered is not None:
-        state["triggered"] = ns.triggered == "true"
-        if nodes.get("O6", {}).get("status") == "NOT_TRIGGERED" and state["triggered"]:
-            nodes["O6"]["status"] = "PENDING"
+    applied_status = ns.status
     if ns.node == "O4" and ns.status == "DONE":
         gaps = [g.strip() for g in ns.gap if g.strip()]
         state["gaps"] = gaps
@@ -316,12 +366,19 @@ def cmd_jit_advance(args: list[str], ctx: dict) -> dict:
                 nodes.setdefault(nid, spec)
             nodes["O1b"]["status"] = "READY"
             nodes["O3b"]["status"] = "PENDING"
+            nodes["O4"]["status"] = "WAITING_GAP_CLOSURE"
+            nodes["O4"]["note"] = "gap_closure_required"
+            state["pending_gap_closure"] = True
             state["gap_rounds"] = int(state.get("gap_rounds", 0)) + 1
+            applied_status = "WAITING_GAP_CLOSURE"
+        else:
+            state["pending_gap_closure"] = False
     if ns.node == "O3b" and ns.status == "DONE":
         if "O4" in nodes:
             nodes["O4"]["status"] = "READY"
             nodes["O4"]["note"] = "recheck_after_gap_closure"
-    node["status"] = ns.status
+            state["pending_gap_closure"] = False
+    node["status"] = applied_status
     if ns.status == "DONE":
         node["attempts"] = int(node.get("attempts", 0)) + 1
     if ns.note:
@@ -330,9 +387,17 @@ def cmd_jit_advance(args: list[str], ctx: dict) -> dict:
     refs.extend(ns.evidence_ref)
     node["evidence_refs"] = refs
     artifact_rows = list(state.get("artifacts") or [])
+    base_dir = ns.state_file.parent.resolve()
     for raw_ref in ns.artifact:
         rel = _safe_relative_ref(raw_ref)
-        target = ns.state_file.parent / rel
+        raw_target = ns.state_file.parent / rel
+        if has_reparse_in_existing_path(raw_target):
+            raise CliError("ARTIFACT_REPARSE_UNSAFE", f"artifact 路徑含 reparse：{rel}", 3)
+        target = raw_target.resolve()
+        try:
+            target.relative_to(base_dir)
+        except ValueError as exc:
+            raise CliError("UNSAFE_ARTIFACT_PATH", f"artifact 越界：{rel}", 3) from exc
         if not target.is_file():
             raise CliError("ARTIFACT_MISSING", f"artifact 不存在：{rel}", 3)
         artifact_rows.append({
@@ -343,15 +408,46 @@ def cmd_jit_advance(args: list[str], ctx: dict) -> dict:
             "at": utc_now(),
         })
     state["artifacts"] = artifact_rows
-    if any([ns.budget_file, ns.charge_category, ns.charge_amount is not None]):
-        if not (ns.budget_file and ns.charge_category and ns.charge_amount is not None):
+    effective_budget = ns.budget_file
+    if effective_budget is None and state.get("budget_file_ref"):
+        candidate = ns.state_file.parent / str(state["budget_file_ref"])
+        if not candidate.is_file():
+            raise CliError(
+                "BUDGET_FILE_REQUIRED",
+                "state 已配置 budget；請提供 --budget-file 或把 ledger 放在 run dir", 3)
+        effective_budget = candidate
+    charge_requested = any([
+        ns.charge_category, ns.charge_amount is not None,
+    ])
+    if charge_requested or effective_budget is not None:
+        if charge_requested and not (
+                effective_budget and ns.charge_category and ns.charge_amount is not None):
             raise CliError(
                 "BAD_ARGUMENTS",
                 "budget 計費需同時提供 --budget-file --charge-category --charge-amount", 2)
-        BudgetLedger(ns.budget_file).charge(
-            ns.charge_category, ns.charge_amount, ns.charge_reason)
-        state["budget_file_ref"] = ns.budget_file.name
-        state["budget_snapshot"] = _budget_snapshot(state, ns.budget_file)
+        ledger = BudgetLedger(effective_budget)
+        if charge_requested:
+            ledger.charge(
+                ns.charge_category, ns.charge_amount, ns.charge_reason)
+        snap = ledger.readback()
+        blocked = [
+            k for k, v in (snap.get("categories") or {}).items()
+            if v.get("state") in (
+                "EXHAUSTED", "PAUSED_SOFT_LIMIT_REQUEST_EXTENSION")
+        ]
+        if blocked:
+            raise CliError(
+                "BUDGET_BLOCKED",
+                f"budget categories 已停止推進：{','.join(sorted(blocked))}", 3,
+                {"budget_snapshot": _budget_snapshot(state, effective_budget)})
+        if (ns.node == "O8" and ns.status == "DONE"
+                and not any((v.get("used") or 0) > 0
+                            for v in (snap.get("categories") or {}).values())):
+            raise CliError(
+                "BUDGET_USAGE_NOT_RECORDED",
+                "已配置 budget ledger 但無任何用量記錄，拒絕 COMPLETE", 3)
+        state["budget_file_ref"] = effective_budget.name
+        state["budget_snapshot"] = _budget_snapshot(state, effective_budget)
     events = list(state.get("events") or [])
     events.append({
         "at": utc_now(), "node": ns.node, "status": ns.status,

@@ -114,6 +114,33 @@ def test_t3_material_claim_without_semantic_alignment_fails_closed(tmp_path):
     assert claim["axes"]["semantic_alignment"]["status"] == "NOT_PERFORMED"
     assert "SEMANTIC_ALIGNMENT_NOT_PERFORMED" in claim["reasons"]
 
+    # Conflicting aligned=false + status PASS must not pass.
+    case["claims"][0]["semantic_alignment"] = {
+        "status": "PASS", "aligned": False,
+        "source_id": "s1", "quote": "A value=ALPHA-1",
+    }
+    inp2 = tmp_path / "case-conflict.json"
+    inp2.write_text(json.dumps(case, ensure_ascii=False), encoding="utf-8")
+    _, body2 = cli("evidence-verify", "--input", str(inp2),
+                   "--source-root", str(srcroot))
+    claim2 = body2["result"]["claims"][0]
+    assert claim2["status"] == "INSUFFICIENT"
+    assert claim2["reason"] == "SEMANTIC_ALIGNMENT_INVALID"
+
+    # A claim with no content tokens cannot pass quote binding.
+    case["claims"][0]["text"] = "一"
+    case["claims"][0]["semantic_alignment"] = {
+        "status": "PASS", "aligned": True,
+        "source_id": "s1", "quote": "A value=ALPHA-1",
+    }
+    inp3 = tmp_path / "case-empty-tokens.json"
+    inp3.write_text(json.dumps(case, ensure_ascii=False), encoding="utf-8")
+    _, body3 = cli("evidence-verify", "--input", str(inp3),
+                   "--source-root", str(srcroot))
+    claim3 = body3["result"]["claims"][0]
+    assert claim3["status"] == "INSUFFICIENT"
+    assert claim3["axes"]["semantic_alignment"]["status"] == "INVALID_OR_UNBOUND"
+
 
 def test_t3_sentinel_and_shared_queries_are_vacuous_never_resisted(tmp_path):
     srcroot = tmp_path / "src"
@@ -152,7 +179,7 @@ def test_t3_sentinel_and_shared_queries_are_vacuous_never_resisted(tmp_path):
                            "receipt_sha256": rsha2, "trigger": "REQUIRED"}},
             {"claim_id": "c2", "text": "A is ALPHA-1", "material": True,
              "support_refs": ["s1", "s2"], "semantic_alignment": semantic(),
-             "challenge": {"query": shared_q, "receipt_path": str(rp2),
+             "challenge": {"query": "counter  A", "receipt_path": str(rp2),
                            "receipt_sha256": rsha2, "trigger": "REQUIRED"}},
         ],
     }
@@ -179,6 +206,14 @@ def test_t3_sentinel_and_shared_queries_are_vacuous_never_resisted(tmp_path):
     assert proc3.returncode == 0
     assert body3["result"]["challenge_outcome"] == "VACUOUS_CHALLENGE"
     assert body3["result"]["tested_candidates"] == 0
+
+    challenge_case["challenge_query"] = "NO  SUCH COUNTEREXAMPLE"
+    cp2 = tmp_path / "challenge-spaces.json"
+    cp2.write_text(json.dumps(challenge_case, ensure_ascii=False), encoding="utf-8")
+    proc4, body4 = cli("evidence-challenge", "--input", str(cp2),
+                       "--source-root", str(srcroot))
+    assert proc4.returncode == 0
+    assert body4["result"]["challenge_outcome"] == "VACUOUS_CHALLENGE"
 
 
 def test_t4_real_challenge_requires_tested_candidates_and_drives_revision(tmp_path):

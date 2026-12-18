@@ -280,11 +280,15 @@ def _source_ledgers(sources_raw: list[dict], source_roots: list[Path] | None = N
 
 
 SENTINEL_CHALLENGE_RE = re.compile(
-    r"(NO[-_ ]?SUCH|NONEXISTENT|NO[-_ ]?COUNTEREXAMPLE|SENTINEL|"
-    r"THIS[-_ ]?DOES[-_ ]?NOT[-_ ]?EXIST|ZZ_?NO[-_ ]?MATCH|"
-    r"IMPOSSIBLE[-_ ]?QUERY)",
+    r"(NO[\s_-]*SUCH|NONEXISTENT|NO[\s_-]*COUNTEREXAMPLE|SENTINEL|"
+    r"THIS[\s_-]*DOES[\s_-]*NOT[\s_-]*EXIST|ZZ[\s_-]*NO[\s_-]*MATCH|"
+    r"IMPOSSIBLE[\s_-]*QUERY)",
     re.IGNORECASE,
 )
+
+
+def _normalize_query(value: str) -> str:
+    return " ".join(str(value or "").split()).casefold()
 
 
 def _content_tokens(value: str) -> set[str]:
@@ -307,9 +311,12 @@ def _semantic_alignment(claim: dict, support_ok: list[dict]) -> tuple[dict, bool
             "independent_check": False,
             "not_deterministic_entailment": True,
         }, False
-    aligned = (supplied.get("aligned") is True
-               or str(supplied.get("status") or "").upper()
-               in {"PASS", "ALIGNED", "VERIFIED"})
+    status_value = str(supplied.get("status") or "").upper()
+    status_aligned = status_value in {"PASS", "ALIGNED", "VERIFIED"}
+    if "aligned" in supplied:
+        aligned = (supplied.get("aligned") is True and status_aligned)
+    else:
+        aligned = status_aligned
     source_id = str(supplied.get("source_id") or "")
     quote = " ".join(str(supplied.get("quote") or "").split())
     source = next((s for s in support_ok if s["source_id"] == source_id), None)
@@ -335,7 +342,7 @@ def _semantic_alignment(claim: dict, support_ok: list[dict]) -> tuple[dict, bool
     claim_tokens = _content_tokens(str(claim.get("text") or ""))
     quote_tokens = _content_tokens(quote)
     overlap = sorted(claim_tokens & quote_tokens)
-    if claim_tokens and not overlap:
+    if not claim_tokens or not quote_tokens or not overlap:
         return {
             **base,
             "status": "INVALID_OR_UNBOUND",
@@ -399,7 +406,7 @@ def _eval_claim(claim: dict, sources: dict[str, dict],
         challenge_failure = "CHALLENGE_NOT_RUN"
     else:
         challenge_outcome = "NOT_RUN"
-        lower_q = challenge_query.casefold()
+        lower_q = _normalize_query(challenge_query)
         if SENTINEL_CHALLENGE_RE.search(challenge_query):
             vacuous_reason = "SENTINEL_QUERY"
         elif lower_q in shared:
@@ -641,7 +648,7 @@ def verify_case(case: dict, source_roots: list[Path] | None = None) -> dict:
     for claim in claim_inputs:
         q = str((claim.get("challenge") or {}).get("query") or "").strip()
         if q:
-            k = q.casefold()
+            k = _normalize_query(q)
             query_counts[k] = query_counts.get(k, 0) + 1
     shared_queries = {q for q, n in query_counts.items() if n > 1}
     for claim in claim_inputs:

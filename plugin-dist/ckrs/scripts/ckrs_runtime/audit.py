@@ -177,13 +177,24 @@ def _validate_explicit_locators(refs: list[str], inventory: set[str],
                 })
                 continue
         else:
-            m = re.match(r"(.+)\.(?:md|txt|json|html|htm|pdf|docx|xlsx|pptx)\s*[:：]\s*(\d+)", ref, re.I)
+            m = re.fullmatch(
+                r"(.+?\.(?:md|txt|json|html|htm|pdf|docx|xlsx|pptx))"
+                r"\s*[:：]\s*(\d+)(?:\s*[-–]\s*(\d+))?",
+                ref, re.I,
+            )
             if m:
-                name = Path(ref.split(":", 1)[0]).name
+                name = Path(m.group(1)).name
                 if name_counts.get(name) == 1:
                     rel = unique_rel[name]
                     line = int(m.group(2))
-                    line_end = line
+                    line_end = int(m.group(3)) if m.group(3) else line
+                else:
+                    checked += 1
+                    invalid.append({
+                        "ref": ref,
+                        "reason": "UNKNOWN_OR_AMBIGUOUS_SOURCE",
+                    })
+                    continue
         if not rel or line is None:
             continue
         checked += 1

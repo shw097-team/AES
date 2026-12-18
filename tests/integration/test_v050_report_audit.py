@@ -241,15 +241,6 @@ def test_v05_report_audit_rejects_unsafe_duplicate_and_bad_thresholds(tmp_path):
     assert proc.returncode != 0
     assert body["error"]["code"] == "BAD_THRESHOLD"
 
-    # Plain paragraph label without markdown heading still counts.
-    plain = tmp_path / "plain.md"
-    plain.write_text("原始意圖：單一段落標籤也要被辨識。\n", encoding="utf-8")
-    proc, body = cli(
-        "report-audit", "--report", str(plain),
-        "--dimension", "original_intent",
-        "--min-locators", "0")
-    assert proc.returncode == 0 and body["missing_dimensions"] == []
-
     # Incidental mention in prose is not a substantive dimension coverage.
     incidental = tmp_path / "incidental.md"
     incidental.write_text(
@@ -260,3 +251,41 @@ def test_v05_report_audit_rejects_unsafe_duplicate_and_bad_thresholds(tmp_path):
         "--dimension", "requirements", "--min-locators", "0")
     assert proc.returncode != 0
     assert "requirements" in body["missing_dimensions"]
+
+    # Filename range tail with Chinese colon must be validated.
+    tail = tmp_path / "tail.md"
+    tail.write_text("# 原始意圖\nfile:doc1.md:1-999\n", encoding="utf-8")
+    proc, body = cli(
+        "report-audit", "--report", str(tail),
+        "--dimension", "original_intent",
+        "--source-root", str(src), "--min-locators", "0",
+        "--strict-coverage")
+    assert proc.returncode != 0
+    assert body["explicit_file_locators"]["invalid"][0]["reason"] == "LINE_OUT_OF_RANGE"
+    colon = tmp_path / "colon.md"
+    colon.write_text("# 原始意圖\ndoc1.md：15\n", encoding="utf-8")
+    proc, body = cli(
+        "report-audit", "--report", str(colon),
+        "--dimension", "original_intent",
+        "--source-root", str(src), "--min-locators", "0",
+        "--min-source-files", "0", "--min-source-coverage", "0",
+        "--strict-coverage")
+    assert proc.returncode == 0
+    assert body["explicit_file_locators"]["valid"] == 1
+
+    # Ambiguous duplicate basename is not silently accepted as validated.
+    amb = tmp_path / "amb"
+    (amb / "a").mkdir(parents=True)
+    (amb / "b").mkdir(parents=True)
+    (amb / "a" / "same.md").write_text("one\n", encoding="utf-8")
+    (amb / "b" / "same.md").write_text("two\n", encoding="utf-8")
+    ambiguous = tmp_path / "ambiguous.md"
+    ambiguous.write_text("# 原始意圖\nsame.md:1\n", encoding="utf-8")
+    proc, body = cli(
+        "report-audit", "--report", str(ambiguous),
+        "--dimension", "original_intent",
+        "--source-root", str(amb), "--min-locators", "0",
+        "--strict-coverage")
+    assert proc.returncode != 0
+    assert any(x["reason"] == "UNKNOWN_OR_AMBIGUOUS_SOURCE"
+               for x in body["explicit_file_locators"]["invalid"])

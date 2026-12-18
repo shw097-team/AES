@@ -1,7 +1,7 @@
 # Independent Review Closure — CKRS v0.4.1 Candidate
 
-Subject commit: `798b9590b83bdba050dc8dfda16a2b255c30acd8`
-Plugin tree SHA-256: `9b427456519cf275af72ead4b2195db9036e63209dae6a4aa690f1ff79b79c01`
+Subject commit: `a640ed49a3b926ef5805e17599408ac38d97b931`
+Plugin tree SHA-256: `97eb080f9944b217902ba238ec3bee5f19a7580d4edfa4cfe18ca998a10ff982`
 Test result: 101 passed on subject commit.
 
 ## 1. Independent evidence audit findings and disposition

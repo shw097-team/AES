@@ -3,7 +3,7 @@
 日期：2026-12-18（Asia/Taipei）  
 分支：`feat/ckrs-v0.4.1-outcome-jit-2026.12.18`  
 狀態：**IMPLEMENTATION_COMPLETE_CANDIDATE / REGRESSION_GREEN / ISOLATED_AB_NOT_RUN**
-（最終產品 commit：`798b9590b83bdba050dc8dfda16a2b255c30acd8`，含 fresh review P1/P2 修補）
+（最終產品 commit：`a640ed49a3b926ef5805e17599408ac38d97b931`，含 fresh review P1/P2 修補）
 
 > 本報告只陳述已實際完成與已驗證的內容。v0.4.1 **尚未**以新的隔離 A/B
 > 證明勝過 Native；舊 v0.4.0 clean A/B 的失敗證據保留不動。
@@ -55,8 +55,8 @@ stdout 重複大 JSON、絕對路徑與事後手寫 manifest。
 
 - v0.4.0 基線：**92 passed**（完整 pytest）。
 - v0.4.1 完整回歸：**101 passed**（新增 9 個 T1–T11 對應測試），於
-  commit `798b9590b83bdba050dc8dfda16a2b255c30acd8` 上執行；raw log
-  SHA-256 `5ee27942b18b28f9eea332d4d10bfd3bb037df8d878adeae4c942a7113cc7e03`。
+  commit `a640ed49a3b926ef5805e17599408ac38d97b931` 上執行；raw log
+  SHA-256 `4b7a058bc76eda93c44cc6cfb50cd6c61c30b3ed4b448852f04d3541816646a3`。
 - 覆蓋：
   - adaptive 預設與 OutcomeContract；quick/standard/exhaustive 相容
   - O0–O8 依賴、O4 gap → O1b/O3b → O4 recheck、O6 NOT_TRIGGERED、budget fail-closed
@@ -85,9 +85,9 @@ stdout 重複大 JSON、絕對路徑與事後手寫 manifest。
 - 官方隔離 plugin install probe：全新 `CODEX_HOME` 經
   `codex plugin marketplace add` + `codex plugin add ckrs@ckrs-local` 安裝
   `0.4.1`；installed tree SHA-256 與來源同為
-  `9b427456519cf275af72ead4b2195db9036e63209dae6a4aa690f1ff79b79c01`。
-- 私人候選交付包 `ckrs-0.4.1-skills-plugin.zip`：47 files、200,434 bytes、
-  SHA-256 `3ecaa0ff0366ca2e965fe1700545a12e7aa502ba834dbbb9eb665f4da73fd3ed`；
+  `97eb080f9944b217902ba238ec3bee5f19a7580d4edfa4cfe18ca998a10ff982`。
+- 私人候選交付包 `ckrs-0.4.1-skills-plugin.zip`：47 files、200,520 bytes、
+  SHA-256 `782926706d1e8510507e4ac179f95340e56e7fbc98806f7c1099c8bfa24a7189`；
   私人安裝版 `/0.4.1/` 與 LKG `0.4.0` 切換 rollback 讀回通過。
 
 ## 5. 隔離 A/B：尚未執行，不得冒稱勝出

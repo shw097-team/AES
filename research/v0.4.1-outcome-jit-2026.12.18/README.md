@@ -8,11 +8,11 @@ protocol/rubric/prompts, and acceptance mapping for CKRS v0.4.1.
 
 Key facts:
 
-- Product commit: `798b9590b83bdba050dc8dfda16a2b255c30acd8`
-- Plugin tree SHA-256: `9b427456519cf275af72ead4b2195db9036e63209dae6a4aa690f1ff79b79c01`
+- Product commit: `a640ed49a3b926ef5805e17599408ac38d97b931`
+- Plugin tree SHA-256: `97eb080f9944b217902ba238ec3bee5f19a7580d4edfa4cfe18ca998a10ff982`
 - AMBP v3 digest: `51fafdcada09ad71e168877ed598c193c101949496fd9225e572dde7447dd340`
 - Regression: 101 passed; see `evidence/full-pytest-final-receipt.json`
-- Candidate package: 47 files / 200,434 bytes / SHA-256 `3ecaa0ff0366ca2e965fe1700545a12e7aa502ba834dbbb9eb665f4da73fd3ed`
+- Candidate package: 47 files / 200,520 bytes / SHA-256 `782926706d1e8510507e4ac179f95340e56e7fbc98806f7c1099c8bfa24a7189`
 
 Not claimed:
 

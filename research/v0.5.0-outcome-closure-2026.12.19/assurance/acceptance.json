@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "kind": "CandidateAcceptance",
+  "subject": {
+    "version": "0.5.0",
+    "branch": "feat/ckrs-v0.5-outcome-closure-2026-12-19",
+    "commit": "50792c6c11a46b777da6db198bd950b0b704186b",
+    "plugin_tree_sha256": "030d287336e4d3690ac396da2bb2ab98c4c7c922cde0fc6f68e79173a1165cfb",
+    "release_class": "private_candidate_not_formally_released"
+  },
+  "overall_status": "V050_CANDIDATE_LOCAL_ACCEPTANCE_PENDING_PUSH",
+  "test_result": {
+    "passed": 104,
+    "failed": 0,
+    "raw_log": "evidence/full-pytest-final.txt",
+    "raw_sha256": "5ad7cd95abd5b936c3677fb4bd55ac348fe5d382e469a0122fa55cebe509edcb",
+    "receipt": "evidence/full-pytest-final-receipt.json"
+  },
+  "ambp": {
+    "mission_id": "CKRS-V050-OUTCOME-CLOSURE",
+    "revision": "2026.12.19-ckrs-v050-1",
+    "bundle_digest": "0901a1a64d50e4472f71df797116f9df65c3fc5b3efeb22f8308d6b389497e44",
+    "import_formal": false,
+    "scope_state": "OPEN",
+    "blueprint_ref": "blueprint/bundle.json"
+  },
+  "delivery": {
+    "package": "ckrs-0.5.0-skills-plugin.zip",
+    "bytes": 207061,
+    "zip_sha256": "f50d26d116679cca030e3cb0f3b710c898a94abf2c1fa19021103f648efd4795",
+    "tree_sha256": "030d287336e4d3690ac396da2bb2ab98c4c7c922cde0fc6f68e79173a1165cfb",
+    "lkg_rollback": "0.4.1"
+  },
+  "criteria": [
+    {
+      "id": "V5-A1",
+      "status": "PASS",
+      "evidence": "tests/integration/test_v050_report_audit.py::test_v05_brief_obligations_and_strict_report_audit_pass"
+    },
+    {
+      "id": "V5-A2",
+      "status": "PASS",
+      "evidence": "tests/integration/test_v050_report_audit.py::test_v05_report_audit_fail_closed_cases,test_v05_report_audit_rejects_unsafe_duplicate_and_bad_thresholds"
+    },
+    {
+      "id": "V5-A3",
+      "status": "PASS",
+      "evidence": "brief coverage_obligations + existing compatibility tests"
+    },
+    {
+      "id": "V5-A4",
+      "status": "PASS",
+      "evidence": "plugin-dist/ckrs/skills/research/SKILL.md conditional strict + O4 gap loop"
+    },
+    {
+      "id": "V5-A5",
+      "status": "PASS",
+      "evidence": "104 passed; evidence/full-pytest-final-receipt.json"
+    },
+    {
+      "id": "V5-A6",
+      "status": "PASS",
+      "evidence": "plugin version 0.5.0; OpenSpec outcome-closure-v050; tree digest"
+    },
+    {
+      "id": "V5-A7",
+      "status": "PASS",
+      "evidence": "reviews/REVIEW_CLOSURE.md; P0/P1 closed, 2 P2 fixed after re-review; heuristic limits documented"
+    },
+    {
+      "id": "V5-A8",
+      "status": "PASS",
+      "evidence": "evidence/delivery-receipt.json; official install + LKG 0.4.1 rollback"
+    },
+    {
+      "id": "V5-A9",
+      "status": "IN_PROGRESS_PENDING_PUSH",
+      "evidence": "GitHub branch push readback pending"
+    }
+  ],
+  "limitations": [
+    "v0.5 model A/B not run; prior HQMCF payload authorization was for the v0.4.1 A/B",
+    "report-audit is deterministic coverage heuristic, not semantic truth judge",
+    "shorthand citations may inflate distinct locator count; strict mode requires at least one validated explicit file locator",
+    "v0.3.0 tag, v0.4.1 evidence and frozen v2 evidence unchanged"
+  ]
+}

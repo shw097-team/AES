@@ -1,0 +1,232 @@
+{
+  "mission_id": "CKRS-V050-OUTCOME-CLOSURE",
+  "revision": "2026.12.19-ckrs-v050-1",
+  "base_ref": "51fafdcada09ad71e168877ed598c193c101949496fd9225e572dde7447dd340",
+  "target_ref": "refs/heads/feat/ckrs-v0.5-outcome-closure-2026-12-19",
+  "acceptance_ref": "work/ckrs-v05-upgrade-2026.12.19/assurance/acceptance.json",
+  "scope_ref": "scope:ckrs-v050-outcome-closure",
+  "turns": [
+    {
+      "id": "U01",
+      "role": "explicit",
+      "speaker": "Owner",
+      "text": "v0.4.1 升級完之後，再陸續升級到 v0.5。"
+    },
+    {
+      "id": "U02",
+      "role": "explicit",
+      "speaker": "Owner",
+      "text": "保留 v0.4.1 A/B 證據與反證，以實證缺口做 v0.5 階段升級，不得冒稱未驗效果。"
+    },
+    {
+      "id": "V01",
+      "role": "inferred",
+      "speaker": "Assistant synthesis",
+      "text": "v0.4.1 SUNF-VNMCE A/B 任務級 gate PASS：盲評 CKRS 122/256 vs Native 113/256，兩評審首選皆 CKRS，wall 1.3027×、main tokens 1.4834×、aggregate tokens 1.5537×，critical errors 0/0。"
+    },
+    {
+      "id": "V02",
+      "role": "inferred",
+      "speaker": "Assistant synthesis",
+      "text": "盲評弱點：CKRS r2 覆蓋較窄、未展開 40 項 RCA/LB/EB/後續 E12 路線；CASE-02 密度高；正式 evidence-verify 僅覆蓋 material claims；個別 EB 編號口徑有張力。"
+    },
+    {
+      "id": "V03",
+      "role": "inferred",
+      "speaker": "Assistant synthesis",
+      "text": "v0.5 以最小差量新增 report-audit：檢查 requested dimensions、報告定位計數、來源根目錄文件覆蓋、顯式 file:line 有效性；警告/缺口驅動 JIT O4 再讀，不新增重型框架。"
+    }
+  ],
+  "attachments": [],
+  "requirements": [
+    {
+      "id": "REQ-01",
+      "text": "新增 report-audit CLI：讀 brief OutcomeContract 與 canonical report，檢查 requested_dimensions 覆蓋、locator 計數、來源文件 inventory 覆蓋，並可驗證顯式 file:line 定位。"
+    },
+    {
+      "id": "REQ-02",
+      "text": "brief OutcomeContract 增加 coverage_obligations 與 audit_thresholds，支援長文/多來源任務的維度、後續版本與反證覆蓋要求。"
+    },
+    {
+      "id": "REQ-03",
+      "text": "report-audit 提供 strict-coverage 模式；缺失維度、locator 不足、來源覆蓋不足回傳明確 errors/warnings，供 JIT O4/O8 觸發 gap 或阻止 COMPLETE。"
+    },
+    {
+      "id": "REQ-04",
+      "text": "更新 research Skill 為精簡可執行流程：最終前跑 report-audit，以 warnings/gaps 觸發再讀；主報告避免工具流程敘述，方法/帳本移至附件。"
+    },
+    {
+      "id": "REQ-05",
+      "text": "保留 v0.4.1 adaptive/OutcomeContract/JIT/evidence/search/manifest 全部行為；既有 101 tests 全綠，新功能新增可重現測試。"
+    },
+    {
+      "id": "REQ-06",
+      "text": "更新 plugin version 為 0.5.0、OpenSpec delta、README 與候選狀態；plugin tree digest / aggregate 契約一致。"
+    },
+    {
+      "id": "REQ-07",
+      "text": "完成 AMBP compile/self-check/import、獨立 review、打包安裝/LKG rollback 與 GitHub branch push，不改 v0.3.0/v0.4.1 凍結證據。"
+    },
+    {
+      "id": "REQ-08",
+      "text": "v0.5 模型 A/B 若需 HQMCF 資料外送，保留授權邊界；未經確認不得把 v0.4.1 A/B 結果當成 v0.5 結果。"
+    }
+  ],
+  "non_goals": [
+    "不自造搜尋引擎、planner、dashboard 或 evaluator platform。",
+    "不改 v0.3.0 tag、v0.4.1 已發布候選證據或凍結 v2 evidence。",
+    "不把 v0.4.1 SUNF 任務級 A/B 外推為所有題型全面勝出。"
+  ],
+  "domain_terms": [
+    {
+      "term": "ReportAudit",
+      "meaning": "對 canonical report 的維度、定位與來源覆蓋做確定性審計，不是語意真值裁判。"
+    },
+    {
+      "term": "CoverageObligation",
+      "meaning": "brief 要求報告覆蓋的維度、來源 inventory 與後續/反證檢查項目。"
+    },
+    {
+      "term": "SourceCoverage",
+      "meaning": "報告文字引用到的授權來源檔數 / 來源 inventory 檔數，用於提示漏讀而非自動證明正確。"
+    },
+    {
+      "term": "StrictCoverage",
+      "meaning": "明確 opt-in 的 report-audit 模式，來源覆蓋或 locator 未達門檻即 fail-closed。"
+    }
+  ],
+  "components": [
+    {
+      "name": "brief runtime",
+      "role": "輸出 coverage_obligations 與建議 audit thresholds。"
+    },
+    {
+      "name": "artifacts audit module",
+      "role": "新增 report-audit；重用 path/sha/dimension 驗證。"
+    },
+    {
+      "name": "JIT controller",
+      "role": "O4 gap 與 O8 self-check 接受 report-audit 缺口。"
+    },
+    {
+      "name": "research Skill",
+      "role": "精簡 final audit / gap loop / 報告結構指引。"
+    },
+    {
+      "name": "test suite",
+      "role": "新 audit 正負測與全量回歸。"
+    }
+  ],
+  "contracts": [
+    {
+      "name": "ReportAuditV1",
+      "rule": "report-audit 輸入 --report --brief-file 或 --dimension、--source-root、--strict-coverage；輸出 missing_dimensions、locator_count、source_coverage_ratio、invalid_file_locators、errors、warnings、ok。"
+    },
+    {
+      "name": "CoverageObligationV1",
+      "rule": "brief.outcome_contract.coverage_obligations 列出 requested_dimensions、source_inventory_required、later_or_contrary_sources_required、audit_thresholds。"
+    },
+    {
+      "name": "FailClosedAudit",
+      "rule": "strict-coverage 下 missing dimension / invalid file locator / source coverage 或 locator 低於門檻即 exit 1；非 strict 僅 warnings。"
+    }
+  ],
+  "hosts": [
+    {
+      "host": "Codex native host",
+      "role": "native subagent/exec 與研究工作流",
+      "state": "VERIFIED"
+    },
+    {
+      "host": "CKRS Python runtime",
+      "role": "brief/JIT/evidence/search/manifest/report-audit",
+      "state": "VERIFIED"
+    },
+    {
+      "host": "PA-ASES private CLI",
+      "role": "AMBP compile/import/assure/deliver seam",
+      "state": "VERIFIED"
+    },
+    {
+      "host": "GitHub authorized repo",
+      "role": "v0.5 branch push",
+      "state": "UNVERIFIED_UNTIL_PUSH_READBACK"
+    }
+  ],
+  "dag": [
+    {
+      "task_id": "V5-T01",
+      "depends_on": "",
+      "write_scope": "v0.5 worktree",
+      "expected": "AMBP v1 compiled/selfcheck/imported"
+    },
+    {
+      "task_id": "V5-T02",
+      "depends_on": "V5-T01",
+      "write_scope": "product code/tests",
+      "expected": "report-audit + coverage obligations tests GREEN"
+    },
+    {
+      "task_id": "V5-T03",
+      "depends_on": "V5-T02",
+      "write_scope": "skill/docs/openspec",
+      "expected": "0.5.0 metadata + full regression GREEN"
+    },
+    {
+      "task_id": "V5-T04",
+      "depends_on": "V5-T02,V5-T03",
+      "write_scope": "read-only review -> fixes",
+      "expected": "fresh review findings closed or logged"
+    },
+    {
+      "task_id": "V5-T05",
+      "depends_on": "V5-T04",
+      "write_scope": "delivery",
+      "expected": "candidate zip/install/LKG rollback readback"
+    },
+    {
+      "task_id": "V5-T06",
+      "depends_on": "V5-T05",
+      "write_scope": "repo evidence branch",
+      "expected": "sanitized commit/push/readback"
+    }
+  ],
+  "acceptance_cases": [
+    {
+      "id": "V5-A1",
+      "expected": "report-audit 通過完整八維報告、定位與來源覆蓋"
+    },
+    {
+      "id": "V5-A2",
+      "expected": "缺 requested dimension、低 locator、低來源覆蓋與無效 file:line 在 strict 模式 fail-closed"
+    },
+    {
+      "id": "V5-A3",
+      "expected": "brief OutcomeContract 含 coverage_obligations/audit_thresholds；quick/standard/exhaustive 相容"
+    },
+    {
+      "id": "V5-A4",
+      "expected": "research Skill 指示 final report-audit、gap 再讀與避免工具敘述膨脹"
+    },
+    {
+      "id": "V5-A5",
+      "expected": "既有 101 tests＋新 audit tests 全量通過"
+    },
+    {
+      "id": "V5-A6",
+      "expected": "plugin version 0.5.0、tree digest 一致、OpenSpec delta 與文件更新"
+    },
+    {
+      "id": "V5-A7",
+      "expected": "獨立 review 無未關閉 P0/P1；P2 登錄"
+    },
+    {
+      "id": "V5-A8",
+      "expected": "v0.5 候選交付/安裝/LKG rollback/readback 通過"
+    },
+    {
+      "id": "V5-A9",
+      "expected": "v0.5 證據/分支推送 GitHub 並讀回；未執行未授權模型 A/B 則明示"
+    }
+  ]
+}

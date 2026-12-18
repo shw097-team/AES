@@ -2,8 +2,8 @@
 
 日期：2026-12-19（Asia/Taipei）  
 分支：`feat/ckrs-v0.5-outcome-closure-2026-12-19`  
-產品 commit：`50792c6c11a46b777da6db198bd950b0b704186b`  
-Plugin tree SHA-256：`030d287336e4d3690ac396da2bb2ab98c4c7c922cde0fc6f68e79173a1165cfb`  
+產品 commit：`d54ab3b6bb69684e973498ca2c909b4fc4caf596`  
+Plugin tree SHA-256：`cd64938f76e484c4585b9b1f2d41a2864efcbc476d4dd3b70ac1887d727ae778`  
 狀態：**V0.5.0_CANDIDATE / REGRESSION_GREEN / REVIEW_CLOSED / MODEL_AB_NOT_RUN**
 
 > v0.5 建基於 v0.4.1 SUNF-VNMCE 任務級 A/B 通過證據；v0.5 本身尚未做模型 A/B，
@@ -52,7 +52,7 @@ main tokens 1.4834×、aggregate tokens 1.5537×；critical errors 0；兩評審
 - v0.4.1 基線：101 passed。
 - v0.5 最終回歸：**104 passed**（新增 3 個 report-audit 正負測），於
   commit `50792c6...` 執行；raw log SHA-256
-  `5ad7cd95abd5b936c3677fb4bd55ac348fe5d382e469a0122fa55cebe509edcb`。
+  `264ef8fa0923ce835df748867522c9922ed8320255136ef87094f1d0f20381c6`。
 - 新測試涵蓋：
   - brief coverage obligations + strict audit 通過
   - 缺維度、低 locator、低來源覆蓋、缺檔／越界行、traversal/absolute
@@ -84,8 +84,8 @@ main tokens 1.4834×、aggregate tokens 1.5537×；critical errors 0；兩評審
   四 PACK + dag.tsv + discovery 自檢通過；`pa_ases import --candidate` 已匯入 `ambp/`。
 - 官方隔離 CODEX_HOME 使用 `codex plugin marketplace add` + `plugin add`
   安裝 `0.5.0`；installed tree 與來源同為 `030d2873...165cfb`。
-- 私人候選交付包 `ckrs-0.5.0-skills-plugin.zip`：48 files、207,061 bytes、
-  SHA-256 `f50d26d116679cca030e3cb0f3b710c898a94abf2c1fa19021103f648efd4795`；
+- 私人候選交付包 `ckrs-0.5.0-skills-plugin.zip`：48 files、207,160 bytes、
+  SHA-256 `69113b831dc95256fc09e567ce0db30d50021827a13daec2371c5e55eb4b9136`；
   私人安裝 / LKG `0.4.1` rollback 讀回通過。
 
 ## 6. 未證與下一步

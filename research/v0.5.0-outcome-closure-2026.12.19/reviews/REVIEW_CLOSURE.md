@@ -1,7 +1,7 @@
 # CKRS v0.5 Independent Review Closure
 
-Subject final commit: `50792c6c11a46b777da6db198bd950b0b704186b`
-Plugin tree: `030d287336e4d3690ac396da2bb2ab98c4c7c922cde0fc6f68e79173a1165cfb`
+Subject final commit: `d54ab3b6bb69684e973498ca2c909b4fc4caf596`
+Plugin tree: `cd64938f76e484c4585b9b1f2d41a2864efcbc476d4dd3b70ac1887d727ae778`
 
 ## First fresh-context review
 

@@ -2,7 +2,7 @@
 
 日期：2026-12-18（Asia/Taipei）  
 分支：`feat/ckrs-v0.4.1-outcome-jit-2026.12.18`  
-狀態：**IMPLEMENTATION_COMPLETE_CANDIDATE / REGRESSION_GREEN / ISOLATED_AB_NOT_RUN**
+狀態：**V0.4.1_CANDIDATE / REGRESSION_GREEN / SUNF_TASK_GATE_PASS / V0.5_PENDING**
 （最終產品 commit：`a640ed49a3b926ef5805e17599408ac38d97b931`，含 fresh review P1/P2 修補）
 
 > 本報告只陳述已實際完成與已驗證的內容。v0.4.1 **尚未**以新的隔離 A/B
@@ -90,27 +90,24 @@ stdout 重複大 JSON、絕對路徑與事後手寫 manifest。
   SHA-256 `782926706d1e8510507e4ac179f95340e56e7fbc98806f7c1099c8bfa24a7189`；
   私人安裝版 `/0.4.1/` 與 LKG `0.4.0` 切換 rollback 讀回通過。
 
-## 5. 隔離 A/B：尚未執行，不得冒稱勝出
+## 5. 隔離 A/B：SUNF-VNMCE 任務級 gate PASS
 
-已凍結 `ab_protocol/PROTOCOL.md`、`prompts.json` 與 8 維 `rubric.json`；
-兩臂 Prompt 只差「掛載」與「不掛載」極性，且同樣指明 CKRS v0.4.1，
-後接完全相同的任務句。
+Owner 明示授權在隔離 child process 使用本地 Codex credential、loopback
+router 與 OpenCode Go 模型，並明確批准 HQMCF payload 經 loopback router
+送往 OpenCode Go。四格 A/B 已實跑完成：
 
-**阻塞原因：** 本回合嘗試自動化探針以讀取／複製本機 Codex session
-credential 並經 loopback router 使用 OpenCode API key 啟動隔離 child
-process，工作區安全審查拒絕，要求 Owner 明示授權。因此本回合未讀取或
-複製任何 credential，未實際執行 A/B，也不宣稱 v0.4.1 已勝過 Native。
+- 2 臂 × 2 repeats，全部 exit 0、無 timeout、四份 auth 複本在執行後移除。
+- Wall time ratio：**1.3027×**（≤1.5×）。
+- Tokens ratio：main rollout **1.4834×**；含所有新 rollout 的 aggregate
+  **1.5537×**（皆 ≤2.0×）。
+- 盲評（2 位 fresh-context、neutralized CASE-01..04）：
+  CKRS **122/256** vs Native **113/256**；mean/case/judge **30.5/32 vs
+  28.25/32**；兩位評審首選皆為 CKRS；兩個 repeat pair 皆 CKRS 勝；
+  critical errors **0/0**。
+- 裁決：**PASS_SUNF_VNMCE_TASK_GATE**；完整結果見
+  `ab_run_2026-12-19_r1/AB_RESULT.md`。
 
-**解除阻塞的最小方式：** Owner 明確批准在隔離 child process 使用本機
-Codex auth 與 loopback router/key，或提供已認證的隔離 `CODEX_HOME`
-模板。之後依 `ab_protocol/PROTOCOL.md` 執行 dev → 凍結 → 正式矩陣，
-以每格自己的 rollout 取 last cumulative total tokens 與 first→last
-activity time，再盲評。
-
-目前證據結論：
-
-- v0.4.1 已修正 v0.4.0 已確認的工程與治理失效，回歸全綠。
-- 是否在品質上全面勝過 Native、且 wall ≤1.5×、tokens ≤2.0×，仍為
-  **UNVERIFIED / 待實跑**。
-- 依規範，若 A/B 未達標，不解讀為成功、不改 judge 重跑碰運氣；保留
-  失敗證據，走新一輪 RCA。
+範圍限制：此結果只支持 SUNF-VNMCE 單題 × 2 repeats 的任務級結論，不能
+外推所有研究題型「全面勝過」。評審仍指出 v0.4.1 r2 覆蓋廣度不穩、
+CASE-02 篇幅密度高、正式 evidence-verify 僅覆蓋 material claims、個別
+EB 編號口徑張力等缺口；這些是 v0.5 的 RCA 輸入。

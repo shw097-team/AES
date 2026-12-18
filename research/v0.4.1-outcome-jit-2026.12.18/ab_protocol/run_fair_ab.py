@@ -531,6 +531,13 @@ def main(argv=None) -> int:
             "arm": spec["arm"], "repeat": spec["repeat"],
             "home_ref": Path(spec["home"]).name,
         }
+    # Execute in paired waves (one native + one CKRS per wave) while keeping
+    # neutral shuffled cell ids for blind copies.
+    ordered_specs = []
+    for repeat in range(1, args.repeats + 1):
+        for arm in ("native", "ckrs_v041"):
+            ordered_specs.append(next(
+                s for s in specs if s["arm"] == arm and s["repeat"] == repeat))
     write_json(control / "mapping.json", mapping)
     cells = []
     with ThreadPoolExecutor(max_workers=max(1, args.max_parallel)) as pool:
@@ -539,7 +546,7 @@ def main(argv=None) -> int:
                 run_cell, spec, prompt=spec["prompt"],
                 codex_cmd=codex_cmd, timeout=args.timeout,
                 expected_tree=expected_tree): spec
-            for spec in specs
+            for spec in ordered_specs
         }
         for fut in as_completed(futs):
             spec = futs[fut]

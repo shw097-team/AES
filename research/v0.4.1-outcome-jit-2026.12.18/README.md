@@ -1,6 +1,6 @@
 # CKRS v0.4.1 Outcome-Driven JIT — Candidate Evidence
 
-Status: **candidate implementation complete / 101 tests passed / isolated A/B NOT_RUN**.
+Status: **v0.4.1 candidate / 101 tests passed / SUNF-VNMCE isolated A/B task gate PASSED / v0.5 pending**.
 
 This folder records the AMBP v3, implementation report, local-only plugin install
 readback, portable delivery package metadata, LKG rollback receipt, frozen A/B
@@ -24,3 +24,7 @@ Not claimed:
 
 See `IMPLEMENTATION_REPORT.md`, `assurance/acceptance.json`, and
 `ab_protocol/PROTOCOL.md`.
+
+## Isolated A/B
+
+SUNF-VNMCE 2 arms × 2 repeats: CKRS 122/256 vs Native 113/256; wall 1.3027×, main tokens 1.4834×, aggregate tokens 1.5537×; critical errors 0/0; both blind judges preferred a CKRS case. This is a task-level gate only; see `ab_run_2026-12-19_r1/AB_RESULT.md`. v0.5 upgrade remains pending.

@@ -1,10 +1,18 @@
-task_id	depends_on	write_scope	expected
-T01		CKRS v0.4.0 worktree + RCA / baseline verified
-T02	T01	work/ckrs-v041-outcome-jit-2026.12.18/ambp	valid AMBP digest + 4 packs + dag.tsv
-T03	T02	CKRS product candidate	P0 contracts green tests
-T04	T03	CKRS product candidate	Outcome-JIT DAG + tests green
-T05	T03,T04	read-only review	RCA findings closed or recorded
-T06	T04,T05	v041 A/B protocol	frozen fair protocol + isolated arms
-T07	T06	v041 A/B runs	real telemetry + blind scores
-T08	T07	candidate + reports	meet gates or documented non-achievement
-T09	T08	CKRS repo + CKRS_Workspace evidence	GitHub readback + handoff
+task_id	depends_on	status	phase
+T01		DONE	v041
+T02	T01	DONE	v041
+T03	T02	DONE	v041
+T04	T03	DONE	v041
+T05	T03,T04	DONE	v041
+T06	T04,T05	DONE	v041
+T07	T06	RUNNING	v041
+T08	T07	PENDING	v041
+T09	T08	PENDING	v041
+T10	T08,T09	PENDING	v041
+T11	T10	PENDING	v041
+T12	T11	PENDING	v05
+T13	T12	PENDING	v05
+T14	T13	PENDING	v05
+T15	T14	PENDING	v05
+T16	T15	PENDING	v05
+T17	T16	PENDING	v05

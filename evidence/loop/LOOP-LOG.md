@@ -61,3 +61,13 @@
   - F1/F2：文件計數更新為 8 模組 / 77 tests；`tasks.md` T11/T12 暫退回 `[ ]` 待 review 2 / push；AC-18 維持 `HOLD`；重建 AMBP bundle（PA-ASES compile，bundle_digest `5eee036e7efd919cdd0483642f4ad9a0ae7cee881372f3227c21eb7324491911`，6 成員）；再跑 e2e、secret scan（0 findings）、doctor（exit0）。
 - **Regression**：`python -B -m pytest -q -p no:cacheprovider --junitxml=...` → **77 tests collected, 77 passed, 0 failed, 0 errors, 0 skipped**（`evidence/tests/pytest-receipt.json`，session time 約 7.0s）；E2E `ok=true`；doctor `ok=true`；secret scan `ok=true`。
 - **Acceptance**：F3–F7 已修並有負測／文件對齊；F1/F2 待終態封存（fresh review 2、manifest、push readback、LOOP-REPORT、最終重跑）→ 移交 Iteration 4。狀態：`73→77 tests passing；review #1 findings 5/7 closed + 2 process pending`。
+
+## Iteration 4 — Fresh Review #2 FAIL（N1：push commit ≠ reviewed tree）→ commit/push、clean clone 發現 CRLF → `.gitattributes` 修補
+
+- **Execute**：收到 fresh-context Reviewer #2 報告（`evidence/review/fresh-review-2.md`）：**FAIL**；F3–F7 全數 closed、local 77 passed／doctor ok、manifest 93 files verify ok；唯一 P1 `N1`：pushed commit `8684c3f` 不是 reviewed tree（`.git`-skip 修正、測試、manifest、push-readback 未 commit）；另 P2 文件殘留（EVIDENCE-MAP 6→8 tests、AC-18 待更新、secret scan 覆蓋數）。
+- **Review / Test**：reproduce N1：`git status` 確認 working tree 有未 commit 變更；pushed commit 的 manifest 110 檔含 `.git/*`，clean archive 驗證失敗（18 missing）。先 commit B（`76b0d91`）並 push，重整 manifest 為 94 files，再以遠端 clean clone 驗證。
+- **Research**：clean clone B（Windows 預設 `core.autocrlf=true`）中 `verify-manifest` 全部文字檔 hash mismatch、doctor false、pytest bundle tests 失敗；原因是 checkout 自動 LF→CRLF 改 bytes。Need byte-exact cross-platform checkout。
+- **RCA**：N1＝修補晚於 push 的交付順序錯誤（working tree 有修補未 commit/push）；clean clone 失敗＝repo 無 `.gitattributes` 鎖行尾，Windows autocrlf 造成 blob checkout bytes 漂移（manifest/bundle digest 建立在原始 bytes 上）。
+- **Repair**：commit B push 後加 `.gitattributes`（`* -text`：停用所有行尾轉換，checkout 保持 blob bytes）；加入 fresh-review-2 至 `evidence/review/`；修正 P2 文件（EVIDENCE-MAP ckrs bridge 8 tests）；重建 manifest（commit C，含本輪）。clean clone 與 readback 結果於 Iteration 5 封存（commit C 之後）。
+- **Regression**：target repo 重跑 pytest → 77 passed/0 failed；E2E ok；doctor ok；secret scan 0；manifest verify（working tree）94 files OK（C 前重建為新檔數）。clean clone C 結果見 Iteration 5。
+- **Acceptance**：F3–F7 closed；N1 的 commit/push 已修（C），clean clone bytes 修補 .gitattributes 待 Iteration 5 clean clone 驗證後把 T11/T12、AC-18 勾選/更新。狀態：`代碼/文件已封存，clean-clone 最終驗收 pending`。

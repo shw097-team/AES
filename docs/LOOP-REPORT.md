@@ -63,3 +63,5 @@
 6. PA-ASES `PRODUCT_HOLD`、J5 pending、CKRS license PENDING、AES LICENSE-PENDING 均保留；AES v0.1.0 不是正式 release。
 7. 真 unsender/receiver fencing、受信時鐘、跨機並行 SQLite/fencing 未實作（production unattended HOLD）；目前 SQLite 只保證單機交易。
 8. CR-AES-002..005 對外部 repo（CKRS/PA-ASES）的部分只是 PROPOSED；原 CKRS/PA-ASES Workspace 全程唯讀未改。
+
+- **Final remote freeze（commit D/E）**：commit D `882705c50c29a29a1eb358199a690c383ce763d5`（tree `ada209e95a474f6707239f9962a1246e8496374b`）已 push 並由 GitHub API/ls-remote 讀回一致；Windows autocrlf=true 的遠端 clean clone D 驗證：manifest **98/98**、doctor ok、pytest **77 passed**（vidence/delivery/{readback-D,clean-clone-verify-D}.json）。commit E 收錄 D 的 readback/clean-clone 證據並重建 manifest；最終遠端 HEAD readback 記於 `AES_Workspace/FINAL-REMOTE-READBACK.json`。

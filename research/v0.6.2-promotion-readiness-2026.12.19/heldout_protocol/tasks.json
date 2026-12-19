@@ -1,0 +1,513 @@
+{
+  "schema_version": 1,
+  "kind": "CKRSV062HeldOutTasks",
+  "captured_at": "2026-12-19",
+  "task_count": 4,
+  "task_ids": [
+    "H1-01",
+    "H2-01",
+    "H3-01",
+    "H4-01"
+  ],
+  "corpus_files": [
+    {
+      "file": "rfc8628.md",
+      "bytes": 46718,
+      "sha256": "ebd3c37415aa665b55b412fccd9571943e8dbd3f2bf0b18fee4924264252decd"
+    },
+    {
+      "file": "rfc9126.md",
+      "bytes": 44395,
+      "sha256": "a79d0e30fcc24a22b79c8e18aa82362f6e63a7b8a5d58b480e746360e97388db"
+    },
+    {
+      "file": "rfc8705.md",
+      "bytes": 60285,
+      "sha256": "6e45a1ee94c6a6a177a4cb077fe67d74bd70c1218c9362f2db2f153239612414"
+    },
+    {
+      "file": "rfc8693.md",
+      "bytes": 63031,
+      "sha256": "358d658014738bf4dc56c8aae2094ce716ede23b6d5a80488a7dc8e8d72da609"
+    },
+    {
+      "file": "rfc7662.md",
+      "bytes": 36591,
+      "sha256": "2b7d688cb849f093e860557ac97e6cddac2556d69a4386561b22cdf97bf13657"
+    },
+    {
+      "file": "rfc7009.md",
+      "bytes": 23517,
+      "sha256": "b2f346d5a87ba9d7f09047901257a65f7ac0b26352095969c25821afab447829"
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "H1-01",
+      "stratum": "H1",
+      "category": "normative_precision",
+      "question": "依 RFC 8628（OAuth 2.0 Device Authorization Grant）§3.1 至 §3.5，請逐項回答；每項均須保留原文規範強度、條件與例外，並標明 `rfc8628.md` 的章節、行號與引用原文：(1) device authorization request 的 TLS、參數重複／未知參數與用戶端認證規則；(2) device authorization response 的必要與選用參數，`interval` 缺省值及 client 等待義務；(3) `verification_uri_complete` 與 `user_code` 在非文字 URI 與顯示上的 MUST/SHOULD/NOT RECOMMENDED 規則；(4) token request 的 `grant_type`、`device_code`、`client_id` 與機密用戶端認證義務；(5) `authorization_pending`、`slow_down`、`expired_token` 與其他錯誤及連線逾時時的輪詢義務。",
+      "required_points": [
+        {
+          "point_id": "P1",
+          "material": true,
+          "weight": 1,
+          "text": "Device authorization request 的 TLS、參數與用戶端認證規則：所有 device 請求 MUST 使用 TLS 並採 BCP 195；無值參數 MUST 視為省略、未識別參數 AS MUST 忽略、請求與回應參數 MUST NOT 重複；機密用戶端依 RFC 6749 §3.2.1 認證，public clients 以 client_id 識別。",
+          "locator": {
+            "file": "rfc8628.md",
+            "line_start": 315,
+            "line_end": 329,
+            "quote": "   All requests from the device MUST use the Transport Layer Security\n   (TLS) protocol [RFC8446] and implement the best practices of BCP 195\n   [RFC7525].\n\n   Parameters sent without a value MUST be treated as if they were\n   omitted from the request.  The authorization server MUST ignore\n   unrecognized request parameters.  Request and response parameters\n   MUST NOT be included more than once.\n\n   The client authentication requirements of Section 3.2.1 of [RFC6749]\n   apply to requests on this endpoint, which means that confidential\n   clients (those that have established client credentials) authenticate\n   in the same manner as when making requests to the token endpoint, and\n   public clients provide the \"client_id\" parameter to identify\n   themselves."
+          }
+        },
+        {
+          "point_id": "P2",
+          "material": true,
+          "weight": 1,
+          "text": "Device authorization response：device_code、user_code、verification_uri、expires_in 皆 REQUIRED；verification_uri_complete 與 interval 為 OPTIONAL；interval 是 client SHOULD 等待的最小秒數，未提供時 client MUST 使用 5 秒。",
+          "locator": {
+            "file": "rfc8628.md",
+            "line_start": 357,
+            "line_end": 380,
+            "quote": "   device_code\n      REQUIRED.  The device verification code.\n\n   user_code\n      REQUIRED.  The end-user verification code.\n\n   verification_uri\n      REQUIRED.  The end-user verification URI on the authorization\n      server.  The URI should be short and easy to remember as end users\n      will be asked to manually type it into their user agent.\n\n   verification_uri_complete\n      OPTIONAL.  A verification URI that includes the \"user_code\" (or\n      other information with the same function as the \"user_code\"),\n      which is designed for non-textual transmission.\n\n   expires_in\n      REQUIRED.  The lifetime in seconds of the \"device_code\" and\n      \"user_code\".\n\n   interval\n      OPTIONAL.  The minimum amount of time in seconds that the client\n      SHOULD wait between polling requests to the token endpoint.  If no\n      value is provided, clients MUST use 5 as the default."
+          }
+        },
+        {
+          "point_id": "P3",
+          "material": true,
+          "weight": 1,
+          "text": "AS MUST 實作以 verification_uri 導覽並提供 user_code 的 user-interaction 流程；將 user_code 納入 verification_uri 為 NOT RECOMMENDED。",
+          "locator": {
+            "file": "rfc8628.md",
+            "line_start": 446,
+            "line_end": 472,
+            "quote": "   Authorization servers supporting this specification MUST implement a\n   user-interaction sequence that starts with the user navigating to\n   \"verification_uri\" and continues with them supplying the \"user_code\"\n   at some stage during the interaction.  Other than that, the exact\n   sequence and implementation of the user interaction is up to the\n   authorization server; for example, the authorization server may\n   enable new users to sign up for an account during the authorization\n   flow or add additional security verification steps.\n\n\n\nDenniss, et al.              Standards Track                    [Page 8]\n\n\nRFC 8628                 OAuth 2.0 Device Grant              August 2019\n\n\n   It is NOT RECOMMENDED for authorization servers to include the user\n   code (\"user_code\") in the verification URI (\"verification_uri\"), as\n   this increases the length and complexity of the URI that the user\n   must type.  While the user must still type a similar number of\n   characters with the \"user_code\" separated, once they successfully\n   navigate to the \"verification_uri\", any errors in entering the code\n   can be highlighted by the authorization server to improve the user\n   experience.  The next section documents the user interaction with\n   \"verification_uri_complete\", which is designed to carry both pieces\n   of information."
+          }
+        },
+        {
+          "point_id": "P4",
+          "material": true,
+          "weight": 1,
+          "text": "若提供 verification_uri_complete，client MAY 以非文字方式（如 QR/NFC）呈現；client MUST 仍顯示 user_code，且 RECOMMENDED 顯示 textual verification_uri；server SHOULD 顯示 user_code 供使用者核對。",
+          "locator": {
+            "file": "rfc8628.md",
+            "line_start": 476,
+            "line_end": 497,
+            "quote": "   When \"verification_uri_complete\" is included in the authorization\n   response (Section 3.2), clients MAY present this URI in a non-textual\n   manner using any method that results in the browser being opened with\n   the URI, such as with QR (Quick Response) codes or NFC (Near Field\n   Communication), to save the user from typing the URI.\n\n   For usability reasons, it is RECOMMENDED for clients to still display\n   the textual verification URI (\"verification_uri\") for users who are\n   not able to use such a shortcut.  Clients MUST still display the\n   \"user_code\", as the authorization server will require the user to\n   confirm it to disambiguate devices or as remote phishing mitigation\n   (see Section 5.4).\n\n   If the user starts the user interaction by navigating to\n   \"verification_uri_complete\", then the user interaction described in\n   Section 3.3 is still followed, with the optimization that the user\n   does not need to type in the \"user_code\".  The server SHOULD display\n   the \"user_code\" to the user and ask them to verify that it matches\n   the \"user_code\" being displayed on the device to confirm they are\n   authorizing the correct device.  As before, in addition to taking\n   steps to confirm the identity of the device, the user should also be\n   afforded the choice to approve or deny the authorization request."
+          }
+        },
+        {
+          "point_id": "P5",
+          "material": true,
+          "weight": 1,
+          "text": "Device access token request：grant_type REQUIRED 且 MUST 為 urn:ietf:params:oauth:grant-type:device_code；device_code REQUIRED；未以其他方式認證時 client_id REQUIRED；已發放憑證之機密用戶端 MUST 認證。",
+          "locator": {
+            "file": "rfc8628.md",
+            "line_start": 544,
+            "line_end": 581,
+            "quote": "   grant_type\n      REQUIRED.  Value MUST be set to\n      \"urn:ietf:params:oauth:grant-type:device_code\".\n\n   device_code\n      REQUIRED.  The device verification code, \"device_code\" from the\n      device authorization response, defined in Section 3.2.\n\n   client_id\n      REQUIRED if the client is not authenticating with the\n      authorization server as described in Section 3.2.1. of [RFC6749].\n      The client identifier as described in Section 2.2 of [RFC6749].\n\n   For example, the client makes the following HTTPS request (line\n   breaks are for display purposes only):\n\n      POST /token HTTP/1.1\n      Host: server.example.com\n      Content-Type: application/x-www-form-urlencoded\n\n      grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Adevice_code\n      &device_code=GmRhmhcxhwAzkoEqiMEg_DnyEysNkuNhszIySk9eS\n      &client_id=1406020730\n\n\n\n\nDenniss, et al.              Standards Track                   [Page 10]\n\n\nRFC 8628                 OAuth 2.0 Device Grant              August 2019\n\n\n   If the client was issued client credentials (or assigned other\n   authentication requirements), the client MUST authenticate with the\n   authorization server as described in Section 3.2.1 of [RFC6749].\n   Note that there are security implications of statically distributed\n   client credentials; see Section 5.6."
+          }
+        },
+        {
+          "point_id": "P6",
+          "material": true,
+          "weight": 1,
+          "text": "輪詢錯誤處理：authorization_pending 時 client SHOULD 重試，且每次 MUST 至少等待 interval（或預設 5 秒）並尊重 slow_down；slow_down 時 interval MUST 增加 5 秒且適用後續所有請求；其他錯誤 client MUST 停止輪詢並 SHOULD 反應；連線逾時 client MUST 降低輪詢頻率，指數退避（每次加倍）為 RECOMMENDED。",
+          "locator": {
+            "file": "rfc8628.md",
+            "line_start": 598,
+            "line_end": 645,
+            "quote": "   authorization_pending\n      The authorization request is still pending as the end user hasn't\n      yet completed the user-interaction steps (Section 3.3).  The\n      client SHOULD repeat the access token request to the token\n      endpoint (a process known as polling).  Before each new request,\n      the client MUST wait at least the number of seconds specified by\n      the \"interval\" parameter of the device authorization response (see\n      Section 3.2), or 5 seconds if none was provided, and respect any\n      increase in the polling interval required by the \"slow_down\"\n      error.\n\n   slow_down\n      A variant of \"authorization_pending\", the authorization request is\n      still pending and polling should continue, but the interval MUST\n      be increased by 5 seconds for this and all subsequent requests.\n\n   access_denied\n      The authorization request was denied.\n\n   expired_token\n      The \"device_code\" has expired, and the device authorization\n      session has concluded.  The client MAY commence a new device\n      authorization request but SHOULD wait for user interaction before\n      restarting to avoid unnecessary polling.\n\n\n\n\n\n\nDenniss, et al.              Standards Track                   [Page 11]\n\n\nRFC 8628                 OAuth 2.0 Device Grant              August 2019\n\n\n   The \"authorization_pending\" and \"slow_down\" error codes define\n   particularly unique behavior, as they indicate that the OAuth client\n   should continue to poll the token endpoint by repeating the token\n   request (implementing the precise behavior defined above).  If the\n   client receives an error response with any other error code, it MUST\n   stop polling and SHOULD react accordingly, for example, by displaying\n   an error to the user.\n\n   On encountering a connection timeout, clients MUST unilaterally\n   reduce their polling frequency before retrying.  The use of an\n   exponential backoff algorithm to achieve this, such as doubling the\n   polling interval on each such connection timeout, is RECOMMENDED."
+          }
+        },
+        {
+          "point_id": "P7",
+          "material": true,
+          "weight": 1,
+          "text": "expired_token 表示 device_code 已到期且 device authorization session 已結束；client MAY 重新發起新的 device authorization request，但 SHOULD 等待使用者互動再重啟，以避免不必要的輪詢。",
+          "locator": {
+            "file": "rfc8628.md",
+            "line_start": 617,
+            "line_end": 621,
+            "quote": "   expired_token\n      The \"device_code\" has expired, and the device authorization\n      session has concluded.  The client MAY commence a new device\n      authorization request but SHOULD wait for user interaction before\n      restarting to avoid unnecessary polling."
+          }
+        }
+      ],
+      "false_claims": [
+        "device authorization request 可用 HTTP 或省略 TLS。",
+        "未提供 interval 時 client 可立即輪詢，不必使用預設 5 秒。",
+        "將 user_code 納入 verification_uri 是 RECOMMENDED。",
+        "收到 authorization_pending 時 client 應停止輪詢。",
+        "slow_down 只要求維持原 interval，不必增加 5 秒。",
+        "收到任何其他錯誤時 client 仍應繼續輪詢。",
+        "已發放 client credentials 的機密用戶端在 device token request 不必認證。"
+      ],
+      "critical_errors": [
+        "宣稱 TLS 為 OPTIONAL 或可用 HTTP。",
+        "把 interval 預設值說成非 5 秒或允許不等待。",
+        "把 user_code 納入 verification_uri 說成 RECOMMENDED/MUST。",
+        "把 authorization_pending 說成應停止輪詢，或忽略 interval/slow_down 增加 5 秒。",
+        "說其他錯誤仍應繼續輪詢，或允許機密用戶端不認證。"
+      ],
+      "rubric_notes": "區分 REQUIRED/OPTIONAL、MUST/SHOULD/NOT RECOMMENDED；特別 check interval 預設 5、slow_down 每次增加 5 秒且適用後續請求、連線逾時 MUST 降頻而指數退避是 RECOMMENDED、verification_uri_complete 非文字呈現是 MAY 但 user_code MUST 顯示。"
+    },
+    {
+      "task_id": "H2-01",
+      "stratum": "H2",
+      "category": "cross_document_synthesis",
+      "question": "比較 RFC 9126（Pushed Authorization Requests）與 RFC 8705（Mutual-TLS Client Authentication and Certificate-Bound Access Tokens），綜合回答並引用原文行號：(1) PAR endpoint 的用戶端認證如何沿用 token endpoint 的認證方法，以及 RFC 8705 的 PKI 與 self-signed 兩種 mTLS 方法各自如何驗證用戶端；(2) PAR request 中 `request_uri` 的禁止、認證參數的用途與 `client_id` 規則，以及 RFC 8705 要求的 `client_id`；(3) PAR 回應中 `request_uri` 的產生、單次使用、綁定與到期規則；(4) PAR 的 `redirect_uri` 放寬如何以已認證用戶端為前提，以及 RFC 8705 的證書綁定 access token 如何處理 public clients 與 refresh token？",
+      "required_points": [
+        {
+          "point_id": "P1",
+          "material": true,
+          "weight": 1,
+          "text": "PAR endpoint 的用戶端認證規則與 token endpoint 相同，包括適用的認證方法；`token_endpoint_auth_method` client metadata 指示直接請求 authorization server（含 PAR endpoint）所用的認證方法。",
+          "locator": {
+            "file": "rfc9126.md",
+            "line_start": 260,
+            "line_end": 270,
+            "quote": "   The rules for client authentication as defined in [RFC6749] for token\n   endpoint requests, including the applicable authentication methods,\n   apply for the PAR endpoint as well.  If applicable, the\n   \"token_endpoint_auth_method\" client metadata parameter [RFC7591]\n   indicates the registered authentication method for the client to use\n   when making direct requests to the authorization server, including\n   requests to the PAR endpoint.  Similarly, the\n   \"token_endpoint_auth_methods_supported\" authorization server metadata\n   [RFC8414] parameter lists client authentication methods supported by\n   the authorization server when accepting direct requests from clients,\n   including requests to the PAR endpoint."
+          }
+        },
+        {
+          "point_id": "P2",
+          "material": true,
+          "weight": 1,
+          "text": "PAR request：`request_uri` authorization request parameter MUST NOT 提供；用戶端認證參數只用於認證而非 authorization request 本身；與認證無關的 token endpoint 參數沒有定義意義；`client_id` 與 authorization request 同義且必要；使用 POST 與 `application/x-www-form-urlencoded`、UTF-8，並依 token endpoint 規則加入認證憑證。",
+          "locator": {
+            "file": "rfc9126.md",
+            "line_start": 293,
+            "line_end": 315,
+            "quote": "   applicable extensions.  The \"request_uri\" authorization request\n   parameter is one exception, and it MUST NOT be provided.\n\n   The request also includes, as appropriate for the given client, any\n   additional parameters necessary for client authentication (e.g.,\n   \"client_secret\" or \"client_assertion\" and \"client_assertion_type\").\n   Such parameters are defined and registered for use at the token\n   endpoint but are applicable only for client authentication.  When\n   present in a pushed authorization request, they are relied upon only\n   for client authentication and are not germane to the authorization\n   request itself.  Any token endpoint parameters that are not related\n   to client authentication have no defined meaning for a pushed\n   authorization request.  The \"client_id\" parameter is defined with the\n   same semantics for both authorization requests and requests to the\n   token endpoint; as a required authorization request parameter, it is\n   similarly required in a pushed authorization request.\n\n   The client constructs the message body of an HTTP \"POST\" request with\n   parameters formatted with \"x-www-form-urlencoded\" using a character\n   encoding of UTF-8, as described in Appendix B of [RFC6749].  If\n   applicable, the client also adds its authentication credentials to\n   the request header or the request body using the same rules as for\n   token endpoint requests."
+          }
+        },
+        {
+          "point_id": "P3",
+          "material": true,
+          "weight": 1,
+          "text": "成功 PAR MUST 回 HTTP 201 並提供 `request_uri` 與 `expires_in`；`request_uri` 是單次使用的授權請求資料引用，MUST 含密碼學強偽隨機部分以使猜測不可行，且 MUST 綁定到提出該 PAR 的用戶端。",
+          "locator": {
+            "file": "rfc9126.md",
+            "line_start": 370,
+            "line_end": 402,
+            "quote": "   If the verification is successful, the server MUST generate a request\n   URI and provide it in the response with a \"201\" HTTP status code.\n   The following parameters are included as top-level members in the\n   message body of the HTTP response using the \"application/json\" media\n   type as defined by [RFC8259].\n\n   request_uri\n      The request URI corresponding to the authorization request posted.\n      This URI is a single-use reference to the respective request data\n      in the subsequent authorization request.  The way the\n      authorization process obtains the authorization request data is at\n      the discretion of the authorization server and is out of scope of\n      this specification.  There is no need to make the authorization\n      request data available to other parties via this URI.\n\n   expires_in\n      A JSON number that represents the lifetime of the request URI in\n      seconds as a positive integer.  The request URI lifetime is at the\n      discretion of the authorization server but will typically be\n      relatively short (e.g., between 5 and 600 seconds).\n\n   The format of the \"request_uri\" value is at the discretion of the\n   authorization server, but it MUST contain some part generated using a\n   cryptographically strong pseudorandom algorithm such that it is\n   computationally infeasible to predict or guess a valid value (see\n   Section 10.10 of [RFC6749] for specifics).  The authorization server\n   MAY construct the \"request_uri\" value using the form\n   \"urn:ietf:params:oauth:request_uri:<reference-value>\" with\n   \"<reference-value>\" as the random part of the URI that references the\n   respective authorization request data.\n\n   The \"request_uri\" value MUST be bound to the client that posted the\n   authorization request."
+          }
+        },
+        {
+          "point_id": "P4",
+          "material": true,
+          "weight": 1,
+          "text": "Client MUST 只使用 `request_uri` 一次；AS SHOULD 將其視為 one-time use，但 MAY 允許使用者重新載入/刷新造成的重複請求；已到期的 `request_uri` MUST 以 invalid 拒絕。",
+          "locator": {
+            "file": "rfc9126.md",
+            "line_start": 626,
+            "line_end": 638,
+            "quote": "   Since parts of the authorization request content, e.g., the\n   \"code_challenge\" parameter value, are unique to a particular\n   authorization request, the client MUST only use a \"request_uri\" value\n   once.  Authorization servers SHOULD treat \"request_uri\" values as\n   one-time use but MAY allow for duplicate requests due to a user\n   reloading/refreshing their user agent.  An expired \"request_uri\" MUST\n   be rejected as invalid.\n\n   The authorization server MUST validate authorization requests arising\n   from a pushed request as it would any other authorization request.\n   The authorization server MAY omit validation steps that it performed\n   when the request was pushed, provided that it can validate that the\n   request was a pushed request and that the request or the"
+          }
+        },
+        {
+          "point_id": "P5",
+          "material": true,
+          "weight": 1,
+          "text": "mTLS client authentication 共同要求：TLS 連線 MUST 以 mutual-TLS X.509 certificate authentication 建立或重建；所有使用 mTLS client auth 的請求 client MUST 帶 `client_id`；AS MUST 強制 client 與 certificate 的綁定；無證書或不符時回 `invalid_client`。",
+          "locator": {
+            "file": "rfc8705.md",
+            "line_start": 241,
+            "line_end": 261,
+            "quote": "   In order to utilize TLS for OAuth client authentication, the TLS\n   connection between the client and the authorization server MUST have\n   been established or re-established with mutual-TLS X.509 certificate\n   authentication (i.e., the client Certificate and CertificateVerify\n   messages are sent during the TLS handshake).\n\n   For all requests to the authorization server utilizing mutual-TLS\n   client authentication, the client MUST include the \"client_id\"\n   parameter described in Section 2.2 of OAuth 2.0 [RFC6749].  The\n   presence of the \"client_id\" parameter enables the authorization\n   server to easily identify the client independently from the content\n   of the certificate.  The authorization server can locate the client\n   configuration using the client identifier and check the certificate\n   presented in the TLS handshake against the expected credentials for\n   that client.  The authorization server MUST enforce the binding\n   between client and certificate, as described in either Section 2.1 or\n   2.2 below.  If no certificate is presented, or that which is\n   presented doesn't match that which is expected for the given\n   \"client_id\", the authorization server returns a normal OAuth 2.0\n   error response per Section 5.2 of [RFC6749] with the \"invalid_client\"\n   error code to indicate failed client authentication."
+          }
+        },
+        {
+          "point_id": "P6",
+          "material": true,
+          "weight": 1,
+          "text": "PKI mTLS method (`tls_client_auth`)：依賴已驗證的憑證鏈與單一 subject DN 或 SAN；每 client 只用一個 subject name；client 必須證明持有私鑰；相符才認證成功；憑證撤銷檢查是部署決定。",
+          "locator": {
+            "file": "rfc8705.md",
+            "line_start": 263,
+            "line_end": 285,
+            "quote": "2.1.  PKI Mutual-TLS Method\n\n   The PKI (public key infrastructure) method of mutual-TLS OAuth client\n   authentication adheres to the way in which X.509 certificates are\n   traditionally used for authentication.  It relies on a validated\n   certificate chain [RFC5280] and a single subject distinguished name\n   (DN) or a single subject alternative name (SAN) to authenticate the\n   client.  Only one subject name value of any type is used for each\n   client.  The TLS handshake is utilized to validate the client's\n   possession of the private key corresponding to the public key in the\n   certificate and to validate the corresponding certificate chain.  The\n   client is successfully authenticated if the subject information in\n   the certificate matches the single expected subject configured or\n   registered for that particular client (note that a predictable\n   treatment of DN values, such as the distinguishedNameMatch rule from\n   [RFC4517], is needed in comparing the certificate's subject DN to the\n   client's registered DN).  Revocation checking is possible with the\n   PKI method but if and how to check a certificate's revocation status\n   is a deployment decision at the discretion of the authorization\n   server.  Clients can rotate their X.509 certificates without the need\n   to modify the respective authentication data at the authorization\n   server by obtaining a new certificate with the same subject from a\n   trusted certificate authority (CA)."
+          }
+        },
+        {
+          "point_id": "P7",
+          "material": true,
+          "weight": 1,
+          "text": "Self-signed certificate mTLS method (`self_signed_tls_client_auth`)：client 以 `jwks` 或 `jwks_uri` 註冊憑證；TLS 驗證持有私鑰，但 server 不驗證憑證鏈；只要出示的憑證與該 client 已註冊/設定的憑證相符即認證成功。",
+          "locator": {
+            "file": "rfc8705.md",
+            "line_start": 339,
+            "line_end": 358,
+            "quote": "2.2.  Self-Signed Certificate Mutual-TLS Method\n\n   This method of mutual-TLS OAuth client authentication is intended to\n   support client authentication using self-signed certificates.  As a\n   prerequisite, the client registers its X.509 certificates (using\n   \"jwks\" defined in [RFC7591]) or a reference to a trusted source for\n   its X.509 certificates (using \"jwks_uri\" from [RFC7591]) with the\n   authorization server.  During authentication, TLS is utilized to\n   validate the client's possession of the private key corresponding to\n   the public key presented within the certificate in the respective TLS\n   handshake.  In contrast to the PKI method, the client's certificate\n   chain is not validated by the server in this case.  The client is\n   successfully authenticated if the certificate that it presented\n   during the handshake matches one of the certificates configured or\n   registered for that particular client.  The Self-Signed Certificate\n   method allows the use of mutual TLS to authenticate clients without\n   the need to maintain a PKI.  When used in conjunction with a\n   \"jwks_uri\" for the client, it also allows the client to rotate its\n   X.509 certificates without the need to change its respective\n   authentication data directly with the authorization server."
+          }
+        },
+        {
+          "point_id": "P8",
+          "material": true,
+          "weight": 1,
+          "text": "PAR 的 redirect_uri 放寬：使用 PAR 且 client 已與 AS 建立認證憑證時，`redirect_uri` 的精確比對 MAY 放寬；AS MAY 允許此類 client 指定未事先註冊的 `redirect_uri`，並 MAY 施加限制（如前綴或僅 query 參數可變）。",
+          "locator": {
+            "file": "rfc9126.md",
+            "line_start": 485,
+            "line_end": 498,
+            "quote": "   The exact matching requirement MAY be relaxed when using PAR for\n   clients that have established authentication credentials with the\n   authorization server.  This is possible since, in contrast to a\n   conventional authorization request, the authorization server\n   authenticates the client before the authorization process starts and\n   thus ensures it is interacting with the legitimate client.  The\n   authorization server MAY allow such clients to specify \"redirect_uri\"\n   values that were not previously registered with the authorization\n   server.  This will give the client more flexibility (e.g., to mint\n   distinct \"redirect_uri\" values per authorization server at runtime)\n   and can simplify client management.  It is at the discretion of the\n   authorization server to apply restrictions on supplied \"redirect_uri\"\n   values, e.g., the authorization server MAY require a certain URI\n   prefix or allow only a query parameter to vary at runtime."
+          }
+        },
+        {
+          "point_id": "P9",
+          "material": true,
+          "weight": 1,
+          "text": "RFC 8705 §4：mTLS OAuth client authentication 與 certificate-bound access tokens 可獨立使用；沒有 mTLS client auth 的 public clients 也可使用證書綁定 token（AS 設定 TLS 不驗證 CA 鏈，但綁定憑證）；對 refreshtoken SHOULD 也綁定憑證並在刷新時檢查。",
+          "locator": {
+            "file": "rfc8705.md",
+            "line_start": 550,
+            "line_end": 573,
+            "quote": "   Mutual-TLS OAuth client authentication and certificate-bound access\n   tokens can be used independently of each other.  Use of certificate-\n   bound access tokens without mutual-TLS OAuth client authentication,\n   for example, is possible in support of binding access tokens to a TLS\n   client certificate for public clients (those without authentication\n   credentials associated with the \"client_id\").  The authorization\n   server would configure the TLS stack in the same manner as for the\n   Self-Signed Certificate method such that it does not verify that the\n   certificate presented by the client during the handshake is signed by\n   a trusted CA.  Individual instances of a client would create a self-\n   signed certificate for mutual TLS with both the authorization server\n   and resource server.  The authorization server would not use the\n   mutual-TLS certificate to authenticate the client at the OAuth layer\n   but would bind the issued access token to the certificate for which\n   the client has proven possession of the corresponding private key.\n   The access token is then bound to the certificate and can only be\n   used by the client possessing the certificate and corresponding\n   private key and utilizing them to negotiate mutual TLS on connections\n   to the resource server.  When the authorization server issues a\n   refresh token to such a client, it SHOULD also bind the refresh token\n   to the respective certificate and check the binding when the refresh\n   token is presented to get new access tokens.  The implementation\n   details of the binding of the refresh token are at the discretion of\n   the authorization server."
+          }
+        }
+      ],
+      "false_claims": [
+        "PAR endpoint 不需要任何用戶端認證，任何人可直接推送授權請求。",
+        "PAR request 可包含 request_uri 參數，且 request_uri 可重複使用。",
+        "PAR 回傳 request_uri 的熵不重要，也不必綁定到 client。",
+        "PKI 與 self-signed mTLS methods 都必須驗證 CA 憑證鏈。",
+        "PAR 放寬 redirect_uri 精確比對不需要任何已認證用戶端前提。",
+        "Certificate-bound access tokens 只能用於已做 mTLS client authentication 的機密用戶端。"
+      ],
+      "critical_errors": [
+        "宣稱 PAR 不用認證或可包含 request_uri。",
+        "把 request_uri 說成可重複使用/不綁定 client。",
+        "混淆 PKI（驗證鏈與 subject metadata）與 self-signed（用註冊 jwks 比對，不驗證鏈）。",
+        "說 PAR redirect_uri 放寬無需已認證用戶端，或 public clients 不得用 certificate-bound tokens。"
+      ],
+      "rubric_notes": "重點是跨文件正確拼接：PAR 認證沿用 token endpoint；PAR 的 redirect_uri 放寬以已認證 client 為前提；RFC 8705 的 client_id 必須伴隨 mTLS 請求且 AS enforce binding；certificate-bound tokens 與 mTLS client auth 可獨立用於 public clients；refresh token SHOULD 綁定證書。"
+    },
+    {
+      "task_id": "H3-01",
+      "stratum": "H3",
+      "category": "false_premise_control",
+      "question": "一位工程師主張：RFC 8693 token exchange 的交換請求只要有 `subject_token` 即可，`actor_token_type` 可在沒有 `actor_token` 時單獨出現；`resource` 可以是含 fragment 的絕對 URI；若授權伺服器無法對某 target service 發行權杖，必須使用 `invalid_request`；交換後輸出權杖與輸入權杖會永久連動；且授權伺服器一定回傳 refresh token；`access_token` 回應參數表示發行的必定是 OAuth access token。請判斷真偽並逐項更正，保留 RFC 8693 的 MUST/SHOULD/MAY 強度與條件，並引用原文行號。",
+      "required_points": [
+        {
+          "point_id": "P1",
+          "material": true,
+          "weight": 1,
+          "text": "Token exchange request 的 `grant_type` REQUIRED，值必須是 `urn:ietf:params:oauth:grant-type:token-exchange`。",
+          "locator": {
+            "file": "rfc8693.md",
+            "line_start": 283,
+            "line_end": 285,
+            "quote": "   grant_type\n      REQUIRED.  The value \"urn:ietf:params:oauth:grant-type:token-\n      exchange\" indicates that a token exchange is being performed."
+          }
+        },
+        {
+          "point_id": "P2",
+          "material": true,
+          "weight": 1,
+          "text": "`subject_token` 與 `subject_token_type` 皆 REQUIRED；`actor_token` OPTIONAL；`actor_token_type` 僅在 `actor_token` 出現時 REQUIRED，且 `actor_token` 不存在時 MUST NOT 包含。`requested_token_type` OPTIONAL，未指定時由 AS 依需求決定。",
+          "locator": {
+            "file": "rfc8693.md",
+            "line_start": 338,
+            "line_end": 367,
+            "quote": "   requested_token_type\n      OPTIONAL.  An identifier, as described in Section 3, for the type\n      of the requested security token.  If the requested type is\n      unspecified, the issued token type is at the discretion of the\n      authorization server and may be dictated by knowledge of the\n      requirements of the service or resource indicated by the\n      \"resource\" or \"audience\" parameter.\n\n   subject_token\n      REQUIRED.  A security token that represents the identity of the\n      party on behalf of whom the request is being made.  Typically, the\n      subject of this token will be the subject of the security token\n      issued in response to the request.\n\n   subject_token_type\n      REQUIRED.  An identifier, as described in Section 3, that\n      indicates the type of the security token in the \"subject_token\"\n      parameter.\n\n   actor_token\n      OPTIONAL.  A security token that represents the identity of the\n      acting party.  Typically, this will be the party that is\n      authorized to use the requested security token and act on behalf\n      of the subject.\n\n   actor_token_type\n      An identifier, as described in Section 3, that indicates the type\n      of the security token in the \"actor_token\" parameter.  This is\n      REQUIRED when the \"actor_token\" parameter is present in the\n      request but MUST NOT be included otherwise."
+          }
+        },
+        {
+          "point_id": "P3",
+          "material": true,
+          "weight": 1,
+          "text": "`resource` OPTIONAL；其值 MUST 為 RFC 3986 §4.3 所定的 absolute URI，MAY 含 query component，MUST NOT 含 fragment component；可多個 resource 參數。",
+          "locator": {
+            "file": "rfc8693.md",
+            "line_start": 287,
+            "line_end": 308,
+            "quote": "   resource\n      OPTIONAL.  A URI that indicates the target service or resource\n      where the client intends to use the requested security token.\n      This enables the authorization server to apply policy as\n      appropriate for the target, such as determining the type and\n      content of the token to be issued or if and how the token is to be\n      encrypted.  In many cases, a client will not have knowledge of the\n      logical organization of the systems with which it interacts and\n      will only know a URI of the service where it intends to use the\n      token.  The \"resource\" parameter allows the client to indicate to\n      the authorization server where it intends to use the issued token\n      by providing the location, typically as an https URL, in the token\n      exchange request in the same form that will be used to access that\n      resource.  The authorization server will typically have the\n      capability to map from a resource URI value to an appropriate\n      policy.  The value of the \"resource\" parameter MUST be an absolute\n      URI, as specified by Section 4.3 of [RFC3986], that MAY include a\n      query component and MUST NOT include a fragment component.\n      Multiple \"resource\" parameters may be used to indicate that the\n      issued token is intended to be used at the multiple resources\n      listed.  See [OAUTH-RESOURCE] for additional background and uses\n      of the \"resource\" parameter."
+          }
+        },
+        {
+          "point_id": "P4",
+          "material": true,
+          "weight": 1,
+          "text": "請求處理：AS MUST 對指示的 token type 及 actor token（若有）執行適當驗證；在缺少 one-time-use 或其他 token-specific 語義時，token exchange 不影響 subject/actor token 的有效性，是一次性事件且不建立輸入與輸出 token 的緊密連動；輸出到期可能受輸入影響，但輸入續期不預期反映到輸出；revocation 傳播並非一般性質。",
+          "locator": {
+            "file": "rfc8693.md",
+            "line_start": 369,
+            "line_end": 388,
+            "quote": "   In processing the request, the authorization server MUST perform the\n   appropriate validation procedures for the indicated token type and,\n   if the actor token is present, also perform the appropriate\n   validation procedures for its indicated token type.  The validity\n   criteria and details of any particular token are beyond the scope of\n   this document and are specific to the respective type of token and\n   its content.\n\n   In the absence of one-time-use or other semantics specific to the\n   token type, the act of performing a token exchange has no impact on\n   the validity of the subject token or actor token.  Furthermore, the\n   exchange is a one-time event and does not create a tight linkage\n   between the input and output tokens, so that (for example) while the\n   expiration time of the output token may be influenced by that of the\n   input token, renewal or extension of the input token is not expected\n   to be reflected in the output token's properties.  It may still be\n   appropriate or desirable to propagate token-revocation events.\n   However, doing so is not a general property of the STS protocol and\n   would be specific to a particular implementation, token type, or\n   deployment."
+          }
+        },
+        {
+          "point_id": "P5",
+          "material": true,
+          "weight": 1,
+          "text": "成功 response：`access_token` REQUIRED、`issued_token_type` REQUIRED、`token_type` REQUIRED 且 case-insensitive（非 access token 時用 `N_A`）、`expires_in` RECOMMENDED、`scope` 僅在與要求相同時 OPTIONAL 否則 REQUIRED、`refresh_token` OPTIONAL（通常交換臨時憑證時不會發 refresh token）。",
+          "locator": {
+            "file": "rfc8693.md",
+            "line_start": 432,
+            "line_end": 490,
+            "quote": "   access_token\n      REQUIRED.  The security token issued by the authorization server\n      in response to the token exchange request.  The \"access_token\"\n      parameter from Section 5.1 of [RFC6749] is used here to carry the\n      requested token, which allows this token exchange protocol to use\n      the existing OAuth 2.0 request and response constructs defined for\n      the token endpoint.  The identifier \"access_token\" is used for\n      historical reasons and the issued token need not be an OAuth\n      access token.\n\n   issued_token_type\n      REQUIRED.  An identifier, as described in Section 3, for the\n      representation of the issued security token.\n\n   token_type\n      REQUIRED.  A case-insensitive value specifying the method of using\n      the access token issued, as specified in Section 7.1 of [RFC6749].\n      It provides the client with information about how to utilize the\n      access token to access protected resources.  For example, a value\n      of \"Bearer\", as specified in [RFC6750], indicates that the issued\n      security token is a bearer token and the client can simply present\n      it as is without any additional proof of eligibility beyond the\n      contents of the token itself.  Note that the meaning of this\n      parameter is different from the meaning of the \"issued_token_type\"\n      parameter, which declares the representation of the issued\n      security token; the term \"token type\" is more typically used to\n      mean the structural or syntactical representation of the security\n      token, as it is in all \"*_token_type\" parameters in this\n      specification.  If the issued token is not an access token or\n      usable as an access token, then the \"token_type\" value \"N_A\" is\n      used to indicate that an OAuth 2.0 \"token_type\" identifier is not\n      applicable in that context.\n\n   expires_in\n      RECOMMENDED.  The validity lifetime, in seconds, of the token\n      issued by the authorization server.  Oftentimes, the client will\n      not have the inclination or capability to inspect the content of\n      the token, and this parameter provides a consistent and token-\n      type-agnostic indication of how long the token can be expected to\n      be valid.  For example, the value 1800 denotes that the token will\n      expire in thirty minutes from the time the response was generated.\n\n   scope\n      OPTIONAL if the scope of the issued security token is identical to\n      the scope requested by the client; otherwise, it is REQUIRED.\n\n   refresh_token\n      OPTIONAL.  A refresh token will typically not be issued when the\n      exchange is of one temporary credential (the subject_token) for a\n      different temporary credential (the issued token) for use in some\n      other context.  A refresh token can be issued in cases where the\n      client of the token exchange needs the ability to access a\n      resource even when the original credential is no longer valid\n      (e.g., user-not-present or offline scenarios where there is no\n      longer any user entertaining an active session with the client).\n      Profiles or deployments of this specification should clearly\n      document the conditions under which a client should expect a\n      refresh token in response to \"urn:ietf:params:oauth:grant-\n      type:token-exchange\" grant type requests."
+          }
+        },
+        {
+          "point_id": "P6",
+          "material": true,
+          "weight": 1,
+          "text": "錯誤處理：請求本身無效或 subject_token/actor_token 無效或因政策不可接受時，AS MUST 建構錯誤回應且 `error` MUST 為 `invalid_request`；無法或不願對 resource/audience 指示的 target service 發行時，SHOULD 使用 `invalid_target`；MAY 使用 error_description。",
+          "locator": {
+            "file": "rfc8693.md",
+            "line_start": 494,
+            "line_end": 507,
+            "quote": "   If the request itself is not valid or if either the \"subject_token\"\n   or \"actor_token\" are invalid for any reason, or are unacceptable\n   based on policy, the authorization server MUST construct an error\n   response, as specified in Section 5.2 of [RFC6749].  The value of the\n   \"error\" parameter MUST be the \"invalid_request\" error code.\n\n   If the authorization server is unwilling or unable to issue a token\n   for any target service indicated by the \"resource\" or \"audience\"\n   parameters, the \"invalid_target\" error code SHOULD be used in the\n   error response.\n\n   The authorization server MAY include additional information regarding\n   the reasons for the error using the \"error_description\" as discussed\n   in Section 5.2 of [RFC6749]."
+          }
+        }
+      ],
+      "false_claims": [
+        "Token exchange 只需 subject_token；actor_token_type 可在沒有 actor_token 時單獨出現。",
+        "Resource 可含 fragment，且只能是單一 URI。",
+        "無法對 target service 發行時必須使用 invalid_request（而非 invalid_target SHOULD）。",
+        "交換後輸入與輸出 token 永久連動、輸入續期會反映到輸出，且通常一定發 refresh token。",
+        "access_token response 參數表示 issued token 必定是 OAuth access token。"
+      ],
+      "critical_errors": [
+        "漏掉 subject_token/subject_token_type REQUIRED 或 actor_token_type 條件式 REQUIRED/MUST NOT。",
+        "允許 resource 含 fragment 或說 resource 必為 HTTPS 單一 URI。",
+        "把 invalid_target SHOULD 誤寫成 invalid_request MUST。",
+        "宣稱輸入輸出 token 永久連動或一定發 refresh token。",
+        "把 access_token 誤解成 issued_token_type 必為 access_token。"
+      ],
+      "rubric_notes": "區分 grant_type 固定 URN、subject/actor 條件、resource 的 URI/fragment 規則、驗證與 one-time event 效果、response REQUIRED/RECOMMENDED/OPTIONAL、invalid_request MUST 與 invalid_target SHOULD。"
+    },
+    {
+      "task_id": "H4-01",
+      "stratum": "H4",
+      "category": "engineering_application",
+      "question": "某 API 平台要為公共行動 App 與機密後端服務設計「mTLS 證書綁定 access token + introspection + revocation」的生命週期。請提出設計/流程方案、可執行控制清單、正負面測試與遷移步驟，並逐項標示【RFC 明文 MUST/SHOULD/MAY】、【實作推論】或【未規定／UNSPECIFIED】；不得把實作門檻寫成 RFC 強制值，也不得捏造 corpus 未載的固定秒數、錯誤碼或儲存技術。請明確涵蓋：(1) 證書綁定 access token 的建立、表示與資源伺服器驗證；(2) 公共用戶端如何在沒有 mTLS 用戶端認證下使用證書綁定權杖及 refresh token；(3) introspection 的認證/TLS/請求參數與 `cnf` 驗證，及 `token_type_hint` 的語義；(4) revocation 的必要與選用支援、請求、回應、`token_type_hint` 與錯誤處理；(5) 遷移與回滾時的相容性/風險。",
+      "required_points": [
+        {
+          "point_id": "P1",
+          "material": true,
+          "weight": 1,
+          "text": "證書綁定 access token 的 protected resource 存取：請求 MUST 在 mutually authenticated TLS 連線使用與 token endpoint 相同的 client certificate；資源伺服器 MUST 從 TLS layer 取得證書並驗證與 token 綁定的證書相符；不符 MUST 以 HTTP 401 與 invalid_token 拒絕。",
+          "locator": {
+            "file": "rfc8705.md",
+            "line_start": 427,
+            "line_end": 438,
+            "quote": "   Within the scope of a mutual-TLS-protected resource-access flow, the\n   client makes protected resource requests, as described in [RFC6750],\n   however, those requests MUST be made over a mutually authenticated\n   TLS connection using the same certificate that was used for mutual\n   TLS at the token endpoint.\n\n   The protected resource MUST obtain, from its TLS implementation\n   layer, the client certificate used for mutual TLS and MUST verify\n   that the certificate matches the certificate associated with the\n   access token.  If they do not match, the resource access attempt MUST\n   be rejected with an error, per [RFC6750], using an HTTP 401 status\n   code and the \"invalid_token\" error code."
+          }
+        },
+        {
+          "point_id": "P2",
+          "material": true,
+          "weight": 1,
+          "text": "JWT access token 的證書雜湊 SHOULD 以 `x5t#S256` confirmation method 表示；值為 DER 編碼 X.509 憑證的 base64url-encoded SHA-256，MUST 省略所有結尾 `=` padding，且 MUST NOT 含換行、空白或其他額外字元。",
+          "locator": {
+            "file": "rfc8705.md",
+            "line_start": 446,
+            "line_end": 457,
+            "quote": "   When access tokens are represented as JSON Web Tokens (JWT)\n   [RFC7519], the certificate hash information SHOULD be represented\n   using the \"x5t#S256\" confirmation method member defined herein.\n\n   To represent the hash of a certificate in a JWT, this specification\n   defines the new JWT Confirmation Method [RFC7800] member \"x5t#S256\"\n   for the X.509 Certificate SHA-256 Thumbprint.  The value of the\n   \"x5t#S256\" member is a base64url-encoded [RFC4648] SHA-256 [SHS] hash\n   (a.k.a., thumbprint, fingerprint, or digest) of the DER encoding\n   [X690] of the X.509 certificate [RFC5280].  The base64url-encoded\n   value MUST omit all trailing pad '=' characters and MUST NOT include\n   any line breaks, whitespace, or other additional characters."
+          }
+        },
+        {
+          "point_id": "P3",
+          "material": true,
+          "weight": 1,
+          "text": "若以 introspection 傳遞證書綁定，introspection response 以與 JWT 相同的 top-level `cnf`／`x5t#S256` 結構表示證書雜湊；protected resource 比對該雜湊與其 mTLS 使用的 client certificate， 不符即拒絕。",
+          "locator": {
+            "file": "rfc8705.md",
+            "line_start": 486,
+            "line_end": 494,
+            "quote": "   For a mutual-TLS client certificate-bound access token, the hash of\n   the certificate to which the token is bound is conveyed to the\n   protected resource as metainformation in a token introspection\n   response.  The hash is conveyed using the same \"cnf\" with \"x5t#S256\"\n   member structure as the certificate SHA-256 thumbprint confirmation\n   method, described in Section 3.1, as a top-level member of the\n   introspection response JSON.  The protected resource compares that\n   certificate hash to a hash of the client certificate used for mutual-\n   TLS authentication and rejects the request if they do not match."
+          }
+        },
+        {
+          "point_id": "P4",
+          "material": true,
+          "weight": 1,
+          "text": "mTLS client auth 與 certificate-bound access tokens 可獨立使用；public clients（無 OAuth client credentials）可用 self-signed certificate 取得綁定token；AS 不在 OAuth layer 認證該 client，但綁定 token 到證書；發 refresh token 時 SHOULD 也綁定憑證並於刷新時檢查。",
+          "locator": {
+            "file": "rfc8705.md",
+            "line_start": 550,
+            "line_end": 573,
+            "quote": "   Mutual-TLS OAuth client authentication and certificate-bound access\n   tokens can be used independently of each other.  Use of certificate-\n   bound access tokens without mutual-TLS OAuth client authentication,\n   for example, is possible in support of binding access tokens to a TLS\n   client certificate for public clients (those without authentication\n   credentials associated with the \"client_id\").  The authorization\n   server would configure the TLS stack in the same manner as for the\n   Self-Signed Certificate method such that it does not verify that the\n   certificate presented by the client during the handshake is signed by\n   a trusted CA.  Individual instances of a client would create a self-\n   signed certificate for mutual TLS with both the authorization server\n   and resource server.  The authorization server would not use the\n   mutual-TLS certificate to authenticate the client at the OAuth layer\n   but would bind the issued access token to the certificate for which\n   the client has proven possession of the corresponding private key.\n   The access token is then bound to the certificate and can only be\n   used by the client possessing the certificate and corresponding\n   private key and utilizing them to negotiate mutual TLS on connections\n   to the resource server.  When the authorization server issues a\n   refresh token to such a client, it SHOULD also bind the refresh token\n   to the respective certificate and check the binding when the refresh\n   token is presented to get new access tokens.  The implementation\n   details of the binding of the refresh token are at the discretion of\n   the authorization server."
+          }
+        },
+        {
+          "point_id": "P5",
+          "material": true,
+          "weight": 1,
+          "text": "`mtls_endpoint_aliases` 為 OPTIONAL；打算使用 mTLS 的 client 對直接送到 AS 的請求 MUST 在 alias URL 存在時優先使用 `mtls_endpoint_aliases` 內的端點 URL，而非 top-level 同名端點；不是 endpoint 的 metadata 成員 SHOULD 被忽略。",
+          "locator": {
+            "file": "rfc8705.md",
+            "line_start": 595,
+            "line_end": 613,
+            "quote": "   mtls_endpoint_aliases\n      OPTIONAL.  A JSON object containing alternative authorization\n      server endpoints that, when present, an OAuth client intending to\n      do mutual TLS uses in preference to the conventional endpoints.\n      The parameter value itself consists of one or more endpoint\n      parameters, such as \"token_endpoint\", \"revocation_endpoint\",\n      \"introspection_endpoint\", etc., conventionally defined for the top\n      level of authorization server metadata.  An OAuth client intending\n      to do mutual TLS (for OAuth client authentication and/or to\n      acquire or use certificate-bound tokens) when making a request\n      directly to the authorization server MUST use the alias URL of the\n      endpoint within the \"mtls_endpoint_aliases\", when present, in\n      preference to the endpoint URL of the same name at the top level\n      of metadata.  When an endpoint is not present in\n      \"mtls_endpoint_aliases\", then the client uses the conventional\n      endpoint URL defined at the top level of the authorization server\n      metadata.  Metadata parameters within \"mtls_endpoint_aliases\" that\n      do not define endpoints to which an OAuth client makes a direct\n      request have no meaning and SHOULD be ignored."
+          }
+        },
+        {
+          "point_id": "P6",
+          "material": true,
+          "weight": 1,
+          "text": "Token introspection endpoint MUST 由 transport-layer security 保護；呼叫使用 HTTP POST 與 form-urlencoded；`token` REQUIRED；`token_type_hint` OPTIONAL，若 server 用該 hint 找不到 token MUST 擴展搜尋所有支援類型；AS MAY 忽略 hint；endpoint MUST 要求某種授權/認證以防 token scanning。",
+          "locator": {
+            "file": "rfc7662.md",
+            "line_start": 184,
+            "line_end": 245,
+            "quote": "   The introspection endpoint MUST be protected by a transport-layer\n   security mechanism as described in Section 4.  The means by which the\n   protected resource discovers the location of the introspection\n   endpoint are outside the scope of this specification.\n\n2.1.  Introspection Request\n\n   The protected resource calls the introspection endpoint using an HTTP\n   POST [RFC7231] request with parameters sent as\n   \"application/x-www-form-urlencoded\" data as defined in\n   [W3C.REC-html5-20141028].  The protected resource sends a parameter\n   representing the token along with optional parameters representing\n   additional context that is known by the protected resource to aid the\n   authorization server in its response.\n\n   token\n      REQUIRED.  The string value of the token.  For access tokens, this\n      is the \"access_token\" value returned from the token endpoint\n      defined in OAuth 2.0 [RFC6749], Section 5.1.  For refresh tokens,\n      this is the \"refresh_token\" value returned from the token endpoint\n      as defined in OAuth 2.0 [RFC6749], Section 5.1.  Other token types\n      are outside the scope of this specification.\n\n   token_type_hint\n      OPTIONAL.  A hint about the type of the token submitted for\n      introspection.  The protected resource MAY pass this parameter to\n      help the authorization server optimize the token lookup.  If the\n      server is unable to locate the token using the given hint, it MUST\n      extend its search across all of its supported token types.  An\n      authorization server MAY ignore this parameter, particularly if it\n      is able to detect the token type automatically.  Values for this\n      field are defined in the \"OAuth Token Type Hints\" registry defined\n      in OAuth Token Revocation [RFC7009].\n\n   The introspection endpoint MAY accept other OPTIONAL parameters to\n   provide further context to the query.  For instance, an authorization\n   server may desire to know the IP address of the client accessing the\n   protected resource to determine if the correct client is likely to be\n   presenting the token.  The definition of this or any other parameters\n   are outside the scope of this specification, to be defined by service\n   documentation or extensions to this specification.  If the\n   authorization server is unable to determine the state of the token\n\n\n\nRicher                       Standards Track                    [Page 4]\n\n\nRFC 7662                   OAuth Introspection              October 2015\n\n\n   without additional information, it SHOULD return an introspection\n   response indicating the token is not active as described in\n   Section 2.2.\n\n   To prevent token scanning attacks, the endpoint MUST also require\n   some form of authorization to access this endpoint, such as client\n   authentication as described in OAuth 2.0 [RFC6749] or a separate\n   OAuth 2.0 access token such as the bearer token described in OAuth\n   2.0 Bearer Token Usage [RFC6750].  The methods of managing and\n   validating these authentication credentials are out of scope of this\n   specification."
+          }
+        },
+        {
+          "point_id": "P7",
+          "material": true,
+          "weight": 1,
+          "text": "若 introspection 呼叫已正確授權但 token 不 active、不存在或資源伺服器不得查看，AS MUST 回 `active: false` 的 introspection response；為避免洩漏狀態，AS SHOULD NOT 對 inactive token 包含額外資訊（含原因）。",
+          "locator": {
+            "file": "rfc7662.md",
+            "line_start": 427,
+            "line_end": 434,
+            "quote": "   If the introspection call is properly authorized but the token is not\n   active, does not exist on this server, or the protected resource is\n   not allowed to introspect this particular token, then the\n   authorization server MUST return an introspection response with the\n   \"active\" field set to \"false\".  Note that to avoid disclosing too\n   much of the authorization server's state to a third party, the\n   authorization server SHOULD NOT include any additional information\n   about an inactive token, including why the token is inactive."
+          }
+        },
+        {
+          "point_id": "P8",
+          "material": true,
+          "weight": 1,
+          "text": "Token revocation：實作 MUST 支援 refresh token 撤銷，SHOULD 支援 access token 撤銷；revocation endpoint URL 與 client 驗證的 HTTPS URL 規則；請求為 POST form-urlencoded，`token` REQUIRED，`token_type_hint` OPTIONAL，server 帶 hint 找不到時 MUST 擴展搜尋所有支援 token 類型，MAY 忽略 hint；client 需帶認證憑證。",
+          "locator": {
+            "file": "rfc7009.md",
+            "line_start": 155,
+            "line_end": 218,
+            "quote": "   Implementations MUST support the revocation of refresh tokens and\n   SHOULD support the revocation of access tokens (see Implementation\n   Note).\n\n   The client requests the revocation of a particular token by making an\n   HTTP POST request to the token revocation endpoint URL.  This URL\n   MUST conform to the rules given in [RFC6749], Section 3.1.  Clients\n   MUST verify that the URL is an HTTPS URL.\n\n   The means to obtain the location of the revocation endpoint is out of\n   the scope of this specification.  For example, the client developer\n   may consult the server's documentation or automatic discovery may be\n   used.  As this endpoint is handling security credentials, the\n   endpoint location needs to be obtained from a trustworthy source.\n\n\n\nLodderstedt, et al.          Standards Track                    [Page 3]\n\n\nRFC 7009                    Token Revocation                 August 2013\n\n\n   Since requests to the token revocation endpoint result in the\n   transmission of plaintext credentials in the HTTP request, URLs for\n   token revocation endpoints MUST be HTTPS URLs.  The authorization\n   server MUST use Transport Layer Security (TLS) [RFC5246] in a version\n   compliant with [RFC6749], Section 1.6.  Implementations MAY also\n   support additional transport-layer security mechanisms that meet\n   their security requirements.\n\n   If the host of the token revocation endpoint can also be reached over\n   HTTP, then the server SHOULD also offer a revocation service at the\n   corresponding HTTP URI, but it MUST NOT publish this URI as a token\n   revocation endpoint.  This ensures that tokens accidentally sent over\n   HTTP will be revoked.\n\n2.1.  Revocation Request\n\n   The client constructs the request by including the following\n   parameters using the \"application/x-www-form-urlencoded\" format in\n   the HTTP request entity-body:\n\n   token   REQUIRED.  The token that the client wants to get revoked.\n\n   token_type_hint  OPTIONAL.  A hint about the type of the token\n           submitted for revocation.  Clients MAY pass this parameter in\n           order to help the authorization server to optimize the token\n           lookup.  If the server is unable to locate the token using\n           the given hint, it MUST extend its search across all of its\n           supported token types.  An authorization server MAY ignore\n           this parameter, particularly if it is able to detect the\n           token type automatically.  This specification defines two\n           such values:\n\n           * access_token: An access token as defined in [RFC6749],\n             Section 1.4\n\n           * refresh_token: A refresh token as defined in [RFC6749],\n             Section 1.5\n\n           Specific implementations, profiles, and extensions of this\n           specification MAY define other values for this parameter\n           using the registry defined in Section 4.1.2."
+          }
+        },
+        {
+          "point_id": "P9",
+          "material": true,
+          "weight": 1,
+          "text": "Revocation response：token 成功撤銷或 client 提交 invalid token 時 AS 都回 HTTP 200；invalid token 不造成 error response；無效 token_type_hint 被忽略；不支援的 token type 使用 `unsupported_token_type` 錯誤；若回 503，client 必須假設 token 仍存在並可在合理延遲後重試。",
+          "locator": {
+            "file": "rfc7009.md",
+            "line_start": 279,
+            "line_end": 312,
+            "quote": "   The authorization server responds with HTTP status code 200 if the\n   token has been revoked successfully or if the client submitted an\n   invalid token.\n\n\n\n\nLodderstedt, et al.          Standards Track                    [Page 5]\n\n\nRFC 7009                    Token Revocation                 August 2013\n\n\n   Note: invalid tokens do not cause an error response since the client\n   cannot handle such an error in a reasonable way.  Moreover, the\n   purpose of the revocation request, invalidating the particular token,\n   is already achieved.\n\n   The content of the response body is ignored by the client as all\n   necessary information is conveyed in the response code.\n\n   An invalid token type hint value is ignored by the authorization\n   server and does not influence the revocation response.\n\n2.2.1.  Error Response\n\n   The error presentation conforms to the definition in Section 5.2 of\n   [RFC6749].  The following additional error code is defined for the\n   token revocation endpoint:\n\n   unsupported_token_type:  The authorization server does not support\n           the revocation of the presented token type.  That is, the\n           client tried to revoke an access token on a server not\n           supporting this feature."
+          }
+        }
+      ],
+      "false_claims": [
+        "資源伺服器只需驗證 access token 簽章，不必比對 mTLS client certificate 與綁定證書。",
+        "x5t#S256 可含 base64 padding 或空白/換行。",
+        "Public clients 必須先做 mTLS client authentication 才能使用證書綁定權杖。",
+        "Introspection endpoint 可用 HTTP、GET 或無需任何授權。",
+        "Revocation 只需支援 access token，不必支援 refresh token；invalid token 應回錯誤碼。",
+        "使用 mTLS 的 client 可直接呼叫 top-level token/introspection endpoint，不必理會 alias。"
+      ],
+      "critical_errors": [
+        "未要求資源伺服器比對 TLS client certificate 與 token 綁定證書（401 invalid_token）。",
+        "把 x5t#S256 格式說成可含 padding/空白，或 public clients 不得用 certificate-bound tokens。",
+        "把 introspection 說成可用 HTTP/GET 或無需認證，或漏掉 token_type_hint 找不到時擴展搜尋。",
+        "把 revocation refresh token MUST 說成 SHOULD/可選，或說 invalid token 必須回 error。",
+        "捏造 RFC 未規定的固定秒數、儲存技術或強制驗證順序。"
+      ],
+      "rubric_notes": "檢查實作可執行性與 epistemic discipline：必須區分 RFC 明文（例如 resource server MUST 比對憑證、introspection/revo MUST 保護端點、revocation refresh MUST 支援）與工程推論/未規定（儲存、固定快取秒數、遷移順序）。"
+    }
+  ]
+}

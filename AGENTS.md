@@ -62,6 +62,13 @@
    promotes the release but does not establish global quality, speed or
    2–4× cost superiority. Never advertise such a claim without new
    pre-registered evidence.
+7. **v0.6.2 held-out three-arm confirmation — `INVALID`.** 12/12 cells valid
+   after one logged same-input infrastructure retry; frozen verdict INVALID
+   from judge calibration/schema failures, ceiling saturation and activation
+   analyzer gating. Descriptive diagnostic ratios vs Native: activity 6.694×,
+   elapsed 6.641×, main tokens 75.637×, aggregate tokens 83.234×. No quality,
+   superiority or 2–4× cost claim. Evidence:
+   `research/v0.6.2-promotion-readiness-2026.12.19/heldout/`.
 
 ### Authoritative current files
 
@@ -118,8 +125,10 @@
 6. **Native-orchestration gate:** research flows run `host-activation-probe`
    -> `research-bootstrap --capabilities-file ...` -> Native Goal/ExecPlan +
    2–4 read-only native subagents -> `host-receipt-verify --phase activation`
-   before gated retrieval/research -> `--phase completion` ->
-   `research-closeout`. Missing capability/gate fails closed
+   before gated retrieval/research -> `research-closeout` (which validates the
+   completion-bound receipt and performs the completion transition itself;
+   do not call a duplicate `host-receipt-verify --phase completion`). Missing
+   capability/gate fails closed
    (`BLOCKED_HOST_CAPABILITY` / `ACTIVATION_REQUIRED` / `ACTIVATION_STALE`);
    never silently substitute Python workers or single-lane output.
 7. **Atomic boundary:** pure single lookups without a run-dir are legacy
@@ -196,10 +205,14 @@ python -B -m pytest -q -p no:cacheprovider `
 At formal release tag `v0.6.1` / former `main`: **124 passed**, version `0.6.1`,
 release class `formal_release`, tree digest
 `3e1a11d33d496e24f68584097fd93e814373954d409305be408509c15c8ec3cd`.
-On the v0.6.2 candidate branch: product suite **135 passed**, protocol tests
-**6 passed**, version `0.6.2`, `candidate_release`,
+On the v0.6.2 candidate branch (final post-R10 independent review `ACCEPT`):
+product suite **141 passed in 337.26 s**, protocol tests **6 passed in
+0.23 s**, version `0.6.2`, `candidate_release`,
 `foundation_level: CANDIDATE_THIN_ORCHESTRATION_MICROREFACTOR`; candidate tree
-`26aa90273db668e70699bacc7818376fabc33795676c61c0c333ef100db5320d`.
+`8e4ea1df31bcf0635aae915fad092413eb5f810f6dcc1fde44e390e460365394`.
+
+Post-repair review/held-out evaluation evidence:
+`research/v0.6.2-promotion-readiness-2026.12.19/`.
 
 ## Change and release workflow
 

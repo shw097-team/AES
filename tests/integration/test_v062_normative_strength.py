@@ -361,7 +361,8 @@ def test_v062_normative_not_recommended_and_article_contrastive(tmp_path):
         "--min-source-coverage", "0", "--strict-coverage")
     assert proc.returncode == 0, (proc.stderr, body)
 
-    # "not a MUST" is contrastive prose, not a MUST assertion.
+    # A negated modal is not silently discarded: "not a MUST" cannot bypass
+    # the source-strength check when the source actually says MUST.
     contrast = tmp_path / "not-a-must.md"
     contrast.write_text(
         "# answer\n"
@@ -372,4 +373,225 @@ def test_v062_normative_not_recommended_and_article_contrastive(tmp_path):
         "--dimension", "answer", "--source-root", str(src),
         "--min-locators", "0", "--min-source-files", "1",
         "--min-source-coverage", "0", "--strict-coverage")
+    assert proc.returncode != 0
+    assert any("NORMATIVE_STRENGTH_MISMATCH" in e for e in body["errors"])
+
+
+def test_v062_normative_headings_cjk_negation_and_locator_path_safety(tmp_path):
+    src = tmp_path / "src3"
+    src.mkdir(parents=True)
+    (src / "spec.md").write_text(
+        "The server MUST require TLS.\n"
+        "The client SHOULD document errors.\n",
+        encoding="utf-8")
+    base_args = [
+        "--dimension", "answer", "--source-root", str(src),
+        "--min-locators", "0", "--min-source-files", "1",
+        "--min-source-coverage", "0", "--strict-coverage",
+    ]
+
+    # Modal claim in a Markdown heading must be audited, not skipped.
+    heading_bad = tmp_path / "heading-bad.md"
+    heading_bad.write_text(
+        "# answer\n# The server SHOULD require TLS file:spec.md:1\n",
+        encoding="utf-8")
+    proc, body = cli("report-audit", "--report", str(heading_bad), *base_args)
+    assert proc.returncode != 0
+    assert any("SHOULD!=MUST" in e for e in body["errors"])
+
+    heading_ok = tmp_path / "heading-ok.md"
+    heading_ok.write_text(
+        "# answer\n# The server MUST require TLS file:spec.md:1\n",
+        encoding="utf-8")
+    proc, body = cli("report-audit", "--report", str(heading_ok), *base_args)
     assert proc.returncode == 0, (proc.stderr, body)
+
+    # CJK characters adjacent to ASCII modal tokens must still be detected.
+    cjk_bad = tmp_path / "cjk-bad.md"
+    cjk_bad.write_text(
+        "# answer\n伺服器SHOULD要求TLS file:spec.md:1。\n",
+        encoding="utf-8")
+    proc, body = cli("report-audit", "--report", str(cjk_bad), *base_args)
+    assert proc.returncode != 0
+    assert any("SHOULD!=MUST" in e for e in body["errors"])
+
+    cjk_ok = tmp_path / "cjk-ok.md"
+    cjk_ok.write_text(
+        "# answer\n伺服器MUST要求TLS file:spec.md:1。\n",
+        encoding="utf-8")
+    proc, body = cli("report-audit", "--report", str(cjk_ok), *base_args)
+    assert proc.returncode == 0, (proc.stderr, body)
+
+    # Negated / Chinese-negated modal claims cannot silently drop out.
+    for text in (
+        "# answer\nThe server is NOT MUST require TLS file:spec.md:1.\n",
+        "# answer\nThe server is not a MUST requirement file:spec.md:1.\n",
+        "# answer\n伺服器並非 MUST 要求 TLS file:spec.md:1。\n",
+        "# answer\nThe server MUST never require TLS file:spec.md:1.\n",
+        "# answer\nThe server MUST under no circumstances require TLS file:spec.md:1.\n",
+        "# answer\nThe server is not necessarily a MUST requirement file:spec.md:1.\n",
+        "# answer\nThe server is no longer a MUST requirement file:spec.md:1.\n",
+        "# answer\n伺服器並非一項 MUST 要求 file:spec.md:1。\n",
+        "# answer\n伺服器不再是一項 MUST 要求 file:spec.md:1。\n",
+        "# answer\nThe server MUST not be REQUIRED to use TLS file:spec.md:1.\n",
+        "# answer\nThis cannot be a MUST requirement file:spec.md:1.\n",
+        "# answer\nThis isn't a MUST requirement file:spec.md:1.\n",
+        "# answer\nThis is not, a MUST requirement file:spec.md:1.\n",
+        "# answer\nThis is not an absolute MUST requirement file:spec.md:1.\n",
+        "# answer\nThis isn’t a MUST requirement file:spec.md:1.\n",
+        "# answer\nThis can’t be a MUST requirement file:spec.md:1.\n",
+        "# answer\nThis does not have to be a MUST requirement file:spec.md:1.\n",
+        "# answer\nThis is not considered a MUST requirement file:spec.md:1.\n",
+        "# answer\nThe server MUST at no time apply file:spec.md:1.\n",
+        "# answer\nThe server MUST by no means apply file:spec.md:1.\n",
+        "# answer\n伺服器不一定 MUST 適用 file:spec.md:1。\n",
+        "# answer\n伺服器無需 MUST 適用 file:spec.md:1。\n",
+        "# answer\nThis has never been a MUST requirement file:spec.md:1.\n",
+        "# answer\nThis is under no circumstances a MUST requirement file:spec.md:1.\n",
+        "# answer\nThis should not be treated as a MUST requirement file:spec.md:1.\n",
+        "# answer\nThis must not be interpreted as a MUST requirement file:spec.md:1.\n",
+        "# answer\nThis is in no case a MUST requirement file:spec.md:1.\n",
+        "# answer\nThis is not automatically a MUST requirement file:spec.md:1.\n",
+        "# answer\n伺服器不應被視為 MUST 要求 file:spec.md:1。\n",
+        "# answer\n伺服器不等於 MUST 要求 file:spec.md:1。\n",
+        "# answer\nThe server MUST under no condition apply file:spec.md:1.\n",
+        "# answer\nThe server MUST at no point apply file:spec.md:1.\n",
+        "# answer\nThe server MUST cannot require TLS file:spec.md:1.\n",
+        "# answer\nThe server MUST no more require TLS file:spec.md:1.\n",
+        "# answer\n伺服器 MUST 不再是必要要求 file:spec.md:1。\n",
+        "# answer\n伺服器 MUST 不要求 TLS file:spec.md:1。\n",
+        "# answer\nThe server MUST definitely not require TLS file:spec.md:1.\n",
+        "# answer\nThe server MUST, under no circumstances, require TLS file:spec.md:1.\n",
+        "# answer\n伺服器 MUST 絕不要求 TLS file:spec.md:1。\n",
+        "# answer\n伺服器 MUST 並不適用 file:spec.md:1。\n",
+        "# answer\n伺服器 MUST 毋須適用 file:spec.md:1。\n",
+        "# answer\n伺服器 MUST 決不要求 TLS file:spec.md:1。\n",
+        "# answer\n伺服器 MUST 绝不要求 TLS file:spec.md:1。\n",
+        "# answer\nThis is not, under any circumstances, a MUST requirement file:spec.md:1.\n",
+        "# answer\nThis cannot, under any circumstances, be a MUST requirement file:spec.md:1.\n",
+    ):
+        p = tmp_path / ("neg-" + str(abs(hash(text))) + ".md")
+        p.write_text(text, encoding="utf-8")
+        proc, body = cli("report-audit", "--report", str(p), *base_args)
+        assert proc.returncode != 0, (text, proc.stderr, body)
+        assert any("NORMATIVE_STRENGTH_MISMATCH" in e
+                   for e in body["errors"]), (text, body["errors"])
+
+    # A wrong directory or traversal must not resolve by basename to another
+    # authorized file with the same name.
+    for ref in ("notes/spec.md:1", "../spec.md:1"):
+        p = tmp_path / ("path-" + str(abs(hash(ref))) + ".md")
+        p.write_text(
+            f"# answer\nThe server MUST require TLS {ref}\n",
+            encoding="utf-8")
+        proc, body = cli("report-audit", "--report", str(p), *base_args)
+        assert proc.returncode != 0, (ref, proc.stderr, body)
+        assert any("INVALID_FILE_LOCATOR" in e for e in body["errors"]), (
+            ref, body["errors"])
+
+    # A negated modal must not be collapsed into its opposite modal token:
+    # "not a MUST" must not pass against a source that says MUST NOT.
+    neg_src = tmp_path / "neg-src"
+    neg_src.mkdir()
+    (neg_src / "mustnot.md").write_text(
+        "The client MUST NOT send tokens.\n"
+        "The client SHOULD NOT retry.\n", encoding="utf-8")
+    for text in (
+        "# answer\nThis is not a MUST requirement file:mustnot.md:1.\n",
+        "# answer\nThis is not a SHOULD requirement file:mustnot.md:2.\n",
+    ):
+        p = tmp_path / ("neg-opposite-" + str(abs(hash(text))) + ".md")
+        p.write_text(text, encoding="utf-8")
+        proc, body = cli(
+            "report-audit", "--report", str(p), "--dimension", "answer",
+            "--source-root", str(neg_src), "--min-locators", "0",
+            "--min-source-files", "1", "--min-source-coverage", "0",
+            "--strict-coverage")
+        assert proc.returncode != 0, (text, body)
+        assert any("NORMATIVE_STRENGTH_MISMATCH" in e
+                   for e in body["errors"]), (text, body["errors"])
+
+    # Identifiers and ordinary Title-case prose words are not formal modals.
+    ident_src = tmp_path / "ident-src"
+    ident_src.mkdir()
+    (ident_src / "code.py").write_text(
+        "The client SHOULD log errors.\n", encoding="utf-8")
+    safe = tmp_path / "identifier-safe.md"
+    safe.write_text(
+        "# answer\n"
+        "The REQUIRED_FIELDS constant and MUST_NOT_TOKEN and MUST2 are "
+        "documented file:code.py:1\n"
+        "# Recommended source list file:code.py:1\n",
+        encoding="utf-8")
+    proc, body = cli(
+        "report-audit", "--report", str(safe), "--dimension", "answer",
+        "--source-root", str(ident_src), "--min-locators", "0",
+        "--min-source-files", "1", "--min-source-coverage", "0",
+        "--strict-coverage")
+    assert proc.returncode == 0, (proc.stderr, body)
+
+
+def test_v062_normative_affirmative_idioms_do_not_negate_modal(tmp_path):
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "spec.md").write_text(
+        "The server MUST require TLS.\n", encoding="utf-8")
+    report = tmp_path / "affirmative.md"
+    report.write_text(
+        "# answer\n"
+        "Without limitation the server MUST require TLS file:spec.md:1.\n"
+        "No doubt the server MUST require TLS file:spec.md:1.\n"
+        "This does not change the fact that the server MUST require TLS "
+        "file:spec.md:1.\n"
+        "The server does not log secrets and MUST require TLS file:spec.md:1.\n"
+        "There is no denying that the server MUST require TLS file:spec.md:1.\n"
+        "伺服器 MUST 無例外地適用 file:spec.md:1。\n"
+        "伺服器不記錄密碼且 MUST 要求 TLS file:spec.md:1。\n"
+        "伺服器不記錄密碼但 MUST 要求 TLS file:spec.md:1。\n"
+        "The server MUST, not surprisingly, require TLS file:spec.md:1.\n",
+        encoding="utf-8")
+    proc, body = cli(
+        "report-audit", "--report", str(report), "--dimension", "answer",
+        "--source-root", str(src), "--min-locators", "0",
+        "--min-source-files", "1", "--min-source-coverage", "0",
+        "--strict-coverage")
+    assert proc.returncode == 0, (proc.stderr, body)
+
+
+def test_v062_normative_source_post_negation_is_not_positive_must(tmp_path):
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "spec.md").write_text(
+        "The server MUST under no condition apply TLS.\n"
+        "The server MUST at no point apply TLS.\n"
+        "The server MUST no more require TLS.\n"
+        "伺服器 MUST 不再是必要要求。\n"
+        "伺服器 MUST 不要求 TLS。\n"
+        "伺服器 MUST 绝不要求 TLS。\n",
+        encoding="utf-8")
+    base_args = [
+        "--dimension", "answer", "--source-root", str(src),
+        "--min-locators", "0", "--min-source-files", "1",
+        "--min-source-coverage", "0", "--strict-coverage",
+    ]
+    exact = tmp_path / "exact.md"
+    exact.write_text(
+        "# answer\n"
+        "The server MUST under no condition apply TLS file:spec.md:1.\n"
+        "The server MUST at no point apply TLS file:spec.md:2.\n"
+        "The server MUST no more require TLS file:spec.md:3.\n"
+        "伺服器 MUST 不再是必要要求 file:spec.md:4。\n"
+        "伺服器 MUST 不要求 TLS file:spec.md:5。\n"
+        "伺服器 MUST 绝不要求 TLS file:spec.md:6。\n",
+        encoding="utf-8")
+    proc, body = cli("report-audit", "--report", str(exact), *base_args)
+    assert proc.returncode == 0, (proc.stderr, body)
+
+    affirmed = tmp_path / "affirmed.md"
+    # A reversed positive claim must not pass against a post-negated source.
+    affirmed.write_text(
+        "# answer\nThe server MUST apply TLS file:spec.md:1.\n",
+        encoding="utf-8")
+    proc, body = cli("report-audit", "--report", str(affirmed), *base_args)
+    assert proc.returncode != 0
+    assert any("NORMATIVE_STRENGTH_MISMATCH" in e for e in body["errors"])

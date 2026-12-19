@@ -1,5 +1,15 @@
 # CKRS v0.6.2 — Thin Orchestration / Micro-Refactor Candidate Evidence
 
+> **Revision note (R3–R10 repair):** independent fresh-context reviews found
+> routing/closeout/normative/instrument gaps and P2 hygiene issues. They were
+> repaired on the candidate feature branch; the final reviewed plugin tree is
+> `8e4ea1df31bcf0635aae915fad092413eb5f810f6dcc1fde44e390e460365394`.
+> New tests, review closure, held-out evaluation and promotion-readiness
+> evidence live in
+> `research/v0.6.2-promotion-readiness-2026.12.19/`. Pre-R3 logs/readbacks in
+> this directory (135/6 tests, tree `26aa…`, install probe) are retained as
+> revision history, not as the final post-repair tree readback.
+
 Status: **CANDIDATE / NOT FORMALLY RELEASED / NOT MERGED TO MAIN**  
 FDE checkpoints: **V62-T01..T08 APPLIED** (terminal output `COMPLETE`,
 `remaining_tasks: 0`). Fresh review disposition:

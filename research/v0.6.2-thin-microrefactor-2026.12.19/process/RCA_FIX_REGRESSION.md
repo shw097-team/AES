@@ -14,7 +14,7 @@
 | Contrastive false positive | all modal tokens treated as assertions | strip `not/rather than/instead of/而非/…` modal mentions before extraction | contrastive `MUST, not SHOULD` positive test |
 | Route certificate minimal-dict bypass | only kind/mode/digest checked | require schema/rule/reasons/non-empty reasons and top-level==contract route; reclassify question and require bootstrap force proof when applicable | minimal/missing-top route negative tests in `test_v062_routing.py` |
 | Docs/AMBP consistency | working-tree candidate described as main; DAG scopes overlapped/ambiguous; evidence absent | clarify candidate branch vs formal `main` v0.6.1; explicit file-level scopes; compile revision `2026.12.19-ckrs-v062-2`, selfcheck and import; evidence directory materialized | AMBP selfcheck + FDE T01; evidence manifest/push readback |
-| Loop-1 full-suite failures | Windows sandbox TEMP path exceeded path limit; no junction privilege; bundled/product config byte drift | short local `ptmp`, explicit NTFS junction fixture, synced bundled and product config | later full logs: **133 passed** product + **5 passed** protocol in `pytest-full.txt` / `pytest-protocol.txt` |
+| Loop-1 full-suite failures | Windows sandbox TEMP path exceeded path limit; no junction privilege; bundled/product config byte drift | short local `ptmp`, explicit NTFS junction fixture, synced bundled and product config | later full logs: **135 passed** product + **6 passed** protocol in `pytest-full.txt` / `pytest-protocol.txt` |
 
 ## Loop discipline
 

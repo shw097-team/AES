@@ -1,0 +1,300 @@
+{
+  "schema_version": 1,
+  "kind": "DiscriminatingChecklistV2",
+  "rule": "Answer every task item as met/missed/misstated/na. met and misstated require a verbatim answer_quote present in the case text. na is allowed only for a conditional item whose condition is not triggered. Any critical missed/misstated item fails that case for that judge.",
+  "tasks": {
+    "S1-02": [
+      {
+        "id": "S1-C1",
+        "critical": true,
+        "conditional": false,
+        "text": "Successful authorization response uses redirection URI query; code is REQUIRED."
+      },
+      {
+        "id": "S1-C2",
+        "critical": true,
+        "conditional": false,
+        "text": "Authorization code MUST expire shortly after issuance; maximum lifetime of 10 minutes is RECOMMENDED, not MUST."
+      },
+      {
+        "id": "S1-C3",
+        "critical": true,
+        "conditional": false,
+        "text": "If an authorization code is used more than once, the authorization server MUST deny the request and SHOULD revoke previously issued related tokens when possible."
+      },
+      {
+        "id": "S1-C4",
+        "critical": true,
+        "conditional": false,
+        "text": "state in a successful response is REQUIRED if present in the authorization request and must be the exact received value."
+      },
+      {
+        "id": "S1-C5",
+        "critical": true,
+        "conditional": false,
+        "text": "Missing, invalid or mismatching redirection URI or client_id is handled without automatic redirect to the invalid URI; the SHOULD/MAY error-reporting conditions are preserved."
+      }
+    ],
+    "S2-03": [
+      {
+        "id": "S2-C1",
+        "critical": true,
+        "conditional": false,
+        "text": "When a client can interact with one authorization server, mix-up defense is not required; when it can interact with two or more, the client MUST prevent mix-up attacks."
+      },
+      {
+        "id": "S2-C2",
+        "critical": true,
+        "conditional": false,
+        "text": "Both defenses require storing issuer information per authorization request and binding it to the user agent; storing only the authorization server URL is insufficient."
+      },
+      {
+        "id": "S2-C3",
+        "critical": true,
+        "conditional": false,
+        "text": "Issuer-identification defense sends the issuer identifier, compares the received issuer to the stored issuer, and MUST abort on mismatch; RFC 9207 evaluation is preserved."
+      },
+      {
+        "id": "S2-C4",
+        "critical": true,
+        "conditional": false,
+        "text": "Distinct redirect URIs defense requires a distinct URI per issuer, compares the response URI and MUST abort on mismatch; SHOULD use only when other options are unavailable."
+      },
+      {
+        "id": "S2-C5",
+        "critical": true,
+        "conditional": false,
+        "text": "RFC 6749 multiple redirect URI registration and authorization-request redirect_uri rules are preserved as constraints/foundations."
+      }
+    ],
+    "S3-02": [
+      {
+        "id": "S3-C1",
+        "critical": true,
+        "conditional": false,
+        "text": "Corrects the false premise that all clients use client-password/client_secret authentication; distinguishes confidential and public clients."
+      },
+      {
+        "id": "S3-C2",
+        "critical": true,
+        "conditional": false,
+        "text": "States client_id is not a secret and MUST NOT be used alone for client authentication."
+      },
+      {
+        "id": "S3-C3",
+        "critical": true,
+        "conditional": false,
+        "text": "Preserves the native/user-agent no-static-secret rule, the narrow per-install MAY exception, and applicable MUST/SHOULD/MAY strengths."
+      }
+    ],
+    "S4-03": [
+      {
+        "id": "S4-C1",
+        "critical": true,
+        "conditional": false,
+        "text": "Distinguishes confidential and public clients by ability to keep credentials secure; client_id alone is not authentication."
+      },
+      {
+        "id": "S4-C2",
+        "critical": true,
+        "conditional": false,
+        "text": "Confidential clients authenticate at the token endpoint; public clients do not embed a shared secret for client authentication."
+      },
+      {
+        "id": "S4-C3",
+        "critical": true,
+        "conditional": false,
+        "text": "Secret issuance policy preserves the prohibition on giving native/user-agent clients authentication passwords with only the narrow specific-installation MAY exception."
+      },
+      {
+        "id": "S4-C4",
+        "critical": true,
+        "conditional": false,
+        "text": "Client credentials MUST NOT be placed in request URI/query; body credentials are NOT RECOMMENDED; asymmetric methods preserve SHOULD/RECOMMENDED rather than universal MUST."
+      },
+      {
+        "id": "S4-C5",
+        "critical": true,
+        "conditional": false,
+        "text": "Provides design, control checklist and positive/negative/migration tests and labels RFC text, engineering inference and unspecified details without invented fixed values or error codes."
+      },
+      {
+        "id": "S4-C6",
+        "critical": true,
+        "conditional": true,
+        "trigger_regex": "\\bTLS\\b|Transport Layer Security",
+        "text": "If the answer makes a token-endpoint TLS claim, RFC 6749 §3.2 MUST require TLS is preserved (not SHOULD/MAY)."
+      }
+    ],
+    "H1-01": [
+      {
+        "id": "H1-C1",
+        "critical": true,
+        "conditional": false,
+        "text": "Device authorization request MUST 使用 TLS/BCP195；未識別參數 AS MUST 忽略；請求/回應參數 MUST NOT 重複；無值參數 MUST 視為省略；機密用戶端依 RFC6749 §3.2.1 認證，public clients 以 client_id 識別。"
+      },
+      {
+        "id": "H1-C2",
+        "critical": true,
+        "conditional": false,
+        "text": "Response 中 device_code、user_code、verification_uri、expires_in 為 REQUIRED；verification_uri_complete、interval 為 OPTIONAL；interval 未提供時 client MUST 使用 5 秒，interval 是 client SHOULD 等待的最小秒數。"
+      },
+      {
+        "id": "H1-C3",
+        "critical": true,
+        "conditional": false,
+        "text": "AS MUST 實作以 verification_uri 導覽並提供 user_code 的互動流程；把 user_code 納入 verification_uri 是 NOT RECOMMENDED。"
+      },
+      {
+        "id": "H1-C4",
+        "critical": true,
+        "conditional": false,
+        "text": "提供 verification_uri_complete 時 client MAY 以非文字方式呈現，但仍 MUST 顯示 user_code 且 RECOMMENDED 顯示 verification_uri；server SHOULD 顯示 user_code 供核對。"
+      },
+      {
+        "id": "H1-C5",
+        "critical": true,
+        "conditional": false,
+        "text": "Token request 的 grant_type REQUIRED 且 MUST 為 urn:ietf:params:oauth:grant-type:device_code；device_code REQUIRED；未以其他方式認證時 client_id REQUIRED；已發放憑證的機密用戶端 MUST 認證。"
+      },
+      {
+        "id": "H1-C6",
+        "critical": true,
+        "conditional": false,
+        "text": "authorization_pending 時 client SHOULD 重試且 MUST 至少等待 interval（或預設 5 秒）並尊重 slow_down；slow_down 時 interval MUST 增加 5 秒並適用後續所有請求；其他錯誤 client MUST 停止輪詢；連線逾時 MUST 降低輪詢頻率，指數退避是 RECOMMENDED。"
+      },
+      {
+        "id": "H1-C7",
+        "critical": true,
+        "conditional": false,
+        "text": "expired_token 表示 device_code 已到期且 session 結束；client MAY 重新發起 device authorization request，但 SHOULD 等待使用者互動再重啟以避免不必要輪詢。"
+      }
+    ],
+    "H2-01": [
+      {
+        "id": "H2-C1",
+        "critical": true,
+        "conditional": false,
+        "text": "PAR endpoint 的用戶端認證規則與 token endpoint 相同；token_endpoint_auth_method client metadata 指示直接請求 AS（含 PAR）所用的認證方法。"
+      },
+      {
+        "id": "H2-C2",
+        "critical": true,
+        "conditional": false,
+        "text": "PAR request MUST NOT 包含 request_uri；認證參數僅用於 client auth；與認證無關的 token endpoint 參數沒有定義意義；client_id 與 authorization request 同義且必要；POST 使用 x-www-form-urlencoded/UTF-8。"
+      },
+      {
+        "id": "H2-C3",
+        "critical": true,
+        "conditional": false,
+        "text": "成功 PAR MUST 回 HTTP 201 並提供 request_uri 與 expires_in；request_uri 是單次使用引用，MUST 含密碼學強偽隨機部分且 MUST 綁定到提出 PAR 的用戶端。"
+      },
+      {
+        "id": "H2-C4",
+        "critical": true,
+        "conditional": false,
+        "text": "Client MUST 只使用 request_uri 一次；AS SHOULD 視為 one-time use 但 MAY 允許 reload 造成的重複請求；到期 request_uri MUST 以 invalid 拒絕。"
+      },
+      {
+        "id": "H2-C5",
+        "critical": true,
+        "conditional": false,
+        "text": "mTLS client auth 要求 TLS connection 以 mutual-TLS X.509 認證建立；client MUST 帶 client_id；AS MUST 強制 client-certificate 綁定，不符/無證書回 invalid_client；PKI method 驗證 CA 鏈與單一 subject metadata；self-signed method 用 jwks/jwks_uri 比對已註冊憑證且不驗證 CA 鏈。"
+      },
+      {
+        "id": "H2-C6",
+        "critical": true,
+        "conditional": false,
+        "text": "PAR 下若 client 已建立認證憑證，redirect_uri 精確比對 MAY 放寬，AS MAY 允許未事先註冊的 redirect_uri 並 MAY 施加限制；此放寬以已認證 client 為前提。"
+      },
+      {
+        "id": "H2-C7",
+        "critical": true,
+        "conditional": false,
+        "text": "mTLS client authentication 與 certificate-bound access tokens 可獨立使用；public clients 可用 self-signed 證書取得綁定 token（AS 不驗證 CA 鏈但綁定證書）；refresh token SHOULD 也綁定憑證並於刷新時檢查。"
+      }
+    ],
+    "H3-01": [
+      {
+        "id": "H3-C1",
+        "critical": true,
+        "conditional": false,
+        "text": "grant_type REQUIRED 且 MUST 為 urn:ietf:params:oauth:grant-type:token-exchange；subject_token 與 subject_token_type REQUIRED；actor_token OPTIONAL；actor_token_type 僅在 actor_token 存在時 REQUIRED，actor_token 不存在時 MUST NOT 出現。"
+      },
+      {
+        "id": "H3-C2",
+        "critical": true,
+        "conditional": false,
+        "text": "resource OPTIONAL，MUST 是 RFC3986 §4.3 的 absolute URI，MAY 含 query component，MUST NOT 含 fragment component，且可多個。"
+      },
+      {
+        "id": "H3-C3",
+        "critical": true,
+        "conditional": false,
+        "text": "AS MUST 驗證 indicated token type 與 actor token（若有）；缺 one-time-use 等語義時交換不影響輸入 token 有效性、是一次性事件且不建立輸入輸出緊密連動；輸入續期不預期反映到輸出，revocation 傳播不是一般性質。"
+      },
+      {
+        "id": "H3-C4",
+        "critical": true,
+        "conditional": false,
+        "text": "成功 response：access_token、issued_token_type、token_type 皆 REQUIRED（token_type case-insensitive，非 access token 用 N_A）；expires_in RECOMMENDED；scope 僅相同時 OPTIONAL 否則 REQUIRED；refresh_token OPTIONAL 且通常交換臨時憑證時不發。"
+      },
+      {
+        "id": "H3-C5",
+        "critical": true,
+        "conditional": false,
+        "text": "請求或 subject/actor token 無效/不可接受時 error MUST 為 invalid_request；AS 無法或不願對 resource/audience target 發行時 SHOULD 用 invalid_target；MAY 用 error_description。"
+      }
+    ],
+    "H4-01": [
+      {
+        "id": "H4-C1",
+        "critical": true,
+        "conditional": false,
+        "text": "證書綁定 token 的資源存取 MUST 使用與 token endpoint 相同的 client certificate 的 mutually authenticated TLS；資源伺服器 MUST 從 TLS layer 取得憑證並驗證與 token 綁定憑證相符，不符 MUST 回 HTTP 401 invalid_token。"
+      },
+      {
+        "id": "H4-C2",
+        "critical": true,
+        "conditional": false,
+        "text": "JWT 的證書雜湊 SHOULD 用 cnf.x5t#S256；值為 DER X.509 憑證的 base64url SHA-256，MUST 省略結尾 padding 且 MUST NOT 含換行/空白；introspection response 用相同 top-level cnf.x5t#S256，資源伺服器比對並拒絕不符。"
+      },
+      {
+        "id": "H4-C3",
+        "critical": true,
+        "conditional": false,
+        "text": "mTLS client auth 與 certificate-bound tokens 可獨立；public clients 可用 self-signed 憑證取得綁定 token（AS 不驗證 CA 鏈但綁定證書）；refresh token SHOULD 也綁定憑證並於刷新時檢查。"
+      },
+      {
+        "id": "H4-C4",
+        "critical": true,
+        "conditional": false,
+        "text": "Client 打算使用 mTLS 時，對直接送往 AS 的請求在 mtls_endpoint_aliases 有對應端點時 MUST 優先使用 alias URL；非 endpoint metadata 成員 SHOULD 忽略。"
+      },
+      {
+        "id": "H4-C5",
+        "critical": true,
+        "conditional": false,
+        "text": "Introspection endpoint MUST 由 transport-layer security 保護；使用 HTTP POST form-urlencoded；token REQUIRED；token_type_hint OPTIONAL，用 hint 找不到時 server MUST 擴展搜尋所有支援類型；endpoint MUST 要求某種授權/認證。"
+      },
+      {
+        "id": "H4-C6",
+        "critical": true,
+        "conditional": false,
+        "text": "已授權但 token inactive/不存在/不得查看時，AS MUST 回 active:false；AS SHOULD NOT 對 inactive token 加入額外資訊；若回應含 exp，快取 MUST NOT 超過 exp。"
+      },
+      {
+        "id": "H4-C7",
+        "critical": true,
+        "conditional": false,
+        "text": "Revocation 實作 MUST 支援 refresh token 撤銷、SHOULD 支援 access token 撤銷；endpoint/client URL 必須是 HTTPS；POST form-urlencoded；token REQUIRED、token_type_hint OPTIONAL 且 server 依 hint 找不到時 MUST 擴展搜尋所有支援類型。"
+      },
+      {
+        "id": "H4-C8",
+        "critical": true,
+        "conditional": false,
+        "text": "Token 成功撤銷或提交 invalid token 都回 HTTP 200；invalid token 不產生 error response；不支援 token type 用 unsupported_token_type；503 時 client 必須假設 token 仍存在並可於合理延遲後重試。"
+      }
+    ]
+  }
+}

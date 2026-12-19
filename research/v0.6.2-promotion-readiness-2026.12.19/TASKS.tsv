@@ -1,0 +1,10 @@
+id	title	depends_on	status	evidence
+P00	recon and baseline inventory		DONE	recon facts
+P01	AMBP compile/selfcheck/import	P00	DONE	ambp/ + AMBP_SELFCHECK.json + ambp-root-final/current.json
+P02	independent fresh-context review and closure	P00	DONE	FRESH_REVIEW_R10_A/B ACCEPT + REPAIR_R7 + 141/6 tests
+P03	held-out pre-registered protocol freeze	P00	DONE	protocol-lock.json + protocol-manifest.json (16 files) + prereg 5/5
+P04	harness adaptation and unscored preflight	P03	DONE	preflight_r2 2/2 valid, runtime probe ok, credentials removed
+P05	12-cell held-out three-arm measurement	P04	DONE	measurement_r1 12/12 valid after one logged infra retry
+P06	blind audit, judges, quality/cost verdict	P05	DONE	result.json verdict INVALID; judge/calibration/ceiling/activation gates recorded honestly
+P07	promotion prerequisites/rehearsal/dossier	P02,P06	DONE	release_rehearsal receipt ok; final regression 141 passed
+P08	evidence, hygiene, push and final report/closeout	P07	IN_PROGRESS	manifest/readback/final report pending final push

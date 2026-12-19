@@ -124,6 +124,17 @@ convert earlier evidence into proof of superiority.
   ran on 2/4 cells; pooled ratios were wall 3.73×, main tokens 24.02×,
   aggregate tokens 28.06× Native. This fills the executed-test-evidence gap
   but proves no quality win.
+- **v0.6.2 held-out three-arm confirmation — `INVALID`.** 4 new RFC tasks ×
+  3 arms × 1 repeat = 12 cells; 12/12 valid after one logged same-input
+  infrastructure retry of `cell-07`. Frozen aggregator verdict is `INVALID`:
+  both judges failed calibration (`CAL-PAIR-01` preference mismatch; j1 also
+  zero score on `CAL-02:normative_precision`), j1 `CASE-10` failed
+  `CHECKLIST_ITEM_SET_MISMATCH`, the ceiling gate saturated on `ckrs061`, and
+  the activation analyzer flagged `NON_RESEARCH_ATOMIC` text on `ckrs062`
+  cells. Descriptive diagnostic ratios for `ckrs062` vs Native were activity
+  6.694×, elapsed 6.641×, main tokens 75.637×, aggregate tokens 83.234×. No
+  quality, superiority or 2–4× cost claim is made. Evidence:
+  `research/v0.6.2-promotion-readiness-2026.12.19/heldout/`.
 - **No held-out formal Native A/B was run for v0.6.1.** No global quality,
   speed or 2–4× cost superiority claim is made. Unsigned local receipts
   validate structure/run binding only (`host_authenticity_verified=false`);
@@ -148,11 +159,15 @@ Expected release verification: **124 passed**. Protocol helper tests:
 `python -B -m pytest -q -p no:cacheprovider research/v0.6.1-orchestration-gates-2026.12.19/protocol/tests`
 → **6 passed**.
 
-v0.6.2 candidate verification (feature branch): **135 product tests passed**;
-`research/v0.6.2-discriminating-eval-2026.12.19/protocol/tests` → **6 passed**;
-candidate tree
-`26aa90273db668e70699bacc7818376fabc33795676c61c0c333ef100db5320d`;
-evidence `research/v0.6.2-thin-microrefactor-2026.12.19/`.
+v0.6.2 candidate verification (feature branch, final post-R10 independent
+review `ACCEPT`, no open P0/P1): **141 product tests passed in 337.26 s**;
+`research/v0.6.2-discriminating-eval-2026.12.19/protocol/tests` → **6 passed
+in 0.23 s**; candidate tree
+`8e4ea1df31bcf0635aae915fad092413eb5f810f6dcc1fde44e390e460365394`.
+Promotion-readiness evidence (including final fresh reviews, preregistered
+held-out protocol/preflight results and release rehearsal) lives under
+`research/v0.6.2-promotion-readiness-2026.12.19/`; earlier v0.6.2 candidate
+history remains under `research/v0.6.2-thin-microrefactor-2026.12.19/`.
 
 ## Additive Muse (web-muse) profile
 

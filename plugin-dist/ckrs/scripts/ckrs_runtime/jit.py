@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import tempfile
@@ -18,6 +19,26 @@ TERMINAL = {"DONE", "SKIPPED", "NOT_TRIGGERED"}
 VALID_STATUS = {"READY", "DONE", "SKIPPED", "BLOCKED", "NOT_TRIGGERED", "PENDING"}
 REQUIRED_BASE = {"O0", "O1", "O2", "O3", "O4", "O5", "O7", "O8"}
 SHORT_FAST_REQUIRED_BASE = REQUIRED_BASE - {"O5"}
+
+
+def state_integrity_sha256(state: dict) -> str:
+    """Deterministic digest over the mutable JIT state that gates read.
+
+    This is a local consistency digest, not a host signature: a caller that
+    rewrites both the state and this digest can still forge it.
+    """
+    payload = {
+        key: value for key, value in state.items()
+        if key not in ("integrity_sha256", "updated_at")
+    }
+    raw = json.dumps(
+        payload, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+    ).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _stamp_integrity(state: dict) -> None:
+    state["integrity_sha256"] = state_integrity_sha256(state)
 
 
 class JsonParser(argparse.ArgumentParser):
@@ -288,6 +309,7 @@ def cmd_jit_init(args: list[str], ctx: dict) -> dict:
     }
     state["budget_snapshot"] = _budget_snapshot(state, ns.budget_file)
     _refresh(state)
+    _stamp_integrity(state)
     write_json_atomic(state_path, state)
     return {
         "ok": True,
@@ -359,6 +381,10 @@ def cmd_jit_advance(args: list[str], ctx: dict) -> dict:
     state = _read_checked_json(ns.state_file, "jit state")
     if state.get("kind") != "OutcomeJitDag":
         raise CliError("STATE_INVALID", "jit state kind 不符", 2)
+    if state.get("integrity_sha256") != state_integrity_sha256(state):
+        raise CliError(
+            "JIT_STATE_TAMPERED",
+            "jit-state integrity_sha256 不符；拒絕在未重算的竄改狀態上推進", 3)
     nodes = state["nodes"]
     if ns.node not in nodes:
         raise CliError("NODE_UNKNOWN", f"未知 DAG 節點：{ns.node}", 2)
@@ -513,6 +539,7 @@ def cmd_jit_advance(args: list[str], ctx: dict) -> dict:
     state["events"] = events[-200:]
     state["updated_at"] = utc_now()
     _refresh(state)
+    _stamp_integrity(state)
     write_json_atomic(ns.state_file, state)
     return {
         "ok": True,

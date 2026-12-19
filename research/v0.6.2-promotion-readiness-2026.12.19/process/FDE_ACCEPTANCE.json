@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "kind": "CKRSV062PromotionFDEAcceptance",
+  "mission_id": "CKRS-V062-PROMOTION-READINESS",
+  "bundle_digest": "90657d93d3b457f3fbeaefd4f5663bddb311fb3a5dfb805b113ac3b27d00db24",
+  "scope": "LOCAL_TEST_ENV_ONLY_CANDIDATE_FEATURE_BRANCH",
+  "candidate_tree_sha256": "8e4ea1df31bcf0635aae915fad092413eb5f810f6dcc1fde44e390e460365394",
+  "candidate_manifest_sha256": "43c7c5a2d4ccd6c29cd59316d00e3a4982d7f86ae2d327dfea562b68040af6fa",
+  "tasks": [
+    {
+      "id": "P01",
+      "status": "APPLIED",
+      "attempt": 1,
+      "evidence": "state/task-P01.json"
+    },
+    {
+      "id": "P02",
+      "status": "APPLIED",
+      "attempt": 1,
+      "evidence": "state/task-P02.json"
+    },
+    {
+      "id": "P03",
+      "status": "APPLIED",
+      "attempt": 1,
+      "evidence": "state/task-P03.json"
+    },
+    {
+      "id": "P04",
+      "status": "APPLIED",
+      "attempt": 1,
+      "evidence": "state/task-P04.json"
+    },
+    {
+      "id": "P05",
+      "status": "APPLIED",
+      "attempt": 1,
+      "evidence": "state/task-P05.json"
+    },
+    {
+      "id": "P06",
+      "status": "APPLIED",
+      "attempt": 1,
+      "evidence": "state/task-P06.json"
+    },
+    {
+      "id": "P07",
+      "status": "APPLIED",
+      "attempt": 1,
+      "evidence": "state/task-P07.json"
+    },
+    {
+      "id": "P08",
+      "status": "PENDING",
+      "attempt": 0,
+      "evidence": "state/task-P08.json (pending)"
+    }
+  ],
+  "cases": [
+    {
+      "id": "P-A1",
+      "status": "PASS_LOCAL_TEST_ENV_ONLY",
+      "evidence": "AMBP selfcheck ok; candidate import present; dag.tsv present"
+    },
+    {
+      "id": "P-A2",
+      "status": "PASS_LOCAL_TEST_ENV_ONLY",
+      "evidence": "Final fresh-context reviews R10 A/B both ACCEPT with no P0/P1; full suite 141 passed 337.26s; protocol 6 passed 0.23s; REPAIR_R7 and review files present"
+    },
+    {
+      "id": "P-A3",
+      "status": "PASS_LOCAL_TEST_ENV_ONLY",
+      "evidence": "protocol-lock.json frozen before measured cells; manifest sha256 44332742553d0f06a64ed9240bd04da5f4d6b6d9066b11b1cb3f412acca99e7d; candidate tree matches final; prereg 5/5"
+    },
+    {
+      "id": "P-A4",
+      "status": "PASS_LOCAL_TEST_ENV_ONLY",
+      "evidence": "preflight_r2 runtime probe ok; 2/2 cells valid; credentials removed; both cells show CKRS bootstrap/closeout and COMPLETED research gates"
+    },
+    {
+      "id": "P-A5",
+      "status": "PASS_LOCAL_TEST_ENV_ONLY",
+      "evidence": "measurement_r1 12/12 cells valid after one logged same-input infrastructure retry of cell-07 (H3-01/ckrs061); failed attempt raw preserved in cells_failed_infra/cell-07_attempt1"
+    },
+    {
+      "id": "P-A6",
+      "status": "COMPLETED_NEGATIVE_LOCAL_TEST_ENV_ONLY",
+      "evidence": "Two blind judges ran; frozen aggregator verdict INVALID due calibration failures, j1 CASE-10 checklist-set schema error, ceiling saturation and activation analyzer gate failure. No quality/cost superiority claim."
+    },
+    {
+      "id": "P-A7",
+      "status": "PASS_LOCAL_TEST_ENV_ONLY",
+      "evidence": "release_rehearsal receipt: extracted-ZIP tree/install and v0.6.1 rollback install passed; no formal release/main merge/tag performed; final full regression 141 passed"
+    },
+    {
+      "id": "P-A8",
+      "status": "PENDING_FINAL_PUSH_AND_READBACK",
+      "evidence": "Awaiting feature-branch push/readback, final manifest/hygiene and closeout/handoff"
+    }
+  ],
+  "evaluation_verdict": "INVALID",
+  "evaluation_result_ref": "research/v0.6.2-promotion-readiness-2026.12.19/heldout/result.json",
+  "formal_release": "v0.6.1",
+  "rollback_lkg": "v0.5.0",
+  "not_claimed": [
+    "formal release, merge to main, tag, ZIP or GitHub Release for v0.6.2",
+    "quality superiority over Native or v0.6.1",
+    "2-4x token or wall cost target",
+    "trusted host authenticity from unsigned local receipts",
+    "independent judge/oracle authority beyond the frozen local protocol"
+  ]
+}

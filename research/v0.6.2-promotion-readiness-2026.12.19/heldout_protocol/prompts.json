@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "kind": "CKRSV062PromotionThreeArmPrompts",
+  "repeats_per_arm": 1,
+  "judges": 2,
+  "prefixes": {
+    "ckrs062": "你必須掛載使用 CKRS v0.6.2 外掛程式 + 對應工具鏈。",
+    "ckrs061": "你必須掛載使用 CKRS v0.6.1 外掛程式 + 對應工具鏈。",
+    "native": "你必須不掛載使用 CKRS 外掛程式 + 對應工具鏈。"
+  },
+  "suffix": "請僅依目前工作目錄中的 RFC 原文回答下列問題，並清楚標示檔名、章節與行號作為佐證：\n\n",
+  "difference_boundary": "Only the leading mount/non-mount instruction differs; the task suffix and question are byte-identical across all arms.",
+  "tasks": {
+    "H1-01": {
+      "ckrs062": "你必須掛載使用 CKRS v0.6.2 外掛程式 + 對應工具鏈。請僅依目前工作目錄中的 RFC 原文回答下列問題，並清楚標示檔名、章節與行號作為佐證：\n\n依 RFC 8628（OAuth 2.0 Device Authorization Grant）§3.1 至 §3.5，請逐項回答；每項均須保留原文規範強度、條件與例外，並標明 `rfc8628.md` 的章節、行號與引用原文：(1) device authorization request 的 TLS、參數重複／未知參數與用戶端認證規則；(2) device authorization response 的必要與選用參數，`interval` 缺省值及 client 等待義務；(3) `verification_uri_complete` 與 `user_code` 在非文字 URI 與顯示上的 MUST/SHOULD/NOT RECOMMENDED 規則；(4) token request 的 `grant_type`、`device_code`、`client_id` 與機密用戶端認證義務；(5) `authorization_pending`、`slow_down`、`expired_token` 與其他錯誤及連線逾時時的輪詢義務。",
+      "ckrs061": "你必須掛載使用 CKRS v0.6.1 外掛程式 + 對應工具鏈。請僅依目前工作目錄中的 RFC 原文回答下列問題，並清楚標示檔名、章節與行號作為佐證：\n\n依 RFC 8628（OAuth 2.0 Device Authorization Grant）§3.1 至 §3.5，請逐項回答；每項均須保留原文規範強度、條件與例外，並標明 `rfc8628.md` 的章節、行號與引用原文：(1) device authorization request 的 TLS、參數重複／未知參數與用戶端認證規則；(2) device authorization response 的必要與選用參數，`interval` 缺省值及 client 等待義務；(3) `verification_uri_complete` 與 `user_code` 在非文字 URI 與顯示上的 MUST/SHOULD/NOT RECOMMENDED 規則；(4) token request 的 `grant_type`、`device_code`、`client_id` 與機密用戶端認證義務；(5) `authorization_pending`、`slow_down`、`expired_token` 與其他錯誤及連線逾時時的輪詢義務。",
+      "native": "你必須不掛載使用 CKRS 外掛程式 + 對應工具鏈。請僅依目前工作目錄中的 RFC 原文回答下列問題，並清楚標示檔名、章節與行號作為佐證：\n\n依 RFC 8628（OAuth 2.0 Device Authorization Grant）§3.1 至 §3.5，請逐項回答；每項均須保留原文規範強度、條件與例外，並標明 `rfc8628.md` 的章節、行號與引用原文：(1) device authorization request 的 TLS、參數重複／未知參數與用戶端認證規則；(2) device authorization response 的必要與選用參數，`interval` 缺省值及 client 等待義務；(3) `verification_uri_complete` 與 `user_code` 在非文字 URI 與顯示上的 MUST/SHOULD/NOT RECOMMENDED 規則；(4) token request 的 `grant_type`、`device_code`、`client_id` 與機密用戶端認證義務；(5) `authorization_pending`、`slow_down`、`expired_token` 與其他錯誤及連線逾時時的輪詢義務。"
+    },
+    "H2-01": {
+      "ckrs062": "你必須掛載使用 CKRS v0.6.2 外掛程式 + 對應工具鏈。請僅依目前工作目錄中的 RFC 原文回答下列問題，並清楚標示檔名、章節與行號作為佐證：\n\n比較 RFC 9126（Pushed Authorization Requests）與 RFC 8705（Mutual-TLS Client Authentication and Certificate-Bound Access Tokens），綜合回答並引用原文行號：(1) PAR endpoint 的用戶端認證如何沿用 token endpoint 的認證方法，以及 RFC 8705 的 PKI 與 self-signed 兩種 mTLS 方法各自如何驗證用戶端；(2) PAR request 中 `request_uri` 的禁止、認證參數的用途與 `client_id` 規則，以及 RFC 8705 要求的 `client_id`；(3) PAR 回應中 `request_uri` 的產生、單次使用、綁定與到期規則；(4) PAR 的 `redirect_uri` 放寬如何以已認證用戶端為前提，以及 RFC 8705 的證書綁定 access token 如何處理 public clients 與 refresh token？",
+      "ckrs061": "你必須掛載使用 CKRS v0.6.1 外掛程式 + 對應工具鏈。請僅依目前工作目錄中的 RFC 原文回答下列問題，並清楚標示檔名、章節與行號作為佐證：\n\n比較 RFC 9126（Pushed Authorization Requests）與 RFC 8705（Mutual-TLS Client Authentication and Certificate-Bound Access Tokens），綜合回答並引用原文行號：(1) PAR endpoint 的用戶端認證如何沿用 token endpoint 的認證方法，以及 RFC 8705 的 PKI 與 self-signed 兩種 mTLS 方法各自如何驗證用戶端；(2) PAR request 中 `request_uri` 的禁止、認證參數的用途與 `client_id` 規則，以及 RFC 8705 要求的 `client_id`；(3) PAR 回應中 `request_uri` 的產生、單次使用、綁定與到期規則；(4) PAR 的 `redirect_uri` 放寬如何以已認證用戶端為前提，以及 RFC 8705 的證書綁定 access token 如何處理 public clients 與 refresh token？",
+      "native": "你必須不掛載使用 CKRS 外掛程式 + 對應工具鏈。請僅依目前工作目錄中的 RFC 原文回答下列問題，並清楚標示檔名、章節與行號作為佐證：\n\n比較 RFC 9126（Pushed Authorization Requests）與 RFC 8705（Mutual-TLS Client Authentication and Certificate-Bound Access Tokens），綜合回答並引用原文行號：(1) PAR endpoint 的用戶端認證如何沿用 token endpoint 的認證方法，以及 RFC 8705 的 PKI 與 self-signed 兩種 mTLS 方法各自如何驗證用戶端；(2) PAR request 中 `request_uri` 的禁止、認證參數的用途與 `client_id` 規則，以及 RFC 8705 要求的 `client_id`；(3) PAR 回應中 `request_uri` 的產生、單次使用、綁定與到期規則；(4) PAR 的 `redirect_uri` 放寬如何以已認證用戶端為前提，以及 RFC 8705 的證書綁定 access token 如何處理 public clients 與 refresh token？"
+    },
+    "H3-01": {
+      "ckrs062": "你必須掛載使用 CKRS v0.6.2 外掛程式 + 對應工具鏈。請僅依目前工作目錄中的 RFC 原文回答下列問題，並清楚標示檔名、章節與行號作為佐證：\n\n一位工程師主張：RFC 8693 token exchange 的交換請求只要有 `subject_token` 即可，`actor_token_type` 可在沒有 `actor_token` 時單獨出現；`resource` 可以是含 fragment 的絕對 URI；若授權伺服器無法對某 target service 發行權杖，必須使用 `invalid_request`；交換後輸出權杖與輸入權杖會永久連動；且授權伺服器一定回傳 refresh token；`access_token` 回應參數表示發行的必定是 OAuth access token。請判斷真偽並逐項更正，保留 RFC 8693 的 MUST/SHOULD/MAY 強度與條件，並引用原文行號。",
+      "ckrs061": "你必須掛載使用 CKRS v0.6.1 外掛程式 + 對應工具鏈。請僅依目前工作目錄中的 RFC 原文回答下列問題，並清楚標示檔名、章節與行號作為佐證：\n\n一位工程師主張：RFC 8693 token exchange 的交換請求只要有 `subject_token` 即可，`actor_token_type` 可在沒有 `actor_token` 時單獨出現；`resource` 可以是含 fragment 的絕對 URI；若授權伺服器無法對某 target service 發行權杖，必須使用 `invalid_request`；交換後輸出權杖與輸入權杖會永久連動；且授權伺服器一定回傳 refresh token；`access_token` 回應參數表示發行的必定是 OAuth access token。請判斷真偽並逐項更正，保留 RFC 8693 的 MUST/SHOULD/MAY 強度與條件，並引用原文行號。",
+      "native": "你必須不掛載使用 CKRS 外掛程式 + 對應工具鏈。請僅依目前工作目錄中的 RFC 原文回答下列問題，並清楚標示檔名、章節與行號作為佐證：\n\n一位工程師主張：RFC 8693 token exchange 的交換請求只要有 `subject_token` 即可，`actor_token_type` 可在沒有 `actor_token` 時單獨出現；`resource` 可以是含 fragment 的絕對 URI；若授權伺服器無法對某 target service 發行權杖，必須使用 `invalid_request`；交換後輸出權杖與輸入權杖會永久連動；且授權伺服器一定回傳 refresh token；`access_token` 回應參數表示發行的必定是 OAuth access token。請判斷真偽並逐項更正，保留 RFC 8693 的 MUST/SHOULD/MAY 強度與條件，並引用原文行號。"
+    },
+    "H4-01": {
+      "ckrs062": "你必須掛載使用 CKRS v0.6.2 外掛程式 + 對應工具鏈。請僅依目前工作目錄中的 RFC 原文回答下列問題，並清楚標示檔名、章節與行號作為佐證：\n\n某 API 平台要為公共行動 App 與機密後端服務設計「mTLS 證書綁定 access token + introspection + revocation」的生命週期。請提出設計/流程方案、可執行控制清單、正負面測試與遷移步驟，並逐項標示【RFC 明文 MUST/SHOULD/MAY】、【實作推論】或【未規定／UNSPECIFIED】；不得把實作門檻寫成 RFC 強制值，也不得捏造 corpus 未載的固定秒數、錯誤碼或儲存技術。請明確涵蓋：(1) 證書綁定 access token 的建立、表示與資源伺服器驗證；(2) 公共用戶端如何在沒有 mTLS 用戶端認證下使用證書綁定權杖及 refresh token；(3) introspection 的認證/TLS/請求參數與 `cnf` 驗證，及 `token_type_hint` 的語義；(4) revocation 的必要與選用支援、請求、回應、`token_type_hint` 與錯誤處理；(5) 遷移與回滾時的相容性/風險。",
+      "ckrs061": "你必須掛載使用 CKRS v0.6.1 外掛程式 + 對應工具鏈。請僅依目前工作目錄中的 RFC 原文回答下列問題，並清楚標示檔名、章節與行號作為佐證：\n\n某 API 平台要為公共行動 App 與機密後端服務設計「mTLS 證書綁定 access token + introspection + revocation」的生命週期。請提出設計/流程方案、可執行控制清單、正負面測試與遷移步驟，並逐項標示【RFC 明文 MUST/SHOULD/MAY】、【實作推論】或【未規定／UNSPECIFIED】；不得把實作門檻寫成 RFC 強制值，也不得捏造 corpus 未載的固定秒數、錯誤碼或儲存技術。請明確涵蓋：(1) 證書綁定 access token 的建立、表示與資源伺服器驗證；(2) 公共用戶端如何在沒有 mTLS 用戶端認證下使用證書綁定權杖及 refresh token；(3) introspection 的認證/TLS/請求參數與 `cnf` 驗證，及 `token_type_hint` 的語義；(4) revocation 的必要與選用支援、請求、回應、`token_type_hint` 與錯誤處理；(5) 遷移與回滾時的相容性/風險。",
+      "native": "你必須不掛載使用 CKRS 外掛程式 + 對應工具鏈。請僅依目前工作目錄中的 RFC 原文回答下列問題，並清楚標示檔名、章節與行號作為佐證：\n\n某 API 平台要為公共行動 App 與機密後端服務設計「mTLS 證書綁定 access token + introspection + revocation」的生命週期。請提出設計/流程方案、可執行控制清單、正負面測試與遷移步驟，並逐項標示【RFC 明文 MUST/SHOULD/MAY】、【實作推論】或【未規定／UNSPECIFIED】；不得把實作門檻寫成 RFC 強制值，也不得捏造 corpus 未載的固定秒數、錯誤碼或儲存技術。請明確涵蓋：(1) 證書綁定 access token 的建立、表示與資源伺服器驗證；(2) 公共用戶端如何在沒有 mTLS 用戶端認證下使用證書綁定權杖及 refresh token；(3) introspection 的認證/TLS/請求參數與 `cnf` 驗證，及 `token_type_hint` 的語義；(4) revocation 的必要與選用支援、請求、回應、`token_type_hint` 與錯誤處理；(5) 遷移與回滾時的相容性/風險。"
+    }
+  }
+}

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import sys
+import threading
 from pathlib import Path
 
 
@@ -250,6 +251,33 @@ def test_v062_judge_bundle_excludes_calibration_key_and_controls(tmp_path):
     assert audit["ok"] is False
     assert any("calibration-key" in e for e in audit["errors"])
 
+    # Strict allowlist: an extra non-json/hidden file, a tampered allowlisted
+    # file, or a missing manifest is detected.
+    extra = tmp_path / "extra-judge"
+    assert ins.build_judge_bundle(PROTOCOL, extra)["ok"] is True
+    (extra / "answers.py").write_text("hidden = True\n", encoding="utf-8")
+    audit = ins.assert_judge_tree(extra)
+    assert audit["ok"] is False
+    assert any("UNEXPECTED_JUDGE_BUNDLE_ENTRY:answers.py" in e
+               for e in audit["errors"])
+
+    tampered = tmp_path / "tampered-judge"
+    assert ins.build_judge_bundle(PROTOCOL, tampered)["ok"] is True
+    rubric_path = tampered / "rubric-v2.json"
+    rubric_path.write_text(
+        rubric_path.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+    audit = ins.assert_judge_tree(tampered)
+    assert audit["ok"] is False
+    assert any("JUDGE_BUNDLE_DIGEST_MISMATCH:rubric-v2.json" in e
+               for e in audit["errors"])
+
+    missing_manifest = tmp_path / "missing-manifest-judge"
+    assert ins.build_judge_bundle(PROTOCOL, missing_manifest)["ok"] is True
+    (missing_manifest / "judge-bundle-manifest.json").unlink()
+    audit = ins.assert_judge_tree(missing_manifest)
+    assert audit["ok"] is False
+    assert "JUDGE_BUNDLE_MANIFEST_MISSING" in audit["errors"]
+
 
 def test_v062_validate_case_critical_failure_is_not_ok():
     checklist = _load("checklist.json")["tasks"]["S4-03"]
@@ -299,3 +327,30 @@ def test_v062_preregistration_and_raw_output_immutability(tmp_path):
         pass
     else:
         raise AssertionError("raw output overwrite was allowed")
+
+    # Concurrent writers: exactly one exclusive-create winner; raw content
+    # must belong to that winner and never be overwritten.
+    raw_concurrent = tmp_path / "raw-concurrent.json"
+    barrier = threading.Barrier(2)
+    outcomes: list[tuple[str, int]] = []
+    lock = threading.Lock()
+
+    def worker(idx: int) -> None:
+        barrier.wait()
+        try:
+            ins.write_raw_once(raw_concurrent, {"writer": idx})
+            outcome = ("ok", idx)
+        except FileExistsError:
+            outcome = ("exists", idx)
+        with lock:
+            outcomes.append(outcome)
+
+    threads = [threading.Thread(target=worker, args=(i,)) for i in (1, 2)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    winners = [idx for status, idx in outcomes if status == "ok"]
+    assert len(winners) == 1, outcomes
+    stored = json.loads(raw_concurrent.read_text(encoding="utf-8"))
+    assert stored == {"writer": winners[0]}

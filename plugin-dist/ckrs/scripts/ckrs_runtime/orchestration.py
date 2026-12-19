@@ -1025,27 +1025,44 @@ def validate_native_orchestration_receipt(
     if max_initial_lanes < len(subagents) <= max_total_lanes:
         recorded_gap = False
         if resolved_run_dir is not None and brief_obj_cache is not None:
+            from .jit import state_integrity_sha256
+
             jit_path = resolved_run_dir / "jit-state.json"
             if jit_path.is_file():
                 try:
                     jit_state = read_json(jit_path)
                     brief_path_early = resolved_run_dir / "brief.json"
-                    events_gap = any(
-                        isinstance(event, dict)
+                    gap_events = [
+                        event for event in (jit_state.get("events") or [])
+                        if isinstance(event, dict)
                         and event.get("node") == "O4"
+                        and event.get("status") == "DONE"
                         and isinstance(event.get("gaps"), list)
                         and any(str(g).strip() for g in event.get("gaps") or [])
-                        for event in (jit_state.get("events") or [])
-                    )
+                    ]
+                    event_gap_union = {
+                        str(g).strip()
+                        for event in gap_events
+                        for g in (event.get("gaps") or [])
+                        if str(g).strip()
+                    }
+                    state_gaps = {
+                        str(g).strip()
+                        for g in (jit_state.get("gaps") or [])
+                        if str(g).strip()
+                    }
+                    gap_rounds = int(jit_state.get("gap_rounds") or 0)
                     recorded_gap = bool(
                         jit_state.get("kind") == "OutcomeJitDag"
                         and jit_state.get("brief_sha256")
                         == _file_sha(brief_path_early)
+                        and jit_state.get("integrity_sha256")
+                        == state_integrity_sha256(jit_state)
                         and
-                        int(jit_state.get("gap_rounds", 0)) >= 1
-                        and isinstance(jit_state.get("gaps"), list)
-                        and any(str(g).strip() for g in jit_state.get("gaps") or [])
-                        and events_gap
+                        gap_rounds >= 1
+                        and gap_rounds == len(gap_events)
+                        and bool(state_gaps)
+                        and state_gaps.issubset(event_gap_union)
                     )
                 except Exception:  # noqa: BLE001
                     recorded_gap = False
@@ -1256,6 +1273,10 @@ def cmd_research_closeout(args: list[str], ctx: dict) -> dict:
         brief_path.relative_to(run_dir)
     except ValueError as exc:
         raise CliError("BRIEF_OUTSIDE_RUN", "brief 必須位於 run-dir 內", 3) from exc
+    if brief_path != (run_dir / "brief.json").resolve():
+        raise CliError(
+            "BRIEF_FILE_NOT_BOUND",
+            "brief-file 必須指向 run-dir 內受 gate/receipt 綁定的 brief.json", 3)
     brief = read_json(brief_path)
     contract = brief.get("outcome_contract") or {}
     receipt_path = run_dir / "closeout-receipt.json"
@@ -1281,6 +1302,22 @@ def cmd_research_closeout(args: list[str], ctx: dict) -> dict:
     expected_question_sha = hashlib.sha256(
         str(brief.get("question") or "").encode("utf-8")).hexdigest()
     classified_route = classify_entry_route(str(brief.get("question") or ""))
+    bootstrap_obj = None
+    bootstrap_path = run_dir / "bootstrap-receipt.json"
+    if bootstrap_path.is_file():
+        try:
+            bootstrap_obj = read_json(bootstrap_path)
+        except Exception:  # noqa: BLE001
+            bootstrap_obj = None
+    bootstrap_route_ok = bool(
+        isinstance(bootstrap_obj, dict)
+        and bootstrap_obj.get("ok") is True
+        and bootstrap_obj.get("kind") == "ResearchBootstrapReceipt"
+        and bootstrap_obj.get("status") == "READY_FOR_RESEARCH"
+        and bootstrap_obj.get("entry_route_mode") == "FULL_RESEARCH_GATE"
+        and bootstrap_obj.get("brief_sha256") == _file_sha(brief_path)
+        and bootstrap_obj.get("entry_route") == top_route
+    )
 
     def _valid_full_route(route: object) -> bool:
         if not isinstance(route, dict):
@@ -1303,6 +1340,7 @@ def cmd_research_closeout(args: list[str], ctx: dict) -> dict:
             (
                 top_route.get("forced_by_bootstrap") is True
                 and top_route.get("classified_mode") == classified_route.get("mode")
+                and bootstrap_route_ok
             )
             or (
                 top_route.get("forced_by_bootstrap") is not True

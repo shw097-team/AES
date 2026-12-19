@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 import re
 import shutil
 from pathlib import Path
@@ -242,12 +243,53 @@ def assert_judge_tree(judge_root: str | Path) -> dict:
     errors: list[str] = []
     if not root.is_dir():
         return {"ok": False, "errors": ["JUDGE_ROOT_MISSING"]}
+    bundle_manifest_path = root / "judge-bundle-manifest.json"
+    if not bundle_manifest_path.is_file():
+        errors.append("JUDGE_BUNDLE_MANIFEST_MISSING")
+    else:
+        allowed_entries = set(JUDGE_PROTOCOL_FILES) | {
+            "judge-bundle-manifest.json"
+        }
+        actual_entries = set()
+        for path in sorted(root.rglob("*")):
+            rel = path.relative_to(root)
+            if path.is_dir():
+                errors.append(f"UNEXPECTED_JUDGE_BUNDLE_DIR:{rel.as_posix()}")
+                continue
+            actual_entries.add(rel.as_posix())
+            if "/" in rel.as_posix():
+                errors.append(f"NESTED_JUDGE_BUNDLE_ENTRY:{rel.as_posix()}")
+        unexpected = sorted(actual_entries - allowed_entries)
+        missing = sorted(allowed_entries - actual_entries)
+        if unexpected:
+            errors.extend(f"UNEXPECTED_JUDGE_BUNDLE_ENTRY:{rel}"
+                          for rel in unexpected)
+        if missing:
+            errors.extend(f"MISSING_JUDGE_BUNDLE_ENTRY:{rel}" for rel in missing)
+        try:
+            manifest = json.loads(
+                bundle_manifest_path.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            errors.append(f"JUDGE_BUNDLE_MANIFEST_INVALID:{exc}")
+            manifest = {}
+        recorded = manifest.get("files") if isinstance(manifest, dict) else None
+        if not isinstance(recorded, dict) or set(recorded) != set(
+                JUDGE_PROTOCOL_FILES):
+            errors.append("JUDGE_BUNDLE_MANIFEST_FILE_SET_MISMATCH")
+            recorded = {}
+        for name in JUDGE_PROTOCOL_FILES:
+            p = root / name
+            if not p.is_file():
+                continue
+            actual_sha = hashlib.sha256(p.read_bytes()).hexdigest()
+            if recorded.get(name) != actual_sha:
+                errors.append(f"JUDGE_BUNDLE_DIGEST_MISMATCH:{name}")
     for path in sorted(root.rglob("*")):
         rel = path.relative_to(root).as_posix()
         low = rel.casefold()
         if "calibration-key" in low or "/control/" in f"/{low}":
             errors.append(f"FORBIDDEN_CONTROL_PATH:{rel}")
-        if path.is_file() and path.suffix.casefold() in (".json", ".md", ".txt"):
+        if path.is_file():
             text = path.read_text(encoding="utf-8", errors="replace")
             for marker in CALIBRATION_KEY_MARKERS:
                 if marker.casefold() in text.casefold():
@@ -257,6 +299,7 @@ def assert_judge_tree(judge_root: str | Path) -> dict:
 
 PREREGISTERED_PROTOCOL_FILES = (
     "checklist.json", "rubric-v2.json", "anchors.json", "PROTOCOL.md",
+    "instrument.py",
 )
 
 
@@ -287,12 +330,24 @@ def verify_preregistration(protocol_dir: str | Path,
 def write_raw_once(path: str | Path, payload: Any) -> str:
     """Store one raw evaluation output immutably; existing files refuse overwrite."""
     target = Path(path).resolve()
-    if target.exists():
-        raise FileExistsError(f"raw output already exists: {target}")
     target.parent.mkdir(parents=True, exist_ok=True)
     data = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
-    target.write_text(data, encoding="utf-8", newline="\n")
-    return hashlib.sha256(target.read_bytes()).hexdigest()
+    raw = data.encode("utf-8")
+    try:
+        fd = os.open(
+            str(target), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+    except FileExistsError as exc:
+        raise FileExistsError(f"raw output already exists: {target}") from exc
+    try:
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(raw)
+    except Exception:
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+        raise
+    return hashlib.sha256(raw).hexdigest()
 
 
 def validate_pairwise(ballots: Any, pairs: list[dict],

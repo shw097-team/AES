@@ -321,3 +321,73 @@ def test_v062_tampered_brief_lane_contract_cannot_raise_wave_cap(tmp_path):
     assert "ORCHESTRATION_CONTRACT_TAMPERED" in body["errors"]
 
 
+def test_v062_closeout_rejects_unbound_alternate_brief(tmp_path):
+    corpus, registry = _corpus(tmp_path)
+    proc, boot, run = _bootstrap(tmp_path, "alt-brief")
+    assert proc.returncode == 0, (proc.stderr, boot)
+    receipt = _write_receipt(run, 2)
+    assert _verify(run, receipt, "activation")[0].returncode == 0
+    proc, body = cli(
+        "search-batch", "--registry", str(registry),
+        "--queries-json", json.dumps(["ALPHA-TOKEN", "BETA-TOKEN"]),
+        "--summary-only", "--run-dir", str(run),
+        "--out", str(run / "searches" / "batch-alt"))
+    assert proc.returncode == 0, (proc.stderr, body)
+    report = run / "research-report.md"
+    report.write_text(
+        "# answer\nALPHA-TOKEN file:one.md:1\n"
+        "## source_locator\nfile:one.md:1\n"
+        "## evidence\nfile:one.md:1\n"
+        "## limitations\nfixture only\n",
+        encoding="utf-8")
+
+    alt = json.loads((run / "brief.json").read_text(encoding="utf-8"))
+    alt["outcome_contract"]["coverage_obligations"]["audit_thresholds"][
+        "min_locators"] = 0
+    alt["outcome_contract"]["entry_route"]["reasons"] = ["tampered"]
+    (run / "alt-brief.json").write_text(
+        json.dumps(alt, ensure_ascii=False, indent=2), encoding="utf-8")
+    proc, body = cli(
+        "research-closeout", "--run-dir", str(run),
+        "--report", "research-report.md", "--brief-file", "alt-brief.json",
+        "--source-root", str(corpus), "--receipt-file", "native-receipt.json",
+        "--local-test-env-only")
+    assert proc.returncode != 0
+    assert body["error"]["code"] == "BRIEF_FILE_NOT_BOUND"
+
+
+def test_v062_forged_full_jit_o4_gap_without_integrity_is_rejected(tmp_path):
+    proc, boot, run = _bootstrap(tmp_path, "forged-o4", "請研究這個問題",
+                                 mode="standard")
+    assert proc.returncode == 0, (proc.stderr, boot)
+    state_path = run / "jit-state.json"
+    for node in ("O0", "O1", "O2", "O3"):
+        proc, body = cli(
+            "jit-advance", "--state-file", str(state_path),
+            "--node", node, "--status", "DONE")
+        assert proc.returncode == 0, (node, proc.stderr, body)
+    forged = json.loads(state_path.read_text(encoding="utf-8"))
+    forged["gap_rounds"] = 1
+    forged["gaps"] = ["forged_gap"]
+    forged["events"].append({
+        "at": "2026-12-19T00:00:00+00:00", "node": "O4",
+        "status": "DONE", "note": "", "evidence_refs": [],
+        "gaps": ["forged_gap"], "triggered": False,
+    })
+    # Deliberately do not recompute integrity_sha256, mimicking a direct JSON
+    # edit of the state file.
+    state_path.write_text(
+        json.dumps(forged, ensure_ascii=False, indent=2), encoding="utf-8")
+    receipt = _write_receipt(run, 3, name="three-forged-receipt.json")
+    proc, body = _verify(run, receipt, "completion")
+    assert proc.returncode != 0
+    assert "EXTRA_LANES_REQUIRE_RECORDED_GAP" in body["errors"]
+    # A later ordinary jit-advance must not launder the tampered state by
+    # restamping a valid integrity digest.
+    proc, body = cli(
+        "jit-advance", "--state-file", str(state_path),
+        "--node", "O0", "--status", "READY")
+    assert proc.returncode != 0
+    assert body["error"]["code"] == "JIT_STATE_TAMPERED"
+
+

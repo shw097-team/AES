@@ -1,5 +1,15 @@
 # CKRS v0.6.2 Thin Orchestration / Micro-Refactor — Final Report
 
+> **Revision note (R3 repair):** this report records the original v0.6.2
+> candidate implementation. Independent review R3 subsequently found and drove
+> repairs for entry routing, alternate-brief closeout binding, JIT state
+> integrity, normative-strength edge cases, judge-bundle validation and
+> evidence hygiene. The repaired plugin tree after R3/R4/R5/R6 closure is
+> `8e4ea1df31bcf0635aae915fad092413eb5f810f6dcc1fde44e390e460365394`;
+> authoritative post-repair evidence is under
+> `research/v0.6.2-promotion-readiness-2026.12.19/`. Test counts below (135/6)
+> refer to the pre-repair revision; final post-R10 counts are 141/6.
+
 Date: 2026-12-19  
 Scope: `LOCAL_TEST_ENV_ONLY_CANDIDATE_FEATURE_BRANCH`  
 Release status: **CANDIDATE / NOT FORMALLY RELEASED / NOT MERGED TO MAIN**
@@ -67,7 +77,9 @@ full path 成本治理、交付前 normative-strength 檢查與可鑑別評測�
   `max_waves`。
 - 超過 2 個子代理 lane 時，必須有 brief-bound `OutcomeJitDag`，且
   `gap_rounds>=1`、非空 `gaps`、並在 events 中有帶 gaps 的 O4 事件；
-  偽造計數或直接改 JSON 不再可通過。
+  `jit-state.json` 另含 `integrity_sha256` 一致性摘要且須與 gap 事件數、
+  gaps 集合及 brief 相符。此為本機結構性 gate，**不是**密碼學 host
+  attestation；能同時重寫狀態與摘要的惡意 Main 仍可偽造（見限制）。
 - `research-closeout` 內建 completion transition；三個 Skills 不再要求
   重複的 explicit completion verify。
 - Tool budget v2 新增 `search_batches` 與 `evidence_verify_calls`
@@ -82,7 +94,9 @@ full path 成本治理、交付前 normative-strength 檢查與可鑑別評測�
   excerpt 的 modal union 子集。
 - 支援 contrastive 句子（如 `MUST, not SHOULD`）不誤判；有 modal 時
   source root 必須存在；locator 以同句／後兩行解析，未解析或無 locator
-  的 modal claim fail-closed；移除 locator 500 筆截斷。
+  的 modal claim fail-closed；heading、CJK 相鄰 modal、否定式 modal
+  與含路徑 locator 均納入檢查，路徑穿越或錯誤目錄不再以 basename
+  冒充有效 locator；移除 locator 500 筆截斷。
 - `MUST→SHOULD` 降級或 `MAY→MUST` 升級等回傳
   `NORMATIVE_STRENGTH_MISMATCH`，使 `report-audit` 與 `research-closeout`
   在 manifest 與 completion 之前失敗，gate 保持 ACTIVE。
@@ -93,8 +107,8 @@ full path 成本治理、交付前 normative-strength 檢查與可鑑別評測�
   frozen checklist、0–3 anchored rubric（max 24）、calibration anchors、
   forced pairwise（不得 tie）、conditional `trigger_regex` fail-closed、
   ceiling gate v2（空／不完整／arm 不符拒絕）、judge bundle allowlist／
-  tree 檢查、calibration key 隔離、raw output write-once 與
-  pre-registration digest。
+  strict tree/manifest digest 檢查、calibration key 隔離、atomic raw
+  output write-once 與包含 `instrument.py` 的 pre-registration digest。
 
 ### 2.5 版本、文件與治理
 

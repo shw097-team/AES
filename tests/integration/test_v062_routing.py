@@ -203,6 +203,86 @@ def test_v062_entry_route_classifier_separates_full_and_atomic(tmp_path):
         "（一）查找 A 定義；（二）查找 B 定義",
         "Please debug why the service fails and identify the root cause",
         "Please find the cause of the crash",
+        "Find the pros and cons of SQLite versus PostgreSQL.",
+        "Search both files and tell me how they differ.",
+        "Find A. Find B.",
+        "查找 README.md 和 plugin.json 的位置",
+        "查找 auth.py 及 config.py 的定義",
+        "Please lookup README.md and LICENSE-PENDING.md",
+        "Find README.md. Summarize it.",
+        "Search README.md and summarize its claims.",
+        "Find a comparison of SQLite and PostgreSQL.",
+        "Find which of SQLite and PostgreSQL is better.",
+        "Find ORBIT-7319 and ORBIT-7320.",
+        "查找 ORBIT-7319 和 ORBIT-7320 的代號",
+        "Find README.md and config.ini",
+        "Find config.ini and settings.ini",
+        "Find Dockerfile and Makefile",
+        "Find README.md and tell me its purpose",
+        "Find A and tell me B",
+        "Find README.md and explain its purpose",
+        "查找 README.md；並告訴我內容重點",
+        "Find which database is faster, SQLite or PostgreSQL",
+        "Find contrast between SQLite and PostgreSQL",
+        "Find whether SQLite or PostgreSQL is better",
+        "Find README.md, Dockerfile",
+        "Find Dockerfile, Makefile",
+        "查找 README.md，Dockerfile 的位置",
+        "Find README.md, tell me its purpose",
+        "Find README.md: tell me its purpose",
+        "查找 README.md，告訴我內容",
+        "Find which database is more secure, SQLite or PostgreSQL",
+        "Find whether SQLite or PostgreSQL is more reliable",
+        "Find pros/cons of SQLite or PostgreSQL",
+        "Find dag.tsv or TASKS.tsv",
+        "Find dag.tsv plus TASKS.tsv",
+        "查找 dag.tsv 或 TASKS.tsv 的位置",
+        "Find whether SQLite is safer than PostgreSQL",
+        "Find which database is safer SQLite or PostgreSQL",
+        "Find whether SQLite or PostgreSQL is cheaper",
+        "Find if Redis is worse than Memcached",
+        "Find whether config.json is safer than environment",
+        "Find if config.json is worse than yaml",
+        "Find if README.md is preferable to notice",
+        "查找 config.json 是否比 yaml 更安全",
+        "查找 README.md、.gitattributes 的位置",
+        "Find README.md、.gitattributes",
+        "Find README.md / .gitattributes",
+        "Find README.md | .gitattributes",
+        "Find README.md. Check line 5.",
+        "Find README.md. Review it.",
+        "Find README.md。再檢查第5行",
+        "Find README.md\nRead it.",
+        "Find if config.json is more robust than yaml",
+        "Find if config.json is newer than yaml",
+        "查找 config.json 是否更穩健",
+        "Find README.md、releases/ckrs-0.6.1-skills-plugin.zip",
+        "Find README.md. Open it.",
+        "Find README.md. Use it to answer.",
+        "Find README.md. Look at line 5.",
+        "Find README.md, open it",
+        "Find README.md, use it to answer",
+        "Find README.md, look at line 5",
+        "Find dag.tsv/TASKS.tsv",
+        "Find README.md/TASKS.tsv",
+        "查找 README.md以及TASKS.tsv",
+        "Find README.md和TASKS.tsv",
+        "Find README.md或TASKS.tsv",
+        "Find README.md或.env",
+        "Find README.md以及.env",
+        "Find README.md和.env",
+        "Find README.md以及sub/TASKS.tsv",
+        "Find README.md并TASKS.tsv",
+        "Find README.md与TASKS.tsv",
+        "Find README.md并且TASKS.tsv",
+        "Find README.md. Please check it",
+        "Find README.md\nValidate the result",
+        "Find README.md. Double-check the result",
+        "Find README.md, please check it",
+        "Find README.md, validate it",
+        "查找 README.md。請檢查內容",
+        "查找 README.md：檢查內容",
+        "查找 README.md 然後檢查內容",
     ]
     for index, prompt in enumerate(full_only_prompts):
         path = tmp_path / f"full-only-{index}.json"
@@ -213,6 +293,43 @@ def test_v062_entry_route_classifier_separates_full_and_atomic(tmp_path):
         assert proc.returncode == 0, (prompt, proc.stderr, body)
         route = json.loads(path.read_text(encoding="utf-8"))["entry_route"]
         assert route["mode"] == "FULL_RESEARCH_GATE", (prompt, route)
+
+    # A genuinely explicit single-locator lookup remains atomic.
+    single_path = tmp_path / "single-lookup.json"
+    proc, body = cli(
+        "brief", "--question", "Find ORBIT-7319 in README.md",
+        "--scope-json", json.dumps(_scope(), ensure_ascii=False),
+        "--out", str(single_path))
+    assert proc.returncode == 0, (proc.stderr, body)
+    single = json.loads(single_path.read_text(encoding="utf-8"))
+    assert single["entry_route"]["mode"] == "NON_RESEARCH_ATOMIC"
+
+    for prompt in (
+        "Find ORBIT-7319 in README.md (e.g. section 1)",
+        "Find VS Code settings in settings.json",
+        "Find README.md in U.S. docs",
+        "Find README.md etc. in section 2",
+        "Find VS-Code settings in settings.json",
+        "Find README.md at 10:30",
+        "Find README.md (see: line 2)",
+        "Find README.md, line 5",
+        "Find README.md in C++ project",
+        "Find README.md for A & B",
+        "Find config.json, line 5",
+        "Find README.md; line 5",
+        "Find README.md 更新",
+        "查找 README.md 的更新",
+        "Find whether README.md mentions TLS",
+        "Find README.md in U.S. docs",
+    ):
+        p = tmp_path / f"single-{abs(hash(prompt))}.json"
+        proc, body = cli(
+            "brief", "--question", prompt,
+            "--scope-json", json.dumps(_scope(), ensure_ascii=False),
+            "--out", str(p))
+        assert proc.returncode == 0, (prompt, proc.stderr, body)
+        route = json.loads(p.read_text(encoding="utf-8"))["entry_route"]
+        assert route["mode"] == "NON_RESEARCH_ATOMIC", (prompt, route)
 
 
 def test_v062_bootstrap_forces_full_route_and_closeout_rejects_atomic(tmp_path):
@@ -282,3 +399,40 @@ def test_v062_skills_include_route_precedence_and_thin_budget_terms():
         assert "NON_RESEARCH_ATOMIC" in text
         assert "search_batches" in text
         assert "evidence_verify_calls" in text
+
+
+def test_v062_forced_route_requires_bound_bootstrap_receipt(tmp_path):
+    proc, boot, run = _bootstrap(
+        tmp_path, "forced-binding", "請查本機 ORBIT-7319 的秘密代號")
+    assert proc.returncode == 0, (proc.stderr, boot)
+    brief = json.loads((run / "brief.json").read_text(encoding="utf-8"))
+    assert brief["entry_route"].get("forced_by_bootstrap") is True
+    report = run / "research-report.md"
+    report.write_text("# answer\nfixture\n", encoding="utf-8")
+
+    receipt_path = run / "bootstrap-receipt.json"
+    original = json.loads(receipt_path.read_text(encoding="utf-8"))
+    for label, mutate in (
+        ("missing", lambda r: receipt_path.unlink()),
+        ("tampered-mode", lambda r: (
+            r.__setitem__("entry_route_mode", "NON_RESEARCH_ATOMIC"),
+            receipt_path.write_text(
+                json.dumps(r, ensure_ascii=False, indent=2), encoding="utf-8"),
+        )),
+    ):
+        if label == "tampered-mode":
+            receipt_path.write_text(
+                json.dumps(original, ensure_ascii=False, indent=2),
+                encoding="utf-8")
+        mutate(dict(original))
+        proc, body = cli(
+            "research-closeout", "--run-dir", str(run),
+            "--report", "research-report.md", "--brief-file", "brief.json",
+            "--receipt-file", "missing-receipt.json",
+            "--local-test-env-only")
+        assert proc.returncode != 0, label
+        assert "FULL_RESEARCH_ROUTE_REQUIRED" in body["errors"], (label, body)
+        if label == "missing":
+            receipt_path.write_text(
+                json.dumps(original, ensure_ascii=False, indent=2),
+                encoding="utf-8")

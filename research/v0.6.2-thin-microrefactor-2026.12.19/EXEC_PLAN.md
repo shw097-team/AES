@@ -1,6 +1,6 @@
 # Exec Plan — CKRS v0.6.2 薄化與微重構
 
-狀態：COMPLETE（LOOP 3 上限；詳見 evidence process）
+狀態：COMPLETE（V62-T01..T08 APPLIED；LOOP 3 上限；詳見 evidence process）
 
 ## 核心 DAG
 

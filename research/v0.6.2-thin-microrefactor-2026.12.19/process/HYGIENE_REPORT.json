@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "kind": "CKRSV062HygieneReport",
+  "generated_at": "2026-12-19T17:51:23+08:00",
+  "scope": "LOCAL_TEST_ENV_ONLY_CANDIDATE_FEATURE_BRANCH",
+  "repo": "C:\\Projects\\Agent_Workspace\\CKRS_Workspace\\product\\CKRS-c01",
+  "candidate_branch": "feat/ckrs-v0.6.2-thin-microrefactor-2026.12.19",
+  "base_ref": "8ad5a117c35b4d3c55651488fd6599910c5e4138",
+  "checks": {
+    "secret_pattern_hits_zero": true,
+    "python_cache_dirs_zero": true,
+    "pyc_files_zero": true,
+    "junk_files_zero": true,
+    "frozen_evidence_and_release_paths_untouched": true,
+    "research_changes_confined_to_v062": true,
+    "main_at_base": true,
+    "v0_6_1_tag_preserved": true,
+    "v0_5_0_tag_preserved": true,
+    "on_candidate_branch": true
+  },
+  "ok": true,
+  "secret_scan": {
+    "patterns": [
+      "authorization_header_secret",
+      "credential_file_reference",
+      "github_fine_grained_pat",
+      "github_legacy_token",
+      "private_key_block",
+      "x_access_token_secret"
+    ],
+    "hits": [],
+    "hit_count": 0,
+    "scanned_repo_changed_or_new_files": 12,
+    "scanned_evidence_files": 72,
+    "scanned_work_files": 93,
+    "excluded_work_paths": [
+      "work/*/reparse-fixture (NTFS junction fixture)",
+      "removed isolated install-probe home"
+    ]
+  },
+  "python_cache": {
+    "cache_dirs": [],
+    "pyc_files": [],
+    "junk_files": []
+  },
+  "frozen_paths": {
+    "forbidden_changed_paths": [],
+    "research_paths_outside_allowed": [],
+    "allowed_research_prefixes": [
+      "research/v0.6.2-thin-microrefactor-2026.12.19/",
+      "research/v0.6.2-discriminating-eval-2026.12.19/"
+    ],
+    "frozen_top_prefixes": [
+      "releases/",
+      "approvals/",
+      "evidence/",
+      "snapshots/",
+      "delivery/",
+      "evaluation/"
+    ]
+  },
+  "local_refs": {
+    "main": "8ad5a117c35b4d3c55651488fd6599910c5e4138",
+    "v0.6.1": "c592260e4fb7a25575843bc39fdc9b99a0b18fc4",
+    "v0.5.0": "4673636054ffcda866a26a2bf3874221f654ab8c",
+    "branch": "feat/ckrs-v0.6.2-thin-microrefactor-2026.12.19"
+  },
+  "temp_cleanup": {
+    "schema_version": 1,
+    "kind": "CKRSV062TempCleanup",
+    "removed": [
+      {
+        "path": "C:\\Projects\\Agent_Workspace\\CKRS_Workspace\\ptmp",
+        "bytes": 16166142
+      },
+      {
+        "path": "C:\\Projects\\Agent_Workspace\\CKRS_Workspace\\work\\ckrs-v062-thin-microrefactor-2026.12.19\\install-probe-home-v062",
+        "bytes": 862237
+      }
+    ],
+    "total_bytes_freed": 17028379,
+    "note": "Removed only session test temp (workspace ptmp) and isolated install-probe CODEX_HOME cache; evidence/raw logs preserved."
+  },
+  "note": "Hygiene verified only the repository working tree plus candidate evidence/work files; temporary auth helper scripts outside the repo are removed after the final feature-branch readback. Frozen historical evidence and release artifacts were not edited."
+}

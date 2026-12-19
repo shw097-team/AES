@@ -63,3 +63,27 @@ python -B -m pytest -q -p no:cacheprovider --ignore=tests/technical-investigatio
   available).
 - Release/evidence: `RELEASE-STATUS.md`, `releases/`, and
   `research/v0.5.0-outcome-closure-2026.12.19/`.
+
+## Rollback session handoff supplement (2026-12-19)
+
+- **Start from v0.5.0, not v0.6.x.** `plugin-dist/ckrs/` currently reports
+  `0.5.0`, `formal_release`, `PRIMARY_RELEASED_OUTCOME_DRIVEN_CLOSURE`, tree
+  `6fbabda2abf9252a32d7660966f5b33d1d688dfbab92f238068c3cab8e7ce82f`.
+- **Deprecated counterexamples:** v0.6.2 (held-out `INVALID`, cost 6.694× wall /
+  75.637× main tokens / 83.234× aggregate tokens vs Native) and v0.6.1 (pilot
+  `EVAL_INVALID_CEILING`, high cost). Tags, ZIPs, receipts and evidence remain
+  preserved; never rewrite them. See `DEPRECATIONS.md`.
+- **Homepage docs:** `README.md` and `AGENTS.md` correspond to v0.5.0 content
+  plus the rollback/deprecation notice. Keep them aligned with the active
+  v0.5.0 runtime, not with deprecated v0.6 text.
+- **Verification:** `python -B plugin-dist/ckrs/scripts/ckrs.py version` should
+  report `0.5.0`; full suite is 104 tests (set `CKRS_REPARSE_FIXTURE` to the
+  existing local reparse fixture on this host if junction creation is denied).
+- **Hygiene:** workspace `ptmp/` removed; repo has no `__pycache__`,
+  `.pytest_cache`, `.pyc` or temp files. Raw work evidence remains under
+  `work/ckrs-v062-promotion-2026.12.19/` and related work folders and should
+  not be deleted without an explicit retention decision.
+- **Evidence / readback:** repo `research/v0.5.0-reactivation-2026.12.19/`;
+  workspace `PUSH_FINAL_READBACK_2026.12.19_CKRS-v0.6.2-ROLLBACK-TO-v0.5.0.json`,
+  `SESSION_CLOSEOUT_2026.12.19_CKRS-v0.6.2-ROLLBACK-TO-v0.5.0.md`,
+  `SESSION_HANDOFF_2026.12.19_CKRS-v0.6.2-ROLLBACK-TO-v0.5.0.md`.

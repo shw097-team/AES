@@ -84,3 +84,29 @@
 - Do not reuse historical AMBP receipts as v0.5 acceptance; v0.5 release
   record is `RELEASE-STATUS.md`, `releases/ckrs-0.5.0-release-receipt.json`
   and the evidence directories referenced above.
+
+## Session rollback / hygiene / handoff closure (2026-12-19)
+
+- **Owner-authorized rollback executed:** `plugin-dist/ckrs/` and `tests/`
+  restored from tag `v0.5.0`; `main` rollback commit
+  `34017e838adf43ffcf8fd3b2093613d6e7492a45`; evidence commit
+  `65b09b2fe5969b67afe09e18f2f17128eaeb75cd`.
+- **Primary state:** v0.5.0 `FORMAL_RELEASED_PRIMARY_REACTIVATED`;
+  v0.6.2 and v0.6.1 `DEPRECATED_COUNTEREXAMPLE`; GitHub Release latest restored
+  to v0.5.0; v0.6.1/v0.6.2 release names/bodies marked deprecated and assets
+  preserved. Details: `DEPRECATIONS.md`.
+- **Homepage docs:** `README.md` and `AGENTS.md` are the v0.5.0 tag versions in
+  substance, with only the required rollback/deprecation banner pointing to
+  `DEPRECATIONS.md`.
+- **Post-rollback verification:** **104 passed in 169.81 s**; the first run
+  without `CKRS_REPARSE_FIXTURE` had one environment-only junction-permission
+  failure, then was rerun with the existing fixture and passed 104/104.
+- **Local engineering hygiene:** removed workspace `ptmp/` (10,001 files,
+  37.46 MB of regenerable pytest/test temp); repo cache directories and
+  `.pyc`/temp files remaining = 0; rollback change scan = 0 secret or machine
+  path hits. Raw held-out/preflight/release evidence under `work/` was
+  preserved for traceability; a bulk deletion that would have included raw
+  measurement evidence was intentionally not performed.
+- **Evidence:** `research/v0.5.0-reactivation-2026.12.19/` (`README.md`,
+  `rollback-facts.json`, `pytest.txt`, `github-rollback-labels.json`,
+  `hygiene-report.json`).

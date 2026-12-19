@@ -1,0 +1,285 @@
+{
+  "schema_version": 1,
+  "mission_id": "CKRS-V062-THIN-MICROREFACTOR",
+  "revision": "2026.12.19-ckrs-v062-3",
+  "base_ref": "8ad5a117c35b4d3c55651488fd6599910c5e4138",
+  "target_ref": "refs/heads/feat/ckrs-v0.6.2-thin-microrefactor-2026.12.19",
+  "acceptance_ref": "work/ckrs-v062-thin-microrefactor-2026.12.19/FDE_ACCEPTANCE.json",
+  "scope_ref": "scope:ckrs-v062-thin-microrefactor",
+  "turns": [
+    {
+      "id": "U01",
+      "role": "explicit",
+      "speaker": "Owner",
+      "text": "整合前輪決策與可執行計畫，對 CKRS 進行薄化、聚焦 full orchestration path 與微重構升級。"
+    },
+    {
+      "id": "U02",
+      "role": "explicit",
+      "speaker": "Owner",
+      "text": "先用 CKRS 與 PA-ASES Blueprint Compiler 研究、編制執行目標的 AMBP 並自檢修補；再用 PA-ASES FDE Stack 落地實作。"
+    },
+    {
+      "id": "U03",
+      "role": "explicit",
+      "speaker": "Owner",
+      "text": "使用原生多子代理併行協作、Goal、PLAN、任務清單與 JIT orchestration + HARNESS + LOOP + 動態 DAG，最多三輪，完成實作、測試、fresh review、RCA、修補、回歸與驗收。"
+    },
+    {
+      "id": "U04",
+      "role": "explicit",
+      "speaker": "Owner",
+      "text": "以貼合原生能力優化加強而非重作原生研究能力為原意；產物妥善保存並在授權下推送至 REPO。"
+    },
+    {
+      "id": "V01",
+      "role": "inferred",
+      "speaker": "Prior v0.6.1 three-arm pilot",
+      "text": "v0.6.1 12/12 cells 有效、blind/treatment 通過，但品質量測因裁判飽和為 EVAL_INVALID_CEILING；偏好 Native 4 / v0.6.1 3 / v0.5.0 1。"
+    },
+    {
+      "id": "V02",
+      "role": "inferred",
+      "speaker": "Prior pilot activation attribution",
+      "text": "v0.6.1 full native orchestration 只觸發 2/4 cells；S1-02 與 S3-02 被模型判為 NON_RESEARCH_ATOMIC，缺口在入口分類/路由而非 core capability。"
+    },
+    {
+      "id": "V03",
+      "role": "inferred",
+      "speaker": "Prior pilot cost attribution",
+      "text": "v0.6.1 對 Native pooled wall 3.7255×、main tokens 24.0166×、aggregate 28.0626×；成本集中在 full path，S2-03 main 為 151.47×。"
+    },
+    {
+      "id": "V04",
+      "role": "inferred",
+      "speaker": "Prior pilot quality RCA",
+      "text": "v0.6.1 S4-03 報告曾把 token endpoint TLS MUST 寫成 SHOULD；需在交付前加入 deterministic normative-strength check。"
+    },
+    {
+      "id": "V05",
+      "role": "inferred",
+      "speaker": "Prior DECISION_PLAN",
+      "text": "維持 v0.6.1 核心與主用狀態，不做深度重構；下一版只做入口 routing、full-path cost governor、normative validator 與可鑑別評測儀器。"
+    }
+  ],
+  "attachments": [],
+  "non_goals": [
+    "不重寫或更改 JIT/evidence/search core 的既有權威契約。",
+    "不修改 frozen v0.6.1 research evidence、已發布 tag/receipt 或歷史 protocol。",
+    "不把 v0.6.2 candidate 自動升格正式 release、tag 或 GitHub Release。",
+    "不執行新的 held-out 評測，也不宣稱已勝過 Native 或達 2–4× token 成本目標。",
+    "不引入 PA-ASES runtime dependency 到 CKRS runtime；PA-ASES 只用於本地編譯、FDE 與驗收治理。",
+    "不以增加常駐規則替代可測試的薄接縫；維持單一 canonical writer 與 fail-closed。",
+    "T08 pushes the v0.6.2 candidate feature branch and evidence only; merging into main or promoting/tagging a formal release requires separate Owner authorization."
+  ],
+  "requirements": [
+    {
+      "id": "REQ-V62-01",
+      "text": "加入 deterministic entry-route classifier/certificate：多子問、跨文件/RFC/規範、設計/控制/測試、假前提更正、反證與缺口分析一律 FULL_RESEARCH_GATE；僅明確單一來源/locator lookup 可 NON_RESEARCH_ATOMIC。"
+    },
+    {
+      "id": "REQ-V62-02",
+      "text": "research-bootstrap 標記並要求 FULL_RESEARCH_GATE；research-closeout 拒絕非 FULL route 或被篡改/缺少 route certificate 的 run。"
+    },
+    {
+      "id": "REQ-V62-03",
+      "text": "三份 Skills 對齊 entry precedence 與 closeout 流程：取消重複的 explicit completion verify；closeout 在取得 receipt 時內含 transition。"
+    },
+    {
+      "id": "REQ-V62-04",
+      "text": "薄化 full path：standard/short_fast max_gap_rounds=1；固定 contract max_initial_lanes=2/max_total_lanes=4 且 brief 契約值不得被抬高；大於 2 lanes 僅在 brief-bound jit-state 有 gap_rounds>=1、非空 gaps 與非空 gaps 的 O4 事件時允許。"
+    },
+    {
+      "id": "REQ-V62-05",
+      "text": "tool-budget 新增 search_batches 與 evidence_verify_calls counters；search-batch 實際只執行 case-insensitive unique queries，並保留 submitted/executed 數量。"
+    },
+    {
+      "id": "REQ-V62-06",
+      "text": "report-audit 加入 deterministic normative-strength 檢查：同句 cited locator 的 modal strength 必須由來源摘錄支持；MUST→SHOULD 或 MAY→MUST 等不匹配使 closeout 在 manifest/completion 前 fail-closed。"
+    },
+    {
+      "id": "REQ-V62-07",
+      "text": "新增 v0.6.2 discriminating evaluation protocol/tooling：frozen checklist、0–3 anchored dimensions (max 24)、adversarial calibration anchors、forced pairwise、ceiling v2 gate；與舊 v0.6.1 evidence 隔離。"
+    },
+    {
+      "id": "REQ-V62-08",
+      "text": "版本升為 0.6.2 candidate_release，VERSION/README/AGENTS/RELEASE-STATUS 明確區分 current candidate 與 v0.6.1 formal primary；不宣稱正式發布。"
+    },
+    {
+      "id": "REQ-V62-09",
+      "text": "新增正負 tests 並維持既有產品/協議回歸；API 與 frozen helpers 相容，無新 runtime dependency，source-as-data 與單一 writer 邊界不變。"
+    },
+    {
+      "id": "REQ-V62-10",
+      "text": "完成 PA-ASES AMBP compile/selfcheck/candidate import、FDE 任務 checkpoint、fresh-context review、RCA/修補、全回歸、真實入口與 install probe、evidence manifest 與 REPO push readback。"
+    }
+  ],
+  "domain_terms": [
+    {
+      "term": "EntryRouteCertificate",
+      "meaning": "brief/outcome_contract 中的 deterministic routing certificate，記錄 FULL_RESEARCH_GATE 或 NON_RESEARCH_ATOMIC、reasons 與 question digest。"
+    },
+    {
+      "term": "OrchestrationWavePolicy",
+      "meaning": "限制初始唯讀 lanes 與 gap 後追加 waves，避免無界重複 spawn/wait/close。"
+    },
+    {
+      "term": "NormativeStrengthMismatch",
+      "meaning": "報告句子的 MUST/SHOULD/MAY 等強度不在所列來源 locators 的 modal union 中，交付前 fail-closed。"
+    },
+    {
+      "term": "DiscriminatingEvaluationV2",
+      "meaning": "以 critical checklist、強制配對與對抗性 anchors 取代已飽和 0–4/32 單一均分的本地評測儀器。"
+    }
+  ],
+  "components": [
+    {
+      "name": "brief routing seam",
+      "role": "在不改 core 搜尋/證據引擎下，先產生 deterministic entry route certificate。"
+    },
+    {
+      "name": "orchestration cost seam",
+      "role": "profile counters、gap-round cap、wave verification 與 closeout deduplication。"
+    },
+    {
+      "name": "audit normative seam",
+      "role": "利用既有 explicit locator resolution 對 report modal strength 做 fail-closed 比對。"
+    },
+    {
+      "name": "evaluation instrument",
+      "role": "獨立研究目錄中的 discriminating protocol/helpers/tests；不修改 frozen v0.6.1 evidence。"
+    },
+    {
+      "name": "release/candidate truth",
+      "role": "plugin/version/docs 清楚分離 0.6.2 candidate 與 v0.6.1 formal release。"
+    }
+  ],
+  "contracts": [
+    {
+      "name": "EntryRouteV1",
+      "rule": "kind=EntryRouteCertificate; mode in FULL_RESEARCH_GATE|NON_RESEARCH_ATOMIC; question_sha256=sha256(question); reasons[]; conservative default FULL_RESEARCH_GATE."
+    },
+    {
+      "name": "NativeOrchestrationContractV2",
+      "rule": "保留 required/min_lanes=2/max_lanes=4；新增固定 max_initial_lanes=2,max_total_lanes=4；>2 lanes 需 brief-bound OutcomeJitDag 有 gap_rounds>=1、非空 gaps、非空 gaps 的 O4 event；contract 值若被改大於固定值回 ORCHESTRATION_CONTRACT_TAMPERED."
+    },
+    {
+      "name": "ToolBudgetV2",
+      "rule": "保留原四 counters；新增 search_batches/evidence_verify_calls；atomic ledger charge 與 soft/hard refusal；refusal 不寫 output。"
+    },
+    {
+      "name": "NormativeStrengthAuditV1",
+      "rule": "對含 modal 與 explicit file locator 的 report line，report modal set 必須是該行所有 resolved source excerpts 的 modal union 子集；否則回 NORMATIVE_STRENGTH_MISMATCH 並 ok=false."
+    },
+    {
+      "name": "DiscriminatingEvalV2",
+      "rule": "checklist/anchors/forced-pairwise/0–3 ceiling gate 皆 deterministic；calibration key 不在 judge-visible tree；raw judge outputs 不重寫。"
+    }
+  ],
+  "hosts": [
+    {
+      "host": "Native Codex Goal/Plan/Subagent tools",
+      "role": "研究、審查、實作與 LOOP 的原生編排",
+      "state": "AVAILABLE_IN_SESSION"
+    },
+    {
+      "host": "CKRS v0.6.1 canonical product runtime",
+      "role": "研究入口、protocol 與被升級標的產品",
+      "state": "LOCAL_TEST_ENV_ONLY"
+    },
+    {
+      "host": "PA-ASES Blueprint Compiler + FDE Stack",
+      "role": "AMBP compile/selfcheck、candidate import、task checkpoints 與 assure/deliver",
+      "state": "LOCAL_TEST_ENV_ONLY"
+    },
+    {
+      "host": "GitHub shw097-team/CKRS",
+      "role": "branch/main push 與 readback",
+      "state": "OWNER_AUTHORIZED"
+    }
+  ],
+  "dag": [
+    {
+      "task_id": "V62-T01",
+      "depends_on": "",
+      "write_scope": "work/ckrs-v062-thin-microrefactor-2026.12.19/sources.json;work/ckrs-v062-thin-microrefactor-2026.12.19/ambp;work/ckrs-v062-thin-microrefactor-2026.12.19/ambp-root-final;work/ckrs-v062-thin-microrefactor-2026.12.19/AMBP_SELFCHECK.json;work/ckrs-v062-thin-microrefactor-2026.12.19/ambp-r1;work/ckrs-v062-thin-microrefactor-2026.12.19/ambp-root-r1",
+      "expected": "PA-ASES compile 產生四 PACK+bundle，selfcheck 0 errors，candidate import 成功"
+    },
+    {
+      "task_id": "V62-T02",
+      "depends_on": "V62-T01",
+      "write_scope": "product/CKRS-c01/plugin-dist/ckrs/scripts/ckrs_runtime/brief.py#classify_entry_route/parse_brief.entry_route;product/CKRS-c01/plugin-dist/ckrs/scripts/ckrs_runtime/orchestration.py#cmd_research_bootstrap(entry_route)/cmd_research_closeout(entry_route);product/CKRS-c01/plugin-dist/ckrs/skills/research/SKILL.md;product/CKRS-c01/plugin-dist/ckrs/skills/knowledge-search/SKILL.md;product/CKRS-c01/plugin-dist/ckrs/skills/technical-investigation/SKILL.md;product/CKRS-c01/tests/integration/test_v062_routing.py",
+      "expected": "entry route classifier/certificate、bootstrap full route、closeout route refusal 與三 Skills precedence tests GREEN"
+    },
+    {
+      "task_id": "V62-T03",
+      "depends_on": "V62-T02",
+      "write_scope": "product/CKRS-c01/plugin-dist/ckrs/scripts/ckrs_runtime/brief.py#NATIVE_ORCHESTRATION_CONTRACT/_exec_plan.wave_policy;product/CKRS-c01/plugin-dist/ckrs/scripts/ckrs_runtime/orchestration.py#tool-budget/charge_tool_budget/validate_receipt.wave_gap;product/CKRS-c01/plugin-dist/ckrs/skills/knowledge-search/ckrs_module.py#cmd_search_batch;product/CKRS-c01/plugin-dist/ckrs/config/ckrs/source-config.example.json;product/CKRS-c01/config/ckrs/source-config.example.json;product/CKRS-c01/tests/integration/test_v062_cost.py",
+      "expected": "max_gap_rounds/wave policy、budget counters、search-batch dedupe、closeout ACTIVE transition tests GREEN"
+    },
+    {
+      "task_id": "V62-T04",
+      "depends_on": "V62-T03",
+      "write_scope": "product/CKRS-c01/plugin-dist/ckrs/scripts/ckrs_runtime/audit.py;product/CKRS-c01/tests/integration/test_v062_normative_strength.py",
+      "expected": "normative strength mismatch fails report-audit/closeout before manifest; positive match GREEN"
+    },
+    {
+      "task_id": "V62-T05",
+      "depends_on": "V62-T04",
+      "write_scope": "product/CKRS-c01/research/v0.6.2-discriminating-eval-2026.12.19/**",
+      "expected": "v2 checklist/rubric/anchors/forced-pairwise/ceiling helpers and protocol tests GREEN"
+    },
+    {
+      "task_id": "V62-T06",
+      "depends_on": "V62-T05",
+      "write_scope": "product/CKRS-c01/plugin-dist/ckrs/plugin.json;product/CKRS-c01/plugin-dist/ckrs/scripts/ckrs_runtime/builtin.py;product/CKRS-c01/plugin-dist/ckrs/README.md;product/CKRS-c01/VERSION.json;product/CKRS-c01/README.md;product/CKRS-c01/AGENTS.md;product/CKRS-c01/RELEASE-STATUS.md;product/CKRS-c01/STATUS.md;product/CKRS-c01/HANDOFF.md;product/CKRS-c01/RESUME.md;product/CKRS-c01/V0.6.2-THIN-MICROREFACTOR.md;product/CKRS-c01/tests/integration/test_v060_native_orchestration.py;product/CKRS-c01/tests/integration/test_v061_orchestration_gates.py;product/CKRS-c01/plugin-dist/ckrs/tests/test_c01.py",
+      "expected": "v0.6.2 candidate metadata/docs + full native pytest + CLI version/install probe"
+    },
+    {
+      "task_id": "V62-T07",
+      "depends_on": "V62-T06",
+      "write_scope": "product/CKRS-c01/research/v0.6.2-thin-microrefactor-2026.12.19/process/FRESH_REVIEW_R1.md;product/CKRS-c01/research/v0.6.2-thin-microrefactor-2026.12.19/process/FRESH_REVIEW_R2.md;product/CKRS-c01/research/v0.6.2-thin-microrefactor-2026.12.19/process/FRESH_REVIEW.md;product/CKRS-c01/research/v0.6.2-thin-microrefactor-2026.12.19/process/RCA_FIX_REGRESSION.md;product/CKRS-c01/research/v0.6.2-thin-microrefactor-2026.12.19/process/FDE_ACCEPTANCE.json;product/CKRS-c01/research/v0.6.2-thin-microrefactor-2026.12.19/process/FDE_STATE.json",
+      "expected": "fresh-context review ACCEPT or all P0/P1 closed with RCA and regression"
+    },
+    {
+      "task_id": "V62-T08",
+      "depends_on": "V62-T07",
+      "write_scope": "product/CKRS-c01/research/v0.6.2-thin-microrefactor-2026.12.19/**;work/ckrs-v062-thin-microrefactor-2026.12.19/PUSH_READBACK.json;git feature-branch push and remote readback",
+      "expected": "evidence manifest, FDE acceptance/state, hygiene, remote readback match and honest report"
+    }
+  ],
+  "acceptance_cases": [
+    {
+      "id": "V62-A1",
+      "expected": "AMBP compile/selfcheck/import digest match; DAG acyclic; four PACK+discovery declared."
+    },
+    {
+      "id": "V62-A2",
+      "expected": "Multi-part/cross-RFC/false-premise/design prompts classify FULL_RESEARCH_GATE with deterministic reasons and question digest; single exact lookup may be atomic; ambiguous defaults full."
+    },
+    {
+      "id": "V62-A3",
+      "expected": "research-bootstrap full route; closeout rejects atomic/uncertified route; atomic search remains labeled and cannot pass closeout."
+    },
+    {
+      "id": "V62-A4",
+      "expected": "Profile standard gap cap 1; >2 lanes refused before recorded gap, accepted after brief-bound real O4 gap; contract max_initial_lanes=2/max_total_lanes=4 cannot be raised; contract tamper fails closed."
+    },
+    {
+      "id": "V62-A5",
+      "expected": "ToolBudgetV2 counters atomic; duplicate search-batch executes unique queries only; submitted/executed counts recorded; hard exhaustion leaves no output."
+    },
+    {
+      "id": "V62-A6",
+      "expected": "Normative MUST→SHOULD downgrade and MAY→MUST upgrade are rejected; exact-strength match passes; closeout fails before delivery manifest and leaves gate ACTIVE."
+    },
+    {
+      "id": "V62-A7",
+      "expected": "Discriminating eval helpers reject ceiling saturation, accept calibrated anchors, enforce forced pairwise/no tie, keep calibration key isolated and tests pass."
+    },
+    {
+      "id": "V62-A8",
+      "expected": "Version 0.6.2 candidate_release, v0.6.1 formal release history intact; full pytest, fresh review ACCEPT, evidence/hygiene and remote readback match."
+    }
+  ]
+}

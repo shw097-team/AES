@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "kind": "FDEAcceptance",
+  "mission_id": "CKRS-V062-THIN-MICROREFACTOR",
+  "bundle_digest": "6a436fa3ca7ae0400ba4afbbe21b21099dae6f8d7ac07c52b8d3423fe8fec3f6",
+  "scope": "LOCAL_TEST_ENV_ONLY_CANDIDATE_FEATURE_BRANCH",
+  "cases": [
+    {
+      "id": "V62-A1",
+      "status": "PASS_LOCAL_TEST_ENV_ONLY",
+      "evidence": "AMBP_SELFCHECK.json ok=true errors=[]; bundle digest 6a436fa3ca7ae0400ba4afbbe21b21099dae6f8d7ac07c52b8d3423fe8fec3f6; fde/import-current.json formal=false scope_state=OPEN; ambp/dag.tsv and four PACK files present"
+    },
+    {
+      "id": "V62-A2",
+      "status": "PASS_LOCAL_TEST_ENV_ONLY",
+      "evidence": "tests/integration/test_v062_routing.py (3 passed targeted); deterministic EntryRouteCertificate, conservative full default, exact single-lookup atomic boundary, skills entry precedence"
+    },
+    {
+      "id": "V62-A3",
+      "status": "PASS_LOCAL_TEST_ENV_ONLY",
+      "evidence": "tests/integration/test_v062_routing.py and test_v062_cost.py; research-bootstrap forced full route; research-closeout rejects atomic/uncertified/tampered route; atomic search labeled"
+    },
+    {
+      "id": "V62-A4",
+      "status": "PASS_LOCAL_TEST_ENV_ONLY",
+      "evidence": "tests/integration/test_v062_cost.py (targeted 3 passed, 1 deselected); short_fast/standard gap cap 1, invariant max_initial_lanes=2/max_total_lanes=4, >2 lanes require brief-bound OutcomeJitDag gap_rounds>=1, non-empty gaps and recorded O4 gap; contract tamper fails"
+    },
+    {
+      "id": "V62-A5",
+      "status": "PASS_LOCAL_TEST_ENV_ONLY",
+      "evidence": "tests/integration/test_v062_cost.py and plugin-dist/ckrs/tests/test_c01.py; ToolBudgetV2 search_batches/evidence_verify_calls counters, search-batch case-insensitive unique execution and counts, exhaustion leaves no output"
+    },
+    {
+      "id": "V62-A6",
+      "status": "PASS_LOCAL_TEST_ENV_ONLY",
+      "evidence": "tests/integration/test_v062_normative_strength.py (4 passed); MUST->SHOULD and MAY->MUST mismatch rejected before manifest/completion; match and contrastive handling pass; closeout leaves gate ACTIVE on audit failure"
+    },
+    {
+      "id": "V62-A7",
+      "status": "PASS_LOCAL_TEST_ENV_ONLY",
+      "evidence": "research/v0.6.2-discriminating-eval-2026.12.19/protocol/tests (6 passed); 0-3 anchored rubric max 24, critical checklist, calibration anchors, forced pairwise/no tie, ceiling gate v2, judge-bundle isolation"
+    },
+    {
+      "id": "V62-A8",
+      "status": "PARTIAL_LOCAL_TEST_ENV_ONLY_LOOP_CAP",
+      "evidence": "version 0.6.2 candidate_release/CANDIDATE_THIN_ORCHESTRATION_MICROREFACTOR, runtime_dependency_on_pa_ases=false; full product pytest 135 passed; protocol 6 passed; isolated install probe ok; feature branch push readback commit 0677e9d81c64f8660f28c26fb800a1b2fa808b7e matches remote; main 8ad5a11 and tags v0.6.1/v0.5.0 unchanged. Fresh review R1/R2 both CHANGES_REQUIRED, all listed P0/P1 repaired and final regression green; status CHANGES_RESOLVED_LOOP_CAP, independent third review ACCEPT not run because explicit 3-iteration loop cap was reached. CASES V62-A1..A7 pass; expected 'fresh review ACCEPT' in V62-A8 was not observed."
+    }
+  ],
+  "not_claimed": [
+    "formal release, promotion to primary, merge to main, tag/zip/GitHub Release for v0.6.2",
+    "global quality superiority over Native or 2-4x token-cost target",
+    "new held-out A/B result for v0.6.2",
+    "independent fresh review ACCEPT after the third loop iteration",
+    "trusted host authenticity from unsigned local receipts or independent judge authority"
+  ],
+  "release_status": "CANDIDATE_FEATURE_BRANCH_PUSHED_NOT_FORMAL",
+  "candidate_branch": "feat/ckrs-v0.6.2-thin-microrefactor-2026.12.19",
+  "candidate_commit": "0677e9d81c64f8660f28c26fb800a1b2fa808b7e",
+  "formal_release": "v0.6.1",
+  "rollback_lkg": "v0.5.0",
+  "fresh_review_status": "CHANGES_RESOLVED_LOOP_CAP",
+  "loop_iteration_cap": 3,
+  "independent_review_after_cap": false,
+  "push_readback": "process/PUSH_READBACK.json",
+  "final_workspace_readback": "<WORKSPACE>/PUSH_FINAL_READBACK_2026.12.19_CKRS-v0.6.2.json"
+}

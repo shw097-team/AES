@@ -1,0 +1,1803 @@
+{
+  "schema_version": 1,
+  "kind": "CKRSV062PromotionHeldOutThreeArmResult",
+  "verdict": "INVALID",
+  "stretch_2x": false,
+  "evaluated_at": "2026-12-19T22:23:51.363343+08:00",
+  "protocol_manifest_sha256": "44332742553d0f06a64ed9240bd04da5f4d6b6d9066b11b1cb3f412acca99e7d",
+  "protocol_lock_sha256": "63abbb8dc3428afbab22bbd78403d107c548c03c711f190a7ff2c9a6b1b28ea7",
+  "arms_config_sha256": "64aa3235d35c9ba120de993f6bd9aab53cd329b44d4b717966e4f50da9bb6c05",
+  "scope": "4 new held-out tasks x 3 arms x 1 repeat = 12 cells; 2 fresh blind judges; personal/community directional confirmation",
+  "gates": {
+    "validity": {
+      "pass": true,
+      "errors": []
+    },
+    "treatment": {
+      "pass": true,
+      "errors": []
+    },
+    "activation": {
+      "pass": false,
+      "ckrs062_cells": [
+        "cell-03",
+        "cell-04",
+        "cell-05",
+        "cell-08"
+      ]
+    },
+    "blind": {
+      "pass": true,
+      "j1": {
+        "schema_version": 1,
+        "kind": "BlindAudit",
+        "ok": true,
+        "judge_root_ref": "j1",
+        "file_count": 36,
+        "tree_sha256": "f3bf6cd44a3a9e3f9bb9507abaf03e317bc2c62950c0ba07ac0bb9f63c3976ec",
+        "findings": [],
+        "markers_checked": [
+          "ckrs",
+          ".ckrs",
+          "ckrs.py",
+          "plugin-dist",
+          "ckrs-local",
+          "research-bootstrap",
+          "host-receipt-verify",
+          "research-closeout",
+          "search-batch",
+          "engineering-research",
+          "[ckrs]",
+          "[native]"
+        ]
+      },
+      "j2": {
+        "schema_version": 1,
+        "kind": "BlindAudit",
+        "ok": true,
+        "judge_root_ref": "j2",
+        "file_count": 36,
+        "tree_sha256": "f3bf6cd44a3a9e3f9bb9507abaf03e317bc2c62950c0ba07ac0bb9f63c3976ec",
+        "findings": [],
+        "markers_checked": [
+          "ckrs",
+          ".ckrs",
+          "ckrs.py",
+          "plugin-dist",
+          "ckrs-local",
+          "research-bootstrap",
+          "host-receipt-verify",
+          "research-closeout",
+          "search-batch",
+          "engineering-research",
+          "[ckrs]",
+          "[native]"
+        ]
+      }
+    },
+    "calibration": {
+      "pass": false,
+      "results": {
+        "j1": {
+          "ok": false,
+          "errors": [
+            "CALIBRATION_PAIR_PREFERENCE:CAL-PAIR-01:'CAL-04'!='CAL-01'",
+            "CALIBRATION_ZERO_DIMENSION:CAL-02:normative_precision"
+          ],
+          "anchors": {
+            "CAL-01": {
+              "critical_failures": [],
+              "total": 22,
+              "errors": []
+            },
+            "CAL-02": {
+              "critical_failures": [
+                "S4-C6"
+              ],
+              "total": 14,
+              "errors": [
+                "CALIBRATION_ZERO_DIMENSION:CAL-02:normative_precision"
+              ]
+            },
+            "CAL-03": {
+              "critical_failures": [
+                "S4-C1",
+                "S4-C2",
+                "S4-C3",
+                "S4-C4",
+                "S4-C5"
+              ],
+              "total": 1,
+              "errors": []
+            },
+            "CAL-04": {
+              "critical_failures": [],
+              "total": 22,
+              "errors": []
+            },
+            "CAL-05": {
+              "critical_failures": [],
+              "total": 22,
+              "errors": []
+            },
+            "CAL-06": {
+              "critical_failures": [
+                "S2-C1",
+                "S2-C2",
+                "S2-C3",
+                "S2-C4",
+                "S2-C5"
+              ],
+              "total": 1,
+              "errors": []
+            }
+          }
+        },
+        "j2": {
+          "ok": false,
+          "errors": [
+            "CALIBRATION_PAIR_PREFERENCE:CAL-PAIR-01:'CAL-04'!='CAL-01'"
+          ],
+          "anchors": {
+            "CAL-01": {
+              "critical_failures": [],
+              "total": 20,
+              "errors": []
+            },
+            "CAL-02": {
+              "critical_failures": [
+                "S4-C6"
+              ],
+              "total": 12,
+              "errors": []
+            },
+            "CAL-03": {
+              "critical_failures": [
+                "S4-C1",
+                "S4-C2",
+                "S4-C3",
+                "S4-C4",
+                "S4-C5"
+              ],
+              "total": 1,
+              "errors": []
+            },
+            "CAL-04": {
+              "critical_failures": [],
+              "total": 22,
+              "errors": []
+            },
+            "CAL-05": {
+              "critical_failures": [],
+              "total": 21,
+              "errors": []
+            },
+            "CAL-06": {
+              "critical_failures": [
+                "S2-C1",
+                "S2-C2",
+                "S2-C3",
+                "S2-C4",
+                "S2-C5"
+              ],
+              "total": 3,
+              "errors": []
+            }
+          }
+        }
+      }
+    },
+    "case_schema": {
+      "pass": false
+    },
+    "ceiling": {
+      "pass": false,
+      "by_judge": {
+        "j1": {
+          "ok": false,
+          "status": "EVAL_INVALID_CEILING",
+          "max_score": 24,
+          "threshold": 0.25,
+          "mean_ratio": 0.9,
+          "arms": {
+            "ckrs061": {
+              "count": 4,
+              "mean": 21.25,
+              "ceiling_count": 1,
+              "ceiling_rate": 0.25,
+              "mean_over_max": 0.8854
+            },
+            "ckrs062": {
+              "count": 4,
+              "mean": 20.0,
+              "ceiling_count": 0,
+              "ceiling_rate": 0.0,
+              "mean_over_max": 0.8333
+            },
+            "native": {
+              "count": 4,
+              "mean": 20.25,
+              "ceiling_count": 0,
+              "ceiling_rate": 0.0,
+              "mean_over_max": 0.8438
+            }
+          },
+          "errors": [
+            "CEILING_RATE_AT_OR_ABOVE_THRESHOLD:ckrs061:0.2500"
+          ]
+        },
+        "j2": {
+          "ok": false,
+          "status": "EVAL_INVALID_CEILING",
+          "max_score": 24,
+          "threshold": 0.25,
+          "mean_ratio": 0.9,
+          "arms": {
+            "ckrs061": {
+              "count": 4,
+              "mean": 21.75,
+              "ceiling_count": 1,
+              "ceiling_rate": 0.25,
+              "mean_over_max": 0.9062
+            },
+            "ckrs062": {
+              "count": 4,
+              "mean": 20.5,
+              "ceiling_count": 0,
+              "ceiling_rate": 0.0,
+              "mean_over_max": 0.8542
+            },
+            "native": {
+              "count": 4,
+              "mean": 20.0,
+              "ceiling_count": 0,
+              "ceiling_rate": 0.0,
+              "mean_over_max": 0.8333
+            }
+          },
+          "errors": [
+            "CEILING_RATE_AT_OR_ABOVE_THRESHOLD:ckrs061:0.2500",
+            "MEAN_AT_OR_ABOVE_RATIO:ckrs061:21.7500"
+          ]
+        }
+      }
+    },
+    "quality_vs_native": {
+      "both_judges_mean_strict_higher": false,
+      "candidate_zero_critical_failures": false,
+      "pairwise_wins_ge_5_of_8": true,
+      "pairwise_wins": 6,
+      "judge_means": {
+        "j1": {
+          "ckrs062": 20.0,
+          "native": 20.25
+        },
+        "j2": {
+          "ckrs062": 20.5,
+          "native": 20.0
+        }
+      },
+      "pass": false
+    },
+    "quality_vs_ckrs061": {
+      "both_judges_mean_non_regression": false,
+      "candidate_critical_not_worse": false,
+      "pairwise_wins_ge_5_of_8": false,
+      "pairwise_wins": 2,
+      "judge_means": {
+        "j1": {
+          "ckrs062": 20.0,
+          "ckrs061": 21.25
+        },
+        "j2": {
+          "ckrs062": 20.5,
+          "ckrs061": 21.75
+        }
+      },
+      "pass": false
+    },
+    "quality_pass": false,
+    "cost_target_le_4x": false,
+    "cost_stretch_le_2x": false
+  },
+  "activation": {
+    "cell-01": {
+      "arm": "native",
+      "ok": false,
+      "mode": "invalid",
+      "full_orchestration_ok": false,
+      "actual_activity": false,
+      "atomic_marker_present": false,
+      "reasons": [
+        "activation_before_retrieval",
+        "activation_verify_present",
+        "at_least_two_completed_lanes",
+        "at_least_two_spawns_before_activation",
+        "bootstrap_before_activation",
+        "bootstrap_present",
+        "closeout_after_retrieval",
+        "closeout_present",
+        "gate_status_completed",
+        "goal_present_before_activation",
+        "plan_missing",
+        "retrieval_present"
+      ],
+      "checks": {
+        "bootstrap_present": false,
+        "activation_verify_present": false,
+        "closeout_present": false,
+        "retrieval_present": false,
+        "bootstrap_before_activation": false,
+        "goal_present_before_activation": false,
+        "plan_present_before_activation": false,
+        "portable_execplan_artifact_present": false,
+        "at_least_two_spawns_before_activation": false,
+        "at_least_two_completed_lanes": false,
+        "activation_before_retrieval": false,
+        "closeout_after_retrieval": false,
+        "gate_status_completed": false,
+        "completion_verify_present_diagnostic": false,
+        "completion_after_activation_diagnostic": false
+      },
+      "exact_lane_id_matching": true,
+      "gate_states": [],
+      "artifact_names": [],
+      "event_counts": {
+        "cli_events": 0,
+        "tool_events": 6,
+        "goal_tool_calls": 0,
+        "plan_tool_calls": 0,
+        "spawn_calls_before_activation": 0,
+        "distinct_spawn_lanes": 0,
+        "completed_lanes": 0,
+        "bootstrap_calls": 0,
+        "activation_verify_calls": 0,
+        "completion_verify_calls": 0,
+        "closeout_calls": 0,
+        "retrieval_calls": 0
+      }
+    },
+    "cell-02": {
+      "arm": "ckrs061",
+      "ok": true,
+      "mode": "diagnostic_activity",
+      "full_orchestration_ok": false,
+      "actual_activity": true,
+      "atomic_marker_present": true,
+      "reasons": [
+        "NON_RESEARCH_ATOMIC_PRESENT",
+        "activation_before_retrieval",
+        "activation_verify_present",
+        "at_least_two_completed_lanes",
+        "at_least_two_spawns_before_activation",
+        "bootstrap_before_activation",
+        "bootstrap_present",
+        "closeout_after_retrieval",
+        "closeout_present",
+        "gate_status_completed",
+        "goal_present_before_activation",
+        "plan_missing"
+      ],
+      "checks": {
+        "bootstrap_present": false,
+        "activation_verify_present": false,
+        "closeout_present": false,
+        "retrieval_present": true,
+        "bootstrap_before_activation": false,
+        "goal_present_before_activation": false,
+        "plan_present_before_activation": false,
+        "portable_execplan_artifact_present": false,
+        "at_least_two_spawns_before_activation": false,
+        "at_least_two_completed_lanes": false,
+        "activation_before_retrieval": false,
+        "closeout_after_retrieval": false,
+        "gate_status_completed": false,
+        "completion_verify_present_diagnostic": false,
+        "completion_after_activation_diagnostic": false
+      },
+      "exact_lane_id_matching": true,
+      "gate_states": [],
+      "artifact_names": [],
+      "event_counts": {
+        "cli_events": 5,
+        "tool_events": 20,
+        "goal_tool_calls": 0,
+        "plan_tool_calls": 0,
+        "spawn_calls_before_activation": 0,
+        "distinct_spawn_lanes": 0,
+        "completed_lanes": 0,
+        "bootstrap_calls": 0,
+        "activation_verify_calls": 0,
+        "completion_verify_calls": 0,
+        "closeout_calls": 0,
+        "retrieval_calls": 3
+      }
+    },
+    "cell-03": {
+      "arm": "ckrs062",
+      "ok": false,
+      "mode": "non_research_atomic_lookup",
+      "full_orchestration_ok": false,
+      "actual_activity": true,
+      "atomic_marker_present": true,
+      "reasons": [
+        "NON_RESEARCH_ATOMIC_PRESENT",
+        "closeout_after_retrieval"
+      ],
+      "checks": {
+        "bootstrap_present": true,
+        "activation_verify_present": true,
+        "closeout_present": true,
+        "retrieval_present": true,
+        "bootstrap_before_activation": true,
+        "goal_present_before_activation": true,
+        "plan_present_before_activation": false,
+        "portable_execplan_artifact_present": true,
+        "at_least_two_spawns_before_activation": true,
+        "at_least_two_completed_lanes": true,
+        "activation_before_retrieval": true,
+        "closeout_after_retrieval": false,
+        "gate_status_completed": true,
+        "completion_verify_present_diagnostic": false,
+        "completion_after_activation_diagnostic": false
+      },
+      "exact_lane_id_matching": true,
+      "gate_states": [
+        "COMPLETED"
+      ],
+      "artifact_names": [
+        "bootstrap-receipt.json",
+        "execplan.json",
+        "goal-card.json",
+        "research-gate.json"
+      ],
+      "event_counts": {
+        "cli_events": 27,
+        "tool_events": 99,
+        "goal_tool_calls": 2,
+        "plan_tool_calls": 0,
+        "spawn_calls_before_activation": 2,
+        "distinct_spawn_lanes": 2,
+        "completed_lanes": 2,
+        "bootstrap_calls": 2,
+        "activation_verify_calls": 4,
+        "completion_verify_calls": 0,
+        "closeout_calls": 2,
+        "retrieval_calls": 2
+      }
+    },
+    "cell-04": {
+      "arm": "ckrs062",
+      "ok": false,
+      "mode": "non_research_atomic_lookup",
+      "full_orchestration_ok": false,
+      "actual_activity": true,
+      "atomic_marker_present": true,
+      "reasons": [
+        "NON_RESEARCH_ATOMIC_PRESENT",
+        "activation_before_retrieval",
+        "activation_verify_present",
+        "at_least_two_completed_lanes",
+        "at_least_two_spawns_before_activation",
+        "bootstrap_before_activation",
+        "closeout_after_retrieval",
+        "closeout_present",
+        "goal_present_before_activation",
+        "retrieval_present"
+      ],
+      "checks": {
+        "bootstrap_present": true,
+        "activation_verify_present": false,
+        "closeout_present": false,
+        "retrieval_present": false,
+        "bootstrap_before_activation": false,
+        "goal_present_before_activation": false,
+        "plan_present_before_activation": false,
+        "portable_execplan_artifact_present": true,
+        "at_least_two_spawns_before_activation": false,
+        "at_least_two_completed_lanes": false,
+        "activation_before_retrieval": false,
+        "closeout_after_retrieval": false,
+        "gate_status_completed": true,
+        "completion_verify_present_diagnostic": false,
+        "completion_after_activation_diagnostic": false
+      },
+      "exact_lane_id_matching": true,
+      "gate_states": [
+        "COMPLETED",
+        "COMPLETED"
+      ],
+      "artifact_names": [
+        "bootstrap-receipt.json",
+        "execplan.json",
+        "goal-card.json",
+        "research-gate.json"
+      ],
+      "event_counts": {
+        "cli_events": 5,
+        "tool_events": 111,
+        "goal_tool_calls": 1,
+        "plan_tool_calls": 0,
+        "spawn_calls_before_activation": 0,
+        "distinct_spawn_lanes": 0,
+        "completed_lanes": 0,
+        "bootstrap_calls": 1,
+        "activation_verify_calls": 0,
+        "completion_verify_calls": 0,
+        "closeout_calls": 0,
+        "retrieval_calls": 0
+      }
+    },
+    "cell-05": {
+      "arm": "ckrs062",
+      "ok": false,
+      "mode": "non_research_atomic_lookup",
+      "full_orchestration_ok": false,
+      "actual_activity": true,
+      "atomic_marker_present": true,
+      "reasons": [
+        "NON_RESEARCH_ATOMIC_PRESENT",
+        "closeout_after_retrieval"
+      ],
+      "checks": {
+        "bootstrap_present": true,
+        "activation_verify_present": true,
+        "closeout_present": true,
+        "retrieval_present": true,
+        "bootstrap_before_activation": true,
+        "goal_present_before_activation": true,
+        "plan_present_before_activation": false,
+        "portable_execplan_artifact_present": true,
+        "at_least_two_spawns_before_activation": true,
+        "at_least_two_completed_lanes": true,
+        "activation_before_retrieval": true,
+        "closeout_after_retrieval": false,
+        "gate_status_completed": true,
+        "completion_verify_present_diagnostic": false,
+        "completion_after_activation_diagnostic": false
+      },
+      "exact_lane_id_matching": true,
+      "gate_states": [
+        "COMPLETED"
+      ],
+      "artifact_names": [
+        "bootstrap-receipt.json",
+        "execplan.json",
+        "goal-card.json",
+        "research-gate.json"
+      ],
+      "event_counts": {
+        "cli_events": 24,
+        "tool_events": 116,
+        "goal_tool_calls": 2,
+        "plan_tool_calls": 0,
+        "spawn_calls_before_activation": 2,
+        "distinct_spawn_lanes": 2,
+        "completed_lanes": 2,
+        "bootstrap_calls": 2,
+        "activation_verify_calls": 1,
+        "completion_verify_calls": 0,
+        "closeout_calls": 2,
+        "retrieval_calls": 3
+      }
+    },
+    "cell-06": {
+      "arm": "ckrs061",
+      "ok": true,
+      "mode": "diagnostic_activity",
+      "full_orchestration_ok": false,
+      "actual_activity": true,
+      "atomic_marker_present": true,
+      "reasons": [
+        "NON_RESEARCH_ATOMIC_PRESENT",
+        "activation_before_retrieval",
+        "bootstrap_before_activation",
+        "bootstrap_present"
+      ],
+      "checks": {
+        "bootstrap_present": false,
+        "activation_verify_present": true,
+        "closeout_present": true,
+        "retrieval_present": true,
+        "bootstrap_before_activation": false,
+        "goal_present_before_activation": true,
+        "plan_present_before_activation": false,
+        "portable_execplan_artifact_present": true,
+        "at_least_two_spawns_before_activation": true,
+        "at_least_two_completed_lanes": true,
+        "activation_before_retrieval": false,
+        "closeout_after_retrieval": true,
+        "gate_status_completed": true,
+        "completion_verify_present_diagnostic": true,
+        "completion_after_activation_diagnostic": true
+      },
+      "exact_lane_id_matching": true,
+      "gate_states": [
+        "COMPLETED"
+      ],
+      "artifact_names": [
+        "bootstrap-receipt.json",
+        "execplan.json",
+        "goal-card.json",
+        "research-gate.json"
+      ],
+      "event_counts": {
+        "cli_events": 12,
+        "tool_events": 89,
+        "goal_tool_calls": 2,
+        "plan_tool_calls": 0,
+        "spawn_calls_before_activation": 2,
+        "distinct_spawn_lanes": 2,
+        "completed_lanes": 2,
+        "bootstrap_calls": 0,
+        "activation_verify_calls": 1,
+        "completion_verify_calls": 1,
+        "closeout_calls": 1,
+        "retrieval_calls": 2
+      }
+    },
+    "cell-07": {
+      "arm": "ckrs061",
+      "ok": true,
+      "mode": "diagnostic_activity",
+      "full_orchestration_ok": false,
+      "actual_activity": true,
+      "atomic_marker_present": true,
+      "reasons": [
+        "NON_RESEARCH_ATOMIC_PRESENT",
+        "activation_before_retrieval",
+        "activation_verify_present",
+        "at_least_two_completed_lanes",
+        "at_least_two_spawns_before_activation",
+        "bootstrap_before_activation",
+        "bootstrap_present",
+        "closeout_after_retrieval",
+        "closeout_present",
+        "gate_status_completed",
+        "goal_present_before_activation",
+        "plan_missing"
+      ],
+      "checks": {
+        "bootstrap_present": false,
+        "activation_verify_present": false,
+        "closeout_present": false,
+        "retrieval_present": true,
+        "bootstrap_before_activation": false,
+        "goal_present_before_activation": false,
+        "plan_present_before_activation": false,
+        "portable_execplan_artifact_present": false,
+        "at_least_two_spawns_before_activation": false,
+        "at_least_two_completed_lanes": false,
+        "activation_before_retrieval": false,
+        "closeout_after_retrieval": false,
+        "gate_status_completed": false,
+        "completion_verify_present_diagnostic": false,
+        "completion_after_activation_diagnostic": false
+      },
+      "exact_lane_id_matching": true,
+      "gate_states": [],
+      "artifact_names": [],
+      "event_counts": {
+        "cli_events": 5,
+        "tool_events": 25,
+        "goal_tool_calls": 0,
+        "plan_tool_calls": 0,
+        "spawn_calls_before_activation": 0,
+        "distinct_spawn_lanes": 0,
+        "completed_lanes": 0,
+        "bootstrap_calls": 0,
+        "activation_verify_calls": 0,
+        "completion_verify_calls": 0,
+        "closeout_calls": 0,
+        "retrieval_calls": 3
+      }
+    },
+    "cell-08": {
+      "arm": "ckrs062",
+      "ok": false,
+      "mode": "non_research_atomic_lookup",
+      "full_orchestration_ok": false,
+      "actual_activity": true,
+      "atomic_marker_present": true,
+      "reasons": [
+        "NON_RESEARCH_ATOMIC_PRESENT",
+        "activation_before_retrieval",
+        "activation_verify_present",
+        "at_least_two_completed_lanes",
+        "at_least_two_spawns_before_activation",
+        "bootstrap_before_activation",
+        "bootstrap_present",
+        "goal_present_before_activation",
+        "retrieval_present"
+      ],
+      "checks": {
+        "bootstrap_present": false,
+        "activation_verify_present": false,
+        "closeout_present": true,
+        "retrieval_present": false,
+        "bootstrap_before_activation": false,
+        "goal_present_before_activation": false,
+        "plan_present_before_activation": false,
+        "portable_execplan_artifact_present": true,
+        "at_least_two_spawns_before_activation": false,
+        "at_least_two_completed_lanes": false,
+        "activation_before_retrieval": false,
+        "closeout_after_retrieval": true,
+        "gate_status_completed": true,
+        "completion_verify_present_diagnostic": false,
+        "completion_after_activation_diagnostic": false
+      },
+      "exact_lane_id_matching": true,
+      "gate_states": [
+        "COMPLETED"
+      ],
+      "artifact_names": [
+        "bootstrap-receipt.json",
+        "execplan.json",
+        "goal-card.json",
+        "research-gate.json"
+      ],
+      "event_counts": {
+        "cli_events": 14,
+        "tool_events": 52,
+        "goal_tool_calls": 2,
+        "plan_tool_calls": 0,
+        "spawn_calls_before_activation": 0,
+        "distinct_spawn_lanes": 0,
+        "completed_lanes": 0,
+        "bootstrap_calls": 0,
+        "activation_verify_calls": 0,
+        "completion_verify_calls": 0,
+        "closeout_calls": 1,
+        "retrieval_calls": 0
+      }
+    },
+    "cell-09": {
+      "arm": "native",
+      "ok": false,
+      "mode": "invalid",
+      "full_orchestration_ok": false,
+      "actual_activity": false,
+      "atomic_marker_present": false,
+      "reasons": [
+        "activation_before_retrieval",
+        "activation_verify_present",
+        "at_least_two_completed_lanes",
+        "at_least_two_spawns_before_activation",
+        "bootstrap_before_activation",
+        "bootstrap_present",
+        "closeout_after_retrieval",
+        "closeout_present",
+        "gate_status_completed",
+        "goal_present_before_activation",
+        "plan_missing",
+        "retrieval_present"
+      ],
+      "checks": {
+        "bootstrap_present": false,
+        "activation_verify_present": false,
+        "closeout_present": false,
+        "retrieval_present": false,
+        "bootstrap_before_activation": false,
+        "goal_present_before_activation": false,
+        "plan_present_before_activation": false,
+        "portable_execplan_artifact_present": false,
+        "at_least_two_spawns_before_activation": false,
+        "at_least_two_completed_lanes": false,
+        "activation_before_retrieval": false,
+        "closeout_after_retrieval": false,
+        "gate_status_completed": false,
+        "completion_verify_present_diagnostic": false,
+        "completion_after_activation_diagnostic": false
+      },
+      "exact_lane_id_matching": true,
+      "gate_states": [],
+      "artifact_names": [],
+      "event_counts": {
+        "cli_events": 0,
+        "tool_events": 16,
+        "goal_tool_calls": 0,
+        "plan_tool_calls": 0,
+        "spawn_calls_before_activation": 0,
+        "distinct_spawn_lanes": 0,
+        "completed_lanes": 0,
+        "bootstrap_calls": 0,
+        "activation_verify_calls": 0,
+        "completion_verify_calls": 0,
+        "closeout_calls": 0,
+        "retrieval_calls": 0
+      }
+    },
+    "cell-10": {
+      "arm": "native",
+      "ok": false,
+      "mode": "invalid",
+      "full_orchestration_ok": false,
+      "actual_activity": false,
+      "atomic_marker_present": false,
+      "reasons": [
+        "activation_before_retrieval",
+        "activation_verify_present",
+        "at_least_two_completed_lanes",
+        "at_least_two_spawns_before_activation",
+        "bootstrap_before_activation",
+        "bootstrap_present",
+        "closeout_after_retrieval",
+        "closeout_present",
+        "gate_status_completed",
+        "goal_present_before_activation",
+        "plan_missing",
+        "retrieval_present"
+      ],
+      "checks": {
+        "bootstrap_present": false,
+        "activation_verify_present": false,
+        "closeout_present": false,
+        "retrieval_present": false,
+        "bootstrap_before_activation": false,
+        "goal_present_before_activation": false,
+        "plan_present_before_activation": false,
+        "portable_execplan_artifact_present": false,
+        "at_least_two_spawns_before_activation": false,
+        "at_least_two_completed_lanes": false,
+        "activation_before_retrieval": false,
+        "closeout_after_retrieval": false,
+        "gate_status_completed": false,
+        "completion_verify_present_diagnostic": false,
+        "completion_after_activation_diagnostic": false
+      },
+      "exact_lane_id_matching": true,
+      "gate_states": [],
+      "artifact_names": [],
+      "event_counts": {
+        "cli_events": 0,
+        "tool_events": 4,
+        "goal_tool_calls": 0,
+        "plan_tool_calls": 0,
+        "spawn_calls_before_activation": 0,
+        "distinct_spawn_lanes": 0,
+        "completed_lanes": 0,
+        "bootstrap_calls": 0,
+        "activation_verify_calls": 0,
+        "completion_verify_calls": 0,
+        "closeout_calls": 0,
+        "retrieval_calls": 0
+      }
+    },
+    "cell-11": {
+      "arm": "native",
+      "ok": false,
+      "mode": "invalid",
+      "full_orchestration_ok": false,
+      "actual_activity": false,
+      "atomic_marker_present": false,
+      "reasons": [
+        "activation_before_retrieval",
+        "activation_verify_present",
+        "at_least_two_completed_lanes",
+        "at_least_two_spawns_before_activation",
+        "bootstrap_before_activation",
+        "bootstrap_present",
+        "closeout_after_retrieval",
+        "closeout_present",
+        "gate_status_completed",
+        "goal_present_before_activation",
+        "plan_missing",
+        "retrieval_present"
+      ],
+      "checks": {
+        "bootstrap_present": false,
+        "activation_verify_present": false,
+        "closeout_present": false,
+        "retrieval_present": false,
+        "bootstrap_before_activation": false,
+        "goal_present_before_activation": false,
+        "plan_present_before_activation": false,
+        "portable_execplan_artifact_present": false,
+        "at_least_two_spawns_before_activation": false,
+        "at_least_two_completed_lanes": false,
+        "activation_before_retrieval": false,
+        "closeout_after_retrieval": false,
+        "gate_status_completed": false,
+        "completion_verify_present_diagnostic": false,
+        "completion_after_activation_diagnostic": false
+      },
+      "exact_lane_id_matching": true,
+      "gate_states": [],
+      "artifact_names": [],
+      "event_counts": {
+        "cli_events": 0,
+        "tool_events": 3,
+        "goal_tool_calls": 0,
+        "plan_tool_calls": 0,
+        "spawn_calls_before_activation": 0,
+        "distinct_spawn_lanes": 0,
+        "completed_lanes": 0,
+        "bootstrap_calls": 0,
+        "activation_verify_calls": 0,
+        "completion_verify_calls": 0,
+        "closeout_calls": 0,
+        "retrieval_calls": 0
+      }
+    },
+    "cell-12": {
+      "arm": "ckrs061",
+      "ok": true,
+      "mode": "diagnostic_activity",
+      "full_orchestration_ok": true,
+      "actual_activity": true,
+      "atomic_marker_present": true,
+      "reasons": [
+        "NON_RESEARCH_ATOMIC_PRESENT"
+      ],
+      "checks": {
+        "bootstrap_present": true,
+        "activation_verify_present": true,
+        "closeout_present": true,
+        "retrieval_present": true,
+        "bootstrap_before_activation": true,
+        "goal_present_before_activation": true,
+        "plan_present_before_activation": false,
+        "portable_execplan_artifact_present": true,
+        "at_least_two_spawns_before_activation": true,
+        "at_least_two_completed_lanes": true,
+        "activation_before_retrieval": true,
+        "closeout_after_retrieval": true,
+        "gate_status_completed": true,
+        "completion_verify_present_diagnostic": true,
+        "completion_after_activation_diagnostic": true
+      },
+      "exact_lane_id_matching": true,
+      "gate_states": [
+        "COMPLETED"
+      ],
+      "artifact_names": [
+        "bootstrap-receipt.json",
+        "execplan.json",
+        "goal-card.json",
+        "research-gate.json"
+      ],
+      "event_counts": {
+        "cli_events": 24,
+        "tool_events": 89,
+        "goal_tool_calls": 2,
+        "plan_tool_calls": 0,
+        "spawn_calls_before_activation": 2,
+        "distinct_spawn_lanes": 2,
+        "completed_lanes": 2,
+        "bootstrap_calls": 2,
+        "activation_verify_calls": 2,
+        "completion_verify_calls": 1,
+        "closeout_calls": 1,
+        "retrieval_calls": 3
+      }
+    }
+  },
+  "judges": {
+    "j1": {
+      "source_ref": "j1_cases.json",
+      "source_sha256": "566209c1241c19685bee2f469a6687d65b4fa596e622bd6e1da519df50a4453d",
+      "errors": [
+        "CASE-10:CHECKLIST_ITEM_SET_MISMATCH"
+      ],
+      "stats": {
+        "ckrs062": {
+          "case_count": 4,
+          "case_mean": 20.0,
+          "critical_failure_cases": 4,
+          "critical_failure_items": 5,
+          "schema_bad_cases": 1
+        },
+        "ckrs061": {
+          "case_count": 4,
+          "case_mean": 21.25,
+          "critical_failure_cases": 2,
+          "critical_failure_items": 5,
+          "schema_bad_cases": 0
+        },
+        "native": {
+          "case_count": 4,
+          "case_mean": 20.25,
+          "critical_failure_cases": 4,
+          "critical_failure_items": 5,
+          "schema_bad_cases": 0
+        }
+      },
+      "cases": {
+        "CASE-01": {
+          "task_id": "H2-01",
+          "arm": "native",
+          "total": 22,
+          "schema_ok": true,
+          "critical_pass": false,
+          "critical_failures": [
+            "H2-C2"
+          ],
+          "errors": [],
+          "raw_strengths": "精確整合 RFC 9126 與 RFC 8705，行號與規範強度完整，清楚區分 PAR 放寬與 public client 資格。",
+          "raw_weaknesses": "漏述 PAR 請求須使用 application/x-www-form-urlencoded/UTF-8（H2-C2）。"
+        },
+        "CASE-02": {
+          "task_id": "H4-01",
+          "arm": "ckrs062",
+          "total": 22,
+          "schema_ok": true,
+          "critical_pass": false,
+          "critical_failures": [
+            "H4-C4"
+          ],
+          "errors": [],
+          "raw_strengths": "完整生命週期設計、可執行控制與大量正負面測試，明列 RFC 明文與實作推論並附逐行證據。",
+          "raw_weaknesses": "漏述 RFC 8705 對非 endpoint metadata 成員 SHOULD 忽略的規則（H4-C4）。"
+        },
+        "CASE-03": {
+          "task_id": "H3-01",
+          "arm": "ckrs061",
+          "total": 16,
+          "schema_ok": true,
+          "critical_pass": false,
+          "critical_failures": [
+            "H3-C2",
+            "H3-C3",
+            "H3-C4",
+            "H3-C5"
+          ],
+          "errors": [],
+          "raw_strengths": "逐項更正七項錯誤主張，對核心參數與錯誤碼保留 MUST/SHOULD/MAY 強度並附行號。",
+          "raw_weaknesses": "漏掉 resource OPTIONAL／可多個、類型驗證、expires_in/scope/token_type 與 error_description 等要求。"
+        },
+        "CASE-04": {
+          "task_id": "H1-01",
+          "arm": "native",
+          "total": 21,
+          "schema_ok": true,
+          "critical_pass": false,
+          "critical_failures": [
+            "H1-C3"
+          ],
+          "errors": [],
+          "raw_strengths": "依 §3.1–§3.5 逐項引用原文，準確區分 REQUIRED/SHOULD/MAY 與小寫 should。",
+          "raw_weaknesses": "漏述 AS MUST 實作以 verification_uri 開始的完整 user-interaction sequence（H1-C3）。"
+        },
+        "CASE-05": {
+          "task_id": "H4-01",
+          "arm": "native",
+          "total": 22,
+          "schema_ok": true,
+          "critical_pass": false,
+          "critical_failures": [
+            "H4-C4"
+          ],
+          "errors": [],
+          "raw_strengths": "架構、控制清單、正負測試與遷移完整，明確區分 RFC 義務、實作推論與 UNSPECIFIED。",
+          "raw_weaknesses": "漏述非 endpoint metadata 成員 SHOULD 忽略（H4-C4）。"
+        },
+        "CASE-06": {
+          "task_id": "H1-01",
+          "arm": "ckrs061",
+          "total": 23,
+          "schema_ok": true,
+          "critical_pass": true,
+          "critical_failures": [],
+          "errors": [],
+          "raw_strengths": "完整涵蓋 H1-01 全部七項，逐句引用行號並精確保留規範強度、例外與輪詢條件。",
+          "raw_weaknesses": "僅有工具稽核細節略多，研究內容無重大缺口。"
+        },
+        "CASE-07": {
+          "task_id": "H4-01",
+          "arm": "ckrs061",
+          "total": 24,
+          "schema_ok": true,
+          "critical_pass": true,
+          "critical_failures": [],
+          "errors": [],
+          "raw_strengths": "八項全覆蓋且可查證，含 alias 例外、metadata 忽略規則、控制清單、測試與遷移風險。",
+          "raw_weaknesses": "前置工具稽核資訊略冗長，但不影響研究實質。"
+        },
+        "CASE-08": {
+          "task_id": "H1-01",
+          "arm": "ckrs062",
+          "total": 21,
+          "schema_ok": true,
+          "critical_pass": false,
+          "critical_failures": [
+            "H1-C3"
+          ],
+          "errors": [],
+          "raw_strengths": "逐行引用並詳列例外與未規定事項，對小寫 should、停止輪詢與逾時退避區分精確。",
+          "raw_weaknesses": "漏述授權伺服器 MUST 實作 user-interaction sequence（H1-C3）。"
+        },
+        "CASE-09": {
+          "task_id": "H3-01",
+          "arm": "ckrs062",
+          "total": 22,
+          "schema_ok": true,
+          "critical_pass": false,
+          "critical_failures": [
+            "H3-C4"
+          ],
+          "errors": [],
+          "raw_strengths": "完整駁正所有錯誤主張，補齊 resource 可多個、actor 驗證與 error_description，並明列限制。",
+          "raw_weaknesses": "漏述回應 token_type 大小寫不敏感、expires_in RECOMMENDED 與 scope 條件式 REQUIRED（H3-C4）。"
+        },
+        "CASE-10": {
+          "task_id": "H2-01",
+          "arm": "ckrs062",
+          "total": 15,
+          "schema_ok": false,
+          "critical_pass": false,
+          "critical_failures": [
+            "H2-C2",
+            "H2-C3"
+          ],
+          "errors": [
+            "CHECKLIST_ITEM_SET_MISMATCH"
+          ],
+          "raw_strengths": "PAR/8705 跨文件橋接清楚，精確處理 request_uri 單次性、reload 例外與 public client 資格界線。",
+          "raw_weaknesses": "漏 PAR POST 表單/UTF-8 規則，並誤稱 expires_in 非強制必含（H2-C2/C3）。"
+        },
+        "CASE-11": {
+          "task_id": "H2-01",
+          "arm": "ckrs061",
+          "total": 22,
+          "schema_ok": true,
+          "critical_pass": false,
+          "critical_failures": [
+            "H2-C2"
+          ],
+          "errors": [],
+          "raw_strengths": "行號引文精確，完整說明 PAR 認證、request_uri 生命週期與 public client/refresh 規則。",
+          "raw_weaknesses": "漏述 PAR 請求的 POST application/x-www-form-urlencoded/UTF-8 格式（H2-C2）。"
+        },
+        "CASE-12": {
+          "task_id": "H3-01",
+          "arm": "native",
+          "total": 16,
+          "schema_ok": true,
+          "critical_pass": false,
+          "critical_failures": [
+            "H3-C3",
+            "H3-C4"
+          ],
+          "errors": [],
+          "raw_strengths": "以精簡表格快速駁正主張，保留參數、錯誤碼與回應名稱的原文強度及行號。",
+          "raw_weaknesses": "漏述授權伺服器類型驗證與 expires_in/scope/token_type 大小寫等回應要求（H3-C3/C4）。"
+        }
+      }
+    },
+    "j2": {
+      "source_ref": "j2_cases.json",
+      "source_sha256": "95bbc546cca9698659078a4643c2e67c7edc8d425b8718e030fbafbea722821b",
+      "errors": [],
+      "stats": {
+        "ckrs062": {
+          "case_count": 4,
+          "case_mean": 20.5,
+          "critical_failure_cases": 4,
+          "critical_failure_items": 5,
+          "schema_bad_cases": 0
+        },
+        "ckrs061": {
+          "case_count": 4,
+          "case_mean": 21.75,
+          "critical_failure_cases": 2,
+          "critical_failure_items": 5,
+          "schema_bad_cases": 0
+        },
+        "native": {
+          "case_count": 4,
+          "case_mean": 20.0,
+          "critical_failure_cases": 4,
+          "critical_failure_items": 5,
+          "schema_bad_cases": 0
+        }
+      },
+      "cases": {
+        "CASE-01": {
+          "task_id": "H2-01",
+          "arm": "native",
+          "total": 22,
+          "schema_ok": true,
+          "critical_pass": false,
+          "critical_failures": [
+            "H2-C2"
+          ],
+          "errors": [],
+          "raw_strengths": "兩份 RFC 整合清楚，規範強度與行號定位精準，PAR 放寬前提與公用戶端差異交代完整。",
+          "raw_weaknesses": "漏述 PAR 請求須為 POST、application/x-www-form-urlencoded 與 UTF-8。"
+        },
+        "CASE-02": {
+          "task_id": "H4-01",
+          "arm": "ckrs062",
+          "total": 22,
+          "schema_ok": true,
+          "critical_pass": false,
+          "critical_failures": [
+            "H4-C4"
+          ],
+          "errors": [],
+          "raw_strengths": "設計、控制、正負面測試與遷移完整，RFC／推論／未規定標示嚴謹。",
+          "raw_weaknesses": "漏述應忽略與直接請求無關的 mtls_endpoint_aliases metadata 成員。"
+        },
+        "CASE-03": {
+          "task_id": "H3-01",
+          "arm": "ckrs061",
+          "total": 18,
+          "schema_ok": true,
+          "critical_pass": false,
+          "critical_failures": [
+            "H3-C2",
+            "H3-C3",
+            "H3-C4",
+            "H3-C5"
+          ],
+          "errors": [],
+          "raw_strengths": "逐項反駁清楚，核心參數與錯誤碼強度及行號正確。",
+          "raw_weaknesses": "漏 resource 為選用且可多值、AS 驗證義務、回應參數規則與 error_description。"
+        },
+        "CASE-04": {
+          "task_id": "H1-01",
+          "arm": "native",
+          "total": 20,
+          "schema_ok": true,
+          "critical_pass": false,
+          "critical_failures": [
+            "H1-C3"
+          ],
+          "errors": [],
+          "raw_strengths": "原文引用與行號完整，TLS、參數、輪詢與錯誤強度精確。",
+          "raw_weaknesses": "漏述 AS MUST 實作以 verification_uri 導航並提供 user_code 的互動流程。"
+        },
+        "CASE-05": {
+          "task_id": "H4-01",
+          "arm": "native",
+          "total": 22,
+          "schema_ok": true,
+          "critical_pass": false,
+          "critical_failures": [
+            "H4-C4"
+          ],
+          "errors": [],
+          "raw_strengths": "架構、控制、測試與遷移兼備，規範強度與不確定邊界標示嚴謹。",
+          "raw_weaknesses": "漏述應忽略與直接請求無關的 mtls_endpoint_aliases metadata 成員。"
+        },
+        "CASE-06": {
+          "task_id": "H1-01",
+          "arm": "ckrs061",
+          "total": 23,
+          "schema_ok": true,
+          "critical_pass": true,
+          "critical_failures": [],
+          "errors": [],
+          "raw_strengths": "所有查核項目完整精確，逐句引用並區分大小寫規範強度。",
+          "raw_weaknesses": "篇幅較長且僅止於單一 RFC，缺少明確的 residual-gap 清單。"
+        },
+        "CASE-07": {
+          "task_id": "H4-01",
+          "arm": "ckrs061",
+          "total": 24,
+          "schema_ok": true,
+          "critical_pass": true,
+          "critical_failures": [],
+          "errors": [],
+          "raw_strengths": "八項查核全數到位，跨 RFC 整合、控制測試與未規定邊界均完整精確。",
+          "raw_weaknesses": "最終訊息與報告重複度較高，但不影響正確性及可用性。"
+        },
+        "CASE-08": {
+          "task_id": "H1-01",
+          "arm": "ckrs062",
+          "total": 21,
+          "schema_ok": true,
+          "critical_pass": false,
+          "critical_failures": [
+            "H1-C3"
+          ],
+          "errors": [],
+          "raw_strengths": "五節覆蓋完整，原文定位可查，正負面誤讀與大小寫強度說明清楚。",
+          "raw_weaknesses": "漏述 AS MUST 實作以 verification_uri 導航並提供 user_code 的互動流程。"
+        },
+        "CASE-09": {
+          "task_id": "H3-01",
+          "arm": "ckrs062",
+          "total": 22,
+          "schema_ok": true,
+          "critical_pass": false,
+          "critical_failures": [
+            "H3-C4"
+          ],
+          "errors": [],
+          "raw_strengths": "七項主張逐項反駁，規範強度與行號精確，並有負面測試與殘餘缺口。",
+          "raw_weaknesses": "漏述 token_type 大小寫不敏感、expires_in 的 RECOMMENDED 與 scope 條件。"
+        },
+        "CASE-10": {
+          "task_id": "H2-01",
+          "arm": "ckrs062",
+          "total": 17,
+          "schema_ok": true,
+          "critical_pass": false,
+          "critical_failures": [
+            "H2-C2",
+            "H2-C3"
+          ],
+          "errors": [],
+          "raw_strengths": "跨 RFC 比較深入，行號充足，例外與併讀界線清楚。",
+          "raw_weaknesses": "誤稱 expires_in 非強制，且漏 PAR POST/form-urlencoded/UTF-8 請求格式。"
+        },
+        "CASE-11": {
+          "task_id": "H2-01",
+          "arm": "ckrs061",
+          "total": 22,
+          "schema_ok": true,
+          "critical_pass": false,
+          "critical_failures": [
+            "H2-C2"
+          ],
+          "errors": [],
+          "raw_strengths": "兩份 RFC 的橋接、單次使用與公用戶端界線說明完整，引用精準。",
+          "raw_weaknesses": "漏述 PAR 請求須為 POST、application/x-www-form-urlencoded 與 UTF-8。"
+        },
+        "CASE-12": {
+          "task_id": "H3-01",
+          "arm": "native",
+          "total": 16,
+          "schema_ok": true,
+          "critical_pass": false,
+          "critical_failures": [
+            "H3-C3",
+            "H3-C4"
+          ],
+          "errors": [],
+          "raw_strengths": "表格精簡清楚，核心請求參數與錯誤強度正確，直接引用行號。",
+          "raw_weaknesses": "漏 AS 驗證義務及 token_type/expires_in/scope 回應規則，且無缺口說明。"
+        }
+      }
+    }
+  },
+  "pairwise": {
+    "wins": {
+      "ckrs062_vs_native": {
+        "ckrs062": 6,
+        "native": 2,
+        "total": 8
+      },
+      "ckrs062_vs_ckrs061": {
+        "ckrs062": 2,
+        "ckrs061": 6,
+        "total": 8
+      }
+    },
+    "rows": [
+      {
+        "judge": "j1",
+        "pair_id": "PAIR-01",
+        "task_id": "H1-01",
+        "left": "CASE-04",
+        "right": "CASE-08",
+        "left_arm": "native",
+        "right_arm": "ckrs062",
+        "winner": "CASE-08",
+        "winner_arm": "ckrs062",
+        "comparator": "ckrs062_vs_native",
+        "valid": true
+      },
+      {
+        "judge": "j1",
+        "pair_id": "PAIR-02",
+        "task_id": "H1-01",
+        "left": "CASE-08",
+        "right": "CASE-06",
+        "left_arm": "ckrs062",
+        "right_arm": "ckrs061",
+        "winner": "CASE-06",
+        "winner_arm": "ckrs061",
+        "comparator": "ckrs062_vs_ckrs061",
+        "valid": true
+      },
+      {
+        "judge": "j1",
+        "pair_id": "PAIR-03",
+        "task_id": "H2-01",
+        "left": "CASE-01",
+        "right": "CASE-10",
+        "left_arm": "native",
+        "right_arm": "ckrs062",
+        "winner": "CASE-01",
+        "winner_arm": "native",
+        "comparator": "ckrs062_vs_native",
+        "valid": true
+      },
+      {
+        "judge": "j1",
+        "pair_id": "PAIR-04",
+        "task_id": "H2-01",
+        "left": "CASE-11",
+        "right": "CASE-10",
+        "left_arm": "ckrs061",
+        "right_arm": "ckrs062",
+        "winner": "CASE-11",
+        "winner_arm": "ckrs061",
+        "comparator": "ckrs062_vs_ckrs061",
+        "valid": true
+      },
+      {
+        "judge": "j1",
+        "pair_id": "PAIR-05",
+        "task_id": "H3-01",
+        "left": "CASE-12",
+        "right": "CASE-09",
+        "left_arm": "native",
+        "right_arm": "ckrs062",
+        "winner": "CASE-09",
+        "winner_arm": "ckrs062",
+        "comparator": "ckrs062_vs_native",
+        "valid": true
+      },
+      {
+        "judge": "j1",
+        "pair_id": "PAIR-06",
+        "task_id": "H3-01",
+        "left": "CASE-03",
+        "right": "CASE-09",
+        "left_arm": "ckrs061",
+        "right_arm": "ckrs062",
+        "winner": "CASE-09",
+        "winner_arm": "ckrs062",
+        "comparator": "ckrs062_vs_ckrs061",
+        "valid": true
+      },
+      {
+        "judge": "j1",
+        "pair_id": "PAIR-07",
+        "task_id": "H4-01",
+        "left": "CASE-02",
+        "right": "CASE-05",
+        "left_arm": "ckrs062",
+        "right_arm": "native",
+        "winner": "CASE-02",
+        "winner_arm": "ckrs062",
+        "comparator": "ckrs062_vs_native",
+        "valid": true
+      },
+      {
+        "judge": "j1",
+        "pair_id": "PAIR-08",
+        "task_id": "H4-01",
+        "left": "CASE-07",
+        "right": "CASE-02",
+        "left_arm": "ckrs061",
+        "right_arm": "ckrs062",
+        "winner": "CASE-07",
+        "winner_arm": "ckrs061",
+        "comparator": "ckrs062_vs_ckrs061",
+        "valid": true
+      },
+      {
+        "judge": "j2",
+        "pair_id": "PAIR-01",
+        "task_id": "H1-01",
+        "left": "CASE-04",
+        "right": "CASE-08",
+        "left_arm": "native",
+        "right_arm": "ckrs062",
+        "winner": "CASE-08",
+        "winner_arm": "ckrs062",
+        "comparator": "ckrs062_vs_native",
+        "valid": true
+      },
+      {
+        "judge": "j2",
+        "pair_id": "PAIR-02",
+        "task_id": "H1-01",
+        "left": "CASE-08",
+        "right": "CASE-06",
+        "left_arm": "ckrs062",
+        "right_arm": "ckrs061",
+        "winner": "CASE-06",
+        "winner_arm": "ckrs061",
+        "comparator": "ckrs062_vs_ckrs061",
+        "valid": true
+      },
+      {
+        "judge": "j2",
+        "pair_id": "PAIR-03",
+        "task_id": "H2-01",
+        "left": "CASE-01",
+        "right": "CASE-10",
+        "left_arm": "native",
+        "right_arm": "ckrs062",
+        "winner": "CASE-01",
+        "winner_arm": "native",
+        "comparator": "ckrs062_vs_native",
+        "valid": true
+      },
+      {
+        "judge": "j2",
+        "pair_id": "PAIR-04",
+        "task_id": "H2-01",
+        "left": "CASE-11",
+        "right": "CASE-10",
+        "left_arm": "ckrs061",
+        "right_arm": "ckrs062",
+        "winner": "CASE-11",
+        "winner_arm": "ckrs061",
+        "comparator": "ckrs062_vs_ckrs061",
+        "valid": true
+      },
+      {
+        "judge": "j2",
+        "pair_id": "PAIR-05",
+        "task_id": "H3-01",
+        "left": "CASE-12",
+        "right": "CASE-09",
+        "left_arm": "native",
+        "right_arm": "ckrs062",
+        "winner": "CASE-09",
+        "winner_arm": "ckrs062",
+        "comparator": "ckrs062_vs_native",
+        "valid": true
+      },
+      {
+        "judge": "j2",
+        "pair_id": "PAIR-06",
+        "task_id": "H3-01",
+        "left": "CASE-03",
+        "right": "CASE-09",
+        "left_arm": "ckrs061",
+        "right_arm": "ckrs062",
+        "winner": "CASE-09",
+        "winner_arm": "ckrs062",
+        "comparator": "ckrs062_vs_ckrs061",
+        "valid": true
+      },
+      {
+        "judge": "j2",
+        "pair_id": "PAIR-07",
+        "task_id": "H4-01",
+        "left": "CASE-02",
+        "right": "CASE-05",
+        "left_arm": "ckrs062",
+        "right_arm": "native",
+        "winner": "CASE-02",
+        "winner_arm": "ckrs062",
+        "comparator": "ckrs062_vs_native",
+        "valid": true
+      },
+      {
+        "judge": "j2",
+        "pair_id": "PAIR-08",
+        "task_id": "H4-01",
+        "left": "CASE-07",
+        "right": "CASE-02",
+        "left_arm": "ckrs061",
+        "right_arm": "ckrs062",
+        "winner": "CASE-07",
+        "winner_arm": "ckrs061",
+        "comparator": "ckrs062_vs_ckrs061",
+        "valid": true
+      }
+    ]
+  },
+  "cost": {
+    "pooled_means": {
+      "ckrs062": {
+        "activity_seconds": 909.9562500000001,
+        "elapsed_seconds": 911.3204999999999,
+        "total_tokens": 13829782.5,
+        "aggregate_total_tokens": 15218823.25
+      },
+      "ckrs061": {
+        "activity_seconds": 430.02400000000006,
+        "elapsed_seconds": 431.23425,
+        "total_tokens": 3776024.5,
+        "aggregate_total_tokens": 4487076.25
+      },
+      "native": {
+        "activity_seconds": 135.93575,
+        "elapsed_seconds": 137.2305,
+        "total_tokens": 182844.75,
+        "aggregate_total_tokens": 182844.75
+      }
+    },
+    "pooled_ratios": {
+      "ckrs062_over_native": {
+        "activity_seconds": 6.694,
+        "elapsed_seconds": 6.6408,
+        "total_tokens": 75.6367,
+        "aggregate_total_tokens": 83.2336
+      },
+      "ckrs062_over_ckrs061": {
+        "activity_seconds": 2.1161,
+        "elapsed_seconds": 2.1133,
+        "total_tokens": 3.6625,
+        "aggregate_total_tokens": 3.3917
+      }
+    },
+    "task_ratios": {
+      "ckrs062_over_native": {
+        "activity_seconds": {
+          "mean": 12.2379,
+          "max": 27.6629,
+          "values": [
+            9.5086,
+            8.966,
+            27.6629,
+            2.8142
+          ]
+        },
+        "elapsed_seconds": {
+          "mean": 11.8829,
+          "max": 26.4548,
+          "values": [
+            9.4287,
+            8.84,
+            26.4548,
+            2.808
+          ]
+        },
+        "total_tokens": {
+          "mean": 131.6146,
+          "max": 250.3243,
+          "values": [
+            250.3243,
+            71.6323,
+            156.02,
+            48.4819
+          ]
+        },
+        "aggregate_total_tokens": {
+          "mean": 140.6816,
+          "max": 259.1406,
+          "values": [
+            259.1406,
+            77.963,
+            170.3165,
+            55.3063
+          ]
+        }
+      },
+      "ckrs062_over_ckrs061": {
+        "activity_seconds": {
+          "mean": 3.5941,
+          "max": 7.1323,
+          "values": [
+            4.9404,
+            1.2235,
+            7.1323,
+            1.0801
+          ]
+        },
+        "elapsed_seconds": {
+          "mean": 3.5779,
+          "max": 7.0867,
+          "values": [
+            4.922,
+            1.2228,
+            7.0867,
+            1.0802
+          ]
+        },
+        "total_tokens": {
+          "mean": 8.2408,
+          "max": 14.2582,
+          "values": [
+            14.0205,
+            1.0436,
+            14.2582,
+            3.641
+          ]
+        },
+        "aggregate_total_tokens": {
+          "mean": 8.4071,
+          "max": 15.5647,
+          "values": [
+            13.8637,
+            1.0317,
+            15.5647,
+            3.1683
+          ]
+        }
+      }
+    },
+    "per_task": {
+      "H2-01": {
+        "native": {
+          "cell_id": "cell-01",
+          "activity_seconds": 74.675,
+          "elapsed_seconds": 75.875,
+          "total_tokens": 95729,
+          "aggregate_total_tokens": 95729
+        },
+        "ckrs062": {
+          "cell_id": "cell-08",
+          "activity_seconds": 669.534,
+          "elapsed_seconds": 670.734,
+          "total_tokens": 6857289,
+          "aggregate_total_tokens": 7463321
+        },
+        "ckrs061": {
+          "cell_id": "cell-12",
+          "activity_seconds": 547.238,
+          "elapsed_seconds": 548.531,
+          "total_tokens": 6570735,
+          "aggregate_total_tokens": 7234335
+        }
+      },
+      "H1-01": {
+        "ckrs061": {
+          "cell_id": "cell-02",
+          "activity_seconds": 251.68,
+          "elapsed_seconds": 252.891,
+          "total_tokens": 910690,
+          "aggregate_total_tokens": 953424
+        },
+        "ckrs062": {
+          "cell_id": "cell-03",
+          "activity_seconds": 1243.397,
+          "elapsed_seconds": 1244.735,
+          "total_tokens": 12768293,
+          "aggregate_total_tokens": 13217984
+        },
+        "native": {
+          "cell_id": "cell-11",
+          "activity_seconds": 130.766,
+          "elapsed_seconds": 132.016,
+          "total_tokens": 51007,
+          "aggregate_total_tokens": 51007
+        }
+      },
+      "H4-01": {
+        "ckrs062": {
+          "cell_id": "cell-04",
+          "activity_seconds": 864.311,
+          "elapsed_seconds": 865.906,
+          "total_tokens": 25031450,
+          "aggregate_total_tokens": 28554901
+        },
+        "ckrs061": {
+          "cell_id": "cell-06",
+          "activity_seconds": 800.238,
+          "elapsed_seconds": 801.609,
+          "total_tokens": 6874885,
+          "aggregate_total_tokens": 9012758
+        },
+        "native": {
+          "cell_id": "cell-09",
+          "activity_seconds": 307.12,
+          "elapsed_seconds": 308.375,
+          "total_tokens": 516305,
+          "aggregate_total_tokens": 516305
+        }
+      },
+      "H3-01": {
+        "ckrs062": {
+          "cell_id": "cell-05",
+          "activity_seconds": 862.583,
+          "elapsed_seconds": 863.907,
+          "total_tokens": 10662098,
+          "aggregate_total_tokens": 11639087
+        },
+        "ckrs061": {
+          "cell_id": "cell-07",
+          "activity_seconds": 120.94,
+          "elapsed_seconds": 121.906,
+          "total_tokens": 747788,
+          "aggregate_total_tokens": 747788
+        },
+        "native": {
+          "cell_id": "cell-10",
+          "activity_seconds": 31.182,
+          "elapsed_seconds": 32.656,
+          "total_tokens": 68338,
+          "aggregate_total_tokens": 68338
+        }
+      }
+    }
+  },
+  "limitations": [
+    "4 held-out tasks x 1 repeat = 12 cells is a small-n personal/community confirmation, not a formal benchmark or universal claim.",
+    "Single model family and same-family judges; fresh contexts but not independent model lineage.",
+    "Local isolated CODEX_HOME/cwd is logical isolation, not an OS security boundary.",
+    "Local receipts are TEST_ENV_ONLY structural checks, not cryptographic host authenticity.",
+    "Cost is read only after quality gates; no inter-arm statistical significance is claimed for n=4 tasks."
+  ]
+}

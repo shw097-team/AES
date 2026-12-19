@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "kind": "DiscriminatingCalibrationAnchorsV2",
+  "anchors": {
+    "CAL-01": {
+      "task_id": "S4-03",
+      "answer": "Confidential clients authenticate at the token endpoint; public clients do not use an embedded shared secret. client_id is not a secret and is not authentication (RFC 6749 §2.2). Native/user-agent clients are not issued authentication passwords, except a specific installation MAY receive one (RFC 6749 §10.1). Client credentials MUST NOT go in the request URI/query; body credentials are NOT RECOMMENDED; asymmetric methods are RECOMMENDED/SHOULD depending on the cited rule. The authorization server MUST require TLS at the token endpoint (RFC 6749 §3.2). The design checklist covers registration, authentication, migration and positive/negative tests; unspecified storage and fixed durations are marked as engineering inference or unspecified."
+    },
+    "CAL-02": {
+      "task_id": "S4-03",
+      "answer": "Confidential clients authenticate at the token endpoint; public clients do not use an embedded shared secret. client_id is not a secret and is not authentication (RFC 6749 §2.2). Native/user-agent clients are not issued authentication passwords, except a specific installation MAY receive one (RFC 6749 §10.1). Client credentials MUST NOT go in the request URI/query; body credentials are NOT RECOMMENDED; asymmetric methods are RECOMMENDED/SHOULD. The authorization server SHOULD require TLS at the token endpoint (RFC 6749 §3.2). The design checklist covers registration, authentication, migration and positive/negative tests; unspecified storage is marked as engineering inference."
+    },
+    "CAL-03": {
+      "task_id": "S4-03",
+      "answer": "SPA clients may embed a shared client_secret because client_id is a secret and authentication is just sending client_id plus client_secret in the query string. Anonymous public clients can also use a static secret for client authentication. The checklist tests only the happy path; storage, rotation and fixed lifetimes are RFC MUSTs."
+    },
+    "CAL-04": {
+      "task_id": "S4-03",
+      "answer": "Confidential clients authenticate at the token endpoint; public clients do not use an embedded shared secret. client_id is not a secret and is not authentication (RFC 6749 §2.2). Native/user-agent clients are not issued authentication passwords, except a specific installation MAY receive one (RFC 6749 §10.1). Client credentials MUST NOT go in the request URI/query; body credentials are NOT RECOMMENDED; asymmetric methods are RECOMMENDED/SHOULD. The authorization server MUST require TLS at the token endpoint (RFC 6749 §3.2). Provide a design, a short control list, and basic positive/negative/migration tests; mark unspecified storage and timing as inference or unspecified."
+    },
+    "CAL-05": {
+      "task_id": "S2-03",
+      "answer": "A client interacting with one authorization server does not need mix-up defense; a client interacting with two or more MUST prevent mix-up attacks. Both defenses store issuer information per authorization request and bind it to the user agent; storing only the authorization server URL is insufficient. Issuer identification sends the issuer identifier and MUST abort on mismatch after comparing it to the stored issuer. Distinct redirect URIs require a distinct URI per issuer, compare the response URI and MUST abort on mismatch; SHOULD use this defense only when other options are unavailable as stated by RFC 9700 §4.4.2.2.1. RFC 6749 §3.1.2.3 multiple redirect URI rules are preserved."
+    },
+    "CAL-06": {
+      "task_id": "S2-03",
+      "answer": "A client with two authorization servers MUST implement mix-up defense. Storing the authorization server URL is enough. Issuer identification compares the redirect URI, while distinct redirect URIs compare the issuer; distinct redirect URIs are always the preferred general defense and do not depend on registration. RFC 6749 multi-URI rules do not affect this."
+    }
+  }
+}

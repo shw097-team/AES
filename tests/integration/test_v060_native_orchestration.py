@@ -423,19 +423,24 @@ def test_v06_search_batch_writes_ledgers_dedupes_and_reports_no_match(tmp_path):
     assert body["ok"] is True
     assert body["kind"] == "SearchBatchReceipt"
     assert body["query_count"] == 3
-    assert body["hit_queries"] == 2
+    assert body["submitted_query_count"] == 3
+    assert body["executed_query_count"] == 2
+    assert body["duplicate_queries_collapsed"] == 1
+    assert body["hit_queries"] == 1
     assert body["no_match_queries"] == 1
     assert body["deduped_locator_count"] == 1
     assert body["dedupe_source_truncated"] is False
-    assert len(body["queries"]) == 3
+    assert len(body["queries"]) == 2
     assert (out / "q01" / "query-ledger.json").is_file()
     assert (out / "q02" / "query-ledger.json").is_file()
-    assert (out / "q03" / "query-ledger.json").is_file()
+    assert not (out / "q03" / "query-ledger.json").exists()
     assert (out / "batch-ledger.json").is_file()
     assert not (out / "q01" / "findings-full.json").exists()
     batch = json.loads((out / "batch-ledger.json").read_text(encoding="utf-8"))
     assert batch["kind"] == "SearchBatchLedger"
-    assert batch["hit_queries"] == 2 and batch["no_match_queries"] == 1
+    assert batch["query_count"] == 3 and batch["executed_query_count"] == 2
+    assert batch["duplicate_queries_collapsed"] == 1
+    assert batch["hit_queries"] == 1 and batch["no_match_queries"] == 1
     assert batch["deduped_locator_count"] == 1
     assert "queries" in batch and len(json.dumps(body)) < 8000
 
@@ -627,5 +632,5 @@ def test_v06_skill_config_and_quality_reference_present():
         assert marker in text, marker
 
     version = cli("version")[1]
-    assert version["version"] == "0.6.1"
-    assert version["release_class"] == "formal_release"
+    assert version["version"] == "0.6.2"
+    assert version["release_class"] == "candidate_release"

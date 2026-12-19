@@ -1,5 +1,13 @@
 # RESUME — CKRS v0.6.1 Released & Closed (2026-12-19)
 
+> **Current candidate branch:** CKRS **v0.6.2** (`candidate_release`), thin
+> orchestration/micro-refactor on
+> `feat/ckrs-v0.6.2-thin-microrefactor-2026.12.19` (not merged to `main`).
+> Formal primary on `main` remains v0.6.1, rollback LKG v0.5.0. No v0.6.2
+> tag/zip/GitHub Release exists. Read
+> `V0.6.2-THIN-MICROREFACTOR.md`, `research/v0.6.2-thin-microrefactor-2026.12.19/`
+> and `research/v0.6.2-discriminating-eval-2026.12.19/`.
+
 ## Current resume point
 
 - Product: CKRS Codex plugin **v0.6.1**, formally released / primary / closed

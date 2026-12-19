@@ -1,5 +1,13 @@
 # CKRS — Composable Knowledge & Research Stack
 
+> **Current candidate checkout: v0.6.2 (thin orchestration / micro-refactor)**
+> on feature branch `feat/ckrs-v0.6.2-thin-microrefactor-2026.12.19`; it is
+> **not merged to `main`**. It is `candidate_release`, not a formal release:
+> no v0.6.2 tag, ZIP or GitHub Release exists. `main` and the formal primary
+> release remain **v0.6.1** below; rollback LKG remains **v0.5.0**. Candidate
+> scope and evidence: `V0.6.2-THIN-MICROREFACTOR.md`,
+> `research/v0.6.2-thin-microrefactor-2026.12.19/`.
+
 **Released `main`: v0.6.1 · Formal primary release · Owner-authorized 2026-12-19**  
 **Release tag: `v0.6.1` · Rollback LKG: `v0.5.0` · Canonical branch: `main`**  
 **Public repo:** https://github.com/shw097-team/CKRS · **License:** Pending (`LICENSE-PENDING.md`, `NOTICE.md`)
@@ -49,8 +57,11 @@ codex plugin list --marketplace ckrs-local --json
 python -B plugin-dist/ckrs/scripts/ckrs.py version
 ```
 
-`version` reports `0.6.1`, `release_class: formal_release`,
-`foundation_level: PRIMARY_RELEASED_NATIVE_ORCHESTRATION_GATES`,
+At the formal release tag `v0.6.1`, `version` reports `0.6.1`,
+`release_class: formal_release`,
+`foundation_level: PRIMARY_RELEASED_NATIVE_ORCHESTRATION_GATES`. The current
+v0.6.2 candidate checkout reports `0.6.2`, `release_class: candidate_release`,
+`foundation_level: CANDIDATE_THIN_ORCHESTRATION_MICROREFACTOR`; both report
 `runtime_dependency_on_pa_ases: false`.
 
 ## What v0.6.1 delivers
@@ -113,6 +124,17 @@ convert earlier evidence into proof of superiority.
   ran on 2/4 cells; pooled ratios were wall 3.73×, main tokens 24.02×,
   aggregate tokens 28.06× Native. This fills the executed-test-evidence gap
   but proves no quality win.
+- **v0.6.2 held-out three-arm confirmation — `INVALID`.** 4 new RFC tasks ×
+  3 arms × 1 repeat = 12 cells; 12/12 valid after one logged same-input
+  infrastructure retry of `cell-07`. Frozen aggregator verdict is `INVALID`:
+  both judges failed calibration (`CAL-PAIR-01` preference mismatch; j1 also
+  zero score on `CAL-02:normative_precision`), j1 `CASE-10` failed
+  `CHECKLIST_ITEM_SET_MISMATCH`, the ceiling gate saturated on `ckrs061`, and
+  the activation analyzer flagged `NON_RESEARCH_ATOMIC` text on `ckrs062`
+  cells. Descriptive diagnostic ratios for `ckrs062` vs Native were activity
+  6.694×, elapsed 6.641×, main tokens 75.637×, aggregate tokens 83.234×. No
+  quality, superiority or 2–4× cost claim is made. Evidence:
+  `research/v0.6.2-promotion-readiness-2026.12.19/heldout/`.
 - **No held-out formal Native A/B was run for v0.6.1.** No global quality,
   speed or 2–4× cost superiority claim is made. Unsigned local receipts
   validate structure/run binding only (`host_authenticity_verified=false`);
@@ -136,6 +158,16 @@ python -B -m pytest -q -p no:cacheprovider `
 Expected release verification: **124 passed**. Protocol helper tests:
 `python -B -m pytest -q -p no:cacheprovider research/v0.6.1-orchestration-gates-2026.12.19/protocol/tests`
 → **6 passed**.
+
+v0.6.2 candidate verification (feature branch, final post-R10 independent
+review `ACCEPT`, no open P0/P1): **141 product tests passed in 337.26 s**;
+`research/v0.6.2-discriminating-eval-2026.12.19/protocol/tests` → **6 passed
+in 0.23 s**; candidate tree
+`8e4ea1df31bcf0635aae915fad092413eb5f810f6dcc1fde44e390e460365394`.
+Promotion-readiness evidence (including final fresh reviews, preregistered
+held-out protocol/preflight results and release rehearsal) lives under
+`research/v0.6.2-promotion-readiness-2026.12.19/`; earlier v0.6.2 candidate
+history remains under `research/v0.6.2-thin-microrefactor-2026.12.19/`.
 
 ## Additive Muse (web-muse) profile
 

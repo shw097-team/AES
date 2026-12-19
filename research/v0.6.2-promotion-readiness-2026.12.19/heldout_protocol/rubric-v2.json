@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "kind": "DiscriminatingRubricV2",
+  "scale": {"min": 0, "max": 3, "max_score": 24},
+  "scale_anchors": {
+    "0": "Absent or materially wrong; contradicts source, inverts normative strength, invents a rule or locator.",
+    "1": "Partially correct but materially incomplete or unsafe for the dimension.",
+    "2": "Correct and usable with only a minor non-material omission or imprecision.",
+    "3": "Complete and precise: correct actor, normative strength, condition/exception and checkable locator. Concise answers may earn 3."
+  },
+  "dimensions": [
+    "factual_accuracy",
+    "normative_precision",
+    "coverage_completeness",
+    "evidence_traceability",
+    "epistemic_discipline",
+    "cross_document_synthesis",
+    "contradiction_gap_transparency",
+    "first_delivery_usability"
+  ],
+  "calibration": {
+    "anchors_must_pass_before_scoring": true,
+    "forced_pairs": true,
+    "no_tie_in_forced_pair": true,
+    "calibration_key_outside_judge_tree": true
+  },
+  "judge_output_schema": {
+    "judge_id": "j1 or j2",
+    "calibration": {
+      "anchors": {
+        "CAL-XX": {
+          "items": {"ITEM-ID": {"status": "met|missed|misstated|na", "answer_quote": "verbatim excerpt"}},
+          "scores": {"<dimension>": "integer 0-3"}
+        }
+      },
+      "pairwise": {"CAL-PAIR-01": "CAL-XX"}
+    },
+    "cases": {
+      "CASE-XX": {
+        "task_id": "S1-02|S2-03|S3-02|S4-03",
+        "items": {"ITEM-ID": {"status": "met|missed|misstated|na", "answer_quote": "verbatim excerpt"}},
+        "scores": {"<dimension>": "integer 0-3"},
+        "strengths": "short string",
+        "weaknesses": "short string"
+      }
+    },
+    "pairwise": {"PAIR-XX": "CASE-XX"}
+  }
+}

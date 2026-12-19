@@ -1,5 +1,12 @@
 # HANDOFF — CKRS v0.6.1 Released & Closed (2026-12-19)
 
+> **v0.6.2 candidate added (not formally released):** thin-orchestration/
+> micro-refactor candidate on branch
+> `feat/ckrs-v0.6.2-thin-microrefactor-2026.12.19` (not merged to `main`).
+> Formal release/tag/zip/GitHub Release on `main` remain v0.6.1 and were not rewritten.
+> Start with `V0.6.2-THIN-MICROREFACTOR.md` and
+> `research/v0.6.2-thin-microrefactor-2026.12.19/`.
+
 ## 0. 一句話交接
 
 **CKRS v0.6.1 已正式升格主用、併入並推送 `main`、發布 GitHub Release `v0.6.1` 與 GPT 更新 zip；本地 canonical main 為 `product\CKRS-c01`，release tag `v0.6.1`，rollback LKG `v0.5.0`。本次 session 稽核、工程衛生與結案已完成，無未完成發布事項。** v0.6 R1 維持 `QUALITY_NOT_PROVEN`、v0.5 pilot 維持 `COST_FAIL`；不宣稱全球品質或成本優勢；下一步若做效果驗證，另立新版本與 pre-registered E0/E1 協議。

@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "kind": "FDEState",
+  "mission_id": "CKRS-V062-THIN-MICROREFACTOR",
+  "bundle_digest": "6a436fa3ca7ae0400ba4afbbe21b21099dae6f8d7ac07c52b8d3423fe8fec3f6",
+  "scope": "LOCAL_TEST_ENV_ONLY_CANDIDATE_FEATURE_BRANCH",
+  "tasks": [
+    {
+      "id": "V62-T01",
+      "status": "APPLIED",
+      "evidence": [
+        "ambp/bundle.json",
+        "ambp-r1/bundle.json",
+        "ambp-r2/bundle.json",
+        "AMBP_SELFCHECK.json",
+        "fde/import-current.json",
+        "fde/task-V62-T01.json"
+      ]
+    },
+    {
+      "id": "V62-T02",
+      "status": "APPLIED",
+      "evidence": [
+        "fde/V62-T02.txt",
+        "fde/task-V62-T02.json",
+        "tests/integration/test_v062_routing.py"
+      ]
+    },
+    {
+      "id": "V62-T03",
+      "status": "APPLIED",
+      "evidence": [
+        "fde/V62-T03.txt",
+        "fde/task-V62-T03.json",
+        "tests/integration/test_v062_cost.py"
+      ]
+    },
+    {
+      "id": "V62-T04",
+      "status": "APPLIED",
+      "evidence": [
+        "fde/V62-T04.txt",
+        "fde/task-V62-T04.json",
+        "tests/integration/test_v062_normative_strength.py"
+      ]
+    },
+    {
+      "id": "V62-T05",
+      "status": "APPLIED",
+      "evidence": [
+        "fde/V62-T05.txt",
+        "fde/task-V62-T05.json",
+        "research/v0.6.2-discriminating-eval-2026.12.19/protocol/tests"
+      ]
+    },
+    {
+      "id": "V62-T06",
+      "status": "APPLIED",
+      "evidence": [
+        "pytest-full.txt",
+        "pytest-protocol.txt",
+        "fde/V62-T06.txt",
+        "fde/V62-T06-protocol.txt",
+        "fde/task-V62-T06.json",
+        "version.json"
+      ]
+    },
+    {
+      "id": "V62-T07",
+      "status": "APPLIED",
+      "evidence": [
+        "process/FRESH_REVIEW_R1.md",
+        "process/FRESH_REVIEW_R2.md",
+        "process/FRESH_REVIEW.md",
+        "process/RCA_FIX_REGRESSION.md",
+        "process/FDE_ACCEPTANCE.json",
+        "fde/task-V62-T07.json"
+      ]
+    },
+    {
+      "id": "V62-T08",
+      "status": "APPLIED",
+      "evidence": [
+        "process/PUSH_READBACK.json",
+        "process/install-probe.json",
+        "process/HYGIENE_REPORT.json",
+        "EVIDENCE_MANIFEST.json",
+        "fde/task-V62-T08.json",
+        "fde/events.jsonl"
+      ]
+    }
+  ],
+  "limitations": [
+    "No held-out Native/v0.5.0/v0.6.1 A/B was executed for this candidate; no quality superiority or 2-4x token-cost claim is made.",
+    "Fresh review R1/R2 returned CHANGES_REQUIRED; listed P0/P1 and material P2 findings were repaired and final regression is green, but the explicit 3-iteration loop cap was reached before a third independent review. Disposition is CHANGES_RESOLVED_LOOP_CAP, not independent ACCEPT.",
+    "PA-ASES is used only for local AMBP compile/FDE/build acceptance; CKRS runtime remains independent of PA-ASES.",
+    "v0.6.2 is a feature-branch candidate only: no formal release, tag, ZIP or GitHub Release; main is not merged. Formal primary remains v0.6.1; rollback LKG remains v0.5.0.",
+    "Local receipts are TEST_ENV_ONLY and do not establish trusted host authenticity or independent judge authority.",
+    "fde/partial.json preserves the pre-T08 STOPPED_FOR_INTERRUPT snapshot (T01-T07 completed, 1 remaining); terminal FDE output reported COMPLETE with V62-T08 APPLIED and 0 remaining, recorded in fde/task-V62-T08.json and fde/events.jsonl."
+  ],
+  "release_status": "CANDIDATE_FEATURE_BRANCH_PUSHED_NOT_FORMAL",
+  "candidate_branch": "feat/ckrs-v0.6.2-thin-microrefactor-2026.12.19",
+  "candidate_commit": "0677e9d81c64f8660f28c26fb800a1b2fa808b7e",
+  "formal_release": "v0.6.1",
+  "rollback_lkg": "v0.5.0",
+  "push_readback": "process/PUSH_READBACK.json",
+  "final_workspace_readback": "<WORKSPACE>/PUSH_FINAL_READBACK_2026.12.19_CKRS-v0.6.2.json"
+}

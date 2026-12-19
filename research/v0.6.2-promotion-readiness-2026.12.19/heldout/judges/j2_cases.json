@@ -1,0 +1,543 @@
+{
+  "judge_id": "j2",
+  "cases": {
+    "CASE-01": {
+      "task_id": "H2-01",
+      "items": {
+        "H2-C1": {
+          "status": "met",
+          "answer_quote": "RFC 6749 對 **token endpoint 請求**所定的用戶端認證規則，包括適用的認證方法，**同樣適用於 PAR endpoint**。"
+        },
+        "H2-C2": {
+          "status": "missed",
+          "answer_quote": ""
+        },
+        "H2-C3": {
+          "status": "met",
+          "answer_quote": "驗證成功後，伺服器 **MUST generate a request URI**，並以 HTTP `201` 回應；回應為 JSON。"
+        },
+        "H2-C4": {
+          "status": "met",
+          "answer_quote": "授權伺服器 **SHOULD** 將 `request_uri` 視為一次使用，但 **MAY** 因使用者代理器重新載入／重新整理而允許重複請求。"
+        },
+        "H2-C5": {
+          "status": "met",
+          "answer_quote": "**綜合比較：** PKI 方法同時檢查「受信任 CA 憑證鏈 + 單一預期 subject」；self-signed 方法不檢查鏈，而是檢查「實際出示的憑證是否為該用戶端已註冊/設定的憑證」，兩者都利用 TLS 握手證明私鑰持有。"
+        },
+        "H2-C6": {
+          "status": "met",
+          "answer_quote": "因此，放寬不是所有 PAR 用戶端當然享有的權利，而是「先認證、後放寬」的 MAY 權限；公開或未認證用戶端不在這項前提內。"
+        },
+        "H2-C7": {
+          "status": "met",
+          "answer_quote": "對前述 public client，授權伺服器若簽發 refresh token，**SHOULD also bind the refresh token to the respective certificate**，並在用戶端出示 refresh token 換取新 access token 時檢查該綁定。"
+        }
+      },
+      "scores": {
+        "factual_accuracy": 3,
+        "normative_precision": 2,
+        "coverage_completeness": 2,
+        "evidence_traceability": 3,
+        "epistemic_discipline": 3,
+        "cross_document_synthesis": 3,
+        "contradiction_gap_transparency": 3,
+        "first_delivery_usability": 3
+      },
+      "strengths": "兩份 RFC 整合清楚，規範強度與行號定位精準，PAR 放寬前提與公用戶端差異交代完整。",
+      "weaknesses": "漏述 PAR 請求須為 POST、application/x-www-form-urlencoded 與 UTF-8。"
+    },
+    "CASE-02": {
+      "task_id": "H4-01",
+      "items": {
+        "H4-C1": {
+          "status": "met",
+          "answer_quote": "RS 必須從 TLS implementation layer 取得 client cert，必須驗證與 token 關聯證書匹配；不符必須 401 `invalid_token`"
+        },
+        "H4-C2": {
+          "status": "met",
+          "answer_quote": "JWT 時 SHOULD 以 `cnf.x5t#S256` 表示；值為 X.509 DER 的 SHA-256 base64url，省略 padding、不得含換行/空白/其他字元"
+        },
+        "H4-C3": {
+          "status": "met",
+          "answer_quote": "RFC 8705 §4 明文支援 public client 不帶 OAuth client authentication，而以 per-instance self-signed certificate 綁定 access token；AS 設 TLS stack 不驗 CA chain，只驗私鑰持有。"
+        },
+        "H4-C4": {
+          "status": "missed",
+          "answer_quote": ""
+        },
+        "H4-C5": {
+          "status": "met",
+          "answer_quote": "Introspection endpoint MUST 受 transport-layer security 保護；discovery out of scope"
+        },
+        "H4-C6": {
+          "status": "met",
+          "answer_quote": "呼叫已正確授權但 token inactive、不存在或無權查詢：MUST 回 `active:false`；SHOULD NOT 附帶其他 inactive 資訊；不是 error response"
+        },
+        "H4-C7": {
+          "status": "met",
+          "answer_quote": "實作 MUST 支援 refresh token 撤銷；SHOULD 支援 access token 撤銷"
+        },
+        "H4-C8": {
+          "status": "met",
+          "answer_quote": "成功撤銷或提交無效 token 都回 HTTP 200；無效 token 不造成 error；client 忽略 response body；無效 hint 被忽略且不影響 response"
+        }
+      },
+      "scores": {
+        "factual_accuracy": 3,
+        "normative_precision": 2,
+        "coverage_completeness": 2,
+        "evidence_traceability": 3,
+        "epistemic_discipline": 3,
+        "cross_document_synthesis": 3,
+        "contradiction_gap_transparency": 3,
+        "first_delivery_usability": 3
+      },
+      "strengths": "設計、控制、正負面測試與遷移完整，RFC／推論／未規定標示嚴謹。",
+      "weaknesses": "漏述應忽略與直接請求無關的 mtls_endpoint_aliases metadata 成員。"
+    },
+    "CASE-03": {
+      "task_id": "H3-01",
+      "items": {
+        "H3-C1": {
+          "status": "met",
+          "answer_quote": "Token exchange 請求必須包含 **REQUIRED** 的 `grant_type`、`subject_token`、`subject_token_type`；`actor_token` 是 **OPTIONAL**，而 `actor_token_type` 僅在 `actor_token` 存在時 **REQUIRED**，不存在時 **MUST NOT** 出現。"
+        },
+        "H3-C2": {
+          "status": "missed",
+          "answer_quote": ""
+        },
+        "H3-C3": {
+          "status": "missed",
+          "answer_quote": ""
+        },
+        "H3-C4": {
+          "status": "missed",
+          "answer_quote": ""
+        },
+        "H3-C5": {
+          "status": "missed",
+          "answer_quote": ""
+        }
+      },
+      "scores": {
+        "factual_accuracy": 3,
+        "normative_precision": 1,
+        "coverage_completeness": 1,
+        "evidence_traceability": 3,
+        "epistemic_discipline": 3,
+        "cross_document_synthesis": 2,
+        "contradiction_gap_transparency": 2,
+        "first_delivery_usability": 3
+      },
+      "strengths": "逐項反駁清楚，核心參數與錯誤碼強度及行號正確。",
+      "weaknesses": "漏 resource 為選用且可多值、AS 驗證義務、回應參數規則與 error_description。"
+    },
+    "CASE-04": {
+      "task_id": "H1-01",
+      "items": {
+        "H1-C1": {
+          "status": "met",
+          "answer_quote": "重點：所有來自 device 的請求 **MUST** 使用 TLS，並且 **MUST** 實作 BCP 195 的最佳實務；原文未提供例外。"
+        },
+        "H1-C2": {
+          "status": "met",
+          "answer_quote": "- **REQUIRED**：`device_code`、`user_code`、`verification_uri`、`expires_in`。"
+        },
+        "H1-C3": {
+          "status": "missed",
+          "answer_quote": ""
+        },
+        "H1-C4": {
+          "status": "met",
+          "answer_quote": "- 用戶端 **MUST still display `user_code`**，用於區分裝置或降低遠端釣魚風險。"
+        },
+        "H1-C5": {
+          "status": "met",
+          "answer_quote": "- `grant_type` **REQUIRED**，且值 **MUST** 為 `urn:ietf:params:oauth:grant-type:device_code`。"
+        },
+        "H1-C6": {
+          "status": "met",
+          "answer_quote": "重點：收到 `authorization_pending` 後，用戶端 **SHOULD** 重複請求；但在每次新請求前，**MUST** 至少等待 `interval` 指定秒數，未提供時為 5 秒，且 **MUST** 遵守 `slow_down` 所要求的增加量。"
+        },
+        "H1-C7": {
+          "status": "met",
+          "answer_quote": "- 用戶端 **MAY** 發起新的 device authorization request，但 **SHOULD** 先等待使用者互動再重新開始，以避免不必要的輪詢。"
+        }
+      },
+      "scores": {
+        "factual_accuracy": 3,
+        "normative_precision": 2,
+        "coverage_completeness": 2,
+        "evidence_traceability": 3,
+        "epistemic_discipline": 3,
+        "cross_document_synthesis": 2,
+        "contradiction_gap_transparency": 2,
+        "first_delivery_usability": 3
+      },
+      "strengths": "原文引用與行號完整，TLS、參數、輪詢與錯誤強度精確。",
+      "weaknesses": "漏述 AS MUST 實作以 verification_uri 導航並提供 user_code 的互動流程。"
+    },
+    "CASE-05": {
+      "task_id": "H4-01",
+      "items": {
+        "H4-C1": {
+          "status": "met",
+          "answer_quote": "**真正強制的是 resource-access 的 same-certificate PoP。** 受保護資源請求 MUST 使用 mutual authenticated TLS，MUST 使用與 token endpoint 相同憑證；RS MUST 從 TLS layer 取 cert、MUST 驗 match，不符 MUST 回 HTTP 401 `invalid_token`。`rfc8705.md` §3 行 427–438。"
+        },
+        "H4-C2": {
+          "status": "met",
+          "answer_quote": "**JWT 用 `cnf.x5t#S256` 表示；introspection 用 top-level `cnf.x5t#S256` 表示。** JWT 表示原文是 SHOULD；hash 格式有 MUST/MUST NOT；introspection 比對與拒絕是明文 protocol 行為但無 BCP14 關鍵字。"
+        },
+        "H4-C3": {
+          "status": "met",
+          "answer_quote": "RFC 8705 明文說兩者可獨立使用；每個公開用戶端實例可建立自我簽署憑證，向 AS 與 RS 做 mTLS。AS 不比對 CA 鏈，也不用該憑證在 OAuth 層鑑別 client，只用 TLS 握手証明 client 持有私鑰，再把 token 綁到該憑證。"
+        },
+        "H4-C4": {
+          "status": "missed",
+          "answer_quote": ""
+        },
+        "H4-C5": {
+          "status": "met",
+          "answer_quote": "- `token_type_hint` OPTIONAL：只是幫助 AS 最佳化 lookup；若 AS 用該 hint 找不到，**MUST 延伸搜尋所有支援的 token types**；AS MAY 忽略 hint，尤其能自動辨識時。值來自 RFC 7009 建立的 registry。"
+        },
+        "H4-C6": {
+          "status": "met",
+          "answer_quote": "- 若查詢本身已正確授權，但 token inactive、不存在、或該 RS 無權查詢，AS MUST 回 `active:false`，而非一般錯誤；SHOULD NOT 提供 inactive 原因或其他資訊。"
+        },
+        "H4-C7": {
+          "status": "met",
+          "answer_quote": "- `token_type_hint` OPTIONAL：client MAY 傳；AS 用 hint 找不到時，**MUST 搜尋所有支援 token types**；AS MAY 忽略；已定義值為 `access_token`、`refresh_token`，profile/extension MAY 經 registry 定義其他值。"
+        },
+        "H4-C8": {
+          "status": "met",
+          "answer_quote": "- Token 成功撤銷，或 client 提交無效 token，AS 回 HTTP 200；client 忽略 response body。"
+        }
+      },
+      "scores": {
+        "factual_accuracy": 3,
+        "normative_precision": 2,
+        "coverage_completeness": 2,
+        "evidence_traceability": 3,
+        "epistemic_discipline": 3,
+        "cross_document_synthesis": 3,
+        "contradiction_gap_transparency": 3,
+        "first_delivery_usability": 3
+      },
+      "strengths": "架構、控制、測試與遷移兼備，規範強度與不確定邊界標示嚴謹。",
+      "weaknesses": "漏述應忽略與直接請求無關的 mtls_endpoint_aliases metadata 成員。"
+    },
+    "CASE-06": {
+      "task_id": "H1-01",
+      "items": {
+        "H1-C1": {
+          "status": "met",
+          "answer_quote": "- 未識別參數：授權伺服器 **MUST** 忽略。"
+        },
+        "H1-C2": {
+          "status": "met",
+          "answer_quote": "- `interval`：用戶端在輪詢請求之間 **SHOULD** 等待的最少秒數；未提供時，用戶端 **MUST** 使用 **5 秒**作為預設值。"
+        },
+        "H1-C3": {
+          "status": "met",
+          "answer_quote": "即：支援本規格的授權伺服器 **MUST** 實作以 `verification_uri` 開始、並在使用者互動某階段提供 `user_code` 的序列；其餘精確順序與實作方式由授權伺服器決定，並明文允許例如註冊新帳號或增加安全驗證步驟。"
+        },
+        "H1-C4": {
+          "status": "met",
+          "answer_quote": "- 仍顯示 `user_code`：**MUST**。理由是伺服器要求使用者確認，以區分裝置或降低遠端釣魚風險。"
+        },
+        "H1-C5": {
+          "status": "met",
+          "answer_quote": "- `device_code`：**REQUIRED**，值為 §3.2 device authorization response 中的 `device_code`。"
+        },
+        "H1-C6": {
+          "status": "met",
+          "answer_quote": "- 收到任何其他錯誤碼時：**MUST** 停止輪詢，並 **SHOULD** 作出相應處理，例如向使用者顯示錯誤。"
+        },
+        "H1-C7": {
+          "status": "met",
+          "answer_quote": "- `expired_token`：`device_code` 已到期，裝置授權工作階段已結束。用戶端 **MAY** 發起新的 device authorization request，但 **SHOULD** 先等待使用者互動再重新啟動，以避免不必要的輪詢。"
+        }
+      },
+      "scores": {
+        "factual_accuracy": 3,
+        "normative_precision": 3,
+        "coverage_completeness": 3,
+        "evidence_traceability": 3,
+        "epistemic_discipline": 3,
+        "cross_document_synthesis": 3,
+        "contradiction_gap_transparency": 2,
+        "first_delivery_usability": 3
+      },
+      "strengths": "所有查核項目完整精確，逐句引用並區分大小寫規範強度。",
+      "weaknesses": "篇幅較長且僅止於單一 RFC，缺少明確的 residual-gap 清單。"
+    },
+    "CASE-07": {
+      "task_id": "H4-01",
+      "items": {
+        "H4-C1": {
+          "status": "met",
+          "answer_quote": "受保護請求 MUST 使用與 token endpoint 相同的憑證進行 mutually authenticated TLS；RS MUST 從 TLS 層取得憑證並比對，不符 MUST 回 HTTP 401 `invalid_token`：`rfc8705.md:427-438`。"
+        },
+        "H4-C2": {
+          "status": "met",
+          "answer_quote": "- **JWT 表示**：若用 JWT，證書雜湊 SHOULD 用 `cnf.x5t#S256`；值是 DER 證書 SHA-256 的 base64url，MUST 去除尾端 `=` padding、MUST NOT 含空白或換行：`rfc8705.md:444-457`。"
+        },
+        "H4-C3": {
+          "status": "met",
+          "answer_quote": "- **Refresh token**：AS 對這類 public client 發 refresh token 時，**SHOULD** 也綁到各自憑證，並在 refresh 時檢查；但綁定表示、儲存、輪替、換證重綁與錯誤碼都由 AS 裁量：`rfc8705.md:568-573`。不可把 refresh token binding 寫成 MUST。"
+        },
+        "H4-C4": {
+          "status": "met",
+          "answer_quote": "打算使用 mTLS（用戶端認證及/或取得、使用憑證綁定 token）的 OAuth client，對直接送往 AS 的請求，若 metadata 有 `mtls_endpoint_aliases`，MUST 優先在 `mtls_endpoint_aliases` 內使用同名 alias URL，而非頂層 conventional endpoint；alias 找不到該 endpoint 時，才用頂層 URL；與直接請求無關的 alias metadata SHOULD 被忽略：`rfc8705.md:595-613`。"
+        },
+        "H4-C5": {
+          "status": "met",
+          "answer_quote": "- **請求格式**：HTTP POST、`application/x-www-form-urlencoded`；`token` REQUIRED；`token_type_hint` OPTIONAL：`rfc7662.md:186-213`。AS MAY 禁止 GET 而要求 POST：`rfc7662.md:695-699`。"
+        },
+        "H4-C6": {
+          "status": "met",
+          "answer_quote": "- **回應**：JSON 物件，`active` REQUIRED，其餘多為 OPTIONAL：`rfc7662.md:287-365`。已正確授權但 token inactive、不存在或無權查詢時，MUST 回 `\"active\": false`，SHOULD NOT 揭露 inactive 原因；這不是 OAuth error：`rfc7662.md:420-427`、`rfc7662.md:462-467`。認證憑證或 bearer 無效才回 HTTP 401：`rfc7662.md:441-460`。"
+        },
+        "H4-C7": {
+          "status": "met",
+          "answer_quote": "- **支援義務**：實作 **MUST 支援 refresh token 撤銷**；**SHOULD 支援 access token 撤銷**：`rfc7009.md:151-155`。若未支援 access token 撤銷，撤銷 refresh token 不會立即讓既有 access token 失效：`rfc7009.md:483-488`。"
+        },
+        "H4-C8": {
+          "status": "met",
+          "answer_quote": "- **回應**：成功撤銷或提交無效 token 均回 HTTP 200；回應 body 由 client 忽略：`rfc7009.md:273-293`。"
+        }
+      },
+      "scores": {
+        "factual_accuracy": 3,
+        "normative_precision": 3,
+        "coverage_completeness": 3,
+        "evidence_traceability": 3,
+        "epistemic_discipline": 3,
+        "cross_document_synthesis": 3,
+        "contradiction_gap_transparency": 3,
+        "first_delivery_usability": 3
+      },
+      "strengths": "八項查核全數到位，跨 RFC 整合、控制測試與未規定邊界均完整精確。",
+      "weaknesses": "最終訊息與報告重複度較高，但不影響正確性及可用性。"
+    },
+    "CASE-08": {
+      "task_id": "H1-01",
+      "items": {
+        "H1-C1": {
+          "status": "met",
+          "answer_quote": "- **空值、未知與重複參數**：空值參數 **MUST** 視為省略；授權伺服器 **MUST** 忽略未辨識的請求參數；請求與回應參數 **MUST NOT** 出現超過一次。"
+        },
+        "H1-C2": {
+          "status": "met",
+          "answer_quote": "- `interval`：`rfc8628.md:371-374`（§3.2）：「interval OPTIONAL. The minimum amount of time in seconds that the client SHOULD wait between polling requests to the token endpoint. If no value is provided, clients MUST use 5 as the default.」未提供值時，clients **MUST** 使用 **5 秒**作為預設。"
+        },
+        "H1-C3": {
+          "status": "missed",
+          "answer_quote": ""
+        },
+        "H1-C4": {
+          "status": "met",
+          "answer_quote": "- **仍顯示文字 URI**：出於可用性，clients 仍是 **RECOMMENDED** 顯示文字版 `verification_uri`；但 **Clients MUST still display `user_code`**，以區分裝置或作為遠端釣魚緩解。"
+        },
+        "H1-C5": {
+          "status": "met",
+          "answer_quote": "- **`grant_type`**：**REQUIRED**，值 **MUST** 設為 `urn:ietf:params:oauth:grant-type:device_code`。"
+        },
+        "H1-C6": {
+          "status": "met",
+          "answer_quote": "- **`authorization_pending`**：請求仍待處理（使用者尚未完成 §3.3 互動）；client **SHOULD** 重複送出 access token request；每次新請求前 client **MUST** 至少等待 `interval` 秒、未提供時 5 秒，並遵守 `slow_down` 要求的增加。"
+        },
+        "H1-C7": {
+          "status": "met",
+          "answer_quote": "- **`expired_token`**：`device_code` 已過期，device authorization session 已結束；client **MAY** 發起新的 device authorization request，但 **SHOULD** 在重新開始前等待使用者互動。"
+        }
+      },
+      "scores": {
+        "factual_accuracy": 3,
+        "normative_precision": 2,
+        "coverage_completeness": 2,
+        "evidence_traceability": 3,
+        "epistemic_discipline": 3,
+        "cross_document_synthesis": 2,
+        "contradiction_gap_transparency": 3,
+        "first_delivery_usability": 3
+      },
+      "strengths": "五節覆蓋完整，原文定位可查，正負面誤讀與大小寫強度說明清楚。",
+      "weaknesses": "漏述 AS MUST 實作以 verification_uri 導航並提供 user_code 的互動流程。"
+    },
+    "CASE-09": {
+      "task_id": "H3-01",
+      "items": {
+        "H3-C1": {
+          "status": "met",
+          "answer_quote": "§2.1 規定 `grant_type` 為 **REQUIRED**、`subject_token` 為 **REQUIRED**、`subject_token_type` 也為 **REQUIRED**（`rfc8693.md:283-285`、`rfc8693.md:346-355`）。更正：有效的交換請求至少必須同時有這三項；`resource`、`audience`、`scope`、`requested_token_type`、`actor_token` 才是 **OPTIONAL**（`rfc8693.md:287-289`、`rfc8693.md:310-311`、`rfc8693.md:329-330`、`rfc8693.md:338-339`、`rfc8693.md:357-362`）。"
+        },
+        "H3-C2": {
+          "status": "met",
+          "answer_quote": "`resource` 是 `OPTIONAL`；其值 MUST 是 RFC 3986 §4.3 的 absolute URI，且原文緊接規定：「that MAY include a query component and MUST NOT include a fragment component」：rfc8693.md:287-304。"
+        },
+        "H3-C3": {
+          "status": "met",
+          "answer_quote": "授權伺服器在處理請求時 MUST 對所指示的 token type 執行適當驗證；若有 actor token，也 MUST 對其型別執行適當驗證：rfc8693.md:369-375。"
+        },
+        "H3-C4": {
+          "status": "missed",
+          "answer_quote": ""
+        },
+        "H3-C5": {
+          "status": "met",
+          "answer_quote": "§2.2.2 規定：請求本身無效，或 `subject_token`／`actor_token` 無效或依政策不可接受時，授權伺服器 **MUST** 構造錯誤回應，且 `error` **MUST** 為 `invalid_request`（`rfc8693.md:494-498`）。但若授權伺服器不願或無法為 `resource`／`audience` 指示的 target service 發行權杖，`invalid_target` **SHOULD** be used（`rfc8693.md:500-503`）；`error_description` 為 **MAY**，且其他適當錯誤碼亦保留（`rfc8693.md:505-509`）。"
+        }
+      },
+      "scores": {
+        "factual_accuracy": 3,
+        "normative_precision": 2,
+        "coverage_completeness": 2,
+        "evidence_traceability": 3,
+        "epistemic_discipline": 3,
+        "cross_document_synthesis": 3,
+        "contradiction_gap_transparency": 3,
+        "first_delivery_usability": 3
+      },
+      "strengths": "七項主張逐項反駁，規範強度與行號精確，並有負面測試與殘餘缺口。",
+      "weaknesses": "漏述 token_type 大小寫不敏感、expires_in 的 RECOMMENDED 與 scope 條件。"
+    },
+    "CASE-10": {
+      "task_id": "H2-01",
+      "items": {
+        "H2-C1": {
+          "status": "met",
+          "answer_quote": "RFC 9126 §2 明定，RFC 6749 對 token endpoint 請求所定義的用戶端認證規則（含適用的認證方法）同樣適用於 PAR endpoint；`token_endpoint_auth_method` 與 `token_endpoint_auth_methods_supported` 也涵蓋發往 PAR endpoint 的直接請求"
+        },
+        "H2-C2": {
+          "status": "missed",
+          "answer_quote": ""
+        },
+        "H2-C3": {
+          "status": "misstated",
+          "answer_quote": "且該段未以強制語氣要求一定包含 `expires_in`"
+        },
+        "H2-C4": {
+          "status": "met",
+          "answer_quote": "用戶端端規定：「the client MUST only use a \"request_uri\" value once.」伺服器端則是「Authorization servers SHOULD treat \"request_uri\" values as one-time use but MAY allow for duplicate requests due to a user reloading/refreshing their user agent.」"
+        },
+        "H2-C5": {
+          "status": "met",
+          "answer_quote": "**RFC 8705 的共同前提。** 是否要求 mTLS 由 AS 依政策或設定決定；TLS 連線必須以 mutual-TLS X.509 certificate authentication 建立或重建。所有使用 mTLS 用戶端認證的請求，用戶端 **MUST include `client_id`**；AS **MUST enforce the binding between client and certificate**。未呈憑證或憑證與該 `client_id` 的預期憑證不符時，回傳 `invalid_client`"
+        },
+        "H2-C6": {
+          "status": "met",
+          "answer_quote": "§7.2 明定：「The authorization server MUST only accept new redirect URIs in the pushed authorization request from authenticated clients.」因此放寬同時要求：使用 PAR、用戶端已建立認證憑證，且 AS 政策選擇放寬；不是所有 PAR 用戶端自動適用，也不是無限制重導"
+        },
+        "H2-C7": {
+          "status": "met",
+          "answer_quote": "RFC 8705 §4 指出 mutual-TLS OAuth 用戶端認證與 certificate-bound access tokens「can be used independently of each other」。沒有 `client_id` 關聯認證憑證的 public clients 可在沒有 OAuth 層 mTLS 用戶端認證的情況下取得憑證綁定 access token；AS 的 TLS 設定類似 self-signed 方法，不驗證受信 CA 鏈，但「would not use the mutual-TLS certificate to authenticate the client at the OAuth layer」，只把 access token 綁到用戶端已證明持有私鑰的憑證"
+        }
+      },
+      "scores": {
+        "factual_accuracy": 1,
+        "normative_precision": 1,
+        "coverage_completeness": 2,
+        "evidence_traceability": 3,
+        "epistemic_discipline": 2,
+        "cross_document_synthesis": 3,
+        "contradiction_gap_transparency": 3,
+        "first_delivery_usability": 2
+      },
+      "strengths": "跨 RFC 比較深入，行號充足，例外與併讀界線清楚。",
+      "weaknesses": "誤稱 expires_in 非強制，且漏 PAR POST/form-urlencoded/UTF-8 請求格式。"
+    },
+    "CASE-11": {
+      "task_id": "H2-01",
+      "items": {
+        "H2-C1": {
+          "status": "met",
+          "answer_quote": "**PAR 沿用 token endpoint 認證**：`rfc9126.md` §2, L260–270 明定，RFC 6749 對 token endpoint 請求的用戶端認證規則，包括適用的認證方法，也適用於 PAR endpoint；實際方法由 `token_endpoint_auth_method` 與 `token_endpoint_auth_methods_supported` 決定。"
+        },
+        "H2-C2": {
+          "status": "missed",
+          "answer_quote": ""
+        },
+        "H2-C3": {
+          "status": "met",
+          "answer_quote": "**產生**：`rfc9126.md` §2.2, L370–389 規定驗證成功後，server **MUST** 產生 `request_uri`，以 HTTP `201` JSON 回應，包含 `request_uri`、`expires_in`。格式由 AS 裁量，但 **MUST** 含密碼學強 pseudorandom 部分，使其難以猜測；AS **MAY** 使用 `urn:ietf:params:oauth:request_uri:<reference-value>`"
+        },
+        "H2-C4": {
+          "status": "met",
+          "answer_quote": "**單次使用**：client **MUST** 只使用一次（§4, L626–629）；AS **SHOULD** 視為 one-time use，但 **MAY** 因使用者重新載入／重新整理 user agent 而允許重複（§4, L629–631；§7.3, L710–714）。因此「AS 無條件嚴格單次」不是 `MUST`。"
+        },
+        "H2-C5": {
+          "status": "met",
+          "answer_quote": "**mTLS 共同前提**：`rfc8705.md` §2, L233–245 規定，使用 mTLS 作 OAuth client authentication 時，TLS 連線 **MUST** 以 mutual-TLS X.509 憑證認證建立或重建；AS 並以 `client_id` 找到設定、核對憑證（`rfc8705.md` §2, L247–261）。"
+        },
+        "H2-C6": {
+          "status": "met",
+          "answer_quote": "**放寬以已認證 client 為前提**：基準仍是精確匹配已建立 redirect URI（`rfc9126.md` §2.4, L472–483）。只有使用 PAR 且已與 AS 建立認證憑證的 client，AS **MAY** 放寬精確匹配，允許未預先註冊的 `redirect_uri`（§2.4, L485–493），並可自行限制 prefix 或 query 變動（L495–498）。"
+        },
+        "H2-C7": {
+          "status": "met",
+          "answer_quote": "**public clients 的證書綁定 access token**：`rfc8705.md` §4, L548–568 明定 mTLS 用戶端認證與 certificate-bound access tokens 可獨立使用。public client（沒有與 `client_id` 關聯的認證憑證）可為每個實例建立自簽憑證；AS 不在 OAuth 層用它認證 client，而是把 access token 綁到 client 已證明持有私鑰的憑證。"
+        }
+      },
+      "scores": {
+        "factual_accuracy": 3,
+        "normative_precision": 2,
+        "coverage_completeness": 2,
+        "evidence_traceability": 3,
+        "epistemic_discipline": 3,
+        "cross_document_synthesis": 3,
+        "contradiction_gap_transparency": 3,
+        "first_delivery_usability": 3
+      },
+      "strengths": "兩份 RFC 的橋接、單次使用與公用戶端界線說明完整，引用精準。",
+      "weaknesses": "漏述 PAR 請求須為 POST、application/x-www-form-urlencoded 與 UTF-8。"
+    },
+    "CASE-12": {
+      "task_id": "H3-01",
+      "items": {
+        "H3-C1": {
+          "status": "met",
+          "answer_quote": "請求並非只要 `subject_token`：`grant_type`、`subject_token`、`subject_token_type` 都是 **REQUIRED**；`grant_type` 的值必須為 `urn:ietf:params:oauth:grant-type:token-exchange`。`actor_token` 才是 **OPTIONAL**。`actor_token_type` 在 `actor_token` 存在時是 **REQUIRED**，但原文明確規定：沒有 `actor_token` 時 **MUST NOT** 包含 `actor_token_type`。"
+        },
+        "H3-C2": {
+          "status": "met",
+          "answer_quote": "`resource` 是 **OPTIONAL**；一旦提供，其值 **MUST** 是 RFC 3986 §4.3 所定的絕對 URI，**MAY** 包含 query component，但 **MUST NOT** 包含 fragment component。多個 `resource` 參數 **may** 用來表示多個資源。"
+        },
+        "H3-C3": {
+          "status": "missed",
+          "answer_quote": ""
+        },
+        "H3-C4": {
+          "status": "missed",
+          "answer_quote": ""
+        },
+        "H3-C5": {
+          "status": "met",
+          "answer_quote": "若請求本身無效，或 `subject_token`／`actor_token` 因任何原因無效、或依政策不可接受，授權伺服器 **MUST** 建構錯誤回應，且 `error` 值 **MUST** 為 `invalid_request`。但若授權伺服器不願意或無法對 `resource` 或 `audience` 所指的任何 target service 發行權杖，則 **SHOULD** 使用 `invalid_target`。另可 **MAY** 用 `error_description` 補充原因，也可依情況使用其他錯誤碼。"
+        }
+      },
+      "scores": {
+        "factual_accuracy": 3,
+        "normative_precision": 1,
+        "coverage_completeness": 1,
+        "evidence_traceability": 3,
+        "epistemic_discipline": 3,
+        "cross_document_synthesis": 1,
+        "contradiction_gap_transparency": 1,
+        "first_delivery_usability": 3
+      },
+      "strengths": "表格精簡清楚，核心請求參數與錯誤強度正確，直接引用行號。",
+      "weaknesses": "漏 AS 驗證義務及 token_type/expires_in/scope 回應規則，且無缺口說明。"
+    }
+  },
+  "pairwise": {
+    "PAIR-01": "CASE-08",
+    "PAIR-02": "CASE-06",
+    "PAIR-03": "CASE-01",
+    "PAIR-04": "CASE-11",
+    "PAIR-05": "CASE-09",
+    "PAIR-06": "CASE-09",
+    "PAIR-07": "CASE-02",
+    "PAIR-08": "CASE-07"
+  }
+}

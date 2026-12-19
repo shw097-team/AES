@@ -1,8 +1,14 @@
-# CKRS Repository — Agent & Engineer Guide (v0.6.1)
+# CKRS Repository — Agent & Engineer Guide (v0.6.2 candidate; formal release v0.6.1)
 
 ## Current truth (read first)
 
-- **Current release:** CKRS Codex plugin **v0.6.1**, formally released,
+- **Current candidate checkout (feature branch):** CKRS Codex plugin **v0.6.2**
+  (`candidate_release`), thin orchestration and micro-refactor on
+  `feat/ckrs-v0.6.2-thin-microrefactor-2026.12.19`; not merged to `main`, not
+  formally released, tagged, or packaged as a release. Scope:
+  `V0.6.2-THIN-MICROREFACTOR.md`; evidence:
+  `research/v0.6.2-thin-microrefactor-2026.12.19/`.
+- **Current formal release:** CKRS Codex plugin **v0.6.1**, formally released,
   promoted to primary use and closed on `main` under explicit Owner
   authorization on **2026-12-19**. Canonical branch: `main`; annotated release
   tag: `v0.6.1`; rollback LKG: **`v0.5.0`**.
@@ -25,9 +31,12 @@
 - **Release evidence:** `research/v0.6.1-orchestration-gates-2026.12.19/`
   (AMBP, protocol gates, fresh review, RCA/fix/regression, FDE acceptance,
   test logs and push readbacks).
-- **`version` metadata:** `0.6.1`, `release_class: formal_release`,
-  `foundation_level: PRIMARY_RELEASED_NATIVE_ORCHESTRATION_GATES`,
-  `runtime_dependency_on_pa_ases: false`.
+- **`version` metadata on current checkout:** `0.6.2`,
+  `release_class: candidate_release`,
+  `foundation_level: CANDIDATE_THIN_ORCHESTRATION_MICROREFACTOR`,
+  `runtime_dependency_on_pa_ases: false`; formal v0.6.1 release metadata at
+  tag `v0.6.1` remains `formal_release` /
+  `PRIMARY_RELEASED_NATIVE_ORCHESTRATION_GATES`.
 
 ### Evidence status — preserve honestly
 
@@ -53,6 +62,13 @@
    promotes the release but does not establish global quality, speed or
    2–4× cost superiority. Never advertise such a claim without new
    pre-registered evidence.
+7. **v0.6.2 held-out three-arm confirmation — `INVALID`.** 12/12 cells valid
+   after one logged same-input infrastructure retry; frozen verdict INVALID
+   from judge calibration/schema failures, ceiling saturation and activation
+   analyzer gating. Descriptive diagnostic ratios vs Native: activity 6.694×,
+   elapsed 6.641×, main tokens 75.637×, aggregate tokens 83.234×. No quality,
+   superiority or 2–4× cost claim. Evidence:
+   `research/v0.6.2-promotion-readiness-2026.12.19/heldout/`.
 
 ### Authoritative current files
 
@@ -67,6 +83,9 @@
   `native-orchestration-v060/`, `native-orchestration-gates-v061/`.
 - v0.6.1 release evidence: `research/v0.6.1-orchestration-gates-2026.12.19/`;
   executed three-arm pilot evidence: `research/v0.6.1-three-arm-2026.12.19/`.
+- v0.6.2 candidate evidence: `research/v0.6.2-thin-microrefactor-2026.12.19/`;
+  discriminating evaluation tooling:
+  `research/v0.6.2-discriminating-eval-2026.12.19/`.
 
 ### Historical / read-only files
 
@@ -106,8 +125,10 @@
 6. **Native-orchestration gate:** research flows run `host-activation-probe`
    -> `research-bootstrap --capabilities-file ...` -> Native Goal/ExecPlan +
    2–4 read-only native subagents -> `host-receipt-verify --phase activation`
-   before gated retrieval/research -> `--phase completion` ->
-   `research-closeout`. Missing capability/gate fails closed
+   before gated retrieval/research -> `research-closeout` (which validates the
+   completion-bound receipt and performs the completion transition itself;
+   do not call a duplicate `host-receipt-verify --phase completion`). Missing
+   capability/gate fails closed
    (`BLOCKED_HOST_CAPABILITY` / `ACTIVATION_REQUIRED` / `ACTIVATION_STALE`);
    never silently substitute Python workers or single-lane output.
 7. **Atomic boundary:** pure single lookups without a run-dir are legacy
@@ -181,9 +202,17 @@ python -B -m pytest -q -p no:cacheprovider `
   --ignore=tests/technical-investigation/fixtures tests plugin-dist/ckrs/tests
 ```
 
-Expected on `main`: **124 passed**, version `0.6.1`, release class
-`formal_release`. Release tree digest must match
+At formal release tag `v0.6.1` / former `main`: **124 passed**, version `0.6.1`,
+release class `formal_release`, tree digest
 `3e1a11d33d496e24f68584097fd93e814373954d409305be408509c15c8ec3cd`.
+On the v0.6.2 candidate branch (final post-R10 independent review `ACCEPT`):
+product suite **141 passed in 337.26 s**, protocol tests **6 passed in
+0.23 s**, version `0.6.2`, `candidate_release`,
+`foundation_level: CANDIDATE_THIN_ORCHESTRATION_MICROREFACTOR`; candidate tree
+`8e4ea1df31bcf0635aae915fad092413eb5f810f6dcc1fde44e390e460365394`.
+
+Post-repair review/held-out evaluation evidence:
+`research/v0.6.2-promotion-readiness-2026.12.19/`.
 
 ## Change and release workflow
 

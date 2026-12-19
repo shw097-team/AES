@@ -26,11 +26,13 @@ EXTRA_DIMENSION_LABELS = {
 
 LOCATOR_PATTERNS = (
     ("file_ref", re.compile(
-        r"\bfile:[^\s`'\"<>]+:\d+(?:\s*[-–]\s*\d+)?")),
+        r"(?<![A-Za-z0-9_])file:[^\s`'\"<>]+:\d+(?:\s*[-–]\s*\d+)?")),
     ("bracket_ref", re.compile(r"《[^》\n]{1,100}》\s*[:：]\s*\d+(?:\s*[-–]\s*\d+)?")),
-    ("L_ref", re.compile(r"\bL\d+(?:\s*[-–]\s*L?\d+)?")),
+    ("L_ref", re.compile(r"(?<![A-Za-z0-9_])L\d+(?:\s*[-–]\s*L?\d+)?")),
     ("line_cn", re.compile(r"第\s*\d+\s*行")),
     ("filename_line", re.compile(
+        r"(?<![A-Za-z0-9_.\-/\\:])"
+        r"(?:(?:\.{1,2}|[A-Za-z0-9_.\-\u4e00-\u9fff]+)[\\/])*"
         r"[A-Za-z0-9_.\-\u4e00-\u9fff]+"
         r"\.(?:md|txt|json|html|htm|pdf|docx|xlsx|pptx)\s*[:：]\s*\d+"
         r"(?:\s*[-–]\s*\d+)?")),
@@ -143,11 +145,13 @@ def _validate_explicit_locators(refs: list[str], inventory: set[str],
                                 root: Path | None) -> dict:
     if root is None:
         return {"checked": 0, "valid": 0, "invalid": [], "unresolved": [],
+                "resolved": [],
                 "skipped": "SOURCE_ROOT_NOT_PROVIDED"}
     line_cache: dict[str, int] = {}
     checked = valid = 0
     invalid: list[dict] = []
     unresolved: list[dict] = []
+    resolved: list[dict] = []
     unique_rel = {Path(rel).name: rel for rel in inventory}
     name_counts: dict[str, int] = {}
     for rel in inventory:
@@ -188,17 +192,37 @@ def _validate_explicit_locators(refs: list[str], inventory: set[str],
                 ref, re.I,
             )
             if m:
-                name = Path(m.group(1)).name
-                if name_counts.get(name) == 1:
-                    rel = unique_rel[name]
+                raw_name = m.group(1).replace("\\", "/")
+                if "/" in raw_name or raw_name.startswith("."):
+                    rel = _safe_rel(raw_name)
+                    if rel is None:
+                        invalid.append({
+                            "ref": ref,
+                            "reason": "UNSAFE_OR_INVALID_PATH",
+                        })
+                        checked += 1
+                        continue
+                    if rel not in inventory or not (root / rel).is_file():
+                        invalid.append({
+                            "ref": ref,
+                            "reason": "FILE_NOT_FOUND",
+                        })
+                        checked += 1
+                        continue
                     line = int(m.group(2))
                     line_end = int(m.group(3)) if m.group(3) else line
                 else:
-                    unresolved.append({
-                        "ref": ref,
-                        "reason": "UNKNOWN_OR_AMBIGUOUS_SOURCE",
-                    })
-                    continue
+                    name = raw_name
+                    if name_counts.get(name) == 1:
+                        rel = unique_rel[name]
+                        line = int(m.group(2))
+                        line_end = int(m.group(3)) if m.group(3) else line
+                    else:
+                        unresolved.append({
+                            "ref": ref,
+                            "reason": "UNKNOWN_OR_AMBIGUOUS_SOURCE",
+                        })
+                        continue
         if not rel or line is None:
             continue
         checked += 1
@@ -218,11 +242,230 @@ def _validate_explicit_locators(refs: list[str], inventory: set[str],
                             "max_line": maximum})
             continue
         valid += 1
+        resolved.append({"ref": ref, "path": rel, "line": line,
+                         "line_end": line_end})
     return {
         "checked": checked,
         "valid": valid,
         "invalid": invalid,
         "unresolved": unresolved,
+        "resolved": resolved,
+    }
+
+
+NORMATIVE_CANONICAL = {
+    "MUST NOT": "MUST NOT",
+    "SHALL NOT": "MUST NOT",
+    "SHOULD NOT": "SHOULD NOT",
+    "NOT RECOMMENDED": "NOT RECOMMENDED",
+    "MUST": "MUST",
+    "SHALL": "MUST",
+    "REQUIRED": "MUST",
+    "SHOULD": "SHOULD",
+    "RECOMMENDED": "RECOMMENDED",
+    "MAY": "MAY",
+    "OPTIONAL": "MAY",
+}
+NORMATIVE_MODAL_ALT = (
+    r"MUST NOT|SHALL NOT|SHOULD NOT|NOT RECOMMENDED|REQUIRED|"
+    r"RECOMMENDED|MUST|SHALL|SHOULD|MAY|OPTIONAL"
+)
+NORMATIVE_MODAL_RE = re.compile(
+    r"(?<![A-Za-z0-9_])(" + NORMATIVE_MODAL_ALT + r")(?![A-Za-z0-9_])")
+CONTRASTIVE_RE = re.compile(
+    r"(?<![A-Za-z0-9_])(?P<primary>" + NORMATIVE_MODAL_ALT + r")"
+    r"(?![A-Za-z0-9_])"
+    r"(?:\s+(?:be|a|an))?"
+    r"(?:\s*[,;，；]\s*(?i:not|而非|而不是|非)\s+"
+    r"|\s+(?i:rather\s+than|instead\s+of|而非|而不是)\s+)"
+    r"(?i:(?:(?:a|an|be)\s+)?[`\"']?)"
+    r"(?:" + NORMATIVE_MODAL_ALT + r")(?![A-Za-z0-9_])[`\"']?"
+    r"(?:\s*[,;，；])?")
+POST_NEG_RE = re.compile(
+    r"(?<![A-Za-z0-9_])(?P<modal>" + NORMATIVE_MODAL_ALT + r")"
+    r"(?![A-Za-z0-9_])(?!\s+NOT(?![A-Za-z0-9_]))"
+    r"(?:"
+    r"\s*,?\s*(?:(?:definitely|absolutely|certainly|really|strictly|ever)"
+    r"\s+)?(?i:never|no\s+longer|no\s+more|cannot|can't|"
+    r"not(?!\s+(?:surprisingly|unexpectedly|only|merely|simply|just)"
+    r"(?![A-Za-z0-9_])))"
+    r"(?![A-Za-z0-9_])"
+    r"(?:\s+(?:be|treated|considered|interpreted))?"
+    r"(?:\s+(?:" + NORMATIVE_MODAL_ALT + r")(?![A-Za-z0-9_]))?"
+    r"|\s*,?\s*(?i:(?:under|at|by|in|on)\s+no\s+(?:circumstances?|"
+    r"conditions?|time|point|means|way|case|account))(?![A-Za-z0-9_])"
+    r"|\s*,?\s*(?i:not)(?![A-Za-z0-9_])"
+    r"(?!\s+(?:surprisingly|unexpectedly|only|merely|simply|just)"
+    r"(?![A-Za-z0-9_]))"
+    r"(?:\s+(?:be|treated|considered|interpreted))?"
+    r"(?:\s+(?:" + NORMATIVE_MODAL_ALT + r")(?![A-Za-z0-9_]))?"
+    r"|\s*,?\s*(?:絕不|决不|決不|绝不|並不|從不|從來不|毋須|毋需|不再|不是|"
+    r"並非|不能|不可|不會|無法|無需|無須|不|未|非|沒))")
+PRE_NEG_RE = re.compile(
+    r"(?:"
+    r"(?i:(?<![A-Za-z0-9_])(?:not|no|never|cannot|can't|isn't|aren't|"
+    r"doesn't|don't|didn't|won't|wouldn't|shouldn't|couldn't|"
+    r"is\s+not|are\s+not|can\s+not|does\s+not|do\s+not|did\s+not))"
+    r"(?i:(?:[\s,]+(?:necessarily|longer|really|always|absolutely|"
+    r"strictly|in|any|sense|a|an|be|the|absolute|one|single|mandatory|"
+    r"formal|legal|general|have|has|had|to|considered|viewed|regarded|"
+    r"deemed|seen|really|necessarily|kind|sort|form|type|way|means|"
+    r"at|all|by|no|under|circumstances?|conditions?|case|any|in|on))*)"
+    r"(?i:[\s,]+[`\"']?)"
+    r"|(?:不一定|不必然|未必|未必然|無需|無須|毋須|不必|不需要|"
+    r"不是|並非|不再|非|不能|不可|不會|無法)(?:是)?"
+    r"(?:一項|一個|一種|項|個|絕對的|必然的)?\s*[`「\"]?"
+    r")(" + NORMATIVE_MODAL_ALT + r")(?![A-Za-z0-9_])[`」\"]?"
+)
+
+
+CLAUSE_SPLIT_RE = re.compile(
+    r"[.!?;,:，；：\n]|。|？|！|且|但|但是|然而|(?i:\band\b|\bbut\b)")
+REPORT_NEG_CUE_RE = re.compile(
+    r"(?i)(?<![A-Za-z])(?:not|no|never|cannot|can't|isn't|aren't|"
+    r"doesn't|don't|didn't|won't|wouldn't|shouldn't|couldn't|"
+    r"neither|nor)(?![A-Za-z])|"
+    r"無(?!例外|條件|疑|論)|[不未非沒別]|無需|不需|不必|並非|不是|"
+    r"不再|無法|不能|不可|不會|毋須|毋需"
+)
+AFFIRMATIVE_IDIOM_RE = re.compile(
+    r"(?i)\b(?:no\s+doubt|no\s+wonder|no\s+question|without\s+limitation|"
+    r"not\s+only|does\s+not\s+change\s+the\s+fact\s+that|"
+    r"doesn't\s+change\s+the\s+fact\s+that|there\s+is\s+no\s+denying"
+    r"(?:\s+that)?|cannot\s+be\s+denied(?:\s+that)?|"
+    r"can't\s+be\s+denied(?:\s+that)?)\b"
+)
+
+
+def _modal_tokens(text: str, *, aggressive_negation: bool = False) -> list[str]:
+    normalised = (text or "").replace("\u2019", "'").replace("\u2018", "'")
+    protected = re.sub(
+        r"(?<![A-Za-z0-9_])NOT\s+RECOMMENDED(?![A-Za-z0-9_])",
+        "\x00", normalised)
+    cleaned = CONTRASTIVE_RE.sub(
+        lambda m: m.group("primary"), protected)
+    tokens: list[str] = []
+    if aggressive_negation:
+        def _post_negated(match) -> str:
+            canon = NORMATIVE_CANONICAL[match.group("modal").upper()]
+            tokens.append("NOT " + canon)
+            return " "
+
+        cleaned = POST_NEG_RE.sub(_post_negated, cleaned)
+
+        def _pre_negated(match) -> str:
+            canon = NORMATIVE_CANONICAL[match.group(1).upper()]
+            tokens.append("NOT " + canon)
+            return " "
+
+        cleaned = PRE_NEG_RE.sub(_pre_negated, cleaned)
+    tokens.extend(["NOT RECOMMENDED"] * cleaned.count("\x00"))
+    cleaned = cleaned.replace("\x00", " ")
+    for match in NORMATIVE_MODAL_RE.finditer(cleaned):
+        canon = NORMATIVE_CANONICAL[match.group(1).upper()]
+        negated = False
+        if aggressive_negation:
+            prefix = cleaned[:match.start()]
+            clause = CLAUSE_SPLIT_RE.split(prefix)[-1]
+            clause = AFFIRMATIVE_IDIOM_RE.sub(" ", clause)
+            negated = bool(REPORT_NEG_CUE_RE.search(clause))
+        tokens.append(("NOT " + canon) if negated else canon)
+    return tokens
+
+
+def _check_normative_strength(report_text: str, explicit_validation: dict,
+                              root: Path | None) -> dict:
+    """Deterministic local check: a report line that states formal modal
+    strength and cites explicit locators must keep those modals within the
+    union of the cited source excerpts. It is lexical, not semantic truth."""
+    lines = report_text.splitlines()
+    modal_rows = [
+        (lineno, sorted(set(_modal_tokens(line, aggressive_negation=True))))
+        for lineno, line in enumerate(lines, start=1)
+        if _modal_tokens(line, aggressive_negation=True)
+    ]
+    if root is None:
+        return {
+            "checked_lines": 0,
+            "modal_line_count": len(modal_rows),
+            "resolved_locators": 0,
+            "mismatches": [],
+            "mismatch_count": 0,
+            "skipped": "SOURCE_ROOT_NOT_PROVIDED",
+        }
+    by_ref = {
+        item["ref"]: item
+        for item in (explicit_validation.get("resolved") or [])
+        if isinstance(item, dict) and isinstance(item.get("ref"), str)
+    }
+    unresolved_refs = {
+        item["ref"] for item in (explicit_validation.get("unresolved") or [])
+        if isinstance(item, dict) and isinstance(item.get("ref"), str)
+    }
+    cache: dict[str, list[str]] = {}
+    mismatches = []
+    for lineno, report_modals in modal_rows:
+        context = "\n".join(lines[lineno - 1:min(len(lines), lineno + 2)])
+        line_matches, _, _ = _extract_locators(context)
+        resolved_refs = []
+        seen_refs = set()
+        unresolved_in_context = set()
+        for ref in line_matches:
+            item = by_ref.get(ref)
+            if item and ref not in seen_refs:
+                seen_refs.add(ref)
+                resolved_refs.append(item)
+            if ref in unresolved_refs:
+                unresolved_in_context.add(ref)
+        if not resolved_refs:
+            mismatches.append({
+                "line": lineno,
+                "refs": sorted(seen_refs | unresolved_in_context),
+                "reported_modals": report_modals,
+                "supported_modals": [],
+                "unsupported_modals": report_modals,
+                "reason": (
+                    "UNRESOLVED_LOCATOR_FOR_MODAL_CLAIM"
+                    if unresolved_in_context
+                    else "NO_VALIDATED_LOCATOR_FOR_MODAL_CLAIM"),
+            })
+            continue
+        source_modals: set[str] = set()
+        for item in resolved_refs:
+            rel = item["path"]
+            if rel not in cache:
+                cache[rel] = _read_text(root / rel, "source").splitlines()
+            source_lines = cache[rel]
+            excerpt = "\n".join(
+                source_lines[item["line"] - 1:item["line_end"]])
+            source_modals.update(
+                _modal_tokens(excerpt, aggressive_negation=True))
+        unsupported = sorted(set(report_modals) - source_modals)
+        if unresolved_in_context:
+            mismatches.append({
+                "line": lineno,
+                "refs": sorted(unresolved_in_context),
+                "reported_modals": report_modals,
+                "supported_modals": sorted(source_modals),
+                "unsupported_modals": unsupported,
+                "reason": "UNRESOLVED_LOCATOR_FOR_MODAL_CLAIM",
+            })
+        if unsupported or not source_modals:
+            mismatches.append({
+                "line": lineno,
+                "refs": [item["ref"] for item in resolved_refs],
+                "reported_modals": report_modals,
+                "supported_modals": sorted(source_modals),
+                "unsupported_modals": unsupported,
+                "reason": ("SOURCE_MODALS_ABSENT" if not source_modals
+                           else "REPORTED_MODAL_NOT_SUPPORTED"),
+            })
+    return {
+        "checked_lines": len(modal_rows),
+        "modal_line_count": len(modal_rows),
+        "resolved_locators": len(by_ref),
+        "mismatches": mismatches[:50],
+        "mismatch_count": len(mismatches),
     }
 
 
@@ -381,6 +624,20 @@ def cmd_report_audit(args: list[str], ctx: dict) -> dict:
         errors.append("MISSING_DIMENSION:" + dim)
     for bad in explicit_validation["invalid"]:
         errors.append("INVALID_FILE_LOCATOR:" + str(bad.get("ref")))
+    for bad in explicit_validation["unresolved"]:
+        errors.append("UNRESOLVED_FILE_LOCATOR:" + str(bad.get("ref")))
+    normative_strength = _check_normative_strength(
+        report_text, explicit_validation, root)
+    if (normative_strength.get("skipped") == "SOURCE_ROOT_NOT_PROVIDED"
+            and int(normative_strength.get("modal_line_count") or 0) > 0):
+        errors.append("NORMATIVE_SOURCE_ROOT_REQUIRED")
+    for mismatch in normative_strength.get("mismatches") or []:
+        reported = "+".join(mismatch.get("reported_modals") or []) or "NONE"
+        supported = "+".join(mismatch.get("supported_modals") or []) or "NONE"
+        ref = (mismatch.get("refs") or ["UNLOCATED"])[0]
+        errors.append(
+            f"NORMATIVE_STRENGTH_MISMATCH:L{mismatch.get('line')}:"
+            f"{reported}!={supported}@{ref}:{mismatch.get('reason')}")
     locator_count = len(matches)
     distinct_locator_count = len(distinct)
     min_locators = int(threshold["min_locators"])
@@ -423,6 +680,7 @@ def cmd_report_audit(args: list[str], ctx: dict) -> dict:
         "locator_pattern_counts": pattern_counts,
         "distinct_locator_sample": distinct[:30],
         "explicit_file_locators": explicit_validation,
+        "normative_strength": normative_strength,
         "source_inventory": source_info,
         "thresholds": {
             "min_locators": min_locators,

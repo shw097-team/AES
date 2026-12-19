@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import math
 import re
 from datetime import date, datetime, timedelta
@@ -23,6 +24,124 @@ HIGH_RISK_PROFILE_MARKERS = (
     "反證", "root cause", "rca", "安全", "security", "rfc", "跨文件",
     "多來源", "實驗", "架構", "architecture", "工程", "negative test",
 )
+ENTRY_ROUTE_RULE_VERSION = "CKRS_ENTRY_ROUTE_V1"
+FULL_GATE_MARKERS = (
+    "綜合", "整合", "比較", "評估", "分析", "研究", "深入", "反證", "反例",
+    "缺口", "取捨", "規劃", "設計", "方案", "架構", "選型", "控制", "測試",
+    "清單", "遷移", "假前提", "真偽", "更正", "糾正", "RCA", "根因",
+    "跨文件", "多來源", "多個", "RFC", "規範", "版本差異", "工程", "降級",
+    "條件", "例外", "計劃", "計畫", "研究報告", "MUST", "SHOULD", "MAY",
+    "調查", "除錯", "根本原因", "為什麼", "原因", "bug", "逾時", "效能",
+    "定位", "cause",
+    "故障", "debug", "debugging", "troubleshoot", "why", "failure",
+    "incident", "postmortem", "false premise", "counterexample",
+    "counter-example", "unit test", "multi-part", "question ",
+    "RECOMMENDED", "compare", "evaluate", "research", "investigate",
+    "synthesis", "synthesize", "architecture", "design", "control",
+    "negative test", "counterevidence", "root cause", "normative",
+    "specification", "migration", "test plan", "tradeoff", "gap",
+)
+ATOMIC_LOOKUP_MARKERS = (
+    "查找", "尋找", "搜尋", "檢索", "代號", "locator", "lookup",
+    "find", "search", "exact code", "精確值",
+)
+SUBQUESTION_RE = re.compile(
+    r"\([1-9]\)|（[1-9]）|(?:^|[\s；;，,])(?:[1-9][.)、]|[（(][1-9][）)])|"
+    r"(?:^|[\s；;，,])(?:[一二三四五六七八九十]+、|"
+    r"第[一二三四五六七八九十]+[、，,項點問]|"
+    r"[（(][一二三四五六七八九十]+[）)]|問題\s*\d+|Q\d+)",
+    re.MULTILINE,
+)
+MULTI_TARGET_FILE_RE = re.compile(
+    r"(?<![\w.\-])(?:[A-Za-z0-9_.\-\u4e00-\u9fff]+[\\/])*"
+    r"[A-Za-z0-9_.\-\u4e00-\u9fff]+"
+    r"\.(?:md|txt|tsv|jsonl|json|csv|py|ya?ml|toml|ini|cfg|conf|log|xml|sql|env|"
+    r"properties|gradle|lock|html?|pdf|docx?|xlsx?|pptx?|csv|"
+    r"js|ts|tsx|jsx|go|rs|java|c|h|cpp|sh|ps1|zip|tar|gz|tgz|bz2|xz|7z|rar|"
+    r"whl|jar|war|ear|exe|dll|so|dylib|wasm|bin|img|iso|db|sqlite|"
+    r"patch|diff|bak|old|tmp|swp|map|lockb|yaml)(?![A-Za-z0-9_])"
+    r"|(?<![\w.\-])(?:[A-Za-z0-9_.\-\u4e00-\u9fff]+[\\/])*"
+    r"[A-Za-z0-9_\-\u4e00-\u9fff]+\.[A-Za-z][A-Za-z0-9]{1,7}"
+    r"(?![A-Za-z0-9_])"
+    r"(?:\s*[:：]\s*\d+(?:\s*[-–]\s*\d+)?)?"
+    r"|(?<![A-Za-z0-9_.\-])(?:Dockerfile|Makefile|Containerfile|"
+    r"Procfile|Vagrantfile|Jenkinsfile|Rakefile|Gemfile)"
+    r"(?![A-Za-z0-9_])(?:\s*[:：]\s*\d+(?:\s*[-–]\s*\d+)?)?"
+    r"|(?<![A-Za-z0-9_.\-])\.[A-Za-z][A-Za-z0-9_.\-]{1,30}"
+    r"(?![A-Za-z0-9_])"
+    r"|file:[^\s`'\"<>]+:\d+"
+)
+TARGET_SPLIT_SLASH_RE = re.compile(
+    r"(?i)(\.(?:md|txt|tsv|jsonl|json|csv|py|ya?ml|toml|ini|cfg|conf|log|"
+    r"xml|sql|env|properties|gradle|lock|html?|pdf|docx?|xlsx?|pptx?|"
+    r"js|ts|tsx|jsx|go|rs|java|c|h|cpp|sh|ps1|zip|tar|gz|tgz|bz2|xz|"
+    r"7z|rar|whl|jar|war|ear|exe|dll|so|dylib|wasm|bin|img|iso|db|"
+    r"sqlite|patch|diff|bak|old|tmp|swp|map|lockb|yaml))[\\/]"
+    r"(?=[A-Za-z0-9_.\-\u4e00-\u9fff]+\.[A-Za-z][A-Za-z0-9]{1,7})"
+)
+TARGET_SPLIT_CJK_RE = re.compile(
+    r"(?i)(\.[A-Za-z0-9]{1,8})\s*(?:以及|并且|並|并|和|或|及|與|与|跟)"
+    r"(?=(?:[A-Za-z0-9_.\-\u4e00-\u9fff]+[\\/])*"
+    r"(?:\.[A-Za-z0-9_.\-]{1,30}|"
+    r"[A-Za-z0-9_\-\u4e00-\u9fff]+\.[A-Za-z0-9]{1,8}))"
+)
+LOOKUP_VERB_RE = re.compile(
+    r"(?i)(?<![a-z])(?:find|lookup|look\s+up|search|locate)(?![a-z])"
+    r"|查找|尋找|搜尋|檢索|(?<![調檢查找尋])查(?![找尋])"
+)
+EN_COMPARATIVE_THAN = (
+    r"(?:more|less)\s+[a-z][a-z0-9_-]*\s+than|"
+    r"(?!(?:other|rather|after|later|earlier|under|over|never|ever|"
+    r"whether|either|neither|together|further|former|inner|outer)\b)"
+    r"[a-z]{3,}er\s+than"
+)
+FULL_SYNTHESIS_RE = re.compile(
+    r"(?i)(?<![a-z])(?:pros\s+and\s+cons|advantages?|disadvantages?|"
+    r"trade[- ]?offs?|differences?|differ(?:s|ed|ence|ences)?|"
+    r"versus|vs\.?(?![A-Za-z0-9_-])(?!\s+code(?![a-z]))|"
+    r"compar(?:e|es|ed|ison|isons|ing)|"
+    r"summar(?:y|ize|ise|izes|ized|ised|izing|ising)|"
+    r"explain(?:s|ed|ing)?|describe(?:s|d|ing)?|claims?|"
+    r"better|best|assess(?:ment)?|analy[sz](?:e|es|ed|ing|is)|"
+    r"discuss(?:es|ed|ing)?|interpret(?:s|ed|ing)?|faster|slower|"
+    r"larger|smaller|contrast(?:s|ed|ing)?|between|prefer(?:s|red|ence)?|"
+    r"safer|worse|preferable|cheaper|"
+    r"more\s+(?:secure|reliable|efficient|effective|safe|accurate|usable|scalable|cheap|fast)|"
+    + EN_COMPARATIVE_THAN + r"|"
+    r"pros?\s*/\s*cons?|tell\s+me|show\s+me|give\s+me|"
+    r"告訴我|告訴|列出|回報|顯示|給我|是否比|更安全|更便宜|更差|更貴|"
+    r"更可靠|更穩定|更有效|更穩健|更清楚|更完整|更簡潔|更容易|更困難|"
+    r"更嚴格|更寬鬆|更快|更慢|更好|更佳|較好|較佳|較安全|較穩定|"
+    r"是否更[\u4e00-\u9fff]{1,6}|比.{1,24}(?:更|較|還)|"
+    r"更(?:佳|好|差|快|慢|穩健|安全|可靠|有效|便宜|貴|完整|清楚))"
+    r"(?![a-z])"
+    r"|(?<![a-z])both\s+(?:files?|documents?|docs?|sources?)(?![a-z])"
+    r"|兩者|兩份|兩個|異同|優缺點|優劣|差別|差異|有何不同|分別|"
+    r"總結|摘要|哪個|哪一個|較好|較佳|比較|對比"
+)
+INTERNAL_SENTENCE_BREAK_RE = re.compile(
+    r"[。！？!?]\s*\S|"
+    r"(?<![Ee]\.[Gg])(?<![Ii]\.[Ee])(?<![Vv][Ss])"
+    r"\.\s+[A-Za-z0-9\u4e00-\u9fff]|\n|;"
+)
+UPPER_TARGET_ID_RE = re.compile(r"(?<![A-Za-z0-9_])[A-Z][A-Z0-9_-]{3,}(?![A-Za-z0-9_])")
+COMPOUND_LOOKUP_RE = re.compile(
+    r"(?i)(?<![a-z])(?:and|or|plus|then)(?![a-z])|"
+    r"以及|並且|并|並|及|和|與|跟|或"
+)
+FOLLOWUP_CMD_RE = re.compile(
+    r"(?i)(?:[.!?。！？;；\n]|[,，:：])\s*"
+    r"(?:(?:please|kindly|also|then)\s+)?"
+    r"(?:check|double-check|review|summari[sz]e|explain|tell|show|"
+    r"describe|verify|validate|confirm|find|search|read|inspect|compare|"
+    r"analy[sz]e|list|give|return|translate|recheck|ensure|open|use|"
+    r"look(?:\s+at)?|answer|cite|quote)(?![a-z])"
+    r"|(?:[.!?。！？;；\n]|[,，:：])\s*(?:請|然後|並請|並|再)?\s*"
+    r"(?:檢查|確認|驗證|核對|列出|整理|整合|分析|比較|總結|摘要|"
+    r"說明|告訴|回報|顯示|給我|檢查內容)"
+    r"|(?:\s|^)(?:然後|再|並|並請|請)\s*"
+    r"(?:檢查|確認|驗證|分析|整理|列出|回報|顯示|告訴|給我)"
+)
 NATIVE_ORCHESTRATION_CONTRACT = {
     "required": True,
     "goal_required": True,
@@ -30,6 +149,9 @@ NATIVE_ORCHESTRATION_CONTRACT = {
     "native_subagents_required": True,
     "min_lanes": 2,
     "max_lanes": 4,
+    "max_initial_lanes": 2,
+    "max_total_lanes": 4,
+    "require_recorded_gap_for_extra_lanes": True,
     "main_canonical_writer": True,
     "host_capability_required": True,
     "receipt_required": True,
@@ -37,6 +159,103 @@ NATIVE_ORCHESTRATION_CONTRACT = {
         "BLOCKED_HOST_CAPABILITY_OR_EXPLICIT_LIMITED"
     ),
 }
+
+
+def _route_marker_present(marker: str, text_low: str) -> bool:
+    marker_low = marker.casefold()
+    if marker_low.isascii():
+        return re.search(
+            r"(?<![a-z0-9_])" + re.escape(marker_low) + r"(?![a-z0-9_])",
+            text_low,
+        ) is not None
+    return marker_low in text_low
+
+
+def classify_entry_route(question: str) -> dict:
+    """Conservative deterministic entry route; atomic requires affirmative
+    single-lookup evidence and no full-gate trigger."""
+    text = (question or "").strip()
+    low = text.casefold()
+    full_matches = [
+        marker for marker in FULL_GATE_MARKERS
+        if _route_marker_present(marker, low)
+    ]
+    subq_count = len(SUBQUESTION_RE.findall(text))
+    target_text = TARGET_SPLIT_SLASH_RE.sub(r"\1 ", text)
+    target_text = TARGET_SPLIT_CJK_RE.sub(r"\1 ", target_text)
+    multi_targets = MULTI_TARGET_FILE_RE.findall(target_text)
+    text_without_targets = MULTI_TARGET_FILE_RE.sub(" ", target_text)
+    upper_targets = UPPER_TARGET_ID_RE.findall(
+        text_without_targets)
+    lookup_verbs = LOOKUP_VERB_RE.findall(text)
+    synthesis_hits = FULL_SYNTHESIS_RE.findall(text)
+    explicit_single_target = bool(
+        (len(multi_targets) >= 1 and len(set(upper_targets)) <= 1)
+        or (len(multi_targets) == 0 and len(set(upper_targets)) == 1)
+    )
+    lookup_present = bool(lookup_verbs) or any(
+        _route_marker_present(marker, low)
+        for marker in ATOMIC_LOOKUP_MARKERS
+    )
+    compound_clause = (
+        bool(COMPOUND_LOOKUP_RE.search(text_without_targets)) and lookup_present
+    )
+    followup_clause = bool(
+        FOLLOWUP_CMD_RE.search(text_without_targets)
+        and lookup_present
+    )
+    atomic_matches = [
+        marker for marker in ATOMIC_LOOKUP_MARKERS
+        if _route_marker_present(marker, low)
+    ]
+    reasons: list[str] = []
+    if full_matches:
+        reasons.extend("full_trigger:" + m for m in full_matches[:20])
+    if subq_count >= 2:
+        reasons.append(f"multiple_subquestions:{subq_count}")
+    if len(multi_targets) >= 2:
+        reasons.append(f"multiple_target_locators:{len(multi_targets)}")
+    if len(set(upper_targets)) >= 2:
+        reasons.append(f"multiple_upper_identifiers:{len(set(upper_targets))}")
+    if len(lookup_verbs) >= 2:
+        reasons.append(f"multiple_lookup_commands:{len(lookup_verbs)}")
+    if synthesis_hits:
+        reasons.extend(
+            "full_synthesis_trigger:" + str(hit).casefold()[:40]
+            for hit in synthesis_hits[:8]
+        )
+    if compound_clause:
+        reasons.append("compound_lookup_clause")
+    if followup_clause:
+        reasons.append("followup_command_clause")
+    full_required = bool(
+        full_matches or subq_count >= 2 or len(multi_targets) >= 2
+        or len(set(upper_targets)) >= 2 or len(lookup_verbs) >= 2
+        or synthesis_hits or compound_clause or followup_clause
+    )
+    if full_required:
+        mode = "FULL_RESEARCH_GATE"
+    elif (
+        atomic_matches
+        and explicit_single_target
+        and (text.count("?") + text.count("？")) <= 1
+        and len(text) <= 160
+    ):
+        mode = "NON_RESEARCH_ATOMIC"
+        reasons.extend("explicit_single_lookup:" + m for m in atomic_matches[:8])
+        if not reasons:
+            reasons.append("single_lookup_without_full_trigger")
+    else:
+        mode = "FULL_RESEARCH_GATE"
+        reasons.append("conservative_default_no_atomic_evidence")
+    return {
+        "schema_version": 1,
+        "kind": "EntryRouteCertificate",
+        "rule_version": ENTRY_ROUTE_RULE_VERSION,
+        "mode": mode,
+        "question_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+        "reasons": sorted(dict.fromkeys(reasons)),
+    }
 
 DIMENSION_HINTS = (
     ("original_intent", ("原始意圖", "原意", "意圖")),
@@ -289,7 +508,12 @@ def _exec_plan(profile: str, fast_path: bool) -> dict:
                 ),
             },
         ],
-        "max_gap_rounds": 1 if fast_path else 2,
+        "max_gap_rounds": 2 if profile == "deep" else 1,
+        "wave_policy": {
+            "max_initial_lanes": 2,
+            "max_total_lanes": 4,
+            "extra_lanes_require_recorded_gap": True,
+        },
     }
 
 
@@ -460,6 +684,7 @@ def parse_brief(question: str, scope=None, now: datetime | None = None,
     scope_out = _normalize_scope(scope)
     markers = [m for m in COMPLEX_MARKERS if m.lower() in question.lower()]
     multi_lane = len(question) >= 45 or len(markers) >= 2
+    entry_route = classify_entry_route(question)
     depth = "multi_lane" if multi_lane else "single_line"
     mode = _select_mode(question, markers, research_mode)
     research_profile = _select_research_profile(
@@ -518,6 +743,7 @@ def parse_brief(question: str, scope=None, now: datetime | None = None,
         "research_mode": mode,
         "research_profile": research_profile,
         "fast_path": fast_path,
+        "entry_route": entry_route,
         "orchestration_contract": dict(NATIVE_ORCHESTRATION_CONTRACT),
         "goal_card": goal_card,
         "exec_plan": exec_plan,
@@ -553,6 +779,7 @@ def parse_brief(question: str, scope=None, now: datetime | None = None,
         "time_window": _parse_time_window(question, today),
         "research_mode": mode,
         "default_mode": DEFAULT_RESEARCH_MODE,
+        "entry_route": entry_route,
         "deliverable_manifest": manifest,
         "outcome_contract": outcome_contract,
         "dag_profile": dag_profile,

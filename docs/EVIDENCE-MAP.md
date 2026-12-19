@@ -42,3 +42,6 @@
 | Manifest / secret scan / delivery | `DELIVERY-MANIFEST.json`、`evidence/security/secret-scan.json`、`evidence/delivery/README-v02.md`、`AES_Workspace/upgrade-2026.12.19-r2/delivery/readback-v02.json`、`clean-clone-verify-v02.json` | local candidate；remote readback 以實跑 receipt 為準（push 後產生） |
 
 **邊界**：以上全為本地／候選證據（`TEST_ENV_ONLY`），不代表正式 qualification、J5、host authenticity、remote required check、`1+1>2` 或品質/成本優勢；`1+1>2`／品質優勢維持 `NOT_PROVEN`；PA-ASES `PRODUCT_HOLD`/J5、CKRS v0.6.1 release/license、AES LICENSE 不變。
+
+**v0.2.0 交付固定點（Iteration 3）**：遠端 `shw097-team/AES` main commit `657b29cd5c38c8cbea80ae67edfcdf3f95dd94b2`、tree `452976d2d4089918a1ced14c95d4adc679834aec` 已由 `delivery/readback-v02.json` 驗證一致；remote clean clone `clean-clone-v02` 之 version/doctor/verify-manifest/pytest 全過（`delivery/clean-clone-verify-v02.json`）。本封存 commit 的遠端讀回/clean-clone 結果另存 `delivery/readback-v02-final.json`、`delivery/clean-clone-verify-v02-final.json`。全部仍為 local/candidate `TEST_ENV_ONLY`，不宣正式 qualification、J5、remote required check 或 `1+1>2`。
+

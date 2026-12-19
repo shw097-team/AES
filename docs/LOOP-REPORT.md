@@ -12,7 +12,7 @@
 |---|---|---|
 | 1 | CKRS 0.6.1 gate 研究（probe→bootstrap→2 唯讀 lanes→activation verify→3 lexical searches→JIT O0–O8→completion→closeout）；AMBP r2 檔案更新；PA-ASES compile 重編 bundle；實作 v0.2.0 程式/測試；首次 pytest 9 failures→RCA→修補 | 核心功能與初始 102 tests 基線完成；CKRS closeout strict PASS（44 locators、coverage 0.871、`LOCAL_TEST_ENV_ONLY_STRUCTURAL_PORTABLE_EXECPLAN`）；AMBP bundle verify 6 成員 |
 | 2 | 真 E2E、doctor、fresh-context 唯讀 reviewer 審查→初審 FAIL（4 P1 F01–F04、9 P2 F05–F13）→RCA→修補全部 13 項→bundle 重編→全套回歸 | **107 tests、0 failed、0 error、1 skip**；E2E exit 0（activation_accepts_binding=true、bundle digest `20125757…`）；disposition 見 `evidence/review/fresh-review-4.md`、`evidence/loop/LOOP-LOG.md` Iteration 2 |
-| 3 | 最終整理：acceptance cases 狀態、README/AGENTS/LOOP 報告、CKRS 研究證據副本、pytest/E2E 重跑、manifest 重建驗證、secret scan、git commit、push 並 readback、clean clone 驗證 | 交付證據在 `AES_Workspace/upgrade-2026.12.19-r2/delivery/`（readback-v02.json、clean-clone-verify-v02.json）與 `evidence/delivery/README-v02.md`；最終 commit SHA 以 workspace delivery receipt 的遠端讀回為準（push 後補記） |
+| 3 | 最終封存：acceptance AC-AES-01..26（AC-26 PASS_TESTED）、fresh-review-4 disposition、CKRS 研究證據副本、pytest/E2E 重跑、manifest 重建驗證、secret scan 0、git commit/push（`657b29c`，tree `452976d`）、remote readback 一致、remote clean clone 驗證（version/doctor/manifest/pytest 全過） | **完成**：107 tests（0 failed/error、1 具名 skip）、E2E exit 0、doctor ok、bundle digest `20125757…`；`delivery/readback-v02.json` match commit/tree=true、`delivery/clean-clone-verify-v02.json` ok=true；本 Iteration 3 docs/receipt 內容另以 commit B 推送，最終 readback 見 `delivery/readback-v02-final.json` |
 
 ## 驗證摘要（實跑）
 
@@ -21,7 +21,7 @@
 - **doctor / manifest**：`python -m aes doctor` ok（profile 0.2.0 + bundle r2）；`DELIVERY-MANIFEST.json` 重建並 verify PASS（含所有版本化檔案；排除 __pycache__/`.git`）。
 - **secret scan**：`scripts/secret_scan.py` findings_count=0（不 echo 憑證）。
 - **fresh review**：`evidence/review/fresh-review-4.md`（新 context 唯讀子代理 Faraday；初審 FAIL 4 P1/9 P2 → 全部修補 → 107 tests 回歸；細節見該檔）。
-- **交付**：`shw097-team/AES` main push readback 與 clean clone 驗證（receipts：`AES_Workspace/upgrade-2026.12.19-r2/delivery/readback-v02.json`、`clean-clone-verify-v02.json`；說明：`evidence/delivery/README-v02.md`）。
+- **交付**：`shw097-team/AES` main push readback 與 clean clone 驗證成功（commit `657b29cd5c38c8cbea80ae67edfcdf3f95dd94b2`、tree `452976d2d4089918a1ced14c95d4adc679834aec`；receipts：`AES_Workspace/upgrade-2026.12.19-r2/delivery/readback-v02.json`、`clean-clone-verify-v02.json`；說明：`evidence/delivery/README-v02.md`）。本封存 commit（commit B）的遠端讀回另存 `delivery/readback-v02-final.json`、`clean-clone-verify-v02-final.json`。
 
 ## 限制與未達（誠實列示）
 

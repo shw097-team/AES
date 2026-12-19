@@ -1,6 +1,6 @@
 # Exec Plan — CKRS v0.6.2 Promotion Readiness + Independent Review + Held-Out Eval
 
-Status: LOCAL_EVIDENCE_READY (final push/closeout pending)
+Status: COMPLETE (FDE P01–P08 APPLIED; local TEST_ENV_ONLY evidence; candidate only)
 
 ## DAG
 

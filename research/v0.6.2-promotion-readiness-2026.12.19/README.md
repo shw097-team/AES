@@ -1,6 +1,6 @@
 # CKRS v0.6.2 Promotion Readiness, Independent Review & Held-Out Evaluation
 
-Status: **LOCAL_EVIDENCE_READY — candidate feature branch; NOT A FORMAL RELEASE**
+Status: **LOCAL_EVIDENCE_READY + PUSHED TO FEATURE BRANCH — NOT A FORMAL RELEASE**
 
 Formal primary on `main` remains **v0.6.1**; rollback LKG remains **v0.5.0**.
 Final frozen candidate tree:
@@ -30,6 +30,9 @@ Final frozen candidate tree:
 4. **Promotion rehearsal.** Isolated candidate build/install from extracted
    rehearsal ZIP and immutable v0.6.1 rollback install passed; no formal
    release/tag/ZIP/main merge occurred.
+5. **FDE and push.** Promotion-readiness FDE checkpoints P01–P08 are APPLIED
+   (terminal status `COMPLETE`); feature-branch push readback verified in
+   `process/PUSH_READBACK.json`; `main` and tags v0.6.1/v0.5.0 unchanged.
 
 ## Final evidence map
 

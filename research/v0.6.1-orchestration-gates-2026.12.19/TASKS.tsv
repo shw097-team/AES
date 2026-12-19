@@ -1,0 +1,8 @@
+task_id	status	depends_on	write_scope	verification
+V61-T01	DONE		work/ckrs-v061-full-upgrade-2026.12.19/AMBP	AMBP compile selfcheck candidate import
+V61-T02	DONE	T01	plugin-dist/ckrs/skills plugin-dist/ckrs/config plugin-dist/ckrs/plugin.json	three-skill guard version config readback
+V61-T03	DONE	T02	plugin-dist/ckrs/scripts/ckrs_runtime	capability probe dispatch gate activation role closeout
+V61-T04	DONE	T03	skills runtime budget interfaces	hard budget lock charge gated retrieval
+V61-T05	DONE	T02,T03,T04	tests/integration/test_v061_gates + full pytest	10 new gates passed 124 full passed 6 protocol passed
+V61-T06	DONE	T05	review/RCA fixes	fresh review ACCEPT and regression
+V61-T07	DONE	T06	research/v0.6.1-orchestration-gates-2026.12.19	evidence manifest commit push readback

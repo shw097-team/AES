@@ -48,6 +48,10 @@ the CKRS native orchestration candidate. It does not modify `main`, tag
 - No new held-out Native A/B was executed here; no global quality superiority
   or 2–4× cost claim is made. The protocol helpers are local gates, not proof
   of semantic quality or host authenticity.
+- Remote `main` had already advanced by an external additive web-muse profile
+  merge before this task pushed; this task pushed only the feature branch,
+  did not modify `main`, and verified baseline `e511d82` remains an ancestor
+  and tag `v0.5.0` is unchanged.
 
 ## Layout
 

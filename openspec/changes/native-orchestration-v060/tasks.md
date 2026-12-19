@@ -7,4 +7,4 @@
 - [x] V6-T04 Triggered cross-document checklist.
 - [x] V6-T05 New RED→GREEN tests + full product regression.
 - [x] V6-T06 Fresh-context review + RCA/fix/regression.
-- [ ] V6-T07 AMBP self-check, evidence archive, feature-branch push/readback.
+- [x] V6-T07 AMBP self-check, evidence archive, feature-branch push/readback.

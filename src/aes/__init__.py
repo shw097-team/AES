@@ -1,7 +1,7 @@
 """AES — Agentic Engineering Stack (native-first joint orchestration profile)."""
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 VERSION = __version__
-AMBP_REVISION = "2026.12.20-r3"
+AMBP_REVISION = "2026.12.20-r4"
 PROFILE_NAME = "aes-joint"
 PRODUCT_NAME = "AES"

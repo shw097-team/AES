@@ -1,44 +1,42 @@
-# AES v0.3.0 — CLOSEOUT（2026-12-20）
+# AES v0.4.0 — CLOSEOUT
 
 ## 1. 身分
 
-- Product：AES `0.3.0` — 全域整合升級候選（`TEST_ENV_ONLY`）。
-- AMBP：`2026.12.20-r3`；bundle digest 以 `AMBP/bundle/bundle.json` 與 `DELIVERY-MANIFEST.json` 為準。
-- Frontend/UI：無新增；AES 是 stdlib Python CLI + 契約／AMBP。
-- 前版：v0.2.0／`2026.12.19-r2` 保留在 git 歷史與舊 tags/commits；不是現行 source-of-truth。
+- Product：AES `0.4.0` — 全域整合升級候選（`TEST_ENV_ONLY`）。
+- AMBP：`2026.12.20-r4`；bundle digest 見 `AMBP/bundle/bundle.json` 與 `core/AES.lock.json`。
+- Frontend/UI：無；AES 是 stdlib Python CLI＋契約＋AMBP。
+- 前版：v0.3.0 及更早保留於 git 歷史與原 evidence；不作現行 source-of-truth。
 
 ## 2. 完成內容
 
-- P-1：`AES-PA-ASES`（PA main `8a9493e`）與 `AES-CKRS`（CKRS main `2ec7090`／v0.5.0）於 `AES_Workspace` 建獨立 clone；tree/plugin tree 匹配、無 origin、baseline tag、SHA inventory；原始 repo 未改。
-- CKRS v0.5.0 rebaseline：profile pin `ckrs@0.5.0`／tree `6fbabda…`；`bind-ckrs-v050` 驗 brief↔JIT、audit、query summary、manifest 與 canonical report；legacy 0.6.1 binding 被 active activation 拒。
-- Live doctor：`--ckrs-root` 以子程序唯讀讀回 CKRS name/version/tree/runtime dependency；不符 fail-closed。
-- Goal/Plan/loop：`goal_key` 必填 64-hex；同 key alias → `GOAL_KEY_CONFLICT`；ACCEPTED 需 `acceptance_digest` + `evidence_ref`；三輪不重置。
-- Activation：`--ckrs-full` 必填 v0.5 binding；M1 必有 `single_lane_reason`；`SINGLE_LANE_JUSTIFIED_REQUIRED`。
-- CEE：非 synthetic trial 需 telemetry/raw_ref/independent judge provenance；缺則 `EVIDENCE_UNVERIFIED`／`NOT_PROVEN`；synthetic 只證 harness。
-- AMBP r3：14 turns、24 REQ、26 DAG rows、35 acceptance cases；PA-ASES Blueprint Compiler 編譯／bundle 驗證。
+- Owner 2026-12-20 撤回前版相對優勢比較需求與原意；版本升至 `0.4.0`／`2026.12.20-r4`。
+- Profile `claim_status` 只允許 `native_plan_e2e`、`formal_release`；退役 key → `PROFILE_INVALID`。
+- CEE evaluate 固定 `claim_scope="DESCRIPTIVE_ONLY"`；移除退役結果欄位；保留 preregistration／holdout／provenance 完整性。
+- AMBP r4：15 turns、25 REQ、27 DAG、36 AC；OpenSpec 25 scenarios；四 PACK、acceptance、CR-AES-018、Owner 授權同步。
+- 保留 CKRS v0.5.0 唯一基線、P-1 快照、v0.5 bridge、live doctor、goal_key、acceptance binding、activation gate、manifest／bundle 硬化。
 
-## 3. 驗證證據（已收斂；最終 push readback 同步於 workspace `FINAL-REMOTE-READBACK.json`）
+## 3. 驗證證據
 
-- P-1 preimage／receipt：`evidence/freeze/`（repo）＋ `AES_Workspace/freeze-manifests/`。
-- Unit/integration raw：`evidence/tests/pytest-v03.txt`、`evidence/tests/pytest-v03-receipt.json`。
-- E2E：`evidence/e2e/e2e-summary.json`、`evidence/e2e/ckrs-v050-binding-receipt.json`、`evidence/e2e/ckrs-binding-check.json`。
-- 外部 CKRS v0.5 run：`evidence/external/ckrs-v050-run-2026-12-20/`。
-- Fresh review：`evidence/review/`。
-- Secret scan：`evidence/security/secret-scan-v03.json`（0 findings）。
-- Delivery：`evidence/delivery/`；reviewed subject `5f770a1` 的 remote readback 與 delivery drill 已入 repo；最終 bookkeeping commit 的 remote readback／clean clone 以 workspace `upgrade-2026.12.20-v03/delivery-final/` 與 `FINAL-REMOTE-READBACK.json` 為準。
-- Engineering LOOP ≤5：`evidence/loop/LOOP-LOG-v0.3.0.md`。
+- Unit／integration：`evidence/tests/pytest-v04.txt`、`evidence/tests/pytest-v04-receipt.json`
+- E2E：`evidence/e2e/e2e-summary.json`、`evidence/e2e/ckrs-v050-binding-receipt.json`、`evidence/e2e/cee-synthetic-demo.json`
+- Fresh review：`evidence/review/`
+- Secret scan：`evidence/security/secret-scan-v04.json`
+- Delivery drill：`evidence/delivery/build-install-rollback.json`
+- Manifest：`DELIVERY-MANIFEST.json`
+- Readback／clean clone：`evidence/delivery/remote-readback.json`、`evidence/delivery/clean-clone.json`、`AES_Workspace/FINAL-REMOTE-READBACK.json`
+- Engineering LOOP：`evidence/loop/LOOP-LOG-v0.4.0.md`、`docs/LOOP-REPORT.md`
 
 ## 4. 保留邊界
 
-- `1+1>2`、品質／成本優勢 `NOT_PROVEN`。
 - Native Plan E2E `LIMITED`（本機 `plan_available=false`，portable ExecPlan fallback）。
-- `host_authenticity_verified=false`、本地證據 `TEST_ENV_ONLY`、`STRUCTURAL_ONLY_LOCAL_TEST`。
-- PA-ASES `PRODUCT_HOLD`／J5 pending；CKRS/AES license `PENDING`；AES formal release `NOT_AUTHORIZED`。
-- CKRS 0.6.1／0.6.2 僅反例；不改原 tags/ZIP/receipts；不改 PA-ASES/CKRS 原 Workspace。
+- `host_authenticity_verified=false`；結構 receipt `TEST_ENV_ONLY`／`LOCAL_TEST_ENV_ONLY_STRUCTURAL`。
+- PA-ASES `PRODUCT_HOLD`／J5 pending；CKRS/AES license `PENDING`；formal release `NOT_AUTHORIZED`。
+- CKRS `v0.6.1`／`v0.6.2` 僅失敗反例；不改 upstream workspace、tags、ZIP、receipts。
+- CEE 僅描述性比較，無真實效果研究。
 
 ## 5. Rollback
 
-- 程式/文件：`git revert` 本次 v0.3.0 commits，或 checkout 前版 `06da116…`。
-- CKRS binding：移除 `ckrs_v050_bridge` 呼叫並停用 `--ckrs-full`；不可回升 0.6.1。
-- State：保留 SQLite/CEE 原始檔；不手改 DB。安裝候選以私人 wheel/install 目錄替換回復，LKG drill 見交付 evidence。
-
+- 程式／文件：`git revert` v0.4.0 commits，或回 v0.3.0 `fcf73f6cc510acc05e3bec4a52c5c6f202471603`。
+- 安裝：以 delivery drill 的 LKG restore 路徑替換；保留原始候選 evidence。
+- 狀態：保留 SQLite／CEE raw；不手改 DB；`UNKNOWN` 依 reconcile policy。
+- 不可回升 CKRS 0.6.x。

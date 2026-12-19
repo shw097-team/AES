@@ -112,15 +112,15 @@ def test_probe_host_token_boundary_no_substring_false_positive():
 
 def test_profile_loads_and_contract_values():
     p = load_profile(ROOT)
-    assert p["profile"] == "aes-joint" and p["product_version"] == "0.3.0"
-    assert p["ambp_revision"] == "2026.12.20-r3"
+    assert p["profile"] == "aes-joint" and p["product_version"] == "0.4.0"
+    assert p["ambp_revision"] == "2026.12.20-r4"
     assert p["plugin_bindings"]["ckrs"] == "0.5.0"
     assert p["max_delivery_rounds"] == 3
     assert p["lanes"]["shared_max_active_children"] == 3
     assert p["lanes"]["ckrs_full_min_readonly_lanes"] == 2
     assert p["lanes"]["ckrs_full_max_readonly_lanes"] == 4
     assert p["activation"]["require_lane_matrix_for_modes"] == ["M1", "M2", "M3", "M4"]
-    assert p["claim_status"]["synergy_1plus1_gt_2"] == "NOT_PROVEN"
+    assert set(p["claim_status"]) == {"native_plan_e2e", "formal_release"}
     assert set(p["modes"]) == {"M0", "M1", "M2", "M3", "M4"}
 
 

@@ -241,11 +241,14 @@ def load_profile(root: str | Path) -> dict:
     claim = profile["claim_status"]
     if not isinstance(claim, dict):
         _bad_profile("claim_status 必須是物件")
-    for key in ("quality_superiority", "synergy_1plus1_gt_2", "native_plan_e2e", "formal_release"):
+    expected_claim_keys = {"native_plan_e2e", "formal_release"}
+    if set(claim.keys()) != expected_claim_keys:
+        _bad_profile("claim_status 僅允許 native_plan_e2e／formal_release；歷史優勢比較欄位不得再出現")
+    for key in ("native_plan_e2e", "formal_release"):
         if not isinstance(claim.get(key), str) or not claim[key].strip():
             _bad_profile(f"claim_status.{key} 必須是非空字串")
-    if claim["synergy_1plus1_gt_2"] != "NOT_PROVEN" or claim["quality_superiority"] != "NOT_PROVEN":
-        _bad_profile("品質與 1+1>2 claim 必須維持 NOT_PROVEN")
+    if claim["native_plan_e2e"] != "LIMITED_PORTABLE_FALLBACK_ON_HOST_WITHOUT_NATIVE_PLAN":
+        _bad_profile("native_plan_e2e 必須維持 LIMITED portable fallback 狀態")
     if claim["formal_release"] != "NOT_AUTHORIZED":
         _bad_profile("formal_release 必須維持 NOT_AUTHORIZED")
     return profile

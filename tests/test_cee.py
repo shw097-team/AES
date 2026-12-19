@@ -222,7 +222,7 @@ def test_missing_g0_metrics_are_not_assumed_zero(tmp_path):
     result = evaluate_study(study)
     assert result["verdict"] == "FAIL_G0"
     assert result["G0"] is False
-    assert result["claim_scope"] == "NOT_PROVEN"
+    assert result["claim_scope"] == "DESCRIPTIVE_ONLY"
 
 
 def test_pass_scenario_with_known_numbers(tmp_path):
@@ -232,24 +232,24 @@ def test_pass_scenario_with_known_numbers(tmp_path):
     assert result["verdict"] == "PASS"
     assert result["complete_pairs"] == 3
     assert result["G0"] is True and result["G1"] is True and result["G2"] is True
-    assert result["synergy"] is True
     assert result["interaction_ci_low"] > 0
     assert result["interaction_ci_high"] >= result["interaction_ci_low"]
     assert result["quality_delta_J_minus_N_mean"] == pytest.approx(1.9)
     assert result["quality_delta_J_minus_N_ci_low"] > 0
     assert result["mean_quality"]["J"] == pytest.approx(2.0)
     assert result["mean_cost_J"] <= result["mean_cost_N"] * result["cost_target"]
-    assert result["claim_scope"] == "1+1>2"
-    assert any("1+1>2" in note for note in result["notes"])
+    assert result["claim_scope"] == "DESCRIPTIVE_ONLY"
+    assert "synergy" not in result
+    assert "DESCRIPTIVE_ONLY" in result["notes"][0]
 
 
-def test_quality_not_proven_when_threshold_delta_not_met(tmp_path):
+def test_below_preregistered_delta_marks_legacy_verdict(tmp_path):
     study = make_study(tmp_path, threshold_delta=5.0)
     add_three_good_pairs(study)
     result = evaluate_study(study)
     assert result["verdict"] == "QUALITY_NOT_PROVEN"
     assert result["G0"] is True and result["G1"] is False and result["G2"] is False
-    assert result["claim_scope"] == "NOT_PROVEN"
+    assert result["claim_scope"] == "DESCRIPTIVE_ONLY"
 
 
 @pytest.mark.parametrize("kwargs", [
@@ -263,7 +263,7 @@ def test_fail_g0_for_bad_or_missing_evidence(tmp_path, kwargs):
     result = evaluate_study(study)
     assert result["verdict"] == "FAIL_G0"
     assert result["G0"] is False and result["G1"] is False and result["G2"] is False
-    assert result["claim_scope"] == "NOT_PROVEN"
+    assert result["claim_scope"] == "DESCRIPTIVE_ONLY"
 
 
 def test_cost_unknown_when_cost_missing(tmp_path):
@@ -275,7 +275,7 @@ def test_cost_unknown_when_cost_missing(tmp_path):
     assert result["verdict"] == "COST_UNKNOWN"
     assert result["G0"] is True and result["G1"] is True and result["G2"] is False
     assert result["g2_reason"] == "COST_UNKNOWN"
-    assert result["claim_scope"] == "NOT_PROVEN"
+    assert result["claim_scope"] == "DESCRIPTIVE_ONLY"
 
 
 def test_cost_fail_when_cost_above_target(tmp_path):
@@ -287,7 +287,7 @@ def test_cost_fail_when_cost_above_target(tmp_path):
     assert result["verdict"] == "COST_FAIL"
     assert result["G0"] is True and result["G1"] is True and result["G2"] is False
     assert result["g2_reason"] == "COST_FAIL"
-    assert result["claim_scope"] == "NOT_PROVEN"
+    assert result["claim_scope"] == "DESCRIPTIVE_ONLY"
 
 
 def test_inconclusive_no_complete_pairs(tmp_path):
@@ -298,7 +298,7 @@ def test_inconclusive_no_complete_pairs(tmp_path):
     assert result["verdict"] == "INCONCLUSIVE"
     assert result["complete_pairs"] == 0 and result["reason"] == "NO_COMPLETE_PAIRS"
     assert result["G0"] is False and result["G1"] is False and result["G2"] is False
-    assert result["claim_scope"] == "NOT_PROVEN"
+    assert result["claim_scope"] == "DESCRIPTIVE_ONLY"
 
 
 def test_inconclusive_with_fewer_than_three_complete_pairs(tmp_path):
@@ -308,7 +308,7 @@ def test_inconclusive_with_fewer_than_three_complete_pairs(tmp_path):
     result = evaluate_study(study)
     assert result["verdict"] == "INCONCLUSIVE"
     assert result["complete_pairs"] == 2 and result["reason"] == "INSUFFICIENT_COMPLETE_PAIRS"
-    assert result["claim_scope"] == "NOT_PROVEN"
+    assert result["claim_scope"] == "DESCRIPTIVE_ONLY"
 
 
 def test_incomplete_pairs_warning_uses_complete_subset_only(tmp_path):
@@ -457,16 +457,15 @@ def test_state_lock_blocks_second_writer(tmp_path):
     assert study.status()["trial_count"] == 1
 
 
-def test_synthetic_demo_claim_scope_forced_not_proven(tmp_path):
+def test_synthetic_demo_scope_descriptive_only(tmp_path):
     study = make_study(tmp_path, synthetic_demo=True, dataset_digest="0" * 64, trial_cap=16)
     add_three_good_pairs(study)
     out = evaluate_study(study)
     assert out["verdict"] == "PASS"  # deterministic synthetic numbers
-    assert out["claim_scope"] == "NOT_PROVEN"
+    assert out["claim_scope"] == "DESCRIPTIVE_ONLY"
     assert out["evidence_provenance_verified"] is False
     assert out["provenance_gate_passed"] is True
-    assert out["synergy"] is False
-    assert any("SYNTHETIC" in note for note in out["notes"])
+    assert "DESCRIPTIVE_ONLY" in out["notes"][0]
 
 
 def test_open_holdout_requires_trial_and_record_rejected_after_open(tmp_path):
@@ -489,7 +488,7 @@ def test_synthetic_demo_flag_must_be_bool(tmp_path):
             study.preregister(base_record(name="syn-bad", synthetic_demo=bad))
 
 
-def test_non_synthetic_missing_provenance_cannot_claim_synergy(tmp_path):
+def test_non_synthetic_missing_provenance_is_unverified(tmp_path):
     study = make_study(tmp_path)
     for pair in ("p1", "p2", "p3"):
         add_pair(study, pair, provenance=False)
@@ -497,7 +496,7 @@ def test_non_synthetic_missing_provenance_cannot_claim_synergy(tmp_path):
     assert out["verdict"] == "EVIDENCE_UNVERIFIED"
     assert out["reason"] == "TELEMETRY_OR_JUDGE_PROVENANCE_REQUIRED"
     assert out["G0"] is False
-    assert out["claim_scope"] == "NOT_PROVEN"
+    assert out["claim_scope"] == "DESCRIPTIVE_ONLY"
     assert out["evidence_provenance_verified"] is False
 
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""AES v0.3.0 E2E demo: real CLI invocations producing evidence/e2e receipts.
+"""AES v0.4.0 E2E demo: real CLI invocations producing evidence/e2e receipts.
 
 Run:  python scripts/e2e_demo.py
 No network, no writes to PA-ASES_Workspace or CKRS_Workspace.
@@ -44,7 +44,7 @@ def sha(path: Path) -> str:
 
 def main() -> int:
     E2E.mkdir(parents=True, exist_ok=True)
-    summary = {"ok": True, "product": "AES", "version": "0.3.0", "ambp_revision": "2026.12.20-r3", "steps": {}}
+    summary = {"ok": True, "product": "AES", "version": "0.4.0", "ambp_revision": "2026.12.20-r4", "steps": {}}
 
     # 1) host probe against the real observed tool list
     tools_file = ROOT / "evidence" / "external" / "host-tools-2026-12-19.json"
@@ -59,7 +59,7 @@ def main() -> int:
     plan_dir.mkdir(parents=True, exist_ok=True)
     goal = {
         "goal_id": "goal-aes-v02", "mission_id": "AES",
-        "objective": "Deliver AES v0.3.0 candidate upgrade (CKRS v0.5 rebaseline + state/provenance gates)",
+        "objective": "Deliver AES v0.4.0 candidate upgrade (descriptive comparison only; retired prior comparative-claim scope)",
         "constraints": ["read-only upstream workspaces; CKRS v0.5.0 baseline", "max 3 product delivery loops; max 5 engineering loops",
                         "no fabricated evidence or release claim"],
         "verification": ["pytest passes", "AMBP bundle verified", "CKRS v0.5.0 binding verified", "push readback"],
@@ -69,7 +69,7 @@ def main() -> int:
     }
     execplan = {
         "plan_id": "aes-v03-upgrade-plan", "plan_version": 3, "goal_id": "goal-aes-v02",
-        "status": "ACTIVE", "change_reason": "v0.3.0 upgrade: CKRS v0.5 rebaseline, goal/acceptance/provenance gates",
+        "status": "ACTIVE", "change_reason": "v0.4.0 upgrade: retire prior comparative-claim scope; retain descriptive CEE harness",
         "tasks": [
             {"id": "T13", "depends_on": [], "lane": "main", "write_scope": ["AMBP/README.md"], "expected": "AMBP r2 frozen"},
             {"id": "T14", "depends_on": ["T13"], "lane": "main", "write_scope": ["AMBP/blueprint", "AMBP/bundle"], "expected": "AMBP compiled"},
@@ -188,7 +188,7 @@ def main() -> int:
         "name": "synthetic-cee-demo (NOT A REAL STUDY)", "arms": ["N", "P", "C", "J"],
         "threshold_delta": 1.0, "noninferiority_epsilon": 0.5, "alpha": 0.05, "confidence": 0.95,
         "trial_cap": 16, "method": "paired", "seed": 7, "synthetic_demo": True,
-        "decision_rule": "G0->G1->G2; interaction I=QJ-QP-QC+QN; PASS only if CI_low>0 and J>N,P,C",
+        "decision_rule": "descriptive analysis only; legacy G0/G1/G2 are observational labels; claim_scope DESCRIPTIVE_ONLY",
         "stopping_rule": "stop on G0 violation, budget cap or trial_cap",
         "benchmark": "synthetic 4-pair demo", "dataset_digest": "0" * 64,
     }
@@ -215,12 +215,12 @@ def main() -> int:
     cli("cee", "open-holdout", "--study", cee_dir)
     _, ev = cli("cee", "evaluate", "--study", cee_dir)
     dump("cee-synthetic-demo.json", {"synthetic": True,
-          "note": "Deterministic synthetic demo data only; NOT evidence of AES effectiveness or 1+1>2.",
+          "note": "Deterministic synthetic demo data only; DESCRIPTIVE_ONLY and NOT evidence.",
           "registration_digest": pre["study"]["digest"], "evaluation": ev})
     summary["steps"]["cee_demo"] = {"synthetic": True, "verdict": ev.get("verdict"),
                                      "claim_scope": ev.get("claim_scope"),
                                      "g0": ev.get("g0"), "g1": ev.get("g1"), "g2": ev.get("g2")}
-    assert ev.get("claim_scope") == "NOT_PROVEN"
+    assert ev.get("claim_scope") == "DESCRIPTIVE_ONLY"
 
     # 6) AMBP bundle verification
     sys.path.insert(0, str(ROOT / "src"))
@@ -243,8 +243,8 @@ def main() -> int:
     summary["limitations"] = [
         "Host probe uses caller-supplied tool list; not host attestation.",
         "CKRS v0.5.0 binding is structural TEST_ENV_ONLY (host_authenticity_verified=false).",
-        "CEE demo uses synthetic values only; claim_scope forced NOT_PROVEN; no effectiveness or 1+1>2 claim.",
-        "1+1>2, quality/cost superiority, native Plan E2E, formal release and external HOLDs remain NOT_PROVEN/PENDING.",
+        "CEE demo uses synthetic values only; claim_scope DESCRIPTIVE_ONLY; not evidence.",
+        "native Plan E2E, formal release and external HOLDs remain LIMITED/NOT_AUTHORIZED/PENDING.",
     ]
     dump("e2e-summary.json", summary)
     print(json.dumps(summary, ensure_ascii=False, indent=2))

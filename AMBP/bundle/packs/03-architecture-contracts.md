@@ -6,9 +6,9 @@
 - **AES CLI**：python -m aes：version/doctor/profile/host-probe/plan/round/strategy/effect/bind-ckrs-v050/cee/manifest；doctor --ckrs-root live readback
 - **RoundGuard**：src/aes/round_guard.py：missions/rounds/strategies/effects/activations/goal_bindings SQLite 原子狀態；goal_key 反重置；ACCEPTED 綁 digest/evidence
 - **Orchestration validators**：src/aes/orchestration.py：probe、GoalCard、ExecPlan DAG/toposort/write_scope、LaneMatrix
-- **CKRS bridge**：src/aes/ckrs_bridge.py 僅 legacy 0.6.1 歷史 reader；src/aes/ckrs_v050_bridge.py 為 v0.3 active read-only v0.5 bridge
+- **CKRS bridge**：src/aes/ckrs_bridge.py 僅 legacy 0.6.1 歷史 reader；src/aes/ckrs_v050_bridge.py 為現行 active read-only v0.5 bridge
 - **PA-ASES bridge**：src/aes/paases_bridge.py：唯讀驗證 PA-ASES Blueprint Compiler bundle（AMBP）digest/成員
-- **CEE module**：src/aes/cee.py：preregister/holdout/trial/evaluate；PASS 需非 synthetic provenance（telemetry+judge）
+- **CEE module**：src/aes/cee.py：preregister/holdout/trial/descriptive evaluate；非 synthetic 需 telemetry+judge provenance；不作相對優勢宣稱
 - **PA-ASES plugins**：外部唯讀工具鏈：blueprint-compile 0.3.4、fde-execute/assure/deliver 0.1.0
 - **CKRS 0.6.1/v0.6.2 counterexamples**：tags/ZIP/receipts 保留作失敗反例；不作 active baseline
 - **Activation registry**：RoundGuard activations + ckrs_full binding gate + M1 single_lane_reason；單一 active Goal/Plan＋replay idempotent＋衝突拒
@@ -20,7 +20,7 @@
 
 ## 契約
 
-- `core/profiles/aes-joint.json`：product_version=0.3.0／ambp_revision=2026.12.20-r3／ckrs=0.5.0＋tree 6fbabda；max_delivery_rounds=3、early_stop=true、reset_on_resume=false、strategies=2、shared active children=3
+- `core/profiles/aes-joint.json`：product_version=0.4.0／ambp_revision=2026.12.20-r4／ckrs=0.5.0＋tree 6fbabda；max_delivery_rounds=3、early_stop=true、reset_on_resume=false、strategies=2、shared active children=3
 - `core/contracts/aes-orchestration.schema.json`：GoalCard/ExecPlan/LaneMatrix/HostCapabilityReceipt/ActivationReceipt/DelegationReceipt/CKRSBindingReceipt/OrchestrationState/CEEStudy 定義
 - `core/contracts/task.v2.schema.json`：additive task checkpoint：補 IN_FLIGHT 與 goal/plan/lane/effect/attempt 欄位
 - `REQ-AES-005`：round1/2 FAILED→READY；ACCEPTED terminal；round3 FAILED→EXHAUSTED；UNKNOWN→BLOCKED_UNKNOWN；第 4 次 begin 拒
@@ -34,7 +34,7 @@
 - `AES_CKRS_V050_BINDING_RECEIPT`：v0.5 brief/jit/report-audit/query-summary/delivery-manifest hash-bound; LOCAL_TEST_ENV_ONLY_STRUCTURAL
 - `goal_bindings table`：goal_key PRIMARY KEY 與 mission_id UNIQUE；新 mission alias 重用 key → GOAL_KEY_CONFLICT
 - `round.finish ACCEPTED`：must include 64-hex acceptance_digest and non-empty evidence_ref; missing → ACCEPTANCE_EVIDENCE_REQUIRED
-- `CEE provenance`：non-synthetic PASS requires telemetry_verified + raw_ref + judge_provenance(independent_of_maker=true) on every trial
+- `CEE provenance`：non-synthetic trial requires telemetry_verified + raw_ref + judge_provenance(independent_of_maker=true); result claim_scope is always DESCRIPTIVE_ONLY
 - `doctor live binding`：--ckrs-root executes read-only ckrs version and compares pinned 0.5.0 plugin tree; mismatch fails
 
 ## 宿主角色

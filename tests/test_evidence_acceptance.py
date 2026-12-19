@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_e2e_summary_and_bindings():
     e2e = ROOT / "evidence" / "e2e"
     summary = json.loads((e2e / "e2e-summary.json").read_text(encoding="utf-8"))
-    assert summary["ok"] is True and summary["version"] == "0.3.0"
+    assert summary["ok"] is True and summary["version"] == "0.4.0"
     assert summary["steps"]["host_probe"]["plan_available"] is False
     assert summary["steps"]["host_probe"]["plan_mode"] == "portable_execplan_fallback"
     assert summary["steps"]["activation_gate"]["ok"] is True
@@ -28,11 +28,11 @@ def test_e2e_summary_and_bindings():
     cee = json.loads((e2e / "cee-synthetic-demo.json").read_text(encoding="utf-8"))
     assert cee["synthetic"] is True
     assert "NOT evidence" in cee["note"]
-    assert cee["evaluation"]["claim_scope"] == "NOT_PROVEN"
+    assert cee["evaluation"]["claim_scope"] == "DESCRIPTIVE_ONLY"
 
 
 def test_loop_log_bounded_and_complete_stages():
-    text = (ROOT / "evidence" / "loop" / "LOOP-LOG-v0.3.0.md").read_text(encoding="utf-8")
+    text = (ROOT / "evidence" / "loop" / "LOOP-LOG-v0.4.0.md").read_text(encoding="utf-8")
     nums = [int(n) for n in re.findall(r"(?m)^## Iteration (\d+)\b", text)]
     assert 1 <= len(nums) <= 5
     assert nums == list(range(1, len(nums) + 1))

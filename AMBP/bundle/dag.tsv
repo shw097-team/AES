@@ -6,22 +6,23 @@ T04	T01	src/aes/round_guard.py;tests/test_round_guard.py	三輪/早停/UNKNOWN/�
 T05	T04	src/aes/round_guard.py;tests/test_round_guard.py	effect_id 重整測試全綠（APPLIED 重用、UNKNOWN reconcile、NOT_APPLIED 一次重試）
 T06	T03	src/aes/orchestration.py;src/aes/cli.py	host-probe 對本機工具清單回 plan_available=false + portable fallback；缺必要群組回 BLOCKED
 T07	T03	src/aes/ckrs_bridge.py;tests/test_ckrs_bridge.py	真 CKRS run 或 fixture gate 通過 binding；tamper/stale/缺 receipt 必拒
-T08	T03	src/aes/cee.py;tests/test_cee.py	CEE 預登記一次、holdout 一次、trial cap、G0/G1/G2/verdict 測試全綠
+T08	T03	src/aes/cee.py;tests/test_cee.py	CEE 描述性 evaluate、預登記一次、holdout 一次、trial cap 測試全綠
 T09	T03;T04;T05;T06;T07;T08	src/aes/cli.py;src/aes/evidence.py;src/aes/paases_bridge.py;tests	CLI 全命令 JSON 契約、doctor、manifest、AMBP bundle 驗證、隔離無 import 測試全綠
 T10	T02;T09	evidence;work;scripts	pytest 全綠；真 E2E（host probe/CKRS bind/round demo/CEE demo）raw 與 LOOP log 落地
 T11	T10	evidence/review	fresh reviewer 審計完成；RCA/修補/回歸後 0 P0/P1，限制明列
 T12	T11	README.md;DELIVERY-MANIFEST.json;.github	交付 manifest 驗證 PASS、secret scan 0、GitHub AES repo push readback（commit/tree）
-T13		AMBP/sources.json;AMBP/blueprint;AMBP/governance;AMBP/OWNER-AUTHORIZATION-2026-12-19-r2.md;AMBP/openspec	AMBP r2 更新並以 PA-ASES compile 產生新 bundle；verify PASS
+T13		AMBP/sources.json;AMBP/blueprint;AMBP/governance;AMBP/OWNER-AUTHORIZATION-2026-12-19-r2.md;AMBP/openspec	AMBP 更新並以 PA-ASES compile 產生 bundle；verify PASS
 T14	T13	src/aes/orchestration.py;core/profiles/aes-joint.json;core/contracts;tests/test_orchestration.py;tests/test_profile_contract.py	profile/schema/scope/probe/lanes/activation 契約與負測全綠
 T15	T14	src/aes/round_guard.py;src/aes/cli.py;tests/test_round_guard.py;tests/test_cli_and_isolation.py	activation 強制閘門＋單一 active Goal/Plan＋mission-scoped effects＋CLI JSON errors 全綠
 T16	T15	src/aes/cee.py;tests/test_cee.py	CEE digest/holdout/lock/normalization/synthetic claim_scope 硬化全綠
 T17	T15	src/aes/evidence.py;src/aes/paases_bridge.py;src/aes/ckrs_bridge.py;tests/test_manifest_bundle.py;tests/test_ckrs_bridge.py	manifest/bundle/CKRS bridge 硬化與負測全綠
 T18	T16;T17	tests;scripts;docs;evidence;README.md;DELIVERY-MANIFEST.json	pytest 全綠、真 E2E、fresh review 0 P0/P1、manifest/secret scan/push readback/clean clone 驗證
 T19		AES_Workspace/AES-PA-ASES;AES_Workspace/AES-CKRS;AES_Workspace/freeze-manifests	P-1 curated clone tree/plugin tree 相符、無 upstream remote、manifest/tag 完整
-T20	T19	AMBP/sources.json;AMBP/bundle;AMBP/blueprint	sources r3 經 PA-ASES compile，bundle 驗證 PASS
-T21	T20	core/profiles;src/aes;tests	AES 0.3.0 profile 綁 CKRS 0.5.0、legacy 0.6.1 拒
+T20	T19	AMBP/sources.json;AMBP/bundle;AMBP/blueprint	sources r4 經 PA-ASES compile，bundle 驗證 PASS
+T21	T20	core/profiles;src/aes;tests	AES 0.4.0 profile 綁 CKRS 0.5.0、legacy 0.6.1 拒
 T22	T21	src/aes/ckrs_v050_bridge.py;src/aes/cli.py;tests/test_ckrs_v050_bridge.py	v0.5 真 run 正測；tamper/legacy 負測
 T23	T21	src/aes/round_guard.py;tests/test_round_guard.py	goal_key alias 不可重置；ACCEPTED 必綁 acceptance digest/evidence
 T24	T21	src/aes/orchestration.py;tests/test_orchestration.py	ckrs_full 缺 binding 拒；M1 single_lane_reason 必填
-T25	T21	src/aes/cee.py;tests/test_cee.py	非 synthetic 無 provenance 不得宣 1+1>2；synthetic 仍 NOT_PROVEN
+T25	T21	src/aes/cee.py;tests/test_cee.py	非 synthetic 無 provenance → EVIDENCE_UNVERIFIED；synthetic 與一般結果皆 DESCRIPTIVE_ONLY
 T26	T22;T23;T24;T25	tests;scripts;docs;evidence;delivery;README.md;DELIVERY-MANIFEST.json	全套 pytest/E2E/fresh review/secret scan/build/install verify/push readback；LOOP ≤5；邊界保留
+T27	T20;T25	core/profiles;AMBP;src/aes/cee.py;tests;docs	Owner 撤回前版相對優勢需求：需求/驗收/profile/文件移除，CEE 僅 DESCRIPTIVE_ONLY

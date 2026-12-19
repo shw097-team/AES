@@ -1,24 +1,21 @@
-"""AES CEE (Comparative Evaluation & Effectiveness) pre-registration module.
+"""AES CEE descriptive pre-registration and comparison harness.
 
-This module is deliberately pure-standard-library and stores each study in a
+The module is deliberately pure-standard-library and stores each study in a
 single atomically replaced JSON state file at ``<study_dir>/cee-study.json``.
 
-CEE decisions are staged:
+Owner 2026-12-20 retired the former relative-advantage requirement and intent.
+CEE is retained only as a descriptive comparison harness:
 
-* G0: every recorded trial has clean evidence (zero critical errors, zero fake
-  passes, and explicitly valid evidence).
-* G1: on complete paired N/P/C/J observations, the J-vs-N mean quality delta
-  reaches ``threshold_delta``, J beats P and C, and the bootstrap lower bound
-  of the interaction ``QJ - QP - QC + QN`` is positive.
-* G2: G1 holds, every complete-pair observation has a finite ``cost``, quality
-  is non-inferior within ``noninferiority_epsilon``, and mean J cost is at most
-  ``mean_N_cost * cost_target`` where ``cost_target`` is the preregistered
-  ``cost_ratio_target`` (default ``1.0``).  ``tokens`` and ``wall_seconds`` may
-  be recorded, but cost passed to G2 is the explicit ``cost`` field only.
+* pre-registration, sealed holdout, trial cap, duplicate checks and provenance
+  validation remain enforced for evidence integrity;
+* complete N/P/C/J pairs produce descriptive statistics and legacy observational
+  fields (``g0``/``g1``/``g2``, ``verdict``, ``reason``) for compatibility;
+* every result carries ``claim_scope="DESCRIPTIVE_ONLY"`` and is never a
+  relative-advantage claim or product acceptance condition.
 
-Only complete pairs count toward inference.  At least three complete pairs are
-required for PASS.  Any recorded pair missing one of N/P/C/J is excluded from
-the analysis and reported with an ``incomplete_pairs`` warning.
+Only complete pairs count toward descriptive summaries.  Any recorded pair
+missing one of N/P/C/J is excluded from the summary and reported with an
+``incomplete_pairs`` warning.
 """
 
 from __future__ import annotations
@@ -544,7 +541,7 @@ class Study:
         warning_value = "incomplete_pairs" if incomplete else None
 
         if not complete:
-            notes = ['claim_scope: NOT_PROVEN']
+            notes = ["claim_scope: DESCRIPTIVE_ONLY"]
             if warnings:
                 notes.append("warning: incomplete_pairs")
             return {
@@ -562,9 +559,8 @@ class Study:
                 "g2": False,
                 "evidence_provenance_verified": False,
                 "provenance_gate_passed": False,
-                "synergy": False,
                 "g2_reason": "NOT_EVALUATED",
-                "claim_scope": "NOT_PROVEN",
+                "claim_scope": "DESCRIPTIVE_ONLY",
                 "notes": notes,
                 "warnings": warnings,
                 "warning": warning_value,
@@ -698,16 +694,10 @@ class Study:
             verdict = "PASS"
             reason = "PASS"
 
-        is_pass = verdict == "PASS"
-        if is_pass and not synthetic_demo:
-            claim_scope = "1+1>2"
-            notes = ['claim_scope: "1+1>2"']
-        elif is_pass and synthetic_demo:
-            claim_scope = "NOT_PROVEN"
-            notes = ["claim_scope: NOT_PROVEN (SYNTHETIC_DEMO_NOT_EVIDENCE)"]
-        else:
-            claim_scope = "NOT_PROVEN"
-            notes = ["claim_scope: NOT_PROVEN"]
+        # Owner 2026-12-20 retired comparative-claim semantics. Evaluation is
+        # descriptive only; verdict/gates are observational and never a claim.
+        claim_scope = "DESCRIPTIVE_ONLY"
+        notes = ["claim_scope: DESCRIPTIVE_ONLY"]
         if warnings:
             notes.append("warning: incomplete_pairs")
 
@@ -726,8 +716,6 @@ class Study:
             "g2": g2,
             "evidence_provenance_verified": bool(evidence_provenance_verified),
             "provenance_gate_passed": bool(provenance_gate_ok),
-            "synergy": bool(g1 and interaction_ci_low > 0 and not synthetic_demo
-                            and evidence_provenance_verified),
             "interaction_mean": interaction_mean,
             "interaction_ci_low": interaction_ci_low,
             "interaction_ci_high": interaction_ci_high,

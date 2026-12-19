@@ -133,7 +133,7 @@ def test_ambp_bundle_verifies():
     res = verify_bundle(bundle)
     assert res["ok"] is True
     assert res["mission_id"] == "AES"
-    assert res["revision"] == "2026.12.20-r3"
+    assert res["revision"] == "2026.12.20-r4"
     assert res["scope_state"] == "OPEN"
     assert res["files_verified"] >= 6
     assert res["required_members_verified"] is True
@@ -202,13 +202,13 @@ def test_ambp_bundle_rejects_missing_duplicate_unsafe_and_empty_role(tmp_path):
 
 def test_sources_traceability():
     src = json.loads((ROOT / "AMBP" / "sources.json").read_text(encoding="utf-8"))
-    assert src["mission_id"] == "AES" and src["revision"] == "2026.12.20-r3"
+    assert src["mission_id"] == "AES" and src["revision"] == "2026.12.20-r4"
     reqs = [r["id"] for r in src["requirements"]]
-    assert reqs == [f"REQ-AES-{i:03d}" for i in range(1, 25)]
+    assert reqs == [f"REQ-AES-{i:03d}" for i in range(1, 26)]
     tasks = [t["task_id"] for t in src["dag"]]
-    assert tasks == [f"T{i:02d}" for i in range(1, 27)]
+    assert tasks == [f"T{i:02d}" for i in range(1, 28)]
     bundle = json.loads((ROOT / "AMBP" / "bundle" / "bundle.json").read_text(encoding="utf-8"))
-    assert bundle["mission_id"] == "AES" and bundle["revision"] == "2026.12.20-r3"
+    assert bundle["mission_id"] == "AES" and bundle["revision"] == "2026.12.20-r4"
     dag = (ROOT / "AMBP" / "bundle" / "dag.tsv").read_text(encoding="utf-8")
     for t in tasks:
         assert t in dag
@@ -223,13 +223,13 @@ def test_openspec_traceability():
     for name in ("proposal.md", "design.md", "tasks.md", "specs/aes/spec.md"):
         assert (c / name).is_file(), name
     spec = (c / "specs" / "aes" / "spec.md").read_text(encoding="utf-8")
-    for i in range(1, 25):
+    for i in range(1, 26):
         assert f"REQ-AES-{i:03d}" in spec
     assert spec.count("#### Scenario") >= 16
     cases = (ROOT / "AMBP" / "acceptance" / "cases.tsv").read_text(encoding="utf-8").splitlines()
-    assert len(cases) == 36
+    assert len(cases) == 37
     ids = [ln.split("\t")[0] for ln in cases[1:]]
-    assert ids == [f"AC-AES-{i:02d}" for i in range(1, 36)]
+    assert ids == [f"AC-AES-{i:02d}" for i in range(1, 37)]
     for line in cases[1:]:
         fields = line.split("\t")
         assert len(fields) == 6

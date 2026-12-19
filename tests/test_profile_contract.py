@@ -15,8 +15,8 @@ def test_profile_values_and_modes():
     p = load_profile(ROOT)
     assert p["kind"] == "AES_JOINT_PROFILE"
     assert p["profile"] == "aes-joint"
-    assert p["product_version"] == "0.3.0"
-    assert p["ambp_revision"] == "2026.12.20-r3"
+    assert p["product_version"] == "0.4.0"
+    assert p["ambp_revision"] == "2026.12.20-r4"
     assert p["plugin_bindings"]["ckrs"] == "0.5.0"
     assert p["max_delivery_rounds"] == 3
     assert p["early_stop_on_acceptance"] is True
@@ -32,7 +32,7 @@ def test_profile_values_and_modes():
     assert p["unknown_effect_policy"] == "BLOCK_RECONCILE"
     assert p["budget"]["tokens"] == "NOT_MEASURED_UNLESS_HOST_RECEIPT"
     assert set(p["modes"]) == {"M0", "M1", "M2", "M3", "M4"}
-    assert p["claim_status"]["synergy_1plus1_gt_2"] == "NOT_PROVEN"
+    assert set(p["claim_status"]) == {"native_plan_e2e", "formal_release"}
     assert p["claim_status"]["formal_release"] == "NOT_AUTHORIZED"
     act = p["activation"]
     assert act["require_goal_card_for_modes"] == ["M2", "M3", "M4"]
@@ -75,7 +75,8 @@ def test_load_profile_rejects_tampered_contract_fields(tmp_path):
     bad(lambda d: d["budget"].__setitem__("tokens", "0"), "tokens")
     bad(lambda d: d["budget"].__setitem__("tasks_max", 0), "tasksmax")
     bad(lambda d: setkey(d, "unknown_effect_policy", "RETRY"), "unknown")
-    bad(lambda d: d["claim_status"].__setitem__("synergy_1plus1_gt_2", "PROVEN"), "claim")
+    bad(lambda d: d["claim_status"].__setitem__("retired_claim", "ANY_VALUE"), "claim")
+    bad(lambda d: d["claim_status"].__setitem__("native_plan_e2e", "PROVEN"), "nativeplan")
     bad(lambda d: d["claim_status"].__setitem__("formal_release", "AUTHORIZED"), "release")
     bad(lambda d: setkey(d, "plugin_bindings", {}), "bindings")
     bad(lambda d: setkey(d, "status", "HOLD"), "status")
@@ -105,7 +106,7 @@ def test_schema_defs_and_digest_validation():
 
 def test_governance_readonly_and_stdlib_only():
     cr = (ROOT / "AMBP" / "governance" / "CR-REGISTER.md").read_text(encoding="utf-8")
-    for i in range(1, 11):
+    for i in range(1, 19):
         assert f"CR-AES-{i:03d}" in cr, i
     assert "authorized by user task 2026-12-19" in cr
     assert "SIGNED_BY" not in cr

@@ -71,3 +71,13 @@
 - **Repair**：commit B push 後加 `.gitattributes`（`* -text`：停用所有行尾轉換，checkout 保持 blob bytes）；加入 fresh-review-2 至 `evidence/review/`；修正 P2 文件（EVIDENCE-MAP ckrs bridge 8 tests）；重建 manifest（commit C，含本輪）。clean clone 與 readback 結果於 Iteration 5 封存（commit C 之後）。
 - **Regression**：target repo 重跑 pytest → 77 passed/0 failed；E2E ok；doctor ok；secret scan 0；manifest verify（working tree）94 files OK（C 前重建為新檔數）。clean clone C 結果見 Iteration 5。
 - **Acceptance**：F3–F7 closed；N1 的 commit/push 已修（C），clean clone bytes 修補 .gitattributes 待 Iteration 5 clean clone 驗證後把 T11/T12、AC-18 勾選/更新。狀態：`代碼/文件已封存，clean-clone 最終驗收 pending`。
+
+## Iteration 5 — 最終封存（clean clone 逐 byte 驗證、AC-18 與 T11/T12 收尾）
+
+- **Execute**：push commit C（`8463f095e8fbe75eea23624f7e1f94bbef88e16f`，tree `892001462f48d4b928fa088363a9c401e11e5944`）至 `shw097-team/AES`；由 GitHub API 與 `git ls-remote` 讀回 SHA/tree 一致。
+- **Review / Test**：在 **Windows 預設 `core.autocrlf=true`** 的全新遠端 clone（clean-clone-C）執行：`aes verify-manifest` → `ok=true`, **95/95 files**, missing/unlisted/hash/bytes/unsafe 皆空；`aes doctor` → `ok=true`；`pytest -q` → **77 passed, exit 0**（dot 輸出 77 dots）。證明 `.gitattributes * -text` 修補有效、推送的 commit 與 reviewed tree byte 一致。
+- **Research**：確認 N1（review #2 FAIL）唯一 P1 已由 commit B/C 與 clean-clone 取代；F3–F7 closed 由 review #2 確認；F1/F2 的終態證據現在齊全（fresh reviews、LOOP-REPORT、95-file manifest、push readback、clean-clone verify）。
+- **RCA**：先前 clean clone B 失敗根因是 Windows autocrlf 將文字檔 LF→CRLF 改 bytes；`.gitattributes * -text` 鎖定 byte-exact checkout 後解決；不是內容語意錯誤。
+- **Repair**：final commit 收錄 `evidence/delivery/readback-C.json`、`evidence/delivery/clean-clone-verify-C.json`；`AMBP/acceptance/cases.tsv` AC-AES-18 更新 `PASS_TESTED`；`tasks.md` T11/T12 依真證據勾選；04 移除 stale AC-18 待更新文字；重建 manifest 並驗證。
+- **Regression**：target working tree pytest 77 passed；manifest 驗證通過；secret scan 0；doctor ok；clean clone C 通過（上列）。
+- **Acceptance**：AES v0.1.0 first usable candidate 封存：AMBP 2026.12.19-r1、bundle_digest `5eee036e…`、77 tests、95-file manifest、commit C remote 一致；保留 `1+1>2 NOT_PROVEN`、native-plan E2E `LIMITED/NOT_PROVEN`、CKRS structural `TEST_ENV_ONLY`、PA-ASES `PRODUCT_HOLD`/J5 pending、CKRS license PENDING、AES LICENSE-PENDING、非 formal release。迭代數 = 5（已達 Owner 上限；不再新增 iteration）。

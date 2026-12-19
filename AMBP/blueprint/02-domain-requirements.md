@@ -92,7 +92,7 @@
 ### REQ-AES-004 — Single Goal／Plan binding & CKRS child binding
 - **MUST**：`aes bind-ckrs` 唯讀驗 CKRS run `research-gate.json` kind=ResearchGate/status ACTIVE|COMPLETED、`run_binding.files` 全部 SHA、`host-activation.json`（及 COMPLETED 時 `host-completion.json`）kind/phase/structural_ok/receipt_sha256 與 gate 記錄一致；輸出 parent mission/goal/plan digest ↔ child CKRS run hashes 的 `AES_CKRS_BINDING_RECEIPT`。
 - **MUST**：成功一律 `acceptance_scope=LOCAL_TEST_ENV_ONLY_STRUCTURAL`、`host_authenticity_verified=false`；任何 tamper／缺件／壞 digest／缺 completion → `CKRS_BINDING_INVALID`；不得寫入 CKRS Workspace；一 mission 不得有第二 active plan（single active plan 由主控 plan_id/version 契約與 activation 驗證；child CKRS run 只綁父 digest）。
-- **Acceptance hint**：`tests/test_ckrs_bridge.py` 6 tests；E2E `bind-ckrs` 對真 CKRS 2026-12-19 COMPLETED run → `evidence/e2e/ckrs-binding-receipt.json`。
+- **Acceptance hint**：`tests/test_ckrs_bridge.py` 8 tests；E2E `bind-ckrs` 對真 CKRS 2026-12-19 COMPLETED run → `evidence/e2e/ckrs-binding-receipt.json`。
 
 ### REQ-AES-005 — Three-round bounded loop & early stop
 - **MUST**：mission 最多 3 個 L3 delivery rounds；`READY→IN_FLIGHT→ACCEPTED|FAILED|EXHAUSTED|BLOCKED_UNKNOWN`；round1/2 `FAILED`→`READY`；`ACCEPTED` 立即 terminal（early stop）；round3 `FAILED`→`EXHAUSTED`；`UNKNOWN`→`BLOCKED_UNKNOWN` terminal；第 4 次 `begin` 拒（實現：`TERMINAL_STATE`）。

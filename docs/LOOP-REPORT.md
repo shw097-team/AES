@@ -50,7 +50,8 @@
 
 - **Review #1**（`evidence/review/fresh-review-1.md`）：verdict **FAIL**；F1 P0（狀態/勾選早於 artifacts）、F2 P1（stale 64-test receipt）、F3–F6 P1 真缺陷、F7 P2 契約 wording。全部 triage，不辯解。
 - **已修**：F3 effect mission scope；F4 complete 必填 attempt_id；F5 CKRS full lanes read_only；F6 CKRS bridge receipt_ref 檔存在＋SHA、brief_sha 嚴格；F7 spec 改 percentile paired bootstrap＋deterministic 測試；F1/F2 以最終 77-test 重跑、LOOP-REPORT、review #2、manifest、push readback 封存。
-- **Review #2**：見 `evidence/review/fresh-review-2.md`（由 fresh-context subagent 對最終 repo 快照審計；結果與殘餘 finding 見該檔）。
+- **Review #2**（`evidence/review/fresh-review-2.md`）：**FAIL**（唯一 P1 N1：push commit `8684c3f` ≠ reviewed tree；F3–F7 已全 closed、local 77 passed/doctor ok）。N1 以 commit B `76b0d91`、commit C `8463f09` 修補：`.gitattributes * -text` 鎖 byte-exact checkout；在 Windows autocrlf=true 的遠端 clean clone C 驗證 manifest 95/95、doctor ok、pytest 77 passed；證據 `evidence/delivery/{readback-C,clean-clone-verify-C}.json`。
+- **Review #3**（`evidence/review/fresh-review-3.md`）：對 commit C + 最終工作樹（含 review3 前身）fresh-context 審計 → **PASS_WITH_FINDINGS（無新 P0/P1）**；F3–F7 仍 closed；確認 manifest 97/97、AC-AES-18 PASS_TESTED、T11/T12 `[x]`、LOOP 恰 5 iterations、secret scan 0、無 forbidden imports；殘餘僅 P2（commit D/E 封存 readback-D 等交付固定點）。
 
 ## 6. 限制與待續（不誇大）
 

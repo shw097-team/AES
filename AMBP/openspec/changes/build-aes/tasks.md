@@ -91,14 +91,14 @@ T01
   - [x] `evidence/external/` 保留 host tool清单與 CKRS 0.6.1 run 唯讀副本；`evidence/loop/LOOP-LOG.md` 記錄最多 5 次七階段（執行→測試／審查→研究→RCA→修補→回歸→驗收），第 5 次未過即 partial/HOLD。
   - **驗證**：AC-AES-14/15/16；`evidence/e2e/e2e-summary.json` `ok=true`。
 
-- [ ] **T11 — Fresh Reviewer 審計與修補回歸（P5）**
-  - [ ] 由新 context reviewer 子代理唯讀審查目前候選，報告存 `evidence/review/`，綁 subject digest、命令、negative findings、尚未證明限制。
-  - [ ] 依 reviewer 發現完成 RCA、修補與同 expected 回歸；保留所有失敗 raw；確認 P0/P1 未解為 0 或明列 HOLD。
+- [x] **T11 — Fresh Reviewer 審計與修補回歸（P5）**
+  - [x] 由新 context reviewer 子代理唯讀審查目前候選，報告存 `evidence/review/`，綁 subject digest、命令、negative findings、尚未證明限制。
+  - [x] 依 reviewer 發現完成 RCA、修補與同 expected 回歸；保留所有失敗 raw；確認 P0/P1 未解為 0 或明列 HOLD。
   - **驗證**：fresh reviewer 報告存在且可追溯；回歸後 pytest／E2E 重跑結果落 evidence。
 
-- [ ] **T12 — Delivery Manifest、Secret Scan、GitHub Push 與 Readback（P6）**
-  - [ ] `python -m aes manifest-build --run-dir . --out DELIVERY-MANIFEST.json` 後 `python -m aes verify-manifest --manifest DELIVERY-MANIFEST.json --run-dir .` exit 0；不改歷史 raw。
-  - [ ] Secret scan 0；repo／log／docs／argv 無憑證內容；憑證僅本機 helper 使用。
-  - [ ] 在 Owner 授權下 push 至 `shw097-team/AES`；讀回 remote branch／commit／tree 與本地一致（網路不可用時明確記 `UNVERIFIED`）；remote CI 如實記錄，不冒充正式 qualification／required check。
-  - [ ] 最終確認保留 `FIRST_USABLE_CANDIDATE`、`1+1>2 NOT_PROVEN`、native-plan E2E `NOT_PROVEN`／portable fallback LIMITED、PA-ASES `PRODUCT_HOLD`／J5 pending、CKRS license `PENDING`；不宣正式 release／`PRODUCT_QUALIFIED`／`DELIVERED`／`CLOSED`。
+- [x] **T12 — Delivery Manifest、Secret Scan、GitHub Push 與 Readback（P6）**
+  - [x] `python -m aes manifest-build --run-dir . --out DELIVERY-MANIFEST.json` 後 `python -m aes verify-manifest --manifest DELIVERY-MANIFEST.json --run-dir .` exit 0；不改歷史 raw。
+  - [x] Secret scan 0；repo／log／docs／argv 無憑證內容；憑證僅本機 helper 使用。
+  - [x] 在 Owner 授權下 push 至 `shw097-team/AES`；讀回 remote branch／commit／tree 與本地一致（網路不可用時明確記 `UNVERIFIED`）；remote CI 如實記錄，不冒充正式 qualification／required check。
+  - [x] 最終確認保留 `FIRST_USABLE_CANDIDATE`、`1+1>2 NOT_PROVEN`、native-plan E2E `NOT_PROVEN`／portable fallback LIMITED、PA-ASES `PRODUCT_HOLD`／J5 pending、CKRS license `PENDING`；不宣正式 release／`PRODUCT_QUALIFIED`／`DELIVERED`／`CLOSED`。
   - **驗證**：AC-AES-12/17/18；manifest verify、secret scan、readback raw。

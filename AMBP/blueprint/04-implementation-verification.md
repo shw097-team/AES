@@ -5,7 +5,7 @@
 | 日期 | 2026-12-19（Asia/Taipei） |
 | Revision | `2026.12.19-r1`（`AMBP_REVISION`） |
 | 目標交付 | `aes` `0.1.0` `FIRST_USABLE_CANDIDATE`（**非正式釋出**；`formal_release=NOT_AUTHORIZED`） |
-| 驗證狀態 | 以 Main 保存的真實執行輸出與 digest 為準；最終狀態見 `AMBP/acceptance/cases.tsv`（AC-AES-01..17 `PASS_TESTED`；AC-AES-18 於 push readback 後更新）與 `evidence/tests/pytest-receipt.json`（77 tests） |
+| 驗證狀態 | 以 Main 保存的真實執行輸出與 digest 為準；最終狀態見 `AMBP/acceptance/cases.tsv`（AC-AES-01..18 `PASS_TESTED`（AC-18 具 commit `8463f09` readback 與 clean-clone verify））與 `evidence/tests/pytest-receipt.json`（77 tests） |
 | 測試環境 | Python 3.11+、pytest、runtime stdlib only、**不需網路** |
 | 實作模組 | `src/aes/{__init__,__main__,cli,orchestration,round_guard,cee,ckrs_bridge,paases_bridge,evidence}.py` |
 | 測試模組 | `tests/{test_orchestration,test_round_guard,test_cee,test_ckrs_bridge,test_manifest_bundle,test_cli_and_isolation,test_profile_contract,test_evidence_acceptance}.py` |
@@ -56,7 +56,7 @@ P0–P6 涵蓋 `v0.1.0` first usable candidate；正式 qualification（J5）、
 
 ## 4. Acceptance Test Matrix（AC-AES-01..18）
 
-**共同執行環境**：在 AES repo 根目錄；未安裝時設 `$env:PYTHONPATH="src"`。最終狀態見 `AMBP/acceptance/cases.tsv`（AC-AES-01..17 `PASS_TESTED`；AC-AES-18 於 push readback 後更新）與 `evidence/tests/pytest-receipt.json`（77 tests）。
+**共同執行環境**：在 AES repo 根目錄；未安裝時設 `$env:PYTHONPATH="src"`。最終狀態見 `AMBP/acceptance/cases.tsv`（AC-AES-01..18 `PASS_TESTED`（AC-18 具 commit `8463f09` readback 與 clean-clone verify））與 `evidence/tests/pytest-receipt.json`（77 tests）。
 
 | AC ID | Phase | Requirement | Verification（pytest node／command） | Expected（PASS predicate） |
 |---|---|---|---|---|

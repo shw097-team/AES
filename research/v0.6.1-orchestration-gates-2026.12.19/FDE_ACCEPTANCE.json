@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "kind": "FDEAcceptance",
+  "mission_id": "CKRS-V061-ORCHESTRATION-GATES",
+  "bundle_digest": "0dfe5d01822c678d58634efffbacfb9f386a3dca56555c73325519aa48af252d",
+  "scope": "LOCAL_TEST_ENV_ONLY",
+  "cases": [
+    {
+      "id": "V61-A1",
+      "status": "PASS_LOCAL_TEST_ENV_ONLY",
+      "evidence": "test_v061_three_skills_share_gate_and_atomic_boundary; plugin.json 0.6.1; config readback"
+    },
+    {
+      "id": "V61-A2",
+      "status": "PASS_LOCAL_TEST_ENV_ONLY",
+      "evidence": "test_v061_host_activation_probe_and_blocked_bootstrap; test_v061_blocked_bootstrap_retry_and_deleted_or_tampered_gate"
+    },
+    {
+      "id": "V61-A3",
+      "status": "PASS_LOCAL_TEST_ENV_ONLY",
+      "evidence": "test_v061_gate_lifecycle_retrieval_roles_and_stale_binding; test_v061_completion_gate_and_budget_soft_hard_dedupe"
+    },
+    {
+      "id": "V61-A4",
+      "status": "PASS_LOCAL_TEST_ENV_ONLY",
+      "evidence": "test_v061_gate_lifecycle_retrieval_roles_and_stale_binding; test_v061_gated_engineering_research_and_search_before_activation; test_v061_raw_batch_requires_atomic_flag_and_lifecycle_is_main_only"
+    },
+    {
+      "id": "V61-A5",
+      "status": "PASS_LOCAL_TEST_ENV_ONLY",
+      "evidence": "test_v061_completion_gate_and_budget_soft_hard_dedupe; test_v061_budget_lock_is_atomic_under_concurrency"
+    },
+    {
+      "id": "V61-A6",
+      "status": "PASS_LOCAL_TEST_ENV_ONLY",
+      "evidence": "test_v061_closeout_requires_gate_and_manifest_stays_stable; test_v061_closeout_failure_keeps_gate_active_and_duplicate_flags_use_last"
+    },
+    {
+      "id": "V61-A7",
+      "status": "PASS_LOCAL_TEST_ENV_ONLY",
+      "evidence": "pytest-v061.txt 10 passed; pytest-protocol.txt 6 passed; pytest-full.txt 124 passed"
+    },
+    {
+      "id": "V61-A8",
+      "status": "PASS_LOCAL_TEST_ENV_ONLY",
+      "evidence": "fresh review ACCEPT; AMBP compiled/selfchecked/imported; FDE T01-T07 APPLIED; feature branch pushed and remote readback matches; main not modified by this task, baseline e511d82 is ancestor of remote main (external web-muse merge predated push)"
+    }
+  ],
+  "not_claimed": [
+    "formal release or promotion over main/v0.5.0",
+    "new held-out Native A/B quality superiority",
+    "2-4x cost target achieved",
+    "host authenticity from unsigned local receipts",
+    "formal qualification or external independent authority"
+  ],
+  "push_readback": "process/push-readback.json"
+}

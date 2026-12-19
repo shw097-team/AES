@@ -1,5 +1,14 @@
 # CKRS Repository — Agent & Engineer Guide (v0.5.0)
 
+> **Feature-branch note (v0.6.1-gates candidate).** This worktree is on
+> `feat/ckrs-v0.6.1-gates-2026.12.19`. `main` and tag `v0.5.0`
+> remain the published formal release. On this branch `version` reports
+> `0.6.1` / `candidate_release`; do not describe it as formally released or
+> as proven superior/cheaper until new held-out A/B evidence exists. The new
+> contracts are listed in `V0.6.1-GATES.md`, `V0.6-CANDIDATE.md`,
+> `openspec/changes/native-orchestration-gates-v061/` and
+> `openspec/changes/native-orchestration-v060/`.
+
 ## Current truth (read first)
 
 - **Current release:** CKRS Codex plugin **v0.5.0**, formally released,
@@ -40,8 +49,10 @@
      both arms.
    - Root cause: 20–29 CKRS tool calls vs 4–16 Native on short tasks caused
      cumulative input-token overhead; S3/S4 lacked enough cross-RFC
-     alternatives/negative tests. v0.6 fast-path/tool-budget proposals are
-     **not implemented**.
+     alternatives/negative tests. Those v0.6 proposals were **not implemented
+     in the v0.5.0 release**; this v0.6.1-gates candidate branch now implements
+     them and adds the mandatory native orchestration contract and gate
+     hardening.
    - Evidence: `research/v0.5.0-outcome-closure-2026.12.19/ab_rfc_pilot_2026-12-19/results/`
      (`AB_RESULT.md`, `result.json`, `RCA_RESULT_V05.md`, `RCA_PRE_R3.md`).
 3. **v0.3.0 formal evaluation v2:** `UPGRADE_EFFECTIVE` (48×2×3, 3-judge
@@ -136,9 +147,12 @@
 | `openspec/changes/build-ckrs/` | Base behavior requirements/spec |
 | `openspec/changes/outcome-jit-v041/` | Outcome-driven adaptive brief + JIT O0–O8 dynamic DAG delta |
 | `openspec/changes/outcome-closure-v050/` | `report-audit` + `coverage_obligations` delta |
+| `openspec/changes/native-orchestration-gates-v061/` | v0.6.1-gates native orchestration gate delta |
+| `V0.6.1-GATES.md` | v0.6.1-gates candidate delta summary and verification scope |
 | `research/evidence-v2-2026.12.18/` | Frozen v0.3.0 formal evaluation v2 evidence (read-only) |
 | `research/v0.4.1-outcome-jit-2026.12.18/` | v0.4.1 AMBP, tests/review, SUNF-VNMCE isolated A/B result |
 | `research/v0.5.0-outcome-closure-2026.12.19/` | v0.5 candidate AMBP/evidence and public-RFC pilot protocol/results/RCA |
+| `research/v0.6.1-orchestration-gates-2026.12.19/` | v0.6.1 gates AMBP, protocol gates, review/RCA and push evidence |
 | `releases/` | v0.5.0 zip, package manifest/report, release receipt, install probe, pytest evidence |
 | `profiles/web-muse/` | Additive Web-Muse profile with its own README/release metadata |
 | `bundle/`, `packs/`, `snapshots/`, `support/`, `cases/`, `approvals/`, `delivery/` | Historical AMBP r2–r7 records/tooling (read-only) |
@@ -146,6 +160,22 @@
 
 ## Current product contracts (v0.5.0)
 
+- **v0.6.1-gates candidate additions:** `brief` emits `research_profile`,
+  `orchestration_contract`, `goal_card`, `exec_plan`; `research-bootstrap`,
+  `host-receipt-verify`, `search-batch`, `jit-advance-batch` and
+  `research-closeout` are available. All three Skills enforce the
+  `CKRS_NATIVE_ORCHESTRATION_GATE_V1` guard: `host-activation-probe` ->
+  `research-bootstrap --capabilities-file ...` -> Native Goal/ExecPlan + 2–4
+  read-only native subagents -> `host-receipt-verify --phase activation`
+  before gated retrieval/research; run-dir `research-gate.json` tracks
+  PENDING/ACTIVE/COMPLETED/BLOCKED. Main is sole canonical writer; use
+  `--run-dir` and `--actor` (`lane:<agent_id>` read-only retrieval only;
+  canonical/final commands are `main`-only). Profile tool-budget hard caps
+  fail closed; missing capability returns `BLOCKED_HOST_CAPABILITY`; finish
+  with `--phase completion` and fail-closed `research-closeout`. A pure single
+  lookup may remain `NON_RESEARCH_ATOMIC` only, not full research or valid A/B
+  treatment. See `openspec/changes/native-orchestration-gates-v061/` and
+  `openspec/changes/native-orchestration-v060/`.
 - Three Skills: `research`, `knowledge-search`, `technical-investigation`.
 - `brief` defaults to adaptive OutcomeContract with requested dimensions,
   coverage obligations, evidence policy, budget profile, minimal depth,
@@ -180,10 +210,11 @@ python -B plugin-dist/ckrs/scripts/ckrs.py plugins
 python -B -m pytest -q -p no:cacheprovider --ignore=tests/technical-investigation/fixtures tests plugin-dist/ckrs/tests
 ```
 
-Expected release verification: **104 passed** (about 2.2 minutes). Current
-`version` output must report `release_class: formal_release`,
-`foundation_level: PRIMARY_RELEASED_OUTCOME_DRIVEN_CLOSURE`,
-`runtime_dependency_on_pa_ases: false`, and the release tree digest.
+Expected release verification on `main` is **104 passed**. On this
+v0.6.1-gates candidate branch, `version` reports `0.6.1`,
+`release_class: candidate_release`,
+`foundation_level: NATIVE_ORCHESTRATION_UPGRADE_CANDIDATE`, and
+`runtime_dependency_on_pa_ases: false`.
 
 ## Change and release workflow
 

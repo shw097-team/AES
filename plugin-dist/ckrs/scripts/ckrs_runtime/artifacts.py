@@ -14,8 +14,19 @@ from .core import (
 
 
 class JsonParser(argparse.ArgumentParser):
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("allow_abbrev", False)
+        super().__init__(*args, **kwargs)
+
     def error(self, message):
         raise CliError("BAD_ARGUMENTS", message, 2)
+
+
+MANIFEST_CONTROL_NAMES = frozenset({
+    "closeout-receipt.json", "research-gate.json",
+    "host-capabilities.json", "host-activation.json",
+    "host-completion.json", "tool-budget.json",
+})
 
 
 def _safe_rel(value: str) -> str | None:
@@ -39,7 +50,8 @@ def _read_json_checked(path: Path, label: str) -> dict:
     return obj
 
 
-def _scan_run(root: Path, exclude: set[Path] | None = None):
+def _scan_run(root: Path, exclude: set[Path] | None = None,
+              ignore_names: frozenset[str] = frozenset()):
     """Return (relative_posix_path -> Path, errors) without following links."""
     exclude = {p.resolve() for p in (exclude or set())}
     root = root.resolve()
@@ -66,6 +78,8 @@ def _scan_run(root: Path, exclude: set[Path] | None = None):
                     walk(p)
                 elif entry.is_file(follow_symlinks=False):
                     if p.resolve() in exclude:
+                        continue
+                    if p.name in ignore_names:
                         continue
                     rel = p.relative_to(root).as_posix()
                     result[rel] = p
@@ -96,7 +110,8 @@ def cmd_manifest_build(args: list[str], ctx: dict) -> dict:
     ns = p.parse_args(args)
     root = ns.run_dir.resolve()
     out_path = ns.out.resolve()
-    files, scan_errors = _scan_run(root, {out_path})
+    files, scan_errors = _scan_run(
+        root, {out_path}, MANIFEST_CONTROL_NAMES)
     issues = list(scan_errors)
     if ns.canonical_report:
         canonical = _safe_rel(ns.canonical_report)
@@ -145,6 +160,7 @@ def cmd_manifest_build(args: list[str], ctx: dict) -> dict:
         "file_count": len(rows),
         "total_bytes": sum(r["bytes"] for r in rows),
         "files": rows,
+        "control_files_excluded": sorted(MANIFEST_CONTROL_NAMES),
         "issues": sorted(set(issues)),
         "ok": not issues,
     }
@@ -175,7 +191,8 @@ def cmd_manifest_verify(args: list[str], ctx: dict) -> dict:
         errors.append("KIND_INVALID")
     root = ns.run_dir.resolve()
     manifest_path = ns.manifest.resolve()
-    actual, scan_errors = _scan_run(root, {manifest_path})
+    actual, scan_errors = _scan_run(
+        root, {manifest_path}, MANIFEST_CONTROL_NAMES)
     errors.extend(scan_errors)
     listed: dict[str, dict] = {}
     unsafe_paths: list[str] = []

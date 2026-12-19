@@ -1,5 +1,10 @@
 # CKRS Release Status — v0.5.0 (2026-12-19)
 
+> **v0.6.0 candidate branch notice:** this branch is not a new formal
+> release. It implements the native-orchestration upgrade as
+> `candidate_release`; see `V0.6-CANDIDATE.md`. The formal v0.5.0 release
+> on `main` and tag `v0.5.0` remain untouched.
+
 ## Current release
 
 - **Version:** `0.5.0`

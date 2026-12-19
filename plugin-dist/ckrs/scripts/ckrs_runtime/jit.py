@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import tempfile
 from pathlib import Path
 
 from .core import (
@@ -16,9 +17,14 @@ from .core import (
 TERMINAL = {"DONE", "SKIPPED", "NOT_TRIGGERED"}
 VALID_STATUS = {"READY", "DONE", "SKIPPED", "BLOCKED", "NOT_TRIGGERED", "PENDING"}
 REQUIRED_BASE = {"O0", "O1", "O2", "O3", "O4", "O5", "O7", "O8"}
+SHORT_FAST_REQUIRED_BASE = REQUIRED_BASE - {"O5"}
 
 
 class JsonParser(argparse.ArgumentParser):
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("allow_abbrev", False)
+        super().__init__(*args, **kwargs)
+
     def error(self, message):
         raise CliError("BAD_ARGUMENTS", message, 2)
 
@@ -92,7 +98,8 @@ def _safe_relative_ref(value: str) -> str:
 def _required_missing(state: dict) -> list[str]:
     nodes = state["nodes"]
     missing = []
-    for nid in REQUIRED_BASE:
+    required = _required_base(state)
+    for nid in required:
         if nid in nodes and nodes[nid].get("status") != "DONE":
             missing.append(nid)
     for nid in ("O1b", "O3b"):
@@ -104,6 +111,13 @@ def _required_missing(state: dict) -> list[str]:
     return sorted(set(missing))
 
 
+def _required_base(state: dict) -> set[str]:
+    if (state.get("research_profile") == "short_fast"
+            and not state.get("o5_triggered")):
+        return SHORT_FAST_REQUIRED_BASE
+    return REQUIRED_BASE
+
+
 def _budget_blocked(state: dict) -> bool:
     snap = state.get("budget_snapshot") or {}
     for val in (snap.get("categories") or {}).values():
@@ -112,9 +126,16 @@ def _budget_blocked(state: dict) -> bool:
     return False
 
 
-def _dep_satisfied(node_id: str, dep_id: str, nodes: dict) -> bool:
+def _dep_satisfied(node_id: str, dep_id: str, nodes: dict,
+                   state: dict | None = None) -> bool:
     status = nodes.get(dep_id, {}).get("status")
     if status in TERMINAL:
+        return True
+    if (state is not None
+            and state.get("research_profile") == "short_fast"
+            and not state.get("o5_triggered")
+            and dep_id == "O5"
+            and status in ("PENDING", "READY")):
         return True
     return (dep_id == "O4" and node_id == "O1b"
             and status == "WAITING_GAP_CLOSURE")
@@ -131,9 +152,18 @@ def _refresh(state: dict) -> None:
             if node.get("status") != "PENDING":
                 continue
             deps = node.get("depends_on") or []
-            if all(_dep_satisfied(node_id, d, nodes) for d in deps):
+            if all(_dep_satisfied(node_id, d, nodes, state) for d in deps):
                 node["status"] = "READY"
                 changed = True
+    o5 = nodes.get("O5")
+    if (state.get("research_profile") == "short_fast"
+            and isinstance(o5, dict)):
+        o3_done = nodes.get("O3", {}).get("status") in TERMINAL
+        if state.get("o5_triggered"):
+            if o5.get("status") in ("PENDING", "NOT_TRIGGERED", "SKIPPED") and o3_done:
+                o5["status"] = "READY"
+        elif o3_done and o5.get("status") in ("PENDING", "READY"):
+            o5["status"] = "NOT_TRIGGERED"
     if "O6" in nodes:
         o6 = nodes["O6"]
         if state.get("triggered") is True and o6.get("status") in (
@@ -141,7 +171,7 @@ def _refresh(state: dict) -> None:
             o6["status"] = "PENDING"
         if o6.get("status") == "PENDING":
             deps_done = all(
-                _dep_satisfied("O6", d, nodes)
+                _dep_satisfied("O6", d, nodes, state)
                 for d in o6.get("depends_on") or []
             )
             if deps_done:
@@ -235,6 +265,11 @@ def cmd_jit_init(args: list[str], ctx: dict) -> dict:
         "brief_kind": brief.get("kind"),
         "research_mode": brief.get("research_mode"),
         "outcome_contract": contract,
+        "research_profile": contract.get("research_profile") or "standard",
+        "o5_triggered": (
+            False if contract.get("research_profile") == "short_fast" else True),
+        "max_gap_rounds": int(
+            (contract.get("exec_plan") or {}).get("max_gap_rounds", 2)),
         "requested_dimensions": contract.get("requested_dimensions") or [],
         "canonical_report": contract.get("canonical_report") or "research-report.md",
         "lazy_artifacts": contract.get("lazy_artifacts") or [],
@@ -313,6 +348,7 @@ def cmd_jit_advance(args: list[str], ctx: dict) -> dict:
     p.add_argument("--evidence-ref", action="append", default=[])
     p.add_argument("--gap", action="append", default=[])
     p.add_argument("--triggered", choices=["true", "false"])
+    p.add_argument("--material-claims", choices=["true", "false"])
     p.add_argument("--note", default="")
     p.add_argument("--artifact", action="append", default=[])
     p.add_argument("--budget-file", type=Path)
@@ -335,8 +371,18 @@ def cmd_jit_advance(args: list[str], ctx: dict) -> dict:
         state["triggered"] = requested_trigger
         if nodes.get("O6", {}).get("status") == "NOT_TRIGGERED" and state["triggered"]:
             nodes["O6"]["status"] = "PENDING"
+    if ns.material_claims is not None:
+        requested_claims = ns.material_claims == "true"
+        if state.get("o5_triggered") is True and not requested_claims:
+            raise CliError(
+                "MATERIAL_CLAIMS_TRIGGER_CANNOT_BE_CLEARED",
+                "material_claims 一旦為 true 不得在同一或後續命令清為 false", 3)
+        state["o5_triggered"] = requested_claims
+    if ns.node == "O5" and ns.status == "DONE":
+        state["o5_triggered"] = True
     node = nodes[ns.node]
-    if ns.node in REQUIRED_BASE and ns.status in ("SKIPPED", "NOT_TRIGGERED"):
+    required_for_profile = _required_base(state)
+    if ns.node in required_for_profile and ns.status in ("SKIPPED", "NOT_TRIGGERED"):
         raise CliError(
             "REQUIRED_NODE_CANNOT_SKIP",
             f"{ns.node} 是必要節點，不得 SKIPPED/NOT_TRIGGERED", 3)
@@ -356,7 +402,7 @@ def cmd_jit_advance(args: list[str], ctx: dict) -> dict:
     if ns.status in TERMINAL:
         missing = [
             d for d in (node.get("depends_on") or [])
-            if not _dep_satisfied(ns.node, d, nodes)
+            if not _dep_satisfied(ns.node, d, nodes, state)
         ]
         if missing:
             raise CliError(
@@ -365,6 +411,11 @@ def cmd_jit_advance(args: list[str], ctx: dict) -> dict:
     applied_status = ns.status
     if ns.node == "O4" and ns.status == "DONE":
         gaps = [g.strip() for g in ns.gap if g.strip()]
+        if gaps and int(state.get("gap_rounds", 0)) >= int(
+                state.get("max_gap_rounds", 2)):
+            raise CliError(
+                "GAP_ROUNDS_EXHAUSTED",
+                f"gap_rounds 已達上限 {state.get('max_gap_rounds', 2)}；保留缺口並停止", 3)
         state["gaps"] = gaps
         if gaps:
             for nid, spec in _gap_nodes().items():
@@ -473,6 +524,86 @@ def cmd_jit_advance(args: list[str], ctx: dict) -> dict:
     }
 
 
+def cmd_jit_advance_batch(args: list[str], ctx: dict) -> dict:
+    del ctx
+    p = JsonParser(prog="ckrs jit-advance-batch", add_help=False)
+    p.add_argument("--state-file", type=Path, required=True)
+    src = p.add_mutually_exclusive_group(required=True)
+    src.add_argument("--updates-json")
+    src.add_argument("--updates-file", type=Path)
+    ns = p.parse_args(args)
+    state_path = ns.state_file
+    raw = state_path.read_bytes()
+    if ns.updates_file is not None:
+        updates_raw = ns.updates_file.read_text(encoding="utf-8-sig")
+    else:
+        updates_raw = ns.updates_json
+    try:
+        updates = json.loads(updates_raw)
+    except Exception as exc:  # noqa: BLE001
+        raise CliError("BATCH_INVALID", f"updates JSON 無效：{exc}", 2) from exc
+    if (not isinstance(updates, list) or not updates
+            or any(not isinstance(item, dict) or not item.get("node")
+                   or not item.get("status") for item in updates)):
+        raise CliError("BATCH_INVALID", "updates 必須是非空陣列，每項含 node/status", 2)
+    base_obj = _read_checked_json(state_path, "jit state")
+    if base_obj.get("kind") != "OutcomeJitDag":
+        raise CliError("STATE_INVALID", "jit state kind 不符", 2)
+    tmp_path: Path | None = None
+    try:
+        fd, tmp_name = tempfile.mkstemp(
+            prefix=".jit-batch-", suffix=".json", dir=str(state_path.parent))
+        os.close(fd)
+        tmp_path = Path(tmp_name)
+        tmp_path.write_bytes(raw)
+        for item in updates:
+            cmd_args = [
+                "--state-file", str(tmp_path),
+                "--node", str(item["node"]),
+                "--status", str(item["status"]),
+            ]
+            if item.get("note"):
+                cmd_args.extend(["--note", str(item["note"])])
+            for ref in item.get("evidence_refs") or []:
+                cmd_args.extend(["--evidence-ref", str(ref)])
+            gaps = list(item.get("gaps") or [])
+            if item.get("gap"):
+                gaps.append(item["gap"])
+            for gap in gaps:
+                cmd_args.extend(["--gap", str(gap)])
+            if "triggered" in item:
+                cmd_args.extend([
+                    "--triggered",
+                    "true" if item.get("triggered") is True else "false",
+                ])
+            if "material_claims" in item:
+                cmd_args.extend([
+                    "--material-claims",
+                    "true" if item.get("material_claims") is True else "false",
+                ])
+            for artifact in item.get("artifacts") or []:
+                cmd_args.extend(["--artifact", str(artifact)])
+            cmd_jit_advance(cmd_args, {})
+        final_state = _read_checked_json(tmp_path, "jit batch state")
+        write_json_atomic(state_path, final_state)
+    finally:
+        if tmp_path is not None and tmp_path.exists():
+            try:
+                tmp_path.unlink()
+            except OSError:
+                pass
+    final_state_sha = sha256_bytes(state_path.read_bytes())
+    return {
+        "ok": True,
+        "kind": "OutcomeJitBatchReceipt",
+        "applied_count": len(updates),
+        "status": final_state.get("status"),
+        "next_actions": final_state.get("next_actions") or [],
+        "required_missing": final_state.get("required_missing") or [],
+        "state_sha256": final_state_sha,
+    }
+
+
 def register(api) -> None:
     api.command("jit-init", cmd_jit_init,
                 "由 OutcomeContract 建立可執行 O0-O8 動態研究 DAG")
@@ -480,3 +611,5 @@ def register(api) -> None:
                 "讀回 Outcome-JIT DAG 狀態、缺口與下一步")
     api.command("jit-advance", cmd_jit_advance,
                 "推進 O0-O8 節點；缺口時動態加入 O1b/O3b，無 trigger 跳過 O6")
+    api.command("jit-advance-batch", cmd_jit_advance_batch,
+                "以原子批次 JSON 推進多個 JIT 節點；任一更新失敗不變更 state")

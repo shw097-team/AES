@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "kind": "NativeSubagentExecutionEvidence",
+  "created_at": "2026-12-19T03:05:00+08:00",
+  "execution_scope": "LOCAL_TEST_ENV_ONLY_IMPLEMENTATION_AND_REVIEW",
+  "native_goal": {
+    "tool": "goals__create_goal",
+    "status_used": "active_then_complete_on_delivery",
+    "objective_summary": "Implement CKRS v0.6 native GOAL/EXECPLAN/read-only multi-subagent orchestration upgrade, verify, RCA/fix/regress and push evidence to target repo."
+  },
+  "exec_plan_ref": "EXEC_PLAN.md",
+  "exec_plan_mode_on_this_host": "portable_run_artifact_with_explicit_limitation",
+  "host_plan_tool_note": "This Codex host tool catalog exposed Goal and native subagent tools but no standalone native plan/update_plan tool; ExecPlan was maintained as the lightweight portable execution artifact and no native-plan execution claim is made.",
+  "native_subagents": [
+    {"agent_id":"01a28c2f-5bdc-7cd0-bfbc-f1a30c6e004d","nickname":"Singer","role":"fresh code review round 1","status":"completed"},
+    {"agent_id":"01a28c2f-5c42-7481-82d8-6bdc2131531c","nickname":"Ohm","role":"fresh acceptance/contract audit round 1","status":"completed"},
+    {"agent_id":"01a28c3e-21a1-7752-bc66-0c63b1f0e643","nickname":"Faraday","role":"fresh regression review round 2","status":"completed"},
+    {"agent_id":"01a28c44-4201-7682-bb54-93689bef9a5f","nickname":"Dewey","role":"fresh final docs review round 3","status":"completed"}
+  ],
+  "main_canonical_writer": true,
+  "subagents_read_only": true,
+  "canonical_parallel_writers": 0,
+  "host_authenticity_verified": false,
+  "limitations": [
+    "Agent IDs are actual native subagent IDs from this session; no cryptographic host attestation or signed rollout receipt is claimed.",
+    "The product host-receipt-verify/closeout tests use explicit --local-test-env-only structural fixtures and keep host_authenticity_verified=false.",
+    "Formal acceptance still requires trusted host rollout/attestation outside Maker control."
+  ]
+}

@@ -37,6 +37,10 @@ FRESH_RANK = {"current": 1.0, "recent": 0.8, "stale": 0.3, "unknown": 0.4}
 
 
 class JsonParser(argparse.ArgumentParser):
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("allow_abbrev", False)
+        super().__init__(*args, **kwargs)
+
     def error(self, message):
         raise CliError("BAD_ARGUMENTS", message, 2)
 

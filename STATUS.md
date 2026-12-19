@@ -1,5 +1,9 @@
 # STATUS — CKRS v0.5.0 (2026-12-19)
 
+> **Branch v0.6.0 candidate:** see `V0.6-CANDIDATE.md` and
+> `research/v0.6.0-native-orchestration-2026.12.19/`. The v0.5.0 release
+> records below remain historical `main` truth and are not rewritten.
+
 ## Current product state
 
 | Layer | State | Where recorded |

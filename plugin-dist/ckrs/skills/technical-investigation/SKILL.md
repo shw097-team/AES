@@ -1,12 +1,27 @@
 ---
 name: technical-investigation
-description: "CKRS 技術調查入口。用於繁體中文的「技術調查、工程研究、版本比較、架構選型、除錯、根因分析 RCA、提出回歸與修補建議」等請求；依實際版本、重現與證據下結論。Investigate engineering questions and real defects; conduct evidence-led RCA and hand off findings without taking formal engineering authority."
+description: "CKRS 技術調查入口。用於繁體中文的「技術調查、工程研究、版本比較、架構選型、除錯、根因分析 RCA、提出回歸與修補建議」等請求；依實際版本、重現與證據下結論。Native orchestration gate and atomic boundary: gated investigation or research follows host activation and run-bound receipts; a pure single lookup may remain NON_RESEARCH_ATOMIC only. Investigate engineering questions and real defects; conduct evidence-led RCA and hand off findings without taking formal engineering authority."
 ---
 
 # CKRS technical investigation
 
 Use one admitted primary investigation method and return research/RCA material to
 the engineering owner; do not start a second full workflow.
+
+## Native Orchestration Gate (MANDATORY)
+
+`CKRS_NATIVE_ORCHESTRATION_GATE_V1`
+
+Before any gated retrieval or research, Main runs `host-activation-probe` ->
+`research-bootstrap --capabilities-file <file> --out <run-dir>` -> Native
+Goal/ExecPlan + 2–4 read-only native subagents ->
+`host-receipt-verify --phase activation --run-dir <run-dir>` with the bound
+receipt. Main is the sole canonical writer. Use `--run-dir` and `--actor` on
+gated commands: `lane:<agent_id>` is read-only retrieval only; canonical/final
+commands are `main`-only. Finish with `host-receipt-verify --phase completion`
+and `research-closeout --run-dir <run-dir>`. Missing host capability ->
+`BLOCKED_HOST_CAPABILITY`. A pure single lookup may remain
+`NON_RESEARCH_ATOMIC`, but it is not full research or valid A/B treatment.
 
 1. Resolve this plugin root from the SKILL.md path and inspect
    `<plugin-root>/scripts/ckrs.py version` and `plugins`. Read the actual target

@@ -16,6 +16,10 @@ from .core import (
 
 
 class JsonParser(argparse.ArgumentParser):
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("allow_abbrev", False)
+        super().__init__(*args, **kwargs)
+
     def error(self, message):
         raise CliError("BAD_ARGUMENTS", message, 2)
 
@@ -94,8 +98,8 @@ def cmd_version(args: list[str], ctx: dict) -> dict:
         "entries": _skill_entries(plugin_root),
         "runtime_dependency_on_pa_ases": dep_runtime,
         "dependency_metadata_source": deps_source,
-        "release_class": "formal_release",
-        "foundation_level": "PRIMARY_RELEASED_OUTCOME_DRIVEN_CLOSURE",
+        "release_class": "candidate_release",
+        "foundation_level": "NATIVE_ORCHESTRATION_UPGRADE_CANDIDATE",
     }
 
 
@@ -182,6 +186,12 @@ def cmd_capabilities(args: list[str], ctx: dict) -> dict:
          "basis": "COMPLETE requires all U1 branches HIT; LIMITED is never positive PASS"},
         {"capability": "outcome_driven_jit_dag", "status": "AVAILABLE",
          "basis": "local executable O0-O8 state contract; native host executes retrieval/subagents and Main remains the single canonical writer"},
+        {"capability": "native_orchestration_bootstrap", "status": "AVAILABLE",
+         "basis": "research-bootstrap prepares GoalCard, lightweight ExecPlan, JIT state and 2 read-only lane prompts; host must execute native Goal/Plan/subagent tools"},
+        {"capability": "native_orchestration_receipt", "status": "HOST_RECEIPT_REQUIRED",
+         "basis": "host-receipt-verify validates real Goal/ExecPlan/subagent receipt fields and fails closed on missing/duplicate/unauthorized writer evidence"},
+        {"capability": "batched_research_flow", "status": "AVAILABLE",
+         "basis": "search-batch, jit-advance-batch and research-closeout reduce host tool round-trips without inventing telemetry"},
         {"capability": "portable_delivery_manifest", "status": "AVAILABLE",
          "basis": "manifest-build/manifest-verify with relative paths, SHA-256 and drift/omission checks"},
         {"capability": "report_coverage_audit", "status": "AVAILABLE",
@@ -430,7 +440,8 @@ def register(api, context: dict) -> None:
     api.command("bootstrap-research", cmd_bootstrap_research,
                 "C01 小型授權來源研究（非完整產品）")
     api.command("budget", cmd_budget, "六類 budget ledger 讀回與累計限制")
-    from . import artifacts, audit, jit
+    from . import artifacts, audit, jit, orchestration
     jit.register(api)
     artifacts.register(api)
     audit.register(api)
+    orchestration.register(api)

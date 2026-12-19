@@ -1,11 +1,26 @@
 ---
 name: knowledge-search
-description: "CKRS 知識檢索入口。用於繁體中文的「查附件、搜尋專案文件、找本機資料、查個人知識庫、檢索研究記憶、回報原始定位」等請求；只查已授權來源並保留出處。Discover and search authorized session attachments, project folders, personal knowledge bases, research memory and external sources; compare and cite original locations."
+description: "CKRS 知識檢索入口。用於繁體中文的「查附件、搜尋專案文件、找本機資料、查個人知識庫、檢索研究記憶、回報原始定位」等請求；只查已授權來源並保留出處。Native orchestration gate and atomic boundary: gated retrieval requires host activation and run-bound receipts; a pure single lookup may remain NON_RESEARCH_ATOMIC only. Discover and search authorized session attachments, project folders, personal knowledge bases, research memory and external sources; compare and cite original locations."
 ---
 
 # CKRS knowledge search
 
 Use this entry for authorized retrieval and locator-preserving answers.
+
+## Native Orchestration Gate (MANDATORY)
+
+`CKRS_NATIVE_ORCHESTRATION_GATE_V1`
+
+Before any gated retrieval or research, Main runs `host-activation-probe` ->
+`research-bootstrap --capabilities-file <file> --out <run-dir>` -> Native
+Goal/ExecPlan + 2–4 read-only native subagents ->
+`host-receipt-verify --phase activation --run-dir <run-dir>` with the bound
+receipt. Main is the sole canonical writer. Use `--run-dir` and `--actor` on
+gated commands: `lane:<agent_id>` is read-only retrieval only; canonical/final
+commands are `main`-only. Finish with `host-receipt-verify --phase completion`
+and `research-closeout --run-dir <run-dir>`. Missing host capability ->
+`BLOCKED_HOST_CAPABILITY`. A pure single lookup may remain
+`NON_RESEARCH_ATOMIC`, but it is not full research or valid A/B treatment.
 
 1. Resolve the plugin root from this SKILL.md path and inspect
    `<plugin-root>/scripts/ckrs.py version` and `plugins`. Never claim a retrieval

@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "mission_id": "CKRS-V061-ORCHESTRATION-GATES",
+  "revision": "2026.12.19-ckrs-v061-1",
+  "base_ref": "cff20733919543988e33fcfa8389748e2c12f188",
+  "target_ref": "refs/heads/feat/ckrs-v0.6.1-gates-2026.12.19",
+  "acceptance_ref": "work/ckrs-v061-full-upgrade-2026.12.19/FDE_ACCEPTANCE.json",
+  "scope_ref": "scope:ckrs-v061-orchestration-gates",
+  "turns": [
+    {"id":"U01","role":"explicit","speaker":"Owner","text":"整合前回合 RCA 報告全部評估、分析、鑑定、規劃，對 CKRS 進行 v0.6.1-gates 完整升級。"},
+    {"id":"U02","role":"explicit","speaker":"Owner","text":"用 CKRS + PA-ASES Blueprint Compiler 編譯自檢 AMBP，再用 PA-ASES FDE Stack 實作；完成實跑、獨立複查、RCA、修補、回歸、驗收、推送 GitHub。"},
+    {"id":"U03","role":"explicit","speaker":"Owner","text":"用原生 Goal、精簡 Plan、任務清單分工，避免重複內容/約束/治理；原生多子代理平行協作；最多三輪 LOOP。"},
+    {"id":"V01","role":"inferred","speaker":"Prior RCA","text":"R1 的 6 個 CKRS cells 中 native orchestration 工具呼叫為 0/6；5/6 未讀 research Skill，6/6 未讀 mandatory 區塊；唯一 guard 隱藏於單一 Skill body，dispatch 無閘門。"},
+    {"id":"V02","role":"inferred","speaker":"Prior RCA","text":"測試同時受天花板效應、5/6 盲化洩漏、裁判不獨立與 critical-error 不一致影響；正式裁決 QUALITY_NOT_PROVEN，不能宣稱任何一方品質較優。"},
+    {"id":"V03","role":"inferred","speaker":"Prior architecture verdict","text":"不深度重構，採用 Native-first 的控制面薄接縫重構：三入口 guard、host probe、run-dir activation、唯讀 lane 角色、硬預算與 fail-closed closeout。"},
+    {"id":"V04","role":"inferred","speaker":"Prior RCA","text":"工具預算仍是 advisory；S3-07 tokens 13.03×。需以 profile 對應的 tool-budget.json 硬上限、原子扣款和去重處理。"}
+  ],
+  "attachments": [],
+  "non_goals": [
+    "不新建第二 scheduler、Agent Runtime/OS、Goal tracker、RAG 平台或通用 eval 平台。",
+    "不改寫 main、已發布 tag、v0.5/v0.6 凍結證據或任何歷史 receipt。",
+    "不自動升級正式 release；v0.6.1 仍是 candidate_release / LOCAL_TEST_ENV_ONLY。",
+    "不將 unsigned receipt 宣稱密碼學 host authenticity，不以 fixture worker 冒充 native subagent。",
+    "不以本地通過宣稱品質已勝出 Native 或成本已達 2–4×。"
+  ],
+  "requirements": [
+    {"id":"REQ-V61-01","text":"三份 SKILL.md 的 frontmatter 與 body 必須有同一段 mandatory native-orchestration guard；純原子檢索標 NON_RESEARCH_ATOMIC。"},
+    {"id":"REQ-V61-02","text":"新增 host-activation-probe：檢查 Goal、Plan/portable fallback、spawn/send/wait/close；缺必要工具回非零 BLOCKED_HOST_CAPABILITY 且 bootstrap 不產生研究 lanes。"},
+    {"id":"REQ-V61-03","text":"research-bootstrap 建立 research-gate.json（PENDING_HOST_ACTIVATION）與 run artifact hash binding；host-receipt-verify 支援 phase activation/completion 並寫 host-activation/host-completion；缺 receipt 或順序錯誤即 fail-closed。"},
+    {"id":"REQ-V61-04","text":"研究型 search/search-batch/engineering-research 支援 --run-dir/--actor；有 gate 時僅 ACTIVE/authorized actor 可執行，lane 禁寫 canonical/final，篡改 run binding 回 ACTIVATION_STALE，跨 run 回 ACTIVATION_STALE。"},
+    {"id":"REQ-V61-05","text":"bootstrap 建 profile tool-budget.json；search/search-batch/engineering-research 在執行前原子扣款、去重並限制 search_rounds/total_queries/drilldowns/gated_cli_calls；超硬限回 SEARCH_BUDGET_EXHAUSTED，不得靜默 PASS 或假造 token/wall。"},
+    {"id":"REQ-V61-06","text":"research-closeout 必須有 ACTIVE/COMPLETED gate 與相應 activation/completion 證據，保留既有 report-audit、ledger summary、manifest 驗證與路徑安全。"},
+    {"id":"REQ-V61-07","text":"保留舊版非 run-dir 原子查詢相容性；保留 104 項 legacy contract；新 gates 有正負 integration tests、manifest/plugin tree 一致、完整 pytest 通過。"},
+    {"id":"REQ-V61-08","text":"更新 candidate version 0.6.1-gates 文件與 OpenSpec delta；完成 AMBP compile/selfcheck/import、fresh review、RCA fix regression、push readback；main/tag/frozen evidence 零修改。"}
+  ],
+  "domain_terms": [
+    {"term":"ResearchGate","meaning":"run-dir 綁定的生命週期狀態與 artifact hash gate：PENDING_HOST_ACTIVATION/ACTIVE/COMPLETED/BLOCKED。"},
+    {"term":"HostCapabilityProbe","meaning":"以實際可得工具觀測判定宿主是否有 Native Goal/Plan/子代理能力；缺能力 fail-closed。"},
+    {"term":"ToolBudgetLedger","meaning":"只記 runtime 真實可見的 deterministic counters，不表示 token/wall 已被宿主強制。"},
+    {"term":"NonResearchAtomic","meaning":"單一授權精確查詢的相容模式，不冒充完整 CKRS 研究，也不計為有效 treatment。"}
+  ],
+  "components": [
+    {"name":"three Skills","role":"所有入口一致宣告 mandatory gate 與原子查詢例外。"},
+    {"name":"orchestration runtime","role":"host probe、research gate、activation/completion receipt、role/closeout enforcement。"},
+    {"name":"CLI dispatch seam","role":"解析 run-dir/actor，套用 deny-by-default 檢查；保留舊原子入口。"},
+    {"name":"tool budget","role":"profile 上限、原子鎖扣款、soft warning、hard stop。"},
+    {"name":"tests + evidence","role":"RED→GREEN 正負案例、全套回歸、fresh review 與 push readback。"}
+  ],
+  "contracts": [
+    {"name":"ResearchGateV1","rule":"kind=ResearchGate；status in PENDING_HOST_ACTIVATION/ACTIVE/COMPLETED/BLOCKED_HOST_CAPABILITY；run_binding 覆蓋 brief/goal-card/execplan/jit-state/lane prompts。"},
+    {"name":"HostCapabilityProbeV1","rule":"ok=true 需有 goal、spawn、send、wait、close；plan 缺失可標 portable_execplan_fallback；缺必要能力回 BLOCKED_HOST_CAPABILITY。"},
+    {"name":"HostReceiptVerifyV1","rule":"保留既有結構/綁定驗證；phase activation 驗前寫 host-activation；phase completion 驗後寫 host-completion；unsigned 不宣 host authenticity。"},
+    {"name":"ToolBudgetV1","rule":"limits/used 含 search_rounds,total_queries,drilldowns,gated_cli_calls；atomic lock/update；超 hard 回 SEARCH_BUDGET_EXHAUSTED；soft 回 warning。"},
+    {"name":"RoleGateV1","rule":"actor=main 可全操作；lane:<id> 僅唯讀 retrieval/research；lane 的 canonical/final 命令回 ACTIVATION_ROLE_FORBIDDEN。"},
+    {"name":"ResearchCloseoutV2","rule":"require gate ACTIVE/COMPLETED 與 activation/completion 檔；原 report-audit/ledger/manifest gates 保留；缺件非零不留假 PASS。"}
+  ],
+  "hosts": [
+    {"host":"Native Codex Goal/Plan/Subagent tools","role":"唯一執行平面；receipt 由 harness 與 rollout 交叉核對","state":"REQUIRE_RUNTIME_PROBE"},
+    {"host":"CKRS Python CLI runtime","role":"研究治理與薄接縫閘門","state":"LOCAL_TEST_ENV_ONLY"},
+    {"host":"PA-ASES Blueprint Compiler + FDE Stack","role":"AMBP compile/selfcheck/import 與 acceptance 對帳","state":"LOCAL_TEST_ENV_ONLY"},
+    {"host":"GitHub target repo","role":"推送 feature branch 與 readback","state":"VERIFY_ON_PUSH"}
+  ],
+  "dag": [
+    {"task_id":"V61-T01","depends_on":"","write_scope":"work/ckrs-v061-full-upgrade-2026.12.19/sources.json;ambp/","expected":"AMBP compile, selfcheck and candidate import GREEN"},
+    {"task_id":"V61-T02","depends_on":"V61-T01","write_scope":"plugin-dist/ckrs/skills/*/SKILL.md;plugin-dist/ckrs/config/ckrs/source-config.example.json;plugin-dist/ckrs/plugin.json;plugin-dist/ckrs/README.md","expected":"three-entry mandatory guard, frontmatter/config/version readback"},
+    {"task_id":"V61-T03","depends_on":"V61-T02","write_scope":"plugin-dist/ckrs/scripts/ckrs_runtime/orchestration.py;cli.py;builtin.py;jit.py;artifacts.py","expected":"capability probe, gate lifecycle, dispatch/role enforcement, closeout gates GREEN"},
+    {"task_id":"V61-T04","depends_on":"V61-T03","write_scope":"plugin-dist/ckrs/skills/knowledge-search/ckrs_module.py;plugin-dist/ckrs/skills/technical-investigation/references/ckrs_module.py;orchestration.py","expected":"hard tool-budget lock/charge and gated retrieval GREEN"},
+    {"task_id":"V61-T05","depends_on":"V61-T02,V61-T03,V61-T04","write_scope":"tests/integration/test_v061_orchestration_gates.py;existing tests adjusted for version","expected":"new gates tests + full regression GREEN"},
+    {"task_id":"V61-T06","depends_on":"V61-T05","write_scope":"files implicated by fresh review","expected":"fresh review ACCEPT or P0/P1 closed with RCA and regression"},
+    {"task_id":"V61-T07","depends_on":"V61-T06","write_scope":"research/v0.6.1-orchestration-gates-2026.12.19; git branch push","expected":"evidence manifest, acceptance, push readback, main/tag/frozen unchanged"}
+  ],
+  "acceptance_cases": [
+    {"id":"V61-A1","expected":"Three SKILL files contain identical native orchestration marker plus NON_RESEARCH_ATOMIC boundary; config/version 0.6.1."},
+    {"id":"V61-A2","expected":"host-activation-probe returns AVAILABLE only with required tools; missing returns BLOCKED_HOST_CAPABILITY; bootstrap with blocked capability writes no lanes/JIT."},
+    {"id":"V61-A3","expected":"bootstrap writes pending research-gate; activation verify transitions ACTIVE and writes host-activation; completion verify requires ACTIVE and writes host-completion."},
+    {"id":"V61-A4","expected":"Gated search/search-batch/engineering-research reject missing/pending gate, stale tampering and lane canonical/final actions; authorized main/lane retrieval passes."},
+    {"id":"V61-A5","expected":"tool-budget created per profile; concurrent/atomic charge respects limits, dedupes queries, soft warning and hard exhaustion without new ledger on refusal."},
+    {"id":"V61-A6","expected":"closeout requires gate + activation/completion and preserves audit/ledger/manifest gates and path safety; full manifest verify remains clean."},
+    {"id":"V61-A7","expected":"Legacy no-run-dir atomic retrieval and existing v0.6 regressions stay GREEN."},
+    {"id":"V61-A8","expected":"Full pytest, fresh review, RCA/fix regression, AMBP compile/selfcheck/import, evidence manifest and GitHub push readback complete; main/tag/frozen unchanged."}
+  ]
+}

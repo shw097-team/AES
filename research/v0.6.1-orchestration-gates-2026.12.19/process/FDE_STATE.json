@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "kind": "FDEState",
+  "mission_id": "CKRS-V061-ORCHESTRATION-GATES",
+  "bundle_digest": "0dfe5d01822c678d58634efffbacfb9f386a3dca56555c73325519aa48af252d",
+  "scope": "LOCAL_TEST_ENV_ONLY",
+  "tasks": [
+    {
+      "id": "V61-T01",
+      "status": "APPLIED",
+      "evidence": ["ambp/bundle.json", "AMBP_SELFCHECK.json", "process/ambp-import-current.json"]
+    },
+    {
+      "id": "V61-T02",
+      "status": "APPLIED",
+      "evidence": ["plugin-dist/ckrs/skills/*/SKILL.md", "plugin-dist/ckrs/config/ckrs/source-config.example.json", "plugin-dist/ckrs/plugin.json"]
+    },
+    {
+      "id": "V61-T03",
+      "status": "APPLIED",
+      "evidence": ["plugin-dist/ckrs/scripts/ckrs_runtime/orchestration.py", "cli.py", "artifacts.py", "tests/integration/test_v061_orchestration_gates.py"]
+    },
+    {
+      "id": "V61-T04",
+      "status": "APPLIED",
+      "evidence": ["plugin-dist/ckrs/skills/knowledge-search/ckrs_module.py", "plugin-dist/ckrs/skills/technical-investigation/references/ckrs_module.py", "tests/integration/test_v061_orchestration_gates.py"]
+    },
+    {
+      "id": "V61-T05",
+      "status": "APPLIED",
+      "evidence": ["pytest-v061.txt", "pytest-protocol.txt", "pytest-full.txt"]
+    },
+    {
+      "id": "V61-T06",
+      "status": "APPLIED",
+      "evidence": ["process/FRESH_REVIEW.md", "process/RCA_FIX_REGRESSION.md"]
+    },
+    {
+      "id": "V61-T07",
+      "status": "PENDING_PUSH",
+      "evidence": ["process/push-readback.json"]
+    }
+  ],
+  "limitations": [
+    "No new held-out Native A/B was run; no global quality or cost claim.",
+    "Local receipts verify structure and run binding only; host authenticity remains false.",
+    "Local CLI actor label is declarative; authoritative role evidence is native receipt/rollout cross-check.",
+    "Protocol helpers are local fixtures, not independent judge/oracle authority."
+  ]
+}

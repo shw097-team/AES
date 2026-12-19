@@ -1,0 +1,8 @@
+task_id	depends_on	write_scope	expected
+V61-T01		work/ckrs-v061-full-upgrade-2026.12.19/sources.json;ambp/	AMBP compile, selfcheck and candidate import GREEN
+V61-T02	V61-T01	plugin-dist/ckrs/skills/*/SKILL.md;plugin-dist/ckrs/config/ckrs/source-config.example.json;plugin-dist/ckrs/plugin.json;plugin-dist/ckrs/README.md	three-entry mandatory guard, frontmatter/config/version readback
+V61-T03	V61-T02	plugin-dist/ckrs/scripts/ckrs_runtime/orchestration.py;cli.py;builtin.py;jit.py;artifacts.py	capability probe, gate lifecycle, dispatch/role enforcement, closeout gates GREEN
+V61-T04	V61-T03	plugin-dist/ckrs/skills/knowledge-search/ckrs_module.py;plugin-dist/ckrs/skills/technical-investigation/references/ckrs_module.py;orchestration.py	hard tool-budget lock/charge and gated retrieval GREEN
+V61-T05	V61-T02,V61-T03,V61-T04	tests/integration/test_v061_orchestration_gates.py;existing tests adjusted for version	new gates tests + full regression GREEN
+V61-T06	V61-T05	files implicated by fresh review	fresh review ACCEPT or P0/P1 closed with RCA and regression
+V61-T07	V61-T06	research/v0.6.1-orchestration-gates-2026.12.19; git branch push	evidence manifest, acceptance, push readback, main/tag/frozen unchanged

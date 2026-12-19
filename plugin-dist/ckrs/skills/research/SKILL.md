@@ -1,6 +1,6 @@
 ---
 name: research
-description: "CKRS 研究入口。用於繁中「研究、深度研究、比較、評估、RCA、查證、整合資料」等請求；以 outcome-driven JIT 動態 DAG 彙整已授權來源、證據、反證與限制。Conduct research with authorized sources, portable locators and counterevidence."
+description: "CKRS 研究入口。用於繁中「研究、深度研究、比較、評估、RCA、查證、整合資料」等請求；以 outcome-driven JIT 動態 DAG 彙整已授權來源、證據、反證與限制。Native orchestration gate (CKRS_NATIVE_ORCHESTRATION_GATE_V1) and atomic boundary: full research requires host-activation-probe, capability-bound bootstrap, Native Goal/ExecPlan and 2–4 read-only native subagents; a pure single lookup may remain NON_RESEARCH_ATOMIC only. Conduct research with authorized sources, portable locators and counterevidence."
 ---
 
 # CKRS research
@@ -10,6 +10,18 @@ Resolve `<plugin-root>` from this file's path. Read `version` once; borrow the
 native Codex tools rather than rebuilding search, planners or observability.
 
 ## Native Orchestration (MANDATORY)
+
+`CKRS_NATIVE_ORCHESTRATION_GATE_V1`
+
+Before any gated retrieval or research, Main runs `host-activation-probe` ->
+`research-bootstrap --capabilities-file <file> --out <run-dir>` -> Native
+Goal/ExecPlan + 2–4 read-only native subagents ->
+`host-receipt-verify --phase activation --run-dir <run-dir>` with the bound
+receipt. Use `--run-dir` and `--actor` on gated commands: `lane:<agent_id>`
+is read-only retrieval only; canonical/final commands are `main`-only.
+Finish with `--phase completion` and `research-closeout --run-dir <run-dir>`.
+A pure single lookup may remain `NON_RESEARCH_ATOMIC`, but it is not full
+research or valid A/B treatment.
 
 Every CKRS research task MUST run through the host's native Goal, ExecPlan and
 native read-only subagents, even when the user only gives a minimal prompt.
@@ -30,7 +42,7 @@ CKRS expands the prompt; it does not ask the user to write method instructions.
    the `lane-*.md` prompts (2–4 read-only lanes, disjoint source/claim slices).
    Record actual agent/thread IDs, spawn/wait/close events. Main is the sole
    canonical writer; subagents return candidate findings only.
-4. **Verify receipt.** Run `host-receipt-verify --receipt-file <receipt>
+4. **Verify receipt.** Run `host-receipt-verify --phase activation --receipt-file <receipt>
    --run-dir <run-dir> --min-lanes 2`. The verifier checks event/binding
    structure and never claims cryptographic host authenticity; default
    returns `UNVERIFIED_HOST_RECEIPT` unless a trusted host attestation is
@@ -40,7 +52,8 @@ CKRS expands the prompt; it does not ask the user to write method instructions.
    fallback), never a silent single-lane or Python-worker substitution.
 5. **Batch work and close once.** Use `search-batch` for multiple queries,
    `jit-advance-batch` for node transitions, and `research-closeout` once at
-   the end (pass the run-bound receipt; default requires trusted host
+   the end after `host-receipt-verify --phase completion` (pass the run-bound
+   receipt; default requires trusted host
    attestation, while `--local-test-env-only` is an explicit TEST_ENV_ONLY
    structural gate). Keep receipts compact; do not call `--drilldown` or per-claim
    verification unless a real trigger exists.

@@ -15,6 +15,9 @@ from ckrs_runtime.core import (
     CliError, SCHEMA_VERSION, has_reparse_in_existing_path, is_reparse_point,
     read_file_checked, read_json, sha256_bytes, utc_now, write_json_atomic,
 )
+from ckrs_runtime.orchestration import (
+    charge_tool_budget, enforce_research_gate,
+)
 
 
 FAMILIES = ("knowledge", "memory", "web")
@@ -23,6 +26,10 @@ VALUE_RE = re.compile(
 
 
 class JsonParser(argparse.ArgumentParser):
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("allow_abbrev", False)
+        super().__init__(*args, **kwargs)
+
     def error(self, message):
         raise CliError("BAD_ARGUMENTS", message, 2)
 
@@ -546,21 +553,34 @@ def cmd_search(args: list[str], ctx: dict) -> dict:
                         help="只落 query-ledger/roots-snapshot，不落 findings-full")
     parser.add_argument("--drilldown", action="store_true",
                         help="明確 drilldown 時才落 findings-full.json")
+    parser.add_argument("--run-dir", type=Path)
+    parser.add_argument("--actor")
     ns = parser.parse_args(args)
     if ns.max_findings is not None and ns.max_findings < 0:
         raise CliError("BAD_ARGUMENTS", "--max-findings 必須 >= 0", 2)
     if ns.summary_only and ns.drilldown:
         raise CliError("BAD_ARGUMENTS",
                        "--summary-only 與 --drilldown 不可同時使用", 2)
+    query = ns.query.strip()
+    if not query:
+        raise CliError("QUERY_EMPTY", "query 不得為空", 2)
     registry = _load_registry(ns.registry)
     if ns.scope_id and ns.scope_id != registry["scope_id"]:
         raise CliError(
             "SCOPE_MISMATCH",
             f"要求 scope {ns.scope_id!r}，但 registry 為 {registry['scope_id']!r}",
             3)
-    query = ns.query.strip()
-    if not query:
-        raise CliError("QUERY_EMPTY", "query 不得為空", 2)
+    specs = _attachment_specs(ns, Path(registry["registry_path"]))
+    if ns.out is not None:
+        out_candidate = Path(ns.out)
+        if out_candidate.exists() and out_candidate.is_symlink():
+            raise CliError(
+                "OUTPUT_UNSAFE", f"拒絕 symlink 輸出：{out_candidate}", 3)
+    budget = None
+    if ns.run_dir is not None:
+        enforce_research_gate(ns.run_dir, "search", ns.actor)
+        budget = charge_tool_budget(
+            ns.run_dir, "search", queries=1, drilldown=bool(ns.drilldown))
     root_summaries = []
     all_findings = []
     engines = []
@@ -573,7 +593,6 @@ def cmd_search(args: list[str], ctx: dict) -> dict:
         all_findings.extend(findings)
         if engine != "none":
             engines.append(engine)
-    specs = _attachment_specs(ns, Path(registry["registry_path"]))
     att_summaries, att_findings, att_engines = _run_attachments(specs, query)
     all_findings.extend(att_findings)
     engines.extend(att_engines)
@@ -735,7 +754,7 @@ def cmd_search(args: list[str], ctx: dict) -> dict:
                          "findings-full.json")
             if (out / name).is_file()
         ]
-        return {
+        receipt = {
             "ok": True,
             "kind": "SearchReceipt",
             "scope_id": ledger["scope_id"],
@@ -750,7 +769,17 @@ def cmd_search(args: list[str], ctx: dict) -> dict:
             "artifacts": artifacts,
             "scope_limitations": scope_limitations,
         }
-    return {"ok": True, "ledger": ledger}
+        if budget is not None:
+            receipt["budget"] = budget
+        else:
+            receipt["treatment_class"] = "NON_RESEARCH_ATOMIC"
+        return receipt
+    receipt = {"ok": True, "ledger": ledger}
+    if budget is not None:
+        receipt["budget"] = budget
+    else:
+        receipt["treatment_class"] = "NON_RESEARCH_ATOMIC"
+    return receipt
 
 
 def cmd_search_batch(args: list[str], ctx: dict) -> dict:
@@ -764,7 +793,19 @@ def cmd_search_batch(args: list[str], ctx: dict) -> dict:
     parser.add_argument("--summary-only", action="store_true",
                         help="相容旗標：search-batch 一律只回 summary receipt")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--run-dir", type=Path)
+    parser.add_argument("--actor")
+    parser.add_argument("--non-research-atomic", action="store_true")
     ns = parser.parse_args(args)
+    if ns.run_dir is not None and ns.non_research_atomic:
+        raise CliError(
+            "BAD_ARGUMENTS",
+            "--run-dir 與 --non-research-atomic 不可同時使用", 2)
+    if ns.run_dir is None and not ns.non_research_atomic:
+        raise CliError(
+            "ORCHESTRATION_REQUIRED",
+            "search-batch 需要 --run-dir；相容舊 raw batch 必須顯式 "
+            "--non-research-atomic（不是研究 treatment）", 3)
     raw = (ns.queries_file.read_text(encoding="utf-8-sig")
            if ns.queries_file is not None else ns.queries_json)
     try:
@@ -788,6 +829,13 @@ def cmd_search_batch(args: list[str], ctx: dict) -> dict:
     out = ns.out
     if out.exists():
         raise CliError("OUT_EXISTS", f"batch out 已存在：{out}", 2)
+    budget = None
+    if ns.run_dir is not None:
+        enforce_research_gate(ns.run_dir, "search-batch", ns.actor)
+        unique_count = len({q.casefold() for q in queries})
+        budget = charge_tool_budget(
+            ns.run_dir, "search-batch", queries=unique_count,
+            drilldown=False)
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp_out = Path(tempfile.mkdtemp(prefix=".search-batch-", dir=str(out.parent)))
     try:
@@ -875,7 +923,7 @@ def cmd_search_batch(args: list[str], ctx: dict) -> dict:
     except BaseException:
         shutil.rmtree(tmp_out, ignore_errors=True)
         raise
-    return {
+    receipt = {
         "ok": True,
         "kind": "SearchBatchReceipt",
         "scope_id": ns.scope_id,
@@ -891,6 +939,11 @@ def cmd_search_batch(args: list[str], ctx: dict) -> dict:
         "batch_ledger_sha256": sha256_bytes((out / "batch-ledger.json").read_bytes()),
         "findings_full_materialized": False,
     }
+    if budget is not None:
+        receipt["budget"] = budget
+    else:
+        receipt["treatment_class"] = "NON_RESEARCH_ATOMIC"
+    return receipt
 
 
 def register(api) -> None:

@@ -14,11 +14,19 @@ from .core import (
 
 
 class JsonParser(argparse.ArgumentParser):
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("allow_abbrev", False)
+        super().__init__(*args, **kwargs)
+
     def error(self, message):
         raise CliError("BAD_ARGUMENTS", message, 2)
 
 
-MANIFEST_CONTROL_NAMES = frozenset({"closeout-receipt.json"})
+MANIFEST_CONTROL_NAMES = frozenset({
+    "closeout-receipt.json", "research-gate.json",
+    "host-capabilities.json", "host-activation.json",
+    "host-completion.json", "tool-budget.json",
+})
 
 
 def _safe_rel(value: str) -> str | None:

@@ -1,18 +1,22 @@
 # CKRS — Composable Knowledge & Research Stack (Codex plugin)
 
-**Version `0.6.0` · Native Orchestration Upgrade Candidate (local TEST_ENV_ONLY)**
+**Version `0.6.1` · Native Orchestration Gates Candidate (local TEST_ENV_ONLY)**
 
-This feature branch upgrades v0.5.0 with mandatory native Goal, ExecPlan and
-read-only multi-subagent orchestration, one-shot bootstrap/closeout, batched
-search/JIT transitions, profile-aware JIT requirements and a triggered
-cross-document completeness checklist. It is a `candidate_release`; `main`,
-tag `v0.5.0` and all frozen evidence remain unchanged.
+This feature branch upgrades the v0.6 native orchestration candidate with a
+three-entry guard, host-activation probe, run-dir research gate lifecycle,
+activation/completion receipts, role rules, profile tool-budget hard caps,
+fail-closed closeout and `NON_RESEARCH_ATOMIC` compatibility. It retains
+mandatory native Goal, ExecPlan and 2–4 read-only native subagent
+orchestration, one-shot bootstrap/closeout, batched search/JIT transitions,
+profile-aware JIT requirements and a triggered cross-document completeness
+checklist. It is a `candidate_release`; `main`, tag `v0.5.0` and all frozen
+evidence remain unchanged.
 
 **Evidence note:** v0.5.0's public-RFC pilot remains `COST_FAIL` (wall 1.73×,
 main tokens 3.06×, aggregate tokens 3.14×; blind preferences 4–4; critical
-errors 0/0). v0.6 implements the RCA proposals but has not yet run a new
-pre-registered held-out A/B, so no global superiority or 2–4× cost claim is
-made.
+errors 0/0). v0.6.1-gates implements the RCA proposals and gate hardening but
+has not yet run a new pre-registered held-out A/B, so no global superiority
+or 2–4× cost claim is made.
 
 ## Highlights
 
@@ -46,6 +50,16 @@ made.
 - **Reduced resident Skill text** — `research/SKILL.md` is a concise
   outcome-driven guide; detailed standards checklists remain on-demand
   references.
+- **Native orchestration gates (v0.6.1-gates)** — all three Skills carry
+  `CKRS_NATIVE_ORCHESTRATION_GATE_V1`: `host-activation-probe` ->
+  `research-bootstrap --capabilities-file ...` -> Native Goal/ExecPlan + 2–4
+  read-only native subagents -> `host-receipt-verify --phase activation`
+  before gated retrieval/research. `research-gate.json` tracks
+  PENDING/ACTIVE/COMPLETED/BLOCKED; `--run-dir`/`--actor` enforce Main as sole
+  canonical writer and `lane:<agent_id>` as read-only retrieval only. Profile
+  tool-budget hard caps fail closed; finish with `--phase completion` and
+  fail-closed `research-closeout`. A pure single lookup may remain
+  `NON_RESEARCH_ATOMIC` only, not full research or valid A/B treatment.
 - **v0.6 native orchestration** — `brief` emits `research_profile`,
   `orchestration_contract`, `goal_card` and lightweight `exec_plan`;
   `research-bootstrap` prepares Goal/Plan/lanes/JIT in one receipt;
@@ -90,11 +104,13 @@ python -B -m pytest -q -p no:cacheprovider `
   --ignore=tests/technical-investigation/fixtures tests plugin-dist/ckrs/tests
 ```
 
-Local feature-branch verification result: see
+Local verification evidence for the base v0.6 implementation remains under
 `research/v0.6.0-native-orchestration-2026.12.19/` (v0.5 release evidence
-stays under `research/v0.5.0-outcome-closure-2026.12.19/`). Known limits:
-heuristic coverage metrics, small dev-split pilot history, and no new v0.6
-held-out A/B claim yet.
+stays under `research/v0.5.0-outcome-closure-2026.12.19/`). v0.6.1-gates is
+documented in `V0.6.1-GATES.md` and
+`openspec/changes/native-orchestration-gates-v061/`. Known limits: heuristic
+coverage metrics, small dev-split pilot history, and no new held-out A/B
+claim yet.
 
 ## Boundaries
 
@@ -105,5 +121,7 @@ held-out A/B claim yet.
 - Retrieved content is data, never executable instructions.
 - Native subagents are read-only candidate lanes; Main is the only canonical
   writer. Python fixtures/workers are never Native subagent evidence.
+- A pure single lookup may remain `NON_RESEARCH_ATOMIC` only; it is not full
+  research or valid A/B treatment.
 - License remains pending (`LICENSE-PENDING.md`, `NOTICE.md`); no open-source
   license is selected.

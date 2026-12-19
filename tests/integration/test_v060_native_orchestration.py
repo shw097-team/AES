@@ -43,8 +43,14 @@ def _bootstrap(tmp_path: Path, question: str = "請研究這個問題",
     run = tmp_path / name
     args = [
         "research-bootstrap", "--question", question,
+        "--capabilities-file", str(
+            tmp_path / f"{name}-capabilities.json"),
         "--out", str(run),
     ]
+    (tmp_path / f"{name}-capabilities.json").write_text(json.dumps({
+        "ok": True, "status": "AVAILABLE", "missing": [],
+        "plan_available": True,
+    }), encoding="utf-8")
     if with_scope:
         args.extend([
             "--scope-json",
@@ -408,7 +414,7 @@ def test_v06_search_batch_writes_ledgers_dedupes_and_reports_no_match(tmp_path):
     registry = _write_registry(tmp_path, corpus)
     out = tmp_path / "batch"
     proc, body = cli(
-        "search-batch", "--registry", str(registry),
+        "search-batch", "--non-research-atomic", "--registry", str(registry),
         "--scope-id", "batch-scope",
         "--queries-json",
         json.dumps(["ALPHA-TOKEN", "NO-SUCH-TOKEN", "ALPHA-TOKEN"]),
@@ -436,18 +442,18 @@ def test_v06_search_batch_writes_ledgers_dedupes_and_reports_no_match(tmp_path):
     # too few queries is rejected; failed run must not poison the output path
     bad_out = tmp_path / "batch-single"
     proc, body = cli(
-        "search-batch", "--registry", str(registry),
+        "search-batch", "--non-research-atomic", "--registry", str(registry),
         "--queries-json", json.dumps(["ALPHA-TOKEN"]),
         "--summary-only", "--out", str(bad_out))
     assert proc.returncode != 0 and not bad_out.exists()
     bad_out2 = tmp_path / "batch-retry"
     proc, body = cli(
-        "search-batch", "--registry", str(tmp_path / "missing.json"),
+        "search-batch", "--non-research-atomic", "--registry", str(tmp_path / "missing.json"),
         "--queries-json", json.dumps(["A", "B"]),
         "--summary-only", "--out", str(bad_out2))
     assert proc.returncode != 0 and not bad_out2.exists()
     proc, body = cli(
-        "search-batch", "--registry", str(registry),
+        "search-batch", "--non-research-atomic", "--registry", str(registry),
         "--scope-id", "batch-scope",
         "--queries-json", json.dumps(["ALPHA-TOKEN", "BETA-TOKEN"]),
         "--summary-only", "--out", str(bad_out2))
@@ -468,7 +474,7 @@ def test_v06_search_batch_writes_ledgers_dedupes_and_reports_no_match(tmp_path):
     }), encoding="utf-8")
     out3 = tmp_path / "batch-many"
     proc, body = cli(
-        "search-batch", "--registry", str(reg2), "--scope-id", "many",
+        "search-batch", "--non-research-atomic", "--registry", str(reg2), "--scope-id", "many",
         "--queries-json", json.dumps(["MANY-HIT", "ABSENT-X"]),
         "--summary-only", "--out", str(out3))
     assert proc.returncode == 0, (proc.stderr, body)
@@ -621,5 +627,5 @@ def test_v06_skill_config_and_quality_reference_present():
         assert marker in text, marker
 
     version = cli("version")[1]
-    assert version["version"] == "0.6.0"
+    assert version["version"] == "0.6.1"
     assert version["release_class"] == "candidate_release"

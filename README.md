@@ -1,14 +1,20 @@
 # CKRS — Composable Knowledge & Research Stack
 
-> **Branch status — CKRS v0.6.0 candidate (native orchestration upgrade).**
-> This feature branch upgrades v0.5.0 with mandatory native Goal / ExecPlan /
-> read-only multi-subagent orchestration, one-shot bootstrap and closeout,
-> batched search/JIT transitions, and triggered cross-document completeness.
-> It is a **candidate_release** under local `TEST_ENV_ONLY` verification, not
-> a formal release. `main`, tag `v0.5.0` and all frozen evidence remain
-> unchanged; v0.5.0's `COST_FAIL` evidence is not rewritten or upgraded.
-> See `V0.6-CANDIDATE.md`, `openspec/changes/native-orchestration-v060/` and
-> `research/v0.6.0-native-orchestration-2026.12.19/`.
+> **Branch status — CKRS v0.6.1-gates candidate on
+> `feat/ckrs-v0.6.1-gates-2026.12.19`.**
+> This feature branch upgrades the v0.6 native orchestration candidate with the
+> three-entry guard, host capability probe, run-dir research gate
+> (PENDING/ACTIVE/COMPLETED/BLOCKED), activation/completion receipt phases,
+> role rules, profile tool budget hard caps, fail-closed closeout and
+> `NON_RESEARCH_ATOMIC` compatibility, while retaining mandatory native Goal /
+> ExecPlan / 2–4 read-only subagent orchestration. It is a **candidate_release**
+> under local `TEST_ENV_ONLY` verification, not a formal release. `main`, tag
+> `v0.5.0` and all frozen evidence remain unchanged; v0.5.0's `COST_FAIL`
+> evidence is not rewritten or upgraded. See `V0.6.1-GATES.md`,
+> `V0.6-CANDIDATE.md`, `openspec/changes/native-orchestration-gates-v061/`,
+> `openspec/changes/native-orchestration-v060/` and
+> `research/v0.6.1-orchestration-gates-2026.12.19/`（及歷史
+> `research/v0.6.0-native-orchestration-2026.12.19/`）。
 
 **Released `main`: v0.5.0 · Primary (2026-12-19) · Owner-authorized promotion**
 **Release tag: `v0.5.0` · Rollback LKG: `v0.3.0` · Canonical branch: `main`**
@@ -28,19 +34,29 @@ CKRS is a self-sufficient Codex plugin that composes Native Codex research with
 authorized knowledge sources, QMD section-aware retrieval, evidence synthesis,
 technical investigation and RCA. It runs independently of PA-ASES at runtime.
 
-## v0.6.0 candidate on this branch
+## v0.6.1-gates candidate on this branch
 
-- **Mandatory orchestration contract:** every CKRS research task gets
+- **Three-entry orchestration guard:** all three Skills carry the
+  `CKRS_NATIVE_ORCHESTRATION_GATE_V1` guard; `host-activation-probe` runs
+  before `research-bootstrap --capabilities-file ...`, and
+  `host-receipt-verify --phase activation` gates retrieval/research. Missing
+  host capability fails closed as `BLOCKED_HOST_CAPABILITY`.
+- **Run-directory gate and roles:** `research-gate.json` moves through
+  PENDING/ACTIVE/COMPLETED/BLOCKED; Main is the sole canonical writer. Use
+  `--run-dir` and `--actor`: `lane:<agent_id>` is limited to read-only
+  retrieval, while canonical/final commands are `main`-only.
+- **Budget and completion:** profile tool-budget hard caps fail closed before
+  output/state mutation; finish with `--phase completion` and fail-closed
+  `research-closeout`.
+- **Atomic boundary:** a pure single lookup may remain
+  `NON_RESEARCH_ATOMIC`, but it is not full research or valid A/B treatment.
+- **Mandatory native orchestration:** every CKRS research task gets
   `research_profile`, `orchestration_contract`, compact `goal_card` and
   lightweight `exec_plan`; native Goal/ExecPlan/2–4 read-only subagents are
-  required, with missing host capability failing closed or explicitly
-  `LIMITED`.
-- **Low-round-trip commands:** `research-bootstrap`, `search-batch`,
-  `jit-advance-batch` (atomic), `host-receipt-verify`, `research-closeout`.
-- **JIT profile control:** `short_fast` / `standard` / `deep`, profile-aware
-  required nodes and finite `max_gap_rounds`.
-- **Quality closure:** triggered `cross-document-completeness` checklist for
-  alternatives, later sources, negative tests and residual gaps.
+  required. Low-round-trip commands retain `research-bootstrap`,
+  `search-batch`, `jit-advance-batch`, `host-receipt-verify` and
+  `research-closeout`, with profile-aware JIT and triggered
+  `cross-document-completeness`.
 - **Status honesty:** implementation + local unit/integration evidence only;
   no new held-out Native A/B has been run and no global superiority or
   2–4× cost claim is made yet.
@@ -92,7 +108,7 @@ technical investigation and RCA. It runs independently of PA-ASES at runtime.
   task) accumulated input tokens far beyond budget on short tasks, while
   S3/S4 responses did not add enough cross-RFC alternatives/negative tests.
   Those v0.6 proposals were **not implemented in the v0.5.0 release**;
-  this v0.6 candidate branch now implements the native orchestration
+  this v0.6.1-gates candidate branch now implements the native orchestration
   contract, batched commands, profile control and cross-document checklist.
 - Evidence: `research/v0.5.0-outcome-closure-2026.12.19/ab_rfc_pilot_2026-12-19/results/AB_RESULT.md`,
   `result.json`, `RCA_RESULT_V05.md`, and `RCA_PRE_R3.md`.
@@ -164,8 +180,8 @@ python -B plugin-dist/ckrs/scripts/ckrs.py plugins
 ```
 
 On `main` (v0.5.0), the `version` command reports `0.5.0 / formal_release /
-PRIMARY_RELEASED_OUTCOME_DRIVEN_CLOSURE`. On this v0.6 candidate branch it
-reports `0.6.0 / candidate_release /
+PRIMARY_RELEASED_OUTCOME_DRIVEN_CLOSURE`. On this v0.6.1-gates candidate branch
+it reports `0.6.1 / candidate_release /
 NATIVE_ORCHESTRATION_UPGRADE_CANDIDATE`, with
 `runtime_dependency_on_pa_ases: false`.
 
@@ -209,6 +225,8 @@ CLI install/list and LKG `v0.3.0` rollback checks passed
 | `openspec/changes/build-ckrs/` | Base behavior specification |
 | `openspec/changes/outcome-jit-v041/` | v0.4.1 Outcome-Driven JIT/dynamic-DAG change delta |
 | `openspec/changes/outcome-closure-v050/` | v0.5 report-audit / coverage-obligations delta |
+| `openspec/changes/native-orchestration-gates-v061/` | v0.6.1-gates native orchestration gate delta |
+| `V0.6.1-GATES.md` | v0.6.1-gates candidate delta summary and verification scope |
 | `tests/` | Product regression suite across knowledge search, research, technical investigation and integration |
 | `releases/` | Current release zip, package manifest/report, release receipt, install probe and final pytest evidence |
 | `research/v0.4.1-outcome-jit-2026.12.18/` | v0.4.1 AMBP, implementation/review evidence and SUNF-VNMCE isolated A/B |

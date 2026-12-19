@@ -10,7 +10,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
+import time
 from pathlib import Path
 
 from .brief import RESEARCH_MODES, parse_brief
@@ -18,6 +20,10 @@ from .core import CliError, read_json, sha256_bytes, utc_now, write_json_atomic
 
 
 class JsonParser(argparse.ArgumentParser):
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("allow_abbrev", False)
+        super().__init__(*args, **kwargs)
+
     def error(self, message):
         raise CliError("BAD_ARGUMENTS", message, 2)
 
@@ -27,6 +33,74 @@ RESERVED_MANIFEST_NAMES = {
     "brief.json", "goal-card.json", "execplan.json", "jit-state.json",
     "report-audit.json", "query-summary.json", "closeout-receipt.json",
     "bootstrap-receipt.json", "research-report.md", "answer.md",
+    "research-gate.json", "host-capabilities.json", "host-activation.json",
+    "host-completion.json", "tool-budget.json",
+}
+
+GATE_CONTROL_NAMES = frozenset({
+    "research-gate.json", "host-activation.json", "host-completion.json",
+    "host-capabilities.json", "tool-budget.json",
+})
+
+REQUIRED_HOST_TOOL_GROUPS = ("goal", "spawn", "send", "wait", "close")
+
+LANE_ALLOWED_COMMANDS = frozenset({
+    "search", "search-batch", "engineering-research",
+    "qmd-search", "kb-search", "web-fetch",
+})
+
+STRICT_RUN_DIR_GATE_COMMANDS = frozenset({
+    "search", "search-batch", "engineering-research",
+})
+
+GENERIC_GATED_COMMANDS = frozenset({
+    "qmd-search", "kb-search", "web-fetch",
+    "rca-investigate", "rca-verify-fix",
+    "evidence-verify", "evidence-challenge", "evidence-baseline",
+    "evidence-r5-verify",
+})
+
+GATE_IF_PRESENT_COMMANDS = frozenset({
+    "manifest-build", "manifest-verify", "ledger-summary", "report-audit",
+    "jit-advance", "jit-advance-batch",
+})
+
+TOOL_BUDGET_PROFILES = {
+    "short_fast": {
+        "hard": {
+            "search_rounds": 2, "total_queries": 6,
+            "drilldowns": 0, "gated_cli_calls": 8,
+        },
+        "soft": {
+            "search_rounds": 1, "total_queries": 4,
+            "drilldowns": 0, "gated_cli_calls": 6,
+        },
+    },
+    "standard": {
+        "hard": {
+            "search_rounds": 4, "total_queries": 16,
+            "drilldowns": 1, "gated_cli_calls": 16,
+        },
+        "soft": {
+            "search_rounds": 3, "total_queries": 12,
+            "drilldowns": 0, "gated_cli_calls": 12,
+        },
+    },
+    "deep": {
+        "hard": {
+            "search_rounds": 6, "total_queries": 24,
+            "drilldowns": 3, "gated_cli_calls": 28,
+        },
+        "soft": {
+            "search_rounds": 4, "total_queries": 18,
+            "drilldowns": 2, "gated_cli_calls": 21,
+        },
+    },
+}
+
+EMPTY_BUDGET_COUNTERS = {
+    "search_rounds": 0, "total_queries": 0,
+    "drilldowns": 0, "gated_cli_calls": 0,
 }
 
 
@@ -53,6 +127,627 @@ def _lane_prompt(index: int, question: str, lane: dict) -> str:
     )
 
 
+def _probe_tool_names(value: object) -> list[str]:
+    if isinstance(value, dict):
+        value = value.get("tools")
+        if value is None:
+            value = value.get("available")
+        if value is None:
+            value = value.get("tool_names")
+    if not isinstance(value, list):
+        raise CliError(
+            "BAD_ARGUMENTS",
+            "tools-json 必須是工具名稱陣列或 {tools:[...]}", 2)
+    names: list[str] = []
+    for item in value:
+        if isinstance(item, str) and item.strip():
+            names.append(item.strip())
+        elif isinstance(item, dict) and isinstance(item.get("name"), str):
+            name = item["name"].strip()
+            if name:
+                names.append(name)
+    return sorted(set(names))
+
+
+def _capability_flags(names: list[str]) -> dict[str, bool]:
+    low = [name.casefold() for name in names]
+    return {
+        "goal": any("goal" in name for name in low),
+        "plan": any("plan" in name for name in low),
+        "spawn": any(
+            "spawn" in name and "agent" in name for name in low),
+        "send": any(
+            "send" in name and ("agent" in name or "multi_agent" in name)
+            for name in low),
+        "wait": any(
+            "wait" in name and ("agent" in name or "multi_agent" in name)
+            for name in low),
+        "close": any(
+            "close" in name and ("agent" in name or "multi_agent" in name)
+            for name in low),
+    }
+
+
+def cmd_host_activation_probe(args: list[str], ctx: dict) -> tuple[dict, int]:
+    del ctx
+    p = JsonParser(prog="ckrs host-activation-probe", add_help=False)
+    src = p.add_mutually_exclusive_group(required=True)
+    src.add_argument("--tools-json")
+    src.add_argument("--tools-file", type=Path)
+    p.add_argument("--out", type=Path)
+    ns = p.parse_args(args)
+    if ns.tools_file is not None:
+        raw = ns.tools_file.read_text(encoding="utf-8-sig")
+    else:
+        raw = ns.tools_json
+    try:
+        decoded = json.loads(raw)
+    except Exception as exc:  # noqa: BLE001
+        raise CliError(
+            "BAD_ARGUMENTS", f"tools JSON 無效：{exc}", 2) from exc
+    names = _probe_tool_names(decoded)
+    flags = _capability_flags(names)
+    missing = [
+        group for group in REQUIRED_HOST_TOOL_GROUPS if not flags[group]]
+    plan_mode = (
+        "native_plan" if flags["plan"] else "portable_execplan_fallback")
+    ok = not missing
+    result = {
+        "schema_version": 1,
+        "kind": "HostCapabilityProbe",
+        "created_at": utc_now(),
+        "ok": ok,
+        "status": "AVAILABLE" if ok else "BLOCKED_HOST_CAPABILITY",
+        "tools": names,
+        "goal_available": flags["goal"],
+        "plan_available": flags["plan"],
+        "plan_mode": plan_mode,
+        "spawn_available": flags["spawn"],
+        "send_available": flags["send"],
+        "wait_available": flags["wait"],
+        "close_available": flags["close"],
+        "missing": missing,
+        "required_tool_groups": list(REQUIRED_HOST_TOOL_GROUPS),
+        "portable_plan_fallback": (
+            "PORTABLE_EXECPLAN_FALLBACK_REQUIRED" if not flags["plan"]
+            else "NOT_NEEDED"),
+        "host_authenticity_verified": False,
+        "limitations": [
+            "This is an observed tool-surface probe, not a host authenticity proof.",
+            "A probe result does not replace rollout cross-check in evaluation treatment gates.",
+        ],
+    }
+    if ns.out is not None:
+        ns.out.parent.mkdir(parents=True, exist_ok=True)
+        write_json_atomic(ns.out, result)
+    return result, (0 if ok else 3)
+
+
+def _gate_path(run_dir: Path) -> Path:
+    return Path(run_dir).resolve() / "research-gate.json"
+
+
+def _gate_files(run_dir: Path) -> dict[str, str]:
+    root = Path(run_dir).resolve()
+    files: dict[str, str] = {}
+    # jit-state.json is the mutable research loop state owned/validated by
+    # jit.py; binding it here would turn every legitimate O0-O8 advance stale.
+    for name in ("brief.json", "goal-card.json", "execplan.json"):
+        path = root / name
+        if path.is_file():
+            files[name] = _file_sha(path)
+    for path in sorted(root.glob("lane-*.md")):
+        if path.is_file():
+            files[path.name] = _file_sha(path)
+    return files
+
+
+def _read_gate(run_dir: Path) -> dict:
+    path = _gate_path(run_dir)
+    if not path.is_file():
+        raise CliError(
+            "ACTIVATION_REQUIRED",
+            "run 缺少 research-gate.json；先執行 research-bootstrap", 3)
+    try:
+        gate = read_json(path)
+    except Exception as exc:  # noqa: BLE001
+        raise CliError(
+            "ACTIVATION_REQUIRED",
+            f"research-gate.json 無效：{exc}", 3) from exc
+    if gate.get("kind") != "ResearchGate":
+        raise CliError("ACTIVATION_REQUIRED", "research-gate kind 不符", 3)
+    return gate
+
+
+def _verify_gate_binding(run_dir: Path, gate: dict) -> None:
+    root = Path(run_dir).resolve()
+    recorded = (gate.get("run_binding") or {}).get("files")
+    if not isinstance(recorded, dict) or not recorded:
+        raise CliError("ACTIVATION_STALE", "research-gate 缺少 run_binding", 3)
+    actual = _gate_files(root)
+    for name, digest in recorded.items():
+        if actual.get(name) != digest:
+            raise CliError(
+                "ACTIVATION_STALE",
+                f"run artifact 已變更或缺失：{name}", 3,
+                {"stale_file": name})
+    cap_sha = gate.get("host_capabilities_sha256")
+    if cap_sha is not None:
+        cap_path = root / "host-capabilities.json"
+        if not cap_path.is_file() or _file_sha(cap_path) != cap_sha:
+            raise CliError(
+                "ACTIVATION_STALE",
+                "host-capabilities.json 已變更或缺失", 3,
+                {"stale_file": "host-capabilities.json"})
+    status = gate.get("status")
+    if status == "PENDING_HOST_ACTIVATION":
+        if (gate.get("activation_receipt_sha256") is not None
+                or gate.get("completion_receipt_sha256") is not None
+                or (root / "host-activation.json").exists()
+                or (root / "host-completion.json").exists()):
+            raise CliError(
+                "ACTIVATION_STALE",
+                "PENDING gate 含意外 activation/completion 證據", 3)
+    if status == "ACTIVE":
+        if (gate.get("completion_receipt_sha256") is not None
+                or (root / "host-completion.json").exists()):
+            raise CliError(
+                "ACTIVATION_STALE",
+                "ACTIVE gate 含意外 completion 證據或遭降級", 3)
+    if status in ("ACTIVE", "COMPLETED"):
+        activation_path = root / "host-activation.json"
+        try:
+            activation = (
+                read_json(activation_path)
+                if activation_path.is_file() else {})
+        except Exception:  # noqa: BLE001
+            activation = {}
+        if (activation.get("kind") != "HostActivation"
+                or activation.get("phase") != "activation"
+                or activation.get("structural_ok") is not True
+                or activation.get("receipt_sha256")
+                != gate.get("activation_receipt_sha256")):
+            raise CliError(
+                "ACTIVATION_STALE",
+                "ACTIVE gate 缺少相符的 host-activation.json", 3,
+                {"stale_file": "host-activation.json"})
+    if status == "COMPLETED":
+        completion_path = root / "host-completion.json"
+        try:
+            completion = (
+                read_json(completion_path)
+                if completion_path.is_file() else {})
+        except Exception:  # noqa: BLE001
+            completion = {}
+        if (completion.get("kind") != "HostCompletion"
+                or completion.get("phase") != "completion"
+                or completion.get("structural_ok") is not True
+                or completion.get("receipt_sha256")
+                != gate.get("completion_receipt_sha256")):
+            raise CliError(
+                "ACTIVATION_STALE",
+                "COMPLETED gate 缺少相符的 host-completion.json", 3,
+                {"stale_file": "host-completion.json"})
+
+
+def _bootstrap_requires_gate(run_dir: Path) -> bool:
+    root = Path(run_dir).resolve()
+    if (root / "tool-budget.json").is_file():
+        return True
+    brief_path = root / "brief.json"
+    if brief_path.is_file():
+        try:
+            brief = read_json(brief_path)
+        except Exception:  # noqa: BLE001
+            return True
+        if (isinstance(brief, dict)
+                and brief.get("research_gate_version") == 1):
+            return True
+    path = root / "bootstrap-receipt.json"
+    if not path.is_file():
+        return False
+    try:
+        receipt = read_json(path)
+    except Exception:  # noqa: BLE001
+        return True
+    return bool(isinstance(receipt, dict) and receipt.get("gate_ref"))
+
+
+def _assert_main_actor(actor: str | None) -> None:
+    name = (actor or "main").strip() or "main"
+    if name != "main":
+        raise CliError(
+            "ACTIVATION_ROLE_FORBIDDEN",
+            "canonical/final/lifecycle command 只允許 main actor", 3)
+
+
+def _create_research_gate(
+        run_dir: Path, profile: str,
+        capabilities_sha: str | None = None) -> dict:
+    root = Path(run_dir).resolve()
+    now = utc_now()
+    gate = {
+        "schema_version": 1,
+        "kind": "ResearchGate",
+        "created_at": now,
+        "updated_at": now,
+        "status": "PENDING_HOST_ACTIVATION",
+        "host_authenticity_verified": False,
+        "provenance_class": "UNSIGNED_RUNTIME_GATE",
+        "run_binding": {"files": _gate_files(root)},
+        "activation_receipt_sha256": None,
+        "completion_receipt_sha256": None,
+        "host_capabilities_sha256": capabilities_sha,
+        "last_actor": "main",
+    }
+    write_json_atomic(_gate_path(root), gate)
+    return gate
+
+
+def _create_tool_budget(run_dir: Path, profile: str) -> dict:
+    table = TOOL_BUDGET_PROFILES.get(
+        profile, TOOL_BUDGET_PROFILES["short_fast"])
+    now = utc_now()
+    budget = {
+        "schema_version": 1,
+        "kind": "ToolBudgetLedger",
+        "created_at": now,
+        "updated_at": now,
+        "profile": profile,
+        "enforcement": "RUNTIME_OBSERVED_COUNTERS_ONLY",
+        "token_wall_enforced": False,
+        "limits": dict(table["hard"]),
+        "soft_limits": dict(table["soft"]),
+        "used": dict(EMPTY_BUDGET_COUNTERS),
+        "state": "AVAILABLE",
+        "last_refusal": None,
+    }
+    write_json_atomic(Path(run_dir).resolve() / "tool-budget.json", budget)
+    return budget
+
+
+def enforce_research_gate(
+        run_dir: Path, command: str, actor: str | None = None,
+        allow_pending: bool = False) -> dict:
+    root = Path(run_dir).resolve()
+    gate = _read_gate(root)
+    _verify_gate_binding(root, gate)
+    actor_name = (actor or "main").strip() or "main"
+    if actor_name != "main":
+        if (not actor_name.startswith("lane:")
+                or not actor_name[5:].strip()):
+            raise CliError(
+                "ACTIVATION_ROLE_FORBIDDEN",
+                f"未知 actor：{actor_name!r}", 3)
+        if command not in LANE_ALLOWED_COMMANDS:
+            raise CliError(
+                "ACTIVATION_ROLE_FORBIDDEN",
+                f"lane actor 不得執行 canonical/final 命令：{command}", 3)
+    status = gate.get("status")
+    if status == "BLOCKED_HOST_CAPABILITY":
+        raise CliError(
+            "BLOCKED_HOST_CAPABILITY",
+            "host capability 不足，研究 gate 已封鎖", 3,
+            {"gate": gate})
+    if status == "PENDING_HOST_ACTIVATION":
+        if not allow_pending:
+            raise CliError(
+                "ACTIVATION_REQUIRED",
+                f"{command} 需要 host-receipt-verify --phase activation", 3)
+    elif status == "COMPLETED":
+        if command not in (
+                "manifest-build", "manifest-verify", "report-audit",
+                "ledger-summary"):
+            raise CliError(
+                "ACTIVATION_REQUIRED",
+                f"research-gate 已 COMPLETED，不可再新增研究效果：{command}", 3)
+    elif status != "ACTIVE":
+        raise CliError(
+            "ACTIVATION_REQUIRED",
+            f"research-gate 狀態無效：{status}", 3)
+    return gate
+
+
+def _acquire_budget_lock(run_dir: Path, timeout: float = 3.0) -> Path:
+    lock = Path(run_dir).resolve() / "tool-budget.lock"
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            os.mkdir(lock)
+            return lock
+        except FileExistsError:
+            try:
+                age = time.time() - lock.stat().st_mtime
+                if age > 30:
+                    lock.rmdir()
+                    continue
+            except OSError:
+                pass
+            if time.monotonic() >= deadline:
+                raise CliError(
+                    "BUDGET_LOCK_TIMEOUT",
+                    "工具預算 ledger 正由另一呼叫更新", 3)
+            time.sleep(0.02)
+
+
+def charge_tool_budget(
+        run_dir: Path, command: str, queries: int = 0,
+        drilldown: bool = False) -> dict:
+    root = Path(run_dir).resolve()
+    budget_path = root / "tool-budget.json"
+    if not budget_path.is_file():
+        raise CliError(
+            "TOOL_BUDGET_MISSING",
+            "run 缺少 tool-budget.json；先執行 research-bootstrap", 3)
+    lock = _acquire_budget_lock(root)
+    try:
+        try:
+            ledger = read_json(budget_path)
+        except Exception as exc:  # noqa: BLE001
+            raise CliError(
+                "TOOL_BUDGET_INVALID",
+                f"tool-budget.json 無效：{exc}", 3) from exc
+        if ledger.get("kind") != "ToolBudgetLedger":
+            raise CliError("TOOL_BUDGET_INVALID", "tool-budget kind 不符", 3)
+        limits = ledger.get("limits")
+        soft_limits = ledger.get("soft_limits") or {}
+        used = ledger.get("used")
+        if (not isinstance(limits, dict) or not isinstance(used, dict)):
+            raise CliError("TOOL_BUDGET_INVALID", "tool-budget limits/used 無效", 3)
+        delta = dict(EMPTY_BUDGET_COUNTERS)
+        delta["gated_cli_calls"] = 1
+        if command in ("search", "search-batch", "qmd-search", "kb-search"):
+            delta["search_rounds"] = 1
+            delta["total_queries"] = max(0, int(queries))
+        if drilldown:
+            delta["drilldowns"] = 1
+        new_used = {
+            key: int(used.get(key, 0)) + delta[key]
+            for key in EMPTY_BUDGET_COUNTERS
+        }
+        now = utc_now()
+        exhausted = [
+            key for key in EMPTY_BUDGET_COUNTERS
+            if new_used[key] > int(limits.get(key, 0))
+        ]
+        if exhausted:
+            raise CliError(
+                "SEARCH_BUDGET_EXHAUSTED",
+                f"{command} 超工具硬上限：{','.join(exhausted)}", 3,
+                {"budget": {
+                    "profile": ledger.get("profile"),
+                    "limits": limits, "used": used,
+                    "requested": delta, "exhausted": exhausted,
+                }})
+        warnings = [
+            "SEARCH_BUDGET_SOFT_LIMIT"
+            for key in EMPTY_BUDGET_COUNTERS
+            if new_used[key] > int(soft_limits.get(key, limits.get(key, 0)))
+        ]
+        warnings = sorted(set(warnings))
+        ledger["used"] = new_used
+        ledger["state"] = "SOFT_LIMIT" if warnings else "AVAILABLE"
+        ledger["last_charge"] = {
+            "at": now, "command": command, "delta": delta,
+            "warnings": warnings,
+        }
+        ledger["updated_at"] = now
+        write_json_atomic(budget_path, ledger)
+        return {
+            "enforced": True,
+            "budget_ref": "tool-budget.json",
+            "profile": ledger.get("profile"),
+            "limits": limits,
+            "soft_limits": soft_limits,
+            "used": new_used,
+            "warning": bool(warnings),
+            "warnings": warnings,
+            "token_wall_enforced": False,
+        }
+    finally:
+        try:
+            lock.rmdir()
+        except OSError:
+            pass
+
+
+def _transition_gate(
+        run_dir: Path, receipt_file: Path, phase: str) -> dict:
+    root = Path(run_dir).resolve()
+    gate_path = _gate_path(root)
+    if not gate_path.is_file():
+        if _bootstrap_requires_gate(root):
+            raise CliError(
+                "ACTIVATION_REQUIRED",
+                "run 曾建立 gate；research-gate.json 缺失不可退回 legacy", 3)
+        return {"gate_present": False, "gate_status": "NOT_PRESENT_LEGACY"}
+    gate = _read_gate(root)
+    _verify_gate_binding(root, gate)
+    if gate.get("status") == "BLOCKED_HOST_CAPABILITY":
+        raise CliError(
+            "BLOCKED_HOST_CAPABILITY", "host capability gate 已封鎖", 3)
+    if phase not in ("activation", "completion", "combined"):
+        raise CliError("BAD_ARGUMENTS", f"未知 gate phase：{phase}", 2)
+    if gate.get("status") == "COMPLETED":
+        if phase == "activation":
+            raise CliError(
+                "ACTIVATION_REQUIRED",
+                "research-gate 已 COMPLETED，不可重開 activation", 3)
+        return {
+            "gate_present": True,
+            "gate_status": "COMPLETED",
+            "activation_written": False,
+            "completion_written": False,
+            "activation_ref": (
+                "host-activation.json"
+                if (root / "host-activation.json").is_file() else None),
+            "completion_ref": (
+                "host-completion.json"
+                if (root / "host-completion.json").is_file() else None),
+        }
+    receipt_sha = _file_sha(receipt_file)
+    now = utc_now()
+    subagents = []
+    try:
+        receipt_obj = read_json(receipt_file)
+        subagents = receipt_obj.get("subagents") or []
+    except Exception:  # noqa: BLE001
+        receipt_obj = {}
+    agent_ids = sorted({
+        item.get("agent_id") for item in subagents
+        if isinstance(item, dict) and isinstance(item.get("agent_id"), str)
+        and item["agent_id"].strip()
+    })
+    wrote_activation = False
+    wrote_completion = False
+    if phase in ("activation", "combined"):
+        gate["status"] = "ACTIVE"
+        gate["activated_at"] = now
+        gate["activation_receipt_sha256"] = receipt_sha
+        activation = {
+            "schema_version": 1,
+            "kind": "HostActivation",
+            "phase": "activation",
+            "created_at": now,
+            "run_ref": ".",
+            "receipt_ref": receipt_file.name,
+            "receipt_sha256": receipt_sha,
+            "structural_ok": True,
+            "run_binding_verified": True,
+            "agent_ids": agent_ids,
+            "host_authenticity_verified": False,
+            "provenance_class": "UNSIGNED_HOST_EVENT_STRUCTURE_AND_RUN_BINDING",
+        }
+        write_json_atomic(root / "host-activation.json", activation)
+        wrote_activation = True
+    if phase in ("completion", "combined"):
+        if gate.get("status") != "ACTIVE":
+            raise CliError(
+                "ACTIVATION_REQUIRED",
+                "completion 前需先有 activation gate", 3)
+        gate["status"] = "COMPLETED"
+        gate["completed_at"] = now
+        gate["completion_receipt_sha256"] = receipt_sha
+        completion = {
+            "schema_version": 1,
+            "kind": "HostCompletion",
+            "phase": "completion",
+            "created_at": now,
+            "run_ref": ".",
+            "receipt_ref": receipt_file.name,
+            "receipt_sha256": receipt_sha,
+            "structural_ok": True,
+            "run_binding_verified": True,
+            "agent_ids": agent_ids,
+            "host_authenticity_verified": False,
+            "provenance_class": "UNSIGNED_HOST_EVENT_STRUCTURE_AND_RUN_BINDING",
+        }
+        write_json_atomic(root / "host-completion.json", completion)
+        wrote_completion = True
+    gate["updated_at"] = now
+    write_json_atomic(gate_path, gate)
+    return {
+        "gate_present": True,
+        "gate_status": gate["status"],
+        "activation_written": wrote_activation,
+        "completion_written": wrote_completion,
+        "activation_ref": (
+            "host-activation.json"
+            if (root / "host-activation.json").is_file() else None),
+        "completion_ref": (
+            "host-completion.json"
+            if (root / "host-completion.json").is_file() else None),
+    }
+
+
+def _arg_value(argv: list[str], flag: str) -> str | None:
+    value = None
+    for index, item in enumerate(argv):
+        if item == flag and index + 1 < len(argv):
+            value = argv[index + 1]
+        elif item.startswith(flag + "="):
+            value = item[len(flag) + 1:]
+    return value
+
+
+def dispatch_gate(command: str, raw_args: list[str]) -> None:
+    """CLI-level deny-by-default seam for explicit run-dir research calls."""
+    if command in STRICT_RUN_DIR_GATE_COMMANDS:
+        run_raw = _arg_value(raw_args, "--run-dir")
+        if not run_raw:
+            return
+        enforce_research_gate(
+            Path(run_raw), command, _arg_value(raw_args, "--actor"))
+        return
+    if command in GATE_IF_PRESENT_COMMANDS:
+        run_raw = _arg_value(raw_args, "--run-dir")
+        if not run_raw and command in ("jit-advance", "jit-advance-batch"):
+            state_raw = _arg_value(raw_args, "--state-file")
+            if state_raw:
+                run_raw = str(Path(state_raw).resolve().parent)
+        if not run_raw:
+            state_dir = _arg_value(raw_args, "--state-dir")
+            if state_dir:
+                run_raw = state_dir
+        if not run_raw:
+            return
+        root = Path(run_raw).resolve()
+        if not _gate_path(root).is_file():
+            if _bootstrap_requires_gate(root):
+                enforce_research_gate(
+                    root, command, _arg_value(raw_args, "--actor"),
+                    allow_pending=command in (
+                        "jit-advance", "jit-advance-batch"))
+            return
+        enforce_research_gate(
+            root, command, _arg_value(raw_args, "--actor"),
+            allow_pending=command in ("jit-advance", "jit-advance-batch"))
+
+
+def prepare_generic_dispatch(
+        command: str, raw_args: list[str]) -> tuple[list[str], dict]:
+    """Consume dispatcher-level gate flags for commands without parser flags."""
+    if command not in GENERIC_GATED_COMMANDS:
+        return list(raw_args), {}
+    cleaned: list[str] = []
+    run_dir_raw: str | None = None
+    actor: str | None = None
+    atomic = False
+    index = 0
+    while index < len(raw_args):
+        item = raw_args[index]
+        if item in ("--run-dir", "--actor") and index + 1 < len(raw_args):
+            value = raw_args[index + 1]
+            if item == "--run-dir":
+                run_dir_raw = value
+            else:
+                actor = value
+            index += 2
+            continue
+        if item.startswith("--run-dir="):
+            run_dir_raw = item.split("=", 1)[1]
+        elif item.startswith("--actor="):
+            actor = item.split("=", 1)[1]
+        elif item == "--non-research-atomic":
+            atomic = True
+        else:
+            cleaned.append(item)
+        index += 1
+    if run_dir_raw is not None and atomic:
+        raise CliError(
+            "BAD_ARGUMENTS",
+            "--run-dir 與 --non-research-atomic 不可同時使用", 2)
+    if run_dir_raw is None:
+        return cleaned, {"treatment_class": "NON_RESEARCH_ATOMIC"}
+    root = Path(run_dir_raw)
+    enforce_research_gate(root, command, actor)
+    budget = charge_tool_budget(
+        root, command,
+        queries=1 if command in ("qmd-search", "kb-search") else 0,
+        drilldown=False)
+    return cleaned, {"budget": budget}
+
+
 def cmd_research_bootstrap(args: list[str], ctx: dict) -> dict:
     del ctx
     from .jit import cmd_jit_init
@@ -60,9 +755,12 @@ def cmd_research_bootstrap(args: list[str], ctx: dict) -> dict:
     p = JsonParser(prog="ckrs research-bootstrap", add_help=False)
     p.add_argument("--question", required=True)
     p.add_argument("--scope-json")
+    p.add_argument("--capabilities-file", type=Path)
     p.add_argument("--mode", choices=list(RESEARCH_MODES))
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--actor")
     ns = p.parse_args(args)
+    _assert_main_actor(ns.actor)
     question = ns.question.strip()
     if not question:
         raise CliError("QUERY_EMPTY", "question 不得為空", 2)
@@ -78,9 +776,63 @@ def cmd_research_bootstrap(args: list[str], ctx: dict) -> dict:
     if brief_path.exists() or (out / "jit-state.json").exists():
         raise CliError("STATE_EXISTS", f"run 已存在：{out}", 2)
     brief = parse_brief(question, scope, research_mode=ns.mode)
+    brief["research_gate_version"] = 1
+    brief_ready = (
+        brief.get("status") == "READY_FOR_RESEARCH"
+        and (brief.get("scope") or {}).get("status") == "RESOLVED")
+    capabilities = None
+    capabilities_sha = None
+    if brief_ready and ns.capabilities_file is None:
+        blocked_receipt = {
+            "ok": False, "kind": "ResearchBootstrapReceipt",
+            "status": "BLOCKED_HOST_CAPABILITY",
+            "brief_status": brief.get("status"),
+            "scope_status": (brief.get("scope") or {}).get("status"),
+            "run_dir": str(out.resolve()), "brief_ref": None,
+            "host_capability": "BLOCKED_HOST_CAPABILITY",
+            "lanes": [], "required_host_actions": [],
+            "errors": [
+                "BLOCKED_HOST_CAPABILITY", "HOST_CAPABILITY_PROBE_REQUIRED"],
+            "next_actions": [],
+        }
+        write_json_atomic(out / "bootstrap-receipt.json", blocked_receipt)
+        return blocked_receipt, 3
+    if brief_ready and ns.capabilities_file is not None:
+        capability_path = ns.capabilities_file.resolve()
+        try:
+            capabilities = read_json(capability_path)
+        except Exception:  # noqa: BLE001
+            blocked_receipt = {
+                "ok": False, "kind": "ResearchBootstrapReceipt",
+                "status": "BLOCKED_HOST_CAPABILITY",
+                "brief_status": brief.get("status"),
+                "scope_status": (brief.get("scope") or {}).get("status"),
+                "run_dir": str(out.resolve()), "brief_ref": None,
+                "lanes": [], "required_host_actions": [],
+                "errors": ["BLOCKED_HOST_CAPABILITY", "CAPABILITY_FILE_UNREADABLE"],
+                "next_actions": [],
+            }
+            write_json_atomic(out / "bootstrap-receipt.json", blocked_receipt)
+            return blocked_receipt, 3
+        if (capabilities.get("ok") is not True
+                or capabilities.get("status") != "AVAILABLE"
+                or capabilities.get("missing")):
+            blocked_receipt = {
+                "ok": False, "kind": "ResearchBootstrapReceipt",
+                "status": "BLOCKED_HOST_CAPABILITY",
+                "brief_status": brief.get("status"),
+                "scope_status": (brief.get("scope") or {}).get("status"),
+                "run_dir": str(out.resolve()), "brief_ref": None,
+                "host_capability": "BLOCKED_HOST_CAPABILITY",
+                "missing_host_tools": capabilities.get("missing") or [],
+                "lanes": [], "required_host_actions": [],
+                "errors": ["BLOCKED_HOST_CAPABILITY"],
+                "next_actions": [],
+            }
+            write_json_atomic(out / "bootstrap-receipt.json", blocked_receipt)
+            return blocked_receipt, 3
     write_json_atomic(brief_path, brief)
-    if brief.get("status") != "READY_FOR_RESEARCH" or (
-            (brief.get("scope") or {}).get("status") != "RESOLVED"):
+    if not brief_ready:
         receipt = {
             "ok": False,
             "kind": "ResearchBootstrapReceipt",
@@ -96,6 +848,9 @@ def cmd_research_bootstrap(args: list[str], ctx: dict) -> dict:
         }
         write_json_atomic(out / "bootstrap-receipt.json", receipt)
         return receipt, 2
+    if capabilities is not None:
+        write_json_atomic(out / "host-capabilities.json", capabilities)
+        capabilities_sha = _file_sha(out / "host-capabilities.json")
     contract = brief["outcome_contract"]
     jit_receipt = cmd_jit_init(
         ["--brief-file", str(brief_path), "--out", str(out)], {})
@@ -126,6 +881,9 @@ def cmd_research_bootstrap(args: list[str], ctx: dict) -> dict:
             "read_only": True,
             "canonical_writer": False,
         })
+    gate = _create_research_gate(
+        out, contract["research_profile"], capabilities_sha)
+    budget = _create_tool_budget(out, contract["research_profile"])
     receipt = {
         "ok": True,
         "kind": "ResearchBootstrapReceipt",
@@ -146,6 +904,11 @@ def cmd_research_bootstrap(args: list[str], ctx: dict) -> dict:
         "orchestration_contract": contract["orchestration_contract"],
         "lanes": lanes,
         "host_capability": "HOST_RECEIPT_REQUIRED",
+        "host_capabilities_sha256": capabilities_sha,
+        "gate_ref": "research-gate.json",
+        "gate_status": gate["status"],
+        "budget_ref": "tool-budget.json",
+        "budget_profile": budget["profile"],
         "required_host_actions": [
             "create_or_update_native_goal",
             "attach_execplan_to_native_plan",
@@ -306,9 +1069,12 @@ def cmd_host_receipt_verify(args: list[str], ctx: dict) -> dict:
     p.add_argument("--receipt-file", type=Path, required=True)
     p.add_argument("--run-dir", type=Path, required=True)
     p.add_argument("--min-lanes", type=int, default=2)
+    p.add_argument("--phase", choices=["activation", "completion"])
     p.add_argument("--local-test-env-only", action="store_true")
     p.add_argument("--out", type=Path)
+    p.add_argument("--actor")
     ns = p.parse_args(args)
+    _assert_main_actor(ns.actor)
     if not (2 <= ns.min_lanes <= 4):
         raise CliError("BAD_ARGUMENTS", "--min-lanes 必須在 2..4", 2)
     try:
@@ -349,7 +1115,22 @@ def cmd_host_receipt_verify(args: list[str], ctx: dict) -> dict:
             "Formal acceptance still requires trusted host rollout/receipt provenance outside Maker control.",
         ],
         "errors": sorted(set(combined_errors)),
+        "phase": ns.phase or "combined",
     }
+    if result["ok"]:
+        try:
+            transition = _transition_gate(
+                ns.run_dir, ns.receipt_file.resolve(),
+                ns.phase or "combined")
+            result["gate_present"] = transition.get("gate_present")
+            result["gate_status"] = transition.get("gate_status")
+            result["activation_ref"] = transition.get("activation_ref")
+            result["completion_ref"] = transition.get("completion_ref")
+        except CliError as exc:
+            result["ok"] = False
+            result["status"] = exc.code
+            result["errors"] = sorted(set(
+                [*result["errors"], exc.code, exc.message]))
     if ns.out is not None:
         write_json_atomic(ns.out, result)
     return result, (0 if result["ok"] else 1)
@@ -377,7 +1158,9 @@ def cmd_research_closeout(args: list[str], ctx: dict) -> dict:
     p.add_argument("--receipt-file", type=Path)
     p.add_argument("--limited-no-native-receipt", action="store_true")
     p.add_argument("--local-test-env-only", action="store_true")
+    p.add_argument("--actor")
     ns = p.parse_args(args)
+    _assert_main_actor(ns.actor)
     run_dir = ns.run_dir.resolve()
     if not run_dir.is_dir():
         raise CliError("RUN_DIR_MISSING", f"run dir 不存在：{run_dir}", 2)
@@ -410,7 +1193,8 @@ def cmd_research_closeout(args: list[str], ctx: dict) -> dict:
             "stage": stage,
             "errors": errors,
             "report_ref": report_rel,
-            "manifest_control_excluded": ["closeout-receipt.json"],
+            "manifest_control_excluded": sorted(
+                artifacts.MANIFEST_CONTROL_NAMES),
             **extra,
         }
         write_json_atomic(receipt_path, result)
@@ -419,6 +1203,23 @@ def cmd_research_closeout(args: list[str], ctx: dict) -> dict:
     if (brief.get("status") != "READY_FOR_RESEARCH"
             or (brief.get("scope") or {}).get("status") != "RESOLVED"):
         return fail("scope-gate", ["BRIEF_SCOPE_NOT_RESOLVED"], brief_status=brief.get("status"))
+    gate_obj = None
+    gate_path = run_dir / "research-gate.json"
+    if not gate_path.is_file() and _bootstrap_requires_gate(run_dir):
+        return fail(
+            "activation-gate", ["ACTIVATION_REQUIRED"],
+            gate_error="run 曾建立 gate；不可退回 legacy")
+    if gate_path.is_file():
+        try:
+            gate_obj = _read_gate(run_dir)
+            _verify_gate_binding(run_dir, gate_obj)
+        except CliError as exc:
+            return fail("activation-gate", [exc.code], gate_error=exc.message)
+        if gate_obj.get("status") == "BLOCKED_HOST_CAPABILITY":
+            return fail(
+                "activation-gate", ["BLOCKED_HOST_CAPABILITY"],
+                gate={"ref": "research-gate.json",
+                      "status": "BLOCKED_HOST_CAPABILITY"})
     if not ns.receipt_file and not ns.limited_no_native_receipt:
         return fail(
             "orchestration-gate",
@@ -463,6 +1264,14 @@ def cmd_research_closeout(args: list[str], ctx: dict) -> dict:
                     "UNSIGNED_HOST_EVENT_STRUCTURE_AND_RUN_BINDING",
                 "host_authenticity_verified": False,
             })
+    if gate_obj is not None:
+        gate_status = gate_obj.get("status")
+        if gate_status not in (
+                "PENDING_HOST_ACTIVATION", "ACTIVE", "COMPLETED"):
+            return fail(
+                "activation-gate",
+                ["ACTIVATION_REQUIRED"],
+                gate={"ref": "research-gate.json", "status": gate_status})
     fast_path = bool(contract.get("fast_path"))
     recommended = bool(
         ((contract.get("coverage_obligations") or {})
@@ -543,6 +1352,19 @@ def cmd_research_closeout(args: list[str], ctx: dict) -> dict:
             query_summary=summary_receipt,
             manifest_build=manifest_build,
             manifest_verify=verify)
+    if gate_obj is not None:
+        gate_status = gate_obj.get("status")
+        if gate_status in ("PENDING_HOST_ACTIVATION", "ACTIVE"):
+            try:
+                _transition_gate(
+                    run_dir, receipt_file,
+                    "combined" if gate_status == "PENDING_HOST_ACTIVATION"
+                    else "completion")
+            except CliError as exc:
+                return fail(
+                    "activation-gate", [exc.code],
+                    gate_error=exc.message)
+            gate_obj = _read_gate(run_dir)
     plan_mode = receipt_info.get("receipt_plan_mode")
     status = (
         "LOCAL_TEST_ENV_ONLY_STRUCTURAL_PORTABLE_EXECPLAN"
@@ -567,17 +1389,31 @@ def cmd_research_closeout(args: list[str], ctx: dict) -> dict:
             "provenance_class": "UNSIGNED_HOST_EVENT_STRUCTURE_AND_RUN_BINDING",
             "host_authenticity_verified": False,
         },
-        "manifest_control_excluded": ["closeout-receipt.json"],
+        "manifest_control_excluded": sorted(
+            artifacts.MANIFEST_CONTROL_NAMES),
         "report_audit": audit_receipt,
         "query_summary": summary_receipt,
         "manifest_build": manifest_build,
         "manifest_verify": verify,
+        "gate": (None if gate_obj is None else {
+            "ref": "research-gate.json",
+            "status": gate_obj.get("status"),
+            "activation_ref": (
+                "host-activation.json"
+                if (run_dir / "host-activation.json").is_file() else None),
+            "completion_ref": (
+                "host-completion.json"
+                if (run_dir / "host-completion.json").is_file() else None),
+        }),
     }
     write_json_atomic(receipt_path, result)
     return result, 0
 
 
 def register(api) -> None:
+    api.command(
+        "host-activation-probe", cmd_host_activation_probe,
+        "觀測宿主 Goal/Plan/原生子代理工具面；缺能力回 BLOCKED_HOST_CAPABILITY")
     api.command(
         "research-bootstrap", cmd_research_bootstrap,
         "一次建立 GoalCard、ExecPlan、JIT run 與 2 條唯讀原生子代理 lanes")

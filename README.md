@@ -18,6 +18,23 @@ CKRS is a self-sufficient Codex plugin that composes Native Codex research with
 authorized knowledge sources, QMD section-aware retrieval, evidence synthesis,
 technical investigation and RCA. It runs independently of PA-ASES at runtime.
 
+
+## Muse (web-muse) profile — usable release
+
+Additive profile under `profiles/web-muse/` (branch `web-muse-r4`,
+profile `0.5.0-web-muse.r5` on core v0.5.0). It does **not** modify
+the Codex/non-Muse product above.
+
+Default form (ratified 2026-12-19): **thin post-hoc layer** —
+native exploration/writing at parity depth, CKRS adds post-hoc
+claim grading (`semantic_alignment` + per-claim `challenge_query`),
+citation verification and gap disclosure (`jit-plan --mode thin`).
+Full JIT+ orchestration (lanes/adversarial/gap-fill gates) remains
+available as high-risk opt-in. Blind tests vs native: thin LOOP
+-2/+3/+2 (consecutive leads; exploration-parity instruction
+asymmetry disclosed, cost ~1.5-2x native). Receipts are
+tamper-evident, not host receipts. Tests: 69 passed.
+
 ## Release status
 
 | Item | Current state |

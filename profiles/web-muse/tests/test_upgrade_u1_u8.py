@@ -33,7 +33,7 @@ def test_u3_u4_u5_multi_discover_auto_approve_backfill_autosupport(tmp_path, net
     assert len(usable) >= 3
     st = service.synthesize(tid, {
         "conclusion_md": "CKRS 結論。",
-        "claims": [{"claim_id": "C1", "text": "CKRS is Composable Knowledge & Research Stack",
+        "claims": [{"claim_id": "C1", "text": "CKRS is Composable Knowledge & Research Stack", "semantic_alignment": {"aligned": True, "quote": "Composable Knowledge & Research Stack"},
                     "material": True, "keywords": ["Composable Knowledge & Research Stack"],
                     "challenge_query": "NO-COUNTEREVIDENCE-C1",
                     "support": [], "contrary": [], "contrary_disposition": "UNRESOLVED"}],

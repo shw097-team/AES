@@ -11,7 +11,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from . import __version__
+from . import CORE_VERSION, __version__
 from .util import (
     BASE_CORE_PRIMARY_STATUS, BRIDGE_RETRIEVAL_LABEL, FORMAL_RELEASE,
     PROFILE_PLACEMENT, RELEASE_CLASS, STAGES,
@@ -426,12 +426,12 @@ def derive_state(task_dir: Path, task: dict | None = None) -> dict:
         "task_id": task.get("task_id"),
         "profile": "web-muse",
         "profile_version": __version__,
-        "core_version": "0.2.1",
+        "core_version": CORE_VERSION,
         "formal_release": FORMAL_RELEASE,
         "release_class": RELEASE_CLASS,
         "profile_placement": PROFILE_PLACEMENT,
         "base_core": {
-            "version": "0.2.1",
+            "version": CORE_VERSION,
             "primary_status": BASE_CORE_PRIMARY_STATUS,
         },
         "retrieval_label": BRIDGE_RETRIEVAL_LABEL,

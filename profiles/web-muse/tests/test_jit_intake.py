@@ -76,7 +76,7 @@ def test_intake_supports_claim_and_deliverables_disclose_class(tmp_path):
     tdir = service.tasks_dir / tid
     draft = "# 草稿\nCKRS is a Composable Knowledge & Research Stack.\n"
     claims = [{"claim_id": "C1",
-               "text": "CKRS is a Composable Knowledge & Research Stack.",
+               "text": "CKRS is a Composable Knowledge & Research Stack.", "semantic_alignment": {"aligned": True, "quote": "Composable Knowledge"},
                "material": True, "challenge_query": "NO-COUNTEREVIDENCE-TOKEN",
                "support": [citation(tdir, "fetch-001", "Composable Knowledge"),
                            citation(tdir, "fetch-002", "Composable Knowledge")]}]
@@ -115,7 +115,7 @@ def test_intake_mixed_with_direct_fetch_counts_separately(tmp_path, net):
     tdir = service.tasks_dir / tid
     draft = "# 草稿\nCKRS is a Composable Knowledge & Research Stack.\n"
     claims = [{"claim_id": "C1",
-               "text": "CKRS is a Composable Knowledge & Research Stack.",
+               "text": "CKRS is a Composable Knowledge & Research Stack.", "semantic_alignment": {"aligned": True, "quote": "Composable Knowledge"},
                "material": True, "challenge_query": "NO-COUNTEREVIDENCE-TOKEN",
                "support": [citation(tdir, "fetch-001", "Composable Knowledge"),
                            citation(tdir, "fetch-002", "Composable Knowledge")]}]
@@ -160,7 +160,7 @@ def test_intake_tamper_fails_closed(tmp_path):
     tdir = service.tasks_dir / tid
     draft = "# 草稿\nCKRS is a Composable Knowledge & Research Stack.\n"
     claims = [{"claim_id": "C1",
-               "text": "CKRS is a Composable Knowledge & Research Stack.",
+               "text": "CKRS is a Composable Knowledge & Research Stack.", "semantic_alignment": {"aligned": True, "quote": "Composable Knowledge"},
                "material": True,
                "support": [citation(tdir, "fetch-001", "Composable Knowledge"),
                            citation(tdir, "fetch-002", "Composable Knowledge")]}]

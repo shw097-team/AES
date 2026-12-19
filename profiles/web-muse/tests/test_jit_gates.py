@@ -75,7 +75,7 @@ def test_claim_gate_marker_lifecycle_and_delivery_fail_closed(tmp_path, net):
     tdir = service.tasks_dir / tid
     draft = "# 草稿\nCKRS is a Composable Knowledge & Research Stack.\n"
     claims = [
-        {"claim_id": "C1", "text": "CKRS is a Composable Knowledge & Research Stack.",
+        {"claim_id": "C1", "text": "CKRS is a Composable Knowledge & Research Stack.", "semantic_alignment": {"aligned": True, "quote": "Composable Knowledge & Research Stack"},
          "material": True, "challenge_query": "NO-COUNTEREVIDENCE-TOKEN",
          "support": [citation(tdir, "fetch-001", "Composable Knowledge & Research Stack"),
                      citation(tdir, "fetch-002", "Composable Knowledge & Research Stack")]},
@@ -188,7 +188,7 @@ def test_downgrade_without_prior_marker_and_reopen(tmp_path, net):
     draft = "# 草稿\nCKRS is a Composable Knowledge & Research Stack.\n"
     tdir = service.tasks_dir / tid
     claims = [
-        {"claim_id": "C1", "text": "CKRS is a Composable Knowledge & Research Stack.",
+        {"claim_id": "C1", "text": "CKRS is a Composable Knowledge & Research Stack.", "semantic_alignment": {"aligned": True, "quote": "Composable Knowledge & Research Stack"},
          "material": True,
          "support": [citation(tdir, "fetch-001", "Composable Knowledge & Research Stack"),
                      citation(tdir, "fetch-002", "Composable Knowledge & Research Stack")]},

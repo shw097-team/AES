@@ -1,15 +1,22 @@
 # CKRS Web-Muse Profile（CKRS 網頁端 MUSE 專用版）
 
-版本：`0.2.1-web-muse.1`（base CKRS `0.2.1`；`OWNER_AUTHORIZED_AVAILABLE_PROFILE`；Owner 授權發布）
+版本：`0.5.0-web-muse.r4`（base CKRS `0.5.0`；`OWNER_AUTHORIZED_AVAILABLE_PROFILE`）
 
-此 profile 已由 Owner 授權升格為可用並發布，但仍是 **additive profile**：
-`profile_placement: ADDITIVE_PROFILE_NOT_PRIMARY`。原 CKRS v0.2.1 的主用位格與
-`main` 作為 CKRS canonical branch 的位置不變；本 profile 不取代核心 v0.2.1。
+r4（2026-12-19，Owner 指示升級接線）：profile 治理引擎由 core v0.2.1 升級至
+v0.5.0。接線內容：`brief`/`evidence-verify` 的 0.5 receipt stdout 契約
+（BriefReceipt/EvidenceVerifyReceipt，含 receipt SHA-256 對檔驗證，legacy
+embedded 形式仍相容）、claims 的 `semantic_alignment` 直通四軸 evidence
+（quote 須逐字出現在被引 excerpt，否則 fail-closed）、`jit-audit` /
+`jit-deliver --audit|--strict-audit` 接入 core `report-audit` 覆蓋閘門
+（dimension 預設取 brief OutcomeContract coverage obligations）。
+operator-fed intake 保留 profile 實作作為相容層（ledger/snapshot 契約不變）；
+core 的 `operator-fed-intake` 指令供 Codex 形態使用。
 
-此目錄是 CKRS repo 的**新增 profile 與呈現層**，不修改凍結的 `openspec/`、`cases/`、
-Oracle、gate 或 `plugin-dist/ckrs` 核心。治理仍直接呼叫 CKRS v0.2.1 CLI：
-`brief` 與 `evidence-verify`（含 QueryLedger / SnapshotLedger / DispositionLedger /
-CrossReferenceLedger）。`web-muse` 另外提供：
+此 profile 仍是 **additive profile**：
+`profile_placement: ADDITIVE_PROFILE_NOT_PRIMARY`，不取代 core plugin。
+治理直接呼叫 CKRS v0.5.0 CLI：`brief`、`evidence-verify`、`report-audit`
+（含 QueryLedger / SnapshotLedger / DispositionLedger / CrossReferenceLedger）。
+`web-muse` 另外提供：
 
 - **檢索腿**：`bridge/ckrs_bridge.py`（由補件 `ckrs-muse-bridge` v0.2 加固而來的
   profile-local 版本）：discover → 批准留痕 → fetch snapshot + receipt。
@@ -17,7 +24,7 @@ CrossReferenceLedger）。`web-muse` 另外提供：
   profile 只做 provenance/定位驗證與送交 CKRS 分級，不替代 Muse 產生結論。
 - **六狀態狀態機**：`brief` → `discovery` → `approval` → `fetch` → `grading` → `delivery`，
   狀態由持久化治理／檢索 artifacts 推導，網頁每秒輪詢即時更新。
-- **固定交付物**（可下載）：
+- ****（可下載）：
   - `conclusion.md`：結論 + 主張分級表 + 覆蓋摘要 + 未解缺口 + 追溯
   - `claim-grades-table.md` 與 `claim-grades.json`
   - `coverage-ledger.json`：完整覆蓋帳本與 CKRS ledgers、`decision_digest`

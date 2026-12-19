@@ -113,3 +113,27 @@ Owner authorization (2026-12-17, verbatim):
 - Core CKRS v0.2.1 remains PRIMARY_UNCHANGED; profile remains
   ADDITIVE_PROFILE_NOT_PRIMARY. `make_latest=false` for the r3 release so
   `v0.2.1` remains the repository Latest.
+
+## r4 changes (2026-12-19): base core upgraded v0.2.1 -> v0.5.0
+
+Owner instruction (2026-12-19): 「做 profile r4 升級接線（0.5 core）」.
+Profile version `0.5.0-web-muse.r4`, base_ckrs_version `0.5.0`,
+base_core_primary_status `PRIMARY_RELEASED` (v0.5.0 is the formal primary
+release on main e511d82; LKG v0.3.0).
+
+Wiring: governance adapter consumes BriefReceipt/EvidenceVerifyReceipt
+stdout contracts with receipt SHA-256 verification (legacy embedded form
+still accepted); claims semantic_alignment passthrough to four-axis
+evidence-verify (verbatim-quote validated); jit-audit and
+jit-deliver --audit/--strict-audit run core report-audit with dimensions
+from the brief OutcomeContract. Operator-fed intake remains the profile
+compatibility layer. Not pushed/merged/tagged by this change; local
+branch web-muse-r4 in the Muse VM pending Owner disposition.
+
+## r5 (2026-12-19, local branch web-muse-r4, not pushed)
+Native-collaboration layer: jit-plan (execplan.json single truth source,
+mode classification, O0-O8 DAG projection), jit-lane-register/verify
+(pre-registered lane artifacts, tamper-evident not host receipt),
+plan-bound jit-deliver enforces lane gate + audit default.
+Skill step 0: GOAL/EXECPLAN/todo mandatory on CKRS activation.
+Local-leg degraded disclosure. Token cost remains UNMEASURED.

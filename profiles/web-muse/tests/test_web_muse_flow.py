@@ -71,7 +71,7 @@ def test_full_flow_grading_delivery_and_receipt_provenance(tmp_path, net):
         "claims": [
             {
                 "claim_id": "C1",
-                "text": "CKRS is a Composable Knowledge & Research Stack.",
+                "text": "CKRS is a Composable Knowledge & Research Stack.", "semantic_alignment": {"aligned": True, "quote": "Composable Knowledge & Research Stack"},
                 "material": True,
                 "challenge_query": "NO-COUNTEREVIDENCE-TOKEN",
                 "support": [
@@ -135,7 +135,7 @@ def test_full_flow_grading_delivery_and_receipt_provenance(tmp_path, net):
     assert "BRIDGE_RETRIEVAL_NOT_CKRS_U1" in conclusion
     assert "OWNER_AUTHORIZED_PROFILE_RELEASE" in conclusion
     assert "ADDITIVE_PROFILE_NOT_PRIMARY" in conclusion
-    assert "PRIMARY_UNCHANGED" in conclusion
+    assert "PRIMARY_RELEASED" in conclusion
     assert "file:snapshots/fetch-001/" in conclusion
     table = (deliv / "claim-grades-table.md").read_text(encoding="utf-8")
     assert "C1" in table and "C2" in table and "C3" in table
@@ -157,7 +157,7 @@ def test_full_flow_grading_delivery_and_receipt_provenance(tmp_path, net):
     assert ledger["status"]["research_status"] == "LIMITED"
     assert ledger["status"]["formal_release"] == "OWNER_AUTHORIZED_PROFILE_RELEASE"
     assert ledger["status"]["profile_placement"] == "ADDITIVE_PROFILE_NOT_PRIMARY"
-    assert ledger["status"]["base_core"]["primary_status"] == "PRIMARY_UNCHANGED"
+    assert ledger["status"]["base_core"]["primary_status"] == "PRIMARY_RELEASED"
     assert ledger["status"]["retrieval_label"] == "BRIDGE_RETRIEVAL_NOT_CKRS_U1"
     assert ledger["decision_digest"] == grading["decision_digest"]
     assert ledger["claim_grades"][0]["support_refs"][0]["source_digest"] == hashlib.sha256(
@@ -166,7 +166,7 @@ def test_full_flow_grading_delivery_and_receipt_provenance(tmp_path, net):
     manifest = json.loads((deliv / "delivery-manifest.json").read_text(encoding="utf-8"))
     assert manifest["formal_release"] == "OWNER_AUTHORIZED_PROFILE_RELEASE"
     assert manifest["profile_placement"] == "ADDITIVE_PROFILE_NOT_PRIMARY"
-    assert manifest["base_core"]["primary_status"] == "PRIMARY_UNCHANGED"
+    assert manifest["base_core"]["primary_status"] == "PRIMARY_RELEASED"
     assert manifest["research_status"] == "LIMITED"
     assert len(manifest["files"]) == 5
     with zipfile.ZipFile(deliv / "ckrs-web-muse-bundle.zip") as zf:

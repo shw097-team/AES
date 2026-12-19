@@ -1,0 +1,157 @@
+# AES Capability Specification — `build-aes`
+
+本規格定義 AES `v0.1.0`（`AMBP_REVISION="2026.12.19-r1"`）first usable 候選之規範性契約。`MUST`／`SHALL` 表示必要條件；缺證據、缺 receipt、tamper、skip 或未量測 telemetry 一律不得視為 PASS。本 change 不改變 PA-ASES `PRODUCT_HOLD`／J5 pending、CKRS license `PENDING`，也不宣告正式釋出或 `1+1>2`。
+
+## ADDED Requirements
+
+### Requirement: REQ-AES-001 — Profile、主權邊界與契約
+
+AES SHALL 僅由 3 個既有 plugin（`pa-ases-blueprint-compiler` `0.3.4`、`pa-ases-fde-stack` `0.1.0`、`ckrs` `0.6.1`）＋1 個薄 `aes-joint` 資料 profile（`core/profiles/aes-joint.json`，kind `AES_JOINT_PROFILE`）＋`src/aes`／`python -m aes` 薄編排 CLI 組成；MUST NOT 新增第 4 個 plugin、runtime、daemon、scheduler 或第二 canonical writer。Main MUST 是唯一 canonical writer；CKRS `runtime_dependency_on_pa_ases=false` MUST 不被破壞；`__init__.py` MUST 定義 `VERSION="0.1.0"` 與 `AMBP_REVISION="2026.12.19-r1"`。Profile MUST 包含 `max_delivery_rounds=3`、`early_stop_on_acceptance=true`、`reset_rounds_on_resume=false`、`max_same_root_cause_strategies=2`、lanes `shared_max_active_children=3`／`ckrs_full_min_readonly_lanes=2`／`ckrs_full_max_readonly_lanes=4`、disjoint write scope 與 worktree isolation 要求、`python_threads_never_count_as_lanes=true`、M2–M4 需要 GoalCard 等 activation 規則、portable ExecPlan fallback、M0–M4、`budget.tokens="NOT_MEASURED_UNLESS_HOST_RECEIPT"`、`unknown_effect_policy="BLOCK_RECONCILE"` 與 `claim_status` 保留 `NOT_PROVEN`／`NOT_AUTHORIZED`。`core/contracts/aes-orchestration.schema.json` MUST 定義 `GoalCard`、`ExecPlan`、`LaneMatrix`、`HostCapabilityReceipt`、`ActivationReceipt`、`DelegationReceipt`、`CKRSBindingReceipt`、`OrchestrationState`、`CEEStudy` 九種契約。
+
+#### Scenario: Profile 值與模式可讀回
+- **WHEN** 執行 `python -m aes profile show` 或 `version`
+- **THEN** 回傳 `aes-joint` profile，三輪／early stop／resume 不重置／策略上限 2／lanes 3/2/4／M0–M4／`BLOCK_RECONCILE`／`NOT_MEASURED_UNLESS_HOST_RECEIPT` 與上述值一致；`version` 回 `0.1.0` 與 `2026.12.19-r1`
+
+#### Scenario: 未知或無效 profile 被拒
+- **WHEN** profile missing、kind/name 不符或核心值（三輪、lanes、M0–M4）不合法
+- **THEN** `load_profile` 以 `PROFILE_MISSING`／`PROFILE_INVALID` 非零拒絕，不自動降級
+
+### Requirement: REQ-AES-002 — Host Probe 與 Portable ExecPlan Fallback
+
+AES SHALL 提供 `host-probe --tools-file|--tools-json [--out]`（兩來源互斥），由 caller 提供的工具清單產生 `HostCapabilityReceipt`。必要 tool groups MUST 包含 `goal`、`spawn`、`send`、`wait`、`close`；`plan` MUST 為 optional。缺 native plan MUST 記錄 `plan_available=false`、`plan_mode="portable_execplan_fallback"`、`portable_plan_fallback="PORTABLE_EXECPLAN_FALLBACK_REQUIRED"`、`strict_native_plan_claim="BLOCKED_LIMITED_PORTABLE_FALLBACK"`，並在 `host_authenticity_verified=false` 下標示 LIMITED；MUST NOT 宣稱 native Plan E2E。缺任一必要 group MUST 回 `ok=false`／`status="BLOCKED_HOST_CAPABILITY"` 並在 `missing` 列出缺項。Probe MUST 是結構分類而非 host attestation。
+
+#### Scenario: 本機工具清單無 Native Plan
+- **WHEN** 以本機工具清單（goal／spawn／send／wait／close 可用、無 plan）執行 `host-probe`
+- **THEN** receipt `ok=true`、`status="AVAILABLE"`、`plan_available=false`、`plan_mode="portable_execplan_fallback"`、`missing=[]`、`host_authenticity_verified=false`，且不宣稱 native plan 可用
+
+#### Scenario: 缺少必要能力
+- **WHEN** 工具清單缺 `goal`、`spawn`、`send`、`wait` 或 `close`
+- **THEN** receipt `ok=false`、`status="BLOCKED_HOST_CAPABILITY"`，`missing` 含缺失群組
+
+### Requirement: REQ-AES-003 — ExecPlan／DAG Validation 與 Write Scope
+
+AES SHALL 以 `plan validate --plan FILE [--goal-card FILE] [--lenient]` 驗證 ExecPlan：`plan_id`、`plan_version >= 1`、`goal_id`、`status`（`DRAFT`／`ACTIVE`／`SUPERSEDED`）、`change_reason` 與 `tasks` MUST 合法；預設為 strict 驗證（等價 `--strict`），`--lenient` 只可放寬缺 lane／scope／expected 並記 warnings。Task `id` MUST 唯一；未知 dependency、self-dependency 與 cycle MUST 拒絕（`PLAN_DUPLICATE_TASK`、`PLAN_UNKNOWN_DEP`、`PLAN_CYCLE`）；合法 DAG MUST 產生 deterministic `topological_order` 與 independent slices。若有 `--goal-card`，`goal_id` MUST 一致（不符 `GOAL_PLAN_MISMATCH`）。不同 lane、彼此無 dependency 先後關係且正規化後 `write_scope` 重疊 MUST 以 `WRITE_SCOPE_OVERLAP` 拒絕；有依賴順序或同 lane 的共享契約重疊不得誤拒。
+
+#### Scenario: 合法 DAG 拓樸排序
+- **WHEN** 驗證無 cycle、依賴完整且各獨立 lane scope 互斥的 ExecPlan
+- **THEN** 回傳 `ok=true`、滿足所有依賴的 `topological_order`、正確 `independent_slices` 與 `lane_count`
+
+#### Scenario: Cycle、重複 ID、缺依賴或重疊 Scope
+- **WHEN** ExecPlan 含循環依賴、未知 dependency、重複 task id、缺 lane／scope，或兩條無依賴關係的跨 lane task 宣告重疊 write_scope
+- **THEN** 命令以對應錯誤碼非零拒絕，不回傳可執行結果
+
+### Requirement: REQ-AES-004 — Single Goal／Plan 與 CKRS Parent-Child Binding
+
+AES SHALL 以 GoalCard 綁定 mission objective、verification、stop conditions 與 scope；一 mission MUST 同時只有一個 active GoalCard 與 active ExecPlan revision，第二個 active plan、過期 parent digest 或未經 append-only／CAS 的變更 MUST 拒絕。AES SHALL 提供 `bind-ckrs --run-dir DIR --mission-id ID --goal-digest SHA --plan-digest SHA [--out]`，唯讀讀取 CKRS run artifacts（`brief.json`、`goal-card.json`、`execplan.json`、`research-gate.json`、`host-activation.json`，`COMPLETED` 時另需 `host-completion.json`），驗證 gate 為 `ACTIVE`／`COMPLETED`、`run_binding.files` 全部 SHA-256、activation／completion receipt hash，並輸出 `AES_CKRS_BINDING_RECEIPT`。Receipt MUST 寫入 caller 宣告之 parent `goal_digest`／`plan_digest` 與 child hashes、`host_authenticity_verified=false`、`acceptance_scope="LOCAL_TEST_ENV_ONLY_STRUCTURAL"`（結構分類 `STRUCTURAL_ONLY_LOCAL_TEST`），且 MUST NOT 宣稱語意對齊、host authenticity 或正式 gate。Digest 非 64 hex、缺 gate、tamper 任一 run_binding 檔案／receipt hash、或 COMPLETED 缺 completion MUST 以 `CKRS_BINDING_INVALID` 拒絕；bridge MUST NOT import CKRS、連網或修改 CKRS workspace。
+
+#### Scenario: ACTIVE／COMPLETED Gate 綁定成功
+- **WHEN** 對含有合法 gate、相符 run_binding file hashes 與 activation（COMPLETED 另有 completion）receipt 的 run-dir 執行 `bind-ckrs`
+- **THEN** 產生 `ok=true` 的 `AES_CKRS_BINDING_RECEIPT`，`run_binding_verified=true`、`gate_status=ACTIVE|COMPLETED`、`host_authenticity_verified=false`、`acceptance_scope=LOCAL_TEST_ENV_ONLY_STRUCTURAL`
+
+#### Scenario: Tamper 或缺 Receipt 被拒
+- **WHEN** child 檔案／lane 檔／activation 或 completion hash 被改、gate 缺失、digest 格式錯，或 COMPLETED 缺 completion receipt
+- **THEN** `bind-ckrs` 以 `CKRS_BINDING_INVALID` 非零拒絕，不輸出 binding receipt
+
+### Requirement: REQ-AES-005 — 三輪 Delivery 上限、Early Stop 與持久化 State
+
+AES SHALL 以 `round_guard.py` 的單一 SQLite DB（表 `missions`、`rounds`、`strategies`、`effects`）作為 round／strategy／effect 的唯一持久化狀態權威。Delivery rounds MUST 不超過 3（profile `max_delivery_rounds=3`；CLI max_rounds 1–3）；round 1／2 `FAILED` MUST 回 `READY`；`ACCEPTED` MUST 立即 terminal（early stop）；第 3 輪（或 max_rounds）`FAILED` MUST 進 terminal `EXHAUSTED`；`UNKNOWN` MUST 進 `BLOCKED_UNKNOWN` 且不得自動重開。Resume、重送同 mission `round init`（相同 binding/deadline/max_rounds）、rename、replan、rollback、重開 session 或新 worktree MUST NOT 重置 `rounds_used`；binding/deadline/max_rounds 不同 MUST 以 `MISSION_BINDING_CHANGED` 拒絕；第 4 次 `begin` MUST 以 `TERMINAL_STATE` 或 `ROUNDS_EXHAUSTED` 非零拒絕。逾期 scope MUST 以 `SCOPE_EXPIRED` 拒絕。
+
+#### Scenario: Early Stop 與第三輪失敗
+- **WHEN** mission 第 1／2 輪 `finish(ACCEPTED)`，或連續三輪 `finish(FAILED)` 後再 `begin`
+- **THEN** `ACCEPTED` 立即 terminal 且不得再 begin；三輪 `FAILED` 後狀態為 `EXHAUSTED`，第 4 次 begin 非零拒絕、`rounds_used` 保持 3
+
+#### Scenario: UNKNOWN 與 Resume 不重置
+- **WHEN** 某輪 `finish(UNKNOWN)`，或重送相同 mission 的 `round init` 並續跑
+- **THEN** `UNKNOWN` 進 `BLOCKED_UNKNOWN` 且不得 reopen；相同 bindings 的 init 只讀回既有狀態，`rounds_used` 與 round 續號不重置
+
+### Requirement: REQ-AES-006 — Effect Identity、Reconcile、Retry 與 Strategy Cap
+
+AES SHALL 分離穩定邏輯 `effect_id` 與逐次 `attempt_id`；`effect_id` MUST NOT 含易變 plan revision、lane、round 或 attempt。`effect begin` MUST 對已 `APPLIED` 效果冪等重用、不得重送；對 `UNKNOWN` MUST 以 `UNKNOWN_BLOCKS_RECONCILE` 拒絕；對 `IN_FLIGHT` MUST 以 `EFFECT_IN_FLIGHT` 拒絕。`effect complete` 只可將目前 attempt 的 `IN_FLIGHT` 轉為 terminal `APPLIED`（stale attempt 拒）；`effect unknown` MUST 標記 `UNKNOWN`；`effect reconcile` MUST 只接受 `UNKNOWN` 且要求非空 evidence（否則 `EVIDENCE_REQUIRED`／`NOT_RECONCILABLE`），`APPLIED` 為 terminal，`NOT_APPLIED` 最多解鎖恰一次 retry，第二次耗盡 MUST 以 `RETRY_EXHAUSTED` 拒絕。同一 mission／root cause MUST 最多接受 2 個 distinct strategies；重複相同 strategy MUST 冪等；第三個 distinct strategy MUST 以 `STRATEGY_CAP` 拒絕。策略上限 MUST NOT 新增 delivery round。
+
+#### Scenario: APPLIED 重用與 UNKNOWN 封鎖
+- **WHEN** 同一 `effect_id` 已 `APPLIED` 再次 begin，或已 `UNKNOWN` 未 reconcile 前再次 begin
+- **THEN** APPLIED 重用回傳 `reused=true` 且不新增 attempt；UNKNOWN 以 `UNKNOWN_BLOCKS_RECONCILE` 非零拒絕
+
+#### Scenario: NOT_APPLIED 僅一次重試
+- **WHEN** `UNKNOWN` 經非空 evidence reconcile 為 `NOT_APPLIED` 並重試一次，之後再次得到 `NOT_APPLIED` 或再 begin
+- **THEN** 第一次 retry 允許；第二次起以 `RETRY_EXHAUSTED` 拒絕，且無新增 round
+
+#### Scenario: 第三策略被拒
+- **WHEN** 同 mission／root cause 已記錄 2 個不同 strategies，再記錄第 3 個
+- **THEN** 以 `STRATEGY_CAP` 非零拒絕；重複相同 strategy 冪等不增計數
+
+### Requirement: REQ-AES-007 — Lane 上限、分波與隔離
+
+AES SHALL 驗證 LaneMatrix：CKRS full MUST 宣告 2–4 條唯讀 lanes；任一瞬間 shared active children MUST ≤3（4 條 lanes MUST 以 wave 分波，例如 `[3,1]`）；lane `canonical_writer` MUST 為 false、role MUST ∈ `researcher`／`implementer`／`reviewer`／`verifier_readonly`、`lane_id` MUST 唯一、各 lane `write_scope` MUST 互斥。Python threads、同 cwd 或順序 spawn MUST NEVER 計為 native lanes；真並行／worktree／AC08 證據 MUST 另行產生，MUST NOT 由 CKRS read-only receipt 冒充。缺 isolation／必要能力 MUST 回 `BLOCKED_HOST_CAPABILITY` 或單 lane `LIMITED`。
+
+#### Scenario: 4 條 CKRS Read-Only Lanes 分波
+- **WHEN** 對含 4 條 role=researcher、read_only=true、canonical_writer=false 且 scope 互斥的 lanes 執行驗證（CKRS full）
+- **THEN** `ok=true`、`lane_count=4`、`waves=[3,1]`；若僅 1 條則 `LANE_COUNT` 拒絕
+
+#### Scenario: 重疊 Scope、重複 Lane 或 Canonical Writer
+- **WHEN** 兩 lane write_scope 重疊、lane_id 重複或 `canonical_writer=true`
+- **THEN** 分別以 `LANE_SCOPE_OVERLAP`、`LANES_DUPLICATE`、`LANES_CANONICAL_WRITER` 非零拒絕
+
+### Requirement: REQ-AES-008 — Evidence Axes 與誠實 Receipt
+
+AES SHALL 分開記錄／保留 `provenance`、`independence`、`semantic_alignment`、`challenge` 四軸；任一必要軸缺失 MUST NOT 標為 `VERIFIED`。結構性／本地 receipts MUST 保留 `TEST_ENV_ONLY`／`STRUCTURAL_ONLY_LOCAL_TEST` 與 `host_authenticity_verified=false`；MUST NOT 捏造 telemetry、token、成本、時間、agent event 或來源。`MISSING`／`UNKNOWN`／`INSUFFICIENT` MUST 原樣保留，缺 telemetry MUST 以 `null`／`NOT_MEASURED`／`MISSING` 表示，不得視為 0 或 PASS。
+
+#### Scenario: Local CKRS Binding 僅結構性
+- **WHEN** 以 `--local-test-env-only` 產生的 CKRS 0.6.1 run receipt 或 fixture 執行 `bind-ckrs`
+- **THEN** receipt 保留 `host_authenticity_verified=false`、`acceptance_scope=LOCAL_TEST_ENV_ONLY_STRUCTURAL`（`STRUCTURAL_ONLY_LOCAL_TEST`）與 limitations；不產生 `QUALIFIED` 或 formal verdict
+
+#### Scenario: 缺證據軸或偽造欄位
+- **WHEN** 契約檢查缺少必要證據軸、將 `host_authenticity_verified` 改為 true，或把缺值成本當 0
+- **THEN** 驗證拒絕或標為 non-PASS，不將缺值升格為 `VERIFIED`
+
+### Requirement: REQ-AES-009 — CEE Study 預登記、Holdout 與 Gates
+
+AES SHALL 由 `cee.Study(study_dir)` 初始化 study（等價 `cee init` 之 lazy state 語意，狀態寫 `<study>/cee-study.json`），並支援 `preregister`、`status`、`seal-holdout`、`open-holdout`、`record-trial`、`evaluate`。CEE MUST 有 matched arms 至少 `N`／`P`／`C`／`J`；可選 thin／adaptive／ablations 須在 trial 前登記。`preregister` MUST 只允許一次並保存必填欄位（name、arms、threshold_delta、noninferiority_epsilon、alpha、confidence、trial_cap、method="paired"、seed、decision_rule、stopping_rule、benchmark、dataset_digest）與不可變 digest；`seal-holdout` 與 `open-holdout` MUST 各只允許一次；trial MUST 不得超過 `trial_cap`、同 `(pair_id, arm)` 不得重複、未 preregister 不得紀錄；每筆 trial MUST 綁 `registration_digest`。`evaluate` MUST 依序執行 **G0 Trust & Control → G1 Outcome Quality → G2 Efficiency & Synergy**；G0／G1 未過 MUST NOT 進 G2；完整 N/P/C/J 配對少於 3 不得 PASS；缺 G0 metrics 不得當 0/true；缺 cost MUST 回 `COST_UNKNOWN` 不得當 0；interaction MUST 為 `I = Q_J − Q_P − Q_C + Q_N`，僅 G0／G1／G2 全過、interaction percentile paired bootstrap CI 下界 `>0`（deterministic seed 由 preregistration 固定） 且 `J > N,P,C`（及品質非劣與成本目標）時可 `PASS`；其餘 MUST 為 `FAIL_G0`／`INCONCLUSIVE`／`QUALITY_NOT_PROVEN`／`COST_UNKNOWN`／`COST_FAIL` 並保持 `claim_scope="NOT_PROVEN"`。合成 demo MUST 標 `synthetic=true`，不得當真實效果證據或 `1+1>2`。
+
+#### Scenario: 預登記與 Holdout 單次
+- **WHEN** study 已 `preregister` 後再次 preregister、已 `seal-holdout` 後再次 seal，或已 `open-holdout` 後再次 open
+- **THEN** 第二次操作全部非零拒絕；初始 registration digest 與 holdout digest 不變
+
+#### Scenario: 缺 G0／Cost 不產生 PASS
+- **WHEN** 任一 trial 缺 `critical_errors`／`fake_pass`／`evidence_valid` 之一，或完整配對缺少 `cost`
+- **THEN** evaluate 分別回 `FAIL_G0`／`COST_UNKNOWN`，`claim_scope="NOT_PROVEN"`，不得 PASS
+
+#### Scenario: 完整配對與 PASS 條件
+- **WHEN** 至少 3 個完整 N/P/C/J 配對具備 G0 欄位、品質差達 `threshold_delta`、J 高於 P/C、interaction CI 下界 >0 且 G2 成本／非劣條件達標
+- **THEN** evaluate 回 `verdict="PASS"`、`claim_scope="1+1>2"`；任一條件不足回相應非 PASS verdict 與 `NOT_PROVEN`
+
+### Requirement: REQ-AES-010 — 讀取式組合與隔離
+
+AES MUST NOT 寫入 `PA-ASES_Workspace` 或 `CKRS_Workspace`；整合只可經 CLI 呼叫、既有 public interface 或唯讀檔案 receipt。`src/aes` runtime MUST NOT Python import `pa_ases` 或 `ckrs` 模組；CKRS MUST 保持 `runtime_dependency_on_pa_ases=false`；AES 子代理 MUST 維持 `read_only=true`、`canonical_writer=false`。隔離測試 MUST 驗證 runtime 無 forbidden import 且原始碼不含寫入原 workspace 路徑；任何缺 receipt／tamper／未授權寫入 MUST 回 HOLD／拒絕。
+
+#### Scenario: 隔離掃描
+- **WHEN** 掃描 `src/aes/*.py` 的 import 與 workspace 寫入路徑
+- **THEN** 無 `import pa_ases`／`from pa_ases`／`import ckrs`／`from ckrs` 或寫入原 workspace 的程式路徑；測試通過且原 workspace 無變更
+
+#### Scenario: 未授權來源或 tamper
+- **WHEN** CKRS／PA-ASES 輸入 receipt 缺件、hash 被改或不在預期狀態
+- **THEN** bridge 拒絕並保留 HOLD 失敗原因，不寫回原 Repo
+
+### Requirement: REQ-AES-011 — 交付 Manifest、讀回與回滾
+
+AES SHALL 以 `manifest-build --run-dir DIR --out FILE` 產生 `AES_DELIVERY_MANIFEST`（`DELIVERY-MANIFEST.json`），以相對 POSIX 路徑、SHA-256 與 bytes 記錄所有交付檔；`verify-manifest --manifest FILE --run-dir DIR` MUST 偵測 missing、unlisted、hash mismatch、bytes mismatch、unsafe path（absolute、`..`、`:`、反斜線），任一問題 MUST 回 `ok=false` 與非零。交付 MUST 只作私人候選 artifacts，readback 時 MUST 重算並核對 version、AMBP／bundle digest、profile 與 manifest；回滾 MUST 可執行（`git revert`／回到前一 tag/commit／flag-off）且保留失敗 raw；MUST NOT 宣稱正式 release、`PRODUCT_QUALIFIED`、`DELIVERED`、`CLOSED` 或 J5 通過。
+
+#### Scenario: Manifest 正常與 Tamper
+- **WHEN** 驗證新建 manifest，以及檔案被改、被刪、多出未列檔或含不安全路徑的 manifest
+- **THEN** 正常 manifest exit 0；任一異常回 `ok=false` 並列 missing／unlisted／hash_mismatch／bytes_mismatch／unsafe_paths
+
+#### Scenario: 私人候選讀回與回滾
+- **WHEN** 在候選交付或 push 後讀回版本與 digest
+- **THEN** 只標 `FIRST_USABLE_CANDIDATE`（`formal_release=NOT_AUTHORIZED`）；可用 revert／前一版／flag-off 回滾並保留失敗 raw，不宣正式 release／J5
+
+### Requirement: REQ-AES-012 — 安全與無人值守衛生
+
+AES MUST NOT 將 secrets／tokens／credentials 寫入 repo、log、receipt、artifact 或 CLI argv；憑證只可經環境變數或本機 helper 取得，且不得 echo／落地。CLI MUST 背景安全且非互動，不等待 stdin、不彈 GUI，遵守 least privilege；push／發佈前 MUST 執行 secret scan，掃描非零或發現違規 MUST 明確 HOLD／停止並回非零。文件與輸出 MUST 保留 `PRODUCT_HOLD`／J5 pending／`PENDING`／`NOT_PROVEN` 限制；任何治理或安全違規不得自動重試或清除證據。
+
+#### Scenario: Secret Scan 與背景 CLI
+- **WHEN** push 前執行 secret scan 與背景 CLI 驗證，或植入假 token
+- **THEN** 無 secrets 時 scan 0；發現 token 即 HOLD 非零且不 push；背景 CLI 不需 stdin、不彈 GUI 並正常完成
+
+#### Scenario: 保留限制宣告
+- **WHEN** 檢查最終文件、doctor 或交付摘要
+- **THEN** 不出現正式 `PRODUCT_QUALIFIED`／`DELIVERED`／`CLOSED` 或 `1+1>2` 已證宣稱；保留 PA-ASES `PRODUCT_HOLD`／J5 pending、CKRS license `PENDING`、native-plan E2E `NOT_PROVEN`

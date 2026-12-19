@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "kind": "AES_JOINT_PROFILE",
+  "profile": "aes-joint",
+  "status": "ACTIVE",
+  "product_version": "0.1.0",
+  "ambp_revision": "2026.12.19-r1",
+  "runtime": "native-codex",
+  "canonical_task_source": "existing-openspec-working-change",
+  "canonical_writer": "main",
+  "plugin_bindings": {
+    "pa-ases-blueprint-compiler": "0.3.4",
+    "pa-ases-fde-stack": "0.1.0",
+    "ckrs": "0.6.1"
+  },
+  "max_delivery_rounds": 3,
+  "early_stop_on_acceptance": true,
+  "reset_rounds_on_resume": false,
+  "max_same_root_cause_strategies": 2,
+  "lanes": {
+    "shared_max_active_children": 3,
+    "ckrs_full_min_readonly_lanes": 2,
+    "ckrs_full_max_readonly_lanes": 4,
+    "require_disjoint_write_scope": true,
+    "require_worktree_isolation_for_multi_lane": true,
+    "python_threads_never_count_as_lanes": true,
+    "allowed_roles": ["researcher", "implementer", "reviewer", "verifier_readonly"]
+  },
+  "activation": {
+    "require_goal_card_for_modes": ["M2", "M3", "M4"],
+    "require_execplan_for_modes": ["M1", "M2", "M3", "M4"],
+    "require_host_receipt_for_modes": ["M2", "M3", "M4"],
+    "require_ckrs_gate_when_ckrs_full": true,
+    "allow_portable_execplan_fallback": true,
+    "portable_fallback_blocks_mode": ["M3_strict_native_claim"],
+    "missing_subagent_or_isolation": "BLOCKED_HOST_CAPABILITY",
+    "missing_native_plan": "PORTABLE_EXECPLAN_FALLBACK_LIMITED"
+  },
+  "budget": {
+    "tasks_max": 12,
+    "wall_seconds_max": 3600,
+    "tokens": "NOT_MEASURED_UNLESS_HOST_RECEIPT",
+    "missing_telemetry_value": null,
+    "ckrs_hard_caps_scope": "CLI_CALL_COUNTERS_ONLY"
+  },
+  "release_separate": true,
+  "allow_unapproved_effects": false,
+  "unknown_effect_policy": "BLOCK_RECONCILE",
+  "modes": {
+    "M0": {"description": "native direct / atomic (no PA-ASES required)", "pa_ases_required": false, "ckrs_full_allowed": false},
+    "M1": {"description": "thin single-lane posthoc", "pa_ases_required": true, "ckrs_full_allowed": false},
+    "M2": {"description": "adaptive cross-core disjoint slices", "pa_ases_required": true, "ckrs_full_allowed": true},
+    "M3": {"description": "assured strict high-risk / cross-file / full", "pa_ases_required": true, "ckrs_full_allowed": true},
+    "M4": {"description": "isolated CEE evaluation", "pa_ases_required": false, "ckrs_full_allowed": true}
+  },
+  "claim_status": {
+    "quality_superiority": "NOT_PROVEN",
+    "synergy_1plus1_gt_2": "NOT_PROVEN",
+    "native_plan_e2e": "LIMITED_PORTABLE_FALLBACK_ON_HOST_WITHOUT_NATIVE_PLAN",
+    "formal_release": "NOT_AUTHORIZED"
+  }
+}

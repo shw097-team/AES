@@ -1,0 +1,24 @@
+{
+  "goal_id": "goal-aes-first-usable",
+  "mission_id": "AES",
+  "objective": "Deliver first usable AES (AMBP + CLI + tests + evidence + GitHub push)",
+  "constraints": [
+    "read-only PA-ASES_Workspace and CKRS_Workspace",
+    "max 5 full-stack loops",
+    "no fabricated evidence or release claim"
+  ],
+  "verification": [
+    "pytest passes",
+    "AMBP bundle verified",
+    "CKRS 0.6.1 binding verified",
+    "push readback"
+  ],
+  "stop_conditions": [
+    "5 loop cap",
+    "safety violation",
+    "Owner cancellation"
+  ],
+  "acceptance_ref": "AMBP/acceptance/cases.tsv",
+  "scope_ref": "scope:aes-first-usable",
+  "source": "PORTABLE_GOAL"
+}

@@ -1,0 +1,248 @@
+{
+  "ok": true,
+  "note": "real CLI demo on temp SQLite state",
+  "actions": [
+    [
+      "init",
+      {
+        "ok": true,
+        "mission": {
+          "mission_id": "demo-m1",
+          "binding": "b1",
+          "deadline": 1797670188.4261396,
+          "max_rounds": 3,
+          "rounds_used": 0,
+          "state": "READY",
+          "candidate": null,
+          "updated_at": "2026-12-19T08:39:48Z"
+        },
+        "rounds": [],
+        "strategies": [],
+        "effects": []
+      }
+    ],
+    [
+      "begin1",
+      {
+        "ok": true,
+        "mission_id": "demo-m1",
+        "round": 1,
+        "state": "IN_FLIGHT",
+        "max_rounds": 3
+      }
+    ],
+    [
+      "finish1_FAILED",
+      {
+        "ok": true,
+        "mission_id": "demo-m1",
+        "round": 1,
+        "outcome": "FAILED",
+        "state": "READY",
+        "candidate": "c1"
+      }
+    ],
+    [
+      "begin2",
+      {
+        "ok": true,
+        "mission_id": "demo-m1",
+        "round": 2,
+        "state": "IN_FLIGHT",
+        "max_rounds": 3
+      }
+    ],
+    [
+      "finish2_FAILED",
+      {
+        "ok": true,
+        "mission_id": "demo-m1",
+        "round": 2,
+        "outcome": "FAILED",
+        "state": "READY",
+        "candidate": "c2"
+      }
+    ],
+    [
+      "begin3",
+      {
+        "ok": true,
+        "mission_id": "demo-m1",
+        "round": 3,
+        "state": "IN_FLIGHT",
+        "max_rounds": 3
+      }
+    ],
+    [
+      "finish3_FAILED",
+      {
+        "ok": true,
+        "mission_id": "demo-m1",
+        "round": 3,
+        "outcome": "FAILED",
+        "state": "EXHAUSTED",
+        "candidate": "c3"
+      }
+    ],
+    [
+      "begin4_refused",
+      {
+        "ok": false,
+        "error": {
+          "code": "TERMINAL_STATE",
+          "message": "mission 狀態為 EXHAUSTED，terminal 不得再開"
+        }
+      }
+    ],
+    [
+      "strategy1",
+      {
+        "ok": true,
+        "mission_id": "demo-m1",
+        "root_cause": "R1",
+        "strategies": [
+          "s1"
+        ],
+        "count": 1
+      }
+    ],
+    [
+      "strategy2",
+      {
+        "ok": true,
+        "mission_id": "demo-m1",
+        "root_cause": "R1",
+        "strategies": [
+          "s1",
+          "s2"
+        ],
+        "count": 2
+      }
+    ],
+    [
+      "strategy3_refused",
+      {
+        "ok": false,
+        "error": {
+          "code": "STRATEGY_CAP",
+          "message": "root_cause R1 已有兩個策略，第三個拒"
+        }
+      }
+    ],
+    [
+      "effect_begin",
+      {
+        "ok": true,
+        "effect_id": "e1",
+        "attempt_id": "a1",
+        "state": "IN_FLIGHT",
+        "retried": false
+      }
+    ],
+    [
+      "effect_unknown",
+      {
+        "ok": true,
+        "effect_id": "e1",
+        "state": "UNKNOWN"
+      }
+    ],
+    [
+      "effect_blocked_unknown",
+      {
+        "ok": false,
+        "error": {
+          "code": "UNKNOWN_BLOCKS_RECONCILE",
+          "message": "effect 為 UNKNOWN，先 reconcile 不得重送"
+        }
+      }
+    ],
+    [
+      "effect_reconcile_applied",
+      {
+        "ok": true,
+        "effect_id": "e1",
+        "state": "APPLIED",
+        "evidence_recorded": true
+      }
+    ],
+    [
+      "effect_reused",
+      {
+        "ok": true,
+        "effect_id": "e1",
+        "attempt_id": "a1",
+        "state": "APPLIED",
+        "reused": true
+      }
+    ],
+    [
+      "final_status",
+      {
+        "ok": true,
+        "mission": {
+          "mission_id": "demo-m1",
+          "binding": "b1",
+          "deadline": 1797670188.4261396,
+          "max_rounds": 3,
+          "rounds_used": 3,
+          "state": "EXHAUSTED",
+          "candidate": "c3",
+          "updated_at": "2026-12-19T08:39:49Z"
+        },
+        "rounds": [
+          {
+            "round_no": 1,
+            "state": "FAILED",
+            "started_at": "2026-12-19T08:39:48Z",
+            "finished_at": "2026-12-19T08:39:48Z",
+            "candidate": "c1",
+            "outcome": "FAILED"
+          },
+          {
+            "round_no": 2,
+            "state": "FAILED",
+            "started_at": "2026-12-19T08:39:49Z",
+            "finished_at": "2026-12-19T08:39:49Z",
+            "candidate": "c2",
+            "outcome": "FAILED"
+          },
+          {
+            "round_no": 3,
+            "state": "FAILED",
+            "started_at": "2026-12-19T08:39:49Z",
+            "finished_at": "2026-12-19T08:39:49Z",
+            "candidate": "c3",
+            "outcome": "FAILED"
+          }
+        ],
+        "strategies": [
+          {
+            "root_cause": "R1",
+            "strategy": "s1",
+            "round_no": null,
+            "recorded_at": "2026-12-19T08:39:50Z"
+          },
+          {
+            "root_cause": "R1",
+            "strategy": "s2",
+            "round_no": null,
+            "recorded_at": "2026-12-19T08:39:50Z"
+          }
+        ],
+        "effects": [
+          {
+            "effect_id": "e1",
+            "mission_id": "demo-m1",
+            "attempt_id": "a1",
+            "state": "APPLIED",
+            "retry_count": 0,
+            "evidence": "receiver readback row=1",
+            "reason": "crash",
+            "updated_at": "2026-12-19T08:39:51Z"
+          }
+        ]
+      }
+    ]
+  ]
+}

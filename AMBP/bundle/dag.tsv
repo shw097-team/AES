@@ -1,0 +1,13 @@
+task_id	depends_on	write_scope	expected
+T01		AMBP/README.md;AMBP/OWNER-AUTHORIZATION-2026-12-19.md	AES 目標、Owner 授權、三主權/紅線凍結，PRODUCT_HOLD/J5 陳述一致
+T02	T01	AMBP/sources.json;AMBP/blueprint;AMBP/bundle	PA-ASES compile 成功；AMBP bundle digest/成員驗證 PASS
+T03	T01	core/aes;src/aes/orchestration.py	profile/schema/GoalCard/ExecPlan/LaneMatrix validator 與 negative tests 全綠
+T04	T01	src/aes/round_guard.py;tests/test_round_guard.py	三輪/早停/UNKNOWN/策略上限/並行交易測試全綠
+T05	T04	src/aes/round_guard.py;tests/test_round_guard.py	effect_id 重整測試全綠（APPLIED 重用、UNKNOWN reconcile、NOT_APPLIED 一次重試）
+T06	T03	src/aes/orchestration.py;src/aes/cli.py	host-probe 對本機工具清單回 plan_available=false + portable fallback；缺必要群組回 BLOCKED
+T07	T03	src/aes/ckrs_bridge.py;tests/test_ckrs_bridge.py	真 CKRS run 或 fixture gate 通過 binding；tamper/stale/缺 receipt 必拒
+T08	T03	src/aes/cee.py;tests/test_cee.py	CEE 預登記一次、holdout 一次、trial cap、G0/G1/G2/verdict 測試全綠
+T09	T03;T04;T05;T06;T07;T08	src/aes/cli.py;src/aes/evidence.py;src/aes/paases_bridge.py;tests	CLI 全命令 JSON 契約、doctor、manifest、AMBP bundle 驗證、隔離無 import 測試全綠
+T10	T02;T09	evidence;work;scripts	pytest 全綠；真 E2E（host probe/CKRS bind/round demo/CEE demo）raw 與 LOOP log 落地
+T11	T10	evidence/review	fresh reviewer 審計完成；RCA/修補/回歸後 0 P0/P1，限制明列
+T12	T11	README.md;DELIVERY-MANIFEST.json;.github	交付 manifest 驗證 PASS、secret scan 0、GitHub AES repo push readback（commit/tree）

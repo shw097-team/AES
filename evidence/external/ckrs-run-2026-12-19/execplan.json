@@ -1,0 +1,73 @@
+{
+  "plan_profile": "deep",
+  "does_not_duplicate_outcome_contract": true,
+  "write_policy": "Main sole canonical writer; subagents read-only candidate lanes",
+  "lane_matrix": [
+    {
+      "lane": "lane-1-evidence",
+      "role": "authorized source and claim evidence",
+      "scope_slice": "lane 1 authorized sources; primary claim evidence",
+      "claim_slice": "factual support, normative strength and locators",
+      "min_lanes": 1,
+      "read_only": true,
+      "canonical_writer": false
+    },
+    {
+      "lane": "lane-2-counterevidence",
+      "role": "counterevidence, alternatives, gaps and negative checks",
+      "scope_slice": "lane 2 independent sources; contrary and boundary evidence",
+      "claim_slice": "counterevidence, alternatives, negative tests and gaps",
+      "min_lanes": 1,
+      "read_only": true,
+      "canonical_writer": false
+    }
+  ],
+  "tasks": [
+    {
+      "id": "P0",
+      "depends_on": [],
+      "lane": "main",
+      "write_scope": "run control artifacts only",
+      "verification": "GoalCard, ExecPlan and native receipt requirement recorded"
+    },
+    {
+      "id": "P1",
+      "depends_on": [
+        "P0"
+      ],
+      "lane": "lane-1-evidence",
+      "write_scope": "read-only authorized sources; return candidate claims",
+      "verification": "claim + locator + excerpt + uncertainty"
+    },
+    {
+      "id": "P2",
+      "depends_on": [
+        "P0"
+      ],
+      "lane": "lane-2-counterevidence",
+      "write_scope": "read-only authorized sources; return contrary evidence",
+      "verification": "counterevidence, alternatives, unresolved gaps"
+    },
+    {
+      "id": "P3",
+      "depends_on": [
+        "P1",
+        "P2"
+      ],
+      "lane": "main",
+      "write_scope": "single canonical report",
+      "verification": "Main merges without majority voting"
+    },
+    {
+      "id": "P4",
+      "depends_on": [
+        "P3"
+      ],
+      "lane": "main",
+      "write_scope": "closeout artifacts",
+      "verification": "research-closeout with triggered strict coverage"
+    }
+  ],
+  "max_gap_rounds": 2,
+  "brief_sha256": "5028a282efced0cc1be9dda8a7d975cb12549c82485591e900031b1898ee2175"
+}

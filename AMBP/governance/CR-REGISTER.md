@@ -1,0 +1,83 @@
+# AES Change Request Register — 2026-12-19
+
+| 欄位 | 內容 |
+|---|---|
+| Mission / Project | AES（PA-ASES × CKRS 組合契約；Candidate / First Usable） |
+| 日期 | 2026-12-19（Asia/Taipei） |
+| AMBP Revision | `2026.12.19-r1` |
+| 授權文字（僅 AES scope） | `authorized by user task 2026-12-19` |
+| 簽章狀態 | 本 register 不產生、不冒用任何密碼學簽章或外部 Owner 簽章 |
+
+> 原則：本 register 只記錄本次 AES 候選工作範圍內之變更提案與 disposition。原 PA-ASES／CKRS workspace 為唯讀輸入；涉及 CKRS 或 PA-ASES 原 Repo 的變更只可保持 `PROPOSED`／`HOLD`，除非原權面另以真實授權核准。不得由 AES 文件或測試通過自我升格為正式資格。
+
+## 1. CR 狀態總表
+
+| CR ID | 主題 | 範圍 | 狀態 | 原 Repo 影響 | 授權／依據 |
+|---|---|---|---|---|---|
+| `CR-AES-001` | Thin joint profile 採納、portable ExecPlan fallback、lane caps、parent-child binding | AES staging 候選範圍 | `ACCEPTED_BY_OWNER_TASK_2026-12-19` | **無**；只套用於 AES 候選契約與 profile | `authorized by user task 2026-12-19`（僅 AES scope）；`藍圖 L139-168,206-261,486-567`；`lane-3 L76-262` |
+| `CR-AES-002` | CKRS CI 版本漂移（`validate.yml` 0.6.0 vs `plugin.json` 0.6.1）＋ JIT O8 lifecycle fix | CKRS 原 Repo 提案 | `PROPOSED_TO_CKRS_OWNER` | **未套用**於 `CKRS_Workspace` 原 workspace；原 v0.6.1 bytes/tag/release 不變 | `藍圖 L409-416,464-485`；`研究報告 L64-79,216-225`；`lane-3 L609-623,746-769` |
+| `CR-AES-003` | PA-ASES AMBP integration | PA-ASES 原 Repo 唯讀整合提案 | `PROPOSED_READ_ONLY` | **未套用**；PA-ASES 原 workspace 唯讀；`PRODUCT_HOLD`／J5 pending 不變 | `研究報告 L26-35,131-225`；`lane-3 L571-607,746-769` |
+| `CR-AES-004` | CEE pre-registration（arms、paired design、holdout、gates） | AES 候選研究設計 | `READY_PROPOSED` | **無**；不執行真 CEE、不宣稱 `1+1>2` | `藍圖 L401-408`；`lane-3 L670-728` |
+| `CR-AES-005` | CI candidate workflow / lock | 僅 AES Repo candidate-only | `CANDIDATE_ONLY_IN_AES_REPO` | **不套用**於 PA-ASES／CKRS；不設 required check、不取代 qualification | `藍圖 L357-400,464-485`；`lane-3 L625-669,746-769`；本專案 `作者授權範圍` |
+
+## 2. CR 詳細紀錄
+
+### CR-AES-001 — AES Joint Profile 與 Bounded Orchestration（已接受，僅 AES scope）
+
+- **Disposition**：`ACCEPTED_BY_OWNER_TASK_2026-12-19`。
+- **範圍（只限 AES staging 候選）**：
+  1. 採納單一薄 `aes-joint` profile（schema `AES_JOINT_PROFILE`）；無第四 plugin／runtime。
+  2. 允許 portable ExecPlan fallback（無 native Plan 時明示 `portable_execplan_fallback`，不宣稱 native-plan E2E）。
+  3. Lane caps：CKRS full 宣告 2–4 條唯讀 lanes；AES shared active cap 3，以 wave 執行；multi-lane 要求 disjoint write scope 與 worktree isolation；Python threads 永不計為 lane。
+  4. Parent-child binding：`bind-ckrs` 綁定 mission/goal/plan 與 CKRS child artifacts；local-test gate 為 `STRUCTURAL_ONLY_LOCAL_TEST`、`host_authenticity_verified=false`。
+  5. 三輪 delivery 上限、early stop、resume 不重置；每 root cause 最多 2 distinct strategies；`effect_id` 穩定與 `UNKNOWN` 先 reconcile。
+- **授權證據**：本次 user task 明確授權 AES scope；本 register 記為「authorized by user task 2026-12-19」。**不發明簽章**，不延伸至 PA-ASES／CKRS 原 Repo 的正式 promotion。
+- **保留限制**：`PRODUCT_HOLD`／J5 pending（PA-ASES）、CKRS license `PENDING`、`1+1>2` 與 native-plan E2E `NOT_PROVEN`；AES `0.1.0` 僅 candidate / first usable。
+- **依據**：`藍圖 L139-168,206-261,401-408,486-567`；`lane-3 L35-55,76-277`；`研究報告 L47-53`。
+
+### CR-AES-002 — CKRS CI Drift 與 JIT O8 Lifecycle Fix（對 CKRS Owner 提案）
+
+- **Disposition**：`PROPOSED_TO_CKRS_OWNER`；**尚未套用**，亦不得在本次 AES 工作中修改原 `CKRS_Workspace`。
+- **問題一（CI drift）**：
+  - CKRS 原 main 的 `plugin-dist/ckrs/plugin.json` 版本為 `0.6.1`，但 `.github/workflows/validate.yml` 硬編版本斷言 `0.6.0`，造成同 commit 版本權威不一致（`藍圖 L409-416`；`研究報告 L64-79`）。
+  - 提案：在 CKRS 原 Owner 授權後，將檢查改為對 manifest／version 權威的一致性驗證並加負測（mismatch 必須失敗），不得改成永真檢查，也不得更動已發佈 v0.6.1 tag／zip／bytes。
+- **問題二（JIT O8 lifecycle）**：
+  - CKRS v0.6.1 `research-closeout` 將 gate 標為 `COMPLETED` 後，`jit-advance` 以 `ACTIVATION_REQUIRED` 拒絕把 O8 由 `READY` 轉為 `DONE`，形成 closeout 與 SKILL 順序互相卡住的生命週期缺口（`研究報告 L216-225`；`lane-3 L746-769`）。
+  - 提案：由 CKRS 原 Owner 決定修法（例如 closeout 原子完成 O8，或允許 `COMPLETED` 後僅執行 O8 收尾命令），不得由本專案手改原 state 冒充完成。
+- **原 Repo 邊界**：本 AES change 不套用此 CR；不修改 CKRS 原 workspace、tag、release assets 或 license 狀態（license 仍 `PENDING`）。
+- **下一步**：送交 CKRS Owner 審查；通過前保持 `PROPOSED`。
+
+### CR-AES-003 — PA-ASES AMBP Integration（唯讀提案）
+
+- **Disposition**：`PROPOSED_READ_ONLY`。
+- **內容**：AES 候選以 PA-ASES 作為 AMBP 編譯器與方法契約的唯讀輸入；`AMBP/sources.json` 由本 AES repo 的 Main 撰寫，編譯輸出只寫入本 AES repo 的 `AMBP/bundle`（`bundle.json`、`packs/01..04`、`dag.tsv`、`discovery.json`）。`paases_bridge.py` 只讀驗證，不 import `pa_ases` runtime、不改 PA-ASES 原 workspace。
+- **原 Repo 邊界**：不修改 PA-ASES 原 AMBP／contracts／trust-root；不改變 `PRODUCT_HOLD`、J5 pending 或既有 freeze 分母。任何 PA-ASES 原 Repo 變更需 PA-ASES Owner 另案 CR。
+- **依據**：`研究報告 L26-35,131-225`；`lane-3 L571-607`；`藍圖 L139-168,417-463`。
+
+### CR-AES-004 — CEE Pre-Registration（Ready / Proposed）
+
+- **Disposition**：`READY_PROPOSED`。
+- **內容**：`src/aes/cee.py` 提供 `Study` 與 CLI `preregister`、`status`、`seal-holdout`、`open-holdout`、`record-trial`、`evaluate`；`Study(study_dir)` lazy 初始化 `<study>/cee-study.json`（`cee init` 語意）。預登記一次並固定 `registration_digest`、holdout 綁 digest 且僅可開啟一次、trial 不超過 cap、G0→G1→G2 順序、缺 telemetry／cost 不當 0；無真實 matched 實驗資料前 `1+1>2` 維持 `NOT_PROVEN`，repo 內 demo 標 `synthetic`（`藍圖 L401-408`；`lane-3 L670-728`）。
+- **邊界**：本 CR 僅為研究設計與 harness ready；不代表 Owner 核准真 CEE 預算、模型執行或正式效果宣稱。真實驗需另依 Owner 預算與資料集核准。
+- **下一步**：Owner 決定是否啟動預登記與後續實驗；維持 `READY_PROPOSED` 直至有真授權與執行證據。
+
+### CR-AES-005 — CI Candidate Workflow / Lock（AES Repo Candidate-Only）
+
+- **Disposition**：`CANDIDATE_ONLY_IN_AES_REPO`。
+- **內容**：AES repo 的 `.github/workflows/validate.yml` 以 candidate workflow 形式存在（pinned actions、`permissions: contents: read`、`TEST_ENV_ONLY` 標籤；執行 pytest／version／doctor／manifest verify）；hash-pinned lock 若新增亦只可存在於 AES repo 作候選用途。不可設定為 required check，不可取代 PA-ASES qualification／trust-root，不可套用至 PA-ASES 或 CKRS 原 Repo；remote CI 狀態以真實 run 讀回為準，不把 candidate 當正式資格（`藍圖 L357-400`；`lane-3 L625-669`）。
+- **邊界**：不建立 GitHub ruleset／required status checks、不擴權、不寫 status、不發佈。任何正式 CI gate 需另行 Owner CR 並核實 issuer、App、check 名、SHA 與受保護 context。
+- **依據**：`藍圖 L357-400,464-485`；`lane-3 L609-623,746-769`。
+
+## 3. 授權與非宣稱聲明
+
+1. 本 register 僅將 `CR-AES-001` 記為本次 AES staging 工作已接受，依據是 user task；其餘 CR 均維持提案／候選狀態。
+2. **不得虛構簽章**：本文件無 cryptographically signed approval；任何「accepted」文字只限本次 user task 授權的 AES scope，不等同外部 CKRS／PA-ASES Owner 簽核。
+3. **PA-ASES**：`PRODUCT_HOLD`、J5 pending、原版本 `0.1.0`／core `2026.12.07-r1`、trust-root 與 frozen acceptance 分母均不變。
+4. **CKRS**：license `PENDING`；原 v0.6.1 bytes 與 release 狀態不因本 register 改變；`CR-AES-002` 未套用。
+5. **AES**：`0.1.0` 為 candidate / first usable；不宣稱 `PRODUCT_QUALIFIED`、`DELIVERED`、`CLOSED`、正式釋出、`1+1>2` 或 native-plan E2E。
+
+## 4. 來源定位
+
+- 藍圖範圍與限制：`source/AES_PA-ASES × CKRS 全域整合升級藍圖.md L139-168,206-261,357-485,486-567`。
+- 研究報告要求、證據與限制：`AES-PAASES-CKRS-integration-upgrade-research-2026.12.19/run/research-report.md L26-35,47-79,131-225`。
+- Lane-3 契約、phase、CR dispositions：`AES-PAASES-CKRS-integration-upgrade-research-2026.12.19/lanes/lane-3-design.md L35-55,76-277,571-769`。

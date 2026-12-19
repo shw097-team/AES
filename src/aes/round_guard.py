@@ -1,0 +1,308 @@
+"""Single-authority SQLite round, strategy and effect guard for AES.
+
+Local SQLite gives atomic reservation on one host. It is not a security
+boundary: production still needs a trusted receiver, fencing and a trusted
+monotonic clock (see AMBP PACK03/04 and evidence/limitations).
+"""
+
+from __future__ import annotations
+
+import sqlite3
+import time
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from pathlib import Path
+
+
+class GuardError(Exception):
+    def __init__(self, code: str, message: str):
+        super().__init__(f"{code}: {message}")
+        self.code = code
+        self.message = message
+
+
+def _utcnow() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _req_str(value, code: str, name: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise GuardError(code, f"{name} 必須是非空字串")
+    return value.strip()
+
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS missions (
+  mission_id TEXT PRIMARY KEY,
+  binding TEXT NOT NULL,
+  deadline REAL NOT NULL,
+  max_rounds INTEGER NOT NULL,
+  rounds_used INTEGER NOT NULL DEFAULT 0,
+  state TEXT NOT NULL,
+  candidate TEXT,
+  updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS rounds (
+  mission_id TEXT NOT NULL,
+  round_no INTEGER NOT NULL,
+  state TEXT NOT NULL,
+  started_at TEXT NOT NULL,
+  finished_at TEXT,
+  candidate TEXT,
+  outcome TEXT,
+  PRIMARY KEY (mission_id, round_no)
+);
+CREATE TABLE IF NOT EXISTS strategies (
+  mission_id TEXT NOT NULL,
+  root_cause TEXT NOT NULL,
+  strategy TEXT NOT NULL,
+  round_no INTEGER,
+  recorded_at TEXT NOT NULL,
+  PRIMARY KEY (mission_id, root_cause, strategy)
+);
+CREATE TABLE IF NOT EXISTS effects (
+  effect_id TEXT PRIMARY KEY,
+  mission_id TEXT NOT NULL,
+  attempt_id TEXT,
+  state TEXT NOT NULL,
+  retry_count INTEGER NOT NULL DEFAULT 0,
+  evidence TEXT,
+  reason TEXT,
+  updated_at TEXT NOT NULL
+);
+"""
+
+
+class RoundGuard:
+    def __init__(self, state_path: str | Path):
+        self.state_path = Path(state_path)
+        self.state_path.parent.mkdir(parents=True, exist_ok=True)
+        con = sqlite3.connect(str(self.state_path), timeout=10.0, isolation_level=None)
+        try:
+            con.execute("PRAGMA busy_timeout=10000")
+            con.executescript(SCHEMA)
+        finally:
+            con.close()
+
+    @contextmanager
+    def _tx(self):
+        con = sqlite3.connect(str(self.state_path), timeout=10.0, isolation_level=None)
+        con.row_factory = sqlite3.Row
+        try:
+            con.execute("PRAGMA busy_timeout=10000")
+            con.execute("BEGIN IMMEDIATE")
+            yield con
+            con.execute("COMMIT")
+        except BaseException:
+            try:
+                con.execute("ROLLBACK")
+            except sqlite3.Error:
+                pass
+            raise
+        finally:
+            con.close()
+
+    def _mission(self, con, mission_id: str, binding: str | None = None):
+        row = con.execute("SELECT * FROM missions WHERE mission_id=?", (mission_id,)).fetchone()
+        if row is None:
+            raise GuardError("MISSION_NOT_FOUND", f"找不到 mission {mission_id}")
+        if binding is not None and row["binding"] != binding:
+            raise GuardError("MISSION_BINDING_CHANGED", "binding 不符")
+        return row
+
+    # ---- mission lifecycle -------------------------------------------------
+    def init(self, mission_id: str, binding: str, deadline: float, max_rounds: int = 3) -> dict:
+        mission_id = _req_str(mission_id, "INVALID_SCOPE", "mission_id")
+        binding = _req_str(binding, "INVALID_SCOPE", "binding")
+        if not isinstance(deadline, (int, float)) or deadline <= time.time():
+            raise GuardError("INVALID_SCOPE", "deadline 必須是未來 epoch 秒")
+        if not isinstance(max_rounds, int) or not (1 <= max_rounds <= 3):
+            raise GuardError("INVALID_MAX_ROUNDS", "max_rounds 必須在 1..3")
+        now = _utcnow()
+        with self._tx() as con:
+            row = con.execute("SELECT * FROM missions WHERE mission_id=?", (mission_id,)).fetchone()
+            if row is not None:
+                if (row["binding"] != binding or row["deadline"] != float(deadline)
+                        or row["max_rounds"] != max_rounds):
+                    raise GuardError("MISSION_BINDING_CHANGED", "已存在 mission 的 binding/deadline/max_rounds 不同；不得重置")
+                return self._status(con, mission_id)
+            con.execute(
+                "INSERT INTO missions(mission_id,binding,deadline,max_rounds,rounds_used,state,updated_at) "
+                "VALUES(?,?,?,?,0,'READY',?)",
+                (mission_id, binding, float(deadline), max_rounds, now),
+            )
+            return self._status(con, mission_id)
+
+    def begin(self, mission_id: str, binding: str) -> dict:
+        mission_id = _req_str(mission_id, "INVALID_SCOPE", "mission_id")
+        binding = _req_str(binding, "INVALID_SCOPE", "binding")
+        with self._tx() as con:
+            row = self._mission(con, mission_id, binding)
+            if row["deadline"] <= time.time():
+                raise GuardError("SCOPE_EXPIRED", "mission deadline 已過")
+            if row["state"] in ("ACCEPTED", "BLOCKED_UNKNOWN", "EXHAUSTED", "BLOCKED"):
+                raise GuardError("TERMINAL_STATE", f"mission 狀態為 {row['state']}，terminal 不得再開")
+            if row["state"] == "IN_FLIGHT":
+                raise GuardError("IN_FLIGHT", "mission 已有 IN_FLIGHT round")
+            if row["rounds_used"] >= row["max_rounds"]:
+                raise GuardError("ROUNDS_EXHAUSTED", "已用盡 rounds")
+            n = row["rounds_used"] + 1
+            now = _utcnow()
+            con.execute("UPDATE missions SET rounds_used=?,state='IN_FLIGHT',updated_at=? WHERE mission_id=?",
+                        (n, now, mission_id))
+            con.execute("INSERT INTO rounds(mission_id,round_no,state,started_at) VALUES(?,?,?,?)",
+                        (mission_id, n, "IN_FLIGHT", now))
+            return {"ok": True, "mission_id": mission_id, "round": n, "state": "IN_FLIGHT", "max_rounds": row["max_rounds"]}
+
+    def finish(self, mission_id: str, binding: str, round_no: int, candidate: str, outcome: str) -> dict:
+        mission_id = _req_str(mission_id, "INVALID_SCOPE", "mission_id")
+        binding = _req_str(binding, "INVALID_SCOPE", "binding")
+        candidate = _req_str(candidate, "INVALID_CANDIDATE", "candidate")
+        if outcome not in ("ACCEPTED", "FAILED", "UNKNOWN"):
+            raise GuardError("INVALID_OUTCOME", "outcome 必須是 ACCEPTED/FAILED/UNKNOWN")
+        with self._tx() as con:
+            row = self._mission(con, mission_id, binding)
+            if row["state"] != "IN_FLIGHT" or row["rounds_used"] != round_no:
+                raise GuardError("STALE_ROUND", "round 不是目前 IN_FLIGHT round")
+            r = con.execute("SELECT * FROM rounds WHERE mission_id=? AND round_no=?",
+                            (mission_id, round_no)).fetchone()
+            if r is None or r["state"] != "IN_FLIGHT":
+                raise GuardError("STALE_ROUND", "round 狀態不是 IN_FLIGHT")
+            now = _utcnow()
+            if outcome == "ACCEPTED":
+                new_state = "ACCEPTED"
+            elif outcome == "UNKNOWN":
+                new_state = "BLOCKED_UNKNOWN"
+            else:
+                new_state = "EXHAUSTED" if round_no >= row["max_rounds"] else "READY"
+            con.execute("UPDATE rounds SET state=?,outcome=?,candidate=?,finished_at=? WHERE mission_id=? AND round_no=?",
+                        (outcome, outcome, candidate, now, mission_id, round_no))
+            con.execute("UPDATE missions SET state=?,candidate=?,updated_at=? WHERE mission_id=?",
+                        (new_state, candidate, now, mission_id))
+            return {"ok": True, "mission_id": mission_id, "round": round_no, "outcome": outcome,
+                    "state": new_state, "candidate": candidate}
+
+    def record_strategy(self, mission_id: str, root_cause: str, strategy: str, round_no: int | None = None) -> dict:
+        mission_id = _req_str(mission_id, "INVALID_SCOPE", "mission_id")
+        root_cause = _req_str(root_cause, "INVALID_STRATEGY", "root_cause")
+        strategy = _req_str(strategy, "INVALID_STRATEGY", "strategy")
+        with self._tx() as con:
+            self._mission(con, mission_id)
+            existing = [r["strategy"] for r in con.execute(
+                "SELECT strategy FROM strategies WHERE mission_id=? AND root_cause=? ORDER BY strategy",
+                (mission_id, root_cause)).fetchall()]
+            if strategy not in existing and len(existing) >= 2:
+                raise GuardError("STRATEGY_CAP", f"root_cause {root_cause} 已有兩個策略，第三個拒")
+            con.execute("INSERT OR IGNORE INTO strategies(mission_id,root_cause,strategy,round_no,recorded_at) VALUES(?,?,?,?,?)",
+                        (mission_id, root_cause, strategy, round_no, _utcnow()))
+            return {"ok": True, "mission_id": mission_id, "root_cause": root_cause,
+                    "strategies": sorted(set(existing) | {strategy}), "count": len(set(existing) | {strategy})}
+
+    # ---- effects -----------------------------------------------------------
+    def _effect(self, con, effect_id: str, mission_id: str | None = None):
+        row = con.execute("SELECT * FROM effects WHERE effect_id=?", (effect_id,)).fetchone()
+        if row is None:
+            raise GuardError("EFFECT_NOT_FOUND", "effect 不存在")
+        if mission_id is not None and row["mission_id"] != mission_id:
+            raise GuardError("EFFECT_MISSION_MISMATCH", "effect 屬於另一個 mission")
+        return row
+
+    def effect_begin(self, effect_id: str, mission_id: str, attempt_id: str) -> dict:
+        effect_id = _req_str(effect_id, "INVALID_EFFECT", "effect_id")
+        mission_id = _req_str(mission_id, "INVALID_SCOPE", "mission_id")
+        attempt_id = _req_str(attempt_id, "INVALID_EFFECT", "attempt_id")
+        with self._tx() as con:
+            self._mission(con, mission_id)
+            row = con.execute("SELECT * FROM effects WHERE effect_id=?", (effect_id,)).fetchone()
+            now = _utcnow()
+            if row is None:
+                con.execute("INSERT INTO effects(effect_id,mission_id,attempt_id,state,retry_count,updated_at) "
+                            "VALUES(?,?,?,'IN_FLIGHT',0,?)", (effect_id, mission_id, attempt_id, now))
+                return {"ok": True, "effect_id": effect_id, "attempt_id": attempt_id, "state": "IN_FLIGHT", "retried": False}
+            if row["mission_id"] != mission_id:
+                raise GuardError("EFFECT_MISSION_MISMATCH", "effect_id 已屬於另一個 mission；不得跨 mission 重用")
+            if row["state"] == "APPLIED":
+                return {"ok": True, "effect_id": effect_id, "attempt_id": row["attempt_id"], "state": "APPLIED", "reused": True}
+            if row["state"] == "UNKNOWN":
+                raise GuardError("UNKNOWN_BLOCKS_RECONCILE", "effect 為 UNKNOWN，先 reconcile 不得重送")
+            if row["state"] == "IN_FLIGHT":
+                raise GuardError("EFFECT_IN_FLIGHT", "effect 已 IN_FLIGHT")
+            if row["state"] == "NOT_APPLIED":
+                if row["retry_count"] >= 1:
+                    raise GuardError("RETRY_EXHAUSTED", "NOT_APPLIED 後僅允許一次重試")
+                con.execute("UPDATE effects SET state='IN_FLIGHT',attempt_id=?,retry_count=retry_count+1,updated_at=? WHERE effect_id=?",
+                            (attempt_id, now, effect_id))
+                return {"ok": True, "effect_id": effect_id, "attempt_id": attempt_id, "state": "IN_FLIGHT", "retried": True}
+            raise GuardError("INVALID_STATE", f"未知 effect state {row['state']}")
+
+    def effect_complete(self, effect_id: str, attempt_id: str | None = None,
+                        mission_id: str | None = None) -> dict:
+        effect_id = _req_str(effect_id, "INVALID_EFFECT", "effect_id")
+        if not isinstance(attempt_id, str) or not attempt_id.strip():
+            raise GuardError("ATTEMPT_REQUIRED", "effect complete 需要非空 attempt_id")
+        attempt_id = attempt_id.strip()
+        with self._tx() as con:
+            row = self._effect(con, effect_id, mission_id)
+            if row["attempt_id"] != attempt_id:
+                raise GuardError("STALE_ATTEMPT", "attempt_id 不符")
+            if row["state"] == "APPLIED":
+                return {"ok": True, "effect_id": effect_id, "state": "APPLIED", "reused": True}
+            if row["state"] != "IN_FLIGHT":
+                raise GuardError("INVALID_STATE", f"effect 狀態 {row['state']} 不可 complete")
+            con.execute("UPDATE effects SET state='APPLIED',updated_at=? WHERE effect_id=?", (_utcnow(), effect_id))
+            return {"ok": True, "effect_id": effect_id, "state": "APPLIED", "reused": False}
+
+    def effect_unknown(self, effect_id: str, attempt_id: str, reason: str = "",
+                       mission_id: str | None = None) -> dict:
+        effect_id = _req_str(effect_id, "INVALID_EFFECT", "effect_id")
+        attempt_id = _req_str(attempt_id, "INVALID_EFFECT", "attempt_id")
+        with self._tx() as con:
+            row = self._effect(con, effect_id, mission_id)
+            if row["attempt_id"] != attempt_id:
+                raise GuardError("STALE_ATTEMPT", "attempt_id 不符")
+            if row["state"] != "IN_FLIGHT":
+                raise GuardError("INVALID_STATE", f"effect 狀態 {row['state']} 不可標 UNKNOWN")
+            con.execute("UPDATE effects SET state='UNKNOWN',reason=?,updated_at=? WHERE effect_id=?",
+                        (reason or None, _utcnow(), effect_id))
+            return {"ok": True, "effect_id": effect_id, "state": "UNKNOWN"}
+
+    def effect_reconcile(self, effect_id: str, outcome: str, evidence: str,
+                         mission_id: str | None = None) -> dict:
+        effect_id = _req_str(effect_id, "INVALID_EFFECT", "effect_id")
+        if outcome not in ("APPLIED", "NOT_APPLIED"):
+            raise GuardError("INVALID_OUTCOME", "outcome 必須是 APPLIED/NOT_APPLIED")
+        evidence = _req_str(evidence, "EVIDENCE_REQUIRED", "evidence")
+        with self._tx() as con:
+            row = self._effect(con, effect_id, mission_id)
+            if row["state"] != "UNKNOWN":
+                raise GuardError("NOT_RECONCILABLE", f"effect 狀態 {row['state']} 不是 UNKNOWN")
+            con.execute("UPDATE effects SET state=?,evidence=?,updated_at=? WHERE effect_id=?",
+                        (outcome, evidence, _utcnow(), effect_id))
+            return {"ok": True, "effect_id": effect_id, "state": outcome, "evidence_recorded": True}
+
+    def effect_status(self, effect_id: str, mission_id: str | None = None) -> dict:
+        effect_id = _req_str(effect_id, "INVALID_EFFECT", "effect_id")
+        with self._tx() as con:
+            row = self._effect(con, effect_id, mission_id)
+            return {"ok": True, **dict(row)}
+
+    # ---- status ------------------------------------------------------------
+    def _status(self, con, mission_id: str) -> dict:
+        mission = con.execute("SELECT * FROM missions WHERE mission_id=?", (mission_id,)).fetchone()
+        if mission is None:
+            raise GuardError("MISSION_NOT_FOUND", f"找不到 mission {mission_id}")
+        rounds = [dict(r) for r in con.execute(
+            "SELECT round_no,state,started_at,finished_at,candidate,outcome FROM rounds WHERE mission_id=? ORDER BY round_no",
+            (mission_id,)).fetchall()]
+        strategies = [dict(r) for r in con.execute(
+            "SELECT root_cause,strategy,round_no,recorded_at FROM strategies WHERE mission_id=? ORDER BY root_cause,strategy",
+            (mission_id,)).fetchall()]
+        effects = [dict(r) for r in con.execute(
+            "SELECT effect_id,mission_id,attempt_id,state,retry_count,evidence,reason,updated_at FROM effects WHERE mission_id=? ORDER BY effect_id",
+            (mission_id,)).fetchall()]
+        return {"ok": True, "mission": dict(mission), "rounds": rounds, "strategies": strategies, "effects": effects}
+
+    def status(self, mission_id: str) -> dict:
+        mission_id = _req_str(mission_id, "INVALID_SCOPE", "mission_id")
+        with self._tx() as con:
+            return self._status(con, mission_id)

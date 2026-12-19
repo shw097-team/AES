@@ -223,6 +223,27 @@ def _g0_trial_ok(entry: dict[str, Any]) -> bool:
     )
 
 
+def _trial_provenance_ok(entry: dict[str, Any]) -> bool:
+    """Fail closed unless local telemetry + independent-judge flags are present.
+
+    These are caller-supplied structural declarations, not cryptographic
+    attestations; they prevent a non-synthetic study from merely self-asserting
+    provenance in the absence of the expected fields.
+    """
+    jp = entry.get("judge_provenance")
+    return (
+        entry.get("telemetry_verified") is True
+        and isinstance(entry.get("raw_ref"), str)
+        and bool(entry.get("raw_ref").strip())
+        and isinstance(jp, dict)
+        and isinstance(jp.get("judge_id"), str)
+        and bool(jp.get("judge_id").strip())
+        and jp.get("independent_of_maker") is True
+        and isinstance(jp.get("raw_ref"), str)
+        and bool(jp.get("raw_ref").strip())
+    )
+
+
 def _mean(values: list[float]) -> float:
     return sum(values) / len(values)
 
@@ -446,6 +467,22 @@ class Study:
                     raise CeeError(f"metrics.{field} must be a bool")
                 if field in record and record[field] is not None and not isinstance(record[field], bool):
                     raise CeeError(f"{field} must be a bool")
+            if "telemetry_verified" in record and not isinstance(record["telemetry_verified"], bool):
+                raise CeeError("telemetry_verified must be a bool")
+            if "raw_ref" in record and (
+                    not isinstance(record["raw_ref"], str) or not record["raw_ref"].strip()):
+                raise CeeError("raw_ref must be a non-empty string")
+            if "judge_provenance" in record:
+                jp = record["judge_provenance"]
+                if not isinstance(jp, dict):
+                    raise CeeError("judge_provenance must be a dict")
+                for field in ("judge_id", "raw_ref"):
+                    if field in jp and (
+                            not isinstance(jp[field], str) or not jp[field].strip()):
+                        raise CeeError(f"judge_provenance.{field} must be a non-empty string")
+                if ("independent_of_maker" in jp
+                        and not isinstance(jp["independent_of_maker"], bool)):
+                    raise CeeError("judge_provenance.independent_of_maker must be a bool")
 
             for existing in trials:
                 if str(existing.get("pair_id", "")).strip() == pair_id and existing.get("arm") == arm:
@@ -523,6 +560,8 @@ class Study:
                 "g0": False,
                 "g1": False,
                 "g2": False,
+                "evidence_provenance_verified": False,
+                "provenance_gate_passed": False,
                 "synergy": False,
                 "g2_reason": "NOT_EVALUATED",
                 "claim_scope": "NOT_PROVEN",
@@ -578,10 +617,16 @@ class Study:
         delta_ci_high = delta_boot[high_index]
 
         arms_seen = {trial["arm"] for trial in trials}
+        synthetic_demo = prereg.get("synthetic_demo") is True
+        evidence_provenance_verified = (
+            not synthetic_demo and all(_trial_provenance_ok(trial) for trial in trials)
+        )
+        provenance_gate_ok = synthetic_demo or evidence_provenance_verified
         g0 = (
             n_complete > 0
             and _REQUIRED_ARM_SET.issubset(arms_seen)
             and all(_g0_trial_ok(trial) for trial in trials)
+            and provenance_gate_ok
         )
         g1 = (
             g0
@@ -630,8 +675,12 @@ class Study:
             g2_reason = "COST_FAIL"
 
         if not g0:
-            verdict = "FAIL_G0"
-            reason = "G0_FAILED"
+            if not provenance_gate_ok:
+                verdict = "EVIDENCE_UNVERIFIED"
+                reason = "TELEMETRY_OR_JUDGE_PROVENANCE_REQUIRED"
+            else:
+                verdict = "FAIL_G0"
+                reason = "G0_FAILED"
         elif n_complete < 3:
             verdict = "INCONCLUSIVE"
             reason = "INSUFFICIENT_COMPLETE_PAIRS"
@@ -650,7 +699,6 @@ class Study:
             reason = "PASS"
 
         is_pass = verdict == "PASS"
-        synthetic_demo = prereg.get("synthetic_demo") is True
         if is_pass and not synthetic_demo:
             claim_scope = "1+1>2"
             notes = ['claim_scope: "1+1>2"']
@@ -676,7 +724,10 @@ class Study:
             "g0": g0,
             "g1": g1,
             "g2": g2,
-            "synergy": bool(g1 and interaction_ci_low > 0),
+            "evidence_provenance_verified": bool(evidence_provenance_verified),
+            "provenance_gate_passed": bool(provenance_gate_ok),
+            "synergy": bool(g1 and interaction_ci_low > 0 and not synthetic_demo
+                            and evidence_provenance_verified),
             "interaction_mean": interaction_mean,
             "interaction_ci_low": interaction_ci_low,
             "interaction_ci_high": interaction_ci_high,

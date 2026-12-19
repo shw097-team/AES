@@ -111,3 +111,14 @@ T01
 - [x] T16 CEE 硬化（digest/holdout/lock/normalization/synthetic claim_scope）。
 - [x] T17 manifest/bundle/CKRS bridge 硬化。
 - [x] T18 真跑 pytest + E2E + fresh review + manifest rebuild + secret scan + commit/push/readback + clean clone 驗證；更新 acceptance 與 LOOP 報告。
+
+## v0.3.0 升級任務（2026.12.20-r3；工程 LOOP ≤5，產品 L3 ≤3）
+
+- [ ] T19 P-1：PA main `8a9493e`→`AES-PA-ASES`；CKRS `2ec7090`/v0.5.0→`AES-CKRS`；tree/plugin tree 匹配、無 origin、manifest/tag。
+- [ ] T20 `AMBP/sources.json` r3 補 Owner 決策 REQ-017..024/AC-27..35/DAG，並以 PA-ASES compile 重建 bundle、自檢 digest。
+- [ ] T21 profile／version `0.3.0`／AMBP `2026.12.20-r3` 改綁 `ckrs@0.5.0`、legacy 0.6.1 隔離。
+- [ ] T22 新增 `ckrs_v050_bridge.py` 與 CLI `bind-ckrs-v050`；doctor `--ckrs-root` live check；負測 legacy/tamper。
+- [ ] T23 RoundGuard goal_key 防 alias 重置；ACCEPTED acceptance_digest/evidence_ref gate。
+- [ ] T24 Activation `--ckrs-full` 真消費 v0.5 binding；M1 single_lane_reason。
+- [ ] T25 CEE 非 synthetic provenance gate；缺 telemetry/judge → EVIDENCE_UNVERIFIED/NOT_PROVEN。
+- [ ] T26 全套 pytest、v0.5 真 run E2E、fresh review、secret scan、delivery verify、push/readback/clean clone；reports/evidence/README/acceptance 對齊。

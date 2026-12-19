@@ -1,16 +1,16 @@
 # AES Capability Specification — `build-aes`
 
-本規格定義 AES `v0.2.0`（`AMBP_REVISION="2026.12.19-r2"`）主用版本（`MAIN_PRIMARY`；Owner 2026-12-19 由候選升格並併入 main；v0.1.0 為歷史 first usable candidate）之規範性契約。`MUST`／`SHALL` 表示必要條件；缺證據、缺 receipt、tamper、skip 或未量測 telemetry 一律不得視為 PASS。本 change 不改變 PA-ASES `PRODUCT_HOLD`／J5 pending、CKRS license `PENDING`，也不宣告正式釋出或 `1+1>2`。
+本規格定義 **AES `v0.3.0`（`AMBP_REVISION="2026.12.20-r3"`）全域整合升級候選**之規範性契約。REQ-AES-001..016 保留為 v0.1.0／v0.2.0 歷史基礎；凡與現況衝突（尤其 CKRS 0.6.1 binding、版本字串、全棧 LOOP 計數），以文末 **v0.3.0 Baseline and Evidence Integrity Delta（REQ-017..024）**及 Owner 2026-12-20 授權為準。`MUST`／`SHALL` 表示必要條件；缺證據、缺 receipt、tamper、skip 或未量測 telemetry 一律不得視為 PASS。不改變 PA-ASES `PRODUCT_HOLD`／J5 pending、CKRS/AES license `PENDING`，不宣告正式釋出或 `1+1>2`。
 
 ## ADDED Requirements
 
 ### Requirement: REQ-AES-001 — Profile、主權邊界與契約
 
-AES SHALL 僅由 3 個既有 plugin（`pa-ases-blueprint-compiler` `0.3.4`、`pa-ases-fde-stack` `0.1.0`、`ckrs` `0.6.1`）＋1 個薄 `aes-joint` 資料 profile（`core/profiles/aes-joint.json`，kind `AES_JOINT_PROFILE`）＋`src/aes`／`python -m aes` 薄編排 CLI 組成；MUST NOT 新增第 4 個 plugin、runtime、daemon、scheduler 或第二 canonical writer。Main MUST 是唯一 canonical writer；CKRS `runtime_dependency_on_pa_ases=false` MUST 不被破壞；`__init__.py` MUST 定義 `VERSION="0.2.0"` 與 `AMBP_REVISION="2026.12.19-r2"`。Profile MUST 包含 `max_delivery_rounds=3`、`early_stop_on_acceptance=true`、`reset_rounds_on_resume=false`、`max_same_root_cause_strategies=2`、lanes `shared_max_active_children=3`／`ckrs_full_min_readonly_lanes=2`／`ckrs_full_max_readonly_lanes=4`、disjoint write scope 與 worktree isolation 要求、`python_threads_never_count_as_lanes=true`、M2–M4 需要 GoalCard 等 activation 規則、portable ExecPlan fallback、M0–M4、`budget.tokens="NOT_MEASURED_UNLESS_HOST_RECEIPT"`、`unknown_effect_policy="BLOCK_RECONCILE"` 與 `claim_status` 保留 `NOT_PROVEN`／`NOT_AUTHORIZED`。`core/contracts/aes-orchestration.schema.json` MUST 定義 `GoalCard`、`ExecPlan`、`LaneMatrix`、`HostCapabilityReceipt`、`ActivationReceipt`、`DelegationReceipt`、`CKRSBindingReceipt`、`OrchestrationState`、`CEEStudy` 九種契約。
+AES SHALL 僅由 3 個既有 plugin（`pa-ases-blueprint-compiler` `0.3.4`、`pa-ases-fde-stack` `0.1.0`、**`ckrs` `0.5.0`**）＋1 個薄 `aes-joint` 資料 profile（`core/profiles/aes-joint.json`，kind `AES_JOINT_PROFILE`）＋`src/aes`／`python -m aes` 薄編排 CLI 組成；MUST NOT 新增第 4 個 plugin、runtime、daemon、scheduler 或第二 canonical writer。Main MUST 是唯一 canonical writer；CKRS `runtime_dependency_on_pa_ases=false` MUST 不被破壞；`__init__.py` MUST 定義 `VERSION="0.3.0"` 與 `AMBP_REVISION="2026.12.20-r3"`。Profile MUST 包含 `max_delivery_rounds=3`、`early_stop_on_acceptance=true`、`reset_rounds_on_resume=false`、`max_same_root_cause_strategies=2`、lanes `shared_max_active_children=3`／`ckrs_full_min_readonly_lanes=2`／`ckrs_full_max_readonly_lanes=4`、disjoint write scope 與 worktree isolation 要求、`python_threads_never_count_as_lanes=true`、M2–M4 需要 GoalCard 等 activation 規則、portable ExecPlan fallback、M0–M4、`budget.tokens="NOT_MEASURED_UNLESS_HOST_RECEIPT"`、`unknown_effect_policy="BLOCK_RECONCILE"` 與 `claim_status` 保留 `NOT_PROVEN`／`NOT_AUTHORIZED`。`core/contracts/aes-orchestration.schema.json` MUST 定義 `GoalCard`、`ExecPlan`、`LaneMatrix`、`HostCapabilityReceipt`、`ActivationReceipt`、`DelegationReceipt`、`CKRSBindingReceipt`、`CKRSV050BindingReceipt`、`OrchestrationState`、`CEEStudy` 十種契約。
 
 #### Scenario: Profile 值與模式可讀回
 - **WHEN** 執行 `python -m aes profile show` 或 `version`
-- **THEN** 回傳 `aes-joint` profile，三輪／early stop／resume 不重置／策略上限 2／lanes 3/2/4／M0–M4／`BLOCK_RECONCILE`／`NOT_MEASURED_UNLESS_HOST_RECEIPT` 與上述值一致；`version` 回 `0.2.0` 與 `2026.12.19-r2`
+- **THEN** 回傳 `aes-joint` profile，三輪／early stop／resume 不重置／策略上限 2／lanes 3/2/4／M0–M4／`BLOCK_RECONCILE`／`NOT_MEASURED_UNLESS_HOST_RECEIPT` 與上述值一致；`version` 回 `0.3.0` 與 `2026.12.20-r3`
 
 #### Scenario: 未知或無效 profile 被拒
 - **WHEN** profile missing、kind/name 不符或核心值（三輪、lanes、M0–M4）不合法
@@ -40,9 +40,9 @@ AES SHALL 以 `plan validate --plan FILE [--goal-card FILE] [--lenient]` 驗證 
 - **WHEN** ExecPlan 含循環依賴、未知 dependency、重複 task id、缺 lane／scope，或兩條無依賴關係的跨 lane task 宣告重疊 write_scope
 - **THEN** 命令以對應錯誤碼非零拒絕，不回傳可執行結果
 
-### Requirement: REQ-AES-004 — Single Goal／Plan 與 CKRS Parent-Child Binding
+### Requirement: REQ-AES-004 — Historical v0.2 CKRS 0.6.1 Binding（SUPERSEDED by REQ-AES-019/021）
 
-AES SHALL 以 GoalCard 綁定 mission objective、verification、stop conditions 與 scope；一 mission MUST 同時只有一個 active GoalCard 與 active ExecPlan revision，第二個 active plan、過期 parent digest 或未經 append-only／CAS 的變更 MUST 拒絕。AES SHALL 提供 `bind-ckrs --run-dir DIR --mission-id ID --goal-digest SHA --plan-digest SHA [--out]`，唯讀讀取 CKRS run artifacts（`brief.json`、`goal-card.json`、`execplan.json`、`research-gate.json`、`host-activation.json`，`COMPLETED` 時另需 `host-completion.json`），驗證 gate 為 `ACTIVE`／`COMPLETED`、`run_binding.files` 全部 SHA-256、activation／completion receipt hash，並輸出 `AES_CKRS_BINDING_RECEIPT`。Receipt MUST 寫入 caller 宣告之 parent `goal_digest`／`plan_digest` 與 child hashes、`host_authenticity_verified=false`、`acceptance_scope="LOCAL_TEST_ENV_ONLY_STRUCTURAL"`（結構分類 `STRUCTURAL_ONLY_LOCAL_TEST`），且 MUST NOT 宣稱語意對齊、host authenticity 或正式 gate。Digest 非 64 hex、缺 gate、tamper 任一 run_binding 檔案／receipt hash、或 COMPLETED 缺 completion MUST 以 `CKRS_BINDING_INVALID` 拒絕；bridge MUST NOT import CKRS、連網或修改 CKRS workspace。
+歷史條文：此處原 v0.2.0 `bind-ckrs`／`AES_CKRS_BINDING_RECEIPT` 對 CKRS 0.6.1 gate 的規範已由 REQ-AES-019／REQ-AES-021（v0.5.0 OutcomeContract/JIT bridge、legacy binding 拒絕）取代。現行 activation MUST 不接受 `AES_CKRS_BINDING_RECEIPT`；舊 bridge 僅可對已保存 0.6.1 歷史 run 做遷移稽核，不得作升級基線。以下舊 scenario 僅保留歷史可追溯性：
 
 #### Scenario: ACTIVE／COMPLETED Gate 綁定成功
 - **WHEN** 對含有合法 gate、相符 run_binding file hashes 與 activation（COMPLETED 另有 completion）receipt 的 run-dir 執行 `bind-ckrs`
@@ -194,6 +194,59 @@ All effect APIs and CLI subcommands (`begin/complete/unknown/reconcile/status`) 
 - **WHEN** profile fields are altered, scopes use traversal/absolute aliases, probe names only contain substrings, lanes share a worktree, manifest/bundle/bridge inputs are tampered or unsafe, or CLI arguments are missing/unknown
 - **THEN** each path fails closed with the documented error code/exit status and existing legitimate flows remain green
 
-#### Scenario: Version and honesty boundary
+#### Scenario: Version and honesty boundary (historical v0.2.0; current version in v0.3.0 delta below)
 - **WHEN** `aes version` / `doctor` run or delivery is claimed
-- **THEN** version is `0.2.0` with AMBP `2026.12.19-r2`; `1+1>2`/quality superiority remain `NOT_PROVEN`, native Plan E2E `LIMITED`, `host_authenticity_verified=false`, formal release `NOT_AUTHORIZED`, PA-ASES `PRODUCT_HOLD`/J5 pending, CKRS and AES licenses unchanged
+- **THEN** the frozen v0.2.0 historical boundary remains `NOT_PROVEN`/`LIMITED`/`NOT_AUTHORIZED`; v0.3.0 live version is `0.3.0` with AMBP `2026.12.20-r3` and CKRS `0.5.0`
+
+## v0.3.0 Baseline and Evidence Integrity Delta
+
+Requirements in this delta: `REQ-AES-017`, `REQ-AES-018`, `REQ-AES-019`,
+`REQ-AES-020`, `REQ-AES-021`, `REQ-AES-022`, `REQ-AES-023`, `REQ-AES-024`.
+
+### Requirement: REQ-AES-017
+The system SHALL pin CKRS to version `0.5.0` and plugin tree `6fbabda…`, and SHALL reject 0.6.1/0.6.2 as deprecated counterexample bindings.
+
+### Requirement: REQ-AES-018
+The P-1 import SHALL be a curated private clone/export of PA-ASES `main@8a9493e` and CKRS `main@2ec7090`, with matching trees, baseline tags, SHA-256 inventories, no origin remote, no cache/gitfile/secret, and unchanged plugin ids/versions/tags.
+
+### Requirement: REQ-AES-019
+The CKRS v0.5 bridge SHALL verify brief↔JIT, required JIT nodes and triggered O6, query summary, report audit, manifest members and canonical report by SHA-256, emit `AES_CKRS_V050_BINDING_RECEIPT`, and reject legacy 0.6.x artifacts.
+
+### Requirement: REQ-AES-020
+RoundGuard SHALL require an explicit stable 64-hex `goal_key`; a new mission/binding alias reusing the key SHALL fail `GOAL_KEY_CONFLICT`. ACCEPTED SHALL require a 64-hex `acceptance_digest` and non-empty `evidence_ref`.
+
+### Requirement: REQ-AES-021
+Activation `--ckrs-full` SHALL require a valid v0.5 binding in M2–M4; M1 SHALL require `single_lane_reason`; doctor live check SHALL compare CKRS name, version, plugin tree and runtime dependency.
+
+### Requirement: REQ-AES-022
+Non-synthetic CEE trials SHALL carry `telemetry_verified=true`, non-empty `raw_ref`, and `judge_provenance` with judge id, independent flag and raw ref; missing/invalid provenance SHALL yield EVIDENCE_UNVERIFIED/NOT_PROVEN.
+
+### Requirement: REQ-AES-023
+AMBP r3 SHALL be compiled from `AMBP/sources.json` by the PA-ASES Blueprint Compiler into the four PACKs, dag, discovery and verified bundle; engineering LOOP iterations SHALL be ≤5 while product L3 delivery rounds remain ≤3.
+
+### Requirement: REQ-AES-024
+Delivery evidence SHALL include full pytest, E2E, fresh review, secret scan, manifest, build/install or rollback and GitHub readback/clean clone; PA HOLD, licenses, LIMITED and NOT_PROVEN boundaries SHALL remain unchanged.
+
+#### Scenario: CKRS v0.5.0 baseline only
+- **WHEN** AES loads profile, validates activation, or checks CKRS binding
+- **THEN** only `ckrs@0.5.0` with plugin tree `6fbabda…` is accepted; 0.6.1/0.6.2 and legacy `AES_CKRS_BINDING_RECEIPT` are rejected as deprecated counterexamples
+
+#### Scenario: CKRS v0.5 research run binding
+- **WHEN** `aes bind-ckrs-v050` reads a run directory
+- **THEN** brief↔JIT, JIT required nodes/triggered O6, query-summary, report-audit, manifest members and canonical report hashes must all match; any legacy v0.6 artifact or tamper fails closed, and receipt remains `LOCAL_TEST_ENV_ONLY_STRUCTURAL` with `host_authenticity_verified=false`
+
+#### Scenario: Goal and acceptance cannot be reset or self-asserted
+- **WHEN** a new mission_id reuses a goal_key, or an ACCEPTED finish lacks a 64-hex acceptance digest or evidence reference
+- **THEN** `GOAL_KEY_CONFLICT` or `ACCEPTANCE_EVIDENCE_REQUIRED` is returned and no round is accepted
+
+#### Scenario: CKRS full and single-lane activation
+- **WHEN** M2–M4 requests `--ckrs-full` without a v0.5 binding, or M1 omits `single_lane_reason`
+- **THEN** activation fails with `CKRS_BINDING_REQUIRED` / `SINGLE_LANE_JUSTIFIED_REQUIRED`
+
+#### Scenario: CEE provenance
+- **WHEN** a non-synthetic study lacks telemetry verification, raw reference, or independent judge provenance
+- **THEN** evaluation returns `EVIDENCE_UNVERIFIED` / `NOT_PROVEN` and never `1+1>2`; synthetic trials remain `NOT_PROVEN`
+
+#### Scenario: Version and live CKRS check
+- **WHEN** AES v0.3.0 runs
+- **THEN** version is `0.3.0`, AMBP `2026.12.20-r3`; `doctor --ckrs-root` reports `VERIFIED_READBACK` only when live CKRS name/version/tree match, otherwise `ok=false`

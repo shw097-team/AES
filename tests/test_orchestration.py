@@ -30,7 +30,8 @@ def plan(tasks):
 
 def lane(n, scope, role="researcher", **kw):
     d = {"lane_id": f"l{n}", "role": role, "write_scope": [scope], "read_only": True,
-         "canonical_writer": False, "worktree": f"../wt-{n}", "base_commit": "a" * 40}
+         "canonical_writer": False, "worktree": f"../wt-{n}", "base_commit": "a" * 40,
+         "single_lane_reason": "single disjoint slice"}
     d.update(kw)
     return d
 
@@ -46,10 +47,28 @@ def host_ok_tools():
 
 def kcrs_receipt(gc, plan_doc, mission="AES"):
     return {
-        "kind": "AES_CKRS_BINDING_RECEIPT", "ok": True, "mission_id": mission,
+        "kind": "AES_CKRS_V050_BINDING_RECEIPT", "ok": True, "mission_id": mission,
+        "contract_family": "ckrs-v0.5.0",
+        "plugin_binding": {
+            "id": "ckrs", "version": "0.5.0",
+            "plugin_tree_sha256": "6fbabda2abf9252a32d7660966f5b33d1d688dfbab92f238068c3cab8e7ce82f",
+        },
         "parent": {"goal_digest": validate_goal_card(gc)["canonical_digest"],
                    "plan_digest": canonical_digest(plan_doc)},
-        "checks": {"run_binding_verified": True}, "child_ckrs_run": {},
+        "checks": {
+            "brief_jit_bound": True, "jit_complete": True,
+            "query_summary_computed": True, "report_audit_ok": True,
+            "report_hash_bound": True, "manifest_verified": True,
+            "triggered_challenge_complete": True,
+            "run_binding_verified": True,
+        },
+        "child_ckrs_run": {
+            "brief_sha256": "1" * 64, "jit_state_sha256": "2" * 64,
+            "report_audit_sha256": "3" * 64, "query_summary_sha256": "4" * 64,
+            "delivery_manifest_sha256": "5" * 64,
+            "canonical_report_sha256": "6" * 64,
+            "files_manifest_verified": 6, "jit_status": "COMPLETE",
+        },
         "host_authenticity_verified": False, "acceptance_scope": "LOCAL_TEST_ENV_ONLY_STRUCTURAL",
     }
 
@@ -93,8 +112,9 @@ def test_probe_host_token_boundary_no_substring_false_positive():
 
 def test_profile_loads_and_contract_values():
     p = load_profile(ROOT)
-    assert p["profile"] == "aes-joint" and p["product_version"] == "0.2.0"
-    assert p["ambp_revision"] == "2026.12.19-r2"
+    assert p["profile"] == "aes-joint" and p["product_version"] == "0.3.0"
+    assert p["ambp_revision"] == "2026.12.20-r3"
+    assert p["plugin_bindings"]["ckrs"] == "0.5.0"
     assert p["max_delivery_rounds"] == 3
     assert p["lanes"]["shared_max_active_children"] == 3
     assert p["lanes"]["ckrs_full_min_readonly_lanes"] == 2
@@ -331,10 +351,14 @@ def test_activation_rejects_bad_host_receipt_draft_plan_and_bare_binding():
     with pytest.raises(AESError) as e:
         validate_activation(prof, "M2", goal_card=gc, plan=plan_doc, host_receipt=host_ok,
                             lanes=lanes, ckrs_binding={"kind": "AES_CKRS_BINDING_RECEIPT"})
-    assert e.value.code == "CKRS_BINDING_INVALID"
+    assert e.value.code == "DEPRECATED_CKRS_BINDING"
+    with pytest.raises(AESError) as e:
+        validate_activation(prof, "M2", goal_card=gc, plan=plan_doc, host_receipt=host_ok,
+                            lanes=lanes, ckrs_full=True)
+    assert e.value.code == "CKRS_BINDING_REQUIRED"
     cb = kcrs_receipt(gc, plan_doc)
     ok = validate_activation(prof, "M2", goal_card=gc, plan=plan_doc, host_receipt=host_ok,
-                             lanes=lanes, ckrs_binding=cb)
+                             lanes=lanes, ckrs_binding=cb, ckrs_full=True)
     assert ok["ckrs_binding_digest"] == canonical_digest(cb)
     tampered = kcrs_receipt(gc, plan_doc)
     tampered["parent"]["plan_digest"] = "b" * 64
@@ -342,3 +366,20 @@ def test_activation_rejects_bad_host_receipt_draft_plan_and_bare_binding():
         validate_activation(prof, "M2", goal_card=gc, plan=plan_doc, host_receipt=host_ok,
                             lanes=lanes, ckrs_binding=tampered)
     assert e.value.code == "CKRS_BINDING_INVALID"
+
+
+def test_activation_single_lane_reason_and_m1_shape():
+    prof = load_profile(ROOT)
+    plan_doc = plan([task("t1", "lane-1", ["src/a"])])
+    lane_ok = lane(1, "lane/a")
+    no_reason = dict(lane_ok)
+    no_reason.pop("single_lane_reason")
+    with pytest.raises(AESError) as e:
+        validate_activation(prof, "M1", plan=plan_doc, lanes=[no_reason])
+    assert e.value.code == "SINGLE_LANE_JUSTIFIED_REQUIRED"
+    with pytest.raises(AESError) as e:
+        validate_activation(prof, "M1", plan=plan_doc, lanes=[1])
+    assert e.value.code == "LANES_INVALID"
+    with pytest.raises(AESError) as e:
+        validate_activation(prof, "M1", plan=plan_doc, lanes=[lane_ok], ckrs_full=True)
+    assert e.value.code == "CKRS_FULL_MODE_INVALID"

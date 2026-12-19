@@ -1,6 +1,6 @@
-# AES v0.2.0 Goal（v0.1.0 → v0.2.0 主用版本 MAIN_PRIMARY；AMBP 2026.12.19-r2）
+# AES v0.3.0 Goal（AMBP 2026.12.20-r3；v0.2.0 歷史保留）
 
-> 版本註記：本文 §1–§8 為 v0.1.0 原始 GOAL（歷史；其中 `最多 5 iterations` 屬 v0.1.0）；現行 v0.2.0 升級契約與 `≤3 iterations` 全棧 LOOP 以 §9 與 `OWNER-AUTHORIZATION-2026-12-19-r2.md` 為準。
+> 版本註記：本文 §1–§8 為 v0.1.0 歷史、§9–§10 為 v0.2.0 歷史；**現行 v0.3.0 以 §11 為準**。工程全棧 LOOP 上限為 **5**（Owner 2026-12-20），AES runtime L3 delivery rounds 上限仍為 **3**，兩者分層計數。
 
 
 | 欄位 | 內容 |
@@ -79,3 +79,17 @@ AES（Agentic Engineering Stack）是既有 PA-ASES 與 CKRS 的組合／路由�
 - **Owner 授權**（`OWNER-AUTHORIZATION-2026-12-19-main-promotion.md`）：把本 session 執行內容上推 AES repo；將 **AES 本體 v0.2.0 由候選升格為主用（`MAIN_PRIMARY`）並併入 `main`**；進行工程衛生整理與完整結案／移交。
 - **升格涵蓋**：AES repo 原始碼、測試、AMBP `2026.12.19-r2` bundle、docs、evidence、manifest 均在 `main`；本地指定資料夾 `C:\Projects\Agent_Workspace\AES_Workspace\AES` 與 main/origin/main 同步；候選狀態字樣已更新為主用；歷史 v0.1.0 段落保留並標明歷史。
 - **仍維持不變**：`1+1>2`、品質/成本優勢 `NOT_PROVEN`；native Plan E2E `LIMITED`；`host_authenticity_verified=false`；本地證據 `TEST_ENV_ONLY`；formal release `NOT_AUTHORIZED`；AES LICENSE `PENDING`；PA-ASES `PRODUCT_HOLD`/J5 pending、CKRS v0.6.1 release/license `PENDING`；PA-ASES_Workspace/CKRS_Workspace 唯讀未改。主用升格不等於正式 OSS release、J5 或外部 HOLD 解除。
+
+## 11. v0.3.0 全域整合升級（Owner 2026-12-20；AMBP 2026.12.20-r3）
+
+> 本節優先於 §9–§10 中任何 CKRS 0.6.1 的當期假設；§1–§10 保留為歷史。Owner 最新決策：**CKRS v0.5.0 是唯一整合基線；v0.6.1／v0.6.2 只作失敗版本反例**（`OWNER-AUTHORIZATION-2026-12-20-v03.md`）。
+
+- **Mission**：完成 AES × PA-ASES × CKRS 全域整合升級，產出可安裝／可測試／可推送的新版 AES `0.3.0`；不修改或重作上游產品。
+- **P-1 凍結／複製**：`AES_Workspace/AES-PA-ASES` 為 PA-ASES `main@8a9493e`（tree `54b886d…`）獨立本機 clone；`AES_Workspace/AES-CKRS` 為 CKRS rollback `main@2ec7090`（tree `b48c570…`、plugin tree `6fbabda…`、v0.5.0）獨立本機 clone；均無 origin remote、保留 baseline tag 與 SHA-256 inventory。`AES-PA-ASES`／`AES-CKRS` 是目錄別名，不改 plugin identity，不公開散布上游副本。
+- **版本重接**：AES profile、doctor、bridge 由已廢棄 CKRS 0.6.1 改為 `ckrs@0.5.0`；新增 v0.5 OutcomeContract/JIT/report-audit/query-summary/delivery-manifest hash-bound read-only bridge；舊 `bind-ckrs` 只作 legacy 歷史遷移，不再被 v0.3 activation 接受。
+- **狀態強化**：`goal_key` 阻止換 `mission_id` 重置三輪；`finish(ACCEPTED)` 必須有 64-hex `acceptance_digest` 與非空 `evidence_ref`；`--ckrs-full` 必須有 v0.5 binding；M1 必須 `single_lane_reason`；`doctor --ckrs-root` 做 live version/tree 讀回比對。
+- **CEE 誠實化**：非 synthetic trial 要有 `telemetry_verified=true`、`raw_ref`、`judge_provenance`（獨立 judge）；缺失回 `EVIDENCE_UNVERIFIED`、`claim_scope=NOT_PROVEN`；synthetic demo 仍只證 harness。
+- **AMBP**：以 PA-ASES Blueprint Compiler 從 `AMBP/sources.json` r3 重編四 PACK／dag／discovery／bundle；本 Goal、Master Blueprint、OpenSpec、acceptance cases、CR register 同步追加 v0.3 delta。
+- **工具鏈**：`ckrs:research`／`knowledge-search`／`technical-investigation`、`blueprint-compile`、`fde-execute`／`fde-assure`／`fde-deliver`，以及原生 Goal、多子代理、worktree／檔案／命令；本機無 native Plan → portable ExecPlan `LIMITED`。
+- **Loop**：工程全棧 LOOP ≤5 iterations；AES runtime L3 delivery ≤3 rounds、early stop、UNKNOWN 先 reconcile、五次未通過即停並保留 partial。
+- **不可宣稱**：`1+1>2`、品質／成本勝出、Native Plan E2E、host authenticity、正式 J5/PRODUCT_QUALIFIED、AES/CKRS 正式 OSS release；全部維持 `NOT_PROVEN`／`LIMITED`／`PENDING`／`NOT_AUTHORIZED`。

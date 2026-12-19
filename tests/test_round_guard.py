@@ -10,6 +10,12 @@ def future(seconds=600):
     return time.time() + seconds
 
 
+ACCEPTANCE_DIGEST = "e" * 64
+EVIDENCE_REF = "evidence://test/acceptance-receipt.json"
+GOAL1 = "1" * 64
+GOAL2 = "2" * 64
+
+
 def act_receipt(mission, plan="a" * 64, mode="M1", goal=None, lanes=None, host=None,
                 ckrs=None, aid=None):
     if mode in ("M2", "M3", "M4"):
@@ -37,38 +43,39 @@ def activate(g, mission, digest="a" * 64, mode="M1", aid=None):
 
 
 def init_ready(g, mission="m1", binding="b", **kw):
-    g.init(mission, binding, future(), **kw)
+    gk = kw.pop("goal_key", GOAL1 if mission == "m1" else GOAL2)
+    g.init(mission, binding, future(), goal_key=gk, **kw)
     activate(g, mission)
     return g
 
 
 def test_init_idempotent_and_binding_change_rejected(tmp_path):
     g = RoundGuard(tmp_path / "state.db")
-    m = g.init("m1", "bind-A", future())
+    m = g.init("m1", "bind-A", future(), goal_key=GOAL1)
     assert m["mission"]["state"] == "READY"
-    again = g.init("m1", "bind-A", m["mission"]["deadline"])
+    again = g.init("m1", "bind-A", m["mission"]["deadline"], goal_key=GOAL1)
     assert again["mission"]["rounds_used"] == 0
     with pytest.raises(GuardError) as e:
-        g.init("m1", "bind-B", future())
+        g.init("m1", "bind-B", future(), goal_key=GOAL1)
     assert e.value.code == "MISSION_BINDING_CHANGED"
 
 
 def test_invalid_scope_and_max_rounds(tmp_path):
     g = RoundGuard(tmp_path / "state.db")
     with pytest.raises(GuardError) as e:
-        g.init("", "b", future())
+        g.init("", "b", future(), goal_key=GOAL1)
     assert e.value.code == "INVALID_SCOPE"
     with pytest.raises(GuardError) as e:
-        g.init("m1", "b", time.time() - 1)
+        g.init("m1", "b", time.time() - 1, goal_key=GOAL1)
     assert e.value.code == "INVALID_SCOPE"
     with pytest.raises(GuardError) as e:
-        g.init("m2", "b", future(), max_rounds=4)
+        g.init("m2", "b", future(), max_rounds=4, goal_key=GOAL2)
     assert e.value.code == "INVALID_MAX_ROUNDS"
 
 
 def test_activation_required_before_begin_and_effect_begin(tmp_path):
     g = RoundGuard(tmp_path / "state.db")
-    g.init("m1", "b", future())
+    g.init("m1", "b", future(), goal_key=GOAL1)
     with pytest.raises(GuardError) as e:
         g.begin("m1", "b")
     assert e.value.code == "ACTIVATION_REQUIRED"
@@ -78,13 +85,15 @@ def test_activation_required_before_begin_and_effect_begin(tmp_path):
     rec = activate(g, "m1")
     assert rec["reused"] is False and rec["mode"] == "M1"
     assert g.begin("m1", "b")["round"] == 1
-    assert g.finish("m1", "b", 1, "c1", "ACCEPTED")["state"] == "ACCEPTED"
+    assert g.finish("m1", "b", 1, "c1", "ACCEPTED",
+                    acceptance_digest=ACCEPTANCE_DIGEST,
+                    evidence_ref=EVIDENCE_REF)["state"] == "ACCEPTED"
     assert g.effect_begin("eff-1", "m1", "a1")["state"] == "IN_FLIGHT"
 
 
 def test_begin_accepts_activation_receipt_and_enforces_single_active_plan(tmp_path):
     g = RoundGuard(tmp_path / "state.db")
-    g.init("m1", "b", future())
+    g.init("m1", "b", future(), goal_key=GOAL1)
     receipt = act_receipt("m1", plan="a" * 64, mode="M2")
     out = g.begin("m1", "b", activation_receipt=receipt)
     assert out["round"] == 1 and out["activation_id"] == receipt["activation_id"]
@@ -98,7 +107,7 @@ def test_begin_accepts_activation_receipt_and_enforces_single_active_plan(tmp_pa
 
 def test_activation_receipt_rejects_null_digests_missing_fields_and_forged_id(tmp_path):
     g = RoundGuard(tmp_path / "state.db")
-    g.init("m1", "b", future())
+    g.init("m1", "b", future(), goal_key=GOAL1)
     base = act_receipt("m1", plan="a" * 64, mode="M2")
     for key in ("goal_digest", "plan_digest", "lane_matrix_digest", "host_capability_digest"):
         bad = dict(base)
@@ -133,8 +142,8 @@ def test_activation_receipt_rejects_null_digests_missing_fields_and_forged_id(tm
 
 def test_activation_receipt_validation_errors(tmp_path):
     g = RoundGuard(tmp_path / "state.db")
-    g.init("m1", "b", future())
-    g.init("m2", "b", future())
+    g.init("m1", "b", future(), goal_key=GOAL1)
+    g.init("m2", "b2", future(), goal_key=GOAL2)
     with pytest.raises(GuardError) as e:
         g.register_activation("m1", act_receipt("m2"))
     assert e.value.code == "ACTIVATION_MISSION_MISMATCH"
@@ -166,13 +175,15 @@ def test_three_rounds_failure_exhausts_and_early_stop(tmp_path):
         g.begin("m1", "b")
     assert e.value.code == "TERMINAL_STATE"
 
-    g.init("m2", "b", future())
+    g.init("m2", "b2", future(), goal_key=GOAL2)
     activate(g, "m2")
-    g.begin("m2", "b")
-    out = g.finish("m2", "b", 1, "cand-A", "ACCEPTED")
+    g.begin("m2", "b2")
+    out = g.finish("m2", "b2", 1, "cand-A", "ACCEPTED",
+                   acceptance_digest=ACCEPTANCE_DIGEST,
+                   evidence_ref=EVIDENCE_REF)
     assert out["state"] == "ACCEPTED"
     with pytest.raises(GuardError) as e:
-        g.begin("m2", "b")
+        g.begin("m2", "b2")
     assert e.value.code == "TERMINAL_STATE"
 
 
@@ -188,17 +199,17 @@ def test_unknown_terminal_and_no_reopen(tmp_path):
 
 def test_resume_init_never_resets_rounds(tmp_path):
     g = init_ready(RoundGuard(tmp_path / "state.db"))
-    m = g.init("m1", "b", g.status("m1")["mission"]["deadline"])
+    m = g.init("m1", "b", g.status("m1")["mission"]["deadline"], goal_key=GOAL1)
     g.begin("m1", "b")
     g.finish("m1", "b", 1, "c", "FAILED")
-    st = g.init("m1", "b", m["mission"]["deadline"])
+    st = g.init("m1", "b", m["mission"]["deadline"], goal_key=GOAL1)
     assert st["mission"]["rounds_used"] == 1
     assert g.begin("m1", "b")["round"] == 2
 
 
 def test_expired_deadline_rejects_begin(tmp_path):
     g = RoundGuard(tmp_path / "state.db")
-    g.init("m1", "b", time.time() + 0.05)
+    g.init("m1", "b", time.time() + 0.05, goal_key=GOAL1)
     activate(g, "m1")
     time.sleep(0.08)
     with pytest.raises(GuardError) as e:
@@ -225,7 +236,7 @@ def test_stale_and_invalid_finish(tmp_path):
 
 def test_strategy_cap_two_per_root_cause(tmp_path):
     g = RoundGuard(tmp_path / "state.db")
-    g.init("m1", "b", future())
+    g.init("m1", "b", future(), goal_key=GOAL1)
     r1 = g.record_strategy("m1", "F01", "s1", 1)
     r2 = g.record_strategy("m1", "F01", "s2", 1)
     assert r1["count"] == 1 and r2["count"] == 2
@@ -318,8 +329,8 @@ def test_status_reports_rounds_strategies_effects_activations(tmp_path):
 
 def test_effect_cross_mission_rejected_and_attempt_required(tmp_path):
     g = RoundGuard(tmp_path / "state.db")
-    g.init("m1", "b1", future()); activate(g, "m1")
-    g.init("m2", "b2", future()); activate(g, "m2")
+    g.init("m1", "b1", future(), goal_key=GOAL1); activate(g, "m1")
+    g.init("m2", "b2", future(), goal_key=GOAL2); activate(g, "m2")
     g.effect_begin("shared-effect", "m1", "a1")
     with pytest.raises(GuardError) as e:
         g.effect_begin("shared-effect", "m2", "a1")
@@ -357,3 +368,54 @@ def test_all_effect_operations_require_mission_scope(tmp_path):
     with pytest.raises(GuardError) as e:
         g.effect_reconcile("e", "APPLIED", "ev", mission_id="")
     assert e.value.code == "INVALID_SCOPE"
+
+
+def test_goal_key_blocks_mission_alias_reset(tmp_path):
+    g = RoundGuard(tmp_path / "state.db")
+    g.init("m1", "bind-shared", future(), goal_key=GOAL1)
+    activate(g, "m1")
+    for n in (1, 2, 3):
+        g.begin("m1", "bind-shared")
+        g.finish("m1", "bind-shared", n, f"c{n}", "FAILED")
+    with pytest.raises(GuardError) as e:
+        g.init("m1-renamed", "bind-shared", future(), goal_key=GOAL1)
+    assert e.value.code == "GOAL_KEY_CONFLICT"
+    with pytest.raises(GuardError) as e:
+        g.begin("m1", "bind-shared")
+    assert e.value.code == "TERMINAL_STATE"
+
+
+def test_goal_key_required_and_same_key_blocks_changed_binding_alias(tmp_path):
+    g = RoundGuard(tmp_path / "state.db")
+    with pytest.raises(GuardError) as e:
+        g.init("m1", "same-binding", future())
+    assert e.value.code == "GOAL_KEY_REQUIRED"
+    with pytest.raises(GuardError) as e:
+        g.init("m1", "same-binding", future(), goal_key="short")
+    assert e.value.code == "GOAL_KEY_REQUIRED"
+    g.init("m1", "bind-1", future(), goal_key=GOAL1)
+    activate(g, "m1")
+    for n in (1, 2, 3):
+        g.begin("m1", "bind-1")
+        g.finish("m1", "bind-1", n, f"c{n}", "FAILED")
+    with pytest.raises(GuardError) as e:
+        g.init("m2", "bind-2", future(), goal_key=GOAL1)
+    assert e.value.code == "GOAL_KEY_CONFLICT"
+
+
+def test_acceptance_requires_digest_and_evidence(tmp_path):
+    g = init_ready(RoundGuard(tmp_path / "state.db"))
+    g.begin("m1", "b")
+    for kwargs in ({}, {"acceptance_digest": "e" * 64},
+                   {"evidence_ref": "evidence://raw.json"}):
+        with pytest.raises(GuardError) as e:
+            g.finish("m1", "b", 1, "cand", "ACCEPTED", **kwargs)
+        assert e.value.code == "ACCEPTANCE_EVIDENCE_REQUIRED"
+    assert g.status("m1")["mission"]["state"] == "IN_FLIGHT"
+    out = g.finish("m1", "b", 1, "cand", "ACCEPTED",
+                   acceptance_digest="e" * 64,
+                   evidence_ref="evidence://raw.json")
+    assert out["state"] == "ACCEPTED" and out["acceptance_bound"] is True
+    round_row = g.status("m1")["rounds"][0]
+    assert round_row["acceptance_digest"] == "e" * 64
+    assert round_row["evidence_ref"] == "evidence://raw.json"

@@ -1,15 +1,15 @@
-# 03 Architecture & Contracts — AES v0.2.0 主用版本 MAIN_PRIMARY（歷史基準 v0.1.0）
+# 03 Architecture & Contracts — AES v0.3.0 候選（歷史：v0.2.0 MAIN_PRIMARY、v0.1.0）
 
-> 版本註記：本文 §1–§v0.1.0 契約 為 v0.1.0 原始藍圖（歷史）；v0.2.0 主用契約（MAIN_PRIMARY；Owner 2026-12-19 由候選升格）見文末「v0.2.0 升級補充」。衝突時以 v0.2.0 補充、`sources.json` r2、OpenSpec `REQ-AES-013..016`、`OWNER-AUTHORIZATION-2026-12-19-r2.md` 為準。
+> 版本註記：v0.1.0／v0.2.0 段落為歷史；**現行 v0.3.0 以文末「v0.3.0 契約增量」、`sources.json` r3、`core/profiles/aes-joint.json`、`core/AES.lock.json` 為準**。
 
 
 | 欄位 | 內容 |
 |---|---|
 | 日期 | 2026-12-19（Asia/Taipei） |
-| Blueprint revision | `2026.12.19-r2`（v0.2.0；v0.1.0 歷史基準 `r1`） |
-| 套件 | `aes` `0.2.0`（`__version__ = "0.2.0"`、`VERSION = "0.2.0"`、`AMBP_REVISION = "2026.12.19-r2"`） |
+| Blueprint revision | `2026.12.20-r3`（v0.3.0；v0.2.0 r2／v0.1.0 r1 歷史） |
+| 套件 | `aes` `0.3.0`（`__version__ = "0.3.0"`、`AMBP_REVISION = "2026.12.20-r3"`） |
 | Profile | `aes-joint`（`core/profiles/aes-joint.json`；schema kind `AES_JOINT_PROFILE`） |
-| 狀態 | 主用版本 `MAIN_PRIMARY`（v0.2.0；Owner 2026-12-19 升格並併入 main）；**非正式 OSS 釋出**（`formal_release = NOT_AUTHORIZED`） |
+| 狀態 | v0.3.0 全域整合升級候選；**非正式 OSS 釋出**（`formal_release = NOT_AUTHORIZED`） |
 | Canonical writer | Main（唯一 canonical writer／merge writer） |
 | Runtime | Python 3.11+、**stdlib only**、測試無網路 |
 
@@ -336,3 +336,12 @@ IN_FLIGHT --finish(UNKNOWN)--> BLOCKED_UNKNOWN（terminal-blocking；無自動�
 - **ckrs_bridge.py**：`_load` 必須 dict；`_safe_child` 拒 `/`、`\`、`:`、`..`、絕對/越界/symlink；receipt_ref/run_binding 全部 containment；拒 `host_authenticity_verified=true`。
 - **cli.py**：`_JsonArgumentParser.error` 輸出 JSON exit 2；`activation validate`（可選 `--state` 登記、`--out` 寫 receipt）、`lanes validate`；`round begin --activation`；effect 全部 `--mission` required。
 - **profile**：`product_version 0.2.0`、`ambp_revision 2026.12.19-r2`、`activation.require_lane_matrix_for_modes=["M1","M2","M3","M4"]`。
+
+## v0.3.0 契約增量（AMBP 2026.12.20-r3）
+
+- **profile**：`product_version 0.3.0`、`ambp_revision 2026.12.20-r3`、`plugin_bindings.ckrs=0.5.0`、`ckrs_plugin_tree_sha256=6fbabda…`、`activation.require_single_lane_reason=true`。
+- **`ckrs_v050_bridge.py`**：純 stdlib 唯讀驗證；必要檔 `brief.json`、`jit-state.json`、`query-summary.json`、`report-audit.json`、`delivery-manifest.json`＋manifest 列出的 canonical report；舊 0.6.x 檔名存在即拒；輸出 `AES_CKRS_V050_BINDING_RECEIPT`。`ckrs_bridge.py` 保留作 legacy 0.6.1 歷史 reader，不供新 activation。
+- **`cli.py`**：新增 `bind-ckrs-v050`；`activation validate --ckrs-full`；`round init --goal-key`；`round finish --acceptance-digest --evidence-ref`；`doctor --ckrs-root` 唯讀執行 CKRS version 並比較版本／tree。
+- **`round_guard.py`**：新增 `goal_bindings(goal_key PK, mission_id UNIQUE)`；同一 goal_key 新 mission id → `GOAL_KEY_CONFLICT`；ACCEPTED 證據寫入 rounds 的 `acceptance_digest`、`evidence_ref`。
+- **`cee.py`**：非 synthetic 需要 `_trial_provenance_ok`；`telemetry_verified`、`raw_ref`、`judge_provenance{judge_id,independent_of_maker,raw_ref}` 缺/錯型即 `EVIDENCE_UNVERIFIED`；只有真 PASS 且 provenance 成立才允許效果宣稱；synthetic 仍 `NOT_PROVEN`。
+- **凍結快照**：`AES_Workspace/AES-PA-ASES`、`AES_Workspace/AES-CKRS` 為不變 baseline；整合代碼留 AES layer，不污染上游快照。

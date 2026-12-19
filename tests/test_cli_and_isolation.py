@@ -20,12 +20,54 @@ def run_aes(*args, expect=0):
 
 def test_cli_version_profile_doctor():
     v = run_aes("version")
-    assert v["version"] == "0.2.0" and v["ambp_revision"] == "2026.12.19-r2" and v["profile"] == "aes-joint"
+    assert v["version"] == "0.3.0" and v["ambp_revision"] == "2026.12.20-r3" and v["profile"] == "aes-joint"
     prof = run_aes("profile", "show")
     assert prof["profile"]["lanes"]["shared_max_active_children"] == 3
     assert prof["profile"]["activation"]["require_lane_matrix_for_modes"] == ["M1", "M2", "M3", "M4"]
     doc = run_aes("doctor")
     assert doc["ok"] is True and doc["checks"]["ambp_bundle"]["ok"] is True
+    assert doc["checks"]["ckrs_live_binding"]["status"] == "NOT_PROVIDED"
+
+
+def test_cli_doctor_live_ckrs_binding(tmp_path):
+    plugin = tmp_path / "ckrs"
+    scripts = plugin / "scripts"
+    scripts.mkdir(parents=True)
+    script = scripts / "ckrs.py"
+
+    def write(version, tree):
+        script.write_text(
+            "import json\n"
+            f"print(json.dumps({{'name':'ckrs','version':{version!r},"
+            f"'plugin_tree_sha256':{tree!r},'runtime_dependency_on_pa_ases':False}}))\n",
+            encoding="utf-8",
+        )
+
+    write("0.5.0", "6fbabda2abf9252a32d7660966f5b33d1d688dfbab92f238068c3cab8e7ce82f")
+    ok = run_aes("doctor", "--ckrs-root", str(plugin))
+    assert ok["ok"] is True
+    assert ok["checks"]["ckrs_live_binding"]["status"] == "VERIFIED_READBACK"
+
+    write("0.6.1", "c" * 64)
+    bad = run_aes("doctor", "--ckrs-root", str(plugin), expect=1)
+    assert bad["ok"] is False
+    assert bad["checks"]["ckrs_live_binding"]["ok"] is False
+    assert bad["checks"]["ckrs_live_binding"]["status"] == "BINDING_MISMATCH"
+
+    script.write_text(
+        "import json\n"
+        "print(json.dumps({'name':'evil','version':'0.5.0','plugin_tree_sha256':"
+        "'6fbabda2abf9252a32d7660966f5b33d1d688dfbab92f238068c3cab8e7ce82f',"
+        "'runtime_dependency_on_pa_ases':False}))\n",
+        encoding="utf-8",
+    )
+    bad_name = run_aes("doctor", "--ckrs-root", str(plugin), expect=1)
+    assert bad_name["checks"]["ckrs_live_binding"]["status"] == "BINDING_MISMATCH"
+
+    script.write_text(
+        "import json\nprint(json.dumps(['not','object']))\n", encoding="utf-8")
+    bad_json = run_aes("doctor", "--ckrs-root", str(plugin), expect=1)
+    assert bad_json["checks"]["ckrs_live_binding"]["status"] == "CLI_JSON_INVALID"
 
 
 def test_cli_host_probe_portable_fallback():
@@ -98,7 +140,8 @@ def test_cli_activation_gate_flow(tmp_path):
     host, gp, pp, lp, plan = _activation_files(tmp_path)
     state = str(tmp_path / "state.db")
     deadline = str(time.time() + 600)
-    run_aes("round", "init", "--state", state, "--mission", "demo-m1", "--binding", "b", "--deadline", deadline)
+    run_aes("round", "init", "--state", state, "--mission", "demo-m1", "--binding", "b",
+            "--deadline", deadline, "--goal-key", "1" * 64)
     refused = run_aes("round", "begin", "--state", state, "--mission", "demo-m1", "--binding", "b", expect=2)
     assert refused["error"]["code"] == "ACTIVATION_REQUIRED"
     lanes_ok = run_aes("lanes", "validate", "--lanes", str(lp), "--ckrs-full")
@@ -127,7 +170,8 @@ def test_cli_round_strategy_effect_flow(tmp_path):
     state = str(tmp_path / "state.db")
     deadline = str(time.time() + 600)
     base = ["--state", state, "--mission", "m1"]
-    assert run_aes("round", "init", *base, "--binding", "b", "--deadline", deadline)["mission"]["state"] == "READY"
+    assert run_aes("round", "init", *base, "--binding", "b", "--deadline", deadline,
+                   "--goal-key", "2" * 64)["mission"]["state"] == "READY"
     act = run_aes("activation", "validate", "--mode", "M0", "--mission-id", "m1", "--state", state)
     assert act["ok"] is True and act["activation"]["mode"] == "M0"
     r1 = run_aes("round", "begin", *base, "--binding", "b")

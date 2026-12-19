@@ -4,9 +4,11 @@ Local SQLite gives atomic reservation on one host. It is not a security
 boundary: production still needs a trusted receiver, fencing and a trusted
 monotonic clock (see AMBP PACK03/04 and evidence limitations).
 
-v0.2.0: a mission must have exactly one active activation receipt (single active
-Goal/Plan per mission, primary key mission_id + conflict on any different
-receipt) before `round begin` or `effect begin`; only M0 uses no-Goal/Plan lanes.
+v0.3.0: mission aliases are bound to an explicit 64-hex goal_key (normally the
+canonical GoalCard digest) so a caller changing binding + mission_id cannot
+silently reset the three-round budget; ACCEPTED requires an explicit
+same-digest acceptance reference.  A mission also needs exactly one active
+activation receipt before `round begin` or `effect begin`.
 """
 
 from __future__ import annotations
@@ -117,6 +119,11 @@ CREATE TABLE IF NOT EXISTS missions (
   candidate TEXT,
   updated_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS goal_bindings (
+  goal_key TEXT PRIMARY KEY,
+  mission_id TEXT NOT NULL UNIQUE,
+  created_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS rounds (
   mission_id TEXT NOT NULL,
   round_no INTEGER NOT NULL,
@@ -125,6 +132,8 @@ CREATE TABLE IF NOT EXISTS rounds (
   finished_at TEXT,
   candidate TEXT,
   outcome TEXT,
+  acceptance_digest TEXT,
+  evidence_ref TEXT,
   PRIMARY KEY (mission_id, round_no)
 );
 CREATE TABLE IF NOT EXISTS strategies (
@@ -166,6 +175,11 @@ class RoundGuard:
         try:
             con.execute("PRAGMA busy_timeout=10000")
             con.executescript(SCHEMA)
+            round_cols = {r[1] for r in con.execute("PRAGMA table_info(rounds)").fetchall()}
+            if "acceptance_digest" not in round_cols:
+                con.execute("ALTER TABLE rounds ADD COLUMN acceptance_digest TEXT")
+            if "evidence_ref" not in round_cols:
+                con.execute("ALTER TABLE rounds ADD COLUMN evidence_ref TEXT")
         finally:
             con.close()
 
@@ -196,9 +210,17 @@ class RoundGuard:
         return row
 
     # ---- mission lifecycle -------------------------------------------------
-    def init(self, mission_id: str, binding: str, deadline: float, max_rounds: int = 3) -> dict:
+    def init(self, mission_id: str, binding: str, deadline: float, max_rounds: int = 3,
+             goal_key: str | None = None) -> dict:
         mission_id = _req_str(mission_id, "INVALID_SCOPE", "mission_id")
         binding = _req_str(binding, "INVALID_SCOPE", "binding")
+        if not isinstance(goal_key, str) or not goal_key.strip():
+            raise GuardError("GOAL_KEY_REQUIRED",
+                             "goal_key 必須是穩定 64-hex（建議 GoalCard canonical_digest）；不得省略")
+        goal_key = goal_key.strip()
+        if not _HEX64.match(goal_key):
+            raise GuardError("GOAL_KEY_REQUIRED",
+                             "goal_key 必須是穩定 64-hex（建議 GoalCard canonical_digest）；不得省略或由 binding 猜測")
         if not isinstance(deadline, (int, float)) or isinstance(deadline, bool) or deadline <= time.time():
             raise GuardError("INVALID_SCOPE", "deadline 必須是未來 epoch 秒")
         if not isinstance(max_rounds, int) or isinstance(max_rounds, bool) or not (1 <= max_rounds <= 3):
@@ -210,12 +232,27 @@ class RoundGuard:
                 if (row["binding"] != binding or row["deadline"] != float(deadline)
                         or row["max_rounds"] != max_rounds):
                     raise GuardError("MISSION_BINDING_CHANGED", "已存在 mission 的 binding/deadline/max_rounds 不同；不得重置")
+                gb = con.execute("SELECT goal_key FROM goal_bindings WHERE mission_id=?", (mission_id,)).fetchone()
+                if gb is None:
+                    other = con.execute("SELECT mission_id FROM goal_bindings WHERE goal_key=?", (goal_key,)).fetchone()
+                    if other is not None and other["mission_id"] != mission_id:
+                        raise GuardError("GOAL_KEY_CONFLICT", "goal_key 已綁定另一個 mission；不得建立 alias")
+                    con.execute("INSERT INTO goal_bindings(goal_key,mission_id,created_at) VALUES(?,?,?)",
+                                (goal_key, mission_id, now))
+                elif gb["goal_key"] != goal_key:
+                    raise GuardError("GOAL_KEY_CHANGED", "已存在 mission 的 goal_key 不同；不得重塑 logical goal")
                 return self._status(con, mission_id)
+            other = con.execute("SELECT mission_id FROM goal_bindings WHERE goal_key=?", (goal_key,)).fetchone()
+            if other is not None:
+                raise GuardError("GOAL_KEY_CONFLICT",
+                                 f"goal_key 已屬於 mission {other['mission_id']}；改名／新 mission_id 不得重置")
             con.execute(
                 "INSERT INTO missions(mission_id,binding,deadline,max_rounds,rounds_used,state,updated_at) "
                 "VALUES(?,?,?,?,0,'READY',?)",
                 (mission_id, binding, float(deadline), max_rounds, now),
             )
+            con.execute("INSERT INTO goal_bindings(goal_key,mission_id,created_at) VALUES(?,?,?)",
+                        (goal_key, mission_id, now))
             return self._status(con, mission_id)
 
     # ---- activation (single active Goal/Plan authority) --------------------
@@ -283,12 +320,24 @@ class RoundGuard:
             return {"ok": True, "mission_id": mission_id, "round": n, "state": "IN_FLIGHT",
                     "max_rounds": row["max_rounds"], "activation_id": act["activation_id"]}
 
-    def finish(self, mission_id: str, binding: str, round_no: int, candidate: str, outcome: str) -> dict:
+    def finish(self, mission_id: str, binding: str, round_no: int, candidate: str, outcome: str,
+               acceptance_digest: str | None = None, evidence_ref: str | None = None) -> dict:
         mission_id = _req_str(mission_id, "INVALID_SCOPE", "mission_id")
         binding = _req_str(binding, "INVALID_SCOPE", "binding")
         candidate = _req_str(candidate, "INVALID_CANDIDATE", "candidate")
         if outcome not in ("ACCEPTED", "FAILED", "UNKNOWN"):
             raise GuardError("INVALID_OUTCOME", "outcome 必須是 ACCEPTED/FAILED/UNKNOWN")
+        acc_digest = None
+        ev_ref = None
+        if outcome == "ACCEPTED":
+            if not isinstance(acceptance_digest, str) or not _HEX64.match(acceptance_digest.strip()):
+                raise GuardError("ACCEPTANCE_EVIDENCE_REQUIRED",
+                                 "ACCEPTED 必須提供 acceptance_digest（64 hex），不得 caller 自述完成")
+            if not isinstance(evidence_ref, str) or not evidence_ref.strip():
+                raise GuardError("ACCEPTANCE_EVIDENCE_REQUIRED",
+                                 "ACCEPTED 必須提供 evidence_ref（同 digest oracle/review 收據）")
+            acc_digest = acceptance_digest.strip()
+            ev_ref = evidence_ref.strip()
         with self._tx() as con:
             row = self._mission(con, mission_id, binding)
             if row["state"] != "IN_FLIGHT" or row["rounds_used"] != round_no:
@@ -304,12 +353,17 @@ class RoundGuard:
                 new_state = "BLOCKED_UNKNOWN"
             else:
                 new_state = "EXHAUSTED" if round_no >= row["max_rounds"] else "READY"
-            con.execute("UPDATE rounds SET state=?,outcome=?,candidate=?,finished_at=? WHERE mission_id=? AND round_no=?",
-                        (outcome, outcome, candidate, now, mission_id, round_no))
+            con.execute(
+                "UPDATE rounds SET state=?,outcome=?,candidate=?,finished_at=?,acceptance_digest=?,evidence_ref=? "
+                "WHERE mission_id=? AND round_no=?",
+                (outcome, outcome, candidate, now, acc_digest, ev_ref, mission_id, round_no),
+            )
             con.execute("UPDATE missions SET state=?,candidate=?,updated_at=? WHERE mission_id=?",
                         (new_state, candidate, now, mission_id))
             return {"ok": True, "mission_id": mission_id, "round": round_no, "outcome": outcome,
-                    "state": new_state, "candidate": candidate}
+                    "state": new_state, "candidate": candidate,
+                    "acceptance_digest": acc_digest, "evidence_ref": ev_ref,
+                    "acceptance_bound": bool(acc_digest and ev_ref)}
 
     def record_strategy(self, mission_id: str, root_cause: str, strategy: str, round_no: int | None = None) -> dict:
         mission_id = _req_str(mission_id, "INVALID_SCOPE", "mission_id")
@@ -426,7 +480,8 @@ class RoundGuard:
         if mission is None:
             raise GuardError("MISSION_NOT_FOUND", f"找不到 mission {mission_id}")
         rounds = [dict(r) for r in con.execute(
-            "SELECT round_no,state,started_at,finished_at,candidate,outcome FROM rounds WHERE mission_id=? ORDER BY round_no",
+            "SELECT round_no,state,started_at,finished_at,candidate,outcome,acceptance_digest,evidence_ref "
+            "FROM rounds WHERE mission_id=? ORDER BY round_no",
             (mission_id,)).fetchall()]
         strategies = [dict(r) for r in con.execute(
             "SELECT root_cause,strategy,round_no,recorded_at FROM strategies WHERE mission_id=? ORDER BY root_cause,strategy",
@@ -436,7 +491,10 @@ class RoundGuard:
             (mission_id,)).fetchall()]
         activations = [dict(r) for r in con.execute(
             "SELECT * FROM activations WHERE mission_id=?", (mission_id,)).fetchall()]
-        return {"ok": True, "mission": dict(mission), "rounds": rounds,
+        gb = con.execute("SELECT goal_key FROM goal_bindings WHERE mission_id=?", (mission_id,)).fetchone()
+        mission_obj = dict(mission)
+        mission_obj["goal_key"] = gb["goal_key"] if gb is not None else None
+        return {"ok": True, "mission": mission_obj, "rounds": rounds,
                 "strategies": strategies, "effects": effects, "activations": activations}
 
     def status(self, mission_id: str) -> dict:

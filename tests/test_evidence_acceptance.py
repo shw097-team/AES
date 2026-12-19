@@ -8,20 +8,23 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_e2e_summary_and_bindings():
     e2e = ROOT / "evidence" / "e2e"
     summary = json.loads((e2e / "e2e-summary.json").read_text(encoding="utf-8"))
-    assert summary["ok"] is True and summary["version"] == "0.2.0"
+    assert summary["ok"] is True and summary["version"] == "0.3.0"
     assert summary["steps"]["host_probe"]["plan_available"] is False
     assert summary["steps"]["host_probe"]["plan_mode"] == "portable_execplan_fallback"
     assert summary["steps"]["activation_gate"]["ok"] is True
     assert summary["steps"]["activation_gate"]["unactivated_begin_refused"] == "ACTIVATION_REQUIRED"
     assert summary["steps"]["round_guard"]["round3_state"] == "EXHAUSTED"
     assert summary["steps"]["round_guard"]["fourth_begin_refused"] == "TERMINAL_STATE"
-    bind = json.loads((e2e / "ckrs-binding-receipt.json").read_text(encoding="utf-8"))
-    assert bind["kind"] == "AES_CKRS_BINDING_RECEIPT"
+    bind = json.loads((e2e / "ckrs-v050-binding-receipt.json").read_text(encoding="utf-8"))
+    assert bind["kind"] == "AES_CKRS_V050_BINDING_RECEIPT"
+    assert bind["contract_family"] == "ckrs-v0.5.0"
     assert bind["host_authenticity_verified"] is False
     assert bind["acceptance_scope"] == "LOCAL_TEST_ENV_ONLY_STRUCTURAL"
     assert bind["checks"]["run_binding_verified"] is True
-    assert bind["checks"]["completion_receipt_bound"] is True
+    assert bind["checks"]["manifest_verified"] is True
+    assert bind["child_ckrs_run"]["jit_status"] == "COMPLETE"
     assert summary["steps"]["ckrs_binding"].get("activation_accepts_binding") is True
+    assert summary["steps"]["ckrs_live_binding"]["status"] == "VERIFIED_READBACK"
     cee = json.loads((e2e / "cee-synthetic-demo.json").read_text(encoding="utf-8"))
     assert cee["synthetic"] is True
     assert "NOT evidence" in cee["note"]
@@ -29,9 +32,9 @@ def test_e2e_summary_and_bindings():
 
 
 def test_loop_log_bounded_and_complete_stages():
-    text = (ROOT / "evidence" / "loop" / "LOOP-LOG.md").read_text(encoding="utf-8")
+    text = (ROOT / "evidence" / "loop" / "LOOP-LOG-v0.3.0.md").read_text(encoding="utf-8")
     nums = [int(n) for n in re.findall(r"(?m)^## Iteration (\d+)\b", text)]
-    assert 1 <= len(nums) <= 3
+    assert 1 <= len(nums) <= 5
     assert nums == list(range(1, len(nums) + 1))
     low = text.lower()
     for kw in ("execute", "review", "test", "research", "rca", "repair", "regression", "acceptance"):

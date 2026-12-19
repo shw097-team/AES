@@ -1,12 +1,14 @@
-# AES Reuse-First / Minimal Self-Build Decisions（2026-12-19）
+# AES Reuse-First / Minimal Self-Build Decisions（2026-12-20，v0.3.0）
 
 > 追加原則（Owner）：最大化使用內部／外界既有工具鏈、技術、研究、證據、運行時；只做「必要、最小」的自建設計與工程量，避免重複自造輪子。
 > 本表是唯一「重用了什麼／為何仍自建」對照；任何新自建必須先證明既有工具無法滿足且不能以薄 adapter 解決。
+>
+> **v0.3.0 更新**：CKRS 現行重用對象是 **v0.5.0**（OutcomeContract/JIT/search/report-audit/evidence/manifest）；0.6.1／0.6.2 只作歷史反例，其 `host-activation-probe` 等 v0.6 命令不再列為現行重用。舊列中的 v0.6.1 文字解讀為前版歷史。
 
 | 需求 | 重用的既有資產（不重作） | 最小自建（只做貼合 glue） | 不採用的候選（避免第二權威／自造輪子） |
 |---|---|---|---|
 | AMBP 四 PACK＋bundle＋dag＋digest | **PA-ASES Blueprint Compiler 0.3.4** `python -m pa_ases compile`（離線唯讀、既有 schema/validator）；`AMBP/sources.json` 用其既有欄位 | 只餵入 AES `sources.json`；`paases_bridge.py` 僅為 **read-only 重驗**（不 import PA-ASES、不改其 repo） | 不自寫第二套 compiler／bundle 格式／digest 規則 |
-| 授權研究/證據 gate | **CKRS 0.6.1** 三入口 Skill＋`host-activation-probe`/`research-bootstrap`/`host-receipt-verify`/`research-closeout`/`search-batch` 既有 CLI | `ckrs_bridge.py` 只讀 CKRS run 的 gate/brief/goal-card/execplan/host receipts 做父子 hash 綁定 receipt | 不在 AES 重作研究引擎、web fetcher、QMD/檢索、證據驗證或第二 gate |
+| 授權研究/證據 gate | **CKRS v0.5.0** 三入口 Skill＋`brief`/`jit-init/advance`/`search`/`report-audit`/`evidence-verify`/`ledger-summary`/`manifest` 既有 CLI | `ckrs_v050_bridge.py` 只讀 v0.5 run 的 brief↔JIT／report-audit／query-summary／delivery-manifest 做 hash 綁定 receipt；`ckrs_bridge.py` 僅 legacy 0.6.1 歷史 reader | 不在 AES 重作研究引擎、web fetcher、QMD/檢索、證據驗證或第二 gate；不回升 0.6.x |
 | Goal / Plan / 多子代理 / 隔離 | **Codex 原生** `goals__*`、`multi_agent_v1__*`、既有 worktree/git、檔案 receipts；host 有無 native Plan 以 probe 決定 | GoalCard/ExecPlan/LaneMatrix 的 **薄資料契約與 validator**；portable ExecPlan 只是 fallback 資料檔（LIMITED），不冒充 native plan | 不建第二 scheduler/Goal tracker/agent runtime；不重寫 agents 執行迴圈 |
 | 執行與驗收／RCA／交付 | PA-ASES `fde-execute`/`fde-assure`/`fde-deliver` 三 Skill 與既有 policy 概念（單 writer、UNKNOWN、reconcile、rollback）；CKRS `technical-investigation` reference | AES 只保留可執行本版所需的狀態機／validator／bridge；不重寫 PA-ASES CLI 或驗收 Oracle | 不重造 PA-ASES executor/assure/deliver，也不修改 PA-ASES 原 workspace |
 | 三輪 round / 兩策略 / effect 狀態 | 標準庫 **SQLite**（交易、`BEGIN IMMEDIATE`、busy_timeout）；沿用既有 round_guard prototype 概念但整合為單一 state DB | `src/aes/round_guard.py`（單檔、stdlib）提供 missions/rounds/strategies/effects 四表與 CLI 子命令 | 不引入 LangGraph/Temporal/Redis/常駐 daemon 或第二 DB；本機鎖不冒稱安全邊界 |
@@ -22,7 +24,7 @@
 
 1. `src/aes/round_guard.py` — 單一 SQLite round/strategy/effect 狀態機（既有 runtime 無此介面）
 2. `src/aes/orchestration.py` — profile/GoalCard/ExecPlan/LaneMatrix/probe/activation 薄 validator（native 無此 machine contract）
-3. `src/aes/ckrs_bridge.py`、`paases_bridge.py` — 兩個唯讀 file-receipt bridge（以維持 CKRS/PA-ASES 零 runtime 依賴）
+3. `src/aes/ckrs_v050_bridge.py`（現行 v0.5）、`ckrs_bridge.py`（legacy only）、`paases_bridge.py` — 唯讀 file-receipt bridges（維持 CKRS/PA-ASES 零 runtime 依賴）
 4. `src/aes/cee.py` — CEE 預登記/評估 small module
 5. `src/aes/evidence.py`、`cli.py` — manifest 與 CLI 封裝
 6. `core/` profile/schema/policies、`AMBP/` 文件、`tests/`、`scripts/`

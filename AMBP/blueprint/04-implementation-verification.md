@@ -1,16 +1,16 @@
-# 04 Implementation & Verification — AES v0.2.0 主用版本 MAIN_PRIMARY（歷史基準 v0.1.0）
+# 04 Implementation & Verification — AES v0.3.0 候選（歷史：v0.2.0 MAIN_PRIMARY、v0.1.0）
 
-> 版本註記：本文 §1–§v0.1.0 實作 為 v0.1.0 原始藍圖（歷史）；v0.2.0 主用契約（MAIN_PRIMARY；Owner 2026-12-19 由候選升格）見文末「v0.2.0 升級補充」。衝突時以 v0.2.0 補充、`sources.json` r2、OpenSpec `REQ-AES-013..016`、`OWNER-AUTHORIZATION-2026-12-19-r2.md` 為準。
+> 版本註記：v0.1.0／v0.2.0 段落為歷史；**現行 v0.3.0 以文末「v0.3.0 實作與驗證增量」、`sources.json` r3、新 raw receipts 為準**。
 
 
 | 欄位 | 內容 |
 |---|---|
 | 日期 | 2026-12-19（Asia/Taipei） |
-| Revision | `2026.12.19-r2`（v0.2.0 現行；v0.1.0 歷史 `r1`） |
-| 目標交付 | `aes` `0.2.0` 主用版本 `MAIN_PRIMARY`（Owner 2026-12-19 由候選升格並併入 main；**非正式 OSS 釋出**；`formal_release=NOT_AUTHORIZED`） |
-| 驗證狀態 | 以 Main 保存的真實執行輸出與 digest 為準；最終狀態見 `AMBP/acceptance/cases.tsv`（AC-AES-01..18 `PASS_TESTED`（AC-18 具 commit `8463f09` readback 與 clean-clone verify））與 `evidence/tests/pytest-receipt.json`（77 tests） |
+| Revision | `2026.12.20-r3`（v0.3.0 現行；v0.2.0 r2／v0.1.0 r1 歷史） |
+| 目標交付 | `aes` `0.3.0` 全域整合升級候選（**非正式 OSS 釋出**；`formal_release=NOT_AUTHORIZED`） |
+| 驗證狀態 | 以 `evidence/tests/pytest-v03.txt`、receipt JSON、v0.3 E2E 與最終 `DELIVERY-MANIFEST.json` 為準；v0.1／v0.2 的 77／107 tests 為歷史 |
 | 測試環境 | Python 3.11+、pytest、runtime stdlib only、**不需網路** |
-| 實作模組 | `src/aes/{__init__,__main__,cli,orchestration,round_guard,cee,ckrs_bridge,paases_bridge,evidence}.py` |
+| 實作模組 | `src/aes/{__init__,__main__,cli,orchestration,round_guard,cee,ckrs_v050_bridge,ckrs_bridge(legacy),paases_bridge,evidence}.py` |
 | 測試模組 | `tests/{test_orchestration,test_round_guard,test_cee,test_ckrs_bridge,test_manifest_bundle,test_cli_and_isolation,test_profile_contract,test_evidence_acceptance}.py` |
 
 > 來源定位：`source/AES_PA-ASES × CKRS 全域整合升級藍圖.md`（`藍圖`）、`AES-PAASES-CKRS-integration-upgrade-research-2026.12.19/run/research-report.md`（`研究報告`）、`AES-PAASES-CKRS-integration-upgrade-research-2026.12.19/run/lanes/lane-3-design.md`（`lane-3`）。本文引用僅限已讀章節。
@@ -207,3 +207,11 @@ python -m aes verify-manifest --manifest DELIVERY-MANIFEST.json --run-dir .
 - **新增測試面向（對應 AC-19..24）**：activation 正負測（缺元件、DRAFT plan、bad host、bare/mismatch CKRS binding、第二 active plan 衝突、replay 冪等、缺 activation begin 拒）；effect 全操作 mission scope；CEE tamper/holdout/lock/normalization/synthetic；profile/scope/probe/lane/worktree；manifest exclude/out/duplicate/total/sha/symlink；bundle 必要/unique/role；bridge 非物件/drive/traversal；CLI JSON errors。
 - **v0.2.0 實際結果**：見 `evidence/tests/pytest-receipt.json`、`evidence/e2e/e2e-summary.json`、`evidence/review/fresh-review-4.md`、`evidence/delivery/*`、`evidence/loop/LOOP-LOG.md` 與 `docs/LOOP-REPORT.md`；任何未達成/外部 HOLD 照實列入，不以合成 PASS 升格。
 - **回滾**：候選改動以 `git revert`／回前一 commit 撤回；`AMBP/bundle` 可由 PA-ASES compiler 重建；失敗 raw 保留；PA-ASES/CKRS 原 workspace、tag、license、PRODUCT_HOLD 不動。
+
+## v0.3.0 實作與驗證增量（AMBP 2026.12.20-r3）
+
+- **P-1 證據**：`AES_Workspace/freeze-manifests/BASELINE-FREEZE.json`、`AES-PA-ASES.files.sha256`、`AES-CKRS.files.sha256`；tree/plugin tree 符合，無 origin remote。
+- **新測試**：v0.5 bridge 正測與 tamper/legacy/O6 負測；goal_key alias 拒；ACCEPTED 缺證據拒；M1 single_lane_reason；`--ckrs-full` 缺 binding 拒；CEE provenance 缺/錯型拒；doctor live binding 正負測。
+- **E2E**：`scripts/e2e_demo.py` 對 `evidence/external/ckrs-v050-run-2026-12-20` 真跑 `bind-ckrs-v050`；activation 以 `--ckrs-full` 接受 v0.5 binding；doctor 對 `AES-CKRS/plugin-dist/ckrs` 讀回 `VERIFIED_READBACK`；CEE synthetic 仍 `NOT_PROVEN`。
+- **執行順序**：P-1→AMBP r3 編譯→profile/代碼/測試→fresh review→E2E→delivery verify／secret scan→push/readback；工程 L3 最多 5，成功即停。
+- **判定**：所有 receipt 仍 `TEST_ENV_ONLY`／`host_authenticity_verified=false`；無真 CEE、無 J5、無正式 OSS release；`1+1>2` 與品質／成本優勢維持 `NOT_PROVEN`。

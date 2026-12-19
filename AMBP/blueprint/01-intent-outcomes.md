@@ -1,12 +1,12 @@
-# 01 — Intent & Outcomes（v0.2.0 主用版本 MAIN_PRIMARY；歷史基準 v0.1.0）
+# 01 — Intent & Outcomes（v0.3.0 候選；歷史：v0.2.0 MAIN_PRIMARY、v0.1.0）
 
-> 版本註記：本文 §1–§11 為 v0.1.0 原始藍圖（歷史）；v0.2.0 主用契約（MAIN_PRIMARY；Owner 2026-12-19 由候選升格）見文末「v0.2.0 升級補充」。衝突時以 v0.2.0 補充、`sources.json` r2、OpenSpec `REQ-AES-013..016`、`OWNER-AUTHORIZATION-2026-12-19-r2.md` 為準。
+> 版本註記：§1–§11 為 v0.1.0 歷史、v0.2.0 補充為前版歷史；**現行 v0.3.0 以文末「v0.3.0 增量」、`sources.json` r3、OpenSpec `REQ-AES-017..024`、`OWNER-AUTHORIZATION-2026-12-20-v03.md` 為準**。Owner 2026-12-20 決策：CKRS v0.5.0 唯一基線，v0.6.1／v0.6.2 為反例。
 
 | 欄位 | 內容 |
 |---|---|
-| AMBP | AES v0.2.0 主用版本 MAIN_PRIMARY（Agentic Engineering Stack；Owner 2026-12-19 由候選升格） |
+| AMBP | AES v0.3.0 候選／AMBP 2026.12.20-r3（v0.2.0 MAIN_PRIMARY 為前版歷史） |
 | 日期 | 2026-12-19（Asia/Taipei） |
-| 狀態 | 主用版本 MAIN_PRIMARY（v0.2.0；Owner 2026-12-19 升格；歷史基準 v0.1.0）；非正式產品 qualification |
+| 狀態 | v0.3.0 全域整合升級候選；非正式產品 qualification／release |
 | 範圍 | AES 組合／路由契約、薄 `aes-joint` profile、`python -m aes`、AMBP 與驗證證據 |
 | 邊界 | PA-ASES `PRODUCT_HOLD`／J5 pending 不變；不改 `PA-ASES_Workspace` 或 `CKRS_Workspace` |
 
@@ -135,3 +135,10 @@ Owner 只需描述自然語言目標、權限與約束；AES 把「原始材料 
 - 原始意圖、設計原意、主權分離與所有 `NOT_PROVEN`/`HOLD` 邊界不變；v0.2.0 是把 v0.1.0 的驗證器骨架升級為可強制入口的候選版本。
 - 升級目標：(1) 每次 M1–M4 啟用都必須先有 GoalCard（M2–M4）、ACTIVE ExecPlan、LaneMatrix（M1 單 lane；M2–M4 2–4 互斥 read-only lanes + distinct worktree/base_commit）及（M2–M4）完整 HostCapabilityReceipt，並經 SQLite 單一 active activation 登記後才能 `round begin`/`effect begin`；(2) 單一 active Goal/Plan per mission（activation PK mission_id、衝突拒、replay 冪等）；(3) 所有 effect 操作與 CLI 強制 mission_id；(4) CEE/manifest/bundle/bridge/profile/scope/probe/CLI 誠實硬化；(5) 真跑 pytest/E2E、fresh review、manifest/secret scan、push readback 與 clean-clone 驗證。
 - 成功判準：v0.2.0 的 AC-AES-01..26 有真實本地證據（`evidence/tests`、`evidence/e2e`、`evidence/review`、`evidence/delivery`）且限制明列；不以 activation gate 過關推論任何效果優勢或正式資格。
+
+## 13. v0.3.0 增量（AMBP 2026.12.20-r3）
+
+- **Owner 最新原意**：CKRS v0.5.0 為唯一整合基線；v0.6.1／v0.6.2 保留為失敗反例（`OWNER-AUTHORIZATION-2026-12-20-v03.md`）。
+- **P-1**：PA-ASES `main@8a9493e` 與 CKRS `main@2ec7090`（v0.5.0）凍結為私人 `AES-PA-ASES`／`AES-CKRS` 別名快照；不改 plugin identity、不公開散布。
+- **不做**：不新增第四 Runtime／Scheduler；不把 `1+1>2`、品質／成本優勢、Native Plan E2E、正式 release 或 J5 升級為已證；工程 LOOP ≤5 與產品 L3 ≤3 分層。
+- **新條目**：REQ-AES-017..024、AC-AES-27..35；四 PACK 由 `AMBP/sources.json` r3 經 PA-ASES compile 重建。

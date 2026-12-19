@@ -1,8 +1,8 @@
 {
   "ok": true,
   "product": "AES",
-  "version": "0.2.0",
-  "ambp_revision": "2026.12.19-r2",
+  "version": "0.3.0",
+  "ambp_revision": "2026.12.20-r3",
   "steps": {
     "host_probe": {
       "ok": true,
@@ -24,7 +24,7 @@
     "activation_gate": {
       "ok": true,
       "mode": "M2",
-      "activation_id": "act-f4ba3111e2434f34",
+      "activation_id": "act-9daedf325a2d08d8",
       "unactivated_begin_refused": "ACTIVATION_REQUIRED"
     },
     "round_guard": {
@@ -34,8 +34,9 @@
     },
     "ckrs_binding": {
       "ok": true,
-      "gate": "COMPLETED",
-      "completion_bound": true,
+      "contract": "ckrs-v0.5.0",
+      "jit_status": "COMPLETE",
+      "manifest_verified": true,
       "activation_accepts_binding": true
     },
     "cee_demo": {
@@ -48,14 +49,24 @@
     },
     "ambp_bundle": {
       "ok": true,
-      "bundle_digest": "20125757cffa878e60c9fa45e7a8e08cab0c564a4f28223d1c01564de5a89152",
-      "revision": "2026.12.19-r2",
+      "bundle_digest": "32b35490ab3e628ad6ef29478fff576997a3a23c52f13e5f2f58340a87b1fa8d",
+      "revision": "2026.12.20-r3",
       "files_verified": 6
+    },
+    "ckrs_live_binding": {
+      "ok": true,
+      "status": "VERIFIED_READBACK",
+      "obs_version": "0.5.0",
+      "obs_plugin_tree_sha256": "6fbabda2abf9252a32d7660966f5b33d1d688dfbab92f238068c3cab8e7ce82f",
+      "expected_version": "0.5.0",
+      "expected_plugin_tree_sha256": "6fbabda2abf9252a32d7660966f5b33d1d688dfbab92f238068c3cab8e7ce82f",
+      "runtime_dependency_on_pa_ases": false,
+      "basis": "CLI_VERSION_AND_TREE_READBACK_NOT_ATTESTATION"
     }
   },
   "limitations": [
     "Host probe uses caller-supplied tool list; not host attestation.",
-    "CKRS binding is structural TEST_ENV_ONLY (host_authenticity_verified=false).",
+    "CKRS v0.5.0 binding is structural TEST_ENV_ONLY (host_authenticity_verified=false).",
     "CEE demo uses synthetic values only; claim_scope forced NOT_PROVEN; no effectiveness or 1+1>2 claim.",
     "1+1>2, quality/cost superiority, native Plan E2E, formal release and external HOLDs remain NOT_PROVEN/PENDING."
   ]

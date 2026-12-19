@@ -1,10 +1,10 @@
 {
   "mission_id": "AES",
-  "revision": "2026.12.19-r2",
-  "base_ref": "bundle-digest:5eee036e7efd919cdd0483642f4ad9a0ae7cee881372f3227c21eb7324491911",
+  "revision": "2026.12.20-r3",
+  "base_ref": "bundle-digest:20125757cffa878e60c9fa45e7a8e08cab0c564a4f28223d1c01564de5a89152",
   "target_ref": "refs/heads/main",
   "acceptance_ref": "AMBP/acceptance/cases.tsv",
-  "scope_ref": "scope:aes-first-usable",
+  "scope_ref": "scope:aes-v030-cross-core",
   "turns": [
     {
       "id": "U01",
@@ -65,6 +65,34 @@
       "role": "explicit",
       "speaker": "Owner",
       "text": "用戶授權執行升級施工+全棧 LOOP：以 CKRS + PA-ASES Blueprint Compiler + 對應工具鏈研究/編制/升級執行目標（AES v0.1.0）的 AMBP 並自檢修補；以 PA-ASES FDE Stack 落地實作；以原生 GOAL、PLAN、唯讀多子代理並行協作、JIT orchestration + HARNESS + LOOP + 動態 DAG 執行實作→真跑/檢測/審查→研究→RCA→修補→回歸→驗收，全棧 LOOP 最多迭代 3 次。最大化重用既有工具鏈、只做必要最小自建；測試以非商業個人/社群使用平衡成本與可用性；產物置於 AES_Workspace 並授權使用本地憑證推送 shw097-team/AES。"
+    },
+    {
+      "id": "U08",
+      "role": "explicit",
+      "speaker": "Owner",
+      "text": "Owner 決策 2026-12-20：CKRS 用 v0.5.0 為整合基線；v0.6.1 與 v0.6.2 是失敗版本的反例，不得作主用、升級基線或部署候選；歷史 tags/ZIP/證據保留但隔離。"
+    },
+    {
+      "id": "U09",
+      "role": "explicit",
+      "speaker": "Owner",
+      "text": "Owner 授權 2026-12-20：將現版 PA-ASES 與 CKRS 凍結並複製進 AES_Workspace，命名為 AES-PA-ASES 與 AES-CKRS；完成 AES × PA-ASES × CKRS 全域整合升級，產出完整可用的新版 AES；全棧 LOOP 最多 5 次，成功即停。"
+    },
+    {
+      "id": "U10",
+      "role": "explicit",
+      "speaker": "Owner",
+      "text": "必須掛載 AES + CKRS + PA-ASES FDE Stack + PA-ASES Blueprint Compiler；以 Blueprint Compiler 研究、編制、自檢修補 AMBP，再以 FDE Stack 實作；原生多子代理並行、貼合原生能力不重作、JIT/HARNESS/LOOP/動態 DAG、施工→審查/測試→研究→RCA→修補→回歸→驗收；產物置 AES_Workspace；授權憑證上推 shw097-team/AES 並讀回。"
+    },
+    {
+      "id": "C01",
+      "role": "conflict",
+      "speaker": "Owner decision",
+      "conflict_id": "ckrs-baseline-2026-12-20",
+      "supersedes": [
+        "R02"
+      ],
+      "text": "2026-12-19 藍圖/舊計畫的 CKRS 0.6.1 基線已被 Owner 2026-12-20 決策取代：CKRS v0.5.0 唯一基線，0.6.1/0.6.2 僅失敗反例；任何舊 0.6.1 pin、bridge 或部署建議不得再生效。"
     }
   ],
   "attachments": [],
@@ -72,14 +100,14 @@
     "不建第 4 個 plugin、不建第二 runtime/scheduler/Goal/Plan/ledger 或 daemon",
     "不修改或重作 Codex 原生 Goal/Plan/subagent 研究能力；AES 只做貼合路由與契約",
     "不修改 PA-ASES_Workspace 與 CKRS_Workspace（僅唯讀引用）",
-    "不改 PA-ASES 291/226 分母、expected、Oracle、trust-root、PRODUCT_HOLD/J5；不改 CKRS v0.6.1 release/tag/zip",
+    "不改 PA-ASES 291/226 分母、expected、Oracle、trust-root、PRODUCT_HOLD/J5；保留 CKRS v0.5.0 baseline 與 v0.6.1/v0.6.2 反例 tags/zip/receipts 但不作 active baseline",
     "不宣稱 1+1>2、品質/成本勝過原生或正式 release（未經 CEE 實跑 PASS 前一律 NOT_PROVEN）",
     "不捏造 telemetry、不把結構 receipt 當 host authenticity、不把 Python thread 當原生子代理"
   ],
   "requirements": [
     {
       "id": "REQ-AES-001",
-      "text": "Profile 與主權邊界：3 既有 plugin（0.3.4/0.1.0/0.6.1）＋單一 aes-joint 資料 profile＋python -m aes；無第 4 plugin/runtime/scheduler；Main 單一 canonical writer；CKRS runtime 不依賴 PA-ASES。"
+      "text": "歷史 v0.2.0 基線（現行 CKRS baseline 以 REQ-AES-017 為準）：Profile 與主權邊界：3 既有 plugin（0.3.4/0.1.0/0.6.1）＋單一 aes-joint 資料 profile＋python -m aes；無第 4 plugin/runtime/scheduler；Main 單一 canonical writer；CKRS runtime 不依賴 PA-ASES。"
     },
     {
       "id": "REQ-AES-002",
@@ -91,7 +119,7 @@
     },
     {
       "id": "REQ-AES-004",
-      "text": "單一 Goal/Plan 綁定與 CKRS 子 run 綁定：bind-ckrs 驗 gate ACTIVE/COMPLETED、run_binding 全部 SHA、host activation/completion hash，輸出父子 binding receipt（LOCAL_TEST_ENV_ONLY_STRUCTURAL）；tamper/缺件拒；不得第二 active plan。"
+      "text": "歷史 v0.2.0 CKRS binding（已由 REQ-AES-019/021 的 v0.5 bridge 取代；0.6.x 不得作 active）：單一 Goal/Plan 綁定與 CKRS 子 run 綁定：bind-ckrs 驗 gate ACTIVE/COMPLETED、run_binding 全部 SHA、host activation/completion hash，輸出父子 binding receipt（LOCAL_TEST_ENV_ONLY_STRUCTURAL）；tamper/缺件拒；不得第二 active plan。"
     },
     {
       "id": "REQ-AES-005",
@@ -127,7 +155,7 @@
     },
     {
       "id": "REQ-AES-013",
-      "text": "v0.2.0 Activation 強制閘門與單一 active Goal/Plan：activation validate 檢 GoalCard、ACTIVE ExecPlan、LaneMatrix（M1 單 lane；M2–M4 2–4 read-only disjoint lanes、distinct worktree/base_commit）、full HostCapabilityReceipt（AVAILABLE/ok/missing 空/goal,spawn,send,wait,close 全 true/plan_mode 一致/host_authenticity_verified=false）與 CKRS binding（parent goal/plan digest、checks.run_binding_verified、mission、scope）；RoundGuard.register_activation 以 mission_id PK 登記唯一 active activation（不同 receipt → ACTIVATION_CONFLICT、同 receipt 冪等）；round begin 與 effect begin 未登記 → ACTIVATION_REQUIRED。"
+      "text": "v0.2.0 Activation 條文（v0.3 新增 ckrs_full 必填 binding、M1 single_lane_reason 見 REQ-AES-021）：v0.2.0 Activation 強制閘門與單一 active Goal/Plan：activation validate 檢 GoalCard、ACTIVE ExecPlan、LaneMatrix（M1 單 lane；M2–M4 2–4 read-only disjoint lanes、distinct worktree/base_commit）、full HostCapabilityReceipt（AVAILABLE/ok/missing 空/goal,spawn,send,wait,close 全 true/plan_mode 一致/host_authenticity_verified=false）與 CKRS binding（parent goal/plan digest、checks.run_binding_verified、mission、scope）；RoundGuard.register_activation 以 mission_id PK 登記唯一 active activation（不同 receipt → ACTIVATION_CONFLICT、同 receipt 冪等）；round begin 與 effect begin 未登記 → ACTIVATION_REQUIRED。"
     },
     {
       "id": "REQ-AES-014",
@@ -139,13 +167,45 @@
     },
     {
       "id": "REQ-AES-016",
-      "text": "v0.2.0 契約硬化：load_profile 全欄位（plugin_bindings/lanes/activation 精確清單/budget/modes/claim_status）；scope 拒絕對、drive、UNC、..並正規化 ./ // 大小寫；probe_host token 邊界防 substring 誤判；manifest exclude 限相對路徑、排除 out 自身並記錄 excluded、驗 duplicate/file_count/total_bytes/sha256、不跟隨 symlink/reparse；bundle 驗必要 5 成員、unique、role、安全路徑、digest；ckrs_bridge 拒非物件 JSON、drive、traversal、symlink 越界；argparse 錯誤一律 JSON exit 2；新增 activation/lanes CLI。"
+      "text": "v0.2.0 契約硬化（v0.3 增量見 REQ-AES-017..024）：v0.2.0 契約硬化：load_profile 全欄位（plugin_bindings/lanes/activation 精確清單/budget/modes/claim_status）；scope 拒絕對、drive、UNC、..並正規化 ./ // 大小寫；probe_host token 邊界防 substring 誤判；manifest exclude 限相對路徑、排除 out 自身並記錄 excluded、驗 duplicate/file_count/total_bytes/sha256、不跟隨 symlink/reparse；bundle 驗必要 5 成員、unique、role、安全路徑、digest；ckrs_bridge 拒非物件 JSON、drive、traversal、symlink 越界；argparse 錯誤一律 JSON exit 2；新增 activation/lanes CLI。"
+    },
+    {
+      "id": "REQ-AES-017",
+      "text": "CKRS v0.5.0 baseline：profile plugin_bindings 精確為 pa-ases-blueprint-compiler 0.3.4、pa-ases-fde-stack 0.1.0、ckrs 0.5.0；pin plugin tree 6fbabda2…；0.6.1/0.6.2 binding 一律 DEPRECATED／拒，只可作 legacy 歷史讀取。"
+    },
+    {
+      "id": "REQ-AES-018",
+      "text": "P-1 Freeze & Import：AES-PA-ASES 來源為 PA main 8a9493e（tree 54b886d），AES-CKRS 來源為 CKRS main 2ec7090（tree b48c570、plugin tree 6fbabda）；新 clone 無 origin remote、baseline tag、SHA-256 inventory、無 gitfile/cache/secret；不改 plugin ID/version/tag，不公開散布上游副本。"
+    },
+    {
+      "id": "REQ-AES-019",
+      "text": "CKRS v0.5 read-only bridge：核 brief↔jit 綁定、JIT O0–O8 完成與 triggered O6、query-summary、report-audit、delivery-manifest 全雜湊；輸出新 AES_CKRS_V050_BINDING_RECEIPT（LOCAL_TEST_ENV_ONLY_STRUCTURAL、host_authenticity_verified=false）；偵測 0.6.x 檔案即拒。"
+    },
+    {
+      "id": "REQ-AES-020",
+      "text": "單一 Goal/Plan 與三輪不重置：RoundGuard 以 stable goal_key 綁 mission；new mission_id／rename 不可重用同一 goal_key 重開；ACCEPTED 必須提供 64-hex acceptance_digest 與非空 evidence_ref，缺則 ACCEPTANCE_EVIDENCE_REQUIRED 且保留 IN_FLIGHT。"
+    },
+    {
+      "id": "REQ-AES-021",
+      "text": "Activation 真消費：validate_activation 新增 ckrs_full；M2–M4 請求 CKRS full 而無 v0.5 binding → CKRS_BINDING_REQUIRED；M1 單 lane 必須有非空 single_lane_reason；CKRS binding 必須為 v0.5 receipt。doctor 可帶 --ckrs-root 執行 CKRS version 比較 live version/tree；未提供標 NOT_PROVIDED，不符必須 ok=false。"
+    },
+    {
+      "id": "REQ-AES-022",
+      "text": "CEE 證據來源 gate：非 synthetic study 的 trial 必須有 telemetry_verified=true、非空 raw_ref 及 judge_provenance{judge_id,independent_of_maker=true,raw_ref}；任何缺失不得 G0/PASS 或 claim 1+1>2，回 EVIDENCE_UNVERIFIED/NOT_PROVEN；type 不符在 record_trial 即拒。"
+    },
+    {
+      "id": "REQ-AES-023",
+      "text": "AMBP v0.3 與工具鏈：以 PA-ASES Blueprint Compiler 重編 sources r3 → 四 PACK/dag/discovery/bundle；自檢 validate_bundle；FDE Execute/Assure/Deliver 方法落地；全棧工程 LOOP ≤5 iterations（product L3 delivery rounds 仍 ≤3，兩者分層不得混計）。"
+    },
+    {
+      "id": "REQ-AES-024",
+      "text": "交付與邊界：完整測試/E2E/fresh review/secret scan/manifest/建置安裝或 verify/readback 證據；憑證僅本機 helper；push 至 shw097-team/AES 並 remote SHA/tree 一致；PA PRODUCT_HOLD/J5、CKRS/AES license PENDING、native Plan LIMITED、1+1>2 NOT_PROVEN、正式 release NOT_AUTHORIZED 不變。"
     }
   ],
   "domain_terms": [
     {
       "term": "AES",
-      "meaning": "Agentic Engineering Stack：PA-ASES × CKRS 的組合與路由契約（本專案 v0.1.0）"
+      "meaning": "Agentic Engineering Stack：PA-ASES × CKRS 的組合與路由契約（本專案 v0.3.0）"
     },
     {
       "term": "AMBP",
@@ -182,6 +242,30 @@
     {
       "term": "TEST_ENV_ONLY",
       "meaning": "本地結構/測試證據，非正式資格、非 host authenticity、非 J5"
+    },
+    {
+      "term": "AES-PA-ASES",
+      "meaning": "AES_Workspace 內凍結的 PA-ASES 工程核心複本；目錄別名，不改上游 plugin identity。"
+    },
+    {
+      "term": "AES-CKRS",
+      "meaning": "AES_Workspace 內凍結的 CKRS v0.5.0 知識研究核心複本；目錄別名，不改 ckrs plugin identity。"
+    },
+    {
+      "term": "CKRS v0.5.0 Baseline",
+      "meaning": "Owner 2026-12-20 指定的唯一 CKRS 整合基線；v0.6.1/v0.6.2 只作失敗反例。"
+    },
+    {
+      "term": "GoalKey",
+      "meaning": "跨 mission alias 的穩定 logical goal 鍵；同一 key 不得換 mission_id 重開三輪。"
+    },
+    {
+      "term": "AcceptanceBinding",
+      "meaning": "ACCEPTED 必須綁 acceptance_digest 與 evidence_ref 的同 digest 驗收證據。"
+    },
+    {
+      "term": "ProvenanceGate",
+      "meaning": "非 synthetic CEE 的 telemetry/judge provenance 必要欄位 gate；缺則 NOT_PROVEN。"
     }
   ],
   "components": [
@@ -191,11 +275,11 @@
     },
     {
       "name": "AES CLI",
-      "role": "python -m aes：version/doctor/profile/host-probe/plan/round/strategy/effect/bind-ckrs/cee/manifest"
+      "role": "python -m aes：version/doctor/profile/host-probe/plan/round/strategy/effect/bind-ckrs-v050/cee/manifest；doctor --ckrs-root live readback"
     },
     {
       "name": "RoundGuard",
-      "role": "src/aes/round_guard.py：missions/rounds/strategies/effects 的 SQLite 原子狀態"
+      "role": "src/aes/round_guard.py：missions/rounds/strategies/effects/activations/goal_bindings SQLite 原子狀態；goal_key 反重置；ACCEPTED 綁 digest/evidence"
     },
     {
       "name": "Orchestration validators",
@@ -203,7 +287,7 @@
     },
     {
       "name": "CKRS bridge",
-      "role": "src/aes/ckrs_bridge.py：唯讀驗證 CKRS 0.6.1 run gate 與 host receipts，輸出父子 binding receipt"
+      "role": "src/aes/ckrs_bridge.py 僅 legacy 0.6.1 歷史 reader；src/aes/ckrs_v050_bridge.py 為 v0.3 active read-only v0.5 bridge"
     },
     {
       "name": "PA-ASES bridge",
@@ -211,29 +295,45 @@
     },
     {
       "name": "CEE module",
-      "role": "src/aes/cee.py：preregister/holdout/trial/evaluate（N/P/C/J interaction）"
+      "role": "src/aes/cee.py：preregister/holdout/trial/evaluate；PASS 需非 synthetic provenance（telemetry+judge）"
     },
     {
       "name": "PA-ASES plugins",
       "role": "外部唯讀工具鏈：blueprint-compile 0.3.4、fde-execute/assure/deliver 0.1.0"
     },
     {
-      "name": "CKRS 0.6.1",
-      "role": "外部唯讀研究 gate：research-bootstrap/host-receipt-verify/research-closeout"
+      "name": "CKRS 0.6.1/v0.6.2 counterexamples",
+      "role": "tags/ZIP/receipts 保留作失敗反例；不作 active baseline"
     },
     {
       "name": "Activation registry",
-      "role": "RoundGuard activations 表：mission_id PK、receipt_digest、mode、goal/plan/lane digests；單一 active Goal/Plan＋replay idempotent＋衝突拒"
+      "role": "RoundGuard activations + ckrs_full binding gate + M1 single_lane_reason；單一 active Goal/Plan＋replay idempotent＋衝突拒"
     },
     {
-      "name": "CKRS 0.6.1 research run",
-      "role": "v0.2.0 AMBP 更新之授權研究：host-activation-probe→research-bootstrap→2 唯讀子代理→gate receipt→JIT O0–O8→closeout（STRUCTURAL_ONLY_LOCAL_TEST）"
+      "name": "CKRS v0.5.0 research run (active)",
+      "role": "現行 v0.5 OutcomeContract/JIT/report-audit/query-summary/delivery-manifest 結構 run；LOCAL_TEST_ENV_ONLY_STRUCTURAL"
+    },
+    {
+      "name": "AES-PA-ASES",
+      "role": "frozen snapshot of PA-ASES main@8a9493e in AES_Workspace; PRODUCT_HOLD; engineering core input"
+    },
+    {
+      "name": "AES-CKRS",
+      "role": "frozen snapshot of CKRS v0.5.0 rollback main@2ec7090 in AES_Workspace; research core input"
+    },
+    {
+      "name": "CKRS v0.5 bridge",
+      "role": "read-only hash/receipt verifier for OutcomeContract/JIT/report-audit/query-summary/manifest"
+    },
+    {
+      "name": "Goal binding registry",
+      "role": "SQLite goal_key → mission_id uniqueness preventing alias/reset of three-round budget"
     }
   ],
   "contracts": [
     {
       "name": "core/profiles/aes-joint.json",
-      "rule": "max_delivery_rounds=3、early_stop=true、reset_on_resume=false、max strategies=2、shared active children=3、CKRS lanes 2–4"
+      "rule": "product_version=0.3.0／ambp_revision=2026.12.20-r3／ckrs=0.5.0＋tree 6fbabda；max_delivery_rounds=3、early_stop=true、reset_on_resume=false、strategies=2、shared active children=3"
     },
     {
       "name": "core/contracts/aes-orchestration.schema.json",
@@ -252,8 +352,8 @@
       "rule": "APPLIED 冪等；UNKNOWN 需 reconcile；NOT_APPLIED 僅一次重試；第三策略拒"
     },
     {
-      "name": "REQ-AES-004",
-      "rule": "CKRS binding 檢 run_binding.files 全部 SHA、gate status ACTIVE/COMPLETED、host-activation/completion kind/phase/hash"
+      "name": "REQ-AES-019 (supersedes REQ-AES-004 binding shape)",
+      "rule": "v0.5 brief↔jit、required JIT nodes/triggered O6、query-summary、report-audit、delivery-manifest 全 hash 綁定；legacy 0.6.x 拒"
     },
     {
       "name": "REQ-AES-010",
@@ -265,11 +365,35 @@
     },
     {
       "name": "REQ-AES-013",
-      "rule": "activation validate → ActivationReceipt（+lane_matrix_digest）；register_activation mission PK 單一 active；round/effect begin 消費 activation"
+      "rule": "activation validate 產生 receipt；M2–M4 --ckrs-full 必填 v0.5 binding；M1 必填 single_lane_reason；register mission PK 單一 active"
     },
     {
       "name": "REQ-AES-016",
       "rule": "manifest excluded 相對路徑 roundtrip＋structural metadata；bundle required/unique/role；CKRS bridge dict/containment；CLI JSON error"
+    },
+    {
+      "name": "AES_CKRS_BINDING_RECEIPT",
+      "rule": "legacy 0.6.1 only; isolated read-only migration evidence; never accepted by v0.3 activation"
+    },
+    {
+      "name": "AES_CKRS_V050_BINDING_RECEIPT",
+      "rule": "v0.5 brief/jit/report-audit/query-summary/delivery-manifest hash-bound; LOCAL_TEST_ENV_ONLY_STRUCTURAL"
+    },
+    {
+      "name": "goal_bindings table",
+      "rule": "goal_key PRIMARY KEY 與 mission_id UNIQUE；新 mission alias 重用 key → GOAL_KEY_CONFLICT"
+    },
+    {
+      "name": "round.finish ACCEPTED",
+      "rule": "must include 64-hex acceptance_digest and non-empty evidence_ref; missing → ACCEPTANCE_EVIDENCE_REQUIRED"
+    },
+    {
+      "name": "CEE provenance",
+      "rule": "non-synthetic PASS requires telemetry_verified + raw_ref + judge_provenance(independent_of_maker=true) on every trial"
+    },
+    {
+      "name": "doctor live binding",
+      "rule": "--ckrs-root executes read-only ckrs version and compares pinned 0.5.0 plugin tree; mismatch fails"
     }
   ],
   "hosts": [
@@ -294,9 +418,9 @@
       "state": "LIMITED_NOT_TESTED"
     },
     {
-      "host": "CKRS 0.6.1 gate (plugin cache)",
-      "role": "授權研究/證據 gate；僅結構 TEST_ENV_ONLY",
-      "state": "VERIFIED_LOCAL_STRUCTURAL"
+      "host": "CKRS v0.5.0 (frozen snapshot / installed plugin)",
+      "role": "OutcomeContract/JIT/search/evidence/report-audit/manifest；0.6.x 僅反例；結構 TEST_ENV_ONLY",
+      "state": "VERIFIED_READBACK_0_5_0"
     }
   ],
   "dag": [
@@ -407,12 +531,60 @@
       "depends_on": "T16;T17",
       "write_scope": "tests;scripts;docs;evidence;README.md;DELIVERY-MANIFEST.json",
       "expected": "pytest 全綠、真 E2E、fresh review 0 P0/P1、manifest/secret scan/push readback/clean clone 驗證"
+    },
+    {
+      "task_id": "T19",
+      "depends_on": "",
+      "write_scope": "AES_Workspace/AES-PA-ASES;AES_Workspace/AES-CKRS;AES_Workspace/freeze-manifests",
+      "expected": "P-1 curated clone tree/plugin tree 相符、無 upstream remote、manifest/tag 完整"
+    },
+    {
+      "task_id": "T20",
+      "depends_on": "T19",
+      "write_scope": "AMBP/sources.json;AMBP/bundle;AMBP/blueprint",
+      "expected": "sources r3 經 PA-ASES compile，bundle 驗證 PASS"
+    },
+    {
+      "task_id": "T21",
+      "depends_on": "T20",
+      "write_scope": "core/profiles;src/aes;tests",
+      "expected": "AES 0.3.0 profile 綁 CKRS 0.5.0、legacy 0.6.1 拒"
+    },
+    {
+      "task_id": "T22",
+      "depends_on": "T21",
+      "write_scope": "src/aes/ckrs_v050_bridge.py;src/aes/cli.py;tests/test_ckrs_v050_bridge.py",
+      "expected": "v0.5 真 run 正測；tamper/legacy 負測"
+    },
+    {
+      "task_id": "T23",
+      "depends_on": "T21",
+      "write_scope": "src/aes/round_guard.py;tests/test_round_guard.py",
+      "expected": "goal_key alias 不可重置；ACCEPTED 必綁 acceptance digest/evidence"
+    },
+    {
+      "task_id": "T24",
+      "depends_on": "T21",
+      "write_scope": "src/aes/orchestration.py;tests/test_orchestration.py",
+      "expected": "ckrs_full 缺 binding 拒；M1 single_lane_reason 必填"
+    },
+    {
+      "task_id": "T25",
+      "depends_on": "T21",
+      "write_scope": "src/aes/cee.py;tests/test_cee.py",
+      "expected": "非 synthetic 無 provenance 不得宣 1+1>2；synthetic 仍 NOT_PROVEN"
+    },
+    {
+      "task_id": "T26",
+      "depends_on": "T22;T23;T24;T25",
+      "write_scope": "tests;scripts;docs;evidence;delivery;README.md;DELIVERY-MANIFEST.json",
+      "expected": "全套 pytest/E2E/fresh review/secret scan/build/install verify/push readback；LOOP ≤5；邊界保留"
     }
   ],
   "acceptance_cases": [
     {
       "id": "AC-AES-01",
-      "expected": "version 0.2.0/2026.12.19-r2/aes-joint；profile 精確值（三輪、early stop、resume 不重置、lanes 3/2/4＋require_lane_matrix_for_modes M1–M4、M0–M4、claim NOT_PROVEN）；doctor 唯讀且 profile+AMBP bundle ok"
+      "expected": "version 0.3.0/2026.12.20-r3/aes-joint；profile ckrs=0.5.0＋plugin tree 6fbabda、三輪、early stop、resume 不重置、lanes 3/2/4、require_single_lane_reason、claim NOT_PROVEN；doctor 唯讀且 profile+AMBP bundle ok"
     },
     {
       "id": "AC-AES-02",
@@ -428,11 +600,11 @@
     },
     {
       "id": "AC-AES-05",
-      "expected": "round1/2 FAILED→READY；ACCEPTED 立即 terminal；round3 FAILED→EXHAUSTED；第4次 begin exit2 TERMINAL_STATE；rounds_used 保持 3；CLI flow 一致"
+      "expected": "round1/2 FAILED→READY；ACCEPTED 需 acceptance_digest/evidence_ref 且立即 terminal；round3 FAILED→EXHAUSTED；第4次 begin exit2 TERMINAL_STATE；rounds_used 保持 3；CLI flow 一致"
     },
     {
       "id": "AC-AES-06",
-      "expected": "UNKNOWN→BLOCKED_UNKNOWN 不得 reopen；同 mission binding/deadline/max_rounds 不同 MISSION_BINDING_CHANGED；resume/init 不重置 rounds_used 且續號；逾期 SCOPE_EXPIRED；stale round STALE_ROUND；empty candidate/invalid outcome 拒"
+      "expected": "UNKNOWN→BLOCKED_UNKNOWN 不得 reopen；stable 64-hex goal_key 必填、同 key 換 mission/binding → GOAL_KEY_CONFLICT；同 mission binding/deadline/max_rounds 不同 MISSION_BINDING_CHANGED；resume/init 不重置 rounds_used；逾期 SCOPE_EXPIRED；stale STALE_ROUND"
     },
     {
       "id": "AC-AES-07",
@@ -448,11 +620,11 @@
     },
     {
       "id": "AC-AES-10",
-      "expected": "合法 ACTIVE/COMPLETED gate 產出 AES_CKRS_BINDING_RECEIPT、run_binding_verified=true、ACTIVE 無 completion、COMPLETED 綁 completion；host_authenticity_verified=false；LOCAL_TEST_ENV_ONLY_STRUCTURAL；tamper 任一 hash/缺 gate/缺 completion/digest 非64hex 皆 CKRS_BINDING_INVALID"
+      "expected": "歷史 legacy CKRS 0.6.1 reader 僅供既有證據遷移稽核（AES_CKRS_BINDING_RECEIPT）；不是 v0.3 active baseline、不得被 activation 接受；v0.5 現行 binding 見 AC-AES-28"
     },
     {
       "id": "AC-AES-11",
-      "expected": "CKRS full lanes 2–4（1 lane LANE_COUNT）；4 lanes 分波 [3,1]；lane scope 重疊 LANE_SCOPE_OVERLAP；canonical_writer=true LANES_CANONICAL_WRITER；重複 lane_id LANES_DUPLICATE；activation：M1 要 ExecPlan、M2–M4 要 GoalCard+ExecPlan+HostReceipt；M3 portable strict_native_claim=BLOCKED_LIMITED_PORTABLE_FALLBACK"
+      "expected": "CKRS full lanes 2–4（1 lane LANE_COUNT）；4 lanes 分波 [3,1]；lane scope 重疊 LANE_SCOPE_OVERLAP；canonical_writer=true 拒；重複 lane_id 拒；activation M1 必須 single_lane_reason"
     },
     {
       "id": "AC-AES-12",
@@ -460,19 +632,19 @@
     },
     {
       "id": "AC-AES-13",
-      "expected": "src/aes 無 import pa_ases/ckrs（含 from）；原始碼無寫入 PA-ASES_Workspace/CKRS_Workspace 路徑；原 workspace 未修改；CR-AES-001..005 存在、無虛構簽章、stdlib-only"
+      "expected": "src/aes 無 import pa_ases/ckrs（含 from）；原始碼無寫入 PA-ASES_Workspace/CKRS_Workspace 路徑；stdlib-only；CR-AES-001..017 存在、無虛構簽章"
     },
     {
       "id": "AC-AES-14",
-      "expected": "全套 pytest 8 個 test 模組全部通過、exit0、0 failed/0 error（精確 test 數見 evidence/tests/pytest-receipt.json 與 docs/LOOP-REPORT.md）；raw stdout/stderr/exit 存 evidence/tests；任何 skip 具名"
+      "expected": "全套 v0.3 pytest 全部通過、exit0、0 failed/0 error、named skip；raw stdout/stderr/exit 存 evidence/tests/pytest-v03.txt 與 pytest-v03-receipt.json"
     },
     {
       "id": "AC-AES-15",
-      "expected": "E2E summary ok=true（v0.2.0）：host probe AVAILABLE/plan_available=false；activation M2 成功且未激活 begin 拒；round3 EXHAUSTED/fourth begin TERMINAL_STATE；CKRS gate COMPLETED/completion_bound=true/host_authenticity_verified=false；CEE demo synthetic=true/claim_scope NOT_PROVEN；bundle files_verified>=6；profile claim NOT_PROVEN"
+      "expected": "E2E summary v0.3.0 ok=true：host probe AVAILABLE/portable fallback；activation M2 成功＋未激活 begin 拒；round3 EXHAUSTED；CKRS v0.5 binding 被 activation --ckrs-full 接受；CEE synthetic NOT_PROVEN；CKRS v0.5 doctor VERIFIED_READBACK；AMBP r3 bundle verify"
     },
     {
       "id": "AC-AES-16",
-      "expected": "LOOP log 迭代 1..N（N<=3；v0.2.0 升級輪）具名且含 execute/review/test/research/rca/repair/regression/acceptance；未完成列 partial/HOLD，不開第 4 次；v0.1.0 歷史 5-iteration log 另行保留"
+      "expected": "工程 LOOP log v0.3 iterations 1..N（N<=5）具名且含 execute/review/test/research/rca/repair/regression/acceptance；產品 L3 仍 ≤3、兩者分層；未完成列 partial/HOLD、不開第6次；v0.1.0/v0.2 歷史 log 保留"
     },
     {
       "id": "AC-AES-17",
@@ -484,7 +656,7 @@
     },
     {
       "id": "AC-AES-19",
-      "expected": "activation gate：M2 缺 Goal/Plan/LaneMatrix/Host receipt 任一 → ACTIVATION_REQUIRED/BLOCKED_HOST_CAPABILITY；host ok=false/flag false/auth true → HOST_RECEIPT_INVALID；DRAFT/SUPERSEDED plan → PLAN_NOT_ACTIVE；bare/mismatched CKRS binding → CKRS_BINDING_INVALID；回合/效果未登記 activation → ACTIVATION_REQUIRED；同 mission 第二個不同 activation → ACTIVATION_CONFLICT；同 receipt 冪等"
+      "expected": "activation gate：M2 缺 Goal/Plan/LaneMatrix/Host receipt → ACTIVATION_REQUIRED；DRAFT plan、bad host、bare/legacy CKRS binding 拒；M2–M4 --ckrs-full 需 v0.5 binding；M1 需 single_lane_reason；單一 active activation 衝突拒"
     },
     {
       "id": "AC-AES-20",
@@ -504,15 +676,51 @@
     },
     {
       "id": "AC-AES-24",
-      "expected": "bundle/bridge：bundle 必要 5 成員、unique、role、安全路徑、digest、unexpected 拒；ckrs_bridge 非物件 JSON/drive/traversal 拒；argparse 缺參數/未知命令/錯型別 → JSON BAD_ARGUMENTS exit2"
+      "expected": "bundle 必要成員、unique、role、安全路徑、digest、unexpected 拒；legacy ckrs_bridge 非物件 JSON/drive/traversal 拒（僅 legacy）；argparse 缺參數/未知命令/錯型別 → JSON BAD_ARGUMENTS exit2"
     },
     {
       "id": "AC-AES-25",
-      "expected": "v0.2.0 E2E：host probe AVAILABLE/portable fallback；activation gate M2 成功＋未激活 begin 拒；round3 EXHAUSTED；CKRS completed binding；CEE synthetic demo claim_scope NOT_PROVEN；AMBP r2 bundle 由 PA-ASES compile 產生且 verify PASS；doctor ok"
+      "expected": "v0.3.0 E2E：host probe AVAILABLE/portable fallback；activation M2；round3 EXHAUSTED；v0.5 binding／CKRS full；CEE synthetic NOT_PROVEN；AMBP r3 bundle；doctor live VERIFIED_READBACK"
     },
     {
       "id": "AC-AES-26",
-      "expected": "最終交付：pytest 全綠 raw、fresh review（新 context）0 P0/P1、secret scan 0、commit/push readback 一致、clean clone 同 digest 驗證、DELIVERY-MANIFEST 重建驗證 PASS、LOOP ≤3 iterations 具名、1+1>2/NOT_PROVEN 與 HOLD 邊界保留"
+      "expected": "最終 v0.3 交付：pytest raw、fresh review 0 P0/P1、secret scan 0、commit/push readback、clean clone 同 digest、DELIVERY-MANIFEST 驗證 PASS、工程 LOOP ≤5、1+1>2/NOT_PROVEN 與 HOLD 邊界保留"
+    },
+    {
+      "id": "AC-AES-27",
+      "expected": "P-1：AES-PA-ASES tree 54b886d 與 AES-CKRS tree b48c570/plugin tree 6fbabda 相符；新 clone 無 origin；plugin identity/上游檔案未改；SHA inventory 完整"
+    },
+    {
+      "id": "AC-AES-28",
+      "expected": "CKRS v0.5：profile 0.5.0＋tree；bind-ckrs-v050 對 fresh v0.5 run 成功、tamper/legacy artifact/unlisted/manifest-O6 錯誤拒；doctor --ckrs-root 只在 name/version/tree/runtime_dependency 全符才 VERIFIED_READBACK，否則 ok=false"
+    },
+    {
+      "id": "AC-AES-29",
+      "expected": "GoalKey：同 goal_key 換 mission_id 被 GOAL_KEY_CONFLICT 拒；既有 mission 三輪狀態不可重置或擴張。"
+    },
+    {
+      "id": "AC-AES-30",
+      "expected": "缺 acceptance_digest/evidence_ref → ACCEPTANCE_EVIDENCE_REQUIRED 且保持 IN_FLIGHT；齊備才 ACCEPTED 且 round 記錄綁定"
+    },
+    {
+      "id": "AC-AES-31",
+      "expected": "M2–M4 --ckrs-full 無 v0.5 binding → CKRS_BINDING_REQUIRED；M1 缺 single_lane_reason → SINGLE_LANE_JUSTIFIED_REQUIRED；M1 非物件 lane → LANES_INVALID；合規 v0.5 binding 成功"
+    },
+    {
+      "id": "AC-AES-32",
+      "expected": "非 synthetic trial 缺 telemetry_verified/raw_ref/judge_provenance → EVIDENCE_UNVERIFIED、G0 false、claim NOT_PROVEN；型別錯 record_trial 拒；synthetic 仍 NOT_PROVEN、evidence_provenance_verified=false、synergy=false"
+    },
+    {
+      "id": "AC-AES-33",
+      "expected": "sources 2026.12.20-r3（14 turns/24 REQ/26 DAG/35 AC）由 PA-ASES compile 產生 bundle/discovery，bundle/content digest 與 members 驗證 PASS；四 PACK 與 acceptance/OpenSpec 同步"
+    },
+    {
+      "id": "AC-AES-34",
+      "expected": "全套 v0.3 pytest（含 legacy 相容修正＋新 v0.3 tests）全綠；真 CKRS v0.5 run binding、PA bundle verify、activation/round/effect/reconcile、doctor live、manifest 均實際執行"
+    },
+    {
+      "id": "AC-AES-35",
+      "expected": "fresh reviewer 0 P0/P1（或列 residual）；secret scan 0；build wheel/isolated install verify/LKG restore drill；push/remote readback/clean clone 同 digest；工程 LOOP ≤5；HOLD/license/NOT_PROVEN 不變"
     }
   ]
 }

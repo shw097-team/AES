@@ -61,7 +61,8 @@ def evaluate_study(study):
 
 
 def add_trial(study, pair_id, arm, quality, *, critical_errors=0, fake_pass=0,
-              evidence_valid=True, cost=1.0, include_g0=True):
+              evidence_valid=True, cost=1.0, include_g0=True,
+              provenance=True):
     ensure_sealed(study)
     metrics = {"quality": quality}
     if include_g0:
@@ -69,7 +70,18 @@ def add_trial(study, pair_id, arm, quality, *, critical_errors=0, fake_pass=0,
                         "evidence_valid": evidence_valid})
     if cost is not None:
         metrics["cost"] = cost
-    return study.record_trial({"pair_id": pair_id, "arm": arm, "metrics": metrics})
+    trial = {"pair_id": pair_id, "arm": arm, "metrics": metrics}
+    if provenance:
+        trial.update({
+            "telemetry_verified": True,
+            "raw_ref": f"evidence://local/{pair_id}/{arm}/raw.json",
+            "judge_provenance": {
+                "judge_id": "blind-judge-local",
+                "independent_of_maker": True,
+                "raw_ref": f"evidence://local/{pair_id}/{arm}/judge.json",
+            },
+        })
+    return study.record_trial(trial)
 
 
 def add_pair(study, pair_id, *, qn=0.0, qp=0.5, qc=0.5, qj=2.0, cost_n=1.0, cost_j=0.5, **trial_kwargs):
@@ -451,6 +463,9 @@ def test_synthetic_demo_claim_scope_forced_not_proven(tmp_path):
     out = evaluate_study(study)
     assert out["verdict"] == "PASS"  # deterministic synthetic numbers
     assert out["claim_scope"] == "NOT_PROVEN"
+    assert out["evidence_provenance_verified"] is False
+    assert out["provenance_gate_passed"] is True
+    assert out["synergy"] is False
     assert any("SYNTHETIC" in note for note in out["notes"])
 
 
@@ -472,3 +487,32 @@ def test_synthetic_demo_flag_must_be_bool(tmp_path):
         study = Study(tmp_path / f"bad-syn-{idx}")
         with pytest.raises(CeeError):
             study.preregister(base_record(name="syn-bad", synthetic_demo=bad))
+
+
+def test_non_synthetic_missing_provenance_cannot_claim_synergy(tmp_path):
+    study = make_study(tmp_path)
+    for pair in ("p1", "p2", "p3"):
+        add_pair(study, pair, provenance=False)
+    out = evaluate_study(study)
+    assert out["verdict"] == "EVIDENCE_UNVERIFIED"
+    assert out["reason"] == "TELEMETRY_OR_JUDGE_PROVENANCE_REQUIRED"
+    assert out["G0"] is False
+    assert out["claim_scope"] == "NOT_PROVEN"
+    assert out["evidence_provenance_verified"] is False
+
+
+def test_trial_provenance_types_validated(tmp_path):
+    study = make_study(tmp_path)
+    ensure_sealed(study)
+    base = {
+        "pair_id": "p1", "arm": "N",
+        "metrics": {"quality": 1.0, "critical_errors": 0, "fake_pass": 0,
+                    "evidence_valid": True, "cost": 1.0},
+        "telemetry_verified": "yes",
+    }
+    with pytest.raises(CeeError):
+        study.record_trial(base)
+    base["telemetry_verified"] = True
+    base["judge_provenance"] = []
+    with pytest.raises(CeeError):
+        study.record_trial(base)

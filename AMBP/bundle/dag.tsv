@@ -17,3 +17,11 @@ T15	T14	src/aes/round_guard.py;src/aes/cli.py;tests/test_round_guard.py;tests/te
 T16	T15	src/aes/cee.py;tests/test_cee.py	CEE digest/holdout/lock/normalization/synthetic claim_scope 硬化全綠
 T17	T15	src/aes/evidence.py;src/aes/paases_bridge.py;src/aes/ckrs_bridge.py;tests/test_manifest_bundle.py;tests/test_ckrs_bridge.py	manifest/bundle/CKRS bridge 硬化與負測全綠
 T18	T16;T17	tests;scripts;docs;evidence;README.md;DELIVERY-MANIFEST.json	pytest 全綠、真 E2E、fresh review 0 P0/P1、manifest/secret scan/push readback/clean clone 驗證
+T19		AES_Workspace/AES-PA-ASES;AES_Workspace/AES-CKRS;AES_Workspace/freeze-manifests	P-1 curated clone tree/plugin tree 相符、無 upstream remote、manifest/tag 完整
+T20	T19	AMBP/sources.json;AMBP/bundle;AMBP/blueprint	sources r3 經 PA-ASES compile，bundle 驗證 PASS
+T21	T20	core/profiles;src/aes;tests	AES 0.3.0 profile 綁 CKRS 0.5.0、legacy 0.6.1 拒
+T22	T21	src/aes/ckrs_v050_bridge.py;src/aes/cli.py;tests/test_ckrs_v050_bridge.py	v0.5 真 run 正測；tamper/legacy 負測
+T23	T21	src/aes/round_guard.py;tests/test_round_guard.py	goal_key alias 不可重置；ACCEPTED 必綁 acceptance digest/evidence
+T24	T21	src/aes/orchestration.py;tests/test_orchestration.py	ckrs_full 缺 binding 拒；M1 single_lane_reason 必填
+T25	T21	src/aes/cee.py;tests/test_cee.py	非 synthetic 無 provenance 不得宣 1+1>2；synthetic 仍 NOT_PROVEN
+T26	T22;T23;T24;T25	tests;scripts;docs;evidence;delivery;README.md;DELIVERY-MANIFEST.json	全套 pytest/E2E/fresh review/secret scan/build/install verify/push readback；LOOP ≤5；邊界保留

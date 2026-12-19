@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""AES v0.2.0 E2E demo: real CLI invocations producing evidence/e2e receipts.
+"""AES v0.3.0 E2E demo: real CLI invocations producing evidence/e2e receipts.
 
 Run:  python scripts/e2e_demo.py
 No network, no writes to PA-ASES_Workspace or CKRS_Workspace.
@@ -44,7 +44,7 @@ def sha(path: Path) -> str:
 
 def main() -> int:
     E2E.mkdir(parents=True, exist_ok=True)
-    summary = {"ok": True, "product": "AES", "version": "0.2.0", "ambp_revision": "2026.12.19-r2", "steps": {}}
+    summary = {"ok": True, "product": "AES", "version": "0.3.0", "ambp_revision": "2026.12.20-r3", "steps": {}}
 
     # 1) host probe against the real observed tool list
     tools_file = ROOT / "evidence" / "external" / "host-tools-2026-12-19.json"
@@ -59,17 +59,17 @@ def main() -> int:
     plan_dir.mkdir(parents=True, exist_ok=True)
     goal = {
         "goal_id": "goal-aes-v02", "mission_id": "AES",
-        "objective": "Deliver AES v0.2.0 candidate upgrade (activation gate + contract hardening)",
-        "constraints": ["read-only PA-ASES_Workspace and CKRS_Workspace", "max 3 full-stack loops",
+        "objective": "Deliver AES v0.3.0 candidate upgrade (CKRS v0.5 rebaseline + state/provenance gates)",
+        "constraints": ["read-only upstream workspaces; CKRS v0.5.0 baseline", "max 3 product delivery loops; max 5 engineering loops",
                         "no fabricated evidence or release claim"],
-        "verification": ["pytest passes", "AMBP bundle verified", "CKRS 0.6.1 binding verified", "push readback"],
+        "verification": ["pytest passes", "AMBP bundle verified", "CKRS v0.5.0 binding verified", "push readback"],
         "stop_conditions": ["3 loop cap", "safety violation", "Owner cancellation"],
         "acceptance_ref": "AMBP/acceptance/cases.tsv", "scope_ref": "scope:aes-first-usable",
         "source": "PORTABLE_GOAL",
     }
     execplan = {
-        "plan_id": "aes-v02-upgrade-plan", "plan_version": 2, "goal_id": "goal-aes-v02",
-        "status": "ACTIVE", "change_reason": "v0.2.0 upgrade: activation gate and contract hardening",
+        "plan_id": "aes-v03-upgrade-plan", "plan_version": 3, "goal_id": "goal-aes-v02",
+        "status": "ACTIVE", "change_reason": "v0.3.0 upgrade: CKRS v0.5 rebaseline, goal/acceptance/provenance gates",
         "tasks": [
             {"id": "T13", "depends_on": [], "lane": "main", "write_scope": ["AMBP/README.md"], "expected": "AMBP r2 frozen"},
             {"id": "T14", "depends_on": ["T13"], "lane": "main", "write_scope": ["AMBP/blueprint", "AMBP/bundle"], "expected": "AMBP compiled"},
@@ -80,6 +80,9 @@ def main() -> int:
     }
     (plan_dir / "goal-card.json").write_text(json.dumps(goal, ensure_ascii=False, indent=2), encoding="utf-8")
     (plan_dir / "execplan.json").write_text(json.dumps(execplan, ensure_ascii=False, indent=2), encoding="utf-8")
+    sys.path.insert(0, str(ROOT / "src"))
+    from aes.orchestration import canonical_digest
+    goal_key = canonical_digest(goal)
     _, pv = cli("plan", "validate", "--plan", plan_dir / "execplan.json", "--goal-card", plan_dir / "goal-card.json")
     dump("plan-validate.json", pv)
     summary["steps"]["plan_validate"] = {"ok": pv["ok"], "topological_order": pv["topological_order"]}
@@ -87,9 +90,9 @@ def main() -> int:
 
     lanes = [
         {"lane_id": "lane-core", "role": "implementer", "write_scope": ["src/aes/core"], "read_only": True,
-         "canonical_writer": False, "worktree": "../wt-core", "base_commit": "1d96b512be033088b06f9cb802de890136b65f78"},
+         "canonical_writer": False, "worktree": "../wt-core", "base_commit": "06da116341f7e6dd59355208d877db016abba588"},
         {"lane_id": "lane-verify", "role": "verifier_readonly", "write_scope": ["tests/verify"], "read_only": True,
-         "canonical_writer": False, "worktree": "../wt-verify", "base_commit": "1d96b512be033088b06f9cb802de890136b65f78"},
+         "canonical_writer": False, "worktree": "../wt-verify", "base_commit": "06da116341f7e6dd59355208d877db016abba588"},
     ]
     lanes_path = E2E / "lanes-demo.json"
     lanes_path.write_text(json.dumps(lanes, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -103,7 +106,8 @@ def main() -> int:
         state = Path(td) / "state.db"
         base = ["--state", str(state), "--mission", "AES"]
         deadline = time.time() + 600
-        actions.append(("init", cli("round", "init", *base, "--binding", "b1", "--deadline", deadline)[1]))
+        actions.append(("init", cli("round", "init", *base, "--binding", "b1", "--deadline", deadline,
+                                    "--goal-key", goal_key)[1]))
         _, unactivated = cli("round", "begin", *base, "--binding", "b1", expect=(2,))
         actions.append(("begin_without_activation_refused", unactivated))
         assert unactivated["error"]["code"] == "ACTIVATION_REQUIRED"
@@ -148,18 +152,19 @@ def main() -> int:
                                         "fourth_begin_refused": err4["error"]["code"]}
     assert actions[8][1]["state"] == "EXHAUSTED" and err4["error"]["code"] == "TERMINAL_STATE"
 
-    # 4) CKRS 0.6.1 binding (completed real CKRS gate run copied into evidence/external)
-    ckrs_run = ROOT / "evidence" / "external" / "ckrs-run-2026-12-19"
-    if (ckrs_run / "research-gate.json").is_file():
+    # 4) CKRS v0.5.0 binding (real OutcomeContract/JIT run copied into evidence/external)
+    ckrs_run = ROOT / "evidence" / "external" / "ckrs-v050-run-2026-12-20"
+    if (ckrs_run / "brief.json").is_file() and (ckrs_run / "jit-state.json").is_file():
         sys.path.insert(0, str(ROOT / "src"))
         from aes.orchestration import canonical_digest, validate_goal_card
         goal_digest = validate_goal_card(goal)["canonical_digest"]
         plan_digest = canonical_digest(execplan)
-        _, bind = cli("bind-ckrs", "--run-dir", ckrs_run, "--mission-id", "AES",
+        _, bind = cli("bind-ckrs-v050", "--run-dir", ckrs_run, "--mission-id", "AES",
                       "--goal-digest", goal_digest, "--plan-digest", plan_digest,
-                      "--out", E2E / "ckrs-binding-receipt.json")
-        summary["steps"]["ckrs_binding"] = {"ok": bind["ok"], "gate": bind["child_ckrs_run"]["gate_status"],
-                                             "completion_bound": bind["checks"]["completion_receipt_bound"]}
+                      "--out", E2E / "ckrs-v050-binding-receipt.json")
+        summary["steps"]["ckrs_binding"] = {"ok": bind["ok"], "contract": bind["contract_family"],
+                                             "jit_status": bind["child_ckrs_run"]["jit_status"],
+                                             "manifest_verified": bind["checks"]["manifest_verified"]}
         assert bind["ok"] is True and bind["checks"]["run_binding_verified"] is True
         # demonstrate that the produced binding is accepted by the activation gate (canonical digests)
         _, bind_check = cli("activation", "validate", "--mode", "M2",
@@ -167,7 +172,8 @@ def main() -> int:
                             "--plan", plan_dir / "execplan.json",
                             "--host-receipt", E2E / "host-probe.json",
                             "--lanes", lanes_path,
-                            "--ckrs-binding", E2E / "ckrs-binding-receipt.json")
+                            "--ckrs-binding", E2E / "ckrs-v050-binding-receipt.json",
+                            "--ckrs-full")
         dump("ckrs-binding-check.json", bind_check)
         assert bind_check["ok"] is True and bind_check["activation"]["ckrs_binding_digest"]
         summary["steps"]["ckrs_binding"]["activation_accepts_binding"] = True
@@ -225,9 +231,18 @@ def main() -> int:
                                        "revision": b["revision"], "files_verified": b["files_verified"]}
     assert b["ok"] is True
 
+    # 7) live CKRS v0.5.0 plugin readback using the frozen sibling snapshot (optional)
+    frozen_ckrs = ROOT.parent / "AES-CKRS" / "plugin-dist" / "ckrs"
+    if frozen_ckrs.is_dir():
+        _, live_doc = cli("doctor", "--root", ROOT, "--ckrs-root", frozen_ckrs)
+        summary["steps"]["ckrs_live_binding"] = live_doc["checks"]["ckrs_live_binding"]
+        assert live_doc["ok"] is True and live_doc["checks"]["ckrs_live_binding"]["ok"] is True
+    else:
+        summary["steps"]["ckrs_live_binding"] = {"ok": None, "status": "NOT_PROVIDED_SIBLING_SNAPSHOT_MISSING"}
+
     summary["limitations"] = [
         "Host probe uses caller-supplied tool list; not host attestation.",
-        "CKRS binding is structural TEST_ENV_ONLY (host_authenticity_verified=false).",
+        "CKRS v0.5.0 binding is structural TEST_ENV_ONLY (host_authenticity_verified=false).",
         "CEE demo uses synthetic values only; claim_scope forced NOT_PROVEN; no effectiveness or 1+1>2 claim.",
         "1+1>2, quality/cost superiority, native Plan E2E, formal release and external HOLDs remain NOT_PROVEN/PENDING.",
     ]

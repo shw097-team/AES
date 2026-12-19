@@ -15,8 +15,9 @@ def test_profile_values_and_modes():
     p = load_profile(ROOT)
     assert p["kind"] == "AES_JOINT_PROFILE"
     assert p["profile"] == "aes-joint"
-    assert p["product_version"] == "0.2.0"
-    assert p["ambp_revision"] == "2026.12.19-r2"
+    assert p["product_version"] == "0.3.0"
+    assert p["ambp_revision"] == "2026.12.20-r3"
+    assert p["plugin_bindings"]["ckrs"] == "0.5.0"
     assert p["max_delivery_rounds"] == 3
     assert p["early_stop_on_acceptance"] is True
     assert p["reset_rounds_on_resume"] is False
@@ -81,6 +82,8 @@ def test_load_profile_rejects_tampered_contract_fields(tmp_path):
     bad(lambda d: setkey(d, "product_version", "9.9.9"), "prodver")
     bad(lambda d: setkey(d, "ambp_revision", "2099.01.01-r9"), "ambprev")
     bad(lambda d: d["plugin_bindings"].__setitem__("ckrs", "9.9.9"), "ckrsver")
+    bad(lambda d: d.pop("ckrs_plugin_tree_sha256"), "ckrstree")
+    bad(lambda d: d.__setitem__("ckrs_plugin_tree_sha256", "0" * 64), "ckrstreeval")
     bad(lambda d: d["plugin_bindings"].__setitem__("pa-ases-fde-stack", "9.9.9"), "fdever")
 
 
@@ -88,7 +91,8 @@ def test_schema_defs_and_digest_validation():
     schema = json.loads((ROOT / "core" / "contracts" / "aes-orchestration.schema.json").read_text(encoding="utf-8"))
     defs = set(schema["$defs"].keys())
     expected = {"GoalCard", "ExecPlan", "LaneMatrix", "HostCapabilityReceipt", "ActivationReceipt",
-                "DelegationReceipt", "CKRSBindingReceipt", "OrchestrationState", "CEEStudy"}
+                "DelegationReceipt", "CKRSBindingReceipt", "CKRSV050BindingReceipt",
+                "OrchestrationState", "CEEStudy"}
     assert expected <= defs
     assert schema["$defs"]["sha256"]["pattern"] == "^[0-9a-f]{64}$"
     assert schema["$defs"]["GoalCard"]["required"]

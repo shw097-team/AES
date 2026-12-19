@@ -176,3 +176,13 @@ Main (canonical writer)
 - `Study`：exclusive lock 包住 load-validate-save；`_load_state` 驗 prereg/trial digest；holdout sealed→record→open(重雜湊)→evaluate(opened+重雜湊)；confidence==1-alpha；pair strip；非負成本；synthetic claim_scope=NOT_PROVEN。
 - `evidence.build_manifest/verify_manifest`：`excluded` 記錄、out/manifest 精確排除、結構檢查、symlink/reparse 不跟隨。
 - `paases_bridge.verify_bundle`：`_REQUIRED_MEMBERS` + unique + role + safe path + digest；`ckrs_bridge`：dict/containment；`cli`：`_JsonArgumentParser`、`activation validate`、`lanes validate`、effect `--mission` required。
+
+## v0.3.0 設計增量（2026.12.20-r3）
+
+- **CKRS baseline rebase**：profile `plugin_bindings.ckrs=0.5.0`、pin tree `6fbabda…`；activation 只接受 `AES_CKRS_V050_BINDING_RECEIPT`，舊 0.6.1 receipt → `DEPRECATED_CKRS_BINDING`。
+- **v0.5 bridge**：`ckrs_v050_bridge.verify_and_bind` 讀 `brief.json`、`jit-state.json`、`query-summary.json`、`report-audit.json`、`delivery-manifest.json`，驗 manifest 任一成員 bytes/SHA、canonical report hash、JIT required nodes、triggered O6；偵測 legacy 0.6.x artifact 拒。Receipt 固定 `LOCAL_TEST_ENV_ONLY_STRUCTURAL`、`host_authenticity_verified=false`。
+- **doctor**：`--ckrs-root` 以子程序唯讀跑 `ckrs.py version`；比較 name/version `0.5.0`/plugin tree；不符 `ok=false`，未提供則 `NOT_PROVIDED` 不冒充已查。
+- **RoundGuard**：`goal_bindings(goal_key PK, mission_id UNIQUE)`；`init(..., goal_key=None)` 預設 derive SHA256(binding)；同 goal_key 新 mission → `GOAL_KEY_CONFLICT`。`finish(ACCEPTED, acceptance_digest, evidence_ref)` 必填；缺 → `ACCEPTANCE_EVIDENCE_REQUIRED` 並保持 IN_FLIGHT；round row 保存兩值。
+- **Activation**：`validate_activation(..., ckrs_full=False)`；M2–M4 `--ckrs-full` 缺 binding → `CKRS_BINDING_REQUIRED`；M1 single lane 必填 `single_lane_reason`；receipt 只在 caller 綁定後含 `ckrs_binding_digest`。
+- **CEE provenance**：`telemetry_verified=true`、trial `raw_ref`、`judge_provenance`（judge_id/independent_of_maker=true/raw_ref）皆為非 synthetic G0 前置；缺則 `EVIDENCE_UNVERIFIED` 且 claim NOT_PROVEN；record_trial 先驗型別。
+- **AMBP**：`sources.json` r3＝14 turns、24 REQ、26 DAG rows、35 AC；PA-ASES compile 產生 6 member bundle＋discovery；Bundle digest 記於 `docs/UPSTREAM-MAP.json`/交付 manifest。

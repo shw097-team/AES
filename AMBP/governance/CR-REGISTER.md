@@ -2,10 +2,10 @@
 
 | 欄位 | 內容 |
 |---|---|
-| Mission / Project | AES（PA-ASES × CKRS 組合契約；v0.2.0 主用版本 MAIN_PRIMARY，Owner 2026-12-19 由候選升格並併入 main） |
-| 日期 | 2026-12-19（Asia/Taipei） |
-| AMBP Revision | `2026.12.19-r1`（v0.1.0 歷史基準）；`2026.12.19-r2`（v0.2.0 升級，見下方 CR-AES-006..010） |
-| 授權文字（僅 AES scope） | `authorized by user task 2026-12-19` |
+| Mission / Project | AES（PA-ASES × CKRS 組合契約；v0.3.0 全域整合升級候選；v0.2.0 MAIN_PRIMARY 為前版歷史） |
+| 日期 | 2026-12-20（Asia/Taipei；原 register 2026-12-19） |
+| AMBP Revision | `2026.12.20-r3` 現行（v0.3.0，CR-AES-012..017）；`r2`/`r1` 為歷史 |
+| 授權文字（僅 AES scope） | `authorized by Owner tasks 2026-12-19 and 2026-12-20` |
 | 簽章狀態 | 本 register 不產生、不冒用任何密碼學簽章或外部 Owner 簽章 |
 
 > 原則：本 register 只記錄本次 AES 候選工作範圍內之變更提案與 disposition。原 PA-ASES／CKRS workspace 為唯讀輸入；涉及 CKRS 或 PA-ASES 原 Repo 的變更只可保持 `PROPOSED`／`HOLD`，除非原權面另以真實授權核准。不得由 AES 文件或測試通過自我升格為正式資格。
@@ -119,3 +119,43 @@
 - **Disposition**：`ACCEPTED_BY_OWNER_TASK_2026-12-19`（本次 Owner 明確授權「把本SESSION執行內容上推AES的REPO，並把AES本體 v0.2.0 升格為主用，並且併入MAIN」）。
 - **內容**：AES 本體 v0.2.0（AMBP `2026.12.19-r2`）由候選升格為 **主用版本 `MAIN_PRIMARY`**；已通過審查的原始碼、AMBP bundle、文件、測試與證據全數位於 `main` 並推送 `shw097-team/AES`，本地指定資料夾 `AES_Workspace\AES` 與 main/origin/main 同步；候選狀態字樣更新為主用；執行本 session 工程衛生（歸檔/清理）並產出 `CLOSEOUT.md`、`HANDOFF.md`。
 - **不變**：`1+1>2`/品質/成本優勢 `NOT_PROVEN`；native Plan E2E `LIMITED`；`host_authenticity_verified=false`；本地證據 `TEST_ENV_ONLY`；formal OSS release `NOT_AUTHORIZED`；AES LICENSE `PENDING`；PA-ASES `PRODUCT_HOLD`/J5 pending、CKRS v0.6.1 release/license `PENDING`；CR-AES-002..005/007/010 維持原 PROPOSED/HOLD；PA-ASES_Workspace/CKRS_Workspace 未改。主用升格不等於正式資格或外部 HOLD 解除。
+
+---
+
+# v0.3.0 全域整合升級 CR（Owner 2026-12-20 授權範圍）
+
+### CR-AES-012 — P-1 Freeze / Import / Directory Alias（authorized by Owner task 2026-12-20）
+
+- **Disposition**：`AUTHORIZED_BY_OWNER_TASK_2026_12_20`。
+- **內容**：`AES-PA-ASES`＝PA main `8a9493e`（tree `54b886d…`）、`AES-CKRS`＝CKRS main `2ec7090`／v0.5.0（tree `b48c570…`、plugin tree `6fbabda…`）之私人本機 clone；新 clone 無 origin、baseline tag、SHA inventory；`AES-PA-ASES`／`AES-CKRS` 僅目錄別名，不改 upstream plugin ID/version/tag，不公開散布上游副本。
+- **邊界**：原 `PA-ASES_Workspace`／`CKRS_Workspace`／`source` 未改；PA LICENSE private-use、CKRS/AES LICENSE-PENDING 保留；`AES_Workspace/freeze-manifests` 為 provenance。
+
+### CR-AES-013 — CKRS v0.5.0 Rebaseline and Legacy 0.6.x Isolation（authorized by Owner task 2026-12-20 / Owner decision）
+
+- **Disposition**：`AUTHORIZED_BY_OWNER_TASK_2026_12_20`。
+- **內容**：profile／doctor／activation 改綁 `ckrs@0.5.0`；新 `ckrs_v050_bridge` 只讀 v0.5 OutcomeContract/JIT/report-audit/query-summary/manifest；舊 `ckrs_bridge` 只保留 legacy 歷史遷移；0.6.1／0.6.2 作反例，不得進 active binding。doctor `--ckrs-root` 執行 live version/tree 讀回。
+- **邊界**：不改 CKRS 原 repo、tag、ZIP、release receipt；不宣 v0.5 品質／成本勝出（pilot 仍 `COST_FAIL`）。
+
+### CR-AES-014 — Stable GoalKey / Acceptance Evidence Binding（authorized by Owner task 2026-12-20）
+
+- **Disposition**：`AUTHORIZED_BY_OWNER_TASK_2026_12_20`。
+- **內容**：`goal_bindings` 以 `goal_key` 阻止新 mission_id alias 重置三輪；ACCEPTED 必須有 64-hex `acceptance_digest` 與非空 `evidence_ref`，round row 綁定；缺回 `ACCEPTANCE_EVIDENCE_REQUIRED` 並保持 IN_FLIGHT。
+- **邊界**：本機 SQLite 仍非 production fencing／受信時鐘；不宣正式 qualification。
+
+### CR-AES-015 — CKRS Full Binding Consumption / Single-Lane Justification（authorized by Owner task 2026-12-20）
+
+- **Disposition**：`AUTHORIZED_BY_OWNER_TASK_2026_12_20`。
+- **內容**：`activation validate --ckrs-full` 在 M2–M4 無 v0.5 binding → `CKRS_BINDING_REQUIRED`；M1 必須 `single_lane_reason`；原 `--ckrs-binding` 只接受 `AES_CKRS_V050_BINDING_RECEIPT`。
+- **邊界**：CLI gate 為授權入口之一；native direct 繞過仍屬已知 host enforcement 限制。
+
+### CR-AES-016 — CEE Provenance Gate（authorized by Owner task 2026-12-20）
+
+- **Disposition**：`AUTHORIZED_BY_OWNER_TASK_2026_12_20`。
+- **內容**：非 synthetic trials 需 `telemetry_verified=true`、`raw_ref`、`judge_provenance`（judge_id、independent_of_maker=true、raw_ref）；缺或錯型 → `EVIDENCE_UNVERIFIED`、G0 false、claim_scope NOT_PROVEN；synthetic 仍 NOT_PROVEN。
+- **邊界**：欄位仍 caller-supplied local structural declarations，非密碼學 attestation；真 CEE 需 CR-AES-007 另授權。
+
+### CR-AES-017 — AMBP r3 / Engineering LOOP ≤5 / Delivery Readback（authorized by Owner task 2026-12-20）
+
+- **Disposition**：`AUTHORIZED_BY_OWNER_TASK_2026_12_20`。
+- **內容**：以 PA-ASES Blueprint Compiler 重編 AMBP r3（REQ-017..024、AC-27..35）；PA-ASES FDE 方法與原生工具鏈落地；工程全棧 LOOP ≤5、產品 L3 ≤3 分層；pytest/E2E/review/secret scan/delivery verify/push/readback 證據。
+- **邊界**：`1+1>2`／品質／成本勝出不宣；PA `PRODUCT_HOLD`/J5、CKRS/AES license、正式 release J5 權面保留。

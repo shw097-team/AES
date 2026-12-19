@@ -71,10 +71,52 @@
       "role": "explicit",
       "text": "用戶授權執行升級施工+全棧 LOOP：以 CKRS + PA-ASES Blueprint Compiler + 對應工具鏈研究/編制/升級執行目標（AES v0.1.0）的 AMBP 並自檢修補；以 PA-ASES FDE Stack 落地實作；以原生 GOAL、PLAN、唯讀多子代理並行協作、JIT orchestration + HARNESS + LOOP + 動態 DAG 執行實作→真跑/檢測/審查→研究→RCA→修補→回歸→驗收，全棧 LOOP 最多迭代 3 次。最大化重用既有工具鏈、只做必要最小自建；測試以非商業個人/社群使用平衡成本與可用性；產物置於 AES_Workspace 並授權使用本地憑證推送 shw097-team/AES。",
       "refs": []
+    },
+    {
+      "turn": "U08",
+      "speaker": "Owner",
+      "role": "explicit",
+      "text": "Owner 決策 2026-12-20：CKRS 用 v0.5.0 為整合基線；v0.6.1 與 v0.6.2 是失敗版本的反例，不得作主用、升級基線或部署候選；歷史 tags/ZIP/證據保留但隔離。",
+      "refs": []
+    },
+    {
+      "turn": "U09",
+      "speaker": "Owner",
+      "role": "explicit",
+      "text": "Owner 授權 2026-12-20：將現版 PA-ASES 與 CKRS 凍結並複製進 AES_Workspace，命名為 AES-PA-ASES 與 AES-CKRS；完成 AES × PA-ASES × CKRS 全域整合升級，產出完整可用的新版 AES；全棧 LOOP 最多 5 次，成功即停。",
+      "refs": []
+    },
+    {
+      "turn": "U10",
+      "speaker": "Owner",
+      "role": "explicit",
+      "text": "必須掛載 AES + CKRS + PA-ASES FDE Stack + PA-ASES Blueprint Compiler；以 Blueprint Compiler 研究、編制、自檢修補 AMBP，再以 FDE Stack 實作；原生多子代理並行、貼合原生能力不重作、JIT/HARNESS/LOOP/動態 DAG、施工→審查/測試→研究→RCA→修補→回歸→驗收；產物置 AES_Workspace；授權憑證上推 shw097-team/AES 並讀回。",
+      "refs": []
+    },
+    {
+      "turn": "C01",
+      "speaker": "Owner decision",
+      "role": "conflict",
+      "text": "2026-12-19 藍圖/舊計畫的 CKRS 0.6.1 基線已被 Owner 2026-12-20 決策取代：CKRS v0.5.0 唯一基線，0.6.1/0.6.2 僅失敗反例；任何舊 0.6.1 pin、bridge 或部署建議不得再生效。",
+      "refs": [],
+      "supersedes": [
+        "R02"
+      ]
     }
   ],
   "missing": [],
-  "conflicts": [],
+  "conflicts": [
+    {
+      "turn": "C01",
+      "speaker": "Owner decision",
+      "role": "conflict",
+      "text": "2026-12-19 藍圖/舊計畫的 CKRS 0.6.1 基線已被 Owner 2026-12-20 決策取代：CKRS v0.5.0 唯一基線，0.6.1/0.6.2 僅失敗反例；任何舊 0.6.1 pin、bridge 或部署建議不得再生效。",
+      "refs": [],
+      "supersedes": [
+        "R02"
+      ]
+    }
+  ],
   "rejected": [],
   "missing_attachments": [],
   "blocked": false

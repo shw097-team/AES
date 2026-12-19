@@ -25,6 +25,7 @@ ALLOWED_PLAN_STATUSES = ("DRAFT", "ACTIVE", "SUPERSEDED")
 ALLOWED_LANE_ROLES = ("researcher", "implementer", "reviewer", "verifier_readonly")
 ALLOWED_MODES = ("M0", "M1", "M2", "M3", "M4")
 SHA64 = re.compile(r"^[0-9a-f]{64}$")
+CKRS_V050_PLUGIN_TREE = "6fbabda2abf9252a32d7660966f5b33d1d688dfbab92f238068c3cab8e7ce82f"
 _HEX_COMMIT = re.compile(r"^[0-9a-fA-F]{7,64}$")
 _DRIVE_RE = re.compile(r"^[a-zA-Z]:")
 
@@ -160,9 +161,11 @@ def load_profile(root: str | Path) -> dict:
         _bad_profile("canonical_writer 必須是 main")
     bindings = profile["plugin_bindings"]
     expected_bindings = {"pa-ases-blueprint-compiler": "0.3.4",
-                         "pa-ases-fde-stack": "0.1.0", "ckrs": "0.6.1"}
+                         "pa-ases-fde-stack": "0.1.0", "ckrs": "0.5.0"}
     if bindings != expected_bindings:
         _bad_profile("plugin_bindings 必須等於預期版本 " + json.dumps(expected_bindings, ensure_ascii=False))
+    if profile.get("ckrs_plugin_tree_sha256") != CKRS_V050_PLUGIN_TREE:
+        _bad_profile("ckrs_plugin_tree_sha256 必須等於 CKRS v0.5.0 plugin tree")
     if profile["max_delivery_rounds"] != 3 or isinstance(profile["max_delivery_rounds"], bool):
         _bad_profile("max_delivery_rounds 必須為 3")
     if profile["early_stop_on_acceptance"] is not True:
@@ -200,6 +203,8 @@ def load_profile(root: str | Path) -> dict:
             _bad_profile(f"activation.{key} 必須恰為 {want}")
     if activation.get("require_ckrs_gate_when_ckrs_full") is not True:
         _bad_profile("activation.require_ckrs_gate_when_ckrs_full 必須為 true")
+    if activation.get("require_single_lane_reason") is not True:
+        _bad_profile("activation.require_single_lane_reason 必須為 true")
     if activation.get("allow_portable_execplan_fallback") is not True:
         _bad_profile("activation.allow_portable_execplan_fallback 必須為 true")
     for key in ("missing_subagent_or_isolation", "missing_native_plan"):
@@ -535,10 +540,18 @@ def _validate_ckrs_binding(ckrs_binding: dict, goal_card: dict | None, plan: dic
     cb = ckrs_binding
     if not isinstance(cb, dict):
         raise AESError("CKRS_BINDING_INVALID", "ckrs_binding 必須是物件")
-    if (cb.get("kind") != "AES_CKRS_BINDING_RECEIPT" or cb.get("ok") is not True
+    if cb.get("kind") != "AES_CKRS_V050_BINDING_RECEIPT":
+        raise AESError("DEPRECATED_CKRS_BINDING",
+                       "只接受 CKRS v0.5.0 bind-ckrs-v050 receipt；0.6.x binding 僅屬 legacy counterexample")
+    if (cb.get("ok") is not True
             or cb.get("host_authenticity_verified") is not False
-            or cb.get("acceptance_scope") != "LOCAL_TEST_ENV_ONLY_STRUCTURAL"):
+            or cb.get("acceptance_scope") != "LOCAL_TEST_ENV_ONLY_STRUCTURAL"
+            or cb.get("contract_family") != "ckrs-v0.5.0"):
         raise AESError("CKRS_BINDING_INVALID", "ckrs_binding 必要欄位不合法")
+    pb = cb.get("plugin_binding")
+    if (not isinstance(pb, dict) or pb.get("id") != "ckrs" or pb.get("version") != "0.5.0"
+            or pb.get("plugin_tree_sha256") != CKRS_V050_PLUGIN_TREE):
+        raise AESError("CKRS_BINDING_INVALID", "ckrs_binding plugin_binding 必須綁 ckrs@0.5.0 與預期 tree")
     if not isinstance(cb.get("mission_id"), str) or not cb["mission_id"].strip():
         raise AESError("CKRS_BINDING_INVALID", "ckrs_binding.mission_id 必須非空")
     if mission and cb["mission_id"] != mission:
@@ -554,17 +567,34 @@ def _validate_ckrs_binding(ckrs_binding: dict, goal_card: dict | None, plan: dic
     if plan is not None and parent["plan_digest"] != canonical_digest(plan):
         raise AESError("CKRS_BINDING_INVALID", "ckrs_binding.parent.plan_digest 與 ExecPlan canonical digest 不符")
     checks = cb.get("checks")
-    if not isinstance(checks, dict) or checks.get("run_binding_verified") is not True:
-        raise AESError("CKRS_BINDING_INVALID", "ckrs_binding.checks.run_binding_verified 必須為 true")
-    if not isinstance(cb.get("child_ckrs_run"), dict):
+    if not isinstance(checks, dict):
+        raise AESError("CKRS_BINDING_INVALID", "ckrs_binding.checks 必須是物件")
+    for check in ("brief_jit_bound", "jit_complete", "query_summary_computed",
+                  "report_audit_ok", "report_hash_bound", "manifest_verified",
+                  "triggered_challenge_complete", "run_binding_verified"):
+        if checks.get(check) is not True:
+            raise AESError("CKRS_BINDING_INVALID", f"ckrs_binding.checks.{check} 必須為 true")
+    child = cb.get("child_ckrs_run")
+    if not isinstance(child, dict):
         raise AESError("CKRS_BINDING_INVALID", "ckrs_binding.child_ckrs_run 必須是物件")
+    if child.get("jit_status") != "COMPLETE":
+        raise AESError("CKRS_BINDING_INVALID", "child_ckrs_run.jit_status 必須是 COMPLETE")
+    if (not isinstance(child.get("files_manifest_verified"), int)
+            or isinstance(child.get("files_manifest_verified"), bool)
+            or child["files_manifest_verified"] < 1):
+        raise AESError("CKRS_BINDING_INVALID", "child_ckrs_run.files_manifest_verified 必須是正整數")
+    for key in ("brief_sha256", "jit_state_sha256", "report_audit_sha256",
+                "query_summary_sha256", "delivery_manifest_sha256",
+                "canonical_report_sha256"):
+        if not isinstance(child.get(key), str) or not SHA64.match(child[key]):
+            raise AESError("CKRS_BINDING_INVALID", f"child_ckrs_run.{key} 必須是 64 hex")
     return cb
 
 
 def validate_activation(profile: dict, mode: str, *, goal_card: dict | None = None,
                         plan: dict | None = None, host_receipt: dict | None = None,
                         ckrs_binding: dict | None = None, mission_id: str | None = None,
-                        lanes=None) -> dict:
+                        lanes=None, ckrs_full: bool = False) -> dict:
     """Mode activation gate: require GoalCard/ExecPlan/LaneMatrix/host receipt per profile.
 
     Returns an AES_ACTIVATION_RECEIPT. Never claims host authenticity. Pure
@@ -573,6 +603,8 @@ def validate_activation(profile: dict, mode: str, *, goal_card: dict | None = No
     modes = profile.get("modes") or {}
     if mode not in modes:
         raise AESError("MODE_INVALID", f"未知 mode：{mode}")
+    if ckrs_full and mode not in ("M2", "M3", "M4"):
+        raise AESError("CKRS_FULL_MODE_INVALID", "CKRS full 只允許 M2/M3/M4")
     act = profile.get("activation") or {}
     req_goal = mode in (act.get("require_goal_card_for_modes") or [])
     req_plan = mode in (act.get("require_execplan_for_modes") or [])
@@ -612,11 +644,21 @@ def validate_activation(profile: dict, mode: str, *, goal_card: dict | None = No
         if mode == "M1":
             if not isinstance(raw_lanes, list) or len(raw_lanes) != 1:
                 raise AESError("LANE_COUNT", "M1 必須恰為單一 lane")
+            if not isinstance(raw_lanes[0], dict):
+                raise AESError("LANES_INVALID", "lane 必須是物件")
+            if act.get("require_single_lane_reason") is True:
+                reason = raw_lanes[0].get("single_lane_reason")
+                if not isinstance(reason, str) or not reason.strip():
+                    raise AESError("SINGLE_LANE_JUSTIFIED_REQUIRED",
+                                   "M1 單 lane 必須提供單一 lane 理由 single_lane_reason")
             validate_lanes(raw_lanes, profile, ckrs_full=False)
         else:
             validate_lanes(raw_lanes, profile, ckrs_full=True)
         lane_list = lanes
     cb = None
+    if ckrs_full and ckrs_binding is None:
+        raise AESError("CKRS_BINDING_REQUIRED",
+                       "已請求 CKRS full；必須提供 bind-ckrs-v050 產出的 v0.5 binding receipt")
     if ckrs_binding is not None:
         cb = _validate_ckrs_binding(ckrs_binding, gc, pl, mission)
     if mode == "M3" and hr is not None and hr.get("plan_available") is False:

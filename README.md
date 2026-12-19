@@ -1,8 +1,8 @@
-# AES — Agentic Engineering Stack (v0.2.0 · MAIN_PRIMARY)
+# AES — Agentic Engineering Stack (v0.3.0 · v0.2.0 MAIN_PRIMARY historical)
 
-**AES = PA-ASES × CKRS 的組合與路由契約**：三個既有 Plugin（PA-ASES Blueprint Compiler 0.3.4、PA-ASES FDE Stack 0.1.0、CKRS 0.6.1）＋ 一個薄 `aes-joint` profile（資料檔）＋ `aes` 編排 CLI。AES 不新增第四個 Plugin、不建 scheduler、不重作原生 Goal/Plan/多子代理研究能力。
+**AES = PA-ASES × CKRS 的組合與路由契約**：三個既有 Plugin（PA-ASES Blueprint Compiler 0.3.4、PA-ASES FDE Stack 0.1.0、**CKRS 0.5.0**）＋ 一個薄 `aes-joint` profile（資料檔）＋ `aes` 編排 CLI。AES 不新增第四個 Plugin、不建 scheduler、不重作原生 Goal/Plan/多子代理研究能力。
 
-> **狀態：** **主用版本 MAIN_PRIMARY**（v0.2.0 / AMBP `2026.12.19-r2`；Owner 2026-12-19 授權由候選升格為主用並併入 main；v0.1.0 `FIRST_USABLE_CANDIDATE` 為歷史基準）。`1+1>2`、品質/成本勝過原生目前一律 **`NOT_PROVEN`**——須依 AMBP 的 CEE 預登記實跑才可宣稱。AES 不改 PA-ASES（維持 `PRODUCT_HOLD`/J5 pending）或 CKRS（v0.6.1, license PENDING）既有狀態。AES 的 LICENSE 待 Owner 指定，見 [LICENSE-PENDING.md](LICENSE-PENDING.md)。
+> **狀態：** **v0.3.0 全域整合升級候選**（AMBP `2026.12.20-r3`）；v0.2.0／AMBP `2026.12.19-r2` 為主用歷史版本。Owner 2026-12-20 決策：**CKRS v0.5.0 為唯一整合基線；v0.6.1／v0.6.2 僅是失敗反例**。`1+1>2`、品質／成本勝過原生一律 **`NOT_PROVEN`**；PA-ASES 維持 `PRODUCT_HOLD`/J5 pending，CKRS/AES license 仍 `PENDING`；本地證據 `TEST_ENV_ONLY`。
 
 ## 這個 repo 是什麼
 
@@ -10,13 +10,13 @@
 |---|---|
 | [`AMBP/`](AMBP/README.md) | **Agent-Ready Master Blueprint Package**：GOAL、四份 Blueprint、PA-ASES Blueprint Compiler 產生的 `bundle/`（`bundle.json`/`packs/`/`dag.tsv`/`discovery.json`）、OpenSpec `build-aes`、acceptance cases、CR register、Owner 授權記錄 |
 | [`core/`](core/) | `profiles/aes-joint.json`（三輪、early stop、lane caps、M0–M4、claim 狀態）、`contracts/`（JSON Schemas）、`policies/`（authority/effects/qualification） |
-| [`src/aes/`](src/aes/) | 可用 CLI 與模組：`orchestration`（probe/GoalCard/ExecPlan/LaneMatrix）、`round_guard`（單一 SQLite 狀態：三輪/策略/effect）、`cee`（預登記/封存/判定）、`ckrs_bridge`（CKRS 0.6.1 binding）、`paases_bridge`（AMBP bundle 驗證）、`evidence`、`cli` |
+| [`src/aes/`](src/aes/) | 可用 CLI 與模組：`orchestration`、`round_guard`（三輪/goal_key/策略/effect）、`cee`（provenance gate）、`ckrs_v050_bridge`（現行 CKRS v0.5 binding）、`ckrs_bridge`（legacy 0.6.1 only）、`paases_bridge`、`evidence`、`cli` |
 | [`tests/`](tests/) | pytest 測試（無網路；每項契約含負測） |
 | [`evidence/`](evidence/) | 本輪 LOOP 日誌、真 CLI E2E 輸出、測試 raw、外部 CKRS run 複本、fresh review |
 | [`scripts/`](scripts/) | `e2e_demo.py`（真 CLI demo）；`build_ambp.sh`（PA-ASES compile 的重建指令） |
 | [`docs/`](docs/) | 快速上手、證據地圖、前輪研究報告、LOOP 報告 |
 
-> **Reuse-first（Owner 追加原則）：** 本專案最大化重用既有工具鏈與 runtime（PA-ASES Blueprint Compiler/FDE Skills、CKRS 0.6.1 gate、Codex 原生 Goal/subagent、SQLite、pytest、Git/GitHub、前輪研究證據），只保留必要的最小自建 glue。完整重用／自建／不採用對照見 [`docs/REUSE-DECISIONS.md`](docs/REUSE-DECISIONS.md)。
+> **Reuse-first（Owner 追加原則）：** 本專案最大化重用既有工具鏈與 runtime（PA-ASES Blueprint Compiler/FDE Skills、CKRS v0.5.0 OutcomeContract/JIT、Codex 原生 Goal/subagent、SQLite、pytest、Git/GitHub、前輪研究證據），只保留必要的最小自建 glue。完整重用／自建／不採用對照見 [`docs/REUSE-DECISIONS.md`](docs/REUSE-DECISIONS.md)。
 
 ## 快速開始（Python 3.11+, 無第三方 runtime 依賴）
 
@@ -35,14 +35,15 @@ python scripts\e2e_demo.py
 
 ```text
 python -m aes version
-python -m aes doctor [--root PATH]                  # 唯讀：profile + AMBP bundle digest
+python -m aes doctor [--root PATH] [--ckrs-root PATH]  # 唯讀：profile + AMBP bundle；可選 live CKRS 0.5.0/tree readback
 python -m aes profile show
 python -m aes host-probe --tools-json '["goals__get_goal","multi_agent_v1__spawn_agent", ...]'
 python -m aes plan validate --plan FILE [--goal-card FILE] [--lenient]
 python -m aes round init|begin|finish|status ...    # 三輪上限、early stop、resume 不重置
 python -m aes strategy record ...                   # 每根因最多 2 策略
 python -m aes effect begin|complete|unknown|reconcile|status ...
-python -m aes bind-ckrs --run-dir DIR --mission-id ID --goal-digest SHA64 --plan-digest SHA64
+python -m aes bind-ckrs --run-dir DIR --mission-id ID --goal-digest SHA64 --plan-digest SHA64  # LEGACY only
+python -m aes bind-ckrs-v050 --run-dir DIR --mission-id ID --goal-digest SHA64 --plan-digest SHA64
 python -m aes cee preregister|status|seal-holdout|open-holdout|record-trial|evaluate --study DIR ...
 python -m aes manifest-build --run-dir DIR --out FILE
 python -m aes verify-manifest --manifest FILE --run-dir DIR
@@ -56,13 +57,13 @@ python -m aes verify-manifest --manifest FILE --run-dir DIR
 4. **host-probe**：實際工具清單 → `HostCapabilityReceipt`。本機 2026-12-19 觀測：`goal/spawn/send/wait/close` 可用、**無 native Plan → `portable_execplan_fallback`（LIMITED）**；缺必要群組回 `BLOCKED_HOST_CAPABILITY`。
 5. **RoundGuard**：`round init`（單一 mission binding + deadline）→ `begin` → `finish`（`ACCEPTED` 早停；`FAILED` 第 3 輪 → `EXHAUSTED`；`UNKNOWN` → `BLOCKED_UNKNOWN`；第 4 次 `begin` 拒）。
 6. **Effect**：穩定 `effect_id`（不含易變 plan/lane/attempt）與獨立 `attempt_id`；`APPLIED` 冪等重用；`UNKNOWN` 未 reconcile 前不得重送；`NOT_APPLIED` 僅允許一次重試。
-7. **CKRS 0.6.1 研究（如需）**：用 CKRS 自己的 gate（`host-activation-probe` → `research-bootstrap` → 原生 2–4 read-only 子代理 → `host-receipt-verify --local-test-env-only` → `research-closeout`），再用 `aes bind-ckrs` 把 CKRS run 的 `brief/goal-card/execplan/gate/activation(/completion)` 綁成 AES 父子 receipt（結構性 `TEST_ENV_ONLY`，`host_authenticity_verified=false`）。
+7. **CKRS v0.5.0 研究（如需）**：用 CKRS `brief` → `jit-init/advance` → `search` → `report-audit`／`evidence-verify` → `ledger-summary` → `manifest-build`；以原生 2–4 read-only 子代理執行研究，再用 `aes bind-ckrs-v050` 驗 brief↔JIT、report-audit、query-summary、delivery-manifest 並產生 `AES_CKRS_V050_BINDING_RECEIPT`（`LOCAL_TEST_ENV_ONLY_STRUCTURAL`、`host_authenticity_verified=false`）。
 8. **CEE**：`aes cee preregister`（arms 至少 N/P/C/J、門檻/α/seed/trial_cap）→ `seal-holdout` → 實跑後 `record-trial` → `evaluate`（G0→G1→G2；interaction `I=QJ−QP−QC+QN`；無 CI 下界>0 不得宣 `1+1>2`）。
 
 ## 設計紅線（Summary）
 
 - **PA-ASES / CKRS 原始 Workspace 只讀**：本 repo 不含也不修改 `PA-ASES_Workspace` 或 `CKRS_Workspace`；`src/aes` 不 import `pa_ases` 或 `ckrs`（有 isolation test）。
-- **不捏造證據**：`host-probe`/`bind-ckrs` 是 caller-supplied/結構性 receipt，不是 host 認證；`TEST_ENV_ONLY` 不等於正式資格。`1+1>2` 與勝過原生在 CEE 實跑 PASS 前維持 `NOT_PROVEN`。
+- **不捏造證據**：`host-probe`／`bind-ckrs-v050` 是 caller-supplied／結構性 receipt，不是 host 認證；`TEST_ENV_ONLY` 不等於正式資格。`1+1>2` 與勝過原生在真 CEE 實跑 PASS 且 provenance 成立前維持 `NOT_PROVEN`。
 - **三輪 / 兩策略 / early stop**：`max_delivery_rounds=3`、`max_same_root_cause_strategies=2`；resume 不得重置。
 - **無秘密**：憑證只由本機環境/helper 使用，不入 repo、log、文件或模型輸出。
 
@@ -77,10 +78,22 @@ python -m aes verify-manifest --manifest FILE --run-dir DIR
 ## 已知限制
 
 - 本機沒有 native `Plan/update_plan` 工具：`plan_available=false`，AES 以 portable ExecPlan + `LIMITED` 標示；不宣稱 native plan E2E。
-- CKRS 0.6.1 `--local-test-env-only` 成功為 `STRUCTURAL_ONLY_LOCAL_TEST`，`host_authenticity_verified=false`；正式 host attestation 未取得。
+- CKRS v0.5.0 binding 是檔案／雜湊結構 receipt：`LOCAL_TEST_ENV_ONLY_STRUCTURAL`、`host_authenticity_verified=false`；正式 host attestation 未取得。0.6.1 的舊 gate 只保留作歷史反例。
 - 遠端 GitHub 狀態以 repo readback 為準；CI workflow 為候選（不設 required check）。
 - CEE 在 repo 內只有合成 demo（明標 synthetic）；真實 effectiveness 需 Owner 核准的受控 study。
-- AES v0.2.0 主用版本（MAIN_PRIMARY）不宣稱正式 OSS/formal release；LICENSE 仍待 Owner 選擇（All rights reserved until then）；PA-ASES/CKRS 外部狀態不變。
+- AES v0.3.0 候選不宣稱正式 OSS/formal release；LICENSE 仍待 Owner 選擇（All rights reserved until then）；PA-ASES/CKRS 外部狀態不變。
+
+## v0.3.0 升級重點（2026.12.20-r3）
+
+- **CKRS v0.5.0 rebaseline**：Owner 決策 v0.5.0 唯一基線、v0.6.1／0.6.2 失敗反例；profile `plugin_bindings.ckrs=0.5.0`、plugin tree `6fbabda…`；舊 0.6.1 binding 在 activation 一律 `DEPRECATED_CKRS_BINDING`。
+- **P-1 凍結快照**：`AES_Workspace/AES-PA-ASES`（main `8a9493e`）與 `AES_Workspace/AES-CKRS`（main `2ec7090`/v0.5.0）是無 origin 的獨立本機 clone；`freeze-manifests/BASELINE-FREEZE.json` 與兩份 SHA-256 inventory；目錄別名不改 plugin identity。
+- **v0.5 bridge**：`aes bind-ckrs-v050` 驗 brief↔JIT、required JIT nodes、triggered O6、query-summary、report-audit、delivery-manifest 與 canonical report；缺件／tamper／legacy 0.6 artifact 皆 fail-closed。
+- **live doctor**：`aes doctor --ckrs-root <AES-CKRS/plugin-dist/ckrs>` 唯讀跑 CKRS `version`，版本／tree 相符才 `VERIFIED_READBACK`；不符回 `BINDING_MISMATCH`、exit 1；未提供旗標只標 `NOT_PROVIDED`。
+- **Goal/Plan 不重置**：`goal_bindings(goal_key PK, mission_id UNIQUE)`；同 goal_key 新 mission alias → `GOAL_KEY_CONFLICT`；`round finish --outcome ACCEPTED` 必填 `--acceptance-digest` 64 hex 與 `--evidence-ref`，缺 → `ACCEPTANCE_EVIDENCE_REQUIRED`。
+- **Activation 真消費**：`activation validate --ckrs-full` 於 M2–M4 無 v0.5 binding → `CKRS_BINDING_REQUIRED`；M1 必須 `single_lane_reason`。
+- **CEE provenance**：非 synthetic PASS 需 trial `telemetry_verified`、`raw_ref`、`judge_provenance`（獨立 judge）；缺／錯型 → `EVIDENCE_UNVERIFIED`／`NOT_PROVEN`，synthetic 仍 `NOT_PROVEN`。
+- **AMBP r3**：`sources.json` 2026.12.20-r3（14 turns／24 REQ／26 DAG／35 AC）經 PA-ASES Blueprint Compiler 重編，digest 以 `AMBP/bundle/bundle.json` 為準。
+- **未變**：`1+1>2`、品質／成本優勢 `NOT_PROVEN`；Native Plan E2E `LIMITED`；PA-ASES `PRODUCT_HOLD`/J5；CKRS/AES license `PENDING`；正式 release `NOT_AUTHORIZED`。
 
 ## v0.2.0 升級重點（2026.12.19-r2）
 

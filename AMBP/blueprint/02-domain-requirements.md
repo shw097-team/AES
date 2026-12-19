@@ -1,14 +1,14 @@
-# 02 — Domain & Requirements（v0.2.0 主用版本 MAIN_PRIMARY；歷史基準 v0.1.0）
+# 02 — Domain & Requirements（v0.3.0 候選；歷史：v0.2.0 MAIN_PRIMARY、v0.1.0）
 
-> 版本註記：本文 §1–§v0.1.0 需求 為 v0.1.0 原始藍圖（歷史）；v0.2.0 主用契約（MAIN_PRIMARY；Owner 2026-12-19 由候選升格）見文末「v0.2.0 升級補充」。衝突時以 v0.2.0 補充、`sources.json` r2、OpenSpec `REQ-AES-013..016`、`OWNER-AUTHORIZATION-2026-12-19-r2.md` 為準。
+> 版本註記：v0.1.0／v0.2.0 段落為歷史；**現行 v0.3.0 以文末「v0.3.0 新增需求」、`sources.json` r3、OpenSpec `REQ-AES-017..024`、`OWNER-AUTHORIZATION-2026-12-20-v03.md` 為準**。
 
 | 欄位 | 內容 |
 |---|---|
-| AMBP | AES v0.2.0 主用版本 MAIN_PRIMARY（Owner 2026-12-19 由候選升格；歷史基準 v0.1.0） |
+| AMBP | AES v0.3.0 候選／AMBP 2026.12.20-r3（v0.2.0 MAIN_PRIMARY 為前版歷史） |
 | 日期 | 2026-12-19（Asia/Taipei） |
 | 規範範圍 | AES 的領域語彙、主權邊界、bounded orchestration、效果身分、lane、證據、CEE、交付與安全 |
 | 上位文件 | `AMBP/GOAL.md`、`AMBP/blueprint/01-intent-outcomes.md` |
-| 狀態 | 主用版本 MAIN_PRIMARY（v0.2.0；Owner 2026-12-19 升格並併入 main）；`REQ-AES-001`..`REQ-AES-012` 為 v0.1.0 歷史驗收要求，v0.2.0 新增 `REQ-AES-013..016`（見文末）；不構成正式釋出宣告 |
+| 狀態 | v0.3.0 候選；`REQ-AES-001..012`（v0.1.0 歷史）、`REQ-AES-013..016`（v0.2.0 歷史）、`REQ-AES-017..024`（v0.3.0 現行）；不構成正式釋出宣告 |
 
 ## 1. Normative language and scope
 
@@ -203,3 +203,16 @@
 - **REQ-AES-016（契約硬化）**：`load_profile` 全欄位驗證（plugin_bindings、lanes bools/ints/roles、activation 精確模式清單、budget、modes 布林、claim_status 保留 NOT_PROVEN/NOT_AUTHORIZED）；scope 拒 absolute/drive/UNC/`..`，正規化 `./`、重複 `/`、大小寫；probe token 邊界；manifest 相對路徑 exclude、out 自身排除、記錄 excluded、驗 duplicate/file_count/total_bytes/sha256、symlink/reparse 不跟隨；bundle 必要成員（4 PACK + dag.tsv）存在、unique、非空 role、安全路徑、digest；ckrs_bridge 非物件 JSON/drive/traversal/symlink containment 拒；argparse 錯誤 JSON `BAD_ARGUMENTS` exit 2；CLI 新增 `activation validate`、`lanes validate`。
 
 驗收案例：AC-AES-19..26（見 `AMBP/acceptance/cases.tsv`）。
+
+## v0.3.0 新增需求（REQ-AES-017..024；MUST；2026.12.20-r3）
+
+- **REQ-AES-017**：profile 只接 CKRS `0.5.0` 與 plugin tree `6fbabda…`；0.6.1／0.6.2 或混合 artifact 拒 `DEPRECATED_CKRS_BINDING`／`CKRS_V050_BINDING_INVALID`。
+- **REQ-AES-018**：P-1 快照用 verified commit 的乾淨 clone；有 baseline tag、SHA inventory、無 origin、無 gitfile/cache/secret；plugin manifest 與版本位元未變。
+- **REQ-AES-019**：v0.5 bridge 以 SHA 綁 brief↔jit、JIT 完成、query-summary、report-audit、delivery-manifest；receipt 固定 `LOCAL_TEST_ENV_ONLY_STRUCTURAL`、`host_authenticity_verified=false`。
+- **REQ-AES-020**：stable `goal_key` 防 mission alias 重置；`ACCEPTED` 必須 `acceptance_digest` 64 hex＋非空 `evidence_ref`；缺失 `ACCEPTANCE_EVIDENCE_REQUIRED`，round 保持 `IN_FLIGHT`。
+- **REQ-AES-021**：`--ckrs-full` 無 v0.5 binding 拒；M1 要 `single_lane_reason`；doctor live plugin check 版本／tree 不一致即 `ok=false`。
+- **REQ-AES-022**：非 synthetic CEE trial 需 `telemetry_verified`、`raw_ref`、`judge_provenance`；缺或錯型在 record/evaluate fail-closed。
+- **REQ-AES-023**：以 PA-ASES Blueprint Compiler 從 sources r3 產生四 PACK／dag／discovery／bundle；以 FDE 方法與原生工具鏈施工；工程 LOOP ≤5（產品 L3 ≤3 分層）。
+- **REQ-AES-024**：交付需完整測試／E2E／fresh review／secret scan／manifest／readback；憑證只在本機 helper；PA HOLD、licenses、LIMITED、NOT_PROVEN 保留。
+
+驗收：AC-AES-27..35。

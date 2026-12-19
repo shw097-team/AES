@@ -1,9 +1,9 @@
-# AES — Agent-Ready Master Blueprint（2026.12.19-r2, v0.2.0）
+# AES — Agent-Ready Master Blueprint（2026.12.20-r3, v0.3.0）
 
 **產品：** AES — Agentic Engineering Stack（PA-ASES × CKRS 的組合與路由契約）
-**狀態：** **主用版本 `MAIN_PRIMARY`**（v0.2.0；Owner 2026-12-19 由候選升格並併入 main；v0.1.0 `FIRST_USABLE_CANDIDATE` 為歷史基準）；`1+1>2`＝`NOT_PROVEN`；正式 OSS release＝`NOT_AUTHORIZED`
-**權威：** Owner 2026-12-19 授權（`OWNER-AUTHORIZATION-2026-12-19.md`）> 本藍圖 / `core/profiles/aes-joint.json` > 其他文件
-**版本註記：** 本文 §1–§8 為 v0.1.0（r1）歷史內容；現行 v0.2.0（r2）變更、activation 強制閘門與誠實邊界以 §9 為準。
+**狀態：** **v0.3.0 全域整合升級候選**（AMBP `2026.12.20-r3`；v0.2.0 `MAIN_PRIMARY` 為前版歷史）；`1+1>2`＝`NOT_PROVEN`；正式 OSS release＝`NOT_AUTHORIZED`。
+**權威：** Owner 2026-12-20 最新授權（`OWNER-AUTHORIZATION-2026-12-20-v03.md`）> 本藍圖 / `core/profiles/aes-joint.json` > 其他文件。
+**版本註記：** 本文 §1–§8 為 v0.1.0 歷史、§9–§10 為 v0.2.0 歷史；**現行 v0.3.0 契約以 §11 為準**。舊文中的 CKRS 0.6.1 陳述已由 Owner 2026-12-20「CKRS v0.5.0 baseline；0.6.1/0.6.2 反例」決策取代。
 **主角度：** 前輪《AES_PA-ASES × CKRS 全域整合升級藍圖》＋《AES × PA-ASES × CKRS 全域整合升級：鑑定、交叉比對與可執行方案》之修正後整合
 
 ---
@@ -94,7 +94,7 @@ Owner (single) ──> Native Codex: Goal / ExecPlan(portable if no native plan)
 4. 續作前先決定：是否取得 native Plan（或維持 portable fallback）、是否核准 CEE 真 study、是否要修改 CKRS CI／PA-ASES（各需各自 CR；AES repo 不代做）。
 5. 任何新變更：加 schema/negative tests → 更新 `AMBP/sources.json` 並重建 bundle → 跑全套＋E2E → 更新 loop/evidence → 重建 `DELIVERY-MANIFEST.json` → 才 PR。
 
-> **交付裁決：** AES v0.2.0 已由 Owner 2026-12-19 授權升格為主用版本 `MAIN_PRIMARY` 並併入 main（v0.1.0→v0.2.0；v0.1.0 為歷史 first usable candidate）；本地證據 `TEST_ENV_ONLY`。`1+1>2`、品質/成本勝過原生、formal release 皆 **NOT_PROVEN / NOT_AUTHORIZED**；PA-ASES `PRODUCT_HOLD`、J5 pending；CKRS v0.6.1 既有狀態不變。
+> **歷史交付裁決：** AES v0.2.0 於 2026-12-19 曾為主用版本（現已被 v0.3.0 升級取代）；本地證據 `TEST_ENV_ONLY`。`1+1>2`、品質/成本勝過原生、formal release 皆 **NOT_PROVEN / NOT_AUTHORIZED**；PA-ASES `PRODUCT_HOLD`、J5 pending；CKRS v0.6.1 的歷史反例 bytes 保留但不作 active baseline。
 
 ## 8. Reuse-first 與最小自建（Owner 2026-12-19 追加）
 
@@ -125,3 +125,11 @@ Owner (single) ──> Native Codex: Goal / ExecPlan(portable if no native plan)
 - **AMBP 契約不變**：`sources.json`/bundle 仍為 r2、digest `20125757cffa878e60c9fa45e7a8e08cab0c564a4f28223d1c01564de5a89152`；version `0.2.0`；tests 107（0 failed/error、1 具名 skip）。
 - **結案/移交**：repo 根 `CLOSEOUT.md`、`HANDOFF.md`；Owner 授權 `OWNER-AUTHORIZATION-2026-12-19-main-promotion.md`；CR-AES-011（主用升格）。
 - **不變邊界**：`1+1>2`/品質/成本優勢 `NOT_PROVEN`；native Plan E2E `LIMITED`；`host_authenticity_verified=false`；formal OSS release `NOT_AUTHORIZED`；AES LICENSE `PENDING`；PA-ASES `PRODUCT_HOLD`/J5、CKRS v0.6.1 release/license `PENDING`；PA-ASES_Workspace/CKRS_Workspace 未改。主用升格不等於正式資格或外部 HOLD 解除。
+
+## 11. v0.3.0 全域整合升級（AMBP 2026.12.20-r3）
+
+- **Owner 決策**：CKRS v0.5.0 唯一基線；v0.6.1／v0.6.2 為 `DEPRECATED_COUNTEREXAMPLE`；舊 0.6.1 pin/bridge 不得被現行 activation 使用。
+- **P-1 實物**：`AES_Workspace/AES-PA-ASES`＝PA main `8a9493e`；`AES_Workspace/AES-CKRS`＝CKRS rollback main `2ec7090`（v0.5.0、plugin tree `6fbabda…`）；獨立 clone、無 origin、baseline tag、SHA inventory；目錄別名不變更 plugin identity。
+- **新能力**：`ckrs_v050_bridge`／CLI `bind-ckrs-v050`；`doctor --ckrs-root` live readback；`goal_key` 反 alias 重置；ACCEPTED 綁 `acceptance_digest`＋`evidence_ref`；`activation --ckrs-full` 必填 v0.5 binding；M1 `single_lane_reason`；CEE 非 synthetic provenance gate。
+- **AMBP**：sources r3＝14 turns（含 Owner U08–U10 與 conflict C01）、24 REQ、26 DAG、35 AC；bundle 以 PA-ASES Blueprint Compiler compile；`discovery.json` 保留 inferred R02 被 conflict C01 取代的歷史。
+- **不變限制**：3 個既有 plugin＋薄 profile；工程 LOOP ≤5、產品 L3 ≤3；無真 CEE/真 host attestation/J5/正式 release；`1+1>2`、品質／成本優勢 `NOT_PROVEN`。

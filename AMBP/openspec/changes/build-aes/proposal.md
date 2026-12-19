@@ -83,3 +83,9 @@ PA-ASES 與 CKRS 各有明確主權，但既有整合缺可執行薄接縫：Goa
 ## v0.2.0 升級（Owner 任務 2026-12-19）
 
 將 v0.1.0 first-usable candidate 升級為 v0.2.0 候選：activation 強制閘門＋單一 active Goal/Plan registry＋effect mission 隔離＋CEE/manifest/bundle/bridge/CLI/profile 契約硬化；以 CKRS 0.6.1 gate 研究、PA-ASES Blueprint Compiler 重編 AMBP r2、PA-ASES FDE Stack 方法實作與驗收。維持所有 NOT_PROVEN/HOLD 邊界。
+
+## v0.3.0 全域整合升級（Owner 2026-12-20）
+
+- **Why**：Owner 已裁決 CKRS v0.5.0 為唯一基線、0.6.1／0.6.2 僅失敗反例；現行 AES v0.2.0 的 CKRS 0.6.1 profile/bridge 對現行 v0.5.0 已實測 `CKRS_BINDING_INVALID`，不得直接部署。
+- **What changes**：P-1 凍結／複製 `AES-PA-ASES`、`AES-CKRS`；AES v0.3.0 profile/doctor/v0.5 bridge；`goal_key` 反重置；ACCEPTED 證據綁定；`--ckrs-full` 真消費與 M1 justification；CEE provenance gate；AMBP sources r3 重編。
+- **Outcome**：可測試、可推送的 AES v0.3.0 candidate；保留所有 0.6.x 歷史 bytes 為反例，不新增第四 plugin/runtime/scheduler，不改上游 repo/license/HOLD。

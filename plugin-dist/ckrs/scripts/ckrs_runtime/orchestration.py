@@ -15,7 +15,7 @@ import re
 import time
 from pathlib import Path
 
-from .brief import RESEARCH_MODES, parse_brief
+from .brief import RESEARCH_MODES, classify_entry_route, parse_brief
 from .core import CliError, read_json, sha256_bytes, utc_now, write_json_atomic
 
 
@@ -43,6 +43,8 @@ GATE_CONTROL_NAMES = frozenset({
 })
 
 REQUIRED_HOST_TOOL_GROUPS = ("goal", "spawn", "send", "wait", "close")
+ORCHESTRATION_MAX_INITIAL_LANES = 2
+ORCHESTRATION_MAX_TOTAL_LANES = 4
 
 LANE_ALLOWED_COMMANDS = frozenset({
     "search", "search-batch", "engineering-research",
@@ -70,30 +72,36 @@ TOOL_BUDGET_PROFILES = {
         "hard": {
             "search_rounds": 2, "total_queries": 6,
             "drilldowns": 0, "gated_cli_calls": 8,
+            "search_batches": 2, "evidence_verify_calls": 1,
         },
         "soft": {
             "search_rounds": 1, "total_queries": 4,
             "drilldowns": 0, "gated_cli_calls": 6,
+            "search_batches": 1, "evidence_verify_calls": 1,
         },
     },
     "standard": {
         "hard": {
             "search_rounds": 4, "total_queries": 16,
             "drilldowns": 1, "gated_cli_calls": 16,
+            "search_batches": 2, "evidence_verify_calls": 1,
         },
         "soft": {
             "search_rounds": 3, "total_queries": 12,
             "drilldowns": 0, "gated_cli_calls": 12,
+            "search_batches": 1, "evidence_verify_calls": 1,
         },
     },
     "deep": {
         "hard": {
             "search_rounds": 6, "total_queries": 24,
             "drilldowns": 3, "gated_cli_calls": 28,
+            "search_batches": 3, "evidence_verify_calls": 2,
         },
         "soft": {
             "search_rounds": 4, "total_queries": 18,
             "drilldowns": 2, "gated_cli_calls": 21,
+            "search_batches": 2, "evidence_verify_calls": 2,
         },
     },
 }
@@ -101,6 +109,7 @@ TOOL_BUDGET_PROFILES = {
 EMPTY_BUDGET_COUNTERS = {
     "search_rounds": 0, "total_queries": 0,
     "drilldowns": 0, "gated_cli_calls": 0,
+    "search_batches": 0, "evidence_verify_calls": 0,
 }
 
 
@@ -499,6 +508,10 @@ def charge_tool_budget(
         if command in ("search", "search-batch", "qmd-search", "kb-search"):
             delta["search_rounds"] = 1
             delta["total_queries"] = max(0, int(queries))
+        if command == "search-batch":
+            delta["search_batches"] = 1
+        if command == "evidence-verify":
+            delta["evidence_verify_calls"] = 1
         if drilldown:
             delta["drilldowns"] = 1
         new_used = {
@@ -777,6 +790,17 @@ def cmd_research_bootstrap(args: list[str], ctx: dict) -> dict:
         raise CliError("STATE_EXISTS", f"run 已存在：{out}", 2)
     brief = parse_brief(question, scope, research_mode=ns.mode)
     brief["research_gate_version"] = 1
+    route = dict(brief.get("entry_route") or {})
+    if route.get("mode") != "FULL_RESEARCH_GATE":
+        route["classified_mode"] = route.get("mode")
+        route["mode"] = "FULL_RESEARCH_GATE"
+        route["forced_by_bootstrap"] = True
+        route["reasons"] = sorted(set(
+            (route.get("reasons") or [])
+            + ["research_bootstrap_requires_full_gate"]
+        ))
+    brief["entry_route"] = route
+    brief["outcome_contract"]["entry_route"] = route
     brief_ready = (
         brief.get("status") == "READY_FOR_RESEARCH"
         and (brief.get("scope") or {}).get("status") == "RESOLVED")
@@ -893,6 +917,8 @@ def cmd_research_bootstrap(args: list[str], ctx: dict) -> dict:
         "run_dir": str(out.resolve()),
         "research_profile": contract["research_profile"],
         "fast_path": bool(contract.get("fast_path")),
+        "entry_route_mode": brief["entry_route"]["mode"],
+        "entry_route": brief["entry_route"],
         "canonical_report": contract["canonical_report"],
         "brief_ref": brief_path.name,
         "brief_sha256": _file_sha(brief_path),
@@ -935,6 +961,7 @@ def validate_native_orchestration_receipt(
         run_dir: Path | None = None) -> tuple[list[str], dict]:
     errors: list[str] = []
     binding_verified = False
+    resolved_run_dir = Path(run_dir).resolve() if run_dir is not None else None
     if not isinstance(receipt, dict):
         return ["RECEIPT_NOT_OBJECT"], {"run_binding_verified": False}
     if receipt.get("kind") != "NativeOrchestrationReceipt":
@@ -973,8 +1000,57 @@ def validate_native_orchestration_receipt(
         subagents = []
     if len(subagents) < min_lanes:
         errors.append("MIN_LANES_NOT_MET")
-    if len(subagents) > 4:
+    brief_obj_cache = None
+    if resolved_run_dir is not None:
+        brief_path_early = resolved_run_dir / "brief.json"
+        if brief_path_early.is_file():
+            try:
+                brief_obj_cache = read_json(brief_path_early)
+            except Exception:  # noqa: BLE001
+                brief_obj_cache = None
+    orch_contract = (
+        ((brief_obj_cache or {}).get("outcome_contract") or {})
+        .get("orchestration_contract") or {}
+    )
+    if brief_obj_cache is not None and (
+            orch_contract.get("max_initial_lanes", 2)
+            != ORCHESTRATION_MAX_INITIAL_LANES
+            or orch_contract.get("max_total_lanes", 4)
+            != ORCHESTRATION_MAX_TOTAL_LANES):
+        errors.append("ORCHESTRATION_CONTRACT_TAMPERED")
+    max_initial_lanes = ORCHESTRATION_MAX_INITIAL_LANES
+    max_total_lanes = ORCHESTRATION_MAX_TOTAL_LANES
+    if len(subagents) > max_total_lanes:
         errors.append("MAX_LANES_EXCEEDED")
+    if max_initial_lanes < len(subagents) <= max_total_lanes:
+        recorded_gap = False
+        if resolved_run_dir is not None and brief_obj_cache is not None:
+            jit_path = resolved_run_dir / "jit-state.json"
+            if jit_path.is_file():
+                try:
+                    jit_state = read_json(jit_path)
+                    brief_path_early = resolved_run_dir / "brief.json"
+                    events_gap = any(
+                        isinstance(event, dict)
+                        and event.get("node") == "O4"
+                        and isinstance(event.get("gaps"), list)
+                        and any(str(g).strip() for g in event.get("gaps") or [])
+                        for event in (jit_state.get("events") or [])
+                    )
+                    recorded_gap = bool(
+                        jit_state.get("kind") == "OutcomeJitDag"
+                        and jit_state.get("brief_sha256")
+                        == _file_sha(brief_path_early)
+                        and
+                        int(jit_state.get("gap_rounds", 0)) >= 1
+                        and isinstance(jit_state.get("gaps"), list)
+                        and any(str(g).strip() for g in jit_state.get("gaps") or [])
+                        and events_gap
+                    )
+                except Exception:  # noqa: BLE001
+                    recorded_gap = False
+        if not recorded_gap:
+            errors.append("EXTRA_LANES_REQUIRE_RECORDED_GAP")
     events = receipt.get("events")
     if not isinstance(events, list):
         errors.append("HOST_EVENTS_MISSING")
@@ -1023,7 +1099,7 @@ def validate_native_orchestration_receipt(
     if run_dir is None:
         errors.append("RUN_BINDING_REQUIRED")
     else:
-        run_dir = Path(run_dir).resolve()
+        run_dir = resolved_run_dir
         brief_path = run_dir / "brief.json"
         goal_path = run_dir / "goal-card.json"
         plan_path = run_dir / "execplan.json"
@@ -1199,6 +1275,49 @@ def cmd_research_closeout(args: list[str], ctx: dict) -> dict:
         }
         write_json_atomic(receipt_path, result)
         return result, 1
+
+    top_route = brief.get("entry_route")
+    contract_route = contract.get("entry_route")
+    expected_question_sha = hashlib.sha256(
+        str(brief.get("question") or "").encode("utf-8")).hexdigest()
+    classified_route = classify_entry_route(str(brief.get("question") or ""))
+
+    def _valid_full_route(route: object) -> bool:
+        if not isinstance(route, dict):
+            return False
+        reasons = route.get("reasons")
+        return bool(
+            route.get("schema_version") == 1
+            and route.get("kind") == "EntryRouteCertificate"
+            and route.get("rule_version") == "CKRS_ENTRY_ROUTE_V1"
+            and route.get("mode") == "FULL_RESEARCH_GATE"
+            and route.get("question_sha256") == expected_question_sha
+            and isinstance(reasons, list) and reasons
+            and all(isinstance(item, str) and item.strip() for item in reasons)
+        )
+
+    route_ok = (
+        _valid_full_route(top_route)
+        and top_route == contract_route
+        and (
+            (
+                top_route.get("forced_by_bootstrap") is True
+                and top_route.get("classified_mode") == classified_route.get("mode")
+            )
+            or (
+                top_route.get("forced_by_bootstrap") is not True
+                and classified_route.get("mode") == "FULL_RESEARCH_GATE"
+                and top_route.get("reasons") == classified_route.get("reasons")
+            )
+        )
+    )
+    if not route_ok:
+        return fail(
+            "entry-route-gate",
+            ["FULL_RESEARCH_ROUTE_REQUIRED"],
+            entry_route=top_route,
+            classified_route=classified_route,
+        )
 
     if (brief.get("status") != "READY_FOR_RESEARCH"
             or (brief.get("scope") or {}).get("status") != "RESOLVED"):

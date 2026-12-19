@@ -821,6 +821,15 @@ def cmd_search_batch(args: list[str], ctx: dict) -> dict:
         if not isinstance(item, str) or not item.strip():
             raise CliError("BAD_ARGUMENTS", "每個 query 必須是非空字串", 2)
         queries.append(item.strip())
+    submitted_query_count = len(queries)
+    unique_queries = []
+    seen_query_keys = set()
+    for query in queries:
+        key = query.casefold()
+        if key not in seen_query_keys:
+            seen_query_keys.add(key)
+            unique_queries.append(query)
+    queries = unique_queries
     registry = _load_registry(ns.registry)
     if ns.scope_id and ns.scope_id != registry["scope_id"]:
         raise CliError(
@@ -897,7 +906,10 @@ def cmd_search_batch(args: list[str], ctx: dict) -> dict:
             "kind": "SearchBatchLedger",
             "created_at": utc_now(),
             "scope_id": ns.scope_id or "",
-            "query_count": len(rows),
+            "query_count": submitted_query_count,
+            "submitted_query_count": submitted_query_count,
+            "executed_query_count": len(rows),
+            "duplicate_queries_collapsed": submitted_query_count - len(rows),
             "hit_queries": hit_queries,
             "no_match_queries": no_match_queries,
             "queries": rows,
@@ -927,7 +939,10 @@ def cmd_search_batch(args: list[str], ctx: dict) -> dict:
         "ok": True,
         "kind": "SearchBatchReceipt",
         "scope_id": ns.scope_id,
-        "query_count": len(rows),
+        "query_count": submitted_query_count,
+        "submitted_query_count": submitted_query_count,
+        "executed_query_count": len(rows),
+        "duplicate_queries_collapsed": submitted_query_count - len(rows),
         "hit_queries": hit_queries,
         "no_match_queries": batch["no_match_queries"],
         "deduped_locator_count": batch["deduped_locator_count"],

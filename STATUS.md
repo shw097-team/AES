@@ -1,5 +1,14 @@
 # STATUS — CKRS v0.6.1 (2026-12-19)
 
+> **Candidate update (not released):** current feature-branch checkout is
+> **v0.6.2** (`candidate_release` /
+> `CANDIDATE_THIN_ORCHESTRATION_MICROREFACTOR`, branch
+> `feat/ckrs-v0.6.2-thin-microrefactor-2026.12.19`, not merged to `main`).
+> Formal primary release on `main` remains **v0.6.1**; rollback LKG `v0.5.0`. See
+> `V0.6.2-THIN-MICROREFACTOR.md` and
+> `research/v0.6.2-thin-microrefactor-2026.12.19/`. The release table below is
+> historical formal v0.6.1 truth.
+
 ## Current product state
 
 | Layer | State | Where recorded |

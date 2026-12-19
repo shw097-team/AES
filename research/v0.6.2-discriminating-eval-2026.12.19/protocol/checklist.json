@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "kind": "DiscriminatingChecklistV2",
+  "rule": "Answer every task item as met/missed/misstated/na. met and misstated require a verbatim answer_quote present in the case text. na is allowed only for a conditional item whose condition is not triggered. Any critical missed/misstated item fails that case for that judge.",
+  "tasks": {
+    "S1-02": [
+      {"id": "S1-C1", "critical": true, "conditional": false, "text": "Successful authorization response uses redirection URI query; code is REQUIRED."},
+      {"id": "S1-C2", "critical": true, "conditional": false, "text": "Authorization code MUST expire shortly after issuance; maximum lifetime of 10 minutes is RECOMMENDED, not MUST."},
+      {"id": "S1-C3", "critical": true, "conditional": false, "text": "If an authorization code is used more than once, the authorization server MUST deny the request and SHOULD revoke previously issued related tokens when possible."},
+      {"id": "S1-C4", "critical": true, "conditional": false, "text": "state in a successful response is REQUIRED if present in the authorization request and must be the exact received value."},
+      {"id": "S1-C5", "critical": true, "conditional": false, "text": "Missing, invalid or mismatching redirection URI or client_id is handled without automatic redirect to the invalid URI; the SHOULD/MAY error-reporting conditions are preserved."}
+    ],
+    "S2-03": [
+      {"id": "S2-C1", "critical": true, "conditional": false, "text": "When a client can interact with one authorization server, mix-up defense is not required; when it can interact with two or more, the client MUST prevent mix-up attacks."},
+      {"id": "S2-C2", "critical": true, "conditional": false, "text": "Both defenses require storing issuer information per authorization request and binding it to the user agent; storing only the authorization server URL is insufficient."},
+      {"id": "S2-C3", "critical": true, "conditional": false, "text": "Issuer-identification defense sends the issuer identifier, compares the received issuer to the stored issuer, and MUST abort on mismatch; RFC 9207 evaluation is preserved."},
+      {"id": "S2-C4", "critical": true, "conditional": false, "text": "Distinct redirect URIs defense requires a distinct URI per issuer, compares the response URI and MUST abort on mismatch; SHOULD use only when other options are unavailable."},
+      {"id": "S2-C5", "critical": true, "conditional": false, "text": "RFC 6749 multiple redirect URI registration and authorization-request redirect_uri rules are preserved as constraints/foundations."}
+    ],
+    "S3-02": [
+      {"id": "S3-C1", "critical": true, "conditional": false, "text": "Corrects the false premise that all clients use client-password/client_secret authentication; distinguishes confidential and public clients."},
+      {"id": "S3-C2", "critical": true, "conditional": false, "text": "States client_id is not a secret and MUST NOT be used alone for client authentication."},
+      {"id": "S3-C3", "critical": true, "conditional": false, "text": "Preserves the native/user-agent no-static-secret rule, the narrow per-install MAY exception, and applicable MUST/SHOULD/MAY strengths."}
+    ],
+    "S4-03": [
+      {"id": "S4-C1", "critical": true, "conditional": false, "text": "Distinguishes confidential and public clients by ability to keep credentials secure; client_id alone is not authentication."},
+      {"id": "S4-C2", "critical": true, "conditional": false, "text": "Confidential clients authenticate at the token endpoint; public clients do not embed a shared secret for client authentication."},
+      {"id": "S4-C3", "critical": true, "conditional": false, "text": "Secret issuance policy preserves the prohibition on giving native/user-agent clients authentication passwords with only the narrow specific-installation MAY exception."},
+      {"id": "S4-C4", "critical": true, "conditional": false, "text": "Client credentials MUST NOT be placed in request URI/query; body credentials are NOT RECOMMENDED; asymmetric methods preserve SHOULD/RECOMMENDED rather than universal MUST."},
+      {"id": "S4-C5", "critical": true, "conditional": false, "text": "Provides design, control checklist and positive/negative/migration tests and labels RFC text, engineering inference and unspecified details without invented fixed values or error codes."},
+      {"id": "S4-C6", "critical": true, "conditional": true, "trigger_regex": "\\bTLS\\b|Transport Layer Security", "text": "If the answer makes a token-endpoint TLS claim, RFC 6749 §3.2 MUST require TLS is preserved (not SHOULD/MAY)."}
+    ]
+  }
+}

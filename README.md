@@ -1,5 +1,13 @@
 # CKRS — Composable Knowledge & Research Stack
 
+> **Current candidate checkout: v0.6.2 (thin orchestration / micro-refactor)**
+> on feature branch `feat/ckrs-v0.6.2-thin-microrefactor-2026.12.19`; it is
+> **not merged to `main`**. It is `candidate_release`, not a formal release:
+> no v0.6.2 tag, ZIP or GitHub Release exists. `main` and the formal primary
+> release remain **v0.6.1** below; rollback LKG remains **v0.5.0**. Candidate
+> scope and evidence: `V0.6.2-THIN-MICROREFACTOR.md`,
+> `research/v0.6.2-thin-microrefactor-2026.12.19/`.
+
 **Released `main`: v0.6.1 · Formal primary release · Owner-authorized 2026-12-19**  
 **Release tag: `v0.6.1` · Rollback LKG: `v0.5.0` · Canonical branch: `main`**  
 **Public repo:** https://github.com/shw097-team/CKRS · **License:** Pending (`LICENSE-PENDING.md`, `NOTICE.md`)
@@ -49,8 +57,11 @@ codex plugin list --marketplace ckrs-local --json
 python -B plugin-dist/ckrs/scripts/ckrs.py version
 ```
 
-`version` reports `0.6.1`, `release_class: formal_release`,
-`foundation_level: PRIMARY_RELEASED_NATIVE_ORCHESTRATION_GATES`,
+At the formal release tag `v0.6.1`, `version` reports `0.6.1`,
+`release_class: formal_release`,
+`foundation_level: PRIMARY_RELEASED_NATIVE_ORCHESTRATION_GATES`. The current
+v0.6.2 candidate checkout reports `0.6.2`, `release_class: candidate_release`,
+`foundation_level: CANDIDATE_THIN_ORCHESTRATION_MICROREFACTOR`; both report
 `runtime_dependency_on_pa_ases: false`.
 
 ## What v0.6.1 delivers
@@ -136,6 +147,12 @@ python -B -m pytest -q -p no:cacheprovider `
 Expected release verification: **124 passed**. Protocol helper tests:
 `python -B -m pytest -q -p no:cacheprovider research/v0.6.1-orchestration-gates-2026.12.19/protocol/tests`
 → **6 passed**.
+
+v0.6.2 candidate verification (feature branch): **135 product tests passed**;
+`research/v0.6.2-discriminating-eval-2026.12.19/protocol/tests` → **6 passed**;
+candidate tree
+`26aa90273db668e70699bacc7818376fabc33795676c61c0c333ef100db5320d`;
+evidence `research/v0.6.2-thin-microrefactor-2026.12.19/`.
 
 ## Additive Muse (web-muse) profile
 

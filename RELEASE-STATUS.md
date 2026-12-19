@@ -1,5 +1,20 @@
 # CKRS Release Status — v0.6.1 (2026-12-19)
 
+## Current candidate checkout — v0.6.2 (feature branch; not released, not merged to main)
+
+- **Version:** `0.6.2` — `candidate_release` /
+  `CANDIDATE_THIN_ORCHESTRATION_MICROREFACTOR`.
+- **Scope:** deterministic entry-route certificate, thinner full-orchestration
+  path and wave/gap caps, budget v2 counters + actual search-batch dedupe,
+  closeout-integrated completion transition, normative-strength audit and
+  discriminating evaluation tooling.
+- **Not released:** no `v0.6.2` tag, release archive or GitHub Release; formal
+  primary release on `main` and rollback remain **v0.6.1** / **v0.5.0**.
+- **Branch:** `feat/ckrs-v0.6.2-thin-microrefactor-2026.12.19` (separate from
+  `main`; main merge requires separate Owner authorization).
+- **Evidence:** `research/v0.6.2-thin-microrefactor-2026.12.19/` and
+  `research/v0.6.2-discriminating-eval-2026.12.19/`.
+
 ## Current release
 
 - **Version:** `0.6.1`

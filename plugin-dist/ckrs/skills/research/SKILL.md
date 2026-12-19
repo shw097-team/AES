@@ -9,6 +9,16 @@ CKRS is an independent research entry. Runtime must not depend on PA-ASES.
 Resolve `<plugin-root>` from this file's path. Read `version` once; borrow the
 native Codex tools rather than rebuilding search, planners or observability.
 
+## Entry precedence (`CKRS_ENTRY_ROUTE_V1`)
+
+Treat the request's `brief.entry_route` as the deterministic routing certificate.
+If the request has multiple subquestions, cross-document/RFC/normative synthesis,
+false-premise correction, design/control/test/migration planning, counterevidence,
+gaps, RCA or architecture selection, it is `FULL_RESEARCH_GATE` and MUST stay in
+this research entry. Only an explicit single authorized source/locator lookup
+with no synthesis may be `NON_RESEARCH_ATOMIC`; ambiguous requests default to
+`FULL_RESEARCH_GATE`. Never downgrade a full-gate request to an atomic search.
+
 ## Native Orchestration (MANDATORY)
 
 `CKRS_NATIVE_ORCHESTRATION_GATE_V1`
@@ -19,7 +29,10 @@ Goal/ExecPlan + 2–4 read-only native subagents ->
 `host-receipt-verify --phase activation --run-dir <run-dir>` with the bound
 receipt. Use `--run-dir` and `--actor` on gated commands: `lane:<agent_id>`
 is read-only retrieval only; canonical/final commands are `main`-only.
-Finish with `--phase completion` and `research-closeout --run-dir <run-dir>`.
+Finish with `research-closeout --run-dir <run-dir> --receipt-file <receipt>
+--local-test-env-only`; closeout validates the completion-bound receipt and
+performs the completion transition itself. Do not call a separate
+`host-receipt-verify --phase completion` before or after closeout.
 A pure single lookup may remain `NON_RESEARCH_ATOMIC`, but it is not full
 research or valid A/B treatment.
 
@@ -39,7 +52,9 @@ CKRS expands the prompt; it does not ask the user to write method instructions.
    execution without a host receipt). Goal owns outcome/stop conditions; ExecPlan owns
    dependencies, lanes, write scope and verification; never duplicate them.
 3. **Spawn native subagents.** Use the host's native subagent tools to spawn
-   the `lane-*.md` prompts (2–4 read-only lanes, disjoint source/claim slices).
+   the `lane-*.md` prompts (initial wave max 2 read-only lanes, disjoint
+   source/claim slices). Only after a recorded O4 gap may at most 2 additional
+   lanes be added (total max 4); update the bound receipt before closeout.
    Record actual agent/thread IDs, spawn/wait/close events. Main is the sole
    canonical writer; subagents return candidate findings only.
 4. **Verify receipt.** Run `host-receipt-verify --phase activation --receipt-file <receipt>
@@ -50,13 +65,15 @@ CKRS expands the prompt; it does not ask the user to write method instructions.
    A missing/invalid receipt or host tool MUST return
    `BLOCKED_HOST_CAPABILITY` (or an explicit user-authorized `LIMITED`
    fallback), never a silent single-lane or Python-worker substitution.
-5. **Batch work and close once.** Use `search-batch` for multiple queries,
-   `jit-advance-batch` for node transitions, and `research-closeout` once at
-   the end after `host-receipt-verify --phase completion` (pass the run-bound
-   receipt; default requires trusted host
-   attestation, while `--local-test-env-only` is an explicit TEST_ENV_ONLY
-   structural gate). Keep receipts compact; do not call `--drilldown` or per-claim
-   verification unless a real trigger exists.
+5. **Batch work and close once.** Use `search-batch` for multiple queries and
+   `jit-advance-batch` for node transitions; execute unique queries only and
+   honor `search_batches` / `evidence_verify_calls` profile caps. Call
+   `research-closeout --run-dir <run-dir> --receipt-file <receipt>
+   --local-test-env-only` once at the end (pass the run-bound receipt; default
+   without `--local-test-env-only` would require trusted host attestation).
+   Closeout performs the completion transition; do not call a duplicate
+   `host-receipt-verify --phase completion`. Keep receipts compact; do not call
+   `--drilldown` or per-claim verification unless a real trigger exists.
 
 For false-premise, prevention/security, RFC or engineering-test questions,
 load `references/methods/cross-document-completeness.md` only when triggered

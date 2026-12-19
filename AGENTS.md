@@ -1,8 +1,14 @@
-# CKRS Repository — Agent & Engineer Guide (v0.6.1)
+# CKRS Repository — Agent & Engineer Guide (v0.6.2 candidate; formal release v0.6.1)
 
 ## Current truth (read first)
 
-- **Current release:** CKRS Codex plugin **v0.6.1**, formally released,
+- **Current candidate checkout (feature branch):** CKRS Codex plugin **v0.6.2**
+  (`candidate_release`), thin orchestration and micro-refactor on
+  `feat/ckrs-v0.6.2-thin-microrefactor-2026.12.19`; not merged to `main`, not
+  formally released, tagged, or packaged as a release. Scope:
+  `V0.6.2-THIN-MICROREFACTOR.md`; evidence:
+  `research/v0.6.2-thin-microrefactor-2026.12.19/`.
+- **Current formal release:** CKRS Codex plugin **v0.6.1**, formally released,
   promoted to primary use and closed on `main` under explicit Owner
   authorization on **2026-12-19**. Canonical branch: `main`; annotated release
   tag: `v0.6.1`; rollback LKG: **`v0.5.0`**.
@@ -25,9 +31,12 @@
 - **Release evidence:** `research/v0.6.1-orchestration-gates-2026.12.19/`
   (AMBP, protocol gates, fresh review, RCA/fix/regression, FDE acceptance,
   test logs and push readbacks).
-- **`version` metadata:** `0.6.1`, `release_class: formal_release`,
-  `foundation_level: PRIMARY_RELEASED_NATIVE_ORCHESTRATION_GATES`,
-  `runtime_dependency_on_pa_ases: false`.
+- **`version` metadata on current checkout:** `0.6.2`,
+  `release_class: candidate_release`,
+  `foundation_level: CANDIDATE_THIN_ORCHESTRATION_MICROREFACTOR`,
+  `runtime_dependency_on_pa_ases: false`; formal v0.6.1 release metadata at
+  tag `v0.6.1` remains `formal_release` /
+  `PRIMARY_RELEASED_NATIVE_ORCHESTRATION_GATES`.
 
 ### Evidence status — preserve honestly
 
@@ -67,6 +76,9 @@
   `native-orchestration-v060/`, `native-orchestration-gates-v061/`.
 - v0.6.1 release evidence: `research/v0.6.1-orchestration-gates-2026.12.19/`;
   executed three-arm pilot evidence: `research/v0.6.1-three-arm-2026.12.19/`.
+- v0.6.2 candidate evidence: `research/v0.6.2-thin-microrefactor-2026.12.19/`;
+  discriminating evaluation tooling:
+  `research/v0.6.2-discriminating-eval-2026.12.19/`.
 
 ### Historical / read-only files
 
@@ -181,9 +193,13 @@ python -B -m pytest -q -p no:cacheprovider `
   --ignore=tests/technical-investigation/fixtures tests plugin-dist/ckrs/tests
 ```
 
-Expected on `main`: **124 passed**, version `0.6.1`, release class
-`formal_release`. Release tree digest must match
+At formal release tag `v0.6.1` / former `main`: **124 passed**, version `0.6.1`,
+release class `formal_release`, tree digest
 `3e1a11d33d496e24f68584097fd93e814373954d409305be408509c15c8ec3cd`.
+On the v0.6.2 candidate branch: product suite **135 passed**, protocol tests
+**6 passed**, version `0.6.2`, `candidate_release`,
+`foundation_level: CANDIDATE_THIN_ORCHESTRATION_MICROREFACTOR`; candidate tree
+`26aa90273db668e70699bacc7818376fabc33795676c61c0c333ef100db5320d`.
 
 ## Change and release workflow
 

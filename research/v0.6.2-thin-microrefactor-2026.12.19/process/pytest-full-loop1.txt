@@ -1,0 +1,104 @@
+........................................................................ [ 54%]
+.............F..F...........................................             [100%]
+================================== FAILURES ===================================
+____________ test_long_windows_path_list_uses_length_aware_batches ____________
+
+tmp_path = WindowsPath('C:/Users/user/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{d1e140c3-694f-4234-8124-d68ca49faaa3}/Temp/pytest-of-user/pytest-0/test_long_windows_path_list_us0')
+
+    def test_long_windows_path_list_uses_length_aware_batches(tmp_path):
+        allowed = tmp_path / "long-paths"
+        allowed.mkdir()
+        # >32K UTF-16 chars if all paths are passed in one rg argv, but each
+        # individual path stays short enough for the filesystem.
+        stem = "long-path-segment-" + ("x" * 112)
+        for i in range(170):
+            p = allowed / f"{stem}-{i:03d}.txt"
+>           p.write_text("nothing here\n" if i else "LONG-PATH-HIT\n", encoding="utf-8")
+
+tests\knowledge-search\test_c02.py:166: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1078: in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/user/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{d1e140c3-694f-4234-8124-d68...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-000.txt')
+mode = 'w', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\user\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{d1e140c3-694f-4234-8124-d68ca49faaa3}\\Temp\\pytest-of-user\\pytest-0\\test_long_windows_path_list_us0\\long-paths\\long-path-segment-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-000.txt'
+
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+__________ test_unauthorized_root_traversal_and_reparse_are_rejected __________
+
+tmp_path = WindowsPath('C:/Users/user/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{d1e140c3-694f-4234-8124-d68ca49faaa3}/Temp/pytest-of-user/pytest-0/test_unauthorized_root_travers0')
+
+    def test_unauthorized_root_traversal_and_reparse_are_rejected(tmp_path):
+        allowed = tmp_path / "allowed"
+        outside = tmp_path / "outside"
+        allowed.mkdir()
+        outside.mkdir()
+        (outside / "secret.md").write_text(
+            "ORCHID-404 value=TRAVERSAL-SECRET\n", encoding="utf-8")
+    
+        def run_custom(root_path: str, name: str, base: Path | None = None):
+            registry = tmp_path / f"{name}.json"
+            registry.write_text(json.dumps({
+                "schema_version": 1, "scope_id": name,
+                "allowed_base": str(base or allowed),
+                "roots": [{
+                    "root_id": "evil", "family": "knowledge", "owner": "x",
+                    "scope": "x", "enabled": True, "authorized": True,
+                    "evidence_ref": "E", "kind": "project_files",
+                    "path": root_path,
+                }],
+            }), encoding="utf-8")
+            return run_search("--registry", str(registry), "--query", "ORCHID-404")
+    
+        proc, body = run_custom("../outside", "traversal")
+        assert proc.returncode == 0
+        assert body["ledger"]["roots"][0]["outcome"] == "ACCESS_DENIED"
+        assert "TRAVERSAL-SECRET" not in json.dumps(body, ensure_ascii=False)
+    
+        preset = os.environ.get("CKRS_REPARSE_FIXTURE")
+        if preset and Path(preset).exists():
+            preset_path = Path(os.path.abspath(preset))
+            proc, body = run_custom(preset_path.name, "reparse-root",
+                                    base=preset_path.parent)
+            assert proc.returncode == 0
+            assert body["ledger"]["roots"][0]["outcome"] == "ACCESS_DENIED"
+            assert "SECRET" not in json.dumps(body, ensure_ascii=False)
+        else:
+            try:
+>               _make_junction(allowed / "linked", outside)
+
+tests\knowledge-search\test_c02.py:305: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+link = WindowsPath('C:/Users/user/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{d1e140c3-694f-4234-8124-d68ca49faaa3}/Temp/pytest-of-user/pytest-0/test_unauthorized_root_travers0/allowed/linked')
+target = WindowsPath('C:/Users/user/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{d1e140c3-694f-4234-8124-d68ca49faaa3}/Temp/pytest-of-user/pytest-0/test_unauthorized_root_travers0/outside')
+
+    def _make_junction(link: Path, target: Path) -> None:
+        if os.name == "nt":
+            proc = subprocess.run(
+                ["cmd", "/c", "mklink", "/J", str(link), str(target)],
+                capture_output=True, text=True, encoding="utf-8",
+                errors="replace", check=False)
+            if proc.returncode != 0:
+>               os.symlink(target, link, target_is_directory=True)
+E               OSError: [WinError 1314] 用戶端沒有這項特殊權限。: 'C:\\Users\\user\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{d1e140c3-694f-4234-8124-d68ca49faaa3}\\Temp\\pytest-of-user\\pytest-0\\test_unauthorized_root_travers0\\outside' -> 'C:\\Users\\user\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{d1e140c3-694f-4234-8124-d68ca49faaa3}\\Temp\\pytest-of-user\\pytest-0\\test_unauthorized_root_travers0\\allowed\\linked'
+
+tests\knowledge-search\test_c02.py:263: OSError
+=========================== short test summary info ===========================
+FAILED tests/knowledge-search/test_c02.py::test_long_windows_path_list_uses_length_aware_batches
+FAILED tests/knowledge-search/test_c02.py::test_unauthorized_root_traversal_and_reparse_are_rejected
+2 failed, 130 passed in 250.71s (0:04:10)

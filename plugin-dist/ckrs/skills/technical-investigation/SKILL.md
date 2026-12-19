@@ -8,6 +8,15 @@ description: "CKRS 技術調查入口。用於繁體中文的「技術調查、�
 Use one admitted primary investigation method and return research/RCA material to
 the engineering owner; do not start a second full workflow.
 
+## Entry precedence (`CKRS_ENTRY_ROUTE_V1`)
+
+Requests for engineering research, version comparison, architecture selection,
+debugging/RCA, migration/control/test planning or false-premise correction belong
+to the `research` entry's `FULL_RESEARCH_GATE`; do not treat them as an atomic
+single lookup. Only an explicit single authorized source/locator lookup with no
+synthesis may remain `NON_RESEARCH_ATOMIC`; ambiguous requests default to full
+gate. Follow the brief's `entry_route` certificate.
+
 ## Native Orchestration Gate (MANDATORY)
 
 `CKRS_NATIVE_ORCHESTRATION_GATE_V1`
@@ -18,10 +27,14 @@ Goal/ExecPlan + 2–4 read-only native subagents ->
 `host-receipt-verify --phase activation --run-dir <run-dir>` with the bound
 receipt. Main is the sole canonical writer. Use `--run-dir` and `--actor` on
 gated commands: `lane:<agent_id>` is read-only retrieval only; canonical/final
-commands are `main`-only. Finish with `host-receipt-verify --phase completion`
-and `research-closeout --run-dir <run-dir>`. Missing host capability ->
+commands are `main`-only. Finish with `research-closeout --run-dir <run-dir>
+--receipt-file <receipt> --local-test-env-only`; closeout validates the receipt
+and performs the completion transition itself (do not duplicate
+`host-receipt-verify --phase completion`). Missing host capability ->
 `BLOCKED_HOST_CAPABILITY`. A pure single lookup may remain
 `NON_RESEARCH_ATOMIC`, but it is not full research or valid A/B treatment.
+Use at most 2 initial read-only lanes; extra lanes require a recorded O4 gap
+(total max 4), and `search_batches` / `evidence_verify_calls` profile caps apply.
 
 1. Resolve this plugin root from the SKILL.md path and inspect
    `<plugin-root>/scripts/ckrs.py version` and `plugins`. Read the actual target

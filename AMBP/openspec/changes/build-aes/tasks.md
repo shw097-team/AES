@@ -121,4 +121,4 @@ T01
 - [x] T23 RoundGuard 必填 goal_key 防 alias 重置；ACCEPTED acceptance_digest/evidence_ref gate。
 - [x] T24 Activation `--ckrs-full` 真消費 v0.5 binding；M1 single_lane_reason。
 - [x] T25 CEE 非 synthetic provenance gate；缺 telemetry/judge → EVIDENCE_UNVERIFIED/NOT_PROVEN。
-- [ ] T26 全套 pytest、v0.5 真 run E2E、fresh review、secret scan、delivery verify、push/readback/clean clone；reports/evidence/README/acceptance 對齊。
+- [x] T26 全套 pytest、v0.5 真 run E2E、fresh review、secret scan、delivery verify、push/readback/clean clone；reports/evidence/README/acceptance 對齊。

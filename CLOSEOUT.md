@@ -17,7 +17,7 @@
 - CEE：非 synthetic trial 需 telemetry/raw_ref/independent judge provenance；缺則 `EVIDENCE_UNVERIFIED`／`NOT_PROVEN`；synthetic 只證 harness。
 - AMBP r3：14 turns、24 REQ、26 DAG rows、35 acceptance cases；PA-ASES Blueprint Compiler 編譯／bundle 驗證。
 
-## 3. 驗證證據（交付前會再更新最終 push readback）
+## 3. 驗證證據（已收斂；最終 push readback 同步於 workspace `FINAL-REMOTE-READBACK.json`）
 
 - P-1 preimage／receipt：`evidence/freeze/`（repo）＋ `AES_Workspace/freeze-manifests/`。
 - Unit/integration raw：`evidence/tests/pytest-v03.txt`、`evidence/tests/pytest-v03-receipt.json`。
@@ -25,7 +25,7 @@
 - 外部 CKRS v0.5 run：`evidence/external/ckrs-v050-run-2026-12-20/`。
 - Fresh review：`evidence/review/`。
 - Secret scan：`evidence/security/secret-scan-v03.json`（0 findings）。
-- Delivery：`evidence/delivery/`；最終 remote readback／clean clone 以 workspace `delivery-final/` 與 `FINAL-REMOTE-READBACK.json` 為準。
+- Delivery：`evidence/delivery/`；reviewed subject `5f770a1` 的 remote readback 與 delivery drill 已入 repo；最終 bookkeeping commit 的 remote readback／clean clone 以 workspace `upgrade-2026.12.20-v03/delivery-final/` 與 `FINAL-REMOTE-READBACK.json` 為準。
 - Engineering LOOP ≤5：`evidence/loop/LOOP-LOG-v0.3.0.md`。
 
 ## 4. 保留邊界

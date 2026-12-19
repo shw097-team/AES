@@ -12,7 +12,7 @@
 | CEE provenance | `src/aes/cee.py`, `tests/test_cee.py`, synthetic demo | synthetic only/NOT_PROVEN; no real study |
 | Fresh reviews | `evidence/review/fresh-review-v03-*.md` | new-context read-only reviews; final re-review appended |
 | Secret scan | `evidence/security/secret-scan-v03.json` | repo files only; token compared in memory |
-| Delivery / push | `evidence/delivery/`, `AES_Workspace/upgrade-2026.12.20-v03/delivery-final/`, workspace FINAL readback | final remote readback to be appended |
+| Delivery / push | `evidence/delivery/`, `AES_Workspace/upgrade-2026.12.20-v03/delivery-final/`, workspace `FINAL-REMOTE-READBACK.json` | reviewed subject + final bookkeeping commit remote readback/clean-clone verified |
 
 ## Explicit limitations
 

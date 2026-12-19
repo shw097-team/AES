@@ -38,11 +38,11 @@
 
 ## Iteration 4 — Controlled delivery and acceptance
 
-- **execute**：commit v0.4.0；push `shw097-team/AES` main；remote readback 與 clean clone。
-- **review**：檢查交付 commit／tree、manifest digest、clean clone 版本、secret scan 與殘留邊界。
-- **test**：clean clone 執行 pytest、doctor live、manifest verify。
-- **research**：核對 remote receipt 與本地 SHA／tree 一致。
-- **rca**：若有交付差異，記錄原因並在授權與 LOOP 上限內修補；無差異則關閉。
-- **repair**：只在必要時修正交付收斂檔並重驗。
-- **regression**：clean clone 全部核心命令與 pytest 回歸。
-- **acceptance**：0 未解 P0/P1；交付書、readback 與 final manifest 對齊；成功即停，不使用第 5 次。
+- **execute**：重建無 ignored build artifact 的 delivery manifest（167 files）、commit v0.4.0 至 `fccd8a956c7737af86c26191cb5bd4451c566672`，push `shw097-team/AES` main；remote readback commit／tree 與本地一致，clean clone 至 `delivery-final/clean-clone-first`。
+- **review**：檢查交付 commit／tree、manifest 167/167、clean clone 版本 `0.4.0`／`2026.12.20-r4`、doctor live `VERIFIED_READBACK`、secret scan 0 與 all HOLD/license/LIMITED 邊界。
+- **test**：clean clone 執行 `aes version`、`aes doctor --ckrs-root`、`aes verify-manifest`、完整 pytest：`121 passed, 1 skipped`，exit 0。
+- **research**：核對 remote receipt（`fccd8a9…`、tree `ae6f8d6…`）與本地 HEAD／tree 一致；把第一版 readback／clean-clone evidence 寫入 repo，重建 manifest 並準備 bookkeeping commit。
+- **rca**：演練中發現 wheel build 在 repo 內產生 ignored `build/` 與 `src/aes_stack.egg-info/`，初次 manifest 誤收 15 個建置產物；root cause 是 manifest builder 只跳過硬編快取目錄、不讀 `.gitignore`。已在建置後移除 ignored artifacts，重建 167-file manifest，無 product code 變更。
+- **repair**：更新 `evidence/delivery/remote-readback.json`、`clean-clone.json` 與本 LOOP log；重建 `DELIVERY-MANIFEST.json`；執行 bookkeeping commit 並再次 push／readback／clean clone 作為最終交付。
+- **regression**：第一版 clean clone 已完整回歸通過；bookkeeping 後再對最終 commit 跑 version／doctor／manifest／pytest，結果記於 workspace `FINAL-REMOTE-READBACK.json`。
+- **acceptance**：0 未解 P0/P1；`fccd8a9` 核心交付與最終 bookkeeping commit 均可遠端讀回；工程 LOOP 使用 4 次，成功即停，不使用第 5 次。

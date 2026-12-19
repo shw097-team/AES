@@ -59,7 +59,7 @@ def test_http_ui_and_full_background_flow(tmp_path, net):
             assert f'data-stage="{state}"' in html
         assert "BRIDGE_RETRIEVAL_NOT_CKRS_U1" in html
         assert "OWNER_AUTHORIZED" in html
-        assert "CKRS v0.2.1 primary unchanged" in html
+        assert "CKRS v0.5.0 primary released" in html
         status, raw, headers = request(base, "/static/app.js")
         assert status == 200 and "state-machine" in raw.decode("utf-8")
         status, raw, _ = request(base, "/api/profile")
@@ -68,11 +68,11 @@ def test_http_ui_and_full_background_flow(tmp_path, net):
         assert prof["runtime"]["profile_id"] == "web-muse"
         assert prof["profile"]["status"] == "OWNER_AUTHORIZED_AVAILABLE_PROFILE"
         assert prof["profile"]["profile_placement"] == "ADDITIVE_PROFILE_NOT_PRIMARY"
-        assert prof["profile"]["base_core_primary_status"] == "PRIMARY_UNCHANGED"
+        assert prof["profile"]["base_core_primary_status"] == "PRIMARY_RELEASED"
         assert prof["runtime"]["formal_release"] == "OWNER_AUTHORIZED_PROFILE_RELEASE"
         assert prof["runtime"]["profile_placement"] == "ADDITIVE_PROFILE_NOT_PRIMARY"
-        assert prof["runtime"]["base_core_version"] == "0.2.1"
-        assert prof["runtime"]["base_core_primary_status"] == "PRIMARY_UNCHANGED"
+        assert prof["runtime"]["base_core_version"] == "0.5.0"
+        assert prof["runtime"]["base_core_primary_status"] == "PRIMARY_RELEASED"
         assert len(prof["states"]) == 6
 
         status, raw, _ = request(base, "/api/tasks", "POST", {
@@ -111,7 +111,7 @@ def test_http_ui_and_full_background_flow(tmp_path, net):
         synth = {
             "conclusion_md": "CKRS 定位由兩個獨立來源支持。",
             "claims": [{
-                "claim_id": "C1", "text": "CKRS is a Composable Knowledge & Research Stack.",
+                "claim_id": "C1", "text": "CKRS is a Composable Knowledge & Research Stack.", "semantic_alignment": {"aligned": True, "quote": "Composable Knowledge & Research Stack"},
                 "material": True, "challenge_query": "NO-COUNTER-TOKEN",
                 "support": [
                     cite("fetch-001", "Composable Knowledge & Research Stack"),
@@ -213,7 +213,7 @@ def test_http_seed_path_after_empty_discovery(tmp_path, net):
             "conclusion_md": "兩個 operator seed 來源支持 CKRS 定位；其餘未驗證。",
             "claims": [{
                 "claim_id": "C1",
-                "text": "CKRS is a Composable Knowledge & Research Stack.",
+                "text": "CKRS is a Composable Knowledge & Research Stack.", "semantic_alignment": {"aligned": True, "quote": "Composable Knowledge & Research Stack"},
                 "material": True,
                 "challenge_query": "NO-COUNTER-TOKEN",
                 "support": [cite("fetch-001"), cite("fetch-002")],

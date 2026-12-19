@@ -119,7 +119,7 @@ def test_discovery_empty_then_operator_seed_completes_flow(tmp_path, net):
         "claims": [
             {
                 "claim_id": "C1",
-                "text": "CKRS is a Composable Knowledge & Research Stack.",
+                "text": "CKRS is a Composable Knowledge & Research Stack.", "semantic_alignment": {"aligned": True, "quote": "Composable Knowledge & Research Stack"},
                 "material": True,
                 "challenge_query": "NO-COUNTEREVIDENCE-TOKEN",
                 "support": [
@@ -222,7 +222,7 @@ def test_failed_discovery_seed_records_failed_state_then_seeded(tmp_path, net):
         "conclusion_md": "discovery 為 FAILED；兩個 operator seed 來源支持 C1。",
         "claims": [{
             "claim_id": "C1",
-            "text": "CKRS is a Composable Knowledge & Research Stack.",
+            "text": "CKRS is a Composable Knowledge & Research Stack.", "semantic_alignment": {"aligned": True, "quote": "Composable Knowledge & Research Stack"},
             "material": True,
             "challenge_query": "NO-COUNTER-TOKEN-FAILED",
             "support": [

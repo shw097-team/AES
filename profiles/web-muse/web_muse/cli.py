@@ -92,6 +92,36 @@ def build_parser() -> argparse.ArgumentParser:
     p_jdeliver.add_argument("--meta", default=None,
                             help="META JSON; enforces jit-check pre-gate")
     p_jdeliver.add_argument("--waive", action="append", default=[])
+    p_jdeliver.add_argument("--audit", action="store_true",
+                            help="run CKRS 0.5 report-audit (advisory)")
+    p_jdeliver.add_argument("--strict-audit", action="store_true",
+                            help="report-audit --strict-coverage, fail closed")
+    p_jdeliver.add_argument("--dimension", action="append", default=[])
+
+    p_jplan = sub.add_parser("jit-plan")
+    p_jplan.add_argument("--task-id", required=True)
+    p_jplan.add_argument("--goal-ref", required=True)
+    p_jplan.add_argument("--question", required=True)
+    p_jplan.add_argument("--mode", default=None,
+                         choices=["thin", "quick", "adaptive", "standard", "exhaustive"])
+    p_jplan.add_argument("--est-sources", type=int, default=0)
+    p_jplan.add_argument("--cross-document", action="store_true")
+    p_jplan.add_argument("--stakes", default="normal")
+
+    p_jlane = sub.add_parser("jit-lane-register")
+    p_jlane.add_argument("--task-id", required=True)
+    p_jlane.add_argument("--lane-id", required=True)
+    p_jlane.add_argument("--role", required=True)
+    p_jlane.add_argument("--artifact", required=True)
+
+    p_jlverify = sub.add_parser("jit-lane-verify")
+    p_jlverify.add_argument("--task-id", required=True)
+
+    p_jaudit = sub.add_parser("jit-audit")
+    p_jaudit.add_argument("--task-id", required=True)
+    p_jaudit.add_argument("--draft", required=True, help="path to draft markdown")
+    p_jaudit.add_argument("--dimension", action="append", default=[])
+    p_jaudit.add_argument("--strict", action="store_true")
 
     p_disc = sub.add_parser("discover")
     p_disc.add_argument("--task-id", required=True)
@@ -184,6 +214,20 @@ def main(argv: list[str] | None = None) -> int:
             claims = read_json(_P(ns.claims)) if ns.claims else None
             if ns.cmd == "jit-claims":
                 return _emit(service.jit_claims(ns.task_id, draft, claims))
+            from pathlib import Path as _P2
+            _plan_bound = (_P2(service.data_dir) / "tasks" / ns.task_id
+                           / "execplan.json").is_file()
+            if _plan_bound and not ns.meta:
+                return _emit({"ok": False, "error": {
+                    "code": "META_REQUIRED_PLAN_BOUND",
+                    "message": "plan-bound delivery requires --meta; "
+                               "exploration floors are not optional"}}, 2)
+            if _plan_bound and any(w.startswith("floor_")
+                                   for w in ns.waive):
+                return _emit({"ok": False, "error": {
+                    "code": "FLOOR_WAIVE_REFUSED_PLAN_BOUND",
+                    "message": "exploration floors cannot be waived "
+                               "on plan-bound tasks"}}, 2)
             if ns.meta:
                 check = service.jit_check(
                     ns.task_id, draft, read_json(_P(ns.meta)),
@@ -194,7 +238,28 @@ def main(argv: list[str] | None = None) -> int:
                         "message": "jit-check pre-gate failed",
                         "failures": check["failures"]}}, 2)
             return _emit(service.jit_deliver(
-                ns.task_id, draft, claims, downgrade_claim_ids=ns.downgrade))
+                ns.task_id, draft, claims, downgrade_claim_ids=ns.downgrade,
+                audit=ns.audit, strict_audit=ns.strict_audit,
+                audit_dimensions=ns.dimension or None))
+        if ns.cmd == "jit-plan":
+            return _emit(service.jit_plan(
+                ns.task_id, goal_ref=ns.goal_ref, question=ns.question,
+                mode=ns.mode, est_sources=ns.est_sources,
+                cross_document=ns.cross_document, stakes=ns.stakes))
+        if ns.cmd == "jit-lane-register":
+            return _emit(service.jit_lane_register(
+                ns.task_id, lane_id=ns.lane_id, role=ns.role,
+                artifact_path=ns.artifact))
+        if ns.cmd == "jit-lane-verify":
+            result = service.jit_lane_verify(ns.task_id)
+            return _emit(result, 0 if result["ok"] else 2)
+        if ns.cmd == "jit-audit":
+            from pathlib import Path as _P
+            draft = _P(ns.draft).read_text(encoding="utf-8")
+            result = service.jit_audit(ns.task_id, draft,
+                                       dimensions=ns.dimension or None,
+                                       strict=ns.strict)
+            return _emit(result, 0 if result.get("ok") else 2)
         raise WebMuseError("COMMAND_UNKNOWN", str(ns.cmd), 400)
     except WebMuseError as exc:
         _emit({"ok": False, "error": {"code": exc.code, "message": exc.message}})

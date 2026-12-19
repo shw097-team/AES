@@ -1,6 +1,6 @@
 """Task service for the CKRS web-muse profile.
 
-The service owns task directories, invokes the frozen CKRS v0.2.1 governance
+The service owns task directories, invokes the CKRS v0.5.0 governance
 CLI, records the bridge retrieval leg (discovery -> approval -> fetch ->
 receipt), validates Muse synthesis, and builds deterministic deliverables.
 """
@@ -21,7 +21,8 @@ from . import state as state_mod
 from .bridge_client import discover as bridge_discover
 from .bridge_client import fetch as bridge_fetch
 from .deliverables import build_decision_digest, build_deliverables, build_failure_deliverables
-from .governance import create_brief, evidence_verify
+from .governance import create_brief, evidence_verify, report_audit
+from . import plan as plan_mod
 from .jit import (
     CLAIMS_NAME as JIT_CLAIMS_NAME, DIRECT_FETCH, DRAFT_NAME as JIT_DRAFT_NAME,
     LOCAL_SOURCE_CLASS, OPERATOR_FED, SOURCE_QUALITIES, UNDECLARED,
@@ -1379,6 +1380,7 @@ class WebMuseService:
                 "contrary_disposition": str(claim.get("contrary_disposition") or "UNRESOLVED"),
                 "challenge_query": challenge_query.strip(),
                 "quantitative": bool(claim.get("quantitative", False)),
+                "semantic_alignment": claim.get("semantic_alignment"),
             })
         # Assign stable source IDs in first-appearance order.
         sources_enriched = []
@@ -1425,7 +1427,44 @@ class WebMuseService:
             cr_path = grading_dir / "challenges" / f"challenge-{idx:03d}.json"
             write_json_atomic(cr_path, challenge_receipt)
             cr_sha = sha256_file(cr_path)
+            alignment = None
+            raw_alignment = c.get("semantic_alignment")
+            if isinstance(raw_alignment, dict) and raw_alignment.get("aligned") is True:
+                quote = str(raw_alignment.get("quote") or "")
+                fetch_id = raw_alignment.get("fetch_id")
+                sid = raw_alignment.get("source_id")
+                support_ids = {key_to_sid[k] for k in c["support_keys"]}
+                candidates = [s for s in sources_enriched
+                              if s["source_id"] in support_ids and (
+                                  (sid and s["source_id"] == sid)
+                                  or (fetch_id and s.get("fetch_id") == fetch_id)
+                                  or (not sid and not fetch_id))]
+                match = next((s for s in candidates
+                              if quote and quote in str(s["excerpt"])), None)
+                if match is None:
+                    raise WebMuseError(
+                        "SEMANTIC_ALIGNMENT_INVALID",
+                        f"{c['claim_id']}: quote must appear verbatim in the "
+                        "cited source excerpt", 422)
+                alignment = {"aligned": True, "status": "ALIGNED",
+                             "source_id": match["source_id"],
+                             "quote": quote}
+            elif alignment is None:
+                # Deterministic verbatim containment: the claim text itself
+                # appears word-for-word in a cited support excerpt. This is
+                # not a semantic inference; paraphrased claims still need an
+                # explicit operator semantic_alignment (adversarial-checked).
+                support_ids = {key_to_sid[k] for k in c["support_keys"]}
+                verbatim = next(
+                    (s for s in sources_enriched
+                     if s["source_id"] in support_ids
+                     and c["text"] in str(s["excerpt"])), None)
+                if verbatim is not None:
+                    alignment = {"aligned": True, "status": "ALIGNED",
+                                 "source_id": verbatim["source_id"],
+                                 "quote": c["text"]}
             case_claims.append({
+                **({"semantic_alignment": alignment} if alignment else {}),
                 "claim_id": c["claim_id"], "text": c["text"],
                 "material": c["material"], "negative": c["negative"],
                 "support_refs": [key_to_sid[k] for k in c["support_keys"]],
@@ -2158,7 +2197,12 @@ class WebMuseService:
                         "material": bool(c.get("material", True)),
                         "downgraded": c.get("claim_id") in downgraded,
                         "support_qualities": quals})
+            _mode = None
+            _ep = task_dir / "execplan.json"
+            if _ep.is_file():
+                _mode = read_json(_ep).get("mode")
             result = jit_plus_check(draft_md, meta, intake_urls,
+                                    mode=_mode,
                                     local_records=local_records,
                                     waive=waive,
                                     intake_records=intake_records,
@@ -2180,14 +2224,133 @@ class WebMuseService:
         with self._lock_for(task_id):
             return self._jit_claim_gate(task_dir, draft_md, claims, set())
 
+    def jit_audit(self, task_id: str, draft_md: str,
+                  dimensions: list[str] | None = None,
+                  strict: bool = False) -> dict:
+        """CKRS 0.5 report-audit coverage gate over the draft.
+
+        Dimensions default to the brief OutcomeContract coverage
+        obligations (core reads them from --brief-file). Advisory by
+        default; strict fails closed. Receipt lands in grading/ and the
+        JIT ledger.
+        """
+        task_dir, _task = self._require_jit(task_id)
+        with self._lock_for(task_id):
+            grading_dir = task_dir / "grading"
+            grading_dir.mkdir(parents=True, exist_ok=True)
+            report_path = grading_dir / "report-audit-input.md"
+            write_text_atomic(report_path, draft_md)
+            receipt, raw = report_audit(
+                self.ckrs_cli, report_path, task_dir / "brief.json",
+                list(dimensions or []),
+                grading_dir / "report-audit.json", strict=strict)
+            self._save_raw(task_dir, "report-audit", raw)
+            ledger_append(task_dir, "jit_report_audit",
+                          ok=receipt.get("ok"), strict=strict,
+                          missing_dimensions=receipt.get("missing_dimensions"),
+                          locator_count=receipt.get("locator_count"),
+                          source_coverage_ratio=receipt.get(
+                              "source_coverage_ratio"))
+            return {"task_id": task_id, "strict": strict, **receipt}
+
+
+    # ---------- r5 native-collaboration plan ----------
+    def _execplan_path(self, task_dir):
+        return task_dir / "execplan.json"
+
+    def jit_plan(self, task_id, *, goal_ref, question, mode=None,
+                 est_sources=0, cross_document=False, stakes="normal"):
+        task_dir, _task = self._require_jit(task_id)
+        if self._execplan_path(task_dir).is_file():
+            raise WebMuseError(
+                "EXECPLAN_EXISTS",
+                "execplan already exists; mode downgrade/overwrite "
+                "refused (ledger-disclosed upgrade path only)", 409)
+        mode = mode or plan_mod.classify_mode(
+            est_sources=est_sources, cross_document=cross_document,
+            stakes=stakes)
+        plan = plan_mod.new_execplan(task_id=task_id, goal_ref=goal_ref,
+                                     question=question, mode=mode)
+        write_json_atomic(self._execplan_path(task_dir), plan)
+        ledger_append(task_dir, "jit_plan_created", mode=mode,
+                      goal_ref=goal_ref)
+        return plan
+
+    def jit_lane_register(self, task_id, *, lane_id, role, artifact_path):
+        with self._lock_for(task_id):
+            return self._jit_lane_register_locked(
+                task_id, lane_id=lane_id, role=role,
+                artifact_path=artifact_path)
+
+    def _jit_lane_register_locked(self, task_id, *, lane_id, role,
+                                  artifact_path):
+        task_dir, _task = self._require_jit(task_id)
+        path = self._execplan_path(task_dir)
+        if not path.is_file():
+            raise WebMuseError("EXECPLAN_MISSING",
+                               "run jit-plan before registering lanes", 409)
+        plan = read_json(path)
+        try:
+            plan_mod.register_lane(plan, lane_id=lane_id, role=role,
+                                   artifact_path=artifact_path)
+        except ValueError as exc:
+            raise WebMuseError("LANE_REGISTER_INVALID", str(exc), 409)
+        write_json_atomic(path, plan)
+        ledger_append(task_dir, "jit_lane_registered", lane_id=lane_id)
+        return plan
+
+    def jit_lane_verify(self, task_id):
+        with self._lock_for(task_id):
+            return self._jit_lane_verify_locked(task_id)
+
+    def _jit_lane_verify_locked(self, task_id):
+        task_dir, _task = self._require_jit(task_id)
+        path = self._execplan_path(task_dir)
+        if not path.is_file():
+            raise WebMuseError("EXECPLAN_MISSING", "no execplan.json", 409)
+        plan = read_json(path)
+        result = plan_mod.verify_lanes(plan)
+        write_json_atomic(path, plan)
+        ledger_append(task_dir, "jit_lane_verify", ok=result["ok"],
+                      errors=result["errors"],
+                      lane_sha256={l["lane_id"]: l.get("sha256")
+                                   for l in plan["lanes"]})
+        return result
+
     def jit_deliver(self, task_id: str, draft_md: str, claims=None,
-                    downgrade_claim_ids=None, actor: str = "agent") -> dict:
+                    downgrade_claim_ids=None, actor: str = "agent",
+                    audit: bool = False, strict_audit: bool = False,
+                    audit_dimensions: list[str] | None = None) -> dict:
         if actor != "agent":
             raise WebMuseError("ACTOR_INVALID",
                                "jit-deliver actor is the operator (agent)", 400)
         """Delivery gate: fail-closed, then CKRS grading + 7 deliverables."""
         task_dir, task = self._require_jit(task_id)
         downgrade_ids = set(downgrade_claim_ids or [])
+        audit_gaps: list[str] = []
+        if self._execplan_path(task_dir).is_file():
+            # r5: plan-bound tasks cannot bypass lane verification or audit
+            lane_result = self.jit_lane_verify(task_id)
+            if not lane_result["ok"]:
+                raise WebMuseError(
+                    "JIT_LANE_GATE_BLOCKED",
+                    "lane verification failed: "
+                    + ", ".join(lane_result["errors"]), 409)
+            audit = True
+        else:
+            audit_gaps.append(
+                "LIMITED_NO_EXECPLAN: delivered without r5 plan/lane "
+                "gate (skill step 0 not followed)")
+        if audit or strict_audit:
+            receipt = self.jit_audit(task_id, draft_md,
+                                     dimensions=audit_dimensions,
+                                     strict=strict_audit)
+            if receipt.get("ok") is not True:
+                audit_gaps = [
+                    "report-audit advisory: missing_dimensions="
+                    f"{receipt.get('missing_dimensions')} errors="
+                    f"{receipt.get('errors')} warnings="
+                    f"{receipt.get('warnings')}"]
         with self._lock_for(task_id):
             gate = self._jit_claim_gate(task_dir, draft_md, claims, downgrade_ids)
             if not gate["claims"]:
@@ -2208,6 +2371,7 @@ class WebMuseService:
                     if c["claim_id"] not in downgrade_ids]
             gaps = [f"JIT downgraded claim {m['claim_id']}: {m.get('text', '')}"
                     for m in gate["markers"] if m["status"] == "DOWNGRADED"]
+            gaps = audit_gaps + gaps
             conclusion = draft_md
             if gaps:
                 conclusion += ("\n\n## JIT 降級未驗證主張（不得引用）\n"

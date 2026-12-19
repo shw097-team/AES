@@ -201,6 +201,33 @@ JIT_PLUS_BUDGET = {"wall_seconds": 900, "searches": 90, "opens": 60,
                    "adversarial_rounds": 1, "gap_rounds": 2}
 JIT_PLUS_FLOORS = {"searches": 50, "opens": 30, "intake_sources": 15,
                    "primary_sources": 8, "independent_measurements": 2}
+# Mode-calibrated floors (2026-12-19 measured: native selection task
+# ~6 searches/2 opens; r5 arm 16/16 tied native quality; flat 50/30
+# unreachable and not quality-linked). No-plan legacy keeps flat floors.
+MODE_FLOORS = {
+    "thin": {"searches": 0, "opens": 0, "intake_sources": 6,
+             "primary_sources": 0, "independent_measurements": 0},
+    "quick": {"searches": 8, "opens": 5, "intake_sources": 6,
+              "primary_sources": 2, "independent_measurements": 0},
+    "adaptive": {"searches": 16, "opens": 12, "intake_sources": 12,
+                 "primary_sources": 4, "independent_measurements": 1},
+    "standard": {"searches": 24, "opens": 16, "intake_sources": 15,
+                 "primary_sources": 6, "independent_measurements": 2},
+    "exhaustive": {"searches": 50, "opens": 30, "intake_sources": 20,
+                   "primary_sources": 8, "independent_measurements": 2},
+}
+MODE_LOW_QUALITY_CAP = {"thin": 1.0, "quick": 0.5, "adaptive": 0.4,
+                        "standard": 0.35, "exhaustive": 0.25}
+# Mode cost caps: keep total within ~4x native (~6 searches baseline).
+MODE_REPORT_MIN_BYTES = {"thin": 0, "quick": 4000, "adaptive": 9000,
+                         "standard": 11000, "exhaustive": 14000}
+MODE_BUDGET = {
+    "thin": {"searches": 30, "opens": 20},
+    "quick": {"searches": 16, "opens": 10},
+    "adaptive": {"searches": 28, "opens": 24},
+    "standard": {"searches": 40, "opens": 32},
+    "exhaustive": {"searches": 90, "opens": 60},
+}
 JIT_PLUS_CHAPTERS = {
     "chapter_architecture": ("架構", "機制"),
     "chapter_claims_grading": ("宣稱", "分級"),
@@ -308,7 +335,7 @@ def jit_plus_check(draft_md: str, meta, intake_urls: list[str],
                    local_records: int = 0, waive=None,
                    intake_records: list[dict] | None = None,
                    claim_supports: list[dict] | None = None,
-                   claim_gate_stale: bool = False) -> dict:
+                   claim_gate_stale: bool = False, mode: str | None = None) -> dict:
     """Controlled high-allowance gate. Operator declares META counts;
     intake count/URLs are cross-checked against the ledger records.
     Failures are listed; --waive items are disclosed, integrity items
@@ -352,10 +379,13 @@ def jit_plus_check(draft_md: str, meta, intake_urls: list[str],
             and counts["primary_sources"] > len(set(intake_urls)) + local_records):
         fail("primary_exceeds_sources",
              "primary_sources exceeds registered sources")
-    for key, floor in JIT_PLUS_FLOORS.items():
+    floors = MODE_FLOORS.get(mode, JIT_PLUS_FLOORS)
+    for key, floor in floors.items():
         if counts.get(key) is None or counts[key] < floor:
             fail(f"floor_{key}", f"{key}={counts.get(key)} < floor {floor}")
-    for key, cap in JIT_PLUS_BUDGET.items():
+    budget = dict(JIT_PLUS_BUDGET)
+    budget.update(MODE_BUDGET.get(mode, {}))
+    for key, cap in budget.items():
         if counts.get(key) is not None and counts[key] > cap:
             fail(f"budget_{key}", f"{key}={counts[key]} > cap {cap}; "
                                    "stop and disclose overrun")
@@ -366,15 +396,40 @@ def jit_plus_check(draft_md: str, meta, intake_urls: list[str],
              "independent_measurements exceeds registered sources")
     if counts["wall_seconds"] is None or counts["wall_seconds"] <= 0:
         fail("budget_wall_seconds", "wall_seconds required positive int")
-    if counts["adversarial_rounds"] < 1:
+    if mode in ("adaptive", "standard", "exhaustive"):
+        if not ("VERIFIED" in draft_md and "INSUFFICIENT" in draft_md):
+            fail("grading_table_missing",
+                 "report must embed claim grading results "
+                 "(VERIFIED/INSUFFICIENT table), not method only")
+        if "導入" not in draft_md and "決策順序" not in draft_md:
+            fail("decision_path_missing",
+                 "report must include decision narrative / adoption path")
+        if not (("工作負載" in draft_md or "假設" in draft_md)
+                and ("$" in draft_md or "NT$" in draft_md
+                     or "美元" in draft_md)):
+            fail("cost_model_missing",
+                 "report must include same-workload cost model "
+                 "with stated assumptions and currency figures")
+    if mode in MODE_REPORT_MIN_BYTES:
+        rb = len(draft_md.encode("utf-8"))
+        if rb < MODE_REPORT_MIN_BYTES[mode]:
+            fail("report_too_thin",
+                 f"report {rb} bytes < {MODE_REPORT_MIN_BYTES[mode]}; "
+                 "lane findings must reflux into report body")
+        import re as _re
+        nums = 999 if mode == "thin" else len(_re.findall(r"\d+(?:\.\d+)?\s*(?:%|x|倍|美元|\$|k|M|萬|億)", draft_md))
+        if nums < 25:
+            fail("numeric_density_low",
+                 f"quantitative anchors {nums} < 25; reflux lane numbers")
+    if mode != "thin" and counts["adversarial_rounds"] < 1:
         fail("adversarial_round", "one adversarial round required")
-    if counts["gap_rounds"] < 1:
+    if mode != "thin" and counts["gap_rounds"] < 1:
         fail("gap_round", "at least one gap-fill round required")
     local = meta.get("local_leg") if isinstance(meta.get("local_leg"),
                                                 dict) else {}
-    if not (_meta_int(local, "qmd_vsearch_rounds") or 0) >= 1:
+    if mode != "thin" and not (_meta_int(local, "qmd_vsearch_rounds") or 0) >= 1:
         fail("local_qmd", "QMD vsearch local leg >=1 round required")
-    if not (_meta_int(local, "ckrs_local_search_rounds") or 0) >= 1:
+    if mode != "thin" and not (_meta_int(local, "ckrs_local_search_rounds") or 0) >= 1:
         fail("local_ckrs", "CKRS local/memory search >=1 round required")
     local_hits = _meta_int(local, "local_hits") or 0
     if local_hits == 0 and local.get("no_hit_disclosed") is not True:
@@ -420,11 +475,12 @@ def jit_plus_check(draft_md: str, meta, intake_urls: list[str],
                  f"{quality['counts'][UNDECLARED]} intake sources lack "
                  "source_quality declaration (partial declaration "
                  "not allowed)")
-        if quality["low_quality_ratio"] > LOW_QUALITY_RATIO_CAP:
+        cap = MODE_LOW_QUALITY_CAP.get(mode, LOW_QUALITY_RATIO_CAP)
+        if quality["low_quality_ratio"] > cap:
             fail("source_quality_ratio",
                  f"LEGACY+THIRD_PARTY_SUMMARY "
                  f"{quality['low_quality']}/{quality['total']}="
-                 f"{quality['low_quality_ratio']:.0%} > cap 25%")
+                 f"{quality['low_quality_ratio']:.0%} > cap {cap:.0%}")
         if quality["suspicious"]:
             fail("source_quality_suspicious",
                  f"{len(quality['suspicious'])} suspicious source_quality "
@@ -464,4 +520,4 @@ def jit_plus_check(draft_md: str, meta, intake_urls: list[str],
                  "INDEPENDENT_MEASUREMENT count")
     return {"ok": not failures, "failures": failures, "waived": waived,
             "counts": counts, "source_quality": quality,
-            "budget": JIT_PLUS_BUDGET, "floors": JIT_PLUS_FLOORS}
+            "budget": budget, "floors": floors, "mode": mode}

@@ -1,10 +1,12 @@
-# 01 — Intent & Outcomes
+# 01 — Intent & Outcomes（v0.2.0 升級候選；歷史基準 v0.1.0）
+
+> 版本註記：本文 §1–§11 為 v0.1.0 原始藍圖（歷史）；v0.2.0 升級契約見文末「v0.2.0 升級補充」。衝突時以 v0.2.0 補充、`sources.json` r2、OpenSpec `REQ-AES-013..016`、`OWNER-AUTHORIZATION-2026-12-19-r2.md` 為準。
 
 | 欄位 | 內容 |
 |---|---|
-| AMBP | AES v0.1.0（Agentic Engineering Stack） |
+| AMBP | AES v0.2.0（Agentic Engineering Stack；v0.1.0→v0.2.0 升級候選） |
 | 日期 | 2026-12-19（Asia/Taipei） |
-| 狀態 | Candidate／v0.1.0 設計授權；非正式產品資格 |
+| 狀態 | Candidate／v0.2.0 升級候選（歷史基準 v0.1.0）；非正式產品資格 |
 | 範圍 | AES 組合／路由契約、薄 `aes-joint` profile、`python -m aes`、AMBP 與驗證證據 |
 | 邊界 | PA-ASES `PRODUCT_HOLD`／J5 pending 不變；不改 `PA-ASES_Workspace` 或 `CKRS_Workspace` |
 
@@ -127,3 +129,9 @@ Owner 只需描述自然語言目標、權限與約束；AES 把「原始材料 
 - `source/AES_PA-ASES × CKRS 全域整合升級藍圖.md` 位於 `C:\Projects\Agent_Workspace\AES_Workspace\`。
 - `AES-PAASES-CKRS-integration-upgrade-research-2026.12.19/run/research-report.md` 與 `run/lanes/lane-3-design.md` 位於 `C:\Projects\Agent_Workspace\PA-ASES_ES_Workspace\`。
 - 本回合 Owner 授權（U）直接來自對話，無外部檔行號。
+
+## 12. v0.2.0 升級補充（AMBP 2026.12.19-r2）
+
+- 原始意圖、設計原意、主權分離與所有 `NOT_PROVEN`/`HOLD` 邊界不變；v0.2.0 是把 v0.1.0 的驗證器骨架升級為可強制入口的候選版本。
+- 升級目標：(1) 每次 M1–M4 啟用都必須先有 GoalCard（M2–M4）、ACTIVE ExecPlan、LaneMatrix（M1 單 lane；M2–M4 2–4 互斥 read-only lanes + distinct worktree/base_commit）及（M2–M4）完整 HostCapabilityReceipt，並經 SQLite 單一 active activation 登記後才能 `round begin`/`effect begin`；(2) 單一 active Goal/Plan per mission（activation PK mission_id、衝突拒、replay 冪等）；(3) 所有 effect 操作與 CLI 強制 mission_id；(4) CEE/manifest/bundle/bridge/profile/scope/probe/CLI 誠實硬化；(5) 真跑 pytest/E2E、fresh review、manifest/secret scan、push readback 與 clean-clone 驗證。
+- 成功判準：v0.2.0 的 AC-AES-01..26 有真實本地證據（`evidence/tests`、`evidence/e2e`、`evidence/review`、`evidence/delivery`）且限制明列；不以 activation gate 過關推論任何效果優勢或正式資格。

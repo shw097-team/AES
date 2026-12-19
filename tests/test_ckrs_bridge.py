@@ -27,6 +27,7 @@ def make_run(tmp_path, completed=False):
     gate = {"kind": "ResearchGate", "status": "ACTIVE", "run_binding": {"files": files},
             "activation_receipt_sha256": act_sha, "completion_receipt_sha256": None}
     act = {"kind": "HostActivation", "phase": "activation", "structural_ok": True,
+           "host_authenticity_verified": False,
            "receipt_ref": "host-receipt-activation.json", "receipt_sha256": act_sha}
     (run / "host-activation.json").write_text(json.dumps(act), encoding="utf-8")
     if completed:
@@ -35,6 +36,7 @@ def make_run(tmp_path, completed=False):
         comp_sha = sha(run / "host-receipt-completion.json")
         gate["completion_receipt_sha256"] = comp_sha
         comp = {"kind": "HostCompletion", "phase": "completion", "structural_ok": True,
+                "host_authenticity_verified": False,
                 "receipt_ref": "host-receipt-completion.json", "receipt_sha256": comp_sha}
         (run / "host-completion.json").write_text(json.dumps(comp), encoding="utf-8")
     (run / "research-gate.json").write_text(json.dumps(gate), encoding="utf-8")
@@ -116,3 +118,53 @@ def test_bind_rejects_missing_brief_binding_on_card(tmp_path):
     # tamper also breaks run_binding; must still reject
     with pytest.raises(AESError):
         verify_and_bind(run, "AES-1", "b" * 64, "d" * 64)
+
+
+def test_bind_rejects_non_object_json_and_drive_or_traversal_names(tmp_path):
+    run = make_run(tmp_path / "nonobject")
+    (run / "goal-card.json").write_text("[]", encoding="utf-8")
+    with pytest.raises(AESError) as e:
+        verify_and_bind(run, "AES-1", "b" * 64, "d" * 64)
+    assert e.value.code == "CKRS_BINDING_INVALID"
+
+    run2 = make_run(tmp_path / "drive-receipt")
+    act = json.loads((run2 / "host-activation.json").read_text(encoding="utf-8"))
+    act["receipt_ref"] = "C:/Windows/win.ini"
+    (run2 / "host-activation.json").write_text(json.dumps(act), encoding="utf-8")
+    with pytest.raises(AESError) as e:
+        verify_and_bind(run2, "AES-1", "b" * 64, "d" * 64)
+    assert e.value.code == "CKRS_BINDING_INVALID"
+
+    run3 = make_run(tmp_path / "binding-drive")
+    gate = json.loads((run3 / "research-gate.json").read_text(encoding="utf-8"))
+    gate["run_binding"]["files"]["D:evil.json"] = "a" * 64
+    (run3 / "research-gate.json").write_text(json.dumps(gate), encoding="utf-8")
+    with pytest.raises(AESError) as e:
+        verify_and_bind(run3, "AES-1", "b" * 64, "d" * 64)
+    assert e.value.code == "CKRS_BINDING_INVALID"
+
+    run4 = make_run(tmp_path / "traversal-ref")
+    act4 = json.loads((run4 / "host-activation.json").read_text(encoding="utf-8"))
+    act4["receipt_ref"] = "../host-receipt-activation.json"
+    (run4 / "host-activation.json").write_text(json.dumps(act4), encoding="utf-8")
+    with pytest.raises(AESError) as e:
+        verify_and_bind(run4, "AES-1", "b" * 64, "d" * 64)
+    assert e.value.code == "CKRS_BINDING_INVALID"
+
+
+def test_bind_rejects_malformed_run_binding_and_nonbool_host_authenticity(tmp_path):
+    run = make_run(tmp_path / "malformed-binding")
+    gate = json.loads((run / "research-gate.json").read_text(encoding="utf-8"))
+    gate["run_binding"] = ["not", "dict"]
+    (run / "research-gate.json").write_text(json.dumps(gate), encoding="utf-8")
+    with pytest.raises(AESError) as e:
+        verify_and_bind(run, "AES-1", "b" * 64, "d" * 64)
+    assert e.value.code == "CKRS_BINDING_INVALID"
+
+    run2 = make_run(tmp_path / "nonbool-auth")
+    act = json.loads((run2 / "host-activation.json").read_text(encoding="utf-8"))
+    act["host_authenticity_verified"] = 1
+    (run2 / "host-activation.json").write_text(json.dumps(act), encoding="utf-8")
+    with pytest.raises(AESError) as e:
+        verify_and_bind(run2, "AES-1", "b" * 64, "d" * 64)
+    assert e.value.code == "CKRS_BINDING_INVALID"

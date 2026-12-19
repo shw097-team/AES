@@ -1,8 +1,8 @@
-# AES — Agentic Engineering Stack (v0.1.0)
+# AES — Agentic Engineering Stack (v0.2.0-candidate)
 
 **AES = PA-ASES × CKRS 的組合與路由契約**：三個既有 Plugin（PA-ASES Blueprint Compiler 0.3.4、PA-ASES FDE Stack 0.1.0、CKRS 0.6.1）＋ 一個薄 `aes-joint` profile（資料檔）＋ `aes` 編排 CLI。AES 不新增第四個 Plugin、不建 scheduler、不重作原生 Goal/Plan/多子代理研究能力。
 
-> **狀態：** `FIRST_USABLE_CANDIDATE`（v0.1.0 / AMBP `2026.12.19-r1`）。`1+1>2`、品質/成本勝過原生目前一律 **`NOT_PROVEN`**——須依 AMBP 的 CEE 預登記實跑才可宣稱。AES 不改 PA-ASES（維持 `PRODUCT_HOLD`/J5 pending）或 CKRS（v0.6.1, license PENDING）既有狀態。AES 的 LICENSE 待 Owner 指定，見 [LICENSE-PENDING.md](LICENSE-PENDING.md)。
+> **狀態：** `FIRST_USABLE_CANDIDATE` 升級候選（v0.2.0 / AMBP `2026.12.19-r2`）。`1+1>2`、品質/成本勝過原生目前一律 **`NOT_PROVEN`**——須依 AMBP 的 CEE 預登記實跑才可宣稱。AES 不改 PA-ASES（維持 `PRODUCT_HOLD`/J5 pending）或 CKRS（v0.6.1, license PENDING）既有狀態。AES 的 LICENSE 待 Owner 指定，見 [LICENSE-PENDING.md](LICENSE-PENDING.md)。
 
 ## 這個 repo 是什麼
 
@@ -80,4 +80,13 @@ python -m aes verify-manifest --manifest FILE --run-dir DIR
 - CKRS 0.6.1 `--local-test-env-only` 成功為 `STRUCTURAL_ONLY_LOCAL_TEST`，`host_authenticity_verified=false`；正式 host attestation 未取得。
 - 遠端 GitHub 狀態以 repo readback 為準；CI workflow 為候選（不設 required check）。
 - CEE 在 repo 內只有合成 demo（明標 synthetic）；真實 effectiveness 需 Owner 核准的受控 study。
-- AES v0.1.0 不宣稱 formal release；LICENSE 待 Owner 選擇（All rights reserved until then）。
+- AES v0.2.0 升級候選不宣稱 formal release；LICENSE 仍待 Owner 選擇（All rights reserved until then）。
+
+## v0.2.0 升級重點（2026.12.19-r2）
+
+- **Activation 強制閘門**：`aes activation validate --mode M1..M4 --goal-card ... --plan ... --host-receipt ... --lanes ... --state ...`；M1–M4 需 ACTIVE ExecPlan + LaneMatrix（M2–M4 2–4 read-only 互斥 lanes 且 distinct worktree/base_commit），M2–M4 另需 GoalCard 與完整 HostCapabilityReceipt；CKRS binding 若提供則全驗。登記後 `round begin`/`effect begin` 才可執行，缺失回 `ACTIVATION_REQUIRED`；同 mission 第二個不同 activation 回 `ACTIVATION_CONFLICT`。
+- **Effect mission 隔離**：`effect begin/complete/unknown/reconcile/status` 與 CLI 全部必填 `--mission`。
+- **CEE 硬化**：prereg digest 重驗、trial digest 檢查、holdout seal→record→open→evaluate（open/evaluate 重雜湊、未 open 不得 evaluate）、單 writer 鎖 `STUDY_BUSY`、`confidence==1-alpha`、pair strip、非負成本、synthetic demo 的 `claim_scope` 固定 `NOT_PROVEN`。
+- **契約硬化**：full profile validation、scope 嚴格正規化、probe token 邊界、manifest `excluded`/結構檢查/symlink 不跟隨、bundle 必要 5 成員/unique/role、CKRS bridge dict/containment、argparse JSON errors exit 2、`aes lanes validate`。
+- **未變**：`1+1>2`／品質成本優勢 `NOT_PROVEN`；native Plan E2E `LIMITED`；`host_authenticity_verified=false`；PA-ASES `PRODUCT_HOLD`/J5、CKRS/AES license 不變；正式 release `NOT_AUTHORIZED`。
+- 本次升級證據：`evidence/tests/`（pytest 全綠 + raw）、`evidence/e2e/`（v0.2.0 E2E）、`evidence/review/fresh-review-4.md`、`evidence/delivery/`（push readback、clean clone）、`evidence/loop/LOOP-LOG.md`、`docs/LOOP-REPORT.md`；CKRS 研究 run 在 `AES_Workspace/upgrade-2026.12.19-r2/`。

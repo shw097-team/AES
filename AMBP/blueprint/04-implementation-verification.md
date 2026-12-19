@@ -1,10 +1,13 @@
-# 04 Implementation & Verification — AES v0.1.0（First Usable Candidate）
+# 04 Implementation & Verification — AES v0.2.0 升級候選（歷史基準 v0.1.0）
+
+> 版本註記：本文 §1–§v0.1.0 實作 為 v0.1.0 原始藍圖（歷史）；v0.2.0 升級契約見文末「v0.2.0 升級補充」。衝突時以 v0.2.0 補充、`sources.json` r2、OpenSpec `REQ-AES-013..016`、`OWNER-AUTHORIZATION-2026-12-19-r2.md` 為準。
+
 
 | 欄位 | 內容 |
 |---|---|
 | 日期 | 2026-12-19（Asia/Taipei） |
-| Revision | `2026.12.19-r1`（`AMBP_REVISION`） |
-| 目標交付 | `aes` `0.1.0` `FIRST_USABLE_CANDIDATE`（**非正式釋出**；`formal_release=NOT_AUTHORIZED`） |
+| Revision | `2026.12.19-r2`（v0.2.0 現行；v0.1.0 歷史 `r1`） |
+| 目標交付 | `aes` `0.2.0` 升級候選 `FIRST_USABLE_CANDIDATE`（**非正式釋出**；`formal_release=NOT_AUTHORIZED`） |
 | 驗證狀態 | 以 Main 保存的真實執行輸出與 digest 為準；最終狀態見 `AMBP/acceptance/cases.tsv`（AC-AES-01..18 `PASS_TESTED`（AC-18 具 commit `8463f09` readback 與 clean-clone verify））與 `evidence/tests/pytest-receipt.json`（77 tests） |
 | 測試環境 | Python 3.11+、pytest、runtime stdlib only、**不需網路** |
 | 實作模組 | `src/aes/{__init__,__main__,cli,orchestration,round_guard,cee,ckrs_bridge,paases_bridge,evidence}.py` |
@@ -195,3 +198,12 @@ python -m aes verify-manifest --manifest DELIVERY-MANIFEST.json --run-dir .
 - CKRS gate 誠實分類與殘餘 UNKNOWN：`研究報告 L56-79,216-225`；`lane-3 L263-277,770-776`。
 - CEE gates／arms／停止規則：`藍圖 L401-408`；`lane-3 L670-728`。
 - CR_OPEN 與禁止宣稱：`藍圖 L464-485`；`lane-3 L746-769`。
+
+## v0.2.0 實作與驗證補充（AMBP 2026.12.19-r2）
+
+- **升級 LOOP（≤3 iterations）**：Iteration 1 研究（CKRS 0.6.1 gate）＋AMBP r2 編譯＋程式/測試實作；Iteration 2 真 E2E、bundle/doctor、fresh reviewer（新 context 唯讀）→ RCA→修補→回歸；Iteration 3（如需）最終 manifest、secret scan、commit、push/readback、clean clone 驗證與驗收；達標即 early stop（≤3）。
+- **PA-ASES Blueprint Compiler 重用**：`python -m pa_ases compile --sources AMBP/sources.json --out AMBP/bundle`（唯讀 runtime：`PA-ASES_Workspace\PA-ASES_PRIVATE\src`）；產物 `bundle.json`、四 PACK、`dag.tsv`、`discovery.json`；`aes.paases_bridge.verify_bundle` 必過。
+- **PA-ASES FDE Stack 方法**：`fde-execute`（Main 單一 writer、真跑測試、checkpoint/失敗 raw）、`fde-assure`（專案原生 pytest＋真 CLI E2E＋fresh-context reviewer）、`fde-deliver`（私候選交付：manifest、push/readback、clean clone、LKG 概念＝git revert/前一 commit）。
+- **新增測試面向（對應 AC-19..24）**：activation 正負測（缺元件、DRAFT plan、bad host、bare/mismatch CKRS binding、第二 active plan 衝突、replay 冪等、缺 activation begin 拒）；effect 全操作 mission scope；CEE tamper/holdout/lock/normalization/synthetic；profile/scope/probe/lane/worktree；manifest exclude/out/duplicate/total/sha/symlink；bundle 必要/unique/role；bridge 非物件/drive/traversal；CLI JSON errors。
+- **v0.2.0 實際結果**：見 `evidence/tests/pytest-receipt.json`、`evidence/e2e/e2e-summary.json`、`evidence/review/fresh-review-4.md`、`evidence/delivery/*`、`evidence/loop/LOOP-LOG.md` 與 `docs/LOOP-REPORT.md`；任何未達成/外部 HOLD 照實列入，不以合成 PASS 升格。
+- **回滾**：候選改動以 `git revert`／回前一 commit 撤回；`AMBP/bundle` 可由 PA-ASES compiler 重建；失敗 raw 保留；PA-ASES/CKRS 原 workspace、tag、license、PRODUCT_HOLD 不動。

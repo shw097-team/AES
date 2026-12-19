@@ -1,7 +1,7 @@
 {
   "mission_id": "AES",
-  "revision": "2026.12.19-r1",
-  "base_ref": "empty-greenfield",
+  "revision": "2026.12.19-r2",
+  "base_ref": "bundle-digest:5eee036e7efd919cdd0483642f4ad9a0ae7cee881372f3227c21eb7324491911",
   "target_ref": "refs/heads/main",
   "acceptance_ref": "AMBP/acceptance/cases.tsv",
   "scope_ref": "scope:aes-first-usable",
@@ -59,6 +59,12 @@
       "role": "inferred",
       "speaker": "AES prior research",
       "text": "CKRS full 宣告 2–4 read-only lanes，共享同時 active children 不超過 3（分波 spawn）；worktree/AC08 證據另計，不以 CKRS receipt 冒充真並行。三輪上限、early stop、同根因最多兩策略；1+1>2 在 CEE 實跑前維持 NOT_PROVEN。"
+    },
+    {
+      "id": "U07",
+      "role": "explicit",
+      "speaker": "Owner",
+      "text": "用戶授權執行升級施工+全棧 LOOP：以 CKRS + PA-ASES Blueprint Compiler + 對應工具鏈研究/編制/升級執行目標（AES v0.1.0）的 AMBP 並自檢修補；以 PA-ASES FDE Stack 落地實作；以原生 GOAL、PLAN、唯讀多子代理並行協作、JIT orchestration + HARNESS + LOOP + 動態 DAG 執行實作→真跑/檢測/審查→研究→RCA→修補→回歸→驗收，全棧 LOOP 最多迭代 3 次。最大化重用既有工具鏈、只做必要最小自建；測試以非商業個人/社群使用平衡成本與可用性；產物置於 AES_Workspace 並授權使用本地憑證推送 shw097-team/AES。"
     }
   ],
   "attachments": [],
@@ -118,6 +124,22 @@
     {
       "id": "REQ-AES-012",
       "text": "安全與無人值守衛生：secret 不入 repo/log/argv/文件；憑證只由本機 helper 讀取；CLI 背景非互動無 GUI；push 前 secret scan；違規 HOLD；license PENDING 與 PA PRODUCT_HOLD 保留。"
+    },
+    {
+      "id": "REQ-AES-013",
+      "text": "v0.2.0 Activation 強制閘門與單一 active Goal/Plan：activation validate 檢 GoalCard、ACTIVE ExecPlan、LaneMatrix（M1 單 lane；M2–M4 2–4 read-only disjoint lanes、distinct worktree/base_commit）、full HostCapabilityReceipt（AVAILABLE/ok/missing 空/goal,spawn,send,wait,close 全 true/plan_mode 一致/host_authenticity_verified=false）與 CKRS binding（parent goal/plan digest、checks.run_binding_verified、mission、scope）；RoundGuard.register_activation 以 mission_id PK 登記唯一 active activation（不同 receipt → ACTIVATION_CONFLICT、同 receipt 冪等）；round begin 與 effect begin 未登記 → ACTIVATION_REQUIRED。"
+    },
+    {
+      "id": "REQ-AES-014",
+      "text": "v0.2.0 Effect mission scope：所有 effect 操作（begin/complete/unknown/reconcile/status）與 CLI 必須帶 mission_id（空/缺 → INVALID_SCOPE 或 BAD_ARGUMENTS）；跨 mission 操作拒（EFFECT_MISSION_MISMATCH）；APPLIED 冪等、UNKNOWN 需非空 evidence reconcile、NOT_APPLIED 一次重試等不變。"
+    },
+    {
+      "id": "REQ-AES-015",
+      "text": "v0.2.0 CEE 完整性：每次載入重算 prereg digest、trial registration_digest 必須相符；holdout 未 seal 前 record_trial 拒、evaluate 前必須 open_holdout 且 open/evaluate 重驗 holdout sha256/bytes（缺失或 tamper 拒）；單 writer 鎖（STUDY_BUSY）；confidence==1-alpha；pair_id strip 正規化且重複拒；cost/tokens/wall_seconds 非負；synthetic_demo 的 evaluate claim_scope 必須 NOT_PROVEN。"
+    },
+    {
+      "id": "REQ-AES-016",
+      "text": "v0.2.0 契約硬化：load_profile 全欄位（plugin_bindings/lanes/activation 精確清單/budget/modes/claim_status）；scope 拒絕對、drive、UNC、..並正規化 ./ // 大小寫；probe_host token 邊界防 substring 誤判；manifest exclude 限相對路徑、排除 out 自身並記錄 excluded、驗 duplicate/file_count/total_bytes/sha256、不跟隨 symlink/reparse；bundle 驗必要 5 成員、unique、role、安全路徑、digest；ckrs_bridge 拒非物件 JSON、drive、traversal、symlink 越界；argparse 錯誤一律 JSON exit 2；新增 activation/lanes CLI。"
     }
   ],
   "domain_terms": [
@@ -198,6 +220,14 @@
     {
       "name": "CKRS 0.6.1",
       "role": "外部唯讀研究 gate：research-bootstrap/host-receipt-verify/research-closeout"
+    },
+    {
+      "name": "Activation registry",
+      "role": "RoundGuard activations 表：mission_id PK、receipt_digest、mode、goal/plan/lane digests；單一 active Goal/Plan＋replay idempotent＋衝突拒"
+    },
+    {
+      "name": "CKRS 0.6.1 research run",
+      "role": "v0.2.0 AMBP 更新之授權研究：host-activation-probe→research-bootstrap→2 唯讀子代理→gate receipt→JIT O0–O8→closeout（STRUCTURAL_ONLY_LOCAL_TEST）"
     }
   ],
   "contracts": [
@@ -232,6 +262,14 @@
     {
       "name": "REQ-AES-011",
       "rule": "delivery manifest 以相對 POSIX 路徑、SHA-256、bytes 驗證；拒絕 absolute/..；不宣正式資格"
+    },
+    {
+      "name": "REQ-AES-013",
+      "rule": "activation validate → ActivationReceipt（+lane_matrix_digest）；register_activation mission PK 單一 active；round/effect begin 消費 activation"
+    },
+    {
+      "name": "REQ-AES-016",
+      "rule": "manifest excluded 相對路徑 roundtrip＋structural metadata；bundle required/unique/role；CKRS bridge dict/containment；CLI JSON error"
     }
   ],
   "hosts": [
@@ -333,12 +371,48 @@
       "depends_on": "T11",
       "write_scope": "README.md;DELIVERY-MANIFEST.json;.github",
       "expected": "交付 manifest 驗證 PASS、secret scan 0、GitHub AES repo push readback（commit/tree）"
+    },
+    {
+      "task_id": "T13",
+      "depends_on": "",
+      "write_scope": "AMBP/sources.json;AMBP/blueprint;AMBP/governance;AMBP/OWNER-AUTHORIZATION-2026-12-19-r2.md;AMBP/openspec",
+      "expected": "AMBP r2 更新並以 PA-ASES compile 產生新 bundle；verify PASS"
+    },
+    {
+      "task_id": "T14",
+      "depends_on": "T13",
+      "write_scope": "src/aes/orchestration.py;core/profiles/aes-joint.json;core/contracts;tests/test_orchestration.py;tests/test_profile_contract.py",
+      "expected": "profile/schema/scope/probe/lanes/activation 契約與負測全綠"
+    },
+    {
+      "task_id": "T15",
+      "depends_on": "T14",
+      "write_scope": "src/aes/round_guard.py;src/aes/cli.py;tests/test_round_guard.py;tests/test_cli_and_isolation.py",
+      "expected": "activation 強制閘門＋單一 active Goal/Plan＋mission-scoped effects＋CLI JSON errors 全綠"
+    },
+    {
+      "task_id": "T16",
+      "depends_on": "T15",
+      "write_scope": "src/aes/cee.py;tests/test_cee.py",
+      "expected": "CEE digest/holdout/lock/normalization/synthetic claim_scope 硬化全綠"
+    },
+    {
+      "task_id": "T17",
+      "depends_on": "T15",
+      "write_scope": "src/aes/evidence.py;src/aes/paases_bridge.py;src/aes/ckrs_bridge.py;tests/test_manifest_bundle.py;tests/test_ckrs_bridge.py",
+      "expected": "manifest/bundle/CKRS bridge 硬化與負測全綠"
+    },
+    {
+      "task_id": "T18",
+      "depends_on": "T16;T17",
+      "write_scope": "tests;scripts;docs;evidence;README.md;DELIVERY-MANIFEST.json",
+      "expected": "pytest 全綠、真 E2E、fresh review 0 P0/P1、manifest/secret scan/push readback/clean clone 驗證"
     }
   ],
   "acceptance_cases": [
     {
       "id": "AC-AES-01",
-      "expected": "version 0.1.0/2026.12.19-r1/aes-joint；profile 精確值（三輪、early stop、resume 不重置、lanes 3/2/4、M0–M4、claim NOT_PROVEN）；doctor 唯讀且 profile+AMBP bundle ok"
+      "expected": "version 0.2.0/2026.12.19-r2/aes-joint；profile 精確值（三輪、early stop、resume 不重置、lanes 3/2/4＋require_lane_matrix_for_modes M1–M4、M0–M4、claim NOT_PROVEN）；doctor 唯讀且 profile+AMBP bundle ok"
     },
     {
       "id": "AC-AES-02",
@@ -390,15 +464,15 @@
     },
     {
       "id": "AC-AES-14",
-      "expected": "全套 pytest 8 個 test 模組全部通過、exit0、0 failed/0 error、77 tests；raw stdout/stderr/exit 存 evidence/tests；任何 skip 具名"
+      "expected": "全套 pytest 8 個 test 模組全部通過、exit0、0 failed/0 error（精確 test 數見 evidence/tests/pytest-receipt.json 與 docs/LOOP-REPORT.md）；raw stdout/stderr/exit 存 evidence/tests；任何 skip 具名"
     },
     {
       "id": "AC-AES-15",
-      "expected": "E2E summary ok=true：host probe AVAILABLE/plan_available=false；round3 EXHAUSTED/fourth begin TERMINAL_STATE；CKRS gate COMPLETED/completion_bound=true/host_authenticity_verified=false；CEE demo synthetic=true；bundle files_verified=6；profile claim NOT_PROVEN"
+      "expected": "E2E summary ok=true（v0.2.0）：host probe AVAILABLE/plan_available=false；activation M2 成功且未激活 begin 拒；round3 EXHAUSTED/fourth begin TERMINAL_STATE；CKRS gate COMPLETED/completion_bound=true/host_authenticity_verified=false；CEE demo synthetic=true/claim_scope NOT_PROVEN；bundle files_verified>=6；profile claim NOT_PROVEN"
     },
     {
       "id": "AC-AES-16",
-      "expected": "LOOP log 迭代 1..N（N<=5）具名且含 execute/review/test/research/rca/repair/regression/acceptance；未完成列 partial/HOLD，不開第 6 次"
+      "expected": "LOOP log 迭代 1..N（N<=3；v0.2.0 升級輪）具名且含 execute/review/test/research/rca/repair/regression/acceptance；未完成列 partial/HOLD，不開第 4 次；v0.1.0 歷史 5-iteration log 另行保留"
     },
     {
       "id": "AC-AES-17",
@@ -407,6 +481,38 @@
     {
       "id": "AC-AES-18",
       "expected": "shw097-team/AES remote main branch/commit/tree 與本地一致；CI 狀態按實情記錄，不冒充 required check；無網路或未 push 記 UNVERIFIED 不標 PASS"
+    },
+    {
+      "id": "AC-AES-19",
+      "expected": "activation gate：M2 缺 Goal/Plan/LaneMatrix/Host receipt 任一 → ACTIVATION_REQUIRED/BLOCKED_HOST_CAPABILITY；host ok=false/flag false/auth true → HOST_RECEIPT_INVALID；DRAFT/SUPERSEDED plan → PLAN_NOT_ACTIVE；bare/mismatched CKRS binding → CKRS_BINDING_INVALID；回合/效果未登記 activation → ACTIVATION_REQUIRED；同 mission 第二個不同 activation → ACTIVATION_CONFLICT；同 receipt 冪等"
+    },
+    {
+      "id": "AC-AES-20",
+      "expected": "effect mission scope：所有 effect API/CLI 缺 mission_id 拒；跨 mission complete/unknown/reconcile/status → EFFECT_MISSION_MISMATCH；合法流程 APPLIED/UNKNOWN reconcile/一次重試不變"
+    },
+    {
+      "id": "AC-AES-21",
+      "expected": "CEE 硬化：prereg digest tamper 拒；holdout 未 seal 前 record 拒、未 open 前 evaluate 拒；open/evaluate 重驗 hash；holdout tamper/缺失拒；lock 衝突 STUDY_BUSY；confidence!=1-alpha 拒；pair 空白正規化重複拒；負 cost/tokens/wall 拒；synthetic claim_scope=NOT_PROVEN"
+    },
+    {
+      "id": "AC-AES-22",
+      "expected": "profile/scope/probe/lanes：profile 欄位竄改/缺欄 PROFILE_INVALID；scope 絕對/drive/UNC/.././別名重疊拒；probe substring 偽陽性拒、真 catalog 正測；multi-lane 缺/重複 worktree 或非法 base_commit 拒、同 base_commit 多 worktree 允許"
+    },
+    {
+      "id": "AC-AES-23",
+      "expected": "manifest：exclude 相對路徑 roundtrip；out 在 run-dir 內自我排除；duplicate/total_bytes/file_count/sha 結構 tamper 偵測；symlink/reparse 不跟隨（不支援時 skip 具名）"
+    },
+    {
+      "id": "AC-AES-24",
+      "expected": "bundle/bridge：bundle 必要 5 成員、unique、role、安全路徑、digest、unexpected 拒；ckrs_bridge 非物件 JSON/drive/traversal 拒；argparse 缺參數/未知命令/錯型別 → JSON BAD_ARGUMENTS exit2"
+    },
+    {
+      "id": "AC-AES-25",
+      "expected": "v0.2.0 E2E：host probe AVAILABLE/portable fallback；activation gate M2 成功＋未激活 begin 拒；round3 EXHAUSTED；CKRS completed binding；CEE synthetic demo claim_scope NOT_PROVEN；AMBP r2 bundle 由 PA-ASES compile 產生且 verify PASS；doctor ok"
+    },
+    {
+      "id": "AC-AES-26",
+      "expected": "最終交付：pytest 全綠 raw、fresh review（新 context）0 P0/P1、secret scan 0、commit/push readback 一致、clean clone 同 digest 驗證、DELIVERY-MANIFEST 重建驗證 PASS、LOOP ≤3 iterations 具名、1+1>2/NOT_PROVEN 與 HOLD 邊界保留"
     }
   ]
 }

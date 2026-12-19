@@ -1,10 +1,13 @@
-# 03 Architecture & Contracts — AES v0.1.0（First Usable Candidate）
+# 03 Architecture & Contracts — AES v0.2.0 升級候選（歷史基準 v0.1.0）
+
+> 版本註記：本文 §1–§v0.1.0 契約 為 v0.1.0 原始藍圖（歷史）；v0.2.0 升級契約見文末「v0.2.0 升級補充」。衝突時以 v0.2.0 補充、`sources.json` r2、OpenSpec `REQ-AES-013..016`、`OWNER-AUTHORIZATION-2026-12-19-r2.md` 為準。
+
 
 | 欄位 | 內容 |
 |---|---|
 | 日期 | 2026-12-19（Asia/Taipei） |
-| Blueprint revision | `2026.12.19-r1` |
-| 套件 | `aes` `0.1.0`（`__version__ = "0.1.0"`、`VERSION = "0.1.0"`、`AMBP_REVISION = "2026.12.19-r1"`） |
+| Blueprint revision | `2026.12.19-r2`（v0.2.0；v0.1.0 歷史基準 `r1`） |
+| 套件 | `aes` `0.2.0`（`__version__ = "0.2.0"`、`VERSION = "0.2.0"`、`AMBP_REVISION = "2026.12.19-r2"`） |
 | Profile | `aes-joint`（`core/profiles/aes-joint.json`；schema kind `AES_JOINT_PROFILE`） |
 | 狀態 | `FIRST_USABLE_CANDIDATE`；**非正式釋出**（`formal_release = NOT_AUTHORIZED`） |
 | Canonical writer | Main（唯一 canonical writer／merge writer） |
@@ -322,3 +325,14 @@ IN_FLIGHT --finish(UNKNOWN)--> BLOCKED_UNKNOWN（terminal-blocking；無自動�
 - 狀態、effect identity、schema：`藍圖 L262-356`；`lane-3 L204-237,278-570`。
 - CEE 與 honest gates：`藍圖 L401-408`；`lane-3 L670-728`。
 - 實作／驗證／rollback 與限制：`藍圖 L417-485`；`研究報告 L131-225`；`lane-3 L571-776`。
+
+## v0.2.0 契約增量（2026.12.19-r2）
+
+- **orchestration.py**：`_normalize_scope` 嚴格 POSIX 正規化（拒 `:`, 絕對, `..`）；`_tool_tokens` token 化 probe 匹配；`load_profile` 完整 profile contract；`validate_lanes` multi-lane worktree/base_commit 驗證（同 base_commit 多 worktree 允許）；`validate_activation` 新增 `lanes` 參數、plan ACTIVE 要求、full host receipt、CKRS binding 驗證、`lane_matrix_digest`；`ActivationReceipt` 新增 `ok`、`status=LOCAL_TEST_ENV_ONLY`、`lane_matrix_digest`。
+- **round_guard.py**：新增 `activations` 表（`mission_id` PK、`activation_id`、`receipt_digest`、`mode`、`goal_digest`、`plan_digest`、`lane_matrix_digest`、`created_at`）；`register_activation`、`activation_status`、`_require_activation`；`begin(..., activation_receipt=None)`、`effect_begin` 消費 activation；所有 effect 操作 mission_id 必填；`status` 回傳 activations。
+- **cee.py**：`_state_lock`（`cee-study.lock` O_CREAT|O_EXCL）、`_holdout_checked`（重雜湊＋size）；`record_trial` 要求 sealed、`evaluate` 要求 opened；`_load_state` 驗 prereg/trial digest；`confidence==1-alpha`；pair strip；非負成本；synthetic claim_scope。
+- **evidence.py**：`_walk`（跳過 `.git`/`__pycache__`/`.pytest_cache`，不跟隨 symlink/reparse）、`_normalize_excludes`、manifest `excluded`/`issues`/`ok`、verify 驗證 schema_version/kind/file_count/total_bytes/duplicates/sha/bytes、精確排除 manifest 自身。
+- **paases_bridge.py**：必要成員常數 `_REQUIRED_MEMBERS`（4 PACK + dag.tsv）、unique/role/sha/安全路徑/必要成員/未申報/ symlink 拒絕、content/bundle digest。
+- **ckrs_bridge.py**：`_load` 必須 dict；`_safe_child` 拒 `/`、`\`、`:`、`..`、絕對/越界/symlink；receipt_ref/run_binding 全部 containment；拒 `host_authenticity_verified=true`。
+- **cli.py**：`_JsonArgumentParser.error` 輸出 JSON exit 2；`activation validate`（可選 `--state` 登記、`--out` 寫 receipt）、`lanes validate`；`round begin --activation`；effect 全部 `--mission` required。
+- **profile**：`product_version 0.2.0`、`ambp_revision 2026.12.19-r2`、`activation.require_lane_matrix_for_modes=["M1","M2","M3","M4"]`。

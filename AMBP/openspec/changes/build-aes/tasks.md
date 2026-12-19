@@ -102,3 +102,12 @@ T01
   - [x] 在 Owner 授權下 push 至 `shw097-team/AES`；讀回 remote branch／commit／tree 與本地一致（網路不可用時明確記 `UNVERIFIED`）；remote CI 如實記錄，不冒充正式 qualification／required check。
   - [x] 最終確認保留 `FIRST_USABLE_CANDIDATE`、`1+1>2 NOT_PROVEN`、native-plan E2E `NOT_PROVEN`／portable fallback LIMITED、PA-ASES `PRODUCT_HOLD`／J5 pending、CKRS license `PENDING`；不宣正式 release／`PRODUCT_QUALIFIED`／`DELIVERED`／`CLOSED`。
   - **驗證**：AC-AES-12/17/18；manifest verify、secret scan、readback raw。
+
+## v0.2.0 升級任務（2026.12.19-r2；≤3 iterations 全棧 LOOP）
+
+- [x] T13 AMBP r2 更新（GOAL、四 PACK、sources.json、CR-AES-006..010、Owner 授權 r2、spec REQ-013..016）＋ PA-ASES compile 重編 bundle。
+- [x] T14 orchestration/profile/scope/probe/lanes/activation 契約硬化與負測。
+- [x] T15 RoundGuard activation 強制、單一 active Goal/Plan、mission-scoped effects、CLI JSON error/新命令。
+- [x] T16 CEE 硬化（digest/holdout/lock/normalization/synthetic claim_scope）。
+- [x] T17 manifest/bundle/CKRS bridge 硬化。
+- [x] T18 真跑 pytest + E2E + fresh review + manifest rebuild + secret scan + commit/push/readback + clean clone 驗證；更新 acceptance 與 LOOP 報告。

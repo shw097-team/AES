@@ -29,3 +29,16 @@
 - ❌ PA-ASES `PRODUCT_HOLD` 解除、J5 通過、291/226 重新驗收（本輪未跑、未改）。
 - ❌ 原生 Plan E2E 或 AC08 真並行已證（host `plan_available=false`；本輪未做真 worktree 重疊實驗）。
 
+## v0.2.0 升級證據地圖（2026.12.19-r2）
+
+| 主張／證據 | 檔案 | 等級／限制 |
+|---|---|---|
+| pytest 全套 | `evidence/tests/pytest-full.txt`、`junit.xml`、`pytest-receipt.json` | 真跑 exit 0；107 tests、0 failed、0 error、1 具名 skip（symlink 無權限）=`TEST_ENV_ONLY` |
+| v0.2.0 E2E | `evidence/e2e/e2e-summary.json`、`activation-receipt.json`、`lanes-validate.json`、`round-effect-demo.json`、`cee-synthetic-demo.json`、`ambp-bundle-verify.json` | 真 CLI；activation M2 成功且未激活 begin 拒；CEE synthetic claim_scope NOT_PROVEN |
+| AMBP r2 bundle | `AMBP/bundle/bundle.json`、`packs/*`、`dag.tsv`、`discovery.json` | 由 PA-ASES_PRIVATE `pa_ases compile` 唯讀重編；digest `20125757cffa878e60c9fa45e7a8e08cab0c564a4f28223d1c01564de5a89152`；`aes doctor`/verify_bundle PASS |
+| CKRS 0.6.1 研究 gate | `evidence/research/ckrs-v02-upgrade/*`（完整 run 在 `AES_Workspace/upgrade-2026.12.19-r2/research-run`） | `STRUCTURAL_ONLY_LOCAL_TEST`、`host_authenticity_verified=false`；strict audit 通過；2 唯讀 lanes；3 lexical ledgers（426 hits） |
+| Fresh review（新 context） | `evidence/review/fresh-review-4.md`（v0.2.0 審查） | 唯讀子代理 Faraday；初審 FAIL（4 P1、9 P2）→ F01–F13 全部修補→107 tests 回歸；disposition 見該檔 |
+| LOOP 紀錄 | `evidence/loop/LOOP-LOG.md`（≤3 iterations；舊版 `LOOP-LOG-v0.1.0-r1.md` 保留） | 每 iteration 含 execute/review/test/research/RCA/repair/regression/acceptance |
+| Manifest / secret scan / delivery | `DELIVERY-MANIFEST.json`、`evidence/security/secret-scan.json`、`evidence/delivery/README-v02.md`、`AES_Workspace/upgrade-2026.12.19-r2/delivery/readback-v02.json`、`clean-clone-verify-v02.json` | local candidate；remote readback 以實跑 receipt 為準（push 後產生） |
+
+**邊界**：以上全為本地／候選證據（`TEST_ENV_ONLY`），不代表正式 qualification、J5、host authenticity、remote required check、`1+1>2` 或品質/成本優勢；`1+1>2`／品質優勢維持 `NOT_PROVEN`；PA-ASES `PRODUCT_HOLD`/J5、CKRS v0.6.1 release/license、AES LICENSE 不變。

@@ -16,9 +16,28 @@ def _load(path: Path, name: str) -> dict:
     if not path.is_file():
         raise AESError("CKRS_BINDING_INVALID", f"缺少 {name}")
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        obj = json.loads(path.read_text(encoding="utf-8"))
     except Exception as exc:  # noqa: BLE001
         raise AESError("CKRS_BINDING_INVALID", f"{name} JSON 無效：{exc}") from exc
+    if not isinstance(obj, dict):
+        raise AESError("CKRS_BINDING_INVALID", f"{name} 必須是 JSON object")
+    return obj
+
+
+def _safe_child(root: Path, rel, label: str) -> Path:
+    """Resolve a run-relative file name inside root; reject drive/absolute/traversal/symlink escape."""
+    if (not isinstance(rel, str) or not rel.strip() or "/" in rel or "\\" in rel
+            or ":" in rel or ".." in rel or rel in (".", "..")):
+        raise AESError("CKRS_BINDING_INVALID", f"{label} 檔名不安全：{rel!r}")
+    candidate = root / rel
+    try:
+        resolved = candidate.resolve()
+        resolved.relative_to(root.resolve())
+    except (ValueError, OSError) as exc:
+        raise AESError("CKRS_BINDING_INVALID", f"{label} 路徑越界：{rel!r}") from exc
+    if not resolved.is_file():
+        raise AESError("CKRS_BINDING_INVALID", f"{label} 檔案不存在：{rel}")
+    return resolved
 
 
 def verify_and_bind(run_dir: str | Path, mission_id: str, goal_digest: str, plan_digest: str) -> dict:
@@ -36,33 +55,34 @@ def verify_and_bind(run_dir: str | Path, mission_id: str, goal_digest: str, plan
     gate = _load(root / "research-gate.json", "research-gate.json")
     if gate.get("kind") != "ResearchGate" or gate.get("status") not in ("ACTIVE", "COMPLETED"):
         raise AESError("CKRS_BINDING_INVALID", "CKRS gate 非 ACTIVE/COMPLETED")
-    run_binding = (gate.get("run_binding") or {}).get("files") or {}
+    run_binding_obj = gate.get("run_binding")
+    if not isinstance(run_binding_obj, dict):
+        raise AESError("CKRS_BINDING_INVALID", "gate.run_binding 必須是物件")
+    run_binding = run_binding_obj.get("files")
     if not isinstance(run_binding, dict) or not run_binding:
-        raise AESError("CKRS_BINDING_INVALID", "gate 缺 run_binding")
+        raise AESError("CKRS_BINDING_INVALID", "gate 缺 run_binding.files")
     for name in ("brief.json", "goal-card.json", "execplan.json"):
-        p = root / name
-        if not p.is_file() or run_binding.get(name) != sha256_file(p):
+        p = _safe_child(root, name, "run_binding")
+        if not isinstance(run_binding.get(name), str) or run_binding.get(name) != sha256_file(p):
             raise AESError("CKRS_BINDING_INVALID", f"run_binding 不符：{name}")
     for name, digest in run_binding.items():
         if name in ("brief.json", "goal-card.json", "execplan.json"):
             continue
-        if not isinstance(name, str) or "/" in name or "\\" in name or ".." in name:
-            raise AESError("CKRS_BINDING_INVALID", f"run_binding 檔名不安全：{name}")
-        p = root / name
-        if not p.is_file() or sha256_file(p) != digest:
+        p = _safe_child(root, name, "run_binding")
+        if not isinstance(digest, str) or sha256_file(p) != digest:
             raise AESError("CKRS_BINDING_INVALID", f"run_binding 不符：{name}")
     # activation receipt binding: verify the referenced receipt artifact hash
     activation = _load(root / "host-activation.json", "host-activation.json")
     if (activation.get("kind") != "HostActivation"
             or activation.get("phase") != "activation"
             or activation.get("structural_ok") is not True
+            or activation.get("host_authenticity_verified") is not False
             or activation.get("receipt_sha256") != gate.get("activation_receipt_sha256")):
         raise AESError("CKRS_BINDING_INVALID", "host-activation 與 gate 不符")
     act_ref = activation.get("receipt_ref")
-    if (not isinstance(act_ref, str) or "/" in act_ref or "\\" in act_ref or ".." in act_ref
-            or not (root / act_ref).is_file()
-            or sha256_file(root / act_ref) != activation.get("receipt_sha256")):
-        raise AESError("CKRS_BINDING_INVALID", "host-activation receipt_ref 不存在或 hash 不符")
+    act_path = _safe_child(root, act_ref, "host-activation receipt_ref")
+    if sha256_file(act_path) != activation.get("receipt_sha256"):
+        raise AESError("CKRS_BINDING_INVALID", "host-activation receipt_ref hash 不符")
     if (goal_card.get("brief_sha256") != sha256_file(root / "brief.json")
             or execplan.get("brief_sha256") != sha256_file(root / "brief.json")):
         raise AESError("CKRS_BINDING_INVALID", "goal-card/execplan brief_sha256 不符")
@@ -74,13 +94,13 @@ def verify_and_bind(run_dir: str | Path, mission_id: str, goal_digest: str, plan
         if (completion.get("kind") != "HostCompletion"
                 or completion.get("phase") != "completion"
                 or completion.get("structural_ok") is not True
+                or completion.get("host_authenticity_verified") is not False
                 or completion.get("receipt_sha256") != gate.get("completion_receipt_sha256")):
             raise AESError("CKRS_BINDING_INVALID", "host-completion 與 gate 不符")
         comp_ref = completion.get("receipt_ref")
-        if (not isinstance(comp_ref, str) or "/" in comp_ref or "\\" in comp_ref or ".." in comp_ref
-                or not (root / comp_ref).is_file()
-                or sha256_file(root / comp_ref) != completion.get("receipt_sha256")):
-            raise AESError("CKRS_BINDING_INVALID", "host-completion receipt_ref 不存在或 hash 不符")
+        comp_path = _safe_child(root, comp_ref, "host-completion receipt_ref")
+        if sha256_file(comp_path) != completion.get("receipt_sha256"):
+            raise AESError("CKRS_BINDING_INVALID", "host-completion receipt_ref hash 不符")
         completion_present = True
     goal_sha = sha256_file(root / "goal-card.json")
     plan_sha = sha256_file(root / "execplan.json")

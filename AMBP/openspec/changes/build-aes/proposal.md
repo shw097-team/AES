@@ -79,3 +79,7 @@ PA-ASES 與 CKRS 各有明確主權，但既有整合缺可執行薄接縫：Goa
 2. 本環境 host probe：goal/spawn/send/wait/close 可用、無 native plan → `portable_execplan_fallback`（LIMITED）；native-plan E2E `NOT_PROVEN`。
 3. CKRS v0.6.1 full gate 要求 2–4 條唯讀 lanes，shared active cap 3 以 wave `[3,1]` 執行。
 4. PA-ASES `PRODUCT_HOLD`／J5 pending；CKRS license `PENDING`；AES `0.1.0` 僅 `FIRST_USABLE_CANDIDATE`，`formal_release=NOT_AUTHORIZED`。
+
+## v0.2.0 升級（Owner 任務 2026-12-19）
+
+將 v0.1.0 first-usable candidate 升級為 v0.2.0 候選：activation 強制閘門＋單一 active Goal/Plan registry＋effect mission 隔離＋CEE/manifest/bundle/bridge/CLI/profile 契約硬化；以 CKRS 0.6.1 gate 研究、PA-ASES Blueprint Compiler 重編 AMBP r2、PA-ASES FDE Stack 方法實作與驗收。維持所有 NOT_PROVEN/HOLD 邊界。

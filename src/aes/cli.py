@@ -13,6 +13,14 @@ from .orchestration import AESError
 from .round_guard import GuardError, RoundGuard
 
 
+class _JsonArgumentParser(argparse.ArgumentParser):
+    """argparse errors are emitted as JSON (exit 2), never raw usage text."""
+
+    def error(self, message):
+        _print({"ok": False, "error": {"code": "BAD_ARGUMENTS", "message": message}})
+        raise SystemExit(2)
+
+
 def _repo_root() -> Path:
     return Path(__file__).resolve().parents[2]
 
@@ -39,7 +47,7 @@ def _write_out(obj, out: str | None):
 
 
 def build_parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(prog="aes", description="AES — Agentic Engineering Stack CLI")
+    ap = _JsonArgumentParser(prog="aes", description="AES — Agentic Engineering Stack CLI")
     ap.add_argument("--version", action="version", version=f"aes {__version__}")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
@@ -67,6 +75,27 @@ def build_parser() -> argparse.ArgumentParser:
     pv.add_argument("--lenient", action="store_true")
     pv.add_argument("--root", default=None)
 
+    ln = sub.add_parser("lanes", help="LaneMatrix 驗證（2–4 read-only、disjoint scope、worktree isolation）")
+    lnsub = ln.add_subparsers(dest="lanes_cmd", required=True)
+    lv = lnsub.add_parser("validate")
+    lv.add_argument("--lanes", required=True)
+    lv.add_argument("--ckrs-full", action="store_true")
+    lv.add_argument("--root", default=None)
+
+    act = sub.add_parser("activation", help="AES activation gate：驗 GoalCard/ExecPlan/LaneMatrix/HostReceipt/CKRS binding 並可登記單一 active Goal/Plan")
+    actsub = act.add_subparsers(dest="activation_cmd", required=True)
+    av = actsub.add_parser("validate", help="驗證 activation；--state 提供時寫入 SQLite（單一 active Goal/Plan + 衝突拒）")
+    av.add_argument("--root", default=None)
+    av.add_argument("--mode", required=True, choices=["M0", "M1", "M2", "M3", "M4"])
+    av.add_argument("--goal-card", default=None)
+    av.add_argument("--plan", default=None)
+    av.add_argument("--host-receipt", default=None)
+    av.add_argument("--ckrs-binding", default=None)
+    av.add_argument("--lanes", default=None, help="LaneMatrix JSON（list 或 {lanes:[...]}）")
+    av.add_argument("--mission-id", default=None)
+    av.add_argument("--state", default=None)
+    av.add_argument("--out", default=None)
+
     rg = sub.add_parser("round", help="三輪 round guard（單一 SQLite state）")
     rgsub = rg.add_subparsers(dest="round_cmd", required=True)
     ri = rgsub.add_parser("init")
@@ -79,6 +108,7 @@ def build_parser() -> argparse.ArgumentParser:
     rb.add_argument("--state", required=True)
     rb.add_argument("--mission", required=True)
     rb.add_argument("--binding", required=True)
+    rb.add_argument("--activation", default=None, help="可選 activation receipt JSON；未登記時同時登記")
     rf = rgsub.add_parser("finish")
     rf.add_argument("--state", required=True)
     rf.add_argument("--mission", required=True)
@@ -99,7 +129,7 @@ def build_parser() -> argparse.ArgumentParser:
     sr.add_argument("--strategy", required=True)
     sr.add_argument("--round", type=int, default=None, dest="round_no")
 
-    ef = sub.add_parser("effect", help="穩定 effect_id / attempt_id 與 UNKNOWN reconcile")
+    ef = sub.add_parser("effect", help="穩定 effect_id / attempt_id 與 UNKNOWN reconcile（全部要求 mission 隔離）")
     efsub = ef.add_subparsers(dest="effect_cmd", required=True)
     eb = efsub.add_parser("begin")
     eb.add_argument("--state", required=True)
@@ -110,23 +140,23 @@ def build_parser() -> argparse.ArgumentParser:
     ec.add_argument("--state", required=True)
     ec.add_argument("--effect-id", required=True)
     ec.add_argument("--attempt-id", required=True)
-    ec.add_argument("--mission", default=None)
+    ec.add_argument("--mission", required=True)
     eu = efsub.add_parser("unknown")
     eu.add_argument("--state", required=True)
     eu.add_argument("--effect-id", required=True)
     eu.add_argument("--attempt-id", required=True)
     eu.add_argument("--reason", default="")
-    eu.add_argument("--mission", default=None)
+    eu.add_argument("--mission", required=True)
     er = efsub.add_parser("reconcile")
     er.add_argument("--state", required=True)
     er.add_argument("--effect-id", required=True)
     er.add_argument("--outcome", required=True, choices=["APPLIED", "NOT_APPLIED"])
     er.add_argument("--evidence", required=True)
-    er.add_argument("--mission", default=None)
+    er.add_argument("--mission", required=True)
     es = efsub.add_parser("status")
     es.add_argument("--state", required=True)
     es.add_argument("--effect-id", required=True)
-    es.add_argument("--mission", default=None)
+    es.add_argument("--mission", required=True)
 
     bc = sub.add_parser("bind-ckrs", help="驗證 CKRS 0.6.1 run gate 並產生父子綁定 receipt")
     bc.add_argument("--run-dir", required=True)
@@ -215,12 +245,34 @@ def _dispatch(args) -> dict:
         except AESError:
             prof = None
         return orchestration.validate_plan(plan, goal_card=goal, profile=prof, strict=not args.lenient)
+    if cmd == "lanes":
+        prof = orchestration.load_profile(args.root or _repo_root())
+        data = _read_json(args.lanes)
+        if isinstance(data, dict) and "lanes" in data:
+            data = data["lanes"]
+        return orchestration.validate_lanes(data, prof, ckrs_full=args.ckrs_full)
+    if cmd == "activation":
+        prof = orchestration.load_profile(args.root or _repo_root())
+        gc = _read_json(args.goal_card) if args.goal_card else None
+        pl = _read_json(args.plan) if args.plan else None
+        hr = _read_json(args.host_receipt) if args.host_receipt else None
+        cb = _read_json(args.ckrs_binding) if args.ckrs_binding else None
+        lanes = _read_json(args.lanes) if args.lanes else None
+        receipt = orchestration.validate_activation(
+            prof, args.mode, goal_card=gc, plan=pl, host_receipt=hr,
+            ckrs_binding=cb, mission_id=args.mission_id, lanes=lanes)
+        registered = None
+        if args.state:
+            registered = RoundGuard(args.state).register_activation(receipt["mission_id"], receipt)
+        _write_out(receipt, args.out)
+        return {"ok": True, "activation": receipt, "registered": registered, "out": args.out}
     if cmd == "round":
         g = RoundGuard(args.state)
         if args.round_cmd == "init":
             return g.init(args.mission, args.binding, args.deadline, args.max_rounds)
         if args.round_cmd == "begin":
-            return g.begin(args.mission, args.binding)
+            act_receipt = _read_json(args.activation) if args.activation else None
+            return g.begin(args.mission, args.binding, act_receipt)
         if args.round_cmd == "finish":
             return g.finish(args.mission, args.binding, args.round_no, args.candidate, args.outcome)
         return g.status(args.mission)

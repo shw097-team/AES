@@ -1,16 +1,16 @@
 # AES Capability Specification — `build-aes`
 
-本規格定義 AES `v0.1.0`（`AMBP_REVISION="2026.12.19-r1"`）first usable 候選之規範性契約。`MUST`／`SHALL` 表示必要條件；缺證據、缺 receipt、tamper、skip 或未量測 telemetry 一律不得視為 PASS。本 change 不改變 PA-ASES `PRODUCT_HOLD`／J5 pending、CKRS license `PENDING`，也不宣告正式釋出或 `1+1>2`。
+本規格定義 AES `v0.2.0`（`AMBP_REVISION="2026.12.19-r2"`）first usable 候選之規範性契約。`MUST`／`SHALL` 表示必要條件；缺證據、缺 receipt、tamper、skip 或未量測 telemetry 一律不得視為 PASS。本 change 不改變 PA-ASES `PRODUCT_HOLD`／J5 pending、CKRS license `PENDING`，也不宣告正式釋出或 `1+1>2`。
 
 ## ADDED Requirements
 
 ### Requirement: REQ-AES-001 — Profile、主權邊界與契約
 
-AES SHALL 僅由 3 個既有 plugin（`pa-ases-blueprint-compiler` `0.3.4`、`pa-ases-fde-stack` `0.1.0`、`ckrs` `0.6.1`）＋1 個薄 `aes-joint` 資料 profile（`core/profiles/aes-joint.json`，kind `AES_JOINT_PROFILE`）＋`src/aes`／`python -m aes` 薄編排 CLI 組成；MUST NOT 新增第 4 個 plugin、runtime、daemon、scheduler 或第二 canonical writer。Main MUST 是唯一 canonical writer；CKRS `runtime_dependency_on_pa_ases=false` MUST 不被破壞；`__init__.py` MUST 定義 `VERSION="0.1.0"` 與 `AMBP_REVISION="2026.12.19-r1"`。Profile MUST 包含 `max_delivery_rounds=3`、`early_stop_on_acceptance=true`、`reset_rounds_on_resume=false`、`max_same_root_cause_strategies=2`、lanes `shared_max_active_children=3`／`ckrs_full_min_readonly_lanes=2`／`ckrs_full_max_readonly_lanes=4`、disjoint write scope 與 worktree isolation 要求、`python_threads_never_count_as_lanes=true`、M2–M4 需要 GoalCard 等 activation 規則、portable ExecPlan fallback、M0–M4、`budget.tokens="NOT_MEASURED_UNLESS_HOST_RECEIPT"`、`unknown_effect_policy="BLOCK_RECONCILE"` 與 `claim_status` 保留 `NOT_PROVEN`／`NOT_AUTHORIZED`。`core/contracts/aes-orchestration.schema.json` MUST 定義 `GoalCard`、`ExecPlan`、`LaneMatrix`、`HostCapabilityReceipt`、`ActivationReceipt`、`DelegationReceipt`、`CKRSBindingReceipt`、`OrchestrationState`、`CEEStudy` 九種契約。
+AES SHALL 僅由 3 個既有 plugin（`pa-ases-blueprint-compiler` `0.3.4`、`pa-ases-fde-stack` `0.1.0`、`ckrs` `0.6.1`）＋1 個薄 `aes-joint` 資料 profile（`core/profiles/aes-joint.json`，kind `AES_JOINT_PROFILE`）＋`src/aes`／`python -m aes` 薄編排 CLI 組成；MUST NOT 新增第 4 個 plugin、runtime、daemon、scheduler 或第二 canonical writer。Main MUST 是唯一 canonical writer；CKRS `runtime_dependency_on_pa_ases=false` MUST 不被破壞；`__init__.py` MUST 定義 `VERSION="0.2.0"` 與 `AMBP_REVISION="2026.12.19-r2"`。Profile MUST 包含 `max_delivery_rounds=3`、`early_stop_on_acceptance=true`、`reset_rounds_on_resume=false`、`max_same_root_cause_strategies=2`、lanes `shared_max_active_children=3`／`ckrs_full_min_readonly_lanes=2`／`ckrs_full_max_readonly_lanes=4`、disjoint write scope 與 worktree isolation 要求、`python_threads_never_count_as_lanes=true`、M2–M4 需要 GoalCard 等 activation 規則、portable ExecPlan fallback、M0–M4、`budget.tokens="NOT_MEASURED_UNLESS_HOST_RECEIPT"`、`unknown_effect_policy="BLOCK_RECONCILE"` 與 `claim_status` 保留 `NOT_PROVEN`／`NOT_AUTHORIZED`。`core/contracts/aes-orchestration.schema.json` MUST 定義 `GoalCard`、`ExecPlan`、`LaneMatrix`、`HostCapabilityReceipt`、`ActivationReceipt`、`DelegationReceipt`、`CKRSBindingReceipt`、`OrchestrationState`、`CEEStudy` 九種契約。
 
 #### Scenario: Profile 值與模式可讀回
 - **WHEN** 執行 `python -m aes profile show` 或 `version`
-- **THEN** 回傳 `aes-joint` profile，三輪／early stop／resume 不重置／策略上限 2／lanes 3/2/4／M0–M4／`BLOCK_RECONCILE`／`NOT_MEASURED_UNLESS_HOST_RECEIPT` 與上述值一致；`version` 回 `0.1.0` 與 `2026.12.19-r1`
+- **THEN** 回傳 `aes-joint` profile，三輪／early stop／resume 不重置／策略上限 2／lanes 3/2/4／M0–M4／`BLOCK_RECONCILE`／`NOT_MEASURED_UNLESS_HOST_RECEIPT` 與上述值一致；`version` 回 `0.2.0` 與 `2026.12.19-r2`
 
 #### Scenario: 未知或無效 profile 被拒
 - **WHEN** profile missing、kind/name 不符或核心值（三輪、lanes、M0–M4）不合法
@@ -155,3 +155,45 @@ AES MUST NOT 將 secrets／tokens／credentials 寫入 repo、log、receipt、ar
 #### Scenario: 保留限制宣告
 - **WHEN** 檢查最終文件、doctor 或交付摘要
 - **THEN** 不出現正式 `PRODUCT_QUALIFIED`／`DELIVERED`／`CLOSED` 或 `1+1>2` 已證宣稱；保留 PA-ASES `PRODUCT_HOLD`／J5 pending、CKRS license `PENDING`、native-plan E2E `NOT_PROVEN`
+
+## ADDED Requirements (v0.2.0 / AMBP 2026.12.19-r2)
+
+### Requirement: REQ-AES-013 — Activation 強制閘門與單一 active Goal/Plan
+
+AES SHALL provide `aes activation validate --mode M0|M1|M2|M3|M4` validating GoalCard (M2–M4), `status=="ACTIVE"` ExecPlan, LaneMatrix (M1 single lane; M2–M4 2–4 read-only lanes with disjoint write_scope and distinct worktree + valid base_commit), full HostCapabilityReceipt (kind/status AVAILABLE/ok true/missing empty/goal,spawn,send,wait,close available true/plan_mode consistent/host_authenticity_verified false), and when supplied a CKRS binding (mission, parent goal/plan digest match, `checks.run_binding_verified=true`, `acceptance_scope=LOCAL_TEST_ENV_ONLY_STRUCTURAL`). `RoundGuard.register_activation` MUST persist exactly one active activation per mission (primary key mission_id); identical receipt replay SHALL be idempotent (`reused=true`); a different receipt MUST fail `ACTIVATION_CONFLICT`. `round begin` and `effect begin` MUST fail `ACTIVATION_REQUIRED` when no activation is registered. The receipt MUST include `lane_matrix_digest`.
+
+#### Scenario: Missing activation or invalid component
+- **WHEN** `round begin`/`effect begin` runs before any activation, or activation is requested with missing/blocked host receipt, DRAFT/SUPERSEDED plan, missing lanes, or bare/tampered CKRS binding
+- **THEN** the command fails closed (`ACTIVATION_REQUIRED`, `BLOCKED_HOST_CAPABILITY`, `HOST_RECEIPT_INVALID`, `PLAN_NOT_ACTIVE`, `LANE_COUNT`, `CKRS_BINDING_INVALID`) without writing rounds/effects
+
+#### Scenario: Valid M2 activation and second active plan
+- **WHEN** a valid M2 activation is registered in state, then a different activation for the same mission is submitted
+- **THEN** the first registration succeeds, `round begin`/`effect begin` proceed, and the different receipt is rejected with `ACTIVATION_CONFLICT`
+
+### Requirement: REQ-AES-014 — Effect mission scope
+
+All effect APIs and CLI subcommands (`begin/complete/unknown/reconcile/status`) SHALL require a non-empty `mission_id`; omitting it MUST fail (`INVALID_SCOPE` / JSON `BAD_ARGUMENTS`); operating on an effect owned by another mission MUST fail `EFFECT_MISSION_MISMATCH`.
+
+#### Scenario: Missing or cross-mission effect scope
+- **WHEN** any effect operation omits `mission_id`, or targets another mission's effect_id
+- **THEN** it fails closed with `INVALID_SCOPE`/`EFFECT_MISSION_MISMATCH`; valid mission-scoped transitions behave as in REQ-AES-006
+
+### Requirement: REQ-AES-015 — CEE integrity hardening
+
+`Study` SHALL re-verify the preregistration digest on every load and require each trial's `registration_digest` to match; `record_trial` MUST require a sealed holdout (hash verified); `open_holdout` and `evaluate` MUST re-hash the sealed holdout file and require it to be opened before evaluation (missing/tampered holdout fails). Mutating operations MUST hold an exclusive per-study lock (`STUDY_BUSY` on contention); `confidence` MUST equal `1 - alpha` (1e-9 tolerance); `pair_id` MUST be stripped before storage/comparison; `cost`/`tokens`/`wall_seconds` MUST be non-negative finite; a preregistration marked `synthetic_demo=true` MUST yield `claim_scope="NOT_PROVEN"` with a `SYNTHETIC_DEMO_NOT_EVIDENCE` note even if numeric gates pass.
+
+#### Scenario: Tampered state, holdout ordering and synthetic claim scope
+- **WHEN** stored preregistration digest or holdout bytes are altered, evaluation runs before holdout open, or a synthetic demo passes numeric gates
+- **THEN** tamper/premature evaluation fails closed with `CeeError`; synthetic evaluation keeps `claim_scope="NOT_PROVEN"`
+
+### Requirement: REQ-AES-016 — Profile, scope, probe, manifest, bundle, bridge and CLI hardening
+
+`load_profile` SHALL validate the full contract (plugin bindings, lane ints/booleans/roles, exact activation mode lists, budget, modes booleans, claim_status preserving NOT_PROVEN/NOT_AUTHORIZED). Scope normalization MUST reject absolute/drive/UNC/`..` paths and normalize `.` segments, duplicate slashes and case before overlap checks. Host probe MUST match whole identifier tokens (no substring false positives). Multi-lane validation MUST require distinct non-empty worktree names and valid base_commit (same base_commit across worktrees allowed). Manifest build/verify MUST use relative-path excludes, exclude the resolved out/manifest path itself, record `excluded`, reject duplicates, verify `file_count`, `total_bytes`, sha256 format and bytes, and refuse to follow symlinks/reparse points. `verify_bundle` MUST require unique safe member paths, non-empty roles, the five required members (four PACKs + dag.tsv), and verify bundle/content digests. CKRS bridge MUST reject non-object JSON, drive/traversal names and out-of-root receipt refs. CLI argparse errors MUST be JSON (`BAD_ARGUMENTS`, exit 2); `activation validate`, `lanes validate`, `round begin --activation`, and `--mission`-required effects are added.
+
+#### Scenario: Tampered contracts and CLI misuse
+- **WHEN** profile fields are altered, scopes use traversal/absolute aliases, probe names only contain substrings, lanes share a worktree, manifest/bundle/bridge inputs are tampered or unsafe, or CLI arguments are missing/unknown
+- **THEN** each path fails closed with the documented error code/exit status and existing legitimate flows remain green
+
+#### Scenario: Version and honesty boundary
+- **WHEN** `aes version` / `doctor` run or delivery is claimed
+- **THEN** version is `0.2.0` with AMBP `2026.12.19-r2`; `1+1>2`/quality superiority remain `NOT_PROVEN`, native Plan E2E `LIMITED`, `host_authenticity_verified=false`, formal release `NOT_AUTHORIZED`, PA-ASES `PRODUCT_HOLD`/J5 pending, CKRS and AES licenses unchanged

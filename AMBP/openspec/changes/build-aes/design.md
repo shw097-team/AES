@@ -168,3 +168,11 @@ Main (canonical writer)
 - CKRS CI drift 與殘餘限制：`藍圖 L409-416,464-485`；`研究報告 L56-79,216-225`。
 - CEE 與 gates：`藍圖 L401-408`；`lane-3 L670-728`。
 - 實作計畫與 rollback：`藍圖 L417-463`；`lane-3 L571-769`。
+
+## v0.2.0 設計增量（2026.12.19-r2）
+
+- `validate_activation(profile, mode, ..., lanes=...)`：M1–M4 需要 LaneMatrix；M2–M4 需要 GoalCard/HostReceipt/CKRS full 2–4 read-only lanes；Plan 必須 ACTIVE；HostCapabilityReceipt 全欄位；CKRS binding parent digest 對齊。輸出 receipt 含 `lane_matrix_digest`/`status=LOCAL_TEST_ENV_ONLY`/`ok=true`。
+- `RoundGuard`：`activations`（mission_id PK、receipt_digest、activation_id、mode、goal/plan/lane digests）；`register_activation` 冪等或 `ACTIVATION_CONFLICT`；`begin`/`effect_begin` 需已登記；全部 effect API mission_id 必填。
+- `Study`：exclusive lock 包住 load-validate-save；`_load_state` 驗 prereg/trial digest；holdout sealed→record→open(重雜湊)→evaluate(opened+重雜湊)；confidence==1-alpha；pair strip；非負成本；synthetic claim_scope=NOT_PROVEN。
+- `evidence.build_manifest/verify_manifest`：`excluded` 記錄、out/manifest 精確排除、結構檢查、symlink/reparse 不跟隨。
+- `paases_bridge.verify_bundle`：`_REQUIRED_MEMBERS` + unique + role + safe path + digest；`ckrs_bridge`：dict/containment；`cli`：`_JsonArgumentParser`、`activation validate`、`lanes validate`、effect `--mission` required。

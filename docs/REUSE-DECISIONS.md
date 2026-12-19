@@ -35,3 +35,10 @@
 - PA-ASES `PRODUCT_HOLD`、J5 pending、291/226 分母與 trust-root 不屬 AES 可改範圍；AES 只讀其 bundle/receipts。
 - 原生 Goal/subagent 可用，但本機無 native Plan：重用 portable ExecPlan fallback 並標 `LIMITED`，不自建 plan runtime。
 - 不新增第 4 plugin / 常駐 scheduler / 第二 state DB；`src/aes` runtime 0 第三方依賴、0 `pa_ases`/`ckrs` import。
+
+## v0.2.0 重用決策補充（2026.12.19-r2）
+
+- **PA-ASES Blueprint Compiler runtime（唯讀）**：以 `PYTHONPATH=PA-ASES_Workspace\PA-ASES_PRIVATE\src` 執行 `python -B -m pa_ases compile --sources AMBP/sources.json --out AMBP/bundle`；未修改 PA-ASES 任何檔案；未新增 compiler。註：runtime 自報 `pa-ases 0.1.0`，與 profile 宣告 plugin `0.3.4` 屬不同版本軸，僅記錄事實不宣稱 0.3.4 live attestation。
+- **CKRS 0.6.1 Native Orchestration Gate（唯讀）**：直接呼叫 `ckrs-local\ckrs\0.6.1\scripts\ckrs.py` 的 host-activation-probe/research-bootstrap/host-receipt-verify/research-closeout + 原生唯讀子代理（2 lanes）。未改 CKRS；gate 為 `--local-test-env-only` 結構性。
+- **PA-ASES FDE Stack 方法**：以 `fde-execute`（Main 單一 writer、真跑）、`fde-assure`（原生 pytest＋fresh-context reviewer）、`fde-deliver`（manifest、push/readback、clean clone、git revert 回滾）方法落實；runtime 無 `pa_ases` 安裝時不假裝 CLI 可執行，以本專案腳本與 Python stdlib 完成。
+- **最小自建**：只新增必要接縫（activation 表/validator、scope tokenizer、CEE lock/holdout check、manifest excluded/structural verify、bridge containment、CLI JSON error）；其餘沿用原有 SQLite/argparse/hashlib、pytest、Git/GitHub、既有 CKRS/PA-ASES runtime。

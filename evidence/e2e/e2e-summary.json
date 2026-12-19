@@ -1,7 +1,8 @@
 {
   "ok": true,
   "product": "AES",
-  "version": "0.1.0",
+  "version": "0.2.0",
+  "ambp_revision": "2026.12.19-r2",
   "steps": {
     "host_probe": {
       "ok": true,
@@ -13,12 +14,18 @@
     "plan_validate": {
       "ok": true,
       "topological_order": [
-        "T01",
-        "T02",
-        "T03",
-        "T04",
-        "T05"
+        "T13",
+        "T14",
+        "T15",
+        "T16",
+        "T17"
       ]
+    },
+    "activation_gate": {
+      "ok": true,
+      "mode": "M2",
+      "activation_id": "act-f4ba3111e2434f34",
+      "unactivated_begin_refused": "ACTIVATION_REQUIRED"
     },
     "round_guard": {
       "ok": true,
@@ -28,24 +35,28 @@
     "ckrs_binding": {
       "ok": true,
       "gate": "COMPLETED",
-      "completion_bound": true
+      "completion_bound": true,
+      "activation_accepts_binding": true
     },
     "cee_demo": {
       "synthetic": true,
       "verdict": "PASS",
+      "claim_scope": "NOT_PROVEN",
       "g0": true,
       "g1": true,
       "g2": true
     },
     "ambp_bundle": {
       "ok": true,
-      "bundle_digest": "5eee036e7efd919cdd0483642f4ad9a0ae7cee881372f3227c21eb7324491911",
+      "bundle_digest": "20125757cffa878e60c9fa45e7a8e08cab0c564a4f28223d1c01564de5a89152",
+      "revision": "2026.12.19-r2",
       "files_verified": 6
     }
   },
   "limitations": [
     "Host probe uses caller-supplied tool list; not host attestation.",
     "CKRS binding is structural TEST_ENV_ONLY (host_authenticity_verified=false).",
-    "CEE demo uses synthetic values only; no effectiveness or 1+1>2 claim."
+    "CEE demo uses synthetic values only; claim_scope forced NOT_PROVEN; no effectiveness or 1+1>2 claim.",
+    "1+1>2, quality/cost superiority, native Plan E2E, formal release and external HOLDs remain NOT_PROVEN/PENDING."
   ]
 }

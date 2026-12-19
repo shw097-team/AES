@@ -1,41 +1,86 @@
 {
   "ok": true,
-  "note": "real CLI demo on temp SQLite state",
+  "note": "real CLI demo on temp SQLite state; activation registered before rounds",
   "actions": [
     [
       "init",
       {
         "ok": true,
         "mission": {
-          "mission_id": "demo-m1",
+          "mission_id": "AES",
           "binding": "b1",
-          "deadline": 1797670604.5178432,
+          "deadline": 1797676111.7739198,
           "max_rounds": 3,
           "rounds_used": 0,
           "state": "READY",
           "candidate": null,
-          "updated_at": "2026-12-19T08:46:44Z"
+          "updated_at": "2026-12-19T10:18:31Z"
         },
         "rounds": [],
         "strategies": [],
-        "effects": []
+        "effects": [],
+        "activations": []
+      }
+    ],
+    [
+      "begin_without_activation_refused",
+      {
+        "ok": false,
+        "error": {
+          "code": "ACTIVATION_REQUIRED",
+          "message": "mission 尚未登記有效 activation receipt；先 activation validate --state 或傳入 activation receipt"
+        }
+      }
+    ],
+    [
+      "activation_registered",
+      {
+        "ok": true,
+        "activation": {
+          "schema_version": 1,
+          "kind": "AES_ACTIVATION_RECEIPT",
+          "ok": true,
+          "status": "LOCAL_TEST_ENV_ONLY",
+          "activation_id": "act-f4ba3111e2434f34",
+          "mission_id": "AES",
+          "mode": "M2",
+          "profile": "aes-joint",
+          "goal_digest": "a90ccd7eae0baa7f2a9fdf3fd8c9580ac45180f2de753dff0e9eed4c6d91c545",
+          "plan_digest": "40b1c322b46faecac3b64b920480b3e5d7a751001d67f7b869e9611f57ec302a",
+          "lane_matrix_digest": "68828f44d0e1c8ee3d7695943da5db300b22ba10a735211066461aab3fa7ba47",
+          "host_capability_digest": "51e7288c36556c8b40aa49f3fe69404f0e6b55f04a73bf278f9175b13d4488df",
+          "ckrs_binding_digest": null,
+          "host_authenticity_verified": false,
+          "strict_native_claim": "BLOCKED_LIMITED_PORTABLE_FALLBACK",
+          "created_at": "2026-12-19T10:18:32Z"
+        },
+        "registered": {
+          "ok": true,
+          "mission_id": "AES",
+          "activation_id": "act-f4ba3111e2434f34",
+          "mode": "M2",
+          "receipt_digest": "cfd98a3868918cb75e34153e8f15706ce9c2d1e9798708fe2d2d8ad2a2a206fe",
+          "reused": false
+        },
+        "out": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES\\evidence\\e2e\\activation-receipt.json"
       }
     ],
     [
       "begin1",
       {
         "ok": true,
-        "mission_id": "demo-m1",
+        "mission_id": "AES",
         "round": 1,
         "state": "IN_FLIGHT",
-        "max_rounds": 3
+        "max_rounds": 3,
+        "activation_id": "act-f4ba3111e2434f34"
       }
     ],
     [
       "finish1_FAILED",
       {
         "ok": true,
-        "mission_id": "demo-m1",
+        "mission_id": "AES",
         "round": 1,
         "outcome": "FAILED",
         "state": "READY",
@@ -46,17 +91,18 @@
       "begin2",
       {
         "ok": true,
-        "mission_id": "demo-m1",
+        "mission_id": "AES",
         "round": 2,
         "state": "IN_FLIGHT",
-        "max_rounds": 3
+        "max_rounds": 3,
+        "activation_id": "act-f4ba3111e2434f34"
       }
     ],
     [
       "finish2_FAILED",
       {
         "ok": true,
-        "mission_id": "demo-m1",
+        "mission_id": "AES",
         "round": 2,
         "outcome": "FAILED",
         "state": "READY",
@@ -67,17 +113,18 @@
       "begin3",
       {
         "ok": true,
-        "mission_id": "demo-m1",
+        "mission_id": "AES",
         "round": 3,
         "state": "IN_FLIGHT",
-        "max_rounds": 3
+        "max_rounds": 3,
+        "activation_id": "act-f4ba3111e2434f34"
       }
     ],
     [
       "finish3_FAILED",
       {
         "ok": true,
-        "mission_id": "demo-m1",
+        "mission_id": "AES",
         "round": 3,
         "outcome": "FAILED",
         "state": "EXHAUSTED",
@@ -98,7 +145,7 @@
       "strategy1",
       {
         "ok": true,
-        "mission_id": "demo-m1",
+        "mission_id": "AES",
         "root_cause": "R1",
         "strategies": [
           "s1"
@@ -110,7 +157,7 @@
       "strategy2",
       {
         "ok": true,
-        "mission_id": "demo-m1",
+        "mission_id": "AES",
         "root_cause": "R1",
         "strategies": [
           "s1",
@@ -181,37 +228,37 @@
       {
         "ok": true,
         "mission": {
-          "mission_id": "demo-m1",
+          "mission_id": "AES",
           "binding": "b1",
-          "deadline": 1797670604.5178432,
+          "deadline": 1797676111.7739198,
           "max_rounds": 3,
           "rounds_used": 3,
           "state": "EXHAUSTED",
           "candidate": "c3",
-          "updated_at": "2026-12-19T08:46:45Z"
+          "updated_at": "2026-12-19T10:18:33Z"
         },
         "rounds": [
           {
             "round_no": 1,
             "state": "FAILED",
-            "started_at": "2026-12-19T08:46:44Z",
-            "finished_at": "2026-12-19T08:46:44Z",
+            "started_at": "2026-12-19T10:18:32Z",
+            "finished_at": "2026-12-19T10:18:32Z",
             "candidate": "c1",
             "outcome": "FAILED"
           },
           {
             "round_no": 2,
             "state": "FAILED",
-            "started_at": "2026-12-19T08:46:45Z",
-            "finished_at": "2026-12-19T08:46:45Z",
+            "started_at": "2026-12-19T10:18:32Z",
+            "finished_at": "2026-12-19T10:18:32Z",
             "candidate": "c2",
             "outcome": "FAILED"
           },
           {
             "round_no": 3,
             "state": "FAILED",
-            "started_at": "2026-12-19T08:46:45Z",
-            "finished_at": "2026-12-19T08:46:45Z",
+            "started_at": "2026-12-19T10:18:32Z",
+            "finished_at": "2026-12-19T10:18:33Z",
             "candidate": "c3",
             "outcome": "FAILED"
           }
@@ -221,25 +268,37 @@
             "root_cause": "R1",
             "strategy": "s1",
             "round_no": null,
-            "recorded_at": "2026-12-19T08:46:45Z"
+            "recorded_at": "2026-12-19T10:18:33Z"
           },
           {
             "root_cause": "R1",
             "strategy": "s2",
             "round_no": null,
-            "recorded_at": "2026-12-19T08:46:45Z"
+            "recorded_at": "2026-12-19T10:18:33Z"
           }
         ],
         "effects": [
           {
             "effect_id": "e1",
-            "mission_id": "demo-m1",
+            "mission_id": "AES",
             "attempt_id": "a1",
             "state": "APPLIED",
             "retry_count": 0,
             "evidence": "receiver readback row=1",
             "reason": "crash",
-            "updated_at": "2026-12-19T08:46:46Z"
+            "updated_at": "2026-12-19T10:18:34Z"
+          }
+        ],
+        "activations": [
+          {
+            "mission_id": "AES",
+            "activation_id": "act-f4ba3111e2434f34",
+            "receipt_digest": "cfd98a3868918cb75e34153e8f15706ce9c2d1e9798708fe2d2d8ad2a2a206fe",
+            "mode": "M2",
+            "goal_digest": "a90ccd7eae0baa7f2a9fdf3fd8c9580ac45180f2de753dff0e9eed4c6d91c545",
+            "plan_digest": "40b1c322b46faecac3b64b920480b3e5d7a751001d67f7b869e9611f57ec302a",
+            "lane_matrix_digest": "68828f44d0e1c8ee3d7695943da5db300b22ba10a735211066461aab3fa7ba47",
+            "created_at": "2026-12-19T10:18:32Z"
           }
         ]
       }

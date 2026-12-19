@@ -4,7 +4,7 @@
 
 ## 狀態（不要誇大）
 
-- Product：`AES 0.1.0`，`FIRST_USABLE_CANDIDATE`；AMBP revision `2026.12.19-r1`。
+- Product：`AES 0.2.0`（v0.2.0 升級候選），`FIRST_USABLE_CANDIDATE`；AMBP revision `2026.12.19-r2`。
 - `1+1>2`、品質/成本勝過原生：**`NOT_PROVEN`**（CEE 未做真實 study）。不得在 README/PR/報告中寫成已證。
 - CKRS gate 成功若為 `--local-test-env-only`：只能是 `STRUCTURAL_ONLY_LOCAL_TEST`；`host_authenticity_verified=false`。CKRS v0.6.1 既有 release 不因此改變；license 仍 PENDING。
 - PA-ASES 仍是 `PRODUCT_HOLD`、J5 pending；AES 不更改 PA-ASES/CKRS Workspace。
@@ -17,7 +17,7 @@
 4. **Effect**：`effect_id` 要穩定；不要把 plan/lane/attempt 放進 effect_id；UNKNOWN 先 reconcile（需非空 evidence）；`NOT_APPLIED` 只允一次重試。
 5. **證據誠實**：保留 `MISSING/UNKNOWN/INSUFFICIENT/TEST_ENV_ONLY`；不得偽造 telemetry、不得把缺席成本當 0、不得將合成 CEE demo 當真實效果。
 6. **秘密**：不得把 GitHub token/任何憑證放進 repo、log、文件、命令參數或 artifact。push 前跑 secret scan；本機憑證只由 helper 讀取。
-7. **版本/資格**：AES v0.1.0 不是 formal release；PA-ASES J5、CKRS v0.6.1 release、任一 LICENSE 均由原權面裁決。
+7. **版本/資格**：AES v0.2.0 升級候選不是 formal release；PA-ASES J5、CKRS v0.6.1 release、任一 LICENSE 均由原權面裁決。
 
 ## 常用驗證
 
@@ -44,3 +44,10 @@ python -m aes verify-manifest --manifest DELIVERY-MANIFEST.json --run-dir .
 - `AMBP/`：Agent-Ready Master Blueprint Package（GOAL、四 PACK、bundle、OpenSpec、acceptance、governance）
 - `evidence/`：LOOP log、tests raw、E2E、外部 CKRS run 複本、fresh review
 - `docs/`：EVIDENCE-MAP、LOOP-REPORT、prior research
+
+## v0.2.0 契約補充（2026.12.19-r2）
+
+- Activation gate 已強制：`aes activation validate --mode M1..M4 ... --state state.db` 登記單一 active activation（mission PK；同 receipt 冪等、不同 receipt `ACTIVATION_CONFLICT`），之後 `round begin`（可加 `--activation FILE`）與 `effect begin` 才可執行；M2–M4 需 GoalCard/ACTIVE ExecPlan/2–4 lanes（distinct worktree+base_commit）/完整 host receipt。
+- 所有 effect 子命令必須帶 `--mission`；`round status` 會列出 activations。
+- CEE：holdout 必須先 seal 才能 record，evaluate 前必須 open（open/evaluate 重新驗 sha256）；synthetic study 的 `claim_scope` 固定 `NOT_PROVEN`。
+- 新驗證命令：`python scripts\e2e_demo.py`（v0.2.0 流程）、`python -B -m pytest -q -p no:cacheprovider`、`python -m aes doctor`、`python -m aes verify-manifest --manifest DELIVERY-MANIFEST.json --run-dir .`。

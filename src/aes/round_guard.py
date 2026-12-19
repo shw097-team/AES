@@ -1,12 +1,19 @@
-"""Single-authority SQLite round, strategy and effect guard for AES.
+"""Single-authority SQLite round, strategy, activation and effect guard for AES.
 
 Local SQLite gives atomic reservation on one host. It is not a security
 boundary: production still needs a trusted receiver, fencing and a trusted
-monotonic clock (see AMBP PACK03/04 and evidence/limitations).
+monotonic clock (see AMBP PACK03/04 and evidence limitations).
+
+v0.2.0: a mission must have exactly one active activation receipt (single active
+Goal/Plan per mission, primary key mission_id + conflict on any different
+receipt) before `round begin` or `effect begin`; only M0 uses no-Goal/Plan lanes.
 """
 
 from __future__ import annotations
 
+import hashlib
+import json
+import re
 import sqlite3
 import time
 from contextlib import contextmanager
@@ -29,6 +36,74 @@ def _req_str(value, code: str, name: str) -> str:
     if not isinstance(value, str) or not value.strip():
         raise GuardError(code, f"{name} 必須是非空字串")
     return value.strip()
+
+
+_HEX64 = re.compile(r"^[0-9a-f]{64}$")
+_ALLOWED_MODES = ("M0", "M1", "M2", "M3", "M4")
+
+
+def _receipt_digest(receipt: dict) -> str:
+    raw = json.dumps(receipt, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def _canonical_digest(obj) -> str:
+    raw = json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+_MODE_REQUIRED_DIGESTS = {
+    "M0": (),
+    "M1": ("plan_digest", "lane_matrix_digest"),
+    "M2": ("goal_digest", "plan_digest", "lane_matrix_digest", "host_capability_digest"),
+    "M3": ("goal_digest", "plan_digest", "lane_matrix_digest", "host_capability_digest"),
+    "M4": ("goal_digest", "plan_digest", "lane_matrix_digest", "host_capability_digest"),
+}
+
+
+def _validate_activation_receipt(receipt, mission_id: str):
+    if not isinstance(receipt, dict):
+        raise GuardError("ACTIVATION_INVALID", "activation receipt 必須是 JSON object")
+    if receipt.get("kind") != "AES_ACTIVATION_RECEIPT":
+        raise GuardError("ACTIVATION_INVALID", "activation receipt kind 不符")
+    if receipt.get("schema_version") != 1 or isinstance(receipt.get("schema_version"), bool):
+        raise GuardError("ACTIVATION_INVALID", "activation receipt schema_version 必須為 1")
+    if receipt.get("profile") != "aes-joint":
+        raise GuardError("ACTIVATION_INVALID", "activation receipt profile 必須是 aes-joint")
+    if receipt.get("status") != "LOCAL_TEST_ENV_ONLY":
+        raise GuardError("ACTIVATION_INVALID", "activation receipt status 必須是 LOCAL_TEST_ENV_ONLY")
+    if receipt.get("ok") is not True:
+        raise GuardError("ACTIVATION_INVALID", "activation receipt ok 必須為 true")
+    if not isinstance(receipt.get("created_at"), str) or not receipt["created_at"].strip():
+        raise GuardError("ACTIVATION_INVALID", "activation receipt created_at 必須是非空字串")
+    aid = receipt.get("activation_id")
+    if not isinstance(aid, str) or not aid.strip():
+        raise GuardError("ACTIVATION_INVALID", "activation_id 必須是非空字串")
+    if receipt.get("mission_id") != mission_id:
+        raise GuardError("ACTIVATION_MISSION_MISMATCH", "activation receipt mission_id 與 mission 不符")
+    if receipt.get("mode") not in _ALLOWED_MODES:
+        raise GuardError("ACTIVATION_INVALID", "activation receipt mode 必須是 M0–M4")
+    for key in ("goal_digest", "plan_digest", "lane_matrix_digest",
+                "host_capability_digest", "ckrs_binding_digest"):
+        val = receipt.get(key)
+        if val is not None and (not isinstance(val, str) or not _HEX64.match(val)):
+            raise GuardError("ACTIVATION_INVALID", f"activation {key} 必須是 64 hex 或 null")
+    for key in _MODE_REQUIRED_DIGESTS[receipt["mode"]]:
+        val = receipt.get(key)
+        if not isinstance(val, str) or not _HEX64.match(val):
+            raise GuardError("ACTIVATION_INVALID", f"{receipt['mode']} activation 需要 {key} 64 hex")
+    if receipt.get("host_authenticity_verified") is not False:
+        raise GuardError("ACTIVATION_INVALID", "activation host_authenticity_verified 必須固定 false")
+    expected_id = "act-" + _canonical_digest({
+        "mission": mission_id, "mode": receipt["mode"],
+        "goal": receipt.get("goal_digest"), "plan": receipt.get("plan_digest"),
+        "host": receipt.get("host_capability_digest"),
+        "lanes": receipt.get("lane_matrix_digest"),
+        "ckrs": receipt.get("ckrs_binding_digest"),
+    })[:16]
+    if aid != expected_id:
+        raise GuardError("ACTIVATION_INVALID", "activation_id 與 receipt 內容不符（驗證偽造或未經 validate_activation）")
+    return _receipt_digest(receipt)
 
 
 SCHEMA = """
@@ -69,6 +144,16 @@ CREATE TABLE IF NOT EXISTS effects (
   evidence TEXT,
   reason TEXT,
   updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS activations (
+  mission_id TEXT PRIMARY KEY,
+  activation_id TEXT NOT NULL,
+  receipt_digest TEXT NOT NULL,
+  mode TEXT NOT NULL,
+  goal_digest TEXT,
+  plan_digest TEXT,
+  lane_matrix_digest TEXT,
+  created_at TEXT NOT NULL
 );
 """
 
@@ -114,9 +199,9 @@ class RoundGuard:
     def init(self, mission_id: str, binding: str, deadline: float, max_rounds: int = 3) -> dict:
         mission_id = _req_str(mission_id, "INVALID_SCOPE", "mission_id")
         binding = _req_str(binding, "INVALID_SCOPE", "binding")
-        if not isinstance(deadline, (int, float)) or deadline <= time.time():
+        if not isinstance(deadline, (int, float)) or isinstance(deadline, bool) or deadline <= time.time():
             raise GuardError("INVALID_SCOPE", "deadline 必須是未來 epoch 秒")
-        if not isinstance(max_rounds, int) or not (1 <= max_rounds <= 3):
+        if not isinstance(max_rounds, int) or isinstance(max_rounds, bool) or not (1 <= max_rounds <= 3):
             raise GuardError("INVALID_MAX_ROUNDS", "max_rounds 必須在 1..3")
         now = _utcnow()
         with self._tx() as con:
@@ -133,11 +218,54 @@ class RoundGuard:
             )
             return self._status(con, mission_id)
 
-    def begin(self, mission_id: str, binding: str) -> dict:
+    # ---- activation (single active Goal/Plan authority) --------------------
+    def _register_activation_tx(self, con, mission_id: str, receipt: dict) -> dict:
+        self._mission(con, mission_id)
+        digest = _validate_activation_receipt(receipt, mission_id)
+        row = con.execute("SELECT * FROM activations WHERE mission_id=?", (mission_id,)).fetchone()
+        if row is not None:
+            if row["receipt_digest"] != digest or row["activation_id"] != receipt["activation_id"]:
+                raise GuardError("ACTIVATION_CONFLICT",
+                                 "mission 已有不同的 active Goal/Plan activation；不得建立第二 active plan")
+            return {"ok": True, "mission_id": mission_id, "activation_id": row["activation_id"],
+                    "mode": row["mode"], "receipt_digest": row["receipt_digest"], "reused": True}
+        con.execute(
+            "INSERT INTO activations(mission_id,activation_id,receipt_digest,mode,goal_digest,plan_digest,"
+            "lane_matrix_digest,created_at) VALUES(?,?,?,?,?,?,?,?)",
+            (mission_id, receipt["activation_id"], digest, receipt["mode"],
+             receipt.get("goal_digest"), receipt.get("plan_digest"),
+             receipt.get("lane_matrix_digest"), _utcnow()),
+        )
+        return {"ok": True, "mission_id": mission_id, "activation_id": receipt["activation_id"],
+                "mode": receipt["mode"], "receipt_digest": digest, "reused": False}
+
+    def _require_activation(self, con, mission_id: str):
+        row = con.execute("SELECT * FROM activations WHERE mission_id=?", (mission_id,)).fetchone()
+        if row is None:
+            raise GuardError("ACTIVATION_REQUIRED",
+                             "mission 尚未登記有效 activation receipt；先 activation validate --state 或傳入 activation receipt")
+        return row
+
+    def register_activation(self, mission_id: str, receipt: dict) -> dict:
+        mission_id = _req_str(mission_id, "INVALID_SCOPE", "mission_id")
+        with self._tx() as con:
+            return self._register_activation_tx(con, mission_id, receipt)
+
+    def activation_status(self, mission_id: str) -> dict:
+        mission_id = _req_str(mission_id, "INVALID_SCOPE", "mission_id")
+        with self._tx() as con:
+            row = con.execute("SELECT * FROM activations WHERE mission_id=?", (mission_id,)).fetchone()
+            return {"ok": True, "mission_id": mission_id,
+                    "activation": dict(row) if row is not None else None}
+
+    def begin(self, mission_id: str, binding: str, activation_receipt: dict | None = None) -> dict:
         mission_id = _req_str(mission_id, "INVALID_SCOPE", "mission_id")
         binding = _req_str(binding, "INVALID_SCOPE", "binding")
         with self._tx() as con:
             row = self._mission(con, mission_id, binding)
+            if activation_receipt is not None:
+                self._register_activation_tx(con, mission_id, activation_receipt)
+            act = self._require_activation(con, mission_id)
             if row["deadline"] <= time.time():
                 raise GuardError("SCOPE_EXPIRED", "mission deadline 已過")
             if row["state"] in ("ACCEPTED", "BLOCKED_UNKNOWN", "EXHAUSTED", "BLOCKED"):
@@ -152,7 +280,8 @@ class RoundGuard:
                         (n, now, mission_id))
             con.execute("INSERT INTO rounds(mission_id,round_no,state,started_at) VALUES(?,?,?,?)",
                         (mission_id, n, "IN_FLIGHT", now))
-            return {"ok": True, "mission_id": mission_id, "round": n, "state": "IN_FLIGHT", "max_rounds": row["max_rounds"]}
+            return {"ok": True, "mission_id": mission_id, "round": n, "state": "IN_FLIGHT",
+                    "max_rounds": row["max_rounds"], "activation_id": act["activation_id"]}
 
     def finish(self, mission_id: str, binding: str, round_no: int, candidate: str, outcome: str) -> dict:
         mission_id = _req_str(mission_id, "INVALID_SCOPE", "mission_id")
@@ -198,12 +327,12 @@ class RoundGuard:
             return {"ok": True, "mission_id": mission_id, "root_cause": root_cause,
                     "strategies": sorted(set(existing) | {strategy}), "count": len(set(existing) | {strategy})}
 
-    # ---- effects -----------------------------------------------------------
-    def _effect(self, con, effect_id: str, mission_id: str | None = None):
+    # ---- effects (all operations require explicit mission scope) -----------
+    def _effect(self, con, effect_id: str, mission_id: str):
         row = con.execute("SELECT * FROM effects WHERE effect_id=?", (effect_id,)).fetchone()
         if row is None:
             raise GuardError("EFFECT_NOT_FOUND", "effect 不存在")
-        if mission_id is not None and row["mission_id"] != mission_id:
+        if row["mission_id"] != mission_id:
             raise GuardError("EFFECT_MISSION_MISMATCH", "effect 屬於另一個 mission")
         return row
 
@@ -213,6 +342,7 @@ class RoundGuard:
         attempt_id = _req_str(attempt_id, "INVALID_EFFECT", "attempt_id")
         with self._tx() as con:
             self._mission(con, mission_id)
+            self._require_activation(con, mission_id)
             row = con.execute("SELECT * FROM effects WHERE effect_id=?", (effect_id,)).fetchone()
             now = _utcnow()
             if row is None:
@@ -241,6 +371,7 @@ class RoundGuard:
         if not isinstance(attempt_id, str) or not attempt_id.strip():
             raise GuardError("ATTEMPT_REQUIRED", "effect complete 需要非空 attempt_id")
         attempt_id = attempt_id.strip()
+        mission_id = _req_str(mission_id, "INVALID_SCOPE", "mission_id")
         with self._tx() as con:
             row = self._effect(con, effect_id, mission_id)
             if row["attempt_id"] != attempt_id:
@@ -256,6 +387,7 @@ class RoundGuard:
                        mission_id: str | None = None) -> dict:
         effect_id = _req_str(effect_id, "INVALID_EFFECT", "effect_id")
         attempt_id = _req_str(attempt_id, "INVALID_EFFECT", "attempt_id")
+        mission_id = _req_str(mission_id, "INVALID_SCOPE", "mission_id")
         with self._tx() as con:
             row = self._effect(con, effect_id, mission_id)
             if row["attempt_id"] != attempt_id:
@@ -272,6 +404,7 @@ class RoundGuard:
         if outcome not in ("APPLIED", "NOT_APPLIED"):
             raise GuardError("INVALID_OUTCOME", "outcome 必須是 APPLIED/NOT_APPLIED")
         evidence = _req_str(evidence, "EVIDENCE_REQUIRED", "evidence")
+        mission_id = _req_str(mission_id, "INVALID_SCOPE", "mission_id")
         with self._tx() as con:
             row = self._effect(con, effect_id, mission_id)
             if row["state"] != "UNKNOWN":
@@ -282,6 +415,7 @@ class RoundGuard:
 
     def effect_status(self, effect_id: str, mission_id: str | None = None) -> dict:
         effect_id = _req_str(effect_id, "INVALID_EFFECT", "effect_id")
+        mission_id = _req_str(mission_id, "INVALID_SCOPE", "mission_id")
         with self._tx() as con:
             row = self._effect(con, effect_id, mission_id)
             return {"ok": True, **dict(row)}
@@ -300,7 +434,10 @@ class RoundGuard:
         effects = [dict(r) for r in con.execute(
             "SELECT effect_id,mission_id,attempt_id,state,retry_count,evidence,reason,updated_at FROM effects WHERE mission_id=? ORDER BY effect_id",
             (mission_id,)).fetchall()]
-        return {"ok": True, "mission": dict(mission), "rounds": rounds, "strategies": strategies, "effects": effects}
+        activations = [dict(r) for r in con.execute(
+            "SELECT * FROM activations WHERE mission_id=?", (mission_id,)).fetchall()]
+        return {"ok": True, "mission": dict(mission), "rounds": rounds,
+                "strategies": strategies, "effects": effects, "activations": activations}
 
     def status(self, mission_id: str) -> dict:
         mission_id = _req_str(mission_id, "INVALID_SCOPE", "mission_id")

@@ -1,23 +1,23 @@
 {
-  "plan_id": "aes-first-usable-plan",
-  "plan_version": 1,
-  "goal_id": "goal-aes-first-usable",
+  "plan_id": "aes-v02-upgrade-plan",
+  "plan_version": 2,
+  "goal_id": "goal-aes-v02",
   "status": "ACTIVE",
-  "change_reason": "first usable AES v0.1.0",
+  "change_reason": "v0.2.0 upgrade: activation gate and contract hardening",
   "tasks": [
     {
-      "id": "T01",
+      "id": "T13",
       "depends_on": [],
       "lane": "main",
       "write_scope": [
         "AMBP/README.md"
       ],
-      "expected": "goal/authorization frozen"
+      "expected": "AMBP r2 frozen"
     },
     {
-      "id": "T02",
+      "id": "T14",
       "depends_on": [
-        "T01"
+        "T13"
       ],
       "lane": "main",
       "write_scope": [
@@ -27,9 +27,9 @@
       "expected": "AMBP compiled"
     },
     {
-      "id": "T03",
+      "id": "T15",
       "depends_on": [
-        "T01"
+        "T14"
       ],
       "lane": "lane-core",
       "write_scope": [
@@ -38,9 +38,9 @@
       "expected": "validators tests green"
     },
     {
-      "id": "T04",
+      "id": "T16",
       "depends_on": [
-        "T01"
+        "T14"
       ],
       "lane": "lane-core",
       "write_scope": [
@@ -49,16 +49,16 @@
       "expected": "round/effect tests green"
     },
     {
-      "id": "T05",
+      "id": "T17",
       "depends_on": [
-        "T03",
-        "T04"
+        "T15",
+        "T16"
       ],
       "lane": "main",
       "write_scope": [
         "src/aes/cli.py"
       ],
-      "expected": "CLI + doctor + manifest"
+      "expected": "CLI + activation gate + manifest"
     }
   ]
 }

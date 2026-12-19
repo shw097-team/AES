@@ -4,7 +4,7 @@
 |---|---|
 | Mission / Project | AES（PA-ASES × CKRS 組合契約；Candidate / First Usable） |
 | 日期 | 2026-12-19（Asia/Taipei） |
-| AMBP Revision | `2026.12.19-r1` |
+| AMBP Revision | `2026.12.19-r1`（v0.1.0 歷史基準）；`2026.12.19-r2`（v0.2.0 升級，見下方 CR-AES-006..010） |
 | 授權文字（僅 AES scope） | `authorized by user task 2026-12-19` |
 | 簽章狀態 | 本 register 不產生、不冒用任何密碼學簽章或外部 Owner 簽章 |
 
@@ -81,3 +81,33 @@
 - 藍圖範圍與限制：`source/AES_PA-ASES × CKRS 全域整合升級藍圖.md L139-168,206-261,357-485,486-567`。
 - 研究報告要求、證據與限制：`AES-PAASES-CKRS-integration-upgrade-research-2026.12.19/run/research-report.md L26-35,47-79,131-225`。
 - Lane-3 契約、phase、CR dispositions：`AES-PAASES-CKRS-integration-upgrade-research-2026.12.19/lanes/lane-3-design.md L35-55,76-277,571-769`。
+
+---
+
+# v0.2.0 升級 CR（2026-12-19；Owner 本次升級任務授權範圍）
+
+> 本區記錄為 v0.2.0 候選升級（AMBP `2026.12.19-r2`）新增。**皆非外部權面簽章**；僅在 2026-12-19 Owner 升級任務授權（「對 AES v0.1.0 進行完整升級、驗證、測試」＋指定 CKRS 0.6.1 / PA-ASES Blueprint Compiler / FDE Stack＋可推送 `shw097-team/AES`）範圍內記錄 disposition。外部 PA-ASES/CKRS Owner、license、真 CEE 預算與 formal release 均維持各自 HOLD/PROPOSED。
+
+### CR-AES-006 — Activation 強制閘門與每次啟用範圍（authorized by user task 2026-12-19）
+
+- **Disposition**：`ACCEPTED_BY_OWNER_TASK_2026-12-19`（僅 AES repo 內 CLI/狀態機；不含新增 plugin/hook 或 native 直接繞過防護）。
+- **內容**：M1–M4 啟用需 GoalCard（M2–M4）、ACTIVE ExecPlan、LaneMatrix（M1 單 lane；M2–M4 2–4 read-only 互斥 lanes＋distinct worktree/base_commit）與 HostCapabilityReceipt（M2–M4）；`activation validate --state` 登記單一 active activation（mission PK、衝突拒、replay 冪等）；`round begin`/`effect begin` 未登記拒。M0 native direct 仍為 atomic 例外（profile 保留）。
+- **依據**：Owner 升級任務（2026-12-19）；v0.1.0 鑑定 B10/D-10/G1/G5；AC-AES-19、AC-AES-22。
+
+### CR-AES-007 — 真實 CEE 效果研究（PROPOSED；未授權預算/資料/評審）
+
+- **Disposition**：`PROPOSED`（維持）。本次升級僅硬化 CEE harness 完整性，不執行真 study；`1+1>2`、品質/成本優勢維持 `NOT_PROVEN`。
+- **下一步**：Owner 需另行核准資料集、模型/effort、blind judge、預算與 trial 上限。
+
+### CR-AES-008 — Host adapter／plugin／hook 入口邊界（PARTIAL；僅 CLI/狀態機）
+
+- **Disposition**：`PARTIAL_ACCEPTED_CLI_ONLY`（本次授權不含新增 plugin/hook/常駐 scheduler）。
+- **內容**：本次新增 `aes activation validate`、`aes lanes validate` 與 RoundGuard 強制消費；未新增第 4 plugin、未加 native hook。若需攔截所有 native 直接操作，需 Owner 另案核准 host adapter 邊界；真 host authenticity／fresh telemetry 仍待外部。
+
+### CR-AES-009 — 版本、License 與結案命名（PARTIAL；版本 0.2.0 候選已授權；license/結案仍 PENDING）
+
+- **Disposition**：`PARTIAL_ACCEPTED_VERSION_0_2_0_CANDIDATE`。本次升級授權版本 `0.2.0` 候選、AMBP `2026.12.19-r2`；AES LICENSE 仍 `PENDING`（見 `LICENSE-PENDING.md`），正式 release/closure 命名與 Owner 書面驗收仍待後續。`FIRST_USABLE_CANDIDATE` 升級候選，不宣 `PRODUCT_QUALIFIED`/`DELIVERED`/`CLOSED`。
+
+### CR-AES-010 — 外部 CR 清單與唯讀邊界（維持 PROPOSED/HOLD）
+
+- **Disposition**：`PROPOSED`；CR-AES-002（CKRS CI drift/JIT lifecycle）、CR-AES-003（PA-ASES AMBP 整合）、CR-AES-004（CEE 預登記）、CR-AES-005（CI candidate workflow）維持原狀態；本次未修改 `PA-ASES_Workspace`、`CKRS_Workspace` 或其 AMBP/Grant/tag/release/license；remote required check 不設立。

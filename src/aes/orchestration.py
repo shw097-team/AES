@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import posixpath
 import re
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import PROFILE_NAME
+from . import AMBP_REVISION, PROFILE_NAME, __version__
 
 
 class AESError(Exception):
@@ -22,7 +23,10 @@ REQUIRED_HOST_GROUPS = ("goal", "spawn", "send", "wait", "close")
 ALLOWED_GOAL_SOURCES = ("HOST_NATIVE_GOAL", "PORTABLE_GOAL")
 ALLOWED_PLAN_STATUSES = ("DRAFT", "ACTIVE", "SUPERSEDED")
 ALLOWED_LANE_ROLES = ("researcher", "implementer", "reviewer", "verifier_readonly")
+ALLOWED_MODES = ("M0", "M1", "M2", "M3", "M4")
 SHA64 = re.compile(r"^[0-9a-f]{64}$")
+_HEX_COMMIT = re.compile(r"^[0-9a-fA-F]{7,64}$")
+_DRIVE_RE = re.compile(r"^[a-zA-Z]:")
 
 
 def utcnow() -> str:
@@ -44,6 +48,11 @@ def _req_str(obj: dict, key: str, code: str, where: str = "object") -> str:
     return value.strip()
 
 
+def _truthy_list(value) -> bool:
+    return (isinstance(value, list) and bool(value)
+            and all(isinstance(v, str) and v.strip() for v in value))
+
+
 def _tool_names(value) -> list[str]:
     if isinstance(value, dict):
         value = value.get("tools", value.get("tool_names", value.get("available")))
@@ -58,17 +67,25 @@ def _tool_names(value) -> list[str]:
     return sorted(set(names))
 
 
+def _tool_tokens(name: str) -> set[str]:
+    return {t for t in re.split(r"[^a-z0-9]+", name.casefold()) if t}
+
+
 def probe_host(tools) -> dict:
-    """Observe the caller-supplied tool surface; not a cryptographic host attestation."""
+    """Observe the caller-supplied tool surface; not a cryptographic host attestation.
+
+    Tool groups are matched on whole identifier tokens (split on '_', '__', '.', '-')
+    so that names such as 'goalkeeper_tool' do not masquerade as a goal tool.
+    """
     names = _tool_names(tools)
-    low = [n.casefold() for n in names]
+    token_sets = [_tool_tokens(n) for n in names]
     flags = {
-        "goal": any("goal" in n for n in low),
-        "plan": any("plan" in n for n in low),
-        "spawn": any("spawn" in n and "agent" in n for n in low),
-        "send": any("send" in n and ("agent" in n or "multi_agent" in n) for n in low),
-        "wait": any("wait" in n and ("agent" in n or "multi_agent" in n) for n in low),
-        "close": any("close" in n and ("agent" in n or "multi_agent" in n) for n in low),
+        "goal": any(({"goal", "goals"} & t) for t in token_sets),
+        "plan": any(({"plan", "plans"} & t) for t in token_sets),
+        "spawn": any("spawn" in t and "agent" in t for t in token_sets),
+        "send": any("send" in t and ("agent" in t or "multi" in t) for t in token_sets),
+        "wait": any("wait" in t and ("agent" in t or "multi" in t) for t in token_sets),
+        "close": any("close" in t and ("agent" in t or "multi" in t) for t in token_sets),
     }
     missing = [g for g in REQUIRED_HOST_GROUPS if not flags[g]]
     ok = not missing
@@ -100,7 +117,12 @@ def probe_host(tools) -> dict:
     }
 
 
+def _bad_profile(message: str):
+    raise AESError("PROFILE_INVALID", message)
+
+
 def load_profile(root: str | Path) -> dict:
+    """Load and fully validate the aes-joint profile contract."""
     path = Path(root) / "core" / "profiles" / "aes-joint.json"
     if not path.is_file():
         raise AESError("PROFILE_MISSING", f"缺少 profile：{path}")
@@ -108,19 +130,119 @@ def load_profile(root: str | Path) -> dict:
         profile = json.loads(path.read_text(encoding="utf-8"))
     except Exception as exc:  # noqa: BLE001
         raise AESError("PROFILE_INVALID", f"profile JSON 無效：{exc}") from exc
-    if profile.get("kind") != "AES_JOINT_PROFILE" or profile.get("profile") != PROFILE_NAME:
-        raise AESError("PROFILE_INVALID", "profile kind/name 不符")
-    if profile.get("max_delivery_rounds") != 3 or profile.get("reset_rounds_on_resume") is not False:
-        raise AESError("PROFILE_INVALID", "三輪上限或 resume 不重置契約不符")
-    lanes = profile.get("lanes") or {}
-    if lane_cfg_int(lanes, "shared_max_active_children") != 3:
-        raise AESError("PROFILE_INVALID", "shared_max_active_children 必須為 3")
-    if lane_cfg_int(lanes, "ckrs_full_min_readonly_lanes") != 2 or lane_cfg_int(lanes, "ckrs_full_max_readonly_lanes") != 4:
-        raise AESError("PROFILE_INVALID", "CKRS lanes 必須為 2..4")
-    modes = profile.get("modes") or {}
-    for mode in ("M0", "M1", "M2", "M3", "M4"):
-        if mode not in modes:
-            raise AESError("PROFILE_INVALID", f"缺少 mode {mode}")
+    if not isinstance(profile, dict):
+        _bad_profile("profile 必須是 JSON object")
+    required = (
+        "schema_version", "kind", "profile", "status", "product_version",
+        "ambp_revision", "runtime", "canonical_task_source", "canonical_writer",
+        "plugin_bindings", "max_delivery_rounds", "early_stop_on_acceptance",
+        "reset_rounds_on_resume", "max_same_root_cause_strategies", "lanes",
+        "activation", "budget", "release_separate", "allow_unapproved_effects",
+        "unknown_effect_policy", "modes", "claim_status",
+    )
+    for key in required:
+        if key not in profile:
+            _bad_profile(f"缺少必要欄位 {key}")
+    if profile["schema_version"] != 1 or isinstance(profile["schema_version"], bool):
+        _bad_profile("schema_version 必須是 1")
+    if profile["kind"] != "AES_JOINT_PROFILE" or profile["profile"] != PROFILE_NAME:
+        _bad_profile("profile kind/name 不符")
+    if profile["status"] != "ACTIVE":
+        _bad_profile("profile.status 必須是 ACTIVE")
+    for key in ("product_version", "ambp_revision", "runtime", "canonical_task_source"):
+        if not isinstance(profile[key], str) or not profile[key].strip():
+            _bad_profile(f"{key} 必須是非空字串")
+    if profile["product_version"] != __version__:
+        _bad_profile(f"product_version 必須等於套件版本 {__version__}")
+    if profile["ambp_revision"] != AMBP_REVISION:
+        _bad_profile(f"ambp_revision 必須等於 {AMBP_REVISION}")
+    if profile["canonical_writer"] != "main":
+        _bad_profile("canonical_writer 必須是 main")
+    bindings = profile["plugin_bindings"]
+    expected_bindings = {"pa-ases-blueprint-compiler": "0.3.4",
+                         "pa-ases-fde-stack": "0.1.0", "ckrs": "0.6.1"}
+    if bindings != expected_bindings:
+        _bad_profile("plugin_bindings 必須等於預期版本 " + json.dumps(expected_bindings, ensure_ascii=False))
+    if profile["max_delivery_rounds"] != 3 or isinstance(profile["max_delivery_rounds"], bool):
+        _bad_profile("max_delivery_rounds 必須為 3")
+    if profile["early_stop_on_acceptance"] is not True:
+        _bad_profile("early_stop_on_acceptance 必須為 true")
+    if profile["reset_rounds_on_resume"] is not False:
+        _bad_profile("reset_rounds_on_resume 必須為 false")
+    if profile["max_same_root_cause_strategies"] != 2 or isinstance(profile["max_same_root_cause_strategies"], bool):
+        _bad_profile("max_same_root_cause_strategies 必須為 2")
+    lanes = profile["lanes"]
+    if not isinstance(lanes, dict):
+        _bad_profile("lanes 必須是物件")
+    for key, want in (("shared_max_active_children", 3), ("ckrs_full_min_readonly_lanes", 2),
+                      ("ckrs_full_max_readonly_lanes", 4)):
+        if lane_cfg_int(lanes, key) != want:
+            _bad_profile(f"lanes.{key} 必須為 {want}")
+    for key in ("require_disjoint_write_scope", "require_worktree_isolation_for_multi_lane",
+                "python_threads_never_count_as_lanes"):
+        if lanes.get(key) is not True:
+            _bad_profile(f"lanes.{key} 必須為 true")
+    roles = lanes.get("allowed_roles")
+    if (not isinstance(roles, list) or not roles
+            or any(r not in ALLOWED_LANE_ROLES for r in roles) or len(set(roles)) != len(roles)):
+        _bad_profile("lanes.allowed_roles 不合法")
+    activation = profile["activation"]
+    if not isinstance(activation, dict):
+        _bad_profile("activation 必須是物件")
+    expected_mode_lists = {
+        "require_goal_card_for_modes": ["M2", "M3", "M4"],
+        "require_execplan_for_modes": ["M1", "M2", "M3", "M4"],
+        "require_host_receipt_for_modes": ["M2", "M3", "M4"],
+        "require_lane_matrix_for_modes": ["M1", "M2", "M3", "M4"],
+    }
+    for key, want in expected_mode_lists.items():
+        if activation.get(key) != want:
+            _bad_profile(f"activation.{key} 必須恰為 {want}")
+    if activation.get("require_ckrs_gate_when_ckrs_full") is not True:
+        _bad_profile("activation.require_ckrs_gate_when_ckrs_full 必須為 true")
+    if activation.get("allow_portable_execplan_fallback") is not True:
+        _bad_profile("activation.allow_portable_execplan_fallback 必須為 true")
+    for key in ("missing_subagent_or_isolation", "missing_native_plan"):
+        if not isinstance(activation.get(key), str) or not activation[key].strip():
+            _bad_profile(f"activation.{key} 必須是非空字串")
+    budget = profile["budget"]
+    if not isinstance(budget, dict):
+        _bad_profile("budget 必須是物件")
+    for key in ("tasks_max", "wall_seconds_max"):
+        val = budget.get(key)
+        if isinstance(val, bool) or not isinstance(val, (int, float)) or val <= 0:
+            _bad_profile(f"budget.{key} 必須是正數")
+    if budget.get("tokens") != "NOT_MEASURED_UNLESS_HOST_RECEIPT":
+        _bad_profile("budget.tokens 必須維持 NOT_MEASURED_UNLESS_HOST_RECEIPT")
+    if budget.get("missing_telemetry_value") is not None:
+        _bad_profile("budget.missing_telemetry_value 必須為 null")
+    if not isinstance(budget.get("ckrs_hard_caps_scope"), str) or not budget["ckrs_hard_caps_scope"].strip():
+        _bad_profile("budget.ckrs_hard_caps_scope 必須是非空字串")
+    if profile["release_separate"] is not True or profile["allow_unapproved_effects"] is not False:
+        _bad_profile("release_separate/allow_unapproved_effects 契約不符")
+    if profile["unknown_effect_policy"] != "BLOCK_RECONCILE":
+        _bad_profile("unknown_effect_policy 必須是 BLOCK_RECONCILE")
+    modes = profile["modes"]
+    if not isinstance(modes, dict) or set(modes.keys()) != set(ALLOWED_MODES):
+        _bad_profile("modes 必須恰為 M0–M4")
+    for mode, spec in modes.items():
+        if not isinstance(spec, dict):
+            _bad_profile(f"modes.{mode} 必須是物件")
+        if not isinstance(spec.get("description"), str) or not spec["description"].strip():
+            _bad_profile(f"modes.{mode}.description 必須非空")
+        for key in ("pa_ases_required", "ckrs_full_allowed"):
+            if not isinstance(spec.get(key), bool):
+                _bad_profile(f"modes.{mode}.{key} 必須是布林")
+    claim = profile["claim_status"]
+    if not isinstance(claim, dict):
+        _bad_profile("claim_status 必須是物件")
+    for key in ("quality_superiority", "synergy_1plus1_gt_2", "native_plan_e2e", "formal_release"):
+        if not isinstance(claim.get(key), str) or not claim[key].strip():
+            _bad_profile(f"claim_status.{key} 必須是非空字串")
+    if claim["synergy_1plus1_gt_2"] != "NOT_PROVEN" or claim["quality_superiority"] != "NOT_PROVEN":
+        _bad_profile("品質與 1+1>2 claim 必須維持 NOT_PROVEN")
+    if claim["formal_release"] != "NOT_AUTHORIZED":
+        _bad_profile("formal_release 必須維持 NOT_AUTHORIZED")
     return profile
 
 
@@ -137,14 +259,35 @@ def validate_goal_card(card: dict) -> dict:
     for key in ("goal_id", "mission_id", "objective", "acceptance_ref", "scope_ref"):
         _req_str(card, key, "GOAL_CARD_INVALID", "goal_card")
     for key in ("constraints", "verification", "stop_conditions"):
-        value = card.get(key)
-        if not isinstance(value, list) or not value or not all(isinstance(v, str) and v.strip() for v in value):
+        if not _truthy_list(card.get(key)):
             raise AESError("GOAL_CARD_INVALID", f"goal_card.{key} 必須是非空字串陣列")
     if card.get("source") not in ALLOWED_GOAL_SOURCES:
         raise AESError("GOAL_CARD_INVALID", "goal_card.source 必須是 HOST_NATIVE_GOAL 或 PORTABLE_GOAL")
     out = dict(card)
     out["canonical_digest"] = canonical_digest({k: v for k, v in card.items() if k != "canonical_digest"})
     return out
+
+
+def _normalize_scope(scope: str) -> str:
+    if not isinstance(scope, str):
+        raise AESError("PLAN_INVALID", "write_scope 必須是字串")
+    s = scope.strip().replace("\\", "/").casefold()
+    if not s:
+        raise AESError("SCOPE_INVALID", "write_scope 不可為空")
+    if "\x00" in s or _DRIVE_RE.match(s) or s.startswith("/") or ":" in s:
+        raise AESError("SCOPE_INVALID", f"write_scope 不得為絕對/磁碟/UNC 路徑：{scope!r}")
+    if s == "*":
+        return "*"
+    parts: list[str] = []
+    for part in s.split("/"):
+        if part in ("", "."):
+            continue
+        if part == "..":
+            raise AESError("SCOPE_INVALID", f"write_scope 不得含 ..：{scope!r}")
+        parts.append(part)
+    if not parts:
+        raise AESError("SCOPE_INVALID", f"write_scope 無效：{scope!r}")
+    return "/".join(parts)
 
 
 def _scopes(task: dict) -> list[str]:
@@ -161,14 +304,7 @@ def _scopes(task: dict) -> list[str]:
             parts.extend(x.strip() for x in p.split(","))
     else:
         raise AESError("PLAN_INVALID", "write_scope 必須是字串或字串陣列")
-    return [p.replace("\\", "/").strip().lower() for p in parts if p.strip()]
-
-
-def _normalize_scope(scope: str) -> str:
-    s = scope.strip().lower().replace("\\", "/")
-    while s.startswith("./"):
-        s = s[2:]
-    return s.rstrip("/") if s not in ("*", "/") else s
+    return [_normalize_scope(p) for p in parts if p.strip()]
 
 
 def _scope_overlap(a: str, b: str) -> bool:
@@ -189,6 +325,9 @@ def validate_plan(plan: dict, goal_card: dict | None = None, profile: dict | Non
         raise AESError("PLAN_INVALID", "plan_version 必須是 >=1 整數")
     if plan.get("status") not in ALLOWED_PLAN_STATUSES:
         raise AESError("PLAN_INVALID", "status 必須是 DRAFT/ACTIVE/SUPERSEDED")
+    if "base_digest" in plan and plan["base_digest"] is not None:
+        if not isinstance(plan["base_digest"], str) or not SHA64.match(plan["base_digest"]):
+            raise AESError("PLAN_INVALID", "base_digest 必須是 64 hex")
     if goal_card is not None:
         gc = validate_goal_card(goal_card)
         if gc["goal_id"] != plan["goal_id"]:
@@ -238,7 +377,6 @@ def validate_plan(plan: dict, goal_card: dict | None = None, profile: dict | Non
                 raise AESError("PLAN_UNKNOWN_DEP", f"{tid} 依賴未知 task {dep}")
             if dep == tid:
                 raise AESError("PLAN_CYCLE", f"{tid} 自我依賴")
-    # cycle check / topological order (deterministic Kahn by input order)
     indeg = {t: len([d for d in deps[t] if d != t]) for t in order}
     children: dict[str, list[str]] = {t: [] for t in order}
     for t in order:
@@ -256,15 +394,11 @@ def validate_plan(plan: dict, goal_card: dict | None = None, profile: dict | Non
                 ready.sort(key=lambda t: index[t])
     if len(topo) != len(order):
         raise AESError("PLAN_CYCLE", "ExecPlan DAG 有環")
-    # reachability for allowed sequential overlap on the same scope
     reach: dict[str, set[str]] = {t: set() for t in order}
     for t in reversed(topo):
         for ch in children[t]:
             reach[t].add(ch)
             reach[t] |= reach[ch]
-
-    def lane_kind(lane: str) -> str:
-        return "main" if lane.casefold() == "main" else "lane"
 
     ids = order
     for i in range(len(ids)):
@@ -278,7 +412,7 @@ def validate_plan(plan: dict, goal_card: dict | None = None, profile: dict | Non
             if lanes[a] == lanes[b]:
                 continue
             if b in reach[a] or a in reach[b]:
-                continue  # sequential dependency, shared contract serialised
+                continue
             raise AESError(
                 "WRITE_SCOPE_OVERLAP",
                 f"{a}({lanes[a]}) 與 {b}({lanes[b]}) 的 write_scope 重疊且無依賴順序",
@@ -314,7 +448,9 @@ def validate_lanes(lanes, profile: dict | None = None, ckrs_full: bool = False) 
     if len(lanes) > max_lanes:
         raise AESError("LANE_COUNT", f"lanes 超過上限 {max_lanes}")
     seen_ids: set[str] = set()
+    seen_worktrees: set[str] = set()
     scopes: list[tuple[str, list[str]]] = []
+    worktree_required = (len(lanes) > 1 and lcfg.get("require_worktree_isolation_for_multi_lane") is True)
     for lane in lanes:
         if not isinstance(lane, dict):
             raise AESError("LANES_INVALID", "lane 必須是物件")
@@ -328,6 +464,22 @@ def validate_lanes(lanes, profile: dict | None = None, ckrs_full: bool = False) 
             raise AESError("LANES_READ_ONLY", f"{lid} 在 CKRS full 必須 read_only=true")
         if lane.get("canonical_writer") is True:
             raise AESError("LANES_CANONICAL_WRITER", f"{lid} 不得是 canonical writer")
+        if worktree_required:
+            wt = lane.get("worktree")
+            bc = lane.get("base_commit")
+            if not isinstance(wt, str) or not wt.strip():
+                raise AESError("LANE_WORKTREE_REQUIRED", f"{lid} 多 lane 必須聲明 worktree")
+            if not isinstance(bc, str) or not _HEX_COMMIT.match(bc.strip()):
+                raise AESError("LANE_WORKTREE_REQUIRED", f"{lid} 必須聲明 base_commit（7–64 hex）")
+            wt_norm = wt.strip().replace("\\", "/")
+            while wt_norm.startswith("./"):
+                wt_norm = wt_norm[2:]
+            wt_norm = posixpath.normpath(wt_norm).casefold()
+            if wt_norm in ("", "."):
+                raise AESError("LANE_WORKTREE_REQUIRED", f"{lid} worktree 路徑無效")
+            if wt_norm in seen_worktrees:
+                raise AESError("LANE_WORKTREE_DUPLICATE", f"worktree 重複：{wt}")
+            seen_worktrees.add(wt_norm)
         sc = _scopes({"write_scope": lane.get("write_scope")})
         if not sc:
             raise AESError("LANES_SCOPE", f"{lid} 缺少 write_scope")
@@ -346,15 +498,77 @@ def validate_lanes(lanes, profile: dict | None = None, ckrs_full: bool = False) 
         "waves": [len(w) for w in waves],
         "lane_ids": [lane["lane_id"] for lane in lanes],
         "ckrs_full": ckrs_full,
+        "worktree_isolation_verified": worktree_required,
+        "worktree_isolation_basis": "DECLARED_PLANNED_PATHS_ONLY_NOT_FILESYSTEM_ATTESTED",
     }
+
+
+def _validate_host_receipt(hr: dict) -> dict:
+    if not isinstance(hr, dict):
+        raise AESError("HOST_RECEIPT_INVALID", "HostCapabilityReceipt 必須是物件")
+    if hr.get("kind") != "AES_HOST_CAPABILITY_RECEIPT":
+        raise AESError("HOST_RECEIPT_INVALID", "kind 必須是 AES_HOST_CAPABILITY_RECEIPT")
+    missing = hr.get("missing")
+    if hr.get("status") != "AVAILABLE" or (isinstance(missing, list) and missing):
+        raise AESError("BLOCKED_HOST_CAPABILITY", "host 必要能力缺失（status 非 AVAILABLE 或有 missing）")
+    if hr.get("ok") is not True:
+        raise AESError("HOST_RECEIPT_INVALID", "host receipt ok 必須為 true")
+    if not isinstance(missing, list) or missing:
+        raise AESError("HOST_RECEIPT_INVALID", "host receipt missing 必須為空陣列")
+    for key in ("goal_available", "spawn_available", "send_available", "wait_available", "close_available"):
+        if hr.get(key) is not True:
+            raise AESError("HOST_RECEIPT_INVALID", f"host receipt 的 {key} 必須為 true")
+    if not isinstance(hr.get("plan_available"), bool):
+        raise AESError("HOST_RECEIPT_INVALID", "plan_available 必須是布林")
+    if hr["plan_available"]:
+        if hr.get("plan_mode") != "native_plan":
+            raise AESError("HOST_RECEIPT_INVALID", "plan_available=true 時 plan_mode 必須是 native_plan")
+    else:
+        if hr.get("plan_mode") != "portable_execplan_fallback":
+            raise AESError("HOST_RECEIPT_INVALID", "plan_available=false 時 plan_mode 必須是 portable_execplan_fallback")
+    if hr.get("host_authenticity_verified") is not False:
+        raise AESError("HOST_RECEIPT_INVALID", "host_authenticity_verified 必須固定 false")
+    return hr
+
+
+def _validate_ckrs_binding(ckrs_binding: dict, goal_card: dict | None, plan: dict | None, mission: str) -> dict:
+    cb = ckrs_binding
+    if not isinstance(cb, dict):
+        raise AESError("CKRS_BINDING_INVALID", "ckrs_binding 必須是物件")
+    if (cb.get("kind") != "AES_CKRS_BINDING_RECEIPT" or cb.get("ok") is not True
+            or cb.get("host_authenticity_verified") is not False
+            or cb.get("acceptance_scope") != "LOCAL_TEST_ENV_ONLY_STRUCTURAL"):
+        raise AESError("CKRS_BINDING_INVALID", "ckrs_binding 必要欄位不合法")
+    if not isinstance(cb.get("mission_id"), str) or not cb["mission_id"].strip():
+        raise AESError("CKRS_BINDING_INVALID", "ckrs_binding.mission_id 必須非空")
+    if mission and cb["mission_id"] != mission:
+        raise AESError("CKRS_BINDING_INVALID", "ckrs_binding.mission_id 與 activation mission 不符")
+    parent = cb.get("parent")
+    if not isinstance(parent, dict):
+        raise AESError("CKRS_BINDING_INVALID", "ckrs_binding.parent 必須是物件")
+    for key in ("goal_digest", "plan_digest"):
+        if not isinstance(parent.get(key), str) or not SHA64.match(parent[key]):
+            raise AESError("CKRS_BINDING_INVALID", f"ckrs_binding.parent.{key} 必須是 64 hex")
+    if goal_card is not None and parent["goal_digest"] != goal_card["canonical_digest"]:
+        raise AESError("CKRS_BINDING_INVALID", "ckrs_binding.parent.goal_digest 與 GoalCard canonical_digest 不符")
+    if plan is not None and parent["plan_digest"] != canonical_digest(plan):
+        raise AESError("CKRS_BINDING_INVALID", "ckrs_binding.parent.plan_digest 與 ExecPlan canonical digest 不符")
+    checks = cb.get("checks")
+    if not isinstance(checks, dict) or checks.get("run_binding_verified") is not True:
+        raise AESError("CKRS_BINDING_INVALID", "ckrs_binding.checks.run_binding_verified 必須為 true")
+    if not isinstance(cb.get("child_ckrs_run"), dict):
+        raise AESError("CKRS_BINDING_INVALID", "ckrs_binding.child_ckrs_run 必須是物件")
+    return cb
 
 
 def validate_activation(profile: dict, mode: str, *, goal_card: dict | None = None,
                         plan: dict | None = None, host_receipt: dict | None = None,
-                        ckrs_binding: dict | None = None, mission_id: str | None = None) -> dict:
-    """Mode activation gate: require GoalCard/ExecPlan/host receipt per profile.
+                        ckrs_binding: dict | None = None, mission_id: str | None = None,
+                        lanes=None) -> dict:
+    """Mode activation gate: require GoalCard/ExecPlan/LaneMatrix/host receipt per profile.
 
-    Returns an AES_ACTIVATION_RECEIPT. Never claims host authenticity.
+    Returns an AES_ACTIVATION_RECEIPT. Never claims host authenticity. Pure
+    function; single-active Goal/Plan CAS is enforced by RoundGuard.register_activation.
     """
     modes = profile.get("modes") or {}
     if mode not in modes:
@@ -363,6 +577,7 @@ def validate_activation(profile: dict, mode: str, *, goal_card: dict | None = No
     req_goal = mode in (act.get("require_goal_card_for_modes") or [])
     req_plan = mode in (act.get("require_execplan_for_modes") or [])
     req_host = mode in (act.get("require_host_receipt_for_modes") or [])
+    req_lanes = mode in (act.get("require_lane_matrix_for_modes") or [])
     gc = None
     if req_goal:
         if goal_card is None:
@@ -372,43 +587,64 @@ def validate_activation(profile: dict, mode: str, *, goal_card: dict | None = No
     if req_plan:
         if plan is None:
             raise AESError("ACTIVATION_REQUIRED", f"{mode} 需要 ExecPlan")
-        pl = validate_plan(plan, goal_card=gc, profile=profile, strict=True)
-    if gc is not None and plan is not None and plan.get("goal_id") != gc["goal_id"]:
+        if not isinstance(plan, dict) or plan.get("status") != "ACTIVE":
+            raise AESError("PLAN_NOT_ACTIVE", f"{mode} 需要 status=ACTIVE 的 ExecPlan")
+        validate_plan(plan, goal_card=gc, profile=profile, strict=True)
+        pl = plan
+    if gc is not None and pl is not None and pl.get("goal_id") != gc["goal_id"]:
         raise AESError("GOAL_PLAN_MISMATCH", "plan.goal_id 與 GoalCard 不符")
+    mission = mission_id or (gc or {}).get("mission_id") or (pl or {}).get("mission_id") or "UNSPECIFIED"
+    if not isinstance(mission, str) or not mission.strip():
+        raise AESError("ACTIVATION_REQUIRED", "mission_id 必須是非空字串")
+    mission = mission.strip()
+    if mission_id and gc and gc.get("mission_id") != mission:
+        raise AESError("MISSION_MISMATCH", "mission_id 與 GoalCard.mission_id 不符")
     hr = None
     if req_host:
         if host_receipt is None:
             raise AESError("ACTIVATION_REQUIRED", f"{mode} 需要 HostCapabilityReceipt")
-        if host_receipt.get("kind") != "AES_HOST_CAPABILITY_RECEIPT":
-            raise AESError("HOST_RECEIPT_INVALID", "kind 必須是 AES_HOST_CAPABILITY_RECEIPT")
-        if host_receipt.get("status") != "AVAILABLE":
-            raise AESError("BLOCKED_HOST_CAPABILITY", "host 必要能力缺失")
-        hr = host_receipt
-    if ckrs_binding is not None and ckrs_binding.get("kind") != "AES_CKRS_BINDING_RECEIPT":
-        raise AESError("CKRS_BINDING_INVALID", "ckrs_binding kind 不符")
+        hr = _validate_host_receipt(host_receipt)
+    lane_list = None
+    if req_lanes:
+        if lanes is None:
+            raise AESError("ACTIVATION_REQUIRED", f"{mode} 需要 LaneMatrix（GOAL、PLAN、多子代理並行協作）")
+        raw_lanes = lanes.get("lanes") if isinstance(lanes, dict) else lanes
+        if mode == "M1":
+            if not isinstance(raw_lanes, list) or len(raw_lanes) != 1:
+                raise AESError("LANE_COUNT", "M1 必須恰為單一 lane")
+            validate_lanes(raw_lanes, profile, ckrs_full=False)
+        else:
+            validate_lanes(raw_lanes, profile, ckrs_full=True)
+        lane_list = lanes
+    cb = None
+    if ckrs_binding is not None:
+        cb = _validate_ckrs_binding(ckrs_binding, gc, pl, mission)
     if mode == "M3" and hr is not None and hr.get("plan_available") is False:
         strict_native_claim = "BLOCKED_LIMITED_PORTABLE_FALLBACK"
     else:
         strict_native_claim = "NOT_REQUESTED" if hr is None else (
             "ELIGIBLE" if hr.get("plan_available") else "BLOCKED_LIMITED_PORTABLE_FALLBACK")
-    mission = mission_id or (gc or {}).get("mission_id") or (plan or {}).get("mission_id") or "UNSPECIFIED"
     receipt = {
         "schema_version": 1,
         "kind": "AES_ACTIVATION_RECEIPT",
+        "ok": True,
+        "status": "LOCAL_TEST_ENV_ONLY",
         "activation_id": "act-" + canonical_digest({
             "mission": mission, "mode": mode,
-            "goal": canonical_digest(gc) if gc else None,
-            "plan": canonical_digest(plan) if plan else None,
+            "goal": gc["canonical_digest"] if gc else None,
+            "plan": canonical_digest(pl) if pl else None,
             "host": canonical_digest(hr) if hr else None,
-            "ckrs": canonical_digest(ckrs_binding) if ckrs_binding else None,
+            "lanes": canonical_digest(lane_list) if lane_list is not None else None,
+            "ckrs": canonical_digest(cb) if cb else None,
         })[:16],
         "mission_id": mission,
         "mode": mode,
         "profile": profile.get("profile"),
-        "goal_digest": canonical_digest(gc) if gc else None,
-        "plan_digest": canonical_digest(plan) if plan else None,
+        "goal_digest": gc["canonical_digest"] if gc else None,
+        "plan_digest": canonical_digest(pl) if pl else None,
+        "lane_matrix_digest": canonical_digest(lane_list) if lane_list is not None else None,
         "host_capability_digest": canonical_digest(hr) if hr else None,
-        "ckrs_binding_digest": canonical_digest(ckrs_binding) if ckrs_binding else None,
+        "ckrs_binding_digest": canonical_digest(cb) if cb else None,
         "host_authenticity_verified": False,
         "strict_native_claim": strict_native_claim,
         "created_at": utcnow(),

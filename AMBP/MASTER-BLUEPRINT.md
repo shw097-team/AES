@@ -1,8 +1,9 @@
-# AES — Agent-Ready Master Blueprint（2026.12.19-r1, v0.1.0）
+# AES — Agent-Ready Master Blueprint（2026.12.19-r2, v0.2.0）
 
 **產品：** AES — Agentic Engineering Stack（PA-ASES × CKRS 的組合與路由契約）
-**狀態：** `FIRST_USABLE_CANDIDATE`；`1+1>2`＝`NOT_PROVEN`；正式 release＝`NOT_AUTHORIZED`
+**狀態：** `FIRST_USABLE_CANDIDATE`（v0.2.0 升級候選）；`1+1>2`＝`NOT_PROVEN`；正式 release＝`NOT_AUTHORIZED`
 **權威：** Owner 2026-12-19 授權（`OWNER-AUTHORIZATION-2026-12-19.md`）> 本藍圖 / `core/profiles/aes-joint.json` > 其他文件
+**版本註記：** 本文 §1–§8 為 v0.1.0（r1）歷史內容；現行 v0.2.0（r2）變更、activation 強制閘門與誠實邊界以 §9 為準。
 **主角度：** 前輪《AES_PA-ASES × CKRS 全域整合升級藍圖》＋《AES × PA-ASES × CKRS 全域整合升級：鑑定、交叉比對與可執行方案》之修正後整合
 
 ---
@@ -93,7 +94,7 @@ Owner (single) ──> Native Codex: Goal / ExecPlan(portable if no native plan)
 4. 續作前先決定：是否取得 native Plan（或維持 portable fallback）、是否核准 CEE 真 study、是否要修改 CKRS CI／PA-ASES（各需各自 CR；AES repo 不代做）。
 5. 任何新變更：加 schema/negative tests → 更新 `AMBP/sources.json` 並重建 bundle → 跑全套＋E2E → 更新 loop/evidence → 重建 `DELIVERY-MANIFEST.json` → 才 PR。
 
-> **交付裁決：** AES v0.1.0 為 `FIRST_USABLE_CANDIDATE`；本地證據 `TEST_ENV_ONLY`。`1+1>2`、品質/成本勝過原生、formal release 皆 **NOT_PROVEN / NOT_AUTHORIZED**；PA-ASES `PRODUCT_HOLD`、J5 pending；CKRS v0.6.1 既有狀態不變。
+> **交付裁決：** AES v0.2.0 升級候選為 `FIRST_USABLE_CANDIDATE`（v0.1.0→v0.2.0）；本地證據 `TEST_ENV_ONLY`。`1+1>2`、品質/成本勝過原生、formal release 皆 **NOT_PROVEN / NOT_AUTHORIZED**；PA-ASES `PRODUCT_HOLD`、J5 pending；CKRS v0.6.1 既有狀態不變。
 
 ## 8. Reuse-first 與最小自建（Owner 2026-12-19 追加）
 
@@ -101,3 +102,19 @@ Owner (single) ──> Native Codex: Goal / ExecPlan(portable if no native plan)
 - **重用**：PA-ASES Blueprint Compiler 0.3.4（AMBP bundle 產生）、PA-ASES FDE 三 Skills/policies（方法契約）、CKRS 0.6.1 三入口＋Native Orchestration Gate＋search/evidence/closeout、Codex 原生 Goal/multi-agent/worktree、SQLite/argparse/json/hashlib（stdlib）、pytest、Git/GitHub 與 pinned actions、前輪研究/證據。
 - **最小自建**：`round_guard.py`（單一 SQLite round/strategy/effect 狀態）、`orchestration.py`（薄 Goal/Plan/Lane/probe/activation validator）、`ckrs_bridge.py`/`paases_bridge.py`（唯讀 receipt 邊界，保持零 runtime 依賴）、`cee.py`（CEE small module）、`evidence.py`/`cli.py`（manifest/CLI 封裝）、profile/schema/policies、tests/scripts。
 - **避免**：第二 compiler／研究引擎／scheduler／state DB／Goal tracker／agent runtime、第四 plugin、常駐 daemon、第三方 runtime 依賴；任何新自建須先證明既有工具無法以薄 adapter 滿足。完整表見 [`../docs/REUSE-DECISIONS.md`](../docs/REUSE-DECISIONS.md)。
+
+## 9. v0.2.0 升級變更（AMBP 2026.12.19-r2；2026-12-19）
+
+| 契約 | v0.2.0 變更 | 檔案/命令 | 對應 |
+|---|---|---|---|
+| Activation 強制閘門 | `activation validate` 驗 GoalCard/ACTIVE ExecPlan/LaneMatrix/full HostCapabilityReceipt/CKRS binding；`--state` 登記進 SQLite activations；`round begin`/`effect begin` 未登記即 `ACTIVATION_REQUIRED` | `src/aes/orchestration.py`、`src/aes/round_guard.py`、`src/aes/cli.py`；`aes activation validate` | REQ-AES-013、AC-19 |
+| 單一 active Goal/Plan | `activations` 表以 `mission_id` 為主鍵；同 receipt 冪等（reused）；不同 receipt/activation_id → `ACTIVATION_CONFLICT`；`RoundGuard.begin(..., activation_receipt=)` 可原子登記 | `round_guard.py` schema + `register_activation`/`_register_activation_tx` | REQ-AES-013、AC-19 |
+| LaneMatrix | M1 單 lane；M2–M4 必填 2–4 read-only lanes；multi-lane 必須 distinct worktree（路徑）與合法 base_commit（7–64 hex）；`lanes validate` CLI | `orchestration.validate_lanes`、`aes lanes validate` | REQ-AES-013/016、AC-22 |
+| Effect mission scope | 所有 effect API/CLI 必填 `mission_id`（空/缺 → `INVALID_SCOPE`/`BAD_ARGUMENTS`）；跨 mission 拒 | `round_guard.py`、`cli.py` | REQ-AES-014、AC-20 |
+| CEE 完整性 | 載入重算 prereg digest、trial digest 檢查；holdout 未 seal 前 record 拒；evaluate 要求 opened 且 open/evaluate 重雜湊；單 writer lock；confidence==1-alpha；pair strip；非負 cost/tokens/wall；synthetic claim_scope=NOT_PROVEN | `src/aes/cee.py` | REQ-AES-015、AC-21 |
+| Profile/scope/probe | full profile 欄位與 activation 精確清單；scope 正規化拒絕絕對/drive/UNC/`..`；probe token 邊界 | `orchestration.py`、`core/profiles/aes-joint.json`、`core/contracts/aes-orchestration.schema.json` | REQ-AES-016、AC-22 |
+| Manifest | 相對路徑 exclude、out 自身排除、manifest 記錄 `excluded`；verify 驗 duplicate/file_count/total_bytes/sha256；symlink/reparse 不跟隨 | `src/aes/evidence.py` | REQ-AES-016、AC-23 |
+| Bundle/CKRS bridge | bundle 必要 5 成員、unique、role、安全路徑、bundle_digest/content_digest；bridge 拒非物件 JSON、drive、traversal、symlink 越界 | `src/aes/paases_bridge.py`、`src/aes/ckrs_bridge.py` | REQ-AES-016、AC-24 |
+| CLI/版本 | argparse errors 一律 JSON exit 2；版本 `0.2.0`、`ambp_revision 2026.12.19-r2`、profile `product_version 0.2.0` | `cli.py`、`__init__.py`、`pyproject.toml` | AC-01、AC-24 |
+
+**證據與邊界（v0.2.0）**：本升級以 CKRS 0.6.1 Native Orchestration Gate 進行授權研究（結構性 `STRUCTURAL_ONLY_LOCAL_TEST`、`host_authenticity_verified=false`），以 PA-ASES Blueprint Compiler runtime 唯讀重編 `AMBP/bundle`（6 成員）並由 `paases_bridge` 驗證；本地 pytest、E2E、manifest、secret scan、fresh review 與 push readback 為 `TEST_ENV_ONLY` 證據。`1+1>2`、品質/成本優勢、native Plan E2E、真 host attestation、remote required CI、正式 release/license、PA-ASES J5/PRODUCT_HOLD 全部維持 `NOT_PROVEN`/`LIMITED`/`HOLD`；CR-AES-006..010 只於本次 Owner 任務授權範圍內記錄，其餘維持 `PROPOSED`。

@@ -24,6 +24,7 @@ the analysis and reported with an ``incomplete_pairs`` warning.
 from __future__ import annotations
 
 import copy
+import contextlib
 import hashlib
 import json
 import math
@@ -31,6 +32,7 @@ import os
 import random
 import re
 import tempfile
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -169,6 +171,8 @@ def _validate_preregistration(record: Any) -> dict[str, Any]:
     confidence = _require_finite_number(record["confidence"], "confidence")
     if not (0.9 <= confidence < 1.0):
         raise CeeError("confidence must satisfy 0.9 <= confidence < 1")
+    if not math.isclose(confidence, 1.0 - alpha, rel_tol=0.0, abs_tol=1e-9):
+        raise CeeError("confidence must equal 1 - alpha")
 
     trial_cap = record["trial_cap"]
     if isinstance(trial_cap, bool) or not isinstance(trial_cap, int) or trial_cap <= 0:
@@ -191,6 +195,8 @@ def _validate_preregistration(record: Any) -> dict[str, Any]:
         )
         if cost_target < 0:
             raise CeeError("cost_ratio_target must be >= 0")
+    if "synthetic_demo" in record and not isinstance(record["synthetic_demo"], bool):
+        raise CeeError("synthetic_demo must be a bool")
 
     return copy.deepcopy(record)
 
@@ -228,6 +234,55 @@ class Study:
         self.study_dir = Path(study_dir)
         self.state_path = self.study_dir / "cee-study.json"
 
+    @contextlib.contextmanager
+    def _state_lock(self):
+        lock_path = self.study_dir / "cee-study.lock"
+        try:
+            self.study_dir.mkdir(parents=True, exist_ok=True)
+            fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError as exc:
+            raise CeeError("STUDY_BUSY: another writer holds the study lock") from exc
+        except OSError as exc:
+            raise CeeError(f"unable to create CEE state lock: {exc}") from exc
+        try:
+            os.write(fd, f"{os.getpid()} {time.time()}".encode("ascii"))
+            yield
+        finally:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+            try:
+                os.unlink(lock_path)
+            except OSError:
+                pass
+
+    def _holdout_checked(self, state: dict[str, Any], *, require_opened: bool = False) -> dict[str, Any]:
+        holdout = state.get("holdout")
+        if holdout is None:
+            raise CeeError("holdout must be sealed before trials or evaluation")
+        if not isinstance(holdout, dict):
+            raise CeeError("holdout state malformed")
+        stored_sha = holdout.get("sha256")
+        stored_size = holdout.get("bytes")
+        stored_path = holdout.get("path")
+        if (not isinstance(stored_sha, str) or not _HEX64.fullmatch(stored_sha)
+                or isinstance(stored_size, bool) or not isinstance(stored_size, int)
+                or stored_size < 0 or not isinstance(stored_path, str) or not stored_path):
+            raise CeeError("holdout state malformed")
+        hp = Path(stored_path)
+        if not hp.is_file():
+            raise CeeError("holdout file missing (cannot verify sealed holdout)")
+        try:
+            data = hp.read_bytes()
+        except OSError as exc:
+            raise CeeError(f"unable to read holdout: {exc}") from exc
+        if hashlib.sha256(data).hexdigest() != stored_sha or len(data) != stored_size:
+            raise CeeError("holdout digest/size mismatch (tampered holdout)")
+        if require_opened and not holdout.get("opened"):
+            raise CeeError("holdout must be opened before recording trials/evaluation")
+        return holdout
+
     def _load_state(self) -> dict[str, Any]:
         if not self.state_path.exists():
             return _empty_state()
@@ -250,6 +305,17 @@ class Study:
         state.setdefault("prereg", None)
         state.setdefault("holdout", None)
         state.setdefault("trials", [])
+        prereg = state.get("prereg")
+        if prereg is not None:
+            digest = prereg.get("digest")
+            if not isinstance(digest, str) or not _HEX64.fullmatch(digest):
+                raise CeeError("CEE preregistration digest missing or malformed")
+            body = {k: v for k, v in prereg.items() if k != "digest"}
+            if _sha256_canonical(body) != digest:
+                raise CeeError("CEE preregistration digest mismatch (tampered state)")
+            for trial in state["trials"]:
+                if not isinstance(trial, dict) or trial.get("registration_digest") != digest:
+                    raise CeeError("trial registration_digest mismatch")
         return state
 
     def _save_state(self, state: dict[str, Any]) -> None:
@@ -284,109 +350,114 @@ class Study:
                     pass
 
     def preregister(self, record: dict) -> dict:
-        state = self._load_state()
-        if state["prereg"] is not None:
-            raise CeeError("study is already preregistered")
-        validated = _validate_preregistration(record)
-        validated.pop("digest", None)
-        validated["registered_at"] = _utc_now_iso()
-        validated["digest"] = _sha256_canonical(validated)
-        state["prereg"] = validated
-        self._save_state(state)
-        return copy.deepcopy(validated)
+        with self._state_lock():
+            state = self._load_state()
+            if state["prereg"] is not None:
+                raise CeeError("study is already preregistered")
+            validated = _validate_preregistration(record)
+            validated.pop("digest", None)
+            validated["registered_at"] = _utc_now_iso()
+            validated["digest"] = _sha256_canonical(validated)
+            state["prereg"] = validated
+            self._save_state(state)
+            return copy.deepcopy(validated)
 
     def seal_holdout(self, path: str | Path) -> dict:
-        state = self._load_state()
-        if state["holdout"] is not None:
-            raise CeeError("holdout is already sealed")
-        holdout_path = Path(path)
-        if not holdout_path.exists() or not holdout_path.is_file():
-            raise CeeError("holdout path does not exist or is not a file")
-        try:
-            data = holdout_path.read_bytes()
-        except OSError as exc:
-            raise CeeError(f"unable to read holdout: {exc}") from exc
-        entry = {
-            "path": str(holdout_path),
-            "sha256": hashlib.sha256(data).hexdigest(),
-            "bytes": len(data),
-            "size": len(data),
-            "sealed_at": _utc_now_iso(),
-            "opened": 0,
-            "opened_at": None,
-        }
-        state["holdout"] = entry
-        self._save_state(state)
-        return copy.deepcopy(entry)
+        with self._state_lock():
+            state = self._load_state()
+            if state["holdout"] is not None:
+                raise CeeError("holdout is already sealed")
+            holdout_path = Path(path)
+            if not holdout_path.exists() or not holdout_path.is_file():
+                raise CeeError("holdout path does not exist or is not a file")
+            try:
+                data = holdout_path.read_bytes()
+            except OSError as exc:
+                raise CeeError(f"unable to read holdout: {exc}") from exc
+            entry = {
+                "path": str(holdout_path),
+                "sha256": hashlib.sha256(data).hexdigest(),
+                "bytes": len(data),
+                "size": len(data),
+                "sealed_at": _utc_now_iso(),
+                "opened": 0,
+                "opened_at": None,
+            }
+            state["holdout"] = entry
+            self._save_state(state)
+            return copy.deepcopy(entry)
 
     def open_holdout(self) -> dict:
-        state = self._load_state()
-        holdout = state["holdout"]
-        if holdout is None:
-            raise CeeError("holdout has not been sealed")
-        if holdout.get("opened"):
-            raise CeeError("holdout has already been opened")
-        holdout["opened"] = 1
-        holdout["opened_at"] = _utc_now_iso()
-        self._save_state(state)
-        return copy.deepcopy(holdout)
+        with self._state_lock():
+            state = self._load_state()
+            holdout = state["holdout"]
+            if holdout is None:
+                raise CeeError("holdout has not been sealed")
+            self._holdout_checked(state, require_opened=False)
+            if not state.get("trials"):
+                raise CeeError("at least one recorded trial is required before opening the holdout")
+            if holdout.get("opened"):
+                raise CeeError("holdout has already been opened")
+            holdout["opened"] = 1
+            holdout["opened_at"] = _utc_now_iso()
+            self._save_state(state)
+            return copy.deepcopy(holdout)
 
     def record_trial(self, record: dict) -> dict:
-        state = self._load_state()
-        prereg = state["prereg"]
-        if prereg is None:
-            raise CeeError("study must be preregistered before recording trials")
-        trials = state["trials"]
-        if len(trials) >= prereg["trial_cap"]:
-            raise CeeError("trial_cap has been reached")
-        if not isinstance(record, dict):
-            raise CeeError("trial record must be a dict")
-        _validate_json_value(record, "record")
+        with self._state_lock():
+            state = self._load_state()
+            prereg = state["prereg"]
+            if prereg is None:
+                raise CeeError("study must be preregistered before recording trials")
+            trials = state["trials"]
+            if len(trials) >= prereg["trial_cap"]:
+                raise CeeError("trial_cap has been reached")
+            if not isinstance(record, dict):
+                raise CeeError("trial record must be a dict")
+            _validate_json_value(record, "record")
+            # Trials may be recorded only after the holdout is sealed and before
+            # unblinding (open_holdout); opening is required before evaluate.
+            holdout = self._holdout_checked(state, require_opened=False)
+            if holdout.get("opened"):
+                raise CeeError("holdout has already been opened; cannot record new trials after unblinding")
 
-        pair_id = record.get("pair_id")
-        if not isinstance(pair_id, str) or not pair_id.strip():
-            raise CeeError("pair_id must be a non-empty string")
-        arm = record.get("arm")
-        if not isinstance(arm, str) or arm not in prereg["arms"]:
-            raise CeeError("arm must be one of the preregistered arms")
-        metrics = record.get("metrics")
-        if not isinstance(metrics, dict):
-            raise CeeError("metrics must be a dict")
+            raw_pair_id = record.get("pair_id")
+            if not isinstance(raw_pair_id, str) or not raw_pair_id.strip():
+                raise CeeError("pair_id must be a non-empty string")
+            pair_id = raw_pair_id.strip()
+            arm = record.get("arm")
+            if not isinstance(arm, str) or arm not in prereg["arms"]:
+                raise CeeError("arm must be one of the preregistered arms")
+            metrics = record.get("metrics")
+            if not isinstance(metrics, dict):
+                raise CeeError("metrics must be a dict")
+            if "quality" not in metrics:
+                raise CeeError("metrics.quality is required")
+            _require_finite_number(metrics["quality"], "metrics.quality")
 
-        if "quality" not in metrics:
-            raise CeeError("metrics.quality is required")
-        _require_finite_number(metrics["quality"], "metrics.quality")
-
-        for field in (
-            "critical_errors",
-            "fake_pass",
-            "cost",
-            "tokens",
-            "wall_seconds",
-        ):
-            if field in metrics and metrics[field] is not None:
-                _require_finite_number(metrics[field], f"metrics.{field}")
-            if field in record and record[field] is not None:
-                _require_finite_number(record[field], field)
-
-        for field in ("evidence_valid",):
-            if field in metrics and metrics[field] is not None:
-                if not isinstance(metrics[field], bool):
+            for field in ("critical_errors", "fake_pass", "cost", "tokens", "wall_seconds"):
+                for prefix, obj in (("metrics.", metrics), ("", record)):
+                    if field in obj and obj[field] is not None:
+                        value = _require_finite_number(obj[field], f"{prefix}{field}")
+                        if field in ("cost", "tokens", "wall_seconds") and value < 0:
+                            raise CeeError(f"{prefix}{field} must be >= 0")
+            for field in ("evidence_valid",):
+                if field in metrics and metrics[field] is not None and not isinstance(metrics[field], bool):
                     raise CeeError(f"metrics.{field} must be a bool")
-            if field in record and record[field] is not None:
-                if not isinstance(record[field], bool):
+                if field in record and record[field] is not None and not isinstance(record[field], bool):
                     raise CeeError(f"{field} must be a bool")
 
-        for existing in trials:
-            if existing.get("pair_id") == pair_id and existing.get("arm") == arm:
-                raise CeeError(f"duplicate trial for pair_id={pair_id!r}, arm={arm!r}")
+            for existing in trials:
+                if str(existing.get("pair_id", "")).strip() == pair_id and existing.get("arm") == arm:
+                    raise CeeError(f"duplicate trial for pair_id={pair_id!r}, arm={arm!r}")
 
-        entry = copy.deepcopy(record)
-        entry["index"] = len(trials)
-        entry["registration_digest"] = prereg["digest"]
-        trials.append(entry)
-        self._save_state(state)
-        return copy.deepcopy(entry)
+            entry = copy.deepcopy(record)
+            entry["pair_id"] = pair_id
+            entry["index"] = len(trials)
+            entry["registration_digest"] = prereg["digest"]
+            trials.append(entry)
+            self._save_state(state)
+            return copy.deepcopy(entry)
 
     def status(self) -> dict:
         state = self._load_state()
@@ -420,10 +491,11 @@ class Study:
         trials = state["trials"]
         if not trials:
             raise CeeError("at least one trial is required for evaluation")
+        self._holdout_checked(state, require_opened=True)
 
         by_pair: dict[str, dict[str, dict[str, Any]]] = {}
         for trial in trials:
-            by_pair.setdefault(trial["pair_id"], {})[trial["arm"]] = trial
+            by_pair.setdefault(str(trial.get("pair_id", "")).strip(), {})[trial["arm"]] = trial
 
         complete = sorted(
             pair_id
@@ -578,12 +650,16 @@ class Study:
             reason = "PASS"
 
         is_pass = verdict == "PASS"
-        claim_scope = "1+1>2" if is_pass else "NOT_PROVEN"
-        notes = [
-            'claim_scope: "1+1>2"'
-            if is_pass
-            else "claim_scope: NOT_PROVEN"
-        ]
+        synthetic_demo = prereg.get("synthetic_demo") is True
+        if is_pass and not synthetic_demo:
+            claim_scope = "1+1>2"
+            notes = ['claim_scope: "1+1>2"']
+        elif is_pass and synthetic_demo:
+            claim_scope = "NOT_PROVEN"
+            notes = ["claim_scope: NOT_PROVEN (SYNTHETIC_DEMO_NOT_EVIDENCE)"]
+        else:
+            claim_scope = "NOT_PROVEN"
+            notes = ["claim_scope: NOT_PROVEN"]
         if warnings:
             notes.append("warning: incomplete_pairs")
 

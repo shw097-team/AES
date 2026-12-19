@@ -10,6 +10,7 @@
 - `R01` [inferred] 依前輪鑑定：CKRS 0.6.1 required tool groups 為 goal/spawn/send/wait/close，native plan 非必要；缺 native plan 時 portable ExecPlan fallback 合法且須標 LIMITED。閘門以 --local-test-env-only 成功屬 STRUCTURAL_ONLY_LOCAL_TEST（TEST_ENV_ONLY），host_authenticity_verified=false。
 - `R02` [inferred] 架構採 3 個既有 plugin（pa-ases-blueprint-compiler 0.3.4、pa-ases-fde-stack 0.1.0、ckrs 0.6.1）加 1 個薄 aes-joint profile 與 AES 編排 CLI；無第 4 plugin、無 scheduler、無第二 canonical writer。
 - `R03` [inferred] CKRS full 宣告 2–4 read-only lanes，共享同時 active children 不超過 3（分波 spawn）；worktree/AC08 證據另計，不以 CKRS receipt 冒充真並行。三輪上限、early stop、同根因最多兩策略；1+1>2 在 CEE 實跑前維持 NOT_PROVEN。
+- `U07` [explicit] 用戶授權執行升級施工+全棧 LOOP：以 CKRS + PA-ASES Blueprint Compiler + 對應工具鏈研究/編制/升級執行目標（AES v0.1.0）的 AMBP 並自檢修補；以 PA-ASES FDE Stack 落地實作；以原生 GOAL、PLAN、唯讀多子代理並行協作、JIT orchestration + HARNESS + LOOP + 動態 DAG 執行實作→真跑/檢測/審查→研究→RCA→修補→回歸→驗收，全棧 LOOP 最多迭代 3 次。最大化重用既有工具鏈、只做必要最小自建；測試以非商業個人/社群使用平衡成本與可用性；產物置於 AES_Workspace 並授權使用本地憑證推送 shw097-team/AES。
 
 ## 非目標
 

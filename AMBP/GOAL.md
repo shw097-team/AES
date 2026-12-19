@@ -1,4 +1,7 @@
-# AES v0.1.0 Goal
+# AES v0.2.0 Goal（v0.1.0 → v0.2.0 升級；AMBP 2026.12.19-r2）
+
+> 版本註記：本文 §1–§8 為 v0.1.0 原始 GOAL（歷史；其中 `最多 5 iterations` 屬 v0.1.0）；現行 v0.2.0 升級契約與 `≤3 iterations` 全棧 LOOP 以 §9 與 `OWNER-AUTHORIZATION-2026-12-19-r2.md` 為準。
+
 
 | 欄位 | 內容 |
 |---|---|
@@ -39,7 +42,7 @@ AES（Agentic Engineering Stack）是既有 PA-ASES 與 CKRS 的組合／路由�
 
 ## Bounded execution
 
-- **Full-stack mission loop 最多 5 iterations**；strict AES 每次 activation 必須先有 GoalCard、ExecPlan、LaneMatrix 與 activation gate；成功、terminal、HOLD 或無進展即停。
+- **Full-stack mission loop 最多 5 iterations（v0.1.0 歷史值；v0.2.0 本輪為 ≤3，見 §9）**；strict AES 每次 activation 必須先有 GoalCard、ExecPlan、LaneMatrix 與 activation gate；成功、terminal、HOLD 或無進展即停。
 - **Strict delivery round guard 最多 3 rounds**：`ACCEPTED` 立即 early stop；第 3 輪 `FAILED` 為 terminal `EXHAUSTED`；第 4 次 `begin` 必須被拒。
 - `resume`、rename、replan、rollback、新 worktree 或 crash recovery 均不得重置 round 計數或效果身分；`UNKNOWN` 在結構化 reconcile 前封鎖相依效果。
 - 同一 mission 僅允許一個 active Goal／Plan；CKRS child run 必須綁定父 mission GoalCard／ExecPlan digest，不得建立第二個 active plan。
@@ -60,3 +63,13 @@ AES（Agentic Engineering Stack）是既有 PA-ASES 與 CKRS 的組合／路由�
 - **Native Plan 端到端**：目前基線 `plan_available=false` 時，portable ExecPlan fallback 合法但只標 `LIMITED`／`portable_execplan_fallback`，不得宣稱 native Plan E2E。
 - **遠端 CI**：本地 schema／負測通過不等於 GitHub Actions 或 required checks 已綠；需真實遠端 run／check readback 才能改變狀態。
 - **其他 live-host 能力**：未在本機以真實 receipt 證明的並行、worktree/AC08、背景安全或恢復能力，均維持 `UNKNOWN`／`NOT_PROVEN`。
+
+## 9. v0.2.0 升級 addendum（Owner 升級授權 2026-12-19；AMBP 2026.12.19-r2）
+
+- **Owner 授權**：以 CKRS 0.6.1 Native Orchestration Gate + PA-ASES Blueprint Compiler 0.3.4 + PA-ASES FDE Stack 0.1.0 + 原生 GOAL/PLAN/唯讀多子代理對 AES v0.1.0 進行升級施工、驗證與測試；全棧 LOOP 最多 3 iterations；最大化重用既有工具鏈、只做必要最小自建；產物置於 `AES_Workspace` 並推送 `shw097-team/AES`。
+- **v0.2.0 必須達成的功能升級（AES scope）**：
+  1. **Activation 強制閘門**：`aes activation validate` 必須驗 GoalCard、ACTIVE ExecPlan、LaneMatrix（M1 單 lane；M2–M4 2–4 read-only 互斥 scope、distinct worktree/base_commit）、完整 HostCapabilityReceipt（ok/status/required flags/missing/plan_mode/host_authenticity_verified=false）與（若提供）CKRS binding；`RoundGuard.register_activation` 以 `mission_id` 為主鍵建立唯一 active activation（不同 receipt → `ACTIVATION_CONFLICT`、同 receipt 冪等 reused）；`round begin` 與 `effect begin` 未登記 activation → `ACTIVATION_REQUIRED`。
+  2. **Effect mission 隔離**：所有 effect API 與 CLI 必填 `mission_id`；跨 mission 操作/查詢 → `EFFECT_MISSION_MISMATCH`；effect 狀態機（APPLIED 冪等、UNKNOWN reconcile 需非空 evidence、NOT_APPLIED 一次重試）維持。
+  3. **CEE 完整性**：每次載入重算 prereg digest、trial 綁 matching registration_digest；holdout seal → record trials → open_holdout（重雜湊）→ evaluate（要求 opened 且重雜湊）；缺/改 holdout 拒；單 writer lock（`STUDY_BUSY`）；`confidence == 1 - alpha`；pair_id strip 正規化；cost/tokens/wall_seconds 非負；`synthetic_demo` 的 `claim_scope` 固定 `NOT_PROVEN`。
+  4. **契約硬化**：full profile validation；scope 拒絕對/drive/UNC/`..`、正規化 `./`、重複 `/` 與大小寫；probe token 邊界；manifest 相對 exclude/out 自身排除/excluded 記錄/duplicate・file_count・total_bytes・sha 檢查/symlink 不跟隨；bundle 必要 5 成員與 unique/role/安全路徑；CKRS bridge dict/containment；argparse 一律 JSON error exit 2；新增 `activation`/`lanes` CLI。
+- **不變邊界**：`1+1>2`、品質/成本勝過原生維持 `NOT_PROVEN`；native Plan E2E `LIMITED`（本機 `plan_available=false`）；`host_authenticity_verified=false`；PA-ASES `PRODUCT_HOLD`/J5 pending、CKRS v0.6.1 release/license `PENDING`、AES LICENSE 待 Owner 選定；不改 `PA-ASES_Workspace`／`CKRS_Workspace`；候選版本 `0.2.0`、AMBP `2026.12.19-r2` 仍為 `FIRST_USABLE_CANDIDATE` 升級候選，不是正式 release。

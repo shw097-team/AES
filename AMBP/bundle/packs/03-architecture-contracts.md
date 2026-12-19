@@ -11,6 +11,8 @@
 - **CEE module**：src/aes/cee.py：preregister/holdout/trial/evaluate（N/P/C/J interaction）
 - **PA-ASES plugins**：外部唯讀工具鏈：blueprint-compile 0.3.4、fde-execute/assure/deliver 0.1.0
 - **CKRS 0.6.1**：外部唯讀研究 gate：research-bootstrap/host-receipt-verify/research-closeout
+- **Activation registry**：RoundGuard activations 表：mission_id PK、receipt_digest、mode、goal/plan/lane digests；單一 active Goal/Plan＋replay idempotent＋衝突拒
+- **CKRS 0.6.1 research run**：v0.2.0 AMBP 更新之授權研究：host-activation-probe→research-bootstrap→2 唯讀子代理→gate receipt→JIT O0–O8→closeout（STRUCTURAL_ONLY_LOCAL_TEST）
 
 ## 契約
 
@@ -22,6 +24,8 @@
 - `REQ-AES-004`：CKRS binding 檢 run_binding.files 全部 SHA、gate status ACTIVE/COMPLETED、host-activation/completion kind/phase/hash
 - `REQ-AES-010`：aes runtime 不 import pa_ases/ckrs；僅讀檔與產生 receipts；測試隔離驗證
 - `REQ-AES-011`：delivery manifest 以相對 POSIX 路徑、SHA-256、bytes 驗證；拒絕 absolute/..；不宣正式資格
+- `REQ-AES-013`：activation validate → ActivationReceipt（+lane_matrix_digest）；register_activation mission PK 單一 active；round/effect begin 消費 activation
+- `REQ-AES-016`：manifest excluded 相對路徑 roundtrip＋structural metadata；bundle required/unique/role；CKRS bridge dict/containment；CLI JSON error
 
 ## 宿主角色
 

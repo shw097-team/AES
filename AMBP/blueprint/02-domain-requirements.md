@@ -1,12 +1,14 @@
-# 02 — Domain & Requirements
+# 02 — Domain & Requirements（v0.2.0 升級候選；歷史基準 v0.1.0）
+
+> 版本註記：本文 §1–§v0.1.0 需求 為 v0.1.0 原始藍圖（歷史）；v0.2.0 升級契約見文末「v0.2.0 升級補充」。衝突時以 v0.2.0 補充、`sources.json` r2、OpenSpec `REQ-AES-013..016`、`OWNER-AUTHORIZATION-2026-12-19-r2.md` 為準。
 
 | 欄位 | 內容 |
 |---|---|
-| AMBP | AES v0.1.0 |
+| AMBP | AES v0.2.0（v0.1.0→v0.2.0 升級候選；歷史基準 v0.1.0） |
 | 日期 | 2026-12-19（Asia/Taipei） |
 | 規範範圍 | AES 的領域語彙、主權邊界、bounded orchestration、效果身分、lane、證據、CEE、交付與安全 |
 | 上位文件 | `AMBP/GOAL.md`、`AMBP/blueprint/01-intent-outcomes.md` |
-| 狀態 | Candidate；`REQ-AES-001`..`REQ-AES-012` 為 v0.1.0 驗收要求，不構成正式釋出宣告 |
+| 狀態 | Candidate；`REQ-AES-001`..`REQ-AES-012` 為 v0.1.0 歷史驗收要求，v0.2.0 新增 `REQ-AES-013..016`（見文末）並未構成正式釋出宣告 |
 
 ## 1. Normative language and scope
 
@@ -192,3 +194,12 @@
 - 早期草案中與 01 §5 校正衝突的敘述（例如將 native Plan 視為必要前置、把結構 PASS 當認證、以原型 ledger 充作第二狀態權威）不得實作；lane 規則一律採 2–4 宣告、同時 active `<=3` 分波。
 - `plan_available=false` 的環境只能產出 portable fallback 的 `LIMITED` 證據；native Plan E2E、遠端 CI 綠、live-host AC08 與 `1+1>2` 在取得新證據前均維持未證。
 - 正式 PA-ASES `PRODUCT_HOLD`／J5、CKRS 獨立主權與 `PA-ASES_Workspace`／`CKRS_Workspace` 唯讀邊界不受 v0.1.0 交付影響；任何改變須原權面 CR／授權。
+
+## v0.2.0 新增需求（REQ-AES-013..016；MUST；2026.12.19-r2）
+
+- **REQ-AES-013（Activation 強制閘門與單一 active Goal/Plan）**：`aes activation validate` 與 `validate_activation` 必須驗 GoalCard（M2–M4）、`status=="ACTIVE"` ExecPlan、LaneMatrix（M1 單 lane；M2–M4 2–4 read-only 互斥 write_scope、distinct worktree 與合法 base_commit）、full HostCapabilityReceipt（`ok=true`、`status=AVAILABLE`、`missing=[]`、goal/spawn/send/wait/close 全 true、`plan_mode` 與 `plan_available` 一致、`host_authenticity_verified=false`）與 CKRS binding（parent goal/plan digest 一致、`checks.run_binding_verified=true`、mission、`acceptance_scope=LOCAL_TEST_ENV_ONLY_STRUCTURAL`）。`RoundGuard.register_activation` 以 `mission_id` 為主鍵保存唯一 active activation；同 receipt 冪等，不同 receipt 拒 `ACTIVATION_CONFLICT`；`round begin`/`effect begin` 未登記拒 `ACTIVATION_REQUIRED`；activation receipt 必須包含 `lane_matrix_digest`。
+- **REQ-AES-014（Effect mission scope）**：`effect begin/complete/unknown/reconcile/status` 與 CLI 全部必填 `mission_id`；缺/空 → `INVALID_SCOPE`（CLI JSON `BAD_ARGUMENTS`）；跨 mission → `EFFECT_MISSION_MISMATCH`；其餘狀態機契約不變。
+- **REQ-AES-015（CEE 完整性）**：`_load_state` 重算 `prereg.digest` 並檢查每筆 trial `registration_digest`；`seal_holdout` 後才可 `record_trial`（只要求 sealed，不提前開封）；`open_holdout` 重雜湊 sealed 檔；`evaluate` 要求 holdout 已 `opened` 且重雜湊；缺失/改動拒。鎖檔 `cee-study.lock` 衝突 → `STUDY_BUSY`。`confidence == 1 - alpha`（1e-9 容差）；`pair_id` strip 後存入並判重；`cost`/`tokens`/`wall_seconds` 非負有限；`synthetic_demo=true` 時即使數字 PASS 仍輸出 `claim_scope="NOT_PROVEN"` 並註記 `SYNTHETIC_DEMO_NOT_EVIDENCE`。
+- **REQ-AES-016（契約硬化）**：`load_profile` 全欄位驗證（plugin_bindings、lanes bools/ints/roles、activation 精確模式清單、budget、modes 布林、claim_status 保留 NOT_PROVEN/NOT_AUTHORIZED）；scope 拒 absolute/drive/UNC/`..`，正規化 `./`、重複 `/`、大小寫；probe token 邊界；manifest 相對路徑 exclude、out 自身排除、記錄 excluded、驗 duplicate/file_count/total_bytes/sha256、symlink/reparse 不跟隨；bundle 必要成員（4 PACK + dag.tsv）存在、unique、非空 role、安全路徑、digest；ckrs_bridge 非物件 JSON/drive/traversal/symlink containment 拒；argparse 錯誤 JSON `BAD_ARGUMENTS` exit 2；CLI 新增 `activation validate`、`lanes validate`。
+
+驗收案例：AC-AES-19..26（見 `AMBP/acceptance/cases.tsv`）。

@@ -1,29 +1,18 @@
 # CKRS — Composable Knowledge & Research Stack (Codex plugin)
 
-**Version `0.5.0` · Outcome-Driven Closure · Formally released and promoted to primary on `main` (2026-12-19)**
+**Version `0.6.0` · Native Orchestration Upgrade Candidate (local TEST_ENV_ONLY)**
 
-v0.5.0 builds on the v0.4.1 Outcome-Driven JIT research contract and adds a
-deterministic closure-audit layer. The v0.4.1 isolated SUNF-VNMCE A/B passed
-its single-task gate (CKRS 122/256 vs Native 113/256; wall 1.30×; main tokens
-1.48×; aggregate tokens 1.55×; critical errors 0), and its blind-review
-coverage weaknesses drove v0.5's `report-audit` and `coverage_obligations`:
+This feature branch upgrades v0.5.0 with mandatory native Goal, ExecPlan and
+read-only multi-subagent orchestration, one-shot bootstrap/closeout, batched
+search/JIT transitions, profile-aware JIT requirements and a triggered
+cross-document completeness checklist. It is a `candidate_release`; `main`,
+tag `v0.5.0` and all frozen evidence remain unchanged.
 
-- **report-audit** checks requested dimensions, locator counts across common
-  citation styles, source-inventory coverage and explicit `file:line` bounds.
-- **coverage_obligations** in `brief` carry dimension/source/locator targets
-  and recommend strict coverage for long multi-source tasks.
-- **Skill** treats audit gaps as JIT O4 gaps, triggers targeted O1b/O3b
-  re-read, and keeps CLI/tool narration out of the main report.
-
-**Evidence note (honest limitations):** v0.5.0 is released under explicit
-Owner authorization as the current primary version. Its own 4-task
-public-RFC dev pilot returned `COST_FAIL` (wall 1.73×, main tokens 3.06×,
-aggregate tokens 3.14×; blind preferences 4–4; critical errors 0/0), so
-v0.5.0 must not be advertised as faster, cheaper, or globally more capable
-than Native research. The v0.3.0 formal evaluation v2 evidence and
-`research/evidence-v2-2026.12.18/` remain frozen historical evidence and are
-not reused as v0.5 acceptance. See the repository `RELEASE-STATUS.md` and
-`research/v0.5.0-outcome-closure-2026.12.19/` for the full record.
+**Evidence note:** v0.5.0's public-RFC pilot remains `COST_FAIL` (wall 1.73×,
+main tokens 3.06×, aggregate tokens 3.14×; blind preferences 4–4; critical
+errors 0/0). v0.6 implements the RCA proposals but has not yet run a new
+pre-registered held-out A/B, so no global superiority or 2–4× cost claim is
+made.
 
 ## Highlights
 
@@ -57,6 +46,13 @@ not reused as v0.5 acceptance. See the repository `RELEASE-STATUS.md` and
 - **Reduced resident Skill text** — `research/SKILL.md` is a concise
   outcome-driven guide; detailed standards checklists remain on-demand
   references.
+- **v0.6 native orchestration** — `brief` emits `research_profile`,
+  `orchestration_contract`, `goal_card` and lightweight `exec_plan`;
+  `research-bootstrap` prepares Goal/Plan/lanes/JIT in one receipt;
+  `host-receipt-verify` validates real host Goal/Plan/subagent receipts and
+  fails closed; `search-batch`, `jit-advance-batch` and `research-closeout`
+  reduce tool round-trips; triggered `cross-document-completeness` adds
+  alternatives/later-sources/negative-tests/residual-gaps coverage.
 
 ## Quick start
 
@@ -94,10 +90,11 @@ python -B -m pytest -q -p no:cacheprovider `
   --ignore=tests/technical-investigation/fixtures tests plugin-dist/ckrs/tests
 ```
 
-Release verification result: **104 passed**. The v0.5 public-RFC pilot and
-its RCA are in `research/v0.5.0-outcome-closure-2026.12.19/`; known limits
-include heuristic coverage metrics, a small dev-split pilot and no v0.6
-fast-path implementation yet.
+Local feature-branch verification result: see
+`research/v0.6.0-native-orchestration-2026.12.19/` (v0.5 release evidence
+stays under `research/v0.5.0-outcome-closure-2026.12.19/`). Known limits:
+heuristic coverage metrics, small dev-split pilot history, and no new v0.6
+held-out A/B claim yet.
 
 ## Boundaries
 

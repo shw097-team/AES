@@ -1,5 +1,11 @@
 # CLOSEOUT — CKRS v0.5.0 Upgrade, Release & Session Closeout (2026-12-19)
 
+> **Branch note:** this file records the historical v0.5.0 release state on
+> `main`. On `feat/ckrs-v0.6-native-orchestration-2026.12.19`, the v0.6
+> candidate implements the native orchestration/round-trip proposals below;
+> see `V0.6-CANDIDATE.md`. Statements that v0.6 proposals are unimplemented
+> describe the v0.5.0 release snapshot only.
+
 ## 0. 結案摘要
 
 - **Session 狀態：COMPLETE**（版本升格、發布、稽核、本地工程衛生與移交均完成）。
@@ -62,7 +68,7 @@
 | v0.3.0 formal evaluation v2 | `UPGRADE_EFFECTIVE`（48×2×3、3-judge median/majority）為 **frozen historical v0.3.0 evidence**；非 v0.5 acceptance | `research/evidence-v2-2026.12.18/` |
 
 - **Owner release authorization 與 evidence verdict 分離：** v0.5.0 由 Owner 授權升格與發布，但 pilot `COST_FAIL` 保留，不構成「v0.5 全面勝過 Native、較快或較省 tokens」的證據。
-- v0.5 RCA 記錄 token 超支主因為 CKRS 工具回合 20–29 次 vs Native 4–16 次，以及 S3/S4 的跨 RFC 替代防護／negative tests 覆蓋不足；v0.6 建議（短題 O0–O2 fast path、批次查詢、工具回合預算、cross-RFC checklist）**尚未實作**。
+- v0.5 RCA 記錄 token 超支主因為 CKRS 工具回合 20–29 次 vs Native 4–16 次，以及 S3/S4 的跨 RFC 替代防護／negative tests 覆蓋不足；v0.6 建議（短題 O0–O2 fast path、批次查詢、工具回合預算、cross-RFC checklist）在 v0.5.0 release 當時尚未實作，現由 v0.6 candidate branch 實作。
 
 ## 4. 本 Session 工程衛生整理紀錄
 
@@ -113,7 +119,7 @@
 
 ## 6. 未完成／後續事項（移交新 Session）
 
-1. **v0.6 研究能力改良（未實作，需新目標／新 pre-registration）：** 針對 v0.5 `COST_FAIL`，做短題 O0–O2 fast path、批次工具呼叫、工具回合 budget、裁剪工具輸出、補 S3/S4 跨 RFC 替代防護與 negative tests；不可改寫 v0.5 pilot 結果或 v2 凍結證據。
+1. **v0.6 研究能力改良（v0.5.0 後續建議；v0.6 candidate branch 已實作，仍待新 pre-registered A/B）：** 針對 v0.5 `COST_FAIL`，做短題 fast path、批次工具呼叫、profile／gap cap、裁剪工具輸出、補 S3/S4 跨 RFC 替代防護與 negative tests；不可改寫 v0.5 pilot 結果或 v2 凍結證據。
 2. **GPT（ChatGPT）外掛上傳：** 使用者以 `releases\ckrs-0.5.0-skills-plugin.zip` 上傳並在 GPT plugin 頁確認版本 `0.5.0`（若尚未執行，由使用者操作）。
 3. **License／CR11：** 尚未選定，維持 All rights reserved；由 Owner 決定，不由 Agent 自行改授權。
 4. **歷史 AMBP frozen verifier：** 僅為唯讀歷史，不作 v0.5 acceptance，也不重簽。

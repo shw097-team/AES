@@ -1,0 +1,8 @@
+task_id	depends_on	write_scope	expected	status	evidence
+V6-T01		brief.py,SKILL.md,config,version	Short prompt yields mandatory GoalCard/ExecPlan/2-lane orchestration contract; host-missing fails closed	DONE	plugin-dist/ckrs/scripts/ckrs_runtime/brief.py;tests/integration/test_v060_native_orchestration.py
+V6-T02	V6-T01	orchestration.py,jit.py,cli registration	research-bootstrap + host-receipt-verify + jit-advance-batch + max_gap_rounds	DONE	plugin-dist/ckrs/scripts/ckrs_runtime/orchestration.py;plugin-dist/ckrs/scripts/ckrs_runtime/jit.py
+V6-T03	V6-T01	knowledge-search/ckrs_module.py,orchestration.py	search-batch + research-closeout with strict non-zero failure	DONE	plugin-dist/ckrs/skills/knowledge-search/ckrs_module.py;plugin-dist/ckrs/scripts/ckrs_runtime/orchestration.py
+V6-T04	V6-T01	references/methods,research/SKILL.md	cross-document trigger checklist + alternatives/negative-test fields	DONE	plugin-dist/ckrs/skills/research/references/methods/cross-document-completeness.md
+V6-T05	V6-T02,V6-T03,V6-T04	tests	New tests RED->GREEN; full product regression GREEN	DONE	pytest-v060.txt 10 passed;pytest-final.txt 114 passed
+V6-T06	V6-T05	fix-only-files-implicated	Fresh review ACCEPT; RCA/fix/regression closed	DONE	process/FRESH_REVIEW.md;process/RCA_FIX_REGRESSION.md
+V6-T07	V6-T06	research/v0.6.0-native-orchestration-2026.12.19	AMBP compile/selfcheck/import; push feature branch + readback; main/tag untouched	IN_PROGRESS	ambp/bundle.json;AMBP_SELFCHECK.json;process/ambp-import-current.json

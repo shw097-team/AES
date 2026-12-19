@@ -1,5 +1,13 @@
 # CKRS Repository — Agent & Engineer Guide (v0.5.0)
 
+> **Feature-branch note (v0.6.0 candidate).** This worktree is on
+> `feat/ckrs-v0.6-native-orchestration-2026.12.19`. `main` and tag `v0.5.0`
+> remain the published formal release. On this branch `version` reports
+> `0.6.0` / `candidate_release`; do not describe it as formally released or
+> as proven superior/cheaper until new held-out A/B evidence exists. The new
+> contracts are listed in `V0.6-CANDIDATE.md` and
+> `openspec/changes/native-orchestration-v060/`.
+
 ## Current truth (read first)
 
 - **Current release:** CKRS Codex plugin **v0.5.0**, formally released,
@@ -40,8 +48,9 @@
      both arms.
    - Root cause: 20–29 CKRS tool calls vs 4–16 Native on short tasks caused
      cumulative input-token overhead; S3/S4 lacked enough cross-RFC
-     alternatives/negative tests. v0.6 fast-path/tool-budget proposals are
-     **not implemented**.
+     alternatives/negative tests. Those v0.6 proposals were **not implemented
+     in the v0.5.0 release**; this v0.6 candidate branch now implements them
+     and adds the mandatory native orchestration contract.
    - Evidence: `research/v0.5.0-outcome-closure-2026.12.19/ab_rfc_pilot_2026-12-19/results/`
      (`AB_RESULT.md`, `result.json`, `RCA_RESULT_V05.md`, `RCA_PRE_R3.md`).
 3. **v0.3.0 formal evaluation v2:** `UPGRADE_EFFECTIVE` (48×2×3, 3-judge
@@ -146,6 +155,13 @@
 
 ## Current product contracts (v0.5.0)
 
+- **v0.6 candidate additions:** `brief` emits `research_profile`,
+  `orchestration_contract`, `goal_card`, `exec_plan`; `research-bootstrap`,
+  `host-receipt-verify`, `search-batch`, `jit-advance-batch` and
+  `research-closeout` are available and tested. Native Goal/ExecPlan/2–4
+  read-only subagents are mandatory for CKRS research; missing host
+  capability must fail closed or be explicitly `LIMITED`. See
+  `openspec/changes/native-orchestration-v060/`.
 - Three Skills: `research`, `knowledge-search`, `technical-investigation`.
 - `brief` defaults to adaptive OutcomeContract with requested dimensions,
   coverage obligations, evidence policy, budget profile, minimal depth,
@@ -180,10 +196,11 @@ python -B plugin-dist/ckrs/scripts/ckrs.py plugins
 python -B -m pytest -q -p no:cacheprovider --ignore=tests/technical-investigation/fixtures tests plugin-dist/ckrs/tests
 ```
 
-Expected release verification: **104 passed** (about 2.2 minutes). Current
-`version` output must report `release_class: formal_release`,
-`foundation_level: PRIMARY_RELEASED_OUTCOME_DRIVEN_CLOSURE`,
-`runtime_dependency_on_pa_ases: false`, and the release tree digest.
+Expected release verification on `main` is **104 passed**. On this v0.6
+candidate branch, `version` reports `0.6.0`,
+`release_class: candidate_release`,
+`foundation_level: NATIVE_ORCHESTRATION_UPGRADE_CANDIDATE`, and
+`runtime_dependency_on_pa_ases: false`.
 
 ## Change and release workflow
 

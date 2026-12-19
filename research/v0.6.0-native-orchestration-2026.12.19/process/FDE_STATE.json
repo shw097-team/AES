@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "kind": "FDEState",
+  "mission_id": "CKRS-V060-NATIVE-ORCHESTRATION",
+  "bundle_digest": "deb3490e11728962f6805c69b3cd2b28792e4382d9d53cbf29acfb5fa14885a8",
+  "scope": "LOCAL_TEST_ENV_ONLY",
+  "tasks": [
+    {"id":"V6-T01","status":"DONE","evidence":["tests/integration/test_v060_native_orchestration.py","plugin-dist/ckrs/scripts/ckrs_runtime/brief.py","plugin-dist/ckrs/skills/research/SKILL.md"]},
+    {"id":"V6-T02","status":"DONE","evidence":["plugin-dist/ckrs/scripts/ckrs_runtime/orchestration.py","plugin-dist/ckrs/scripts/ckrs_runtime/jit.py"]},
+    {"id":"V6-T03","status":"DONE","evidence":["plugin-dist/ckrs/skills/knowledge-search/ckrs_module.py","plugin-dist/ckrs/scripts/ckrs_runtime/orchestration.py","plugin-dist/ckrs/scripts/ckrs_runtime/artifacts.py"]},
+    {"id":"V6-T04","status":"DONE","evidence":["plugin-dist/ckrs/skills/research/references/methods/cross-document-completeness.md"]},
+    {"id":"V6-T05","status":"DONE","evidence":["pytest-v060.txt","pytest-final.txt"]},
+    {"id":"V6-T06","status":"DONE","evidence":["process/FRESH_REVIEW.md","process/RCA_FIX_REGRESSION.md"]},
+    {"id":"V6-T07","status":"PENDING_PUSH_READBACK","evidence":["ambp/bundle.json","AMBP_SELFCHECK.json","process/ambp-import-current.json"]}
+  ],
+  "limitations": [
+    "No new held-out Native A/B was run; no global superiority or 2-4x cost claim.",
+    "Unsigned host receipts can only be structurally/run-binding checked; default CLI returns UNVERIFIED_HOST_RECEIPT and local TEST_ENV_ONLY flags are explicit.",
+    "Portable ExecPlan fallback is used where the host lacks a standalone native plan tool."
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "mission_id": "CKRS-V060-NATIVE-ORCHESTRATION",
+  "revision": "2026.12.19-ckrs-v06-1",
+  "base_ref": "e511d823103156d3c055007edefeced9ee81f3e8",
+  "target_ref": "refs/heads/feat/ckrs-v0.6-native-orchestration-2026.12.19",
+  "acceptance_ref": "work/ckrs-v06-native-orchestration-2026.12.19/FDE_ACCEPTANCE.json",
+  "scope_ref": "scope:ckrs-v06-native-orchestration",
+  "turns": [
+    {"id":"U01","role":"explicit","speaker":"Owner","text":"整合本篇對話產出的全部評估、分析、鑑定、規劃，對 CKRS 進行完整升級。"},
+    {"id":"U02","role":"explicit","speaker":"Owner","text":"讓每次只要啟用 CKRS 都必須讓 Codex 以 GOAL、EXECPLAN、原生多子代理並行協作執行研究任務；極簡短 Prompt 下整體研究能力、表現與品質全面勝過 Codex 原生研究能力，成本第一階段不必優於原生。"},
+    {"id":"U03","role":"explicit","speaker":"Owner","text":"第一目標達成後，在保持品質前提下，把時間與 TOKEN 成本盡可能收斂到原生 2–4 倍內（最佳期待，不強求）。"},
+    {"id":"U04","role":"explicit","speaker":"Owner","text":"先以 CKRS + Blueprint Compiler 編制並自檢 AMBP；再用 PA-ASES FDE Stack 實作；最後完成實作→實跑/檢測/審查/RCA/修補/回歸/驗收，並推送成果到目標 REPO。"},
+    {"id":"U05","role":"explicit","speaker":"Owner","text":"必須先用原生 Goal、輕薄 ExecPlan、任務清單分工，避免重複內容、約束與治理，降低常駐上下文與不必要的驗證。"},
+    {"id":"V01","role":"inferred","speaker":"Prior research synthesis","text":"v0.5 public-RFC pilot 為 COST_FAIL：wall 1.7285×、main tokens 3.0561×、aggregate 3.1428×，品質 gates 亦未過（J1 31.75 vs 32.0；J2 31.5 vs 31.75；偏好 4–4）；不可宣稱勝過 Native。"},
+    {"id":"V02","role":"inferred","speaker":"Prior RCA","text":"成本主因是短題 20–29 次工具回合造成累積上下文重送；品質差距主因是 S3/S4 跨文件替代防護與 negative tests 不足。"},
+    {"id":"V03","role":"inferred","speaker":"Prior architecture audit","text":"v0.5 缺原生 Goal/ExecPlan/subagent receipt 閉環；native-plan 僅為 prompt builder；multi_agent_default 設定未接 runtime；search/jit-advance/closeout 缺少批次命令。"}
+  ],
+  "attachments": [],
+  "non_goals": [
+    "不新建第二 scheduler、Agent Runtime/OS、Goal tracker、RAG 平台或通用 eval 平台。",
+    "不改寫 main、已發布 tag、v0.5 凍結證據或 v0.3/v0.4.1 歷史證據。",
+    "未执行新 pre-registered held-out A/B 前，不宣稱 v0.6 全面勝過 Native 或成本已達 2–4×。",
+    "不將 Python fixture worker 冒充 Native subagent，不將 heuristic report-audit 冒充語意真值。"
+  ],
+  "requirements": [
+    {"id":"REQ-V6-01","text":"brief/OutcomeContract 對所有研究模式輸出 research_profile、GoalCard、輕薄 ExecPlan 與 orchestration_contract；即使極簡短 Prompt 也要求 native Goal/ExecPlan/min_lanes=2。"},
+    {"id":"REQ-V6-02","text":"research Skill 與 config 明定每次研究啟用原生 Goal、ExecPlan、2–4 條唯讀原生子代理；宿主缺少能力時 BLOCKED_HOST_CAPABILITY 或顯式 LIMITED，不得靜默單線或冒充。"},
+    {"id":"REQ-V6-03","text":"提供 research-bootstrap 一次產生 brief/jit/GoalCard/ExecPlan/lane prompts 與 compact receipt；提供 host-receipt-verify 驗證 Goal、ExecPlan、subagent spawn/wait/close 真實 receipt。"},
+    {"id":"REQ-V6-04","text":"JIT 支援 jit-advance-batch 原子批次推進與 max_gap_rounds；short_fast profile 可使用 minimal required node set，standard/deep 保留完整 O0–O8 與 strict coverage 能力。"},
+    {"id":"REQ-V6-05","text":"knowledge-search 新增 search-batch：單一 CLI 執行多查詢、各寫 ledger、回 dedupe summary/compact receipt，預設不輸出完整 findings。"},
+    {"id":"REQ-V6-06","text":"新增 research-closeout 一次執行 report-audit（按 profile strict/advisory）、ledger-summary、manifest-build、manifest-verify，任何必要 gate 失敗回非零且不得假 PASS。"},
+    {"id":"REQ-V6-07","text":"新增 false-premise/security/RFC/工程題型觸發的 cross-document-completeness 短 checklist 與報告欄位（alternatives_considered/later_sources_checked/negative_tests/residual_gaps），避免每題膨脹。"},
+    {"id":"REQ-V6-08","text":"保留既有 104 回歸行為與安全邊界；新功能有 RED→GREEN 正負測試，full pytest、fresh review、RCA/修補/回歸證據、AMBP compile/selfcheck/import 與 push readback 完整；不依賴 PA-ASES runtime。"}
+  ],
+  "domain_terms": [
+    {"term":"GoalCard","meaning":"供宿主建立/同步原生 Goal 的簡短可驗收成果契約。"},
+    {"term":"ExecPlan","meaning":"只記任務依賴、唯讀/寫域、lane 分派與驗證的輕薄執行計畫；不重複 Goal 的內容與約束。"},
+    {"term":"NativeOrchestrationContract","meaning":"每次 CKRS 研究強制使用原生 Goal/ExecPlan/多子代理的契約與 fail-closed 規則。"},
+    {"term":"HostReceipt","meaning":"由真實宿主 Goal/Plan/subagent 工具事件或 ID 證明的 orchestration receipt，不接受 Python worker 冒充。"},
+    {"term":"research_profile","meaning":"short_fast/standard/deep 的任務型態路由，決定必要 DAG 節點、審計強度與 gap 回合上限。"}
+  ],
+  "components": [
+    {"name":"brief runtime","role":"產生 research_profile、GoalCard、ExecPlan 與 orchestration_contract。"},
+    {"name":"orchestration runtime","role":"research-bootstrap、host-receipt-verify、research-closeout 薄接縫。"},
+    {"name":"JIT controller","role":"批次推進、max_gap_rounds、profile-aware required nodes。"},
+    {"name":"knowledge-search extension","role":"search-batch 多查詢批次與 compact receipt。"},
+    {"name":"research Skill + methods reference","role":"強制原生協作流程與品質觸發表，不新增 scheduler。"},
+    {"name":"test suite","role":"新功能正負測試與既有回歸。"}
+  ],
+  "contracts": [
+    {"name":"NativeOrchestrationContractV1","rule":"required=true; goal_required=true; execplan_required=true; native_subagents_required=true; min_lanes=2; max_lanes=4; main_canonical_writer=true; receipt_required=true."},
+    {"name":"GoalCardV1","rule":"objective 保留使用者 prompt 原文；done_when、constraints、budget、stop_conditions、output 精簡不重複完整 spec。"},
+    {"name":"ExecPlanV1","rule":"plan_profile + tasks[{id,depends_on,lane,write_scope,verification}] + lane_matrix；不含第二份行為規格。"},
+    {"name":"HostOrchestrationReceiptV1","rule":"kind=NativeOrchestrationReceipt；含 goal(tool,id,status)、exec_plan(tool,ref,digest)、subagents>=2 且唯一、read_only=true、canonical_writer=false、status=completed；main canonical_writer=true、canonical_parallel_writers=0。"},
+    {"name":"SearchBatchV1","rule":"queries 2..8；每筆獨立 query-ledger.json；batch-ledger 去重 locator；stdout 只回 compact receipt 與 per-query outcome。"},
+    {"name":"ResearchCloseoutV1","rule":"依序 report-audit → ledger-summary → manifest-build → manifest-verify；任一必要 gate 失敗 exit 1 並保留 details，不上報假 PASS。"},
+    {"name":"CrossDocumentTriggerV1","rule":"false-premise/prevention/security/RFC/跨版本/工程測試或 2+ 文件時載入 checklist；產生 alternatives_considered、later_sources_checked、negative_tests、residual_gaps。"}
+  ],
+  "hosts": [
+    {"host":"Codex native Goal/Plan/subagent host","role":"執行 Goal/ExecPlan 與唯讀多子代理並提供 receipt","state":"REQUIRE_RUNTIME_PROBE"},
+    {"host":"CKRS Python CLI runtime","role":"研究契約、批次命令、證據/審計/交付接縫","state":"LOCAL_TEST_ENV_ONLY"},
+    {"host":"PA-ASES Blueprint Compiler/FDE Stack CLI","role":"AMBP compile/selfcheck/import、FDE 執行與驗收記錄","state":"LOCAL_TEST_ENV_ONLY"},
+    {"host":"GitHub target repo","role":"推送 feature branch 與讀回證據","state":"VERIFY_ON_PUSH"}
+  ],
+  "dag": [
+    {"task_id":"V6-T01","depends_on":"","write_scope":"plugin-dist/ckrs/scripts/ckrs_runtime/brief.py;skills/research/SKILL.md;config/ckrs/source-config.example.json;plugin metadata","expected":"Mandatory orchestration contract + GoalCard/ExecPlan + profile route tested"},
+    {"task_id":"V6-T02","depends_on":"V6-T01","write_scope":"plugin-dist/ckrs/scripts/ckrs_runtime/orchestration.py;jit.py;cli registration","expected":"bootstrap/receipt verifier/batch advance/max_gap_rounds GREEN"},
+    {"task_id":"V6-T03","depends_on":"V6-T01","write_scope":"skills/knowledge-search/ckrs_module.py;orchestration.py","expected":"search-batch + research-closeout GREEN with strict failure non-zero"},
+    {"task_id":"V6-T04","depends_on":"V6-T01","write_scope":"skills/research/references/methods;skills/research/SKILL.md","expected":"Triggered cross-document checklist and report fields present"},
+    {"task_id":"V6-T05","depends_on":"V6-T02,V6-T03,V6-T04","write_scope":"tests plugin-dist/ckrs/tests","expected":"New RED->GREEN tests + full pytest GREEN"},
+    {"task_id":"V6-T06","depends_on":"V6-T05","write_scope":"files implicated by fresh review","expected":"Fresh review ACCEPT or P0/P1 closed; RCA + fix + regression recorded"},
+    {"task_id":"V6-T07","depends_on":"V6-T06","write_scope":"research/v0.6.0-native-orchestration-2026.12.19; branch push","expected":"AMBP compile/selfcheck/import; evidence manifest; push readback; main/tag untouched"}
+  ],
+  "acceptance_cases": [
+    {"id":"V6-A1","expected":"Short minimal prompt brief has research_profile=short_fast, GoalCard, ExecPlan, orchestration_contract required=true/min_lanes=2."},
+    {"id":"V6-A2","expected":"research-bootstrap one call creates brief/jit/goal-card/execplan/lane prompts and compact receipt; missing scope handled honestly."},
+    {"id":"V6-A3","expected":"host-receipt-verify accepts valid >=2 native read-only lane receipt and rejects missing/duplicate/writer/canonical violations."},
+    {"id":"V6-A4","expected":"jit-advance-batch applies atomic updates and rejects invalid batch without mutating state; max_gap_rounds enforced."},
+    {"id":"V6-A5","expected":"search-batch writes per-query ledgers + deduped batch ledger + compact receipt; no full findings by default."},
+    {"id":"V6-A6","expected":"research-closeout creates audit/summary/manifest and returns non-zero on strict audit failure without false PASS."},
+    {"id":"V6-A7","expected":"Cross-document reference/Skill trigger fields specified; existing QMD/U1/evidence/RCA boundaries unchanged."},
+    {"id":"V6-A8","expected":"Full product regression GREEN; fresh review ACCEPT; AMBP compile/selfcheck/import PASS; push readback present; main/tag/frozen evidence unchanged."}
+  ]
+}

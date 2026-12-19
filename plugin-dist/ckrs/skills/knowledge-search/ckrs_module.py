@@ -8,6 +8,7 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 
 from ckrs_runtime.core import (
@@ -752,7 +753,149 @@ def cmd_search(args: list[str], ctx: dict) -> dict:
     return {"ok": True, "ledger": ledger}
 
 
+def cmd_search_batch(args: list[str], ctx: dict) -> dict:
+    del ctx
+    parser = JsonParser(prog="ckrs search-batch", add_help=False)
+    parser.add_argument("--registry", type=Path, required=True)
+    src = parser.add_mutually_exclusive_group(required=True)
+    src.add_argument("--queries-json")
+    src.add_argument("--queries-file", type=Path)
+    parser.add_argument("--scope-id")
+    parser.add_argument("--summary-only", action="store_true",
+                        help="相容旗標：search-batch 一律只回 summary receipt")
+    parser.add_argument("--out", type=Path, required=True)
+    ns = parser.parse_args(args)
+    raw = (ns.queries_file.read_text(encoding="utf-8-sig")
+           if ns.queries_file is not None else ns.queries_json)
+    try:
+        decoded = json.loads(raw)
+    except Exception as exc:  # noqa: BLE001
+        raise CliError("BAD_ARGUMENTS", f"queries JSON 無效：{exc}", 2) from exc
+    if isinstance(decoded, dict):
+        decoded = decoded.get("queries")
+    if not isinstance(decoded, list) or not (2 <= len(decoded) <= 8):
+        raise CliError("BAD_ARGUMENTS", "queries 必須是 2..8 個字串的陣列", 2)
+    queries = []
+    for item in decoded:
+        if not isinstance(item, str) or not item.strip():
+            raise CliError("BAD_ARGUMENTS", "每個 query 必須是非空字串", 2)
+        queries.append(item.strip())
+    registry = _load_registry(ns.registry)
+    if ns.scope_id and ns.scope_id != registry["scope_id"]:
+        raise CliError(
+            "SCOPE_MISMATCH",
+            f"要求 scope {ns.scope_id!r}，但 registry 為 {registry['scope_id']!r}", 3)
+    out = ns.out
+    if out.exists():
+        raise CliError("OUT_EXISTS", f"batch out 已存在：{out}", 2)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tmp_out = Path(tempfile.mkdtemp(prefix=".search-batch-", dir=str(out.parent)))
+    try:
+        rows = []
+        deduped: dict[str, dict] = {}
+        hit_queries = 0
+        no_match_queries = 0
+        source_truncated = False
+        for index, query in enumerate(queries, start=1):
+            slug = f"q{index:02d}"
+            qout = tmp_out / slug
+            search_args = [
+                "--registry", str(ns.registry),
+                "--query", query,
+                "--summary-only",
+                "--out", str(qout),
+            ]
+            if ns.scope_id:
+                search_args.extend(["--scope-id", ns.scope_id])
+            receipt = cmd_search(search_args, {})
+            ledger_path = qout / "query-ledger.json"
+            ledger = read_json(ledger_path)
+            status = ledger.get("operation_status") or "UNKNOWN"
+            total = ledger.get("findings_total")
+            if not isinstance(total, int):
+                total = len(ledger.get("findings") or [])
+            if status in ("SUCCESS", "PARTIAL") and total > 0:
+                hit_queries += 1
+                outcome = "HIT"
+            elif status == "SUCCESS" and total == 0:
+                no_match_queries += 1
+                outcome = "NO_MATCH"
+            else:
+                outcome = "LIMITED"
+            for root in ledger.get("roots") or []:
+                if root.get("locators_truncated"):
+                    source_truncated = True
+                for loc in root.get("locators") or []:
+                    if not isinstance(loc, dict):
+                        continue
+                    key = "|".join(str(loc.get(k, "")) for k in (
+                        "root_id", "path", "line", "column"))
+                    if key not in deduped:
+                        deduped[key] = dict(loc)
+            rows.append({
+                "slug": slug,
+                "query": query,
+                "ledger_ref": f"{slug}/query-ledger.json",
+                "operation_status": status,
+                "query_outcome": outcome,
+                "retrieval_mode": ledger.get("retrieval_mode") or "unknown",
+                "findings_total": total,
+                "findings_truncated": bool(ledger.get("findings_truncated")),
+                "receipt_ok": bool(receipt.get("ok")),
+            })
+        locators = [deduped[k] for k in sorted(deduped)]
+        batch = {
+            "schema_version": SCHEMA_VERSION,
+            "kind": "SearchBatchLedger",
+            "created_at": utc_now(),
+            "scope_id": ns.scope_id or "",
+            "query_count": len(rows),
+            "hit_queries": hit_queries,
+            "no_match_queries": no_match_queries,
+            "queries": rows,
+            "locators_total_raw": sum(r["findings_total"] for r in rows),
+            "deduped_locator_count": (
+                None if source_truncated else len(locators)),
+            "deduped_locator_count_observed": len(locators),
+            "dedupe_source_truncated": source_truncated,
+            "dedupe_complete": not source_truncated,
+            "deduped_locators": locators[:200],
+            "locators_truncated": len(locators) > 200,
+            "limitations": [
+                "search-batch is exact lexical retrieval only; not semantic/verified truth",
+                "per-query ledgers remain canonical; batch ledger is a compact summary",
+            ],
+        }
+        if source_truncated:
+            batch["limitations"].append(
+                "root locator cap truncated at least one per-query ledger; deduped count is not complete")
+        batch_path = tmp_out / "batch-ledger.json"
+        write_json_atomic(batch_path, batch)
+        tmp_out.rename(out)
+    except BaseException:
+        shutil.rmtree(tmp_out, ignore_errors=True)
+        raise
+    return {
+        "ok": True,
+        "kind": "SearchBatchReceipt",
+        "scope_id": ns.scope_id,
+        "query_count": len(rows),
+        "hit_queries": hit_queries,
+        "no_match_queries": batch["no_match_queries"],
+        "deduped_locator_count": batch["deduped_locator_count"],
+        "deduped_locator_count_observed": batch["deduped_locator_count_observed"],
+        "dedupe_source_truncated": source_truncated,
+        "dedupe_complete": batch["dedupe_complete"],
+        "queries": rows,
+        "batch_ledger_ref": "batch-ledger.json",
+        "batch_ledger_sha256": sha256_bytes((out / "batch-ledger.json").read_bytes()),
+        "findings_full_materialized": False,
+    }
+
+
 def register(api) -> None:
     api.command("search", cmd_search,
                 "主動盤點授權 roots 與 Session 附件並執行精確查詢",
                 aliases=("knowledge-search",))
+    api.command("search-batch", cmd_search_batch,
+                "單次執行多個授權 search queries；回 compact dedupe receipt")

@@ -1,5 +1,11 @@
 # HANDOFF — CKRS v0.5.0 Released & Session Closed (2026-12-19)
 
+> **Branch note:** this file records the historical v0.5.0 release handoff on
+> `main`. On `feat/ckrs-v0.6-native-orchestration-2026.12.19`, the v0.6
+> candidate implements the native orchestration proposals below; see
+> `V0.6-CANDIDATE.md`. References below to unimplemented v0.6 work describe
+> the v0.5.0 release snapshot only.
+
 ## 0. 一句話交接
 
 **CKRS v0.5.0 已正式升格主用、併入並推送 `main`、發布 GitHub Release `v0.5.0` 與 GPT 更新 zip；本地 canonical main 為 `product\CKRS-c01`。本 session 的稽核、工程衛生與結案已完成。** v0.5 public-RFC dev pilot 仍是 `COST_FAIL`（保留反證，不宣稱全面勝過 Native）；下一步若要做能力改良，屬新的 v0.6 工作，須另立目標與新 pre-registration。
@@ -88,7 +94,7 @@ Zip integrity check:
 
 ## 5. 新 Session 可直接接續的未完項目
 
-1. **v0.6 能力改良（主要研究／工程後續，未實作）：**
+1. **v0.6 能力改良（v0.5.0 後續；v0.6 candidate branch 已實作，仍待新 A/B）：**
    - 根據 `RCA_RESULT_V05.md`，先做短題／單一來源的 O0–O2 fast path，避免 v0.5 在短 RFC 題上 20–29 次工具呼叫；
    - 合併批次查詢、預設裁剪工具輸出、加入工具回合 budget；
    - 在 false-premise／engineering 題補跨 RFC 替代防護與 negative tests；

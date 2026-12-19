@@ -18,7 +18,16 @@
   },
   "research": {
     "multi_agent_default": true,
-    "simple_single_agent_allowed": true
+    "simple_single_agent_allowed": false,
+    "native_orchestration": {
+      "required": true,
+      "goal_required": true,
+      "execplan_required": true,
+      "min_lanes": 2,
+      "max_lanes": 4,
+      "receipt_required": true,
+      "missing_capability_policy": "BLOCKED_HOST_CAPABILITY_OR_EXPLICIT_LIMITED"
+    }
   },
   "deployment": {
     "auto_install": false,

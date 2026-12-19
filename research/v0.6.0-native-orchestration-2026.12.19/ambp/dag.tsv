@@ -1,0 +1,8 @@
+task_id	depends_on	write_scope	expected
+V6-T01		plugin-dist/ckrs/scripts/ckrs_runtime/brief.py;skills/research/SKILL.md;config/ckrs/source-config.example.json;plugin metadata	Mandatory orchestration contract + GoalCard/ExecPlan + profile route tested
+V6-T02	V6-T01	plugin-dist/ckrs/scripts/ckrs_runtime/orchestration.py;jit.py;cli registration	bootstrap/receipt verifier/batch advance/max_gap_rounds GREEN
+V6-T03	V6-T01	skills/knowledge-search/ckrs_module.py;orchestration.py	search-batch + research-closeout GREEN with strict failure non-zero
+V6-T04	V6-T01	skills/research/references/methods;skills/research/SKILL.md	Triggered cross-document checklist and report fields present
+V6-T05	V6-T02,V6-T03,V6-T04	tests plugin-dist/ckrs/tests	New RED->GREEN tests + full pytest GREEN
+V6-T06	V6-T05	files implicated by fresh review	Fresh review ACCEPT or P0/P1 closed; RCA + fix + regression recorded
+V6-T07	V6-T06	research/v0.6.0-native-orchestration-2026.12.19; branch push	AMBP compile/selfcheck/import; evidence manifest; push readback; main/tag untouched

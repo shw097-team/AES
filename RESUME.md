@@ -1,5 +1,11 @@
 # RESUME — CKRS v0.5.0 Released & Session Closed (2026-12-19)
 
+> **Feature branch update:** `feat/ckrs-v0.6-native-orchestration-2026.12.19`
+> now carries the v0.6.0 native-orchestration candidate implementation and
+> evidence. Read `V0.6-CANDIDATE.md` and
+> `research/v0.6.0-native-orchestration-2026.12.19/` for the new resume point.
+> `main` and v0.5.0 remain the formal release baseline.
+
 ## Current resume point
 
 - Product: CKRS plugin **v0.5.0**, formally released / primary / closed on
@@ -24,9 +30,10 @@
   preferences 4–4; critical errors 0/0). No global superiority claim.
 - v0.3.0 formal evaluation v2 (`UPGRADE_EFFECTIVE`) remains frozen historical
   evidence in `research/evidence-v2-2026.12.18/`, not reused for v0.5.
-- v0.6 proposals are recorded in
+- v0.6 proposals were recorded in
   `research/v0.5.0-outcome-closure-2026.12.19/ab_rfc_pilot_2026-12-19/results/RCA_RESULT_V05.md`
-  and are not implemented.
+  as v0.5 follow-up; this v0.6 candidate branch implements them and adds
+  mandatory native Goal/ExecPlan/read-only multi-subagent orchestration.
 
 ## Quick verification
 

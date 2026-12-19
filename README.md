@@ -88,8 +88,8 @@ python -m aes verify-manifest --manifest FILE --run-dir DIR
 - **CKRS v0.5.0 rebaseline**：Owner 決策 v0.5.0 唯一基線、v0.6.1／0.6.2 失敗反例；profile `plugin_bindings.ckrs=0.5.0`、plugin tree `6fbabda…`；舊 0.6.1 binding 在 activation 一律 `DEPRECATED_CKRS_BINDING`。
 - **P-1 凍結快照**：`AES_Workspace/AES-PA-ASES`（main `8a9493e`）與 `AES_Workspace/AES-CKRS`（main `2ec7090`/v0.5.0）是無 origin 的獨立本機 clone；`freeze-manifests/BASELINE-FREEZE.json` 與兩份 SHA-256 inventory；目錄別名不改 plugin identity。
 - **v0.5 bridge**：`aes bind-ckrs-v050` 驗 brief↔JIT、required JIT nodes、triggered O6、query-summary、report-audit、delivery-manifest 與 canonical report；缺件／tamper／legacy 0.6 artifact 皆 fail-closed。
-- **live doctor**：`aes doctor --ckrs-root <AES-CKRS/plugin-dist/ckrs>` 唯讀跑 CKRS `version`，版本／tree 相符才 `VERIFIED_READBACK`；不符回 `BINDING_MISMATCH`、exit 1；未提供旗標只標 `NOT_PROVIDED`。
-- **Goal/Plan 不重置**：`goal_bindings(goal_key PK, mission_id UNIQUE)`；同 goal_key 新 mission alias → `GOAL_KEY_CONFLICT`；`round finish --outcome ACCEPTED` 必填 `--acceptance-digest` 64 hex 與 `--evidence-ref`，缺 → `ACCEPTANCE_EVIDENCE_REQUIRED`。
+- **live doctor**：`aes doctor --ckrs-root <AES-CKRS/plugin-dist/ckrs>` 唯讀跑 CKRS `version`，JSON object 的 name=`ckrs`、version `0.5.0`、tree `6fbabda…`、`runtime_dependency_on_pa_ases=false` 全符才 `VERIFIED_READBACK`；不符回 `BINDING_MISMATCH`、exit 1；未提供旗標只標 `NOT_PROVIDED`。
+- **Goal/Plan 不重置**：`goal_bindings(goal_key PK, mission_id UNIQUE)`；`goal_key` 必填 64-hex（通常 GoalCard canonical_digest），缺 → `GOAL_KEY_REQUIRED`；同 goal_key 新 mission/binding alias → `GOAL_KEY_CONFLICT`；`round finish --outcome ACCEPTED` 必填 `--acceptance-digest` 64 hex 與 `--evidence-ref`，缺 → `ACCEPTANCE_EVIDENCE_REQUIRED`。
 - **Activation 真消費**：`activation validate --ckrs-full` 於 M2–M4 無 v0.5 binding → `CKRS_BINDING_REQUIRED`；M1 必須 `single_lane_reason`。
 - **CEE provenance**：非 synthetic PASS 需 trial `telemetry_verified`、`raw_ref`、`judge_provenance`（獨立 judge）；缺／錯型 → `EVIDENCE_UNVERIFIED`／`NOT_PROVEN`，synthetic 仍 `NOT_PROVEN`。
 - **AMBP r3**：`sources.json` 2026.12.20-r3（14 turns／24 REQ／26 DAG／35 AC）經 PA-ASES Blueprint Compiler 重編，digest 以 `AMBP/bundle/bundle.json` 為準。

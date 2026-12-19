@@ -107,7 +107,7 @@
 - **Acceptance hint**：`tests/test_round_guard.py`（strategy/effect 相關 tests）。
 
 ### REQ-AES-007 — Lane caps & isolation
-- **MUST**：LaneMatrix 1–4 lanes（CKRS full 必須 2–4、`read_only=true`、`canonical_writer=false`）；共享同時 active children ≤3（4 lanes 分波 `[3,1]`）；lane write_scope 互斥；Python threads/順序 spawn/同 cwd 不算 native lanes；worktree/AC08 證據另計；單 lane 需 `SINGLE_LANE_JUSTIFIED`（Profile 規則；不在 CKRS receipt 內）。
+- **MUST**：LaneMatrix 1–4 lanes（CKRS full 必須 2–4、`read_only=true`、`canonical_writer=false`）；共享同時 active children ≤3（4 lanes 分波 `[3,1]`）；lane write_scope 互斥；Python threads/順序 spawn/同 cwd 不算 native lanes；worktree/AC08 證據另計；單 lane 需 `single_lane_reason`，缺失回 `SINGLE_LANE_JUSTIFIED_REQUIRED`（Profile 規則；不在 CKRS receipt 內）。
 - **MUST**：mode activation：M1 需 ExecPlan；M2–M4 需 GoalCard+ExecPlan+HostCapabilityReceipt；缺則 `ACTIVATION_REQUIRED`；blocked host 拒；M3 在 portable plan 下 `strict_native_claim=BLOCKED_LIMITED_PORTABLE_FALLBACK`；ActivationReceipt `host_authenticity_verified=false`。
 - **Acceptance hint**：`tests/test_orchestration.py::test_lanes_ckrs_range_waves_and_disjoint`、`test_lanes_overlap_duplicate_canonical_writer`、`test_activation_modes_require_goal_plan_host_and_portable_flag`。
 

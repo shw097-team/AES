@@ -1,12 +1,12 @@
-# Proposal: build-aes（AES v0.1.0 First Usable Candidate）
+# Proposal: build-aes（AES v0.3.0 全域整合升級候選）
 
 | 欄位 | 內容 |
 |---|---|
 | Change ID | `build-aes`（唯一 active change） |
-| 日期 | 2026-12-19（Asia/Taipei） |
-| Revision | `2026.12.19-r1` |
-| 狀態 | `FIRST_USABLE_CANDIDATE`；非正式釋出（`formal_release=NOT_AUTHORIZED`） |
-| 套件 | `src/aes/`、`aes-stack` `0.1.0`（`VERSION="0.1.0"`、`AMBP_REVISION="2026.12.19-r1"`） |
+| 日期 | 2026-12-20（Asia/Taipei；原提案 v0.1.0 2026-12-19） |
+| Revision | `2026.12.20-r3` 現行（v0.1 r1／v0.2 r2 為歷史） |
+| 狀態 | v0.3.0 全域整合升級候選；`TEST_ENV_ONLY`、非正式釋出（`formal_release=NOT_AUTHORIZED`） |
+| 套件 | `src/aes/`、`aes-stack` `0.3.0`（`VERSION="0.3.0"`、`AMBP_REVISION="2026.12.20-r3"`） |
 | Canonical writer | Main |
 
 ## Why

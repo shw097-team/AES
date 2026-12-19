@@ -250,3 +250,15 @@ Delivery evidence SHALL include full pytest, E2E, fresh review, secret scan, man
 #### Scenario: Version and live CKRS check
 - **WHEN** AES v0.3.0 runs
 - **THEN** version is `0.3.0`, AMBP `2026.12.20-r3`; `doctor --ckrs-root` reports `VERIFIED_READBACK` only when live CKRS name/version/tree match, otherwise `ok=false`
+
+#### Scenario: P-1 curated frozen snapshots
+- **WHEN** AES-PA-ASES and AES-CKRS snapshots are verified
+- **THEN** PA tree `54b886d…` and CKRS tree `b48c570…`/plugin tree `6fbabda…` match; clones have baseline tags and no origin remote; plugin ids/versions and source workspaces are unchanged; SHA-256 inventories are present and private
+
+#### Scenario: AMBP r3 compile and bounded engineering LOOP
+- **WHEN** `AMBP/sources.json` r3 is compiled and the engineering LOOP is reported
+- **THEN** PA-ASES compiler emits four PACK, dag, discovery and verified bundle with matching digest; engineering iterations are numbered 1..N with N≤5 and include execute/review/test/research/rca/repair/regression/acceptance; product L3 remains capped at 3
+
+#### Scenario: Delivery evidence and honesty boundary
+- **WHEN** v0.3.0 delivery is claimed
+- **THEN** full pytest raw, E2E, fresh review, secret scan, wheel/install/restore or rollback, manifest, GitHub readback and clean clone are present; `1+1>2`/quality/cost superiority remain NOT_PROVEN, Native Plan LIMITED, host_authenticity_verified=false, PA PRODUCT_HOLD/J5 pending, licenses PENDING, formal release NOT_AUTHORIZED

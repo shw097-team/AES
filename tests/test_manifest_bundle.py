@@ -15,6 +15,8 @@ def test_manifest_build_and_verify_roundtrip(tmp_path):
     (run / "sub").mkdir(parents=True)
     (run / "a.txt").write_text("alpha", encoding="utf-8")
     (run / "sub" / "b.json").write_text('{"b":1}', encoding="utf-8")
+    (run / ".git").mkdir()
+    (run / ".git" / "config").write_text("[core]\n", encoding="utf-8")
     out = run / "delivery-manifest.json"
     rec = build_manifest(run, out)
     assert rec["ok"] is True and rec["file_count"] == 2

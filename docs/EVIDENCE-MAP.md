@@ -11,7 +11,7 @@
 | CKRS 0.6.1 run 可被父 mission Goal/Plan 綁定 | `evidence/e2e/ckrs-binding-receipt.json`、`evidence/external/ckrs-run-2026-12-19/*` | 真 CKRS gate run（4 read-only lanes、COMPLETED）之唯讀重驗 | 結構性 `LOCAL_TEST_ENV_ONLY_STRUCTURAL`；`host_authenticity_verified=false`；不證明研究品質 |
 | Round guard：三輪上限、early stop、resume 不重置、strategy cap、effect reconcile/retry | `tests/test_round_guard.py`、`evidence/e2e/round-effect-demo.json`、`evidence/tests/pytest-full.txt` | 本地真 CLI＋pytest（23 tests in round/orchestration parts）；SQLite 交易 | 本機鎖不是安全邊界；receiver fencing/受信時鐘未做（production HOLD） |
 | Plan/DAG/scope/lanes/activation 契約 | `tests/test_orchestration.py`、`tests/test_profile_contract.py`、`evidence/e2e/plan-validate.json` | 本地 pytest（18 tests across modules） | 不證明真多 worktree／AC08 真重疊；真宿主需另證 |
-| CKRS gate tamper/missing/bad digest 全拒 | `tests/test_ckrs_bridge.py`（6 tests） | 本地 pytest negative | 只證 bridge 契約，不證 CKRS 自身研究能力 |
+| CKRS gate tamper/missing/bad digest 全拒 | `tests/test_ckrs_bridge.py`（8 tests） | 本地 pytest negative | 只證 bridge 契約，不證 CKRS 自身研究能力 |
 | CEE 預登記/holdout/trial/G0→G1→G2/interaction | `tests/test_cee.py`（20 tests）、`evidence/e2e/cee-synthetic-demo.json` | 本地 pytest＋真 CLI synthetic demo | **synthetic demo 不是效果研究**；`1+1>2`、品質/成本勝出維持 `NOT_PROVEN` |
 | 全套回歸 | `evidence/tests/pytest-full.txt`、`evidence/tests/junit.xml`、`evidence/tests/pytest-receipt.json`（77 tests, 0 failed, 0 skipped） | TEST_ENV_ONLY local pytest | 非正式驗收、非 291/226、非 J5 |
 | E2E 真 CLI flow | `evidence/e2e/e2e-summary.json`、`evidence/e2e/e2e-run.stdout.txt`、`scripts/e2e_demo.py` | local、無網路 | 使用複製之 CKRS run receipts；host probe 為 caller list |
@@ -28,3 +28,4 @@
 - ❌ CKRS v0.6.1 gate 具 host authenticity 或正式 qualification（只 `STRUCTURAL_ONLY_LOCAL_TEST`）。
 - ❌ PA-ASES `PRODUCT_HOLD` 解除、J5 通過、291/226 重新驗收（本輪未跑、未改）。
 - ❌ 原生 Plan E2E 或 AC08 真並行已證（host `plan_available=false`；本輪未做真 worktree 重疊實驗）。
+

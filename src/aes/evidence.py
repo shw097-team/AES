@@ -39,7 +39,7 @@ def build_manifest(run_dir: str | Path, out: str | Path,
     for p in sorted(root.rglob("*")):
         if not p.is_file():
             continue
-        if "__pycache__" in p.parts or ".pytest_cache" in p.parts:
+        if "__pycache__" in p.parts or ".pytest_cache" in p.parts or ".git" in p.parts:
             continue
         rel = p.relative_to(root).as_posix()
         if p.name in skip or rel == "DELIVERY-MANIFEST.json":
@@ -97,7 +97,7 @@ def verify_manifest(manifest_path: str | Path, run_dir: str | Path) -> dict:
     for p in sorted(root.rglob("*")):
         if not p.is_file():
             continue
-        if "__pycache__" in p.parts or ".pytest_cache" in p.parts:
+        if "__pycache__" in p.parts or ".pytest_cache" in p.parts or ".git" in p.parts:
             continue
         rel = p.relative_to(root).as_posix()
         if p.name in ("delivery-manifest.json", "DELIVERY-MANIFEST.json") or rel == "delivery-manifest.json":

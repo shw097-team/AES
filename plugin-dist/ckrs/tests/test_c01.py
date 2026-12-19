@@ -113,6 +113,8 @@ def test_cli_version_is_real_entrypoint():
     assert body["ok"] is True
     assert body["name"] == "ckrs"
     assert body["version"] == "0.5.0"
+    assert body["release_class"] == "formal_release"
+    assert body["foundation_level"] == "PRIMARY_RELEASED_OUTCOME_DRIVEN_CLOSURE"
     assert len(body["plugin_tree_sha256"]) == 64
     assert body["plugin_identity"]["tree_sha256"] == body["plugin_tree_sha256"]
     assert body["plugin_root"] == str(PLUGIN.resolve())

@@ -1,57 +1,134 @@
-# CKRS Release Status — v0.3.0 (2026-12-18)
+# CKRS Release Status — v0.5.0 (2026-12-19)
 
 ## Current release
 
-- **Version:** `0.3.0`
+- **Version:** `0.5.0`
 - **Status:** **Owner-authorized formal release — Primary use / Public release / Product closure COMPLETE**
 - **Canonical branch:** `main` (public repository `https://github.com/shw097-team/CKRS`)
-- **Release tag:** `v0.3.0`
-- **Rollback LKG:** `v0.2.1` (archived snapshot remains available for rollback)
+- **Release tag:** `v0.5.0`
+- **Rollback LKG:** `v0.3.0` (prior formal primary release; tag/evidence preserved)
+- **Release artifact:** `releases/ckrs-0.5.0-skills-plugin.zip`
+- **Final plugin tree SHA-256:** `6fbabda2abf9252a32d7660966f5b33d1d688dfbab92f238068c3cab8e7ce82f`
 - **License:** `PENDING` — All rights reserved until the Owner selects license terms; see `LICENSE-PENDING.md` and `NOTICE.md`.
 
-## Owner authorization (2026-12-18, verbatim)
+## Owner authorization (2026-12-19, verbatim)
 
-> 1.用戶授權正式升格主用、對外發布、產品結案。
-> 2.授權上推REPO併入MAIN，並對REPO進行工程衛生整理，再以最新版內容對REPO首頁README和AGENTS進行重構升級。
-> 3.最後產出最新版的zip，供用戶上傳到GPT進行外掛程式的更新。
+> 你把0.5的zip產出，供用戶對GPT的CKRS外掛程式進行升級；
+> 你使用憑證把0.5升格為主用並發布，併入MAIN，連帶把zip和相關測試證據也上推；
+> 然後把REPO首頁的README和AGENTS，進行0.5對應的完整重構升級。
 
-## Formal evaluation v2 (release basis)
+## Release decision and evidence honesty
 
-- **Official `research_eval.py compare` verdict:** **`UPGRADE_EFFECTIVE`** (`ok=true`)
-- **v2 decision:** `UPGRADE_EFFECTIVE`
-- **Matrix:** 48 tasks (S1–S4) × 2 repeats × 3 arms; pre-registered common 3-judge median/majority protocol; one formal candidate generation after dev-split convergence.
-- **Metric summary (UPGRADE-030 vs CURRENT-022):**
-  - correctness `0.988194` vs `0.955556` (delta `+0.032639`)
-  - traceability `0.997917` vs `0.971528`
-  - breadth `0.997917` vs `0.955556` (`+0.042361`)
-  - depth `0.993287` vs `0.950694` (`+0.042593`)
-  - overall_coverage `0.995555` vs `0.953083` (`+0.042472`)
-  - usability `0.981250` vs `0.931250` (`+0.050000`)
-  - critical_errors `0` vs `1`
-- **Cost (task-level official compare):** mean `1.0759x`, p90 `1.6708x`, max `1.7928x` native (≤ 3x high-allowance cap).
-- **Validation:** 288/288 answers citation-valid (0 errors); 18/18 formal judge files + 3 dev judge files structurally valid; target `verify` PASS with `baseline_rechecked=true`.
-- **Digests:**
-  - pre-registration freeze: `07b81cb2aac7931382dad73a0758ef826b64f0005f3ca6f3fa3f84bbcd602576`
-  - baseline: `56e1bddffd5b11c9c116cffd3befc583f618b1728c2710940ad26c0718b9b722`
-  - target: `d39af11cbdb7b5950da8bcde6ad00fe8595de59898302075ea72fa1ade09d111`
-  - candidate evaluation: `bb4c819dd095250783e6b2dbc448979655db4864c352ca38881941910edd5961`
-  - comparison: `b39a7f8918161c0ad05659f101e9246d369d7f1713f499536bf7bcc3f450363d`
-- **Evidence location:** `research/evidence-v2-2026.12.18/` (report at `research/evidence-v2-2026.12.18/report/EVALUATION_V2_REPORT.md`).
+Owner authorization promotes v0.5.0 to primary use and releases it. This is an
+**Owner-authorized release decision**, not a claim that the evidence gates for
+universal research superiority were met. The evidence verdicts below are
+retained without alteration:
+
+- v0.4.1 SUNF-VNMCE isolated A/B: **task-level PASS** (single task × 2
+  repeats). Evidence: `research/v0.4.1-outcome-jit-2026.12.18/`.
+- v0.5 public-RFC dev pilot: **`COST_FAIL`** (original ≤1.5× wall / ≤2×
+  tokens target not met; quality superiority not proven). Evidence:
+  `research/v0.5.0-outcome-closure-2026.12.19/ab_rfc_pilot_2026-12-19/results/`.
+- v0.3.0 formal evaluation v2 (`UPGRADE_EFFECTIVE`, 48×2×3):
+  **frozen historical evidence** for v0.3.0, not reused as v0.5 acceptance.
+
+**No claim is made that v0.5.0 is globally faster, cheaper, or more capable
+than Native research.** v0.6 proposals in `RCA_RESULT_V05.md` are not
+implemented in this release.
+
+## Evidence summary
+
+### v0.4.1 isolated SUNF-VNMCE task gate — PASS (task-level scope)
+
+- 2 arms × 2 repeats; two fresh blind judges; prompts differed only by the
+  explicit mount / non-mount prefix and named v0.4.1.
+- CKRS **122/256** vs Native **113/256**; both judges preferred a CKRS case.
+- Wall **1.3027×** (≤1.5×), main tokens **1.4834×** (≤2.0×), aggregate tokens
+  **1.5537×** (≤2.0×), critical errors **0 / 0**.
+- Scope: SUNF-VNMCE single task only; no broad benchmark claim.
+- Report: `research/v0.4.1-outcome-jit-2026.12.18/ab_run_2026-12-19_r1/AB_RESULT.md`.
+
+### v0.5 public-RFC dev pilot (r3) — `COST_FAIL`
+
+- 4 pre-existing formal-v2 dev-split tasks (`S1-02`, `S2-03`, `S3-02`,
+  `S4-03`) × 2 arms × 1 repeat = 8 cells; 2 fresh-context blind judges; public
+  RFC 6749/7636/9449/9700 corpus only (no HQMCF payload).
+- Validity passed: 8/8 valid, exit 0, no seed mutation, CKRS install tree
+  match, 0 sandbox infrastructure errors, runtime probe `ok=true`, usage audit
+  CKRS command marker 4/4 vs Native 0/4; copied auth files removed.
+- Cost failed: wall **1.7285×** (gate ≤1.5×), main tokens **3.0561×**
+  (gate ≤2.0×), aggregate tokens **3.1428×** (gate ≤2.0×).
+- Quality gates not met: J1 average /32 CKRS **31.75** vs Native **32.0**;
+  J2 **31.5** vs **31.75**; task preferences CKRS **4** / Native **4** (both
+  judges preferred CKRS on S1-02/S2-03 and Native on S3-02/S4-03); required
+  points 17/17 both arms; critical errors 0/0.
+- Root cause: CKRS skill produced 20–29 tool calls per task vs Native 4–16,
+  accumulating input tokens far beyond budget on short single-source tasks;
+  S3/S4 also lacked some cross-RFC alternatives/negative tests present in
+  Native answers.
+- Protocol manifest was frozen before execution (`protocol-manifest.json`);
+  r1 pre-cell driver bug and r2 sandbox provisioning/runtime confound were
+  documented in `results/RCA_PRE_R3.md`; r3 is the first and only measured
+  iteration. Results/RCA: `results/AB_RESULT.md`, `result.json`,
+  `RCA_RESULT_V05.md`.
+
+### v0.3.0 formal evaluation v2 — frozen historical baseline
+
+- Official `research_eval.py compare` verdict: `UPGRADE_EFFECTIVE`; 48 tasks ×
+  2 repeats × 3 arms; 3-judge median/majority protocol; 288/288 answers
+  citation-valid; comparison digest
+  `b39a7f8918161c0ad05659f101e9246d369d7f1713f499536bf7bcc3f450363d`.
+- Evidence: `research/evidence-v2-2026.12.18/`. This directory and its
+  receipts are unchanged and are not current v0.5 acceptance.
 
 ## Release artifact for GPT (ChatGPT) plugin update
 
-- **Archive:** `releases/ckrs-0.3.0-skills-plugin.zip`
-- **SHA-256:** `cdaaecd485ab8c6cc1ebe7fbee7eba9b36e04068643cc5e0e60d13fa1bd21ba0`
-- **Size:** 184,919 bytes; **45 files**
-- **Layout:** `plugin.json` at ZIP root; `skills/<name>/SKILL.md` for the three Skills; `scripts/`, `config/`, `dependencies.json`, `README.md`; excludes `tests/`, `__pycache__/`, `*.pyc`, `.pytest_cache/`.
-- **Manifest:** name `ckrs`, version `0.3.0`, displayName `CKRS`, shortDescription `Research & knowledge search` (27 chars), category `Developer Tools`.
+- **Archive:** `releases/ckrs-0.5.0-skills-plugin.zip` (also attached to GitHub
+  Release `v0.5.0`)
+- **SHA-256:** `9a33989e4fa95338c35260764a46b2da8059cc84e79f89c9a216230ddf3cae37`
+- **Size / files:** 207,502 bytes; 48 files
+- **Layout:** `plugin.json` at ZIP root; `skills/<name>/SKILL.md` for
+  `research`, `knowledge-search`, `technical-investigation`; `scripts/`,
+  `config/`, `dependencies.json`, `README.md`; excludes `tests/`,
+  `__pycache__/`, `*.pyc`, `.pytest_cache/`.
+- **Manifest:** name `ckrs`, version `0.5.0`, displayName `CKRS`,
+  shortDescription `Research & knowledge search` (27 chars), category
+  `Developer Tools`.
+- **Provenance:** `releases/ckrs-0.5.0-package-manifest.json` (SHA-256
+  `7fa97b66ec06c10114258ed205fc601690669abfcb4fa0f15c14adab7d8b8d9e`),
+  `releases/ckrs-0.5.0-package-report.json`,
+  `releases/ckrs-0.5.0-release-receipt.json`.
 - Upload this archive to GPT (ChatGPT) to update the CKRS plugin.
 
 ## Product verification
 
-- Product test suite: **86 passed** (`python -B -m pytest -q -p no:cacheprovider --ignore=tests/technical-investigation/fixtures tests plugin-dist/ckrs/tests`).
-- Repository hygiene: `.gitignore` added; `.pytest_cache` removed; CI version assertion updated to `0.3.0`; tracked local-path/credential scan clean; README/AGENTS/status docs refactored to current v0.3.0 content.
+- Product test suite on final release tree: **104 passed** in 130.39s
+  (`python -B -m pytest -q -p no:cacheprovider --ignore=tests/technical-investigation/fixtures tests plugin-dist/ckrs/tests`);
+  log/receipt: `releases/ckrs-0.5.0-pytest.txt`,
+  `releases/ckrs-0.5.0-pytest-receipt.json`.
+- Package self-check: extracted zip `version` reports `0.5.0`,
+  `release_class: formal_release`,
+  `foundation_level: PRIMARY_RELEASED_OUTCOME_DRIVEN_CLOSURE`, and tree
+  digest `6fbabda2...7ce82f` equal to source; official isolated CLI
+  `plugin marketplace add` / `plugin add` / `plugin list` succeeded and
+  installed tree matched (`releases/ckrs-0.5.0-install-probe.json`).
+- LKG rollback: v0.3.0 zip SHA verified and rollback/restore drill passed.
+- Repository docs: root `README.md` and `AGENTS.md` refactored for v0.5.0;
+  `STATUS.md`, `CLOSEOUT.md`, `HANDOFF.md`, `RESUME.md`, `VERSION.json`,
+  `plugin-dist/ckrs/README.md` and CI version assertion (`0.5.0`) updated.
 
-## Historical release
+## Historical releases and records
 
-- `v0.2.1` (2026-12-16) was the prior Owner-authorized primary release and remains the rollback LKG. Historical v0.2.1 clauses, AMBP r2–r7 receipts and old receipts are retained in git history and `bundle/`, `packs/`, `snapshots/`, `support/` as read-only history; they are not reused as v0.3.0 acceptance.
+- `v0.3.0` (2026-12-18) was the prior Owner-authorized primary release
+  (`UPGRADE_EFFECTIVE` under formal v2); its tag, receipts and
+  `research/evidence-v2-2026.12.18/` remain unchanged and serve as rollback
+  LKG.
+- `v0.2.1` (2026-12-16) and older AMBP r2–r7 artifacts under `bundle/`,
+  `packs/`, `snapshots/`, `support/`, `cases/`, `approvals/`, `delivery/` are
+  read-only history. They are not reused as v0.5 acceptance.
+- Pre-release v0.5 candidate evidence under
+  `research/v0.5.0-outcome-closure-2026.12.19/` is preserved as recorded; the
+  final release tree differs from candidate tree `cd64938f...` only in
+  release metadata (`release_class` / `foundation_level`), plugin README and
+  the matching test assertion; research behavior is unchanged and final tree
+  passed 104 tests.

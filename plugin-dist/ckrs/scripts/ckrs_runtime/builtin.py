@@ -94,8 +94,8 @@ def cmd_version(args: list[str], ctx: dict) -> dict:
         "entries": _skill_entries(plugin_root),
         "runtime_dependency_on_pa_ases": dep_runtime,
         "dependency_metadata_source": deps_source,
-        "release_class": "private_candidate",
-        "foundation_level": "CONVERGENCE_PRIVATE_CANDIDATE_READ_CAPABILITIES",
+        "release_class": "formal_release",
+        "foundation_level": "PRIMARY_RELEASED_OUTCOME_DRIVEN_CLOSURE",
     }
 
 

@@ -1,41 +1,81 @@
-# CLOSEOUT — CKRS v0.3.0 Formal Release (2026-12-18)
+# CLOSEOUT — CKRS v0.5.0 Formal Release (2026-12-19)
 
 | Item | Value |
 |---|---|
-| Mission | CKRS v0.3.0 formal promotion, release and product closure |
-| Product | CKRS Codex plugin `v0.3.0` |
-| Release verdict | **FORMAL_RELEASED / PRIMARY / CLOSED** (Owner-authorized 2026-12-18) |
-| Formal evaluation | v2 official `UPGRADE_EFFECTIVE` |
-| Canonical branch / tag | `main` / `v0.3.0` |
-| Rollback LKG | `v0.2.1` |
-| Release artifact | `releases/ckrs-0.3.0-skills-plugin.zip` (184,919 bytes; 45 files; SHA-256 `cdaaecd485ab8c6cc1ebe7fbee7eba9b36e04068643cc5e0e60d13fa1bd21ba0`) |
+| Mission | CKRS v0.5.0 formal promotion, release and product closure |
+| Product | CKRS Codex plugin `v0.5.0` (`release_class: formal_release`) |
+| Release verdict | **FORMAL_RELEASED / PRIMARY / CLOSED** (Owner-authorized 2026-12-19) |
+| Evidence disposition | v0.4.1 SUNF task-gate PASS (scope-limited); v0.5 public-RFC pilot **`COST_FAIL`** retained; v0.3.0 v2 frozen baseline preserved |
+| Canonical branch / tag | `main` / `v0.5.0` |
+| Rollback LKG | `v0.3.0` |
+| Release artifact | `releases/ckrs-0.5.0-skills-plugin.zip` (207,502 bytes; 48 files; SHA-256 `9a33989e4fa95338c35260764a46b2da8059cc84e79f89c9a216230ddf3cae37`) |
+| Final plugin tree SHA-256 | `6fbabda2abf9252a32d7660966f5b33d1d688dfbab92f238068c3cab8e7ce82f` |
+| Final regression | 104 passed (`releases/ckrs-0.5.0-pytest.txt` / receipt) |
+| Official install / rollback | Isolated official CLI install tree match; v0.3.0 rollback passed (`releases/ckrs-0.5.0-install-probe.json`) |
 
-## Owner authorization (verbatim, 2026-12-18)
+## Owner authorization (verbatim, 2026-12-19)
 
-> 1.用戶授權正式升格主用、對外發布、產品結案。
-> 2.授權上推REPO併入MAIN，並對REPO進行工程衛生整理，再以最新版內容對REPO首頁README和AGENTS進行重構升級。
-> 3.最後產出最新版的zip，供用戶上傳到GPT進行外掛程式的更新。
+> 你把0.5的zip產出，供用戶對GPT的CKRS外掛程式進行升級；
+> 你使用憑證把0.5升格為主用並發布，併入MAIN，連帶把zip和相關測試證據也上推；
+> 然後把REPO首頁的README和AGENTS，進行0.5對應的完整重構升級。
 
 ## Delivered
 
-1. **Formal v2 release basis:** pre-registered common 3-judge protocol, re-judged native/current baseline, frozen target `d39af11c...`, dev-split convergence, single formal 48×2×3 run, official verdict `UPGRADE_EFFECTIVE` (comparison digest `b39a7f89...`); evidence in `research/evidence-v2-2026.12.18/`.
-2. **Product promotion and closure:** `plugin-dist/ckrs` version 0.3.0 promoted; status/release/version/closeout/handoff/resume docs updated; public `main` merged and released under tag `v0.3.0`.
-3. **Repository engineering hygiene:** `.gitignore` added; `.pytest_cache` removed; CI workflow version assertion updated (0.3.0 + shortDescription ≤30 check); tracked local-path/secret scan clean; README, AGENTS and plugin README refactored to current v0.3.0 content; historical AMBP records retained read-only.
-4. **GPT (ChatGPT) update package:** `releases/ckrs-0.3.0-skills-plugin.zip` — `plugin.json` at ZIP root, 3 Skills, CLI/config, no tests/caches; upload to GPT to update the CKRS plugin.
+1. **Product promotion:** `plugin-dist/ckrs` promoted as released v0.5.0;
+   `ckrs.py version` reports `release_class: formal_release`,
+   `foundation_level: PRIMARY_RELEASED_OUTCOME_DRIVEN_CLOSURE`, version
+   `0.5.0`, and the final tree digest. Plugin README and version test updated.
+2. **Release docs and repository guide:** root `README.md` and `AGENTS.md`
+   fully rewritten for v0.5.0 (current release, honest pilot limitations, v0.5
+   contracts, evidence map, commands, guardrails); `RELEASE-STATUS.md`,
+   `STATUS.md`, `CLOSEOUT.md`, `HANDOFF.md`, `RESUME.md`, `VERSION.json`, CI
+   version assertion and plugin README updated.
+3. **Release evidence:** `releases/` contains final zip, package manifest/
+   report, release receipt, official install probe, and final pytest log/
+   receipt. Candidate pilot protocol/results/RCA remain archived under
+   `research/v0.5.0-outcome-closure-2026.12.19/`.
+4. **GPT (ChatGPT) update package:** `releases/ckrs-0.5.0-skills-plugin.zip`
+   — `plugin.json` at ZIP root, three Skills, CLI/config/dependencies/README;
+   no tests or caches; also attached to GitHub Release `v0.5.0`.
+5. **GitHub integration:** feature branch merged into `main`, annotated tag
+   `v0.5.0` pushed, GitHub Release published with zip asset. Rollback LKG is
+   the prior released `v0.3.0`.
 
 ## Verification
 
-- Product suite: 86 passed (fixtures excluded).
-- Formal v2: 288/288 answer citations valid; 21/21 judge files valid; target `verify` PASS (`baseline_rechecked=true`).
-- Zip integrity: SHA-256 `cdaaecd485ab8c6cc1ebe7fbee7eba9b36e04068643cc5e0e60d13fa1bd21ba0`; 45 files; `plugin.json` 0.3.0, shortDescription 27 chars.
+- Product suite on final tree: **104 passed** in 130.39s (fixtures excluded).
+- Package manifest: 48 files, all SHA-256 listed; extracted zip `version`
+  matched source tree `6fbabda2...7ce82f`.
+- Official isolated Codex CLI: marketplace add, plugin add and plugin list
+  exit 0; installed version 0.5.0 / tree match; runtime dependency on PA-ASES
+  false.
+- LKG rollback: prior `ckrs-0.3.0-skills-plugin.zip` SHA-256 verified
+  (`cdaaecd4...21ba0`); rollback to 0.3.0 and restore to 0.5.0 passed.
 
 ## Residual limitations
 
-- LLM judging remains stochastic; formal v2 used 3 independent judges with pre-registered median/majority aggregation and retained raw outputs.
-- Baseline native/current answers were re-judged under v2 rather than regenerated (recorded in the pre-registration).
-- Historical AMBP r2–r7 frozen verifier artifacts remain read-only history and are not re-signed; no open-source license has been selected.
+- **v0.5 public-RFC dev pilot returned `COST_FAIL`**: wall 1.7285×
+  (gate 1.5×), main tokens 3.0561× (gate 2.0×), aggregate tokens 3.1428×;
+  blind judges did not rank CKRS above Native (J1 31.75 vs 32.0; J2 31.5 vs
+  31.75; preferences 4–4; critical errors 0/0). No global research superiority
+  or cost-efficiency claim is made for v0.5.0.
+- Pilot scope was 4 dev-split tasks × 1 repeat × 1 model; not a held-out
+  formal benchmark. v0.6 suggestions (short-task O0–O2 fast path, batched
+  query calls, tool-turn budget, cross-RFC false-premise/engineering
+  checklists) are recorded but not implemented.
+- `report-audit` coverage/locator checks are structural heuristics, not
+  semantic entailment; shorthand locators can contribute to counts unless
+  strict explicit file-locator validation is available.
+- v0.3.0 formal evaluation v2 is frozen historical evidence and is not reused
+  as v0.5 acceptance. Historical AMBP r2–r7 receipts remain read-only.
+- License remains pending: CKRS original content is All rights reserved until
+  the Owner selects terms (`LICENSE-PENDING.md`, `NOTICE.md`).
 
 ## Rollback
 
-- Rollback LKG: `v0.2.1` (archived snapshot/receipt under local `releases/` and repository history).
-- Do not reuse historical AMBP receipts as v0.3.0 acceptance; v0.3.0 acceptance rests on `research/evidence-v2-2026.12.18/`.
+- Rollback LKG: `v0.3.0`. Use the prior release zip
+  (`releases/ckrs-0.3.0-skills-plugin.zip` in local release archive / GitHub
+  Release `v0.3.0`) and its tagged commit if rollback is required.
+- Do not reuse historical AMBP receipts as v0.5 acceptance; v0.5 release
+  record is `RELEASE-STATUS.md`, `releases/ckrs-0.5.0-release-receipt.json`
+  and the evidence directories referenced above.

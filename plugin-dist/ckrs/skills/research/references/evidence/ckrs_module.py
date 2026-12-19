@@ -163,7 +163,7 @@ def _verify_coverage_channel(x: dict, source_roots: list[Path]):
         if query.casefold() not in actual.casefold():
             return False, "COVERAGE_QUERY_LINE_MISMATCH", {
                 "locator": locator, "query": query}
-        checked.append({"locator": locator, "resolved_path": str(resolved),
+        checked.append({"locator": locator, "relative_path": rel,
                         "line": line_no,
                         "line_sha256": sha256_bytes(actual.encode())})
     raw_ref = str(x.get("raw_ref") or "").strip()
@@ -190,7 +190,7 @@ def _verify_coverage_channel(x: dict, source_roots: list[Path]):
         return False, "COVERAGE_RAW_REF_FAMILY_NOT_HIT", {
             "raw_ref": raw_ref, "family": x.get("family")}
     return True, "VERIFIED_FILE_QUERY_AND_RAW_REF", {
-        "locators": checked, "raw_ref": str(resolved_raw),
+        "locators": checked, "raw_ref": raw_rel,
         "raw_ref_sha256": sha256_bytes(raw_data),
     }
 
@@ -227,16 +227,32 @@ def _source_ledgers(sources_raw: list[dict], source_roots: list[Path] | None = N
     groups = {}
     for s in sources.values():
         groups.setdefault(s["independence_group"], []).append(s)
+    locators = {str(s.get("locator")) for s in sources.values()
+                if s.get("locator")}
+    files = set()
+    for s in sources.values():
+        parsed = _parse_file_locator(str(s.get("locator") or ""))
+        if parsed:
+            files.add(parsed[0])
+    collapsed = len(sources) - len(groups)
     denominator = {
         "schema_version": SCHEMA_VERSION, "kind": "SourceDenominator",
         "source_records": len(sources),
+        "locator_count": len(locators),
+        "source_file_count": len(files),
         "independent_origin_count": len(groups),
-        "merged_duplicate_count": len(sources) - len(groups),
+        "same_origin_collapsed_record_count": collapsed,
+        # Compatibility alias: means same-origin record collapse, never a
+        # claim that the contents are duplicate copies.
+        "merged_duplicate_count": collapsed,
+        "cardinality_note": "source_records are entries; same-origin collapse is not duplicate-content count",
         "origins": [
             {
                 "independence_group": g,
                 "member_source_ids": [m["source_id"] for m in members],
                 "locators": [m.get("locator") for m in members],
+                "record_count": len(members),
+                "same_origin_collapsed_records": len(members) - 1,
                 "duplicate_or_mirror": len(members) > 1,
             }
             for g, members in sorted(groups.items())
@@ -256,7 +272,6 @@ def _source_ledgers(sources_raw: list[dict], source_roots: list[Path] | None = N
                 "provenance_complete": bool(s["provenance_complete"]),
                 "provenance_reason": s["provenance_reason"],
                 "provenance_basis": s["provenance_basis"],
-                "resolved_path": s["provenance_details"].get("resolved_path"),
             }
             for s in sources.values()
         ],
@@ -264,7 +279,86 @@ def _source_ledgers(sources_raw: list[dict], source_roots: list[Path] | None = N
     return sources, groups, denominator, snapshots
 
 
-def _eval_claim(claim: dict, sources: dict[str, dict]) -> tuple[dict, dict]:
+SENTINEL_CHALLENGE_RE = re.compile(
+    r"(NO[\s_-]*SUCH|NONEXISTENT|NO[\s_-]*COUNTEREXAMPLE|SENTINEL|"
+    r"THIS[\s_-]*DOES[\s_-]*NOT[\s_-]*EXIST|ZZ[\s_-]*NO[\s_-]*MATCH|"
+    r"IMPOSSIBLE[\s_-]*QUERY)",
+    re.IGNORECASE,
+)
+
+
+def _normalize_query(value: str) -> str:
+    return " ".join(str(value or "").split()).casefold()
+
+
+def _content_tokens(value: str) -> set[str]:
+    low = (value or "").casefold()
+    tokens = set(re.findall(r"[a-z0-9][a-z0-9_.:-]{2,}", low))
+    for chunk in re.findall(r"[\u3400-\u9fff]{2,}", low):
+        if len(chunk) <= 4:
+            tokens.add(chunk)
+        for i in range(0, max(0, len(chunk) - 1)):
+            tokens.add(chunk[i:i + 2])
+    return tokens
+
+
+def _semantic_alignment(claim: dict, support_ok: list[dict]) -> tuple[dict, bool]:
+    supplied = claim.get("semantic_alignment")
+    if not isinstance(supplied, dict):
+        return {
+            "status": "NOT_PERFORMED",
+            "basis": "NO_SEMANTIC_CHECK_SUPPLIED",
+            "independent_check": False,
+            "not_deterministic_entailment": True,
+        }, False
+    status_value = str(supplied.get("status") or "").upper()
+    status_aligned = status_value in {"PASS", "ALIGNED", "VERIFIED"}
+    if "aligned" in supplied:
+        aligned = (supplied.get("aligned") is True and status_aligned)
+    else:
+        aligned = status_aligned
+    source_id = str(supplied.get("source_id") or "")
+    quote = " ".join(str(supplied.get("quote") or "").split())
+    source = next((s for s in support_ok if s["source_id"] == source_id), None)
+    base = {
+        "independent_check": False,
+        "not_deterministic_entailment": True,
+        "source_id": source_id or None,
+        "quote_sha256": sha256_bytes(quote.encode("utf-8")) if quote else None,
+    }
+    if not aligned or source is None or not quote:
+        return {
+            **base,
+            "status": "INVALID_OR_UNBOUND",
+            "basis": "MISSING_ALIGNED_STATUS_SOURCE_OR_QUOTE",
+        }, False
+    excerpt = " ".join(str(source.get("excerpt") or "").split())
+    if quote not in excerpt:
+        return {
+            **base,
+            "status": "INVALID_OR_UNBOUND",
+            "basis": "QUOTE_NOT_FOUND_IN_BOUND_SUPPORT_EXCERPT",
+        }, False
+    claim_tokens = _content_tokens(str(claim.get("text") or ""))
+    quote_tokens = _content_tokens(quote)
+    overlap = sorted(claim_tokens & quote_tokens)
+    if not claim_tokens or not quote_tokens or not overlap:
+        return {
+            **base,
+            "status": "INVALID_OR_UNBOUND",
+            "basis": "NO_CONTENT_TOKEN_BINDING_BETWEEN_CLAIM_AND_QUOTE",
+            "claim_quote_overlap_terms": 0,
+        }, False
+    return {
+        **base,
+        "status": "DECLARED_QUOTE_BOUND",
+        "basis": "CALLER_DECLARED_ALIGNMENT_BOUND_TO_VERBATIM_QUOTE",
+        "claim_quote_overlap_terms": len(overlap),
+    }, True
+
+
+def _eval_claim(claim: dict, sources: dict[str, dict],
+                shared_challenge_queries: set[str] | None = None) -> tuple[dict, dict]:
     cid = str(claim.get("claim_id"))
     support_records = [sources[i] for i in claim.get("support_refs", [])
                        if i in sources]
@@ -284,52 +378,114 @@ def _eval_claim(claim: dict, sources: dict[str, dict]) -> tuple[dict, dict]:
         "RESOLVED_REFUTED", "RESOLVED_SUPERSEDED")
     challenge = claim.get("challenge") or {}
     challenge_query = str(challenge.get("query") or "").strip()
-    challenge_ran = False
-    challenge_failure = "CHALLENGE_NOT_RUN"
+    trigger_label = str(
+        challenge.get("trigger") or claim.get("challenge_trigger") or "").upper()
+    explicit_trigger = any([
+        claim.get("challenge_required") is True,
+        claim.get("high_risk") is True,
+        claim.get("decision_flipping") is True,
+        trigger_label in {"REQUIRED", "TRIGGERED", "TRUE", "ON"},
+    ])
+    contrary_trigger = bool(contrary_ok and not contrary_resolved)
+    required = bool(explicit_trigger or contrary_trigger or challenge_query)
     challenge_matches = []
     challenge_receipt = None
+    challenge_ran = False
+    challenge_failure = "CHALLENGE_NOT_RUN"
+    challenge_outcome = "NOT_TRIGGERED"
+    vacuous_reason = None
+    scanned_candidates = 0
+    tested_candidates = 0
     receipt_path = challenge.get("receipt_path") or challenge.get("query_receipt_path")
-    if challenge_query and receipt_path:
-        try:
-            rp = Path(str(receipt_path))
-            raw_r = rp.read_bytes()
-            if (challenge.get("receipt_sha256")
-                    and sha256_bytes(raw_r) != challenge.get("receipt_sha256")):
-                raise ValueError("receipt_digest_mismatch")
-            cr = json.loads(raw_r.decode("utf-8"))
-            if (cr.get("kind") != "ChallengeQueryReceipt"
-                    or cr.get("query") != challenge_query
-                    or cr.get("query_exit") != 0):
-                raise ValueError("receipt_identity_mismatch")
-            computed = []
-            for s in sources.values():
-                if challenge_query.casefold() in str(s.get("excerpt") or "").casefold():
-                    computed.append(s)
-            expected_hashes = sorted(
-                sha256_bytes(str(s.get("excerpt") or "").encode())
-                for s in sources.values())
-            if sorted(cr.get("searched_source_hashes") or []) != expected_hashes:
-                raise ValueError("receipt_source_snapshot_mismatch")
-            r_matched = cr.get("matched_source_ids") or []
-            c_ids = [s["source_id"] for s in computed]
-            if r_matched != c_ids:
-                raise ValueError("receipt_match_mismatch")
-            challenge_matches = computed
-            challenge_receipt = cr
-            challenge_ran = True
-            challenge_outcome = "OVERTURNED" if challenge_matches else "RESISTED"
-        except Exception:  # noqa: BLE001
-            challenge_ran = False
-            challenge_failure = "CHALLENGE_RECEIPT_INVALID"
-    elif challenge_query:
-        challenge_failure = "CHALLENGE_RECEIPT_MISSING"
-    challenge_outcome = "NOT_RUN" if not challenge_ran else challenge_outcome
+    shared = shared_challenge_queries or set()
+
+    if not challenge_query and not required:
+        challenge_outcome = "NOT_TRIGGERED"
+    elif not challenge_query:
+        challenge_outcome = "NOT_RUN"
+        challenge_failure = "CHALLENGE_NOT_RUN"
+    else:
+        challenge_outcome = "NOT_RUN"
+        lower_q = _normalize_query(challenge_query)
+        if SENTINEL_CHALLENGE_RE.search(challenge_query):
+            vacuous_reason = "SENTINEL_QUERY"
+        elif lower_q in shared:
+            vacuous_reason = "SHARED_CHALLENGE_QUERY"
+        candidates = list(sources.values())
+        candidate_ids = challenge.get("candidate_source_ids")
+        candidate_filtered = candidate_ids is not None
+        if candidate_filtered:
+            if isinstance(candidate_ids, list):
+                valid = [s for s in candidates
+                         if s["source_id"] in {str(x) for x in candidate_ids}]
+                candidates = valid
+            else:
+                candidates = []
+                vacuous_reason = vacuous_reason or "INVALID_CANDIDATE_BINDING"
+        scanned_candidates = len(candidates)
+        if scanned_candidates <= 0:
+            vacuous_reason = vacuous_reason or "NO_TESTED_CANDIDATES"
+        if receipt_path:
+            try:
+                rp = Path(str(receipt_path))
+                raw_r = rp.read_bytes()
+                if (challenge.get("receipt_sha256")
+                        and sha256_bytes(raw_r) != challenge.get("receipt_sha256")):
+                    raise ValueError("receipt_digest_mismatch")
+                cr = json.loads(raw_r.decode("utf-8"))
+                if (cr.get("kind") != "ChallengeQueryReceipt"
+                        or cr.get("query") != challenge_query
+                        or cr.get("query_exit") != 0):
+                    raise ValueError("receipt_identity_mismatch")
+                computed = []
+                for s in candidates:
+                    if challenge_query.casefold() in str(s.get("excerpt") or "").casefold():
+                        computed.append(s)
+                expected_hashes = sorted(
+                    sha256_bytes(str(s.get("excerpt") or "").encode())
+                    for s in candidates)
+                receipt_hashes = sorted(cr.get("searched_source_hashes") or [])
+                if not receipt_hashes:
+                    raise ValueError("receipt_source_snapshot_missing")
+                if candidate_filtered and not set(expected_hashes) <= set(receipt_hashes):
+                    raise ValueError("receipt_candidate_snapshot_mismatch")
+                if not candidate_filtered and receipt_hashes != expected_hashes:
+                    raise ValueError("receipt_source_snapshot_mismatch")
+                r_matched = cr.get("matched_source_ids") or []
+                c_ids = [s["source_id"] for s in computed]
+                if r_matched != c_ids:
+                    raise ValueError("receipt_match_mismatch")
+                receipt_claim_digest = cr.get("claim_digest")
+                claim_digest = sha256_bytes(json.dumps(
+                    claim, ensure_ascii=False, sort_keys=True).encode("utf-8"))
+                if receipt_claim_digest and receipt_claim_digest != claim_digest:
+                    raise ValueError("receipt_claim_digest_mismatch")
+                challenge_matches = computed
+                challenge_receipt = cr
+                challenge_ran = True
+            except Exception:  # noqa: BLE001
+                challenge_ran = False
+                challenge_failure = "CHALLENGE_RECEIPT_INVALID"
+        else:
+            challenge_failure = "CHALLENGE_RECEIPT_MISSING"
+        if vacuous_reason:
+            challenge_outcome = "VACUOUS_CHALLENGE"
+            tested_candidates = 0
+        elif challenge_ran:
+            if scanned_candidates <= 0:
+                challenge_outcome = "VACUOUS_CHALLENGE"
+                vacuous_reason = "NO_TESTED_CANDIDATES"
+                tested_candidates = 0
+            else:
+                tested_candidates = scanned_candidates
+                challenge_outcome = "OVERTURNED" if challenge_matches else "RESISTED"
+        else:
+            challenge_outcome = "NOT_RUN"
     material = bool(claim.get("material", True))
+    semantic_axis, semantic_ok = _semantic_alignment(claim, support_ok)
     reasons = []
     revised = None
-    if not challenge_ran:
-        status, reason = "UNVERIFIED", challenge_failure
-    elif challenge_outcome == "OVERTURNED":
+    if challenge_outcome == "OVERTURNED":
         status = "REVISED_BY_CHALLENGE"
         revised, _basis = _derive_revised_conclusion(
             str(claim.get("text") or ""),
@@ -337,6 +493,8 @@ def _eval_claim(claim: dict, sources: dict[str, dict]) -> tuple[dict, dict]:
         reason = "COUNTEREXAMPLE_FOUND"
     elif contrary_ok and not contrary_resolved:
         status, reason = "CONFLICTED", "UNRESOLVED_CONTRARY_EVIDENCE"
+    elif required and not challenge_ran and challenge_outcome != "NOT_TRIGGERED":
+        status, reason = "UNVERIFIED", challenge_failure
     elif support_diff and not support_ok:
         status, reason = "INSUFFICIENT", "MISSING_LOCATOR_OR_PROVENANCE"
     elif len(groups) == 0:
@@ -345,12 +503,18 @@ def _eval_claim(claim: dict, sources: dict[str, dict]) -> tuple[dict, dict]:
         status = "INSUFFICIENT"
         reason = ("SAME_ORIGIN_DUPLICATE" if len(support_ok) >= 2
                   else "SINGLE_INDEPENDENT_ORIGIN")
+    elif material and not semantic_ok:
+        status = "INSUFFICIENT"
+        reason = ("SEMANTIC_ALIGNMENT_NOT_PERFORMED"
+                  if semantic_axis["status"] == "NOT_PERFORMED"
+                  else "SEMANTIC_ALIGNMENT_INVALID")
+        reasons.append(semantic_axis["basis"])
+    elif challenge_outcome == "VACUOUS_CHALLENGE":
+        status, reason = "UNVERIFIED", "VACUOUS_CHALLENGE"
     else:
         status, reason = "VERIFIED", (
             "TWO_INDEPENDENT_SUPPORTS" if len(groups) >= 2
             else "SINGLE_NONMATERIAL_SUPPORT")
-    if challenge_ran and challenge_outcome not in ("RESISTED", "OVERTURNED"):
-        status, reason = "UNVERIFIED", "CHALLENGE_OUTCOME_INVALID"
     values = []
     for s in groups.values():
         m = VALUE_RE.search(str(s.get("excerpt") or ""))
@@ -363,15 +527,59 @@ def _eval_claim(claim: dict, sources: dict[str, dict]) -> tuple[dict, dict]:
         reasons.append("INVALID_PROVENANCE_RECORDS_EXCLUDED")
     if len(support_ok) > len(groups):
         reasons.append("SAME_ORIGIN_MIRROR_COLLAPSED")
+    if semantic_axis["status"] == "NOT_PERFORMED":
+        reasons.append("SEMANTIC_ALIGNMENT_NOT_PERFORMED")
     score_parts = [
         (s["authority_score"] + s["freshness_score"] + s["provenance_score"]) / 3
         for s in groups.values()
     ]
+    provenance_axis = {
+        "status": ("VERIFIED_FILE_SHA256_AND_LOCATOR"
+                   if support_ok and not support_diff else
+                   "PARTIAL" if support_ok else "INVALID_OR_MISSING"),
+        "valid_records": len(support_ok),
+        "invalid_records": len(support_diff),
+        "basis": "PROVENANCE_ONLY_NOT_SEMANTIC_ALIGNMENT",
+    }
+    independence_axis = {
+        "status": ("TWO_OR_MORE_ORIGINS" if len(groups) >= 2 else
+                   "ONE_ORIGIN" if len(groups) == 1 else "NO_VALID_SUPPORT"),
+        "independent_support_count": len(groups),
+        "same_origin_collapsed_records": max(0, len(support_ok) - len(groups)),
+    }
+    challenge_axis = {
+        "status": challenge_outcome,
+        "triggered": required,
+        "required": required,
+        "ran": challenge_ran,
+        "tested_candidates": tested_candidates,
+        "scanned_candidates": scanned_candidates,
+        "vacuous": vacuous_reason is not None,
+        "vacuous_reason": vacuous_reason,
+        "execution_basis": (
+            "RECEIPT_VERIFIED_LOCAL_QUERY_SCAN" if challenge_ran
+            else challenge_failure if required and challenge_outcome == "NOT_RUN"
+            else "NOT_TRIGGERED"
+        ),
+    }
+    verification_scope = (
+        "SEMANTIC_ALIGNMENT_DECLARED_QUOTE_BOUND"
+        if status == "VERIFIED" and semantic_ok
+        else "PROVENANCE_AND_INDEPENDENCE_ONLY" if status == "VERIFIED"
+        else "NOT_SUBSTANTIVELY_VERIFIED"
+    )
     claim_result = {
         "claim_id": cid, "text": claim.get("text"), "material": material,
         "status": status, "reason": reason,
+        "substantive_status": verification_scope,
         "revised_conclusion": revised, "selected_value": selected_value,
         "reasons": reasons,
+        "axes": {
+            "provenance": provenance_axis,
+            "independence": independence_axis,
+            "semantic_alignment": semantic_axis,
+            "challenge": challenge_axis,
+        },
         "support_refs": [
             {"source_id": s["source_id"], "origin": s["independence_group"],
              "locator": s.get("locator"), "freshness": s["freshness"],
@@ -387,11 +595,15 @@ def _eval_claim(claim: dict, sources: dict[str, dict]) -> tuple[dict, dict]:
         "duplicate_support_records": len(support_ok) - len(groups),
         "challenge": {
             "ran": challenge_ran, "outcome": challenge_outcome,
-            "execution_basis": "RECEIPT_VERIFIED_LOCAL_QUERY_SCAN" if challenge_ran
-                               else challenge_failure,
+            "triggered": required,
+            "execution_basis": challenge_axis["execution_basis"],
             "query": challenge.get("query"),
+            "tested_candidates": tested_candidates,
+            "vacuous": vacuous_reason is not None,
+            "vacuous_reason": vacuous_reason,
             "matched_source_ids": [s["source_id"] for s in challenge_matches],
-            "receipt_path": receipt_path,
+            "receipt_ref": Path(str(receipt_path)).name if receipt_path else None,
+            "receipt_sha256": challenge.get("receipt_sha256"),
         },
     }
     cross = {
@@ -431,8 +643,16 @@ def verify_case(case: dict, source_roots: list[Path] | None = None) -> dict:
     sources, groups, denominator, snapshots = _source_ledgers(
         case.get("sources") or [], source_roots)
     claims, cross_refs = [], []
-    for claim in case.get("claims") or []:
-        cr, xr = _eval_claim(claim, sources)
+    claim_inputs = case.get("claims") or []
+    query_counts: dict[str, int] = {}
+    for claim in claim_inputs:
+        q = str((claim.get("challenge") or {}).get("query") or "").strip()
+        if q:
+            k = _normalize_query(q)
+            query_counts[k] = query_counts.get(k, 0) + 1
+    shared_queries = {q for q, n in query_counts.items() if n > 1}
+    for claim in claim_inputs:
+        cr, xr = _eval_claim(claim, sources, shared_queries)
         claims.append(cr)
         cross_refs.append(xr)
     coverage_in = case.get("coverage") or []
@@ -554,10 +774,38 @@ def cmd_evidence_verify(args: list[str], ctx: dict) -> dict:
     p.add_argument("--source-root", type=Path, action="append", default=[])
     ns = p.parse_args(args)
     case = _load_json(ns.input)
+    for claim in case.get("claims") or []:
+        ch = claim.get("challenge") if isinstance(claim, dict) else None
+        if not isinstance(ch, dict):
+            continue
+        raw_ref = ch.get("receipt_path") or ch.get("query_receipt_path")
+        if raw_ref and not Path(str(raw_ref)).is_absolute():
+            candidate = (ns.input.parent / str(raw_ref)).resolve()
+            if ch.get("receipt_path"):
+                ch["receipt_path"] = str(candidate)
+            else:
+                ch["query_receipt_path"] = str(candidate)
     res = verify_case(case, ns.source_root)
     if ns.out:
         ns.out.mkdir(parents=True, exist_ok=True)
-        write_json_atomic(ns.out / "evidence-result.json", res)
+        result_path = ns.out / "evidence-result.json"
+        write_json_atomic(result_path, res)
+        claim_rows = res.get("claims") or []
+        counts = {}
+        for row in claim_rows:
+            key = str(row.get("status") or "UNKNOWN")
+            counts[key] = counts.get(key, 0) + 1
+        return {
+            "ok": True,
+            "kind": "EvidenceVerifyReceipt",
+            "result_ref": "evidence-result.json",
+            "result_sha256": sha256_bytes(result_path.read_bytes()),
+            "research_status": res.get("research_status"),
+            "claim_count": len(claim_rows),
+            "claim_status_counts": counts,
+            "source_records": res.get("source_denominator", {}).get("source_records"),
+            "independent_origins": res.get("source_denominator", {}).get("independent_origin_count"),
+        }
     return {"ok": True, "result": res}
 
 
@@ -752,6 +1000,31 @@ def cmd_evidence_challenge(args: list[str], ctx: dict) -> dict:
     q = str(case.get("challenge_query") or "").strip()
     if not q:
         raise CliError("CHALLENGE_QUERY_MISSING", "缺具名 challenge_query", 3)
+
+    def _vacuous(reason: str) -> dict:
+        res = {
+            "schema_version": SCHEMA_VERSION,
+            "kind": "EvidenceChallengeResult",
+            "created_at": utc_now(),
+            "status": "VACUOUS_CHALLENGE",
+            "challenge_query": q,
+            "challenge_outcome": "VACUOUS_CHALLENGE",
+            "challenge_executed": False,
+            "vacuous": True,
+            "vacuous_reason": reason,
+            "tested_candidates": 0,
+            "claim_id": str(case.get("claim_id") or "") or None,
+            "prior_conclusion": case.get("prior_conclusion"),
+            "revised_conclusion": case.get("prior_conclusion"),
+            "counterexamples": [],
+            "experiment": {"status": "NOT_RUN"},
+        }
+        if ns.out:
+            write_json_atomic(ns.out / "challenge-result.json", res)
+        return {"ok": True, "result": res}
+
+    if SENTINEL_CHALLENGE_RE.search(q):
+        return _vacuous("SENTINEL_QUERY")
     matches = []
     verified_source_lines = []
     for s in case.get("sources") or []:
@@ -791,12 +1064,14 @@ def cmd_evidence_challenge(args: list[str], ctx: dict) -> dict:
                     "source_id": sid, "locator": locator,
                     "text_sha256": text_hash,
                     "file_sha256": details["file_sha256"],
-                    "resolved_path": details["resolved_path"],
+                    "provenance_locator": locator,
                     "line": details["line"],
                     "basis": "VERIFIED_FILE_SHA256_AND_LINE",
                 },
             })
     prior = case.get("prior_conclusion")
+    if not verified_source_lines:
+        return _vacuous("NO_TESTED_CANDIDATES")
     if matches:
         outcome = "COUNTEREXAMPLE_FOUND"
         revised, revision_basis = _derive_revised_conclusion(
@@ -820,6 +1095,10 @@ def cmd_evidence_challenge(args: list[str], ctx: dict) -> dict:
     else:
         dispute = {"status": "NO_DISPUTE", "resolved_by_vote": False,
                    "values": values, "winner": values[0] if values else None}
+    claim_digest = None
+    if case.get("claim") is not None:
+        claim_digest = sha256_bytes(json.dumps(
+            case.get("claim"), ensure_ascii=False, sort_keys=True).encode("utf-8"))
     query_receipt = {
         "schema_version": SCHEMA_VERSION,
         "kind": "ChallengeQueryReceipt",
@@ -828,6 +1107,9 @@ def cmd_evidence_challenge(args: list[str], ctx: dict) -> dict:
         "executed_at": utc_now(),
         "query_exit": 0,
         "execution_basis": "LOCAL_SOURCE_SCAN",
+        "claim_id": str(case.get("claim_id") or "") or None,
+        "claim_digest": claim_digest,
+        "tested_candidates": len(verified_source_lines),
         "searched_source_hashes": sorted(
             sha256_bytes(line.encode()) for line in verified_source_lines),
         "matched_source_ids": [m["source_id"] for m in matches],
@@ -845,6 +1127,10 @@ def cmd_evidence_challenge(args: list[str], ctx: dict) -> dict:
         "created_at": utc_now(), "status": status,
         "challenge_query": q, "challenge_outcome": outcome,
         "challenge_executed": True,
+        "tested_candidates": len(verified_source_lines),
+        "claim_id": str(case.get("claim_id") or "") or None,
+        "claim_digest": claim_digest,
+        "vacuous": False,
         "challenge_execution_basis": "LOCAL_SOURCE_SCAN_EXECUTED_BY_COMMAND",
         "prior_conclusion": prior,
         "revised_conclusion": revised, "counterexamples": matches,
@@ -853,7 +1139,7 @@ def cmd_evidence_challenge(args: list[str], ctx: dict) -> dict:
             "query": q, "matched": len(matches),
             "matched_source_ids": [m["source_id"] for m in matches],
             "matched_locators": [m["locator"] for m in matches],
-            "receipt_path": str(receipt_path),
+            "receipt_ref": receipt_path.name,
             "receipt_sha256": receipt_sha,
             "query_exit": 0,
         },
@@ -868,7 +1154,7 @@ def cmd_evidence_challenge(args: list[str], ctx: dict) -> dict:
             "source_text_hashes": {
                 m["source_id"]: m["text_sha256"] for m in matches
             },
-            "receipt_path": str(receipt_path),
+            "receipt_ref": receipt_path.name,
             "receipt_sha256": receipt_sha,
         },
         "experiment": exp_out, "worker_dispute": dispute,
@@ -1762,7 +2048,13 @@ def cmd_quality_eval(args: list[str], ctx: dict) -> dict:
             if proc.returncode != 0:
                 payload = {"error": proc.stdout[-500:] + proc.stderr[-500:]}
             else:
-                payload = json.loads(proc.stdout).get("result") or {}
+                stdout_obj = json.loads(proc.stdout)
+                payload = stdout_obj.get("result") or {}
+                if not payload and cmd_name == "evidence-verify":
+                    result_file = out_dir / "evidence-result.json"
+                    if result_file.is_file():
+                        payload = json.loads(
+                            result_file.read_text(encoding="utf-8"))
             score = _oracle_score(method, task, payload)
             outcomes.append(score)
         method_results[method] = {

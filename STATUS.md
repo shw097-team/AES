@@ -1,32 +1,74 @@
-# STATUS — CKRS v0.3.0 (2026-12-18)
+# STATUS — CKRS v0.5.0 (2026-12-19)
 
 ## Current product state
 
 | Layer | State | Where recorded |
 |---|---|---|
-| Product | CKRS Codex plugin **v0.3.0** | `plugin-dist/ckrs/plugin.json` |
-| Release | **FORMAL_RELEASED / PRIMARY / CLOSED** | `RELEASE-STATUS.md`, `CLOSEOUT.md`, `VERSION.json` |
-| Public repo | `main` merged; release tag `v0.3.0` | GitHub `shw097-team/CKRS` |
-| Formal evaluation v2 | **`UPGRADE_EFFECTIVE`** (official compare) | `research/evidence-v2-2026.12.18/` |
-| Release artifact | `releases/ckrs-0.3.0-skills-plugin.zip` SHA-256 `cdaaecd4...21ba0` | `RELEASE-STATUS.md` |
-| Rollback LKG | `v0.2.1` | git history / archived release snapshot |
+| Product | CKRS Codex plugin **v0.5.0** (`formal_release`) | `plugin-dist/ckrs/plugin.json`, `scripts/ckrs.py version` |
+| Release | **FORMAL_RELEASED / PRIMARY / CLOSED** (Owner-authorized 2026-12-19) | `RELEASE-STATUS.md`, `CLOSEOUT.md`, `VERSION.json` |
+| Public repo | `main` merged; annotated release tag `v0.5.0` | GitHub `shw097-team/CKRS` |
+| Release artifact | `releases/ckrs-0.5.0-skills-plugin.zip` — 48 files, 207,502 bytes, SHA-256 `9a33989e...3cae37` | `RELEASE-STATUS.md`, `releases/ckrs-0.5.0-release-receipt.json` |
+| Final plugin tree | `6fbabda2abf9252a32d7660966f5b33d1d688dfbab92f238068c3cab8e7ce82f` | `ckrs.py version`, `releases/ckrs-0.5.0-install-probe.json` |
+| Final regression | **104 passed** | `releases/ckrs-0.5.0-pytest.txt`, `releases/ckrs-0.5.0-pytest-receipt.json` |
+| Install / rollback | Official isolated CLI install tree match; LKG `v0.3.0` rollback passed | `releases/ckrs-0.5.0-install-probe.json` |
+| Rollback LKG | `v0.3.0` | git history / archived release snapshot / tag |
 | License | Pending — All rights reserved | `LICENSE-PENDING.md`, `NOTICE.md` |
+
+## Evidence status (retain honestly)
+
+- **v0.4.1 SUNF-VNMCE isolated A/B:** task-level **PASS** (single task × 2
+  repeats; CKRS 122/256 vs Native 113/256; wall 1.3027×; main tokens 1.4834×;
+  aggregate 1.5537×; critical errors 0/0). Evidence:
+  `research/v0.4.1-outcome-jit-2026.12.18/ab_run_2026-12-19_r1/AB_RESULT.md`.
+- **v0.5 public-RFC 4-task dev pilot (r3): `COST_FAIL`.** 8/8 valid cells,
+  0 infrastructure errors, runtime probe ok, usage audit CKRS 4/4 vs Native
+  0/4. Wall **1.7285×** (≤1.5×), main tokens **3.0561×** (≤2×), aggregate
+  tokens **3.1428×** (≤2×); J1 31.75 vs 32.0, J2 31.5 vs 31.75; preferences
+  4–4; critical errors 0/0. Evidence:
+  `research/v0.5.0-outcome-closure-2026.12.19/ab_rfc_pilot_2026-12-19/results/`.
+- **v0.3.0 formal evaluation v2:** `UPGRADE_EFFECTIVE` (48×2×3) is frozen
+  historical v0.3.0 evidence in `research/evidence-v2-2026.12.18/`; not reused
+  as v0.5 acceptance.
+- **No global superiority / speed / token-efficiency claim** is made for
+  v0.5.0. Owner release authorization does not rewrite the `COST_FAIL` result.
 
 ## Current implementation
 
-CKRS is a self-sufficient Codex plugin (`plugin-dist/ckrs/`) with three Skills — `research`, `knowledge-search`, `technical-investigation` — and a Python CLI (`scripts/ckrs.py`). It runs independently of PA-ASES. v0.3.0 includes:
+CKRS is a self-sufficient Codex plugin (`plugin-dist/ckrs/`) with three Skills
+— `research`, `knowledge-search`, `technical-investigation` — and a CLI
+(`scripts/ckrs.py`). It runs independently of PA-ASES. v0.5.0 includes:
 
-- research workflow upgrades: literal question-clause closure, named/implicated RFC section normative sweep, depth closure, old/new RFC contrast, deterministic verbatim citation binding;
-- QMD hardening: section-aware provenance, `qmd-doctor`, fast hybrid-RRF default (`--no-rerank`, `query_rrf_no_rerank`) within the 15 s deadline, opt-in `--rerank`, explicit lexical `FALLBACK`;
-- evidence/evaluation contracts and controlled high-allowance budget policy;
-- live-scope conditionalization with explicit `EXPLICIT_CAPABILITY_SCOPE_LIMITED` when receipts are absent (no capability or G05–G08 overclaim).
+- **Outcome-driven JIT/dynamic DAG:** adaptive `brief` OutcomeContract with
+  coverage obligations; O0–O8 `jit-init`/`jit-advance`/`jit-status`; dynamic
+  O1b/O3b gap nodes; trigger-monotonic O6; fail-closed budget checks.
+- **Closure audit:** `report-audit` for requested dimensions, distinct
+  locators, source-inventory coverage and explicit `file:line` validation;
+  conditional `--strict-coverage` fail-closed behavior; audit gaps map to
+  JIT O4 → O1b/O3b re-read.
+- **Evidence/search/delivery:** four-axis `evidence-verify` (provenance,
+  independence, semantic alignment, challenge); summary-first `search` with
+  `--drilldown`; recomputable `ledger-summary`; portable
+  `manifest-build`/`manifest-verify`.
+- **Retained capabilities:** QMD 2.9.0 section-aware retrieval with 15 s fast
+  hybrid-RRF default and explicit lexical fallback; mature parser path;
+  evidence/evaluation contracts; technical investigation/RCA; U1 GET-only web
+  limits; honest capability boundaries.
 
 ## Verification
 
-- Product tests: **86 passed** (`tests/` + `plugin-dist/ckrs/tests`, fixtures excluded).
-- Formal evaluation v2: 48 tasks × 2 repeats × 3 arms; 3-judge median/majority; all 288 answers citation-valid; official verdict `UPGRADE_EFFECTIVE` (comparison digest `b39a7f8918161c0ad05659f101e9246d369d7f1713f499536bf7bcc3f450363d`).
-- Release package: 45 files; `plugin.json` version `0.3.0`; shortDescription 27 chars; no tests/caches in zip.
+- Product tests: **104 passed** on final release tree (fixtures excluded).
+- Release artifact: 48 files; `plugin.json` version `0.5.0`; shortDescription
+  27 chars; no tests/caches in zip; extracted tree equals source tree.
+- Official isolated CLI install/list passed; LKG `v0.3.0` rollback/restore
+  passed.
+- Root `README.md`/`AGENTS.md` refactored for v0.5.0; CI version assertion
+  `0.5.0`; plugin README updated; repository clean.
 
 ## Historical records
 
-AMBP r2–r7 artifacts under `bundle/`, `packs/`, `snapshots/`, `support/`, `approvals/`, `delivery/`, `cases/`, `evidence/` and the former detailed AMBP status text are historical records of earlier milestones. They are retained read-only and are not current release or acceptance truth. See git history for the prior frozen status documents.
+AMBP r2–r7 artifacts under `bundle/`, `packs/`, `snapshots/`, `support/`,
+`approvals/`, `delivery/`, `cases/`, `evidence/`, `evaluation/`, and legacy
+root files remain read-only historical records. Frozen v0.3.0 evaluation and
+pre-release v0.5 candidate evidence are not rewritten; current release truth
+is recorded in this file, `RELEASE-STATUS.md`, `CLOSEOUT.md`, `VERSION.json`,
+`releases/` and `research/v0.5.0-outcome-closure-2026.12.19/`.

@@ -137,6 +137,10 @@ def test_evidence_positive_mirror_collapse_two_origins_and_schemas(tmp_path):
             "claim_id": "c1", "text": "A is ALPHA-1", "material": True,
             "support_refs": ["s1", "s2", "s3"], "contrary_refs": ["s4"],
             "contrary_disposition": "RESOLVED_SUPERSEDED",
+            "semantic_alignment": {
+                "status": "ALIGNED", "aligned": True,
+                "source_id": "s1", "quote": "A value=ALPHA-1",
+            },
             "challenge": {"ran": True, "outcome": "RESISTED",
                           "query": "counter A"},
         }],
@@ -152,7 +156,9 @@ def test_evidence_positive_mirror_collapse_two_origins_and_schemas(tmp_path):
     proc, body = cli("evidence-verify", "--input", str(inp), "--out", str(out),
                      "--source-root", str(srcroot))
     assert proc.returncode == 0 and body["ok"] is True
-    res = body["result"]
+    assert body["kind"] == "EvidenceVerifyReceipt"
+    assert "result" not in body
+    res = json.loads((out / "evidence-result.json").read_text(encoding="utf-8"))
     assert res["research_status"] == "COMPLETE"
     denom = res["source_denominator"]
     assert denom["source_records"] == 4
@@ -160,6 +166,10 @@ def test_evidence_positive_mirror_collapse_two_origins_and_schemas(tmp_path):
     assert denom["merged_duplicate_count"] == 1
     claim = res["claims"][0]
     assert claim["status"] == "VERIFIED"
+    assert claim["axes"]["provenance"]["basis"] == "PROVENANCE_ONLY_NOT_SEMANTIC_ALIGNMENT"
+    assert claim["axes"]["semantic_alignment"]["status"] == "DECLARED_QUOTE_BOUND"
+    assert claim["axes"]["challenge"]["status"] == "RESISTED"
+    assert claim["axes"]["challenge"]["tested_candidates"] > 0
     assert claim["independent_support_count"] == 2
     assert claim["duplicate_support_records"] == 1
     assert claim["selected_value"] == "ALPHA-1"
@@ -244,8 +254,10 @@ def test_evidence_negatives_never_verify_empty_same_origin_missing_contrary(tmp_
     assert claims["same"]["reason"] == "SAME_ORIGIN_DUPLICATE"
     assert claims["missing_loc"]["status"] == "INSUFFICIENT"
     assert claims["contrary"]["status"] == "CONFLICTED"
-    assert claims["norun"]["status"] == "UNVERIFIED"
-    assert claims["norun"]["reason"] == "CHALLENGE_NOT_RUN"
+    assert claims["norun"]["status"] == "INSUFFICIENT"
+    assert claims["norun"]["reason"] == "SAME_ORIGIN_DUPLICATE"
+    assert claims["norun"]["axes"]["challenge"]["status"] == "NOT_TRIGGERED"
+    assert claims["same"]["axes"]["challenge"]["status"] == "VACUOUS_CHALLENGE"
     assert claims["trunc_neg"]["status"] != "VERIFIED"
     assert body["result"]["research_status"] == "LIMITED"
 

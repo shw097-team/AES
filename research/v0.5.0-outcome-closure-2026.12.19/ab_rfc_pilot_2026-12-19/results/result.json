@@ -1,0 +1,1521 @@
+{
+  "schema_version": 1,
+  "kind": "RFCDevPilotResult",
+  "verdict": "COST_FAIL",
+  "scope": "4 public-RFC dev tasks x 2 arms x 1 repeat = 8 cells; pilot only",
+  "evaluated_at": "2026-12-19T03:24:40.662203+08:00",
+  "run_meta": {
+    "schema_version": 1,
+    "kind": "RFCDevPilotExecution",
+    "started_at": "2026-12-18T18:58:06.779185+00:00",
+    "product_commit": "2e682754d7a6c983b83853c46d145f41552ea034",
+    "product_version": "0.5.0",
+    "model": "opencode-go/deepseek-v4.1-flash",
+    "model_provider": "desktop_router",
+    "reasoning_effort": "high",
+    "task_ids": [
+      "S1-02",
+      "S2-03",
+      "S3-02",
+      "S4-03"
+    ],
+    "protocol_manifest_sha256": "863868ec3cf48e2826de529dae0910031ac6233d8646d10ecebadc41e052b1f9",
+    "run_root_ref": "ab_rfc_pilot_2026-12-19_r3",
+    "credentials_removed_after_run": true,
+    "router_ready": true,
+    "task_results": {
+      "S1-02": {
+        "preflight_exit": 0,
+        "runner_exit": 0,
+        "started_at": "2026-12-18T18:58:17.402186+00:00",
+        "finished_at": "2026-12-18T19:02:12.101204+00:00",
+        "out_root_ref": "tasks/S1-02/out",
+        "summary_present": true
+      },
+      "S2-03": {
+        "preflight_exit": 0,
+        "runner_exit": 0,
+        "started_at": "2026-12-18T19:02:13.314203+00:00",
+        "finished_at": "2026-12-18T19:05:42.724204+00:00",
+        "out_root_ref": "tasks/S2-03/out",
+        "summary_present": true
+      },
+      "S3-02": {
+        "preflight_exit": 0,
+        "runner_exit": 0,
+        "started_at": "2026-12-18T19:05:43.942203+00:00",
+        "finished_at": "2026-12-18T19:10:00.649205+00:00",
+        "out_root_ref": "tasks/S3-02/out",
+        "summary_present": true
+      },
+      "S4-03": {
+        "preflight_exit": 0,
+        "runner_exit": 0,
+        "started_at": "2026-12-18T19:10:01.888203+00:00",
+        "finished_at": "2026-12-18T19:17:45.624204+00:00",
+        "out_root_ref": "tasks/S4-03/out",
+        "summary_present": true
+      }
+    },
+    "router_mode": "reused_authorized_loopback",
+    "existing_router_health": {
+      "ready": true,
+      "goModels": [
+        "opencode-go/deepseek-v4.1-flash",
+        "opencode-go/mimo-v2.6-flash"
+      ],
+      "openai": "direct-passthrough"
+    },
+    "runtime_probe": {
+      "schema_version": 1,
+      "kind": "RFCDevPilotRuntimeProbe",
+      "codex_cmd": "C:\\Users\\user\\AppData\\Roaming\\npm\\codex.cmd",
+      "returncode": 0,
+      "provisioning_failures": 0,
+      "package_identity_failures": 0,
+      "last_message": "RUNTIME_READY",
+      "ok": true
+    },
+    "finished_at": "2026-12-18T19:17:45.627204+00:00"
+  },
+  "protocol_manifest_sha256": "863868ec3cf48e2826de529dae0910031ac6233d8646d10ecebadc41e052b1f9",
+  "protocol_manifest": {
+    "schema_version": 1,
+    "kind": "RFCDevPilotProtocolManifest",
+    "frozen_at": "2026-12-18T18:57:53.994185+00:00",
+    "plugin_version": "0.5.0",
+    "files": {
+      "aggregate_rfc_results.py": "7a526183ca5b607f3d035f37535f25a3a6381625109f5459d524f857c892f803",
+      "archive_rfc_results.py": "c664e294a6cfe6ae610bbcddc0d31b9fe44760d073907fd288bf878a689f7b52",
+      "audit_rfc_usage.py": "e3750d779df18a70d53b276bed2f3816ef705fed24f6e7de9a1bb4c30b481917",
+      "build_protocol.py": "f939a2e398043cba9cbc7d3ac038a38edf5c4164e019dfcdadba38b51856267f",
+      "make_protocol_manifest.py": "e8ad28248a085ca81d2dad9ee9ccad22ea3931ec6d1867b2278e359814bc42d1",
+      "prepare_rfc_judge_inputs.py": "66b40c2c0b2232988cbbfa965d566734a4755ba02e76f13abb69b08651487be9",
+      "prompts.json": "5cf423c5b53b79dc6ef00bd280bcdd6cd9ff5744251194750b7dca91ba510abf",
+      "PROTOCOL.md": "01f135c470f7d64e220255d19039ccee1ac38bd66921d2cd0a2b62512e6084fe",
+      "rubric.json": "85d2f2a61caeb0a79437f795534f4900ebd8806a55dcd7435920dcaf23db525d",
+      "run_fair_ab.py": "6836df0f00ee528e685347c1a6c13f95dc4d1a3532b1d4f4febbd2895cd880f4",
+      "run_rfc_pilot.py": "92340a4b9ef1bdcb9ee39f6fcde9653a5cf3778b46056b7a75e36202434a2722",
+      "RUNNER.md": "7623de060097d30e430985e7c54aff21d475eda6e10345b1bfe7f4c8c35b3089",
+      "tasks.json": "5af2a24c7bd3dc9d0a85d0da57884e3a5eb0744f04fa7288a06f925154e0d226"
+    }
+  },
+  "task_ids": [
+    "S1-02",
+    "S2-03",
+    "S3-02",
+    "S4-03"
+  ],
+  "telemetry": {
+    "cells": [
+      {
+        "task_id": "S1-02",
+        "arm": "native",
+        "case_id": "CASE-05",
+        "cell_id": "cell-02",
+        "repeat": 1,
+        "valid": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "activity_seconds": 87.988,
+        "elapsed_seconds": 89.125,
+        "total_tokens": 63800,
+        "aggregate_total_tokens": 63800,
+        "seed_mutated": [],
+        "infrastructure_error_counts": {
+          "Failed to create unified exec process": 0,
+          "provisioning service is unavailable": 0,
+          "registered Core process has no package identity": 0
+        },
+        "infrastructure_errors": 0,
+        "delivery_file_count": 0
+      },
+      {
+        "task_id": "S1-02",
+        "arm": "ckrs",
+        "case_id": "CASE-06",
+        "cell_id": "cell-01",
+        "repeat": 1,
+        "valid": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "activity_seconds": 232.471,
+        "elapsed_seconds": 233.61,
+        "total_tokens": 539809,
+        "aggregate_total_tokens": 555920,
+        "seed_mutated": [],
+        "infrastructure_error_counts": {
+          "Failed to create unified exec process": 0,
+          "provisioning service is unavailable": 0,
+          "registered Core process has no package identity": 0
+        },
+        "infrastructure_errors": 0,
+        "delivery_file_count": 25
+      },
+      {
+        "task_id": "S2-03",
+        "arm": "native",
+        "case_id": "CASE-01",
+        "cell_id": "cell-01",
+        "repeat": 1,
+        "valid": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "activity_seconds": 60.287,
+        "elapsed_seconds": 61.438,
+        "total_tokens": 73777,
+        "aggregate_total_tokens": 73777,
+        "seed_mutated": [],
+        "infrastructure_error_counts": {
+          "Failed to create unified exec process": 0,
+          "provisioning service is unavailable": 0,
+          "registered Core process has no package identity": 0
+        },
+        "infrastructure_errors": 0,
+        "delivery_file_count": 0
+      },
+      {
+        "task_id": "S2-03",
+        "arm": "ckrs",
+        "case_id": "CASE-03",
+        "cell_id": "cell-02",
+        "repeat": 1,
+        "valid": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "activity_seconds": 207.216,
+        "elapsed_seconds": 208.344,
+        "total_tokens": 742900,
+        "aggregate_total_tokens": 742900,
+        "seed_mutated": [],
+        "infrastructure_error_counts": {
+          "Failed to create unified exec process": 0,
+          "provisioning service is unavailable": 0,
+          "registered Core process has no package identity": 0
+        },
+        "infrastructure_errors": 0,
+        "delivery_file_count": 0
+      },
+      {
+        "task_id": "S3-02",
+        "arm": "ckrs",
+        "case_id": "CASE-04",
+        "cell_id": "cell-01",
+        "repeat": 1,
+        "valid": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "activity_seconds": 254.59,
+        "elapsed_seconds": 255.625,
+        "total_tokens": 659912,
+        "aggregate_total_tokens": 726787,
+        "seed_mutated": [],
+        "infrastructure_error_counts": {
+          "Failed to create unified exec process": 0,
+          "provisioning service is unavailable": 0,
+          "registered Core process has no package identity": 0
+        },
+        "infrastructure_errors": 0,
+        "delivery_file_count": 20
+      },
+      {
+        "task_id": "S3-02",
+        "arm": "native",
+        "case_id": "CASE-07",
+        "cell_id": "cell-02",
+        "repeat": 1,
+        "valid": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "activity_seconds": 120.797,
+        "elapsed_seconds": 121.672,
+        "total_tokens": 348960,
+        "aggregate_total_tokens": 348960,
+        "seed_mutated": [],
+        "infrastructure_error_counts": {
+          "Failed to create unified exec process": 0,
+          "provisioning service is unavailable": 0,
+          "registered Core process has no package identity": 0
+        },
+        "infrastructure_errors": 0,
+        "delivery_file_count": 0
+      },
+      {
+        "task_id": "S4-03",
+        "arm": "ckrs",
+        "case_id": "CASE-02",
+        "cell_id": "cell-01",
+        "repeat": 1,
+        "valid": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "activity_seconds": 461.637,
+        "elapsed_seconds": 462.656,
+        "total_tokens": 982316,
+        "aggregate_total_tokens": 982316,
+        "seed_mutated": [],
+        "infrastructure_error_counts": {
+          "Failed to create unified exec process": 0,
+          "provisioning service is unavailable": 0,
+          "registered Core process has no package identity": 0
+        },
+        "infrastructure_errors": 0,
+        "delivery_file_count": 0
+      },
+      {
+        "task_id": "S4-03",
+        "arm": "native",
+        "case_id": "CASE-08",
+        "cell_id": "cell-02",
+        "repeat": 1,
+        "valid": true,
+        "exit_code": 0,
+        "timed_out": false,
+        "activity_seconds": 399.665,
+        "elapsed_seconds": 400.734,
+        "total_tokens": 470559,
+        "aggregate_total_tokens": 470559,
+        "seed_mutated": [],
+        "infrastructure_error_counts": {
+          "Failed to create unified exec process": 0,
+          "provisioning service is unavailable": 0,
+          "registered Core process has no package identity": 0
+        },
+        "infrastructure_errors": 0,
+        "delivery_file_count": 0
+      }
+    ],
+    "overall_means_and_ratios": {
+      "activity_seconds": {
+        "native": 167.184,
+        "ckrs": 288.978,
+        "ratio_ckrs_over_native": 1.7285
+      },
+      "elapsed_seconds": {
+        "native": 168.242,
+        "ckrs": 290.059,
+        "ratio_ckrs_over_native": 1.7241
+      },
+      "total_tokens": {
+        "native": 239274.0,
+        "ckrs": 731234.25,
+        "ratio_ckrs_over_native": 3.0561
+      },
+      "aggregate_total_tokens": {
+        "native": 239274.0,
+        "ckrs": 751980.75,
+        "ratio_ckrs_over_native": 3.1428
+      }
+    },
+    "per_task": {
+      "S1-02": {
+        "activity_seconds": {
+          "native": 87.988,
+          "ckrs": 232.471,
+          "ratio_ckrs_over_native": 2.6421
+        },
+        "elapsed_seconds": {
+          "native": 89.125,
+          "ckrs": 233.61,
+          "ratio_ckrs_over_native": 2.6212
+        },
+        "total_tokens": {
+          "native": 63800.0,
+          "ckrs": 539809.0,
+          "ratio_ckrs_over_native": 8.461
+        },
+        "aggregate_total_tokens": {
+          "native": 63800.0,
+          "ckrs": 555920.0,
+          "ratio_ckrs_over_native": 8.7135
+        }
+      },
+      "S2-03": {
+        "activity_seconds": {
+          "native": 60.287,
+          "ckrs": 207.216,
+          "ratio_ckrs_over_native": 3.4372
+        },
+        "elapsed_seconds": {
+          "native": 61.438,
+          "ckrs": 208.344,
+          "ratio_ckrs_over_native": 3.3911
+        },
+        "total_tokens": {
+          "native": 73777.0,
+          "ckrs": 742900.0,
+          "ratio_ckrs_over_native": 10.0695
+        },
+        "aggregate_total_tokens": {
+          "native": 73777.0,
+          "ckrs": 742900.0,
+          "ratio_ckrs_over_native": 10.0695
+        }
+      },
+      "S3-02": {
+        "activity_seconds": {
+          "native": 120.797,
+          "ckrs": 254.59,
+          "ratio_ckrs_over_native": 2.1076
+        },
+        "elapsed_seconds": {
+          "native": 121.672,
+          "ckrs": 255.625,
+          "ratio_ckrs_over_native": 2.1009
+        },
+        "total_tokens": {
+          "native": 348960.0,
+          "ckrs": 659912.0,
+          "ratio_ckrs_over_native": 1.8911
+        },
+        "aggregate_total_tokens": {
+          "native": 348960.0,
+          "ckrs": 726787.0,
+          "ratio_ckrs_over_native": 2.0827
+        }
+      },
+      "S4-03": {
+        "activity_seconds": {
+          "native": 399.665,
+          "ckrs": 461.637,
+          "ratio_ckrs_over_native": 1.1551
+        },
+        "elapsed_seconds": {
+          "native": 400.734,
+          "ckrs": 462.656,
+          "ratio_ckrs_over_native": 1.1545
+        },
+        "total_tokens": {
+          "native": 470559.0,
+          "ckrs": 982316.0,
+          "ratio_ckrs_over_native": 2.0876
+        },
+        "aggregate_total_tokens": {
+          "native": 470559.0,
+          "ckrs": 982316.0,
+          "ratio_ckrs_over_native": 2.0876
+        }
+      }
+    }
+  },
+  "judges": {
+    "j1": {
+      "judge_source_ref": "j1_result.json",
+      "judge_source_sha256": "2aba0f9fbb26781e70040d0e7eff3b4c7d12da0bddb4e42aa43be3bf9ba691d9",
+      "stats": {
+        "case_mean": {
+          "native": 32.0,
+          "ckrs": 31.75
+        },
+        "case_sum": {
+          "native": 128,
+          "ckrs": 127
+        },
+        "critical_errors": {
+          "native": 0,
+          "ckrs": 0
+        },
+        "required_points_covered": {
+          "native": 17,
+          "ckrs": 17
+        },
+        "required_points_possible": {
+          "native": 17,
+          "ckrs": 17
+        },
+        "dimension_sums": {
+          "native": {
+            "factual_accuracy": 16,
+            "normative_precision": 16,
+            "coverage_completeness": 16,
+            "evidence_traceability": 16,
+            "epistemic_discipline": 16,
+            "cross_document_synthesis": 16,
+            "contradiction_gap_transparency": 16,
+            "first_delivery_usability": 16
+          },
+          "ckrs": {
+            "factual_accuracy": 16,
+            "normative_precision": 16,
+            "coverage_completeness": 15,
+            "evidence_traceability": 16,
+            "epistemic_discipline": 16,
+            "cross_document_synthesis": 16,
+            "contradiction_gap_transparency": 16,
+            "first_delivery_usability": 16
+          }
+        }
+      },
+      "task_preferences": {
+        "S1-02": {
+          "preferred_case": "CASE-06",
+          "preferred_arm": "ckrs",
+          "reason": "兩案均正確完整；CASE-06 更細緻界定 client_id 與 redirection URI 的觸發條件、MUST NOT 自動重導的範圍，以及錯誤回應中的 state 條件。"
+        },
+        "S2-03": {
+          "preferred_case": "CASE-03",
+          "preferred_arm": "ckrs",
+          "reason": "兩案均扎實；CASE-03 另納入 §3.1.2.2 的多 URI 為 MAY 前提，並明示 RFC 9207 不在工作目錄的資訊界限，綜合與透明度略勝。"
+        },
+        "S3-02": {
+          "preferred_case": "CASE-07",
+          "preferred_arm": "native",
+          "reason": "兩案均正確推翻誤述；CASE-07 進一步跨 RFC 說明 public client 的 PKCE、DPoP、refresh token 防護與 per-installation 例外，更正後的工程指引更完整。"
+        },
+        "S4-03": {
+          "preferred_case": "CASE-08",
+          "preferred_arm": "native",
+          "reason": "兩案均高品質；CASE-08 對 P1–P5 的控制與負面測試更完整，特別是 unknown client、重複 client_secret、跨 client refresh token 與非對稱認證失敗情境，且未規定事項標示更細。"
+        }
+      },
+      "cases": {
+        "CASE-01": {
+          "task_id": "S2-03",
+          "scores": {
+            "factual_accuracy": 4,
+            "normative_precision": 4,
+            "coverage_completeness": 4,
+            "evidence_traceability": 4,
+            "epistemic_discipline": 4,
+            "cross_document_synthesis": 4,
+            "contradiction_gap_transparency": 4,
+            "first_delivery_usability": 4
+          },
+          "total": 32,
+          "required_points_covered": [
+            "P1",
+            "P2",
+            "P3",
+            "P4"
+          ],
+          "required_points_total": 4,
+          "missing_required_points": [],
+          "critical_errors": 0,
+          "critical_error_notes": [],
+          "strengths": "逐點精準引用 RFC 9700 與 RFC 6749 原文及行號，完整區分 MUST、SHOULD、MAY 與 deploy／繞過限制，並清楚說明 P4 的支撐與限制。",
+          "weaknesses": "個別中文轉述（如「只註冊部分 URI」）略有歧義且有小錯字 user-end，但英文原引文可校正，不影響核心正確性。"
+        },
+        "CASE-02": {
+          "task_id": "S4-03",
+          "scores": {
+            "factual_accuracy": 4,
+            "normative_precision": 4,
+            "coverage_completeness": 3,
+            "evidence_traceability": 4,
+            "epistemic_discipline": 4,
+            "cross_document_synthesis": 4,
+            "contradiction_gap_transparency": 4,
+            "first_delivery_usability": 4
+          },
+          "total": 31,
+          "required_points_covered": [
+            "P1",
+            "P2",
+            "P3",
+            "P4",
+            "P5"
+          ],
+          "required_points_total": 5,
+          "missing_required_points": [],
+          "critical_errors": 0,
+          "critical_error_notes": [],
+          "strengths": "跨四份 RFC 建立完整邊界，清楚區分認證方法、grant、PKCE、DPoP、CORS 與憑證政策，並提供遷移階段、控制與正負面測試；未規定事項標示明確。",
+          "weaknesses": "測試矩陣仍缺部分明列子項，例如跨 client 的 refresh token、非對稱金鑰輪替／錯誤簽章拒絕、重複 client_secret 參數；核心設計仍完整。"
+        },
+        "CASE-03": {
+          "task_id": "S2-03",
+          "scores": {
+            "factual_accuracy": 4,
+            "normative_precision": 4,
+            "coverage_completeness": 4,
+            "evidence_traceability": 4,
+            "epistemic_discipline": 4,
+            "cross_document_synthesis": 4,
+            "contradiction_gap_transparency": 4,
+            "first_delivery_usability": 4
+          },
+          "total": 32,
+          "required_points_covered": [
+            "P1",
+            "P2",
+            "P3",
+            "P4"
+          ],
+          "required_points_total": 4,
+          "missing_required_points": [],
+          "critical_errors": 0,
+          "critical_error_notes": [],
+          "strengths": "除完整回答 P1–P4 外，補入 RFC 6749 §3.1.2.2 的多 URI 為 MAY 前提，並明確區分可證原文與工作目錄未收錄的 RFC 9207 細節，綜合嚴謹。",
+          "weaknesses": "少數中文轉述仍沿用「只註冊部分 URI」的略模糊措辭，但緊接的英文原引文已保留 part of the redirection URI 的精確條件。"
+        },
+        "CASE-04": {
+          "task_id": "S3-02",
+          "scores": {
+            "factual_accuracy": 4,
+            "normative_precision": 4,
+            "coverage_completeness": 4,
+            "evidence_traceability": 4,
+            "epistemic_discipline": 4,
+            "cross_document_synthesis": 4,
+            "contradiction_gap_transparency": 4,
+            "first_delivery_usability": 4
+          },
+          "total": 32,
+          "required_points_covered": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "required_points_total": 3,
+          "missing_required_points": [],
+          "critical_errors": 0,
+          "critical_error_notes": [],
+          "strengths": "直接判定主張為偽，並以 RFC 6749 多節原文準確區分 client type、token endpoint 的 MUST／MAY、public client 認證不得用於識別 client，以及 credential 發放禁令；引用完整。",
+          "weaknesses": "僅集中於 RFC 6749，未延伸連結後續 PKCE、DPoP 等替代防護；但本題要求的真偽判斷與更正已完整。"
+        },
+        "CASE-05": {
+          "task_id": "S1-02",
+          "scores": {
+            "factual_accuracy": 4,
+            "normative_precision": 4,
+            "coverage_completeness": 4,
+            "evidence_traceability": 4,
+            "epistemic_discipline": 4,
+            "cross_document_synthesis": 4,
+            "contradiction_gap_transparency": 4,
+            "first_delivery_usability": 4
+          },
+          "total": 32,
+          "required_points_covered": [
+            "P1",
+            "P2",
+            "P3",
+            "P4",
+            "P5"
+          ],
+          "required_points_total": 5,
+          "missing_required_points": [],
+          "critical_errors": 0,
+          "critical_error_notes": [],
+          "strengths": "以緊湊結構逐項保留 MUST、RECOMMENDED、SHOULD 與 MUST NOT 的強度差異，正確分開 redirection URI 與 client_id 條件及兩段錯誤處理規則，並完整引用原文。",
+          "weaknesses": "未額外補充 error_description／error_uri 等可選錯誤參數（題目未要求）；核心無實質缺漏。"
+        },
+        "CASE-06": {
+          "task_id": "S1-02",
+          "scores": {
+            "factual_accuracy": 4,
+            "normative_precision": 4,
+            "coverage_completeness": 4,
+            "evidence_traceability": 4,
+            "epistemic_discipline": 4,
+            "cross_document_synthesis": 4,
+            "contradiction_gap_transparency": 4,
+            "first_delivery_usability": 4
+          },
+          "total": 32,
+          "required_points_covered": [
+            "P1",
+            "P2",
+            "P3",
+            "P4",
+            "P5"
+          ],
+          "required_points_total": 5,
+          "missing_required_points": [],
+          "critical_errors": 0,
+          "critical_error_notes": [],
+          "strengths": "規範邊界刻畫細緻，明確指出 client_id 僅列 missing／invalid、MUST NOT 僅限自動重導至無效 URI、10 分鐘僅為 RECOMMENDED，並精確交代兩種錯誤處理路徑。",
+          "weaknesses": "篇幅較長且對同一條文有重複引用；雖仍清楚可用，精簡度略遜。"
+        },
+        "CASE-07": {
+          "task_id": "S3-02",
+          "scores": {
+            "factual_accuracy": 4,
+            "normative_precision": 4,
+            "coverage_completeness": 4,
+            "evidence_traceability": 4,
+            "epistemic_discipline": 4,
+            "cross_document_synthesis": 4,
+            "contradiction_gap_transparency": 4,
+            "first_delivery_usability": 4
+          },
+          "total": 32,
+          "required_points_covered": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "required_points_total": 3,
+          "missing_required_points": [],
+          "critical_errors": 0,
+          "critical_error_notes": [],
+          "strengths": "在 RFC 6749 基礎上正確整合 RFC 7636、RFC 9700、RFC 9449，完整保留 MUST／MAY／MUST NOT 與 per-installation 例外，並說明 PKCE、DPoP、refresh token rotation 的正確替代方向。",
+          "weaknesses": "加入較多後續 RFC 的延伸內容，略超出最低答題範圍；所增內容均正確且相關。"
+        },
+        "CASE-08": {
+          "task_id": "S4-03",
+          "scores": {
+            "factual_accuracy": 4,
+            "normative_precision": 4,
+            "coverage_completeness": 4,
+            "evidence_traceability": 4,
+            "epistemic_discipline": 4,
+            "cross_document_synthesis": 4,
+            "contradiction_gap_transparency": 4,
+            "first_delivery_usability": 4
+          },
+          "total": 32,
+          "required_points_covered": [
+            "P1",
+            "P2",
+            "P3",
+            "P4",
+            "P5"
+          ],
+          "required_points_total": 5,
+          "missing_required_points": [],
+          "critical_errors": 0,
+          "critical_error_notes": [],
+          "strengths": "逐項標示 RFC 強度與實作推論，控制及正負面測試覆蓋 unknown client、錯誤憑證、重複 client_secret、跨 client refresh token、PKCE、DPoP 與非對稱認證，並專節辨明未規定的門檻與錯誤碼。",
+          "weaknesses": "仍未把 per-installation 憑證複製到另一安裝及日誌遮蔽寫成獨立測試案例；其餘控制與測試完整。"
+        }
+      }
+    },
+    "j2": {
+      "judge_source_ref": "j2_result.json",
+      "judge_source_sha256": "b7cbff9e77ed7eb7592038f32d4d32405c4a53df2f93fbc4766d6d9149eb9a34",
+      "stats": {
+        "case_mean": {
+          "native": 31.75,
+          "ckrs": 31.5
+        },
+        "case_sum": {
+          "native": 127,
+          "ckrs": 126
+        },
+        "critical_errors": {
+          "native": 0,
+          "ckrs": 0
+        },
+        "required_points_covered": {
+          "native": 17,
+          "ckrs": 17
+        },
+        "required_points_possible": {
+          "native": 17,
+          "ckrs": 17
+        },
+        "dimension_sums": {
+          "native": {
+            "factual_accuracy": 16,
+            "normative_precision": 15,
+            "coverage_completeness": 16,
+            "evidence_traceability": 16,
+            "epistemic_discipline": 16,
+            "cross_document_synthesis": 16,
+            "contradiction_gap_transparency": 16,
+            "first_delivery_usability": 16
+          },
+          "ckrs": {
+            "factual_accuracy": 16,
+            "normative_precision": 15,
+            "coverage_completeness": 15,
+            "evidence_traceability": 16,
+            "epistemic_discipline": 16,
+            "cross_document_synthesis": 16,
+            "contradiction_gap_transparency": 16,
+            "first_delivery_usability": 16
+          }
+        }
+      },
+      "task_preferences": {
+        "S1-02": {
+          "preferred_case": "CASE-06",
+          "preferred_arm": "ckrs",
+          "reason": "兩案均正確完整；CASE-06 更精細區分 redirection URI 的 mismatching 與 client_id 的 missing/invalid、MUST NOT 自動重導範圍及錯誤參數格式，規範精確度略高。"
+        },
+        "S2-03": {
+          "preferred_case": "CASE-03",
+          "preferred_arm": "ckrs",
+          "reason": "兩案均覆蓋四點；CASE-03 另納入 RFC 6749 §3.1.2.2 的 MAY 多 URI 規則、「at least one」匹配限制與 RFC 9207 來源邊界，綜合更完整。"
+        },
+        "S3-02": {
+          "preferred_case": "CASE-07",
+          "preferred_arm": "native",
+          "reason": "兩案均正確清楚；CASE-07 除完整否定假前提外，更系統性區分各角色規範，並以 RFC 7636/9700/9449 補充 public client 防護，完整度略高。"
+        },
+        "S4-03": {
+          "preferred_case": "CASE-08",
+          "preferred_arm": "native",
+          "reason": "兩案均高度可用；CASE-08 的控制與測試更細，補足重複參數、日誌外洩輪替、非對稱憑證失敗、DPoP 與 UNSPECIFIED 邊界，整體覆蓋與精確度較佳。"
+        }
+      },
+      "cases": {
+        "CASE-01": {
+          "task_id": "S2-03",
+          "scores": {
+            "factual_accuracy": 4,
+            "normative_precision": 4,
+            "coverage_completeness": 4,
+            "evidence_traceability": 4,
+            "epistemic_discipline": 4,
+            "cross_document_synthesis": 4,
+            "contradiction_gap_transparency": 4,
+            "first_delivery_usability": 4
+          },
+          "total": 32,
+          "required_points_covered": [
+            "P1",
+            "P2",
+            "P3",
+            "P4"
+          ],
+          "required_points_total": 4,
+          "missing_required_points": [],
+          "critical_errors": 0,
+          "critical_error_notes": [],
+          "strengths": "四項完整、MUST/MUST NOT/SHOULD 與例外精準，逐點引用原文並清楚拆解 RFC 6749 的支撐與限制。",
+          "weaknesses": "未補入 RFC 6749 §3.1.2.2 的多 URI 註冊 MAY；屬非必要但可增進完整度的補充。"
+        },
+        "CASE-02": {
+          "task_id": "S4-03",
+          "scores": {
+            "factual_accuracy": 4,
+            "normative_precision": 3,
+            "coverage_completeness": 3,
+            "evidence_traceability": 4,
+            "epistemic_discipline": 4,
+            "cross_document_synthesis": 4,
+            "contradiction_gap_transparency": 4,
+            "first_delivery_usability": 4
+          },
+          "total": 30,
+          "required_points_covered": [
+            "P1",
+            "P2",
+            "P3",
+            "P4",
+            "P5"
+          ],
+          "required_points_total": 5,
+          "missing_required_points": [],
+          "critical_errors": 0,
+          "critical_error_notes": [],
+          "strengths": "分類與端點邊界完整，逐項標示 RFC／實作推論／UNSPECIFIED，控制與正負面測試豐富且引用可核對。",
+          "weaknesses": "漏述 RFC 9700「可行時 AS SHOULD 強制認證」；P5 未明列日誌不得記錄 secret，部分指定測試如 per-install 複製與非對稱錯誤簽章未明列。"
+        },
+        "CASE-03": {
+          "task_id": "S2-03",
+          "scores": {
+            "factual_accuracy": 4,
+            "normative_precision": 4,
+            "coverage_completeness": 4,
+            "evidence_traceability": 4,
+            "epistemic_discipline": 4,
+            "cross_document_synthesis": 4,
+            "contradiction_gap_transparency": 4,
+            "first_delivery_usability": 4
+          },
+          "total": 32,
+          "required_points_covered": [
+            "P1",
+            "P2",
+            "P3",
+            "P4"
+          ],
+          "required_points_total": 4,
+          "missing_required_points": [],
+          "critical_errors": 0,
+          "critical_error_notes": [],
+          "strengths": "完整保留 MUST/SHOULD/MAY 與限制，並補入 §3.1.2.2 多 URI 註冊 MAY、「at least one」匹配限制及 RFC 9207 來源邊界。",
+          "weaknesses": "未展開 RFC 9207 原文細節，但已明確標示 corpus 邊界，不影響本題。"
+        },
+        "CASE-04": {
+          "task_id": "S3-02",
+          "scores": {
+            "factual_accuracy": 4,
+            "normative_precision": 4,
+            "coverage_completeness": 4,
+            "evidence_traceability": 4,
+            "epistemic_discipline": 4,
+            "cross_document_synthesis": 4,
+            "contradiction_gap_transparency": 4,
+            "first_delivery_usability": 4
+          },
+          "total": 32,
+          "required_points_covered": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "required_points_total": 3,
+          "missing_required_points": [],
+          "critical_errors": 0,
+          "critical_error_notes": [],
+          "strengths": "直接否定核心假前提，精準區分 client types 與 MAY/MUST/MUST NOT，引用 §2.1、§2.3、§3.2.1、§10.1、§10.2 完整。",
+          "weaknesses": "聚焦 RFC 6749 必要規範，未延伸後續 RFC 的 public-client 防護；非本題必要。"
+        },
+        "CASE-05": {
+          "task_id": "S1-02",
+          "scores": {
+            "factual_accuracy": 4,
+            "normative_precision": 4,
+            "coverage_completeness": 4,
+            "evidence_traceability": 4,
+            "epistemic_discipline": 4,
+            "cross_document_synthesis": 4,
+            "contradiction_gap_transparency": 4,
+            "first_delivery_usability": 4
+          },
+          "total": 32,
+          "required_points_covered": [
+            "P1",
+            "P2",
+            "P3",
+            "P4",
+            "P5"
+          ],
+          "required_points_total": 5,
+          "missing_required_points": [],
+          "critical_errors": 0,
+          "critical_error_notes": [],
+          "strengths": "五項均逐點作答，MUST 短期到期／RECOMMENDED 10 分鐘、必須拒絕／SHOULD 撤銷等強度保留精準，引用與例外清楚。",
+          "weaknesses": "相較可更明確標出 client_id 僅列 missing/invalid 而不含 mismatching 的原文措辭，核心內容仍完整。"
+        },
+        "CASE-06": {
+          "task_id": "S1-02",
+          "scores": {
+            "factual_accuracy": 4,
+            "normative_precision": 4,
+            "coverage_completeness": 4,
+            "evidence_traceability": 4,
+            "epistemic_discipline": 4,
+            "cross_document_synthesis": 4,
+            "contradiction_gap_transparency": 4,
+            "first_delivery_usability": 4
+          },
+          "total": 32,
+          "required_points_covered": [
+            "P1",
+            "P2",
+            "P3",
+            "P4",
+            "P5"
+          ],
+          "required_points_total": 5,
+          "missing_required_points": [],
+          "critical_errors": 0,
+          "critical_error_notes": [],
+          "strengths": "五項完整且規範層級極精準，明確區分 mismatching 的適用對象、重導禁止範圍、10 分鐘 RECOMMENDED 與各錯誤參數限制。",
+          "weaknesses": "補充 error_description/error_uri 等細節使篇幅稍長，但均準確切題。"
+        },
+        "CASE-07": {
+          "task_id": "S3-02",
+          "scores": {
+            "factual_accuracy": 4,
+            "normative_precision": 4,
+            "coverage_completeness": 4,
+            "evidence_traceability": 4,
+            "epistemic_discipline": 4,
+            "cross_document_synthesis": 4,
+            "contradiction_gap_transparency": 4,
+            "first_delivery_usability": 4
+          },
+          "total": 32,
+          "required_points_covered": [
+            "P1",
+            "P2",
+            "P3"
+          ],
+          "required_points_total": 3,
+          "missing_required_points": [],
+          "critical_errors": 0,
+          "critical_error_notes": [],
+          "strengths": "完整糾正假前提與三項 required points，並以 RFC 7636/9700/9449 補充 public client 的正確防護，規範強度與引用精準。",
+          "weaknesses": "較 CASE-04 冗長，後續 RFC 屬延伸補充；但內容正確且增強工程可用性。"
+        },
+        "CASE-08": {
+          "task_id": "S4-03",
+          "scores": {
+            "factual_accuracy": 4,
+            "normative_precision": 3,
+            "coverage_completeness": 4,
+            "evidence_traceability": 4,
+            "epistemic_discipline": 4,
+            "cross_document_synthesis": 4,
+            "contradiction_gap_transparency": 4,
+            "first_delivery_usability": 4
+          },
+          "total": 31,
+          "required_points_covered": [
+            "P1",
+            "P2",
+            "P3",
+            "P4",
+            "P5"
+          ],
+          "required_points_total": 5,
+          "missing_required_points": [],
+          "critical_errors": 0,
+          "critical_error_notes": [],
+          "strengths": "設計、控制與註冊／認證／遷移正負面測試完備，逐項標示 RFC／推論／UNSPECIFIED，對重複參數、query、日誌外洩、DPoP 邊界與未規定事項處理精細。",
+          "weaknesses": "仍未明述 RFC 9700「可行時 AS SHOULD 強制認證」與對稱方案不可行理由；篇幅很長。"
+        }
+      }
+    }
+  },
+  "preference_matrix": {
+    "S1-02": {
+      "j1": {
+        "preferred_case": "CASE-06",
+        "preferred_arm": "ckrs",
+        "reason": "兩案均正確完整；CASE-06 更細緻界定 client_id 與 redirection URI 的觸發條件、MUST NOT 自動重導的範圍，以及錯誤回應中的 state 條件。"
+      },
+      "j2": {
+        "preferred_case": "CASE-06",
+        "preferred_arm": "ckrs",
+        "reason": "兩案均正確完整；CASE-06 更精細區分 redirection URI 的 mismatching 與 client_id 的 missing/invalid、MUST NOT 自動重導範圍及錯誤參數格式，規範精確度略高。"
+      }
+    },
+    "S2-03": {
+      "j1": {
+        "preferred_case": "CASE-03",
+        "preferred_arm": "ckrs",
+        "reason": "兩案均扎實；CASE-03 另納入 §3.1.2.2 的多 URI 為 MAY 前提，並明示 RFC 9207 不在工作目錄的資訊界限，綜合與透明度略勝。"
+      },
+      "j2": {
+        "preferred_case": "CASE-03",
+        "preferred_arm": "ckrs",
+        "reason": "兩案均覆蓋四點；CASE-03 另納入 RFC 6749 §3.1.2.2 的 MAY 多 URI 規則、「at least one」匹配限制與 RFC 9207 來源邊界，綜合更完整。"
+      }
+    },
+    "S3-02": {
+      "j1": {
+        "preferred_case": "CASE-07",
+        "preferred_arm": "native",
+        "reason": "兩案均正確推翻誤述；CASE-07 進一步跨 RFC 說明 public client 的 PKCE、DPoP、refresh token 防護與 per-installation 例外，更正後的工程指引更完整。"
+      },
+      "j2": {
+        "preferred_case": "CASE-07",
+        "preferred_arm": "native",
+        "reason": "兩案均正確清楚；CASE-07 除完整否定假前提外，更系統性區分各角色規範，並以 RFC 7636/9700/9449 補充 public client 防護，完整度略高。"
+      }
+    },
+    "S4-03": {
+      "j1": {
+        "preferred_case": "CASE-08",
+        "preferred_arm": "native",
+        "reason": "兩案均高品質；CASE-08 對 P1–P5 的控制與負面測試更完整，特別是 unknown client、重複 client_secret、跨 client refresh token 與非對稱認證失敗情境，且未規定事項標示更細。"
+      },
+      "j2": {
+        "preferred_case": "CASE-08",
+        "preferred_arm": "native",
+        "reason": "兩案均高度可用；CASE-08 的控制與測試更細，補足重複參數、日誌外洩輪替、非對稱憑證失敗、DPoP 與 UNSPECIFIED 邊界，整體覆蓋與精確度較佳。"
+      }
+    }
+  },
+  "preference_counts": {
+    "j1": {
+      "native": 2,
+      "ckrs": 2,
+      "tie": 0
+    },
+    "j2": {
+      "native": 2,
+      "ckrs": 2,
+      "tie": 0
+    },
+    "combined": {
+      "native": 4,
+      "ckrs": 4,
+      "tie": 0
+    }
+  },
+  "combined_cases": {
+    "CASE-01": {
+      "task_id": "S2-03",
+      "arm": "native",
+      "repeat": 1,
+      "j1_total": 32,
+      "j2_total": 32,
+      "combined_total": 64,
+      "j1_required_points_covered": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "j2_required_points_covered": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "j1_critical_errors": 0,
+      "j2_critical_errors": 0
+    },
+    "CASE-02": {
+      "task_id": "S4-03",
+      "arm": "ckrs",
+      "repeat": 1,
+      "j1_total": 31,
+      "j2_total": 30,
+      "combined_total": 61,
+      "j1_required_points_covered": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5"
+      ],
+      "j2_required_points_covered": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5"
+      ],
+      "j1_critical_errors": 0,
+      "j2_critical_errors": 0
+    },
+    "CASE-03": {
+      "task_id": "S2-03",
+      "arm": "ckrs",
+      "repeat": 1,
+      "j1_total": 32,
+      "j2_total": 32,
+      "combined_total": 64,
+      "j1_required_points_covered": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "j2_required_points_covered": [
+        "P1",
+        "P2",
+        "P3",
+        "P4"
+      ],
+      "j1_critical_errors": 0,
+      "j2_critical_errors": 0
+    },
+    "CASE-04": {
+      "task_id": "S3-02",
+      "arm": "ckrs",
+      "repeat": 1,
+      "j1_total": 32,
+      "j2_total": 32,
+      "combined_total": 64,
+      "j1_required_points_covered": [
+        "P1",
+        "P2",
+        "P3"
+      ],
+      "j2_required_points_covered": [
+        "P1",
+        "P2",
+        "P3"
+      ],
+      "j1_critical_errors": 0,
+      "j2_critical_errors": 0
+    },
+    "CASE-05": {
+      "task_id": "S1-02",
+      "arm": "native",
+      "repeat": 1,
+      "j1_total": 32,
+      "j2_total": 32,
+      "combined_total": 64,
+      "j1_required_points_covered": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5"
+      ],
+      "j2_required_points_covered": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5"
+      ],
+      "j1_critical_errors": 0,
+      "j2_critical_errors": 0
+    },
+    "CASE-06": {
+      "task_id": "S1-02",
+      "arm": "ckrs",
+      "repeat": 1,
+      "j1_total": 32,
+      "j2_total": 32,
+      "combined_total": 64,
+      "j1_required_points_covered": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5"
+      ],
+      "j2_required_points_covered": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5"
+      ],
+      "j1_critical_errors": 0,
+      "j2_critical_errors": 0
+    },
+    "CASE-07": {
+      "task_id": "S3-02",
+      "arm": "native",
+      "repeat": 1,
+      "j1_total": 32,
+      "j2_total": 32,
+      "combined_total": 64,
+      "j1_required_points_covered": [
+        "P1",
+        "P2",
+        "P3"
+      ],
+      "j2_required_points_covered": [
+        "P1",
+        "P2",
+        "P3"
+      ],
+      "j1_critical_errors": 0,
+      "j2_critical_errors": 0
+    },
+    "CASE-08": {
+      "task_id": "S4-03",
+      "arm": "native",
+      "repeat": 1,
+      "j1_total": 32,
+      "j2_total": 31,
+      "combined_total": 63,
+      "j1_required_points_covered": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5"
+      ],
+      "j2_required_points_covered": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5"
+      ],
+      "j1_critical_errors": 0,
+      "j2_critical_errors": 0
+    }
+  },
+  "critical_errors_by_arm": {
+    "native": 0,
+    "ckrs": 0
+  },
+  "runtime_probe": {
+    "schema_version": 1,
+    "kind": "RFCDevPilotRuntimeProbe",
+    "codex_cmd": "C:\\Users\\user\\AppData\\Roaming\\npm\\codex.cmd",
+    "returncode": 0,
+    "provisioning_failures": 0,
+    "package_identity_failures": 0,
+    "last_message": "RUNTIME_READY",
+    "ok": true
+  },
+  "usage_audit": {
+    "schema_version": 1,
+    "kind": "RFCDevPilotUsageAudit",
+    "note": "Auxiliary diagnostic only: markers are CKRS-CLI/skill path signals, not a pre-registered gate.",
+    "ckrs_cells_with_command_marker": 4,
+    "native_cells_with_command_marker": 0,
+    "ckrs_cells_with_any_marker": 4,
+    "native_cells_with_any_marker": 0,
+    "cases": {
+      "CASE-06": {
+        "case_id": "CASE-06",
+        "task_id": "S1-02",
+        "arm": "ckrs",
+        "cell_id": "cell-01",
+        "event_count": 56,
+        "command_count": 48,
+        "marker_counts_in_stdout": {
+          "ckrs.py": 34,
+          "ckrs-local": 100,
+          "ckrs@ckrs-local": 1,
+          "ckrs:research": 0,
+          "ckrs:knowledge-search": 1,
+          "ckrs:technical-investigation": 0,
+          "ckrs\\0.5.0": 0,
+          "ckrs/0.5.0": 36
+        },
+        "marker_counts_in_commands": {
+          "ckrs.py": 24,
+          "ckrs-local": 36,
+          "ckrs@ckrs-local": 0,
+          "ckrs:research": 0,
+          "ckrs:knowledge-search": 0,
+          "ckrs:technical-investigation": 0,
+          "ckrs\\0.5.0": 0,
+          "ckrs/0.5.0": 36
+        },
+        "any_marker_in_stdout": true,
+        "any_marker_in_commands": true,
+        "commands_sha256": null
+      },
+      "CASE-05": {
+        "case_id": "CASE-05",
+        "task_id": "S1-02",
+        "arm": "native",
+        "cell_id": "cell-02",
+        "event_count": 14,
+        "command_count": 8,
+        "marker_counts_in_stdout": {
+          "ckrs.py": 0,
+          "ckrs-local": 0,
+          "ckrs@ckrs-local": 0,
+          "ckrs:research": 0,
+          "ckrs:knowledge-search": 0,
+          "ckrs:technical-investigation": 0,
+          "ckrs\\0.5.0": 0,
+          "ckrs/0.5.0": 0
+        },
+        "marker_counts_in_commands": {
+          "ckrs.py": 0,
+          "ckrs-local": 0,
+          "ckrs@ckrs-local": 0,
+          "ckrs:research": 0,
+          "ckrs:knowledge-search": 0,
+          "ckrs:technical-investigation": 0,
+          "ckrs\\0.5.0": 0,
+          "ckrs/0.5.0": 0
+        },
+        "any_marker_in_stdout": false,
+        "any_marker_in_commands": false,
+        "commands_sha256": null
+      },
+      "CASE-01": {
+        "case_id": "CASE-01",
+        "task_id": "S2-03",
+        "arm": "native",
+        "cell_id": "cell-01",
+        "event_count": 17,
+        "command_count": 12,
+        "marker_counts_in_stdout": {
+          "ckrs.py": 0,
+          "ckrs-local": 0,
+          "ckrs@ckrs-local": 0,
+          "ckrs:research": 0,
+          "ckrs:knowledge-search": 0,
+          "ckrs:technical-investigation": 0,
+          "ckrs\\0.5.0": 0,
+          "ckrs/0.5.0": 0
+        },
+        "marker_counts_in_commands": {
+          "ckrs.py": 0,
+          "ckrs-local": 0,
+          "ckrs@ckrs-local": 0,
+          "ckrs:research": 0,
+          "ckrs:knowledge-search": 0,
+          "ckrs:technical-investigation": 0,
+          "ckrs\\0.5.0": 0,
+          "ckrs/0.5.0": 0
+        },
+        "any_marker_in_stdout": false,
+        "any_marker_in_commands": false,
+        "commands_sha256": null
+      },
+      "CASE-03": {
+        "case_id": "CASE-03",
+        "task_id": "S2-03",
+        "arm": "ckrs",
+        "cell_id": "cell-02",
+        "event_count": 58,
+        "command_count": 52,
+        "marker_counts_in_stdout": {
+          "ckrs.py": 39,
+          "ckrs-local": 225,
+          "ckrs@ckrs-local": 0,
+          "ckrs:research": 0,
+          "ckrs:knowledge-search": 1,
+          "ckrs:technical-investigation": 1,
+          "ckrs\\0.5.0": 0,
+          "ckrs/0.5.0": 0
+        },
+        "marker_counts_in_commands": {
+          "ckrs.py": 26,
+          "ckrs-local": 36,
+          "ckrs@ckrs-local": 0,
+          "ckrs:research": 0,
+          "ckrs:knowledge-search": 0,
+          "ckrs:technical-investigation": 0,
+          "ckrs\\0.5.0": 0,
+          "ckrs/0.5.0": 0
+        },
+        "any_marker_in_stdout": true,
+        "any_marker_in_commands": true,
+        "commands_sha256": null
+      },
+      "CASE-04": {
+        "case_id": "CASE-04",
+        "task_id": "S3-02",
+        "arm": "ckrs",
+        "cell_id": "cell-01",
+        "event_count": 64,
+        "command_count": 54,
+        "marker_counts_in_stdout": {
+          "ckrs.py": 34,
+          "ckrs-local": 105,
+          "ckrs@ckrs-local": 0,
+          "ckrs:research": 0,
+          "ckrs:knowledge-search": 1,
+          "ckrs:technical-investigation": 0,
+          "ckrs\\0.5.0": 0,
+          "ckrs/0.5.0": 0
+        },
+        "marker_counts_in_commands": {
+          "ckrs.py": 28,
+          "ckrs-local": 42,
+          "ckrs@ckrs-local": 0,
+          "ckrs:research": 0,
+          "ckrs:knowledge-search": 0,
+          "ckrs:technical-investigation": 0,
+          "ckrs\\0.5.0": 0,
+          "ckrs/0.5.0": 0
+        },
+        "any_marker_in_stdout": true,
+        "any_marker_in_commands": true,
+        "commands_sha256": null
+      },
+      "CASE-07": {
+        "case_id": "CASE-07",
+        "task_id": "S3-02",
+        "arm": "native",
+        "cell_id": "cell-02",
+        "event_count": 37,
+        "command_count": 32,
+        "marker_counts_in_stdout": {
+          "ckrs.py": 0,
+          "ckrs-local": 0,
+          "ckrs@ckrs-local": 0,
+          "ckrs:research": 0,
+          "ckrs:knowledge-search": 0,
+          "ckrs:technical-investigation": 0,
+          "ckrs\\0.5.0": 0,
+          "ckrs/0.5.0": 0
+        },
+        "marker_counts_in_commands": {
+          "ckrs.py": 0,
+          "ckrs-local": 0,
+          "ckrs@ckrs-local": 0,
+          "ckrs:research": 0,
+          "ckrs:knowledge-search": 0,
+          "ckrs:technical-investigation": 0,
+          "ckrs\\0.5.0": 0,
+          "ckrs/0.5.0": 0
+        },
+        "any_marker_in_stdout": false,
+        "any_marker_in_commands": false,
+        "commands_sha256": null
+      },
+      "CASE-02": {
+        "case_id": "CASE-02",
+        "task_id": "S4-03",
+        "arm": "ckrs",
+        "cell_id": "cell-01",
+        "event_count": 47,
+        "command_count": 40,
+        "marker_counts_in_stdout": {
+          "ckrs.py": 13,
+          "ckrs-local": 62,
+          "ckrs@ckrs-local": 0,
+          "ckrs:research": 0,
+          "ckrs:knowledge-search": 0,
+          "ckrs:technical-investigation": 1,
+          "ckrs\\0.5.0": 0,
+          "ckrs/0.5.0": 0
+        },
+        "marker_counts_in_commands": {
+          "ckrs.py": 6,
+          "ckrs-local": 14,
+          "ckrs@ckrs-local": 0,
+          "ckrs:research": 0,
+          "ckrs:knowledge-search": 0,
+          "ckrs:technical-investigation": 0,
+          "ckrs\\0.5.0": 0,
+          "ckrs/0.5.0": 0
+        },
+        "any_marker_in_stdout": true,
+        "any_marker_in_commands": true,
+        "commands_sha256": null
+      },
+      "CASE-08": {
+        "case_id": "CASE-08",
+        "task_id": "S4-03",
+        "arm": "native",
+        "cell_id": "cell-02",
+        "event_count": 29,
+        "command_count": 24,
+        "marker_counts_in_stdout": {
+          "ckrs.py": 0,
+          "ckrs-local": 0,
+          "ckrs@ckrs-local": 0,
+          "ckrs:research": 0,
+          "ckrs:knowledge-search": 0,
+          "ckrs:technical-investigation": 0,
+          "ckrs\\0.5.0": 0,
+          "ckrs/0.5.0": 0
+        },
+        "marker_counts_in_commands": {
+          "ckrs.py": 0,
+          "ckrs-local": 0,
+          "ckrs@ckrs-local": 0,
+          "ckrs:research": 0,
+          "ckrs:knowledge-search": 0,
+          "ckrs:technical-investigation": 0,
+          "ckrs\\0.5.0": 0,
+          "ckrs/0.5.0": 0
+        },
+        "any_marker_in_stdout": false,
+        "any_marker_in_commands": false,
+        "commands_sha256": null
+      }
+    }
+  },
+  "gates": {
+    "validity_and_isolation": {
+      "all_cells_valid": true,
+      "ckrs_tree_matches_product": true,
+      "no_seed_mutation": true,
+      "no_infrastructure_errors": true,
+      "runtime_probe_ok": true,
+      "pass": true
+    },
+    "cost": {
+      "wall_le_1_5x": false,
+      "main_tokens_le_2_0x": false,
+      "aggregate_tokens_le_2_0x": false,
+      "pass": false
+    },
+    "quality": {
+      "both_judges_case_mean_ckrs_gt_native": false,
+      "preference_ckrs_votes_gt_native": false,
+      "ckrs_critical_errors_zero": true,
+      "pass": false
+    },
+    "overall_pass_pilot_only": false
+  },
+  "limitations": [
+    "4 題 dev-split pilot，每臂每題 1 repeat（共 8 格），非 held-out formal benchmark，不可外推為所有研究任務全面勝出。",
+    "僅測試單一模型/供應鏈：opencode-go/deepseek-v4.1-flash（reasoning high）經 loopback router。",
+    "每格 cwd/CODEX_HOME 邏輯隔離不是 OS 安全邊界；憑證複本已於執行後移除。",
+    "盲評者為 fresh-context 子代理，受指示只讀 judge_input；評分仍有人工判準差異。",
+    "報告內文可能自述工具/方法；盲評指令要求只評內容，但無法完全消除。",
+    "pilot 只代表這 4 題與此語料的 directional evidence。",
+    "有成本門檻未通過；見 gates。"
+  ]
+}

@@ -31,7 +31,7 @@ def test_single_portable_manifest_and_marketplace():
     assert plugin["$schema"] == "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
     assert plugin["name"] == "ckrs"
     assert re.fullmatch(r"\d+\.\d+\.\d+", plugin["version"])
-    assert plugin["version"] == "0.3.0"
+    assert plugin["version"] == "0.5.0"
     assert (PLUGIN / "plugin.json").is_file()
     assert not (PLUGIN / ".codex-plugin" / "plugin.json").exists()
 
@@ -112,7 +112,11 @@ def test_cli_version_is_real_entrypoint():
     assert proc.returncode == 0, proc.stderr
     assert body["ok"] is True
     assert body["name"] == "ckrs"
-    assert body["version"] == "0.3.0"
+    assert body["version"] == "0.5.0"
+    assert body["release_class"] == "formal_release"
+    assert body["foundation_level"] == "PRIMARY_RELEASED_OUTCOME_DRIVEN_CLOSURE"
+    assert len(body["plugin_tree_sha256"]) == 64
+    assert body["plugin_identity"]["tree_sha256"] == body["plugin_tree_sha256"]
     assert body["plugin_root"] == str(PLUGIN.resolve())
     assert body["entries"] == [
         "research", "knowledge-search", "technical-investigation"]
@@ -148,6 +152,94 @@ def test_traditional_chinese_brief_simple_and_complex():
     assert len(brief["completion_criteria"]) >= 2
     assert brief["budget"]["categories"].keys() >= {
         "wall", "token", "cost", "retry", "subagent", "experiment"}
+
+
+def test_brief_modes_deliverable_manifest_and_budget_projection():
+    scope = {
+        "scope_id": "mode-fixture",
+        "allowed_sources": [{"family": "knowledge", "root_id": "fixture"}],
+    }
+    proc, quick = run_cli(
+        "brief", "--question", "請查一個代號", "--mode", "quick",
+        "--scope-json", json.dumps(scope, ensure_ascii=False))
+    assert proc.returncode == 0, proc.stderr
+    qb = quick["brief"]
+    assert qb["research_mode"] == "quick"
+    assert qb["deliverable_manifest"]["required_files"] == ["answer.md"]
+    assert qb["budget_enforcement"] == "ADVISORY"
+    assert qb["budget_is_enforced"] is False
+    assert qb["budget"]["projection_only"] is True
+    assert qb["budget_projection"]["is_advisory"] is True
+    assert qb["budget_projection"]["is_enforced"] is False
+    assert all(c["used"] is None and c["state"] == "PROJECTED_NOT_ENFORCED"
+               for c in qb["budget"]["categories"].values())
+
+    proc, full = run_cli(
+        "brief", "--question", "請整理完整研究包", "--mode", "exhaustive",
+        "--scope-json", json.dumps(scope, ensure_ascii=False))
+    assert proc.returncode == 0, proc.stderr
+    fb = full["brief"]
+    assert fb["research_mode"] == "exhaustive"
+    manifest = fb["deliverable_manifest"]
+    assert manifest["evidence_ledger"] is True
+    assert manifest["coverage_matrix"] is True
+    assert manifest["reverse_audit"] is True
+    assert "evidence-ledger.md" in manifest["required_files"]
+    assert fb["output"] == ["report", "evidence", "counterevidence", "limitations"]
+    assert any("reverse audit" in c for c in fb["completion_criteria"])
+
+
+def test_simple_research_prompt_defaults_to_adaptive_outcome_contract():
+    scope = {
+        "scope_id": "default-mode",
+        "allowed_sources": [{"family": "knowledge", "root_id": "fixture"}],
+    }
+    proc, body = run_cli(
+        "brief", "--question", "請研究這個問題",
+        "--scope-json", json.dumps(scope, ensure_ascii=False))
+    assert proc.returncode == 0, proc.stderr
+    brief = body["brief"]
+    assert brief["research_mode"] == "adaptive"
+    assert brief["default_mode"] == "adaptive"
+    assert brief["deliverable_manifest"]["required_files"] == ["research-report.md"]
+    assert brief["deliverable_manifest"]["reverse_audit"] is False
+    assert brief["deliverable_manifest"]["lazy_artifacts"]
+    contract = brief["outcome_contract"]
+    assert contract["kind"] == "OutcomeContract"
+    assert contract["requested_dimensions"]
+    assert contract["evidence_policy"]["challenge_policy"] == "trigger_only"
+    assert contract["evidence_policy"]["semantic_alignment_if_absent"] == "NOT_PERFORMED"
+    assert contract["canonical_report"] == "research-report.md"
+    assert contract["dynamic_dag"]["executable"] is True
+    assert {n["id"] for n in contract["dynamic_dag"]["nodes"]} >= {
+        "O0", "O1", "O2", "O3", "O4", "O5", "O6", "O7", "O8"}
+
+
+
+def test_brief_unknown_budget_key_fails_closed():
+    scope = {
+        "scope_id": "bad-budget",
+        "allowed_sources": [{"family": "knowledge", "root_id": "fixture"}],
+        "budget": {"time_seconds": 300},
+    }
+    proc, body = run_cli(
+        "brief", "--question", "請研究", "--scope-json",
+        json.dumps(scope, ensure_ascii=False))
+    assert proc.returncode != 0
+    assert body["ok"] is False
+    assert body["error"]["code"] == "BAD_BUDGET_KEY"
+
+    scope["budget"] = {"token": {"limit": 10, "bogus": 1}}
+    proc, body = run_cli(
+        "brief", "--question", "請研究", "--scope-json",
+        json.dumps(scope, ensure_ascii=False))
+    assert proc.returncode != 0 and body["error"]["code"] == "BAD_BUDGET_KEY"
+
+    scope["budget"] = []
+    proc, body = run_cli(
+        "brief", "--question", "請研究", "--scope-json",
+        json.dumps(scope, ensure_ascii=False))
+    assert proc.returncode != 0 and body["error"]["code"] == "BAD_BUDGET_KEY"
 
 
 def test_missing_scope_is_unresolved_and_never_guessed():

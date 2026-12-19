@@ -1,0 +1,351 @@
+{
+  "mission_id": "CKRS-V041-OUTCOME-JIT",
+  "revision": "2026.12.18-ckrs-v041-3",
+  "base_ref": "e4351b4dd15105d171a45738eebf7b4cb4d7fbd7cb63ab95f865646975a1981e",
+  "target_ref": "refs/heads/feat/ckrs-v0.4.1-outcome-jit-2026.12.18",
+  "acceptance_ref": "work/ckrs-v041-outcome-jit-2026.12.18/assurance/acceptance.json",
+  "scope_ref": "scope:ckrs-v041-outcome-jit",
+  "turns": [
+    {
+      "id": "U01",
+      "role": "explicit",
+      "speaker": "Owner",
+      "text": "整合既有 RCA，對 CKRS v0.4.0 進行完整重構、升級、修補，使新版 CKRS+對應工具鏈在極簡短 Prompt 下，以時間與 TOKEN 容許值高於原生 1.5–2 倍，讓整體研究表現全面勝過 Codex 原生研究功能。"
+    },
+    {
+      "id": "U02",
+      "role": "explicit",
+      "speaker": "Owner",
+      "text": "先用 CKRS + PA-ASES Blueprint Compiler + 對應工具鏈研究並編制執行目標的 AMBP、自檢修補；再用 PA-ASES FDE Stack 落地實作；最後執行施工、實跑、檢測、審查、研究、RCA、修補、回歸、驗收直到完成。"
+    },
+    {
+      "id": "U03",
+      "role": "explicit",
+      "speaker": "Owner",
+      "text": "先制定完整可用的 Exec Plan 與 Goal、完整任務清單並設置原生 goal；兩者分工合作、避免重複內容約束治理，並維持輕薄精簡最小、降低常駐上下文與不必要的驗證。"
+    },
+    {
+      "id": "U04",
+      "role": "explicit",
+      "speaker": "Owner",
+      "text": "必須啟用原生多子代理並行協作、指定外掛與相關工具鏈，並以 JIT orchestration + HARNESS + LOOP + 動態 DAG 自主迭代至完成。"
+    },
+    {
+      "id": "U05",
+      "role": "explicit",
+      "speaker": "Owner",
+      "text": "本次產物妥善放在 CKRS 指定工作區；授權以本地 GitHub 憑證將內容、證據、產物與交付推上 REPO 供外部 AI 與工程團隊參照。"
+    },
+    {
+      "id": "I01",
+      "role": "inferred",
+      "speaker": "Assistant synthesis",
+      "text": "依 2026-12-18 clean A/B 與 RCA：v0.4.0 敗因是治理成本錯置、exhaustive 靜態清單、challenge sentinel、只驗 provenance、summary/full 重複與 manifest/path 漂移；因此改採 adaptive OutcomeContract、O0–O8 動態 DAG、觸發式驗證、四軸證據、lazy artifacts、單一 canonical report 與預算配置。"
+    },
+    {
+      "id": "I02",
+      "role": "inferred",
+      "speaker": "Assistant synthesis",
+      "text": "A/B 公平性是硬約束：兩臂 Prompt 只能差在掛載／不掛載 CKRS 前綴與同一任務句，且需分離 cwd、CODEX_HOME 與 plugin mount；未達標不得改判準重跑碰運氣。"
+    },
+    {
+      "id": "I03",
+      "role": "inferred",
+      "speaker": "Assistant self-check repair",
+      "text": "AMBP v1 自檢發現 REQ-10／A8 引用 T1–T11 但未明列 T11；現補定義 T11 為 Outcome-Driven JIT 動態 DAG、gap loop、trigger skip 與 budget fail-closed 驗證，保留 T1–T10，重新編譯 v2。"
+    },
+    {
+      "id": "I04",
+      "role": "inferred",
+      "speaker": "Assistant review closure",
+      "text": "獨立盤點指出 AMBP v2 的 T02 仍寫 v1/拼字錯誤且 acceptance_ref 檔案尚未建立；現改為 v3，修正 T02 為 final AMBP v3，並補上 assurance/acceptance.json 與 T1–T11 驗收映射。"
+    }
+  ],
+  "attachments": [],
+  "requirements": [
+    {
+      "id": "REQ-01",
+      "text": "brief 預設改為 adaptive OutcomeContract：明示 requested dimensions、minimum depth、evidence policy、budget profile、canonical report 與 lazy artifact policy；quick/standard/exhaustive 保留相容，exhaustive 僅顯式 opt-in。"
+    },
+    {
+      "id": "REQ-02",
+      "text": "新增可實執行的 O0–O8 動態研究 DAG 狀態機：支援 parallel retrieval、覆蓋缺口觸發 JIT 再讀、trigger-based review、單一 canonical report、lazy audit 與預算狀態；不把靜態六檔清單冒充 DAG。"
+    },
+    {
+      "id": "REQ-03",
+      "text": "預算配置以 Native 1.5× wall、2.0× total tokens 為上限；建議核心閱讀/推理/主報告 ≥60%，治理與 artifacts 低；不足時明確降級/停止，不偽造完成。"
+    },
+    {
+      "id": "REQ-04",
+      "text": "challenge 改觸發式：無 trigger 回 NOT_TRIGGERED；RESISTED 必須有實際反例候選；sentinel 或同一查詢濫用標 VACUOUS_CHALLENGE，永不冒充 RESISTED。"
+    },
+    {
+      "id": "REQ-05",
+      "text": "證據輸出拆成 provenance、independence、semantic_alignment、challenge 四軸；未做語意檢查回 NOT_PERFORMED；來源分母正確區分 records/locators/files/origins 與 same-origin collapse。"
+    },
+    {
+      "id": "REQ-06",
+      "text": "search 採 summary-first：--summary-only 不落 findings-full.json；需 drilldown 才持久化完整 findings；ledger summary 由全部 ledger 重算；--out 嚴格限制 stdout 重複 JSON。"
+    },
+    {
+      "id": "REQ-07",
+      "text": "新增交付 manifest 自動產生與驗證：相對路徑、SHA-256、必要/未列/漂移偵測、禁止 .. 與舊絕對路徑；支援搬移後自檢；主報告唯一 canonical。"
+    },
+    {
+      "id": "REQ-08",
+      "text": "精簡 research/knowledge-search Skill 常駐文本，保留 source-as-data、U1 邊界、native 單一 writer、標準條文完整性的 reference 指標；CLI --out 回短 receipt；plugin identity 以版本與 tree digest 綁定，不依賴 cache 路徑。"
+    },
+    {
+      "id": "REQ-09",
+      "text": "保留既有 fail-closed、authorization、path/reparse boundary、QMD/fallback 誠實標示、budget fail-closed 與 v0.3.0 凍結證據；不得引入 PA-ASES runtime 依賴。"
+    },
+    {
+      "id": "REQ-10",
+      "text": "完成 T1–T10 與 T11（Outcome-JIT 動態 DAG、gap loop、trigger skip、budget fail-closed）回歸及全量測試；以真正隔離環境實跑公平 A/B；兩臂 Prompt 僅差指定掛載前綴；以盲評與 telemetry 判定是否勝出。"
+    },
+    {
+      "id": "REQ-11",
+      "text": "完成 AMBP compile/import/assure/deliver 候選證據、去敏 branch/commit/GitHub 推送與 readback；不改 tag，不輸出憑證。"
+    }
+  ],
+  "non_goals": [
+    "不自造搜尋引擎、planner 平台、dashboard、judge 平台或第二 canonical spec。",
+    "不修改 v0.3.0 tag/release、research/evidence-v2-2026.12.18 凍結證據或歷史 receipts。",
+    "不擅自改 License、不把候選自簽成正式 release。",
+    "不靠改題目、改 judge、再加 prompt 指令或碰運氣重跑來製造勝出。"
+  ],
+  "domain_terms": [
+    {
+      "term": "OutcomeContract",
+      "meaning": "由 brief 輸出的結果導向契約：研究目標、必須覆蓋維度、最低深度、證據政策、預算與 lazy artifact 政策。"
+    },
+    {
+      "term": "AdaptiveMode",
+      "meaning": "預設研究模式；依問題複雜度與缺口動態展開，不預先強制 exhaustive 六檔清單。"
+    },
+    {
+      "term": "DynamicResearchDAG",
+      "meaning": "以 O0–O8 節點與實際資料依賴構成的研究工作流；可因 coverage gap 或 contradiction 新增 JIT 節點。"
+    },
+    {
+      "term": "JITLoop",
+      "meaning": "只用目前缺口與觸發條件決定下一個動作，不在開始時產生所有 audit/ledger artifacts。"
+    },
+    {
+      "term": "TriggerBasedChallenge",
+      "meaning": "僅在矛盾、低支持、高風險或決策可翻轉時 challenge；無 trigger 明示 NOT_TRIGGERED。"
+    },
+    {
+      "term": "FourAxisEvidence",
+      "meaning": "provenance、independence、semantic_alignment、challenge 分開陳述，不以定位存在冒充語意支撐。"
+    },
+    {
+      "term": "LazyArtifact",
+      "meaning": "完整 findings、audit、矩陣等僅在明確 drilldown/要求時落盤；摘要先存。"
+    },
+    {
+      "term": "CanonicalReport",
+      "meaning": "單一自足主報告；不另複製 root/院外副本，附件按需引用。"
+    },
+    {
+      "term": "BudgetProfile",
+      "meaning": "相對於 Native 的成本預算：wall≤1.5×、total tokens≤2.0×，並配置核心/治理比例。"
+    },
+    {
+      "term": "PluginIdentity",
+      "meaning": "版本＋內容 tree SHA-256；不收 stale cache 絕對路徑作識別。"
+    },
+    {
+      "term": "FairAB",
+      "meaning": "兩臂 Prompt 只差指定掛載前綴與同一研究任務；分離 cwd/CODEX_HOME/plugin mount；盲評解封。"
+    }
+  ],
+  "components": [
+    {
+      "name": "brief runtime",
+      "role": "產出 OutcomeContract、預設 adaptive、保留 quick/standard/exhaustive 相容。"
+    },
+    {
+      "name": "jit runtime",
+      "role": "管理 O0–O8 動態 DAG、gap-triggered 再讀、預算與 canonical report 狀態。"
+    },
+    {
+      "name": "evidence verify module",
+      "role": "四軸證據、triggers、vacuous challenge 拒收與來源分母修正。"
+    },
+    {
+      "name": "knowledge-search module",
+      "role": "summary-first、lazy drilldown、短 stdout receipt、ledger 重算。"
+    },
+    {
+      "name": "delivery manifest module",
+      "role": "相對路徑 manifest 自動產生、hash 與漂移/漏列/越界驗證。"
+    },
+    {
+      "name": "research/knowledge-search Skills",
+      "role": "精簡常駐指南與可執行 CLI 範例，降低上下文負荷。"
+    },
+    {
+      "name": "test suite",
+      "role": "T1–T11、舊回歸與真入口實跑。"
+    },
+    {
+      "name": "PA-ASES FDE seam",
+      "role": "AMBP compile/import/checkpoint/assure/deliver 候選證據；不改 CKRS runtime 依賴。"
+    }
+  ],
+  "contracts": [
+    {
+      "name": "OutcomeContractV1",
+      "rule": "brief 預設 adaptive；adaptive/quick/standard/exhaustive 皆有 requested_dimensions、minimum_depth、evidence_policy、budget_profile、lazy_artifacts、canonical_report、dag_nodes；未知欄位 fail-closed。"
+    },
+    {
+      "name": "DynamicResearchDAGV1",
+      "rule": "state.json 追蹤節點/狀態/依賴/trigger；O4 缺口可建立 O1b/O3b 再讀；未觸發節點不強制執行；Main 單一 writer。"
+    },
+    {
+      "name": "BudgetProfileV1",
+      "rule": "default_ratio wall 1.5/token 2.0；recommended token allocation core 0.60/evidence 0.15/verify 0.10/governance 0.10；soft caps 不冒充硬體計量。"
+    },
+    {
+      "name": "EvidenceAxesV2",
+      "rule": "四軸分開，semantic_alignment 無實查即 NOT_PERFORMED；challenge 無 trigger 即 NOT_TRIGGERED；RESISTED 需 tested_candidates>0 且非 vacuous；same-origin collapse 正確計數。"
+    },
+    {
+      "name": "SearchLazyLedgerV2",
+      "rule": "summary-only 不寫 findings-full；drilldown 才寫；query summary 由全部 ledger 重算；--out stdout 僅短 receipt。"
+    },
+    {
+      "name": "DeliveryManifestV2",
+      "rule": "由 run 目錄自動建立相對 manifest；驗 SHA、缺檔、未列、重複與路徑越界；搬移後仍可驗；禁止絕對/../舊路徑。"
+    },
+    {
+      "name": "SlimSkillAndIdentity",
+      "rule": "常駐 Skill 精簡；標準/安全深度指向 reference；version 回 plugin_tree_sha256 而非以 cache 路徑為 identity。"
+    },
+    {
+      "name": "FairABV1",
+      "rule": "兩臂只差指定掛載前綴與同一任務句；隔離 cwd/CODEX_HOME/plugin mount；凍結 protocol/rubric 後實跑；盲評與 telemetry 保存。"
+    }
+  ],
+  "hosts": [
+    {
+      "host": "Codex native host",
+      "role": "Native Goal/Plan/subagent、隔離 rollouts 與 A/B 實跑",
+      "state": "VERIFIED"
+    },
+    {
+      "host": "CKRS Python runtime",
+      "role": "CLI、pytest、jit state、manifest 與 evidence 模組",
+      "state": "VERIFIED"
+    },
+    {
+      "host": "PA-ASES private CLI",
+      "role": "Blueprint Compiler/FDE Stack 的 compile/import/assure/deliver",
+      "state": "VERIFIED"
+    },
+    {
+      "host": "GitHub authorized repo",
+      "role": "候選分支與證據推送",
+      "state": "UNVERIFIED_UNTIL_PUSH_READBACK"
+    }
+  ],
+  "dag": [
+    {
+      "task_id": "T01",
+      "depends_on": "",
+      "write_scope": "work/ckrs-v041-outcome-jit-2026.12.18",
+      "expected": "v0.4.0 baseline + RCA + git/test baseline verified"
+    },
+    {
+      "task_id": "T02",
+      "depends_on": "T01",
+      "write_scope": "work/ckrs-v041-outcome-jit-2026.12.18/blueprint",
+      "expected": "Blueprint Compiler AMBP v3 + self-check digest/import ready"
+    },
+    {
+      "task_id": "T03",
+      "depends_on": "T02",
+      "write_scope": "new worktree CKRS product",
+      "expected": "adaptive brief + slim skills + evidence axes/challenge + lazy search + manifest CLI GREEN"
+    },
+    {
+      "task_id": "T04",
+      "depends_on": "T03",
+      "write_scope": "new worktree CKRS product",
+      "expected": "Outcome-JIT O0-O8 dynamic DAG controller + budget/gap loop GREEN"
+    },
+    {
+      "task_id": "T05",
+      "depends_on": "T03,T04",
+      "write_scope": "read-only review -> main fixes",
+      "expected": "fresh-context review findings closed or explicitly deferred"
+    },
+    {
+      "task_id": "T06",
+      "depends_on": "T04,T05",
+      "write_scope": "v041 A/B protocol",
+      "expected": "fair isolated A/B protocol/rubric frozen before run"
+    },
+    {
+      "task_id": "T07",
+      "depends_on": "T06",
+      "write_scope": "v041 A/B evidence",
+      "expected": "real telemetry + blind scores for Native/v0.4.0/new candidate"
+    },
+    {
+      "task_id": "T08",
+      "depends_on": "T07",
+      "write_scope": "candidate + RCA reports",
+      "expected": "meet gates or documented non-achievement with rollback"
+    },
+    {
+      "task_id": "T09",
+      "depends_on": "T08",
+      "write_scope": "CKRS repo branch + evidence",
+      "expected": "sanitized git commit/push/readback and handoff"
+    }
+  ],
+  "acceptance_cases": [
+    {
+      "id": "A1",
+      "expected": "brief 預設 adaptive；OutcomeContract 有維度/深度/預算/lazy artifacts/DAG 節點；exhaustive 仍可顯式選用。"
+    },
+    {
+      "id": "A2",
+      "expected": "簡單/ adaptive 查詢不自動預造六檔；研究流程可只落單一 canonical report 與必要證據。"
+    },
+    {
+      "id": "A3",
+      "expected": "無 contrary trigger 的 claim 回 NOT_TRIGGERED 且不被 challenge 阻斷；sentinel/共用查詢回 VACUOUS_CHALLENGE 不冒 RESISTED。"
+    },
+    {
+      "id": "A4",
+      "expected": "四軸分離；semantic_alignment 未做回 NOT_PERFORMED；來源分母 records/origins/same-origin 正確。"
+    },
+    {
+      "id": "A5",
+      "expected": "summary-only 不落 findings-full；drilldown 才落；summary 由全部 ledger 重算；--out stdout 無完整 JSON 重複。"
+    },
+    {
+      "id": "A6",
+      "expected": "manifest 自動產生與驗證：搬移可解析、無絕對/../路徑、缺檔/未列/漂移必拒。"
+    },
+    {
+      "id": "A7",
+      "expected": "O0–O8 動態 DAG 實跑：gap 可觸發 O1b/O3b；無 trigger 跳過 challenge；預算軟上限與停止狀態可讀。"
+    },
+    {
+      "id": "A8",
+      "expected": "全量產品測試 + T1–T10 與 T11（Outcome-JIT DAG/budget）回歸通過；v0.3.0 tag 與 frozen v2 evidence 未改；fresh-context review 無 P0。"
+    },
+    {
+      "id": "A9",
+      "expected": "公平隔離 A/B 完成且誠實回報；達標需整體盲評勝 Native、critical errors=0、wall≤1.5x、tokens≤2.0x；未達標保留反證。"
+    },
+    {
+      "id": "A10",
+      "expected": "AMBP/實作/測試/交付/報告完成、去敏推送 GitHub 分支並讀回，憑證未外洩。"
+    }
+  ]
+}

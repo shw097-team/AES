@@ -231,12 +231,18 @@ class BudgetLedger:
     @staticmethod
     def _normalize_one(key: str, raw) -> tuple[float | int, str]:
         if isinstance(raw, dict):
+            unknown = sorted(set(raw) - {"limit", "soft_limit", "hard_limit", "unit"})
+            if unknown:
+                raise CliError(
+                    "BAD_BUDGET_KEY",
+                    f"{key} 未知欄位：{','.join(unknown)}", 2)
             limit = raw.get("limit")
             unit = raw.get("unit", BUDGET_UNITS[key])
         else:
             limit = raw
             unit = BUDGET_UNITS[key]
-        if isinstance(limit, bool) or not isinstance(limit, (int, float)) or limit < 0:
+        if (isinstance(limit, bool) or not isinstance(limit, (int, float))
+                or not math.isfinite(limit) or limit < 0):
             raise CliError("BUDGET_INVALID", f"{key} limit 必須是非負數")
         if unit != BUDGET_UNITS[key]:
             raise CliError("BUDGET_INVALID", f"{key} unit 必須是 {BUDGET_UNITS[key]}")
@@ -245,6 +251,11 @@ class BudgetLedger:
     def configure(self, limits: dict) -> dict:
         if not isinstance(limits, dict):
             raise CliError("BUDGET_INVALID", "limits 必須是 object")
+        unknown = sorted(set(limits) - set(BUDGET_KEYS))
+        if unknown:
+            raise CliError(
+                "BAD_BUDGET_KEY",
+                f"未知 budget key：{','.join(unknown)}；允許：{','.join(BUDGET_KEYS)}", 2)
         existing = self.load()
         base = copy.deepcopy(existing) if existing else {
             "schema_version": SCHEMA_VERSION,
@@ -280,8 +291,9 @@ class BudgetLedger:
                 hard_limit = raw_spec.get("hard_limit", limit)
                 for label, value in (("soft_limit", soft_limit),
                                      ("hard_limit", hard_limit)):
-                    if isinstance(value, bool) or not isinstance(
-                            value, (int, float)) or value < 0:
+                    if (isinstance(value, bool) or not isinstance(
+                            value, (int, float)) or not math.isfinite(value)
+                            or value < 0):
                         raise CliError(
                             "BUDGET_INVALID",
                             f"{key} {label} 必須是非負數")
@@ -410,7 +422,8 @@ class BudgetLedger:
                scope_ref: str = "") -> dict:
         if category not in BUDGET_KEYS:
             raise CliError("BUDGET_INVALID", f"未知 budget 類別：{category}")
-        if isinstance(amount, bool) or not isinstance(amount, (int, float)) or amount < 0:
+        if (isinstance(amount, bool) or not isinstance(amount, (int, float))
+                or not math.isfinite(amount) or amount < 0):
             raise CliError("BUDGET_INVALID", "charge amount 必須是非負數")
         self.ensure()
         data = self.data

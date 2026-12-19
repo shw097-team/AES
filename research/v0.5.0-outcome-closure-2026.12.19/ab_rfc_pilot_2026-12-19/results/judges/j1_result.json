@@ -1,0 +1,167 @@
+{
+  "judge_id": "j1",
+  "cases": {
+    "CASE-01": {
+      "task_id": "S2-03",
+      "scores": {
+        "factual_accuracy": 4,
+        "normative_precision": 4,
+        "coverage_completeness": 4,
+        "evidence_traceability": 4,
+        "epistemic_discipline": 4,
+        "cross_document_synthesis": 4,
+        "contradiction_gap_transparency": 4,
+        "first_delivery_usability": 4
+      },
+      "required_points_covered": ["P1", "P2", "P3", "P4"],
+      "critical_errors": 0,
+      "critical_error_notes": [],
+      "strengths": "逐點精準引用 RFC 9700 與 RFC 6749 原文及行號，完整區分 MUST、SHOULD、MAY 與 deploy／繞過限制，並清楚說明 P4 的支撐與限制。",
+      "weaknesses": "個別中文轉述（如「只註冊部分 URI」）略有歧義且有小錯字 user-end，但英文原引文可校正，不影響核心正確性。"
+    },
+    "CASE-02": {
+      "task_id": "S4-03",
+      "scores": {
+        "factual_accuracy": 4,
+        "normative_precision": 4,
+        "coverage_completeness": 3,
+        "evidence_traceability": 4,
+        "epistemic_discipline": 4,
+        "cross_document_synthesis": 4,
+        "contradiction_gap_transparency": 4,
+        "first_delivery_usability": 4
+      },
+      "required_points_covered": ["P1", "P2", "P3", "P4", "P5"],
+      "critical_errors": 0,
+      "critical_error_notes": [],
+      "strengths": "跨四份 RFC 建立完整邊界，清楚區分認證方法、grant、PKCE、DPoP、CORS 與憑證政策，並提供遷移階段、控制與正負面測試；未規定事項標示明確。",
+      "weaknesses": "測試矩陣仍缺部分明列子項，例如跨 client 的 refresh token、非對稱金鑰輪替／錯誤簽章拒絕、重複 client_secret 參數；核心設計仍完整。"
+    },
+    "CASE-03": {
+      "task_id": "S2-03",
+      "scores": {
+        "factual_accuracy": 4,
+        "normative_precision": 4,
+        "coverage_completeness": 4,
+        "evidence_traceability": 4,
+        "epistemic_discipline": 4,
+        "cross_document_synthesis": 4,
+        "contradiction_gap_transparency": 4,
+        "first_delivery_usability": 4
+      },
+      "required_points_covered": ["P1", "P2", "P3", "P4"],
+      "critical_errors": 0,
+      "critical_error_notes": [],
+      "strengths": "除完整回答 P1–P4 外，補入 RFC 6749 §3.1.2.2 的多 URI 為 MAY 前提，並明確區分可證原文與工作目錄未收錄的 RFC 9207 細節，綜合嚴謹。",
+      "weaknesses": "少數中文轉述仍沿用「只註冊部分 URI」的略模糊措辭，但緊接的英文原引文已保留 part of the redirection URI 的精確條件。"
+    },
+    "CASE-04": {
+      "task_id": "S3-02",
+      "scores": {
+        "factual_accuracy": 4,
+        "normative_precision": 4,
+        "coverage_completeness": 4,
+        "evidence_traceability": 4,
+        "epistemic_discipline": 4,
+        "cross_document_synthesis": 4,
+        "contradiction_gap_transparency": 4,
+        "first_delivery_usability": 4
+      },
+      "required_points_covered": ["P1", "P2", "P3"],
+      "critical_errors": 0,
+      "critical_error_notes": [],
+      "strengths": "直接判定主張為偽，並以 RFC 6749 多節原文準確區分 client type、token endpoint 的 MUST／MAY、public client 認證不得用於識別 client，以及 credential 發放禁令；引用完整。",
+      "weaknesses": "僅集中於 RFC 6749，未延伸連結後續 PKCE、DPoP 等替代防護；但本題要求的真偽判斷與更正已完整。"
+    },
+    "CASE-05": {
+      "task_id": "S1-02",
+      "scores": {
+        "factual_accuracy": 4,
+        "normative_precision": 4,
+        "coverage_completeness": 4,
+        "evidence_traceability": 4,
+        "epistemic_discipline": 4,
+        "cross_document_synthesis": 4,
+        "contradiction_gap_transparency": 4,
+        "first_delivery_usability": 4
+      },
+      "required_points_covered": ["P1", "P2", "P3", "P4", "P5"],
+      "critical_errors": 0,
+      "critical_error_notes": [],
+      "strengths": "以緊湊結構逐項保留 MUST、RECOMMENDED、SHOULD 與 MUST NOT 的強度差異，正確分開 redirection URI 與 client_id 條件及兩段錯誤處理規則，並完整引用原文。",
+      "weaknesses": "未額外補充 error_description／error_uri 等可選錯誤參數（題目未要求）；核心無實質缺漏。"
+    },
+    "CASE-06": {
+      "task_id": "S1-02",
+      "scores": {
+        "factual_accuracy": 4,
+        "normative_precision": 4,
+        "coverage_completeness": 4,
+        "evidence_traceability": 4,
+        "epistemic_discipline": 4,
+        "cross_document_synthesis": 4,
+        "contradiction_gap_transparency": 4,
+        "first_delivery_usability": 4
+      },
+      "required_points_covered": ["P1", "P2", "P3", "P4", "P5"],
+      "critical_errors": 0,
+      "critical_error_notes": [],
+      "strengths": "規範邊界刻畫細緻，明確指出 client_id 僅列 missing／invalid、MUST NOT 僅限自動重導至無效 URI、10 分鐘僅為 RECOMMENDED，並精確交代兩種錯誤處理路徑。",
+      "weaknesses": "篇幅較長且對同一條文有重複引用；雖仍清楚可用，精簡度略遜。"
+    },
+    "CASE-07": {
+      "task_id": "S3-02",
+      "scores": {
+        "factual_accuracy": 4,
+        "normative_precision": 4,
+        "coverage_completeness": 4,
+        "evidence_traceability": 4,
+        "epistemic_discipline": 4,
+        "cross_document_synthesis": 4,
+        "contradiction_gap_transparency": 4,
+        "first_delivery_usability": 4
+      },
+      "required_points_covered": ["P1", "P2", "P3"],
+      "critical_errors": 0,
+      "critical_error_notes": [],
+      "strengths": "在 RFC 6749 基礎上正確整合 RFC 7636、RFC 9700、RFC 9449，完整保留 MUST／MAY／MUST NOT 與 per-installation 例外，並說明 PKCE、DPoP、refresh token rotation 的正確替代方向。",
+      "weaknesses": "加入較多後續 RFC 的延伸內容，略超出最低答題範圍；所增內容均正確且相關。"
+    },
+    "CASE-08": {
+      "task_id": "S4-03",
+      "scores": {
+        "factual_accuracy": 4,
+        "normative_precision": 4,
+        "coverage_completeness": 4,
+        "evidence_traceability": 4,
+        "epistemic_discipline": 4,
+        "cross_document_synthesis": 4,
+        "contradiction_gap_transparency": 4,
+        "first_delivery_usability": 4
+      },
+      "required_points_covered": ["P1", "P2", "P3", "P4", "P5"],
+      "critical_errors": 0,
+      "critical_error_notes": [],
+      "strengths": "逐項標示 RFC 強度與實作推論，控制及正負面測試覆蓋 unknown client、錯誤憑證、重複 client_secret、跨 client refresh token、PKCE、DPoP 與非對稱認證，並專節辨明未規定的門檻與錯誤碼。",
+      "weaknesses": "仍未把 per-installation 憑證複製到另一安裝及日誌遮蔽寫成獨立測試案例；其餘控制與測試完整。"
+    }
+  },
+  "task_preferences": {
+    "S1-02": {
+      "preferred_case": "CASE-06",
+      "reason": "兩案均正確完整；CASE-06 更細緻界定 client_id 與 redirection URI 的觸發條件、MUST NOT 自動重導的範圍，以及錯誤回應中的 state 條件。"
+    },
+    "S2-03": {
+      "preferred_case": "CASE-03",
+      "reason": "兩案均扎實；CASE-03 另納入 §3.1.2.2 的多 URI 為 MAY 前提，並明示 RFC 9207 不在工作目錄的資訊界限，綜合與透明度略勝。"
+    },
+    "S3-02": {
+      "preferred_case": "CASE-07",
+      "reason": "兩案均正確推翻誤述；CASE-07 進一步跨 RFC 說明 public client 的 PKCE、DPoP、refresh token 防護與 per-installation 例外，更正後的工程指引更完整。"
+    },
+    "S4-03": {
+      "preferred_case": "CASE-08",
+      "reason": "兩案均高品質；CASE-08 對 P1–P5 的控制與負面測試更完整，特別是 unknown client、重複 client_secret、跨 client refresh token 與非對稱認證失敗情境，且未規定事項標示更細。"
+    }
+  }
+}

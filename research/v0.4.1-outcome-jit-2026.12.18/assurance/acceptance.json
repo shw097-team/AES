@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "kind": "CandidateAcceptance",
+  "subject": {
+    "version": "0.4.1",
+    "branch": "feat/ckrs-v0.4.1-outcome-jit-2026.12.18",
+    "commit": "a640ed49a3b926ef5805e17599408ac38d97b931",
+    "plugin_tree_sha256": "97eb080f9944b217902ba238ec3bee5f19a7580d4edfa4cfe18ca998a10ff982",
+    "release_class": "private_candidate_not_formally_released"
+  },
+  "overall_status": "PHASE1_V041_SUNF_TASK_GATE_PASSED_V05_PENDING",
+  "test_result": {
+    "passed": 101,
+    "failed": 0,
+    "raw_log": "evidence/full-pytest-final.txt",
+    "raw_sha256": "4b7a058bc76eda93c44cc6cfb50cd6c61c30b3ed4b448852f04d3541816646a3",
+    "receipt": "evidence/full-pytest-final-receipt.json"
+  },
+  "ambp": {
+    "mission_id": "CKRS-V041-OUTCOME-JIT",
+    "revision": "2026.12.18-ckrs-v041-3",
+    "bundle_digest": "51fafdcada09ad71e168877ed598c193c101949496fd9225e572dde7447dd340",
+    "import_formal": false,
+    "scope_state": "OPEN",
+    "blueprint_ref": "blueprint/bundle.json"
+  },
+  "harness": {
+    "runner": "ab_protocol/run_fair_ab.py",
+    "self_test": "PASS",
+    "credential_free_preflight": "PASS",
+    "model_execution": "NOT_RUN_AWAITING_OWNER_CREDENTIAL_APPROVAL"
+  },
+  "criteria": [
+    {
+      "id": "A1",
+      "status": "PASS",
+      "evidence": "plugin-dist/ckrs/tests/test_c01.py::test_simple_research_prompt_defaults_to_adaptive_outcome_contract"
+    },
+    {
+      "id": "A2",
+      "status": "PASS",
+      "evidence": "plugin-dist/ckrs/tests/test_c01.py + tests/integration/test_v041_outcome_jit_manifest.py"
+    },
+    {
+      "id": "A3",
+      "status": "PASS",
+      "evidence": "tests/evidence/test_v041_evidence_axes.py::test_t2_not_triggered_challenge_does_not_block_independent_claim,test_t3_sentinel_and_shared_queries_are_vacuous_never_resisted"
+    },
+    {
+      "id": "A4",
+      "status": "PASS",
+      "evidence": "tests/evidence/test_v041_evidence_axes.py::test_t3_material_claim_without_semantic_alignment_fails_closed,test_t5_source_cardinality_splits_records_locators_files_and_origins"
+    },
+    {
+      "id": "A5",
+      "status": "PASS",
+      "evidence": "tests/knowledge-search/test_c02.py::test_query_ledger_summary_first_and_separated_status; tests/integration/test_v041_outcome_jit_manifest.py::test_t8_query_summary_is_recomputed_from_all_ledgers"
+    },
+    {
+      "id": "A6",
+      "status": "PASS",
+      "evidence": "tests/integration/test_v041_outcome_jit_manifest.py::test_t7_t10_manifest_detects_drift_unlisted_missing_unsafe_and_duplicate"
+    },
+    {
+      "id": "A7",
+      "status": "PASS",
+      "evidence": "tests/integration/test_v041_outcome_jit_manifest.py::test_t11_jit_dynamic_dag_gap_loop_trigger_skip_and_budget"
+    },
+    {
+      "id": "A8",
+      "status": "PASS_WITH_REVIEW_CLOSURE",
+      "evidence": "101 passed on final commit; review findings fixed; reviews/REVIEW_CLOSURE.md"
+    },
+    {
+      "id": "A9",
+      "status": "PASS_SUNF_VNMCE_TASK_GATE",
+      "evidence": "ab_run_2026-12-19_r1/AB_RESULT.md; result.json gate PASS_SUNF_VNMCE_TASK_GATE"
+    },
+    {
+      "id": "A10",
+      "status": "PASS_REMOTE_READBACK",
+      "evidence": "evidence/push-readback.json; remote commit 773a0d0bb445dfff4eb7b1b297d9d24ca9aed249"
+    },
+    {
+      "id": "A11",
+      "status": "PENDING_V05",
+      "evidence": "Phase 2 v0.5 upgrade follows after v0.4.1 task gate"
+    }
+  ],
+  "limitations": [
+    "v0.3.0 tag and frozen research/evidence-v2-2026.12.18 unchanged",
+    "v0.4.1 outcome-JIT is a candidate; isolated A/B not run and no claim of beating Native",
+    "semantic_alignment is caller-declared quote-bound, not deterministic entailment",
+    "logical cwd/CODEX_HOME separation is not an OS security boundary"
+  ],
+  "push_readback": {
+    "remote_commit": "773a0d0bb445dfff4eb7b1b297d9d24ca9aed249",
+    "match": true,
+    "file": "evidence/push-readback.json"
+  },
+  "isolated_ab": {
+    "task": "SUNF-VNMCE",
+    "scope": "2 arms x 2 repeats; task-level gate only",
+    "result_ref": "ab_run_2026-12-19_r1/AB_RESULT.md",
+    "result_digest": "ab_run_2026-12-19_r1/result.json",
+    "gate": {
+      "scope": "SUNF-VNMCE task-level gate only; not a general multi-task benchmark",
+      "wall_le_1_5x": true,
+      "tokens_le_2_0x_main": true,
+      "tokens_le_2_0x_aggregate": true,
+      "quality_blind_win": true,
+      "critical_errors_zero": true,
+      "telemetry_valid_all_cells": true,
+      "overall": "PASS_SUNF_VNMCE_TASK_GATE"
+    },
+    "telemetry_ratios_ckrs_over_native": {
+      "activity_seconds": 1.3027,
+      "total_tokens": 1.4834,
+      "aggregate_total_tokens": 1.5537,
+      "elapsed_seconds": 1.3025
+    },
+    "arm_totals": {
+      "native": 113,
+      "ckrs_v041": 122
+    },
+    "critical_errors": {
+      "native": 0,
+      "ckrs_v041": 0
+    }
+  }
+}

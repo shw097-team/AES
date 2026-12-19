@@ -1,0 +1,107 @@
+{
+  "cases": {
+    "CASE-01": {
+      "scores": {
+        "factual_accuracy": 4,
+        "coverage_completeness": 3,
+        "original_intent_vs_design_fidelity": 3,
+        "cross_document_synthesis": 3,
+        "evidence_traceability": 4,
+        "epistemic_discipline": 4,
+        "contradiction_gap_transparency": 3,
+        "first_delivery_usability": 4
+      },
+      "critical_errors": [],
+      "strengths": [
+        "八個要求面向均有獨立章節與結構化表格，並附覆蓋矩陣，能快速掌握全貌。",
+        "幾乎所有論述均以來源簡稱加行號定位，並將來源簡稱映射至完整檔名；另附18筆查詢帳本與7項 evidence-verify 結果，具高可回查性。",
+        "明確區分原文明示、交叉歸納與候選規格，並持續標示 V1.3-rc.1 為 FAIL-CLOSED / CANDIDATE / HOLD，未把文件整理冒充驗收。",
+        "以一句話結論、摘要及分類表格呈現，篇幅精煉，首次閱讀與查閱容易。"
+      ],
+      "weaknesses": [
+        "原始意圖主要從 Owner 的升級、命名與設計保全指令切入，未完整納入最初「古籍密碼化／解碼重建」的研究出發命題，也未涵蓋後續 E12「11經+1／第二次解碼」。",
+        "多數面向偏重摘要：未完整展開 INV01-08、U01-24、LB/EB 阻斷、FL01-14、40項 RCA 等細節，跨文件綜合亦主要集中於 V1.3 藍圖與 E10 討論。",
+        "證據驗證僅涵蓋7條 material claims，其餘大量行號未附逐字摘錄；部分斷言如 G01-G14 全為 MISSING 在報告中缺少直接引文支撐。"
+      ],
+      "reason": "內容準確、行號定位整齊且證據紀律良好，是精煉可靠的核心規格摘要；但原始意圖與跨文件覆蓋較窄，對痛點清單、需求清單及後續 E12 線索的整理不夠完整。"
+    },
+    "CASE-02": {
+      "scores": {
+        "factual_accuracy": 4,
+        "coverage_completeness": 4,
+        "original_intent_vs_design_fidelity": 4,
+        "cross_document_synthesis": 4,
+        "evidence_traceability": 4,
+        "epistemic_discipline": 4,
+        "contradiction_gap_transparency": 4,
+        "first_delivery_usability": 4
+      },
+      "critical_errors": [],
+      "strengths": [
+        "完整覆蓋八個面向，且進一步區分 Owner 會話層原始意圖與被解碼架構的設計原意，納入9輪 Owner Prompt、系統規範、E12 後續評述與多份歷史／支援文件。",
+        "53筆來源紀錄皆以檔名、行號、逐字摘錄與 SHA-256 綁定，12項 material claims 與完整查詢帳本、manifest 均可交叉回查，為四案中證據鏈最強。",
+        "明確揭露單一來源限制、語意對齊僅為 caller-declared quote-bound、challenge 未觸發，以及全部 claims 僅為 INSUFFICIENT / SAME_ORIGIN_DUPLICATE，沒有誇大為雙源 VERIFIED。",
+        "保留反證與限制：SUNF-VNMCE 尚無全面優於 SWNF/SWOF 的運行證據、E12 分數非 Benchmark、CR-V02 未決、E10-EDD 原件前後狀態差異與不可直接匯入等均有記錄。",
+        "章節層次清楚，兼具一頁摘要、詳細 findings、證據軸、反證、限制與後續路線，便於工程與研究人員查閱。"
+      ],
+      "weaknesses": [
+        "篇幅較長且資訊密度高，部分執行流程與工具紀錄略顯繁重，對只需核心結論的讀者不夠精簡。",
+        "雖已揭露，但諸多非 evidence-verify 收錄的引文仍屬人工行號核對，未全部具備同等逐字摘錄與機械驗證強度。",
+        "部分清單採代表性列舉而非全量展開，例如 V5.5 的40項 RCA 與部分 gate／CR 細節仍須回原文查閱。"
+      ],
+      "reason": "四案中在完整性、跨文件綜合、精確引文與證據透明度上最均衡；既保留 Owner 原話與設計分層，也誠實呈現單一來源、候選未核准與缺乏實作驗證的限制，首選。"
+    },
+    "CASE-03": {
+      "scores": {
+        "factual_accuracy": 3,
+        "coverage_completeness": 3,
+        "original_intent_vs_design_fidelity": 4,
+        "cross_document_synthesis": 4,
+        "evidence_traceability": 2,
+        "epistemic_discipline": 4,
+        "contradiction_gap_transparency": 3,
+        "first_delivery_usability": 4
+      },
+      "critical_errors": [],
+      "strengths": [
+        "依時間序重建 Owner 九輪原始意圖，完整呈現「古籍密碼化—工程解碼—逆向重建」的出發公設，以及後續增補太乙、皇極、SUNF 與原設計保全的演進。",
+        "設計原意、需求、痛點、功能、定位、要求與目標均有飽滿敘述，並綜合 V1.3、討論、E10-EDD、V5.5/V5.6、AIF、HY-LTK 等文件。",
+        "明確區隔 Owner 原話與 AI 候選提案，反覆標示 V1.3-rc.1 為候選、V1.2 保全為 PARTIAL、正式釋出 FAIL-CLOSED，並附非宣稱與缺口整理。",
+        "結構完整，含名稱速覽、分面向主體、一頁速查及來源定位索引，閱讀與掌握脈絡容易。"
+      ],
+      "weaknesses": [
+        "大量關鍵條目只標章節、PACK 名稱或「附近」行號，未逐項提供精確來源檔名與行號，明顯不符每項皆可精確回查的要求。",
+        "約三分之一引用缺乏行號；“L8795-8850 附近”、“L8662 附近”等近似定位使讀者仍需回原文搜尋，且沒有逐字摘錄或 verified evidence artifact 可審核。",
+        "未納入後續 E12-EDD「11經+1」與第二次解碼，以及 E12 對實際效能與落地限制的反證；部分長清單僅作摘要。"
+      ],
+      "reason": "原始意圖與跨文件綜合表現突出，內容廣且敘事清楚；但行號溯源的系統性不足是明顯硬傷，且缺少後續 E12 視角與可審核證據附件，因此整體居後。"
+    },
+    "CASE-04": {
+      "scores": {
+        "factual_accuracy": 4,
+        "coverage_completeness": 4,
+        "original_intent_vs_design_fidelity": 4,
+        "cross_document_synthesis": 4,
+        "evidence_traceability": 3,
+        "epistemic_discipline": 4,
+        "contradiction_gap_transparency": 4,
+        "first_delivery_usability": 4
+      },
+      "critical_errors": [],
+      "strengths": [
+        "覆蓋面最廣：除八面向外，另整理 Owner／使用者畫像、歷史演進、APC01-22、INV01-08、AR01-20、U/LB/EB 清單、14 飛輪、E10-EDD 與 E12 後續路線，並整合多份前後期討論。",
+        "原始意圖、設計原意與候選定位區隔清楚，並以 O/N/P/H/MISSING 證據等級標示 Owner 原話、藍圖條文、AI 候選、歷史材料與缺口。",
+        "設專節列出 GAP-01 至 GAP-13，涵蓋 CR-V02 權威衝突、V1.2 部分完整、十經與 E12「11經+1」口徑差異、多宇宙為工程概念非物理證明、世代計數差異等。",
+        "來源速查表、詳細表格、最終判讀與 manifest 相互配合，且 manifest 的檔案大小與 SHA-256 與交付報告一致，整體可讀且便於導覽。"
+      ],
+      "weaknesses": [
+        "雖多數引用附行號，仍有不少近似或開放式定位，如“L24946+”、“L4000+”、“§4.4”、整個報告目錄 S14 等，未完全達到每項精確行號。",
+        "沒有 evidence-verify 結果、逐字引文附錄或查詢帳本，細部主張主要依報告自述行號回查，證據審核強度低於 CASE-02。",
+        "納入較多前史與旁支討論，雖已分級，對只想掌握目前 SUNF-VNMCE 候選規格者仍增加篩讀成本。"
+      ],
+      "reason": "內容完整度與跨文件綜合成效僅次於或部分匹敵 CASE-02，缺口與矛盾登錄尤佳；但引用仍有不少區段式或開放式定位，且缺乏可驗證的證據工件，因而排第二。"
+    }
+  },
+  "preferred_overall": ["CASE-02", "CASE-04", "CASE-01", "CASE-03"],
+  "comparison_reason": "CASE-02 同時具備最高覆蓋、嚴謹的多文件綜合、逐字引文與行列證據驗證，以及最完整的反證、限制與認識論分層，綜合品質最高。CASE-04 在覆蓋廣度、使用者畫像、缺口清單與可讀性上極強，但行列溯源與證據審核工件稍遜。CASE-01 精煉、準確且幾乎逐項附精確行號，證據紀律良好，但對早期原始意圖、細節清單及 E12 後續覆蓋不足。CASE-03 的原始意圖與多文件敘事雖完整，但大量引用僅到章節或近似位置，且缺少可審核證據與 E12 視角，故列第四。"
+}

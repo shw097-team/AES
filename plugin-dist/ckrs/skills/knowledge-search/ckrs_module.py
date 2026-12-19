@@ -12,7 +12,7 @@ from pathlib import Path
 
 from ckrs_runtime.core import (
     CliError, SCHEMA_VERSION, has_reparse_in_existing_path, is_reparse_point,
-    read_file_checked, read_json, utc_now, write_json_atomic,
+    read_file_checked, read_json, sha256_bytes, utc_now, write_json_atomic,
 )
 
 
@@ -154,20 +154,57 @@ def _search_files_raw(query: str, files: list[Path]):
     """Return (matches[(path,line,col,text)], engine, errors)."""
     if not files:
         return [], "none", []
+    errors: list[dict] = []
     rg = shutil.which("rg")
     if rg:
         matches = []
-        errors = []
-        for start in range(0, len(files), 200):
-            chunk = files[start:start + 200]
-            command = [
-                rg, "--json", "--ignore-case", "--fixed-strings",
-                "--no-config", "--color", "never", "--",
-                query, *[str(p) for p in chunk],
-            ]
-            proc = subprocess.run(
-                command, capture_output=True, text=True, encoding="utf-8",
-                errors="replace", timeout=30, check=False)
+        prefix = [rg, "--json", "--ignore-case", "--fixed-strings",
+                  "--no-config", "--color", "never", "--", query]
+
+        def argv_units(args: list[str]) -> int:
+            # list2cmdline models Windows quoting; UTF-16 code units model
+            # the CreateProcess command-line limit (including non-BMP chars).
+            return len(subprocess.list2cmdline(args).encode(
+                "utf-16-le", "surrogatepass")) // 2
+
+        # Windows CreateProcess limits command lines to ~32K UTF-16 chars.
+        # Chunk by full serialized command length instead of a fixed file count.
+        batches: list[list[Path]] = []
+        current: list[Path] = []
+        current_units = argv_units(prefix)
+        hard_safe_units = 24000
+        for path in files:
+            candidate = current + [path]
+            units = argv_units(prefix + [str(p) for p in candidate])
+            if current and units > hard_safe_units:
+                batches.append(current)
+                current = [path]
+                current_units = argv_units(prefix + [str(path)])
+            else:
+                current = candidate
+                current_units = units
+            if current_units > hard_safe_units:
+                errors.append({
+                    "engine": "ripgrep", "exit": None,
+                    "stderr": "SINGLE_PATH_ARGV_TOO_LONG",
+                })
+                current = []
+                current_units = argv_units(prefix)
+        if current:
+            batches.append(current)
+
+        for chunk in batches:
+            command = prefix + [str(p) for p in chunk]
+            try:
+                proc = subprocess.run(
+                    command, capture_output=True, text=True, encoding="utf-8",
+                    errors="replace", timeout=30, check=False)
+            except OSError as exc:
+                errors.append({
+                    "engine": "ripgrep", "exit": None,
+                    "stderr": f"SPAWN_OSERROR: {exc}",
+                })
+                continue
             if proc.returncode not in (0, 1):
                 errors.append({"engine": "ripgrep", "exit": proc.returncode,
                                "stderr": (proc.stderr or "")[-400:]})
@@ -293,9 +330,11 @@ def _evaluate_root(root: dict, base: Path, query: str):
         summary["outcome"] = "UNAVAILABLE"
         summary["reason"] = "NOT_FILE_OR_DIRECTORY"
         return summary, findings, engine
-    summary["blocked_reparse"] = blocked
+    summary["blocked_reparse"] = blocked[:20]
+    summary["blocked_reparse_total"] = len(blocked)
     matches, engine, errors = _search_files_raw(query, files)
-    if errors and not matches and not files:
+    summary["engine_errors"] = errors[:10]
+    if errors and not matches:
         summary["outcome"] = "ERROR"
         summary["reason"] = "SEARCH_ENGINE_ERROR"
         return summary, findings, engine
@@ -310,7 +349,10 @@ def _evaluate_root(root: dict, base: Path, query: str):
         })
     summary["locators"] = [f["locator"] for f in findings]
     summary["result_count"] = len(findings)
-    if findings:
+    if findings and errors:
+        summary["outcome"] = "PARTIAL"
+        summary["reason"] = "SEARCH_ENGINE_PARTIAL"
+    elif findings:
         summary["outcome"] = "HIT"
     elif blocked:
         summary["outcome"] = "PARTIAL"
@@ -475,7 +517,15 @@ def _run_attachments(specs: list[dict], query: str):
             })
             summary["locators"].append(locator)
         summary["result_count"] = len(matches)
-        summary["outcome"] = "HIT" if matches else "NO_MATCH"
+        summary["engine_errors"] = errors[:10]
+        if errors and not matches:
+            summary["outcome"] = "ERROR"
+            summary["reason"] = "SEARCH_ENGINE_ERROR"
+        elif errors and matches:
+            summary["outcome"] = "PARTIAL"
+            summary["reason"] = "SEARCH_ENGINE_PARTIAL"
+        else:
+            summary["outcome"] = "HIT" if matches else "NO_MATCH"
         summaries.append(summary)
     return summaries, findings, engines
 
@@ -489,7 +539,18 @@ def cmd_search(args: list[str], ctx: dict) -> dict:
     parser.add_argument("--out", type=Path)
     parser.add_argument("--attachment", action="append")
     parser.add_argument("--attachments-json")
+    parser.add_argument("--max-findings", type=int, default=None,
+                        help="限制 ledger 內 findings 數量")
+    parser.add_argument("--summary-only", action="store_true",
+                        help="只落 query-ledger/roots-snapshot，不落 findings-full")
+    parser.add_argument("--drilldown", action="store_true",
+                        help="明確 drilldown 時才落 findings-full.json")
     ns = parser.parse_args(args)
+    if ns.max_findings is not None and ns.max_findings < 0:
+        raise CliError("BAD_ARGUMENTS", "--max-findings 必須 >= 0", 2)
+    if ns.summary_only and ns.drilldown:
+        raise CliError("BAD_ARGUMENTS",
+                       "--summary-only 與 --drilldown 不可同時使用", 2)
     registry = _load_registry(ns.registry)
     if ns.scope_id and ns.scope_id != registry["scope_id"]:
         raise CliError(
@@ -519,25 +580,123 @@ def cmd_search(args: list[str], ctx: dict) -> dict:
     conflicts = _conflicts(query, all_findings)
     engine = ("ripgrep" if "ripgrep" in engines else
               "python_fallback" if engines else "none")
+    if ns.summary_only:
+        limit = 0
+    elif ns.drilldown:
+        limit = 0 if ns.max_findings is None else ns.max_findings
+    else:
+        limit = ns.max_findings
+    truncated = limit is not None and len(all_findings) > limit
+    persist_full = (
+        ns.drilldown
+        or (not ns.summary_only and ns.max_findings is not None and truncated)
+    )
+    findings_ref = "findings-full.json" if persist_full else None
+    # Bound every match-derived summary array; full hits live in
+    # findings-full.json only on explicit drilldown or bounded legacy export.
+    summary_locator_cap = (
+        20 if ns.summary_only or ns.drilldown
+        else 10**9 if limit is None
+        else max(20, min(limit, 100)))
+
+    def _cap_locs(obj: dict, cap: int) -> None:
+        locs = obj.get("locators", [])
+        obj["locators_total"] = len(locs)
+        obj["locators_truncated"] = len(locs) > cap
+        obj["locators"] = locs[:cap]
+
+    for item in root_summaries + att_summaries:
+        _cap_locs(item, summary_locator_cap)
+    for item in coverage:
+        _cap_locs(item, summary_locator_cap)
+    for conflict in conflicts:
+        refs = conflict.get("evidence_refs", [])
+        conflict["evidence_refs_total"] = len(refs)
+        conflict["evidence_refs_truncated"] = len(refs) > summary_locator_cap
+        conflict["evidence_refs"] = refs[:summary_locator_cap]
+        for value in conflict.get("values", []):
+            locs = value.get("locators", [])
+            value["locators_total"] = len(locs)
+            value["locators_truncated"] = len(locs) > summary_locator_cap
+            value["locators"] = locs[:summary_locator_cap]
+    if (any(r.get("outcome") == "ERROR" for r in root_summaries + att_summaries)
+            and not all_findings):
+        operation_status = "ERROR"
+    elif any(r.get("blocked_reparse") or r.get("outcome") in {"PARTIAL", "ERROR"}
+             for r in root_summaries + att_summaries):
+        operation_status = "PARTIAL"
+    else:
+        operation_status = "SUCCESS"
+    retrieval_mode = ("none" if engine == "none" else
+                      "exact_lexical_ripgrep" if engine == "ripgrep" else
+                      "exact_lexical_python_fallback")
+    scope_limitations = [
+        "C02 source discovery/exact lexical query only; evidence verification and synthesis are C07",
+    ]
+    if any(r.get("family") == "web" and r.get("attempted") for r in root_summaries):
+        scope_limitations.append(
+            "Local web snapshots are fixture sources, not public U1 network fetches")
+    blocked_roots = sum(1 for r in root_summaries if r.get("blocked_reparse"))
+    if blocked_roots:
+        scope_limitations.append(
+            f"{blocked_roots} root(s) contained blocked reparse/path entries; outcome is PARTIAL")
+    denied = [r for r in root_summaries if r.get("outcome") in {"ACCESS_DENIED", "SKIPPED"}]
+    unavailable = [r for r in root_summaries if r.get("outcome") == "UNAVAILABLE"]
+    if denied:
+        scope_limitations.append(f"{len(denied)} root(s) unauthorized/disabled")
+    if unavailable:
+        scope_limitations.append(f"{len(unavailable)} root(s) unavailable")
+    incomplete_atts = [a for a in att_summaries if a.get("outcome") in {"MISSING", "UNAVAILABLE"}]
+    if incomplete_atts:
+        scope_limitations.append(f"{len(incomplete_atts)} attachment(s) missing/empty")
+    errored_atts = [a for a in att_summaries if a.get("outcome") in {"ERROR", "PARTIAL"}]
+    if errored_atts:
+        scope_limitations.append(f"{len(errored_atts)} attachment(s) had search-engine errors")
+    if ns.summary_only and all_findings:
+        scope_limitations.append(
+            f"summary-only: returned 0 of {len(all_findings)} findings; full findings deferred until explicit --drilldown")
+    elif ns.drilldown:
+        scope_limitations.append(
+            f"drilldown: materialized {len(all_findings)} findings at findings-full.json; returned {limit if limit is not None else len(all_findings)} in ledger")
+    elif truncated:
+        if ns.out:
+            scope_limitations.append(
+                f"returned {limit} of {len(all_findings)} findings; full findings at findings-full.json")
+        else:
+            scope_limitations.append(
+                f"returned {limit} of {len(all_findings)} findings; rerun with --out --drilldown to persist full findings")
     ledger = {
         "schema_version": SCHEMA_VERSION,
         "kind": "QueryLedger",
         "created_at": utc_now(),
         "scope_id": registry["scope_id"],
-        "registry": registry["registry_path"],
+        "registry_ref": Path(str(registry["registry_path"])).name,
+        "registry_basis": "caller_authorized_external_basename_only",
         "query": query,
         "engine": engine,
         "roots": root_summaries,
         "coverage": coverage,
         "session_attachments": att_summaries,
-        "findings": all_findings,
+        "findings": all_findings if limit is None else all_findings[:limit],
+        "findings_total": len(all_findings),
+        "findings_returned": (len(all_findings) if limit is None
+                              else min(len(all_findings), limit)),
+        "findings_truncated": truncated,
+        "findings_ref": findings_ref if (persist_full and ns.out) else None,
+        "drilldown": {
+            "required": bool(all_findings) and (ns.summary_only or truncated),
+            "materialized": bool(persist_full and ns.out),
+            "mode": "rerun_search_with_--drilldown",
+            "artifact_ref": findings_ref if persist_full and ns.out else None,
+        },
         "conflicts": conflicts,
+        "operation_status": operation_status,
+        "retrieval_mode": retrieval_mode,
+        "scope_limitations": scope_limitations,
+        # Compatibility alias for 0.3.x readers; new code should use the
+        # separate operation_status / retrieval_mode / scope_limitations.
         "status": "LIMITED",
-        "limitations": [
-            "C02 source discovery/exact query only; evidence verification and synthesis are C07",
-            "Local web snapshots are fixture sources, not public U1 network fetches",
-        ],
-        "requested_out": str(ns.out) if ns.out else None,
+        "limitations": scope_limitations,
     }
     if ns.out:
         out = Path(ns.out)
@@ -545,6 +704,18 @@ def cmd_search(args: list[str], ctx: dict) -> dict:
             raise CliError("OUTPUT_UNSAFE", f"拒絕 symlink 輸出：{out}", 3)
         out.mkdir(parents=True, exist_ok=True)
         write_json_atomic(out / "query-ledger.json", ledger)
+        full_path = out / "findings-full.json"
+        if persist_full:
+            write_json_atomic(full_path, {
+                "schema_version": SCHEMA_VERSION,
+                "kind": "QueryFindingsFull",
+                "query": query,
+                "findings_total": len(all_findings),
+                "findings": all_findings,
+            })
+        else:
+            if full_path.is_file() and not full_path.is_symlink():
+                full_path.unlink()
         write_json_atomic(out / "roots-snapshot.json", {
             "schema_version": SCHEMA_VERSION,
             "kind": "RootDiscoverySnapshot",
@@ -553,6 +724,31 @@ def cmd_search(args: list[str], ctx: dict) -> dict:
             "query": query,
             "roots": root_summaries,
         })
+        artifacts = [
+            {
+                "path": name,
+                "sha256": sha256_bytes((out / name).read_bytes()),
+                "bytes": (out / name).stat().st_size,
+            }
+            for name in ("query-ledger.json", "roots-snapshot.json",
+                         "findings-full.json")
+            if (out / name).is_file()
+        ]
+        return {
+            "ok": True,
+            "kind": "SearchReceipt",
+            "scope_id": ledger["scope_id"],
+            "query": query,
+            "operation_status": operation_status,
+            "retrieval_mode": retrieval_mode,
+            "findings_total": ledger["findings_total"],
+            "findings_returned": ledger["findings_returned"],
+            "findings_truncated": ledger["findings_truncated"],
+            "findings_ref": ledger["findings_ref"],
+            "drilldown": ledger["drilldown"],
+            "artifacts": artifacts,
+            "scope_limitations": scope_limitations,
+        }
     return {"ok": True, "ledger": ledger}
 
 

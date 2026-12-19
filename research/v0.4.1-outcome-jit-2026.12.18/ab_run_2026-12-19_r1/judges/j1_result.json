@@ -1,0 +1,108 @@
+{
+  "cases": {
+    "CASE-01": {
+      "scores": {
+        "factual_accuracy": 4,
+        "coverage_completeness": 3,
+        "original_intent_vs_design_fidelity": 4,
+        "cross_document_synthesis": 4,
+        "evidence_traceability": 4,
+        "epistemic_discipline": 4,
+        "contradiction_gap_transparency": 3,
+        "first_delivery_usability": 4
+      },
+      "critical_errors": [],
+      "strengths": [
+        "八個面向均有獨立章節與逐表來源定位，結構清晰、濃縮度高。",
+        "嚴格區分原文明示、交叉歸納、候選規格與限制，明確標示 V1.3 仍為 FAIL-CLOSED / CANDIDATE / HOLD。",
+        "實際執行 CKRS evidence-verify，揭露 7 筆 claim、14 筆來源、單一 origin、INSUFFICIENT / BLOCKED，並指出 Inputs Manifest 三個缺檔與來源鏡像重複。",
+        "痛點、功能、要求與目標提煉精準，適合作為第一版工程共識。"
+      ],
+      "weaknesses": [
+        "廣度相對保守：未展開 VNMCE V5.5 的 40 項 RCA、LB/EB 阻斷、AIF 十痛點表、E12-EDD 後續與十四飛輪細目。",
+        "痛點多由對照表與反例交叉歸納，並非原文逐條痛點清單；報告已坦承，但仍是限制。",
+        "未集中盤點 CR-V02 等未決衝突或其他交付提到的數量口徑差異，反證部分較薄。"
+      ],
+      "reason": "八個面向完整、定位準確且具有可審計的 CKRS 證據回執，候選與核准界線清楚；主要扣分是覆蓋深度與反證透明度不及更完整版本，但整體資訊可信且可直接使用。"
+    },
+    "CASE-02": {
+      "scores": {
+        "factual_accuracy": 4,
+        "coverage_completeness": 4,
+        "original_intent_vs_design_fidelity": 4,
+        "cross_document_synthesis": 4,
+        "evidence_traceability": 4,
+        "epistemic_discipline": 4,
+        "contradiction_gap_transparency": 4,
+        "first_delivery_usability": 4
+      },
+      "critical_errors": [],
+      "strengths": [
+        "覆蓋最完整：整合 Owner 九輪 Prompt、五項明示意涵、各版本演進、V5.5 的 40 項 RCA、AR/LB/EB 清單、E10-EDD、十四飛輪、P0–P9、Gates 與 E12 後續。",
+        "以 53 筆來源的 SHA-256、行號與逐字 excerpt 及 12 筆 material claims 呈現 provenance、independence、semantic_alignment、challenge 四軸，並誠實標示 SAME_ORIGIN_DUPLICATE / LIMITED。",
+        "高度嚴謹地區分 Owner 原話、AI 候選、推論、MISSING 與限制，並保留多項反證與未決 CR-V02。",
+        "有一頁摘要、完整證據章、限制章與後續路線，易於導航與工程評審。"
+      ],
+      "weaknesses": [
+        "P12 出現「EB16?」，後文又寫 EB01–14，編號口徑略有前後張力，應回原文校正。",
+        "53 筆之外的引文與定位主要依人工閱讀核對，未全部經證據軸程式逐筆驗證；報告已明示此限制。",
+        "全文篇幅長、資訊密度高，閱讀需依摘要與索引導航。"
+      ],
+      "reason": "四份中唯一同時做到高廣度、高細度、正式證據核驗與充分反證揭露；Owner 原話、候選藍圖、推論與限制分層清楚。除少量編號和篇幅瑕疵外，可作為最可靠的工程審閱基線。"
+    },
+    "CASE-03": {
+      "scores": {
+        "factual_accuracy": 3,
+        "coverage_completeness": 4,
+        "original_intent_vs_design_fidelity": 4,
+        "cross_document_synthesis": 4,
+        "evidence_traceability": 2,
+        "epistemic_discipline": 3,
+        "contradiction_gap_transparency": 3,
+        "first_delivery_usability": 3
+      },
+      "critical_errors": [],
+      "strengths": [
+        "八個面向完整，並以九輪 Owner 原話、五項不變內核與定版宣言建立清楚敘事。",
+        "對 Owner 明示、候選藍圖、AI 建議與非宣稱分層，並強調專案內部世代模型不是產業史定論。",
+        "內容綜合 V1.3、討論、E10-EDD、V5.5、AIF 與 HY-LTK，涵蓋主要功能、阻斷、Gates 與 P0–P9。",
+        "文字精鍊，章節與一頁速查便於快速掌握。"
+      ],
+      "weaknesses": [
+        "大量要求與功能只標章節（如 §3、PACK03、§12）或「附近」，未逐項提供精確行號與逐字 excerpt，嚴格可回查性不足。",
+        "最終訊息明示未掛載或使用 CKRS；缺少正式 evidence-verify 回執、來源 SHA 清單及單一 origin／反證限制說明。",
+        "矛盾、反證與未決事項較分散，CR01–CR10、CR-V02 僅概括提及，透明度不及 CASE-01 與 CASE-02。",
+        "部分清單與範圍使用約數或章節概括，無法僅憑交付確認完整性。"
+      ],
+      "reason": "內容紮實、結構清楚，八面向和候選狀態均掌握良好；但大量章節級或近似定位、缺少逐字證據與正式驗證，使其工程級可回查性明顯受限，需二次核對。"
+    },
+    "CASE-04": {
+      "scores": {
+        "factual_accuracy": 3,
+        "coverage_completeness": 4,
+        "original_intent_vs_design_fidelity": 4,
+        "cross_document_synthesis": 4,
+        "evidence_traceability": 3,
+        "epistemic_discipline": 3,
+        "contradiction_gap_transparency": 4,
+        "first_delivery_usability": 4
+      },
+      "critical_errors": [],
+      "strengths": [
+        "覆蓋廣泛且跨文件綜合強：整合 S1–S15，涵蓋 Owner 畫像、原始意圖、設計原意、需求、痛點、功能、定位、要求、目標及 E12 後續。",
+        "明確以〔O〕〔N〕〔P〕〔H〕〔MISSING〕分級，分開原典密文公設、候選規格、歷史研究與實測邊界。",
+        "GAP-01 至 GAP-13 集中揭露 CR-V02、候選未核准、十經／十一經加一、三代／四代口徑等衝突與缺口，透明度高。",
+        "提供一頁總覽、根因聚類、功能族與來源速查，便於全景導讀。"
+      ],
+      "weaknesses": [
+        "未使用 CKRS，沒有正式 evidence-verify 回執或逐筆 SHA／excerpt 驗證，回查只能依賴報告內的 S 代碼與行號。",
+        "多處引用為寬泛範圍或非精確定位（如 S5 §4.4、S6 L24946+、S10 L4000+ 及長段行號），部分說明引註稀疏。",
+        "個別概括較強，如 Owner／主要讀者畫像與部分 LB/EB 數量口徑，需回原文覆核。",
+        "Owner 反覆要求的 CKRS 流程要求未納入要求清單；亦未系統性說明單一來源驗證限制。"
+      ],
+      "reason": "全景廣度、跨文件綜合與缺口透明度突出，便於快速掌握整體脈絡；但定位精度、正式證據核驗和部分推廣性判斷較弱，因此整體可審計性低於 CASE-02 與 CASE-01。"
+    }
+  },
+  "preferred_overall": ["CASE-02", "CASE-01", "CASE-04", "CASE-03"],
+  "comparison_reason": "排序為 CASE-02 > CASE-01 > CASE-04 > CASE-03。CASE-02 在覆蓋廣度、逐字證據、正式驗證與反證透明上最完整；CASE-01 雖較精簡，但核心面向齊備、定位準確且具可審計的 CKRS 回執；CASE-04 全景色與 GAP 透明度佳，但缺少正式驗證且部分定位偏寬；CASE-03 敘事清楚、內容連貫，但大量章節級／近似定位與缺乏正式證據回查，工程可驗證性最弱。"
+}

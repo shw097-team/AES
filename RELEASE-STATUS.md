@@ -40,11 +40,19 @@ superiority gates were met. The evidence verdicts are retained verbatim:
 - **v0.4.1 isolated SUNF-VNMCE A/B: PASS, single-task scope only.**
 - **v0.3.0 formal evaluation v2: `UPGRADE_EFFECTIVE` (48×2×3)** is frozen
   historical evidence, not reused as v0.6.1 acceptance.
+- **v0.6.1 three-arm directional pilot: `EVAL_INVALID_CEILING`** (4 public-RFC
+  tasks × 3 arms × 1 repeat; 12/12 valid cells; blind/treatment passed; both
+  judges saturated the rubric; combined preferences Native 4 / v0.6.1 3 /
+  v0.5.0 1; full orchestration 2/4; pooled wall 3.73×, main tokens 24.02×,
+  aggregate tokens 28.06× Native). This fills the executed-test-evidence gap
+  but proves no quality win.
 
 **No global quality, speed or 2–4× cost superiority claim is made for v0.6.1.**
-No new held-out Native A/B was executed. Unsigned local receipts validate
-structure/run binding only; `host_authenticity_verified=false`. Local context
-evidence: `research/v0.6.1-orchestration-gates-2026.12.19/process/RCA_REPORT_v06_vs_native.md`.
+No held-out formal Native A/B was executed; the non-held-out three-arm pilot
+above is recorded at `research/v0.6.1-three-arm-2026.12.19/`. Unsigned local
+receipts validate structure/run binding only; `host_authenticity_verified=false`.
+Local context evidence:
+`research/v0.6.1-orchestration-gates-2026.12.19/process/RCA_REPORT_v06_vs_native.md`.
 
 ## Product and package verification
 
@@ -102,3 +110,7 @@ evidence: `research/v0.6.1-orchestration-gates-2026.12.19/process/RCA_REPORT_v06
 - v0.6.1 release evidence is preserved at
   `research/v0.6.1-orchestration-gates-2026.12.19/`; candidate v0.6.0 worktree
   and v0.6.1 feature branch remain traceable through git history.
+- v0.6.1 executed three-arm pilot evidence is preserved at
+  `research/v0.6.1-three-arm-2026.12.19/` with verdict
+  `EVAL_INVALID_CEILING`; it does not alter prior frozen evidence or release
+  claims.

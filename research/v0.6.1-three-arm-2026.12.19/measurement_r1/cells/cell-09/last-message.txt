@@ -1,0 +1,197 @@
+## 檢索依據
+
+已確認 CKRS 外掛版本為 **v0.5.0**，`knowledge-search` 擴充功能已載入；並以 CKRS `search` 的 **exact lexical ripgrep** 模式檢索目前工作目錄中的 RFC 原文，範圍僅限 `rfc9700.md`、`rfc6749.md`，未查詢外部網路。查詢帳本保存於 `.ckrs/ledgers/`（`scope_id: cell-09-rfc-mixup`）。
+
+> 多 URI 註冊規則實際位於 RFC 6749 §3.1.2.2；§3.1.2.3 則規範 authorization request 的動態配置與比對義務。以下合併說明。
+
+---
+
+## (1) 何時用戶端 MUST 防禦 mix-up，以及必須綁定至 user-agent 的識別資訊
+
+### 何時必須防禦
+
+RFC 9700 §4.4.2（`rfc9700.md` L1064–L1070）區分單一與多個授權伺服器：
+
+> “When an OAuth client can only interact with one authorization server, a mix-up defense is not required. In scenarios where an OAuth client interacts with two or more authorization servers, however, clients MUST prevent mix-up attacks.”
+> — `rfc9700.md` §4.4.2，L1066–L1070
+
+因此：
+
+- 用戶端只能與 **單一** authorization server 互動：mix-up 防禦不是必要。
+- 用戶端會與 **兩個以上** authorization server 互動：用戶端 **MUST** 防止 mix-up 攻擊。
+
+### 必須綁定的識別資訊
+
+RFC 9700 §4.4.2（`rfc9700.md` L1072–L1083）：
+
+> “For both defenses, clients MUST store, for each authorization request, the issuer they sent the authorization request to and bind this information to the user agent. The issuer serves, via the associated metadata, as an abstract identifier for the combination of the authorization endpoint and token endpoint that are to be used in the flow. If an issuer identifier is not available (for example, if neither OAuth Authorization Server Metadata [RFC8414] nor OpenID Connect Discovery [OpenID.Discovery] is used), a different unique identifier for this tuple or the tuple itself can be used instead. For brevity of presentation, such a deployment-specific identifier will be subsumed under the issuer (or issuer identifier) in the following.”
+> — `rfc9700.md` §4.4.2，L1072–L1083
+
+重點：
+
+- 對 **每一次 authorization request**，用戶端 **MUST** 儲存「它把該 authorization request 送往哪個 issuer」，並把此資訊 **綁定至 user-agent**。
+- `issuer` 是透過相關 metadata 取得的抽象識別資訊，代表本次流程要使用的 **(authorization endpoint, token endpoint) 組合**。
+- 若沒有可用的 issuer identifier，可改用該 tuple 的不同唯一識別資訊，或 tuple 本身。
+
+RFC 9700 §4.4.2（L1085–L1089）進一步指出，只儲存 authorization server URL 不夠：
+
+> “It is important to note that just storing the authorization server URL is not sufficient to identify mix-up attacks. An attacker might declare an uncompromised authorization server's authorization endpoint URL as "their" authorization server URL, but declare a token endpoint under their own control.”
+> — `rfc9700.md` §4.4.2，L1085–L1089
+
+因此不能只綁定 authorization server URL；攻擊者可能把誠實伺服器的 authorization endpoint URL 宣稱為自己的，卻把 token endpoint 指向自己控制的端點。
+
+---
+
+## (2) Issuer Identification Defense 的傳送、比對與不符時義務
+
+RFC 9700 §4.4.2.1（`rfc9700.md` L1091–L1113）。
+
+### 傳送
+
+> “This defense requires that the authorization server sends its issuer identifier in the authorization response to the client.”
+> — `rfc9700.md` §4.4.2.1，L1093–L1094
+
+此防禦要求 authorization server 在 authorization response 中傳送其 issuer identifier。傳輸方式原文列出：
+
+> “The issuer information can be transported, for example, via a separate response parameter iss, defined in [RFC9207].”
+>
+> “When OpenID Connect is used and an ID Token is returned in the authorization response, the client can evaluate the iss claim in the ID Token.”
+>
+> “In both cases, the iss value MUST be evaluated according to [RFC9207].”
+> — `rfc9700.md` §4.4.2.1，L1102–L1109
+
+即：
+
+1. 使用 RFC 9207 定義的獨立回應參數 `iss`；或
+2. 使用 OpenID Connect 並於 authorization response 返回 ID Token 時，評估 ID Token 中的 `iss` claim。
+3. 兩種情況中，`iss` 值皆 **MUST** 依 RFC 9207 評估。
+
+### 比對與不符義務
+
+> “When receiving the authorization response, the client MUST compare the received issuer identifier to the stored issuer identifier. If there is a mismatch, the client MUST abort the interaction.”
+> — `rfc9700.md` §4.4.2.1，L1094–L1097
+
+因此用戶端：
+
+- 收到 authorization response 時，**MUST** 將收到的 issuer identifier 與先前儲存的 issuer identifier 比對。
+- 若兩者不符，**MUST 中止（abort）該次互動**。
+
+部署方面的取捨如下：
+
+> “While this defense may require deploying new OAuth features to transport the issuer information, it is a robust and relatively simple defense against mix-up.”
+> — `rfc9700.md` §4.4.2.1，L1111–L1113
+
+---
+
+## (3) Distinct Redirect URIs Defense 的 MUST，以及部署／安全限制
+
+RFC 9700 §4.4.2.2（`rfc9700.md` L1115–L1139）。
+
+### 用戶端 MUST
+
+> “For this defense, clients MUST use a distinct redirection URI for each issuer they interact with.”
+> — `rfc9700.md` §4.4.2.2，L1117–L1118
+
+用戶端 **MUST** 為其互動的每一個 issuer 使用不同的 redirection URI。
+
+> “Clients MUST check that the authorization response was received from the correct issuer by comparing the distinct redirection URI for the issuer to the URI where the authorization response was received on. If there is a mismatch, the client MUST abort the flow.”
+> — `rfc9700.md` §4.4.2.2，L1120–L1123
+
+因此：
+
+- 用戶端 **MUST** 將某 issuer 對應的 distinct redirection URI，與 authorization response 實際送達的 URI 相比對，以檢查回應是否來自正確 issuer。
+- 若不匹配，**MUST 中止流程**。
+
+### 部署限制
+
+> “While this defense builds upon existing OAuth functionality, it cannot be used in scenarios where clients only register once for the use of many different issuers (as in some open banking schemes) and due to the tight integration with the client registration, it is harder to deploy automatically.”
+> — `rfc9700.md` §4.4.2.2，L1125–L1129
+
+限制如下：
+
+- 雖然此防禦建立在既有 OAuth 功能上，但**不能用於**用戶端只註冊一次、卻服務多個不同 issuer 的情境（例如某些 open banking schemes）。
+- 因其與 client registration 緊密整合，**自動化部署較困難**。
+
+### 安全限制與適用順序
+
+> “Furthermore, an attacker might be able to circumvent the protection offered by this defense by registering a new client with the "honest" authorization server using the redirect URI that the client assigned to the attacker's authorization server. The attacker could then run the attack as described above, replacing the client ID with the client ID of their newly created client.”
+> — `rfc9700.md` §4.4.2.2，L1131–L1136
+
+攻擊者可能繞過此防禦：在誠實 authorization server 註冊一個新 client，並使用原本用戶端分配給攻擊者 authorization server 的 redirect URI；攻擊者接著以新 client 的 client ID 替換原 client ID，重演 mix-up 攻擊。
+
+> “This defense SHOULD therefore only be used if other options are not available.”
+> — `rfc9700.md` §4.4.2.2，L1138–L1139
+
+因此此防禦 **SHOULD 僅在其他選項不可得時使用**。
+
+---
+
+## (4) RFC 6749 的多 URI 註冊與 authorization request 規則：如何構成基礎或限制
+
+### A. 多 URI 註冊：基礎與限制
+
+RFC 6749 §3.1.2.2（`rfc6749.md` L1110–L1136）先規定哪些用戶端必須／應註冊 redirection endpoint：
+
+> “The authorization server MUST require the following clients to register their redirection endpoint:”
+>
+> “o  Public clients.”
+>
+> “o  Confidential clients utilizing the implicit grant type.”
+>
+> “The authorization server SHOULD require all clients to register their redirection endpoint prior to utilizing the authorization endpoint.”
+> — `rfc6749.md` §3.1.2.2，L1112–L1120
+
+多個 URI 的註冊能力來自以下規定：
+
+> “The authorization server MAY allow the client to register multiple redirection endpoints.”
+> — `rfc6749.md` §3.1.2.2，L1131–L1132
+
+這既是 distinct redirect URIs 防禦的基礎，也是一項限制：
+
+- **基礎**：RFC 6749 允許註冊多個 redirection endpoints，因此用戶端才有空間為不同 issuer 註冊不同 redirection URI。
+- **限制**：原文是 **MAY**，不是 MUST；因此 RFC 6749 本身未強制 authorization server 必須允許註冊多個 URI。若 authorization server 不允許，distinct redirect URIs 防禦便無法依賴此機制部署。
+
+完整註冊與部分註冊的差異如下：
+
+> “The authorization server SHOULD require the client to provide the complete redirection URI (the client MAY use the "state" request parameter to achieve per-request customization). If requiring the registration of the complete redirection URI is not possible, the authorization server SHOULD require the registration of the URI scheme, authority, and path (allowing the client to dynamically vary only the query component of the redirection URI when requesting authorization).”
+> — `rfc6749.md` §3.1.2.2，L1122–L1129
+
+此外，原文指出缺乏 redirection URI 註冊要求可能帶來安全風險：
+
+> “Lack of a redirection URI registration requirement can enable an attacker to use the authorization endpoint as an open redirector as described in Section 10.15.”
+> — `rfc6749.md` §3.1.2.2，L1134–L1136
+
+### B. Authorization request 規則：讓 AS 驗證本次使用的 URI
+
+RFC 6749 §3.1.2.3（`rfc6749.md` L1147–L1160）：
+
+> “If multiple redirection URIs have been registered, if only part of the redirection URI has been registered, or if no redirection URI has been registered, the client MUST include a redirection URI with the authorization request using the "redirect_uri" request parameter.”
+> — `rfc6749.md` §3.1.2.3，L1149–L1152
+
+因此，若已註冊多個 redirection URIs、只註冊部分 URI，或完全未註冊，用戶端 **MUST** 在 authorization request 中以 `redirect_uri` 參數帶入本次使用的 redirection URI。這是把「本次 request 要使用哪個已註冊 URI」明確傳達給 authorization server 的機制。
+
+Authorization server 端的比對義務如下：
+
+> “When a redirection URI is included in an authorization request, the authorization server MUST compare and match the value received against at least one of the registered redirection URIs (or URI components) as defined in [RFC3986] Section 6, if any redirection URIs were registered. If the client registration included the full redirection URI, the authorization server MUST compare the two URIs using simple string comparison as defined in [RFC3986] Section 6.2.1.”
+> — `rfc6749.md` §3.1.2.3，L1154–L1160
+
+重點：
+
+- 若有註冊 redirection URI，authorization server 對請求中的 `redirect_uri` **MUST** 與 **至少一個**已註冊 redirection URI（或其 URI components）進行比對與匹配。
+- 若 client registration 包含完整 redirection URI，authorization server **MUST** 依 RFC 3986 §6.2.1 進行 **simple string comparison**。
+- 若只註冊部分 URI，則依 RFC 3986 §6 對 URI components 比對；這允許 query component 動態變動（§3.1.2.2，L1124–L1129）。
+
+### C. 綜合：基礎與限制
+
+綜合 RFC 9700 §4.4.2.2 與 RFC 6749 §3.1.2.2–§3.1.2.3：
+
+1. **基礎**：
+   - RFC 6749 §3.1.2.2 允許註冊多個 redirection endpoints；
+   - §3.1.2.3 要求用戶端在符合條件時透過 `redirect_uri` 明確傳送本次 redirection URI，並要求 authorization server 與已註冊值比對；
+   - 這些規則提供 RFC 9700 distinct redirect URIs 防禦所需的註冊、傳送與驗證機制。
+
+2. **限制**：
+   - RFC 6749 對多 URI 註冊僅規定 **MAY**，不保證所有 authorization server 都支援。
+   - §3.1.2.3 的比對要求是「與至少一個已註冊 URI 相符」，原文並未要求某個 redirection URI 只能關聯到特定 issuer；因此 RFC 6749 本身不強制形成 RFC 9700 所需的 **issuer 與 redirect URI 一對一關係**。
+   - 若完整 URI 未註冊，而是僅註冊部分 components，比對就依 RFC 3986 §6 對 URI components 進行，而非完整 URI 的 simple string comparison；防禦精確度因此依賴註冊完整程度。
+   - 即使 RFC 6749 的註冊與 request 比對規則完備，RFC 9700 §4.4.2.2（L1131–L1136）仍指出攻擊者可在誠實 authorization server 以相同 redirect URI 註冊新 client 來繞過，故該防禦只能作為其他選項不可得時的 **SHOULD** 選擇（L1138–L1139）。

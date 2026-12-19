@@ -1,0 +1,249 @@
+{
+  "cell_id": "cell-06",
+  "task_id": "S1-02",
+  "arm": "native",
+  "repeat": 1,
+  "home_ref": "native-01",
+  "expected": {
+    "kind": "native",
+    "version": null,
+    "tree_sha256": null
+  },
+  "exit_code": 0,
+  "timed_out": false,
+  "elapsed_seconds": 52.25,
+  "last_message_present": true,
+  "delivery_files": [],
+  "seed_files": 4,
+  "seed_mutated": [],
+  "stdout_sha256": "f875534778bffe090b1d7949a03f3c3de8d743cc9e21e0f7335836ecc393bf24",
+  "stderr_sha256": "0e2dc9a0fd9357554c59a0797f3e831c1fbe1c122738c122f15c8a12efd0a465",
+  "infrastructure_error_counts": {
+    "Failed to create unified exec process": 0,
+    "provisioning service is unavailable": 0,
+    "registered Core process has no package identity": 0
+  },
+  "infrastructure_errors": 0,
+  "new_rollouts": [
+    {
+      "rollout_ref": "rollout-2026-12-19T15-14-28-01a28d26-ec1f-79a2-b91b-61b26bdf47c6.jsonl",
+      "sha256": "3655704aeb73d97a4b135b5e9a7610d31be0347ff0760660c8976a738310bed3",
+      "session_id": "01a28d26-ec1f-79a2-b91b-61b26bdf47c6",
+      "cwd": "C:\\Projects\\Agent_Workspace\\CKRS_Workspace\\work\\ckrs-v061-three-arm-2026.12.19\\measurement_r1\\cells\\cell-06\\work",
+      "task_complete": true,
+      "event_count": 56,
+      "message_count": 5,
+      "activity_seconds": 51.072,
+      "duration_ms": 51072.0,
+      "timestamp_span_seconds": 51.056,
+      "total_tokens": 64083,
+      "total_token_usage": {
+        "input_tokens": 59666,
+        "cached_input_tokens": 47232,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 4417,
+        "reasoning_output_tokens": 1562,
+        "total_tokens": 64083
+      },
+      "tool_call_events": 6,
+      "tool_call_names": {
+        "exec_command": 6
+      },
+      "ckrs_cli_invocation_count": 0,
+      "ckrs_skill_read_count": 0,
+      "non_research_atomic_count": 0,
+      "orchestration_tool_call_count": 0,
+      "orchestration_events": [
+        {
+          "seq": 1,
+          "type": "tool",
+          "name": "exec_command",
+          "role": null,
+          "call_id": "call_45952bba32e64ef59a4ef99f",
+          "command": "Get-ChildItem -Force | Select-Object Name,Length,Mode"
+        },
+        {
+          "seq": 2,
+          "type": "tool",
+          "name": "exec_command",
+          "role": null,
+          "call_id": "call_d300de2ea45141fd959f177a",
+          "command": "Select-String -Path .\\rfc6749.md -Pattern '^4\\.1\\.2|^4\\.1\\.2\\.1|^4\\.1\\.2\\.[0-9]' | ForEach-Object { \"$($_.LineNumber): $($_.Line)\" }"
+        },
+        {
+          "seq": 3,
+          "type": "tool",
+          "name": "exec_command",
+          "role": null,
+          "call_id": "call_e322736095824e57bde79f50",
+          "command": "Select-String -Path .\\rfc6749.md -Pattern '4\\.1\\.2' | Select-Object -First 40 | ForEach-Object { \"$($_.LineNumber): $($_.Line)\" }"
+        },
+        {
+          "seq": 4,
+          "type": "tool",
+          "name": "exec_command",
+          "role": null,
+          "call_id": "call_9a0ecc795389422ba785d3c6",
+          "command": "$lines = Get-Content .\\rfc6749.md; for ($i=1000; $i -le 1080; $i++) { \"{0}: {1}\" -f ($i+1), $lines[$i] }"
+        },
+        {
+          "seq": 5,
+          "type": "tool",
+          "name": "exec_command",
+          "role": null,
+          "call_id": "call_ee6c1ef3a6784589ba2864ac",
+          "command": "$lines = Get-Content .\\rfc6749.md; for ($i=1460; $i -le 1585; $i++) { \"{0}: {1}\" -f ($i+1), $lines[$i] }"
+        },
+        {
+          "seq": 6,
+          "type": "tool",
+          "name": "exec_command",
+          "role": null,
+          "call_id": "call_f32d34434fa942ebaaf2ffb1",
+          "command": "$lines = Get-Content .\\rfc6749.md; for ($i=1574; $i -le 1625; $i++) { \"{0}: {1}\" -f ($i+1), $lines[$i] }"
+        }
+      ]
+    }
+  ],
+  "main_rollout": {
+    "rollout_ref": "rollout-2026-12-19T15-14-28-01a28d26-ec1f-79a2-b91b-61b26bdf47c6.jsonl",
+    "sha256": "3655704aeb73d97a4b135b5e9a7610d31be0347ff0760660c8976a738310bed3",
+    "session_id": "01a28d26-ec1f-79a2-b91b-61b26bdf47c6",
+    "cwd": "C:\\Projects\\Agent_Workspace\\CKRS_Workspace\\work\\ckrs-v061-three-arm-2026.12.19\\measurement_r1\\cells\\cell-06\\work",
+    "task_complete": true,
+    "event_count": 56,
+    "message_count": 5,
+    "activity_seconds": 51.072,
+    "duration_ms": 51072.0,
+    "timestamp_span_seconds": 51.056,
+    "total_tokens": 64083,
+    "total_token_usage": {
+      "input_tokens": 59666,
+      "cached_input_tokens": 47232,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 4417,
+      "reasoning_output_tokens": 1562,
+      "total_tokens": 64083
+    },
+    "tool_call_events": 6,
+    "tool_call_names": {
+      "exec_command": 6
+    },
+    "ckrs_cli_invocation_count": 0,
+    "ckrs_skill_read_count": 0,
+    "non_research_atomic_count": 0,
+    "orchestration_tool_call_count": 0,
+    "orchestration_events": [
+      {
+        "seq": 1,
+        "type": "tool",
+        "name": "exec_command",
+        "role": null,
+        "call_id": "call_45952bba32e64ef59a4ef99f",
+        "command": "Get-ChildItem -Force | Select-Object Name,Length,Mode"
+      },
+      {
+        "seq": 2,
+        "type": "tool",
+        "name": "exec_command",
+        "role": null,
+        "call_id": "call_d300de2ea45141fd959f177a",
+        "command": "Select-String -Path .\\rfc6749.md -Pattern '^4\\.1\\.2|^4\\.1\\.2\\.1|^4\\.1\\.2\\.[0-9]' | ForEach-Object { \"$($_.LineNumber): $($_.Line)\" }"
+      },
+      {
+        "seq": 3,
+        "type": "tool",
+        "name": "exec_command",
+        "role": null,
+        "call_id": "call_e322736095824e57bde79f50",
+        "command": "Select-String -Path .\\rfc6749.md -Pattern '4\\.1\\.2' | Select-Object -First 40 | ForEach-Object { \"$($_.LineNumber): $($_.Line)\" }"
+      },
+      {
+        "seq": 4,
+        "type": "tool",
+        "name": "exec_command",
+        "role": null,
+        "call_id": "call_9a0ecc795389422ba785d3c6",
+        "command": "$lines = Get-Content .\\rfc6749.md; for ($i=1000; $i -le 1080; $i++) { \"{0}: {1}\" -f ($i+1), $lines[$i] }"
+      },
+      {
+        "seq": 5,
+        "type": "tool",
+        "name": "exec_command",
+        "role": null,
+        "call_id": "call_ee6c1ef3a6784589ba2864ac",
+        "command": "$lines = Get-Content .\\rfc6749.md; for ($i=1460; $i -le 1585; $i++) { \"{0}: {1}\" -f ($i+1), $lines[$i] }"
+      },
+      {
+        "seq": 6,
+        "type": "tool",
+        "name": "exec_command",
+        "role": null,
+        "call_id": "call_f32d34434fa942ebaaf2ffb1",
+        "command": "$lines = Get-Content .\\rfc6749.md; for ($i=1574; $i -le 1625; $i++) { \"{0}: {1}\" -f ($i+1), $lines[$i] }"
+      }
+    ]
+  },
+  "stdout_thread_id": "01a28d26-ec1f-79a2-b91b-61b26bdf47c6",
+  "aggregate_total_tokens": 64083,
+  "aggregate_rollout_count": 1,
+  "tool_call_events": 6,
+  "tool_call_names": {
+    "exec_command": 6
+  },
+  "ckrs_cli_invocation_count": 0,
+  "ckrs_skill_read_count": 0,
+  "non_research_atomic_count": 0,
+  "orchestration_tool_call_count": 0,
+  "main_orchestration_events": [
+    {
+      "seq": 1,
+      "type": "tool",
+      "name": "exec_command",
+      "role": null,
+      "call_id": "call_45952bba32e64ef59a4ef99f",
+      "command": "Get-ChildItem -Force | Select-Object Name,Length,Mode"
+    },
+    {
+      "seq": 2,
+      "type": "tool",
+      "name": "exec_command",
+      "role": null,
+      "call_id": "call_d300de2ea45141fd959f177a",
+      "command": "Select-String -Path .\\rfc6749.md -Pattern '^4\\.1\\.2|^4\\.1\\.2\\.1|^4\\.1\\.2\\.[0-9]' | ForEach-Object { \"$($_.LineNumber): $($_.Line)\" }"
+    },
+    {
+      "seq": 3,
+      "type": "tool",
+      "name": "exec_command",
+      "role": null,
+      "call_id": "call_e322736095824e57bde79f50",
+      "command": "Select-String -Path .\\rfc6749.md -Pattern '4\\.1\\.2' | Select-Object -First 40 | ForEach-Object { \"$($_.LineNumber): $($_.Line)\" }"
+    },
+    {
+      "seq": 4,
+      "type": "tool",
+      "name": "exec_command",
+      "role": null,
+      "call_id": "call_9a0ecc795389422ba785d3c6",
+      "command": "$lines = Get-Content .\\rfc6749.md; for ($i=1000; $i -le 1080; $i++) { \"{0}: {1}\" -f ($i+1), $lines[$i] }"
+    },
+    {
+      "seq": 5,
+      "type": "tool",
+      "name": "exec_command",
+      "role": null,
+      "call_id": "call_ee6c1ef3a6784589ba2864ac",
+      "command": "$lines = Get-Content .\\rfc6749.md; for ($i=1460; $i -le 1585; $i++) { \"{0}: {1}\" -f ($i+1), $lines[$i] }"
+    },
+    {
+      "seq": 6,
+      "type": "tool",
+      "name": "exec_command",
+      "role": null,
+      "call_id": "call_f32d34434fa942ebaaf2ffb1",
+      "command": "$lines = Get-Content .\\rfc6749.md; for ($i=1574; $i -le 1625; $i++) { \"{0}: {1}\" -f ($i+1), $lines[$i] }"
+    }
+  ],
+  "valid": true
+}

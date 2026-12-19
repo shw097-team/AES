@@ -43,7 +43,13 @@
    only; not a general research-superiority claim.
 4. **v0.3.0 formal evaluation v2:** `UPGRADE_EFFECTIVE` (48×2×3) is frozen
    historical v0.3.0 evidence and is not reused as v0.6.1 acceptance.
-5. **No new held-out Native A/B was run for v0.6.1.** Owner authorization
+5. **v0.6.1 three-arm directional pilot: `EVAL_INVALID_CEILING`** (4 public-RFC
+   tasks × 3 arms × 1 repeat = 12 valid cells; blind/treatment passed; ceiling
+   saturated; preferences Native 4 / v0.6.1 3 / v0.5.0 1; full orchestration
+   2/4; pooled wall 3.73×, main tokens 24.02×, aggregate 28.06× Native). It
+   fills the executed-test-evidence gap but proves no quality win. Evidence:
+   `research/v0.6.1-three-arm-2026.12.19/`.
+6. **No held-out formal Native A/B was run for v0.6.1.** Owner authorization
    promotes the release but does not establish global quality, speed or
    2–4× cost superiority. Never advertise such a claim without new
    pre-registered evidence.
@@ -59,7 +65,8 @@
 - Behavior deltas: `openspec/changes/build-ckrs/`,
   `outcome-jit-v041/`, `outcome-closure-v050/`,
   `native-orchestration-v060/`, `native-orchestration-gates-v061/`.
-- v0.6.1 evidence: `research/v0.6.1-orchestration-gates-2026.12.19/`.
+- v0.6.1 release evidence: `research/v0.6.1-orchestration-gates-2026.12.19/`;
+  executed three-arm pilot evidence: `research/v0.6.1-three-arm-2026.12.19/`.
 
 ### Historical / read-only files
 

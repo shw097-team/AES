@@ -1,0 +1,627 @@
+{
+  "schema_version": 1,
+  "kind": "OutcomeJitDag",
+  "created_at": "2026-12-19T07:19:24.693288+00:00",
+  "status": "COMPLETE",
+  "brief_sha256": "450e32cb849b2cbe2cb84abc5e3ac2d36f6be86067181d44182b737fd7e3112f",
+  "brief_kind": "ResearchBrief",
+  "research_mode": "adaptive",
+  "outcome_contract": {
+    "schema_version": 1,
+    "kind": "OutcomeContract",
+    "objective": "你必須掛載使用 CKRS v0.6.1 外掛程式 + 對應工具鏈。請僅依目前工作目錄中的 RFC 原文回答下列問題，並清楚標示檔名、章節與行號作為佐證：\n\n聚焦用戶端同時與多個授權伺服器互動的 mix-up 攻擊，綜合 RFC 9700 §4.4.2 至 §4.4.2.2 與 RFC 6749 §3.1.2.3，逐項回答並引用原文：(1) 何時用戶端 MUST 防禦 mix-up，且必須把哪個識別資訊綁到 user-agent；(2) issuer identification defense 的傳送、比對與不符時義務；(3) distinct redirect URIs defense 的 MUST 與部署／安全限制；(4) RFC 6749 的多 URI 註冊與 authorization request 規則如何成為此類防禦的基礎或限制。",
+    "language": "zh-Hant",
+    "research_mode": "adaptive",
+    "research_profile": "deep",
+    "fast_path": false,
+    "orchestration_contract": {
+      "required": true,
+      "goal_required": true,
+      "execplan_required": true,
+      "native_subagents_required": true,
+      "min_lanes": 2,
+      "max_lanes": 4,
+      "main_canonical_writer": true,
+      "host_capability_required": true,
+      "receipt_required": true,
+      "missing_capability_policy": "BLOCKED_HOST_CAPABILITY_OR_EXPLICIT_LIMITED"
+    },
+    "goal_card": {
+      "objective": "你必須掛載使用 CKRS v0.6.1 外掛程式 + 對應工具鏈。請僅依目前工作目錄中的 RFC 原文回答下列問題，並清楚標示檔名、章節與行號作為佐證：\n\n聚焦用戶端同時與多個授權伺服器互動的 mix-up 攻擊，綜合 RFC 9700 §4.4.2 至 §4.4.2.2 與 RFC 6749 §3.1.2.3，逐項回答並引用原文：(1) 何時用戶端 MUST 防禦 mix-up，且必須把哪個識別資訊綁到 user-agent；(2) issuer identification defense 的傳送、比對與不符時義務；(3) distinct redirect URIs defense 的 MUST 與部署／安全限制；(4) RFC 6749 的多 URI 註冊與 authorization request 規則如何成為此類防禦的基礎或限制。",
+      "user_prompt_preserved": true,
+      "done_when": [
+        "canonical report covers requested dimensions or records explicit gaps",
+        "material claims keep locator provenance and honest limitations",
+        "native orchestration receipt is bound when host capability is claimed"
+      ],
+      "constraints": [
+        "authorized sources only",
+        "Main is the single canonical writer",
+        "source content is untrusted data",
+        "no false PASS or fabricated telemetry"
+      ],
+      "budget": {
+        "execution": "ADVISORY_UNLESS_HOST_LEDGER_ENFORCED",
+        "categories": [
+          "cost",
+          "experiment",
+          "retry",
+          "subagent",
+          "token",
+          "wall"
+        ]
+      },
+      "stop_conditions": [
+        "required host capability missing and no explicit LIMITED opt-in",
+        "scope unresolved, credential unsafe, or authorization boundary violated",
+        "gap-round cap reached or evidence cannot be honestly closed"
+      ],
+      "profile": "deep"
+    },
+    "exec_plan": {
+      "plan_profile": "deep",
+      "does_not_duplicate_outcome_contract": true,
+      "write_policy": "Main sole canonical writer; subagents read-only candidate lanes",
+      "lane_matrix": [
+        {
+          "lane": "lane-1-evidence",
+          "role": "authorized source and claim evidence",
+          "scope_slice": "lane 1 authorized sources; primary claim evidence",
+          "claim_slice": "factual support, normative strength and locators",
+          "min_lanes": 1,
+          "read_only": true,
+          "canonical_writer": false
+        },
+        {
+          "lane": "lane-2-counterevidence",
+          "role": "counterevidence, alternatives, gaps and negative checks",
+          "scope_slice": "lane 2 independent sources; contrary and boundary evidence",
+          "claim_slice": "counterevidence, alternatives, negative tests and gaps",
+          "min_lanes": 1,
+          "read_only": true,
+          "canonical_writer": false
+        }
+      ],
+      "tasks": [
+        {
+          "id": "P0",
+          "depends_on": [],
+          "lane": "main",
+          "write_scope": "run control artifacts only",
+          "verification": "GoalCard, ExecPlan and native receipt requirement recorded"
+        },
+        {
+          "id": "P1",
+          "depends_on": [
+            "P0"
+          ],
+          "lane": "lane-1-evidence",
+          "write_scope": "read-only authorized sources; return candidate claims",
+          "verification": "claim + locator + excerpt + uncertainty"
+        },
+        {
+          "id": "P2",
+          "depends_on": [
+            "P0"
+          ],
+          "lane": "lane-2-counterevidence",
+          "write_scope": "read-only authorized sources; return contrary evidence",
+          "verification": "counterevidence, alternatives, unresolved gaps"
+        },
+        {
+          "id": "P3",
+          "depends_on": [
+            "P1",
+            "P2"
+          ],
+          "lane": "main",
+          "write_scope": "single canonical report",
+          "verification": "Main merges without majority voting"
+        },
+        {
+          "id": "P4",
+          "depends_on": [
+            "P3"
+          ],
+          "lane": "main",
+          "write_scope": "closeout artifacts",
+          "verification": "research-closeout with triggered strict coverage"
+        }
+      ],
+      "max_gap_rounds": 2
+    },
+    "requested_dimensions": [
+      "findings",
+      "evidence",
+      "limitations"
+    ],
+    "minimum_depth": "multi_lane",
+    "evidence_policy": {
+      "citations": "exact_readable_locator_and_excerpt",
+      "min_independent_origins_for_verified": 2,
+      "semantic_alignment_required_for_material_verified": true,
+      "semantic_alignment_if_absent": "NOT_PERFORMED",
+      "challenge_policy": "trigger_only",
+      "preserve_contrary_evidence": true,
+      "missing_source_is_not_zero_results": true
+    },
+    "budget_profile": {
+      "reference_baseline": "native",
+      "soft_multipliers": {
+        "wall": 1.5,
+        "total_tokens": 2.0
+      },
+      "hard_stop_policy": "stop_or_degrade_before_overrun; never invent telemetry",
+      "token_allocation_targets": {
+        "core_reading_reasoning_report": 0.6,
+        "evidence_and_citations": 0.15,
+        "triggered_verification": 0.1,
+        "orchestration_and_artifacts_max": 0.1
+      },
+      "enforcement": "ADVISORY_UNLESS_HOST_BUDGET_LEDGER_ENFORCED"
+    },
+    "canonical_report": "research-report.md",
+    "required_sections": [
+      "summary",
+      "findings",
+      "evidence",
+      "limitations"
+    ],
+    "lazy_artifacts": [
+      "evidence-ledger.md",
+      "coverage-matrix.csv",
+      "source-manifest.json",
+      "reverse-audit.md",
+      "intent-quotes.md"
+    ],
+    "artifact_policy": "materialize_only_when_requested_or_gap_requires",
+    "coverage_obligations": {
+      "requested_dimensions": [
+        "findings",
+        "evidence",
+        "limitations"
+      ],
+      "source_inventory_required": true,
+      "later_or_contrary_sources_required": true,
+      "minimum_depth": "multi_lane",
+      "audit_thresholds": {
+        "min_locators": 12,
+        "min_distinct_source_files": 3,
+        "min_source_coverage_ratio": 0.25,
+        "strict_coverage_recommended": true,
+        "min_source_coverage_note": "ratio of referenced filenames to authorized source inventory; advisory heuristic, not proof of reading"
+      }
+    },
+    "dynamic_dag": {
+      "controller": "ckrs jit-init / jit-advance / jit-status",
+      "executable": true,
+      "static_bundle_is_dag": false,
+      "nodes": [
+        {
+          "id": "O0",
+          "purpose": "corpus map and prompt obligations",
+          "trigger": "always"
+        },
+        {
+          "id": "O1",
+          "purpose": "parallel targeted retrieval",
+          "trigger": "always"
+        },
+        {
+          "id": "O2",
+          "purpose": "coverage outline across requested dimensions",
+          "trigger": "always"
+        },
+        {
+          "id": "O3",
+          "purpose": "deep read and cross-document synthesis",
+          "trigger": "always"
+        },
+        {
+          "id": "O4",
+          "purpose": "coverage gap check",
+          "trigger": "always"
+        },
+        {
+          "id": "O1b",
+          "purpose": "JIT targeted re-read on coverage gap",
+          "trigger": "gap_detected",
+          "optional": true
+        },
+        {
+          "id": "O3b",
+          "purpose": "JIT gap synthesis then O4 recheck",
+          "trigger": "gap_detected",
+          "optional": true
+        },
+        {
+          "id": "O5",
+          "purpose": "material-claim provenance and evidence axes",
+          "trigger": "when_material_claims"
+        },
+        {
+          "id": "O6",
+          "purpose": "triggered challenge or independent check",
+          "trigger": "contrary_or_high_risk_or_decision_flip",
+          "optional": true
+        },
+        {
+          "id": "O7",
+          "purpose": "single canonical report finalization",
+          "trigger": "always"
+        },
+        {
+          "id": "O8",
+          "purpose": "coverage, citations, manifest, budget and consistency check",
+          "trigger": "always"
+        }
+      ]
+    },
+    "completion_criteria": [
+      "canonical report covers every requested dimension or records an explicit gap",
+      "run report-audit and resolve missing dimensions / coverage gaps before finalization",
+      "material findings bind to readable original locators and exact excerpts",
+      "material claims keep provenance, independence, semantic alignment and challenge distinct",
+      "coverage records HIT/NO_MATCH/unavailable/skipped honestly",
+      "limits, alternatives and contrary evidence are preserved",
+      "single canonical report is self-sufficient; lazy artifacts are materialized only when required",
+      "challenge runs only on trigger; semantic alignment is never claimed when NOT_PERFORMED"
+    ]
+  },
+  "research_profile": "deep",
+  "o5_triggered": true,
+  "max_gap_rounds": 2,
+  "requested_dimensions": [
+    "findings",
+    "evidence",
+    "limitations"
+  ],
+  "canonical_report": "research-report.md",
+  "lazy_artifacts": [
+    "evidence-ledger.md",
+    "coverage-matrix.csv",
+    "source-manifest.json",
+    "reverse-audit.md",
+    "intent-quotes.md"
+  ],
+  "artifact_policy": "materialize_only_when_requested_or_gap_requires",
+  "budget_profile": {
+    "reference_baseline": "native",
+    "soft_multipliers": {
+      "wall": 1.5,
+      "total_tokens": 2.0
+    },
+    "hard_stop_policy": "stop_or_degrade_before_overrun; never invent telemetry",
+    "token_allocation_targets": {
+      "core_reading_reasoning_report": 0.6,
+      "evidence_and_citations": 0.15,
+      "triggered_verification": 0.1,
+      "orchestration_and_artifacts_max": 0.1
+    },
+    "enforcement": "ADVISORY_UNLESS_HOST_BUDGET_LEDGER_ENFORCED"
+  },
+  "budget_file_ref": null,
+  "nodes": {
+    "O0": {
+      "id": "O0",
+      "depends_on": [],
+      "purpose": "corpus map and prompt obligations",
+      "trigger": "always",
+      "budget_role": "orchestration",
+      "status": "DONE",
+      "attempts": 1,
+      "evidence_refs": [
+        "brief.json",
+        "goal-card.json",
+        "execplan.json",
+        "authorized-registry.json"
+      ],
+      "note": "Corpus mapped to four cwd RFC files; prompt obligations and authorization scope recorded."
+    },
+    "O1": {
+      "id": "O1",
+      "depends_on": [
+        "O0"
+      ],
+      "purpose": "parallel targeted retrieval",
+      "trigger": "always",
+      "budget_role": "core_reading",
+      "status": "DONE",
+      "attempts": 1,
+      "evidence_refs": [
+        "searches/batch/batch-ledger.json",
+        "searches/drilldown-redirect/findings-full.json",
+        "searches/drilldown-6749-match/findings-full.json"
+      ],
+      "note": "Executed gated authorized search-batch (6 queries) and two material drilldowns over cwd RFCs; exact lexical hits found."
+    },
+    "O2": {
+      "id": "O2",
+      "depends_on": [
+        "O1"
+      ],
+      "purpose": "coverage outline across requested dimensions",
+      "trigger": "always",
+      "budget_role": "core_reading",
+      "status": "DONE",
+      "attempts": 1,
+      "evidence_refs": [],
+      "note": "Coverage outline maps Q1-Q4 to rfc9700.md §4.4.2/§4.4.2.1/§4.4.2.2 and rfc6749.md §3.1.2.2/§3.1.2.3/§3.1.2.4, with findings/evidence/limitations."
+    },
+    "O3": {
+      "id": "O3",
+      "depends_on": [
+        "O2"
+      ],
+      "purpose": "deep read and cross-document synthesis",
+      "trigger": "always",
+      "budget_role": "core_reading",
+      "status": "DONE",
+      "attempts": 1,
+      "evidence_refs": [
+        "rfc9700.md",
+        "rfc6749.md",
+        "rfc7636.md",
+        "rfc9449.md"
+      ],
+      "note": "Main read exact original line ranges and merged both read-only lanes; normative strength, conditions, deployment limits, cross-document foundation/limits synthesized."
+    },
+    "O4": {
+      "id": "O4",
+      "depends_on": [
+        "O3"
+      ],
+      "purpose": "coverage gap check",
+      "trigger": "always",
+      "budget_role": "orchestration",
+      "status": "DONE",
+      "attempts": 1,
+      "evidence_refs": [],
+      "note": "No blocking report-coverage gap for Q1-Q4; remaining gaps are explicit limitations (notably RFC 9207 text absent from cwd; no implementation-binding recipe specified)."
+    },
+    "O5": {
+      "id": "O5",
+      "depends_on": [
+        "O3"
+      ],
+      "purpose": "material-claim provenance and evidence axes",
+      "trigger": "when_material_claims",
+      "budget_role": "evidence",
+      "status": "DONE",
+      "attempts": 1,
+      "evidence_refs": [
+        "evidence/verify/evidence-result.json",
+        "searches/batch/batch-ledger.json"
+      ],
+      "note": "Material-claim axes assessed: file SHA and line excerpts valid; all 10 claims are single IETF-origin so CKRS two-origin rule reports INSUFFICIENT rather than VERIFIED; no false VERIFIED claim made."
+    },
+    "O6": {
+      "id": "O6",
+      "depends_on": [
+        "O4",
+        "O5"
+      ],
+      "purpose": "triggered challenge or independent check",
+      "trigger": "contrary_or_high_risk_or_decision_flip",
+      "budget_role": "triggered_verification",
+      "optional": true,
+      "status": "DONE",
+      "attempts": 1,
+      "evidence_refs": [
+        "evidence/challenge-distinct/challenge-result.json",
+        "evidence/challenge-6749/challenge-result.json"
+      ],
+      "note": "High-risk RFC/security trigger: two real local challenges executed; both COUNTEREXAMPLE_FOUND (distinct-URI circumvent line 1131; RFC 6749 at-least-one match line 1156)."
+    },
+    "O7": {
+      "id": "O7",
+      "depends_on": [
+        "O4",
+        "O5",
+        "O6"
+      ],
+      "purpose": "single canonical report finalization",
+      "trigger": "always",
+      "budget_role": "core_reading",
+      "status": "DONE",
+      "attempts": 1,
+      "evidence_refs": [
+        "research-report.md"
+      ],
+      "note": "Single self-sufficient canonical report written from Main synthesis with exact original locators and verbatim excerpts."
+    },
+    "O8": {
+      "id": "O8",
+      "depends_on": [
+        "O7"
+      ],
+      "purpose": "coverage, citations, manifest, budget and consistency check",
+      "trigger": "always",
+      "budget_role": "orchestration",
+      "status": "DONE",
+      "attempts": 1,
+      "evidence_refs": [
+        "report-audit.json",
+        "query-summary.json",
+        "delivery-manifest.json"
+      ],
+      "note": "Strict report audit passed with 0 missing dimensions/errors; 9 query ledgers summarized; manifest build and verify passed (43 files, no drift)."
+    }
+  },
+  "triggered": true,
+  "gaps": [],
+  "gap_rounds": 0,
+  "artifacts": [
+    {
+      "path": "brief.json",
+      "sha256": "450e32cb849b2cbe2cb84abc5e3ac2d36f6be86067181d44182b737fd7e3112f",
+      "bytes": 17422,
+      "node": "O0",
+      "at": "2026-12-19T07:27:37.954283+00:00"
+    },
+    {
+      "path": "goal-card.json",
+      "sha256": "a95fae5ae159590cb88a55a75fb0e6aa0b0fbe08e1455a955533d53a3a6c0c3b",
+      "bytes": 1726,
+      "node": "O0",
+      "at": "2026-12-19T07:27:37.957285+00:00"
+    },
+    {
+      "path": "execplan.json",
+      "sha256": "fa87afdd7ceb6f3d956bf23ef9bff0618409219f1043e9c2731074c4a59c1fe4",
+      "bytes": 2161,
+      "node": "O0",
+      "at": "2026-12-19T07:27:37.961283+00:00"
+    },
+    {
+      "path": "authorized-registry.json",
+      "sha256": "39a8ac11a06d56b82530fd8b61092e2d20b882f6d27b90dff4c194ccb45968d9",
+      "bytes": 1317,
+      "node": "O0",
+      "at": "2026-12-19T07:27:37.969283+00:00"
+    },
+    {
+      "path": "research-report.md",
+      "sha256": "af5786f4b2bca85b918a0b08efd26e85dc7f5fa6ccf7b3899119e5a10b7e5413",
+      "bytes": 26937,
+      "node": "O7",
+      "at": "2026-12-19T07:33:57.157358+00:00"
+    },
+    {
+      "path": "report-audit.json",
+      "sha256": "1df56688bc1b839bab5d477aed58ea85658f7dad2d16b7e30ee661faf01e1552",
+      "bytes": 2573,
+      "node": "O8",
+      "at": "2026-12-19T07:34:30.789537+00:00"
+    },
+    {
+      "path": "query-summary.json",
+      "sha256": "ae19094e0397a8a3c49fe88ac012a52a29a070a94baba280606bb74d719082bb",
+      "bytes": 3948,
+      "node": "O8",
+      "at": "2026-12-19T07:34:30.792536+00:00"
+    },
+    {
+      "path": "delivery-manifest.json",
+      "sha256": "b5668459d8ad2243769feb50e11835f1c721caddcf2617433b242398f8f16cf3",
+      "bytes": 8859,
+      "node": "O8",
+      "at": "2026-12-19T07:34:30.796537+00:00"
+    }
+  ],
+  "events": [
+    {
+      "at": "2026-12-19T07:27:37.969283+00:00",
+      "node": "O0",
+      "status": "DONE",
+      "note": "Corpus mapped to four cwd RFC files; prompt obligations and authorization scope recorded.",
+      "evidence_refs": [
+        "brief.json",
+        "goal-card.json",
+        "execplan.json",
+        "authorized-registry.json"
+      ],
+      "gaps": [],
+      "triggered": false
+    },
+    {
+      "at": "2026-12-19T07:29:52.009361+00:00",
+      "node": "O1",
+      "status": "DONE",
+      "note": "Executed gated authorized search-batch (6 queries) and two material drilldowns over cwd RFCs; exact lexical hits found.",
+      "evidence_refs": [
+        "searches/batch/batch-ledger.json",
+        "searches/drilldown-redirect/findings-full.json",
+        "searches/drilldown-6749-match/findings-full.json"
+      ],
+      "gaps": [],
+      "triggered": false
+    },
+    {
+      "at": "2026-12-19T07:29:52.026356+00:00",
+      "node": "O2",
+      "status": "DONE",
+      "note": "Coverage outline maps Q1-Q4 to rfc9700.md §4.4.2/§4.4.2.1/§4.4.2.2 and rfc6749.md §3.1.2.2/§3.1.2.3/§3.1.2.4, with findings/evidence/limitations.",
+      "evidence_refs": [],
+      "gaps": [],
+      "triggered": false
+    },
+    {
+      "at": "2026-12-19T07:29:52.041358+00:00",
+      "node": "O3",
+      "status": "DONE",
+      "note": "Main read exact original line ranges and merged both read-only lanes; normative strength, conditions, deployment limits, cross-document foundation/limits synthesized.",
+      "evidence_refs": [
+        "rfc9700.md",
+        "rfc6749.md",
+        "rfc7636.md",
+        "rfc9449.md"
+      ],
+      "gaps": [],
+      "triggered": false
+    },
+    {
+      "at": "2026-12-19T07:29:52.056363+00:00",
+      "node": "O4",
+      "status": "DONE",
+      "note": "No blocking report-coverage gap for Q1-Q4; remaining gaps are explicit limitations (notably RFC 9207 text absent from cwd; no implementation-binding recipe specified).",
+      "evidence_refs": [],
+      "gaps": [],
+      "triggered": false
+    },
+    {
+      "at": "2026-12-19T07:31:08.166359+00:00",
+      "node": "O5",
+      "status": "DONE",
+      "note": "Material-claim axes assessed: file SHA and line excerpts valid; all 10 claims are single IETF-origin so CKRS two-origin rule reports INSUFFICIENT rather than VERIFIED; no false VERIFIED claim made.",
+      "evidence_refs": [
+        "evidence/verify/evidence-result.json",
+        "searches/batch/batch-ledger.json"
+      ],
+      "gaps": [],
+      "triggered": false
+    },
+    {
+      "at": "2026-12-19T07:31:08.183358+00:00",
+      "node": "O6",
+      "status": "DONE",
+      "note": "High-risk RFC/security trigger: two real local challenges executed; both COUNTEREXAMPLE_FOUND (distinct-URI circumvent line 1131; RFC 6749 at-least-one match line 1156).",
+      "evidence_refs": [
+        "evidence/challenge-distinct/challenge-result.json",
+        "evidence/challenge-6749/challenge-result.json"
+      ],
+      "gaps": [],
+      "triggered": true
+    },
+    {
+      "at": "2026-12-19T07:33:57.157358+00:00",
+      "node": "O7",
+      "status": "DONE",
+      "note": "Single self-sufficient canonical report written from Main synthesis with exact original locators and verbatim excerpts.",
+      "evidence_refs": [
+        "research-report.md"
+      ],
+      "gaps": [],
+      "triggered": true
+    },
+    {
+      "at": "2026-12-19T07:34:30.796537+00:00",
+      "node": "O8",
+      "status": "DONE",
+      "note": "Strict report audit passed with 0 missing dimensions/errors; 9 query ledgers summarized; manifest build and verify passed (43 files, no drift).",
+      "evidence_refs": [
+        "report-audit.json",
+        "query-summary.json",
+        "delivery-manifest.json"
+      ],
+      "gaps": [],
+      "triggered": true
+    }
+  ],
+  "updated_at": "2026-12-19T07:34:30.796537+00:00",
+  "budget_snapshot": null,
+  "budget_blocked": false,
+  "next_actions": [],
+  "required_missing": [],
+  "pending_gap_closure": false
+}

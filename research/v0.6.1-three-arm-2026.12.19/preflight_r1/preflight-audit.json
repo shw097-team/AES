@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "kind": "ThreeArmPreflightAudit",
+  "pass": true,
+  "reasons": [],
+  "runtime_probe_ok": true,
+  "arms": [
+    "ckrs050",
+    "ckrs061",
+    "native"
+  ],
+  "cells": {
+    "cell-01": {
+      "task_id": "S1-02",
+      "arm": "ckrs061",
+      "valid": true,
+      "activity_seconds": 237.346,
+      "total_tokens": 651924,
+      "aggregate_total_tokens": 688230,
+      "tool_call_names": {
+        "apply_patch": 2,
+        "exec_command": 39
+      },
+      "ckrs_cli_invocation_count": 21,
+      "ckrs_skill_read_count": 1,
+      "orchestration_tool_call_count": 0
+    },
+    "cell-02": {
+      "task_id": "S1-02",
+      "arm": "ckrs050",
+      "valid": true,
+      "activity_seconds": 275.007,
+      "total_tokens": 722886,
+      "aggregate_total_tokens": 722886,
+      "tool_call_names": {
+        "exec_command": 35
+      },
+      "ckrs_cli_invocation_count": 17,
+      "ckrs_skill_read_count": 1,
+      "orchestration_tool_call_count": 0
+    },
+    "cell-03": {
+      "task_id": "S1-02",
+      "arm": "native",
+      "valid": true,
+      "activity_seconds": 123.877,
+      "total_tokens": 83030,
+      "aggregate_total_tokens": 83030,
+      "tool_call_names": {
+        "exec_command": 5
+      },
+      "ckrs_cli_invocation_count": 0,
+      "ckrs_skill_read_count": 0,
+      "orchestration_tool_call_count": 0
+    }
+  },
+  "treatment": {
+    "cell-01": {
+      "arm": "ckrs061",
+      "ok": true,
+      "mode": "non_research_atomic_lookup",
+      "reasons": [],
+      "full_orchestration_ok": false,
+      "atomic_lookup_ok": true,
+      "non_research_atomic_marker_count": 21,
+      "checks": {
+        "bootstrap_present": false,
+        "activation_verify_present": false,
+        "completion_verify_present": false,
+        "closeout_present": false,
+        "retrieval_present": true,
+        "bootstrap_before_activation": false,
+        "goal_present_before_activation": false,
+        "plan_present_before_activation": false,
+        "portable_execplan_artifact_present": false,
+        "at_least_two_spawns_before_activation": false,
+        "at_least_two_completed_lanes": false,
+        "activation_before_retrieval": false,
+        "completion_after_activation": false,
+        "closeout_after_completion_and_retrieval": false,
+        "gate_file_status_completed_or_absent": true
+      },
+      "plan_mode": "missing",
+      "event_counts": {
+        "tool_events": 41,
+        "cli_events": 21,
+        "goal_tool_calls": 0,
+        "plan_tool_calls": 0,
+        "spawn_calls_total": 0,
+        "spawn_calls_before_activation": 0,
+        "distinct_spawn_lanes": 0,
+        "completed_lanes": 0,
+        "wait_calls_total": 0,
+        "close_calls_total": 0,
+        "bootstrap_calls": 0,
+        "activation_verify_calls": 0,
+        "completion_verify_calls": 0,
+        "closeout_calls": 0,
+        "retrieval_calls": 19
+      },
+      "exact_lane_id_matching": true,
+      "gate_states": [],
+      "artifact_names": [],
+      "first_retrieval_seq": 4.0,
+      "activation_seq": null,
+      "discipline_note": "Rollout cross-check is observational/structural; host receipt verifier does not cryptographically authenticate host events."
+    },
+    "cell-02": {
+      "arm": "ckrs050",
+      "ok": true,
+      "reasons": [],
+      "ckrs_cli_invocation_count": 17,
+      "ckrs_skill_read_count": 1
+    },
+    "cell-03": {
+      "arm": "native",
+      "ok": true,
+      "reasons": [],
+      "ckrs_cli_invocation_count": 0,
+      "ckrs_skill_read_count": 0,
+      "ckrs_paths": [],
+      "cli_events": 0
+    }
+  }
+}

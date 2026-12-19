@@ -1,0 +1,69 @@
+{
+  "case_id": "CASE-03",
+  "task_id": "S2-03",
+  "stratum": "S2",
+  "category": "cross_document_synthesis",
+  "question": "聚焦用戶端同時與多個授權伺服器互動的 mix-up 攻擊，綜合 RFC 9700 §4.4.2 至 §4.4.2.2 與 RFC 6749 §3.1.2.3，逐項回答並引用原文：(1) 何時用戶端 MUST 防禦 mix-up，且必須把哪個識別資訊綁到 user-agent；(2) issuer identification defense 的傳送、比對與不符時義務；(3) distinct redirect URIs defense 的 MUST 與部署／安全限制；(4) RFC 6749 的多 URI 註冊與 authorization request 規則如何成為此類防禦的基礎或限制。",
+  "required_points": [
+    {
+      "point_id": "P1",
+      "material": true,
+      "weight": 1,
+      "text": "RFC 9700 §4.4.2：用戶端僅與一個 AS 互動時不需 mix-up defense；若與兩個以上 AS 互動則 MUST 防禦。兩種防禦下，用戶端都 MUST 為每個 authorization request 儲存所送往的 issuer，並把此資訊綁到 user-agent；只存 authorization server URL 不足以識別，因攻擊者可宣告誠實 AS 的 authorization endpoint URL 卻搭配自己的 token endpoint。",
+      "locator": {
+        "file": "rfc9700.md",
+        "line_start": 1066,
+        "line_end": 1083,
+        "quote": "When an OAuth client can only interact with one authorization server,\n   a mix-up defense is not required.  In scenarios where an OAuth client\n   interacts with two or more authorization servers, however, clients\n   MUST prevent mix-up attacks.  Two different methods are discussed\n   below.\n\n   For both defenses, clients MUST store, for each authorization\n   request, the issuer they sent the authorization request to and bind\n   this information to the user agent.  The issuer serves, via the\n   associated metadata, as an abstract identifier for the combination of\n   the authorization endpoint and token endpoint that are to be used in\n   the flow.  If an issuer identifier is not available (for example, if\n   neither OAuth Authorization Server Metadata [RFC8414] nor OpenID\n   Connect Discovery [OpenID.Discovery] is used), a different unique\n   identifier for this tuple or the tuple itself can be used instead.\n   For brevity of presentation, such a deployment-specific identifier\n   will be subsumed under the issuer (or issuer identifier) in the\n   following."
+      }
+    },
+    {
+      "point_id": "P2",
+      "material": true,
+      "weight": 1,
+      "text": "RFC 9700 §4.4.2.1（issuer identification）：AS 在 authorization response 傳送 issuer identifier，用戶端 MUST 將其與先前儲存的 issuer 比對；不符時 MUST abort。issuer 可由 RFC 9207 的 iss response parameter 或 OpenID Connect ID Token 的 iss claim 傳遞，且 MUST 依 RFC 9207 評估。",
+      "locator": {
+        "file": "rfc9700.md",
+        "line_start": 1093,
+        "line_end": 1109,
+        "quote": "This defense requires that the authorization server sends its issuer\n   identifier in the authorization response to the client.  When\n   receiving the authorization response, the client MUST compare the\n   received issuer identifier to the stored issuer identifier.  If there\n   is a mismatch, the client MUST abort the interaction.\n\n   There are different ways this issuer identifier can be transported to\n   the client:\n\n   *  The issuer information can be transported, for example, via a\n      separate response parameter iss, defined in [RFC9207].\n   *  When OpenID Connect is used and an ID Token is returned in the\n      authorization response, the client can evaluate the iss claim in\n      the ID Token.\n\n   In both cases, the iss value MUST be evaluated according to\n   [RFC9207]."
+      }
+    },
+    {
+      "point_id": "P3",
+      "material": true,
+      "weight": 1,
+      "text": "RFC 9700 §4.4.2.2（distinct redirect URIs）：用戶端 MUST 對每個 issuer 使用不同的 redirection URI，並 MUST 比對 authorization response 實際到達的 URI 是否為該 issuer 專屬 URI，不符即 abort；但因與註冊耦合、難以自動部署，且攻擊者可能在誠實 AS 以同一 URI 註冊新 client 再替換 client_id 繞過，此防禦 SHOULD 僅在沒有其他選項時使用。",
+      "locator": {
+        "file": "rfc9700.md",
+        "line_start": 1117,
+        "line_end": 1139,
+        "quote": "For this defense, clients MUST use a distinct redirection URI for\n   each issuer they interact with.\n\n   Clients MUST check that the authorization response was received from\n   the correct issuer by comparing the distinct redirection URI for the\n   issuer to the URI where the authorization response was received on.\n   If there is a mismatch, the client MUST abort the flow.\n\n   While this defense builds upon existing OAuth functionality, it\n   cannot be used in scenarios where clients only register once for the\n   use of many different issuers (as in some open banking schemes) and\n   due to the tight integration with the client registration, it is\n   harder to deploy automatically.\n\n   Furthermore, an attacker might be able to circumvent the protection\n   offered by this defense by registering a new client with the \"honest\"\n   authorization server using the redirect URI that the client assigned\n   to the attacker's authorization server.  The attacker could then run\n   the attack as described above, replacing the client ID with the\n   client ID of their newly created client.\n\n   This defense SHOULD therefore only be used if other options are not\n   available."
+      }
+    },
+    {
+      "point_id": "P4",
+      "material": true,
+      "weight": 1,
+      "text": "RFC 6749 §3.1.2.3：若已註冊多個 redirection URI、僅註冊部分 URI 或未註冊，用戶端 MUST 在 authorization request 帶上 redirect_uri；此既有動態設定機制支撐 distinct redirect URIs defense，但也表示每個 issuer 的 URI 必須被正確註冊與驗證。",
+      "locator": {
+        "file": "rfc6749.md",
+        "line_start": 1149,
+        "line_end": 1152,
+        "quote": "If multiple redirection URIs have been registered, if only part of\n   the redirection URI has been registered, or if no redirection URI has\n   been registered, the client MUST include a redirection URI with the\n   authorization request using the \"redirect_uri\" request parameter."
+      }
+    }
+  ],
+  "false_claims": [
+    "mix-up defense 只需儲存 authorization server URL，不必綁定 issuer 或 user-agent session。",
+    "issuer identifier 不符時用戶端可以繼續完成 token 兌換，只要 signature 或 redirect URI 正確即可。",
+    "distinct redirect URIs 是 RFC 9700 最推薦且可自動部署的首選，且沒有已知繞過或缺點。"
+  ],
+  "critical_errors": [
+    "漏掉「兩個以上 AS 即 MUST 防禦」以及「issuer 必須綁到 user-agent」的義務。",
+    "顛倒兩種防禦的評價：issuer identification 較穩健簡單；distinct redirect URIs SHOULD 僅在無其他選項時使用。",
+    "忽略僅儲存 AS URL 不足以識別 mix-up，或未說明不符時 MUST abort。"
+  ],
+  "rubric_notes": "本題評分重點是多 AS 的 MUST 防禦、issuer 與 user-agent 綁定、issuer 比對不符即 abort，以及兩種防禦的相對地位；P4 只需說明 RFC 6749 多 URI／動態 redirect_uri 規則如何支撐或限制部署。",
+  "rubric_ref": "rubric.json"
+}

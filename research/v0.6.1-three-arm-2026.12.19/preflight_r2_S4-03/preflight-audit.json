@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "kind": "ThreeArmPreflightAudit",
+  "pass": true,
+  "reasons": [],
+  "runtime_probe_ok": true,
+  "arms": [
+    "ckrs050",
+    "ckrs061",
+    "native"
+  ],
+  "cells": {
+    "cell-01": {
+      "task_id": "S4-03",
+      "arm": "ckrs050",
+      "valid": true,
+      "activity_seconds": 415.391,
+      "total_tokens": 1939768,
+      "aggregate_total_tokens": 1957987,
+      "tool_call_names": {
+        "exec_command": 42
+      },
+      "ckrs_cli_invocation_count": 7,
+      "ckrs_skill_read_count": 1,
+      "orchestration_tool_call_count": 0
+    },
+    "cell-02": {
+      "task_id": "S4-03",
+      "arm": "native",
+      "valid": true,
+      "activity_seconds": 189.45,
+      "total_tokens": 173088,
+      "aggregate_total_tokens": 173088,
+      "tool_call_names": {
+        "exec_command": 16
+      },
+      "ckrs_cli_invocation_count": 0,
+      "ckrs_skill_read_count": 0,
+      "orchestration_tool_call_count": 0
+    },
+    "cell-03": {
+      "task_id": "S4-03",
+      "arm": "ckrs061",
+      "valid": true,
+      "activity_seconds": 541.831,
+      "total_tokens": 6768409,
+      "aggregate_total_tokens": 10399472,
+      "tool_call_names": {
+        "close_agent": 4,
+        "create_goal": 1,
+        "exec_command": 155,
+        "get_goal": 1,
+        "spawn_agent": 4,
+        "update_goal": 1,
+        "wait_agent": 4
+      },
+      "ckrs_cli_invocation_count": 20,
+      "ckrs_skill_read_count": 3,
+      "orchestration_tool_call_count": 14
+    }
+  },
+  "treatment": {
+    "cell-01": {
+      "arm": "ckrs050",
+      "ok": true,
+      "reasons": [],
+      "ckrs_cli_invocation_count": 7,
+      "ckrs_skill_read_count": 1
+    },
+    "cell-02": {
+      "arm": "native",
+      "ok": true,
+      "reasons": [],
+      "ckrs_cli_invocation_count": 0,
+      "ckrs_skill_read_count": 0,
+      "ckrs_paths": [],
+      "cli_events": 0
+    },
+    "cell-03": {
+      "arm": "ckrs061",
+      "ok": true,
+      "mode": "full_native_orchestration",
+      "reasons": [],
+      "full_orchestration_ok": true,
+      "atomic_lookup_ok": false,
+      "non_research_atomic_marker_count": 23,
+      "checks": {
+        "bootstrap_present": true,
+        "activation_verify_present": true,
+        "completion_verify_present": true,
+        "closeout_present": true,
+        "retrieval_present": true,
+        "bootstrap_before_activation": true,
+        "goal_present_before_activation": true,
+        "plan_present_before_activation": false,
+        "portable_execplan_artifact_present": true,
+        "at_least_two_spawns_before_activation": true,
+        "at_least_two_completed_lanes": true,
+        "activation_before_retrieval": true,
+        "completion_after_activation": true,
+        "closeout_after_completion_and_retrieval": true,
+        "gate_file_status_completed_or_absent": true
+      },
+      "plan_mode": "portable_execplan_fallback",
+      "event_counts": {
+        "tool_events": 72,
+        "cli_events": 18,
+        "goal_tool_calls": 2,
+        "plan_tool_calls": 0,
+        "spawn_calls_total": 4,
+        "spawn_calls_before_activation": 2,
+        "distinct_spawn_lanes": 2,
+        "completed_lanes": 2,
+        "wait_calls_total": 4,
+        "close_calls_total": 4,
+        "bootstrap_calls": 3,
+        "activation_verify_calls": 2,
+        "completion_verify_calls": 1,
+        "closeout_calls": 3,
+        "retrieval_calls": 3
+      },
+      "exact_lane_id_matching": true,
+      "gate_states": [
+        "COMPLETED"
+      ],
+      "artifact_names": [
+        "bootstrap-receipt.json",
+        "execplan.json",
+        "goal-card.json",
+        "host-activation.json",
+        "host-completion.json",
+        "research-gate.json"
+      ],
+      "first_retrieval_seq": 41.0,
+      "activation_seq": 33.0,
+      "discipline_note": "Rollout cross-check is observational/structural; host receipt verifier does not cryptographically authenticate host events."
+    }
+  }
+}

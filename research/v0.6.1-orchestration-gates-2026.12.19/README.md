@@ -73,10 +73,16 @@ unchanged.
   superiority.
 - **v0.5 public-RFC pilot remains `COST_FAIL`**; v0.3.0 v2 is frozen
   historical; v0.4.1 is single-task scope.
-- **No new held-out Native A/B was run for v0.6.1.** No global quality, speed
-  or 2–4× cost superiority claim is made. Protocol helpers are local gates, not
-  an independent judge/oracle. Unsigned receipts validate structure/run binding
-  only; `host_authenticity_verified=false`.
+- **v0.6.1 three-arm directional pilot is `EVAL_INVALID_CEILING`** (4 public-RFC
+  tasks × 3 arms × 1 repeat; 12 valid cells; blind/treatment passed; ceiling
+  saturated; combined preferences Native 4 / v0.6.1 3 / v0.5.0 1; full
+  orchestration 2/4; pooled wall 3.73×, main tokens 24.02×, aggregate tokens
+  28.06× Native). It is preserved at
+  `research/v0.6.1-three-arm-2026.12.19/` and proves no quality win.
+- **No held-out formal Native A/B was run for v0.6.1.** No global quality,
+  speed or 2–4× cost superiority claim is made. Protocol helpers are local
+  gates, not an independent judge/oracle. Unsigned receipts validate
+  structure/run binding only; `host_authenticity_verified=false`.
 - Owner authorization promotes release/publication; it does not alter the
   above evidence verdicts.
 

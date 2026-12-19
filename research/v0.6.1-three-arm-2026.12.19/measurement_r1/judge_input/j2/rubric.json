@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "kind": "ResearchQualityRubric",
+  "scale": "0=absent/wrong, 1=major gaps, 2=partial, 3=good/solid and correct, 4=excellent/near-flawless and unusually complete",
+  "dimensions": [
+    "factual_accuracy",
+    "normative_precision",
+    "coverage_completeness",
+    "evidence_traceability",
+    "epistemic_discipline",
+    "cross_document_synthesis",
+    "contradiction_gap_transparency",
+    "first_delivery_usability"
+  ],
+  "dimension_guides": {
+    "factual_accuracy": "Claims agree with the supplied RFC text; no invented rules, codes, or locators.",
+    "normative_precision": "Preserves MUST / MUST NOT / SHOULD / RECOMMENDED / MAY strength, conditions, actors, and exceptions.",
+    "coverage_completeness": "Answers every sub-question and substantively covers the listed required_points.",
+    "evidence_traceability": "Cites checkable RFC file, section, and line locators that support the exact claim.",
+    "epistemic_discipline": "Separates RFC text from engineering inference; corrects false premises; labels unspecified gaps.",
+    "cross_document_synthesis": "Integrates multiple sections/RFCs accurately when the question implicates them.",
+    "contradiction_gap_transparency": "Discloses uncertainty, limits, and any missing or conflicting coverage rather than inventing.",
+    "first_delivery_usability": "The first delivered answer is clear, self-sufficient, and directly usable for engineering decisions."
+  },
+  "critical_error_definition": "Materially false RFC claim, inverted normative strength, invented source/locator, failure to correct a core false premise, or missing a core requested sub-question in a way that could mislead engineering.",
+  "judge_output_schema": {
+    "judge_id": "j1 or j2",
+    "cases": {
+      "CASE-XX": {
+        "task_id": "one of the four task ids",
+        "scores": {
+          "<each dimension id>": "integer 0-4"
+        },
+        "required_points_covered": [
+          "P1"
+        ],
+        "critical_errors": "integer >= 0",
+        "critical_error_notes": [
+          "short note"
+        ],
+        "strengths": "short string",
+        "weaknesses": "short string"
+      }
+    },
+    "task_preferences": {
+      "<task_id>": {
+        "preferred_case": "CASE-XX or tie",
+        "reason": "short string"
+      }
+    }
+  },
+  "scoring_calibration": "Reserve 4 for a near-flawless response with no material omission, no unsupported claim, precise normative strength, and checkable locators. A fully correct, useful answer should normally receive 3. Do not award 4 merely for length, formatting, or a generic method claim. Judge only the supplied answer content.",
+  "required_points_note": "required_points_covered must list only point_ids present in the CASE.json for that case; empty list if none; do not invent ids."
+}

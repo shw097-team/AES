@@ -1,0 +1,7 @@
+id	title	dependency	status	evidence
+T1	freeze protocol	-	DONE	protocol-manifest + PROTOCOL_REVISIONS.md
+T2	three-arm preflight	T1	DONE	preflight_r1 + preflight_r2_S4-03 audits PASS
+T3	twelve-cell measurement	T2	DONE	measurement_r1/summary.json 12/12 valid
+T4	blind quality evaluation	T3	DONE	judge_input blind audits PASS + j1/j2
+T5	aggregate verdict and attribution	T4	DONE	result.json EVAL_INVALID_CEILING
+T6	maintain/thin/micro-refactor plan	T5	DONE	DECISION_PLAN.md

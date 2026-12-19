@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "kind": "NativeOrchestrationReceipt",
+  "provenance": "UNSIGNED_HOST_EVENT_STRUCTURE_AND_RUN_BINDING",
+  "goal": {
+    "tool": "create_goal",
+    "id": "01a28d3f-82e6-7d20-9dcd-5ba7069f44bc",
+    "status": "active"
+  },
+  "exec_plan": {
+    "tool": "portable_execplan_fallback",
+    "ref": "execplan.json",
+    "mode": "portable_execplan_fallback",
+    "digest": "7a81a4dccfa59be9634bc8248b76e6fc0a5fc9e6506dac0ee5df71b876eea645",
+    "fallback_reason": "Host tool catalog exposes no plan/update_plan tool; host-activation-probe reported plan_available=false and plan_mode=portable_execplan_fallback."
+  },
+  "subagents": [
+    {
+      "agent_id": "01a28d40-c42d-7190-988c-30338a9fe6b1",
+      "lane": "lane-1-evidence",
+      "role": "authorized source and claim evidence",
+      "read_only": true,
+      "canonical_writer": false,
+      "status": "completed"
+    },
+    {
+      "agent_id": "01a28d40-c47e-7e51-bdb2-4f8590020e1e",
+      "lane": "lane-2-counterevidence",
+      "role": "counterevidence, alternatives, gaps and negative checks",
+      "read_only": true,
+      "canonical_writer": false,
+      "status": "completed"
+    }
+  ],
+  "events": [
+    {
+      "type": "spawn",
+      "agent_id": "01a28d40-c42d-7190-988c-30338a9fe6b1",
+      "call_id": "observed-spawn-lane-1-01a28d40-c42d-7190-988c-30338a9fe6b1",
+      "tool": "multi_agent_v1__spawn_agent"
+    },
+    {
+      "type": "wait",
+      "agent_id": "01a28d40-c42d-7190-988c-30338a9fe6b1",
+      "call_id": "observed-wait-lane-1-01a28d40-c42d-7190-988c-30338a9fe6b1",
+      "tool": "multi_agent_v1__wait_agent"
+    },
+    {
+      "type": "close",
+      "agent_id": "01a28d40-c42d-7190-988c-30338a9fe6b1",
+      "call_id": "observed-close-lane-1-01a28d40-c42d-7190-988c-30338a9fe6b1",
+      "tool": "multi_agent_v1__close_agent"
+    },
+    {
+      "type": "spawn",
+      "agent_id": "01a28d40-c47e-7e51-bdb2-4f8590020e1e",
+      "call_id": "observed-spawn-lane-2-01a28d40-c47e-7e51-bdb2-4f8590020e1e",
+      "tool": "multi_agent_v1__spawn_agent"
+    },
+    {
+      "type": "wait",
+      "agent_id": "01a28d40-c47e-7e51-bdb2-4f8590020e1e",
+      "call_id": "observed-wait-lane-2-01a28d40-c47e-7e51-bdb2-4f8590020e1e",
+      "tool": "multi_agent_v1__wait_agent"
+    },
+    {
+      "type": "close",
+      "agent_id": "01a28d40-c47e-7e51-bdb2-4f8590020e1e",
+      "call_id": "observed-close-lane-2-01a28d40-c47e-7e51-bdb2-4f8590020e1e",
+      "tool": "multi_agent_v1__close_agent"
+    }
+  ],
+  "main": {
+    "canonical_writer": true
+  },
+  "canonical_parallel_writers": 0,
+  "run_binding": {
+    "brief_sha256": "513456279cc7564b42496608bd0d559e29c83c2112763d723a41fbf73ba0cd81",
+    "goal_card_sha256": "173fe4e45b72ad3155b82367dcdb7b609cff8ab72bda845277a9d2b894a3d5db",
+    "execplan_sha256": "7a81a4dccfa59be9634bc8248b76e6fc0a5fc9e6506dac0ee5df71b876eea645"
+  }
+}

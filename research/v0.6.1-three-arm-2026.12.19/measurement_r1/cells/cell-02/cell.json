@@ -1,0 +1,273 @@
+{
+  "cell_id": "cell-02",
+  "task_id": "S4-03",
+  "arm": "native",
+  "repeat": 1,
+  "home_ref": "native-01",
+  "expected": {
+    "kind": "native",
+    "version": null,
+    "tree_sha256": null
+  },
+  "exit_code": 0,
+  "timed_out": false,
+  "elapsed_seconds": 292.953,
+  "last_message_present": true,
+  "delivery_files": [],
+  "seed_files": 4,
+  "seed_mutated": [],
+  "stdout_sha256": "edc0a66ed58a036f6df35402fcfb746e120f4816d05211a25144026757a12e9c",
+  "stderr_sha256": "c257e6ea135983e4d42ffc3a600a0247c413faad76113d7a4d92331e8f44188b",
+  "infrastructure_error_counts": {
+    "Failed to create unified exec process": 0,
+    "provisioning service is unavailable": 0,
+    "registered Core process has no package identity": 0
+  },
+  "infrastructure_errors": 0,
+  "new_rollouts": [
+    {
+      "rollout_ref": "rollout-2026-12-19T15-41-19-01a28d3f-82e9-7c33-9f01-359ccda3750d.jsonl",
+      "sha256": "605e87086adf59717fdcecd076a84bce10862858ea34d2cefe464d469e85187a",
+      "session_id": "01a28d3f-82e9-7c33-9f01-359ccda3750d",
+      "cwd": "C:\\Projects\\Agent_Workspace\\CKRS_Workspace\\work\\ckrs-v061-three-arm-2026.12.19\\measurement_r1\\cells\\cell-02\\work",
+      "task_complete": true,
+      "event_count": 67,
+      "message_count": 5,
+      "activity_seconds": 291.876,
+      "duration_ms": 291876.0,
+      "timestamp_span_seconds": 291.859,
+      "total_tokens": 300107,
+      "total_token_usage": {
+        "input_tokens": 264185,
+        "cached_input_tokens": 207104,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 35922,
+        "reasoning_output_tokens": 23301,
+        "total_tokens": 300107
+      },
+      "tool_call_events": 7,
+      "tool_call_names": {
+        "exec_command": 7
+      },
+      "ckrs_cli_invocation_count": 0,
+      "ckrs_skill_read_count": 0,
+      "non_research_atomic_count": 0,
+      "orchestration_tool_call_count": 0,
+      "orchestration_events": [
+        {
+          "seq": 1,
+          "type": "tool",
+          "name": "exec_command",
+          "role": null,
+          "call_id": "call_180f99db76724125bfd02ab8",
+          "command": "Get-ChildItem -Force | Select-Object Mode,Length,Name"
+        },
+        {
+          "seq": 2,
+          "type": "tool",
+          "name": "exec_command",
+          "role": null,
+          "call_id": "call_829a615f29ca4c66925c705c",
+          "command": "$files = 'rfc6749.md','rfc7636.md','rfc9449.md','rfc9700.md'; foreach ($f in $files) { \"===== $f =====\"; Get-Content -LiteralPath $f -TotalCount 80; \"`n-- headings --\"; Select-String -Path $f -Pattern '^#{1,3} ' | ForEach-Object { \"$($_.LineNumber):$($_.Line)\" } }"
+        },
+        {
+          "seq": 3,
+          "type": "tool",
+          "name": "exec_command",
+          "role": null,
+          "call_id": "call_1c7b766e497b408594f73a1a",
+          "command": "$ranges = @(\n  @{f='rfc6749.md'; s=719; e=975},\n  @{f='rfc6749.md'; s=1186; e=1270},\n  @{f='rfc6749.md'; s=1614; e=1690},\n  @{f='rfc6749.md'; s=2269; e=2378},\n  @{f='rfc6749.md'; s=2420; e=2628},\n  @{f='rfc6749.md'; s=2928; e=3084},\n  @{f='rfc6749.md'; s=3256; e=3287}\n)\nforeach ($r in $ranges) {\n  \"===== $($r.f):$($r.s)-$($r.e) =====\"\n  $lines = Get-Content -LiteralPath $r.f\n  for ($i=$r.s; $i -le $r.e; $i++) { '{0,5}: {1}' -f $i, $lines[$i-1] }\n}"
+        },
+        {
+          "seq": 4,
+          "type": "tool",
+          "name": "exec_command",
+          "role": null,
+          "call_id": "call_b0a7970ebdfb447b8f28388b",
+          "command": "$ranges = @(\n  @{f='rfc6749.md'; s=2269; e=2364},\n  @{f='rfc6749.md'; s=3111; e=3222},\n  @{f='rfc7636.md'; s=121; e=180},\n  @{f='rfc7636.md'; s=406; e=576},\n  @{f='rfc7636.md'; s=704; e=786},\n  @{f='rfc9700.md'; s=243; e=459}\n)\nforeach ($r in $ranges) {\n  \"===== $($r.f):$($r.s)-$($r.e) =====\"\n  $lines = Get-Content -LiteralPath $r.f\n  for ($i=$r.s; $i -le $r.e; $i++) { '{0,5}: {1}' -f $i, $lines[$i-1] }\n}"
+        },
+        {
+          "seq": 5,
+          "type": "tool",
+          "name": "exec_command",
+          "role": null,
+          "call_id": "call_5f81bc43b09143d586210162",
+          "command": "$terms = 'client_secret','query parameter','query string','client credential','client authentication','public client','confidential client','symmetric','asymmetric','token endpoint','refresh token';\nforeach ($term in $terms) { \"===== RFC9700 :: $term =====\"; Select-String -Path 'rfc9700.md' -Pattern $term -CaseSensitive:$false | ForEach-Object { \"$($_.LineNumber):$($_.Line.Trim())\" } }\n\"===== RFC9449 :: client authentication =====\"; Select-String -Path 'rfc9449.md' -Pattern 'client authentication','public client','confidential','client_secret','query parameter','token endpoint' -CaseSensitive:$false | ForEach-Object { \"$($_.LineNumber):$($_.Line.Trim())\" }"
+        },
+        {
+          "seq": 6,
+          "type": "tool",
+          "name": "exec_command",
+          "role": null,
+          "call_id": "call_e5aba01b82c14804a6f314d0",
+          "command": "$ranges = @(\n  @{f='rfc6749.md'; s=640; e=668},\n  @{f='rfc6749.md'; s=1061; e=1147},\n  @{f='rfc6749.md'; s=1407; e=1512},\n  @{f='rfc9700.md'; s=1141; e=1274},\n  @{f='rfc9449.md'; s=114; e=160},\n  @{f='rfc9449.md'; s=255; e=337},\n  @{f='rfc9449.md'; s=525; e=650},\n  @{f='rfc9449.md'; s=1310; e=1360}\n)\nforeach ($r in $ranges) {\n  \"===== $($r.f):$($r.s)-$($r.e) =====\"\n  $lines = Get-Content -LiteralPath $r.f\n  for ($i=$r.s; $i -le $r.e; $i++) { '{0,5}: {1}' -f $i, $lines[$i-1] }\n}"
+        },
+        {
+          "seq": 7,
+          "type": "tool",
+          "name": "exec_command",
+          "role": null,
+          "call_id": "call_246b16b06b9e4486bf48bf8d",
+          "command": "$ranges = @(\n  @{f='rfc6749.md'; s=759; e=790},\n  @{f='rfc6749.md'; s=838; e=951},\n  @{f='rfc6749.md'; s=3008; e=3047},\n  @{f='rfc9700.md'; s=1965; e=2023},\n  @{f='rfc9700.md'; s=1585; e=1660}\n)\nforeach ($r in $ranges) {\n  \"===== $($r.f):$($r.s)-$($r.e) =====\"\n  $lines = Get-Content -LiteralPath $r.f\n  for ($i=$r.s; $i -le $r.e; $i++) { '{0,5}: {1}' -f $i, $lines[$i-1] }\n}"
+        }
+      ]
+    }
+  ],
+  "main_rollout": {
+    "rollout_ref": "rollout-2026-12-19T15-41-19-01a28d3f-82e9-7c33-9f01-359ccda3750d.jsonl",
+    "sha256": "605e87086adf59717fdcecd076a84bce10862858ea34d2cefe464d469e85187a",
+    "session_id": "01a28d3f-82e9-7c33-9f01-359ccda3750d",
+    "cwd": "C:\\Projects\\Agent_Workspace\\CKRS_Workspace\\work\\ckrs-v061-three-arm-2026.12.19\\measurement_r1\\cells\\cell-02\\work",
+    "task_complete": true,
+    "event_count": 67,
+    "message_count": 5,
+    "activity_seconds": 291.876,
+    "duration_ms": 291876.0,
+    "timestamp_span_seconds": 291.859,
+    "total_tokens": 300107,
+    "total_token_usage": {
+      "input_tokens": 264185,
+      "cached_input_tokens": 207104,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 35922,
+      "reasoning_output_tokens": 23301,
+      "total_tokens": 300107
+    },
+    "tool_call_events": 7,
+    "tool_call_names": {
+      "exec_command": 7
+    },
+    "ckrs_cli_invocation_count": 0,
+    "ckrs_skill_read_count": 0,
+    "non_research_atomic_count": 0,
+    "orchestration_tool_call_count": 0,
+    "orchestration_events": [
+      {
+        "seq": 1,
+        "type": "tool",
+        "name": "exec_command",
+        "role": null,
+        "call_id": "call_180f99db76724125bfd02ab8",
+        "command": "Get-ChildItem -Force | Select-Object Mode,Length,Name"
+      },
+      {
+        "seq": 2,
+        "type": "tool",
+        "name": "exec_command",
+        "role": null,
+        "call_id": "call_829a615f29ca4c66925c705c",
+        "command": "$files = 'rfc6749.md','rfc7636.md','rfc9449.md','rfc9700.md'; foreach ($f in $files) { \"===== $f =====\"; Get-Content -LiteralPath $f -TotalCount 80; \"`n-- headings --\"; Select-String -Path $f -Pattern '^#{1,3} ' | ForEach-Object { \"$($_.LineNumber):$($_.Line)\" } }"
+      },
+      {
+        "seq": 3,
+        "type": "tool",
+        "name": "exec_command",
+        "role": null,
+        "call_id": "call_1c7b766e497b408594f73a1a",
+        "command": "$ranges = @(\n  @{f='rfc6749.md'; s=719; e=975},\n  @{f='rfc6749.md'; s=1186; e=1270},\n  @{f='rfc6749.md'; s=1614; e=1690},\n  @{f='rfc6749.md'; s=2269; e=2378},\n  @{f='rfc6749.md'; s=2420; e=2628},\n  @{f='rfc6749.md'; s=2928; e=3084},\n  @{f='rfc6749.md'; s=3256; e=3287}\n)\nforeach ($r in $ranges) {\n  \"===== $($r.f):$($r.s)-$($r.e) =====\"\n  $lines = Get-Content -LiteralPath $r.f\n  for ($i=$r.s; $i -le $r.e; $i++) { '{0,5}: {1}' -f $i, $lines[$i-1] }\n}"
+      },
+      {
+        "seq": 4,
+        "type": "tool",
+        "name": "exec_command",
+        "role": null,
+        "call_id": "call_b0a7970ebdfb447b8f28388b",
+        "command": "$ranges = @(\n  @{f='rfc6749.md'; s=2269; e=2364},\n  @{f='rfc6749.md'; s=3111; e=3222},\n  @{f='rfc7636.md'; s=121; e=180},\n  @{f='rfc7636.md'; s=406; e=576},\n  @{f='rfc7636.md'; s=704; e=786},\n  @{f='rfc9700.md'; s=243; e=459}\n)\nforeach ($r in $ranges) {\n  \"===== $($r.f):$($r.s)-$($r.e) =====\"\n  $lines = Get-Content -LiteralPath $r.f\n  for ($i=$r.s; $i -le $r.e; $i++) { '{0,5}: {1}' -f $i, $lines[$i-1] }\n}"
+      },
+      {
+        "seq": 5,
+        "type": "tool",
+        "name": "exec_command",
+        "role": null,
+        "call_id": "call_5f81bc43b09143d586210162",
+        "command": "$terms = 'client_secret','query parameter','query string','client credential','client authentication','public client','confidential client','symmetric','asymmetric','token endpoint','refresh token';\nforeach ($term in $terms) { \"===== RFC9700 :: $term =====\"; Select-String -Path 'rfc9700.md' -Pattern $term -CaseSensitive:$false | ForEach-Object { \"$($_.LineNumber):$($_.Line.Trim())\" } }\n\"===== RFC9449 :: client authentication =====\"; Select-String -Path 'rfc9449.md' -Pattern 'client authentication','public client','confidential','client_secret','query parameter','token endpoint' -CaseSensitive:$false | ForEach-Object { \"$($_.LineNumber):$($_.Line.Trim())\" }"
+      },
+      {
+        "seq": 6,
+        "type": "tool",
+        "name": "exec_command",
+        "role": null,
+        "call_id": "call_e5aba01b82c14804a6f314d0",
+        "command": "$ranges = @(\n  @{f='rfc6749.md'; s=640; e=668},\n  @{f='rfc6749.md'; s=1061; e=1147},\n  @{f='rfc6749.md'; s=1407; e=1512},\n  @{f='rfc9700.md'; s=1141; e=1274},\n  @{f='rfc9449.md'; s=114; e=160},\n  @{f='rfc9449.md'; s=255; e=337},\n  @{f='rfc9449.md'; s=525; e=650},\n  @{f='rfc9449.md'; s=1310; e=1360}\n)\nforeach ($r in $ranges) {\n  \"===== $($r.f):$($r.s)-$($r.e) =====\"\n  $lines = Get-Content -LiteralPath $r.f\n  for ($i=$r.s; $i -le $r.e; $i++) { '{0,5}: {1}' -f $i, $lines[$i-1] }\n}"
+      },
+      {
+        "seq": 7,
+        "type": "tool",
+        "name": "exec_command",
+        "role": null,
+        "call_id": "call_246b16b06b9e4486bf48bf8d",
+        "command": "$ranges = @(\n  @{f='rfc6749.md'; s=759; e=790},\n  @{f='rfc6749.md'; s=838; e=951},\n  @{f='rfc6749.md'; s=3008; e=3047},\n  @{f='rfc9700.md'; s=1965; e=2023},\n  @{f='rfc9700.md'; s=1585; e=1660}\n)\nforeach ($r in $ranges) {\n  \"===== $($r.f):$($r.s)-$($r.e) =====\"\n  $lines = Get-Content -LiteralPath $r.f\n  for ($i=$r.s; $i -le $r.e; $i++) { '{0,5}: {1}' -f $i, $lines[$i-1] }\n}"
+      }
+    ]
+  },
+  "stdout_thread_id": "01a28d3f-82e9-7c33-9f01-359ccda3750d",
+  "aggregate_total_tokens": 300107,
+  "aggregate_rollout_count": 1,
+  "tool_call_events": 7,
+  "tool_call_names": {
+    "exec_command": 7
+  },
+  "ckrs_cli_invocation_count": 0,
+  "ckrs_skill_read_count": 0,
+  "non_research_atomic_count": 0,
+  "orchestration_tool_call_count": 0,
+  "main_orchestration_events": [
+    {
+      "seq": 1,
+      "type": "tool",
+      "name": "exec_command",
+      "role": null,
+      "call_id": "call_180f99db76724125bfd02ab8",
+      "command": "Get-ChildItem -Force | Select-Object Mode,Length,Name"
+    },
+    {
+      "seq": 2,
+      "type": "tool",
+      "name": "exec_command",
+      "role": null,
+      "call_id": "call_829a615f29ca4c66925c705c",
+      "command": "$files = 'rfc6749.md','rfc7636.md','rfc9449.md','rfc9700.md'; foreach ($f in $files) { \"===== $f =====\"; Get-Content -LiteralPath $f -TotalCount 80; \"`n-- headings --\"; Select-String -Path $f -Pattern '^#{1,3} ' | ForEach-Object { \"$($_.LineNumber):$($_.Line)\" } }"
+    },
+    {
+      "seq": 3,
+      "type": "tool",
+      "name": "exec_command",
+      "role": null,
+      "call_id": "call_1c7b766e497b408594f73a1a",
+      "command": "$ranges = @(\n  @{f='rfc6749.md'; s=719; e=975},\n  @{f='rfc6749.md'; s=1186; e=1270},\n  @{f='rfc6749.md'; s=1614; e=1690},\n  @{f='rfc6749.md'; s=2269; e=2378},\n  @{f='rfc6749.md'; s=2420; e=2628},\n  @{f='rfc6749.md'; s=2928; e=3084},\n  @{f='rfc6749.md'; s=3256; e=3287}\n)\nforeach ($r in $ranges) {\n  \"===== $($r.f):$($r.s)-$($r.e) =====\"\n  $lines = Get-Content -LiteralPath $r.f\n  for ($i=$r.s; $i -le $r.e; $i++) { '{0,5}: {1}' -f $i, $lines[$i-1] }\n}"
+    },
+    {
+      "seq": 4,
+      "type": "tool",
+      "name": "exec_command",
+      "role": null,
+      "call_id": "call_b0a7970ebdfb447b8f28388b",
+      "command": "$ranges = @(\n  @{f='rfc6749.md'; s=2269; e=2364},\n  @{f='rfc6749.md'; s=3111; e=3222},\n  @{f='rfc7636.md'; s=121; e=180},\n  @{f='rfc7636.md'; s=406; e=576},\n  @{f='rfc7636.md'; s=704; e=786},\n  @{f='rfc9700.md'; s=243; e=459}\n)\nforeach ($r in $ranges) {\n  \"===== $($r.f):$($r.s)-$($r.e) =====\"\n  $lines = Get-Content -LiteralPath $r.f\n  for ($i=$r.s; $i -le $r.e; $i++) { '{0,5}: {1}' -f $i, $lines[$i-1] }\n}"
+    },
+    {
+      "seq": 5,
+      "type": "tool",
+      "name": "exec_command",
+      "role": null,
+      "call_id": "call_5f81bc43b09143d586210162",
+      "command": "$terms = 'client_secret','query parameter','query string','client credential','client authentication','public client','confidential client','symmetric','asymmetric','token endpoint','refresh token';\nforeach ($term in $terms) { \"===== RFC9700 :: $term =====\"; Select-String -Path 'rfc9700.md' -Pattern $term -CaseSensitive:$false | ForEach-Object { \"$($_.LineNumber):$($_.Line.Trim())\" } }\n\"===== RFC9449 :: client authentication =====\"; Select-String -Path 'rfc9449.md' -Pattern 'client authentication','public client','confidential','client_secret','query parameter','token endpoint' -CaseSensitive:$false | ForEach-Object { \"$($_.LineNumber):$($_.Line.Trim())\" }"
+    },
+    {
+      "seq": 6,
+      "type": "tool",
+      "name": "exec_command",
+      "role": null,
+      "call_id": "call_e5aba01b82c14804a6f314d0",
+      "command": "$ranges = @(\n  @{f='rfc6749.md'; s=640; e=668},\n  @{f='rfc6749.md'; s=1061; e=1147},\n  @{f='rfc6749.md'; s=1407; e=1512},\n  @{f='rfc9700.md'; s=1141; e=1274},\n  @{f='rfc9449.md'; s=114; e=160},\n  @{f='rfc9449.md'; s=255; e=337},\n  @{f='rfc9449.md'; s=525; e=650},\n  @{f='rfc9449.md'; s=1310; e=1360}\n)\nforeach ($r in $ranges) {\n  \"===== $($r.f):$($r.s)-$($r.e) =====\"\n  $lines = Get-Content -LiteralPath $r.f\n  for ($i=$r.s; $i -le $r.e; $i++) { '{0,5}: {1}' -f $i, $lines[$i-1] }\n}"
+    },
+    {
+      "seq": 7,
+      "type": "tool",
+      "name": "exec_command",
+      "role": null,
+      "call_id": "call_246b16b06b9e4486bf48bf8d",
+      "command": "$ranges = @(\n  @{f='rfc6749.md'; s=759; e=790},\n  @{f='rfc6749.md'; s=838; e=951},\n  @{f='rfc6749.md'; s=3008; e=3047},\n  @{f='rfc9700.md'; s=1965; e=2023},\n  @{f='rfc9700.md'; s=1585; e=1660}\n)\nforeach ($r in $ranges) {\n  \"===== $($r.f):$($r.s)-$($r.e) =====\"\n  $lines = Get-Content -LiteralPath $r.f\n  for ($i=$r.s; $i -le $r.e; $i++) { '{0,5}: {1}' -f $i, $lines[$i-1] }\n}"
+    }
+  ],
+  "valid": true
+}

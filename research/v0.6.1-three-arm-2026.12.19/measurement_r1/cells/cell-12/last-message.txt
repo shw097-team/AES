@@ -1,0 +1,193 @@
+## 結論
+
+**該主張為偽。** RFC 6749 並未要求所有 client（包含 native application 與瀏覽器端 public client）在 token endpoint 一律以 client password 或內嵌 `client_secret` 認證；相反地，RFC 明確規定授權伺服器 **MUST NOT** 為 native application 或 user-agent-based application 的 client authentication 目的，發給它們 client password 或其他 client credentials。只有依 client 類型與是否取得 credentials 而定的條件式 `MUST`，不存在「全體 client 均須使用共享密碼／內嵌 secret」的規則。
+
+## CKRS v0.6.1 掛載與取證紀錄
+
+- `ckrs.py version`：回傳 `name: "ckrs"`、`version: "0.6.1"`，entries 為 `research`、`knowledge-search`、`technical-investigation`。
+- `ckrs.py plugins`：`skills/knowledge-search` 已載入，包含 `search`、`parse` 等命令。
+- `ckrs.py search --registry .ckrs/authorized-roots.json --query ... --out ... --drilldown`：回傳 `retrieval_mode: "exact_lexical_ripgrep"`、`operation_status: "SUCCESS"`，並產生具 `line` 的 locator。
+- `ckrs.py parse --path rfc6749.md --out .ckrs/parse-rfc6749`：回傳 `parse_status: "COMPLETE"`、`locator_schema: "text:line=N"`。
+- 本次屬單一來源查核，CKRS 標記為 `NON_RESEARCH_ATOMIC`。
+- 原始文件：`rfc6749.md`，RFC 6749《The OAuth 2.0 Authorization Framework》（行 7–14），共 4,335 行，SHA-256：`84e98c2727f5f42c3587e412ecb25f03da3dbfabfb32ed100495d1cb87197d5f`。
+
+---
+
+## 一、Confidential client 與 public client 的區分
+
+RFC 6749 §2.1 明確以「維護 client credentials 機密性的能力」區分兩類：
+
+> “confidential  
+> Clients capable of maintaining the confidentiality of their credentials (e.g., client implemented on a secure server with restricted access to the client credentials), or capable of secure client authentication using other means.”
+>
+> “public  
+> Clients incapable of maintaining the confidentiality of their credentials (e.g., clients executing on the device used by the resource owner, such as an installed native application or a web browser-based application), and incapable of secure client authentication via any other means.”
+
+（`rfc6749.md`，§2.1 Client Types，行 765–776）
+
+三種 client profiles 的歸類如下：
+
+- **Web application**：confidential client，執行於 web server，credentials 不暴露給 resource owner（§2.1，行 808–814）。
+- **User-agent-based application**：public client，程式碼在瀏覽器中執行，protocol data 與 credentials 容易被 resource owner 取得（§2.1，行 816–823）。
+- **Native application**：public client，安裝於 resource owner 的裝置；原文並明言任何內含於應用程式的 client authentication credentials 都可被擷取（§2.1，行 825–830）。
+
+因此，伺服器端 web application 是 confidential client；瀏覽器端執行於 user-agent 的應用程式與安裝於裝置的 native application 則是 public client。
+
+---
+
+## 二、Token endpoint 的認證義務是條件式，不是全體 client 的 `MUST`
+
+RFC 6749 §3.2.1 的原文是：
+
+> “Confidential clients or other clients issued client credentials MUST authenticate with the authorization server as described in Section 2.3 when making requests to the token endpoint.”
+
+（`rfc6749.md`，§3.2.1 Client Authentication，行 1228–1230）
+
+也就是說，觸發 token endpoint 認證 `MUST` 的是：
+
+1. confidential client；或
+2. 已被發給 client credentials 的其他 client；或
+3. 被指定其他 authentication requirements 的 client。
+
+§4.1.3 對 authorization code grant 再次明定：
+
+> “client_id  
+> REQUIRED, if the client is not authenticating with the authorization server as described in Section 3.2.1.
+>
+> If the client type is confidential or the client was issued client credentials (or assigned other authentication requirements), the client MUST authenticate with the authorization server as described in Section 3.2.1.”
+
+（`rfc6749.md`，§4.1.3 Access Token Request，行 1633–1640）
+
+因此，未取得 client credentials 的 public client 可以在未認證狀態下向 token endpoint 交換 authorization code。RFC 接著明確規定此種未認證 client 的行為：
+
+> “A client MAY use the "client_id" request parameter to identify itself when sending requests to the token endpoint. In the "authorization_code" "grant_type" request to the token endpoint, an unauthenticated client MUST send its "client_id" to prevent itself from inadvertently accepting a code intended for a client with a different "client_id". ... (It provides no additional security for the protected resource.)”
+
+（`rfc6749.md`，§3.2.1 Client Authentication，行 1261–1268）
+
+授權伺服器驗證 authorization code 時亦區分兩種情形：
+
+> “ensure that the authorization code was issued to the authenticated confidential client, or if the client is public, ensure that the code was issued to "client_id" in the request,”
+
+（`rfc6749.md`，§4.1.3 Validation of the access token request，行 1679–1681）
+
+其他 grant 的義務也不相同。例如：
+
+- implicit grant 不使用 token endpoint，且「does not include client authentication」（§3.2，行 1188–1191；§4.2，行 1732–1752）。
+- refresh token 請求只有 confidential client 或取得 credentials 等情形才 `MUST` 認證（§6，行 2650–2655）。
+- `client_credentials` grant 則明定 client `MUST authenticate`（§4.4.2，行 2327–2328、2355）。
+
+所以「所有 client 在 token endpoint 都 MUST 認證」不符合 RFC 6749。
+
+---
+
+## 三、認證方法不限于 client password／請求主體中的 `client_secret`
+
+即使 client 必須認證，RFC 6749 也沒有強制只能使用 client password：
+
+> “If the client type is confidential, the client and authorization server establish a client authentication method suitable for the security requirements of the authorization server. The authorization server MAY accept any form of client authentication meeting its security requirements.”
+
+（`rfc6749.md`，§2.3 Client Authentication，行 864–868）
+
+且其他 HTTP authentication scheme 也被允許：
+
+> “The authorization server MAY support any suitable HTTP authentication scheme matching its security requirements. When using other authentication methods, the authorization server MUST define a mapping between the client identifier (registration record) and authentication scheme.”
+
+（`rfc6749.md`，§2.3.2 Other Authentication Methods，行 946–950）
+
+針對 client password，§2.3.1 的規範角色與強度如下：
+
+> “Clients in possession of a client password MAY use the HTTP Basic authentication scheme as defined in [RFC2617] to authenticate with the authorization server. ... The authorization server MUST support the HTTP Basic authentication scheme for authenticating clients that were issued a client password.”
+
+（`rfc6749.md`，§2.3.1 Client Password，行 884–892）
+
+請求主體中的 `client_id`／`client_secret` 只是授權伺服器 **MAY** 支援的替代方式，不是全體 client 的 `MUST`：
+
+> “Alternatively, the authorization server MAY support including the client credentials in the request-body using the following parameters:”
+
+（`rfc6749.md`，§2.3.1 Client Password，行 898–900）
+
+> “client_secret  
+> REQUIRED. The client secret. The client MAY omit the parameter if the client secret is an empty string.”
+
+（`rfc6749.md`，§2.3.1 Client Password，行 906–908）
+
+> “Including the client credentials in the request-body using the two parameters is NOT RECOMMENDED and SHOULD be limited to clients unable to directly utilize the HTTP Basic authentication scheme (or other password-based HTTP authentication schemes). The parameters can only be transmitted in the request-body and MUST NOT be included in the request URI.”
+
+（`rfc6749.md`，§2.3.1 Client Password，行 919–924）
+
+此外，若使用 password authentication，授權伺服器 `MUST` 要求 TLS，並 `MUST` 防止 brute-force attacks（§2.3.1，行 937–942）；client 每次請求 `MUST NOT` 使用超過一種 authentication method（§2.3，行 879–880）。
+
+因此，RFC 的主流要求是：**有 client password 的 client MAY 使用 HTTP Basic；授權伺服器對曾獲發 client password 的 client MUST 支援 HTTP Basic；請求主體參數只是 MAY，而且 NOT RECOMMENDED**，並非全體 client 一律使用內嵌 secret。
+
+---
+
+## 四、Public client 的認證地位與 client impersonation
+
+RFC 6749 §2.3 對 public client 的規定極為明確：
+
+> “The authorization server MAY establish a client authentication method with public clients. However, the authorization server MUST NOT rely on public client authentication for the purpose of identifying the client.”
+
+（`rfc6749.md`，§2.3 Client Authentication，行 874–877）
+
+這表示 RFC 允許授權伺服器對 public client 建立認證方法（`MAY`），但**絕不能把 public client authentication 當成識別該 client 的可靠依據（`MUST NOT`）**。同時，`client_id` 本身不是秘密：
+
+> “The client identifier is not a secret; it is exposed to the resource owner and MUST NOT be used alone for client authentication.”
+
+（`rfc6749.md`，§2.2 Client Identifier，行 842–845）
+
+RFC 對 client impersonation 的處理原則也不是發靜態密碼給 public client，而是：
+
+> “The authorization server MUST authenticate the client whenever possible. If the authorization server cannot authenticate the client due to the client's nature, the authorization server MUST require the registration of any redirection URI used for receiving authorization responses and SHOULD utilize other means to protect resource owners from such potentially malicious clients.”
+
+（`rfc6749.md`，§10.2 Client Impersonation，行 3055–3062）
+
+當認證不可行時：
+
+> “When client authentication is not possible, the authorization server SHOULD employ other means to validate the client's identity -- for example, by requiring the registration of the client redirection URI or enlisting the resource owner to confirm identity.”
+
+（`rfc6749.md`，§10.1 Client Authentication，行 3035–3042）
+
+因此，「防止 client 冒充」的正確 RFC 機制是條件式認證、redirection URI 註冊、resource owner 確認及其他保護措施，而不是要求所有 public client 內嵌一組靜態 client secret。
+
+---
+
+## 五、Native application 與靜態 client password／內嵌 `client_secret`
+
+RFC 6749 對 native application 的 credentials 暴露風險有直接說明：
+
+> “Protocol data and credentials are accessible to the resource owner. It is assumed that any client authentication credentials included in the application can be extracted. On the other hand, dynamically issued credentials such as access tokens or refresh tokens can receive an acceptable level of protection.”
+
+（`rfc6749.md`，§2.1 Client Types，行 826–832）
+
+§9 並規定：
+
+> “Native applications that use the authorization code grant type SHOULD do so without using client credentials, due to the native application's inability to keep client credentials confidential.”
+
+（`rfc6749.md`，§9 Native Applications，行 2988–2990）
+
+最關鍵的是 §10.1 的直接禁止與有限例外：
+
+> “The authorization server MUST NOT issue client passwords or other client credentials to native application or user-agent-based application clients for the purpose of client authentication. The authorization server MAY issue a client password or other credentials for a specific installation of a native application client on a specific device.”
+
+（`rfc6749.md`，§10.1 Client Authentication，行 3028–3033）
+
+這段原文包含三個必須保留的規範層級：
+
+- **MUST NOT**：授權伺服器不得為 client authentication 的目的，發給 native application 或 user-agent-based application 一組 client password 或其他 client credentials。
+- **MAY**：授權伺服器得為**特定裝置上的特定安裝實例**（`a specific installation ... on a specific device`）發給一組 client password 或其他 credentials。
+- 該 `MAY` 是「逐安裝／逐裝置」的有限例外，不是「發一組靜態 secret 給所有安裝的 native App 內嵌」。
+
+相對地，伺服器端 web application 才屬於 confidential client；RFC 明定：
+
+> “Web application clients MUST ensure confidentiality of client passwords and other client credentials.”
+
+（`rfc6749.md`，§10.1 Client Authentication，行 3013–3015）
+
+---
+
+## 更正後的正確表述
+
+1. **Confidential client**（例如伺服器端 web application）：在 token endpoint 請求時，依 §3.2.1、§4.1.3、§6 等條文 **MUST** 認證；但認證方法不限於 client password，授權伺服器 **MAY** 接受任何符合其安全需求的 client authentication 形式（§2.3，行 864–868）。
+2. **Public client**（例如 user-agent-based application 與 native application）：RFC 沒有「一律 **MUST** 以 client password 或內嵌 `client_secret` 認證」的規定。授權伺服器 **MAY** 建立 public client authentication method，但 **MUST NOT** 依賴 public client authentication 來識別 client（§2.3，行 874–877）。未認證的 public client 在 authorization code token request 中 **MUST** 送出 `client_id`（§3.2.1，行 1261–1268；§4.1.3，行 1633–1640）。
+3. **Native application／user-agent-based public client**：授權伺服器 **MUST NOT** 為 client authentication 目的發給它們 client password 或其他 client credentials（§10.1，行 3028–3030）；native application 使用 authorization code grant 時 **SHOULD** 不使用 client credentials（§9，行 2988–2990）。授權伺服器僅 **MAY** 對特定裝置上的特定安裝實例發給 credentials（§10.1，行 3031–3033），不能將其誤解為可內嵌於所有安裝的靜態 secret。
+4. **防止冒充**：授權伺服器 **MUST** 在可能時認證 client；因 client 本質上無法認證時，**MUST** 要求註冊 redirection URI，並 **SHOULD** 採其他保護措施（§10.2，行 3055–3062；§10.1，行 3035–3042）。

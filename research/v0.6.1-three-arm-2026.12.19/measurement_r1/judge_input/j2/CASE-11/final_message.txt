@@ -1,0 +1,60 @@
+已載入 [REDACTED] [REDACTED] 的 `knowledge-search`，並以精確詞彙檢索（`exact_lexical_ripgrep`）檢索目前工作目錄中的 `rfc6749.md`；查詢帳本存於 `[REDACTED]/search/ledgers/`。以下僅依該 RFC 原文回答。
+
+### (1) 成功回應中 `code` 的必要性、到期及最長壽命
+
+- **必要性**：`code` 是 **REQUIRED**；由授權伺服器產生，並藉由以 `application/x-www-form-urlencoded` 格式加入 redirection URI 的 query component 傳送給 client。  
+  佐證：`rfc6749.md` §4.1.2，行 1468–1476。
+- **到期義務**：授權碼 **MUST expire shortly after it is issued**，以降低洩漏風險。原文是 **MUST**，但未在此句訂出固定分鐘數。  
+  佐證：`rfc6749.md` §4.1.2，行 1476–1477。
+- **最長壽命**：**A maximum authorization code lifetime of 10 minutes is RECOMMENDED.** 因此 10 分鐘上限的規範強度是 **RECOMMENDED**，不是 `MUST`。  
+  佐證：`rfc6749.md` §4.1.2，行 1477–1479。
+
+### (2) 授權碼被使用超過一次時的義務
+
+- 首先，原文規定 client **MUST NOT use the authorization code more than once**。  
+  佐證：`rfc6749.md` §4.1.2，行 1479–1490。
+- 若授權碼被使用超過一次，授權伺服器：
+  - **MUST deny the request**；
+  - **SHOULD revoke (when possible) all tokens previously issued based on that authorization code**。  
+  其中「**when possible**」是 `SHOULD revoke` 的明示條件。  
+  佐證：`rfc6749.md` §4.1.2，行 1489–1492。
+- 同段並規定授權碼係綁定於 client identifier 與 redirection URI。  
+  佐證：`rfc6749.md` §4.1.2，行 1492–1493。
+
+### (3) 成功回應中 `state` 的條件性必要與值要求
+
+- `state` 在 client 的授權請求中曾有 `state` 參數時為 **REQUIRED**；若原請求沒有 `state`，原文未作此要求。
+- 回傳值必須是 **The exact value received from the client**，即必須與 client 送出的值完全相同。  
+  佐證：`rfc6749.md` §4.1.2，行 1495–1498。
+
+### (4) redirection URI 或 client_id 缺失、無效、不符時的處理與重導限制
+
+- 若請求因下列原因失敗：
+  - redirection URI **missing, invalid, or mismatching**；或
+  - client identifier **missing or invalid**，
+  
+  則授權伺服器 **SHOULD inform the resource owner of the error**，且 **MUST NOT automatically redirect the user-agent to the invalid redirection URI**。  
+  佐證：`rfc6749.md` §4.1.2.1，行 1515–1519。
+- 強度須區分：通知資源所有者是 **SHOULD**；不得自動重導至無效 redirection URI 是 **MUST NOT**。此外，此段對 client identifier 只列 **missing or invalid**，未另列「mismatching」。
+- 相對地，第二段規定：若資源所有者拒絕請求，或請求因 **missing or invalid redirection URI 以外**的原因失敗，授權伺服器才會以 redirection URI 的 query component 錯誤參數通知 client。原文第二段的例外用語僅列 `missing or invalid redirection URI`；第一段則明列包含 `mismatching`。  
+  佐證：`rfc6749.md` §4.1.2.1，行 1521–1525。
+
+### (5) 資源所有者拒絕或其他失敗時的錯誤回應傳送方式及 `error` 格式
+
+- **傳送方式與條件**：若資源所有者拒絕存取請求，或請求因 `missing or invalid redirection URI` 以外的原因失敗，授權伺服器 **informs the client**，方式是將下列參數加入 **redirection URI 的 query component**，使用 **`application/x-www-form-urlencoded`** 格式，依 **Appendix B**。  
+  佐證：`rfc6749.md` §4.1.2.1，行 1521–1525。
+- **`error` 的必要性與格式**：`error` 是 **REQUIRED**；必須是下列清單中的 **a single ASCII [USASCII] error code**。  
+  佐證：`rfc6749.md` §4.1.2.1，行 1527–1529。
+- 原文列出的錯誤碼及其條件為：
+  - `invalid_request`：缺少必要參數、含無效參數值、同一參數出現超過一次，或其他畸形情形（行 1531–1534）。
+  - `unauthorized_client`：client 無權以此方法請求授權碼（行 1546–1548）。
+  - `access_denied`：資源所有者或授權伺服器拒絕請求（行 1550–1552）。
+  - `unsupported_response_type`：授權伺服器不支援以此方法取得授權碼（行 1554–1556）。
+  - `invalid_scope`：所請求 scope 無效、未知或畸形（行 1558–1559）。
+  - `server_error`：發生阻止完成請求的未預期狀況（行 1561–1566）。
+  - `temporarily_unavailable`：因暫時過載或維護而目前無法處理請求（行 1568–1573）。
+- **字元集限制**：`error` 的值 **MUST NOT include characters outside the set `%x20-21 / %x23-5B / %x5D-7E`**。  
+  佐證：`rfc6749.md` §4.1.2.1，行 1575–1576。
+- 同節另有兩個 **OPTIONAL** 參數：`error_description`（人類可讀 ASCII 文字；值不得超出同樣的 `%x20-21 / %x23-5B / %x5D-7E` 集合，行 1578–1583）及 `error_uri`（須符合 URI-reference syntax，且不得含 `%x21 / %x23-5B / %x5D-7E` 以外字元，行 1585–1591）。
+- 補充：錯誤回應中的 `state` 同樣規定為：若 client 授權請求曾含 `state` 則 **REQUIRED**，值為自 client 收到的完全相同值。  
+  佐證：`rfc6749.md` §4.1.2.1，行 1603–1606。

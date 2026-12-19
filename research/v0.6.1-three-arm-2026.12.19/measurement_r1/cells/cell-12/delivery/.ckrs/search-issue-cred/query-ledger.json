@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "kind": "QueryLedger",
+  "created_at": "2026-12-19T07:37:32.006145+00:00",
+  "scope_id": "rfc6749-oauth-client-auth",
+  "registry_ref": "authorized-roots.json",
+  "registry_basis": "caller_authorized_external_basename_only",
+  "query": "MUST NOT issue client passwords or other",
+  "engine": "ripgrep",
+  "roots": [
+    {
+      "root_id": "rfc6749-local",
+      "family": "knowledge",
+      "owner": "current-workspace",
+      "scope": "RFC 6749 original text mounted in current working directory",
+      "evidence_ref": "user-authorized current working directory",
+      "kind": "rfc",
+      "enabled": true,
+      "authorized": true,
+      "query": "MUST NOT issue client passwords or other",
+      "attempted": true,
+      "outcome": "HIT",
+      "result_count": 1,
+      "locators": [
+        {
+          "kind": "rfc",
+          "root_id": "rfc6749-local",
+          "family": "knowledge",
+          "path": "rfc6749.md",
+          "line": 3028,
+          "column": 29
+        }
+      ],
+      "reason": null,
+      "blocked_reparse": [],
+      "blocked_reparse_total": 0,
+      "engine_errors": [],
+      "locators_total": 1,
+      "locators_truncated": false
+    }
+  ],
+  "coverage": [
+    {
+      "family": "knowledge",
+      "attempted": true,
+      "outcome": "HIT",
+      "result_count": 1,
+      "locators": [
+        {
+          "kind": "rfc",
+          "root_id": "rfc6749-local",
+          "family": "knowledge",
+          "path": "rfc6749.md",
+          "line": 3028,
+          "column": 29
+        }
+      ],
+      "sources": [
+        {
+          "root_id": "rfc6749-local",
+          "family": "knowledge",
+          "owner": "current-workspace",
+          "scope": "RFC 6749 original text mounted in current working directory",
+          "evidence_ref": "user-authorized current working directory",
+          "kind": "rfc",
+          "enabled": true,
+          "authorized": true,
+          "query": "MUST NOT issue client passwords or other",
+          "attempted": true,
+          "outcome": "HIT",
+          "result_count": 1,
+          "locators": [
+            {
+              "kind": "rfc",
+              "root_id": "rfc6749-local",
+              "family": "knowledge",
+              "path": "rfc6749.md",
+              "line": 3028,
+              "column": 29
+            }
+          ],
+          "reason": null,
+          "blocked_reparse": [],
+          "blocked_reparse_total": 0,
+          "engine_errors": [],
+          "locators_total": 1,
+          "locators_truncated": false
+        }
+      ],
+      "locators_total": 1,
+      "locators_truncated": false
+    },
+    {
+      "family": "memory",
+      "attempted": false,
+      "outcome": "NOT_CONFIGURED",
+      "result_count": 0,
+      "locators": [],
+      "sources": [],
+      "locators_total": 0,
+      "locators_truncated": false
+    },
+    {
+      "family": "web",
+      "attempted": false,
+      "outcome": "NOT_CONFIGURED",
+      "result_count": 0,
+      "locators": [],
+      "sources": [],
+      "locators_total": 0,
+      "locators_truncated": false
+    }
+  ],
+  "session_attachments": [],
+  "findings": [],
+  "findings_total": 1,
+  "findings_returned": 0,
+  "findings_truncated": true,
+  "findings_ref": "findings-full.json",
+  "drilldown": {
+    "required": true,
+    "materialized": true,
+    "mode": "rerun_search_with_--drilldown",
+    "artifact_ref": "findings-full.json"
+  },
+  "conflicts": [],
+  "operation_status": "SUCCESS",
+  "retrieval_mode": "exact_lexical_ripgrep",
+  "scope_limitations": [
+    "C02 source discovery/exact lexical query only; evidence verification and synthesis are C07",
+    "drilldown: materialized 1 findings at findings-full.json; returned 0 in ledger"
+  ],
+  "status": "LIMITED",
+  "limitations": [
+    "C02 source discovery/exact lexical query only; evidence verification and synthesis are C07",
+    "drilldown: materialized 1 findings at findings-full.json; returned 0 in ledger"
+  ]
+}

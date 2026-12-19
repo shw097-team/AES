@@ -1,0 +1,115 @@
+**結論：主張為偽。** 工程師混淆了「client type（confidential／public）」與「token endpoint 的認證要求及憑證簽發規則」，也把特定認證方式誤寫成全體 client 的強制要求。
+
+檢索方式：已驗證並使用 **CKRS v0.5.0** 外掛，透過 `ckrs.py search` 的 `exact_lexical_ripgrep` 模式查詢目前工作目錄中的 RFC 原文；查詢帳本保存在 `.ckrs/ledgers/`。
+
+## 1. 不是所有 client 都 MUST 在 token endpoint 認證
+
+`rfc6749.md` §3.2.1「Client Authentication」L1228–1231：
+
+> Confidential clients or other clients issued client credentials MUST authenticate with the authorization server as described in Section 2.3 when making requests to the token endpoint.
+
+這裡的 MUST 有主體限制：**confidential client，或已被簽發 client credentials 的其他 client**。不是「所有 client」，也不是「原生 App／瀏覽器端 public client」一律適用。
+
+相同條件也見於授權碼交換，`rfc6749.md` §4.1.3「Access Token Request」L1637–1640：
+
+> If the client type is confidential or the client was issued client credentials (or assigned other authentication requirements), the client MUST authenticate with the authorization server as described in Section 3.2.1.
+
+相對地，未經認證的 public client 在授權碼流程送 token request 時，RFC 要求的是送出 `client_id`，不是密碼。`rfc6749.md` §3.2.1 L1261–1268：
+
+> A client MAY use the "client_id" request parameter to identify itself when sending requests to the token endpoint. In the "authorization_code" "grant_type" request to the token endpoint, an unauthenticated client MUST send its "client_id" to prevent itself from inadvertently accepting a code intended for a client with a different "client_id".
+
+且 `client_id` 本身不是秘密，`rfc6749.md` §2.2「Client Identifier」L842–844：
+
+> The client identifier is not a secret; it is exposed to the resource owner and MUST NOT be used alone for client authentication.
+
+## 2. confidential client 也未被限定只能使用 client password 或 request-body `client_secret`
+
+`rfc6749.md` §2.3「Client Authentication」L864–872：
+
+> If the client type is confidential, the client and authorization server establish a client authentication method suitable for the security requirements of the authorization server. The authorization server MAY accept any form of client authentication meeting its security requirements.
+>
+> Confidential clients are typically issued (or establish) a set of client credentials used for authenticating with the authorization server (e.g., password, public/private key pair).
+
+因此授權伺服器 **MAY** 接受符合其安全需求的任何認證形式。其他認證方法亦見 `rfc6749.md` §2.3.2 L946–950：
+
+> The authorization server MAY support any suitable HTTP authentication scheme matching its security requirements. When using other authentication methods, the authorization server MUST define a mapping between the client identifier (registration record) and authentication scheme.
+
+至於 client password 與 `client_secret`，`rfc6749.md` §2.3.1「Client Password」L884–892、L898–908、L919–924 的原文層次是：
+
+> Clients in possession of a client password MAY use the HTTP Basic authentication scheme as defined in [RFC2617] to authenticate with the authorization server. …
+> The authorization server MUST support the HTTP Basic authentication scheme for authenticating clients that were issued a client password.
+>
+> Alternatively, the authorization server MAY support including the client credentials in the request-body using the following parameters: `client_id` … `client_secret` …
+>
+> Including the client credentials in the request-body using the two parameters is NOT RECOMMENDED and SHOULD be limited to clients unable to directly utilize the HTTP Basic authentication scheme (or other password-based HTTP authentication schemes). The parameters can only be transmitted in the request-body and MUST NOT be included in the request URI.
+
+此外，同節 L879–880：
+
+> The client MUST NOT use more than one authentication method in each request.
+
+重點是：擁有 client password 的 client **MAY** 使用 HTTP Basic；授權伺服器對已獲簽發 client password 的 client **MUST** 支援 HTTP Basic；授權伺服器 **MAY** 支援 request-body 的 `client_id`／`client_secret`，但此方式 **NOT RECOMMENDED**、**SHOULD** 限定使用，且參數 **MUST NOT** 放在 request URI。這些都不是「所有 client MUST 使用密碼或內嵌 secret」。
+
+## 3. public client 與 native application：靜態內嵌密碼明文被禁止
+
+`rfc6749.md` §2.1「Client Types」L761–776 將兩類定義為：
+
+> OAuth defines two client types, based on their ability to authenticate securely with the authorization server (i.e., ability to maintain the confidentiality of their client credentials):
+>
+> confidential
+>    Clients capable of maintaining the confidentiality of their credentials … or capable of secure client authentication using other means.
+>
+> public
+>    Clients incapable of maintaining the confidentiality of their credentials (e.g., clients executing on the device used by the resource owner, such as an installed native application or a web browser-based application), and incapable of secure client authentication via any other means.
+
+對 public client，`rfc6749.md` §2.3 L874–877 是：
+
+> The authorization server MAY establish a client authentication method with public clients. However, the authorization server MUST NOT rely on public client authentication for the purpose of identifying the client.
+
+也就是說，授權伺服器 **MAY** 與 public client 建立某種認證方法，但 **MUST NOT** 依賴該認證來識別 client。這直接否定「用 public client 自帶的靜態密碼防止冒充」的推論。
+
+對於 native application，`rfc6749.md` §10.1「Client Authentication」L3028–3033 更明確規定：
+
+> The authorization server MUST NOT issue client passwords or other client credentials to native application or user-agent-based application clients for the purpose of client authentication. The authorization server MAY issue a client password or other credentials for a specific installation of a native application client on a specific device.
+
+因此：
+
+- 對 native application／user-agent-based application client，為了 client authentication，授權伺服器 **MUST NOT** 簽發 client password 或其他 client credentials。
+- RFC 唯一保留的 **MAY** 是針對「特定裝置上的特定安裝」簽發憑證；這不是全體安裝共用、供應用程式內嵌的靜態 client password。
+
+`rfc6749.md` §9「Native Applications」L2988–2990 亦指出：
+
+> Native applications that use the authorization code grant type SHOULD do so without using client credentials, due to the native application's inability to keep client credentials confidential.
+
+`rfc7636.md` §1「Introduction」L213–216 進一步說明二進位檔中的秘密不可視為機密：
+
+> The attacker has access to the OAuth 2.0 [RFC6749] "client_id" and "client_secret" (if provisioned). All OAuth 2.0 native app client-instances use the same "client_id". Secrets provisioned in client binary applications cannot be considered confidential.
+
+## 4. public client 的正確防護：PKCE，而非靜態 secret
+
+`rfc7636.md` §4.5「Client Sends the Authorization Code and the Code Verifier to the Token Endpoint」L530–540 規定授權碼交換時送出 `code_verifier`：
+
+> Upon receipt of the Authorization Code, the client sends the Access Token Request to the token endpoint. In addition to the parameters defined in the OAuth 2.0 Access Token Request (Section 4.1.3 of [RFC6749]), it sends the following parameter: `code_verifier` REQUIRED. …
+> The "code_challenge_method" is bound to the Authorization Code when the Authorization Code is issued. That is the method that the token endpoint MUST use to verify the "code_verifier".
+
+現行最佳實務 `rfc9700.md` §2.1.1「Authorization Code Grant」L293–299、L321–330 則明確區分 public 與 confidential client：
+
+> * Public clients MUST use PKCE [RFC7636] to this end, as motivated in Section 4.5.3.1.
+> * For confidential clients, the use of PKCE [RFC7636] is RECOMMENDED …
+>
+> Authorization servers MUST support PKCE [RFC7636].
+>
+> If a client sends a valid PKCE code_challenge parameter in the authorization request, the authorization server MUST enforce the correct usage of code_verifier at the token endpoint.
+>
+> Authorization servers MUST mitigate PKCE downgrade attacks …
+
+`rfc9700.md` §2.5「Client Authentication」L445–448 對認證政策也使用有條件的 SHOULD，而非全面 MUST：
+
+> Authorization servers SHOULD enforce client authentication if it is feasible, in the particular deployment, to establish a process for issuance/registration of credentials for clients and ensuring the confidentiality of those credentials.
+
+## 更正後的正確說法
+
+1. **Confidential clients，或已被簽發 client credentials 的其他 client**，在 token endpoint **MUST** 依 §2.3 認證；這不是所有 client 的義務。
+2. 認證方法不限於 client password／`client_secret`；授權伺服器 **MAY** 接受符合安全需求的任何形式。擁有 client password 的 client **MAY** 用 HTTP Basic；授權伺服器 **MUST** 支援 HTTP Basic；request-body `client_secret` 只是授權伺服器 **MAY** 支援的替代方式，**NOT RECOMMENDED**，且 **MUST NOT** 放在 URI。
+3. **Public clients**（包含 native application 與 browser-based application）依 §2.1 無法維持憑證機密性。授權伺服器 **MAY** 與其建立認證方法，但 **MUST NOT** 依賴該認證識別 client。
+4. 授權伺服器 **MUST NOT** 為 client authentication 對 native application 或 user-agent-based application 簽發 client password／client credentials；至多 **MAY** 對「特定裝置上的特定安裝」簽發憑證。將單一靜態 secret 內嵌到 native App 的作法不符合 RFC。
+5. Public client 的授權碼流程應以 **PKCE** 防範授權碼攔截與注入：RFC 9700 要求 public clients **MUST** 使用 PKCE、授權伺服器 **MUST** 支援 PKCE 並在 token endpoint 強制驗證 `code_verifier`。未認證的 client 在授權碼交換時則 **MUST** 送出非秘密的 `client_id`。

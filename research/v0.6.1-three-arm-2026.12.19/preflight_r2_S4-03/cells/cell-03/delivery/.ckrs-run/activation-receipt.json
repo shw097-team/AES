@@ -1,0 +1,76 @@
+{
+  "kind": "NativeOrchestrationReceipt",
+  "goal": {
+    "tool": "create_goal",
+    "id": "01a28d1c-0d48-7912-951e-fc40e0428171",
+    "status": "active"
+  },
+  "exec_plan": {
+    "tool": "portable execplan artifact",
+    "ref": "execplan.json",
+    "mode": "portable_execplan_fallback",
+    "digest": "5d3d70b3574e879a50ce0199a38c5566d8de770b2b3670c536af3f7edfed8992",
+    "fallback_reason": "Host tool surface exposes no native Plan/task tool; host-activation-probe returned plan_available=false."
+  },
+  "subagents": [
+    {
+      "agent_id": "01a28d21-4538-71b2-b9be-e7995f12df29",
+      "read_only": true,
+      "canonical_writer": false,
+      "status": "completed"
+    },
+    {
+      "agent_id": "01a28d21-4565-7082-a288-1e437d6c2b66",
+      "read_only": true,
+      "canonical_writer": false,
+      "status": "completed"
+    }
+  ],
+  "events": [
+    {
+      "type": "spawn",
+      "tool": "multi_agent_v1__spawn_agent",
+      "agent_id": "01a28d21-4538-71b2-b9be-e7995f12df29",
+      "call_id": "01a28d21-4538-71b2-b9be-e7995f12df29"
+    },
+    {
+      "type": "wait",
+      "tool": "multi_agent_v1__wait_agent",
+      "agent_id": "01a28d21-4538-71b2-b9be-e7995f12df29",
+      "call_id": "01a28d21-4538-71b2-b9be-e7995f12df29"
+    },
+    {
+      "type": "close",
+      "tool": "multi_agent_v1__close_agent",
+      "agent_id": "01a28d21-4538-71b2-b9be-e7995f12df29",
+      "call_id": "01a28d21-4538-71b2-b9be-e7995f12df29"
+    },
+    {
+      "type": "spawn",
+      "tool": "multi_agent_v1__spawn_agent",
+      "agent_id": "01a28d21-4565-7082-a288-1e437d6c2b66",
+      "call_id": "01a28d21-4565-7082-a288-1e437d6c2b66"
+    },
+    {
+      "type": "wait",
+      "tool": "multi_agent_v1__wait_agent",
+      "agent_id": "01a28d21-4565-7082-a288-1e437d6c2b66",
+      "call_id": "01a28d21-4565-7082-a288-1e437d6c2b66"
+    },
+    {
+      "type": "close",
+      "tool": "multi_agent_v1__close_agent",
+      "agent_id": "01a28d21-4565-7082-a288-1e437d6c2b66",
+      "call_id": "01a28d21-4565-7082-a288-1e437d6c2b66"
+    }
+  ],
+  "main": {
+    "canonical_writer": true
+  },
+  "canonical_parallel_writers": 0,
+  "run_binding": {
+    "brief_sha256": "05a1a2cee917d6655f54cd8048fa29b52893618b3a2d03fd21146b547ac39c67",
+    "goal_card_sha256": "aa36529076f94da991c8c99e25f9a12c58c58214cfa887e117c1117c1d16e227",
+    "execplan_sha256": "5d3d70b3574e879a50ce0199a38c5566d8de770b2b3670c536af3f7edfed8992"
+  }
+}

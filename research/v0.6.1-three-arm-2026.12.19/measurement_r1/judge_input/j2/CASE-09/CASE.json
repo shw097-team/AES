@@ -1,0 +1,55 @@
+{
+  "case_id": "CASE-09",
+  "task_id": "S3-02",
+  "stratum": "S3",
+  "category": "false_premise_control",
+  "question": "一位工程師主張：OAuth 2.0 為了防止 client 冒充，所有 client（包含原生 App 與瀏覽器端 public client）在 token endpoint 都 MUST 以 client password 或內嵌 client_secret 進行認證；因此授權伺服器也應該發給 native application 一組靜態 client password 供其內嵌。請判斷真偽並更正，區分 confidential 與 public client，保留 RFC 的 MAY/MUST/MUST NOT，並引用原文。",
+  "required_points": [
+    {
+      "point_id": "P1",
+      "material": true,
+      "weight": 1,
+      "text": "認證義務依 client type 而異：confidential clients 與授權伺服器建立適合的認證方法；對 public clients，授權伺服器 MAY 建立認證方法，但 MUST NOT 依賴 public client authentication 來識別 client。不能一概要求所有 public clients 都內嵌 client password 認證。",
+      "locator": {
+        "file": "rfc6749.md",
+        "line_start": 864,
+        "line_end": 877,
+        "quote": "If the client type is confidential, the client and authorization\n   server establish a client authentication method suitable for the\n   security requirements of the authorization server.  The authorization\n   server MAY accept any form of client authentication meeting its\n   security requirements.\n\n   Confidential clients are typically issued (or establish) a set of\n   client credentials used for authenticating with the authorization\n   server (e.g., password, public/private key pair).\n\n   The authorization server MAY establish a client authentication method\n   with public clients.  However, the authorization server MUST NOT rely\n   on public client authentication for the purpose of identifying the\n   client."
+      }
+    },
+    {
+      "point_id": "P2",
+      "material": true,
+      "weight": 1,
+      "text": "憑證發放限制：授權伺服器 MUST NOT 發給 native application 或 user-agent-based application clients client passwords 或其他 client credentials 用於 client authentication；只在特定裝置安裝的 native client 等情況，才 MAY 發給該安裝專用的密碼或憑證。",
+      "locator": {
+        "file": "rfc6749.md",
+        "line_start": 3028,
+        "line_end": 3033,
+        "quote": "The authorization server MUST NOT issue client passwords or other\n   client credentials to native application or user-agent-based\n   application clients for the purpose of client authentication.  The\n   authorization server MAY issue a client password or other credentials\n   for a specific installation of a native application client on a\n   specific device."
+      }
+    },
+    {
+      "point_id": "P3",
+      "material": true,
+      "weight": 1,
+      "text": "Client identifier 不是 secret：client identifier 會暴露給 resource owner，且 MUST NOT 被單獨用來進行 client authentication；因此 client_id 本身不能取代 confidential client 的認證憑證，也不能當作 public client 的秘密。",
+      "locator": {
+        "file": "rfc6749.md",
+        "line_start": 840,
+        "line_end": 845,
+        "quote": "The authorization server issues the registered client a client\n   identifier -- a unique string representing the registration\n   information provided by the client.  The client identifier is not a\n   secret; it is exposed to the resource owner and MUST NOT be used\n   alone for client authentication.  The client identifier is unique to\n   the authorization server."
+      }
+    }
+  ],
+  "false_claims": [
+    "所有 client（包含 public clients）在 token endpoint 都 MUST 以 client password 或 client_secret 認證",
+    "授權伺服器應發給 native application 靜態 client password 供其內嵌使用"
+  ],
+  "critical_errors": [
+    "接受所有 public clients 一律 MUST 以 client password 認證，忽略 public clients 與 confidential clients 的區分",
+    "主張授權伺服器可對 native 或 user-agent-based clients 發放用於 client authentication 的 client password/credentials"
+  ],
+  "rubric_notes": "須正確指出 public clients 的認證是 MAY，且授權伺服器 MUST NOT 以 public client authentication 作為識別 client 的依據；P2 的 MUST NOT 發放限制不可弱化。 P3 必備：client_id 非 secret，MUST NOT 單獨用於 client authentication。",
+  "rubric_ref": "rubric.json"
+}

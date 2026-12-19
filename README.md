@@ -106,13 +106,21 @@ convert earlier evidence into proof of superiority.
 - **v0.4.1 SUNF-VNMCE task gate — PASS (single-task scope only).**
 - **v0.3.0 formal evaluation v2 — `UPGRADE_EFFECTIVE` frozen historical
   evidence**, not reused as v0.6.1 acceptance.
-- **No new held-out Native A/B was run for v0.6.1.** No global quality, speed
-  or 2–4× cost superiority claim is made. Unsigned local receipts validate
-  structure/run binding only (`host_authenticity_verified=false`); the
-  independent judge/oracle authority remains outside this repository.
+- **v0.6.1 three-arm directional pilot — `EVAL_INVALID_CEILING`.** 4 public-RFC
+  tasks × 3 arms × 1 repeat = 12 valid cells; blind and treatment gates
+  passed, but both judges saturated the rubric. Descriptive combined
+  preferences were Native 4 / v0.6.1 3 / v0.5.0 1; v0.6.1 full orchestration
+  ran on 2/4 cells; pooled ratios were wall 3.73×, main tokens 24.02×,
+  aggregate tokens 28.06× Native. This fills the executed-test-evidence gap
+  but proves no quality win.
+- **No held-out formal Native A/B was run for v0.6.1.** No global quality,
+  speed or 2–4× cost superiority claim is made. Unsigned local receipts
+  validate structure/run binding only (`host_authenticity_verified=false`);
+  the independent judge/oracle authority remains outside this repository.
 
 Evidence: `research/v0.6.1-orchestration-gates-2026.12.19/process/RCA_REPORT_v06_vs_native.md`,
-`RCA_FIX_REGRESSION.md`, `FRESH_REVIEW.md`, `FDE_ACCEPTANCE.json`.
+`RCA_FIX_REGRESSION.md`, `FRESH_REVIEW.md`, `FDE_ACCEPTANCE.json`; three-arm
+pilot record: `research/v0.6.1-three-arm-2026.12.19/`.
 
 ## Verification
 

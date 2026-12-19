@@ -1,0 +1,226 @@
+## 檢索基礎
+
+本回答只依據工作目錄中的 4 份 RFC 原文，並已用 **[REDACTED] [REDACTED] `knowledge-search`** 執行綁定範圍的精確檢索（ledger 位於 `[REDACTED]/ledger-1` 至 `ledger-6`）。原文未被修改：
+
+- `rfc6749.md`：OAuth 2.0
+- `rfc7636.md`：PKCE
+- `rfc9449.md`：DPoP
+- `rfc9700.md`：OAuth 2.0 Security Best Current Practice
+
+以下保留 RFC 原詞 `MUST NOT`、`SHOULD NOT`、`RECOMMENDED`，不另創等級；每項均標示依據。
+
+---
+
+# 一、結論與帳號邊界
+
+目前團隊的三種做法都不應保留：
+
+1. **SPA 內嵌 `client_secret`**
+   - SPA 屬於 user-agent-based application，是 public client：`rfc6749.md §2.1, L771-L776, L816-L823`
+   - 發給 native/user-agent client 用於 client authentication 的 client password 或其他 client credentials 被明文禁止：`【RFC 明文 MUST NOT】` `rfc6749.md §10.1, L3028-L3033`
+   - 二進位應用程式中的 secret 不能視為機密：`rfc7636.md §1, L213-L216`
+
+2. **把 `client_id` 當認證依據**
+   - `client_id` 不是秘密，明文規定不得單獨用於 client authentication：`【RFC 明文 MUST NOT】` `rfc6749.md §2.2, L840-L845`
+   - 對 public client 建立的認證方式，不得用來辨識 client：`【RFC 明文 MUST NOT】` `rfc6749.md §2.3, L874-L877`
+
+3. **允許 `client_secret` 放在 query string**
+   - Request-body client credentials 只能放在 request body，不得放入 request URI：`【RFC 明文 MUST NOT】` `rfc6749.md §2.3.1, L919-L924`
+
+## 權杖端點認證邊界
+
+| 用戶端 | 類型 | 權杖端點認證邊界 | 可用憑證 | 明文依據 |
+|---|---|---|---|---|
+| 伺服器端整合 | **confidential client**：能在安全伺服器維持憑證機密，或能以其他方式安全認證 | 若已發給 client credentials，**MUST 認證** | 可用 HTTP Basic 搭配 client password；也可用合適的其他 HTTP authentication scheme；RFC 9700 建議優先評估非對稱密碼學方法 | `rfc6749.md §2.1, L765-L769, L808-L814`；`§3.2.1, L1228-L1231` |
+| SPA | **public client** | **不得以內嵌 secret 認證，也不得把 `client_id` 當認證**；以授權碼＋PKCE 驗證交易持有權 | 不下發共用 `client_secret`。`client_id` 僅為註冊識別值 | `rfc6749.md §2.1, L816-L823`、`§2.2, L840-L845`、`§10.1, L3028-L3033`；`rfc9700.md §2.1.1, L289-L299` |
+| 行動 App | **public client** | 同 SPA；原生 App 使用 authorization code grant 時 SHOULD **不使用 client credentials** | 不下發內嵌於 App 的共用 secret。RFC 6749 允許針對特定裝置上的特定 native installation 發行憑證的 MAY，但不可當成共享 App secret 或身分保證 | `rfc6749.md §2.1, L825-L836`、`§9, L2988-L2990`、`§10.1, L3028-L3033` |
+
+### 不應混淆的概念
+
+- **PKCE 不是 client authentication。** 它是綁定授權碼與交易持有者的協定機制；public client 仍透過授權碼、`client_id` 與 `code_verifier` 完成交易。
+- **DPoP 也不是 client authentication。** 原文直接明文規定：`【RFC 明文】` DPoP 不是 client authentication method，主要用途正是讓 public client 對 access/refresh token 做 sender-constraining：`rfc9449.md §1, L144-L148`、`§3, L327-L332`。它可和 confidential client 的認證方式並用：`rfc9700.md §4.10.1, L1642-L1648`。
+- SPA 若需要隱藏 secret，應把 secret 留在受控後端元件；瀏覽器端仍是 public client。分散式元件可分別註冊：`rfc6749.md §2.1, L783-L789`。在平台一律拆分的政策屬 `【實作推論】`。
+
+---
+
+# 二、可用認證方式與憑證下發政策
+
+## 2.1 伺服器端整合：confidential client
+
+1. **HTTP Basic + client password**
+   - 對獲發 client password 的用戶端，授權伺服器 MUST 支援 HTTP Basic：`【RFC 明文 MUST】` `rfc6749.md §2.3.1, L884-L892`
+   - 密碼認證請求 MUST 使用 TLS：`【RFC 明文 MUST】` `rfc6749.md §2.3.1, L937-L938`
+   - 授權伺服器 MUST 保護端點免於暴力猜測：`【RFC 明文 MUST】` `rfc6749.md §2.3.1, L940-L942`
+   - 經由 `Authorization` header 嘗試認證但失敗時，MUST 回應 HTTP 401 並附上對應認證方案的 `WWW-Authenticate`：`【RFC 明文 MUST】` `rfc6749.md §5.2, L2532-L2542`
+
+2. **Request-body `client_id`／`client_secret`**
+   - 規格列為 **NOT RECOMMENDED**，且 SHOULD 僅限無法直接使用 HTTP Basic 或其他 password-based HTTP authentication 的用戶端：`【RFC 明文 NOT RECOMMENDED / SHOULD】` `rfc6749.md §2.3.1, L919-L922`
+   - 只能是舊用戶端的明示例外，不得成為新 confidential client 的預設方案：`【實作推論】`
+   - 絕不可改放 query string：`【RFC 明文 MUST NOT】` `rfc6749.md §2.3.1, L922-L924`
+
+3. **其他認證方式**
+   - 授權伺服器 MAY 支援其他合適的 HTTP authentication scheme：`【RFC 明文 MAY】` `rfc6749.md §2.3.2, L944-L950`
+   - 採用其他方案時，MUST 定義 `client_id`／註冊紀錄與認證方案間的映射：`【RFC 明文 MUST】` 同上 `L948-L950`
+   - RFC 9700 對可建立憑證下發與保密流程的部署，建議使用非對稱密碼學，例如 mTLS 或 signed JWT／`private_key_jwt`：`【RFC 明文 SHOULD / RECOMMENDED】` `rfc9700.md §2.5, L443-L457`
+   - **但** RFC 8705、RFC 7521、RFC 7523 等詳細方法規格不在本工作目錄，因此其確切 wire format、演算法、JWT claim 與測試向量在此 corpus 中屬 `【未規定／UNSPECIFIED】`，不應自行捏造。
+
+4. **一次只能使用一種認證方法**
+   - Client MUST NOT 在單一請求使用超過一種認證方法：`【RFC 明文 MUST NOT】` `rfc6749.md §2.3, L879-L880`
+   - 同時出現多個憑證或使用多種認證機制，屬於 `invalid_request`：`【RFC 明文】` `rfc6749.md §5.2, L2525-L2530`
+
+5. **Client Credentials Grant**
+   - MUST 僅由 confidential client 使用：`【RFC 明文 MUST】` `rfc6749.md §4.4, L2287-L2288`
+   - 使用該 grant 時，client MUST 認證，授權伺服器也 MUST 認證 client：`【RFC 明文 MUST】` `rfc6749.md §4.4.2, L2327-L2328, L2355`
+
+## 2.2 SPA 與行動 App：public client
+
+1. **不下發共用認證 secret**
+   - 不下發用於 client authentication 的 client password 或其他 credentials：`【RFC 明文 MUST NOT】` `rfc6749.md §10.1, L3028-L3033`
+   - `client_id` 可作為請求識別值，但不是認證：`【RFC 明文 MUST NOT】` 不得單獨用於認證：`rfc6749.md §2.2, L840-L845`
+
+2. **授權碼流程＋PKCE**
+   - Public client MUST 使用 PKCE：`【RFC 明文 MUST】` `rfc9700.md §2.1.1, L289-L294`
+   - 授權伺服器 MUST 支援 PKCE：`【RFC 明文 MUST】` `rfc9700.md §2.1.1, L321`
+   - 若授權請求有有效 `code_challenge`，權杖端點 MUST 驗證 `code_verifier`：`【RFC 明文 MUST】` `rfc9700.md §2.1.1, L323-L325`
+   - 有能力使用 S256 的 client MUST 使用 S256；只有確有技術限制且先確認伺服器支援時，才可使用 plain：`【RFC 明文 MUST】` `rfc7636.md §2, L443-L447`
+   - 驗證失敗 MUST 回傳 `invalid_grant`：`【RFC 明文 MUST】` `rfc7636.md §4.6, L561-L564`
+   - 授權伺服器 MUST 緩解 PKCE downgrade：授權請求沒有 `code_challenge` 時，帶有 `code_verifier` 的權杖請求須拒絕：`【RFC 明文 MUST】` `rfc9700.md §2.1.1, L327-L330`、`§4.8.2, L1519-L1522`
+
+3. **Refresh token 邊界**
+   - 對 public client 的 refresh token，MUST 採用 sender-constrained 或 refresh token rotation 之一：`【RFC 明文 MUST】` `rfc9700.md §2.2.2, L384-L389`、`§4.14.2, L1983-L2001`
+   - 若使用 RFC 9449 DPoP，權杖端點對 public client 發出的 refresh token MUST 綁定該 public key；之後必須以同一金鑰的 DPoP proof 才能換新權杖：`【RFC 明文 MUST】` `rfc9449.md §5, L610-L618`
+   - 是否發 refresh token，授權伺服器 MUST 依風險評估決定：`【RFC 明文 MUST】` `rfc9700.md §4.14.2, L1967-L1973`
+
+4. **Per-installation credential 的有限空間**
+   - RFC 6749 允許授權伺服器 MAY 對特定裝置上的特定 native installation 發行 client password 或其他 credentials：`【RFC 明文 MAY】` `rfc6749.md §10.1, L3030-L3033`
+   - 它不能改寫為所有行動 App 共用的 secret，也不能被用來宣稱 public client 可被可靠辨識：`【RFC 明文 MUST NOT】` `rfc6749.md §2.3, L874-L877`
+   - 是否採用 per-installation credential、其生命週期與裝置綁定方式，本 corpus 未規定：`【未規定／UNSPECIFIED】`
+
+## 2.3 註冊與憑證下發政策
+
+- 註冊時 client developer **SHALL** 指定 client type、提供 redirection URI 及授權伺服器要求的資訊：`【RFC 明文 MUST（SHALL）】` `rfc6749.md §2, L719-L757`
+- Client type 依授權伺服器的安全認證定義及可接受暴露程度認定；授權伺服器 SHOULD NOT 對 client type 擅自假設：`【RFC 明文 SHOULD NOT】` `rfc6749.md §2.1, L778-L781`
+- 無法辨識 client 時，授權伺服器 MUST 要求註冊接收授權回應的 redirection URI：`【RFC 明文 MUST】` `rfc6749.md §10.2, L3055-L3059`
+- Confidential client 可取得一組憑證或金鑰材料：`【RFC 明文（典型作法敘述）】` `rfc6749.md §2.3, L870-L872`
+- 若生成 client credentials，授權伺服器 MUST 防止猜測；對非供一般終端使用者處理的生成憑證，猜中機率 MUST ≤ 2⁻¹²⁸、SHOULD ≤ 2⁻¹⁶⁰：`【RFC 明文 MUST / SHOULD】` `rfc6749.md §10.10, L3275-L3284`
+- 定期憑證輪替被列為認證管理最佳實務，但未規定固定秒數／天數：`【實作推論；RFC 6749 §3.2.1, L1245-L1248 僅述明最佳實務】`
+- **不得**把查詢參數、body、儲存技術、輪替週期、金鑰長度、校驗順序寫成 RFC 強制值：皆為 `【未規定／UNSPECIFIED】`。
+
+---
+
+# 三、遷移方案
+
+> 下列階段與順序是 **`【實作推論】`**；RFC 沒有規定遷移順序、階段數量或期限。
+
+1. **盤點與封堵最高風險面**
+   - 依 runtime 與可控性重新分類 SPA、行動 App、後端整合。
+   - 權杖端點／閘道拒絕 query 中的 `client_secret`；此為落實 `rfc6749.md §2.3.1, L922-L924` 的 `【RFC 明文 MUST NOT】`，拒絕與錯誤碼選擇為 `【實作推論】`。
+2. **新增正確的 public client 註冊**
+   - SPA、行動 App 各自註冊為 public client，不產生共用 secret；啟用 authorization code＋PKCE S256。
+   - 混合架構把後端憑證留在後端元件；若要求所有元件一律分拆註冊，屬 `【實作推論】`。
+3. **遷移前端用戶端**
+   - SPA/行動 App 改送 `client_id`、授權碼與 `code_verifier`，不再帶 `client_secret`。
+   - 將 PKCE verifier 設計為交易專屬；不得用固定值：`【RFC 明文 MUST】` challenge/nonce MUST 為 transaction-specific 並安全綁定：`rfc9700.md §2.1.1, L304-L306`。
+4. **撤銷及輪替已暴露憑證**
+   - 曾內嵌於 SPA/行動 App 的 secret 應視為已暴露並撤銷／替換：`【實作推論】`。依據是內嵌秘密不能保持機密：`rfc6749.md §2.1, L825-L830`、`rfc7636.md §1, L213-L216`。
+5. **整理 confidential server integration**
+   - 新整合優先採 Basic 或符合 RFC 9700 的非對稱方法；舊 request-body secret 僅列入明示 allowlist，標示為 NOT RECOMMENDED。
+   - 每次請求只允許一種認證方法。
+6. **補強 public refresh token**
+   - 採 DPoP sender-constraining 或 refresh token rotation；DPoP 不可取代 confidential client 認證。
+7. **關閉相容例外與持續稽核**
+   - 不再允許 public client 走無 PKCE 的舊授權碼流程。RFC 7636 §5 雖 MAY 接受舊 client：`rfc7636.md §5, L579-L583`，但本設計依 RFC 9700 對 public client MUST 使用 PKCE 的要求，`【RFC 明文 MUST】` `rfc9700.md §2.1.1, L289-L294, L327-L330`。
+
+---
+
+# 四、可執行控制清單
+
+1. **C-01 分類閘門**：註冊表只允許 `confidential`／`public`，不接受憑空推斷；缺失分類不自動升級為 confidential。`【RFC 明文 SHOULD NOT】` `rfc6749.md §2.1, L778-L781`
+2. **C-02 Public client 不產生共用 secret**：SPA、行動 App 的註冊回應與組態不得含共用 `client_secret`。`【RFC 明文 MUST NOT】` `rfc6749.md §10.1, L3028-L3033`
+3. **C-03 Confidential client 唯一憑證與方案映射**：每個後端整合使用獨立憑證；若採其他認證方案，保存 `client_id → scheme` 映射。`【RFC 明文 MUST】` `rfc6749.md §2.3.2, L948-L950`
+4. **C-04 單一認證方法**：同一請求不得同時提供 Basic、body secret 或第二種機制；重複參數也不得接受。`【RFC 明文 MUST NOT】` `rfc6749.md §2.3, L879-L880`、`§3.2, L1223-L1224`
+5. **C-05 Query 禁令**：權杖端點一律不接受 query 中的 `client_secret`，並避免把認證資料寫入 URL／日誌。`【RFC 明文 MUST NOT】` `rfc6749.md §2.3.1, L922-L924`；日誌遮蔽是 `【實作推論】`
+6. **C-06 Public client PKCE**：SPA／行動 App 強制 authorization code＋PKCE；有能力時強制 S256，拒收降級。`【RFC 明文 MUST】` `rfc9700.md §2.1.1, L289-L299, L315-L330`；`rfc7636.md §2, L443-L447`
+7. **C-07 Confidential client 憑證安全**：密碼認證使用 TLS 並具暴力猜測防護；生成的 credentials 符合防猜測機率要求。`【RFC 明文 MUST】` `rfc6749.md §2.3.1, L937-L942`、`§10.10, L3277-L3284`
+8. **C-08 輪替與撤銷營運**：替每個 confidential client 建立撤銷、輪替與重曝程序；週期與重疊窗口由平台設定，不能寫成 RFC 固定值。`【實作推論；期間 UNSPECIFIED】`
+9. **C-09 Refresh token 防護**：public client 只能發行 sender-constrained 或 rotation 的 refresh token。`【RFC 明文 MUST】` `rfc9700.md §2.2.2, L386-L389`、`§4.14.2, L1983-L2001`
+10. **C-10 DPoP 邊界**：DPoP 只作 sender-constraining；不得因 DPoP proof 有效就省略 confidential client 的 client authentication。`【RFC 明文 MUST】` `rfc9449.md §1, L144-L148`、`§3, L327-L332`；`rfc6749.md §3.2.1, L1228-L1231`
+
+---
+
+# 五、測試清單
+
+## 5.1 註冊測試
+
+| ID | 類型 | 情境 | 預期結果 | 標示與依據 |
+|---|---|---|---|---|
+| REG-P-01 | 正 | 後端整合註冊為 confidential，提交 client type、redirect URI、認證方式 | 建立註冊、發 `client_id` 與約定憑證／金鑰 | `【RFC 明文 MUST】` `rfc6749.md §2, L748-L757`；`§2.3.2, L946-L950` |
+| REG-P-02 | 正 | SPA 註冊為 public，使用 authorization code＋PKCE | 成功取得 `client_id`，不取得共享 `client_secret` | `【RFC 明文 MUST NOT（不得下發認證 secret）】` `rfc6749.md §10.1, L3028-L3033`；`rfc9700.md §2.1.1, L293-L294` |
+| REG-P-03 | 正 | 行動 App 註冊為 public | 同 REG-P-02；不以 App 內嵌 secret 作認證 | `【RFC 明文 MUST NOT】` `rfc6749.md §10.1, L3028-L3033`；`§9, L2988-L2990` |
+| REG-P-04 | 正 | 同一產品含 SPA 與後端元件 | 兩元件分開註冊，各自取得對應類型與憑證邊界 | `【RFC 明文 SHOULD】` `rfc6749.md §2.1, L783-L789`；一律分拆為 `【實作推論】` |
+| REG-N-01 | 負 | 未指定 client type 或缺少必要資訊 | 拒絕註冊／要求補件；不得自動猜成 confidential | `【RFC 明文 MUST（SHALL）／SHOULD NOT】` `rfc6749.md §2, L748-L757`、`§2.1, L778-L781`；錯誤格式 `【未規定／UNSPECIFIED】` |
+| REG-N-02 | 負 | SPA 或行動 App 要求發放共用 `client_secret` 供 client authentication | 拒絕 | `【RFC 明文 MUST NOT】` `rfc6749.md §10.1, L3028-L3033` |
+| REG-N-03 | 負 | public client 要求開通 `client_credentials` grant | 拒絕開通 | `【RFC 明文 MUST】` `rfc6749.md §4.4, L2287-L2288`；註冊 API 錯誤碼 `【未規定／UNSPECIFIED】` |
+| REG-N-04 | 負 | 只把舊有含 secret 的 SPA 改標成 confidential 以避開整改 | 拒絕／人工覆核，不因「有 secret」就推定能保密 | `【RFC 明文 SHOULD NOT】` `rfc6749.md §2.1, L778-L781`；審查程序為 `【實作推論】` |
+
+## 5.2 權杖端點認證測試
+
+| ID | 類型 | 情境 | 預期結果 | 標示與依據 |
+|---|---|---|---|---|
+| AUTH-P-01 | 正 | Confidential client 以有效 HTTP Basic 呼叫權杖端點 | 認證成功並取得權杖 | `【RFC 明文 MUST】` `rfc6749.md §2.3.1, L884-L892`、`§3.2.1, L1228-L1231` |
+| AUTH-P-02 | 正 | 有權限的 confidential client 使用 `client_credentials`，且完成認證 | 發行權杖 | `【RFC 明文 MUST／MUST ONLY confidential】` `rfc6749.md §4.4, L2287-L2288`、`§4.4.2, L2327-L2355` |
+| AUTH-P-03 | 正 | SPA 以 authorization code、有效 `code_verifier`、S256 PKCE 換權杖，且不帶 secret | 驗證通過並發行權杖 | `【RFC 明文 MUST】` `rfc9700.md §2.1.1, L289-L299, L323-L325`；`rfc7636.md §4.5-L4.6, L530-L564` |
+| AUTH-P-04 | 正 | 行動 App 執行 AUTH-P-03 | 同 AUTH-P-03 | `【RFC 明文 MUST】` 同上 |
+| AUTH-P-05 | 正 | Confidential client 以有效認證更新 refresh token | 成功更新，且 refresh token 只能供原用戶端使用 | `【RFC 明文 MUST】` `rfc6749.md §6, L2650-L2655, L2686-L2696` |
+| AUTH-P-06 | 正 | Public client 更新 refresh token：DPoP 綁定金鑰或採 rotation | 使用綁定金鑰或有效未失效 rotation token 時成功 | `【RFC 明文 MUST】` `rfc9700.md §2.2.2, L386-L389`、`§4.14.2, L1983-L2001`；`rfc9449.md §5, L610-L618` |
+| AUTH-P-07 | 正 | 啟用 `dpop_bound_access_tokens=true` 的 client 帶有效 DPoP header 換權杖 | 成功，回應 `token_type=DPoP` | `【RFC 明文 MUST】` `rfc9449.md §5, L558-L570`、`§5.2, L677-L682` |
+| AUTH-N-01 | 負 | Confidential client 只帶 `client_id`，未提供任何認證 | 拒絕；回 `invalid_client` 或按既定錯誤表處理缺失認證 | `【RFC 明文 MUST NOT／MUST】` `rfc6749.md §2.2, L842-L845`、`§3.2.1, L1228-L1231`、`§5.2, L2532-L2535` |
+| AUTH-N-02 | 負 | 任何 client 把 `client_secret` 放在 query string | 拒絕、不發權杖 | `【RFC 明文 MUST NOT】` `rfc6749.md §2.3.1, L922-L924`；固定錯誤碼 `【未規定／UNSPECIFIED】` |
+| AUTH-N-03 | 負 | 同一請求同時使用 Basic 與 body secret，或第二種認證機制 | 回 `invalid_request`、不發權杖 | `【RFC 明文 MUST NOT／invalid_request】` `rfc6749.md §2.3, L879-L880`、`§5.2, L2525-L2530` |
+| AUTH-N-04 | 負 | 同一參數重複，例如兩個 `client_secret` 或多組憑證 | 回 `invalid_request` | `【RFC 明文 MUST NOT／invalid_request】` `rfc6749.md §3.2, L1221-L1224`、`§5.2, L2525-L2530` |
+| AUTH-N-05 | 負 | Confidential client 以錯誤 Basic 密碼嘗試認證 | 回 HTTP 401、`WWW-Authenticate` 與使用方案相符、`invalid_client` | `【RFC 明文 MUST】` `rfc6749.md §5.2, L2532-L2542` |
+| AUTH-N-06 | 負 | 已發 credentials 的 confidential client 完全省略認證 | 回 `invalid_client`、不發權杖 | `【RFC 明文 MUST】` `rfc6749.md §3.2.1, L1228-L1231`、`§5.2, L2532-L2535` |
+| AUTH-N-07 | 負 | 舊 SPA／行動 App 仍送內嵌 `client_secret` | 拒絕或要求切換新 public registration；不得視為有效 confidential 認證 | `【RFC 明文 MUST NOT 下發；拒收策略為實作推論】` `rfc6749.md §10.1, L3028-L3033` |
+| AUTH-N-08 | 負 | 新 confidential client 只用 request-body secret，未列入 legacy allowlist | 拒絕；只有明示例外可暫時接受 | `【RFC 明文 NOT RECOMMENDED／SHOULD；新註冊禁用為實作推論】` `rfc6749.md §2.3.1, L919-L922` |
+| AUTH-N-09 | 負 | Public client 授權請求未帶 `code_challenge` | 授權端點回 `invalid_request` | `【RFC 明文 MUST】` `rfc9700.md §2.1.1, L289-L294`；`rfc7636.md §4.4.1, L500-L507` |
+| AUTH-N-10 | 負 | 權杖請求缺少 `code_verifier` 或 verifier/challenge 不匹配 | 回 `invalid_grant`、不發權杖 | `【RFC 明文 MUST】` `rfc9700.md §2.1.1, L323-L325`；`rfc7636.md §4.6, L542-L564` |
+| AUTH-N-11 | 負 | 授權請求無 `code_challenge`，但權杖請求帶 `code_verifier` | 拒絕，防止 PKCE downgrade | `【RFC 明文 MUST】` `rfc9700.md §2.1.1, L327-L330`、`§4.8.2, L1519-L1522`；錯誤碼 `【未規定／UNSPECIFIED】` |
+| AUTH-N-12 | 負 | Client 有能力使用 S256 卻選 `plain`，或 S256 失敗後降級 `plain` | 拒絕 | `【RFC 明文 MUST NOT】` `rfc7636.md §4.2, L443-L447`、`§7.2, L720-L735`；`rfc9700.md §2.1.1, L315-L319` |
+| AUTH-N-13 | 負 | SPA 或行動 App 使用 `client_credentials` | 拒絕、不發權杖 | `【RFC 明文 MUST】` `rfc6749.md §4.4, L2287-L2288`；視是否已認證，錯誤碼由 RFC 6749 §5.2 判定，不固定為單一碼 |
+| AUTH-N-14 | 負 | Confidential client 僅提供有效 DPoP proof，未做規定的 client authentication | 仍回缺失認證錯誤，不得以 DPoP 替代 | `【RFC 明文 MUST／非認證機制】` `rfc9449.md §1, L144-L148`、`§3, L327-L332`；`rfc6749.md §3.2.1, L1228-L1231` |
+| AUTH-N-15 | 負 | 權杖請求 DPoP proof 無效 | 回 `invalid_dpop_proof` | `【RFC 明文 MUST】` `rfc9449.md §5, L558-L561` |
+| AUTH-N-16 | 負 | `dpop_bound_access_tokens=true` 的 client 未帶 DPoP header | 拒絕權杖請求 | `【RFC 明文 MUST】` `rfc9449.md §5.2, L673-L682`；固定錯誤碼 `【未規定／UNSPECIFIED】` |
+| AUTH-N-17 | 負 | Public client 的 refresh token 既未 sender-constrain，也未使用 rotation | 拒絕發行／更新 | `【RFC 明文 MUST】` `rfc9700.md §2.2.2, L386-L389`、`§4.14.2, L1983-L2001`；錯誤碼 `【未規定／UNSPECIFIED】` |
+| AUTH-N-18 | 負 | 使用 DPoP 綁定的 public refresh token，卻以不同金鑰或缺少 proof 更新 | 拒絕 | `【RFC 明文 MUST】` `rfc9449.md §5, L610-L618` |
+| AUTH-N-19 | 負 | 某 confidential client 拿另一 confidential client 的 refresh token 更新 | 回 `invalid_grant` 或拒絕；不得換發 | `【RFC 明文 MUST】` `rfc6749.md §6, L2692-L2696`、`§5.2, L2544-L2549` |
+
+## 5.3 遷移測試
+
+| ID | 類型 | 情境 | 預期結果 | 標示與依據 |
+|---|---|---|---|---|
+| MIG-P-01 | 正 | 新 SPA／行動 App 完成 authorization code＋PKCE S256，全程不含 `client_secret` | 成功取得權杖 | `【RFC 明文 MUST】` `rfc9700.md §2.1.1, L289-L299, L323-L325` |
+| MIG-P-02 | 正 | 後端整合以 Basic 或核准的非對稱方案認證；可使用 refresh token | 成功；憑證輪替期間的行為符合平台預先設定的重疊政策 | `【RFC 明文 MUST／RECOMMENDED；重疊窗口為實作推論】` `rfc6749.md §2.3.1, L884-L892`；`rfc9700.md §2.5, L450-L457` |
+| MIG-P-03 | 正 | 發布與 CI 掃描 SPA／行動 App 產物、設定、source map | 找不到共用 `client_secret` | `【RFC 明文 MUST NOT】` `rfc6749.md §10.1, L3028-L3033`；CI 門檻為 `【實作推論】` |
+| MIG-N-01 | 負 | 舊 SPA 建置仍內嵌舊 `client_secret` 並呼叫權杖端點 | 舊憑證已被撤銷／輪替，請求失敗 | `【實作推論；依 secret 已暴露及 RFC 6749 §10.1 MUST NOT】` `rfc6749.md L3028-L3033`；`rfc7636.md §1, L213-L216` |
+| MIG-N-02 | 負 | 舊後端或前端以 query string 傳 `client_secret` | 閘道／權杖端點拒絕 | `【RFC 明文 MUST NOT】` `rfc6749.md §2.3.1, L922-L924` |
+| MIG-N-03 | 負 | 舊 public client 在切換後仍走無 PKCE 的 authorization code 流程 | 拒絕；授權端點回 `invalid_request` | `【RFC 明文 MUST】` `rfc9700.md §2.1.1, L289-L294`；`rfc7636.md §4.4.1, L500-L507` |
+| MIG-N-04 | 負 | 未列入 allowlist 的 confidential client 仍以 request-body secret 呼叫 | 拒絕；要求改用 Basic／核准方法 | `【RFC 明文 NOT RECOMMENDED；拒收及 allowlist 為實作推論】` `rfc6749.md §2.3.1, L919-L922` |
+| MIG-N-05 | 負 | Public SPA／行動 App 在遷移後嘗試 `client_credentials` | 拒絕、不發權杖 | `【RFC 明文 MUST】` `rfc6749.md §4.4, L2287-L2288` |
+| MIG-N-06 | 負 | 檢查應用／閘道日誌中是否出現任何 `client_secret` 或含其 query 的 URL | 不得出現明文；命中即阻斷發布並輪替憑證 | `【實作推論】`；query 禁令依據 `rfc6749.md §2.3.1, L922-L924` |
+
+---
+
+# 六、明確不得寫成 RFC 強制值的事項
+
+| 項目 | 判定 |
+|---|---|
+| 遷移階段順序、每階段工期、兼容期長度 | `【未規定／UNSPECIFIED】`；本文流程屬 `【實作推論】` |
+| Client secret／金鑰憑證的有效期限、輪替週期、重疊窗口 | `【未規定／UNSPECIFIED】` |
+| Refresh token／access token 的有效秒數 | `【未規定／UNSPECIFIED】`；refresh token 僅有風險評估、綁定及閒置到期 SHOULD：`rfc9700.md §4.14.2, L1967-L1973, L2017-L2022` |
+| Client secret 的字元長度、編碼格式 | `【未規定／UNSPECIFIED】`；RFC 只規範防猜測機率：`rfc6749.md §10.10, L3281-L3283` |
+| 儲存技術、是否雜湊、是否使用 vault/HSM、加密演算法 | `【未規定／UNSPECIFIED】`；RFC 9700 僅說明非對稱方法可避免伺服器儲存敏感對稱金鑰：`rfc9700.md §2.5, L454-L457` |
+| 查詢字串 secret、PKCE downgrade、缺少 DPoP header 等違規的固定錯誤碼 | `【未規定／UNSPECIFIED】`，除原文明列的 `invalid_request`、`invalid_client`、`invalid_grant`、`invalid_dpop_proof` 外不得捏造 |
+| 認證檢查、PKCE 檢查、DPoP 檢查、授權碼檢查的先後順序 | `【未規定／UNSPECIFIED】`；測試只應驗最終拒絕／成功與不發權杖等不變量 |
+| 速率限制門檻、鎖定次數、鎖定時間、請求逾時 | `【未規定／UNSPECIFIED】`；RFC 6749 只要求保護密碼端點防暴力猜測：`§2.3.1, L940-L942` |
+| Dynamic Client Registration API、註冊回應碼、自服務註冊流程 | `【未規定／UNSPECIFIED（本 corpus）】`；RFC 6749 明言註冊方式超出規格：`§2, L721-L725`，RFC 9700 僅引用 RFC 7591 |
+| mTLS／`private_key_jwt` 的具體憑證、演算法與 JWT 格式 | `【未規定／UNSPECIFIED（本 corpus）】`；RFC 9700 只作 RECOMMENDED，詳細規格在其他未隨附 RFC |

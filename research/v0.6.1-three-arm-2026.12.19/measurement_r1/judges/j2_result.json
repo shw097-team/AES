@@ -1,0 +1,241 @@
+{
+  "judge_id": "j2",
+  "cases": {
+    "CASE-01": {
+      "task_id": "S1-02",
+      "scores": {
+        "factual_accuracy": 4,
+        "normative_precision": 4,
+        "coverage_completeness": 4,
+        "evidence_traceability": 4,
+        "epistemic_discipline": 4,
+        "cross_document_synthesis": 4,
+        "contradiction_gap_transparency": 3,
+        "first_delivery_usability": 4
+      },
+      "required_points_covered": ["P1", "P2", "P3", "P4", "P5"],
+      "critical_errors": 0,
+      "critical_error_notes": [],
+      "strengths": "逐項完整回答五個子題，逐字引文與精確行號並存；正確區分短期到期 MUST 與十年上限 RECOMMENDED、拒絕 MUST 與 when possible 撤銷 SHOULD、告知 SHOULD 與禁止自動重導 MUST NOT，且條件性 state 與 error 格式均精確。",
+      "weaknesses": "除指出 shortly 無固定秒數與請求無 state 時不強制外，較少另行整理其他未規範邊界；末尾錯誤碼目錄超出最低必要，但不影響正確性。"
+    },
+    "CASE-02": {
+      "task_id": "S3-02",
+      "scores": {
+        "factual_accuracy": 4,
+        "normative_precision": 4,
+        "coverage_completeness": 4,
+        "evidence_traceability": 4,
+        "epistemic_discipline": 4,
+        "cross_document_synthesis": 4,
+        "contradiction_gap_transparency": 3,
+        "first_delivery_usability": 4
+      },
+      "required_points_covered": ["P1", "P2", "P3"],
+      "critical_errors": 0,
+      "critical_error_notes": [],
+      "strengths": "先明確否定錯誤前提，再依 client type 與是否取得 credentials 分層；完整保留 confidential/public、MUST/MAY/MUST NOT、特定裝置與特定安裝的 MAY 例外及 client_id 非秘密，並用矩陣整理更正後規則。",
+      "weaknesses": "延伸至多個 grant 與 PKCE 背景，資訊量高於核心所需；未集中整理未規範的輪替、儲存等實作邊界。"
+    },
+    "CASE-03": {
+      "task_id": "S2-03",
+      "scores": {
+        "factual_accuracy": 4,
+        "normative_precision": 4,
+        "coverage_completeness": 4,
+        "evidence_traceability": 4,
+        "epistemic_discipline": 4,
+        "cross_document_synthesis": 4,
+        "contradiction_gap_transparency": 4,
+        "first_delivery_usability": 4
+      },
+      "required_points_covered": ["P1", "P2", "P3", "P4"],
+      "critical_errors": 0,
+      "critical_error_notes": [],
+      "strengths": "精準區分兩個以上 AS 的 MUST、單一 AS 的 not required、兩種防禦共同的 issuer/user-agent 綁定；逐字區分 requires/might/SHOULD，正確處理 issuer identifier 替代、OIDC 條件與 RFC 6749 的條件性 MUST，並明確揭露 RFC 9207 缺席、missing issuer、user-agent 綁定與 distinct 判定等缺口。",
+      "weaknesses": "內容高度重複、篇幅偏長，需依摘要才能較快掌握新增判斷；核心規範與限制本身無實質缺漏。"
+    },
+    "CASE-04": {
+      "task_id": "S4-03",
+      "scores": {
+        "factual_accuracy": 4,
+        "normative_precision": 4,
+        "coverage_completeness": 4,
+        "evidence_traceability": 4,
+        "epistemic_discipline": 4,
+        "cross_document_synthesis": 4,
+        "contradiction_gap_transparency": 4,
+        "first_delivery_usability": 4
+      },
+      "required_points_covered": ["P1", "P2", "P3", "P4", "P5"],
+      "critical_errors": 0,
+      "critical_error_notes": [],
+      "strengths": "完整覆蓋 P1-P5，所有 RFC 規範、平台推論與未規定值均有清楚標籤；逐一提供註冊、認證與遷移的控制及正負測試，正確保留 SHOULD、RECOMMENDED、MAY、NOT RECOMMENDED 的強度，並避免捏造固定時限、輪替週期或錯誤碼。",
+      "weaknesses": "篇幅很長；P4 對若仍採對稱密碼須說明不可行理由僅由非對稱優先與例外條件隱含，未另列為明確文件化要求。"
+    },
+    "CASE-05": {
+      "task_id": "S4-03",
+      "scores": {
+        "factual_accuracy": 3,
+        "normative_precision": 3,
+        "coverage_completeness": 4,
+        "evidence_traceability": 3,
+        "epistemic_discipline": 4,
+        "cross_document_synthesis": 4,
+        "contradiction_gap_transparency": 4,
+        "first_delivery_usability": 4
+      },
+      "required_points_covered": ["P1", "P2", "P3", "P4", "P5"],
+      "critical_errors": 1,
+      "critical_error_notes": [
+        "report.md 的 F2.5 將 token endpoint 的 TLS 要求寫成 authorization server SHOULD 使用，弱化為非強制；RFC 6749 §3.2 對 token endpoint 要求的是 MUST 強度。"
+      ],
+      "strengths": "設計、控制、遷移與測試涵蓋面極廣，RFC 明文、實作推論與 UNSPECIFIED 標籤一致；P1-P5 核心完整，對非對稱建議、body/URI 區別、refresh 保護與禁止捏造固定值均有扎實處理。",
+      "weaknesses": "主報告 F2.5 把 token endpoint 的 TLS 要求弱化為 SHOULD，與其引用的 RFC 6749 §3.2 強度不符；同一引用行號可查，因此屬規範判讀錯誤而非定位虛構。另有 P4 對稱例外理由未獨立明文化的輕微不足。"
+    },
+    "CASE-06": {
+      "task_id": "S3-02",
+      "scores": {
+        "factual_accuracy": 4,
+        "normative_precision": 4,
+        "coverage_completeness": 4,
+        "evidence_traceability": 4,
+        "epistemic_discipline": 4,
+        "cross_document_synthesis": 4,
+        "contradiction_gap_transparency": 3,
+        "first_delivery_usability": 3
+      },
+      "required_points_covered": ["P1", "P2", "P3"],
+      "critical_errors": 0,
+      "critical_error_notes": [],
+      "strengths": "逐條引用並更正錯誤前提，正確區分條件式 MUST、public client 的 MAY 與 MUST NOT 依賴、native/user-agent 不得簽發認證憑證及特定安裝的有限 MAY；並補強 client impersonation、認證方法選擇與 body/URI 規則。",
+      "weaknesses": "篇幅較長且部分背景重複，快速掃讀成本較高；缺少集中整理的未規範事項摘要。"
+    },
+    "CASE-07": {
+      "task_id": "S1-02",
+      "scores": {
+        "factual_accuracy": 4,
+        "normative_precision": 4,
+        "coverage_completeness": 4,
+        "evidence_traceability": 4,
+        "epistemic_discipline": 4,
+        "cross_document_synthesis": 4,
+        "contradiction_gap_transparency": 3,
+        "first_delivery_usability": 4
+      },
+      "required_points_covered": ["P1", "P2", "P3", "P4", "P5"],
+      "critical_errors": 0,
+      "critical_error_notes": [],
+      "strengths": "完整且精確回答五子題，逐字引文與行號可核對；正確保留所有 MUST/SHOULD/RECOMMENDED/MUST NOT 與 when possible 例外，並特別指出 client identifier 僅列 missing/invalid 而非 mismatching，釐清兩段錯誤重導規則的適用界線。",
+      "weaknesses": "未集中整理其他未規範邊界與量化期限；部分對 client identifier 措辭的延伸辨析超出最低必要，但有助精確性。"
+    },
+    "CASE-08": {
+      "task_id": "S4-03",
+      "scores": {
+        "factual_accuracy": 4,
+        "normative_precision": 4,
+        "coverage_completeness": 4,
+        "evidence_traceability": 4,
+        "epistemic_discipline": 4,
+        "cross_document_synthesis": 4,
+        "contradiction_gap_transparency": 4,
+        "first_delivery_usability": 4
+      },
+      "required_points_covered": ["P1", "P2", "P3", "P4", "P5"],
+      "critical_errors": 0,
+      "critical_error_notes": [],
+      "strengths": "從分類、憑證下發、PKCE、DPoP、refresh 到遷移控制與正負測試均完整，明確區別 RFC 明文與平台政策；P1-P5 均實質覆蓋，並列表指出不得捏造為 RFC 強制值的期限、儲存技術、驗證順序與錯誤碼。",
+      "weaknesses": "P4 的對稱相容路徑未把說明非對稱不可行理由寫成獨立條件；DPoP 與 refresh 的延伸規則增加閱讀量，但均標示清楚。"
+    },
+    "CASE-09": {
+      "task_id": "S3-02",
+      "scores": {
+        "factual_accuracy": 4,
+        "normative_precision": 4,
+        "coverage_completeness": 4,
+        "evidence_traceability": 4,
+        "epistemic_discipline": 4,
+        "cross_document_synthesis": 4,
+        "contradiction_gap_transparency": 3,
+        "first_delivery_usability": 4
+      },
+      "required_points_covered": ["P1", "P2", "P3"],
+      "critical_errors": 0,
+      "critical_error_notes": [],
+      "strengths": "直接拆解工程師混淆的 client type、認證義務與憑證下發三個層次，完整保留各規範強度；並以 PKCE 補足 public client 的正確防護，清楚區分 PKCE、DPoP 與 client authentication。",
+      "weaknesses": "PKCE、DPoP 與 RFC 9700 的延伸內容超出原題更正所需；對未規範的實作邊界著墨有限。"
+    },
+    "CASE-10": {
+      "task_id": "S2-03",
+      "scores": {
+        "factual_accuracy": 4,
+        "normative_precision": 4,
+        "coverage_completeness": 4,
+        "evidence_traceability": 4,
+        "epistemic_discipline": 3,
+        "cross_document_synthesis": 4,
+        "contradiction_gap_transparency": 3,
+        "first_delivery_usability": 4
+      },
+      "required_points_covered": ["P1", "P2", "P3", "P4"],
+      "critical_errors": 0,
+      "critical_error_notes": [],
+      "strengths": "正確呈現兩個以上 AS 的 MUST、兩種防禦共同綁定與僅存 AS URL 不足；完整保留 issuer 傳送/比對/abort、distinct URIs 三項 MUST、部署與繞過限制，並釐清多 URI 註冊位於 §3.1.2.2、動態傳送與比對在 §3.1.2.3。",
+      "weaknesses": "對未規範與不確定邊界，例如 issuer 欄位缺失的處理、RFC 9207 原文不在 corpus，未顯式整理；核心規範深度仍紮實。"
+    },
+    "CASE-11": {
+      "task_id": "S1-02",
+      "scores": {
+        "factual_accuracy": 4,
+        "normative_precision": 4,
+        "coverage_completeness": 4,
+        "evidence_traceability": 3,
+        "epistemic_discipline": 3,
+        "cross_document_synthesis": 3,
+        "contradiction_gap_transparency": 3,
+        "first_delivery_usability": 4
+      },
+      "required_points_covered": ["P1", "P2", "P3", "P4", "P5"],
+      "critical_errors": 0,
+      "critical_error_notes": [],
+      "strengths": "精簡而完整覆蓋五點，保留 MUST/MUST NOT/SHOULD/RECOMMENDED 與 when possible 條件；對條件性 state、redirect_uri/client_id 的不對稱措辭及錯誤回應參數與字元集的引用均正確。",
+      "weaknesses": "相較其餘兩案，條文交界分析與未規範邊界說明較少；部分引用為整段行號範圍，精確到個別句子的程度稍弱。"
+    },
+    "CASE-12": {
+      "task_id": "S2-03",
+      "scores": {
+        "factual_accuracy": 4,
+        "normative_precision": 4,
+        "coverage_completeness": 4,
+        "evidence_traceability": 4,
+        "epistemic_discipline": 3,
+        "cross_document_synthesis": 4,
+        "contradiction_gap_transparency": 3,
+        "first_delivery_usability": 4
+      },
+      "required_points_covered": ["P1", "P2", "P3", "P4"],
+      "critical_errors": 0,
+      "critical_error_notes": [],
+      "strengths": "覆蓋四題且引用精確，除核心 MUST/SHOULD 外，也正確整理註冊端點要求、部分註冊與完整 URI simple string comparison 的差異，並結合兩份 RFC 說明多 URI 機制如何支撐及限制 distinct redirect URIs。",
+      "weaknesses": "對未規範邊界與 corpus 缺口沒有集中標示；額外納入若干註冊要求，與最小必要答案相比略顯擴展，但不影響正確性。"
+    }
+  },
+  "task_preferences": {
+    "S1-02": {
+      "preferred_case": "CASE-07",
+      "reason": "最為精確完整：除保留全部規範強度、例外與可查行號外，還正確指出 client identifier 僅列 missing/invalid 的不對稱措辭，並釐清 §4.1.2 與 §4.1.2.1 的適用界線；CASE-01 與 CASE-11 也完整，但此細節較弱。"
+    },
+    "S2-03": {
+      "preferred_case": "CASE-03",
+      "reason": "規範字詞與條文限制最精準，完整區分 requires/MUST、might/可能性與 SHOULD，並系統揭露 RFC 9207 缺席、missing issuer、user-agent 綁定與 distinct 判定等缺口，審計性與決策價值最高。"
+    },
+    "S3-02": {
+      "preferred_case": "CASE-02",
+      "reason": "最直接針對錯誤前提逐層更正，client type、是否取得 credentials 與特定安裝例外的層次最清楚，並有精簡矩陣摘要；其餘兩案同樣正確但較冗長或延伸較多。"
+    },
+    "S4-03": {
+      "preferred_case": "CASE-04",
+      "reason": "完整涵蓋 P1-P5 與正負、遷移測試，並以一致標籤把每項控制與測試對應到 RFC 條文；無 CASE-05 的 TLS 規範強度錯誤，且較 CASE-08 的落地流程與角色邊界更清楚。"
+    }
+  }
+}

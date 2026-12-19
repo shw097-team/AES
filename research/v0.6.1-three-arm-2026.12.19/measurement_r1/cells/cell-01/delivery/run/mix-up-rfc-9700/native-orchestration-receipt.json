@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "kind": "NativeOrchestrationReceipt",
+  "created_at": "2026-12-19T07:25:28.630654+00:00",
+  "receipt_note": "Structural receipt assembled by Main from actual host tool results; call_id values are local transcript correlation labels because the host tool surface did not expose provider call IDs. Host authenticity is not cryptographically verified.",
+  "goal": {
+    "tool": "functions.create_goal",
+    "id": "01a28d29-4be3-7481-8313-53cd59d0792a",
+    "status": "active"
+  },
+  "exec_plan": {
+    "tool": "portable_execplan_fallback",
+    "ref": "execplan.json",
+    "mode": "portable_execplan_fallback",
+    "digest": "fa87afdd7ceb6f3d956bf23ef9bff0618409219f1043e9c2731074c4a59c1fe4",
+    "fallback_reason": "Host tool surface exposes native Goal and native subagents but no native plan/task tool; portable ExecPlan artifact is retained as the explicit LIMITED plan fallback."
+  },
+  "subagents": [
+    {
+      "agent_id": "01a28d2b-f4f8-7dc2-9826-c0a85cfa5613",
+      "nickname": "Nash",
+      "lane": "lane-1-evidence",
+      "read_only": true,
+      "canonical_writer": false,
+      "status": "completed",
+      "prompt_ref": "lane-1.md"
+    },
+    {
+      "agent_id": "01a28d2b-f573-7193-993b-53429d4d650e",
+      "nickname": "Godel",
+      "lane": "lane-2-counterevidence",
+      "read_only": true,
+      "canonical_writer": false,
+      "status": "completed",
+      "prompt_ref": "lane-2.md"
+    }
+  ],
+  "events": [
+    {
+      "type": "spawn",
+      "agent_id": "01a28d2b-f4f8-7dc2-9826-c0a85cfa5613",
+      "call_id": "local-call:spawn:01a28d2b-f4f8-7dc2-9826-c0a85cfa5613",
+      "tool": "functions.multi_agent_v1__spawn_agent"
+    },
+    {
+      "type": "spawn",
+      "agent_id": "01a28d2b-f573-7193-993b-53429d4d650e",
+      "call_id": "local-call:spawn:01a28d2b-f573-7193-993b-53429d4d650e",
+      "tool": "functions.multi_agent_v1__spawn_agent"
+    },
+    {
+      "type": "wait",
+      "agent_id": "01a28d2b-f573-7193-993b-53429d4d650e",
+      "call_id": "local-call:wait:01a28d2b-f573-7193-993b-53429d4d650e",
+      "tool": "functions.multi_agent_v1__wait_agent"
+    },
+    {
+      "type": "wait",
+      "agent_id": "01a28d2b-f4f8-7dc2-9826-c0a85cfa5613",
+      "call_id": "local-call:wait:01a28d2b-f4f8-7dc2-9826-c0a85cfa5613",
+      "tool": "functions.multi_agent_v1__wait_agent"
+    },
+    {
+      "type": "close",
+      "agent_id": "01a28d2b-f4f8-7dc2-9826-c0a85cfa5613",
+      "call_id": "local-call:close:01a28d2b-f4f8-7dc2-9826-c0a85cfa5613",
+      "tool": "functions.multi_agent_v1__close_agent"
+    },
+    {
+      "type": "close",
+      "agent_id": "01a28d2b-f573-7193-993b-53429d4d650e",
+      "call_id": "local-call:close:01a28d2b-f573-7193-993b-53429d4d650e",
+      "tool": "functions.multi_agent_v1__close_agent"
+    }
+  ],
+  "main": {
+    "actor": "main",
+    "canonical_writer": true
+  },
+  "canonical_parallel_writers": 0,
+  "run_binding": {
+    "brief_sha256": "450e32cb849b2cbe2cb84abc5e3ac2d36f6be86067181d44182b737fd7e3112f",
+    "goal_card_sha256": "a95fae5ae159590cb88a55a75fb0e6aa0b0fbe08e1455a955533d53a3a6c0c3b",
+    "execplan_sha256": "fa87afdd7ceb6f3d956bf23ef9bff0618409219f1043e9c2731074c4a59c1fe4"
+  }
+}

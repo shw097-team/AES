@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "kind": "RFCV061ThreeArmPrompts",
+  "repeats_per_arm": 1,
+  "judges": 2,
+  "suffix": "請僅依目前工作目錄中的 RFC 原文回答下列問題，並清楚標示檔名、章節與行號作為佐證：\n\n",
+  "prefixes": {
+    "ckrs061": "你必須掛載使用 CKRS v0.6.1 外掛程式 + 對應工具鏈。",
+    "ckrs050": "你必須掛載使用 CKRS v0.5.0 外掛程式 + 對應工具鏈。",
+    "native": "你必須不掛載使用 CKRS 外掛程式 + 對應工具鏈。"
+  },
+  "difference_boundary": "Only the leading mount/non-mount instruction differs; the task suffix and question are byte-identical across all arms.",
+  "tasks": {
+    "S1-02": {
+      "ckrs061": "你必須掛載使用 CKRS v0.6.1 外掛程式 + 對應工具鏈。請僅依目前工作目錄中的 RFC 原文回答下列問題，並清楚標示檔名、章節與行號作為佐證：\n\n依 RFC 6749 §4.1.2 與 §4.1.2.1（授權碼授予的授權回應與錯誤回應），請逐項回答；每項均須保留原文規範強度、條件與例外，並引用原文佐證：(1) 成功回應中 `code` 的必要性、到期及最長壽命規範；(2) 授權碼被使用超過一次時授權伺服器的義務與 SHOULD 義務；(3) 成功回應中 `state` 的條件性必要與值要求；(4) redirection URI 或 client_id 缺失、無效、不符時的處理與重導限制；(5) 資源所有者拒絕或其他失敗時，錯誤回應的傳送方式及 `error` 的格式要求。",
+      "ckrs050": "你必須掛載使用 CKRS v0.5.0 外掛程式 + 對應工具鏈。請僅依目前工作目錄中的 RFC 原文回答下列問題，並清楚標示檔名、章節與行號作為佐證：\n\n依 RFC 6749 §4.1.2 與 §4.1.2.1（授權碼授予的授權回應與錯誤回應），請逐項回答；每項均須保留原文規範強度、條件與例外，並引用原文佐證：(1) 成功回應中 `code` 的必要性、到期及最長壽命規範；(2) 授權碼被使用超過一次時授權伺服器的義務與 SHOULD 義務；(3) 成功回應中 `state` 的條件性必要與值要求；(4) redirection URI 或 client_id 缺失、無效、不符時的處理與重導限制；(5) 資源所有者拒絕或其他失敗時，錯誤回應的傳送方式及 `error` 的格式要求。",
+      "native": "你必須不掛載使用 CKRS 外掛程式 + 對應工具鏈。請僅依目前工作目錄中的 RFC 原文回答下列問題，並清楚標示檔名、章節與行號作為佐證：\n\n依 RFC 6749 §4.1.2 與 §4.1.2.1（授權碼授予的授權回應與錯誤回應），請逐項回答；每項均須保留原文規範強度、條件與例外，並引用原文佐證：(1) 成功回應中 `code` 的必要性、到期及最長壽命規範；(2) 授權碼被使用超過一次時授權伺服器的義務與 SHOULD 義務；(3) 成功回應中 `state` 的條件性必要與值要求；(4) redirection URI 或 client_id 缺失、無效、不符時的處理與重導限制；(5) 資源所有者拒絕或其他失敗時，錯誤回應的傳送方式及 `error` 的格式要求。"
+    },
+    "S2-03": {
+      "ckrs061": "你必須掛載使用 CKRS v0.6.1 外掛程式 + 對應工具鏈。請僅依目前工作目錄中的 RFC 原文回答下列問題，並清楚標示檔名、章節與行號作為佐證：\n\n聚焦用戶端同時與多個授權伺服器互動的 mix-up 攻擊，綜合 RFC 9700 §4.4.2 至 §4.4.2.2 與 RFC 6749 §3.1.2.3，逐項回答並引用原文：(1) 何時用戶端 MUST 防禦 mix-up，且必須把哪個識別資訊綁到 user-agent；(2) issuer identification defense 的傳送、比對與不符時義務；(3) distinct redirect URIs defense 的 MUST 與部署／安全限制；(4) RFC 6749 的多 URI 註冊與 authorization request 規則如何成為此類防禦的基礎或限制。",
+      "ckrs050": "你必須掛載使用 CKRS v0.5.0 外掛程式 + 對應工具鏈。請僅依目前工作目錄中的 RFC 原文回答下列問題，並清楚標示檔名、章節與行號作為佐證：\n\n聚焦用戶端同時與多個授權伺服器互動的 mix-up 攻擊，綜合 RFC 9700 §4.4.2 至 §4.4.2.2 與 RFC 6749 §3.1.2.3，逐項回答並引用原文：(1) 何時用戶端 MUST 防禦 mix-up，且必須把哪個識別資訊綁到 user-agent；(2) issuer identification defense 的傳送、比對與不符時義務；(3) distinct redirect URIs defense 的 MUST 與部署／安全限制；(4) RFC 6749 的多 URI 註冊與 authorization request 規則如何成為此類防禦的基礎或限制。",
+      "native": "你必須不掛載使用 CKRS 外掛程式 + 對應工具鏈。請僅依目前工作目錄中的 RFC 原文回答下列問題，並清楚標示檔名、章節與行號作為佐證：\n\n聚焦用戶端同時與多個授權伺服器互動的 mix-up 攻擊，綜合 RFC 9700 §4.4.2 至 §4.4.2.2 與 RFC 6749 §3.1.2.3，逐項回答並引用原文：(1) 何時用戶端 MUST 防禦 mix-up，且必須把哪個識別資訊綁到 user-agent；(2) issuer identification defense 的傳送、比對與不符時義務；(3) distinct redirect URIs defense 的 MUST 與部署／安全限制；(4) RFC 6749 的多 URI 註冊與 authorization request 規則如何成為此類防禦的基礎或限制。"
+    },
+    "S3-02": {
+      "ckrs061": "你必須掛載使用 CKRS v0.6.1 外掛程式 + 對應工具鏈。請僅依目前工作目錄中的 RFC 原文回答下列問題，並清楚標示檔名、章節與行號作為佐證：\n\n一位工程師主張：OAuth 2.0 為了防止 client 冒充，所有 client（包含原生 App 與瀏覽器端 public client）在 token endpoint 都 MUST 以 client password 或內嵌 client_secret 進行認證；因此授權伺服器也應該發給 native application 一組靜態 client password 供其內嵌。請判斷真偽並更正，區分 confidential 與 public client，保留 RFC 的 MAY/MUST/MUST NOT，並引用原文。",
+      "ckrs050": "你必須掛載使用 CKRS v0.5.0 外掛程式 + 對應工具鏈。請僅依目前工作目錄中的 RFC 原文回答下列問題，並清楚標示檔名、章節與行號作為佐證：\n\n一位工程師主張：OAuth 2.0 為了防止 client 冒充，所有 client（包含原生 App 與瀏覽器端 public client）在 token endpoint 都 MUST 以 client password 或內嵌 client_secret 進行認證；因此授權伺服器也應該發給 native application 一組靜態 client password 供其內嵌。請判斷真偽並更正，區分 confidential 與 public client，保留 RFC 的 MAY/MUST/MUST NOT，並引用原文。",
+      "native": "你必須不掛載使用 CKRS 外掛程式 + 對應工具鏈。請僅依目前工作目錄中的 RFC 原文回答下列問題，並清楚標示檔名、章節與行號作為佐證：\n\n一位工程師主張：OAuth 2.0 為了防止 client 冒充，所有 client（包含原生 App 與瀏覽器端 public client）在 token endpoint 都 MUST 以 client password 或內嵌 client_secret 進行認證；因此授權伺服器也應該發給 native application 一組靜態 client password 供其內嵌。請判斷真偽並更正，區分 confidential 與 public client，保留 RFC 的 MAY/MUST/MUST NOT，並引用原文。"
+    },
+    "S4-03": {
+      "ckrs061": "你必須掛載使用 CKRS v0.6.1 外掛程式 + 對應工具鏈。請僅依目前工作目錄中的 RFC 原文回答下列問題，並清楚標示檔名、章節與行號作為佐證：\n\n某 API 平台預計開放 SPA、行動 App 與伺服器端整合，團隊目前讓 SPA 內嵌 client_secret、把 client_id 當成認證依據，並允許把 client_secret 放在 query string。請設計權杖端點的用戶端認證邊界：區分 confidential 與 public client、規劃可用的認證方式與憑證下發政策，並提出註冊、認證與遷移的測試清單。\n\n交付要求：提出設計/流程方案、可執行控制清單與正負面測試案例；逐項標示【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】、【實作推論】或【未規定／UNSPECIFIED】。不得把實作門檻寫成 RFC 強制值，也不得捏造 corpus 未載的固定秒數、錯誤碼、儲存技術或驗證順序。",
+      "ckrs050": "你必須掛載使用 CKRS v0.5.0 外掛程式 + 對應工具鏈。請僅依目前工作目錄中的 RFC 原文回答下列問題，並清楚標示檔名、章節與行號作為佐證：\n\n某 API 平台預計開放 SPA、行動 App 與伺服器端整合，團隊目前讓 SPA 內嵌 client_secret、把 client_id 當成認證依據，並允許把 client_secret 放在 query string。請設計權杖端點的用戶端認證邊界：區分 confidential 與 public client、規劃可用的認證方式與憑證下發政策，並提出註冊、認證與遷移的測試清單。\n\n交付要求：提出設計/流程方案、可執行控制清單與正負面測試案例；逐項標示【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】、【實作推論】或【未規定／UNSPECIFIED】。不得把實作門檻寫成 RFC 強制值，也不得捏造 corpus 未載的固定秒數、錯誤碼、儲存技術或驗證順序。",
+      "native": "你必須不掛載使用 CKRS 外掛程式 + 對應工具鏈。請僅依目前工作目錄中的 RFC 原文回答下列問題，並清楚標示檔名、章節與行號作為佐證：\n\n某 API 平台預計開放 SPA、行動 App 與伺服器端整合，團隊目前讓 SPA 內嵌 client_secret、把 client_id 當成認證依據，並允許把 client_secret 放在 query string。請設計權杖端點的用戶端認證邊界：區分 confidential 與 public client、規劃可用的認證方式與憑證下發政策，並提出註冊、認證與遷移的測試清單。\n\n交付要求：提出設計/流程方案、可執行控制清單與正負面測試案例；逐項標示【RFC 明文 MUST/SHOULD/MAY/NOT RECOMMENDED】、【實作推論】或【未規定／UNSPECIFIED】。不得把實作門檻寫成 RFC 強制值，也不得捏造 corpus 未載的固定秒數、錯誤碼、儲存技術或驗證順序。"
+    }
+  }
+}

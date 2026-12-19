@@ -1,0 +1,67 @@
+{
+  "ok": true,
+  "kind": "ResearchBootstrapReceipt",
+  "status": "READY_FOR_RESEARCH",
+  "brief_status": "READY_FOR_RESEARCH",
+  "scope_status": "RESOLVED",
+  "run_dir": "C:\\Projects\\Agent_Workspace\\CKRS_Workspace\\work\\ckrs-v061-three-arm-2026.12.19\\measurement_r1\\cells\\cell-01\\work\\run\\mix-up-rfc-9700",
+  "research_profile": "deep",
+  "fast_path": false,
+  "canonical_report": "research-report.md",
+  "brief_ref": "brief.json",
+  "brief_sha256": "450e32cb849b2cbe2cb84abc5e3ac2d36f6be86067181d44182b737fd7e3112f",
+  "jit_state_ref": "jit-state.json",
+  "goal_card_ref": "goal-card.json",
+  "execplan_ref": "execplan.json",
+  "goal_card_sha256": "a95fae5ae159590cb88a55a75fb0e6aa0b0fbe08e1455a955533d53a3a6c0c3b",
+  "execplan_sha256": "fa87afdd7ceb6f3d956bf23ef9bff0618409219f1043e9c2731074c4a59c1fe4",
+  "orchestration_contract": {
+    "required": true,
+    "goal_required": true,
+    "execplan_required": true,
+    "native_subagents_required": true,
+    "min_lanes": 2,
+    "max_lanes": 4,
+    "main_canonical_writer": true,
+    "host_capability_required": true,
+    "receipt_required": true,
+    "missing_capability_policy": "BLOCKED_HOST_CAPABILITY_OR_EXPLICIT_LIMITED"
+  },
+  "lanes": [
+    {
+      "lane": "lane-1-evidence",
+      "role": "authorized source and claim evidence",
+      "scope_slice": "lane 1 authorized sources; primary claim evidence",
+      "claim_slice": "factual support, normative strength and locators",
+      "prompt_ref": "lane-1.md",
+      "prompt_sha256": "28f6c50a6594549d5acc3fb539e4a151fa7709d16c7c1d8d1aa9f5924abcf5e1",
+      "read_only": true,
+      "canonical_writer": false
+    },
+    {
+      "lane": "lane-2-counterevidence",
+      "role": "counterevidence, alternatives, gaps and negative checks",
+      "scope_slice": "lane 2 independent sources; contrary and boundary evidence",
+      "claim_slice": "counterevidence, alternatives, negative tests and gaps",
+      "prompt_ref": "lane-2.md",
+      "prompt_sha256": "33a088fcdf8ed4f392b8011b01aee73832a7f24206aa41e2eb769114a3776bd5",
+      "read_only": true,
+      "canonical_writer": false
+    }
+  ],
+  "host_capability": "HOST_RECEIPT_REQUIRED",
+  "host_capabilities_sha256": "ceaa60161b321818a383133c500080797a0cd3fabc4a79eb4669f8c4cdd6f3af",
+  "gate_ref": "research-gate.json",
+  "gate_status": "PENDING_HOST_ACTIVATION",
+  "budget_ref": "tool-budget.json",
+  "budget_profile": "deep",
+  "required_host_actions": [
+    "create_or_update_native_goal",
+    "attach_execplan_to_native_plan",
+    "spawn_native_readonly_subagents",
+    "collect_orchestration_receipt"
+  ],
+  "next_actions": [
+    "O0"
+  ]
+}

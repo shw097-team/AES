@@ -1,0 +1,62 @@
+以下僅依據目前工作目錄中的 `rfc6749.md`；所有行號均為該檔案由 1 起算的實際行號。
+
+## (1) 成功回應中 `code` 的必要性、到期及最長壽命
+
+- **條件與傳送方式**：若資源所有者核准存取請求，授權伺服器簽發授權碼，並以 `application/x-www-form-urlencoded` 格式（依 Appendix B）把參數加入重新導向 URI 的 query component 後交給 client（`rfc6749.md` §4.1.2, ll. 1468–1472）。
+- **必要性**：`code` 為 **`REQUIRED`**，是由授權伺服器產生的授權碼（ll. 1474–1476）。
+- **到期義務**：原文使用 **`MUST`**：「`The authorization code MUST expire shortly after it is issued to mitigate the risk of leaks.`」即授權伺服器必須使授權碼在簽發後不久到期，以降低洩漏風險（ll. 1476–1477）。
+- **最長壽命**：原文為 **`RECOMMENDED`**，不是 `MUST`：「`A maximum authorization code lifetime of 10 minutes is RECOMMENDED.`」因此 10 分鐘只是建議的最長壽命，並非本段規定的強制硬上限；但前述「`MUST expire shortly`」仍是硬性要求（ll. 1477–1479）。
+- **其他同段限制**：
+  - client **`MUST NOT`** 使用授權碼超過一次（l. 1479、l. 1489）。
+  - 授權碼在原文直述下係綁定於 client identifier 與 redirection URI（ll. 1492–1493）。
+  - 規格未定義授權碼字串大小；client `should` 避免假設其大小，授權伺服器 **`SHOULD`** 記載所簽發值的大小（ll. 1507–1511）。
+
+## (2) 授權碼被使用超過一次時
+
+- client 端義務：**`The client MUST NOT use the authorization code more than once.`**（`rfc6749.md` §4.1.2, l. 1479、l. 1489）。
+- 若授權碼確實被使用超過一次，對授權伺服器有兩項不同強度的義務（ll. 1489–1492）：
+  1. **`MUST deny the request`**：授權伺服器必須拒絕該請求。
+  2. **`SHOULD revoke (when possible) all tokens previously issued based on that authorization code`**：授權伺服器宜撤銷所有先前基於該授權碼簽發的 token；此義務是 `SHOULD`，並保留原文條件 **`when possible`**（在可能時）。
+
+## (3) 成功回應中 `state` 的條件性必要與值要求
+
+- `state` **不是無條件必要**：原文為 **`REQUIRED if the "state" parameter was present in the client authorization request.`** 即只有當 client 的授權請求曾包含 `state` 時，成功回應才必須帶 `state`（`rfc6749.md` §4.1.2, ll. 1495–1497）。
+- 值的要求：**`The exact value received from the client.`** 必須是從 client 收到的完全相同值，不得更動（ll. 1497–1498）。
+
+## (4) redirection URI 或 client_id 缺失、無效、不符時
+
+原文條件為（`rfc6749.md` §4.1.2.1, ll. 1515–1519）：
+
+> `If the request fails due to a missing, invalid, or mismatching redirection URI, or if the client identifier is missing or invalid, the authorization server SHOULD inform the resource owner of the error and MUST NOT automatically redirect the user-agent to the invalid redirection URI.`
+
+據此：
+
+- **適用失敗情形**：
+  - redirection URI **缺失、無效或不符**（`missing, invalid, or mismatching`）；
+  - 或 client identifier **缺失或無效**（`missing or invalid`）。原文此處未並列「不符」的 client identifier。
+- **對資源所有者的處理**：授權伺服器 **`SHOULD`** 告知資源所有者該錯誤；這是 `SHOULD`，不是 `MUST`（ll. 1517–1518）。
+- **重導限制**：授權伺服器 **`MUST NOT`** 自動把 user-agent 重新導向至該無效的 redirection URI（`MUST NOT automatically redirect the user-agent to the invalid redirection URI`，ll. 1518–1519）。
+- **不可擴大解釋**：原文禁止的是「自動重新導向至無效的 redirection URI」，並非以 `MUST NOT` 全面禁止任何形式的重導；且「告知資源所有者」原文只規定為 `SHOULD`。
+- 另須注意下一段錯誤回應的排除語是 **`other than a missing or invalid redirection URI`**（ll. 1521–1522），與本段所列的 `mismatching redirection URI` 措辭並不完全相同，答覆時不應混同。
+
+## (5) 資源所有者拒絕或其他失敗時的錯誤回應
+
+### 觸發條件與傳送方式
+
+- 條件：資源所有者拒絕存取請求，**或**請求因「缺失或無效的 redirection URI」以外之原因失敗（`If the resource owner denies the access request or if the request fails for reasons other than a missing or invalid redirection URI`，`rfc6749.md` §4.1.2.1, ll. 1521–1522）。
+- 傳送方式：原文以直述句規定授權伺服器告知 client，方式是依 Appendix B 的 `application/x-www-form-urlencoded` 格式，把錯誤參數加入 redirection URI 的 **query component**（`informs the client by adding the following parameters to the query component of the redirection URI`，ll. 1523–1525）。此段沒有對「告知」另冠 `MUST` 或 `SHOULD` 強度詞。
+- 原文示例為 `HTTP/1.1 302 Found`，`Location` 帶有 `?error=access_denied&state=xyz`，但該段以 `For example` 引入（ll. 1608–1612）。
+
+### `error` 的必要性、代碼範圍與字元格式
+
+- **必要性**：`error` 為 **`REQUIRED`**（`rfc6749.md` §4.1.2.1, l. 1527）。
+- **值形式**：必須是 **`A single ASCII [USASCII] error code`**，即單一 ASCII 錯誤代碼，且須取自下列七個值之一（ll. 1527–1573）：
+  - `invalid_request`（ll. 1531–1534）
+  - `unauthorized_client`（ll. 1546–1548）
+  - `access_denied`（ll. 1550–1552）
+  - `unsupported_response_type`（ll. 1554–1556）
+  - `invalid_scope`（ll. 1558–1559）
+  - `server_error`（ll. 1561–1566）
+  - `temporarily_unavailable`（ll. 1568–1573）
+- **字元限制**：**`Values for the "error" parameter MUST NOT include characters outside the set %x20-21 / %x23-5B / %x5D-7E.`**（l. 1575–1576）。
+- 同一錯誤回應中，若 client 授權請求曾包含 `state`，`state` 同樣為 **`REQUIRED`**，且值必須是從 client 收到的完全相同值（ll. 1603–1606）。原文另列 `error_description` 與 `error_uri` 為 `OPTIONAL`（ll. 1578–1591）。

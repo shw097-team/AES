@@ -1,0 +1,71 @@
+## CKRS v0.5.0 掛載與檢索紀錄
+
+- 已實際執行 `ckrs.py version`：確認外掛為 **CKRS v0.5.0**（`formal_release`）。
+- 已執行 `ckrs.py plugins`：確認 `skills/knowledge-search` 已載入（`loaded: true`），並註冊 `search` 指令。
+- 已透過 `ckrs.py search` 執行 14 筆有 ledger 的查詢；授權範圍僅限目前工作目錄的 `rfc6749.md`，檢索模式為 `exact_lexical_ripgrep`，紀錄位於 `.ckrs\ledger\q01`–`q14`。
+- 原文檔：`rfc6749.md`；SHA-256：`84E98C2727F5F42C3587E412ECB25F03DA3DBFABFB32ED100495D1CB87197D5F`。
+- 以下行號均為 `rfc6749.md` 的 1-based 行號。
+
+---
+
+## (1) 成功回應中 `code` 的必要性、到期及最長壽命
+
+- **觸發條件與傳送方式**：只有在資源所有者授予存取請求時，授權伺服器才簽發授權碼，並以 `application/x-www-form-urlencoded` 格式，將參數加入 redirection URI 的 query component（`rfc6749.md` §4.1.2，L1468–L1472）。
+- **必要性**：`code` 為 **`REQUIRED`**，且是由授權伺服器產生的授權碼（§4.1.2，L1474–L1475）。
+- **到期規範**：授權碼 **`MUST expire shortly after it is issued`**，理由是降低洩漏風險（§4.1.2，L1476–L1477）。原文未在此定義「shortly」的數值。
+- **最長壽命**：授權碼最長壽命為 **10 分鐘**，其規範強度是 **`RECOMMENDED`**，不是 `MUST`（§4.1.2，L1477–L1479）。
+
+---
+
+## (2) 授權碼被使用超過一次時
+
+- **用戶端義務**：用戶端 **`MUST NOT use the authorization code more than once`**（§4.1.2，L1479、L1489）。
+- **授權伺服器的 MUST 義務**：若授權碼被使用超過一次，授權伺服器 **`MUST deny the request`**（§4.1.2，L1489–L1490）。
+- **授權伺服器的 SHOULD 義務**：授權伺服器 **`SHOULD revoke (when possible) all tokens previously issued based on that authorization code`**（§4.1.2，L1490–L1492）。
+  - 強度是 **`SHOULD`**，不是 `MUST`。
+  - 保留條件／例外文字：**`when possible`**。
+  - 撤銷對象明定為「**all tokens previously issued based on that authorization code**」，不是任意其他 token。
+- 另原文規定授權碼係綁定於 client identifier 與 redirection URI（§4.1.2，L1492–L1493）。
+
+---
+
+## (3) 成功回應中 `state` 的條件性必要與值要求
+
+- **條件性必要**：若用戶端的授權請求中曾出現 `state` 參數，回應中的 `state` 為 **`REQUIRED`**（§4.1.2，L1495–L1496）。此處是條件式要求，不是無條件必填。
+- **值要求**：必須是 **`The exact value received from the client`**（§4.1.2，L1496–L1498），即原樣帶回用戶端送出的精確值。
+- 補充對照：在授權請求端，`state` 本身是 `RECOMMENDED`（§4.1.1，L1436–L1441）；但成功回應採上述「請求有則回應必填」的條件式規範。
+
+---
+
+## (4) redirection URI 或 client_id 缺失、無效、不符時的處理與重導限制
+
+原文第一段規定（§4.1.2.1，L1515–L1519）：
+
+- **適用條件**：
+  - redirection URI 為 **missing、invalid 或 mismatching**；或
+  - client identifier 為 **missing 或 invalid**。
+  - 原文對 client identifier 寫的是 `missing or invalid`，同一句並未寫 `mismatching client_id`。
+- **通知義務**：授權伺服器 **`SHOULD inform the resource owner of the error`**（§4.1.2.1，L1517–L1518）；強度是 `SHOULD`。
+- **重導限制**：授權伺服器 **`MUST NOT automatically redirect the user-agent to the invalid redirection URI`**（§4.1.2.1，L1518–L1519）；強度是 `MUST NOT`，原文未列例外。禁令明確針對「the invalid redirection URI」。
+
+---
+
+## (5) 資源所有者拒絕或其他失敗時的錯誤回應
+
+- **適用條件**：資源所有者拒絕存取請求，或請求因「**missing or invalid redirection URI 以外**」的理由而失敗（§4.1.2.1，L1521–L1522）。
+  - 因而，missing 或 invalid redirection URI 被明文排除於此段的重導錯誤回應機制之外。
+  - 第一段另明列 mismatching redirection URI；第二段排除文字只寫 `missing or invalid redirection URI`，此處保留原文用語，不自行擴張。
+- **傳送方式**：授權伺服器透過將下列參數加入 redirection URI 的 **query component**，並使用 **`application/x-www-form-urlencoded`**（依 Appendix B），以通知用戶端（§4.1.2.1，L1523–L1525）。同節範例為 `HTTP/1.1 302 Found`，`Location` 含 `?error=access_denied&state=xyz`（§4.1.2.1，L1608–L1612）。
+
+### `error` 參數的格式要求
+
+- **必要性**：`error` 為 **`REQUIRED`**（§4.1.2.1，L1527–L1528）。
+- **值類型**：必須是 **`A single ASCII [USASCII] error code`**，且須來自下列列舉值（§4.1.2.1，L1528–L1573）：
+  - `invalid_request`：缺必要參數、參數值無效、重複參數或其他格式錯誤（L1531–L1534）。
+  - `unauthorized_client`：用戶端未被授權以該方法請求授權碼（L1546–L1548）。
+  - `access_denied`：資源所有者或授權伺服器拒絕請求（L1550–L1552）。
+  - `unsupported_response_type`：授權伺服器不支援以該方法取得授權碼（L1554–L1556）。
+  - `invalid_scope`：請求的 scope 無效、未知或格式錯誤（L1558–L1559）。
+  - `server_error`：發生意外狀況而無法履行請求；因 500 無法透過 HTTP redirect 回傳給用戶端（L1561–L1566）。
+  - `temporarily_unavailable`：伺服器因暫時過載或維護而無法處理；因 503 無法透過 HTTP redirect 回傳給用戶端（L1568–L1573）。
+- **字元集限制**：`error` 的值 **`MUST NOT include characters outside the set %x20-21 / %x23-5B / %x5D-7E`**（§4.1.2.1，L1575–L1576）；此為 `MUST NOT`，原文未列例外。

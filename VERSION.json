@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "product": "CKRS (Composable Knowledge & Research Stack)",
-  "mission": "CKRS-V062-THIN-MICROREFACTOR",
-  "mission_status": "CANDIDATE_IN_VERIFICATION",
-  "product_status": "CANDIDATE_NOT_RELEASED",
+  "mission": "CKRS-V0.6.2-THIN-ORCHESTRATION-MICROREFACTOR-RELEASE",
+  "mission_status": "COMPLETE",
+  "product_status": "FORMAL_RELEASED_PRIMARY_CLOSED",
   "plugin_version": "0.6.2",
   "as_of": "2026-12-19",
   "qmd_hardening": {
@@ -193,7 +193,7 @@
     "head_policy": "tag ambp-2026.12.14-r2 on final metadata commit; receipt commit follows"
   },
   "license": "PENDING (see LICENSE-PENDING.md)",
-  "release": "RELEASED (v0.6.1, Owner-authorized 2026-12-19; main; tag v0.6.1; rollback LKG v0.5.0)",
+  "release": "RELEASED (v0.6.2, Owner-authorized 2026-12-19; main; tag v0.6.2; rollback LKG v0.6.1)",
   "projection": {
     "public_bundle_digest": "71e293e821c5b1a09d7d0362bbf673f7f98f1e5746ffa852472f6ccb9a7f9a6c",
     "private_bundle_digest": "0bf8feec32e1ee54ae15daade5bb6cfce5eb435b9daf82c6858bbe18a8822069",
@@ -396,8 +396,132 @@
     "evidence_path": "research/evidence-v2-2026.12.18/",
     "report": "research/evidence-v2-2026.12.18/report/EVALUATION_V2_REPORT.md"
   },
-  "historical_fields_note": "Legacy AMBP/qmd/blueprint/subject/construction_gate/public_repo and pre-v0.6.1 release blocks are preserved as historical records. Current release truth is the current_release block plus root RELEASE-STATUS.md, STATUS.md and CLOSEOUT.md.",
+  "historical_fields_note": "Legacy AMBP/qmd/blueprint/subject/construction_gate/public_repo and earlier release blocks are preserved as historical records. Current release truth is the current_release block for v0.6.2 plus root RELEASE-STATUS.md, STATUS.md, CLOSEOUT.md, HANDOFF.md.",
   "current_release": {
+    "version": "0.6.2",
+    "date": "2026-12-19",
+    "status": "FORMAL_RELEASED_PRIMARY_CLOSED",
+    "owner_authorization_verbatim": [
+      "授權：1. 把0.6.2升格為主用 2. merge 到 main；3. 建立 v0.6.2 tag；4. 發布正式 ZIP／GitHub Release／GPT 外掛更新；5. 切換正式 primary 指標。"
+    ],
+    "canonical_branch": "main",
+    "release_tag": "v0.6.2",
+    "rollback_lkg": "v0.6.1",
+    "release_class": "formal_release",
+    "foundation_level": "PRIMARY_RELEASED_NATIVE_ORCHESTRATION_GATES",
+    "plugin_tree_sha256": "f7818fc220b07c58e8357669d88d4e6e1049027e222f3517470134d52d67eafa",
+    "plugin_manifest_sha256": "43c7c5a2d4ccd6c29cd59316d00e3a4982d7f86ae2d327dfea562b68040af6fa",
+    "release_artifact": {
+      "path": "releases/ckrs-0.6.2-skills-plugin.zip",
+      "sha256": "860ab3bc59ec359fb0ed17187203efdfd24fb020a13213a80e41a17e80772b2e",
+      "bytes": 240479,
+      "files": 50,
+      "package_manifest": "releases/ckrs-0.6.2-package-manifest.json",
+      "package_manifest_sha256": "eca6a2a94634a4f6a4b87d021b4bd3a353a2d7dc612fad182e1837c3284b7e26",
+      "package_report": "releases/ckrs-0.6.2-package-report.json",
+      "package_report_sha256": "52d956f4f3084e73f561e9676f0e918eafcafb5abbc09f89367c12e571dd4e3e",
+      "release_notes": "releases/ckrs-0.6.2-release-notes.md",
+      "release_notes_sha256": "549be10203aa4dcf318386c0192af91f37ce532e7e8ce2b6706cbdb0a2a252ec",
+      "target_host": "GPT (ChatGPT) plugin update"
+    },
+    "verification": {
+      "product_tests": "141 passed",
+      "pytest_log": "releases/ckrs-0.6.2-pytest.txt",
+      "pytest_log_sha256": "876afb818e03822591e921e43bc524a6695ca54f870e4e233385e58713d1351e",
+      "pytest_receipt": "releases/ckrs-0.6.2-pytest-receipt.json",
+      "official_install_probe": "releases/ckrs-0.6.2-install-probe.json",
+      "install_tree_match": true,
+      "extracted_zip_tree_match": true,
+      "lkg_rollback": "v0.6.1",
+      "lkg_rollback_ok": true,
+      "pytest_duration_seconds": 352.91,
+      "protocol_helper_tests": "6 passed",
+      "fresh_review": "ACCEPT (R10 A/B, no remaining P0/P1)",
+      "heldout_verdict": "INVALID",
+      "heldout_evidence_ref": "research/v0.6.2-promotion-readiness-2026.12.19/heldout/"
+    },
+    "evidence_status": {
+      "v0.6.2_heldout_three_arm": "INVALID",
+      "v0.6.2_heldout_notes": "12/12 cells valid after one logged infrastructure retry; judge calibration/schema failures, ceiling saturation and activation-analyzer gate failure; no quality/cost claim",
+      "v0.6.2_preflight_unscored": "2/2 valid; runtime probe ok",
+      "v0.6.1_three_arm_pilot": "EVAL_INVALID_CEILING",
+      "v0.6_r1_native_ab": "QUALITY_NOT_PROVEN",
+      "v0.5_public_rfc_dev_pilot": "COST_FAIL",
+      "v0.3.0_evaluation_v2": "UPGRADE_EFFECTIVE_FROZEN_HISTORICAL_NOT_REUSED",
+      "v0.4.1_sunf_vnmce_ab": "PASS_TASK_LEVEL_ONLY",
+      "claim": "No global research superiority, quality win or speed/token efficiency claim for v0.6.2",
+      "release_evidence_ref": "research/v0.6.2-formal-release-2026.12.19/",
+      "readiness_evidence_ref": "research/v0.6.2-promotion-readiness-2026.12.19/"
+    },
+    "github_release": {
+      "tag": "v0.6.2",
+      "status": "PENDING_GITHUB_PUBLICATION",
+      "asset_name": "ckrs-0.6.2-skills-plugin.zip",
+      "asset_sha256": "860ab3bc59ec359fb0ed17187203efdfd24fb020a13213a80e41a17e80772b2e"
+    },
+    "license": "PENDING — All rights reserved until Owner specifies license terms (LICENSE-PENDING.md, NOTICE.md)",
+    "limitations": [
+      "v0.6.2 held-out three-arm verdict is INVALID; no quality or cost superiority claim",
+      "Descriptive cost ratios vs Native were activity 6.694x, elapsed 6.641x, main tokens 75.637x, aggregate tokens 83.234x; target band not met",
+      "v0.6.1 three-arm pilot EVAL_INVALID_CEILING and v0.6 R1 QUALITY_NOT_PROVEN remain historical evidence",
+      "Local receipts are TEST_ENV_ONLY structural evidence; host_authenticity_verified=false",
+      "No independent benchmark/oracle authority beyond the frozen local protocol"
+    ]
+  },
+  "candidate_v0_6": {
+    "version": "0.6.1",
+    "status": "PROMOTED_TO_V061_FORMAL_RELEASE",
+    "baseline_main_commit": "e511d823103156d3c055007edefeced9ee81f3e8",
+    "baseline_release_tag": "v0.5.0",
+    "feature_branch": "feat/ckrs-v0.6.1-gates-2026.12.19",
+    "release_class": "formal_release",
+    "foundation_level": "PRIMARY_RELEASED_NATIVE_ORCHESTRATION_GATES",
+    "scope": "v0.6 native Goal/ExecPlan/read-only multi-subagent orchestration contract plus v0.6.1 host activation gate, run-dir research gate lifecycle, activation/completion receipt phases, role rules, profile tool budget hard caps, fail-closed closeout and NON_RESEARCH_ATOMIC compatibility",
+    "evidence": "research/v0.6.1-orchestration-gates-2026.12.19/",
+    "limitations": [
+      "No new held-out Native A/B executed yet",
+      "No global research-superiority or 2-4x cost claim",
+      "v0.6.1 gates candidate is local TEST_ENV_ONLY; no formal release",
+      "main/tag/frozen historical evidence unchanged"
+    ],
+    "push_readback": "releases/ckrs-0.6.1-push-readback.json",
+    "promoted_tag": "v0.6.1",
+    "promoted_to": "main"
+  },
+  "current_release_scope": "main v0.6.2 formal primary release; rollback LKG v0.6.1",
+  "current_checkout": {
+    "version": "0.6.2",
+    "status": "FORMAL_RELEASED_PRIMARY_CLOSED",
+    "release_class": "formal_release",
+    "foundation_level": "PRIMARY_RELEASED_NATIVE_ORCHESTRATION_GATES",
+    "branch": "main",
+    "release_tag": "v0.6.2",
+    "rollback_lkg": "v0.6.1",
+    "evidence": "research/v0.6.2-formal-release-2026.12.19/",
+    "push_readback": "releases/ckrs-0.6.2-push-readback.json"
+  },
+  "current_candidate": {
+    "version": "0.6.2",
+    "status": "PROMOTED_TO_V062_FORMAL_RELEASE",
+    "release_class": "formal_release",
+    "foundation_level": "PRIMARY_RELEASED_NATIVE_ORCHESTRATION_GATES",
+    "branch": "feat/ckrs-v0.6.2-thin-microrefactor-2026.12.19",
+    "base_ref": "8ad5a117c35b4d3c55651488fd6599910c5e4138",
+    "scope_ref": "scope:ckrs-v062-thin-microrefactor",
+    "evidence": "research/v0.6.2-promotion-readiness-2026.12.19/",
+    "evaluation_tooling": "research/v0.6.2-discriminating-eval-2026.12.19/",
+    "formal_release_preserved": "0.6.1",
+    "rollback_lkg": "v0.5.0",
+    "limitations": [
+      "Held-out verdict INVALID; no quality or cost superiority claim",
+      "Candidate evidence remains historical pre-release evidence"
+    ],
+    "promoted_tag": "v0.6.2",
+    "promoted_to": "main",
+    "push_readback": "releases/ckrs-0.6.2-push-readback.json"
+  },
+  "current_candidate_scope": "v0.6.2 promoted to formal primary on main; feature branch feat/ckrs-v0.6.2-thin-microrefactor-2026.12.19 retained as history",
+  "previous_release": {
     "version": "0.6.1",
     "date": "2026-12-19",
     "status": "FORMAL_RELEASED_PRIMARY_CLOSED",
@@ -492,55 +616,99 @@
     "github_publication_verified": true,
     "main_branch_release_commit": "94fd2956e397abfc0ef6ef06a45bc14b7db0a59a"
   },
-  "candidate_v0_6": {
+  "previous_release_v0_6_1": {
     "version": "0.6.1",
-    "status": "PROMOTED_TO_V061_FORMAL_RELEASE",
-    "baseline_main_commit": "e511d823103156d3c055007edefeced9ee81f3e8",
-    "baseline_release_tag": "v0.5.0",
-    "feature_branch": "feat/ckrs-v0.6.1-gates-2026.12.19",
+    "date": "2026-12-19",
+    "status": "FORMAL_RELEASED_PRIMARY_CLOSED",
+    "owner_authorization_verbatim": [
+      "你把CKRS v0.6.1的zip產出，供用戶對GPT的CKRS外掛程式進行升級；",
+      "你使用憑證把CKRS v0.6.1升格為主用並發布，併入MAIN，連帶把zip和相關測試證據也上推；",
+      "然後把REPO首頁的README和AGENTS，進行CKRS v0.6.1對應的完整重構升級。"
+    ],
+    "canonical_branch": "main",
+    "release_tag": "v0.6.1",
+    "rollback_lkg": "v0.5.0",
     "release_class": "formal_release",
     "foundation_level": "PRIMARY_RELEASED_NATIVE_ORCHESTRATION_GATES",
-    "scope": "v0.6 native Goal/ExecPlan/read-only multi-subagent orchestration contract plus v0.6.1 host activation gate, run-dir research gate lifecycle, activation/completion receipt phases, role rules, profile tool budget hard caps, fail-closed closeout and NON_RESEARCH_ATOMIC compatibility",
-    "evidence": "research/v0.6.1-orchestration-gates-2026.12.19/",
+    "plugin_tree_sha256": "3e1a11d33d496e24f68584097fd93e814373954d409305be408509c15c8ec3cd",
+    "plugin_manifest_sha256": "244ce19c2035dc11b967cfaff233eb82f08ee55ae3634ff48a7c5ffb53b8b201",
+    "release_artifact": {
+      "path": "releases/ckrs-0.6.1-skills-plugin.zip",
+      "sha256": "53a021dbd9134c2e654b297e0d768aed747cf3f3c3a8de8ece26e9900d4a09ad",
+      "bytes": 230157,
+      "files": 50,
+      "package_manifest": "releases/ckrs-0.6.1-package-manifest.json",
+      "package_manifest_sha256": "400ae96a136b00e7291aa6bbf69540d2dc74ce9d90c7c342f5e36f98e916161f",
+      "package_report": "releases/ckrs-0.6.1-package-report.json",
+      "package_report_sha256": "e449b479aaabd53509e1b8e8fff5f15cb2a23390084c6e2181049c90b3812537",
+      "release_notes": "releases/ckrs-0.6.1-release-notes.md",
+      "release_notes_sha256": "6c835181e1812dda67f1098e395e49fce622e1015eba50e3f45003f443d278a8",
+      "target_host": "GPT (ChatGPT) plugin update"
+    },
+    "verification": {
+      "product_tests": "124 passed",
+      "pytest_log": "releases/ckrs-0.6.1-pytest.txt",
+      "pytest_log_sha256": "021cee97f9568d9b71cdc394596063339679de2f1e82000ee10aa26f2f5445c3",
+      "pytest_receipt": "releases/ckrs-0.6.1-pytest-receipt.json",
+      "official_install_probe": "releases/ckrs-0.6.1-install-probe.json",
+      "install_tree_match": true,
+      "extracted_zip_tree_match": true,
+      "lkg_rollback": "v0.5.0",
+      "lkg_rollback_ok": true,
+      "pytest_duration_seconds": 195.83,
+      "protocol_helper_tests": "6 passed",
+      "fresh_review": "ACCEPT (no remaining P0/P1 after 3 rounds)",
+      "ambp_bundle_digest": "0dfe5d01822c678d58634efffbacfb9f386a3dca56555c73325519aa48af252d"
+    },
+    "evidence_status": {
+      "v0.6_r1_native_ab": "QUALITY_NOT_PROVEN",
+      "v0.6_r1_activation": "0/6 native orchestration tool calls; 0/6 mandatory contract loaded",
+      "v0.6_r1_quality": "CKRS 376 vs Native 375 combined; J1 tie; preference Native 6 / CKRS 4 / tie 2",
+      "v0.6_r1_method": "ceiling saturation and 5/6 blind-input artifact leak; strict double-blind invalid",
+      "v0.5_public_rfc_dev_pilot": "COST_FAIL",
+      "v0.3.0_evaluation_v2": "UPGRADE_EFFECTIVE_FROZEN_HISTORICAL_NOT_REUSED",
+      "v0.4.1_sunf_vnmce_ab": "PASS_TASK_LEVEL_ONLY",
+      "claim": "No global research superiority, speed or token-efficiency claim for v0.6.1",
+      "rca_ref": "research/v0.6.1-orchestration-gates-2026.12.19/process/RCA_REPORT_v06_vs_native.md",
+      "release_evidence_ref": "research/v0.6.1-orchestration-gates-2026.12.19/"
+    },
+    "github_release": {
+      "tag": "v0.6.1",
+      "release_id": 488821603,
+      "url": "https://github.com/shw097-team/CKRS/releases/tag/v0.6.1",
+      "name": "CKRS v0.6.1 — Owner-authorized primary release (Native Orchestration Gates)",
+      "published_at": "2026-12-19T05:56:48Z",
+      "draft": false,
+      "prerelease": false,
+      "make_latest": "true",
+      "release_commit": "94fd2956e397abfc0ef6ef06a45bc14b7db0a59a",
+      "tag_object": "c592260e4fb7a25575843bc39fdc9b99a0b18fc4",
+      "asset": {
+        "id": 904638811,
+        "name": "ckrs-0.6.1-skills-plugin.zip",
+        "state": "uploaded",
+        "size": 230157,
+        "digest": "sha256:53a021dbd9134c2e654b297e0d768aed747cf3f3c3a8de8ece26e9900d4a09ad",
+        "browser_download_url": "https://github.com/shw097-team/CKRS/releases/download/v0.6.1/ckrs-0.6.1-skills-plugin.zip",
+        "downloaded_sha256": "53a021dbd9134c2e654b297e0d768aed747cf3f3c3a8de8ece26e9900d4a09ad",
+        "digest_match": true,
+        "size_match": true
+      },
+      "verified": true,
+      "publication_evidence": "releases/ckrs-0.6.1-github-publication.json",
+      "push_readback_evidence": "releases/ckrs-0.6.1-push-readback.json"
+    },
+    "license": "PENDING — All rights reserved until Owner specifies license terms (LICENSE-PENDING.md, NOTICE.md)",
     "limitations": [
-      "No new held-out Native A/B executed yet",
-      "No global research-superiority or 2-4x cost claim",
-      "v0.6.1 gates candidate is local TEST_ENV_ONLY; no formal release",
-      "main/tag/frozen historical evidence unchanged"
+      "v0.6 R1 vs Native verdict QUALITY_NOT_PROVEN; native orchestration activation 0/6 and method confounders; no quality superiority claim",
+      "v0.5 public-RFC dev pilot COST_FAIL retained; no global superiority/cost claim",
+      "No new held-out Native A/B was run for v0.6.1",
+      "Local actor flag is declarative defense-in-depth; harness/rollout is authoritative for treatment",
+      "Unsigned local receipts verify structure/run binding only; host_authenticity_verified=false",
+      "report-audit/coverage are structural heuristics, not semantic entailment; protocol gates are local helpers",
+      "v0.3.0 v2 and v0.4.1 task-level evidence are frozen historical/single-task scope and not reused as v0.6.1 acceptance"
     ],
-    "push_readback": "releases/ckrs-0.6.1-push-readback.json",
-    "promoted_tag": "v0.6.1",
-    "promoted_to": "main"
-  },
-  "current_release_scope": "main v0.6.1 formal primary release; rollback LKG v0.5.0",
-  "current_checkout": {
-    "version": "0.6.2",
-    "status": "CANDIDATE_NOT_RELEASED",
-    "release_class": "candidate_release",
-    "foundation_level": "CANDIDATE_THIN_ORCHESTRATION_MICROREFACTOR",
-    "branch": "feat/ckrs-v0.6.2-thin-microrefactor-2026.12.19",
-    "formal_release": "v0.6.1",
-    "rollback_lkg": "v0.5.0",
-    "evidence": "research/v0.6.2-thin-microrefactor-2026.12.19/",
-    "evaluation_tooling": "research/v0.6.2-discriminating-eval-2026.12.19/"
-  },
-  "current_candidate": {
-    "version": "0.6.2",
-    "status": "CANDIDATE_NOT_RELEASED",
-    "release_class": "candidate_release",
-    "foundation_level": "CANDIDATE_THIN_ORCHESTRATION_MICROREFACTOR",
-    "branch": "feat/ckrs-v0.6.2-thin-microrefactor-2026.12.19",
-    "base_ref": "8ad5a117c35b4d3c55651488fd6599910c5e4138",
-    "scope_ref": "scope:ckrs-v062-thin-microrefactor",
-    "evidence": "research/v0.6.2-thin-microrefactor-2026.12.19/",
-    "evaluation_tooling": "research/v0.6.2-discriminating-eval-2026.12.19/",
-    "formal_release_preserved": "0.6.1",
-    "rollback_lkg": "v0.5.0",
-    "limitations": [
-      "v0.6.2 is a candidate only; no tag/ZIP/GitHub Release/formal promotion",
-      "No held-out quality run; no superiority or 2-4x token-cost claim",
-      "v0.6.1 formal release evidence/tag and earlier frozen evidence remain unchanged"
-    ]
-  },
-  "current_candidate_scope": "local candidate on feature branch feat/ckrs-v0.6.2-thin-microrefactor-2026.12.19; not merged to main; formal primary release remains v0.6.1"
+    "github_publication_verified": true,
+    "main_branch_release_commit": "94fd2956e397abfc0ef6ef06a45bc14b7db0a59a"
+  }
 }

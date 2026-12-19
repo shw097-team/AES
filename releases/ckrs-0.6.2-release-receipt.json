@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "kind": "CKRSFinalReleaseReceipt",
+  "created_at": "2026-12-19T14:44:14.087472+00:00",
+  "version": "0.6.2",
+  "release_status": "FORMAL_RELEASED_PRIMARY_CLOSED",
+  "owner_authorized_on": "2026-12-19",
+  "canonical_branch": "main",
+  "release_tag": "v0.6.2",
+  "rollback_lkg": "v0.6.1",
+  "release_class": "formal_release",
+  "foundation_level": "PRIMARY_RELEASED_NATIVE_ORCHESTRATION_GATES",
+  "plugin_tree_sha256": "f7818fc220b07c58e8357669d88d4e6e1049027e222f3517470134d52d67eafa",
+  "plugin_manifest_sha256": "43c7c5a2d4ccd6c29cd59316d00e3a4982d7f86ae2d327dfea562b68040af6fa",
+  "release_artifact": {
+    "path": "releases/ckrs-0.6.2-skills-plugin.zip",
+    "sha256": "860ab3bc59ec359fb0ed17187203efdfd24fb020a13213a80e41a17e80772b2e",
+    "bytes": 240479,
+    "files": 50,
+    "package_manifest": "releases/ckrs-0.6.2-package-manifest.json",
+    "package_manifest_sha256": "eca6a2a94634a4f6a4b87d021b4bd3a353a2d7dc612fad182e1837c3284b7e26",
+    "package_report": "releases/ckrs-0.6.2-package-report.json",
+    "package_report_sha256": "52d956f4f3084e73f561e9676f0e918eafcafb5abbc09f89367c12e571dd4e3e",
+    "release_notes": "releases/ckrs-0.6.2-release-notes.md",
+    "release_notes_sha256": "549be10203aa4dcf318386c0192af91f37ce532e7e8ce2b6706cbdb0a2a252ec",
+    "target_host": "GPT (ChatGPT) plugin update"
+  },
+  "verification": {
+    "product_tests": "141 passed",
+    "pytest_log": "releases/ckrs-0.6.2-pytest.txt",
+    "pytest_log_sha256": "876afb818e03822591e921e43bc524a6695ca54f870e4e233385e58713d1351e",
+    "pytest_receipt": "releases/ckrs-0.6.2-pytest-receipt.json",
+    "official_install_probe": "releases/ckrs-0.6.2-install-probe.json",
+    "install_tree_match": true,
+    "extracted_zip_tree_match": true,
+    "lkg_rollback": "v0.6.1",
+    "lkg_rollback_ok": true,
+    "pytest_duration_seconds": 352.91,
+    "protocol_helper_tests": "6 passed",
+    "fresh_review": "ACCEPT (R10 A/B, no remaining P0/P1)",
+    "heldout_verdict": "INVALID",
+    "heldout_evidence_ref": "research/v0.6.2-promotion-readiness-2026.12.19/heldout/"
+  },
+  "evidence_status": {
+    "v0.6.2_heldout_three_arm": "INVALID",
+    "v0.6.2_heldout_notes": "12/12 cells valid after one logged infrastructure retry; judge calibration/schema failures, ceiling saturation and activation-analyzer gate failure; no quality/cost claim",
+    "v0.6.2_preflight_unscored": "2/2 valid; runtime probe ok",
+    "v0.6.1_three_arm_pilot": "EVAL_INVALID_CEILING",
+    "v0.6_r1_native_ab": "QUALITY_NOT_PROVEN",
+    "v0.5_public_rfc_dev_pilot": "COST_FAIL",
+    "v0.3.0_evaluation_v2": "UPGRADE_EFFECTIVE_FROZEN_HISTORICAL_NOT_REUSED",
+    "v0.4.1_sunf_vnmce_ab": "PASS_TASK_LEVEL_ONLY",
+    "claim": "No global research superiority, quality win or speed/token efficiency claim for v0.6.2",
+    "release_evidence_ref": "research/v0.6.2-formal-release-2026.12.19/",
+    "readiness_evidence_ref": "research/v0.6.2-promotion-readiness-2026.12.19/"
+  },
+  "github_release": {
+    "tag": "v0.6.2",
+    "status": "PENDING_GITHUB_PUBLICATION",
+    "asset_name": "ckrs-0.6.2-skills-plugin.zip",
+    "asset_sha256": "860ab3bc59ec359fb0ed17187203efdfd24fb020a13213a80e41a17e80772b2e"
+  },
+  "license": "PENDING — All rights reserved until Owner specifies license terms (LICENSE-PENDING.md, NOTICE.md)",
+  "limitations": [
+    "v0.6.2 held-out three-arm verdict is INVALID; no quality or cost superiority claim",
+    "Descriptive cost ratios vs Native were activity 6.694x, elapsed 6.641x, main tokens 75.637x, aggregate tokens 83.234x; target band not met",
+    "v0.6.1 three-arm pilot EVAL_INVALID_CEILING and v0.6 R1 QUALITY_NOT_PROVEN remain historical evidence",
+    "Local receipts are TEST_ENV_ONLY structural evidence; host_authenticity_verified=false",
+    "No independent benchmark/oracle authority beyond the frozen local protocol"
+  ]
+}

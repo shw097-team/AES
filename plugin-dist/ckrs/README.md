@@ -1,26 +1,21 @@
 # CKRS — Composable Knowledge & Research Stack (Codex plugin)
 
-**Version `0.6.2` · Candidate thin orchestration/micro-refactor · not a formal release**
+**Version `0.6.2` · Formal primary release (Owner-authorized 2026-12-19)**
 
-This candidate lives on feature branch
-`feat/ckrs-v0.6.2-thin-microrefactor-2026.12.19` and is not merged to `main`.
-The last formal primary release on `main` remains **v0.6.1** (tag `v0.6.1`,
-rollback LKG `v0.5.0`; GPT update archive
-`releases/ckrs-0.6.1-skills-plugin.zip`). v0.6.2 is the current feature-branch
-candidate; it has not been merged to `main`, promoted to a release, tagged, or
-published as a GitHub Release.
-`RELEASE-STATUS.md` and
-`research/v0.6.2-discriminating-eval-2026.12.19/` record the candidate scope
-and evidence.
+`main` / tag `v0.6.2`; rollback LKG `v0.6.1`. The GPT (ChatGPT) plugin update
+archive is `releases/ckrs-0.6.2-skills-plugin.zip` in the CKRS repository;
+`RELEASE-STATUS.md` and `releases/ckrs-0.6.2-release-receipt.json` record its
+SHA-256, file count and readback.
 
-**Evidence honesty:** the v0.6.1 three-arm directional pilot is
-`EVAL_INVALID_CEILING` (12/12 valid cells, blind/treatment passed, judge
-scores saturated; descriptive preferences Native 4 / v0.6.1 3 / v0.5.0 1).
-v0.6.2 is an engineering thin/micro-refactor that addresses the observed
-entry-routing, full-path cost and normative-strength gaps; no quality
-superiority or 2–4× token-cost claim is made for either v0.6.1 or v0.6.2.
+**Release honesty:** Owner authorization promotes v0.6.2 to primary use. It
+does not erase earlier evidence: the pre-registered held-out three-arm
+evaluation for v0.6.2 ended `INVALID` (judge calibration/schema failures,
+ceiling saturation and activation-analyzer gate failure), and the v0.6/v0.6.1
+pilots retain `QUALITY_NOT_PROVEN` / `EVAL_INVALID_CEILING` as applicable.
+Descriptive diagnostic cost ratios were far above the 2–4× band. No global
+research superiority, quality or token-cost claim is made.
 
-## v0.6.2 candidate delta
+## v0.6.2 thin orchestration / micro-refactor
 
 - **Deterministic entry route (`CKRS_ENTRY_ROUTE_V1`)** — `brief` emits an
   `EntryRouteCertificate` (`FULL_RESEARCH_GATE` vs `NON_RESEARCH_ATOMIC`).
@@ -31,23 +26,23 @@ superiority or 2–4× token-cost claim is made for either v0.6.1 or v0.6.2.
 - **Thinner full orchestration path** — `short_fast` and `standard` profiles
   use `max_gap_rounds=1`; contract records `max_initial_lanes=2`,
   `max_total_lanes=4`; a receipt with more than 2 subagents is refused unless
-  the brief-bound `jit-state.json` records `gap_rounds >= 1`, non-empty gaps,
-  and a matching O4 gap event. Skills no longer instruct a duplicate explicit
-  completion verify; `research-closeout` performs the transition itself.
+  the brief-bound `jit-state.json` records `gap_rounds >= 1`, non-empty gaps
+  and a matching O4 gap event. `research-closeout` performs the completion
+  transition itself; duplicate explicit completion verify is not required.
 - **Hard tool-budget v2** — adds `search_batches` and
-  `evidence_verify_calls` profile counters. `search-batch` actually executes
-  only case-insensitive unique queries and reports submitted/executed/collapsed
-  counts. Over-limit refusal still mutates no ledger and leaves no output.
+  `evidence_verify_calls` profile counters. `search-batch` executes only
+  case-insensitive unique queries and reports submitted/executed/collapsed
+  counts. Over-limit refusal mutates no ledger and leaves no output.
 - **Normative-strength audit** — `report-audit` checks formal modal tokens
   (`MUST`/`SHOULD`/`MAY`/etc.) on lines with validated explicit file
-  locators against the cited source excerpt union. A MUST→SHOULD downgrade or
-  MAY→MUST upgrade fails as `NORMATIVE_STRENGTH_MISMATCH`; closeout fails
-  before manifest build or gate completion.
-- **Discriminating evaluation tooling** — new isolated protocol under
+  locators against the cited source excerpt union. Must-to-should downgrade
+  or may-to-must upgrade fails as `NORMATIVE_STRENGTH_MISMATCH`; closeout
+  fails before manifest build or gate completion.
+- **Discriminating evaluation tooling** — isolated protocol under
   `research/v0.6.2-discriminating-eval-2026.12.19/protocol/`: frozen
   checklist, 0–3 anchored rubric (max 24), six calibration anchors,
   deterministic judge-output validation, forced pairwise ballots and ceiling
-  gate v2. Tooling only; no new quality run was performed.
+  gate v2.
 
 ## Retained v0.6.1 foundation
 
@@ -62,40 +57,26 @@ superiority or 2–4× token-cost claim is made for either v0.6.1 or v0.6.2.
   PENDING/ACTIVE/COMPLETED/BLOCKED; activation/completion receipt hashes are
   cross-checked, missing/tampered/downgraded gates fail closed
   (`ACTIVATION_REQUIRED` / `ACTIVATION_STALE`). Main is the sole canonical
-  writer; explicit `lane:<agent_id>` is read-only retrieval only, and
-  lifecycle/final commands reject explicit lane actors. Local `--actor` is a
-  declarative label; authoritative treatment evidence is harness/rollout
-  cross-check.
+  writer; explicit `lane:<agent_id>` is read-only retrieval only.
 - **Dispatcher-level gating** — `search`, `search-batch`,
   `engineering-research`, `qmd-search`, `kb-search`, `web-fetch`,
   `rca-investigate`, `rca-verify-fix` and `evidence-*` accept gate/budget
-  controls via `--run-dir`/`--actor`. Raw calls without `--run-dir` are labeled
-  `NON_RESEARCH_ATOMIC`; `search-batch`/`engineering-research` require explicit
-  `--non-research-atomic` and are not full research or valid A/B treatment.
-- **Hard tool budget** — run-local `tool-budget.json` atomically enforces
-  profile caps on search rounds, queries, drilldowns, gated CLI calls,
-  search batches and evidence-verify calls, with fail-closed refusal
-  (`SEARCH_BUDGET_SOFT_LIMIT` / `SEARCH_BUDGET_EXHAUSTED`).
+  controls via `--run-dir`/`--actor`. Raw calls without `--run-dir` are
+  labeled `NON_RESEARCH_ATOMIC` and are not full research or valid A/B
+  treatment.
+- **Hard tool budget** — run-local `tool-budget.json` enforces profile caps
+  on search rounds, queries, drilldowns, gated CLI calls, search batches and
+  evidence-verify calls, with fail-closed refusal and no output on refusal.
 - **Fail-closed closeout** — `research-closeout` runs report-audit,
   ledger-summary, manifest-build and manifest-verify; completion is recorded
-  only after all checks pass, and failed closeout never marks the gate
-  COMPLETED.
+  only after all checks pass.
 - **OutcomeContract and dynamic JIT** — `brief` defaults to `adaptive` with
   outcome contract, research profile, GoalCard, lightweight ExecPlan and
-  budget profile. `jit-init` / `jit-advance-batch` / `jit-status` implement
-  O0–O8, gap-triggered O1b/O3b, trigger-only O6 and profile-aware required
-  nodes with finite `max_gap_rounds`.
-- **Evidence and delivery** — `report-audit` (dimensions, locators, coverage,
-  strict mode, normative strength), four-axis `evidence-verify` (provenance,
-  independence, semantic alignment, challenge), summary-first
-  `search`/`search-batch`,
-  relative-path `manifest-build`/`manifest-verify`, and triggered
-  `cross-document-completeness` (alternatives, later sources, negative tests,
-  residual gaps).
-- **Historical protocol hardening helpers** — v0.6.1 helpers remain frozen
-  under `research/v0.6.1-orchestration-gates-2026.12.19/protocol/`; the new
-  discriminating instrument is under
-  `research/v0.6.2-discriminating-eval-2026.12.19/protocol/`.
+  budget profile. `jit-init` / `jit-advance` / `jit-status` implement
+  O0–O8, gap-triggered O1b/O3b, trigger-only O6 and finite `max_gap_rounds`.
+- **Evidence and delivery** — `report-audit`, four-axis `evidence-verify`,
+  summary-first `search`/`search-batch`, relative-path
+  `manifest-build`/`manifest-verify`, triggered cross-document completeness.
 
 ## Quick start
 
@@ -122,9 +103,8 @@ codex plugin add ckrs@ckrs-local
 codex plugin list --marketplace ckrs-local --json
 ```
 
-The formal GPT update archive remains `releases/ckrs-0.6.1-skills-plugin.zip`.
-Do not upload a v0.6.2 candidate archive until a separate release build and
-authorization are completed.
+Upload `releases/ckrs-0.6.2-skills-plugin.zip` to update the CKRS plugin in
+GPT (ChatGPT). The ZIP has `plugin.json` at root and excludes tests/caches.
 
 ## Verification
 
@@ -135,11 +115,9 @@ python -B -m pytest -q -p no:cacheprovider `
   --ignore=tests/technical-investigation/fixtures tests plugin-dist/ckrs/tests
 ```
 
-Candidate verification command is the same full product suite. v0.6.1 formal
-release evidence remains under `research/v0.6.1-orchestration-gates-2026.12.19/`;
-three-arm pilot evidence is under `research/v0.6.1-three-arm-2026.12.19/`;
-v0.6.2 candidate evidence is under `research/v0.6.2-thin-microrefactor-2026.12.19/`
-(created after FDE acceptance). Frozen history remains read-only.
+Formal release evidence is recorded in `releases/ckrs-0.6.2-*` and
+`research/v0.6.2-formal-release-2026.12.19/`; pre-release review and held-out
+evidence remain under `research/v0.6.2-promotion-readiness-2026.12.19/`.
 
 ## Boundaries
 

@@ -633,4 +633,4 @@ def test_v06_skill_config_and_quality_reference_present():
 
     version = cli("version")[1]
     assert version["version"] == "0.6.2"
-    assert version["release_class"] == "candidate_release"
+    assert version["release_class"] == "formal_release"

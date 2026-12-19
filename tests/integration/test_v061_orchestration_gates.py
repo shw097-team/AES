@@ -177,9 +177,9 @@ def test_v061_three_skills_share_gate_and_atomic_boundary():
     assert cfg["research"]["native_orchestration"]["non_research_atomic_allowed"] is True
     version = cli("version")[1]
     assert version["version"] == "0.6.2"
-    assert version["release_class"] == "candidate_release"
+    assert version["release_class"] == "formal_release"
     assert version["foundation_level"] == (
-        "CANDIDATE_THIN_ORCHESTRATION_MICROREFACTOR")
+        "PRIMARY_RELEASED_NATIVE_ORCHESTRATION_GATES")
 
 
 def test_v061_host_activation_probe_and_blocked_bootstrap(tmp_path):

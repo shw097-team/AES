@@ -1,82 +1,62 @@
 # CKRS — Composable Knowledge & Research Stack (Codex plugin)
 
-**Version `0.6.2` · Formal primary release (Owner-authorized 2026-12-19)**
+**Version `0.5.0` · Outcome-Driven Closure · Formally released and promoted to primary on `main` (2026-12-19)**
 
-`main` / tag `v0.6.2`; rollback LKG `v0.6.1`. The GPT (ChatGPT) plugin update
-archive is `releases/ckrs-0.6.2-skills-plugin.zip` in the CKRS repository;
-`RELEASE-STATUS.md` and `releases/ckrs-0.6.2-release-receipt.json` record its
-SHA-256, file count and readback.
+v0.5.0 builds on the v0.4.1 Outcome-Driven JIT research contract and adds a
+deterministic closure-audit layer. The v0.4.1 isolated SUNF-VNMCE A/B passed
+its single-task gate (CKRS 122/256 vs Native 113/256; wall 1.30×; main tokens
+1.48×; aggregate tokens 1.55×; critical errors 0), and its blind-review
+coverage weaknesses drove v0.5's `report-audit` and `coverage_obligations`:
 
-**Release honesty:** Owner authorization promotes v0.6.2 to primary use. It
-does not erase earlier evidence: the pre-registered held-out three-arm
-evaluation for v0.6.2 ended `INVALID` (judge calibration/schema failures,
-ceiling saturation and activation-analyzer gate failure), and the v0.6/v0.6.1
-pilots retain `QUALITY_NOT_PROVEN` / `EVAL_INVALID_CEILING` as applicable.
-Descriptive diagnostic cost ratios were far above the 2–4× band. No global
-research superiority, quality or token-cost claim is made.
+- **report-audit** checks requested dimensions, locator counts across common
+  citation styles, source-inventory coverage and explicit `file:line` bounds.
+- **coverage_obligations** in `brief` carry dimension/source/locator targets
+  and recommend strict coverage for long multi-source tasks.
+- **Skill** treats audit gaps as JIT O4 gaps, triggers targeted O1b/O3b
+  re-read, and keeps CLI/tool narration out of the main report.
 
-## v0.6.2 thin orchestration / micro-refactor
+**Evidence note (honest limitations):** v0.5.0 is released under explicit
+Owner authorization as the current primary version. Its own 4-task
+public-RFC dev pilot returned `COST_FAIL` (wall 1.73×, main tokens 3.06×,
+aggregate tokens 3.14×; blind preferences 4–4; critical errors 0/0), so
+v0.5.0 must not be advertised as faster, cheaper, or globally more capable
+than Native research. The v0.3.0 formal evaluation v2 evidence and
+`research/evidence-v2-2026.12.18/` remain frozen historical evidence and are
+not reused as v0.5 acceptance. See the repository `RELEASE-STATUS.md` and
+`research/v0.5.0-outcome-closure-2026.12.19/` for the full record.
 
-- **Deterministic entry route (`CKRS_ENTRY_ROUTE_V1`)** — `brief` emits an
-  `EntryRouteCertificate` (`FULL_RESEARCH_GATE` vs `NON_RESEARCH_ATOMIC`).
-  Multi-subquestion, cross-document/RFC synthesis, false-premise correction,
-  design/control/test planning, counterevidence or gap work defaults to full
-  gate; ambiguous requests default full. `research-bootstrap` forces and
-  records full route; `research-closeout` rejects an atomic/uncertified route.
-- **Thinner full orchestration path** — `short_fast` and `standard` profiles
-  use `max_gap_rounds=1`; contract records `max_initial_lanes=2`,
-  `max_total_lanes=4`; a receipt with more than 2 subagents is refused unless
-  the brief-bound `jit-state.json` records `gap_rounds >= 1`, non-empty gaps
-  and a matching O4 gap event. `research-closeout` performs the completion
-  transition itself; duplicate explicit completion verify is not required.
-- **Hard tool-budget v2** — adds `search_batches` and
-  `evidence_verify_calls` profile counters. `search-batch` executes only
-  case-insensitive unique queries and reports submitted/executed/collapsed
-  counts. Over-limit refusal mutates no ledger and leaves no output.
-- **Normative-strength audit** — `report-audit` checks formal modal tokens
-  (`MUST`/`SHOULD`/`MAY`/etc.) on lines with validated explicit file
-  locators against the cited source excerpt union. Must-to-should downgrade
-  or may-to-must upgrade fails as `NORMATIVE_STRENGTH_MISMATCH`; closeout
-  fails before manifest build or gate completion.
-- **Discriminating evaluation tooling** — isolated protocol under
-  `research/v0.6.2-discriminating-eval-2026.12.19/protocol/`: frozen
-  checklist, 0–3 anchored rubric (max 24), six calibration anchors,
-  deterministic judge-output validation, forced pairwise ballots and ceiling
-  gate v2.
+## Highlights
 
-## Retained v0.6.1 foundation
-
-- **Three-entry native gate** — `research`, `knowledge-search` and
-  `technical-investigation` Skills share the
-  `CKRS_NATIVE_ORCHESTRATION_GATE_V1` guard: `host-activation-probe` ->
-  `research-bootstrap --capabilities-file ...` -> native Goal/ExecPlan +
-  2–4 read-only native subagents -> `host-receipt-verify --phase activation`
-  before gated retrieval/research. Missing capability fails closed
-  (`BLOCKED_HOST_CAPABILITY`) without writing brief/JIT/lanes/gate.
-- **Run-dir research gate** — `research-gate.json` tracks
-  PENDING/ACTIVE/COMPLETED/BLOCKED; activation/completion receipt hashes are
-  cross-checked, missing/tampered/downgraded gates fail closed
-  (`ACTIVATION_REQUIRED` / `ACTIVATION_STALE`). Main is the sole canonical
-  writer; explicit `lane:<agent_id>` is read-only retrieval only.
-- **Dispatcher-level gating** — `search`, `search-batch`,
-  `engineering-research`, `qmd-search`, `kb-search`, `web-fetch`,
-  `rca-investigate`, `rca-verify-fix` and `evidence-*` accept gate/budget
-  controls via `--run-dir`/`--actor`. Raw calls without `--run-dir` are
-  labeled `NON_RESEARCH_ATOMIC` and are not full research or valid A/B
-  treatment.
-- **Hard tool budget** — run-local `tool-budget.json` enforces profile caps
-  on search rounds, queries, drilldowns, gated CLI calls, search batches and
-  evidence-verify calls, with fail-closed refusal and no output on refusal.
-- **Fail-closed closeout** — `research-closeout` runs report-audit,
-  ledger-summary, manifest-build and manifest-verify; completion is recorded
-  only after all checks pass.
-- **OutcomeContract and dynamic JIT** — `brief` defaults to `adaptive` with
-  outcome contract, research profile, GoalCard, lightweight ExecPlan and
-  budget profile. `jit-init` / `jit-advance` / `jit-status` implement
-  O0–O8, gap-triggered O1b/O3b, trigger-only O6 and finite `max_gap_rounds`.
-- **Evidence and delivery** — `report-audit`, four-axis `evidence-verify`,
-  summary-first `search`/`search-batch`, relative-path
-  `manifest-build`/`manifest-verify`, triggered cross-document completeness.
+- **Report audit (`report-audit`)** — deterministic dimension/locator/source
+  coverage audit with `--strict-coverage` fail-closed mode and file:line bound
+  validation; structural heuristic, not a semantic-entailment judge.
+- **OutcomeContract (`brief`)** — defaults to `adaptive`; `quick`, `standard`
+  and explicit `exhaustive` remain available. Carries requested dimensions,
+  coverage obligations, minimum depth, evidence policy, budget profile,
+  canonical report and lazy artifact policy.
+- **Executable JIT DAG (`jit-init` / `jit-advance` / `jit-status`)** — O0
+  corpus/obligations → O1 parallel retrieval → O2 coverage outline → O3 deep
+  read/synthesis → O4 gap check → O5 evidence axes → O6 triggered check → O7
+  canonical report → O8 self-check. O1b/O3b are added only on real coverage
+  gaps; O6 skips as `NOT_TRIGGERED` without a trigger; budget charges fail
+  closed before state mutation.
+- **Honest evidence axes (`evidence-verify`)** — material `VERIFIED` requires
+  two independent origins plus semantic alignment declared against a verbatim
+  quote bound to a validated support excerpt. Missing semantic check returns
+  `NOT_PERFORMED` and fails closed as `INSUFFICIENT`. Challenge is
+  trigger-only; sentinel or shared vacuous queries return `VACUOUS_CHALLENGE`,
+  never `RESISTED`. Source cardinality distinguishes records, locators, files,
+  origins and same-origin collapse.
+- **Summary-first search (`search`)** — `--out --summary-only` writes only the
+  ledger and roots snapshot; `--drilldown` materializes `findings-full.json`.
+  `--out` returns a short receipt; `ledger-summary` recomputes a summary from
+  every `query-ledger.json`.
+- **Portable delivery (`manifest-build` / `manifest-verify`)** — relative POSIX
+  paths only, SHA-256/bytes verification, missing/unlisted/drift/duplicate
+  report detection, and rejection of `..`/absolute paths.
+- **Reduced resident Skill text** — `research/SKILL.md` is a concise
+  outcome-driven guide; detailed standards checklists remain on-demand
+  references.
 
 ## Quick start
 
@@ -85,14 +65,12 @@ From the CKRS repository root:
 ```powershell
 python -B plugin-dist/ckrs/scripts/ckrs.py version
 python -B plugin-dist/ckrs/scripts/ckrs.py capabilities
-python -B plugin-dist/ckrs/scripts/ckrs.py plugins
-python -B plugin-dist/ckrs/scripts/ckrs.py host-activation-probe `
-  --tools-json '["goals__create_goal","functions__update_plan","multi_agent_v1__spawn_agent","multi_agent_v1__send_input","multi_agent_v1__wait_agent","multi_agent_v1__close_agent"]' `
-  --out .\run\host-capabilities.json
-python -B plugin-dist/ckrs/scripts/ckrs.py research-bootstrap `
+python -B plugin-dist/ckrs/scripts/ckrs.py brief `
   --question "研究這個問題" `
   --scope-json '{"scope_id":"local","allowed_sources":[{"family":"knowledge","root_id":"fixture"}]}' `
-  --capabilities-file .\run\host-capabilities.json --out .\run
+  --out .\run\brief.json
+python -B plugin-dist/ckrs/scripts/ckrs.py jit-init `
+  --brief-file .\run\brief.json --out .\run
 ```
 
 Install through the official CLI (never hand-edit plugin cache):
@@ -103,8 +81,9 @@ codex plugin add ckrs@ckrs-local
 codex plugin list --marketplace ckrs-local --json
 ```
 
-Upload `releases/ckrs-0.6.2-skills-plugin.zip` to update the CKRS plugin in
-GPT (ChatGPT). The ZIP has `plugin.json` at root and excludes tests/caches.
+The GPT (ChatGPT) skills-plugin update package is published as
+`releases/ckrs-0.5.0-skills-plugin.zip` (also attached to GitHub Release
+`v0.5.0`); see `RELEASE-STATUS.md` for its SHA-256 and file count.
 
 ## Verification
 
@@ -115,9 +94,10 @@ python -B -m pytest -q -p no:cacheprovider `
   --ignore=tests/technical-investigation/fixtures tests plugin-dist/ckrs/tests
 ```
 
-Formal release evidence is recorded in `releases/ckrs-0.6.2-*` and
-`research/v0.6.2-formal-release-2026.12.19/`; pre-release review and held-out
-evidence remain under `research/v0.6.2-promotion-readiness-2026.12.19/`.
+Release verification result: **104 passed**. The v0.5 public-RFC pilot and
+its RCA are in `research/v0.5.0-outcome-closure-2026.12.19/`; known limits
+include heuristic coverage metrics, a small dev-split pilot and no v0.6
+fast-path implementation yet.
 
 ## Boundaries
 

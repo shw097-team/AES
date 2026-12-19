@@ -65,22 +65,10 @@ def main(argv: list[str] | None = None) -> int:
                 "UNKNOWN_COMMAND",
                 f"未知或尚未註冊的能力：{argv_clean[0]}；先執行 plugins 查看",
                 2)
-        from .orchestration import (
-            GENERIC_GATED_COMMANDS, dispatch_gate, prepare_generic_dispatch,
-        )
-        handler_args = argv_clean[1:]
-        decor: dict = {}
-        if command in GENERIC_GATED_COMMANDS:
-            handler_args, decor = prepare_generic_dispatch(
-                command, handler_args)
-        else:
-            dispatch_gate(command, handler_args)
-        result = handler(handler_args, context)
+        result = handler(argv_clean[1:], context)
         code = 0
         if isinstance(result, tuple) and len(result) == 2:
             result, code = result
-        if isinstance(result, dict) and decor:
-            result.update(decor)
         _emit(result)
         return int(code)
     except CliError as exc:

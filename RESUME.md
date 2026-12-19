@@ -1,52 +1,49 @@
-# RESUME — CKRS v0.6.2 Released & Closed (2026-12-19)
+# RESUME — CKRS v0.5.0 Released (2026-12-19)
+
+> **Primary rollback (2026-12-19):** v0.5.0 is the active primary baseline
+> again; v0.6.1 and v0.6.2 are deprecated counterexamples (`DEPRECATIONS.md`).
 
 ## Current resume point
 
-- Product: CKRS Codex plugin **v0.6.2**, formally released / primary / closed
-  on `main`; annotated release tag `v0.6.2`; rollback LKG **`v0.6.1`**;
-  older historical LKG `v0.5.0`.
-- Local canonical product: `<CKRS_Workspace>\product\CKRS-c01` (branch
-  `main`), with release artifacts under `releases/`.
-- Release artifact: `releases/ckrs-0.6.2-skills-plugin.zip` (240,479 bytes,
-  50 files, SHA-256
-  `860ab3bc59ec359fb0ed17187203efdfd24fb020a13213a80e41a17e80772b2e`).
-- Final regression: **141 passed in 352.91 s**; protocol tests **6 passed in
-  0.24 s**; official isolated install tree match; LKG `v0.6.1` rollback
-  passed.
+- Product: CKRS plugin **v0.5.0**, formally released / primary / closed on
+  `main` (annotated tag `v0.5.0`); rollback LKG: **`v0.3.0`**.
+- Final plugin tree:
+  `6fbabda2abf9252a32d7660966f5b33d1d688dfbab92f238068c3cab8e7ce82f`.
+- Release artifact: `releases/ckrs-0.5.0-skills-plugin.zip` (upload to
+  GPT/ChatGPT to update the plugin; also attached to GitHub Release `v0.5.0`).
+- Release verification: **104 passed**; official isolated CLI install tree
+  match; LKG `v0.3.0` rollback passed.
 - Read first: `README.md`, `AGENTS.md`, `RELEASE-STATUS.md`, `STATUS.md`,
-  `CLOSEOUT.md`, `HANDOFF.md`, `VERSION.json`.
+  `CLOSEOUT.md`.
 
-## Evidence honesty
+## Evidence status
 
-- v0.6.2 pre-registered held-out three-arm result is **`INVALID`**
-  (calibration/schema/ceiling/activation-analyzer failures; 12/12 cells valid
-  after one logged infrastructure retry). Descriptive cost ratios vs Native
-  were activity 6.694×, elapsed 6.641×, main tokens 75.637×, aggregate
-  tokens 83.234×. No quality or cost superiority claim.
-- v0.6.1 pilot `EVAL_INVALID_CEILING`; v0.6 R1 `QUALITY_NOT_PROVEN`; v0.5
-  `COST_FAIL`; v0.4.1 single-task scope; v0.3.0 frozen historical only.
-- Unsigned local receipts are structural `TEST_ENV_ONLY` evidence; no
-  cryptographic host authenticity or independent oracle claim.
+- v0.4.1 SUNF-VNMCE A/B: task-level PASS (scope-limited; 122/256 vs 113/256;
+  wall 1.30×; main tokens 1.48×; aggregate 1.55×; critical errors 0/0).
+- v0.5 public-RFC dev pilot: **`COST_FAIL`** (wall 1.7285×; main tokens
+  3.0561×; aggregate 3.1428×; J1 31.75 vs 32.0; J2 31.5 vs 31.75;
+  preferences 4–4; critical errors 0/0). No global superiority claim.
+- v0.3.0 formal evaluation v2 (`UPGRADE_EFFECTIVE`) remains frozen historical
+  evidence in `research/evidence-v2-2026.12.18/`, not reused for v0.5.
+- v0.6 proposals are recorded in
+  `research/v0.5.0-outcome-closure-2026.12.19/ab_rfc_pilot_2026-12-19/results/RCA_RESULT_V05.md`
+  and are not yet implemented.
 
 ## Quick verification
 
 ```powershell
-cd <CKRS_Workspace>\product\CKRS-c01
-$env:PYTHONDONTWRITEBYTECODE = '1'
-$env:PYTHONUTF8 = '1'
 python -B plugin-dist/ckrs/scripts/ckrs.py version
-python -B -m pytest -q -p no:cacheprovider `
-  --ignore=tests/technical-investigation/fixtures tests plugin-dist/ckrs/tests
+python -B plugin-dist/ckrs/scripts/ckrs.py capabilities
+python -B plugin-dist/ckrs/scripts/ckrs.py plugins
+python -B -m pytest -q -p no:cacheprovider --ignore=tests/technical-investigation/fixtures tests plugin-dist/ckrs/tests
 ```
 
-At the formal v0.6.2 release, `version` reports `0.6.2`, `formal_release`,
-`PRIMARY_RELEASED_NATIVE_ORCHESTRATION_GATES`, tree
-`f7818fc220b07c58e8357669d88d4e6e1049027e222f3517470134d52d67eafa`.
+Set `TEMP`/`TMP` to a short local temp directory on Windows if long temporary
+paths or symlink privileges cause unrelated environment failures.
 
-## Next work / handoff
+## History
 
-See `HANDOFF.md`, `CLOSEOUT.md`,
-`research/v0.6.2-promotion-readiness-2026.12.19/`,
-`research/v0.6.2-formal-release-2026.12.19/` and workspace session
-closeout/handoff files. Future capability/quality claims require a new
-pre-registered version/protocol; do not mutate frozen evidence.
+Historical AMBP r2–r7 status/resume text and pre-release v0.5 candidate
+evidence remain in git history and their research directories; current release
+truth is this v0.5.0 record plus `RELEASE-STATUS.md`, `STATUS.md`,
+`CLOSEOUT.md`, `VERSION.json` and `releases/`.

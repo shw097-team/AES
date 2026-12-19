@@ -56,8 +56,7 @@ def test_engineering_research_independent_and_pa_ases_candidate_only(tmp_path):
             "evidence_status": "CURRENT",
         })
         out = tmp_path / f"{kind}-out"
-        proc, body = cli("engineering-research", "--non-research-atomic",
-                         "--input", str(inp),
+        proc, body = cli("engineering-research", "--input", str(inp),
                          "--out", str(out))
         assert proc.returncode == 0, proc.stderr
         r = body["result"]
@@ -81,8 +80,7 @@ def test_engineering_research_independent_and_pa_ases_candidate_only(tmp_path):
             {"name": "alpha", "pros": "x", "cons": "y"}],
         "evidence_status": "STALE",
     })
-    _, body = cli("engineering-research", "--non-research-atomic",
-                  "--input", str(stale))
+    _, body = cli("engineering-research", "--input", str(stale))
     assert body["result"]["status"] == "HOLD_STALE_EVIDENCE"
     assert body["result"]["selection"]["recommended_option"] is None
     assert body["result"]["canonical_writes"] == 0
@@ -91,8 +89,7 @@ def test_engineering_research_independent_and_pa_ases_candidate_only(tmp_path):
         "project_path": str(FIX / "independent-project"),
         "question": "requirements", "apply_canonical": True,
     })
-    proc, body = cli("engineering-research", "--non-research-atomic",
-                     "--input", str(apply_attempt))
+    proc, body = cli("engineering-research", "--input", str(apply_attempt))
     assert proc.returncode != 0
     assert body["error"]["code"] == "CANONICAL_WRITE_FORBIDDEN"
 

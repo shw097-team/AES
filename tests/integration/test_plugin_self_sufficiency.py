@@ -100,9 +100,7 @@ def test_moved_plugin_runs_three_skill_entries_without_dev_repo(tmp_path):
         "project_name": "p", "project_path": str(project),
         "question": "requirements", "options": [{"name": "alpha"}, {"name": "beta"}],
     }), encoding="utf-8")
-    proc, body = run(
-        "engineering-research", "--non-research-atomic",
-        "--input", str(request))
+    proc, body = run("engineering-research", "--input", str(request))
     assert proc.returncode == 0 and body["result"]["status"] == "CANDIDATE_READY"
 
     # Independence smoke must scan only the relocated plugin and stay green.

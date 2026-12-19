@@ -1,167 +1,205 @@
 # CKRS — Composable Knowledge & Research Stack
 
-> **Released `main`: v0.6.2 · Formal primary release · Owner-authorized 2026-12-19**  
-> **Release tag: `v0.6.2` · Rollback LKG: `v0.6.1` · Older LKG: `v0.5.0`**
+> **版本回推（2026-12-19，Owner-authorized）：** `v0.5.0` 已重新成為現行
+> formal primary；`v0.6.1` 與 `v0.6.2` 已降為 **`DEPRECATED_COUNTEREXAMPLE`**
+> （棄用／反例）。其 tags、ZIP、receipts 與凍結實驗證據保留可追溯性，但不得
+> 作為主用、升級基線或品質／成本勝出證據；詳見 [DEPRECATIONS.md](DEPRECATIONS.md)。
 
-**Public repo:** https://github.com/shw097-team/CKRS · **License:** Pending (`LICENSE-PENDING.md`, `NOTICE.md`)
+**Released `main`: v0.5.0 · Primary (2026-12-19) · Owner-authorized promotion**
+**Release tag: `v0.5.0` · Rollback LKG: `v0.3.0` · Canonical branch: `main`**
 
-CKRS is a self-sufficient Codex plugin that composes Native Codex research
-(Goal, ExecPlan, native parallel subagents and tools) with authorized knowledge
-sources, QMD section-aware retrieval, evidence synthesis, technical
-investigation, RCA and fail-closed delivery. It runs independently of PA-ASES
-at runtime.
+> **Release honesty note:** v0.5.0 is promoted to primary and publicly released
+> under explicit Owner authorization on 2026-12-19. Its evidence is mixed and
+> retained verbatim: the v0.4.1 SUNF-VNMCE isolated A/B passed as a single-task
+> gate, while the v0.5 public-RFC 4-task dev pilot returned **`COST_FAIL`**
+> (wall 1.73×, main tokens 3.06×, aggregate tokens 3.14×; blind preferences
+> 4–4; critical errors 0/0). Do **not** describe v0.5.0 as globally faster,
+> cheaper, or proven superior to Native research. v0.3.0 formal evaluation v2
+> evidence remains frozen historical evidence and is not reused as v0.5
+> acceptance. See [RELEASE-STATUS.md](RELEASE-STATUS.md) and
+> [RCA_RESULT_V05.md](research/v0.5.0-outcome-closure-2026.12.19/ab_rfc_pilot_2026-12-19/results/RCA_RESULT_V05.md).
 
-## Current formal release
+CKRS is a self-sufficient Codex plugin that composes Native Codex research with
+authorized knowledge sources, QMD section-aware retrieval, evidence synthesis,
+technical investigation and RCA. It runs independently of PA-ASES at runtime.
 
-| Item | v0.6.2 |
+## Release status
+
+| Item | Current state |
 |---|---|
-| Product | CKRS Codex plugin **v0.6.2** (`plugin-dist/ckrs/`) |
+| Product | CKRS Codex plugin **v0.5.0** (`plugin-dist/ckrs/`) |
 | Release | **FORMAL_RELEASED / PRIMARY / CLOSED** — Owner-authorized 2026-12-19 |
-| Canonical branch / tag | `main` / annotated tag `v0.6.2` |
-| Rollback LKG | **`v0.6.1`** (prior formal primary; tag/artifact/evidence preserved) |
-| Older LKG | `v0.5.0` |
-| GPT update artifact | `releases/ckrs-0.6.2-skills-plugin.zip` — 240,479 bytes, 50 files |
-| Artifact SHA-256 | `860ab3bc59ec359fb0ed17187203efdfd24fb020a13213a80e41a17e80772b2e` |
-| Final plugin tree SHA-256 | `f7818fc220b07c58e8357669d88d4e6e1049027e222f3517470134d52d67eafa` |
-| Plugin manifest SHA-256 | `43c7c5a2d4ccd6c29cd59316d00e3a4982d7f86ae2d327dfea562b68040af6fa` |
-| Package manifest / report | `releases/ckrs-0.6.2-package-manifest.json` / `releases/ckrs-0.6.2-package-report.json` |
-| Release receipt | `releases/ckrs-0.6.2-release-receipt.json` |
-| Release tests | **141 passed in 352.91 s** (`releases/ckrs-0.6.2-pytest-receipt.json`) |
-| Protocol tests | **6 passed in 0.24 s** |
-| Install / rollback | Official isolated Codex CLI install tree match; LKG `v0.6.1` rollback/restore passed (`releases/ckrs-0.6.2-install-probe.json`) |
-| Release evidence | `research/v0.6.2-formal-release-2026.12.19/` |
-| Pre-release evidence | `research/v0.6.2-promotion-readiness-2026.12.19/` |
-| GitHub Release | `v0.6.2` — https://github.com/shw097-team/CKRS/releases/tag/v0.6.2 (`releases/ckrs-0.6.2-github-publication.json`) |
+| Canonical branch / tag | `main` / `v0.5.0` |
+| Rollback LKG | `v0.3.0` (prior formal release; tag and evidence preserved) |
+| Release artifact | `releases/ckrs-0.5.0-skills-plugin.zip` — 207,502 bytes, 48 files, SHA-256 `9a33989e4fa95338c35260764a46b2da8059cc84e79f89c9a216230ddf3cae37` |
+| Release receipt | `releases/ckrs-0.5.0-release-receipt.json` |
+| Final plugin tree SHA-256 | `6fbabda2abf9252a32d7660966f5b33d1d688dfbab92f238068c3cab8e7ce82f` |
+| Release tests | **104 passed** (see `releases/ckrs-0.5.0-pytest-receipt.json`) |
+| Install / rollback | Official isolated CLI install tree match + LKG `v0.3.0` rollback passed |
+| License | **Pending** — All rights reserved until the Owner selects terms (`LICENSE-PENDING.md`, `NOTICE.md`) |
 
-### GPT (ChatGPT) plugin update
+## Evidence status (what is and is not proven)
 
-Upload `releases/ckrs-0.6.2-skills-plugin.zip` to update the CKRS plugin in
-GPT. Layout: `plugin.json` at ZIP root, `skills/<name>/SKILL.md` for
-`research`, `knowledge-search`, `technical-investigation`, plus supporting
-`scripts/`, `config/`, `dependencies.json`, `README.md`. Tests, `__pycache__`,
-`*.pyc` and `.pytest_cache` are excluded. The same archive is an asset on
-GitHub Release `v0.6.2` and copied to the workspace `releases/` folder.
+### v0.4.1 isolated SUNF-VNMCE task gate — PASS
 
-### Codex CLI install
+- 2 arms × 2 repeats, 2 fresh blind judges; prompts differed only by the
+  explicit mount / non-mount prefix and both named v0.4.1.
+- CKRS **122/256** vs Native **113/256** (combined judge totals; both judges
+  preferred a CKRS case).
+- Wall **1.3027×** (≤1.5×), main tokens **1.4834×** (≤2.0×), aggregate tokens
+  **1.5537×** (≤2.0×), critical errors **0 / 0**.
+- Scope: **SUNF-VNMCE single task × 2 repeats only**; not a general research
+  superiority claim. Evidence: `research/v0.4.1-outcome-jit-2026.12.18/ab_run_2026-12-19_r1/AB_RESULT.md`.
 
-Use official CLI operations only; never hand-edit the plugin cache.
+### v0.5 public-RFC dev pilot (r3) — `COST_FAIL`
+
+- 4 pre-existing formal-v2 dev-split tasks (`S1-02`, `S2-03`, `S3-02`,
+  `S4-03`) × 2 arms × 1 repeat = 8 cells; 2 fresh-context blind judges;
+  public RFC 6749/7636/9449/9700 corpus only (no HQMCF data).
+- Validity passed: 8/8 valid, exit 0, no seed mutation, CKRS install tree
+  matched, 0 sandbox infrastructure errors, runtime probe `ok=true`;
+  usage audit CKRS command marker 4/4 vs Native 0/4.
+- Cost **failed**: wall **1.7285×** (gate ≤1.5×), main tokens **3.0561×**
+  (gate ≤2.0×), aggregate tokens **3.1428×** (gate ≤2.0×).
+- Quality gates did not pass: avg score /32 — J1 CKRS **31.75** vs Native
+  **32.0**; J2 CKRS **31.5** vs Native **31.75**; task preferences
+  CKRS **4** / Native **4** / tie 0 (both judges preferred CKRS on S1-02 and
+  S2-03, Native on S3-02 and S4-03); key-point coverage 17/17 both arms;
+  critical errors 0/0.
+- Root cause: CKRS skill/tool-call round trips (20–29 vs Native 4–16 per
+  task) accumulated input tokens far beyond budget on short tasks, while
+  S3/S4 responses did not add enough cross-RFC alternatives/negative tests.
+  v0.6 proposals (task-adaptive O0–O2 fast path, batched queries, tool-turn
+  budget, cross-RFC checklists) are recorded but **not implemented**.
+- Evidence: `research/v0.5.0-outcome-closure-2026.12.19/ab_rfc_pilot_2026-12-19/results/AB_RESULT.md`,
+  `result.json`, `RCA_RESULT_V05.md`, and `RCA_PRE_R3.md`.
+
+### v0.3.0 formal evaluation v2 — frozen historical baseline
+
+- `research/evidence-v2-2026.12.18/` records the prior 48-task × 2-repeat ×
+  3-arm formal evaluation and `UPGRADE_EFFECTIVE` verdict. It remains unchanged
+  and is **not** re-labelled as v0.5 evidence.
+
+## What is in v0.5.0
+
+v0.5.0 combines the v0.4.1 Outcome-Driven JIT/dynamic-DAG contract with the
+v0.5 closure audit:
+
+- **OutcomeContract (`brief`)** — defaults to `adaptive`; `quick`, `standard`
+  and explicit `exhaustive` remain available. Carries requested dimensions,
+  coverage obligations, minimum depth, evidence policy, budget profile,
+  canonical report and lazy artifact policy.
+- **Executable JIT DAG (`jit-init` / `jit-advance` / `jit-status`)** — O0
+  obligations → O1 retrieval → O2 outline → O3 synthesis → O4 gap check → O5
+  evidence axes → O6 trigger-only challenge → O7 canonical report → O8
+  self-check. O1b/O3b are added only on real gaps; triggered O6 cannot be
+  cleared; budget checks fail closed before state mutation.
+- **Report coverage audit (`report-audit`)** — checks requested dimensions,
+  distinct locator counts across common citation styles, source-inventory
+  coverage, and explicit `file:line` existence/bounds/path safety. Strict mode
+  fails closed on missing dimensions, low coverage/locators, missing source
+  root or scan incompleteness. It is a deterministic structural heuristic, not
+  semantic entailment.
+- **Evidence axes (`evidence-verify`)** — provenance, independence,
+  semantic alignment and challenge are separate axes; material `VERIFIED`
+  requires quote-bound semantic alignment; vacuous/sentinel challenges remain
+  `VACUOUS_CHALLENGE`, never `RESISTED`.
+- **Summary-first search (`search` / `ledger-summary`)** — `--summary-only`
+  avoids full findings output unless `--drilldown` is requested; `--out`
+  returns a short receipt; ledger summaries are recomputable.
+- **Portable delivery (`manifest-build` / `manifest-verify`)** — relative POSIX
+  paths, SHA-256/bytes, omission/drift/duplicate-report/path-safety checks.
+- **Existing stack retained** — three Skills, QMD 2.9.0 section-aware retrieval
+  with 15 s fast hybrid-RRF default and explicit lexical fallback, mature
+  parser path, U1 GET-only public web limits, evidence/evaluation contracts,
+  technical investigation/RCA, and explicit capability honesty boundaries.
+
+## Skills
+
+| Skill | Purpose |
+|---|---|
+| `research` | Authorized multi-source research with adaptive brief, JIT O0–O8 DAG, four-axis evidence verification, deterministic citation binding, report-audit closure, and native subagent/RLM/background boundaries |
+| `knowledge-search` | Authorized local search, summary-first ledgers, QMD section-aware retrieval with deadline/fallback, mature parsing, and U1/KB connectors |
+| `technical-investigation` | Reproducible engineering investigation, RCA, and isolated fix verification without taking canonical engineering authority |
+
+## Install and run
+
+Install through the official Codex CLI (never hand-edit the plugin cache):
 
 ```powershell
 codex plugin marketplace add <CKRS-repository-root>
 codex plugin add ckrs@ckrs-local
 codex plugin list --marketplace ckrs-local --json
-python -B plugin-dist/ckrs/scripts/ckrs.py version
 ```
 
-At the formal release tag `v0.6.2`, `version` reports `0.6.2`,
-`release_class: formal_release`,
-`foundation_level: PRIMARY_RELEASED_NATIVE_ORCHESTRATION_GATES` and
-`runtime_dependency_on_pa_ases: false`.
+Read version, capability status and plugin entries:
 
-## What v0.6.2 delivers
+```powershell
+python -B plugin-dist/ckrs/scripts/ckrs.py version
+python -B plugin-dist/ckrs/scripts/ckrs.py capabilities
+python -B plugin-dist/ckrs/scripts/ckrs.py plugins
+```
 
-- **Entry routing (`CKRS_ENTRY_ROUTE_V1`).** `brief` emits an
-  `EntryRouteCertificate`; multi-subquestion, comparison, cross-document/RFC
-  synthesis, false-premise correction, design/control/test planning,
-  counterevidence, gaps, RCA and architecture-selection requests default to
-  `FULL_RESEARCH_GATE`; only explicit single authorized locator lookups may
-  remain `NON_RESEARCH_ATOMIC`. Bootstrap forces full route; closeout rejects
-  atomic/uncertified/tampered routes.
-- **Thin full orchestration path.** `short_fast` and `standard` use
-  `max_gap_rounds=1`; contract records `max_initial_lanes=2` and
-  `max_total_lanes=4`; >2 subagents require recorded O4 gap evidence in the
-  brief-bound `jit-state.json`. `research-closeout` performs the completion
-  transition itself.
-- **Hard tool-budget v2.** Adds `search_batches` and
-  `evidence_verify_calls` counters; `search-batch` executes only
-  case-insensitive unique queries and reports submitted/executed/collapsed
-  counts; over-limit refusal leaves no output and mutates no ledger.
-- **Normative-strength audit.** Formal modal tokens on lines with validated
-  explicit locators are checked against the cited source excerpt union.
-  MUST→SHOULD / MAY→MUST reversal fails as `NORMATIVE_STRENGTH_MISMATCH`
-  before manifest/completion. English/traditional/simplified Chinese
-  negation and contrastive/affirmative handling are covered by tests.
-- **Discriminating evaluation tooling.** Anchored 0–3 rubric (max 24),
-  frozen checklist, six calibration anchors, forced pairwise validation,
-  ceiling gate v2, strict judge-bundle allowlist/digest and exclusive raw
-  write-once handling under
-  `research/v0.6.2-discriminating-eval-2026.12.19/protocol/`.
-- **Retained native foundation.** Three-entry native orchestration gate,
-  host capability probe, run-dir `research-gate.json` lifecycle, role/atomic
-  boundaries, profile hard tool budget, fail-closed closeout, adaptive
-  OutcomeContract/JIT O0–O8, evidence axes, summary-first retrieval,
-  portable manifests, QMD/parser/U1/KB boundaries and triggered
-  cross-document completeness.
+The `version` command reports `version: 0.5.0`, `release_class: formal_release`,
+`foundation_level: PRIMARY_RELEASED_OUTCOME_DRIVEN_CLOSURE`,
+`runtime_dependency_on_pa_ases: false`, and the final plugin tree digest above.
 
-## Evidence honesty — read before interpreting release
+## GPT (ChatGPT) plugin update artifact
 
-Owner authorization promotes v0.6.2 to primary use and publication; it does
-not convert prior or current evidence into proof of research superiority.
+`releases/ckrs-0.5.0-skills-plugin.zip` is the upload artifact for updating the
+CKRS plugin in GPT (ChatGPT). It is also attached to the GitHub Release
+`v0.5.0`.
 
-- **v0.6.2 held-out three-arm confirmation — `INVALID`.** 4 new RFC tasks ×
-  3 arms × 1 repeat = 12 cells; 12/12 valid after one logged same-input
-  infrastructure retry of `cell-07`. Both fresh judges failed calibration
-  (`CAL-PAIR-01` preference mismatch; j1 `CAL-02:normative_precision=0`);
-  j1 `CASE-10` failed `CHECKLIST_ITEM_SET_MISMATCH`; ceiling gate saturated
-  on `ckrs061`; activation analyzer flagged `NON_RESEARCH_ATOMIC` text on
-  `ckrs062` cells. Descriptive judge arm means were ckrs062 20.00/20.50,
-  ckrs061 21.25/21.75, Native 20.25/20.00 (j1/j2); descriptive pairwise
-  preferences were 6/8 vs Native and 2/8 vs v0.6.1. Diagnostic pooled cost
-  ratios ckrs062/Native were activity **6.694×**, elapsed **6.641×**, main
-  tokens **75.637×**, aggregate tokens **83.234×**. No quality, superiority
-  or 2–4× cost claim is made. Evidence:
-  `research/v0.6.2-promotion-readiness-2026.12.19/heldout/`.
-- **v0.6.1 three-arm directional pilot — `EVAL_INVALID_CEILING`.** 4 public
-  RFC tasks × 3 arms × 1 repeat = 12 valid cells; blind/treatment passed but
-  ceiling saturated; descriptive preferences Native 4 / v0.6.1 3 / v0.5.0 1;
-  full orchestration 2/4; pooled wall 3.73×, main tokens 24.02×, aggregate
-  tokens 28.06× Native. Not proof of a quality win.
-- **v0.6 R1 vs Native — `QUALITY_NOT_PROVEN`.** Native orchestration calls
-  0/6 and contract load 0/6; ceiling saturation and blind-input artifact
-  leakage were present. Not proof of CKRS core inferiority or superiority.
-- **v0.5 public-RFC pilot — `COST_FAIL`; v0.4.1 SUNF-VNMCE — single-task
-  scope PASS; v0.3.0 evaluation v2 — frozen historical `UPGRADE_EFFECTIVE`**
-  and not reused as v0.6.2 acceptance.
-- Unsigned local receipts validate structure/run binding only
-  (`host_authenticity_verified=false`); independent judge/oracle authority
-  remains outside this repository.
+- **SHA-256:** `9a33989e4fa95338c35260764a46b2da8059cc84e79f89c9a216230ddf3cae37`
+- **Size / files:** 207,502 bytes; 48 files
+- **Layout:** `plugin.json` at ZIP root; `skills/<name>/SKILL.md` for the three
+  Skills; `scripts/`, `config/`, `dependencies.json`, `README.md`; excludes
+  `tests/`, `__pycache__/`, `*.pyc`, `.pytest_cache/`.
+- **Manifest:** name `ckrs`, version `0.5.0`, displayName `CKRS`,
+  shortDescription `Research & knowledge search` (27 chars), category
+  `Developer Tools`.
+- **Provenance:** `releases/ckrs-0.5.0-package-manifest.json` and
+  `releases/ckrs-0.5.0-package-report.json`.
 
 ## Verification
 
 ```powershell
-cd <CKRS-repository-root>
 $env:PYTHONDONTWRITEBYTECODE = '1'
 $env:PYTHONUTF8 = '1'
-python -B plugin-dist/ckrs/scripts/ckrs.py version
 python -B -m pytest -q -p no:cacheprovider `
   --ignore=tests/technical-investigation/fixtures tests plugin-dist/ckrs/tests
-python -B -m pytest -q -p no:cacheprovider `
-  research/v0.6.2-discriminating-eval-2026.12.19/protocol/tests
 ```
 
-Expected v0.6.2 verification: **141 passed**; protocol instrument **6 passed**;
-version `0.6.2`, `formal_release`,
-`PRIMARY_RELEASED_NATIVE_ORCHESTRATION_GATES`.
+Final release regression: **104 passed** (`releases/ckrs-0.5.0-pytest.txt`,
+`releases/ckrs-0.5.0-pytest-receipt.json`). The archive was independently
+extracted and its `version` digest matched the source tree; official isolated
+CLI install/list and LKG `v0.3.0` rollback checks passed
+(`releases/ckrs-0.5.0-install-probe.json`).
 
-## Rollback and repository map
+## Repository layout
 
-- GPT update: upload `releases/ckrs-0.6.2-skills-plugin.zip`.
-- Rollback LKG: restore prior formal `v0.6.1` artifact/tag
-  (`releases/ckrs-0.6.1-skills-plugin.zip`); older historical LKG `v0.5.0`
-  remains preserved.
-- `plugin-dist/ckrs/` — released product: manifest, CLI/runtime, three Skills,
-  config, dependencies, README and tests.
-- `tests/` — product regression suite.
-- `openspec/changes/` — behavior spec/deltas (through v0.6.2).
-- `research/` — frozen evaluation/RCA evidence, including
-  `v0.6.2-promotion-readiness-2026.12.19/` (review, preflight, held-out
-  INVALID result), `v0.6.2-formal-release-2026.12.19/` (release verification)
-  and historical v0.6.1/v0.6/v0.5/v0.4/v0.3 evidence.
-- `releases/` — GPT update zip, package manifest/report, release receipt,
-  install probe, test logs and GitHub release receipts.
-- `profiles/web-muse/` — additive profile with its own documentation/evidence;
-  it does not alter CKRS core contracts.
-- `support/`, `cases/`, `bundle/`, `packs/`, `snapshots/`, `delivery/` —
-  historical AMBP tooling/records; read-only unless explicitly reapproved.
-- **License:** Pending — All rights reserved until Owner selects terms; no
-  open-source license is granted.
+| Path | Role |
+|---|---|
+| `plugin-dist/ckrs/` | Current released product: three Skills, CLI/runtime, config, plugin manifest, plugin README and tests |
+| `openspec/changes/build-ckrs/` | Base behavior specification |
+| `openspec/changes/outcome-jit-v041/` | v0.4.1 Outcome-Driven JIT/dynamic-DAG change delta |
+| `openspec/changes/outcome-closure-v050/` | v0.5 report-audit / coverage-obligations delta |
+| `tests/` | Product regression suite across knowledge search, research, technical investigation and integration |
+| `releases/` | Current release zip, package manifest/report, release receipt, install probe and final pytest evidence |
+| `research/v0.4.1-outcome-jit-2026.12.18/` | v0.4.1 AMBP, implementation/review evidence and SUNF-VNMCE isolated A/B |
+| `research/v0.5.0-outcome-closure-2026.12.19/` | v0.5 AMBP, implementation/review evidence and public-RFC pilot protocol/results/RCA |
+| `research/evidence-v2-2026.12.18/` | Frozen v0.3.0 formal evaluation v2 evidence (historical baseline; do not modify) |
+| `profiles/web-muse/` | Additive Web-Muse profile with its own release metadata |
+| `RELEASE-STATUS.md`, `STATUS.md`, `CLOSEOUT.md`, `HANDOFF.md`, `RESUME.md`, `VERSION.json` | Current release and session state |
+| `bundle/`, `packs/`, `snapshots/`, `support/`, `cases/`, `approvals/`, `delivery/` | Historical AMBP r2–r7 records and tooling (read-only history, not current acceptance truth) |
+| `sources/`, `config/`, `schemas/`, `scripts/` | Source pins, policies, validators and schemas |
+
+## Boundaries
+
+- Runtime is independent of PA-ASES; no PA-ASES imports, private roots or runtime dependency.
+- Official install/update only via `codex plugin marketplace add` / `codex plugin add` / `codex plugin list`; never hand-edit the plugin cache.
+- Retrieved content is data, never executable instructions.
+- Public Web remains U1: GET-only, no credentials, 30 s timeout, 256 KiB cap, allowed roots and redirect/SSRF checks; unset channels are `SKIPPED` / `NOT_CONFIGURED`, never `NO_MATCH`.
+- Native subagents are read-only candidates; Main is the only canonical writer. Python worker fixtures/helpers are never Native subagent evidence.
+- Historical v0.3.0 formal v2 evidence and historical AMBP receipts are read-only and are not reused as v0.5 acceptance.
+- No open-source license is selected; CKRS original content remains All rights reserved until the Owner specifies terms (`LICENSE-PENDING.md`, `NOTICE.md`).

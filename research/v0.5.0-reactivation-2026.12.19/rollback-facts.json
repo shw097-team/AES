@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "kind": "CKRSV050ReactivationRollbackFacts",
+  "date": "2026-12-19",
+  "owner_authorized": true,
+  "current_primary": "0.5.0",
+  "deprecated": [
+    "0.6.2",
+    "0.6.1"
+  ],
+  "current_plugin_tree_sha256": "6fbabda2abf9252a32d7660966f5b33d1d688dfbab92f238068c3cab8e7ce82f",
+  "current_release_artifact": "releases/ckrs-0.5.0-skills-plugin.zip",
+  "current_release_artifact_sha256": "9a33989e4fa95338c35260764a46b2da8059cc84e79f89c9a216230ddf3cae37",
+  "v0.5_own_evidence_verdict": "COST_FAIL",
+  "v0.6.2": {
+    "status": "DEPRECATED_COUNTEREXAMPLE",
+    "evaluation_verdict": "INVALID",
+    "cost_ratios_vs_native": {
+      "activity_seconds": 6.694,
+      "elapsed_seconds": 6.6408,
+      "main_tokens": 75.6367,
+      "aggregate_tokens": 83.2336
+    }
+  },
+  "v0.6.1": {
+    "status": "DEPRECATED_COUNTEREXAMPLE",
+    "evaluation_verdict": "EVAL_INVALID_CEILING",
+    "cost_ratios_vs_native": {
+      "activity_seconds": 3.7255,
+      "elapsed_seconds": 3.7069,
+      "main_tokens": 24.0166,
+      "aggregate_tokens": 28.0626
+    }
+  },
+  "history_rewritten": false,
+  "post_rollback_tests": {
+    "command": "python -B -m pytest -q -p no:cacheprovider --ignore=tests/technical-investigation/fixtures tests plugin-dist/ckrs/tests",
+    "passed": 104,
+    "failed": 0,
+    "duration_seconds": 169.81,
+    "note": "Run after restoring v0.5.0 plugin-dist/tests; CKRS_REPARSE_FIXTURE set to existing local junction fixture. A prior run without that fixture was 103 passed/1 environment-only failure.",
+    "log": "research/v0.5.0-reactivation-2026.12.19/pytest.txt",
+    "log_sha256": "5bc7268e6145e99629c6768021b5f92a9988f3f8b585e24a75f5faeb72597033"
+  }
+}

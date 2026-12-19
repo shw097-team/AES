@@ -18,16 +18,9 @@ from ckrs_runtime.core import (
     write_json_atomic,
 )
 from ckrs_runtime.core import is_reparse_point
-from ckrs_runtime.orchestration import (
-    charge_tool_budget, enforce_research_gate,
-)
 
 
 class JsonParser(argparse.ArgumentParser):
-    def __init__(self, *args, **kwargs):
-        kwargs.setdefault("allow_abbrev", False)
-        super().__init__(*args, **kwargs)
-
     def error(self, message):
         raise CliError("BAD_ARGUMENTS", message, 2)
 
@@ -263,19 +256,7 @@ def cmd_eng_research(args: list[str], ctx: dict) -> dict:
     p = JsonParser(prog="ckrs engineering-research", add_help=False)
     p.add_argument("--input", type=Path, required=True)
     p.add_argument("--out", type=Path)
-    p.add_argument("--run-dir", type=Path)
-    p.add_argument("--actor")
-    p.add_argument("--non-research-atomic", action="store_true")
     ns = p.parse_args(args)
-    if ns.run_dir is not None and ns.non_research_atomic:
-        raise CliError(
-            "BAD_ARGUMENTS",
-            "--run-dir 與 --non-research-atomic 不可同時使用", 2)
-    if ns.run_dir is None and not ns.non_research_atomic:
-        raise CliError(
-            "ORCHESTRATION_REQUIRED",
-            "engineering-research 需要 --run-dir；相容舊呼叫必須顯式 "
-            "--non-research-atomic（不是研究 treatment）", 3)
     raw, resolved, _ = read_file_checked(ns.input)
     case = json.loads(raw.decode("utf-8-sig"))
     if case.get("apply_canonical") is True:
@@ -286,11 +267,6 @@ def cmd_eng_research(args: list[str], ctx: dict) -> dict:
         project = (resolved.parent / project).resolve()
     if not project.is_dir():
         raise CliError("PROJECT_MISSING", str(project), 2)
-    budget = None
-    if ns.run_dir:
-        enforce_research_gate(ns.run_dir, "engineering-research", ns.actor)
-        budget = charge_tool_budget(
-            ns.run_dir, "engineering-research", queries=0, drilldown=False)
     original = _tree_hash(project)
     files = [p for p in sorted(project.rglob("*")) if p.is_file()
              and "__pycache__" not in p.parts and ".git" not in p.parts][:64]
@@ -358,12 +334,7 @@ def cmd_eng_research(args: list[str], ctx: dict) -> dict:
     if ns.out:
         ns.out.mkdir(parents=True, exist_ok=True)
         write_json_atomic(ns.out / "engineering-research.json", result)
-    receipt = {"ok": True, "result": result}
-    if budget is not None:
-        receipt["budget"] = budget
-    else:
-        receipt["treatment_class"] = "NON_RESEARCH_ATOMIC"
-    return receipt
+    return {"ok": True, "result": result}
 
 
 def register(api) -> None:

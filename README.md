@@ -31,7 +31,7 @@ at runtime.
 | Install / rollback | Official isolated Codex CLI install tree match; LKG `v0.6.1` rollback/restore passed (`releases/ckrs-0.6.2-install-probe.json`) |
 | Release evidence | `research/v0.6.2-formal-release-2026.12.19/` |
 | Pre-release evidence | `research/v0.6.2-promotion-readiness-2026.12.19/` |
-| GitHub Release | `v0.6.2` (publication receipt in `releases/ckrs-0.6.2-github-publication.json`) |
+| GitHub Release | `v0.6.2` — https://github.com/shw097-team/CKRS/releases/tag/v0.6.2 (`releases/ckrs-0.6.2-github-publication.json`) |
 
 ### GPT (ChatGPT) plugin update
 

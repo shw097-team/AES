@@ -24,8 +24,9 @@
   `releases/ckrs-0.6.2-package-report.json` (SHA-256
   `52d956f4f3084e73f561e9676f0e918eafcafb5abbc09f89367c12e571dd4e3e`)
 - **Release receipt:** `releases/ckrs-0.6.2-release-receipt.json`
-- **GitHub Release:** `v0.6.2` — publication evidence
-  `releases/ckrs-0.6.2-github-publication.json`
+- **GitHub Release:** `v0.6.2` (release id `489169094`, asset id `906374566`) —
+  https://github.com/shw097-team/CKRS/releases/tag/v0.6.2 ; publication
+  evidence `releases/ckrs-0.6.2-github-publication.json`
 - **GPT update artifact:** `releases/ckrs-0.6.2-skills-plugin.zip`
 - **License:** Pending — All rights reserved until Owner selects terms
   (`LICENSE-PENDING.md`, `NOTICE.md`).

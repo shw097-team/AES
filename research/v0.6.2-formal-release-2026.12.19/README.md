@@ -33,6 +33,14 @@ Status: **FORMAL_RELEASED / PRIMARY / CLOSED** (Owner-authorized 2026-12-19)
   installed tree = source tree (`releases/ckrs-0.6.2-install-probe.json`).
 - LKG rollback drill: extracted `v0.6.1` zip, switched active, readback
   `0.6.1`, restored `0.6.2`; passed (`package-report.json`).
+- GitHub Release: `v0.6.2` (release id `489169094`) —
+  https://github.com/shw097-team/CKRS/releases/tag/v0.6.2 ; asset
+  `ckrs-0.6.2-skills-plugin.zip` id `906374566`, downloaded SHA-256/size
+  verified (`releases/ckrs-0.6.2-github-publication.json`).
+- Push readback: `main` release commit
+  `462430d102de16cd1850904afe40b175f911ec6a`; annotated tag object
+  `dfcdd130c3af7acc032ee6f6c66e819cde15bf53`
+  (`releases/ckrs-0.6.2-push-readback.json`).
 
 ## Evidence honesty
 

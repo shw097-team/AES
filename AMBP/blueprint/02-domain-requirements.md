@@ -1,14 +1,14 @@
-# 02 — Domain & Requirements（v0.2.0 升級候選；歷史基準 v0.1.0）
+# 02 — Domain & Requirements（v0.2.0 主用版本 MAIN_PRIMARY；歷史基準 v0.1.0）
 
-> 版本註記：本文 §1–§v0.1.0 需求 為 v0.1.0 原始藍圖（歷史）；v0.2.0 升級契約見文末「v0.2.0 升級補充」。衝突時以 v0.2.0 補充、`sources.json` r2、OpenSpec `REQ-AES-013..016`、`OWNER-AUTHORIZATION-2026-12-19-r2.md` 為準。
+> 版本註記：本文 §1–§v0.1.0 需求 為 v0.1.0 原始藍圖（歷史）；v0.2.0 主用契約（MAIN_PRIMARY；Owner 2026-12-19 由候選升格）見文末「v0.2.0 升級補充」。衝突時以 v0.2.0 補充、`sources.json` r2、OpenSpec `REQ-AES-013..016`、`OWNER-AUTHORIZATION-2026-12-19-r2.md` 為準。
 
 | 欄位 | 內容 |
 |---|---|
-| AMBP | AES v0.2.0（v0.1.0→v0.2.0 升級候選；歷史基準 v0.1.0） |
+| AMBP | AES v0.2.0 主用版本 MAIN_PRIMARY（Owner 2026-12-19 由候選升格；歷史基準 v0.1.0） |
 | 日期 | 2026-12-19（Asia/Taipei） |
 | 規範範圍 | AES 的領域語彙、主權邊界、bounded orchestration、效果身分、lane、證據、CEE、交付與安全 |
 | 上位文件 | `AMBP/GOAL.md`、`AMBP/blueprint/01-intent-outcomes.md` |
-| 狀態 | Candidate；`REQ-AES-001`..`REQ-AES-012` 為 v0.1.0 歷史驗收要求，v0.2.0 新增 `REQ-AES-013..016`（見文末）並未構成正式釋出宣告 |
+| 狀態 | 主用版本 MAIN_PRIMARY（v0.2.0；Owner 2026-12-19 升格並併入 main）；`REQ-AES-001`..`REQ-AES-012` 為 v0.1.0 歷史驗收要求，v0.2.0 新增 `REQ-AES-013..016`（見文末）；不構成正式釋出宣告 |
 
 ## 1. Normative language and scope
 

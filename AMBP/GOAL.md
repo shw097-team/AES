@@ -1,4 +1,4 @@
-# AES v0.2.0 Goal（v0.1.0 → v0.2.0 升級；AMBP 2026.12.19-r2）
+# AES v0.2.0 Goal（v0.1.0 → v0.2.0 主用版本 MAIN_PRIMARY；AMBP 2026.12.19-r2）
 
 > 版本註記：本文 §1–§8 為 v0.1.0 原始 GOAL（歷史；其中 `最多 5 iterations` 屬 v0.1.0）；現行 v0.2.0 升級契約與 `≤3 iterations` 全棧 LOOP 以 §9 與 `OWNER-AUTHORIZATION-2026-12-19-r2.md` 為準。
 
@@ -73,3 +73,9 @@ AES（Agentic Engineering Stack）是既有 PA-ASES 與 CKRS 的組合／路由�
   3. **CEE 完整性**：每次載入重算 prereg digest、trial 綁 matching registration_digest；holdout seal → record trials → open_holdout（重雜湊）→ evaluate（要求 opened 且重雜湊）；缺/改 holdout 拒；單 writer lock（`STUDY_BUSY`）；`confidence == 1 - alpha`；pair_id strip 正規化；cost/tokens/wall_seconds 非負；`synthetic_demo` 的 `claim_scope` 固定 `NOT_PROVEN`。
   4. **契約硬化**：full profile validation；scope 拒絕對/drive/UNC/`..`、正規化 `./`、重複 `/` 與大小寫；probe token 邊界；manifest 相對 exclude/out 自身排除/excluded 記錄/duplicate・file_count・total_bytes・sha 檢查/symlink 不跟隨；bundle 必要 5 成員與 unique/role/安全路徑；CKRS bridge dict/containment；argparse 一律 JSON error exit 2；新增 `activation`/`lanes` CLI。
 - **不變邊界**：`1+1>2`、品質/成本勝過原生維持 `NOT_PROVEN`；native Plan E2E `LIMITED`（本機 `plan_available=false`）；`host_authenticity_verified=false`；PA-ASES `PRODUCT_HOLD`/J5 pending、CKRS v0.6.1 release/license `PENDING`、AES LICENSE 待 Owner 選定；不改 `PA-ASES_Workspace`／`CKRS_Workspace`；候選版本 `0.2.0`、AMBP `2026.12.19-r2` 仍為 `FIRST_USABLE_CANDIDATE` 升級候選，不是正式 release。
+
+## 10. v0.2.0 主用升格與結案（Owner 2026-12-19 授權）
+
+- **Owner 授權**（`OWNER-AUTHORIZATION-2026-12-19-main-promotion.md`）：把本 session 執行內容上推 AES repo；將 **AES 本體 v0.2.0 由候選升格為主用（`MAIN_PRIMARY`）並併入 `main`**；進行工程衛生整理與完整結案／移交。
+- **升格涵蓋**：AES repo 原始碼、測試、AMBP `2026.12.19-r2` bundle、docs、evidence、manifest 均在 `main`；本地指定資料夾 `C:\Projects\Agent_Workspace\AES_Workspace\AES` 與 main/origin/main 同步；候選狀態字樣已更新為主用；歷史 v0.1.0 段落保留並標明歷史。
+- **仍維持不變**：`1+1>2`、品質/成本優勢 `NOT_PROVEN`；native Plan E2E `LIMITED`；`host_authenticity_verified=false`；本地證據 `TEST_ENV_ONLY`；formal release `NOT_AUTHORIZED`；AES LICENSE `PENDING`；PA-ASES `PRODUCT_HOLD`/J5 pending、CKRS v0.6.1 release/license `PENDING`；PA-ASES_Workspace/CKRS_Workspace 唯讀未改。主用升格不等於正式 OSS release、J5 或外部 HOLD 解除。

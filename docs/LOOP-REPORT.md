@@ -2,7 +2,9 @@
 
 ## 結論
 
-- **交付狀態**：AES `0.2.0` 升級候選（AMBP `2026.12.19-r2`），仍為 `FIRST_USABLE_CANDIDATE`（非正式 release；`formal_release=NOT_AUTHORIZED`）。
+> 2026-12-19 後續：Owner 已授權將 v0.2.0 由候選升格為主用（MAIN_PRIMARY）並併入 main；見 `CLOSEOUT.md`、`HANDOFF.md` 與 `AMBP/governance/CR-REGISTER.md` CR-AES-011。
+
+- **交付狀態**：AES `0.2.0` **主用版本 `MAIN_PRIMARY`**（AMBP `2026.12.19-r2`；Owner 2026-12-19 由候選升格並併入 main）；`1+1>2` 等主張與外部 HOLD 不變；非正式 OSS release（`formal_release=NOT_AUTHORIZED`）。
 - **本輪完成**：activation 強制閘門（CLI＋SQLite 單一 active Goal/Plan＋round/effect 消費）、全 effect mission 隔離、CEE 完整性硬化、manifest/bundle/CKRS bridge/CLI/profile/scope/probe/lane worktree 硬化、AMBP r2 更新＋PA-ASES Blueprint Compiler 重編 bundle、CKRS 0.6.1 research gate（2 讀子代理＋strict closeout）、真跑測試/E2E、fresh review、manifest/secret scan/push/readback 與 clean clone 驗證（見 `evidence/*`）。
 - **保留邊界**：`1+1>2`、品質/成本勝過原生＝`NOT_PROVEN`；native Plan E2E＝`LIMITED`（`plan_available=false`）；`host_authenticity_verified=false`；PA-ASES `PRODUCT_HOLD`/J5 pending；CKRS v0.6.1 release/license 與 AES LICENSE 不變（`LICENSE-PENDING.md`）；PA-ASES/CKRS 原 workspace 全程唯讀未改。
 

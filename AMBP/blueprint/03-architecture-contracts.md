@@ -1,6 +1,6 @@
-# 03 Architecture & Contracts — AES v0.2.0 升級候選（歷史基準 v0.1.0）
+# 03 Architecture & Contracts — AES v0.2.0 主用版本 MAIN_PRIMARY（歷史基準 v0.1.0）
 
-> 版本註記：本文 §1–§v0.1.0 契約 為 v0.1.0 原始藍圖（歷史）；v0.2.0 升級契約見文末「v0.2.0 升級補充」。衝突時以 v0.2.0 補充、`sources.json` r2、OpenSpec `REQ-AES-013..016`、`OWNER-AUTHORIZATION-2026-12-19-r2.md` 為準。
+> 版本註記：本文 §1–§v0.1.0 契約 為 v0.1.0 原始藍圖（歷史）；v0.2.0 主用契約（MAIN_PRIMARY；Owner 2026-12-19 由候選升格）見文末「v0.2.0 升級補充」。衝突時以 v0.2.0 補充、`sources.json` r2、OpenSpec `REQ-AES-013..016`、`OWNER-AUTHORIZATION-2026-12-19-r2.md` 為準。
 
 
 | 欄位 | 內容 |
@@ -9,7 +9,7 @@
 | Blueprint revision | `2026.12.19-r2`（v0.2.0；v0.1.0 歷史基準 `r1`） |
 | 套件 | `aes` `0.2.0`（`__version__ = "0.2.0"`、`VERSION = "0.2.0"`、`AMBP_REVISION = "2026.12.19-r2"`） |
 | Profile | `aes-joint`（`core/profiles/aes-joint.json`；schema kind `AES_JOINT_PROFILE`） |
-| 狀態 | `FIRST_USABLE_CANDIDATE`；**非正式釋出**（`formal_release = NOT_AUTHORIZED`） |
+| 狀態 | 主用版本 `MAIN_PRIMARY`（v0.2.0；Owner 2026-12-19 升格並併入 main）；**非正式 OSS 釋出**（`formal_release = NOT_AUTHORIZED`） |
 | Canonical writer | Main（唯一 canonical writer／merge writer） |
 | Runtime | Python 3.11+、**stdlib only**、測試無網路 |
 

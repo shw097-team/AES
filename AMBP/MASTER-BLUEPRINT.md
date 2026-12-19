@@ -1,7 +1,7 @@
 # AES — Agent-Ready Master Blueprint（2026.12.19-r2, v0.2.0）
 
 **產品：** AES — Agentic Engineering Stack（PA-ASES × CKRS 的組合與路由契約）
-**狀態：** `FIRST_USABLE_CANDIDATE`（v0.2.0 升級候選）；`1+1>2`＝`NOT_PROVEN`；正式 release＝`NOT_AUTHORIZED`
+**狀態：** **主用版本 `MAIN_PRIMARY`**（v0.2.0；Owner 2026-12-19 由候選升格並併入 main；v0.1.0 `FIRST_USABLE_CANDIDATE` 為歷史基準）；`1+1>2`＝`NOT_PROVEN`；正式 OSS release＝`NOT_AUTHORIZED`
 **權威：** Owner 2026-12-19 授權（`OWNER-AUTHORIZATION-2026-12-19.md`）> 本藍圖 / `core/profiles/aes-joint.json` > 其他文件
 **版本註記：** 本文 §1–§8 為 v0.1.0（r1）歷史內容；現行 v0.2.0（r2）變更、activation 強制閘門與誠實邊界以 §9 為準。
 **主角度：** 前輪《AES_PA-ASES × CKRS 全域整合升級藍圖》＋《AES × PA-ASES × CKRS 全域整合升級：鑑定、交叉比對與可執行方案》之修正後整合
@@ -94,7 +94,7 @@ Owner (single) ──> Native Codex: Goal / ExecPlan(portable if no native plan)
 4. 續作前先決定：是否取得 native Plan（或維持 portable fallback）、是否核准 CEE 真 study、是否要修改 CKRS CI／PA-ASES（各需各自 CR；AES repo 不代做）。
 5. 任何新變更：加 schema/negative tests → 更新 `AMBP/sources.json` 並重建 bundle → 跑全套＋E2E → 更新 loop/evidence → 重建 `DELIVERY-MANIFEST.json` → 才 PR。
 
-> **交付裁決：** AES v0.2.0 升級候選為 `FIRST_USABLE_CANDIDATE`（v0.1.0→v0.2.0）；本地證據 `TEST_ENV_ONLY`。`1+1>2`、品質/成本勝過原生、formal release 皆 **NOT_PROVEN / NOT_AUTHORIZED**；PA-ASES `PRODUCT_HOLD`、J5 pending；CKRS v0.6.1 既有狀態不變。
+> **交付裁決：** AES v0.2.0 已由 Owner 2026-12-19 授權升格為主用版本 `MAIN_PRIMARY` 並併入 main（v0.1.0→v0.2.0；v0.1.0 為歷史 first usable candidate）；本地證據 `TEST_ENV_ONLY`。`1+1>2`、品質/成本勝過原生、formal release 皆 **NOT_PROVEN / NOT_AUTHORIZED**；PA-ASES `PRODUCT_HOLD`、J5 pending；CKRS v0.6.1 既有狀態不變。
 
 ## 8. Reuse-first 與最小自建（Owner 2026-12-19 追加）
 
@@ -118,3 +118,10 @@ Owner (single) ──> Native Codex: Goal / ExecPlan(portable if no native plan)
 | CLI/版本 | argparse errors 一律 JSON exit 2；版本 `0.2.0`、`ambp_revision 2026.12.19-r2`、profile `product_version 0.2.0` | `cli.py`、`__init__.py`、`pyproject.toml` | AC-01、AC-24 |
 
 **證據與邊界（v0.2.0）**：本升級以 CKRS 0.6.1 Native Orchestration Gate 進行授權研究（結構性 `STRUCTURAL_ONLY_LOCAL_TEST`、`host_authenticity_verified=false`），以 PA-ASES Blueprint Compiler runtime 唯讀重編 `AMBP/bundle`（6 成員）並由 `paases_bridge` 驗證；本地 pytest、E2E、manifest、secret scan、fresh review 與 push readback 為 `TEST_ENV_ONLY` 證據。`1+1>2`、品質/成本優勢、native Plan E2E、真 host attestation、remote required CI、正式 release/license、PA-ASES J5/PRODUCT_HOLD 全部維持 `NOT_PROVEN`/`LIMITED`/`HOLD`；CR-AES-006..010 只於本次 Owner 任務授權範圍內記錄，其餘維持 `PROPOSED`。
+
+## 10. 主用升格、結案與移交（Owner 2026-12-19）
+
+- **狀態變更**：AES 本體 v0.2.0（AMBP `2026.12.19-r2`）由 Owner 2026-12-19 授權**由候選升格為主用 `MAIN_PRIMARY`**，所有通過審查的內容已在 `main` 並推送至 `shw097-team/AES`；本地 `AES_Workspace\AES` 與 main/origin/main 同步。
+- **AMBP 契約不變**：`sources.json`/bundle 仍為 r2、digest `20125757cffa878e60c9fa45e7a8e08cab0c564a4f28223d1c01564de5a89152`；version `0.2.0`；tests 107（0 failed/error、1 具名 skip）。
+- **結案/移交**：repo 根 `CLOSEOUT.md`、`HANDOFF.md`；Owner 授權 `OWNER-AUTHORIZATION-2026-12-19-main-promotion.md`；CR-AES-011（主用升格）。
+- **不變邊界**：`1+1>2`/品質/成本優勢 `NOT_PROVEN`；native Plan E2E `LIMITED`；`host_authenticity_verified=false`；formal OSS release `NOT_AUTHORIZED`；AES LICENSE `PENDING`；PA-ASES `PRODUCT_HOLD`/J5、CKRS v0.6.1 release/license `PENDING`；PA-ASES_Workspace/CKRS_Workspace 未改。主用升格不等於正式資格或外部 HOLD 解除。

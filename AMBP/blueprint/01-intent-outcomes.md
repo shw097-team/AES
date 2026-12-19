@@ -1,12 +1,12 @@
-# 01 — Intent & Outcomes（v0.2.0 升級候選；歷史基準 v0.1.0）
+# 01 — Intent & Outcomes（v0.2.0 主用版本 MAIN_PRIMARY；歷史基準 v0.1.0）
 
-> 版本註記：本文 §1–§11 為 v0.1.0 原始藍圖（歷史）；v0.2.0 升級契約見文末「v0.2.0 升級補充」。衝突時以 v0.2.0 補充、`sources.json` r2、OpenSpec `REQ-AES-013..016`、`OWNER-AUTHORIZATION-2026-12-19-r2.md` 為準。
+> 版本註記：本文 §1–§11 為 v0.1.0 原始藍圖（歷史）；v0.2.0 主用契約（MAIN_PRIMARY；Owner 2026-12-19 由候選升格）見文末「v0.2.0 升級補充」。衝突時以 v0.2.0 補充、`sources.json` r2、OpenSpec `REQ-AES-013..016`、`OWNER-AUTHORIZATION-2026-12-19-r2.md` 為準。
 
 | 欄位 | 內容 |
 |---|---|
-| AMBP | AES v0.2.0（Agentic Engineering Stack；v0.1.0→v0.2.0 升級候選） |
+| AMBP | AES v0.2.0 主用版本 MAIN_PRIMARY（Agentic Engineering Stack；Owner 2026-12-19 由候選升格） |
 | 日期 | 2026-12-19（Asia/Taipei） |
-| 狀態 | Candidate／v0.2.0 升級候選（歷史基準 v0.1.0）；非正式產品資格 |
+| 狀態 | 主用版本 MAIN_PRIMARY（v0.2.0；Owner 2026-12-19 升格；歷史基準 v0.1.0）；非正式產品 qualification |
 | 範圍 | AES 組合／路由契約、薄 `aes-joint` profile、`python -m aes`、AMBP 與驗證證據 |
 | 邊界 | PA-ASES `PRODUCT_HOLD`／J5 pending 不變；不改 `PA-ASES_Workspace` 或 `CKRS_Workspace` |
 

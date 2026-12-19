@@ -1,13 +1,13 @@
-# 04 Implementation & Verification — AES v0.2.0 升級候選（歷史基準 v0.1.0）
+# 04 Implementation & Verification — AES v0.2.0 主用版本 MAIN_PRIMARY（歷史基準 v0.1.0）
 
-> 版本註記：本文 §1–§v0.1.0 實作 為 v0.1.0 原始藍圖（歷史）；v0.2.0 升級契約見文末「v0.2.0 升級補充」。衝突時以 v0.2.0 補充、`sources.json` r2、OpenSpec `REQ-AES-013..016`、`OWNER-AUTHORIZATION-2026-12-19-r2.md` 為準。
+> 版本註記：本文 §1–§v0.1.0 實作 為 v0.1.0 原始藍圖（歷史）；v0.2.0 主用契約（MAIN_PRIMARY；Owner 2026-12-19 由候選升格）見文末「v0.2.0 升級補充」。衝突時以 v0.2.0 補充、`sources.json` r2、OpenSpec `REQ-AES-013..016`、`OWNER-AUTHORIZATION-2026-12-19-r2.md` 為準。
 
 
 | 欄位 | 內容 |
 |---|---|
 | 日期 | 2026-12-19（Asia/Taipei） |
 | Revision | `2026.12.19-r2`（v0.2.0 現行；v0.1.0 歷史 `r1`） |
-| 目標交付 | `aes` `0.2.0` 升級候選 `FIRST_USABLE_CANDIDATE`（**非正式釋出**；`formal_release=NOT_AUTHORIZED`） |
+| 目標交付 | `aes` `0.2.0` 主用版本 `MAIN_PRIMARY`（Owner 2026-12-19 由候選升格並併入 main；**非正式 OSS 釋出**；`formal_release=NOT_AUTHORIZED`） |
 | 驗證狀態 | 以 Main 保存的真實執行輸出與 digest 為準；最終狀態見 `AMBP/acceptance/cases.tsv`（AC-AES-01..18 `PASS_TESTED`（AC-18 具 commit `8463f09` readback 與 clean-clone verify））與 `evidence/tests/pytest-receipt.json`（77 tests） |
 | 測試環境 | Python 3.11+、pytest、runtime stdlib only、**不需網路** |
 | 實作模組 | `src/aes/{__init__,__main__,cli,orchestration,round_guard,cee,ckrs_bridge,paases_bridge,evidence}.py` |

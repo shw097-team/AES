@@ -45,3 +45,4 @@
 
 **v0.2.0 交付固定點（Iteration 3）**：遠端 `shw097-team/AES` main commit `657b29cd5c38c8cbea80ae67edfcdf3f95dd94b2`、tree `452976d2d4089918a1ced14c95d4adc679834aec` 已由 `delivery/readback-v02.json` 驗證一致；remote clean clone `clean-clone-v02` 之 version/doctor/verify-manifest/pytest 全過（`delivery/clean-clone-verify-v02.json`）。本封存 commit 的遠端讀回/clean-clone 結果另存 `delivery/readback-v02-final.json`、`delivery/clean-clone-verify-v02-final.json`。全部仍為 local/candidate `TEST_ENV_ONLY`，不宣正式 qualification、J5、remote required check 或 `1+1>2`。
 
+> **主用升格（2026-12-19）**：AES v0.2.0 已由 Owner 升格為主用版本 `MAIN_PRIMARY` 並併入 main；本頁 v0.2.0 證據清單與讀回 receipts 仍適用，最終主用升格 readback/clean-clone 見 `AES_Workspace/upgrade-2026.12.19-r2/delivery/readback-main-primary.json`、`clean-clone-verify-main-primary.json` 與 `CLOSEOUT.md`。

@@ -1,6 +1,6 @@
 # AES Capability Specification — `build-aes`
 
-本規格定義 AES `v0.2.0`（`AMBP_REVISION="2026.12.19-r2"`）first usable 候選之規範性契約。`MUST`／`SHALL` 表示必要條件；缺證據、缺 receipt、tamper、skip 或未量測 telemetry 一律不得視為 PASS。本 change 不改變 PA-ASES `PRODUCT_HOLD`／J5 pending、CKRS license `PENDING`，也不宣告正式釋出或 `1+1>2`。
+本規格定義 AES `v0.2.0`（`AMBP_REVISION="2026.12.19-r2"`）主用版本（`MAIN_PRIMARY`；Owner 2026-12-19 由候選升格並併入 main；v0.1.0 為歷史 first usable candidate）之規範性契約。`MUST`／`SHALL` 表示必要條件；缺證據、缺 receipt、tamper、skip 或未量測 telemetry 一律不得視為 PASS。本 change 不改變 PA-ASES `PRODUCT_HOLD`／J5 pending、CKRS license `PENDING`，也不宣告正式釋出或 `1+1>2`。
 
 ## ADDED Requirements
 

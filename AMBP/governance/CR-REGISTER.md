@@ -2,7 +2,7 @@
 
 | 欄位 | 內容 |
 |---|---|
-| Mission / Project | AES（PA-ASES × CKRS 組合契約；Candidate / First Usable） |
+| Mission / Project | AES（PA-ASES × CKRS 組合契約；v0.2.0 主用版本 MAIN_PRIMARY，Owner 2026-12-19 由候選升格並併入 main） |
 | 日期 | 2026-12-19（Asia/Taipei） |
 | AMBP Revision | `2026.12.19-r1`（v0.1.0 歷史基準）；`2026.12.19-r2`（v0.2.0 升級，見下方 CR-AES-006..010） |
 | 授權文字（僅 AES scope） | `authorized by user task 2026-12-19` |
@@ -111,3 +111,11 @@
 ### CR-AES-010 — 外部 CR 清單與唯讀邊界（維持 PROPOSED/HOLD）
 
 - **Disposition**：`PROPOSED`；CR-AES-002（CKRS CI drift/JIT lifecycle）、CR-AES-003（PA-ASES AMBP 整合）、CR-AES-004（CEE 預登記）、CR-AES-005（CI candidate workflow）維持原狀態；本次未修改 `PA-ASES_Workspace`、`CKRS_Workspace` 或其 AMBP/Grant/tag/release/license；remote required check 不設立。
+
+---
+
+### CR-AES-011 — AES v0.2.0 主用升格、main 併入、工程衛生與結案移交（authorized by user task 2026-12-19）
+
+- **Disposition**：`ACCEPTED_BY_OWNER_TASK_2026-12-19`（本次 Owner 明確授權「把本SESSION執行內容上推AES的REPO，並把AES本體 v0.2.0 升格為主用，並且併入MAIN」）。
+- **內容**：AES 本體 v0.2.0（AMBP `2026.12.19-r2`）由候選升格為 **主用版本 `MAIN_PRIMARY`**；已通過審查的原始碼、AMBP bundle、文件、測試與證據全數位於 `main` 並推送 `shw097-team/AES`，本地指定資料夾 `AES_Workspace\AES` 與 main/origin/main 同步；候選狀態字樣更新為主用；執行本 session 工程衛生（歸檔/清理）並產出 `CLOSEOUT.md`、`HANDOFF.md`。
+- **不變**：`1+1>2`/品質/成本優勢 `NOT_PROVEN`；native Plan E2E `LIMITED`；`host_authenticity_verified=false`；本地證據 `TEST_ENV_ONLY`；formal OSS release `NOT_AUTHORIZED`；AES LICENSE `PENDING`；PA-ASES `PRODUCT_HOLD`/J5 pending、CKRS v0.6.1 release/license `PENDING`；CR-AES-002..005/007/010 維持原 PROPOSED/HOLD；PA-ASES_Workspace/CKRS_Workspace 未改。主用升格不等於正式資格或外部 HOLD 解除。

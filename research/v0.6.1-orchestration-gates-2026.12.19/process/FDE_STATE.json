@@ -3,42 +3,71 @@
   "kind": "FDEState",
   "mission_id": "CKRS-V061-ORCHESTRATION-GATES",
   "bundle_digest": "0dfe5d01822c678d58634efffbacfb9f386a3dca56555c73325519aa48af252d",
-  "scope": "LOCAL_TEST_ENV_ONLY",
+  "scope": "LOCAL_TEST_ENV_ONLY_VERIFICATION_FORMAL_RELEASE_OWNER_AUTHORIZED",
   "tasks": [
     {
       "id": "V61-T01",
       "status": "APPLIED",
-      "evidence": ["ambp/bundle.json", "AMBP_SELFCHECK.json", "process/ambp-import-current.json"]
+      "evidence": [
+        "ambp/bundle.json",
+        "AMBP_SELFCHECK.json",
+        "process/ambp-import-current.json"
+      ]
     },
     {
       "id": "V61-T02",
       "status": "APPLIED",
-      "evidence": ["plugin-dist/ckrs/skills/*/SKILL.md", "plugin-dist/ckrs/config/ckrs/source-config.example.json", "plugin-dist/ckrs/plugin.json"]
+      "evidence": [
+        "plugin-dist/ckrs/skills/*/SKILL.md",
+        "plugin-dist/ckrs/config/ckrs/source-config.example.json",
+        "plugin-dist/ckrs/plugin.json"
+      ]
     },
     {
       "id": "V61-T03",
       "status": "APPLIED",
-      "evidence": ["plugin-dist/ckrs/scripts/ckrs_runtime/orchestration.py", "cli.py", "artifacts.py", "tests/integration/test_v061_orchestration_gates.py"]
+      "evidence": [
+        "plugin-dist/ckrs/scripts/ckrs_runtime/orchestration.py",
+        "cli.py",
+        "artifacts.py",
+        "tests/integration/test_v061_orchestration_gates.py"
+      ]
     },
     {
       "id": "V61-T04",
       "status": "APPLIED",
-      "evidence": ["plugin-dist/ckrs/skills/knowledge-search/ckrs_module.py", "plugin-dist/ckrs/skills/technical-investigation/references/ckrs_module.py", "tests/integration/test_v061_orchestration_gates.py"]
+      "evidence": [
+        "plugin-dist/ckrs/skills/knowledge-search/ckrs_module.py",
+        "plugin-dist/ckrs/skills/technical-investigation/references/ckrs_module.py",
+        "tests/integration/test_v061_orchestration_gates.py"
+      ]
     },
     {
       "id": "V61-T05",
       "status": "APPLIED",
-      "evidence": ["pytest-v061.txt", "pytest-protocol.txt", "pytest-full.txt"]
+      "evidence": [
+        "pytest-v061.txt",
+        "pytest-protocol.txt",
+        "pytest-full.txt"
+      ]
     },
     {
       "id": "V61-T06",
       "status": "APPLIED",
-      "evidence": ["process/FRESH_REVIEW.md", "process/RCA_FIX_REGRESSION.md"]
+      "evidence": [
+        "process/FRESH_REVIEW.md",
+        "process/RCA_FIX_REGRESSION.md"
+      ]
     },
     {
       "id": "V61-T07",
       "status": "APPLIED",
-      "evidence": ["process/push-readback.json"]
+      "evidence": [
+        "process/push-readback.json",
+        "releases/ckrs-0.6.1-release-receipt.json",
+        "releases/ckrs-0.6.1-push-readback.json",
+        "releases/ckrs-0.6.1-github-publication.json"
+      ]
     }
   ],
   "limitations": [
@@ -47,5 +76,9 @@
     "Local CLI actor label is declarative; authoritative role evidence is native receipt/rollout cross-check.",
     "Protocol helpers are local fixtures, not independent judge/oracle authority."
   ],
-  "push_readback": "process/push-readback.json"
+  "push_readback": "process/push-readback.json",
+  "release_status": "FORMAL_RELEASED_PRIMARY_CLOSED",
+  "release_tag": "v0.6.1",
+  "release_commit": "94fd2956e397abfc0ef6ef06a45bc14b7db0a59a",
+  "final_readback": "workspace PUSH_FINAL_READBACK_2026.12.19_CKRS-v0.6.1.json"
 }

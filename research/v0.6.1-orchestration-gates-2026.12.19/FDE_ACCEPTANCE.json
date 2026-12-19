@@ -3,7 +3,7 @@
   "kind": "FDEAcceptance",
   "mission_id": "CKRS-V061-ORCHESTRATION-GATES",
   "bundle_digest": "0dfe5d01822c678d58634efffbacfb9f386a3dca56555c73325519aa48af252d",
-  "scope": "LOCAL_TEST_ENV_ONLY",
+  "scope": "LOCAL_TEST_ENV_ONLY_VERIFICATION_FORMAL_RELEASE_OWNER_AUTHORIZED",
   "cases": [
     {
       "id": "V61-A1",
@@ -43,15 +43,19 @@
     {
       "id": "V61-A8",
       "status": "PASS_LOCAL_TEST_ENV_ONLY",
-      "evidence": "fresh review ACCEPT; AMBP compiled/selfchecked/imported; FDE T01-T07 APPLIED; feature branch pushed and remote readback matches; main not modified by this task, baseline e511d82 is ancestor of remote main (external web-muse merge predated push)"
+      "evidence": "fresh review ACCEPT; AMBP compiled/selfchecked/imported; FDE T01-T07 APPLIED; formal release promoted to main, tag v0.6.1 pushed, GitHub Release 488821603 asset 904638811 verified, workspace release snapshot copied, hygiene closed"
     }
   ],
   "not_claimed": [
-    "formal release or promotion over main/v0.5.0",
-    "new held-out Native A/B quality superiority",
-    "2-4x cost target achieved",
+    "global quality superiority or 2-4x cost target",
+    "new held-out Native A/B result for v0.6.1",
     "host authenticity from unsigned local receipts",
-    "formal qualification or external independent authority"
+    "formal independent qualification or external judge authority"
   ],
-  "push_readback": "process/push-readback.json"
+  "push_readback": "process/push-readback.json",
+  "release_status": "FORMAL_RELEASED_PRIMARY_CLOSED",
+  "release_tag": "v0.6.1",
+  "release_commit": "94fd2956e397abfc0ef6ef06a45bc14b7db0a59a",
+  "github_release_id": 488821603,
+  "release_artifact_sha256": "53a021dbd9134c2e654b297e0d768aed747cf3f3c3a8de8ece26e9900d4a09ad"
 }

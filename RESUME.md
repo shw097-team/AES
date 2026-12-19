@@ -5,7 +5,7 @@
 - Product: CKRS Codex plugin **v0.6.1**, formally released / primary / closed
   on `main`; release tag `v0.6.1`; rollback LKG **`v0.5.0`**.
 - Local canonical product in this workspace:
-  `C:\Projects\Agent_Workspace\CKRS_Workspace\product\CKRS-c01`
+  `<CKRS_Workspace>\product\CKRS-c01`
   (branch `main`), with release artifacts under `releases/`.
 - Release artifact: `releases\ckrs-0.6.1-skills-plugin.zip` (230,157 bytes,
   50 files, SHA-256 `53a021dbd9134c2e654b297e0d768aed747cf3f3c3a8de8ece26e9900d4a09ad`),
@@ -26,7 +26,7 @@
 ## Quick verification
 
 ```powershell
-cd C:\Projects\Agent_Workspace\CKRS_Workspace\product\CKRS-c01
+cd <CKRS_Workspace>\product\CKRS-c01
 $env:PYTHONDONTWRITEBYTECODE = '1'
 $env:PYTHONUTF8 = '1'
 python -B plugin-dist/ckrs/scripts/ckrs.py version

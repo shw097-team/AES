@@ -14,9 +14,10 @@ from .bundle_info import summary
 from .chain import THIN, run_thin_chain
 from .compiler import compile_bundle, revise
 from .deliver import (build_dist, install, install_package, rollback,
-                      verify_install, verify_package)
+                      verify_install, verify_install_receipt, verify_package)
 from .doctor import run_checks
 from .execution import Budget, Executor, read_dag
+from .gate import AesGrantGate
 from .pte_helpers import Ctx
 from .recovery import reconcile
 from .tasks import TaskContext, load_registry, registry
@@ -62,6 +63,9 @@ def main(argv=None) -> int:
     e.add_argument("--max-tasks", type=int, default=12)
     e.add_argument("--max-seconds", type=float, default=3600)
     e.add_argument("--stop-after", type=int)
+    e.add_argument("--aes-root", help="strict AES verify-grant root（與 --grant 成對）")
+    e.add_argument("--grant", help="strict AES ExecutionGrant JSON（候選）")
+    e.add_argument("--gate-timeout", type=float, default=30.0)
 
     s = sub.add_parser("status", help="讀回 checkpoints")
     s.add_argument("--root", required=True)
@@ -79,6 +83,7 @@ def main(argv=None) -> int:
     au.add_argument("--root", required=True)
     au.add_argument("--exact", default=",".join(THIN))
     au.add_argument("--scope", default="B3-thin-local")
+    au.add_argument("--gate-binding", help="可選：AES grant/lease/attempt 綁定 JSON")
 
     ac = sub.add_parser("assure-consume", help="消費者獨立重判 receipt")
     ac.add_argument("--receipt", required=True)
@@ -87,6 +92,10 @@ def main(argv=None) -> int:
     ac.add_argument("--oracle", required=True)
     ac.add_argument("--max-age", type=float, help="拒收超過此秒數的 receipt")
     ac.add_argument("--expect-scope", help="要求 receipt 的 scope 必須等於此值")
+    ac.add_argument("--raw-root", default=None)
+    ac.add_argument("--expect-grant", default=None)
+    ac.add_argument("--expect-lease", default=None)
+    ac.add_argument("--expect-attempt", default=None)
     ac.add_argument("--allow-legacy", action="store_true",
                     help="僅供歷史證據：admit a non-run_exact_set generator (verdict still enforced)")
 
@@ -105,6 +114,7 @@ def main(argv=None) -> int:
 
     d = sub.add_parser("deliver", help="私人發行、安裝與回復")
     d.add_argument("action", choices=["build", "install", "rollback", "verify",
+                                      "verify-receipt",
                                       "install-package", "verify-package"])
     d.add_argument("--root")
     d.add_argument("--out")
@@ -115,6 +125,7 @@ def main(argv=None) -> int:
                    choices=["candidate", "scoped", "full"])
     d.add_argument("--release-gate", default="")
     d.add_argument("--package", default="")
+    d.add_argument("--expect-dist-digest", default=None)
 
     ch = sub.add_parser("chain", help="跑最薄 B3 真鏈")
     ch.add_argument("--root", required=True)
@@ -160,6 +171,15 @@ def main(argv=None) -> int:
                                  formal=False if a.candidate else None))
         elif a.cmd == "execute":
             root = Path(a.root)
+            strict_gate = None
+            if bool(a.aes_root) != bool(a.grant):
+                raise PaAsesError("STRICT_GATE_ARGS_REQUIRED",
+                                  "--aes-root 與 --grant 必須成對提供")
+            if a.aes_root and a.grant:
+                strict_gate = AesGrantGate(
+                    aes_root=a.aes_root, grant_file=a.grant,
+                    state_dir=root / "state", timeout_seconds=a.gate_timeout)
+                strict_gate.verify_startup()
             if not (root / "current.json").is_file():
                 # The frozen qualification oracle records exit 1 for "execute
                 # before any import" (SRC04:T13).  Keep the observable stable
@@ -177,7 +197,8 @@ def main(argv=None) -> int:
                              product_root=Path(__file__).resolve().parents[2])
             task_map = load_registry(Path(a.registry), tc) if a.registry else registry(tc)
             _print(Executor(root / "state", task_map,
-                            Budget(a.max_tasks, a.max_seconds)).run(
+                            Budget(a.max_tasks, a.max_seconds),
+                            strict_gate=strict_gate).run(
                 dag, current["bundle_digest"], stop_after=a.stop_after))
         elif a.cmd == "bundle-info":
             _print(summary(Path(a.bundle)))
@@ -195,7 +216,9 @@ def main(argv=None) -> int:
                              subject_dir=Path(a.subject),
                              runner_ids=list(cases.RUNNERS)))
         elif a.cmd == "assure-run":
-            receipt = run_local_thin(Path(a.root), [x for x in a.exact.split(",") if x], a.scope)
+            gate_binding = read_json(Path(a.gate_binding)) if a.gate_binding else None
+            receipt = run_local_thin(Path(a.root), [x for x in a.exact.split(",") if x], a.scope,
+                                     gate_binding=gate_binding)
             _print(receipt)
             if receipt.get("verdict") != "PASS":
                 exit_code = 1
@@ -205,7 +228,11 @@ def main(argv=None) -> int:
             result = consume(Path(a.receipt), expected_exact=[x for x in a.exact.split(",") if x],
                              expected_subject_digest=tree_digest(Path(a.subject)), oracle=oracle,
                              max_age_seconds=a.max_age, expected_scope=a.expect_scope,
-                             allow_legacy=a.allow_legacy)
+                             allow_legacy=a.allow_legacy,
+                             raw_root=Path(a.raw_root) if a.raw_root else None,
+                             expected_grant_id=a.expect_grant,
+                             expected_lease_id=a.expect_lease,
+                             expected_attempt_id=a.expect_attempt)
             _print(result)
             if result.get("verdict") != "ACCEPTED":
                 exit_code = 1
@@ -237,6 +264,11 @@ def main(argv=None) -> int:
                                release_class=a.release_class))
             elif a.action == "verify":
                 result = verify_install(Path(a.dest))
+                _print(result)
+                if result.get("ok") is not True:
+                    exit_code = 1
+            elif a.action == "verify-receipt":
+                result = verify_install_receipt(Path(a.dest), a.expect_dist_digest)
                 _print(result)
                 if result.get("ok") is not True:
                     exit_code = 1
@@ -293,7 +325,7 @@ def main(argv=None) -> int:
         return 2
 
 
-def run_local_thin(root: Path, exact: list[str], scope: str) -> dict:
+def run_local_thin(root: Path, exact: list[str], scope: str, gate_binding: dict | None = None) -> dict:
     oracle_path = root / "assurance" / "oracle.json"
     oracle = read_json(oracle_path)
     runners = {}
@@ -303,7 +335,8 @@ def run_local_thin(root: Path, exact: list[str], scope: str) -> dict:
         runners[cid] = make()
     return run_exact_set(exact_ids=exact, runners=runners, oracle=oracle,
                          subject_dir=root, out_dir=root / "assurance",
-                         raw_dir=root / "assurance" / "raw", scope=scope)
+                         raw_dir=root / "assurance" / "raw", scope=scope,
+                         gate_binding=gate_binding)
 
 
 def _poc0(a):

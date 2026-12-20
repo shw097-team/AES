@@ -6,7 +6,7 @@ import time
 from pathlib import Path
 
 from .util import (PaAsesError, canonical_json, now_iso, read_file_bytes, read_json,
-                   sha256_bytes, write_json)
+                   native_path, sha256_bytes, write_json)
 
 
 class Budget:
@@ -81,14 +81,24 @@ class RetryPolicy:
 
 class Executor:
     def __init__(self, state_dir: Path, registry: dict, budget: Budget,
-                 retry: RetryPolicy | None = None, scope: str = "pa-ases"):
+                 retry: RetryPolicy | None = None, scope: str = "pa-ases",
+                 strict_gate=None):
         self.state_dir = Path(state_dir)
-        self.state_dir.mkdir(parents=True, exist_ok=True)
         self.registry = registry
         self.budget = budget
         self.retry = retry
         self.scope = scope
+        self.strict_gate = strict_gate
         self.log_path = self.state_dir / "events.jsonl"
+        if strict_gate is not None:
+            if retry is not None:
+                raise PaAsesError("STRICT_RETRY_FORBIDDEN",
+                                  "strict AES gate 模式禁止 PA 自行 RetryPolicy")
+        else:
+            self.state_dir.mkdir(parents=True, exist_ok=True)
+            self._load_budget()
+
+    def _load_budget(self):
         budget_file = self.state_dir / "budget.json"
         if budget_file.is_file():
             data = read_json(budget_file)
@@ -110,7 +120,83 @@ class Executor:
     def _checkpoint_path(self, task_id: str) -> Path:
         return self.state_dir / f"task-{task_id.replace('/', '_')}.json"
 
+    def _strict_cp_path(self, task_id: str, binding: dict) -> Path:
+        safe = task_id.replace("/", "_")
+        return (self.state_dir / "strict" / str(binding["grant_id"])
+                / str(binding["lease_id"]) / str(binding["attempt_id"])
+                / f"task-{safe}.json")
+
+    def _strict_binding(self, row: dict) -> dict:
+        self.strict_gate.verify_task(row)
+        return self.strict_gate.verify_effect(row)
+
+    def _run_strict_task(self, row: dict, input_digest: str) -> dict:
+        tid = row["task_id"]
+        binding = self._strict_binding(row)
+        cp_path = self._strict_cp_path(tid, binding)
+        if cp_path.is_file():
+            cp = read_json(cp_path)
+            if cp.get("status") == "APPLIED" and cp.get("input_digest") == input_digest:
+                return {"status": "APPLIED", "reused": True, "detail": cp.get("detail"),
+                        "gate_binding": binding}
+            raise PaAsesError("STRICT_CHECKPOINT_BLOCKED",
+                              f"{tid} 已有 strict checkpoint 狀態 {cp.get('status')}；不得自動重送")
+        fn = self.registry.get(tid)
+        if fn is None:
+            raise PaAsesError("MISSING_MEMBER", f"沒有實作任務 {tid}")
+        Path(native_path(cp_path.parent)).mkdir(parents=True, exist_ok=True)
+        started = now_iso()
+        write_json(cp_path, {
+            "schema_version": 2, "kind": "PAASES_SUBORDINATE_CHECKPOINT",
+            "task": tid, "status": "IN_FLIGHT", "attempt": 1,
+            "grant_id": binding["grant_id"], "lease_id": binding["lease_id"],
+            "attempt_id": binding["attempt_id"], "input_digest": input_digest,
+            "receipt_digest": binding["digest"],
+            "raw_receipt_ref": binding.get("raw_receipt_ref"),
+            "gate_verification_id": binding.get("verification_id"),
+            "started_at": started, "at": started,
+        })
+        self._event({"event": "StrictRunStarted", "task": tid,
+                     "grant_id": binding["grant_id"], "at": started})
+        try:
+            detail = fn(row)
+            if isinstance(detail, dict) and "ok" in detail and not detail.get("ok"):
+                raise PaAsesError("TASK_FAILED",
+                                  f"{tid} postcondition 未成立（ok={detail.get('ok')!r}）")
+        except Exception as exc:  # noqa: BLE001
+            cause = f"{type(exc).__name__}: {exc}"
+            write_json(cp_path, {
+                "schema_version": 2, "kind": "PAASES_SUBORDINATE_CHECKPOINT",
+                "task": tid, "status": "FAILED", "attempt": 1,
+                "grant_id": binding["grant_id"], "lease_id": binding["lease_id"],
+                "attempt_id": binding["attempt_id"], "input_digest": input_digest,
+                "receipt_digest": binding["digest"],
+                "raw_receipt_ref": binding.get("raw_receipt_ref"),
+                "gate_verification_id": binding.get("verification_id"),
+                "error": cause, "at": now_iso(),
+            })
+            self._event({"event": "StrictTaskFailed", "task": tid,
+                         "error": cause[:400], "at": now_iso()})
+            return {"status": "FAILED", "error": str(exc), "gate_binding": binding}
+        write_json(cp_path, {
+            "schema_version": 2, "kind": "PAASES_SUBORDINATE_CHECKPOINT",
+            "task": tid, "status": "APPLIED", "attempt": 1,
+            "grant_id": binding["grant_id"], "lease_id": binding["lease_id"],
+            "attempt_id": binding["attempt_id"], "input_digest": input_digest,
+            "receipt_digest": binding["digest"],
+            "raw_receipt_ref": binding.get("raw_receipt_ref"),
+            "gate_verification_id": binding.get("verification_id"),
+            "detail": detail, "at": now_iso(),
+        })
+        self._event({"event": "StrictTaskApplied", "task": tid,
+                     "grant_id": binding["grant_id"], "at": now_iso()})
+        return {"status": "APPLIED", "detail": detail, "gate_binding": binding}
+
     def run(self, dag: list[dict], input_digest: str, stop_after: int | None = None) -> dict:
+        if self.strict_gate is not None:
+            self.strict_gate.verify_startup()
+            self.state_dir.mkdir(parents=True, exist_ok=True)
+            self._load_budget()
         results = {}
         for row in dag:
             if (self.state_dir / "STOP").is_file():
@@ -121,6 +207,34 @@ class Executor:
                 return {"status": "STOP_REQUESTED", "results": results,
                         "remaining_tasks": self.budget.remaining_tasks}
             tid = row["task_id"]
+            if self.strict_gate is not None:
+                deps = [d for d in row["depends_on"]]
+                if any(results.get(d, {}).get("status") != "APPLIED" for d in deps):
+                    raise PaAsesError("DEPENDENCY_UNMET", f"{tid} 的前置尚未完成")
+                if self.budget.remaining_tasks <= 0 or self.budget.remaining_seconds() <= 0:
+                    write_json(self.state_dir / "partial.json", {
+                        "status": "STOPPED", "remaining_tasks": self.budget.remaining_tasks,
+                        "remaining_seconds": self.budget.remaining_seconds(),
+                        "completed": [k for k, v in results.items() if v["status"] == "APPLIED"],
+                        "next": tid, "at": now_iso(),
+                    })
+                    return {"status": "STOPPED", "results": results,
+                            "remaining_tasks": self.budget.remaining_tasks}
+                outcome = self._run_strict_task(row, input_digest)
+                self.budget.used_tasks += 1
+                self._save_budget()
+                results[tid] = outcome
+                if outcome["status"] != "APPLIED":
+                    return {"status": "FAILED", "task": tid, "results": results}
+                if stop_after is not None and self.budget.used_tasks >= stop_after:
+                    write_json(self.state_dir / "partial.json", {
+                        "status": "STOPPED_FOR_INTERRUPT", "completed": list(results),
+                        "remaining_tasks": self.budget.remaining_tasks,
+                        "remaining_seconds": self.budget.remaining_seconds(), "at": now_iso(),
+                    })
+                    return {"status": "STOPPED_FOR_INTERRUPT", "results": results,
+                            "remaining_tasks": self.budget.remaining_tasks}
+                continue
             cp_path = self._checkpoint_path(tid)
             cp = read_json(cp_path) if cp_path.is_file() else None
             reconciled = (cp or {}).get("detail", {}).get("reconciled") is True

@@ -58,7 +58,8 @@ def readiness(*, bundle_dir: Path, oracle_path: Path, exact_ids: list[str],
 
 def run_exact_set(*, exact_ids: list[str], runners: dict, oracle: dict, subject_dir: Path,
                   out_dir: Path, raw_dir: Path, scope: str,
-                  subject_label: str = "poc0") -> dict:
+                  subject_label: str = "poc0",
+                  gate_binding: dict | None = None) -> dict:
     """Execute every required case once; refuse missing, duplicate or foreign IDs."""
     if not exact_ids:
         raise PaAsesError("EXACT_SET_EMPTY", "exact set 不可為空")
@@ -155,6 +156,8 @@ def run_exact_set(*, exact_ids: list[str], runners: dict, oracle: dict, subject_
         "created_at": now_iso(),
         "product_claim": None,
     }
+    if gate_binding is not None:
+        receipt["gate_binding"] = gate_binding
     receipt["receipt_digest"] = sha256_bytes(canonical_json({k: v for k, v in receipt.items()
                                                               if k != "receipt_digest"}).encode())
     write_json(out_dir / f"receipt-{run_id}.json", receipt)
@@ -170,7 +173,10 @@ def consume(receipt_path: Path, *, expected_exact: list[str], expected_subject_d
             max_age_seconds: float | None = None,
             expected_run_id: str | None = None,
             expected_attempt: int | str | None = None,
-            allow_legacy: bool = False) -> dict:
+            allow_legacy: bool = False,
+            expected_grant_id: str | None = None,
+            expected_lease_id: str | None = None,
+            expected_attempt_id: str | None = None) -> dict:
     """Consumer-side independent re-adjudication of a receipt (no self-report trust).
 
     R38: the receipt shape used to decide its own strictness.  Declaring any
@@ -211,6 +217,17 @@ def consume(receipt_path: Path, *, expected_exact: list[str], expected_subject_d
         problems.append("STALE_OR_FOREIGN_SUBJECT")
     if expected_scope is not None and receipt.get("scope") != expected_scope:
         problems.append("SCOPE_MISMATCH")
+    gate_binding = receipt.get("gate_binding") if isinstance(receipt.get("gate_binding"), dict) else {}
+    for label, expected, key in (
+        ("GRANT", expected_grant_id, "grant_id"),
+        ("LEASE", expected_lease_id, "lease_id"),
+        ("ATTEMPT", expected_attempt_id, "attempt_id"),
+    ):
+        if expected is not None:
+            if not gate_binding.get(key):
+                problems.append(f"{label}_BINDING_MISSING")
+            elif gate_binding.get(key) != expected:
+                problems.append(f"{label}_BINDING_MISMATCH")
     if max_age_seconds is not None:
         try:
             from datetime import datetime
@@ -284,9 +301,11 @@ def consume(receipt_path: Path, *, expected_exact: list[str], expected_subject_d
     body = {k: v for k, v in receipt.items() if k != "receipt_digest"}
     if receipt.get("receipt_digest") != sha256_bytes(canonical_json(body).encode("utf-8")):
         problems.append("RECEIPT_TAMPER")
-    return {"verdict": "ACCEPTED" if not problems else "REJECTED",
+    verdict = "ACCEPTED" if not problems else "REJECTED"
+    return {"ok": verdict == "ACCEPTED", "verdict": verdict,
             "problems": sorted(set(problems)),
             "mode": "strict" if strict else "legacy",
+            "receipt_digest": receipt.get("receipt_digest"),
             "checked_at": now_iso()}
 
 

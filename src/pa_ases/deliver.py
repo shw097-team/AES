@@ -86,6 +86,39 @@ def content_dist_digest(manifest: dict) -> str:
         {k: v for k, v in manifest.items() if k not in DIST_CONTENT_SKIP}).encode("utf-8"))
 
 
+def _seal_receipt(doc: dict) -> dict:
+    body = {k: v for k, v in doc.items() if k != "receipt_digest"}
+    doc["receipt_digest"] = sha256_bytes(canonical_json(body).encode("utf-8"))
+    return doc
+
+
+def verify_install_receipt(dest: Path, expected_dist_digest: str | None = None) -> dict:
+    dest = Path(dest)
+    p = dest / "install-receipt.json"
+    if not p.is_file():
+        return {"ok": False, "problem": "INSTALL_RECEIPT_MISSING"}
+    try:
+        receipt = read_json(p)
+    except Exception:
+        return {"ok": False, "problem": "INSTALL_RECEIPT_INVALID"}
+    if receipt.get("kind") != "PAASES_INSTALL_RECEIPT":
+        return {"ok": False, "problem": "INSTALL_RECEIPT_KIND"}
+    body = {k: v for k, v in receipt.items() if k != "receipt_digest"}
+    if receipt.get("receipt_digest") != sha256_bytes(canonical_json(body).encode("utf-8")):
+        return {"ok": False, "problem": "INSTALL_RECEIPT_DIGEST"}
+    if expected_dist_digest is not None and receipt.get("dist_digest") != expected_dist_digest:
+        return {"ok": False, "problem": "INSTALL_RECEIPT_DIST_MISMATCH"}
+    readback = receipt.get("readback")
+    if not isinstance(readback, list) or not readback or any(r.get("ok") is not True for r in readback):
+        return {"ok": False, "problem": "INSTALL_RECEIPT_READBACK"}
+    tree = verify_install(dest)
+    if not tree.get("ok"):
+        return {"ok": False, "problem": "INSTALL_TREE_INVALID", "tree": tree}
+    return {"ok": True, "kind": "PAASES_INSTALL_RECEIPT", "version": receipt.get("version"),
+            "dist_digest": receipt.get("dist_digest"), "receipt_digest": receipt.get("receipt_digest"),
+            "file_count": len(readback)}
+
+
 def _rename(src: Path, dst: Path, attempts: int = 40) -> None:
     """Rename with bounded retries for transient Windows handle locks."""
     for index in range(attempts):
@@ -446,6 +479,7 @@ def install(dist_dir: Path, dest: Path, release_gate: dict | None = None,
         "file_count": len(readback),
         **release,
     }
+    _seal_receipt(receipt)
     write_json(dest / "install-receipt.json", receipt)
     return receipt
 
@@ -466,10 +500,14 @@ def rollback(dest: Path) -> dict:
         if not back.get("ok"):
             raise PaAsesError("STORAGE_FAILED", "回復讀回失敗")
         manifest = read_json(dest / MANIFEST)
-        return {"restored_version": manifest["version"],
-                "dist_digest": manifest["dist_digest"],
-                "kept_failed": None, "at": now_iso(),
-                "readback_ok": True, "recovered_interrupted_install": True}
+        result = {"schema_version": 1, "kind": "PAASES_ROLLBACK_RECEIPT",
+                  "restored_version": manifest["version"],
+                  "dist_digest": manifest["dist_digest"],
+                  "kept_failed": None, "at": now_iso(),
+                  "readback_ok": True, "recovered_interrupted_install": True}
+        _seal_receipt(result)
+        write_json(dest / "rollback-receipt.json", result)
+        return result
     failed = dest.parent / f"{dest.name}.failed-{int(time.time())}"
     _rename(dest, failed)
     _rename(previous, dest)
@@ -479,8 +517,12 @@ def rollback(dest: Path) -> dict:
         _rename(failed, dest)
         raise PaAsesError("STORAGE_FAILED", "回復讀回失敗，已還原原安裝")
     manifest = read_json(dest / MANIFEST)
-    return {"restored_version": manifest["version"], "dist_digest": manifest["dist_digest"],
-            "kept_failed": str(failed), "at": now_iso(), "readback_ok": True}
+    result = {"schema_version": 1, "kind": "PAASES_ROLLBACK_RECEIPT",
+              "restored_version": manifest["version"], "dist_digest": manifest["dist_digest"],
+              "kept_failed": str(failed), "at": now_iso(), "readback_ok": True}
+    _seal_receipt(result)
+    write_json(dest / "rollback-receipt.json", result)
+    return result
 
 
 def verify_install(dest: Path) -> dict:

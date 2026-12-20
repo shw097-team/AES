@@ -28,6 +28,9 @@ def _checkpoint(state_dir: Path, task_id: str) -> Path:
 def reconcile(state_dir: Path, task_id: str, outcome: str, evidence: str,
               note: str = "") -> dict:
     state_dir = Path(state_dir)
+    if (state_dir / "strict.json").is_file():
+        raise PaAsesError("STRICT_RECONCILE_FORBIDDEN",
+                          "strict execute 的 UNKNOWN/reconcile 只能由 AES 權威處理")
     if outcome not in OUTCOMES:
         raise PaAsesError("BAD_OUTCOME", f"outcome 必須是 {OUTCOMES}")
     if not isinstance(evidence, str) or not evidence.strip():

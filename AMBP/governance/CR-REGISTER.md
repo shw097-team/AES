@@ -1,9 +1,9 @@
-# AES Change Request Register — 2026-12-20（v0.5.0 / AMBP 2026.12.20-r5）
+# AES Change Request Register — 2026-12-20（v0.5.0 / AMBP 2026.12.20-r6）
 
 | 欄位 | 內容 |
 |---|---|
 | Mission / Project | AES（PA-ASES × CKRS 薄組合契約） |
-| 現行版本 | `0.5.0`；AMBP `2026.12.20-r5` |
+| 現行版本 | `0.5.0`；AMBP `2026.12.20-r6` |
 | 授權 | Owner 任務 2026-12-19／2026-12-20 與 2026-12-20 追加撤回指示 |
 | 簽章狀態 | 不產生、不冒用密碼學簽章；Owner 授權以文字紀錄為準 |
 
@@ -32,6 +32,7 @@
 | `CR-AES-017` | AMBP r3、工程 LOOP ≤5 與交付 readback | `AUTHORIZED_BY_OWNER_TASK_2026_12_20` | 無；v0.3.0 歷史 |
 | `CR-AES-018` | Owner 撤回前版相對優勢需求；CEE 描述性；AMBP r4 / v0.4.0 | `AUTHORIZED_BY_OWNER_TASK_2026_12_20` | 無；只改 AES scope |
 | `CR-AES-019` | AMBP r5／v0.5.0：內嵌 r2 thin execution control plane 施工方案；AMBP 主用可施工、runtime R2-P0..P8 PLANNED | `AUTHORIZED_BY_OWNER_TASK_2026_12_20` | 無；只改 AES scope／AMBP；不改上游 |
+| `CR-AES-020` | AMBP r6／v0.5.0：實作 R2-P0..R2-P7 thin execution control plane；P7-PG 與 P8 仍另案／PLANNED | `AUTHORIZED_BY_OWNER_TASK_2026_12_20` | 無；只在副本 candidate branch 加 additive 接縫 |
 
 ## 2. 詳細紀錄
 
@@ -99,6 +100,13 @@ v0.3.0 建立 AMBP r3、工程 LOOP 與交付 readback；完整證據保留於 v
 - **狀態分離**：AMBP `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`；runtime `V040_RUNTIME_BASELINE_R2_TARGET_PLANNED`；`TEST_ENV_ONLY`、`host_authenticity_verified=false`；formal release `NOT_AUTHORIZED`。不得把本 CR 解讀為 R2-P0..P8 已實施、E2E 已完成或正式資格。
 - **保留**：CKRS v0.5.0 唯一基線、P-1 快照、單一 Owner／Main、三輪／early stop／不重置、CEE 描述性、LOOP ≤5／L3 ≤3、所有 HOLD/license/license pending 邊界；v0.4 歷史證據不改寫。
 - **邊界**：原始上游唯讀；副本 baseline tag 不移動；P8／promotion／hook 等 Open Owner Decisions 未代決。
+
+### CR-AES-020 — R2 runtime 實作施工（現行）
+
+- **Disposition**：`AUTHORIZED_BY_OWNER_TASK_2026_12_20`。
+- **內容**：實作 vNext contracts/profile/migration、`host_adapter.py`、`plan_registry.py`、`orchestrator.py`、`delegation.py`、`effects_v2.py`、`research_adapter.py`、`paases_evidence.py` 與 CLI 命令；AES-PA-ASES candidate `AES strict gate` 與收據；AES-CKRS candidate read-only `aes-handoff`。
+- **狀態**：runtime `V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED`；R2-P0..R2-P7 local structural tests passed；R2-P7-PG `OPEN_OWNER_DECISION`／PLANNED；R2-P8 PLANNED。
+- **邊界**：`TEST_ENV_ONLY`、`host_authenticity_verified=false`；不宣正式 release、J5、host authenticity；baseline tags/upstream 未改；P7-PG 未過。
 
 ## 3. 非宣稱
 

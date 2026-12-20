@@ -17,6 +17,7 @@
 - `C01` [conflict] 2026-12-19 藍圖/舊計畫的 CKRS 0.6.1 基線已被 Owner 2026-12-20 決策取代：CKRS v0.5.0 唯一基線，0.6.1/0.6.2 僅失敗反例；任何舊 0.6.1 pin、bridge 或部署建議不得再生效。
 - `U11` [explicit] Owner 2026-12-20 追加授權：直接刪除前版關於相對優勢比較之需求與原始意圖；此後不得列為 AMBP 需求、驗收、profile claim_status、CEE 目標或現行文件之限制，CEE 僅保留描述性比較。
 - `U12` [explicit] 必須以《AES_PA-ASES × CKRS 全域整合升級藍圖》與 r2 整合方案為主角度，對 AES 現行 AMBP 進行完整升級、自檢與修補；新版 AMBP 經 Owner 預授權直接升格為「主用＋可執行施工」定案；保留 A、PA-ASES、CKRS 原始意圖／設計原意／需求／痛點／目標與所有 HOLD／license 邊界；授權以本機憑證推送成果至 shw097-team/AES。
+- `U13` [explicit] 依 AES AMBP v0.5.0（2026.12.20-r5）以 AES + CKRS + PA-ASES FDE Stack + Blueprint Compiler 進行完整實作施工，實作 R2-P0..R2-P7、修補必要的 AMBP、最多 3 次全棧 LOOP、完整測試與 fresh review、commit/push/readback 至 shw097-team/AES；R2-P7-PG 與 R2-P8 另行處理，不以文件冒充實作。
 
 ## 已記錄衝突／取代
 
@@ -29,5 +30,5 @@
 - 不重作 Codex 原生 Goal／Plan／Plan mode／subagent／worktree 能力；AES 只做貼合式 thin execution control plane
 - 不修改 PA-ASES 291/226 分母、expected、Oracle、trust-root、PRODUCT_HOLD/J5；CKRS v0.6.1／v0.6.2 只作失敗反例
 - 不把已撤回的相對優勢比較／1+1>2／品質成本優勢重新列為需求、限制、claim 或驗收；CEE 固定 DESCRIPTIVE_ONLY
-- 不宣稱 R2-P0..R2-P8 runtime 已實作、Native Plan E2E 已通過、host authenticity、正式 qualification 或 release
+- 不宣稱 host attestation、無限制 Native Plan E2E 已通過、正式 qualification、release 或解除 HOLD/license；R2-P7-PG 與 R2-P8 仍 PLANNED
 - 不捏造 telemetry、raw event、child agent ID、worktree、許可證或簽章；缺值保留 UNKNOWN/MISSING/NOT_RUN

@@ -31,21 +31,21 @@
 | T25 | T21 | 非 synthetic 無 provenance → EVIDENCE_UNVERIFIED；synthetic 與一般結果皆 DESCRIPTIVE_ONLY |
 | T26 | T22;T23;T24;T25 | 全套 pytest/E2E/fresh review/secret scan/build/install verify/push readback；LOOP ≤5；邊界保留 |
 | T27 | T20;T25 | Owner 撤回前版相對優勢需求：需求/驗收/profile/文件移除，CEE 僅 DESCRIPTIVE_ONLY；v0.4 歷史保留 |
-| T28 |  | PLANNED（R2-P0/REQ-026）：Owner v05/CR-019、baseline inventories、candidate branch 規劃、狀態分離與 errata；原始上游無 diff、baseline tag 不動、現行測試不倒退 |
-| T29 | T28 | PLANNED（R2-P1/REQ-027）：vNext contracts/profile/migration、legacy route 保留；schema 負測與舊 SQLite migration 成功 |
-| T30 | T29 | PLANNED（R2-P2/REQ-028）：Codex Native Goal/Plan raw parser、NativeBindingReceipt、evidence_class/freshness；fixture 不得充當 strict；無真 raw 只 LIMITED/BLOCKED |
-| T31 | T29 | PLANNED（R2-P2/REQ-029）：GoalBinding、append-only PlanRevision、CAS、supersede、invalidation；每 mission ≤1 ACTIVE，舊版 immutable，過期拒 |
-| T32 | T30;T31 | PLANNED（R2-P3/REQ-030）：ExecutionGrant/LaneLease/verify-grant、PA strict execute gate、cross-store UNKNOWN/reconcile；DENY/過期/撤銷/錯 scope exit2 零效果 |
-| T33 | T32 | PLANNED（R2-P4/REQ-031）：DispatchTicket/HostEventVerification/DelegationReceipt、≥2 native child IDs/time overlap/2 disjoint worktrees/Main merge/regression；threads/sequential 拒 |
-| T34 | T33 | PLANNED（R2-P5/REQ-032）：bounded L3、effect_id/attempt_id、AcceptanceReceipt、telemetry UNKNOWN、budget/no-progress、故障注入；UNKNOWN 不重送、NOT_APPLIED 一次 |
-| T35 | T32 | PLANNED（R2-P6/REQ-033）：CKRS v0.5 request/handoff/hash binding、task input_digest 引用、0.6.x 拒；結構完整≠語義品質 |
-| T36 | T34;T35 | PLANNED（R2-P7/REQ-034）：PA assure/deliver/install/rollback receipts、fresh ReviewerReceipt、AESIntegrationEvidenceManifest、完整跨核 E2E；缺件/tamper/self-review 拒 |
+| T28 |  | LOCAL_TESTED（R2-P0/REQ-026）：Owner v05/CR-019、baseline inventories、candidate branch 規劃、狀態分離與 errata；原始上游無 diff、baseline tag 不動、現行測試不倒退 |
+| T29 | T28 | LOCAL_TESTED（R2-P1/REQ-027）：vNext contracts/profile/migration、legacy route 保留；schema 負測與舊 SQLite migration 成功 |
+| T30 | T29 | LOCAL_TESTED（R2-P2/REQ-028）：Codex Native Goal/Plan raw parser、NativeBindingReceipt、evidence_class/freshness；fixture 不得充當 strict；無真 raw 只 LIMITED/BLOCKED |
+| T31 | T29 | LOCAL_TESTED（R2-P2/REQ-029）：GoalBinding、append-only PlanRevision、CAS、supersede、invalidation；每 mission ≤1 ACTIVE，舊版 immutable，過期拒 |
+| T32 | T30;T31 | LOCAL_TESTED（R2-P3/REQ-030）：ExecutionGrant/LaneLease/verify-grant、PA strict execute gate、cross-store UNKNOWN/reconcile；DENY/過期/撤銷/錯 scope exit2 零效果 |
+| T33 | T32 | LOCAL_TESTED（R2-P4/REQ-031）：DispatchTicket/HostEventVerification/DelegationReceipt、≥2 native child IDs/time overlap/2 disjoint worktrees/Main merge/regression；threads/sequential 拒 |
+| T34 | T33 | LOCAL_TESTED（R2-P5/REQ-032）：bounded L3、effect_id/attempt_id、AcceptanceReceipt、telemetry UNKNOWN、budget/no-progress、故障注入；UNKNOWN 不重送、NOT_APPLIED 一次 |
+| T35 | T32 | LOCAL_TESTED（R2-P6/REQ-033）：CKRS v0.5 request/handoff/hash binding、task input_digest 引用、0.6.x 拒；結構完整≠語義品質 |
+| T36 | T34;T35 | LOCAL_TESTED（R2-P7/REQ-034）：PA assure/deliver/install/rollback receipts、fresh ReviewerReceipt、AESIntegrationEvidenceManifest、完整跨核 E2E；缺件/tamper/self-review 拒 |
 | T37 | T36 | PLANNED（R2-P7-PG/REQ-035）：Owner 明示 Promotion Gate 前不得改 main pin/lock/tag/identity；enforcement matrix、claim ceiling、HOLD/license/release 不變 |
 | T38 | T28;T37 | PLANNED（R2-P8/REQ-036）：OIRP/AIKD/SBB/RCA/CEE/CI hardened 各自 CR、可選不阻塞核心；不得新增第五 plugin/runtime/entry/required check；完成後仍不改 HOLD/license/release |
 
 ## 驗收
 
-- `AC-AES-01`：version 0.5.0/2026.12.20-r5/aes-joint；profile ckrs=0.5.0＋plugin tree 6fbabda、三輪、early stop、resume 不重置、lanes 3/2/4、require_single_lane_reason、claim_status 僅 native_plan_e2e/formal_release；doctor 唯讀且 profile+AMBP bundle ok
+- `AC-AES-01`：version 0.5.0/2026.12.20-r6/aes-joint；profile ckrs=0.5.0＋plugin tree 6fbabda、三輪、early stop、resume 不重置、lanes 3/2/4、require_single_lane_reason、claim_status 僅 native_plan_e2e/formal_release；doctor 唯讀且 profile+AMBP bundle ok
 - `AC-AES-02`：AMBP bundle 由 PA-ASES compile 產生；bundle.json 必需欄位、成員 SHA、bundle_digest/content_digest 全過 files_verified>=6；tamper/未申報/不安全路徑/缺成員拒絕
 - `AC-AES-03`：本機工具清單 goal/spawn/send/wait/close 可用、無 plan → ok/AVAILABLE、plan_available=false、plan_mode=portable_execplan_fallback、host_authenticity_verified=false；有 plan 則 native_plan；缺必要群組 BLOCKED_HOST_CAPABILITY + missing
 - `AC-AES-04`：合法 DAG deterministic topological order 與 independent_slices；cycle/unknown dep/duplicate/缺 lane/缺 scope/goal_id mismatch/bad plan_version 全拒；平行跨 lane write_scope 重疊 WRITE_SCOPE_OVERLAP；同 lane/有依賴序共享允許
@@ -77,11 +77,11 @@
 - `AC-AES-30`：缺 acceptance_digest/evidence_ref → ACCEPTANCE_EVIDENCE_REQUIRED 且保持 IN_FLIGHT；齊備才 ACCEPTED 且 round 記錄綁定
 - `AC-AES-31`：M2–M4 --ckrs-full 無 v0.5 binding → CKRS_BINDING_REQUIRED；M1 缺 single_lane_reason → SINGLE_LANE_JUSTIFIED_REQUIRED；M1 非物件 lane → LANES_INVALID；合規 v0.5 binding 成功
 - `AC-AES-32`：非 synthetic trial 缺 telemetry_verified/raw_ref/judge_provenance → EVIDENCE_UNVERIFIED、G0 false；型別錯 record_trial 拒；synthetic 僅 DESCRIPTIVE_ONLY、evidence_provenance_verified=false
-- `AC-AES-33`：sources 2026.12.20-r5（16 turns/36 REQ/38 DAG/58 AC）由 PA-ASES compile 產生 bundle/discovery，bundle/content digest 與 members 驗證 PASS；四 PACK 與 acceptance/OpenSpec 同步
+- `AC-AES-33`：sources 2026.12.20-r6（17 turns/36 REQ/38 DAG/58 AC）由 PA-ASES compile 產生 bundle/discovery，bundle/content digest 與 members 驗證 PASS；四 PACK 與 acceptance/OpenSpec 同步
 - `AC-AES-34`：全套 v0.5 pytest（含 legacy 相容修正＋新 v0.5 tests）全綠；真 CKRS v0.5 run binding、PA bundle verify、activation/round/effect/reconcile、doctor live、manifest 均實際執行
 - `AC-AES-35`：fresh reviewer 0 P0/P1（或列 residual）；secret scan 0；build wheel/isolated install verify/LKG restore drill；push/remote readback/clean clone 同 digest；工程 LOOP ≤5；HOLD/license 邊界保留
 - `AC-AES-36`：Owner 2026-12-20 撤回前版相對優勢需求：現行 AMBP requirements/acceptance、profile claim_status、CEE result、README/AGENTS/current docs 不再要求或產生該目標；profile 不得含退役 claim key；CEE claim_scope 固定 DESCRIPTIVE_ONLY；歷史 evidence 不改寫
-- `AC-AES-37`：AMBP v0.5/r5 自足內嵌 P0 治理/狀態分離/副本可 candidate branch/原始上游唯讀/Open Owner Decisions；文件與 bundle 均含 REQ-026；runtime 未宣完成
+- `AC-AES-37`：AMBP v0.5.0/r6 自足內嵌 P0 治理/狀態分離/副本 candidate branch/原始上游唯讀/Open Owner Decisions；文件與 bundle 均含 REQ-026；R2-P0..R2-P7 已實作並本地測試（TEST_ENV_ONLY）；P7-PG／P8 仍 PLANNED
 - `AC-AES-38`：AMBP bundle PACK02/03/04 與 OpenSpec 含 vNext 契約清單、SQLite migration tables、legacy feature flag 與 fail-closed 負測設計；無第四 runtime
 - `AC-AES-39`：AMBP 明定 Native Plan 是 Codex 原生能力、fixture 不得判無能力、strict 只 HOST_RAW_VERIFIED_LOCAL、COOPERATIVE 不進 strict、無 raw 才 LIMITED/BLOCKED
 - `AC-AES-40`：AMBP 明定 GoalBinding/TaskSpec/PlanRevision append-only/CAS/supersede/invalidation、每 mission 一 ACTIVE、唯一活計畫權威分層
@@ -92,14 +92,14 @@
 - `AC-AES-45`：AMBP 明定 PA assure/deliver/install/rollback 收據鏈、統一 manifest、fresh ReviewerReceipt 新 context/唯讀/不修補、完整 E2E 最低門檻
 - `AC-AES-46`：AMBP 明定 P7-PG Owner-only Promotion Gate、enforcement matrix、claim ceiling、CEE DESCRIPTIVE_ONLY、HOLD/license/release 不變與退役 claim 不得恢復
 - `AC-AES-47`：AMBP 明定 P8 方法/CI 各自 CR 且不阻塞 P0-P7、不得新增第五 plugin/runtime/entry/required check、DoR 與防降級清單、PLANNED vs PASS_TESTED 紀律
-- `AC-AES-48`：RUNTIME PLANNED：R2-P0 baseline inventory/tag 未移動、original upstream zero diff、three candidate branch/version 命名與 evidence 可讀回；缺實作與 raw 不得 PASS
-- `AC-AES-49`：RUNTIME PLANNED：R2-P1 vNext schemas/migration 對舊 SQLite 真跑成功，全部 negative fixtures fail-closed，legacy tests 不倒退；需實作後重跑 raw
-- `AC-AES-50`：RUNTIME PLANNED：R2-P2 對當前 Codex 真實 raw Native Goal/Plan readback 產生 NativeBindingReceipt；fixture/caller 自填不進 strict；無介面才 LIMITED/BLOCKED
-- `AC-AES-51`：RUNTIME PLANNED：R2-P2 PlanRevision revision1→revision2 CAS 成功、舊版拒、受影響 task/下游 invalidated、多 ACTIVE 拒；需實作與實跑
-- `AC-AES-52`：RUNTIME PLANNED：R2-P3 合法 activate→grant→PA verify-grant ALLOW→execute；未 activation/缺過期撤銷 grant/錯 scope/AES state 不可讀 exit2 零效果；崩潰 UNKNOWN 不重送
-- `AC-AES-53`：RUNTIME PLANNED：R2-P4 授權 temp repo 真 2 native child IDs、timestamp 重疊>0、2 disjoint worktrees、Main merge、regression PASS；negative sequential/threads 等拒
-- `AC-AES-54`：RUNTIME PLANNED：R2-P5 故障注入通過第4輪/alias/UNKNOWN/第二次 retry/tamper/AcceptanceReceipt 缺件；telemetry 缺=UNKNOWN/null、no-progress 停、happy path early stop
-- `AC-AES-55`：RUNTIME PLANNED：R2-P6 授權真實小 CKRS v0.5 run 產生 handoff，brief/JIT/ledger/report-audit/manifest digest 對齊且 task 引用成功；0.6.x/缺件/tamper 拒
-- `AC-AES-56`：RUNTIME PLANNED：R2-P7 PA assure/deliver/install/rollback 收據鏈與 unified manifest 同 digest；fresh ReviewerReceipt 新 context；缺件/tamper/self-review 拒
+- `AC-AES-48`：RUNTIME LOCAL STRUCTURAL PASS_TESTED（TEST_ENV_ONLY）：R2-P0 baseline inventory/tag 未移動、原始上游 zero diff、candidate branch/version 命名與 evidence 可讀回；需 exact test node＋pytest raw；非 host E2E
+- `AC-AES-49`：RUNTIME LOCAL STRUCTURAL PASS_TESTED（TEST_ENV_ONLY）：R2-P1 vNext schemas/migration additive tables 建立與 legacy regression 通過、negative fixtures fail-closed；pytest raw 見 evidence/tests/pytest-v06.txt
+- `AC-AES-50`：RUNTIME LOCAL STRUCTURAL PASS_TESTED（TEST_ENV_ONLY）：R2-P2 host_adapter 對 pinned AES_HOST_RAW_ROOT 下本機合成 raw export fixture 驗 parser/NativeBindingReceipt 正負例；caller 自填或 root 外只 cooperative；非真實 Codex host raw／host attestation
+- `AC-AES-51`：RUNTIME LOCAL STRUCTURAL PASS_TESTED（TEST_ENV_ONLY）：R2-P2 PlanRevision revision1→2 CAS 成功、舊版拒、受影響 task/下游 invalidated、多 ACTIVE 拒；本機 pytest
+- `AC-AES-52`：RUNTIME LOCAL STRUCTURAL PASS_TESTED（TEST_ENV_ONLY）：R2-P3 以本機 CLI/PA candidate 測試 activate→grant→verify-grant ALLOW 與 deny/過期撤銷/錯 scope 零效果；崩潰 UNKNOWN 不重送；非 host 正式 E2E
+- `AC-AES-53`：RUNTIME LOCAL STRUCTURAL PASS_TESTED（TEST_ENV_ONLY）：R2-P4 以授權 temp git repo 真 worktree/scope 檢查與 HostEvent/DelegationReceipt 結構測試；child IDs/timestamps 為測試 fixture，非真實 native subagent 證據；sequential/threads 拒
+- `AC-AES-54`：RUNTIME LOCAL STRUCTURAL PASS_TESTED（TEST_ENV_ONLY）：R2-P5 effect/recovery 故障注入：第4輪/alias/UNKNOWN/二次 retry/tamper/AcceptanceReceipt 缺件；telemetry 缺=UNKNOWN/null、no-progress 停、early stop；本機 pytest
+- `AC-AES-55`：RUNTIME LOCAL STRUCTURAL PASS_TESTED（TEST_ENV_ONLY）：R2-P6 以本地 CKRS v0.5 run/fixture 測 handoff digest、task input_digest 引用、0.6.x 拒；結構 binding，不宣語義品質或新 host 研究
+- `AC-AES-56`：RUNTIME LOCAL STRUCTURAL PASS_TESTED（TEST_ENV_ONLY）：R2-P7 以 fixture PA assure/install receipts 與 unified manifest 結構測試 digest/tamper/self-review 拒；非實際 PA 交付鏈或正式 deliver 證據
 - `AC-AES-57`：RUNTIME PLANNED：R2-P7-PG Owner 明示前不得 promote pin/lock/baseline tag/plugin identity；native direct 不標 strict；receipt 邊界與退役 claim 檢查全部 fail-closed
 - `AC-AES-58`：RUNTIME PLANNED：R2-P8 各方法/CI CR 可選且不阻塞 P0-P7；未核准時不得新增 plugin/runtime/entry/required check；P8 通過仍不改 HOLD/license/release

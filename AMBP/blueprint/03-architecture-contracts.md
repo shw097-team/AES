@@ -1,4 +1,4 @@
-# 03 — Architecture & Contracts（AES v0.5.0／AMBP 2026.12.20-r5）
+# 03 — Architecture & Contracts（AES v0.5.0／AMBP 2026.12.20-r6）
 
 ## 1. 系統邊界
 
@@ -9,10 +9,10 @@ Single Owner
        ▼
      AES thin execution control plane（唯一 mission/activation/grant/lease/effect/acceptance 決策權威）
        ├─ current v0.4 validators + SQLite RoundGuard（已可執行）
-       ├─ R2 vNext host_adapter / plan_registry / orchestrator / delegation / research_adapter / paases_evidence（PLANNED）
+       ├─ R2 vNext host_adapter / plan_registry / orchestrator / delegation / research_adapter / paases_evidence（IMPLEMENTED, v0.5.0/r6, TEST_ENV_ONLY）
        ├─ PA-ASES Blueprint Compiler（唯讀 AMBP）
-       ├─ AES-PA-ASES candidate runtime（strict execute/assure/deliver；PLANNED）
-       └─ AES-CKRS candidate runtime（v0.5 + read-only handoff；PLANNED）
+       ├─ AES-PA-ASES candidate runtime（strict execute/assure/deliver；IMPLEMENTED, candidate branch）
+       └─ AES-CKRS candidate runtime（v0.5 + read-only handoff；IMPLEMENTED, candidate branch）
 ```
 
 不新增第四 plugin、runtime、scheduler、daemon、第三 agent loop、第二 Goal/Plan 或第二 canonical writer。Main 是唯一 canonical/merge writer；所有子代理 `canonical_writer=false`；researcher/reviewer/verifier 唯讀，Maker 只可在 Main 授權的 disjoint worktree/write_scope 寫入。
@@ -31,15 +31,15 @@ Single Owner
 
 ## 3. Profile 與現行 v0.4 baseline
 
-- `kind=AES_JOINT_PROFILE`、`profile=aes-joint`、`status=ACTIVE`；版本 `product_version=0.5.0`、`ambp_revision=2026.12.20-r5`。
+- `kind=AES_JOINT_PROFILE`、`profile=aes-joint`、`status=ACTIVE`；版本 `product_version=0.5.0`、`ambp_revision=2026.12.20-r6`。
 - 3 plugins：blueprint-compiler `0.3.4`、fde-stack `0.1.0`、CKRS `0.5.0`；CKRS plugin tree `6fbabda…` 不變。
 - delivery：max 3 rounds、early stop、resume 不重置、同根因最多 2 策略、Pipeline/mode M0–M4、lanes shared active ≤3、CKRS full 2–4。
 - activation：M1–M4 需 ExecPlan/LaneMatrix；M2–M4 需 GoalCard/HostReceipt；`--ckrs-full` 需 v0.5 binding；M1 需 single_lane_reason。
 - budget：tokens 未經 host receipt 為 `NOT_MEASURED_UNLESS_HOST_RECEIPT`；缺值 null，不補 0。
-- `claim_status` 只允許 `native_plan_e2e = LIMITED_NATIVE_BINDING_NOT_IMPLEMENTED` 與 `formal_release = NOT_AUTHORIZED`；其他 key → `PROFILE_INVALID`。
+- `claim_status` 只允許 `native_plan_e2e = LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION` 與 `formal_release = NOT_AUTHORIZED`；其他 key → `PROFILE_INVALID`。
 - 現行 SQLite：missions/rounds/strategies/effects/goal_bindings/activations；motor 3 輪、goal_key 反 alias、ACCEPTED 綁 digest/evidence、activation mission PK。
 
-## 4. vNext 契約（normative 定義，實作 PLANNED）
+## 4. vNext 契約（normative 定義；v0.5.0/r6 已實作並本地測試，TEST_ENV_ONLY）
 
 ### 4.1 綁定／計畫
 
@@ -87,15 +87,12 @@ Single Owner
 4. effect 後、AES commit 前崩潰：AES 以 AUTHORIZED intent 轉 `UNKNOWN`，封鎖自動重送，要求 readback/receiver reconcile；只有明確 `NOT_APPLIED` 才可在同 effect_id 新 attempt 一次。
 5. 舊 lease 過期後甦醒、第二 process claim、PA stale checkpoint 一律 verify-grant DENY；兩 store 不一致 fail-closed HOLD。
 
-## 7. 命令介面（現行 vs PLANNED）
+## 7. 命令介面（v0.5.0/r6）
 
-現行可用：`version`、`doctor`、`profile show`、`host-probe`、`plan validate`、`lanes validate`、`activation validate`、`round`、`strategy`、`effect`、`bind-ckrs-v050`、`cee`、`manifest-build`、`verify-manifest`。
+v0.5.0/r6 可用：`version`、`doctor`、`profile show`、`host-probe`、`plan validate`、`plan bind-goal|import-native|revise|activate|supersede|list|current`、`host bind-native`、`lanes validate`、`activation validate`、`orchestrate activate|next|record-event|grant|verify-grant|record-result|record-delegation|merge|verify-accept|stop`、`orchestrate effect-begin|effect-complete|effect-unknown|effect-reconcile|effect-status`、`round`、`strategy`、`effect`、`research request|collect`、`evidence-v2 verify-assure|verify-install|manifest-build|manifest-verify`、`bind-ckrs-v050`、`cee`、`manifest-build`、`verify-manifest`（全部 TEST_ENV_ONLY）。
 
-`PLANNED_NOT_IMPLEMENTED`（R2 實作前不得放入 quick start 無標記）：
+候選接縫（candidate branch；baseline tag 不動）：
 
-- `aes orchestrate activate|next|record-event|grant|verify-grant|record-result|merge|verify-accept|stop`
-- `aes plan import-native|revise|activate|supersede`
-- `aes research request|collect`
 - PA candidate `execute --aes-root --grant` strict gate
 - CKRS candidate read-only `aes-handoff`
 
@@ -109,18 +106,18 @@ Single Owner
 | Main 自願的 native 工具呼叫 | `cooperative` | 以 raw/refs 記錄，另加審查；不能冒充 machine |
 | native direct／shell 繞過 CLI | `UNENFORCED_NATIVE_DIRECT`／`OUT_OF_STRICT_SCOPE` | 本機程式不可阻止；不計 strict pass；要不可繞過須 Owner CR 的 host/plugin hook/sandbox，非第四 runtime |
 
-## 9. 施工階段（R2-P0..P8，全部 PLANNED）
+## 9. 施工階段（R2-P0..R2-P7 已實作並本地測試；P7-PG／P8 仍 PLANNED）
 
 | Phase | 工作與 exit gate | 狀態 |
 |---|---|---|
-| R2-P0 | CR/授權、baseline inventories、candidate branch 規劃、文件更正、上游 zero diff、舊測試不倒退 | PLANNED |
-| R2-P1 | vNext schemas/profile/migration、legacy route、negative fixtures、舊 SQLite migration | PLANNED |
-| R2-P2 | Native adapter/raw parser、PlanRevision/CAS/invalidation、true raw 正測 | PLANNED |
-| R2-P3 | AES orchestrator/grant/lease、PA strict execute gate、DENY/crash 零效果 | PLANNED |
-| R2-P4 | native subagents/worktrees/DispatchTicket/DelegationReceipt/AC08、Main merge/regression | PLANNED |
-| R2-P5 | bounded L3/effect/AcceptanceReceipt/recovery/budget/no-progress、故障注入 | PLANNED |
-| R2-P6 | CKRS v0.5 request/handoff、task input_digest、0.6.x 拒 | PLANNED |
-| R2-P7 | PA assure/deliver/install/rollback、fresh ReviewerReceipt、統一 manifest、完整 E2E | PLANNED |
+| R2-P0 | CR/授權、baseline inventories、candidate branch 規劃、文件更正、上游 zero diff、舊測試不倒退 | IMPLEMENTED_LOCAL_TESTED |
+| R2-P1 | vNext schemas/profile/migration、legacy route、negative fixtures、舊 SQLite migration | IMPLEMENTED_LOCAL_TESTED |
+| R2-P2 | Native adapter/raw parser、PlanRevision/CAS/invalidation、true raw 正測 | IMPLEMENTED_LOCAL_TESTED |
+| R2-P3 | AES orchestrator/grant/lease、PA strict execute gate、DENY/crash 零效果 | IMPLEMENTED_LOCAL_TESTED |
+| R2-P4 | native subagents/worktrees/DispatchTicket/DelegationReceipt/AC08、Main merge/regression | IMPLEMENTED_LOCAL_TESTED |
+| R2-P5 | bounded L3/effect/AcceptanceReceipt/recovery/budget/no-progress、故障注入 | IMPLEMENTED_LOCAL_TESTED |
+| R2-P6 | CKRS v0.5 request/handoff、task input_digest、0.6.x 拒 | IMPLEMENTED_LOCAL_TESTED |
+| R2-P7 | PA assure/deliver/install/rollback、fresh ReviewerReceipt、統一 manifest、完整 E2E | IMPLEMENTED_LOCAL_TESTED |
 | R2-P7-PG | Owner 明示 Promotion Gate；P7 不自動改 main pin/lock/tag/identity | PLANNED |
 | R2-P8 | OIRP/AIKD/SBB/RCA/CEE/CI 各自 CR、可選、不阻塞核心 | PLANNED |
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""AES v0.5.0 AMBP-upgrade E2E demo: real CLI invocations producing evidence/v05/e2e receipts.
+"""AES v0.5.0/r6 AMBP-upgrade E2E demo: real CLI invocations producing versioned E2E receipts.
 
 Run:  python scripts/e2e_demo.py
 No network, no writes to PA-ASES_Workspace or CKRS_Workspace.
@@ -8,17 +8,19 @@ No network, no writes to PA-ASES_Workspace or CKRS_Workspace.
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import os
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-E2E = ROOT / "evidence" / "v05" / "e2e"
+E2E = Path(os.environ.get("AES_E2E_DIR") or (ROOT / "evidence" / "vnext" / "e2e"))
 ENV = os.environ.copy()
 ENV["PYTHONPATH"] = str(ROOT / "src")
 
@@ -45,7 +47,7 @@ def sha(path: Path) -> str:
 def main() -> int:
     E2E.mkdir(parents=True, exist_ok=True)
     summary_ok = True
-    summary = {"ok": True, "product": "AES", "version": "0.5.0", "ambp_revision": "2026.12.20-r5", "steps": {}}
+    summary = {"ok": True, "product": "AES", "version": "0.5.0", "ambp_revision": "2026.12.20-r6", "steps": {}}
 
     # 1) host probe against the real observed tool list
     tools_file = ROOT / "evidence" / "external" / "host-tools-2026-12-19.json"
@@ -60,7 +62,7 @@ def main() -> int:
     plan_dir.mkdir(parents=True, exist_ok=True)
     goal = {
         "goal_id": "goal-aes-v02", "mission_id": "AES",
-        "objective": "Deliver AES v0.5.0 AMBP construction-ready upgrade; runtime v0.4 baseline preserved; descriptive CEE only",
+        "objective": "Deliver AES v0.5.0/r6 R2-P0..R2-P7 thin execution control plane implementation; descriptive CEE only",
         "constraints": ["read-only upstream workspaces; CKRS v0.5.0 baseline", "max 3 product delivery loops; max 5 engineering loops",
                         "no fabricated evidence or release claim"],
         "verification": ["pytest passes", "AMBP bundle verified", "CKRS v0.5.0 binding verified", "push readback"],
@@ -70,7 +72,7 @@ def main() -> int:
     }
     execplan = {
         "plan_id": "aes-v03-upgrade-plan", "plan_version": 3, "goal_id": "goal-aes-v02",
-        "status": "ACTIVE", "change_reason": "v0.5.0 AMBP upgrade: embed r2 thin-control-plane plan; runtime R2-P0..P8 remain PLANNED",
+        "status": "ACTIVE", "change_reason": "v0.5.0/r6 runtime implementation: R2-P0..R2-P7 implemented local tested; P7-PG/P8 planned",
         "tasks": [
             {"id": "T13", "depends_on": [], "lane": "main", "write_scope": ["AMBP/README.md"], "expected": "AMBP r2 frozen"},
             {"id": "T14", "depends_on": ["T13"], "lane": "main", "write_scope": ["AMBP/blueprint", "AMBP/bundle"], "expected": "AMBP compiled"},
@@ -237,7 +239,21 @@ def main() -> int:
     # 7) live CKRS v0.5.0 plugin readback using the frozen sibling snapshot (optional)
     frozen_ckrs = ROOT.parent / "AES-CKRS" / "plugin-dist" / "ckrs"
     if frozen_ckrs.is_dir():
-        _, live_doc = cli("doctor", "--root", ROOT, "--ckrs-root", frozen_ckrs)
+        rc, live_doc = cli("doctor", "--root", ROOT, "--ckrs-root", frozen_ckrs, expect=(0, 1))
+        if not live_doc.get("ok"):
+            # The sibling checkout may be the additive AES-CKRS candidate branch.
+            # Verify the frozen baseline plugin tree from its immutable baseline tag
+            # without modifying that repository.
+            sibling = ROOT.parent / "AES-CKRS"
+            archive = subprocess.run(
+                ["git", "-C", str(sibling), "archive", "baseline-aes-ckrs-2ec7090",
+                 "plugin-dist/ckrs"],
+                capture_output=True, check=True, timeout=60)
+            tmp = Path(tempfile.mkdtemp(prefix="aes-ckrs-baseline-"))
+            with tarfile.open(fileobj=io.BytesIO(archive.stdout)) as tf:
+                tf.extractall(tmp)
+            _, live_doc = cli("doctor", "--root", ROOT, "--ckrs-root",
+                              tmp / "plugin-dist" / "ckrs")
         summary["steps"]["ckrs_live_binding"] = live_doc["checks"]["ckrs_live_binding"]
         assert live_doc["ok"] is True and live_doc["checks"]["ckrs_live_binding"]["ok"] is True
     else:
@@ -248,7 +264,7 @@ def main() -> int:
         "Host probe uses a fixed caller-supplied tool list fixture; not host attestation and it does not prove the host lacks native Plan.",
         "CKRS v0.5.0 binding is structural TEST_ENV_ONLY (host_authenticity_verified=false).",
         "CEE demo uses synthetic values only; claim_scope DESCRIPTIVE_ONLY; not evidence.",
-        "AMBP r5 is approved-for-construction as a document baseline only; R2-P0..P8 runtime, native Plan E2E, formal release and external HOLDs remain PLANNED/LIMITED/NOT_AUTHORIZED/PENDING.",
+        "AMBP r6 records R2-P0..R2-P7 local structural implementation; R2-P7-PG and R2-P8 remain planned/open; native host raw remains local structural only; host authenticity is false; formal release/HOLD/license boundaries unchanged.",
     ]
     summary["ok"] = bool(summary_ok)
     dump("e2e-summary.json", summary)

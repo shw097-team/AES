@@ -1,20 +1,24 @@
-# AES v0.5.0 Engineering LOOP Report
+# AES v0.5.0 Engineering LOOP Report — AMBP 2026.12.20-r6
 
-Owner 授權的工程全棧 LOOP 上限為 5 iterations，成功即停；AES runtime 的產品 L3 delivery rounds 仍 ≤3，兩者分層。所有結果為 `TEST_ENV_ONLY`、`host_authenticity_verified=false`；R2-P0..P8／P7-PG 仍 PLANNED。
+Owner 授權的工程全棧 LOOP 上限 5 iterations（本輪 cap 3）；產品 L3 delivery rounds ≤3，分層。所有結果 `TEST_ENV_ONLY`、`host_authenticity_verified=false`；R2-P7-PG 與 R2-P8 仍 PLANNED。
 
 ## 結果
 
-- 使用 4 iterations（未使用第 5 次保留位）；fresh-context final confirmation `ACCEPT 0 P0/P1`。
-- 完整逐輪紀錄：`evidence/loop/LOOP-LOG-v0.5.0.md`。
-- 狀態：v0.5 AMBP 主用可施工定案／runtime v0.4 baseline；正式 release `NOT_AUTHORIZED`；PA `PRODUCT_HOLD`／J5 pending；licenses `PENDING`。
+- 執行 3 iterations（未使用第 4/5 次保留位）；最新完整 pytest：`143 passed, 1 skipped`（`evidence/tests/pytest-v06.txt` 與 receipt）。
+- 本輪完整紀錄：`evidence/loop/LOOP-LOG-v0.5.0-r6.md`。
+- 狀態：v0.5.0/r6 runtime 已實作並本地測試；formal release `NOT_AUTHORIZED`；PA `PRODUCT_HOLD`／J5 pending；licenses `PENDING`；host attestation 未取得。
 
 ## 摘要
 
-1. **Iteration 1 — Baseline / research / draft**：固定 v0.4 baseline `009bf89…`（pytest 121 passed／1 skip）；三條並行唯讀子代理整合 r2 方案；sources r5（16 turns／36 REQ／38 DAG／58 AC）、Owner v05、CR-019、四 PACK／OpenSpec／acceptance／clean docs；首次 pytest 124 passed／4 failed（缺 v0.5 log、狀態 token、退役字串、v05 raw），RCA 後修正。
-2. **Iteration 2 — Repair / rebuild / regression**：修正文件契約與狀態文字、重新 PA-ASES compile bundle（最終 digest `e57d28c0…`）／同步 lock；E2E v05、doctor live、secret scan 0、wheel/install/restore drill；pytest 129 passed／1 named skip。
-3. **Iteration 3 — Fresh review / repair**：兩個 fresh-context 唯讀 reviewer 回報 0 P0／7 P1／8 P2；修補 AC-33 計數、sources↔cases expected exact sync、R1–R14／T-C0–C11 追溯矩陣、E2E↔bundle／lock digest 一致測試、e2e fail-closed、secret scan exact-token fail-closed、pytest receipt 完整命令／skip note、LOOP report v0.5；再回歸。
-4. **Iteration 4 — Delivery / final re-review repair**：commit `e94b0ad…`／push `shw097-team/AES` main、remote readback、clean clone、manifest verify 194/194；Round 2 fresh re-review 指 0 P0／2 P1（review/LOOP 帳務、delivery drill 中間 digest）；已以最終 bundle 重跑 drill、補 content_digest 測試與 trace matrix、修正 receipt command；Round 3 final confirmation `ACCEPT 0 P0/P1`；最終 bookkeeping commit 與 readback 見 `FINAL-REMOTE-READBACK.json`。
+1. **Iteration 1 — 實作盤點與首跑回歸**：vNext runtime／CLI／PA/CKRS candidate 接縫落盤；首跑 pytest `140 passed, 1 skipped, 3 failed`；RCA 為文件狀態漂移、缺 E2E/Loop 證據、AC-33 舊計數與 candidate tree 造成 live readback mismatch；修復來源／文件／E2E 對 baseline tag 的唯讀驗證。
+2. **Iteration 2 — Metadata／bundle／evidence 重建**：sources r6（17 turns／36 REQ／38 DAG／58 AC）、AC-48..56 本地 PASS_TESTED／AC-57..58 PLANNED；Blueprint Compiler 重編 bundle 並同步 lock；`scripts/e2e_demo.py` 產生 `evidence/vnext/e2e`；完整 pytest 143 passed／1 skipped。
+3. **Iteration 3 — Fresh review／RCA／修補／回歸**：fresh-context code/docs reviewer 找出 P0（raw source 信任邊界、effects grant/lease）與多項 P1（plan 重驗、activation policy、terminal/stop、active children、reviewer raw digest、文件矛盾與過度宣稱）；修補 host_adapter／effects_v2／orchestrator／research_adapter／tests/docs/sources/acceptance，並以 `143 passed, 1 skipped` 回歸。殘餘限制（local root 非 OS attestation、native/PA fixture structural 性質、P7-PG/P8 PLANNED）已明示，未宣稱正式 qualification 或 host authenticity。
 
-## 邊界
+## 檔案
 
-`TEST_ENV_ONLY`；`host_authenticity_verified=false`；PA-ASES `PRODUCT_HOLD`／J5 pending；CKRS/AES license `PENDING`；formal release `NOT_AUTHORIZED`；native Plan E2E `LIMITED_NATIVE_BINDING_NOT_IMPLEMENTED`；CEE 僅描述性；R2 runtime 未實作、全部 PLANNED。
+- `evidence/tests/pytest-v06.txt`、`evidence/tests/pytest-v06-receipt.json`
+- `evidence/vnext/e2e/`、`evidence/vnext/delivery/build-install-rollback.json`
+- `evidence/review/fresh-review-v06-code.md`
+- `evidence/security/secret-scan-v06.json`
+- `evidence/loop/LOOP-LOG-v0.5.0-r6.md`
+- `DELIVERY-MANIFEST.json`

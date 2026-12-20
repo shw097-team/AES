@@ -20,7 +20,7 @@ def run_aes(*args, expect=0):
 
 def test_cli_version_profile_doctor():
     v = run_aes("version")
-    assert v["version"] == "0.5.0" and v["ambp_revision"] == "2026.12.20-r5" and v["profile"] == "aes-joint"
+    assert v["version"] == "0.5.0" and v["ambp_revision"] == "2026.12.20-r6" and v["profile"] == "aes-joint"
     prof = run_aes("profile", "show")
     assert prof["profile"]["lanes"]["shared_max_active_children"] == 3
     assert prof["profile"]["activation"]["require_lane_matrix_for_modes"] == ["M1", "M2", "M3", "M4"]

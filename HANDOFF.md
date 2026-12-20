@@ -2,19 +2,19 @@
 
 ## 1. 現況
 
-- **AES v0.5.0（AMBP `2026.12.20-r5`）**：AMBP 已由 Owner 預授權標為 `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`。
-- Runtime `V040_RUNTIME_BASELINE_R2_TARGET_PLANNED`：R2-P0..P8／P7-PG 全 PLANNED；現行可執行能力為 v0.4 baseline。
+- **AES v0.5.0（AMBP `2026.12.20-r6`）**：AMBP 已由 Owner 預授權標為 `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`。
+- Runtime `V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED`：R2-P0..R2-P7 已實作並本地測試（TEST_ENV_ONLY）；R2-P7-PG／R2-P8 仍 PLANNED；v0.4 baseline 功能保留。
 - CKRS `v0.5.0` 唯一基線；`v0.6.1`／`v0.6.2` 只失敗反例；CEE 僅描述性 `DESCRIPTIVE_ONLY`。
 - P-1 私有副本：`AES-PA-ASES`（PA main 8a9493e）與 `AES-CKRS`（CKRS main 2ec7090／v0.5.0）；baseline 保留，候選升級須另開 branch/version。
 
 ## 2. 必讀順序
 
 1. `AGENTS.md` → `README.md`
-2. `AMBP/OWNER-AUTHORIZATION-2026-12-20-v05.md` → `AMBP/GOAL.md` → `AMBP/governance/CR-REGISTER.md`
+2. `AMBP/OWNER-AUTHORIZATION-2026-12-20-v05.md`／`v06` → `AMBP/GOAL.md` → `AMBP/governance/CR-REGISTER.md`
 3. `AMBP/MASTER-BLUEPRINT.md` → `core/AES.lock.json` → `core/profiles/aes-joint.json`
 4. `AMBP/blueprint/01..04` → `AMBP/openspec/changes/build-aes/specs/aes/spec.md`（REQ-001..036）
-5. `AMBP/acceptance/cases.tsv`（58 AC；48–58 PLANNED）
-6. `evidence/loop/LOOP-LOG-v0.5.0.md` → v0.5 review → v0.5 delivery evidence
+5. `AMBP/acceptance/cases.tsv`（58 AC；48–56 PASS_TESTED（TEST_ENV_ONLY）、57–58 PLANNED）
+6. `evidence/loop/LOOP-LOG-v0.5.0-r6.md` → r6 review → r6 delivery evidence
 
 ## 3. 指令
 
@@ -33,9 +33,9 @@ python -B -m aes verify-manifest --manifest DELIVERY-MANIFEST.json --run-dir .
 
 ## 4. 後續施工入口
 
-- 先處理 r2 §8 Open Owner Decisions（runtime 啟動／候選 branch 命名／預算、native direct hook、Promotion Gate、P8、真 E2E 任務）。
-- R2-P0→P7 依 AMBP `04-implementation-verification.md` 與 REQ-026..036 施工；P7-PG 另需 Owner 明示；P8 各自 CR。
-- 不可把 PLANNED AC-48..58 轉 PASS，除非有真實 code、test node、raw、commit 與正確 evidence class。
+- 後續 Open Owner Decisions：R2-P7-PG Promotion Gate、R2-P8 範圍、native direct hook、host-attested E2E 任務與預算。
+- R2-P0..R2-P7 已於 v0.5.0/r6 實作並本地測試；P7-PG 另需 Owner 明示；P8 各自 CR；host-attested Native Plan E2E 未完成。
+- 不可把 AC-57..58 轉 PASS，除非完成該另案 CR／Owner gate 與真實 run；AC-48..56 僅 local TEST_ENV_ONLY PASS_TESTED，不得冒充正式資格或 host attestation。
 
 ## 5. 邊界與回滾
 

@@ -133,7 +133,7 @@ def test_ambp_bundle_verifies():
     res = verify_bundle(bundle)
     assert res["ok"] is True
     assert res["mission_id"] == "AES"
-    assert res["revision"] == "2026.12.20-r5"
+    assert res["revision"] == "2026.12.20-r6"
     assert res["scope_state"] == "OPEN"
     assert res["files_verified"] >= 6
     assert res["required_members_verified"] is True
@@ -202,14 +202,14 @@ def test_ambp_bundle_rejects_missing_duplicate_unsafe_and_empty_role(tmp_path):
 
 def test_sources_traceability():
     src = json.loads((ROOT / "AMBP" / "sources.json").read_text(encoding="utf-8"))
-    assert src["mission_id"] == "AES" and src["revision"] == "2026.12.20-r5"
-    assert len(src["turns"]) == 16 and any(t["id"] == "U12" for t in src["turns"])
+    assert src["mission_id"] == "AES" and src["revision"] == "2026.12.20-r6"
+    assert len(src["turns"]) == 17 and any(t["id"] == "U13" for t in src["turns"])
     reqs = [r["id"] for r in src["requirements"]]
     assert reqs == [f"REQ-AES-{i:03d}" for i in range(1, 37)]
     tasks = [t["task_id"] for t in src["dag"]]
     assert tasks == [f"T{i:02d}" for i in range(1, 39)]
     bundle = json.loads((ROOT / "AMBP" / "bundle" / "bundle.json").read_text(encoding="utf-8"))
-    assert bundle["mission_id"] == "AES" and bundle["revision"] == "2026.12.20-r5"
+    assert bundle["mission_id"] == "AES" and bundle["revision"] == "2026.12.20-r6"
     dag = (ROOT / "AMBP" / "bundle" / "dag.tsv").read_text(encoding="utf-8")
     for t in tasks:
         assert t in dag

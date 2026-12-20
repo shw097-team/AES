@@ -2,17 +2,19 @@
 
 **AES = PA-ASES × CKRS 的 thin execution control plane 契約**：三個既有 Plugin（PA-ASES Blueprint Compiler 0.3.4、PA-ASES FDE Stack 0.1.0、**CKRS 0.5.0**）＋一個 active `aes-joint` profile family＋ `aes` CLI。AES 不新增第四個 Plugin、不建 scheduler、不重作原生 Goal/Plan/子代理研究能力。
 
-> **狀態分離：** AMBP `2026.12.20-r5`／套件識別 `0.5.0` 已由 Owner 預授權為 **`AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`（主用可施工文件定案）**；現行可執行 runtime 仍為 v0.4 baseline 行為，R2-P0..R2-P8／P7-PG 全部 **`PLANNED`**，尚未實作、未完成 Native Plan E2E、未取得正式資格。`TEST_ENV_ONLY`；`host_authenticity_verified=false`；PA-ASES `PRODUCT_HOLD`／J5 pending；CKRS/AES license `PENDING`；formal release `NOT_AUTHORIZED`。Owner 已撤回前版相對優勢比較需求與原意；CEE 僅描述性，`claim_scope` 固定 `DESCRIPTIVE_ONLY`。
+> **狀態分離：** AMBP `2026.12.20-r6`／套件識別 `0.5.0` 已由 Owner 預授權為 **`AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`（主用可施工文件定案）**；R2-P0..R2-P7 thin execution control plane 已於 v0.5.0/r6 實作並本地測試（`TEST_ENV_ONLY`、`host_authenticity_verified=false`，不是 host attestation／正式資格）。R2-P7-PG 與 R2-P8 仍 `PLANNED`；未完成 host-attested Native Plan E2E、未取得正式資格。PA-ASES `PRODUCT_HOLD`／J5 pending；CKRS/AES license `PENDING`；formal release `NOT_AUTHORIZED`。Owner 已撤回前版相對優勢比較需求與原意；CEE 僅描述性，`claim_scope` 固定 `DESCRIPTIVE_ONLY`。
+
+> **AES 系列集中政策（Owner 2026-12-20）：** 本 `shw097-team/AES` repo 是 AES 與 AES 系列（`AES-PA-ASES`／`AES-CKRS`）的唯一集中交付點；上游 `CKRS`／`PA-ASES` repo 已凍結並在 README 宣告不再更新，未來所有更新／升級統一集中於 AES 與 AES 系列。詳見 [`docs/REPO-FREEZE-POLICY.md`](docs/REPO-FREEZE-POLICY.md)。
 
 ## 這個 repo 是什麼
 
 | 路徑 | 內容 |
 |---|---|
-| [`AMBP/`](AMBP/README.md) | **Agent-Ready Master Blueprint Package v0.5.0/r5**：GOAL、四份 Blueprint、Owner v05、OpenSpec `build-aes`（REQ-001..036）、`sources.json`、PA-ASES Blueprint Compiler bundle、58 acceptance、CR register、r2 完整施工契約與 R2-P0..P8 計畫 |
+| [`AMBP/`](AMBP/README.md) | **Agent-Ready Master Blueprint Package v0.5.0/r6**：GOAL、四份 Blueprint、Owner v05／v06、OpenSpec `build-aes`（REQ-001..036）、`sources.json`（17 turns）、PA-ASES Blueprint Compiler bundle、58 acceptance、CR register（至 CR-AES-020）、r2 施工契約與 R2-P0..R2-P7 實作；P7-PG／P8 仍 PLANNED |
 | [`core/`](core/) | 現行 `profiles/aes-joint.json`、`contracts/` schemas、`policies/`（authority／effects／qualification） |
-| [`src/aes/`](src/aes/) | 現行可執行 v0.4 baseline 模組：`orchestration`、`round_guard`、`cee`、`ckrs_v050_bridge`、`ckrs_bridge`（legacy only）、`paases_bridge`、`evidence`、`cli`；R2 新模組為 PLANNED，不存在於本版 |
-| [`tests/`](tests/) | pytest：v0.4 回歸＋r5 AMBP 文件契約／bundle／狀態／防降級測試 |
-| [`evidence/`](evidence/) | v0.1–v0.4 歷史證據保留；v0.5 新證據在版本化路徑（`evidence/v05/e2e`、`evidence/tests/*v05*`、`evidence/loop/LOOP-LOG-v0.5.0.md` 等） |
+| [`src/aes/`](src/aes/) | v0.4 baseline 模組：`orchestration`、`round_guard`、`cee`、`ckrs_v050_bridge`、`ckrs_bridge`（legacy only）、`paases_bridge`、`evidence`、`cli`；v0.5.0/r6 R2 runtime：`control_ledger`、`host_adapter`、`plan_registry`、`orchestrator`、`delegation`、`effects_v2`、`research_adapter`、`paases_evidence`（TEST_ENV_ONLY） |
+| [`tests/`](tests/) | pytest：v0.4 回歸＋r5/r6 AMBP 文件契約／vNext runtime 單元、整合、負測／bundle／狀態／防降級測試 |
+| [`evidence/`](evidence/) | v0.1–v0.5 歷史證據保留；r6 vNext 證據在版本化路徑（`evidence/vnext/e2e`、`evidence/loop/LOOP-LOG-v0.5.0-r6.md` 等） |
 | [`scripts/`](scripts/) | `e2e_demo.py`、`secret_scan.py`、`build_ambp.sh` |
 | [`docs/`](docs/) | EVIDENCE-MAP、LOOP-REPORT、REUSE-DECISIONS、歷史研究 |
 
@@ -31,7 +33,7 @@ python -B -m aes verify-manifest --manifest DELIVERY-MANIFEST.json --run-dir .
 
 可選安裝：`python -m pip install -e .` 後直接使用 `aes ...`。
 
-### 現行可用 CLI（JSON 契約）
+### v0.5.0/r6 可用 CLI（JSON 契約；v0.4 指令保留）
 
 ```text
 python -m aes version
@@ -39,41 +41,46 @@ python -m aes doctor [--root PATH] [--ckrs-root PATH]
 python -m aes profile show
 python -m aes host-probe --tools-json '["goals__get_goal","multi_agent_v1__spawn_agent", ...]'
 python -m aes plan validate --plan FILE [--goal-card FILE] [--lenient]
+python -m aes plan bind-goal|import-native|revise|activate|supersede|list|current ...
+python -m aes host bind-native ...
 python -m aes lanes validate --lanes FILE [--ckrs-full]
 python -m aes activation validate ...
+python -m aes orchestrate activate|next|record-event|grant|verify-grant|record-result|record-delegation|merge|verify-accept|stop ...
+python -m aes orchestrate effect-begin|effect-complete|effect-unknown|effect-reconcile|effect-status ...
 python -m aes round init|begin|finish|status ...
 python -m aes strategy record ...
 python -m aes effect begin|complete|unknown|reconcile|status ...
+python -m aes research request|collect ...
+python -m aes evidence-v2 verify-assure|verify-install|manifest-build|manifest-verify ...
 python -m aes bind-ckrs-v050 --run-dir DIR ...
 python -m aes cee preregister|status|seal-holdout|open-holdout|record-trial|evaluate --study DIR ...
 python -m aes manifest-build --run-dir DIR --out FILE
 python -m aes verify-manifest --manifest FILE --run-dir DIR
 ```
 
-### R2-PLANNED 命令（尚未存在，不可當現行 CLI）
+### R2 vNext 命令（v0.5.0/r6 已實作並本地測試；全部 TEST_ENV_ONLY）
 
-`aes orchestrate activate|next|record-event|grant|verify-grant|record-result|merge|verify-accept|stop`；
-`aes plan import-native|revise|activate|supersede`；`aes research request|collect`；
-PA-ASES candidate `execute --aes-root --grant`；AES-CKRS candidate `aes-handoff`。
+`aes plan bind-goal|import-native|revise|activate|supersede|list|current`、`aes host bind-native`、`aes orchestrate activate|next|record-event|grant|verify-grant|record-result|record-delegation|merge|verify-accept|stop`、`aes orchestrate effect-begin|effect-complete|effect-unknown|effect-reconcile|effect-status`、`aes research request|collect`、`aes evidence-v2 verify-assure|verify-install|manifest-build|manifest-verify`；
+候選接縫：PA-ASES candidate `execute --aes-root --grant`；AES-CKRS candidate `aes-handoff`。
 
-## 一次典型 AES 啟用（現行 v0.4 baseline；R2 目標見 AMBP）
+## 一次典型 AES 啟用（v0.5.0/r6；vNext runtime 本地已實作，TEST_ENV_ONLY）
 
 1. **GoalCard**：`goal_id`、objective、constraints、verification、stop_conditions、source。
-2. **ExecPlan（現行靜態）**：`plan_id/plan_version/goal_id/status/tasks`；`aes plan validate` 驗拓樸、依賴、write-scope。R2-P2 目標 append-only PlanRevision/CAS、Native adapter，為 PLANNED。
-3. **LaneMatrix**：CKRS full 宣告 2–4 條 read-only lanes；共享 active children ≤3；`canonical_writer=false`；明確聲明工作樹，實際 worktree/merge 證據屬 R2-P4 PLANNED。
-4. **host-probe**：只分類 caller/fixture 工具清單；缺 plan token 時目前路徑用 portable ExecPlan fallback 並標 `LIMITED`。**這不代表宿主永久沒有 Native Plan**；真 Native adapter 與 raw receipt 為 R2-P2 PLANNED。
+2. **ExecPlan／PlanRevision**：`aes plan validate` 驗拓樸、依賴、write-scope；R2-P2 append-only PlanRevision/CAS 與 `aes plan bind-goal/import-native/revise/activate/supersede` 已實作並本地測試。
+3. **LaneMatrix**：CKRS full 宣告 2–4 條 read-only lanes；共享 active children ≤3；`canonical_writer=false`；R2-P4 已加入 HostEvent/DelegationReceipt 與真實 git worktree/scope 檢查並本地測試（TEST_ENV_ONLY）。
+4. **host-probe**：只分類 caller/fixture 工具清單；缺 plan token 時 portable fallback 標 `LIMITED`。**這不代表宿主永久沒有 Native Plan**；R2-P2 `host_adapter.py` 已實作本機 raw parser/NativeBindingReceipt，但證據僅 `LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION`。
 5. **RoundGuard**：`round init`（stable `goal_key`、binding、deadline）→ `begin` → `finish`；`ACCEPTED` 早停，第 3 輪 `FAILED` → `EXHAUSTED`，`UNKNOWN` → `BLOCKED_UNKNOWN`。
 6. **Effect**：穩定 `effect_id` 與獨立 `attempt_id`；`APPLIED` 冪等；`UNKNOWN` 先 reconcile；`NOT_APPLIED` 僅一次重試。
-7. **CKRS v0.5.0 研究（如需）**：`brief` → `jit-init/advance` → `search` → `report-audit` → `manifest-build`；以原生 read-only 子代理執行研究，再用 `aes bind-ckrs-v050` 驗證並產生 `AES_CKRS_V050_BINDING_RECEIPT`（`LOCAL_TEST_ENV_ONLY_STRUCTURAL`、`host_authenticity_verified=false`）。R2-P6 request/handoff 接合為 PLANNED。
+7. **CKRS v0.5.0 研究（如需）**：`brief` → `jit-init/advance` → `search` → `report-audit` → `manifest-build`；以原生 read-only 子代理執行研究，再用 `aes bind-ckrs-v050` 驗證並產生 `AES_CKRS_V050_BINDING_RECEIPT`（`LOCAL_TEST_ENV_ONLY_STRUCTURAL`、`host_authenticity_verified=false`）。R2-P6 request/handoff 接合與 `research request|collect` 已實作並本地測試。
 8. **CEE（描述性）**：`preregister` → `seal-holdout` → `record-trial` → `open-holdout` → `evaluate`；完整配對輸出描述性統計與 legacy 觀測欄位，`claim_scope` 固定 `DESCRIPTIVE_ONLY`。
 
 ## 設計紅線
 
 - **原始上游唯讀、副本可候選升級**：`PA-ASES_Workspace`／`CKRS_Workspace`／`source` 不改；`AES-PA-ASES`／`AES-CKRS` 保留 P-1 baseline commit/tree/tag，只可另開 candidate branch/version 升級；`src/aes` 不 import `pa_ases`／`ckrs`。
 - **不捏造證據**：caller probe 與 CKRS v0.5 binding 是結構 receipt；`TEST_ENV_ONLY` 不等於正式資格；`host_authenticity_verified=false`；缺 telemetry 不當 0。
-- **Status separation**：AMBP 主用／runtime PLANNED／qualification／release 分欄；不得把文件測試當 runtime 驗收。
+- **Status separation**：AMBP 主用／runtime 狀態／qualification／release 分欄；不得把文件測試或 local TEST_ENV_ONLY 當正式驗收。
 - **三輪 / 兩策略 / early stop**：`max_delivery_rounds=3`、`max_same_root_cause_strategies=2`；resume 不重置。
-- **唯一活計畫**：AMBP/OpenSpec 是需求權威；Native Plan 是視圖；AES plan_registry 是 append-only CAS 控制記錄（R2-P2 PLANNED）；PA/CKRS 只從屬 receipts。
+- **唯一活計畫**：AMBP/OpenSpec 是需求權威；Native Plan 是視圖；AES plan_registry 是 append-only CAS 控制記錄（R2-P2 已實作並本地測試）；PA/CKRS 只從屬 receipts。
 - **Enforcement 誠實**：AES/PA CLI 管理路徑才是 machine-enforced；Main native tool calls cooperative；native direct 是 `UNENFORCED_NATIVE_DIRECT`，不計 strict pass。
 - **CEE 僅描述性**：不再有相對優勢 claim；profile 不接受退役 claim key；CEE 輸出不作產品承諾。
 - **無秘密**：憑證只由本機 helper 或環境使用，不入 repo、log、文件、receipt 或 argv。
@@ -82,27 +89,27 @@ PA-ASES candidate `execute --aes-root --grant`；AES-CKRS candidate `aes-handoff
 
 - 入口：[AMBP/README.md](AMBP/README.md)、[AMBP/MASTER-BLUEPRINT.md](AMBP/MASTER-BLUEPRINT.md)、[AMBP/GOAL.md](AMBP/GOAL.md)
 - 四 PACK：`AMBP/blueprint/01-intent-outcomes.md` … `04-implementation-verification.md`；編譯產物在 `AMBP/bundle/`
-- 驗收：[AMBP/acceptance/cases.tsv](AMBP/acceptance/cases.tsv)（58 案：1–36 v0.5 重跑、37–47 DOC_CONTRACT_TESTED、48–58 runtime PLANNED）
-- 本輪 LOOP：[evidence/loop/LOOP-LOG-v0.5.0.md](evidence/loop/LOOP-LOG-v0.5.0.md)、[docs/LOOP-REPORT.md](docs/LOOP-REPORT.md)
+- 驗收：[AMBP/acceptance/cases.tsv](AMBP/acceptance/cases.tsv)（58 案：1–36 v0.5 重跑、37–47 DOC_CONTRACT_TESTED、48–56 PASS_TESTED（TEST_ENV_ONLY）、57–58 PLANNED）
+- 本輪 LOOP：[evidence/loop/LOOP-LOG-v0.5.0-r6.md](evidence/loop/LOOP-LOG-v0.5.0-r6.md)、[docs/LOOP-REPORT.md](docs/LOOP-REPORT.md)
 - 交付 manifest：`DELIVERY-MANIFEST.json`
 
 ## 已知限制
 
-- **R2 runtime 尚未施工**：host adapter、plan_registry、orchestrator/grant/lease、delegation/worktree、research handoff、paases evidence、PA/CKRS candidate branch 接線全部 PLANNED；本 AMBP 只提供可施工規範、契約與階段閘門。
-- Native Plan E2E `LIMITED_NATIVE_BINDING_NOT_IMPLEMENTED`：不是由舊 fixture 推論宿主無能力；真能力需 R2-P2 raw adapter 驗證。
+- **R2-P0..R2-P7 已於 v0.5.0/r6 實作並本地測試（TEST_ENV_ONLY）**：host adapter、plan_registry、orchestrator/grant/lease、delegation/worktree、research handoff、paases evidence、PA/CKRS candidate branch 接線；R2-P7-PG 與 R2-P8 仍 PLANNED。
+- Native Plan E2E `LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION`：R2-P2 本機 raw adapter 已實作並本地測試；不由舊 fixture 推論宿主無能力，亦不宣 host attestation 或無限制 native E2E。
 - CKRS v0.5.0 binding 是檔案／雜湊結構 receipt：`LOCAL_TEST_ENV_ONLY_STRUCTURAL`、`host_authenticity_verified=false`；正式 host attestation 未取得。
 - 遠端 CI 為 candidate workflow，不設 required check；R2-P8 hash-pinned CI 為可選另案 CR。
 - CEE 只有合成 demo（明標 synthetic）；無真實效果研究，且輸出僅描述性。
 - AES v0.5.0 是 AMBP 主用可施工定案，不是正式 OSS／formal release、QUALIFIED 或 J5；LICENSE 仍 PENDING。
 - PA-ASES `PRODUCT_HOLD`／J5 pending、CKRS/AES license `PENDING`、formal release `NOT_AUTHORIZED` 均未改變。
 
-## v0.5.0 變更（2026.12.20-r5）
+## v0.5.0 變更（2026.12.20-r6）
 
-- AMBP 依 r2 完整升級：REQ-AES-026..036、DAG T28..T38、AC-AES-37..58；狀態分離與 Open Owner Decisions。
-- 完整內嵌 thin control plane 的契約、責任權威、命令介面、enforcement matrix、R2-P0..P8／P7-PG、DoR 與防降級。
-- 修正舊誤讀：fixture 不判宿主無 Native Plan；副本可 candidate branch/version 升級；thin ≠ passive validator；PA execute gate、Plan CAS、CKRS handoff、真實 worktree 納入規格。
-- 版本／profile／lock 升至 `0.5.0`／`2026.12.20-r5`；claim `native_plan_e2e=LIMITED_NATIVE_BINDING_NOT_IMPLEMENTED`、`formal_release=NOT_AUTHORIZED`；保留退役 claim 拒絕與 CEE 描述性。
-- 保留 v0.4 可執行功能與歷史證據；新增版本化 v0.5 測試／E2E／review／delivery 證據。
+- r5 AMBP 依 r2 完整升級：REQ-AES-026..036、DAG T28..T38、AC-AES-37..58；狀態分離與 Open Owner Decisions；完整內嵌 thin control plane 的契約與防降級。
+- r6 完成 R2-P0..R2-P7 runtime 實作並本地測試：vNext contracts/profile/migration、Native raw adapter、PlanRevision CAS、ExecutionGrant/LaneLease/PA strict gate、HostEvent/DelegationReceipt/worktree、bounded effect/recovery、CKRS v0.5 handoff、PA assure/deliver receipts 與統一 manifest。
+- AES-PA-ASES candidate `candidate/aes-v050-strict-gate` 與 AES-CKRS candidate `candidate/aes-v050-handoff` additive 接縫；baseline commit/tree/tag 與原始上游不動。
+- 版本／profile／lock 為 `0.5.0`／`2026.12.20-r6`；sources 17 turns／36 REQ／38 DAG／58 AC；AC-48..56 本地 PASS_TESTED、AC-57..58 PLANNED；claim `native_plan_e2e=LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION`、`formal_release=NOT_AUTHORIZED`。
+- 保留 v0.4 與 r5 可執行功能／歷史證據；新增 r6 vNext 測試、E2E、review、delivery 證據。
 
 ## v0.4.0 歷史摘要
 

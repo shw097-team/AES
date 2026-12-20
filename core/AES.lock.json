@@ -1,21 +1,22 @@
 {
   "schema_version": 1,
   "kind": "AES_INTEGRATION_LOCK",
-  "status": "ACTIVE_CANDIDATE_AMBP_V0_5_0",
+  "status": "ACTIVE_CANDIDATE_AMBP_V0_5_0_R6",
   "as_of": "2026-12-20",
-  "owner_decision": "Owner 2026-12-20: AMBP v0.5.0/r5 is MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION (document baseline only); runtime remains v0.4 baseline with R2-P0..P8/P7-PG PLANNED. CKRS v0.5.0 sole baseline; v0.6.1/v0.6.2 failed counterexamples; CEE DESCRIPTIVE_ONLY.",
+  "owner_decision": "Owner 2026-12-20: AMBP v0.5.0/r6 implements R2-P0..R2-P7 thin execution control plane (local structural tests). R2-P7-PG remains OPEN_OWNER_DECISION; R2-P8 PLANNED. CKRS v0.5.0 sole baseline; v0.6.1/v0.6.2 failed counterexamples; CEE DESCRIPTIVE_ONLY; TEST_ENV_ONLY; host_authenticity_verified=false.",
   "components": {
     "AES": {
       "version": "0.5.0",
-      "ambp_revision": "2026.12.20-r5",
-      "ambp_bundle_digest": "e57d28c0e6f62c7cb72823fec9c7c3a73a5a3a3051dc77125ba2f115977619cb",
-      "parent_baseline_commit": "009bf89be447af50240e22fbbbff6a9341a5a9f1",
-      "parent_baseline_tree": "8067215901735576ae04b5da7bc0687d315bc15c",
+      "ambp_revision": "2026.12.20-r6",
+      "ambp_bundle_digest": "016fd307d4ebb302077d9fde4861b75dc77d8d7e137cc6341ac9f93e6dee179b",
+      "parent_baseline_commit": "d13e55b93d2ccd008c0757140fc1e8854a60edd9",
+      "parent_baseline_tree": "a3561c035ebc401822ff6f2e96da09b398a0a629",
       "license": "PENDING_ALL_RIGHTS_RESERVED",
-      "ambp_bundle_content_digest": "b917615d16c3ba3ed1f348867787ca50d116e4c0f02b19d6771151a474e5fad0",
+      "ambp_bundle_content_digest": "5df29de061d7fb1018b0b790400a37981d2017be6d62d8e37a6a175d5ff00a26",
       "governance_status": "AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION",
-      "runtime_status": "V040_RUNTIME_BASELINE_R2_TARGET_PLANNED",
-      "r2_target_status": "PLANNED"
+      "runtime_status": "V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED",
+      "r2_target_status": "R2_P0_TO_P7_IMPLEMENTED_LOCAL_TESTED; R2_P7_PG_PLANNED; R2_P8_PLANNED",
+      "vnext_contract_schema": "core/contracts/aes-vnext.schema.json"
     },
     "AES-PA-ASES": {
       "source_commit": "8a9493e3491a76996825a6f9940ac4b7a7eb4cb8",
@@ -29,7 +30,10 @@
       "baseline_tag": "baseline-aes-pa-ases-8a9493e",
       "upstream_remote": "removed",
       "status": "PRODUCT_HOLD",
-      "license": "PRIVATE_USE_ALL_RIGHTS_RESERVED"
+      "license": "PRIVATE_USE_ALL_RIGHTS_RESERVED",
+      "candidate_branch": "candidate/aes-v050-strict-gate",
+      "candidate_commit": "10135b64987f077d689d126a937d60c84ba916bb",
+      "candidate_tree": "93850e7db9077c324c286dca3e9a543a0a1e2c11"
     },
     "AES-CKRS": {
       "source_commit": "2ec70906a67aa7e7bd7c2b88079cc08d6fad53de",
@@ -44,7 +48,11 @@
         "0.6.1",
         "0.6.2"
       ],
-      "license": "PENDING_ALL_RIGHTS_RESERVED"
+      "license": "PENDING_ALL_RIGHTS_RESERVED",
+      "candidate_branch": "candidate/aes-v050-handoff",
+      "candidate_commit": "667b672a52809eb001dfd70881095156c7478918",
+      "candidate_tree": "cc02a772c6a2d889a98598d3a2e53a763324d464",
+      "candidate_plugin_tree_sha256": "0972acb7e8ae8826b9db09bcdbfe8804aaa884639c4253bbabb6e785a6215d47"
     }
   },
   "canonical_writer": "Main",
@@ -56,7 +64,7 @@
   "new_runtimes": 0,
   "claim_boundaries": {
     "host_authenticity_verified": false,
-    "native_plan_e2e": "LIMITED_NATIVE_BINDING_NOT_IMPLEMENTED",
+    "native_plan_e2e": "LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION",
     "formal_release": "NOT_AUTHORIZED"
   },
   "host_authenticity_verified": false

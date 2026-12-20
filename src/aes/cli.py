@@ -9,7 +9,9 @@ import sys
 from pathlib import Path
 
 from . import AMBP_REVISION, PROFILE_NAME, PRODUCT_NAME, __version__
-from . import evidence, orchestration, ckrs_bridge, ckrs_v050_bridge, paases_bridge
+from . import (evidence, orchestration, ckrs_bridge, ckrs_v050_bridge,
+               paases_bridge, host_adapter, plan_registry, orchestrator,
+               delegation, research_adapter, paases_evidence, effects_v2)
 from .orchestration import AESError
 from .round_guard import GuardError, RoundGuard
 
@@ -125,6 +127,53 @@ def build_parser() -> argparse.ArgumentParser:
     pv.add_argument("--goal-card", default=None)
     pv.add_argument("--lenient", action="store_true")
     pv.add_argument("--root", default=None)
+    pbind = plsub.add_parser("bind-goal", help="vNext：建立唯一 GoalBinding")
+    pbind.add_argument("--state", required=True)
+    pbind.add_argument("--goal-card", required=True)
+    pbind.add_argument("--host-binding", default=None)
+    pbind.add_argument("--goal-key", default=None)
+    pbind.add_argument("--out", default=None)
+    pimp = plsub.add_parser("import-native", help="vNext：GoalBinding + 初始 append-only PlanRevision")
+    pimp.add_argument("--state", required=True)
+    pimp.add_argument("--mission", required=True)
+    pimp.add_argument("--goal-card", required=True)
+    pimp.add_argument("--plan", required=True)
+    pimp.add_argument("--host-binding", default=None)
+    pimp.add_argument("--goal-key", default=None)
+    pimp.add_argument("--out", default=None)
+    prev = plsub.add_parser("revise", help="vNext：append-only PlanRevision CAS revise")
+    prev.add_argument("--state", required=True)
+    prev.add_argument("--plan-id", required=True)
+    prev.add_argument("--expected-revision", type=int, required=True)
+    prev.add_argument("--base-digest", required=True)
+    prev.add_argument("--plan", required=True)
+    prev.add_argument("--out", default=None)
+    pact = plsub.add_parser("activate", help="vNext：啟用 DRAFT PlanRevision（僅在無其他 ACTIVE）")
+    pact.add_argument("--state", required=True)
+    pact.add_argument("--plan-id", required=True)
+    pact.add_argument("--revision", type=int, default=None)
+    pact.add_argument("--out", default=None)
+    psup = plsub.add_parser("supersede", help="vNext：標記 PlanRevision SUPERSEDED")
+    psup.add_argument("--state", required=True)
+    psup.add_argument("--plan-id", required=True)
+    psup.add_argument("--revision", type=int, required=True)
+    psup.add_argument("--out", default=None)
+    plist = plsub.add_parser("list", help="vNext：列出 PlanRevision lineage")
+    plist.add_argument("--state", required=True)
+    plist.add_argument("--plan-id", required=True)
+    pcur = plsub.add_parser("current", help="vNext：讀回 mission 現行 ACTIVE PlanRevision")
+    pcur.add_argument("--state", required=True)
+    pcur.add_argument("--mission", required=True)
+
+    host = sub.add_parser("host", help="vNext：Native Goal/Plan adapter")
+    hostsub = host.add_subparsers(dest="host_cmd", required=True)
+    hbind = hostsub.add_parser("bind-native", help="解析 raw export，產生 NativeBindingReceipt（只本機 TEST_ENV_ONLY）")
+    hbind.add_argument("--raw", required=True)
+    hbind.add_argument("--goal-card", default=None)
+    hbind.add_argument("--plan", default=None)
+    hbind.add_argument("--cooperative", action="store_true",
+                       help="沒有 raw 檔時只產生 COOPERATIVE_OBSERVATION；不得進 strict")
+    hbind.add_argument("--out", default=None)
 
     ln = sub.add_parser("lanes", help="LaneMatrix 驗證（2–4 read-only、disjoint scope、worktree isolation）")
     lnsub = ln.add_subparsers(dest="lanes_cmd", required=True)
@@ -148,6 +197,144 @@ def build_parser() -> argparse.ArgumentParser:
     av.add_argument("--mission-id", default=None)
     av.add_argument("--state", default=None)
     av.add_argument("--out", default=None)
+
+    orc = sub.add_parser("orchestrate", help="vNext：thin execution control plane")
+    orcsub = orc.add_subparsers(dest="orchestrate_cmd", required=True)
+    oa = orcsub.add_parser("activate")
+    oa.add_argument("--state", required=True)
+    oa.add_argument("--mission", required=True)
+    oa.add_argument("--mode", required=True, choices=["M0", "M1", "M2", "M3", "M4"])
+    oa.add_argument("--goal-binding", default=None)
+    oa.add_argument("--plan", default=None)
+    oa.add_argument("--lanes", required=True)
+    oa.add_argument("--host-receipt", default=None)
+    oa.add_argument("--ckrs-binding", default=None)
+    oa.add_argument("--ckrs-full", action="store_true")
+    oa.add_argument("--root", default=None)
+    oa.add_argument("--out", default=None)
+    on = orcsub.add_parser("next")
+    on.add_argument("--state", required=True)
+    on.add_argument("--mission", required=True)
+    on.add_argument("--activation", default=None)
+    on.add_argument("--expires-seconds", type=float, default=300.0)
+    on.add_argument("--out", default=None)
+    oe = orcsub.add_parser("record-event")
+    oe.add_argument("--state", required=True)
+    oe.add_argument("--ticket", required=True)
+    oe.add_argument("--event", required=True)
+    oe.add_argument("--raw", default=None)
+    oe.add_argument("--out", default=None)
+    og = orcsub.add_parser("grant")
+    og.add_argument("--state", required=True)
+    og.add_argument("--ticket", required=True)
+    og.add_argument("--ttl-seconds", type=float, default=300.0)
+    og.add_argument("--issuer", default="main")
+    og.add_argument("--out", default=None)
+    ov = orcsub.add_parser("verify-grant", help="每次執行前新鮮驗證 grant/lease/plan；DENY exit 2")
+    ov.add_argument("--state", required=True)
+    ov.add_argument("--grant", required=True)
+    ov.add_argument("--task-id", required=True)
+    ov.add_argument("--lane-id", required=True)
+    ov.add_argument("--write-scope", action="append", required=True)
+    ov.add_argument("--json", action="store_true")
+    ov.add_argument("--out", default=None)
+    orr = orcsub.add_parser("record-result")
+    orr.add_argument("--state", required=True)
+    orr.add_argument("--ticket", required=True)
+    orr.add_argument("--raw-result", required=True)
+    orr.add_argument("--out", default=None)
+    od = orcsub.add_parser("record-delegation")
+    od.add_argument("--state", required=True)
+    od.add_argument("--ticket", required=True)
+    od.add_argument("--out", default=None)
+    om = orcsub.add_parser("merge")
+    om.add_argument("--state", required=True)
+    om.add_argument("--delegation", required=True)
+    om.add_argument("--merge-commit", required=True)
+    om.add_argument("--out", default=None)
+    ovac = orcsub.add_parser("verify-accept")
+    ovac.add_argument("--state", required=True)
+    ovac.add_argument("--acceptance", required=True)
+    ovac.add_argument("--reviewer", default=None)
+    ovac.add_argument("--out", default=None)
+    ost = orcsub.add_parser("stop")
+    ost.add_argument("--state", required=True)
+    ost.add_argument("--mission", required=True)
+    ost.add_argument("--reason", default="operator_stop")
+    for name in ("effect-begin", "effect-complete", "effect-unknown",
+                 "effect-reconcile", "effect-status"):
+        epar = orcsub.add_parser(name)
+        epar.add_argument("--state", required=True)
+        epar.add_argument("--mission", required=True)
+        if name == "effect-begin":
+            epar.add_argument("--scope", required=True)
+            epar.add_argument("--goal-digest", required=True)
+            epar.add_argument("--operation", required=True)
+            epar.add_argument("--target", required=True)
+            epar.add_argument("--semantic-input-digest", required=True)
+            epar.add_argument("--plan-revision", type=int, required=True)
+            epar.add_argument("--round", type=int, required=True, dest="round_no")
+            epar.add_argument("--lane", required=True)
+            epar.add_argument("--nonce", required=True)
+            epar.add_argument("--grant", default=None)
+            epar.add_argument("--lease", default=None)
+            epar.add_argument("--out", default=None)
+        elif name in ("effect-complete", "effect-unknown"):
+            epar.add_argument("--effect-id", required=True)
+            epar.add_argument("--attempt-id", required=True)
+            if name == "effect-unknown":
+                epar.add_argument("--reason", default="crash")
+        elif name == "effect-reconcile":
+            epar.add_argument("--effect-id", required=True)
+            epar.add_argument("--outcome", required=True, choices=["APPLIED", "NOT_APPLIED"])
+            epar.add_argument("--evidence-ref", required=True)
+        else:
+            epar.add_argument("--effect-id", required=True)
+
+    rsearch = sub.add_parser("research", help="vNext：CKRS v0.5 research request/collect/handoff")
+    rsub = rsearch.add_subparsers(dest="research_cmd", required=True)
+    rrq = rsub.add_parser("request")
+    rrq.add_argument("--out-dir", required=True)
+    rrq.add_argument("--question", required=True)
+    rrq.add_argument("--scope-json", required=True)
+    rrq.add_argument("--mission", default=None)
+    rrq.add_argument("--request-id", default=None)
+    rrq.add_argument("--ckrs-root", default=None)
+    rrq.add_argument("--state", default=None)
+    rcol = rsub.add_parser("collect")
+    rcol.add_argument("--state", default=None)
+    rcol.add_argument("--run-dir", required=True)
+    rcol.add_argument("--request-id", required=True)
+    rcol.add_argument("--mission", required=True)
+    rcol.add_argument("--goal-digest", required=True)
+    rcol.add_argument("--plan-id", required=True)
+    rcol.add_argument("--plan-revision", type=int, required=True)
+    rcol.add_argument("--plan-digest", required=True)
+    rcol.add_argument("--lane", default="research-lane")
+    rcol.add_argument("--task-id", default=None)
+    rcol.add_argument("--task-input-digest", default=None)
+    rcol.add_argument("--task-expected-digest", default=None)
+    rcol.add_argument("--evidence-ref", default=None)
+    rcol.add_argument("--out", default=None)
+
+    ev2 = sub.add_parser("evidence-v2", help="vNext：PA assure/install receipt 與統一 manifest")
+    ev2sub = ev2.add_subparsers(dest="evidence_v2_cmd", required=True)
+    e2a = ev2sub.add_parser("verify-assure")
+    e2a.add_argument("--receipt", required=True)
+    e2a.add_argument("--raw-root", default=None)
+    e2a.add_argument("--subject-digest", default=None)
+    e2a.add_argument("--out", default=None)
+    e2i = ev2sub.add_parser("verify-install")
+    e2i.add_argument("--receipt", required=True)
+    e2i.add_argument("--dist-digest", default=None)
+    e2i.add_argument("--out", default=None)
+    e2m = ev2sub.add_parser("manifest-build")
+    e2m.add_argument("--run-dir", required=True)
+    e2m.add_argument("--out", required=True)
+    e2m.add_argument("--exclude", action="append", default=[])
+    e2v = ev2sub.add_parser("manifest-verify")
+    e2v.add_argument("--manifest", required=True)
+    e2v.add_argument("--run-dir", required=True)
 
     rg = sub.add_parser("round", help="三輪 round guard（單一 SQLite state）")
     rgsub = rg.add_subparsers(dest="round_cmd", required=True)
@@ -316,14 +503,64 @@ def _dispatch(args) -> dict:
         _write_out(receipt, args.out)
         return receipt
     if cmd == "plan":
-        plan = _read_json(args.plan)
-        goal = _read_json(args.goal_card) if args.goal_card else None
-        prof = None
-        try:
-            prof = orchestration.load_profile(args.root or _repo_root())
-        except AESError:
+        if args.plan_cmd == "validate":
+            plan = _read_json(args.plan)
+            goal = _read_json(args.goal_card) if args.goal_card else None
             prof = None
-        return orchestration.validate_plan(plan, goal_card=goal, profile=prof, strict=not args.lenient)
+            try:
+                prof = orchestration.load_profile(args.root or _repo_root())
+            except AESError:
+                prof = None
+            return orchestration.validate_plan(plan, goal_card=goal, profile=prof,
+                                               strict=not args.lenient)
+        if args.plan_cmd == "bind-goal":
+            gc = _read_json(args.goal_card)
+            hb = _read_json(args.host_binding) if args.host_binding else None
+            res = plan_registry.bind_goal(args.state, gc, host_binding=hb,
+                                          goal_key=args.goal_key)
+            _write_out(res, args.out)
+            return res
+        if args.plan_cmd == "import-native":
+            gc = _read_json(args.goal_card)
+            plan_doc = _read_json(args.plan)
+            hb = _read_json(args.host_binding) if args.host_binding else None
+            res = plan_registry.import_native_plan(
+                args.state, args.mission, gc, plan_doc, host_binding=hb,
+                goal_key=args.goal_key)
+            _write_out(res, args.out)
+            return res
+        if args.plan_cmd == "revise":
+            res = plan_registry.revise_plan(
+                args.state, args.plan_id, args.expected_revision, args.base_digest,
+                _read_json(args.plan))
+            _write_out(res, args.out)
+            return res
+        if args.plan_cmd == "activate":
+            res = plan_registry.activate_plan(args.state, args.plan_id, args.revision)
+            _write_out(res, args.out)
+            return res
+        if args.plan_cmd == "supersede":
+            res = plan_registry.supersede_plan(args.state, args.plan_id, args.revision)
+            _write_out(res, args.out)
+            return res
+        if args.plan_cmd == "list":
+            res = plan_registry.list_plan_revisions(args.state, args.plan_id)
+            _write_out(res, args.out) if hasattr(args, "out") else None
+            return res
+        if args.plan_cmd == "current":
+            return {"ok": True, "plan_revision": plan_registry.get_current_plan(args.state, args.mission)}
+        raise AESError("UNKNOWN_COMMAND", f"plan {args.plan_cmd}")
+    if cmd == "host":
+        if args.host_cmd == "bind-native":
+            raw = _read_json(args.raw)
+            gc = _read_json(args.goal_card) if args.goal_card else None
+            pl = _read_json(args.plan) if args.plan else None
+            receipt = host_adapter.build_native_binding(
+                raw, args.raw, goal_card=gc, plan=pl,
+                require_raw=not args.cooperative)
+            _write_out(receipt, args.out)
+            return receipt
+        raise AESError("UNKNOWN_COMMAND", f"host {args.host_cmd}")
     if cmd == "lanes":
         prof = orchestration.load_profile(args.root or _repo_root())
         data = _read_json(args.lanes)
@@ -372,6 +609,121 @@ def _dispatch(args) -> dict:
         if c == "reconcile":
             return g.effect_reconcile(args.effect_id, args.outcome, args.evidence, args.mission)
         return g.effect_status(args.effect_id, args.mission)
+    if cmd == "orchestrate":
+        c = args.orchestrate_cmd
+        if c == "activate":
+            prof = orchestration.load_profile(args.root or _repo_root())
+            res = orchestrator.activate(
+                args.state, args.mission, args.mode, goal_binding=args.goal_binding,
+                plan=args.plan, lanes=args.lanes, host_receipt=args.host_receipt,
+                ckrs_binding=args.ckrs_binding, ckrs_full=args.ckrs_full, profile=prof)
+            _write_out(res["activation"], args.out)
+            return res
+        if c == "next":
+            res = orchestrator.issue_ticket(
+                args.state, args.mission, activation=args.activation,
+                expires_seconds=args.expires_seconds)
+            if res.get("ticket") is not None:
+                _write_out(res["ticket"], args.out)
+            return res
+        if c == "record-event":
+            res = orchestrator.record_event(args.state, args.ticket, args.event,
+                                            raw_path=args.raw)
+            _write_out(res["verification"], args.out)
+            return res
+        if c == "grant":
+            res = orchestrator.issue_grant(args.state, args.ticket,
+                                           actor=args.issuer, ttl_seconds=args.ttl_seconds)
+            _write_out(res["grant"], args.out)
+            return res
+        if c == "verify-grant":
+            scope_arg = (args.write_scope[0] if len(args.write_scope) == 1
+                         else args.write_scope)
+            res = orchestrator.verify_grant(args.state, args.grant, args.task_id,
+                                            args.lane_id, scope_arg)
+            _write_out(res, args.out)
+            return res
+        if c == "record-result":
+            res = orchestrator.record_result(args.state, args.ticket, args.raw_result)
+            _write_out(res, args.out)
+            return res
+        if c == "record-delegation":
+            res = orchestrator.record_delegation(args.state, args.ticket)
+            _write_out(res["delegation"], args.out)
+            return res
+        if c == "merge":
+            res = orchestrator.merge(args.state, args.delegation, args.merge_commit)
+            _write_out(res["delegation"], args.out)
+            return res
+        if c == "verify-accept":
+            res = orchestrator.verify_accept(args.state, args.acceptance,
+                                             reviewer_receipt=args.reviewer)
+            _write_out(res["binding"], args.out)
+            return res
+        if c == "stop":
+            res = orchestrator.stop(args.state, args.mission, args.reason)
+            _write_out(res, getattr(args, "out", None))
+            return res
+        if c == "effect-begin":
+            res = effects_v2.begin_effect(
+                args.state, args.mission, scope=args.scope, goal_digest=args.goal_digest,
+                logical_operation=args.operation, target=args.target,
+                semantic_input_digest=args.semantic_input_digest,
+                plan_revision=args.plan_revision, round_no=args.round_no,
+                lane_id=args.lane, nonce=args.nonce, grant_id=args.grant,
+                lease_id=args.lease)
+            _write_out(res, getattr(args, "out", None))
+            return res
+        if c == "effect-complete":
+            return effects_v2.complete_effect(args.state, args.effect_id, args.attempt_id,
+                                              args.mission)
+        if c == "effect-unknown":
+            return effects_v2.mark_unknown_effect(args.state, args.effect_id,
+                                                  args.attempt_id, args.mission, args.reason)
+        if c == "effect-reconcile":
+            return effects_v2.reconcile_effect(args.state, args.effect_id, args.outcome,
+                                               args.evidence_ref, args.mission)
+        if c == "effect-status":
+            return effects_v2.effect_status(args.state, args.effect_id, args.mission)
+        raise AESError("UNKNOWN_COMMAND", f"orchestrate {c}")
+    if cmd == "research":
+        if args.research_cmd == "request":
+            res = research_adapter.create_request(
+                args.out_dir, args.question, args.scope_json, mission_id=args.mission,
+                request_id=args.request_id, ckrs_root=args.ckrs_root, state_path=args.state)
+            return res
+        if args.research_cmd == "collect":
+            res = research_adapter.collect_handoff(
+                args.state, args.run_dir, request_id=args.request_id,
+                mission_id=args.mission, goal_digest=args.goal_digest,
+                plan_id=args.plan_id, plan_revision=args.plan_revision,
+                plan_digest=args.plan_digest, lane_id=args.lane,
+                task_id=args.task_id, task_input_digest=args.task_input_digest,
+                task_expected_digest=args.task_expected_digest,
+                evidence_ref=args.evidence_ref)
+            _write_out(res["handoff"], args.out)
+            return res
+        raise AESError("UNKNOWN_COMMAND", f"research {args.research_cmd}")
+    if cmd == "evidence-v2":
+        c = args.evidence_v2_cmd
+        if c == "verify-assure":
+            res = paases_evidence.validate_assure_receipt(
+                args.receipt, raw_root=args.raw_root,
+                expected_subject_digest=args.subject_digest)
+            _write_out(res, args.out)
+            return res
+        if c == "verify-install":
+            res = paases_evidence.validate_install_receipt(
+                args.receipt, expected_dist_digest=args.dist_digest)
+            _write_out(res, args.out)
+            return res
+        if c == "manifest-build":
+            res = paases_evidence.build_integration_manifest(
+                args.run_dir, args.out, exclude=args.exclude)
+            return res
+        if c == "manifest-verify":
+            return paases_evidence.verify_integration_manifest(args.manifest, args.run_dir)
+        raise AESError("UNKNOWN_COMMAND", f"evidence-v2 {c}")
     if cmd == "bind-ckrs":
         res = ckrs_bridge.verify_and_bind(args.run_dir, args.mission_id, args.goal_digest, args.plan_digest)
         _write_out(res, args.out)
@@ -408,8 +760,14 @@ def main(argv: list[str] | None = None) -> int:
     try:
         result = _dispatch(args)
         _print(result)
-        if isinstance(result, dict) and result.get("ok") is False:
-            return 1
+        if isinstance(result, dict):
+            if "exit_code" in result and result["exit_code"] is not None:
+                try:
+                    return int(result["exit_code"])
+                except (TypeError, ValueError):
+                    return 2
+            if result.get("ok") is False:
+                return 1
         return 0
     except (AESError, GuardError) as exc:
         _print({"ok": False, "error": {"code": exc.code, "message": exc.message}})

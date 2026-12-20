@@ -1,4 +1,4 @@
-# Tasks — build-aes v0.5.0（AMBP 2026.12.20-r5）
+# Tasks — build-aes v0.5.0（AMBP 2026.12.20-r6）
 
 ## v0.1.0–v0.3.0 歷史基線
 
@@ -31,35 +31,35 @@
 - [x] `python -B -m aes manifest-build ...` + `verify-manifest`
 - [x] remote readback 與 clean clone
 
-## v0.5.0 / AMBP 2026.12.20-r5（本輪 AMBP 施工）
+## v0.5.0 / AMBP 2026.12.20-r5（前版 AMBP 施工；歷史保留）
 
-- [x] T28–T38 的 AMBP 規範化／施工計畫：不勾選 runtime 施工；下方 T28..T38 為 R2 runtime PLANNED，保持 `[ ]`。
+- [x] T28–T38 的 AMBP 規範化／施工計畫：r5 時 runtime 尚未施工。
 - [x] U12／Owner v05／CR-AES-019：AMBP 主用授權與 runtime PLANNED 狀態分離。
 - [x] sources r5：16 turns／36 REQ（026..036）／38 DAG（T28..T38）／58 AC（37..47 DOC、48..58 runtime PLANNED）。
 - [x] 四 PACK、GOAL、Master Blueprint、README、AGENTS、OpenSpec、policies、evidence map 同步。
-- [x] profile `native_plan_e2e` 改為 `LIMITED_NATIVE_BINDING_NOT_IMPLEMENTED`；保留兩個 claim keys、CEE 描述性與退役 claim 拒絕。
-- [x] PA-ASES Blueprint Compiler 重編 bundle；lock digest 同步。
-- [x] pytest/E2E/doctor/manifest/secret scan/fresh review/push readback/clean clone。
+- [x] profile claim 與 Blueprint Compiler、lock digest、pytest/E2E/review/readback/clean clone。
 
-## R2-P0..R2-P8 runtime 施工（全部 PLANNED；本輪未實作）
+## v0.5.0 / AMBP 2026.12.20-r6（R2-P0..R2-P7 runtime 實作施工）
 
-- [ ] R2-P0 / T28：治理、baseline 與 candidate branch 建立；原始上游與 baseline tag 不動。
-- [ ] R2-P1 / T29：vNext contracts／profile／SQLite migration；legacy route 保留。
-- [ ] R2-P2 / T30：Native Goal/Plan raw adapter、NativeBindingReceipt；fixture 不冒充真 raw。
-- [ ] R2-P2 / T31：GoalBinding、append-only PlanRevision CAS、supersede/invalidation。
-- [ ] R2-P3 / T32：ExecutionGrant/LaneLease/verify-grant、PA strict execute gate、cross-store recovery。
-- [ ] R2-P4 / T33：DispatchTicket/HostEvent/DelegationReceipt、真 native subagents/worktrees/Main merge。
-- [ ] R2-P5 / T34：bounded L3、EffectAttempt、AcceptanceReceipt、telemetry UNKNOWN、no-progress。
-- [ ] R2-P6 / T35：CKRS v0.5 research request/collect/handoff、0.6.x 拒。
-- [ ] R2-P7 / T36：PA assure/deliver/install/rollback、統一 manifest、fresh ReviewerReceipt、完整 E2E。
-- [ ] R2-P7-PG / T37：Owner 明示 Promotion Gate；未過不改 main pin/lock/tag/identity。
-- [ ] R2-P8 / T38：OIRP/AIKD/SBB/RCA/CEE/CI 各自 CR，可選且不阻塞核心。
+- [x] T28 / R2-P0：baseline／candidate branch／baseline tag 保留、原始上游 zero diff、狀態分離與證據。
+- [x] T29 / R2-P1：vNext contracts/profile/migration（`control_ledger.py` 共用既有 SQLite；legacy route 保留）。
+- [x] T30 / R2-P2：`host_adapter.py` 本機 raw parser／NativeBindingReceipt；fixture/caller 不進 strict。
+- [x] T31 / R2-P2：`plan_registry.py` append-only PlanRevision、CAS、supersede/invalidation。
+- [x] T32 / R2-P3：`orchestrator.py` ExecutionGrant/LaneLease/verify-grant；PA strict execute gate／fail-closed。
+- [x] T33 / R2-P4：`delegation.py` HostEvent/DelegationReceipt／worktree checker；PA candidate checkpoint 接線。
+- [x] T34 / R2-P5：`effects_v2.py` bounded effect/recovery、telemetry UNKNOWN、no-progress；AcceptanceReceipt/ReviewerReceipt。
+- [x] T35 / R2-P6：`research_adapter.py` CKRS v0.5 handoff；AES-CKRS candidate read-only `aes-handoff`。
+- [x] T36 / R2-P7：`paases_evidence.py` assure/deliver/install/rollback receipts、統一 manifest、fresh review。
+- [ ] T37 / R2-P7-PG：Owner 明示 Promotion Gate 前不得改 main pin/lock/tag/identity；仍 OPEN_OWNER_DECISION／PLANNED。
+- [ ] T38 / R2-P8：OIRP/AIKD/SBB/RCA/CEE/CI 各自 CR，可選且不阻塞核心；仍 PLANNED。
+- [x] sources r6：17 turns／36 REQ／38 DAG／58 AC；AC-48..56 本地 PASS_TESTED（TEST_ENV_ONLY）、AC-57..58 PLANNED。
+- [x] profile／lock／bundle／docs 同步；pytest、vNext E2E、doctor、manifest、secret scan、fresh review、push readback／clean clone。
 
-## Verification（本輪 AMBP）
+## Verification（r6）
 
 - [x] `python -B -m pytest -o addopts='' -q -p no:cacheprovider`
 - [x] `python -B scripts/e2e_demo.py`
-- [x] `python -B scripts/secret_scan.py`
+- [x] `python -B scripts/secret_scan.py --out evidence/security/secret-scan-v06.json`
 - [x] `python -B -m aes doctor --ckrs-root ..\AES-CKRS\plugin-dist\ckrs`
-- [x] `python -B -m aes manifest-build ...` + `verify-manifest`
+- [x] `python -B -m aes evidence-v2 manifest-build ...`／`verify-manifest`
 - [x] remote readback 與 clean clone

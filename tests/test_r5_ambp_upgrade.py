@@ -23,12 +23,12 @@ def test_version_profile_lock_and_status_separation():
     from importlib.metadata import PackageNotFoundError, version
 
     assert __version__ == "0.5.0"
-    assert AMBP_REVISION == "2026.12.20-r5"
+    assert AMBP_REVISION == "2026.12.20-r6"
     p = load_profile(ROOT)
     assert p["product_version"] == "0.5.0"
-    assert p["ambp_revision"] == "2026.12.20-r5"
+    assert p["ambp_revision"] == "2026.12.20-r6"
     assert p["claim_status"] == {
-        "native_plan_e2e": "LIMITED_NATIVE_BINDING_NOT_IMPLEMENTED",
+        "native_plan_e2e": "LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION",
         "formal_release": "NOT_AUTHORIZED",
     }
     try:
@@ -43,14 +43,15 @@ def test_version_profile_lock_and_status_separation():
     bundle = json.loads(_text(AMBP / "bundle" / "bundle.json"))
     a = lock["components"]["AES"]
     assert a["version"] == "0.5.0"
-    assert a["ambp_revision"] == "2026.12.20-r5"
+    assert a["ambp_revision"] == "2026.12.20-r6"
     assert a["ambp_bundle_digest"] == bundle["bundle_digest"]
     assert a["ambp_bundle_content_digest"] == bundle["content_digest"]
     assert a["governance_status"] == "AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION"
-    assert a["runtime_status"] == "V040_RUNTIME_BASELINE_R2_TARGET_PLANNED"
-    assert a["r2_target_status"] == "PLANNED"
+    assert a["runtime_status"] == "V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED"
+    assert "R2_P0_TO_P7_IMPLEMENTED_LOCAL_TESTED" in a["r2_target_status"]
+    assert "R2_P7_PG_PLANNED" in a["r2_target_status"] and "R2_P8_PLANNED" in a["r2_target_status"]
     assert lock["claim_boundaries"]["host_authenticity_verified"] is False
-    assert lock["claim_boundaries"]["native_plan_e2e"] == "LIMITED_NATIVE_BINDING_NOT_IMPLEMENTED"
+    assert lock["claim_boundaries"]["native_plan_e2e"] == "LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION"
     assert lock["claim_boundaries"]["formal_release"] == "NOT_AUTHORIZED"
     assert lock["new_schedulers"] == 0 and lock["new_runtimes"] == 0
 
@@ -72,7 +73,12 @@ def test_acceptance_status_discipline_and_doc_nodes():
         assert f[5] == "DOC_CONTRACT_TESTED"
         assert "tests/test_r5_ambp_upgrade.py::test_ambp_doc_contracts" in f[4]
         assert f"REQ-AES-{i - 11:03d}" == f[2]
-    for i in range(48, 59):
+    for i in range(48, 57):
+        f = rows[f"AC-AES-{i:02d}"]
+        assert f[5] == "PASS_TESTED"
+        assert not f[4].startswith("PLANNED:")
+        assert f"REQ-AES-{i - 22:03d}" == f[2]
+    for i in range(57, 59):
         f = rows[f"AC-AES-{i:02d}"]
         assert f[5] == "PLANNED"
         assert f[4].startswith("PLANNED:")
@@ -90,8 +96,8 @@ def test_ambp_doc_contracts():
         assert f"REQ-AES-{i:03d}" in btext
     required = [
         "AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION",
-        "V040_RUNTIME_BASELINE_R2_TARGET_PLANNED",
-        "PLANNED_NOT_IMPLEMENTED",
+        "V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED",
+        "IMPLEMENTED_LOCAL_TESTED",
         "GoalBinding", "TaskSpec", "PlanRevision", "NativeBindingReceipt",
         "DispatchTicket", "HostEventEnvelope", "HostEventVerificationReceipt",
         "DelegationReceipt", "ExecutionGrant", "GrantVerificationReceipt",
@@ -106,7 +112,7 @@ def test_ambp_doc_contracts():
     for token in required:
         assert token in btext or token in spec, token
     for token in ("AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION",
-                  "V040_RUNTIME_BASELINE_R2_TARGET_PLANNED", "PLANNED"):
+                  "V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED", "PLANNED"):
         assert token in g and token in master
     for token in ("append-only", "CAS", "REVISION_INVALIDATED",
                   "verify-grant", "HOST_RAW_VERIFIED_LOCAL",
@@ -138,7 +144,7 @@ def test_bundle_is_self_contained_when_copied(tmp_path):
     dst = tmp_path / "bundle"
     shutil.copytree(AMBP / "bundle", dst)
     res = verify_bundle(dst)
-    assert res["ok"] is True and res["revision"] == "2026.12.20-r5"
+    assert res["ok"] is True and res["revision"] == "2026.12.20-r6"
     p2 = _text(dst / "packs" / "02-domain-requirements.md")
     p3 = _text(dst / "packs" / "03-architecture-contracts.md")
     p4 = _text(dst / "packs" / "04-implementation-verification.md")
@@ -146,7 +152,7 @@ def test_bundle_is_self_contained_when_copied(tmp_path):
         assert f"REQ-AES-{i:03d}" in p2
     for token in ("ExecutionGrant", "LaneLease", "PlanRevision",
                   "R2 phase gates", "Enforcement matrix", "Claim ceiling",
-                  "Open Owner Decisions", "PLANNED_NOT_IMPLEMENTED"):
+                  "Open Owner Decisions", "IMPLEMENTED_LOCAL_TESTED"):
         assert token in p3, token
     for token in ("AC-AES-37", "AC-AES-47", "AC-AES-48", "AC-AES-58"):
         assert token in p4, token
@@ -179,8 +185,8 @@ def test_sources_spec_cases_and_bundle_are_synchronized():
     src = json.loads(_text(AMBP / "sources.json"))
     spec = _text(AMBP / "openspec" / "changes" / "build-aes" / "specs" / "aes" / "spec.md")
     assert src["mission_id"] == "AES"
-    assert src["revision"] == "2026.12.20-r5"
-    assert len(src["turns"]) == 16
+    assert src["revision"] == "2026.12.20-r6"
+    assert len(src["turns"]) == 17 and any(t["id"] == "U13" for t in src["turns"])
     assert [r["id"] for r in src["requirements"]] == [f"REQ-AES-{i:03d}" for i in range(1, 37)]
     assert [t["task_id"] for t in src["dag"]] == [f"T{i:02d}" for i in range(1, 39)]
     assert [a["id"] for a in src["acceptance_cases"]] == [f"AC-AES-{i:02d}" for i in range(1, 59)]
@@ -205,7 +211,7 @@ def test_sources_acceptance_expected_matches_cases_tsv_exactly():
     for a in src["acceptance_cases"]:
         assert a["expected"] == rows[a["id"]][3], a["id"]
     ac33 = rows["AC-AES-33"][3]
-    assert "16 turns/36 REQ/38 DAG/58 AC" in ac33
+    assert "17 turns/36 REQ/38 DAG/58 AC" in ac33
     assert "15 turns/25 REQ/27 DAG" not in ac33
     # Bundle pack04 is compiled from sources acceptance_cases -> same text.
     p4 = _text(AMBP / "bundle" / "packs" / "04-implementation-verification.md")

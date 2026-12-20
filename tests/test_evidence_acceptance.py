@@ -6,14 +6,14 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_e2e_summary_and_bindings():
-    e2e = ROOT / "evidence" / "v05" / "e2e"
+    e2e = ROOT / "evidence" / "vnext" / "e2e"
     historical = ROOT / "evidence" / "e2e" / "e2e-summary.json"
     if historical.is_file():
         old = json.loads(historical.read_text(encoding="utf-8"))
         assert old["version"] == "0.4.0" and old["ambp_revision"] == "2026.12.20-r4"
     summary = json.loads((e2e / "e2e-summary.json").read_text(encoding="utf-8"))
     assert summary["ok"] is True and summary["version"] == "0.5.0"
-    assert summary["ambp_revision"] == "2026.12.20-r5"
+    assert summary["ambp_revision"] == "2026.12.20-r6"
     bundle = json.loads((ROOT / "AMBP" / "bundle" / "bundle.json").read_text(encoding="utf-8"))
     lock = json.loads((ROOT / "core" / "AES.lock.json").read_text(encoding="utf-8"))
     verify_receipt = json.loads((e2e / "ambp-bundle-verify.json").read_text(encoding="utf-8"))
@@ -46,7 +46,7 @@ def test_e2e_summary_and_bindings():
 
 
 def test_loop_log_bounded_and_complete_stages():
-    text = (ROOT / "evidence" / "loop" / "LOOP-LOG-v0.5.0.md").read_text(encoding="utf-8")
+    text = (ROOT / "evidence" / "loop" / "LOOP-LOG-v0.5.0-r6.md").read_text(encoding="utf-8")
     nums = [int(n) for n in re.findall(r"(?m)^## Iteration (\d+)\b", text)]
     assert 1 <= len(nums) <= 5
     assert nums == list(range(1, len(nums) + 1))

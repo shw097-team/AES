@@ -1,0 +1,24 @@
+{
+  "goal_id": "goal-aes-v02",
+  "mission_id": "AES",
+  "objective": "Deliver AES v0.5.0/r6 R2-P0..R2-P7 thin execution control plane implementation; descriptive CEE only",
+  "constraints": [
+    "read-only upstream workspaces; CKRS v0.5.0 baseline",
+    "max 3 product delivery loops; max 5 engineering loops",
+    "no fabricated evidence or release claim"
+  ],
+  "verification": [
+    "pytest passes",
+    "AMBP bundle verified",
+    "CKRS v0.5.0 binding verified",
+    "push readback"
+  ],
+  "stop_conditions": [
+    "3 loop cap",
+    "safety violation",
+    "Owner cancellation"
+  ],
+  "acceptance_ref": "AMBP/acceptance/cases.tsv",
+  "scope_ref": "scope:aes-first-usable",
+  "source": "PORTABLE_GOAL"
+}

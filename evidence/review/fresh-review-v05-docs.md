@@ -25,4 +25,14 @@
 
 ## Status
 
-Round 1 findings 已進入 Iteration 3 repair；待最終 rebuild／回歸與 fresh-context re-review 結案後更新 verdict。
+Round 1 findings 已進入 Iteration 3 repair。
+
+## Round 2 Re-review（fresh context）
+
+- **Verdict**：`HOLD — 0 P0 / 2 P1 / 2 P2`
+- **已確認修復**：16/36/38/58 counts、sources↔cases exact sync、bundle pack04 verbatim、REQ-023 r5、E2E↔bundle↔lock digest、manifest 194/194、status separation、AC-48..58 PLANNED、CKRS/CEE/HOLD 邊界。
+- **Round 2 P1-1**：Round 1 review 檔仍為 HOLD，但 docs/acceptance 已宣 final 0 P0/P1；待以最終 confirmation verdict 更新 review/LOOP/acceptance bookkeeping。
+- **Round 2 P1-2**：`build-install-rollback.json` 用中間 bundle `37b13298…`；已以最終 bundle `e57d28c0…` 重跑 drill。
+- **Round 2 P2**：spec 未含完整 trace matrix（已加入）；pytest receipt command 引號（已修正）。E2E content_digest 測試缺口（已補）。
+- **Round 3 final confirmation（fresh context）**：`ACCEPT 0 P0/P1`。Round 2 P1-1 已完成 review／LOOP／acceptance bookkeeping；P1-2 已以最終 bundle `e57d28c0…` 重跑 drill 且全部 doctor／version 子證據 captured；P2 全部修補。無剩餘 substantive P0/P1。
+- **最終 verdict**：`ACCEPT 0 P0/P1`（review 非正式 signer；formal release/HOLD 不變）

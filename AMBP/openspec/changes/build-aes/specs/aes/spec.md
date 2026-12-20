@@ -295,3 +295,37 @@ OIRP sibling skill、AIKD capability pack、SBB `fde-sbb`、RCA `fde-rca`、CEE 
 #### Scenario: 退役需求不再存在
 - **WHEN** 檢查 profile、CEE、現行 normative 文件
 - **THEN** 無退役 claim key；所有 CEE 結果 DESCRIPTIVE_ONLY；現行文件不出現該需求
+
+## r2 R1–R14 與 T-C0–T-C11 自足追溯
+
+| r2 需求 | 對應 |
+|---|---|
+| R1 單一 Owner/Main、角色分離 | REQ-001、010、026、034 |
+| R2 3 plugins＋薄 profile、無第四 runtime | REQ-001、027、035 |
+| R3 原始上游唯讀、副本 candidate 升級 | REQ-018、026、035 |
+| R4 CKRS v0.5.0 唯一基線 | REQ-017、019、033 |
+| R5 Native Plan 真 adapter／fixture 禁令 | REQ-002、028 |
+| R6 AES strict gate／PA 執行前 ALLOW | REQ-013、029、030 |
+| R7 真 native subagents/worktrees/Main merge | REQ-007、031 |
+| R8 有界 LOOP／L3／effect/UNKNOWN | REQ-005、006、023、032 |
+| R9 append-only PlanRevision／CAS／invalidation | REQ-003、020、029 |
+| R10 CKRS research handoff | REQ-019、021、033 |
+| R11 統一證據鏈／fresh ReviewerReceipt | REQ-008、011、034 |
+| R12 CEE 固定描述性／退役 claim | REQ-009、015、022、025、035 |
+| R13 HOLD/license/release 不變 | REQ-024、035 |
+| R14 strict profile／single-lane reason | REQ-030 |
+
+| r2 驗收軸 | 對應 |
+|---|---|
+| T-C0 baseline/upstream/文件 | AC-37 DOC＋AC-48 PLANNED；AC-14/26/27 回歸 |
+| T-C1 vNext schema/CAS | AC-38/49/51 DOC＋PLANNED |
+| T-C2 真 Native raw vs fixture | AC-39/50 DOC＋PLANNED |
+| T-C3 grant/ALLOW/deny gate | AC-41/52 DOC＋PLANNED |
+| T-C4 真並行／worktree／merge | AC-42/53 DOC＋PLANNED |
+| T-C5 三輪／effect／retry | AC-43/54 DOC＋PLANNED；AC-05..08 回歸 |
+| T-C6 CKRS handoff | AC-44/55 DOC＋PLANNED |
+| T-C7 統一 manifest／PA deliver／review | AC-45/56 DOC＋PLANNED |
+| T-C8 CEE descriptive/provenance | AC-09/21/32/36＋AC-46 DOC |
+| T-C9 legacy regression/traceability | AC-14/33/34/35、`test_r5_ambp_upgrade.py` |
+| T-C10 cross-store crash/lease/grant | AC-41/52/57 DOC＋PLANNED |
+| T-C11 Promotion Gate | AC-46/57 DOC＋PLANNED |

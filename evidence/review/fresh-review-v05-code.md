@@ -26,4 +26,13 @@
 
 ## Status
 
-Round 1 findings 進入 Iteration 3 repair；最終 rebuild／回歸／fresh-context re-review 後更新 verdict。
+Round 1 findings 進入 Iteration 3 repair。
+
+## Round 2 Re-review（fresh context）
+
+- **Verdict**：`HOLD — 0 P0 / 2 P1`（另有 P2：receipt command 字串、trace 抽查、E2E content_digest）
+- **已確認**：pytest 129 passed／1 named skip、version 0.5.0/r5、doctor true、bundle 6/6、manifest 194/194、secret scan 0／exact CHECKED、e2e/secret-scan fail-closed、clean clone e94b0ad/tree 7d7328d、history 未改寫。
+- **P1 修補**：review/LOOP 帳務（待 final confirmation verdict 以 final bookkeeping 更新）；delivery drill 已以最終 bundle `e57d28c0…` 重跑（wheel sha `1965e361…`）。
+- **P2 修補**：pytest receipt command 已改為合法 `python -B -m pytest -o addopts= -q -rs -p no:cacheprovider`；trace matrix 測試已覆蓋全 R1..R14／T-C0..C11；E2E summary／receipt 已驗 `content_digest`。
+- **Round 3 final confirmation（fresh context）**：`ACCEPT 0 P0/P1`。delivery 目錄的 `install-a-doctor.json`／`restored-doctor.json` 已重新捕獲，兩者 ok=true、bundle `e57d28c0…`，與 `build-install-rollback.json`、wheel hash、version JSON 一致；其餘 P0/P1 均已關閉。
+- **最終 verdict**：`ACCEPT 0 P0/P1`（本 review 只證明 AMBP／程式／證據可交付；R2-P0..P8 runtime 仍 PLANNED，非正式 qualification/release）

@@ -124,10 +124,14 @@ def test_ambp_doc_contracts():
         "test_raw_ref、fresh_review_ref、round_no、verdict、digest",
         "telemetry", "UNKNOWN", "no-progress",
         "PRODUCT_HOLD", "license PENDING", "formal_release", "NOT_AUTHORIZED",
-        "DoR", "r2 R1 trace", "r2 R14 trace", "r2 T-C0 trace", "r2 T-C11 trace",
+        "DoR",
     ):
         hay = btext + "\n" + spec
         assert token in hay, token
+    for i in range(1, 15):
+        assert f"r2 R{i} trace" in btext, i
+    for i in range(0, 12):
+        assert f"r2 T-C{i} trace" in btext, i
 
 
 def test_bundle_is_self_contained_when_copied(tmp_path):

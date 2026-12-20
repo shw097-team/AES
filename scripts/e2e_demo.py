@@ -230,6 +230,7 @@ def main() -> int:
     b = verify_bundle(ROOT / "AMBP" / "bundle")
     dump("ambp-bundle-verify.json", b)
     summary["steps"]["ambp_bundle"] = {"ok": b["ok"], "bundle_digest": b["bundle_digest"],
+                                       "content_digest": b["content_digest"],
                                        "revision": b["revision"], "files_verified": b["files_verified"]}
     assert b["ok"] is True
 

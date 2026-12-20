@@ -34,3 +34,12 @@
 - **repair**：修正 AC-33 計數、sources acceptance expected 同步 cases、加 R1–R14／T-C0–C11 追溯矩陣、以最終 bundle `e57d28c0…` 重跑 E2E、e2e/secret-scan 改 fail-closed、補 pytest receipt 命令／skip note、更新 LOOP report、加入 Round-1 review evidence 與 disposition。
 - **regression**：修補後重跑完整 pytest、E2E、doctor、secret scan；manifest 將於最終寫入前重建並驗證。
 - **acceptance**：Round 1 為 HOLD；待最終交付後進行 fresh-context re-review，0 P0/P1 才進完成態；R2 runtime AC-48..58 仍 PLANNED。
+
+## Iteration 4 — Delivery / final re-review repair
+
+- **execute**：commit `e94b0ad3094fe0b8a1171a5649bec79917bedade`（tree `7d7328d1661debb7954a6e1d6087e2252216c5c0`）push `shw097-team/AES` main；remote readback 一致；獨立 clean clone 實跑 129 passed／1 named skip、doctor true、manifest 194／194。
+- **review**：fresh-context Round 2 re-review 回 `HOLD 0 P0/2 P1`：其一為 Round 1 review 檔案仍標 HOLD 而 docs/acceptance 已宣 0 P0/P1；其二為 delivery drill 仍記錄中間 bundle digest `37b13298…`。另列 P2：receipt 命令字串引號、trace matrix 抽查、E2E content_digest 未驗。
+- **rca**：屬交付帳務與最終重建順序問題，不是功能、版本或安全 regression；drill 在最終 bundle 重編前執行，review/LOOP 尚未記錄最終輪。
+- **repair**：以最終 bundle `e57d28c0…` 重跑 wheel／install-restore drill；補 `content_digest` 一致性測試；將 R1–R14/T-C0–C11 矩陣加入 spec；修正 pytest receipt 命令字串並重跑；更新 review disposition、LOOP report、workspace REPORT／PLAN／TASKS。
+- **regression**：重跑 129 passed／1 skip、E2E v05、secret scan 0、manifest verify 194/194、0 mismatch；workspace `install-a-doctor.json`／`restored-doctor.json` 已以最終 bundle `e57d28c0…` 重新捕獲，與 `build-install-rollback.json` 一致。
+- **acceptance**：fresh-context Round 3 final confirmation 回 `ACCEPT 0 P0/P1`；R2-P0..P8／P7-PG 全部 PLANNED；正式 release/HOLD/license 邊界不變。最終 bookkeeping commit／push／readback／clean clone 記錄於 `FINAL-REMOTE-READBACK.json` 與 workspace delivery。

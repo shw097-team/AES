@@ -1,39 +1,57 @@
-# AES v0.5.0 — AMBP CLOSEOUT
+# AES v0.5.0 — CLOSEOUT
 
-## 1. 身分
+## 1. Identity and release state
 
-- Product／套件識別：AES `0.5.0`（AMBP `2026.12.20-r6`）。
-- Governance：`AMBP_MAIN_PRIMARY_RELEASED`（Owner 2026-12-20 升格主用／發布，release tag `v0.5.0`；原 `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`）。
-- Runtime：`V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED`（R2-P0..R2-P7 已實作並本地測試；R2-P7-PG 已核准 promotion／發布；R2-P8 PLANNED）。
-- Qualification：`TEST_ENV_ONLY`；`host_authenticity_verified=false`；AES release status `MAIN_PRIMARY_RELEASED_V0_5_0`；PA/CKRS J5／license 邊界不變。
-- 前版 v0.4.0 及更早保留於 git 歷史與原 evidence，不改寫。
+- Product: AES — Agentic Engineering Stack `0.5.0`
+- AMBP baseline revision: `2026.12.20-r6`
+- Governance / release status: `MAIN_PRIMARY_RELEASED_V0_5_0` (`AMBP_MAIN_PRIMARY_RELEASED`)
+- Release tag: `v0.5.0`
+- Release URL: https://github.com/shw097-team/AES/releases/tag/v0.5.0
+- Release commit: `fcff6fd2fec0ae2b9625133dd9c8c408d26da652`
+- Release tree: `41beaf0b8c8f5e8c87914a4d76b662fa334bc03c`
+- Owner authorization: `AMBP/OWNER-AUTHORIZATION-2026-12-20-v07.md`
+- Change record: `CR-AES-021`; release notes: `RELEASE-v0.5.0.md`
+- Runtime status: `V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED`
+- Qualification boundary: `TEST_ENV_ONLY`; `host_authenticity_verified=false`; PA-ASES `PRODUCT_HOLD`／J5 pending; CKRS/AES license `PENDING`; CEE `DESCRIPTIVE_ONLY`; R2-P8 `PLANNED`.
 
-## 2. 完成內容
+## 2. Completed and promoted
 
-- 完成 AES v0.5.0/r6 R2-P0..R2-P7 runtime：vNext contracts/profile/migration、Native raw adapter、append-only PlanRevision CAS、ExecutionGrant/LaneLease/PA strict gate、HostEvent/DelegationReceipt/worktree、bounded effect/recovery、CKRS v0.5 handoff、PA assure/deliver receipts 與統一 manifest。
-- 新增 `control_ledger.py`、`host_adapter.py`、`plan_registry.py`、`orchestrator.py`、`delegation.py`、`effects_v2.py`、`research_adapter.py`、`paases_evidence.py` 與 vNext CLI；保留 v0.4 可執行契約。
-- 在 `AES-PA-ASES` candidate `candidate/aes-v050-strict-gate` 加 strict execute gate／receipts；`AES-CKRS` candidate `candidate/aes-v050-handoff` 加只讀 `aes-handoff`；baseline tag 與原始上游不動。
-- sources r6：17 turns／36 REQ／38 DAG／58 AC；AC-48..56 本地 `PASS_TESTED`（TEST_ENV_ONLY）；AC-57..58 仍 `PLANNED`。
-- profile／lock 為 `0.5.0`／r6；`native_plan_e2e=LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION`；保留退役 claim key 拒絕、CEE `DESCRIPTIVE_ONLY`；Blueprint Compiler 重編 bundle 並同步 lock digest。
+- R2-P0..R2-P7 runtime implemented and locally tested: vNext contracts/migration, host adapter, PlanRevision CAS, orchestrator/grant/lease, delegation/worktree, bounded effect/recovery, CKRS v0.5 handoff, PA evidence adapter, VNext CLI.
+- AMBP r6 docs, sources, bundle (`016fd307d4ebb302077d9fde4861b75dc77d8d7e137cc6341ac9f93e6dee179b`), acceptance, review, LOOP and delivery evidence are in `main`.
+- Installable release artifacts:
+  - `release/aes-0.5.0-plugin.zip` (inside repo)
+  - `aes-0.5.0-full.zip` (GitHub Release asset)
+  - `aes_stack-0.5.0-py3-none-any.whl` (GitHub Release asset)
+- `plugin-dist/aes/` provides portable `plugin.json`, `.codex-plugin/plugin.json`, `skills/aes-workflow/SKILL.md`, self-contained `runtime/`, and `scripts/aes_cli.py`.
+- AES series targets are centralized in `shw097-team/AES`:
+  - `aes-series/aes-pa-ases/baseline` and `aes-series/aes-pa-ases/candidate-aes-v050-strict-gate`
+  - `aes-series/aes-ckrs/baseline` and `aes-series/aes-ckrs/candidate-aes-v050-handoff`
+- Upstream `PA-ASES` and `CKRS` repos are frozen with README no-longer-updated notices (PR #17 / PR #1); future updates concentrate in AES and AES series.
 
-## 3. 驗證證據
+## 3. Candidate-vs-main audit
 
-- Unit／integration：`evidence/tests/pytest-v06.txt`、`evidence/tests/pytest-v06-receipt.json`（r5／v0.4 歷史 raw 保留）
-- E2E：`evidence/vnext/e2e/e2e-summary.json` 及 receipts
-- Fresh review：`evidence/review/fresh-review-v06-code.md`
-- Secret scan：`evidence/security/secret-scan-v06.json`
-- Delivery drill：`evidence/vnext/delivery/build-install-rollback.json`；post-push readback／clean clone：`upgrade-2026.12.20-runtime-v05/REPORT.md` 與 workspace delivery evidence
-- Manifest：`DELIVERY-MANIFEST.json`
-- Engineering LOOP：`evidence/loop/LOOP-LOG-v0.5.0-r6.md`、`docs/LOOP-REPORT.md`
+- Approved v0.5.0 release content is merged into AES `main`, tagged `v0.5.0`, and published in GitHub Release. No approved release artifact remains only in a discard/candidate layer.
+- AES-PA-ASES/AES-CKRS additive candidate changes are intentionally kept on their series refs in AES repo because upstream CKRS/PA-ASES repos are frozen; baseline tags remain untouched and are not discardable.
+- R2-P8 remains `PLANNED` by policy and is not represented as completed. R2-P7-PG promotion was explicitly authorized by Owner v07 and is recorded in CR-AES-021.
 
-## 4. 保留邊界與限制
+## 4. Verification evidence
 
-- 原始 `PA-ASES_Workspace`／`CKRS_Workspace`／`source` 未改；`AES-PA-ASES`／`AES-CKRS` baseline commit/tree/tag 不動；候選升級只在獨立 candidate branch，未公開散布。
-- R2-P0..R2-P7 已實作並本地測試（TEST_ENV_ONLY）；R2-P7-PG 與 R2-P8 仍 PLANNED；未宣稱 host attestation、無限制 Native Plan E2E、正式 qualification、release 或解除 HOLD/license。
-- CKRS `v0.6.1`／`v0.6.2` 僅失敗反例；CEE 僅描述性；PA `PRODUCT_HOLD`／J5 pending；CKRS/AES license `PENDING`；formal release `NOT_AUTHORIZED`。
-- `host_authenticity_verified=false`；結構 receipt 全是 `TEST_ENV_ONLY`／`LOCAL_TEST_ENV_ONLY_STRUCTURAL`。
+- Local pytest: `145 passed, 1 skipped` — `evidence/tests/pytest-v07.txt`, `evidence/tests/pytest-v07-receipt.json`.
+- Prior r6 runtime suite: `143 passed, 1 skipped` (`pytest-v06*`) retained as history.
+- Clean clone at tag `v0.5.0`: version ok, doctor ok, manifest verify ok.
+- Secret scan: `evidence/security/secret-scan-v07.json` (0 findings).
+- Manifest: `DELIVERY-MANIFEST.json` verified with 0 missing/unlisted/mismatch at release commit.
+- Release readbacks: `upgrade-2026.12.20-release-v05/RELEASE-ARTIFACTS.json`, `FINAL-RELEASE-READBACK.json`, workspace `FINAL-REMOTE-READBACK.json`.
+- Fresh review: `evidence/review/fresh-review-v06-code.md`; known structural limitations documented.
 
-## 5. Rollback
+## 5. Engineering hygiene
 
-- 回 v0.4 baseline commit `009bf89be447af50240e22fbbbff6a9341a5a9f1`；歷史 evidence 保留。
-- 安裝回 LKG（delivery drill 記錄）；不手改 SQLite／CEE raw；不回退 CKRS 0.6.x。
+- `C:\Projects\Agent_Workspace\AES_Workspace\upgrade-2026.12.20-release-v05` is the canonical v0.5.0 release handoff directory (artifacts, hashes, readback, report).
+- `upgrade-2026.12.20-runtime-v05` is the historical implementation/LOOP work directory; temporary bundles, freeze clones, clean-clone directories, install trees, caches and obsolete replacement scripts were removed after preserving reports/JSON evidence.
+- Workspace cleanup inventory: `C:\Projects\Agent_Workspace\AES_Workspace\CLEANUP-MANIFEST.json`.
+- Older `upgrade-2026.12.20-v03/v04/v05` and prior evidence remain as historical audit records, not current release inputs.
+
+## 6. Rollback
+
+- Product rollback target: previous main commit `2169618fc16c82fa0317e877ffe8a1c564b63f76` or baseline `009bf89be447af50240e22fbbbff6a9341a5a9f1` for full v0.4 rollback; preserve tags/evidence.
+- Plugin/install rollback: remove installed `aes` plugin and use prior package; never edit SQLite state manually; reconcile effects; do not revert CKRS 0.6.x.

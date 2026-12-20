@@ -17,6 +17,7 @@ EXTENSION_SUBDIRS = (
     "skills/research/references/specialists",
     "skills/research/references/evidence",
     "skills/research/references/knowledge",
+    "skills/research/references/handoff",
     "skills/technical-investigation",
     "skills/technical-investigation/references",
     "skills/technical-investigation/references/shared",

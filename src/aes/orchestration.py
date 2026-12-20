@@ -249,8 +249,8 @@ def load_profile(root: str | Path) -> dict:
             _bad_profile(f"claim_status.{key} 必須是非空字串")
     if claim["native_plan_e2e"] != "LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION":
         _bad_profile("native_plan_e2e 必須維持 LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION")
-    if claim["formal_release"] != "NOT_AUTHORIZED":
-        _bad_profile("formal_release 必須維持 NOT_AUTHORIZED")
+    if claim["formal_release"] != "RELEASED_MAIN_PRIMARY_V0_5_0":
+        _bad_profile("formal_release 必須等於 RELEASED_MAIN_PRIMARY_V0_5_0")
     return profile
 
 

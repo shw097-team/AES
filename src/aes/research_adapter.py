@@ -239,7 +239,8 @@ def collect_handoff(state_path: str | Path | None, run_dir: str | Path, *,
         k: handoff[k] for k in ("request_id", "mission_id", "plan_id", "plan_revision",
                                  "plan_digest", "lane_id", "brief_digest", "manifest_digest")
     })[:16]
-    handoff["handoff_digest"] = canonical_digest(handoff)
+    handoff["handoff_digest"] = canonical_digest(
+        {k: v for k, v in handoff.items() if k != "created_at"})
     if state_path is not None:
         with tx(state_path) as con:
             prior = con.execute(
@@ -262,7 +263,7 @@ def collect_handoff(state_path: str | Path | None, run_dir: str | Path, *,
 def verify_handoff(handoff: dict) -> dict:
     if not isinstance(handoff, dict) or handoff.get("kind") != "CKRSResearchHandoff":
         raise AESError("HANDOFF_INVALID", "需要 CKRSResearchHandoff")
-    body = {k: v for k, v in handoff.items() if k != "handoff_digest"}
+    body = {k: v for k, v in handoff.items() if k not in ("handoff_digest", "created_at")}
     if handoff.get("handoff_digest") != canonical_digest(body):
         raise AESError("HANDOFF_INVALID", "handoff_digest 不符")
     if handoff.get("host_authenticity_verified") is not False:

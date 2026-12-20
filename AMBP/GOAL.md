@@ -5,11 +5,11 @@
 | Mission | 依 r2 全域整合方案完成 AES AMBP 升級、自檢、修補，形成可直接施工的主用定案 |
 | Product version | `0.5.0` |
 | AMBP revision | `2026.12.20-r6` |
-| 授權 | `AMBP/OWNER-AUTHORIZATION-2026-12-20-v05.md`／`v06`、`CR-AES-019`／`CR-AES-020` |
-| Governance / AMBP status | `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION` |
+| 授權 | `AMBP/OWNER-AUTHORIZATION-2026-12-20-v05.md`／`v06`／`v07`、`CR-AES-019`／`CR-AES-020`／`CR-AES-021` |
+| Governance / AMBP status | `AMBP_MAIN_PRIMARY_RELEASED`（原 `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`） |
 | Runtime implementation status | `V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED` |
 | Qualification scope | `TEST_ENV_ONLY`；`host_authenticity_verified=false` |
-| Formal release | `NOT_AUTHORIZED` |
+| Formal release | `RELEASED_MAIN_PRIMARY_V0_5_0`（release tag `v0.5.0`；Owner v07／CR-AES-021） |
 
 ## 1. 目標
 

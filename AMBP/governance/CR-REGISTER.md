@@ -113,3 +113,11 @@ v0.3.0 建立 AMBP r3、工程 LOOP 與交付 readback；完整證據保留於 v
 - 不宣稱正式 `PRODUCT_QUALIFIED`、`DELIVERED`、`CLOSED`、J5 或 release。
 - 不宣稱 host authenticity、native Plan E2E 或真實 CEE 效果。
 - 不將 v0.3.0 及更早歷史 evidence 中的舊條文當作現行需求。
+
+
+### CR-AES-021 — AES v0.5.0 升格主用、發布、併入 main（現行）
+
+- **Disposition**：`AUTHORIZED_BY_OWNER_TASK_2026_12_20`。
+- **來源**：Owner 2026-12-20 指示：進行 0.5 的升格主用、發布、併入 REPO 的 MAIN；產出 0.5 完整 zip 供 Codex 安裝及 GPT 私人建立＋安裝外掛。
+- **內容**：AES v0.5.0 升格 `MAIN_PRIMARY_RELEASED_V0_5_0`，發布 tag `v0.5.0`、併入 `shw097-team/AES` main；新增 `plugin-dist/aes`、`dist/aes-0.5.0-plugin.zip`、`RELEASE-v0.5.0.md`、Owner v07。
+- **邊界**：`TEST_ENV_ONLY`、`host_authenticity_verified=false`；PA-ASES `PRODUCT_HOLD`／J5 pending、CKRS/AES license `PENDING`、CEE `DESCRIPTIVE_ONLY`、R2-P8 PLANNED 不變；不改上游 workspace 或 CKRS／PA-ASES 原始 repo。

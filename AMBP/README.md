@@ -1,6 +1,6 @@
 # AES AMBP — Agent-Ready Master Blueprint Package（2026.12.20-r6 / v0.5.0）
 
-此目錄是 AES **v0.5.0** 的 AMBP 主用可施工定案。狀態分離：`AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION` 只指此文件／規範／施工計畫基線；runtime 為 `V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED`，R2-P0..R2-P7 已實作並本地測試（TEST_ENV_ONLY），R2-P7-PG 與 R2-P8 仍 `PLANNED`；不宣稱 host attestation 或無限制 Native Plan E2E 已通過。最新權威優先序：Owner 最新直接指令 > `OWNER-AUTHORIZATION-2026-12-20-v05.md`／`v06` > `sources.json` r6／OpenSpec REQ-001..036 > `MASTER-BLUEPRINT.md` > 其他文件。
+此目錄是 AES **v0.5.0** 的 AMBP 主用可施工定案。狀態分離：`AMBP_MAIN_PRIMARY_RELEASED`（Owner 2026-12-20／Owner v07／CR-AES-021；原 `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`）；runtime 為 `V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED`，R2-P0..R2-P7 已實作並本地測試（TEST_ENV_ONLY），R2-P7-PG 已核准 promotion，R2-P8 仍 `PLANNED`；不宣稱 host attestation 或無限制 Native Plan E2E。最新權威優先序：Owner 最新直接指令 > `OWNER-AUTHORIZATION-2026-12-20-v07.md` > `v05`／`v06` > `sources.json` r6／OpenSpec REQ-001..036 > `MASTER-BLUEPRINT.md` > 其他文件。
 
 ## 內容
 

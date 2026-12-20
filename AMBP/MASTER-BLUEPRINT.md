@@ -1,6 +1,6 @@
 # AES Master Blueprint（v0.5.0／AMBP 2026.12.20-r6）
 
-**狀態：** `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`（僅 AMBP 文件治理基線）；runtime `V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED`；R2-P0..R2-P7 已實作並本地測試（TEST_ENV_ONLY）；R2-P7-PG 與 R2-P8 仍 `PLANNED`。CKRS `v0.5.0` 唯一基線；`v0.6.1`／`v0.6.2` 失敗反例。CEE 固定 `DESCRIPTIVE_ONLY`。`TEST_ENV_ONLY`、`host_authenticity_verified=false`、formal release `NOT_AUTHORIZED`。
+**狀態：** Owner 2026-12-20 核准：`AMBP_MAIN_PRIMARY_RELEASED`（原 `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`）；`MAIN_PRIMARY_RELEASED_V0_5_0`、release tag `v0.5.0`；runtime `V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED`；R2-P0..R2-P7 已實作並本地測試（TEST_ENV_ONLY）；R2-P7-PG 已核准 promotion；R2-P8 仍 `PLANNED`。CKRS `v0.5.0` 唯一基線；`v0.6.1`／`v0.6.2` 失敗反例；CEE 固定 `DESCRIPTIVE_ONLY`。`TEST_ENV_ONLY`、`host_authenticity_verified=false`；PA/CKRS J5／license 邊界不變。
 
 ## 1. 身分與憲法
 

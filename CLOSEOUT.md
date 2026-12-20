@@ -3,9 +3,9 @@
 ## 1. 身分
 
 - Product／套件識別：AES `0.5.0`（AMBP `2026.12.20-r6`）。
-- Governance：`AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`（AMBP 規範／施工計畫主用）。
-- Runtime：`V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED`（R2-P0..R2-P7 已實作並本地測試；R2-P7-PG／R2-P8 PLANNED）。
-- Qualification：`TEST_ENV_ONLY`；`host_authenticity_verified=false`；formal release `NOT_AUTHORIZED`。
+- Governance：`AMBP_MAIN_PRIMARY_RELEASED`（Owner 2026-12-20 升格主用／發布，release tag `v0.5.0`；原 `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`）。
+- Runtime：`V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED`（R2-P0..R2-P7 已實作並本地測試；R2-P7-PG 已核准 promotion／發布；R2-P8 PLANNED）。
+- Qualification：`TEST_ENV_ONLY`；`host_authenticity_verified=false`；AES release status `MAIN_PRIMARY_RELEASED_V0_5_0`；PA/CKRS J5／license 邊界不變。
 - 前版 v0.4.0 及更早保留於 git 歷史與原 evidence，不改寫。
 
 ## 2. 完成內容

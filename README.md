@@ -2,9 +2,15 @@
 
 **AES = PA-ASES × CKRS 的 thin execution control plane 契約**：三個既有 Plugin（PA-ASES Blueprint Compiler 0.3.4、PA-ASES FDE Stack 0.1.0、**CKRS 0.5.0**）＋一個 active `aes-joint` profile family＋ `aes` CLI。AES 不新增第四個 Plugin、不建 scheduler、不重作原生 Goal/Plan/子代理研究能力。
 
-> **狀態分離：** AMBP `2026.12.20-r6`／套件識別 `0.5.0` 已由 Owner 預授權為 **`AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`（主用可施工文件定案）**；R2-P0..R2-P7 thin execution control plane 已於 v0.5.0/r6 實作並本地測試（`TEST_ENV_ONLY`、`host_authenticity_verified=false`，不是 host attestation／正式資格）。R2-P7-PG 與 R2-P8 仍 `PLANNED`；未完成 host-attested Native Plan E2E、未取得正式資格。PA-ASES `PRODUCT_HOLD`／J5 pending；CKRS/AES license `PENDING`；formal release `NOT_AUTHORIZED`。Owner 已撤回前版相對優勢比較需求與原意；CEE 僅描述性，`claim_scope` 固定 `DESCRIPTIVE_ONLY`。
+> **狀態分離：** Owner 2026-12-20 授權已將 AES v0.5.0 由 `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION` 升格為 **`MAIN_PRIMARY_RELEASED_V0_5_0`** 並併入 `shw097-team/AES` main（release tag `v0.5.0`、CR-AES-021、Owner v07）。R2-P0..R2-P7 本機實作測試；R2-P7-PG Owner promotion 已通過；R2-P8 仍 PLANNED。所有本地 receipt 仍 `TEST_ENV_ONLY`、`host_authenticity_verified=false`，不代表 host attestation、PA-ASES J5 或 formal qualification；PA-ASES `PRODUCT_HOLD`、CKRS/AES license `PENDING`、CEE `DESCRIPTIVE_ONLY` 不變。
 
 > **AES 系列集中政策（Owner 2026-12-20）：** 本 `shw097-team/AES` repo 是 AES 與 AES 系列（`AES-PA-ASES`／`AES-CKRS`）的唯一集中交付點；上游 `CKRS`／`PA-ASES` repo 已凍結並在 README 宣告不再更新，未來所有更新／升級統一集中於 AES 與 AES 系列。詳見 [`docs/REPO-FREEZE-POLICY.md`](docs/REPO-FREEZE-POLICY.md)。
+
+## 安裝（v0.5.0 plugin ZIP）
+
+- Codex 本地安裝／GPT 私人外掛建立：使用 [`release/aes-0.5.0-plugin.zip`](release/aes-0.5.0-plugin.zip)（archive root 為單一 `aes/` 目錄，含 portable `plugin.json`、`.codex-plugin/plugin.json`、`skills/aes-workflow/SKILL.md`、self-contained `runtime/` 與 `scripts/aes_cli.py`）。
+- 解壓後驗證：`python -B aes\scripts\aes_cli.py version`、`python -B aes\scripts\aes_cli.py doctor --root aes\runtime`。
+- GPT 私人 plugin：上傳同一個 zip 建立 skills-only plugin；詳見 [`RELEASE-v0.5.0.md`](RELEASE-v0.5.0.md) 與 [`docs/PLUGIN-INSTALL.md`](docs/PLUGIN-INSTALL.md)。
 
 ## 這個 repo 是什麼
 

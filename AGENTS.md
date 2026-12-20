@@ -5,11 +5,11 @@
 ## 狀態
 
 - Product：`AES 0.5.0`；AMBP `2026.12.20-r6`。
-- Governance：`AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`（僅 AMBP 規範／施工計畫主用）。
-- Runtime：`V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED`；R2-P0..R2-P7 已實作並本地測試（TEST_ENV_ONLY）；R2-P7-PG 與 R2-P8 仍 PLANNED。
+- Governance：`AMBP_MAIN_PRIMARY_RELEASED`（Owner 2026-12-20 核准升格主用／發布；原 `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION` 為歷史施工基線；CR-AES-021、Owner v07）。
+- Runtime：`V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED`；R2-P0..R2-P7 已實作並本地測試（TEST_ENV_ONLY）；R2-P7-PG 已由 Owner 2026-12-20 promotion 核准並發布；R2-P8 仍 PLANNED。
 - Owner 已撤回前版相對優勢比較需求與原意；CEE 固定 `DESCRIPTIVE_ONLY`，退役 claim key 拒。
 - CKRS `v0.5.0` 唯一整合基線；`v0.6.1`／`v0.6.2` 僅失敗反例。v0.5 binding 是 `LOCAL_TEST_ENV_ONLY_STRUCTURAL`、`host_authenticity_verified=false`。
-- PA-ASES `PRODUCT_HOLD`、J5 pending；CKRS/AES license `PENDING`；formal release `NOT_AUTHORIZED`；`TEST_ENV_ONLY`。
+- PA-ASES `PRODUCT_HOLD`、J5 pending；CKRS/AES license `PENDING`；AES package `MAIN_PRIMARY_RELEASED_V0_5_0`（release tag `v0.5.0`）；`TEST_ENV_ONLY`、`host_authenticity_verified=false` 不變。
 
 ## 不可違反的邊界
 

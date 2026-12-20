@@ -2,8 +2,8 @@
 
 ## 1. 現況
 
-- **AES v0.5.0（AMBP `2026.12.20-r6`）**：AMBP 已由 Owner 預授權標為 `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`。
-- Runtime `V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED`：R2-P0..R2-P7 已實作並本地測試（TEST_ENV_ONLY）；R2-P7-PG／R2-P8 仍 PLANNED；v0.4 baseline 功能保留。
+- **AES v0.5.0（AMBP `2026.12.20-r6`）**：Owner 2026-12-20 已升格為 `MAIN_PRIMARY_RELEASED_V0_5_0` 並併入 `main`（release tag `v0.5.0`、CR-AES-021、Owner v07）。
+- Runtime `V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED`：R2-P0..R2-P7 已實作並本地測試（TEST_ENV_ONLY）；R2-P7-PG 已核准 promotion；R2-P8 仍 PLANNED；v0.4 baseline 功能保留。
 - CKRS `v0.5.0` 唯一基線；`v0.6.1`／`v0.6.2` 只失敗反例；CEE 僅描述性 `DESCRIPTIVE_ONLY`。
 - P-1 私有副本：`AES-PA-ASES`（PA main 8a9493e）與 `AES-CKRS`（CKRS main 2ec7090／v0.5.0）；baseline 保留，候選升級須另開 branch/version。
 

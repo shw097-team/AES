@@ -1,36 +1,38 @@
-# Design — AES v0.4.0（AMBP 2026.12.20-r4）
+# Design — AES v0.5.0（AMBP 2026.12.20-r5）
 
 ## Context
 
-AES 是 PA-ASES × CKRS 的薄組合契約，不是第四個 runtime。v0.4.0 是需求撤回與一致性升級，不擴大產品範圍。
+AES 是 PA-ASES × CKRS 的 thin execution control plane，不是第四個 runtime／scheduler。v0.5.0 把 r2 方案完整內嵌為可施工 AMBP；治理狀態與 runtime 狀態分離：AMBP 為主用可施工，R2-P0..P8 runtime 仍 PLANNED。
 
 ## Goals / Non-goals
 
 **Goals**
 
-1. 從現行需求、原始意圖、設計目標、profile、CEE 與驗收中移除前版相對優勢比較。
-2. 保留所有 v0.3.0 的 baseline、快照、安全與證據誠實機制。
-3. 重新編譯 r4 AMBP，完成完整本地與交付驗證。
+1. 以 r2 為依據升級 AMBP r5／v0.5.0，新增 REQ-026..036、DAG T28..T38、AC-37..58。
+2. 自足內嵌責任權威、契約、CLI、R2-P0..P8／P7-PG、enforcement matrix、Open Owner Decisions 與防降級 DoR。
+3. 更正 fixture→無 Native Plan、副本永久唯讀、passive validator 等舊誤讀；保留 v0.4 需求撤回與 CEE 描述性邊界。
+4. 重新編譯 bundle、更新 lock、重跑回歸與新證據；R2 runtime 不假稱完成。
 
 **Non-goals**
 
-- 不新增功能承諾、不建立新效果 claim、不做正式 release。
-- 不改 upstream workspaces、不重作原生能力、不新增第四 plugin。
+- 不新增第四 plugin／runtime／scheduler／第二 writer；不改原始上游或 baseline tags。
+- 不實作或宣稱 R2-P0..P8 runtime、native adapter、grant gate、真 E2E 已完成。
+- 不恢復已撤回相對優勢 claim、不做正式 release。
 
 ## Decisions
 
-### D1 — 需求撤回，不是改標為待證
+### D1 — 狀態分離與預授權邊界
 
-Owner 要求直接刪除該需求與原意。因此不把它改名成新的待證 claim 或限制條目；只保留 CEE 描述性比較能力。
+Owner 預授權只適用於 AMBP 主用施工基線：`AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`。runtime 仍 `V040_RUNTIME_BASELINE_R2_TARGET_PLANNED`；新 REQ 全為 normative PLANNED，新 runtime AC 全 PLANNED。不得把文件主用、bundle compile 或 `aes version=0.5.0` 當新 runtime／Native Plan E2E 已完成。
 
 ### D2 — Profile claim key 白名單
 
 `claim_status` 只允許：
 
-- `native_plan_e2e`: `LIMITED_PORTABLE_FALLBACK_ON_HOST_WITHOUT_NATIVE_PLAN`
+- `native_plan_e2e`: `LIMITED_NATIVE_BINDING_NOT_IMPLEMENTED`（不再誤稱宿主沒有 Native Plan）
 - `formal_release`: `NOT_AUTHORIZED`
 
-任何其他 key（含退役 key）→ `PROFILE_INVALID`。
+任何其他 key（含退役 key）→ `PROFILE_INVALID`。正式值／邊界由 profile 與測試釘選。
 
 ### D3 — CEE 固定描述性範圍
 
@@ -39,29 +41,30 @@ Owner 要求直接刪除該需求與原意。因此不把它改名成新的待�
 - 不回傳退役結果欄位；synthetic demo 注記 not evidence。
 - legacy verdict／G0–G2 僅供分析相容，不是產品承諾、需求或驗收門檻。
 
-### D4 — 其他邊界不變
+### D4 — 活計畫／執行權威與三 repo 邊界
 
-- CKRS v0.5.0 pin 與 plugin tree 不變；0.6.x legacy 僅歷史。
-- P-1 快照、單一 Owner、Main canonical writer、LOOP ≤5、delivery rounds ≤3 不變。
-- PA-ASES `PRODUCT_HOLD`／J5 pending；CKRS/AES license PENDING；formal release NOT_AUTHORIZED；native Plan LIMITED；host_authenticity_verified=false。
+- 需求/規格權威：AMBP/OpenSpec；實施視圖：Native Plan/Tasks；唯一控制記錄：AES plan_registry append-only CAS；PA checkpoint／CKRS JIT 是從屬 run receipts。
+- AES 是 activation/grant/lease/effect/acceptance 唯一決策權威；PA strict execute 在啟動／每 task／每 effect 前新鮮 verify-grant；PA 不得自發 lease/retry/reconcile。
+- 原始上游唯讀；AES-PA-ASES／AES-CKRS 是保留 baseline 的候選升級副本，只能另開 candidate branch/version；P7-PG 需 Owner 明示。
+- Enforcement 分級：CLI 管理路徑 machine-enforced、Main native tool calls cooperative、native direct=`UNENFORCED_NATIVE_DIRECT`；不宣無法繞過。
 
-### D5 — 追溯與證據
+### D5 — 追溯、自足與證據
 
-- `sources.json` r4 → PA-ASES compile → bundle；bundle digest 寫入 `core/AES.lock.json`。
-- Acceptance 36 案、OpenSpec 25 REQ、四 PACK 同步。
-- 保留 v0.3.0 evidence；新增 v0.4.0 LOOP／review／security／delivery evidence。
+- `sources.json` r5 → PA-ASES compile → bundle；bundle digest 寫入 `core/AES.lock.json`。
+- Acceptance 58 案（36 歷史重跑＋11 DOC_CONTRACT_TESTED＋11 runtime PLANNED）、OpenSpec 36 REQ、四 PACK 同步。
+- 外部 r2 僅 provenance，規範全部內嵌 AMBP；保留 v0.3/v0.4 evidence，新增版本化 v0.5 evidence。
 
 ## Risks
 
 | Risk | Mitigation |
 |---|---|
-| 舊字眼殘留現行文件 | fresh review 掃描現行 normative 檔案，歷史 evidence 明確標歷史 |
-| Profile 仍接受退役 key | negative test + 白名單實作 |
-| CEE 結果被誤讀為相對優勢 | `claim_scope=DESCRIPTIVE_ONLY` 固定，測試／E2E 驗證 |
-| AMBP bundle 與 sources 不同步 | 重編並更新 lock digest；bundle verify test |
-| 驗證不足就宣稱完成 | full pytest、E2E、review、manifest、readback、clean clone |
+| 把 AMBP 主用誤讀為 runtime 已完成 | 狀態分離欄位、TRUE PLANNED AC 與 fresh review 反查 |
+| fixture 被誤讀為宿主無 Native Plan | REQ-028/Spec 明文與文件殘留測試 |
+| 新 AC 假 PASS | 文件契約 DOC_CONTRACT_TESTED 與 runtime PLANNED 分列，tests 檢查狀態白名單 |
+| 契約只連外部報告、clean clone 不自足 | sources 內嵌全部 vNext 契約／phase／願景，bundle pack 驗證 |
+| v0.4 歷史或退休 claim 被覆寫 | 版本化新 evidence；negative tests 禁退役 key與比較宣稱 |
 
 ## Migration / Rollback
 
-- Migration：版本升級與 r4 重編；不變更既有 SQLite schema／狀態語意。
-- Rollback：revert v0.4.0 commits，或回 `fcf73f6cc510acc05e3bec4a52c5c6f202471603`；不回升 CKRS 0.6.x。
+- Migration：AMBP 版本與 r5 重編、profile 版本／claim 邊界更新；不改既有 SQLite schema／狀態語意（vNext migration 屬 R2-P1 PLANNED）。
+- Rollback：revert v0.5 AMBP commits 回 v0.4 baseline `009bf89…`；不回升 CKRS 0.6.x；v0.4 evidence 歷史不改寫。

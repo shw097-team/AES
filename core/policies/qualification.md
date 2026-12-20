@@ -1,14 +1,17 @@
-# AES 資格與聲明分級
+# AES 資格與聲明分級（v0.5.0）
 
 | 級別 | 要求 | 本版可主張 |
 |---|---|---|
-| DESIGNED | 規格／藍圖／契約已寫 | 是（AMBP 2026.12.20-r4） |
-| IMPLEMENTED | code／schema 存在且可執行 | 是（`python -m aes`） |
-| TESTED | 本地 pytest 真跑並留 raw | 是（見 `evidence/tests`） |
-| LOCAL_DEMO | 真 E2E 本機 run（含 CKRS v0.5.0 structural binding） | 是（`evidence/e2e`） |
-| QUALIFIED | 獨立受保護 verifier／exact-set | **否**（未取得） |
-| DELIVERED | 同 digest 安裝／入口／回復 | 僅 private candidate 的 wheel／install／restore drill；非正式交付資格 |
+| DESIGNED | AMBP 規範／契約／施工計畫已成文 | 是（`AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`，AMBP 2026.12.20-r5） |
+| R2 RUNTIME | 新 adapter／registry／grant gate／native delegation／handoff／paases evidence 真實存在 | **否**（R2-P0..P8 全部 PLANNED） |
+| IMPLEMENTED | 現行 v0.4 baseline code 存在且可執行 | 是（`python -m aes`，套件識別 0.5.0） |
+| TESTED | 本地 pytest 真跑並留 raw | 是（見 `evidence/tests/pytest-v05*`） |
+| LOCAL_DEMO | 現行 CLI E2E 本機 run（含 CKRS v0.5.0 structural binding） | 是（`evidence/v05/e2e`）；非 R2 完整 Native E2E |
+| QUALIFIED | 獨立受保護 verifier／exact-set／正式 J5 | **否**（未取得，AES 不自簽） |
+| DELIVERED | 同 digest 私 candidate 安裝／入口／回復 | 僅 private candidate wheel／install／rollback drill；非正式交付資格 |
 
-2026-12-20 Owner 決策：CKRS v0.5.0 是唯一整合基線；v0.6.1／v0.6.2 僅失敗版本反例。Owner 同日撤回前版相對優勢比較需求與原意；AES v0.4.0 不追求、不驗收、不宣稱該目標。CEE 僅保留描述性比較，所有 evaluate 結果固定 `claim_scope="DESCRIPTIVE_ONLY"`。
+2026-12-20 Owner 決策：CKRS v0.5.0 唯一基線；v0.6.1／v0.6.2 失敗反例；撤回前版相對優勢比較需求與原意。CEE 僅描述性，所有 evaluate 結果固定 `claim_scope="DESCRIPTIVE_ONLY"`；退役 claim key 拒。
 
-CKRS v0.5 binding 為 `LOCAL_TEST_ENV_ONLY_STRUCTURAL`、`host_authenticity_verified=false`；caller 自填 provenance 僅為本地結構聲明。PA-ASES 維持 `PRODUCT_HOLD`、J5 pending；CKRS/AES license `PENDING`；formal release `NOT_AUTHORIZED`；native Plan E2E `LIMITED`。
+CKRS v0.5 binding 為 `LOCAL_TEST_ENV_ONLY_STRUCTURAL`、`host_authenticity_verified=false`；`HOST_RAW_VERIFIED_LOCAL` 仍只是本機 `TEST_ENV_ONLY`，非 host attestation。PA-ASES `PRODUCT_HOLD`、J5 pending；CKRS/AES license `PENDING`；formal release `NOT_AUTHORIZED`；native Plan E2E `LIMITED_NATIVE_BINDING_NOT_IMPLEMENTED`（R2 adapter PLANNED，不是由 fixture 推論宿主無能力）。
+
+DoR／防降級檢查見 `AMBP/blueprint/04-implementation-verification.md` 與 REQ-AES-036；任何把 PLANNED 宣 PASS、把文件測試宣 runtime 完成、或把 fixture 宣宿主能力事實者均 HOLD。

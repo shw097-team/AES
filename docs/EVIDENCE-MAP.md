@@ -1,27 +1,29 @@
-# AES v0.4.0 Evidence Map
+# AES v0.5.0 Evidence Map
 
-本表對應 AES `0.4.0`／AMBP `2026.12.20-r4`。所有本地證據皆為 `TEST_ENV_ONLY`；`host_authenticity_verified=false`。
+對應 AES `0.5.0`／AMBP `2026.12.20-r5`。所有本地證據為 `TEST_ENV_ONLY`；`host_authenticity_verified=false`。v0.1–v0.4 舊路徑保留為歷史，不覆寫。
 
 | Gate / 變更 | 主要檔案 | 範圍與限制 |
 |---|---|---|
-| Version／profile | `core/profiles/aes-joint.json`、`core/AES.lock.json`、`tests/test_profile_contract.py` | `0.4.0`／r4；claim_status 僅 `native_plan_e2e`、`formal_release` |
-| Owner 撤回需求 | `AMBP/OWNER-AUTHORIZATION-2026-12-20-v04.md`、`AMBP/governance/CR-REGISTER.md`、`AMBP/sources.json` r4 | CR-AES-018；現行 normative 不再要求舊比較目標 |
-| CEE 描述性 | `src/aes/cee.py`、`tests/test_cee.py`、`evidence/e2e/cee-synthetic-demo.json` | 所有結果 `claim_scope="DESCRIPTIVE_ONLY"`；synthetic 非研究證據 |
-| AMBP r4 | `AMBP/sources.json`、`AMBP/bundle/bundle.json`、`AMBP/bundle/discovery.json`、`AMBP/acceptance/cases.tsv` | 15 turns／25 REQ／27 DAG／36 AC；bundle digest 見 bundle.json |
-| OpenSpec | `AMBP/openspec/changes/build-aes/` | REQ-AES-001..025；25 scenarios |
-| 四份 Blueprint | `AMBP/blueprint/01..04`、`AMBP/GOAL.md`、`AMBP/MASTER-BLUEPRINT.md` | 現行規範；歷史版本在 git |
-| CKRS v0.5.0 baseline | `evidence/e2e/ckrs-v050-binding-receipt.json`、`evidence/external/ckrs-v050-run-2026-12-20/` | `LOCAL_TEST_ENV_ONLY_STRUCTURAL` |
-| P-1 freeze | `evidence/freeze/BASELINE-FREEZE.json`、`evidence/freeze/*.sha256` | 私人快照；不改 upstream |
-| Unit／integration tests | `evidence/tests/pytest-v04.txt`、`evidence/tests/pytest-v04-receipt.json` | pytest 全綠；symlink 無權限為 named skip |
-| E2E | `evidence/e2e/e2e-summary.json`、`evidence/e2e/*.json`、`evidence/e2e/e2e-run.stdout.txt` | caller 工具清單；非 host attestation |
-| Fresh review | `evidence/review/fresh-review-v04-*.md` | v0.4 新 context review；結果見 review |
-| Secret scan | `evidence/security/secret-scan-v04.json` | repo 文字檔；exact token 於記憶體比對 |
-| Delivery | `evidence/delivery/build-install-rollback.json`、`evidence/delivery/remote-readback.json`、`evidence/delivery/clean-clone.json` | 私人候選 wheel／install／rollback 演練 |
-| Engineering LOOP | `evidence/loop/LOOP-LOG-v0.4.0.md`、`docs/LOOP-REPORT.md` | iterations 1..N ≤5；product L3 ≤3 |
+| Version／profile | `core/profiles/aes-joint.json`、`core/AES.lock.json`、`tests/test_profile_contract.py` | `0.5.0`／r5；claim_status 僅 `native_plan_e2e=LIMITED_NATIVE_BINDING_NOT_IMPLEMENTED`、`formal_release=NOT_AUTHORIZED` |
+| AMBP r5 | `AMBP/sources.json`、`AMBP/bundle/bundle.json`、`AMBP/bundle/discovery.json`、`AMBP/acceptance/cases.tsv` | 16 turns／36 REQ／38 DAG／58 AC；bundle digest 見 bundle.json／lock |
+| OpenSpec | `AMBP/openspec/changes/build-aes/` | REQ-AES-001..036；36 requirements＋scenarios |
+| 四份 Blueprint | `AMBP/blueprint/01..04`、`AMBP/GOAL.md`、`AMBP/MASTER-BLUEPRINT.md`、`AMBP/README.md` | r2 自足內嵌；狀態分離；PLANNED vs DOC vs TESTED |
+| Owner 授權／治理 | `AMBP/OWNER-AUTHORIZATION-2026-12-20-v05.md`、`AMBP/governance/CR-REGISTER.md` | CR-AES-019；Open Owner Decisions 未代決 |
+| R2 文件契約 AC | `AMBP/acceptance/cases.tsv` AC-37..47、`tests/test_r5_ambp_upgrade.py` | `DOC_CONTRACT_TESTED`；不是 runtime 驗收 |
+| R2 runtime AC | `AMBP/acceptance/cases.tsv` AC-48..58 | `PLANNED`；無 code/test/raw 前不可 PASS |
+| CKRS v0.5.0 baseline | `evidence/v05/e2e/ckrs-v050-binding-receipt.json`、既有 `evidence/external/ckrs-v050-run-2026-12-20/` | `LOCAL_TEST_ENV_ONLY_STRUCTURAL`；結構非語義品質 |
+| P-1 freeze | `evidence/freeze/BASELINE-FREEZE.json`、`evidence/freeze/*.sha256` | 私人快照；baseline 未動；候選升級另案 |
+| Unit／integration tests | `evidence/tests/pytest-v05.txt`、`evidence/tests/pytest-v05-receipt.json` | 真跑 pytest 全綠；symlink named skip |
+| E2E | `evidence/v05/e2e/` | 現行 CLI 功能回歸＋bundle；host-probe 僅 fixture 觀測，不證明宿主無 Native Plan；非 R2 完整 E2E |
+| Fresh review | `evidence/review/fresh-review-v05-*.md` | 新 context 唯讀；0 P0/P1；非正式 signer |
+| Secret scan | `evidence/security/secret-scan-v05.json` | repo 文字掃描；exact token 記憶體比對 |
+| Delivery | `evidence/v05/delivery/build-install-rollback.json`、`upgrade-2026.12.20-v05/delivery/remote-readback.json`、`clean-clone.json`、`REPORT.md` | private candidate wheel/install/rollback/readback；非正式資格 |
+| Engineering LOOP | `evidence/loop/LOOP-LOG-v0.5.0.md`、`docs/LOOP-REPORT.md` | iterations 1..N ≤5；product L3 ≤3 分層 |
 
 ## 明確邊界
 
-- Native Plan E2E：`LIMITED`；本機無 native plan，使用 portable ExecPlan fallback。
-- PA-ASES：`PRODUCT_HOLD`、J5 pending；CKRS/AES license：`PENDING`；formal release：`NOT_AUTHORIZED`。
+- 現行 runtime 是 v0.4 baseline；R2-P0..P8｜P7-PG 全部 PLANNED，無新 runtime 已完成宣稱。
+- Native Plan E2E `LIMITED_NATIVE_BINDING_NOT_IMPLEMENTED`；fixture 不證明宿主永久無能力。
+- PA-ASES `PRODUCT_HOLD`、J5 pending；CKRS/AES license `PENDING`；formal release `NOT_AUTHORIZED`；`host_authenticity_verified=false`。
 - CEE 僅描述性；無真實效果研究，不形成相對優勢承諾。
-- 歷史 v0.1.0／v0.2.0／v0.3.0 evidence 保留在原路徑或 git 歷史，作歷史稽核，不作現行需求。
+- 歷史 v0.1/v0.2/v0.3/v0.4 evidence 保留原路徑或 git 歷史，作歷史稽核，不作現行需求。

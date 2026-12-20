@@ -15,8 +15,8 @@ def test_profile_values_and_modes():
     p = load_profile(ROOT)
     assert p["kind"] == "AES_JOINT_PROFILE"
     assert p["profile"] == "aes-joint"
-    assert p["product_version"] == "0.4.0"
-    assert p["ambp_revision"] == "2026.12.20-r4"
+    assert p["product_version"] == "0.5.0"
+    assert p["ambp_revision"] == "2026.12.20-r5"
     assert p["plugin_bindings"]["ckrs"] == "0.5.0"
     assert p["max_delivery_rounds"] == 3
     assert p["early_stop_on_acceptance"] is True
@@ -34,6 +34,7 @@ def test_profile_values_and_modes():
     assert set(p["modes"]) == {"M0", "M1", "M2", "M3", "M4"}
     assert set(p["claim_status"]) == {"native_plan_e2e", "formal_release"}
     assert p["claim_status"]["formal_release"] == "NOT_AUTHORIZED"
+    assert p["claim_status"]["native_plan_e2e"] == "LIMITED_NATIVE_BINDING_NOT_IMPLEMENTED"
     act = p["activation"]
     assert act["require_goal_card_for_modes"] == ["M2", "M3", "M4"]
     assert act["require_host_receipt_for_modes"] == ["M2", "M3", "M4"]
@@ -106,7 +107,7 @@ def test_schema_defs_and_digest_validation():
 
 def test_governance_readonly_and_stdlib_only():
     cr = (ROOT / "AMBP" / "governance" / "CR-REGISTER.md").read_text(encoding="utf-8")
-    for i in range(1, 19):
+    for i in range(1, 20):
         assert f"CR-AES-{i:03d}" in cr, i
     assert "authorized by user task 2026-12-19" in cr
     assert "SIGNED_BY" not in cr

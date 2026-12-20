@@ -1,0 +1,324 @@
+{
+  "ok": true,
+  "note": "real CLI demo on temp SQLite state; activation registered before rounds",
+  "actions": [
+    [
+      "init",
+      {
+        "ok": true,
+        "mission": {
+          "mission_id": "AES",
+          "binding": "b1",
+          "deadline": 1797730937.2539709,
+          "max_rounds": 3,
+          "rounds_used": 0,
+          "state": "READY",
+          "candidate": null,
+          "updated_at": "2026-12-20T01:32:17Z",
+          "goal_key": "6300770c70d37797c07c95647017dd59f9fd633fba8f3537fbb3c2d4c1209f2f"
+        },
+        "rounds": [],
+        "strategies": [],
+        "effects": [],
+        "activations": []
+      }
+    ],
+    [
+      "begin_without_activation_refused",
+      {
+        "ok": false,
+        "error": {
+          "code": "ACTIVATION_REQUIRED",
+          "message": "mission 尚未登記有效 activation receipt；先 activation validate --state 或傳入 activation receipt"
+        }
+      }
+    ],
+    [
+      "activation_registered",
+      {
+        "ok": true,
+        "activation": {
+          "schema_version": 1,
+          "kind": "AES_ACTIVATION_RECEIPT",
+          "ok": true,
+          "status": "LOCAL_TEST_ENV_ONLY",
+          "activation_id": "act-f570f49946d1a67a",
+          "mission_id": "AES",
+          "mode": "M2",
+          "profile": "aes-joint",
+          "goal_digest": "6300770c70d37797c07c95647017dd59f9fd633fba8f3537fbb3c2d4c1209f2f",
+          "plan_digest": "41a70ccb7ea8ebcd458a8c59be3030f8d735b8395b57056e8dcf6a4f8e3f53e5",
+          "lane_matrix_digest": "0405c65b2fa609f1928a38d11dbbbd4d6b39bcbf119665517eff3f32104a8d71",
+          "host_capability_digest": "9cee44f501919046f0b1df1dd9999659200228e1877fd47e00d98244300f6d07",
+          "ckrs_binding_digest": null,
+          "host_authenticity_verified": false,
+          "strict_native_claim": "BLOCKED_LIMITED_PORTABLE_FALLBACK",
+          "created_at": "2026-12-20T01:32:17Z"
+        },
+        "registered": {
+          "ok": true,
+          "mission_id": "AES",
+          "activation_id": "act-f570f49946d1a67a",
+          "mode": "M2",
+          "receipt_digest": "d9a85cf2d17cace04526bc01497b3375d8b6fc4170d0b1b5773ae509ff949c5e",
+          "reused": false
+        },
+        "out": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES\\evidence\\v05\\e2e\\activation-receipt.json"
+      }
+    ],
+    [
+      "begin1",
+      {
+        "ok": true,
+        "mission_id": "AES",
+        "round": 1,
+        "state": "IN_FLIGHT",
+        "max_rounds": 3,
+        "activation_id": "act-f570f49946d1a67a"
+      }
+    ],
+    [
+      "finish1_FAILED",
+      {
+        "ok": true,
+        "mission_id": "AES",
+        "round": 1,
+        "outcome": "FAILED",
+        "state": "READY",
+        "candidate": "c1",
+        "acceptance_digest": null,
+        "evidence_ref": null,
+        "acceptance_bound": false
+      }
+    ],
+    [
+      "begin2",
+      {
+        "ok": true,
+        "mission_id": "AES",
+        "round": 2,
+        "state": "IN_FLIGHT",
+        "max_rounds": 3,
+        "activation_id": "act-f570f49946d1a67a"
+      }
+    ],
+    [
+      "finish2_FAILED",
+      {
+        "ok": true,
+        "mission_id": "AES",
+        "round": 2,
+        "outcome": "FAILED",
+        "state": "READY",
+        "candidate": "c2",
+        "acceptance_digest": null,
+        "evidence_ref": null,
+        "acceptance_bound": false
+      }
+    ],
+    [
+      "begin3",
+      {
+        "ok": true,
+        "mission_id": "AES",
+        "round": 3,
+        "state": "IN_FLIGHT",
+        "max_rounds": 3,
+        "activation_id": "act-f570f49946d1a67a"
+      }
+    ],
+    [
+      "finish3_FAILED",
+      {
+        "ok": true,
+        "mission_id": "AES",
+        "round": 3,
+        "outcome": "FAILED",
+        "state": "EXHAUSTED",
+        "candidate": "c3",
+        "acceptance_digest": null,
+        "evidence_ref": null,
+        "acceptance_bound": false
+      }
+    ],
+    [
+      "begin4_refused",
+      {
+        "ok": false,
+        "error": {
+          "code": "TERMINAL_STATE",
+          "message": "mission 狀態為 EXHAUSTED，terminal 不得再開"
+        }
+      }
+    ],
+    [
+      "strategy1",
+      {
+        "ok": true,
+        "mission_id": "AES",
+        "root_cause": "R1",
+        "strategies": [
+          "s1"
+        ],
+        "count": 1
+      }
+    ],
+    [
+      "strategy2",
+      {
+        "ok": true,
+        "mission_id": "AES",
+        "root_cause": "R1",
+        "strategies": [
+          "s1",
+          "s2"
+        ],
+        "count": 2
+      }
+    ],
+    [
+      "strategy3_refused",
+      {
+        "ok": false,
+        "error": {
+          "code": "STRATEGY_CAP",
+          "message": "root_cause R1 已有兩個策略，第三個拒"
+        }
+      }
+    ],
+    [
+      "effect_begin",
+      {
+        "ok": true,
+        "effect_id": "e1",
+        "attempt_id": "a1",
+        "state": "IN_FLIGHT",
+        "retried": false
+      }
+    ],
+    [
+      "effect_unknown",
+      {
+        "ok": true,
+        "effect_id": "e1",
+        "state": "UNKNOWN"
+      }
+    ],
+    [
+      "effect_blocked_unknown",
+      {
+        "ok": false,
+        "error": {
+          "code": "UNKNOWN_BLOCKS_RECONCILE",
+          "message": "effect 為 UNKNOWN，先 reconcile 不得重送"
+        }
+      }
+    ],
+    [
+      "effect_reconcile_applied",
+      {
+        "ok": true,
+        "effect_id": "e1",
+        "state": "APPLIED",
+        "evidence_recorded": true
+      }
+    ],
+    [
+      "effect_reused",
+      {
+        "ok": true,
+        "effect_id": "e1",
+        "attempt_id": "a1",
+        "state": "APPLIED",
+        "reused": true
+      }
+    ],
+    [
+      "final_status",
+      {
+        "ok": true,
+        "mission": {
+          "mission_id": "AES",
+          "binding": "b1",
+          "deadline": 1797730937.2539709,
+          "max_rounds": 3,
+          "rounds_used": 3,
+          "state": "EXHAUSTED",
+          "candidate": "c3",
+          "updated_at": "2026-12-20T01:32:18Z",
+          "goal_key": "6300770c70d37797c07c95647017dd59f9fd633fba8f3537fbb3c2d4c1209f2f"
+        },
+        "rounds": [
+          {
+            "round_no": 1,
+            "state": "FAILED",
+            "started_at": "2026-12-20T01:32:17Z",
+            "finished_at": "2026-12-20T01:32:18Z",
+            "candidate": "c1",
+            "outcome": "FAILED",
+            "acceptance_digest": null,
+            "evidence_ref": null
+          },
+          {
+            "round_no": 2,
+            "state": "FAILED",
+            "started_at": "2026-12-20T01:32:18Z",
+            "finished_at": "2026-12-20T01:32:18Z",
+            "candidate": "c2",
+            "outcome": "FAILED",
+            "acceptance_digest": null,
+            "evidence_ref": null
+          },
+          {
+            "round_no": 3,
+            "state": "FAILED",
+            "started_at": "2026-12-20T01:32:18Z",
+            "finished_at": "2026-12-20T01:32:18Z",
+            "candidate": "c3",
+            "outcome": "FAILED",
+            "acceptance_digest": null,
+            "evidence_ref": null
+          }
+        ],
+        "strategies": [
+          {
+            "root_cause": "R1",
+            "strategy": "s1",
+            "round_no": null,
+            "recorded_at": "2026-12-20T01:32:19Z"
+          },
+          {
+            "root_cause": "R1",
+            "strategy": "s2",
+            "round_no": null,
+            "recorded_at": "2026-12-20T01:32:19Z"
+          }
+        ],
+        "effects": [
+          {
+            "effect_id": "e1",
+            "mission_id": "AES",
+            "attempt_id": "a1",
+            "state": "APPLIED",
+            "retry_count": 0,
+            "evidence": "receiver readback row=1",
+            "reason": "crash",
+            "updated_at": "2026-12-20T01:32:20Z"
+          }
+        ],
+        "activations": [
+          {
+            "mission_id": "AES",
+            "activation_id": "act-f570f49946d1a67a",
+            "receipt_digest": "d9a85cf2d17cace04526bc01497b3375d8b6fc4170d0b1b5773ae509ff949c5e",
+            "mode": "M2",
+            "goal_digest": "6300770c70d37797c07c95647017dd59f9fd633fba8f3537fbb3c2d4c1209f2f",
+            "plan_digest": "41a70ccb7ea8ebcd458a8c59be3030f8d735b8395b57056e8dcf6a4f8e3f53e5",
+            "lane_matrix_digest": "0405c65b2fa609f1928a38d11dbbbd4d6b39bcbf119665517eff3f32104a8d71",
+            "created_at": "2026-12-20T01:32:17Z"
+          }
+        ]
+      }
+    ]
+  ]
+}

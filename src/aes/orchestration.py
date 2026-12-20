@@ -247,8 +247,8 @@ def load_profile(root: str | Path) -> dict:
     for key in ("native_plan_e2e", "formal_release"):
         if not isinstance(claim.get(key), str) or not claim[key].strip():
             _bad_profile(f"claim_status.{key} 必須是非空字串")
-    if claim["native_plan_e2e"] != "LIMITED_PORTABLE_FALLBACK_ON_HOST_WITHOUT_NATIVE_PLAN":
-        _bad_profile("native_plan_e2e 必須維持 LIMITED portable fallback 狀態")
+    if claim["native_plan_e2e"] != "LIMITED_NATIVE_BINDING_NOT_IMPLEMENTED":
+        _bad_profile("native_plan_e2e 必須維持 LIMITED；R2 native adapter 尚未實作，不得宣稱已驗")
     if claim["formal_release"] != "NOT_AUTHORIZED":
         _bad_profile("formal_release 必須維持 NOT_AUTHORIZED")
     return profile

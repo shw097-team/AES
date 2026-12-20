@@ -1,9 +1,9 @@
-# AES Change Request Register — 2026-12-20（v0.4.0 / AMBP 2026.12.20-r4）
+# AES Change Request Register — 2026-12-20（v0.5.0 / AMBP 2026.12.20-r5）
 
 | 欄位 | 內容 |
 |---|---|
 | Mission / Project | AES（PA-ASES × CKRS 薄組合契約） |
-| 現行版本 | `0.4.0`；AMBP `2026.12.20-r4` |
+| 現行版本 | `0.5.0`；AMBP `2026.12.20-r5` |
 | 授權 | Owner 任務 2026-12-19／2026-12-20 與 2026-12-20 追加撤回指示 |
 | 簽章狀態 | 不產生、不冒用密碼學簽章；Owner 授權以文字紀錄為準 |
 
@@ -31,6 +31,7 @@
 | `CR-AES-016` | CEE provenance gate | `AUTHORIZED_BY_OWNER_TASK_2026_12_20` | 無 |
 | `CR-AES-017` | AMBP r3、工程 LOOP ≤5 與交付 readback | `AUTHORIZED_BY_OWNER_TASK_2026_12_20` | 無；v0.3.0 歷史 |
 | `CR-AES-018` | Owner 撤回前版相對優勢需求；CEE 描述性；AMBP r4 / v0.4.0 | `AUTHORIZED_BY_OWNER_TASK_2026_12_20` | 無；只改 AES scope |
+| `CR-AES-019` | AMBP r5／v0.5.0：內嵌 r2 thin execution control plane 施工方案；AMBP 主用可施工、runtime R2-P0..P8 PLANNED | `AUTHORIZED_BY_OWNER_TASK_2026_12_20` | 無；只改 AES scope／AMBP；不改上游 |
 
 ## 2. 詳細紀錄
 
@@ -89,6 +90,15 @@ v0.3.0 建立 AMBP r3、工程 LOOP 與交付 readback；完整證據保留於 v
 - **內容**：版本升 `0.4.0`／r4；profile `claim_status` 僅 `native_plan_e2e`、`formal_release`，其他 key → `PROFILE_INVALID`；CEE evaluate 固定 `claim_scope="DESCRIPTIVE_ONLY"`，移除退役結果欄位；AMBP r4、acceptance 36 案、OpenSpec、現行文件同步。
 - **保留**：CKRS v0.5.0 基線、P-1、單一 Owner／Main、LOOP ≤5／L3 ≤3、HOLD／license／LIMITED 邊界。
 - **邊界**：不重寫歷史 evidence；不改 upstream；不建立新效果宣稱或正式 release。
+
+### CR-AES-019 — AMBP v0.5.0 / 2026.12.20-r5 主用可施工定案
+
+- **Disposition**：`AUTHORIZED_BY_OWNER_TASK_2026_12_20`。
+- **來源**：Owner 本回合指示：依 `research/aes-global-integration-2026.12.20-r2/research-report.md` 升級、自檢、修補 AES 現行 AMBP，並將檢測／修補後新版 AMBP 直接升格為「主用＋可執行施工」；授權以本機憑證推送 `shw097-team/AES`。
+- **內容**：版本升 `0.5.0`／r5；新增 `REQ-AES-026..036`、DAG `T28..T38`、文件契約 AC 與 runtime PLANNED AC；AMBP 自足內嵌原生 adapter／append-only PlanRevision CAS／ExecutionGrant＋LaneLease／DelegationReceipt＋worktree／bounded L3＋ReviewerReceipt／CKRS v0.5 research handoff／PA assure-deliver unified manifest／enforcement boundary／R2-P0..P8＋P7-PG／Open Owner Decisions／防降級驗收。
+- **狀態分離**：AMBP `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`；runtime `V040_RUNTIME_BASELINE_R2_TARGET_PLANNED`；`TEST_ENV_ONLY`、`host_authenticity_verified=false`；formal release `NOT_AUTHORIZED`。不得把本 CR 解讀為 R2-P0..P8 已實施、E2E 已完成或正式資格。
+- **保留**：CKRS v0.5.0 唯一基線、P-1 快照、單一 Owner／Main、三輪／early stop／不重置、CEE 描述性、LOOP ≤5／L3 ≤3、所有 HOLD/license/license pending 邊界；v0.4 歷史證據不改寫。
+- **邊界**：原始上游唯讀；副本 baseline tag 不移動；P8／promotion／hook 等 Open Owner Decisions 未代決。
 
 ## 3. 非宣稱
 

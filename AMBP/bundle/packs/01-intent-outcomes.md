@@ -16,6 +16,7 @@
 - `U10` [explicit] 必須掛載 AES + CKRS + PA-ASES FDE Stack + PA-ASES Blueprint Compiler；以 Blueprint Compiler 研究、編制、自檢修補 AMBP，再以 FDE Stack 實作；原生多子代理並行、貼合原生能力不重作、JIT/HARNESS/LOOP/動態 DAG、施工→審查/測試→研究→RCA→修補→回歸→驗收；產物置 AES_Workspace；授權憑證上推 shw097-team/AES 並讀回。
 - `C01` [conflict] 2026-12-19 藍圖/舊計畫的 CKRS 0.6.1 基線已被 Owner 2026-12-20 決策取代：CKRS v0.5.0 唯一基線，0.6.1/0.6.2 僅失敗反例；任何舊 0.6.1 pin、bridge 或部署建議不得再生效。
 - `U11` [explicit] Owner 2026-12-20 追加授權：直接刪除前版關於相對優勢比較之需求與原始意圖；此後不得列為 AMBP 需求、驗收、profile claim_status、CEE 目標或現行文件之限制，CEE 僅保留描述性比較。
+- `U12` [explicit] 必須以《AES_PA-ASES × CKRS 全域整合升級藍圖》與 r2 整合方案為主角度，對 AES 現行 AMBP 進行完整升級、自檢與修補；新版 AMBP 經 Owner 預授權直接升格為「主用＋可執行施工」定案；保留 A、PA-ASES、CKRS 原始意圖／設計原意／需求／痛點／目標與所有 HOLD／license 邊界；授權以本機憑證推送成果至 shw097-team/AES。
 
 ## 已記錄衝突／取代
 
@@ -23,9 +24,10 @@
 
 ## 非目標
 
-- 不建第 4 個 plugin、不建第二 runtime/scheduler/Goal/Plan/ledger 或 daemon
-- 不修改或重作 Codex 原生 Goal/Plan/subagent 研究能力；AES 只做貼合路由與契約
-- 不修改 PA-ASES_Workspace 與 CKRS_Workspace（僅唯讀引用）
-- 不改 PA-ASES 291/226 分母、expected、Oracle、trust-root、PRODUCT_HOLD/J5；保留 CKRS v0.5.0 baseline 與 v0.6.1/v0.6.2 反例 tags/zip/receipts 但不作 active baseline
-- 不宣稱未經可驗證證據支持的效能、交付承諾或正式 release
-- 不捏造 telemetry、不把結構 receipt 當 host authenticity、不把 Python thread 當原生子代理
+- 不建第 4 個 plugin、不建第二 runtime／scheduler／常駐 daemon／第二 canonical writer 或第二 Goal/Plan ledger
+- 原始 PA-ASES_Workspace、CKRS_Workspace、AES_Workspace/source 永遠唯讀；AES-PA-ASES／AES-CKRS 副本只可在保留 baseline 下另開 candidate branch／version 升級，不公開散布
+- 不重作 Codex 原生 Goal／Plan／Plan mode／subagent／worktree 能力；AES 只做貼合式 thin execution control plane
+- 不修改 PA-ASES 291/226 分母、expected、Oracle、trust-root、PRODUCT_HOLD/J5；CKRS v0.6.1／v0.6.2 只作失敗反例
+- 不把已撤回的相對優勢比較／1+1>2／品質成本優勢重新列為需求、限制、claim 或驗收；CEE 固定 DESCRIPTIVE_ONLY
+- 不宣稱 R2-P0..R2-P8 runtime 已實作、Native Plan E2E 已通過、host authenticity、正式 qualification 或 release
+- 不捏造 telemetry、raw event、child agent ID、worktree、許可證或簽章；缺值保留 UNKNOWN/MISSING/NOT_RUN

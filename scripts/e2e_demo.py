@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""AES v0.4.0 E2E demo: real CLI invocations producing evidence/e2e receipts.
+"""AES v0.5.0 AMBP-upgrade E2E demo: real CLI invocations producing evidence/v05/e2e receipts.
 
 Run:  python scripts/e2e_demo.py
 No network, no writes to PA-ASES_Workspace or CKRS_Workspace.
@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-E2E = ROOT / "evidence" / "e2e"
+E2E = ROOT / "evidence" / "v05" / "e2e"
 ENV = os.environ.copy()
 ENV["PYTHONPATH"] = str(ROOT / "src")
 
@@ -44,7 +44,8 @@ def sha(path: Path) -> str:
 
 def main() -> int:
     E2E.mkdir(parents=True, exist_ok=True)
-    summary = {"ok": True, "product": "AES", "version": "0.4.0", "ambp_revision": "2026.12.20-r4", "steps": {}}
+    summary_ok = True
+    summary = {"ok": True, "product": "AES", "version": "0.5.0", "ambp_revision": "2026.12.20-r5", "steps": {}}
 
     # 1) host probe against the real observed tool list
     tools_file = ROOT / "evidence" / "external" / "host-tools-2026-12-19.json"
@@ -59,7 +60,7 @@ def main() -> int:
     plan_dir.mkdir(parents=True, exist_ok=True)
     goal = {
         "goal_id": "goal-aes-v02", "mission_id": "AES",
-        "objective": "Deliver AES v0.4.0 candidate upgrade (descriptive comparison only; retired prior comparative-claim scope)",
+        "objective": "Deliver AES v0.5.0 AMBP construction-ready upgrade; runtime v0.4 baseline preserved; descriptive CEE only",
         "constraints": ["read-only upstream workspaces; CKRS v0.5.0 baseline", "max 3 product delivery loops; max 5 engineering loops",
                         "no fabricated evidence or release claim"],
         "verification": ["pytest passes", "AMBP bundle verified", "CKRS v0.5.0 binding verified", "push readback"],
@@ -69,7 +70,7 @@ def main() -> int:
     }
     execplan = {
         "plan_id": "aes-v03-upgrade-plan", "plan_version": 3, "goal_id": "goal-aes-v02",
-        "status": "ACTIVE", "change_reason": "v0.4.0 upgrade: retire prior comparative-claim scope; retain descriptive CEE harness",
+        "status": "ACTIVE", "change_reason": "v0.5.0 AMBP upgrade: embed r2 thin-control-plane plan; runtime R2-P0..P8 remain PLANNED",
         "tasks": [
             {"id": "T13", "depends_on": [], "lane": "main", "write_scope": ["AMBP/README.md"], "expected": "AMBP r2 frozen"},
             {"id": "T14", "depends_on": ["T13"], "lane": "main", "write_scope": ["AMBP/blueprint", "AMBP/bundle"], "expected": "AMBP compiled"},
@@ -179,6 +180,7 @@ def main() -> int:
         summary["steps"]["ckrs_binding"]["activation_accepts_binding"] = True
     else:
         summary["steps"]["ckrs_binding"] = {"ok": False, "reason": "external CKRS run copy missing"}
+        summary_ok = False
 
     # 5) CEE synthetic demo (labelled synthetic; not a real study; seal -> record -> open -> evaluate)
     cee_dir = E2E / "cee-synthetic-study"
@@ -238,17 +240,19 @@ def main() -> int:
         summary["steps"]["ckrs_live_binding"] = live_doc["checks"]["ckrs_live_binding"]
         assert live_doc["ok"] is True and live_doc["checks"]["ckrs_live_binding"]["ok"] is True
     else:
+        summary_ok = False
         summary["steps"]["ckrs_live_binding"] = {"ok": None, "status": "NOT_PROVIDED_SIBLING_SNAPSHOT_MISSING"}
 
     summary["limitations"] = [
-        "Host probe uses caller-supplied tool list; not host attestation.",
+        "Host probe uses a fixed caller-supplied tool list fixture; not host attestation and it does not prove the host lacks native Plan.",
         "CKRS v0.5.0 binding is structural TEST_ENV_ONLY (host_authenticity_verified=false).",
         "CEE demo uses synthetic values only; claim_scope DESCRIPTIVE_ONLY; not evidence.",
-        "native Plan E2E, formal release and external HOLDs remain LIMITED/NOT_AUTHORIZED/PENDING.",
+        "AMBP r5 is approved-for-construction as a document baseline only; R2-P0..P8 runtime, native Plan E2E, formal release and external HOLDs remain PLANNED/LIMITED/NOT_AUTHORIZED/PENDING.",
     ]
+    summary["ok"] = bool(summary_ok)
     dump("e2e-summary.json", summary)
     print(json.dumps(summary, ensure_ascii=False, indent=2))
-    return 0
+    return 0 if summary_ok else 1
 
 
 if __name__ == "__main__":

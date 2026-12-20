@@ -1,57 +1,57 @@
-# AES v0.4.0 Goal（AMBP 2026.12.20-r4）
+# AES v0.5.0 Goal（AMBP 2026.12.20-r5）
 
 | 欄位 | 內容 |
 |---|---|
-| Mission | 完成 AES × PA-ASES × CKRS 全域整合升級，產出完整可用的 AES v0.4.0 候選 |
-| Product version | `0.4.0` |
-| AMBP revision | `2026.12.20-r4` |
-| 授權 | `AMBP/OWNER-AUTHORIZATION-2026-12-20-v04.md`；承接 2026-12-20 Owner 任務 |
-| 狀態 | `ACTIVE_CANDIDATE`；`TEST_ENV_ONLY` |
+| Mission | 依 r2 全域整合方案完成 AES AMBP 升級、自檢、修補，形成可直接施工的主用定案 |
+| Product version | `0.5.0` |
+| AMBP revision | `2026.12.20-r5` |
+| 授權 | `AMBP/OWNER-AUTHORIZATION-2026-12-20-v05.md`、`CR-AES-019` |
+| Governance / AMBP status | `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION` |
+| Runtime implementation status | `V040_RUNTIME_BASELINE_R2_TARGET_PLANNED` |
+| Qualification scope | `TEST_ENV_ONLY`；`host_authenticity_verified=false` |
+| Formal release | `NOT_AUTHORIZED` |
 
-## 1. 現行目標
+## 1. 目標
 
-1. 保留 AES 作為 PA-ASES 與 CKRS 的組合／路由契約：三個既有 plugin、單一薄 `aes-joint` profile、標準庫 Python CLI；不新增第四 plugin、runtime、scheduler 或第二 canonical writer。
-2. 保留 CKRS `v0.5.0` 唯一基線、`AES-PA-ASES`／`AES-CKRS` P-1 私有凍結快照、主權分離與 read-only 組合。
-3. 保留單一 Owner、Main 唯一 canonical writer、工程全棧 LOOP ≤5、runtime delivery rounds ≤3、early stop 與不重置。
-4. 保留 native-first：只做 probe、路由、限制、receipt 與薄編排，不重作原生 Goal／Plan／子代理能力。
-5. **依 Owner 2026-12-20 指示，撤回前版相對優勢比較需求與原意**：不再列為需求、設計目標、驗收、profile claim 或現行文件限制；CEE 只保留描述性比較。
-6. 讓 CEE 的 evaluate 結果固定 `claim_scope="DESCRIPTIVE_ONLY"`；profile 拒絕退役 claim key；legacy 觀測欄位不得被當作產品承諾。
-7. 以完整本地測試、E2E、fresh review、secret scan、manifest、GitHub readback 與 clean clone 驗證 v0.4.0 候選，並保留 v0.3.0 歷史證據。
+1. 依 `research/aes-global-integration-2026.12.20-r2/research-report.md` 的原始意圖、設計原意、需求、痛點與目標，將 r2 的 thin execution control plane 施工方案**完整內嵌**為 AES AMBP v0.5.0/r5，不以外部報告作唯一規範。
+2. 新增 REQ-AES-026..036，涵蓋：狀態分離與副本治理、vNext 契約與 SQLite migration、Native Goal/Plan adapter、append-only PlanRevision CAS、ExecutionGrant/LaneLease/PA execute gate、native subagent/worktree/DelegationReceipt、bounded L3/effect/recovery、CKRS v0.5 research handoff、PA assure/deliver/統一 manifest/fresh review、Promotion Gate/enforcement matrix、P8 與防降級。
+3. 升級 `AMBP/sources.json`、四份 Blueprint、OpenSpec、acceptance、Owner 授權、CR register 與現行文件，版本一致為 `0.5.0`／`2026.12.20-r5`；以 PA-ASES Blueprint Compiler 重編 bundle 並同步 lock digest。
+4. 保留 v0.4 可執行 runtime 與全部既有 regression：三輪 bounded loop、early stop、不重置、單一 active activation、`goal_key`、effect identity/UNKNOWN reconcile、CKRS v0.5 bridge、CEE 描述性 harness、manifest/bundle 硬化。
+5. 撤回／更正舊誤讀：固定 fixture 不證明宿主沒有 Native Plan；`AES-PA-ASES`／`AES-CKRS` 是可依候選 branch/version 升級的副本，不是永久不可升級；AES 目標不是 passive validator。
+6. 保留 v0.3/v0.4 歷史 commits/evidence；新增版本化 v0.5 pytest/E2E/LOOP/review/security/delivery 證據；fresh review 0 P0/P1；secret scan 0；manifest 0 mismatch；push readback／clean clone 一致。
 
-## 2. 原始意圖
+## 2. 原始意圖與設計原意
 
-Owner 只需描述自然語言目標、權限與約束；AES 將材料整理、AMBP 編制、施工、實跑／檢查／審查、RCA、修補、回歸與驗收串成有界自主流程，成功立即停止。無人值守僅限已授權範圍，不等於無限權限、花費或發佈。
+單一 Owner 以自然語言目標、權限與預算驅動有界自主工程；Main 為唯一 canonical writer；Native Codex 執行原生 Goal/Plan/Plan mode/subagent/worktree/工具迴圈；AES 只做貼合式 thin execution control plane（責任綁定、狀態協調、grant/lease、machine gates、receipts、交付拼合）。不新增第四 plugin、runtime、常駐 scheduler、第三套 agent loop、第二 Goal/Plan 或第二 canonical writer。
 
-PA-ASES 維持私人、單一 Owner 的自主工程堆疊與 Main 單一 canonical writer；CKRS 維持獨立知識研究 stack 與自有 gate，runtime 不依賴 PA-ASES；兩者不互相冒充認證或正式裁決。
+能力具備不等於每次全開：strict profile 下 AES 管理任務須有 GoalCard＋PlanRevision＋Activation；可分離寫入 lane ≥2 必須真並行；只有單 slice 才可 `SINGLE_LANE_JUSTIFIED`。PA-ASES 與 CKRS 保持主權分離，不互簽正式資格。
 
 ## 3. 非目標
 
-- 不新增第 4 個 plugin、常駐 scheduler、第二 Goal／Plan 或第二 canonical writer。
-- 不修改 `PA-ASES_Workspace`、`CKRS_Workspace` 或 `AES_Workspace/source`；只讀取既有證據。
-- 不重作 Codex 原生 Goal／Plan／多子代理研究能力。
-- 不改 PA-ASES 凍結分母、Oracle、trust-root、`PRODUCT_HOLD`、J5 或正式 release 權限。
-- 不把已撤回的相對優勢比較重新包裝成待證目標、限制、claim 或新需求。
-- 不捏造 telemetry、host authenticity、獨立評審或真實 CEE 效果。
-- 不以治理量、輪數、agent 數量或檔案長度替代交付品質。
+- 不新增第四 plugin、runtime、scheduler、daemon、第二 canonical writer 或第二可編輯 Goal/Plan。
+- 不修改原始 `PA-ASES_Workspace`、`CKRS_Workspace`、`AES_Workspace/source`；`AES-PA-ASES`／`AES-CKRS` 保留 baseline tag/commit/tree/inventory，只在未來 candidate branch 升級。
+- 不重作 Codex 原生 Goal/Plan/subagent/worktree 能力；不把 Python threads、順序腳本或 caller JSON 當真 native 並行／host attestation。
+- 不宣稱 R2-P0..R2-P8 runtime 已實作、Native Plan E2E 已通過、正式 qualification、release 或解除 HOLD/license。
+- 不恢復已撤回的相對優勢比較需求／claim；CEE 固定 `DESCRIPTIVE_ONLY`。
+- 不捏造 telemetry、raw event、agent ID、worktree、簽章或測試 PASS。
 
 ## 4. 成功條件
 
-1. **AMBP 完整**：`sources.json` r4（15 turns／25 REQ／27 DAG／36 AC）、四 PACK、OpenSpec、acceptance、CR register 與授權完整。
-2. **可驗 bundle**：PA-ASES Blueprint Compiler 成功編譯；bundle／content digest、成員 SHA 與必要成員驗證通過。
-3. **版本契約**：`aes version` 回 `0.4.0`／`2026.12.20-r4`；profile、lock、bridge 與文件版本一致。
-4. **需求撤回落地**：profile `claim_status` 只含 `native_plan_e2e`、`formal_release`；退役 key → `PROFILE_INVALID`；CEE 所有結果 `DESCRIPTIVE_ONLY`；現行 normative 文件不再包含該需求。
-5. **功能不倒退**：CKRS v0.5.0 baseline、P-1、goal_key、acceptance binding、activation gate、CEE integrity／provenance、manifest／bundle 硬化全部保留。
-6. **完整驗證**：pytest 全綠、真 CLI E2E、fresh review、secret scan 0、wheel/install/rollback drill、manifest 驗證與 clean clone 重跑。
-7. **交付可追溯**：commit／push 至 `shw097-team/AES` main，remote readback 與本地 commit/tree 一致；不洩漏憑證。
+1. **AMBP 完整且自足**：sources r5 為 16 turns／36 REQ／38 DAG／58 AC；四 PACK、OpenSpec、acceptance、CR、Owner v05 與現行文件一致；r2 契約／phase／enforcement／DoR 全部可由 clean clone 讀到。
+2. **狀態誠實**：AMBP=`AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`；runtime=`V040_RUNTIME_BASELINE_R2_TARGET_PLANNED`；R2-P0..P8／P7-PG=`PLANNED`；AC-37..47=`DOC_CONTRACT_TESTED`；AC-48..58=`PLANNED`；不得有未實作卻 PASS_TESTED 的新 runtime AC。
+3. **版本與 bundle**：`aes version` 回 `0.5.0`／`2026.12.20-r5`；profile／pyproject／lock／sources／bundle／OpenSpec 一致；PA-ASES Blueprint Compiler compile 成功，bundle/content digest 與 members 驗證通過。
+4. **舊功能不倒退**：既有 pytest 全綠（含 named skip）；E2E、doctor live、CKRS v0.5 binding、activation、round/effect、CEE provenance、manifest/bundle 負測全通過。
+5. **新測試**：驗證版本、狀態分離、36 REQ／38 DAG／58 AC 追溯、bundle 自足、退役 claim 不出現、fixture 不推論宿主無 Native Plan、PLANNED vs TESTED 紀律、原始上游／P-1 baseline 未改。
+6. **交付**：fresh review 0 P0/P1；secret scan 0；manifest verify 0 mismatch；push `shw097-team/AES` main、remote readback、clean clone 同 digest；`upgrade-2026.12.20-v05/REPORT.md` 完整。
 
 ## 5. 不變邊界
 
-- `host_authenticity_verified=false`；結構 receipt 一律 `LOCAL_TEST_ENV_ONLY_STRUCTURAL`／`TEST_ENV_ONLY`。
-- Native Plan E2E `LIMITED`（本機無 native plan，使用 portable ExecPlan fallback）。
+- `TEST_ENV_ONLY`；`host_authenticity_verified=false`；結構 receipt 固定 `LOCAL_TEST_ENV_ONLY_STRUCTURAL`／`TEST_ENV_ONLY_NOT_ATTESTATION`。
+- CKRS `v0.5.0` 唯一基線；`v0.6.1`／`v0.6.2` 僅失敗反例。
 - PA-ASES `PRODUCT_HOLD`／J5 pending；CKRS/AES license `PENDING`；formal release `NOT_AUTHORIZED`。
-- CKRS `v0.6.1`／`v0.6.2` 僅保留為失敗反例，不作 active baseline。
-- 工程全棧 LOOP 最多 5 iterations；AES runtime L3 delivery rounds 最多 3；兩者分層。
+- 工程全棧 LOOP ≤5；AES runtime L3 delivery rounds ≤3；兩者分層不混計。
+- Open Owner Decisions（runtime 啟動／branch／預算、native direct hook、Promotion Gate、P8、真 E2E 任務）保持 OPEN，本授權不代決。
 
 ## 6. 停止條件
 
-成功即停；達 terminal、HOLD、無新進展或工程 LOOP 達 5 iterations 即停並提交報告。未完成事項必須保留為 residual／HOLD，不得開第 6 次或宣稱完成。
+成功即停；達 terminal、HOLD、無新進展或工程 LOOP 達 5 iterations 即停並提交報告。未完成 R2 runtime 必須保留 `PLANNED`／residual，不得開第 6 次或宣稱完成。

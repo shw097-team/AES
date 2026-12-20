@@ -7,13 +7,14 @@ value (read in memory only; never printed). Writes a JSON receipt.
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "evidence" / "security" / "secret-scan.json"
+DEFAULT_OUT = ROOT / "evidence" / "security" / "secret-scan.json"
 TOKEN_PATH = Path(r"C:\Projects\Agent_Workspace\API KEY\GITHUB-REPO_SHW097-4.txt")
 EXCLUDE_DIRS = {".git", "__pycache__", ".pytest_cache", ".mypy_cache", ".venv", "node_modules"}
 PATTERNS = {
@@ -27,13 +28,26 @@ TEXT_SUFFIXES = {".md", ".txt", ".py", ".json", ".tsv", ".yml", ".yaml", ".toml"
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="AES repo secret scan")
+    parser.add_argument("--out", default=str(DEFAULT_OUT),
+                        help="output JSON path (relative to repo root by default)")
+    args = parser.parse_args()
+    out = Path(args.out)
+    if not out.is_absolute():
+        out = ROOT / out
+    out = out.resolve()
+    try:
+        out.relative_to(ROOT.resolve())
+    except ValueError:
+        raise SystemExit("OUT_MUST_BE_WITHIN_REPO")
     token = TOKEN_PATH.read_text(encoding="utf-8").strip() if TOKEN_PATH.is_file() else ""
+    exact_token_checked = bool(token and len(token) > 20)
     findings = []
     scanned = 0
     for p in sorted(ROOT.rglob("*")):
         if not p.is_file() or any(part in EXCLUDE_DIRS for part in p.parts):
             continue
-        if p.resolve() == OUT.resolve():
+        if p.resolve() == out:
             continue
         try:
             text = p.read_text(encoding="utf-8")
@@ -55,11 +69,12 @@ def main() -> int:
         "patterns": sorted(PATTERNS) + ["EXACT_LOCAL_TOKEN"],
         "findings": findings,
         "findings_count": len(findings),
-        "ok": len(findings) == 0,
-        "scope": "repo files only; token value compared in memory, never written",
+        "exact_token_check": "CHECKED" if exact_token_checked else "TOKEN_UNAVAILABLE",
+        "ok": len(findings) == 0 and exact_token_checked,
+        "scope": "repo files only; token value compared in memory, never written; missing token fails closed for push gate",
     }
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0 if result["ok"] else 3
 

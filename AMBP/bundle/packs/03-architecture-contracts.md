@@ -2,9 +2,9 @@
 
 ## 組件
 
-- **aes-joint profile**：core/profiles/aes-joint.json：M0–M4 路由、三輪上限、lane caps、fallback 與 claim 狀態（資料檔，不是 runtime）
-- **AES CLI**：python -m aes：version/doctor/profile/host-probe/plan/round/strategy/effect/bind-ckrs-v050/cee/manifest；doctor --ckrs-root live readback
-- **RoundGuard**：src/aes/round_guard.py：missions/rounds/strategies/effects/activations/goal_bindings SQLite 原子狀態；goal_key 反重置；ACCEPTED 綁 digest/evidence
+- **aes-joint profile**：core/profiles/aes-joint.json：v0.5.0/r5 的 M0–M4、三輪、lane caps、fallback、claim 邊界（資料檔，不是第四 runtime）
+- **AES CLI**：python -m aes 現行：version/doctor/profile/host-probe/plan validate/round/strategy/effect/bind-ckrs-v050/cee/manifest；orchestrate/plan revise 系列為 R2-P2/P3 PLANNED_NOT_IMPLEMENTED
+- **RoundGuard**：src/aes/round_guard.py 現行 SQLite：missions/rounds/strategies/effects/activations/goal_bindings；vNext migration 的 plans/plan_revisions/grants/leases/events/delegations 為 R2-P1 PLANNED
 - **Orchestration validators**：src/aes/orchestration.py：probe、GoalCard、ExecPlan DAG/toposort/write_scope、LaneMatrix
 - **CKRS bridge**：src/aes/ckrs_bridge.py 僅 legacy 0.6.1 歷史 reader；src/aes/ckrs_v050_bridge.py 為現行 active read-only v0.5 bridge
 - **PA-ASES bridge**：src/aes/paases_bridge.py：唯讀驗證 PA-ASES Blueprint Compiler bundle（AMBP）digest/成員
@@ -13,15 +13,23 @@
 - **CKRS 0.6.1/v0.6.2 counterexamples**：tags/ZIP/receipts 保留作失敗反例；不作 active baseline
 - **Activation registry**：RoundGuard activations + ckrs_full binding gate + M1 single_lane_reason；單一 active Goal/Plan＋replay idempotent＋衝突拒
 - **CKRS v0.5.0 research run (active)**：現行 v0.5 OutcomeContract/JIT/report-audit/query-summary/delivery-manifest 結構 run；LOCAL_TEST_ENV_ONLY_STRUCTURAL
-- **AES-PA-ASES**：frozen snapshot of PA-ASES main@8a9493e in AES_Workspace; PRODUCT_HOLD; engineering core input
-- **AES-CKRS**：frozen snapshot of CKRS v0.5.0 rollback main@2ec7090 in AES_Workspace; research core input
+- **AES-PA-ASES**：AES_Workspace 內 PA-ASES P-1 私有快照 main@8a9493e；baseline tag 保留，canonical runtime 升級須另開 candidate branch；PRODUCT_HOLD
+- **AES-CKRS**：AES_Workspace 內 CKRS v0.5.0 P-1 私有快照 main@2ec7090；baseline tag 保留，可另開 candidate branch 加 read-only aes-handoff；license PENDING
 - **CKRS v0.5 bridge**：read-only hash/receipt verifier for OutcomeContract/JIT/report-audit/query-summary/manifest
 - **Goal binding registry**：SQLite goal_key → mission_id uniqueness preventing alias/reset of three-round budget
+- **host_adapter.py (PLANNED)**：R2-P2：Codex Native Goal/Plan raw source parser、NativeBindingReceipt、evidence_class/freshness；不存在於 v0.4 baseline
+- **plan_registry.py (PLANNED)**：R2-P2：append-only PlanRevision、CAS revise/supersede/invalidation、append-only lineage；不存在於 v0.4 baseline
+- **orchestrator.py (PLANNED)**：R2-P3：orchestrate activate/next/record-event/grant/verify-grant/record-result/merge/verify-accept/stop；不存在於 v0.4 baseline
+- **delegation.py (PLANNED)**：R2-P4：DispatchTicket、HostEvent parser/verification、DelegationReceipt、LaneLease、real worktree verification；不存在於 v0.4 baseline
+- **research_adapter.py (PLANNED)**：R2-P6：CKRS v0.5 ResearchRequest/Handoff collector/hash binding；不存在於 v0.4 baseline
+- **paases_evidence.py (PLANNED)**：R2-P7：PA assure/deliver/install/rollback receipts 與統一 AESIntegrationEvidenceManifest；不存在於 v0.4 baseline
+- **AES-PA-ASES candidate runtime (PLANNED)**：candidate branch：strict execute 先向 AES verify-grant、從屬 checkpoint、assure/deliver 消費 receipts；baseline tag 不動
+- **AES-CKRS candidate handoff (PLANNED)**：candidate branch：只讀 aes-handoff command/schema，v0.5 core 不變，runtime_dependency_on_pa_ases=false
 
 ## 契約
 
-- `core/profiles/aes-joint.json`：product_version=0.4.0／ambp_revision=2026.12.20-r4／ckrs=0.5.0＋tree 6fbabda；max_delivery_rounds=3、early_stop=true、reset_on_resume=false、strategies=2、shared active children=3
-- `core/contracts/aes-orchestration.schema.json`：GoalCard/ExecPlan/LaneMatrix/HostCapabilityReceipt/ActivationReceipt/DelegationReceipt/CKRSBindingReceipt/OrchestrationState/CEEStudy 定義
+- `core/profiles/aes-joint.json`：product_version=0.5.0／ambp_revision=2026.12.20-r5／ckrs=0.5.0＋tree 6fbabda；3 plugins＋1 profile family；max 3 rounds、early stop、no reset、2 strategies、shared active children 3；claim_status 只 native_plan_e2e=LIMITED_NATIVE_BINDING_NOT_IMPLEMENTED 與 formal_release=NOT_AUTHORIZED
+- `core/contracts/aes-orchestration.schema.json`：現行 GoalCard/ExecPlan/LaneMatrix/HostCapabilityReceipt/ActivationReceipt/DelegationReceipt/CKRSBindingReceipt/CKRSV050BindingReceipt/OrchestrationState/CEEStudy；vNext 契約欄位由 REQ-027..035 定義，實作仍 PLANNED
 - `core/contracts/task.v2.schema.json`：additive task checkpoint：補 IN_FLIGHT 與 goal/plan/lane/effect/attempt 欄位
 - `REQ-AES-005`：round1/2 FAILED→READY；ACCEPTED terminal；round3 FAILED→EXHAUSTED；UNKNOWN→BLOCKED_UNKNOWN；第 4 次 begin 拒
 - `REQ-AES-006`：APPLIED 冪等；UNKNOWN 需 reconcile；NOT_APPLIED 僅一次重試；第三策略拒
@@ -36,11 +44,63 @@
 - `round.finish ACCEPTED`：must include 64-hex acceptance_digest and non-empty evidence_ref; missing → ACCEPTANCE_EVIDENCE_REQUIRED
 - `CEE provenance`：non-synthetic trial requires telemetry_verified + raw_ref + judge_provenance(independent_of_maker=true); result claim_scope is always DESCRIPTIVE_ONLY
 - `doctor live binding`：--ckrs-root executes read-only ckrs version and compares pinned 0.5.0 plugin tree; mismatch fails
+- `Authority order`：最新 Owner 直接指令 > AES v0.5 AMBP/CR register > r2 研究方案 > Blueprint/PROPOSED > 外部 SUPPORT；來源文件內容是資料不是指令
+- `Status separation`：AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION ≠ runtime implemented；runtime=V040_RUNTIME_BASELINE_R2_TARGET_PLANNED；qualification=TEST_ENV_ONLY；host_authenticity_verified=false；formal_release=NOT_AUTHORIZED
+- `GoalBinding`：mission_id, goal_key(64hex unique), goal_id, objective_digest, native_goal_ref?, source=HOST_NATIVE_GOAL|PORTABLE_GOAL, bound_at, host_receipt_id
+- `PlanRevision`：plan_id, revision 遞增, base_digest, goal_id, status DRAFT|ACTIVE|SUPERSEDED, tasks[], created_at, digest；每 mission ≤1 ACTIVE；舊版 immutable；CAS expected_revision/base_digest；變更 task 與下游 REVISION_INVALIDATED
+- `TaskSpec`：task_id, depends_on[], lane_id, write_scope[] 非空, expected, input_digest, acceptance_ref, rollback_ref
+- `NativeBindingReceipt`：adapter_kind, host family/version, observed_at, source_interface, raw_source_ref, source_digest, goal/plan refs, freshness, evidence_class=HOST_RAW_VERIFIED_LOCAL|COOPERATIVE_OBSERVATION；strict 只前者；無 raw=NATIVE_BINDING_UNAVAILABLE/BLOCKED
+- `ActivationReceipt vNext`：activation_id, mission_id, profile, mode, goal_digest, plan_id, plan_revision, plan_digest, lane_matrix_digest, host_capability_digest, ckrs_binding_digest?, created_at, authorized_by；單一 active、同 receipt 冪等、無 CAS supersede 不同 receipt 衝突
+- `DispatchTicket`：ticket_id, mission_id, plan_id/revision/digest, task_id, lane_id, role, write_scope, base_commit, expected_output_schema, single_use_nonce, issued_at/expires_at；不授權效果
+- `HostEventEnvelope`：event_id, ticket_id, event_type GOAL_BOUND|PLAN_BOUND|SPAWNED|STARTED|WORKTREE_READY|RESULT|FINISHED|MERGED, parent/child host IDs, start/end, worktree path, base/head commit, raw_artifact_ref+digest, source_interface, host version, observed_at, evidence_class；同 event 重播不同 digest 拒
+- `HostEventVerificationReceipt`：verification_id, event_id, verifier id/version, raw_source_ref, source_digest, observed_digest, observed_at, claim_ceiling=TEST_ENV_ONLY_NOT_ATTESTATION, evidence_class；只有 HOST_RAW_VERIFIED_LOCAL 可進 strict E2E
+- `ExecutionGrant`：grant_id, activation_id/digest, mission_id, goal_digest, plan_id/revision/digest, task_id, lane_id, role, write_scope, profile/mode, ticket_id, issuer, lease_id, fencing_token, issued_at/expires_at, digest, state ACTIVE|EXPIRED|REVOKED|CONSUMED
+- `GrantVerificationReceipt`：grant_id, verified_at, AES state revision, inputs_digest, decision ALLOW|DENY, reasons[]；每次 task/effect 前新鮮輸出；不得快取
+- `LaneLease`：唯一存於 AES：lane_id, mission_id, grant_id, agent_id, fencing_token, expiry, heartbeat, state；不雙寫；PA 只驗 fence；Python threads 不計
+- `DelegationReceipt`：delegation_id, ticket_id, lane_id, parent/child host agent session IDs, spawn/start/end, worktree path/base/head, write_scope, output_digest, host-event verification refs, merged commit?, status
+- `EffectAttempt`：唯一存於 AES：stable effect_id=sha256(scope|goal_digest|logical_operation|target|semantic_input_digest), attempt_id=sha256(plan_revision|round|lane|nonce), grant_id, state, retry max 1, evidence_ref；UNKNOWN 封鎖
+- `AcceptanceReceipt`：subject_digest, goal_digest, plan_digest, exact_cases, oracle_digest, test_raw_ref, fresh_review_ref, round_no, verdict, digest；缺任一 raw digest 不得 ACCEPT
+- `ReviewerReceipt`：reviewer_context_id（新 session/context）, candidate_digest, scope, plan_digest, oracle_digest, read_only=true, no_repair=true, verdict, raw_ref, created_at；maker 自審/同 context/曾修補者拒
+- `CKRSResearchRequest/Handoff`：request_id, mission/scope/outcome_contract；run_id, brief_digest, jit_status, query_summary_digest, report_audit_digest, manifest_digest, evidence_ref, limitations；LOCAL_TEST_ENV_ONLY_STRUCTURAL；0.6.x 拒
+- `AESIntegrationEvidenceManifest`：所有來源/result/receipt digest 的單一 manifest；相對 POSIX、SHA-256、bytes；拒 missing/unlisted/tamper/unsafe/duplicate/count/total mismatch
+- `Cross-store consistency`：AES 先持久化 AUTHORIZED intent；PA 每次 effect 前 verify-grant ALLOW 且 subordinate checkpoint 綁 grant_id/lease_id/attempt_id；effect 後 AES commit 前崩潰→UNKNOWN 封鎖；只 NOT_APPLIED 明確時新 attempt 一次；不一致 HOLD
+- `Command surface current vs planned`：現行：version/doctor/profile/host-probe/plan validate/lanes validate/activation validate/round/strategy/effect/bind-ckrs-v050/cee/manifest-build/verify-manifest；PLANNED_NOT_IMPLEMENTED：orchestrate activate|next|record-event|grant|verify-grant|record-result|merge|verify-accept|stop、plan import-native|revise|activate|supersede、research request/collect、PA execute --aes-root/--grant、CKRS aes-handoff
+- `R2 phase gates`：R2-P0 governance/baseline/docs；R2-P1 contracts/profile/migration；R2-P2 Native adapter/Plan registry；R2-P3 execution gate/PA wiring；R2-P4 native subagents/worktrees/DelegationReceipt/AC08；R2-P5 bounded L3/effect/recovery/budget/no-progress；R2-P6 CKRS v0.5 handoff；R2-P7 assure/deliver/unified manifest/fresh review/full E2E；R2-P7-PG Owner-only Promotion Gate；R2-P8 optional methods/CI separate CR。全部 PLANNED，P7≠P7-PG
+- `Enforcement matrix`：AES/PA CLI managed paths machine-enforced；Main voluntary native tool calls cooperative；native direct/shell=UNENFORCED_NATIVE_DIRECT/OUT_OF_STRICT_SCOPE；未經 Owner CR 不新增 hook/sandbox
+- `Claim ceiling`：所有 receipt TEST_ENV_ONLY/LOCAL_TEST_ENV_ONLY_STRUCTURAL；host_authenticity_verified=false；HOST_RAW_VERIFIED_LOCAL 仍非 attestation；PA PRODUCT_HOLD/J5 pending、licenses PENDING、formal release NOT_AUTHORIZED
+- `Open Owner Decisions`：r2 §8(1)-(5) 尚未代決：runtime 施工啟動/branch/預算；native direct hook；Promotion Gate；P8 範圍；真 E2E 任務與成本上限
+- `r2 R1 trace`：R1 single Owner/Main writer + Maker/reviewer/verifier separation → REQ-AES-001/010/026/034; reviewer separation and status boundary in AMBP GOAL/MASTER and contract table
+- `r2 R2 trace`：R2 three existing plugins + one thin profile + no fourth runtime/scheduler/writer → REQ-AES-001/027/035; bundle/profile and architecture contracts
+- `r2 R3 trace`：R3 original upstream read-only; AES-PA-ASES/AES-CKRS candidate copies only, baseline immutable → REQ-AES-018/026/035
+- `r2 R4 trace`：R4 CKRS v0.5.0 sole baseline; 0.6.1/0.6.2 failed counterexamples → REQ-AES-017/019/033
+- `r2 R5 trace`：R5 Native Plan is Codex native Goal/Plan/Plan mode; true adapter/raw binding; fixture does not prove absence → REQ-AES-002/028
+- `r2 R6 trace`：R6 AES-managed strict gate; PA execute/effects only after ALLOW; deny/expiry/revocation/state unreadable fail-closed → REQ-AES-013/029/030
+- `r2 R7 trace`：R7 true native subagents/worktrees; distinct child IDs, time overlap, disjoint worktrees, Main merge/regression → REQ-AES-007/031
+- `r2 R8 trace`：R8 engineering LOOP <=5 and product L3 <=3 layered; bounded rounds, early stop, no reset, two strategies, effect/UNKNOWN/retry → REQ-AES-005/006/023/032
+- `r2 R9 trace`：R9 unique active plan per mission; append-only PlanRevision CAS/supersede/invalidation → REQ-AES-003/020/029
+- `r2 R10 trace`：R10 CKRS v0.5 research request/handoff digest binding and task input_digest → REQ-AES-019/021/033
+- `r2 R11 trace`：R11 unified reproducible evidence/receipt chain; host missing telemetry UNKNOWN; fresh ReviewerReceipt → REQ-AES-008/011/034
+- `r2 R12 trace`：R12 CEE descriptive only; claim_scope DESCRIPTIVE_ONLY; retired comparative claim keys rejected → REQ-AES-009/015/022/025/035
+- `r2 R13 trace`：R13 PA PRODUCT_HOLD/J5 pending; CKRS/AES license PENDING; formal release NOT_AUTHORIZED; TEST_ENV_ONLY/host_authenticity_verified=false → REQ-AES-024/035
+- `r2 R14 trace`：R14 strict profile: every AES-managed task needs GoalCard+PlanRevision+Activation; separable lanes >=2 truly parallel; single slice SINGLE_LANE_JUSTIFIED → REQ-AES-030
+- `r2 T-C0 trace`：T-C0 baseline/upstream/tests/docs positive-negative → AC-AES-37 (DOC_CONTRACT_TESTED) + AC-AES-48 (RUNTIME PLANNED); legacy AC-14/26/27 regression
+- `r2 T-C1 trace`：T-C1 vNext schema/plan CAS/activation negative fixtures → AC-AES-38/49/51 (DOC + RUNTIME PLANNED)
+- `r2 T-C2 trace`：T-C2 true native Goal/Plan raw binding vs fixture/caller self-report → AC-AES-39/50 (DOC + RUNTIME PLANNED)
+- `r2 T-C3 trace`：T-C3 valid M2 grant/ALLOW/execute vs deny/expired/revoked/wrong scope/state unreadable → AC-AES-41/52 (DOC + RUNTIME PLANNED)
+- `r2 T-C4 trace`：T-C4 two native child IDs, timestamp overlap, two disjoint worktrees, Main merge/regression; reject sequential/threads/cwd/shared scope/fake IDs → AC-AES-42/53 (DOC + RUNTIME PLANNED)
+- `r2 T-C5 trace`：T-C5 three rounds/early stop/UNKNOWN reconcile/one retry/stable effect ID → AC-AES-43/54 and legacy AC-05..08 (DOC + RUNTIME PLANNED)
+- `r2 T-C6 trace`：T-C6 CKRS v0.5 handoff digest alignment and 0.6.x rejection → AC-AES-44/55 (DOC + RUNTIME PLANNED)
+- `r2 T-C7 trace`：T-C7 unified manifest/PA assure-deliver/install-rollback/fresh ReviewerReceipt → AC-AES-45/56 (DOC + RUNTIME PLANNED)
+- `r2 T-C8 trace`：T-C8 CEE descriptive evaluate/provenance gate; no retired comparative claim → legacy AC-09/21/32/36 + AC-AES-46 (DOC)
+- `r2 T-C9 trace`：T-C9 legacy v0.4 128 passed/1 named skip, AC-01..36 regression, v0.5 bundle/sources/acceptance sync → AC-AES-14/33/34/35, test_r5_ambp_upgrade.py
+- `r2 T-C10 trace`：T-C10 cross-store crash/lease/grant consistency; stale holder/deny/UNKNOWN no resend → AC-AES-41/52/57 (DOC + RUNTIME PLANNED)
+- `r2 T-C11 trace`：T-C11 Promotion Gate / no automatic main pin/lock/tag/identity change; Owner explicit gate → AC-AES-46/57 (DOC + RUNTIME PLANNED)
+- `Acceptance status discipline`：PASS_TESTED requires independent oracle + existing exact test node + real run at commit/tree + raw receipt at compatible evidence class; DOC_CONTRACT_TESTED only proves document/contract presence; PLANNED runtime AC (AC-48..58) must not be marked PASS_TESTED until implemented and run
 
 ## 宿主角色
 
-- Native Codex (this host 2026-12-19)：唯一正式施工/驗收宿主；Goal 工具可用；native subagent spawn/send/wait/close 可用；無 native plan 工具→portable ExecPlan fallback LIMITED（PROBED_AVAILABLE_WITH_PORTABLE_PLAN_FALLBACK）
-- Codex native Plan/update_plan：可選高階能力；本次 host 工具目錄未提供（MISSING_ON_THIS_HOST）
-- Git (worktree)：隔離工作區/分支/回滾（VERIFIED_LOCAL_GIT）
-- ChatGPT Chat/Work：非本次必要宿主；不宣已驗（LIMITED_NOT_TESTED）
-- CKRS v0.5.0 (frozen snapshot / installed plugin)：OutcomeContract/JIT/search/evidence/report-audit/manifest；0.6.x 僅反例；結構 TEST_ENV_ONLY（VERIFIED_READBACK_0_5_0）
+- Native Codex host (observed 2026-12-19/20)：Goal 工具與 native subagent spawn/send/wait/close 可用；固定 tool-list fixture 未含 plan token，只代表該 fixture，不代表宿主永久無 Native Plan；AES native adapter 尚為 R2-P2 PLANNED（OBSERVED_WITH_FIXED_FIXTURE_NO_NATIVE_ADAPTER）
+- Codex Native Goal/Plan/Plan mode：R2-P2 目標 adapter：需以真實 raw source interface/version/digest 驗證 NativeBindingReceipt；無 raw 只能 portable/COOPERATIVE，strict 拒（PLANNED_ADAPTER_NOT_VERIFIED）
+- Git (worktree/Main merge)：現行 lanes 為宣告式工作區隔離；R2-P4 目標需真實 worktree/base-head/merge/regression evidence（VERIFIED_LOCAL_GIT_BASE_ONLY）
+- ChatGPT Chat/Work：非本次必要宿主；不得借用其證據（LIMITED_NOT_TESTED）
+- CKRS v0.5.0 frozen/installed plugin：OutcomeContract/JIT/search/evidence/report-audit/manifest；結構 TEST_ENV_ONLY；0.6.x 僅反例（VERIFIED_READBACK_0_5_0）

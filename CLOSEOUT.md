@@ -1,42 +1,39 @@
-# AES v0.4.0 — CLOSEOUT
+# AES v0.5.0 — AMBP CLOSEOUT
 
 ## 1. 身分
 
-- Product：AES `0.4.0` — 全域整合升級候選（`TEST_ENV_ONLY`）。
-- AMBP：`2026.12.20-r4`；bundle digest 見 `AMBP/bundle/bundle.json` 與 `core/AES.lock.json`。
-- Frontend/UI：無；AES 是 stdlib Python CLI＋契約＋AMBP。
-- 前版：v0.3.0 及更早保留於 git 歷史與原 evidence；不作現行 source-of-truth。
+- Product／套件識別：AES `0.5.0`（AMBP `2026.12.20-r5`）。
+- Governance：`AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`（AMBP 規範／施工計畫主用）。
+- Runtime：`V040_RUNTIME_BASELINE_R2_TARGET_PLANNED`（R2-P0..P8／P7-PG ALL PLANNED）。
+- Qualification：`TEST_ENV_ONLY`；`host_authenticity_verified=false`；formal release `NOT_AUTHORIZED`。
+- 前版 v0.4.0 及更早保留於 git 歷史與原 evidence，不改寫。
 
 ## 2. 完成內容
 
-- Owner 2026-12-20 撤回前版相對優勢比較需求與原意；版本升至 `0.4.0`／`2026.12.20-r4`。
-- Profile `claim_status` 只允許 `native_plan_e2e`、`formal_release`；退役 key → `PROFILE_INVALID`。
-- CEE evaluate 固定 `claim_scope="DESCRIPTIVE_ONLY"`；移除退役結果欄位；保留 preregistration／holdout／provenance 完整性。
-- AMBP r4：15 turns、25 REQ、27 DAG、36 AC；OpenSpec 25 scenarios；四 PACK、acceptance、CR-AES-018、Owner 授權同步。
-- 保留 CKRS v0.5.0 唯一基線、P-1 快照、v0.5 bridge、live doctor、goal_key、acceptance binding、activation gate、manifest／bundle 硬化。
+- 依 r2 方案升級 `AMBP/sources.json`、四份 Blueprint、OpenSpec、acceptance、Owner v05、CR-AES-019 與現行文件。
+- 新增 REQ-AES-026..036（36 REQ）、DAG T28..T38（38 DAG）、AC-AES-37..47 文件契約 `DOC_CONTRACT_TESTED`、AC-AES-48..58 runtime `PLANNED`（58 AC）。
+- 自足內嵌 vNext 契約、狀態權威、命令介面、enforcement matrix、R2-P0..P8／P7-PG、Open Owner Decisions、DoR 與防降級。
+- 版本／profile／lock 升至 `0.5.0`／r5；`native_plan_e2e=LIMITED_NATIVE_BINDING_NOT_IMPLEMENTED`；保留退役 claim key 拒絕、CEE `DESCRIPTIVE_ONLY`。
+- PA-ASES Blueprint Compiler 重編 bundle；lock digest 同步；保留 v0.4 可執行契約與歷史證據。
 
 ## 3. 驗證證據
 
-- Unit／integration：`evidence/tests/pytest-v04.txt`、`evidence/tests/pytest-v04-receipt.json`
-- E2E：`evidence/e2e/e2e-summary.json`、`evidence/e2e/ckrs-v050-binding-receipt.json`、`evidence/e2e/cee-synthetic-demo.json`
-- Fresh review：`evidence/review/`
-- Secret scan：`evidence/security/secret-scan-v04.json`
-- Delivery drill：`evidence/delivery/build-install-rollback.json`
+- Unit／integration：`evidence/tests/pytest-v05.txt`、`evidence/tests/pytest-v05-receipt.json`
+- E2E：`evidence/v05/e2e/e2e-summary.json` 及 receipts
+- Fresh review：`evidence/review/fresh-review-v05-*.md`
+- Secret scan：`evidence/security/secret-scan-v05.json`
+- Delivery drill：`evidence/v05/delivery/build-install-rollback.json`；post-push readback／clean clone：`upgrade-2026.12.20-v05/delivery/remote-readback.json`、`clean-clone.json`、`REPORT.md`
 - Manifest：`DELIVERY-MANIFEST.json`
-- Readback／clean clone：`evidence/delivery/remote-readback.json`、`evidence/delivery/clean-clone.json`、`AES_Workspace/FINAL-REMOTE-READBACK.json`
-- Engineering LOOP：`evidence/loop/LOOP-LOG-v0.4.0.md`、`docs/LOOP-REPORT.md`
+- Engineering LOOP：`evidence/loop/LOOP-LOG-v0.5.0.md`、`docs/LOOP-REPORT.md`
 
-## 4. 保留邊界
+## 4. 保留邊界與限制
 
-- Native Plan E2E `LIMITED`（本機 `plan_available=false`，portable ExecPlan fallback）。
-- `host_authenticity_verified=false`；結構 receipt `TEST_ENV_ONLY`／`LOCAL_TEST_ENV_ONLY_STRUCTURAL`。
-- PA-ASES `PRODUCT_HOLD`／J5 pending；CKRS/AES license `PENDING`；formal release `NOT_AUTHORIZED`。
-- CKRS `v0.6.1`／`v0.6.2` 僅失敗反例；不改 upstream workspace、tags、ZIP、receipts。
-- CEE 僅描述性比較，無真實效果研究。
+- 原始 `PA-ASES_Workspace`／`CKRS_Workspace`／`source` 未改；`AES-PA-ASES`／`AES-CKRS` baseline commit/tree/tag 不動；本輪未開 runtime candidate branch。
+- R2 runtime（adapter、plan registry、orchestrator、grant/lease、delegation/worktree、CKRS handoff、PA assure/deliver、P7-PG、P8）全部 PLANNED，未宣稱已實作或 Native E2E 通過。
+- CKRS `v0.6.1`／`v0.6.2` 僅失敗反例；CEE 僅描述性；PA `PRODUCT_HOLD`／J5 pending；CKRS/AES license `PENDING`；formal release `NOT_AUTHORIZED`。
+- `host_authenticity_verified=false`；結構 receipt 全是 `TEST_ENV_ONLY`／`LOCAL_TEST_ENV_ONLY_STRUCTURAL`。
 
 ## 5. Rollback
 
-- 程式／文件：`git revert` v0.4.0 commits，或回 v0.3.0 `fcf73f6cc510acc05e3bec4a52c5c6f202471603`。
-- 安裝：以 delivery drill 的 LKG restore 路徑替換；保留原始候選 evidence。
-- 狀態：保留 SQLite／CEE raw；不手改 DB；`UNKNOWN` 依 reconcile policy。
-- 不可回升 CKRS 0.6.x。
+- 回 v0.4 baseline commit `009bf89be447af50240e22fbbbff6a9341a5a9f1`；歷史 evidence 保留。
+- 安裝回 LKG（delivery drill 記錄）；不手改 SQLite／CEE raw；不回退 CKRS 0.6.x。

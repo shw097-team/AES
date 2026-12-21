@@ -143,9 +143,9 @@ def cmd_aes_handoff(argv, context):
     plugin_root = Path(context["plugin_root"])
     meta = _plugin_meta(plugin_root)
     deps, _ = _dependency_metadata(plugin_root)
-    if (meta.get("name") != "ckrs" or meta.get("version") != "0.5.1"
+    if (meta.get("name") != "ckrs" or meta.get("version") != "0.5.2"
             or deps.get("runtime_dependency_on_pa_ases") is not False):
-        raise CliError("CKRS_VERSION_UNSUPPORTED", "只支援獨立 ckrs@0.5.1", 2)
+        raise CliError("CKRS_VERSION_UNSUPPORTED", "只支援獨立 ckrs@0.5.2", 2)
     tree = _plugin_tree_sha256(plugin_root)
     manifest, declared = _verify_manifest(root)
     brief_path = _safe_child(root, "brief.json")
@@ -225,7 +225,7 @@ def cmd_aes_handoff(argv, context):
         "ok": True,
         "run_id": root.name,
         "plugin_binding": {
-            "id": "ckrs", "version": "0.5.1", "plugin_tree_sha256": tree,
+            "id": "ckrs", "version": "0.5.2", "plugin_tree_sha256": tree,
             "runtime_dependency_on_pa_ases": False,
             "identity_basis": "VERSION_AND_CONTENT_TREE_NOT_CACHE_PATH",
         },

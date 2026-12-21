@@ -1,6 +1,8 @@
+> **v0.5.2（2026-12-21，Owner-authorized versioned promotion）：** 現行 primary 為 **v0.5.2**（v0.5.1 的 metadata/packaging additive patch：修正 `VERSION.json` `blueprint_compiler` drift、重建一致封裝）；research runtime 語意與 contract family `ckrs-v0.5.0` 不變。v0.5.1 為 rollback LKG（tag／bytes 保留，ZIP SHA-256 `14762b2a…`）；v0.5.2 tree `1ba016ff9d32002b1c898bc53298ba5c5cf1c13cc970fa59670689e3b80faccc`、ZIP SHA-256 `97cd70ca434caba1dfa214436f186f9b0a0fafa9d2a9d4f1e08231daf5a68cec`、224,596 bytes／52 files；回歸 **106 passed**、official isolated install probe、LKG v0.5.1 rollback 通過；v0.6.1／v0.6.2 仍 `DEPRECATED_COUNTEREXAMPLE`；不宣稱品質／成本優勝。
+
 > **v0.5.1（2026-12-21）：** 現行 primary 為 v0.5.1（additive patch；Owner-authorized versioned promotion）；v0.5.0 為 rollback LKG（tag／bytes 保留）；v0.6.1／v0.6.2 仍為 `DEPRECATED_COUNTEREXAMPLE`。`plugin-dist/ckrs/plugin.json` 版本 `0.5.1`、tree `dd09fa97…`、106 passed、official isolated install probe、LKG v0.5.0 rollback 通過；無新品質／成本優勝宣稱。
 
-# CKRS Repository — Agent & Engineer Guide (v0.5.1)
+# CKRS Repository — Agent & Engineer Guide (v0.5.2)
 
 > **版本回推（2026-12-19）：** v0.5.0 為現行 primary；
 > v0.6.1、v0.6.2 為 **`DEPRECATED_COUNTEREXAMPLE`**（棄用／反例），
@@ -9,24 +11,23 @@
 
 ## Current truth (read first)
 
-- **Current release:** CKRS Codex plugin **v0.5.1**, formally released and
+- **Current release:** CKRS Codex plugin **v0.5.2**, formally released and
   promoted to primary on `main` under explicit Owner authorization on
-  **2026-12-21** (versioned promotion CR). Canonical branch: `main`; release tag:
-  `v0.5.1`; rollback LKG: **`v0.5.0`** (tag/bytes preserved).
-- **Release artifact:** `releases/ckrs-0.5.1-skills-plugin.zip` (52 files,
-  223,492 bytes, SHA-256
-  `14762b2a40f74a0ffcf48b1ce737670c6bfa6497ac980464dca57626f6486914`);
-  receipt `releases/ckrs-0.5.1-release-receipt.json`; prereg protocol
-  `research/v0.5.1-promotion-2026-12-21/PREREG-PROTOCOL.md`; CR
-  `research/v0.5.1-promotion-2026-12-21/CR-CKRS-2026-12-21-V0.5.1.md`.
+  **2026-12-21** (metadata/packaging versioned promotion CR). Canonical branch:
+  `main`; release tag: `v0.5.2`; rollback LKG: **`v0.5.1`** (tag/bytes preserved).
+- **Release artifact:** `releases/ckrs-0.5.2-skills-plugin.zip` (52 files,
+  224,596 bytes, SHA-256
+  `97cd70ca434caba1dfa214436f186f9b0a0fafa9d2a9d4f1e08231daf5a68cec`);
+  receipt `releases/ckrs-0.5.2-release-receipt.json`; prereg protocol
+  `research/v0.5.2-promotion-2026-12-21/PREREG-PROTOCOL.md`; CR
+  `research/v0.5.2-promotion-2026-12-21/CR-CKRS-2026-12-21-V0.5.2.md`.
 - **Final plugin tree digest:**
-  `dd09fa9781ac95799029e62146067bb0e8102e2dee8d8f1c565732ac5446c204`
+  `1ba016ff9d32002b1c898bc53298ba5c5cf1c13cc970fa59670689e3b80faccc`
   (source tree == extracted zip tree; official isolated Codex CLI install
-  probe matched). Plugin manifest SHA-256:
-  `64d6f98f6b220d6feb06f5b5ae6e06321b474191cf5efb692463c34f6c943469`.
+  probe matched).
 - **Final regression:** **106 passed** on the release tree
-  (`releases/ckrs-0.5.1-pytest.txt` /
-  `releases/ckrs-0.5.1-pytest-receipt.json`); LKG `v0.5.0` rollback check
+  (`releases/ckrs-0.5.2-pytest.txt` /
+  `releases/ckrs-0.5.2-pytest-receipt.json`); LKG `v0.5.1` rollback check
   passed.
 
 ### Evidence status — keep this honest

@@ -9,7 +9,7 @@
 1. `CLOSEOUT.md`
 2. `README.md` → `AGENTS.md` → `AMBP/README.md` → `AMBP/GOAL.md` → `AMBP/MASTER-BLUEPRINT.md`
 3. `AMBP/r9/SELF-CHECK-REPORT.md`、`AMBP/r9/TOOLCHAIN-COVERAGE.tsv`、`AMBP/r9/DESTRUCTIVE-GAP-TESTS.json`
-4. `evidence/r9/RELEASE-RECEIPT.json`、`evidence/r9/SELF-CHECK.json`、`evidence/r9/install-probe.json`、`evidence/r9/remote-readback.json`
+4. `evidence/r9/RELEASE-RECEIPT.json`、`evidence/r9/SELF-CHECK.json`、`evidence/r9/install-probe.json`、`research/aes-fullstack-fsc-r9-2026-12-21/delivery-evidence/remote-readback.json`
 5. `AMBP/governance/CR-REGISTER.md`（CR-AES-026）、`AMBP/OWNER-AUTHORIZATION-2026-12-21-r11.md`
 
 ## 2. 現行版本與位置

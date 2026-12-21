@@ -566,8 +566,239 @@ def _claim_digest(claim: dict) -> str:
     })
 
 
+_SENTINEL_CHALLENGE_RE = re.compile(
+    r"(NO[\s_-]*SUCH|NONEXISTENT|NO[\s_-]*COUNTEREXAMPLE|SENTINEL|"
+    r"THIS[\s_-]*DOES[\s_-]*NOT[\s_-]*EXIST|ZZ[\s_-]*NO[\s_-]*MATCH|"
+    r"IMPOSSIBLE[\s_-]*QUERY)",
+    re.IGNORECASE,
+)
+
+
+def _semantic_axis_r5(claim: dict, eligible: list[dict]):
+    """Structural semantic-alignment gate; never a claim of semantic truth."""
+    supplied = claim.get("semantic_alignment")
+    base = {
+        "independent_check": False,
+        "not_deterministic_entailment": True,
+        "basis": None,
+        "source_id": None,
+        "quote_sha256": None,
+    }
+    if not isinstance(supplied, dict):
+        return ({
+            **base, "status": "NOT_PERFORMED",
+            "basis": "NO_SEMANTIC_CHECK_SUPPLIED",
+        }, "NOT_PERFORMED", False)
+    raw_status = str(supplied.get("status") or "").strip().upper()
+    if raw_status in ("", "ABSENT", "NOT_PERFORMED", "NONE", "MISSING"):
+        return ({
+            **base, "status": "NOT_PERFORMED",
+            "basis": "SEMANTIC_ALIGNMENT_ABSENT_OR_NOT_PERFORMED",
+        }, "NOT_PERFORMED", False)
+    status_aligned = raw_status in {"PASS", "ALIGNED", "VERIFIED"}
+    if "aligned" in supplied:
+        aligned = supplied.get("aligned") is True and status_aligned
+    else:
+        aligned = status_aligned
+    source_id = str(supplied.get("source_id") or "")
+    quote = " ".join(str(supplied.get("quote") or "").split())
+    source = next(
+        (s for s in eligible if str(s.get("source_id")) == source_id), None)
+    base.update({
+        "source_id": source_id or None,
+        "quote_sha256": (sha256_bytes(quote.encode("utf-8"))
+                         if quote else None),
+        "declared_status": raw_status,
+    })
+    if not aligned or source is None or not quote:
+        return ({
+            **base, "status": "INVALID_OR_UNBOUND",
+            "basis": "MISSING_ALIGNED_STATUS_SOURCE_OR_QUOTE",
+        }, "INVALID", False)
+    excerpt = " ".join(
+        str(source.get("excerpt") or source.get("text") or "").split())
+    if excerpt and quote.casefold() not in excerpt.casefold():
+        return ({
+            **base, "status": "INVALID_OR_UNBOUND",
+            "basis": "QUOTE_NOT_FOUND_IN_BOUND_SOURCE_EXCERPT",
+        }, "INVALID", False)
+    if not excerpt:
+        return ({
+            **base, "status": "DECLARED_QUOTE_BOUND",
+            "basis": ("CALLER_DECLARED_ALIGNMENT_BOUND_TO_SOURCE_ID_QUOTE"
+                      "_NO_EXCERPT"),
+        }, "OK", True)
+    return ({
+        **base, "status": "DECLARED_QUOTE_BOUND",
+        "basis": "CALLER_DECLARED_ALIGNMENT_BOUND_TO_VERBATIM_QUOTE",
+    }, "OK", True)
+
+
+def _challenge_axis_r5(claim: dict, ledger: dict,
+                       raw_root: Path | None = None,
+                       shared_queries: set[str] | None = None):
+    """Require an actually-ran, non-vacuous challenge when required."""
+    by_id = ledger["by_id"]
+    challenge = claim.get("challenge")
+    if not isinstance(challenge, dict):
+        challenge = {}
+    query = str(challenge.get("query") or "").strip()
+    trigger_label = str(
+        challenge.get("trigger") or claim.get("challenge_trigger")
+        or "").upper()
+    contrary_ids = list(claim.get("contrary_refs") or [])
+    contrary_disp = str(claim.get("contrary_disposition") or "UNRESOLVED")
+    contrary_resolved = contrary_disp in (
+        "RESOLVED_REFUTED", "RESOLVED_SUPERSEDED")
+    contrary_unresolved = (
+        any(i in by_id for i in contrary_ids) and not contrary_resolved)
+    explicit = any([
+        claim.get("challenge_required") is True,
+        claim.get("high_risk") is True,
+        claim.get("decision_flipping") is True,
+        challenge.get("required") is True,
+        challenge.get("triggered") is True,
+        trigger_label in {"REQUIRED", "TRIGGERED", "TRUE", "ON"},
+        contrary_unresolved,
+    ])
+    required = bool(explicit or query)
+    axis = {
+        "status": "NOT_TRIGGERED",
+        "required": required,
+        "triggered": required,
+        "ran": False,
+        "tested_candidates": 0,
+        "vacuous": False,
+        "vacuous_reason": None,
+        "outcome": None,
+        "execution_basis": "NOT_REQUIRED",
+    }
+    if not required:
+        return axis, True, None
+    if not query:
+        axis.update({"status": "NOT_RUN", "outcome": "NOT_RUN",
+                     "execution_basis": "CHALLENGE_QUERY_MISSING"})
+        return axis, False, "CHALLENGE_NOT_RUN"
+    q_norm = " ".join(query.split()).casefold()
+    declared_outcome = str(
+        challenge.get("outcome") or challenge.get("status") or "").strip().upper()
+    vacuous_reason = None
+    if _SENTINEL_CHALLENGE_RE.search(query):
+        vacuous_reason = "SENTINEL_QUERY"
+    elif shared_queries is not None and q_norm in shared_queries:
+        vacuous_reason = "SHARED_CHALLENGE_QUERY"
+    if challenge.get("vacuous") is True or declared_outcome in {
+            "VACUOUS", "VACUOUS_CHALLENGE"}:
+        vacuous_reason = vacuous_reason or "DECLARED_VACUOUS"
+    if vacuous_reason:
+        axis.update({
+            "status": "VACUOUS_CHALLENGE", "outcome": "VACUOUS_CHALLENGE",
+            "vacuous": True, "vacuous_reason": vacuous_reason,
+            "execution_basis": vacuous_reason,
+        })
+        return axis, False, "VACUOUS_CHALLENGE"
+    if declared_outcome in {"FAILED", "FAIL", "ERROR"}:
+        axis.update({
+            "status": "FAILED", "outcome": "FAILED",
+            "execution_basis": "DECLARED_CHALLENGE_FAILED",
+        })
+        return axis, False, "CHALLENGE_FAILED"
+
+    receipt_ok = False
+    receipt_path = (challenge.get("receipt_path")
+                    or challenge.get("query_receipt_path"))
+    receipt_tested = 0
+    if receipt_path is not None:
+        if raw_root is None:
+            axis.update({
+                "status": "FAILED", "outcome": "FAILED",
+                "execution_basis": "CHALLENGE_RECEIPT_UNVERIFIED_NO_RAW_ROOT",
+            })
+            return axis, False, "CHALLENGE_FAILED"
+        full = _safe_raw_file(raw_root, str(receipt_path))
+        if full is None:
+            axis.update({
+                "status": "FAILED", "outcome": "FAILED",
+                "execution_basis": "CHALLENGE_RECEIPT_UNSAFE",
+            })
+            return axis, False, "CHALLENGE_FAILED"
+        try:
+            raw_r = full.read_bytes()
+            if (challenge.get("receipt_sha256")
+                    and sha256_bytes(raw_r)
+                    != str(challenge.get("receipt_sha256")).lower()):
+                raise ValueError("receipt_digest_mismatch")
+            cr = json.loads(raw_r.decode("utf-8"))
+            if (not isinstance(cr, dict)
+                    or cr.get("kind") != "ChallengeQueryReceipt"
+                    or cr.get("query") != query
+                    or cr.get("query_exit") != 0):
+                raise ValueError("receipt_identity_mismatch")
+            candidate_ids = cr.get("candidate_source_ids")
+            if candidate_ids is not None:
+                if (not isinstance(candidate_ids, list)
+                        or not candidate_ids
+                        or any(str(x) not in by_id for x in candidate_ids)):
+                    raise ValueError("receipt_candidate_binding_invalid")
+                receipt_tested = len(candidate_ids)
+            else:
+                receipt_tested = len(cr.get("matched_source_ids") or []) or 1
+            receipt_ok = True
+        except Exception:  # noqa: BLE001
+            axis.update({
+                "status": "FAILED", "outcome": "FAILED",
+                "execution_basis": "CHALLENGE_RECEIPT_INVALID",
+            })
+            return axis, False, "CHALLENGE_FAILED"
+
+    tested = challenge.get("tested_candidates")
+    tested_valid = type(tested) is int and tested >= 1
+    candidate_binding = challenge.get("candidate_source_ids")
+    candidates_ok = True
+    if candidate_binding is not None:
+        candidates_ok = (
+            isinstance(candidate_binding, list) and bool(candidate_binding)
+            and all(str(x) in by_id for x in candidate_binding))
+    ran_declared = challenge.get("ran") is True
+    ran = bool(ran_declared or receipt_ok)
+    tested_count = (receipt_tested if receipt_ok and not tested_valid
+                    else tested if tested_valid else receipt_tested)
+    outcome_ok = declared_outcome in {
+        "RESISTED", "PASSED", "SURVIVED", "OVERTURNED"}
+    if (not ran or not tested_valid and not (receipt_ok and receipt_tested > 0)
+            or not candidates_ok or not outcome_ok):
+        axis.update({
+            "status": "NOT_RUN" if not ran else "FAILED",
+            "outcome": declared_outcome or "NOT_RUN",
+            "ran": ran,
+            "tested_candidates": int(tested_count) if isinstance(
+                tested_count, int) and not isinstance(tested_count, bool)
+            else 0,
+            "execution_basis": (
+                "CHALLENGE_NOT_RUN" if not ran
+                else "INVALID_CHALLENGE_EXECUTION_RECORD"),
+        })
+        return axis, False, ("CHALLENGE_NOT_RUN" if not ran
+                             else "CHALLENGE_INVALID_EXECUTION_RECORD")
+    axis.update({
+        "status": ("OVERTURNED" if declared_outcome == "OVERTURNED"
+                   else "RESISTED"),
+        "outcome": declared_outcome,
+        "ran": True,
+        "tested_candidates": int(tested_count),
+        "execution_basis": (
+            "RECEIPT_VERIFIED" if receipt_ok
+            else "CALLER_DECLARED_EXECUTION_RECORD"),
+    })
+    if declared_outcome == "OVERTURNED":
+        return axis, False, "CHALLENGE_OVERTURNED"
+    return axis, True, None
+
+
 def verify_claim(claim: dict, ledger: dict, policy_version: str,
-                 gate: bool = False) -> tuple[dict, list[str]]:
+                 gate: bool = False, raw_root: Path | None = None,
+                 shared_challenge_queries: set[str] | None = None
+                 ) -> tuple[dict, list[str]]:
     cid = str(claim.get("claim_id") or "UNKNOWN")
     reasons: list[str] = []
     triggered = _claim_triggered(claim)
@@ -687,6 +918,57 @@ def verify_claim(claim: dict, ledger: dict, policy_version: str,
     }
     if contrary:
         result["contrary_refs"] = [s["source_id"] for s in contrary]
+    semantic_axis, semantic_code, semantic_ok = _semantic_axis_r5(
+        claim, eligible)
+    challenge_axis, challenge_ok, challenge_failure = _challenge_axis_r5(
+        claim, ledger, raw_root=raw_root,
+        shared_queries=shared_challenge_queries)
+    gate_reasons = list(reasons)
+    if disposition == "VERIFIED":
+        if material and not semantic_ok:
+            disposition = "UNVERIFIED"
+            if semantic_code == "NOT_PERFORMED":
+                reason = "SEMANTIC_ALIGNMENT_NOT_PERFORMED"
+            else:
+                reason = "SEMANTIC_ALIGNMENT_INVALID"
+            reasons.append(reason)
+        elif not challenge_ok:
+            disposition = "UNVERIFIED"
+            reason = challenge_failure or "CHALLENGE_NOT_RUN"
+            reasons.append(reason)
+    result.update({
+        "disposition": disposition,
+        "reason": reason,
+        "reasons": sorted(set(reasons)),
+        "axes": {
+            "provenance": {
+                "eligible_support_ids": sorted(
+                    s["source_id"] for s in eligible),
+                "supplementary_unverified_ids": result[
+                    "supplementary_unverified_refs"],
+                "basis": "STRUCTURAL_PROVENANCE_ONLY_NOT_SEMANTIC_TRUTH",
+            },
+            "independence": {
+                "status": ("TWO_OR_MORE_INDEPENDENT_ORIGINS"
+                           if len(independent_upstreams) >= 2
+                           else "LESS_THAN_TWO_INDEPENDENT_ORIGINS"),
+                "independent_support_count": len(independent_upstreams),
+                "independent_origins": sorted(independent_upstreams),
+                "mirror_and_duplicate_collapsed": sorted({
+                    s["source_id"] for s in supports
+                    if s.get("upstream_key") in independent_upstreams
+                    and s["source_id"] not in {
+                        x["source_id"] for x in independent_upstreams.values()}
+                }),
+            },
+            "semantic_alignment": semantic_axis,
+            "challenge": challenge_axis,
+        },
+        "verification_scope": (
+            "STRUCTURAL_DECLARED_QUOTE_BOUND_NOT_SEMANTIC_TRUTH"
+            if disposition == "VERIFIED" and material and semantic_ok
+            else "NOT_VERIFIED_OR_NONMATERIAL"),
+    })
     return result, sorted(set(reasons))
 
 
@@ -707,11 +989,21 @@ def verify_evidence_case(case: dict, raw_root: Path | None = None) -> dict:
                 if outcome == "DEFERRED" or outcome not in COVERAGE_OUTCOMES:
                     coverage_errors.append(f"COVERAGE_STATUS_INVALID:{outcome}")
     errors.extend(coverage_errors)
+    raw_claims = [claim for claim in (case.get("claims") or [])
+                  if isinstance(claim, dict)]
+    query_counts: dict[str, int] = {}
+    for claim in raw_claims:
+        ch = claim.get("challenge")
+        if isinstance(ch, dict):
+            q = " ".join(str(ch.get("query") or "").split()).casefold()
+            if q:
+                query_counts[q] = query_counts.get(q, 0) + 1
+    shared_queries = {q for q, n in query_counts.items() if n > 1}
     claims = []
-    for claim in case.get("claims") or []:
-        if not isinstance(claim, dict):
-            continue
-        c, cr = verify_claim(claim, ledger, policy_version, gate=gate)
+    for claim in raw_claims:
+        c, cr = verify_claim(
+            claim, ledger, policy_version, gate=gate, raw_root=raw_root,
+            shared_challenge_queries=shared_queries)
         claims.append(c)
         errors.extend(cr)
     # Contradictory/suspicious declarations are only exposed, never reclassified.

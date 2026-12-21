@@ -1,6 +1,6 @@
 # AIKD 45 REQ / 32 drift disposition (candidate reference; provenance: AES-CKRS blueprint appendix D/E)
 
-> 本檔自《AES-CKRS_升級藍圖》附錄 D/E 擷取，作 AIKD candidate reference 的 disposition 對照；歷史狀態僅 provenance，新 runtime 實作與 NRTV 仍 PLANNED／NOT_RUN，不得當成 PASS_TESTED 或 replacement 證明。
+> 本檔自《AES-CKRS_升級藍圖》附錄 D/E 擷取，作 AIKD candidate reference 的 disposition 對照；歷史狀態僅 provenance。R2-P8 已提供 `aikd-preview` / `aikd-evaluate` / `aikd-replacement-check` 的 bounded 結構契約 runtime（見 `AIKD.md`、`AIKD-RUNTIME.md`）；歷史獨立 NRTV 驗證、正式 qualification 與 replacement 核准仍 NOT_RUN／需另案，不得把本表或本地 runtime `PARTIAL_PREVIEW` 當成 PASS_TESTED 或 replacement 證明。
 
 ## 附錄 D｜45 項 AIKD 歷史需求逐項定位與設計處置
 

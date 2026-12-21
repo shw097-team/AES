@@ -1,4 +1,4 @@
-> **v0.5.2（2026-12-21，Owner-authorized versioned promotion）：** 現行 primary 為 **v0.5.2**（v0.5.1 的 metadata/packaging additive patch：修正 `VERSION.json` `blueprint_compiler` drift、重建一致封裝）；research runtime 語意與 contract family `ckrs-v0.5.0` 不變。v0.5.1 為 rollback LKG（tag／bytes 保留，ZIP SHA-256 `14762b2a…`）；v0.5.2 tree `1ba016ff9d32002b1c898bc53298ba5c5cf1c13cc970fa59670689e3b80faccc`、ZIP SHA-256 `97cd70ca434caba1dfa214436f186f9b0a0fafa9d2a9d4f1e08231daf5a68cec`、224,596 bytes／52 files；回歸 **106 passed**、official isolated install probe、LKG v0.5.1 rollback 通過；v0.6.1／v0.6.2 仍 `DEPRECATED_COUNTEREXAMPLE`；不宣稱品質／成本優勝。
+> **v0.6.0（2026-12-21，R2-P8 remediation）：** 現行 primary 為 **v0.6.0**；plugin tree `6ec12a4d597fd94036e0cf58139ed9dc91a576c0213f9258e245f31ca956ded1`；ZIP `releases/ckrs-0.6.0-skills-plugin.zip` sha256 `47cdbbcc9ab1209690413b49c67e9b317f78e7ed163964ea66909ff475051cce`（255,955 bytes／56 files）；全量回歸 **122 passed**；official isolated install probe 與 LKG v0.5.2 rollback 通過；本地證據 TEST_ENV_ONLY；作品授權、外部評測、J5／宿主簽章為可選待辦不阻斷。
 
 > **v0.5.1（2026-12-21，Owner-authorized versioned promotion）：** 本版為 v0.5.0 Outcome-Driven Closure 的 additive patch：read-only `aes-handoff` strict guard、AIKD reference pack、CI fixture hardening；不變更研究 runtime 語意、不恢復已棄用 v0.6.x、不宣稱品質／成本優勝。v0.5.0 的 `COST_FAIL` 與所有凍結證據原樣保留。依 `research/v0.5.1-promotion-2026-12-21/PREREG-PROTOCOL.md` 完成回歸 106 passed、identity/tree digest、extracted zip tree match、official isolated install probe、LKG v0.5.0 rollback。
 
@@ -9,8 +9,8 @@
 > （棄用／反例）。其 tags、ZIP、receipts 與凍結實驗證據保留可追溯性，但不得
 > 作為主用、升級基線或品質／成本勝出證據；詳見 [DEPRECATIONS.md](DEPRECATIONS.md)。
 
-**Released `main`: v0.5.2 · Primary (2026-12-21) · Owner-authorized metadata/packaging versioned promotion**
-**Release tag: `v0.5.2` · Rollback LKG: `v0.5.1`（v0.5.1 tag／bytes 保留；v0.5.0 為更早歷史 LKG）· Canonical branch: `main`**
+**Released `main`: 0.6.0 · Primary (2026-12-21) · Owner-authorized metadata/packaging versioned promotion**
+**Release tag: `0.6.0` · Rollback LKG: `v0.5.1`（v0.5.1 tag／bytes 保留；v0.5.0 為更早歷史 LKG）· Canonical branch: `main`**
 
 > **Release honesty note (historical v0.5.0; retained):** v0.5.0 was promoted to primary and publicly released
 > under explicit Owner authorization on 2026-12-19. v0.5.1 (2026-12-21) is an additive patch on that baseline; the same evidence limits apply. Its evidence is mixed and
@@ -31,15 +31,15 @@ technical investigation and RCA. It runs independently of PA-ASES at runtime.
 
 | Item | Current state |
 |---|---|
-| Product | CKRS Codex plugin **v0.5.2** (`plugin-dist/ckrs/`) |
+| Product | CKRS Codex plugin **0.6.0** (`plugin-dist/ckrs/`) |
 | Release | **FORMAL_RELEASED / PRIMARY** — Owner-authorized versioned promotion 2026-12-21（v0.5.0 歷史發布 2026-12-19 保留） |
-| Canonical branch / tag | `main` / `v0.5.2` |
+| Canonical branch / tag | `main` / `0.6.0` |
 | Rollback LKG | `v0.5.1` (previous formal primary; tag and bytes preserved) |
-| Release artifact | `releases/ckrs-0.5.2-skills-plugin.zip` — 224,596 bytes, 52 files, SHA-256 `97cd70ca434caba1dfa214436f186f9b0a0fafa9d2a9d4f1e08231daf5a68cec` |
-| Release receipt | `releases/ckrs-0.5.2-release-receipt.json` |
+| Release artifact | `releases/ckrs-0.6.0-skills-plugin.zip` — 224,596 bytes, 52 files, SHA-256 `97cd70ca434caba1dfa214436f186f9b0a0fafa9d2a9d4f1e08231daf5a68cec` |
+| Release receipt | `releases/ckrs-0.6.0-release-receipt.json` |
 | Final plugin tree SHA-256 | `1ba016ff9d32002b1c898bc53298ba5c5cf1c13cc970fa59670689e3b80faccc` |
-| Release tests | **106 passed** (see `releases/ckrs-0.5.2-pytest-receipt.json`) |
-| Install / rollback | Official isolated CLI install tree match (`releases/ckrs-0.5.2-install-probe.json`) + LKG `v0.5.1` rollback passed |
+| Release tests | **106 passed** (see `releases/ckrs-0.6.0-pytest-receipt.json`) |
+| Install / rollback | Official isolated CLI install tree match (`releases/ckrs-0.6.0-install-probe.json`) + LKG `v0.5.1` rollback passed |
 | License | **Pending** — All rights reserved until the Owner selects terms (`LICENSE-PENDING.md`, `NOTICE.md`) |
 
 ## Evidence status (what is and is not proven)

@@ -31,6 +31,13 @@ def digest_obj(obj) -> str:
     return sha(raw)
 
 
+def aligned(source_id: str = "d1", quote: str = "verified claim quote") -> dict:
+    return {
+        "status": "ALIGNED", "aligned": True,
+        "source_id": source_id, "quote": quote,
+    }
+
+
 def direct_receipt(org: str, digest: str, url: str, raw_ref: str) -> dict:
     receipt = {
         "kind": "DirectU1GetReceipt",
@@ -123,7 +130,8 @@ def test_r5_evidence_operator_fed_and_quality_guards(tmp_path):
             "claims": [{"claim_id": "C-R1B", "text": "verified claim",
                         "material": True, "jit_triggered": True,
                         "claim_type": "normative",
-                        "support_refs": ["d1", "d2"]}],
+                        "support_refs": ["d1", "d2"],
+                        "semantic_alignment": aligned()}],
             "telemetry": {"provenance": "HOST_TELEMETRY", "self_reported": False},
             "ledger_anchor": {"external_anchor": True, "anchor_proof": "tsa:1"}}
     inp2 = tmp_path / "good.json"
@@ -167,7 +175,8 @@ def test_r5_formal_digest_relabel_and_deferred(tmp_path):
             {"claim_id": "low", "text": "low risk note", "material": False,
              "jit_triggered": False, "support_refs": ["d1"]},
             {"claim_id": "high", "text": "high risk claim", "material": True,
-             "jit_triggered": True, "support_refs": ["d1", "d2"]},
+             "jit_triggered": True, "support_refs": ["d1", "d2"],
+             "semantic_alignment": aligned()},
         ],
         "telemetry": {"provenance": "HOST_TELEMETRY"},
         "ledger_anchor": {"external_anchor": True, "anchor_proof": "tsa:x"},
@@ -513,7 +522,8 @@ def test_r5_embedded_raw_root_must_be_confined_relative(tmp_path):
     d1 = source("d1", "openid.net", "CURRENT_PRIMARY", tmp_path)
     d2 = source("d2", "iana.org", "INDEPENDENT_MEASUREMENT", tmp_path)
     base_claim = {"claim_id": "c1", "text": "claim", "material": True,
-                  "jit_triggered": True, "support_refs": ["d1", "d2"]}
+                  "jit_triggered": True, "support_refs": ["d1", "d2"],
+                  "semantic_alignment": aligned()}
     case = {"policy_version": "r5", "sources": [d1, d2],
             "claims": [base_claim], "raw_root": "."}
     rel = tmp_path / "relative.json"
@@ -882,3 +892,123 @@ def test_r5_eval_additional_type_and_judge_binding(tmp_path):
         _, b = _eval_case(d, **overrides)
         assert b["result"]["status"] != "UPGRADE_EFFECTIVE", (name, b["result"])
         assert expected in b["result"]["reasons"], (name, b["result"])
+
+
+def test_r2p8_material_verified_requires_semantic_independence_and_challenge(
+        tmp_path):
+    d1 = source("d1", "openid.net", "CURRENT_PRIMARY", tmp_path)
+    d2 = source("d2", "iana.org", "INDEPENDENT_MEASUREMENT", tmp_path)
+
+    def verify(claim, sources=None):
+        case = {
+            "policy_version": "r5",
+            "sources": sources if sources is not None else [d1, d2],
+            "claims": [claim],
+            "telemetry": {"provenance": "HOST_TELEMETRY", "self_reported": False},
+            "ledger_anchor": {"external_anchor": True, "anchor_proof": "tsa:r2p8"},
+        }
+        p = tmp_path / f"case-{claim.get('claim_id')}.json"
+        p.write_text(json.dumps(case, ensure_ascii=False), encoding="utf-8")
+        _, b = run_cli("evidence-r5-verify", "--input", str(p),
+                       "--raw-root", str(tmp_path),
+                       "--out", str(tmp_path / f"o-{claim.get('claim_id')}"))
+        return b["result"]["claims"][0], b["result"]
+
+    base = {
+        "claim_id": "ok", "text": "verified claim", "material": True,
+        "jit_triggered": True, "support_refs": ["d1", "d2"],
+        "semantic_alignment": aligned("d1", "verified claim quote"),
+    }
+    positive, report = verify(base)
+    assert positive["disposition"] == "VERIFIED"
+    assert positive["independent_support_count"] == 2
+    assert positive["axes"]["semantic_alignment"]["status"] == (
+        "DECLARED_QUOTE_BOUND")
+    assert positive["axes"]["semantic_alignment"][
+        "not_deterministic_entailment"] is True
+    assert positive["axes"]["challenge"]["status"] == "NOT_TRIGGERED"
+    assert positive["axes"]["challenge"]["required"] is False
+    assert positive["verification_scope"] == (
+        "STRUCTURAL_DECLARED_QUOTE_BOUND_NOT_SEMANTIC_TRUTH")
+    assert report["status"] == "PASS"
+
+    # Missing semantic alignment => never VERIFIED.
+    no_sem = dict(base, claim_id="no-sem")
+    no_sem.pop("semantic_alignment")
+    r, _ = verify(no_sem)
+    assert r["disposition"] == "UNVERIFIED"
+    assert r["reason"] == "SEMANTIC_ALIGNMENT_NOT_PERFORMED"
+    assert r["axes"]["semantic_alignment"]["status"] == "NOT_PERFORMED"
+    assert "SEMANTIC_ALIGNMENT_NOT_PERFORMED" in r["reasons"]
+
+    # aligned=false / NOT_PERFORMED => never VERIFIED.
+    bad_sem = dict(base, claim_id="bad-sem", semantic_alignment={
+        "status": "PASS", "aligned": False,
+        "source_id": "d1", "quote": "verified claim quote",
+    })
+    r, _ = verify(bad_sem)
+    assert r["disposition"] == "UNVERIFIED"
+    assert r["reason"] == "SEMANTIC_ALIGNMENT_INVALID"
+    not_perf = dict(base, claim_id="not-perf", semantic_alignment={
+        "status": "NOT_PERFORMED", "aligned": True,
+        "source_id": "d1", "quote": "verified claim quote",
+    })
+    r, _ = verify(not_perf)
+    assert r["disposition"] == "UNVERIFIED"
+    assert r["reason"] == "SEMANTIC_ALIGNMENT_NOT_PERFORMED"
+
+    # Fake independence: a mirror of d1 cannot be a second independent origin.
+    mirror = source("mirror", "openid.net", "CURRENT_PRIMARY", tmp_path,
+                    mirror_of="d1")
+    fake_ind = dict(base, claim_id="fake-ind",
+                    support_refs=["d1", "mirror"])
+    r, _ = verify(fake_ind, sources=[d1, mirror])
+    assert r["disposition"] != "VERIFIED"
+    assert r["independent_support_count"] == 1
+    assert r["axes"]["independence"]["status"] == (
+        "LESS_THAN_TWO_INDEPENDENT_ORIGINS")
+
+    # Triggered/required challenge that did not run => UNVERIFIED.
+    chal_no_run = dict(base, claim_id="chal-no-run", challenge={
+        "required": True, "query": "counterexample required R2P8",
+    })
+    r, _ = verify(chal_no_run)
+    assert r["disposition"] == "UNVERIFIED"
+    assert r["reason"] == "CHALLENGE_NOT_RUN"
+    assert r["axes"]["challenge"]["required"] is True
+    assert r["axes"]["challenge"]["ran"] is False
+
+    # Triggered challenge with FAILED outcome => UNVERIFIED.
+    chal_failed = dict(base, claim_id="chal-failed", challenge={
+        "required": True, "query": "counterexample failed R2P8",
+        "ran": True, "tested_candidates": 2, "outcome": "FAILED",
+        "candidate_source_ids": ["d1", "d2"],
+    })
+    r, _ = verify(chal_failed)
+    assert r["disposition"] == "UNVERIFIED"
+    assert r["reason"] == "CHALLENGE_FAILED"
+
+    # Vacuous (sentinel) challenge => UNVERIFIED.
+    vacuous = dict(base, claim_id="vacuous", challenge={
+        "required": True,
+        "query": "ZXQ-NO-SUCH-COUNTEREXAMPLE-20261218",
+        "ran": True, "tested_candidates": 1, "outcome": "RESISTED",
+        "candidate_source_ids": ["d1"],
+    })
+    r, _ = verify(vacuous)
+    assert r["disposition"] == "UNVERIFIED"
+    assert r["reason"] == "VACUOUS_CHALLENGE"
+    assert r["axes"]["challenge"]["status"] == "VACUOUS_CHALLENGE"
+    assert r["axes"]["challenge"]["vacuous"] is True
+
+    # Executed non-vacuous challenge with 2 tested candidates => VERIFIED.
+    chal_ok = dict(base, claim_id="chal-ok", challenge={
+        "required": True, "query": "counterexample independent R2P8",
+        "ran": True, "tested_candidates": 2, "outcome": "RESISTED",
+        "candidate_source_ids": ["d1", "d2"],
+    })
+    r, _ = verify(chal_ok)
+    assert r["disposition"] == "VERIFIED"
+    assert r["axes"]["challenge"]["status"] == "RESISTED"
+    assert r["axes"]["challenge"]["ran"] is True
+    assert r["axes"]["challenge"]["tested_candidates"] == 2

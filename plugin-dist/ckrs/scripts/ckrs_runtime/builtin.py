@@ -177,7 +177,7 @@ def cmd_capabilities(args: list[str], ctx: dict) -> dict:
         {"capability": "background_research", "status": "LOCAL_RUNNER_AVAILABLE",
          "basis": "python bounded local runner executes real plan tasks; native_background=false"},
         {"capability": "evidence_challenge", "status": "RAW_DERIVED_AVAILABLE",
-         "basis": "rejects prefilled conclusion/observed; derives from counterexample and executed stdout"},
+         "basis": "rejects prefilled conclusion/observed; derives from counterexample and executed stdout; material VERIFIED requires declared quote-bound semantic alignment, >=2 independent origins (mirror collapse) and non-vacuous executed challenge when required"},
         {"capability": "specialist_deep_positive", "status": "U1_DEPENDENT",
          "basis": "COMPLETE requires all U1 branches HIT; LIMITED is never positive PASS"},
         {"capability": "outcome_driven_jit_dag", "status": "AVAILABLE",
@@ -186,6 +186,21 @@ def cmd_capabilities(args: list[str], ctx: dict) -> dict:
          "basis": "manifest-build/manifest-verify with relative paths, SHA-256 and drift/omission checks"},
         {"capability": "report_coverage_audit", "status": "AVAILABLE",
          "basis": "report-audit checks requested dimensions, locator counts, source inventory coverage and explicit file:line bounds"},
+        {"capability": "aikd_runtime",
+         "status": "AVAILABLE_CANDIDATE_PARTIAL_PREVIEW",
+         "basis": "deterministic DOC-00/EEE boundary/five-route/12-slot/source-semantic-body denominators/capsule+prose runtime; replacement only when structural gates and signed external NRTV threshold are met; not formal qualification; never fabricates model scores"},
+        {"capability": "aikd_nrtv_external_verdict",
+         "status": "INTERFACE_AVAILABLE_EXTERNAL_SIGNATURE_REQUIRED",
+         "basis": "caller-supplied verdict/signature binding only; unsigned NRTV is explicitly local unverified and cannot support replacement; cryptographic verification is NOT_PERFORMED_LOCAL_NO_TRUST_ROOT and no external signature is claimed"},
+        {"capability": "evidence_semantic_challenge_gate",
+         "status": "AVAILABLE_STRUCTURAL_QUOTE_BOUND",
+         "basis": "material VERIFIED requires declared quote-bound semantic_alignment, >=2 independent origins (mirror/reuse collapse) and required challenge actually ran non-vacuous; structural ceiling only, not semantic truth"},
+        {"capability": "strict_handoff_guard",
+         "status": "AVAILABLE_FAIL_CLOSED",
+         "basis": "aes-handoff wired through strict guard: pre-resolve symlink/reparse/hardlink rejection, exact ledger rows, duplicate JSON rejection, manifest membership/hash/extension allowlist, snapshot TOCTOU equality and optional strict binding fields"},
+        {"capability": "tree_pin_verification",
+         "status": "AVAILABLE_LOCAL_PIN_RECORDS",
+         "basis": "tree-pin-verify checks local plugin tree sha256 against recorded full/prefix pins (1ba016ff, 6fbabda, dd09fa97, 0972acb, b5a4a6a) or caller full pin; local structural comparison only, not external attestation"},
     ]
     blocked = [c["capability"] for c in capabilities
                if c["status"] in ("BLOCKED", "BLOCKED_CONFIGURATION_MISSING",
@@ -430,7 +445,8 @@ def register(api, context: dict) -> None:
     api.command("bootstrap-research", cmd_bootstrap_research,
                 "C01 小型授權來源研究（非完整產品）")
     api.command("budget", cmd_budget, "六類 budget ledger 讀回與累計限制")
-    from . import artifacts, audit, jit
+    from . import aikd, artifacts, audit, jit
+    aikd.register(api)
     jit.register(api)
     artifacts.register(api)
     audit.register(api)

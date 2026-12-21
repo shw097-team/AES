@@ -296,3 +296,119 @@ def test_t5_source_cardinality_splits_records_locators_files_and_origins(tmp_pat
     assert "not duplicate-content count" in d["cardinality_note"]
     assert d["origins"][0]["record_count"] == 20
     assert d["origins"][0]["same_origin_collapsed_records"] == 19
+
+
+def test_r2p8_fake_independence_same_origin_or_same_file_collapsed(tmp_path):
+    srcroot = tmp_path / "src"
+    a_digest = write_source(srcroot, "a.md", "X value=ALPHA-1\n")
+    b_digest = write_source(srcroot, "b.md", "X value=ALPHA-1\n")
+    s1 = source("s1", "orig-a", "file:a.md:1", "X value=ALPHA-1", a_digest)
+    claimed = source("s2", "orig-a", "file:b.md:1", "X value=ALPHA-1",
+                     b_digest)
+    # Caller tries to fake independence by asserting a different group while
+    # keeping the same origin_key.
+    claimed["independence_group"] = "claimed-orig-b"
+    same_file = source("s3", "orig-b", "file:a.md:1",
+                       "X value=ALPHA-1", a_digest)
+    for name, sources, refs in (
+        ("same-origin", [s1, claimed], ["s1", "s2"]),
+        ("same-file", [s1, same_file], ["s1", "s3"]),
+    ):
+        case = {
+            "scope_id": f"r2p8-{name}", "sources": sources,
+            "claims": [{
+                "claim_id": "c1", "text": "X is ALPHA-1",
+                "material": True, "support_refs": refs,
+                "semantic_alignment": semantic(),
+            }],
+        }
+        inp = tmp_path / f"{name}.json"
+        inp.write_text(json.dumps(case, ensure_ascii=False), encoding="utf-8")
+        proc, body = cli("evidence-verify", "--input", str(inp),
+                         "--source-root", str(srcroot))
+        assert proc.returncode == 0, proc.stderr
+        claim = body["result"]["claims"][0]
+        assert claim["status"] != "VERIFIED"
+        assert claim["status"] == "INSUFFICIENT"
+        assert claim["reason"] == "SAME_ORIGIN_DUPLICATE"
+        assert claim["independent_support_count"] == 1
+
+
+def test_r2p8_triggered_challenge_not_run_or_failed_is_unverified(tmp_path):
+    srcroot = tmp_path / "src"
+    sources = base_sources(srcroot)
+    no_run = {
+        "scope_id": "r2p8-no-run", "sources": sources,
+        "claims": [{
+            "claim_id": "c1", "text": "A is ALPHA-1", "material": True,
+            "support_refs": ["s1", "s2"], "semantic_alignment": semantic(),
+            "challenge_trigger": True,
+        }],
+    }
+    p = tmp_path / "no-run.json"
+    p.write_text(json.dumps(no_run, ensure_ascii=False), encoding="utf-8")
+    proc, body = cli("evidence-verify", "--input", str(p),
+                     "--source-root", str(srcroot))
+    assert proc.returncode == 0
+    claim = body["result"]["claims"][0]
+    assert claim["status"] == "UNVERIFIED"
+    assert claim["reason"] == "CHALLENGE_NOT_RUN"
+    assert claim["axes"]["challenge"]["required"] is True
+    assert claim["axes"]["challenge"]["ran"] is False
+
+    rp, rsha = receipt(tmp_path, "r2p8-failed", "counter A", sources)
+    failed = {
+        "scope_id": "r2p8-failed", "sources": sources,
+        "claims": [{
+            "claim_id": "c1", "text": "A is ALPHA-1", "material": True,
+            "support_refs": ["s1", "s2"], "semantic_alignment": semantic(),
+            "challenge": {
+                "required": True, "query": "counter A",
+                "receipt_path": str(rp), "receipt_sha256": rsha,
+                "outcome": "FAILED",
+            },
+        }],
+    }
+    p2 = tmp_path / "failed.json"
+    p2.write_text(json.dumps(failed, ensure_ascii=False), encoding="utf-8")
+    _, body2 = cli("evidence-verify", "--input", str(p2),
+                   "--source-root", str(srcroot))
+    claim2 = body2["result"]["claims"][0]
+    assert claim2["status"] == "UNVERIFIED"
+    assert claim2["reason"] == "CHALLENGE_FAILED"
+    assert claim2["axes"]["challenge"]["status"] == "FAILED"
+
+
+def test_r2p8_material_verified_positive_requires_all_axes(tmp_path):
+    srcroot = tmp_path / "src"
+    sources = base_sources(srcroot)
+    rp, rsha = receipt(tmp_path, "r2p8-positive", "counter A", sources)
+    case = {
+        "scope_id": "r2p8-positive", "sources": sources,
+        "claims": [{
+            "claim_id": "c1", "text": "A is ALPHA-1", "material": True,
+            "support_refs": ["s1", "s2"], "semantic_alignment": semantic(),
+            "challenge": {
+                "required": True, "query": "counter A",
+                "receipt_path": str(rp), "receipt_sha256": rsha,
+            },
+        }],
+    }
+    p = tmp_path / "positive.json"
+    p.write_text(json.dumps(case, ensure_ascii=False), encoding="utf-8")
+    proc, body = cli("evidence-verify", "--input", str(p),
+                     "--source-root", str(srcroot))
+    assert proc.returncode == 0
+    claim = body["result"]["claims"][0]
+    assert claim["status"] == "VERIFIED"
+    assert claim["independent_support_count"] == 2
+    assert claim["axes"]["provenance"]["status"] == (
+        "VERIFIED_FILE_SHA256_AND_LOCATOR")
+    assert claim["axes"]["independence"]["status"] == "TWO_OR_MORE_ORIGINS"
+    assert claim["axes"]["semantic_alignment"]["status"] == (
+        "DECLARED_QUOTE_BOUND")
+    assert claim["axes"]["semantic_alignment"][
+        "not_deterministic_entailment"] is True
+    assert claim["axes"]["challenge"]["status"] == "RESISTED"
+    assert claim["axes"]["challenge"]["ran"] is True
+    assert claim["axes"]["challenge"]["tested_candidates"] == 2

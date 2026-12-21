@@ -1,4 +1,4 @@
-"""AES r7 / R2-P8 candidate reference checks (AIKD contract + strict guard)."""
+"""R2-P8 AIKD runtime-reference contract + strict guard checks."""
 import importlib.util
 from pathlib import Path
 
@@ -16,9 +16,11 @@ def _load_strict_guard():
 def test_aikd_reference_pack_present_and_bounded():
     p = PLUGIN / "skills" / "research" / "references" / "knowledge" / "AIKD.md"
     text = p.read_text(encoding="utf-8")
-    for token in ("DOC-00", "EEE", "12-slot", "NRTV", "PARTIAL", "PLANNED", "consent"):
+    for token in ("DOC-00", "EEE", "12-slot", "NRTV", "PARTIAL_PREVIEW",
+                  "replacement", "consent", "R2-P8 runtime"):
         assert token in text, token
-    assert "runtime PASS_TESTED" in text  # explicitly not claimed
+    assert "PLANNED" not in text and "candidate runtime" not in text
+    assert "不宣稱語意真值或 external qualification" in text
 
 
 def test_strict_guard_exact_rows_and_duplicate_json():

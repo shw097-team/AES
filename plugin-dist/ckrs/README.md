@@ -1,12 +1,14 @@
 # CKRS — Composable Knowledge & Research Stack (Codex plugin)
 
-**Version `0.5.2` · Outcome-Driven Closure + AES-CKRS Handoff/AIKD Reference · Formally released and promoted to primary on `main` (2026-12-21)**
+**Version `0.6.0` · R2-P8 AIKD / Evidence / Strict Handoff Runtime · Released and promoted to primary on `main` (2026-12-21)**
 
-> **v0.5.2 (2026-12-21, Owner-authorized promotion):** additive
-> metadata/packaging patch on v0.5.1 (corrects repository
-> `toolchain.blueprint_compiler` metadata drift and rebuilds an aligned
-> 0.5.2 plugin package; research runtime semantics and contract family
-> `ckrs-v0.5.0` unchanged; rollback LKG is v0.5.1).
+> **v0.6.0 (2026-12-21, Owner-authorized R2-P8 remediation):** adds executable
+> AIKD runtime (`aikd-preview` / `aikd-evaluate` / `aikd-replacement-check`),
+> strict evidence axes (semantic alignment, independent origins, challenge),
+> strict handoff guard integrated into exporter, and tree-pin reconciliation
+> helpers. Contract family remains `ckrs-v0.5.0`; rollback LKG is v0.5.2.
+>
+> **Historical v0.5.2 (2026-12-21):** additive metadata/packaging patch on v0.5.1.
 >
 > **Historical v0.5.1 (2026-12-21, Owner-authorized promotion):** additive patch on the
 > v0.5.0 Outcome-Driven Closure contract. It adds the read-only `aes-handoff`
@@ -99,7 +101,7 @@ codex plugin list --marketplace ckrs-local --json
 ```
 
 The GPT (ChatGPT) skills-plugin update package is published as
-`releases/ckrs-0.5.2-skills-plugin.zip`; see `RELEASE-STATUS.md` for its SHA-256 and file count.
+`releases/ckrs-0.6.0-skills-plugin.zip`; see `RELEASE-STATUS.md` for its SHA-256 and file count.
 
 ## Verification
 
@@ -110,7 +112,7 @@ python -B -m pytest -q -p no:cacheprovider `
   --ignore=tests/technical-investigation/fixtures tests plugin-dist/ckrs/tests
 ```
 
-Release verification result: **see `releases/ckrs-0.5.2-pytest-receipt.json`** (v0.5.1 was 106 passed). The v0.5 public-RFC pilot and
+Release verification result: **see `releases/ckrs-0.6.0-pytest-receipt.json`** (v0.5.2 was 106 passed). The v0.5 public-RFC pilot and
 its RCA are in `research/v0.5.0-outcome-closure-2026.12.19/`; known limits
 include heuristic coverage metrics, a small dev-split pilot and no v0.6
 fast-path implementation yet.

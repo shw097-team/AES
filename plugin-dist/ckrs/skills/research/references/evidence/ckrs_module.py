@@ -218,12 +218,75 @@ def _norm_source(s: dict, source_roots: list[Path] | None = None) -> dict:
 def _source_ledgers(sources_raw: list[dict], source_roots: list[Path] | None = None):
     sources = {s["source_id"]: _norm_source(s, source_roots) for s in sources_raw
                if isinstance(s, dict)}
-    # mirror_of inherits the origin's independence group.
-    for s in sources.values():
+    # Independence grouping is a union-find over declared relations,
+    # shared origin keys, declared groups and the same physical source file.
+    # This prevents a mirror/repackaged copy from manufacturing a second
+    # independent origin by merely asserting a different group string.
+    parent: dict[str, str] = {sid: sid for sid in sources}
+
+    def find(sid: str) -> str:
+        while parent[sid] != sid:
+            parent[sid] = parent[parent[sid]]
+            sid = parent[sid]
+        return sid
+
+    def union(a: str, b: str) -> None:
+        if a not in parent or b not in parent:
+            return
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            if ra <= rb:
+                parent[rb] = ra
+            else:
+                parent[ra] = rb
+
+    origin_first: dict[str, str] = {}
+    group_first: dict[str, str] = {}
+    file_first: dict[str, str] = {}
+    for sid, s in sources.items():
         mir = s.get("mirror_of")
-        if mir and mir in sources:
-            s["independence_group"] = sources[mir]["independence_group"]
+        if mir and str(mir) in sources:
+            union(sid, str(mir))
             s["mirror"] = True
+        for rel_key in ("derived_from", "duplicate_of"):
+            ref = s.get(rel_key)
+            if ref and str(ref) in sources:
+                union(sid, str(ref))
+        origin_key = str(s.get("origin_key") or "")
+        group_key = str(s.get("independence_group") or "")
+        if origin_key:
+            if origin_key in origin_first:
+                union(sid, origin_first[origin_key])
+            else:
+                origin_first[origin_key] = sid
+        if group_key:
+            if group_key in group_first:
+                union(sid, group_first[group_key])
+            else:
+                group_first[group_key] = sid
+        parsed = _parse_file_locator(str(s.get("locator") or ""))
+        if parsed:
+            rel_file = parsed[0]
+            if rel_file in file_first:
+                union(sid, file_first[rel_file])
+            else:
+                file_first[rel_file] = sid
+
+    members_by_root: dict[str, list[str]] = {}
+    for sid in sorted(sources):
+        members_by_root.setdefault(find(sid), []).append(sid)
+    canonical_for_root: dict[str, str] = {}
+    for root_sid, members in members_by_root.items():
+        # Deterministic, human-readable canonical label.
+        labels = sorted(
+            (str(sources[m].get("origin_key") or sources[m].get(
+                "independence_group") or m), m) for m in members)
+        canonical_for_root[root_sid] = labels[0][0]
+    for sid, s in sources.items():
+        root_sid = find(sid)
+        s["independence_group"] = canonical_for_root[root_sid]
+        if len(members_by_root[root_sid]) > 1:
+            s["same_origin_collapsed"] = True
     groups = {}
     for s in sources.values():
         groups.setdefault(s["independence_group"], []).append(s)
@@ -312,6 +375,13 @@ def _semantic_alignment(claim: dict, support_ok: list[dict]) -> tuple[dict, bool
             "not_deterministic_entailment": True,
         }, False
     status_value = str(supplied.get("status") or "").upper()
+    if status_value in ("", "ABSENT", "NOT_PERFORMED", "NONE", "MISSING"):
+        return {
+            "status": "NOT_PERFORMED",
+            "basis": "SEMANTIC_ALIGNMENT_ABSENT_OR_NOT_PERFORMED",
+            "independent_check": False,
+            "not_deterministic_entailment": True,
+        }, False
     status_aligned = status_value in {"PASS", "ALIGNED", "VERIFIED"}
     if "aligned" in supplied:
         aligned = (supplied.get("aligned") is True and status_aligned)
@@ -384,6 +454,8 @@ def _eval_claim(claim: dict, sources: dict[str, dict],
         claim.get("challenge_required") is True,
         claim.get("high_risk") is True,
         claim.get("decision_flipping") is True,
+        challenge.get("required") is True,
+        challenge.get("triggered") is True,
         trigger_label in {"REQUIRED", "TRIGGERED", "TRUE", "ON"},
     ])
     contrary_trigger = bool(contrary_ok and not contrary_resolved)
@@ -481,6 +553,16 @@ def _eval_claim(claim: dict, sources: dict[str, dict],
                 challenge_outcome = "OVERTURNED" if challenge_matches else "RESISTED"
         else:
             challenge_outcome = "NOT_RUN"
+        declared = str(
+            challenge.get("outcome") or challenge.get("status") or "").upper()
+        if challenge_ran and declared in {"FAILED", "FAIL", "ERROR"}:
+            challenge_outcome = "FAILED"
+            challenge_failure = "CHALLENGE_FAILED"
+        elif challenge_ran and declared in {"VACUOUS", "VACUOUS_CHALLENGE"}:
+            challenge_outcome = "VACUOUS_CHALLENGE"
+            challenge_failure = "VACUOUS_CHALLENGE"
+            vacuous_reason = vacuous_reason or "DECLARED_VACUOUS"
+            tested_candidates = 0
     material = bool(claim.get("material", True))
     semantic_axis, semantic_ok = _semantic_alignment(claim, support_ok)
     reasons = []
@@ -493,8 +575,11 @@ def _eval_claim(claim: dict, sources: dict[str, dict],
         reason = "COUNTEREXAMPLE_FOUND"
     elif contrary_ok and not contrary_resolved:
         status, reason = "CONFLICTED", "UNRESOLVED_CONTRARY_EVIDENCE"
-    elif required and not challenge_ran and challenge_outcome != "NOT_TRIGGERED":
-        status, reason = "UNVERIFIED", challenge_failure
+    elif required and (not challenge_ran or challenge_outcome == "FAILED") \
+            and challenge_outcome != "NOT_TRIGGERED":
+        status, reason = "UNVERIFIED", (
+            challenge_failure if challenge_outcome == "FAILED"
+            else "CHALLENGE_NOT_RUN")
     elif support_diff and not support_ok:
         status, reason = "INSUFFICIENT", "MISSING_LOCATOR_OR_PROVENANCE"
     elif len(groups) == 0:
@@ -509,8 +594,10 @@ def _eval_claim(claim: dict, sources: dict[str, dict],
                   if semantic_axis["status"] == "NOT_PERFORMED"
                   else "SEMANTIC_ALIGNMENT_INVALID")
         reasons.append(semantic_axis["basis"])
-    elif challenge_outcome == "VACUOUS_CHALLENGE":
-        status, reason = "UNVERIFIED", "VACUOUS_CHALLENGE"
+    elif challenge_outcome in ("VACUOUS_CHALLENGE", "FAILED"):
+        status, reason = "UNVERIFIED", (
+            "VACUOUS_CHALLENGE" if challenge_outcome == "VACUOUS_CHALLENGE"
+            else "CHALLENGE_FAILED")
     else:
         status, reason = "VERIFIED", (
             "TWO_INDEPENDENT_SUPPORTS" if len(groups) >= 2

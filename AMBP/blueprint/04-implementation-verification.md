@@ -1,4 +1,4 @@
-# 04 — Implementation & Verification（AES v0.7.0／AMBP 2026.12.21-r8）
+# 04 — Implementation & Verification（AES v0.8.0／AMBP 2026.12.21-r9）
 
 ## 1. P8 runtime 實作落點
 
@@ -57,3 +57,31 @@ PA／CKRS 各自全量回歸與 plugin ZIP tree 驗證見 `evidence/r8/`。
 - `TEST_ENV_ONLY`、`host_authenticity_verified=false`；非宿主簽章或 formal qualification。
 - 作品授權維持現狀；外部獨立評測、J5／宿主簽章僅可選待辦，不阻斷本地全功能使用。
 - 不改 GitHub ruleset／required check；不改原始上游；不改歷史證據。
+
+
+## 7. r9 FSC 全棧閉環實作落點（AES 0.8.0）
+
+| 需求 | 實作落點 | 測試 |
+|---|---|---|
+| REQ-049 DOP | `core/profiles/aes-joint.json`（purpose/nonblocking）、`src/aes/purpose.py`、`load_profile` 驗證 | `tests/test_ambp_r9_upgrade.py::test_r9_identity_profile_and_purpose`、`::test_r9_governance_routes_nonblocking_and_safety` |
+| REQ-050/051 RCC | `src/aes/closure.py`、`cli.py`（`aes closure project|verify|summary`） | `::test_r9_closure_projection_and_lineage`、`::test_r9_closure_cli_and_fail_closed`、`::test_r9_owner_summary_missing_metrics` |
+| REQ-052/053 TRC | `src/aes/tool_realization.py`、`cli.py`（`aes tools project|verify`） | `::test_r9_tool_realization_contract`、`::test_r9_tool_realization_negative_matrix` |
+| REQ-054 JIT | `src/aes/capability_routing.py`、`cli.py`（`aes capability registry|verify`） | `::test_r9_capability_routing_registry_and_decisions`、`::test_r9_capability_routing_violations` |
+| REQ-055 EDL | `scripts/edl_dogfood.py`（Tier B）、動態 metadata | `::test_r9_edl_dogfood_improves_and_rejects` |
+| REQ-056 CI | `.github/workflows/validate.yml`、`aes-global-p8-candidate.yml`、`requirements-aes-ci.lock`、`tests/conftest.py` | `::test_r9_ci_workflows_and_test_root_harness` |
+| REQ-057 preflight | `scripts/closure_preflight.py` | `::test_r9_closure_preflight_positive_and_negatives` |
+| REQ-058 summary | `src/aes/closure.py::owner_summary`、`cli.py` | `::test_r9_owner_summary_missing_metrics` |
+| REQ-059 matrix | `AMBP/r9/TOOLCHAIN-COVERAGE.tsv`、blueprint 03 | `::test_r9_toolchain_matrix_anti_downgrade` |
+| REQ-060 AMBP r9 | AMBP r9 sources/blueprint/OpenSpec/acceptance/bundle/CR-AES-026/authorization r11/plugin-dist/release ZIP/evidence | `::test_r9_sources_acceptance_and_bundle_compile`、`::test_r9_docs_cr_authorization_and_selfcheck`、`::test_r9_plugin_dist_lock_release_sync`、`::test_r9_evidence_artifacts_exist` |
+
+## 8. r9 驗收結果（本地 TEST_ENV_ONLY）
+
+- sources：27 turns／60 REQ／69 DAG／97 AC；`PLANNED`＝0。
+- 新 acceptance：AC-AES-78..97 全部 `PASS_TESTED`（其中 AC-93 為 `DOC_CONTRACT_TESTED`）。
+- 全量回歸：AES、PA、CKRS pytest；Tier A dogfood 7/7；EDL Tier B IMPROVED；closure preflight 正負測；manifest/secret scan；release ZIP v0.8.0 install/readback。
+
+## 9. r9 邊界
+
+- 本地證據 `TEST_ENV_ONLY`、`host_authenticity_verified=false`；不冒充宿主簽章/J5/formal qualification。
+- 歷史 r8 與更早 evidence/tag/ZIP bytes 不改寫；原始上游唯讀；ruleset 不變；無第四 plugin/runtime/scheduler。
+- 作品授權維持現狀；外部獨立評測、J5/宿主簽章為可選待辦；CEE 固定 DESCRIPTIVE_ONLY。

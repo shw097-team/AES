@@ -32,3 +32,25 @@
 - [x] bundle recompile + `verify_bundle`
 - [x] versioned build + install/readback
 - [x] `git push` + remote readback
+
+## r9 FSC 全棧閉環（2026.12.21-r9）
+
+- [x] T52／PASS_TESTED（REQ-049）：DOP purpose/nonblocking profile＋governance_route 正負測
+- [x] T53／PASS_TESTED（REQ-049）：advisory 非阻斷、安全仍阻、REPAIR_INTERNAL/DEGRADE_SCOPED_LIMITED
+- [x] T54／PASS_TESTED（REQ-050）：RCC universe/lineage exact-set；孤兒/cycle/降級拒
+- [x] T55／PASS_TESTED（REQ-051）：closure CLI project/verify/summary 正負測
+- [x] T56／PASS_TESTED（REQ-052）：TRC obligation 15 欄位/deadline/狀態分離；SBB 零副作用
+- [x] T57／PASS_TESTED（REQ-053）：tools project/verify CLI；UNRESOLVED pin/orphan/unqualified 拒
+- [x] T58／PASS_TESTED（REQ-054）：14 能力路由四狀態；triggered 未調用/orphan/未考慮拒
+- [x] T59／PASS_TESTED（REQ-055）：EDL Tier B 真缺陷 same-task red→green；動態 metadata；REJECTED 負測
+- [x] T60／PASS_TESTED（REQ-056）：CI pinned sibling/hash-locked/root harness；native missing 負測；ruleset 不變
+- [x] T61／PASS_TESTED（REQ-057）：closure_preflight positive STRUCTURAL_PASS_ONLY；4 負測 FAIL_CLOSED exit1
+- [x] T62／PASS_TESTED（REQ-058）：Owner summary；缺值 NOT_MEASURED、不填零
+- [x] T63／DOC_CONTRACT_TESTED（REQ-059）：具名工具/選型/工作流矩陣；防降級/退役 claim 檢查
+- [x] T64／PASS_TESTED（REQ-060）：AMBP r9 四 PACK/bundle/OpenSpec/CR-AES-026/AC-78..97；版本 0.8.0；PLANNED=0
+- [x] T65／PASS_TESTED（REQ-060）：plugin-dist runtime/profile/lock/bundle 同步；verify_bundle digest 一致
+- [x] T66／PASS_TESTED（REQ-060）：release ZIP v0.8.0、manifest/secret scan/install readback
+- [x] T67／PASS_TESTED（REQ-060）：AES/PA/CKRS 全量回歸＋Tier A dogfood＋EDL＋closure preflight raw
+- [x] T68／PASS_TESTED（REQ-060）：r9 自檢（破壞性缺漏/來源反向/整合回歸/飄移/覆蓋/防降級/可行/治理）
+- [x] T69／PASS_TESTED（REQ-060）：commit/push/tag v0.8.0/remote readback；歷史 bytes 不改寫
+- [x] sources r9：27 turns／60 REQ／69 DAG／97 AC；AC-78..97 PASS_TESTED（AC-93 DOC_CONTRACT_TESTED）。

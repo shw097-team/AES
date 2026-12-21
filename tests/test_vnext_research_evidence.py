@@ -1,5 +1,6 @@
 import json
 import hashlib
+import os
 import shutil
 from pathlib import Path
 
@@ -123,7 +124,8 @@ def test_research_handoff_rejects_legacy_artifacts(tmp_path):
 
 
 def test_research_request_uses_pinned_v050_cli(tmp_path):
-    ckrs_root = ROOT.parent / "AES-CKRS" / "plugin-dist" / "ckrs"
+    ckrs_root = Path(os.environ.get("AES_CKRS_TEST_ROOT")
+                     or (ROOT.parent / "AES-CKRS")) / "plugin-dist" / "ckrs"
     if not (ckrs_root / "scripts" / "ckrs.py").is_file():
         pytest.skip("frozen AES-CKRS sibling snapshot absent")
     out = tmp_path / "req-run"

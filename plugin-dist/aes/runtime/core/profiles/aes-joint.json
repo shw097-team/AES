@@ -3,9 +3,9 @@
   "kind": "AES_JOINT_PROFILE",
   "profile": "aes-joint",
   "status": "ACTIVE",
-  "product_version": "0.7.0",
-  "ambp_revision": "2026.12.21-r8",
-  "runtime": "native-codex",
+  "product_version": "0.8.0",
+  "ambp_revision": "2026.12.21-r9",
+  "runtime": "V080_FULLSTACK_FSC_IMPLEMENTED_LOCAL_TESTED",
   "canonical_task_source": "existing-openspec-working-change",
   "canonical_writer": "main",
   "plugin_bindings": {
@@ -103,17 +103,70 @@
   },
   "claim_status": {
     "native_plan_e2e": "LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION",
-    "formal_release": "RELEASED_MAIN_PRIMARY_V0_7_0"
+    "formal_release": "RELEASED_MAIN_PRIMARY_V0_8_0"
   },
   "vnext_runtime": {
     "schema_version": 1,
     "enabled": true,
     "engine": "thin-control-plane-r2",
     "contract_schema": "core/contracts/aes-vnext.schema.json",
-    "runtime_status": "V070_R2_P8_IMPLEMENTED_LOCAL_TESTED"
+    "runtime_status": "V080_FULLSTACK_FSC_IMPLEMENTED_LOCAL_TESTED"
   },
-  "release_status": "MAIN_PRIMARY_RELEASED_V0_7_0",
-  "release_tag": "v0.7.0",
+  "release_status": "MAIN_PRIMARY_RELEASED_V0_8_0",
+  "release_tag": "v0.8.0",
   "ambp_status": "AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION",
-  "r2_p8_status": "IMPLEMENTED_LOCAL_TESTED"
+  "r2_p8_status": "IMPLEMENTED_LOCAL_TESTED",
+  "purpose": {
+    "id": "PERSONAL_PRIVATE_COMMUNITY",
+    "label_zh": "單一非工程背景 Owner、個人及經授權私人社群",
+    "governance": "ADVISORY_NONBLOCKING_UNLESS_SAFETY_OR_SCOPE_CHANGE"
+  },
+  "nonblocking": [
+    "OWNER_WORK_LICENSE_SELECTION",
+    "EXTERNAL_INDEPENDENT_EVALUATION",
+    "J5_HOST_SIGNATURE"
+  ],
+  "capability_routing": {
+    "enabled": true,
+    "require_all_considered": true,
+    "statuses": [
+      "INVOKED",
+      "NOT_TRIGGERED",
+      "BLOCKED",
+      "SKIPPED_BY_POLICY"
+    ],
+    "registry_size": 14,
+    "orphan_output_is_defect": true,
+    "triggered_authorized_must_invoke": true
+  },
+  "tool_realization": {
+    "policies": [
+      "REQUIRED_BOOTSTRAP",
+      "BEFORE_USE",
+      "CONDITIONAL_JIT",
+      "OPTIONAL",
+      "NATIVE_PROVIDED",
+      "METHOD_ONLY",
+      "EXTERNAL_HOLD"
+    ],
+    "states": [
+      "RESOLVED",
+      "INSTALLED",
+      "WIRED",
+      "QUALIFIED",
+      "ACTIVE"
+    ],
+    "require_dag_deadline": true,
+    "sbb_side_effect_free": true
+  },
+  "closure": {
+    "contract": "AES_RCC_CLOSURE_CONTRACT",
+    "r8_baseline_requirements": 48,
+    "r9_cohort": [
+      "REQ-AES-049",
+      "REQ-AES-060"
+    ],
+    "require_task_and_case": true,
+    "claim_ceiling": "STRUCTURAL_PASS_ONLY"
+  }
 }

@@ -23,3 +23,10 @@ AES 是 PA-ASES × CKRS 的 thin execution control plane；唯一 Owner、Main �
 ## 邊界
 
 作品授權維持現狀；外部評測、J5／宿主簽章列可選待辦，不阻斷；CEE `DESCRIPTIVE_ONLY`；不改 ruleset；歷史資料不改寫。
+
+
+## r9 FSC 設計
+
+- RCC/TRC/EDL/DOP/JIT 全部投影到既有 AES profile/orchestrator/plan_registry/bundle/Assure/Deliver；不新增 scheduler/daemon/第四 plugin。
+- 新模組皆 stdlib-only：closure.py、tool_realization.py、capability_routing.py、purpose.py；scripts/closure_preflight.py、scripts/edl_dogfood.py。
+- 所有新功能結果固定 STRUCTURAL_PASS_ONLY / TEST_ENV_ONLY；本地證據不冒充宿主簽章或 formal qualification。

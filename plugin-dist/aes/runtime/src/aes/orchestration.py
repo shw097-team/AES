@@ -256,7 +256,8 @@ def load_profile(root: str | Path) -> dict:
         "plugin_bindings", "max_delivery_rounds", "early_stop_on_acceptance",
         "reset_rounds_on_resume", "max_same_root_cause_strategies", "lanes",
         "activation", "budget", "release_separate", "allow_unapproved_effects",
-        "unknown_effect_policy", "modes", "claim_status",
+        "unknown_effect_policy", "modes", "claim_status", "purpose",
+        "nonblocking", "capability_routing", "tool_realization", "closure",
     )
     for key in required:
         if key not in profile:
@@ -366,8 +367,46 @@ def load_profile(root: str | Path) -> dict:
             _bad_profile(f"claim_status.{key} 必須是非空字串")
     if claim["native_plan_e2e"] != "LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION":
         _bad_profile("native_plan_e2e 必須維持 LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION")
-    if claim["formal_release"] != "RELEASED_MAIN_PRIMARY_V0_7_0":
-        _bad_profile("formal_release 必須等於 RELEASED_MAIN_PRIMARY_V0_7_0")
+    if claim["formal_release"] != "RELEASED_MAIN_PRIMARY_V0_8_0":
+        _bad_profile("formal_release 必須等於 RELEASED_MAIN_PRIMARY_V0_8_0")
+    purpose = profile["purpose"]
+    if not isinstance(purpose, dict) or purpose.get("id") != "PERSONAL_PRIVATE_COMMUNITY":
+        _bad_profile("purpose.id 必須是 PERSONAL_PRIVATE_COMMUNITY")
+    if not isinstance(purpose.get("governance"), str) or not purpose["governance"].strip():
+        _bad_profile("purpose.governance 必須非空")
+    if profile["nonblocking"] != ["OWNER_WORK_LICENSE_SELECTION",
+                                  "EXTERNAL_INDEPENDENT_EVALUATION",
+                                  "J5_HOST_SIGNATURE"]:
+        _bad_profile("nonblocking 必須恰為三個已裁定可選項目")
+    cr = profile["capability_routing"]
+    if not isinstance(cr, dict):
+        _bad_profile("capability_routing 必須是物件")
+    if (cr.get("enabled") is not True or cr.get("require_all_considered") is not True
+            or cr.get("orphan_output_is_defect") is not True
+            or cr.get("triggered_authorized_must_invoke") is not True
+            or cr.get("registry_size") != 14
+            or cr.get("statuses") != ["INVOKED", "NOT_TRIGGERED", "BLOCKED", "SKIPPED_BY_POLICY"]):
+        _bad_profile("capability_routing 契約不符 r9")
+    tr = profile["tool_realization"]
+    if not isinstance(tr, dict):
+        _bad_profile("tool_realization 必須是物件")
+    if (tr.get("policies") != ["REQUIRED_BOOTSTRAP", "BEFORE_USE", "CONDITIONAL_JIT",
+                               "OPTIONAL", "NATIVE_PROVIDED", "METHOD_ONLY", "EXTERNAL_HOLD"]
+            or tr.get("states") != ["RESOLVED", "INSTALLED", "WIRED", "QUALIFIED", "ACTIVE"]
+            or tr.get("require_dag_deadline") is not True
+            or tr.get("sbb_side_effect_free") is not True):
+        _bad_profile("tool_realization 契約不符 r9")
+    cl = profile["closure"]
+    if not isinstance(cl, dict):
+        _bad_profile("closure 必須是物件")
+    if (cl.get("contract") != "AES_RCC_CLOSURE_CONTRACT"
+            or cl.get("r8_baseline_requirements") != 48
+            or cl.get("r9_cohort") != ["REQ-AES-049", "REQ-AES-060"]
+            or cl.get("require_task_and_case") is not True
+            or cl.get("claim_ceiling") != "STRUCTURAL_PASS_ONLY"):
+        _bad_profile("closure 契約不符 r9")
+    if profile.get("runtime") != "V080_FULLSTACK_FSC_IMPLEMENTED_LOCAL_TESTED":
+        _bad_profile("runtime 必須是 V080_FULLSTACK_FSC_IMPLEMENTED_LOCAL_TESTED")
     return profile
 
 

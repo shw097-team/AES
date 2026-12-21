@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CKRS_COPY = ROOT.parent / "AES-CKRS"
+CKRS_COPY = Path(os.environ.get("AES_CKRS_TEST_ROOT") or (ROOT.parent / "AES-CKRS")).resolve()
 CKRS_CLI = CKRS_COPY / "plugin-dist" / "ckrs" / "scripts" / "ckrs.py"
 RUN = ROOT / "evidence" / "external" / "ckrs-v050-run-2026-12-20"
 

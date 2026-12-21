@@ -1,4 +1,4 @@
-# AES Change Request Register — 2026-12-21（v0.7.0 / AMBP 2026.12.21-r8）
+# AES Change Request Register — 2026-12-21（v0.8.0 / AMBP 2026.12.21-r9）
 
 | 欄位 | 內容 |
 |---|---|
@@ -154,3 +154,13 @@ v0.3.0 建立 AMBP r3、工程 LOOP 與交付 readback；完整證據保留於 v
 - **狀態**：R2-P8 `IMPLEMENTED_LOCAL_TESTED`；P8 acceptance 不再有 `PLANNED`／runtime 缺口；本地證據為 `TEST_ENV_ONLY`、`host_authenticity_verified=false`。
 - **可選待辦**：作品授權現狀、外部獨立評測、J5／宿主簽章不阻斷全功能使用，不列 HOLD；ruleset 不變。
 - **保留**：舊 tags／release ZIP bytes／歷史 evidence 不改寫；原始上游唯讀。
+
+
+### CR-AES-026 — AES 全棧工程閉環 FSC-2026.12.21-r1 升級（v0.8.0 / AMBP r9）（現行）
+
+- **Disposition**：`AUTHORIZED_BY_OWNER_TASK_2026_12_21`（Owner 預授權：修補升級後新版 AMBP 直接升格主用＋可執行施工，並授權本機憑證推送 `shw097-team/AES`）。
+- **來源**：《AES全棧工程閉環_升級藍圖》(AES-FSC-2026.12.21-r1)、《AES 全棧閉環_升級_討論》、AES_Workspace `HANDOFF.md` 與 r8 baseline 證據。
+- **內容**：AMBP `2026.12.21-r8` → `2026.12.21-r9`；新增 REQ-AES-049..060、DAG T52–T69、AC-AES-78..97；實作 DOP／RCC／TRC／EDL／JIT 投影與 CLI、CI 修補、closure preflight；重建 bundle、同步 profile/lock/plugin-dist、版本化 release v0.8.0 與證據。
+- **版本**：AES `0.7.0` → `0.8.0`；授權維持三 plugins（藍圖編譯器 `0.4.0`、FDE Stack `0.2.0`、CKRS `0.6.0`）；不新增第四 plugin/runtime/scheduler（new_schedulers=0、new_runtimes=0）。
+- **狀態分離**：package release `MAIN_PRIMARY_RELEASED_V0_8_0`、tag `v0.8.0`；AMBP `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`；本地證據 `TEST_ENV_ONLY`、`host_authenticity_verified=false`；CEE `DESCRIPTIVE_ONLY`；作品授權、外部獨立評測、J5／宿主簽章為可選待辦不阻斷；ruleset/required check 不變。
+- **保留**：舊 v0.5.0/v0.6.0/v0.6.1/v0.7.0 tags／ZIP bytes／歷史 evidence 與 r8 artifacts 不改寫；原始上游唯讀。

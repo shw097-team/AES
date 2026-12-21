@@ -28,6 +28,11 @@
 - **effects_v2.py (IMPLEMENTED)**：R2-P5：stable effect_id/attempt_id、UNKNOWN reconcile、NOT_APPLIED 一次重試、telemetry UNKNOWN/null、no-progress guard；已於 v0.5.0/r6 實作並本地測試（v0.4 baseline 之後）
 - **AMBP r7 upgrade package**：2026.12.21-r7 主用＋可執行施工定案：sources/四 PACK/OpenSpec/acceptance/CR/Owner auth/lock/profile/plugin-dist runtime 同步
 - **R2-P8 candidate construction plan**：U00–U09 / I00–I11 / P0–P9 / C00–C10 對應之 T39–T50；新能力以 reference/skill 候選方式施工
+- **closure runtime (RCC)**：src/aes/closure.py：requirement universe/lineage/exact-set 投影、ledger evaluate、Owner summary；stdlib-only
+- **tool realization runtime (TRC)**：src/aes/tool_realization.py：ToolObligation 投影、policy enum、realization state/pin/probe/consumer fail-closed 判定
+- **capability routing runtime (JIT)**：src/aes/capability_routing.py：14 能力 registry、CapabilityDecision 四狀態、routing violation/orphan 檢核
+- **purpose governance runtime (DOP)**：src/aes/purpose.py：governance_route 將 optional 裁定轉 ADVISORY、安全/授權維持 scoped block
+- **closure preflight and EDL scripts**：scripts/closure_preflight.py（stdlib 結構預檢）、scripts/edl_dogfood.py（Tier B 同題 red→green）
 
 ## 契約
 
@@ -101,6 +106,13 @@
 - `Acceptance status discipline`：PASS_TESTED requires independent oracle + existing exact test node + real run at commit/tree + raw receipt at compatible evidence class; DOC_CONTRACT_TESTED only proves document/contract presence; AC-48..56 and AC-57..58 are local TEST_ENV_ONLY PASS_TESTED with exact nodes; R2-P8 runtime AC-60..68/72/74/75/77 are PASS_TESTED
 - `r7 CR-U04 same-DB coherence`：RoundGuard.init 同 mission goal_bindings 沿用；plan_registry binding_json NULL 具名處理；activation 單一權威；對應 AC-AES-60
 - `r7 P8 anti-downgrade`：r8 P8 anti-downgrade: OIRP/AIKD/CEE/SBB/RCA/host/dogfood runtime 不得降級 thin 控制面為 passive；不得自動安裝工具；不改第四 plugin/runtime/scheduler；對應 AC-AES-60..68/72/74/75/77
+- `core/profiles/aes-joint.json r9`：product_version=0.8.0／ambp_revision=2026.12.21-r9；purpose=PERSONAL_PRIVATE_COMMUNITY；nonblocking 三項；capability_routing 14 能力；tool_realization policy enum；三輪/early stop/不重置/2 策略不變；claim_status 僅 native_plan_e2e 與 formal_release
+- `AES_RCC_CLOSURE_CONTRACT`：mission_id/revision/requirements/tasks/cases/errors/status；r9 cohort 必具 task+case；exact-set；cycle/orphan/降級 fail-closed；STRUCTURAL_PASS_ONLY
+- `AES_TOOL_OBLIGATION`：15 欄位；policy ∈ REQUIRED_BOOTSTRAP/BEFORE_USE/CONDITIONAL_JIT/OPTIONAL/NATIVE_PROVIDED/METHOD_ONLY/EXTERNAL_HOLD；consumer 必在 tasks；install_task 必為 consumer 前置依賴
+- `AES_TOOL_REALIZATION_RECEIPT`：state ∈ RESOLVED/INSTALLED/WIRED/QUALIFIED/ACTIVE；Qualified/Active 需 probe_ref/authorization_ref/readback_ref/install_ref；pin 非 latest/UNRESOLVED 且匹配；consumer 必在 consumed_by
+- `AES_CAPABILITY_DECISION`：14 能力逐一被考慮；四狀態；triggered+authorized 未 INVOKED 為 routing violation；INVOKED 需 raw_ref/producer/consumer/consumption_ref；缺 consumer 為 orphan
+- `AES_EDL_DOGFOOD_REPORT`：動態 version/ambp_revision；before red→patch→after green 且 same oracle digest 才 IMPROVED；否則 REJECTED；tokens/cost 缺值 NOT_MEASURED
+- `AES_OWNER_SUMMARY`：metrics 17 欄；缺值 NOT_MEASURED 不補 0；derived 比率缺值 null；owner_decision_required 僅 scope 真變更
 
 ## 宿主角色
 
@@ -109,3 +121,4 @@
 - Git (worktree/Main merge)：R2-P4 delegation.py 已於 v0.5.0/r6 加入本機 git worktree/base-head/scope 檢查與測試；完整 native worktree/merge 證據仍為 TEST_ENV_ONLY（VERIFIED_LOCAL_GIT_BASE_ONLY）
 - ChatGPT Chat/Work：非本次必要宿主；不得借用其證據（LIMITED_NOT_TESTED）
 - CKRS v0.5.0 frozen/installed plugin：OutcomeContract/JIT/search/evidence/report-audit/manifest；結構 TEST_ENV_ONLY；0.6.x 僅反例（VERIFIED_READBACK_0_5_0）
+- Native Codex host + GitHub Actions clean clone：contract tests 以 AES_CKRS_TEST_ROOT 或 sibling 解析 pinned CKRS；host process probe 以 deterministic fixture 做 contract 測試並保留 missing-codex 負測；真正 native lane 另於授權 host 執行；workflow 不改 required check identity/ruleset（LOCAL_STRUCTURAL_AND_CLEAN_CLONE_CONTRACT）

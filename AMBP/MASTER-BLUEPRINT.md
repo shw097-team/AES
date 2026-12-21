@@ -1,49 +1,48 @@
-# AES Master Blueprint（v0.7.0／AMBP 2026.12.21-r8）
+# AES Master Blueprint（v0.8.0／AMBP 2026.12.21-r9）
 
 ## 1. 身份
 
 | 項目 | 值 |
 |---|---|
-| Product | AES `0.7.0`（Agentic Engineering Stack） |
-| AMBP | `2026.12.21-r8`；`AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION` |
-| Release | `RELEASED_MAIN_PRIMARY_V0_7_0`；tag `v0.7.0` |
-| Runtime | `V070_R2_P8_IMPLEMENTED_LOCAL_TESTED` |
+| Product | AES `0.8.0`（Agentic Engineering Stack） |
+| AMBP | `2026.12.21-r9`；`AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION` |
+| Release | `RELEASED_MAIN_PRIMARY_V0_8_0`；tag `v0.8.0` |
+| Runtime | `V080_FULLSTACK_FSC_IMPLEMENTED_LOCAL_TESTED` |
 | Plugins | blueprint-compiler `0.4.0`；fde-stack `0.2.0`；CKRS `0.6.0` |
 | CKRS tree | `6ec12a4d597fd94036e0cf58139ed9dc91a576c0213f9258e245f31ca956ded1` |
 | Evidence | `TEST_ENV_ONLY`；`host_authenticity_verified=false` |
 
-## 2. 架構
+## 2. 架構（不新增第四 runtime）
 
-- AES 是 thin execution control plane：以 Native Codex 的 Goal／Plan／subagent／worktree／resume 為宿主，不重作原生研究能力。
-- 3 個既有 plugin ＋ 1 個 `aes-joint` profile family ＋ 1 個 `python -m aes` CLI；無第四 plugin／runtime／scheduler／第二 canonical writer。
-- 狀態權威：Goal/Plan 由宿主；持久 PlanRevision、activation、grant、lease、effect、acceptance 由 AES `RoundGuard` SQLite；PA 只存從屬 checkpoint；CKRS run 由 CKRS CLI。
+- AES 是 thin execution control plane：以 Native Codex Goal/Plan/subagent/worktree/resume 為宿主。
+- 3 個既有 plugin ＋ 1 個 `aes-joint` profile family ＋ `python -m aes` CLI；無第四 plugin／runtime／scheduler／第二 canonical writer。
+- r9 五項升級全部投影到既有控制面：
+  - DOP：profile `purpose`/`nonblocking` ＋ `src/aes/purpose.py`；
+  - RCC：`src/aes/closure.py` ＋ `aes closure`；
+  - TRC：`src/aes/tool_realization.py` ＋ `aes tools`；
+  - JIT：`src/aes/capability_routing.py` ＋ `aes capability`；
+  - EDL：`scripts/edl_dogfood.py`、`scripts/closure_preflight.py`。
 
-## 3. 核心契約
+## 3. r9 核心契約
 
-- `PlanRevision`：append-only、CAS、舊版 immutable、每 mission 至多一 ACTIVE、變更下游 `REVISION_INVALIDATED`。
-- `ExecutionGrant`／`GrantVerificationReceipt`／`LaneLease`：每次 task/effect 前由 AES `verify-grant` 新鮮輸出 ALLOW／DENY；缺 lease／fencing／scope 一致即拒。
-- `DelegationReceipt`／`HostEventVerificationReceipt`：worktree／subagent 證據；`HOST_RAW_VERIFIED_LOCAL` 仍為本地 raw 驗證，非宿主簽章；`COOPERATIVE_OBSERVATION` 不進 strict。
-- `AcceptanceReceipt`／`ReviewerReceipt`：exact cases、oracle、test raw、fresh reviewer；缺任一 raw 不得 ACCEPT。
-- `CKRSResearchRequest`／`CKRSResearchHandoff`：request／brief／scope／plan／task binding，結構完整不等於語義品質。
-- `AESIntegrationEvidenceManifest`：相對 POSIX 路徑、SHA-256、bytes，missing／unlisted／tamper／unsafe／duplicate 全拒。
+- `AES_RCC_CLOSURE_CONTRACT`：r8 baseline=VERIFIED_SAME_OUTCOME；r9 cohort REQ-049..060 必具 task+case；exact-set、無孤兒/cycle/降級；只宣稱 STRUCTURAL_PASS_ONLY。
+- `AES_TOOL_OBLIGATION`：15 欄位＋7 policy；DAG deadline；Resolved≠Installed≠Wired≠Qualified≠Active；Active 需消費 receipt；SBB 零副作用。
+- `AES_CAPABILITY_DECISION`：14 能力逐一被考慮；四狀態；triggered+authorized 未調用為 routing violation；INVOKED 缺 consumer 為 orphan。
+- `AES_EDL_DOGFOOD_REPORT`：動態 metadata；same oracle digest 的 before red→after green 才 IMPROVED，否則 REJECTED。
+- `AES_OWNER_SUMMARY`：缺值 NOT_MEASURED、derived null、不補 0。
 
-## 4. R2-P8 runtime（全部 IMPLEMENTED_LOCAL_TESTED）
+## 4. 防降級與邊界
 
-| AC | 能力 | 實作落點 |
-|---|---|---|
-| 60 | 同 DB goal binding／activation 單一權威 | `round_guard.py`、`plan_registry.py`、`orchestrator.py` |
-| 61 | OIRP role strict projection／反向閉合 | `AES-PA-ASES/src/pa_ases/compiler.py`、`oirp.py` |
-| 62 | AIKD DOC-00／EEE／12-slot／NRTV 介面 | `AES-CKRS/.../ckrs_runtime/aikd.py` |
-| 63 | CEE DESCRIPTIVE_ONLY／evidence 加嚴 | `cee.py`、`r5_contracts.py`、evidence references |
-| 64 | SBB Named→Selected→Qualified→Active | `AES-PA-ASES/src/pa_ases/sbb.py` |
-| 65 | RCA Specialist R0–R3／八責任／C08 | `AES-PA-ASES/src/pa_ases/rca.py`、`.codex/agents/rca_investigator.toml` |
-| 66/74 | strict gate／exact members／expected IDs | `paases_evidence.py`、`paases_bridge.py`、`gate.py`、`assure.py`、`deliver.py` |
-| 67/75 | strict_guard／handoff binding／tree pin | `strict_guard.py`、`research_adapter.py`、`ckrs_v050_bridge.py`、`tree_pin.py` |
-| 68 | host raw／probe／local lanes／CI lock | `host_adapter.py`、`orchestration.py`、workflow、`requirements-aes-ci.lock` |
-| 72 | T-G28 七類整合 dogfood | `scripts/dogfood_p8.py` |
+- CEE 固定 `DESCRIPTIVE_ONLY`；不恢復撤回之相對優勢 claim。
+- 作品授權維持現狀；外部獨立評測、J5／宿主簽章為可選待辦，不阻斷。
+- `TEST_ENV_ONLY`、`host_authenticity_verified=false`；舊 tags／bytes／歷史 evidence 不改寫；原始上游唯讀；ruleset 不變。
 
-## 5. 防降級與邊界
+## 5. r8 歷史能力（保留）
 
-- CEE 只描述性；撤回之相對優勢比較需求不恢復。
-- 作品授權維持現狀、外部獨立評測、J5／宿主簽章列可選待辦，不阻斷本地全功能使用。
-- `TEST_ENV_ONLY`、`host_authenticity_verified=false`、不改原始上游、不改舊 tags／bytes／歷史 evidence、不改 ruleset。
+R2-P8 runtime（OIRP、AIKD、CEE／evidence、SBB、RCA Specialist、strict gate／Assure／Deliver、CKRS handoff／tree pin、host／dogfood）維持 `IMPLEMENTED_LOCAL_TESTED`；r9 全量回歸確保不回退。
+
+## 6. r8 歷史核心契約（保留，r9 全量回歸涵蓋）
+
+GoalBinding、TaskSpec、PlanRevision、NativeBindingReceipt、DispatchTicket、HostEventEnvelope、HostEventVerificationReceipt、DelegationReceipt、ExecutionGrant、GrantVerificationReceipt、LaneLease、EffectAttempt、AcceptanceReceipt、ReviewerReceipt、CKRSResearchRequest、CKRSResearchHandoff、AESIntegrationEvidenceManifest、HOST_RAW_VERIFIED_LOCAL、COOPERATIVE_OBSERVATION、NATIVE_BINDING_UNAVAILABLE、UNENFORCED_NATIVE_DIRECT、DoR、DOC_CONTRACT_TESTED。
+
+R2-P0、R2-P1、R2-P2、R2-P3、R2-P4、R2-P5、R2-P6、R2-P7、R2-P7-PG、R2-P8 全部維持 IMPLEMENTED_LOCAL_TESTED（歷史 r8 報告見 `AMBP/r8/`、`evidence/r8/`）。

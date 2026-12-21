@@ -476,6 +476,47 @@ def build_parser() -> argparse.ArgumentParser:
     mv = sub.add_parser("verify-manifest", help="唯讀驗證 manifest 與 run dir")
     mv.add_argument("--manifest", required=True)
     mv.add_argument("--run-dir", required=True)
+
+    # ---- AMBP r9: RCC / TRC / JIT routing / purpose governance projections ----
+    cl = sub.add_parser("closure", help="RCC：需求→能力→任務→驗收閉合投影")
+    csub2 = cl.add_subparsers(dest="closure_cmd", required=True)
+    cproj = csub2.add_parser("project", help="從 sources/cases 投影 closure contract")
+    cproj.add_argument("--sources", default=None)
+    cproj.add_argument("--cases", default=None)
+    cproj.add_argument("--out", default=None)
+    cver = csub2.add_parser("verify", help="以 ledger 檢驗 closure contract")
+    cver.add_argument("--contract", required=True)
+    cver.add_argument("--ledger", required=True)
+    cver.add_argument("--out", default=None)
+    csum = csub2.add_parser("summary", help="Owner 摘要（缺值 NOT_MEASURED）")
+    csum.add_argument("--metrics", required=True)
+    csum.add_argument("--out", default=None)
+
+    tl = sub.add_parser("tools", help="TRC：工具落地義務投影與判定")
+    tsub = tl.add_subparsers(dest="tools_cmd", required=True)
+    tproj = tsub.add_parser("project", help="由 tool spec 與 DAG 投影義務")
+    tproj.add_argument("--spec", required=True)
+    tproj.add_argument("--dag", required=True)
+    tproj.add_argument("--out", default=None)
+    tver = tsub.add_parser("verify", help="驗證 tool realization receipt")
+    tver.add_argument("--obligation", required=True)
+    tver.add_argument("--receipt", required=True)
+    tver.add_argument("--accepted-tasks", default=None)
+    tver.add_argument("--out", default=None)
+
+    cp = sub.add_parser("capability", help="JIT：能力清冊與 routing decision 檢核")
+    cpsub = cp.add_subparsers(dest="capability_cmd", required=True)
+    cpreg = cpsub.add_parser("registry", help="列出全部被考慮的能力")
+    cpreg.add_argument("--out", default=None)
+    cpv = cpsub.add_parser("verify", help="檢核 task 能力 routing decisions")
+    cpv.add_argument("--decisions", required=True)
+    cpv.add_argument("--out", default=None)
+
+    pp = sub.add_parser("purpose", help="DOP：用途驅動治理路由")
+    ppsub = pp.add_subparsers(dest="purpose_cmd", required=True)
+    ppc = ppsub.add_parser("check", help="路由單一治理項目")
+    ppc.add_argument("--item", required=True)
+    ppc.add_argument("--out", default=None)
     return ap
 
 
@@ -801,6 +842,80 @@ def _dispatch(args) -> dict:
         return evidence.build_manifest(args.run_dir, args.out, exclude=args.exclude)
     if cmd == "verify-manifest":
         return evidence.verify_manifest(args.manifest, args.run_dir)
+    if cmd == "closure":
+        from . import closure
+        if args.closure_cmd == "project":
+            src = args.sources or str(_repo_root() / "AMBP" / "sources.json")
+            cases = args.cases or str(_repo_root() / "AMBP" / "acceptance" / "cases.tsv")
+            sources, sdig = closure.read_sources(src)
+            rows, cdig = closure.read_cases(cases)
+            contract = closure.project_universe(sources, rows)
+            contract["source_digest"] = sdig
+            contract["cases_digest"] = cdig
+            errs = closure.validate_contract(contract)
+            contract["ok"] = not errs
+            contract["status"] = "STRUCTURAL_PASS_ONLY" if not errs else "FAIL_CLOSED"
+            contract["errors"] = sorted(set(contract.get("errors", []) + errs))
+            _write_out(contract, args.out)
+            return contract
+        if args.closure_cmd == "verify":
+            contract = _read_json(args.contract)
+            ledger = _read_json(args.ledger)
+            res = closure.evaluate_ledger(contract, ledger)
+            _write_out(res, args.out)
+            return res
+        if args.closure_cmd == "summary":
+            res = closure.owner_summary(_read_json(args.metrics))
+            _write_out(res, args.out)
+            return res
+        raise AESError("UNKNOWN_COMMAND", f"closure {args.closure_cmd}")
+    if cmd == "tools":
+        from . import tool_realization
+        if args.tools_cmd == "project":
+            specs = _read_json(args.spec)
+            if isinstance(specs, dict) and isinstance(specs.get("tools"), list):
+                specs = specs["tools"]
+            dag = _read_json(args.dag)
+            if isinstance(dag, dict) and isinstance(dag.get("tasks"), dict):
+                tasks = dag["tasks"]
+            elif isinstance(dag, list):
+                tasks = {row["task_id"]: {"depends_on": [d for d in str(row.get("depends_on", "")).split(",") if d]}
+                         for row in dag}
+            else:
+                tasks = {k: {"depends_on": list(v.get("depends_on", []))} for k, v in dag.items()}
+            res = tool_realization.project_obligations(specs, tasks)
+            _write_out(res, args.out)
+            return res
+        if args.tools_cmd == "verify":
+            ob = _read_json(args.obligation)
+            receipt = _read_json(args.receipt)
+            accepted = None
+            if args.accepted_tasks:
+                accepted = [x.strip() for x in args.accepted_tasks.split(",") if x.strip()]
+            res = tool_realization.evaluate_realization(ob, receipt, accepted)
+            _write_out(res, args.out)
+            return res
+        raise AESError("UNKNOWN_COMMAND", f"tools {args.tools_cmd}")
+    if cmd == "capability":
+        from . import capability_routing
+        if args.capability_cmd == "registry":
+            res = capability_routing.registry()
+            _write_out(res, args.out)
+            return res
+        if args.capability_cmd == "verify":
+            payload = _read_json(args.decisions)
+            decisions = payload.get("decisions") if isinstance(payload, dict) else payload
+            res = capability_routing.evaluate_routing(decisions)
+            _write_out(res, args.out)
+            return res
+        raise AESError("UNKNOWN_COMMAND", f"capability {args.capability_cmd}")
+    if cmd == "purpose":
+        from . import purpose
+        if args.purpose_cmd == "check":
+            res = purpose.governance_route(_read_json(args.item))
+            _write_out(res, args.out)
+            return res
+        raise AESError("UNKNOWN_COMMAND", f"purpose {args.purpose_cmd}")
     raise AESError("UNKNOWN_COMMAND", str(cmd))
 
 

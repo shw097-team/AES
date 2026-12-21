@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "revision": "2026.12.21-r9",
+  "kind": "AES_DESTRUCTIVE_GAP_TESTS",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "open_blocking": 0,
+  "total": 16,
+  "cases": [
+    {
+      "id": "DG-01",
+      "scenario": "purpose nonblocking optional阻斷",
+      "expected_failure_closed": "governance_route -> ADVISORY_NONBLOCKING",
+      "test": "test_r9_governance_routes_nonblocking_and_safety"
+    },
+    {
+      "id": "DG-02",
+      "scenario": "真實安全/秘密/未授權公開發布仍阻",
+      "expected_failure_closed": "BLOCK_AFFECTED_SCOPE",
+      "test": "test_r9_governance_routes_nonblocking_and_safety"
+    },
+    {
+      "id": "DG-03",
+      "scenario": "profile purpose/nonblocking 竄改",
+      "expected_failure_closed": "PROFILE_INVALID",
+      "test": "test_r9_identity_profile_and_purpose"
+    },
+    {
+      "id": "DG-04",
+      "scenario": "RCC r9 cohort 缺 task 或 case",
+      "expected_failure_closed": "REQ_ORPHAN_TASK/REQ_ORPHAN_CASE",
+      "test": "test_r9_closure_projection_and_lineage"
+    },
+    {
+      "id": "DG-05",
+      "scenario": "RCC DAG cycle / missing dep",
+      "expected_failure_closed": "DAG_CYCLE/DAG_DEP_MISSING",
+      "test": "test_r9_closure_projection_and_lineage"
+    },
+    {
+      "id": "DG-06",
+      "scenario": "closure ledger stale subject / missing raw / unmet dep / unexpected case",
+      "expected_failure_closed": "CASE_STALE_SUBJECT/CASE_EVIDENCE_MISSING/UNMET_DEPENDENCY/UNEXPECTED_CASE",
+      "test": "test_r9_closure_cli_and_fail_closed"
+    },
+    {
+      "id": "DG-07",
+      "scenario": "TRC UNRESOLVED pin / latest / mismatch / unqualified / missing install / unconsumed",
+      "expected_failure_closed": "TOOL_* errors",
+      "test": "test_r9_tool_realization_negative_matrix"
+    },
+    {
+      "id": "DG-08",
+      "scenario": "TRC consumer 非 DAG deadline edge / orphan consumer",
+      "expected_failure_closed": "TOOL_DEADLINE_NOT_EDGE/TOOL_CONSUMER_MISSING",
+      "test": "test_r9_tool_realization_contract"
+    },
+    {
+      "id": "DG-09",
+      "scenario": "JIT triggered+authorized 未調用 / 未考慮能力 / INVOKED 缺 consumer",
+      "expected_failure_closed": "ROUTING_VIOLATION/UNCONSIDERED_CAPABILITY/ORPHAN_OUTPUT",
+      "test": "test_r9_capability_routing_violations"
+    },
+    {
+      "id": "DG-10",
+      "scenario": "EDL 無修補重跑仍失敗 / 缺值補零",
+      "expected_failure_closed": "REJECTED/NOT_MEASURED",
+      "test": "test_r9_edl_dogfood_improves_and_rejects"
+    },
+    {
+      "id": "DG-11",
+      "scenario": "CI 缺 pinned sibling / 缺 codex / 不符 ruleset identity",
+      "expected_failure_closed": "checkout pin failure/BLOCKED_HOST_CAPABILITY/workflow assert",
+      "test": "test_r9_ci_workflows_and_test_root_harness"
+    },
+    {
+      "id": "DG-12",
+      "scenario": "preflight missing install / stale subject / unmet dependency / wrong case",
+      "expected_failure_closed": "FAIL_CLOSED exit1",
+      "test": "test_r9_closure_preflight_positive_and_negatives"
+    },
+    {
+      "id": "DG-13",
+      "scenario": "Owner summary 缺值填 0",
+      "expected_failure_closed": "NOT_MEASURED/null",
+      "test": "test_r9_owner_summary_missing_metrics"
+    },
+    {
+      "id": "DG-14",
+      "scenario": "工具選型未具名/降級為 optional/orphan runtime",
+      "expected_failure_closed": "TOOLCHAIN-COVERAGE.tsv matrix assert",
+      "test": "test_r9_toolchain_matrix_anti_downgrade"
+    },
+    {
+      "id": "DG-15",
+      "scenario": "AMBP r9 docs/acceptance/bundle 漂移或 PLANNED 殘留",
+      "expected_failure_closed": "sources/acceptance/bundle/openspec consistency",
+      "test": "test_r9_sources_acceptance_and_bundle_compile"
+    },
+    {
+      "id": "DG-16",
+      "scenario": "plugin-dist/lock/release ZIP 不同源或歷史 ZIP 被改寫",
+      "expected_failure_closed": "sync/zip/historical bytes assert",
+      "test": "test_r9_plugin_dist_lock_release_sync"
+    }
+  ]
+}

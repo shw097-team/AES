@@ -10,24 +10,24 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_v070_release_metadata_and_historical_bytes_preserved():
-    assert __version__ == "0.7.0"
-    assert AMBP_REVISION == "2026.12.21-r8"
+    assert __version__ == "0.8.0"
+    assert AMBP_REVISION == "2026.12.21-r9"
     profile = load_profile(ROOT)
-    assert profile["release_status"] == "MAIN_PRIMARY_RELEASED_V0_7_0"
-    assert profile["release_tag"] == "v0.7.0"
-    assert profile["claim_status"]["formal_release"] == "RELEASED_MAIN_PRIMARY_V0_7_0"
+    assert profile["release_status"] == "MAIN_PRIMARY_RELEASED_V0_8_0"
+    assert profile["release_tag"] == "v0.8.0"
+    assert profile["claim_status"]["formal_release"] == "RELEASED_MAIN_PRIMARY_V0_8_0"
     assert profile["r2_p8_status"] == "IMPLEMENTED_LOCAL_TESTED"
     lock = json.loads((ROOT / "core" / "AES.lock.json").read_text(encoding="utf-8"))
-    assert lock["status"] == "RELEASED_MAIN_PRIMARY_V0_7_0"
+    assert lock["status"] == "RELEASED_MAIN_PRIMARY_V0_8_0"
     aes = lock["components"]["AES"]
     assert aes["governance_status"] == "AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION"
-    assert aes["release_status"] == "MAIN_PRIMARY_RELEASED_V0_7_0"
-    assert aes["release_tag"] == "v0.7.0"
-    assert lock["claim_boundaries"]["formal_release"] == "RELEASED_MAIN_PRIMARY_V0_7_0"
+    assert aes["release_status"] == "MAIN_PRIMARY_RELEASED_V0_8_0"
+    assert aes["release_tag"] == "v0.8.0"
+    assert lock["claim_boundaries"]["formal_release"] == "RELEASED_MAIN_PRIMARY_V0_8_0"
     assert (ROOT / "AMBP" / "OWNER-AUTHORIZATION-2026-12-21-r10.md").is_file()
     cr = (ROOT / "AMBP" / "governance" / "CR-REGISTER.md").read_text(encoding="utf-8")
     assert "CR-AES-025" in cr and "R2-P8" in cr
-    assert (ROOT / "RELEASE-v0.7.0.md").is_file()
+    assert (ROOT / "RELEASE-v0.8.0.md").is_file()
     # Historical published ZIP bytes remain immutable.
     old50 = ROOT / "release" / "aes-0.5.0-plugin.zip"
     assert old50.stat().st_size == 147580
@@ -50,7 +50,7 @@ def test_v070_plugin_package_manifest_and_zip():
     plugin_dir = ROOT / "plugin-dist" / "aes"
     manifest = json.loads((plugin_dir / "plugin.json").read_text(encoding="utf-8"))
     assert manifest["$schema"] == "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
-    assert manifest["name"] == "aes" and manifest["version"] == "0.7.0"
+    assert manifest["name"] == "aes" and manifest["version"] == "0.8.0"
     interface = manifest["extensions"]["com.openai"]["interface"]
     assert 0 < len(interface["shortDescription"]) <= 30
     assert isinstance(interface["capabilities"], list)
@@ -63,7 +63,7 @@ def test_v070_plugin_package_manifest_and_zip():
     assert (plugin_dir / "scripts" / "aes_cli.py").is_file()
     assert (plugin_dir / "runtime" / "src" / "aes" / "cli.py").is_file()
     assert (plugin_dir / "runtime" / "core" / "profiles" / "aes-joint.json").is_file()
-    archive = ROOT / "release" / "aes-0.7.0-plugin.zip"
+    archive = ROOT / "release" / "aes-0.8.0-plugin.zip"
     assert archive.is_file()
     with zipfile.ZipFile(archive) as zf:
         names = set(zf.namelist())
@@ -74,7 +74,7 @@ def test_v070_plugin_package_manifest_and_zip():
         assert "aes/runtime/src/aes/cli.py" in names
         assert all(n == "aes/" or n.startswith("aes/") for n in names)
         assert not any("__pycache__" in n or n.endswith(".pyc") for n in names)
-        assert json.loads(zf.read("aes/plugin.json"))["version"] == "0.7.0"
+        assert json.loads(zf.read("aes/plugin.json"))["version"] == "0.8.0"
         for name in ("cee.py", "orchestration.py", "paases_evidence.py",
                      "paases_bridge.py", "research_adapter.py",
                      "ckrs_v050_bridge.py", "host_adapter.py"):

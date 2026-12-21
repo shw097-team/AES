@@ -55,6 +55,24 @@
 | T49 | T48 | PASS_TESTED（REQ-037/047）：AMBP r8、plugin-dist runtime 同步、lock/profile/bundle、secret scan 0 |
 | T50 | T49 | PASS_TESTED（REQ-046/047）：版本化 promotion／安裝回讀與工具鏈掛載驗證 |
 | T51 | T50 | PASS_TESTED（REQ-048）：R2-P8 remediation 全量回歸、dogfood、fresh review、install/readback、GitHub push |
+| T52 | T51 | PASS_TESTED（REQ-049）：DOP purpose/nonblocking profile＋governance_route 正負測 |
+| T53 | T52 | PASS_TESTED（REQ-049）：advisory 非阻斷、安全仍阻、REPAIR_INTERNAL/DEGRADE_SCOPED_LIMITED |
+| T54 | T52 | PASS_TESTED（REQ-050）：RCC universe/lineage exact-set；孤兒/cycle/降級拒 |
+| T55 | T54 | PASS_TESTED（REQ-051）：closure CLI project/verify/summary 正負測 |
+| T56 | T54 | PASS_TESTED（REQ-052）：TRC obligation 15 欄位/deadline/狀態分離；SBB 零副作用 |
+| T57 | T56 | PASS_TESTED（REQ-053）：tools project/verify CLI；UNRESOLVED pin/orphan/unqualified 拒 |
+| T58 | T55,T57 | PASS_TESTED（REQ-054）：14 能力路由四狀態；triggered 未調用/orphan/未考慮拒 |
+| T59 | T58 | PASS_TESTED（REQ-055）：EDL Tier B 真缺陷 same-task red→green；動態 metadata；REJECTED 負測 |
+| T60 | T52,T58 | PASS_TESTED（REQ-056）：CI pinned sibling/hash-locked/root harness；native missing 負測；ruleset 不變 |
+| T61 | T55,T56 | PASS_TESTED（REQ-057）：closure_preflight positive STRUCTURAL_PASS_ONLY；4 負測 FAIL_CLOSED exit1 |
+| T62 | T55 | PASS_TESTED（REQ-058）：Owner summary；缺值 NOT_MEASURED、不填零 |
+| T63 | T58,T62 | DOC_CONTRACT_TESTED（REQ-059）：具名工具/選型/工作流矩陣；防降級/退役 claim 檢查 |
+| T64 | T53,T57,T58,T59,T60,T61,T62,T63 | PASS_TESTED（REQ-060）：AMBP r9 四 PACK/bundle/OpenSpec/CR-AES-026/AC-78..97；版本 0.8.0；PLANNED=0 |
+| T65 | T64 | PASS_TESTED（REQ-060）：plugin-dist runtime/profile/lock/bundle 同步；verify_bundle digest 一致 |
+| T66 | T65 | PASS_TESTED（REQ-060）：release ZIP v0.8.0、manifest/secret scan/install readback |
+| T67 | T64,T65 | PASS_TESTED（REQ-060）：AES/PA/CKRS 全量回歸＋Tier A dogfood＋EDL＋closure preflight raw |
+| T68 | T67 | PASS_TESTED（REQ-060）：r9 自檢（破壞性缺漏/來源反向/整合回歸/飄移/覆蓋/防降級/可行/治理） |
+| T69 | T66,T68 | PASS_TESTED（REQ-060）：commit/push/tag v0.8.0/remote readback；歷史 bytes 不改寫 |
 
 ## 驗收
 
@@ -135,3 +153,23 @@
 - `AC-AES-75`：RUNTIME PASS_TESTED：tree pin 對帳（v0.5.0 6fbabda baseline、0972acb candidate、remote b5a4a6a 紀錄、v0.5.2 1ba016ff、v0.6.0 6ec12a4d current）；aes doctor --ckrs-root 對正式 pin 回 ok=true
 - `AC-AES-76`：DOC CONTRACT_TESTED：破壞性缺漏／來源反向／整合回歸／飄移／需求覆蓋／工具覆蓋／防降級／可行性／治理過重 自檢報告與 evidence/r8 存在
 - `AC-AES-77`：RUNTIME PASS_TESTED：R2-P8 全量 runtime 實作、三 repo 全量回歸、dogfood、fresh review、manifest/secret scan、版本化 install/readback 與 GitHub push
+- `AC-AES-78`：RUNTIME PASS_TESTED：profile purpose=PERSONAL_PRIVATE_COMMUNITY、nonblocking 三項、capability_routing/tool_realization 契約；load_profile 拒竄改
+- `AC-AES-79`：RUNTIME PASS_TESTED：governance_route optional→ADVISORY_NONBLOCKING 不阻斷；安全/秘密/未授權公開發布/不可逆/越權→BLOCK_AFFECTED_SCOPE；內部缺陷 REPAIR_INTERNAL；宿主缺失 DEGRADE_SCOPED_LIMITED
+- `AC-AES-80`：RUNTIME PASS_TESTED：closure.project_universe 全 60 REQ/69 DAG/97 AC exact-set；r8 baseline VERIFIED_SAME_OUTCOME；r9 cohort 必具 task+case；孤兒/cycle/降級 fail-closed
+- `AC-AES-81`：RUNTIME PASS_TESTED：aes closure project/verify CLI；ledger PASS→STRUCTURAL_PASS_ONLY；stale subject/unmet dep/缺 raw ref/unexpected case→FAIL_CLOSED
+- `AC-AES-82`：RUNTIME PASS_TESTED：TRC obligation 15 欄位與 7 policy enum；deadline 為 consumer DAG 硬依賴邊；consumer 不存在/非依賴邊被拒
+- `AC-AES-83`：RUNTIME PASS_TESTED：tool realization verify 拒 UNRESOLVED/latest/mismatch pin、未 QUALIFIED/ACTIVE、缺 probe/auth/readback/install ref、consumer 未 consumed；合法 ACTIVE+consumed 通過
+- `AC-AES-84`：RUNTIME PASS_TESTED：capability registry 14 具名能力；四狀態決策全覆蓋通過；未考慮能力為 defect
+- `AC-AES-85`：RUNTIME PASS_TESTED：triggered+authorized 未 INVOKED→ROUTING_VIOLATION；INVOKED 缺 consumer→ORPHAN_OUTPUT；SKIPPED_BY_POLICY 未 trigger→拒；重複決策拒
+- `AC-AES-86`：RUNTIME PASS_TESTED：EDL Tier B 真缺陷 before red→修補→after green、same oracle digest→IMPROVED；version/ambp_revision 動態等於現行套件而非硬編
+- `AC-AES-87`：RUNTIME PASS_TESTED：EDL --no-fix 重跑仍失敗→REJECTED exit1；tokens/cost 缺值 NOT_MEASURED；不冒充 IMPROVED
+- `AC-AES-88`：RUNTIME PASS_TESTED：workflows pin CKRS sibling commit、--require-hashes、doctor --ckrs-root、verify-manifest；conftest root harness＋probe fixture；不改 ruleset/required check identity
+- `AC-AES-89`：RUNTIME PASS_TESTED：missing codex 負測仍 BLOCKED_HOST_CAPABILITY；contract probe fixture 不得產生 host_authenticity_verified=true；AES_CKRS_TEST_ROOT 可解析 clean-clone sibling
+- `AC-AES-90`：RUNTIME PASS_TESTED：closure_preflight 合法 frozen contract+ledger→STRUCTURAL_PASS_ONLY exit0（含 native pin/element 齊備）
+- `AC-AES-91`：RUNTIME PASS_TESTED：closure_preflight missing install/stale subject/unmet dependency/wrong case 四負測→FAIL_CLOSED exit1
+- `AC-AES-92`：RUNTIME PASS_TESTED：Owner summary 缺值＝NOT_MEASURED、derived 比率 null、不補 0；齊備值輸出色算比率
+- `AC-AES-93`：DOC CONTRACT_TESTED：TOOLCHAIN-COVERAGE.tsv 具名列出 Native/OpenSpec/mise/REA/zizmor/Promptfoo/Inspect/Ragas/TruLens/DeepEval/Temporal/LangGraph 等 disposition；無第四 runtime；CEE DESCRIPTIVE_ONLY；未恢復退役 claim
+- `AC-AES-94`：RUNTIME PASS_TESTED：AMBP r9 sources/blueprint/OpenSpec/acceptance/bundle 一致（27 turns/60 REQ/69 DAG/97 AC）；PA compile 四 PACK＋bundle validate 通過
+- `AC-AES-95`：RUNTIME PASS_TESTED：CR-AES-026＋Owner authorization r11＋GOAL/MASTER/README/r9 自檢存在；docs 與 acceptance 一致無 PLANNED
+- `AC-AES-96`：RUNTIME PASS_TESTED：plugin-dist runtime/version 0.8.0 同步、lock/profile/bundle digest 一致、release/aes-0.8.0-plugin.zip 存在且成員同源
+- `AC-AES-97`：RUNTIME PASS_TESTED：evidence/r9 自檢/回歸/EDL/dogfood/closure/release receipt 存在；歷史 r8 evidence 與舊 tag/ZIP bytes 保留不改寫

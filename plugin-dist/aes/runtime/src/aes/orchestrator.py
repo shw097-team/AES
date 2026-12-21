@@ -757,7 +757,7 @@ def record_event(state_path: str | Path, ticket, event, raw_path: str | Path | N
             "event_id": ev["event_id"],
             "ticket_id": ev["ticket_id"],
             "verifier_id": "aes.host_event_parser.v1",
-            "verifier_version": "0.7.0",
+ "verifier_version": "0.8.0",
             "raw_source_ref": raw_ref,
             "source_digest": raw_src_digest,
             "observed_digest": envelope_digest,

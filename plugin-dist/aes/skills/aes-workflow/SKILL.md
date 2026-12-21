@@ -46,3 +46,4 @@ python -B <plugin-root>/scripts/aes_cli.py orchestrate verify-grant --state <sta
 - Use `verify-accept` with a fresh reviewer receipt and exact evidence references before claiming acceptance.
 - Treat all local receipts as `TEST_ENV_ONLY` with `host_authenticity_verified=false`; never present them as host attestation, formal qualification, J5, or a release claim beyond the owner's explicit release decision.
 - R2-P8 is implemented and locally tested (OIRP/AIKD/CEE/SBB/RCA/strict gate/handoff/host/dogfood); local receipts remain `TEST_ENV_ONLY`, while license, external evaluation, and J5/host signature are optional non-blocking follow-ups.
+- AMBP r9 (AES 0.8.0): DOP purpose routing (`aes purpose check`), RCC closure projection (`aes closure project|verify|summary`), TRC tool realization (`aes tools project|verify`), JIT capability routing (`aes capability registry|verify`). All structural outputs are STRUCTURAL_PASS_ONLY / TEST_ENV_ONLY.

@@ -1,4 +1,4 @@
-# 01 — Intent & Outcomes（AES v0.7.0／AMBP 2026.12.21-r8）
+# 01 — Intent & Outcomes（AES v0.8.0／AMBP 2026.12.21-r9）
 
 ## 1. Owner 原意
 
@@ -24,3 +24,12 @@
 - 作品授權維持現狀；外部獨立評測、J5／宿主簽章列可選待辦，不阻斷全功能使用。
 - 本地證據為 `TEST_ENV_ONLY`、`host_authenticity_verified=false`；不得冒充宿主簽章或 formal qualification。
 - 原始上游唯讀；舊 tags／ZIP bytes／歷史 evidence 不改寫；CEE 只描述性；不改 ruleset。
+
+
+## 5. r9 全棧工程閉環升級（FSC-2026.12.21-r1）
+
+- Owner 用途：單一非工程背景 Owner、個人及授權私人社群、Native E2E 高自主工程；一次授權後自主研究、編制、安裝、施工、實跑、RCA、修補、回歸與驗收。
+- 五項整合升級（同一控制面投影，不新增第四 runtime）：DOP 用途驅動治理、RCC 全域需求閉合、TRC 工具鏈落地義務、EDL 實質進化 Dogfood、Native Full-Scope LOOP。
+- 能力優先：必要能力不得被定義為 optional 或遺漏；外部資格/授權維持真實狀態但不阻斷日常個人工程；真正的安全、授權、秘密與不可逆邊界仍保留。
+- 全量考慮能力、只調用 triggered 能力；正確的 NOT_TRIGGERED/BLOCKED/SKIPPED_BY_POLICY 都要有理由，避免孤兒能力與無故繞過。
+- 成果以實際可用、可回復、可驗證為準，不以新增治理文件、收據或守衛代替能力改善；CEE 固定 DESCRIPTIVE_ONLY。

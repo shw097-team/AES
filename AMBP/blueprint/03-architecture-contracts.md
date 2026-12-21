@@ -1,4 +1,4 @@
-# 03 — Architecture & Contracts（AES v0.7.0／AMBP 2026.12.21-r8）
+# 03 — Architecture & Contracts（AES v0.8.0／AMBP 2026.12.21-r9）
 
 ## 1. 系統邊界
 
@@ -137,3 +137,16 @@ v0.7.0/r8 可用：`version`、`doctor`、`profile show`、`host-probe`、`plan 
 - **CKRS handoff**：歷史兩紅已修；strict_guard 已接入 exporter 並加嚴 exact ledger rows／pre-resolve path／duplicate JSON／manifest／extension fail-closed；request/brief/scope/plan/task binding 與 snapshot；tree pin 對帳（6fbabda baseline、0972acb candidate、remote b5a4a6a 紀錄、1ba016ff v0.5.2、6ec12a4d v0.6.0）。
 - **Native host／版本分離**：host raw export 寫入 `AES_HOST_RAW_ROOT`；真實本機 probe；local worktree／host receipts；hash-pinned CI candidate 不改 required check；版本化 promotion 依 Owner 授權執行（T47–T50）。
 - **Claim ceiling**：`TEST_ENV_ONLY`、`host_authenticity_verified=false`、`UNENFORCED_NATIVE_DIRECT`；作品授權維持現狀、外部獨立評測與 J5／宿主簽章可選待辦；CEE 固定 `DESCRIPTIVE_ONLY`；不得恢復已撤回之比較優勢 claim。
+
+
+## r9 全棧閉環契約（2026.12.21-r9；AES 0.8.0）
+
+- **用途與 profile（DOP）**：`purpose=PERSONAL_PRIVATE_COMMUNITY`；`nonblocking=[OWNER_WORK_LICENSE_SELECTION, EXTERNAL_INDEPENDENT_EVALUATION, J5_HOST_SIGNATURE]`；`aes purpose check` 以 purpose/impact 路由治理，已裁定 optional 只 ADVISORY，真正安全/授權仍 BLOCK_AFFECTED_SCOPE。
+- **RCC（需求閉合）**：`AES_RCC_CLOSURE_CONTRACT` 由 `aes closure project` 從 sources/cases 投影：requirements（necessity/cohort/disposition/tasks/cases）、tasks（depends_on）、cases（requirements/status/verification）；r8 baseline=VERIFIED_SAME_OUTCOME，r9 cohort=REQ-AES-049..060 必具 task+case；`aes closure verify` 以 ledger 檢查 identity/exact cases/subject+oracle digest/raw+review ref/依賴 accepted；只有 STRUCTURAL_PASS_ONLY。
+- **TRC（工具落地）**：`AES_TOOL_OBLIGATION` 15 欄位；policy 七值；`aes tools project|verify` 檢查 DAG deadline、pin（非 latest/UNRESOLVED 且匹配）、probe/authorization/readback/install ref、state 必 QUALIFIED/ACTIVE、consumer 必 consumed；SBB 零副作用，Execute 在 Grant 下安裝。
+- **JIT（能力路由）**：`aes capability registry|verify`；14 具名能力逐一被考慮；四狀態 INVOKED/NOT_TRIGGERED/BLOCKED/SKIPPED_BY_POLICY；triggered+authorized 未調用為 ROUTING_VIOLATION、INVOKED 缺 consumer 為 ORPHAN_OUTPUT、未考慮為 UNCONSIDERED_CAPABILITY。
+- **EDL（進化閉環）**：`scripts/edl_dogfood.py` Tier B；動態 version/ambp_revision；before 紅→修補→after 綠且 same oracle digest→IMPROVED，否則 REJECTED；缺值 NOT_MEASURED；Tier A r8 conformance 保留。
+- **結構預檢**：`scripts/closure_preflight.py`（stdlib）比對 frozen contract 與 ledger；正測 STRUCTURAL_PASS_ONLY exit 0，缺件/stale/未滿足依賴/錯 case exit 1 FAIL_CLOSED。
+- **Owner 摘要**：`aes closure summary` 將 metrics 轉為人讀摘要，缺值 NOT_MEASURED、derived null，不補 0；只有 scope 真變更才要求 Owner。
+- **CI**：validate.yml 與 non-required candidate 檢出 pinned CKRS sibling（1323841667cacc78aa30caf397e5c3415c32b1af）＋hash-locked runner；tests 以 AES_CKRS_TEST_ROOT/sibling 解析；contract host probe fixture 不產生 host_authenticity；required check identity/ruleset 不變。
+- **工具具名矩陣與防降級**：見 `AMBP/r9/TOOLCHAIN-COVERAGE.tsv`；Native Codex REUSE、OpenSpec 2.4.1/mise/REA v7.2.0 candidate、zizmor optional、外部評測 suites SKIPPED_BY_OWNER、重複控制面框架 REJECT；無第四 runtime；CEE DESCRIPTIVE_ONLY；退役 claim 不恢復。

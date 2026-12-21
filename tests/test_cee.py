@@ -515,3 +515,53 @@ def test_trial_provenance_types_validated(tmp_path):
     base["judge_provenance"] = []
     with pytest.raises(CeeError):
         study.record_trial(base)
+
+
+def test_preregister_rejects_retired_claim_fields_and_scope(tmp_path):
+    bad_overrides = [
+        {"synergy": True},
+        {"metrics": {"synergy": True}},
+        {"claim_scope": "1+1>2"},
+        {"claim_scope": "NOT_PROVEN"},
+        {"extra": {"nested": [{"synergy": False}]}},
+    ]
+    for index, overrides in enumerate(bad_overrides):
+        study = Study(tmp_path / f"retired-prereg-{index}")
+        with pytest.raises(CeeError):
+            study.preregister(base_record(**overrides))
+        assert not (study.study_dir / "cee-study.json").exists()
+
+    good = Study(tmp_path / "descriptive-prereg")
+    rec = good.preregister(base_record(claim_scope="DESCRIPTIVE_ONLY"))
+    assert rec["claim_scope"] == "DESCRIPTIVE_ONLY"
+
+
+def test_record_trial_rejects_retired_claim_fields_and_scope(tmp_path):
+    study = make_study(tmp_path)
+    ensure_sealed(study)
+    base_trial = {
+        "pair_id": "p1",
+        "arm": "N",
+        "metrics": {
+            "quality": 1.0,
+            "critical_errors": 0,
+            "fake_pass": 0,
+            "evidence_valid": True,
+            "cost": 1.0,
+        },
+    }
+    bad_trials = [
+        {**base_trial, "synergy": True},
+        {**base_trial, "claim_scope": "1+1>2"},
+        {**base_trial, "metrics": {**base_trial["metrics"], "synergy": True}},
+        {**base_trial, "metrics": {**base_trial["metrics"], "claim_scope": "NOT_PROVEN"}},
+        {**base_trial, "judge_provenance": {"judge_id": "j", "synergy": True}},
+    ]
+    for index, bad in enumerate(bad_trials):
+        with pytest.raises(CeeError):
+            study.record_trial(bad)
+        assert study.status()["trial_count"] == 0, index
+
+    kept = study.record_trial(base_trial)
+    assert kept["pair_id"] == "p1"
+    assert study.status()["trial_count"] == 1

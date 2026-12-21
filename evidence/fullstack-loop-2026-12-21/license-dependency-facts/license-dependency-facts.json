@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "kind": "AES_LICENSE_DEPENDENCY_FACTS",
+  "created_at": "2026-12-21",
+  "observation_scope": "工程事實整理，不是法律意見；Owner 裁定維持 all rights reserved，非阻斷",
+  "owner_decision": {
+    "choice": "A",
+    "status": "ALL_RIGHTS_RESERVED",
+    "non_blocking": true
+  },
+  "components": [
+    {
+      "component": "AES",
+      "version": "0.6.0",
+      "ambp_revision": "2026.12.21-r7",
+      "license_file": "AES/LICENSE-PENDING.md",
+      "license_status": "LICENSE-PENDING / All rights reserved",
+      "third_party_python_runtime_imports": [],
+      "notes": "No standalone LICENSE or NOTICE file; release ZIP lacks repo-level license files."
+    },
+    {
+      "component": "AES-CKRS",
+      "version": "0.5.1",
+      "license_file": "AES-CKRS/LICENSE-PENDING.md",
+      "license_status": "LICENSE-PENDING / All rights reserved",
+      "third_party_python_runtime_imports": ["defusedxml"],
+      "notes": "NOTICE.md records ARIS-derived material under MIT; release ZIP carries ARIS-LICENSE.txt only."
+    },
+    {
+      "component": "AES-PA-ASES",
+      "version": "0.1.0",
+      "core": "core/2026.12.07-r1",
+      "plugin_versions": {
+        "pa-ases-blueprint-compiler": "0.3.5",
+        "pa-ases-fde-stack": "0.1.1"
+      },
+      "license_file": "AES-PA-ASES/LICENSE",
+      "license_status": "PA-ASES Private Product License (v1) — private owner-device use only; no third-party redistribution",
+      "third_party_python_runtime_imports": [],
+      "notes": "Python package requirements are stdlib-only; host/executable dependencies include git and sibling AES CLI."
+    }
+  ],
+  "dependencies": [
+    {"component": "AES", "name": "Python", "scope": "host_runtime", "declared": ">=3.11", "observed": "3.11.9", "license_status": "host_runtime"},
+    {"component": "AES", "name": "setuptools", "scope": "build", "declared": ">=68", "observed": "84.0.0", "license_status": "MIT"},
+    {"component": "AES", "name": "pytest", "scope": "test", "declared": null, "observed": "9.1.1", "license_status": "MIT"},
+    {"component": "AES-CKRS", "name": "pytest", "scope": "test", "declared": true, "observed": "9.1.1", "license_status": "MIT"},
+    {"component": "AES-CKRS", "name": "jsonschema", "scope": "test", "declared": true, "observed": "4.26.0", "license_status": "MIT"},
+    {"component": "AES-CKRS", "name": "defusedxml", "scope": "runtime", "declared": false, "observed": "0.7.1", "license_status": "PSFL/PSF (metadata)", "finding": "UNDECLARED_RUNTIME_DEPENDENCY"},
+    {"component": "AES-CKRS", "name": "pdfplumber", "scope": "optional_parser", "declared": true, "observed": "0.11.9", "license_status": "MIT (metadata)"},
+    {"component": "AES-CKRS", "name": "pypdfium2", "scope": "optional_parser", "declared": true, "observed": "5.14.0", "license_status": "BSD-3-Clause/Apache-2.0/dependency licenses (metadata; composite)"},
+    {"component": "AES-CKRS", "name": "python-docx", "scope": "optional_parser", "declared": true, "observed": "1.2.0", "license_status": "MIT (metadata)"},
+    {"component": "AES-CKRS", "name": "openpyxl", "scope": "optional_parser", "declared": true, "observed": "3.1.5", "license_status": "MIT (metadata)"},
+    {"component": "AES-CKRS", "name": "python-pptx", "scope": "optional_parser", "declared": true, "observed": "1.0.2", "license_status": "MIT (metadata)"},
+    {"component": "AES-CKRS", "name": "Pillow", "scope": "optional_parser", "declared": true, "observed": "12.3.0", "license_status": "MIT-CMU (metadata)"},
+    {"component": "AES-CKRS", "name": "QMD", "scope": "external_wired", "declared": true, "observed": "2.9.0", "license_status": "MIT"},
+    {"component": "AES-CKRS", "name": "Node.js", "scope": "external_host", "declared": false, "observed": "v24.19.0", "license_status": "UNKNOWN"},
+    {"component": "AES-CKRS", "name": "ripgrep", "scope": "external_fallback", "declared": true, "observed": null, "license_status": "Unlicense (declared; binary not independently audited)"},
+    {"component": "AES-PA-ASES", "name": "pytest", "scope": "test", "declared": ">=8", "observed": "9.1.1", "license_status": "MIT"},
+    {"component": "AES-PA-ASES", "name": "setuptools", "scope": "build", "declared": ">=68", "observed": "84.0.0", "license_status": "MIT"}
+  ],
+  "findings": [
+    "Release ZIPs do not include complete repo-level LICENSE/NOTICE files.",
+    "PA Private Product License forbids third-party publication/redistribution; owner authorization for publication must not be inferred.",
+    "CKRS declares httpx as wired but no import/call exists; actual HTTP connectors use stdlib.",
+    "Test fixture provenance and QMD model-weight licenses are UNKNOWN and must not be assumed.",
+    "ARIS-derived material includes MIT license text and source attribution; AES/PA product code has no detected undeclared third-party Python import."
+  ],
+  "evidence_limitations": [
+    "Not legal advice.",
+    "License metadata observed from installed environments; no independent legal audit.",
+    "No packages, tools, or models were installed or downloaded during this round."
+  ]
+}
+

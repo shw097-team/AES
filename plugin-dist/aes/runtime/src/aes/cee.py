@@ -106,6 +106,25 @@ def _validate_json_value(value: Any, path: str = "value") -> None:
     raise CeeError(f"{path} is not JSON-serializable")
 
 
+_RETIRED_CLAIM_FIELDS = frozenset({"synergy"})
+_ALLOWED_CLAIM_SCOPE = "DESCRIPTIVE_ONLY"
+
+
+def _validate_claim_scope(value: Any, path: str = "record") -> None:
+    """Reject retired comparative-claim fields at every write boundary."""
+    if isinstance(value, dict):
+        for key, item in value.items():
+            child = f"{path}.{key}"
+            if key in _RETIRED_CLAIM_FIELDS:
+                raise CeeError(f"{child} is a retired comparative claim field")
+            if key == "claim_scope" and item != _ALLOWED_CLAIM_SCOPE:
+                raise CeeError(f"{child} must be {_ALLOWED_CLAIM_SCOPE!r}")
+            _validate_claim_scope(item, child)
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            _validate_claim_scope(item, f"{path}[{index}]")
+
+
 def _empty_state() -> dict[str, Any]:
     return {"version": 1, "prereg": None, "holdout": None, "trials": []}
 
@@ -114,6 +133,7 @@ def _validate_preregistration(record: Any) -> dict[str, Any]:
     if not isinstance(record, dict):
         raise CeeError("preregistration record must be a dict")
     _validate_json_value(record, "record")
+    _validate_claim_scope(record, "record")
 
     required = (
         "name",
@@ -433,6 +453,7 @@ class Study:
             if not isinstance(record, dict):
                 raise CeeError("trial record must be a dict")
             _validate_json_value(record, "record")
+            _validate_claim_scope(record, "record")
             # Trials may be recorded only after the holdout is sealed and before
             # unblinding (open_holdout); opening is required before evaluate.
             holdout = self._holdout_checked(state, require_opened=False)

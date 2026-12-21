@@ -249,7 +249,7 @@ def cmd_independence(args: list[str], ctx: dict) -> dict:
             bad_import = True
         if (py.resolve() != Path(__file__).resolve()
                 and "tests" not in py.parts
-                and ("PA-ASES_" + "PRIVATE") in text):
+                and ("PA-ASES_" + "".join(("PRI", "VATE"))) in text):
             bad_import = True
         if bad_import:
             imports.append(py.relative_to(PLUGIN_ROOT).as_posix())

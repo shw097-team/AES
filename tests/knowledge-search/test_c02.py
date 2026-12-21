@@ -160,8 +160,11 @@ def test_long_windows_path_list_uses_length_aware_batches(tmp_path):
     allowed.mkdir()
     # >32K UTF-16 chars if all paths are passed in one rg argv, but each
     # individual path stays short enough for the filesystem.
-    stem = "long-path-segment-" + ("x" * 112)
-    for i in range(170):
+    # Keep each individual path below legacy Windows MAX_PATH (260) so the
+    # fixture works on hosts without LongPathsEnabled, while the combined argv
+    # still exceeds the ~32K UTF-16 command-line limit (260 paths * ~190 chars).
+    stem = "long-path-seg-" + ("x" * 48)
+    for i in range(260):
         p = allowed / f"{stem}-{i:03d}.txt"
         p.write_text("nothing here\n" if i else "LONG-PATH-HIT\n", encoding="utf-8")
     registry = tmp_path / "registry.json"
@@ -319,7 +322,11 @@ def test_unauthorized_root_traversal_and_reparse_are_rejected(tmp_path):
             assert proc.returncode == 0
             assert body["ledger"]["roots"][0]["outcome"] == "ACCESS_DENIED"
             assert "TRAVERSAL-SECRET" not in json.dumps(body, ensure_ascii=False)
-            os.rmdir(allowed / "linked")
+            link = allowed / "linked"
+            if os.path.islink(link):
+                os.unlink(link)
+            else:
+                os.rmdir(link)
 
 
 def test_installed_cache_version_uses_bundled_dependency_metadata(tmp_path):

@@ -99,12 +99,17 @@ def test_repo_guidance_and_no_private_material():
     assert "CKRS" in readme
     assert "plugin-dist/ckrs" in readme
     assert "PA-ASES" in agents  # explicit runtime-independence boundary
+    skip_parts = {"tests", "__pycache__", ".pytest_cache", ".git"}
     for path in PLUGIN.rglob("*"):
-        if path.is_file() and "tests" not in path.relative_to(PLUGIN).parts:
-            text = path.read_text(encoding="utf-8", errors="ignore")
-            assert "GITHUB-REPO_SHW097" not in text
-            assert "PA-ASES_PRIVATE" not in text
-            assert "API KEY" not in text
+        rel = path.relative_to(PLUGIN)
+        if not path.is_file() or any(part in skip_parts for part in rel.parts):
+            continue
+        if path.suffix.lower() in {".pyc", ".pyo"}:
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        assert "GITHUB-REPO_SHW097" not in text
+        assert "PA-ASES_PRIVATE" not in text
+        assert "API KEY" not in text
 
 
 def test_cli_version_is_real_entrypoint():

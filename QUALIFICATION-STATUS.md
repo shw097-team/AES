@@ -17,7 +17,7 @@
 ## 本機
 
 - 產品 `0.1.0`／core `core/2026.12.07-r1`
-- 674 passed／1 skipped
+- 675 passed／1 skipped
 - 私人安裝 211 檔、verify ok；LKG 與 rollback 實跑
 
 ## 正式狀態

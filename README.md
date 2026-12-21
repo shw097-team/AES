@@ -13,7 +13,7 @@ PA-ASES 是給單一 Owner、私人使用、以自然語言驅動的自主工程
 | 開發分支 | `engineering-main`（R57–R60 工程線） |
 | 受保護 226 | **PASS**：run `48927996759`、226/226、7/7 checks、J1–J4 true |
 | J5 | `PENDING_INDEPENDENT_SIGNOFF`（未取得） |
-| 本機測試 | 674 passed／1 skipped |
+| 本機測試 | 675 passed／1 skipped |
 | 私人安裝 | `PA-ASES_PRIVATE` 0.1.0、211 檔、verify ok |
 | 產品聲明 | **PRODUCT_HOLD**；不宣 `PRODUCT_QUALIFIED`／`DELIVERED`／`CLOSED` |
 | 宿主範圍 | Native Codex 為唯一正式施工／驗收宿主；Chat／Work 保留定位，未測 |

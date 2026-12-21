@@ -58,7 +58,7 @@ python -m pa_ases doctor --ambp <AMBP> --repo . --private <install> \
 python -m pa_ases deliver verify --dest <install>
 ```
 
-- 目前基準：674 passed／1 skipped。
+- 目前基準：675 passed／1 skipped。
 - 受保護 226：run `48927996759` PASS（226/226、7/7、J1–J4、J5 pending）。
 - 不得把本地 `TEST_ENV_ONLY` 或 226 當成 J5／promotion。
 

@@ -34,8 +34,11 @@ def _scope_list(value) -> list[str]:
 
 class AesGrantGate:
     def __init__(self, *, aes_root: str | Path, grant_file: str | Path,
-                 state_dir: str | Path, timeout_seconds: float = 30.0):
+                 state_dir: str | Path, timeout_seconds: float = 30.0,
+                 approved_state_db: str | Path | None = None):
         self.aes_root = Path(aes_root).resolve()
+        self.approved_state_db = (Path(approved_state_db).resolve()
+                                  if approved_state_db is not None else None)
         self.grant_file = Path(grant_file).resolve()
         self.state_dir = Path(state_dir)
         self.timeout_seconds = float(timeout_seconds)
@@ -89,6 +92,16 @@ class AesGrantGate:
         state_db = grant.get("aes_state_db")
         if not isinstance(state_db, str) or not state_db.strip():
             raise PaAsesError("AES_VERIFY_GRANT_UNBOUND", "grant 缺少 aes_state_db 綁定")
+        approved_db = self.approved_state_db or (Path(os.environ["AES_APPROVED_STATE_DB"]).resolve()
+                                                 if os.environ.get("AES_APPROVED_STATE_DB") else None)
+        if approved_db is not None and Path(state_db).resolve() != approved_db:
+            raise PaAsesError("AES_VERIFY_GRANT_UNBOUND",
+                              "grant aes_state_db 不在 approved state DB 信任根")
+        approved_root = (Path(os.environ["AES_APPROVED_ROOT"]).resolve()
+                         if os.environ.get("AES_APPROVED_ROOT") else None)
+        if approved_root is not None and self.aes_root != approved_root:
+            raise PaAsesError("AES_VERIFY_GRANT_UNAVAILABLE",
+                              "aes_root 不在 approved AES root 信任根")
         scope = _scope_list(grant.get("write_scope"))
         grant_text = json.dumps(grant, ensure_ascii=False, indent=2)
         with tempfile.NamedTemporaryFile("w", suffix=".json", encoding="utf-8",

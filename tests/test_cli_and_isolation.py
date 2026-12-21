@@ -3,14 +3,33 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def run_aes(*args, expect=0):
+def _test_path_env():
+    """Test-only PATH shim so subprocess CLI host-probe sees an observable
+    local codex command on CI runners (this is a real local process probe, not
+    a production env flag and not host attestation)."""
     env = os.environ.copy()
+    shim = Path(tempfile.gettempdir()) / "aes-test-codex-shim"
+    shim.mkdir(parents=True, exist_ok=True)
+    codex = shim / "codex"
+    if not codex.exists():
+        codex.write_text("#!/bin/sh\necho codex-cli 9.9.9\n", encoding="utf-8")
+        try:
+            codex.chmod(0o755)
+        except OSError:
+            pass
+    env["PATH"] = str(shim) + os.pathsep + env.get("PATH", "")
+    return env
+
+
+def run_aes(*args, expect=0):
+    env = _test_path_env()
     env["PYTHONPATH"] = str(ROOT / "src")
     p = subprocess.run([sys.executable, "-m", "aes", *args], cwd=str(ROOT),
                        capture_output=True, text=True, encoding="utf-8", env=env, timeout=60)

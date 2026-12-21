@@ -1,7 +1,9 @@
 import json
 import os
+import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from aes.orchestration import canonical_digest, validate_goal_card
@@ -11,6 +13,16 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def run_aes(*args, expect=0):
     env = os.environ.copy()
+    shim = Path(tempfile.gettempdir()) / "aes-test-codex-shim"
+    shim.mkdir(parents=True, exist_ok=True)
+    codex = shim / "codex"
+    if not codex.exists():
+        codex.write_text("#!/bin/sh\necho codex-cli 9.9.9\n", encoding="utf-8")
+        try:
+            codex.chmod(0o755)
+        except OSError:
+            pass
+    env["PATH"] = str(shim) + os.pathsep + env.get("PATH", "")
     env["PYTHONPATH"] = str(ROOT / "src")
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     p = subprocess.run([sys.executable, "-B", "-m", "aes", *map(str, args)],

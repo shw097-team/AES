@@ -22,39 +22,39 @@ def _bundle_text() -> str:
 def test_version_profile_lock_and_status_separation():
     from importlib.metadata import PackageNotFoundError, version
 
-    assert __version__ == "0.6.0"
+    assert __version__ == "0.6.1"
     assert AMBP_REVISION == "2026.12.21-r7"
     p = load_profile(ROOT)
-    assert p["product_version"] == "0.6.0"
+    assert p["product_version"] == "0.6.1"
     assert p["ambp_revision"] == "2026.12.21-r7"
     assert p["claim_status"] == {
         "native_plan_e2e": "LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION",
-        "formal_release": "RELEASED_MAIN_PRIMARY_V0_6_0",
+        "formal_release": "RELEASED_MAIN_PRIMARY_V0_6_1",
     }
     try:
         dist = version("aes-stack")
     except PackageNotFoundError:
         dist = None
     if dist is not None:
-        assert dist == "0.6.0"
+        assert dist == "0.6.1"
     pyproject = _text(ROOT / "pyproject.toml")
-    assert 'version = "0.6.0"' in pyproject
+    assert 'version = "0.6.1"' in pyproject
     lock = json.loads(_text(ROOT / "core" / "AES.lock.json"))
     bundle = json.loads(_text(AMBP / "bundle" / "bundle.json"))
     a = lock["components"]["AES"]
-    assert a["version"] == "0.6.0"
+    assert a["version"] == "0.6.1"
     assert a["ambp_revision"] == "2026.12.21-r7"
     assert a["ambp_bundle_digest"] == bundle["bundle_digest"]
     assert a["ambp_bundle_content_digest"] == bundle["content_digest"]
     assert a["governance_status"] == "AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION"
-    assert a["release_status"] == "MAIN_PRIMARY_RELEASED_V0_6_0"
-    assert a["runtime_status"] == "V060_R2_CORE_IMPLEMENTED_LOCAL_TESTED"
+    assert a["release_status"] == "MAIN_PRIMARY_RELEASED_V0_6_1"
+    assert a["runtime_status"] == "V061_R2_CORE_IMPLEMENTED_LOCAL_TESTED"
     assert "R2_P0_TO_P7_IMPLEMENTED_LOCAL_TESTED" in a["r2_target_status"]
     assert "R2_P7_PG_OWNER_PROMOTED_RELEASED" in a["r2_target_status"]
     assert "R2_P8_AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED" in a["r2_target_status"]
     assert lock["claim_boundaries"]["host_authenticity_verified"] is False
     assert lock["claim_boundaries"]["native_plan_e2e"] == "LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION"
-    assert lock["claim_boundaries"]["formal_release"] == "RELEASED_MAIN_PRIMARY_V0_6_0"
+    assert lock["claim_boundaries"]["formal_release"] == "RELEASED_MAIN_PRIMARY_V0_6_1"
     assert lock["new_schedulers"] == 0 and lock["new_runtimes"] == 0
 
 

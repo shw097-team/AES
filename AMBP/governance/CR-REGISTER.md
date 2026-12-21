@@ -136,3 +136,11 @@ v0.3.0 建立 AMBP r3、工程 LOOP 與交付 readback；完整證據保留於 v
 - **內容**：AES `0.5.0` → `0.6.0`（AMBP 維持 `2026.12.21-r7`）；AES-CKRS `0.5.0` → `0.5.1`；AES-PA-ASES Blueprint Compiler `0.3.4` → `0.3.5`、FDE Stack `0.1.0` → `0.1.1`（PA 產品 `0.1.0`／core `core/2026.12.07-r1` 不變）；同步 plugin.json／profile／lock／RELEASE／tag／manifest／ZIP 與 README／AGENTS；保留 v0.5.0 舊 tag／bytes。
 - **狀態分離**：package release `MAIN_PRIMARY_RELEASED_V0_6_0`；AMBP `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`；`TEST_ENV_ONLY`、`host_authenticity_verified=false`；PA `PRODUCT_HOLD`／J5 pending、CKRS/AES `LICENSE-PENDING`、CEE `DESCRIPTIVE_ONLY`、R2-P8 runtime 未實作部分 PLANNED 不變。
 - **保留**：v0.3/v0.4/v0.5/r6 歷史 evidence、v0.5.0 tag／bytes、上游唯讀。
+
+
+### CR-AES-024 — AES v0.6.1（CKRS 0.5.2、PA test-only main promotion）
+
+- **Disposition**：`AUTHORIZED_BY_OWNER_TASK_2026_12_21`（Owner 明確授權全部已測試候選升格主用、併入 main 並發布）。
+- **內容**：AES `0.6.0` → `0.6.1`（AMBP 維持 `2026.12.21-r7`；納入 CEE 退役 claim 寫入邊界硬化）；AES-CKRS `0.5.1` → `0.5.2`（metadata/packaging additive patch；tree `1ba016ff…`、rollback LKG `v0.5.1`）；AES-PA-ASES test-only main promotion（plugins `0.3.5`／`0.1.1` 不變、repo-only tag `aes-pa-ases-main-2026-12-21`）。
+- **狀態分離**：package release `MAIN_PRIMARY_RELEASED_V0_6_1`；AMBP `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`；`TEST_ENV_ONLY`、`host_authenticity_verified=false`；PA `PRODUCT_HOLD`／J5 pending、CKRS/AES `LICENSE-PENDING`、CEE `DESCRIPTIVE_ONLY`、R2-P8 runtime 未實作部分 PLANNED 不變。
+- **保留**：v0.6.0/v0.5.0/v0.5.1 舊 tags／bytes、歷史 evidence、PA／CKRS 原 plugin ZIP bytes。

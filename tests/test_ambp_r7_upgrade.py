@@ -15,7 +15,7 @@ def _text(p: Path) -> str:
 
 
 def test_r7_identity_and_authorization():
-    assert __version__ == "0.6.0"
+    assert __version__ == "0.6.1"
     assert AMBP_REVISION == "2026.12.21-r7"
     prof = load_profile(ROOT)
     assert prof["ambp_revision"] == "2026.12.21-r7"
@@ -26,7 +26,7 @@ def test_r7_identity_and_authorization():
     assert a["ambp_revision"] == "2026.12.21-r7"
     assert a["governance_status"] == "AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION"
     assert "R2_P8_AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED" in a["r2_target_status"]
-    assert a["release_status"] == "MAIN_PRIMARY_RELEASED_V0_6_0"
+    assert a["release_status"] == "MAIN_PRIMARY_RELEASED_V0_6_1"
     assert (AMBP / "OWNER-AUTHORIZATION-2026-12-21-r7.md").is_file()
     cr = _text(AMBP / "governance" / "CR-REGISTER.md")
     assert "CR-AES-022" in cr and "AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION" in cr

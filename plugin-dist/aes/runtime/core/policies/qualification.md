@@ -3,8 +3,8 @@
 | 級別 | 要求 | 本版可主張 |
 |---|---|---|
 | DESIGNED | AMBP 規範／契約／施工計畫已成文 | 是（`AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`，AMBP 2026.12.20-r6） |
-| R2 RUNTIME | 新 adapter／registry／grant gate／native delegation／handoff／paases evidence 真實存在 | 是（R2-P0..R2-P7 已於 v0.5.0/r6 實作並本地測試；TEST_ENV_ONLY；P7-PG／P8 仍 PLANNED） |
-| IMPLEMENTED | v0.4 baseline＋v0.5.0/r6 local runtime code 存在且可執行 | 是（`python -m aes`，套件識別 0.5.0；TEST_ENV_ONLY） |
+| R2 RUNTIME | 新 adapter／registry／grant gate／native delegation／handoff／paases evidence 真實存在 | 是（R2-P0..R2-P7 已於 v0.5.0/r7 實作並本地測試；TEST_ENV_ONLY；P7-PG released／P8 AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED（runtime PLANNED）） |
+| IMPLEMENTED | v0.4 baseline＋v0.5.0/r7 local runtime code 存在且可執行 | 是（`python -m aes`，套件識別 0.5.0；TEST_ENV_ONLY） |
 | TESTED | 本地 pytest 真跑並留 raw | 是（見 `evidence/tests/pytest-v06.txt`／receipt；r5/v0.4 歷史保留） |
 | LOCAL_DEMO | 現行 CLI／bundle／CKRS binding 本機 run | 是（`evidence/vnext/e2e`、r5 `evidence/v05/e2e` 歷史）；非 host-attested 完整 E2E |
 | QUALIFIED | 獨立受保護 verifier／exact-set／正式 J5 | **否**（未取得，AES 不自簽） |

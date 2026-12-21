@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "kind": "AES_INTEGRATION_LOCK",
-  "status": "RELEASED_MAIN_PRIMARY_V0_6_0",
+  "status": "RELEASED_MAIN_PRIMARY_V0_6_1",
   "as_of": "2026-12-21",
-  "owner_decision": "Owner 2026-12-21 versioned promotion CR: promote the session construction content to main primary release. AES 0.6.0 (AMBP 2026.12.21-r7 unchanged); AES-CKRS 0.5.1 (new prereg protocol + release zip/install probe/LKG rollback); AES-PA-ASES plugin versions pa-ases-blueprint-compiler 0.3.5 and pa-ases-fde-stack 0.1.1 under PA CR (product 0.1.0/core core/2026.12.07-r1 unchanged). v0.5.0 tag/bytes preserved. TEST_ENV_ONLY; host_authenticity_verified=false; PA PRODUCT_HOLD/J5 pending; CKRS/AES license PENDING; CEE DESCRIPTIVE_ONLY.",
+  "owner_decision": "Owner 2026-12-21 versioned promotion CR-AES-024: promote the tested full-stack-loop candidate to main primary release. AES 0.6.1 (AMBP 2026.12.21-r7 unchanged; CEE retired-claim write-boundary hardening); AES-CKRS 0.5.2 metadata/packaging patch (tree 1ba016ff9d32002b1c898bc53298ba5c5cf1c13cc970fa59670689e3b80faccc); AES-PA-ASES test-only main promotion (plugin versions pa-ases-blueprint-compiler 0.3.5 / pa-ases-fde-stack 0.1.1 and product 0.1.0/core core/2026.12.07-r1 unchanged). Previous v0.6.0/v0.5.0/CKRS v0.5.1 tags and bytes preserved. TEST_ENV_ONLY; host_authenticity_verified=false; PA PRODUCT_HOLD/J5 pending; CKRS/AES license PENDING; CEE DESCRIPTIVE_ONLY.",
   "components": {
     "AES": {
-      "version": "0.6.0",
+      "version": "0.6.1",
       "ambp_revision": "2026.12.21-r7",
       "ambp_bundle_digest": "210291a570e5e728ce325b2032400c70cd4bc9c1b8375330eb4f304f07ea0a99",
       "parent_baseline_commit": "d13e55b93d2ccd008c0757140fc1e8854a60edd9",
@@ -14,13 +14,14 @@
       "license": "PENDING_ALL_RIGHTS_RESERVED",
       "ambp_bundle_content_digest": "6145a1a5f0ce17c4333be4228e680479962f5750f28f4ae219e66bc06a274623",
       "governance_status": "AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION",
-      "runtime_status": "V060_R2_CORE_IMPLEMENTED_LOCAL_TESTED",
+      "runtime_status": "V061_R2_CORE_IMPLEMENTED_LOCAL_TESTED",
       "r2_target_status": "R2_P0_TO_P7_IMPLEMENTED_LOCAL_TESTED; R2_P7_PG_OWNER_PROMOTED_RELEASED; R2_P8_AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED",
       "vnext_contract_schema": "core/contracts/aes-vnext.schema.json",
-      "release_status": "MAIN_PRIMARY_RELEASED_V0_6_0",
-      "release_tag": "v0.6.0",
+      "release_status": "MAIN_PRIMARY_RELEASED_V0_6_1",
+      "release_tag": "v0.6.1",
       "ambp_status": "AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION",
-      "r2_p8_status": "AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED"
+      "r2_p8_status": "AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED",
+      "release_notes": "RELEASE-v0.6.1.md"
     },
     "AES-PA-ASES": {
       "source_commit": "8a9493e3491a76996825a6f9940ac4b7a7eb4cb8",
@@ -35,18 +36,20 @@
       "upstream_remote": "removed",
       "status": "PRODUCT_HOLD",
       "license": "PRIVATE_USE_ALL_RIGHTS_RESERVED",
-      "candidate_branch": "candidate/aes-v050-strict-gate",
-      "candidate_commit": "5b8d819ff05d7b665bf9e940ce848de1e00fcd4a",
-      "candidate_tree": "198f13e44fe142774515a8bc7963fb03734f412c",
-      "promotion_cr": "delivery/CR-2026-12-21-PLUGIN-VERSION-PROMOTION.md"
+      "candidate_branch": "aes-series/aes-pa-ases/candidate-aes-fullstack-loop-2026-12-21",
+      "candidate_commit": "b891ff4255aee237bdd6007051c87bd491f2d87b",
+      "candidate_tree": "3be2f60e2944b98903ac94d84d3848c29478406a",
+      "promotion_cr": "delivery/CR-2026-12-21-PLUGIN-VERSION-PROMOTION.md",
+      "main_promotion_release": "delivery/RELEASE-2026-12-21.md",
+      "main_promotion_tag": "aes-pa-ases-main-2026-12-21"
     },
     "AES-CKRS": {
-      "source_commit": "32032561ff9723ebe48559b523b324ae2d364665",
-      "source_tree": "7c7fd50cf19adfac24d54da70e623fef8486198f",
-      "product_version": "0.5.1",
+      "source_commit": "cc6cb2c6aaac96fdd0392512243683291590d2fe",
+      "source_tree": "b4113f0504edaadf762f8eb59cdf2de4b25c7d13",
+      "product_version": "0.5.2",
       "plugin_id": "ckrs",
-      "plugin_tree_sha256": "dd09fa9781ac95799029e62146067bb0e8102e2dee8d8f1c565732ac5446c204",
-      "release_tag": "v0.5.1",
+      "plugin_tree_sha256": "1ba016ff9d32002b1c898bc53298ba5c5cf1c13cc970fa59670689e3b80faccc",
+      "release_tag": "v0.5.2",
       "baseline_tag": "baseline-aes-ckrs-2ec7090",
       "upstream_remote": "removed",
       "deprecated_counterexamples": [
@@ -54,12 +57,12 @@
         "0.6.2"
       ],
       "license": "PENDING_ALL_RIGHTS_RESERVED",
-      "candidate_branch": "candidate/aes-v050-handoff",
-      "candidate_commit": "32032561ff9723ebe48559b523b324ae2d364665",
-      "candidate_tree": "7c7fd50cf19adfac24d54da70e623fef8486198f",
-      "candidate_plugin_tree_sha256": "dd09fa9781ac95799029e62146067bb0e8102e2dee8d8f1c565732ac5446c204",
-      "prereg_protocol": "research/v0.5.1-promotion-2026-12-21/PREREG-PROTOCOL.md",
-      "promotion_cr": "research/v0.5.1-promotion-2026-12-21/CR-CKRS-2026-12-21-V0.5.1.md"
+      "candidate_branch": "aes-series/aes-ckrs/candidate-aes-fullstack-loop-2026-12-21",
+      "candidate_commit": "cc6cb2c6aaac96fdd0392512243683291590d2fe",
+      "candidate_tree": "b4113f0504edaadf762f8eb59cdf2de4b25c7d13",
+      "candidate_plugin_tree_sha256": "1ba016ff9d32002b1c898bc53298ba5c5cf1c13cc970fa59670689e3b80faccc",
+      "prereg_protocol": "research/v0.5.2-promotion-2026-12-21/PREREG-PROTOCOL.md",
+      "promotion_cr": "research/v0.5.2-promotion-2026-12-21/CR-CKRS-2026-12-21-V0.5.2.md"
     }
   },
   "canonical_writer": "Main",
@@ -72,7 +75,7 @@
   "claim_boundaries": {
     "host_authenticity_verified": false,
     "native_plan_e2e": "LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION",
-    "formal_release": "RELEASED_MAIN_PRIMARY_V0_6_0"
+    "formal_release": "RELEASED_MAIN_PRIMARY_V0_6_1"
   },
   "host_authenticity_verified": false,
   "ambp_upgrade": {

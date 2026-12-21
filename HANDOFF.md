@@ -1,4 +1,6 @@
-# AES v0.6.0 — HANDOFF
+> **v0.6.1 promotion（2026-12-21）：** AES `0.6.1`／tag `v0.6.1`／`MAIN_PRIMARY_RELEASED_V0_6_1`（CR-AES-024、Owner r9）；AMBP 維持 `2026.12.21-r7`；AES-CKRS `0.5.2`（tree `1ba016ff…`）；PA plugins `0.3.5`／`0.1.1` 不變（test-only main promotion）。v0.6.0/v0.5.0 舊 tags／bytes／歷史段落保留。
+
+# AES v0.6.1 — HANDOFF
 
 > **v0.6.0 promotion（2026-12-21）：** AES `0.6.0`／tag `v0.6.0`／`MAIN_PRIMARY_RELEASED_V0_6_0`（CR-AES-023、Owner r8）；AMBP 維持 `2026.12.21-r7`。AES-CKRS `0.5.1`、PA Blueprint Compiler `0.3.5`、FDE Stack `0.1.1`。v0.5.0 tag／bytes 保留。以下 v0.5.0 歷史段落保留。
 

@@ -20,6 +20,12 @@
 - **AMBP r10**：28 turns／72 REQ／83 DAG／117 AC；CR-AES-027；Owner authorization r12；r9 與更早歷史保留。
 - **插件封裝**：release ZIP 內含 runtime toolchain registry、AMBP sources/r10、helper scripts（preflight/EDL/qualify）；55 files。
 
+## GPT 平台外掛升級包（v0.9.0 / AMBP r10）
+
+- 目錄：`gpt-upgrade-2026-12-21-v090/`（repo 與 workspace 均有）
+- 內容：`aes-0.9.0-plugin.zip`、`ckrs-0.6.0-skills-plugin.zip`、`pa-ases-blueprint-compiler-0.4.0.zip`、`pa-ases-fde-stack-0.2.0.zip`、`aes-fullstack-0.9.0-gpt-upgrade.zip`（547,318 bytes；SHA-256 `99b53a5e8bf631f2550abfcea0267ac4d6113744b82aab05e2f009f1c1aa2ea4`）、`README.md`、`SHA256SUMS.txt`
+- 逐步上傳指引見 `gpt-upgrade-2026-12-21-v090/README.md`；套件清單與 digest 收據見 `evidence/r10/gpt-upgrade-package.json`。
+
 ## Release artifact
 
 - `release/aes-0.9.0-plugin.zip`

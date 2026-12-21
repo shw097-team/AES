@@ -15,6 +15,11 @@
 - **AMBP r10**：28 turns／72 REQ／83 DAG／117 AC；CR-AES-027、auth r12；bundle compile/validate；plugin-dist／lock／release ZIP v0.9.0；release 內含 toolchain registry、AMBP sources/r10、helper scripts。
 - **封裝**：`release/aes-0.9.0-plugin.zip`（55 files、279,990 bytes、SHA-256 `d60acf598c1bc6d482d3b679ab0f3a84a6168dc478a643eb5e8830c09252b224`）；DELIVERY-MANIFEST 重建；install probe tree match；LKG v0.8.0。
 
+## 1.1 GPT 平台外掛升級包與 Release assets
+
+- 產出 `gpt-upgrade-2026-12-21-v090/`（四顆外掛 ZIP＋整包＋README＋SHA256SUMS）；repo 與 workspace 同步；並上傳至 GitHub Release `v0.9.0` assets。
+- 套件清單、digest 與上傳證據：`evidence/r10/gpt-upgrade-package.json`、`research/aes-fullstack-r10-2026-12-21/delivery-evidence/release-assets-upload.json`。
+
 ## 2. 驗收（TEST_ENV_ONLY）
 
 - AES full pytest：**213 passed, 2 skipped**（`evidence/r10/pytest-aes.txt`）

@@ -12,12 +12,12 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGES = {
     "blueprint-compiler": {
         "surface": "chat",
-        "skills": ["blueprint-compile"],
+        "skills": ["blueprint-compile", "owner-intent-reconstruct", "comparative-evaluation"],
         "entry": "SKILL.md",
     },
     "fde-stack": {
         "surface": "work+codex",
-        "skills": ["fde-execute", "fde-assure", "fde-deliver"],
+        "skills": ["fde-execute", "fde-assure", "fde-deliver", "fde-sbb", "fde-rca"],
         "entry": "SKILL.md",
     },
 }

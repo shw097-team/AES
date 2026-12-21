@@ -26,7 +26,7 @@ PLUGINS = {
         "category": "Developer Tools",
         "defaultPrompt": "Compile my requirements into a PA-ASES blueprint bundle.",
         "version": "0.3.4",
-        "skills": [("blueprint-compile", "core/skills/blueprint-compile/SKILL.md")],
+        "skills": [("blueprint-compile", "core/skills/blueprint-compile/SKILL.md"), ("owner-intent-reconstruct", "core/skills/owner-intent-reconstruct/SKILL.md"), ("comparative-evaluation", "core/skills/comparative-evaluation/SKILL.md")],
         "refs": ["core/policies/authority.md", "core/policies/qualification.md", "core/manifest.json"],
     },
     "pa-ases-fde-stack": {
@@ -43,6 +43,8 @@ PLUGINS = {
             ("fde-execute", "core/skills/fde-execute/SKILL.md"),
             ("fde-assure", "core/skills/fde-assure/SKILL.md"),
             ("fde-deliver", "core/skills/fde-deliver/SKILL.md"),
+            ("fde-sbb", "core/skills/fde-sbb/SKILL.md"),
+            ("fde-rca", "core/skills/fde-rca/SKILL.md"),
         ],
         "refs": ["core/policies/effects.md", "core/policies/authority.md",
                  "core/policies/qualification.md", "core/manifest.json"],

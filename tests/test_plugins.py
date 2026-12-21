@@ -6,7 +6,7 @@ from pathlib import Path
 from pa_ases.admission import check_plugin
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED_SKILLS = {"blueprint-compile", "fde-execute", "fde-assure", "fde-deliver"}
+EXPECTED_SKILLS = {"blueprint-compile", "owner-intent-reconstruct", "comparative-evaluation", "fde-execute", "fde-assure", "fde-deliver", "fde-sbb", "fde-rca"}
 
 
 def test_plugin_dist_is_two_plugins_with_four_skills():

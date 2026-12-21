@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "mission_id": "AES-R2P8-REMEDIATION",
+  "goal": "將 AES R2-P8 的候選／PLANNED／runtime 缺口全部實作、驗收、版本化安裝並推送；作品授權、外部獨立評測與 J5／宿主簽章僅列可選待辦，不阻斷全功能使用。",
+  "owner_authority": "2026-12-21 R2-P8 remediation LOOP with explicit request to remove candidate/PLANNED/runtime gaps",
+  "scope": [
+    "AES AMBP r7 -> r8",
+    "AES runtime strict gate, evidence bridge, handoff binding, host lanes, dogfood",
+    "AES-PA-ASES OIRP, AIKD coordination, SBB, RCA specialist runtime",
+    "AES-CKRS strict guard, evidence semantics, handoff and tree binding",
+    "tests, evidence, versioned installation, manifest, GitHub push"
+  ],
+  "stop_conditions": [
+    "all R2-P8 runtime acceptance cases have executable implementations and tests",
+    "full regression suites pass",
+    "fresh review has no blocking findings",
+    "delivery manifest and secret scan pass",
+    "remote readback matches pushed commits and artifacts"
+  ],
+  "optional_non_blocking": [
+    "license selection",
+    "independent external evaluation",
+    "J5 or host authenticity signature"
+  ]
+}

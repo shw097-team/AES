@@ -31,7 +31,7 @@
 
 ## 契約
 
-- `core/profiles/aes-joint.json`：product_version=0.5.0／ambp_revision=2026.12.21-r7／ckrs=0.5.0＋tree 6fbabda；3 plugins＋1 profile family；max 3 rounds、early stop、no reset、2 strategies、shared active children 3；vnext_runtime.enabled=true（thin-control-plane-r2）；claim_status 只 native_plan_e2e=LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION 與 formal_release=NOT_AUTHORIZED
+- `core/profiles/aes-joint.json`：product_version=0.7.0／ambp_revision=2026.12.21-r8／ckrs=0.6.0＋tree 6ec12a4d；3 plugins（blueprint-compiler 0.4.0、fde-stack 0.2.0、CKRS 0.6.0）＋1 profile family；max 3 rounds、early stop、no reset、2 strategies、shared active children 3；vnext_runtime.enabled=true（thin-control-plane-r2）；claim_status 只 native_plan_e2e=LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION 與 formal_release=RELEASED_MAIN_PRIMARY_V0_7_0
 - `core/contracts/aes-orchestration.schema.json`：現行 GoalCard/ExecPlan/LaneMatrix/HostCapabilityReceipt/ActivationReceipt/DelegationReceipt/CKRSBindingReceipt/CKRSV050BindingReceipt/OrchestrationState/CEEStudy；vNext 契約欄位由 REQ-027..036 定義，並於 v0.5.0/r6 實作；schema 見 core/contracts/aes-vnext.schema.json（TEST_ENV_ONLY）
 - `core/contracts/task.v2.schema.json`：additive task checkpoint：補 IN_FLIGHT 與 goal/plan/lane/effect/attempt 欄位
 - `REQ-AES-005`：round1/2 FAILED→READY；ACCEPTED terminal；round3 FAILED→EXHAUSTED；UNKNOWN→BLOCKED_UNKNOWN；第 4 次 begin 拒
@@ -66,16 +66,16 @@
 - `ReviewerReceipt`：reviewer_context_id（新 session/context）, candidate_digest, scope, plan_digest, oracle_digest, read_only=true, no_repair=true, verdict, raw_ref, created_at；maker 自審/同 context/曾修補者拒
 - `CKRSResearchRequest/Handoff`：request_id, mission/scope/outcome_contract；run_id, brief_digest, jit_status, query_summary_digest, report_audit_digest, manifest_digest, evidence_ref, limitations；LOCAL_TEST_ENV_ONLY_STRUCTURAL；0.6.x 拒
 - `AESIntegrationEvidenceManifest`：所有來源/result/receipt digest 的單一 manifest；相對 POSIX、SHA-256、bytes；拒 missing/unlisted/tamper/unsafe/duplicate/count/total mismatch
-- `Cross-store consistency`：AES 先持久化 AUTHORIZED intent；PA 每次 effect 前 verify-grant ALLOW 且 subordinate checkpoint 綁 grant_id/lease_id/attempt_id；effect 後 AES commit 前崩潰→UNKNOWN 封鎖；只 NOT_APPLIED 明確時新 attempt 一次；不一致 HOLD
+- `Cross-store consistency`：Cross-store consistency: AES 先持久化 AUTHORIZED intent；PA 每次 effect 前 verify-grant ALLOW 且 subordinate checkpoint 綁 grant_id/lease_id/attempt_id；effect 後 AES commit 前崩潰→UNKNOWN 封鎖；只 NOT_APPLIED 明確時新 attempt 一次；不一致 fail-closed BLOCKED_RECONCILE
 - `Command surface current vs planned`：v0.5.0/r6 可用：version/doctor/profile/host-probe/plan validate、plan bind-goal/import-native/revise/activate/supersede/list/current、host bind-native、orchestrate activate|next|record-event|grant|verify-grant|record-result|record-delegation|merge|verify-accept|stop、orchestrate effect-*、lanes validate/activation validate/round/strategy/effect/bind-ckrs-v050/cee/research request|collect/evidence-v2 verify-assure|verify-install|manifest-build|manifest-verify/manifest-build/verify-manifest；候選接縫：PA execute --aes-root/--grant、CKRS aes-handoff；全部 TEST_ENV_ONLY
-- `R2 phase gates`：R2-P0 governance/baseline/docs；R2-P1 contracts/profile/migration；R2-P2 Native adapter/Plan registry；R2-P3 execution gate/PA wiring；R2-P4 native subagents/worktrees/DelegationReceipt/AC08；R2-P5 bounded L3/effect/recovery/budget/no-progress；R2-P6 CKRS v0.5 handoff；R2-P7 assure/deliver/unified manifest/fresh review/full E2E；R2-P7-PG Owner-only Promotion Gate；R2-P8 optional methods/CI separate CR。R2-P0..R2-P7 已實作並本地測試；R2-P7-PG 仍 OPEN_OWNER_DECISION；R2-P8 仍 PLANNED；P7≠P7-PG
+- `R2 phase gates`：R2 phase gates: R2-P0..R2-P8 全部已實作並本地測試（TEST_ENV_ONLY）；R2-P7-PG 已 released；R2-P8 OIRP/AIKD/CEE/SBB/RCA/strict gate/handoff/host/dogfood runtime 全部 PASS_TESTED；作品授權、外部獨立評測、J5／宿主簽章列可選待辦，不阻斷本地全功能
 - `Enforcement matrix`：AES/PA CLI managed paths machine-enforced；Main voluntary native tool calls cooperative；native direct/shell=UNENFORCED_NATIVE_DIRECT/OUT_OF_STRICT_SCOPE；未經 Owner CR 不新增 hook/sandbox
-- `Claim ceiling`：所有 receipt TEST_ENV_ONLY/LOCAL_TEST_ENV_ONLY_STRUCTURAL；host_authenticity_verified=false；HOST_RAW_VERIFIED_LOCAL 仍非 attestation；PA PRODUCT_HOLD/J5 pending、licenses PENDING、formal release NOT_AUTHORIZED
+- `Claim ceiling`：Claim ceiling: 所有 receipt TEST_ENV_ONLY/LOCAL_TEST_ENV_ONLY_STRUCTURAL；host_authenticity_verified=false；HOST_RAW_VERIFIED_LOCAL 仍非 attestation；作品授權維持現狀、外部獨立評測與 J5／宿主簽章為可選待辦
 - `Open Owner Decisions`：Open Owner Decisions 仍 OPEN：R2-P7-PG Promotion Gate（Owner 明示）；R2-P8 範圍；native direct/host hook；host attestation 與真 host-attested E2E 任務及成本上限；owner 不代決
 - `r2 R1 trace`：R1 single Owner/Main writer + Maker/reviewer/verifier separation → REQ-AES-001/010/026/034; reviewer separation and status boundary in AMBP GOAL/MASTER and contract table
 - `r2 R2 trace`：R2 three existing plugins + one thin profile + no fourth runtime/scheduler/writer → REQ-AES-001/027/035; bundle/profile and architecture contracts
 - `r2 R3 trace`：R3 original upstream read-only; AES-PA-ASES/AES-CKRS candidate copies only, baseline immutable → REQ-AES-018/026/035
-- `r2 R4 trace`：R4 CKRS v0.5.0 sole baseline; 0.6.1/0.6.2 failed counterexamples → REQ-AES-017/019/033
+- `r2 R4 trace`：R4 CKRS v0.6.0 current baseline（tree 6ec12a4d）；v0.5.0/0.5.1/0.5.2 與舊 0.6.1/0.6.2 counterexamples 只保留歷史 → REQ-AES-017/019/033
 - `r2 R5 trace`：R5 Native Plan is Codex native Goal/Plan/Plan mode; true adapter/raw binding; fixture does not prove absence → REQ-AES-002/028
 - `r2 R6 trace`：R6 AES-managed strict gate; PA execute/effects only after ALLOW; deny/expiry/revocation/state unreadable fail-closed → REQ-AES-013/029/030
 - `r2 R7 trace`：R7 true native subagents/worktrees; distinct child IDs, time overlap, disjoint worktrees, Main merge/regression → REQ-AES-007/031
@@ -84,7 +84,7 @@
 - `r2 R10 trace`：R10 CKRS v0.5 research request/handoff digest binding and task input_digest → REQ-AES-019/021/033
 - `r2 R11 trace`：R11 unified reproducible evidence/receipt chain; host missing telemetry UNKNOWN; fresh ReviewerReceipt → REQ-AES-008/011/034
 - `r2 R12 trace`：R12 CEE descriptive only; claim_scope DESCRIPTIVE_ONLY; retired comparative claim keys rejected → REQ-AES-009/015/022/025/035
-- `r2 R13 trace`：R13 PA PRODUCT_HOLD/J5 pending; CKRS/AES license PENDING; formal release NOT_AUTHORIZED; TEST_ENV_ONLY/host_authenticity_verified=false → REQ-AES-024/035
+- `r2 R13 trace`：R13 作品授權維持現狀、外部獨立評測與 J5／宿主簽章列可選待辦；TEST_ENV_ONLY/host_authenticity_verified=false 保留 → REQ-AES-024/035
 - `r2 R14 trace`：R14 strict profile: every AES-managed task needs GoalCard+PlanRevision+Activation; separable lanes >=2 truly parallel; single slice SINGLE_LANE_JUSTIFIED → REQ-AES-030
 - `r2 T-C0 trace`：T-C0 baseline/upstream/tests/docs positive-negative → AC-AES-37 (DOC_CONTRACT_TESTED) + AC-AES-48 (RUNTIME PASS_TESTED LOCAL); legacy AC-14/26/27 regression
 - `r2 T-C1 trace`：T-C1 vNext schema/plan CAS/activation negative fixtures → AC-AES-38/49/51 (DOC + RUNTIME PASS_TESTED LOCAL)
@@ -96,11 +96,11 @@
 - `r2 T-C7 trace`：T-C7 unified manifest/PA assure-deliver/install-rollback/fresh ReviewerReceipt → AC-AES-45/56 (DOC + RUNTIME PASS_TESTED LOCAL)
 - `r2 T-C8 trace`：T-C8 CEE descriptive evaluate/provenance gate; no retired comparative claim → legacy AC-09/21/32/36 + AC-AES-46 (DOC)
 - `r2 T-C9 trace`：T-C9 legacy v0.4 128 passed/1 named skip, AC-01..36 regression, v0.5 bundle/sources/acceptance sync → AC-AES-14/33/34/35, test_r5_ambp_upgrade.py
-- `r2 T-C10 trace`：T-C10 cross-store crash/lease/grant consistency; stale holder/deny/UNKNOWN no resend → AC-AES-41/52 (DOC + RUNTIME PASS_TESTED LOCAL) + AC-AES-57 (DOC + RUNTIME PLANNED)
-- `r2 T-C11 trace`：T-C11 Promotion Gate / no automatic main pin/lock/tag/identity change; Owner explicit gate → AC-AES-46 (DOC) + AC-AES-57 (RUNTIME PLANNED)
-- `Acceptance status discipline`：PASS_TESTED requires independent oracle + existing exact test node + real run at commit/tree + raw receipt at compatible evidence class; DOC_CONTRACT_TESTED only proves document/contract presence; AC-48..56 are local TEST_ENV_ONLY PASS_TESTED with exact nodes; AC-57..58 remain PLANNED and must not be marked PASS_TESTED until their separate CR/Owner gate is implemented and run
+- `r2 T-C10 trace`：T-C10 cross-store crash/lease/grant consistency; stale holder/deny/UNKNOWN no resend → AC-AES-41/52 PASS_TESTED LOCAL + AC-AES-57 PASS_TESTED
+- `r2 T-C11 trace`：T-C11 Promotion Gate / no automatic main pin/lock/tag/identity change; Owner explicit gate → AC-AES-46/57 PASS_TESTED
+- `Acceptance status discipline`：PASS_TESTED requires independent oracle + existing exact test node + real run at commit/tree + raw receipt at compatible evidence class; DOC_CONTRACT_TESTED only proves document/contract presence; AC-48..56 and AC-57..58 are local TEST_ENV_ONLY PASS_TESTED with exact nodes; R2-P8 runtime AC-60..68/72/74/75/77 are PASS_TESTED
 - `r7 CR-U04 same-DB coherence`：RoundGuard.init 同 mission goal_bindings 沿用；plan_registry binding_json NULL 具名處理；activation 單一權威；對應 AC-AES-60
-- `r7 P8 anti-downgrade`：OIRP/AIKD/CEE/SBB/RCA/CI 候選 references 不得降級 thin 控制面為 passive；不得自動安裝工具；未實作 AC 必 PLANNED；對應 AC-AES-61..68
+- `r7 P8 anti-downgrade`：r8 P8 anti-downgrade: OIRP/AIKD/CEE/SBB/RCA/host/dogfood runtime 不得降級 thin 控制面為 passive；不得自動安裝工具；不改第四 plugin/runtime/scheduler；對應 AC-AES-60..68/72/74/75/77
 
 ## 宿主角色
 

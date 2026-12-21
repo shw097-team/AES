@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "kind": "DOGFOOD_RAW_COMMAND",
+  "command": [
+    "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+    "-B",
+    "-m",
+    "pytest",
+    "-o",
+    "addopts=",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "test_calc.py"
+  ],
+  "cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES\\evidence\\r8\\dogfood\\bug\\artifacts\\bug-project",
+  "returncode": 1,
+  "stdout": "FF                                                                       [100%]\n================================== FAILURES ===================================\n_____________________________ test_slugify_basic ______________________________\n\n    def test_slugify_basic():\n>       assert slugify(\"Hello World\") == \"hello-world\"\nE       AssertionError: assert 'hello_world' == 'hello-world'\nE         \nE         - hello-world\nE         ?      ^\nE         + hello_world\nE         ?      ^\n\ntest_calc.py:5: AssertionError\n______________________ test_slugify_collapses_whitespace ______________________\n\n    def test_slugify_collapses_whitespace():\n>       assert slugify(\"  Hello   World  \") == \"hello-world\"\nE       AssertionError: assert '__hello___world__' == 'hello-world'\nE         \nE         - hello-world\nE         + __hello___world__\n\ntest_calc.py:9: AssertionError\n=========================== short test summary info ===========================\nFAILED test_calc.py::test_slugify_basic - AssertionError: assert 'hello_world...\nFAILED test_calc.py::test_slugify_collapses_whitespace - AssertionError: asse...\n2 failed in 0.18s\n",
+  "stderr": "",
+  "ran_at": "2026-12-21T11:24:14Z"
+}

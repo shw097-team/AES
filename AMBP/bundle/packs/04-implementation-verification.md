@@ -42,22 +42,23 @@
 | T36 | T34;T35 | LOCAL_TESTED（R2-P7/REQ-034）：PA assure/deliver/install/rollback receipts、fresh ReviewerReceipt、AESIntegrationEvidenceManifest、完整跨核 E2E；缺件/tamper/self-review 拒 |
 | T37 | T36 | PLANNED（R2-P7-PG/REQ-035）：Owner 明示 Promotion Gate 前不得改 main pin/lock/tag/identity；enforcement matrix、claim ceiling、HOLD/license/release 不變 |
 | T38 | T28;T37 | PLANNED（R2-P8/REQ-036）：OIRP/AIKD/SBB/RCA/CEE/CI hardened 各自 CR、可選不阻塞核心；不得新增第五 plugin/runtime/entry/required check；完成後仍不改 HOLD/license/release |
-| T39 | T38 | AUTHORIZED_NOW（REQ-037）：AMBP r7 主用＋可執行施工、CR-U01/U05 登錄、基線凍結、runtime P8 仍 PLANNED |
-| T40 | T39 | PLANNED（REQ-045）：CKRS 兩紅重現修復、strict guard exact ledger/path/manifest、request binding、tree pin 對帳 |
-| T41 | T39 | PLANNED（REQ-038）：同 DB goal binding adoption、binding_json NULL、activation 單一權威；same-DB E2E 正負測 |
-| T42 | T39 | PLANNED（REQ-037）：Adaptive Routing need/risk→M0–M4 候選；無 host 不升 M3 |
-| T43 | T41 | PLANNED（REQ-039/040）：OIRP＋AIKD 配對 references/contracts；partial preview 紀律 |
-| T44 | T43 | PLANNED（REQ-041）：CEE DESCRIPTIVE_ONLY、退役 claim 拒、evidence verification 加嚴 |
-| T45 | T39 | PLANNED（REQ-042/043）：SBB Named→Active、RCA Specialist refs/CKRS C08；不自動安裝 |
-| T46 | T41;T43;T44;T45 | PLANNED（REQ-044）：strict gate/Assure/Deliver/evidence 加嚴（trusted root/ACL/fencing、expected/raw 強制、exact members） |
-| T47 | T46 | PLANNED（REQ-046）：host raw export、真 lanes/AC08、optional hash-pinned CI candidate；否則 BLOCKED_HOST_CAPABILITY |
-| T48 | T46;T47 | PLANNED（REQ-046）：整合 dogfood T-G28、recompile、fresh review、manifest/secret scan |
-| T49 | T48 | AUTHORIZED_NOW（REQ-037/047）：AMBP r7 升級定案主用＋可執行施工；plugin-dist runtime 同步；manifest 更新；secret scan 0 |
-| T50 | T49 | PLANNED（REQ-046/047）：版本化 Owner promotion／安裝回滾讀回與工具鏈掛載驗證；未核准不得新 tag/release |
+| T39 | T38 | AUTHORIZED_NOW（REQ-037）：AMBP r8 主用＋可執行施工、CR-AES-025、基線凍結、P8 runtime implemented local tested |
+| T40 | T39 | PASS_TESTED（REQ-045）：CKRS 兩紅修復、strict guard 接入 exporter、request/plan/task binding、tree pin 對帳 |
+| T41 | T39 | PASS_TESTED（REQ-038）：同 DB goal binding adoption、binding_json NULL、activation 單一權威；same-DB E2E |
+| T42 | T39 | PASS_TESTED（REQ-037）：Adaptive Routing need/risk→M0–M4；無 host 不升 M3 |
+| T43 | T41 | PASS_TESTED（REQ-039/040）：OIRP＋AIKD executable runtime 與負測 |
+| T44 | T43 | PASS_TESTED（REQ-041）：CEE DESCRIPTIVE_ONLY、退役 claim 拒、evidence verification 加嚴 |
+| T45 | T39 | PASS_TESTED（REQ-042/043）：SBB 狀態機＋RCA Specialist runtime 與 agent config |
+| T46 | T41;T43;T44;T45 | PASS_TESTED（REQ-044）：strict gate/Assure/Deliver/evidence 加嚴；trusted root/DB/ACL/fencing |
+| T47 | T46 | PASS_TESTED（REQ-046）：host raw export、真實 host probe、local lanes receipts、hash-pinned CI candidate |
+| T48 | T46;T47 | PASS_TESTED（REQ-046）：整合 dogfood T-G28、recompile、fresh review、manifest/secret scan |
+| T49 | T48 | PASS_TESTED（REQ-037/047）：AMBP r8、plugin-dist runtime 同步、lock/profile/bundle、secret scan 0 |
+| T50 | T49 | PASS_TESTED（REQ-046/047）：版本化 promotion／安裝回讀與工具鏈掛載驗證 |
+| T51 | T50 | PASS_TESTED（REQ-048）：R2-P8 remediation 全量回歸、dogfood、fresh review、install/readback、GitHub push |
 
 ## 驗收
 
-- `AC-AES-01`：version 0.5.0/2026.12.21-r7/aes-joint；profile ckrs=0.5.0＋plugin tree 6fbabda、三輪、early stop、resume 不重置、lanes 3/2/4、require_single_lane_reason、claim_status 僅 native_plan_e2e/formal_release；doctor 唯讀且 profile+AMBP bundle ok
+- `AC-AES-01`：version 0.7.0/2026.12.21-r8/aes-joint；profile ckrs=0.6.0＋plugin tree 6ec12a4d、三輪、early stop、resume 不重置、lanes 3/2/4、require_single_lane_reason、claim_status 僅 native_plan_e2e/formal_release；doctor 唯讀且 profile+AMBP bundle ok
 - `AC-AES-02`：AMBP bundle 由 PA-ASES compile 產生；bundle.json 必需欄位、成員 SHA、bundle_digest/content_digest 全過 files_verified>=6；tamper/未申報/不安全路徑/缺成員拒絕
 - `AC-AES-03`：本機工具清單 goal/spawn/send/wait/close 可用、無 plan → ok/AVAILABLE、plan_available=false、plan_mode=portable_execplan_fallback、host_authenticity_verified=false；有 plan 則 native_plan；缺必要群組 BLOCKED_HOST_CAPABILITY + missing
 - `AC-AES-04`：合法 DAG deterministic topological order 與 independent_slices；cycle/unknown dep/duplicate/缺 lane/缺 scope/goal_id mismatch/bad plan_version 全拒；平行跨 lane write_scope 重疊 WRITE_SCOPE_OVERLAP；同 lane/有依賴序共享允許
@@ -82,18 +83,18 @@
 - `AC-AES-23`：manifest：exclude 相對路徑 roundtrip；out 在 run-dir 內自我排除；duplicate/total_bytes/file_count/sha 結構 tamper 偵測；symlink/reparse 不跟隨（不支援時 skip 具名）
 - `AC-AES-24`：bundle 必要成員、unique、role、安全路徑、digest、unexpected 拒；legacy ckrs_bridge 非物件 JSON/drive/traversal 拒（僅 legacy）；argparse 缺參數/未知命令/錯型別 → JSON BAD_ARGUMENTS exit2
 - `AC-AES-25`：v0.5.0 E2E：host probe fixture AVAILABLE/portable fallback (no host-capability inference)；activation M2；round3 EXHAUSTED；v0.5 binding／CKRS full；CEE synthetic DESCRIPTIVE_ONLY；AMBP r5 bundle；doctor live VERIFIED_READBACK
-- `AC-AES-26`：最終 v0.5 交付：pytest raw、fresh review 0 P0/P1、secret scan 0、commit/push readback、clean clone 同 digest、DELIVERY-MANIFEST 驗證 PASS、工程 LOOP ≤5、HOLD 邊界保留
+- `AC-AES-26`：最終 v0.5 交付：pytest raw、fresh review 0 P0/P1、secret scan 0、commit/push readback、clean clone 同 digest、DELIVERY-MANIFEST 驗證 PASS、工程 LOOP ≤5、可選待辦邊界保留
 - `AC-AES-27`：P-1：AES-PA-ASES tree 54b886d 與 AES-CKRS tree b48c570/plugin tree 6fbabda 相符；新 clone 無 origin；plugin identity/上游檔案未改；SHA inventory 完整
-- `AC-AES-28`：CKRS v0.5：profile 0.5.0＋tree；bind-ckrs-v050 對 fresh v0.5 run 成功、tamper/legacy artifact/unlisted/manifest-O6 錯誤拒；doctor --ckrs-root 只在 name/version/tree/runtime_dependency 全符才 VERIFIED_READBACK，否則 ok=false
+- `AC-AES-28`：CKRS v0.6.0：profile 0.6.0＋tree 6ec12a4d；bind-ckrs 對 fresh run 成功、tamper/legacy artifact/unlisted/manifest-O6 拒；doctor --ckrs-root 只在 name/version/tree/runtime_dependency 全符才 VERIFIED_READBACK
 - `AC-AES-29`：GoalKey：同 goal_key 換 mission_id 被 GOAL_KEY_CONFLICT 拒；既有 mission 三輪狀態不可重置或擴張。
 - `AC-AES-30`：缺 acceptance_digest/evidence_ref → ACCEPTANCE_EVIDENCE_REQUIRED 且保持 IN_FLIGHT；齊備才 ACCEPTED 且 round 記錄綁定
 - `AC-AES-31`：M2–M4 --ckrs-full 無 v0.5 binding → CKRS_BINDING_REQUIRED；M1 缺 single_lane_reason → SINGLE_LANE_JUSTIFIED_REQUIRED；M1 非物件 lane → LANES_INVALID；合規 v0.5 binding 成功
 - `AC-AES-32`：非 synthetic trial 缺 telemetry_verified/raw_ref/judge_provenance → EVIDENCE_UNVERIFIED、G0 false；型別錯 record_trial 拒；synthetic 僅 DESCRIPTIVE_ONLY、evidence_provenance_verified=false
-- `AC-AES-33`：sources 2026.12.21-r7（17 turns/36 REQ/38 DAG/58 AC）由 PA-ASES compile 產生 bundle/discovery，bundle/content digest 與 members 驗證 PASS；四 PACK 與 acceptance/OpenSpec 同步
+- `AC-AES-33`：sources 2026.12.21-r8（21 turns/48 REQ/51 DAG/77 AC）由 PA-ASES compile 產生 bundle/discovery，bundle/content digest 與 members 驗證 PASS；四 PACK 與 acceptance/OpenSpec 同步
 - `AC-AES-34`：全套 v0.5 pytest（含 legacy 相容修正＋新 v0.5 tests）全綠；真 CKRS v0.5 run binding、PA bundle verify、activation/round/effect/reconcile、doctor live、manifest 均實際執行
-- `AC-AES-35`：fresh reviewer 0 P0/P1（或列 residual）；secret scan 0；build wheel/isolated install verify/LKG restore drill；push/remote readback/clean clone 同 digest；工程 LOOP ≤5；HOLD/license 邊界保留
+- `AC-AES-35`：fresh reviewer 0 P0/P1；secret scan 0；build wheel/isolated install verify/LKG restore drill；push/remote readback/clean clone 同 digest；工程 LOOP ≤5；作品授權與可選待辦邊界保留
 - `AC-AES-36`：Owner 2026-12-20 撤回前版相對優勢需求：現行 AMBP requirements/acceptance、profile claim_status、CEE result、README/AGENTS/current docs 不再要求或產生該目標；profile 不得含退役 claim key；CEE claim_scope 固定 DESCRIPTIVE_ONLY；歷史 evidence 不改寫
-- `AC-AES-37`：AMBP v0.5.0/r6 自足內嵌 P0 治理/狀態分離/副本 candidate branch/原始上游唯讀/Open Owner Decisions；文件與 bundle 均含 REQ-026；R2-P0..R2-P7 已實作並本地測試（TEST_ENV_ONLY）；P7-PG／P8 仍 PLANNED
+- `AC-AES-37`：AMBP r8 自足內嵌 P0 治理/狀態分離/副本版本升級/原始上游唯讀/可選待辦；R2-P0..R2-P8 全數實作並本地測試（TEST_ENV_ONLY）
 - `AC-AES-38`：AMBP bundle PACK02/03/04 與 OpenSpec 含 vNext 契約清單、SQLite migration tables、legacy feature flag 與 fail-closed 負測設計；無第四 runtime
 - `AC-AES-39`：AMBP 明定 Native Plan 是 Codex 原生能力、fixture 不得判無能力、strict 只 HOST_RAW_VERIFIED_LOCAL、COOPERATIVE 不進 strict、無 raw 才 LIMITED/BLOCKED
 - `AC-AES-40`：AMBP 明定 GoalBinding/TaskSpec/PlanRevision append-only/CAS/supersede/invalidation、每 mission 一 ACTIVE、唯一活計畫權威分層
@@ -102,8 +103,8 @@
 - `AC-AES-43`：AMBP 明定 bounded L3、EffectAttempt 公式、AcceptanceReceipt 欄位、UNKNOWN/NOT_APPLIED 規則、telemetry UNKNOWN/null、no-progress 與故障注入
 - `AC-AES-44`：AMBP 明定 CKRS v0.5 ResearchRequest/Handoff digest 清單、task input_digest 綁定、0.6.x 拒、read-only candidate handoff、結構≠語義品質
 - `AC-AES-45`：AMBP 明定 PA assure/deliver/install/rollback 收據鏈、統一 manifest、fresh ReviewerReceipt 新 context/唯讀/不修補、完整 E2E 最低門檻
-- `AC-AES-46`：AMBP 明定 P7-PG Owner-only Promotion Gate、enforcement matrix、claim ceiling、CEE DESCRIPTIVE_ONLY、HOLD/license/release 不變與退役 claim 不得恢復
-- `AC-AES-47`：AMBP 明定 P8 方法/CI 各自 CR 且不阻塞 P0-P7、不得新增第五 plugin/runtime/entry/required check、DoR 與防降級清單、PLANNED vs PASS_TESTED 紀律
+- `AC-AES-46`：AMBP 明定 Owner promotion 邊界、enforcement matrix、claim ceiling、CEE DESCRIPTIVE_ONLY、作品授權與外部簽章為可選待辦、退役 claim 不得恢復
+- `AC-AES-47`：AMBP 明定 R2-P8 全部 runtime 已實作並通過 targeted／full test；不新增第四 plugin/runtime/scheduler；CI candidate 非 required；DoR 與防降級清單完整
 - `AC-AES-48`：RUNTIME LOCAL STRUCTURAL PASS_TESTED（TEST_ENV_ONLY）：R2-P0 baseline inventory/tag 未移動、原始上游 zero diff、candidate branch/version 命名與 evidence 可讀回；需 exact test node＋pytest raw；非 host E2E
 - `AC-AES-49`：RUNTIME LOCAL STRUCTURAL PASS_TESTED（TEST_ENV_ONLY）：R2-P1 vNext schemas/migration additive tables 建立與 legacy regression 通過、negative fixtures fail-closed；pytest raw 見 evidence/tests/pytest-v06.txt
 - `AC-AES-50`：RUNTIME LOCAL STRUCTURAL PASS_TESTED（TEST_ENV_ONLY）：R2-P2 host_adapter 對 pinned AES_HOST_RAW_ROOT 下本機合成 raw export fixture 驗 parser/NativeBindingReceipt 正負例；caller 自填或 root 外只 cooperative；非真實 Codex host raw／host attestation
@@ -113,23 +114,24 @@
 - `AC-AES-54`：RUNTIME LOCAL STRUCTURAL PASS_TESTED（TEST_ENV_ONLY）：R2-P5 effect/recovery 故障注入：第4輪/alias/UNKNOWN/二次 retry/tamper/AcceptanceReceipt 缺件；telemetry 缺=UNKNOWN/null、no-progress 停、early stop；本機 pytest
 - `AC-AES-55`：RUNTIME LOCAL STRUCTURAL PASS_TESTED（TEST_ENV_ONLY）：R2-P6 以本地 CKRS v0.5 run/fixture 測 handoff digest、task input_digest 引用、0.6.x 拒；結構 binding，不宣語義品質或新 host 研究
 - `AC-AES-56`：RUNTIME LOCAL STRUCTURAL PASS_TESTED（TEST_ENV_ONLY）：R2-P7 以 fixture PA assure/install receipts 與 unified manifest 結構測試 digest/tamper/self-review 拒；非實際 PA 交付鏈或正式 deliver 證據
-- `AC-AES-57`：RUNTIME PLANNED：R2-P7-PG Owner 明示前不得 promote pin/lock/baseline tag/plugin identity；native direct 不標 strict；receipt 邊界與退役 claim 檢查全部 fail-closed
-- `AC-AES-58`：RUNTIME PLANNED：R2-P8 各方法/CI CR 可選且不阻塞 P0-P7；未核准時不得新增 plugin/runtime/entry/required check；P8 通過仍不改 HOLD/license/release
-- `AC-AES-59`：DOC CONTRACT_TESTED：AMBP r7 主用＋可執行施工定案；sources 20 turns/47 REQ/50 DAG/76 AC 一致；CR-AES-022 與 Owner authorization 2026-12-21-r7 存在；R2-P8 為 AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED 且 runtime 未實作仍 PLANNED
-- `AC-AES-60`：RUNTIME PLANNED：同 DB plan import-native→round init→orchestrate activate→round begin→grant/result→effect→finish 全綠；goal binding adoption、binding_json NULL 具名處理、activation 單一權威；原 145 tests 不回歸
-- `AC-AES-61`：RUNTIME PLANNED：OIRP owner-intent-reconstruct reference/skill + compiler role strict projection；role missing 拒、AI 建議不得升 explicit；TT02/TT03 對應
-- `AC-AES-62`：RUNTIME PLANNED：AIKD reference pack（DOC-00/EEE/12-slot/body+NRTV）；non-AIKD domain corpus；未達門檻只 partial preview
-- `AC-AES-63`：RUNTIME PLANNED：comparative-evaluation 僅 DESCRIPTIVE_ONLY、退役 claim keys 拒；evidence-verify semantic/independence/challenge 加嚴
-- `AC-AES-64`：RUNTIME PLANNED：fde-sbb Named→Selected→Qualified→Active；per-tool pin/license/smoke/exit；不自動安裝
-- `AC-AES-65`：RUNTIME PLANNED：fde-rca + rca_investigator config；R0–R3／八責任 handoff；CKRS C08 提供可重放材料；不改 oracle
-- `AC-AES-66`：RUNTIME PLANNED：strict gate trusted root/DB/ACL/fencing；paases_evidence expected/raw 強制；paases_bridge legal exact members；負測全拒
-- `AC-AES-67`：RUNTIME PLANNED：CKRS 兩紅重現修復；strict guard exact ledger rows/path/manifest/extension；request/brief/scope/plan/task binding；tree pin 對帳
-- `AC-AES-68`：RUNTIME PLANNED：host raw export→AES_HOST_RAW_ROOT、native plan probe；真 worktree/subagent receipts/AC08；optional hash-pinned CI candidate；promotion separate
-- `AC-AES-69`：DOC CONTRACT_TESTED：plugin-dist/aes/runtime 與 repo 同步 r7；aes doctor 與 manifest verify 通過；secret scan 0
-- `AC-AES-70`：DOC CONTRACT_TESTED：工具鏈／技術／選型／工作流／開源項目具名覆蓋矩陣（已安裝／可用／未安裝／BLOCKED 分欄）存在於 AMBP r7
-- `AC-AES-71`：DOC CONTRACT_TESTED：三藍圖追溯矩陣（I00–I11／P0–P9／C00–C10、T-G／TT／T、CR-G／CR）存在於 AMBP r7 與 evidence/r7
-- `AC-AES-72`：RUNTIME PLANNED：整合 dogfood 代表情境（greenfield/brownfield/skill/doc/bug/corpus/resume）≤3 rounds／2 strategies；fresh reviewer；T-G28
+- `AC-AES-57`：RUNTIME：Owner 明示 promotion guard；native direct 不標 strict；receipt 邊界與退役 claim 檢查 fail-closed；不改既有 tag/plugin identity
+- `AC-AES-58`：RUNTIME：R2-P8 全量 runtime 已實作並通過；不新增第四 plugin/runtime/scheduler；CI 僅 candidate 非 required；作品授權、外部評測、J5／宿主簽章列可選待辦不阻斷
+- `AC-AES-59`：DOC CONTRACT_TESTED：AMBP r8 主用＋可執行施工定案；sources 21 turns/48 REQ/51 DAG/77 AC 一致；CR-AES-025 與 Owner authorization r10 存在；R2-P8 IMPLEMENTED_LOCAL_TESTED 且所有 P8 runtime AC PASS_TESTED
+- `AC-AES-60`：RUNTIME PASS_TESTED：同 DB plan import-native→round init→orchestrate activate→round begin→grant/result→effect→finish 全綠；goal binding adoption、binding_json NULL 具名處理、activation 單一權威
+- `AC-AES-61`：RUNTIME PASS_TESTED：OIRP compiler role strict projection＋runtime；role missing 拒、AI 建議不得升 explicit、source→atom→body→REQ→case 反向閉合與 CLI
+- `AC-AES-62`：RUNTIME PASS_TESTED：AIKD executable runtime；DOC-00/EEE/12-slot/body+NRTV、non-AIKD corpus、未達門檻 PARTIAL_PREVIEW、達門檻 replacement 契約
+- `AC-AES-63`：RUNTIME PASS_TESTED：CEE DESCRIPTIVE_ONLY 與退役 claim 拒；evidence-verify semantic/independence/triggered challenge 加嚴並有正負測
+- `AC-AES-64`：RUNTIME PASS_TESTED：SBB Named→Selected→Qualified→Active 狀態機；per-tool pin/license/smoke/exit/grant；不自動安裝；SBB-DECISIONS 輸出
+- `AC-AES-65`：RUNTIME PASS_TESTED：PA fde-rca＋rca_investigator.toml；R0–R3／八責任與 minimal fix handoff；CKRS C08 可重放材料；oracle digest 不變
+- `AC-AES-66`：RUNTIME PASS_TESTED：strict gate trusted root/DB/ACL/fencing；每 phase verify-grant；paases_evidence trusted expected IDs＋explicit raw root；缺件負測全拒
+- `AC-AES-67`：RUNTIME PASS_TESTED：CKRS 兩紅修復；strict_guard 接入 exporter；exact ledger rows/path/manifest/extension、duplicate JSON 拒；request/brief/scope/plan/task binding；tree pin 對帳
+- `AC-AES-68`：RUNTIME PASS_TESTED：host raw export→AES_HOST_RAW_ROOT、真實本機 process/git probe、M2–M4 gating；worktree/local host receipts；hash-pinned CI candidate；規則分離
+- `AC-AES-69`：DOC CONTRACT_TESTED：plugin-dist/aes/runtime 與 repo 同步 r8；aes doctor 與 manifest verify 通過；secret scan 0
+- `AC-AES-70`：DOC CONTRACT_TESTED：工具鏈／技術／選型／工作流／開源項目具名覆蓋矩陣存在於 AMBP r8，含 R2-P8 runtime 與可選待辦分欄
+- `AC-AES-71`：DOC CONTRACT_TESTED：三藍圖追溯矩陣（I00–I11／P0–P9／C00–C10、T-G／TT／T、CR-G／CR）存在於 AMBP r8 與 evidence/r8
+- `AC-AES-72`：RUNTIME PASS_TESTED：T-G28 七類整合 dogfood（greenfield/brownfield/skill/doc/bug/corpus/resume）≤3 rounds／2 strategies、fresh reviewer、raw artifacts
 - `AC-AES-73`：DOC CONTRACT_TESTED：撤回相對優勢比較與 DESCRIPTIVE_ONLY 文件紀律；現行文件不含退役 claim 或優勢門檻字樣
-- `AC-AES-74`：RUNTIME PLANNED：paases_bridge 合法 revision.json/extras exact-set 正負測；paases_evidence 缺 expected/raw 必拒
-- `AC-AES-75`：RUNTIME PLANNED：local CKRS 6fbabda baseline、candidate 0972acb、remote b5a4a6a mismatch 完成對帳；aes doctor --ckrs-root 對正式 pin 回 ok=true
-- `AC-AES-76`：DOC CONTRACT_TESTED：破壞性缺漏／來源反向／整合回歸／飄移／需求覆蓋／工具覆蓋／防降級／可行性／治理過重 自檢報告與 evidence/r7 存在
+- `AC-AES-74`：RUNTIME PASS_TESTED：paases_bridge 版本化 exact-member profile；cache/.DS_Store/未知/重複/symlink 拒；paases_evidence strict trusted expected/raw 必拒缺件
+- `AC-AES-75`：RUNTIME PASS_TESTED：tree pin 對帳（v0.5.0 6fbabda baseline、0972acb candidate、remote b5a4a6a 紀錄、v0.5.2 1ba016ff、v0.6.0 6ec12a4d current）；aes doctor --ckrs-root 對正式 pin 回 ok=true
+- `AC-AES-76`：DOC CONTRACT_TESTED：破壞性缺漏／來源反向／整合回歸／飄移／需求覆蓋／工具覆蓋／防降級／可行性／治理過重 自檢報告與 evidence/r8 存在
+- `AC-AES-77`：RUNTIME PASS_TESTED：R2-P8 全量 runtime 實作、三 repo 全量回歸、dogfood、fresh review、manifest/secret scan、版本化 install/readback 與 GitHub push

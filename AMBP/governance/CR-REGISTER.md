@@ -1,9 +1,9 @@
-# AES Change Request Register — 2026-12-20（v0.5.0 / AMBP 2026.12.21-r7）
+# AES Change Request Register — 2026-12-21（v0.7.0 / AMBP 2026.12.21-r8）
 
 | 欄位 | 內容 |
 |---|---|
 | Mission / Project | AES（PA-ASES × CKRS 薄組合契約） |
-| 現行版本 | `0.5.0`；AMBP `2026.12.21-r7` |
+| 現行版本 | `0.7.0`；AMBP `2026.12.21-r8`；R2-P8 `IMPLEMENTED_LOCAL_TESTED` |
 | 授權 | Owner 任務 2026-12-19／2026-12-20 與 2026-12-20 追加撤回指示 |
 | 簽章狀態 | 不產生、不冒用密碼學簽章；Owner 授權以文字紀錄為準 |
 
@@ -144,3 +144,13 @@ v0.3.0 建立 AMBP r3、工程 LOOP 與交付 readback；完整證據保留於 v
 - **內容**：AES `0.6.0` → `0.6.1`（AMBP 維持 `2026.12.21-r7`；納入 CEE 退役 claim 寫入邊界硬化）；AES-CKRS `0.5.1` → `0.5.2`（metadata/packaging additive patch；tree `1ba016ff…`、rollback LKG `v0.5.1`）；AES-PA-ASES test-only main promotion（plugins `0.3.5`／`0.1.1` 不變、repo-only tag `aes-pa-ases-main-2026-12-21`）。
 - **狀態分離**：package release `MAIN_PRIMARY_RELEASED_V0_6_1`；AMBP `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`；`TEST_ENV_ONLY`、`host_authenticity_verified=false`；PA `PRODUCT_HOLD`／J5 pending、CKRS/AES `LICENSE-PENDING`、CEE `DESCRIPTIVE_ONLY`、R2-P8 runtime 未實作部分 PLANNED 不變。
 - **保留**：v0.6.0/v0.5.0/v0.5.1 舊 tags／bytes、歷史 evidence、PA／CKRS 原 plugin ZIP bytes。
+
+### CR-AES-025 — R2-P8 全量 runtime 修補與 AES 全棧版本化升級（現行）
+
+- **Disposition**：`AUTHORIZED_BY_OWNER_TASK_2026_12_21`（Owner 授權 AES 全棧 LOOP 完成 R2-P8 全部 runtime 缺口並推送）。
+- **來源**：Owner 本回合指示、前輪 R2-P8 RCA（`research/aes-r2p8-rca-2026-12-21/`）、本輪方案（`research/aes-r2p8-remediation-2026-12-21/SOLUTION.md`）。
+- **內容**：AMBP `2026.12.21-r7` → `2026.12.21-r8`；新增 `REQ-AES-048`、`T51`、`AC-AES-77`；將 P8 runtime AC 全數由 PLANNED 升為有實際 code／test node／raw 的 `PASS_TESTED`；修補 AMBP、AES、AES-PA-ASES、AES-CKRS 並版本化交付。
+- **版本**：AES `0.6.1` → `0.7.0`；AES-CKRS `0.5.2` → `0.6.0`；AES-PA-ASES Blueprint Compiler `0.3.5` → `0.4.0`、FDE Stack `0.1.1` → `0.2.0`（PA 產品本體 `0.1.0`／core `2026.12.07-r1` 不變）。
+- **狀態**：R2-P8 `IMPLEMENTED_LOCAL_TESTED`；P8 acceptance 不再有 `PLANNED`／runtime 缺口；本地證據為 `TEST_ENV_ONLY`、`host_authenticity_verified=false`。
+- **可選待辦**：作品授權現狀、外部獨立評測、J5／宿主簽章不阻斷全功能使用，不列 HOLD；ruleset 不變。
+- **保留**：舊 tags／release ZIP bytes／歷史 evidence 不改寫；原始上游唯讀。

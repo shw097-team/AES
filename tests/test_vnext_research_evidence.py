@@ -1,11 +1,12 @@
 import json
+import hashlib
 import shutil
 from pathlib import Path
 
 import pytest
 
-from aes import paases_evidence, research_adapter
-from aes.orchestration import AESError
+from aes import control_ledger, paases_evidence, plan_registry, research_adapter
+from aes.orchestration import AESError, canonical_digest, validate_goal_card
 
 ROOT = Path(__file__).resolve().parents[1]
 CFRS_RUN = ROOT / "evidence" / "external" / "ckrs-v050-run-2026-12-20"
@@ -16,13 +17,63 @@ def write_json(path: Path, obj):
     return path
 
 
+def _setup_research_binding(state: Path, run_dir: Path = CFRS_RUN,
+                            mission: str = "m-research", request_id: str = "req-1",
+                            plan_id: str = "plan-r"):
+    goal = {
+        "goal_id": "g-research", "mission_id": mission, "objective": "research binding test",
+        "constraints": ["TEST_ENV_ONLY"], "verification": ["pytest"],
+        "stop_conditions": ["3 rounds"], "acceptance_ref": "AMBP/acceptance/cases.tsv",
+        "scope_ref": "scope:research", "source": "PORTABLE_GOAL",
+    }
+    gc = validate_goal_card(goal)
+    plan_doc = {
+        "plan_id": plan_id, "goal_id": "g-research", "change_reason": "init",
+        "tasks": [
+            {"task_id": "t1", "depends_on": [], "lane_id": "lane-1",
+             "write_scope": ["evidence/research-t1"], "expected": "ok",
+             "input_digest": "1" * 64, "acceptance_ref": "AC-AES-63",
+             "rollback_ref": "git-revert"},
+            {"task_id": "t2", "depends_on": [], "lane_id": "lane-2",
+             "write_scope": ["evidence/research-t2"], "expected": "done2",
+             "input_digest": "2" * 64, "acceptance_ref": "AC-AES-64",
+             "rollback_ref": "git-revert"},
+        ],
+    }
+    imp = plan_registry.import_native_plan(state, mission, goal, plan_doc)
+    brief_path = run_dir / "brief.json"
+    brief = json.loads(brief_path.read_text(encoding="utf-8"))
+    brief_digest = hashlib.sha256(brief_path.read_bytes()).hexdigest()
+    scope_id = brief["scope"]["scope_id"]
+    body = {
+        "schema_version": 1, "kind": "CKRSResearchRequest",
+        "request_id": request_id, "mission_id": mission,
+        "question": brief.get("question", ""), "scope_id": scope_id,
+        "brief_digest": brief_digest, "policy_binding": {},
+    }
+    body["request_digest"] = canonical_digest(body)
+    body["created_at"] = control_ledger.utcnow()
+    with control_ledger.tx(state) as con:
+        con.execute(
+            "INSERT INTO research_requests(request_id,mission_id,scope_id,question,"
+            "request_digest,request_json,created_at) VALUES(?,?,?,?,?,?,?)",
+            (request_id, mission, scope_id, body["question"], body["request_digest"],
+             json.dumps(body, ensure_ascii=False, sort_keys=True), body["created_at"]),
+        )
+        control_ledger.bump_revision(con)
+    return gc, imp
+
+
 def test_research_handoff_collect_and_verify(tmp_path):
     state = tmp_path / "state.db"
+    gc, imp = _setup_research_binding(state)
+    plan_rev = imp["plan_revision"]
     h = research_adapter.collect_handoff(
         state, CFRS_RUN, request_id="req-1", mission_id="m-research",
-        goal_digest="a" * 64, plan_id="plan-r", plan_revision=1,
-        plan_digest="b" * 64, lane_id="research-lane",
-        task_id="t1", task_input_digest="req-digest", task_expected_digest="exp-digest")
+        goal_digest=gc["canonical_digest"], plan_id="plan-r",
+        plan_revision=plan_rev["revision"], plan_digest=plan_rev["digest"],
+        lane_id="research-lane", task_id="t1", task_input_digest="1" * 64,
+        task_expected_digest=canonical_digest("ok"))
     assert h["ok"] is True
     handoff = h["handoff"]
     assert handoff["kind"] == "CKRSResearchHandoff"
@@ -30,19 +81,26 @@ def test_research_handoff_collect_and_verify(tmp_path):
     assert handoff["host_authenticity_verified"] is False
     assert handoff["brief_digest"] == handoff["brief_digest"]
     assert len(handoff["handoff_digest"]) == 64
+    assert handoff["binding_digest"] and handoff["task_binding_digest"]
     assert research_adapter.verify_handoff(handoff)["handoff_id"] == handoff["handoff_id"]
+    assert research_adapter.verify_handoff(handoff, state_path=state)["ok"] is True
+    assert research_adapter.verify_handoff(handoff, state_path=state,
+                                           run_dir=CFRS_RUN)["ok"] is True
     again = research_adapter.collect_handoff(
         state, CFRS_RUN, request_id="req-1", mission_id="m-research",
-        goal_digest="a" * 64, plan_id="plan-r", plan_revision=1,
-        plan_digest="b" * 64, lane_id="research-lane",
-        task_id="t1", task_input_digest="req-digest", task_expected_digest="exp-digest")
+        goal_digest=gc["canonical_digest"], plan_id="plan-r",
+        plan_revision=plan_rev["revision"], plan_digest=plan_rev["digest"],
+        lane_id="research-lane", task_id="t1", task_input_digest="1" * 64,
+        task_expected_digest=canonical_digest("ok"))
     assert again["reused"] is True
-    # same request cannot bind different task/plan identity
+    # same request cannot bind different task identity
     with pytest.raises(AESError) as e:
         research_adapter.collect_handoff(
             state, CFRS_RUN, request_id="req-1", mission_id="m-research",
-            goal_digest="a" * 64, plan_id="plan-other", plan_revision=1,
-            plan_digest="b" * 64, lane_id="research-lane")
+            goal_digest=gc["canonical_digest"], plan_id="plan-r",
+            plan_revision=plan_rev["revision"], plan_digest=plan_rev["digest"],
+            lane_id="research-lane", task_id="t2", task_input_digest="2" * 64,
+            task_expected_digest=canonical_digest("done2"))
     assert e.value.code == "HANDOFF_CONFLICT"
     # tamper handoff digest rejected
     bad = dict(handoff, semantic_quality_status="PASS")
@@ -58,7 +116,9 @@ def test_research_handoff_rejects_legacy_artifacts(tmp_path):
     with pytest.raises(AESError) as e:
         research_adapter.collect_handoff(
             None, run, request_id="req-legacy", mission_id="m", goal_digest="a" * 64,
-            plan_id="p", plan_revision=1, plan_digest="b" * 64)
+            plan_id="p", plan_revision=1, plan_digest="b" * 64,
+            task_id="t1", task_input_digest="1" * 64,
+            task_expected_digest="2" * 64)
     assert e.value.code == "CKRS_LEGACY_0_6_REJECTED"
 
 

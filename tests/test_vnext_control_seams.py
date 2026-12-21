@@ -104,6 +104,13 @@ def test_adaptive_route_mode_decisions():
                      "missing": [], "goal_available": True, "plan_available": False,
                      "plan_mode": "portable_execplan_fallback", "spawn_available": True,
                      "send_available": True, "wait_available": True, "close_available": True,
+                     "evidence_class": "LOCAL_PROCESS_PROBE", "observed_available": True,
+                     "observed_commands": {"git": "C:/Git/bin/git.exe",
+                                           "codex": "C:/npm/codex.cmd"},
+                     "observed": {"evidence_class": "LOCAL_PROCESS_PROBE",
+                                  "observed_available": True,
+                                  "command_paths": {"git": "C:/Git/bin/git.exe",
+                                                    "codex": "C:/npm/codex.cmd"}},
                      "host_authenticity_verified": False}
     r = route_mode(prof, risk="high", host_receipt=hr_plan_false)
     assert r["mode"] == "M1" and r["strict_blocked"] is True

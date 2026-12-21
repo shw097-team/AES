@@ -1,6 +1,6 @@
 import json
 import os
-import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -88,6 +88,18 @@ def make_pa_root(tmp_path, name="pa-root"):
     return root, reg, ran
 
 
+def trusted_aes_root(tmp_path):
+    """Copy the AES runtime into a test-owned directory with trusted ACL.
+
+    The managed workspace grants write ACEs to sandbox groups, which the
+    fail-closed APPROVED_ROOT check must reject.  A temp copy has only
+    current-user/system/admin/capability ACEs and is suitable for integration.
+    """
+    root = tmp_path / "trusted-aes"
+    shutil.copytree(ROOT / "src", root / "src")
+    return root
+
+
 def run_pa(*args, env_extra=None):
     env = os.environ.copy()
     env["PYTHONPATH"] = str(PA_ROOT / "src")
@@ -115,10 +127,12 @@ def test_pa_strict_execute_calls_aes_gate_per_task_and_writes_subordinate_checkp
         import pytest
         pytest.skip("AES-PA-ASES sibling absent")
     state, grants = setup_aes(tmp_path)
+    trusted = trusted_aes_root(tmp_path)
     pa_root, reg, ran = make_pa_root(tmp_path)
     grant_file = write_json(tmp_path / "grants.json", {"grants": grants})
     p = run_pa("execute", "--root", pa_root, "--sources", pa_root / "sources.json",
-               "--registry", reg, "--aes-root", ROOT, "--grant", grant_file)
+               "--registry", reg, "--aes-root", trusted, "--grant", grant_file,
+               "--approved-state-db", state, "--approved-aes-root", trusted)
     assert p.returncode == 0, f"stdout={p.stdout} stderr={p.stderr}"
     out = json.loads(p.stdout)
     assert out["status"] == "COMPLETE"
@@ -149,12 +163,14 @@ def test_pa_strict_gate_deny_has_zero_effect_and_no_state(tmp_path):
         import pytest
         pytest.skip("AES-PA-ASES sibling absent")
     state, grants = setup_aes(tmp_path, mission="m-pa-deny")
+    trusted = trusted_aes_root(tmp_path)
     # stop revokes all grants -> startup verify must DENY
     orchestrator.stop(state, "m-pa-deny", "test deny")
     pa_root, reg, ran = make_pa_root(tmp_path, name="pa-root-deny")
     grant_file = write_json(tmp_path / "grants-deny.json", {"grants": grants})
     p = run_pa("execute", "--root", pa_root, "--sources", pa_root / "sources.json",
-               "--registry", reg, "--aes-root", ROOT, "--grant", grant_file)
+               "--registry", reg, "--aes-root", trusted, "--grant", grant_file,
+               "--approved-state-db", state, "--approved-aes-root", trusted)
     assert p.returncode == 2, f"stdout={p.stdout} stderr={p.stderr}"
     assert "AES_VERIFY_GRANT_DENIED" in (p.stdout + p.stderr)
     assert not (pa_root / "state").exists()
@@ -162,5 +178,6 @@ def test_pa_strict_gate_deny_has_zero_effect_and_no_state(tmp_path):
     assert all(not path.exists() for _, path in ran)
     # unpaired args are refused exit 2 before any effect
     p2 = run_pa("execute", "--root", pa_root, "--sources", pa_root / "sources.json",
-                "--registry", reg, "--aes-root", ROOT)
+                "--registry", reg, "--aes-root", trusted,
+                "--approved-state-db", state, "--approved-aes-root", trusted)
     assert p2.returncode == 2 and "STRICT_GATE_ARGS_REQUIRED" in (p2.stdout + p2.stderr)

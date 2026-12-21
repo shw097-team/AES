@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""AES v0.6.1/r7 AMBP-upgrade E2E demo: real CLI invocations producing versioned E2E receipts.
+"""AES v0.7.0/r8 R2-P8 E2E demo: real CLI invocations producing versioned E2E receipts.
 
 Run:  python scripts/e2e_demo.py
 No network, no writes to PA-ASES_Workspace or CKRS_Workspace.
@@ -47,7 +47,10 @@ def sha(path: Path) -> str:
 def main() -> int:
     E2E.mkdir(parents=True, exist_ok=True)
     summary_ok = True
-    summary = {"ok": True, "product": "AES", "version": "0.6.1", "ambp_revision": "2026.12.21-r7", "steps": {}}
+    sys.path.insert(0, str(ROOT / "src"))
+    from aes import AMBP_REVISION, __version__
+    summary = {"ok": True, "product": "AES", "version": __version__,
+               "ambp_revision": AMBP_REVISION, "steps": {}}
 
     # 1) host probe against the real observed tool list
     tools_file = ROOT / "evidence" / "external" / "host-tools-2026-12-19.json"
@@ -62,17 +65,17 @@ def main() -> int:
     plan_dir.mkdir(parents=True, exist_ok=True)
     goal = {
         "goal_id": "goal-aes-v02", "mission_id": "AES",
-        "objective": "Deliver AES v0.6.1/r7 AMBP + R2-P0..R2-P7 thin execution control plane implementation; descriptive CEE only",
-        "constraints": ["read-only upstream workspaces; CKRS v0.5.2 baseline", "max 3 product delivery loops; max 5 engineering loops",
+        "objective": "Deliver AES v0.7.0/r8 AMBP + R2-P0..R2-P8 thin execution control plane implementation; descriptive CEE only",
+        "constraints": ["read-only upstream workspaces; CKRS v0.6.0 runtime", "max 3 product delivery loops; max 5 engineering loops",
                         "no fabricated evidence or release claim"],
-        "verification": ["pytest passes", "AMBP bundle verified", "CKRS v0.5.2 binding verified", "push readback"],
+        "verification": ["pytest passes", "AMBP bundle verified", "CKRS 0.6.0 binding verified", "push readback"],
         "stop_conditions": ["3 loop cap", "safety violation", "Owner cancellation"],
         "acceptance_ref": "AMBP/acceptance/cases.tsv", "scope_ref": "scope:aes-first-usable",
         "source": "PORTABLE_GOAL",
     }
     execplan = {
         "plan_id": "aes-v03-upgrade-plan", "plan_version": 3, "goal_id": "goal-aes-v02",
-        "status": "ACTIVE", "change_reason": "v0.6.1/r7 AMBP upgrade: R2-P0..R2-P7 implemented local tested; R2-P8 authorized for candidate construction (runtime planned)",
+        "status": "ACTIVE", "change_reason": "v0.7.0/r8 AMBP remediation: R2-P0..R2-P8 implemented and local tested",
         "tasks": [
             {"id": "T13", "depends_on": [], "lane": "main", "write_scope": ["AMBP/README.md"], "expected": "AMBP r2 frozen"},
             {"id": "T14", "depends_on": ["T13"], "lane": "main", "write_scope": ["AMBP/blueprint", "AMBP/bundle"], "expected": "AMBP compiled"},
@@ -155,7 +158,7 @@ def main() -> int:
                                         "fourth_begin_refused": err4["error"]["code"]}
     assert actions[8][1]["state"] == "EXHAUSTED" and err4["error"]["code"] == "TERMINAL_STATE"
 
-    # 4) CKRS v0.5.2 binding (real OutcomeContract/JIT run copied into evidence/external)
+    # 4) CKRS v0.6.0 binding (real OutcomeContract/JIT run copied into evidence/external)
     ckrs_run = ROOT / "evidence" / "external" / "ckrs-v050-run-2026-12-20"
     if (ckrs_run / "brief.json").is_file() and (ckrs_run / "jit-state.json").is_file():
         sys.path.insert(0, str(ROOT / "src"))
@@ -236,7 +239,7 @@ def main() -> int:
                                        "revision": b["revision"], "files_verified": b["files_verified"]}
     assert b["ok"] is True
 
-    # 7) live CKRS v0.5.2 plugin readback using the frozen sibling snapshot (optional)
+    # 7) live CKRS 0.6.0 plugin readback using the sibling snapshot (optional)
     frozen_ckrs = ROOT.parent / "AES-CKRS" / "plugin-dist" / "ckrs"
     if frozen_ckrs.is_dir():
         rc, live_doc = cli("doctor", "--root", ROOT, "--ckrs-root", frozen_ckrs, expect=(0, 1))
@@ -262,9 +265,9 @@ def main() -> int:
 
     summary["limitations"] = [
         "Host probe uses a fixed caller-supplied tool list fixture; not host attestation and it does not prove the host lacks native Plan.",
-        "CKRS v0.5.2 binding is structural TEST_ENV_ONLY (host_authenticity_verified=false).",
+        "CKRS 0.6.0 binding is structural TEST_ENV_ONLY (host_authenticity_verified=false).",
         "CEE demo uses synthetic values only; claim_scope DESCRIPTIVE_ONLY; not evidence.",
-        "AMBP r7 records R2-P0..R2-P7 local structural implementation; R2-P8 authorized for candidate construction (runtime still planned); native host raw remains local structural only; host authenticity is false; formal release/HOLD/license boundaries unchanged.",
+        "AMBP r8 records R2-P0..R2-P8 local structural implementation; native host raw remains local structural only; host authenticity is false; license/external evaluation/J5 are optional non-blocking follow-ups.",
     ]
     summary["ok"] = bool(summary_ok)
     dump("e2e-summary.json", summary)

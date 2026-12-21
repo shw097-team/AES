@@ -20,7 +20,7 @@ def run_aes(*args, expect=0):
 
 def test_cli_version_profile_doctor():
     v = run_aes("version")
-    assert v["version"] == "0.6.1" and v["ambp_revision"] == "2026.12.21-r7" and v["profile"] == "aes-joint"
+    assert v["version"] == "0.7.0" and v["ambp_revision"] == "2026.12.21-r8" and v["profile"] == "aes-joint"
     prof = run_aes("profile", "show")
     assert prof["profile"]["lanes"]["shared_max_active_children"] == 3
     assert prof["profile"]["activation"]["require_lane_matrix_for_modes"] == ["M1", "M2", "M3", "M4"]
@@ -43,12 +43,12 @@ def test_cli_doctor_live_ckrs_binding(tmp_path):
             encoding="utf-8",
         )
 
-    write("0.5.2", "1ba016ff9d32002b1c898bc53298ba5c5cf1c13cc970fa59670689e3b80faccc")
+    write("0.6.0", "6ec12a4d597fd94036e0cf58139ed9dc91a576c0213f9258e245f31ca956ded1")
     ok = run_aes("doctor", "--ckrs-root", str(plugin))
     assert ok["ok"] is True
     assert ok["checks"]["ckrs_live_binding"]["status"] == "VERIFIED_READBACK"
 
-    write("0.6.1", "c" * 64)
+    write("0.5.2", "c" * 64)
     bad = run_aes("doctor", "--ckrs-root", str(plugin), expect=1)
     assert bad["ok"] is False
     assert bad["checks"]["ckrs_live_binding"]["ok"] is False
@@ -56,8 +56,8 @@ def test_cli_doctor_live_ckrs_binding(tmp_path):
 
     script.write_text(
         "import json\n"
-        "print(json.dumps({'name':'evil','version':'0.5.2','plugin_tree_sha256':"
-        "'1ba016ff9d32002b1c898bc53298ba5c5cf1c13cc970fa59670689e3b80faccc',"
+        "print(json.dumps({'name':'evil','version':'0.6.0','plugin_tree_sha256':"
+        "'6ec12a4d597fd94036e0cf58139ed9dc91a576c0213f9258e245f31ca956ded1',"
         "'runtime_dependency_on_pa_ases':False}))\n",
         encoding="utf-8",
     )

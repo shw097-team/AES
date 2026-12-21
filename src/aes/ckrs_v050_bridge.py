@@ -15,11 +15,11 @@ import os
 import re
 from pathlib import Path
 
-from .orchestration import AESError, SHA64, utcnow
+from .orchestration import AESError, SHA64, canonical_digest, utcnow
 
 
-CKRS_VERSION = "0.5.2"
-CKRS_PLUGIN_TREE = "1ba016ff9d32002b1c898bc53298ba5c5cf1c13cc970fa59670689e3b80faccc"
+CKRS_VERSION = "0.6.0"
+CKRS_PLUGIN_TREE = "6ec12a4d597fd94036e0cf58139ed9dc91a576c0213f9258e245f31ca956ded1"
 REQUIRED_DONE_NODES = ("O0", "O1", "O2", "O3", "O4", "O5", "O7", "O8")
 
 
@@ -121,17 +121,269 @@ def _verify_manifest(root: Path, manifest: dict) -> dict:
         raise AESError("CKRS_V050_BINDING_INVALID",
                        f"manifest inventory 不符：unlisted={unlisted[:5]} missing={missing[:5]}")
     return {"canonical_report": canonical, "canonical_sha256": canonical_entry["sha256"],
-            "files_verified": len(files), "total_bytes": total, "unlisted": []}
+            "files_verified": len(files), "total_bytes": total, "unlisted": [],
+            "declared_paths": sorted(seen)}
+
+
+_EVIDENCE_DOC_KINDS = {
+    "EvidenceVerificationResult", "EvidenceVerifyReceipt", "BaselineEvidenceResult",
+}
+_SEMANTIC_PASS = {
+    "DECLARED_QUOTE_BOUND", "PASS", "PASSED", "VERIFIED", "ALIGNED",
+    "PERFORMED", "TRUE",
+}
+_INDEPENDENCE_PASS = {
+    "TWO_OR_MORE_ORIGINS", "VERIFIED", "PASS", "PASSED", "INDEPENDENT",
+}
+_CHALLENGE_FAIL = {
+    "VACUOUS", "VACUOUS_CHALLENGE", "VACUOUS_QUERY", "FAILED", "FAIL",
+    "NOT_PERFORMED", "NOT_RUN", "ERROR", "FALSE", "INVALID",
+}
+
+
+def _claim_failure(rel: str, claim: dict, message: str) -> None:
+    cid = claim.get("claim_id", "<missing>")
+    raise AESError("CKRS_V050_BINDING_INVALID",
+                   f"evidence-result material claim 未通過：{rel} claim={cid} {message}")
+
+
+def _axis_status(value) -> str | None:
+    if isinstance(value, dict):
+        raw = value.get("status", value.get("outcome", value.get("state", value.get("result"))))
+    else:
+        raw = value
+    if isinstance(raw, bool):
+        return "TRUE" if raw else "FALSE"
+    if isinstance(raw, str) and raw.strip():
+        return raw.strip().upper().replace("-", "_").replace(" ", "_")
+    return None
+
+
+def _check_material_claim(rel: str, claim: dict) -> None:
+    status = claim.get("status", claim.get("disposition"))
+    if status is not None:
+        if not isinstance(status, str) or status.upper() != "VERIFIED":
+            _claim_failure(rel, claim, f"status={status!r} 非 VERIFIED")
+    axes = claim.get("axes") if isinstance(claim.get("axes"), dict) else {}
+    semantic = (axes.get("semantic_alignment") if "semantic_alignment" in axes
+                else claim.get("semantic_alignment"))
+    if semantic is None:
+        _claim_failure(rel, claim, "缺少 semantic_alignment 證據")
+    sem_status = _axis_status(semantic)
+    if sem_status not in _SEMANTIC_PASS:
+        _claim_failure(rel, claim, f"semantic_alignment={sem_status!r}")
+    if isinstance(semantic, dict):
+        for key in ("aligned", "performed", "ok", "passed"):
+            if key in semantic and semantic.get(key) is not True:
+                _claim_failure(rel, claim, f"semantic_alignment.{key}={semantic.get(key)!r}")
+
+    independence = (axes.get("independence") if "independence" in axes
+                    else claim.get("independence"))
+    if independence is None:
+        _claim_failure(rel, claim, "缺少 independence 證據")
+    ind_status = _axis_status(independence)
+    if ind_status not in _INDEPENDENCE_PASS:
+        _claim_failure(rel, claim, f"independence={ind_status!r}")
+    if isinstance(independence, dict):
+        if independence.get("ok") is False or independence.get("passed") is False:
+            _claim_failure(rel, claim, "independence boolean false")
+        count = independence.get("independent_support_count",
+                                 independence.get("independent_support_origins"))
+        if count is not None and (isinstance(count, bool)
+                                  or not isinstance(count, int) or count < 2):
+            _claim_failure(rel, claim, f"independent_support_count={count!r}")
+    count = claim.get("independent_support_count")
+    if count is not None and (isinstance(count, bool) or not isinstance(count, int) or count < 2):
+        _claim_failure(rel, claim, f"claim.independent_support_count={count!r}")
+
+    challenge = (axes.get("challenge") if "challenge" in axes
+                 else claim.get("challenge"))
+    if challenge is None:
+        _claim_failure(rel, claim, "缺少 challenge 證據")
+    if challenge is False:
+        _claim_failure(rel, claim, "challenge=false")
+    if isinstance(challenge, dict):
+        if challenge.get("vacuous") is True or challenge.get("vacuous_reason"):
+            _claim_failure(rel, claim, "challenge vacuous")
+        ch_status = _axis_status(challenge)
+        if ch_status in _CHALLENGE_FAIL:
+            _claim_failure(rel, claim, f"challenge={ch_status!r}")
+        required = any(challenge.get(k) is True
+                       for k in ("triggered", "required", "challenge_required"))
+        if required and challenge.get("ran") is not True:
+            _claim_failure(rel, claim, "triggered challenge 未執行")
+        if challenge.get("ran") is False and ch_status not in (None, "NOT_TRIGGERED"):
+            _claim_failure(rel, claim, f"challenge not run but status={ch_status!r}")
+    elif isinstance(challenge, str):
+        ch_status = _axis_status(challenge)
+        if ch_status in _CHALLENGE_FAIL:
+            _claim_failure(rel, claim, f"challenge={ch_status!r}")
+
+
+def _check_evidence_results(root: Path, declared_paths: list[str]) -> None:
+    for rel in declared_paths:
+        if not rel.lower().endswith(".json"):
+            continue
+        name = Path(rel).name.casefold()
+        path = _safe_child(root, rel, f"declared json {rel}")
+        try:
+            obj = json.loads(path.read_text(encoding="utf-8-sig"))
+        except Exception as exc:  # noqa: BLE001
+            if "evidence-result" in name or "evidence_result" in name:
+                raise AESError("CKRS_V050_BINDING_INVALID",
+                               f"{rel} JSON 無效：{exc}") from exc
+            continue
+        docs = []
+        if isinstance(obj, dict):
+            kind = obj.get("kind")
+            if (kind in _EVIDENCE_DOC_KINDS
+                    or ("evidence-result" in name or "evidence_result" in name)):
+                docs.append(obj)
+            result = obj.get("result")
+            if isinstance(result, dict) and (
+                    result.get("kind") in _EVIDENCE_DOC_KINDS
+                    or "evidence-result" in name or "evidence_result" in name):
+                docs.append(result)
+        for doc in docs:
+            claims = doc.get("claims")
+            if claims is None:
+                continue
+            if not isinstance(claims, list):
+                raise AESError("CKRS_V050_BINDING_INVALID",
+                               f"{rel} claims 必須是陣列")
+            for claim in claims:
+                if not isinstance(claim, dict):
+                    raise AESError("CKRS_V050_BINDING_INVALID",
+                                   f"{rel} claim 必須是物件")
+                if claim.get("material") is True:
+                    _check_material_claim(rel, claim)
+
+
+_MISSING = object()
+
+
+def _lookup_brief_field(brief: dict, names: tuple[str, ...]):
+    containers = [brief]
+    for key in ("scope", "plan", "task", "request", "aes_binding", "binding",
+                "bindings", "metadata", "meta", "outcome_contract"):
+        val = brief.get(key)
+        if isinstance(val, dict):
+            containers.append(val)
+            for sub in ("request", "scope", "plan", "task", "binding"):
+                nested = val.get(sub)
+                if isinstance(nested, dict):
+                    containers.append(nested)
+    for name in names:
+        for container in containers:
+            if name in container:
+                return container[name]
+    return _MISSING
+
+
+def _require_expected_digest(value, name: str):
+    if value is None:
+        return None
+    if not isinstance(value, str) or not SHA64.match(value):
+        raise AESError("CKRS_V050_BINDING_INVALID", f"{name} 必須是 64 hex")
+    return value
 
 
 def verify_and_bind(run_dir: str | Path, mission_id: str,
-                    goal_digest: str, plan_digest: str) -> dict:
+                    goal_digest: str, plan_digest: str, *,
+                    expected_request_id: str | None = None,
+                    expected_brief_digest: str | None = None,
+                    expected_scope_id: str | None = None,
+                    expected_scope_digest: str | None = None,
+                    expected_plan_id: str | None = None,
+                    expected_plan_revision: int | None = None,
+                    expected_plan_digest: str | None = None,
+                    expected_task_id: str | None = None,
+                    expected_task_input_digest: str | None = None,
+                    expected_task_expected_digest: str | None = None,
+                    expected_task_binding_digest: str | None = None,
+                    **expected_extra) -> dict:
     """Verify a CKRS v0.5.0 OutcomeContract/JIT run and return a binding receipt."""
+    _aliases = {
+        "request_id": "expected_request_id",
+        "brief_digest": "expected_brief_digest",
+        "scope_id": "expected_scope_id",
+        "scope_digest": "expected_scope_digest",
+        "plan_id": "expected_plan_id",
+        "plan_revision": "expected_plan_revision",
+        "task_id": "expected_task_id",
+        "task_input_digest": "expected_task_input_digest",
+        "task_expected_digest": "expected_task_expected_digest",
+        "task_binding_digest": "expected_task_binding_digest",
+    }
+    _nested_aliases = {
+        "request": ("request_id",),
+        "brief": ("brief_digest",),
+        "scope": ("scope_id", "scope_digest"),
+        "plan": ("plan_id", "plan_revision", "plan_digest"),
+        "task": ("task_id", "task_input_digest", "task_expected_digest",
+                 "task_binding_digest"),
+    }
+    _nested_aliases.update({
+        "expected_request": _nested_aliases["request"],
+        "expected_brief": _nested_aliases["brief"],
+        "expected_scope": _nested_aliases["scope"],
+        "expected_plan": _nested_aliases["plan"],
+        "expected_task": _nested_aliases["task"],
+    })
+    locals_map = {
+        "expected_request_id": expected_request_id,
+        "expected_brief_digest": expected_brief_digest,
+        "expected_scope_id": expected_scope_id,
+        "expected_scope_digest": expected_scope_digest,
+        "expected_plan_id": expected_plan_id,
+        "expected_plan_revision": expected_plan_revision,
+        "expected_plan_digest": expected_plan_digest,
+        "expected_task_id": expected_task_id,
+        "expected_task_input_digest": expected_task_input_digest,
+        "expected_task_expected_digest": expected_task_expected_digest,
+        "expected_task_binding_digest": expected_task_binding_digest,
+    }
+    for key, value in expected_extra.items():
+        if key in _aliases and locals_map[_aliases[key]] is None:
+            locals_map[_aliases[key]] = value
+            continue
+        if key in _nested_aliases and isinstance(value, dict):
+            for sub in _nested_aliases[key]:
+                target = _aliases.get(sub, sub if sub.startswith("expected_") else "expected_" + sub)
+                if locals_map.get(target) is None and sub in value:
+                    locals_map[target] = value[sub]
+            continue
+        raise AESError("CKRS_V050_BINDING_INVALID",
+                       f"未知 expected 參數：{key}")
+    actual_expectations = {
+        "expected_request_id": locals_map["expected_request_id"],
+        "expected_brief_digest": locals_map["expected_brief_digest"],
+        "expected_scope_id": locals_map["expected_scope_id"],
+        "expected_scope_digest": locals_map["expected_scope_digest"],
+        "expected_plan_id": locals_map["expected_plan_id"],
+        "expected_plan_revision": locals_map["expected_plan_revision"],
+        "expected_plan_digest": locals_map["expected_plan_digest"],
+        "expected_task_id": locals_map["expected_task_id"],
+        "expected_task_input_digest": locals_map["expected_task_input_digest"],
+        "expected_task_expected_digest": locals_map["expected_task_expected_digest"],
+        "expected_task_binding_digest": locals_map["expected_task_binding_digest"],
+    }
     if not isinstance(mission_id, str) or not mission_id.strip():
         raise AESError("CKRS_V050_BINDING_INVALID", "mission_id 必須非空")
     for name, value in (("goal_digest", goal_digest), ("plan_digest", plan_digest)):
         if not isinstance(value, str) or not SHA64.match(value):
             raise AESError("CKRS_V050_BINDING_INVALID", f"{name} 必須是 64 hex")
+    for key in ("expected_brief_digest", "expected_scope_digest",
+                "expected_plan_digest", "expected_task_input_digest",
+                "expected_task_expected_digest", "expected_task_binding_digest"):
+        _require_expected_digest(actual_expectations[key], key)
+    plan_revision_expect = actual_expectations["expected_plan_revision"]
+    if plan_revision_expect is not None:
+        if (isinstance(plan_revision_expect, bool)
+                or not isinstance(plan_revision_expect, int)
+                or plan_revision_expect < 1):
+            raise AESError("CKRS_V050_BINDING_INVALID",
+                           "expected_plan_revision 必須是正整數")
 
     root = Path(run_dir).resolve()
     if not root.is_dir():
@@ -160,6 +412,75 @@ def verify_and_bind(run_dir: str | Path, mission_id: str,
         raise AESError("CKRS_V050_BINDING_INVALID", "brief.status 必須是 v0.5 READY_FOR_RESEARCH")
 
     brief_sha = _sha256_file(brief_path)
+    if actual_expectations["expected_brief_digest"] is not None:
+        if actual_expectations["expected_brief_digest"] != brief_sha:
+            raise AESError("CKRS_V050_BINDING_INVALID", "brief_digest 與期望值不符")
+    if actual_expectations["expected_request_id"] is not None:
+        found = _lookup_brief_field(brief, ("request_id",))
+        if found is _MISSING or found != actual_expectations["expected_request_id"]:
+            raise AESError("CKRS_V050_BINDING_INVALID", "request_id 與期望值不符或未綁定")
+    scope = brief.get("scope")
+    if scope is None and actual_expectations["expected_scope_id"] is None \
+            and actual_expectations["expected_scope_digest"] is None:
+        scope = {}
+    elif not isinstance(scope, dict):
+        raise AESError("CKRS_V050_BINDING_INVALID", "brief.scope 必須是物件")
+    scope_digest = canonical_digest(scope)
+    if actual_expectations["expected_scope_id"] is not None:
+        found = scope.get("scope_id")
+        if found is None:
+            found = _lookup_brief_field(brief, ("scope_id",))
+        if found is _MISSING or found != actual_expectations["expected_scope_id"]:
+            raise AESError("CKRS_V050_BINDING_INVALID", "scope_id 與期望值不符或未綁定")
+    if actual_expectations["expected_scope_digest"] is not None:
+        if actual_expectations["expected_scope_digest"] != scope_digest:
+            raise AESError("CKRS_V050_BINDING_INVALID", "scope_digest 與期望值不符")
+    if "scope_digest" in brief and brief.get("scope_digest") != scope_digest:
+        raise AESError("CKRS_V050_BINDING_INVALID", "brief.scope_digest 與 brief.scope 不符")
+    if actual_expectations["expected_plan_digest"] is not None:
+        if actual_expectations["expected_plan_digest"] != plan_digest:
+            raise AESError("CKRS_V050_BINDING_INVALID", "plan_digest 與期望值不符")
+    brief_plan_digest = _lookup_brief_field(brief, ("plan_digest",))
+    if brief_plan_digest is not _MISSING and brief_plan_digest != plan_digest:
+        raise AESError("CKRS_V050_BINDING_INVALID", "brief.plan_digest 與父 plan_digest 不符")
+    if actual_expectations["expected_plan_id"] is not None:
+        found = _lookup_brief_field(brief, ("plan_id",))
+        if found is _MISSING or found != actual_expectations["expected_plan_id"]:
+            raise AESError("CKRS_V050_BINDING_INVALID", "plan_id 與期望值不符或未綁定")
+    if plan_revision_expect is not None:
+        found = _lookup_brief_field(brief, ("plan_revision", "revision"))
+        if found is _MISSING or found != plan_revision_expect:
+            raise AESError("CKRS_V050_BINDING_INVALID", "plan_revision 與期望值不符或未綁定")
+    if actual_expectations["expected_task_id"] is not None:
+        found = _lookup_brief_field(brief, ("task_id",))
+        if found is _MISSING or found != actual_expectations["expected_task_id"]:
+            raise AESError("CKRS_V050_BINDING_INVALID", "task_id 與期望值不符或未綁定")
+    if actual_expectations["expected_task_input_digest"] is not None:
+        found = _lookup_brief_field(brief, ("task_input_digest", "input_digest"))
+        if found is _MISSING or found != actual_expectations["expected_task_input_digest"]:
+            raise AESError("CKRS_V050_BINDING_INVALID", "task_input_digest 與期望值不符或未綁定")
+    if actual_expectations["expected_task_expected_digest"] is not None:
+        found = _lookup_brief_field(brief, ("task_expected_digest", "expected_digest"))
+        if found is _MISSING or found != actual_expectations["expected_task_expected_digest"]:
+            raise AESError("CKRS_V050_BINDING_INVALID", "task_expected_digest 與期望值不符或未綁定")
+    if actual_expectations["expected_task_binding_digest"] is not None:
+        found = _lookup_brief_field(brief, ("task_binding_digest",))
+        if found is _MISSING:
+            task_doc = _lookup_brief_field(brief, ("task",))
+            task_id = _lookup_brief_field(brief, ("task_id",))
+            input_digest = _lookup_brief_field(brief, ("task_input_digest", "input_digest"))
+            expected_digest = _lookup_brief_field(brief, ("task_expected_digest", "expected_digest"))
+            if isinstance(task_doc, dict):
+                found = canonical_digest(task_doc)
+            elif task_id is not _MISSING and input_digest is not _MISSING and expected_digest is not _MISSING:
+                found = canonical_digest({
+                    "task_id": task_id,
+                    "task_input_digest": input_digest,
+                    "task_expected_digest": expected_digest,
+                })
+        if found is _MISSING or found != actual_expectations["expected_task_binding_digest"]:
+            raise AESError("CKRS_V050_BINDING_INVALID",
+                           "task_binding_digest 與期望值不符或未綁定")
     jit = _load_object(jit_path, "jit-state.json")
     if jit.get("schema_version") != 1:
         raise AESError("CKRS_V050_BINDING_INVALID", "jit.schema_version 必須是 1")
@@ -200,6 +521,7 @@ def verify_and_bind(run_dir: str | Path, mission_id: str,
 
     manifest = _load_object(manifest_path, "delivery-manifest.json")
     mv = _verify_manifest(root, manifest)
+    _check_evidence_results(root, mv.get("declared_paths") or [])
     audit = _load_object(audit_path, "report-audit.json")
     if (audit.get("schema_version") != 1 or audit.get("kind") != "ReportAudit"
             or audit.get("ok") is not True

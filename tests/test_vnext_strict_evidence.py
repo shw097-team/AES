@@ -24,22 +24,25 @@ def test_strict_assure_requires_expected_subject_raw_and_hash(tmp_path):
     # non-strict keeps legacy behavior
     assert validate_assure_receipt(doc, raw_root=tmp_path)["ok"] is True
     # strict with trusted expected subject + raw/hash passes
-    res = validate_assure_receipt(doc, raw_root=tmp_path, expected_subject_digest="a" * 64, strict=True)
+    res = validate_assure_receipt(doc, raw_root=tmp_path, expected_subject_digest="a" * 64,
+                                  expected_exact_ids=["C1"], strict=True)
     assert res["ok"] is True and res["strict"] is True
     # strict without expected subject fails closed
     with pytest.raises(AESError) as e:
-        validate_assure_receipt(doc, raw_root=tmp_path, strict=True)
+        validate_assure_receipt(doc, raw_root=tmp_path, expected_exact_ids=["C1"], strict=True)
     assert e.value.code == "ASSURE_RECEIPT_INVALID"
     # strict missing raw_sha256 / raw_ref fails closed
     bad = _receipt(tmp_path)
     bad["cases"][0].pop("raw_sha256")
     with pytest.raises(AESError) as e2:
-        validate_assure_receipt(bad, raw_root=tmp_path, expected_subject_digest="a" * 64, strict=True)
+        validate_assure_receipt(bad, raw_root=tmp_path, expected_subject_digest="a" * 64,
+                                expected_exact_ids=["C1"], strict=True)
     assert e2.value.code == "ASSURE_RECEIPT_INVALID"
     bad2 = _receipt(tmp_path)
     bad2["cases"][0]["raw_sha256"] = "b" * 64
     with pytest.raises(AESError) as e3:
-        validate_assure_receipt(bad2, raw_root=tmp_path, expected_subject_digest="a" * 64, strict=True)
+        validate_assure_receipt(bad2, raw_root=tmp_path, expected_subject_digest="a" * 64,
+                                expected_exact_ids=["C1"], strict=True)
     assert e3.value.code == "ASSURE_RECEIPT_INVALID"
 
 

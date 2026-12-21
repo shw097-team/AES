@@ -45,4 +45,4 @@ python -B <plugin-root>/scripts/aes_cli.py orchestrate verify-grant --state <sta
 - Keep effect ids stable; never retry an `UNKNOWN` effect without reconciliation. One retry only after `NOT_APPLIED`.
 - Use `verify-accept` with a fresh reviewer receipt and exact evidence references before claiming acceptance.
 - Treat all local receipts as `TEST_ENV_ONLY` with `host_authenticity_verified=false`; never present them as host attestation, formal qualification, J5, or a release claim beyond the owner's explicit release decision.
-- R2-P8 remains planned unless a separate owner CR authorizes it.
+- R2-P8 is implemented and locally tested (OIRP/AIKD/CEE/SBB/RCA/strict gate/handoff/host/dogfood); local receipts remain `TEST_ENV_ONLY`, while license, external evaluation, and J5/host signature are optional non-blocking follow-ups.

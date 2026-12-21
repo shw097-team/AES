@@ -1,4 +1,4 @@
-# AES v0.6.1 Plugin Package
+# AES v0.7.0 Plugin Package
 
 AES — Agentic Engineering Stack — thin native-first orchestration control plane for the PA-ASES × CKRS toolchain.
 
@@ -12,7 +12,7 @@ AES — Agentic Engineering Stack — thin native-first orchestration control pl
 
 ## Codex local use
 
-Install this directory as a local plugin or unzip `aes-0.6.1-plugin.zip` and point the local marketplace at the unzipped `aes/` directory. Verify:
+Install this directory as a local plugin or unzip `aes-0.7.0-plugin.zip` and point the local marketplace at the unzipped `aes/` directory. Verify:
 
 ```powershell
 python -B .\scripts\aes_cli.py version
@@ -21,6 +21,6 @@ python -B .\scripts\aes_cli.py doctor --root .\runtime
 
 ## GPT private plugin
 
-Upload `aes-0.6.1-plugin.zip` as a skills-only plugin archive for private account/workspace creation. The archive contains one enclosing `aes/` directory and no marketplace wrapper.
+Upload `aes-0.7.0-plugin.zip` as a skills-only plugin archive for private account/workspace creation. The archive contains one enclosing `aes/` directory and no marketplace wrapper.
 
 All local evidence remains `TEST_ENV_ONLY` and `host_authenticity_verified=false`; release/promotion status is governed by the repository release record and Owner authorization.

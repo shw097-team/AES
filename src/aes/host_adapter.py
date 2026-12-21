@@ -123,6 +123,9 @@ def build_native_binding(raw: dict, raw_path: str | Path | None = None, *,
     evidence_class = "COOPERATIVE_OBSERVATION"
     raw_path_obj = Path(raw_path) if raw_path is not None else None
     if raw_path_obj is not None:
+        if raw_path_obj.is_symlink() or not raw_path_obj.is_file():
+            raise AESError("NATIVE_BINDING_UNAVAILABLE",
+                           "raw source 必須是實際存在的非 symlink 檔案")
         if require_raw and not is_trusted_raw_path(raw_path_obj):
             raise AESError(
                 "NATIVE_BINDING_UNAVAILABLE",

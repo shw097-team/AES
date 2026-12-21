@@ -21,6 +21,7 @@
 - `U14` [explicit] 使用 CKRS 依《AES_PA-ASES × CKRS 全域整合升級藍圖》交叉比對現版 AES 是否為 Thin Joint Collaboration Profile、AES-PA-ASES 是否為 Engineering Core、AES-CKRS 是否為 Knowledge & Research Core、外部工具鏈是否正常安裝並能協作。
 - `U15` [explicit] 整合《AES_全域藍圖》《AES-CKRS_升級藍圖》《AES-PA-ASES_升級藍圖》與本 SESSION 研究，對現版 AES 提出完整全域升級、修補研究報告與可執行方案。
 - `U16` [explicit] 以三藍圖與本 SESSION 全部 AES 研究深度整合，對 AES 現版 AMBP 進行完整升級、修補、擴充與自檢修補，產出可直接進入實作施工的新版 AMBP，直接升格為主用＋可執行施工，並授權以本地憑證推送 shw097-team/AES。
+- `U21` [explicit] 整合 AES R2-P8 RCA，完成缺口解決方案研究與實作，修補 AES AMBP／AES／AES-PA-ASES／AES-CKRS，使 R2-P8 全部 runtime 能力實際可執行、測試、驗收與交付，消除候選、PLANNED 與 runtime 缺口，完成版本化 install/readback 並推送 GitHub；作品授權、外部獨立評測、J5／宿主簽章僅列可選待辦，不作為阻斷。
 
 ## 已記錄衝突／取代
 

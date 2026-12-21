@@ -9,26 +9,25 @@ from aes.orchestration import load_profile
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_v061_promotion_release_metadata():
-    assert __version__ == "0.6.1"
-    assert AMBP_REVISION == "2026.12.21-r7"
+def test_v070_release_metadata_and_historical_bytes_preserved():
+    assert __version__ == "0.7.0"
+    assert AMBP_REVISION == "2026.12.21-r8"
     profile = load_profile(ROOT)
-    assert profile["release_status"] == "MAIN_PRIMARY_RELEASED_V0_6_1"
-    assert profile["release_tag"] == "v0.6.1"
-    assert profile["claim_status"]["formal_release"] == "RELEASED_MAIN_PRIMARY_V0_6_1"
+    assert profile["release_status"] == "MAIN_PRIMARY_RELEASED_V0_7_0"
+    assert profile["release_tag"] == "v0.7.0"
+    assert profile["claim_status"]["formal_release"] == "RELEASED_MAIN_PRIMARY_V0_7_0"
+    assert profile["r2_p8_status"] == "IMPLEMENTED_LOCAL_TESTED"
     lock = json.loads((ROOT / "core" / "AES.lock.json").read_text(encoding="utf-8"))
-    assert lock["status"] == "RELEASED_MAIN_PRIMARY_V0_6_1"
+    assert lock["status"] == "RELEASED_MAIN_PRIMARY_V0_7_0"
     aes = lock["components"]["AES"]
     assert aes["governance_status"] == "AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION"
-    assert aes["release_status"] == "MAIN_PRIMARY_RELEASED_V0_6_1"
-    assert aes["release_tag"] == "v0.6.1"
-    assert lock["claim_boundaries"]["formal_release"] == "RELEASED_MAIN_PRIMARY_V0_6_1"
-    assert (ROOT / "AMBP" / "OWNER-AUTHORIZATION-2026-12-21-r9.md").is_file()
+    assert aes["release_status"] == "MAIN_PRIMARY_RELEASED_V0_7_0"
+    assert aes["release_tag"] == "v0.7.0"
+    assert lock["claim_boundaries"]["formal_release"] == "RELEASED_MAIN_PRIMARY_V0_7_0"
+    assert (ROOT / "AMBP" / "OWNER-AUTHORIZATION-2026-12-21-r10.md").is_file()
     cr = (ROOT / "AMBP" / "governance" / "CR-REGISTER.md").read_text(encoding="utf-8")
-    assert "CR-AES-024" in cr and "MAIN_PRIMARY_RELEASED_V0_6_1" in cr
-    assert (ROOT / "RELEASE-v0.5.0.md").is_file()
-    assert (ROOT / "RELEASE-v0.6.0.md").is_file()
-    assert (ROOT / "RELEASE-v0.6.1.md").is_file()
+    assert "CR-AES-025" in cr and "R2-P8" in cr
+    assert (ROOT / "RELEASE-v0.7.0.md").is_file()
     # Historical published ZIP bytes remain immutable.
     old50 = ROOT / "release" / "aes-0.5.0-plugin.zip"
     assert old50.stat().st_size == 147580
@@ -40,13 +39,18 @@ def test_v061_promotion_release_metadata():
     assert hashlib.sha256(old60.read_bytes()).hexdigest() == (
         "55a8052062d07b1715affbb5d84640b9e0937efabc0fa235192d72fa6c1206d0"
     )
+    old61 = ROOT / "release" / "aes-0.6.1-plugin.zip"
+    assert old61.stat().st_size == 158725
+    assert hashlib.sha256(old61.read_bytes()).hexdigest() == (
+        "f0dfce4b3c946e5133b265e47d87f830e4a013445d39192decb3ac876f8e7da4"
+    )
 
 
-def test_v061_plugin_package_manifest_and_zip():
+def test_v070_plugin_package_manifest_and_zip():
     plugin_dir = ROOT / "plugin-dist" / "aes"
     manifest = json.loads((plugin_dir / "plugin.json").read_text(encoding="utf-8"))
     assert manifest["$schema"] == "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
-    assert manifest["name"] == "aes" and manifest["version"] == "0.6.1"
+    assert manifest["name"] == "aes" and manifest["version"] == "0.7.0"
     interface = manifest["extensions"]["com.openai"]["interface"]
     assert 0 < len(interface["shortDescription"]) <= 30
     assert isinstance(interface["capabilities"], list)
@@ -55,10 +59,11 @@ def test_v061_plugin_package_manifest_and_zip():
     assert overlay["name"] == manifest["name"] and overlay["version"] == manifest["version"]
     skill = (plugin_dir / "skills" / "aes-workflow" / "SKILL.md").read_text(encoding="utf-8")
     assert skill.startswith("---\n") and "name: aes-workflow" in skill and "description:" in skill
+    assert "R2-P8 remains planned" not in skill
     assert (plugin_dir / "scripts" / "aes_cli.py").is_file()
     assert (plugin_dir / "runtime" / "src" / "aes" / "cli.py").is_file()
     assert (plugin_dir / "runtime" / "core" / "profiles" / "aes-joint.json").is_file()
-    archive = ROOT / "release" / "aes-0.6.1-plugin.zip"
+    archive = ROOT / "release" / "aes-0.7.0-plugin.zip"
     assert archive.is_file()
     with zipfile.ZipFile(archive) as zf:
         names = set(zf.namelist())
@@ -69,10 +74,10 @@ def test_v061_plugin_package_manifest_and_zip():
         assert "aes/runtime/src/aes/cli.py" in names
         assert all(n == "aes/" or n.startswith("aes/") for n in names)
         assert not any("__pycache__" in n or n.endswith(".pyc") for n in names)
-        assert json.loads(zf.read("aes/plugin.json"))["version"] == "0.6.1"
-        assert zf.read("aes/runtime/src/aes/cee.py") == (
-            ROOT / "src" / "aes" / "cee.py"
-        ).read_bytes()
-        assert zf.read("aes/runtime/src/aes/orchestration.py") == (
-            ROOT / "src" / "aes" / "orchestration.py"
-        ).read_bytes()
+        assert json.loads(zf.read("aes/plugin.json"))["version"] == "0.7.0"
+        for name in ("cee.py", "orchestration.py", "paases_evidence.py",
+                     "paases_bridge.py", "research_adapter.py",
+                     "ckrs_v050_bridge.py", "host_adapter.py"):
+            assert zf.read(f"aes/runtime/src/aes/{name}") == (
+                ROOT / "src" / "aes" / name
+            ).read_bytes(), name

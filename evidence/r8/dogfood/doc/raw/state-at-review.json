@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "kind": "DOGFOOD_STATE_AT_REVIEW",
+  "mission_id": "dogfood-doc",
+  "round_guard_status": {
+    "ok": true,
+    "mission": {
+      "mission_id": "dogfood-doc",
+      "binding": "binding-dogfood-doc",
+      "deadline": 1797855852.9483528,
+      "max_rounds": 3,
+      "rounds_used": 1,
+      "state": "IN_FLIGHT",
+      "candidate": null,
+      "updated_at": "2026-12-21T11:24:13Z",
+      "goal_key": "b916bc3967a6f37a2cb058fe56513ad3e1d321da92d3513fc9d46be51fddfafa"
+    },
+    "rounds": [
+      {
+        "round_no": 1,
+        "state": "IN_FLIGHT",
+        "started_at": "2026-12-21T11:24:13Z",
+        "finished_at": null,
+        "candidate": null,
+        "outcome": null,
+        "acceptance_digest": null,
+        "evidence_ref": null
+      }
+    ],
+    "strategies": [],
+    "effects": [],
+    "activations": [
+      {
+        "mission_id": "dogfood-doc",
+        "activation_id": "act2-145cc09fc5e90fd9",
+        "receipt_digest": "018bab0c3a6ec869ad7ec436e3b54dbbcdf1e89ee89e05ef5f79cbba4c9a144f",
+        "mode": "M1",
+        "goal_digest": "b916bc3967a6f37a2cb058fe56513ad3e1d321da92d3513fc9d46be51fddfafa",
+        "plan_digest": "f5d81760ebad16bb0ae5673015e031b35797b95f4d6f7b691e34479e932ca6a6",
+        "lane_matrix_digest": "dd1ec598c349b189e19ad3a3057657efdfb653174b8b425d208e3c58a3df2a69",
+        "created_at": "2026-12-21T11:24:13Z",
+        "digest": "018bab0c3a6ec869ad7ec436e3b54dbbcdf1e89ee89e05ef5f79cbba4c9a144f",
+        "receipt_json": "{\"activation_id\": \"act2-145cc09fc5e90fd9\", \"authorized_by\": \"main\", \"ckrs_binding_digest\": null, \"claim_ceiling\": \"TEST_ENV_ONLY_NOT_ATTESTATION\", \"created_at\": \"2026-12-21T11:24:13Z\", \"digest\": \"018bab0c3a6ec869ad7ec436e3b54dbbcdf1e89ee89e05ef5f79cbba4c9a144f\", \"goal_binding_digest\": \"9217cf2e17aee86f8897401563d4f4d13851720a34f59f8085de6d065bf7802d\", \"goal_digest\": \"b916bc3967a6f37a2cb058fe56513ad3e1d321da92d3513fc9d46be51fddfafa\", \"host_authenticity_verified\": false, \"host_capability_digest\": null, \"kind\": \"AES_ACTIVATION_RECEIPT_V2\", \"lane_matrix_digest\": \"dd1ec598c349b189e19ad3a3057657efdfb653174b8b425d208e3c58a3df2a69\", \"lane_waves\": [1], \"lanes\": [{\"canonical_writer\": false, \"lane_id\": \"lane-dogfood\", \"read_only\": false, \"role\": \"implementer\", \"single_lane_reason\": \"dogfood scenario runs one disjoint local lane\", \"write_scope\": [\"artifacts\"]}], \"mission_id\": \"dogfood-doc\", \"mode\": \"M1\", \"ok\": true, \"plan_digest\": \"f5d81760ebad16bb0ae5673015e031b35797b95f4d6f7b691e34479e932ca6a6\", \"plan_id\": \"plan-dogfood-doc\", \"plan_revision\": 1, \"profile\": \"aes-joint\", \"schema_version\": 1, \"status\": \"LOCAL_TEST_ENV_ONLY\"}",
+        "plan_id": "plan-dogfood-doc",
+        "plan_revision": 1,
+        "host_capability_digest": null,
+        "ckrs_binding_digest": null,
+        "state": "ACTIVE"
+      }
+    ]
+  },
+  "active_plan": {
+    "actor": "main",
+    "base_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+    "change_reason": "initial dogfood plan",
+    "created_at": "2026-12-21T11:24:12Z",
+    "digest": "f5d81760ebad16bb0ae5673015e031b35797b95f4d6f7b691e34479e932ca6a6",
+    "goal_id": "goal-dogfood-doc",
+    "kind": "PLAN_REVISION",
+    "mission_id": "dogfood-doc",
+    "plan_id": "plan-dogfood-doc",
+    "revision": 1,
+    "schema_version": 1,
+    "status": "ACTIVE",
+    "tasks": [
+      {
+        "acceptance_ref": "AC-AES-72",
+        "depends_on": [],
+        "expected": "parse, edit and re-validate a markdown document",
+        "input_digest": "f722b781a889d5026e4ef6e1c4fdca1119ba88fd45d7ab144bcc6d41ed02587a",
+        "lane_id": "lane-dogfood",
+        "rollback_ref": "delete scenario output directory",
+        "task_id": "T-DOGFOOD-DOC",
+        "write_scope": [
+          "artifacts/doc"
+        ]
+      }
+    ]
+  },
+  "plan_revisions": {
+    "ok": true,
+    "plan_id": "plan-dogfood-doc",
+    "revisions": [
+      {
+        "revision": 1,
+        "status": "ACTIVE",
+        "digest": "f5d81760ebad16bb0ae5673015e031b35797b95f4d6f7b691e34479e932ca6a6",
+        "base_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "created_at": "2026-12-21T11:24:12Z",
+        "superseded_at": null
+      }
+    ]
+  },
+  "goal_binding": {
+    "bound_at": "2026-12-21T11:24:12Z",
+    "digest": "9217cf2e17aee86f8897401563d4f4d13851720a34f59f8085de6d065bf7802d",
+    "goal_digest": "b916bc3967a6f37a2cb058fe56513ad3e1d321da92d3513fc9d46be51fddfafa",
+    "goal_id": "goal-dogfood-doc",
+    "goal_key": "b916bc3967a6f37a2cb058fe56513ad3e1d321da92d3513fc9d46be51fddfafa",
+    "host_authenticity_verified": false,
+    "host_receipt_id": null,
+    "kind": "GOAL_BINDING",
+    "mission_id": "dogfood-doc",
+    "native_goal_ref": null,
+    "objective_digest": "4657f60dac0a71bf7d3f648074141d7b5506099014aa174ea7904397fb5a592a",
+    "schema_version": 1,
+    "source": "PORTABLE_GOAL"
+  },
+  "captured_at": "2026-12-21T11:24:13Z",
+  "host_authenticity_verified": false
+}

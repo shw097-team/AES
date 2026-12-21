@@ -6,6 +6,8 @@ import hashlib
 import json
 import posixpath
 import re
+import shutil
+import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -25,7 +27,7 @@ ALLOWED_PLAN_STATUSES = ("DRAFT", "ACTIVE", "SUPERSEDED")
 ALLOWED_LANE_ROLES = ("researcher", "implementer", "reviewer", "verifier_readonly")
 ALLOWED_MODES = ("M0", "M1", "M2", "M3", "M4")
 SHA64 = re.compile(r"^[0-9a-f]{64}$")
-CKRS_V050_PLUGIN_TREE = "1ba016ff9d32002b1c898bc53298ba5c5cf1c13cc970fa59670689e3b80faccc"
+CKRS_V050_PLUGIN_TREE = "6ec12a4d597fd94036e0cf58139ed9dc91a576c0213f9258e245f31ca956ded1"
 _HEX_COMMIT = re.compile(r"^[0-9a-fA-F]{7,64}$")
 _DRIVE_RE = re.compile(r"^[a-zA-Z]:")
 
@@ -72,9 +74,106 @@ def _tool_tokens(name: str) -> set[str]:
     return {t for t in re.split(r"[^a-z0-9]+", name.casefold()) if t}
 
 
-def probe_host(tools) -> dict:
-    """Observe the caller-supplied tool surface; not a cryptographic host attestation.
+def _probe_command(command: str, args: list[str], *, cwd: str | None = None,
+                   timeout: float = 10.0) -> dict:
+    path = shutil.which(command)
+    if not path:
+        return {"available": False, "command": None, "version": None,
+                "returncode": None, "error": "NOT_FOUND"}
+    try:
+        proc = subprocess.run(
+            [path, *args], cwd=cwd, capture_output=True, text=True,
+            timeout=timeout, encoding="utf-8", errors="replace",
+        )
+    except Exception as exc:  # noqa: BLE001
+        return {"available": False, "command": path, "version": None,
+                "returncode": None, "error": type(exc).__name__}
+    stdout = (proc.stdout or "").strip()
+    first = next((line.strip() for line in stdout.splitlines() if line.strip()), "")
+    ok = proc.returncode == 0 and bool(first)
+    return {
+        "available": ok,
+        "command": path,
+        "version": first or None,
+        "returncode": proc.returncode,
+        "error": None if ok else "NONZERO_OR_EMPTY_VERSION",
+    }
 
+
+def _probe_git_worktree(git_path: str | None) -> dict:
+    if not git_path:
+        return {"available": False, "command": None, "returncode": None,
+                "worktree_count": 0, "error": "GIT_NOT_FOUND"}
+    repo_cwd = None
+    candidates = [Path.cwd()]
+    try:
+        candidates.append(Path(__file__).resolve().parents[2])
+    except IndexError:
+        pass
+    for base in candidates:
+        try:
+            if (base / ".git").exists():
+                repo_cwd = str(base)
+                break
+        except OSError:
+            continue
+    try:
+        proc = subprocess.run(
+            [git_path, "worktree", "list", "--porcelain"], cwd=repo_cwd,
+            capture_output=True, text=True, timeout=10.0,
+            encoding="utf-8", errors="replace",
+        )
+    except Exception as exc:  # noqa: BLE001
+        return {"available": False, "command": git_path, "returncode": None,
+                "worktree_count": 0, "error": type(exc).__name__}
+    lines = [ln.strip() for ln in (proc.stdout or "").splitlines() if ln.strip()]
+    count = sum(1 for ln in lines if ln.startswith("worktree "))
+    ok = proc.returncode == 0 and count >= 1
+    return {
+        "available": ok,
+        "command": git_path,
+        "returncode": proc.returncode,
+        "worktree_count": count,
+        "error": None if ok else "GIT_WORKTREE_UNAVAILABLE",
+    }
+
+
+def _observe_local_processes() -> dict:
+    git = _probe_command("git", ["--version"])
+    codex = _probe_command("codex", ["--version"])
+    worktree = _probe_git_worktree(git.get("command"))
+    checks = {"git": git, "codex": codex, "git_worktree": worktree}
+    missing = [f"process:{name}" for name, rec in checks.items()
+               if not rec.get("available")]
+    observed_available = not missing
+    return {
+        "evidence_class": "LOCAL_PROCESS_PROBE",
+        "observed_available": observed_available,
+        "checks": checks,
+        "git": git,
+        "codex": codex,
+        "git_worktree": worktree,
+        "missing": missing,
+        "command_paths": {
+            "git": git.get("command"),
+            "codex": codex.get("command"),
+            "git_worktree": worktree.get("command"),
+        },
+        "host_authenticity_verified": False,
+        "limitations": [
+            "LOCAL_PROCESS_PROBE observes local PATH command presence/version and git worktree output only.",
+            "Not a cryptographic host signature or formal host attestation.",
+        ],
+    }
+
+
+def probe_host(tools) -> dict:
+    """Observe caller-declared tool surface plus real local process facts.
+
+    Caller-declared tool names are never sufficient by themselves to claim
+    AVAILABLE: local PATH tools (git, codex) and git worktree support must
+    also be observed through shutil.which + subprocess.  The receipt remains
+    LOCAL_PROCESS_PROBE, not a host authenticity attestation.
     Tool groups are matched on whole identifier tokens (split on '_', '__', '.', '-')
     so that names such as 'goalkeeper_tool' do not masquerade as a goal tool.
     """
@@ -88,15 +187,32 @@ def probe_host(tools) -> dict:
         "wait": any("wait" in t and ("agent" in t or "multi" in t) for t in token_sets),
         "close": any("close" in t and ("agent" in t or "multi" in t) for t in token_sets),
     }
-    missing = [g for g in REQUIRED_HOST_GROUPS if not flags[g]]
-    ok = not missing
+    missing_tool_groups = [g for g in REQUIRED_HOST_GROUPS if not flags[g]]
+    observed = _observe_local_processes()
+    observed_available = bool(observed["observed_available"])
+    missing = list(missing_tool_groups) + list(observed["missing"])
+    caller_tools_complete = not missing_tool_groups
+    ok = caller_tools_complete and observed_available
     plan_mode = "native_plan" if flags["plan"] else "portable_execplan_fallback"
+    if not observed_available:
+        strict_native_claim = "BLOCKED_HOST_CAPABILITY"
+    elif not flags["plan"]:
+        strict_native_claim = "BLOCKED_LIMITED_PORTABLE_FALLBACK"
+    else:
+        strict_native_claim = "ELIGIBLE"
     return {
         "schema_version": 1,
         "kind": "AES_HOST_CAPABILITY_RECEIPT",
         "created_at": utcnow(),
         "ok": ok,
         "status": "AVAILABLE" if ok else "BLOCKED_HOST_CAPABILITY",
+        "evidence_class": "LOCAL_PROCESS_PROBE",
+        "observed_available": observed_available,
+        "observed_commands": dict(observed["command_paths"]),
+        "command_paths": dict(observed["command_paths"]),
+        "observed": observed,
+        "observed_missing": list(observed["missing"]),
+        "caller_tools_complete": caller_tools_complete,
         "tools": names,
         "goal_available": flags["goal"],
         "plan_available": flags["plan"],
@@ -107,12 +223,13 @@ def probe_host(tools) -> dict:
         "close_available": flags["close"],
         "required_tool_groups": list(REQUIRED_HOST_GROUPS),
         "missing": missing,
+        "missing_tool_groups": missing_tool_groups,
         "portable_plan_fallback": (
             "PORTABLE_EXECPLAN_FALLBACK_REQUIRED" if not flags["plan"] else "NOT_NEEDED"),
-        "strict_native_plan_claim": "BLOCKED_LIMITED_PORTABLE_FALLBACK" if not flags["plan"] else "ELIGIBLE",
+        "strict_native_plan_claim": strict_native_claim,
         "host_authenticity_verified": False,
         "limitations": [
-            "Observed caller-supplied tool surface only; not a host authenticity proof.",
+            "Observed caller-supplied tool surface plus LOCAL_PROCESS_PROBE (git/codex/worktree); not a host authenticity proof.",
             "Missing native plan => portable ExecPlan fallback is LIMITED; never claim native plan E2E.",
         ],
     }
@@ -160,12 +277,12 @@ def load_profile(root: str | Path) -> dict:
     if profile["canonical_writer"] != "main":
         _bad_profile("canonical_writer 必須是 main")
     bindings = profile["plugin_bindings"]
-    expected_bindings = {"pa-ases-blueprint-compiler": "0.3.5",
-                         "pa-ases-fde-stack": "0.1.1", "ckrs": "0.5.2"}
+    expected_bindings = {"pa-ases-blueprint-compiler": "0.4.0",
+                         "pa-ases-fde-stack": "0.2.0", "ckrs": "0.6.0"}
     if bindings != expected_bindings:
         _bad_profile("plugin_bindings 必須等於預期版本 " + json.dumps(expected_bindings, ensure_ascii=False))
     if profile.get("ckrs_plugin_tree_sha256") != CKRS_V050_PLUGIN_TREE:
-        _bad_profile("ckrs_plugin_tree_sha256 必須等於 CKRS v0.5.2 plugin tree")
+        _bad_profile("ckrs_plugin_tree_sha256 必須等於 CKRS v0.6.0 plugin tree")
     if profile["max_delivery_rounds"] != 3 or isinstance(profile["max_delivery_rounds"], bool):
         _bad_profile("max_delivery_rounds 必須為 3")
     if profile["early_stop_on_acceptance"] is not True:
@@ -249,8 +366,8 @@ def load_profile(root: str | Path) -> dict:
             _bad_profile(f"claim_status.{key} 必須是非空字串")
     if claim["native_plan_e2e"] != "LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION":
         _bad_profile("native_plan_e2e 必須維持 LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION")
-    if claim["formal_release"] != "RELEASED_MAIN_PRIMARY_V0_6_1":
-        _bad_profile("formal_release 必須等於 RELEASED_MAIN_PRIMARY_V0_6_0")
+    if claim["formal_release"] != "RELEASED_MAIN_PRIMARY_V0_7_0":
+        _bad_profile("formal_release 必須等於 RELEASED_MAIN_PRIMARY_V0_7_0")
     return profile
 
 
@@ -536,6 +653,26 @@ def _validate_host_receipt(hr: dict) -> dict:
             raise AESError("HOST_RECEIPT_INVALID", "plan_available=false 時 plan_mode 必須是 portable_execplan_fallback")
     if hr.get("host_authenticity_verified") is not False:
         raise AESError("HOST_RECEIPT_INVALID", "host_authenticity_verified 必須固定 false")
+    if hr.get("evidence_class") != "LOCAL_PROCESS_PROBE":
+        raise AESError("HOST_RECEIPT_INVALID",
+                       "HostCapabilityReceipt 必須來自 LOCAL_PROCESS_PROBE 實際本地探測")
+    if hr.get("observed_available") is not True:
+        raise AESError("BLOCKED_HOST_CAPABILITY",
+                       "HostCapabilityReceipt.observed_available 非 true")
+    observed = hr.get("observed")
+    if (not isinstance(observed, dict)
+            or observed.get("evidence_class") != "LOCAL_PROCESS_PROBE"
+            or observed.get("observed_available") is not True):
+        raise AESError("HOST_RECEIPT_INVALID",
+                       "HostCapabilityReceipt.observed 缺少 LOCAL_PROCESS_PROBE 證據")
+    command_paths = hr.get("observed_commands") or observed.get("command_paths")
+    if (not isinstance(command_paths, dict)
+            or not isinstance(command_paths.get("git"), str)
+            or not command_paths.get("git")
+            or not isinstance(command_paths.get("codex"), str)
+            or not command_paths.get("codex")):
+        raise AESError("HOST_RECEIPT_INVALID",
+                       "HostCapabilityReceipt 缺少 git/codex command path")
     return hr
 
 
@@ -552,9 +689,9 @@ def _validate_ckrs_binding(ckrs_binding: dict, goal_card: dict | None, plan: dic
             or cb.get("contract_family") != "ckrs-v0.5.0"):
         raise AESError("CKRS_BINDING_INVALID", "ckrs_binding 必要欄位不合法")
     pb = cb.get("plugin_binding")
-    if (not isinstance(pb, dict) or pb.get("id") != "ckrs" or pb.get("version") != "0.5.2"
+    if (not isinstance(pb, dict) or pb.get("id") != "ckrs" or pb.get("version") != "0.6.0"
             or pb.get("plugin_tree_sha256") != CKRS_V050_PLUGIN_TREE):
-        raise AESError("CKRS_BINDING_INVALID", "ckrs_binding plugin_binding 必須綁 ckrs@0.5.2 與預期 tree")
+        raise AESError("CKRS_BINDING_INVALID", "ckrs_binding plugin_binding 必須綁 ckrs@0.6.0 與預期 tree")
     if not isinstance(cb.get("mission_id"), str) or not cb["mission_id"].strip():
         raise AESError("CKRS_BINDING_INVALID", "ckrs_binding.mission_id 必須非空")
     if mission and cb["mission_id"] != mission:

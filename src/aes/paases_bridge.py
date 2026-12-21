@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 from pathlib import Path
 
@@ -17,8 +18,46 @@ _REQUIRED_MEMBERS = (
     "packs/04-implementation-verification.md",
     "dag.tsv",
 )
+# Versioned exact member profiles.  Existing schema_version=1 bundles did not
+# declare a profile, so they use the compatible default profile; the verifier
+# still emits the resolved profile name/version in its receipt.
+MEMBER_PROFILES = {
+    "ambp-bundle-v1": {
+        1: {
+            "required": tuple(_REQUIRED_MEMBERS),
+            "optional": ("discovery.json",),
+            "allowed_dirs": ("packs",),
+            "allowed_extensions": (".md", ".tsv", ".json"),
+        },
+    },
+}
+DEFAULT_MEMBER_PROFILE = "ambp-bundle-v1"
+DEFAULT_MEMBER_PROFILE_VERSION = 1
 _EXTRA_ALLOWED = {"bundle.json"}
-_LEGAL_MEMBERS = set(_REQUIRED_MEMBERS) | {"discovery.json"}
+
+
+def _resolve_member_profile(bundle: dict) -> tuple[str, int, dict]:
+    declared = bundle.get("member_profile")
+    if declared is None:
+        name = DEFAULT_MEMBER_PROFILE
+        version = bundle.get("member_profile_version", DEFAULT_MEMBER_PROFILE_VERSION)
+    elif isinstance(declared, str):
+        name = declared
+        version = bundle.get("member_profile_version", DEFAULT_MEMBER_PROFILE_VERSION)
+    elif isinstance(declared, dict):
+        name = declared.get("name", declared.get("profile", declared.get("id")))
+        version = declared.get("version", bundle.get("member_profile_version"))
+    else:
+        raise AESError("BUNDLE_INVALID", "member_profile 必須是已知名稱或 {name,version}")
+    if not isinstance(name, str) or name not in MEMBER_PROFILES:
+        raise AESError("BUNDLE_INVALID", f"未知 member_profile：{name!r}")
+    if isinstance(version, bool) or not isinstance(version, int):
+        raise AESError("BUNDLE_INVALID", "member_profile_version 必須是整數")
+    profiles = MEMBER_PROFILES[name]
+    if version not in profiles:
+        raise AESError("BUNDLE_INVALID",
+                       f"未知 member_profile 版本：{name}@{version}")
+    return name, version, profiles[version]
 
 
 def _safe_member_path(rel) -> bool:
@@ -32,10 +71,10 @@ def _safe_member_path(rel) -> bool:
 
 def verify_bundle(bundle_dir: str | Path) -> dict:
     root = Path(bundle_dir)
-    if not root.is_dir():
+    if root.is_symlink() or not root.is_dir():
         raise AESError("BUNDLE_INVALID", "bundle 目錄不存在")
     bp = root / "bundle.json"
-    if not bp.is_file():
+    if bp.is_symlink() or not bp.is_file():
         raise AESError("BUNDLE_INVALID", "缺少 bundle.json")
     try:
         bundle = json.loads(bp.read_text(encoding="utf-8"))
@@ -56,8 +95,13 @@ def verify_bundle(bundle_dir: str | Path) -> dict:
         raise AESError("BUNDLE_INVALID", "scope_state 必須是 OPEN/HOLD")
     if not isinstance(bundle["bundle_digest"], str) or not _SHA64.match(bundle["bundle_digest"]):
         raise AESError("BUNDLE_INVALID", "bundle_digest 必須是 64 hex")
+    profile_name, profile_version, profile = _resolve_member_profile(bundle)
+    required_members = profile["required"]
+    legal_members = set(required_members) | set(profile["optional"])
+    allowed_dirs = set(profile["allowed_dirs"])
+    allowed_extensions = set(profile["allowed_extensions"])
     files = bundle["files"]
-    if not isinstance(files, list) or len(files) < len(_REQUIRED_MEMBERS):
+    if not isinstance(files, list) or len(files) < len(required_members):
         raise AESError("BUNDLE_INVALID", "files 至少需 5 個必要成員")
     listed: set[str] = set()
     for item in files:
@@ -66,8 +110,12 @@ def verify_bundle(bundle_dir: str | Path) -> dict:
         rel = item["path"]
         if not _safe_member_path(rel):
             raise AESError("BUNDLE_INVALID", f"不安全成員路徑：{rel!r}")
-        if rel not in _LEGAL_MEMBERS:
-            raise AESError("BUNDLE_INVALID", f"非法成員（不在版本化合法 exact member profile）：{rel}")
+        if rel not in legal_members:
+            raise AESError("BUNDLE_INVALID",
+                           f"非法成員（不在 {profile_name}@{profile_version} exact member profile）：{rel}")
+        if Path(rel).suffix not in allowed_extensions:
+            raise AESError("BUNDLE_INVALID",
+                           f"非法副檔名（不在 {profile_name}@{profile_version} profile）：{rel}")
         if rel in listed:
             raise AESError("BUNDLE_DUPLICATE_MEMBER", f"重複成員：{rel}")
         role = item.get("role")
@@ -83,17 +131,26 @@ def verify_bundle(bundle_dir: str | Path) -> dict:
         if actual != sha:
             raise AESError("BUNDLE_DIGEST_MISMATCH", f"成員 hash 不符：{rel}")
         listed.add(rel)
-    missing_required = [m for m in _REQUIRED_MEMBERS if m not in listed or not (root / m).is_file()]
+    missing_required = [m for m in required_members if m not in listed]
     if missing_required:
         raise AESError("BUNDLE_MISSING_REQUIRED_MEMBER", "缺少必要成員：" + ",".join(missing_required))
     allowed = listed | _EXTRA_ALLOWED
-    for p in sorted(root.rglob("*")):
-        rel = p.relative_to(root).as_posix()
-        if p.is_symlink():
-            raise AESError("BUNDLE_INVALID", f"bundle 不得含 symlink：{rel}")
-        if p.is_file():
-            if "__pycache__" in p.parts or p.name == ".DS_Store":
-                continue
+    for current, dirs, names in os.walk(root, followlinks=False):
+        cur = Path(current)
+        for d in list(dirs):
+            dp = cur / d
+            rel = dp.relative_to(root).as_posix()
+            if dp.is_symlink():
+                raise AESError("BUNDLE_INVALID", f"bundle 不得含 symlink：{rel}")
+            if rel not in allowed_dirs:
+                raise AESError("BUNDLE_UNEXPECTED_MEMBER", f"未知或未列目錄：{rel}")
+        for name in sorted(names):
+            fp = cur / name
+            rel = fp.relative_to(root).as_posix()
+            if fp.is_symlink():
+                raise AESError("BUNDLE_INVALID", f"bundle 不得含 symlink：{rel}")
+            if not fp.is_file():
+                raise AESError("BUNDLE_UNEXPECTED_MEMBER", f"非一般檔案成員：{rel}")
             if rel not in allowed:
                 raise AESError("BUNDLE_UNEXPECTED_MEMBER", f"未申報成員：{rel}")
     body = {k: v for k, v in bundle.items() if k != "bundle_digest"}
@@ -113,6 +170,9 @@ def verify_bundle(bundle_dir: str | Path) -> dict:
         "mission_id": bundle["mission_id"],
         "revision": bundle["revision"],
         "scope_state": bundle["scope_state"],
+        "member_profile": profile_name,
+        "profile_version": profile_version,
+        "exact_members": sorted(listed),
         "files_verified": len(listed),
         "file_paths": sorted(listed),
         "required_members_verified": True,

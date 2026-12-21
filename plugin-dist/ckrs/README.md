@@ -1,6 +1,17 @@
 # CKRS — Composable Knowledge & Research Stack (Codex plugin)
 
-**Version `0.5.0` · Outcome-Driven Closure · Formally released and promoted to primary on `main` (2026-12-19)**
+**Version `0.5.1` · Outcome-Driven Closure + AES-CKRS Handoff/AIKD Reference · Formally released and promoted to primary on `main` (2026-12-21)**
+
+> **v0.5.1 (2026-12-21, Owner-authorized promotion):** additive patch on the
+> v0.5.0 Outcome-Driven Closure contract. It adds the read-only `aes-handoff`
+> guard (`skills/research/references/handoff/strict_guard.py` + `ckrs_module.py`),
+> the AIKD reference pack (`skills/research/references/knowledge/AIKD.md`,
+> `AIKD-DISPOSITION.md`), and CI fixture hardening. It does not change the
+> research runtime semantics, does not revive deprecated v0.6.x contracts, and
+> makes no new quality/cost superiority claim; v0.5.0 evidence (including the
+> public-RFC pilot `COST_FAIL`) remains unchanged. Promotion is under explicit
+> Owner authorization; see repository `RELEASE-STATUS.md` and
+> `research/v0.5.1-promotion-2026-12-21/PREREG-PROTOCOL.md`.
 
 v0.5.0 builds on the v0.4.1 Outcome-Driven JIT research contract and adds a
 deterministic closure-audit layer. The v0.4.1 isolated SUNF-VNMCE A/B passed
@@ -82,8 +93,7 @@ codex plugin list --marketplace ckrs-local --json
 ```
 
 The GPT (ChatGPT) skills-plugin update package is published as
-`releases/ckrs-0.5.0-skills-plugin.zip` (also attached to GitHub Release
-`v0.5.0`); see `RELEASE-STATUS.md` for its SHA-256 and file count.
+`releases/ckrs-0.5.1-skills-plugin.zip`; see `RELEASE-STATUS.md` for its SHA-256 and file count.
 
 ## Verification
 
@@ -94,7 +104,7 @@ python -B -m pytest -q -p no:cacheprovider `
   --ignore=tests/technical-investigation/fixtures tests plugin-dist/ckrs/tests
 ```
 
-Release verification result: **104 passed**. The v0.5 public-RFC pilot and
+Release verification result: **see `releases/ckrs-0.5.1-pytest-receipt.json`** (v0.5.0 release was 104 passed). The v0.5 public-RFC pilot and
 its RCA are in `research/v0.5.0-outcome-closure-2026.12.19/`; known limits
 include heuristic coverage metrics, a small dev-split pilot and no v0.6
 fast-path implementation yet.

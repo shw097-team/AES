@@ -1,4 +1,6 @@
-# CKRS Repository — Agent & Engineer Guide (v0.5.0)
+> **v0.5.1（2026-12-21）：** 現行 primary 為 v0.5.1（additive patch；Owner-authorized versioned promotion）；v0.5.0 為 rollback LKG（tag／bytes 保留）；v0.6.1／v0.6.2 仍為 `DEPRECATED_COUNTEREXAMPLE`。`plugin-dist/ckrs/plugin.json` 版本 `0.5.1`、tree `dd09fa97…`、106 passed、official isolated install probe、LKG v0.5.0 rollback 通過；無新品質／成本優勝宣稱。
+
+# CKRS Repository — Agent & Engineer Guide (v0.5.1)
 
 > **版本回推（2026-12-19）：** v0.5.0 為現行 primary；
 > v0.6.1、v0.6.2 為 **`DEPRECATED_COUNTEREXAMPLE`**（棄用／反例），
@@ -7,23 +9,24 @@
 
 ## Current truth (read first)
 
-- **Current release:** CKRS Codex plugin **v0.5.0**, formally released,
-  promoted to primary use and closed on `main` under explicit Owner
-  authorization on **2026-12-19**. Canonical branch: `main`; release tag:
-  `v0.5.0`; rollback LKG: **`v0.3.0`**.
-- **Release artifact:** `releases/ckrs-0.5.0-skills-plugin.zip` (48 files,
-  207,502 bytes, SHA-256
-  `9a33989e4fa95338c35260764a46b2da8059cc84e79f89c9a216230ddf3cae37`);
-  receipt `releases/ckrs-0.5.0-release-receipt.json`; also an asset on GitHub
-  Release `v0.5.0`.
+- **Current release:** CKRS Codex plugin **v0.5.1**, formally released and
+  promoted to primary on `main` under explicit Owner authorization on
+  **2026-12-21** (versioned promotion CR). Canonical branch: `main`; release tag:
+  `v0.5.1`; rollback LKG: **`v0.5.0`** (tag/bytes preserved).
+- **Release artifact:** `releases/ckrs-0.5.1-skills-plugin.zip` (52 files,
+  223,492 bytes, SHA-256
+  `14762b2a40f74a0ffcf48b1ce737670c6bfa6497ac980464dca57626f6486914`);
+  receipt `releases/ckrs-0.5.1-release-receipt.json`; prereg protocol
+  `research/v0.5.1-promotion-2026-12-21/PREREG-PROTOCOL.md`; CR
+  `research/v0.5.1-promotion-2026-12-21/CR-CKRS-2026-12-21-V0.5.1.md`.
 - **Final plugin tree digest:**
-  `6fbabda2abf9252a32d7660966f5b33d1d688dfbab92f238068c3cab8e7ce82f`
+  `dd09fa9781ac95799029e62146067bb0e8102e2dee8d8f1c565732ac5446c204`
   (source tree == extracted zip tree; official isolated Codex CLI install
   probe matched). Plugin manifest SHA-256:
-  `d62d398b2aa368f70de19f7888bc1e5323e31623bafc4b658f2c358b6047a2bd`.
-- **Final regression:** **104 passed** on the release tree
-  (`releases/ckrs-0.5.0-pytest.txt` /
-  `releases/ckrs-0.5.0-pytest-receipt.json`); LKG `v0.3.0` rollback check
+  `64d6f98f6b220d6feb06f5b5ae6e06321b474191cf5efb692463c34f6c943469`.
+- **Final regression:** **106 passed** on the release tree
+  (`releases/ckrs-0.5.1-pytest.txt` /
+  `releases/ckrs-0.5.1-pytest-receipt.json`); LKG `v0.5.0` rollback check
   passed.
 
 ### Evidence status — keep this honest
@@ -144,7 +147,7 @@
 | `research/evidence-v2-2026.12.18/` | Frozen v0.3.0 formal evaluation v2 evidence (read-only) |
 | `research/v0.4.1-outcome-jit-2026.12.18/` | v0.4.1 AMBP, tests/review, SUNF-VNMCE isolated A/B result |
 | `research/v0.5.0-outcome-closure-2026.12.19/` | v0.5 candidate AMBP/evidence and public-RFC pilot protocol/results/RCA |
-| `releases/` | v0.5.0 zip, package manifest/report, release receipt, install probe, pytest evidence |
+| `releases/` | v0.5.1 zip, package manifest/report, release receipt, install probe, pytest evidence, prereg protocol link；v0.5.0 歷史 artifacts 保留 |
 | `profiles/web-muse/` | Additive Web-Muse profile with its own README/release metadata |
 | `bundle/`, `packs/`, `snapshots/`, `support/`, `cases/`, `approvals/`, `delivery/` | Historical AMBP r2–r7 records/tooling (read-only) |
 | `sources/`, `config/`, `schemas/`, `scripts/` | Source pins, policies, validators, schemas |

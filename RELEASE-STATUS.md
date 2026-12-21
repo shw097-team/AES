@@ -1,3 +1,11 @@
+> **v0.5.1（2026-12-21，Owner-authorized versioned promotion）：** 現行 primary 為 **v0.5.1**（additive patch on v0.5.0：read-only `aes-handoff` strict guard、AIKD reference pack、CI fixture hardening）。v0.5.0 為 rollback LKG（tag／bytes 保留）；v0.6.1／v0.6.2 仍為 `DEPRECATED_COUNTEREXAMPLE`。
+>
+> - Version: `0.5.1`；tag `v0.5.1`；tree `dd09fa9781ac95799029e62146067bb0e8102e2dee8d8f1c565732ac5446c204`
+> - Artifact: `releases/ckrs-0.5.1-skills-plugin.zip`（223,492 bytes；52 files；SHA-256 `14762b2a40f74a0ffcf48b1ce737670c6bfa6497ac980464dca57626f6486914`）
+> - Verification: 106 passed；official isolated install probe tree match；LKG v0.5.0 rollback passed
+> - Evidence: v0.5 public-RFC pilot 仍為 `COST_FAIL`；v0.3.0 v2 為凍結歷史證據；本版不宣稱品質／成本優勝；license PENDING。
+> - 以下 v0.5.0 歷史發布段落保留。
+
 # CKRS Release Status — v0.5.0 (2026-12-19)
 
 > **Reactivated primary (Owner-authorized 2026-12-19):** v0.5.0 is again the
@@ -5,16 +13,22 @@
 > and are not recommended for primary use; their tags, artifacts and frozen
 > evidence remain preserved. See `DEPRECATIONS.md`.
 
-## Current release
+## Current release (v0.5.1, 2026-12-21)
 
-- **Version:** `0.5.0`
-- **Status:** **Owner-authorized formal release — Primary use / Public release / Product closure COMPLETE**
-- **Canonical branch:** `main` (public repository `https://github.com/shw097-team/CKRS`)
-- **Release tag:** `v0.5.0`
-- **Rollback LKG:** `v0.3.0` (prior formal primary release; tag/evidence preserved)
-- **Release artifact:** `releases/ckrs-0.5.0-skills-plugin.zip`
-- **Final plugin tree SHA-256:** `6fbabda2abf9252a32d7660966f5b33d1d688dfbab92f238068c3cab8e7ce82f`
+- **Version:** `0.5.1`
+- **Status:** **Owner-authorized formal release — Primary use** (versioned promotion CR; additive patch on v0.5.0)
+- **Canonical branch:** `main`
+- **Release tag:** `v0.5.1`
+- **Rollback LKG:** `v0.5.0` (previous primary; tag/bytes/evidence preserved)
+- **Release artifact:** `releases/ckrs-0.5.1-skills-plugin.zip` (223,492 bytes; 52 files; SHA-256 `14762b2a40f74a0ffcf48b1ce737670c6bfa6497ac980464dca57626f6486914`)
+- **Final plugin tree SHA-256:** `dd09fa9781ac95799029e62146067bb0e8102e2dee8d8f1c565732ac5446c204`
+- **Prereg protocol / CR:** `research/v0.5.1-promotion-2026-12-21/PREREG-PROTOCOL.md`, `research/v0.5.1-promotion-2026-12-21/CR-CKRS-2026-12-21-V0.5.1.md`
+- **Verification:** 106 passed; official isolated install probe tree match; LKG v0.5.0 rollback passed
 - **License:** `PENDING` — All rights reserved until the Owner selects license terms; see `LICENSE-PENDING.md` and `NOTICE.md`.
+
+## Historical v0.5.0 release (2026-12-19)
+
+- **Version:** `0.5.0`; **Release tag:** `v0.5.0`; **Rollback LKG:** `v0.3.0`; **Release artifact:** `releases/ckrs-0.5.0-skills-plugin.zip`; **Final plugin tree SHA-256:** `6fbabda2abf9252a32d7660966f5b33d1d688dfbab92f238068c3cab8e7ce82f`.
 
 ## Owner authorization (2026-12-19, verbatim)
 
@@ -86,7 +100,7 @@ implemented in this release.
 - Evidence: `research/evidence-v2-2026.12.18/`. This directory and its
   receipts are unchanged and are not current v0.5 acceptance.
 
-## Release artifact for GPT (ChatGPT) plugin update
+## Historical v0.5.0 release artifact for GPT (ChatGPT) plugin update
 
 - **Archive:** `releases/ckrs-0.5.0-skills-plugin.zip` (also attached to GitHub
   Release `v0.5.0`)

@@ -1,3 +1,11 @@
+> **v0.5.1（2026-12-21，Owner-authorized versioned promotion）：** 現行 primary 為 **v0.5.1**（additive patch on v0.5.0：read-only `aes-handoff` strict guard、AIKD reference pack、CI fixture hardening）。v0.5.0 為 rollback LKG（tag／bytes 保留）；v0.6.1／v0.6.2 仍為 `DEPRECATED_COUNTEREXAMPLE`。
+>
+> - Version: `0.5.1`；tag `v0.5.1`；tree `dd09fa9781ac95799029e62146067bb0e8102e2dee8d8f1c565732ac5446c204`
+> - Artifact: `releases/ckrs-0.5.1-skills-plugin.zip`（223,492 bytes；52 files；SHA-256 `14762b2a40f74a0ffcf48b1ce737670c6bfa6497ac980464dca57626f6486914`）
+> - Verification: 106 passed；official isolated install probe tree match；LKG v0.5.0 rollback passed
+> - Evidence: v0.5 public-RFC pilot 仍為 `COST_FAIL`；v0.3.0 v2 為凍結歷史證據；本版不宣稱品質／成本優勝；license PENDING。
+> - 以下 v0.5.0 歷史發布段落保留。
+
 # STATUS — CKRS v0.5.0 (2026-12-19)
 
 > **Primary rollback:** v0.5.0 restored as current primary; v0.6.1/v0.6.2

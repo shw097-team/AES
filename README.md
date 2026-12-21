@@ -1,3 +1,5 @@
+> **v0.5.1（2026-12-21，Owner-authorized versioned promotion）：** 本版為 v0.5.0 Outcome-Driven Closure 的 additive patch：read-only `aes-handoff` strict guard、AIKD reference pack、CI fixture hardening；不變更研究 runtime 語意、不恢復已棄用 v0.6.x、不宣稱品質／成本優勝。v0.5.0 的 `COST_FAIL` 與所有凍結證據原樣保留。依 `research/v0.5.1-promotion-2026-12-21/PREREG-PROTOCOL.md` 完成回歸 106 passed、identity/tree digest、extracted zip tree match、official isolated install probe、LKG v0.5.0 rollback。
+
 # CKRS — Composable Knowledge & Research Stack
 
 > **版本回推（2026-12-19，Owner-authorized）：** `v0.5.0` 已重新成為現行
@@ -5,11 +7,11 @@
 > （棄用／反例）。其 tags、ZIP、receipts 與凍結實驗證據保留可追溯性，但不得
 > 作為主用、升級基線或品質／成本勝出證據；詳見 [DEPRECATIONS.md](DEPRECATIONS.md)。
 
-**Released `main`: v0.5.0 · Primary (2026-12-19) · Owner-authorized promotion**
-**Release tag: `v0.5.0` · Rollback LKG: `v0.3.0` · Canonical branch: `main`**
+**Released `main`: v0.5.1 · Primary (2026-12-21) · Owner-authorized versioned promotion**
+**Release tag: `v0.5.1` · Rollback LKG: `v0.5.0`（v0.5.0 tag／bytes 保留；v0.3.0 為更早歷史 LKG）· Canonical branch: `main`**
 
-> **Release honesty note:** v0.5.0 is promoted to primary and publicly released
-> under explicit Owner authorization on 2026-12-19. Its evidence is mixed and
+> **Release honesty note (historical v0.5.0; retained):** v0.5.0 was promoted to primary and publicly released
+> under explicit Owner authorization on 2026-12-19. v0.5.1 (2026-12-21) is an additive patch on that baseline; the same evidence limits apply. Its evidence is mixed and
 > retained verbatim: the v0.4.1 SUNF-VNMCE isolated A/B passed as a single-task
 > gate, while the v0.5 public-RFC 4-task dev pilot returned **`COST_FAIL`**
 > (wall 1.73×, main tokens 3.06×, aggregate tokens 3.14×; blind preferences
@@ -27,15 +29,15 @@ technical investigation and RCA. It runs independently of PA-ASES at runtime.
 
 | Item | Current state |
 |---|---|
-| Product | CKRS Codex plugin **v0.5.0** (`plugin-dist/ckrs/`) |
-| Release | **FORMAL_RELEASED / PRIMARY / CLOSED** — Owner-authorized 2026-12-19 |
-| Canonical branch / tag | `main` / `v0.5.0` |
-| Rollback LKG | `v0.3.0` (prior formal release; tag and evidence preserved) |
-| Release artifact | `releases/ckrs-0.5.0-skills-plugin.zip` — 207,502 bytes, 48 files, SHA-256 `9a33989e4fa95338c35260764a46b2da8059cc84e79f89c9a216230ddf3cae37` |
-| Release receipt | `releases/ckrs-0.5.0-release-receipt.json` |
-| Final plugin tree SHA-256 | `6fbabda2abf9252a32d7660966f5b33d1d688dfbab92f238068c3cab8e7ce82f` |
-| Release tests | **104 passed** (see `releases/ckrs-0.5.0-pytest-receipt.json`) |
-| Install / rollback | Official isolated CLI install tree match + LKG `v0.3.0` rollback passed |
+| Product | CKRS Codex plugin **v0.5.1** (`plugin-dist/ckrs/`) |
+| Release | **FORMAL_RELEASED / PRIMARY** — Owner-authorized versioned promotion 2026-12-21（v0.5.0 歷史發布 2026-12-19 保留） |
+| Canonical branch / tag | `main` / `v0.5.1` |
+| Rollback LKG | `v0.5.0` (previous formal primary; tag and bytes preserved) |
+| Release artifact | `releases/ckrs-0.5.1-skills-plugin.zip` — 223,492 bytes, 52 files, SHA-256 `14762b2a40f74a0ffcf48b1ce737670c6bfa6497ac980464dca57626f6486914` |
+| Release receipt | `releases/ckrs-0.5.1-release-receipt.json` |
+| Final plugin tree SHA-256 | `dd09fa9781ac95799029e62146067bb0e8102e2dee8d8f1c565732ac5446c204` |
+| Release tests | **106 passed** (see `releases/ckrs-0.5.1-pytest-receipt.json`) |
+| Install / rollback | Official isolated CLI install tree match (`releases/ckrs-0.5.1-install-probe.json`) + LKG `v0.5.0` rollback passed |
 | License | **Pending** — All rights reserved until the Owner selects terms (`LICENSE-PENDING.md`, `NOTICE.md`) |
 
 ## Evidence status (what is and is not proven)

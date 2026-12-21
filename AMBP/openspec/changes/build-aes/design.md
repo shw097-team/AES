@@ -2,13 +2,13 @@
 
 ## Context
 
-AES 是 PA-ASES × CKRS 的 thin execution control plane，不是第四個 runtime／scheduler。v0.5.0/r6 把 r2 方案內嵌並完成 R2-P0..R2-P7 runtime 實作與本地測試（TEST_ENV_ONLY）；治理狀態與 runtime 狀態分離，R2-P7-PG／R2-P8 仍 PLANNED。
+AES 是 PA-ASES × CKRS 的 thin execution control plane，不是第四個 runtime／scheduler。v0.5.0/r7 把 r2 方案內嵌並完成 R2-P0..R2-P7 runtime 實作與本地測試（TEST_ENV_ONLY）；治理狀態與 runtime 狀態分離，R2-P7-PG 已 released；R2-P8 AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED（runtime PLANNED）。
 
 ## Goals / Non-goals
 
 **Goals**
 
-1. 以 r2 為依據升級 AMBP r6／v0.5.0，新增 REQ-026..036、DAG T28..T38、AC-37..58。
+1. 以 r2 為依據升級 AMBP r7／v0.5.0，新增 REQ-026..036、DAG T28..T38、AC-37..58。
 2. 自足內嵌責任權威、契約、CLI、R2-P0..R2-P7 實作、P7-PG／P8 另案、enforcement matrix、Open Owner Decisions 與防降級 DoR。
 3. 更正 fixture→無 Native Plan、副本永久唯讀、passive validator 等舊誤讀；保留 v0.4 需求撤回與 CEE 描述性邊界。
 4. 重新編譯 bundle、更新 lock、重跑回歸與新證據；本地 TEST_ENV_ONLY 實作不冒充 host attestation 或正式完成。
@@ -23,7 +23,7 @@ AES 是 PA-ASES × CKRS 的 thin execution control plane，不是第四個 runti
 
 ### D1 — 狀態分離與預授權邊界
 
-Owner 預授權適用於 AMBP 主用施工基線與 R2-P0..R2-P7 本地實作施工：`AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`；runtime 為 `V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED`（TEST_ENV_ONLY）。R2-P7-PG／R2-P8 仍 PLANNED；不得把 local raw、bundle compile 或 `aes version=0.5.0` 當 host attestation／正式 qualification 完成。
+Owner 預授權適用於 AMBP 主用施工基線與 R2-P0..R2-P7 本地實作施工：`AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`；runtime 為 `V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED`（TEST_ENV_ONLY）。R2-P7-PG 已 released；R2-P8 AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED（runtime PLANNED）；不得把 local raw、bundle compile 或 `aes version=0.5.0` 當 host attestation／正式 qualification 完成。
 
 ### D2 — Profile claim key 白名單
 
@@ -50,7 +50,7 @@ Owner 預授權適用於 AMBP 主用施工基線與 R2-P0..R2-P7 本地實作施
 
 ### D5 — 追溯、自足與證據
 
-- `sources.json` r6 → PA-ASES compile → bundle；bundle digest 寫入 `core/AES.lock.json`。
+- `sources.json` r7 → PA-ASES compile → bundle；bundle digest 寫入 `core/AES.lock.json`。
 - Acceptance 58 案（36 歷史重跑＋11 DOC_CONTRACT_TESTED＋9 runtime PASS_TESTED local＋2 PLANNED）、OpenSpec 36 REQ、四 PACK 同步。
 - 外部 r2 僅 provenance，規範全部內嵌 AMBP；保留 v0.3/v0.4/v0.5 evidence，新增版本化 r6 evidence。
 
@@ -66,7 +66,7 @@ Owner 預授權適用於 AMBP 主用施工基線與 R2-P0..R2-P7 本地實作施
 
 ## Migration / Rollback
 
-- Migration：AMBP r6、profile vnext_runtime／claim 邊界更新；control_ledger 以 additive tables 共用既有 SQLite，legacy 行為保留（R2-P1 已實作並本地測試）。
+- Migration：AMBP r7、profile vnext_runtime／claim 邊界更新；control_ledger 以 additive tables 共用既有 SQLite，legacy 行為保留（R2-P1 已實作並本地測試）。
 - Rollback：revert v0.5 AMBP commits 回 v0.4 baseline `009bf89…`；不回升 CKRS 0.6.x；v0.4 evidence 歷史不改寫。
 
 ## AMBP r7 升級設計（2026.12.21-r7）

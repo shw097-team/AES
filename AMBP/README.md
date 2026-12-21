@@ -33,7 +33,7 @@ python -B -m aes verify-manifest --manifest DELIVERY-MANIFEST.json --run-dir .
 ## 不要誤讀
 
 - 此 AMBP 是 v0.5.0／`2026.12.21-r7`；v0.4/r5/r6 及更早保留於 git 歷史與舊 evidence，不改寫。
-- `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION` 不等於 host attestation 或正式資格；R2-P0..R2-P7 已實作並本地測試（TEST_ENV_ONLY），R2-P7-PG／R2-P8 仍 PLANNED。
+- `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION` 不等於 host attestation 或正式資格；R2-P0..R2-P7 已實作並本地測試（TEST_ENV_ONLY），R2-P7-PG 已 released；R2-P8 AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED（runtime PLANNED）。
 - `bundle.json` `scope_state=OPEN` 只表示來源無 blocking missing；不代表所有主張 `VERIFIED` 或 runtime `PASS_TESTED`。
 - 固定 fixture 的 `plan_available=false` 不代表宿主永久無 Native Plan；strict native 只能真實 raw `HOST_RAW_VERIFIED_LOCAL`，caller 自填只 `COOPERATIVE_OBSERVATION`。
 - `AES-PA-ASES`／`AES-CKRS` 是可另開 candidate branch/version 的私有副本；baseline commit/tree/tag/inventory 不動，原始上游唯讀。

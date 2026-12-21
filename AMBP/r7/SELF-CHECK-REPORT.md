@@ -1,7 +1,7 @@
 # AMBP r7 自檢與修補報告（Self-Check Report）
 
 - 定案：AMBP `2026.12.21-r7`；product version `0.5.0`；AMBP governance `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`（主用＋可執行施工）；package release 維持 `MAIN_PRIMARY_RELEASED_V0_5_0`；R2-P8 `AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED`（runtime 未實作前 PLANNED）。
-- Bundle：`d093c7df876eb09bb2230dd0bb541f77519c19afec0b7e9fe1fb70859c588d45`（content `b95f27e48598599c93eecb612cf1ec53049fd8fe23619215184348db66d1daf3`，6 members，revision `2026.12.21-r7`），由 PA-ASES Blueprint Compiler 0.3.4 重建。
+- Bundle：`210291a570e5e728ce325b2032400c70cd4bc9c1b8375330eb4f304f07ea0a99`（content `6145a1a5f0ce17c4333be4228e680479962f5750f28f4ae219e66bc06a274623`，6 members，revision `2026.12.21-r7`），由 PA-ASES Blueprint Compiler 0.3.4 重建。
 - 來源計數：20 turns／47 REQ／50 DAG／76 AC；新 REQ-AES-037..047、T39–T50、AC-AES-59..76（6 DOC_CONTRACT_TESTED＋12 PLANNED）。
 
 ## 1. 破壞性缺漏測試（Destructive Gap Tests）
@@ -15,12 +15,12 @@
 - 上游 `PA-ASES_Workspace`／`CKRS_Workspace`／`AES_Workspace/source` 唯讀未改。
 
 ## 3. 整合／升級回歸審查（Integration/Upgrade Regression Review）
-- AES pytest 全套（含 r6 回歸＋r7 新測）：**151 passed, 1 skipped**（`evidence/tests/pytest-v07.txt`、`evidence/tests/pytest-v07-receipt.json`）；doctor ok、bundle verify ok、e2e_demo 重生 r7 evidence、manifest 293 files verified、secret scan 0 findings；lock/profile/plugin-dist runtime 同步。
+- AES pytest 全套（含 r6 回歸＋r7 新測）：**151 passed, 1 skipped in 27.92s`evidence/tests/pytest-v07.txt`、`evidence/tests/pytest-v07-receipt.json`）；doctor ok、bundle verify ok、e2e_demo 重生 r7 evidence、manifest 293 files verified、secret scan 0 findings；lock/profile/plugin-dist runtime 同步。
 - 保留 r6 與 v0.3/v0.4/v0.5 evidence 不改寫；新 evidence 以 `evidence/r7/`、`evidence/tests/pytest-v07.*` 版本化。
 
 ## 4. 飄移審查（Drift Review）
 - 版本：`src/aes/__init__.py`、profile、lock、sources、bundle 全部 `2026.12.21-r7`；`product_version=0.5.0` 全部一致；`pyproject.toml` 0.5.0 不變。
-- Digest：bundle.json、lock.json、e2e-summary.json、ambp-bundle-verify.json、plugin-dist runtime 全部 `d093c7df876eb09bb2230dd0bb541f77519c19afec0b7e9fe1fb70859c588d45`。
+- Digest：bundle.json、lock.json、e2e-summary.json、ambp-bundle-verify.json、plugin-dist runtime 全部 `210291a570e5e728ce325b2032400c70cd4bc9c1b8375330eb4f304f07ea0a99`。
 - 狀態：AMBP `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`；package `MAIN_PRIMARY_RELEASED_V0_5_0`；R2-P8 `AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED`；runtime P8 仍 PLANNED。
 - 差異登錄：remote CKRS tree `b5a4a6a` vs profile pin `6fbabda` → `BINDING_MISMATCH` 已列 `CR-U05`／`TOOLCHAIN-COVERAGE.tsv`／AC-AES-75 PLANNED。
 

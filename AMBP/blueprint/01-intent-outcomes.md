@@ -16,7 +16,7 @@
 - **OI-1 單一 Owner、自然語言、有界閉合交付**：Owner 只需提出目標、路徑、預算與驗收意願；AES 把研究、AMBP、施工、實跑、審查、RCA、修補、回歸與候選交付串成有界閉環，成功即停。
 - **OI-2 Native-first 雙核心，不是第四 runtime**：PA-ASES 工程核心與 CKRS v0.5 研究核心都是既有產品；Native Codex 執行模型／工具／Goal/Plan/Plan mode／子代理／worktree 主迴圈；AES 只做貼合式協調、責任綁定、狀態、gates、receipts 與交付拼合。
 - **OI-3 真實工程閉環，不是文件／SOP 或假 PASS**：必須有可執行程式、machine gates、真正 native 並行/worktrees/merge、原始 receipts 與 fail-closed；thin 不等於只寫 schema 或 passive validator。
-- **OI-4 最新 Owner 決策**：CKRS `v0.5.0` 唯一基線、`v0.6.1`/`v0.6.2` 失敗反例；原始上游唯讀、AES 副本可另開 candidate branch/version；撤回前版相對優勢比較需求；AMBP v0.5.0/r6 由 Owner 預授權為主用可施工基線，R2-P0..R2-P7 runtime 已實作並本地測試（不等於 host attestation 或正式資格）。
+- **OI-4 最新 Owner 決策**：CKRS `v0.5.0` 唯一基線、`v0.6.1`/`v0.6.2` 失敗反例；原始上游唯讀、AES 副本可另開 candidate branch/version；撤回前版相對優勢比較需求；AMBP v0.5.0/r7 由 Owner 預授權為主用可施工基線，R2-P0..R2-P7 runtime 已實作並本地測試（不等於 host attestation 或正式資格）。
 
 ## 3. 設計原意
 
@@ -43,7 +43,7 @@
 
 ## 5. 現行成果與成功條件
 
-1. AMBP v0.5.0/r6：20 turns／47 REQ／50 DAG／76 AC；四 PACK、OpenSpec、acceptance、CR-019／020、Owner v05／v06 一致。
+1. AMBP v0.5.0/r7：20 turns／47 REQ／50 DAG／76 AC；四 PACK、OpenSpec、acceptance、CR-019／020、Owner v05／v06 一致。
 2. `REQ-AES-026..036` 全部自足內嵌；vNext 契約、狀態權威、命令介面、enforcement matrix、R2-P0..R2-P7 實作、R2-P7-PG／P8 PLANNED、Open Owner Decisions、DoR 防降級皆在 AMBP。
 3. 版本／profile／lock／bundle 一致；PA-ASES Blueprint Compiler 成功；舊 v0.4 regression 全綠；新文件契約測試 DOC_CONTRACT_TESTED；R2-P0..R2-P7 runtime AC 本地 PASS_TESTED（TEST_ENV_ONLY）；AC-57..58 保持 PLANNED。
 4. 完整本地證據、fresh review 0 P0/P1、secret scan 0、manifest、push readback、clean clone 同 digest。
@@ -53,7 +53,7 @@
 - 不新增第四 plugin/runtime/scheduler/daemon/第二 canonical writer／第二可編輯 Goal/Plan。
 - 不修改原始 `PA-ASES_Workspace`/`CKRS_Workspace`/`source`；不改 plugin identity/tag/ZIP/license、不公開散布副本。
 - 不改 PA-ASES 291/226 分母、expected、Oracle、trust-root、PRODUCT_HOLD/J5。
-- 不把規範存在或本地 TEST_ENV_ONLY 當正式完成；不宣正式 release、host authenticity 或無限制 native E2E；R2-P7-PG／R2-P8 仍 PLANNED。
+- 不把規範存在或本地 TEST_ENV_ONLY 當正式完成；不宣正式 release、host authenticity 或無限制 native E2E；R2-P7-PG 已 released；R2-P8 AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED（runtime PLANNED）。
 - 不恢復已撤回的比較需求／claim；不捏造 telemetry、raw、測試或簽章。
 - 所有 promotion、hook、P8、真實 E2E 任務與預算等 Open Owner Decisions 保持 OPEN。
 
@@ -64,7 +64,7 @@
 - 不得把 thin 降成只做文件／validator，或新增第四 plugin/runtime/scheduler/writer。
 - 不得用 fixture/caller JSON 證宿主無 Native Plan，或把 portable/caller self-report 當 strict PASS。
 - 不得把 AMBP 主用、bundle/manifest hash、CKRS structural binding 或 `HOST_RAW_VERIFIED_LOCAL` 寫成 host authenticity/qualification/release。
-- 不得在無 code、test node、raw 與正確 evidence class 下把任何 runtime AC 標 DONE/PASS_TESTED；AC-48..56 僅本地 TEST_ENV_ONLY PASS_TESTED，AC-57..58 與 P7-PG／P8 仍 PLANNED。
+- 不得在無 code、test node、raw 與正確 evidence class 下把任何 runtime AC 標 DONE/PASS_TESTED；AC-48..56 僅本地 TEST_ENV_ONLY PASS_TESTED，AC-57..58 與 P7-PG released／P8 AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED（runtime PLANNED）。
 - 不得把 planned CLI 寫成目前可用；不得把唯一規範只放外部報告。
 - 不得恢復退役 claim key、已撤回的相對優勢比較需求，或改寫 v0.4 歷史 evidence。
 

@@ -1,12 +1,12 @@
 # AES Capability Specification — `build-aes`（v0.5.0 / AMBP 2026.12.21-r7）
 
-本規格為 AES v0.5.0／AMBP `2026.12.21-r7` 的規範性契約。`MUST`／`SHALL` 為必要條件；缺證據、tamper、skip 或未量測值不得視為 PASS。**狀態分離：**AMBP 文件治理基線為 `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`；runtime 為 `V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED`，R2-P0..R2-P7 已實作並本地測試（TEST_ENV_ONLY），R2-P7-PG 與 R2-P8 仍 `PLANNED`，不得寫成 host attestation 或正式 qualification。驗收狀態紀律：文件契約可為 `DOC_CONTRACT_TESTED`，未實作 runtime AC（AC-57..58）為 `PLANNED`，只有真實 executable test／raw／evidence class 才可 `PASS_TESTED`。Owner 已撤回前版相對優勢比較需求與原意；CEE 固定描述性 `DESCRIPTIVE_ONLY`。CKRS v0.5.0 為唯一基線；PA-ASES PRODUCT_HOLD／J5 pending、licenses PENDING、formal release NOT_AUTHORIZED、`host_authenticity_verified=false`、`TEST_ENV_ONLY` 不變。
+本規格為 AES v0.5.0／AMBP `2026.12.21-r7` 的規範性契約。`MUST`／`SHALL` 為必要條件；缺證據、tamper、skip 或未量測值不得視為 PASS。**狀態分離：**AMBP 文件治理基線為 `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`；runtime 為 `V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED`，R2-P0..R2-P7 已實作並本地測試（TEST_ENV_ONLY），R2-P7-PG 與 R2-P8 為 `AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED`（runtime 仍 PLANNED），不得寫成 host attestation 或正式 qualification。驗收狀態紀律：文件契約可為 `DOC_CONTRACT_TESTED`，未實作 runtime AC（AC-57..58）為 `PLANNED`，只有真實 executable test／raw／evidence class 才可 `PASS_TESTED`。Owner 已撤回前版相對優勢比較需求與原意；CEE 固定描述性 `DESCRIPTIVE_ONLY`。CKRS v0.5.0 為唯一基線；PA-ASES PRODUCT_HOLD／J5 pending、licenses PENDING、formal release NOT_AUTHORIZED、`host_authenticity_verified=false`、`TEST_ENV_ONLY` 不變。
 
 ## ADDED Requirements
 
 ### Requirement: REQ-AES-001 — Profile、主權邊界與 plugins
 
-AES SHALL 以 3 個既有 plugin（blueprint-compiler 0.3.4、fde-stack 0.1.0、CKRS 0.5.0）、單一 `aes-joint` profile family 與 `python -m aes` CLI 組成；MUST NOT 新增第四 plugin、runtime、scheduler 或第二 canonical writer。`VERSION` MUST 為 `0.5.0`，`AMBP_REVISION` MUST 為 `2026.12.21-r7`；Main MUST 為唯一 merge/canonical writer；CKRS runtime 不依賴 PA-ASES。v0.5 目標是 thin execution control plane，不是 passive validator；其新增契約／adapter／gate 已於 v0.5.0/r6 實作並本地測試（TEST_ENV_ONLY；見 REQ-AES-026..036）。
+AES SHALL 以 3 個既有 plugin（blueprint-compiler 0.3.4、fde-stack 0.1.0、CKRS 0.5.0）、單一 `aes-joint` profile family 與 `python -m aes` CLI 組成；MUST NOT 新增第四 plugin、runtime、scheduler 或第二 canonical writer。`VERSION` MUST 為 `0.5.0`，`AMBP_REVISION` MUST 為 `2026.12.21-r7`；Main MUST 為唯一 merge/canonical writer；CKRS runtime 不依賴 PA-ASES。v0.5 目標是 thin execution control plane，不是 passive validator；其新增契約／adapter／gate 已於 v0.5.0/r7 實作並本地測試（TEST_ENV_ONLY；見 REQ-AES-026..036）。
 
 #### Scenario: 版本與 profile 可讀回
 - **WHEN** 執行 `aes version`、`aes profile show` 或 `doctor`
@@ -182,7 +182,7 @@ M2–M4 `--ckrs-full` MUST 有 v0.5 binding，缺 `CKRS_BINDING_REQUIRED`；M1 M
 
 ### Requirement: REQ-AES-023 — AMBP r5 與 bounded LOOP
 
-AMBP sources r6 MUST 經 PA-ASES Blueprint Compiler 編成四 PACK、dag、discovery、bundle 並驗證、更新 lock digest；工程 LOOP ≤5、product L3 ≤3，分層；R2-P0..R2-P7 已實作並本地測試；R2-P7-PG 與 R2-P8 仍 PLANNED。
+AMBP sources r7 MUST 經 PA-ASES Blueprint Compiler 編成四 PACK、dag、discovery、bundle 並驗證、更新 lock digest；工程 LOOP ≤5、product L3 ≤3，分層；R2-P0..R2-P7 已實作並本地測試；R2-P7-PG 已 released；R2-P8 為 AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED（runtime 仍 PLANNED）。
 
 #### Scenario: AMBP r5 與 LOOP 記錄
 - **WHEN** bundle-info／verify 與 LOOP log 檢查
@@ -202,11 +202,11 @@ Owner 2026-12-20 撤回前版相對優勢比較需求與原意；現行 AMBP、p
 
 ## v0.5.0 / R2 construction-ready amendments（REQ-AES-026..036）
 
-下列需求為 **normative SHALL；REQ-AES-026..034 已於 v0.5.0/r6 實作並本地測試（TEST_ENV_ONLY），REQ-AES-035（P7-PG）與 REQ-AES-036（P8）仍 `PLANNED`／另案**；它們內嵌 r2 的完整施工契約，不以外部報告作唯一規範。舊需求與新需求衝突時，以最新 Owner 指令、REQ-AES-026..036 的增補為準；舊行為保留作 legacy regression。
+下列需求為 **normative SHALL；REQ-AES-026..034 已於 v0.5.0/r6 實作並本地測試（TEST_ENV_ONLY）；REQ-AES-035（P7-PG）已 released；REQ-AES-036（P8）為 AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED（runtime PLANNED）**；它們內嵌 r2 的完整施工契約，不以外部報告作唯一規範。舊需求與新需求衝突時，以最新 Owner 指令、REQ-AES-026..036 的增補為準；舊行為保留作 legacy regression。
 
 ### Requirement: REQ-AES-026 — R2-P0 治理、基線、副本與狀態分離
 
-AMBP v0.5.0/r6 MUST 標為 `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`，runtime MUST 為 `V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED`（TEST_ENV_ONLY）；R2-P0..R2-P7 MUST 已實作並本地測試，R2-P7-PG 與 R2-P8 MUST 保持 PLANNED，未實作項目 MUST NOT 標 DONE／PASS_TESTED。原始 `PA-ASES_Workspace`／`CKRS_Workspace`／`source` MUST 唯讀；`AES-PA-ASES`／`AES-CKRS` 為可升級副本，但只能另開 candidate branch/version，baseline commit/tree/tag／SHA inventory MUST 不移動，plugin identity/tag/ZIP/license MUST 不改、不公開散布。CR-AES-019／CR-AES-020、Owner v05／v06 授權、current docs／errata、baseline tests MUST 一致；Open Owner Decisions MUST 保持 OPEN。MUST NOT 新增第四 plugin/runtime/scheduler/常駐 daemon/第二 canonical writer；CEE 固定 `DESCRIPTIVE_ONLY`，退役比較 claim MUST NOT 恢復；所有 receipt MUST 為 `TEST_ENV_ONLY`、`host_authenticity_verified=false`。
+AMBP v0.5.0/r7 MUST 標為 `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`，runtime MUST 為 `V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED`（TEST_ENV_ONLY）；R2-P0..R2-P7 MUST 已實作並本地測試，R2-P7-PG 與 R2-P8 MUST 保持 PLANNED，未實作項目 MUST NOT 標 DONE／PASS_TESTED。原始 `PA-ASES_Workspace`／`CKRS_Workspace`／`source` MUST 唯讀；`AES-PA-ASES`／`AES-CKRS` 為可升級副本，但只能另開 candidate branch/version，baseline commit/tree/tag／SHA inventory MUST 不移動，plugin identity/tag/ZIP/license MUST 不改、不公開散布。CR-AES-019／CR-AES-020、Owner v05／v06 授權、current docs／errata、baseline tests MUST 一致；Open Owner Decisions MUST 保持 OPEN。MUST NOT 新增第四 plugin/runtime/scheduler/常駐 daemon/第二 canonical writer；CEE 固定 `DESCRIPTIVE_ONLY`，退役比較 claim MUST NOT 恢復；所有 receipt MUST 為 `TEST_ENV_ONLY`、`host_authenticity_verified=false`。
 
 #### Scenario: 治理主用不等於 runtime 完成
 - **WHEN** 讀回 version、lock、AMBP docs 與 bundle
@@ -218,11 +218,11 @@ AES MUST 定義 GoalBinding、TaskSpec、PlanRevision、NativeBindingReceipt、A
 
 #### Scenario: vNext 契約與 migration fail-closed
 - **WHEN** R2-P1 實作後載入 vNext schema、SQLite migration 與負 fixtures
-- **THEN** 舊表可讀、legacy 測試不倒退；所有缺件/篡改/重放拒絕；本 AMBP 已於 v0.5.0/r6 實作並本地測試（TEST_ENV_ONLY）
+- **THEN** 舊表可讀、legacy 測試不倒退；所有缺件/篡改/重放拒絕；本 AMBP 已於 v0.5.0/r7 實作並本地測試（TEST_ENV_ONLY）
 
 ### Requirement: REQ-AES-028 — R2-P2 Native Goal/Plan adapter 與 NativeBindingReceipt
 
-Native Plan MUST 指 Codex 原生 Goal/Plan/Plan mode 能力，不是 AES ExecPlan JSON，也不由單一 `update_plan` token／fixture 判定。AES MUST 以 `host_adapter.py` pin 並解析真實 source_interface、host version、raw_source_ref、source_digest、observed_at、freshness、goal/plan refs；只有位於 pinned `AES_HOST_RAW_ROOT` 下且經實際 raw artifact/parser 驗證才可 `HOST_RAW_VERIFIED_LOCAL`（仍 `TEST_ENV_ONLY`、`host_authenticity_verified=false`）；caller 自填同形 JSON 只可 `COOPERATIVE_OBSERVATION`，MUST NOT 進 strict E2E。無可讀介面 MUST 才 `NATIVE_BINDING_UNAVAILABLE`／`BLOCKED_HOST_CAPABILITY` 並允許 portable fallback `LIMITED`。固定 fixture `plan_available=false` MUST NOT 推論宿主無 Native Plan；無真 raw receipt MUST NOT 宣 native_plan_e2e PASS。命令 `aes plan import-native/revise/activate/supersede`、orchestrate 系列 MUST 由 v0.5.0/r6 的 `IMPLEMENTED_LOCAL_TESTED` 路徑提供（TEST_ENV_ONLY）；不得宣稱 host attestation。
+Native Plan MUST 指 Codex 原生 Goal/Plan/Plan mode 能力，不是 AES ExecPlan JSON，也不由單一 `update_plan` token／fixture 判定。AES MUST 以 `host_adapter.py` pin 並解析真實 source_interface、host version、raw_source_ref、source_digest、observed_at、freshness、goal/plan refs；只有位於 pinned `AES_HOST_RAW_ROOT` 下且經實際 raw artifact/parser 驗證才可 `HOST_RAW_VERIFIED_LOCAL`（仍 `TEST_ENV_ONLY`、`host_authenticity_verified=false`）；caller 自填同形 JSON 只可 `COOPERATIVE_OBSERVATION`，MUST NOT 進 strict E2E。無可讀介面 MUST 才 `NATIVE_BINDING_UNAVAILABLE`／`BLOCKED_HOST_CAPABILITY` 並允許 portable fallback `LIMITED`。固定 fixture `plan_available=false` MUST NOT 推論宿主無 Native Plan；無真 raw receipt MUST NOT 宣 native_plan_e2e PASS。命令 `aes plan import-native/revise/activate/supersede`、orchestrate 系列 MUST 由 v0.5.0/r7 的 `IMPLEMENTED_LOCAL_TESTED` 路徑提供（TEST_ENV_ONLY）；不得宣稱 host attestation。
 
 #### Scenario: 真 raw 才可 strict
 - **WHEN** 對 fixture/caller JSON 與真 raw host readback 做 gate 判定
@@ -238,7 +238,7 @@ Native Plan MUST 指 Codex 原生 Goal/Plan/Plan mode 能力，不是 AES ExecPl
 
 ### Requirement: REQ-AES-030 — R2-P3 execution gate、ExecutionGrant/LaneLease 與 PA-ASES 接線
 
-AES MUST 是 activation/grant/lease/effect/acceptance 唯一決策權威；PA-ASES MUST 只存從屬 checkpoint/raw receipts，不得自發 lease/retry/reconcile/terminal。ExecutionGrant MUST 含 grant_id、activation_id+digest、mission_id、goal_digest、plan_id/revision/digest、task_id、lane_id、role、write_scope、profile/mode、ticket_id、issuer、lease_id、fencing_token、issued_at/expires_at、digest、state。GrantVerificationReceipt MUST 每次由 AES CLI 新鮮產生 decision `ALLOW|DENY`。PA strict `execute --aes-root --grant` MUST 在啟動、每 task、每 effect 前呼叫 `aes orchestrate verify-grant`；DENY、AES 不可讀、timeout、過期、撤銷、錯 mission/task/lane/scope、tamper MUST exit 2、零 checkpoint、零 effect。AES MUST 先持久化 grant/lease fence/AUTHORIZED intent 再發 grant；PA checkpoint key MUST 含 grant_id/lease_id/attempt_id；effect 後 AES commit 前崩潰 MUST 轉 `UNKNOWN` 並封鎖／readback reconcile；只有明確 NOT_APPLIED 才可在同一 effect_id 新 attempt 一次；兩 store 不一致 MUST HOLD。strict profile 每任務 MUST 有 GoalCard＋PlanRevision＋Activation；可分離 lane ≥2 MUST 真並行，單 slice MUST `SINGLE_LANE_JUSTIFIED`。所有新命令與 PA 接線 MUST 由 v0.5.0/r6 的 IMPLEMENTED_LOCAL_TESTED 路徑提供（TEST_ENV_ONLY）。
+AES MUST 是 activation/grant/lease/effect/acceptance 唯一決策權威；PA-ASES MUST 只存從屬 checkpoint/raw receipts，不得自發 lease/retry/reconcile/terminal。ExecutionGrant MUST 含 grant_id、activation_id+digest、mission_id、goal_digest、plan_id/revision/digest、task_id、lane_id、role、write_scope、profile/mode、ticket_id、issuer、lease_id、fencing_token、issued_at/expires_at、digest、state。GrantVerificationReceipt MUST 每次由 AES CLI 新鮮產生 decision `ALLOW|DENY`。PA strict `execute --aes-root --grant` MUST 在啟動、每 task、每 effect 前呼叫 `aes orchestrate verify-grant`；DENY、AES 不可讀、timeout、過期、撤銷、錯 mission/task/lane/scope、tamper MUST exit 2、零 checkpoint、零 effect。AES MUST 先持久化 grant/lease fence/AUTHORIZED intent 再發 grant；PA checkpoint key MUST 含 grant_id/lease_id/attempt_id；effect 後 AES commit 前崩潰 MUST 轉 `UNKNOWN` 並封鎖／readback reconcile；只有明確 NOT_APPLIED 才可在同一 effect_id 新 attempt 一次；兩 store 不一致 MUST HOLD。strict profile 每任務 MUST 有 GoalCard＋PlanRevision＋Activation；可分離 lane ≥2 MUST 真並行，單 slice MUST `SINGLE_LANE_JUSTIFIED`。所有新命令與 PA 接線 MUST 由 v0.5.0/r7 的 IMPLEMENTED_LOCAL_TESTED 路徑提供（TEST_ENV_ONLY）。
 
 #### Scenario: DENY 與崩潰 fail-closed
 - **WHEN** 未 activation／缺過期撤銷 grant／錯 scope／AES state 不可讀，或 effect 後 commit 前崩潰
@@ -336,7 +336,7 @@ OIRP sibling skill、AIKD capability pack、SBB `fde-sbb`、RCA `fde-rca`、CEE 
 
 ### Requirement: REQ-AES-037 — AMBP r7 主用＋可執行施工定案
 
-AMBP r7 主用＋可執行施工定案：依三藍圖（AES_全域藍圖 r2、AES-CKRS_升級藍圖 r1、AES-PA-ASES_升級藍圖 r1）與本 SESSION 研究，將現版 AMBP 由 2026.12.21-r7 升級為 2026.12.21-r7；AMBP governance 為 AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION（主用＋可執行施工），既有 v0.5.0 package release／tag 不變；R2-P8 由 PLANNED 轉為 AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED，實際 P8 runtime 未實作前仍 PLANNED，不得以文件冒充實作或 PASS_TESTED。
+AMBP r7 主用＋可執行施工定案：依三藍圖（AES_全域藍圖 r2、AES-CKRS_升級藍圖 r1、AES-PA-ASES_升級藍圖 r1）與本 SESSION 研究，將現版 AMBP 由 2026.12.20-r6 升級為 2026.12.21-r7；AMBP governance 為 AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION（主用＋可執行施工），既有 v0.5.0 package release／tag 不變；R2-P8 由 PLANNED 轉為 AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED，實際 P8 runtime 未實作前仍 PLANNED，不得以文件冒充實作或 PASS_TESTED。
 
 #### Scenario: AMBP r7 主用＋可執行施工定案
 - **WHEN** 檢查 GOAL/MASTER/README/lock/profile/CR-AES-022/Owner authorization r7

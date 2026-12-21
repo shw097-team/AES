@@ -10,7 +10,7 @@
 ## Iteration 2 — 修補與回歸
 - 修補：更新 tests（r6→r7、20/47/50/76 計數、新 AC 59..76 狀態白名單）；新增 `tests/test_ambp_r7_upgrade.py`（identity/authorization、sources/acceptance、blueprint/toolchain coverage、anti-downgrade、bundle/lock/runtime sync、evidence artifacts）。
 - 同步：`plugin-dist/aes/runtime` 複製新 src/core/AMBP；重建 `DELIVERY-MANIFEST.json`；更新 `evidence/tests/pytest-v07.*`、`evidence/r7/*`。
-- 回歸：AES pytest 全套（含 r6 歷史測試與 r7 新測）151 passed, 1 skipped；doctor ok、bundle verify ok、e2e_demo 重生 r7 證據、manifest 293 files verified、secret scan 0 findings（見 `evidence/tests/pytest-v07.txt`、`evidence/r7/SELF-CHECK.json`）。
+- 回歸：AES pytest 全套（含 r6 歷史測試與 r7 新測）151 passed, 1 skipped in 27.92s`evidence/tests/pytest-v07.txt`、`evidence/r7/SELF-CHECK.json`）。
 
 ## Iteration 3 — 自檢與最終驗收（如需要）
 - 破壞性缺漏／來源反向／整合回歸／飄移／需求覆蓋／工具覆蓋／防降級／可行性／治理過重 全部自檢；剩餘 OPEN 項目均為 PLANNED runtime 候選（CR-U02/U04/U05/U06/U10/U11/U12），未偷渡 PASS。

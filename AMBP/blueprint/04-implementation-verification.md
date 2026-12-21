@@ -3,16 +3,16 @@
 ## 1. r5/r6 AMBP 與 runtime 已執行
 
 1. **Baseline/治理**：v0.4 可執行契約保留；AMBP r5/r6、Owner v05/v06、CR-019/020；原始上游與 P-1 baseline tags 不改。
-2. **需求內嵌**：sources r6 含 REQ-026..036、DAG T28..T38、AC-37..58；四 PACK、GOAL、Master Blueprint、OpenSpec、README/AGENTS/policies 同步。
-3. **代碼實作**：v0.5.0/r6 新增 vNext contracts/profile/migration、host_adapter、plan_registry、orchestrator、delegation、effects_v2、research_adapter、paases_evidence 與 VNext CLI；PA/CKRS candidate additive 接縫。
-4. **狀態**：profile `ambp_revision=2026.12.21-r7`、`claim_status.native_plan_e2e=LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION`；R2-P0..R2-P7 已實作並本地測試；R2-P7-PG／R2-P8 仍 PLANNED。
+2. **需求內嵌**：sources r7 含 REQ-026..036、DAG T28..T38、AC-37..58；四 PACK、GOAL、Master Blueprint、OpenSpec、README/AGENTS/policies 同步。
+3. **代碼實作**：v0.5.0/r7 新增 vNext contracts/profile/migration、host_adapter、plan_registry、orchestrator、delegation、effects_v2、research_adapter、paases_evidence 與 VNext CLI；PA/CKRS candidate additive 接縫。
+4. **狀態**：profile `ambp_revision=2026.12.21-r7`、`claim_status.native_plan_e2e=LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION`；R2-P0..R2-P7 已實作並本地測試；R2-P7-PG 已 released；R2-P8 AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED（runtime PLANNED）。
 5. **驗證/交付**：pytest、vNext E2E、doctor live、manifest、secret scan、fresh review、commit/push/readback/clean clone；r6 LOOP/evidence 與 workspace REPORT。
 
-## 2. R2 runtime 實作狀態與退出 Gate（v0.5.0/r6）
+## 2. R2 runtime 實作狀態與退出 Gate（v0.5.0/r7）
 
-R2-P0..R2-P7 已於 v0.5.0/r6 實作並本地測試（TEST_ENV_ONLY；`host_authenticity_verified=false`）；R2-P7-PG 與 R2-P8 仍 PLANNED。以下列實作落點與本地退出 Gate；所有結果不得冒充正式 qualification 或 host attestation。
+R2-P0..R2-P7 已於 v0.5.0/r7 實作並本地測試（TEST_ENV_ONLY；`host_authenticity_verified=false`）；R2-P7-PG 已 released；R2-P8 為 AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED（runtime 仍 PLANNED）。以下列實作落點與本地退出 Gate；所有結果不得冒充正式 qualification 或 host attestation。
 
-| Phase / Task | 實作落點與檔案（v0.5.0/r6） | 退出 Gate（本地已跑；仍 TEST_ENV_ONLY） |
+| Phase / Task | 實作落點與檔案（v0.5.0/r7） | 退出 Gate（本地已跑；仍 TEST_ENV_ONLY） |
 |---|---|---|
 | R2-P0 / T28 | AMBP、core、docs、baseline inventory、candidate branches | tag/inventory 未動、上游 zero diff、文件 errata、舊測試不倒退 |
 | R2-P1 / T29 | `core/contracts/*vnext*`、profile、`round_guard.py` migration、tests | schema 負測 fail-closed、舊 SQLite migration 成功、legacy 全綠 |
@@ -96,7 +96,7 @@ python -B -m aes verify-manifest --manifest DELIVERY-MANIFEST.json --run-dir .
 
 Blueprint 重建：`PA_ASES_WORKTREE=<readonly PA-ASES src parent> scripts/build_ambp.sh`（先編到臨時目錄，驗證後替換，再更新 `core/AES.lock.json` digest；不要手改 bundle）。
 
-v0.5.0/r6 已實作（TEST_ENV_ONLY）：`aes host bind-native`、`aes plan bind-goal|import-native|revise|activate|supersede|list|current`、`aes orchestrate activate|next|record-event|grant|verify-grant|record-result|record-delegation|merge|verify-accept|stop`、`aes orchestrate effect-*`、`aes research request|collect`、`aes evidence-v2 verify-assure|verify-install|manifest-build|manifest-verify`；PA `execute --aes-root --grant`／CKRS `aes-handoff` 在 candidate branches 可測。
+v0.5.0/r7 已實作（TEST_ENV_ONLY）：`aes host bind-native`、`aes plan bind-goal|import-native|revise|activate|supersede|list|current`、`aes orchestrate activate|next|record-event|grant|verify-grant|record-result|record-delegation|merge|verify-accept|stop`、`aes orchestrate effect-*`、`aes research request|collect`、`aes evidence-v2 verify-assure|verify-install|manifest-build|manifest-verify`；PA `execute --aes-root --grant`／CKRS `aes-handoff` 在 candidate branches 可測。
 
 ## 6. 測試要求
 

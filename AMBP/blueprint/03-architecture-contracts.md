@@ -9,7 +9,7 @@ Single Owner
        ▼
      AES thin execution control plane（唯一 mission/activation/grant/lease/effect/acceptance 決策權威）
        ├─ current v0.4 validators + SQLite RoundGuard（已可執行）
-       ├─ R2 vNext host_adapter / plan_registry / orchestrator / delegation / research_adapter / paases_evidence（IMPLEMENTED, v0.5.0/r6, TEST_ENV_ONLY）
+       ├─ R2 vNext host_adapter / plan_registry / orchestrator / delegation / research_adapter / paases_evidence（IMPLEMENTED, v0.5.0/r7, TEST_ENV_ONLY）
        ├─ PA-ASES Blueprint Compiler（唯讀 AMBP）
        ├─ AES-PA-ASES candidate runtime（strict execute/assure/deliver；IMPLEMENTED, candidate branch）
        └─ AES-CKRS candidate runtime（v0.5 + read-only handoff；IMPLEMENTED, candidate branch）
@@ -39,7 +39,7 @@ Single Owner
 - `claim_status` 只允許 `native_plan_e2e = LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION` 與 `formal_release = NOT_AUTHORIZED`；其他 key → `PROFILE_INVALID`。
 - 現行 SQLite：missions/rounds/strategies/effects/goal_bindings/activations；motor 3 輪、goal_key 反 alias、ACCEPTED 綁 digest/evidence、activation mission PK。
 
-## 4. vNext 契約（normative 定義；v0.5.0/r6 已實作並本地測試，TEST_ENV_ONLY）
+## 4. vNext 契約（normative 定義；v0.5.0/r7 已實作並本地測試，TEST_ENV_ONLY）
 
 ### 4.1 綁定／計畫
 
@@ -87,9 +87,9 @@ Single Owner
 4. effect 後、AES commit 前崩潰：AES 以 AUTHORIZED intent 轉 `UNKNOWN`，封鎖自動重送，要求 readback/receiver reconcile；只有明確 `NOT_APPLIED` 才可在同 effect_id 新 attempt 一次。
 5. 舊 lease 過期後甦醒、第二 process claim、PA stale checkpoint 一律 verify-grant DENY；兩 store 不一致 fail-closed HOLD。
 
-## 7. 命令介面（v0.5.0/r6）
+## 7. 命令介面（v0.5.0/r7）
 
-v0.5.0/r6 可用：`version`、`doctor`、`profile show`、`host-probe`、`plan validate`、`plan bind-goal|import-native|revise|activate|supersede|list|current`、`host bind-native`、`lanes validate`、`activation validate`、`orchestrate activate|next|record-event|grant|verify-grant|record-result|record-delegation|merge|verify-accept|stop`、`orchestrate effect-begin|effect-complete|effect-unknown|effect-reconcile|effect-status`、`round`、`strategy`、`effect`、`research request|collect`、`evidence-v2 verify-assure|verify-install|manifest-build|manifest-verify`、`bind-ckrs-v050`、`cee`、`manifest-build`、`verify-manifest`（全部 TEST_ENV_ONLY）。
+v0.5.0/r7 可用：`version`、`doctor`、`profile show`、`host-probe`、`plan validate`、`plan bind-goal|import-native|revise|activate|supersede|list|current`、`host bind-native`、`lanes validate`、`activation validate`、`orchestrate activate|next|record-event|grant|verify-grant|record-result|record-delegation|merge|verify-accept|stop`、`orchestrate effect-begin|effect-complete|effect-unknown|effect-reconcile|effect-status`、`round`、`strategy`、`effect`、`research request|collect`、`evidence-v2 verify-assure|verify-install|manifest-build|manifest-verify`、`bind-ckrs-v050`、`cee`、`manifest-build`、`verify-manifest`（全部 TEST_ENV_ONLY）。
 
 候選接縫（candidate branch；baseline tag 不動）：
 
@@ -106,7 +106,7 @@ v0.5.0/r6 可用：`version`、`doctor`、`profile show`、`host-probe`、`plan 
 | Main 自願的 native 工具呼叫 | `cooperative` | 以 raw/refs 記錄，另加審查；不能冒充 machine |
 | native direct／shell 繞過 CLI | `UNENFORCED_NATIVE_DIRECT`／`OUT_OF_STRICT_SCOPE` | 本機程式不可阻止；不計 strict pass；要不可繞過須 Owner CR 的 host/plugin hook/sandbox，非第四 runtime |
 
-## 9. 施工階段（R2-P0..R2-P7 已實作並本地測試；P7-PG／P8 仍 PLANNED）
+## 9. 施工階段（R2-P0..R2-P7 已實作並本地測試；P7-PG released／P8 AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED（runtime PLANNED））
 
 | Phase | 工作與 exit gate | 狀態 |
 |---|---|---|

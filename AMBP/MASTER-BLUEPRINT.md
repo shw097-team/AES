@@ -1,6 +1,6 @@
 # AES Master Blueprint（v0.5.0／AMBP 2026.12.21-r7）
 
-**狀態：** Owner 2026-12-20 核准：`AMBP_MAIN_PRIMARY_RELEASED`（原 `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`）；`MAIN_PRIMARY_RELEASED_V0_5_0`、release tag `v0.5.0`；runtime `V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED`；R2-P0..R2-P7 已實作並本地測試（TEST_ENV_ONLY）；R2-P7-PG 已核准 promotion；R2-P8 仍 `PLANNED`。CKRS `v0.5.0` 唯一基線；`v0.6.1`／`v0.6.2` 失敗反例；CEE 固定 `DESCRIPTIVE_ONLY`。`TEST_ENV_ONLY`、`host_authenticity_verified=false`；PA/CKRS J5／license 邊界不變。
+**狀態：** Owner 2026-12-20 核准：`AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`（r7 主用＋可執行施工；v0.5.0 package 仍 `MAIN_PRIMARY_RELEASED_V0_5_0`）；`MAIN_PRIMARY_RELEASED_V0_5_0`、release tag `v0.5.0`；runtime `V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED`；R2-P0..R2-P7 已實作並本地測試（TEST_ENV_ONLY）；R2-P7-PG 已核准 promotion；R2-P8 為 `AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED`（runtime 仍 PLANNED）。CKRS `v0.5.0` 唯一基線；`v0.6.1`／`v0.6.2` 失敗反例；CEE 固定 `DESCRIPTIVE_ONLY`。`TEST_ENV_ONLY`、`host_authenticity_verified=false`；PA/CKRS J5／license 邊界不變。
 
 ## 1. 身分與憲法
 
@@ -16,7 +16,7 @@
 | 項目 | 現行值 |
 |---|---|
 | AES | `0.5.0`；AMBP `2026.12.21-r7`；v0.4 baseline 回歸＋R2-P0..R2-P7 runtime 已實作並本地測試 |
-| AMBP | 17 turns／36 REQ（001..036）／38 DAG（T01..T38）／58 AC（36 歷史＋11 DOC＋9 runtime PASS_TESTED＋2 PLANNED） |
+| AMBP | 20 turns／47 REQ（001..047）／50 DAG（T01..T50）／76 AC（36 歷史＋11 DOC＋9 runtime PASS_TESTED＋2 PLANNED＋r7：6 DOC＋12 PLANNED） |
 | Plugins | blueprint-compiler `0.3.4`、fde-stack `0.1.0`、CKRS `0.5.0` |
 | CKRS plugin tree | `6fbabda2abf9252a32d7660966f5b33d1d688dfbab92f238068c3cab8e7ce82f` |
 | AES-PA-ASES | PA main `8a9493e`；tree `54b886d…`；PRODUCT_HOLD／J5 pending；baseline tag 不動 |
@@ -25,7 +25,7 @@
 
 ## 3. 核心模組
 
-### 現行可執行（v0.4 baseline 回歸＋v0.5.0/r6 R2 runtime；TEST_ENV_ONLY）
+### 現行可執行（v0.4 baseline 回歸＋v0.5.0/r7 R2 runtime；TEST_ENV_ONLY）
 
 | 模組 | 責任 |
 |---|---|
@@ -38,18 +38,18 @@
 | `src/aes/evidence.py` | 相對路徑 SHA-256/bytes manifest build/verify |
 | `src/aes/cli.py` | `python -m aes` JSON CLI |
 
-### R2 runtime 模組（v0.5.0/r6 已實作並本地測試；TEST_ENV_ONLY）
+### R2 runtime 模組（v0.5.0/r7 已實作並本地測試；TEST_ENV_ONLY）
 
-`control_ledger.py`、`host_adapter.py`、`plan_registry.py`、`orchestrator.py`、`delegation.py`、`effects_v2.py`、`research_adapter.py`、`paases_evidence.py`；PA-ASES candidate strict execute gate；CKRS candidate read-only `aes-handoff`；RoundGuard vNext tables（共用既有 SQLite，legacy route 保留）。R2-P7-PG 與 R2-P8 仍 PLANNED。
+`control_ledger.py`、`host_adapter.py`、`plan_registry.py`、`orchestrator.py`、`delegation.py`、`effects_v2.py`、`research_adapter.py`、`paases_evidence.py`；PA-ASES candidate strict execute gate；CKRS candidate read-only `aes-handoff`；RoundGuard vNext tables（共用既有 SQLite，legacy route 保留）。R2-P7-PG 已 released；R2-P8 為 AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED（runtime 仍 PLANNED）。
 
 ## 4. v0.5.0 變更（CR-AES-019／CR-AES-020）
 
-1. AMBP 主用可施工授權與 runtime 狀態分離（r6：R2-P0..R2-P7 本地實作測試；P7-PG/P8 仍 PLANNED）。
+1. AMBP 主用可施工授權與 runtime 狀態分離（r6：R2-P0..R2-P7 本地實作測試；P7-PG released／P8 AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED（runtime PLANNED））。
 2. 自足內嵌 r2 R1–R14：vNext 契約、狀態權威、命令介面、enforcement matrix、R2-P0..P8／P7-PG、T-C0..C11、DoR、Open Owner Decisions、防降級清單。
 3. 修正舊誤讀：fixture ≠ 宿主永久無 Native Plan；副本可 candidate branch/version 升級；thin 是 control plane；PA strict execute 要 verify-grant；Plan 要 append-only CAS；CKRS 要 handoff；lanes 要 true worktree。
-4. 36 REQ／38 DAG／58 AC；OpenSpec 36 requirements；AMBP 重建 bundle、lock digest。
+4. 47 REQ／50 DAG／76 AC；OpenSpec 47 requirements；AMBP 重建 bundle、lock digest。
 5. 保留 v0.4 需求撤回、CEE 描述性、CKRS v0.5 baseline、P-1 freeze、三輪/effect、單一 Owner/Main、HOLD/license/release 邊界。
-6. r6／CR-AES-020：完成 R2-P0..R2-P7 runtime 實作並本地測試；AES-PA-ASES/AES-CKRS 僅 candidate branch additive 接縫，baseline tag 與原始上游不動；R2-P7-PG／R2-P8 仍 PLANNED。
+6. r6／CR-AES-020：完成 R2-P0..R2-P7 runtime 實作並本地測試；AES-PA-ASES/AES-CKRS 僅 candidate branch additive 接縫，baseline tag 與原始上游不動；R2-P7-PG 已 released；R2-P8 AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED（runtime PLANNED）。
 
 ## 5. 責任與狀態權威
 
@@ -67,7 +67,7 @@
 
 契約（詳見 REQ-027..036）：`GoalBinding`、`TaskSpec`、`PlanRevision`、`NativeBindingReceipt`、`ActivationReceipt`、`DispatchTicket`、`HostEventEnvelope`、`HostEventVerificationReceipt`、`DelegationReceipt`、`ExecutionGrant`、`GrantVerificationReceipt`、`LaneLease`、`EffectAttempt`、`AcceptanceReceipt`、`ReviewerReceipt`、`CKRSResearchRequest/Handoff`、`AESIntegrationEvidenceManifest`。
 
-- v0.5.0/r6 可用 CLI：`version`、`doctor`、`profile show`、`host-probe`、`plan validate`、`plan bind-goal/import-native/revise/activate/supersede/list/current`、`host bind-native`、`lanes validate`、`activation validate`、`orchestrate activate|next|record-event|grant|verify-grant|record-result|record-delegation|merge|verify-accept|stop`、`orchestrate effect-begin/effect-complete/effect-unknown/effect-reconcile/effect-status`、`round`、`strategy`、`effect`、`research request/collect`、`evidence-v2 verify-assure/verify-install/manifest-build/manifest-verify`、`bind-ckrs-v050`、`cee`、`manifest-build`、`verify-manifest`（全部 TEST_ENV_ONLY）。
+- v0.5.0/r7 可用 CLI：`version`、`doctor`、`profile show`、`host-probe`、`plan validate`、`plan bind-goal/import-native/revise/activate/supersede/list/current`、`host bind-native`、`lanes validate`、`activation validate`、`orchestrate activate|next|record-event|grant|verify-grant|record-result|record-delegation|merge|verify-accept|stop`、`orchestrate effect-begin/effect-complete/effect-unknown/effect-reconcile/effect-status`、`round`、`strategy`、`effect`、`research request/collect`、`evidence-v2 verify-assure/verify-install/manifest-build/manifest-verify`、`bind-ckrs-v050`、`cee`、`manifest-build`、`verify-manifest`（全部 TEST_ENV_ONLY）。
 - 候選接縫（candidate branch；baseline tag 不動）：PA `execute --aes-root --grant` strict gate、CKRS read-only `aes-handoff`。
 - AES 是 grant/lease/effect/acceptance 唯一決策權威；PA strict execute 在啟動、每 task、每 effect 前取得新鮮 `GrantVerificationReceipt=ALLOW`；DENY/過期/撤銷/不可讀/錯 scope → exit 2、零 checkpoint/effect。
 - 跨 store 崩潰：先持久化 AUTHORIZED intent；effect 後 commit 前崩潰 → `UNKNOWN` 封鎖，readback reconcile；只明確 `NOT_APPLIED` 才一次新 attempt。
@@ -84,7 +84,7 @@
 - `R2-P7`：PA assure/deliver、fresh review、統一 manifest、完整 E2E。
 - `R2-P7-PG`：Owner 明示 Promotion Gate；P7 不自動 promote。
 - `R2-P8`：OIRP/AIKD/SBB/RCA/CEE/CI 各自 CR、可選、不阻塞核心。
-- 實作狀態：R2-P0..R2-P7 已於 v0.5.0/r6 實作並本地測試（TEST_ENV_ONLY）；R2-P7-PG 仍 OPEN_OWNER_DECISION／PLANNED；R2-P8 仍 PLANNED。
+- 實作狀態：R2-P0..R2-P7 已於 v0.5.0/r7 實作並本地測試（TEST_ENV_ONLY）；R2-P7-PG 已 released；R2-P8 為 AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED（runtime 仍 PLANNED）。
 
 ## 8. 有界狀態與 CEE
 

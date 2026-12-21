@@ -52,7 +52,7 @@
 - [x] T36 / R2-P7：`paases_evidence.py` assure/deliver/install/rollback receipts、統一 manifest、fresh review。
 - [ ] T37 / R2-P7-PG：Owner 明示 Promotion Gate 前不得改 main pin/lock/tag/identity；仍 OPEN_OWNER_DECISION／PLANNED。
 - [ ] T38 / R2-P8：OIRP/AIKD/SBB/RCA/CEE/CI 各自 CR，可選且不阻塞核心；仍 PLANNED。
-- [x] sources r6：20 turns／47 REQ／50 DAG／76 AC；AC-48..56 本地 PASS_TESTED（TEST_ENV_ONLY）、AC-57..58 PLANNED。
+- [x] sources r7：20 turns／47 REQ／50 DAG／76 AC；AC-48..56 本地 PASS_TESTED（TEST_ENV_ONLY）、AC-57..58 PLANNED。
 - [x] profile／lock／bundle／docs 同步；pytest、vNext E2E、doctor、manifest、secret scan、fresh review、push readback／clean clone。
 
 ## Verification（r6）

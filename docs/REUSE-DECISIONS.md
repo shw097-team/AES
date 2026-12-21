@@ -2,7 +2,7 @@
 
 > 原則：最大化重用既有工具鏈、原生宿主能力、研究、證據與 runtime；只做必要的最小貼合式自建。任何新自建須先證明既有工具無法滿足且不能由薄 adapter／CLI 解決。
 >
-> **狀態邊界：** AMBP v0.5.0/r6 是主用可施工規範；v0.4 baseline 回歸保留，R2-P0..R2-P7 已於 v0.5.0/r6 實作並本地測試（TEST_ENV_ONLY），R2-P7-PG／R2-P8 仍 PLANNED。CKRS `v0.5.0` 是唯一基線，`v0.6.1`／`v0.6.2` 只作失敗反例。
+> **狀態邊界：** AMBP v0.5.0/r7 是主用可施工規範；v0.4 baseline 回歸保留，R2-P0..R2-P7 已於 v0.5.0/r7 實作並本地測試（TEST_ENV_ONLY），R2-P7-PG 已 released；R2-P8 AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED（runtime PLANNED）。CKRS `v0.5.0` 是唯一基線，`v0.6.1`／`v0.6.2` 只作失敗反例。
 
 | 需求 | 重用的既有資產（不重作） | 最小自建（只做貼合 glue） | 不採用（避免第二權威／自造輪子） |
 |---|---|---|---|
@@ -17,7 +17,7 @@
 | CLI／JSON／測試 | 標準庫 argparse/sqlite3/hashlib/json/subprocess；pytest | `cli.py` JSON CLI；版本化測試與 evidence | 不引入第三方 runtime 依賴；runtime 0 第三方 |
 | CI／repo／憑證 | GitHub `shw097-team/AES`；既有 workflow 經驗；本機憑證 helper | `.github/workflows/validate.yml` 僅 candidate、不設 required check；`scripts/secret_scan.py --out ...` | 不自建 runner/secret manager；token 不入 repo/argv/log；不宣 trust-root/J5 |
 
-## 最小自建邊界（v0.4 baseline＋v0.5.0/r6 R2 runtime）
+## 最小自建邊界（v0.4 baseline＋v0.5.0/r7 R2 runtime）
 
 1. `src/aes/round_guard.py` — 單一 SQLite round/strategy/effect/goal_key/activation 狀態機。
 2. `src/aes/orchestration.py` — profile、GoalCard、ExecPlan、LaneMatrix、scope、host probe、activation 薄 validator。
@@ -25,11 +25,11 @@
 4. `src/aes/cee.py` — 描述性 CEE harness。
 5. `src/aes/evidence.py`、`cli.py` — manifest 與 JSON CLI。
 6. `core/` profile/schema/policies、`AMBP/` 文件、`tests/`、`scripts/`。
-7. `src/aes/control_ledger.py`、`host_adapter.py`、`plan_registry.py`、`orchestrator.py`、`delegation.py`、`effects_v2.py`、`research_adapter.py`、`paases_evidence.py` — v0.5.0/r6 R2 thin runtime（TEST_ENV_ONLY）。
+7. `src/aes/control_ledger.py`、`host_adapter.py`、`plan_registry.py`、`orchestrator.py`、`delegation.py`、`effects_v2.py`、`research_adapter.py`、`paases_evidence.py` — v0.5.0/r7 R2 thin runtime（TEST_ENV_ONLY）。
 
 其餘（研究 gate、藍圖編譯、原生 Goal/Plan/subagent、GitHub、pytest、SQLite/JSON/argparse、前版研究證據）重用既有資產或標準庫。
 
-## R2 vNext 實作與重用邊界（v0.5.0/r6；TEST_ENV_ONLY）
+## R2 vNext 實作與重用邊界（v0.5.0/r7；TEST_ENV_ONLY）
 
 - **R2-P2 Native adapter**：重用 Codex 原生 Goal/Plan/Plan mode；AES 只新增 raw source adapter、`NativeBindingReceipt`／plan registry CAS。固定 fixture 的 `plan_available=false` 只描述該 fixture，**不得推論宿主永久無 Native Plan**。
 - **R2-P3 execution gate**：重用 PA-ASES execute；AES 只做唯一 grant/lease/verify-grant 決策權威。PA strict execute 每次 task/effect 前取新 ALLOW；否決／錯誤／不可讀 exit 2 零效果。

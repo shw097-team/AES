@@ -186,8 +186,17 @@ def consume(receipt_path: Path, *, expected_exact: list[str], expected_subject_d
     explicitly admits legacy evidence, and even then the verdict, failures,
     oracle and case bindings are enforced.
     """
-    receipt = read_json(Path(receipt_path))
     problems = []
+    try:
+        receipt = read_json(Path(receipt_path))
+    except Exception:  # noqa: BLE001
+        return {"ok": False, "verdict": "REJECTED",
+                "problems": ["RECEIPT_UNREADABLE"], "mode": "legacy",
+                "receipt_digest": None, "checked_at": now_iso()}
+    if not isinstance(receipt, dict):
+        return {"ok": False, "verdict": "REJECTED",
+                "problems": ["RECEIPT_INVALID"], "mode": "legacy",
+                "receipt_digest": None, "checked_at": now_iso()}
     generator = receipt.get("generator")
     strict = generator == "pa_ases.assure.run_exact_set"
     # The frozen legacy shape omits ``generator`` altogether.  A receipt that
@@ -197,6 +206,9 @@ def consume(receipt_path: Path, *, expected_exact: list[str], expected_subject_d
         problems.append("FOREIGN_GENERATOR")
     if not expected_exact:
         problems.append("EXPECTED_EXACT_EMPTY")
+    elif len(expected_exact) != len(set(expected_exact)):
+        problems.append("EXPECTED_EXACT_DUPLICATE")
+    oracle_dict = oracle if isinstance(oracle, dict) else {}
     genuine = receipt.get("kind") == "PAASES_ASSURANCE_RECORD"
     if not genuine:
         problems.append("FOREIGN_RECEIPT")
@@ -207,11 +219,15 @@ def consume(receipt_path: Path, *, expected_exact: list[str], expected_subject_d
         problems.append("SUMMARY_NOT_PASS")
     if receipt.get("problems"):
         problems.append("RUN_PROBLEMS")
+    if strict and receipt.get("subject_tree_checked") is not True:
+        problems.append("SUBJECT_TREE_UNVERIFIED")
     if expected_run_id is not None and str(receipt.get("run_id")) != str(expected_run_id):
         problems.append("RUN_MISMATCH")
     if expected_attempt is not None and str(receipt.get("run_attempt")) != str(expected_attempt):
         problems.append("ATTEMPT_MISMATCH")
-    if sorted(receipt.get("exact_set") or []) != sorted(expected_exact):
+    declared_exact = receipt.get("exact_set")
+    if (not isinstance(declared_exact, list)
+            or sorted(str(x) for x in declared_exact) != sorted(expected_exact)):
         problems.append("EXACT_SET_MISMATCH")
     if receipt.get("subject_tree_digest") != expected_subject_digest:
         problems.append("STALE_OR_FOREIGN_SUBJECT")
@@ -240,15 +256,25 @@ def consume(receipt_path: Path, *, expected_exact: list[str], expected_subject_d
                 problems.append("STALE_RECEIPT")
         except Exception:
             problems.append("FRESHNESS_UNKNOWN")
-    ids = [c.get("case_id") for c in receipt.get("cases", [])]
+    raw_cases = receipt.get("cases")
+    if not isinstance(raw_cases, list):
+        problems.append("CASES_INVALID")
+        raw_cases = []
+    cases = []
+    for raw_case in raw_cases:
+        if isinstance(raw_case, dict):
+            cases.append(raw_case)
+        else:
+            problems.append("CASE_INVALID")
+    ids = [c.get("case_id") for c in cases]
     if len(ids) != len(set(ids)):
         problems.append("DUPLICATE_CASE")
     if sorted(ids) != sorted(expected_exact):
         problems.append("MISSING_OR_EXTRA_CASE")
     if strict and [c for c in expected_exact
-                   if not isinstance(oracle, dict) or not str(oracle.get(c) or "").strip()]:
+                   if not str(oracle_dict.get(c) or "").strip()]:
         problems.append("ORACLE_INCOMPLETE")
-    for case in receipt.get("cases", []):
+    for case in cases:
         if case.get("exit") != 0:
             problems.append(f"RAW_FAIL:{case.get('case_id')}")
         if strict:
@@ -258,48 +284,68 @@ def consume(receipt_path: Path, *, expected_exact: list[str], expected_subject_d
                 problems.append(f"CASE_SCOPE_MISMATCH:{case.get('case_id')}")
             if case.get("subject") != receipt.get("subject"):
                 problems.append(f"CASE_SUBJECT_LABEL_MISMATCH:{case.get('case_id')}")
-    for case in receipt.get("cases", []):
-        obs = case.get("observed") or {}
+    for case in cases:
+        cid = case.get("case_id")
+        obs_raw = case.get("observed")
+        if not isinstance(obs_raw, dict):
+            problems.append(f"CASE_OBSERVED_INVALID:{cid}")
+            obs = {}
+        else:
+            obs = obs_raw
         if obs.get("skipped"):
-            problems.append(f"SKIP:{case.get('case_id')}")
+            problems.append(f"SKIP:{cid}")
         if obs.get("expected_echo_only"):
-            problems.append(f"SYNTHETIC_ECHO:{case.get('case_id')}")
-        if case.get("expected") != oracle.get(case.get("case_id")):
-            problems.append(f"EXPECTED_TAMPER:{case.get('case_id')}")
+            problems.append(f"SYNTHETIC_ECHO:{cid}")
+        if case.get("expected") != oracle_dict.get(cid):
+            problems.append(f"EXPECTED_TAMPER:{cid}")
         raw_ref = case.get("raw_ref")
         if not raw_ref:
-            problems.append(f"RAW_REF_MISSING:{case.get('case_id')}")
+            problems.append(f"RAW_REF_MISSING:{cid}")
         else:
             raw_base = (Path(raw_root) if raw_root is not None and str(raw_root).strip()
                         else Path(receipt_path).parent)
             try:
                 raw_path = PathGuard.resolve_within(raw_base, raw_ref)
             except PaAsesError:
-                problems.append(f"RAW_PATH_DENIED:{case.get('case_id')}")
+                problems.append(f"RAW_PATH_DENIED:{cid}")
                 continue
             if not raw_path.is_file():
-                problems.append(f"RAW_MISSING:{case.get('case_id')}")
+                problems.append(f"RAW_MISSING:{cid}")
             else:
-                raw_bytes = raw_path.read_bytes()
+                try:
+                    raw_bytes = raw_path.read_bytes()
+                except OSError:
+                    problems.append(f"RAW_UNREADABLE:{cid}")
+                    continue
                 if sha256_bytes(raw_bytes) != case.get("raw_sha256"):
-                    problems.append(f"RAW_MISMATCH:{case.get('case_id')}")
+                    problems.append(f"RAW_MISMATCH:{cid}")
                 else:
                     try:
                         raw_doc = json.loads(raw_bytes.decode("utf-8"))
                     except Exception:
                         raw_doc = None
-                    if raw_doc is None or raw_doc.get("case_id") != case.get("case_id"):
-                        problems.append(f"RAW_CASE_MISMATCH:{case.get('case_id')}")
+                    if not isinstance(raw_doc, dict) or raw_doc.get("case_id") != cid:
+                        problems.append(f"RAW_CASE_MISMATCH:{cid}")
                     elif strict and raw_doc.get("run_id") != receipt.get("run_id"):
-                        problems.append(f"RAW_RUN_MISMATCH:{case.get('case_id')}")
+                        problems.append(f"RAW_RUN_MISMATCH:{cid}")
                     elif raw_doc.get("observed") != obs:
-                        problems.append(f"RAW_OBSERVED_MISMATCH:{case.get('case_id')}")
+                        problems.append(f"RAW_OBSERVED_MISMATCH:{cid}")
+                    elif raw_doc.get("expected") != case.get("expected"):
+                        problems.append(f"RAW_EXPECTED_MISMATCH:{cid}")
                     elif (raw_doc.get("subject_digest") != case.get("subject_digest")
                           or raw_doc.get("scope") != case.get("scope")
                           or raw_doc.get("exit") != case.get("exit")):
-                        problems.append(f"RAW_FIELD_MISMATCH:{case.get('case_id')}")
+                        problems.append(f"RAW_FIELD_MISMATCH:{cid}")
+                    elif (raw_doc.get("subject") != case.get("subject")):
+                        problems.append(f"RAW_SUBJECT_LABEL_MISMATCH:{cid}")
     body = {k: v for k, v in receipt.items() if k != "receipt_digest"}
-    if receipt.get("receipt_digest") != sha256_bytes(canonical_json(body).encode("utf-8")):
+    try:
+        sealed = receipt.get("receipt_digest") == sha256_bytes(
+            canonical_json(body).encode("utf-8")
+        )
+    except Exception:  # noqa: BLE001
+        sealed = False
+    if not sealed:
         problems.append("RECEIPT_TAMPER")
     verdict = "ACCEPTED" if not problems else "REJECTED"
     return {"ok": verdict == "ACCEPTED", "verdict": verdict,

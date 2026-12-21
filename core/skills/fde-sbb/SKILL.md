@@ -1,9 +1,9 @@
 ---
 name: fde-sbb
-description: SBB（Search Before Build）候選能力：以 Named→Selected→Qualified→Active 分離技術准入，按需評估既有工具與外部替代，不自動安裝、不宣稱全部工具已准入。
+description: SBB（Search Before Build）runtime：以 Named→Selected→Qualified→Active 分離技術准入，按需評估既有工具與外部替代，不自動安裝、不宣稱全部工具已准入。
 ---
 
-# fde-sbb（Search Before Build，R2-P8 候選；PLANNED runtime）
+# fde-sbb（Search Before Build，R2-P8 runtime）
 
 ## 原則
 - 先找既有 native／已安裝工具／已核准 repo，再考慮外部替代，最小 glue 優先，自建只在有證據缺口時。
@@ -16,3 +16,7 @@ description: SBB（Search Before Build）候選能力：以 Named→Selected→Q
 3. **FAR**：只在重大缺口時做深層查找，保留來源與日期。
 4. **REASSESS**：版本／風險／新 native 能力出現時重評，淘汰已冗餘者。
 5. 輸出 `SBB-DECISIONS.tsv`（tool、state、version/pin、license、smoke、exit、fallback、decision）；交回 Main 由 grant 決定是否使用。
+
+## Runtime API
+
+`pa_ases.sbb` 提供 `new_ledger`、`discover`、`select`、`qualify`、`activate`、`reassess`、`reevaluate`、`rollback`、`write_decisions`；嚴格拒絕跳階、缺 pin/license/smoke/exit/grant 與任何自動安裝副作用。

@@ -12,8 +12,8 @@
   版本一致或完工前置；不得等待或要求 Owner 回測。
 - 唯一正式 Writer：Main。子代理只在互斥 write scope 工作；Reviewer 以新
   上下文反查，不代獨立裁決。
-- 產品聲明：`PRODUCT_HOLD`、`release_allowed=false`。不得自宣
-  `PRODUCT_QUALIFIED`／`DELIVERED`／`CLOSED`、J5 或 promotion。
+- 本地全功能 runtime 可用；作品授權、外部獨立評測、J5／宿主簽章列可選待辦，
+  不阻斷本地使用。不得自宣外部簽章或 formal qualification。
 
 ## 2. 分支與保護
 
@@ -33,9 +33,9 @@
 
 - 產品：`0.1.0`；core：`core/2026.12.07-r1`。
 - 這是凍結 226 observed 所要求的身分；不要為綠燈任意改版號或 expected。
-- plugin：`pa-ases-fde-stack 0.1.1`、`pa-ases-blueprint-compiler 0.3.5`（2026-12-21 Owner 授權版本化 promotion CR：`delivery/CR-2026-12-21-PLUGIN-VERSION-PROMOTION.md`）。
+- plugin：`pa-ases-fde-stack 0.2.0`、`pa-ases-blueprint-compiler 0.4.0`（2026-12-21 R2-P8 Owner 授權版本化升級）。
 - 變更版本／驗收語義必須走 CR + 批准，並保留舊 bytes。舊 plugin bytes 保留於 `archive/plugin-zips-v0.1.0-v0.3.4/`。
-- 產品 `0.1.0`／core `core/2026.12.07-r1` 不變；plugin 版本升級不改變 `PRODUCT_HOLD`、`release_allowed=false` 或 J5 `PENDING_INDEPENDENT_SIGNOFF`。
+- 產品 `0.1.0`／core `core/2026.12.07-r1` 不變；J5／作品授權／外部評測為可選待辦，不阻斷本地全功能使用。
 
 ## 4. 開工讀回
 

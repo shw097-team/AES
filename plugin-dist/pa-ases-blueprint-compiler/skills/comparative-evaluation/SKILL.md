@@ -1,9 +1,9 @@
 ---
 name: comparative-evaluation
-description: CEE（Comparative Evaluation）候選能力：只做 DESCRIPTIVE_ONLY 的配對診斷與描述統計；不得恢復已撤回的相對優勢門檻、claim keys 或產品優越性宣稱。
+description: CEE（Comparative Evaluation）runtime：只做 DESCRIPTIVE_ONLY 的配對診斷與描述統計；不得恢復已撤回的相對優勢門檻、claim keys 或產品優越性宣稱。
 ---
 
-# comparative-evaluation（CEE，R2-P8 候選；PLANNED runtime）
+# comparative-evaluation（CEE，R2-P8 runtime）
 
 ## 邊界
 - `claim_scope` 固定 `DESCRIPTIVE_ONLY`；缺 telemetry 記 `null`，不得補 `0`。

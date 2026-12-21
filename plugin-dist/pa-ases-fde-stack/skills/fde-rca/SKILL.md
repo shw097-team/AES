@@ -1,9 +1,9 @@
 ---
 name: fde-rca
-description: RCA Specialist 候選能力：R0–R3 根因分診、重現、競爭假設、單一變因鑑別實驗與最小修補交接；不修改 Oracle、不自己寫 canonical、不改原工程。
+description: RCA Specialist runtime：R0–R3 根因分診、重現、競爭假設、單一變因鑑別實驗與最小修補交接；不修改 Oracle、不自己寫 canonical、不改原工程。
 ---
 
-# fde-rca（RCA Specialist，R2-P8 候選；PLANNED runtime）
+# fde-rca（RCA Specialist，R2-P8 runtime）
 
 ## 責任（RCA-01..08）
 1. 記錄 failure_id、candidate digest、observed/expected、command、raw、exit、env、oracle、authority。
@@ -17,4 +17,4 @@ description: RCA Specialist 候選能力：R0–R3 根因分診、重現、競�
 
 ## 邊界
 - 原 Oracle／expected／holdout 不動；原工程 hash 保持不變；修補由 Main 在 candidate branch 實作並跑同 oracle 回歸。
-- 本 skill 為候選 reference；runtime 未實作前標 PLANNED，不得宣 PASS_TESTED。
+- runtime 已實作於 `pa_ases.rca` 與 `.codex/agents/rca_investigator.toml`；CLI：`python -m pa_ases rca-record --input <case.json>`、`python -m pa_ases rca-handoff --record <record.json> --fix <fix.json>`；證據不足維持 `UNVERIFIED`。

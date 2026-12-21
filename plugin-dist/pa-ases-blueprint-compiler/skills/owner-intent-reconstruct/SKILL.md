@@ -1,13 +1,13 @@
 ---
 name: owner-intent-reconstruct
-description: OIRP（Owner Intent Reconstruction & Preservation）候選能力：在 DISCOVERY/COMPILE 前重建 Owner 原始意圖、權威角色與來源原子，缺 role 或缺來源即 fail-closed。
+description: OIRP（Owner Intent Reconstruction & Preservation）runtime：在 DISCOVERY/COMPILE 前重建 Owner 原始意圖、權威角色與來源原子，缺 role 或缺來源即 fail-closed。
 ---
 
-# owner-intent-reconstruct（OIRP，R2-P8 候選；PLANNED runtime）
+# owner-intent-reconstruct（OIRP，R2-P8 runtime）
 
 ## 何時使用
 - Owner 提供多輪對話、附件、決策或要修訂既有 AMBP 時；在 `blueprint-compile` 的 DISCOVERY 前先做原意重建。
-- 本 skill 是候選 reference/skill；未經實作與驗收前只可 preview，不得宣稱 runtime PASS_TESTED。
+- runtime 已實作於 `pa_ases.oirp` 與 `pa_ases.compiler`；CLI：`python -m pa_ases oirp-discover --sources <sources.json>`、`python -m pa_ases oirp-check --sources <sources.json>`；未完整閉合只可 preview，admission 必須通過檢查。
 
 ## 流程（source → atom → adjudication → accepted spec）
 1. **Corpus admission**：只列已授權來源（路徑、SHA-256、版本/日期、locator）；未授權或缺失標 `MISSING`，不推測內容。

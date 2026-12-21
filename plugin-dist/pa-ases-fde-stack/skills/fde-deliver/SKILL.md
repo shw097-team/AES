@@ -44,4 +44,4 @@ python -m pa_ases doctor --ambp <AMBP> --repo <checkout> --private <install> \
 ## 拒絕
 - digest 不同、無適用證據、無安裝權限、回復失敗 → `HOLD`，不得用舊收據沿用。
 - 不得把未驗 scope 寫成完整交付；不得在交付包放入憑證、私料或未核准資料。
-- `PRODUCT_HOLD` 不因私人安裝而改變；正式 promotion 只由原權面裁決。
+- 作品授權、外部獨立評測、J5／宿主簽章屬可選待辦，不阻斷本地全功能使用；正式 promotion 由 Owner 裁決。

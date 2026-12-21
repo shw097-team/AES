@@ -5,10 +5,9 @@ from __future__ import annotations
 from pathlib import Path
 
 from .bundle import build_bundle, content_digest, validate_bundle
+from .oirp import ROLES, strict_role
 from .util import (PaAsesError, now_iso, read_file_bytes, read_json,
                    write_file_bytes, write_json)
-
-ROLES = ("explicit", "inferred", "missing", "conflict", "rejected", "delegation")
 
 
 def discover(sources: dict) -> dict:
@@ -18,9 +17,11 @@ def discover(sources: dict) -> dict:
         raise PaAsesError("MISSING_MEMBER", "沒有可編譯的對話來源")
     items, seen_conflicts, missing = [], set(), []
     for turn in turns:
-        role = turn.get("role", "explicit")
-        if role not in ROLES:
-            raise PaAsesError("SCHEMA_UNSUPPORTED", f"未知來源角色 {role}")
+        if not isinstance(turn, dict):
+            raise PaAsesError("SCHEMA_UNSUPPORTED", "來源回合必須是物件")
+        # R2-P8 / REQ-AES-039: never default a missing role to explicit, and
+        # never let an AI/assistant suggestion become an Owner explicit turn.
+        role = strict_role(turn)
         item = {
             "turn": turn.get("id"),
             "speaker": turn.get("speaker", "Owner"),

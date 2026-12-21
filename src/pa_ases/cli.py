@@ -66,6 +66,8 @@ def main(argv=None) -> int:
     e.add_argument("--aes-root", help="strict AES verify-grant root（與 --grant 成對）")
     e.add_argument("--grant", help="strict AES ExecutionGrant JSON（候選）")
     e.add_argument("--gate-timeout", type=float, default=30.0)
+    e.add_argument("--approved-state-db", help="trusted approved AES state DB（strict gate 必填）")
+    e.add_argument("--approved-aes-root", help="trusted approved AES root（strict gate 必填）")
 
     s = sub.add_parser("status", help="讀回 checkpoints")
     s.add_argument("--root", required=True)
@@ -150,6 +152,23 @@ def main(argv=None) -> int:
     dr.add_argument("--cache")
     dr.add_argument("--out")
 
+    od = sub.add_parser("oirp-discover", help="OIRP DISCOVERY preview（嚴格 role、可 partial）")
+    od.add_argument("--sources", required=True)
+    od.add_argument("--out", help="輸出 OIRP-ATOMS.jsonl / OIRP-COVERAGE.json 的目錄")
+
+    oc = sub.add_parser("oirp-check", help="OIRP 反向閉合與 admission 檢查")
+    oc.add_argument("--sources", required=True)
+    oc.add_argument("--out", help="輸出 OIRP-ATOMS.jsonl / OIRP-COVERAGE.json 的目錄")
+
+    rr = sub.add_parser("rca-record", help="記錄 RCA failure evidence 與分診")
+    rr.add_argument("--input", required=True, help="RCA failure JSON")
+    rr.add_argument("--out", help="寫出 RCA record JSON")
+
+    rh = sub.add_parser("rca-handoff", help="產生最小 RCA fix handoff（不改 oracle）")
+    rh.add_argument("--record", required=True, help="先前 rca-record 寫出的 JSON")
+    rh.add_argument("--fix", required=True, help="root_cause/fix/rollback/remaining_unknown JSON")
+    rh.add_argument("--out", help="寫出 RCA handoff JSON")
+
     rc = sub.add_parser("reconcile", help="對帳 UNKNOWN 任務並記錄依據")
     rc.add_argument("--root", required=True)
     rc.add_argument("--task", required=True)
@@ -178,7 +197,9 @@ def main(argv=None) -> int:
             if a.aes_root and a.grant:
                 strict_gate = AesGrantGate(
                     aes_root=a.aes_root, grant_file=a.grant,
-                    state_dir=root / "state", timeout_seconds=a.gate_timeout)
+                    state_dir=root / "state", timeout_seconds=a.gate_timeout,
+                    approved_state_db=a.approved_state_db,
+                    approved_aes_root=a.approved_aes_root)
                 strict_gate.verify_startup()
             if not (root / "current.json").is_file():
                 # The frozen qualification oracle records exit 1 for "execute
@@ -315,6 +336,46 @@ def main(argv=None) -> int:
                         "OUT_WRITE_FAILED",
                         f"無法寫出 --out：{a.out}（{exc}）") from exc
             if result["ok"] is not True:
+                exit_code = 1
+        elif a.cmd == "oirp-discover":
+            from .oirp import oirp_discover, write_oirp
+            result = oirp_discover(_load_sources(a.sources))
+            if a.out:
+                write_oirp(result, Path(a.out))
+            _print(result)
+        elif a.cmd == "oirp-check":
+            from .oirp import oirp_check, write_oirp
+            result = oirp_check(_load_sources(a.sources))
+            if a.out:
+                write_oirp(result, Path(a.out))
+            _print(result)
+            if result.get("ok") is not True:
+                exit_code = 1
+        elif a.cmd == "rca-record":
+            from .rca import record_failure, write_record
+            record = record_failure(read_json(Path(a.input)))
+            if a.out:
+                write_record(Path(a.out), record)
+            _print(record)
+        elif a.cmd == "rca-handoff":
+            from .rca import minimal_fix_handoff, write_handoff
+            record = read_json(Path(a.record))
+            fix = read_json(Path(a.fix))
+            if not isinstance(fix, dict):
+                raise PaAsesError("INVALID_REFERENCE", "fix 必須是 JSON 物件")
+            handoff = minimal_fix_handoff(
+                record,
+                root_cause=fix.get("root_cause"),
+                fix_target=fix.get("fix_target"),
+                minimal_delta=fix.get("minimal_delta"),
+                affected_cases=fix.get("affected_cases"),
+                rollback=fix.get("rollback"),
+                remaining_unknown=fix.get("remaining_unknown"),
+            )
+            if a.out:
+                write_handoff(Path(a.out), handoff)
+            _print(handoff)
+            if handoff.get("status") != "VERIFIED":
                 exit_code = 1
         elif a.cmd == "reconcile":
             _print(reconcile(Path(a.root) / "state", a.task, a.outcome,

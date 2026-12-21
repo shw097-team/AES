@@ -12,22 +12,22 @@ PA-ASES 是給單一 Owner、私人使用、以自然語言驅動的自主工程
 | 主用分支 | `main`（受保護；本 repo 的主線） |
 | 開發分支 | `engineering-main`（R57–R60 工程線） |
 | 受保護 226 | **PASS**：run `48927996759`、226/226、7/7 checks、J1–J4 true |
-| J5 | `PENDING_INDEPENDENT_SIGNOFF`（未取得） |
-| 本機測試 | 675 passed／1 skipped |
+| J5 | 可選待辦（不阻斷本地全功能使用） |
+| 本機測試 | R2-P8 runtime 全量回歸（見 delivery/evidence） |
 | 私人安裝 | `PA-ASES_PRIVATE` 0.1.0、211 檔、verify ok |
-| 產品聲明 | **PRODUCT_HOLD**；不宣 `PRODUCT_QUALIFIED`／`DELIVERED`／`CLOSED` |
+| 產品聲明 | 本地全功能 runtime 可用；作品授權、外部獨立評測、J5／宿主簽章列可選待辦 |
 | 宿主範圍 | Native Codex 為唯一正式施工／驗收宿主；Chat／Work 保留定位，未測 |
 
 > 受保護 workflow 的 trust state 是 `GITHUB_HOSTED_UNPROTECTED`、
 > `protected_context=false`。226 PASS 是 226 案 product-subject 的真實結果，
 > 不是 J5、不是正式 promotion，也不是 Chat／Work 已驗收。
 
-## 兩個私人 Plugin、八個 Skills（2026-12-21 版本化 promotion）
+## 兩個私人 Plugin、八個 Skills（2026-12-21 R2-P8 版本化升級）
 
 | Plugin | 版本 | Skills |
 |---|---|---|
-| `pa-ases-fde-stack` | `0.1.1` | `fde-execute`、`fde-assure`、`fde-deliver`、`fde-sbb`、`fde-rca` |
-| `pa-ases-blueprint-compiler` | `0.3.5` | `blueprint-compile`、`owner-intent-reconstruct`、`comparative-evaluation` |
+| `pa-ases-fde-stack` | `0.2.0` | `fde-execute`、`fde-assure`、`fde-deliver`、`fde-sbb`、`fde-rca` |
+| `pa-ases-blueprint-compiler` | `0.4.0` | `blueprint-compile`、`owner-intent-reconstruct`、`comparative-evaluation` |
 
 主要行為：
 
@@ -59,8 +59,8 @@ python -m pytest
 `codex plugin list` 應顯示：
 
 ```text
-pa-ases-fde-stack@pa-ases-local           installed, enabled  0.1.1
-pa-ases-blueprint-compiler@pa-ases-local  installed, enabled  0.3.5
+pa-ases-fde-stack@pa-ases-local           installed, enabled  0.2.0
+pa-ases-blueprint-compiler@pa-ases-local  installed, enabled  0.4.0
 ```
 
 ## 私人建置、安裝與回復

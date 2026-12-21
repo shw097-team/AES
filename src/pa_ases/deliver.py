@@ -109,11 +109,52 @@ def verify_install_receipt(dest: Path, expected_dist_digest: str | None = None) 
     if expected_dist_digest is not None and receipt.get("dist_digest") != expected_dist_digest:
         return {"ok": False, "problem": "INSTALL_RECEIPT_DIST_MISMATCH"}
     readback = receipt.get("readback")
-    if not isinstance(readback, list) or not readback or any(r.get("ok") is not True for r in readback):
+    if (not isinstance(readback, list) or not readback
+            or any(not isinstance(r, dict) or r.get("ok") is not True
+                   for r in readback)):
         return {"ok": False, "problem": "INSTALL_RECEIPT_READBACK"}
     tree = verify_install(dest)
     if not tree.get("ok"):
         return {"ok": False, "problem": "INSTALL_TREE_INVALID", "tree": tree}
+    try:
+        manifest = read_json(dest / MANIFEST)
+    except Exception:  # noqa: BLE001
+        return {"ok": False, "problem": "INSTALL_TREE_INVALID", "tree": tree}
+    if receipt.get("dist_digest") != manifest.get("dist_digest"):
+        return {"ok": False, "problem": "INSTALL_RECEIPT_DIST_MISMATCH"}
+    if ("version" in manifest
+            and receipt.get("version") != manifest.get("version")):
+        return {"ok": False, "problem": "INSTALL_RECEIPT_VERSION_MISMATCH"}
+    manifest_files = manifest.get("files")
+    if not isinstance(manifest_files, list) or not manifest_files:
+        return {"ok": False, "problem": "INSTALL_TREE_INVALID", "tree": tree}
+    manifest_paths = []
+    for item in manifest_files:
+        if not isinstance(item, dict):
+            return {"ok": False, "problem": "INSTALL_RECEIPT_READBACK"}
+        try:
+            manifest_paths.append(_member_rel(item.get("path")))
+        except PaAsesError:
+            return {"ok": False, "problem": "INSTALL_TREE_INVALID", "tree": tree}
+    readback_paths = []
+    for entry in readback:
+        try:
+            rel = _member_rel(entry.get("path"))
+        except PaAsesError:
+            return {"ok": False, "problem": "INSTALL_RECEIPT_READBACK"}
+        readback_paths.append(rel)
+    if (len(readback_paths) != len(set(readback_paths))
+            or sorted(readback_paths) != sorted(manifest_paths)):
+        return {"ok": False, "problem": "INSTALL_RECEIPT_READBACK_SET"}
+    if "file_count" in receipt:
+        try:
+            count = int(receipt.get("file_count"))
+        except (TypeError, ValueError):
+            return {"ok": False, "problem": "INSTALL_RECEIPT_COUNT"}
+        if (isinstance(receipt.get("file_count"), bool)
+                or count != len(readback_paths)
+                or count != len(manifest_paths)):
+            return {"ok": False, "problem": "INSTALL_RECEIPT_COUNT"}
     return {"ok": True, "kind": "PAASES_INSTALL_RECEIPT", "version": receipt.get("version"),
             "dist_digest": receipt.get("dist_digest"), "receipt_digest": receipt.get("receipt_digest"),
             "file_count": len(readback)}
@@ -544,7 +585,15 @@ def verify_install(dest: Path) -> dict:
     if sha256_bytes(canonical_json(body).encode("utf-8")) != manifest.get("dist_digest"):
         return {"ok": False, "problem": "MANIFEST_DIGEST",
                 "version": manifest.get("version"), "bad": []}
+    if "content_digest" in manifest and manifest.get("content_digest") != content_dist_digest(manifest):
+        return {"ok": False, "problem": "MANIFEST_CONTENT_DIGEST",
+                "version": manifest.get("version"), "bad": []}
+    if "file_count" in manifest and manifest.get("file_count") != len(raw_files):
+        return {"ok": False, "problem": "MANIFEST_COUNT_MISMATCH",
+                "version": manifest.get("version"), "bad": []}
     bad = []
+    declared = []
+    seen_folded = set()
     for item in raw_files:
         try:
             rel = _member_rel(item.get("path") if isinstance(item, dict) else None)
@@ -553,9 +602,36 @@ def verify_install(dest: Path) -> dict:
                     "version": manifest.get("version"),
                     "bad": [str((item or {}).get("path") if isinstance(item, dict) else item)],
                     "file_count": len(raw_files)}
+        folded = rel.casefold()
+        if folded in seen_folded:
+            return {"ok": False, "problem": "DUPLICATE_MEMBER",
+                    "version": manifest.get("version"), "bad": [rel],
+                    "file_count": len(raw_files)}
+        seen_folded.add(folded)
+        declared.append(rel)
         target = dest / rel
         if not _is_file(target) or sha256_file(target) != item.get("sha256"):
             bad.append(rel)
+    # The installed tree must not carry undeclared payload files.  Receipts
+    # written by install/rollback are control records, not distribution
+    # members, and remain allowed.
+    if not bad:
+        allowed_control = {"install-receipt.json", "rollback-receipt.json"}
+        declared_folded = {p.casefold() for p in declared}
+        declared_folded.add(MANIFEST.casefold())
+        for path in sorted(dest.rglob("*")):
+            if not path.is_file():
+                continue
+            rel = path.relative_to(dest).as_posix()
+            if rel.casefold() in declared_folded:
+                continue
+            if rel.casefold() in {name.casefold() for name in allowed_control}:
+                continue
+            bad.append(rel)
+        if bad:
+            return {"ok": False, "problem": "UNEXPECTED_MEMBER",
+                    "version": manifest.get("version"), "bad": sorted(set(bad)),
+                    "file_count": len(raw_files)}
     return {"ok": not bad, "problem": None if not bad else "FILE_DIGEST",
             "version": manifest.get("version"), "bad": bad,
             "file_count": len(raw_files)}
@@ -667,6 +743,8 @@ def verify_package(dest: Path) -> dict:
     if sha256_bytes(canonical_json(body).encode("utf-8")) != manifest.get("package_digest"):
         return {"ok": False, "problem": "MANIFEST_DIGEST", "bad": []}
     bad = []
+    declared = []
+    seen_folded = set()
     raw_files = manifest.get("files")
     if not isinstance(raw_files, list) or not raw_files:
         return {"ok": False, "problem": "PACKAGE_MALFORMED", "bad": []}
@@ -677,10 +755,29 @@ def verify_package(dest: Path) -> dict:
             return {"ok": False, "problem": "UNSAFE_MEMBER_PATH",
                     "bad": [str((item or {}).get("path") if isinstance(item, dict) else item)]}
         rel = Path(rel_s)
-        tail = rel.name if rel.parts[0] == "packages" else rel
+        tail = Path(rel.name) if rel.parts[0] == "packages" else rel
+        tail_s = tail.as_posix()
+        if tail_s.casefold() in seen_folded:
+            return {"ok": False, "problem": "DUPLICATE_MEMBER", "bad": [tail_s]}
+        seen_folded.add(tail_s.casefold())
+        declared.append(tail_s)
         target = dest / tail
         if not _is_file(target) or sha256_file(target) != item["sha256"]:
             bad.append(rel_s)
+    if not bad:
+        declared_folded = {p.casefold() for p in declared}
+        declared_folded.add(PACKAGE_MANIFEST.casefold())
+        declared_folded.add("install-receipt.json".casefold())
+        for path in sorted(dest.rglob("*")):
+            if not path.is_file():
+                continue
+            rel = path.relative_to(dest).as_posix()
+            if rel.casefold() not in declared_folded:
+                bad.append(rel)
+        if bad:
+            return {"ok": False, "problem": "UNEXPECTED_MEMBER", "bad": sorted(set(bad)),
+                    "package_digest": manifest.get("package_digest"),
+                    "file_count": len(raw_files)}
     return {"ok": not bad, "problem": None if not bad else "FILE_DIGEST",
             "bad": bad, "package_digest": manifest.get("package_digest"),
             "file_count": len(raw_files)}

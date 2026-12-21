@@ -18,3 +18,6 @@
 
 ## 與 AES 的介面
 - 由 AES-CKRS `research/references/knowledge` 提供；AES-PA-ASES `owner-intent-reconstruct` 於 DISCOVERY 前 consume；不新增 runtime／scheduler。
+
+## Disposition
+- 45 REQ／32 drift 的歷史處置對照見同目錄 `AIKD-DISPOSITION.md`（provenance：AES-CKRS 藍圖附錄 D/E；非 runtime 實測）。

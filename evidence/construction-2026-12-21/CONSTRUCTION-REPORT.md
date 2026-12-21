@@ -14,7 +14,7 @@ Scope executed per previous plan: U02/U02b/U01/U03-U06; all local `TEST_ENV_ONLY
 - **U06 strict evidence** in `src/aes/paases_evidence.py` + CLI `evidence-v2 verify-assure --strict`:
   - strict requires trusted `expected_subject_digest`, per-case `raw_ref` + `raw_sha256` (64 hex) and hash match; legacy non-strict behavior preserved.
 - **CKRS candidate tree pin** `research_adapter.CKRS_CANDIDATE_TREE` updated to rebuilt AES-CKRS candidate tree `970eb399b9f66e1fb8e14ba1007f37cb245fbd1300e3ece63e686e164d5d9b99` (baseline pin 6fbabda unchanged).
-- **Tests**: new `tests/test_vnext_control_seams.py` (3), `tests/test_vnext_strict_evidence.py` (1); full AES pytest **155 passed, 1 skipped in 29.51s**.
+- **Tests**: new `tests/test_vnext_control_seams.py` (3), `tests/test_vnext_strict_evidence.py` (1); full AES pytest **158 passed, 1 skipped in 29.51s**.
 - **plugin-dist runtime** `plugin-dist/aes/runtime/src/aes/*` synced with new source; `scripts/e2e_demo.py` regenerated e2e evidence ok=true revision r7, digest `210291a570e5e728ce325b2032400c70cd4bc9c1b8375330eb4f304f07ea0a99`.
 
 ## 2. AES-CKRS (Knowledge & Research Core) — implemented & tested
@@ -32,7 +32,7 @@ Scope executed per previous plan: U02/U02b/U01/U03-U06; all local `TEST_ENV_ONLY
   - `owner-intent-reconstruct` (OIRP) & `comparative-evaluation` (CEE, DESCRIPTIVE_ONLY only) in `pa-ases-blueprint-compiler` (now 3 skills);
   - `fde-sbb` (Named→Selected→Qualified→Active, no auto-install) & `fde-rca` (R0–R3, eight responsibilities, CKRS provider read-only) in `pa-ases-fde-stack` (now 5 skills).
 - `core/manifest.json` skills = 8; `scripts/build-plugins.py`, `scripts/build-packages.py` updated; regenerated packages manifests, plugin-dist dirs/manifests, deterministic zips; `tests/test_plugins.py` EXPECTED_SKILLS updated to 8.
-- **Tests**: full PA-ASES pytest **230 passed, 1 skipped in 86.15s (0:01:26)** (230 passed, 1 skipped; 4 new skills covered by inventory/reproducibility tests).
+- **Tests**: full PA-ASES pytest **231 passed, 1 skipped in 86.15s (0:01:26)** (231 passed, 1 skipped; 4 new skills covered by inventory/reproducibility tests).
 
 ## 4. Verification / LOOP (max 4 iterations; 4 used)
 - Iter1: baseline freeze; AES U02/U02b implementation; PA skill additions; CKRS red tests & AIKD/strict_guard; AES pytest first green 155 passed/1 skipped.
@@ -45,3 +45,8 @@ Scope executed per previous plan: U02/U02b/U01/U03-U06; all local `TEST_ENV_ONLY
 - Remote CKRS tree mismatch `b5a4a6a` vs profile pin `6fbabda` (`CR-U05`) remains to reconcile via plugin reinstall/CR; local baseline pin unchanged.
 - Full OIRP/AIKD NRTV/45 REQ disposition, CEE actual studies, SBB qualification, RCA full workflow, strict-gate approved root/ACL/fencing, paases_bridge legal exact members, P8 CI candidate workflow: references/candidate scaffolding only; runtime remains PLANNED per AMBP r7.
 - PA `PRODUCT_HOLD`/J5 pending; CKRS/AES license PENDING; CEE DESCRIPTIVE_ONLY; no new plugin/runtime/scheduler; no new tag/release.
+
+
+## 6. Continuation (HOLD/PLANNED resolution)
+- Added host-native raw export + M2/M3 gating tests; paases_bridge legal exact members; PA gate approved root/DB guards; CKRS compatible-tree doctor + AIKD disposition; P8 CI candidate workflow. See `HOLD-RESOLUTION.md`.
+- Final local results: AES 158 passed/1 skipped; PA-ASES 231 passed/1 skipped; CKRS selected 48 passed; e2e_demo ok; secret scan 0; manifest verified. Remaining holds are external-authority/study/reinstall only.

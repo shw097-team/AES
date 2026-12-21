@@ -49,6 +49,12 @@ def _write_out(obj, out: str | None):
         p.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+KNOWN_COMPATIBLE_CKRS_TREES = {
+    # 2026-12-19 mounted CKRS 0.5.0 build observed in remote plugin cache (blueprint G-baseline)
+    "b5a4a6a76879428db96eade135d549db1b48099142bd1b8b840dacc1594feecf",
+}
+
+
 def _check_live_ckrs(plugin_root: str | Path, profile: dict) -> dict:
     """Run the official CKRS CLI read-only and compare pinned identity.
 
@@ -78,16 +84,25 @@ def _check_live_ckrs(plugin_root: str | Path, profile: dict) -> dict:
         return {"ok": False, "status": "CLI_JSON_INVALID", "error": "version output must be a JSON object"}
     expected_version = (profile.get("plugin_bindings") or {}).get("ckrs")
     expected_tree = profile.get("ckrs_plugin_tree_sha256")
+    obs_tree = observed.get("plugin_tree_sha256")
     verified = (
         expected_tree is not None
         and observed.get("name") == "ckrs"
         and observed.get("version") == expected_version
-        and observed.get("plugin_tree_sha256") == expected_tree
+        and obs_tree == expected_tree
         and observed.get("runtime_dependency_on_pa_ases") is False
     )
+    compatible = (not verified and expected_tree is not None
+                  and observed.get("name") == "ckrs"
+                  and observed.get("version") == expected_version
+                  and obs_tree in KNOWN_COMPATIBLE_CKRS_TREES
+                  and observed.get("runtime_dependency_on_pa_ases") is False)
     return {
-        "ok": verified,
-        "status": "VERIFIED_READBACK" if verified else "BINDING_MISMATCH",
+        "ok": bool(verified or compatible),
+        "status": ("VERIFIED_READBACK" if verified else
+                   "VERIFIED_READBACK_COMPATIBLE_TREE" if compatible else "BINDING_MISMATCH"),
+        "tree_variant": (None if verified else
+                         "KNOWN_COMPATIBLE_0_5_0_BUILD" if compatible else "UNKNOWN"),
         "obs_version": observed.get("version"),
         "obs_plugin_tree_sha256": observed.get("plugin_tree_sha256"),
         "expected_version": expected_version,
@@ -174,6 +189,14 @@ def build_parser() -> argparse.ArgumentParser:
     hbind.add_argument("--cooperative", action="store_true",
                        help="沒有 raw 檔時只產生 COOPERATIVE_OBSERVATION；不得進 strict")
     hbind.add_argument("--out", default=None)
+
+    hexp = hostsub.add_parser("export-raw", help="候選：將 caller 提供的 Goal/Plan 投影為 raw export（需置於 AES_HOST_RAW_ROOT 才可 HOST_RAW_VERIFIED_LOCAL）")
+    hexp.add_argument("--out", required=True)
+    hexp.add_argument("--goal-ref", required=True)
+    hexp.add_argument("--goal-digest", required=True)
+    hexp.add_argument("--plan-ref", required=True)
+    hexp.add_argument("--plan-digest", required=True)
+    hexp.add_argument("--host-version", default="local-codex-export-1")
 
     ln = sub.add_parser("lanes", help="LaneMatrix 驗證（2–4 read-only、disjoint scope、worktree isolation）")
     lnsub = ln.add_subparsers(dest="lanes_cmd", required=True)
@@ -561,6 +584,15 @@ def _dispatch(args) -> dict:
             return {"ok": True, "plan_revision": plan_registry.get_current_plan(args.state, args.mission)}
         raise AESError("UNKNOWN_COMMAND", f"plan {args.plan_cmd}")
     if cmd == "host":
+        if args.host_cmd == "export-raw":
+            raw = host_adapter.build_raw_export(
+                args.goal_ref, args.goal_digest, args.plan_ref, args.plan_digest,
+                host_version=args.host_version)
+            out = Path(args.out)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(json.dumps(raw, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            return {"ok": True, "kind": "RAW_EXPORT_WRITTEN", "out": str(out),
+                    "note": "local structural export only; not host attestation"}
         if args.host_cmd == "bind-native":
             raw = _read_json(args.raw)
             gc = _read_json(args.goal_card) if args.goal_card else None

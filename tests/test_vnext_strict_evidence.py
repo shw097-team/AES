@@ -41,3 +41,19 @@ def test_strict_assure_requires_expected_subject_raw_and_hash(tmp_path):
     with pytest.raises(AESError) as e3:
         validate_assure_receipt(bad2, raw_root=tmp_path, expected_subject_digest="a" * 64, strict=True)
     assert e3.value.code == "ASSURE_RECEIPT_INVALID"
+
+
+def test_bundle_rejects_non_legal_listed_member(tmp_path):
+    import hashlib, json, shutil
+    from aes.paases_bridge import verify_bundle
+    dst = tmp_path / "bundle"
+    shutil.copytree(Path(__file__).resolve().parents[1] / "AMBP" / "bundle", dst)
+    (dst / "revision.json").write_text("{}", encoding="utf-8")
+    bp = dst / "bundle.json"
+    b = json.loads(bp.read_text(encoding="utf-8"))
+    b["files"].append({"path": "revision.json", "role": "revision",
+                       "sha256": hashlib.sha256(b"{}").hexdigest()})
+    bp.write_text(json.dumps(b), encoding="utf-8")
+    with pytest.raises(AESError) as e:
+        verify_bundle(dst)
+    assert e.value.code == "BUNDLE_INVALID"

@@ -263,3 +263,32 @@ def is_strict_native(receipt: dict) -> bool:
     return (isinstance(receipt, dict)
             and receipt.get("evidence_class") == "HOST_RAW_VERIFIED_LOCAL"
             and receipt.get("host_authenticity_verified") is False)
+
+
+def build_raw_export(goal_ref: str, goal_digest: str, plan_ref: str, plan_digest: str,
+                     *, host_version: str = "local-codex-export-1",
+                     source_interface: str = "codex.native.goal_plan.export.v1") -> dict:
+    """Build a caller-supplied raw export JSON for the local trusted raw root.
+
+    This helper only packages a local export; it is not host attestation. When the
+    written file lives under AES_HOST_RAW_ROOT, build_native_binding yields
+    HOST_RAW_VERIFIED_LOCAL (LOCAL_TEST_ENV_ONLY, host_authenticity_verified=false).
+    """
+    require_str(goal_ref, "RAW_EXPORT_INVALID", "goal_ref")
+    require_hex64(goal_digest, "RAW_EXPORT_INVALID", "goal_digest")
+    require_str(plan_ref, "RAW_EXPORT_INVALID", "plan_ref")
+    require_hex64(plan_digest, "RAW_EXPORT_INVALID", "plan_digest")
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return {
+        "schema_version": 1,
+        "kind": "CODEX_NATIVE_GOAL_PLAN_RAW_EXPORT",
+        "source_interface": source_interface,
+        "host_family": "codex",
+        "host_version": host_version,
+        "observed_at": now,
+        "exported_at": now,
+        "raw_payload": {
+            "goal": {"ref": goal_ref, "goal_digest": goal_digest},
+            "plan": {"ref": plan_ref, "plan_digest": plan_digest},
+        },
+    }

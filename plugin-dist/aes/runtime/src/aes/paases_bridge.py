@@ -17,7 +17,8 @@ _REQUIRED_MEMBERS = (
     "packs/04-implementation-verification.md",
     "dag.tsv",
 )
-_EXTRA_ALLOWED = {"bundle.json", "revision.json"}
+_EXTRA_ALLOWED = {"bundle.json"}
+_LEGAL_MEMBERS = set(_REQUIRED_MEMBERS) | {"discovery.json"}
 
 
 def _safe_member_path(rel) -> bool:
@@ -65,6 +66,8 @@ def verify_bundle(bundle_dir: str | Path) -> dict:
         rel = item["path"]
         if not _safe_member_path(rel):
             raise AESError("BUNDLE_INVALID", f"不安全成員路徑：{rel!r}")
+        if rel not in _LEGAL_MEMBERS:
+            raise AESError("BUNDLE_INVALID", f"非法成員（不在版本化合法 exact member profile）：{rel}")
         if rel in listed:
             raise AESError("BUNDLE_DUPLICATE_MEMBER", f"重複成員：{rel}")
         role = item.get("role")

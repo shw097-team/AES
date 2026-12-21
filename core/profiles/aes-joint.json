@@ -3,9 +3,9 @@
   "kind": "AES_JOINT_PROFILE",
   "profile": "aes-joint",
   "status": "ACTIVE",
-  "product_version": "0.8.0",
-  "ambp_revision": "2026.12.21-r9",
-  "runtime": "V080_FULLSTACK_FSC_IMPLEMENTED_LOCAL_TESTED",
+  "product_version": "0.9.0",
+  "ambp_revision": "2026.12.21-r10",
+  "runtime": "V090_FULLSTACK_R10_IMPLEMENTED_LOCAL_TESTED",
   "canonical_task_source": "existing-openspec-working-change",
   "canonical_writer": "main",
   "plugin_bindings": {
@@ -103,17 +103,17 @@
   },
   "claim_status": {
     "native_plan_e2e": "LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION",
-    "formal_release": "RELEASED_MAIN_PRIMARY_V0_8_0"
+    "formal_release": "RELEASED_MAIN_PRIMARY_V0_9_0"
   },
   "vnext_runtime": {
     "schema_version": 1,
     "enabled": true,
     "engine": "thin-control-plane-r2",
     "contract_schema": "core/contracts/aes-vnext.schema.json",
-    "runtime_status": "V080_FULLSTACK_FSC_IMPLEMENTED_LOCAL_TESTED"
+    "runtime_status": "V090_FULLSTACK_R10_IMPLEMENTED_LOCAL_TESTED"
   },
-  "release_status": "MAIN_PRIMARY_RELEASED_V0_8_0",
-  "release_tag": "v0.8.0",
+  "release_status": "MAIN_PRIMARY_RELEASED_V0_9_0",
+  "release_tag": "v0.9.0",
   "ambp_status": "AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION",
   "r2_p8_status": "IMPLEMENTED_LOCAL_TESTED",
   "purpose": {
@@ -167,6 +167,29 @@
       "REQ-AES-060"
     ],
     "require_task_and_case": true,
-    "claim_ceiling": "STRUCTURAL_PASS_ONLY"
+    "claim_ceiling": "STRUCTURAL_PASS_ONLY",
+    "r10_cohort": [
+      "REQ-AES-061",
+      "REQ-AES-072"
+    ]
+  },
+  "toolchain": {
+    "registry": "core/toolchains/r10-toolchain.json",
+    "required_tools": [
+      "openspec",
+      "mise",
+      "rea",
+      "zizmor",
+      "node",
+      "python",
+      "pytest",
+      "git"
+    ],
+    "all_required": "QUALIFIED_ACTIVE"
+  },
+  "real_defect_edl": {
+    "baseline_commit": "98adb7e633c7d001220698305fcc40b18cfc4107",
+    "report": "evidence/r10/dogfood/edl-r10-report.json",
+    "status": "IMPROVED"
   }
 }

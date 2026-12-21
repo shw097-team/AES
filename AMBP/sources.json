@@ -1,10 +1,10 @@
 {
   "mission_id": "AES",
-  "revision": "2026.12.21-r9",
-  "base_ref": "bundle-digest:8a149cbdc2e7914fccd727f2732d2eec000a5c763b7b1d68e3e79b80aa4fe551",
+  "revision": "2026.12.21-r10",
+  "base_ref": "bundle-digest:35d7241c6175e22029c5eaa0de5f1589ff9b0ea85e6798e29f01a146b7d6173a",
   "target_ref": "refs/heads/main",
   "acceptance_ref": "AMBP/acceptance/cases.tsv",
-  "scope_ref": "scope:aes-fullstack-fsc-r9",
+  "scope_ref": "scope:aes-fullstack-r10-landing",
   "turns": [
     {
       "id": "U01",
@@ -171,6 +171,12 @@
       "role": "explicit",
       "speaker": "Owner",
       "text": "用戶授權你進行「AES全棧 LOOP」任務：必須掛載使用新版 AES、AES-CKRS、AES-PA-ASES Blueprint Compiler、AES-PA-ASES FDE Stack 外掛程式＋對應工具鏈；跨 SESSION 讀取 AES 0.7.0 HANDOFF，以《AES全棧工程閉環_升級藍圖》為主參考藍圖，整合《AES 全棧閉環_升級_討論》對 AES 全棧的升級規劃，依用戶現況、原始意圖、設計原意、需求、目標對現版 AMBP 完整升級、修補、擴充並自檢修補；設置 goal/PLAN/任務清單，以多子代理並行＋JIT orchestration+HARNESS+LOOP+動態 DAG 進行編制升級→檢測/審查→研究→RCA→修補→回歸→驗收；涵蓋破壞性缺漏測試、來源反向檢查、整合/升級回歸、飄移、需求覆蓋、工具/技術/選型/工作流/開源覆蓋度具名防降級、落地可行性、單一 Owner、Native E2E、無人值守、內部衝突阻斷鏈路治理過重；產出可執行施工的升級新版定案 AMBP 並升格主用；授權使用本地憑證 GITHUB-REPO_SHW097-4.txt 推送至執行目標 REPO。"
+    },
+    {
+      "id": "U28",
+      "role": "explicit",
+      "speaker": "Owner",
+      "text": "用戶授權進行 AES全棧 LOOP：以《AES全棧工程閉環_升級藍圖》為主藍圖，把新版 AES AMBP 完整落地，對 AES 全棧完整實作施工+升級+擴充；安裝並鑑定工具鏈（OpenSpec/mise/REA/zizmor 等）；以 JIT orchestration+HARNESS+LOOP+動態 DAG 自動化施工/升級/安裝工具鏈→實跑/檢測/審查→研究→RCA→修補→回歸→驗收；不可留下候選、未實作能力、PLANNED、runtime 缺口、HOLD；授權以本機憑證推送執行目標 REPO；外部獨立評測、J5/宿主簽章不影響全功能，列可選待辦不阻斷不提醒。"
     }
   ],
   "attachments": [],
@@ -182,7 +188,8 @@
     "不把已撤回的相對優勢比較／1+1>2／品質成本優勢重新列為需求、限制、claim 或驗收；CEE 固定 DESCRIPTIVE_ONLY",
     "不宣稱 host attestation、無限制 Native Plan E2E 已通過、正式 qualification、release 或解除 HOLD/license；R2-P7-PG 與 R2-P8 仍 PLANNED",
     "不捏造 telemetry、raw event、child agent ID、worktree、許可證或簽章；缺值保留 UNKNOWN/MISSING/NOT_RUN",
-    "不新增第四 plugin/runtime/scheduler/daemon/第二 canonical writer；不改 GitHub ruleset/required check；不量測或恢復已撤回之相對優勢比較 claim；外部獨立評測不下載不執行（僅可選待辦）"
+    "不新增第四 plugin/runtime/scheduler/daemon/第二 canonical writer；不改 GitHub ruleset/required check；不量測或恢復已撤回之相對優勢比較 claim；外部獨立評測不下載不執行（僅可選待辦）",
+    "r10 不新增第四 plugin/runtime/scheduler/daemon；不改 GitHub ruleset/required check；不執行外部獨立評測、不要求 J5/宿主簽章；作品授權維持現狀；CEE 固定 DESCRIPTIVE_ONLY"
   ],
   "requirements": [
     {
@@ -399,7 +406,7 @@
     },
     {
       "id": "REQ-AES-054",
-      "text": "JIT 全能力路由：新增 stdlib src/aes/capability_routing.py 與 `aes capability registry|verify`；14 具名能力（CKRS 6、PA 6、AES 2）逐 task 被考慮；四狀態 INVOKED/NOT_TRIGGERED/BLOCKED/SKIPPED_BY_POLICY；需 trigger/authorized/status/reason/raw_ref/producer/consumer/consumption_ref；triggered+authorized 未調用為 ROUTING_VIOLATION、INVOKED 缺 consumer 為 ORPHAN_OUTPUT、未考慮為 UNCONSIDERED_CAPABILITY；全量考慮不等於全量調用。"
+      "text": "JIT 全能力路由：新增 stdlib src/aes/capability_routing.py 與 `aes capability registry|verify`；14 具名能力（CKRS 6、PA-ASES 7、AES 1）逐 task 被考慮；四狀態 INVOKED/NOT_TRIGGERED/BLOCKED/SKIPPED_BY_POLICY；需 trigger/authorized/status/reason/raw_ref/producer/consumer/consumption_ref；triggered+authorized 未調用為 ROUTING_VIOLATION、INVOKED 缺 consumer 為 ORPHAN_OUTPUT、未考慮為 UNCONSIDERED_CAPABILITY；全量考慮不等於全量調用。"
     },
     {
       "id": "REQ-AES-055",
@@ -424,6 +431,54 @@
     {
       "id": "REQ-AES-060",
       "text": "AMBP r9 定案與交付：以 PA Blueprint Compiler 重編 r9 bundle（四 PACK/dag/discovery）；更新 blueprint 01-04、OpenSpec、CR-AES-026、Owner authorization r11、acceptance cases.tsv AC-78..97、TOOLCHAIN-COVERAGE；同步 AES.lock.json/profile/plugin-dist runtime；產出 AMBP/r9 自檢、evidence/r9（pytest raw、dogfood、closure、secret scan、release receipt）、release/aes-0.8.0-plugin.zip、DELIVERY-MANIFEST.json；Main 推送 GitHub main/tag v0.8.0/readback；歷史 r8/tags/bytes 保留不改寫；升格主用＋可執行施工。"
+    },
+    {
+      "id": "REQ-AES-061",
+      "text": "工具鏈真實安裝與鑑定：於授權本機實際安裝 OpenSpec 2.4.1（npm @fission-ai/openspec，MIT，前版 2.0.0 rollback）、mise 2026.12.14（jdx/mise 官方 GitHub zip，MIT）、REA 7.2.0（npm rea-agents + Node 24.24.0，MIT）、zizmor 1.33.1（PyPI wheel，MIT）；每個工具執行真實 --version 探針、記錄版本/path/executable sha256/output sha256/授權/rollback；r10 現行矩陣不得再出現候選或未鑑定狀態。"
+    },
+    {
+      "id": "REQ-AES-062",
+      "text": "TRC 可執行資格化：tool_realization 新增 execute_qualification_command 與 build_qualification_receipt；真實執行命令、解析 resolved executable、版本與 pin 完全相符才產生 ACTIVE receipt，失敗或版本不符 fail-closed；scripts/qualify_toolchain_r10.py 產生 core/toolchains/r10-toolchain.json（8 工具：openspec/mise/rea/zizmor/node/python/pytest/git）與逐工具 probe raw。"
+    },
+    {
+      "id": "REQ-AES-063",
+      "text": "RCC strict identity 修補（真實缺陷 D1）：closure 新增 contract_digest；project_universe 帶 plan_revision；evaluate_ledger 拒絕錯 plan_revision、錯 contract_digest、mission 不一致；保留既有 exact-case/dependency/subject/oracle 檢查。"
+    },
+    {
+      "id": "REQ-AES-064",
+      "text": "工具義務 canonical DAG 解析修補（真實缺陷 D2）：`aes tools project --dag AMBP/sources.json` 支援 sources.json 的 dag list、{'tasks': ...}、list 與 map；depends_on 以逗號與分號分割；正確檢查 consumer 存在與 install_task 直接依賴邊。"
+    },
+    {
+      "id": "REQ-AES-065",
+      "text": "全棧 LOOP 稽核 runtime：新增 stdlib src/aes/loop_audit.py 與 `aes loop audit|status`；整合 DOP profile、RCC closure contract+ledger、TRC r10 registry、JIT routing decisions、EDL real-defect report；輸出 AES_LOOP_AUDIT_RECEIPT，任何缺件/tamper/版本漂移 → FAIL_CLOSED exit 1。"
+    },
+    {
+      "id": "REQ-AES-066",
+      "text": "JIT 能力路由決策矩陣：evidence/r10/capability-routing-decisions.json 對 14 個具名能力逐一裁決（INVOKED/NOT_TRIGGERED），每個 INVOKED 具 raw_ref/producer/consumer/consumption_ref；NOT_TRIGGERED 有理由；loop audit 以 capability_routing.evaluate_routing 全量驗證，觸發未調用/孤兒輸出/未考慮能力 fail-closed。"
+    },
+    {
+      "id": "REQ-AES-067",
+      "text": "真實缺陷 EDL Tier B：保留 baseline 98adb7e 的 red-d1/red-d2 raw 與修補後 after-d1/after-d2 raw、oracle 輸入檔案與 digest；scripts/edl_r10_report.py 產生 evidence/r10/dogfood/edl-r10-report.json：status=IMPROVED、same_oracle=true、repaired_defects=2/actual_defects=2、tokens/cost=NOT_MEASURED、version/ambp_revision 動態相符。"
+    },
+    {
+      "id": "REQ-AES-068",
+      "text": "DOP 強制與 Owner 摘要：profile purpose=PERSONAL_PRIVATE_COMMUNITY、nonblocking 三項；`aes loop status` 回報 purpose 與 owner_decision_required=[]；loop audit DOP check fail-closed；r10 現行文件中作品授權/外部評測/J5 僅為非阻斷可選待辦，不出現 blocking/HOLD 詞樣；所有 acceptance 無未完成狀態。"
+    },
+    {
+      "id": "REQ-AES-069",
+      "text": "r10 具名工具/技術/選型/工作流/開源覆蓋矩陣：AMBP/r10/TOOLCHAIN-COVERAGE.tsv 以 QUALIFIED_ACTIVE/REUSE_NATIVE/JIT_ON_DEMAND/NONBLOCKING_OPTIONAL_ONLY/REJECTED_DUPLICATE_CORE/METHOD_ONLY 具名列出每個工具與方法（OpenSpec/mise/REA/zizmor/Node/Python/pytest/Git/Native Codex/QMD/rg/parsers/CKRS specialists/Docling/MarkItDown/Playwright/MCP/Dev Container/Promptfoo/Inspect/Ragas/TruLens/DeepEval/Temporal/LangGraph/Beads/Ralph/HarnessFlow 等）；FOURTH_RUNTIME=0、NEW_SCHEDULERS=0、NEW_RUNTIMES=0、RUNTIME_GAP=0、CEE=DESCRIPTIVE_ONLY、RULESET_CHANGE=0。"
+    },
+    {
+      "id": "REQ-AES-070",
+      "text": "AMBP r10 定案與版本 0.9.0：sources 28 turns/72 REQ/83 DAG/117 AC；REQ-061..072、T70..T83、AC-98..117；更新四 Blueprint、OpenSpec、CR-AES-027、Owner authorization r12、GOAL/MASTER/README；以 PA Blueprint Compiler 重編 bundle；profile/lock/plugin-dist/runtime/version 全部同步 0.9.0/r10。"
+    },
+    {
+      "id": "REQ-AES-071",
+      "text": "r10 證據與全量回歸：evidence/r10 包含 toolchain probes、EDL red/after raw＋report、loop audit receipt、AES/PA/CKRS pytest raw、secret scan 0、isolated install probe、release receipt、SELF-CHECK、LOOP-LOG；AES full pytest 全綠；PA/CKRS plugin-dist 回歸通過；GitHub Actions validate 同 SHA success。"
+    },
+    {
+      "id": "REQ-AES-072",
+      "text": "r10 升格、推送與 readback：release/aes-0.9.0-plugin.zip、DELIVERY-MANIFEST 更新、commit/push main、tag v0.9.0、GitHub Release、remote readback main/tag/Actions success；歷史 r9 與更早 tags/bytes/evidence 保留不改寫；外部評測/J5/作品授權維持非阻斷可選待辦。"
     }
   ],
   "domain_terms": [
@@ -658,6 +713,34 @@
     {
       "term": "AES_OWNER_SUMMARY",
       "meaning": "Owner 可讀摘要：metrics 缺值維持 NOT_MEASURED、derived 比率為 null，不填 0。"
+    },
+    {
+      "term": "R10_TOOLCHAIN_REALIZATION",
+      "meaning": "core/toolchains/r10-toolchain.json：8 個必要工具（openspec/mise/rea/zizmor/node/python/pytest/git）真實安裝、執行版本探針、executable sha256 與 rollback 的 TRC 收據。"
+    },
+    {
+      "term": "QUALIFIED_ACTIVE",
+      "meaning": "工具已實際安裝、被真實命令探測、版本與 pin 相符、具 probe/authorization/readback/install ref 且被 consumer 消費。"
+    },
+    {
+      "term": "JIT_ON_DEMAND",
+      "meaning": "條件式工具（Docling/MarkItDown/Playwright/MCP/Dev Container 等）不需常駐安裝；TRC trigger 成立時才由 Execute 在授權下安裝並驗證。"
+    },
+    {
+      "term": "AES_LOOP_AUDIT_RECEIPT",
+      "meaning": "aes loop audit 的整合稽核收據：DOP profile + RCC closure contract/ledger + TRC registry + JIT decisions + EDL report；FAIL_CLOSED 或 STRUCTURAL_PASS_ONLY。"
+    },
+    {
+      "term": "AES_EDL_R10_REAL_REPORT",
+      "meaning": "以 AES repo 真實缺陷 D1（closure 接受錯 plan_revision）與 D2（tools project canonical DAG 解析）做紅→修補→同 oracle 綠的 EDL Tier B 報告。"
+    },
+    {
+      "term": "REAL_DEFECT_EDL",
+      "meaning": "真實 repo 缺陷的 EDL Tier B；red/after raw 與 oracle digest 保留，不用合成腳本冒充。"
+    },
+    {
+      "term": "NONBLOCKING_OPTIONAL_ONLY",
+      "meaning": "作品授權選擇、外部獨立評測、J5/宿主簽章僅為非阻斷可選待辦，不形成阻斷或重複詢問。"
     }
   ],
   "components": [
@@ -784,6 +867,18 @@
     {
       "name": "closure preflight and EDL scripts",
       "role": "scripts/closure_preflight.py（stdlib 結構預檢）、scripts/edl_dogfood.py（Tier B 同題 red→green）"
+    },
+    {
+      "name": "loop audit runtime (RCC/TRC/JIT/EDL/DOP)",
+      "role": "src/aes/loop_audit.py + `aes loop audit|status`：整合全棧 LOOP 稽核並輸出 AES_LOOP_AUDIT_RECEIPT"
+    },
+    {
+      "name": "tool qualification runner",
+      "role": "src/aes/tool_realization.py execute_qualification_command/build_qualification_receipt + scripts/qualify_toolchain_r10.py"
+    },
+    {
+      "name": "real-defect EDL report",
+      "role": "scripts/edl_r10_report.py + evidence/r10/dogfood red/after raw 與 edl-r10-report.json"
     }
   ],
   "contracts": [
@@ -1094,6 +1189,18 @@
     {
       "name": "AES_OWNER_SUMMARY",
       "rule": "metrics 17 欄；缺值 NOT_MEASURED 不補 0；derived 比率缺值 null；owner_decision_required 僅 scope 真變更"
+    },
+    {
+      "name": "core/toolchains/r10-toolchain.json",
+      "rule": "obligations + realizations + raw_index；8 tools ACTIVE；each receipt state/pin/probe_ref/authorization_ref/readback_ref/install_ref/consumed_by/executable_sha256/output_sha256/rollback_ref"
+    },
+    {
+      "name": "AES_LOOP_AUDIT_RECEIPT",
+      "rule": "ok/status/checks(dop,rcc,trc,jit,edl)/errors/purpose/owner_decision_required/claim_ceiling；任何 check 失敗 → FAIL_CLOSED exit 1"
+    },
+    {
+      "name": "AES_EDL_R10_REAL_REPORT",
+      "rule": "tier=B_REAL_REPO_DEFECT；defects D1/D2 red_detected+fixed；same_oracle=true；metrics repaired=2 actual=2 tokens=NOT_MEASURED；baseline commit 98adb7e"
     }
   ],
   "hosts": [
@@ -1126,6 +1233,11 @@
       "host": "Native Codex host + GitHub Actions clean clone",
       "role": "contract tests 以 AES_CKRS_TEST_ROOT 或 sibling 解析 pinned CKRS；host process probe 以 deterministic fixture 做 contract 測試並保留 missing-codex 負測；真正 native lane 另於授權 host 執行；workflow 不改 required check identity/ruleset",
       "state": "LOCAL_STRUCTURAL_AND_CLEAN_CLONE_CONTRACT"
+    },
+    {
+      "host": "Authorized local Windows x64 host (r10)",
+      "role": "真實執行 openspec/mise/rea/zizmor/node/python/pytest/git 命令並記錄 executable sha256；GitHub Actions clean clone 執行 contract tests/CI；皆 TEST_ENV_ONLY、非 host attestation",
+      "state": "REALIZED_LOCAL_QUALIFIED"
     }
   ],
   "dag": [
@@ -1542,6 +1654,90 @@
       "depends_on": "T66,T68",
       "write_scope": "repo;remote",
       "expected": "PASS_TESTED（REQ-060）：commit/push/tag v0.8.0/remote readback；歷史 bytes 不改寫"
+    },
+    {
+      "task_id": "T70",
+      "depends_on": "T69",
+      "write_scope": "tools;evidence/r10/toolchain",
+      "expected": "PASS_TESTED（REQ-061）：OpenSpec 2.4.1/mise 2026.12.14/REA 7.2.0/Node 24.24.0/zizmor 1.33.1 實際安裝＋版本探針"
+    },
+    {
+      "task_id": "T71",
+      "depends_on": "T70",
+      "write_scope": "src/aes/tool_realization.py;scripts/qualify_toolchain_r10.py;core/toolchains/r10-toolchain.json",
+      "expected": "PASS_TESTED（REQ-062）：qualify_toolchain_r10.py 執行 8 工具真實命令並產生 ACTIVE TRC receipts"
+    },
+    {
+      "task_id": "T72",
+      "depends_on": "T69",
+      "write_scope": "src/aes/closure.py;tests",
+      "expected": "PASS_TESTED（REQ-063）：D1 closure strict plan_revision/contract_digest/mission identity 修補"
+    },
+    {
+      "task_id": "T73",
+      "depends_on": "T69",
+      "write_scope": "src/aes/cli.py;tests",
+      "expected": "PASS_TESTED（REQ-064）：D2 tools project canonical sources.json DAG 與逗號/分號解析修補"
+    },
+    {
+      "task_id": "T74",
+      "depends_on": "T72,T73",
+      "write_scope": "scripts/edl_r10_report.py;evidence/r10/dogfood",
+      "expected": "PASS_TESTED（REQ-067）：真實缺陷 D1/D2 red→修補→同 oracle 綠 EDL Tier B 報告"
+    },
+    {
+      "task_id": "T75",
+      "depends_on": "T71,T72,T73",
+      "write_scope": "src/aes/loop_audit.py;src/aes/cli.py;tests",
+      "expected": "PASS_TESTED（REQ-065）：loop audit|status 整合 RCC/TRC/JIT/EDL/DOP fail-closed"
+    },
+    {
+      "task_id": "T76",
+      "depends_on": "T75",
+      "write_scope": "evidence/r10/capability-routing-decisions.json;tests",
+      "expected": "PASS_TESTED（REQ-066）：14 能力 JIT routing decisions 全量具名並由 loop audit 驗證"
+    },
+    {
+      "task_id": "T77",
+      "depends_on": "T76",
+      "write_scope": "core/profiles/aes-joint.json;src/aes/loop_audit.py;tests",
+      "expected": "PASS_TESTED（REQ-068）：DOP purpose/nonblocking 強制、owner_decision_required=[]、optional 非阻斷"
+    },
+    {
+      "task_id": "T78",
+      "depends_on": "T71,T77",
+      "write_scope": "AMBP/r10/TOOLCHAIN-COVERAGE.tsv;AMBP/blueprint/03-architecture-contracts.md",
+      "expected": "DOC_CONTRACT_TESTED（REQ-069）：r10 具名工具矩陣、無候選/缺口詞樣、防降級"
+    },
+    {
+      "task_id": "T79",
+      "depends_on": "T74,T75,T76,T77,T78",
+      "write_scope": "AMBP/sources.json;AMBP/blueprint;AMBP/openspec;AMBP/governance/CR-REGISTER.md",
+      "expected": "PASS_TESTED（REQ-070）：AMBP r10 sources/四 Blueprint/OpenSpec/CR-027/auth r12/bundle 重編"
+    },
+    {
+      "task_id": "T80",
+      "depends_on": "T79",
+      "write_scope": "core/AES.lock.json;core/profiles/aes-joint.json;plugin-dist/aes;release",
+      "expected": "PASS_TESTED（REQ-070）：版本 0.9.0/r10 profile/lock/plugin-dist/release zip 同步"
+    },
+    {
+      "task_id": "T81",
+      "depends_on": "T80",
+      "write_scope": "evidence/r10;DELIVERY-MANIFEST.json",
+      "expected": "PASS_TESTED（REQ-071）：r10 evidence（toolchain/EDL/loop audit/pytest/secret scan/install probe/release receipt/self-check）"
+    },
+    {
+      "task_id": "T82",
+      "depends_on": "T74,T81",
+      "write_scope": "tests;evidence/r10",
+      "expected": "PASS_TESTED（REQ-071）：AES full pytest＋PA/CKRS 回歸＋CI 同 SHA success"
+    },
+    {
+      "task_id": "T83",
+      "depends_on": "T82",
+      "write_scope": "repo;remote",
+      "expected": "PASS_TESTED（REQ-072）：commit/push/tag v0.9.0/Release/readback；歷史 r9/舊 tags bytes 保留"
     }
   ],
   "acceptance_cases": [
@@ -1993,6 +2189,106 @@
       "id": "AC-AES-97",
       "requirement": "REQ-AES-060",
       "expected": "RUNTIME PASS_TESTED：evidence/r9 自檢/回歸/EDL/dogfood/closure/release receipt 存在；歷史 r8 evidence 與舊 tag/ZIP bytes 保留不改寫"
+    },
+    {
+      "id": "AC-AES-98",
+      "requirement": "REQ-AES-061",
+      "expected": "RUNTIME PASS_TESTED：OpenSpec 2.4.1、mise 2026.12.14、REA 7.2.0、Node 24.24.0、zizmor 1.33.1 真實 probe 相符、MIT 授權、rollback 記錄"
+    },
+    {
+      "id": "AC-AES-99",
+      "requirement": "REQ-AES-061",
+      "expected": "RUNTIME PASS_TESTED：core/toolchains/r10-toolchain.json 8 工具全部 state=ACTIVE、executable_sha256/output_sha256 存在、evaluate_realization 全部 ok"
+    },
+    {
+      "id": "AC-AES-100",
+      "requirement": "REQ-AES-062",
+      "expected": "RUNTIME PASS_TESTED：execute_qualification_command 真實執行 python/mise 等命令；missing command → EXECUTABLE_NOT_FOUND；非零 exit fail-closed"
+    },
+    {
+      "id": "AC-AES-101",
+      "requirement": "REQ-AES-062",
+      "expected": "RUNTIME PASS_TESTED：build_qualification_receipt 版本不符 → TOOL_VERSION_MISMATCH；命令失敗 → TOOL_QUALIFICATION_FAILED；版本相符 → ACTIVE receipt"
+    },
+    {
+      "id": "AC-AES-102",
+      "requirement": "REQ-AES-063",
+      "expected": "RUNTIME PASS_TESTED：D1 closure evaluate_ledger 拒 wrong plan_revision（LEDGER_PLAN_REVISION_MISMATCH）與 missing/wrong contract_digest；正確 ledger 通過"
+    },
+    {
+      "id": "AC-AES-103",
+      "requirement": "REQ-AES-064",
+      "expected": "RUNTIME PASS_TESTED：D2 `aes tools project --dag AMBP/sources.json` 成功解析 canonical dag list 與逗號/分號 depends_on；obligations 正確輸出"
+    },
+    {
+      "id": "AC-AES-104",
+      "requirement": "REQ-AES-065",
+      "expected": "RUNTIME PASS_TESTED：aes loop audit 對 r10 實物回 ok=true/STRUCTURAL_PASS_ONLY；checks dop/rcc/trc/jit/edl 全 ok；status 摘要 owner_decision_required=[]"
+    },
+    {
+      "id": "AC-AES-105",
+      "requirement": "REQ-AES-065",
+      "expected": "RUNTIME PASS_TESTED：loop audit fail-closed：缺 toolchain/EDL/decisions 或篡改 version/state/plan_revision → FAIL_CLOSED exit 1"
+    },
+    {
+      "id": "AC-AES-106",
+      "requirement": "REQ-AES-066",
+      "expected": "RUNTIME PASS_TESTED：capability-routing-decisions.json 覆蓋全部 14 能力；INVOKED 均具 raw_ref/producer/consumer/consumption_ref；NOT_TRIGGERED 具理由"
+    },
+    {
+      "id": "AC-AES-107",
+      "requirement": "REQ-AES-066",
+      "expected": "RUNTIME PASS_TESTED：routing violation 偵測（triggered+authorized 未調用、INVOKED 缺 consumer、未考慮能力、重複）"
+    },
+    {
+      "id": "AC-AES-108",
+      "requirement": "REQ-AES-067",
+      "expected": "RUNTIME PASS_TESTED：edl-r10-report.json status=IMPROVED、same_oracle=true、repaired_defects=2/actual_defects=2、baseline 98adb7e、red/after raw 存在"
+    },
+    {
+      "id": "AC-AES-109",
+      "requirement": "REQ-AES-067",
+      "expected": "RUNTIME PASS_TESTED：EDL 報告 version/ambp_revision 動態等於現行套件；tokens/cost 缺值 NOT_MEASURED；腳本無硬編版本"
+    },
+    {
+      "id": "AC-AES-110",
+      "requirement": "REQ-AES-068",
+      "expected": "RUNTIME PASS_TESTED：DOP purpose/nonblocking 有效；governance_route optional→ADVISORY；loop status 無 owner decision；acceptance 全 PASS/DOC 無阻斷狀態"
+    },
+    {
+      "id": "AC-AES-111",
+      "requirement": "REQ-AES-068",
+      "expected": "RUNTIME PASS_TESTED：r10 現行文件（GOAL/MASTER/README/blueprints/r10 目錄/top-level README/AGENTS/RELEASE）不含候選/未實作/阻斷詞樣；CEE DESCRIPTIVE_ONLY"
+    },
+    {
+      "id": "AC-AES-112",
+      "requirement": "REQ-AES-069",
+      "expected": "DOC CONTRACT_TESTED：AMBP/r10/TOOLCHAIN-COVERAGE.tsv 具名列出所有工具/技術/選型/工作流/開源方法與 disposition；FOURTH_RUNTIME=0、RUNTIME_GAP=0"
+    },
+    {
+      "id": "AC-AES-113",
+      "requirement": "REQ-AES-069",
+      "expected": "RUNTIME PASS_TESTED：無第四 runtime/scheduler；CEE 固定 DESCRIPTIVE_ONLY；退役相對優勢 claim 不恢復；ruleset 不改"
+    },
+    {
+      "id": "AC-AES-114",
+      "requirement": "REQ-AES-070",
+      "expected": "RUNTIME PASS_TESTED：sources r10 28 turns/72 REQ/83 DAG/117 AC；bundle compile+verify 6 members；OpenSpec 四 Blueprint 一致"
+    },
+    {
+      "id": "AC-AES-115",
+      "requirement": "REQ-AES-070",
+      "expected": "RUNTIME PASS_TESTED：CR-AES-027、Owner authorization r12、GOAL/MASTER/README、AMBP/r10 self-check/traceability/drift/gap-tests 存在且一致"
+    },
+    {
+      "id": "AC-AES-116",
+      "requirement": "REQ-AES-071",
+      "expected": "RUNTIME PASS_TESTED：plugin-dist runtime/version 0.9.0 同步、lock/profile/bundle digest 一致、release/aes-0.9.0-plugin.zip 同源；evidence/r10 全套存在"
+    },
+    {
+      "id": "AC-AES-117",
+      "requirement": "REQ-AES-072",
+      "expected": "RUNTIME PASS_TESTED：CI workflows 保留 pinned CKRS sibling/hash lock/manifest-before-deps；歷史 r9 evidence 與 v0.8.0 zip bytes 保留不改寫"
     }
   ]
 }

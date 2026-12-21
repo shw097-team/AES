@@ -258,6 +258,7 @@ def load_profile(root: str | Path) -> dict:
         "activation", "budget", "release_separate", "allow_unapproved_effects",
         "unknown_effect_policy", "modes", "claim_status", "purpose",
         "nonblocking", "capability_routing", "tool_realization", "closure",
+        "toolchain",
     )
     for key in required:
         if key not in profile:
@@ -367,8 +368,8 @@ def load_profile(root: str | Path) -> dict:
             _bad_profile(f"claim_status.{key} 必須是非空字串")
     if claim["native_plan_e2e"] != "LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION":
         _bad_profile("native_plan_e2e 必須維持 LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION")
-    if claim["formal_release"] != "RELEASED_MAIN_PRIMARY_V0_8_0":
-        _bad_profile("formal_release 必須等於 RELEASED_MAIN_PRIMARY_V0_8_0")
+    if claim["formal_release"] != "RELEASED_MAIN_PRIMARY_V0_9_0":
+        _bad_profile("formal_release 必須等於 RELEASED_MAIN_PRIMARY_V0_9_0")
     purpose = profile["purpose"]
     if not isinstance(purpose, dict) or purpose.get("id") != "PERSONAL_PRIVATE_COMMUNITY":
         _bad_profile("purpose.id 必須是 PERSONAL_PRIVATE_COMMUNITY")
@@ -405,8 +406,18 @@ def load_profile(root: str | Path) -> dict:
             or cl.get("require_task_and_case") is not True
             or cl.get("claim_ceiling") != "STRUCTURAL_PASS_ONLY"):
         _bad_profile("closure 契約不符 r9")
-    if profile.get("runtime") != "V080_FULLSTACK_FSC_IMPLEMENTED_LOCAL_TESTED":
-        _bad_profile("runtime 必須是 V080_FULLSTACK_FSC_IMPLEMENTED_LOCAL_TESTED")
+    if profile.get("runtime") != "V090_FULLSTACK_R10_IMPLEMENTED_LOCAL_TESTED":
+        _bad_profile("runtime 必須是 V090_FULLSTACK_R10_IMPLEMENTED_LOCAL_TESTED")
+    tc = profile.get("toolchain")
+    if not isinstance(tc, dict):
+        _bad_profile("toolchain 必須是物件")
+    if (tc.get("registry") != "core/toolchains/r10-toolchain.json"
+            or tc.get("required_tools") != ["openspec", "mise", "rea", "zizmor",
+                                             "node", "python", "pytest", "git"]
+            or tc.get("all_required") != "QUALIFIED_ACTIVE"):
+        _bad_profile("toolchain 契約不符 r10")
+    if profile["closure"].get("r10_cohort") != ["REQ-AES-061", "REQ-AES-072"]:
+        _bad_profile("closure.r10_cohort 必須是 REQ-AES-061..072")
     return profile
 
 

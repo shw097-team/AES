@@ -1,24 +1,24 @@
-# HANDOFF — AES 全棧 v0.8.0 / AMBP r9（2026-12-21）
+# HANDOFF — AES 全棧 v0.9.0 / AMBP r10（2026-12-21）
 
 ## 0. 一句話狀態
 
-本 SESSION 完成 FSC-2026.12.21-r1 全棧閉環升級：DOP／RCC／TRC／EDL／JIT 投影、CI 修補、closure preflight、EDL Tier B、AMBP r9、版本化 v0.8.0 與 GitHub 推送。**不要重做 promotion 或改寫 r8 及更早的 tags／ZIP bytes／歷史 evidence。**
+本 SESSION 完成 AMBP r9 → r10 全棧落地：工具鏈真實安裝與 TRC qualification、closure strict identity（D1）、canonical DAG（D2）、整合 `aes loop audit`、JIT per-task routing、real-defect EDL、release v0.9.0 與 GitHub 推送。**不要改寫 r9 及更早的 tags／ZIP bytes／歷史 evidence。**
 
 ## 1. 新 SESSION 先讀（順序）
 
-1. `CLOSEOUT.md`
-2. `README.md` → `AGENTS.md` → `AMBP/README.md` → `AMBP/GOAL.md` → `AMBP/MASTER-BLUEPRINT.md`
-3. `AMBP/r9/SELF-CHECK-REPORT.md`、`AMBP/r9/TOOLCHAIN-COVERAGE.tsv`、`AMBP/r9/DESTRUCTIVE-GAP-TESTS.json`
-4. `evidence/r9/RELEASE-RECEIPT.json`、`evidence/r9/SELF-CHECK.json`、`evidence/r9/install-probe.json`、`research/aes-fullstack-fsc-r9-2026-12-21/delivery-evidence/remote-readback.json`
-5. `AMBP/governance/CR-REGISTER.md`（CR-AES-026）、`AMBP/OWNER-AUTHORIZATION-2026-12-21-r11.md`
+1. `CLOSEOUT.md` → `README.md` → `AGENTS.md` → `AMBP/README.md` → `AMBP/GOAL.md` → `AMBP/MASTER-BLUEPRINT.md`
+2. `AMBP/r10/SELF-CHECK-REPORT.md`、`AMBP/r10/TOOLCHAIN-COVERAGE.tsv`、`AMBP/r10/DESTRUCTIVE-GAP-TESTS.json`
+3. `evidence/r10/RELEASE-RECEIPT.json`、`evidence/r10/SELF-CHECK.json`、`evidence/r10/loop-audit.json`、`evidence/r10/install-probe.json`
+4. `research/aes-fullstack-r10-2026-12-21/delivery-evidence/remote-readback.json`（workspace）
+5. `AMBP/governance/CR-REGISTER.md`（CR-AES-027）、`AMBP/OWNER-AUTHORIZATION-2026-12-21-r12.md`
 
 ## 2. 現行版本與位置
 
-- AES `0.8.0`（AMBP `2026.12.21-r9`）：tag `v0.8.0`。
-- AES-CKRS `0.6.0`（樹 `6ec12a4d…`）；AES-PA-ASES Blueprint Compiler `0.4.0`／FDE Stack `0.2.0`（本輪未改動其 repo）。
-- Release ZIP：`release/aes-0.8.0-plugin.zip`（199,031 bytes；SHA-256 `c22a945eff772072f714f8cbfcf007aaa2dbb0e4c3689d2c782dd6d8d05c0f0c`）。
-- AMBP digest：bundle `35d7241c…`；content `ab1fde9a…`。
-- 歷史 r8 artifacts 與 v0.5.0/v0.6.0/v0.6.1/v0.7.0 ZIP bytes 保留。
+- AES `0.9.0`（AMBP `2026.12.21-r10`）：tag `v0.9.0`。
+- 工具鏈 QUALIFIED_ACTIVE：OpenSpec `2.4.1`、mise `2026.12.14`、REA `7.2.0`、zizmor `1.33.1`、Node `24.24.0`、Python `3.11.9`、pytest `9.1.1`、Git `2.53.0`；註冊 `core/toolchains/r10-toolchain.json`。
+- Release ZIP：`release/aes-0.9.0-plugin.zip`（279,990 bytes；SHA-256 `d60acf598c1bc6d482d3b679ab0f3a84a6168dc478a643eb5e8830c09252b224`）。
+- AMBP digest：bundle `8679e17e…`；content `fe3a1a13…`。
+- 歷史 r9/r8 artifacts 與 v0.5.0/v0.6.0/v0.6.1/v0.7.0/v0.8.0 ZIP bytes 保留。
 
 ## 3. 開工驗證（唯讀）
 
@@ -27,25 +27,19 @@ $env:PYTHONDONTWRITEBYTECODE = "1"
 $env:PYTHONUTF8 = "1"
 $env:PYTHONPATH = "C:\Projects\Agent_Workspace\AES_Workspace\AES\src"
 python -B -m aes version
-python -B -m aes doctor --ckrs-root "C:\Projects\Agent_Workspace\AES_Workspace\AES-CKRS\plugin-dist\ckrs"
-python -B -m aes closure project --out AMBP/r9/closure-contract.json
+python -B -m aes loop audit --out evidence\r10\loop-audit.json
+python -B -m aes loop status
 python -B -m pytest -o addopts='' -q -p no:cacheprovider
-codex plugin list --json
+python -B -m aes verify-manifest --manifest DELIVERY-MANIFEST.json --run-dir .
 ```
 
-- 新 SESSION 看新 skill 需由新對話重新載入已安裝 plugin；本 SESSION 已載入之舊 skill 快取不代表未安裝新版本。
+## 4. 非阻斷可選（不影響全功能、不提醒）
 
-## 4. 未完成／可選待辦（不阻斷）
-
-- 作品授權維持現狀（全部權利保留）。
-- 外部獨立評測不執行（Owner 已裁定）。
-- J5／宿主簽章維持待簽（不阻斷本地全功能）。
-- GitHub ruleset／required check 未改；TCP 4.1/2.2 外部候選（OpenSpec/mise/REA）未安裝，屬 candidate 狀態。
-- GPT 平台重新上傳 `release/aes-0.8.0-plugin.zip` 由使用者於平台操作。
+- 作品授權维持現狀；外部獨立評測不執行；J5/宿主簽章待簽；ruleset 不變。
+- 條件式工具（Docling/MarkItDown/Playwright/MCP/Dev Container 等）為 JIT_ON_DEMAND，TRC trigger 成立才由 Execute 在授權下安裝。
 
 ## 5. 紅線
 
-- 不改寫已發布 tags／ZIP bytes／歷史 evidence（含 r8）；舊版本保留於 git 歷史與 `archive/`。
-- 原始上游 `PA-ASES_Workspace`／`CKRS_Workspace`／`AES_Workspace/source` 唯讀。
-- 憑證只經本機 helper／環境在記憶體讀取，不進 repo/log/argv/artifact。
-- 本地證據 `TEST_ENV_ONLY`、`host_authenticity_verified=false`；不得冒充宿主簽章、J5 或 formal qualification；CEE 固定 `DESCRIPTIVE_ONLY`。
+- 不改寫已發布 tags／ZIP bytes／歷史 evidence（含 r9/r8）；原始上游唯讀。
+- 憑證只由本機 helper／環境記憶體使用，不進 repo/log/argv/artifact。
+- 本地證據 TEST_ENV_ONLY、host_authenticity_verified=false；CEE 固定 DESCRIPTIVE_ONLY；不冒充宿主簽章/J5/formal qualification。

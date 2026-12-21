@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "kind": "AES_CAPABILITY_ROUTING_DECISIONS",
+  "revision": "2026.12.21-r10",
+  "mission": "AES-R10-FULLSTACK-LANDING",
+  "tasks": {
+    "AES-R10-FULLSTACK": [
+      {
+        "capability": "ckrs_knowledge_search",
+        "status": "INVOKED",
+        "trigger": true,
+        "authorized": true,
+        "reason": "locate AMBP r9 baseline and toolchain references",
+        "raw_ref": "evidence/r10/toolchain/openspec-probe.json",
+        "producer": "ckrs_knowledge_search",
+        "consumer": "pa_oirp",
+        "consumption_ref": "AMBP/sources.json#U28"
+      },
+      {
+        "capability": "ckrs_research",
+        "status": "INVOKED",
+        "trigger": true,
+        "authorized": true,
+        "reason": "cross-check external tool candidates and versions",
+        "raw_ref": "evidence/r10/toolchain/RECEIPTS.json",
+        "producer": "ckrs_research",
+        "consumer": "pa_sbb",
+        "consumption_ref": "core/toolchains/r10-toolchain.json"
+      },
+      {
+        "capability": "ckrs_aikd",
+        "status": "NOT_TRIGGERED",
+        "trigger": false,
+        "authorized": false,
+        "reason": "r10 delta is a small typed contract with no large heterogeneous corpus to distill"
+      },
+      {
+        "capability": "ckrs_technical_investigation",
+        "status": "INVOKED",
+        "trigger": true,
+        "authorized": true,
+        "reason": "investigate mise postinstall failure and REA Node engine requirement",
+        "raw_ref": "evidence/r10/dogfood/after-d2.txt",
+        "producer": "ckrs_technical_investigation",
+        "consumer": "pa_rca_specialist",
+        "consumption_ref": "evidence/r10/dogfood/edl-r10-report.json#D2"
+      },
+      {
+        "capability": "ckrs_evidence_verification",
+        "status": "INVOKED",
+        "trigger": true,
+        "authorized": true,
+        "reason": "verify r9 baseline facts and tool versions before qualification",
+        "raw_ref": "evidence/r10/dogfood/after-d1.txt",
+        "producer": "ckrs_evidence_verification",
+        "consumer": "fde_assure",
+        "consumption_ref": "evidence/r10/loop-audit.json"
+      },
+      {
+        "capability": "ckrs_rca_research",
+        "status": "INVOKED",
+        "trigger": true,
+        "authorized": true,
+        "reason": "discriminate root causes D1 closure identity and D2 canonical DAG parse",
+        "raw_ref": "evidence/r10/dogfood/oracle/repro_d1.py",
+        "producer": "ckrs_rca_research",
+        "consumer": "pa_rca_specialist",
+        "consumption_ref": "evidence/r10/dogfood/edl-r10-report.json"
+      },
+      {
+        "capability": "pa_oirp",
+        "status": "INVOKED",
+        "trigger": true,
+        "authorized": true,
+        "reason": "freeze Owner U28 authorization atoms into AMBP sources",
+        "raw_ref": "AMBP/sources.json",
+        "producer": "pa_oirp",
+        "consumer": "pa_compiler",
+        "consumption_ref": "AMBP/bundle/packs/01-intent-outcomes.md"
+      },
+      {
+        "capability": "pa_sbb",
+        "status": "INVOKED",
+        "trigger": true,
+        "authorized": true,
+        "reason": "select and admit OpenSpec/mise/REA/zizmor with license and rollback",
+        "raw_ref": "core/toolchains/r10-toolchain.json",
+        "producer": "pa_sbb",
+        "consumer": "fde_execute",
+        "consumption_ref": "evidence/r10/toolchain/RECEIPTS.json"
+      },
+      {
+        "capability": "aes_cee",
+        "status": "NOT_TRIGGERED",
+        "trigger": false,
+        "authorized": false,
+        "reason": "no relative-effect evaluation requested; CEE remains DESCRIPTIVE_ONLY and no claim is made"
+      },
+      {
+        "capability": "pa_compiler",
+        "status": "INVOKED",
+        "trigger": true,
+        "authorized": true,
+        "reason": "compile AMBP r10 four PACKs and bundle",
+        "raw_ref": "AMBP/bundle/bundle.json",
+        "producer": "pa_compiler",
+        "consumer": "fde_assure",
+        "consumption_ref": "evidence/r10/loop-audit.json#rcc"
+      },
+      {
+        "capability": "pa_rca_specialist",
+        "status": "INVOKED",
+        "trigger": true,
+        "authorized": true,
+        "reason": "record D1/D2 root-cause repair handoff with same oracle rerun",
+        "raw_ref": "evidence/r10/dogfood/edl-r10-report.json",
+        "producer": "pa_rca_specialist",
+        "consumer": "fde_execute",
+        "consumption_ref": "evidence/r10/dogfood/after-d1.txt"
+      },
+      {
+        "capability": "fde_execute",
+        "status": "INVOKED",
+        "trigger": true,
+        "authorized": true,
+        "reason": "install qualified toolchain and implement r10 runtime fixes",
+        "raw_ref": "evidence/r10/toolchain/RECEIPTS.json",
+        "producer": "fde_execute",
+        "consumer": "fde_assure",
+        "consumption_ref": "evidence/r10/loop-audit.json#trc"
+      },
+      {
+        "capability": "fde_assure",
+        "status": "INVOKED",
+        "trigger": true,
+        "authorized": true,
+        "reason": "run AES/PA/CKRS regression plus loop audit and freshness checks",
+        "raw_ref": "evidence/r10/pytest-aes.txt",
+        "producer": "fde_assure",
+        "consumer": "main",
+        "consumption_ref": "evidence/r10/loop-audit.json"
+      },
+      {
+        "capability": "fde_deliver",
+        "status": "INVOKED",
+        "trigger": true,
+        "authorized": true,
+        "reason": "build release v0.9.0, install probe, push and remote readback",
+        "raw_ref": "evidence/r10/install-probe.json",
+        "producer": "fde_deliver",
+        "consumer": "owner",
+        "consumption_ref": "evidence/r10/RELEASE-RECEIPT.json"
+      }
+    ]
+  },
+  "claim_ceiling": "TEST_ENV_ONLY"
+}

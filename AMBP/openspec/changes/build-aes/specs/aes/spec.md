@@ -523,3 +523,99 @@ AMBP r9 定案與交付：以 PA Blueprint Compiler 重編 r9 bundle（四 PACK/
 #### Scenario: AMBP r9 定案與交付
 - **WHEN** 驗證 REQ-AES-060 的實作、負測與 runtime 輸出
 - **THEN** 合規輸入通過；缺件、tamper、越權、錯狀態或失敗證據 fail-closed，並保留 TEST_ENV_ONLY raw evidence。
+
+### Requirement: REQ-AES-061 — 工具鏈真實安裝與鑑定
+
+工具鏈真實安裝與鑑定：於授權本機實際安裝 OpenSpec 2.4.1（npm @fission-ai/openspec，MIT，前版 2.0.0 rollback）、mise 2026.12.14（jdx/mise 官方 GitHub zip，MIT）、REA 7.2.0（npm rea-agents + Node 24.24.0，MIT）、zizmor 1.33.1（PyPI wheel，MIT）；每個工具執行真實 --version 探針、記錄版本/path/executable sha256/output sha256/授權/rollback；r10 現行矩陣不得再出現候選或未鑑定狀態。
+
+#### Scenario: 工具鏈真實安裝與鑑定
+- **WHEN** 驗證 REQ-AES-061 的實作、負測與 runtime 輸出
+- **THEN** 合規輸入通過；缺件、tamper、版本漂移或失敗證據 fail-closed，並保留 TEST_ENV_ONLY raw evidence。
+
+### Requirement: REQ-AES-062 — TRC 可執行資格化
+
+TRC 可執行資格化：tool_realization 新增 execute_qualification_command 與 build_qualification_receipt；真實執行命令、解析 resolved executable、版本與 pin 完全相符才產生 ACTIVE receipt，失敗或版本不符 fail-closed；scripts/qualify_toolchain_r10.py 產生 core/toolchains/r10-toolchain.json（8 工具：openspec/mise/rea/zizmor/node/python/pytest/git）與逐工具 probe raw。
+
+#### Scenario: TRC 可執行資格化
+- **WHEN** 驗證 REQ-AES-062 的實作、負測與 runtime 輸出
+- **THEN** 合規輸入通過；缺件、tamper、版本漂移或失敗證據 fail-closed，並保留 TEST_ENV_ONLY raw evidence。
+
+### Requirement: REQ-AES-063 — RCC strict identity 修補（真實缺陷 D1）
+
+RCC strict identity 修補（真實缺陷 D1）：closure 新增 contract_digest；project_universe 帶 plan_revision；evaluate_ledger 拒絕錯 plan_revision、錯 contract_digest、mission 不一致；保留既有 exact-case/dependency/subject/oracle 檢查。
+
+#### Scenario: RCC strict identity 修補（真實缺陷 D1）
+- **WHEN** 驗證 REQ-AES-063 的實作、負測與 runtime 輸出
+- **THEN** 合規輸入通過；缺件、tamper、版本漂移或失敗證據 fail-closed，並保留 TEST_ENV_ONLY raw evidence。
+
+### Requirement: REQ-AES-064 — 工具義務 canonical DAG 解析修補（真實缺陷 D2）
+
+工具義務 canonical DAG 解析修補（真實缺陷 D2）：`aes tools project --dag AMBP/sources.json` 支援 sources.json 的 dag list、{'tasks': ...}、list 與 map；depends_on 以逗號與分號分割；正確檢查 consumer 存在與 install_task 直接依賴邊。
+
+#### Scenario: 工具義務 canonical DAG 解析修補（真實缺陷 D2）
+- **WHEN** 驗證 REQ-AES-064 的實作、負測與 runtime 輸出
+- **THEN** 合規輸入通過；缺件、tamper、版本漂移或失敗證據 fail-closed，並保留 TEST_ENV_ONLY raw evidence。
+
+### Requirement: REQ-AES-065 — 全棧 LOOP 稽核 runtime
+
+全棧 LOOP 稽核 runtime：新增 stdlib src/aes/loop_audit.py 與 `aes loop audit|status`；整合 DOP profile、RCC closure contract+ledger、TRC r10 registry、JIT routing decisions、EDL real-defect report；輸出 AES_LOOP_AUDIT_RECEIPT，任何缺件/tamper/版本漂移 → FAIL_CLOSED exit 1。
+
+#### Scenario: 全棧 LOOP 稽核 runtime
+- **WHEN** 驗證 REQ-AES-065 的實作、負測與 runtime 輸出
+- **THEN** 合規輸入通過；缺件、tamper、版本漂移或失敗證據 fail-closed，並保留 TEST_ENV_ONLY raw evidence。
+
+### Requirement: REQ-AES-066 — JIT 能力路由決策矩陣
+
+JIT 能力路由決策矩陣：evidence/r10/capability-routing-decisions.json 對 14 個具名能力逐一裁決（INVOKED/NOT_TRIGGERED），每個 INVOKED 具 raw_ref/producer/consumer/consumption_ref；NOT_TRIGGERED 有理由；loop audit 以 capability_routing.evaluate_routing 全量驗證，觸發未調用/孤兒輸出/未考慮能力 fail-closed。
+
+#### Scenario: JIT 能力路由決策矩陣
+- **WHEN** 驗證 REQ-AES-066 的實作、負測與 runtime 輸出
+- **THEN** 合規輸入通過；缺件、tamper、版本漂移或失敗證據 fail-closed，並保留 TEST_ENV_ONLY raw evidence。
+
+### Requirement: REQ-AES-067 — 真實缺陷 EDL Tier B
+
+真實缺陷 EDL Tier B：保留 baseline 98adb7e 的 red-d1/red-d2 raw 與修補後 after-d1/after-d2 raw、oracle 輸入檔案與 digest；scripts/edl_r10_report.py 產生 evidence/r10/dogfood/edl-r10-report.json：status=IMPROVED、same_oracle=true、repaired_defects=2/actual_defects=2、tokens/cost=NOT_MEASURED、version/ambp_revision 動態相符。
+
+#### Scenario: 真實缺陷 EDL Tier B
+- **WHEN** 驗證 REQ-AES-067 的實作、負測與 runtime 輸出
+- **THEN** 合規輸入通過；缺件、tamper、版本漂移或失敗證據 fail-closed，並保留 TEST_ENV_ONLY raw evidence。
+
+### Requirement: REQ-AES-068 — DOP 強制與 Owner 摘要
+
+DOP 強制與 Owner 摘要：profile purpose=PERSONAL_PRIVATE_COMMUNITY、nonblocking 三項；`aes loop status` 回報 purpose 與 owner_decision_required=[]；loop audit DOP check fail-closed；r10 現行文件中作品授權/外部評測/J5 僅為非阻斷可選待辦，不出現 blocking/HOLD 詞樣；所有 acceptance 無未完成狀態。
+
+#### Scenario: DOP 強制與 Owner 摘要
+- **WHEN** 驗證 REQ-AES-068 的實作、負測與 runtime 輸出
+- **THEN** 合規輸入通過；缺件、tamper、版本漂移或失敗證據 fail-closed，並保留 TEST_ENV_ONLY raw evidence。
+
+### Requirement: REQ-AES-069 — r10 具名工具/技術/選型/工作流/開源覆蓋矩陣
+
+r10 具名工具/技術/選型/工作流/開源覆蓋矩陣：AMBP/r10/TOOLCHAIN-COVERAGE.tsv 以 QUALIFIED_ACTIVE/REUSE_NATIVE/JIT_ON_DEMAND/NONBLOCKING_OPTIONAL_ONLY/REJECTED_DUPLICATE_CORE/METHOD_ONLY 具名列出每個工具與方法（OpenSpec/mise/REA/zizmor/Node/Python/pytest/Git/Native Codex/QMD/rg/parsers/CKRS specialists/Docling/MarkItDown/Playwright/MCP/Dev Container/Promptfoo/Inspect/Ragas/TruLens/DeepEval/Temporal/LangGraph/Beads/Ralph/HarnessFlow 等）；FOURTH_RUNTIME=0、NEW_SCHEDULERS=0、NEW_RUNTIMES=0、RUNTIME_GAP=0、CEE=DESCRIPTIVE_ONLY、RULESET_CHANGE=0。
+
+#### Scenario: r10 具名工具/技術/選型/工作流/開源覆蓋矩陣
+- **WHEN** 驗證 REQ-AES-069 的實作、負測與 runtime 輸出
+- **THEN** 合規輸入通過；缺件、tamper、版本漂移或失敗證據 fail-closed，並保留 TEST_ENV_ONLY raw evidence。
+
+### Requirement: REQ-AES-070 — AMBP r10 定案與版本 0.9.0
+
+AMBP r10 定案與版本 0.9.0：sources 28 turns/72 REQ/83 DAG/117 AC；REQ-061..072、T70..T83、AC-98..117；更新四 Blueprint、OpenSpec、CR-AES-027、Owner authorization r12、GOAL/MASTER/README；以 PA Blueprint Compiler 重編 bundle；profile/lock/plugin-dist/runtime/version 全部同步 0.9.0/r10。
+
+#### Scenario: AMBP r10 定案與版本 0.9.0
+- **WHEN** 驗證 REQ-AES-070 的實作、負測與 runtime 輸出
+- **THEN** 合規輸入通過；缺件、tamper、版本漂移或失敗證據 fail-closed，並保留 TEST_ENV_ONLY raw evidence。
+
+### Requirement: REQ-AES-071 — r10 證據與全量回歸
+
+r10 證據與全量回歸：evidence/r10 包含 toolchain probes、EDL red/after raw＋report、loop audit receipt、AES/PA/CKRS pytest raw、secret scan 0、isolated install probe、release receipt、SELF-CHECK、LOOP-LOG；AES full pytest 全綠；PA/CKRS plugin-dist 回歸通過；GitHub Actions validate 同 SHA success。
+
+#### Scenario: r10 證據與全量回歸
+- **WHEN** 驗證 REQ-AES-071 的實作、負測與 runtime 輸出
+- **THEN** 合規輸入通過；缺件、tamper、版本漂移或失敗證據 fail-closed，並保留 TEST_ENV_ONLY raw evidence。
+
+### Requirement: REQ-AES-072 — r10 升格、推送與 readback
+
+r10 升格、推送與 readback：release/aes-0.9.0-plugin.zip、DELIVERY-MANIFEST 更新、commit/push main、tag v0.9.0、GitHub Release、remote readback main/tag/Actions success；歷史 r9 與更早 tags/bytes/evidence 保留不改寫；外部評測/J5/作品授權維持非阻斷可選待辦。
+
+#### Scenario: r10 升格、推送與 readback
+- **WHEN** 驗證 REQ-AES-072 的實作、負測與 runtime 輸出
+- **THEN** 合規輸入通過；缺件、tamper、版本漂移或失敗證據 fail-closed，並保留 TEST_ENV_ONLY raw evidence。

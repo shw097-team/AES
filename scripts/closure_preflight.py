@@ -129,7 +129,18 @@ def main(argv):
         if len(argv) != 2:
             raise ValueError("usage: closure_preflight.py contract.json ledger.json")
         c, p = [json.loads(Path(q).read_text(encoding="utf-8")) for q in argv]
-        errors = inspect(c, p)
+        if isinstance(c, dict) and c.get("kind") == "AES_RCC_CLOSURE_CONTRACT":
+            # Actual AMBP r9/r10 closure contract schema: reuse the canonical
+            # stdlib projection/ledger evaluator instead of a divergent schema.
+            import sys
+            src = str(Path(__file__).resolve().parents[1] / "src")
+            if src not in sys.path:
+                sys.path.insert(0, src)
+            from aes import closure
+            res = closure.evaluate_ledger(c, p)
+            errors = res["errors"]
+        else:
+            errors = inspect(c, p)
     except (ValueError, KeyError, TypeError, OSError) as exc:
         errors = [str(exc)]
     print(json.dumps({"status": "FAIL_CLOSED" if errors else "STRUCTURAL_PASS_ONLY",

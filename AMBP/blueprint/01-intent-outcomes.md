@@ -1,4 +1,4 @@
-# 01 — Intent & Outcomes（AES v0.8.0／AMBP 2026.12.21-r9）
+# 01 — Intent & Outcomes（AES v0.9.0／AMBP 2026.12.21-r10）
 
 ## 1. Owner 原意
 
@@ -33,3 +33,10 @@
 - 能力優先：必要能力不得被定義為 optional 或遺漏；外部資格/授權維持真實狀態但不阻斷日常個人工程；真正的安全、授權、秘密與不可逆邊界仍保留。
 - 全量考慮能力、只調用 triggered 能力；正確的 NOT_TRIGGERED/BLOCKED/SKIPPED_BY_POLICY 都要有理由，避免孤兒能力與無故繞過。
 - 成果以實際可用、可回復、可驗證為準，不以新增治理文件、收據或守衛代替能力改善；CEE 固定 DESCRIPTIVE_ONLY。
+
+
+## 6. r10 全棧落地（AES 0.9.0 / AMBP r10）
+
+- 把 r9 的 DOP/RCC/TRC/JIT/EDL 投影完整落地為真實 runtime：工具鏈真實安裝與命令鑑定、closure strict identity、canonical DAG 修補、整合 loop audit、真實缺陷 EDL。
+- 消除所有候選、未實作、待實作與阻斷詞樣：必要工具全部 QUALIFIED_ACTIVE；條件式工具 JIT_ON_DEMAND；外部評測/J5/作品授權是非阻斷可選。
+- 無第四 runtime/scheduler；CEE 固定 DESCRIPTIVE_ONLY；所有證據 TEST_ENV_ONLY、host_authenticity_verified=false。

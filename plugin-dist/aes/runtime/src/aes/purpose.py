@@ -40,3 +40,20 @@ def governance_route(item: dict) -> dict:
                 "reason": "formal qualification is not a local-use precondition"}
     return {"disposition": "OWNER_DECISION_IF_SCOPE_CHANGES", "blocks": list(affected), "kind": kind,
             "reason": "scope change requires explicit owner authorization"}
+
+
+def owner_decisions(items: list[dict]) -> list[dict]:
+    """Return only genuinely scope-changing items needing an Owner decision.
+
+    Advisory/non-blocking owner-decided items are dropped here so callers do
+    not repeatedly ask the Owner about already-decided optional matters.
+    """
+    out: list[dict] = []
+    for item in items if isinstance(items, list) else []:
+        if not isinstance(item, dict):
+            continue
+        route = governance_route(item)
+        if route.get("disposition") == "OWNER_DECISION_IF_SCOPE_CHANGES":
+            out.append({"kind": item.get("kind"), "reason": route.get("reason"),
+                        "affected_scope": route.get("blocks", [])})
+    return out

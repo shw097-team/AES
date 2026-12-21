@@ -138,6 +138,7 @@
 \
 你必須針對任務目標，對全部相關資料進行「研究分析+交叉比對」，再進行客觀公正、不帶預設立場的鑑定、評估、高信心度裁決，不可用"如果、可能、須測試"的角度回答，最後以文字提出完整報告。
 - `U27` [explicit] 用戶授權你進行「AES全棧 LOOP」任務：必須掛載使用新版 AES、AES-CKRS、AES-PA-ASES Blueprint Compiler、AES-PA-ASES FDE Stack 外掛程式＋對應工具鏈；跨 SESSION 讀取 AES 0.7.0 HANDOFF，以《AES全棧工程閉環_升級藍圖》為主參考藍圖，整合《AES 全棧閉環_升級_討論》對 AES 全棧的升級規劃，依用戶現況、原始意圖、設計原意、需求、目標對現版 AMBP 完整升級、修補、擴充並自檢修補；設置 goal/PLAN/任務清單，以多子代理並行＋JIT orchestration+HARNESS+LOOP+動態 DAG 進行編制升級→檢測/審查→研究→RCA→修補→回歸→驗收；涵蓋破壞性缺漏測試、來源反向檢查、整合/升級回歸、飄移、需求覆蓋、工具/技術/選型/工作流/開源覆蓋度具名防降級、落地可行性、單一 Owner、Native E2E、無人值守、內部衝突阻斷鏈路治理過重；產出可執行施工的升級新版定案 AMBP 並升格主用；授權使用本地憑證 GITHUB-REPO_SHW097-4.txt 推送至執行目標 REPO。
+- `U28` [explicit] 用戶授權進行 AES全棧 LOOP：以《AES全棧工程閉環_升級藍圖》為主藍圖，把新版 AES AMBP 完整落地，對 AES 全棧完整實作施工+升級+擴充；安裝並鑑定工具鏈（OpenSpec/mise/REA/zizmor 等）；以 JIT orchestration+HARNESS+LOOP+動態 DAG 自動化施工/升級/安裝工具鏈→實跑/檢測/審查→研究→RCA→修補→回歸→驗收；不可留下候選、未實作能力、PLANNED、runtime 缺口、HOLD；授權以本機憑證推送執行目標 REPO；外部獨立評測、J5/宿主簽章不影響全功能，列可選待辦不阻斷不提醒。
 
 ## 已記錄衝突／取代
 
@@ -153,3 +154,4 @@
 - 不宣稱 host attestation、無限制 Native Plan E2E 已通過、正式 qualification、release 或解除 HOLD/license；R2-P7-PG 與 R2-P8 仍 PLANNED
 - 不捏造 telemetry、raw event、child agent ID、worktree、許可證或簽章；缺值保留 UNKNOWN/MISSING/NOT_RUN
 - 不新增第四 plugin/runtime/scheduler/daemon/第二 canonical writer；不改 GitHub ruleset/required check；不量測或恢復已撤回之相對優勢比較 claim；外部獨立評測不下載不執行（僅可選待辦）
+- r10 不新增第四 plugin/runtime/scheduler/daemon；不改 GitHub ruleset/required check；不執行外部獨立評測、不要求 J5/宿主簽章；作品授權維持現狀；CEE 固定 DESCRIPTIVE_ONLY

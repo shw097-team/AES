@@ -1,4 +1,4 @@
-# 04 — Implementation & Verification（AES v0.8.0／AMBP 2026.12.21-r9）
+# 04 — Implementation & Verification（AES v0.9.0／AMBP 2026.12.21-r10）
 
 ## 1. P8 runtime 實作落點
 
@@ -85,3 +85,20 @@ PA／CKRS 各自全量回歸與 plugin ZIP tree 驗證見 `evidence/r8/`。
 - 本地證據 `TEST_ENV_ONLY`、`host_authenticity_verified=false`；不冒充宿主簽章/J5/formal qualification。
 - 歷史 r8 與更早 evidence/tag/ZIP bytes 不改寫；原始上游唯讀；ruleset 不變；無第四 plugin/runtime/scheduler。
 - 作品授權維持現狀；外部獨立評測、J5/宿主簽章為可選待辦；CEE 固定 DESCRIPTIVE_ONLY。
+
+
+## 10. r10 全棧落地實作落點（AES 0.9.0）
+
+| 需求 | 實作落點 | 測試 |
+|---|---|---|
+| REQ-061/062 工具鏈 | `scripts/qualify_toolchain_r10.py`、`src/aes/tool_realization.py`、`core/toolchains/r10-toolchain.json` | `tests/test_ambp_r10_upgrade.py::test_r10_toolchain_registry_real`、`::test_r10_qualification_runner` |
+| REQ-063/064 D1/D2 | `src/aes/closure.py`、`src/aes/cli.py` | `::test_r10_closure_strict_identity`、`::test_r10_tools_project_sources_dag` |
+| REQ-065/066/068 loop | `src/aes/loop_audit.py`、`cli.py`、`evidence/r10/capability-routing-decisions.json` | `::test_r10_loop_audit_integrated`、`::test_r10_loop_audit_fail_closed`、`::test_r10_dop_and_no_hold` |
+| REQ-067 EDL | `scripts/edl_r10_report.py`、`evidence/r10/dogfood/*` | `::test_r10_edl_real_defects` |
+| REQ-069 matrix | `AMBP/r10/TOOLCHAIN-COVERAGE.tsv` | `::test_r10_toolchain_matrix_and_anti_downgrade` |
+| REQ-070..072 delivery | AMBP r10/bundle/lock/plugin-dist/release v0.9.0/evidence r10 | `::test_r10_sources_bundle_and_docs`、`::test_r10_release_sync_and_evidence`、`::test_r10_ci_contract` |
+
+## 11. r10 驗收結果（本地 TEST_ENV_ONLY）
+
+- sources：28 turns／72 REQ（001..072）／83 DAG（T01..T83）／117 AC（01..117）；無未完成／阻斷案例。
+- 必要工具 8 項全部 QUALIFIED_ACTIVE；EDL Tier B 真實缺陷 2/2 修復；loop audit STRUCTURAL_PASS_ONLY；全量回歸與 CI same SHA success。

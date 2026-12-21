@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "kind": "AES_AMBP_SELF_CHECK",
+  "revision": "2026.12.21-r10",
+  "version": "0.9.0",
+  "status": "PASS",
+  "acceptance_total": 117,
+  "new_ac_count": 20,
+  "requirements_total": 72,
+  "dag_total": 83,
+  "turns_total": 28,
+  "toolchain": {
+    "required": 8,
+    "qualified_active": 8
+  },
+  "real_defect_edl": {
+    "status": "IMPROVED",
+    "defects": [
+      "D1",
+      "D2"
+    ],
+    "same_oracle": true
+  },
+  "loop_audit": {
+    "status": "STRUCTURAL_PASS_ONLY",
+    "checks": [
+      "dop",
+      "rcc",
+      "trc",
+      "jit",
+      "edl"
+    ]
+  },
+  "checks": {
+    "destructive_gap_tests": 12,
+    "source_reverse_check": true,
+    "integration_regression": true,
+    "drift_audit": true,
+    "coverage_audit": true,
+    "toolchain_named_matrix": true,
+    "anti_downgrade": true,
+    "feasibility": true,
+    "single_owner_native_unattended": true,
+    "governance_weight_audit": true
+  },
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "tests": {
+    "aes": "213 passed, 2 skipped",
+    "pa": "750 passed, 1 skipped",
+    "ckrs_plugin_dist": "45 passed"
+  }
+}

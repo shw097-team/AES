@@ -54,3 +54,20 @@
 - [x] T68／PASS_TESTED（REQ-060）：r9 自檢（破壞性缺漏/來源反向/整合回歸/飄移/覆蓋/防降級/可行/治理）
 - [x] T69／PASS_TESTED（REQ-060）：commit/push/tag v0.8.0/remote readback；歷史 bytes 不改寫
 - [x] sources r9：27 turns／60 REQ／69 DAG／97 AC；AC-78..97 PASS_TESTED（AC-93 DOC_CONTRACT_TESTED）。
+
+## r10 全棧落地（2026.12.21-r10）
+
+- [x] T70／PASS_TESTED（REQ-061）：OpenSpec 2.4.1/mise 2026.12.14/REA 7.2.0/Node 24.24.0/zizmor 1.33.1 實際安裝＋版本探針
+- [x] T71／PASS_TESTED（REQ-062）：qualify_toolchain_r10.py 執行 8 工具真實命令並產生 ACTIVE TRC receipts
+- [x] T72／PASS_TESTED（REQ-063）：D1 closure strict plan_revision/contract_digest/mission identity 修補
+- [x] T73／PASS_TESTED（REQ-064）：D2 tools project canonical sources.json DAG 與逗號/分號解析修補
+- [x] T74／PASS_TESTED（REQ-067）：真實缺陷 D1/D2 red→修補→同 oracle 綠 EDL Tier B 報告
+- [x] T75／PASS_TESTED（REQ-065）：loop audit|status 整合 RCC/TRC/JIT/EDL/DOP fail-closed
+- [x] T76／PASS_TESTED（REQ-066）：14 能力 JIT routing decisions 全量具名並由 loop audit 驗證
+- [x] T77／PASS_TESTED（REQ-068）：DOP purpose/nonblocking 強制、owner_decision_required=[]、optional 非阻斷
+- [x] T78／DOC_CONTRACT_TESTED（REQ-069）：r10 具名工具矩陣、無候選/缺口詞樣、防降級
+- [x] T79／PASS_TESTED（REQ-070）：AMBP r10 sources/四 Blueprint/OpenSpec/CR-027/auth r12/bundle 重編
+- [x] T80／PASS_TESTED（REQ-070）：版本 0.9.0/r10 profile/lock/plugin-dist/release zip 同步
+- [x] T81／PASS_TESTED（REQ-071）：r10 evidence（toolchain/EDL/loop audit/pytest/secret scan/install probe/release receipt/self-check）
+- [x] T82／PASS_TESTED（REQ-071）：AES full pytest＋PA/CKRS 回歸＋CI 同 SHA success
+- [x] T83／PASS_TESTED（REQ-072）：commit/push/tag v0.9.0/Release/readback；歷史 r9/舊 tags bytes 保留

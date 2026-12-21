@@ -1,4 +1,4 @@
-# 03 — Architecture & Contracts（AES v0.8.0／AMBP 2026.12.21-r9）
+# 03 — Architecture & Contracts（AES v0.9.0／AMBP 2026.12.21-r10）
 
 ## 1. 系統邊界
 
@@ -150,3 +150,13 @@ v0.7.0/r8 可用：`version`、`doctor`、`profile show`、`host-probe`、`plan 
 - **Owner 摘要**：`aes closure summary` 將 metrics 轉為人讀摘要，缺值 NOT_MEASURED、derived null，不補 0；只有 scope 真變更才要求 Owner。
 - **CI**：validate.yml 與 non-required candidate 檢出 pinned CKRS sibling（1323841667cacc78aa30caf397e5c3415c32b1af）＋hash-locked runner；tests 以 AES_CKRS_TEST_ROOT/sibling 解析；contract host probe fixture 不產生 host_authenticity；required check identity/ruleset 不變。
 - **工具具名矩陣與防降級**：見 `AMBP/r9/TOOLCHAIN-COVERAGE.tsv`；Native Codex REUSE、OpenSpec 2.4.1/mise/REA v7.2.0 candidate、zizmor optional、外部評測 suites SKIPPED_BY_OWNER、重複控制面框架 REJECT；無第四 runtime；CEE DESCRIPTIVE_ONLY；退役 claim 不恢復。
+
+
+## r10 全棧落地契約（2026.12.21-r10 / AES 0.9.0）
+
+- **TRC 真實資格化**：`core/toolchains/r10-toolchain.json` 保存 8 個工具 obligation+realization（probe_ref/authorization_ref/readback_ref/install_ref/consumed_by/executable_sha256/output_sha256/rollback_ref）；`tool_realization.execute_qualification_command` 真實執行命令；版本不符或失敗 fail-closed。
+- **RCC strict identity**：`closure.contract_digest` 與 `plan_revision`；`evaluate_ledger` 拒 `LEDGER_PLAN_REVISION_MISMATCH`/`LEDGER_CONTRACT_DIGEST_MISMATCH`；D1 真實缺陷已修。
+- **canonical DAG 解析**：`aes tools project --dag AMBP/sources.json` 支援 dag list/tasks map/list，depends_on 以 `,` 與 `;` 分割；D2 真實缺陷已修。
+- **LOOP AUDIT**：`aes loop audit|status` 產生 `AES_LOOP_AUDIT_RECEIPT`，串接 DOP profile、RCC closure、TRC registry、JIT decisions、EDL report；任一失敗 → `FAIL_CLOSED` exit 1。
+- **JIT decisions**：`evidence/r10/capability-routing-decisions.json` 涵蓋 14 能力。
+- **EDL real-defect**：`evidence/r10/dogfood/edl-r10-report.json`：baseline `98adb7e` 的 D1/D2 紅→修補→同 oracle 綠，`same_oracle=true`。

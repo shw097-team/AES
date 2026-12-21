@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -22,6 +23,36 @@ class _JsonArgumentParser(argparse.ArgumentParser):
     def error(self, message):
         _print({"ok": False, "error": {"code": "BAD_ARGUMENTS", "message": message}})
         raise SystemExit(2)
+
+
+def _split_dep_list(value) -> list[str]:
+    if isinstance(value, list):
+        return [str(v).strip() for v in value if str(v).strip() and str(v).strip() != "-"]
+    return [v.strip() for v in re.split(r"[,;]", str(value or ""))
+            if v.strip() and v.strip() != "-"]
+
+
+def _tasks_from_dag(doc) -> dict:
+    """Accept canonical sources.json (dag list), {"tasks": {...}}, list or task map."""
+    if isinstance(doc, dict) and isinstance(doc.get("tasks"), dict):
+        return {str(k): {"depends_on": _split_dep_list(v.get("depends_on", []))}
+                for k, v in doc["tasks"].items() if isinstance(v, dict)}
+    rows = None
+    if isinstance(doc, dict) and isinstance(doc.get("dag"), list):
+        rows = doc["dag"]
+    elif isinstance(doc, list):
+        rows = doc
+    if rows is not None:
+        out = {}
+        for r in rows:
+            if isinstance(r, dict) and (r.get("task_id") or r.get("id")):
+                out[str(r.get("task_id") or r.get("id"))] = {
+                    "depends_on": _split_dep_list(r.get("depends_on", ""))}
+        return out
+    if isinstance(doc, dict):
+        return {str(k): {"depends_on": _split_dep_list(v.get("depends_on", []) if isinstance(v, dict) else [])}
+                for k, v in doc.items()}
+    return {}
 
 
 def _repo_root() -> Path:
@@ -517,6 +548,21 @@ def build_parser() -> argparse.ArgumentParser:
     ppc = ppsub.add_parser("check", help="路由單一治理項目")
     ppc.add_argument("--item", required=True)
     ppc.add_argument("--out", default=None)
+
+    lp = sub.add_parser("loop", help="r10 全棧 LOOP 稽核（RCC/TRC/JIT/EDL/DOP 整合）")
+    lsub = lp.add_subparsers(dest="loop_cmd", required=True)
+    la = lsub.add_parser("audit", help="執行整合稽核並輸出 AES_LOOP_AUDIT_RECEIPT")
+    la.add_argument("--root", default=None)
+    la.add_argument("--toolchain", default=None)
+    la.add_argument("--decisions", default=None)
+    la.add_argument("--edl", default=None)
+    la.add_argument("--out", default=None)
+    ls = lsub.add_parser("status", help="唯讀回報全棧 LOOP 稽核摘要")
+    ls.add_argument("--root", default=None)
+    ls.add_argument("--toolchain", default=None)
+    ls.add_argument("--decisions", default=None)
+    ls.add_argument("--edl", default=None)
+    ls.add_argument("--out", default=None)
     return ap
 
 
@@ -876,13 +922,7 @@ def _dispatch(args) -> dict:
             if isinstance(specs, dict) and isinstance(specs.get("tools"), list):
                 specs = specs["tools"]
             dag = _read_json(args.dag)
-            if isinstance(dag, dict) and isinstance(dag.get("tasks"), dict):
-                tasks = dag["tasks"]
-            elif isinstance(dag, list):
-                tasks = {row["task_id"]: {"depends_on": [d for d in str(row.get("depends_on", "")).split(",") if d]}
-                         for row in dag}
-            else:
-                tasks = {k: {"depends_on": list(v.get("depends_on", []))} for k, v in dag.items()}
+            tasks = _tasks_from_dag(dag)
             res = tool_realization.project_obligations(specs, tasks)
             _write_out(res, args.out)
             return res
@@ -916,6 +956,22 @@ def _dispatch(args) -> dict:
             _write_out(res, args.out)
             return res
         raise AESError("UNKNOWN_COMMAND", f"purpose {args.purpose_cmd}")
+    if cmd == "loop":
+        from . import loop_audit
+        root = Path(args.root or _repo_root()).resolve()
+        res = loop_audit.audit_loop(
+            root,
+            toolchain_path=args.toolchain,
+            decisions_path=args.decisions,
+            edl_path=args.edl,
+        )
+        if args.loop_cmd == "status":
+            res = {"ok": res["ok"], "status": res["status"], "kind": res["kind"],
+                   "checks": {k: v.get("ok") for k, v in res["checks"].items()},
+                   "errors": res["errors"], "purpose": res["purpose"],
+                   "owner_decision_required": res["owner_decision_required"]}
+        _write_out(res, getattr(args, "out", None))
+        return res
     raise AESError("UNKNOWN_COMMAND", str(cmd))
 
 

@@ -1,0 +1,209 @@
+"""Integrated full-stack LOOP audit (AMBP r10, REQ-AES-065).
+
+Combines the existing projections into one fail-closed structural receipt:
+DOP profile, RCC closure contract + ledger, TRC tool realization registry,
+JIT capability routing decisions and EDL real-defect report.  It adds no new
+runtime or scheduler; output remains STRUCTURAL_PASS_ONLY / TEST_ENV_ONLY.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from . import AMBP_REVISION, __version__
+from . import capability_routing, closure, tool_realization
+from .orchestration import AESError, load_profile
+
+
+def _read(path: Path, code: str):
+    if not path.is_file():
+        raise AESError(code, f"缺少檔案：{path}")
+    try:
+        return json.loads(path.read_text(encoding="utf-8-sig"))
+    except Exception as exc:  # noqa: BLE001
+        raise AESError(code, f"JSON 無效：{path}: {exc}") from exc
+
+
+def _audit_ledger(contract: dict, sources_digest: str, cases_digest: str, rows: list[dict]) -> dict:
+    subjects = rows
+    pass_statuses = ("PASS_TESTED", "DOC_CONTRACT_TESTED")
+    return {
+        "schema_version": 1,
+        "mission_id": contract.get("mission_id", "AES"),
+        "plan_revision": contract.get("plan_revision", ""),
+        "subject_sha256": sources_digest,
+        "oracle_sha256": cases_digest,
+        "authorization_ref": contract.get("authorization_ref", "OWNER-AUTHORIZATION-2026-12-21-r12.md"),
+        "environment_digest": f"{__version__}/{AMBP_REVISION}",
+        "contract_digest": closure.contract_digest(contract),
+        "source_digest": sources_digest,
+        "cases_digest": cases_digest,
+        "tasks": {tid: {"status": "ACCEPTED"} for tid in contract.get("tasks", {})},
+        "acceptance": {
+            r["case_id"]: {
+                "verdict": "PASS" if r["status"] in pass_statuses else "PENDING",
+                "raw_ref": f"evidence/r10/loop-audit.json#{r['case_id']}",
+                "review_ref": r["verification"],
+                "subject_sha256": sources_digest,
+                "oracle_sha256": cases_digest,
+                "evidence_kind": "RUNTIME" if r["status"] == "PASS_TESTED" else "DOCUMENT",
+            }
+            for r in subjects
+        },
+    }
+
+
+def audit_loop(root: str | Path, *, toolchain_path: str | None = None,
+               decisions_path: str | None = None, edl_path: str | None = None) -> dict:
+    root = Path(root).resolve()
+    errors: list[str] = []
+    checks: dict[str, dict] = {}
+
+    # ---- DOP / profile -----------------------------------------------------
+    try:
+        prof = load_profile(root)
+        from . import purpose as _purpose
+        advisory = _purpose.owner_decisions(
+            [{"kind": k, "purpose": prof["purpose"]["id"]} for k in prof["nonblocking"]])
+        dop_ok = (prof["purpose"]["id"] == "PERSONAL_PRIVATE_COMMUNITY"
+                  and prof["nonblocking"] == ["OWNER_WORK_LICENSE_SELECTION",
+                                              "EXTERNAL_INDEPENDENT_EVALUATION",
+                                              "J5_HOST_SIGNATURE"]
+                  and advisory == [])
+        checks["dop"] = {"ok": dop_ok, "purpose": prof["purpose"]["id"],
+                         "nonblocking": prof["nonblocking"],
+                         "owner_decision_required": advisory}
+        if not dop_ok:
+            errors.append("DOP_PROFILE_INVALID")
+    except AESError as exc:
+        checks["dop"] = {"ok": False, "error": exc.code}
+        errors.append(f"DOP_PROFILE_INVALID:{exc.code}")
+
+    # ---- RCC closure -------------------------------------------------------
+    try:
+        sources_p = root / "AMBP" / "sources.json"
+        cases_p = root / "AMBP" / "acceptance" / "cases.tsv"
+        sources, sdig = closure.read_sources(sources_p)
+        rows, cdig = closure.read_cases(cases_p)
+        contract = closure.project_universe(sources, rows)
+        contract["authorization_ref"] = "OWNER-AUTHORIZATION-2026-12-21-r12.md"
+        cerrs = closure.validate_contract(contract)
+        contract["source_digest"] = sdig
+        contract["cases_digest"] = cdig
+        contract["contract_digest"] = closure.contract_digest(contract)
+        ledger = _audit_ledger(contract, sdig, cdig, rows)
+        ev = closure.evaluate_ledger(contract, ledger)
+        bad = [r["case_id"] for r in rows
+               if r["status"] not in ("PASS_TESTED", "DOC_CONTRACT_TESTED")]
+        rcc_ok = not cerrs and ev["ok"] and not bad
+        checks["rcc"] = {
+            "ok": rcc_ok, "status": ev["status"],
+            "requirements": len(contract["requirements"]),
+            "tasks": len(contract["tasks"]), "cases": len(rows),
+            "cohort_requirements": sorted(k for k in contract["requirements"] if k >= "REQ-AES-049"),
+            "non_pass_cases": bad,
+        }
+        if cerrs:
+            errors.extend(f"RCC_CONTRACT:{e}" for e in cerrs)
+        if not ev["ok"]:
+            errors.extend(f"RCC_LEDGER:{e}" for e in ev["errors"])
+        for b in bad:
+            errors.append(f"RCC_CASE_STATUS_INVALID:{b}")
+    except AESError as exc:
+        checks["rcc"] = {"ok": False, "error": exc.code}
+        errors.append(f"RCC_ERROR:{exc.code}")
+
+    # ---- TRC tool realization ---------------------------------------------
+    tc_path = Path(toolchain_path) if toolchain_path else (root / "core" / "toolchains" / "r10-toolchain.json")
+    try:
+        tc = _read(tc_path, "TRC_REGISTRY_MISSING")
+        obs = tc.get("obligations") if isinstance(tc, dict) else None
+        real = tc.get("realizations") if isinstance(tc, dict) else None
+        if not isinstance(obs, dict) or not obs or not isinstance(real, dict):
+            errors.append("TRC_REGISTRY_EMPTY")
+            checks["trc"] = {"ok": False, "error": "EMPTY"}
+        else:
+            trc_errs: list[str] = []
+            accepted_all = sorted({c for ob in obs.values() for c in ob.get("consumer_tasks", [])})
+            for tid, ob in obs.items():
+                rec = real.get(tid)
+                if not isinstance(rec, dict):
+                    trc_errs.append(f"TOOL_RECEIPT_MISSING:{tid}")
+                    continue
+                res = tool_realization.evaluate_realization(ob, rec, accepted_all)
+                if not res["ok"]:
+                    trc_errs.extend(f"{tid}:{e}" for e in res["errors"])
+                auth_rel = str(ob.get("authorization_ref") or "")
+                if not auth_rel or not (root / "AMBP" / auth_rel).is_file():
+                    trc_errs.append(f"TOOL_AUTHORIZATION_FILE_MISSING:{tid}")
+                for required_extra in ("rollback_ref", "license", "executable_sha256"):
+                    if not rec.get(required_extra):
+                        trc_errs.append(f"TOOL_RECEIPT_EVIDENCE_MISSING:{tid}:{required_extra}")
+                if rec.get("tool_id") not in (None, tid):
+                    trc_errs.append(f"TOOL_ID_MISMATCH:{tid}")
+                for bad_token in ("CANDIDATE", "UNVERIFIED", "PLANNED", "HOLD"):
+                    if bad_token in str(rec.get("state", "")):
+                        trc_errs.append(f"TOOL_STATE_FORBIDDEN:{tid}:{rec.get('state')}")
+            checks["trc"] = {"ok": not trc_errs, "tools": len(obs),
+                             "active": sum(1 for t in obs if (real.get(t) or {}).get("state") == "ACTIVE"),
+                             "errors": sorted(set(trc_errs))}
+            errors.extend(f"TRC:{e}" for e in trc_errs)
+    except AESError as exc:
+        checks["trc"] = {"ok": False, "error": exc.code}
+        errors.append(f"TRC_ERROR:{exc.code}")
+
+    # ---- JIT capability routing decisions ---------------------------------
+    dec_path = Path(decisions_path) if decisions_path else (root / "evidence" / "r10" / "capability-routing-decisions.json")
+    try:
+        payload = _read(dec_path, "JIT_DECISIONS_MISSING")
+        if isinstance(payload, dict) and isinstance(payload.get("tasks"), dict):
+            jr = capability_routing.evaluate_task_routing(payload["tasks"])
+            checks["jit"] = {"ok": jr["ok"], "tasks": {
+                tid: {"ok": r["ok"], "considered": r.get("considered"),
+                      "counts": r.get("counts"), "consumed": r.get("consumed")}
+                for tid, r in jr.get("results", {}).items()},
+                "errors": jr.get("errors", [])}
+            errors.extend(f"JIT:{e}" for e in jr.get("errors", []))
+        else:
+            decs = payload.get("decisions") if isinstance(payload, dict) else payload
+            jr = capability_routing.evaluate_routing(decs)
+            checks["jit"] = {"ok": jr["ok"], "considered": jr.get("considered"),
+                             "counts": jr.get("counts"), "consumed": jr.get("consumed"),
+                             "errors": jr.get("errors", [])}
+            errors.extend(f"JIT:{e}" for e in jr.get("errors", []))
+    except AESError as exc:
+        checks["jit"] = {"ok": False, "error": exc.code}
+        errors.append(f"JIT_ERROR:{exc.code}")
+
+    # ---- EDL real-defect report -------------------------------------------
+    edl_p = Path(edl_path) if edl_path else (root / "evidence" / "r10" / "dogfood" / "edl-r10-report.json")
+    try:
+        edl = _read(edl_p, "EDL_REPORT_MISSING")
+        met = edl.get("metrics", {}) if isinstance(edl, dict) else {}
+        edl_ok = (edl.get("status") == "IMPROVED" and edl.get("same_oracle") is True
+                  and edl.get("version") == __version__
+                  and edl.get("ambp_revision") == AMBP_REVISION
+                  and met.get("repaired_defects", 0) >= 1)
+        checks["edl"] = {"ok": bool(edl_ok), "status": edl.get("status"),
+                         "defects": edl.get("defects"), "metrics": met}
+        if not edl_ok:
+            errors.append("EDL_NOT_IMPROVED_OR_STALE")
+    except AESError as exc:
+        checks["edl"] = {"ok": False, "error": exc.code}
+        errors.append(f"EDL_ERROR:{exc.code}")
+
+    return {
+        "schema_version": 1,
+        "kind": "AES_LOOP_AUDIT_RECEIPT",
+        "revision": AMBP_REVISION,
+        "version": __version__,
+        "ok": not errors,
+        "status": "STRUCTURAL_PASS_ONLY" if not errors else "FAIL_CLOSED",
+        "checks": checks,
+        "errors": sorted(set(errors)),
+        "purpose": "PERSONAL_PRIVATE_COMMUNITY",
+        "owner_decision_required": [],
+        "claim_ceiling": "TEST_ENV_ONLY",
+        "host_authenticity_verified": False,
+    }

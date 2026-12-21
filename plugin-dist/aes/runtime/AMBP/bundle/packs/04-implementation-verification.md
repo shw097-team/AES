@@ -73,6 +73,20 @@
 | T67 | T64,T65 | PASS_TESTED（REQ-060）：AES/PA/CKRS 全量回歸＋Tier A dogfood＋EDL＋closure preflight raw |
 | T68 | T67 | PASS_TESTED（REQ-060）：r9 自檢（破壞性缺漏/來源反向/整合回歸/飄移/覆蓋/防降級/可行/治理） |
 | T69 | T66,T68 | PASS_TESTED（REQ-060）：commit/push/tag v0.8.0/remote readback；歷史 bytes 不改寫 |
+| T70 | T69 | PASS_TESTED（REQ-061）：OpenSpec 2.4.1/mise 2026.12.14/REA 7.2.0/Node 24.24.0/zizmor 1.33.1 實際安裝＋版本探針 |
+| T71 | T70 | PASS_TESTED（REQ-062）：qualify_toolchain_r10.py 執行 8 工具真實命令並產生 ACTIVE TRC receipts |
+| T72 | T69 | PASS_TESTED（REQ-063）：D1 closure strict plan_revision/contract_digest/mission identity 修補 |
+| T73 | T69 | PASS_TESTED（REQ-064）：D2 tools project canonical sources.json DAG 與逗號/分號解析修補 |
+| T74 | T72,T73 | PASS_TESTED（REQ-067）：真實缺陷 D1/D2 red→修補→同 oracle 綠 EDL Tier B 報告 |
+| T75 | T71,T72,T73 | PASS_TESTED（REQ-065）：loop audit|status 整合 RCC/TRC/JIT/EDL/DOP fail-closed |
+| T76 | T75 | PASS_TESTED（REQ-066）：14 能力 JIT routing decisions 全量具名並由 loop audit 驗證 |
+| T77 | T76 | PASS_TESTED（REQ-068）：DOP purpose/nonblocking 強制、owner_decision_required=[]、optional 非阻斷 |
+| T78 | T71,T77 | DOC_CONTRACT_TESTED（REQ-069）：r10 具名工具矩陣、無候選/缺口詞樣、防降級 |
+| T79 | T74,T75,T76,T77,T78 | PASS_TESTED（REQ-070）：AMBP r10 sources/四 Blueprint/OpenSpec/CR-027/auth r12/bundle 重編 |
+| T80 | T79 | PASS_TESTED（REQ-070）：版本 0.9.0/r10 profile/lock/plugin-dist/release zip 同步 |
+| T81 | T80 | PASS_TESTED（REQ-071）：r10 evidence（toolchain/EDL/loop audit/pytest/secret scan/install probe/release receipt/self-check） |
+| T82 | T74,T81 | PASS_TESTED（REQ-071）：AES full pytest＋PA/CKRS 回歸＋CI 同 SHA success |
+| T83 | T82 | PASS_TESTED（REQ-072）：commit/push/tag v0.9.0/Release/readback；歷史 r9/舊 tags bytes 保留 |
 
 ## 驗收
 
@@ -173,3 +187,23 @@
 - `AC-AES-95`：RUNTIME PASS_TESTED：CR-AES-026＋Owner authorization r11＋GOAL/MASTER/README/r9 自檢存在；docs 與 acceptance 一致無 PLANNED
 - `AC-AES-96`：RUNTIME PASS_TESTED：plugin-dist runtime/version 0.8.0 同步、lock/profile/bundle digest 一致、release/aes-0.8.0-plugin.zip 存在且成員同源
 - `AC-AES-97`：RUNTIME PASS_TESTED：evidence/r9 自檢/回歸/EDL/dogfood/closure/release receipt 存在；歷史 r8 evidence 與舊 tag/ZIP bytes 保留不改寫
+- `AC-AES-98`：RUNTIME PASS_TESTED：OpenSpec 2.4.1、mise 2026.12.14、REA 7.2.0、Node 24.24.0、zizmor 1.33.1 真實 probe 相符、MIT 授權、rollback 記錄
+- `AC-AES-99`：RUNTIME PASS_TESTED：core/toolchains/r10-toolchain.json 8 工具全部 state=ACTIVE、executable_sha256/output_sha256 存在、evaluate_realization 全部 ok
+- `AC-AES-100`：RUNTIME PASS_TESTED：execute_qualification_command 真實執行 python/mise 等命令；missing command → EXECUTABLE_NOT_FOUND；非零 exit fail-closed
+- `AC-AES-101`：RUNTIME PASS_TESTED：build_qualification_receipt 版本不符 → TOOL_VERSION_MISMATCH；命令失敗 → TOOL_QUALIFICATION_FAILED；版本相符 → ACTIVE receipt
+- `AC-AES-102`：RUNTIME PASS_TESTED：D1 closure evaluate_ledger 拒 wrong plan_revision（LEDGER_PLAN_REVISION_MISMATCH）與 missing/wrong contract_digest；正確 ledger 通過
+- `AC-AES-103`：RUNTIME PASS_TESTED：D2 `aes tools project --dag AMBP/sources.json` 成功解析 canonical dag list 與逗號/分號 depends_on；obligations 正確輸出
+- `AC-AES-104`：RUNTIME PASS_TESTED：aes loop audit 對 r10 實物回 ok=true/STRUCTURAL_PASS_ONLY；checks dop/rcc/trc/jit/edl 全 ok；status 摘要 owner_decision_required=[]
+- `AC-AES-105`：RUNTIME PASS_TESTED：loop audit fail-closed：缺 toolchain/EDL/decisions 或篡改 version/state/plan_revision → FAIL_CLOSED exit 1
+- `AC-AES-106`：RUNTIME PASS_TESTED：capability-routing-decisions.json 覆蓋全部 14 能力；INVOKED 均具 raw_ref/producer/consumer/consumption_ref；NOT_TRIGGERED 具理由
+- `AC-AES-107`：RUNTIME PASS_TESTED：routing violation 偵測（triggered+authorized 未調用、INVOKED 缺 consumer、未考慮能力、重複）
+- `AC-AES-108`：RUNTIME PASS_TESTED：edl-r10-report.json status=IMPROVED、same_oracle=true、repaired_defects=2/actual_defects=2、baseline 98adb7e、red/after raw 存在
+- `AC-AES-109`：RUNTIME PASS_TESTED：EDL 報告 version/ambp_revision 動態等於現行套件；tokens/cost 缺值 NOT_MEASURED；腳本無硬編版本
+- `AC-AES-110`：RUNTIME PASS_TESTED：DOP purpose/nonblocking 有效；governance_route optional→ADVISORY；loop status 無 owner decision；acceptance 全 PASS/DOC 無阻斷狀態
+- `AC-AES-111`：RUNTIME PASS_TESTED：r10 現行文件（GOAL/MASTER/README/blueprints/r10 目錄/top-level README/AGENTS/RELEASE）不含候選/未實作/阻斷詞樣；CEE DESCRIPTIVE_ONLY
+- `AC-AES-112`：DOC CONTRACT_TESTED：AMBP/r10/TOOLCHAIN-COVERAGE.tsv 具名列出所有工具/技術/選型/工作流/開源方法與 disposition；FOURTH_RUNTIME=0、RUNTIME_GAP=0
+- `AC-AES-113`：RUNTIME PASS_TESTED：無第四 runtime/scheduler；CEE 固定 DESCRIPTIVE_ONLY；退役相對優勢 claim 不恢復；ruleset 不改
+- `AC-AES-114`：RUNTIME PASS_TESTED：sources r10 28 turns/72 REQ/83 DAG/117 AC；bundle compile+verify 6 members；OpenSpec 四 Blueprint 一致
+- `AC-AES-115`：RUNTIME PASS_TESTED：CR-AES-027、Owner authorization r12、GOAL/MASTER/README、AMBP/r10 self-check/traceability/drift/gap-tests 存在且一致
+- `AC-AES-116`：RUNTIME PASS_TESTED：plugin-dist runtime/version 0.9.0 同步、lock/profile/bundle digest 一致、release/aes-0.9.0-plugin.zip 同源；evidence/r10 全套存在
+- `AC-AES-117`：RUNTIME PASS_TESTED：CI workflows 保留 pinned CKRS sibling/hash lock/manifest-before-deps；歷史 r9 evidence 與 v0.8.0 zip bytes 保留不改寫

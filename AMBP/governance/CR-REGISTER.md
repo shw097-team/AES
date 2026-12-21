@@ -1,4 +1,4 @@
-# AES Change Request Register — 2026-12-21（v0.8.0 / AMBP 2026.12.21-r9）
+# AES Change Request Register — 2026-12-21（v0.9.0 / AMBP 2026.12.21-r10）
 
 | 欄位 | 內容 |
 |---|---|
@@ -164,3 +164,11 @@ v0.3.0 建立 AMBP r3、工程 LOOP 與交付 readback；完整證據保留於 v
 - **版本**：AES `0.7.0` → `0.8.0`；授權維持三 plugins（藍圖編譯器 `0.4.0`、FDE Stack `0.2.0`、CKRS `0.6.0`）；不新增第四 plugin/runtime/scheduler（new_schedulers=0、new_runtimes=0）。
 - **狀態分離**：package release `MAIN_PRIMARY_RELEASED_V0_8_0`、tag `v0.8.0`；AMBP `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`；本地證據 `TEST_ENV_ONLY`、`host_authenticity_verified=false`；CEE `DESCRIPTIVE_ONLY`；作品授權、外部獨立評測、J5／宿主簽章為可選待辦不阻斷；ruleset/required check 不變。
 - **保留**：舊 v0.5.0/v0.6.0/v0.6.1/v0.7.0 tags／ZIP bytes／歷史 evidence 與 r8 artifacts 不改寫；原始上游唯讀。
+
+
+### CR-AES-027 — AES 全棧 r10 落地、工具鏈實裝、LOOP AUDIT 與版本 0.9.0（現行）
+
+- **Disposition**：`AUTHORIZED_BY_OWNER_TASK_2026_12_21`（Owner 授權本回合 AES全棧 LOOP 完整施工、安裝工具鏈、不可留下候選/未實作/待辦/runtime 缺口/阻斷，並推送 GitHub）。
+- **內容**：AMBP `2026.12.21-r9` → `2026.12.21-r10`；AES `0.8.0` → `0.9.0`；新增 REQ-AES-061..072、T70..T83、AC-AES-98..117；真實安裝並鑑定 OpenSpec 2.4.1、mise 2026.12.14、REA 7.2.0、zizmor 1.33.1、Node 24.24.0；新增 TRC execute_qualification_command、closure strict identity（D1 修補）、canonical DAG 修補（D2 修補）、loop_audit 整合 CLI、JIT decisions、real-defect EDL、r10 工具矩陣；release v0.9.0。
+- **狀態**：必要工具全部 QUALIFIED_ACTIVE；EDL IMPROVED；loop audit STRUCTURAL_PASS_ONLY；本地證據 TEST_ENV_ONLY、host_authenticity_verified=false；CEE DESCRIPTIVE_ONLY；無第四 runtime/scheduler；外部評測/J5/作品授權非阻斷可選。
+- **保留**：r9 與更早 tags/ZIP bytes/evidence 不改寫；原始上游唯讀；ruleset 不變。

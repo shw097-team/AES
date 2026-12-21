@@ -33,6 +33,9 @@
 - **capability routing runtime (JIT)**：src/aes/capability_routing.py：14 能力 registry、CapabilityDecision 四狀態、routing violation/orphan 檢核
 - **purpose governance runtime (DOP)**：src/aes/purpose.py：governance_route 將 optional 裁定轉 ADVISORY、安全/授權維持 scoped block
 - **closure preflight and EDL scripts**：scripts/closure_preflight.py（stdlib 結構預檢）、scripts/edl_dogfood.py（Tier B 同題 red→green）
+- **loop audit runtime (RCC/TRC/JIT/EDL/DOP)**：src/aes/loop_audit.py + `aes loop audit|status`：整合全棧 LOOP 稽核並輸出 AES_LOOP_AUDIT_RECEIPT
+- **tool qualification runner**：src/aes/tool_realization.py execute_qualification_command/build_qualification_receipt + scripts/qualify_toolchain_r10.py
+- **real-defect EDL report**：scripts/edl_r10_report.py + evidence/r10/dogfood red/after raw 與 edl-r10-report.json
 
 ## 契約
 
@@ -113,6 +116,9 @@
 - `AES_CAPABILITY_DECISION`：14 能力逐一被考慮；四狀態；triggered+authorized 未 INVOKED 為 routing violation；INVOKED 需 raw_ref/producer/consumer/consumption_ref；缺 consumer 為 orphan
 - `AES_EDL_DOGFOOD_REPORT`：動態 version/ambp_revision；before red→patch→after green 且 same oracle digest 才 IMPROVED；否則 REJECTED；tokens/cost 缺值 NOT_MEASURED
 - `AES_OWNER_SUMMARY`：metrics 17 欄；缺值 NOT_MEASURED 不補 0；derived 比率缺值 null；owner_decision_required 僅 scope 真變更
+- `core/toolchains/r10-toolchain.json`：obligations + realizations + raw_index；8 tools ACTIVE；each receipt state/pin/probe_ref/authorization_ref/readback_ref/install_ref/consumed_by/executable_sha256/output_sha256/rollback_ref
+- `AES_LOOP_AUDIT_RECEIPT`：ok/status/checks(dop,rcc,trc,jit,edl)/errors/purpose/owner_decision_required/claim_ceiling；任何 check 失敗 → FAIL_CLOSED exit 1
+- `AES_EDL_R10_REAL_REPORT`：tier=B_REAL_REPO_DEFECT；defects D1/D2 red_detected+fixed；same_oracle=true；metrics repaired=2 actual=2 tokens=NOT_MEASURED；baseline commit 98adb7e
 
 ## 宿主角色
 
@@ -122,3 +128,4 @@
 - ChatGPT Chat/Work：非本次必要宿主；不得借用其證據（LIMITED_NOT_TESTED）
 - CKRS v0.5.0 frozen/installed plugin：OutcomeContract/JIT/search/evidence/report-audit/manifest；結構 TEST_ENV_ONLY；0.6.x 僅反例（VERIFIED_READBACK_0_5_0）
 - Native Codex host + GitHub Actions clean clone：contract tests 以 AES_CKRS_TEST_ROOT 或 sibling 解析 pinned CKRS；host process probe 以 deterministic fixture 做 contract 測試並保留 missing-codex 負測；真正 native lane 另於授權 host 執行；workflow 不改 required check identity/ruleset（LOCAL_STRUCTURAL_AND_CLEAN_CLONE_CONTRACT）
+- Authorized local Windows x64 host (r10)：真實執行 openspec/mise/rea/zizmor/node/python/pytest/git 命令並記錄 executable sha256；GitHub Actions clean clone 執行 contract tests/CI；皆 TEST_ENV_ONLY、非 host attestation（REALIZED_LOCAL_QUALIFIED）

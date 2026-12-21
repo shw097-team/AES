@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 from pathlib import Path
 
@@ -19,6 +20,7 @@ NECESSITIES = ("REQUIRED", "OPTIONAL_OWNER", "DEFERRED_OWNER",
 DISPOSITIONS = ("CARRIED_OPEN", "VERIFIED_SAME_OUTCOME", "SUPERSEDED_EQUIVALENT",
                 "DEFERRED_OWNER", "BLOCKED_DEPENDENCY", "WITHDRAWN_OWNER")
 CASE_STATUSES = ("PASS_TESTED", "DOC_CONTRACT_TESTED", "PLANNED", "HOLD", "TESTED", "PASS")
+COMPLETED_CASE_STATUSES = ("PASS_TESTED", "DOC_CONTRACT_TESTED")
 R9_COHORT_MIN = 49
 METRIC_KEYS = ("valid_accepted", "needed", "active_tools", "required_tools",
                "eligible_invocations", "unjustified_misses", "consumed_outputs",
@@ -179,6 +181,7 @@ def project_universe(sources: dict, cases: list[dict], *, cohort_min: int = R9_C
         "kind": "AES_RCC_CLOSURE_CONTRACT",
         "mission_id": sources.get("mission_id", "AES"),
         "revision": sources.get("revision", ""),
+        "plan_revision": sources.get("revision", ""),
         "scope_state": sources.get("acceptance_ref", ""),
         "cohort_min": cohort_min,
         "requirements": req_out,
@@ -197,6 +200,8 @@ def validate_contract(contract: dict) -> list[str]:
         return ["CONTRACT_NOT_OBJECT"]
     if contract.get("schema_version") != 1 or contract.get("kind") != "AES_RCC_CLOSURE_CONTRACT":
         errors.append("CONTRACT_SCHEMA_INVALID")
+    if not contract.get("plan_revision"):
+        errors.append("CONTRACT_PLAN_REVISION_MISSING")
     reqs = contract.get("requirements")
     tasks = contract.get("tasks")
     cases = contract.get("cases")
@@ -208,6 +213,31 @@ def validate_contract(contract: dict) -> list[str]:
         errors.append("EMPTY_CASES")
     if errors:
         return errors
+    visiting: set[str] = set()
+    visited: set[str] = set()
+
+    def _visit(t: str) -> None:
+        if t in visiting:
+            errors.append(f"DAG_CYCLE:{t}")
+            return
+        if t in visited or t not in tasks:
+            return
+        visiting.add(t)
+        for d in tasks[t].get("depends_on", []):
+            if d not in tasks:
+                errors.append(f"DAG_DEP_MISSING:{t}:{d}")
+            else:
+                _visit(d)
+        visiting.discard(t)
+        visited.add(t)
+
+    for t in tasks:
+        _visit(t)
+    referenced_tasks = {t for r in reqs.values() for t in (r.get("tasks") or [])}
+    for tid in tasks:
+        num_text = tid[1:] if tid[:1] == "T" else ""
+        if num_text.isdigit() and int(num_text) > 51 and tid not in referenced_tasks:
+            errors.append(f"TASK_ORPHAN:{tid}")
     for tid, spec in tasks.items():
         if not isinstance(spec, dict) or not isinstance(spec.get("depends_on"), list):
             errors.append(f"TASK_INVALID:{tid}")
@@ -221,6 +251,12 @@ def validate_contract(contract: dict) -> list[str]:
             continue
         if r.get("necessity") not in NECESSITIES:
             errors.append(f"REQ_NECESSITY_INVALID:{rid}")
+        num_text = rid.rsplit("-", 1)[-1]
+        if num_text.isdigit() and int(num_text) >= 49:
+            if r.get("necessity") != "REQUIRED":
+                errors.append(f"COHORT_OPTIONALIZATION_FORBIDDEN:{rid}")
+            if r.get("disposition") != "CARRIED_OPEN":
+                errors.append(f"COHORT_OPTIONALIZATION_FORBIDDEN:{rid}")
         if r.get("disposition") not in DISPOSITIONS:
             errors.append(f"REQ_DISPOSITION_INVALID:{rid}")
         if r.get("disposition") == "DEFERRED_OWNER":
@@ -247,6 +283,8 @@ def validate_contract(contract: dict) -> list[str]:
             continue
         if c.get("status") not in CASE_STATUSES:
             errors.append(f"CASE_STATUS_INVALID:{cid}")
+        elif c.get("status") not in COMPLETED_CASE_STATUSES:
+            errors.append(f"CASE_STATUS_NOT_COMPLETED:{cid}:{c.get('status')}")
         for rid in c.get("requirements", []):
             if rid not in reqs:
                 errors.append(f"CASE_ORPHAN_REQ:{rid}")
@@ -265,8 +303,20 @@ def evaluate_ledger(contract: dict, ledger: dict) -> dict:
             errors.append(f"LEDGER_IDENTITY_MISSING:{key}")
         elif key in ("mission_id", "authorization_ref") and val != contract.get(key, val):
             errors.append(f"LEDGER_IDENTITY_MISMATCH:{key}")
+    if (isinstance(contract, dict) and contract.get("plan_revision")
+            and ledger.get("plan_revision") != contract.get("plan_revision")):
+        errors.append("LEDGER_PLAN_REVISION_MISMATCH")
+    if ledger.get("contract_digest") != contract_digest(contract):
+        errors.append("LEDGER_CONTRACT_DIGEST_MISMATCH")
     accept = ledger.get("acceptance") or {}
     done = ledger.get("tasks") or {}
+    if contract.get("source_digest") and ledger.get("source_digest") != contract.get("source_digest"):
+        errors.append("LEDGER_SOURCE_DIGEST_MISMATCH")
+    if contract.get("cases_digest") and ledger.get("cases_digest") != contract.get("cases_digest"):
+        errors.append("LEDGER_CASES_DIGEST_MISMATCH")
+    for t in done:
+        if t not in (contract.get("tasks") or {}):
+            errors.append(f"EXTRA_TASK_IN_LEDGER:{t}")
     for tid, spec in (contract.get("tasks") or {}).items():
         st = (done.get(tid) or {}).get("status")
         if st == "ACCEPTED":
@@ -297,6 +347,13 @@ def evaluate_ledger(contract: dict, ledger: dict) -> dict:
             "errors": sorted(set(errors)), "claim_ceiling": "TEST_ENV_ONLY"}
 
 
+def contract_digest(contract: dict) -> str:
+    """Stable digest of a closure contract; excludes the digest field itself."""
+    if not isinstance(contract, dict):
+        raise AESError("CONTRACT_NOT_OBJECT", "closure contract 必須是物件")
+    return _sha256_json({k: v for k, v in contract.items() if k != "contract_digest"})
+
+
 def owner_summary(metrics: dict) -> dict:
     """Human-facing Owner report; missing numbers are NEVER coerced to zero."""
     m = metrics if isinstance(metrics, dict) else {}
@@ -304,7 +361,8 @@ def owner_summary(metrics: dict) -> dict:
     missing = []
     for key in METRIC_KEYS:
         v = m.get(key)
-        if isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0:
+        if (isinstance(v, bool) or not isinstance(v, (int, float)) or v < 0
+                or (isinstance(v, float) and not math.isfinite(v))):
             values[key] = "NOT_MEASURED"
             missing.append(key)
         else:
@@ -328,7 +386,22 @@ def owner_summary(metrics: dict) -> dict:
             "unjustified_miss_rate": ratio("unjustified_misses", "eligible_invocations"),
             "repair_rate": ratio("repaired_defects", "actual_defects"),
         },
-        "owner_decision_required": m.get("owner_decision_required", []),
+        "owner_decision_required": _owner_decisions(m.get("scope_change_items")),
         "claim_ceiling": "TEST_ENV_ONLY",
         "telemetry_policy": "missing values remain NOT_MEASURED; no fabrication",
     }
+
+
+def _owner_decisions(items) -> list:
+    if not isinstance(items, list):
+        return []
+    out = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        from . import purpose as _purpose
+        route = _purpose.governance_route(item)
+        if route.get("disposition") == "OWNER_DECISION_IF_SCOPE_CHANGES":
+            out.append({"kind": item.get("kind"), "reason": route.get("reason"),
+                        "affected_scope": route.get("blocks", [])})
+    return out

@@ -44,9 +44,32 @@ CAPABILITIES: dict[str, dict] = {
 
 
 def registry() -> dict:
+    owners: dict[str, int] = {}
+    for spec in CAPABILITIES.values():
+        owners[spec["owner"]] = owners.get(spec["owner"], 0) + 1
     return {"schema_version": 1, "kind": "AES_CAPABILITY_REGISTRY",
             "capabilities": {k: dict(v) for k, v in CAPABILITIES.items()},
+            "composition": owners, "total": len(CAPABILITIES),
             "status_values": list(STATUSES), "claim_ceiling": "TEST_ENV_ONLY"}
+
+
+def evaluate_task_routing(task_decisions: dict) -> dict:
+    """Per-task exact-set validation: every task must consider all 14 capabilities."""
+    errors: list[str] = []
+    results: dict[str, dict] = {}
+    if not isinstance(task_decisions, dict) or not task_decisions:
+        return {"ok": False, "status": "FAIL_CLOSED", "errors": ["TASK_DECISIONS_EMPTY"],
+                "results": {}, "claim_ceiling": "TEST_ENV_ONLY"}
+    for task_id, decs in task_decisions.items():
+        if not isinstance(task_id, str) or not task_id.strip():
+            errors.append("TASK_ID_INVALID")
+            continue
+        r = evaluate_routing(decs, require_all=True)
+        results[task_id] = r
+        errors.extend(f"{task_id}:{e}" for e in r.get("errors", []))
+    return {"ok": not errors, "status": "STRUCTURAL_PASS_ONLY" if not errors else "FAIL_CLOSED",
+            "errors": sorted(set(errors)), "results": results,
+            "tasks": len(results), "claim_ceiling": "TEST_ENV_ONLY"}
 
 
 def evaluate_routing(decisions: list[dict], *, require_all: bool = True) -> dict:

@@ -43,3 +43,12 @@ python -B -m aes verify-manifest --manifest DELIVERY-MANIFEST.json --run-dir .
 - 不改寫已發布 tags／ZIP bytes／歷史 evidence（含 r9/r8）；原始上游唯讀。
 - 憑證只由本機 helper／環境記憶體使用，不進 repo/log/argv/artifact。
 - 本地證據 TEST_ENV_ONLY、host_authenticity_verified=false；CEE 固定 DESCRIPTIVE_ONLY；不冒充宿主簽章/J5/formal qualification。
+
+
+## 6. 本 SESSION 審計與工程衛生（2026-12-21 結案）
+
+- **升格／主用核對**：所有過審升級（AES 0.9.0／AMBP r10、GPT 升級包 v0.9.0、Release assets、README/AGENTS 重構、evidence/r10）皆在 `main` 與 tag `v0.9.0`；無項目留在候選分支或可棄層（僅歷史 `candidate/aes-fullstack-loop-2026-12-21` 為舊 dd71b85 祖先，無獨立未併內容）。
+- **GitHub Release v0.9.0 assets**：`aes-0.9.0-plugin.zip`、`ckrs-0.6.0-skills-plugin.zip`、`pa-ases-blueprint-compiler-0.4.0.zip`、`pa-ases-fde-stack-0.2.0.zip`、`aes-fullstack-0.9.0-gpt-upgrade.zip`、`SHA256SUMS.txt` 共 6 項已上傳；收據在 workspace `research/aes-fullstack-r10-2026-12-21/delivery-evidence/release-assets-upload.json`。
+- **本地指定資料夾**：`gpt-upgrade-2026-12-21-v090/` 保留於 workspace 根與 repo；本地 Codex 外掛已由官方 CLI 更新為 `aes@aes-local 0.9.0`（來源 `codex-local-plugins/aes-0.9.0`、installed=true、enabled=true）；`ckrs@ckrs-local 0.6.0`、`pa-ases-blueprint-compiler@0.4.0`、`pa-ases-fde-stack@0.2.0` 維持。舊 `codex-local-plugins/aes-0.7.0` 已歸位 workspace `archive/codex-local-plugins-v070-aes-2026-12-21/`；舊 `gpt-upgrade-2026-12-21-v070` 已歸位 `archive/gpt-upgrade-2026-12-21-v070/`。
+- **工程衛生**：已清除 workspace 全部 `__pycache__`／`.pytest_cache`／`.pyc`（20 項、401,220 bytes）；清除清單 `research/aes-fullstack-r10-2026-12-21/removed-cache-list.json`；repo 工作樹 clean；manifest、evidence、release、GPT 套件 digest 一致。
+- **新 SESSION 注意**：Codex 需重新載入新對話或重新載入 plugin 快取，才會看到 AES 0.9.0 skill；GPT 平台端需由使用者在平台重新上傳 `gpt-upgrade-2026-12-21-v090/` 四顆 ZIP（本地已備妥）。

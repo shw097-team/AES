@@ -36,3 +36,22 @@
 - TEST_ENV_ONLY、host_authenticity_verified=false；非宿主簽章或 formal qualification。
 - 作品授權選擇、外部獨立評測、J5/宿主簽章為非阻斷可選（不影響全功能、不提醒）；ruleset 未改。
 - CEE 固定 DESCRIPTIVE_ONLY；無第四 runtime/scheduler；原始上游唯讀。
+
+
+## 4. SESSION 審計與工程衛生結果（2026-12-21）
+
+### 4.1 升格／主用／上推核對
+- `main` = `git rev-parse v0.9.0^{}`（最終發布以 tag `v0.9.0` 指向為準）；GitHub Actions validate 同 SHA success；Release v0.9.0 已含 6 項 assets（4 plugin ZIP＋aggregate ZIP＋SHA256SUMS）。
+- Repo GPT 升級包：`gpt-upgrade-2026-12-21-v090/`（含 4 ZIP、aggregate ZIP、README、SHA256SUMS、aggregate `.sha256`）；證據 `evidence/r10/gpt-upgrade-package.json`、`evidence/r10/RELEASE-RECEIPT.json`、`evidence/r10/SELF-CHECK.json`、`evidence/r10/loop-audit.json`。
+- 無過審項目滯留候選／可棄層；歷史 candidate 分支僅為舊祖先；歷史 tags／ZIP bytes／evidence 保留。
+
+### 4.2 本地工程衛生
+- Workspace 根：`README.md`／`CLOSEOUT.md`／`HANDOFF.md` 已更新為 r10 結案版；`gpt-upgrade-2026-12-21-v090/` 為現行 GPT 升級包。
+- 舊 v0.7.0 文件已歸位 `archive/session-closeout-2026-12-21-pre-r10/`；舊 GPT 套件歸位 `archive/gpt-upgrade-2026-12-21-v070/`；舊 `codex-local-plugins/aes-0.7.0` 歸位 `archive/codex-local-plugins-v070-aes-2026-12-21/`。
+- 本地 Codex 外掛：官方 CLI 已安裝 `aes@aes-local 0.9.0`（來源 `codex-local-plugins/aes-0.9.0`，installed／enabled true）；CKRS 0.6.0、PA 0.4.0／0.2.0 不變；官方 plugin list 收據 `research/.../delivery-evidence/official-codex-plugin-list-v090.json`。
+- 快取清理：刪除 workspace 內 `__pycache__`／`.pytest_cache`／`.pyc` 共 20 項（401,220 bytes）；收據 `research/aes-fullstack-r10-2026-12-21/removed-cache-list.json`、`CLEANUP-MANIFEST-2026-12-21-r10.json`。
+- Repo 工作樹 clean；`DELIVERY-MANIFEST.json` 重新驗證通過；無 `.deps`、暫存、pycache 進入 repo。
+
+### 4.3 移交
+- 新 SESSION 唯讀驗證入口見 `HANDOFF.md` §3；完整交付索引見 workspace `README.md` 與 `research/aes-fullstack-r10-2026-12-21/SUMMARY.md`。
+- 未完成可選（非阻斷、不提醒）：GPT 平台端使用者上傳四顆 ZIP；Codex 新對話重新載入 plugin；作品授權選擇、外部獨立評測、J5／宿主簽章維持可選。

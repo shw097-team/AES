@@ -23,10 +23,10 @@ def test_version_profile_lock_and_status_separation():
     from importlib.metadata import PackageNotFoundError, version
 
     assert __version__ == "0.5.0"
-    assert AMBP_REVISION == "2026.12.20-r6"
+    assert AMBP_REVISION == "2026.12.21-r7"
     p = load_profile(ROOT)
     assert p["product_version"] == "0.5.0"
-    assert p["ambp_revision"] == "2026.12.20-r6"
+    assert p["ambp_revision"] == "2026.12.21-r7"
     assert p["claim_status"] == {
         "native_plan_e2e": "LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION",
         "formal_release": "RELEASED_MAIN_PRIMARY_V0_5_0",
@@ -43,15 +43,15 @@ def test_version_profile_lock_and_status_separation():
     bundle = json.loads(_text(AMBP / "bundle" / "bundle.json"))
     a = lock["components"]["AES"]
     assert a["version"] == "0.5.0"
-    assert a["ambp_revision"] == "2026.12.20-r6"
+    assert a["ambp_revision"] == "2026.12.21-r7"
     assert a["ambp_bundle_digest"] == bundle["bundle_digest"]
     assert a["ambp_bundle_content_digest"] == bundle["content_digest"]
-    assert a["governance_status"] == "AMBP_MAIN_PRIMARY_RELEASED"
+    assert a["governance_status"] == "AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION"
     assert a["release_status"] == "MAIN_PRIMARY_RELEASED_V0_5_0"
     assert a["runtime_status"] == "V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED"
     assert "R2_P0_TO_P7_IMPLEMENTED_LOCAL_TESTED" in a["r2_target_status"]
     assert "R2_P7_PG_OWNER_PROMOTED_RELEASED" in a["r2_target_status"]
-    assert "R2_P8_PLANNED" in a["r2_target_status"]
+    assert "R2_P8_AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED" in a["r2_target_status"]
     assert lock["claim_boundaries"]["host_authenticity_verified"] is False
     assert lock["claim_boundaries"]["native_plan_e2e"] == "LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION"
     assert lock["claim_boundaries"]["formal_release"] == "RELEASED_MAIN_PRIMARY_V0_5_0"
@@ -60,14 +60,14 @@ def test_version_profile_lock_and_status_separation():
 
 def test_acceptance_status_discipline_and_doc_nodes():
     lines = _text(AMBP / "acceptance" / "cases.tsv").splitlines()
-    assert len(lines) == 59
+    assert len(lines) == 77
     rows = {}
     for line in lines[1:]:
         fields = line.split("\t")
         assert len(fields) == 6
         assert all(f.strip() for f in fields), fields[0]
         rows[fields[0]] = fields
-    assert set(rows) == {f"AC-AES-{i:02d}" for i in range(1, 59)}
+    assert set(rows) == {f"AC-AES-{i:02d}" for i in range(1, 77)}
     for i in range(1, 37):
         assert rows[f"AC-AES-{i:02d}"][5] == "PASS_TESTED"
     for i in range(37, 48):
@@ -85,6 +85,12 @@ def test_acceptance_status_discipline_and_doc_nodes():
         assert f[5] == "PLANNED"
         assert f[4].startswith("PLANNED:")
         assert f"REQ-AES-{i - 22:03d}" == f[2]
+    for i in range(59, 77):
+        f = rows[f"AC-AES-{i:02d}"]
+        if i in (59, 69, 70, 71, 73, 76):
+            assert f[5] == "DOC_CONTRACT_TESTED"
+        else:
+            assert f[5] == "PLANNED" and f[4].startswith("PLANNED:")
 
 
 def test_ambp_doc_contracts():
@@ -146,7 +152,7 @@ def test_bundle_is_self_contained_when_copied(tmp_path):
     dst = tmp_path / "bundle"
     shutil.copytree(AMBP / "bundle", dst)
     res = verify_bundle(dst)
-    assert res["ok"] is True and res["revision"] == "2026.12.20-r6"
+    assert res["ok"] is True and res["revision"] == "2026.12.21-r7"
     p2 = _text(dst / "packs" / "02-domain-requirements.md")
     p3 = _text(dst / "packs" / "03-architecture-contracts.md")
     p4 = _text(dst / "packs" / "04-implementation-verification.md")
@@ -187,12 +193,12 @@ def test_sources_spec_cases_and_bundle_are_synchronized():
     src = json.loads(_text(AMBP / "sources.json"))
     spec = _text(AMBP / "openspec" / "changes" / "build-aes" / "specs" / "aes" / "spec.md")
     assert src["mission_id"] == "AES"
-    assert src["revision"] == "2026.12.20-r6"
-    assert len(src["turns"]) == 17 and any(t["id"] == "U13" for t in src["turns"])
-    assert [r["id"] for r in src["requirements"]] == [f"REQ-AES-{i:03d}" for i in range(1, 37)]
-    assert [t["task_id"] for t in src["dag"]] == [f"T{i:02d}" for i in range(1, 39)]
-    assert [a["id"] for a in src["acceptance_cases"]] == [f"AC-AES-{i:02d}" for i in range(1, 59)]
-    for i in range(1, 37):
+    assert src["revision"] == "2026.12.21-r7"
+    assert len(src["turns"]) == 20 and any(t["id"] == "U13" for t in src["turns"]) and any(t["id"] == "U16" for t in src["turns"])
+    assert [r["id"] for r in src["requirements"]] == [f"REQ-AES-{i:03d}" for i in range(1, 48)]
+    assert [t["task_id"] for t in src["dag"]] == [f"T{i:02d}" for i in range(1, 51)]
+    assert [a["id"] for a in src["acceptance_cases"]] == [f"AC-AES-{i:02d}" for i in range(1, 77)]
+    for i in range(1, 48):
         assert f"### Requirement: REQ-AES-{i:03d}" in spec or f"### Requirement: REQ-AES-{i:03d} —" in spec
     assert spec.count("#### Scenario") >= 27
     lines = _text(AMBP / "acceptance" / "cases.tsv").splitlines()[1:]
@@ -208,8 +214,8 @@ def test_sources_acceptance_expected_matches_cases_tsv_exactly():
     for line in _text(AMBP / "acceptance" / "cases.tsv").splitlines()[1:]:
         f = line.split("\t")
         rows[f[0]] = f
-    assert len(rows) == 58
-    assert [a["id"] for a in src["acceptance_cases"]] == [f"AC-AES-{i:02d}" for i in range(1, 59)]
+    assert len(rows) == 76
+    assert [a["id"] for a in src["acceptance_cases"]] == [f"AC-AES-{i:02d}" for i in range(1, 77)]
     for a in src["acceptance_cases"]:
         assert a["expected"] == rows[a["id"]][3], a["id"]
     ac33 = rows["AC-AES-33"][3]

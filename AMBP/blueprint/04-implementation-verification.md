@@ -1,11 +1,11 @@
-# 04 — Implementation & Verification（AES v0.5.0／AMBP 2026.12.20-r6）
+# 04 — Implementation & Verification（AES v0.5.0／AMBP 2026.12.21-r7）
 
 ## 1. r5/r6 AMBP 與 runtime 已執行
 
 1. **Baseline/治理**：v0.4 可執行契約保留；AMBP r5/r6、Owner v05/v06、CR-019/020；原始上游與 P-1 baseline tags 不改。
 2. **需求內嵌**：sources r6 含 REQ-026..036、DAG T28..T38、AC-37..58；四 PACK、GOAL、Master Blueprint、OpenSpec、README/AGENTS/policies 同步。
 3. **代碼實作**：v0.5.0/r6 新增 vNext contracts/profile/migration、host_adapter、plan_registry、orchestrator、delegation、effects_v2、research_adapter、paases_evidence 與 VNext CLI；PA/CKRS candidate additive 接縫。
-4. **狀態**：profile `ambp_revision=2026.12.20-r6`、`claim_status.native_plan_e2e=LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION`；R2-P0..R2-P7 已實作並本地測試；R2-P7-PG／R2-P8 仍 PLANNED。
+4. **狀態**：profile `ambp_revision=2026.12.21-r7`、`claim_status.native_plan_e2e=LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION`；R2-P0..R2-P7 已實作並本地測試；R2-P7-PG／R2-P8 仍 PLANNED。
 5. **驗證/交付**：pytest、vNext E2E、doctor live、manifest、secret scan、fresh review、commit/push/readback/clean clone；r6 LOOP/evidence 與 workspace REPORT。
 
 ## 2. R2 runtime 實作狀態與退出 Gate（v0.5.0/r6）
@@ -125,3 +125,19 @@ v0.5.0/r6 已實作（TEST_ENV_ONLY）：`aes host bind-native`、`aes plan bind
 - PA `PRODUCT_HOLD`／J5 pending；CKRS/AES license `PENDING`；formal release `NOT_AUTHORIZED`；CEE 只描述性。
 - Open Owner Decisions：R2-P7-PG Promotion Gate；R2-P8 範圍；native direct hook；host-attested E2E 任務與成本。全部仍 OPEN／PLANNED。
 - 結構完整性、bundle digest、manifest、文件測試均不等於 runtime 實作、語義品質、host authenticity 或正式資格。
+
+## r7 驗證與自檢（2026.12.21-r7）
+
+- **施工序列**：T39–T50 對應全域 I00–I11／PA P0–P9／CKRS C00–C10；U00–U09 見 `AMBP/r7/BLUEPRINT-TRACEABILITY.tsv`。
+- **驗收**：AC-AES-59..76：DOC_CONTRACT_TESTED（59、69、70、71、73、76）與 PLANNED（60–68、72、74、75）分列；runtime 新能力未實作前不得 PASS_TESTED。
+- **必要自檢**（全部見 `AMBP/r7/SELF-CHECK-REPORT.md`、`AMBP/r7/DESTRUCTIVE-GAP-TESTS.json`、`evidence/r7/`）：
+  1. 破壞性缺漏測試（缺件、digest tamper、空/重複/路徑逃逸、狀態誤標、舊 0.6 gate 濫用、退役 claim）；
+  2. 來源反向檢查（REQ→DAG→AC→spec→bundle→cases.tsv 反向與正向閉合；sources 20/47/50/76）；
+  3. 整合／升級回歸審查（AES pytest、doctor、bundle verify、e2e、manifest、plugin-dist runtime 同步）；
+  4. 飄移審查（revision/version/digest/status 字串一致；remote/local CKRS tree pin 差異登錄）；
+  5. 需求覆蓋審查（REQ-AES-037..047 全部在 spec/blueprint/bundle/acceptance）；
+  6. 工具／技術／選型／工作流／開源項目覆蓋度、具名與防降級審查（`AMBP/r7/TOOLCHAIN-COVERAGE.tsv`）；
+  7. 落地可行性檢查（每 REQ 有 task/AC/owner/rollback；未把候選當已驗收）；
+  8. 單一 Owner／Main canonical writer、Native E2E 邊界、無人值守高自動化邊界；
+  9. 內部衝突、阻斷、鏈路、治理過重檢查（CR-U 清單、HOLD 條件、WIP/審查負擔上限）。
+- **狀態分離**：AMBP `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`；package release 維持 `MAIN_PRIMARY_RELEASED_V0_5_0`；runtime `V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED`；R2-P8 `AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED`；P8 runtime 仍 PLANNED。

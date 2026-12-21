@@ -1,16 +1,16 @@
-# AES Capability Specification — `build-aes`（v0.5.0 / AMBP 2026.12.20-r6）
+# AES Capability Specification — `build-aes`（v0.5.0 / AMBP 2026.12.21-r7）
 
-本規格為 AES v0.5.0／AMBP `2026.12.20-r6` 的規範性契約。`MUST`／`SHALL` 為必要條件；缺證據、tamper、skip 或未量測值不得視為 PASS。**狀態分離：**AMBP 文件治理基線為 `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`；runtime 為 `V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED`，R2-P0..R2-P7 已實作並本地測試（TEST_ENV_ONLY），R2-P7-PG 與 R2-P8 仍 `PLANNED`，不得寫成 host attestation 或正式 qualification。驗收狀態紀律：文件契約可為 `DOC_CONTRACT_TESTED`，未實作 runtime AC（AC-57..58）為 `PLANNED`，只有真實 executable test／raw／evidence class 才可 `PASS_TESTED`。Owner 已撤回前版相對優勢比較需求與原意；CEE 固定描述性 `DESCRIPTIVE_ONLY`。CKRS v0.5.0 為唯一基線；PA-ASES PRODUCT_HOLD／J5 pending、licenses PENDING、formal release NOT_AUTHORIZED、`host_authenticity_verified=false`、`TEST_ENV_ONLY` 不變。
+本規格為 AES v0.5.0／AMBP `2026.12.21-r7` 的規範性契約。`MUST`／`SHALL` 為必要條件；缺證據、tamper、skip 或未量測值不得視為 PASS。**狀態分離：**AMBP 文件治理基線為 `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`；runtime 為 `V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED`，R2-P0..R2-P7 已實作並本地測試（TEST_ENV_ONLY），R2-P7-PG 與 R2-P8 仍 `PLANNED`，不得寫成 host attestation 或正式 qualification。驗收狀態紀律：文件契約可為 `DOC_CONTRACT_TESTED`，未實作 runtime AC（AC-57..58）為 `PLANNED`，只有真實 executable test／raw／evidence class 才可 `PASS_TESTED`。Owner 已撤回前版相對優勢比較需求與原意；CEE 固定描述性 `DESCRIPTIVE_ONLY`。CKRS v0.5.0 為唯一基線；PA-ASES PRODUCT_HOLD／J5 pending、licenses PENDING、formal release NOT_AUTHORIZED、`host_authenticity_verified=false`、`TEST_ENV_ONLY` 不變。
 
 ## ADDED Requirements
 
 ### Requirement: REQ-AES-001 — Profile、主權邊界與 plugins
 
-AES SHALL 以 3 個既有 plugin（blueprint-compiler 0.3.4、fde-stack 0.1.0、CKRS 0.5.0）、單一 `aes-joint` profile family 與 `python -m aes` CLI 組成；MUST NOT 新增第四 plugin、runtime、scheduler 或第二 canonical writer。`VERSION` MUST 為 `0.5.0`，`AMBP_REVISION` MUST 為 `2026.12.20-r6`；Main MUST 為唯一 merge/canonical writer；CKRS runtime 不依賴 PA-ASES。v0.5 目標是 thin execution control plane，不是 passive validator；其新增契約／adapter／gate 已於 v0.5.0/r6 實作並本地測試（TEST_ENV_ONLY；見 REQ-AES-026..036）。
+AES SHALL 以 3 個既有 plugin（blueprint-compiler 0.3.4、fde-stack 0.1.0、CKRS 0.5.0）、單一 `aes-joint` profile family 與 `python -m aes` CLI 組成；MUST NOT 新增第四 plugin、runtime、scheduler 或第二 canonical writer。`VERSION` MUST 為 `0.5.0`，`AMBP_REVISION` MUST 為 `2026.12.21-r7`；Main MUST 為唯一 merge/canonical writer；CKRS runtime 不依賴 PA-ASES。v0.5 目標是 thin execution control plane，不是 passive validator；其新增契約／adapter／gate 已於 v0.5.0/r6 實作並本地測試（TEST_ENV_ONLY；見 REQ-AES-026..036）。
 
 #### Scenario: 版本與 profile 可讀回
 - **WHEN** 執行 `aes version`、`aes profile show` 或 `doctor`
-- **THEN** 回傳 0.5.0／2026.12.20-r6、CKRS 0.5.0 與 profile 契約；doctor 唯讀且無失效項目
+- **THEN** 回傳 0.5.0／2026.12.21-r7、CKRS 0.5.0 與 profile 契約；doctor 唯讀且無失效項目
 
 ### Requirement: REQ-AES-002 — Host probe 與 portable ExecPlan fallback
 
@@ -329,3 +329,106 @@ OIRP sibling skill、AIKD capability pack、SBB `fde-sbb`、RCA `fde-rca`、CEE 
 | T-C9 legacy regression/traceability | AC-14/33/34/35、`test_r5_ambp_upgrade.py` |
 | T-C10 cross-store crash/lease/grant | AC-41/52 DOC＋本地 PASS_TESTED＋AC-57 PLANNED |
 | T-C11 Promotion Gate | AC-46 DOC＋AC-57 PLANNED |
+
+
+## AMBP r7 全域升級需求（REQ-AES-037..047）
+
+
+### Requirement: REQ-AES-037 — AMBP r7 主用＋可執行施工定案
+
+AMBP r7 主用＋可執行施工定案：依三藍圖（AES_全域藍圖 r2、AES-CKRS_升級藍圖 r1、AES-PA-ASES_升級藍圖 r1）與本 SESSION 研究，將現版 AMBP 由 2026.12.21-r7 升級為 2026.12.21-r7；AMBP governance 為 AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION（主用＋可執行施工），既有 v0.5.0 package release／tag 不變；R2-P8 由 PLANNED 轉為 AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED，實際 P8 runtime 未實作前仍 PLANNED，不得以文件冒充實作或 PASS_TESTED。
+
+#### Scenario: AMBP r7 主用＋可執行施工定案
+- **WHEN** 檢查 GOAL/MASTER/README/lock/profile/CR-AES-022/Owner authorization r7
+- **THEN** r7 與 AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION 一致；R2-P8 為 AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED 且 runtime 仍 PLANNED
+
+
+### Requirement: REQ-AES-038 — 同 DB 控制面一致性
+
+同 DB 控制面一致性（CR-U04）：RoundGuard 與 vNext control_ledger 共用同一 SQLite；goal_bindings 同 mission 既有 row 須被 RoundGuard.init 沿用（INSERT OR IGNORE）；plan_registry.bind_goal 對 binding_json IS NULL 的 RoundGuard row 須驗 goal_key 相同後補寫或回具名錯誤，不得 TypeError；activation 收斂為單一權威（RoundGuard 接受 v2 或共用 digest 介面）；補 same-DB E2E 正負測與原回歸。
+
+#### Scenario: 同 DB 控制面一致性
+- **WHEN** 同一 state.db 執行 plan import-native→round init→orchestrate activate→round begin→effect→finish
+- **THEN** 全流程通過；goal_bindings 同 mission 沿用；binding_json NULL 具名處理；activation 單一權威
+
+
+### Requirement: REQ-AES-039 — OIRP 候選契約
+
+OIRP（Owner Intent Reconstruction & Preservation，R2-P8）：AES-PA-ASES candidate 以 sibling skill/reference owner-intent-reconstruct 與 blueprint-compile admission 實作 DISCOVERY 原意原子、role 缺失拒／不默認 explicit、source→atom→body→REQ→case 反向閉合；不新增第四 plugin/runtime/scheduler；未實作前只可 reference/preview，不得標 runtime PASS_TESTED。
+
+#### Scenario: OIRP 候選契約
+- **WHEN** 檢查 AES-PA-ASES candidate 的 owner-intent-reconstruct reference/skill 與 compiler role strict projection
+- **THEN** role 缺失拒、不默認 explicit；未實作前只可 preview 不得 PASS_TESTED
+
+
+### Requirement: REQ-AES-040 — AIKD 候選契約
+
+AIKD（AI Knowledge Distillation，R2-P8）：AES-CKRS candidate 以 research/references/knowledge capability pack 承接 DOC-00 術語考古、EEE 保護、五 route／12-slot、source/semantic/body 三分母、capsule+prose 與獨立 NRTV 契約；保留 AIKD 歷史 model/persona 邊界與 consent；未達 replacement 門檻只可 partial preview，不得宣稱完整替換。
+
+#### Scenario: AIKD 候選契約
+- **WHEN** 檢查 AES-CKRS research/references/knowledge 的 AIKD 契約與 NRTV 邊界
+- **THEN** DOC-00/EEE/12-slot/body+NRTV 完整；partial preview 紀律；不宣完整替換
+
+
+### Requirement: REQ-AES-041 — CEE 僅描述性
+
+CEE 描述性（comparative-evaluation，R2-P8）：AES-PA-ASES candidate sibling skill comparative-evaluation 與 AES cee.py adapter 僅輸出 DESCRIPTIVE_ONLY 診斷；不得恢復已撤回之相對優勢比較需求／門檻／claim keys；evidence-verify 加嚴 independence／semantic alignment／triggered challenge，保留結構上限。
+
+#### Scenario: CEE 僅描述性
+- **WHEN** 檢查 comparative-evaluation skill/ref 與 AES cee.py adapter
+- **THEN** DESCRIPTIVE_ONLY；退役 claim keys 被拒；不得恢復相對優勢門檻
+
+
+### Requirement: REQ-AES-042 — SBB 候選契約
+
+SBB（Search Before Build，R2-P8）：AES-PA-ASES candidate sibling skill fde-sbb 實作 Named→Selected→Qualified→Active 與 DISCOVER/ADMIT/REASSESS；每工具 per-need grant/pin/license/smoke/exit；不得自動安裝、不得宣稱全部工具已准入或全部任務必經。
+
+#### Scenario: SBB 候選契約
+- **WHEN** 檢查 fde-sbb skill/ref 的 Named→Selected→Qualified→Active
+- **THEN** per-tool pin/license/smoke/exit；不自動安裝
+
+
+### Requirement: REQ-AES-043 — RCA Specialist 候選契約
+
+RCA Specialist（R2-P8）：AES-PA-ASES candidate sibling skill fde-rca 與（若宿主支援）.codex/agents/rca_investigator.toml 實作 R0–R3／八責任／最小 fix handoff；CKRS technical-investigation C08 提供可重放材料；不寫 canonical、不改 oracle、不開第二完整 workflow、證據不足標 UNVERIFIED。
+
+#### Scenario: RCA Specialist 候選契約
+- **WHEN** 檢查 fde-rca skill/ref 與 rca_investigator config、CKRS C08 handoff
+- **THEN** R0–R3／八責任；不改 oracle、不開第二完整 workflow
+
+
+### Requirement: REQ-AES-044 — strict gate/Assure/Deliver/evidence 加嚴
+
+strict gate／Assure／Deliver／evidence 加嚴（R2-P8）：AES paases_evidence.validate_assure_receipt 於 strict path 強制 trusted expected subject/IDs 與 raw digest；paases_bridge.verify_bundle 版本化合法 exact member profile；PA AesGrantGate 以 approved aes_root/state_db ACL/lease fencing 每 phase 呼叫 verify-grant；缺證據 fail-closed。
+
+#### Scenario: strict gate/Assure/Deliver/evidence 加嚴
+- **WHEN** 檢查 paases_evidence、paases_bridge、AesGrantGate 的 expected/raw/exact members/trusted root/ACL/fencing
+- **THEN** 缺證據 fail-closed；正負測全過
+
+
+### Requirement: REQ-AES-045 — CKRS handoff 與 tree pin 對帳
+
+CKRS 0.5.0 handoff 與 tree pin 對帳（R2-P8）：先重現並修復藍圖所載 CKRS 兩個歷史 CI 紅測（symlink fixture cleanup、pyc 污染 private-material scan），保留 traversal/secret assertion；strict_guard.py 加嚴 exact ledger rows／pre-resolve path／duplicate JSON／manifest／extension fail-closed；research_adapter/ckrs_v050_bridge 加 request/brief/scope/plan/task binding 與 snapshot；核對 local/remote CKRS tree pin（6fbabda baseline、0972acb candidate、remote b5a4a6a mismatch）並登錄 CR。
+
+#### Scenario: CKRS handoff 與 tree pin 對帳
+- **WHEN** 重現 CKRS 兩個歷史紅測並修復；檢查 strict_guard 與 tree pin
+- **THEN** Linux/Windows red→green；6fbabda/0972acb/b5a4a6a 對帳完成
+
+
+### Requirement: REQ-AES-046 — Native host／真 lanes／CI 候選／版本分離
+
+Native host／真 lanes／CI 候選／版本分離（R2-P8）：M2/M3/M4 需 HostCapabilityReceipt，無 native plan 不得升 M3；host raw export 寫入 AES_HOST_RAW_ROOT 產生 HOST_RAW_VERIFIED_LOCAL；真 subagent/worktree HostEvent 與 DelegationReceipt；optional hash-pinned CI candidate workflow 不改 required check；版本化 promotion 須 Owner 明示，AMBP r7 主用可施工不等於新版本 release。
+
+#### Scenario: Native host／真 lanes／CI 候選／版本分離
+- **WHEN** 檢查 host raw/plan、真 worktree/subagent receipts、optional CI、promotion gate
+- **THEN** 缺 host 回 BLOCKED_HOST_CAPABILITY；版本化 promotion 須 Owner 明示
+
+
+### Requirement: REQ-AES-047 — 工具鏈覆蓋與防降級
+
+工具鏈覆蓋、具名與防降級：AMBP r7 必須有具名工具／技術／選型／工作流／開源項目覆蓋矩陣（AES／CKRS／PA-ASES Blueprint Compiler／FDE Stack／QMD／pytest／GitHub／gh 缺裝狀態等），區分已安裝／可用／未安裝／BLOCKED；不得自動安裝或誇稱全部工具准入；plugin-dist runtime 與 repo 同步；secret scan 0；manifest 與 remote readback 一致。
+
+#### Scenario: 工具鏈覆蓋與防降級
+- **WHEN** 檢查 AMBP/r7/TOOLCHAIN-COVERAGE.tsv 與 plugin-dist runtime/manifest/secret scan
+- **THEN** 具名工具矩陣存在；狀態誠實；runtime 同步；secret scan 0
+

@@ -1,9 +1,9 @@
-# AES Change Request Register — 2026-12-20（v0.5.0 / AMBP 2026.12.20-r6）
+# AES Change Request Register — 2026-12-20（v0.5.0 / AMBP 2026.12.21-r7）
 
 | 欄位 | 內容 |
 |---|---|
 | Mission / Project | AES（PA-ASES × CKRS 薄組合契約） |
-| 現行版本 | `0.5.0`；AMBP `2026.12.20-r6` |
+| 現行版本 | `0.5.0`；AMBP `2026.12.21-r7` |
 | 授權 | Owner 任務 2026-12-19／2026-12-20 與 2026-12-20 追加撤回指示 |
 | 簽章狀態 | 不產生、不冒用密碼學簽章；Owner 授權以文字紀錄為準 |
 
@@ -121,3 +121,11 @@ v0.3.0 建立 AMBP r3、工程 LOOP 與交付 readback；完整證據保留於 v
 - **來源**：Owner 2026-12-20 指示：進行 0.5 的升格主用、發布、併入 REPO 的 MAIN；產出 0.5 完整 zip 供 Codex 安裝及 GPT 私人建立＋安裝外掛。
 - **內容**：AES v0.5.0 升格 `MAIN_PRIMARY_RELEASED_V0_5_0`，發布 tag `v0.5.0`、併入 `shw097-team/AES` main；新增 `plugin-dist/aes`、`dist/aes-0.5.0-plugin.zip`、`RELEASE-v0.5.0.md`、Owner v07。
 - **邊界**：`TEST_ENV_ONLY`、`host_authenticity_verified=false`；PA-ASES `PRODUCT_HOLD`／J5 pending、CKRS/AES license `PENDING`、CEE `DESCRIPTIVE_ONLY`、R2-P8 PLANNED 不變；不改上游 workspace 或 CKRS／PA-ASES 原始 repo。
+
+### CR-AES-022 — AMBP 2026.12.21-r7 全域升級、修補與主用＋可執行施工定案
+
+- **Disposition**：`AUTHORIZED_BY_OWNER_TASK_2026_12_21`（Owner 預授權：修補升級新版 AMBP 直接升格／授權／宣達為「主用＋可執行施工」）。
+- **來源**：《AES_全域藍圖》r2、《AES-CKRS_升級藍圖》r1、《AES-PA-ASES_升級藍圖》r1 與本 SESSION 前兩輪 CKRS 研究（toolchain audit、blueprint conformance、全域升級方案）。
+- **內容**：AMBP revision `2026.12.20-r6` → `2026.12.21-r7`；AMBP governance status `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`（主用＋可執行施工）；R2-P8 由 PLANNED 轉 `AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED`（runtime 仍 PLANNED）；新增 REQ-AES-037..047、DAG T39–T50、AC-AES-59..76（DOC_CONTRACT_TESTED 與 PLANNED 分列）、`AMBP/r7/` 自檢與工具覆蓋、Owner authorization 2026-12-21-r7；重建 bundle 並同步 lock/profile/plugin-dist runtime。
+- **狀態分離**：v0.5.0 package release／tag `v0.5.0` 不變（`MAIN_PRIMARY_RELEASED_V0_5_0`）；AMBP 為 r7 主用可施工定案；runtime `V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED`；`TEST_ENV_ONLY`、`host_authenticity_verified=false`；PA `PRODUCT_HOLD`／J5 pending、CKRS/AES license `PENDING`、CEE `DESCRIPTIVE_ONLY`、formal qualification 不變；R2-P8 runtime 未實作前不得標 PASS_TESTED；新版本 release 需另行 Owner 版本化核准。
+- **保留**：v0.3/v0.4/v0.5/r6 歷史 evidence 與既有 AC-01..58 不改寫；原始上游 PA-ASES_Workspace／CKRS_Workspace／AES_Workspace/source 唯讀；CKRS 0.5.0 唯一基線（6fbabda baseline、0972acb candidate allowlist；remote b5a4a6a mismatch 列 CR-U05 待對帳）。

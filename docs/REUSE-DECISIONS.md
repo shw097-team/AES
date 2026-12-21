@@ -1,4 +1,4 @@
-# AES Reuse-First / Minimal Self-Build Decisions（v0.5.0／AMBP 2026.12.20-r6）
+# AES Reuse-First / Minimal Self-Build Decisions（v0.5.0／AMBP 2026.12.21-r7）
 
 > 原則：最大化重用既有工具鏈、原生宿主能力、研究、證據與 runtime；只做必要的最小貼合式自建。任何新自建須先證明既有工具無法滿足且不能由薄 adapter／CLI 解決。
 >

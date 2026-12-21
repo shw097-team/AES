@@ -1,4 +1,4 @@
-# 01 — Intent & Outcomes（AES v0.5.0／AMBP 2026.12.20-r6）
+# 01 — Intent & Outcomes（AES v0.5.0／AMBP 2026.12.21-r7）
 
 ## 1. 來源角色與優先序
 
@@ -43,7 +43,7 @@
 
 ## 5. 現行成果與成功條件
 
-1. AMBP v0.5.0/r6：17 turns／36 REQ／38 DAG／58 AC；四 PACK、OpenSpec、acceptance、CR-019／020、Owner v05／v06 一致。
+1. AMBP v0.5.0/r6：20 turns／47 REQ／50 DAG／76 AC；四 PACK、OpenSpec、acceptance、CR-019／020、Owner v05／v06 一致。
 2. `REQ-AES-026..036` 全部自足內嵌；vNext 契約、狀態權威、命令介面、enforcement matrix、R2-P0..R2-P7 實作、R2-P7-PG／P8 PLANNED、Open Owner Decisions、DoR 防降級皆在 AMBP。
 3. 版本／profile／lock／bundle 一致；PA-ASES Blueprint Compiler 成功；舊 v0.4 regression 全綠；新文件契約測試 DOC_CONTRACT_TESTED；R2-P0..R2-P7 runtime AC 本地 PASS_TESTED（TEST_ENV_ONLY）；AC-57..58 保持 PLANNED。
 4. 完整本地證據、fresh review 0 P0/P1、secret scan 0、manifest、push readback、clean clone 同 digest。
@@ -67,3 +67,11 @@
 - 不得在無 code、test node、raw 與正確 evidence class 下把任何 runtime AC 標 DONE/PASS_TESTED；AC-48..56 僅本地 TEST_ENV_ONLY PASS_TESTED，AC-57..58 與 P7-PG／P8 仍 PLANNED。
 - 不得把 planned CLI 寫成目前可用；不得把唯一規範只放外部報告。
 - 不得恢復退役 claim key、已撤回的相對優勢比較需求，或改寫 v0.4 歷史 evidence。
+
+## AMBP r7 升級（2026.12.21-r7；Owner 2026-12-21 預授權主用＋可執行施工）
+
+- 以《AES_全域藍圖》r2、《AES-CKRS_升級藍圖》r1、《AES-PA-ASES_升級藍圖》r1 與本 SESSION 前兩輪 CKRS 研究為主角度，將 r6 的 thin control plane 定案擴充為可直接進入 R2-P8 候選施工的 r7 定案。
+- 不重造：保留 3 個核心 Plugin（Blueprint Compiler 0.3.4、FDE Stack 0.1.0、CKRS 0.5.0）＋既有 AES coordination package；不新增第四功能 plugin／scheduler／runtime／第二 canonical writer。
+- 補上本 SESSION 發現的 P0 接縫（同 DB goal_bindings adoption、binding_json NULL、activation 單一權威）與 Adaptive Routing 候選；P8 五能力（OIRP、AIKD、完整 CEE、SBB、RCA Specialist）以 references／薄 skill 候選方式施工，未實作前一律 PLANNED。
+- 保留狀態誠實：CEE DESCRIPTIVE_ONLY；撤回相對優勢比較；PA PRODUCT_HOLD／J5 pending；CKRS/AES license PENDING；host_authenticity_verified=false；TEST_ENV_ONLY；R2-P8 runtime 未實作前不得標 PASS_TESTED。
+- 驗收與自檢：20 turns／47 REQ／50 DAG／76 AC；新增 AC-AES-59..76（DOC_CONTRACT_TESTED 與 PLANNED 分列）；藍圖追溯矩陣、工具鏈覆蓋矩陣、破壞性缺漏測試、來源反向檢查、飄移審查、需求覆蓋審查、治理過重審查全部見 `AMBP/r7/`。

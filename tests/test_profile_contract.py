@@ -16,7 +16,7 @@ def test_profile_values_and_modes():
     assert p["kind"] == "AES_JOINT_PROFILE"
     assert p["profile"] == "aes-joint"
     assert p["product_version"] == "0.5.0"
-    assert p["ambp_revision"] == "2026.12.20-r6"
+    assert p["ambp_revision"] == "2026.12.21-r7"
     assert p["plugin_bindings"]["ckrs"] == "0.5.0"
     assert p["max_delivery_rounds"] == 3
     assert p["early_stop_on_acceptance"] is True

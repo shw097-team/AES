@@ -1,4 +1,4 @@
-# Change: build-aes（v0.5.0 / AMBP 2026.12.20-r6）
+# Change: build-aes（v0.5.0 / AMBP 2026.12.21-r7）
 
 ## Why
 
@@ -14,7 +14,7 @@ Owner 2026-12-20 指示依 r2 全域整合方案，對 AES 現行 AMBP 做完整
 
 ## Impact
 
-- Affected specs: `specs/aes/spec.md`（REQ-AES-001..036）
+- Affected specs: `specs/aes/spec.md`（REQ-AES-001..047）
 - Affected code: `src/aes/control_ledger.py`、`host_adapter.py`、`plan_registry.py`、`orchestrator.py`、`delegation.py`、`effects_v2.py`、`research_adapter.py`、`paases_evidence.py`、`cli.py`、`orchestration.py`、`__init__.py`；`core/profiles/aes-joint.json`、`core/contracts/aes-vnext.schema.json`、`scripts/e2e_demo.py`；候選 `AES-PA-ASES`／`AES-CKRS` candidate branches
 - Affected contract/data: `AMBP/sources.json`、`AMBP/bundle/**`、`AMBP/acceptance/cases.tsv`、`core/AES.lock.json`
 - Affected docs/evidence: README、AGENTS、AMBP blueprint、OpenSpec、governance、Owner v05／v06、v0.5.0/r6 vNext evidence（v0.3/v0.4/v0.5 歷史不改寫）
@@ -33,3 +33,9 @@ Owner 2026-12-20 指示依 r2 全域整合方案，對 AES 現行 AMBP 做完整
 - AC-AES-01..36 在 v0.5 baseline 重跑通過並保留 v0.4 歷史；AC-37..47 文件契約測試 `DOC_CONTRACT_TESTED`；AC-48..56 本地 PASS_TESTED（TEST_ENV_ONLY）；AC-57..58 `PLANNED` 不得 PASS_TESTED。
 - r6 bundle digest 與 lock 一致；退役 claim key 被拒；CEE 固定 `DESCRIPTIVE_ONLY`。
 - pytest 全綠、vNext E2E、fresh review 0 P0/P1、secret scan 0、manifest 0 mismatch、push readback 與 clean clone 一致；R2-P0..R2-P7 已實作並本地測試，P7-PG／P8 仍 PLANNED。
+
+## AMBP r7 升級（2026.12.21-r7，CR-AES-022）
+
+- 依三藍圖與本 SESSION 研究，新增 REQ-AES-037..047、DAG T39–T50、AC-AES-59..76；AMBP 主用＋可執行施工（`AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`）；R2-P8 `AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED`（runtime 仍 PLANNED）。
+- 保留 v0.5.0 package release/tag、既有 AC-01..58、v0.3/v0.4/v0.5/r6 歷史證據；不新增第四功能 plugin/runtime/scheduler；CEE DESCRIPTIVE_ONLY；PA HOLD/J5 pending、license PENDING 不變。
+- 自檢：`AMBP/r7/`、`evidence/r7/`、`tests/test_ambp_r7_upgrade.py`。

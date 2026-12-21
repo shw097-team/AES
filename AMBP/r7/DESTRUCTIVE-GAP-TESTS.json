@@ -1,0 +1,77 @@
+{
+  "kind": "AMBP_R7_DESTRUCTIVE_GAP_TESTS",
+  "revision": "2026.12.21-r7",
+  "status": "EXECUTED_BY_PYTEST_AND_SELF_CHECK",
+  "cases": [
+    {
+      "id": "DG-01",
+      "gap": "missing bundle member / tamper",
+      "expected": "reject",
+      "result": "PASS (existing tests test_ambp_bundle_tamper_detected / unexpected member)",
+      "evidence": "tests/test_manifest_bundle.py"
+    },
+    {
+      "id": "DG-02",
+      "gap": "revision drift r6↔r7 in profile/lock/sources",
+      "expected": "detect & fixed",
+      "result": "PASS (r7 sync verified by test_r7_identity_and_authorization / test_r7_bundle_lock_and_runtime_sync)",
+      "evidence": "tests/test_ambp_r7_upgrade.py"
+    },
+    {
+      "id": "DG-03",
+      "gap": "acceptance expected mismatch cases.tsv vs sources/bundle",
+      "expected": "exact match",
+      "result": "PASS (test_sources_acceptance_expected_matches_cases_tsv_exactly; test_r7_sources_and_acceptance)",
+      "evidence": "tests/test_r5_ambp_upgrade.py; tests/test_ambp_r7_upgrade.py"
+    },
+    {
+      "id": "DG-04",
+      "gap": "P8 runtime items marked PASS_TESTED without implementation",
+      "expected": "reject",
+      "result": "PASS (AC-60..68/72/74/75 PLANNED; test_r7_anti_downgrade_and_status_discipline)",
+      "evidence": "AMBP/acceptance/cases.tsv"
+    },
+    {
+      "id": "DG-05",
+      "gap": "retired relative-advantage claim / superiority gate reintroduced",
+      "expected": "reject",
+      "result": "PASS (test_retired_claim_and_fixture_inference_removed_from_current_docs; DESCRIPTIVE_ONLY kept)",
+      "evidence": "tests/test_r5_ambp_upgrade.py"
+    },
+    {
+      "id": "DG-06",
+      "gap": "same-DB plan import→round init GOAL_KEY_CONFLICT / reverse TYPEERROR / activation dual authority",
+      "expected": "must be fixed in runtime construction T41",
+      "result": "OPEN (PLANNED AC-AES-60; candidate patch available; not applied to upstream)",
+      "evidence": "research/aes-cnpgp-toolchain-audit-2026-12-21/lab/rca_e1_out/rca-result.json"
+    },
+    {
+      "id": "DG-07",
+      "gap": "remote CKRS tree b5a4a6a vs profile pin 6fbabda → doctor BINDING_MISMATCH",
+      "expected": "detect & register CR-U05",
+      "result": "OPEN (PLANNED AC-AES-75; recorded in TOOLCHAIN-COVERAGE.tsv and CR-U05)",
+      "evidence": "research/aes-global-upgrade-2026-12-21/lab/remote_plugin_evidence.json"
+    },
+    {
+      "id": "DG-08",
+      "gap": "CKRS two historical CI reds (symlink fixture cleanup / pyc private-material scan)",
+      "expected": "reproduce & fix in T40",
+      "result": "OPEN (PLANNED AC-AES-67; blueprint log only, not yet reproduced locally)",
+      "evidence": "bp_ckrs.md:97"
+    },
+    {
+      "id": "DG-09",
+      "gap": "host native plan unavailable → M3 strict blocked; portable fallback must not masquerade",
+      "expected": "M3 reject / M1 limited",
+      "result": "PASS (existing strict tests + host-probe; PLANNED AC-AES-68 for native receipts)",
+      "evidence": "tests/test_vnext_runtime.py; lab host_probe"
+    },
+    {
+      "id": "DG-10",
+      "gap": "tool auto-install / all-tools-claimed",
+      "expected": "reject",
+      "result": "PASS (TOOLCHAIN-COVERAGE.tsv explicit INSTALLED/MISSING/NOT_INSTALLED/BLOCKED; no auto-install)",
+      "evidence": "AMBP/r7/TOOLCHAIN-COVERAGE.tsv"
+    }
+  ]
+}

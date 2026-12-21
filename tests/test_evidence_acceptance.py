@@ -13,7 +13,7 @@ def test_e2e_summary_and_bindings():
         assert old["version"] == "0.4.0" and old["ambp_revision"] == "2026.12.20-r4"
     summary = json.loads((e2e / "e2e-summary.json").read_text(encoding="utf-8"))
     assert summary["ok"] is True and summary["version"] == "0.5.0"
-    assert summary["ambp_revision"] == "2026.12.20-r6"
+    assert summary["ambp_revision"] == "2026.12.21-r7"
     bundle = json.loads((ROOT / "AMBP" / "bundle" / "bundle.json").read_text(encoding="utf-8"))
     lock = json.loads((ROOT / "core" / "AES.lock.json").read_text(encoding="utf-8"))
     verify_receipt = json.loads((e2e / "ambp-bundle-verify.json").read_text(encoding="utf-8"))

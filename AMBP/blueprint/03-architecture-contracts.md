@@ -1,4 +1,4 @@
-# 03 — Architecture & Contracts（AES v0.5.0／AMBP 2026.12.20-r6）
+# 03 — Architecture & Contracts（AES v0.5.0／AMBP 2026.12.21-r7）
 
 ## 1. 系統邊界
 
@@ -31,7 +31,7 @@ Single Owner
 
 ## 3. Profile 與現行 v0.4 baseline
 
-- `kind=AES_JOINT_PROFILE`、`profile=aes-joint`、`status=ACTIVE`；版本 `product_version=0.5.0`、`ambp_revision=2026.12.20-r6`。
+- `kind=AES_JOINT_PROFILE`、`profile=aes-joint`、`status=ACTIVE`；版本 `product_version=0.5.0`、`ambp_revision=2026.12.21-r7`。
 - 3 plugins：blueprint-compiler `0.3.4`、fde-stack `0.1.0`、CKRS `0.5.0`；CKRS plugin tree `6fbabda…` 不變。
 - delivery：max 3 rounds、early stop、resume 不重置、同根因最多 2 策略、Pipeline/mode M0–M4、lanes shared active ≤3、CKRS full 2–4。
 - activation：M1–M4 需 ExecPlan/LaneMatrix；M2–M4 需 GoalCard/HostReceipt；`--ckrs-full` 需 v0.5 binding；M1 需 single_lane_reason。
@@ -127,3 +127,13 @@ v0.5.0/r6 可用：`version`、`doctor`、`profile show`、`host-probe`、`plan 
 - 所有 receipt 固定 claim ceiling；missed/unknown/insufficient 不升 PASS；host authenticity 不宣。
 - CEE 保留 preregistration/holdout/trial cap/provenance；所有 evaluate 固定 `DESCRIPTIVE_ONLY`，不產生相對優勢主張。
 - Fresh reviewer 新 context、唯讀、不修補；正式資格只由外部權面。
+
+## r7 全域升級契約（2026.12.21-r7；R2-P8 AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED）
+
+- **Profile／Adaptive Routing**：`aes-joint` 保持 M0–M4 與 bounded loop；新增候選 need/risk→mode 決策函式（T42），無 HostCapabilityReceipt 不得升 M3；caller 可顯式覆寫；`IMPLEMENTED_LOCAL_TESTED` 與 `PLANNED` 分列。
+- **同 DB 控制面（CR-U04）**：RoundGuard 與 control_ledger 共用同一 SQLite；`goal_bindings` 同 mission row 由 RoundGuard.init 沿用（INSERT OR IGNORE）；`plan_registry.bind_goal` 對 `binding_json IS NULL` 驗 `goal_key` 相同後補寫或回具名錯誤；activation 收斂為單一權威（RoundGuard 接受 v2 或共用 digest 介面）；正負測見 T41/AC-60。
+- **P8 references 候選**：OIRP（owner-intent-reconstruct）、CEE（comparative-evaluation，DESCRIPTIVE_ONLY）、SBB（fde-sbb）、RCA Specialist（fde-rca + rca_investigator config）、AIKD（CKRS research/references/knowledge）只以 references／薄 skill 候選加入，不新增第四功能 plugin／runtime／scheduler；未實作 AC 必 PLANNED（T43–T45）。
+- **Strict gate／Assure／Deliver／evidence**：paases_evidence 於 strict path 強制 expected subject/IDs/raw digest；paases_bridge 版本化合法 exact members；AesGrantGate approved root/DB/ACL/fencing；缺證據 fail-closed（T46）。
+- **CKRS handoff**：先修歷史兩紅 CI；strict_guard exact ledger rows／pre-resolve path／duplicate JSON／manifest／extension fail-closed；request/brief/scope/plan/task binding 與 snapshot；tree pin 對帳（6fbabda baseline、0972acb candidate、remote b5a4a6a mismatch 列 CR-U05/T40/T50）。
+- **Native host／版本分離**：host raw export 寫入 `AES_HOST_RAW_ROOT`；真 lanes/AC08；optional hash-pinned CI candidate 不改 required check；版本化 promotion 須 Owner 明示；R2-P8 授權不自動變成新版本 release（T47–T50）。
+- **Claim ceiling**：`TEST_ENV_ONLY`、`host_authenticity_verified=false`、`UNENFORCED_NATIVE_DIRECT`、PA `PRODUCT_HOLD`、license PENDING、formal release 不變；CEE 固定 `DESCRIPTIVE_ONLY`；不得恢復已撤回之比較優勢 claim。

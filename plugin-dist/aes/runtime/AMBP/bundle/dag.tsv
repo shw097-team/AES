@@ -37,3 +37,15 @@ T35	T32	src/aes/research_adapter.py;src/aes/ckrs_v050_bridge.py;AES-CKRS candida
 T36	T34;T35	src/aes/paases_evidence.py;src/aes/evidence.py;AES-PA-ASES candidate branch;tests/test_vnext_research_evidence.py;tests/test_vnext_runtime.py	LOCAL_TESTED（R2-P7/REQ-034）：PA assure/deliver/install/rollback receipts、fresh ReviewerReceipt、AESIntegrationEvidenceManifest、完整跨核 E2E；缺件/tamper/self-review 拒
 T37	T36	AMBP;core/profiles;core/AES.lock.json;docs	PLANNED（R2-P7-PG/REQ-035）：Owner 明示 Promotion Gate 前不得改 main pin/lock/tag/identity；enforcement matrix、claim ceiling、HOLD/license/release 不變
 T38	T28;T37	AMBP;docs;.github;tests	PLANNED（R2-P8/REQ-036）：OIRP/AIKD/SBB/RCA/CEE/CI hardened 各自 CR、可選不阻塞核心；不得新增第五 plugin/runtime/entry/required check；完成後仍不改 HOLD/license/release
+T39	T38	AMBP;sources.json;core/AES.lock.json;core/profiles;tests/test_ambp_r7_upgrade.py	AUTHORIZED_NOW（REQ-037）：AMBP r7 主用＋可執行施工、CR-U01/U05 登錄、基線凍結、runtime P8 仍 PLANNED
+T40	T39	AES-CKRS candidate;tests/knowledge-search;plugin-dist/ckrs/tests;research/references/handoff	PLANNED（REQ-045）：CKRS 兩紅重現修復、strict guard exact ledger/path/manifest、request binding、tree pin 對帳
+T41	T39	src/aes/round_guard.py;src/aes/plan_registry.py;src/aes/orchestrator.py;tests	PLANNED（REQ-038）：同 DB goal binding adoption、binding_json NULL、activation 單一權威；same-DB E2E 正負測
+T42	T39	src/aes/orchestration.py;core/profiles/aes-joint.json;tests	PLANNED（REQ-037）：Adaptive Routing need/risk→M0–M4 候選；無 host 不升 M3
+T43	T41	AES-PA-ASES core/skills/owner-intent-reconstruct;blueprint-compile;compiler.py;AES-CKRS research/references/knowledge	PLANNED（REQ-039/040）：OIRP＋AIKD 配對 references/contracts；partial preview 紀律
+T44	T43	core/skills/comparative-evaluation;src/aes/cee.py;research/references/evidence	PLANNED（REQ-041）：CEE DESCRIPTIVE_ONLY、退役 claim 拒、evidence verification 加嚴
+T45	T39	core/skills/fde-sbb;core/skills/fde-rca;.codex/agents/rca_investigator.toml	PLANNED（REQ-042/043）：SBB Named→Active、RCA Specialist refs/CKRS C08；不自動安裝
+T46	T41;T43;T44;T45	src/pa_ases/gate,assure,deliver;src/aes/paases_evidence.py;paases_bridge.py;research_adapter.py;ckrs_v050_bridge.py	PLANNED（REQ-044）：strict gate/Assure/Deliver/evidence 加嚴（trusted root/ACL/fencing、expected/raw 強制、exact members）
+T47	T46	src/aes/host_adapter.py;.github/workflows;requirements-ci.lock	PLANNED（REQ-046）：host raw export、真 lanes/AC08、optional hash-pinned CI candidate；否則 BLOCKED_HOST_CAPABILITY
+T48	T46;T47	AMBP/bundle;evidence/r7;docs	PLANNED（REQ-046）：整合 dogfood T-G28、recompile、fresh review、manifest/secret scan
+T49	T48	AMBP;core/AES.lock.json;core/profiles/aes-joint.json;docs;plugin-dist/aes/runtime	AUTHORIZED_NOW（REQ-037/047）：AMBP r7 升級定案主用＋可執行施工；plugin-dist runtime 同步；manifest 更新；secret scan 0
+T50	T49	release;core/profiles;AMBP;core/AES.lock.json	PLANNED（REQ-046/047）：版本化 Owner promotion／安裝回滾讀回與工具鏈掛載驗證；未核准不得新 tag/release

@@ -16,7 +16,7 @@
 
 | 路徑 | 內容 |
 |---|---|
-| [`AMBP/`](AMBP/README.md) | **Agent-Ready Master Blueprint Package v0.5.0/r6**：GOAL、四份 Blueprint、Owner v05／v06、OpenSpec `build-aes`（REQ-001..036）、`sources.json`（17 turns）、PA-ASES Blueprint Compiler bundle、58 acceptance、CR register（至 CR-AES-020）、r2 施工契約與 R2-P0..R2-P7 實作；P7-PG／P8 仍 PLANNED |
+| [`AMBP/`](AMBP/README.md) | **Agent-Ready Master Blueprint Package v0.5.0/r6**：GOAL、四份 Blueprint、Owner v05／v06、OpenSpec `build-aes`（REQ-001..047）、`sources.json`（17 turns）、PA-ASES Blueprint Compiler bundle、58 acceptance、CR register（至 CR-AES-020）、r2 施工契約與 R2-P0..R2-P7 實作；P7-PG／P8 仍 PLANNED |
 | [`core/`](core/) | 現行 `profiles/aes-joint.json`、`contracts/` schemas、`policies/`（authority／effects／qualification） |
 | [`src/aes/`](src/aes/) | v0.4 baseline 模組：`orchestration`、`round_guard`、`cee`、`ckrs_v050_bridge`、`ckrs_bridge`（legacy only）、`paases_bridge`、`evidence`、`cli`；v0.5.0/r6 R2 runtime：`control_ledger`、`host_adapter`、`plan_registry`、`orchestrator`、`delegation`、`effects_v2`、`research_adapter`、`paases_evidence`（TEST_ENV_ONLY） |
 | [`tests/`](tests/) | pytest：v0.4 回歸＋r5/r6 AMBP 文件契約／vNext runtime 單元、整合、負測／bundle／狀態／防降級測試 |
@@ -109,14 +109,21 @@ python -m aes verify-manifest --manifest FILE --run-dir DIR
 - AES v0.5.0 是 AMBP 主用可施工定案，不是正式 OSS／formal release、QUALIFIED 或 J5；LICENSE 仍 PENDING。
 - PA-ASES `PRODUCT_HOLD`／J5 pending、CKRS/AES license `PENDING`、formal release `NOT_AUTHORIZED` 均未改變。
 
-## v0.5.0 變更（2026.12.20-r6）
+## v0.5.0 變更（2026.12.21-r7）
 
 - r5 AMBP 依 r2 完整升級：REQ-AES-026..036、DAG T28..T38、AC-AES-37..58；狀態分離與 Open Owner Decisions；完整內嵌 thin control plane 的契約與防降級。
 - r6 完成 R2-P0..R2-P7 runtime 實作並本地測試：vNext contracts/profile/migration、Native raw adapter、PlanRevision CAS、ExecutionGrant/LaneLease/PA strict gate、HostEvent/DelegationReceipt/worktree、bounded effect/recovery、CKRS v0.5 handoff、PA assure/deliver receipts 與統一 manifest。
 - AES-PA-ASES candidate `candidate/aes-v050-strict-gate` 與 AES-CKRS candidate `candidate/aes-v050-handoff` additive 接縫；baseline commit/tree/tag 與原始上游不動。
-- 版本／profile／lock 為 `0.5.0`／`2026.12.20-r6`；sources 17 turns／36 REQ／38 DAG／58 AC；AC-48..56 本地 PASS_TESTED、AC-57..58 PLANNED；claim `native_plan_e2e=LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION`、`formal_release=NOT_AUTHORIZED`。
+- 版本／profile／lock 為 `0.5.0`／`2026.12.21-r7`；sources 20 turns／47 REQ／50 DAG／76 AC；AC-48..56 本地 PASS_TESTED、AC-57..58 PLANNED；claim `native_plan_e2e=LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION`、`formal_release=NOT_AUTHORIZED`。
 - 保留 v0.4 與 r5 可執行功能／歷史證據；新增 r6 vNext 測試、E2E、review、delivery 證據。
 
 ## v0.4.0 歷史摘要
 
 v0.4.0 撤回前版相對優勢比較需求，CEE 固定 `DESCRIPTIVE_ONLY`、profile 退役 claim key 拒絕、AMBP r4。完整內容見 git 歷史與 `upgrade-2026.12.20-v04/`。
+
+## AMBP 2026.12.21-r7 主用＋可執行施工（2026-12-21）
+
+- Owner 2026-12-21 預授權（`AMBP/OWNER-AUTHORIZATION-2026-12-21-r7.md`、`CR-AES-022`）：AMBP 升級為 `2026.12.21-r7`，governance `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`（主用＋可執行施工）；v0.5.0 package release／tag `v0.5.0` 不變。
+- R2-P8 `AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED`：OIRP／AIKD／CEE（僅 DESCRIPTIVE_ONLY）／SBB／RCA Specialist／strict-gate 加嚴等 runtime 尚未實作前仍 `PLANNED`。
+- 新增 REQ-AES-037..047、T39–T50、AC-AES-59..76；sources 20 turns／47 REQ／50 DAG／76 AC；bundle 重建並同步 lock/profile/plugin-dist runtime；自檢見 `AMBP/r7/` 與 `evidence/r7/`。
+- 邊界：`TEST_ENV_ONLY`、`host_authenticity_verified=false`、PA `PRODUCT_HOLD`／J5 pending、license `PENDING`、CEE `DESCRIPTIVE_ONLY`；撤回之相對優勢比較不恢復；原始上游唯讀。

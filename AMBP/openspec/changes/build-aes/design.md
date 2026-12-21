@@ -1,4 +1,4 @@
-# Design — AES v0.5.0（AMBP 2026.12.20-r6）
+# Design — AES v0.5.0（AMBP 2026.12.21-r7）
 
 ## Context
 
@@ -68,3 +68,10 @@ Owner 預授權適用於 AMBP 主用施工基線與 R2-P0..R2-P7 本地實作施
 
 - Migration：AMBP r6、profile vnext_runtime／claim 邊界更新；control_ledger 以 additive tables 共用既有 SQLite，legacy 行為保留（R2-P1 已實作並本地測試）。
 - Rollback：revert v0.5 AMBP commits 回 v0.4 baseline `009bf89…`；不回升 CKRS 0.6.x；v0.4 evidence 歷史不改寫。
+
+## AMBP r7 升級設計（2026.12.21-r7）
+
+- `sources.json` r7 → PA-ASES Blueprint Compiler compile → bundle（6 members）→ bundle digest `ef7019b03061794e55021bee1a23ea17c04213dc3c6dc18b141f3bb4c7feb964` 寫入 `core/AES.lock.json`。
+- Profile `ambp_revision=2026.12.21-r7`，新增 `ambp_status=AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`、`r2_p8_status=AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED`（load_profile 契約不變）。
+- `plugin-dist/aes/runtime` 同步 src/core/AMBP；`AMBP/r7/` 提供藍圖追溯矩陣、工具鏈覆蓋矩陣、自檢與破壞性缺漏測試紀錄。
+- 回滾：revert r7 commit 回 r6（bundle digest 016fd307…）或 v0.4 baseline；不改 tag v0.5.0；v0.3–r6 歷史 evidence 不改寫。

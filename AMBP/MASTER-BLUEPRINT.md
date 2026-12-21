@@ -1,4 +1,4 @@
-# AES Master Blueprint（v0.5.0／AMBP 2026.12.20-r6）
+# AES Master Blueprint（v0.5.0／AMBP 2026.12.21-r7）
 
 **狀態：** Owner 2026-12-20 核准：`AMBP_MAIN_PRIMARY_RELEASED`（原 `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`）；`MAIN_PRIMARY_RELEASED_V0_5_0`、release tag `v0.5.0`；runtime `V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED`；R2-P0..R2-P7 已實作並本地測試（TEST_ENV_ONLY）；R2-P7-PG 已核准 promotion；R2-P8 仍 `PLANNED`。CKRS `v0.5.0` 唯一基線；`v0.6.1`／`v0.6.2` 失敗反例；CEE 固定 `DESCRIPTIVE_ONLY`。`TEST_ENV_ONLY`、`host_authenticity_verified=false`；PA/CKRS J5／license 邊界不變。
 
@@ -15,7 +15,7 @@
 
 | 項目 | 現行值 |
 |---|---|
-| AES | `0.5.0`；AMBP `2026.12.20-r6`；v0.4 baseline 回歸＋R2-P0..R2-P7 runtime 已實作並本地測試 |
+| AES | `0.5.0`；AMBP `2026.12.21-r7`；v0.4 baseline 回歸＋R2-P0..R2-P7 runtime 已實作並本地測試 |
 | AMBP | 17 turns／36 REQ（001..036）／38 DAG（T01..T38）／58 AC（36 歷史＋11 DOC＋9 runtime PASS_TESTED＋2 PLANNED） |
 | Plugins | blueprint-compiler `0.3.4`、fde-stack `0.1.0`、CKRS `0.5.0` |
 | CKRS plugin tree | `6fbabda2abf9252a32d7660966f5b33d1d688dfbab92f238068c3cab8e7ce82f` |
@@ -72,7 +72,7 @@
 - AES 是 grant/lease/effect/acceptance 唯一決策權威；PA strict execute 在啟動、每 task、每 effect 前取得新鮮 `GrantVerificationReceipt=ALLOW`；DENY/過期/撤銷/不可讀/錯 scope → exit 2、零 checkpoint/effect。
 - 跨 store 崩潰：先持久化 AUTHORIZED intent；effect 後 commit 前崩潰 → `UNKNOWN` 封鎖，readback reconcile；只明確 `NOT_APPLIED` 才一次新 attempt。
 
-## 7. 施工階段（R2-P0..R2-P7 已實作並本地測試；R2-P7-PG／R2-P8 PLANNED）
+## 7. 施工階段（R2-P0..R2-P7 已實作並本地測試；R2-P7-PG released／R2-P8 AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED（runtime PLANNED））
 
 - `R2-P0`：治理、baseline、candidate branch 規劃、文件更正。
 - `R2-P1`：contracts/profile/migration/legacy route。
@@ -108,3 +108,11 @@
 - 不把 AMBP 主用、bundle compile、文件測試或 local TEST_ENV_ONLY 當 host attestation／正式 qualification 完成。
 - 不恢復退休相對優勢需求／claim；不改寫 v0.4 歷史證據。
 - 不新增第四 plugin/runtime/scheduler/第二 canonical writer；不繞過 Owner Promotion Gate。
+
+## AMBP r7 升級註記（2026.12.21-r7；主用＋可執行施工）
+
+- Owner 2026-12-21 預授權（`AMBP/OWNER-AUTHORIZATION-2026-12-21-r7.md`、`CR-AES-022`）：AMBP 由 `2026.12.21-r7` 升級為 `2026.12.21-r7`，governance 為 `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`（主用＋可執行施工）；既有 `v0.5.0` package release／tag `v0.5.0` 不變。
+- R2-P8 狀態：`AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED`；OIRP／AIKD／完整 CEE（comparative-evaluation）／SBB（fde-sbb）／RCA Specialist（fde-rca）／strict-gate 加嚴等 runtime 尚未實作前仍 `PLANNED`，不得標 `PASS_TESTED`。
+- 新需求 `REQ-AES-037..047`、新 DAG `T39–T50`、新驗收 `AC-AES-59..76`（DOC_CONTRACT_TESTED 與 PLANNED 分列）；sources 為 20 turns／47 REQ／50 DAG／76 AC；bundle 由 PA-ASES Blueprint Compiler 0.3.4 重建，lock/profile/plugin-dist runtime 同步。
+- 保留邊界：`TEST_ENV_ONLY`、`host_authenticity_verified=false`、PA `PRODUCT_HOLD`／J5 pending、CKRS/AES license `PENDING`、CEE `DESCRIPTIVE_ONLY`、formal qualification 不變；撤回之相對優勢比較不再恢復；原始上游唯讀。
+- 自檢與工具覆蓋見 `AMBP/r7/SELF-CHECK-REPORT.md`、`AMBP/r7/DRIFT-AND-COVERAGE-AUDIT.md`、`AMBP/r7/TOOLCHAIN-COVERAGE.tsv`、`AMBP/r7/BLUEPRINT-TRACEABILITY.tsv`、`AMBP/r7/DESTRUCTIVE-GAP-TESTS.json`、`evidence/r7/`。

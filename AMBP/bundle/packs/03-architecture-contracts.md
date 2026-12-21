@@ -26,10 +26,12 @@
 - **AES-PA-ASES candidate runtime**：candidate branch candidate/aes-v050-strict-gate：AES strict execute gate、從屬 checkpoint、sealed assure/deliver 收據；baseline tag 8a9493e 不動
 - **AES-CKRS candidate handoff**：candidate branch candidate/aes-v050-handoff：只讀 aes-handoff command/schema，v0.5 core 不變，runtime_dependency_on_pa_ases=false；baseline tag 2ec7090 不動
 - **effects_v2.py (IMPLEMENTED)**：R2-P5：stable effect_id/attempt_id、UNKNOWN reconcile、NOT_APPLIED 一次重試、telemetry UNKNOWN/null、no-progress guard；已於 v0.5.0/r6 實作並本地測試（v0.4 baseline 之後）
+- **AMBP r7 upgrade package**：2026.12.21-r7 主用＋可執行施工定案：sources/四 PACK/OpenSpec/acceptance/CR/Owner auth/lock/profile/plugin-dist runtime 同步
+- **R2-P8 candidate construction plan**：U00–U09 / I00–I11 / P0–P9 / C00–C10 對應之 T39–T50；新能力以 reference/skill 候選方式施工
 
 ## 契約
 
-- `core/profiles/aes-joint.json`：product_version=0.5.0／ambp_revision=2026.12.20-r6／ckrs=0.5.0＋tree 6fbabda；3 plugins＋1 profile family；max 3 rounds、early stop、no reset、2 strategies、shared active children 3；vnext_runtime.enabled=true（thin-control-plane-r2）；claim_status 只 native_plan_e2e=LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION 與 formal_release=NOT_AUTHORIZED
+- `core/profiles/aes-joint.json`：product_version=0.5.0／ambp_revision=2026.12.21-r7／ckrs=0.5.0＋tree 6fbabda；3 plugins＋1 profile family；max 3 rounds、early stop、no reset、2 strategies、shared active children 3；vnext_runtime.enabled=true（thin-control-plane-r2）；claim_status 只 native_plan_e2e=LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION 與 formal_release=NOT_AUTHORIZED
 - `core/contracts/aes-orchestration.schema.json`：現行 GoalCard/ExecPlan/LaneMatrix/HostCapabilityReceipt/ActivationReceipt/DelegationReceipt/CKRSBindingReceipt/CKRSV050BindingReceipt/OrchestrationState/CEEStudy；vNext 契約欄位由 REQ-027..036 定義，並於 v0.5.0/r6 實作；schema 見 core/contracts/aes-vnext.schema.json（TEST_ENV_ONLY）
 - `core/contracts/task.v2.schema.json`：additive task checkpoint：補 IN_FLIGHT 與 goal/plan/lane/effect/attempt 欄位
 - `REQ-AES-005`：round1/2 FAILED→READY；ACCEPTED terminal；round3 FAILED→EXHAUSTED；UNKNOWN→BLOCKED_UNKNOWN；第 4 次 begin 拒
@@ -97,6 +99,8 @@
 - `r2 T-C10 trace`：T-C10 cross-store crash/lease/grant consistency; stale holder/deny/UNKNOWN no resend → AC-AES-41/52 (DOC + RUNTIME PASS_TESTED LOCAL) + AC-AES-57 (DOC + RUNTIME PLANNED)
 - `r2 T-C11 trace`：T-C11 Promotion Gate / no automatic main pin/lock/tag/identity change; Owner explicit gate → AC-AES-46 (DOC) + AC-AES-57 (RUNTIME PLANNED)
 - `Acceptance status discipline`：PASS_TESTED requires independent oracle + existing exact test node + real run at commit/tree + raw receipt at compatible evidence class; DOC_CONTRACT_TESTED only proves document/contract presence; AC-48..56 are local TEST_ENV_ONLY PASS_TESTED with exact nodes; AC-57..58 remain PLANNED and must not be marked PASS_TESTED until their separate CR/Owner gate is implemented and run
+- `r7 CR-U04 same-DB coherence`：RoundGuard.init 同 mission goal_bindings 沿用；plan_registry binding_json NULL 具名處理；activation 單一權威；對應 AC-AES-60
+- `r7 P8 anti-downgrade`：OIRP/AIKD/CEE/SBB/RCA/CI 候選 references 不得降級 thin 控制面為 passive；不得自動安裝工具；未實作 AC 必 PLANNED；對應 AC-AES-61..68
 
 ## 宿主角色
 

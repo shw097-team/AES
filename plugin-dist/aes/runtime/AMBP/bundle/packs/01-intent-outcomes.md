@@ -18,6 +18,9 @@
 - `U11` [explicit] Owner 2026-12-20 追加授權：直接刪除前版關於相對優勢比較之需求與原始意圖；此後不得列為 AMBP 需求、驗收、profile claim_status、CEE 目標或現行文件之限制，CEE 僅保留描述性比較。
 - `U12` [explicit] 必須以《AES_PA-ASES × CKRS 全域整合升級藍圖》與 r2 整合方案為主角度，對 AES 現行 AMBP 進行完整升級、自檢與修補；新版 AMBP 經 Owner 預授權直接升格為「主用＋可執行施工」定案；保留 A、PA-ASES、CKRS 原始意圖／設計原意／需求／痛點／目標與所有 HOLD／license 邊界；授權以本機憑證推送成果至 shw097-team/AES。
 - `U13` [explicit] 依 AES AMBP v0.5.0（2026.12.20-r5）以 AES + CKRS + PA-ASES FDE Stack + Blueprint Compiler 進行完整實作施工，實作 R2-P0..R2-P7、修補必要的 AMBP、最多 3 次全棧 LOOP、完整測試與 fresh review、commit/push/readback 至 shw097-team/AES；R2-P7-PG 與 R2-P8 另行處理，不以文件冒充實作。
+- `U14` [explicit] 使用 CKRS 依《AES_PA-ASES × CKRS 全域整合升級藍圖》交叉比對現版 AES 是否為 Thin Joint Collaboration Profile、AES-PA-ASES 是否為 Engineering Core、AES-CKRS 是否為 Knowledge & Research Core、外部工具鏈是否正常安裝並能協作。
+- `U15` [explicit] 整合《AES_全域藍圖》《AES-CKRS_升級藍圖》《AES-PA-ASES_升級藍圖》與本 SESSION 研究，對現版 AES 提出完整全域升級、修補研究報告與可執行方案。
+- `U16` [explicit] 以三藍圖與本 SESSION 全部 AES 研究深度整合，對 AES 現版 AMBP 進行完整升級、修補、擴充與自檢修補，產出可直接進入實作施工的新版 AMBP，直接升格為主用＋可執行施工，並授權以本地憑證推送 shw097-team/AES。
 
 ## 已記錄衝突／取代
 

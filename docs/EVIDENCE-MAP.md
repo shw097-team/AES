@@ -1,12 +1,12 @@
 # AES v0.5.0 Evidence Map
 
-對應 AES `0.5.0`／AMBP `2026.12.20-r6`。所有本地證據為 `TEST_ENV_ONLY`；`host_authenticity_verified=false`。v0.1–v0.5 歷史路徑保留為歷史，不覆寫。
+對應 AES `0.5.0`／AMBP `2026.12.21-r7`。所有本地證據為 `TEST_ENV_ONLY`；`host_authenticity_verified=false`。v0.1–v0.5 歷史路徑保留為歷史，不覆寫。
 
 | Gate / 變更 | 主要檔案 | 範圍與限制 |
 |---|---|---|
 | Version／profile | `core/profiles/aes-joint.json`、`core/AES.lock.json`、`tests/test_profile_contract.py` | `0.5.0`／r6；claim_status 僅 `native_plan_e2e=LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION`、`formal_release=NOT_AUTHORIZED` |
-| AMBP r6 | `AMBP/sources.json`、`AMBP/bundle/bundle.json`、`AMBP/bundle/discovery.json`、`AMBP/acceptance/cases.tsv` | 17 turns／36 REQ／38 DAG／58 AC；bundle digest 見 bundle.json／lock |
-| OpenSpec | `AMBP/openspec/changes/build-aes/` | REQ-AES-001..036；36 requirements＋scenarios |
+| AMBP r6 | `AMBP/sources.json`、`AMBP/bundle/bundle.json`、`AMBP/bundle/discovery.json`、`AMBP/acceptance/cases.tsv` | 20 turns／47 REQ／50 DAG／76 AC；bundle digest 見 bundle.json／lock |
+| OpenSpec | `AMBP/openspec/changes/build-aes/` | REQ-AES-001..047；36 requirements＋scenarios |
 | 四份 Blueprint | `AMBP/blueprint/01..04`、`AMBP/GOAL.md`、`AMBP/MASTER-BLUEPRINT.md`、`AMBP/README.md` | r2 自足內嵌；狀態分離；IMPLEMENTED_LOCAL_TESTED vs DOC vs PLANNED |
 | Owner 授權／治理 | `AMBP/OWNER-AUTHORIZATION-2026-12-20-v05.md`、`v06.md`、`AMBP/governance/CR-REGISTER.md` | CR-AES-019／020；P7-PG／P8 等 Open Owner Decisions 未代決 |
 | R2 文件契約 AC | `AMBP/acceptance/cases.tsv` AC-37..47、`tests/test_r5_ambp_upgrade.py` | `DOC_CONTRACT_TESTED`；不是 runtime 驗收 |

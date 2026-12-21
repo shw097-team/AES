@@ -21,7 +21,7 @@ python -B .\aes\scripts\aes_cli.py version
 python -B .\aes\scripts\aes_cli.py doctor --root .\aes\runtime
 ```
 
-Expected: version `0.5.0`, profile `aes-joint`, doctor `ok=true`, bundle revision `2026.12.20-r6`.
+Expected: version `0.5.0`, profile `aes-joint`, doctor `ok=true`, bundle revision `2026.12.21-r7`.
 
 ## GPT private plugin
 

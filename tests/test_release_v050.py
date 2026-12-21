@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_v050_promotion_release_metadata():
     assert __version__ == "0.5.0"
-    assert AMBP_REVISION == "2026.12.20-r6"
+    assert AMBP_REVISION == "2026.12.21-r7"
     profile = load_profile(ROOT)
     assert profile["release_status"] == "MAIN_PRIMARY_RELEASED_V0_5_0"
     assert profile["release_tag"] == "v0.5.0"
@@ -18,7 +18,7 @@ def test_v050_promotion_release_metadata():
     lock = json.loads((ROOT / "core" / "AES.lock.json").read_text(encoding="utf-8"))
     assert lock["status"] == "RELEASED_MAIN_PRIMARY_V0_5_0"
     aes = lock["components"]["AES"]
-    assert aes["governance_status"] == "AMBP_MAIN_PRIMARY_RELEASED"
+    assert aes["governance_status"] == "AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION"
     assert aes["release_status"] == "MAIN_PRIMARY_RELEASED_V0_5_0"
     assert aes["release_tag"] == "v0.5.0"
     assert lock["claim_boundaries"]["formal_release"] == "RELEASED_MAIN_PRIMARY_V0_5_0"

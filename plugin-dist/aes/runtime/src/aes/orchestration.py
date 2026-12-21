@@ -25,7 +25,7 @@ ALLOWED_PLAN_STATUSES = ("DRAFT", "ACTIVE", "SUPERSEDED")
 ALLOWED_LANE_ROLES = ("researcher", "implementer", "reviewer", "verifier_readonly")
 ALLOWED_MODES = ("M0", "M1", "M2", "M3", "M4")
 SHA64 = re.compile(r"^[0-9a-f]{64}$")
-CKRS_V050_PLUGIN_TREE = "6fbabda2abf9252a32d7660966f5b33d1d688dfbab92f238068c3cab8e7ce82f"
+CKRS_V050_PLUGIN_TREE = "dd09fa9781ac95799029e62146067bb0e8102e2dee8d8f1c565732ac5446c204"
 _HEX_COMMIT = re.compile(r"^[0-9a-fA-F]{7,64}$")
 _DRIVE_RE = re.compile(r"^[a-zA-Z]:")
 
@@ -160,12 +160,12 @@ def load_profile(root: str | Path) -> dict:
     if profile["canonical_writer"] != "main":
         _bad_profile("canonical_writer 必須是 main")
     bindings = profile["plugin_bindings"]
-    expected_bindings = {"pa-ases-blueprint-compiler": "0.3.4",
-                         "pa-ases-fde-stack": "0.1.0", "ckrs": "0.5.0"}
+    expected_bindings = {"pa-ases-blueprint-compiler": "0.3.5",
+                         "pa-ases-fde-stack": "0.1.1", "ckrs": "0.5.1"}
     if bindings != expected_bindings:
         _bad_profile("plugin_bindings 必須等於預期版本 " + json.dumps(expected_bindings, ensure_ascii=False))
     if profile.get("ckrs_plugin_tree_sha256") != CKRS_V050_PLUGIN_TREE:
-        _bad_profile("ckrs_plugin_tree_sha256 必須等於 CKRS v0.5.0 plugin tree")
+        _bad_profile("ckrs_plugin_tree_sha256 必須等於 CKRS v0.5.1 plugin tree")
     if profile["max_delivery_rounds"] != 3 or isinstance(profile["max_delivery_rounds"], bool):
         _bad_profile("max_delivery_rounds 必須為 3")
     if profile["early_stop_on_acceptance"] is not True:
@@ -249,8 +249,8 @@ def load_profile(root: str | Path) -> dict:
             _bad_profile(f"claim_status.{key} 必須是非空字串")
     if claim["native_plan_e2e"] != "LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION":
         _bad_profile("native_plan_e2e 必須維持 LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION")
-    if claim["formal_release"] != "RELEASED_MAIN_PRIMARY_V0_5_0":
-        _bad_profile("formal_release 必須等於 RELEASED_MAIN_PRIMARY_V0_5_0")
+    if claim["formal_release"] != "RELEASED_MAIN_PRIMARY_V0_6_0":
+        _bad_profile("formal_release 必須等於 RELEASED_MAIN_PRIMARY_V0_6_0")
     return profile
 
 
@@ -552,9 +552,9 @@ def _validate_ckrs_binding(ckrs_binding: dict, goal_card: dict | None, plan: dic
             or cb.get("contract_family") != "ckrs-v0.5.0"):
         raise AESError("CKRS_BINDING_INVALID", "ckrs_binding 必要欄位不合法")
     pb = cb.get("plugin_binding")
-    if (not isinstance(pb, dict) or pb.get("id") != "ckrs" or pb.get("version") != "0.5.0"
+    if (not isinstance(pb, dict) or pb.get("id") != "ckrs" or pb.get("version") != "0.5.1"
             or pb.get("plugin_tree_sha256") != CKRS_V050_PLUGIN_TREE):
-        raise AESError("CKRS_BINDING_INVALID", "ckrs_binding plugin_binding 必須綁 ckrs@0.5.0 與預期 tree")
+        raise AESError("CKRS_BINDING_INVALID", "ckrs_binding plugin_binding 必須綁 ckrs@0.5.1 與預期 tree")
     if not isinstance(cb.get("mission_id"), str) or not cb["mission_id"].strip():
         raise AESError("CKRS_BINDING_INVALID", "ckrs_binding.mission_id 必須非空")
     if mission and cb["mission_id"] != mission:

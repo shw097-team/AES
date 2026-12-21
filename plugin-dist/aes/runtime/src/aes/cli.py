@@ -50,7 +50,7 @@ def _write_out(obj, out: str | None):
 
 
 KNOWN_COMPATIBLE_CKRS_TREES = {
-    # 2026-12-19 mounted CKRS 0.5.0 build observed in remote plugin cache (blueprint G-baseline)
+    # historical remote CKRS 0.5.0 build observed in plugin cache (kept as known-compatible only if version matches)
     "b5a4a6a76879428db96eade135d549db1b48099142bd1b8b840dacc1594feecf",
 }
 
@@ -127,7 +127,7 @@ def build_parser() -> argparse.ArgumentParser:
     pd = sub.add_parser("doctor", help="唯讀自檢（profile、AMBP bundle）")
     pd.add_argument("--root", default=None)
     pd.add_argument("--ckrs-root", default=None,
-                    help="可選：CKRS plugin 根目錄；唯讀跑 version 核對 0.5.0/tree")
+                    help="可選：CKRS plugin 根目錄；唯讀跑 version 核對 0.5.1/tree")
 
     hp = sub.add_parser("host-probe", help="以工具清單探測宿主能力（非 host 認證）")
     src = hp.add_mutually_exclusive_group(required=True)
@@ -521,7 +521,7 @@ def _dispatch(args) -> dict:
         else:
             checks["ckrs_live_binding"] = {
                 "ok": None, "checked": False, "status": "NOT_PROVIDED",
-                "note": "pass --ckrs-root to verify live ckrs@0.5.0 version/tree",
+                "note": "pass --ckrs-root to verify live ckrs@0.5.1 version/tree",
             }
         checks["version"] = {"ok": True, "version": __version__, "ambp_revision": AMBP_REVISION}
         return {"ok": ok, "checks": checks,

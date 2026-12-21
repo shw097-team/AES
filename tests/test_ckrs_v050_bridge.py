@@ -60,7 +60,7 @@ def test_v050_binding_ok(tmp_path):
     assert receipt["ok"] is True
     assert receipt["kind"] == "AES_CKRS_V050_BINDING_RECEIPT"
     assert receipt["contract_family"] == "ckrs-v0.5.0"
-    assert receipt["plugin_binding"]["version"] == "0.5.0"
+    assert receipt["plugin_binding"]["version"] == "0.5.1"
     assert receipt["plugin_binding"]["plugin_tree_sha256"] == CKRS_PLUGIN_TREE
     assert receipt["checks"]["manifest_verified"] is True
     assert receipt["checks"]["triggered_challenge_complete"] is True

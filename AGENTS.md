@@ -4,12 +4,12 @@
 
 ## 狀態
 
-- Product：`AES 0.5.0`；AMBP `2026.12.21-r7`。
-- Governance：`AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`（r7 主用＋可執行施工；Owner 2026-12-21／CR-AES-022）；v0.5.0 package 仍 `MAIN_PRIMARY_RELEASED_V0_5_0`（Owner v07／CR-AES-021）。
-- Runtime：`V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED`；R2-P0..R2-P7 已實作並本地測試（TEST_ENV_ONLY）；R2-P7-PG 已由 Owner 2026-12-20 promotion 核准並發布；R2-P8 為 AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED（runtime 仍 PLANNED）。
+- Product：`AES 0.6.0`；AMBP `2026.12.21-r7`。
+- Governance：`AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`（r7 主用＋可執行施工；Owner 2026-12-21／CR-AES-022）；package release：**`MAIN_PRIMARY_RELEASED_V0_6_0`**（Owner 2026-12-21 版本化 promotion CR-AES-023／Owner r8）；舊 v0.5.0 tag／bytes 保留（Owner v07／CR-AES-021）。
+- Runtime：`V060_R2_CORE_IMPLEMENTED_LOCAL_TESTED`；R2-P0..R2-P7 已實作並本地測試（TEST_ENV_ONLY）；R2-P7-PG 已由 Owner 2026-12-20 promotion 核准並發布；R2-P8 為 AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED（runtime 仍 PLANNED）。
 - Owner 已撤回前版相對優勢比較需求與原意；CEE 固定 `DESCRIPTIVE_ONLY`，退役 claim key 拒。
-- CKRS `v0.5.0` 唯一整合基線；`v0.6.1`／`v0.6.2` 僅失敗反例。v0.5 binding 是 `LOCAL_TEST_ENV_ONLY_STRUCTURAL`、`host_authenticity_verified=false`。
-- PA-ASES `PRODUCT_HOLD`、J5 pending；CKRS/AES license `PENDING`；AES package `MAIN_PRIMARY_RELEASED_V0_5_0`（release tag `v0.5.0`）；`TEST_ENV_ONLY`、`host_authenticity_verified=false` 不變。
+- CKRS `v0.5.1` 為現行整合基線（v0.5.0 舊 tag／bytes 保留）；`v0.6.1`／`v0.6.2` 仍為棄用反例。CKRS v0.5 contract family 的 binding 是 `LOCAL_TEST_ENV_ONLY_STRUCTURAL`、`host_authenticity_verified=false`。
+- PA-ASES `PRODUCT_HOLD`、J5 pending；CKRS/AES license `PENDING`；AES package `MAIN_PRIMARY_RELEASED_V0_6_0`（release tag `v0.6.0`）；PA plugin 版本 `pa-ases-blueprint-compiler 0.3.5`／`pa-ases-fde-stack 0.1.1`（PA 產品 0.1.0／core 不變）；`TEST_ENV_ONLY`、`host_authenticity_verified=false` 不變。
 
 ## 不可違反的邊界
 
@@ -53,8 +53,14 @@ python -B -m aes verify-manifest --manifest DELIVERY-MANIFEST.json --run-dir .
 
 - `AMBP/`：GOAL、Master Blueprint、四 PACK、bundle、OpenSpec、acceptance、governance、Owner 授權
 - `core/`：profile／schemas／policies
-- `src/aes/`：v0.4 baseline 可執行契約＋v0.5.0/r7 R2 runtime 模組（TEST_ENV_ONLY）
+- `src/aes/`：AES 0.6.0 控制面與 R2 runtime 模組（AMBP r7；TEST_ENV_ONLY）
 - `tests/`、`scripts/`、`evidence/`、`docs/`
+
+## AES 0.6.0 版本化 promotion（2026-12-21）
+
+- Owner 2026-12-21 授權（`AMBP/OWNER-AUTHORIZATION-2026-12-21-r8.md`、`CR-AES-023`）：AES `0.5.0` → `0.6.0`、AES-CKRS `0.5.0` → `0.5.1`、PA Blueprint Compiler `0.3.4` → `0.3.5`、FDE Stack `0.1.0` → `0.1.1`；舊 v0.5.0 tag／bytes 保留。
+- 發布前必須：同步 plugin.json／profile／lock／RELEASE／tag／manifest／ZIP，並保留 `v0.5.0` 舊 tag 與原始 bytes；不得把舊 v0.5.0 歷史 evidence 改寫。
+- 邊界：`TEST_ENV_ONLY`、`host_authenticity_verified=false`、PA `PRODUCT_HOLD`／J5 pending、CKRS/AES `LICENSE-PENDING`、CEE `DESCRIPTIVE_ONLY`、外部 HOLD 未關閉；R2-P8 runtime 未實作仍 PLANNED。
 
 ## v0.5.0 契約補充
 

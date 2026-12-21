@@ -129,3 +129,10 @@ v0.3.0 建立 AMBP r3、工程 LOOP 與交付 readback；完整證據保留於 v
 - **內容**：AMBP revision `2026.12.20-r6` → `2026.12.21-r7`；AMBP governance status `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`（主用＋可執行施工）；R2-P8 由 PLANNED 轉 `AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED`（runtime 仍 PLANNED）；新增 REQ-AES-037..047、DAG T39–T50、AC-AES-59..76（DOC_CONTRACT_TESTED 與 PLANNED 分列）、`AMBP/r7/` 自檢與工具覆蓋、Owner authorization 2026-12-21-r7；重建 bundle 並同步 lock/profile/plugin-dist runtime。
 - **狀態分離**：v0.5.0 package release／tag `v0.5.0` 不變（`MAIN_PRIMARY_RELEASED_V0_5_0`）；AMBP 為 r7 主用可施工定案；runtime `V050_R2_CORE_IMPLEMENTED_LOCAL_TESTED`；`TEST_ENV_ONLY`、`host_authenticity_verified=false`；PA `PRODUCT_HOLD`／J5 pending、CKRS/AES license `PENDING`、CEE `DESCRIPTIVE_ONLY`、formal qualification 不變；R2-P8 runtime 未實作前不得標 PASS_TESTED；新版本 release 需另行 Owner 版本化核准。
 - **保留**：v0.3/v0.4/v0.5/r6 歷史 evidence 與既有 AC-01..58 不改寫；原始上游 PA-ASES_Workspace／CKRS_Workspace／AES_Workspace/source 唯讀；CKRS 0.5.0 唯一基線（6fbabda baseline、0972acb candidate allowlist；remote b5a4a6a mismatch 列 CR-U05 待對帳）。
+
+### CR-AES-023 — AES v0.6.0 版本化 promotion（AES-CKRS 0.5.1、PA plugins 0.3.5/0.1.1）
+
+- **Disposition**：`AUTHORIZED_BY_OWNER_TASK_2026_12_21`（Owner 明確授權版本化 promotion）。
+- **內容**：AES `0.5.0` → `0.6.0`（AMBP 維持 `2026.12.21-r7`）；AES-CKRS `0.5.0` → `0.5.1`；AES-PA-ASES Blueprint Compiler `0.3.4` → `0.3.5`、FDE Stack `0.1.0` → `0.1.1`（PA 產品 `0.1.0`／core `core/2026.12.07-r1` 不變）；同步 plugin.json／profile／lock／RELEASE／tag／manifest／ZIP 與 README／AGENTS；保留 v0.5.0 舊 tag／bytes。
+- **狀態分離**：package release `MAIN_PRIMARY_RELEASED_V0_6_0`；AMBP `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`；`TEST_ENV_ONLY`、`host_authenticity_verified=false`；PA `PRODUCT_HOLD`／J5 pending、CKRS/AES `LICENSE-PENDING`、CEE `DESCRIPTIVE_ONLY`、R2-P8 runtime 未實作部分 PLANNED 不變。
+- **保留**：v0.3/v0.4/v0.5/r6 歷史 evidence、v0.5.0 tag／bytes、上游唯讀。

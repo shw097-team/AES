@@ -1,13 +1,13 @@
 category	name	version_or_pin	install_state	capability	status_detail	downgrade_guard	task
-core-plugin	AES (aes-workflow)	0.5.0 / AMBP r7	INSTALLED_REMOTE_AND_REPO	thin control plane + CLI	aes-workflow skill present in session; repo CLI + plugin-dist runtime synced r7; doctor ok	no fourth functional plugin; single canonical writer	T49
-core-plugin	CKRS	0.5.0 (baseline tree 6fbabda; candidate 0972acb)	INSTALLED_LOCAL_AND_REMOTE_MISMATCH	knowledge-search/research/technical-investigation	local ckrs-local tree 6fbabda ok; remote created-by-me-remote tree b5a4a6a → AES doctor BINDING_MISMATCH; 64 commands, no aes-handoff	keep 0.5.0 only; reject 0.6.x; pin reconcile CR-U05	T39/T50
-core-plugin	PA-ASES Blueprint Compiler	0.3.4	INSTALLED_LOCAL_AND_REMOTE	blueprint-compile DISCOVERY/COMPILE/REVISE	compile succeeded for r7 bundle (6 members); bundle digest ef7019b0...	no second compiler/bundle format	T39/T49
-core-plugin	PA-ASES FDE Stack	0.1.0	INSTALLED_LOCAL_AND_REMOTE	fde-execute/fde-assure/fde-deliver	pytest 230 passed/1 skipped (previous run); PRODUCT_HOLD/J5 pending	no new executor/runner; no auto release	T46
-method	OIRP (owner-intent-reconstruct)	candidate	NOT_IMPLEMENTED	PLANNED	R2-P8 reference/skill candidate	role missing reject; no AI suggestion→explicit	T43
-method	AIKD capability pack	candidate	NOT_IMPLEMENTED	PLANNED	0 hits in CKRS 0.5.0 tree; reference pack candidate	partial preview only; no replacement claim	T43
-method	CEE comparative-evaluation	candidate	PARTIAL (AES cee.py descriptive only)	DESCRIPTIVE_ONLY	retired relative-advantage claims rejected; no superiority gate	no retired claim keys	T44
-method	SBB fde-sbb	candidate	NOT_IMPLEMENTED	PLANNED	Named→Selected→Qualified→Active; per-tool admission	no auto-install	T45
-method	RCA Specialist fde-rca	candidate	NOT_IMPLEMENTED	PLANNED	CKRS technical-investigation provides RCA provider	hypothesis only if no repro	T45
+core-plugin	AES (aes-workflow)	0.6.0 / AMBP r7	INSTALLED_REMOTE_AND_REPO	thin control plane + CLI	AES 0.6.0 package released; repo CLI + plugin-dist runtime synced r7; doctor ok; host plugin reinstall still external action	no fourth functional plugin; single canonical writer	T49
+core-plugin	CKRS	0.5.1 (tree dd09fa97…)	INSTALLED_LOCAL_AND_REMOTE_MISMATCH	knowledge-search/research/technical-investigation	CKRS 0.5.1 released; AES 0.6.0 pins tree dd09fa97…; remote cache readback still external reinstall action	keep 0.5.0 only; reject 0.6.x; pin reconcile CR-U05	T39/T50
+core-plugin	PA-ASES Blueprint Compiler	0.3.5	INSTALLED_LOCAL_AND_REMOTE	blueprint-compile DISCOVERY/COMPILE/REVISE	0.3.5 includes blueprint-compile + owner-intent-reconstruct (OIRP) + comparative-evaluation (CEE, DESCRIPTIVE_ONLY); r7 bundle compiled	no second compiler/bundle format	T39/T49
+core-plugin	PA-ASES FDE Stack	0.1.1	INSTALLED_LOCAL_AND_REMOTE	fde-execute/fde-assure/fde-deliver	0.1.1 includes fde-execute/assure/deliver + fde-sbb + fde-rca; PRODUCT_HOLD/J5 pending unchanged	no new executor/runner; no auto release	T46
+method	OIRP (owner-intent-reconstruct)	0.3.5 skill	DELIVERED_AS_SKILL_CANDIDATE	candidate skill present	owner-intent-reconstruct skill in Blueprint Compiler 0.3.5; full runtime still PLANNED	role missing reject; no AI suggestion→explicit	T43
+method	AIKD capability pack	0.5.1 reference	REFERENCE_PACK_DELIVERED	AIKD reference	AIKD.md + AIKD-DISPOSITION.md in CKRS 0.5.1 reference pack; independent NRTV evaluation remains EXTERNAL_STUDY_HOLD	partial preview only; no replacement claim	T43
+method	CEE comparative-evaluation	0.3.5 skill + AES cee.py	DELIVERED_AS_SKILL_CANDIDATE	DESCRIPTIVE_ONLY	comparative-evaluation skill delivered; AES cee.py descriptive only; no superiority gate	no retired claim keys	T44
+method	SBB fde-sbb	0.1.1 skill	DELIVERED_AS_SKILL_CANDIDATE	Named→Selected→Qualified→Active	fde-sbb skill delivered; no auto-install; external tool qualification remains HOLD	no auto-install	T45
+method	RCA Specialist fde-rca	0.1.1 skill	DELIVERED_AS_SKILL_CANDIDATE	RCA workflow	fde-rca skill delivered; CKRS technical-investigation provides RCA research provider; full runtime PLANNED	hypothesis only if no repro	T45
 tool	QMD	2.9.0 pin	INSTALLED_READY	section-aware hybrid retrieval	qmd-doctor READY; 3 models present	fallback lexical labelled; no stale claim	T40
 tool	ripgrep (rg)	15.2.0	INSTALLED	lexical search	CKRS search engine	fallback labelled lexical	T40
 runtime	Python	3.11.9	INSTALLED	runtime	AES stdlib-only runtime	stdlib only	T49
@@ -19,3 +19,4 @@ external	gh CLI	-	MISSING	GitHub API convenience	CKRS specialists note gh MISSIN
 specialists	CKRS providers (repo/papers/api-version/papers-fulltext/versioned-docs/recent/deep)	registry 2026-12-15	WIRED_U1_EQUIVALENT / NATIVE_EQUIVALENT (7)	read-only research providers	wired=true; U1 GET-only	no credential/auth channels	T40
 specialists	last30days/ARI/PaperQA2/Context7/Firecrawl/hyperresearch	-	NOT_INSTALLED	-	provider status NOT_INSTALLED / U1 conflict; no auto-install	fail-closed; no fabricated provider	T40
 method	OpenSpec working change	build-aes	EXISTING	canonical task source	reused, not replaced by second plan	no second editable plan	T39
+history	historical r7 coverage note	0.5.0 baseline tree 6fbabda / remote b5a4a6a	HISTORICAL_RECORD	BINDING_MISMATCH reconciled in v0.6.0	historical r7 audit recorded remote b5a4a6a vs baseline 6fbabda BINDING_MISMATCH; v0.6.0 pins CKRS 0.5.1 tree dd09fa97…	keep historical record; no silent rewrite	T49

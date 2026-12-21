@@ -33,8 +33,9 @@
 
 - 產品：`0.1.0`；core：`core/2026.12.07-r1`。
 - 這是凍結 226 observed 所要求的身分；不要為綠燈任意改版號或 expected。
-- plugin：`pa-ases-fde-stack 0.1.0`、`pa-ases-blueprint-compiler 0.3.4`。
-- 變更版本／驗收語義必須走 CR + 批准，並保留舊 bytes。
+- plugin：`pa-ases-fde-stack 0.1.1`、`pa-ases-blueprint-compiler 0.3.5`（2026-12-21 Owner 授權版本化 promotion CR：`delivery/CR-2026-12-21-PLUGIN-VERSION-PROMOTION.md`）。
+- 變更版本／驗收語義必須走 CR + 批准，並保留舊 bytes。舊 plugin bytes 保留於 `archive/plugin-zips-v0.1.0-v0.3.4/`。
+- 產品 `0.1.0`／core `core/2026.12.07-r1` 不變；plugin 版本升級不改變 `PRODUCT_HOLD`、`release_allowed=false` 或 J5 `PENDING_INDEPENDENT_SIGNOFF`。
 
 ## 4. 開工讀回
 

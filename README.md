@@ -22,12 +22,12 @@ PA-ASES 是給單一 Owner、私人使用、以自然語言驅動的自主工程
 > `protected_context=false`。226 PASS 是 226 案 product-subject 的真實結果，
 > 不是 J5、不是正式 promotion，也不是 Chat／Work 已驗收。
 
-## 兩個私人 Plugin、四個 Skills
+## 兩個私人 Plugin、八個 Skills（2026-12-21 版本化 promotion）
 
 | Plugin | 版本 | Skills |
 |---|---|---|
-| `pa-ases-fde-stack` | `0.1.0` | `fde-execute`、`fde-assure`、`fde-deliver` |
-| `pa-ases-blueprint-compiler` | `0.3.4` | `blueprint-compile` |
+| `pa-ases-fde-stack` | `0.1.1` | `fde-execute`、`fde-assure`、`fde-deliver`、`fde-sbb`、`fde-rca` |
+| `pa-ases-blueprint-compiler` | `0.3.5` | `blueprint-compile`、`owner-intent-reconstruct`、`comparative-evaluation` |
 
 主要行為：
 
@@ -59,8 +59,8 @@ python -m pytest
 `codex plugin list` 應顯示：
 
 ```text
-pa-ases-fde-stack@pa-ases-local           installed, enabled  0.1.0
-pa-ases-blueprint-compiler@pa-ases-local  installed, enabled  0.3.4
+pa-ases-fde-stack@pa-ases-local           installed, enabled  0.1.1
+pa-ases-blueprint-compiler@pa-ases-local  installed, enabled  0.3.5
 ```
 
 ## 私人建置、安裝與回復

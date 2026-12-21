@@ -291,6 +291,15 @@ def build_parser() -> argparse.ArgumentParser:
         else:
             epar.add_argument("--effect-id", required=True)
 
+    ort = orcsub.add_parser("route", help="vNext：profile-driven need/risk -> M0-M4 route decision（候選）")
+    ort.add_argument("--risk", choices=["low", "medium", "high"], default="low")
+    ort.add_argument("--atomic", action="store_true")
+    ort.add_argument("--need-full-research", action="store_true")
+    ort.add_argument("--multi-slice", action="store_true")
+    ort.add_argument("--evaluation", action="store_true")
+    ort.add_argument("--host-receipt", default=None)
+    ort.add_argument("--root", default=None)
+
     rsearch = sub.add_parser("research", help="vNext：CKRS v0.5 research request/collect/handoff")
     rsub = rsearch.add_subparsers(dest="research_cmd", required=True)
     rrq = rsub.add_parser("request")
@@ -323,6 +332,7 @@ def build_parser() -> argparse.ArgumentParser:
     e2a.add_argument("--receipt", required=True)
     e2a.add_argument("--raw-root", default=None)
     e2a.add_argument("--subject-digest", default=None)
+    e2a.add_argument("--strict", action="store_true", help="strict：必須 trusted expected subject、raw_ref 與 raw_sha256")
     e2a.add_argument("--out", default=None)
     e2i = ev2sub.add_parser("verify-install")
     e2i.add_argument("--receipt", required=True)
@@ -664,6 +674,13 @@ def _dispatch(args) -> dict:
             res = orchestrator.stop(args.state, args.mission, args.reason)
             _write_out(res, getattr(args, "out", None))
             return res
+        if c == "route":
+            prof = orchestration.load_profile(args.root or _repo_root())
+            hr = _read_json(args.host_receipt) if args.host_receipt else None
+            return orchestration.route_mode(
+                prof, risk=args.risk, atomic=args.atomic,
+                need_full_research=args.need_full_research, multi_slice=args.multi_slice,
+                evaluation=args.evaluation, host_receipt=hr)
         if c == "effect-begin":
             res = effects_v2.begin_effect(
                 args.state, args.mission, scope=args.scope, goal_digest=args.goal_digest,
@@ -709,7 +726,8 @@ def _dispatch(args) -> dict:
         if c == "verify-assure":
             res = paases_evidence.validate_assure_receipt(
                 args.receipt, raw_root=args.raw_root,
-                expected_subject_digest=args.subject_digest)
+                expected_subject_digest=args.subject_digest,
+                strict=getattr(args, "strict", False))
             _write_out(res, args.out)
             return res
         if c == "verify-install":

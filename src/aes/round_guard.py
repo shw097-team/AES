@@ -243,7 +243,7 @@ class RoundGuard:
                     raise GuardError("GOAL_KEY_CHANGED", "已存在 mission 的 goal_key 不同；不得重塑 logical goal")
                 return self._status(con, mission_id)
             other = con.execute("SELECT mission_id FROM goal_bindings WHERE goal_key=?", (goal_key,)).fetchone()
-            if other is not None:
+            if other is not None and other["mission_id"] != mission_id:
                 raise GuardError("GOAL_KEY_CONFLICT",
                                  f"goal_key 已屬於 mission {other['mission_id']}；改名／新 mission_id 不得重置")
             con.execute(
@@ -251,7 +251,7 @@ class RoundGuard:
                 "VALUES(?,?,?,?,0,'READY',?)",
                 (mission_id, binding, float(deadline), max_rounds, now),
             )
-            con.execute("INSERT INTO goal_bindings(goal_key,mission_id,created_at) VALUES(?,?,?)",
+            con.execute("INSERT OR IGNORE INTO goal_bindings(goal_key,mission_id,created_at) VALUES(?,?,?)",
                         (goal_key, mission_id, now))
             return self._status(con, mission_id)
 
@@ -262,6 +262,22 @@ class RoundGuard:
         row = con.execute("SELECT * FROM activations WHERE mission_id=?", (mission_id,)).fetchone()
         if row is not None:
             if row["receipt_digest"] != digest or row["activation_id"] != receipt["activation_id"]:
+                # Single-authority adoption: when the active row was written by the
+                # vNext orchestrator (AES_ACTIVATION_RECEIPT_V2, state=ACTIVE), accept
+                # that row as the one authority instead of creating a second v1 plan.
+                keys = row.keys()
+                existing = None
+                if "receipt_json" in keys and row["receipt_json"]:
+                    try:
+                        existing = json.loads(row["receipt_json"])
+                    except Exception:
+                        existing = None
+                if (isinstance(existing, dict)
+                        and existing.get("kind") == "AES_ACTIVATION_RECEIPT_V2"
+                        and "state" in keys and row["state"] == "ACTIVE"):
+                    return {"ok": True, "mission_id": mission_id, "activation_id": row["activation_id"],
+                            "mode": row["mode"], "receipt_digest": row["receipt_digest"],
+                            "reused": True, "authority": "AES_ACTIVATION_RECEIPT_V2"}
                 raise GuardError("ACTIVATION_CONFLICT",
                                  "mission 已有不同的 active Goal/Plan activation；不得建立第二 active plan")
             return {"ok": True, "mission_id": mission_id, "activation_id": row["activation_id"],

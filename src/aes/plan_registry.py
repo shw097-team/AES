@@ -149,7 +149,24 @@ def bind_goal(state_path: str | Path, goal_card: dict, *, host_binding: dict | N
     with tx(state_path) as con:
         row = con.execute("SELECT * FROM goal_bindings WHERE mission_id=?", (mission_id,)).fetchone()
         if row is not None:
-            existing = json.loads(row["binding_json"])
+            raw_binding = row["binding_json"]
+            if raw_binding is None:
+                # Adoption: a RoundGuard-created row has only goal_key/mission_id/created_at.
+                # Accept it only when the stable goal_key matches, then backfill the
+                # extended GoalBinding columns; otherwise fail closed with a named error.
+                if row["goal_key"] != goal_key:
+                    raise AESError("GOAL_BINDING_CONFLICT", "mission 已有不同的 GoalBinding；不得重綁")
+                con.execute(
+                    "UPDATE goal_bindings SET goal_id=?,goal_digest=?,objective_digest=?,native_goal_ref=?,"
+                    "source=?,bound_at=?,host_receipt_id=?,digest=?,binding_json=? WHERE mission_id=?",
+                    (binding["goal_id"], goal_digest, binding["objective_digest"],
+                     binding["native_goal_ref"], binding["source"], binding["bound_at"],
+                     binding["host_receipt_id"], binding["digest"],
+                     json.dumps(binding, ensure_ascii=False, sort_keys=True), mission_id),
+                )
+                bump_revision(con)
+                return {"ok": True, **binding, "reused": True}
+            existing = json.loads(raw_binding)
             if existing.get("digest") == binding["digest"]:
                 return {"ok": True, **existing, "reused": True}
             raise AESError("GOAL_BINDING_CONFLICT", "mission 已有不同的 GoalBinding；不得重綁")

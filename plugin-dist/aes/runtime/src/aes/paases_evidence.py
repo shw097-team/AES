@@ -42,7 +42,8 @@ def _safe_rel_file(base: Path, ref: str) -> Path:
 
 
 def validate_assure_receipt(receipt, *, raw_root: str | Path | None = None,
-                            expected_subject_digest: str | None = None) -> dict:
+                            expected_subject_digest: str | None = None,
+                            strict: bool = False) -> dict:
     doc, base = _load(receipt)
     if doc.get("kind") != "PAASES_ASSURANCE_RECORD":
         raise AESError("ASSURE_RECEIPT_INVALID", "不是 PAASES_ASSURANCE_RECORD")
@@ -67,18 +68,26 @@ def validate_assure_receipt(receipt, *, raw_root: str | Path | None = None,
         by_id[c["case_id"]] = c
     if set(by_id) != set(exact):
         raise AESError("ASSURE_RECEIPT_INVALID", "cases 未完整覆蓋 exact_set")
+    if strict and expected_subject_digest is None:
+        raise AESError("ASSURE_RECEIPT_INVALID", "strict 模式必須提供 expected_subject_digest（trusted expected subject）")
     root = Path(raw_root).resolve() if raw_root is not None else (base or Path.cwd())
     for cid in exact:
         c = by_id[cid]
         raw_ref = c.get("raw_ref")
+        if strict and not (isinstance(raw_ref, str) and raw_ref.strip()):
+            raise AESError("ASSURE_RECEIPT_INVALID", f"strict 模式 {cid} 必須提供 raw_ref")
+        if strict and not (isinstance(c.get("raw_sha256"), str) and is_hex64(c["raw_sha256"])):
+            raise AESError("ASSURE_RECEIPT_INVALID", f"strict 模式 {cid} 必須提供 raw_sha256（64 hex）")
         if raw_ref:
             p = _safe_rel_file(root, raw_ref)
             digest = hashlib.sha256(p.read_bytes()).hexdigest()
             if c.get("raw_sha256") and c["raw_sha256"] != digest:
                 raise AESError("ASSURE_RECEIPT_INVALID", f"{cid} raw_sha256 不符")
+            if strict and c["raw_sha256"] != digest:
+                raise AESError("ASSURE_RECEIPT_INVALID", f"strict 模式 {cid} raw_sha256 不符")
     return {"ok": True, "kind": "PAASES_ASSURANCE_RECORD", "verdict": "PASS",
             "subject_tree_digest": subject_digest, "exact_set": exact,
-            "case_count": len(exact), "receipt": doc}
+            "case_count": len(exact), "strict": bool(strict), "receipt": doc}
 
 
 def validate_install_receipt(receipt, *, base_dir: str | Path | None = None,

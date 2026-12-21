@@ -695,3 +695,56 @@ def validate_activation(profile: dict, mode: str, *, goal_card: dict | None = No
         "created_at": utcnow(),
     }
     return receipt
+
+
+def route_mode(profile: dict, *, risk: str = "low", atomic: bool = False,
+               need_full_research: bool = False, multi_slice: bool = False,
+               evaluation: bool = False, host_receipt: dict | None = None) -> dict:
+    """Profile-driven need/risk -> M0..M4 routing candidate (pure decision helper).
+
+    Never upgrades a portable fallback to M2/M3 without a HostCapabilityReceipt.
+    """
+    if risk not in ("low", "medium", "high"):
+        raise AESError("MODE_ROUTE_INVALID", "risk 必須是 low/medium/high")
+    modes = set((profile.get("modes") or {}).keys())
+    if not {"M0", "M1", "M2", "M3", "M4"} <= modes:
+        raise AESError("MODE_ROUTE_INVALID", "profile 缺少 M0..M4")
+    hr = None
+    if host_receipt is not None:
+        hr = _validate_host_receipt(host_receipt)
+    plan_ok = bool(hr and hr.get("plan_available") is True)
+    host_ok = hr is not None
+    strict_blocked = False
+    degraded = False
+    if evaluation:
+        mode = "M4"
+        rationale = "evaluation/CEE isolation (DESCRIPTIVE_ONLY)"
+        if not host_ok:
+            degraded = True
+            strict_blocked = True
+            rationale += "; HostCapabilityReceipt absent -> BLOCKED for full M4"
+    elif risk == "high" or need_full_research or multi_slice:
+        if host_ok and plan_ok and (risk == "high" or need_full_research):
+            mode = "M3"
+            rationale = "high-risk/full need with HostCapabilityReceipt and native plan"
+        elif host_ok and multi_slice and risk != "high" and not need_full_research:
+            mode = "M2"
+            rationale = "adaptive cross-core disjoint slices with HostCapabilityReceipt"
+        else:
+            mode = "M1"
+            strict_blocked = True
+            degraded = True
+            rationale = ("BLOCKED_HOST_CAPABILITY: M2/M3 require HostCapabilityReceipt; "
+                         "M3 additionally requires native plan; degraded to M1 portable LIMITED")
+    elif atomic and risk == "low":
+        mode = "M0"
+        rationale = "low-risk atomic task: native direct (OUT_OF_STRICT_SCOPE)"
+    else:
+        mode = "M1"
+        rationale = "default thin single-lane posthoc"
+    return {"ok": True, "kind": "AES_MODE_ROUTE_DECISION", "mode": mode,
+            "risk": risk, "atomic": bool(atomic), "need_full_research": bool(need_full_research),
+            "multi_slice": bool(multi_slice), "evaluation": bool(evaluation),
+            "host_receipt_present": host_ok, "host_plan_available": plan_ok,
+            "strict_blocked": strict_blocked, "degraded": degraded,
+            "rationale": rationale, "claim_ceiling": "LOCAL_TEST_ENV_ONLY"}

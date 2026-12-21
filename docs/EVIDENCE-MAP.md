@@ -28,3 +28,4 @@
 - PA-ASES `PRODUCT_HOLD`、J5 pending；CKRS/AES license `PENDING`；formal release `NOT_AUTHORIZED`；`host_authenticity_verified=false`。
 - CEE 僅描述性；無真實效果研究，不形成相對優勢承諾。
 - 歷史 v0.1/v0.2/v0.3/v0.4/v0.5 evidence 保留原路徑或 git 歷史，作歷史稽核，不作現行新結果。
+| Construction 2026-12-21 | `evidence/construction-2026-12-21/`、`tests/test_vnext_control_seams.py`、`tests/test_vnext_strict_evidence.py` | U02/U02b/U06 實作；AES 155 passed/1 skipped；PA 230 passed/1 skipped；CKRS selected 48 passed；remaining PLANNED 見 CONSTRUCTION-REPORT |

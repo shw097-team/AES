@@ -55,7 +55,9 @@ def subject_digest(root: Path) -> tuple[str, int]:
                            "AMBP/r11/FULL-SCOPE-ACCEPTANCE.json",
                            "AMBP/r12/FULL-SCOPE-ACCEPTANCE.json",
                            "AMBP/r12/SELF-CHECK-REPORT.md",
-                           "core/release-pin.json", "core/ledger-pin.json"):
+                           "core/release-pin.json", "core/ledger-pin.json",
+                           "MANIFEST.json", "REVIEW-BRIEF.json",
+                           "snapshot-MANIFEST.json"):
             continue
         p = root / rel
         if p.is_file() and not p.name.endswith(".pyc") and "__pycache__" not in p.parts:

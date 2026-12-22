@@ -17,7 +17,7 @@
 - **EDL Tier B（D5／D6）**：`scripts/edl_r12_runner.py` 產生 before/after run manifests；`same_oracle` 由 manifest oracle digest 相等計算；`regression_failures` 動態計算；tokens/cost `NOT_MEASURED`。
 - **AMBP r12**：106 REQ／119 DAG／177 AC；`REQ-AES-093..106`、`T106..T119`、`AC-AES-156..177`；四 Blueprint、OpenSpec、bundle 重建。
 - **文件／版本漂移修補**：README／AGENTS／CR-REGISTER／release notes／closeout／handoff 全部同步為 0.11.0 / r12 現行事實；歷史 0.9.0 GPT 套件標示為歷史。
-- **封裝與證據**：`release/aes-0.11.0-plugin.zip`（82 files、384,111 bytes、SHA-256 `ee0a42cac5c2de0734e04be6854559255b08d0e2b7a64a9b64c3c881bc155973`）；lock/profile/plugin-dist 同步；`DELIVERY-MANIFEST.json` 重建；secret scan 0 findings；install probe tree match／LKG present。
+- **封裝與證據**：`release/aes-0.11.0-plugin.zip`（83 files、391,660 bytes、SHA-256 `2252d368de8b1aeb2d6121f9c4bbf894de407351e04289a45fb2e636af68da91`）；lock/profile/plugin-dist 同步；`DELIVERY-MANIFEST.json` 重建；secret scan 0 findings；install probe tree match／LKG present。
 
 ## 2. 驗收（TEST_ENV_ONLY）
 

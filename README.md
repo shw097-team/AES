@@ -2,7 +2,7 @@
 
 **AES** 是 **PA-ASES × CKRS** 的薄執行控制面（thin execution control plane）：以 Native Codex 的 Goal／Plan／subagent／worktree／resume 為宿主，把既有的三個外掛（PA-ASES Blueprint Compiler、PA-ASES FDE Stack、AES-CKRS）與單一 `aes-joint` profile family 串成可執行的全棧工程閉環。
 
-> 現行基線：**AES `0.11.0` / AMBP `2026.12.22-r12`**（主用＋可執行施工）｜tag **`v0.11.0`**｜release ZIP `release/aes-0.11.0-plugin.zip`（82 files、384,111 bytes、SHA-256 `ee0a42cac5c2de0734e04be6854559255b08d0e2b7a64a9b64c3c881bc155973`）
+> 現行基線：**AES `0.11.0` / AMBP `2026.12.22-r12`**（主用＋可執行施工）｜tag **`v0.11.0`**｜release ZIP `release/aes-0.11.0-plugin.zip`（83 files、391,660 bytes、SHA-256 `2252d368de8b1aeb2d6121f9c4bbf894de407351e04289a45fb2e636af68da91`）
 
 ## 1. 現行版本總覽
 
@@ -49,7 +49,7 @@ Owner（單一非工程背景 Owner）
 - `AMBP/full_scope/scope.json`：schema v2、scope_revision 12、**106 committed outcomes = 14 active REQUIRED（`OUT-REQ-AES-093..106`）+ 92 inherited（r10 72 + r11 20）**；`committed_outcome_count=106`。
 - active outcome 具 typed 欄位 `task_ids`／`capability_ids`／`priority`／`acceptance_kind`／`oracle_env`／`source_refs`／`cases`；inherited 每項具 `parent_revision`／`parent_bundle_digest`／`parent_evidence_ref`／`preservation_status`。
 - `owner_authority_ref`（`AMBP/OWNER-AUTHORIZATION-2026-12-22-r14.md`）與 `source_manifest_ref`（`AMBP/sources.json`）必須 resolve repo 內檔並核 SHA-256；`parent_scope_digest` 必須等於 parent digest 且 revision+1；scope 變更／降級必須有真實 CR／authority 檔與 sha。
-- scope digest `aa21bd1a34f1b0bf552da8e66a00d9712cfaf0844b6229a3315aad28dbd5901e`；oracle digest `94f2b7c4a0d6efa14583e37633ca573961bd2f3f88bde38fe8b2bcaa6c1d874c`。
+- scope digest `317968a9b75464b8b00bacb78306ed8616e56c6d64ad5e511de6eecc435b60bf`；oracle digest `a594d19381d4744ea5b38b4427a75c8d15784b24a941876e76508212e019d0e3`。
 
 ### 3.2 Oracle Lock、trust anchor 與動態 DAG
 
@@ -67,8 +67,8 @@ Owner（單一非工程背景 Owner）
 ### 3.4 AMBP r12 編制與封裝
 
 - sources：**106 REQ／119 DAG／177 AC**；新增 `REQ-AES-093..106`、`T106..T119`、`AC-AES-156..177`；四 Blueprint／OpenSpec／bundle 重建；權威 `OWNER-AUTHORIZATION-2026-12-22-r14.md`／`CR-AES-029`。
-- bundle digest `253733bafb966a341cd608d9c9bdc1e0e27bf1597ddaa85dd988217a52857bf3`；content digest `97237d1ccd3df30b7b5f0435231b54ae30f103084723c42cd79516745169fadc`。
-- `release/aes-0.11.0-plugin.zip`：82 files、384,111 bytes、SHA-256 `ee0a42cac5c2de0734e04be6854559255b08d0e2b7a64a9b64c3c881bc155973`；內含 runtime、toolchain registry、AMBP sources/acceptance/r12 與 helper scripts。
+- bundle digest `532f425b870fd474fb3af29e3d22c66d1c5b4f029209f5f7bd2b59555366dc9c`；content digest `91ad99e4996aaa9e155807946c1030ebf719879b276cd9ef16f712a9f560541f`。
+- `release/aes-0.11.0-plugin.zip`：83 files、391,660 bytes、SHA-256 `2252d368de8b1aeb2d6121f9c4bbf894de407351e04289a45fb2e636af68da91`；內含 runtime、toolchain registry、AMBP sources/acceptance/r12 與 helper scripts。
 - `evidence/r12/install-probe.json`：tree match、LKG `release/aes-0.10.0-plugin.zip` present；`DELIVERY-MANIFEST.json` 重建並驗證。
 - 歷史 tags／ZIP bytes／evidence 不改寫；`gpt-upgrade-2026-12-21-v090/` 僅為歷史 0.9.0 GPT 平台升級包，不是現行版本；本輪交付發佈物為 `release/aes-0.11.0-plugin.zip`，遠端 tag `v0.11.0`／Release／CI 的 readback 記錄於 `evidence/r12/remote-readback.json`（未寫入前不宣稱遠端已完成）。
 

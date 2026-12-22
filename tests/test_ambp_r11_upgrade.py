@@ -496,6 +496,9 @@ def test_phase_acceptance_keeps_remaining_and_no_reset():
 
 
 def test_loop_audit_is_structural_only():
+    from aes import trust_anchors
+    if not trust_anchors.anchor_path().is_file():
+        pytest.skip("external detached trust anchor is not provisioned in this environment")
     r = loop_audit.audit_loop(ROOT)
     assert r["ok"] is True and r["status"] == "STRUCTURAL_PASS_ONLY"
     assert r["authority"] == "STRUCTURAL_ONLY" and r["can_accept_mission"] is False

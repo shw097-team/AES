@@ -1,0 +1,113 @@
+{
+  "advisory_findings": [
+    {
+      "classification": "ADVISORY",
+      "description": "Repo-mode anchor does not pin/snapshot-validate excluded evidence/results; snapshot mode rejects the same tamper.",
+      "id": "A1",
+      "title": "Repo-mode excluded evidence immutability gap"
+    },
+    {
+      "classification": "ADVISORY",
+      "description": "Adding .git/ contents does not fail snapshot validation/subject digest; .git file variant fails.",
+      "id": "A2",
+      "title": ".git directory ignored in snapshot mode"
+    },
+    {
+      "classification": "ADVISORY",
+      "description": "Path.is_junction is unavailable and is_symlink is false for Windows junctions; traversal still covers unpinned files, and junction creation was denied in sandbox.",
+      "id": "A3",
+      "title": "Python 3.11 junction explicit detection inert"
+    },
+    {
+      "classification": "ADVISORY",
+      "description": "trust_anchors catches ANCHOR_PYCACHE_PRESENT; combined gate fails closed.",
+      "id": "A4",
+      "title": "Empty __pycache__ directory not flagged by validate_snapshot_manifest"
+    },
+    {
+      "classification": "ADVISORY",
+      "description": "Strict regex rejects forged error/two-summary cases; snapshot manifest pins bytes, repo mode allows single allowed summary rewrite.",
+      "id": "A5",
+      "title": "pytest-aes semantic summary pin accepts single allowed summary"
+    },
+    {
+      "classification": "ADVISORY",
+      "description": "Pending pre-FSAR state explicitly recorded in RELEASE-RECEIPT; refresh after delivery.",
+      "id": "A6",
+      "title": "Remote readback stale relative to current release"
+    },
+    {
+      "classification": "ADVISORY",
+      "description": "Clearly labeled historical; top r12 matrix correct.",
+      "id": "A7",
+      "title": "Historical r10 matrix footer in r12 toolchain coverage"
+    },
+    {
+      "classification": "ADVISORY",
+      "description": "TEST_ENV_ONLY; host_authenticity_verified=false; LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED.",
+      "id": "A8",
+      "title": "Local independence is procedural only"
+    }
+  ],
+  "anchor_sha256": "0d087e388094b2fcedbe0ff66563cc7827506efc5ba1044aa77b6956540a40c1",
+  "blocking_findings": [],
+  "build_digest": "a9b4241e9eada144eaaed4af096832d2fe908d54c3421300762262050a27f7e5",
+  "candidate_digest": "a9b4241e9eada144eaaed4af096832d2fe908d54c3421300762262050a27f7e5",
+  "claim_ceiling": "LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED",
+  "covered_outcomes": [
+    "OUT-REQ-AES-093",
+    "OUT-REQ-AES-094",
+    "OUT-REQ-AES-095",
+    "OUT-REQ-AES-096",
+    "OUT-REQ-AES-097",
+    "OUT-REQ-AES-098",
+    "OUT-REQ-AES-099",
+    "OUT-REQ-AES-100",
+    "OUT-REQ-AES-101",
+    "OUT-REQ-AES-102",
+    "OUT-REQ-AES-103",
+    "OUT-REQ-AES-104",
+    "OUT-REQ-AES-105",
+    "OUT-REQ-AES-106"
+  ],
+  "findings_summary": {
+    "advisory_findings": 8,
+    "all_prior_attacks_fail_closed": true,
+    "blocking_findings": 0,
+    "full_pytest_reproduced": true,
+    "positive_checks_passed": true,
+    "prior_findings_retested": [
+      "FSAR-R12-43",
+      "FSAR-R12-45",
+      "FSAR-R12-46",
+      "FSAR-R12-47",
+      "FSAR-R12-48",
+      "FSAR-R12-49",
+      "FSAR-R12-50",
+      "FSAR-R12-51"
+    ],
+    "verdict": "ACCEPT"
+  },
+  "frozen_scope_digest": "317968a9b75464b8b00bacb78306ed8616e56c6d64ad5e511de6eecc435b60bf",
+  "full_scope": true,
+  "host_authenticity_verified": false,
+  "independent_context": true,
+  "isolation_mechanism": "IMMUTABLE_SNAPSHOT_READ_ONLY_INSTRUCTIONS",
+  "kind": "AES_FULL_SCOPE_REVIEW",
+  "ledger_digest": "c0f97591c03b83098a5b70e9e6154bc72b6212d12675ee6334487a997382928f",
+  "missing_outcomes": [],
+  "mission_id": "AES",
+  "oracle_digest": "a594d19381d4744ea5b38b4427a75c8d15784b24a941876e76508212e019d0e3",
+  "plan_digest": "2aa4494690dba89af6dd85627f6c3cbb6e003eb71552ed1c265cb58f229e3e7e",
+  "plan_revision": 12,
+  "raw_ref": "evidence/r12/full-scope/fsar-review-raw.md",
+  "raw_sha256": "baae52547cf03b568b48d8d43648862d68d13eb903850927105fd3db9b40485c",
+  "review_digest": "b3ca76eb65464bfce28741570ca210f9bb551433f319a5fede4501b207671f89",
+  "reviewed_at": "2026-12-22T16:17:02Z",
+  "reviewer_context_id": "fsar-r12-round17",
+  "schema_version": 1,
+  "snapshot_digest": "70c95bfa73ee75c535e2478ba50f325448e24e9934c58f6408487cb826f7c065",
+  "snapshot_manifest_sha256": "85d733105baf9cc7b733321c47751523e8cf8d207b50db309f492b15a9d75ce0",
+  "unsupported_acceptances": [],
+  "verdict": "ACCEPT"
+}

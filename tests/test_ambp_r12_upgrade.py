@@ -4,7 +4,9 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import shutil
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -883,6 +885,9 @@ def test_r12_full_scope_acceptance_and_mission_e2e():
     e2e = json.loads((ROOT / "evidence/r12/full-scope/mission-acceptance-e2e.json").read_text(encoding="utf-8"))
     assert e2e["ok"] is True and e2e["mission_state"] == "ACCEPTED"
     assert e2e["idempotent_reuse"] is True
+    from aes import trust_anchors
+    if not trust_anchors.anchor_path().is_file():
+        pytest.skip("external detached trust anchor is not provisioned in this environment")
     # the real delivered ledger/binding must pass the full evaluator itself
     oracle = json.loads((ROOT / "AMBP/full_scope/oracle-lock.json").read_text(encoding="utf-8"))
     ledger = json.loads((ROOT / "evidence/r12/full-scope/ledger.json").read_text(encoding="utf-8"))
@@ -890,6 +895,35 @@ def test_r12_full_scope_acceptance_and_mission_e2e():
     ev = full_scope.evaluate_execution(scope, oracle, ledger, None, binding,
                                        root=ROOT, require_review=False)
     assert ev["ok"] is True and ev["status"] == "FULL_SCOPE_ACCEPTED" and ev["errors"] == []
+
+
+def test_r12_external_trust_anchor_rejects_reseal_tamper():
+    from aes import trust_anchors
+    ap = trust_anchors.anchor_path()
+    if not ap.is_file():
+        pytest.skip("external trust anchor is provisioned after the oracle run")
+    anchor = json.loads(ap.read_text(encoding="utf-8"))
+    scope = json.loads((ROOT / "AMBP/full_scope/scope.json").read_text(encoding="utf-8"))
+    oracle = json.loads((ROOT / "AMBP/full_scope/oracle-lock.json").read_text(encoding="utf-8"))
+    ledger = json.loads((ROOT / "evidence/r12/full-scope/ledger.json").read_text(encoding="utf-8"))
+    binding = json.loads((ROOT / "evidence/r12/full-scope/binding.json").read_text(encoding="utf-8"))
+    kw = dict(scope_digest=full_scope.scope_digest(scope),
+              oracle_digest=full_scope.oracle_digest(oracle), ledger=ledger,
+              ledger_digest_val=full_scope.ledger_digest(ledger), binding=binding,
+              review=None, require_review=False,
+              subject_digest=binding["subject_digest"],
+              cases_sha256=_sha(ROOT / "AMBP/acceptance/cases.tsv"),
+              sources_sha256=scope["source_manifest_sha256"])
+    assert trust_anchors.verify(anchor, ROOT, **kw) == []
+    bad = copy.deepcopy(anchor); bad["release"]["sha256"] = "0" * 64
+    assert any("ANCHOR_RELEASE_MISMATCH" in e for e in trust_anchors.verify(bad, ROOT, **kw))
+    bad2 = copy.deepcopy(anchor); bad2["ledger"]["raw"]["AC-AES-156.json"] = "0" * 64
+    assert any("ANCHOR_RAW_SET_MISMATCH" in e for e in trust_anchors.verify(bad2, ROOT, **kw))
+    bad3 = copy.deepcopy(anchor)
+    bad3["evidence"]["evidence/r12/pytest-aes.txt"] = "0" * 64
+    assert any("ANCHOR_EVIDENCE_MISMATCH" in e for e in trust_anchors.verify(bad3, ROOT, **kw))
+    bad4 = copy.deepcopy(anchor); bad4["tcb_sha256"]["src/aes/full_scope.py"] = "1" * 64
+    assert any("ANCHOR_TCB_MISMATCH" in e for e in trust_anchors.verify(bad4, ROOT, **kw))
     # forged non-pytest argv is rejected even when raw/ledger agree with each other
     lg_bad = copy.deepcopy(ledger)
     lg_bad["cases"][0]["argv"] = ["python", "-c", "print(1)"]
@@ -931,3 +965,156 @@ def test_r12_release_version_manifest_evidence_and_history():
     else:
         rr = json.loads((ROOT / "evidence/r12/RELEASE-RECEIPT.json").read_text(encoding="utf-8"))
         assert rr.get("remote_delivery_state") == "PENDING_AFTER_MISSION_ACCEPTANCE"
+
+
+@pytest.fixture
+def tamper_copy():
+    """Short-path temp copy of ROOT (Windows MAX_PATH-safe), cleaned up always."""
+    base = Path(tempfile.mkdtemp(prefix="r12cand_", dir=str(ROOT.parent)))
+    dst = base / "c"
+    try:
+        shutil.copytree(ROOT, dst, ignore=shutil.ignore_patterns(".git", "__pycache__", "*.pyc"))
+    except Exception:
+        shutil.rmtree(base, ignore_errors=True)
+        raise
+    try:
+        yield dst
+    finally:
+        shutil.rmtree(base, ignore_errors=True)
+
+
+def test_r12_anchor_root_mode_explicit_and_no_marker_fallback(tamper_copy):
+    """FSAR-R12-50: snapshot/repo layout is declared in the anchor, never
+    inferred from deletable markers or .git; deleting harness files cannot
+    switch to a weaker fallback."""
+    from aes import trust_anchors
+    ap = trust_anchors.anchor_path()
+    if not ap.is_file():
+        pytest.skip("external trust anchor is provisioned after the oracle run")
+    anchor = json.loads(ap.read_text(encoding="utf-8"))
+    mode = anchor.get("root_mode")
+    assert mode in ("snapshot", "repo")
+    dst = tamper_copy
+    scope = json.loads((ROOT / "AMBP/full_scope/scope.json").read_text(encoding="utf-8"))
+    oracle = json.loads((ROOT / "AMBP/full_scope/oracle-lock.json").read_text(encoding="utf-8"))
+    ledger = json.loads((ROOT / "evidence/r12/full-scope/ledger.json").read_text(encoding="utf-8"))
+    binding = json.loads((ROOT / "evidence/r12/full-scope/binding.json").read_text(encoding="utf-8"))
+    scope_d = full_scope.scope_digest(scope)
+    oracle_d = full_scope.oracle_digest(oracle)
+    if mode == "snapshot":
+        # FSAR-R12-50 composite: delete all three root harness files, create
+        # .git, copy MANIFEST bytes to the evidence fallback path.
+        man_bytes = (dst / "MANIFEST.json").read_bytes()
+        for name in ("MANIFEST.json", "snapshot-MANIFEST.json", "REVIEW-BRIEF.json"):
+            p = dst / name
+            if p.exists():
+                p.unlink()
+        (dst / ".git").mkdir()
+        fb = dst / "evidence/r12/full-scope/snapshot-MANIFEST.json"
+        fb.parent.mkdir(parents=True, exist_ok=True)
+        fb.write_bytes(man_bytes)
+        ev = full_scope.evaluate_execution(scope, oracle, ledger, None, binding,
+                                           root=dst, require_review=False)
+        assert ev["ok"] is False and ev["status"] == "FAIL_CLOSED"
+        for code in ("SNAPSHOT_MANIFEST_MISSING",
+                     "ANCHOR_SNAPSHOT_HARNESS_MISSING:MANIFEST.json",
+                     "ANCHOR_SNAPSHOT_HARNESS_MISSING:snapshot-MANIFEST.json",
+                     "ANCHOR_SNAPSHOT_HARNESS_MISSING:REVIEW-BRIEF.json"):
+            assert code in ev["errors"], (code, ev["errors"])
+        # Even with require_review=True AND a test-only anchor review pin that
+        # matches a supplied review, the deleted harness still fails closed.
+        pinned = copy.deepcopy(anchor)
+        pinned["review"] = {"review_digest": "a" * 64, "raw_sha256": "b" * 64,
+                            "reviewer_context_id": "fsar-test-only"}
+        fake_review = {"review_digest": "a" * 64, "raw_sha256": "b" * 64,
+                       "reviewer_context_id": "fsar-test-only",
+                       "snapshot_digest": anchor["snapshot"]["snapshot_digest"]}
+        a_errs = trust_anchors.verify(
+            pinned, dst, scope_digest=scope_d, oracle_digest=oracle_d,
+            ledger=ledger, ledger_digest_val=full_scope.ledger_digest(ledger),
+            binding=binding, review=fake_review, require_review=True,
+            subject_digest=binding["subject_digest"],
+            cases_sha256=_sha(ROOT / "AMBP/acceptance/cases.tsv"),
+            sources_sha256=scope["source_manifest_sha256"])
+        for code in ("ANCHOR_SNAPSHOT_HARNESS_MISSING:MANIFEST.json",
+                     "ANCHOR_SNAPSHOT_HARNESS_MISSING:snapshot-MANIFEST.json",
+                     "ANCHOR_SNAPSHOT_HARNESS_MISSING:REVIEW-BRIEF.json"):
+            assert code in a_errs, (code, a_errs)
+        ev2 = full_scope.evaluate_execution(scope, oracle, ledger, None, binding,
+                                            root=dst, require_review=True)
+        assert ev2["ok"] is False
+        la = loop_audit.audit_loop(dst)
+        assert la["ok"] is False and la["status"] == "FAIL_CLOSED"
+        assert "FSOC:SNAPSHOT_MANIFEST_MISSING" in la["errors"], la["errors"]
+        assert any("ANCHOR_SNAPSHOT_HARNESS_MISSING" in e for e in la["errors"])
+    else:
+        # repo layout: requires real .git and forbids root-level snapshot
+        # harness files so the repo cannot impersonate a frozen snapshot.
+        (dst / ".git").mkdir()
+        base = full_scope.evaluate_execution(scope, oracle, ledger, None, binding,
+                                             root=dst, require_review=False)
+        assert base["ok"] is True and base["status"] == "FULL_SCOPE_ACCEPTED", base.get("errors")
+        (dst / "MANIFEST.json").write_text("{}\n", encoding="utf-8")
+        (dst / "REVIEW-BRIEF.json").write_text("{}\n", encoding="utf-8")
+        ev = full_scope.evaluate_execution(scope, oracle, ledger, None, binding,
+                                           root=dst, require_review=False)
+        assert ev["ok"] is False and ev["status"] == "FAIL_CLOSED"
+        for name in ("MANIFEST.json", "REVIEW-BRIEF.json"):
+            assert f"ANCHOR_ROOT_MODE_VIOLATION:repo_has_root_harness:{name}" in ev["errors"], \
+                (name, ev["errors"])
+
+
+def test_r12_loop_audit_recomputes_subject_and_snapshot_rows(tamper_copy):
+    """FSAR-R12-51: loop_audit must recompute the candidate subject tree and
+    validate snapshot MANIFEST rows/coverage, not trust binding self-reports."""
+    from aes import trust_anchors
+    ap = trust_anchors.anchor_path()
+    if not ap.is_file():
+        pytest.skip("external trust anchor is provisioned after the oracle run")
+    anchor = json.loads(ap.read_text(encoding="utf-8"))
+    mode = anchor.get("root_mode")
+    assert mode in ("snapshot", "repo")
+    dst = tamper_copy
+    if mode == "repo":
+        (dst / ".git").mkdir()
+    base = loop_audit.audit_loop(dst)
+    assert base["ok"] is True and base["status"] == "STRUCTURAL_PASS_ONLY"
+    assert base["errors"] == [], base["errors"]
+    assert base["authority"] == "STRUCTURAL_ONLY" and base["can_accept_mission"] is False
+    for rel in ("src/aes/purpose.py", "tests/test_ambp_r12_upgrade.py", "README.md"):
+        p = dst / rel
+        orig = p.read_bytes()
+        p.write_bytes(orig + b"\n# r12-51 subagent tamper\n")
+        r = loop_audit.audit_loop(dst)
+        assert r["ok"] is False and r["status"] == "FAIL_CLOSED", rel
+        assert "FSOC:SUBJECT_TREE_DIGEST_MISMATCH" in r["errors"], (rel, r["errors"])
+        assert r["authority"] == "STRUCTURAL_ONLY" and r["can_accept_mission"] is False
+        if mode == "snapshot":
+            assert "FSOC:SNAPSHOT_MANIFEST_ROWS_INVALID" in r["errors"], (rel, r["errors"])
+        p.write_bytes(orig)
+        back = loop_audit.audit_loop(dst)
+        assert back["ok"] is True and back["errors"] == [], (rel, back["errors"])
+    if mode == "snapshot":
+        # tamper + full manifest reseal: rows are fixed and snapshot_digest is
+        # recomputed, but the anchor pins the original harness bytes -> still
+        # fail-closed.
+        from aes.control_ledger import canonical_digest
+        p = dst / "src/aes/purpose.py"
+        orig = p.read_bytes()
+        p.write_bytes(orig + b"\n# r12-51 resealed tamper\n")
+        man = json.loads((dst / "MANIFEST.json").read_text(encoding="utf-8"))
+        for rw in man["files"]:
+            if rw.get("path") == "src/aes/purpose.py":
+                rw["bytes"] = p.stat().st_size
+                rw["sha256"] = _sha(p)
+        man.pop("snapshot_digest", None)
+        man["snapshot_digest"] = canonical_digest(man)
+        blob = json.dumps(man, ensure_ascii=False, indent=2) + "\n"
+        (dst / "MANIFEST.json").write_text(blob, encoding="utf-8")
+        (dst / "snapshot-MANIFEST.json").write_text(blob, encoding="utf-8")
+        r = loop_audit.audit_loop(dst)
+        assert r["ok"] is False and r["status"] == "FAIL_CLOSED"
+        assert "FSOC:SUBJECT_TREE_DIGEST_MISMATCH" in r["errors"], r["errors"]
+        assert any("ANCHOR_SNAPSHOT_HARNESS_MISMATCH:MANIFEST.json" in e for e in r["errors"]), \
+            r["errors"]
+        p.write_bytes(orig)

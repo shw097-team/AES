@@ -2,7 +2,7 @@
   "authorized_exclusions": [],
   "claim_ceiling": "TEST_ENV_ONLY",
   "committed_outcome_count": 106,
-  "contract_digest": "aa21bd1a34f1b0bf552da8e66a00d9712cfaf0844b6229a3315aad28dbd5901e",
+  "contract_digest": "317968a9b75464b8b00bacb78306ed8616e56c6d64ad5e511de6eecc435b60bf",
   "inherited_outcomes": [
     {
       "cases": [
@@ -1374,7 +1374,7 @@
         "AMBP/sources.json#REQ-AES-096",
         "owner:U30"
       ],
-      "statement": "Mission evidence trust anchor：full_scope_evidence DB table；full_scope_gate finalize --state 註冊 bundle；verify_accept 只接受已註冊 bundle、trusted runner sha 與 scope/oracle/ledger/subject/build/plan/revision 全一致；未註冊回 MISSION_SCOPE_UNTRUSTED。",
+      "statement": "Mission evidence trust anchor：full_scope_evidence DB table；full_scope_gate finalize --state 註冊 bundle；verify_accept 只接受已註冊 bundle、trusted runner sha 與 scope/oracle/ledger/subject/build/plan/revision 全一致；未註冊回 MISSION_SCOPE_UNTRUSTED。；外部 detached trust anchor（置於 repo／snapshot／plugin-dist／ZIP 之外）必須釘住 TCB sha、subject/build digest、release ZIP、ledger/binding/raw exact set、evidence inventory、snapshot_digest 與 REVIEW-BRIEF；缺 anchor 或任一不符 fail-closed。",
       "task_ids": [
         "T107"
       ],
@@ -1612,7 +1612,7 @@
         "AMBP/sources.json#REQ-AES-105",
         "owner:U30"
       ],
-      "statement": "Full-scope acceptance r12：v2 scope full universe、22 new exact cases 真實執行 raw/ledger/binding、獨立 FSAR ACCEPT、FULL_SCOPE_ACCEPTED、Mission Gate E2E 以 trusted registration 得到 MISSION_ACCEPTED+idempotent reuse。",
+      "statement": "Full-scope acceptance r12：v2 scope full universe、22 new exact cases 真實執行 raw/ledger/binding、獨立 FSAR ACCEPT、FULL_SCOPE_ACCEPTED、Mission Gate E2E 以 trusted registration 得到 MISSION_ACCEPTED+idempotent reuse。；FSAR ACCEPT 後 finalize 必須核對外部 trust anchor 與 review seal（review_digest/raw_sha256/reviewer context）；snapshot_digest 必須等於 anchor 釘住之 MANIFEST digest。",
       "task_ids": [
         "T117",
         "T118"
@@ -1640,7 +1640,7 @@
         "AMBP/sources.json#REQ-AES-106",
         "owner:U30"
       ],
-      "statement": "版本封裝與交付：AES 0.11.0/r12；lock/profile/plugin-dist/release ZIP/install/LKG/manifest/secret scan/pytest/PA/CKRS/loop audit 全更新；推送 main/tag v0.11.0/Release/readback/CI；歷史 tags/bytes immutable、ruleset 不改、optional 非阻斷。",
+      "statement": "版本封裝與交付：AES 0.11.0/r12；lock/profile/plugin-dist/release ZIP/install/LKG/manifest/secret scan/pytest/PA/CKRS/loop audit 全更新；推送 main/tag v0.11.0/Release/readback/CI；歷史 tags/bytes immutable、ruleset 不改、optional 非阻斷。；release／plugin-dist／ZIP 與 evidence inventory 受外部 trust anchor pin 防止候選同步重封；anchor 檔案不得位於被驗 root 內。",
       "task_ids": [
         "T116",
         "T117",
@@ -1658,5 +1658,5 @@
   "schema_version": 2,
   "scope_revision": 12,
   "source_manifest_ref": "AMBP/sources.json",
-  "source_manifest_sha256": "4ff3a0ab206a44e836a5c43485fc41d96dd1b4bd7e2880a25389499ba03218d1"
+  "source_manifest_sha256": "2aa4494690dba89af6dd85627f6c3cbb6e003eb71552ed1c265cb58f229e3e7e"
 }

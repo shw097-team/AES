@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import shutil
 import sqlite3
 import sys
@@ -24,6 +25,8 @@ def _read(p: Path) -> dict:
 
 
 def main() -> int:
+    # verify_accept resolves relative refs and the AES root against cwd.
+    os.chdir(ROOT)
     fs = ROOT / "evidence/r12/full-scope"
     scope = _read(ROOT / "AMBP/full_scope/scope.json")
     oracle = _read(ROOT / "AMBP/full_scope/oracle-lock.json")
@@ -40,61 +43,65 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as td:
         td = Path(td)
         state = td / "state.db"
-        bundle_path = ROOT / ".r12-e2e-full-scope-bundle.json"
-        bundle_path.write_text(json.dumps({
-            "contract": scope, "oracle": oracle, "ledger": led,
-            "review": review, "binding": binding}, ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8")
-        full_scope.register_evidence(
-            state, {"contract": scope, "oracle": oracle, "ledger": led,
-                    "review": review, "binding": binding},
-            runner_path=ROOT / "scripts" / "full_scope_gate.py", root=ROOT)
-        rs = hashlib.sha256(raw_src.read_bytes()).hexdigest()
-        ctx = review["reviewer_context_id"]
-        rr = {
-            "schema_version": 1, "kind": "REVIEWER_RECEIPT", "receipt_id": "rev-e2e-r12",
-            "reviewer_context_id": ctx, "maker_context_id": binding["maker_context_id"],
-            "fresh_context": True, "read_only": True, "no_repair": True,
-            "candidate_digest": binding["subject_digest"],
-            "plan_digest": binding["plan_digest"], "oracle_digest": binding["oracle_digest"],
-            "verdict": "ACCEPT", "raw_ref": raw_src.relative_to(ROOT).as_posix(),
-            "raw_digest": rs,
-        }
-        rr["digest"] = canonical_digest(rr)
-        cases = [c for o in scope["outcomes"] if o["necessity"] == "REQUIRED" for c in o["cases"]]
-        goal = "d" * 64
-        activation_id, plan_id = "act-e2e-r12", "plan-e2e-r12"
-        with ledger.tx(state) as con:
-            con.execute(
-                "INSERT INTO plan_revisions(plan_id,revision,mission_id,base_digest,goal_id,"
-                "status,digest,plan_json,actor,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
-                (plan_id, 12, "AES", "0" * 64, "goal-e2e", "ACTIVE",
-                 binding["plan_digest"], "{}", "main", utcnow()))
-            con.execute(
-                "INSERT INTO activations(mission_id,activation_id,receipt_digest,mode,"
-                "goal_digest,plan_digest,lane_matrix_digest,created_at,digest,receipt_json,"
-                "plan_id,plan_revision,state) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                ("AES", activation_id, "0" * 64, "M2", goal, binding["plan_digest"],
-                "0" * 64, utcnow(), "0" * 64, "{}", plan_id, 12, "ACTIVE"))
-            ledger.bump_revision(con)
-        acc = {
-            "schema_version": 1, "kind": "ACCEPTANCE_RECEIPT", "mission_id": "AES",
-            "activation_id": activation_id, "plan_id": plan_id, "plan_revision": 12,
-            "plan_digest": binding["plan_digest"], "goal_digest": goal,
-            "subject_digest": binding["subject_digest"],
-            "exact_cases": sorted(cases), "oracle_digest": binding["oracle_digest"],
-            "test_raw_ref": raw_src.relative_to(ROOT).as_posix(),
-            "fresh_review_ref": raw_src.relative_to(ROOT).as_posix(),
-            "round_no": 1, "verdict": "ACCEPTED",
-            "maker_context_id": binding["maker_context_id"], "reviewer_receipt": rr,
-            "acceptance_scope": "MISSION", "full_scope_ref": bundle_path.name,
-            "expected_state_revision": 1,
-        }
-        acc["digest"] = canonical_digest(acc)
-        acc_path = ROOT / ".r12-e2e-acceptance.json"
-        acc_path.write_text(json.dumps(acc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        # Keep transient E2E inputs under evidence/ (excluded from the candidate
+        # subject digest) and always remove them; writing them at repo root would
+        # change _subject_from_root mid-acceptance (FSAR-R12-51 hardening).
+        bundle_path = fs / "e2e-full-scope-bundle.json"
         try:
-            out1 = orchestrator.verify_accept(state, acc_path)
+            bundle_path.write_text(json.dumps({
+                "contract": scope, "oracle": oracle, "ledger": led,
+                "review": review, "binding": binding}, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8")
+            full_scope.register_evidence(
+                state, {"contract": scope, "oracle": oracle, "ledger": led,
+                        "review": review, "binding": binding},
+                runner_path=ROOT / "scripts" / "full_scope_gate.py", root=ROOT)
+            rs = hashlib.sha256(raw_src.read_bytes()).hexdigest()
+            ctx = review["reviewer_context_id"]
+            rr = {
+                "schema_version": 1, "kind": "REVIEWER_RECEIPT", "receipt_id": "rev-e2e-r12",
+                "reviewer_context_id": ctx, "maker_context_id": binding["maker_context_id"],
+                "fresh_context": True, "read_only": True, "no_repair": True,
+                "candidate_digest": binding["subject_digest"],
+                "plan_digest": binding["plan_digest"], "oracle_digest": binding["oracle_digest"],
+                "verdict": "ACCEPT", "raw_ref": raw_src.relative_to(ROOT).as_posix(),
+                "raw_digest": rs,
+            }
+            rr["digest"] = canonical_digest(rr)
+            cases = [c for o in scope["outcomes"] if o["necessity"] == "REQUIRED" for c in o["cases"]]
+            goal = "d" * 64
+            activation_id, plan_id = "act-e2e-r12", "plan-e2e-r12"
+            with ledger.tx(state) as con:
+                con.execute(
+                    "INSERT INTO plan_revisions(plan_id,revision,mission_id,base_digest,goal_id,"
+                    "status,digest,plan_json,actor,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                    (plan_id, 12, "AES", "0" * 64, "goal-e2e", "ACTIVE",
+                     binding["plan_digest"], "{}", "main", utcnow()))
+                con.execute(
+                    "INSERT INTO activations(mission_id,activation_id,receipt_digest,mode,"
+                    "goal_digest,plan_digest,lane_matrix_digest,created_at,digest,receipt_json,"
+                    "plan_id,plan_revision,state) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    ("AES", activation_id, "0" * 64, "M2", goal, binding["plan_digest"],
+                    "0" * 64, utcnow(), "0" * 64, "{}", plan_id, 12, "ACTIVE"))
+                ledger.bump_revision(con)
+            acc = {
+                "schema_version": 1, "kind": "ACCEPTANCE_RECEIPT", "mission_id": "AES",
+                "activation_id": activation_id, "plan_id": plan_id, "plan_revision": 12,
+                "plan_digest": binding["plan_digest"], "goal_digest": goal,
+                "subject_digest": binding["subject_digest"],
+                "exact_cases": sorted(cases), "oracle_digest": binding["oracle_digest"],
+                "test_raw_ref": raw_src.relative_to(ROOT).as_posix(),
+                "fresh_review_ref": raw_src.relative_to(ROOT).as_posix(),
+                "round_no": 1, "verdict": "ACCEPTED",
+                "maker_context_id": binding["maker_context_id"], "reviewer_receipt": rr,
+                "acceptance_scope": "MISSION",
+                "full_scope_ref": bundle_path.relative_to(ROOT).as_posix(),
+                "expected_state_revision": 1,
+            }
+            acc["digest"] = canonical_digest(acc)
+            # Pass the acceptance receipt as an in-memory dict (base_dir=cwd=ROOT)
+            # so no transient file is created inside the hashed subject tree.
+            out1 = orchestrator.verify_accept(state, acc)
             # A replay is verified against the CURRENT state revision; the
             # unique mission binding id lets an identical accepted bundle reuse
             # safely without accepting a stale revision.
@@ -106,11 +113,8 @@ def main() -> int:
             acc2["expected_state_revision"] = new_rev
             acc2.pop("digest")
             acc2["digest"] = canonical_digest(acc2)
-            acc_path.write_text(json.dumps(acc2, ensure_ascii=False, indent=2) + "\n",
-                                encoding="utf-8")
-            out2 = orchestrator.verify_accept(state, acc_path)
+            out2 = orchestrator.verify_accept(state, acc2)
         finally:
-            acc_path.unlink(missing_ok=True)
             bundle_path.unlink(missing_ok=True)
         con = sqlite3.connect(state)
         mission_state = con.execute(

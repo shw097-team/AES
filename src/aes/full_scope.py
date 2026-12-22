@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 import re
 from pathlib import Path
 
@@ -22,10 +23,10 @@ EVIDENCE_KINDS = ("EXECUTION", "METRIC", "STATIC", "REVIEW", "INHERITED")
 DECISIONS = ("REUSE_AS_IS", "REUSE_WITH_ADAPTER", "REUSE_WITH_EXIT",
              "BUILD_MINIMUM", "DEFER_NOT_REQUIRED", "BLOCKED")
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
-R12_SOURCES_SHA256 = ("4ff3a0ab206a44e836a5c4348"
-                      "5fc41d96dd1b4bd7e2880a25389499ba03218d1")
-R12_SCOPE_DIGEST = "aa21bd1a34f1b0bf552da8e66a00d9712cfaf0844b6229a3315aad28dbd5901e"
-R12_ORACLE_DIGEST = "94f2b7c4a0d6efa14583e37633ca573961bd2f3f88bde38fe8b2bcaa6c1d874c"
+R12_SOURCES_SHA256 = ("2aa4494690dba89af6dd8"
+                      "5627f6c3cbb6e003eb71552ed1c265cb58f229e3e7e")
+R12_SCOPE_DIGEST = "317968a9b75464b8b00bacb78306ed8616e56c6d64ad5e511de6eecc435b60bf"
+R12_ORACLE_DIGEST = "a594d19381d4744ea5b38b4427a75c8d15784b24a941876e76508212e019d0e3"
 R12_CASES_TSV_SHA256 = "524afba0761c5ec2dd740bf6891b3766151d41422563ae090f23e6d80f4f3f26"
 
 
@@ -72,6 +73,106 @@ def _subject_from_root(root: str | Path) -> tuple[str, int]:
                         "sha256": hashlib.sha256(p.read_bytes()).hexdigest()})
     entries.sort(key=lambda e: e["path"])
     return canonical_digest(entries), len(entries)
+
+
+def validate_snapshot_manifest(root: str | Path) -> list[str]:
+    """Validate a frozen FSAR snapshot root MANIFEST (rows, duplicates, coverage).
+
+    Shared by evaluate_execution (AES context) and loop_audit.  Never skips rows
+    because a marker was deleted: a missing/invalid MANIFEST is fail-closed.
+    """
+    root = Path(root)
+    snap_man = root / "MANIFEST.json"
+    if not snap_man.is_file():
+        return ["SNAPSHOT_MANIFEST_MISSING"]
+    try:
+        sm_doc = json.loads(snap_man.read_text(encoding="utf-8-sig"))
+    except Exception:  # noqa: BLE001
+        return ["SNAPSHOT_MANIFEST_INVALID"]
+    if not isinstance(sm_doc, dict) or sm_doc.get("kind") != "AES_FSAR_FROZEN_SNAPSHOT" \
+            or not isinstance(sm_doc.get("files"), list):
+        return ["SNAPSHOT_MANIFEST_INVALID"]
+    errors: list[str] = []
+    stored = sm_doc.get("snapshot_digest")
+    actual_snap = canonical_digest({k: v for k, v in sm_doc.items() if k != "snapshot_digest"})
+    if not _text(stored) or stored != actual_snap:
+        errors.append("SNAPSHOT_DIGEST_MISMATCH")
+    bad_rows = 0
+    row_paths: list[str] = []
+    root_res = root.resolve()
+    for rw in sm_doc.get("files") or []:
+        if not isinstance(rw, dict):
+            bad_rows += 1
+            continue
+        rel = str(rw.get("path", ""))
+        row_paths.append(rel)
+        try:
+            relp = Path(rel)
+            safe = bool(rel) and not relp.is_absolute() and ".." not in relp.parts
+            fp = (root / relp)
+            ok_f = False
+            if safe and fp.is_file():
+                fr = fp.resolve()
+                inside = fr != root_res and root_res in fr.parents
+                ok_f = (inside and fp.stat().st_size == rw.get("bytes")
+                        and hashlib.sha256(fp.read_bytes()).hexdigest() == rw.get("sha256"))
+        except Exception:  # noqa: BLE001
+            ok_f = False
+        if not ok_f:
+            bad_rows += 1
+    if bad_rows:
+        errors.append("SNAPSHOT_MANIFEST_ROWS_INVALID")
+    harness_names = {"MANIFEST.json", "REVIEW-BRIEF.json", "snapshot-MANIFEST.json"}
+    actual_paths: set[str] = set()
+    try:
+        for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+            d = Path(dirpath)
+            rel_dir = d.relative_to(root)
+            if ".git" in rel_dir.parts:
+                dirnames[:] = []
+                continue
+            keep: list[str] = []
+            for dn in dirnames:
+                if dn == ".git":
+                    continue
+                dp = d / dn
+                try:
+                    is_link = dp.is_symlink() or bool(
+                        getattr(dp, "is_junction", lambda: False)())
+                except OSError:
+                    is_link = True
+                if is_link:
+                    # rglob does not descend symlink/junction directories; an
+                    # attacker could hide unpinned payloads there.
+                    errors.append("SNAPSHOT_SYMLINK_PRESENT")
+                    continue
+                keep.append(dn)
+            dirnames[:] = keep
+            for fn in filenames:
+                fp = d / fn
+                rel = fp.relative_to(root).as_posix()
+                try:
+                    is_link = fp.is_symlink()
+                except OSError:
+                    is_link = True
+                if is_link:
+                    errors.append("SNAPSHOT_SYMLINK_PRESENT")
+                    continue
+                if "__pycache__" in Path(rel).parts or fp.suffix == ".pyc":
+                    # Python can load unchecked-hash .pyc even under -B; any
+                    # bytecode in an immutable snapshot is rejected.
+                    errors.append("SNAPSHOT_PYCACHE_PRESENT")
+                    continue
+                if d == root and fn in harness_names:
+                    continue
+                actual_paths.add(rel)
+    except OSError:
+        errors.append("SNAPSHOT_COVERAGE_UNREADABLE")
+    if len(row_paths) != len(set(row_paths)):
+        errors.append("SNAPSHOT_MANIFEST_DUPLICATE_ROWS")
+    if set(row_paths) != actual_paths:
+        errors.append("SNAPSHOT_MANIFEST_COVERAGE_MISMATCH")
+    return sorted(set(errors))
 
 
 def _is_governance_ref(ref: str) -> bool:
@@ -630,6 +731,8 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
             errors.append("SCOPE_SCHEMA_DOWNGRADE")
         if scope.get("mission_id") != "AES":
             errors.append("MISSION_ID_MISMATCH")
+        if root is None and scope.get("mission_id") == "AES":
+            errors.append("AES_ROOT_REQUIRED")
     if root is not None and scope.get("schema_version") == 2:
         ob_path = Path(root) / "evidence/r12/full-scope/oracle-baseline.json"
         if not ob_path.is_file():
@@ -1118,41 +1221,38 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
         if subj_calc != binding.get("subject_digest") \
                 or binding.get("build_digest") != subj_calc:
             errors.append("SUBJECT_TREE_DIGEST_MISMATCH")
-        snap_man = Path(root) / "MANIFEST.json"
-        if snap_man.is_file():
+        # Load the external detached trust anchor first.  Its explicit
+        # root_mode (never inferred from deletable markers or .git) decides
+        # which snapshot layout must be enforced.
+        from . import trust_anchors
+        a_path = trust_anchors.anchor_path()
+        anchor_doc = None
+        a_err = None
+        if not a_path.is_file():
+            a_err = "TRUST_ANCHOR_MISSING"
+        else:
             try:
-                sm_doc = json.loads(snap_man.read_text(encoding="utf-8-sig"))
+                anchor_doc = json.loads(a_path.read_text(encoding="utf-8-sig"))
             except Exception:  # noqa: BLE001
-                sm_doc = None
-            if isinstance(sm_doc, dict) and sm_doc.get("kind") == "AES_FSAR_FROZEN_SNAPSHOT":
-                bad_rows = 0
-                for rw in sm_doc.get("files") or []:
-                    if not isinstance(rw, dict):
-                        bad_rows += 1
-                        continue
-                    fp = Path(root) / str(rw.get("path", ""))
-                    try:
-                        ok_f = (fp.is_file() and fp.stat().st_size == rw.get("bytes")
-                                and hashlib.sha256(fp.read_bytes()).hexdigest() == rw.get("sha256"))
-                    except Exception:  # noqa: BLE001
-                        ok_f = False
-                    if not ok_f:
-                        bad_rows += 1
-                if bad_rows:
-                    errors.append("SNAPSHOT_MANIFEST_ROWS_INVALID")
-                row_paths = [str(rw.get("path", "")) for rw in (sm_doc.get("files") or [])
-                             if isinstance(rw, dict)]
-                harness_names = {"MANIFEST.json", "REVIEW-BRIEF.json", "snapshot-MANIFEST.json"}
-                actual_paths: set[str] = set()
-                for p in Path(root).rglob("*"):
-                    if p.is_file() and ".git" not in p.parts:
-                        rel = p.relative_to(root).as_posix()
-                        if rel not in harness_names:
-                            actual_paths.add(rel)
-                if len(row_paths) != len(set(row_paths)):
-                    errors.append("SNAPSHOT_MANIFEST_DUPLICATE_ROWS")
-                if set(row_paths) != actual_paths:
-                    errors.append("SNAPSHOT_MANIFEST_COVERAGE_MISMATCH")
+                a_err = "TRUST_ANCHOR_INVALID"
+        root_mode = anchor_doc.get("root_mode") if isinstance(anchor_doc, dict) else None
+        snap_man = Path(root) / "MANIFEST.json"
+        if root_mode == "snapshot":
+            # Frozen candidate snapshot: ALWAYS validate MANIFEST rows,
+            # duplicates, digest self-consistency and exact file coverage.
+            errors.extend(validate_snapshot_manifest(root))
+        elif root_mode == "repo":
+            # Source workspace (finalize / mission E2E): repo subject digest is
+            # checked above; the pinned snapshot manifest copy lives in evidence.
+            pass
+        else:
+            # Anchor missing/invalid: already fail-closed; still validate any
+            # snapshot-shaped root that carries harness markers.
+            snap_markers = ((Path(root) / "REVIEW-BRIEF.json").is_file()
+                            or snap_man.is_file()
+                            or (Path(root) / "snapshot-MANIFEST.json").is_file())
+            if snap_markers:
+                errors.extend(validate_snapshot_manifest(root))
         if binding.get("plan_digest") != R12_SOURCES_SHA256 \
                 or ledger.get("plan_digest") != R12_SOURCES_SHA256:
             errors.append("PLAN_DIGEST_PIN_MISMATCH")
@@ -1198,6 +1298,21 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
             errors.append("CASES_TSV_MISSING")
         elif hashlib.sha256(ct_path.read_bytes()).hexdigest() != R12_CASES_TSV_SHA256:
             errors.append("CASES_TSV_PIN_MISMATCH")
+        if a_err or not isinstance(anchor_doc, dict):
+            errors.append(a_err or "TRUST_ANCHOR_INVALID")
+        else:
+            cases_sha = (hashlib.sha256(ct_path.read_bytes()).hexdigest()
+                         if ct_path.is_file() else "")
+            try:
+                errors.extend(trust_anchors.verify(
+                    anchor_doc, root, scope_digest=sd, oracle_digest=od,
+                    ledger=ledger, ledger_digest_val=ledger_digest(ledger),
+                    binding=binding, review=review, require_review=require_review,
+                    subject_digest=subj_calc,
+                    cases_sha256=cases_sha,
+                    sources_sha256=str(scope.get("source_manifest_sha256") or "")))
+            except Exception:  # noqa: BLE001
+                errors.append("TRUST_ANCHOR_ERROR")
     remaining = []
     for oid, outcome in required_outcomes.items():
         if any((by_case.get(c) or {}).get("status") != "PASS" for c in outcome["cases"]):

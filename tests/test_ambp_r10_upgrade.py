@@ -27,6 +27,13 @@ EV10 = ROOT / "evidence" / "r10"
 TEST_FILE = "tests/test_ambp_r10_upgrade.py"
 
 
+def _has_external_anchor() -> bool:
+    """The detached external trust anchor is provisioned in the AES workspace,
+    not in the repo; CI clones skip anchor-dependent live audit assertions."""
+    from aes import trust_anchors
+    return trust_anchors.anchor_path().is_file()
+
+
 def _text(p: Path) -> str:
     return p.read_text(encoding="utf-8")
 
@@ -241,6 +248,8 @@ def test_r10_tools_project_sources_dag(tmp_path):
 
 # AC-AES-104 / AC-AES-106 / AC-AES-110
 def test_r10_loop_audit_integrated():
+    if not _has_external_anchor():
+        pytest.skip("external detached trust anchor is not provisioned in this environment")
     audit = json.loads(_text(EV / "loop-audit.json"))
     assert audit["kind"] == "AES_LOOP_AUDIT_RECEIPT"
     assert audit["ok"] is True and audit["status"] == "STRUCTURAL_PASS_ONLY"
@@ -285,6 +294,8 @@ def test_r10_loop_audit_integrated():
 
 # AC-AES-105 / AC-AES-107
 def test_r10_loop_audit_fail_closed(tmp_path):
+    if not _has_external_anchor():
+        pytest.skip("external detached trust anchor is not provisioned in this environment")
     base = loop_audit.audit_loop(ROOT)
     assert base["ok"] is True
     miss = tmp_path / "missing.json"
@@ -362,6 +373,8 @@ def test_r10_edl_real_defects():
 
 # AC-AES-111
 def test_r10_dop_and_no_hold():
+    if not _has_external_anchor():
+        pytest.skip("external detached trust anchor is not provisioned in this environment")
     forbidden = ("CANDIDATE", "UNVERIFIED", "PLANNED", "HOLD")
     current_docs = [ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "RELEASE-v0.11.0.md",
                     AMBP / "GOAL.md", AMBP / "README.md", AMBP / "MASTER-BLUEPRINT.md",

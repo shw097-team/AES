@@ -221,6 +221,54 @@ def audit_loop(root: str | Path, *, toolchain_path: str | None = None,
             serrs.append("FSOC_SCOPE_PIN_MISMATCH")
         if isinstance(oracle, dict) and full_scope.oracle_digest(oracle) != full_scope.R12_ORACLE_DIGEST:
             oerrs.append("FSOC_ORACLE_PIN_MISMATCH")
+        try:
+            from . import trust_anchors as _ta
+            a_p = _ta.anchor_path()
+            if not a_p.is_file():
+                serrs.append("TRUST_ANCHOR_MISSING")
+            else:
+                a_doc = json.loads(a_p.read_text(encoding="utf-8-sig"))
+                led_p = root / "evidence/r12/full-scope/ledger.json"
+                bnd_p = root / "evidence/r12/full-scope/binding.json"
+                led_d = json.loads(led_p.read_text(encoding="utf-8")) if led_p.is_file() else {}
+                bnd_d = json.loads(bnd_p.read_text(encoding="utf-8")) if bnd_p.is_file() else {}
+                if not led_d or not bnd_d:
+                    serrs.append("TRUST_ANCHOR_EVIDENCE_MISSING")
+                else:
+                    if bnd_d.get("binding_digest") != full_scope.digest_without(
+                            bnd_d, "binding_digest"):
+                        serrs.append("BINDING_DIGEST_MISMATCH")
+                    if bnd_d.get("ledger_digest") != full_scope.ledger_digest(led_d):
+                        serrs.append("BINDING_LEDGER_DIGEST_MISMATCH")
+                    # FSAR-R12-51: recompute the actual candidate subject/build
+                    # tree and compare against binding + anchor (never trust the
+                    # binding's self-reported digest).
+                    try:
+                        actual_subj, _ = full_scope._subject_from_root(root)
+                    except Exception:  # noqa: BLE001
+                        actual_subj = ""
+                    if (not actual_subj or actual_subj != bnd_d.get("subject_digest")
+                            or bnd_d.get("build_digest") != actual_subj):
+                        serrs.append("SUBJECT_TREE_DIGEST_MISMATCH")
+                    # FSAR-R12-51: validate frozen snapshot MANIFEST rows,
+                    # duplicates and exact coverage whenever the anchor declares
+                    # snapshot mode.
+                    if a_doc.get("root_mode") == "snapshot":
+                        serrs.extend(full_scope.validate_snapshot_manifest(root))
+                    cases_p2 = root / "AMBP/acceptance/cases.tsv"
+                    a_errs = _ta.verify(
+                        a_doc, root,
+                        scope_digest=full_scope.scope_digest(scope),
+                        oracle_digest=full_scope.oracle_digest(oracle),
+                        ledger=led_d, ledger_digest_val=full_scope.ledger_digest(led_d),
+                        binding=bnd_d, review=None, require_review=False,
+                        subject_digest=actual_subj,
+                        cases_sha256=(hashlib.sha256(cases_p2.read_bytes()).hexdigest()
+                                      if cases_p2.is_file() else ""),
+                        sources_sha256=str(scope.get("source_manifest_sha256") or ""))
+                    serrs.extend("ANCHOR:" + e for e in a_errs)
+        except Exception:  # noqa: BLE001
+            serrs.append("TRUST_ANCHOR_ERROR")
         checks["fsoc"] = {"ok": not (serrs or oerrs), "scope_digest": full_scope.scope_digest(scope)
                           if isinstance(scope, dict) else None,
                           "required_outcomes": sum(1 for o in (scope.get("outcomes") or [])

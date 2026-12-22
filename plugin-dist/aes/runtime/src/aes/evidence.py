@@ -202,7 +202,11 @@ def verify_manifest(manifest_path: str | Path, run_dir: str | Path) -> dict:
                 "evidence/r12/full-scope/snapshot-MANIFEST.json",
                 "evidence/r12/full-scope/prior-round1/fsar-review.json",
                 "evidence/r12/full-scope/prior-round1/fsar-review-raw.md"}
-            if item in harness_allowed or item in evidence_allowed:
+            if item in listed:
+                excluded_set.add(item)
+                continue
+            if item == manifest_rel or item == "delivery-manifest.json" \
+                    or item in harness_allowed or item in evidence_allowed:
                 excluded_set.add(item)
                 continue
             protected_prefix = ("src/", "AMBP/", "core/", "tests/", "scripts/",
@@ -211,7 +215,7 @@ def verify_manifest(manifest_path: str | Path, run_dir: str | Path) -> dict:
             protected_exact = {"README.md", "AGENTS.md", "CLOSEOUT.md", "HANDOFF.md",
                                "RELEASE-v0.11.0.md", "pyproject.toml", ".gitignore",
                                ".gitattributes", "requirements-aes-ci.lock"}
-            if item.startswith(protected_prefix) or item in protected_exact:
+            if "/" not in item or item.startswith(protected_prefix) or item in protected_exact:
                 errors.append("EXCLUDED_PROTECTED_PATH:" + item)
             else:
                 excluded_set.add(item)

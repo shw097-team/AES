@@ -1,0 +1,218 @@
+.F.....F.FF....F.........F....F....................s.............F...... [ 94%]
+....                                                                     [100%]
+================================== FAILURES ===================================
+________________________ test_r10_qualification_runner ________________________
+
+    def test_r10_qualification_runner():
+        q = tool_realization.execute_qualification_command([sys.executable, "--version"])
+        assert q["ok"] is True and q["returncode"] == 0
+        assert q["resolved_executable"] and re.fullmatch(r"[0-9a-f]{64}", q["executable_sha256"])
+        assert re.fullmatch(r"[0-9a-f]{64}", q["output_sha256"])
+        assert "Python" in q["stdout"]
+        missing = tool_realization.execute_qualification_command(
+            ["aes-no-such-tool-r10-xyz", "--version"])
+        assert missing["ok"] is False and missing["error"] == "EXECUTABLE_NOT_FOUND"
+        failed = tool_realization.execute_qualification_command(
+            [sys.executable, "-c", "import sys; sys.exit(3)"])
+        assert failed["ok"] is False and failed["returncode"] == 3
+        ob = tool_realization.normalize_obligation({
+            "tool_id": "python", "source_requirement": "REQ-AES-062",
+            "selected_version": "3.11.9", "selection": "Selected",
+            "realization_policy": "REQUIRED_BOOTSTRAP", "target_environment": "local",
+            "install_provider": "system", "install_task_id": "T70",
+            "required_before": ["T71"], "consumer_tasks": ["T71"],
+            "qualification_command": [sys.executable, "--version"],
+            "capability_probe": [sys.executable, "--version"],
+            "authorization_ref": "OWNER-AUTHORIZATION-2026-12-21-r12.md",
+            "fallback_policy": "none", "rollback_ref": "existing runtime",
+        })
+        rec = tool_realization.build_qualification_receipt(
+            ob, q, observed_version="3.11.9", install_ref="system python",
+            rollback_ref="existing runtime", consumed_by=["T71"], raw_ref="raw.json")
+        assert rec["state"] == "ACTIVE" and rec["pin"] == "3.11.9"
+        assert rec["consumption_ref"] and rec["executable_sha256"] == q["executable_sha256"]
+        assert tool_realization.evaluate_realization(ob, rec, ["T71"])["ok"] is True
+        with pytest.raises(AESError) as e:
+            tool_realization.build_qualification_receipt(
+                ob, q, observed_version="3.11.10", install_ref="x",
+                rollback_ref="x", consumed_by=["T71"])
+        assert e.value.code == "TOOL_VERSION_MISMATCH"
+        with pytest.raises(AESError) as e2:
+            tool_realization.build_qualification_receipt(
+                ob, failed, observed_version="3.11.9", install_ref="x",
+                rollback_ref="x", consumed_by=["T71"])
+        assert e2.value.code == "TOOL_QUALIFICATION_FAILED"
+        script = _text(ROOT / "scripts" / "qualify_toolchain_r11.py")
+>       assert "execute_qualification_command" in script and "r11-toolchain.json" in script
+E       assert ('execute_qualification_command' in '#!/usr/bin/env python3\n"""Real local TRC qualification + downstream consumption receipts (r11).\n\nQualification pro...i=False, indent=2))\n    return 0 if not errors else 1\n\n\nif __name__ == "__main__":\n    raise SystemExit(main())\n')
+
+tests\test_ambp_r10_upgrade.py:154: AssertionError
+__________________________ test_r10_dop_and_no_hold ___________________________
+
+    def test_r10_dop_and_no_hold():
+        forbidden = ("CANDIDATE", "UNVERIFIED", "PLANNED", "HOLD")
+        current_docs = [ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "RELEASE-v0.10.0.md",
+                        AMBP / "GOAL.md", AMBP / "README.md", AMBP / "MASTER-BLUEPRINT.md",
+                        ROOT / "core" / "profiles" / "aes-joint.json",
+                        ROOT / "core" / "toolchains" / "r11-toolchain.json",
+                        EV / "capability-routing-decisions.json"]
+        r10 = AMBP / "r10"
+        current_docs += sorted(p for p in r10.rglob("*") if p.is_file())
+        for p in current_docs:
+            t = _text(p)
+            for token in forbidden:
+                assert not re.search(r"\b" + token + r"\b", t), f"{token} found in {p}"
+        prof = load_profile(ROOT)
+        assert prof["purpose"]["id"] == "PERSONAL_PRIVATE_COMMUNITY"
+        assert prof["toolchain"]["all_required"] == "QUALIFIED_ACTIVE_CONSUMED"
+        assert prof["toolchain"]["registry"] == "core/toolchains/r11-toolchain.json"
+        rows = closure.read_cases(AMBP / "acceptance" / "cases.tsv")[0]
+        assert len(rows) == 155
+>       assert all(r["status"] in ("PASS_TESTED", "DOC_CONTRACT_TESTED") for r in rows)
+E       assert False
+E        +  where False = all(<generator object test_r10_dop_and_no_hold.<locals>.<genexpr> at 0x0000021D1F2C7850>)
+
+tests\test_ambp_r10_upgrade.py:383: AssertionError
+______________________ test_r10_sources_bundle_and_docs _______________________
+
+    def test_r10_sources_bundle_and_docs():
+        src = json.loads(_text(AMBP / "sources.json"))
+        assert src["revision"] == "2026.12.22-r11"
+>       assert len(src["turns"]) == 29 and src["turns"][-1]["id"] == "U28"
+E       AssertionError: assert (29 == 29 and 'U29' == 'U28'
+E        +  where 29 = len([{'id': 'U01', 'role': 'explicit', 'speaker': 'Owner', 'text': '你必須整合前輪「AES × PA-ASES × CKRS 全域整合升級：鑑定、交叉比對與可執行方案」，用戶授...I KEY\\GITHUB-REPO_SHW097-4.txt」憑證，在 shw097-team 建立全新REPO「AES」，將執行過程的內容、證據、產物和交付上推到REPO，供外部AI和工程團隊參照REPO進行後續開發。'}, ...])
+E         
+E         - U28
+E         + U29)
+
+tests\test_ambp_r10_upgrade.py:435: AssertionError
+_____________________ test_r10_release_sync_and_evidence ______________________
+
+    def test_r10_release_sync_and_evidence():
+        plugin = ROOT / "plugin-dist" / "aes"
+        man = json.loads(_text(plugin / "plugin.json"))
+        overlay = json.loads(_text(plugin / ".codex-plugin" / "plugin.json"))
+        assert man["version"] == "0.10.0" and overlay["version"] == "0.10.0"
+        rt = plugin / "runtime"
+        assert "0.10.0" in _text(rt / "src" / "aes" / "__init__.py")
+        assert "2026.12.22-r11" in _text(rt / "src" / "aes" / "__init__.py")
+        for name in ("closure.py", "tool_realization.py", "capability_routing.py", "purpose.py",
+                     "loop_audit.py", "orchestration.py", "cli.py", "paases_bridge.py",
+                     "research_adapter.py"):
+            assert (rt / "src" / "aes" / name).read_bytes() == (ROOT / "src" / "aes" / name).read_bytes(), name
+        for rel in ("core/profiles/aes-joint.json", "core/AES.lock.json",
+                    "core/toolchains/r11-toolchain.json", "core/contracts/aes-vnext.schema.json"):
+            assert (rt / rel).read_bytes() == (ROOT / rel).read_bytes(), rel
+        for rel in ("bundle.json", "dag.tsv", "discovery.json",
+                    "packs/01-intent-outcomes.md", "packs/02-domain-requirements.md",
+                    "packs/03-architecture-contracts.md", "packs/04-implementation-verification.md"):
+            assert (rt / "AMBP" / "bundle" / rel).read_bytes() == (AMBP / "bundle" / rel).read_bytes(), rel
+        assert (rt / "AMBP" / "acceptance" / "cases.tsv").read_bytes() == (AMBP / "acceptance" / "cases.tsv").read_bytes()
+        assert (rt / "AMBP" / "sources.json").read_bytes() == (AMBP / "sources.json").read_bytes()
+        assert (rt / "AMBP" / "r10" / "TOOLCHAIN-COVERAGE.tsv").is_file()
+        for name in ("closure_preflight.py", "edl_dogfood.py", "edl_r10_report.py", "qualify_toolchain_r10.py"):
+            assert (plugin / "scripts" / name).read_bytes() == (ROOT / "scripts" / name).read_bytes(), name
+        lock = json.loads(_text(ROOT / "core" / "AES.lock.json"))
+        bundle = json.loads(_text(AMBP / "bundle" / "bundle.json"))
+        a = lock["components"]["AES"]
+        assert a["version"] == "0.10.0" and a["ambp_revision"] == "2026.12.22-r11"
+        assert a["ambp_bundle_digest"] == bundle["bundle_digest"]
+        assert a["ambp_bundle_content_digest"] == bundle["content_digest"]
+        assert lock["ambp_upgrade"]["revision"] == "2026.12.22-r11"
+        assert lock["ambp_upgrade"]["cr"] == "CR-AES-028"
+        archive = ROOT / "release" / "aes-0.10.0-plugin.zip"
+        assert archive.is_file()
+        with zipfile.ZipFile(archive) as zf:
+            names = set(zf.namelist())
+            for n in ("aes/plugin.json", "aes/runtime/src/aes/loop_audit.py",
+                      "aes/runtime/core/toolchains/r11-toolchain.json",
+                      "aes/runtime/AMBP/sources.json", "aes/runtime/AMBP/r11/TOOLCHAIN-COVERAGE.tsv",
+                      "aes/scripts/closure_preflight.py", "aes/scripts/edl_dogfood.py"):
+                assert n in names, n
+            assert all(n == "aes/" or n.startswith("aes/") for n in names)
+            assert not any("__pycache__" in n or n.endswith(".pyc") for n in names)
+            assert json.loads(zf.read("aes/plugin.json"))["version"] == "0.10.0"
+        for rel in ("SELF-CHECK.json", "LOOP-LOG-v0.10.0-r11.md", "pytest-aes.txt",
+                    "pytest-pa.txt", "pytest-ckrs.txt", "dogfood/edl-r11-report.json",
+                    "loop-audit.json", "capability-routing-decisions.json",
+                    "toolchain/RECEIPTS.md", "secret-scan.json", "RELEASE-RECEIPT.json",
+                    "install-probe.json"):
+>           assert (EV / rel).is_file(), rel
+E           AssertionError: SELF-CHECK.json
+E           assert False
+E            +  where False = is_file()
+E            +    where is_file = (WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/AES/evidence/r11') / 'SELF-CHECK.json').is_file
+
+tests\test_ambp_r10_upgrade.py:532: AssertionError
+_____________________ test_r9_closure_cli_and_fail_closed _____________________
+
+tmp_path = WindowsPath('C:/Users/user/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{f05af30f-a6af-49c2-968f-8b08865d46af}/Temp/pytest-of-user/pytest-1/test_r9_closure_cli_and_fail_c0')
+
+    def test_r9_closure_cli_and_fail_closed(tmp_path):
+        sources, _ = _sources()
+        cases, _ = _cases()
+        ct = closure.project_universe(sources, cases)
+        ledger = _full_ledger(ct)
+        res = closure.evaluate_ledger(ct, ledger)
+>       assert res["ok"] is True and res["status"] == "STRUCTURAL_PASS_ONLY"
+E       assert (False is True)
+
+tests\test_ambp_r9_upgrade.py:173: AssertionError
+________________ test_r9_sources_acceptance_and_bundle_compile ________________
+
+    def test_r9_sources_acceptance_and_bundle_compile():
+        src = json.loads(_text(AMBP / "sources.json"))
+        assert src["revision"] == "2026.12.22-r11"
+>       assert len(src["turns"]) == 29 and src["turns"][-1]["id"] == "U28"
+E       AssertionError: assert (29 == 29 and 'U29' == 'U28'
+E        +  where 29 = len([{'id': 'U01', 'role': 'explicit', 'speaker': 'Owner', 'text': '你必須整合前輪「AES × PA-ASES × CKRS 全域整合升級：鑑定、交叉比對與可執行方案」，用戶授...I KEY\\GITHUB-REPO_SHW097-4.txt」憑證，在 shw097-team 建立全新REPO「AES」，將執行過程的內容、證據、產物和交付上推到REPO，供外部AI和工程團隊參照REPO進行後續開發。'}, ...])
+E         
+E         - U28
+E         + U29)
+
+tests\test_ambp_r9_upgrade.py:615: AssertionError
+_______________________ test_r8_sources_and_acceptance ________________________
+
+    def test_r8_sources_and_acceptance():
+        src = json.loads(_text(AMBP / "sources.json"))
+        assert src["revision"] == "2026.12.22-r11"
+>       assert len(src["turns"]) == 29 and src["turns"][-1]["id"] == "U28"
+E       AssertionError: assert (29 == 29 and 'U29' == 'U28'
+E        +  where 29 = len([{'id': 'U01', 'role': 'explicit', 'speaker': 'Owner', 'text': '你必須整合前輪「AES × PA-ASES × CKRS 全域整合升級：鑑定、交叉比對與可執行方案」，用戶授...I KEY\\GITHUB-REPO_SHW097-4.txt」憑證，在 shw097-team 建立全新REPO「AES」，將執行過程的內容、證據、產物和交付上推到REPO，供外部AI和工程團隊參照REPO進行後續開發。'}, ...])
+E         
+E         - U28
+E         + U29)
+
+tests\test_ambp_r8_upgrade.py:61: AssertionError
+________________________ test_e2e_summary_and_bindings ________________________
+
+    def test_e2e_summary_and_bindings():
+        e2e = ROOT / "evidence" / "vnext" / "e2e"
+        historical = ROOT / "evidence" / "e2e" / "e2e-summary.json"
+        if historical.is_file():
+            old = json.loads(historical.read_text(encoding="utf-8"))
+            assert old["version"] == "0.4.0" and old["ambp_revision"] == "2026.12.20-r4"
+        summary = json.loads((e2e / "e2e-summary.json").read_text(encoding="utf-8"))
+        # evidence/vnext/e2e is regenerated for the current AMBP release.
+        assert summary["ok"] is True and summary["version"] == "0.10.0"
+        assert summary["ambp_revision"] == "2026.12.22-r11"
+        bundle = json.loads((ROOT / "AMBP" / "bundle" / "bundle.json").read_text(encoding="utf-8"))
+        lock = json.loads((ROOT / "core" / "AES.lock.json").read_text(encoding="utf-8"))
+        verify_receipt = json.loads((e2e / "ambp-bundle-verify.json").read_text(encoding="utf-8"))
+>       assert summary["steps"]["ambp_bundle"]["bundle_digest"] == bundle["bundle_digest"]
+E       AssertionError: assert '781e545b54fa...9b0e8eec20392' == '13c2f31468df...620d618d29552'
+E         
+E         - 13c2f31468df106fd18a9079009c9ade8e39fab522a12d5e145620d618d29552
+E         + 781e545b54faebf83fdb33853def94781f295336e422f2c62b39b0e8eec20392
+
+tests\test_evidence_acceptance.py:21: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_ambp_r10_upgrade.py::test_r10_qualification_runner - assert...
+FAILED tests/test_ambp_r10_upgrade.py::test_r10_dop_and_no_hold - assert False
+FAILED tests/test_ambp_r10_upgrade.py::test_r10_sources_bundle_and_docs - Ass...
+FAILED tests/test_ambp_r10_upgrade.py::test_r10_release_sync_and_evidence - A...
+FAILED tests/test_ambp_r9_upgrade.py::test_r9_closure_cli_and_fail_closed - a...
+FAILED tests/test_ambp_r9_upgrade.py::test_r9_sources_acceptance_and_bundle_compile
+FAILED tests/test_ambp_r8_upgrade.py::test_r8_sources_and_acceptance - Assert...
+FAILED tests/test_evidence_acceptance.py::test_e2e_summary_and_bindings - Ass...
+8 failed, 67 passed, 1 skipped in 20.26s

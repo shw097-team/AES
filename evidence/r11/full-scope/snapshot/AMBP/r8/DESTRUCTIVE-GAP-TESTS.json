@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "revision": "2026.12.21-r8",
+  "open_blocking": 0,
+  "cases": [
+    {
+      "id": "DG-01",
+      "gap": "OIRP missing role",
+      "expected": "role missing must reject not default explicit",
+      "result": "PASS (test_discover_never_defaults_and_rejects_bad_roles)"
+    },
+    {
+      "id": "DG-02",
+      "gap": "OIRP AI escalation",
+      "expected": "AI suggestion cannot become explicit",
+      "result": "PASS (test_ai_suggestion_cannot_become_explicit)"
+    },
+    {
+      "id": "DG-03",
+      "gap": "OIRP reverse closure",
+      "expected": "missing source/atom/body/REQ/case rejected",
+      "result": "PASS (test_reverse_closure_rejects_every_missing_node)"
+    },
+    {
+      "id": "DG-04",
+      "gap": "AIKD partial",
+      "expected": "below threshold only PARTIAL_PREVIEW",
+      "result": "PASS (test_aikd_partial_preview_below_threshold_and_unsigned)"
+    },
+    {
+      "id": "DG-05",
+      "gap": "AIKD boundary",
+      "expected": "missing consent/EEE refused",
+      "result": "PASS (test_aikd_missing_consent_and_eee_boundary_refused)"
+    },
+    {
+      "id": "DG-06",
+      "gap": "SBB skip state",
+      "expected": "Named→Active skipped state rejected",
+      "result": "PASS (test_state_machine_rejects_skipping_states)"
+    },
+    {
+      "id": "DG-07",
+      "gap": "SBB auto install",
+      "expected": "auto install forbidden not performed",
+      "result": "PASS (test_auto_install_and_download_are_forbidden_and_not_performed)"
+    },
+    {
+      "id": "DG-08",
+      "gap": "RCA oracle tamper",
+      "expected": "oracle digest mutation rejected",
+      "result": "PASS (test_mutated_in_memory_oracle_is_detected)"
+    },
+    {
+      "id": "DG-09",
+      "gap": "strict expected IDs",
+      "expected": "fabricated expected exact IDs rejected",
+      "result": "PASS (test_strict_assure_requires_trusted_ids_raw_root_and_bytes)"
+    },
+    {
+      "id": "DG-10",
+      "gap": "strict raw root",
+      "expected": "missing explicit raw root rejected",
+      "result": "PASS (test_strict_assure_requires_trusted_ids_raw_root_and_bytes)"
+    },
+    {
+      "id": "DG-11",
+      "gap": "bundle cache skip",
+      "expected": "unlisted cache/dotfile/unknown rejected",
+      "result": "PASS (test_bundle_scan_rejects_unlisted_cache_dotfile_and_unknown)"
+    },
+    {
+      "id": "DG-12",
+      "gap": "handoff unbound",
+      "expected": "missing/invalid request/plan/task rejected",
+      "result": "PASS (test_research_handoff_named_rejections)"
+    },
+    {
+      "id": "DG-13",
+      "gap": "CKRS strict guard",
+      "expected": "symlink/duplicate manifest/path escape rejected",
+      "result": "PASS (test_strict_guard_rejects_symlink_reparse_before_resolve)"
+    },
+    {
+      "id": "DG-14",
+      "gap": "host probe spoof",
+      "expected": "caller list cannot forge observed process probe",
+      "result": "PASS (test_probe_host_requires_observed_processes_not_caller_strings)"
+    },
+    {
+      "id": "DG-15",
+      "gap": "dogfood reviewer",
+      "expected": "tampered reviewer/round overflow rejected",
+      "result": "PASS (test_validator_rejects_tampered_reviewer_and_round_overflow)"
+    }
+  ]
+}

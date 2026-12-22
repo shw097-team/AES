@@ -3,15 +3,15 @@
   "kind": "AES_JOINT_PROFILE",
   "profile": "aes-joint",
   "status": "ACTIVE",
-  "product_version": "0.9.0",
-  "ambp_revision": "2026.12.21-r10",
-  "runtime": "V090_FULLSTACK_R10_IMPLEMENTED_LOCAL_TESTED",
+  "product_version": "0.10.0",
+  "ambp_revision": "2026.12.22-r11",
+  "runtime": "V0100_FSCL_R11_IMPLEMENTED_LOCAL_TESTED",
   "canonical_task_source": "existing-openspec-working-change",
   "canonical_writer": "main",
   "plugin_bindings": {
-    "pa-ases-blueprint-compiler": "0.4.0",
-    "pa-ases-fde-stack": "0.2.0",
-    "ckrs": "0.6.0"
+    "pa-ases-blueprint-compiler": "0.5.0",
+    "pa-ases-fde-stack": "0.4.0",
+    "ckrs": "0.7.0"
   },
   "ckrs_plugin_tree_sha256": "6ec12a4d597fd94036e0cf58139ed9dc91a576c0213f9258e245f31ca956ded1",
   "max_delivery_rounds": 3,
@@ -103,17 +103,17 @@
   },
   "claim_status": {
     "native_plan_e2e": "LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION",
-    "formal_release": "RELEASED_MAIN_PRIMARY_V0_9_0"
+    "formal_release": "RELEASED_MAIN_PRIMARY_V0_10_0"
   },
   "vnext_runtime": {
     "schema_version": 1,
     "enabled": true,
-    "engine": "thin-control-plane-r2",
+    "engine": "thin-control-plane-fscl-r11",
     "contract_schema": "core/contracts/aes-vnext.schema.json",
-    "runtime_status": "V090_FULLSTACK_R10_IMPLEMENTED_LOCAL_TESTED"
+    "runtime_status": "V0100_FSCL_R11_IMPLEMENTED_LOCAL_TESTED"
   },
-  "release_status": "MAIN_PRIMARY_RELEASED_V0_9_0",
-  "release_tag": "v0.9.0",
+  "release_status": "MAIN_PRIMARY_RELEASED_V0_10_0",
+  "release_tag": "v0.10.0",
   "ambp_status": "AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION",
   "r2_p8_status": "IMPLEMENTED_LOCAL_TESTED",
   "purpose": {
@@ -154,7 +154,9 @@
       "INSTALLED",
       "WIRED",
       "QUALIFIED",
-      "ACTIVE"
+      "INTEGRATED",
+      "ACTIVE",
+      "CONSUMED"
     ],
     "require_dag_deadline": true,
     "sbb_side_effect_free": true
@@ -171,10 +173,14 @@
     "r10_cohort": [
       "REQ-AES-061",
       "REQ-AES-072"
+    ],
+    "r11_cohort": [
+      "REQ-AES-073",
+      "REQ-AES-092"
     ]
   },
   "toolchain": {
-    "registry": "core/toolchains/r10-toolchain.json",
+    "registry": "core/toolchains/r11-toolchain.json",
     "required_tools": [
       "openspec",
       "mise",
@@ -185,11 +191,26 @@
       "pytest",
       "git"
     ],
-    "all_required": "QUALIFIED_ACTIVE"
+    "all_required": "QUALIFIED_ACTIVE_CONSUMED"
   },
   "real_defect_edl": {
     "baseline_commit": "98adb7e633c7d001220698305fcc40b18cfc4107",
     "report": "evidence/r10/dogfood/edl-r10-report.json",
     "status": "IMPROVED"
+  },
+  "ckrs_product_pin": {
+    "version": "0.6.0",
+    "tree_sha256": "6ec12a4d597fd94036e0cf58139ed9dc91a576c0213f9258e245f31ca956ded1"
+  },
+  "ckrs_mounted_plugin_tree_sha256": "5419ce27e6eb5779fcafdb7d91f585e83d0dc8855af962ffb55fb73e483d7e46",
+  "cee_claim": "DESCRIPTIVE_ONLY",
+  "full_scope": {
+    "fsoc": "AMBP/full_scope/scope.json",
+    "oracle_lock": "AMBP/full_scope/oracle-lock.json",
+    "ledger": "evidence/r11/full-scope/ledger.json",
+    "fsar_review": "evidence/r11/full-scope/fsar-review.json",
+    "acceptance_result": "evidence/r11/full-scope/acceptance-result.json",
+    "authority": "AMBP/OWNER-AUTHORIZATION-2026-12-22-r13.md",
+    "claim_ceiling": "TEST_ENV_ONLY"
   }
 }

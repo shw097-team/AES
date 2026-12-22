@@ -1,0 +1,18 @@
+task_id	depends_on	write_scope	status	expected
+T01		research/aes-r2p8-remediation-2026-12-21	READY	goal/plan/tasks 與基線盤點
+T02		research/aes-r2p8-remediation-2026-12-21	solution	PA OIRP/SBB/RCA runtime 設計與介面
+T03		research/aes-r2p8-remediation-2026-12-21	solution	CKRS AIKD/evidence/strict-guard/handoff 設計
+T04		research/aes-r2p8-remediation-2026-12-21	solution	AES strict root/host/dogfood/AMBP 設計
+T05	T01	PA src/pa_ases/compiler.py;src/pa_ases/oirp.py;tests/test_oirp.py	READY	OIRP runtime 與負測
+T06	T01	PA src/pa_ases/sbb.py;tests/test_sbb.py	READY	SBB runtime 狀態機與負測
+T07	T01	PA .codex/agents/rca_investigator.toml;src/pa_ases/rca.py;tests/test_rca.py	READY	RCA Specialist runtime
+T08	T01	PA src/pa_ases/gate.py;assure.py;deliver.py;tests	READY	strict gate/assure/deliver 信任根
+T09	T01	CKRS runtime AIKD/evidence script;tests	READY	AIKD runtime 與 evidence 加嚴
+T10	T01	CKRS strict_guard/handoff/exporter;tests	READY	strict guard 與 handoff binding
+T11	T01	AES src/aes/paases_evidence.py;paases_bridge.py;tests	READY	strict expected/raw/exact members
+T12	T01	AES src/aes/research_adapter.py;ckrs_v050_bridge.py;tests	READY	handoff/request/plan/task binding
+T13	T08,T11	AES src/aes/host_adapter.py;tests;.github/workflows;lock	READY	host lanes/AC08/CI lock
+T14	T08,T11,T12	AES scripts/dogfood;tests;evidence	READY	T-G28 七情境 dogfood
+T15	T05,T06,T07,T08,T09,T10,T11,T12	AMBP/sources.json;acceptance;openspec;packs;bundle;lock;profile	PENDING	AMBP r8 與 P8 AC 全量升格
+T16	T13,T14,T15	AES plugin-dist/runtime;release;docs	PENDING	版本化同步與 ZIP/manifest
+T17	T15,T16	integration	PENDING	全量回歸、fresh review、install/readback、push

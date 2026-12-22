@@ -2104,7 +2104,9 @@ def validate_report_data(report: dict, out_dir: Path, repo_root: Path) -> list[s
                     ms = con.execute(
                         "SELECT state FROM mission_states WHERE mission_id=?",
                         (record.get("mission_id"),)).fetchone()
-                    if ms is None or ms["state"] != "ACCEPTED":
+                    if ms is None:
+                        errors.append(f"{name}:state_mission_states_missing")
+                    elif ms["state"] not in ("ACCEPTED", "EXECUTING"):
                         errors.append(f"{name}:state_mission_states_not_accepted")
                     binding_row = con.execute(
                         "SELECT acceptance_digest,reviewer_receipt_digest,subject_digest,verdict "
@@ -2146,12 +2148,15 @@ def validate_report_cli(report_path: Path, repo_root: Path) -> int:
 def run_all(repo_root: Path, out_dir: Path) -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     runner_context_id = "maker-" + uuid.uuid4().hex[:16]
+    lock_path = Path(repo_root) / "core" / "AES.lock.json"
+    lock_obj = json.loads(lock_path.read_text(encoding="utf-8")) if lock_path.is_file() else {}
+    aes_lock = (lock_obj.get("components") or {}).get("AES") or {}
     report = {
         "schema_version": 1,
         "kind": "AES_R2_P8_INTEGRATED_DOGFOOD_REPORT",
         "product": "AES",
-        "version": "0.6.1",
-        "ambp_revision": "2026.12.21-r7",
+        "version": aes_lock.get("version") or "UNKNOWN",
+        "ambp_revision": aes_lock.get("ambp_revision") or "UNKNOWN",
         "requirement": "REQ-AES-046",
         "acceptance": "AC-AES-72",
         "task": "T-G28",

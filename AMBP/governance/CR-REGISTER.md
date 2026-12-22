@@ -172,3 +172,11 @@ v0.3.0 建立 AMBP r3、工程 LOOP 與交付 readback；完整證據保留於 v
 - **內容**：AMBP `2026.12.21-r9` → `2026.12.21-r10`；AES `0.8.0` → `0.9.0`；新增 REQ-AES-061..072、T70..T83、AC-AES-98..117；真實安裝並鑑定 OpenSpec 2.4.1、mise 2026.12.14、REA 7.2.0、zizmor 1.33.1、Node 24.24.0；新增 TRC execute_qualification_command、closure strict identity（D1 修補）、canonical DAG 修補（D2 修補）、loop_audit 整合 CLI、JIT decisions、real-defect EDL、r10 工具矩陣；release v0.9.0。
 - **狀態**：必要工具全部 QUALIFIED_ACTIVE；EDL IMPROVED；loop audit STRUCTURAL_PASS_ONLY；本地證據 TEST_ENV_ONLY、host_authenticity_verified=false；CEE DESCRIPTIVE_ONLY；無第四 runtime/scheduler；外部評測/J5/作品授權非阻斷可選。
 - **保留**：r9 與更早 tags/ZIP bytes/evidence 不改寫；原始上游唯讀；ruleset 不變。
+
+## CR-AES-028 — AMBP 2026.12.22-r11 / AES 0.10.0（FSCL：FSOC + Oracle Lock + SBB-LI + FSAR + Mission Gate + True Consumption + EDL）
+
+- Authority: `OWNER-AUTHORIZATION-2026-12-22-r13.md`；Owner 本次 AES 全棧 LOOP 預授權。
+- Baseline: v0.9.0 / 2026.12.21-r10 / commit `1dcf9df897e71265e1d617abe6e864dea91162a2` / bundle `8679e17e…`。
+- Delta: REQ-AES-073..092、T84..T105、AC-AES-118..153；FSOC/Oracle Lock 防降級；TASK/PHASE/MISSION 分離；FSAR 獨立全量審查；SBB-LI 單核雙入口；JIT/TRC real consumption；D3/D4 EDL；DF-01..20 回歸。
+- Compatibility: 歷史 72 REQ/83 task/117 AC 以 explicit lineage 繼承；v0.5.0–v0.9.0 tags/bytes/evidence 不改寫。
+- State: `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`；local evidence `TEST_ENV_ONLY`。

@@ -11,6 +11,7 @@ ExecutionGrant.
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -21,7 +22,7 @@ from .orchestration import AESError
 
 POLICIES = ("REQUIRED_BOOTSTRAP", "BEFORE_USE", "CONDITIONAL_JIT",
             "OPTIONAL", "NATIVE_PROVIDED", "METHOD_ONLY", "EXTERNAL_HOLD")
-STATES = ("RESOLVED", "INSTALLED", "WIRED", "QUALIFIED", "ACTIVE")
+STATES = ("RESOLVED", "INSTALLED", "WIRED", "QUALIFIED", "INTEGRATED", "ACTIVE", "CONSUMED")
 OBLIGATION_FIELDS = (
     "tool_id", "source_requirement", "selected_version", "selection",
     "realization_policy", "target_environment", "install_provider",
@@ -120,7 +121,27 @@ def project_obligations(specs: list[dict], tasks: dict[str, dict]) -> dict:
             "claim_ceiling": "TEST_ENV_ONLY"}
 
 
-def evaluate_realization(obligation: dict, receipt: dict, accepted_tasks: list[str] | None = None) -> dict:
+def _load_json_ref(base_dir: Path, ref) -> tuple[dict | None, str | None]:
+    if not isinstance(ref, str) or not ref.strip():
+        return None, "missing"
+    p = Path(ref)
+    if p.is_absolute() or ".." in p.parts:
+        return None, "unsafe"
+    target = (base_dir / p).resolve()
+    try:
+        target.relative_to(base_dir.resolve())
+    except ValueError:
+        return None, "unsafe"
+    if not target.is_file():
+        return None, "missing"
+    try:
+        return json.loads(target.read_text(encoding="utf-8-sig")), None
+    except Exception:  # noqa: BLE001
+        return None, "invalid_json"
+
+
+def evaluate_realization(obligation: dict, receipt: dict, accepted_tasks: list[str] | None = None,
+                         *, base_dir: str | Path | None = None, strict: bool = False) -> dict:
     """Check Resolved != Installed != Wired != Qualified != Active, fail-closed."""
     errors = validate_obligation(obligation)
     if not isinstance(receipt, dict):
@@ -141,7 +162,7 @@ def evaluate_realization(obligation: dict, receipt: dict, accepted_tasks: list[s
         errors.append("TOOL_PIN_MISMATCH")
     if not (isinstance(want, str) and SEMVER_RE.match(want)) or want != pin:
         errors.append("TOOL_REQUIRED_PIN_UNRESOLVED")
-    if state not in ("QUALIFIED", "ACTIVE"):
+    if state not in ("QUALIFIED", "INTEGRATED", "ACTIVE", "CONSUMED"):
         errors.append("TOOL_NOT_QUALIFIED")
     for key in ("probe_ref", "authorization_ref", "readback_ref"):
         if not isinstance(receipt.get(key), str) or not str(receipt.get(key)).strip():
@@ -149,7 +170,7 @@ def evaluate_realization(obligation: dict, receipt: dict, accepted_tasks: list[s
     if policy != "NATIVE_PROVIDED":
         if not isinstance(receipt.get("install_ref"), str) or not str(receipt.get("install_ref")).strip():
             errors.append("TOOL_INSTALL_REF_MISSING")
-    if state != "ACTIVE":
+    if state not in ("ACTIVE", "CONSUMED"):
         errors.append("TOOL_NOT_ACTIVE")
     consumed = receipt.get("consumed_by") or []
     if not isinstance(consumed, list):
@@ -164,6 +185,56 @@ def evaluate_realization(obligation: dict, receipt: dict, accepted_tasks: list[s
         errors.append("TOOL_CONSUMPTION_REF_MISSING")
     if receipt.get("authorization_ref") != obligation.get("authorization_ref"):
         errors.append("TOOL_AUTHORIZATION_MISMATCH")
+    if strict:
+        if not isinstance(consumed, list) or not consumed:
+            errors.append("TOOL_CONSUMER_NOT_CONSUMED")
+        install_task = obligation.get("install_task_id")
+        downstream = [c for c in obligation.get("consumer_tasks", []) if c != install_task]
+        if not downstream:
+            errors.append("TOOL_SELF_CONSUMPTION_NOT_CONSUMER")
+        if consumed == [install_task] or (downstream and not set(downstream).intersection(consumed)):
+            errors.append("TOOL_SELF_CONSUMPTION_NOT_CONSUMER")
+        receipts = receipt.get("consumer_receipts")
+        if not isinstance(receipts, list) or not receipts:
+            errors.append("TOOL_CONSUMER_RECEIPT_MISSING")
+            receipts = []
+        root = Path(base_dir).resolve() if base_dir is not None else None
+        covered = set()
+        for item in receipts:
+            if not isinstance(item, dict):
+                errors.append("TOOL_CONSUMER_RECEIPT_INVALID")
+                continue
+            task_id = item.get("task_id")
+            if task_id in obligation.get("consumer_tasks", []) and task_id != install_task:
+                covered.add(task_id)
+            if item.get("tool_id") != obligation.get("tool_id") or item.get("pin") != pin:
+                errors.append(f"TOOL_CONSUMER_RECEIPT_MISMATCH:{task_id}")
+            if not str(item.get("effect") or "").strip():
+                errors.append(f"TOOL_CONSUMER_EFFECT_MISSING:{task_id}")
+            for digest_key in ("input_digest", "output_digest"):
+                if not re.fullmatch(r"[0-9a-f]{64}", str(item.get(digest_key) or "")):
+                    errors.append(f"TOOL_CONSUMER_DIGEST_MISSING:{task_id}:{digest_key}")
+            if root is not None:
+                raw, err = _load_json_ref(root, item.get("receipt_ref"))
+                if err == "missing":
+                    errors.append(f"TOOL_CONSUMER_RECEIPT_MISSING:{task_id}")
+                elif err:
+                    errors.append(f"TOOL_CONSUMER_RECEIPT_INVALID:{task_id}:{err}")
+                elif isinstance(raw, dict):
+                    if raw.get("tool_id") != obligation.get("tool_id") \
+                            or raw.get("pin") != pin or raw.get("task_id") != task_id \
+                            or not str(raw.get("effect") or "").strip():
+                        errors.append(f"TOOL_CONSUMER_RECEIPT_MISMATCH:{task_id}")
+        for c in downstream:
+            if c not in consumed or c not in covered:
+                errors.append(f"TOOL_CONSUMER_NOT_CONSUMED:{c}")
+        if root is not None and isinstance(receipt.get("probe_ref"), str) \
+                and receipt["probe_ref"].endswith(".json"):
+            raw, err = _load_json_ref(root, receipt.get("probe_ref"))
+            if err:
+                errors.append(f"TOOL_PROBE_REF_INVALID:{err}")
+            elif isinstance(raw, dict) and raw.get("tool_id") not in (None, obligation.get("tool_id")):
+                errors.append("TOOL_PROBE_TOOL_MISMATCH")
     return {"ok": not errors, "status": "STRUCTURAL_PASS_ONLY" if not errors else "FAIL_CLOSED",
             "errors": sorted(set(errors)), "claim_ceiling": "TEST_ENV_ONLY"}
 
@@ -230,7 +301,9 @@ def execute_qualification_command(command: list[str], *, env_path_prefix: list[s
 
 def build_qualification_receipt(obligation: dict, qualification: dict, *,
                                 observed_version: str, install_ref: str, rollback_ref: str,
-                                consumed_by: list[str], raw_ref: str | None = None) -> dict:
+                                consumed_by: list[str], raw_ref: str | None = None,
+                                consumption_ref: str | None = None,
+                                consumer_receipts: list[dict] | None = None) -> dict:
     """Build an ACTIVE realization receipt only if the real command + version match."""
     if not isinstance(qualification, dict) or qualification.get("ok") is not True:
         raise AESError("TOOL_QUALIFICATION_FAILED", "qualification command 未成功")
@@ -255,7 +328,8 @@ def build_qualification_receipt(obligation: dict, qualification: dict, *,
         "output_sha256": qualification.get("output_sha256"),
         "returncode": qualification.get("returncode"),
         "rollback_ref": rollback_ref,
-        "consumption_ref": "evidence/r10/loop-audit.json",
+        "consumption_ref": consumption_ref or "evidence/r11/loop-audit.json",
+        "consumer_receipts": list(consumer_receipts or []),
         "env_path_prefix": qualification.get("env_path_prefix", []),
         "claim_ceiling": "TEST_ENV_ONLY",
         "host_authenticity_verified": False,

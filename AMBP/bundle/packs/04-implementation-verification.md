@@ -87,6 +87,28 @@
 | T81 | T80 | PASS_TESTED（REQ-071）：r10 evidence（toolchain/EDL/loop audit/pytest/secret scan/install probe/release receipt/self-check） |
 | T82 | T74,T81 | PASS_TESTED（REQ-071）：AES full pytest＋PA/CKRS 回歸＋CI 同 SHA success |
 | T83 | T82 | PASS_TESTED（REQ-072）：commit/push/tag v0.9.0/Release/readback；歷史 r9/舊 tags bytes 保留 |
+| T84 | T83 | PASS_TESTED（REQ-077）：8 工具真實 probe＋下游 consumer receipts；qualification 與 consumption 分離 |
+| T85 | T84 | PASS_TESTED（REQ-073,REQ-074）：generic FSOC/lineage/Oracle Lock/scope preservation |
+| T86 | T84 | PASS_TESTED（REQ-076,REQ-077）：verified execution ledger + FSAR review + 真消費 |
+| T87 | T85 | PASS_TESTED（REQ-075）：TASK/PHASE/MISSION 分離、CAS、idempotent full-scope terminal gate |
+| T88 | T84 | PASS_TESTED（REQ-077）：derived trigger + strict JIT 檔案/kind/digest/consumer 驗證 |
+| T89 | T85 | PASS_TESTED（REQ-078）：SBB decision records、fit-gap、consumer task、rollback |
+| T90 | T89 | PASS_TESTED（REQ-078,REQ-087）：Compiler PACK03 消費 SBB decision_id/output_digest；單核雙入口 |
+| T91 | T85 | PASS_TESTED（REQ-080）：structural projection 隔離、generic IDs、can_accept_mission=false |
+| T92 | T87 | PASS_TESTED（REQ-079）：remaining outcomes、next ready tasks、phase open、bounded counters |
+| T93 | T84 | PASS_TESTED（REQ-081）：D3/D4 red→修補→same oracle 機械比對 report；動態版本 |
+| T94 | T86,T91 | PASS_TESTED（REQ-082）：DF-01..20 + FS/SBB 負向/正向實際測試 |
+| T95 | T86 | PASS_TESTED（REQ-083,REQ-084）：FSAR role + distinct-context 全量 review |
+| T96 | T85 | PASS_TESTED（REQ-085）：lineage、CR-028、auth-r13、current truth |
+| T97 | T89 | DOC_CONTRACT_TESTED（REQ-086）：具名工具/技術/工作流覆蓋矩陣、防降級 |
+| T98 | T90,T96 | PASS_TESTED（REQ-087）：AMBP r11 92 REQ/105 task/153 AC、四 Blueprint/OpenSpec/bundle |
+| T99 | T98 | PASS_TESTED（REQ-087）：GOAL/MASTER/README/profile/plugin bindings 同步 |
+| T100 | T99 | PASS_TESTED（REQ-088）：0.10.0/r11 版本、plugin runtime/scripts、release ZIP |
+| T101 | T100 | PASS_TESTED（REQ-088）：manifest verify、isolated install tree match、LKG rollback |
+| T102 | T93,T94,T95,T101 | PASS_TESTED（REQ-089）：full-scope runner/FSAR acceptance、loop audit STRUCTURAL_PASS_ONLY |
+| T103 | T102 | PASS_TESTED（REQ-089）：AES/PA/CKRS pytest 全綠、secret scan 0 |
+| T104 | T103 | PASS_TESTED（REQ-090）：commit/push/tag v0.10.0/Release/readback；歷史 tags 保留 |
+| T105 | T97,T103 | PASS_TESTED（REQ-091,REQ-092）：self-check/漂移/覆蓋/非阻斷/交接完整 |
 
 ## 驗收
 
@@ -207,3 +229,41 @@
 - `AC-AES-115`：RUNTIME PASS_TESTED：CR-AES-027、Owner authorization r12、GOAL/MASTER/README、AMBP/r10 self-check/traceability/drift/gap-tests 存在且一致
 - `AC-AES-116`：RUNTIME PASS_TESTED：plugin-dist runtime/version 0.9.0 同步、lock/profile/bundle digest 一致、release/aes-0.9.0-plugin.zip 同源；evidence/r10 全套存在
 - `AC-AES-117`：RUNTIME PASS_TESTED：CI workflows 保留 pinned CKRS sibling/hash lock/manifest-before-deps；歷史 r9 evidence 與 v0.8.0 zip bytes 保留不改寫
+- `AC-AES-118`：RUNTIME PASS_TESTED（REQ-AES-073）：test_scope_contract_generic_ids_and_lineage
+- `AC-AES-119`：RUNTIME PASS_TESTED（REQ-AES-073）：test_scope_preservation_blocks_removal_and_optional
+- `AC-AES-120`：RUNTIME PASS_TESTED（REQ-AES-074）：test_oracle_lock_blocks_downgrade
+- `AC-AES-121`：RUNTIME PASS_TESTED（REQ-AES-074）：test_oracle_lock_opaque_domain_preserved
+- `AC-AES-122`：RUNTIME PASS_TESTED（REQ-AES-075）：test_task_phase_acceptance_does_not_close_mission
+- `AC-AES-123`：RUNTIME PASS_TESTED（REQ-AES-075）：test_mission_gate_rejects_partial_exact_cases
+- `AC-AES-124`：RUNTIME PASS_TESTED（REQ-AES-075）：test_mission_gate_accepts_verified_full_scope_and_idempotent
+- `AC-AES-125`：RUNTIME PASS_TESTED（REQ-AES-075）：test_acceptance_revision_cas_conflict
+- `AC-AES-126`：RUNTIME PASS_TESTED（REQ-AES-076）：test_execution_evidence_provenance_fail_closed
+- `AC-AES-127`：RUNTIME PASS_TESTED（REQ-AES-076）：test_structural_ledger_cannot_authorize_mission
+- `AC-AES-128`：RUNTIME PASS_TESTED（REQ-AES-076）：test_fsar_review_binding_and_self_review_rejected
+- `AC-AES-129`：RUNTIME PASS_TESTED（REQ-AES-077）：test_jit_strict_missing_refs_and_kind_mismatch
+- `AC-AES-130`：RUNTIME PASS_TESTED（REQ-AES-077）：test_jit_trigger_derived_and_mismatch_rejected
+- `AC-AES-131`：RUNTIME PASS_TESTED（REQ-AES-077）：test_trc_rejects_self_consumption_and_requires_downstream
+- `AC-AES-132`：RUNTIME PASS_TESTED（REQ-AES-077）：test_r11_toolchain_real_registry_and_consumption
+- `AC-AES-133`：RUNTIME PASS_TESTED（REQ-AES-078）：test_sbb_decision_record_and_compiler_consumption
+- `AC-AES-134`：RUNTIME PASS_TESTED（REQ-AES-078）：test_sbb_trigger_derivation_and_no_illegal_install
+- `AC-AES-135`：RUNTIME PASS_TESTED（REQ-AES-079）：test_remaining_outcomes_drive_next_ready_tasks
+- `AC-AES-136`：RUNTIME PASS_TESTED（REQ-AES-079）：test_phase_acceptance_keeps_remaining_and_no_reset
+- `AC-AES-137`：RUNTIME PASS_TESTED（REQ-AES-080）：test_loop_audit_is_structural_only
+- `AC-AES-138`：RUNTIME PASS_TESTED（REQ-AES-081）：test_edl_r11_report_same_oracle_and_dynamic_version
+- `AC-AES-139`：RUNTIME PASS_TESTED（REQ-AES-082）：test_dogfood_oracle_and_prototype_scope
+- `AC-AES-140`：RUNTIME PASS_TESTED（REQ-AES-082）：test_dogfood_execution_provenance_and_assertions
+- `AC-AES-141`：RUNTIME PASS_TESTED（REQ-AES-082）：test_dogfood_reviewer_binding_and_stale_review
+- `AC-AES-142`：RUNTIME PASS_TESTED（REQ-AES-082）：test_dogfood_semantic_kinds_and_not_run
+- `AC-AES-143`：RUNTIME PASS_TESTED（REQ-AES-082）：test_dogfood_current_truth_and_scope_coverage
+- `AC-AES-144`：RUNTIME PASS_TESTED（REQ-AES-082）：test_dogfood_partial_structural_phase_and_jit
+- `AC-AES-145`：RUNTIME PASS_TESTED（REQ-AES-082）：test_dogfood_positive_full_scope_and_regression
+- `AC-AES-146`：RUNTIME PASS_TESTED（REQ-AES-083）：test_fsar_role_and_r11_scope_evidence_exists
+- `AC-AES-147`：RUNTIME PASS_TESTED（REQ-AES-085）：test_lineage_cr_auth_and_current_truth
+- `AC-AES-148`：RUNTIME PASS_TESTED（REQ-AES-086）：test_tool_coverage_matrix_and_anti_downgrade
+- `AC-AES-149`：RUNTIME PASS_TESTED（REQ-AES-087）：test_ambp_r11_sources_bundle_and_blueprints
+- `AC-AES-150`：RUNTIME PASS_TESTED（REQ-AES-088）：test_release_version_profile_lock_and_manifest
+- `AC-AES-151`：RUNTIME PASS_TESTED（REQ-AES-089）：test_r11_evidence_secret_scan_and_historical_preservation
+- `AC-AES-152`：RUNTIME PASS_TESTED（REQ-AES-090）：test_ci_workflow_and_readback_contract
+- `AC-AES-153`：RUNTIME PASS_TESTED（REQ-AES-092）：test_single_owner_nonblocking_boundaries
+- `AC-AES-154`：RUNTIME PASS_TESTED（REQ-AES-084）：test_fsar_finding_to_repair_validation
+- `AC-AES-155`：RUNTIME PASS_TESTED（REQ-AES-091）：test_dogfood_current_truth_and_scope_coverage

@@ -17,6 +17,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import control_ledger as ledger
+from . import full_scope
 from .control_ledger import (bump_revision, canonical_digest, canonical_json,
                              current_revision, is_hex64, read_connection,
                              require_hex64, require_str, tx, utcnow)
@@ -997,6 +998,9 @@ def verify_accept(state_path: str | Path, acceptance,
     cases = acc.get("exact_cases")
     if not isinstance(cases, list) or not cases or len(set(cases)) != len(cases):
         raise AESError("ACCEPTANCE_RECEIPT_INVALID", "exact_cases 必須是非空且唯一")
+    scope = acc.get("acceptance_scope", "TASK")
+    if scope not in ("TASK", "PHASE", "MISSION"):
+        raise AESError("ACCEPTANCE_RECEIPT_INVALID", "acceptance_scope 必須是 TASK/PHASE/MISSION")
     if acc.get("verdict") != "ACCEPTED":
         raise AESError("ACCEPTANCE_RECEIPT_INVALID", "acceptance verdict 必須 ACCEPTED")
     round_no = acc.get("round_no")
@@ -1017,7 +1021,34 @@ def verify_accept(state_path: str | Path, acceptance,
     verify_reviewer_receipt(rr, candidate_digest=acc["subject_digest"],
                             plan_digest=acc["plan_digest"], oracle_digest=acc["oracle_digest"],
                             base_dir=base_dir, maker_context_id=acc.get("maker_context_id"))
+    full_result = None
+    full_bundle = None
+    if scope == "MISSION":
+        fs_path = _resolve_ref(acc.get("full_scope_ref"), base_dir, "ACCEPTANCE_RECEIPT_INVALID")
+        full_bundle = ledger.read_json_file(fs_path, "MISSION_FULL_SCOPE_INVALID")
+        if not isinstance(full_bundle, dict) or not all(
+                isinstance(full_bundle.get(k), dict) for k in ("contract", "oracle", "ledger", "review", "binding")):
+            raise AESError("MISSION_FULL_SCOPE_INVALID", "full_scope_ref 缺少 contract/oracle/ledger/review/binding")
+        b = full_bundle["binding"]
+        for key, want in (("mission_id", acc["mission_id"]),
+                          ("plan_digest", acc["plan_digest"]),
+                          ("subject_digest", acc["subject_digest"]),
+                          ("oracle_digest", acc["oracle_digest"])):
+            if b.get(key) != want:
+                raise AESError("MISSION_BINDING_MISMATCH", f"full scope binding {key} 不符")
+        if b.get("maker_context_id") != acc.get("maker_context_id"):
+            raise AESError("MISSION_BINDING_MISMATCH", "full scope binding maker_context_id 不符")
+        full_result = full_scope.evaluate_execution(
+            full_bundle["contract"], full_bundle["oracle"], full_bundle["ledger"],
+            full_bundle["review"], b, root=base_dir, require_review=True)
+        if not full_result.get("ok"):
+            raise AESError("MISSION_SCOPE_INCOMPLETE", ";".join(full_result.get("errors", [])))
+        if set(cases) != set(full_result.get("required_cases", [])):
+            raise AESError("MISSION_SCOPE_INCOMPLETE", "exact_cases 不等於 frozen required case set")
     with tx(state_path) as con:
+        if "expected_state_revision" in acc:
+            if acc.get("expected_state_revision") != current_revision(con):
+                raise AESError("STATE_REVISION_CONFLICT", "acceptance state_revision CAS 不符")
         act = con.execute("SELECT * FROM activations WHERE mission_id=? AND state='ACTIVE'",
                           (acc["mission_id"],)).fetchone()
         if act is None or act["activation_id"] != acc["activation_id"]:
@@ -1030,15 +1061,35 @@ def verify_accept(state_path: str | Path, acceptance,
         if act["goal_digest"] != acc["goal_digest"]:
             raise AESError("ACCEPTANCE_GOAL_MISMATCH", "acceptance goal_digest 不符")
         reviewer_digest = rr["digest"]
-        binding_id = "acb-" + canonical_digest({
-            "acceptance_digest": acc["digest"], "reviewer_digest": reviewer_digest,
-            "mission_id": acc["mission_id"], "subject_digest": acc["subject_digest"],
-        })[:16]
+        if scope == "MISSION":
+            binding_id = "acb-" + canonical_digest({
+                "mission_id": acc["mission_id"],
+                "scope_digest": full_result["scope_digest"],
+                "subject_digest": acc["subject_digest"],
+                "build_digest": full_bundle["binding"].get("build_digest"),
+                "plan_digest": acc["plan_digest"],
+                "oracle_digest": acc["oracle_digest"],
+            })[:16]
+        else:
+            binding_id = "acb-" + canonical_digest({
+                "acceptance_digest": acc["digest"], "reviewer_digest": reviewer_digest,
+                "mission_id": acc["mission_id"], "subject_digest": acc["subject_digest"],
+                "acceptance_scope": scope,
+            })[:16]
         existing = con.execute("SELECT * FROM acceptance_bindings WHERE binding_id=?",
                                (binding_id,)).fetchone()
         if existing is not None:
-            return {"ok": True, "accepted": True, "binding": json.loads(existing["receipt_json"]),
-                    "reused": True}
+            previous = json.loads(existing["receipt_json"])
+            if previous.get("acceptance_scope") != scope:
+                raise AESError("ACCEPTANCE_BINDING_STALE", "既有 binding scope 不符")
+            if scope == "MISSION":
+                state_row = con.execute("SELECT state FROM mission_states WHERE mission_id=?",
+                                        (acc["mission_id"],)).fetchone()
+                if state_row is None or state_row["state"] != "ACCEPTED":
+                    raise AESError("ACCEPTANCE_BINDING_STALE", "既有 mission binding 非現行 ACCEPTED")
+            return {"ok": True, "accepted": True, "terminal": scope == "MISSION",
+                    "acceptance_scope": scope,
+                    "binding": previous, "reused": True}
         reviewer_id = rr.get("receipt_id") or ("rev-" + reviewer_digest[:16])
         con.execute(
             "INSERT OR IGNORE INTO reviewer_receipts(receipt_id,reviewer_context_id,"
@@ -1062,6 +1113,9 @@ def verify_accept(state_path: str | Path, acceptance,
             "acceptance_ref": acc["fresh_review_ref"],
             "reviewer_receipt_digest": reviewer_digest,
             "verdict": "ACCEPTED",
+            "acceptance_scope": scope,
+            "terminal": scope == "MISSION",
+            "full_scope_digest": full_result.get("scope_digest") if full_result else None,
             "created_at": utcnow(),
             "host_authenticity_verified": False,
             "claim_ceiling": CLAIM_CEILING,
@@ -1078,14 +1132,23 @@ def verify_accept(state_path: str | Path, acceptance,
              "ACCEPTED", json.dumps(binding, ensure_ascii=False, sort_keys=True),
              binding["digest"], binding["created_at"]),
         )
-        con.execute(
-            "INSERT INTO mission_states(mission_id,state,reason,updated_at) VALUES(?,?,?,?) "
-            "ON CONFLICT(mission_id) DO UPDATE SET state='ACCEPTED',"
-            "reason=excluded.reason,updated_at=excluded.updated_at",
-            (acc["mission_id"], "ACCEPTED", "acceptance_verified", utcnow()),
-        )
+        if scope == "MISSION":
+            con.execute(
+                "INSERT INTO mission_states(mission_id,state,reason,updated_at) VALUES(?,?,?,?) "
+                "ON CONFLICT(mission_id) DO UPDATE SET state='ACCEPTED',"
+                "reason=excluded.reason,updated_at=excluded.updated_at",
+                (acc["mission_id"], "ACCEPTED", "full_scope_mission_acceptance_verified", utcnow()),
+            )
+        else:
+            con.execute(
+                "INSERT INTO mission_states(mission_id,state,reason,updated_at) VALUES(?,?,?,?) "
+                "ON CONFLICT(mission_id) DO NOTHING",
+                (acc["mission_id"], "EXECUTING", f"{scope.lower()}_accepted_mission_open", utcnow()),
+            )
         bump_revision(con)
-    return {"ok": True, "accepted": True, "binding": binding, "reused": False}
+    return {"ok": True, "accepted": True, "terminal": scope == "MISSION",
+            "acceptance_scope": scope, "binding": binding, "reused": False,
+            "remaining_outcomes": full_result.get("remaining_outcomes") if full_result else None}
 
 
 def stop(state_path: str | Path, mission_id: str, reason: str = "owner_stop") -> dict:

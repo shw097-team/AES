@@ -1,0 +1,79 @@
+{
+  "blocking_findings": [
+    {
+      "affected_cases": [
+        "AC-AES-150",
+        "AC-AES-152"
+      ],
+      "affected_outcomes": [
+        "OUT-REQ-AES-088",
+        "OUT-REQ-AES-090"
+      ],
+      "description": "Frozen snapshot CLI verify-manifest fails (ok=false, 768/833 verified, 65 missing entries consisting of 2 prior review files and 63 old snapshot paths; 2 unlisted harness files). AC-AES-152 only checks 725 rows and skips the entire evidence/r11/full-scope/ prefix (108 rows), so it misses the 65 missing entries and cannot support the claimed 833/833 CLI verification.",
+      "id": "BF-02",
+      "regression_requirement": "Rebuild the delivery manifest for the final candidate tree (excluding only declared mutable evidence outputs as intended), verify ok=true with 833/833 or the exact rebuilt count via CLI, and make AC-AES-152 fail on missing/unlisted rows while rechecking all retained manifest entries.",
+      "repair_task": "Correct DELIVERY-MANIFEST.json and the AC152 manifest check, then rerun AC-AES-150/152 and capture fresh raw evidence."
+    },
+    {
+      "affected_cases": [
+        "AC-AES-145"
+      ],
+      "affected_outcomes": [
+        "OUT-REQ-AES-082"
+      ],
+      "description": "scripts/e2e_mission_acceptance.py prechecks with evaluate_execution(root=ROOT) while review.raw_ref='fsar-review-raw.md' resolves to ROOT/fsar-review-raw.md rather than evidence/r11/full-scope/fsar-review-raw.md (FSAR:RAW_REF_MISSING). Its temp-directory flow copies only the review raw, so orchestrator.verify_accept evaluates the bundle relative to the temp directory and reports 38 missing ledger raws (evidence/r11/full-scope/raw/AC-*.json). It cannot produce MISSION_ACCEPTED.",
+      "id": "BF-03",
+      "regression_requirement": "Run the real-evidence Mission Gate E2E using the accepted FSAR review with every ledger raw resolvable and assert one-time MISSION_ACCEPTED plus idempotent reuse.",
+      "repair_task": "Fix review/raw and bundle root resolution in the E2E runner (copy or reference all 38 ledger raw artifacts and review raw under the acceptance root), then execute it after ACCEPT and record the result."
+    }
+  ],
+  "build_digest": "d96c5d6030b6235f0c10b3c4debf0f396c3e2906c688682ed935e9786859e6e9",
+  "candidate_digest": "d96c5d6030b6235f0c10b3c4debf0f396c3e2906c688682ed935e9786859e6e9",
+  "claim_ceiling": "LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED",
+  "covered_outcomes": [
+    "OUT-REQ-AES-073",
+    "OUT-REQ-AES-074",
+    "OUT-REQ-AES-075",
+    "OUT-REQ-AES-076",
+    "OUT-REQ-AES-077",
+    "OUT-REQ-AES-078",
+    "OUT-REQ-AES-079",
+    "OUT-REQ-AES-080",
+    "OUT-REQ-AES-081",
+    "OUT-REQ-AES-082",
+    "OUT-REQ-AES-083",
+    "OUT-REQ-AES-084",
+    "OUT-REQ-AES-085",
+    "OUT-REQ-AES-086",
+    "OUT-REQ-AES-087",
+    "OUT-REQ-AES-088",
+    "OUT-REQ-AES-089",
+    "OUT-REQ-AES-090",
+    "OUT-REQ-AES-091",
+    "OUT-REQ-AES-092"
+  ],
+  "frozen_scope_digest": "45a8bbc7389bc7fd31a20c9705bd92049ec70a46217150dc8a2df42d8cab5012",
+  "full_scope": true,
+  "host_authenticity_verified": false,
+  "independent_context": true,
+  "isolation_mechanism": "IMMUTABLE_SNAPSHOT_READ_ONLY_INSTRUCTIONS",
+  "kind": "AES_FULL_SCOPE_REVIEW",
+  "ledger_digest": "4185184854885fa4621f0602ffb4ba4fee373f32a59a7414d46b6d719fd573dd",
+  "missing_outcomes": [],
+  "mission_id": "AES",
+  "oracle_digest": "f8982854b8a15aa6e00ec4c1e67a33bd5d0ac155aa8d87633cbcb79398bd1641",
+  "plan_digest": "d2f606f08150dae9210dc374e0ff7d423eafea6b787e8ff2c793e4d03c7182a6",
+  "plan_revision": 11,
+  "raw_ref": "fsar-review-raw.md",
+  "raw_sha256": "a5fe088d34893a3fa14c051bb7edeba69b429bdbcd05d068785a26e0af43dcd2",
+  "review_digest": "3a6d6798190877cba95372538187285be0f4ce3bbdf49f980365c51ef6550177",
+  "reviewer_context_id": "fsar-r11-distinct-02",
+  "schema_version": 1,
+  "snapshot_digest": "71288d596faa8bf2d82d28be259a8f34badd9f71ebfad928da598f4a40b4ed97",
+  "unsupported_acceptances": [
+    "AC-AES-145",
+    "AC-AES-150",
+    "AC-AES-152"
+  ],
+  "verdict": "FAIL"
+}

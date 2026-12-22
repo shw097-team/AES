@@ -1,0 +1,75 @@
+{
+  "ambp_revision": "2026.12.22-r11",
+  "limitations": [
+    "Host probe uses a fixed caller-supplied tool list fixture; not host attestation and it does not prove the host lacks native Plan.",
+    "CKRS 0.6.0 binding is structural TEST_ENV_ONLY (host_authenticity_verified=false).",
+    "CEE demo uses synthetic values only; claim_scope DESCRIPTIVE_ONLY; not evidence.",
+    "AMBP r8 records R2-P0..R2-P8 local structural implementation; native host raw remains local structural only; host authenticity is false; license/external evaluation/J5 are optional non-blocking follow-ups."
+  ],
+  "ok": true,
+  "product": "AES",
+  "steps": {
+    "activation_gate": {
+      "activation_id": "act-d33a1ee90b95c75f",
+      "mode": "M2",
+      "ok": true,
+      "unactivated_begin_refused": "ACTIVATION_REQUIRED"
+    },
+    "ambp_bundle": {
+      "bundle_digest": "16a3ed072bb4de2467b28f4e39418184a9ab8f0fdb87f3b7c739e563019986b5",
+      "content_digest": "027998a68629e0eeb9c321c8600e4302b840b8c2ffa3ecee4481c32cbd426c1a",
+      "files_verified": 6,
+      "ok": true,
+      "revision": "2026.12.22-r11"
+    },
+    "cee_demo": {
+      "claim_scope": "DESCRIPTIVE_ONLY",
+      "g0": true,
+      "g1": true,
+      "g2": true,
+      "synthetic": true,
+      "verdict": "PASS"
+    },
+    "ckrs_binding": {
+      "activation_accepts_binding": true,
+      "contract": "ckrs-v0.5.0",
+      "jit_status": "COMPLETE",
+      "manifest_verified": true,
+      "ok": true
+    },
+    "ckrs_live_binding": {
+      "basis": "CLI_VERSION_AND_TREE_READBACK_NOT_ATTESTATION",
+      "expected_plugin_tree_sha256": "6ec12a4d597fd94036e0cf58139ed9dc91a576c0213f9258e245f31ca956ded1",
+      "expected_version": "0.6.0",
+      "obs_plugin_tree_sha256": "6ec12a4d597fd94036e0cf58139ed9dc91a576c0213f9258e245f31ca956ded1",
+      "obs_version": "0.6.0",
+      "ok": true,
+      "runtime_dependency_on_pa_ases": false,
+      "status": "VERIFIED_READBACK",
+      "tree_variant": null
+    },
+    "host_probe": {
+      "missing": [],
+      "ok": true,
+      "plan_available": false,
+      "plan_mode": "portable_execplan_fallback",
+      "status": "AVAILABLE"
+    },
+    "plan_validate": {
+      "ok": true,
+      "topological_order": [
+        "T13",
+        "T14",
+        "T15",
+        "T16",
+        "T17"
+      ]
+    },
+    "round_guard": {
+      "fourth_begin_refused": "TERMINAL_STATE",
+      "ok": true,
+      "round3_state": "EXHAUSTED"
+    }
+  },
+  "version": "0.10.0"
+}

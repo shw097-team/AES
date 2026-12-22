@@ -23,52 +23,52 @@ def _bundle_text() -> str:
 def test_version_profile_lock_and_status_separation():
     from importlib.metadata import PackageNotFoundError, version
 
-    assert __version__ == "0.9.0"
-    assert AMBP_REVISION == "2026.12.21-r10"
+    assert __version__ == "0.10.0"
+    assert AMBP_REVISION == "2026.12.22-r11"
     p = load_profile(ROOT)
-    assert p["product_version"] == "0.9.0"
-    assert p["ambp_revision"] == "2026.12.21-r10"
+    assert p["product_version"] == "0.10.0"
+    assert p["ambp_revision"] == "2026.12.22-r11"
     assert p["claim_status"] == {
         "native_plan_e2e": "LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION",
-        "formal_release": "RELEASED_MAIN_PRIMARY_V0_9_0",
+        "formal_release": "RELEASED_MAIN_PRIMARY_V0_10_0",
     }
     try:
         dist = version("aes-stack")
     except PackageNotFoundError:
         dist = None
     if dist is not None:
-        assert dist == "0.9.0"
-    assert 'version = "0.9.0"' in _text(ROOT / "pyproject.toml")
+        assert dist == "0.10.0"
+    assert 'version = "0.10.0"' in _text(ROOT / "pyproject.toml")
     lock = json.loads(_text(ROOT / "core" / "AES.lock.json"))
     bundle = json.loads(_text(AMBP / "bundle" / "bundle.json"))
     a = lock["components"]["AES"]
-    assert a["version"] == "0.9.0"
-    assert a["ambp_revision"] == "2026.12.21-r10"
+    assert a["version"] == "0.10.0"
+    assert a["ambp_revision"] == "2026.12.22-r11"
     assert a["ambp_bundle_digest"] == bundle["bundle_digest"]
     assert a["ambp_bundle_content_digest"] == bundle["content_digest"]
     assert a["governance_status"] == "AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION"
-    assert a["release_status"] == "MAIN_PRIMARY_RELEASED_V0_9_0"
-    assert a["runtime_status"] == "V090_FULLSTACK_R10_IMPLEMENTED_LOCAL_TESTED"
+    assert a["release_status"] == "MAIN_PRIMARY_RELEASED_V0_10_0"
+    assert a["runtime_status"] == "V0100_FSCL_R11_IMPLEMENTED_LOCAL_TESTED"
     assert "R2_P0_TO_P8_IMPLEMENTED_LOCAL_TESTED" in a["r2_target_status"]
     assert "R2_P7_PG_OWNER_PROMOTED_RELEASED" in a["r2_target_status"]
     assert "R2_P8_IMPLEMENTED_LOCAL_TESTED" in a["r2_target_status"]
     assert a["r2_p8_status"] == "IMPLEMENTED_LOCAL_TESTED"
     assert lock["claim_boundaries"]["host_authenticity_verified"] is False
     assert lock["claim_boundaries"]["native_plan_e2e"] == "LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION"
-    assert lock["claim_boundaries"]["formal_release"] == "RELEASED_MAIN_PRIMARY_V0_9_0"
+    assert lock["claim_boundaries"]["formal_release"] == "RELEASED_MAIN_PRIMARY_V0_10_0"
     assert lock["new_schedulers"] == 0 and lock["new_runtimes"] == 0
 
 
 def test_acceptance_status_discipline_and_doc_nodes():
     lines = _text(AMBP / "acceptance" / "cases.tsv").splitlines()
-    assert len(lines) == 118
+    assert len(lines) == 156
     rows = {}
     for line in lines[1:]:
         fields = line.split("\t")
         assert len(fields) == 6
         assert all(f.strip() for f in fields), fields[0]
         rows[fields[0]] = fields
-    assert set(rows) == {f"AC-AES-{i:02d}" for i in range(1, 118)}
+    assert set(rows) == {f"AC-AES-{i:02d}" for i in range(1, 156)}
     for i in range(1, 37):
         assert rows[f"AC-AES-{i:02d}"][5] == "PASS_TESTED"
     for i in range(37, 48):
@@ -103,7 +103,7 @@ def test_ambp_doc_contracts():
         assert f"REQ-AES-{i:03d}" in btext
     required = [
         "AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION",
-        "V090_FULLSTACK_R10_IMPLEMENTED_LOCAL_TESTED",
+        "V0100_FSCL_R11_IMPLEMENTED_LOCAL_TESTED",
         "IMPLEMENTED_LOCAL_TESTED",
         "GoalBinding", "TaskSpec", "PlanRevision", "NativeBindingReceipt",
         "DispatchTicket", "HostEventEnvelope", "HostEventVerificationReceipt",
@@ -140,7 +140,7 @@ def test_bundle_is_self_contained_when_copied(tmp_path):
     dst = tmp_path / "bundle"
     shutil.copytree(AMBP / "bundle", dst)
     res = verify_bundle(dst)
-    assert res["ok"] is True and res["revision"] == "2026.12.21-r10"
+    assert res["ok"] is True and res["revision"] == "2026.12.22-r11"
     p2 = _text(dst / "packs" / "02-domain-requirements.md")
     p3 = _text(dst / "packs" / "03-architecture-contracts.md")
     p4 = _text(dst / "packs" / "04-implementation-verification.md")
@@ -177,12 +177,12 @@ def test_sources_spec_cases_and_bundle_are_synchronized():
     src = json.loads(_text(AMBP / "sources.json"))
     spec = _text(AMBP / "openspec" / "changes" / "build-aes" / "specs" / "aes" / "spec.md")
     assert src["mission_id"] == "AES"
-    assert src["revision"] == "2026.12.21-r10"
-    assert len(src["turns"]) == 28 and any(t["id"] == "U13" for t in src["turns"]) and any(t["id"] == "U16" for t in src["turns"])
-    assert [r["id"] for r in src["requirements"]] == [f"REQ-AES-{i:03d}" for i in range(1, 73)]
-    assert [t["task_id"] for t in src["dag"]] == [f"T{i:02d}" for i in range(1, 84)]
-    assert [a["id"] for a in src["acceptance_cases"]] == [f"AC-AES-{i:02d}" for i in range(1, 118)]
-    for i in range(1, 73):
+    assert src["revision"] == "2026.12.22-r11"
+    assert len(src["turns"]) == 29 and any(t["id"] == "U13" for t in src["turns"]) and any(t["id"] == "U16" for t in src["turns"])
+    assert [r["id"] for r in src["requirements"]] == [f"REQ-AES-{i:03d}" for i in range(1, 93)]
+    assert [t["task_id"] for t in src["dag"]] == [f"T{i:02d}" for i in range(1, 106)]
+    assert [a["id"] for a in src["acceptance_cases"]] == [f"AC-AES-{i:02d}" for i in range(1, 156)]
+    for i in range(1, 93):
         assert f"### Requirement: REQ-AES-{i:03d}" in spec
     assert spec.count("#### Scenario") >= 30
     lines = _text(AMBP / "acceptance" / "cases.tsv").splitlines()[1:]
@@ -198,8 +198,8 @@ def test_sources_acceptance_expected_matches_cases_tsv_exactly():
     for line in _text(AMBP / "acceptance" / "cases.tsv").splitlines()[1:]:
         f = line.split("\t")
         rows[f[0]] = f
-    assert len(rows) == 117
-    assert [a["id"] for a in src["acceptance_cases"]] == [f"AC-AES-{i:02d}" for i in range(1, 118)]
+    assert len(rows) == 155
+    assert [a["id"] for a in src["acceptance_cases"]] == [f"AC-AES-{i:02d}" for i in range(1, 156)]
     for a in src["acceptance_cases"]:
         assert a["expected"] == rows[a["id"]][3], a["id"]
     p4 = _text(AMBP / "bundle" / "packs" / "04-implementation-verification.md")

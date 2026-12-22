@@ -1,4 +1,4 @@
-"""Integrated full-stack LOOP audit (AMBP r10, REQ-AES-065).
+"""Integrated full-stack LOOP audit (AMBP r11, structural projection only).
 
 Combines the existing projections into one fail-closed structural receipt:
 DOP profile, RCC closure contract + ledger, TRC tool realization registry,
@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 
 from . import AMBP_REVISION, __version__
-from . import capability_routing, closure, tool_realization
+from . import capability_routing, closure, full_scope, tool_realization
 from .orchestration import AESError, load_profile
 
 
@@ -27,14 +27,18 @@ def _read(path: Path, code: str):
 
 def _audit_ledger(contract: dict, sources_digest: str, cases_digest: str, rows: list[dict]) -> dict:
     subjects = rows
-    pass_statuses = ("PASS_TESTED", "DOC_CONTRACT_TESTED")
+    pass_statuses = ("PASS_TESTED", "DOC_CONTRACT_TESTED", "TESTED")
     return {
         "schema_version": 1,
+        "kind": "AES_STRUCTURAL_PROJECTION_LEDGER",
+        "structural_projection": True,
+        "authority": "STRUCTURAL_ONLY",
+        "can_accept_mission": False,
         "mission_id": contract.get("mission_id", "AES"),
         "plan_revision": contract.get("plan_revision", ""),
         "subject_sha256": sources_digest,
         "oracle_sha256": cases_digest,
-        "authorization_ref": contract.get("authorization_ref", "OWNER-AUTHORIZATION-2026-12-21-r12.md"),
+        "authorization_ref": contract.get("authorization_ref", ""),
         "environment_digest": f"{__version__}/{AMBP_REVISION}",
         "contract_digest": closure.contract_digest(contract),
         "source_digest": sources_digest,
@@ -43,7 +47,7 @@ def _audit_ledger(contract: dict, sources_digest: str, cases_digest: str, rows: 
         "acceptance": {
             r["case_id"]: {
                 "verdict": "PASS" if r["status"] in pass_statuses else "PENDING",
-                "raw_ref": f"evidence/r10/loop-audit.json#{r['case_id']}",
+                "raw_ref": "STRUCTURAL_PROJECTION_ONLY",
                 "review_ref": r["verification"],
                 "subject_sha256": sources_digest,
                 "oracle_sha256": cases_digest,
@@ -87,7 +91,6 @@ def audit_loop(root: str | Path, *, toolchain_path: str | None = None,
         sources, sdig = closure.read_sources(sources_p)
         rows, cdig = closure.read_cases(cases_p)
         contract = closure.project_universe(sources, rows)
-        contract["authorization_ref"] = "OWNER-AUTHORIZATION-2026-12-21-r12.md"
         cerrs = closure.validate_contract(contract)
         contract["source_digest"] = sdig
         contract["cases_digest"] = cdig
@@ -95,13 +98,15 @@ def audit_loop(root: str | Path, *, toolchain_path: str | None = None,
         ledger = _audit_ledger(contract, sdig, cdig, rows)
         ev = closure.evaluate_ledger(contract, ledger)
         bad = [r["case_id"] for r in rows
-               if r["status"] not in ("PASS_TESTED", "DOC_CONTRACT_TESTED")]
+               if r["status"] not in ("PASS_TESTED", "DOC_CONTRACT_TESTED", "TESTED")]
         rcc_ok = not cerrs and ev["ok"] and not bad
         checks["rcc"] = {
             "ok": rcc_ok, "status": ev["status"],
+            "authority": "STRUCTURAL_ONLY", "can_accept_mission": False,
             "requirements": len(contract["requirements"]),
             "tasks": len(contract["tasks"]), "cases": len(rows),
-            "cohort_requirements": sorted(k for k in contract["requirements"] if k >= "REQ-AES-049"),
+            "cohort_requirements": sorted(k for k, v in contract["requirements"].items()
+                                          if v.get("disposition") == "CARRIED_OPEN"),
             "non_pass_cases": bad,
         }
         if cerrs:
@@ -115,7 +120,7 @@ def audit_loop(root: str | Path, *, toolchain_path: str | None = None,
         errors.append(f"RCC_ERROR:{exc.code}")
 
     # ---- TRC tool realization ---------------------------------------------
-    tc_path = Path(toolchain_path) if toolchain_path else (root / "core" / "toolchains" / "r10-toolchain.json")
+    tc_path = Path(toolchain_path) if toolchain_path else (root / "core" / "toolchains" / "r11-toolchain.json")
     try:
         tc = _read(tc_path, "TRC_REGISTRY_MISSING")
         obs = tc.get("obligations") if isinstance(tc, dict) else None
@@ -131,7 +136,8 @@ def audit_loop(root: str | Path, *, toolchain_path: str | None = None,
                 if not isinstance(rec, dict):
                     trc_errs.append(f"TOOL_RECEIPT_MISSING:{tid}")
                     continue
-                res = tool_realization.evaluate_realization(ob, rec, accepted_all)
+                res = tool_realization.evaluate_realization(
+                    ob, rec, accepted_all, base_dir=root, strict=True)
                 if not res["ok"]:
                     trc_errs.extend(f"{tid}:{e}" for e in res["errors"])
                 auth_rel = str(ob.get("authorization_ref") or "")
@@ -154,11 +160,13 @@ def audit_loop(root: str | Path, *, toolchain_path: str | None = None,
         errors.append(f"TRC_ERROR:{exc.code}")
 
     # ---- JIT capability routing decisions ---------------------------------
-    dec_path = Path(decisions_path) if decisions_path else (root / "evidence" / "r10" / "capability-routing-decisions.json")
+    dec_path = Path(decisions_path) if decisions_path else (root / "evidence" / "r11" / "capability-routing-decisions.json")
     try:
         payload = _read(dec_path, "JIT_DECISIONS_MISSING")
         if isinstance(payload, dict) and isinstance(payload.get("tasks"), dict):
-            jr = capability_routing.evaluate_task_routing(payload["tasks"])
+            jr = capability_routing.evaluate_task_routing(
+                payload["tasks"], base_dir=root, strict=True,
+                task_features_by_task=payload.get("task_features"))
             checks["jit"] = {"ok": jr["ok"], "tasks": {
                 tid: {"ok": r["ok"], "considered": r.get("considered"),
                       "counts": r.get("counts"), "consumed": r.get("consumed")}
@@ -177,7 +185,7 @@ def audit_loop(root: str | Path, *, toolchain_path: str | None = None,
         errors.append(f"JIT_ERROR:{exc.code}")
 
     # ---- EDL real-defect report -------------------------------------------
-    edl_p = Path(edl_path) if edl_path else (root / "evidence" / "r10" / "dogfood" / "edl-r10-report.json")
+    edl_p = Path(edl_path) if edl_path else (root / "evidence" / "r11" / "dogfood" / "edl-r11-report.json")
     try:
         edl = _read(edl_p, "EDL_REPORT_MISSING")
         met = edl.get("metrics", {}) if isinstance(edl, dict) else {}
@@ -193,6 +201,23 @@ def audit_loop(root: str | Path, *, toolchain_path: str | None = None,
         checks["edl"] = {"ok": False, "error": exc.code}
         errors.append(f"EDL_ERROR:{exc.code}")
 
+    # ---- FSOC / Oracle Lock structural presence (never mission acceptance) --
+    try:
+        scope = _read(root / "AMBP" / "full_scope" / "scope.json", "FSOC_SCOPE_MISSING")
+        oracle = _read(root / "AMBP" / "full_scope" / "oracle-lock.json", "FSOC_ORACLE_MISSING")
+        serrs = full_scope.validate_scope_contract(scope)
+        oerrs = full_scope.validate_oracle_lock(oracle, scope)
+        checks["fsoc"] = {"ok": not (serrs or oerrs), "scope_digest": full_scope.scope_digest(scope)
+                          if isinstance(scope, dict) else None,
+                          "required_outcomes": sum(1 for o in (scope.get("outcomes") or [])
+                                                   if isinstance(o, dict) and o.get("necessity") == "REQUIRED")
+                          if isinstance(scope, dict) else 0,
+                          "errors": sorted(set(serrs + oerrs))}
+        errors.extend(f"FSOC:{e}" for e in sorted(set(serrs + oerrs)))
+    except AESError as exc:
+        checks["fsoc"] = {"ok": False, "error": exc.code}
+        errors.append(f"FSOC_ERROR:{exc.code}")
+
     return {
         "schema_version": 1,
         "kind": "AES_LOOP_AUDIT_RECEIPT",
@@ -200,6 +225,7 @@ def audit_loop(root: str | Path, *, toolchain_path: str | None = None,
         "version": __version__,
         "ok": not errors,
         "status": "STRUCTURAL_PASS_ONLY" if not errors else "FAIL_CLOSED",
+        "authority": "STRUCTURAL_ONLY", "can_accept_mission": False,
         "checks": checks,
         "errors": sorted(set(errors)),
         "purpose": "PERSONAL_PRIVATE_COMMUNITY",

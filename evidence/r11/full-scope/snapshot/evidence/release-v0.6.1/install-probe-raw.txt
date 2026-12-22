@@ -1,0 +1,78 @@
+# AES v0.6.1 official isolated install probe (recorded 2026-12-21)
+$ CODEX_HOME=<probe-home> codex plugin marketplace add <probe-repo> --json
+{
+  "marketplaceName": "aes-local",
+  "installedRoot": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\proof61-repo",
+  "alreadyAdded": false
+}
+$ CODEX_HOME=<probe-home> codex plugin add aes@aes-local --json
+{
+  "pluginId": "aes@aes-local",
+  "name": "aes",
+  "marketplaceName": "aes-local",
+  "version": "0.6.1",
+  "installedPath": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\proof61-home\\plugins\\cache\\aes-local\\aes\\0.6.1",
+  "authPolicy": "ON_INSTALL"
+}
+$ CODEX_HOME=<probe-home> codex plugin list --marketplace aes-local --json
+{
+  "installed": [
+    {
+      "pluginId": "aes@aes-local",
+      "name": "aes",
+      "marketplaceName": "aes-local",
+      "version": "0.6.1",
+      "installed": true,
+      "enabled": true,
+      "source": {
+        "source": "local",
+        "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\proof61-repo\\aes"
+      },
+      "marketplaceSource": {
+        "sourceType": "local",
+        "source": "\\\\?\\C:\\Projects\\Agent_Workspace\\AES_Workspace\\proof61-repo"
+      },
+      "installPolicy": "AVAILABLE",
+      "authPolicy": "ON_INSTALL"
+    }
+  ],
+  "available": []
+}
+installed aes_cli.py version readback: 0.6.1
+installed tree digest: c88143c6dd9ea2f1ceec021a62190004c51836d222def62a0b9061312c2c8bbc (equals extracted release ZIP tree)
+
+# LKG rollback drill (separate isolated CODEX_HOME)
+extracted release/aes-0.6.0-plugin.zip (sha256 55a8052062d07b1715affbb5d84640b9e0937efabc0fa235192d72fa6c1206d0) as local marketplace aes-lkg
+{
+  "pluginId": "aes@aes-lkg",
+  "name": "aes",
+  "marketplaceName": "aes-lkg",
+  "version": "0.6.0",
+  "installedPath": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\proof61-lkg-home\\plugins\\cache\\aes-lkg\\aes\\0.6.0",
+  "authPolicy": "ON_INSTALL"
+}
+{
+  "installed": [
+    {
+      "pluginId": "aes@aes-lkg",
+      "name": "aes",
+      "marketplaceName": "aes-lkg",
+      "version": "0.6.0",
+      "installed": true,
+      "enabled": true,
+      "source": {
+        "source": "local",
+        "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\proof61-lkg-repo\\aes"
+      },
+      "marketplaceSource": {
+        "sourceType": "local",
+        "source": "\\\\?\\C:\\Projects\\Agent_Workspace\\AES_Workspace\\proof61-lkg-repo"
+      },
+      "installPolicy": "AVAILABLE",
+      "authPolicy": "ON_INSTALL"
+    }
+  ],
+  "available": []
+}
+lkg installed version: 0.6.0; tree digest: 849db48372d8d899e0ef1f4a9e49024b5d32629a503a9dca67110d9cee53ffbf
+restored active probe home list -> version 0.6.1 installed true enabled true

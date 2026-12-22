@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "revision": "2026.12.21-r10",
+  "kind": "AES_DESTRUCTIVE_GAP_TESTS",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "open_blocking": 0,
+  "total": 12,
+  "cases": [
+    {
+      "id": "DG-17",
+      "scenario": "D1 closure 接受錯 plan_revision 或缺 contract_digest",
+      "expected_failure_closed": "LEDGER_PLAN_REVISION_MISMATCH/LEDGER_CONTRACT_DIGEST_MISMATCH",
+      "test": "test_r10_closure_strict_identity"
+    },
+    {
+      "id": "DG-18",
+      "scenario": "D2 tools project canonical sources.json DAG 崩潰或分號依賴未解析",
+      "expected_failure_closed": "ok true + obligations",
+      "test": "test_r10_tools_project_sources_dag"
+    },
+    {
+      "id": "DG-19",
+      "scenario": "qualification command 缺失/非零/版本不符",
+      "expected_failure_closed": "EXECUTABLE_NOT_FOUND/TOOL_QUALIFICATION_FAILED/TOOL_VERSION_MISMATCH",
+      "test": "test_r10_qualification_runner"
+    },
+    {
+      "id": "DG-20",
+      "scenario": "toolchain registry 狀態非 ACTIVE 或缺 sha/rollback",
+      "expected_failure_closed": "evaluate_realization fail",
+      "test": "test_r10_toolchain_registry_real"
+    },
+    {
+      "id": "DG-21",
+      "scenario": "loop audit 缺 toolchain/EDL/decisions 或版本漂移",
+      "expected_failure_closed": "FAIL_CLOSED exit 1",
+      "test": "test_r10_loop_audit_fail_closed"
+    },
+    {
+      "id": "DG-22",
+      "scenario": "JIT triggered+authorized 未調用/孤兒輸出/未考慮能力",
+      "expected_failure_closed": "ROUTING_VIOLATION/ORPHAN_OUTPUT/UNCONSIDERED_CAPABILITY",
+      "test": "test_r10_loop_audit_fail_closed"
+    },
+    {
+      "id": "DG-23",
+      "scenario": "EDL report 非 IMPROVED/same_oracle false/版本不符",
+      "expected_failure_closed": "EDL_NOT_IMPROVED_OR_STALE",
+      "test": "test_r10_loop_audit_fail_closed"
+    },
+    {
+      "id": "DG-24",
+      "scenario": "r10 現行文件殘留候選/未實作/阻斷詞樣",
+      "expected_failure_closed": "forbidden token scan",
+      "test": "test_r10_dop_and_no_hold"
+    },
+    {
+      "id": "DG-25",
+      "scenario": "工具矩陣遺漏具名工具或含缺口狀態",
+      "expected_failure_closed": "matrix assertions",
+      "test": "test_r10_toolchain_matrix_and_anti_downgrade"
+    },
+    {
+      "id": "DG-26",
+      "scenario": "AMBP r10 sources/acceptance/bundle/OpenSpec 漂移",
+      "expected_failure_closed": "count/digest consistency",
+      "test": "test_r10_sources_bundle_and_docs"
+    },
+    {
+      "id": "DG-27",
+      "scenario": "plugin-dist/lock/zip 不同源或歷史 v0.8.0 bytes 被改寫",
+      "expected_failure_closed": "byte/digest assertions",
+      "test": "test_r10_release_sync_and_evidence"
+    },
+    {
+      "id": "DG-28",
+      "scenario": "CI workflow 遺失 pinned sibling/hash lock/manifest-before-deps",
+      "expected_failure_closed": "workflow token assertions",
+      "test": "test_r10_ci_contract"
+    }
+  ]
+}

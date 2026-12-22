@@ -71,3 +71,28 @@
 - [x] T81／PASS_TESTED（REQ-071）：r10 evidence（toolchain/EDL/loop audit/pytest/secret scan/install probe/release receipt/self-check）
 - [x] T82／PASS_TESTED（REQ-071）：AES full pytest＋PA/CKRS 回歸＋CI 同 SHA success
 - [x] T83／PASS_TESTED（REQ-072）：commit/push/tag v0.9.0/Release/readback；歷史 r9/舊 tags bytes 保留
+
+## AMBP r11 / AES 0.10.0
+
+- [x] T84 — PASS_TESTED（REQ-077）：8 工具真實 probe＋下游 consumer receipts；qualification 與 consumption 分離
+- [x] T85 — PASS_TESTED（REQ-073,REQ-074）：generic FSOC/lineage/Oracle Lock/scope preservation
+- [x] T86 — PASS_TESTED（REQ-076,REQ-077）：verified execution ledger + FSAR review + 真消費
+- [x] T87 — PASS_TESTED（REQ-075）：TASK/PHASE/MISSION 分離、CAS、idempotent full-scope terminal gate
+- [x] T88 — PASS_TESTED（REQ-077）：derived trigger + strict JIT 檔案/kind/digest/consumer 驗證
+- [x] T89 — PASS_TESTED（REQ-078）：SBB decision records、fit-gap、consumer task、rollback
+- [x] T90 — PASS_TESTED（REQ-078,REQ-087）：Compiler PACK03 消費 SBB decision_id/output_digest；單核雙入口
+- [x] T91 — PASS_TESTED（REQ-080）：structural projection 隔離、generic IDs、can_accept_mission=false
+- [x] T92 — PASS_TESTED（REQ-079）：remaining outcomes、next ready tasks、phase open、bounded counters
+- [x] T93 — PASS_TESTED（REQ-081）：D3/D4 red→修補→same oracle 機械比對 report；動態版本
+- [x] T94 — PASS_TESTED（REQ-082）：DF-01..20 + FS/SBB 負向/正向實際測試
+- [x] T95 — PASS_TESTED（REQ-083,REQ-084）：FSAR role + distinct-context 全量 review
+- [x] T96 — PASS_TESTED（REQ-085）：lineage、CR-028、auth-r13、current truth
+- [x] T97 — DOC_CONTRACT_TESTED（REQ-086）：具名工具/技術/工作流覆蓋矩陣、防降級
+- [x] T98 — PASS_TESTED（REQ-087）：AMBP r11 92 REQ/105 task/153 AC、四 Blueprint/OpenSpec/bundle
+- [x] T99 — PASS_TESTED（REQ-087）：GOAL/MASTER/README/profile/plugin bindings 同步
+- [x] T100 — PASS_TESTED（REQ-088）：0.10.0/r11 版本、plugin runtime/scripts、release ZIP
+- [x] T101 — PASS_TESTED（REQ-088）：manifest verify、isolated install tree match、LKG rollback
+- [x] T102 — PASS_TESTED（REQ-089）：full-scope runner/FSAR acceptance、loop audit STRUCTURAL_PASS_ONLY
+- [x] T103 — PASS_TESTED（REQ-089）：AES/PA/CKRS pytest 全綠、secret scan 0
+- [x] T104 — PASS_TESTED（REQ-090）：commit/push/tag v0.10.0/Release/readback；歷史 tags 保留
+- [x] T105 — PASS_TESTED（REQ-091,REQ-092）：self-check/漂移/覆蓋/非阻斷/交接完整

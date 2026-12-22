@@ -27,3 +27,20 @@
 ## r10 全棧落地（2026.12.21-r10 / AES 0.9.0）
 
 真實安裝與鑑定工具鏈（OpenSpec 2.4.1/mise 2026.12.14/REA 7.2.0/zizmor 1.33.1/Node 24.24.0/Python/pytest/Git）、TRC execute_qualification_command、RCC closure strict identity、canonical DAG 修補、loop audit 整合與真實缺陷 EDL；消除現行候選/缺口詞樣；history r9 preserved。
+
+## AMBP r11 Proposal: Full-Scope Evidence-Gated LOOP
+
+
+
+## AMBP r11 / AES 0.10.0 — FSCL（SBB-FSOC-FSAR）增量
+
+- **FSOC** (`AES_FULL_SCOPE_CONTRACT`) 凍結 20 個 r11 outcomes 與 exact cases；r10 72 REQ/83 tasks 以 `lineage.authority_ref` 繼承，不以 ID prefix 推斷。
+- **Authoritative Oracle Lock** (`AES_ORACLE_LOCK`) 綁定 scope digest、typed metrics/op/value/unit 與非數值 expected；下游降級輸出 `ORACLE_DOWNGRADE_DENIED`。
+- **SBB-LI** 保留單一 FDE SBB core，Compiler 設計入口與 Execute 施工入口共用決策記錄；`SBB-DECISIONS.json` 三筆決策投影 PACK03/04。
+- **JIT/TRC** 對 14 能力 exact-set 由 task features 推導 trigger，raw/consumption receipt 必須存在且 task/digest/kind/effect 相符；install task 不得自我消費。
+- **FSAR** 由 distinct context 讀 immutable snapshot，輸出 `AES_FULL_SCOPE_REVIEW`；僅有 findings/verdict，無寫入/Oracle/終態權。
+- **Mission Acceptance** `verify_accept` 分離 TASK/PHASE/MISSION；只有真 `AES_VERIFIED_EXECUTION_LEDGER` + FSAR + binding + CAS 可將 Mission 寫 `ACCEPTED`。
+- **EDL/DF**：D3 缺失 JIT evidence refs、D4 資格化自我消費為 r11 真缺陷；DF-01..20、FS-01..12、SBB-01..10 皆為可重跑測試。
+
+詳細契約與變更：`AMBP/r11/SELF-CHECK-REPORT.md`、`AMBP/r11/BLUEPRINT-TRACEABILITY.tsv`、`AMBP/r11/DESTRUCTIVE-GAP-TESTS.json`。
+

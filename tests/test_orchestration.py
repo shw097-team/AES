@@ -112,9 +112,9 @@ def test_probe_host_token_boundary_no_substring_false_positive():
 
 def test_profile_loads_and_contract_values():
     p = load_profile(ROOT)
-    assert p["profile"] == "aes-joint" and p["product_version"] == "0.9.0"
-    assert p["ambp_revision"] == "2026.12.21-r10"
-    assert p["plugin_bindings"]["ckrs"] == "0.6.0"
+    assert p["profile"] == "aes-joint" and p["product_version"] == "0.10.0"
+    assert p["ambp_revision"] == "2026.12.22-r11"
+    assert p["plugin_bindings"]["ckrs"] == "0.7.0"
     assert p["max_delivery_rounds"] == 3
     assert p["lanes"]["shared_max_active_children"] == 3
     assert p["lanes"]["ckrs_full_min_readonly_lanes"] == 2

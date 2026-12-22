@@ -82,3 +82,25 @@ T80	T79	core/AES.lock.json;core/profiles/aes-joint.json;plugin-dist/aes;release	
 T81	T80	evidence/r10;DELIVERY-MANIFEST.json	PASS_TESTED（REQ-071）：r10 evidence（toolchain/EDL/loop audit/pytest/secret scan/install probe/release receipt/self-check）
 T82	T74,T81	tests;evidence/r10	PASS_TESTED（REQ-071）：AES full pytest＋PA/CKRS 回歸＋CI 同 SHA success
 T83	T82	repo;remote	PASS_TESTED（REQ-072）：commit/push/tag v0.9.0/Release/readback；歷史 r9/舊 tags bytes 保留
+T84	T83	scripts/qualify_toolchain_r11.py;core/toolchains/r11-toolchain.json;evidence/r11/toolchain	PASS_TESTED（REQ-077）：8 工具真實 probe＋下游 consumer receipts；qualification 與 consumption 分離
+T85	T84	src/aes/full_scope.py;src/aes/closure.py;AMBP/full_scope;tests/test_ambp_r11_upgrade.py	PASS_TESTED（REQ-073,REQ-074）：generic FSOC/lineage/Oracle Lock/scope preservation
+T86	T84	src/aes/full_scope.py;src/aes/capability_routing.py;scripts/full_scope_gate.py;tests/test_ambp_r11_upgrade.py	PASS_TESTED（REQ-076,REQ-077）：verified execution ledger + FSAR review + 真消費
+T87	T85	src/aes/orchestrator.py;tests/test_ambp_r11_upgrade.py	PASS_TESTED（REQ-075）：TASK/PHASE/MISSION 分離、CAS、idempotent full-scope terminal gate
+T88	T84	src/aes/capability_routing.py;src/aes/loop_audit.py;evidence/r11/capability-routing-decisions.json	PASS_TESTED（REQ-077）：derived trigger + strict JIT 檔案/kind/digest/consumer 驗證
+T89	T85	AMBP/r11/SBB-DECISIONS.json;AMBP/r11/SBB-DECISIONS.tsv;src/aes/full_scope.py	PASS_TESTED（REQ-078）：SBB decision records、fit-gap、consumer task、rollback
+T90	T89	AMBP/sources.json;AMBP/bundle;AMBP/openspec	PASS_TESTED（REQ-078,REQ-087）：Compiler PACK03 消費 SBB decision_id/output_digest；單核雙入口
+T91	T85	src/aes/loop_audit.py;src/aes/closure.py;tests/test_ambp_r11_upgrade.py	PASS_TESTED（REQ-080）：structural projection 隔離、generic IDs、can_accept_mission=false
+T92	T87	src/aes/full_scope.py;core/profiles/aes-joint.json;tests/test_ambp_r11_upgrade.py	PASS_TESTED（REQ-079）：remaining outcomes、next ready tasks、phase open、bounded counters
+T93	T84	scripts/edl_r11_report.py;evidence/r11/dogfood	PASS_TESTED（REQ-081）：D3/D4 red→修補→same oracle 機械比對 report；動態版本
+T94	T86,T91	tests/test_ambp_r11_upgrade.py;AMBP/r11/DESTRUCTIVE-GAP-TESTS.json	PASS_TESTED（REQ-082）：DF-01..20 + FS/SBB 負向/正向實際測試
+T95	T86	.codex/agents/aes_scope_reviewer.toml;evidence/r11/full-scope/fsar-review.json	PASS_TESTED（REQ-083,REQ-084）：FSAR role + distinct-context 全量 review
+T96	T85	AMBP/sources.json;AMBP/governance/CR-REGISTER.md;AMBP/OWNER-AUTHORIZATION-2026-12-22-r13.md	PASS_TESTED（REQ-085）：lineage、CR-028、auth-r13、current truth
+T97	T89	AMBP/r11/TOOLCHAIN-COVERAGE.tsv;AMBP/r11/DRIFT-AND-COVERAGE-AUDIT.md	DOC_CONTRACT_TESTED（REQ-086）：具名工具/技術/工作流覆蓋矩陣、防降級
+T98	T90,T96	AMBP/sources.json;AMBP/blueprint;AMBP/openspec;AMBP/bundle	PASS_TESTED（REQ-087）：AMBP r11 92 REQ/105 task/153 AC、四 Blueprint/OpenSpec/bundle
+T99	T98	AMBP/GOAL.md;AMBP/MASTER-BLUEPRINT.md;AMBP/README.md;core/profiles/aes-joint.json	PASS_TESTED（REQ-087）：GOAL/MASTER/README/profile/plugin bindings 同步
+T100	T99	src/aes/__init__.py;pyproject.toml;core/AES.lock.json;plugin-dist/aes;release/aes-0.10.0-plugin.zip	PASS_TESTED（REQ-088）：0.10.0/r11 版本、plugin runtime/scripts、release ZIP
+T101	T100	DELIVERY-MANIFEST.json;evidence/r11/install-probe.json;evidence/r11/RELEASE-RECEIPT.json	PASS_TESTED（REQ-088）：manifest verify、isolated install tree match、LKG rollback
+T102	T93,T94,T95,T101	evidence/r11/full-scope;AMBP/r11/FULL-SCOPE-ACCEPTANCE.json;evidence/r11/loop-audit.json	PASS_TESTED（REQ-089）：full-scope runner/FSAR acceptance、loop audit STRUCTURAL_PASS_ONLY
+T103	T102	evidence/r11;tests;evidence/r11/secret-scan.json	PASS_TESTED（REQ-089）：AES/PA/CKRS pytest 全綠、secret scan 0
+T104	T103	repo;remote;evidence/r11/remote-readback.json	PASS_TESTED（REQ-090）：commit/push/tag v0.10.0/Release/readback；歷史 tags 保留
+T105	T97,T103	AMBP/r11/SELF-CHECK-REPORT.md;AMBP/r11/BLUEPRINT-TRACEABILITY.tsv;CLOSEOUT.md;HANDOFF.md	PASS_TESTED（REQ-091,REQ-092）：self-check/漂移/覆蓋/非阻斷/交接完整

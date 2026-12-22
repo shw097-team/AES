@@ -1,0 +1,74 @@
+{
+  "ok": true,
+  "product": "AES",
+  "version": "0.5.0",
+  "ambp_revision": "2026.12.20-r5",
+  "steps": {
+    "host_probe": {
+      "ok": true,
+      "status": "AVAILABLE",
+      "plan_available": false,
+      "plan_mode": "portable_execplan_fallback",
+      "missing": []
+    },
+    "plan_validate": {
+      "ok": true,
+      "topological_order": [
+        "T13",
+        "T14",
+        "T15",
+        "T16",
+        "T17"
+      ]
+    },
+    "activation_gate": {
+      "ok": true,
+      "mode": "M2",
+      "activation_id": "act-5c3c489dac0f3505",
+      "unactivated_begin_refused": "ACTIVATION_REQUIRED"
+    },
+    "round_guard": {
+      "ok": true,
+      "round3_state": "EXHAUSTED",
+      "fourth_begin_refused": "TERMINAL_STATE"
+    },
+    "ckrs_binding": {
+      "ok": true,
+      "contract": "ckrs-v0.5.0",
+      "jit_status": "COMPLETE",
+      "manifest_verified": true,
+      "activation_accepts_binding": true
+    },
+    "cee_demo": {
+      "synthetic": true,
+      "verdict": "PASS",
+      "claim_scope": "DESCRIPTIVE_ONLY",
+      "g0": true,
+      "g1": true,
+      "g2": true
+    },
+    "ambp_bundle": {
+      "ok": true,
+      "bundle_digest": "e57d28c0e6f62c7cb72823fec9c7c3a73a5a3a3051dc77125ba2f115977619cb",
+      "content_digest": "b917615d16c3ba3ed1f348867787ca50d116e4c0f02b19d6771151a474e5fad0",
+      "revision": "2026.12.20-r5",
+      "files_verified": 6
+    },
+    "ckrs_live_binding": {
+      "ok": true,
+      "status": "VERIFIED_READBACK",
+      "obs_version": "0.5.0",
+      "obs_plugin_tree_sha256": "6fbabda2abf9252a32d7660966f5b33d1d688dfbab92f238068c3cab8e7ce82f",
+      "expected_version": "0.5.0",
+      "expected_plugin_tree_sha256": "6fbabda2abf9252a32d7660966f5b33d1d688dfbab92f238068c3cab8e7ce82f",
+      "runtime_dependency_on_pa_ases": false,
+      "basis": "CLI_VERSION_AND_TREE_READBACK_NOT_ATTESTATION"
+    }
+  },
+  "limitations": [
+    "Host probe uses a fixed caller-supplied tool list fixture; not host attestation and it does not prove the host lacks native Plan.",
+    "CKRS v0.5.0 binding is structural TEST_ENV_ONLY (host_authenticity_verified=false).",
+    "CEE demo uses synthetic values only; claim_scope DESCRIPTIVE_ONLY; not evidence.",
+    "AMBP r5 is approved-for-construction as a document baseline only; R2-P0..P8 runtime, native Plan E2E, formal release and external HOLDs remain PLANNED/LIMITED/NOT_AUTHORIZED/PENDING."
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "kind": "AES_EDL_DOGFOOD_REPORT",
+  "tier": "B_REAL_TASK_FIXTURE",
+  "version": "0.8.0",
+  "ambp_revision": "2026.12.21-r9",
+  "subject": "scripts/edl_dogfood.py",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "status": "IMPROVED",
+  "before": {
+    "returncode": 1,
+    "raw_ref": "before-raw.txt",
+    "raw_sha256": "0f6b7088c3f82c3e87a5751e69feaf6b70ad8251e2dc8dabddfb8214ebaf2c7a",
+    "tail": "dout _______________________________\n\n    def test_add_holdout():\n>       assert add(10, 20) == 30\nE       assert -10 == 30\nE        +  where -10 = add(10, 20)\n\ntest_holdout.py:5: AssertionError\n=========================== short test summary info ===========================\nFAILED test_calc.py::test_add - assert -1 == 5\nFAILED test_holdout.py::test_add_holdout - assert -10 == 30\n2 failed in 0.21s\n"
+  },
+  "after": {
+    "returncode": 0,
+    "raw_ref": "after-raw.txt",
+    "raw_sha256": "cdf8d13a3f141b449c7d92c9b86d6fd681de17445a1d661236b92f93860eafac",
+    "tail": "..                                                                       [100%]\n2 passed in 0.02s\n"
+  },
+  "oracle_digest": "50ac3100729db17686b83c8e174fd57054ebec35c306da698bd9f07543881d20",
+  "oracle_digest_after": "50ac3100729db17686b83c8e174fd57054ebec35c306da698bd9f07543881d20",
+  "same_oracle": true,
+  "metrics": {
+    "repaired_defects": 1,
+    "actual_defects": 1,
+    "regression_failures": 0,
+    "wall_seconds": 2.0,
+    "tokens": "NOT_MEASURED",
+    "cost": "NOT_MEASURED"
+  },
+  "rollback": "discard temp workdir; baseline code not modified"
+}

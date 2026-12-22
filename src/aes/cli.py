@@ -113,8 +113,9 @@ def _check_live_ckrs(plugin_root: str | Path, profile: dict) -> dict:
         return {"ok": False, "status": "CLI_JSON_INVALID", "error": str(exc)}
     if not isinstance(observed, dict):
         return {"ok": False, "status": "CLI_JSON_INVALID", "error": "version output must be a JSON object"}
-    expected_version = (profile.get("plugin_bindings") or {}).get("ckrs")
-    expected_tree = profile.get("ckrs_plugin_tree_sha256")
+    pin = profile.get("ckrs_product_pin") if isinstance(profile.get("ckrs_product_pin"), dict) else {}
+    expected_version = pin.get("version") or (profile.get("plugin_bindings") or {}).get("ckrs")
+    expected_tree = pin.get("tree_sha256") or profile.get("ckrs_plugin_tree_sha256")
     obs_tree = observed.get("plugin_tree_sha256")
     verified = (
         expected_tree is not None

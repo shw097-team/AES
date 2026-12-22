@@ -1,0 +1,177 @@
+{
+ "kind": "NativeOrchestrationReceipt",
+ "schema_version": 1,
+ "created_at": "2026-12-19T07:17:41Z",
+ "run_dir": "C:\\Projects\\Agent_Workspace\\PA-ASES_ES_Workspace\\AES-PAASES-CKRS-integration-upgrade-research-2026.12.19\\run",
+ "goal": {
+  "tool": "goals__get_goal",
+  "id": "01a28c81-e809-7531-a9d3-bd2b83eebafb",
+  "status": "paused",
+  "note": "Host goal bound at turn start (objective matches goal-card); observed status=paused via goals__get_goal; single-Goal rule honored, no duplicate goal created."
+ },
+ "exec_plan": {
+  "tool": "portable_execplan_fallback",
+  "ref": "execplan.json",
+  "mode": "portable_execplan_fallback",
+  "digest": "52963cedeb9acbf9afdc7ae73bf53840ef958cc27576d06e38c1dc895b2ee4c8",
+  "fallback_reason": "host-activation-probe: plan_available=false; this host tool catalog exposes no standalone native Plan/update_plan tool, so ExecPlan is a portable run artifact (LIMITED fallback, not native plan execution)"
+ },
+ "research_gate": "CKRS_NATIVE_ORCHESTRATION_GATE_V1",
+ "subagents": [
+  {
+   "agent_id": "01a28d21-6d65-7583-bb57-d9b4b6c6e4d5",
+   "lane": "lane-1-evidence",
+   "prompt_ref": "lane-1.md",
+   "read_only": true,
+   "canonical_writer": false,
+   "status": "completed",
+   "output_ref": "lanes/lane-1-evidence.md",
+   "nickname": "Tesla"
+  },
+  {
+   "agent_id": "01a28d21-6ded-7ad1-ba6d-cf5701d66ced",
+   "lane": "lane-2-counterevidence",
+   "prompt_ref": "lane-2.md",
+   "read_only": true,
+   "canonical_writer": false,
+   "status": "completed",
+   "output_ref": "lanes/lane-2-counterevidence.md",
+   "nickname": "Epicurus"
+  },
+  {
+   "agent_id": "01a28d21-6e3b-7fe3-8f09-717f365dc90e",
+   "lane": "lane-3-design",
+   "prompt_ref": "lane-2.md",
+   "read_only": true,
+   "canonical_writer": false,
+   "status": "completed",
+   "output_ref": "lanes/lane-3-design.md",
+   "nickname": "Sartre"
+  },
+  {
+   "agent_id": "01a28d21-6eec-72e3-9fe1-2a051ddab67e",
+   "lane": "lane-4-web",
+   "prompt_ref": "lane-2.md",
+   "read_only": true,
+   "canonical_writer": false,
+   "status": "completed",
+   "output_ref": "lanes/lane-4-web.md",
+   "nickname": "Halley"
+  }
+ ],
+ "events": [
+  {
+   "type": "spawn",
+   "agent_id": "01a28d21-6d65-7583-bb57-d9b4b6c6e4d5",
+   "call_id": "main-spawn-1-01a28d21",
+   "tool": "multi_agent_v1__spawn_agent",
+   "at": "2026-12-19T07:17:41Z"
+  },
+  {
+   "type": "wait",
+   "agent_id": "01a28d21-6d65-7583-bb57-d9b4b6c6e4d5",
+   "call_id": "main-wait-1-01a28d21",
+   "tool": "multi_agent_v1__wait_agent",
+   "at": "2026-12-19T07:17:41Z"
+  },
+  {
+   "type": "close",
+   "agent_id": "01a28d21-6d65-7583-bb57-d9b4b6c6e4d5",
+   "call_id": "main-close-1-01a28d21",
+   "tool": "multi_agent_v1__close_agent",
+   "at": "2026-12-19T07:17:41Z"
+  },
+  {
+   "type": "spawn",
+   "agent_id": "01a28d21-6ded-7ad1-ba6d-cf5701d66ced",
+   "call_id": "main-spawn-2-01a28d21",
+   "tool": "multi_agent_v1__spawn_agent",
+   "at": "2026-12-19T07:17:41Z"
+  },
+  {
+   "type": "wait",
+   "agent_id": "01a28d21-6ded-7ad1-ba6d-cf5701d66ced",
+   "call_id": "main-wait-2-01a28d21",
+   "tool": "multi_agent_v1__wait_agent",
+   "at": "2026-12-19T07:17:41Z"
+  },
+  {
+   "type": "close",
+   "agent_id": "01a28d21-6ded-7ad1-ba6d-cf5701d66ced",
+   "call_id": "main-close-2-01a28d21",
+   "tool": "multi_agent_v1__close_agent",
+   "at": "2026-12-19T07:17:41Z"
+  },
+  {
+   "type": "spawn",
+   "agent_id": "01a28d21-6e3b-7fe3-8f09-717f365dc90e",
+   "call_id": "main-spawn-3-01a28d21",
+   "tool": "multi_agent_v1__spawn_agent",
+   "at": "2026-12-19T07:17:41Z"
+  },
+  {
+   "type": "wait",
+   "agent_id": "01a28d21-6e3b-7fe3-8f09-717f365dc90e",
+   "call_id": "main-wait-3-01a28d21",
+   "tool": "multi_agent_v1__wait_agent",
+   "at": "2026-12-19T07:17:41Z"
+  },
+  {
+   "type": "close",
+   "agent_id": "01a28d21-6e3b-7fe3-8f09-717f365dc90e",
+   "call_id": "main-close-3-01a28d21",
+   "tool": "multi_agent_v1__close_agent",
+   "at": "2026-12-19T07:17:41Z"
+  },
+  {
+   "type": "spawn",
+   "agent_id": "01a28d21-6eec-72e3-9fe1-2a051ddab67e",
+   "call_id": "main-spawn-4-01a28d21",
+   "tool": "multi_agent_v1__spawn_agent",
+   "at": "2026-12-19T07:17:41Z"
+  },
+  {
+   "type": "wait",
+   "agent_id": "01a28d21-6eec-72e3-9fe1-2a051ddab67e",
+   "call_id": "main-wait-4-01a28d21",
+   "tool": "multi_agent_v1__wait_agent",
+   "at": "2026-12-19T07:17:41Z"
+  },
+  {
+   "type": "close",
+   "agent_id": "01a28d21-6eec-72e3-9fe1-2a051ddab67e",
+   "call_id": "main-close-4-01a28d21",
+   "tool": "multi_agent_v1__close_agent",
+   "at": "2026-12-19T07:17:41Z"
+  }
+ ],
+ "event_basis": "Native host tool calls executed by Main (multi_agent_v1__spawn_agent x4, wait_agent x4, close_agent x4); tool results exposed agent ids/status but not host call_id, so call_id is Main-assigned opaque id. Unsigned structural receipt, not cryptographic host attestation.",
+ "main": {
+  "canonical_writer": true,
+  "tool_surface_probe": "host-activation-probe.json"
+ },
+ "canonical_parallel_writers": 0,
+ "run_binding": {
+  "brief_sha256": "5028a282efced0cc1be9dda8a7d975cb12549c82485591e900031b1898ee2175",
+  "goal_card_sha256": "54386332f4f7636d0415d080070a3d6a43e8675fb78abf22ee3258e366f4a14d",
+  "execplan_sha256": "52963cedeb9acbf9afdc7ae73bf53840ef958cc27576d06e38c1dc895b2ee4c8"
+ },
+ "limitations": [
+  "Unsigned host event structure + run binding only; host_authenticity_verified=false per CKRS 0.6.1.",
+  "Four read-only lanes returned candidate findings; Main is sole canonical writer.",
+  "All lanes were closed after completion; outputs persisted under lanes/ outside run-dir gate-bound files."
+ ],
+ "phase": "completion",
+ "completed_at": "2026-12-19T07:24:13Z",
+ "canonical_report_ref": "research-report.md",
+ "canonical_report_sha256": "c33792caae1e97e88f4f554ebecee04994efc02137672260d645967c97aa72dd",
+ "outputs": [
+  "research-report.md",
+  "report-audit.json",
+  "evidence/evidence-result.json",
+  "outline.md",
+  "searches/batch-1/batch-ledger.json",
+  "searches/batch-2/batch-ledger.json"
+ ],
+ "note": "Completion verification reuses the 4 read-only lanes (all completed and closed) + run binding; structural TEST_ENV_ONLY only, host_authenticity_verified=false."
+}

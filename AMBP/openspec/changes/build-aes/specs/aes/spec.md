@@ -619,3 +619,57 @@ r10 升格、推送與 readback：release/aes-0.9.0-plugin.zip、DELIVERY-MANIFE
 #### Scenario: r10 升格、推送與 readback
 - **WHEN** 驗證 REQ-AES-072 的實作、負測與 runtime 輸出
 - **THEN** 合規輸入通過；缺件、tamper、版本漂移或失敗證據 fail-closed，並保留 TEST_ENV_ONLY raw evidence。
+
+## AMBP r11 / AES 0.10.0 — FSCL Requirements
+
+### Requirement: REQ-AES-073 — FSOC 全量承諾與通用 lineage：AES_FULL_SCOPE_CONTRACT 凍結 required outcomes/source_refs/cases/statement；closure/full_scope 採任意 ID namespace，禁止以 numeric prefix 或 ID<49 推歷史完成；移除／optionalize 必須有 owner CR + authorized_scope_changes，缺 lineage_ref 的 VERIFIED_SAME_OUTCOME fail-closed。
+
+### Requirement: REQ-AES-074 — Authoritative Oracle Lock：AES_ORACLE_LOCK bound scope_digest/owner_authority_ref/case exact-set；metrics 含 op/value/unit 與非數值 expected；compare_oracle_locks 拒任何降級（ORACLE_DOWNGRADE_DENIED），更嚴允許、正式 owner change ref 例外；不得硬編 CNPGP 85/75/80。
+
+### Requirement: REQ-AES-075 — Mission Acceptance 交易閘門：verify_accept 支援 TASK/PHASE/MISSION；legacy/無 scope 只算局部不終結；TASK/PHASE 保持 Mission EXECUTING；MISSION 必須 full_scope_ref、exact required cases、FSOC/Oracle/ledger/FSAR/binding 同步、expected_state_revision CAS、唯一 idempotent binding，全量失敗不得寫 ACCEPTED。
+
+### Requirement: REQ-AES-076 — Verified Execution Evidence + FSAR：AES_VERIFIED_EXECUTION_LEDGER 每 required case 必須有真實 argv/exit/raw_ref+sha256/producer_receipt_ref/assertion_id/subject_digest/build_digest/oracle_digest；結構合成不得冒充；FSAR 必須 distinct context、immutable snapshot 機制、scope/candidate/build/oracle/plan binding、全 required outcomes、零 blocking finding。
+
+### Requirement: REQ-AES-077 — JIT/TRC 真消費：strict evaluator 驗 raw/consumption 檔案存在、JSON capability/producer/consumer/task/output_digest/input_digest/effect；trigger 由 task_features 推導且 mismatch deny；TRC qualified 與 ACTIVE consumption 分離，install/qualification task 自我消費拒絕；8 工具全部具下游 consumer receipt，REA CONDITIONAL_JIT。
+
+### Requirement: REQ-AES-078 — SBB-LI 單核雙入口三階段：保留 pa_ases.sbb 唯一 core；SBB_DECISION_RECORD 必含 outcome/trigger/source/candidates/decision/fit_gap/pin/authority/consumer task/rollback/output_digest；Compiler PACK03/04 具 decision_id/digest 消費證明；Trigger 從需求特徵推導，無同需求決策不得架構凍結；禁止第二 runtime/靜默替換/非法安裝。
+
+### Requirement: REQ-AES-079 — 有界自主 LOOP：full_scope.remaining_outcomes 與 next_ready_tasks 以凍結 required outcomes 驅動下一批；phase acceptance 保留 remaining；三個 active children、3 delivery rounds、5 engineering loops、每根因 2 策略、resume 不重置、UNKNOWN 先 reconcile；不新增 scheduler。
+
+### Requirement: REQ-AES-080 — 結構稽核隔離：loop_audit 只出 STRUCTURAL_PASS_ONLY、authority=STRUCTURAL_ONLY、can_accept_mission=false；內建 ledger kind=AES_STRUCTURAL_PROJECTION_LEDGER、structural_projection=true、raw_ref=STRUCTURAL_PROJECTION_ONLY；不得作為 Mission Acceptance；closure generic IDs/lineage 無 hardcode。
+
+### Requirement: REQ-AES-081 — EDL r11 真實演化量測：承接 D3（missing JIT evidence refs accepted）與 D4（T71 自我消費 accepted）同 oracle red→修補→after green；same_oracle 由 before/after oracle 檔案 sha256 相等機械計算；version/ambp_revision 動態相符；cost/time/token 缺值 NOT_MEASURED；dogfood_p8 header 不再硬編舊版。
+
+### Requirement: REQ-AES-082 — DF-01..20 跨專案 dogfood 永久回歸：負向覆蓋 Oracle 降級、假 PASS/缺 argv/assertion、Reviewer 缺 subject/build/stale/self、語義 kind 錯配、NOT_RUN、Current Truth 衝突、stale ref、scope 衝突/漏覆蓋、partial exact cases、結構 ledger、phase/mission、witness JIT、patch regression；正向覆蓋全量真實證據可一次 MISSION_ACCEPTED 與 Deliver。
+
+### Requirement: REQ-AES-083 — FSAR native role 與獨立性邊界：新增 .codex/agents/aes_scope_reviewer.toml，要求 fresh context、immutable/read-only snapshot、原意→成果重建、不可修 code/oracle/terminal state；TOML 不冒充 sandbox，claim ceiling 固定 LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED，不要求外部 J5 簽章阻斷私用。
+
+### Requirement: REQ-AES-084 — FSAR finding-to-repair：review 輸出 covered/missing outcomes、unsupported acceptances、blocking findings、repair tasks 與 regression；Main 唯一寫入；review 不可自簽 Mission；findings 缺受影響 outcome/repair/regression 不能通過；不新增只拒收不修補的 gate 堆棧。
+
+### Requirement: REQ-AES-085 — Current Truth / lineage / supersession：sources.lineage 顯式記錄 r10 baseline 72 REQ/83 Task 與 authority_ref；r11 新 20 REQ active；CR-AES-028 與 Owner authorization r13 存在；stale evidence ref 回報 RAW_REF_MISSING；owner change ref 才能 supersede；輸出衍生自單一來源不可手改 summary。
+
+### Requirement: REQ-AES-086 — 工具/技術/選型/工作流/開源覆蓋與防降級：AMBP/r11/TOOLCHAIN-COVERAGE.tsv 具名列 8 qualified tools、Native Codex、CKRS、QMD、Docling/parsers、Playwright、Spec Kit、Temporal/LangGraph、CEE；disposition 具名；FOURTH_RUNTIME=0、NEW_SCHEDULERS=0、CEE DESCRIPTIVE_ONLY、ruleset 不改；無 PLANNED/UNIMPLEMENTED/CANDIDATE_ACTIVE 現行詞樣。
+
+### Requirement: REQ-AES-087 — AMBP r11 全量編制：sources 29 turns、92 REQ、105 DAG、153 AC；新增 REQ-073..092／T84..T105／AC-118..153；四 Blueprint、OpenSpec spec/design/proposal/tasks、GOAL/MASTER/README/CR-028/auth-r13/SBB decisions/full_scope spec 完整；以 Blueprint Compiler 0.5.0 契約（相容 0.4.0 runtime）編譯 6 成員 bundle，digest 與 lock 同步，歷史 r10/r9 不改。
+
+### Requirement: REQ-AES-088 — 版本 0.10.0／封裝同步：src/aes/__init__.py、pyproject、plugin-dist plugin manifests、core/profile/lock、plugin runtime/scripts、release/aes-0.10.0-plugin.zip 一致；DELIVERY-MANIFEST 全檔 SHA-256 verify；isolated install probe tree match 與 LKG v0.9.0 rollback。
+
+### Requirement: REQ-AES-089 — r11 證據與全量回歸：evidence/r11 含 pytest-AES/PA/CKRS raw、loop-audit、toolchain probes/consumer receipts、capability decisions、full-scope raw/ledger/binding/FSAR review/acceptance-result、EDL D3/D4 red/after/report、secret scan 0、install probe、release receipt、self-check/loop-log；FSAR distinct-context review 實跑；loop audit STRUCTURAL_PASS_ONLY。
+
+### Requirement: REQ-AES-090 — r11 升格／推送／readback：commit main、push、annotated tag v0.10.0、GitHub Release 與 assets、remote main/tag/CI readback；歷史 v0.5.0–v0.9.0 tags/ZIP bytes/evidence 不改寫；ruleset/required checks 不改；本地/遠端 claim ceiling 分開。
+
+### Requirement: REQ-AES-091 — CNPGP D1–D5 通用防線：以領域無關 Oracle 鎖、typed evidence kind、shared batch per-case assertion、subject/build binding、NOT_RUN/HOLD scoped、lineage/supersession 回歸；不硬編遊戲門檻或音訊/GPU adapter；無真實環境的項目保持 scoped NOT_RUN，不冒稱實跑。
+
+### Requirement: REQ-AES-092 — 單一 Owner/Main/非阻斷邊界：Main 唯一 canonical writer、owner_count=1；作品授權/外部評測/J5 宿主簽章只列 nonblocking advisory；秘密只由記憶體 helper 使用不進 repo/log/argv/artifact；TEST_ENV_ONLY、host_authenticity_verified=false；無第四 plugin/runtime/scheduler。
+
+#### Scenario: Oracle downgrade denied
+- WHEN downstream rubric lowers the authoritative threshold
+- THEN compare_oracle_locks returns ORACLE_DOWNGRADE_DENIED.
+
+#### Scenario: Partial phase stays open
+- WHEN a phase acceptance succeeds while required outcomes remain
+- THEN the Mission remains EXECUTING.
+
+#### Scenario: Full scope accepted once
+- WHEN verified execution ledger and FSAR cover the complete frozen scope
+- THEN the unique Mission ACCEPTED binding is written.

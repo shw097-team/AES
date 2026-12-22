@@ -1,0 +1,73 @@
+{
+  "ok": true,
+  "product": "AES",
+  "version": "0.4.0",
+  "ambp_revision": "2026.12.20-r4",
+  "steps": {
+    "host_probe": {
+      "ok": true,
+      "status": "AVAILABLE",
+      "plan_available": false,
+      "plan_mode": "portable_execplan_fallback",
+      "missing": []
+    },
+    "plan_validate": {
+      "ok": true,
+      "topological_order": [
+        "T13",
+        "T14",
+        "T15",
+        "T16",
+        "T17"
+      ]
+    },
+    "activation_gate": {
+      "ok": true,
+      "mode": "M2",
+      "activation_id": "act-0638395698c31ba9",
+      "unactivated_begin_refused": "ACTIVATION_REQUIRED"
+    },
+    "round_guard": {
+      "ok": true,
+      "round3_state": "EXHAUSTED",
+      "fourth_begin_refused": "TERMINAL_STATE"
+    },
+    "ckrs_binding": {
+      "ok": true,
+      "contract": "ckrs-v0.5.0",
+      "jit_status": "COMPLETE",
+      "manifest_verified": true,
+      "activation_accepts_binding": true
+    },
+    "cee_demo": {
+      "synthetic": true,
+      "verdict": "PASS",
+      "claim_scope": "DESCRIPTIVE_ONLY",
+      "g0": true,
+      "g1": true,
+      "g2": true
+    },
+    "ambp_bundle": {
+      "ok": true,
+      "bundle_digest": "0bd74e55fd94ab15edfb88ace103142d81ec36ec77456074c899e36821f3e375",
+      "revision": "2026.12.20-r4",
+      "files_verified": 6
+    },
+    "ckrs_live_binding": {
+      "ok": true,
+      "status": "VERIFIED_READBACK",
+      "obs_version": "0.5.0",
+      "obs_plugin_tree_sha256": "6fbabda2abf9252a32d7660966f5b33d1d688dfbab92f238068c3cab8e7ce82f",
+      "expected_version": "0.5.0",
+      "expected_plugin_tree_sha256": "6fbabda2abf9252a32d7660966f5b33d1d688dfbab92f238068c3cab8e7ce82f",
+      "runtime_dependency_on_pa_ases": false,
+      "basis": "CLI_VERSION_AND_TREE_READBACK_NOT_ATTESTATION"
+    }
+  },
+  "limitations": [
+    "Host probe uses caller-supplied tool list; not host attestation.",
+    "CKRS v0.5.0 binding is structural TEST_ENV_ONLY (host_authenticity_verified=false).",
+    "CEE demo uses synthetic values only; claim_scope DESCRIPTIVE_ONLY; not evidence.",
+    "native Plan E2E, formal release and external HOLDs remain LIMITED/NOT_AUTHORIZED/PENDING."
+  ]
+}

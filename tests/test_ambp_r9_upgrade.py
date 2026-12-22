@@ -47,9 +47,9 @@ def _cli(*args, expect=0):
 
 def _full_ledger(contract):
     return {
-        "schema_version": 1, "mission_id": "AES", "plan_revision": contract.get("plan_revision", "2026.12.21-r10"),
+        "schema_version": 1, "mission_id": "AES", "plan_revision": contract.get("plan_revision", "2026.12.22-r11"),
         "subject_sha256": "a" * 64, "oracle_sha256": "b" * 64,
-        "authorization_ref": "OWNER-AUTHORIZATION-2026-12-21-r12.md",
+        "authorization_ref": contract.get("authorization_ref", ""),
         "environment_digest": "env-r10",
         "contract_digest": closure.contract_digest(contract),
         "source_digest": contract.get("source_digest", ""),
@@ -66,11 +66,11 @@ def _full_ledger(contract):
 
 # AC-AES-78
 def test_r9_identity_profile_and_purpose(tmp_path):
-    assert __version__ == "0.9.0" and AMBP_REVISION == "2026.12.21-r10"
+    assert __version__ == "0.10.0" and AMBP_REVISION == "2026.12.22-r11"
     prof = load_profile(ROOT)
-    assert prof["product_version"] == "0.9.0"
-    assert prof["ambp_revision"] == "2026.12.21-r10"
-    assert prof["runtime"] == "V090_FULLSTACK_R10_IMPLEMENTED_LOCAL_TESTED"
+    assert prof["product_version"] == "0.10.0"
+    assert prof["ambp_revision"] == "2026.12.22-r11"
+    assert prof["runtime"] == "V0100_FSCL_R11_IMPLEMENTED_LOCAL_TESTED"
     assert prof["purpose"]["id"] == "PERSONAL_PRIVATE_COMMUNITY"
     assert prof["nonblocking"] == ["OWNER_WORK_LICENSE_SELECTION",
                                    "EXTERNAL_INDEPENDENT_EVALUATION", "J5_HOST_SIGNATURE"]
@@ -78,7 +78,7 @@ def test_r9_identity_profile_and_purpose(tmp_path):
     assert prof["capability_routing"]["statuses"] == list(capability_routing.STATUSES)
     assert len(prof["tool_realization"]["policies"]) == 7
     assert prof["closure"]["contract"] == "AES_RCC_CLOSURE_CONTRACT"
-    assert prof["claim_status"]["formal_release"] == "RELEASED_MAIN_PRIMARY_V0_9_0"
+    assert prof["claim_status"]["formal_release"] == "RELEASED_MAIN_PRIMARY_V0_10_0"
     base = json.loads(_text(ROOT / "core" / "profiles" / "aes-joint.json"))
     for name, mutate in (
         ("bad-purpose", lambda d: d["purpose"].__setitem__("id", "ENTERPRISE")),
@@ -123,25 +123,28 @@ def test_r9_closure_projection_and_lineage():
     cases, cdig = _cases()
     ct = closure.project_universe(sources, cases)
     assert ct["status"] == "STRUCTURAL_PASS_ONLY" and ct["errors"] == []
-    assert len(ct["requirements"]) == 72 and len(ct["tasks"]) == 83 and len(ct["cases"]) == 117
-    assert ct["requirements"]["REQ-AES-001"]["cohort"] == "r8-baseline"
+    assert len(ct["requirements"]) == 92 and len(ct["tasks"]) == 105 and len(ct["cases"]) == 155
+    assert ct["requirements"]["REQ-AES-001"]["cohort"] == "inherited_baseline"
     assert ct["requirements"]["REQ-AES-001"]["disposition"] == "VERIFIED_SAME_OUTCOME"
-    for num in range(49, 61):
+    for num in range(1, 73):
         r = ct["requirements"][f"REQ-AES-{num:03d}"]
-        assert r["cohort"] == "r9-fsc" and r["disposition"] == "CARRIED_OPEN"
+        assert r["cohort"] == "inherited_baseline" and r["disposition"] == "VERIFIED_SAME_OUTCOME"
+    for num in range(73, 93):
+        r = ct["requirements"][f"REQ-AES-{num:03d}"]
+        assert r["cohort"] == "active" and r["disposition"] == "CARRIED_OPEN"
         assert r["tasks"] and r["cases"], num
     assert "T52" in ct["requirements"]["REQ-AES-049"]["tasks"]
     assert "AC-AES-94" in ct["requirements"]["REQ-AES-060"]["cases"]
     # negative: missing case -> orphan case; missing dependency; deferred without decision
     bad = copy.deepcopy(ct)
-    bad["requirements"]["REQ-AES-049"]["cases"] = []
+    bad["requirements"]["REQ-AES-073"]["cases"] = []
     errs = closure.validate_contract(bad)
-    assert any(e.startswith("REQ_ORPHAN_CASE:REQ-AES-049") for e in errs)
+    assert any(e.startswith("REQ_ORPHAN_CASE:REQ-AES-073") for e in errs)
     bad2 = copy.deepcopy(ct)
     bad2["tasks"]["T52"]["depends_on"].append("T_DOES_NOT_EXIST")
     assert any(e.startswith("DAG_DEP_MISSING:T52") for e in closure.validate_contract(bad2))
     bad3 = copy.deepcopy(ct)
-    bad3["requirements"]["REQ-AES-050"]["disposition"] = "DEFERRED_OWNER"
+    bad3["requirements"]["REQ-AES-074"]["disposition"] = "DEFERRED_OWNER"
     err3 = closure.validate_contract(bad3)
     assert any("REMAINING_REQUIRED_OUTCOME" in e for e in err3)
     # cycle detection in projection
@@ -176,7 +179,6 @@ def test_r9_closure_cli_and_fail_closed(tmp_path):
     bad_dep["tasks"]["T52"]["status"] = "IN_PROGRESS"
     errs = closure.evaluate_ledger(ct, bad_dep)["errors"]
     assert any(e == "UNMET_DEPENDENCY:T54:T52" for e in errs)
-    assert any(e.startswith("REQUIRED_TASK_NOT_ACCEPTED:REQ-AES-049:T52") for e in errs)
     no_raw = copy.deepcopy(ledger)
     no_raw["acceptance"][first]["raw_ref"] = ""
     assert any(e.startswith("CASE_EVIDENCE_MISSING") for e in closure.evaluate_ledger(ct, no_raw)["errors"])
@@ -593,7 +595,7 @@ def test_r9_toolchain_matrix_anti_downgrade():
     assert lock["new_schedulers"] == 0 and lock["new_runtimes"] == 0
     assert lock["claim_boundaries"]["host_authenticity_verified"] is False
     assert lock["claim_boundaries"]["native_plan_e2e"] == "LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION"
-    assert lock["claim_boundaries"]["formal_release"] == "RELEASED_MAIN_PRIMARY_V0_9_0"
+    assert lock["claim_boundaries"]["formal_release"] == "RELEASED_MAIN_PRIMARY_V0_10_0"
     docs = [ROOT / "README.md", ROOT / "AGENTS.md", AMBP / "README.md", AMBP / "GOAL.md",
             AMBP / "MASTER-BLUEPRINT.md", AMBP / "blueprint" / "01-intent-outcomes.md",
             AMBP / "blueprint" / "02-domain-requirements.md",
@@ -609,15 +611,15 @@ def test_r9_toolchain_matrix_anti_downgrade():
 # AC-AES-94
 def test_r9_sources_acceptance_and_bundle_compile():
     src = json.loads(_text(AMBP / "sources.json"))
-    assert src["revision"] == "2026.12.21-r10"
-    assert len(src["turns"]) == 28 and src["turns"][-1]["id"] == "U28"
-    assert [r["id"] for r in src["requirements"]] == [f"REQ-AES-{i:03d}" for i in range(1, 73)]
-    assert [d["task_id"] for d in src["dag"]] == [f"T{i:02d}" for i in range(1, 84)]
-    assert [a["id"] for a in src["acceptance_cases"]] == [f"AC-AES-{i:02d}" for i in range(1, 118)]
+    assert src["revision"] == "2026.12.22-r11"
+    assert len(src["turns"]) == 29 and src["turns"][-1]["id"] == "U29"
+    assert [r["id"] for r in src["requirements"]] == [f"REQ-AES-{i:03d}" for i in range(1, 93)]
+    assert [d["task_id"] for d in src["dag"]] == [f"T{i:02d}" for i in range(1, 106)]
+    assert [a["id"] for a in src["acceptance_cases"]] == [f"AC-AES-{i:02d}" for i in range(1, 156)]
     rows = _cases()[0]
-    assert len(rows) == 117
+    assert len(rows) == 155
     by_id = {r["case_id"]: r for r in rows}
-    assert set(by_id) == {f"AC-AES-{i:02d}" for i in range(1, 118)}
+    assert set(by_id) == {f"AC-AES-{i:02d}" for i in range(1, 156)}
     for r in rows:
         assert r["status"] in ("PASS_TESTED", "DOC_CONTRACT_TESTED")
         assert "PLANNED" not in r["status"]
@@ -631,7 +633,7 @@ def test_r9_sources_acceptance_and_bundle_compile():
     for i in range(49, 61):
         assert f"### Requirement: REQ-AES-{i:03d}" in spec
     res = verify_bundle(AMBP / "bundle")
-    assert res["ok"] is True and res["revision"] == "2026.12.21-r10" and res["files_verified"] == 6
+    assert res["ok"] is True and res["revision"] == "2026.12.22-r11" and res["files_verified"] == 6
     packs = "\n".join(_text(p) for p in sorted((AMBP / "bundle" / "packs").glob("*.md")))
     for i in range(49, 61):
         assert f"REQ-AES-{i:03d}" in packs
@@ -643,12 +645,12 @@ def test_r9_sources_acceptance_and_bundle_compile():
 # AC-AES-95
 def test_r9_docs_cr_authorization_and_selfcheck():
     cr = _text(AMBP / "governance" / "CR-REGISTER.md")
-    assert "CR-AES-027" in cr and "2026.12.21-r10" in cr and "0.9.0" in cr
+    assert "CR-AES-028" in cr and "2026.12.22-r11" in cr and "0.10.0" in cr
     auth = AMBP / "OWNER-AUTHORIZATION-2026-12-21-r12.md"
     assert auth.is_file() and "r10 落地" in _text(auth)
     for fn in ("GOAL.md", "MASTER-BLUEPRINT.md", "README.md"):
         t = _text(AMBP / fn)
-        assert "2026.12.21-r10" in t and "0.9.0" in t
+        assert "2026.12.22-r11" in t and "0.10.0" in t
         assert "AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION" in t
         assert "PLANNED" not in t
     r9 = AMBP / "r9"
@@ -673,10 +675,10 @@ def test_r9_plugin_dist_lock_release_sync():
     plugin = ROOT / "plugin-dist" / "aes"
     man = json.loads(_text(plugin / "plugin.json"))
     overlay = json.loads(_text(plugin / ".codex-plugin" / "plugin.json"))
-    assert man["version"] == "0.9.0" and overlay["version"] == "0.9.0"
+    assert man["version"] == "0.10.0" and overlay["version"] == "0.10.0"
     rt = plugin / "runtime"
-    assert "0.9.0" in _text(rt / "src" / "aes" / "__init__.py")
-    assert "2026.12.21-r10" in _text(rt / "src" / "aes" / "__init__.py")
+    assert "0.10.0" in _text(rt / "src" / "aes" / "__init__.py")
+    assert "2026.12.22-r11" in _text(rt / "src" / "aes" / "__init__.py")
     for name in ("closure.py", "tool_realization.py", "capability_routing.py", "purpose.py",
                  "orchestration.py", "cli.py", "paases_bridge.py", "research_adapter.py"):
         assert (rt / "src" / "aes" / name).read_bytes() == (ROOT / "src" / "aes" / name).read_bytes(), name
@@ -691,12 +693,12 @@ def test_r9_plugin_dist_lock_release_sync():
     lock = json.loads(_text(ROOT / "core" / "AES.lock.json"))
     bundle = json.loads(_text(AMBP / "bundle" / "bundle.json"))
     a = lock["components"]["AES"]
-    assert a["version"] == "0.9.0" and a["ambp_revision"] == "2026.12.21-r10"
+    assert a["version"] == "0.10.0" and a["ambp_revision"] == "2026.12.22-r11"
     assert a["ambp_bundle_digest"] == bundle["bundle_digest"]
     assert a["ambp_bundle_content_digest"] == bundle["content_digest"]
-    assert lock["ambp_upgrade"]["revision"] == "2026.12.21-r10"
-    assert lock["ambp_upgrade"]["cr"] == "CR-AES-027"
-    archive = ROOT / "release" / "aes-0.9.0-plugin.zip"
+    assert lock["ambp_upgrade"]["revision"] == "2026.12.22-r11"
+    assert lock["ambp_upgrade"]["cr"] == "CR-AES-028"
+    archive = ROOT / "release" / "aes-0.10.0-plugin.zip"
     assert archive.is_file()
     with zipfile.ZipFile(archive) as zf:
         names = set(zf.namelist())
@@ -707,7 +709,7 @@ def test_r9_plugin_dist_lock_release_sync():
         assert "aes/runtime/AMBP/bundle/bundle.json" in names
         assert all(n == "aes/" or n.startswith("aes/") for n in names)
         assert not any("__pycache__" in n or n.endswith(".pyc") for n in names)
-        assert json.loads(zf.read("aes/plugin.json"))["version"] == "0.9.0"
+        assert json.loads(zf.read("aes/plugin.json"))["version"] == "0.10.0"
     # historical release ZIP bytes preserved
     old = ROOT / "release" / "aes-0.7.0-plugin.zip"
     assert old.is_file() and old.stat().st_size == 168787

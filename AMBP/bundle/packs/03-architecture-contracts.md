@@ -36,6 +36,13 @@
 - **loop audit runtime (RCC/TRC/JIT/EDL/DOP)**：src/aes/loop_audit.py + `aes loop audit|status`：整合全棧 LOOP 稽核並輸出 AES_LOOP_AUDIT_RECEIPT
 - **tool qualification runner**：src/aes/tool_realization.py execute_qualification_command/build_qualification_receipt + scripts/qualify_toolchain_r10.py
 - **real-defect EDL report**：scripts/edl_r10_report.py + evidence/r10/dogfood red/after raw 與 edl-r10-report.json
+- **full-scope FSOC / Oracle Lock / Mission Gate**：src/aes/full_scope.py：scope preservation、oracle downgrade denial、execution ledger + FSAR evaluator、remaining/next-ready、SBB decision validation
+- **mission acceptance transaction guard**：src/aes/orchestrator.py：TASK/PHASE 不終結 Mission；MISSION 必須 full_scope_ref、exact case set、CAS 與 idempotent binding
+- **strict JIT / TRC evidence runtime**：src/aes/capability_routing.py、tool_realization.py：檔案存在/hash/kind/task/consumer 驗證、derived trigger、下游實際消費
+- **FSAR native reviewer role**：.codex/agents/aes_scope_reviewer.toml：只讀全 scope 審查，local independence claim ceiling；無新 plugin/runtime
+- **full-scope runner**：scripts/full_scope_gate.py：build scope/oracle、逐 case 真實 pytest raw、execution ledger/binding、finalize
+- **r11 tool qualification runner**：scripts/qualify_toolchain_r11.py：8 工具真實 probe + 下游 consumer receipts
+- **r11 EDL reporter**：scripts/edl_r11_report.py：同一 oracle 檔案 digest 比對、D3/D4 red→after、動態版本、缺值 NOT_MEASURED
 
 ## 契約
 
@@ -119,6 +126,16 @@
 - `core/toolchains/r10-toolchain.json`：obligations + realizations + raw_index；8 tools ACTIVE；each receipt state/pin/probe_ref/authorization_ref/readback_ref/install_ref/consumed_by/executable_sha256/output_sha256/rollback_ref
 - `AES_LOOP_AUDIT_RECEIPT`：ok/status/checks(dop,rcc,trc,jit,edl)/errors/purpose/owner_decision_required/claim_ceiling；任何 check 失敗 → FAIL_CLOSED exit 1
 - `AES_EDL_R10_REAL_REPORT`：tier=B_REAL_REPO_DEFECT；defects D1/D2 red_detected+fixed；same_oracle=true；metrics repaired=2 actual=2 tokens=NOT_MEASURED；baseline commit 98adb7e
+- `AES_FULL_SCOPE_CONTRACT`：schema=1；outcomes 唯一 id/source_refs/necessity/statement/cases；authorized_exclusions 與 required cases disjoint；scope_digest 覆蓋全部欄位
+- `AES_ORACLE_LOCK`：scope_digest/owner_authority_ref/cases exact set；typed metrics op/value/unit；compare_oracle_locks 拒 downgrade；非數值 expected 不可改寫
+- `AES_VERIFIED_EXECUTION_LEDGER`：kind/material identity/case rows exact set；argv/exit=0/raw hash/producer receipt/assertion/subject/build/oracle binding；structural_projection=false
+- `AES_FULL_SCOPE_REVIEW`：FSAR：frozen_scope_digest/candidate/build/oracle/plan binding、full_scope=true、exact covered_outcomes、no findings、distinct context、immutable snapshot isolation
+- `ACCEPTANCE_SCOPE`：TASK/PHASE_ACCEPTED 保持 Mission EXECUTING；只有 MISSION full_scope 全量驗證才寫 ACCEPTED；expected_state_revision CAS
+- `DERIVED_TRIGGER / EVIDENCE_REF`：JIT 每 task 14 能力 exact-set；trigger 由 features 推導；INVOKED raw_ref/consumption_ref 必須存在、JSON kind/task/digest/effect 相符
+- `TOOL_REAL_CONSUMPTION`：tool receipt probe/install/readback/consumer_receipts；install_task 不得自我消費；required consumer 必須被下游實際使用
+- `SBB_DECISION:DSBB-R11-01`：REUSE_AS_IS consumer=T85 output_digest=42dde79aedda00e11aaf6738854157f7a139464227b8926ee4f10aa9402904d2 fit_gap=Reuse existing advisory/orchestrator/closure sources; add FSOC/Oracle Lock data contract, no new store.
+- `SBB_DECISION:DSBB-R11-02`：REUSE_WITH_ADAPTER consumer=T89 output_digest=62dd876f1a3756b3aeb1ad654bf28b21e8eee72ca98dd304fa7322b78536864e fit_gap=Reuse PA/FDE SBB core and CKRS tools; adapter validates real receipt files, derived triggers and downstream consumption.
+- `SBB_DECISION:DSBB-R11-03`：REUSE_WITH_ADAPTER consumer=T90 output_digest=d9ff016d6dd7d1b808b51ea8b4937b85e86ad11d87330affdb73320200c2ca79 fit_gap=Reuse Blueprint Compiler 0.5.0 skill contract with compatible local 0.4.0 compiler runtime; project decision digest into PACK03/04.
 
 ## 宿主角色
 
@@ -129,3 +146,4 @@
 - CKRS v0.5.0 frozen/installed plugin：OutcomeContract/JIT/search/evidence/report-audit/manifest；結構 TEST_ENV_ONLY；0.6.x 僅反例（VERIFIED_READBACK_0_5_0）
 - Native Codex host + GitHub Actions clean clone：contract tests 以 AES_CKRS_TEST_ROOT 或 sibling 解析 pinned CKRS；host process probe 以 deterministic fixture 做 contract 測試並保留 missing-codex 負測；真正 native lane 另於授權 host 執行；workflow 不改 required check identity/ruleset（LOCAL_STRUCTURAL_AND_CLEAN_CLONE_CONTRACT）
 - Authorized local Windows x64 host (r10)：真實執行 openspec/mise/rea/zizmor/node/python/pytest/git 命令並記錄 executable sha256；GitHub Actions clean clone 執行 contract tests/CI；皆 TEST_ENV_ONLY、非 host attestation（REALIZED_LOCAL_QUALIFIED）
+- Authorized local Windows x64 host (r11)：真實執行 FSOC runner、FSAR distinct context、8 工具 probe/consumer、pytest 與 packaging；TEST_ENV_ONLY、host_authenticity_verified=false（REALIZED_LOCAL_TESTED）

@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "kind": "AES_LOOP_AUDIT_RECEIPT",
+  "revision": "2026.12.21-r10",
+  "version": "0.9.0",
+  "ok": true,
+  "status": "STRUCTURAL_PASS_ONLY",
+  "checks": {
+    "dop": {
+      "ok": true,
+      "purpose": "PERSONAL_PRIVATE_COMMUNITY",
+      "nonblocking": [
+        "OWNER_WORK_LICENSE_SELECTION",
+        "EXTERNAL_INDEPENDENT_EVALUATION",
+        "J5_HOST_SIGNATURE"
+      ],
+      "owner_decision_required": []
+    },
+    "rcc": {
+      "ok": true,
+      "status": "STRUCTURAL_PASS_ONLY",
+      "requirements": 72,
+      "tasks": 83,
+      "cases": 117,
+      "cohort_requirements": [
+        "REQ-AES-049",
+        "REQ-AES-050",
+        "REQ-AES-051",
+        "REQ-AES-052",
+        "REQ-AES-053",
+        "REQ-AES-054",
+        "REQ-AES-055",
+        "REQ-AES-056",
+        "REQ-AES-057",
+        "REQ-AES-058",
+        "REQ-AES-059",
+        "REQ-AES-060",
+        "REQ-AES-061",
+        "REQ-AES-062",
+        "REQ-AES-063",
+        "REQ-AES-064",
+        "REQ-AES-065",
+        "REQ-AES-066",
+        "REQ-AES-067",
+        "REQ-AES-068",
+        "REQ-AES-069",
+        "REQ-AES-070",
+        "REQ-AES-071",
+        "REQ-AES-072"
+      ],
+      "non_pass_cases": []
+    },
+    "trc": {
+      "ok": true,
+      "tools": 8,
+      "active": 8,
+      "errors": []
+    },
+    "jit": {
+      "ok": true,
+      "tasks": {
+        "AES-R10-FULLSTACK": {
+          "ok": true,
+          "considered": 14,
+          "counts": {
+            "INVOKED": 12,
+            "NOT_TRIGGERED": 2,
+            "BLOCKED": 0,
+            "SKIPPED_BY_POLICY": 0
+          },
+          "consumed": 12
+        }
+      },
+      "errors": []
+    },
+    "edl": {
+      "ok": true,
+      "status": "IMPROVED",
+      "defects": [
+        {
+          "id": "D1",
+          "component": "src/aes/closure.py",
+          "symptom": "evaluate_ledger accepted ledger with wrong plan_revision and missing contract_digest",
+          "fix": "require plan_revision match + contract_digest match",
+          "red_raw": "evidence/r10/dogfood/red-d1.txt",
+          "red_detected": true,
+          "after_raw": "evidence/r10/dogfood/after-d1.txt",
+          "fixed": true
+        },
+        {
+          "id": "D2",
+          "component": "src/aes/cli.py::tools project",
+          "symptom": "canonical AMBP/sources.json DAG crashed with AttributeError and semicolon deps were not split",
+          "fix": "_tasks_from_dag supports sources dag list / tasks map / list and splits , and ; deps",
+          "red_raw": "evidence/r10/dogfood/red-d2.txt",
+          "red_detected": true,
+          "after_raw": "evidence/r10/dogfood/after-d2.txt",
+          "fixed": true
+        }
+      ],
+      "metrics": {
+        "repaired_defects": 2,
+        "actual_defects": 2,
+        "regression_failures": 0,
+        "wall_seconds": "NOT_MEASURED",
+        "tokens": "NOT_MEASURED",
+        "cost": "NOT_MEASURED"
+      }
+    }
+  },
+  "errors": [],
+  "purpose": "PERSONAL_PRIVATE_COMMUNITY",
+  "owner_decision_required": [],
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false
+}

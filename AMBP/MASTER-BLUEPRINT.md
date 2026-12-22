@@ -1,33 +1,14 @@
-# AES Master Blueprint（v0.9.0／AMBP 2026.12.21-r10）
+# AES AMBP 2026.12.22-r11 — FSCL Master Blueprint
 
-## 1. 身份
+唯一核心是 Full-Scope Evidence-Gated LOOP（FSCL），不是新增第四 runtime；本版為 **AES 0.10.0**，治理狀態 `AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION`：
 
-| 項目 | 值 |
-|---|---|
-| Product | AES `0.9.0`（Agentic Engineering Stack） |
-| AMBP | `2026.12.21-r10`；`AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION` |
-| Release | `RELEASED_MAIN_PRIMARY_V0_9_0`；tag `v0.9.0` |
-| Runtime | `V090_FULLSTACK_R10_IMPLEMENTED_LOCAL_TESTED` |
-| Plugins | blueprint-compiler `0.4.0`；fde-stack `0.2.0`；CKRS `0.6.0` |
-| Evidence | `TEST_ENV_ONLY`；`host_authenticity_verified=false` |
+1. **FSOC**：`AES_FULL_SCOPE_CONTRACT` 保存所有 REQUIRED outcomes、來源、必要案例、statement、lineage 與 excluded authority；`check_scope_preservation` 拒移除/optionalize。
+2. **Oracle Lock**：`AES_ORACLE_LOCK` 綁定 scope digest 與 typed oracle；`compare_oracle_locks` 以 `ORACLE_DOWNGRADE_DENIED` 拒絕 85→75 等降級，不硬編領域門檻。
+3. **SBB-LI**：單一 FDE SBB core、Compiler 前置與 Execute 施工雙入口、Design/Build/Evolution 三階段；決策記錄綁定 outcome、fit-gap、consumer task 與 output digest；Compiler PACK03/04 消費。
+4. **TRC/JIT**：每 task 14 能力 exact-set；trigger 由 features 推導；raw/consumption receipt 必須存在且 kind/task/digest/effect 相符；qualification 不得自我消費。
+5. **FSAR**：distinct-context full-scope reviewer 讀 immutable snapshot，重建原意、審全量、findings→repair；只讀且無終態權。
+6. **Mission Acceptance**：TASK/PHASE 只記局部並保持 Mission OPEN；MISSION 必須真 ledger + FSAR + exact cases + full binding + CAS，唯一交易寫入 ACCEPTED。
+7. **EDL/DF**：D3/D4 同 oracle 紅→修補→綠；DF-01..20、FS-01..12、SBB-01..10 成為永久負向/正向回歸。
+8. **能力保全契約**：保留 `GoalBinding`、`PlanRevision`、`AcceptanceReceipt`、`ReviewerReceipt`、`CKRSResearchRequest`、`CKRSResearchHandoff`、`AIKD`、`OIRP`、`CEE DESCRIPTIVE_ONLY`、`RCA`、`Assure`、`Deliver`；`ExecutionGrant`/`LaneLease`/`EffectAttempt`/`TASK/PHASE/MISSION` 皆在同一薄控制面，無第四 runtime。
 
-## 2. 架構（無第四 runtime）
-
-- AES 是 thin execution control plane：3 個既有 plugin ＋ 1 個 `aes-joint` profile family ＋ `python -m aes` CLI；無第四 plugin/runtime/scheduler/daemon。
-- r9 投影 → r10 真實落地：DOP、RCC、TRC、JIT、EDL 全部經 `src/aes/loop_audit.py` 與 `aes loop audit|status` 串接；`core/toolchains/r10-toolchain.json` 保存 8 工具真實 obligation+realization。
-
-## 3. r10 核心契約
-
-- `core/toolchains/r10-toolchain.json`：8 工具 QUALIFIED_ACTIVE，含 probe/authorization/readback/install ref、executable/output sha256、rollback。
-- `AES_LOOP_AUDIT_RECEIPT`：DOP/RCC/TRC/JIT/EDL 全 ok → STRUCTURAL_PASS_ONLY；任一失敗 → FAIL_CLOSED exit 1。
-- `AES_EDL_R10_REAL_REPORT`：baseline 98adb7e 的真實缺陷 D1/D2 紅→修補→同 oracle 綠，`same_oracle=true`、`repaired_defects=2`。
-- Closure strict identity：`contract_digest`＋`plan_revision` 必符；canonical DAG 解析支援 `,`/`;` 與 sources.json dag list。
-
-## 4. 防降級與邊界
-
-- CEE 固定 `DESCRIPTIVE_ONLY`；退役相對優勢 claim 不恢復；無第四 runtime/scheduler；ruleset 不變。
-- 作品授權選擇、外部獨立評測、J5/宿主簽章僅非阻斷可選待辦；本地證據 TEST_ENV_ONLY、host_authenticity_verified=false；歷史 r9 與舊 tags/bytes 保留。
-
-## 5. 歷史能力保留（r8/r9）
-
-GoalBinding、TaskSpec、PlanRevision、NativeBindingReceipt、DispatchTicket、HostEventEnvelope、HostEventVerificationReceipt、DelegationReceipt、ExecutionGrant、GrantVerificationReceipt、LaneLease、EffectAttempt、AcceptanceReceipt、ReviewerReceipt、CKRSResearchRequest、CKRSResearchHandoff、AESIntegrationEvidenceManifest、HOST_RAW_VERIFIED_LOCAL、COOPERATIVE_OBSERVATION、NATIVE_BINDING_UNAVAILABLE、UNENFORCED_NATIVE_DIRECT、DoR、DOC_CONTRACT_TESTED、R2-P0..R2-P8、R9 RCC/TRC/JIT/EDL/DOP 投影全部保留並由全量回歸覆蓋。
+權威順序：Owner 最新明示 > Owner authorization r13 / CR-AES-028 > `AMBP/sources.json` r11 / OpenSpec > Blueprint/profile > 一般文件。所有本地證據標 `TEST_ENV_ONLY`，不冒充宿主簽章。

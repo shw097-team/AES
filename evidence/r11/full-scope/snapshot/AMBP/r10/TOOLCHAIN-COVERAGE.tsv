@@ -1,0 +1,24 @@
+category	item	disposition	policy	evidence_or_obligation
+tooling	OpenSpec 2.4.1	QUALIFIED_ACTIVE	BEFORE_USE	npm @fission-ai/openspec@2.4.1 MIT；probe evidence/r10/toolchain/openspec-probe.json；rollback npm install -g @fission-ai/openspec@2.0.0
+tooling	mise 2026.12.14	QUALIFIED_ACTIVE	BEFORE_USE	jdx/mise official github windows-x64 zip MIT；tools/mise/bin/mise.exe；probe evidence/r10/toolchain/mise-probe.json
+tooling	REA 7.2.0	QUALIFIED_ACTIVE	CONDITIONAL_JIT	npm rea-agents@7.2.0 MIT + Node 24.24.0；rea --version 7.2.0；ARM provider 排除於 allowlist；probe evidence/r10/toolchain/rea-probe.json
+tooling	zizmor 1.33.1	QUALIFIED_ACTIVE	BEFORE_USE	pypi zizmor==1.33.1 win_amd64 wheel MIT；probe evidence/r10/toolchain/zizmor-probe.json
+tooling	Node.js 24.24.0 portable	QUALIFIED_ACTIVE	REQUIRED_BOOTSTRAP	official nodejs.org v24.24.0 win-x64 zip MIT；tools/node-v24.24.0-win-x64
+tooling	Python 3.11.9	QUALIFIED_ACTIVE	REQUIRED_BOOTSTRAP	系統 Python 3.11.9 PSF
+tooling	pytest 9.1.1 local / 9.2.0 CI lock	QUALIFIED_ACTIVE	REQUIRED_BOOTSTRAP	local probe evidence/r10/toolchain/pytest-probe.json；CI requirements-aes-ci.lock --require-hashes
+tooling	Git 2.53.0	QUALIFIED_ACTIVE	REQUIRED_BOOTSTRAP	system git；probe evidence/r10/toolchain/git-probe.json
+tooling	Native Codex Goal/Plan/subagent/worktree/sandbox/auto-review 0.164.0	REUSE_NATIVE	NATIVE_PROVIDED	主宿主能力；contract tests deterministic probe；非 attestation
+tooling	AES / AES-CKRS 0.6.0 / PA Blueprint Compiler 0.4.0 / FDE Stack 0.2.0	REUSE_NATIVE	REQUIRED_BOOTSTRAP	既有三 plugin＋aes-joint profile；tree 6ec12a4d
+tooling	QMD 2.9.0 / rg 15.x	REUSE_NATIVE	NATIVE_PROVIDED	lexical 優先；hybrid 才 QMD
+tooling	pdfplumber/pypdfium2/python-docx/openpyxl/python-pptx/Pillow/HTTPX	REUSE_NATIVE	REQUIRED_BOOTSTRAP	既有文件解析與 HTTP
+tooling	CKRS seven specialists	REUSE_NATIVE	NATIVE_PROVIDED	按 trigger 取用
+tooling	Docling / MarkItDown	JIT_ON_DEMAND	CONDITIONAL_JIT	TRC trigger 成立時才由 Execute 在授權下安裝；目前 scope 無 trigger
+tooling	Playwright / MCP APIs / Dev Container	JIT_ON_DEMAND	CONDITIONAL_JIT	取得授權且目標 UI/API/環境需要時才安裝
+tooling	Promptfoo / Inspect AI / Ragas / TruLens / DeepEval / external benchmark suites / Scorecard scoring	NONBLOCKING_OPTIONAL_ONLY	SKIPPED_BY_OWNER	Owner 裁定外部獨立評測不執行；不列必要義務、不下載、不阻斷、不提醒
+tooling	Beads / Ralph / HarnessFlow / EvoAudit / Harness-of-Harness / Symphony / ARIS / RLM / Superpowers / Spec-Kit	METHOD_ONLY	METHOD_ONLY	方法參考；不新增 runtime
+tooling	Temporal / LangGraph / LlamaIndex / GraphRAG / RAPTOR / CRAG / Haystack / LangChain / Dify / OpenClaw / DSPy / Phoenix/OTel	REJECTED_DUPLICATE_CORE	REJECT	與既有 AES 控制面/Native runtime 重複
+tooling	uv / npm ci / official plugin installer	REUSE_NATIVE	REQUIRED_BOOTSTRAP	由 Execute 在授權下執行；SBB 零副作用
+tooling	gh CLI / GitHub connector	NONBLOCKING_OPTIONAL_ONLY	OPTIONAL	現有 helper/connector 足夠
+STATUS	FOURTH_RUNTIME=0	NEW_SCHEDULERS=0	NEW_RUNTIMES=0	RUNTIME_GAP=0
+STATUS	CEE=DESCRIPTIVE_ONLY	RULESET_CHANGE=0	REAL_DEFECT_EDL=IMPROVED	QUALIFICATION=EXTERNAL_OPTIONAL_NONBLOCKING
+STATUS	SOURCE_R10=AES-FSC-2026.12.21-r1	VERSION=AES-0.9.0	AMBP=2026.12.21-r10	ALL_REQUIRED_TOOLS=QUALIFIED_ACTIVE

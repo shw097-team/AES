@@ -3,9 +3,9 @@
   "kind": "AES_JOINT_PROFILE",
   "profile": "aes-joint",
   "status": "ACTIVE",
-  "product_version": "0.10.0",
-  "ambp_revision": "2026.12.22-r11",
-  "runtime": "V0100_FSCL_R11_IMPLEMENTED_LOCAL_TESTED",
+  "product_version": "0.11.0",
+  "ambp_revision": "2026.12.22-r12",
+  "runtime": "V0110_FSCL_R12_IMPLEMENTED_LOCAL_TESTED",
   "canonical_task_source": "existing-openspec-working-change",
   "canonical_writer": "main",
   "plugin_bindings": {
@@ -103,17 +103,17 @@
   },
   "claim_status": {
     "native_plan_e2e": "LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION",
-    "formal_release": "RELEASED_MAIN_PRIMARY_V0_10_0"
+    "formal_release": "RELEASED_MAIN_PRIMARY_V0_11_0"
   },
   "vnext_runtime": {
     "schema_version": 1,
     "enabled": true,
-    "engine": "thin-control-plane-fscl-r11",
+    "engine": "thin-control-plane-fscl-r12",
     "contract_schema": "core/contracts/aes-vnext.schema.json",
-    "runtime_status": "V0100_FSCL_R11_IMPLEMENTED_LOCAL_TESTED"
+    "runtime_status": "V0110_FSCL_R12_IMPLEMENTED_LOCAL_TESTED"
   },
-  "release_status": "MAIN_PRIMARY_RELEASED_V0_10_0",
-  "release_tag": "v0.10.0",
+  "release_status": "MAIN_PRIMARY_RELEASED_V0_11_0",
+  "release_tag": "v0.11.0",
   "ambp_status": "AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION",
   "r2_p8_status": "IMPLEMENTED_LOCAL_TESTED",
   "purpose": {
@@ -177,10 +177,14 @@
     "r11_cohort": [
       "REQ-AES-073",
       "REQ-AES-092"
+    ],
+    "r12_cohort": [
+      "REQ-AES-093",
+      "REQ-AES-106"
     ]
   },
   "toolchain": {
-    "registry": "core/toolchains/r11-toolchain.json",
+    "registry": "core/toolchains/r12-toolchain.json",
     "required_tools": [
       "openspec",
       "mise",
@@ -194,9 +198,13 @@
     "all_required": "QUALIFIED_ACTIVE_CONSUMED"
   },
   "real_defect_edl": {
-    "baseline_commit": "98adb7e633c7d001220698305fcc40b18cfc4107",
-    "report": "evidence/r10/dogfood/edl-r10-report.json",
-    "status": "IMPROVED"
+    "baseline_commit": "ac2994816846746378360077c1d4344172d4bd86",
+    "report": "evidence/r12/dogfood/edl-r12-report.json",
+    "status": "IMPROVED",
+    "defects": [
+      "D5",
+      "D6"
+    ]
   },
   "ckrs_product_pin": {
     "version": "0.6.0",
@@ -207,10 +215,10 @@
   "full_scope": {
     "fsoc": "AMBP/full_scope/scope.json",
     "oracle_lock": "AMBP/full_scope/oracle-lock.json",
-    "ledger": "evidence/r11/full-scope/ledger.json",
-    "fsar_review": "evidence/r11/full-scope/fsar-review.json",
-    "acceptance_result": "evidence/r11/full-scope/acceptance-result.json",
-    "authority": "AMBP/OWNER-AUTHORIZATION-2026-12-22-r13.md",
+    "ledger": "evidence/r12/full-scope/ledger.json",
+    "fsar_review": "evidence/r12/full-scope/fsar-review.json",
+    "acceptance_result": "evidence/r12/full-scope/acceptance-result.json",
+    "authority": "AMBP/OWNER-AUTHORIZATION-2026-12-22-r14.md",
     "claim_ceiling": "TEST_ENV_ONLY"
   }
 }

@@ -363,6 +363,22 @@ class RoundGuard:
             if r is None or r["state"] != "IN_FLIGHT":
                 raise GuardError("STALE_ROUND", "round 狀態不是 IN_FLIGHT")
             now = _utcnow()
+            acceptance_scope = None
+            mission_terminal = False
+            if outcome == "ACCEPTED":
+                has_bindings = con.execute(
+                    "SELECT 1 FROM sqlite_master WHERE type='table' AND name='acceptance_bindings'").fetchone()
+                if has_bindings is not None:
+                    bound = con.execute(
+                        "SELECT receipt_json FROM acceptance_bindings WHERE mission_id=? "
+                        "AND acceptance_digest=? AND verdict='ACCEPTED'",
+                        (mission_id, acc_digest)).fetchone()
+                    if bound is None:
+                        raise GuardError("ACCEPTANCE_BINDING_REQUIRED",
+                                         "ACCEPTED round 必須有 orchestrator acceptance binding 同 digest")
+                    bound_obj = json.loads(bound["receipt_json"])
+                    acceptance_scope = bound_obj.get("acceptance_scope", "TASK")
+                    mission_terminal = bound_obj.get("terminal") is True
             if outcome == "ACCEPTED":
                 new_state = "ACCEPTED"
             elif outcome == "UNKNOWN":
@@ -379,7 +395,10 @@ class RoundGuard:
             return {"ok": True, "mission_id": mission_id, "round": round_no, "outcome": outcome,
                     "state": new_state, "candidate": candidate,
                     "acceptance_digest": acc_digest, "evidence_ref": ev_ref,
-                    "acceptance_bound": bool(acc_digest and ev_ref)}
+                    "acceptance_bound": bool(acc_digest and ev_ref),
+                    "acceptance_scope": acceptance_scope,
+                    "mission_terminal": mission_terminal,
+                    "round_state_only": not mission_terminal}
 
     def record_strategy(self, mission_id: str, root_cause: str, strategy: str, round_no: int | None = None) -> dict:
         mission_id = _req_str(mission_id, "INVALID_SCOPE", "mission_id")

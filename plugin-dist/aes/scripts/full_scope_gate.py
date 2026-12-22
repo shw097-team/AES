@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from aes import full_scope  # noqa: E402
+from aes import AMBP_REVISION, full_scope  # noqa: E402
 from aes.control_ledger import canonical_digest  # noqa: E402
 
 
@@ -51,7 +51,11 @@ def subject_digest(root: Path) -> tuple[str, int]:
     for rel in sorted(p for p in proc.stdout.splitlines() if p.strip()):
         rel = rel.replace("\\", "/")
         if rel.startswith(("evidence/", "release/", "plugin-dist/", "gpt-upgrade-")) \
-                or rel in ("DELIVERY-MANIFEST.json", "AMBP/r11/FULL-SCOPE-ACCEPTANCE.json"):
+                or rel in ("DELIVERY-MANIFEST.json",
+                           "AMBP/r11/FULL-SCOPE-ACCEPTANCE.json",
+                           "AMBP/r12/FULL-SCOPE-ACCEPTANCE.json",
+                           "AMBP/r12/SELF-CHECK-REPORT.md",
+                           "core/release-pin.json", "core/ledger-pin.json"):
             continue
         p = root / rel
         if p.is_file() and not p.name.endswith(".pyc") and "__pycache__" not in p.parts:
@@ -64,7 +68,7 @@ def cmd_build(args) -> int:
     spec = _read(Path(args.spec))
     out_dir = Path(args.out_dir or (root / "AMBP" / "full_scope")).resolve()
     scope = {
-        "schema_version": 1,
+        "schema_version": spec.get("schema_version", 1),
         "kind": "AES_FULL_SCOPE_CONTRACT",
         "mission_id": spec["mission_id"],
         "scope_revision": spec["scope_revision"],
@@ -74,6 +78,10 @@ def cmd_build(args) -> int:
         "outcomes": spec["outcomes"],
         "authorized_exclusions": spec.get("authorized_exclusions", []),
     }
+    for key in ("owner_authority_sha256", "source_manifest_sha256", "parent_scope_digest",
+                "committed_outcome_count", "inherited_outcomes"):
+        if key in spec:
+            scope[key] = spec[key]
     if spec.get("parent_scope_digest"):
         scope["parent_scope_digest"] = spec["parent_scope_digest"]
     if spec.get("authorized_scope_changes"):
@@ -104,7 +112,8 @@ def cmd_build(args) -> int:
 def cmd_run(args) -> int:
     root = Path(args.root or ROOT).resolve()
     fs_dir = Path(args.fs_dir or (root / "AMBP" / "full_scope")).resolve()
-    evidence = Path(args.evidence_dir or (root / "evidence" / "r11" / "full-scope")).resolve()
+    rev_tag = AMBP_REVISION.rsplit("-", 1)[-1]
+    evidence = Path(args.evidence_dir or (root / "evidence" / rev_tag / "full-scope")).resolve()
     scope = _read(fs_dir / "scope.json")
     oracle = _read(fs_dir / "oracle-lock.json")
     errors = full_scope.validate_scope_contract(scope) + full_scope.validate_oracle_lock(oracle, scope)
@@ -148,7 +157,8 @@ def cmd_run(args) -> int:
             "argv": ["python", "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider", node],
             "cwd": str(root), "exit": rc, "stdout": out, "stderr": err,
             "started_at": start, "ended_at": end, "scope_digest": sd,
-            "oracle_digest": od, "subject_digest": subj, "claim_ceiling": "TEST_ENV_ONLY",
+            "oracle_digest": od, "subject_digest": subj, "build_digest": subj,
+            "claim_ceiling": "TEST_ENV_ONLY",
         }
         _write(raw_path, raw)
         raw_rel = raw_path.relative_to(root).as_posix()
@@ -196,7 +206,8 @@ def cmd_run(args) -> int:
 
 def cmd_finalize(args) -> int:
     root = Path(args.root or ROOT).resolve()
-    evidence = Path(args.evidence_dir or (root / "evidence" / "r11" / "full-scope")).resolve()
+    rev_tag = AMBP_REVISION.rsplit("-", 1)[-1]
+    evidence = Path(args.evidence_dir or (root / "evidence" / rev_tag / "full-scope")).resolve()
     fs_dir = Path(args.fs_dir or (root / "AMBP" / "full_scope")).resolve()
     review = _read(Path(args.review)) if args.review else {}
     result = full_scope.evaluate_mission_files(
@@ -205,6 +216,18 @@ def cmd_finalize(args) -> int:
         evidence / "binding.json", root=root)
     out = Path(args.out or (evidence / "acceptance-result.json"))
     _write(out, result)
+    if getattr(args, "state", None) and result.get("ok"):
+        bundle = {
+            "contract": _read(fs_dir / "scope.json"), "oracle": _read(fs_dir / "oracle-lock.json"),
+            "ledger": _read(evidence / "ledger.json"),
+            "review": _read(Path(args.review) if args.review else evidence / "fsar-review.json"),
+            "binding": _read(evidence / "binding.json"),
+        }
+        reg = full_scope.register_evidence(
+            args.state, bundle, runner_path=ROOT / "scripts" / "full_scope_gate.py", root=root)
+        result["registered"] = {"bundle_digest": reg["bundle_digest"],
+                                "runner_sha256": reg["runner_sha256"]}
+        _write(out, result)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0 if result.get("ok") else 1
 
@@ -220,8 +243,8 @@ def main() -> int:
     r.add_argument("--root", default=None)
     r.add_argument("--fs-dir", default=None)
     r.add_argument("--evidence-dir", default=None)
-    r.add_argument("--plan-revision", type=int, default=11)
-    r.add_argument("--maker-context-id", default="main-aes-r11")
+    r.add_argument("--plan-revision", type=int, default=12)
+    r.add_argument("--maker-context-id", default="main-aes-r12")
     r.add_argument("--timeout", type=int, default=240)
     f = sub.add_parser("finalize")
     f.add_argument("--root", default=None)
@@ -229,6 +252,7 @@ def main() -> int:
     f.add_argument("--evidence-dir", default=None)
     f.add_argument("--review", default=None)
     f.add_argument("--out", default=None)
+    f.add_argument("--state", default=None)
     args = ap.parse_args()
     return {"build": cmd_build, "run": cmd_run, "finalize": cmd_finalize}[args.cmd](args)
 

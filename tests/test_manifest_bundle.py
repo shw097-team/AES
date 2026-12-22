@@ -133,7 +133,7 @@ def test_ambp_bundle_verifies():
     res = verify_bundle(bundle)
     assert res["ok"] is True
     assert res["mission_id"] == "AES"
-    assert res["revision"] == "2026.12.22-r11"
+    assert res["revision"] == "2026.12.22-r12"
     assert res["scope_state"] == "OPEN"
     assert res["files_verified"] >= 6
     assert res["required_members_verified"] is True
@@ -202,14 +202,14 @@ def test_ambp_bundle_rejects_missing_duplicate_unsafe_and_empty_role(tmp_path):
 
 def test_sources_traceability():
     src = json.loads((ROOT / "AMBP" / "sources.json").read_text(encoding="utf-8"))
-    assert src["mission_id"] == "AES" and src["revision"] == "2026.12.22-r11"
-    assert len(src["turns"]) == 29 and any(t["id"] == "U13" for t in src["turns"]) and any(t["id"] == "U16" for t in src["turns"]) and any(t["id"] == "U21" for t in src["turns"]) and any(t["id"] == "U27" for t in src["turns"]) and any(t["id"] == "U28" for t in src["turns"])
+    assert src["mission_id"] == "AES" and src["revision"] == "2026.12.22-r12"
+    assert len(src["turns"]) == 30 and any(t["id"] == "U13" for t in src["turns"]) and any(t["id"] == "U16" for t in src["turns"]) and any(t["id"] == "U21" for t in src["turns"]) and any(t["id"] == "U27" for t in src["turns"]) and any(t["id"] == "U28" for t in src["turns"])
     reqs = [r["id"] for r in src["requirements"]]
-    assert reqs == [f"REQ-AES-{i:03d}" for i in range(1, 93)]
+    assert reqs == [f"REQ-AES-{i:03d}" for i in range(1, 107)]
     tasks = [t["task_id"] for t in src["dag"]]
-    assert tasks == [f"T{i:02d}" for i in range(1, 106)]
+    assert tasks == [f"T{i:02d}" for i in range(1, 120)]
     bundle = json.loads((ROOT / "AMBP" / "bundle" / "bundle.json").read_text(encoding="utf-8"))
-    assert bundle["mission_id"] == "AES" and bundle["revision"] == "2026.12.22-r11"
+    assert bundle["mission_id"] == "AES" and bundle["revision"] == "2026.12.22-r12"
     dag = (ROOT / "AMBP" / "bundle" / "dag.tsv").read_text(encoding="utf-8")
     for t in tasks:
         assert t in dag
@@ -224,13 +224,13 @@ def test_openspec_traceability():
     for name in ("proposal.md", "design.md", "tasks.md", "specs/aes/spec.md"):
         assert (c / name).is_file(), name
     spec = (c / "specs" / "aes" / "spec.md").read_text(encoding="utf-8")
-    for i in range(1, 93):
+    for i in range(1, 107):
         assert f"REQ-AES-{i:03d}" in spec
     assert spec.count("#### Scenario") >= 27
     cases = (ROOT / "AMBP" / "acceptance" / "cases.tsv").read_text(encoding="utf-8").splitlines()
-    assert len(cases) == 156
+    assert len(cases) == 178
     ids = [ln.split("\t")[0] for ln in cases[1:]]
-    assert ids == [f"AC-AES-{i:02d}" for i in range(1, 156)]
+    assert ids == [f"AC-AES-{i:02d}" for i in range(1, 178)]
     for line in cases[1:]:
         fields = line.split("\t")
         assert len(fields) == 6

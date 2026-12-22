@@ -96,3 +96,21 @@
 - [x] T103 — PASS_TESTED（REQ-089）：AES/PA/CKRS pytest 全綠、secret scan 0
 - [x] T104 — PASS_TESTED（REQ-090）：commit/push/tag v0.10.0/Release/readback；歷史 tags 保留
 - [x] T105 — PASS_TESTED（REQ-091,REQ-092）：self-check/漂移/覆蓋/非阻斷/交接完整
+
+
+## AMBP r12 / AES 0.11.0
+
+- [x] T106 — PASS_TESTED（REQ-093,REQ-094,REQ-095）：FSOC v2 full universe/authority/parent/CR/Oracle mapping/metric
+- [x] T107 — PASS_TESTED（REQ-096）：full_scope_evidence registration + runner sha + unregistered reject
+- [x] T108 — PASS_TESTED（REQ-097）：RoundGuard binding guard / no second Mission terminal
+- [x] T109 — PASS_TESTED（REQ-098）：revise_plan revoke tickets/grants, release leases, invalidate results
+- [x] T110 — PASS_TESTED（REQ-099）：SBB digest/fit-gap/why-reject/consumer proof
+- [x] T111 — PASS_TESTED（REQ-100）：strict derived trigger_basis + artifact digest/kind integrity
+- [x] T112 — PASS_TESTED（REQ-101）：TRC probe/consumer strict fields + registry errors fail closed
+- [x] T113 — PASS_TESTED（REQ-102）：D5/D6 paired manifests, computed same_oracle, dynamic regression count
+- [x] T114 — PASS_TESTED（REQ-103）：docs/version/AGENTS drift sync + forbidden token scan
+- [x] T115 — PASS_TESTED（REQ-104）：AMBP r12 106/119/177 + auth r14/CR029 + bundle compile
+- [x] T116 — PASS_TESTED（REQ-106）：version 0.11.0/r12 profile/lock/plugin-dist/zip
+- [x] T117 — PASS_TESTED（REQ-105,REQ-106）：full pytest + r12 evidence + loop audit + secret/install/manifest
+- [x] T118 — LOCAL_MECHANISM_TESTED（REQ-105）：full-scope runner/ledger/trusted registration/Mission Gate E2E 機制本地測試；交付 FSAR ACCEPT/finalization 由 FSAR 後 gate 寫入並以 AMBP/r12/FULL-SCOPE-ACCEPTANCE.json 為準
+- [x] T119 — PENDING_REMOTE_DELIVERY（REQ-106）：commit/push/tag v0.11.0/Release/readback/CI 於交付階段執行，以 evidence/r12/remote-readback.json 為準

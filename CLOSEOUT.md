@@ -1,57 +1,36 @@
-# CLOSEOUT — AES 全棧 r10 落地、工具鏈實裝與 v0.10.0 交付（2026-12-21）
+# CLOSEOUT — AES 全棧第二輪 LOOP 完整檢查、缺口修補與 v0.11.0 交付（2026-12-22）
 
 | 組件 | 版本 | AMBP | 判定 |
 |---|---|---|---|
-| AES | **0.10.0** | `2026.12.22-r11` | 主用＋可執行施工、tag `v0.10.0` |
-| AES-PA-ASES | Blueprint Compiler 0.4.0／FDE Stack 0.2.0 | 不變 | 沿用 |
-| AES-CKRS | 0.6.0（tree 6ec12a4d…） | 不變 | 沿用 |
+| AES | **0.11.0** | `2026.12.22-r12` | 主用＋可執行施工、本輪交付 tag `v0.11.0` |
+| AES-PA-ASES | Blueprint Compiler `0.5.0`／FDE Stack `0.4.0` | 不變 | 沿用（plugin bindings） |
+| AES-CKRS | `0.7.0`（product pin `0.6.0`，tree `6ec12a4d597fd94036e0cf58139ed9dc91a576c0213f9258e245f31ca956ded1`） | 不變 | 沿用（plugin bindings） |
 
-## 1. 本 SESSION 完成
+## 1. 本輪（r12）完成
 
-- **工具鏈真實安裝＋鑑定**：OpenSpec 2.4.1（前版 2.0.0 rollback）、mise 2026.12.14、REA 7.2.0＋Node 24.24.0、zizmor 1.33.1；8 工具全部 QUALIFIED_ACTIVE，`core/toolchains/r11-toolchain.json` 含 probe、executable/output sha256、授權、rollback。
-- **TRC 可執行資格化**：`tool_realization.execute_qualification_command`／`build_qualification_receipt`；嚴格欄位、Selected、版本、授權一致、consumption_ref；fail-closed。
-- **真實缺陷修補（EDL Tier B）**：D1 closure 接受錯 plan_revision → strict identity 修補；D2 `tools project --dag AMBP/sources.json` AttributeError → canonical DAG 解析修補；baseline `98adb7e` red raw 與 after 同 oracle raw、report `IMPROVED repaired=2`。
-- **整合 LOOP AUDIT**：`src/aes/loop_audit.py`＋`aes loop audit|status`；DOP/RCC/TRC/JIT/EDL 全接；per-task 14 能力 JIT routing；owner_decisions 過濾非阻斷 optional；closure preflight 支援 canonical schema。
-- **AMBP r10**：28 turns／72 REQ／83 DAG／117 AC；CR-AES-027、auth r12；bundle compile/validate；plugin-dist／lock／release ZIP v0.10.0；release 內含 toolchain registry、AMBP sources/r10、helper scripts。
-- **封裝**：`release/aes-0.10.0-plugin.zip`（55 files、279,990 bytes、SHA-256 `d60acf598c1bc6d482d3b679ab0f3a84a6168dc478a643eb5e8830c09252b224`）；DELIVERY-MANIFEST 重建；install probe tree match；LKG v0.8.0。
-
-## 1.1 GPT 平台外掛升級包與 Release assets
-
-- 產出 `gpt-upgrade-2026-12-21-v090/`（四顆外掛 ZIP＋整包＋README＋SHA256SUMS）；repo 與 workspace 同步；並上傳至 GitHub Release `v0.10.0` assets。
-- 套件清單、digest 與上傳證據：`evidence/r10/gpt-upgrade-package.json`、`research/aes-fullstack-r10-2026-12-21/delivery-evidence/release-assets-upload.json`。
+- **四路獨立反查**（唯讀子代理）：blueprint conformance、runtime fail-open audit、source reverse、packaging drift；RCA 分類為 P0／P1／P2 並對應 `AMBP/r12/DESTRUCTIVE-GAP-TESTS.json`。
+- **FSOC v2 全量 committed universe**：106 outcomes（14 active `REQ-AES-093..106` + 92 inherited r10/r11）；typed fields、authority/source sha、parent digest、lineage `verified_same_outcome`。
+- **Oracle Lock／scope preservation**：22 exact cases、case-outcome 精確映射、metric schema 分離、CR/authority 真檔 sha、parent digest 與 revision+1。
+- **Mission trust anchor**：`full_scope_evidence` DB table；`full_scope_gate finalize --state` 註冊 bundle 與 runner SHA-256；`verify_accept(MISSION)` 未註冊回 `MISSION_SCOPE_UNTRUSTED`；`RoundGuard.finish(ACCEPTED)` 在整合 DB 需同 digest `acceptance_bindings`，不得成為第二 Mission 終態。
+- **動態 DAG**：`plan_registry.revise_plan` 同交易撤銷 stale tickets/grants、release leases、invalidate task_results、保留 applied effects、回報 unknown effects。
+- **SBB-LI／JIT／TRC**：SBB decision `output_digest`＋candidate fit-gap/why-reject；JIT strict derived `trigger_basis`＋raw/consumption receipt digest；TRC probe returncode/version/executable sha＋consumer exit/command/input_digest；`loop_audit` 對 registry `errors` fail-closed。
+- **EDL Tier B（D5／D6）**：`scripts/edl_r12_runner.py` 產生 before/after run manifests；`same_oracle` 由 manifest oracle digest 相等計算；`regression_failures` 動態計算；tokens/cost `NOT_MEASURED`。
+- **AMBP r12**：106 REQ／119 DAG／177 AC；`REQ-AES-093..106`、`T106..T119`、`AC-AES-156..177`；四 Blueprint、OpenSpec、bundle 重建。
+- **文件／版本漂移修補**：README／AGENTS／CR-REGISTER／release notes／closeout／handoff 全部同步為 0.11.0 / r12 現行事實；歷史 0.9.0 GPT 套件標示為歷史。
+- **封裝與證據**：`release/aes-0.11.0-plugin.zip`（82 files、383,970 bytes、SHA-256 `543e6c5b87b2ee8da4a1f09c89d272a644dddf4c7bcaed1dc3711a405a80c075`）；lock/profile/plugin-dist 同步；`DELIVERY-MANIFEST.json` 重建；secret scan 0 findings；install probe tree match／LKG present。
 
 ## 2. 驗收（TEST_ENV_ONLY）
 
-- AES full pytest：**213 passed, 2 skipped**（`evidence/r10/pytest-aes.txt`）
-- PA full pytest：**750 passed, 1 skipped**
-- CKRS plugin-dist tests：**45 passed**
-- Toolchain：8/8 QUALIFIED_ACTIVE（probe raw 在 `evidence/r10/toolchain/`）
-- Loop audit：**STRUCTURAL_PASS_ONLY**（`evidence/r10/loop-audit.json`）
-- EDL Tier B：**IMPROVED**（D1/D2，`same_oracle=true`）
-- Secret scan：**0 findings**；install probe **ok**；GitHub Actions validate on final SHA **success**
-- 歷史 r9/r8 與 v0.8.0 ZIP bytes 保留。
+- AES full pytest：**全量綠（0 failed）**（`evidence/r12/pytest-aes.txt`）
+- PA full pytest：**750 passed, 1 skipped**（`evidence/r12/pytest-pa.txt`）
+- CKRS plugin-dist tests：**45 passed**（`evidence/r12/pytest-ckrs.txt`）
+- Loop audit：`STRUCTURAL_PASS_ONLY`（`evidence/r12/loop-audit.json`）
+- Toolchain：8/8 `QUALIFIED_ACTIVE_CONSUMED`（`core/toolchains/r12-toolchain.json`）
+- EDL：`IMPROVED`（D5/D6，`same_oracle=true`，`evidence/r12/dogfood/edl-r12-report.json`）
+- Full-scope：FSAR review／ledger／binding／raw 在 `evidence/r12/full-scope/`；ACCEPT 後 finalize 寫入 `acceptance-result.json`、`mission-acceptance-e2e.json` 與 `AMBP/r12/FULL-SCOPE-ACCEPTANCE.json`
+- Remote delivery／CI：以 `evidence/r12/remote-readback.json`、`evidence/r12/RELEASE-RECEIPT.json` 為準（交付後寫入）
 
 ## 3. 邊界
 
-- TEST_ENV_ONLY、host_authenticity_verified=false；非宿主簽章或 formal qualification。
-- 作品授權選擇、外部獨立評測、J5/宿主簽章為非阻斷可選（不影響全功能、不提醒）；ruleset 未改。
-- CEE 固定 DESCRIPTIVE_ONLY；無第四 runtime/scheduler；原始上游唯讀。
-
-
-## 4. SESSION 審計與工程衛生結果（2026-12-21）
-
-### 4.1 升格／主用／上推核對
-- `main` = `git rev-parse v0.10.0^{}`（最終發布以 tag `v0.10.0` 指向為準）；GitHub Actions validate 同 SHA success；Release v0.10.0 已含 6 項 assets（4 plugin ZIP＋aggregate ZIP＋SHA256SUMS）。
-- Repo GPT 升級包：`gpt-upgrade-2026-12-21-v090/`（含 4 ZIP、aggregate ZIP、README、SHA256SUMS、aggregate `.sha256`）；證據 `evidence/r10/gpt-upgrade-package.json`、`evidence/r10/RELEASE-RECEIPT.json`、`evidence/r10/SELF-CHECK.json`、`evidence/r10/loop-audit.json`。
-- 無過審項目滯留候選／可棄層；歷史 candidate 分支僅為舊祖先；歷史 tags／ZIP bytes／evidence 保留。
-
-### 4.2 本地工程衛生
-- Workspace 根：`README.md`／`CLOSEOUT.md`／`HANDOFF.md` 已更新為 r10 結案版；`gpt-upgrade-2026-12-21-v090/` 為現行 GPT 升級包。
-- 舊 v0.7.0 文件已歸位 `archive/session-closeout-2026-12-21-pre-r10/`；舊 GPT 套件歸位 `archive/gpt-upgrade-2026-12-21-v070/`；舊 `codex-local-plugins/aes-0.7.0` 歸位 `archive/codex-local-plugins-v070-aes-2026-12-21/`。
-- 本地 Codex 外掛：官方 CLI 已安裝 `aes@aes-local 0.10.0`（來源 `codex-local-plugins/aes-0.10.0`，installed／enabled true）；CKRS 0.6.0、PA 0.4.0／0.2.0 不變；官方 plugin list 收據 `research/.../delivery-evidence/official-codex-plugin-list-v090.json`。
-- 快取清理：刪除 workspace 內 `__pycache__`／`.pytest_cache`／`.pyc` 共 20 項（401,220 bytes）；收據 `research/aes-fullstack-r10-2026-12-21/removed-cache-list.json`、`CLEANUP-MANIFEST-2026-12-21-r10.json`。
-- Repo 工作樹 clean；`DELIVERY-MANIFEST.json` 重新驗證通過；無 `.deps`、暫存、pycache 進入 repo。
-
-### 4.3 移交
-- 新 SESSION 唯讀驗證入口見 `HANDOFF.md` §3；完整交付索引見 workspace `README.md` 與 `research/aes-fullstack-r10-2026-12-21/SUMMARY.md`。
-- 未完成可選（非阻斷、不提醒）：GPT 平台端使用者上傳四顆 ZIP；Codex 新對話重新載入 plugin；作品授權選擇、外部獨立評測、J5／宿主簽章維持可選。
+- `TEST_ENV_ONLY`、`host_authenticity_verified=false`、FSAR `LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED`、CEE `DESCRIPTIVE_ONLY`。
+- 外部評測／J5／作品授權非阻斷可選；ruleset 不改；歷史 tags／ZIP bytes／evidence 不改寫；無第四 runtime／scheduler。

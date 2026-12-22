@@ -1,4 +1,4 @@
-"""Full-scope evidence-gated loop primitives (AMBP r11 / AES 0.10.0).
+"""Full-scope evidence-gated loop primitives (AMBP r12 / AES 0.11.0).
 
 FSOC locks the committed outcome universe, Oracle Lock prevents downstream
 threshold weakening, and the final evaluator accepts a Mission only from
@@ -22,6 +22,11 @@ EVIDENCE_KINDS = ("EXECUTION", "METRIC", "STATIC", "REVIEW", "INHERITED")
 DECISIONS = ("REUSE_AS_IS", "REUSE_WITH_ADAPTER", "REUSE_WITH_EXIT",
              "BUILD_MINIMUM", "DEFER_NOT_REQUIRED", "BLOCKED")
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
+R12_SOURCES_SHA256 = ("4ff3a0ab206a44e836a5c4348"
+                      "5fc41d96dd1b4bd7e2880a25389499ba03218d1")
+R12_SCOPE_DIGEST = "aa21bd1a34f1b0bf552da8e66a00d9712cfaf0844b6229a3315aad28dbd5901e"
+R12_ORACLE_DIGEST = "94f2b7c4a0d6efa14583e37633ca573961bd2f3f88bde38fe8b2bcaa6c1d874c"
+R12_CASES_TSV_SHA256 = "524afba0761c5ec2dd740bf6891b3766151d41422563ae090f23e6d80f4f3f26"
 
 
 def _text(value) -> bool:
@@ -44,6 +49,72 @@ def _read_json(path: str | Path) -> dict:
         return json.loads(p.read_text(encoding="utf-8-sig"))
     except Exception as exc:  # noqa: BLE001
         raise AESError("JSON_INVALID", f"{p}: {exc}") from exc
+
+
+def _subject_from_root(root: str | Path) -> tuple[str, int]:
+    """Recompute the candidate tree digest (same exclusions as the gate runner)."""
+    base = Path(root).resolve()
+    skip_prefix = ("evidence/", "release/", "plugin-dist/", "gpt-upgrade-")
+    skip_exact = {"DELIVERY-MANIFEST.json", "AMBP/r11/FULL-SCOPE-ACCEPTANCE.json",
+                  "AMBP/r12/FULL-SCOPE-ACCEPTANCE.json", "AMBP/r12/SELF-CHECK-REPORT.md",
+                  "MANIFEST.json", "REVIEW-BRIEF.json", "snapshot-MANIFEST.json",
+                  "core/release-pin.json", "core/ledger-pin.json"}
+    entries = []
+    for p in base.rglob("*"):
+        if not p.is_file():
+            continue
+        rel = p.relative_to(base).as_posix()
+        if ".git" in p.parts or "__pycache__" in p.parts or p.suffix == ".pyc":
+            continue
+        if rel.startswith(skip_prefix) or rel in skip_exact:
+            continue
+        entries.append({"path": rel, "bytes": p.stat().st_size,
+                        "sha256": hashlib.sha256(p.read_bytes()).hexdigest()})
+    entries.sort(key=lambda e: e["path"])
+    return canonical_digest(entries), len(entries)
+
+
+def _is_governance_ref(ref: str) -> bool:
+    p = str(ref).split("#", 1)[0].replace("\\", "/")
+    return p in ("AMBP/OWNER-AUTHORIZATION-2026-12-22-r14.md",
+                 "AMBP/governance/CR-REGISTER.md")
+
+
+_GOV_CONTENT = re.compile(r"CR-AES-029|OWNER-AUTHORIZATION-2026-12-22-r14|Owner\s*授權新一輪")
+
+
+def _authority_file(root: str | Path | None, ref, expected_sha: str | None = None,
+                    *, require_sha: bool = False, governance_only: bool = False) -> list[str]:
+    """Resolve an authority/CR file under root; never accept a self-asserted token."""
+    if not _text(ref):
+        return ["AUTHORITY_REF_MISSING"]
+    if root is None:
+        return ["AUTHORITY_ROOT_REQUIRED"]
+    p = Path(ref)
+    if p.is_absolute() or ".." in p.parts:
+        return ["UNSAFE_AUTHORITY_REF"]
+    root = Path(root).resolve()
+    target = (root / p).resolve()
+    try:
+        target.relative_to(root)
+    except ValueError:
+        return ["UNSAFE_AUTHORITY_REF"]
+    if not target.is_file():
+        return ["AUTHORITY_FILE_MISSING"]
+    if governance_only:
+        if not _is_governance_ref(str(ref)):
+            return ["AUTHORITY_PATH_NOT_APPROVED"]
+        try:
+            if not _GOV_CONTENT.search(target.read_text(encoding="utf-8", errors="replace")):
+                return ["AUTHORITY_CONTENT_INVALID"]
+        except OSError:
+            return ["AUTHORITY_CONTENT_INVALID"]
+    if require_sha and not HEX64.match(str(expected_sha or "")):
+        return ["AUTHORITY_SHA_MISSING"]
+    if expected_sha:
+        if not HEX64.match(str(expected_sha)) or _sha256_bytes(target.read_bytes()) != expected_sha:
+            return ["AUTHORITY_SHA_MISMATCH"]
+    return []
 
 
 def digest_without(obj: dict, key: str) -> str:
@@ -115,22 +186,101 @@ def _check_metrics(spec: dict, measured: dict) -> list[str]:
     return errors
 
 
-def validate_scope_contract(scope: dict) -> list[str]:
+def _validate_metric_spec(spec) -> list[str]:
+    errors: list[str] = []
+    if spec is None:
+        return errors
+    if not isinstance(spec, dict):
+        return ["METRIC_SPEC_INVALID"]
+    for name, rule in spec.items():
+        if not isinstance(rule, dict):
+            errors.append(f"METRIC_RULE_INVALID:{name}")
+            continue
+        if rule.get("op") not in (">=", ">", "<=", "<", "==", "in"):
+            errors.append(f"METRIC_OP_UNSUPPORTED:{name}:{rule.get('op')}")
+        if not _text(rule.get("unit")):
+            errors.append(f"METRIC_UNIT_MISSING:{name}")
+        value = rule.get("value")
+        if rule.get("op") != "in" and (isinstance(value, bool) or not isinstance(value, (int, float))
+                                       or not math.isfinite(value)):
+            errors.append(f"METRIC_VALUE_INVALID:{name}")
+        if rule.get("op") == "in" and not isinstance(value, list):
+            errors.append(f"METRIC_SET_INVALID:{name}")
+    return errors
+
+
+def commit_bundle_digest(bundle: dict) -> str:
+    return canonical_digest(bundle)
+
+
+def register_evidence(state_path: str | Path, bundle: dict, *,
+                      runner_path: str | Path, root: str | Path) -> dict:
+    """Persist a trusted full-scope evidence digest for Mission verification."""
+    from . import control_ledger as ledger
+    if not isinstance(bundle, dict) or not all(
+            isinstance(bundle.get(k), dict) for k in ("contract", "oracle", "ledger", "review", "binding")):
+        raise AESError("FULL_SCOPE_BUNDLE_INVALID", "bundle 缺少 contract/oracle/ledger/review/binding")
+    rp = Path(runner_path)
+    if not rp.is_file():
+        raise AESError("TRUSTED_RUNNER_MISSING", f"缺少 runner: {rp}")
+    result = evaluate_execution(bundle["contract"], bundle["oracle"], bundle["ledger"],
+                                bundle["review"], bundle["binding"], root=root, require_review=True)
+    if not result.get("ok"):
+        raise AESError("TRUSTED_EVIDENCE_REJECTED", ";".join(result.get("errors", [])))
+    b = bundle["binding"]
+    bundle_digest = commit_bundle_digest(bundle)
+    row = {
+        "mission_id": b["mission_id"], "bundle_digest": bundle_digest,
+        "scope_digest": b["scope_digest"], "oracle_digest": b["oracle_digest"],
+        "ledger_digest": bundle["ledger"].get("ledger_digest"),
+        "subject_digest": b["subject_digest"], "build_digest": b["build_digest"],
+        "plan_digest": b["plan_digest"], "plan_revision": b["plan_revision"],
+        "runner": "scripts/full_scope_gate.py", "runner_sha256": _sha256_bytes(rp.read_bytes()),
+        "receipt_json": json.dumps({"result": result, "binding": b}, ensure_ascii=False, sort_keys=True),
+        "created_at": json.loads(json.dumps(__import__("datetime").datetime.now(__import__("datetime").timezone.utc)
+                                             .strftime("%Y-%m-%dT%H:%M:%SZ"))),
+    }
+    with ledger.tx(state_path) as con:
+        con.execute(
+            "INSERT INTO full_scope_evidence(mission_id,bundle_digest,scope_digest,oracle_digest,"
+            "ledger_digest,subject_digest,build_digest,plan_digest,plan_revision,runner,"
+            "runner_sha256,receipt_json,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) "
+            "ON CONFLICT(mission_id,bundle_digest) DO UPDATE SET receipt_json=excluded.receipt_json,"
+            "created_at=excluded.created_at",
+            (row["mission_id"], row["bundle_digest"], row["scope_digest"], row["oracle_digest"],
+             row["ledger_digest"], row["subject_digest"], row["build_digest"], row["plan_digest"],
+             row["plan_revision"], row["runner"], row["runner_sha256"], row["receipt_json"], row["created_at"]))
+    return {"ok": True, "kind": "FULL_SCOPE_EVIDENCE_REGISTERED", **row}
+
+
+def validate_scope_contract(scope: dict, *, root: str | Path | None = None) -> list[str]:
     errors: list[str] = []
     if not isinstance(scope, dict):
         return ["SCOPE_NOT_OBJECT"]
-    if scope.get("schema_version") != 1 or scope.get("kind") != "AES_FULL_SCOPE_CONTRACT":
+    if scope.get("schema_version") not in (1, 2) or scope.get("kind") != "AES_FULL_SCOPE_CONTRACT":
         errors.append("SCOPE_SCHEMA_INVALID")
     for key in ("mission_id", "source_manifest_ref", "owner_authority_ref", "claim_ceiling"):
         if not _text(scope.get(key)):
             errors.append(f"SCOPE_FIELD_MISSING:{key}")
+    if scope.get("schema_version") == 2:
+        for skey in ("owner_authority_sha256", "source_manifest_sha256"):
+            if not HEX64.match(str(scope.get(skey) or "")):
+                errors.append(f"SCOPE_SHA_MISSING:{skey}")
+        if not HEX64.match(str(scope.get("parent_scope_digest") or "")):
+            errors.append("PARENT_SCOPE_DIGEST_MISSING")
+        if root is not None:
+            errors.extend(_authority_file(root, scope.get("owner_authority_ref"),
+                                          scope.get("owner_authority_sha256"),
+                                          require_sha=True, governance_only=True))
+            errors.extend(_authority_file(root, scope.get("source_manifest_ref"),
+                                          scope.get("source_manifest_sha256"), require_sha=True))
     if isinstance(scope.get("scope_revision"), bool) or not isinstance(scope.get("scope_revision"), int) \
             or scope.get("scope_revision", 0) < 1:
         errors.append("SCOPE_REVISION_INVALID")
     outcomes = scope.get("outcomes")
     if not isinstance(outcomes, list) or not outcomes:
         return sorted(set(errors + ["EMPTY_OUTCOME_UNIVERSE"]))
-    seen, required_cases, excluded_cases = set(), set(), set()
+    seen, required_ids, required_cases, excluded_cases = set(), set(), set(), set()
     for row in outcomes:
         if not isinstance(row, dict):
             errors.append("OUTCOME_INVALID")
@@ -145,6 +295,7 @@ def validate_scope_contract(scope: dict) -> list[str]:
         if not _text(row.get("statement")):
             errors.append(f"OUTCOME_STATEMENT_MISSING:{oid}")
         if row.get("necessity") == "REQUIRED":
+            required_ids.add(oid)
             if not _nonempty_list(row.get("source_refs")):
                 errors.append(f"OUTCOME_SOURCE_REFS_MISSING:{oid}")
             cases = row.get("cases")
@@ -157,6 +308,17 @@ def validate_scope_contract(scope: dict) -> list[str]:
                 required_cases.update(cases)
             if row.get("inherited_from_revision") and not _text(row.get("inheritance_evidence_ref")):
                 errors.append(f"INHERITANCE_EVIDENCE_MISSING:{oid}")
+            if scope.get("schema_version") == 2:
+                if not _nonempty_list(row.get("task_ids")):
+                    errors.append(f"OUTCOME_TASK_IDS_MISSING:{oid}")
+                if not _nonempty_list(row.get("capability_ids")):
+                    errors.append(f"OUTCOME_CAPABILITY_IDS_INVALID:{oid}")
+                if not _text(row.get("priority")):
+                    errors.append(f"OUTCOME_PRIORITY_MISSING:{oid}")
+                if row.get("acceptance_kind") not in EVIDENCE_KINDS:
+                    errors.append(f"OUTCOME_ACCEPTANCE_KIND_INVALID:{oid}")
+                if not _text(row.get("oracle_env")):
+                    errors.append(f"OUTCOME_ORACLE_ENV_MISSING:{oid}")
         else:
             if not _text(row.get("owner_decision_ref")):
                 errors.append(f"OWNER_DECISION_REQUIRED:{oid}")
@@ -169,6 +331,14 @@ def validate_scope_contract(scope: dict) -> list[str]:
             errors.append("AUTHORIZED_EXCLUSION_INVALID")
             continue
         cid = row["case_id"]
+        if scope.get("schema_version") == 2:
+            if not HEX64.match(str(row.get("owner_authority_sha256") or "")):
+                errors.append(f"AUTHORIZED_EXCLUSION_AUTH_INVALID:{cid}")
+            elif root is not None:
+                errors.extend(f"AUTHORIZED_EXCLUSION_AUTH_INVALID:{cid}:{e}" for e in
+                              _authority_file(root, row.get("owner_authority_ref"),
+                                              row.get("owner_authority_sha256"),
+                                              require_sha=True, governance_only=True))
         if cid in excluded_cases:
             errors.append(f"AUTHORIZED_EXCLUSION_DUPLICATE:{cid}")
         excluded_cases.add(cid)
@@ -176,6 +346,56 @@ def validate_scope_contract(scope: dict) -> list[str]:
             errors.append(f"REQUIRED_CASE_CANNOT_BE_EXCLUDED:{cid}")
     if not required_cases:
         errors.append("EMPTY_REQUIRED_CASES")
+    changes_list = scope.get("authorized_scope_changes")
+    if changes_list is not None:
+        if not isinstance(changes_list, list):
+            errors.append("AUTHORIZED_SCOPE_CHANGES_INVALID")
+        else:
+            for ci, ch in enumerate(changes_list):
+                if not isinstance(ch, dict) or not _text(ch.get("outcome_id")) \
+                        or ch.get("change") not in ("REMOVED", "OPTIONALIZED", "REVISED"):
+                    errors.append(f"AUTHORIZED_SCOPE_CHANGE_INVALID:{ci}")
+                    continue
+                if scope.get("schema_version") == 2:
+                    cid = ch["outcome_id"]
+                    for refk, shak, label in (
+                            ("owner_authority_ref", "owner_authority_sha256", "AUTH"),
+                            ("change_ref", "change_ref_sha256", "CR")):
+                        if not _text(ch.get(refk)) or not HEX64.match(str(ch.get(shak) or "")):
+                            errors.append(f"SCOPE_CHANGE_{label}_INVALID:{cid}")
+                        elif root is not None:
+                            errors.extend(f"SCOPE_CHANGE_{label}_INVALID:{cid}:{e}" for e in
+                                          _authority_file(root, ch.get(refk), ch.get(shak),
+                                                          require_sha=True, governance_only=True))
+    inherited = scope.get("inherited_outcomes")
+    if inherited is not None:
+        if not isinstance(inherited, list):
+            errors.append("INHERITED_OUTCOMES_INVALID")
+            inherited = []
+        inherited_ids, inherited_cases = set(), set()
+        for row in inherited:
+            if not isinstance(row, dict) or not _text(row.get("id")):
+                errors.append("INHERITED_OUTCOME_INVALID")
+                continue
+            iid = row["id"]
+            if iid in seen or iid in inherited_ids:
+                errors.append(f"INHERITED_OUTCOME_DUPLICATE:{iid}")
+            inherited_ids.add(iid)
+            if not _nonempty_list(row.get("source_refs")) or not _nonempty_list(row.get("cases")):
+                errors.append(f"INHERITED_OUTCOME_MAPPING_MISSING:{iid}")
+            if not _text(row.get("parent_revision")) or not _text(row.get("parent_bundle_digest")):
+                errors.append(f"INHERITED_OUTCOME_LINEAGE_MISSING:{iid}")
+            elif not HEX64.match(str(row.get("parent_bundle_digest"))):
+                errors.append(f"INHERITED_BUNDLE_DIGEST_INVALID:{iid}")
+            if not _text(row.get("parent_evidence_ref")):
+                errors.append(f"INHERITED_OUTCOME_EVIDENCE_MISSING:{iid}")
+            inherited_cases.update(row.get("cases") or [])
+            if inherited_cases.intersection(required_cases):
+                errors.append(f"INHERITED_ACTIVE_CASE_OVERLAP:{iid}")
+        if scope.get("committed_outcome_count") != len(required_ids | inherited_ids):
+            errors.append("COMMITTED_OUTCOME_COUNT_MISMATCH")
+    elif scope.get("schema_version") == 2:
+        errors.append("INHERITED_OUTCOMES_MISSING")
     if scope.get("contract_digest") is not None and scope.get("contract_digest") != scope_digest(scope):
         errors.append("SCOPE_CONTRACT_DIGEST_MISMATCH")
     return sorted(set(errors))
@@ -223,8 +443,16 @@ def validate_oracle_lock(oracle: dict, scope: dict | None = None) -> list[str]:
             errors.append(f"ORACLE_OUTCOME_MISSING:{cid}")
         if required and row.get("outcome_id") not in required:
             errors.append(f"ORACLE_OUTCOME_UNKNOWN:{cid}")
-        if row.get("metrics") is not None:
-            errors.extend(f"{cid}:{e}" for e in _check_metrics(row.get("metrics"), row.get("metrics")))
+        if required and row.get("outcome_id") in required:
+            if cid not in (required[row["outcome_id"]].get("cases") or []):
+                errors.append(f"ORACLE_CASE_OUTCOME_MISMATCH:{cid}")
+        errors.extend(f"{cid}:{e}" for e in _validate_metric_spec(row.get("metrics")))
+    if scope is not None:
+        for oid, o in required.items():
+            for cid in o.get("cases") or []:
+                match = next((r for r in rows if isinstance(r, dict) and r.get("id") == cid), None)
+                if match is not None and match.get("outcome_id") != oid:
+                    errors.append(f"ORACLE_CASE_OUTCOME_MISMATCH:{cid}")
     if want_cases is not None and seen != want_cases:
         missing = sorted(want_cases - seen)
         extra = sorted(seen - want_cases)
@@ -237,15 +465,44 @@ def validate_oracle_lock(oracle: dict, scope: dict | None = None) -> list[str]:
     return sorted(set(errors))
 
 
-def check_scope_preservation(parent: dict, child: dict) -> dict:
+def check_scope_preservation(parent: dict, child: dict, *, root: str | Path | None = None) -> dict:
     """Reject silent removal/optionalisation of parent REQUIRED outcomes."""
-    errors = validate_scope_contract(parent) + validate_scope_contract(child)
+    errors = validate_scope_contract(parent, root=root) + validate_scope_contract(child, root=root)
     if errors:
         return {"ok": False, "errors": sorted(set(errors)), "checked": 0}
+    if parent.get("schema_version") == 2:
+        if child.get("parent_scope_digest") != scope_digest(parent):
+            errors.append("PARENT_SCOPE_DIGEST_MISMATCH")
+        if child.get("scope_revision") != parent.get("scope_revision", 0) + 1:
+            errors.append("SCOPE_REVISION_NOT_INCREMENTAL")
+    v2 = child.get("schema_version") == 2
+
+    def _change_errors(prefix: str, oid: str, ch) -> list[str]:
+        out = []
+        if not isinstance(ch, dict) or not _text(ch.get("owner_authority_ref")) \
+                or not _text(ch.get("change_ref")):
+            out.append(prefix)
+            return out
+        if v2 or root is not None:
+            out.extend(f"SCOPE_CHANGE_AUTH:{oid}:{e}" for e in
+                       _authority_file(root, ch.get("owner_authority_ref"),
+                                       ch.get("owner_authority_sha256"),
+                                       require_sha=True, governance_only=True))
+            out.extend(f"SCOPE_CHANGE_CR:{oid}:{e}" for e in
+                       _authority_file(root, ch.get("change_ref"),
+                                       ch.get("change_ref_sha256"),
+                                       require_sha=True, governance_only=True))
+        return out
+
     changes = {(c.get("outcome_id"), c.get("change")): c
                for c in (child.get("authorized_scope_changes") or [])
                if isinstance(c, dict)}
     child_map = {o["id"]: o for o in child["outcomes"]}
+    for inh in (child.get("inherited_outcomes") or []):
+        if isinstance(inh, dict) and _text(inh.get("id")) and inh["id"] not in child_map:
+            child_map[inh["id"]] = {"id": inh["id"], "necessity": "REQUIRED",
+                                    "cases": inh.get("cases") or [],
+                                    "_inherited_preserved": True}
     checked = 0
     for p in parent["outcomes"]:
         if p.get("necessity") != "REQUIRED":
@@ -254,21 +511,21 @@ def check_scope_preservation(parent: dict, child: dict) -> dict:
         c = child_map.get(p["id"])
         if c is None:
             ch = changes.get((p["id"], "REMOVED"))
-            if not ch or not _text(ch.get("owner_authority_ref")) or not _text(ch.get("change_ref")):
-                errors.append(f"SCOPE_OUTCOME_REMOVED:{p['id']}")
+            errors.extend(_change_errors(f"SCOPE_OUTCOME_REMOVED:{p['id']}", p["id"], ch))
+            continue
+        if c.get("_inherited_preserved"):
+            if not set(p.get("cases", [])).issubset(set(c.get("cases") or [])):
+                errors.append(f"SCOPE_CASES_REMOVED:{p['id']}")
             continue
         if c.get("necessity") != "REQUIRED":
             ch = changes.get((p["id"], "OPTIONALIZED"))
-            if not ch or not _text(ch.get("owner_authority_ref")) or not _text(ch.get("change_ref")):
-                errors.append(f"SCOPE_REQUIRED_OPTIONALIZED:{p['id']}")
+            errors.extend(_change_errors(f"SCOPE_REQUIRED_OPTIONALIZED:{p['id']}", p["id"], ch))
         if c.get("statement") != p.get("statement"):
             ch = changes.get((p["id"], "REVISED"))
-            if not ch or not _text(ch.get("owner_authority_ref")) or not _text(ch.get("change_ref")):
-                errors.append(f"SCOPE_STATEMENT_CHANGED:{p['id']}")
+            errors.extend(_change_errors(f"SCOPE_STATEMENT_CHANGED:{p['id']}", p["id"], ch))
         if not set(p.get("cases", [])).issubset(set(c.get("cases", []))):
             ch = changes.get((p["id"], "REVISED"))
-            if not ch or not _text(ch.get("owner_authority_ref")):
-                errors.append(f"SCOPE_CASES_REMOVED:{p['id']}")
+            errors.extend(_change_errors(f"SCOPE_CASES_REMOVED:{p['id']}", p["id"], ch))
     return {"ok": not errors, "errors": sorted(set(errors)), "checked": checked}
 
 
@@ -282,7 +539,9 @@ def _metric_strength(rule: dict):
 
 
 def compare_oracle_locks(authoritative: dict, candidate: dict,
-                         *, authorized_change_ref: str | None = None) -> dict:
+                         *, authorized_change_ref: str | None = None,
+                         authority_root: str | Path | None = None,
+                         change_ref_sha256: str | None = None) -> dict:
     """Detect a weaker downstream oracle.  Opaque/domain values stay opaque."""
     errors = validate_oracle_lock(authoritative) + validate_oracle_lock(candidate)
     if errors:
@@ -321,9 +580,17 @@ def compare_oracle_locks(authoritative: dict, candidate: dict,
                     downgraded.append(f"{cid}:{name}")
         elif a.get("expected") is not None and c.get("expected") != a.get("expected"):
             downgraded.append(cid)
-    if downgraded and not _text(authorized_change_ref):
-        errors.append("ORACLE_DOWNGRADE_DENIED")
-    return {"ok": not errors and (not downgraded or bool(_text(authorized_change_ref))),
+    if downgraded:
+        if not _text(authorized_change_ref):
+            errors.append("ORACLE_DOWNGRADE_DENIED")
+        else:
+            auth_errors = _authority_file(authority_root, authorized_change_ref,
+                                          change_ref_sha256, require_sha=True,
+                                          governance_only=True)
+            errors.extend(f"ORACLE_CHANGE_AUTH:{e}" for e in auth_errors)
+    return {"ok": not errors and (not downgraded or (bool(_text(authorized_change_ref))
+                                                     and not any(e.startswith("ORACLE_CHANGE_AUTH:")
+                                                                 for e in errors))),
             "errors": sorted(set(errors)), "downgraded": sorted(set(downgraded)),
             "authorized_change_ref": authorized_change_ref}
 
@@ -354,14 +621,293 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
     from .closure import validate_contract  # local import avoids cycle
 
     errors: list[str] = []
-    errors.extend(validate_scope_contract(scope))
+    errors.extend(validate_scope_contract(scope, root=root))
     errors.extend(validate_oracle_lock(oracle, scope))
+    aes_ctx = (scope.get("mission_id") == "AES") or (
+        root is not None and (Path(root) / "AMBP").is_dir())
+    if aes_ctx:
+        if scope.get("schema_version") != 2:
+            errors.append("SCOPE_SCHEMA_DOWNGRADE")
+        if scope.get("mission_id") != "AES":
+            errors.append("MISSION_ID_MISMATCH")
+    if root is not None and scope.get("schema_version") == 2:
+        ob_path = Path(root) / "evidence/r12/full-scope/oracle-baseline.json"
+        if not ob_path.is_file():
+            errors.append("ORACLE_BASELINE_MISSING")
+        else:
+            try:
+                baseline_oracle = json.loads(ob_path.read_text(encoding="utf-8-sig"))
+            except Exception:  # noqa: BLE001
+                errors.append("ORACLE_BASELINE_INVALID")
+            else:
+                ocmp = compare_oracle_locks(baseline_oracle, oracle)
+                if not ocmp.get("ok"):
+                    errors.append("ORACLE_BASELINE_VIOLATION")
+    if root is not None and scope.get("schema_version") == 2:
+        pb_path = Path(root) / "evidence/r12/full-scope/parent-scope-baseline.json"
+        if not pb_path.is_file():
+            errors.append("PARENT_SCOPE_BASELINE_MISSING")
+        else:
+            try:
+                parent_scope = json.loads(pb_path.read_text(encoding="utf-8-sig"))
+            except Exception:  # noqa: BLE001
+                errors.append("PARENT_SCOPE_BASELINE_INVALID")
+            else:
+                pres = check_scope_preservation(parent_scope, scope, root=root)
+                if not pres.get("ok"):
+                    errors.extend(f"SCOPE_PRESERVATION:{e}" for e in pres.get("errors", []))
+                if scope.get("scope_revision") != parent_scope.get("scope_revision", 0) + 1:
+                    errors.append("SCOPE_REVISION_NOT_INCREMENTAL")
+        if scope.get("source_manifest_ref") != "AMBP/sources.json":
+            errors.append("SOURCE_MANIFEST_REF_INVALID")
+        sm_path = Path(root) / "AMBP/sources.json"
+        src_doc = None
+        if not sm_path.is_file():
+            errors.append("SOURCE_MANIFEST_INVALID")
+        else:
+            try:
+                src_doc = json.loads(sm_path.read_text(encoding="utf-8-sig"))
+            except Exception:  # noqa: BLE001
+                errors.append("SOURCE_MANIFEST_INVALID")
+        if src_doc is not None and not (
+                isinstance(src_doc, dict) and isinstance(src_doc.get("requirements"), list)
+                and isinstance(src_doc.get("acceptance_cases"), list)
+                and isinstance(src_doc.get("lineage"), dict)):
+            errors.append("SOURCE_MANIFEST_SCHEMA_INVALID")
+        if isinstance(src_doc, dict) and isinstance(src_doc.get("requirements"), list) \
+                and isinstance(src_doc.get("acceptance_cases"), list) \
+                and isinstance(src_doc.get("lineage"), dict):
+            reqs = [r for r in src_doc["requirements"]
+                    if isinstance(r, dict) and _text(r.get("id"))]
+            req_ids = [r["id"] for r in reqs]
+            text_by_req = {r["id"]: r.get("text") for r in reqs}
+            lin = src_doc.get("lineage") if isinstance(src_doc.get("lineage"), dict) else {}
+            verified = [x for x in (lin.get("verified_same_outcome") or []) if isinstance(x, str)]
+            verified_set = set(verified)
+            active_map = {o.get("id"): o for o in scope.get("outcomes", []) if isinstance(o, dict)}
+            inherited_map = {o.get("id"): o for o in (scope.get("inherited_outcomes") or [])
+                             if isinstance(o, dict)}
+            required_ids = {oid for oid, o in active_map.items()
+                            if o.get("necessity") == "REQUIRED"}
+            if not verified:
+                errors.append("INHERITED_LINEAGE_EMPTY")
+            elif (len(verified) != 92 or len(req_ids) != 106
+                  or len(required_ids) != 14 or len(inherited_map) != 92):
+                errors.append("COMMITTED_UNIVERSE_COUNT_INVALID")
+            if req_ids:
+                expected_base = {f"REQ-AES-{i:03d}" for i in range(1, 93)}
+                expected_active = {f"REQ-AES-{i:03d}" for i in range(93, 107)}
+                if verified_set != expected_base:
+                    errors.append("INHERITED_BASELINE_IDS_INVALID")
+                if set(req_ids) != (expected_base | expected_active):
+                    errors.append("SOURCE_REQUIREMENT_IDS_INVALID")
+                if required_ids != {f"OUT-{x}" for x in expected_active}:
+                    errors.append("ACTIVE_OUTCOME_IDS_INVALID")
+                if set(inherited_map) != {f"OUT-{x}" for x in expected_base}:
+                    errors.append("INHERITED_OUTCOME_IDS_INVALID")
+                req_id_set = set(req_ids)
+                for oid in active_map:
+                    if not (isinstance(oid, str) and oid.startswith("OUT-")
+                            and oid[4:] in req_id_set):
+                        errors.append(f"ACTIVE_OUTCOME_NOT_IN_SOURCES:{oid}")
+                # 1) inherited universe is frozen to lineage.verified_same_outcome
+                if verified:
+                    expected_inh = {f"OUT-{x}" for x in verified}
+                    missing_i = sorted(expected_inh - set(inherited_map))
+                    extra_i = sorted(set(inherited_map) - expected_inh)
+                    if missing_i:
+                        errors.append(f"INHERITED_OUTCOME_MISSING:{missing_i[0]}")
+                    if extra_i:
+                        errors.append(f"INHERITED_OUTCOME_NOT_IN_BASELINE:{extra_i[0]}")
+                # 2) every current requirement must be an ACTIVE REQUIRED outcome
+                for rid in req_ids:
+                    oid = f"OUT-{rid}"
+                    if verified and rid in verified_set:
+                        if oid not in inherited_map and oid not in required_ids:
+                            errors.append(f"INHERITED_REQUIREMENT_UNMAPPED:{rid}")
+                    elif oid not in required_ids:
+                        errors.append(f"SOURCE_REQUIREMENT_NOT_ACTIVE_REQUIRED:{rid}")
+                # 3) active outcome statements/cases are anchored to sources.json
+                cases_decl = src_doc.get("acceptance_cases")
+                want_by_req: dict[str, set] = {}
+                ver_map: dict[str, str] = {}
+                if isinstance(cases_decl, list):
+                    for c in cases_decl:
+                        if not isinstance(c, dict) or not _text(c.get("id")):
+                            continue
+                        rq = c.get("requirement")
+                        if isinstance(rq, str) and rq:
+                            want_by_req.setdefault(rq, set()).add(c["id"])
+                        if _text(c.get("verification")):
+                            ver_map[c["id"]] = c["verification"]
+                for rid in req_ids:
+                    oid = f"OUT-{rid}"
+                    if oid in inherited_map:
+                        continue
+                    o = active_map.get(oid)
+                    if not isinstance(o, dict) or o.get("necessity") != "REQUIRED":
+                        continue
+                    if _text(text_by_req.get(rid)) and o.get("statement") != text_by_req[rid]:
+                        errors.append(f"SOURCE_OUTCOME_STATEMENT_MISMATCH:{rid}")
+                    if isinstance(cases_decl, list) and set(o.get("cases") or []) != want_by_req.get(rid, set()):
+                        errors.append(f"SOURCE_CASE_SET_MISMATCH:{rid}")
+                # 3b) oracle test_node/assertion_id anchored to source mapping
+                active_cases = {cid for rid in req_ids
+                                if not (verified and rid in verified_set)
+                                for cid in ((active_map.get(f"OUT-{rid}") or {}).get("cases") or [])}
+                for oc_row in (oracle.get("cases") if isinstance(oracle, dict) else []) or []:
+                    if not isinstance(oc_row, dict):
+                        continue
+                    cid = oc_row.get("id")
+                    if cid not in active_cases:
+                        continue
+                    node = oc_row.get("test_node")
+                    want_node = ver_map.get(cid)
+                    if not _text(node) or not _text(want_node) or node != want_node:
+                        errors.append(f"ORACLE_TEST_NODE_MISMATCH:{cid}")
+                        continue
+                    if oc_row.get("assertion_id") != f"{node}#{cid}":
+                        errors.append(f"ORACLE_ASSERTION_ID_MISMATCH:{cid}")
+                    if root is not None and not (Path(root) / str(node).split("::", 1)[0]).is_file():
+                        errors.append(f"ORACLE_TEST_NODE_FILE_MISSING:{cid}")
+                # 4) inherited lineage verified against exact parent artifacts
+                if inherited_map:
+                    prev_bundle: dict[str, str] = {}
+                    lp = Path(root) / "core/AES.lock.json"
+                    if lp.is_file():
+                        try:
+                            lock = json.loads(lp.read_text(encoding="utf-8-sig"))
+                        except Exception:  # noqa: BLE001
+                            lock = {}
+                        up = lock.get("ambp_upgrade") if isinstance(lock, dict) else None
+                        if isinstance(up, dict) and _text(up.get("previous_revision")) \
+                                and _text(up.get("previous_bundle_digest")):
+                            prev_bundle[str(up["previous_revision"])] = up["previous_bundle_digest"]
+                    rp = Path(root) / "evidence/r10/RELEASE-RECEIPT.json"
+                    if rp.is_file():
+                        try:
+                            rd = json.loads(rp.read_text(encoding="utf-8-sig"))
+                        except Exception:  # noqa: BLE001
+                            rd = {}
+                        ambp = rd.get("ambp") if isinstance(rd, dict) else None
+                        if isinstance(ambp, dict) and _text(ambp.get("bundle_digest")):
+                            prev_bundle[str(rd.get("ambp_revision") or "2026.12.21-r10")] = \
+                                ambp["bundle_digest"]
+                    case_req_map: dict[str, set] = {}
+                    tp = Path(root) / "AMBP/acceptance/cases.tsv"
+                    if tp.is_file():
+                        for ln in tp.read_text(encoding="utf-8").splitlines()[1:]:
+                            f = ln.split("\t")
+                            if len(f) > 2:
+                                for rq in f[2].split(","):
+                                    if rq.strip():
+                                        case_req_map.setdefault(rq.strip(), set()).add(f[0])
+                    r11_ids: set = set()
+                    r11p = Path(root) / "evidence/r11/full-scope/acceptance-result.json"
+                    if r11p.is_file():
+                        try:
+                            r11d = json.loads(r11p.read_text(encoding="utf-8-sig"))
+                        except Exception:  # noqa: BLE001
+                            r11d = {}
+                        if isinstance(r11d, dict) and isinstance(r11d.get("required_outcomes"), list):
+                            r11_ids = {str(x) for x in r11d["required_outcomes"]}
+                    r11_req = {x[4:] if x.startswith("OUT-") else x for x in r11_ids}
+                    r10_req = verified_set - r11_req
+                    if r11_req != {f"REQ-AES-{i:03d}" for i in range(73, 93)}:
+                        errors.append("INHERITED_PARENT_R11_MISMATCH")
+                    r10_ids = r10_req
+                    parent_spec = {
+                        "2026.12.21-r10": {"bundle": prev_bundle.get("2026.12.21-r10"),
+                                           "evidence": "evidence/r10/SELF-CHECK.json",
+                                           "ids": r10_req},
+                        "2026.12.22-r11": {"bundle": prev_bundle.get("2026.12.22-r11"),
+                                           "evidence": "evidence/r11/full-scope/acceptance-result.json",
+                                           "ids": r11_req},
+                    }
+                    if r11_ids and (len(r11_req) != 20 or len(r10_req) != 72):
+                        errors.append("INHERITED_PARTITION_INVALID")
+                    for iid, row in sorted(inherited_map.items()):
+                        rid = iid[4:] if iid.startswith("OUT-") else iid
+                        if verified:
+                            if rid in r11_req:
+                                expected_rev = "2026.12.22-r11"
+                            elif rid in r10_req:
+                                expected_rev = "2026.12.21-r10"
+                            else:
+                                expected_rev = None
+                            spec = parent_spec.get(expected_rev) if expected_rev else None
+                            if spec is None or not _text(spec.get("bundle")):
+                                errors.append(f"INHERITED_PARENT_REVISION_UNVERIFIED:{iid}")
+                            else:
+                                if row.get("parent_revision") != expected_rev:
+                                    errors.append(f"INHERITED_PARENT_MISMATCH:{iid}")
+                                if row.get("parent_bundle_digest") != spec["bundle"]:
+                                    errors.append(f"INHERITED_PARENT_BUNDLE_MISMATCH:{iid}")
+                                pe = row.get("parent_evidence_ref")
+                                evp = Path(root) / spec["evidence"]
+                                ok_ev = pe == spec["evidence"] and evp.is_file()
+                                if ok_ev and expected_rev == "2026.12.22-r11":
+                                    try:
+                                        evd = json.loads(evp.read_text(encoding="utf-8-sig"))
+                                    except Exception:  # noqa: BLE001
+                                        evd = {}
+                                    ok_ev = isinstance(evd, dict) \
+                                        and evd.get("scope_digest") == scope.get("parent_scope_digest")
+                                if not ok_ev:
+                                    errors.append(f"INHERITED_PARENT_EVIDENCE_MISMATCH:{iid}")
+                        else:
+                            want_b = prev_bundle.get(str(row.get("parent_revision")))
+                            if want_b is None:
+                                errors.append(f"INHERITED_PARENT_REVISION_UNVERIFIED:{iid}")
+                            elif row.get("parent_bundle_digest") != want_b:
+                                errors.append(f"INHERITED_PARENT_BUNDLE_MISMATCH:{iid}")
+                            pe = row.get("parent_evidence_ref")
+                            if not _text(pe) or not (Path(root) / str(pe).split("#", 1)[0]).is_file():
+                                errors.append(f"INHERITED_PARENT_EVIDENCE_MISMATCH:{iid}")
+                        if case_req_map:
+                            want_c = case_req_map.get(rid)
+                            if want_c is not None and set(row.get("cases") or []) != want_c:
+                                errors.append(f"INHERITED_CASE_SET_MISMATCH:{iid}")
+            if _text(lin.get("baseline_revision")):
+                m = re.search(r"-r(\d+)$", str(lin.get("baseline_revision")))
+                if not m:
+                    errors.append("SOURCE_LINEAGE_BASELINE_INVALID")
+                    errors.append("SCOPE_REVISION_NOT_INCREMENTAL")
+                if m:
+                    prev = int(m.group(1))
+                    if scope.get("scope_revision") != prev + 1:
+                        errors.append("SCOPE_REVISION_NOT_INCREMENTAL")
+                    parent_digest = None
+                    for rel in (f"evidence/r{prev}/SELF-CHECK.json",
+                                f"AMBP/r{prev}/FULL-SCOPE-ACCEPTANCE.json"):
+                        q = Path(root) / rel
+                        if q.is_file():
+                            try:
+                                d = json.loads(q.read_text(encoding="utf-8-sig"))
+                            except Exception:  # noqa: BLE001
+                                d = {}
+                            val = d.get("full_scope_digest") or d.get("scope_digest")
+                            if _text(val):
+                                parent_digest = val
+                                break
+                    if parent_digest is not None \
+                            and scope.get("parent_scope_digest") != parent_digest:
+                        errors.append("PARENT_SCOPE_DIGEST_MISMATCH")
     if errors:
         return {"ok": False, "mission_accepted": False, "status": "FAIL_CLOSED",
                 "errors": sorted(set(errors)), "remaining_outcomes": [], "authority": "EXECUTION"}
     if not isinstance(binding, dict):
         return {"ok": False, "mission_accepted": False, "status": "FAIL_CLOSED",
                 "errors": ["BINDING_INVALID"], "remaining_outcomes": [], "authority": "EXECUTION"}
+    if binding.get("kind") != "AES_FULL_SCOPE_BINDING" or binding.get("schema_version") != 1:
+        errors.append("BINDING_SCHEMA_INVALID")
+    if not _text(binding.get("binding_digest")) \
+            or binding.get("binding_digest") != digest_without(binding, "binding_digest"):
+        errors.append("BINDING_DIGEST_MISMATCH")
+    if not _text(binding.get("ledger_digest")):
+        errors.append("BINDING_FIELD_MISSING:ledger_digest")
+    if binding.get("plan_revision") != scope.get("scope_revision"):
+        errors.append("PLAN_REVISION_SCOPE_MISMATCH")
     required_outcomes = {o["id"]: o for o in scope["outcomes"] if o["necessity"] == "REQUIRED"}
     expected_cases = {c for o in required_outcomes.values() for c in o["cases"]}
     sd, od = scope_digest(scope), oracle_digest(oracle)
@@ -383,9 +929,9 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
                 "authority": "EXECUTION"}
     if ledger.get("structural_projection") is True:
         errors.append("STRUCTURAL_NOT_EXECUTION")
-    if ledger.get("ledger_digest") and ledger.get("ledger_digest") != ledger_digest(ledger):
+    if not _text(ledger.get("ledger_digest")) or ledger.get("ledger_digest") != ledger_digest(ledger):
         errors.append("LEDGER_DIGEST_MISMATCH")
-    if binding.get("ledger_digest") and binding.get("ledger_digest") != ledger_digest(ledger):
+    if not _text(binding.get("ledger_digest")) or binding.get("ledger_digest") != ledger_digest(ledger):
         errors.append("BINDING_LEDGER_MISMATCH")
     for key, want in {
         "mission_id": scope["mission_id"], "scope_digest": sd,
@@ -427,6 +973,8 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
             errors.append(f"ASSERTION_MISMATCH:{cid}")
         if not _text(row.get("producer_receipt_ref")):
             errors.append(f"EXECUTION_PROVENANCE_MISSING:{cid}")
+        elif row.get("producer_receipt_ref") != row.get("raw_ref"):
+            errors.append(f"EXECUTION_PRODUCER_MISMATCH:{cid}")
         for fld in ("subject_digest", "build_digest", "oracle_digest"):
             if row.get(fld) != binding.get(fld):
                 errors.append(f"STALE_CASE:{cid}:{fld}")
@@ -437,7 +985,43 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
         if row.get("structural_projection") is True or row.get("synthetic") is True:
             errors.append(f"STRUCTURAL_NOT_EXECUTION:{cid}")
         if root is not None:
-            errors.extend(f"{cid}:{e}" for e in _safe_raw(Path(root), row.get("raw_ref"), row.get("raw_sha256")))
+            raw_errs = _safe_raw(Path(root), row.get("raw_ref"), row.get("raw_sha256"))
+            errors.extend(f"{cid}:{e}" for e in raw_errs)
+            if not raw_errs:
+                try:
+                    raw_doc = json.loads(
+                        (Path(root) / str(row["raw_ref"]).split("#", 1)[0]).read_text(encoding="utf-8-sig"))
+                except Exception:  # noqa: BLE001
+                    raw_doc = None
+                if not isinstance(raw_doc, dict) \
+                        or raw_doc.get("kind") != "AES_VERIFIED_EXECUTION_RAW":
+                    errors.append(f"EXECUTION_RAW_INVALID:{cid}")
+                else:
+                    if raw_doc.get("case_id") != cid \
+                            or raw_doc.get("assertion_id") != expect["assertion_id"]:
+                        errors.append(f"EXECUTION_RAW_MISMATCH:{cid}")
+                    if expect.get("test_node") and raw_doc.get("test_node") != expect.get("test_node"):
+                        errors.append(f"EXECUTION_RAW_MISMATCH:{cid}:test_node")
+                    if raw_doc.get("exit") != row.get("exit"):
+                        errors.append(f"EXECUTION_RAW_MISMATCH:{cid}:exit")
+                    if _text(expect.get("test_node")):
+                        canonical_argv = ["python", "-B", "-m", "pytest", "-q", "-p",
+                                          "no:cacheprovider", str(expect["test_node"])]
+                        if raw_doc.get("argv") != canonical_argv \
+                                or row.get("argv") != canonical_argv:
+                            errors.append(f"EXECUTION_RAW_ARGV_MISMATCH:{cid}")
+                    for fld, wantv in (("scope_digest", sd), ("oracle_digest", od),
+                                       ("subject_digest", binding.get("subject_digest")),
+                                       ("build_digest", binding.get("build_digest"))):
+                        if raw_doc.get(fld) != wantv:
+                            errors.append(f"EXECUTION_RAW_MISMATCH:{cid}:{fld}")
+                    raw_argv = raw_doc.get("argv")
+                    row_argv = row.get("argv")
+                    if not isinstance(raw_argv, list) or not raw_argv \
+                            or any(not _text(v) for v in raw_argv):
+                        errors.append(f"EXECUTION_RAW_ARGV_MISSING:{cid}")
+                    elif isinstance(row_argv, list) and raw_argv != row_argv:
+                        errors.append(f"EXECUTION_RAW_MISMATCH:{cid}:argv")
         if expect["kind"] in ("EXECUTION", "METRIC"):
             argv = row.get("argv")
             if not isinstance(argv, list) or not argv or any(not _text(v) for v in argv):
@@ -461,7 +1045,8 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
         else:
             if review.get("schema_version") != 1:
                 errors.append("FSAR_SCHEMA_INVALID")
-            if review.get("review_digest") and review.get("review_digest") != review_digest(review):
+            if not _text(review.get("review_digest")) \
+                    or review.get("review_digest") != review_digest(review):
                 errors.append("FSAR_REVIEW_DIGEST_MISMATCH")
             for key in ("frozen_scope_digest", "candidate_digest", "build_digest",
                         "oracle_digest", "plan_digest", "reviewer_context_id", "snapshot_digest"):
@@ -474,6 +1059,10 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
                 errors.append("REVIEW_SUBJECT_BINDING_MISSING")
             if review.get("oracle_digest") != od or review.get("plan_digest") != binding.get("plan_digest"):
                 errors.append("STALE_REVIEW_DENIED")
+            if review.get("ledger_digest") != ledger_digest(ledger):
+                errors.append("REVIEW_LEDGER_MISMATCH")
+            if review.get("plan_revision") != binding.get("plan_revision"):
+                errors.append("REVIEW_PLAN_REVISION_MISMATCH")
             if review.get("full_scope") is not True or review.get("verdict") not in ("ACCEPT", "ACCEPTED", "PASS"):
                 errors.append("FSAR_VERDICT_NOT_ACCEPT")
             if set(review.get("covered_outcomes") or []) != set(required_outcomes):
@@ -494,8 +1083,121 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
                 errors.append("FSAR_CLAIM_CEILING_INVALID")
             if review.get("claim_ceiling") not in ("LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED", "TEST_ENV_ONLY"):
                 errors.append("FSAR_CLAIM_CEILING_INVALID")
-            if root is not None and review.get("raw_ref"):
-                errors.extend(f"FSAR:{e}" for e in _safe_raw(Path(root), review.get("raw_ref"), review.get("raw_sha256")))
+            if not _text(review.get("raw_ref")) \
+                    or not HEX64.match(str(review.get("raw_sha256") or "")):
+                errors.append("REVIEW_PROVENANCE_MISSING")
+            else:
+                if root is not None:
+                    errors.extend(f"FSAR:{e}" for e in
+                                  _safe_raw(Path(root), review.get("raw_ref"), review.get("raw_sha256")))
+                # snapshot_digest must equal the actual frozen snapshot manifest
+                found_snap = False
+                for mp in ((Path(root) / "MANIFEST.json",
+                            Path(root) / "evidence/r12/full-scope/snapshot-MANIFEST.json")
+                           if root is not None else ()):
+                    if mp.is_file():
+                        try:
+                            md = json.loads(mp.read_text(encoding="utf-8-sig"))
+                        except Exception:  # noqa: BLE001
+                            md = {}
+                        if isinstance(md, dict) and md.get("kind") == "AES_FSAR_FROZEN_SNAPSHOT":
+                            found_snap = True
+                            actual_snap = canonical_digest(
+                                {k: v for k, v in md.items() if k != "snapshot_digest"})
+                            if review.get("snapshot_digest") != actual_snap \
+                                    or md.get("snapshot_digest") != actual_snap:
+                                errors.append("REVIEW_SNAPSHOT_MISMATCH")
+                            break
+                if not found_snap:
+                    errors.append("REVIEW_SNAPSHOT_UNVERIFIED")
+    if aes_ctx and root is not None:
+        try:
+            subj_calc, _ = _subject_from_root(root)
+        except Exception:  # noqa: BLE001
+            subj_calc = ""
+        if subj_calc != binding.get("subject_digest") \
+                or binding.get("build_digest") != subj_calc:
+            errors.append("SUBJECT_TREE_DIGEST_MISMATCH")
+        snap_man = Path(root) / "MANIFEST.json"
+        if snap_man.is_file():
+            try:
+                sm_doc = json.loads(snap_man.read_text(encoding="utf-8-sig"))
+            except Exception:  # noqa: BLE001
+                sm_doc = None
+            if isinstance(sm_doc, dict) and sm_doc.get("kind") == "AES_FSAR_FROZEN_SNAPSHOT":
+                bad_rows = 0
+                for rw in sm_doc.get("files") or []:
+                    if not isinstance(rw, dict):
+                        bad_rows += 1
+                        continue
+                    fp = Path(root) / str(rw.get("path", ""))
+                    try:
+                        ok_f = (fp.is_file() and fp.stat().st_size == rw.get("bytes")
+                                and hashlib.sha256(fp.read_bytes()).hexdigest() == rw.get("sha256"))
+                    except Exception:  # noqa: BLE001
+                        ok_f = False
+                    if not ok_f:
+                        bad_rows += 1
+                if bad_rows:
+                    errors.append("SNAPSHOT_MANIFEST_ROWS_INVALID")
+                row_paths = [str(rw.get("path", "")) for rw in (sm_doc.get("files") or [])
+                             if isinstance(rw, dict)]
+                harness_names = {"MANIFEST.json", "REVIEW-BRIEF.json", "snapshot-MANIFEST.json"}
+                actual_paths: set[str] = set()
+                for p in Path(root).rglob("*"):
+                    if p.is_file() and ".git" not in p.parts:
+                        rel = p.relative_to(root).as_posix()
+                        if rel not in harness_names:
+                            actual_paths.add(rel)
+                if len(row_paths) != len(set(row_paths)):
+                    errors.append("SNAPSHOT_MANIFEST_DUPLICATE_ROWS")
+                if set(row_paths) != actual_paths:
+                    errors.append("SNAPSHOT_MANIFEST_COVERAGE_MISMATCH")
+        if binding.get("plan_digest") != R12_SOURCES_SHA256 \
+                or ledger.get("plan_digest") != R12_SOURCES_SHA256:
+            errors.append("PLAN_DIGEST_PIN_MISMATCH")
+        rp_file = Path(root) / "core/release-pin.json"
+        if not rp_file.is_file():
+            errors.append("RELEASE_PIN_MISSING")
+        else:
+            try:
+                rpin = json.loads(rp_file.read_text(encoding="utf-8-sig"))
+            except Exception:  # noqa: BLE001
+                rpin = {}
+            zp = Path(root) / "release/aes-0.11.0-plugin.zip"
+            if not zp.is_file() or not isinstance(rpin, dict) \
+                    or hashlib.sha256(zp.read_bytes()).hexdigest() != rpin.get("sha256") \
+                    or zp.stat().st_size != rpin.get("bytes"):
+                errors.append("RELEASE_ZIP_PIN_MISMATCH")
+        lp_file = Path(root) / "core/ledger-pin.json"
+        if not lp_file.is_file():
+            errors.append("LEDGER_PIN_MISSING")
+        else:
+            try:
+                lpin = json.loads(lp_file.read_text(encoding="utf-8-sig"))
+            except Exception:  # noqa: BLE001
+                lpin = {}
+            raw_dir = Path(root) / "evidence/r12/full-scope/raw"
+            raw_entries = []
+            if raw_dir.is_dir():
+                for rp in sorted(raw_dir.glob("*.json")):
+                    raw_entries.append({"path": rp.name,
+                                        "sha256": hashlib.sha256(rp.read_bytes()).hexdigest()})
+            if not isinstance(lpin, dict) \
+                    or ledger_digest(ledger) != lpin.get("ledger_digest") \
+                    or canonical_digest(raw_entries) != lpin.get("raw_digest"):
+                errors.append("LEDGER_PIN_MISMATCH")
+        if scope.get("source_manifest_sha256") != R12_SOURCES_SHA256:
+            errors.append("PINNED_SOURCES_SHA_MISMATCH")
+        if sd != R12_SCOPE_DIGEST:
+            errors.append("PINNED_SCOPE_DIGEST_MISMATCH")
+        if od != R12_ORACLE_DIGEST:
+            errors.append("PINNED_ORACLE_DIGEST_MISMATCH")
+        ct_path = Path(root) / "AMBP/acceptance/cases.tsv"
+        if not ct_path.is_file():
+            errors.append("CASES_TSV_MISSING")
+        elif hashlib.sha256(ct_path.read_bytes()).hexdigest() != R12_CASES_TSV_SHA256:
+            errors.append("CASES_TSV_PIN_MISMATCH")
     remaining = []
     for oid, outcome in required_outcomes.items():
         if any((by_case.get(c) or {}).get("status") != "PASS" for c in outcome["cases"]):
@@ -561,18 +1263,39 @@ def validate_sbb_decision(record: dict, *, tasks: dict | None = None,
             errors.append(f"SBB_FIELD_MISSING:{key}")
     if record.get("decision") not in DECISIONS:
         errors.append("SBB_DECISION_INVALID")
+    if record.get("output_digest") and record.get("output_digest") != digest_without(record, "output_digest"):
+        errors.append("SBB_OUTPUT_DIGEST_MISMATCH")
+    candidates = record.get("candidates")
+    if isinstance(candidates, list):
+        for cand in candidates:
+            if not isinstance(cand, dict) or not _text(cand.get("name")) \
+                    or not _text(cand.get("disposition")) or not _text(cand.get("fit_gap")) \
+                    or not _text(cand.get("why_or_reject")):
+                errors.append("SBB_CANDIDATE_FIT_GAP_MISSING")
+                break
     if tasks is not None and record.get("consumer_task_id") not in tasks:
         errors.append("SBB_CONSUMER_TASK_MISSING")
     if root is not None:
+        have_sha = record.get("source_sha256")
+        if not isinstance(have_sha, dict):
+            have_sha = {}
         for ref in record.get("source_refs") or []:
             if not isinstance(ref, str) or not ref:
+                errors.append("SBB_SOURCE_REF_INVALID")
                 continue
-            # source_refs may be owner/source ids or repo-relative files.
+            # owner:/turn: refs carry owner provenance; every other ref must be
+            # a repo-relative source file pinned by source_sha256.
             rel = ref.split("#", 1)[0]
-            if rel.startswith(("owner:", "turn:", "W", "D", "R")) or not Path(rel).suffix:
+            if rel.startswith(("owner:", "turn:")):
                 continue
-            errors.extend(f"SBB:{e}" for e in _safe_raw(Path(root), rel, record.get("source_sha256", {}).get(ref, ""))
-                          if record.get("source_sha256", {}).get(ref))
+            if not Path(rel).suffix:
+                errors.append(f"SBB_SOURCE_REF_INVALID:{ref}")
+                continue
+            sha = have_sha.get(ref)
+            if not sha:
+                errors.append(f"SBB_SOURCE_SHA_MISSING:{ref}")
+                continue
+            errors.extend(f"SBB:{e}" for e in _safe_raw(Path(root), rel, sha))
     return sorted(set(errors))
 
 

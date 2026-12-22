@@ -363,10 +363,35 @@ def revise_plan(state_path: str | Path, plan_id: str, expected_revision: int,
         )
         con.execute("UPDATE plans SET latest_revision=? WHERE plan_id=?",
                     (new_rev_no, plan_id))
+        mission_id = prow["mission_id"]
+        revoked_tickets = con.execute(
+            "UPDATE dispatch_tickets SET state='REVOKED' WHERE mission_id=? AND plan_revision<? "
+            "AND state NOT IN ('DONE','REJECTED','REVOKED')",
+            (mission_id, new_rev_no)).rowcount
+        revoked_grants = con.execute(
+            "UPDATE execution_grants SET state='REVOKED' WHERE mission_id=? AND plan_revision<? "
+            "AND state='ACTIVE'", (mission_id, new_rev_no)).rowcount
+        released_leases = con.execute(
+            "UPDATE lane_leases SET state='RELEASED' WHERE mission_id=? AND state='ACTIVE' "
+            "AND grant_id IN (SELECT grant_id FROM execution_grants WHERE mission_id=? AND plan_revision<?)",
+            (mission_id, mission_id, new_rev_no)).rowcount
+        invalidated_results = con.execute(
+            "UPDATE task_results SET status='REVISION_INVALIDATED' WHERE mission_id=? AND plan_revision<? "
+            "AND status NOT IN ('REVISION_INVALIDATED','FAILED','REJECTED')",
+            (mission_id, new_rev_no)).rowcount
+        unknown_effects = con.execute(
+            "SELECT COUNT(*) AS n FROM effect_attempts WHERE mission_id=? AND state IN ('IN_FLIGHT','UNKNOWN')",
+            (mission_id,)).fetchone()["n"]
+        applied_effects = con.execute(
+            "SELECT COUNT(*) AS n FROM effect_attempts WHERE mission_id=? AND state='APPLIED'",
+            (mission_id,)).fetchone()["n"]
         bump_revision(con)
     return {"ok": True, "plan_id": plan_id, "revision": new_rev_no,
             "plan_revision": new_rev, "invalidated_tasks": invalidated,
-            "invalidation_codes": {t: "REVISION_INVALIDATED" for t in invalidated}}
+            "invalidation_codes": {t: "REVISION_INVALIDATED" for t in invalidated},
+            "revoked_tickets": revoked_tickets, "revoked_grants": revoked_grants,
+            "released_leases": released_leases, "invalidated_results": invalidated_results,
+            "unknown_effects": unknown_effects, "applied_effects_preserved": applied_effects}
 
 
 def activate_plan(state_path: str | Path, plan_id: str, revision: int | None = None) -> dict:

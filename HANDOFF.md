@@ -1,24 +1,26 @@
-# HANDOFF — AES 全棧 v0.10.0 / AMBP r10（2026-12-21）
+# HANDOFF — AES 全棧 v0.11.0 / AMBP 2026.12.22-r12（2026-12-22）
 
 ## 0. 一句話狀態
 
-本 SESSION 完成 AMBP r9 → r10 全棧落地：工具鏈真實安裝與 TRC qualification、closure strict identity（D1）、canonical DAG（D2）、整合 `aes loop audit`、JIT per-task routing、real-defect EDL、release v0.10.0 與 GitHub 推送。**不要改寫 r9 及更早的 tags／ZIP bytes／歷史 evidence。**
+第二輪 AES 全棧 LOOP 已完成：以 SBB-FSOC-FSAR 藍圖、AMBP r11 與討論文件反查 ac29948 的真實缺口，完成 r12 trust hardening／strict receipts／EDL paired manifests／文件漂移修補，交付 AES `0.11.0` / AMBP `2026.12.22-r12`。**不要改寫 r11 及更早的 tags／ZIP bytes／歷史 evidence。**
 
 ## 1. 新 SESSION 先讀（順序）
 
 1. `CLOSEOUT.md` → `README.md` → `AGENTS.md` → `AMBP/README.md` → `AMBP/GOAL.md` → `AMBP/MASTER-BLUEPRINT.md`
-2. `AMBP/r10/SELF-CHECK-REPORT.md`、`AMBP/r10/TOOLCHAIN-COVERAGE.tsv`、`AMBP/r10/DESTRUCTIVE-GAP-TESTS.json`
-3. `evidence/r10/RELEASE-RECEIPT.json`、`evidence/r10/SELF-CHECK.json`、`evidence/r10/loop-audit.json`、`evidence/r10/install-probe.json`
-4. `research/aes-fullstack-r10-2026-12-21/delivery-evidence/remote-readback.json`（workspace）
-5. `AMBP/governance/CR-REGISTER.md`（CR-AES-027）、`AMBP/OWNER-AUTHORIZATION-2026-12-21-r12.md`
+2. `AMBP/r12/SELF-CHECK-REPORT.md`、`AMBP/r12/DESTRUCTIVE-GAP-TESTS.json`、`AMBP/r12/TOOLCHAIN-COVERAGE.tsv`、`AMBP/r12/SBB-DECISIONS.json`
+3. `evidence/r12/RELEASE-RECEIPT.json`、`evidence/r12/SELF-CHECK.json`、`evidence/r12/loop-audit.json`、`evidence/r12/install-probe.json`、`evidence/r12/full-scope/`
+4. `AMBP/full_scope/scope.json`、`AMBP/full_scope/oracle-lock.json`、`AMBP/full_scope_spec.json`
+5. `AMBP/governance/CR-REGISTER.md`（`CR-AES-029`）、`AMBP/OWNER-AUTHORIZATION-2026-12-22-r14.md`
 
 ## 2. 現行版本與位置
 
-- AES `0.10.0`（AMBP `2026.12.22-r11`）：tag `v0.10.0`。
-- 工具鏈 QUALIFIED_ACTIVE：OpenSpec `2.4.1`、mise `2026.12.14`、REA `7.2.0`、zizmor `1.33.1`、Node `24.24.0`、Python `3.11.9`、pytest `9.1.1`、Git `2.53.0`；註冊 `core/toolchains/r11-toolchain.json`。
-- Release ZIP：`release/aes-0.10.0-plugin.zip`（279,990 bytes；SHA-256 `d60acf598c1bc6d482d3b679ab0f3a84a6168dc478a643eb5e8830c09252b224`）。
-- AMBP digest：bundle `8679e17e…`；content `fe3a1a13…`。
-- 歷史 r9/r8 artifacts 與 v0.5.0/v0.6.0/v0.6.1/v0.7.0/v0.8.0 ZIP bytes 保留。
+- AES `0.11.0`（AMBP `2026.12.22-r12`）：本輪交付 tag `v0.11.0`（遠端 readback 見 `evidence/r12/remote-readback.json`）。
+- Plugin bindings：Blueprint Compiler `0.5.0`、FDE Stack `0.4.0`、CKRS `0.7.0`（product pin `0.6.0`）。
+- 工具鏈 8/8 `QUALIFIED_ACTIVE_CONSUMED`（`core/toolchains/r12-toolchain.json`）。
+- Release ZIP：`release/aes-0.11.0-plugin.zip`（82 files；383,970 bytes；SHA-256 `543e6c5b87b2ee8da4a1f09c89d272a644dddf4c7bcaed1dc3711a405a80c075`）。
+- AMBP digest：bundle `253733bafb966a341cd608d9c9bdc1e0e27bf1597ddaa85dd988217a52857bf3`；content `97237d1ccd3df30b7b5f0435231b54ae30f103084723c42cd79516745169fadc`；scope `aa21bd1a34f1b0bf552da8e66a00d9712cfaf0844b6229a3315aad28dbd5901e`；oracle `94f2b7c4a0d6efa14583e37633ca573961bd2f3f88bde38fe8b2bcaa6c1d874c`。
+- 封裝：`plugin-dist/aes/` 與 zip 同步；`DELIVERY-MANIFEST.json` 重建並驗證。
+- 歷史 r10/r11 artifacts 與 v0.5.0–v0.10.0 ZIP bytes 保留不改寫；`gpt-upgrade-2026-12-21-v090/` 僅為歷史 0.9.0 套件。
 
 ## 3. 開工驗證（唯讀）
 
@@ -27,28 +29,15 @@ $env:PYTHONDONTWRITEBYTECODE = "1"
 $env:PYTHONUTF8 = "1"
 $env:PYTHONPATH = "C:\Projects\Agent_Workspace\AES_Workspace\AES\src"
 python -B -m aes version
-python -B -m aes loop audit --out evidence\r10\loop-audit.json
-python -B -m aes loop status
+python -B -m aes loop audit --out evidence\r12\loop-audit.json
 python -B -m pytest -o addopts='' -q -p no:cacheprovider
 python -B -m aes verify-manifest --manifest DELIVERY-MANIFEST.json --run-dir .
 ```
 
-## 4. 非阻斷可選（不影響全功能、不提醒）
+預期：`0.11.0 / 2026.12.22-r12`；AES 全量 pytest 綠（0 failed）；loop audit `STRUCTURAL_PASS_ONLY`。
 
-- 作品授權维持現狀；外部獨立評測不執行；J5/宿主簽章待簽；ruleset 不變。
-- 條件式工具（Docling/MarkItDown/Playwright/MCP/Dev Container 等）為 JIT_ON_DEMAND，TRC trigger 成立才由 Execute 在授權下安裝。
+## 4. 本輪證據與工作區
 
-## 5. 紅線
-
-- 不改寫已發布 tags／ZIP bytes／歷史 evidence（含 r9/r8）；原始上游唯讀。
-- 憑證只由本機 helper／環境記憶體使用，不進 repo/log/argv/artifact。
-- 本地證據 TEST_ENV_ONLY、host_authenticity_verified=false；CEE 固定 DESCRIPTIVE_ONLY；不冒充宿主簽章/J5/formal qualification。
-
-
-## 6. 本 SESSION 審計與工程衛生（2026-12-21 結案）
-
-- **升格／主用核對**：所有過審升級（AES 0.10.0／AMBP r10、GPT 升級包 v0.10.0、Release assets、README/AGENTS 重構、evidence/r10）皆在 `main` 與 tag `v0.10.0`；無項目留在候選分支或可棄層（僅歷史 `candidate/aes-fullstack-loop-2026-12-21` 為舊 dd71b85 祖先，無獨立未併內容）。
-- **GitHub Release v0.10.0 assets**：`aes-0.10.0-plugin.zip`、`ckrs-0.6.0-skills-plugin.zip`、`pa-ases-blueprint-compiler-0.4.0.zip`、`pa-ases-fde-stack-0.2.0.zip`、`aes-fullstack-0.10.0-gpt-upgrade.zip`、`SHA256SUMS.txt` 共 6 項已上傳；收據在 workspace `research/aes-fullstack-r10-2026-12-21/delivery-evidence/release-assets-upload.json`。
-- **本地指定資料夾**：`gpt-upgrade-2026-12-21-v090/` 保留於 workspace 根與 repo；本地 Codex 外掛已由官方 CLI 更新為 `aes@aes-local 0.10.0`（來源 `codex-local-plugins/aes-0.10.0`、installed=true、enabled=true）；`ckrs@ckrs-local 0.6.0`、`pa-ases-blueprint-compiler@0.4.0`、`pa-ases-fde-stack@0.2.0` 維持。舊 `codex-local-plugins/aes-0.7.0` 已歸位 workspace `archive/codex-local-plugins-v070-aes-2026-12-21/`；舊 `gpt-upgrade-2026-12-21-v070` 已歸位 `archive/gpt-upgrade-2026-12-21-v070/`。
-- **工程衛生**：已清除 workspace 全部 `__pycache__`／`.pytest_cache`／`.pyc`（20 項、401,220 bytes）；清除清單 `research/aes-fullstack-r10-2026-12-21/removed-cache-list.json`；repo 工作樹 clean；manifest、evidence、release、GPT 套件 digest 一致。
-- **新 SESSION 注意**：Codex 需重新載入新對話或重新載入 plugin 快取，才會看到 AES 0.10.0 skill；GPT 平台端需由使用者在平台重新上傳 `gpt-upgrade-2026-12-21-v090/` 四顆 ZIP（本地已備妥）。
+- 執行紀錄與分析：`C:\Projects\Agent_Workspace\AES_Workspace\research\aes-fullstack-r12-2026-12-22\`（`PLAN.md`、`analysis/*.md`、`upgrade_r12.py`、`sync_r12.py`、`build_r12_prep.py`、`finalize_r12_evidence.py`、`finalize_acceptance_r12.py`、`render_r12_docs.py`）。
+- 破壞性缺漏／來源反向／回歸／漂移／覆蓋／防降級／可行性／Owner／衝突／阻斷／鏈路／殘留檢查：`AMBP/r12/DESTRUCTIVE-GAP-TESTS.json`、`AMBP/r12/SELF-CHECK-REPORT.md`。
+- 尚未完成或後續接棒：見 `evidence/r12/remote-readback.json`（遠端 main/tag/CI）與 `evidence/r12/RELEASE-RECEIPT.json` 的 `remote_delivery_state`。

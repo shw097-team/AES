@@ -1,27 +1,27 @@
 {
   "schema_version": 1,
   "kind": "AES_INTEGRATION_LOCK",
-  "status": "RELEASED_MAIN_PRIMARY_V0_10_0",
+  "status": "RELEASED_MAIN_PRIMARY_V0_11_0",
   "as_of": "2026-12-22",
-  "owner_decision": "Owner 2026-12-22 r13 / CR-AES-028: AES 0.9.0 -> 0.10.0; AMBP r10 -> r11; FSCL landed as additive runtime: FSOC/Oracle Lock/scope preservation, SBB-LI decision validation, strict JIT/TRC real consumption, FSAR role, TASK/PHASE/MISSION transaction gate, full-scope runner and D3/D4 EDL. No fourth plugin/runtime/scheduler; TEST_ENV_ONLY; host_authenticity_verified=false; CEE DESCRIPTIVE_ONLY; nonblocking external items unchanged; history immutable.",
+  "owner_decision": "Owner 2026-12-22 r14 / CR-AES-029: AES 0.10.0 -> 0.11.0; AMBP r11 -> r12; FSCL landed as additive runtime: FSOC/Oracle Lock/scope preservation, SBB-LI decision validation, strict JIT/TRC real consumption, FSAR role, TASK/PHASE/MISSION transaction gate, full-scope runner and D5/D6 EDL. No fourth plugin/runtime/scheduler; TEST_ENV_ONLY; host_authenticity_verified=false; CEE DESCRIPTIVE_ONLY; nonblocking external items unchanged; history immutable.",
   "components": {
     "AES": {
-      "version": "0.10.0",
-      "ambp_revision": "2026.12.22-r11",
-      "ambp_bundle_digest": "16a3ed072bb4de2467b28f4e39418184a9ab8f0fdb87f3b7c739e563019986b5",
-      "ambp_bundle_content_digest": "027998a68629e0eeb9c321c8600e4302b840b8c2ffa3ecee4481c32cbd426c1a",
-      "parent_baseline_commit": "1dcf9df897e71265e1d617abe6e864dea91162a2",
-      "parent_baseline_tree": "2664347606712db7a6f7e0f0c8e1109a4fceb512",
+      "version": "0.11.0",
+      "ambp_revision": "2026.12.22-r12",
+      "ambp_bundle_digest": "253733bafb966a341cd608d9c9bdc1e0e27bf1597ddaa85dd988217a52857bf3",
+      "ambp_bundle_content_digest": "97237d1ccd3df30b7b5f0435231b54ae30f103084723c42cd79516745169fadc",
+      "parent_baseline_commit": "ac2994816846746378360077c1d4344172d4bd86",
+      "parent_baseline_tree": "f0339f91bfc55c546da19283413d9e5d856cae4e",
       "license": "PENDING_ALL_RIGHTS_RESERVED",
       "governance_status": "AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION",
-      "runtime_status": "V0100_FSCL_R11_IMPLEMENTED_LOCAL_TESTED",
+      "runtime_status": "V0110_FSCL_R12_IMPLEMENTED_LOCAL_TESTED",
       "r2_target_status": "R2_P0_TO_P8_IMPLEMENTED_LOCAL_TESTED; R2_P7_PG_OWNER_PROMOTED_RELEASED; R2_P8_IMPLEMENTED_LOCAL_TESTED",
       "vnext_contract_schema": "core/contracts/aes-vnext.schema.json",
-      "release_status": "MAIN_PRIMARY_RELEASED_V0_10_0",
-      "release_tag": "v0.10.0",
+      "release_status": "MAIN_PRIMARY_RELEASED_V0_11_0",
+      "release_tag": "v0.11.0",
       "ambp_status": "AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION",
       "r2_p8_status": "IMPLEMENTED_LOCAL_TESTED",
-      "release_notes": "RELEASE-v0.10.0.md",
+      "release_notes": "RELEASE-v0.11.0.md",
       "optional_non_blocking": [
         "license/ownership terms unchanged",
         "independent external evaluation",
@@ -38,7 +38,11 @@
       "fsc_r11_status": "IMPLEMENTED_LOCAL_TESTED",
       "r11_requirements": "REQ-AES-073..092",
       "r11_acceptance": "AC-AES-118..155",
-      "r11_dag": "T84..T105"
+      "r11_dag": "T84..T105",
+      "fsc_r12_status": "IMPLEMENTED_LOCAL_TESTED",
+      "r12_requirements": "REQ-AES-093..106",
+      "r12_acceptance": "AC-AES-156..177",
+      "r12_dag": "T106..T119"
     },
     "AES-PA-ASES": {
       "source_commit": "8a9493e3491a76996825a6f9940ac4b7a7eb4cb8",
@@ -90,11 +94,11 @@
   "claim_boundaries": {
     "host_authenticity_verified": false,
     "native_plan_e2e": "LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION",
-    "formal_release": "RELEASED_MAIN_PRIMARY_V0_10_0",
+    "formal_release": "RELEASED_MAIN_PRIMARY_V0_11_0",
     "local_evidence_scope": "TEST_ENV_ONLY",
     "rcc_closure_claim": "STRUCTURAL_PASS_ONLY",
     "real_defect_edl": "IMPROVED",
-    "full_scope_acceptance": "FULL_SCOPE_ACCEPTED_TEST_ENV_ONLY",
+    "full_scope_acceptance": "SEE_AMBP_R12_FULL_SCOPE_ACCEPTANCE_JSON",
     "fsar_independence": "LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED"
   },
   "host_authenticity_verified": false,
@@ -104,13 +108,13 @@
     "J5/host authenticity signature"
   ],
   "ambp_upgrade": {
-    "revision": "2026.12.22-r11",
-    "previous_revision": "2026.12.21-r10",
-    "previous_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
-    "previous_bundle_content_digest": "fe3a1a13e6526b51e932b5298204416c21ecb795ca7138d480e216b882d7a2ab",
-    "cr": "CR-AES-028",
-    "authorization": "AMBP/OWNER-AUTHORIZATION-2026-12-22-r13.md",
-    "cohort": "REQ-AES-073..092"
+    "revision": "2026.12.22-r12",
+    "previous_revision": "2026.12.22-r11",
+    "previous_bundle_digest": "16a3ed072bb4de2467b28f4e39418184a9ab8f0fdb87f3b7c739e563019986b5",
+    "previous_bundle_content_digest": "027998a68629e0eeb9c321c8600e4302b840b8c2ffa3ecee4481c32cbd426c1a",
+    "cr": "CR-AES-029",
+    "authorization": "AMBP/OWNER-AUTHORIZATION-2026-12-22-r14.md",
+    "cohort": "REQ-AES-093..106"
   },
   "r9_projection": {
     "purpose": "PERSONAL_PRIVATE_COMMUNITY",
@@ -185,6 +189,31 @@
         "D3",
         "D4"
       ]
+    },
+    "new_schedulers": 0,
+    "new_runtimes": 0,
+    "claim_ceiling": "TEST_ENV_ONLY"
+  },
+  "r12_projection": {
+    "purpose": "PERSONAL_PRIVATE_COMMUNITY",
+    "full_scope_contract": "AMBP/full_scope/scope.json",
+    "oracle_lock": "AMBP/full_scope/oracle-lock.json",
+    "fsar_role": ".codex/agents/aes_scope_reviewer.toml",
+    "toolchain_registry": "core/toolchains/r12-toolchain.json",
+    "required_tools_status": "QUALIFIED_ACTIVE_CONSUMED",
+    "jit_capabilities": 14,
+    "jit_derived_trigger": true,
+    "sbb_li": "AMBP/r12/SBB-DECISIONS.json",
+    "loop_audit": "src/aes/loop_audit.py; structural only; can_accept_mission=false",
+    "full_scope_runner": "scripts/full_scope_gate.py",
+    "real_defect_edl": {
+      "status": "IMPROVED",
+      "defects": [
+        "D5",
+        "D6"
+      ],
+      "report": "evidence/r12/dogfood/edl-r12-report.json",
+      "baseline_commit": "ac2994816846746378360077c1d4344172d4bd86"
     },
     "new_schedulers": 0,
     "new_runtimes": 0,

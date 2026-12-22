@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "kind": "AES_LOOP_AUDIT_RECEIPT",
+  "revision": "2026.12.22-r12",
+  "version": "0.11.0",
+  "ok": true,
+  "status": "STRUCTURAL_PASS_ONLY",
+  "authority": "STRUCTURAL_ONLY",
+  "can_accept_mission": false,
+  "checks": {
+    "dop": {
+      "ok": true,
+      "purpose": "PERSONAL_PRIVATE_COMMUNITY",
+      "nonblocking": [
+        "OWNER_WORK_LICENSE_SELECTION",
+        "EXTERNAL_INDEPENDENT_EVALUATION",
+        "J5_HOST_SIGNATURE"
+      ],
+      "owner_decision_required": []
+    },
+    "rcc": {
+      "ok": true,
+      "status": "STRUCTURAL_PASS_ONLY",
+      "authority": "STRUCTURAL_ONLY",
+      "can_accept_mission": false,
+      "requirements": 106,
+      "tasks": 119,
+      "cases": 177,
+      "cohort_requirements": [
+        "REQ-AES-093",
+        "REQ-AES-094",
+        "REQ-AES-095",
+        "REQ-AES-096",
+        "REQ-AES-097",
+        "REQ-AES-098",
+        "REQ-AES-099",
+        "REQ-AES-100",
+        "REQ-AES-101",
+        "REQ-AES-102",
+        "REQ-AES-103",
+        "REQ-AES-104",
+        "REQ-AES-105",
+        "REQ-AES-106"
+      ],
+      "non_pass_cases": []
+    },
+    "trc": {
+      "ok": true,
+      "tools": 8,
+      "active": 8,
+      "errors": []
+    },
+    "jit": {
+      "ok": true,
+      "tasks": {
+        "T118": {
+          "ok": true,
+          "considered": 14,
+          "counts": {
+            "INVOKED": 9,
+            "NOT_TRIGGERED": 5,
+            "BLOCKED": 0,
+            "SKIPPED_BY_POLICY": 0
+          },
+          "consumed": 9
+        }
+      },
+      "errors": []
+    },
+    "edl": {
+      "ok": true,
+      "status": "IMPROVED",
+      "defects": [
+        {
+          "fixed": true,
+          "id": "D5",
+          "red_detected": true,
+          "title": "fake authorized_change_ref bypassed oracle downgrade"
+        },
+        {
+          "fixed": true,
+          "id": "D6",
+          "red_detected": true,
+          "title": "oracle case-outcome swap accepted"
+        }
+      ],
+      "metrics": {
+        "actual_defects": 2,
+        "cost": "NOT_MEASURED",
+        "owner_interventions": "NOT_MEASURED",
+        "regression_failures": 0,
+        "repaired_defects": 2,
+        "tokens": "NOT_MEASURED",
+        "wall_seconds": 1.0014
+      }
+    },
+    "fsoc": {
+      "ok": true,
+      "scope_digest": "aa21bd1a34f1b0bf552da8e66a00d9712cfaf0844b6229a3315aad28dbd5901e",
+      "required_outcomes": 14,
+      "errors": []
+    }
+  },
+  "errors": [],
+  "purpose": "PERSONAL_PRIVATE_COMMUNITY",
+  "owner_decision_required": [],
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false
+}

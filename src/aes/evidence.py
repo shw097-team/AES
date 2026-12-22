@@ -196,7 +196,15 @@ def verify_manifest(manifest_path: str | Path, run_dir: str | Path) -> dict:
         excluded = []
     for item in excluded:
         if isinstance(item, str) and _safe_rel(item):
-            excluded_set.add(item)
+            protected_prefix = ("src/", "AMBP/", "core/", "tests/", "scripts/",
+                                "release/", "docs/", ".github/", ".codex/", "gpt-upgrade-")
+            protected_exact = {"README.md", "AGENTS.md", "CLOSEOUT.md", "HANDOFF.md",
+                               "RELEASE-v0.11.0.md", "pyproject.toml", ".gitignore",
+                               ".gitattributes", "requirements-aes-ci.lock"}
+            if item.startswith(protected_prefix) or item in protected_exact:
+                errors.append("EXCLUDED_PROTECTED_PATH:" + item)
+            else:
+                excluded_set.add(item)
         else:
             errors.append("EXCLUDED_PATH_UNSAFE")
     if manifest_rel is not None and manifest_rel in listed:
@@ -245,3 +253,37 @@ def verify_manifest(manifest_path: str | Path, run_dir: str | Path) -> dict:
         "duplicates": duplicates,
         "errors": errors,
     }
+
+def verify_remote_readback(record: dict, *, expected_commit: str, expected_tag: str) -> dict:
+    """LOOP-10: remote readback must prove CI/release for the CURRENT head SHA."""
+    errors: list[str] = []
+    if not isinstance(record, dict) or record.get("kind") != "AES_REMOTE_READBACK":
+        return {"ok": False, "errors": ["READBACK_KIND_INVALID"]}
+    if record.get("main_matches") is not True:
+        errors.append("MAIN_MISMATCH")
+    if record.get("local_main") != expected_commit or record.get("remote_main") != expected_commit:
+        errors.append("MAIN_COMMIT_MISMATCH")
+    if record.get("tag") != expected_tag \
+            or record.get("local_tag_commit") != expected_commit \
+            or record.get("remote_tag_commit") != expected_commit:
+        errors.append("TAG_COMMIT_MISMATCH")
+    runs = [r for r in (record.get("actions_runs") or [])
+            if isinstance(r, dict) and r.get("head_sha") == expected_commit]
+    if not runs:
+        errors.append("CI_RUN_MISSING_FOR_CURRENT_HEAD")
+    for r in runs:
+        if r.get("status") != "completed" or r.get("conclusion") != "success":
+            errors.append(f"CI_NOT_GREEN:{r.get('conclusion')}")
+    checks = [c for c in (record.get("check_runs") or []) if isinstance(c, dict)]
+    if not checks or any(c.get("status") != "completed" or c.get("conclusion") != "success"
+                         for c in checks):
+        errors.append("CHECK_NOT_GREEN")
+    rel = record.get("release")
+    if not isinstance(rel, dict) or rel.get("tag_name") != expected_tag:
+        errors.append("RELEASE_TAG_MISMATCH")
+    else:
+        assets = [a for a in (rel.get("assets") or []) if isinstance(a, dict)]
+        if not any(a.get("state") == "uploaded" and str(a.get("name", "")).endswith(".zip")
+                   for a in assets):
+            errors.append("RELEASE_ASSET_MISSING")
+    return {"ok": not errors, "errors": sorted(set(errors))}

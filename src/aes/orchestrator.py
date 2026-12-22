@@ -995,6 +995,9 @@ def verify_accept(state_path: str | Path, acceptance,
         require_str(acc.get(key), "ACCEPTANCE_RECEIPT_INVALID", key)
     for key in ("subject_digest", "plan_digest", "goal_digest", "oracle_digest"):
         require_hex64(acc[key], "ACCEPTANCE_RECEIPT_INVALID", key)
+    acc_pr = acc.get("plan_revision")
+    if isinstance(acc_pr, bool) or not isinstance(acc_pr, int) or acc_pr < 1:
+        raise AESError("ACCEPTANCE_RECEIPT_INVALID", "plan_revision 必須正整數")
     cases = acc.get("exact_cases")
     if not isinstance(cases, list) or not cases or len(set(cases)) != len(cases):
         raise AESError("ACCEPTANCE_RECEIPT_INVALID", "exact_cases 必須是非空且唯一")
@@ -1045,6 +1048,7 @@ def verify_accept(state_path: str | Path, acceptance,
             raise AESError("MISSION_SCOPE_INCOMPLETE", ";".join(full_result.get("errors", [])))
         if set(cases) != set(full_result.get("required_cases", [])):
             raise AESError("MISSION_SCOPE_INCOMPLETE", "exact_cases 不等於 frozen required case set")
+    bundle_digest = full_scope.commit_bundle_digest(full_bundle) if full_bundle else None
     with tx(state_path) as con:
         if "expected_state_revision" in acc:
             if acc.get("expected_state_revision") != current_revision(con):
@@ -1056,10 +1060,43 @@ def verify_accept(state_path: str | Path, acceptance,
         plan_row = con.execute(
             "SELECT * FROM plan_revisions WHERE mission_id=? AND status='ACTIVE'",
             (acc["mission_id"],)).fetchone()
-        if plan_row is None or plan_row["plan_id"] != acc["plan_id"] or plan_row["digest"] != acc["plan_digest"]:
+        if plan_row is None or plan_row["plan_id"] != acc["plan_id"] \
+                or plan_row["digest"] != acc["plan_digest"] \
+                or plan_row["revision"] != acc_pr:
             raise AESError("ACCEPTANCE_PLAN_MISMATCH", "acceptance plan 不是 current")
+        if act["plan_revision"] is not None and act["plan_revision"] != acc_pr:
+            raise AESError("ACCEPTANCE_ACTIVATION_MISMATCH", "activation plan_revision 不符")
         if act["goal_digest"] != acc["goal_digest"]:
             raise AESError("ACCEPTANCE_GOAL_MISMATCH", "acceptance goal_digest 不符")
+        if scope == "MISSION":
+            if full_bundle["binding"].get("plan_revision") != acc_pr:
+                raise AESError("MISSION_BINDING_MISMATCH", "full scope binding plan_revision 不符")
+            ev_row = con.execute(
+                "SELECT * FROM full_scope_evidence WHERE mission_id=? AND bundle_digest=?",
+                (acc["mission_id"], bundle_digest)).fetchone()
+            if ev_row is None:
+                raise AESError("MISSION_SCOPE_UNTRUSTED",
+                               "full_scope_ref bundle 未經 trusted runner 註冊")
+            here = Path(__file__).resolve()
+            runner_candidates = [
+                here.parents[2] / "scripts" / "full_scope_gate.py",  # repo layout
+                here.parents[3] / "scripts" / "full_scope_gate.py",  # plugin-dist/aes/runtime layout
+            ]
+            runner = next((c for c in runner_candidates if c.is_file()), runner_candidates[0])
+            runner_sha = hashlib.sha256(runner.read_bytes()).hexdigest() if runner.is_file() else ""
+            if not runner.is_file() or ev_row["runner_sha256"] != runner_sha:
+                raise AESError("MISSION_RUNNER_UNTRUSTED", "trusted runner sha 不符")
+            for key, want in (
+                ("scope_digest", full_result["scope_digest"]),
+                ("oracle_digest", full_bundle["binding"].get("oracle_digest")),
+                ("ledger_digest", full_bundle["ledger"].get("ledger_digest")),
+                ("subject_digest", acc["subject_digest"]),
+                ("build_digest", full_bundle["binding"].get("build_digest")),
+                ("plan_digest", acc["plan_digest"]),
+                ("plan_revision", acc_pr),
+            ):
+                if ev_row[key] != want:
+                    raise AESError("MISSION_SCOPE_UNTRUSTED", f"registered evidence {key} 不符")
         reviewer_digest = rr["digest"]
         if scope == "MISSION":
             binding_id = "acb-" + canonical_digest({

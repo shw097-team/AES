@@ -109,6 +109,20 @@
 | T103 | T102 | PASS_TESTED（REQ-089）：AES/PA/CKRS pytest 全綠、secret scan 0 |
 | T104 | T103 | PASS_TESTED（REQ-090）：commit/push/tag v0.10.0/Release/readback；歷史 tags 保留 |
 | T105 | T97,T103 | PASS_TESTED（REQ-091,REQ-092）：self-check/漂移/覆蓋/非阻斷/交接完整 |
+| T106 | T105 | PASS_TESTED（REQ-093,REQ-094,REQ-095）：FSOC v2 full universe/authority/parent/CR/Oracle mapping/metric |
+| T107 | T106 | PASS_TESTED（REQ-096）：full_scope_evidence registration + runner sha + unregistered reject |
+| T108 | T106 | PASS_TESTED（REQ-097）：RoundGuard binding guard / no second Mission terminal |
+| T109 | T106 | PASS_TESTED（REQ-098）：revise_plan revoke tickets/grants, release leases, invalidate results |
+| T110 | T106 | PASS_TESTED（REQ-099）：SBB digest/fit-gap/why-reject/consumer proof |
+| T111 | T106 | PASS_TESTED（REQ-100）：strict derived trigger_basis + artifact digest/kind integrity |
+| T112 | T106 | PASS_TESTED（REQ-101）：TRC probe/consumer strict fields + registry errors fail closed |
+| T113 | T106 | PASS_TESTED（REQ-102）：D5/D6 paired manifests, computed same_oracle, dynamic regression count |
+| T114 | T113 | PASS_TESTED（REQ-103）：docs/version/AGENTS drift sync + forbidden token scan |
+| T115 | T107,T110,T111,T112,T113 | PASS_TESTED（REQ-104）：AMBP r12 106/119/177 + auth r14/CR029 + bundle compile |
+| T116 | T108,T109,T114,T115 | PASS_TESTED（REQ-106）：version 0.11.0/r12 profile/lock/plugin-dist/zip |
+| T117 | T115 | PASS_TESTED（REQ-105,REQ-106）：full pytest + r12 evidence + loop audit + secret/install/manifest |
+| T118 | T116,T117 | LOCAL_MECHANISM_TESTED（REQ-105）：full-scope runner/ledger/trusted registration/Mission Gate E2E 機制本地測試；交付 FSAR ACCEPT/finalization 由 FSAR 後 gate 寫入並以 AMBP/r12/FULL-SCOPE-ACCEPTANCE.json 為準 |
+| T119 | T118 | PENDING_REMOTE_DELIVERY（REQ-106）：commit/push/tag v0.11.0/Release/readback/CI 於交付階段執行，以 evidence/r12/remote-readback.json 為準 |
 
 ## 驗收
 
@@ -267,3 +281,34 @@
 - `AC-AES-153`：RUNTIME PASS_TESTED（REQ-AES-092）：test_single_owner_nonblocking_boundaries
 - `AC-AES-154`：RUNTIME PASS_TESTED（REQ-AES-084）：test_fsar_finding_to_repair_validation
 - `AC-AES-155`：RUNTIME PASS_TESTED（REQ-AES-091）：test_dogfood_current_truth_and_scope_coverage
+- `AC-AES-156`：RUNTIME PASS_TESTED（REQ-AES-093）：test_r12_full_committed_scope
+- `AC-AES-157`：RUNTIME PASS_TESTED（REQ-AES-093）：test_r12_full_committed_scope
+- `AC-AES-158`：RUNTIME PASS_TESTED（REQ-AES-094）：test_r12_scope_authority_parent_and_oracle_mapping
+- `AC-AES-159`：RUNTIME PASS_TESTED（REQ-AES-095）：test_r12_scope_authority_parent_and_oracle_mapping
+- `AC-AES-160`：RUNTIME PASS_TESTED（REQ-AES-094）：test_r12_scope_change_requires_real_cr_file
+- `AC-AES-161`：RUNTIME PASS_TESTED（REQ-AES-096）：test_r12_unregistered_mission_bundle_rejected
+- `AC-AES-162`：RUNTIME PASS_TESTED（REQ-AES-097）：test_r12_round_guard_requires_binding_in_integrated_db
+- `AC-AES-163`：RUNTIME PASS_TESTED（REQ-AES-098）：test_r12_revise_plan_revokes_stale_execution
+- `AC-AES-164`：RUNTIME PASS_TESTED（REQ-AES-099）：test_r12_sbb_decision_digest_and_candidate_fitgap
+- `AC-AES-165`：RUNTIME PASS_TESTED（REQ-AES-100）：test_r12_jit_trigger_basis_and_artifact_digest_strict
+- `AC-AES-166`：RUNTIME PASS_TESTED（REQ-AES-100）：test_r12_jit_trigger_basis_and_artifact_digest_strict
+- `AC-AES-167`：RUNTIME PASS_TESTED（REQ-AES-101）：test_r12_trc_strict_receipt_fields
+- `AC-AES-168`：RUNTIME PASS_TESTED（REQ-AES-101）：test_r12_loop_audit_registry_errors_fail
+- `AC-AES-169`：RUNTIME PASS_TESTED（REQ-AES-102）：test_r12_edl_report_paired_manifest
+- `AC-AES-170`：RUNTIME PASS_TESTED（REQ-AES-103）：test_r12_sources_bundle_and_docs_sync
+- `AC-AES-171`：RUNTIME PASS_TESTED（REQ-AES-104）：test_r12_sources_bundle_and_docs_sync
+- `AC-AES-172`：LOCAL_MECHANISM_TESTED（REQ-AES-105）：test_r12_registered_full_scope_acceptance_e2e；交付 full-scope acceptance 結果於 FSAR ACCEPT 後 finalize 寫入 AMBP/r12/FULL-SCOPE-ACCEPTANCE.json
+- `AC-AES-173`：LOCAL_MECHANISM_TESTED（REQ-AES-105）：test_r12_mission_e2e_tampered_bundle_replay_rejected；交付 Mission E2E 結果於 FSAR ACCEPT 後 finalize 寫入 evidence/r12/full-scope/mission-acceptance-e2e.json
+- `AC-AES-174`：RUNTIME PASS_TESTED（REQ-AES-106）：test_r12_release_package_manifest_binding
+- `AC-AES-175`：LOCAL_MECHANISM_TESTED（REQ-AES-106）：test_r12_release_version_manifest_evidence_and_history；遠端交付 readback 於交付後寫入 evidence/r12/remote-readback.json
+- `AC-AES-176`：RUNTIME PASS_TESTED（REQ-AES-094）：test_r12_scope_authority_parent_and_oracle_mapping
+- `AC-AES-177`：RUNTIME PASS_TESTED（REQ-AES-103）：test_r12_sources_bundle_and_docs_sync
+
+## SBB decision consumption（PACK03→PACK04 投影）
+
+- `SBB_DECISION:DSBB-R11-01`：REUSE_AS_IS consumer=T85 output_digest=42dde79aedda00e11aaf6738854157f7a139464227b8926ee4f10aa9402904d2 fit_gap=Reuse existing advisory/orchestrator/closure sources; add FSOC/Oracle Lock data contract, no new store.
+- `SBB_DECISION:DSBB-R11-02`：REUSE_WITH_ADAPTER consumer=T89 output_digest=62dd876f1a3756b3aeb1ad654bf28b21e8eee72ca98dd304fa7322b78536864e fit_gap=Reuse PA/FDE SBB core and CKRS tools; adapter validates real receipt files, derived triggers and downstream consumption.
+- `SBB_DECISION:DSBB-R11-03`：REUSE_WITH_ADAPTER consumer=T90 output_digest=d9ff016d6dd7d1b808b51ea8b4937b85e86ad11d87330affdb73320200c2ca79 fit_gap=Reuse Blueprint Compiler 0.5.0 skill contract with compatible local 0.4.0 compiler runtime; project decision digest into PACK03/04.
+- `SBB_DECISION:DSBB-R12-01`：REUSE_WITH_ADAPTER consumer=T107 output_digest=e1b3273356224fec3699a9e0d25473b5cb6d64491fc08b9e03ae7a56639a3991 fit_gap=Reuse existing orchestrator SQLite ledger; add full_scope_evidence trust anchor table.
+- `SBB_DECISION:DSBB-R12-02`：REUSE_AS_IS consumer=T109 output_digest=4fd8e08eb18d34296d707ea7c1ec718c62812d66997d223c2b92f73863238f15 fit_gap=Reuse existing PlanRevision/EffectLedger; add same-transaction revocation/invalidation.
+- `SBB_DECISION:DSBB-R12-03`：REUSE_WITH_ADAPTER consumer=T113 output_digest=3b94539bfc3bf2022ed09c7f1df0dbe1f48077e65d5ed03f32ded3550ea33e94 fit_gap=Reuse existing EDL script and oracle fixtures; replace copied oracle with paired run manifests.

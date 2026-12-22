@@ -140,6 +140,7 @@
 - `U27` [explicit] 用戶授權你進行「AES全棧 LOOP」任務：必須掛載使用新版 AES、AES-CKRS、AES-PA-ASES Blueprint Compiler、AES-PA-ASES FDE Stack 外掛程式＋對應工具鏈；跨 SESSION 讀取 AES 0.7.0 HANDOFF，以《AES全棧工程閉環_升級藍圖》為主參考藍圖，整合《AES 全棧閉環_升級_討論》對 AES 全棧的升級規劃，依用戶現況、原始意圖、設計原意、需求、目標對現版 AMBP 完整升級、修補、擴充並自檢修補；設置 goal/PLAN/任務清單，以多子代理並行＋JIT orchestration+HARNESS+LOOP+動態 DAG 進行編制升級→檢測/審查→研究→RCA→修補→回歸→驗收；涵蓋破壞性缺漏測試、來源反向檢查、整合/升級回歸、飄移、需求覆蓋、工具/技術/選型/工作流/開源覆蓋度具名防降級、落地可行性、單一 Owner、Native E2E、無人值守、內部衝突阻斷鏈路治理過重；產出可執行施工的升級新版定案 AMBP 並升格主用；授權使用本地憑證 GITHUB-REPO_SHW097-4.txt 推送至執行目標 REPO。
 - `U28` [explicit] 用戶授權進行 AES全棧 LOOP：以《AES全棧工程閉環_升級藍圖》為主藍圖，把新版 AES AMBP 完整落地，對 AES 全棧完整實作施工+升級+擴充；安裝並鑑定工具鏈（OpenSpec/mise/REA/zizmor 等）；以 JIT orchestration+HARNESS+LOOP+動態 DAG 自動化施工/升級/安裝工具鏈→實跑/檢測/審查→研究→RCA→修補→回歸→驗收；不可留下候選、未實作能力、PLANNED、runtime 缺口、HOLD；授權以本機憑證推送執行目標 REPO；外部獨立評測、J5/宿主簽章不影響全功能，列可選待辦不阻斷不提醒。
 - `U29` [explicit] 用戶授權 AES 全棧 LOOP：整合 SBB-FSOC-FSAR 升級藍圖與討論，跨 SESSION 讀 aes-0.9.0 執行與 HANDOFF，以新版 AES、CKRS、Blueprint Compiler 掛載與完整工具鏈，升級修補全量 AMBP；先設 Goal/PLAN/清單，多子代理、JIT orchestration+HARNESS+LOOP+動態 DAG，完成 FSOC/Oracle Lock/FSAR/SBB-LI/真消費/Mission Gate/EDL/DF 回歸、破壞性與覆蓋審查，推送執行目標 REPO 並升格主用可執行施工。
+- `U30` [explicit] 授權新一輪 AES全棧 LOOP：以 SBB-FSOC-FSAR 藍圖、新版 AMBP 與討論為權威，完整檢查/審查前回合 AES 全棧並修補所有真實缺口；Goal/PLAN/清單、多子代理、JIT/HARNESS/LOOP/動態 DAG、破壞性/來源反向/回歸/飄移/覆蓋/防降級/可行性/Owner/衝突/阻斷/鏈路審查；授權憑證推送目標 REPO。
 
 ## 已記錄衝突／取代
 

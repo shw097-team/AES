@@ -1,4 +1,4 @@
-"""Integrated full-stack LOOP audit (AMBP r11, structural projection only).
+"""Integrated full-stack LOOP audit (AMBP r12, structural projection only).
 
 Combines the existing projections into one fail-closed structural receipt:
 DOP profile, RCC closure contract + ledger, TRC tool realization registry,
@@ -8,6 +8,7 @@ runtime or scheduler; output remains STRUCTURAL_PASS_ONLY / TEST_ENV_ONLY.
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -92,6 +93,8 @@ def audit_loop(root: str | Path, *, toolchain_path: str | None = None,
         rows, cdig = closure.read_cases(cases_p)
         contract = closure.project_universe(sources, rows)
         cerrs = closure.validate_contract(contract)
+        if hashlib.sha256(cases_p.read_bytes()).hexdigest() != full_scope.R12_CASES_TSV_SHA256:
+            cerrs.append("CASES_TSV_PIN_MISMATCH")
         contract["source_digest"] = sdig
         contract["cases_digest"] = cdig
         contract["contract_digest"] = closure.contract_digest(contract)
@@ -120,9 +123,13 @@ def audit_loop(root: str | Path, *, toolchain_path: str | None = None,
         errors.append(f"RCC_ERROR:{exc.code}")
 
     # ---- TRC tool realization ---------------------------------------------
-    tc_path = Path(toolchain_path) if toolchain_path else (root / "core" / "toolchains" / "r11-toolchain.json")
+    tc_path = Path(toolchain_path) if toolchain_path else (root / "core" / "toolchains" / "r12-toolchain.json")
     try:
         tc = _read(tc_path, "TRC_REGISTRY_MISSING")
+        if isinstance(tc, dict) and tc.get("errors"):
+            errors.extend(f"TRC_REGISTRY:{e}" for e in tc.get("errors") or [])
+            checks["trc"] = {"ok": False, "errors": list(tc.get("errors") or [])}
+            tc = None
         obs = tc.get("obligations") if isinstance(tc, dict) else None
         real = tc.get("realizations") if isinstance(tc, dict) else None
         if not isinstance(obs, dict) or not obs or not isinstance(real, dict):
@@ -160,7 +167,7 @@ def audit_loop(root: str | Path, *, toolchain_path: str | None = None,
         errors.append(f"TRC_ERROR:{exc.code}")
 
     # ---- JIT capability routing decisions ---------------------------------
-    dec_path = Path(decisions_path) if decisions_path else (root / "evidence" / "r11" / "capability-routing-decisions.json")
+    dec_path = Path(decisions_path) if decisions_path else (root / "evidence" / "r12" / "capability-routing-decisions.json")
     try:
         payload = _read(dec_path, "JIT_DECISIONS_MISSING")
         if isinstance(payload, dict) and isinstance(payload.get("tasks"), dict):
@@ -185,7 +192,7 @@ def audit_loop(root: str | Path, *, toolchain_path: str | None = None,
         errors.append(f"JIT_ERROR:{exc.code}")
 
     # ---- EDL real-defect report -------------------------------------------
-    edl_p = Path(edl_path) if edl_path else (root / "evidence" / "r11" / "dogfood" / "edl-r11-report.json")
+    edl_p = Path(edl_path) if edl_path else (root / "evidence" / "r12" / "dogfood" / "edl-r12-report.json")
     try:
         edl = _read(edl_p, "EDL_REPORT_MISSING")
         met = edl.get("metrics", {}) if isinstance(edl, dict) else {}
@@ -205,8 +212,15 @@ def audit_loop(root: str | Path, *, toolchain_path: str | None = None,
     try:
         scope = _read(root / "AMBP" / "full_scope" / "scope.json", "FSOC_SCOPE_MISSING")
         oracle = _read(root / "AMBP" / "full_scope" / "oracle-lock.json", "FSOC_ORACLE_MISSING")
-        serrs = full_scope.validate_scope_contract(scope)
+        serrs = full_scope.validate_scope_contract(scope, root=root)
         oerrs = full_scope.validate_oracle_lock(oracle, scope)
+        if not isinstance(scope, dict) or scope.get("mission_id") != "AES" \
+                or scope.get("schema_version") != 2:
+            serrs.append("FSOC_SCHEMA_OR_MISSION_INVALID")
+        if isinstance(scope, dict) and full_scope.scope_digest(scope) != full_scope.R12_SCOPE_DIGEST:
+            serrs.append("FSOC_SCOPE_PIN_MISMATCH")
+        if isinstance(oracle, dict) and full_scope.oracle_digest(oracle) != full_scope.R12_ORACLE_DIGEST:
+            oerrs.append("FSOC_ORACLE_PIN_MISMATCH")
         checks["fsoc"] = {"ok": not (serrs or oerrs), "scope_digest": full_scope.scope_digest(scope)
                           if isinstance(scope, dict) else None,
                           "required_outcomes": sum(1 for o in (scope.get("outcomes") or [])

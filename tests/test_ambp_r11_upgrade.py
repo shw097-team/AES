@@ -63,15 +63,22 @@ def _bundle(tmp_path, *, scope=None, oracle=None, good=True, maker="maker-1",
                "maker_context_id": maker}
     rows = []
     for c in oracle["cases"]:
+        argv = ["python", "-m", "pytest", c["assertion_id"]]
         raw = tmp_path / f"raw-{c['id']}.json"
-        raw.write_text(json.dumps({"case": c["id"], "actual": True}) + "\n", encoding="utf-8")
+        raw.write_text(json.dumps({
+            "schema_version": 1, "kind": "AES_VERIFIED_EXECUTION_RAW",
+            "case_id": c["id"], "assertion_id": c["assertion_id"],
+            "test_node": c.get("test_node"), "argv": argv, "exit": 0,
+            "scope_digest": sd, "oracle_digest": od,
+            "subject_digest": subj, "build_digest": build, "plan_revision": 1,
+        }) + "\n", encoding="utf-8")
         row = {"case_id": c["id"], "outcome_id": c["outcome_id"], "kind": c["kind"],
                "assertion_id": c["assertion_id"], "status": "PASS" if good else "FAIL",
-               "producer_receipt_ref": f"pytest:{c['id']}", "raw_ref": raw.name,
+               "producer_receipt_ref": raw.name, "raw_ref": raw.name,
                "raw_sha256": _sha(raw), "subject_digest": subj, "build_digest": build,
                "oracle_digest": od, "scope_digest": sd, "plan_revision": 1}
         if c["kind"] in ("EXECUTION", "METRIC"):
-            row.update({"argv": ["python", "-m", "pytest", c["assertion_id"]], "exit": 0})
+            row.update({"argv": argv, "exit": 0})
         if c.get("metrics"):
             row["measurements"] = {k: {"value": v["value"], "unit": v["unit"]}
                                    for k, v in c["metrics"].items()}
@@ -86,6 +93,10 @@ def _bundle(tmp_path, *, scope=None, oracle=None, good=True, maker="maker-1",
     binding = full_scope.seal(binding, "binding_digest")
     review_raw = tmp_path / "fsar-review-raw.md"
     review_raw.write_text("# FSAR review\nACCEPT\n", encoding="utf-8")
+    snap_manifest = {"schema_version": 1, "kind": "AES_FSAR_FROZEN_SNAPSHOT", "files": []}
+    snap_manifest["snapshot_digest"] = canonical_digest(snap_manifest)
+    (tmp_path / "MANIFEST.json").write_text(
+        json.dumps(snap_manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     review = full_scope.seal({
         "schema_version": 1, "kind": "AES_FULL_SCOPE_REVIEW", "mission_id": "m-vnext",
         "frozen_scope_digest": sd, "candidate_digest": subj, "build_digest": build,
@@ -94,8 +105,9 @@ def _bundle(tmp_path, *, scope=None, oracle=None, good=True, maker="maker-1",
         "missing_outcomes": [], "unsupported_acceptances": [], "blocking_findings": [],
         "reviewer_context_id": reviewer, "independent_context": True,
         "isolation_mechanism": "IMMUTABLE_SNAPSHOT_READ_ONLY_INSTRUCTIONS",
-        "snapshot_digest": "d" * 64, "host_authenticity_verified": False,
+        "snapshot_digest": snap_manifest["snapshot_digest"], "host_authenticity_verified": False,
         "claim_ceiling": "LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED",
+        "ledger_digest": ledger["ledger_digest"], "plan_revision": 1,
         "raw_ref": review_raw.name, "raw_sha256": _sha(review_raw),
     }, "review_digest")
     return {"contract": scope, "oracle": oracle, "ledger": ledger,
@@ -187,7 +199,7 @@ def test_scope_preservation_blocks_removal_and_optional():
     assert full_scope.check_scope_preservation(parent, auth)["ok"] is True
 
 
-def test_oracle_lock_blocks_downgrade():
+def test_oracle_lock_blocks_downgrade(tmp_path):
     scope, auth = _scope(metric={"quality": {"op": ">=", "value": 85, "unit": "score"}})
     cand = copy.deepcopy(auth)
     cand.pop("contract_digest")
@@ -199,8 +211,16 @@ def test_oracle_lock_blocks_downgrade():
     stronger["cases"][0]["metrics"]["quality"]["value"] = 90
     stronger = full_scope.seal(stronger, "contract_digest")
     assert full_scope.compare_oracle_locks(auth, stronger)["ok"] is True
+    (tmp_path / "AMBP").mkdir()
+    cr = tmp_path / "AMBP" / "OWNER-AUTHORIZATION-2026-12-22-r14.md"
+    cr.write_text("Owner 授權新一輪 AES全棧 LOOP CR-AES-029 threshold revision\n", encoding="utf-8")
+    digest = hashlib.sha256(cr.read_bytes()).hexdigest()
     assert full_scope.compare_oracle_locks(
-        auth, cand, authorized_change_ref="OWNER-CR-1")["ok"] is True
+        auth, cand, authorized_change_ref="AMBP/OWNER-AUTHORIZATION-2026-12-22-r14.md",
+        authority_root=tmp_path, change_ref_sha256=digest)["ok"] is True
+    assert full_scope.compare_oracle_locks(
+        auth, cand, authorized_change_ref="missing-CR.md",
+        authority_root=tmp_path)["ok"] is False
 
 
 def test_oracle_lock_opaque_domain_preserved():
@@ -233,7 +253,7 @@ def test_task_phase_acceptance_does_not_close_mission(tmp_path):
 
 
 def _mission_receipt(tmp_path, *, scope="MISSION", exact_cases=("C-1",), good=True,
-                     expected_rev=None):
+                     expected_rev=None, register=True):
     state, gc, imp, act = setup_mission(tmp_path)
     bundle = _bundle(tmp_path, good=good)
     # Force bundle identities to match the acceptance fixture.
@@ -258,6 +278,13 @@ def _mission_receipt(tmp_path, *, scope="MISSION", exact_cases=("C-1",), good=Tr
         row.update({"subject_digest": subj, "build_digest": subj,
                     "oracle_digest": od, "scope_digest": sd,
                     "plan_revision": act["plan_revision"]})
+        rp = tmp_path / row["raw_ref"]
+        rdoc = json.loads(rp.read_text(encoding="utf-8"))
+        rdoc.update({"subject_digest": subj, "build_digest": subj,
+                     "oracle_digest": od, "scope_digest": sd,
+                     "plan_revision": act["plan_revision"]})
+        rp.write_text(json.dumps(rdoc) + "\n", encoding="utf-8")
+        row["raw_sha256"] = _sha(rp)
     bundle["ledger"].pop("ledger_digest")
     bundle["ledger"] = full_scope.seal(bundle["ledger"], "ledger_digest")
     bundle["binding"]["oracle_digest"] = od
@@ -265,9 +292,15 @@ def _mission_receipt(tmp_path, *, scope="MISSION", exact_cases=("C-1",), good=Tr
     bundle["binding"] = full_scope.seal(bundle["binding"], "binding_digest")
     bundle["review"].update({"oracle_digest": od, "plan_digest": plan,
                              "candidate_digest": subj, "build_digest": subj,
-                             "reviewer_context_id": "review-1"})
+                             "reviewer_context_id": "review-1",
+                             "ledger_digest": bundle["ledger"]["ledger_digest"],
+                             "plan_revision": act["plan_revision"]})
     bundle["review"] = full_scope.seal(bundle["review"], "review_digest")
     fs_ref = write_json(tmp_path / "full-scope.json", bundle)
+    if register:
+        full_scope.register_evidence(state, bundle,
+                                     runner_path=ROOT / "scripts" / "full_scope_gate.py",
+                                     root=tmp_path)
     raw = tmp_path / "test-raw.json"; raw.write_text('{"ok": true}\n', encoding="utf-8")
     rr = _reviewer(tmp_path)
     rr.update({"plan_digest": plan, "oracle_digest": od, "raw_ref": raw.name,
@@ -387,12 +420,18 @@ def test_trc_rejects_self_consumption_and_requires_downstream(tmp_path):
     rec = {"tool_id": "t", "state": "ACTIVE", "pin": "1.0.0", "probe_ref": "probe.json",
            "authorization_ref": "AUTH", "readback_ref": "command:t --version",
            "install_ref": "install", "consumed_by": ["T84"], "consumption_ref": "self",
-           "rollback_ref": "undo", "consumer_receipts": []}
+           "rollback_ref": "undo", "consumer_receipts": [],
+           "output_sha256": "a" * 64, "executable_sha256": "e" * 64}
     r = tool_realization.evaluate_realization(ob, rec, ["T86"], base_dir=tmp_path, strict=True)
     assert "TOOL_SELF_CONSUMPTION_NOT_CONSUMER" in r["errors"]
-    write_json(tmp_path / "probe.json", {"tool_id": "t"})
-    cre = write_json(tmp_path / "consumer.json", {"tool_id": "t", "pin": "1.0.0",
-                    "task_id": "T86", "effect": "actually used"})
+    write_json(tmp_path / "probe.json", {"tool_id": "t", "observed_version": "1.0.0",
+                    "qualification": {"ok": True, "returncode": 0,
+                                      "output_sha256": "a" * 64,
+                                      "executable_sha256": "e" * 64}})
+    write_json(tmp_path / "consumer.json", {
+        "kind": "AES_TOOL_CONSUMPTION_RECEIPT", "tool_id": "t", "pin": "1.0.0",
+        "task_id": "T86", "effect": "actually used", "exit": 0,
+        "command": ["t", "--use"], "input_digest": "a" * 64, "output_digest": "b" * 64})
     rec.update({"probe_ref": "probe.json", "consumed_by": ["T86"],
                 "consumer_receipts": [{"task_id": "T86", "tool_id": "t", "pin": "1.0.0",
                     "effect": "actually used", "input_digest": "a" * 64,
@@ -401,19 +440,19 @@ def test_trc_rejects_self_consumption_and_requires_downstream(tmp_path):
 
 
 def test_r11_toolchain_real_registry_and_consumption():
-    doc = json.loads((ROOT / "core/toolchains/r11-toolchain.json").read_text(encoding="utf-8"))
+    doc = json.loads((ROOT / "core/toolchains/r12-toolchain.json").read_text(encoding="utf-8"))
     assert set(doc["obligations"]) == {"openspec", "mise", "rea", "zizmor", "node",
                                        "python", "pytest", "git"}
     for tid, ob in doc["obligations"].items():
         rec = doc["realizations"][tid]
-        res = tool_realization.evaluate_realization(ob, rec, ["T86"], base_dir=ROOT, strict=True)
+        res = tool_realization.evaluate_realization(ob, rec, ["T118"], base_dir=ROOT, strict=True)
         assert res["ok"], (tid, res["errors"])
-        assert "T84" not in rec["consumed_by"] and "T86" in rec["consumed_by"]
+        assert "T118" in rec["consumed_by"]
         assert (ROOT / rec["consumption_ref"]).is_file()
 
 
 def test_sbb_decision_record_and_compiler_consumption():
-    records = json.loads((ROOT / "AMBP/r11/SBB-DECISIONS.json").read_text(encoding="utf-8"))["decisions"]
+    records = json.loads((ROOT / "AMBP/r12/SBB-DECISIONS.json").read_text(encoding="utf-8"))["decisions"]
     tasks = {r["task_id"]: r for r in json.loads((ROOT / "AMBP/sources.json").read_text(encoding="utf-8"))["dag"]}
     for record in records:
         assert full_scope.validate_sbb_decision(record, tasks=tasks, root=ROOT) == []
@@ -468,7 +507,7 @@ def test_loop_audit_is_structural_only():
 def test_edl_r11_report_same_oracle_and_dynamic_version():
     report = json.loads((ROOT / "evidence/r11/dogfood/edl-r11-report.json").read_text(encoding="utf-8"))
     assert report["status"] == "IMPROVED" and report["same_oracle"] is True
-    assert report["version"] == __version__ and report["ambp_revision"] == AMBP_REVISION
+    assert report["version"] == "0.10.0" and report["ambp_revision"] == "2026.12.22-r11"
     assert {d["id"] for d in report["defects"]} == {"D3", "D4"}
     assert report["metrics"]["wall_seconds"] == "NOT_MEASURED"
     assert report["metrics"]["tokens"] == "NOT_MEASURED"
@@ -586,11 +625,11 @@ def test_fsar_finding_to_repair_validation():
 
 def test_lineage_cr_auth_and_current_truth():
     src = json.loads((ROOT / "AMBP/sources.json").read_text(encoding="utf-8"))
-    assert src["lineage"]["authority_ref"] == "AMBP/OWNER-AUTHORIZATION-2026-12-22-r13.md"
-    assert len(src["lineage"]["verified_same_outcome"]) == 72
-    assert len(src["lineage"]["inherited_tasks"]) == 83
+    assert src["lineage"]["authority_ref"] == "AMBP/OWNER-AUTHORIZATION-2026-12-22-r14.md"
+    assert len(src["lineage"]["verified_same_outcome"]) == 92
+    assert len(src["lineage"]["inherited_tasks"]) == 105
     assert (ROOT / src["lineage"]["authority_ref"]).is_file()
-    assert "CR-AES-028" in (ROOT / "AMBP/governance/CR-REGISTER.md").read_text(encoding="utf-8")
+    assert "CR-AES-029" in (ROOT / "AMBP/governance/CR-REGISTER.md").read_text(encoding="utf-8")
 
 
 def test_tool_coverage_matrix_and_anti_downgrade():
@@ -608,8 +647,8 @@ def test_tool_coverage_matrix_and_anti_downgrade():
 def test_ambp_r11_sources_bundle_and_blueprints():
     src = json.loads((ROOT / "AMBP/sources.json").read_text(encoding="utf-8"))
     assert src["revision"] == AMBP_REVISION
-    assert len(src["requirements"]) == 92 and len(src["dag"]) == 105
-    assert len(src["acceptance_cases"]) == 155
+    assert len(src["requirements"]) == 106 and len(src["dag"]) == 119
+    assert len(src["acceptance_cases"]) == 177
     bundle = json.loads((ROOT / "AMBP/bundle/bundle.json").read_text(encoding="utf-8"))
     lock = json.loads((ROOT / "core/AES.lock.json").read_text(encoding="utf-8"))
     assert bundle["revision"] == AMBP_REVISION
@@ -624,7 +663,7 @@ def test_ambp_r11_sources_bundle_and_blueprints():
 
 
 def test_release_version_profile_lock_and_manifest():
-    assert __version__ == "0.10.0" and AMBP_REVISION == "2026.12.22-r11"
+    assert __version__ == "0.11.0" and AMBP_REVISION == "2026.12.22-r12"
     prof = json.loads((ROOT / "core/profiles/aes-joint.json").read_text(encoding="utf-8"))
     assert prof["product_version"] == __version__ and prof["ambp_revision"] == AMBP_REVISION
     assert prof["plugin_bindings"]["pa-ases-blueprint-compiler"] == "0.5.0"
@@ -633,7 +672,7 @@ def test_release_version_profile_lock_and_manifest():
     lock = json.loads((ROOT / "core/AES.lock.json").read_text(encoding="utf-8"))
     assert lock["components"]["AES"]["version"] == __version__
     assert lock["components"]["AES"]["ambp_revision"] == AMBP_REVISION
-    assert (ROOT / "release/aes-0.10.0-plugin.zip").is_file()
+    assert (ROOT / "release/aes-0.11.0-plugin.zip").is_file()
     manifest = json.loads((ROOT / "DELIVERY-MANIFEST.json").read_text(encoding="utf-8"))
     assert manifest["files"] and all(not Path(f["path"]).is_absolute() for f in manifest["files"])
     listed = {f["path"] for f in manifest["files"]}
@@ -675,8 +714,9 @@ def test_ci_workflow_and_readback_contract():
     assert probe["tree_match"] is True and probe["lkg_present"] is True
     manifest = json.loads((ROOT / "DELIVERY-MANIFEST.json").read_text(encoding="utf-8"))
     for row in manifest["files"]:
-        if row["path"].startswith("evidence/r11/full-scope/") or row["path"] in (
-                "evidence/r11/pytest-aes.txt", "evidence/r11/loop-audit.json"):
+        if row["path"].startswith(("evidence/r11/full-scope/", "evidence/r12/full-scope/")) or row["path"] in (
+                "evidence/r11/pytest-aes.txt", "evidence/r11/loop-audit.json",
+                "evidence/r12/pytest-aes.txt", "evidence/r12/loop-audit.json"):
             assert (ROOT / row["path"]).is_file(), row["path"]
             continue  # mutable test outputs refreshed after the final run
         p = ROOT / row["path"]

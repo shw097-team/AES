@@ -1,10 +1,10 @@
 {
   "mission_id": "AES",
-  "revision": "2026.12.22-r11",
-  "base_ref": "bundle-digest:8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
+  "revision": "2026.12.22-r12",
+  "base_ref": "bundle-digest:a93ae312c2f8214af6db29d7d6d654154662a2b17a6c28949aceb10f2c855538",
   "target_ref": "refs/heads/main",
   "acceptance_ref": "AMBP/acceptance/cases.tsv",
-  "scope_ref": "scope:aes-fullstack-r11-fscl-sbbsoc-fsar",
+  "scope_ref": "scope:aes-fullstack-r12-audit-repair",
   "turns": [
     {
       "id": "U01",
@@ -183,6 +183,12 @@
       "role": "explicit",
       "speaker": "Owner",
       "text": "用戶授權 AES 全棧 LOOP：整合 SBB-FSOC-FSAR 升級藍圖與討論，跨 SESSION 讀 aes-0.9.0 執行與 HANDOFF，以新版 AES、CKRS、Blueprint Compiler 掛載與完整工具鏈，升級修補全量 AMBP；先設 Goal/PLAN/清單，多子代理、JIT orchestration+HARNESS+LOOP+動態 DAG，完成 FSOC/Oracle Lock/FSAR/SBB-LI/真消費/Mission Gate/EDL/DF 回歸、破壞性與覆蓋審查，推送執行目標 REPO 並升格主用可執行施工。"
+    },
+    {
+      "id": "U30",
+      "role": "explicit",
+      "speaker": "Owner",
+      "text": "授權新一輪 AES全棧 LOOP：以 SBB-FSOC-FSAR 藍圖、新版 AMBP 與討論為權威，完整檢查/審查前回合 AES 全棧並修補所有真實缺口；Goal/PLAN/清單、多子代理、JIT/HARNESS/LOOP/動態 DAG、破壞性/來源反向/回歸/飄移/覆蓋/防降級/可行性/Owner/衝突/阻斷/鏈路審查；授權憑證推送目標 REPO。"
     }
   ],
   "attachments": [],
@@ -567,6 +573,62 @@
     {
       "id": "REQ-AES-092",
       "text": "單一 Owner/Main/非阻斷邊界：Main 唯一 canonical writer、owner_count=1；作品授權/外部評測/J5 宿主簽章只列 nonblocking advisory；秘密只由記憶體 helper 使用不進 repo/log/argv/artifact；TEST_ENV_ONLY、host_authenticity_verified=false；無第四 plugin/runtime/scheduler。"
+    },
+    {
+      "id": "REQ-AES-093",
+      "text": "FSOC v2 完整 committed universe：scope 必須列 14 active outcomes + 92 inherited outcomes（r10 72 + r11 20），committed_outcome_count=106；active REQUIRED 必須具 task_ids/capability_ids/priority/acceptance_kind/oracle_env/source_refs/cases，inherited 每項具 parent_revision/parent_bundle_digest/parent_evidence_ref；不得只審 20 delta。"
+    },
+    {
+      "id": "REQ-AES-094",
+      "text": "FSOC/Oracle authority 與 lineage 防偽：owner_authority_ref/source_manifest_ref 必須 resolve repo 內檔並核 sha256；scope parent_scope_digest=parent digest、revision+1；scope change/downgrade 必須有真實 CR/authority 檔與 sha；禁止任意非空字串放行。"
+    },
+    {
+      "id": "REQ-AES-095",
+      "text": "Oracle Lock 精確映射與 typed metric：oracle case outcome_id 必須等於 scope 宣告該 case 的 outcome；監測 metrics 只驗 threshold schema（op/unit/value）不得用 spec 自證；DESIGN 變更只可由合法 CR sha 放行。"
+    },
+    {
+      "id": "REQ-AES-096",
+      "text": "Mission evidence trust anchor：full_scope_evidence DB table；full_scope_gate finalize --state 註冊 bundle；verify_accept 只接受已註冊 bundle、trusted runner sha 與 scope/oracle/ledger/subject/build/plan/revision 全一致；未註冊回 MISSION_SCOPE_UNTRUSTED。"
+    },
+    {
+      "id": "REQ-AES-097",
+      "text": "單一 Mission 終態語義：RoundGuard.finish ACCEPTED 在整合 DB 必須對應 orchestrator acceptance binding 同 digest與 mission；Task/Phase round 只回 round_state_only=true/mission_terminal=false；禁止第二 ACCEPTED writer 冒充 Mission 終態。"
+    },
+    {
+      "id": "REQ-AES-098",
+      "text": "動態 DAG 交易式失效：revise_plan 同交易撤銷舊 tickets/grants、release 舊 leases、將舊 task_results 標 REVISION_INVALIDATED、回報 unknown_effects 與 applied_effects_preserved；新 repair task 進新 revision，不再靠 lease expiry 卡住。"
+    },
+    {
+      "id": "REQ-AES-099",
+      "text": "SBB Decision proof 強化：output_digest 必須等於 canonical decision body digest；候選必須具 name/disposition/fit_gap/why_or_reject；consumer task 在 DAG，source refs 存在；Compiler PACK03/04 消費 decision_id+output_digest。"
+    },
+    {
+      "id": "REQ-AES-100",
+      "text": "JIT trigger/evidence 防偽：strict trigger 必須精確等於 structured features 派生集合與 trigger_basis；INVOKED raw/consumption receipt 必須有正確 kind/capability/producer/consumer/task/digest/effect/output artifact hash；tamper artifact digest fail closed。"
+    },
+    {
+      "id": "REQ-AES-101",
+      "text": "TRC 真實消費收據強化：probe 必須 returncode=0、observed_version=pin、executable_sha256 對齊；consumer receipt 必須 kind=AES_TOOL_CONSUMPTION_RECEIPT、exit=0、command 非空、input_digest=probe output_sha256；registry errors 必使 loop audit FAIL_CLOSED。"
+    },
+    {
+      "id": "REQ-AES-102",
+      "text": "EDL r12 paired runner：D5 任意 authorized_change_ref 放行降級與 D6 oracle outcome 對調先前 RED；修後 after green；same_oracle 由 before/after run manifest oracle_digest 相等計算；regression_failures 動態計算，cost/tokens NOT_MEASURED、wall_seconds 為實測秒數（>=0）。"
+    },
+    {
+      "id": "REQ-AES-103",
+      "text": "文件/版本漂移修補：AGENTS/README/AMBP r12 現行 plugin bindings、toolchain r12、授權 r14/CR029、計數/pytest 狀態一致；移除候選/UNIMPLEMENTED/PLANNED/runtime 缺口與舊 r10 路徑殘留。"
+    },
+    {
+      "id": "REQ-AES-104",
+      "text": "AMBP r12 全量編制：106 REQ / 119 DAG / 177 AC；新增 REQ-093..106/T106..T119/AC-156..177；四 Blueprint/OpenSpec/bundle/CR/auth/SBB decisions 重建；r10/r11 歷史 artifact 不改寫。"
+    },
+    {
+      "id": "REQ-AES-105",
+      "text": "Full-scope acceptance r12：v2 scope full universe、22 new exact cases 真實執行 raw/ledger/binding、獨立 FSAR ACCEPT、FULL_SCOPE_ACCEPTED、Mission Gate E2E 以 trusted registration 得到 MISSION_ACCEPTED+idempotent reuse。"
+    },
+    {
+      "id": "REQ-AES-106",
+      "text": "版本封裝與交付：AES 0.11.0/r12；lock/profile/plugin-dist/release ZIP/install/LKG/manifest/secret scan/pytest/PA/CKRS/loop audit 全更新；推送 main/tag v0.11.0/Release/readback/CI；歷史 tags/bytes immutable、ruleset 不改、optional 非阻斷。"
     }
   ],
   "domain_terms": [
@@ -1389,6 +1451,18 @@
     {
       "name": "SBB_DECISION:DSBB-R11-03",
       "rule": "REUSE_WITH_ADAPTER consumer=T90 output_digest=d9ff016d6dd7d1b808b51ea8b4937b85e86ad11d87330affdb73320200c2ca79 fit_gap=Reuse Blueprint Compiler 0.5.0 skill contract with compatible local 0.4.0 compiler runtime; project decision digest into PACK03/04."
+    },
+    {
+      "name": "SBB_DECISION:DSBB-R12-01",
+      "rule": "REUSE_WITH_ADAPTER consumer=T107 output_digest=e1b3273356224fec3699a9e0d25473b5cb6d64491fc08b9e03ae7a56639a3991 fit_gap=Reuse existing orchestrator SQLite ledger; add full_scope_evidence trust anchor table."
+    },
+    {
+      "name": "SBB_DECISION:DSBB-R12-02",
+      "rule": "REUSE_AS_IS consumer=T109 output_digest=4fd8e08eb18d34296d707ea7c1ec718c62812d66997d223c2b92f73863238f15 fit_gap=Reuse existing PlanRevision/EffectLedger; add same-transaction revocation/invalidation."
+    },
+    {
+      "name": "SBB_DECISION:DSBB-R12-03",
+      "rule": "REUSE_WITH_ADAPTER consumer=T113 output_digest=3b94539bfc3bf2022ed09c7f1df0dbe1f48077e65d5ed03f32ded3550ea33e94 fit_gap=Reuse existing EDL script and oracle fixtures; replace copied oracle with paired run manifests."
     }
   ],
   "hosts": [
@@ -2063,6 +2137,90 @@
       "depends_on": "T97,T103",
       "write_scope": "AMBP/r11/SELF-CHECK-REPORT.md;AMBP/r11/BLUEPRINT-TRACEABILITY.tsv;CLOSEOUT.md;HANDOFF.md",
       "expected": "PASS_TESTED（REQ-091,REQ-092）：self-check/漂移/覆蓋/非阻斷/交接完整"
+    },
+    {
+      "task_id": "T106",
+      "depends_on": "T105",
+      "write_scope": "src/aes/full_scope.py;AMBP/full_scope;scripts/full_scope_gate.py;tests/test_ambp_r12_upgrade.py",
+      "expected": "PASS_TESTED（REQ-093,REQ-094,REQ-095）：FSOC v2 full universe/authority/parent/CR/Oracle mapping/metric"
+    },
+    {
+      "task_id": "T107",
+      "depends_on": "T106",
+      "write_scope": "src/aes/full_scope.py;src/aes/control_ledger.py;src/aes/orchestrator.py;scripts/full_scope_gate.py",
+      "expected": "PASS_TESTED（REQ-096）：full_scope_evidence registration + runner sha + unregistered reject"
+    },
+    {
+      "task_id": "T108",
+      "depends_on": "T106",
+      "write_scope": "src/aes/round_guard.py;src/aes/orchestrator.py;tests/test_ambp_r12_upgrade.py",
+      "expected": "PASS_TESTED（REQ-097）：RoundGuard binding guard / no second Mission terminal"
+    },
+    {
+      "task_id": "T109",
+      "depends_on": "T106",
+      "write_scope": "src/aes/plan_registry.py;tests/test_ambp_r12_upgrade.py",
+      "expected": "PASS_TESTED（REQ-098）：revise_plan revoke tickets/grants, release leases, invalidate results"
+    },
+    {
+      "task_id": "T110",
+      "depends_on": "T106",
+      "write_scope": "src/aes/full_scope.py;AMBP/r12/SBB-DECISIONS.json;AMBP/bundle",
+      "expected": "PASS_TESTED（REQ-099）：SBB digest/fit-gap/why-reject/consumer proof"
+    },
+    {
+      "task_id": "T111",
+      "depends_on": "T106",
+      "write_scope": "src/aes/capability_routing.py;evidence/r11/capability-routing-decisions.json",
+      "expected": "PASS_TESTED（REQ-100）：strict derived trigger_basis + artifact digest/kind integrity"
+    },
+    {
+      "task_id": "T112",
+      "depends_on": "T106",
+      "write_scope": "src/aes/tool_realization.py;src/aes/loop_audit.py;core/toolchains/r12-toolchain.json",
+      "expected": "PASS_TESTED（REQ-101）：TRC probe/consumer strict fields + registry errors fail closed"
+    },
+    {
+      "task_id": "T113",
+      "depends_on": "T106",
+      "write_scope": "scripts/edl_r12_runner.py;evidence/r12/dogfood",
+      "expected": "PASS_TESTED（REQ-102）：D5/D6 paired manifests, computed same_oracle, dynamic regression count"
+    },
+    {
+      "task_id": "T114",
+      "depends_on": "T113",
+      "write_scope": "AGENTS.md;README.md;AMBP/GOAL.md;AMBP/MASTER-BLUEPRINT.md;AMBP/README.md;AMBP/r12",
+      "expected": "PASS_TESTED（REQ-103）：docs/version/AGENTS drift sync + forbidden token scan"
+    },
+    {
+      "task_id": "T115",
+      "depends_on": "T107,T110,T111,T112,T113",
+      "write_scope": "AMBP/sources.json;AMBP/full_scope;AMBP/blueprint;AMBP/openspec;AMBP/governance/CR-REGISTER.md",
+      "expected": "PASS_TESTED（REQ-104）：AMBP r12 106/119/177 + auth r14/CR029 + bundle compile"
+    },
+    {
+      "task_id": "T116",
+      "depends_on": "T108,T109,T114,T115",
+      "write_scope": "src/aes/__init__.py;pyproject.toml;core/AES.lock.json;core/profiles/aes-joint.json;plugin-dist/aes;release/aes-0.11.0-plugin.zip",
+      "expected": "PASS_TESTED（REQ-106）：version 0.11.0/r12 profile/lock/plugin-dist/zip"
+    },
+    {
+      "task_id": "T117",
+      "depends_on": "T115",
+      "write_scope": "tests;evidence/r12;AMBP/r12",
+      "expected": "PASS_TESTED（REQ-105,REQ-106）：full pytest + r12 evidence + loop audit + secret/install/manifest"
+    },
+    {
+      "task_id": "T118",
+      "depends_on": "T116,T117",
+      "write_scope": "evidence/r12/full-scope;AMBP/r12/FULL-SCOPE-ACCEPTANCE.json",
+      "expected": "LOCAL_MECHANISM_TESTED（REQ-105）：full-scope runner/ledger/trusted registration/Mission Gate E2E 機制本地測試；交付 FSAR ACCEPT/finalization 由 FSAR 後 gate 寫入並以 AMBP/r12/FULL-SCOPE-ACCEPTANCE.json 為準"
+    },
+    {
+      "task_id": "T119",
+      "depends_on": "T118",
+      "write_scope": "repo;remote;evidence/r12/remote-readback.json",
+      "expected": "PENDING_REMOTE_DELIVERY（REQ-106）：commit/push/tag v0.11.0/Release/readback/CI 於交付階段執行，以 evidence/r12/remote-readback.json 為準"
     }
   ],
   "acceptance_cases": [
@@ -2842,14 +3000,145 @@
       "requirement": "REQ-AES-091",
       "expected": "RUNTIME PASS_TESTED（REQ-AES-091）：test_dogfood_current_truth_and_scope_coverage",
       "verification": "tests/test_ambp_r11_upgrade.py::test_dogfood_current_truth_and_scope_coverage"
+    },
+    {
+      "id": "AC-AES-156",
+      "requirement": "REQ-AES-093",
+      "expected": "RUNTIME PASS_TESTED（REQ-AES-093）：test_r12_full_committed_scope",
+      "verification": "tests/test_ambp_r12_upgrade.py::test_r12_full_committed_scope"
+    },
+    {
+      "id": "AC-AES-157",
+      "requirement": "REQ-AES-093",
+      "expected": "RUNTIME PASS_TESTED（REQ-AES-093）：test_r12_full_committed_scope",
+      "verification": "tests/test_ambp_r12_upgrade.py::test_r12_full_committed_scope"
+    },
+    {
+      "id": "AC-AES-158",
+      "requirement": "REQ-AES-094",
+      "expected": "RUNTIME PASS_TESTED（REQ-AES-094）：test_r12_scope_authority_parent_and_oracle_mapping",
+      "verification": "tests/test_ambp_r12_upgrade.py::test_r12_scope_authority_parent_and_oracle_mapping"
+    },
+    {
+      "id": "AC-AES-159",
+      "requirement": "REQ-AES-095",
+      "expected": "RUNTIME PASS_TESTED（REQ-AES-095）：test_r12_scope_authority_parent_and_oracle_mapping",
+      "verification": "tests/test_ambp_r12_upgrade.py::test_r12_scope_authority_parent_and_oracle_mapping"
+    },
+    {
+      "id": "AC-AES-160",
+      "requirement": "REQ-AES-094",
+      "expected": "RUNTIME PASS_TESTED（REQ-AES-094）：test_r12_scope_change_requires_real_cr_file",
+      "verification": "tests/test_ambp_r12_upgrade.py::test_r12_scope_change_requires_real_cr_file"
+    },
+    {
+      "id": "AC-AES-161",
+      "requirement": "REQ-AES-096",
+      "expected": "RUNTIME PASS_TESTED（REQ-AES-096）：test_r12_unregistered_mission_bundle_rejected",
+      "verification": "tests/test_ambp_r12_upgrade.py::test_r12_unregistered_mission_bundle_rejected"
+    },
+    {
+      "id": "AC-AES-162",
+      "requirement": "REQ-AES-097",
+      "expected": "RUNTIME PASS_TESTED（REQ-AES-097）：test_r12_round_guard_requires_binding_in_integrated_db",
+      "verification": "tests/test_ambp_r12_upgrade.py::test_r12_round_guard_requires_binding_in_integrated_db"
+    },
+    {
+      "id": "AC-AES-163",
+      "requirement": "REQ-AES-098",
+      "expected": "RUNTIME PASS_TESTED（REQ-AES-098）：test_r12_revise_plan_revokes_stale_execution",
+      "verification": "tests/test_ambp_r12_upgrade.py::test_r12_revise_plan_revokes_stale_execution"
+    },
+    {
+      "id": "AC-AES-164",
+      "requirement": "REQ-AES-099",
+      "expected": "RUNTIME PASS_TESTED（REQ-AES-099）：test_r12_sbb_decision_digest_and_candidate_fitgap",
+      "verification": "tests/test_ambp_r12_upgrade.py::test_r12_sbb_decision_digest_and_candidate_fitgap"
+    },
+    {
+      "id": "AC-AES-165",
+      "requirement": "REQ-AES-100",
+      "expected": "RUNTIME PASS_TESTED（REQ-AES-100）：test_r12_jit_trigger_basis_and_artifact_digest_strict",
+      "verification": "tests/test_ambp_r12_upgrade.py::test_r12_jit_trigger_basis_and_artifact_digest_strict"
+    },
+    {
+      "id": "AC-AES-166",
+      "requirement": "REQ-AES-100",
+      "expected": "RUNTIME PASS_TESTED（REQ-AES-100）：test_r12_jit_trigger_basis_and_artifact_digest_strict",
+      "verification": "tests/test_ambp_r12_upgrade.py::test_r12_jit_trigger_basis_and_artifact_digest_strict"
+    },
+    {
+      "id": "AC-AES-167",
+      "requirement": "REQ-AES-101",
+      "expected": "RUNTIME PASS_TESTED（REQ-AES-101）：test_r12_trc_strict_receipt_fields",
+      "verification": "tests/test_ambp_r12_upgrade.py::test_r12_trc_strict_receipt_fields"
+    },
+    {
+      "id": "AC-AES-168",
+      "requirement": "REQ-AES-101",
+      "expected": "RUNTIME PASS_TESTED（REQ-AES-101）：test_r12_loop_audit_registry_errors_fail",
+      "verification": "tests/test_ambp_r12_upgrade.py::test_r12_loop_audit_registry_errors_fail"
+    },
+    {
+      "id": "AC-AES-169",
+      "requirement": "REQ-AES-102",
+      "expected": "RUNTIME PASS_TESTED（REQ-AES-102）：test_r12_edl_report_paired_manifest",
+      "verification": "tests/test_ambp_r12_upgrade.py::test_r12_edl_report_paired_manifest"
+    },
+    {
+      "id": "AC-AES-170",
+      "requirement": "REQ-AES-103",
+      "expected": "RUNTIME PASS_TESTED（REQ-AES-103）：test_r12_sources_bundle_and_docs_sync",
+      "verification": "tests/test_ambp_r12_upgrade.py::test_r12_sources_bundle_and_docs_sync"
+    },
+    {
+      "id": "AC-AES-171",
+      "requirement": "REQ-AES-104",
+      "expected": "RUNTIME PASS_TESTED（REQ-AES-104）：test_r12_sources_bundle_and_docs_sync",
+      "verification": "tests/test_ambp_r12_upgrade.py::test_r12_sources_bundle_and_docs_sync"
+    },
+    {
+      "id": "AC-AES-172",
+      "requirement": "REQ-AES-105",
+      "expected": "LOCAL_MECHANISM_TESTED（REQ-AES-105）：test_r12_registered_full_scope_acceptance_e2e；交付 full-scope acceptance 結果於 FSAR ACCEPT 後 finalize 寫入 AMBP/r12/FULL-SCOPE-ACCEPTANCE.json",
+      "verification": "tests/test_ambp_r12_upgrade.py::test_r12_registered_full_scope_acceptance_e2e"
+    },
+    {
+      "id": "AC-AES-173",
+      "requirement": "REQ-AES-105",
+      "expected": "LOCAL_MECHANISM_TESTED（REQ-AES-105）：test_r12_mission_e2e_tampered_bundle_replay_rejected；交付 Mission E2E 結果於 FSAR ACCEPT 後 finalize 寫入 evidence/r12/full-scope/mission-acceptance-e2e.json",
+      "verification": "tests/test_ambp_r12_upgrade.py::test_r12_mission_e2e_tampered_bundle_replay_rejected"
+    },
+    {
+      "id": "AC-AES-174",
+      "requirement": "REQ-AES-106",
+      "expected": "RUNTIME PASS_TESTED（REQ-AES-106）：test_r12_release_package_manifest_binding",
+      "verification": "tests/test_ambp_r12_upgrade.py::test_r12_release_package_manifest_binding"
+    },
+    {
+      "id": "AC-AES-175",
+      "requirement": "REQ-AES-106",
+      "expected": "LOCAL_MECHANISM_TESTED（REQ-AES-106）：test_r12_release_version_manifest_evidence_and_history；遠端交付 readback 於交付後寫入 evidence/r12/remote-readback.json",
+      "verification": "tests/test_ambp_r12_upgrade.py::test_r12_release_version_manifest_evidence_and_history"
+    },
+    {
+      "id": "AC-AES-176",
+      "requirement": "REQ-AES-094",
+      "expected": "RUNTIME PASS_TESTED（REQ-AES-094）：test_r12_scope_authority_parent_and_oracle_mapping",
+      "verification": "tests/test_ambp_r12_upgrade.py::test_r12_scope_authority_parent_and_oracle_mapping"
+    },
+    {
+      "id": "AC-AES-177",
+      "requirement": "REQ-AES-103",
+      "expected": "RUNTIME PASS_TESTED（REQ-AES-103）：test_r12_sources_bundle_and_docs_sync",
+      "verification": "tests/test_ambp_r12_upgrade.py::test_r12_sources_bundle_and_docs_sync"
     }
   ],
-  "authorization_ref": "AMBP/OWNER-AUTHORIZATION-2026-12-22-r13.md",
+  "authorization_ref": "AMBP/OWNER-AUTHORIZATION-2026-12-22-r14.md",
   "lineage": {
-    "baseline_revision": "2026.12.21-r10",
-    "baseline_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
-    "baseline_commit": "1dcf9df897e71265e1d617abe6e864dea91162a2",
-    "authority_ref": "AMBP/OWNER-AUTHORIZATION-2026-12-22-r13.md",
+    "baseline_revision": "2026.12.22-r11",
+    "baseline_bundle_digest": "a93ae312c2f8214af6db29d7d6d654154662a2b17a6c28949aceb10f2c855538",
+    "authority_ref": "AMBP/OWNER-AUTHORIZATION-2026-12-22-r14.md",
     "verified_same_outcome": [
       "REQ-AES-001",
       "REQ-AES-002",
@@ -2922,7 +3211,27 @@
       "REQ-AES-069",
       "REQ-AES-070",
       "REQ-AES-071",
-      "REQ-AES-072"
+      "REQ-AES-072",
+      "REQ-AES-073",
+      "REQ-AES-074",
+      "REQ-AES-075",
+      "REQ-AES-076",
+      "REQ-AES-077",
+      "REQ-AES-078",
+      "REQ-AES-079",
+      "REQ-AES-080",
+      "REQ-AES-081",
+      "REQ-AES-082",
+      "REQ-AES-083",
+      "REQ-AES-084",
+      "REQ-AES-085",
+      "REQ-AES-086",
+      "REQ-AES-087",
+      "REQ-AES-088",
+      "REQ-AES-089",
+      "REQ-AES-090",
+      "REQ-AES-091",
+      "REQ-AES-092"
     ],
     "inherited_tasks": [
       "T01",
@@ -3007,8 +3316,30 @@
       "T80",
       "T81",
       "T82",
-      "T83"
+      "T83",
+      "T84",
+      "T85",
+      "T86",
+      "T87",
+      "T88",
+      "T89",
+      "T90",
+      "T91",
+      "T92",
+      "T93",
+      "T94",
+      "T95",
+      "T96",
+      "T97",
+      "T98",
+      "T99",
+      "T100",
+      "T101",
+      "T102",
+      "T103",
+      "T104",
+      "T105"
     ],
-    "policy": "inherited same-outcome evidence; new r11 outcomes remain CARRIED_OPEN until verified"
+    "policy": "r10/r11 accepted same-outcome evidence preserved; r12 active outcomes remain CARRIED_OPEN"
   }
 }

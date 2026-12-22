@@ -9,6 +9,7 @@ orphan and is not counted as value.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -122,9 +123,12 @@ def _read_ref(base_dir: Path, ref) -> tuple[dict | None, str | None]:
     if not target.is_file():
         return None, "missing"
     try:
-        return json.loads(target.read_text(encoding="utf-8-sig")), None
+        data = json.loads(target.read_text(encoding="utf-8-sig"))
     except Exception:  # noqa: BLE001
         return None, "invalid_json"
+    if not isinstance(data, dict):
+        return None, "not_object"
+    return data, None
 
 
 def evaluate_routing(decisions: list[dict], *, require_all: bool = True,
@@ -182,6 +186,10 @@ def evaluate_routing(decisions: list[dict], *, require_all: bool = True,
             if not baseline:
                 errors.append(f"TRIGGER_BASIS_REQUIRED:{cap}")
             required_basis = derived.get(cap) or []
+            if bool(trigger) != bool(required_basis):
+                errors.append(f"TRIGGER_MISMATCH:{cap}")
+            elif required_basis and baseline != ",".join(sorted(required_basis)):
+                errors.append(f"TRIGGER_BASIS_MISMATCH:{cap}")
             if required_basis and (not trigger or status == "NOT_TRIGGERED"
                                    or (authorized and status != "INVOKED")):
                 errors.append(f"TRIGGER_MISMATCH:{cap}")
@@ -197,22 +205,43 @@ def evaluate_routing(decisions: list[dict], *, require_all: bool = True,
                 elif cons_err:
                     errors.append(f"EVIDENCE_KIND_MISMATCH:{cap}:consumption_ref:{cons_err}")
                 if isinstance(raw, dict):
-                    if raw.get("capability") != cap or raw.get("producer") != d.get("producer"):
+                    if raw.get("kind") != "AES_CAPABILITY_INVOCATION_RECEIPT" \
+                            or raw.get("capability") != cap or raw.get("producer") != d.get("producer"):
                         errors.append(f"EVIDENCE_KIND_MISMATCH:{cap}:raw_receipt")
                     elif not re.fullmatch(r"[0-9a-f]{64}", str(raw.get("output_digest") or "")):
                         errors.append(f"EVIDENCE_KIND_MISMATCH:{cap}:output_digest")
-                    if task_id and raw.get("task_id") not in (None, task_id):
+                    raw_task = raw.get("task_id")
+                    if not isinstance(raw_task, str) or not raw_task.strip():
+                        errors.append(f"EVIDENCE_TASK_MISSING:{cap}")
+                    elif task_id and raw_task != task_id:
                         errors.append(f"EVIDENCE_TASK_MISMATCH:{cap}")
+                    art_ref = raw.get("output_artifact_ref")
+                    if not isinstance(art_ref, str) or not art_ref.strip():
+                        errors.append(f"EVIDENCE_ARTIFACT_REF_MISSING:{cap}")
+                    elif root is not None:
+                        ap = (root / art_ref).resolve()
+                        try:
+                            ap.relative_to(root)
+                            if not ap.is_file():
+                                errors.append(f"EVIDENCE_REF_MISSING:{cap}:output_artifact_ref")
+                            elif hashlib.sha256(ap.read_bytes()).hexdigest() != raw.get("output_digest"):
+                                errors.append(f"EVIDENCE_REF_MISMATCH:{cap}:output_digest")
+                        except ValueError:
+                            errors.append(f"EVIDENCE_REF_MISSING:{cap}:output_artifact_ref")
                 elif raw is not None:
                     errors.append(f"EVIDENCE_KIND_MISMATCH:{cap}:raw_receipt")
                 if isinstance(cons, dict) and isinstance(raw, dict):
-                    if cons.get("capability") != cap or cons.get("consumer") != d.get("consumer"):
+                    if cons.get("kind") != "AES_CAPABILITY_CONSUMPTION_RECEIPT" \
+                            or cons.get("capability") != cap or cons.get("consumer") != d.get("consumer"):
                         errors.append(f"CONSUMPTION_MISMATCH:{cap}:identity")
                     if cons.get("input_digest") != raw.get("output_digest"):
                         errors.append(f"CONSUMPTION_MISMATCH:{cap}:digest")
                     if not str(cons.get("effect") or "").strip():
                         errors.append(f"CONSUMPTION_MISMATCH:{cap}:effect")
-                    if task_id and cons.get("task_id") not in (None, task_id):
+                    cons_task = cons.get("task_id")
+                    if not isinstance(cons_task, str) or not cons_task.strip():
+                        errors.append(f"EVIDENCE_TASK_MISSING:{cap}:consumer")
+                    elif task_id and cons_task != task_id:
                         errors.append(f"EVIDENCE_TASK_MISMATCH:{cap}:consumer")
                 elif cons is not None:
                     errors.append(f"EVIDENCE_KIND_MISMATCH:{cap}:consumption_receipt")

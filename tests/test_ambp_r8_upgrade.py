@@ -24,11 +24,11 @@ def _rows() -> dict[str, list[str]]:
 
 
 def test_r8_identity_and_authorization():
-    assert __version__ == "0.10.0"
-    assert AMBP_REVISION == "2026.12.22-r11"
+    assert __version__ == "0.11.0"
+    assert AMBP_REVISION == "2026.12.22-r12"
     prof = load_profile(ROOT)
-    assert prof["product_version"] == "0.10.0"
-    assert prof["ambp_revision"] == "2026.12.22-r11"
+    assert prof["product_version"] == "0.11.0"
+    assert prof["ambp_revision"] == "2026.12.22-r12"
     assert prof["r2_p8_status"] == "IMPLEMENTED_LOCAL_TESTED"
     assert prof["plugin_bindings"] == {
         "pa-ases-blueprint-compiler": "0.5.0",
@@ -37,10 +37,10 @@ def test_r8_identity_and_authorization():
     }
     lock = json.loads(_text(ROOT / "core" / "AES.lock.json"))
     a = lock["components"]["AES"]
-    assert lock["status"] == "RELEASED_MAIN_PRIMARY_V0_10_0"
-    assert a["version"] == "0.10.0" and a["ambp_revision"] == "2026.12.22-r11"
-    assert a["release_status"] == "MAIN_PRIMARY_RELEASED_V0_10_0"
-    assert a["release_tag"] == "v0.10.0"
+    assert lock["status"] == "RELEASED_MAIN_PRIMARY_V0_11_0"
+    assert a["version"] == "0.11.0" and a["ambp_revision"] == "2026.12.22-r12"
+    assert a["release_status"] == "MAIN_PRIMARY_RELEASED_V0_11_0"
+    assert a["release_tag"] == "v0.11.0"
     assert a["r2_p8_status"] == "IMPLEMENTED_LOCAL_TESTED"
     assert "R2_P8_IMPLEMENTED_LOCAL_TESTED" in a["r2_target_status"]
     assert (AMBP / "OWNER-AUTHORIZATION-2026-12-21-r10.md").is_file()
@@ -49,19 +49,19 @@ def test_r8_identity_and_authorization():
     assert "CR-AES-025" in cr and "R2-P8" in cr and "CR-AES-026" in cr
     for fn in ("GOAL.md", "MASTER-BLUEPRINT.md", "README.md"):
         t = _text(AMBP / fn)
-        assert "2026.12.22-r11" in t
+        assert "2026.12.22-r12" in t
         assert "AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION" in t
-        assert "0.10.0" in t
+        assert "0.11.0" in t
         assert "PLANNED" not in t and "AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED" not in t
 
 
 def test_r8_sources_and_acceptance():
     src = json.loads(_text(AMBP / "sources.json"))
-    assert src["revision"] == "2026.12.22-r11"
-    assert len(src["turns"]) == 29 and src["turns"][-1]["id"] == "U29"
-    assert [r["id"] for r in src["requirements"]] == [f"REQ-AES-{i:03d}" for i in range(1, 93)]
-    assert [t["task_id"] for t in src["dag"]] == [f"T{i:02d}" for i in range(1, 106)]
-    assert [a["id"] for a in src["acceptance_cases"]] == [f"AC-AES-{i:02d}" for i in range(1, 156)]
+    assert src["revision"] == "2026.12.22-r12"
+    assert len(src["turns"]) == 30 and src["turns"][-1]["id"] == "U30"
+    assert [r["id"] for r in src["requirements"]] == [f"REQ-AES-{i:03d}" for i in range(1, 107)]
+    assert [t["task_id"] for t in src["dag"]] == [f"T{i:02d}" for i in range(1, 120)]
+    assert [a["id"] for a in src["acceptance_cases"]] == [f"AC-AES-{i:02d}" for i in range(1, 178)]
     spec = _text(AMBP / "openspec" / "changes" / "build-aes" / "specs" / "aes" / "spec.md")
     b02 = _text(AMBP / "blueprint" / "02-domain-requirements.md")
     p2 = _text(AMBP / "bundle" / "packs" / "02-domain-requirements.md")
@@ -73,7 +73,7 @@ def test_r8_sources_and_acceptance():
         if i <= 48:
             assert rid in p2
     rows = _rows()
-    assert len(rows) == 155
+    assert len(rows) == 177
     doc_ids = {59, 69, 70, 71, 73, 76, 93, 112}
     for i in range(59, 118):
         aid = f"AC-AES-{i:02d}"
@@ -117,7 +117,7 @@ def test_r8_anti_downgrade_and_status_discipline():
     lock = json.loads(_text(ROOT / "core" / "AES.lock.json"))
     assert lock["new_schedulers"] == 0 and lock["new_runtimes"] == 0
     assert lock["claim_boundaries"]["host_authenticity_verified"] is False
-    assert lock["claim_boundaries"]["formal_release"] == "RELEASED_MAIN_PRIMARY_V0_10_0"
+    assert lock["claim_boundaries"]["formal_release"] == "RELEASED_MAIN_PRIMARY_V0_11_0"
     current_docs = [
         ROOT / "README.md", ROOT / "AGENTS.md", AMBP / "README.md", AMBP / "GOAL.md",
         AMBP / "MASTER-BLUEPRINT.md", AMBP / "blueprint" / "01-intent-outcomes.md",
@@ -132,24 +132,24 @@ def test_r8_anti_downgrade_and_status_discipline():
         assert "AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED" not in t, p
     combined = "\n".join(_text(p) for p in current_docs)
     assert "DESCRIPTIVE_ONLY" in combined
-    assert "IMPLEMENTED_LOCAL_TESTED" in combined and "RELEASED_MAIN_PRIMARY_V0_10_0" in combined
-    assert "0.10.0" in _text(ROOT / "README.md")
-    assert "0.10.0" in _text(ROOT / "AGENTS.md")
+    assert "IMPLEMENTED_LOCAL_TESTED" in combined and "RELEASED_MAIN_PRIMARY_V0_11_0" in combined
+    assert "0.11.0" in _text(ROOT / "README.md")
+    assert "0.11.0" in _text(ROOT / "AGENTS.md")
 
 
 def test_r8_bundle_lock_and_runtime_sync():
     bundle = ROOT / "AMBP" / "bundle"
     res = verify_bundle(bundle)
-    assert res["ok"] is True and res["revision"] == "2026.12.22-r11"
+    assert res["ok"] is True and res["revision"] == "2026.12.22-r12"
     b = json.loads(_text(bundle / "bundle.json"))
     lock = json.loads(_text(ROOT / "core" / "AES.lock.json"))
     a = lock["components"]["AES"]
     assert a["ambp_bundle_digest"] == b["bundle_digest"]
     assert a["ambp_bundle_content_digest"] == b["content_digest"]
     rt = PLUGIN / "runtime"
-    assert "0.10.0" in _text(rt / "src" / "aes" / "__init__.py")
-    assert "2026.12.22-r11" in _text(rt / "src" / "aes" / "__init__.py")
-    assert "2026.12.22-r11" in _text(rt / "core" / "profiles" / "aes-joint.json")
+    assert "0.11.0" in _text(rt / "src" / "aes" / "__init__.py")
+    assert "2026.12.22-r12" in _text(rt / "src" / "aes" / "__init__.py")
+    assert "2026.12.22-r12" in _text(rt / "core" / "profiles" / "aes-joint.json")
     assert json.loads(_text(rt / "core" / "AES.lock.json"))["components"]["AES"]["ambp_bundle_digest"] == b["bundle_digest"]
     assert (rt / "AMBP" / "bundle" / "bundle.json").read_bytes() == (bundle / "bundle.json").read_bytes()
     assert (rt / "AMBP" / "acceptance" / "cases.tsv").read_bytes() == (AMBP / "acceptance" / "cases.tsv").read_bytes()
@@ -158,7 +158,7 @@ def test_r8_bundle_lock_and_runtime_sync():
                  "closure.py", "tool_realization.py", "capability_routing.py", "purpose.py"):
         assert (rt / "src" / "aes" / name).read_bytes() == (ROOT / "src" / "aes" / name).read_bytes()
     manifest = json.loads(_text(PLUGIN / "plugin.json"))
-    assert manifest["version"] == "0.10.0"
+    assert manifest["version"] == "0.11.0"
 
 
 def test_r8_tree_pin_reconciliation(ckrs_series_root):

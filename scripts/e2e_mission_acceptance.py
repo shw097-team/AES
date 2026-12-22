@@ -45,6 +45,10 @@ def main() -> int:
             "contract": scope, "oracle": oracle, "ledger": led,
             "review": review, "binding": binding}, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8")
+        full_scope.register_evidence(
+            state, {"contract": scope, "oracle": oracle, "ledger": led,
+                    "review": review, "binding": binding},
+            runner_path=ROOT / "scripts" / "full_scope_gate.py", root=ROOT)
         rs = hashlib.sha256(raw_src.read_bytes()).hexdigest()
         ctx = review["reviewer_context_id"]
         rr = {

@@ -136,6 +136,9 @@
 - `SBB_DECISION:DSBB-R11-01`：REUSE_AS_IS consumer=T85 output_digest=42dde79aedda00e11aaf6738854157f7a139464227b8926ee4f10aa9402904d2 fit_gap=Reuse existing advisory/orchestrator/closure sources; add FSOC/Oracle Lock data contract, no new store.
 - `SBB_DECISION:DSBB-R11-02`：REUSE_WITH_ADAPTER consumer=T89 output_digest=62dd876f1a3756b3aeb1ad654bf28b21e8eee72ca98dd304fa7322b78536864e fit_gap=Reuse PA/FDE SBB core and CKRS tools; adapter validates real receipt files, derived triggers and downstream consumption.
 - `SBB_DECISION:DSBB-R11-03`：REUSE_WITH_ADAPTER consumer=T90 output_digest=d9ff016d6dd7d1b808b51ea8b4937b85e86ad11d87330affdb73320200c2ca79 fit_gap=Reuse Blueprint Compiler 0.5.0 skill contract with compatible local 0.4.0 compiler runtime; project decision digest into PACK03/04.
+- `SBB_DECISION:DSBB-R12-01`：REUSE_WITH_ADAPTER consumer=T107 output_digest=e1b3273356224fec3699a9e0d25473b5cb6d64491fc08b9e03ae7a56639a3991 fit_gap=Reuse existing orchestrator SQLite ledger; add full_scope_evidence trust anchor table.
+- `SBB_DECISION:DSBB-R12-02`：REUSE_AS_IS consumer=T109 output_digest=4fd8e08eb18d34296d707ea7c1ec718c62812d66997d223c2b92f73863238f15 fit_gap=Reuse existing PlanRevision/EffectLedger; add same-transaction revocation/invalidation.
+- `SBB_DECISION:DSBB-R12-03`：REUSE_WITH_ADAPTER consumer=T113 output_digest=3b94539bfc3bf2022ed09c7f1df0dbe1f48077e65d5ed03f32ded3550ea33e94 fit_gap=Reuse existing EDL script and oracle fixtures; replace copied oracle with paired run manifests.
 
 ## 宿主角色
 

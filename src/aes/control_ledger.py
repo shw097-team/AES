@@ -289,6 +289,22 @@ CREATE TABLE IF NOT EXISTS mission_states (
   reason TEXT,
   updated_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS full_scope_evidence (
+  mission_id TEXT NOT NULL,
+  bundle_digest TEXT NOT NULL,
+  scope_digest TEXT NOT NULL,
+  oracle_digest TEXT NOT NULL,
+  ledger_digest TEXT NOT NULL,
+  subject_digest TEXT NOT NULL,
+  build_digest TEXT NOT NULL,
+  plan_digest TEXT NOT NULL,
+  plan_revision INTEGER NOT NULL,
+  runner TEXT NOT NULL,
+  runner_sha256 TEXT NOT NULL,
+  receipt_json TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (mission_id, bundle_digest)
+);
 """
 
 

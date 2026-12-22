@@ -135,9 +135,12 @@ def _load_json_ref(base_dir: Path, ref) -> tuple[dict | None, str | None]:
     if not target.is_file():
         return None, "missing"
     try:
-        return json.loads(target.read_text(encoding="utf-8-sig")), None
+        data = json.loads(target.read_text(encoding="utf-8-sig"))
     except Exception:  # noqa: BLE001
         return None, "invalid_json"
+    if not isinstance(data, dict):
+        return None, "not_object"
+    return data, None
 
 
 def evaluate_realization(obligation: dict, receipt: dict, accepted_tasks: list[str] | None = None,
@@ -188,6 +191,9 @@ def evaluate_realization(obligation: dict, receipt: dict, accepted_tasks: list[s
     if strict:
         if not isinstance(consumed, list) or not consumed:
             errors.append("TOOL_CONSUMER_NOT_CONSUMED")
+        for digest_key in ("output_sha256", "executable_sha256"):
+            if not re.fullmatch(r"[0-9a-f]{64}", str(receipt.get(digest_key) or "")):
+                errors.append(f"TOOL_{digest_key.upper()}_MISSING")
         install_task = obligation.get("install_task_id")
         downstream = [c for c in obligation.get("consumer_tasks", []) if c != install_task]
         if not downstream:
@@ -221,20 +227,39 @@ def evaluate_realization(obligation: dict, receipt: dict, accepted_tasks: list[s
                 elif err:
                     errors.append(f"TOOL_CONSUMER_RECEIPT_INVALID:{task_id}:{err}")
                 elif isinstance(raw, dict):
-                    if raw.get("tool_id") != obligation.get("tool_id") \
+                    if raw.get("kind") != "AES_TOOL_CONSUMPTION_RECEIPT" \
+                            or raw.get("tool_id") != obligation.get("tool_id") \
                             or raw.get("pin") != pin or raw.get("task_id") != task_id \
                             or not str(raw.get("effect") or "").strip():
                         errors.append(f"TOOL_CONSUMER_RECEIPT_MISMATCH:{task_id}")
+                    elif raw.get("exit") != 0:
+                        errors.append(f"TOOL_CONSUMER_EXIT_NONZERO:{task_id}")
+                    elif not isinstance(raw.get("command"), list) or not raw.get("command") \
+                            or any(not isinstance(x, str) or not x for x in raw.get("command")):
+                        errors.append(f"TOOL_CONSUMER_COMMAND_MISSING:{task_id}")
+                    elif raw.get("input_digest") != receipt.get("output_sha256"):
+                        errors.append(f"TOOL_CONSUMER_INPUT_DIGEST_MISMATCH:{task_id}")
+            if item.get("input_digest") != receipt.get("output_sha256"):
+                errors.append(f"TOOL_CONSUMER_INPUT_DIGEST_MISMATCH:{task_id}")
         for c in downstream:
             if c not in consumed or c not in covered:
                 errors.append(f"TOOL_CONSUMER_NOT_CONSUMED:{c}")
-        if root is not None and isinstance(receipt.get("probe_ref"), str) \
-                and receipt["probe_ref"].endswith(".json"):
+        if root is not None:
             raw, err = _load_json_ref(root, receipt.get("probe_ref"))
             if err:
                 errors.append(f"TOOL_PROBE_REF_INVALID:{err}")
-            elif isinstance(raw, dict) and raw.get("tool_id") not in (None, obligation.get("tool_id")):
+            elif isinstance(raw, dict) and raw.get("tool_id") != obligation.get("tool_id"):
                 errors.append("TOOL_PROBE_TOOL_MISMATCH")
+            elif isinstance(raw, dict):
+                q = raw.get("qualification") if isinstance(raw.get("qualification"), dict) else {}
+                if q.get("ok") is not True or q.get("returncode") != 0:
+                    errors.append("TOOL_PROBE_EXIT_NONZERO")
+                if raw.get("observed_version") != pin:
+                    errors.append("TOOL_PROBE_VERSION_MISMATCH")
+                if q.get("output_sha256") != receipt.get("output_sha256"):
+                    errors.append("TOOL_PROBE_OUTPUT_SHA_MISMATCH")
+                if q.get("executable_sha256") != receipt.get("executable_sha256"):
+                    errors.append("TOOL_PROBE_EXECUTABLE_SHA_MISMATCH")
     return {"ok": not errors, "status": "STRUCTURAL_PASS_ONLY" if not errors else "FAIL_CLOSED",
             "errors": sorted(set(errors)), "claim_ceiling": "TEST_ENV_ONLY"}
 

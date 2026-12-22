@@ -1,0 +1,102 @@
+{
+  "blocking_findings": [
+    {
+      "affected_cases": [
+        "AC-AES-170",
+        "AC-AES-177"
+      ],
+      "affected_outcomes": [
+        "OUT-REQ-AES-103"
+      ],
+      "blocking": true,
+      "classification": "DOCS_DRIFT",
+      "description": "Current-facing docs remain mixed with r10/r11 facts: README.md states 0.10.0 release/runtime, old plugin bindings and old ZIP digest, old counts and pytest status, and describes gpt-upgrade-2026-12-21-v090 as containing 0.11.0 packages although it contains only 0.9.0 packages; AGENTS.md still says version 0.10.0 and retains r10 paths; CR-REGISTER header/table is stale.",
+      "id": "BF-01",
+      "regression_requirement": "Align all current-facing docs and packaging descriptions to r12/0.11.0 actual artifacts and rerun the docs-drift assertions after verifying full consistency.",
+      "repair_owner": "Main",
+      "source": "README.md; AGENTS.md; AMBP/governance/CR-REGISTER.md"
+    },
+    {
+      "affected_cases": [
+        "AC-AES-174",
+        "AC-AES-175"
+      ],
+      "affected_outcomes": [
+        "OUT-REQ-AES-106",
+        "OUT-REQ-AES-103"
+      ],
+      "blocking": true,
+      "classification": "EVIDENCE_METADATA",
+      "description": "evidence/r12/RELEASE-RECEIPT.json declares version 0.10.0 while release_zip is release/aes-0.11.0-plugin.zip; evidence/r12/pytest-aes.txt records 5 failed, 259 passed, 2 skipped and pytest-legacy.txt records failures, contradicting the claimed current pytest-green/release state.",
+      "id": "BF-02",
+      "regression_requirement": "Correct release receipt metadata and regenerate honest current pytest evidence with all required tests passing (or explicitly classify any pre-FSAR gate); rerun AC-AES-174/175.",
+      "repair_owner": "Main",
+      "source": "evidence/r12/RELEASE-RECEIPT.json; evidence/r12/pytest-aes.txt; evidence/r12/pytest-legacy.txt"
+    },
+    {
+      "affected_cases": [
+        "AC-AES-172",
+        "AC-AES-173",
+        "AC-AES-174",
+        "AC-AES-175"
+      ],
+      "affected_outcomes": [
+        "OUT-REQ-AES-105",
+        "OUT-REQ-AES-106"
+      ],
+      "blocking": true,
+      "classification": "ORACLE_MAPPING",
+      "description": "AC-AES-172/173 map to unrelated duplicated tests for unregistered bundle rejection and plan revocation, not full-scope acceptance/Mission Gate E2E; AC-AES-174/175 map to the docs-sync test rather than release packaging/delivery tests. The actual acceptance/E2E and release tests are not oracle cases, so their PASS raw rows do not support the claimed outcomes.",
+      "id": "BF-03",
+      "regression_requirement": "Bind exact oracle cases to real tests exercising full-scope acceptance/Mission Gate E2E and release packaging/delivery evidence, regenerate fresh raw evidence and digests, and rerun exact-set verification.",
+      "repair_owner": "Main",
+      "source": "AMBP/full_scope/oracle-lock.json; tests/test_ambp_r12_upgrade.py; AMBP/sources.json acceptance_cases"
+    }
+  ],
+  "build_digest": "409955cd9a9b070148ef5205e524b5bab182885534fa44ac4ca15c82c3b82880",
+  "candidate_digest": "409955cd9a9b070148ef5205e524b5bab182885534fa44ac4ca15c82c3b82880",
+  "claim_ceiling": "LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED",
+  "covered_outcomes": [
+    "OUT-REQ-AES-93",
+    "OUT-REQ-AES-94",
+    "OUT-REQ-AES-95",
+    "OUT-REQ-AES-96",
+    "OUT-REQ-AES-97",
+    "OUT-REQ-AES-98",
+    "OUT-REQ-AES-99",
+    "OUT-REQ-AES-100",
+    "OUT-REQ-AES-101",
+    "OUT-REQ-AES-102",
+    "OUT-REQ-AES-103",
+    "OUT-REQ-AES-104",
+    "OUT-REQ-AES-105",
+    "OUT-REQ-AES-106"
+  ],
+  "frozen_scope_digest": "d39ca3b102998269b67fff4da5c0ba819846ed31077b6e1562ce55a2796043bd",
+  "full_scope": true,
+  "host_authenticity_verified": false,
+  "independent_context": true,
+  "isolation_mechanism": "IMMUTABLE_SNAPSHOT_READ_ONLY_INSTRUCTIONS",
+  "kind": "AES_FULL_SCOPE_REVIEW",
+  "ledger_digest": "0065fae0ecd5352fe5e649e9bccd091f4e89fe6e9cfc5e3bb45a861bec123795",
+  "missing_outcomes": [],
+  "mission_id": "AES",
+  "oracle_digest": "4cb9bd873d17fc0dcd3ec7c2d8fb9cdd3247d43929f7688b09e31c3056c68f7f",
+  "plan_digest": "aa8cfec67940071d55b2602c56a5e746b1bf23c97d5aaaad69b37557453b319a",
+  "plan_revision": 12,
+  "raw_ref": "evidence/r12/full-scope/fsar-review-raw.md",
+  "raw_sha256": "673ab400888e930756e7cae36372f343af01c6e87b1c8c1cd38f9fb90b2f2253",
+  "review_digest": "ad26fdfd22ac0474f995ee10f28f4001cfadc3919e98ab120a8bc6fdcd09d57f",
+  "reviewer_context_id": "fsar-r12-distinct-01",
+  "schema_version": 1,
+  "snapshot_digest": "018c63619bedbd7ec9b8fac0c829529fde0467f490de4158bf5885fc24665585",
+  "unsupported_acceptances": [
+    "AC-AES-170",
+    "AC-AES-172",
+    "AC-AES-173",
+    "AC-AES-174",
+    "AC-AES-175",
+    "AC-AES-177"
+  ],
+  "verdict": "FAIL"
+}

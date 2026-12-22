@@ -12,4 +12,4 @@
 - 單一 Owner：Main 唯一 canonical writer；無第四 runtime/scheduler；交付與歷史分離。
 - Native E2E／無人值守：full_scope_gate 逐 case 真 pytest，remaining/next-ready/repair loop bounded；host_authenticity_verified=false。
 - 治理：CEE DESCRIPTIVE_ONLY；外部評測/J5/作品授權 advisory nonblocking；無 ruleset change。
-- FULL-SCOPE-ACCEPTANCE：待 FSAR 完成後寫入 `FULL-SCOPE-ACCEPTANCE.json`。
+- FULL-SCOPE-ACCEPTANCE：`FULL_SCOPE_ACCEPTED`；20 required outcomes / 38 required cases；FSAR `4d219322cabbd1e2b0bd35ccbe1708ed21e2e08cbd8fbf8d62dadbd32616e714`。

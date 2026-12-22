@@ -104,3 +104,17 @@ T102	T93,T94,T95,T101	evidence/r11/full-scope;AMBP/r11/FULL-SCOPE-ACCEPTANCE.jso
 T103	T102	evidence/r11;tests;evidence/r11/secret-scan.json	PASS_TESTED（REQ-089）：AES/PA/CKRS pytest 全綠、secret scan 0
 T104	T103	repo;remote;evidence/r11/remote-readback.json	PASS_TESTED（REQ-090）：commit/push/tag v0.10.0/Release/readback；歷史 tags 保留
 T105	T97,T103	AMBP/r11/SELF-CHECK-REPORT.md;AMBP/r11/BLUEPRINT-TRACEABILITY.tsv;CLOSEOUT.md;HANDOFF.md	PASS_TESTED（REQ-091,REQ-092）：self-check/漂移/覆蓋/非阻斷/交接完整
+T106	T105	src/aes/full_scope.py;AMBP/full_scope;scripts/full_scope_gate.py;tests/test_ambp_r12_upgrade.py	PASS_TESTED（REQ-093,REQ-094,REQ-095）：FSOC v2 full universe/authority/parent/CR/Oracle mapping/metric
+T107	T106	src/aes/full_scope.py;src/aes/control_ledger.py;src/aes/orchestrator.py;scripts/full_scope_gate.py	PASS_TESTED（REQ-096）：full_scope_evidence registration + runner sha + unregistered reject
+T108	T106	src/aes/round_guard.py;src/aes/orchestrator.py;tests/test_ambp_r12_upgrade.py	PASS_TESTED（REQ-097）：RoundGuard binding guard / no second Mission terminal
+T109	T106	src/aes/plan_registry.py;tests/test_ambp_r12_upgrade.py	PASS_TESTED（REQ-098）：revise_plan revoke tickets/grants, release leases, invalidate results
+T110	T106	src/aes/full_scope.py;AMBP/r12/SBB-DECISIONS.json;AMBP/bundle	PASS_TESTED（REQ-099）：SBB digest/fit-gap/why-reject/consumer proof
+T111	T106	src/aes/capability_routing.py;evidence/r11/capability-routing-decisions.json	PASS_TESTED（REQ-100）：strict derived trigger_basis + artifact digest/kind integrity
+T112	T106	src/aes/tool_realization.py;src/aes/loop_audit.py;core/toolchains/r12-toolchain.json	PASS_TESTED（REQ-101）：TRC probe/consumer strict fields + registry errors fail closed
+T113	T106	scripts/edl_r12_runner.py;evidence/r12/dogfood	PASS_TESTED（REQ-102）：D5/D6 paired manifests, computed same_oracle, dynamic regression count
+T114	T113	AGENTS.md;README.md;AMBP/GOAL.md;AMBP/MASTER-BLUEPRINT.md;AMBP/README.md;AMBP/r12	PASS_TESTED（REQ-103）：docs/version/AGENTS drift sync + forbidden token scan
+T115	T107,T110,T111,T112,T113	AMBP/sources.json;AMBP/full_scope;AMBP/blueprint;AMBP/openspec;AMBP/governance/CR-REGISTER.md	PASS_TESTED（REQ-104）：AMBP r12 106/119/177 + auth r14/CR029 + bundle compile
+T116	T108,T109,T114,T115	src/aes/__init__.py;pyproject.toml;core/AES.lock.json;core/profiles/aes-joint.json;plugin-dist/aes;release/aes-0.11.0-plugin.zip	PASS_TESTED（REQ-106）：version 0.11.0/r12 profile/lock/plugin-dist/zip
+T117	T115	tests;evidence/r12;AMBP/r12	PASS_TESTED（REQ-105,REQ-106）：full pytest + r12 evidence + loop audit + secret/install/manifest
+T118	T116,T117	evidence/r12/full-scope;AMBP/r12/FULL-SCOPE-ACCEPTANCE.json	LOCAL_MECHANISM_TESTED（REQ-105）：full-scope runner/ledger/trusted registration/Mission Gate E2E 機制本地測試；交付 FSAR ACCEPT/finalization 由 FSAR 後 gate 寫入並以 AMBP/r12/FULL-SCOPE-ACCEPTANCE.json 為準
+T119	T118	repo;remote;evidence/r12/remote-readback.json	PENDING_REMOTE_DELIVERY（REQ-106）：commit/push/tag v0.11.0/Release/readback/CI 於交付階段執行，以 evidence/r12/remote-readback.json 為準

@@ -25,6 +25,41 @@ SUMMARY_RE = re.compile(
     r"^(\d+) passed(?:, (\d+) skipped)?(?:, (\d+) failed)?(?:, (\d+) errors?)?"
     r"(?:, (\d+) warnings?)?(?:, (\d+) xfailed)?(?:, (\d+) xpassed)?"
     r" in [0-9.]+s(?: \([0-9:]+\))?$")
+# ANSI colour/reset escape sequences are stripped before matching.
+ANSI_RE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
+# Broader detector for ANY pytest final-summary-shaped line regardless of token
+# order or extra token kinds (e.g. "1 failed, 274 passed, 2 skipped, 2 deselected
+# in 0.60s", "1 error in 0.01s", "1 rerun, ...").  A file must contain exactly
+# one such line and it must match SUMMARY_RE with zero failed/error/xfailed/
+# xpassed counts.
+SUMMARYISH_RE = re.compile(
+    r"^(?:=*\s*)?(?=[^\n]*\bin [0-9.]+s(?: \([0-9:]+\))?(?:\s*=*)?$)"
+    r"[^\n]*\b\d+ (?:passed|failed|errors?|skipped|deselected|xfailed|xpassed|warnings?|reruns?)\b"
+    r"[^\n]*$")
+
+
+def pytest_summary_allowed(text: str, allowed_summaries) -> bool:
+    """Strictly validate a pytest log summary against allowed passed/skipped."""
+    lines = [ANSI_RE.sub("", ln).strip() for ln in text.splitlines() if ln.strip()]
+    # Any failure/short-summary marker anywhere in the log rejects the pin.
+    for ln in lines:
+        if re.match(r"^(?:=+\s*)?(?:FAILED|ERROR)\b", ln):
+            return False
+        if "short test summary info" in ln:
+            return False
+    summary_like = [ln for ln in lines if SUMMARYISH_RE.match(ln)]
+    if len(summary_like) != 1:
+        return False
+    m = SUMMARY_RE.match(summary_like[0])
+    if not m:
+        return False
+    not_passed = sum(int(m.group(i) or 0) for i in (3, 4, 6, 7))
+    if not_passed:
+        return False
+    cand = f"{m.group(1)} passed"
+    if m.group(2):
+        cand += f", {m.group(2)} skipped"
+    return cand in allowed_summaries
 
 
 def anchor_path() -> Path:
@@ -166,18 +201,7 @@ def verify(anchor: dict, root: str | Path, *, scope_digest: str, oracle_digest: 
                     errors.append("ANCHOR_EVIDENCE_MISMATCH:" + rel)
             elif isinstance(pin, dict) and isinstance(pin.get("allowed_summaries"), list):
                 txt = p.read_text(encoding="utf-8", errors="replace")
-                summary_lines = [ln.strip() for ln in txt.splitlines()
-                                 if SUMMARY_RE.match(ln.strip())]
-                ok = False
-                if len(summary_lines) == 1:
-                    m = SUMMARY_RE.match(summary_lines[0])
-                    not_passed = sum(int(m.group(i) or 0) for i in (3, 4, 6, 7))
-                    cand_s = f"{m.group(1)} passed"
-                    if m.group(2):
-                        cand_s += f", {m.group(2)} skipped"
-                    if not_passed == 0 and cand_s in pin["allowed_summaries"]:
-                        ok = True
-                if not ok:
+                if not pytest_summary_allowed(txt, pin["allowed_summaries"]):
                     errors.append("ANCHOR_EVIDENCE_MISMATCH:" + rel)
             else:
                 errors.append("ANCHOR_EVIDENCE_INVALID:" + rel)

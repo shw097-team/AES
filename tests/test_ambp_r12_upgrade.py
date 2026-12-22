@@ -1118,3 +1118,88 @@ def test_r12_loop_audit_recomputes_subject_and_snapshot_rows(tamper_copy):
         assert any("ANCHOR_SNAPSHOT_HARNESS_MISMATCH:MANIFEST.json" in e for e in r["errors"]), \
             r["errors"]
         p.write_bytes(orig)
+
+def test_r12_pytest_summary_pin_rejects_forged_failure_summary(tamper_copy):
+    """FSAR round18 BF-01: a failing/error pytest summary anywhere must be rejected."""
+    from aes import trust_anchors
+    allowed = ["275 passed, 2 skipped", "274 passed, 3 skipped", "276 passed, 3 skipped"]
+    assert trust_anchors.pytest_summary_allowed(
+        "274 passed, 3 skipped in 1.20s (0:00:01)\n", allowed) is True
+    assert not trust_anchors.pytest_summary_allowed(
+        "275 passed, 2 skipped in 0.50s\n1 failed, 274 passed, 2 skipped in 0.60s\n", allowed)
+    assert not trust_anchors.pytest_summary_allowed(
+        "1 failed, 274 passed, 2 skipped in 0.60s\n", allowed)
+    assert not trust_anchors.pytest_summary_allowed(
+        "275 passed, 2 skipped, 1 error in 0.60s\n", allowed)
+    assert not trust_anchors.pytest_summary_allowed("1 error in 0.01s\n", allowed)
+    assert not trust_anchors.pytest_summary_allowed(
+        "275 passed, 2 skipped in 0.5s\n275 passed, 2 skipped in 0.6s\n", allowed)
+    assert not trust_anchors.pytest_summary_allowed(
+        "276 passed, 3 skipped in 0.50s\n"
+        "1 failed, 275 passed, 3 skipped, 2 deselected in 0.60s\n", allowed)
+    assert not trust_anchors.pytest_summary_allowed(
+        "1 error, 275 passed, 3 skipped, 1 deselected in 0.60s\n", allowed)
+    assert not trust_anchors.pytest_summary_allowed(
+        "1 rerun, 276 passed, 3 skipped in 0.60s\n", allowed)
+    assert not trust_anchors.pytest_summary_allowed(
+        "\x1b[31m1 failed\x1b[0m, 275 passed, 3 skipped in 0.60s\n", allowed)
+    assert not trust_anchors.pytest_summary_allowed(
+        "276 passed, 3 skipped in 0.60s\nFAILED tests/test_x.py::test_y\n", allowed)
+    assert not trust_anchors.pytest_summary_allowed(
+        "276 passed, 3 skipped in 0.60s\n==== short test summary info ====\n", allowed)
+    assert trust_anchors.pytest_summary_allowed(
+        "\x1b[32m276 passed, 3 skipped in 0.60s\x1b[0m\n", allowed) is True
+    ap = trust_anchors.anchor_path()
+    if not ap.is_file():
+        pytest.skip("external trust anchor is not provisioned in this environment")
+    anchor_doc = json.loads(ap.read_text(encoding="utf-8"))
+    if anchor_doc.get("root_mode") == "repo":
+        (tamper_copy / ".git").mkdir(exist_ok=True)
+    ev = tamper_copy / "evidence/r12/pytest-aes.txt"
+    orig = ev.read_bytes()
+    ev.write_text("275 passed, 2 skipped in 0.50s\n"
+                  "1 failed, 274 passed, 2 skipped in 0.60s\n", encoding="utf-8")
+    try:
+        scope = json.loads((ROOT / "AMBP/full_scope/scope.json").read_text(encoding="utf-8"))
+        oracle = json.loads((ROOT / "AMBP/full_scope/oracle-lock.json").read_text(encoding="utf-8"))
+        ledger = json.loads((ROOT / "evidence/r12/full-scope/ledger.json").read_text(encoding="utf-8"))
+        binding = json.loads((ROOT / "evidence/r12/full-scope/binding.json").read_text(encoding="utf-8"))
+        res = full_scope.evaluate_execution(scope, oracle, ledger, None, binding,
+                                            root=tamper_copy, require_review=False)
+        assert res["ok"] is False
+        assert any("ANCHOR_EVIDENCE_MISMATCH:evidence/r12/pytest-aes.txt" in e
+                   for e in res["errors"]), res["errors"]
+        la = loop_audit.audit_loop(tamper_copy)
+        assert la["ok"] is False
+        assert any("ANCHOR_EVIDENCE_MISMATCH:evidence/r12/pytest-aes.txt" in e
+                   for e in la["errors"]), la["errors"]
+    finally:
+        ev.write_bytes(orig)
+
+def test_r12_shipped_docs_sanity_and_acceptance_state_consistency():
+    """FSAR round18 BF-02/BF-04: shipped docs must be clean text and any
+    accepted marker must be backed by matching review/ledger artifacts."""
+    docs = [ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "CLOSEOUT.md",
+            ROOT / "HANDOFF.md", ROOT / "RELEASE-v0.11.0.md"]
+    docs += sorted((ROOT / "gpt-upgrade-2026-12-22-v0110").glob("*.md"))
+    assert docs
+    for p in docs:
+        assert p.is_file(), p
+        raw = p.read_bytes().decode("utf-8")
+        bad = [hex(ord(c)) for c in raw
+               if (ord(c) < 32 and c not in "\n\r\t") or ord(c) == 127]
+        assert not bad, (p.name, bad[:5])
+        assert "fsar-r12-round18" not in raw, p.name
+    gpt_readme = (ROOT / "gpt-upgrade-2026-12-22-v0110" / "README.md").read_text(encoding="utf-8")
+    assert ".\\aes\\scripts\\aes_cli.py version" in gpt_readme
+    acc = json.loads((ROOT / "AMBP/r12/FULL-SCOPE-ACCEPTANCE.json").read_text(encoding="utf-8"))
+    ledger = json.loads((ROOT / "evidence/r12/full-scope/ledger.json").read_text(encoding="utf-8"))
+    fsar_p = ROOT / "evidence/r12/full-scope/fsar-review.json"
+    if acc.get("status") == "FULL_SCOPE_ACCEPTED":
+        assert fsar_p.is_file()
+        rv = json.loads(fsar_p.read_text(encoding="utf-8"))
+        assert rv.get("verdict") in ("ACCEPT", "ACCEPTED", "PASS")
+        assert rv.get("ledger_digest") == ledger["ledger_digest"]
+        assert acc.get("ledger_digest") == ledger["ledger_digest"]
+    else:
+        assert acc.get("status") == "PENDING_FSAR_FINALIZATION"

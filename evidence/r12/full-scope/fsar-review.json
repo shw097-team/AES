@@ -1,59 +1,22 @@
 {
-  "advisory_findings": [
-    {
-      "classification": "ADVISORY",
-      "description": "Repo-mode anchor does not pin/snapshot-validate excluded evidence/results; snapshot mode rejects the same tamper.",
-      "id": "A1",
-      "title": "Repo-mode excluded evidence immutability gap"
-    },
-    {
-      "classification": "ADVISORY",
-      "description": "Adding .git/ contents does not fail snapshot validation/subject digest; .git file variant fails.",
-      "id": "A2",
-      "title": ".git directory ignored in snapshot mode"
-    },
-    {
-      "classification": "ADVISORY",
-      "description": "Path.is_junction is unavailable and is_symlink is false for Windows junctions; traversal still covers unpinned files, and junction creation was denied in sandbox.",
-      "id": "A3",
-      "title": "Python 3.11 junction explicit detection inert"
-    },
-    {
-      "classification": "ADVISORY",
-      "description": "trust_anchors catches ANCHOR_PYCACHE_PRESENT; combined gate fails closed.",
-      "id": "A4",
-      "title": "Empty __pycache__ directory not flagged by validate_snapshot_manifest"
-    },
-    {
-      "classification": "ADVISORY",
-      "description": "Strict regex rejects forged error/two-summary cases; snapshot manifest pins bytes, repo mode allows single allowed summary rewrite.",
-      "id": "A5",
-      "title": "pytest-aes semantic summary pin accepts single allowed summary"
-    },
-    {
-      "classification": "ADVISORY",
-      "description": "Pending pre-FSAR state explicitly recorded in RELEASE-RECEIPT; refresh after delivery.",
-      "id": "A6",
-      "title": "Remote readback stale relative to current release"
-    },
-    {
-      "classification": "ADVISORY",
-      "description": "Clearly labeled historical; top r12 matrix correct.",
-      "id": "A7",
-      "title": "Historical r10 matrix footer in r12 toolchain coverage"
-    },
-    {
-      "classification": "ADVISORY",
-      "description": "TEST_ENV_ONLY; host_authenticity_verified=false; LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED.",
-      "id": "A8",
-      "title": "Local independence is procedural only"
-    }
-  ],
-  "anchor_sha256": "0d087e388094b2fcedbe0ff66563cc7827506efc5ba1044aa77b6956540a40c1",
-  "blocking_findings": [],
-  "build_digest": "a9b4241e9eada144eaaed4af096832d2fe908d54c3421300762262050a27f7e5",
-  "candidate_digest": "a9b4241e9eada144eaaed4af096832d2fe908d54c3421300762262050a27f7e5",
+  "kind": "AES_FULL_SCOPE_REVIEW",
+  "schema_version": 1,
+  "mission_id": "AES",
+  "full_scope": true,
+  "verdict": "ACCEPT",
+  "independent_context": true,
+  "isolation_mechanism": "IMMUTABLE_SNAPSHOT_READ_ONLY_INSTRUCTIONS",
+  "host_authenticity_verified": false,
   "claim_ceiling": "LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED",
+  "reviewer_context_id": "fsar-r12-round20",
+  "frozen_scope_digest": "317968a9b75464b8b00bacb78306ed8616e56c6d64ad5e511de6eecc435b60bf",
+  "oracle_digest": "a594d19381d4744ea5b38b4427a75c8d15784b24a941876e76508212e019d0e3",
+  "candidate_digest": "0d6c23a1285c8b1a0a4d7945e549deec0c03318b6868296ac814f2612df61bc7",
+  "build_digest": "0d6c23a1285c8b1a0a4d7945e549deec0c03318b6868296ac814f2612df61bc7",
+  "ledger_digest": "505902a55bd34572c59eecf494c2d19167cf2154f3def4b4365794e97bc9d6d7",
+  "plan_digest": "2aa4494690dba89af6dd85627f6c3cbb6e003eb71552ed1c265cb58f229e3e7e",
+  "plan_revision": 12,
+  "snapshot_digest": "351d5f9b51f983155ec4ee07ce75412e9d77a306e995ab77f33788408ae55607",
   "covered_outcomes": [
     "OUT-REQ-AES-093",
     "OUT-REQ-AES-094",
@@ -70,44 +33,68 @@
     "OUT-REQ-AES-105",
     "OUT-REQ-AES-106"
   ],
-  "findings_summary": {
-    "advisory_findings": 8,
-    "all_prior_attacks_fail_closed": true,
-    "blocking_findings": 0,
-    "full_pytest_reproduced": true,
-    "positive_checks_passed": true,
-    "prior_findings_retested": [
-      "FSAR-R12-43",
-      "FSAR-R12-45",
-      "FSAR-R12-46",
-      "FSAR-R12-47",
-      "FSAR-R12-48",
-      "FSAR-R12-49",
-      "FSAR-R12-50",
-      "FSAR-R12-51"
-    ],
-    "verdict": "ACCEPT"
-  },
-  "frozen_scope_digest": "317968a9b75464b8b00bacb78306ed8616e56c6d64ad5e511de6eecc435b60bf",
-  "full_scope": true,
-  "host_authenticity_verified": false,
-  "independent_context": true,
-  "isolation_mechanism": "IMMUTABLE_SNAPSHOT_READ_ONLY_INSTRUCTIONS",
-  "kind": "AES_FULL_SCOPE_REVIEW",
-  "ledger_digest": "c0f97591c03b83098a5b70e9e6154bc72b6212d12675ee6334487a997382928f",
   "missing_outcomes": [],
-  "mission_id": "AES",
-  "oracle_digest": "a594d19381d4744ea5b38b4427a75c8d15784b24a941876e76508212e019d0e3",
-  "plan_digest": "2aa4494690dba89af6dd85627f6c3cbb6e003eb71552ed1c265cb58f229e3e7e",
-  "plan_revision": 12,
-  "raw_ref": "evidence/r12/full-scope/fsar-review-raw.md",
-  "raw_sha256": "baae52547cf03b568b48d8d43648862d68d13eb903850927105fd3db9b40485c",
-  "review_digest": "b3ca76eb65464bfce28741570ca210f9bb551433f319a5fede4501b207671f89",
-  "reviewed_at": "2026-12-22T16:17:02Z",
-  "reviewer_context_id": "fsar-r12-round17",
-  "schema_version": 1,
-  "snapshot_digest": "70c95bfa73ee75c535e2478ba50f325448e24e9934c58f6408487cb826f7c065",
-  "snapshot_manifest_sha256": "85d733105baf9cc7b733321c47751523e8cf8d207b50db309f492b15a9d75ce0",
   "unsupported_acceptances": [],
-  "verdict": "ACCEPT"
+  "blocking_findings": [],
+  "raw_ref": "evidence/r12/full-scope/fsar-review-raw.md",
+  "raw_sha256": "91cbc88fe4a72d021417f128cf1381ba26bece925d5bed7058dd5807106a49e8",
+  "snapshot_manifest_sha256": "e234f6ad345e35233e4bfb86a83a1e9dded3c6710328598843ae58a4ce25c9e4",
+  "anchor_sha256": "040581bf04f3a4438ecf730a01e41220111589af0d47f6ed494a265eae41ae6a",
+  "reviewed_at": "2026-12-22T18:11:36Z",
+  "findings_summary": {
+    "blocking_count": 0,
+    "advisory_count": 7,
+    "bf01_bf01r": "repaired for enumerated summary-shaped cases in both snapshot and repo layouts; residual trailing non-summary text accepted (advisory A1)",
+    "bf02": "pass: docs status-neutral/no unbacked acceptance claims; pre-FSAR pending state; fsar-review absent; state.db present; CLEANUP manifest exists (content stale, advisory A3)",
+    "bf03": "pass: temp full pytest 276 passed, 3 skipped exit 0 matching evidence; nonexistent-anchor run 268 passed, 11 skipped exit 0",
+    "bf04": "pass: GPT README commands execute; SHA256SUMS matches bytes; release ZIP/plugin-dist/core-release-pin/anchor/docs consistent",
+    "prior_attack_matrix": "R12-43/45/46/47/48/49/50/51 all FAIL_CLOSED with explicit ANCHOR_*/SNAPSHOT_MANIFEST_*/SUBJECT_TREE_DIGEST_MISMATCH codes",
+    "positive_gates": "validate_scope_contract=[], validate_oracle_lock=[], evaluate(require_review=False) ok FULL_SCOPE_ACCEPTED, require_review=True None FAIL_CLOSED ANCHOR_REVIEW_PIN_MISSING+FSAR_REVIEW_MISSING, loop_audit ok STRUCTURAL_PASS_ONLY equals evidence, verify_manifest ok 898"
+  },
+  "advisory_findings": [
+    {
+      "id": "A1",
+      "title": "Allowed-summary pin remains syntactic; strict summary not required to be last non-empty line",
+      "classification": "ADVISORY",
+      "description": "In both snapshot-mode (resealed manifest + temp anchor copy updating snapshot manifest_sha256/snapshot_digest) and repo-mode (temp anchor root_mode=repo) temp layouts, pytest-aes.txt = '276 passed, 3 skipped in 0.50s' plus a trailing non-summary line ('tests/test_x.py::test_y FAILED [ 50%]', 'E   AssertionError: boom', '1 failed' without timing, 'no tests ran in 0.01s', or 'hello world') gives pytest_summary_allowed=True, verify=[], evaluate FULL_SCOPE_ACCEPTED errors=[], loop STRUCTURAL_PASS_ONLY errors=[]. No numbered summary-token or FAILED/ERROR-prefixed line bypass remains; analogous non-summary trailing failure text was round19 advisory A5. Enforcing 'sole strict allowed summary is last non-empty line' (prior regression_requirement wording) plus tests would close this residual."
+    },
+    {
+      "id": "A2",
+      "title": "Summary pin conservatively rejects decorated non-q pytest summary lines",
+      "classification": "ADVISORY",
+      "description": "'==== 276 passed, 3 skipped in 0.50s ====' (default pytest decoration) is rejected because strict SUMMARY_RE requires the summary start at line beginning and have no trailing decoration. Evidence and documented run use -q and pass. False negative, not a bypass."
+    },
+    {
+      "id": "A3",
+      "title": "Residual minor doc drift and stale workspace CLEANUP metadata",
+      "classification": "ADVISORY",
+      "description": "AGENTS.md:13 groups state.db under evidence/r12/full-scope/ (actual evidence/r12/state.db); README.md:17 says bare state.db; HANDOFF.md:59 says pre-FSAR expects 274 passed, 3 skipped vs actual 276 passed, 3 skipped; workspace CLEANUP-MANIFEST-2026-12-22-r12.json key_artifacts still records old ZIP 391,909/36aa00a3..., old aggregate 387,279/fdfdd420..., old DELIVERY-MANIFEST sha a8600f71... (current 392,118/abf8318a..., 387,494/e5c153eb..., a6935429...) and superseded_snapshots.kept lists round20/round18 rather than round21. Candidate docs defer status to receipts; no unbacked acceptance claim."
+    },
+    {
+      "id": "A4",
+      "title": "Historical LOOP-REPORT-v0.1.0-r1.md contains ESC control byte",
+      "classification": "ADVISORY",
+      "description": "docs/LOOP-REPORT-v0.1.0-r1.md:67 contains ESC (0x1b), likely captured ANSI. Historical document outside shipped-doc sanity list; no acceptance impact."
+    },
+    {
+      "id": "A5",
+      "title": "REVIEW-BRIEF prior_blocking_findings labels mismatch round18 numbering",
+      "classification": "ADVISORY",
+      "description": "REVIEW-BRIEF.json.prior_blocking_findings lists BF-01..03 docs/release/oracle descriptions that do not match round18 BF-01..04; informational only."
+    },
+    {
+      "id": "A6",
+      "title": "Task brief inventory arithmetic differs from observed snapshot",
+      "classification": "ADVISORY",
+      "description": "Brief said 896 MANIFEST rows / 899 physical files; observed 899 MANIFEST rows / 902 physical files (DELIVERY-MANIFEST 898 rows). Snapshot self-consistency, validate_snapshot_manifest=[], snapshot_digest and anchor pins match observed values."
+    },
+    {
+      "id": "A7",
+      "title": "Independence is procedural/local only",
+      "classification": "ADVISORY",
+      "description": "Anchor in same-user workspace trust-store; host_authenticity_verified=false; claim_ceiling TEST_ENV_ONLY; FSAR independence LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED. Expected boundary, not host attestation."
+    }
+  ],
+  "review_verdict_basis": "Zero blocking findings. All positive gates pass; prior FSAR-R12-43/45/46/47/48/49/50/51 attacks fail closed via external anchor and snapshot checks; BF-01/BF-01R summary pin rejects all enumerated forged failed/deselected/rerun/ANSI/trailing-short-summary cases in both snapshot and repo layouts; BF-02/BF-03/BF-04 remain repaired. Residual syntactic pin limitation and minor doc drift are non-blocking advisories.",
+  "review_digest": "254ed5c886cdb2447a2d27c76f67593ef007d4627b309daa428e5acdfb3550d2"
 }

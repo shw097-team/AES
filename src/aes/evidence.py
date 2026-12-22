@@ -196,8 +196,18 @@ def verify_manifest(manifest_path: str | Path, run_dir: str | Path) -> dict:
         excluded = []
     for item in excluded:
         if isinstance(item, str) and _safe_rel(item):
+            harness_allowed = {"DELIVERY-MANIFEST.json", "MANIFEST.json",
+                               "REVIEW-BRIEF.json", "snapshot-MANIFEST.json"}
+            evidence_allowed = {
+                "evidence/r12/full-scope/snapshot-MANIFEST.json",
+                "evidence/r12/full-scope/prior-round1/fsar-review.json",
+                "evidence/r12/full-scope/prior-round1/fsar-review-raw.md"}
+            if item in harness_allowed or item in evidence_allowed:
+                excluded_set.add(item)
+                continue
             protected_prefix = ("src/", "AMBP/", "core/", "tests/", "scripts/",
-                                "release/", "docs/", ".github/", ".codex/", "gpt-upgrade-")
+                                "release/", "docs/", ".github/", ".codex/", "gpt-upgrade-",
+                                "plugin-dist/", "evidence/")
             protected_exact = {"README.md", "AGENTS.md", "CLOSEOUT.md", "HANDOFF.md",
                                "RELEASE-v0.11.0.md", "pyproject.toml", ".gitignore",
                                ".gitattributes", "requirements-aes-ci.lock"}

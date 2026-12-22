@@ -2,7 +2,7 @@
 
 **AES** 是 **PA-ASES × CKRS** 的薄執行控制面（thin execution control plane）：以 Native Codex 的 Goal／Plan／subagent／worktree／resume 為宿主，把既有的三個外掛（PA-ASES Blueprint Compiler、PA-ASES FDE Stack、AES-CKRS）與單一 `aes-joint` profile family 串成可執行的全棧工程閉環。
 
-> 現行基線：**AES `0.11.0` / AMBP `2026.12.22-r12`**（主用＋可執行施工）｜tag **`v0.11.0`**｜release ZIP `release/aes-0.11.0-plugin.zip`（82 files、383,970 bytes、SHA-256 `543e6c5b87b2ee8da4a1f09c89d272a644dddf4c7bcaed1dc3711a405a80c075`）
+> 現行基線：**AES `0.11.0` / AMBP `2026.12.22-r12`**（主用＋可執行施工）｜tag **`v0.11.0`**｜release ZIP `release/aes-0.11.0-plugin.zip`（82 files、384,111 bytes、SHA-256 `ee0a42cac5c2de0734e04be6854559255b08d0e2b7a64a9b64c3c881bc155973`）
 
 ## 1. 現行版本總覽
 
@@ -68,7 +68,7 @@ Owner（單一非工程背景 Owner）
 
 - sources：**106 REQ／119 DAG／177 AC**；新增 `REQ-AES-093..106`、`T106..T119`、`AC-AES-156..177`；四 Blueprint／OpenSpec／bundle 重建；權威 `OWNER-AUTHORIZATION-2026-12-22-r14.md`／`CR-AES-029`。
 - bundle digest `253733bafb966a341cd608d9c9bdc1e0e27bf1597ddaa85dd988217a52857bf3`；content digest `97237d1ccd3df30b7b5f0435231b54ae30f103084723c42cd79516745169fadc`。
-- `release/aes-0.11.0-plugin.zip`：82 files、383,970 bytes、SHA-256 `543e6c5b87b2ee8da4a1f09c89d272a644dddf4c7bcaed1dc3711a405a80c075`；內含 runtime、toolchain registry、AMBP sources/acceptance/r12 與 helper scripts。
+- `release/aes-0.11.0-plugin.zip`：82 files、384,111 bytes、SHA-256 `ee0a42cac5c2de0734e04be6854559255b08d0e2b7a64a9b64c3c881bc155973`；內含 runtime、toolchain registry、AMBP sources/acceptance/r12 與 helper scripts。
 - `evidence/r12/install-probe.json`：tree match、LKG `release/aes-0.10.0-plugin.zip` present；`DELIVERY-MANIFEST.json` 重建並驗證。
 - 歷史 tags／ZIP bytes／evidence 不改寫；`gpt-upgrade-2026-12-21-v090/` 僅為歷史 0.9.0 GPT 平台升級包，不是現行版本；本輪交付發佈物為 `release/aes-0.11.0-plugin.zip`，遠端 tag `v0.11.0`／Release／CI 的 readback 記錄於 `evidence/r12/remote-readback.json`（未寫入前不宣稱遠端已完成）。
 

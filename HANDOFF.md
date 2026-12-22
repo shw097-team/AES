@@ -17,7 +17,7 @@
 - AES `0.11.0`（AMBP `2026.12.22-r12`）：本輪交付 tag `v0.11.0`（遠端 readback 見 `evidence/r12/remote-readback.json`）。
 - Plugin bindings：Blueprint Compiler `0.5.0`、FDE Stack `0.4.0`、CKRS `0.7.0`（product pin `0.6.0`）。
 - 工具鏈 8/8 `QUALIFIED_ACTIVE_CONSUMED`（`core/toolchains/r12-toolchain.json`）。
-- Release ZIP：`release/aes-0.11.0-plugin.zip`（82 files；383,970 bytes；SHA-256 `543e6c5b87b2ee8da4a1f09c89d272a644dddf4c7bcaed1dc3711a405a80c075`）。
+- Release ZIP：`release/aes-0.11.0-plugin.zip`（82 files；384,111 bytes；SHA-256 `ee0a42cac5c2de0734e04be6854559255b08d0e2b7a64a9b64c3c881bc155973`）。
 - AMBP digest：bundle `253733bafb966a341cd608d9c9bdc1e0e27bf1597ddaa85dd988217a52857bf3`；content `97237d1ccd3df30b7b5f0435231b54ae30f103084723c42cd79516745169fadc`；scope `aa21bd1a34f1b0bf552da8e66a00d9712cfaf0844b6229a3315aad28dbd5901e`；oracle `94f2b7c4a0d6efa14583e37633ca573961bd2f3f88bde38fe8b2bcaa6c1d874c`。
 - 封裝：`plugin-dist/aes/` 與 zip 同步；`DELIVERY-MANIFEST.json` 重建並驗證。
 - 歷史 r10/r11 artifacts 與 v0.5.0–v0.10.0 ZIP bytes 保留不改寫；`gpt-upgrade-2026-12-21-v090/` 僅為歷史 0.9.0 套件。

@@ -1,0 +1,794 @@
+{
+  "schema_version": 1,
+  "kind": "OutcomeJitDag",
+  "created_at": "2026-12-23T10:38:22.961142+00:00",
+  "status": "COMPLETE",
+  "brief_sha256": "a99a0e467c658ed2b8e53fe37e629d63af414e0a45ea74be376f9e2bbba26c5c",
+  "brief_kind": "ResearchBrief",
+  "research_mode": "exhaustive",
+  "outcome_contract": {
+    "schema_version": 1,
+    "kind": "OutcomeContract",
+    "objective": "依 AES v1.0.0 全棧微重構升級的規劃與需要，分析並抽取 AI教程_1208 全冊（10 卷、242 sources）的可用內容；整合全域藍圖、全部微重構藍圖、討論、前五回合研究、2026-11-01 至 2026-12-23 外部資料與本地實測，完成現況、原始意圖、設計原意、需求、痛點、技術選型、目標、要求、比較、RCA、反證、限制、可用內容矩陣、動態 DAG、PLAN、TASKS、證據與交付。",
+    "language": "zh-Hant",
+    "research_mode": "exhaustive",
+    "requested_dimensions": [
+      "original_intent",
+      "design_intent",
+      "requirements",
+      "pain_points",
+      "goals",
+      "comparison",
+      "counterevidence",
+      "root_cause",
+      "recommendation",
+      "evidence",
+      "limitations"
+    ],
+    "minimum_depth": "multi_lane",
+    "evidence_policy": {
+      "citations": "exact_readable_locator_and_excerpt",
+      "min_independent_origins_for_verified": 2,
+      "semantic_alignment_required_for_material_verified": true,
+      "semantic_alignment_if_absent": "NOT_PERFORMED",
+      "challenge_policy": "trigger_only",
+      "preserve_contrary_evidence": true,
+      "missing_source_is_not_zero_results": true
+    },
+    "budget_profile": {
+      "reference_baseline": "native",
+      "soft_multipliers": {
+        "wall": 1.5,
+        "total_tokens": 2.0
+      },
+      "hard_stop_policy": "stop_or_degrade_before_overrun; never invent telemetry",
+      "token_allocation_targets": {
+        "core_reading_reasoning_report": 0.6,
+        "evidence_and_citations": 0.15,
+        "triggered_verification": 0.1,
+        "orchestration_and_artifacts_max": 0.1
+      },
+      "enforcement": "ADVISORY_UNLESS_HOST_BUDGET_LEDGER_ENFORCED"
+    },
+    "canonical_report": "research-report.md",
+    "required_sections": [
+      "summary",
+      "timeline",
+      "intent",
+      "requirements",
+      "findings",
+      "counterevidence",
+      "conflicts",
+      "gaps",
+      "evidence",
+      "reverse_audit",
+      "limitations"
+    ],
+    "lazy_artifacts": [],
+    "artifact_policy": "explicit_exhaustive_opt_in_only",
+    "coverage_obligations": {
+      "requested_dimensions": [
+        "original_intent",
+        "design_intent",
+        "requirements",
+        "pain_points",
+        "goals",
+        "comparison",
+        "counterevidence",
+        "root_cause",
+        "recommendation",
+        "evidence",
+        "limitations"
+      ],
+      "source_inventory_required": true,
+      "later_or_contrary_sources_required": true,
+      "minimum_depth": "multi_lane",
+      "audit_thresholds": {
+        "min_locators": 12,
+        "min_distinct_source_files": 3,
+        "min_source_coverage_ratio": 0.25,
+        "strict_coverage_recommended": true,
+        "min_source_coverage_note": "ratio of referenced filenames to authorized source inventory; advisory heuristic, not proof of reading"
+      }
+    },
+    "dynamic_dag": {
+      "controller": "ckrs jit-init / jit-advance / jit-status",
+      "executable": true,
+      "static_bundle_is_dag": false,
+      "nodes": [
+        {
+          "id": "O0",
+          "purpose": "corpus map and prompt obligations",
+          "trigger": "always"
+        },
+        {
+          "id": "O1",
+          "purpose": "parallel targeted retrieval",
+          "trigger": "always"
+        },
+        {
+          "id": "O2",
+          "purpose": "coverage outline across requested dimensions",
+          "trigger": "always"
+        },
+        {
+          "id": "O3",
+          "purpose": "deep read and cross-document synthesis",
+          "trigger": "always"
+        },
+        {
+          "id": "O4",
+          "purpose": "coverage gap check",
+          "trigger": "always"
+        },
+        {
+          "id": "O1b",
+          "purpose": "JIT targeted re-read on coverage gap",
+          "trigger": "gap_detected",
+          "optional": true
+        },
+        {
+          "id": "O3b",
+          "purpose": "JIT gap synthesis then O4 recheck",
+          "trigger": "gap_detected",
+          "optional": true
+        },
+        {
+          "id": "O5",
+          "purpose": "material-claim provenance and evidence axes",
+          "trigger": "when_material_claims"
+        },
+        {
+          "id": "O6",
+          "purpose": "triggered challenge or independent check",
+          "trigger": "contrary_or_high_risk_or_decision_flip",
+          "optional": true
+        },
+        {
+          "id": "O7",
+          "purpose": "single canonical report finalization",
+          "trigger": "always"
+        },
+        {
+          "id": "O8",
+          "purpose": "coverage, citations, manifest, budget and consistency check",
+          "trigger": "always"
+        }
+      ]
+    },
+    "completion_criteria": [
+      "canonical report covers every requested dimension or records an explicit gap",
+      "run report-audit and resolve missing dimensions / coverage gaps before finalization",
+      "material findings bind to readable original locators and exact excerpts",
+      "material claims keep provenance, independence, semantic alignment and challenge distinct",
+      "coverage records HIT/NO_MATCH/unavailable/skipped honestly",
+      "limits, alternatives and contrary evidence are preserved",
+      "source manifest records relative paths, hashes, dates and roles",
+      "exhaustive mode emits evidence ledger, coverage matrix and reverse audit",
+      "all required deliverable files materialize with matching relative manifest hashes"
+    ]
+  },
+  "requested_dimensions": [
+    "original_intent",
+    "design_intent",
+    "requirements",
+    "pain_points",
+    "goals",
+    "comparison",
+    "counterevidence",
+    "root_cause",
+    "recommendation",
+    "evidence",
+    "limitations"
+  ],
+  "canonical_report": "research-report.md",
+  "lazy_artifacts": [],
+  "artifact_policy": "explicit_exhaustive_opt_in_only",
+  "budget_profile": {
+    "reference_baseline": "native",
+    "soft_multipliers": {
+      "wall": 1.5,
+      "total_tokens": 2.0
+    },
+    "hard_stop_policy": "stop_or_degrade_before_overrun; never invent telemetry",
+    "token_allocation_targets": {
+      "core_reading_reasoning_report": 0.6,
+      "evidence_and_citations": 0.15,
+      "triggered_verification": 0.1,
+      "orchestration_and_artifacts_max": 0.1
+    },
+    "enforcement": "ADVISORY_UNLESS_HOST_BUDGET_LEDGER_ENFORCED"
+  },
+  "budget_file_ref": null,
+  "nodes": {
+    "O0": {
+      "id": "O0",
+      "depends_on": [],
+      "purpose": "corpus map and prompt obligations",
+      "trigger": "always",
+      "budget_role": "orchestration",
+      "status": "DONE",
+      "attempts": 1,
+      "evidence_refs": [],
+      "note": "131 reference files inventoried; full AI教程_1208 corpus 10 volumes/137106 lines/4683839 bytes/242 SRC records mapped; 35-term keyword matrix; main source hashes recorded."
+    },
+    "O1": {
+      "id": "O1",
+      "depends_on": [
+        "O0"
+      ],
+      "purpose": "parallel targeted retrieval",
+      "trigger": "always",
+      "budget_role": "core_reading",
+      "status": "DONE",
+      "attempts": 1,
+      "evidence_refs": [
+        "searches/openspec/query-ledger.json",
+        "searches/llmwiki/query-ledger.json",
+        "native-plan/native-plan.json"
+      ],
+      "note": "5 native read-only subagents in two waves (vol01-03,04-06,07-08,09-10,blueprints/prior); 2 CKRS searches OpenSpec 1813 hits, LLM Wiki 635 hits; web search 2026-11-01+ performed; all external SUPPORT only."
+    },
+    "O2": {
+      "id": "O2",
+      "depends_on": [
+        "O1"
+      ],
+      "purpose": "coverage outline across requested dimensions",
+      "trigger": "always",
+      "budget_role": "core_reading",
+      "status": "DONE",
+      "attempts": 1,
+      "evidence_refs": [],
+      "note": "Coverage outline maps 10 volumes, 11 dimensions, 58 curated extraction rows, AES domains and counterevidence."
+    },
+    "O3": {
+      "id": "O3",
+      "depends_on": [
+        "O2"
+      ],
+      "purpose": "deep read and cross-document synthesis",
+      "trigger": "always",
+      "budget_role": "core_reading",
+      "status": "DONE",
+      "attempts": 1,
+      "evidence_refs": [],
+      "note": "Deep read/synthesis integrated 5 read-only lanes across all 10 tutorial volumes, AES blueprints/plans, five prior R0s and 2026-11+ support/counterevidence; 58 curated candidates and canonical report written."
+    },
+    "O4": {
+      "id": "O4",
+      "depends_on": [
+        "O3"
+      ],
+      "purpose": "coverage gap check",
+      "trigger": "always",
+      "budget_role": "orchestration",
+      "status": "DONE",
+      "attempts": 2,
+      "evidence_refs": [],
+      "note": "O4 recheck after O1b/O3b: strict audit PASS; 4 residual gaps remain OPEN/NOT_RUN."
+    },
+    "O5": {
+      "id": "O5",
+      "depends_on": [
+        "O3"
+      ],
+      "purpose": "material-claim provenance and evidence axes",
+      "trigger": "when_material_claims",
+      "budget_role": "evidence",
+      "status": "DONE",
+      "attempts": 1,
+      "evidence_refs": [],
+      "note": "evidence-verify: 2 material claims, 9 tutorial source records -> 1 tutorial origin, both INSUFFICIENT; research_status LIMITED."
+    },
+    "O6": {
+      "id": "O6",
+      "depends_on": [
+        "O4",
+        "O5"
+      ],
+      "purpose": "triggered challenge or independent check",
+      "trigger": "contrary_or_high_risk_or_decision_flip",
+      "budget_role": "triggered_verification",
+      "optional": true,
+      "status": "DONE",
+      "attempts": 1,
+      "evidence_refs": [],
+      "note": "Challenged decision-flipping claim that tutorials are not formal RRR/ABAR evidence with literal ADMITTED_FOR_AMBP; 4 candidate lines, 0 matched, RESISTED; local source scan only."
+    },
+    "O7": {
+      "id": "O7",
+      "depends_on": [
+        "O4",
+        "O5",
+        "O6"
+      ],
+      "purpose": "single canonical report finalization",
+      "trigger": "always",
+      "budget_role": "core_reading",
+      "status": "DONE",
+      "attempts": 1,
+      "evidence_refs": [],
+      "note": "Single canonical research-report.md finalized: 10-volume/242-SRC inventory, 58 curated extraction rows, AES domains, counterevidence, conflicts, gaps and recommendation; PLAN/TASKS/support bundle written."
+    },
+    "O8": {
+      "id": "O8",
+      "depends_on": [
+        "O7"
+      ],
+      "purpose": "coverage, citations, manifest, budget and consistency check",
+      "trigger": "always",
+      "budget_role": "orchestration",
+      "status": "DONE",
+      "attempts": 1,
+      "evidence_refs": [],
+      "note": "O8 complete: strict audit 352 locators/208 distinct/11 dims/10 source coverage/errors []; evidence-verify 2 claims INSUFFICIENT same-origin; challenge 4 candidates RESISTED; ledger-summary 2 ledgers/2448 hits; delivery manifest verified."
+    },
+    "O1b": {
+      "id": "O1b",
+      "depends_on": [
+        "O4"
+      ],
+      "purpose": "JIT targeted re-read for reported coverage gaps",
+      "trigger": "gap_detected",
+      "budget_role": "core_reading",
+      "optional": true,
+      "status": "DONE",
+      "attempts": 1,
+      "evidence_refs": [],
+      "note": "Targeted re-read of tutorials/ASR artifacts, duplicate records/claims, evidence-verify/challenge and prior AES P0 constraints; residual gaps OPEN."
+    },
+    "O3b": {
+      "id": "O3b",
+      "depends_on": [
+        "O1b"
+      ],
+      "purpose": "JIT deep read/synthesis for coverage gaps, then O4 recheck",
+      "trigger": "gap_detected",
+      "budget_role": "core_reading",
+      "optional": true,
+      "status": "DONE",
+      "attempts": 1,
+      "evidence_refs": [],
+      "note": "Synthesis added gaps/counterevidence/conflict protections to report and matrices; no unsupported PASS."
+    }
+  },
+  "triggered": true,
+  "gaps": [],
+  "gap_rounds": 1,
+  "artifacts": [
+    {
+      "path": "source-inventory.json",
+      "sha256": "a01c6a0a597e848a2bd87469d9055db4f72b14cd5f6b7830ee08d8bdbf6cdd71",
+      "bytes": 40612,
+      "node": "O0",
+      "at": "2026-12-23T12:11:53.110638+00:00"
+    },
+    {
+      "path": "tutorial-inventory.csv",
+      "sha256": "61159c493f93601baa71b60ec4ef03f883a08d923ad13fb60307caafda6b681b",
+      "bytes": 258991,
+      "node": "O0",
+      "at": "2026-12-23T12:11:53.112632+00:00"
+    },
+    {
+      "path": "tutorial-inventory.json",
+      "sha256": "0587e08b8227a16542b595c0c23017d24eae020641ef3a5062b0ea0540ac0d7c",
+      "bytes": 6216,
+      "node": "O0",
+      "at": "2026-12-23T12:11:53.115624+00:00"
+    },
+    {
+      "path": "tutorial-keyword-counts.csv",
+      "sha256": "e0e09a331b65654391551b360d50818748e79e057f914ab1228c89158efcdd04",
+      "bytes": 1204,
+      "node": "O0",
+      "at": "2026-12-23T12:11:53.121608+00:00"
+    },
+    {
+      "path": "tutorial-keyword-totals.json",
+      "sha256": "ea5d78e403bfaee68f7a9e0ed20a56caf9971675752b89f868c139c2db1f2110",
+      "bytes": 892,
+      "node": "O0",
+      "at": "2026-12-23T12:11:53.128590+00:00"
+    },
+    {
+      "path": "coverage-outline.md",
+      "sha256": "edc2ba0f3ee07ba2eb2339b2c0781261a311631b85098cb02ccdcfe3438d23c2",
+      "bytes": 2229,
+      "node": "O2",
+      "at": "2026-12-23T12:11:53.872141+00:00"
+    },
+    {
+      "path": "research-report.md",
+      "sha256": "c2f441dd8d5d3699a6ff2a477561551dce92f7591ac080d0ba45f7657f1be662",
+      "bytes": 80017,
+      "node": "O3",
+      "at": "2026-12-23T12:15:15.529024+00:00"
+    },
+    {
+      "path": "external-research.md",
+      "sha256": "d1777f7fbec8595ee4e0d9a8b260c1387f583149ab7400efacefe0f2d6f84119",
+      "bytes": 9685,
+      "node": "O3",
+      "at": "2026-12-23T12:15:15.531019+00:00"
+    },
+    {
+      "path": "tutorial-extractions.csv",
+      "sha256": "9ee9670f0ef6a38b36425ee95572e8a6a3e614272cb76ccdd0999badc4568945",
+      "bytes": 24623,
+      "node": "O3",
+      "at": "2026-12-23T12:15:15.533013+00:00"
+    },
+    {
+      "path": "gap-closure.md",
+      "sha256": "b113114bc467cd2a30fe6358eb36746484758e72f4828151e83703b6ec222fe1",
+      "bytes": 3218,
+      "node": "O1b",
+      "at": "2026-12-23T12:15:16.273567+00:00"
+    },
+    {
+      "path": "gap-closure.md",
+      "sha256": "b113114bc467cd2a30fe6358eb36746484758e72f4828151e83703b6ec222fe1",
+      "bytes": 3218,
+      "node": "O3b",
+      "at": "2026-12-23T12:15:16.649584+00:00"
+    },
+    {
+      "path": "evidence-case.json",
+      "sha256": "a74668a3cee28fbc0cc6b9caea8894358860ac25a209a725c05744d4915110ef",
+      "bytes": 5703,
+      "node": "O5",
+      "at": "2026-12-23T12:15:26.882387+00:00"
+    },
+    {
+      "path": "evidence/evidence-result.json",
+      "sha256": "fb839a085d2cc92bdb47a88c88a14ec6ac8839bb73675787b33447a1366ddb60",
+      "bytes": 17759,
+      "node": "O5",
+      "at": "2026-12-23T12:15:26.884382+00:00"
+    },
+    {
+      "path": "challenges/o6/challenge-result.json",
+      "sha256": "fea386cfcca2a36bb2cc210ec8d36afcff3e7315871a7808e0b01274f125c447",
+      "bytes": 1928,
+      "node": "O6",
+      "at": "2026-12-23T12:15:27.254405+00:00"
+    },
+    {
+      "path": "challenges/o6/challenge-query-0b94cbd4c1d48814.json",
+      "sha256": "d269227417315bfa62cb61d82bb5842c035956ae16e4d4f1020413e579d43908",
+      "bytes": 860,
+      "node": "O6",
+      "at": "2026-12-23T12:15:27.257397+00:00"
+    },
+    {
+      "path": "research-report.md",
+      "sha256": "c2f441dd8d5d3699a6ff2a477561551dce92f7591ac080d0ba45f7657f1be662",
+      "bytes": 80017,
+      "node": "O7",
+      "at": "2026-12-23T12:16:02.707267+00:00"
+    },
+    {
+      "path": "PLAN.md",
+      "sha256": "89f177c9ed3b2bf9a52e5fcd8c6db70099bf44f0e8948b46d40b7a78de3b891e",
+      "bytes": 7918,
+      "node": "O7",
+      "at": "2026-12-23T12:16:02.710261+00:00"
+    },
+    {
+      "path": "TASKS.md",
+      "sha256": "10c7f5b8e980c32b1db1022359c544c1e75918f1b43faa87d3bf99d1c6a1e15f",
+      "bytes": 5106,
+      "node": "O7",
+      "at": "2026-12-23T12:16:02.714250+00:00"
+    },
+    {
+      "path": "tutorial-inventory.csv",
+      "sha256": "61159c493f93601baa71b60ec4ef03f883a08d923ad13fb60307caafda6b681b",
+      "bytes": 258991,
+      "node": "O7",
+      "at": "2026-12-23T12:16:02.717764+00:00"
+    },
+    {
+      "path": "tutorial-inventory.json",
+      "sha256": "0587e08b8227a16542b595c0c23017d24eae020641ef3a5062b0ea0540ac0d7c",
+      "bytes": 6216,
+      "node": "O7",
+      "at": "2026-12-23T12:16:02.722753+00:00"
+    },
+    {
+      "path": "tutorial-keyword-counts.csv",
+      "sha256": "e0e09a331b65654391551b360d50818748e79e057f914ab1228c89158efcdd04",
+      "bytes": 1204,
+      "node": "O7",
+      "at": "2026-12-23T12:16:02.725745+00:00"
+    },
+    {
+      "path": "tutorial-keyword-totals.json",
+      "sha256": "ea5d78e403bfaee68f7a9e0ed20a56caf9971675752b89f868c139c2db1f2110",
+      "bytes": 892,
+      "node": "O7",
+      "at": "2026-12-23T12:16:02.733233+00:00"
+    },
+    {
+      "path": "tutorial-extractions.csv",
+      "sha256": "9ee9670f0ef6a38b36425ee95572e8a6a3e614272cb76ccdd0999badc4568945",
+      "bytes": 24623,
+      "node": "O7",
+      "at": "2026-12-23T12:16:02.735735+00:00"
+    },
+    {
+      "path": "core-extraction-dag.json",
+      "sha256": "1cbb92cb42d4c4a4af3eab43d2df04d584b5920330882a0b06f6c844e2c6dd87",
+      "bytes": 10177,
+      "node": "O7",
+      "at": "2026-12-23T12:16:02.739735+00:00"
+    },
+    {
+      "path": "goal-plan-tasks.json",
+      "sha256": "25daba8615806cf63e4064e42131723b640787ab63d71dffcc479550664131d3",
+      "bytes": 19751,
+      "node": "O7",
+      "at": "2026-12-23T12:16:02.742727+00:00"
+    },
+    {
+      "path": "tasks.json",
+      "sha256": "76b0072f27f2bc57ef0a4dbc66d45e948b2a91f53ec75177a29410aaa725a06c",
+      "bytes": 7961,
+      "node": "O7",
+      "at": "2026-12-23T12:16:02.746221+00:00"
+    },
+    {
+      "path": "current-state-gap-matrix.csv",
+      "sha256": "342f06a05a93a49bb7ec7c3240e7e74481b7f69d7ebbf419d17b6b89b9289620",
+      "bytes": 5598,
+      "node": "O7",
+      "at": "2026-12-23T12:16:02.749217+00:00"
+    },
+    {
+      "path": "coverage-matrix.csv",
+      "sha256": "2e4c6e687b24f071434ee1f4e3c584d0ca29d698b57b4aa7cba705d532fdc060",
+      "bytes": 12700,
+      "node": "O7",
+      "at": "2026-12-23T12:16:02.751720+00:00"
+    },
+    {
+      "path": "source-manifest.json",
+      "sha256": "4f6f011b338d89081d0f581213d19b2a4fd4515dd24ccfe873e0f35d4d2908b6",
+      "bytes": 55757,
+      "node": "O7",
+      "at": "2026-12-23T12:16:02.755724+00:00"
+    },
+    {
+      "path": "evidence-ledger.md",
+      "sha256": "a12ed3afde7ab4282eed1da044518225d2a60c4161e8b1995d75b7181224f3cb",
+      "bytes": 5266,
+      "node": "O7",
+      "at": "2026-12-23T12:16:02.761217+00:00"
+    },
+    {
+      "path": "reverse-audit.md",
+      "sha256": "be7102109cad43fc13c6dbeb8fcc299685af7de1d044c65af5cb40c90a677094",
+      "bytes": 2819,
+      "node": "O7",
+      "at": "2026-12-23T12:16:02.764209+00:00"
+    },
+    {
+      "path": "intent-quotes.md",
+      "sha256": "c236d36379bbe78a6d3637370dffdc6c56f53318d78a3db941fe92ceed062621",
+      "bytes": 2552,
+      "node": "O7",
+      "at": "2026-12-23T12:16:02.766727+00:00"
+    },
+    {
+      "path": "README.md",
+      "sha256": "e708e4a2cc4a40bf05c94a0d7c6cdf3f10a0a19a2d0dc32df38769554a961af9",
+      "bytes": 3395,
+      "node": "O7",
+      "at": "2026-12-23T12:16:02.769720+00:00"
+    },
+    {
+      "path": "external-research.md",
+      "sha256": "d1777f7fbec8595ee4e0d9a8b260c1387f583149ab7400efacefe0f2d6f84119",
+      "bytes": 9685,
+      "node": "O7",
+      "at": "2026-12-23T12:16:02.773710+00:00"
+    },
+    {
+      "path": "gap-closure.md",
+      "sha256": "b113114bc467cd2a30fe6358eb36746484758e72f4828151e83703b6ec222fe1",
+      "bytes": 3218,
+      "node": "O7",
+      "at": "2026-12-23T12:16:02.776207+00:00"
+    },
+    {
+      "path": "native-plan/native-plan.json",
+      "sha256": "266cae9261c357855c14832d1e1f3dc7dbd97ad52e992f8f2ad002ad04e5ec18",
+      "bytes": 2652,
+      "node": "O7",
+      "at": "2026-12-23T12:16:02.780200+00:00"
+    },
+    {
+      "path": "native-plan/lane-results.md",
+      "sha256": "206b23fa09afdb878049503659917a346081cfbc1ed732f42196e6834db84652",
+      "bytes": 1678,
+      "node": "O7",
+      "at": "2026-12-23T12:16:02.791675+00:00"
+    },
+    {
+      "path": "report-audit.json",
+      "sha256": "76a07fc4fcdf93345a0e086cb0a9cfcef1d1923203cb2d3ebe182120d01bfb87",
+      "bytes": 3496,
+      "node": "O8",
+      "at": "2026-12-23T12:16:27.102396+00:00"
+    },
+    {
+      "path": "query-summary.json",
+      "sha256": "408e7f834d23ff513975705b76e626d08ba505fb7d957eefb2cd6922bb0ebd98",
+      "bytes": 1161,
+      "node": "O8",
+      "at": "2026-12-23T12:16:27.107388+00:00"
+    },
+    {
+      "path": "evidence-ledger.md",
+      "sha256": "a12ed3afde7ab4282eed1da044518225d2a60c4161e8b1995d75b7181224f3cb",
+      "bytes": 5266,
+      "node": "O8",
+      "at": "2026-12-23T12:16:27.111885+00:00"
+    },
+    {
+      "path": "reverse-audit.md",
+      "sha256": "be7102109cad43fc13c6dbeb8fcc299685af7de1d044c65af5cb40c90a677094",
+      "bytes": 2819,
+      "node": "O8",
+      "at": "2026-12-23T12:16:27.115889+00:00"
+    },
+    {
+      "path": "source-manifest.json",
+      "sha256": "4f6f011b338d89081d0f581213d19b2a4fd4515dd24ccfe873e0f35d4d2908b6",
+      "bytes": 55757,
+      "node": "O8",
+      "at": "2026-12-23T12:16:27.140856+00:00"
+    },
+    {
+      "path": "core-extraction-dag.json",
+      "sha256": "1cbb92cb42d4c4a4af3eab43d2df04d584b5920330882a0b06f6c844e2c6dd87",
+      "bytes": 10177,
+      "node": "O8",
+      "at": "2026-12-23T12:16:27.144355+00:00"
+    },
+    {
+      "path": "tutorial-extractions.csv",
+      "sha256": "9ee9670f0ef6a38b36425ee95572e8a6a3e614272cb76ccdd0999badc4568945",
+      "bytes": 24623,
+      "node": "O8",
+      "at": "2026-12-23T12:16:27.147347+00:00"
+    }
+  ],
+  "events": [
+    {
+      "at": "2026-12-23T12:11:53.128590+00:00",
+      "node": "O0",
+      "status": "DONE",
+      "note": "131 reference files inventoried; full AI教程_1208 corpus 10 volumes/137106 lines/4683839 bytes/242 SRC records mapped; 35-term keyword matrix; main source hashes recorded.",
+      "evidence_refs": [],
+      "gaps": [],
+      "triggered": false
+    },
+    {
+      "at": "2026-12-23T12:11:53.497613+00:00",
+      "node": "O1",
+      "status": "DONE",
+      "note": "5 native read-only subagents in two waves (vol01-03,04-06,07-08,09-10,blueprints/prior); 2 CKRS searches OpenSpec 1813 hits, LLM Wiki 635 hits; web search 2026-11-01+ performed; all external SUPPORT only.",
+      "evidence_refs": [
+        "searches/openspec/query-ledger.json",
+        "searches/llmwiki/query-ledger.json",
+        "native-plan/native-plan.json"
+      ],
+      "gaps": [],
+      "triggered": false
+    },
+    {
+      "at": "2026-12-23T12:11:53.872141+00:00",
+      "node": "O2",
+      "status": "DONE",
+      "note": "Coverage outline maps 10 volumes, 11 dimensions, 58 curated extraction rows, AES domains and counterevidence.",
+      "evidence_refs": [],
+      "gaps": [],
+      "triggered": false
+    },
+    {
+      "at": "2026-12-23T12:15:15.533013+00:00",
+      "node": "O3",
+      "status": "DONE",
+      "note": "Deep read/synthesis integrated 5 read-only lanes across all 10 tutorial volumes, AES blueprints/plans, five prior R0s and 2026-11+ support/counterevidence; 58 curated candidates and canonical report written.",
+      "evidence_refs": [],
+      "gaps": [],
+      "triggered": false
+    },
+    {
+      "at": "2026-12-23T12:15:15.902050+00:00",
+      "node": "O4",
+      "status": "DONE",
+      "note": "Strict audit passes but four substantive gaps remain: original artifacts, quantitative/independent evidence, 242 line semantics, AES consumer gates; trigger O1b/O3b.",
+      "evidence_refs": [],
+      "gaps": [
+        "TUTORIAL_ORIGINAL_ARTIFACTS_ABSENT",
+        "QUANTITATIVE_AND_INDEPENDENT_EVIDENCE_ABSENT",
+        "SEMANTIC_LINE_BY_LINE_COVERAGE_NOT_PERFORMED",
+        "AES_CONSUMER_IMPLEMENTATION_GATES_OPEN"
+      ],
+      "triggered": false
+    },
+    {
+      "at": "2026-12-23T12:15:16.273567+00:00",
+      "node": "O1b",
+      "status": "DONE",
+      "note": "Targeted re-read of tutorials/ASR artifacts, duplicate records/claims, evidence-verify/challenge and prior AES P0 constraints; residual gaps OPEN.",
+      "evidence_refs": [],
+      "gaps": [],
+      "triggered": false
+    },
+    {
+      "at": "2026-12-23T12:15:16.649584+00:00",
+      "node": "O3b",
+      "status": "DONE",
+      "note": "Synthesis added gaps/counterevidence/conflict protections to report and matrices; no unsupported PASS.",
+      "evidence_refs": [],
+      "gaps": [],
+      "triggered": false
+    },
+    {
+      "at": "2026-12-23T12:15:17.052026+00:00",
+      "node": "O4",
+      "status": "DONE",
+      "note": "O4 recheck after O1b/O3b: strict audit PASS; 4 residual gaps remain OPEN/NOT_RUN.",
+      "evidence_refs": [],
+      "gaps": [],
+      "triggered": false
+    },
+    {
+      "at": "2026-12-23T12:15:26.884382+00:00",
+      "node": "O5",
+      "status": "DONE",
+      "note": "evidence-verify: 2 material claims, 9 tutorial source records -> 1 tutorial origin, both INSUFFICIENT; research_status LIMITED.",
+      "evidence_refs": [],
+      "gaps": [],
+      "triggered": false
+    },
+    {
+      "at": "2026-12-23T12:15:27.257397+00:00",
+      "node": "O6",
+      "status": "DONE",
+      "note": "Challenged decision-flipping claim that tutorials are not formal RRR/ABAR evidence with literal ADMITTED_FOR_AMBP; 4 candidate lines, 0 matched, RESISTED; local source scan only.",
+      "evidence_refs": [],
+      "gaps": [],
+      "triggered": true
+    },
+    {
+      "at": "2026-12-23T12:16:02.791675+00:00",
+      "node": "O7",
+      "status": "DONE",
+      "note": "Single canonical research-report.md finalized: 10-volume/242-SRC inventory, 58 curated extraction rows, AES domains, counterevidence, conflicts, gaps and recommendation; PLAN/TASKS/support bundle written.",
+      "evidence_refs": [],
+      "gaps": [],
+      "triggered": true
+    },
+    {
+      "at": "2026-12-23T12:16:27.147347+00:00",
+      "node": "O8",
+      "status": "DONE",
+      "note": "O8 complete: strict audit 352 locators/208 distinct/11 dims/10 source coverage/errors []; evidence-verify 2 claims INSUFFICIENT same-origin; challenge 4 candidates RESISTED; ledger-summary 2 ledgers/2448 hits; delivery manifest verified.",
+      "evidence_refs": [],
+      "gaps": [],
+      "triggered": true
+    }
+  ],
+  "updated_at": "2026-12-23T12:16:27.147347+00:00",
+  "budget_snapshot": null,
+  "budget_blocked": false,
+  "next_actions": [],
+  "required_missing": [],
+  "pending_gap_closure": false
+}

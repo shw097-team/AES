@@ -1,0 +1,502 @@
+{
+  "schema_version": 1,
+  "kind": "ResearchBrief",
+  "created_at": "2026-12-23T10:38:22.543952+00:00",
+  "question": "依 AES v1.0.0 全棧微重構升級的規劃與需要，分析並抽取 AI教程_1208 全冊（10 卷、242 sources）的可用內容；整合全域藍圖、全部微重構藍圖、討論、前五回合研究、2026-11-01 至 2026-12-23 外部資料與本地實測，完成現況、原始意圖、設計原意、需求、痛點、技術選型、目標、要求、比較、RCA、反證、限制、可用內容矩陣、動態 DAG、PLAN、TASKS、證據與交付。",
+  "language": "zh-Hant",
+  "scope": {
+    "schema_version": 1,
+    "scope_id": "aes-ai-tutorial-1208-extract-microrefactor-r0",
+    "budget": {
+      "retry": {
+        "limit": 60,
+        "unit": "count"
+      },
+      "wall": {
+        "limit": 3600,
+        "unit": "seconds"
+      },
+      "token": {
+        "limit": 500000,
+        "unit": "tokens"
+      },
+      "subagent": {
+        "limit": 8,
+        "unit": "count"
+      },
+      "cost": {
+        "limit": 0,
+        "unit": "usd"
+      },
+      "experiment": {
+        "limit": 0,
+        "unit": "count"
+      }
+    },
+    "authorized_sources": [
+      {
+        "family": "knowledge",
+        "root_id": "ai-tutorial-1208",
+        "path": "source/AI教程_1208"
+      },
+      {
+        "family": "knowledge",
+        "root_id": "aes-v1-source-docs",
+        "path": "source/AES v1.0.0 全棧全域面微重構升級"
+      },
+      {
+        "family": "knowledge",
+        "root_id": "aes-repo",
+        "path": "AES"
+      },
+      {
+        "family": "knowledge",
+        "root_id": "aes-pa-ases-repo",
+        "path": "AES-PA-ASES"
+      },
+      {
+        "family": "knowledge",
+        "root_id": "aes-ckrs-repo",
+        "path": "AES-CKRS"
+      },
+      {
+        "family": "knowledge",
+        "root_id": "prior-fullstack-r0",
+        "path": "research/aes-v1.0.0-fullstack-microrefactor-2026-12-23"
+      },
+      {
+        "family": "knowledge",
+        "root_id": "prior-ckrs-r0",
+        "path": "research/aes-ckrs-microrefactor-2026-12-23"
+      },
+      {
+        "family": "knowledge",
+        "root_id": "prior-bc-r0",
+        "path": "research/aes-paases-blueprint-compiler-microrefactor-2026-12-23"
+      },
+      {
+        "family": "knowledge",
+        "root_id": "prior-fde-r0",
+        "path": "research/aes-paases-fde-stack-microrefactor-2026-12-23"
+      },
+      {
+        "family": "knowledge",
+        "root_id": "prior-command-plan-r0",
+        "path": "research/aes-command-plan-lanes-microrefactor-2026-12-23"
+      }
+    ],
+    "status": "RESOLVED"
+  },
+  "status": "READY_FOR_RESEARCH",
+  "time_window": {
+    "status": "SPECIFIED",
+    "kind": "absolute",
+    "start": "2026-11-01",
+    "end": "2026-12-23",
+    "source_text": "2026-11-01 至 2026-12-23"
+  },
+  "research_mode": "exhaustive",
+  "default_mode": "adaptive",
+  "deliverable_manifest": {
+    "research_mode": "exhaustive",
+    "canonical_report": "research-report.md",
+    "required_files": [
+      "research-report.md",
+      "evidence-ledger.md",
+      "source-manifest.json",
+      "coverage-matrix.csv",
+      "reverse-audit.md",
+      "intent-quotes.md"
+    ],
+    "required_sections": [
+      "summary",
+      "timeline",
+      "intent",
+      "requirements",
+      "findings",
+      "counterevidence",
+      "conflicts",
+      "gaps",
+      "evidence",
+      "reverse_audit",
+      "limitations"
+    ],
+    "evidence_ledger": true,
+    "source_manifest": true,
+    "coverage_matrix": true,
+    "reverse_audit": true,
+    "native_subagents": "required_for_multi_source_lanes",
+    "lazy_artifacts": [],
+    "artifact_policy": "explicit_exhaustive_opt_in_only",
+    "cost_policy": "evidence_complete: explicit soft token/wall cap and checkpoints"
+  },
+  "outcome_contract": {
+    "schema_version": 1,
+    "kind": "OutcomeContract",
+    "objective": "依 AES v1.0.0 全棧微重構升級的規劃與需要，分析並抽取 AI教程_1208 全冊（10 卷、242 sources）的可用內容；整合全域藍圖、全部微重構藍圖、討論、前五回合研究、2026-11-01 至 2026-12-23 外部資料與本地實測，完成現況、原始意圖、設計原意、需求、痛點、技術選型、目標、要求、比較、RCA、反證、限制、可用內容矩陣、動態 DAG、PLAN、TASKS、證據與交付。",
+    "language": "zh-Hant",
+    "research_mode": "exhaustive",
+    "requested_dimensions": [
+      "original_intent",
+      "design_intent",
+      "requirements",
+      "pain_points",
+      "goals",
+      "comparison",
+      "counterevidence",
+      "root_cause",
+      "recommendation",
+      "evidence",
+      "limitations"
+    ],
+    "minimum_depth": "multi_lane",
+    "evidence_policy": {
+      "citations": "exact_readable_locator_and_excerpt",
+      "min_independent_origins_for_verified": 2,
+      "semantic_alignment_required_for_material_verified": true,
+      "semantic_alignment_if_absent": "NOT_PERFORMED",
+      "challenge_policy": "trigger_only",
+      "preserve_contrary_evidence": true,
+      "missing_source_is_not_zero_results": true
+    },
+    "budget_profile": {
+      "reference_baseline": "native",
+      "soft_multipliers": {
+        "wall": 1.5,
+        "total_tokens": 2.0
+      },
+      "hard_stop_policy": "stop_or_degrade_before_overrun; never invent telemetry",
+      "token_allocation_targets": {
+        "core_reading_reasoning_report": 0.6,
+        "evidence_and_citations": 0.15,
+        "triggered_verification": 0.1,
+        "orchestration_and_artifacts_max": 0.1
+      },
+      "enforcement": "ADVISORY_UNLESS_HOST_BUDGET_LEDGER_ENFORCED"
+    },
+    "canonical_report": "research-report.md",
+    "required_sections": [
+      "summary",
+      "timeline",
+      "intent",
+      "requirements",
+      "findings",
+      "counterevidence",
+      "conflicts",
+      "gaps",
+      "evidence",
+      "reverse_audit",
+      "limitations"
+    ],
+    "lazy_artifacts": [],
+    "artifact_policy": "explicit_exhaustive_opt_in_only",
+    "coverage_obligations": {
+      "requested_dimensions": [
+        "original_intent",
+        "design_intent",
+        "requirements",
+        "pain_points",
+        "goals",
+        "comparison",
+        "counterevidence",
+        "root_cause",
+        "recommendation",
+        "evidence",
+        "limitations"
+      ],
+      "source_inventory_required": true,
+      "later_or_contrary_sources_required": true,
+      "minimum_depth": "multi_lane",
+      "audit_thresholds": {
+        "min_locators": 12,
+        "min_distinct_source_files": 3,
+        "min_source_coverage_ratio": 0.25,
+        "strict_coverage_recommended": true,
+        "min_source_coverage_note": "ratio of referenced filenames to authorized source inventory; advisory heuristic, not proof of reading"
+      }
+    },
+    "dynamic_dag": {
+      "controller": "ckrs jit-init / jit-advance / jit-status",
+      "executable": true,
+      "static_bundle_is_dag": false,
+      "nodes": [
+        {
+          "id": "O0",
+          "purpose": "corpus map and prompt obligations",
+          "trigger": "always"
+        },
+        {
+          "id": "O1",
+          "purpose": "parallel targeted retrieval",
+          "trigger": "always"
+        },
+        {
+          "id": "O2",
+          "purpose": "coverage outline across requested dimensions",
+          "trigger": "always"
+        },
+        {
+          "id": "O3",
+          "purpose": "deep read and cross-document synthesis",
+          "trigger": "always"
+        },
+        {
+          "id": "O4",
+          "purpose": "coverage gap check",
+          "trigger": "always"
+        },
+        {
+          "id": "O1b",
+          "purpose": "JIT targeted re-read on coverage gap",
+          "trigger": "gap_detected",
+          "optional": true
+        },
+        {
+          "id": "O3b",
+          "purpose": "JIT gap synthesis then O4 recheck",
+          "trigger": "gap_detected",
+          "optional": true
+        },
+        {
+          "id": "O5",
+          "purpose": "material-claim provenance and evidence axes",
+          "trigger": "when_material_claims"
+        },
+        {
+          "id": "O6",
+          "purpose": "triggered challenge or independent check",
+          "trigger": "contrary_or_high_risk_or_decision_flip",
+          "optional": true
+        },
+        {
+          "id": "O7",
+          "purpose": "single canonical report finalization",
+          "trigger": "always"
+        },
+        {
+          "id": "O8",
+          "purpose": "coverage, citations, manifest, budget and consistency check",
+          "trigger": "always"
+        }
+      ]
+    },
+    "completion_criteria": [
+      "canonical report covers every requested dimension or records an explicit gap",
+      "run report-audit and resolve missing dimensions / coverage gaps before finalization",
+      "material findings bind to readable original locators and exact excerpts",
+      "material claims keep provenance, independence, semantic alignment and challenge distinct",
+      "coverage records HIT/NO_MATCH/unavailable/skipped honestly",
+      "limits, alternatives and contrary evidence are preserved",
+      "source manifest records relative paths, hashes, dates and roles",
+      "exhaustive mode emits evidence ledger, coverage matrix and reverse audit",
+      "all required deliverable files materialize with matching relative manifest hashes"
+    ]
+  },
+  "dag_profile": {
+    "controller": "ckrs jit-init / jit-advance / jit-status",
+    "executable": true,
+    "static_bundle_is_dag": false,
+    "nodes": [
+      {
+        "id": "O0",
+        "purpose": "corpus map and prompt obligations",
+        "trigger": "always"
+      },
+      {
+        "id": "O1",
+        "purpose": "parallel targeted retrieval",
+        "trigger": "always"
+      },
+      {
+        "id": "O2",
+        "purpose": "coverage outline across requested dimensions",
+        "trigger": "always"
+      },
+      {
+        "id": "O3",
+        "purpose": "deep read and cross-document synthesis",
+        "trigger": "always"
+      },
+      {
+        "id": "O4",
+        "purpose": "coverage gap check",
+        "trigger": "always"
+      },
+      {
+        "id": "O1b",
+        "purpose": "JIT targeted re-read on coverage gap",
+        "trigger": "gap_detected",
+        "optional": true
+      },
+      {
+        "id": "O3b",
+        "purpose": "JIT gap synthesis then O4 recheck",
+        "trigger": "gap_detected",
+        "optional": true
+      },
+      {
+        "id": "O5",
+        "purpose": "material-claim provenance and evidence axes",
+        "trigger": "when_material_claims"
+      },
+      {
+        "id": "O6",
+        "purpose": "triggered challenge or independent check",
+        "trigger": "contrary_or_high_risk_or_decision_flip",
+        "optional": true
+      },
+      {
+        "id": "O7",
+        "purpose": "single canonical report finalization",
+        "trigger": "always"
+      },
+      {
+        "id": "O8",
+        "purpose": "coverage, citations, manifest, budget and consistency check",
+        "trigger": "always"
+      }
+    ]
+  },
+  "budget": {
+    "categories": {
+      "wall": {
+        "limit": 3600,
+        "used": null,
+        "unit": "seconds",
+        "state": "PROJECTED_NOT_ENFORCED",
+        "soft_limit": 3600,
+        "hard_limit": 3600
+      },
+      "token": {
+        "limit": 500000,
+        "used": null,
+        "unit": "tokens",
+        "state": "PROJECTED_NOT_ENFORCED",
+        "soft_limit": 500000,
+        "hard_limit": 500000
+      },
+      "cost": {
+        "limit": 0,
+        "used": null,
+        "unit": "usd",
+        "state": "PROJECTED_NOT_ENFORCED",
+        "soft_limit": 0,
+        "hard_limit": 0
+      },
+      "retry": {
+        "limit": 60,
+        "used": null,
+        "unit": "count",
+        "state": "PROJECTED_NOT_ENFORCED",
+        "soft_limit": 60,
+        "hard_limit": 60
+      },
+      "subagent": {
+        "limit": 8,
+        "used": null,
+        "unit": "count",
+        "state": "PROJECTED_NOT_ENFORCED",
+        "soft_limit": 8,
+        "hard_limit": 8
+      },
+      "experiment": {
+        "limit": 0,
+        "used": null,
+        "unit": "count",
+        "state": "PROJECTED_NOT_ENFORCED",
+        "soft_limit": 0,
+        "hard_limit": 0
+      }
+    },
+    "enforcement": "ADVISORY",
+    "is_enforced": false,
+    "projection_only": true,
+    "paid_effects_allowed": false
+  },
+  "budget_projection": {
+    "categories": {
+      "wall": {
+        "limit": 3600,
+        "used": null,
+        "unit": "seconds",
+        "state": "PROJECTED_NOT_ENFORCED",
+        "soft_limit": 3600,
+        "hard_limit": 3600
+      },
+      "token": {
+        "limit": 500000,
+        "used": null,
+        "unit": "tokens",
+        "state": "PROJECTED_NOT_ENFORCED",
+        "soft_limit": 500000,
+        "hard_limit": 500000
+      },
+      "cost": {
+        "limit": 0,
+        "used": null,
+        "unit": "usd",
+        "state": "PROJECTED_NOT_ENFORCED",
+        "soft_limit": 0,
+        "hard_limit": 0
+      },
+      "retry": {
+        "limit": 60,
+        "used": null,
+        "unit": "count",
+        "state": "PROJECTED_NOT_ENFORCED",
+        "soft_limit": 60,
+        "hard_limit": 60
+      },
+      "subagent": {
+        "limit": 8,
+        "used": null,
+        "unit": "count",
+        "state": "PROJECTED_NOT_ENFORCED",
+        "soft_limit": 8,
+        "hard_limit": 8
+      },
+      "experiment": {
+        "limit": 0,
+        "used": null,
+        "unit": "count",
+        "state": "PROJECTED_NOT_ENFORCED",
+        "soft_limit": 0,
+        "hard_limit": 0
+      }
+    },
+    "is_advisory": true,
+    "is_enforced": false
+  },
+  "budget_enforcement": "ADVISORY",
+  "budget_is_enforced": false,
+  "depth": "multi_lane",
+  "complexity_markers": [
+    "比較",
+    "反證",
+    "選型",
+    "RCA"
+  ],
+  "subquestions": [
+    "依 AES v1.0.0 全棧微重構升級的規劃與需要",
+    "分析並抽取 AI教程_1208 全冊（10 卷、242 sources）的可用內容",
+    "整合全域藍圖、全部微重構藍圖、討論、前五回合研究、2026-11-01 至 2026-12-23 外部資料與本地實測",
+    "完成現況、原始意圖、設計原意、需求、痛點、技術選型、目標、要求、比較、RCA、反證、限制、可用內容矩陣、動態 DAG、PLAN、TASKS、證據與交付"
+  ],
+  "output": [
+    "report",
+    "evidence",
+    "counterevidence",
+    "limitations"
+  ],
+  "completion_criteria": [
+    "canonical report covers every requested dimension or records an explicit gap",
+    "run report-audit and resolve missing dimensions / coverage gaps before finalization",
+    "material findings bind to readable original locators and exact excerpts",
+    "material claims keep provenance, independence, semantic alignment and challenge distinct",
+    "coverage records HIT/NO_MATCH/unavailable/skipped honestly",
+    "limits, alternatives and contrary evidence are preserved",
+    "source manifest records relative paths, hashes, dates and roles",
+    "exhaustive mode emits evidence ledger, coverage matrix and reverse audit",
+    "all required deliverable files materialize with matching relative manifest hashes"
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "kind": "NativeDispatchPlan",
+  "created_at": "2026-12-23T00:00:00+00:00",
+  "plan_kind": "fanout",
+  "question": "AI教程_1208 全冊可用內容抽取 R0 研究",
+  "shape": "HYPOTHESIS_SPLIT",
+  "lanes": [
+    {
+      "lane": "lane-1",
+      "scope": "vol-01..03",
+      "prompt_path": "native-plan/lane-1.md",
+      "prompt_sha256": "13888ac3569612e6c5f6a495a20f48b216ae2ca12592759152c83ce1f27d7531",
+      "agent_id": "01a2a27a-6c8d-7321-8b1d-7422884c763d",
+      "read_only": true,
+      "canonical_writer": false,
+      "status": "COMPLETED_READ_ONLY"
+    },
+    {
+      "lane": "lane-2",
+      "scope": "vol-04..06",
+      "prompt_path": "native-plan/lane-2.md",
+      "prompt_sha256": "db376fb91265ec5382925dea3edd362dd05fe66e0664bcc6e1b286ddb55b88a3",
+      "agent_id": "01a2a27a-6e4b-7990-a210-ce062d3b415f",
+      "read_only": true,
+      "canonical_writer": false,
+      "status": "COMPLETED_READ_ONLY"
+    },
+    {
+      "lane": "lane-3",
+      "scope": "vol-07..08",
+      "prompt_path": "native-plan/lane-3.md",
+      "prompt_sha256": "5e5ec8f27172f84efe41d243a5a2c0fd560978d0c56cb339530ec43241f7b652",
+      "agent_id": "01a2a27a-6fa7-7400-914d-da1710eb0460",
+      "read_only": true,
+      "canonical_writer": false,
+      "status": "COMPLETED_READ_ONLY"
+    },
+    {
+      "lane": "lane-4",
+      "scope": "vol-09..10",
+      "prompt_path": "native-plan/lane-4.md",
+      "prompt_sha256": "dcacb9d762147948c8e6c47690ba9daa7e05a231c38531c9a1c2698442f322c1",
+      "agent_id": "01a2a283-8e83-7170-8f54-e3e18f7c2f11",
+      "read_only": true,
+      "canonical_writer": false,
+      "status": "COMPLETED_READ_ONLY"
+    },
+    {
+      "lane": "lane-5",
+      "scope": "blueprints+five prior R0 reports",
+      "prompt_path": "native-plan/lane-5.md",
+      "prompt_sha256": "b487a33633c4a8b905e7a0185317fbbbb61e9cc10e6b07a8d090e31c7b79214f",
+      "agent_id": "01a2a283-8fd5-7153-9498-73280d2b5d8d",
+      "read_only": true,
+      "canonical_writer": false,
+      "status": "COMPLETED_READ_ONLY"
+    }
+  ],
+  "max_active_children": 3,
+  "actual_parallel_waves": [
+    [
+      "lane-1",
+      "lane-2",
+      "lane-3"
+    ],
+    [
+      "lane-4",
+      "lane-5"
+    ]
+  ],
+  "execution_backend": "HOST_NATIVE_SUBAGENT_REQUIRED",
+  "scheduler_created": false,
+  "python_worker_fixture": false,
+  "host_action_required": true,
+  "note": "Five read-only native subagents dispatched in two waves (max 3 active), all completed; Main sole canonical writer; coverage=structural index + targeted read, not every-line semantic verification."
+}

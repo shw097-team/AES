@@ -1,0 +1,228 @@
+{
+  "schema_version": 1,
+  "kind": "AiTutorial1208ExtractionR0Tasks",
+  "created_at": "2026-12-23T11:00:00+00:00",
+  "research_status": "LIMITED",
+  "claim_ceiling": "PLAN_ONLY",
+  "construction_authorized": false,
+  "host_authenticity_verified": false,
+  "done_local": [
+    {
+      "id": "EXT-ENV-01",
+      "action": "AES/CKRS/PA baseline versions, doctor with ckrs-root, loop status, manifest verify",
+      "status": "DONE_LOCAL",
+      "evidence": "aes-version.json; aes-doctor-ckrs.json; aes-loop-status.json; aes-manifest-verify.json; paases-head.txt"
+    },
+    {
+      "id": "EXT-CORPUS-01",
+      "action": "10-volume, 242-SRC full mechanical inventory with line ranges/hashes",
+      "status": "DONE_LOCAL",
+      "evidence": "tutorial-inventory.csv; tutorial-inventory.json"
+    },
+    {
+      "id": "EXT-CORPUS-02",
+      "action": "Keyword counts and family/disposition matrix",
+      "status": "DONE_LOCAL",
+      "evidence": "tutorial-keyword-counts.csv; tutorial-keyword-totals.json"
+    },
+    {
+      "id": "EXT-LANE-01",
+      "action": "5 native read-only subagents in two waves (max 3 active)",
+      "status": "DONE_LOCAL",
+      "evidence": "native-plan/native-plan.json; native-plan/lane-1.md..lane-5.md"
+    },
+    {
+      "id": "EXT-SEARCH-01",
+      "action": "CKRS exact search ledgers OpenSpec 1813 hits / LLM Wiki 635 hits",
+      "status": "DONE_LOCAL",
+      "evidence": "searches/openspec/query-ledger.json; searches/llmwiki/query-ledger.json"
+    },
+    {
+      "id": "EXT-WEB-01",
+      "action": "2026-11-01+ web search and attachment-cited external comparison",
+      "status": "DONE_LOCAL",
+      "evidence": "external-research.md"
+    },
+    {
+      "id": "EXT-CURATE-01",
+      "action": "58 curated extraction rows with locators/source IDs/disposition/risks",
+      "status": "DONE_LOCAL",
+      "evidence": "tutorial-extractions.csv"
+    },
+    {
+      "id": "EXT-CANON-01",
+      "action": "canonical report and strict report audit",
+      "status": "DONE_LOCAL",
+      "evidence": "research-report.md; report-audit.json"
+    },
+    {
+      "id": "EXT-EVID-01",
+      "action": "evidence-verify 2 claims / 9 records / 1 origin / 2 INSUFFICIENT",
+      "status": "DONE_LOCAL",
+      "evidence": "evidence-case.json; evidence/evidence-result.json"
+    },
+    {
+      "id": "EXT-CHAL-01",
+      "action": "challenge query ADMITTED_FOR_AMBP, 4 candidates, RESISTED",
+      "status": "DONE_LOCAL",
+      "evidence": "challenge-case.json; challenges/o6/challenge-result.json"
+    },
+    {
+      "id": "EXT-GAP-01",
+      "action": "four gaps recorded in gap closure and inventory",
+      "status": "DONE_LOCAL",
+      "evidence": "gap-closure.md"
+    },
+    {
+      "id": "EXT-PLAN-01",
+      "action": "PLAN/TASKS/DAG/matrices/ledger/reverse audit/manifest",
+      "status": "DONE_LOCAL",
+      "evidence": "PLAN.md; TASKS.md; core-extraction-dag.json; coverage-matrix.csv; current-state-gap-matrix.csv; evidence-ledger.md; reverse-audit.md; delivery-manifest.json"
+    }
+  ],
+  "packages": [
+    {
+      "id": "EXT-01",
+      "name": "Full-corpus mechanical inventory",
+      "status": "DONE_LOCAL",
+      "output": "tutorial-inventory.csv; tutorial-inventory.json; tutorial-keyword-counts.csv",
+      "scope": "10 volumes / 242 SRC records / 137106 lines"
+    },
+    {
+      "id": "EXT-02",
+      "name": "SDD / FDE / Commander / PLAN / Reviewer extraction",
+      "status": "PARTIAL",
+      "output": "tutorial-extractions.csv rows TX-01..20, TX-24..30, TX-34..45",
+      "scope": "vol-01..06"
+    },
+    {
+      "id": "EXT-03",
+      "name": "CKRS / AIKD / RAG / GraphRAG / LLM Wiki / Ontology extraction",
+      "status": "PARTIAL",
+      "output": "tutorial-extractions.csv rows TX-03, TX-21..45",
+      "scope": "vol-01,05..08"
+    },
+    {
+      "id": "EXT-04",
+      "name": "Agent / JIT / tooling / security extraction",
+      "status": "PARTIAL",
+      "output": "tutorial-extractions.csv rows TX-47..58",
+      "scope": "vol-08..10"
+    },
+    {
+      "id": "EXT-05",
+      "name": "AES invariant mapping and counterevidence",
+      "status": "PARTIAL",
+      "output": "research-report.md Comparison/Counterevidence/Conflicts; current-state-gap-matrix.csv",
+      "scope": "all volumes + blueprints + five prior R0"
+    },
+    {
+      "id": "EXT-06",
+      "name": "External 2026-11-01+ cross-check",
+      "status": "SUPPORT_ONLY",
+      "output": "external-research.md",
+      "scope": "web search + attachment-cited papers"
+    },
+    {
+      "id": "EXT-07",
+      "name": "Evidence/audit/challenge/manifest",
+      "status": "DONE_LOCAL",
+      "output": "report-audit.json; evidence/evidence-result.json; challenges/o6/challenge-result.json; delivery-manifest.json",
+      "scope": "R0 research bundle"
+    },
+    {
+      "id": "EXT-08",
+      "name": "Full 242 semantic disposition / official source verification / AES consumer gates",
+      "status": "NOT_RUN",
+      "output": "future R0-16 work package",
+      "scope": "requires official primary sources + two origins + exact semantics + consumer"
+    }
+  ],
+  "open_followups": [
+    {
+      "id": "TUT-CR-01",
+      "action": "Acquire official course artifacts: slides, skill bundles, repo/commit, commands/version",
+      "gap_or_constraint": "TUTORIAL_ORIGINAL_ARTIFACTS_ABSENT",
+      "status": "OPEN"
+    },
+    {
+      "id": "TUT-CR-02",
+      "action": "Verify tutorial tool/command names against official OpenSpec/Spec Kit/Superpowers docs",
+      "gap_or_constraint": "ASR drift",
+      "status": "OPEN"
+    },
+    {
+      "id": "TUT-CR-03",
+      "action": "Deduplicate 242 source records by content hash / near-duplicate analysis",
+      "gap_or_constraint": "232 records != independent origins",
+      "status": "OPEN"
+    },
+    {
+      "id": "TUT-CR-04",
+      "action": "Two independent primary origins + semantic alignment for every adoption claim",
+      "gap_or_constraint": "CKRS evidence policy",
+      "status": "OPEN"
+    },
+    {
+      "id": "TUT-CR-05",
+      "action": "Obtain reproducible benchmark/telemetry; no 3x/95%/70% claims as gate",
+      "gap_or_constraint": "CEE NOT_MEASURED",
+      "status": "OPEN"
+    },
+    {
+      "id": "TUT-CR-06",
+      "action": "Perform 242-by-242 semantic ADOPT/REJECT/NA disposition (R0-16)",
+      "gap_or_constraint": "SEMANTIC_LINE_BY_LINE_COVERAGE_NOT_PERFORMED",
+      "status": "OPEN"
+    },
+    {
+      "id": "TUT-CR-07",
+      "action": "Version/probe/license/rollback/consumer for any tool into SBB/TRC",
+      "gap_or_constraint": "tooling DEFER",
+      "status": "OPEN"
+    },
+    {
+      "id": "TUT-CR-08",
+      "action": "Design schema/negative fixtures for Plan/Reviewer/CKRS/FDE/JIT candidates",
+      "gap_or_constraint": "AES_CONSUMER_IMPLEMENTATION_GATES_OPEN",
+      "status": "OPEN"
+    },
+    {
+      "id": "TUT-CR-09",
+      "action": "Resolve prior P0: RRR/ABAR, RoundGuard terminal, invalidation, host raw, CKRS/PA version, dirty compiler",
+      "gap_or_constraint": "prior command-plan-lanes R0",
+      "status": "BLOCKED_OWNER_DECISION"
+    }
+  ],
+  "future_blocked": [
+    {
+      "id": "EXT-BUILD-01",
+      "action": "Owner CR + formal SBB decision + TRC before any tool install",
+      "status": "BLOCKED_NOT_AUTHORIZED"
+    },
+    {
+      "id": "EXT-BUILD-02",
+      "action": "Implement candidate schema/tests only through approved AMBP/ABAR/Grant",
+      "status": "BLOCKED_NOT_AUTHORIZED"
+    },
+    {
+      "id": "EXT-BUILD-03",
+      "action": "Run isolated prototype benchmarks with matched Native/r12/candidate telemetry",
+      "status": "BLOCKED_NOT_AUTHORIZED"
+    },
+    {
+      "id": "EXT-BUILD-04",
+      "action": "Fresh FSOC/Oracle/FSAR and v1 release readback",
+      "status": "BLOCKED_NOT_AUTHORIZED"
+    }
+  ],
+  "summary": {
+    "done_local_count": 12,
+    "package_count": 8,
+    "open_followup_count": 9,
+    "future_blocked_count": 4,
+    "tutorial_volumes": 10,
+    "source_records": 242,
+    "curated_extractions": 58
+  }
+}

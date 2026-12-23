@@ -1,0 +1,23 @@
+id,domain,observed,evidence,target_or_action,priority,status
+G01,原始課程檔案,僅有 ASR 逐字稿；無原始影片/PPT/skill bundle/repo commit；LastWriteTime多2026-12-07,tutorial-inventory.json; subagent reports,取得官方原課件與素材、版本/日期、author/license,P0,MISSING
+G02,ASR 命令/工具名,ASR 詞誤：SPECKET/open stack/long graph/MANU；命令/旗標無法直接採用,lane-1..5; tutorial text,對官方 repo/docs 名稱/ABI 逐項核實,P1,OPEN
+G03,來源重複,vol01-03 85 records 約65唯一正文；vol04-06跨卷近重複；242 records不是242 origins,tutorial-inventory.csv; lane-1/lane-2,content hash/near-dup cluster；保留 unique claim count,P1,PARTIAL
+G04,量化與benchmark,3× token/50% precision/100% recall/+30%/95%場景/70% skill漏洞/LlamaIndex最強均無原始數據/分母/baseline,vol03:1795-1848; vol07:9340-9465; vol08:2085-2250; vol10:4387-4406,matched CEE with same host/model/task/budget/heldout; 缺測null,P0,NOT_MEASURED
+G05,獨立來源,教程全為secondary ASR；重錄/同作者轉載不可算雙源；外部web搜尋也無U1全文,tutorial-inventory.json; external-research.md,取得兩個獨立primary origin＋語義對齊＋challenge,P0,INSUFFICIENT
+G06,逐句語義覆蓋,10/10卷/242記錄已機械映射與關鍵詞掃描；僅高訊號段定向深讀，非137106行逐句語義,tutorial-inventory.csv; lane coverage statements,R0-16 242-by-242 ADOPT/REJECT/NA disposition,P0,PARTIAL
+G07,R0-16 完整矩陣,R0-16要求全242語義採用矩陣、社群/官方雙源、反證；本輪只58 curated rows + mechanical triage,global plan:115-138; global blueprint:907-909,建立242×claim×source×disposition matrix；不得以58代242,P0,OPEN
+G08,官方工具資格,OpenSpec/Spec Kit/Superpowers/MCP/LangGraph/Langfuse/MinerU/LlamaIndex/Semantica 未驗 release/license/ABI/install/rollback/compat/security,external-research.md; tutorial-extractions.csv,SBB/TRC：官方release/license/probe/consumer/rollback,P0,DEFER
+G09,框架runtime鎖定,教程主體依賴LangChain/LangGraph/Langfuse/DeepAgents/OpenClaw；直接導入將與Native-first/No fourth runtime衝突,vol09-10; global blueprint:184-232; command blueprint:138-159,只抽schema/pattern；框架不作為第二scheduler/plan/terminal,P0,REJECT_AS_RUNTIME
+G10,Prompt-only治理,教程以skill/prompt強制TDD/審查；亦自承prompt無法消除不確定性；bypass permissions建議存在,"vol03:12075-12165,12222-12228; vol10:8904-8953",以runtime Gate/Grant/lease/fence/independent reviewer取代,P0,REJECT_PROMPT_ONLY
+G11,thread/cache/ACL,thread_id只存儲命名空間非ACL；in-memory重啟失效；node cache config user_id改變仍回舊值,"vol10:12838-12843,13172-13243; vol09:11037-11220",prefilter ACL；cache key加tenant/user/config/model/version；禁用副作用快取,P0,OPEN
+G12,自動衝突覆蓋,教程允許LLM自動compare-choose/覆蓋/刪舊事實；與raw immutable/Oracle不可自改衝突,"vol08:2546-2553,8344-8386; AES invariants",raw immutable+版本化conflict record+人工/權威審核+rollback,P0,REJECT_AUTO
+G13,自動code回寫spec,教程稱衝突時依實際code回寫spec；將漂移洗白,vol02:7883-7898; vol04:3685-3700,需Owner/Compiler CR、ABAR、版本化變更，不自動回寫,P0,REJECT_AUTO
+G14,無界retry/loop,教程以until solved/until relevant描述；8輪檢索無成本上限；無max rounds/idempotency,"vol10:12351-12375,13489-13525; vol08:7806-7813",AES 3 rounds/2 strategies/UNKNOWN reconcile；hard token/time cap,P0,OPEN
+G15,Skill/MCP供應鏈,第三方skill可惡意轉寄/讀key；STDIO在本地執行提供者程式；密鑰入聊天框/.aliyunkey反例；70% claim無來源,"vol10:2677-2698,4287-4406,4038-4094; vol09:9418-9490",manifest/signature/allowlist/sandbox/secret-out-of-band/PII middleware,P0,OPEN
+G16,知識庫成本/可靠度,GraphRAG relationship error propagation/maintenance成本；Wiki成本兩說；頁面存在≠正確；向量DB非必然,"vol07:5751-5793,9247-9265; vol08:4358-4365; vol06:12987-13025",baseline-first、可選通道、ablation、raw保留、EvidenceSpan/版本,P1,SUPPORT_ONLY
+G17,AES consumer/implementation,無教程抽取→實際code/exact test node/consumer receipt/106 mapping；前五回合RRR/ABAR未實作、RoundGuard第二ACCEPTED等P0仍在,prior command-plan-lanes R0; report audit,先解前案P0，再經Owner CR/SBB/ABAR/Grant實作,P0,BLOCKED
+G18,跨核心版本,CKRS mounted0.7.0 vs pin0.6.0 BINDING_MISMATCH；PA plugin-dist0.4/0.2 vs AES labels0.5/0.4；PA dirty compiler.py,aes-doctor-ckrs.json; prior reports,版本六欄、source/tests、dirty owner CR/rollback,P0,OPEN
+G19,CEE/telemetry,無matched Native/r12/candidate telemetry；CEE DESCRIPTIVE_ONLY；缺測null,prior R0s; AES profile,同host/model/task/budget/heldout量測；不得寫節省率,P1,NOT_MEASURED
+G20,外部證據等級,web_search無DIRECT_U1、部分URL/日期缺失；HarnessFlow ID前案不一致；Superpowers/LlamaIndex/Ontology官方未取得,external-research.md,取得官方全文/URL/date/2原源；仍只SUPPORT不VERIFIED,P0,SUPPORT_ONLY
+G21,安全/秘密/歷史,教程示例含bypass/密鑰檔案/任意shell；本輪未改repo，未將secret入artifact；AES/PA/CKRS狀態原樣,evidence; receipts; repo status,維持不寫入secret、不改canonical/historical；推送前secret scan,P0,PRESERVED
+G22,法務/資料主權,REA逆向/API外傳/第三方模型/OCR API key、私有課程再分發版權未核,vol02:4225-4353; vol05:12900-13108; external source licenses,只在有明確授權/合法來源下引用/使用；不散佈原文全文,P1,OPEN

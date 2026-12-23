@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "kind": "AES_V1_OWNER_CONSTRUCTION_AUTHORIZATION_R14",
+  "status": "OWNER_AUTHORIZED",
+  "authorized_at_utc": "2026-12-23T15:05:16.016915+00:00",
+  "owner": "Owner (single)",
+  "canonical_writer": "Main",
+  "authorization_ref": "AMBP/OWNER-AUTHORIZATION-2026-12-23-r14-construction.md",
+  "authorization_ref_sha256": "776df0416bef4f51b6631d61d416db4259cccc64d44bd4772fb4e3d2b70469e8",
+  "authorization_quote_sha256": "2ab4b6591a6cea28c33cbef34765ad33c9fc59b4a5fb00c672210243d3fb62b5",
+  "revision": "2026.12.23-r14",
+  "bundle_digest": "3bfb9bf05124b225904afa37799c16b7329733fbdec2563c053c5d0099d4dde4",
+  "content_digest": "911fe03d0b23c23d9cd2c82988c2a55271b7d5ebfa61f7045c88b5c665407b39",
+  "sources_sha256": "4c43ee634f0f9babfef81de5518892c8ca9f230bc42274365c6e3a7a5c328b96",
+  "independent_review_sha256": "d2fb53965e4148fe7f390f336fa1c59bcc6de8985838b3df875b69baee76fdf7",
+  "authorized_status": "AMBP_AUTHORIZED_FOR_CONSTRUCTION",
+  "scope": {
+    "requirements": 130,
+    "dag": 208,
+    "acceptance": 228,
+    "named_workstreams": 78,
+    "gates": 11,
+    "tools": 229,
+    "adr": 30,
+    "cr": 20,
+    "no_shrink": true
+  },
+  "construction_sequence": [
+    "G00..G06",
+    "E01..E12 (E01 after T204/G06)",
+    "G07 (depends T204+T148+T149)",
+    "G08 (depends T205+T149)",
+    "G09",
+    "FINAL"
+  ],
+  "constraints": [
+    "no fourth runtime/planner/scheduler/daemon or second canonical writer",
+    "sole Mission terminal orchestrator.verify_accept(MISSION)",
+    "3 rounds / 2 strategies per root cause / resume no reset / UNKNOWN reconcile",
+    "main/tags/Release/ruleset unchanged; historical bytes read-only",
+    "credential memory-only; secret scan 0 findings",
+    "obtain gate receipts and close P0 CR obligations at their gates before construction steps"
+  ],
+  "claim_boundary": "Owner construction authorization only; v1.0.0 runtime/Release not implemented or released; host_authenticity_verified=false; TEST_ENV_ONLY; LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED; CEE DESCRIPTIVE_ONLY",
+  "evidence_refs": [
+    "deliverable\\AMBP\\OWNER-AUTHORIZATION-2026-12-23-r14-construction.md",
+    "checks/independent-review.json",
+    "checks/final-gate.json",
+    "deliverable/AMBP/bundle/bundle.json",
+    "deliverable/AMBP/sources.json"
+  ]
+}

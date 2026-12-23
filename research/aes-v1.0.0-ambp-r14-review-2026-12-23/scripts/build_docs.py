@@ -40,6 +40,19 @@ def main():
             review_sha = hashlib.sha256(review_path.read_bytes()).hexdigest()
         except Exception:
             review_ok = False
+    auth_path = ROOT / "checks/owner-construction-authorization.json"
+    auth_ok = False
+    if auth_path.exists() and review_ok:
+        try:
+            import hashlib as _hl
+            auth = json.loads(auth_path.read_text(encoding="utf-8"))
+            auth_ok = (auth.get("status") == "OWNER_AUTHORIZED"
+                       and auth.get("authorized_status") == "AMBP_AUTHORIZED_FOR_CONSTRUCTION"
+                       and auth.get("bundle_digest") == bundle.get("bundle_digest")
+                       and auth.get("content_digest") == bundle.get("content_digest")
+                       and auth.get("sources_sha256") == _hl.sha256((OUT / "sources.json").read_bytes()).hexdigest())
+        except Exception:
+            auth_ok = False
     ws = list(csv.DictReader((OUT / "WORKSTREAMS.tsv").open(encoding="utf-8"), delimiter="\t"))
     core_docs = [x["path"] for x in src["files"]
                  if (x["path"].startswith("source/AES v1.0.0 全棧全域面微重構升級/") and x["path"].endswith(".md"))
@@ -394,11 +407,16 @@ def main():
     source_lines = "\n".join(f"- `{p}`" for p in core_docs)
     appendix = "\n".join(f"- `research/{d}/`" for d in research_dirs)
     status_line = (
+        "**狀態**：`AMBP_AUTHORIZED_FOR_CONSTRUCTION`；Owner 已明確授權依本 r14 AMBP 進行全量施工"
+        "（授權見 `OWNER-AUTHORIZATION-2026-12-23-r14-construction.md` 與 `../../checks/owner-construction-authorization.json`）；"
+        "本包已完成 self-check（0 blocking）與 fresh 獨立 review ACCEPT"
+        f"（sha256 `{review_sha}`）；runtime v1.0.0 與 Release 尚未實作，施工前仍依 ABAR/Grant/Lease/FSAR 分層與 P0 CR gates 取得正式收據。"
+        if auth_ok else (
         "**狀態**：`AMBP_ADMITTED_READY_FOR_IMPLEMENTATION`；本包已完成 self-check（0 blocking）與 fresh 獨立 review ACCEPT"
         f"（sha256 `{review_sha}`），已從候選升格為可進入實作施工的 AMBP 定案（見 `IMPLEMENTATION-ENTRY.md`）；"
         "runtime v1.0.0 施工與 Release 尚未執行，仍須依 AMBP 進場 Grant/CR 取得真實驗收。"
         if review_ok else
-        "**狀態**：`AMBP_R14_PENDING_FRESH_REVIEW`；在 `../../checks/final-gate.json` PASS 且 fresh independent review ACCEPT 前，不得宣稱 admitted／runtime 完成或 Release。"
+        "**狀態**：`AMBP_R14_PENDING_FRESH_REVIEW`；在 `../../checks/final-gate.json` PASS 且 fresh independent review ACCEPT 前，不得宣稱 admitted／runtime 完成或 Release。")
     )
     master = f"""# AES v1.0.0 全棧完整正式版暨雙核心協同 — AMBP 微重構升級定案（`{sources['revision']}`）
 

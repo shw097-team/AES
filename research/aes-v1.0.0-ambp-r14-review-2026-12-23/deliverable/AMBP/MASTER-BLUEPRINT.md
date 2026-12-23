@@ -1,7 +1,7 @@
 # AES v1.0.0 全棧完整正式版暨雙核心協同 — AMBP 微重構升級定案（`2026.12.23-r14`）
 
 > **法位**：本文件是 v1.0.0 AMBP 的主定案藍圖；canonical 行為規格為 `sources.json` 與 `openspec/changes/build-aes/specs/aes/spec.md`。本文件不得自行變更那些需求的含義。  
-> **狀態**：`AMBP_ADMITTED_READY_FOR_IMPLEMENTATION`；本包已完成 self-check（0 blocking）與 fresh 獨立 review ACCEPT（sha256 `d2fb53965e4148fe7f390f336fa1c59bcc6de8985838b3df875b69baee76fdf7`），已從候選升格為可進入實作施工的 AMBP 定案（見 `IMPLEMENTATION-ENTRY.md`）；runtime v1.0.0 施工與 Release 尚未執行，仍須依 AMBP 進場 Grant/CR 取得真實驗收。  
+> **狀態**：`AMBP_AUTHORIZED_FOR_CONSTRUCTION`；Owner 已明確授權依本 r14 AMBP 進行全量施工（授權見 `OWNER-AUTHORIZATION-2026-12-23-r14-construction.md` 與 `../../checks/owner-construction-authorization.json`）；本包已完成 self-check（0 blocking）與 fresh 獨立 review ACCEPT（sha256 `d2fb53965e4148fe7f390f336fa1c59bcc6de8985838b3df875b69baee76fdf7`）；runtime v1.0.0 與 Release 尚未實作，施工前仍依 ABAR/Grant/Lease/FSAR 分層與 P0 CR gates 取得正式收據。  
 > **宣稱邊界**：本地證據 `TEST_ENV_ONLY`；`host_authenticity_verified=false`；FSAR `LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED`；CEE `DESCRIPTIVE_ONLY`。v1 runtime 與 Release 尚未由本 AMBP 宣稱完成。
 
 ## 0. 執行摘要與最終決議

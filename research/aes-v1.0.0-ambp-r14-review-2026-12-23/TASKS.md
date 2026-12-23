@@ -1,6 +1,6 @@
 # TASKS — AES v1.0.0 全棧 AMBP r14 動態任務清單
 
-狀態：`DONE_CLOSED`（Main 維護）
+狀態：`DONE_CLOSED_AUTHORIZED_FOR_CONSTRUCTION`（Main 維護）
 
 | ID | 依賴 | 工作 | 狀態 | 證據 |
 |---|---|---|---|---|
@@ -17,6 +17,7 @@
 | T10 | — | 最終 self-check 綁 fresh ACCEPT；同步狀態/文件/counts | DONE | `checks/final-gate.json、checks/summary.json` |
 | T11 | — | 交付 manifest/SHA256SUMS/secret scan；GitHub branch push + remote readback | DONE | `delivery/` |
 | T12 | — | 工程衛生、CLEANUP-MANIFEST、CLOSEOUT/HANDOFF、最終 readback | DONE | `CLOSEOUT.md、HANDOFF.md` |
+| T13 | — | Owner 施工授權升格 + 本 SESSION 完整工程衛生/證據歸位 + 最終結案移交與 push | DONE | `OWNER-AUTHORIZATION-2026-12-23-r14-construction.md、checks/owner-construction-authorization.json、CLEANUP-MANIFEST.json、CLOSEOUT.md、HANDOFF.md` |
 
 ## 固定驗收門檻
 - 130 REQ（106+24）、208 DAG、228 AC、78 具名工作包 + 11 gates、229 canonical tools、30 ADR、20 CR 全量保留。

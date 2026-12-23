@@ -44,6 +44,7 @@ def main() -> int:
     gate = load(CHECKS / "final-gate.json", {}) or {}
     review_path = CHECKS / "independent-review.json"
     review = load(review_path, {}) or {}
+    auth = load(CHECKS / "owner-construction-authorization.json", {}) or {}
     neg = load(CHECKS / "checker-negative-tests.json", {}) or {}
     bundle = load(OUT / "bundle" / "bundle.json", {}) or {}
     sources = load(OUT / "sources.json", {}) or {}
@@ -70,12 +71,29 @@ def main() -> int:
         and review.get("sources_sha256") == sources_sha
         and neg.get("ok") is True
     )
-    status = "AMBP_ADMITTED_READY_FOR_IMPLEMENTATION" if admitted else "AMBP_R14_PENDING_FRESH_REVIEW"
-    status_text = ("已通過 self-check、checker negative tests 與 fresh independent review ACCEPT；可進入全量實作施工，"
-                   "但 runtime v1.0.0 與 Release 尚未執行，不得宣稱已完成。") if admitted else \
-                  "尚未完成 fresh independent review / final-gate，不得宣告 admitted、runtime 完成或 Release。"
+    auth_ok = bool(admitted and auth.get("status") == "OWNER_AUTHORIZED"
+                   and auth.get("authorized_status") == "AMBP_AUTHORIZED_FOR_CONSTRUCTION"
+                   and auth.get("bundle_digest") == bundle.get("bundle_digest")
+                   and auth.get("content_digest") == bundle.get("content_digest")
+                   and auth.get("sources_sha256") == sources_sha
+                   and (OUT / "OWNER-AUTHORIZATION-2026-12-23-r14-construction.md").is_file())
+    authorized = auth_ok
+    if authorized:
+        status = "AMBP_AUTHORIZED_FOR_CONSTRUCTION"
+        status_text = ("Owner 已明確授權依本 r14 AMBP 進行全量施工（授權見 `OWNER-AUTHORIZATION-2026-12-23-r14-construction.md`）；"
+                       "本包已通過 self-check、checker negative tests 與 fresh independent review ACCEPT；"
+                       "runtime v1.0.0 與 Release 尚未實作，施工前仍依 ABAR/Grant/Lease/FSAR 分層與 P0 CR gates 取得正式收據，不得宣稱 runtime/Release 已完成。")
+    elif admitted:
+        status = "AMBP_ADMITTED_READY_FOR_IMPLEMENTATION"
+        status_text = ("已通過 self-check、checker negative tests 與 fresh independent review ACCEPT；可進入全量實作施工，"
+                       "但 runtime v1.0.0 與 Release 尚未執行，不得宣稱已完成。")
+    else:
+        status = "AMBP_R14_PENDING_FRESH_REVIEW"
+        status_text = "尚未完成 fresh independent review / final-gate，不得宣告 admitted、runtime 完成或 Release。"
     review_line = (f"ACCEPT（0 blocking；sha256 `{review_sha}`；bundle `{bundle.get('bundle_digest','')}`；"
                    f"content `{bundle.get('content_digest','')}`；sources `{sources_sha}`）") if admitted else "PENDING"
+    auth_line = (f"`OWNER_AUTHORIZED` → `{status}`（授權檔 `OWNER-AUTHORIZATION-2026-12-23-r14-construction.md`；"
+                 f"sha256 `{auth.get('authorization_ref_sha256','')}`）") if authorized else "尚未取得 Owner 施工授權"
     tm = load(CHECKS / "tool-coverage-anti-degradation.json", {}).get("metrics", {})
     dm = load(CHECKS / "destructive-gap-tests.json", {}).get("metrics", {})
     neg_cases = len(neg.get("cases", []))
@@ -99,6 +117,7 @@ def main() -> int:
 - **Fresh independent review**：{review_line}
 - **Checker negative receipt**：{neg.get('status','MISSING')}（{neg_cases} 主案例 × 2 variants；script_sha256 `{neg.get('script_sha256','')}`）
 - **工具防降級**：uncovered={tm.get('uncovered_keywords')}；mandatory_downgraded={tm.get('mandatory_downgraded')}；tools_missing_adr={tm.get('tools_missing_adr')}；verified_receipts={tm.get('structured_fields_verified_receipts')}（PENDING placeholders={tm.get('structured_fields_pending_placeholders')}，不計為收據）
+- **Owner 施工授權**：{auth_line}。
 - **r14 修補**：{'；'.join(repairs)}。
 - **邊界**：`TEST_ENV_ONLY`；`host_authenticity_verified=false`；`LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED`；CEE `DESCRIPTIVE_ONLY`。本包是 AMBP 定案，不是 v1 runtime/Release 或 host attestation。
 
@@ -121,6 +140,7 @@ def main() -> int:
 - **Status**：`{status}`
 - **Revision**：`{sources.get('revision')}`；bundle scope `{bundle.get('scope_state')}`；bundle digest `{bundle.get('bundle_digest')}`；content_digest `{bundle.get('content_digest')}`；sources sha256 `{sources_sha}`
 - **Admission basis**：{f"{passed}/{total} self-checks PASS（0 blocking）；fresh independent review ACCEPT（0 blocking，sha256 `{review_sha}`）；checker negative {neg_cases} cases × 2 variants PASS；bundle validate PASS；{trace}/{reqs} trace rows；{len(tools)} tools canonical required_by；{adr} ADR 定義閉合；{dm.get('negative_cases',0)} destructive negative cases all rejected。" if admitted else "PENDING：尚未取得 fresh independent review ACCEPT 或 final-gate 尚未 PASS；不得宣告 admitted。"}
+- **Owner construction authorization**：{auth_line}；授權範圍限以本 r14 AMBP 全量施工，仍須依 gate 流程取得 ABAR/Grant/Lease/FSAR 與關閉 P0 CR。
 - **Admitted scope**：{reqs} REQ（r12 106 + v1 24）、{dag} DAG（78 workstreams + 11 gates + 119 r12 retained）、{acs} AC；六族全量 active（R0 18、E/K/BC/FDE/CORE 各 12），不得縮成 MVP/切片。
 - **Implementation entry**：以 `WORKSTREAMS.tsv`/`dag.tsv` 為唯一施工清單；Main 唯一 canonical writer；E01 始於 G06 之後，G07 必須在 E01–E12 全量完成後（E11/E12 → G07 → G08）。
 - **Verification**：`python -B ../../scripts/run_checks.py`；`python -B ../../scripts/run_checker_negative_tests.py`；`python -B ../../scripts/verify_delivery.py`；`PYTHONPATH=<AES-PA-ASES/src> python -B -m pa_ases bundle-info --bundle bundle`。
@@ -162,6 +182,7 @@ def main() -> int:
         ("T10", "最終 self-check 綁 fresh ACCEPT；同步狀態/文件/counts", "checks/final-gate.json、checks/summary.json"),
         ("T11", "交付 manifest/SHA256SUMS/secret scan；GitHub branch push + remote readback", "delivery/"),
         ("T12", "工程衛生、CLEANUP-MANIFEST、CLOSEOUT/HANDOFF、最終 readback", "CLOSEOUT.md、HANDOFF.md"),
+        ("T13", "Owner 施工授權升格 + 本 SESSION 完整工程衛生/證據歸位 + 最終結案移交與 push", "OWNER-AUTHORIZATION-2026-12-23-r14-construction.md、checks/owner-construction-authorization.json、CLEANUP-MANIFEST.json、CLOSEOUT.md、HANDOFF.md"),
     ]
     delivery_complete = bool(rb.get("branch_head_matches") is True and rdverify.get("status") == "PASS")
     if admitted:
@@ -169,9 +190,12 @@ def main() -> int:
         if not delivery_complete:
             task_status["T11"] = "PENDING_OWNER_PUSH_APPROVAL"
             task_status["T12"] = "PENDING_OWNER_PUSH_APPROVAL"
+        if not authorized:
+            task_status["T13"] = "PENDING_OWNER_CONSTRUCTION_AUTHORIZATION"
     else:
         task_status = {tid: ("DONE" if tid in ("T00","T01","T02","T03","T04","T05","T06","T07") else "PENDING") for tid, _, _ in tasks_all}
-    tasks_state = "DONE_CLOSED" if (admitted and delivery_complete) else ("AMBP_ADMITTED_LOCAL_DELIVERY_PENDING_APPROVAL" if admitted else "IN_PROGRESS")
+    tasks_state = ("DONE_CLOSED_AUTHORIZED_FOR_CONSTRUCTION" if (authorized and delivery_complete)
+                   else ("DONE_CLOSED" if (admitted and delivery_complete) else ("AMBP_AUTHORIZED_LOCAL_DELIVERY_PENDING" if authorized else ("AMBP_ADMITTED_LOCAL_DELIVERY_PENDING_APPROVAL" if admitted else "IN_PROGRESS"))))
     tasks_md = "# TASKS — AES v1.0.0 全棧 AMBP r14 動態任務清單\n\n狀態：`" + tasks_state + "`（Main 維護）\n\n| ID | 依賴 | 工作 | 狀態 | 證據 |\n|---|---|---|---|---|\n"
     tasks_md += "\n".join(f"| {tid} | — | {desc} | {task_status[tid]} | `{ev}` |" for tid, desc, ev in tasks_all)
     tasks_md += "\n\n## 固定驗收門檻\n- 130 REQ（106+24）、208 DAG、228 AC、78 具名工作包 + 11 gates、229 canonical tools、30 ADR、20 CR 全量保留。\n- 0 blocking；final-gate PASS；fresh independent review ACCEPT；bundle validate PASS；digest/content_digest/6 member SHA 自洽。\n- 交付分支 remote readback 一致、manifest/SHA256SUMS/secret scan PASS。\n- 邊界：`TEST_ENV_ONLY`、`host_authenticity_verified=false`、`LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED`、CEE `DESCRIPTIVE_ONLY`；不宣稱 runtime v1/Release 完成。\n"
@@ -245,12 +269,38 @@ G00–G08 完成、0 blocking、bundle digest/content_digest 自洽、fresh inde
 
     forbidden = [str(x.relative_to(ROOT)) for x in ROOT.rglob("*")
                  if x.name in ("__pycache__", ".pytest_cache") or x.suffix in (".pyc", ".pyo", ".tmp", ".bak")]
+    removed_lifecycle_expired = [
+        "archive/r14-predecessor-r13-snapshot-2026-12-23 (redundant copy of r13 snapshot; r13 predecessor intact/untouched)",
+        "archive/r14-deliver-output-2026-12-23.txt (superseded transient push log; delivery receipts canonical)",
+        "evidence/build-all-r14b.txt (superseded transient build log)",
+        "evidence/checker-negative-run.txt (superseded by checks/checker-negative-tests.json)",
+        "evidence/compile-r14.txt (superseded transient compile log)",
+        "evidence/deliver-prepare-only.txt (superseded pre-push prepare log)",
+        "evidence/delivery-verify-pre-push.txt (superseded pre-push FAIL_CLOSED log; final verification in delivery/)",
+        "evidence/paases-bundle-info-pre.json (stale r13 bundle-info; final r14-bundle-info.json retained)",
+        "evidence/run-checks-final-verify.txt (superseded by checks/*.json)",
+        "evidence/run-checks-post-review.txt (superseded by checks/*.json)",
+        "evidence/run-checks-pre-review-r14b.txt (superseded pre-review log)",
+        "evidence/run-checks-pre-review.txt (superseded initial pre-review log)",
+    ]
     w(ROOT / "CLEANUP-MANIFEST.json", json.dumps({
         "schema_version": 1, "kind": "AES_V1_AMBP_CLEANUP_MANIFEST_R14", "generated_at": datetime.now(timezone.utc).isoformat(),
         "package_root": str(ROOT), "top_level_entries": sorted(x.name for x in ROOT.iterdir()),
         "forbidden_residue": forbidden,
-        "predecessor_snapshot_archived_to": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\archive\\r14-predecessor-r13-snapshot-2026-12-23",
-        "r13_predecessor_untouched": True, "hygiene_ok": len(forbidden) == 0,
+        "removed_lifecycle_expired": removed_lifecycle_expired,
+        "retained_evidence_canonical": [
+            "checks/summary.json", "checks/final-gate.json", "checks/independent-review.json",
+            "checks/independent-review-raw.md", "checks/owner-construction-authorization.json",
+            "checks/remediation-log.md", "checks/reviews/round1-r14-reject*.json/md",
+            "evidence/r14-toolchain-mount.json", "evidence/r14-bundle-info.json",
+            "evidence/aes-version.json", "evidence/aes-plugin-manifest.json",
+            "evidence/ckrs-version.txt", "evidence/toolchain-versions.txt",
+            "lanes/r14-*.md", "lanes/r14-INTEGRATION.md",
+            "delivery/（manifest、SHA256SUMS、secret-scan、remote-readback、readback-verification 動態 receipts）",
+            "deliverable/AMBP/（canonical AMBP + Owner construction authorization）",
+            "GOAL.md/PLAN.md/TASKS.md/goal-plan-tasks.json/CLOSEOUT.md/HANDOFF.md/CLEANUP-MANIFEST.json",
+        ],
+        "predecessor_r13_untouched": True, "hygiene_ok": len(forbidden) == 0,
     }, ensure_ascii=False, indent=2) + "\n")
 
     rb = readback or {}
@@ -303,6 +353,7 @@ G00–G08 完成、0 blocking、bundle digest/content_digest 自洽、fresh inde
 - **自檢**：{passed}/{total} PASS（all_ok={summary.get('all_ok')}；blocking={summary.get('blocking_findings')}）；checker negative {neg.get('status')}（{neg_cases}×2；script `{neg.get('script_sha256','')}`）
 - **Fresh independent review**：{review_line}
 - **規模**：{reqs} REQ；{dag} DAG；{acs} AC；89 workstream rows（78 具名工作包 + 11 gates）；{len(tools)} canonical tools；{adr} ADR；20 CR；{trace}/{reqs} trace rows；208/208 DAG↔REQ reverse trace。
+- **Owner 施工授權**：{auth_line}。
 - **r14 修補**：{'; '.join(repairs)}。
 - **進度/交付**：{completion}
 - **遠端交付**：{delivery_line}。
@@ -316,6 +367,7 @@ G00–G08 完成、0 blocking、bundle digest/content_digest 自洽、fresh inde
 - **Canonical 成品**：`deliverable/AMBP/`（README、IMPLEMENTATION-ENTRY、MASTER-BLUEPRINT、sources.json、blueprint/01..04、openspec/、bundle/、WORKSTREAMS.tsv、TRACEABILITY.tsv、dag.tsv、acceptance/cases.tsv、TOOLCHAIN-REGISTRY.json、TOOL-COVERAGE.md、governance/CR-REGISTER.tsv）
 - **Digest**：bundle `{bundle.get('bundle_digest')}`；content `{bundle.get('content_digest')}`；sources `{sources_sha}`
 - **Review**：{review_line}
+- **Owner 施工授權**：{auth_line}。
 - **交付**：{delivery_line}。
 - **套件根**：`C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-v1.0.0-ambp-r14-review-2026-12-23\\`
 

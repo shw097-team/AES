@@ -1,6 +1,6 @@
 # SELF-CHECK-REPORT — AES v1.0.0 AMBP 2026.12.23-r14
 
-**結論：18/18 checks PASS，blocking 0；狀態 `AMBP_ADMITTED_READY_FOR_IMPLEMENTATION`；fresh independent review ACCEPT（0 blocking；sha256 `d2fb53965e4148fe7f390f336fa1c59bcc6de8985838b3df875b69baee76fdf7`；bundle `3bfb9bf05124b225904afa37799c16b7329733fbdec2563c053c5d0099d4dde4`；content `911fe03d0b23c23d9cd2c82988c2a55271b7d5ebfa61f7045c88b5c665407b39`；sources `4c43ee634f0f9babfef81de5518892c8ca9f230bc42274365c6e3a7a5c328b96`）。**
+**結論：18/18 checks PASS，blocking 0；狀態 `AMBP_AUTHORIZED_FOR_CONSTRUCTION`；fresh independent review ACCEPT（0 blocking；sha256 `d2fb53965e4148fe7f390f336fa1c59bcc6de8985838b3df875b69baee76fdf7`；bundle `3bfb9bf05124b225904afa37799c16b7329733fbdec2563c053c5d0099d4dde4`；content `911fe03d0b23c23d9cd2c82988c2a55271b7d5ebfa61f7045c88b5c665407b39`；sources `4c43ee634f0f9babfef81de5518892c8ca9f230bc42274365c6e3a7a5c328b96`）。**
 
 - 範圍：130 REQ（r12 106 + v1 24）、208 DAG、228 AC、89 workstream rows（78 名工作包 + 11 gates）、229 canonical tools、30 ADR、20 CR。
 - Bundle：digest `3bfb9bf05124b225904afa37799c16b7329733fbdec2563c053c5d0099d4dde4`、content_digest `911fe03d0b23c23d9cd2c82988c2a55271b7d5ebfa61f7045c88b5c665407b39`、6 member SHA 自洽、scope_state `OPEN`、validate PASS。

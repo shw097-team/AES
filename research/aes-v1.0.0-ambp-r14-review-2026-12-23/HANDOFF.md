@@ -1,10 +1,11 @@
 # HANDOFF — AES v1.0.0 全棧 AMBP r14（給下一 SESSION）
 
 ## 1. 現況
-- **狀態**：`AMBP_ADMITTED_READY_FOR_IMPLEMENTATION`（已通過 self-check、checker negative tests 與 fresh independent review ACCEPT；可進入全量實作施工，但 runtime v1.0.0 與 Release 尚未執行，不得宣稱已完成。）
+- **狀態**：`AMBP_AUTHORIZED_FOR_CONSTRUCTION`（Owner 已明確授權依本 r14 AMBP 進行全量施工（授權見 `OWNER-AUTHORIZATION-2026-12-23-r14-construction.md`）；本包已通過 self-check、checker negative tests 與 fresh independent review ACCEPT；runtime v1.0.0 與 Release 尚未實作，施工前仍依 ABAR/Grant/Lease/FSAR 分層與 P0 CR gates 取得正式收據，不得宣稱 runtime/Release 已完成。）
 - **Canonical 成品**：`deliverable/AMBP/`（README、IMPLEMENTATION-ENTRY、MASTER-BLUEPRINT、sources.json、blueprint/01..04、openspec/、bundle/、WORKSTREAMS.tsv、TRACEABILITY.tsv、dag.tsv、acceptance/cases.tsv、TOOLCHAIN-REGISTRY.json、TOOL-COVERAGE.md、governance/CR-REGISTER.tsv）
 - **Digest**：bundle `3bfb9bf05124b225904afa37799c16b7329733fbdec2563c053c5d0099d4dde4`；content `911fe03d0b23c23d9cd2c82988c2a55271b7d5ebfa61f7045c88b5c665407b39`；sources `4c43ee634f0f9babfef81de5518892c8ca9f230bc42274365c6e3a7a5c328b96`
 - **Review**：ACCEPT（0 blocking；sha256 `d2fb53965e4148fe7f390f336fa1c59bcc6de8985838b3df875b69baee76fdf7`；bundle `3bfb9bf05124b225904afa37799c16b7329733fbdec2563c053c5d0099d4dde4`；content `911fe03d0b23c23d9cd2c82988c2a55271b7d5ebfa61f7045c88b5c665407b39`；sources `4c43ee634f0f9babfef81de5518892c8ca9f230bc42274365c6e3a7a5c328b96`）
+- **Owner 施工授權**：`OWNER_AUTHORIZED` → `AMBP_AUTHORIZED_FOR_CONSTRUCTION`（授權檔 `OWNER-AUTHORIZATION-2026-12-23-r14-construction.md`；sha256 `776df0416bef4f51b6631d61d416db4259cccc64d44bd4772fb4e3d2b70469e8`）。
 - **交付**：交付分支 `research/aes-v1.0.0-ambp-r14-2026-12-23`；最終 commit/remote readback 以 `delivery/remote-readback.json`、`delivery/readback-verification.json` 動態 receipts 為準。
 - **套件根**：`C:\Projects\Agent_Workspace\AES_Workspace\research\aes-v1.0.0-ambp-r14-review-2026-12-23\`
 

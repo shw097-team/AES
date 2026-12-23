@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "kind": "EvidenceCase",
+  "prior_conclusion": "AES-CKRS v1 僅為候選研究，尚無施工或發布授權。",
+  "findings": [
+    {
+      "outcome": "HIT",
+      "summary": "CKRS 0.6.0 repo artifact、AES profile/adapter 與 mounted runtime receipts 均已定位",
+      "locator_count": 7
+    }
+  ],
+  "sources": [
+    {
+      "id": "s_version",
+      "source_id": "s_version",
+      "locator": "file:VERSION.json:401",
+      "excerpt": "\"version\": \"0.6.0\",",
+      "digest": "df58a536938b9d1dc4bbe82d681d54cf0f4deabe79d0073ed9404c953b22f4ae",
+      "independence_group": "aes_workspace_ckrs_2026_12_23",
+      "authority": "local_owner_workspace",
+      "freshness": "2026-12-23"
+    },
+    {
+      "id": "s_profile_bind",
+      "source_id": "s_profile_bind",
+      "locator": "file:core/profiles/aes-joint.json:14",
+      "excerpt": "\"ckrs\": \"0.7.0\"",
+      "digest": "54d7134bd3c3a6480e9c1d6a868395124d15b8998e871705b496c06b621e5ee0",
+      "independence_group": "aes_workspace_ckrs_2026_12_23",
+      "authority": "local_owner_workspace",
+      "freshness": "2026-12-23"
+    },
+    {
+      "id": "s_profile_pin",
+      "source_id": "s_profile_pin",
+      "locator": "file:core/profiles/aes-joint.json:210",
+      "excerpt": "\"version\": \"0.6.0\",",
+      "digest": "54d7134bd3c3a6480e9c1d6a868395124d15b8998e871705b496c06b621e5ee0",
+      "independence_group": "aes_workspace_ckrs_2026_12_23",
+      "authority": "local_owner_workspace",
+      "freshness": "2026-12-23"
+    },
+    {
+      "id": "s_adapter",
+      "source_id": "s_adapter",
+      "locator": "file:src/aes/research_adapter.py:19",
+      "excerpt": "CKRS_VERSION = \"0.6.0\"",
+      "digest": "addbdb48e4540a7021c02c32918f60d76570c6aeb167938f767ead90e6a9fbfe",
+      "independence_group": "aes_workspace_ckrs_2026_12_23",
+      "authority": "local_owner_workspace",
+      "freshness": "2026-12-23"
+    },
+    {
+      "id": "s_cap",
+      "source_id": "s_cap",
+      "locator": "file:ckrs-capabilities.json:6",
+      "excerpt": "\"overall_status\": \"PARTIAL_BLOCKED_CAPABILITIES\",",
+      "digest": "295950209aa8be952fec45fd724e49050e5d2c7fdc97657f255d98ad7ccf9587",
+      "independence_group": "aes_workspace_ckrs_2026_12_23",
+      "authority": "local_owner_workspace",
+      "freshness": "2026-12-23"
+    },
+    {
+      "id": "s_qmd_ready",
+      "source_id": "s_qmd_ready",
+      "locator": "file:ckrs-qmd-doctor.json:5",
+      "excerpt": "\"ready\": false,",
+      "digest": "054b30642899dc917a7c2ad18bbe5825cb9fba88837f0fc662df009522f62a3c",
+      "independence_group": "aes_workspace_ckrs_2026_12_23",
+      "authority": "local_owner_workspace",
+      "freshness": "2026-12-23"
+    },
+    {
+      "id": "s_qmd_models",
+      "source_id": "s_qmd_models",
+      "locator": "file:ckrs-qmd-doctor.json:6",
+      "excerpt": "\"status\": \"MODELS_MISSING\",",
+      "digest": "054b30642899dc917a7c2ad18bbe5825cb9fba88837f0fc662df009522f62a3c",
+      "independence_group": "aes_workspace_ckrs_2026_12_23",
+      "authority": "local_owner_workspace",
+      "freshness": "2026-12-23"
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "C1_ckrs_060_primary_070_mounted",
+      "text": "CKRS 0.6.0 是 AES-CKRS 現行正式 primary；mounted 0.7.0 與 AES 0.11.0 product pin 0.6.0 不同。",
+      "material": true,
+      "support_refs": [
+        "s_version",
+        "s_profile_bind",
+        "s_profile_pin",
+        "s_adapter"
+      ],
+      "contrary_refs": [],
+      "contrary_disposition": "NONE",
+      "semantic_alignment": {
+        "aligned": true,
+        "source_id": "s_version",
+        "quote": "\"version\": \"0.6.0\","
+      }
+    },
+    {
+      "claim_id": "C2_cap_partial_qmd_models_missing",
+      "text": "mounted CKRS 0.7.0 capabilities 為 PARTIAL_BLOCKED_CAPABILITIES 且 QMD models missing。",
+      "material": true,
+      "support_refs": [
+        "s_cap",
+        "s_qmd_ready",
+        "s_qmd_models"
+      ],
+      "contrary_refs": [],
+      "contrary_disposition": "NONE",
+      "semantic_alignment": {
+        "aligned": true,
+        "source_id": "s_qmd_models",
+        "quote": "\"status\": \"MODELS_MISSING\","
+      }
+    }
+  ]
+}

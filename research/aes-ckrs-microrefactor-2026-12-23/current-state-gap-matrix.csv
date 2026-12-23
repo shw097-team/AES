@@ -1,0 +1,22 @@
+﻿id,domain,observed,evidence,target_or_action,priority,status
+CKRS-G01,版本/ABI,AES profile binding 0.7.0 vs product pin 0.6.0；doctor實回BINDING_MISMATCH；adapter硬釘0.6.0,aes-doctor-ckrs-0.7.0.json; AES/src/aes/research_adapter.py:19-21,單一 expected pin＋相容矩陣＋adapter/tests/doctor同步,P0,OPEN
+CKRS-G02,發布文件,"RELEASE-STATUS.md:25-26 224,596/52/97cd/1ba0 與實際ZIP 255,955/56/47cd/6ec矛盾","ckrs-0.6.0-artifact-check.json; RELEASE-STATUS.md:1,25-26",以實檔/同tree receipt修正文件，不改歷史bytes,P0,OPEN
+CKRS-G03,mounted 0.7 身分,0.7.0 tree 5419；無來源commit、無同tree回歸；runtime模組清單與0.6相同,ckrs-version.json; native lane-C file compare,0.7 provenance＋member-level對帳＋同tree回歸或退回0.6,P0,OPEN
+CKRS-G04,capabilities,18能力但overall PARTIAL_BLOCKED_CAPABILITIES；native_subagent_orchestration HOST_RECEIPT_REQUIRED,"ckrs-capabilities.json:6,35",真host child evidence或明確LIMITED；不得冒稱native parallel PASS,P1,LIMITED
+CKRS-G05,QMD,QMD 2.9.0 probe ok，3模型missing，ready=false,ckrs-qmd-doctor.json:5-6,授權下補模型/索引或維持lexical fallback；15s deadline,P0,OPEN
+CKRS-G06,KB ACL/U1,production endpoint WIRING_AVAILABLE_ENDPOINT_REQUIRED；KB fixture非真ACL；Tier2 U1未證,ckrs-capabilities.json; prior gap matrix,真endpoint/identity/ACL；GET-only/SSRF/TTL receipts,P0,OPEN
+CKRS-G07,AIKD,aikd runtime預設PARTIAL_PREVIEW；獨立NRTV/consent/DOC-00/EEE未全；來源/語義/正文三分母,AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/aikd.py:1-13,原始ZIP/NRTV及三分母逐項證據；未齊只preview,P0,OPEN
+CKRS-G08,242語料,10卷242 SRC rows僅機械索引，非逐條語義採納,source-inventory.json; gap-closure.md,242-row semantic ledger quote/locator/disposition/shard merge,P0,OPEN
+CKRS-G09,K02成本,歷史v0.5 COST_FAIL可查；無新Native/current/candidate telemetry,AES-CKRS/STATUS.md:36-46; gap-closure.md,4 strata×2 repeats三臂盲評；缺測NOT_MEASURED,P0,OPEN
+CKRS-G10,K05檢索,lexical/exact可用；QMD models missing；無15s/stale/ACL真實驗,ckrs-qmd-doctor.json; gap-closure.md,固定gold query集比較exact/recall/latency/stale/acl,P0,OPEN
+CKRS-G11,K06 context,brief/summary-first存在；無minimal vs full mandatory constraints實測,plan:208-218; gap-closure.md,移除約束/stale/錯scope負例；progressive disclosure,P1,OPEN
+CKRS-G12,K07 DAG,本輪及前回合O0-O8狀態、O4 gap→O1b/O3b、O6 challenge均有receipt,jit-state.json; prior jit-state.json,保持條件式gap/challenge；audit PASS≠語義PASS,P1,PASS_STRUCTURAL_LOCAL
+CKRS-G13,K08 Prefab,vault/freshness方法存在；無qualified prefab跨域負測/ACL撤權/consumer,plan:234-244; gap-closure.md,版本/前提/到期/跨域負例/真consumer/失效,P1,OPEN
+CKRS-G14,K09 Evidence/RRR,evidence-verify四軸可跑；本輪2/2 INSUFFICIENT(1 origin)；fresh RRR未跑,evidence/evidence-result.json; challenges/o6/challenge-result.json,真雙origin/quote semantic/fresh independent reviewer,P0,OPEN
+CKRS-G15,K10 C08 RCA,C08方法存在；無同repro競爭假說實驗/FDE handoff consumer,plan:260-270; gap-closure.md,隔離單變量鑑別；未證UNVERIFIED；不寫canonical,P1,OPEN
+CKRS-G16,K11交接,research_adapter/結構bridge存在；0.7被拒；無OIRP/SBB/FDE同digest真reading,AES/src/aes/research_adapter.py:19-21; gap-closure.md,同digest consumer receipts；拒orphan/cross-host cached PASS,P0,OPEN
+CKRS-G17,路由重疊,engineering_fault同時觸發多路CKRS/RCA，需typed features,AES/src/aes/capability_routing.py; plan:494-497,typed root trigger/strict migration/regression負例,P1,OPEN
+CKRS-G18,Gate命名,K-G01..18與R0 G01..12、Release G01..12、CORE/FDE gates同號不同義,plan:374-393; prior report,namespace+crosswalk；禁以同號互認,P0,OPEN
+CKRS-G19,R0-16子義務,主計畫48子義務未覆蓋R0-16；K04對R0-07非取代R0-16,prior report; plan:299,補R0-16四子義務或明示mapping,P0,OPEN
+CKRS-G20,v1終態,無v1 Owner CR、FSOC/Oracle、同subject ABAR、fresh FSAR、真安裝/回滾/release,AES/AMBP/r12; plan:499-508,K12交R0-18；施工後fresh FSAR＋唯一verify_accept＋release readback,P0,NOT_RUN
+CKRS-G21,歷史成本/反例,v0.5 COST_FAIL、0.6.1/.2 deprecated；不可抹除,AES-CKRS/STATUS.md:36-46; VERSION.json,保留反證；無新telemetry不宣稱優勢,P0,PRESERVED

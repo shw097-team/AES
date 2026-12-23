@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "kind": "NativeDispatchPlan",
+  "created_at": "2026-12-23T07:17:02.144030+00:00",
+  "plan_kind": "fanout",
+  "question": "AES-CKRS 微重構升級：版本、AIKD、檢索、O0-O8、Evidence、Prefab、交接與現況落差",
+  "shape": "HYPOTHESIS_SPLIT",
+  "sources": [
+    "source/AES v1.0.0 全棧全域面微重構升級/研究計劃/AES-CKRS_微重構升級_研究計劃.md",
+    "source/AES v1.0.0 全棧全域面微重構升級/AES-CKRS_微重構升級藍圖.md",
+    "source/AES v1.0.0 全棧全域面微重構升級/AES_v1.0.0_全棧完整正式版暨雙核心協同全域微重構升級藍圖.md",
+    "source/AES v1.0.0 全棧全域面微重構升級/AES v1.0.0 全棧全域面微重構升級_討論.md",
+    "research/aes-v1.0.0-fullstack-microrefactor-2026-12-23/research-report.md"
+  ],
+  "lanes": [
+    {
+      "lane": "lane-1",
+      "prompt_path": "native-plan/lane-1.md",
+      "prompt_sha256": "0d38f35f74e6c38326e68923da4ef357b0e391dc7126eb74d8f6527eeeb67885",
+      "read_only": true,
+      "canonical_writer": false
+    },
+    {
+      "lane": "lane-2",
+      "prompt_path": "native-plan/lane-2.md",
+      "prompt_sha256": "53ec3dd5fb6c173a2224894020f5af9c0d67631cb928583d56aec986b933bb4f",
+      "read_only": true,
+      "canonical_writer": false
+    },
+    {
+      "lane": "lane-3",
+      "prompt_path": "native-plan/lane-3.md",
+      "prompt_sha256": "9452cd8ad7ed35ec2432e77216959128f0393f27007a3031c19f0b7e2a2acfb5",
+      "read_only": true,
+      "canonical_writer": false
+    }
+  ],
+  "max_depth": 1,
+  "execution_backend": "HOST_NATIVE_SUBAGENT_REQUIRED",
+  "scheduler_created": false,
+  "python_worker_fixture": false,
+  "host_action_required": true,
+  "host_tool_contract": [
+    "spawn_agent (or host equivalent) per lane with the lane prompt",
+    "wait_agent / result handoff into Main",
+    "close_agent / send_input for cancellation, budget and resume",
+    "Main merges candidates as the single canonical writer; no majority vote",
+    "seal only actual host session/rollout evidence for acceptance"
+  ]
+}

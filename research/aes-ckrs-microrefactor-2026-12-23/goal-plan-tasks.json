@@ -1,0 +1,706 @@
+{
+  "schema_version": 1,
+  "kind": "GoalPlanTasks",
+  "goal": {
+    "objective": "完成 AES-CKRS 微重構 R0 研究整合、K01–K12 DAG、PLAN/TASKS、證據與推送",
+    "status": "LIMITED",
+    "construction_authorized": false,
+    "host_authenticity_verified": false
+  },
+  "plan": {
+    "schema_version": 1,
+    "kind": "AesCkrsR0DynamicDAG",
+    "created_at": "2026-12-23T07:26:36.591806+00:00",
+    "subject": "6a11fa9870a674c336712f65616215bf11c6e196",
+    "status": "LIMITED",
+    "authority": "candidate_only",
+    "construction_authorized": false,
+    "host_authenticity_verified": false,
+    "packages": [
+      {
+        "id": "K01",
+        "parent": "R0-06",
+        "dependencies": [],
+        "artifact": "version-matrix.json",
+        "status": "NOT_RUN",
+        "research_status": "PARTIAL_LOCAL",
+        "gate_scope": "K-G01..K-G18",
+        "note": "Candidate plan reports NOT_RUN for all K packages; this run adds only local/structural evidence, not full acceptance."
+      },
+      {
+        "id": "K02",
+        "parent": "R0-17",
+        "dependencies": [
+          "K01"
+        ],
+        "artifact": "cee-raw.jsonl",
+        "status": "NOT_RUN",
+        "research_status": "NOT_RUN",
+        "gate_scope": "K-G01..K-G18",
+        "note": "Candidate plan reports NOT_RUN for all K packages; this run adds only local/structural evidence, not full acceptance."
+      },
+      {
+        "id": "K03",
+        "parent": "R0-07",
+        "dependencies": [
+          "K01"
+        ],
+        "artifact": "aikd-obligations.tsv",
+        "status": "NOT_RUN",
+        "research_status": "PARTIAL_LOCAL",
+        "gate_scope": "K-G01..K-G18",
+        "note": "Candidate plan reports NOT_RUN for all K packages; this run adds only local/structural evidence, not full acceptance."
+      },
+      {
+        "id": "K04",
+        "parent": "R0-07",
+        "dependencies": [
+          "K03"
+        ],
+        "artifact": "corpus-coverage.tsv",
+        "status": "NOT_RUN",
+        "research_status": "OPEN_GAP",
+        "gate_scope": "K-G01..K-G18",
+        "note": "Candidate plan reports NOT_RUN for all K packages; this run adds only local/structural evidence, not full acceptance."
+      },
+      {
+        "id": "K05",
+        "parent": "R0-08",
+        "dependencies": [
+          "K01"
+        ],
+        "artifact": "retrieval-trials.jsonl",
+        "status": "NOT_RUN",
+        "research_status": "PARTIAL_LOCAL",
+        "gate_scope": "K-G01..K-G18",
+        "note": "Candidate plan reports NOT_RUN for all K packages; this run adds only local/structural evidence, not full acceptance."
+      },
+      {
+        "id": "K06",
+        "parent": "R0-13",
+        "dependencies": [
+          "K03",
+          "K05"
+        ],
+        "artifact": "context-contract.json",
+        "status": "NOT_RUN",
+        "research_status": "PARTIAL_DESIGN",
+        "gate_scope": "K-G01..K-G18",
+        "note": "Candidate plan reports NOT_RUN for all K packages; this run adds only local/structural evidence, not full acceptance."
+      },
+      {
+        "id": "K07",
+        "parent": "R0-06",
+        "dependencies": [
+          "K01",
+          "K02",
+          "K05"
+        ],
+        "artifact": "jit-state.json",
+        "status": "NOT_RUN",
+        "research_status": "PASS_STRUCTURAL_LOCAL",
+        "gate_scope": "K-G01..K-G18",
+        "note": "Candidate plan reports NOT_RUN for all K packages; this run adds only local/structural evidence, not full acceptance."
+      },
+      {
+        "id": "K08",
+        "parent": "R0-14",
+        "dependencies": [
+          "K06",
+          "K07"
+        ],
+        "artifact": "prefab-eval.json",
+        "status": "NOT_RUN",
+        "research_status": "PARTIAL_DESIGN",
+        "gate_scope": "K-G01..K-G18",
+        "note": "Candidate plan reports NOT_RUN for all K packages; this run adds only local/structural evidence, not full acceptance."
+      },
+      {
+        "id": "K09",
+        "parent": "R0-15",
+        "dependencies": [
+          "K07"
+        ],
+        "artifact": "claim-ledger.jsonl",
+        "status": "NOT_RUN",
+        "research_status": "PARTIAL_LOCAL",
+        "gate_scope": "K-G01..K-G18",
+        "note": "Candidate plan reports NOT_RUN for all K packages; this run adds only local/structural evidence, not full acceptance."
+      },
+      {
+        "id": "K10",
+        "parent": "R0-12",
+        "dependencies": [
+          "K07",
+          "K09"
+        ],
+        "artifact": "rca-handoff.json",
+        "status": "NOT_RUN",
+        "research_status": "PARTIAL_DESIGN",
+        "gate_scope": "K-G01..K-G18",
+        "note": "Candidate plan reports NOT_RUN for all K packages; this run adds only local/structural evidence, not full acceptance."
+      },
+      {
+        "id": "K11",
+        "parent": "R0-08",
+        "dependencies": [
+          "K03",
+          "K05",
+          "K06",
+          "K09"
+        ],
+        "artifact": "consumer-receipts.jsonl",
+        "status": "NOT_RUN",
+        "research_status": "PARTIAL_STRUCTURAL",
+        "gate_scope": "K-G01..K-G18",
+        "note": "Candidate plan reports NOT_RUN for all K packages; this run adds only local/structural evidence, not full acceptance."
+      },
+      {
+        "id": "K12",
+        "parent": "R0-18",
+        "dependencies": [
+          "K02",
+          "K04",
+          "K08",
+          "K10",
+          "K11"
+        ],
+        "artifact": "research-handoff.json",
+        "status": "NOT_RUN",
+        "research_status": "NOT_RUN_FOR_V1",
+        "gate_scope": "K-G01..K-G18",
+        "note": "Candidate plan reports NOT_RUN for all K packages; this run adds only local/structural evidence, not full acceptance."
+      }
+    ],
+    "gates": [
+      {
+        "id": "K-G01",
+        "name": "Baseline/Scope",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "K-G02",
+        "name": "Version identity",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "K-G03",
+        "name": "Source Coverage",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "K-G04",
+        "name": "ACL/KB/Parser",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "K-G05",
+        "name": "Retrieval freshness",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "K-G06",
+        "name": "Public U1 & consent",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "K-G07",
+        "name": "AIKD Preservation",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "K-G08",
+        "name": "Dynamic Research",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "K-G09",
+        "name": "Evidence Contract",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "K-G10",
+        "name": "Cache & Prefabs",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "K-G11",
+        "name": "AIKD Replacement",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "K-G12",
+        "name": "RRR/Compiler",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "K-G13",
+        "name": "C08 RCA",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "K-G14",
+        "name": "Effect/Permission",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "K-G15",
+        "name": "Budget & Native",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "K-G16",
+        "name": "Project regressions",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "K-G17",
+        "name": "Package/CI",
+        "status": "NOT_RUN"
+      },
+      {
+        "id": "K-G18",
+        "name": "Full Scope/Release",
+        "status": "NOT_RUN"
+      }
+    ],
+    "test_tracking_pairs": 63,
+    "cr_open_range": "CR_OPEN-K01..K36",
+    "plan_status": "FAIL-CLOSED"
+  },
+  "tasks": [
+    {
+      "id": "CKRS-ENV-01",
+      "phase": "research_done",
+      "status": "DONE_LOCAL",
+      "priority": "P0",
+      "evidence": [
+        "aes-version.json",
+        "ckrs-version.json",
+        "aes-doctor-ckrs-0.7.0.json"
+      ]
+    },
+    {
+      "id": "CKRS-ENV-02",
+      "phase": "research_done",
+      "status": "DONE_LOCAL",
+      "priority": "P0",
+      "evidence": [
+        "ckrs-capabilities.json",
+        "ckrs-qmd-doctor.json"
+      ]
+    },
+    {
+      "id": "CKRS-ART-01",
+      "phase": "research_done",
+      "status": "DONE_LOCAL",
+      "priority": "P0",
+      "evidence": [
+        "ckrs-0.6.0-artifact-check.json",
+        "ckrs-0.6.0-version.json"
+      ]
+    },
+    {
+      "id": "CKRS-METHOD-01",
+      "phase": "research_done",
+      "status": "DONE_LOCAL",
+      "priority": "P0",
+      "evidence": [
+        "brief.json",
+        "jit-state.json"
+      ]
+    },
+    {
+      "id": "CKRS-LANE-01",
+      "phase": "research_done",
+      "status": "DONE_LOCAL",
+      "priority": "P0",
+      "evidence": [
+        "native-plan/native-plan.json"
+      ]
+    },
+    {
+      "id": "CKRS-SEARCH-01",
+      "phase": "research_done",
+      "status": "DONE_LOCAL",
+      "priority": "P0",
+      "evidence": [
+        "searches/k12/query-ledger.json",
+        "searches/aikd/query-ledger.json"
+      ]
+    },
+    {
+      "id": "CKRS-EXT-01",
+      "phase": "research_done",
+      "status": "DONE_LOCAL",
+      "priority": "P0",
+      "evidence": [
+        "external-research.md"
+      ]
+    },
+    {
+      "id": "CKRS-CANON-01",
+      "phase": "research_done",
+      "status": "DONE_LOCAL",
+      "priority": "P0",
+      "evidence": [
+        "research-report.md",
+        "report-audit.json"
+      ]
+    },
+    {
+      "id": "CKRS-EVID-01",
+      "phase": "research_done",
+      "status": "DONE_LOCAL",
+      "priority": "P0",
+      "evidence": [
+        "evidence/evidence-result.json"
+      ]
+    },
+    {
+      "id": "CKRS-CHAL-01",
+      "phase": "research_done",
+      "status": "DONE_LOCAL",
+      "priority": "P0",
+      "evidence": [
+        "challenges/o6/challenge-result.json"
+      ]
+    },
+    {
+      "id": "CKRS-GAP-01",
+      "phase": "research_done",
+      "status": "DONE_LOCAL",
+      "priority": "P0",
+      "evidence": [
+        "gap-closure.md"
+      ]
+    },
+    {
+      "id": "CKRS-DELIV-01",
+      "phase": "research_done",
+      "status": "DONE_LOCAL",
+      "priority": "P0",
+      "evidence": [
+        "delivery-manifest.json",
+        "query-summary.json"
+      ]
+    },
+    {
+      "id": "K01",
+      "phase": "K_research_package",
+      "status": "PARTIAL_LOCAL",
+      "priority": "P0",
+      "parent": "R0-06",
+      "depends_on": [],
+      "artifact": "version-matrix.json",
+      "evidence": [
+        "k-plan-dag.json",
+        "PLAN.md"
+      ]
+    },
+    {
+      "id": "K02",
+      "phase": "K_research_package",
+      "status": "NOT_RUN",
+      "priority": "P0",
+      "parent": "R0-17",
+      "depends_on": [
+        "K01"
+      ],
+      "artifact": "cee-raw.jsonl",
+      "evidence": [
+        "k-plan-dag.json",
+        "PLAN.md"
+      ]
+    },
+    {
+      "id": "K03",
+      "phase": "K_research_package",
+      "status": "PARTIAL_LOCAL",
+      "priority": "P0",
+      "parent": "R0-07",
+      "depends_on": [
+        "K01"
+      ],
+      "artifact": "aikd-obligations.tsv",
+      "evidence": [
+        "k-plan-dag.json",
+        "PLAN.md"
+      ]
+    },
+    {
+      "id": "K04",
+      "phase": "K_research_package",
+      "status": "OPEN_GAP",
+      "priority": "P0",
+      "parent": "R0-07",
+      "depends_on": [
+        "K03"
+      ],
+      "artifact": "corpus-coverage.tsv",
+      "evidence": [
+        "k-plan-dag.json",
+        "PLAN.md"
+      ]
+    },
+    {
+      "id": "K05",
+      "phase": "K_research_package",
+      "status": "PARTIAL_LOCAL",
+      "priority": "P0",
+      "parent": "R0-08",
+      "depends_on": [
+        "K01"
+      ],
+      "artifact": "retrieval-trials.jsonl",
+      "evidence": [
+        "k-plan-dag.json",
+        "PLAN.md"
+      ]
+    },
+    {
+      "id": "K06",
+      "phase": "K_research_package",
+      "status": "PARTIAL_DESIGN",
+      "priority": "P0",
+      "parent": "R0-13",
+      "depends_on": [
+        "K03",
+        "K05"
+      ],
+      "artifact": "context-contract.json",
+      "evidence": [
+        "k-plan-dag.json",
+        "PLAN.md"
+      ]
+    },
+    {
+      "id": "K07",
+      "phase": "K_research_package",
+      "status": "PASS_STRUCTURAL_LOCAL",
+      "priority": "P0",
+      "parent": "R0-06",
+      "depends_on": [
+        "K01",
+        "K02",
+        "K05"
+      ],
+      "artifact": "jit-state.json",
+      "evidence": [
+        "k-plan-dag.json",
+        "PLAN.md"
+      ]
+    },
+    {
+      "id": "K08",
+      "phase": "K_research_package",
+      "status": "PARTIAL_DESIGN",
+      "priority": "P0",
+      "parent": "R0-14",
+      "depends_on": [
+        "K06",
+        "K07"
+      ],
+      "artifact": "prefab-eval.json",
+      "evidence": [
+        "k-plan-dag.json",
+        "PLAN.md"
+      ]
+    },
+    {
+      "id": "K09",
+      "phase": "K_research_package",
+      "status": "PARTIAL_LOCAL",
+      "priority": "P0",
+      "parent": "R0-15",
+      "depends_on": [
+        "K07"
+      ],
+      "artifact": "claim-ledger.jsonl",
+      "evidence": [
+        "k-plan-dag.json",
+        "PLAN.md"
+      ]
+    },
+    {
+      "id": "K10",
+      "phase": "K_research_package",
+      "status": "PARTIAL_DESIGN",
+      "priority": "P0",
+      "parent": "R0-12",
+      "depends_on": [
+        "K07",
+        "K09"
+      ],
+      "artifact": "rca-handoff.json",
+      "evidence": [
+        "k-plan-dag.json",
+        "PLAN.md"
+      ]
+    },
+    {
+      "id": "K11",
+      "phase": "K_research_package",
+      "status": "PARTIAL_STRUCTURAL",
+      "priority": "P0",
+      "parent": "R0-08",
+      "depends_on": [
+        "K03",
+        "K05",
+        "K06",
+        "K09"
+      ],
+      "artifact": "consumer-receipts.jsonl",
+      "evidence": [
+        "k-plan-dag.json",
+        "PLAN.md"
+      ]
+    },
+    {
+      "id": "K12",
+      "phase": "K_research_package",
+      "status": "NOT_RUN_FOR_V1",
+      "priority": "P0",
+      "parent": "R0-18",
+      "depends_on": [
+        "K02",
+        "K04",
+        "K08",
+        "K10",
+        "K11"
+      ],
+      "artifact": "research-handoff.json",
+      "evidence": [
+        "k-plan-dag.json",
+        "PLAN.md"
+      ]
+    },
+    {
+      "id": "CR-K01-01",
+      "phase": "cr_or_v1_gate",
+      "status": "BLOCKED_OWNER_DECISION",
+      "priority": "P0",
+      "description": "裁決 CKRS product pin 0.6.0 vs mounted 0.7.0；同步 adapter/profile/doctor/tests 或退回 0.6.0",
+      "depends_on": []
+    },
+    {
+      "id": "CR-K01-02",
+      "phase": "cr_or_v1_gate",
+      "status": "OPEN",
+      "priority": "P0",
+      "description": "修正 RELEASE-STATUS stale 段（保留歷史 bytes）",
+      "depends_on": []
+    },
+    {
+      "id": "CR-K01-03",
+      "phase": "cr_or_v1_gate",
+      "status": "OPEN",
+      "priority": "P0",
+      "description": "取得 0.7.0 來源 commit/同 tree 回歸/功能差異證據",
+      "depends_on": [
+        "CKRS-ART-01"
+      ]
+    },
+    {
+      "id": "CR-GATE-01",
+      "phase": "cr_or_v1_gate",
+      "status": "OPEN",
+      "priority": "P0",
+      "description": "建 Gate namespace 與 no-cross-recognition crosswalk",
+      "depends_on": []
+    },
+    {
+      "id": "CR-CROSS-01",
+      "phase": "cr_or_v1_gate",
+      "status": "OPEN",
+      "priority": "P0",
+      "description": "K36/R0-15/藍圖/CORE CR 一對一 crosswalk",
+      "depends_on": []
+    },
+    {
+      "id": "CR-R016-01",
+      "phase": "cr_or_v1_gate",
+      "status": "OPEN",
+      "priority": "P0",
+      "description": "補 R0-16 四項子義務與 K04 mapping",
+      "depends_on": []
+    },
+    {
+      "id": "CR-RRR-01",
+      "phase": "cr_or_v1_gate",
+      "status": "OPEN",
+      "priority": "P0",
+      "description": "訂 RRR 風險分級（輕薄快路 vs 高風險雙源/fresh）",
+      "depends_on": []
+    },
+    {
+      "id": "CR-ROUTE-01",
+      "phase": "cr_or_v1_gate",
+      "status": "OPEN",
+      "priority": "P0",
+      "description": "精化 engineering_fault 三路重疊與 strict migration",
+      "depends_on": []
+    },
+    {
+      "id": "V1-PRE-01",
+      "phase": "cr_or_v1_gate",
+      "status": "BLOCKED_NOT_AUTHORIZED",
+      "priority": "P1",
+      "description": "K01–K11 必要證據齊；QMD/NRTV/telemetry/consumer raw",
+      "depends_on": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K05",
+        "K06",
+        "K08",
+        "K09",
+        "K10",
+        "K11"
+      ]
+    },
+    {
+      "id": "V1-PRE-02",
+      "phase": "cr_or_v1_gate",
+      "status": "BLOCKED_NOT_AUTHORIZED",
+      "priority": "P1",
+      "description": "K12→fresh RRR→Owner CR→唯一AMBP",
+      "depends_on": [
+        "K12"
+      ]
+    },
+    {
+      "id": "V1-PRE-03",
+      "phase": "cr_or_v1_gate",
+      "status": "BLOCKED_NOT_AUTHORIZED",
+      "priority": "P1",
+      "description": "同subject ABAR→Grant",
+      "depends_on": [
+        "V1-PRE-02"
+      ]
+    },
+    {
+      "id": "V1-BUILD-01",
+      "phase": "cr_or_v1_gate",
+      "status": "BLOCKED_NOT_AUTHORIZED",
+      "priority": "P1",
+      "description": "FDE bounded Execute/Assure/Deliver",
+      "depends_on": [
+        "V1-PRE-03"
+      ]
+    },
+    {
+      "id": "V1-CLOSE-01",
+      "phase": "cr_or_v1_gate",
+      "status": "BLOCKED_NOT_AUTHORIZED",
+      "priority": "P1",
+      "description": "新FSOC/Oracle/evidence/fresh FSAR/install/rollback/readback",
+      "depends_on": [
+        "V1-BUILD-01"
+      ]
+    }
+  ],
+  "canonical_report": "research-report.md",
+  "generated_at": "2026-12-23T07:27:29.639389+00:00"
+}

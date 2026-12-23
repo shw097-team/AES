@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "kind": "QMDDoctorResult",
+  "ok": true,
+  "ready": false,
+  "status": "MODELS_MISSING",
+  "expected": {
+    "version": "2.9.0",
+    "commit": "aa247d0ee2e5dc3b83e1270714c0f06ca94e2514",
+    "models": [
+      "embeddinggemma-300M-Q8_0.gguf",
+      "qmd-query-expansion-1.7B-q4_k_m.gguf",
+      "qwen3-reranker-0.6b-q8_0.gguf"
+    ]
+  },
+  "qmd": {
+    "env_bin_present": true,
+    "env_node_present": true,
+    "bin": "<host-home>/.cache/ckrs\\tools\\qmd-2.9.0\\node_modules\\@tobilu\\qmd\\bin\\qmd",
+    "node": "<host-node>/node.exe",
+    "requires_node": true,
+    "node_present": true,
+    "version": "2.9.0",
+    "version_matches_pin": true
+  },
+  "probe": {
+    "attempted": true,
+    "exit": 0,
+    "stdout": "qmd 2.9.0 (aa247d0)",
+    "stderr": "",
+    "version_observed": "2.9.0",
+    "ok": true
+  },
+  "models": {
+    "cache_dir": "<run-dir>\\qmd-cache\\qmd\\models",
+    "required": [
+      "embeddinggemma-300M-Q8_0.gguf",
+      "qmd-query-expansion-1.7B-q4_k_m.gguf",
+      "qwen3-reranker-0.6b-q8_0.gguf"
+    ],
+    "present": [],
+    "missing": [
+      "embeddinggemma-300M-Q8_0.gguf",
+      "qmd-query-expansion-1.7B-q4_k_m.gguf",
+      "qwen3-reranker-0.6b-q8_0.gguf"
+    ],
+    "ready": false,
+    "check": "filename_presence_only"
+  },
+  "limitations": [
+    "no network access and no model downloads",
+    "model check verifies expected filenames only, not model digests",
+    "probe executes only the configured QMD binary with --version"
+  ]
+}

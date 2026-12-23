@@ -1,0 +1,147 @@
+{
+  "subject": "6a11fa9870a674c336712f65616215bf11c6e196",
+  "status": "FAIL-CLOSED",
+  "packages": [
+    {
+      "id": "K01",
+      "parent": "R0-06",
+      "dependencies": [],
+      "artifact": "version-matrix.json",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "K02",
+      "parent": "R0-17",
+      "dependencies": [
+        "K01"
+      ],
+      "artifact": "cee-raw.jsonl",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "K03",
+      "parent": "R0-07",
+      "dependencies": [
+        "K01"
+      ],
+      "artifact": "aikd-obligations.tsv",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "K04",
+      "parent": "R0-07",
+      "dependencies": [
+        "K03"
+      ],
+      "artifact": "corpus-coverage.tsv",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "K05",
+      "parent": "R0-08",
+      "dependencies": [
+        "K01"
+      ],
+      "artifact": "retrieval-trials.jsonl",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "K06",
+      "parent": "R0-13",
+      "dependencies": [
+        "K03",
+        "K05"
+      ],
+      "artifact": "context-contract.json",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "K07",
+      "parent": "R0-06",
+      "dependencies": [
+        "K01",
+        "K02",
+        "K05"
+      ],
+      "artifact": "jit-state.json",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "K08",
+      "parent": "R0-14",
+      "dependencies": [
+        "K06",
+        "K07"
+      ],
+      "artifact": "prefab-eval.json",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "K09",
+      "parent": "R0-15",
+      "dependencies": [
+        "K07"
+      ],
+      "artifact": "claim-ledger.jsonl",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "K10",
+      "parent": "R0-12",
+      "dependencies": [
+        "K07",
+        "K09"
+      ],
+      "artifact": "rca-handoff.json",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "K11",
+      "parent": "R0-08",
+      "dependencies": [
+        "K03",
+        "K05",
+        "K06",
+        "K09"
+      ],
+      "artifact": "consumer-receipts.jsonl",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "K12",
+      "parent": "R0-18",
+      "dependencies": [
+        "K02",
+        "K04",
+        "K08",
+        "K10",
+        "K11"
+      ],
+      "artifact": "research-handoff.json",
+      "status": "NOT_RUN"
+    }
+  ],
+  "required_candidate_gates": [
+    "K-G01",
+    "K-G02",
+    "K-G03",
+    "K-G04",
+    "K-G05",
+    "K-G06",
+    "K-G07",
+    "K-G08",
+    "K-G09",
+    "K-G10",
+    "K-G11",
+    "K-G12",
+    "K-G13",
+    "K-G14",
+    "K-G15",
+    "K-G16",
+    "K-G17",
+    "K-G18"
+  ],
+  "authority": "candidate_only",
+  "research_gate": "fresh RRR and R0-18",
+  "construction_authorized": false
+}

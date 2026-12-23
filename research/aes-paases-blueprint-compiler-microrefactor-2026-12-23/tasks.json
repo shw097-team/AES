@@ -1,0 +1,384 @@
+{
+  "schema_version": 1,
+  "kind": "AesPaasesBlueprintCompilerResearchTasks",
+  "research_status": "LIMITED",
+  "tasks": [
+    {
+      "id": "BC-ENV-01",
+      "phase": "research_done",
+      "status": "DONE_LOCAL",
+      "priority": "P0"
+    },
+    {
+      "id": "BC-ENV-02",
+      "phase": "research_done",
+      "status": "DONE_LOCAL",
+      "priority": "P0"
+    },
+    {
+      "id": "BC-ENV-03",
+      "phase": "research_done",
+      "status": "DONE_LOCAL",
+      "priority": "P0"
+    },
+    {
+      "id": "BC-ENV-04",
+      "phase": "research_done",
+      "status": "DONE_LOCAL",
+      "priority": "P0"
+    },
+    {
+      "id": "BC-METHOD-01",
+      "phase": "research_done",
+      "status": "DONE_LOCAL",
+      "priority": "P0"
+    },
+    {
+      "id": "BC-LANE-01",
+      "phase": "research_done",
+      "status": "DONE_LOCAL",
+      "priority": "P0"
+    },
+    {
+      "id": "BC-EXT-01",
+      "phase": "research_done",
+      "status": "DONE_LOCAL",
+      "priority": "P0"
+    },
+    {
+      "id": "BC-CANON-01",
+      "phase": "research_done",
+      "status": "DONE_LOCAL",
+      "priority": "P0"
+    },
+    {
+      "id": "BC-EVID-01",
+      "phase": "research_done",
+      "status": "DONE_LOCAL",
+      "priority": "P0"
+    },
+    {
+      "id": "BC-GAP-01",
+      "phase": "research_done",
+      "status": "DONE_LOCAL",
+      "priority": "P0"
+    },
+    {
+      "id": "BC-DELIV-01",
+      "phase": "research_done",
+      "status": "DONE_LOCAL",
+      "priority": "P0"
+    },
+    {
+      "id": "BC01",
+      "phase": "BC_research_package",
+      "status": "INSUFFICIENT_OPEN_P0",
+      "priority": "P0",
+      "global_parent": "R0-02",
+      "depends_on": [],
+      "artifact": "每能力有實際函式/測試/版本，無未知 P0",
+      "evidence": [
+        "bc-plan-dag.json",
+        "PLAN.md"
+      ]
+    },
+    {
+      "id": "BC02",
+      "phase": "BC_research_package",
+      "status": "PARTIAL",
+      "priority": "P0",
+      "global_parent": "R0-04",
+      "depends_on": [
+        "BC01"
+      ],
+      "artifact": "唯一 writer/plan/terminal；無第四 runtime",
+      "evidence": [
+        "bc-plan-dag.json",
+        "PLAN.md"
+      ]
+    },
+    {
+      "id": "BC03",
+      "phase": "BC_research_package",
+      "status": "PARTIAL",
+      "priority": "P0",
+      "global_parent": "R0-09",
+      "depends_on": [
+        "BC01",
+        "BC02"
+      ],
+      "artifact": "全部 mandatory atom 有 disposition；衝突 HOLD",
+      "evidence": [
+        "bc-plan-dag.json",
+        "PLAN.md"
+      ]
+    },
+    {
+      "id": "BC04",
+      "phase": "BC_research_package",
+      "status": "BLOCKED_PARTIAL",
+      "priority": "P0",
+      "global_parent": "R0-07",
+      "depends_on": [
+        "BC03",
+        "K03",
+        "K09"
+      ],
+      "artifact": "原意不被 SUPPORT 升格；真 consumer",
+      "evidence": [
+        "bc-plan-dag.json",
+        "PLAN.md"
+      ]
+    },
+    {
+      "id": "BC05",
+      "phase": "BC_research_package",
+      "status": "PARTIAL_OPEN_P0",
+      "priority": "P0",
+      "global_parent": "R0-10",
+      "depends_on": [
+        "BC01",
+        "BC04"
+      ],
+      "artifact": "一份 decision 兩消費；無 grant 不安裝",
+      "evidence": [
+        "bc-plan-dag.json",
+        "PLAN.md"
+      ]
+    },
+    {
+      "id": "BC06",
+      "phase": "BC_research_package",
+      "status": "PARTIAL_OPEN_P0",
+      "priority": "P0",
+      "global_parent": "R0-09",
+      "depends_on": [
+        "BC03",
+        "BC04",
+        "BC05"
+      ],
+      "artifact": "未變節點穩定、受影響失效、零孤兒",
+      "evidence": [
+        "bc-plan-dag.json",
+        "PLAN.md"
+      ]
+    },
+    {
+      "id": "BC07",
+      "phase": "BC_research_package",
+      "status": "PARTIAL",
+      "priority": "P0",
+      "global_parent": "R0-09",
+      "depends_on": [
+        "BC06"
+      ],
+      "artifact": "無漏 mandatory，無不適用工具強制",
+      "evidence": [
+        "bc-plan-dag.json",
+        "PLAN.md"
+      ]
+    },
+    {
+      "id": "BC08",
+      "phase": "BC_research_package",
+      "status": "PARTIAL",
+      "priority": "P0",
+      "global_parent": "R0-13",
+      "depends_on": [
+        "BC02",
+        "BC06",
+        "BC07",
+        "K06"
+      ],
+      "artifact": "必需約束零遺失；唯一 plan",
+      "evidence": [
+        "bc-plan-dag.json",
+        "PLAN.md"
+      ]
+    },
+    {
+      "id": "BC09",
+      "phase": "BC_research_package",
+      "status": "OPEN",
+      "priority": "P0",
+      "global_parent": "R0-14",
+      "depends_on": [
+        "BC08",
+        "K08"
+      ],
+      "artifact": "無單次成功自升格；失效 fallback",
+      "evidence": [
+        "bc-plan-dag.json",
+        "PLAN.md"
+      ]
+    },
+    {
+      "id": "BC10",
+      "phase": "BC_research_package",
+      "status": "OPEN",
+      "priority": "P0",
+      "global_parent": "R0-17",
+      "depends_on": [
+        "BC08",
+        "BC09",
+        "K02"
+      ],
+      "artifact": "缺值 null；描述性不作 superiority gate",
+      "evidence": [
+        "bc-plan-dag.json",
+        "PLAN.md"
+      ]
+    },
+    {
+      "id": "BC11",
+      "phase": "BC_research_package",
+      "status": "BLOCKED",
+      "priority": "P0",
+      "global_parent": "R0-05",
+      "depends_on": [
+        "BC06",
+        "BC08",
+        "K09"
+      ],
+      "artifact": "舊 review 無法准入；無自審",
+      "evidence": [
+        "bc-plan-dag.json",
+        "PLAN.md"
+      ]
+    },
+    {
+      "id": "BC12",
+      "phase": "BC_research_package",
+      "status": "NOT_RUN_FOR_V1",
+      "priority": "P0",
+      "global_parent": "R0-18",
+      "depends_on": [
+        "BC01-BC11"
+      ],
+      "artifact": "全部 P0 關閉或明確阻斷；不直接施工",
+      "evidence": [
+        "bc-plan-dag.json",
+        "PLAN.md"
+      ]
+    },
+    {
+      "id": "CR-BC01-01",
+      "phase": "cr_or_construction",
+      "status": "BLOCKED_OWNER_DECISION",
+      "priority": "P0",
+      "description": "釘版本六欄；修 0.5.0/0.4.0 vs 0.4.0/0.2.0 與 ZIP hash 錯位"
+    },
+    {
+      "id": "CR-BC01-02",
+      "phase": "cr_or_construction",
+      "status": "OPEN",
+      "priority": "P0",
+      "description": "取得 0.5.0/0.4.0 完整 source/tests/scripts/ZIP/commit 或保持 0.4.0/0.2.0"
+    },
+    {
+      "id": "CR-BC01-03",
+      "phase": "cr_or_construction",
+      "status": "BLOCKED_OWNER_DECISION",
+      "priority": "P0",
+      "description": "pre-existing dirty compiler.py 經 Owner feature CR 處理，不得直接 canonical"
+    },
+    {
+      "id": "CR-BC05-01",
+      "phase": "cr_or_construction",
+      "status": "OPEN",
+      "priority": "P0",
+      "description": "SBB consumers 版本化雙消費（Compiler PACK03/04＋FDE TRC）"
+    },
+    {
+      "id": "CR-BC06-01",
+      "phase": "cr_or_construction",
+      "status": "OPEN",
+      "priority": "P0",
+      "description": "六 payload/schema1/舊 reader 相容與舊五 migration"
+    },
+    {
+      "id": "CR-BC08-01",
+      "phase": "cr_or_construction",
+      "status": "OPEN",
+      "priority": "P0",
+      "description": "JIT 十欄保真與安全/rollback/AC 負例"
+    },
+    {
+      "id": "CR-BC10-01",
+      "phase": "cr_or_construction",
+      "status": "OPEN",
+      "priority": "P0",
+      "description": "CEE descriptive／E0–E3／null→held-out telemetry"
+    },
+    {
+      "id": "CR-BC11-01",
+      "phase": "cr_or_construction",
+      "status": "BLOCKED_OWNER_DECISION",
+      "priority": "P0",
+      "description": "ABAR pre-grant、同 digest、舊 ABAR 撤、RRR/ABAR/FSAR 分層"
+    },
+    {
+      "id": "CR-BC11-02",
+      "phase": "cr_or_construction",
+      "status": "OPEN",
+      "priority": "P0",
+      "description": "106=14 active+92 inherited、新舊映射不縮分母"
+    },
+    {
+      "id": "CR-BC11-03",
+      "phase": "cr_or_construction",
+      "status": "OPEN",
+      "priority": "P0",
+      "description": "跨回合局部 input vs 父 R0 gate；補 R0-16 四子義務"
+    },
+    {
+      "id": "CR-BC12-01",
+      "phase": "cr_or_construction",
+      "status": "OPEN",
+      "priority": "P0",
+      "description": "Gate namespace RG-BC/G-BC/K-G/R0/R/E"
+    },
+    {
+      "id": "CR-BC12-02",
+      "phase": "cr_or_construction",
+      "status": "OPEN",
+      "priority": "P0",
+      "description": "17 P0 BC-CR crosswalk with summary open_p0"
+    },
+    {
+      "id": "CR-BC12-03",
+      "phase": "cr_or_construction",
+      "status": "OPEN",
+      "priority": "P0",
+      "description": "保持現有 GitHub required checks 名稱/ruleset 不變"
+    },
+    {
+      "id": "BC-PRE-01",
+      "phase": "cr_or_construction",
+      "status": "BLOCKED_NOT_AUTHORIZED",
+      "priority": "P1",
+      "description": "BC01–BC11 全證據＋BC12 fresh RRR"
+    },
+    {
+      "id": "BC-PRE-02",
+      "phase": "cr_or_construction",
+      "status": "BLOCKED_NOT_AUTHORIZED",
+      "priority": "P1",
+      "description": "Owner CR→唯一 AMBP→fresh ABAR→Grant"
+    },
+    {
+      "id": "BC-BUILD-01",
+      "phase": "cr_or_construction",
+      "status": "BLOCKED_NOT_AUTHORIZED",
+      "priority": "P1",
+      "description": "FDE bounded Execute/Assure/Deliver"
+    },
+    {
+      "id": "BC-CLOSE-01",
+      "phase": "cr_or_construction",
+      "status": "BLOCKED_NOT_AUTHORIZED",
+      "priority": "P1",
+      "description": "新 FSOC/Oracle/FSAR/install/rollback/readback"
+    }
+  ]
+}

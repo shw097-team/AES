@@ -1,0 +1,620 @@
+{
+  "schema_version": 1,
+  "kind": "OutcomeJitDag",
+  "created_at": "2026-12-23T09:13:05.842712+00:00",
+  "status": "COMPLETE",
+  "brief_sha256": "8423d388b69f26fbd3be4567fcaa5ac0ffc026f2becfde83e05178441760ae5c",
+  "brief_kind": "ResearchBrief",
+  "research_mode": "exhaustive",
+  "outcome_contract": {
+    "schema_version": 1,
+    "kind": "OutcomeContract",
+    "objective": "延續 AES-CKRS 與前回合研究，以 AES-PA-ASES Blueprint Compiler 微重構升級研究計劃為主軸，整合 2026-11-01 至 2026-12-23 外部資料，完成現況、原始意圖、設計原意、需求、痛點、技術選型、目標、要求、比較、RCA、反證與建議，形成 BC01–BC12 動態 DAG、PLAN、TASKS、證據與交付。",
+    "language": "zh-Hant",
+    "research_mode": "exhaustive",
+    "requested_dimensions": [
+      "original_intent",
+      "design_intent",
+      "requirements",
+      "pain_points",
+      "goals",
+      "comparison",
+      "counterevidence",
+      "root_cause",
+      "recommendation",
+      "evidence",
+      "limitations"
+    ],
+    "minimum_depth": "multi_lane",
+    "evidence_policy": {
+      "citations": "exact_readable_locator_and_excerpt",
+      "min_independent_origins_for_verified": 2,
+      "semantic_alignment_required_for_material_verified": true,
+      "semantic_alignment_if_absent": "NOT_PERFORMED",
+      "challenge_policy": "trigger_only",
+      "preserve_contrary_evidence": true,
+      "missing_source_is_not_zero_results": true
+    },
+    "budget_profile": {
+      "reference_baseline": "native",
+      "soft_multipliers": {
+        "wall": 1.5,
+        "total_tokens": 2.0
+      },
+      "hard_stop_policy": "stop_or_degrade_before_overrun; never invent telemetry",
+      "token_allocation_targets": {
+        "core_reading_reasoning_report": 0.6,
+        "evidence_and_citations": 0.15,
+        "triggered_verification": 0.1,
+        "orchestration_and_artifacts_max": 0.1
+      },
+      "enforcement": "ADVISORY_UNLESS_HOST_BUDGET_LEDGER_ENFORCED"
+    },
+    "canonical_report": "research-report.md",
+    "required_sections": [
+      "summary",
+      "timeline",
+      "intent",
+      "requirements",
+      "findings",
+      "counterevidence",
+      "conflicts",
+      "gaps",
+      "evidence",
+      "reverse_audit",
+      "limitations"
+    ],
+    "lazy_artifacts": [],
+    "artifact_policy": "explicit_exhaustive_opt_in_only",
+    "coverage_obligations": {
+      "requested_dimensions": [
+        "original_intent",
+        "design_intent",
+        "requirements",
+        "pain_points",
+        "goals",
+        "comparison",
+        "counterevidence",
+        "root_cause",
+        "recommendation",
+        "evidence",
+        "limitations"
+      ],
+      "source_inventory_required": true,
+      "later_or_contrary_sources_required": true,
+      "minimum_depth": "multi_lane",
+      "audit_thresholds": {
+        "min_locators": 12,
+        "min_distinct_source_files": 3,
+        "min_source_coverage_ratio": 0.25,
+        "strict_coverage_recommended": true,
+        "min_source_coverage_note": "ratio of referenced filenames to authorized source inventory; advisory heuristic, not proof of reading"
+      }
+    },
+    "dynamic_dag": {
+      "controller": "ckrs jit-init / jit-advance / jit-status",
+      "executable": true,
+      "static_bundle_is_dag": false,
+      "nodes": [
+        {
+          "id": "O0",
+          "purpose": "corpus map and prompt obligations",
+          "trigger": "always"
+        },
+        {
+          "id": "O1",
+          "purpose": "parallel targeted retrieval",
+          "trigger": "always"
+        },
+        {
+          "id": "O2",
+          "purpose": "coverage outline across requested dimensions",
+          "trigger": "always"
+        },
+        {
+          "id": "O3",
+          "purpose": "deep read and cross-document synthesis",
+          "trigger": "always"
+        },
+        {
+          "id": "O4",
+          "purpose": "coverage gap check",
+          "trigger": "always"
+        },
+        {
+          "id": "O1b",
+          "purpose": "JIT targeted re-read on coverage gap",
+          "trigger": "gap_detected",
+          "optional": true
+        },
+        {
+          "id": "O3b",
+          "purpose": "JIT gap synthesis then O4 recheck",
+          "trigger": "gap_detected",
+          "optional": true
+        },
+        {
+          "id": "O5",
+          "purpose": "material-claim provenance and evidence axes",
+          "trigger": "when_material_claims"
+        },
+        {
+          "id": "O6",
+          "purpose": "triggered challenge or independent check",
+          "trigger": "contrary_or_high_risk_or_decision_flip",
+          "optional": true
+        },
+        {
+          "id": "O7",
+          "purpose": "single canonical report finalization",
+          "trigger": "always"
+        },
+        {
+          "id": "O8",
+          "purpose": "coverage, citations, manifest, budget and consistency check",
+          "trigger": "always"
+        }
+      ]
+    },
+    "completion_criteria": [
+      "canonical report covers every requested dimension or records an explicit gap",
+      "run report-audit and resolve missing dimensions / coverage gaps before finalization",
+      "material findings bind to readable original locators and exact excerpts",
+      "material claims keep provenance, independence, semantic alignment and challenge distinct",
+      "coverage records HIT/NO_MATCH/unavailable/skipped honestly",
+      "limits, alternatives and contrary evidence are preserved",
+      "source manifest records relative paths, hashes, dates and roles",
+      "exhaustive mode emits evidence ledger, coverage matrix and reverse audit",
+      "all required deliverable files materialize with matching relative manifest hashes"
+    ]
+  },
+  "requested_dimensions": [
+    "original_intent",
+    "design_intent",
+    "requirements",
+    "pain_points",
+    "goals",
+    "comparison",
+    "counterevidence",
+    "root_cause",
+    "recommendation",
+    "evidence",
+    "limitations"
+  ],
+  "canonical_report": "research-report.md",
+  "lazy_artifacts": [],
+  "artifact_policy": "explicit_exhaustive_opt_in_only",
+  "budget_profile": {
+    "reference_baseline": "native",
+    "soft_multipliers": {
+      "wall": 1.5,
+      "total_tokens": 2.0
+    },
+    "hard_stop_policy": "stop_or_degrade_before_overrun; never invent telemetry",
+    "token_allocation_targets": {
+      "core_reading_reasoning_report": 0.6,
+      "evidence_and_citations": 0.15,
+      "triggered_verification": 0.1,
+      "orchestration_and_artifacts_max": 0.1
+    },
+    "enforcement": "ADVISORY_UNLESS_HOST_BUDGET_LEDGER_ENFORCED"
+  },
+  "budget_file_ref": null,
+  "nodes": {
+    "O0": {
+      "id": "O0",
+      "depends_on": [],
+      "purpose": "corpus map and prompt obligations",
+      "trigger": "always",
+      "budget_role": "orchestration",
+      "status": "DONE",
+      "attempts": 1,
+      "evidence_refs": [],
+      "note": "102 files inventoried (11 attachment/plans, 10 tutorials, 19 PA repo files, 37 PA tests, 3 compiler skills, 10 AES files, 12 prior R0 artifacts); main plan 1316 lines SHA 3927f250..."
+    },
+    "O1": {
+      "id": "O1",
+      "depends_on": [
+        "O0"
+      ],
+      "purpose": "parallel targeted retrieval",
+      "trigger": "always",
+      "budget_role": "core_reading",
+      "status": "DONE",
+      "attempts": 1,
+      "evidence_refs": [
+        "searches/bc12/query-ledger.json",
+        "searches/oirp/query-ledger.json",
+        "native-plan/native-plan.json"
+      ],
+      "note": "3 native read-only subagents completed (BC plan; Compiler/fullstack blueprint+discussion+prior; PA/AES current audit), native-plan lane prompts, 2 exact CKRS searches (BC12 34 hits, OIRP 721 hits), web_search follow-up + prior external corpora integrated."
+    },
+    "O2": {
+      "id": "O2",
+      "depends_on": [
+        "O1"
+      ],
+      "purpose": "coverage outline across requested dimensions",
+      "trigger": "always",
+      "budget_role": "core_reading",
+      "status": "DONE",
+      "attempts": 1,
+      "evidence_refs": [],
+      "note": "Coverage outline maps 11 requested dimensions, BC01-BC12, and authority/current/prior evidence."
+    },
+    "O3": {
+      "id": "O3",
+      "depends_on": [
+        "O2"
+      ],
+      "purpose": "deep read and cross-document synthesis",
+      "trigger": "always",
+      "budget_role": "core_reading",
+      "status": "DONE",
+      "attempts": 1,
+      "evidence_refs": [],
+      "note": "Deep read/synthesis integrated 3 native read-only subagents, main BC plan, Compiler/fullstack blueprints, discussion, prior R0 reports, PA/AES repo and mounted cache receipts; canonical report and external research written."
+    },
+    "O4": {
+      "id": "O4",
+      "depends_on": [
+        "O3"
+      ],
+      "purpose": "coverage gap check",
+      "trigger": "always",
+      "budget_role": "orchestration",
+      "status": "DONE",
+      "attempts": 2,
+      "evidence_refs": [],
+      "note": "O4 recheck after O1b/O3b: strict coverage PASS; residual gaps recorded as OPEN."
+    },
+    "O5": {
+      "id": "O5",
+      "depends_on": [
+        "O3"
+      ],
+      "purpose": "material-claim provenance and evidence axes",
+      "trigger": "when_material_claims",
+      "budget_role": "evidence",
+      "status": "DONE",
+      "attempts": 1,
+      "evidence_refs": [
+        "evidence/evidence-result.json"
+      ],
+      "note": "evidence-verify: 2 material claims, 7 records→1 local origin, both INSUFFICIENT, research_status LIMITED."
+    },
+    "O6": {
+      "id": "O6",
+      "depends_on": [
+        "O4",
+        "O5"
+      ],
+      "purpose": "triggered challenge or independent check",
+      "trigger": "contrary_or_high_risk_or_decision_flip",
+      "budget_role": "triggered_verification",
+      "optional": true,
+      "status": "DONE",
+      "attempts": 1,
+      "evidence_refs": [
+        "challenges/o6/challenge-result.json"
+      ],
+      "note": "Decision-flipping lack of PASS claim challenged with literal query; 4 candidates, 0 matched, RESISTED; not vacuous."
+    },
+    "O7": {
+      "id": "O7",
+      "depends_on": [
+        "O4",
+        "O5",
+        "O6"
+      ],
+      "purpose": "single canonical report finalization",
+      "trigger": "always",
+      "budget_role": "core_reading",
+      "status": "DONE",
+      "attempts": 1,
+      "evidence_refs": [],
+      "note": "Single canonical research-report.md finalized with 11 dimensions, BC01-BC12 DAG, conflicts, evidence axes, challenge and recommendation; PLAN/TASKS/evidence artifacts written."
+    },
+    "O8": {
+      "id": "O8",
+      "depends_on": [
+        "O7"
+      ],
+      "purpose": "coverage, citations, manifest, budget and consistency check",
+      "trigger": "always",
+      "budget_role": "orchestration",
+      "status": "DONE",
+      "attempts": 1,
+      "evidence_refs": [],
+      "note": "O8 complete: strict report audit 26 locator matches / 11 dimensions / 11 source coverage; evidence-verify 2/2 INSUFFICIENT same-origin; challenge 4 candidates RESISTED; ledger-summary 2 ledgers / 755 hits; delivery manifest verified."
+    },
+    "O1b": {
+      "id": "O1b",
+      "depends_on": [
+        "O4"
+      ],
+      "purpose": "JIT targeted re-read for reported coverage gaps",
+      "trigger": "gap_detected",
+      "budget_role": "core_reading",
+      "optional": true,
+      "status": "DONE",
+      "attempts": 1,
+      "evidence_refs": [],
+      "note": "Targeted re-read of PA repo/local plugin-dist vs mounted cache metadata, dirty compiler, CKRS prior/doctor mismatch, CEE/FSAR gaps completed; residual gaps remain OPEN."
+    },
+    "O3b": {
+      "id": "O3b",
+      "depends_on": [
+        "O1b"
+      ],
+      "purpose": "JIT deep read/synthesis for coverage gaps, then O4 recheck",
+      "trigger": "gap_detected",
+      "budget_role": "core_reading",
+      "optional": true,
+      "status": "DONE",
+      "attempts": 1,
+      "evidence_refs": [],
+      "note": "Synthesis added to report limitations/conflicts and CR list; no unsupported PASS."
+    }
+  },
+  "triggered": true,
+  "gaps": [],
+  "gap_rounds": 1,
+  "artifacts": [
+    {
+      "path": "source-inventory.json",
+      "sha256": "101deb8b0a17fdb070dfc484892de12c3b9252ca386fe4d1a31a972073caffb4",
+      "bytes": 29003,
+      "node": "O0",
+      "at": "2026-12-23T09:18:43.960271+00:00"
+    },
+    {
+      "path": "coverage-outline.md",
+      "sha256": "93a522e8c4be328219f7d5ab03d841135e59b2f726616957e232d83b1d04d7c4",
+      "bytes": 1600,
+      "node": "O2",
+      "at": "2026-12-23T09:18:44.834338+00:00"
+    },
+    {
+      "path": "research-report.md",
+      "sha256": "27fd7aa02b196306ad9268ee29cc2fbe36c11e99f965a64409cb2622cc70ef28",
+      "bytes": 40522,
+      "node": "O3",
+      "at": "2026-12-23T09:23:14.431455+00:00"
+    },
+    {
+      "path": "external-research.md",
+      "sha256": "0e6b594754fd8c21840704baf3695a6bf29ca4cac18aec3fc1811ef8b749f81c",
+      "bytes": 7068,
+      "node": "O3",
+      "at": "2026-12-23T09:23:14.438446+00:00"
+    },
+    {
+      "path": "paases-plugin-version-matrix.json",
+      "sha256": "cce58a68d2450bbbf5f1c884133fdd2d801ca3cefc0e50737cf73d1105761db1",
+      "bytes": 4471,
+      "node": "O3",
+      "at": "2026-12-23T09:23:14.440441+00:00"
+    },
+    {
+      "path": "gap-closure.md",
+      "sha256": "51fbff2a96619992bea0fce9372f0099739cdbf9ab108cae17db6b7654ee8f34",
+      "bytes": 2932,
+      "node": "O1b",
+      "at": "2026-12-23T09:23:15.217081+00:00"
+    },
+    {
+      "path": "gap-closure.md",
+      "sha256": "51fbff2a96619992bea0fce9372f0099739cdbf9ab108cae17db6b7654ee8f34",
+      "bytes": 2932,
+      "node": "O3b",
+      "at": "2026-12-23T09:23:15.631199+00:00"
+    },
+    {
+      "path": "evidence/evidence-result.json",
+      "sha256": "ef01019324efe1a067edb2a7b18a1447ba4e4ed02a29d4b1ed03f8b88af74340",
+      "bytes": 15468,
+      "node": "O5",
+      "at": "2026-12-23T09:23:16.726939+00:00"
+    },
+    {
+      "path": "evidence-case.json",
+      "sha256": "5e06fae1814c65ec40d7f4db0a4da101437516680326cd9f339e7bc04ee60bc2",
+      "bytes": 4687,
+      "node": "O5",
+      "at": "2026-12-23T09:23:16.728933+00:00"
+    },
+    {
+      "path": "challenges/o6/challenge-result.json",
+      "sha256": "3173891a59073488675fa6945f3e4beb3d4fcc1850cde708ca8c049f939263b2",
+      "bytes": 1840,
+      "node": "O6",
+      "at": "2026-12-23T09:23:17.285158+00:00"
+    },
+    {
+      "path": "challenges/o6/challenge-query-29c802be4afd96f2.json",
+      "sha256": "1f96db5cca57027fa581ae215966161f63ab4136271ff7ea91bbf4dd9bd69d15",
+      "bytes": 850,
+      "node": "O6",
+      "at": "2026-12-23T09:23:17.289148+00:00"
+    },
+    {
+      "path": "research-report.md",
+      "sha256": "2b40e6c5400a742c1eb6e68f5d1831deee8396b61c414ba35cf6a898fafdf7db",
+      "bytes": 41292,
+      "node": "O7",
+      "at": "2026-12-23T09:25:59.948123+00:00"
+    },
+    {
+      "path": "PLAN.md",
+      "sha256": "1f43059173b4e4fb138eb649236ebfff80d6b520d56bacd5b011acc314d1261e",
+      "bytes": 7150,
+      "node": "O7",
+      "at": "2026-12-23T09:25:59.950118+00:00"
+    },
+    {
+      "path": "TASKS.md",
+      "sha256": "7cfb11973990a1013a5280304a74b9a524a2cb1a0f07db30de19e3d7bad7f028",
+      "bytes": 5591,
+      "node": "O7",
+      "at": "2026-12-23T09:25:59.952616+00:00"
+    },
+    {
+      "path": "report-audit.json",
+      "sha256": "0b34bece102b2ca3e174828fbee8d6eb5b58f51e98e1214ec20636ba9bc56ffb",
+      "bytes": 4583,
+      "node": "O8",
+      "at": "2026-12-23T09:26:21.305973+00:00"
+    },
+    {
+      "path": "query-summary.json",
+      "sha256": "25ef05a267e12f30686a2851a71f77dd5fa8a03130b94f848479fbd22cdd14af",
+      "bytes": 1145,
+      "node": "O8",
+      "at": "2026-12-23T09:26:21.307967+00:00"
+    },
+    {
+      "path": "evidence-ledger.md",
+      "sha256": "ff3f88686bf7583c5fbf7b5bfb578f941f623fe055ca886f42fec1f6d7d3e630",
+      "bytes": 2876,
+      "node": "O8",
+      "at": "2026-12-23T09:26:21.309962+00:00"
+    },
+    {
+      "path": "reverse-audit.md",
+      "sha256": "547a7089b2b437f49e14067ab2aa5bda953c5bd539b322feea3058e2ecdd3917",
+      "bytes": 2222,
+      "node": "O8",
+      "at": "2026-12-23T09:26:21.311467+00:00"
+    }
+  ],
+  "events": [
+    {
+      "at": "2026-12-23T09:18:43.960271+00:00",
+      "node": "O0",
+      "status": "DONE",
+      "note": "102 files inventoried (11 attachment/plans, 10 tutorials, 19 PA repo files, 37 PA tests, 3 compiler skills, 10 AES files, 12 prior R0 artifacts); main plan 1316 lines SHA 3927f250...",
+      "evidence_refs": [],
+      "gaps": [],
+      "triggered": false
+    },
+    {
+      "at": "2026-12-23T09:18:44.397124+00:00",
+      "node": "O1",
+      "status": "DONE",
+      "note": "3 native read-only subagents completed (BC plan; Compiler/fullstack blueprint+discussion+prior; PA/AES current audit), native-plan lane prompts, 2 exact CKRS searches (BC12 34 hits, OIRP 721 hits), web_search follow-up + prior external corpora integrated.",
+      "evidence_refs": [
+        "searches/bc12/query-ledger.json",
+        "searches/oirp/query-ledger.json",
+        "native-plan/native-plan.json"
+      ],
+      "gaps": [],
+      "triggered": false
+    },
+    {
+      "at": "2026-12-23T09:18:44.834338+00:00",
+      "node": "O2",
+      "status": "DONE",
+      "note": "Coverage outline maps 11 requested dimensions, BC01-BC12, and authority/current/prior evidence.",
+      "evidence_refs": [],
+      "gaps": [],
+      "triggered": false
+    },
+    {
+      "at": "2026-12-23T09:23:14.440441+00:00",
+      "node": "O3",
+      "status": "DONE",
+      "note": "Deep read/synthesis integrated 3 native read-only subagents, main BC plan, Compiler/fullstack blueprints, discussion, prior R0 reports, PA/AES repo and mounted cache receipts; canonical report and external research written.",
+      "evidence_refs": [],
+      "gaps": [],
+      "triggered": false
+    },
+    {
+      "at": "2026-12-23T09:23:14.827998+00:00",
+      "node": "O4",
+      "status": "DONE",
+      "note": "Strict audit passes but four substantive BC R0 gaps remain; trigger O1b/O3b.",
+      "evidence_refs": [],
+      "gaps": [
+        "BC01_PA050_source_tree_artifact_version",
+        "BC04_BC08_BC11_CKRS_handoff_RRR_ABAR_consumer",
+        "BC05_BC06_SBB_dual_consumer_six_payload_migration",
+        "BC10_BC12_matched_CEE_telemetry_fresh_FSAR_release"
+      ],
+      "triggered": false
+    },
+    {
+      "at": "2026-12-23T09:23:15.217081+00:00",
+      "node": "O1b",
+      "status": "DONE",
+      "note": "Targeted re-read of PA repo/local plugin-dist vs mounted cache metadata, dirty compiler, CKRS prior/doctor mismatch, CEE/FSAR gaps completed; residual gaps remain OPEN.",
+      "evidence_refs": [],
+      "gaps": [],
+      "triggered": false
+    },
+    {
+      "at": "2026-12-23T09:23:15.631199+00:00",
+      "node": "O3b",
+      "status": "DONE",
+      "note": "Synthesis added to report limitations/conflicts and CR list; no unsupported PASS.",
+      "evidence_refs": [],
+      "gaps": [],
+      "triggered": false
+    },
+    {
+      "at": "2026-12-23T09:23:16.246897+00:00",
+      "node": "O4",
+      "status": "DONE",
+      "note": "O4 recheck after O1b/O3b: strict coverage PASS; residual gaps recorded as OPEN.",
+      "evidence_refs": [],
+      "gaps": [],
+      "triggered": false
+    },
+    {
+      "at": "2026-12-23T09:23:16.728933+00:00",
+      "node": "O5",
+      "status": "DONE",
+      "note": "evidence-verify: 2 material claims, 7 records→1 local origin, both INSUFFICIENT, research_status LIMITED.",
+      "evidence_refs": [
+        "evidence/evidence-result.json"
+      ],
+      "gaps": [],
+      "triggered": false
+    },
+    {
+      "at": "2026-12-23T09:23:17.289148+00:00",
+      "node": "O6",
+      "status": "DONE",
+      "note": "Decision-flipping lack of PASS claim challenged with literal query; 4 candidates, 0 matched, RESISTED; not vacuous.",
+      "evidence_refs": [
+        "challenges/o6/challenge-result.json"
+      ],
+      "gaps": [],
+      "triggered": true
+    },
+    {
+      "at": "2026-12-23T09:25:59.952616+00:00",
+      "node": "O7",
+      "status": "DONE",
+      "note": "Single canonical research-report.md finalized with 11 dimensions, BC01-BC12 DAG, conflicts, evidence axes, challenge and recommendation; PLAN/TASKS/evidence artifacts written.",
+      "evidence_refs": [],
+      "gaps": [],
+      "triggered": true
+    },
+    {
+      "at": "2026-12-23T09:26:21.311467+00:00",
+      "node": "O8",
+      "status": "DONE",
+      "note": "O8 complete: strict report audit 26 locator matches / 11 dimensions / 11 source coverage; evidence-verify 2/2 INSUFFICIENT same-origin; challenge 4 candidates RESISTED; ledger-summary 2 ledgers / 755 hits; delivery manifest verified.",
+      "evidence_refs": [],
+      "gaps": [],
+      "triggered": true
+    }
+  ],
+  "updated_at": "2026-12-23T09:26:21.312472+00:00",
+  "budget_snapshot": null,
+  "budget_blocked": false,
+  "next_actions": [],
+  "required_missing": [],
+  "pending_gap_closure": false
+}

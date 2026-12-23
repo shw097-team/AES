@@ -1,0 +1,130 @@
+{
+  "mission": "AES-R0",
+  "scope": "BC",
+  "status": "FAIL-CLOSED",
+  "baseline_commit": "6a11fa9870a674c336712f65616215bf11c6e196",
+  "packages": [
+    {
+      "id": "BC01",
+      "global": "R0-02",
+      "dependencies": "無",
+      "status": "NOT_RUN",
+      "artifact": "每能力有實際函式/測試/版本，無未知 P0"
+    },
+    {
+      "id": "BC02",
+      "global": "R0-04",
+      "dependencies": "BC01",
+      "status": "NOT_RUN",
+      "artifact": "唯一 writer/plan/terminal；無第四 runtime"
+    },
+    {
+      "id": "BC03",
+      "global": "R0-09",
+      "dependencies": "BC01,BC02",
+      "status": "NOT_RUN",
+      "artifact": "全部 mandatory atom 有 disposition；衝突 HOLD"
+    },
+    {
+      "id": "BC04",
+      "global": "R0-07",
+      "dependencies": "BC03,K03,K09",
+      "status": "NOT_RUN",
+      "artifact": "原意不被 SUPPORT 升格；真 consumer"
+    },
+    {
+      "id": "BC05",
+      "global": "R0-10",
+      "dependencies": "BC01,BC04",
+      "status": "NOT_RUN",
+      "artifact": "一份 decision 兩消費；無 grant 不安裝"
+    },
+    {
+      "id": "BC06",
+      "global": "R0-09",
+      "dependencies": "BC03,BC04,BC05",
+      "status": "NOT_RUN",
+      "artifact": "未變節點穩定、受影響失效、零孤兒"
+    },
+    {
+      "id": "BC07",
+      "global": "R0-09",
+      "dependencies": "BC06",
+      "status": "NOT_RUN",
+      "artifact": "無漏 mandatory，無不適用工具強制"
+    },
+    {
+      "id": "BC08",
+      "global": "R0-13",
+      "dependencies": "BC02,BC06,BC07,K06",
+      "status": "NOT_RUN",
+      "artifact": "必需約束零遺失；唯一 plan"
+    },
+    {
+      "id": "BC09",
+      "global": "R0-14",
+      "dependencies": "BC08,K08",
+      "status": "NOT_RUN",
+      "artifact": "無單次成功自升格；失效 fallback"
+    },
+    {
+      "id": "BC10",
+      "global": "R0-17",
+      "dependencies": "BC08,BC09,K02",
+      "status": "NOT_RUN",
+      "artifact": "缺值 null；描述性不作 superiority gate"
+    },
+    {
+      "id": "BC11",
+      "global": "R0-05",
+      "dependencies": "BC06,BC08,K09",
+      "status": "NOT_RUN",
+      "artifact": "舊 review 無法准入；無自審"
+    },
+    {
+      "id": "BC12",
+      "global": "R0-18",
+      "dependencies": "BC01–BC11",
+      "status": "NOT_RUN",
+      "artifact": "全部 P0 關閉或明確阻斷；不直接施工"
+    }
+  ],
+  "required_research_gates": [
+    "RG-BC01",
+    "RG-BC02",
+    "RG-BC03",
+    "RG-BC04",
+    "RG-BC05",
+    "RG-BC06",
+    "RG-BC07",
+    "RG-BC08",
+    "RG-BC09",
+    "RG-BC10",
+    "RG-BC11",
+    "RG-BC12"
+  ],
+  "candidate_engineering_gates": [
+    "G-BC01",
+    "G-BC02",
+    "G-BC03",
+    "G-BC04",
+    "G-BC05",
+    "G-BC06",
+    "G-BC07",
+    "G-BC08",
+    "G-BC09",
+    "G-BC10",
+    "G-BC11",
+    "G-BC12",
+    "G-BC13",
+    "G-BC14"
+  ],
+  "open_p0": [
+    "BC-CR01",
+    "BC-CR02",
+    "BC-CR03",
+    "BC-CR05",
+    "BC-CR08"
+  ],
+  "claim_ceiling": "PLAN_ONLY"
+}

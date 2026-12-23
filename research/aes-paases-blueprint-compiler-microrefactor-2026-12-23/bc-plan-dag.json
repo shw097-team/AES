@@ -1,0 +1,240 @@
+{
+  "schema_version": 1,
+  "kind": "AesPaasesBlueprintCompilerR0DAG",
+  "created_at": "2026-12-23T09:24:28.117514+00:00",
+  "subject": "6a11fa9870a674c336712f65616215bf11c6e196",
+  "plan_version": "AES-R0-BC plan.1",
+  "claim_ceiling": "PLAN_ONLY",
+  "status": "LIMITED",
+  "construction_authorized": false,
+  "host_authenticity_verified": false,
+  "plan_status": "FAIL-CLOSED",
+  "packages": [
+    {
+      "id": "BC01",
+      "global_parent": "R0-02",
+      "dependencies": "無",
+      "artifact": "每能力有實際函式/測試/版本，無未知 P0",
+      "plan_status": "NOT_RUN",
+      "research_status": "INSUFFICIENT_OPEN_P0",
+      "gate_scope": "RG-BC01..12 / G-BC01..14"
+    },
+    {
+      "id": "BC02",
+      "global_parent": "R0-04",
+      "dependencies": "BC01",
+      "artifact": "唯一 writer/plan/terminal；無第四 runtime",
+      "plan_status": "NOT_RUN",
+      "research_status": "PARTIAL",
+      "gate_scope": "RG-BC01..12 / G-BC01..14"
+    },
+    {
+      "id": "BC03",
+      "global_parent": "R0-09",
+      "dependencies": "BC01,BC02",
+      "artifact": "全部 mandatory atom 有 disposition；衝突 HOLD",
+      "plan_status": "NOT_RUN",
+      "research_status": "PARTIAL",
+      "gate_scope": "RG-BC01..12 / G-BC01..14"
+    },
+    {
+      "id": "BC04",
+      "global_parent": "R0-07",
+      "dependencies": "BC03,K03,K09",
+      "artifact": "原意不被 SUPPORT 升格；真 consumer",
+      "plan_status": "NOT_RUN",
+      "research_status": "BLOCKED_PARTIAL",
+      "gate_scope": "RG-BC01..12 / G-BC01..14"
+    },
+    {
+      "id": "BC05",
+      "global_parent": "R0-10",
+      "dependencies": "BC01,BC04",
+      "artifact": "一份 decision 兩消費；無 grant 不安裝",
+      "plan_status": "NOT_RUN",
+      "research_status": "PARTIAL_OPEN_P0",
+      "gate_scope": "RG-BC01..12 / G-BC01..14"
+    },
+    {
+      "id": "BC06",
+      "global_parent": "R0-09",
+      "dependencies": "BC03,BC04,BC05",
+      "artifact": "未變節點穩定、受影響失效、零孤兒",
+      "plan_status": "NOT_RUN",
+      "research_status": "PARTIAL_OPEN_P0",
+      "gate_scope": "RG-BC01..12 / G-BC01..14"
+    },
+    {
+      "id": "BC07",
+      "global_parent": "R0-09",
+      "dependencies": "BC06",
+      "artifact": "無漏 mandatory，無不適用工具強制",
+      "plan_status": "NOT_RUN",
+      "research_status": "PARTIAL",
+      "gate_scope": "RG-BC01..12 / G-BC01..14"
+    },
+    {
+      "id": "BC08",
+      "global_parent": "R0-13",
+      "dependencies": "BC02,BC06,BC07,K06",
+      "artifact": "必需約束零遺失；唯一 plan",
+      "plan_status": "NOT_RUN",
+      "research_status": "PARTIAL",
+      "gate_scope": "RG-BC01..12 / G-BC01..14"
+    },
+    {
+      "id": "BC09",
+      "global_parent": "R0-14",
+      "dependencies": "BC08,K08",
+      "artifact": "無單次成功自升格；失效 fallback",
+      "plan_status": "NOT_RUN",
+      "research_status": "OPEN",
+      "gate_scope": "RG-BC01..12 / G-BC01..14"
+    },
+    {
+      "id": "BC10",
+      "global_parent": "R0-17",
+      "dependencies": "BC08,BC09,K02",
+      "artifact": "缺值 null；描述性不作 superiority gate",
+      "plan_status": "NOT_RUN",
+      "research_status": "OPEN",
+      "gate_scope": "RG-BC01..12 / G-BC01..14"
+    },
+    {
+      "id": "BC11",
+      "global_parent": "R0-05",
+      "dependencies": "BC06,BC08,K09",
+      "artifact": "舊 review 無法准入；無自審",
+      "plan_status": "NOT_RUN",
+      "research_status": "BLOCKED",
+      "gate_scope": "RG-BC01..12 / G-BC01..14"
+    },
+    {
+      "id": "BC12",
+      "global_parent": "R0-18",
+      "dependencies": "BC01–BC11",
+      "artifact": "全部 P0 關閉或明確阻斷；不直接施工",
+      "plan_status": "NOT_RUN",
+      "research_status": "NOT_RUN_FOR_V1",
+      "gate_scope": "RG-BC01..12 / G-BC01..14"
+    }
+  ],
+  "required_research_gates": [
+    {
+      "id": "RG-BC01",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "RG-BC02",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "RG-BC03",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "RG-BC04",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "RG-BC05",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "RG-BC06",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "RG-BC07",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "RG-BC08",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "RG-BC09",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "RG-BC10",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "RG-BC11",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "RG-BC12",
+      "status": "NOT_RUN"
+    }
+  ],
+  "candidate_engineering_gates": [
+    {
+      "id": "G-BC01",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G-BC02",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G-BC03",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G-BC04",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G-BC05",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G-BC06",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G-BC07",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G-BC08",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G-BC09",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G-BC10",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G-BC11",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G-BC12",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G-BC13",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "G-BC14",
+      "status": "NOT_RUN"
+    }
+  ],
+  "test_tracking_range": "BC-T01..BC-T36",
+  "cr_range": "BC-CR01..BC-CR24",
+  "open_p0_in_machine_summary": [
+    "BC-CR01",
+    "BC-CR02",
+    "BC-CR03",
+    "BC-CR05",
+    "BC-CR08"
+  ],
+  "note": "open_p0=5 is a summary subset; full risk register has 17 P0 CRs (01-14,19,22,23) and 7 P1 (15-18,20,21,24)."
+}

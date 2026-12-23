@@ -1,0 +1,23 @@
+﻿id,domain,observed,evidence,target_or_action,priority,status
+G01,BC01 版本／bytes,local plugin-dist Compiler 0.4.0/FDE 0.2.0；mounted cache metadata 0.5.0/0.4.0；AES profile/lock labels 0.5.0/0.4.0，但 lock ZIP SHA 是 local 0.4.0/0.2.0 bytes,paases-plugin-version-matrix.json; AES/core/AES.lock.json:54-59; AES-PA-ASES/plugin-dist/*/plugin.json:4,版本六欄一致；不可由 label 推論 runtime,P0,INSUFFICIENT_OPEN
+G02,mounted cache 0.5.0,僅 metadata/plugin.json/skills/reference；skills/refs同 bytes；無 src/scripts/tests；compiler displayName 仍 -0.4.0,"paases-plugin-version-matrix.json:31,91; cache plugin.json:4,12",需完整 source/tests/ZIP/commit 才可資格化,P0,METADATA_ONLY
+G03,dirty compiler.py,+6行把 SBB_DECISION name/rule 投影到 PACK04；未提交、無 digest/consumer/negative；HEAD SHA 4302… vs worktree a17f…,paases-preexisting-dirty-diff.txt; paases-dirty-compiler-sha256.txt,保留 diff；Owner feature CR 或 rollback；不得當 canonical,P0,OPEN
+G04,doctor 範圍,AES doctor 驗 profile/bundle/optional CKRS，不驗 PA live plugin semver；PA --version=0.1.0,AES/src/aes/cli.py:579-616; paases-cli-version.txt,不能以 doctor 綠當 PA 0.5.0/ABAR,P1,OBSERVED
+G05,SBB 雙消費,SBB 一份 decision 設計為 PACK03/04＋FDE TRC；既有 consumer 記載偏 FDE；dirty只文字投影,"AES/src/aes/capability_routing.py:34-35; plan:125-131,420-483",versioned consumers+digest回讀 PACK03/PR/TRC；legacy reader,P0,OPEN
+G06,AMBP 六 payload,r12 six payload；bridge有 required/optional discovery 處理候選；PA REVISE 可能列 revision.json；舊五 reader migration 未證,"AES/src/aes/paases_bridge.py:14-36,100-109; plan:133-139,489-531",schema1 六 payload exact set；舊 reader/unknown reject；不加第七 member,P0,OPEN
+G07,ABAR pre-grant,r12 FSAR 為施工後；未有新 ABAR 同 bundle/scope/Oracle 綁 grant；舊 grant 撤銷未證,"AES/src/aes/orchestrator.py:441-553; plan:173-179,235-248",ABAR fresh reviewer 前置；revise 後 stale ABAR/Grant invalid,P0,BLOCKED
+G08,RRR/ABAR/FSAR 分層,討論要求三 loop；Owner 同時要求輕薄治理,討論:9056-9071; plan:173-179,風險分級 RRR→ABAR→FSAR；不可互代/自簽,P0,OPEN
+G09,Cross-core CKRS,mounted CKRS 0.7 vs product pin 0.6 `BINDING_MISMATCH`；前 CKRS R0 LIMITED、K02/K04/K05/K11 OPEN,aes-doctor.json; prior CKRS research-report.md,BC04/BC08/BC11 不能借前回合；需解 CKRS 並真消費,P0,BLOCKED
+G10,QMD/AIKD,QMD 三模型 missing、ready=false；AIKD default PARTIAL_PREVIEW；原 ZIP/NRTV 未齊,prior CKRS ckrs-qmd-doctor.json; AES-CKRS/aikd.py:1-13,保留 Raw/lexical；不宣 hybrid 或 replacement,P0,OPEN
+G11,OIRP 語義,"oirp.py/compiler.py strict role 存在；全 Owner corpus 20,257 行語義、撤回、衝突、all mandatory atom 未跑","AES-PA-ASES/src/pa_ases/oirp.py:214,360,731; plan:109-115",需逐 atom/decision/supersedes/conflict + spoof 負例,P0,PARTIAL
+G12,JIT context,AES exact-set routing/PlanRevision 存在；無十欄 projection 保真與漏 safety/rollback/AC 實驗,"plan:149-155,593-617; prior gap matrix",十欄不可漏；Skill progressive disclosure；Reviewer完整分母,P1,PARTIAL
+G13,Prefab,有 vault/TRC qualify/fallback 元件；無 Blueprint/Trajectory/Verification prefab cross-domain held-out lifecycle,plan:157-163; AES/src/aes/cee.py,跨域負例/expiry/ACL/consumer；一次成功不自升格,P1,OPEN
+G14,CEE,AES cee.py descriptive；無 matched Native/r12/candidate telemetry/held-out；K02 歷史 COST_FAIL,AES/src/aes/cee.py:1-14; prior CKRS STATUS:36-46,缺測 null；描述性不作 release superiority gate,P1,OPEN
+G15,Gate namespace,RG-BC01–12、G-BC01–14、K-G、R0 G、Release G 同號不同義；舊 BC-G/BC-Gxx 混稱,"plan:91,229-250,373-505; prior CKRS report",namespace+crosswalk；不可同號互認,P0,OPEN
+G16,R0-16 子義務,前回合 48 子義務未分配 R0-16；BC04 用 K04 未列依賴,prior CKRS research-report.md; plan:117-123,補四子義務/BC依賴；不得以 K04 取代 R0-16,P0,OPEN
+G17,Machine summary完整性,12 BC all NOT_RUN；open_p0 只列 01/02/03/05/08，風險表有 17 P0；preflight要求 PASS+非空 evidence+open_p0=[],"plan:373-505,331-367",摘要補全 P0 crosswalk；preflight僅 metadata smoke,P1,OPEN
+G18,106 口徑,r12 106=14 active+92 inherited；不是 106 逐項新驗；主計畫需新舊映射,"prior fullstack fsar-review; plan:288-291,503",固定 106 universe/new v1 mapping；不縮分母,P0,OPEN
+G19,Host／授權,host_authenticity_verified=false；r12 TEST_ENV_ONLY；PA QUALIFICATION J5 pending/PRODUCT_HOLD,AES/evidence/r12/full-scope/fsar-review.json; PA QUALIFICATION-STATUS.md,真 host raw 才可宣稱 Native E2E/parallel,P0,OPEN
+G20,v1 FSAR/release,無新 subject FSOC/Oracle/ABAR/FSAR/install/rollback/release readback；r12 不可借,"AES/AMBP/r12; plan:181-187,235-250",另 Owner CR/Grant/FSAR/Release；本輪不宣稱,P0,NOT_RUN
+G21,外部 SUPPORT,W01–W05 與前回合 HarnessTax/SpecBench/LLM Wiki 只搜尋或引用；無 DIRECT_U1 全文,external-research.md; plan:68-88,不升 VERIFIED；工具 license/hotness/效益需本地驗,P1,SUPPORT_ONLY
+G22,歷史保全,r12 277 passed/2 skipped、903 manifest、FSAR 7 advisory、PA 歷史測試 675/750 保留，不追溯否定,prior fullstack report; AES-PA-ASES/QUALIFICATION-STATUS.md,新 subject 另建證據；不改舊 tags/bytes,P0,PRESERVED

@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "kind": "EvidenceCase",
+  "prior_conclusion": "AES-PA-ASES Blueprint Compiler v1 仍未達研究/施工准入。",
+  "findings": [
+    {
+      "outcome": "HIT",
+      "summary": "local repo plugin-dist、AES profile/lock、run cache comparison and dirty compiler hash receipts located",
+      "locator_count": 7
+    }
+  ],
+  "sources": [
+    {
+      "id": "s_local_plugin",
+      "source_id": "s_local_plugin",
+      "locator": "file:plugin-dist/pa-ases-blueprint-compiler/plugin.json:4",
+      "excerpt": "\"version\": \"0.4.0\",",
+      "digest": "8ed40b365db09edaae9861378d5077f7178087428d9d5becd3fb10a4d2139529",
+      "independence_group": "aes_paases_workspace_2026_12_23",
+      "authority": "local_owner_workspace",
+      "freshness": "2026-12-23"
+    },
+    {
+      "id": "s_profile_bind",
+      "source_id": "s_profile_bind",
+      "locator": "file:core/profiles/aes-joint.json:12",
+      "excerpt": "\"pa-ases-blueprint-compiler\": \"0.5.0\",",
+      "digest": "54d7134bd3c3a6480e9c1d6a868395124d15b8998e871705b496c06b621e5ee0",
+      "independence_group": "aes_paases_workspace_2026_12_23",
+      "authority": "local_owner_workspace",
+      "freshness": "2026-12-23"
+    },
+    {
+      "id": "s_lock_label",
+      "source_id": "s_lock_label",
+      "locator": "file:core/AES.lock.json:54",
+      "excerpt": "\"pa-ases-blueprint-compiler\": \"0.5.0\",",
+      "digest": "d94daff1505205fe37d7dc8022d93d8e65f2b594f64dfe4a007c11f5ec388a16",
+      "independence_group": "aes_paases_workspace_2026_12_23",
+      "authority": "local_owner_workspace",
+      "freshness": "2026-12-23"
+    },
+    {
+      "id": "s_lock_zip",
+      "source_id": "s_lock_zip",
+      "locator": "file:core/AES.lock.json:58",
+      "excerpt": "\"pa-ases-blueprint-compiler.zip\": \"65202dec010823a94029866d77299469b9fac894e7e0c6a5afbb2b072c3d2c02\",",
+      "digest": "d94daff1505205fe37d7dc8022d93d8e65f2b594f64dfe4a007c11f5ec388a16",
+      "independence_group": "aes_paases_workspace_2026_12_23",
+      "authority": "local_owner_workspace",
+      "freshness": "2026-12-23"
+    },
+    {
+      "id": "s_cache_version",
+      "source_id": "s_cache_version",
+      "locator": "file:paases-plugin-version-matrix.json:31",
+      "excerpt": "\"compiler_version\": \"0.5.0\",",
+      "digest": "cce58a68d2450bbbf5f1c884133fdd2d801ca3cefc0e50737cf73d1105761db1",
+      "independence_group": "aes_paases_workspace_2026_12_23",
+      "authority": "local_owner_workspace",
+      "freshness": "2026-12-23"
+    },
+    {
+      "id": "s_cache_same",
+      "source_id": "s_cache_same",
+      "locator": "file:paases-plugin-version-matrix.json:91",
+      "excerpt": "\"all_skill_reference_files_same\": true",
+      "digest": "cce58a68d2450bbbf5f1c884133fdd2d801ca3cefc0e50737cf73d1105761db1",
+      "independence_group": "aes_paases_workspace_2026_12_23",
+      "authority": "local_owner_workspace",
+      "freshness": "2026-12-23"
+    },
+    {
+      "id": "s_dirty",
+      "source_id": "s_dirty",
+      "locator": "file:paases-plugin-version-matrix.json:96",
+      "excerpt": "\"worktree_sha256\": \"a17f95533032ca952458cebed045ff9a1fd600e628a3d7c223313fcc7b632ea8\",",
+      "digest": "cce58a68d2450bbbf5f1c884133fdd2d801ca3cefc0e50737cf73d1105761db1",
+      "independence_group": "aes_paases_workspace_2026_12_23",
+      "authority": "local_owner_workspace",
+      "freshness": "2026-12-23"
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "C1_local_040_vs_labels_050_lock_zip_same",
+      "text": "本地 AES-PA-ASES plugin-dist 是 0.4.0，但 AES profile/lock 標示 0.5.0，且 lock 的 ZIP SHA 與實際 0.4.0 ZIP 相同。",
+      "material": true,
+      "support_refs": [
+        "s_local_plugin",
+        "s_profile_bind",
+        "s_lock_label",
+        "s_lock_zip"
+      ],
+      "contrary_refs": [],
+      "contrary_disposition": "NONE",
+      "semantic_alignment": {
+        "aligned": true,
+        "source_id": "s_local_plugin",
+        "quote": "\"version\": \"0.4.0\","
+      }
+    },
+    {
+      "claim_id": "C2_cache_050_metadata_only_and_dirty_compiler",
+      "text": "mounted 0.5.0 cache 只為 metadata、skills bytes 與舊版相同，且本地 compiler.py 是未提交 dirty 候選。",
+      "material": true,
+      "support_refs": [
+        "s_cache_version",
+        "s_cache_same",
+        "s_dirty"
+      ],
+      "contrary_refs": [],
+      "contrary_disposition": "NONE",
+      "semantic_alignment": {
+        "aligned": true,
+        "source_id": "s_cache_version",
+        "quote": "\"compiler_version\": \"0.5.0\","
+      }
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "kind": "NativeDispatchPlan",
+  "created_at": "2026-12-23T09:14:53.344159+00:00",
+  "plan_kind": "fanout",
+  "question": "AES-PA-ASES Blueprint Compiler 微重構升級：版本、OIRP、SBB、AMBP、CEE、ABAR、Prefab 與現況落差",
+  "shape": "HYPOTHESIS_SPLIT",
+  "sources": [
+    "source/AES v1.0.0 全棧全域面微重構升級/研究計劃/AES-PA-ASES Blueprint Compiler_微重構升級_研究計劃.md",
+    "source/AES v1.0.0 全棧全域面微重構升級/AES-PA-ASES Blueprint Compiler_微重構升級藍圖.md",
+    "source/AES v1.0.0 全棧全域面微重構升級/AES_v1.0.0_全棧完整正式版暨雙核心協同全域微重構升級藍圖.md",
+    "source/AES v1.0.0 全棧全域面微重構升級/AES v1.0.0 全棧全域面微重構升級_討論.md",
+    "research/aes-ckrs-microrefactor-2026-12-23/research-report.md"
+  ],
+  "lanes": [
+    {
+      "lane": "lane-1",
+      "prompt_path": "native-plan/lane-1.md",
+      "prompt_sha256": "a2d28811e0fa8dce49fd7821b611905cd858aee5be24f8baec41647620df48cb",
+      "read_only": true,
+      "canonical_writer": false
+    },
+    {
+      "lane": "lane-2",
+      "prompt_path": "native-plan/lane-2.md",
+      "prompt_sha256": "975fb41be0e4d5709a52c4a9b7419ab9351196fd79825d48e207685cfd16a4d7",
+      "read_only": true,
+      "canonical_writer": false
+    },
+    {
+      "lane": "lane-3",
+      "prompt_path": "native-plan/lane-3.md",
+      "prompt_sha256": "7216f3deae0d344ae77f6aefcbbe0cd17e4e35dfc1c9f628f941419da8d3fdfb",
+      "read_only": true,
+      "canonical_writer": false
+    }
+  ],
+  "max_depth": 1,
+  "execution_backend": "HOST_NATIVE_SUBAGENT_REQUIRED",
+  "scheduler_created": false,
+  "python_worker_fixture": false,
+  "host_action_required": true,
+  "host_tool_contract": [
+    "spawn_agent (or host equivalent) per lane with the lane prompt",
+    "wait_agent / result handoff into Main",
+    "close_agent / send_input for cancellation, budget and resume",
+    "Main merges candidates as the single canonical writer; no majority vote",
+    "seal only actual host session/rollout evidence for acceptance"
+  ]
+}

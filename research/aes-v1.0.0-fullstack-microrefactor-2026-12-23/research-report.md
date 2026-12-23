@@ -174,7 +174,7 @@ Owner 真正痛點不是「少一個功能」，而是多層 harness 讓成本�
 - `pytest-aes-baseline.txt`：`277 passed, 2 skipped in 93.30s`。
 - `source-inventory.json`、`tutorial-volume-inventory.json`：11 份來源／計劃文件＋10 卷教程（4,683,839 bytes、137,106 行、242 SRC rows）＋repo baseline 文件 hash。
 - `searches/`：2 個 strict CKRS search ledgers；`rrr` 289 hits、`capability_routing` 257 hits（exact lexical summary-only，未冒充 hybrid）。
-- `report-audit-pre-gap.json`：strict coverage 通過，11/11 維度、26 distinct locators、11/11 source files coverage。
+- `report-audit-pre-gap.json`：strict coverage 通過，11/11 維度、26 locator matches（25 distinct）、11/11 source files coverage。
 - `evidence/evidence-result.json`：`evidence-verify` 實跑 2 個 material claims；因來源同屬同一 `owner_design_corpus_2026_12_23` 起源而被折疊，結果為 `INSUFFICIENT`（2/2）、5 source records / 1 independent origin、`research_status=LIMITED`；未把同源文件硬升 `VERIFIED`。
 - `challenges/o6/challenge-result.json`：針對決策翻轉命題「AES v1.0.0 尚未取得施工／發布授權」執行具名 challenge（查詢 `"release_authorized": true`），測試 3 個 candidate lines 無反例，結果 `RESISTED`、`challenge_executed=true`、`tested_candidates=3`；這只是本地來源掃描，不是全網或數學證明。
 - `query-summary.json`、`delivery-manifest.json`：由 CKRS ledger-summary／manifest-build／manifest-verify 產生與驗證；結構稽核只代表 deterministic heuristic，不是 semantic truth。

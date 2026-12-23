@@ -1,0 +1,27 @@
+﻿id,domain,current_v0_11_observed,evidence_locator,target_v1_0,gap_or_risk,priority,research_status
+G01,Commander/adapter,有 orchestrator/plan_registry/capability_routing 等控制面碎片；無 Thin Commander adapter / Mission applicability API,lane3 repo scan; src/aes/*; AES orchestration.py,Thin Mission Contract Adapter；不親手施工；不建第二 scheduler,P0,候選未實作
+G02,ABAR 前置,issue_grant 只驗 mission open/activation/ticket/current PlanRevision/scope/lease/children cap；未驗 ABAR/AMBP digest,AES/src/aes/orchestrator.py:441-553,fresh ABAR 同 bundle digest 才能 issue grant,P0,未實作
+G03,RRR 研究准入,src/core/.codex/tests 無 RRR；research_adapter 僅 CKRS handoff,lane3 repo scan; AES/src/aes/research_adapter.py:1-35,RRR profile/10 軸/ADMITTED_FOR_AMBP|HOLD,P0,未實作
+G04,Stage admission receipt,BlueprintAdmissionReceipt 僅候選 JSON，PROPOSED_NOT_CURRENT_API,AES-PA-ASES Blueprint Compiler_微重構升級藍圖.md:726-743,Research/Blueprint/Engineering admission 統一 digest 綁定,P0,未實作
+G05,Reviewer profiles,現行只有 FSAR TOML；verify_reviewer_receipt 無 profile 欄位,AES/.codex/agents/aes_scope_reviewer.toml; orchestrator.py:949-975,同一 capability 四 profiles：RRR/ABAR/TASK_PHASE/FSAR,P0,未實作
+G06,Triple-Loop stage graph,有 mission/activation/plan/grant/accept；revise_plan 只撤 stale plan artifacts；無 AMBP→ABAR/Grant 失效鏈,AES/src/aes/plan_registry.py:367-394,R/B/E 三成果狀態機＋stale invalidation,P0,未實作
+G07,CKRS 版本綁定,profile/README 稱 0.7.0；product pin 0.6.0；mounted 0.7.0 tree 5419…；doctor BINDING_MISMATCH,aes-doctor-ckrs-0.7.0.json; core/profiles/aes-joint.json,單一 product pin＋版本化相容矩陣／adapter 更新,P0,mismatch OPEN
+G08,v1 AMBP/FSAR/release,只有 r12；AMBP/r13、evidence/r13、release/aes-1.0.0-plugin.zip 不存在,lane3 Test-Path; AES repo listing,v1 新 subject 完整 AMBP/FSOC/Oracle/FSAR/release,P0,未實作
+G09,Profile/contracts 擴充,profile 止於 full_scope；contracts 只 3 schema；無 planning/review_profiles/stage admission,AES/core/profiles/aes-joint.json; core/contracts/,版本化新增＋migration tests,P1,未實作
+G10,JIT-06 Verification 三階段,有 FSAR/full_scope/reviewer gate；無 RRR/ABAR 前置，錯誤不能前移,lane3 repo scan; CKRS/Compiler/FDE blueprints,R/B/E 三階段 exact verification,P0,未實作
+G11,Native Planning LANE,allowed_roles 無 planner；僅 FSAR TOML；無 aes_plan_author.toml,AES/core/profiles/aes-joint.json:28-33,L2 proposal-only Planning role，不建第二 ACTIVE Plan,P1,未實作
+G12,Plan Proposal/Delta,有 PlanRevision CAS/revise；無 proposal-only 契約/分類器,AES/src/aes/orchestration.py; plan_registry.py,Plan/Delta Proposal → Main accept 才 canonical,P1,未實作
+G13,Verified Prefab,prefab code/contracts/tests 0 命中,lane3 repo scan,版本/前提/有效期/正負例/consumer/失效回退,P1,未實作
+G14,JIT Context projection,無 v1 context projection contract/receipt；capability routing 僅 14 項,lane3 repo scan; capability_routing.py:19-48,最小充分 context 十欄位＋consumer receipt,P1,未實作
+G15,JIT Skill selection,無 skill 路由判準/退場 receipt,lane3 repo scan,progressive disclosure＋未用退場,P1,未實作
+G16,JIT Harness generation,無 harness generator/隔離驗證,lane3 repo scan,候選生成、隔離驗證、rollback,P1,未實作
+G17,JIT Trajectory compilation,無 trajectory 編譯管線；loop_audit 只整合結構投影,AES/src/aes/loop_audit.py,重複程序/修理經驗→prefab,P1,未實作
+G18,SBB→TRC 通用接縫,r12 8 bootstrap 工具 TRC 嚴格已落地；缺 design-time SBB digest 通用接縫,AES/src/aes/tool_realization.py:146-264,一份決策雙 consumer 同 digest,P1,部分實作
+G19,JIT-07 Adaptive evolution,無 bounded evolution API/consumer receipt；EDL 只真實缺陷 D5/D6 回歸,AES/src/aes/loop_audit.py; evidence/r12/dogfood/,有界 proposal，不自改 Oracle/Skill,P1,未實作
+G20,14 routing vs 7 JIT 對齊,capability_routing 14 項不等於 JIT-01..07；無映射表/receipt,AES/src/aes/capability_routing.py:19-48,版本化映射與 consumer receipt,P2,未對齊
+G21,CEE/成本效益,CEE 僅 descriptive；loop audit tokens/cost NOT_MEASURED；無 v1 A/B/C,AES/src/aes/cee.py:1-14,prereg/held-out/三臂 telemetry；缺測 null,P1,NOT_MEASURED
+G22,CORE 18 gates/36 tests,test_core_lane_admission.py 不存在；CORE G01–G18 全 NOT_RUN,CORE blueprint:396-439; repo scan,正負 exact nodes + raw/binding,P1,未實作
+G23,106 outcome 口徑,fsar covered_outcomes 僅 14 active；92 inherited 由 scope/full_scope lineage 驗,fsar-review.json:20-36; AMBP/full_scope/scope.json:4-6,保留 106 committed universe（14+92）口徑,P1,口徑風險
+G24,遠端 readback 漂移,remote-readback 記 c81cc30；HEAD/tag 6a11fa9；無 v1 readback,AES/evidence/r12/remote-readback.json; git rev-parse,v1 新 readback + CI/tag/release 同 SHA,P2,歷史漂移
+G25,242 教程語義,"10 卷 137,106 行/242 SRC rows 僅機械盤點；無逐條語義 disposition",tutorial-volume-inventory.json; source-inventory.json,242-row semantic ledger＋consumer/negative applicability,P0,OPEN
+G26,AIKD raw/NRTV,mounted 0.7.0 有結構 AIKD runtime（預設 PARTIAL_PREVIEW）；原始 AIKD ZIP/NRTV/45 REQ 語義未齊,ckrs 0.7.0 aikd.py:1-15; gap-closure.md,raw+semantic+NTV replacement,P0,OPEN

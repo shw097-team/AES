@@ -1,0 +1,7 @@
+# CKRS native fanout / lane-3
+
+Marker: CKRS_NATIVE_FANOUT_LANE-3_REQUIRED
+Question: AES v1.0.0 全棧微重構升級：來源、意圖、需求、現況、技術選型、架構與反證
+Shape: HYPOTHESIS_SPLIT
+Read-only scope: inspect only the caller-authorized sources; write candidate findings only to the lane output directory; never modify canonical product/spec files.
+Return: findings, source locators, assumptions, contrary evidence, and your exact output marker. Do not self-accept.

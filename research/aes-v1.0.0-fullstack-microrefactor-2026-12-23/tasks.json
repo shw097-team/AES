@@ -1,0 +1,553 @@
+{
+  "schema_version": 1,
+  "kind": "AesV100ResearchTasks",
+  "status": "LIMITED",
+  "tasks": [
+    {
+      "id": "R-ENV-01",
+      "phase": "research_done",
+      "status": "DONE_LOCAL",
+      "depends_on": [],
+      "priority": "P0",
+      "evidence": [
+        "aes-version.json",
+        "aes-doctor-ckrs-0.7.0.json",
+        "ckrs-version.json"
+      ]
+    },
+    {
+      "id": "R-ENV-02",
+      "phase": "research_done",
+      "status": "DONE_LOCAL",
+      "depends_on": [
+        "R-ENV-01"
+      ],
+      "priority": "P0",
+      "evidence": [
+        "pytest-aes-baseline.txt",
+        "aes-profile.json"
+      ]
+    },
+    {
+      "id": "R-METHOD-01",
+      "phase": "research_done",
+      "status": "DONE_LOCAL",
+      "depends_on": [
+        "R-ENV-01"
+      ],
+      "priority": "P0",
+      "evidence": [
+        "brief.json",
+        "jit-state.json"
+      ]
+    },
+    {
+      "id": "R-SOURCE-01",
+      "phase": "research_done",
+      "status": "DONE_LOCAL",
+      "depends_on": [
+        "R-METHOD-01"
+      ],
+      "priority": "P0",
+      "evidence": [
+        "source-inventory.json",
+        "tutorial-volume-inventory.json",
+        "source-manifest.json"
+      ]
+    },
+    {
+      "id": "R-LANE-01",
+      "phase": "research_done",
+      "status": "DONE_LOCAL",
+      "depends_on": [
+        "R-SOURCE-01"
+      ],
+      "priority": "P0",
+      "evidence": [
+        "native-plan/native-plan.json"
+      ]
+    },
+    {
+      "id": "R-EXT-01",
+      "phase": "research_done",
+      "status": "DONE_LOCAL",
+      "depends_on": [
+        "R-METHOD-01"
+      ],
+      "priority": "P0",
+      "evidence": [
+        "external-research.md"
+      ]
+    },
+    {
+      "id": "R-CANON-01",
+      "phase": "research_done",
+      "status": "DONE_LOCAL",
+      "depends_on": [
+        "R-LANE-01",
+        "R-EXT-01"
+      ],
+      "priority": "P0",
+      "evidence": [
+        "research-report.md",
+        "report-audit.json"
+      ]
+    },
+    {
+      "id": "R-EVID-01",
+      "phase": "research_done",
+      "status": "DONE_LOCAL",
+      "depends_on": [
+        "R-CANON-01"
+      ],
+      "priority": "P0",
+      "evidence": [
+        "evidence/evidence-result.json"
+      ]
+    },
+    {
+      "id": "R-CHAL-01",
+      "phase": "research_done",
+      "status": "DONE_LOCAL",
+      "depends_on": [
+        "R-EVID-01"
+      ],
+      "priority": "P0",
+      "evidence": [
+        "challenges/o6/challenge-result.json"
+      ]
+    },
+    {
+      "id": "R-GAP-01",
+      "phase": "research_done",
+      "status": "DONE_LOCAL",
+      "depends_on": [
+        "R-CANON-01"
+      ],
+      "priority": "P0",
+      "evidence": [
+        "gap-closure.md"
+      ]
+    },
+    {
+      "id": "R-DELIV-01",
+      "phase": "research_done",
+      "status": "DONE_LOCAL",
+      "depends_on": [
+        "R-EVID-01",
+        "R-CHAL-01",
+        "R-GAP-01"
+      ],
+      "priority": "P0",
+      "evidence": [
+        "delivery-manifest.json",
+        "query-summary.json"
+      ]
+    },
+    {
+      "id": "R0-01",
+      "phase": "r0_closure",
+      "status": "現行＋主要來源已讀；歷史 raw 未逐條重讀",
+      "depends_on": [],
+      "priority": "P0",
+      "wave": 1,
+      "deliverable": "source-authority-intent register；逐條 Owner chronology、舊新衝突與撤回分離",
+      "negative_test": "舊新衝突／撤回混同、缺 raw 或錯 subject 拒"
+    },
+    {
+      "id": "R0-02",
+      "phase": "r0_closure",
+      "status": "本地 version/manifest/tests/loop 與 repo 盤點已做；遠端 ruleset 未完整重讀",
+      "depends_on": [],
+      "priority": "P0",
+      "wave": 1,
+      "deliverable": "current capability/contract inventory；固定 SHA tree、API、tests、ruleset、106 outcomes、7 advisory",
+      "negative_test": "漏 SHA/tree/API/tests/ruleset/106 outcomes/7 advisory raw 拒"
+    },
+    {
+      "id": "R0-03",
+      "phase": "r0_closure",
+      "status": "只知本宿主/工具版本；無 provider token/cost raw",
+      "depends_on": [],
+      "priority": "P0",
+      "wave": 1,
+      "deliverable": "actual host/model/provider matrix with raw receipts or LIMITED",
+      "negative_test": "fixture 冒充 host、缺真 provider raw 卻宣稱 host verified 拒"
+    },
+    {
+      "id": "R0-04",
+      "phase": "r0_closure",
+      "status": "桌面交叉分析完成；待真 host lane 實證",
+      "depends_on": [
+        "R0-01",
+        "R0-02",
+        "R0-03"
+      ],
+      "priority": "P0",
+      "wave": 2,
+      "deliverable": "native-overlap and responsibility decision；KEEP/REUSE/EXTEND/REJECT register",
+      "negative_test": "第二 ACTIVE Plan／重複 planner/executor/DB 權威拒"
+    },
+    {
+      "id": "R0-05",
+      "phase": "r0_closure",
+      "status": "設計分析完成；RRR/ABAR 尚未實作",
+      "depends_on": [
+        "R0-04"
+      ],
+      "priority": "P0",
+      "wave": 2,
+      "deliverable": "stage admission/invalidation graph；RRR→ABAR→Grant→FSAR 與 stale propagation",
+      "negative_test": "受影響 receipt／PlanRevision 不失效、舊 ABAR 重用拒"
+    },
+    {
+      "id": "R0-06",
+      "phase": "r0_closure",
+      "status": "CKRS 0.7.0 version/plugins 已跑；0.6 pin mismatch；未全 capability invoke",
+      "depends_on": [
+        "R0-02",
+        "R0-03"
+      ],
+      "priority": "P0",
+      "wave": 2,
+      "deliverable": "CKRS reuse/invoke/discard matrix；六能力、CLI/plugins、fallback",
+      "negative_test": "假 CLI/未真 invoke／fallback 冒充 hybrid 拒"
+    },
+    {
+      "id": "R0-07",
+      "phase": "r0_closure",
+      "status": "僅整理文件引用；原始 AIKD ZIP／NRTV 與語義矩陣未完成",
+      "depends_on": [
+        "R0-01",
+        "R0-06"
+      ],
+      "priority": "P0",
+      "wave": 2,
+      "deliverable": "45 REQ／32 drift／source semantic closure；raw/structural/semantic/JIT 四層",
+      "negative_test": "刪源仍命中、分母錯、缺 raw／語義 alignment 拒"
+    },
+    {
+      "id": "R0-08",
+      "phase": "r0_closure",
+      "status": "設計審查完成；無新 code graph 評測",
+      "depends_on": [
+        "R0-07",
+        "R0-06"
+      ],
+      "priority": "P0",
+      "wave": 2,
+      "deliverable": "AES-KB/PKW/Code KG 知識體系＋ACL/locator 與增量策略",
+      "negative_test": "越權／越 scope、刪除來源仍命中、無 source lineage 拒"
+    },
+    {
+      "id": "R0-09",
+      "phase": "r0_closure",
+      "status": "文件交叉分析完成；schema migration 待正式編譯",
+      "depends_on": [
+        "R0-01",
+        "R0-05",
+        "R0-07"
+      ],
+      "priority": "P0",
+      "wave": 3,
+      "deliverable": "four PACK compatibility／六 payload／Delta／domain profiles／OIRP mapping",
+      "negative_test": "缺 payload／舊 schema 破壞／多 bundle member 拒"
+    },
+    {
+      "id": "R0-10",
+      "phase": "r0_closure",
+      "status": "方向已定；無新工具 install/卸載測試",
+      "depends_on": [
+        "R0-02",
+        "R0-09"
+      ],
+      "priority": "P0",
+      "wave": 3,
+      "deliverable": "shared technology decision＋actual consumer；design-time SBB 與 FDE TRC 同 digest",
+      "negative_test": "未 qualify 工具冒充 ACTIVE、設計端與 TRC 消費斷鏈拒"
+    },
+    {
+      "id": "R0-11",
+      "phase": "r0_closure",
+      "status": "設計分析完成；v1 實裝未執行",
+      "depends_on": [
+        "R0-05",
+        "R0-10"
+      ],
+      "priority": "P0",
+      "wave": 3,
+      "deliverable": "Execute/Assure/Deliver plan；D0–D6、九閘門、TRC 消費",
+      "negative_test": "安裝／rollback 未實測、package/CI 綠冒充 install PASS 拒"
+    },
+    {
+      "id": "R0-12",
+      "phase": "r0_closure",
+      "status": "現有 code/文件證據整理；無新 RCA 重現實驗",
+      "depends_on": [
+        "R0-11",
+        "R0-06"
+      ],
+      "priority": "P0",
+      "wave": 3,
+      "deliverable": "bounded root-cause contract；RCA R0–R3、UNKNOWN reconcile、兩策略三輪",
+      "negative_test": "UNKNOWN 盲重試、無同重現升格根因、重放 APPLIED 拒"
+    },
+    {
+      "id": "R0-13",
+      "phase": "r0_closure",
+      "status": "分析完成；JIT 七項未落地成 code",
+      "depends_on": [
+        "R0-04",
+        "R0-06",
+        "R0-08"
+      ],
+      "priority": "P0",
+      "wave": 4,
+      "deliverable": "JIT Context/Skill/Harness applicability and composition/no-overlap",
+      "negative_test": "裁掉關鍵 Owner 約束、重複 native authority、fake parallel 拒"
+    },
+    {
+      "id": "R0-14",
+      "phase": "r0_closure",
+      "status": "分析完成；無 qualified prefab",
+      "depends_on": [
+        "R0-13"
+      ],
+      "priority": "P0",
+      "wave": 4,
+      "deliverable": "qualified prefab lifecycle；version/expiry/positive-negative replay/actual consumer",
+      "negative_test": "過期／異環境／一例成功通用化仍重用拒"
+    },
+    {
+      "id": "R0-15",
+      "phase": "r0_closure",
+      "status": "本地基線與 r12 7 advisory 讀回；v1 FSAR 未跑",
+      "depends_on": [
+        "R0-05",
+        "R0-11",
+        "R0-12"
+      ],
+      "priority": "P0",
+      "wave": 4,
+      "deliverable": "positive/negative/full scope contracts；exact oracle、FSOC、fresh FSAR",
+      "negative_test": "錯 subject／self-review／漏重跳 case／A1A2 偽摘要拒"
+    },
+    {
+      "id": "R0-16",
+      "phase": "r0_closure",
+      "status": "僅機械 242/242 列索引；逐條語義審查未完成",
+      "depends_on": [
+        "R0-07",
+        "R0-08",
+        "R0-10"
+      ],
+      "priority": "P0",
+      "wave": 4,
+      "deliverable": "all SRC inventory/semantic applicability/adopt-reject（10 卷 242 SRC）",
+      "negative_test": "漏 SRC disposition、鏡像算雙源、機械標籤冒充語義 PASS 拒"
+    },
+    {
+      "id": "R0-17",
+      "phase": "r0_closure",
+      "status": "無新 A/B/C、held-out 或 provider telemetry；全部 NOT_MEASURED",
+      "depends_on": [
+        "R0-03",
+        "R0-13",
+        "R0-14",
+        "R0-15"
+      ],
+      "priority": "P0",
+      "wave": 4,
+      "deliverable": "CEE descriptive＋cost/recovery/complexity baseline＋held-out",
+      "negative_test": "缺 telemetry 填 0、只算部分成本、相對優勢硬門檻拒"
+    },
+    {
+      "id": "R0-18",
+      "phase": "r0_closure",
+      "status": "本報告為整合稿；尚未 fresh RRR，未交付正式 AMBP",
+      "depends_on": [
+        "R0-09",
+        "R0-10",
+        "R0-11",
+        "R0-12",
+        "R0-14",
+        "R0-15",
+        "R0-16",
+        "R0-17"
+      ],
+      "priority": "P0",
+      "wave": 5,
+      "deliverable": "one canonical research report→single AMBP handoff＋fresh RRR",
+      "negative_test": "同作者／stale digest／重複報告／重複 AMBP 拒"
+    },
+    {
+      "id": "CR-01",
+      "phase": "cr_or_construction",
+      "status": "BLOCKED_OWNER_DECISION",
+      "depends_on": [],
+      "priority": "P0",
+      "description": "裁決 CKRS 0.6.0 pin vs 0.7.0 mounted 並更新相容實作"
+    },
+    {
+      "id": "CR-02",
+      "phase": "cr_or_construction",
+      "status": "OPEN",
+      "depends_on": [],
+      "priority": "P0",
+      "description": "建立 R0/R/B/E Gate namespace"
+    },
+    {
+      "id": "CR-03",
+      "phase": "cr_or_construction",
+      "status": "OPEN",
+      "depends_on": [],
+      "priority": "P0",
+      "description": "15/20/22 CR crosswalk"
+    },
+    {
+      "id": "CR-04",
+      "phase": "cr_or_construction",
+      "status": "OPEN",
+      "depends_on": [],
+      "priority": "P0",
+      "description": "補 R0-16 四項子義務"
+    },
+    {
+      "id": "CR-05",
+      "phase": "cr_or_construction",
+      "status": "OPEN",
+      "depends_on": [],
+      "priority": "P0",
+      "description": "固定 106 committed universe 口徑"
+    },
+    {
+      "id": "CR-06",
+      "phase": "cr_or_construction",
+      "status": "OPEN",
+      "depends_on": [],
+      "priority": "P0",
+      "description": "RRR 風險分級"
+    },
+    {
+      "id": "CR-07",
+      "phase": "cr_or_construction",
+      "status": "OPEN",
+      "depends_on": [],
+      "priority": "P0",
+      "description": "缺件 consumer 封鎖清單"
+    },
+    {
+      "id": "V1-CORE-01",
+      "phase": "cr_or_construction",
+      "status": "BLOCKED_NOT_AUTHORIZED",
+      "depends_on": [
+        "R0-05",
+        "CR-01",
+        "CR-02"
+      ],
+      "priority": "P0",
+      "description": "RRR/ABAR stage admission 與 grant 前置"
+    },
+    {
+      "id": "V1-CORE-02",
+      "phase": "cr_or_construction",
+      "status": "BLOCKED_NOT_AUTHORIZED",
+      "depends_on": [
+        "V1-CORE-01"
+      ],
+      "priority": "P1",
+      "description": "同一 Reviewer capability 四 profiles"
+    },
+    {
+      "id": "V1-CORE-03",
+      "phase": "cr_or_construction",
+      "status": "BLOCKED_NOT_AUTHORIZED",
+      "depends_on": [
+        "V1-CORE-01"
+      ],
+      "priority": "P1",
+      "description": "Thin Commander adapter"
+    },
+    {
+      "id": "V1-CORE-04",
+      "phase": "cr_or_construction",
+      "status": "BLOCKED_NOT_AUTHORIZED",
+      "depends_on": [
+        "V1-CORE-03",
+        "CR-06"
+      ],
+      "priority": "P1",
+      "description": "Plan proposal-only L2 role"
+    },
+    {
+      "id": "V1-CKRS-01",
+      "phase": "cr_or_construction",
+      "status": "BLOCKED_NOT_AUTHORIZED",
+      "depends_on": [
+        "R0-06",
+        "R0-07",
+        "R0-16",
+        "CR-01"
+      ],
+      "priority": "P1",
+      "description": "K01–K12 研究與版本相容實作"
+    },
+    {
+      "id": "V1-BC-01",
+      "phase": "cr_or_construction",
+      "status": "BLOCKED_NOT_AUTHORIZED",
+      "depends_on": [
+        "R0-09",
+        "R0-18",
+        "CR-03",
+        "V1-CORE-01"
+      ],
+      "priority": "P1",
+      "description": "BC01–BC12／OIRP／AMBP r13"
+    },
+    {
+      "id": "V1-BC-02",
+      "phase": "cr_or_construction",
+      "status": "BLOCKED_NOT_AUTHORIZED",
+      "depends_on": [
+        "R0-10",
+        "V1-BC-01"
+      ],
+      "priority": "P1",
+      "description": "SBB 一決策雙 consumer"
+    },
+    {
+      "id": "V1-FDE-01",
+      "phase": "cr_or_construction",
+      "status": "BLOCKED_NOT_AUTHORIZED",
+      "depends_on": [
+        "R0-11",
+        "R0-12",
+        "V1-CORE-01",
+        "V1-BC-01"
+      ],
+      "priority": "P1",
+      "description": "FDE-01–12 Execute/Assure/Deliver/RCA"
+    },
+    {
+      "id": "V1-EVID-01",
+      "phase": "cr_or_construction",
+      "status": "BLOCKED_NOT_AUTHORIZED",
+      "depends_on": [
+        "V1-FDE-01"
+      ],
+      "priority": "P1",
+      "description": "AMBP r13/FSOC/Oracle/v1 evidence/fresh FSAR"
+    },
+    {
+      "id": "V1-RELEASE-01",
+      "phase": "cr_or_construction",
+      "status": "BLOCKED_NOT_AUTHORIZED",
+      "depends_on": [
+        "V1-EVID-01"
+      ],
+      "priority": "P1",
+      "description": "Owner release grant + tag/release/readback"
+    }
+  ]
+}

@@ -39,7 +39,7 @@ def run_aes(*args, expect=0):
 
 def test_cli_version_profile_doctor():
     v = run_aes("version")
-    assert v["version"] == "0.11.0" and v["ambp_revision"] == "2026.12.22-r12" and v["profile"] == "aes-joint"
+    assert v["version"] == "1.0.0" and v["ambp_revision"] == "2026.12.23-r14" and v["profile"] == "aes-joint"
     prof = run_aes("profile", "show")
     assert prof["profile"]["lanes"]["shared_max_active_children"] == 3
     assert prof["profile"]["activation"]["require_lane_matrix_for_modes"] == ["M1", "M2", "M3", "M4"]
@@ -62,7 +62,7 @@ def test_cli_doctor_live_ckrs_binding(tmp_path):
             encoding="utf-8",
         )
 
-    write("0.6.0", "6ec12a4d597fd94036e0cf58139ed9dc91a576c0213f9258e245f31ca956ded1")
+    write("0.7.0", "25df2984125a6f44b1acd0c569fd29b9d84ce276bb901ff2dc119f47c79e8a7a")
     ok = run_aes("doctor", "--ckrs-root", str(plugin))
     assert ok["ok"] is True
     assert ok["checks"]["ckrs_live_binding"]["status"] == "VERIFIED_READBACK"
@@ -75,8 +75,8 @@ def test_cli_doctor_live_ckrs_binding(tmp_path):
 
     script.write_text(
         "import json\n"
-        "print(json.dumps({'name':'evil','version':'0.6.0','plugin_tree_sha256':"
-        "'6ec12a4d597fd94036e0cf58139ed9dc91a576c0213f9258e245f31ca956ded1',"
+        "print(json.dumps({'name':'evil','version':'0.7.0','plugin_tree_sha256':"
+        "'25df2984125a6f44b1acd0c569fd29b9d84ce276bb901ff2dc119f47c79e8a7a',"
         "'runtime_dependency_on_pa_ases':False}))\n",
         encoding="utf-8",
     )

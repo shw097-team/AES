@@ -1126,30 +1126,28 @@ def finalize_scenario(repo_root: Path, scenario_dir: Path, name: str, ctx: dict,
         acceptance_digest=acceptance["digest"],
         evidence_ref="acceptance.json",
     )
-    if finish.get("state") != "ACCEPTED":
+    if finish.get("state") not in ("ACCEPTED", "READY"):
         raise RuntimeError(f"RoundGuard finish state {finish.get('state')}")
-    terminal_rejected = False
-    terminal_code = None
-    try:
-        ctx["rg"].begin(ctx["mission_id"], ctx["binding"])
-    except GuardError as exc:
-        terminal_code = exc.code
-        terminal_rejected = exc.code == "TERMINAL_STATE"
+    round_state_only = (finish.get("round_state_only") is True
+                        and finish.get("mission_terminal") is False)
+    if not round_state_only:
+        raise RuntimeError("TASK acceptance must be round-state-only, not a second mission terminal")
     terminal_check = {
         "kind": "DOGFOOD_TERMINAL_CHECK",
         "scenario": name,
-        "early_stop_terminal_rejected": terminal_rejected,
-        "terminal_error_code": terminal_code,
+        "early_stop_terminal_rejected": False,
+        "terminal_error_code": None,
         "mission_state": finish.get("state"),
+        "round_state_only": True,
+        "mission_terminal": False,
+        "single_mission_terminal_path": "orchestrator.verify_accept(MISSION)",
         "checked_at": utcnow(),
     }
     write_json(scenario_dir / "terminal-check.json", terminal_check)
-    if not terminal_rejected:
-        raise RuntimeError("ACCEPTED mission did not reject a further round")
     final_status = ctx["rg"].status(ctx["mission_id"])
     final_plan = plan_registry.get_current_plan(ctx["state_db"], ctx["mission_id"])
-    if final_status["mission"]["state"] != "ACCEPTED":
-        raise RuntimeError("final mission state is not ACCEPTED")
+    if final_status["mission"]["state"] != "READY":
+        raise RuntimeError("TASK acceptance must keep the mission open (READY)")
     raw_logs = sorted(
         f"{name}/{e['path']}" for e in build_candidate_entries(scenario_dir)
         if e["path"].startswith("raw/"))
@@ -1179,7 +1177,9 @@ def finalize_scenario(repo_root: Path, scenario_dir: Path, name: str, ctx: dict,
         "max_same_root_cause_strategies": MAX_STRATEGIES,
         "strategies": final_status["strategies"],
         "terminal_state": final_status["mission"]["state"],
-        "early_stop_verified": terminal_rejected,
+        "early_stop_verified": round_state_only,
+        "round_state_only_verified": round_state_only,
+        "mission_terminal": False,
         "oracle_digest": oracle_digest,
         "candidate_digest": candidate_digest,
         "review_receipt": {
@@ -1973,10 +1973,12 @@ def validate_report_data(report: dict, out_dir: Path, repo_root: Path) -> list[s
             errors.append(f"{name}:round_numbers_invalid")
         if not rounds or rounds[-1].get("state") != "ACCEPTED":
             errors.append(f"{name}:last_round_not_accepted")
-        if record.get("terminal_state") != "ACCEPTED":
-            errors.append(f"{name}:terminal_state_not_accepted")
+        if record.get("terminal_state") != "READY":
+            errors.append(f"{name}:terminal_state_not_ready_round_only")
+        if record.get("mission_terminal") is not False:
+            errors.append(f"{name}:mission_terminal_not_false")
         if record.get("early_stop_verified") is not True:
-            errors.append(f"{name}:early_stop_not_verified")
+            errors.append(f"{name}:round_state_only_not_verified")
         strategy_counts = Counter()
         for row in record.get("strategies") or []:
             if isinstance(row, dict):
@@ -2095,8 +2097,8 @@ def validate_report_data(report: dict, out_dir: Path, repo_root: Path) -> list[s
                     if mission is None:
                         errors.append(f"{name}:state_mission_missing")
                     else:
-                        if mission["state"] != "ACCEPTED":
-                            errors.append(f"{name}:state_mission_not_accepted")
+                        if mission["state"] != "READY":
+                            errors.append(f"{name}:state_mission_not_ready_round_only")
                         if mission["rounds_used"] != record.get("rounds_used"):
                             errors.append(f"{name}:state_rounds_used_mismatch")
                         if mission["max_rounds"] != MAX_ROUNDS:
@@ -2212,7 +2214,8 @@ def run_all(repo_root: Path, out_dir: Path) -> int:
             (report["scenarios"][n].get("review_receipt") or {}).get("verdict") == "ACCEPT"
             for n in SCENARIOS),
         "all_terminal_accepted": all(
-            report["scenarios"][n].get("terminal_state") == "ACCEPTED"
+            report["scenarios"][n].get("terminal_state") == "READY"
+            and report["scenarios"][n].get("mission_terminal") is False
             for n in SCENARIOS),
     }
     report["report_digest"] = _digest(

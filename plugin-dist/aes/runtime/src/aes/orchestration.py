@@ -11,7 +11,7 @@ import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import AMBP_REVISION, PROFILE_NAME, __version__
+from . import AMBP_REVISION, PROFILE_NAME, RUNTIME_ID, V1_PLUGIN_BINDINGS, __version__
 
 
 class AESError(Exception):
@@ -27,7 +27,7 @@ ALLOWED_PLAN_STATUSES = ("DRAFT", "ACTIVE", "SUPERSEDED")
 ALLOWED_LANE_ROLES = ("researcher", "implementer", "reviewer", "verifier_readonly")
 ALLOWED_MODES = ("M0", "M1", "M2", "M3", "M4")
 SHA64 = re.compile(r"^[0-9a-f]{64}$")
-CKRS_V050_PLUGIN_TREE = "6ec12a4d597fd94036e0cf58139ed9dc91a576c0213f9258e245f31ca956ded1"
+CKRS_V050_PLUGIN_TREE = "25df2984125a6f44b1acd0c569fd29b9d84ce276bb901ff2dc119f47c79e8a7a"
 _HEX_COMMIT = re.compile(r"^[0-9a-fA-F]{7,64}$")
 _DRIVE_RE = re.compile(r"^[a-zA-Z]:")
 
@@ -279,12 +279,11 @@ def load_profile(root: str | Path) -> dict:
     if profile["canonical_writer"] != "main":
         _bad_profile("canonical_writer 必須是 main")
     bindings = profile["plugin_bindings"]
-    expected_bindings = {"pa-ases-blueprint-compiler": "0.5.0",
-                         "pa-ases-fde-stack": "0.4.0", "ckrs": "0.7.0"}
+    expected_bindings = dict(V1_PLUGIN_BINDINGS)
     if bindings != expected_bindings:
         _bad_profile("plugin_bindings 必須等於預期版本 " + json.dumps(expected_bindings, ensure_ascii=False))
     if profile.get("ckrs_plugin_tree_sha256") != CKRS_V050_PLUGIN_TREE:
-        _bad_profile("ckrs_plugin_tree_sha256 必須等於 CKRS v0.6.0 plugin tree")
+        _bad_profile("ckrs_plugin_tree_sha256 必須等於 CKRS v0.7.0 plugin tree")
     if profile["max_delivery_rounds"] != 3 or isinstance(profile["max_delivery_rounds"], bool):
         _bad_profile("max_delivery_rounds 必須為 3")
     if profile["early_stop_on_acceptance"] is not True:
@@ -368,8 +367,8 @@ def load_profile(root: str | Path) -> dict:
             _bad_profile(f"claim_status.{key} 必須是非空字串")
     if claim["native_plan_e2e"] != "LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION":
         _bad_profile("native_plan_e2e 必須維持 LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION")
-    if claim["formal_release"] != "RELEASED_MAIN_PRIMARY_V0_11_0":
-        _bad_profile("formal_release 必須等於 RELEASED_MAIN_PRIMARY_V0_11_0")
+    if claim["formal_release"] != "PACKAGED_AND_INSTALL_VERIFIED_LOCAL_NOT_TAGGED":
+        _bad_profile("formal_release 必須等於 PACKAGED_AND_INSTALL_VERIFIED_LOCAL_NOT_TAGGED")
     purpose = profile["purpose"]
     if not isinstance(purpose, dict) or purpose.get("id") != "PERSONAL_PRIVATE_COMMUNITY":
         _bad_profile("purpose.id 必須是 PERSONAL_PRIVATE_COMMUNITY")
@@ -407,12 +406,12 @@ def load_profile(root: str | Path) -> dict:
             or cl.get("require_task_and_case") is not True
             or cl.get("claim_ceiling") != "STRUCTURAL_PASS_ONLY"):
         _bad_profile("closure 契約不符 r9")
-    if profile.get("runtime") != "V0110_FSCL_R12_IMPLEMENTED_LOCAL_TESTED":
-        _bad_profile("runtime 必須是 V0110_FSCL_R12_IMPLEMENTED_LOCAL_TESTED")
+    if profile.get("runtime") != RUNTIME_ID:
+        _bad_profile(f"runtime 必須是 {RUNTIME_ID}")
     tc = profile.get("toolchain")
     if not isinstance(tc, dict):
         _bad_profile("toolchain 必須是物件")
-    if (tc.get("registry") != "core/toolchains/r12-toolchain.json"
+    if (tc.get("registry") != "core/toolchains/r14-toolchain.json"
             or tc.get("required_tools") != ["openspec", "mise", "rea", "zizmor",
                                              "node", "python", "pytest", "git"]
             or tc.get("all_required") != "QUALIFIED_ACTIVE_CONSUMED"):
@@ -421,6 +420,8 @@ def load_profile(root: str | Path) -> dict:
         _bad_profile("closure.r10_cohort 必須是 REQ-AES-061..072")
     if profile["closure"].get("r11_cohort") != ["REQ-AES-073", "REQ-AES-092"]:
         _bad_profile("closure.r11_cohort 必須是 REQ-AES-073..092")
+    if profile["closure"].get("r14_cohort") != ["REQ-AES-107", "REQ-AES-130"]:
+        _bad_profile("closure.r14_cohort 必須是 REQ-AES-107..130")
     return profile
 
 
@@ -742,9 +743,9 @@ def _validate_ckrs_binding(ckrs_binding: dict, goal_card: dict | None, plan: dic
             or cb.get("contract_family") != "ckrs-v0.5.0"):
         raise AESError("CKRS_BINDING_INVALID", "ckrs_binding 必要欄位不合法")
     pb = cb.get("plugin_binding")
-    if (not isinstance(pb, dict) or pb.get("id") != "ckrs" or pb.get("version") != "0.6.0"
+    if (not isinstance(pb, dict) or pb.get("id") != "ckrs" or pb.get("version") != "0.7.0"
             or pb.get("plugin_tree_sha256") != CKRS_V050_PLUGIN_TREE):
-        raise AESError("CKRS_BINDING_INVALID", "ckrs_binding plugin_binding 必須綁 ckrs@0.6.0 與預期 tree")
+        raise AESError("CKRS_BINDING_INVALID", "ckrs_binding plugin_binding 必須綁 ckrs@0.7.0 與預期 tree")
     if not isinstance(cb.get("mission_id"), str) or not cb["mission_id"].strip():
         raise AESError("CKRS_BINDING_INVALID", "ckrs_binding.mission_id 必須非空")
     if mission and cb["mission_id"] != mission:

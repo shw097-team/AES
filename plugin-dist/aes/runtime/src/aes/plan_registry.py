@@ -379,6 +379,16 @@ def revise_plan(state_path: str | Path, plan_id: str, expected_revision: int,
             "UPDATE task_results SET status='REVISION_INVALIDATED' WHERE mission_id=? AND plan_revision<? "
             "AND status NOT IN ('REVISION_INVALIDATED','FAILED','REJECTED')",
             (mission_id, new_rev_no)).rowcount
+        stale_reviewer_receipts = con.execute(
+            "UPDATE reviewer_receipts SET status='STALE', stale_reason=?, stale_at=? "
+            "WHERE plan_digest<>? AND status='ACTIVE'",
+            (f"plan_revision_invalidated:{new_rev_no}", utcnow(), new_rev["digest"])).rowcount
+        stale_acceptance_bindings = con.execute(
+            "UPDATE acceptance_bindings SET status='STALE', stale_reason=?, stale_at=? "
+            "WHERE mission_id=? AND status='ACTIVE' "
+            "AND (plan_revision<? OR plan_digest<>?)",
+            (f"plan_revision_invalidated:{new_rev_no}", utcnow(), mission_id,
+             new_rev_no, new_rev["digest"])).rowcount
         unknown_effects = con.execute(
             "SELECT COUNT(*) AS n FROM effect_attempts WHERE mission_id=? AND state IN ('IN_FLIGHT','UNKNOWN')",
             (mission_id,)).fetchone()["n"]
@@ -391,6 +401,13 @@ def revise_plan(state_path: str | Path, plan_id: str, expected_revision: int,
             "invalidation_codes": {t: "REVISION_INVALIDATED" for t in invalidated},
             "revoked_tickets": revoked_tickets, "revoked_grants": revoked_grants,
             "released_leases": released_leases, "invalidated_results": invalidated_results,
+            "stale_reviewer_receipts": stale_reviewer_receipts,
+            "stale_acceptance_bindings": stale_acceptance_bindings,
+            "affected_stage_closure": {
+                "earliest_stage": "PLAN_REVISION",
+                "policy": "GLOBAL_FAIL_CLOSED_ON_PLAN_REVISION",
+                "preserve_applied_effects": True,
+            },
             "unknown_effects": unknown_effects, "applied_effects_preserved": applied_effects}
 
 

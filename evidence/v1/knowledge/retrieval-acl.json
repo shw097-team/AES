@@ -1,0 +1,908 @@
+{
+  "access_denied_case": {
+    "acl_prefilter": "BEFORE_SCORING",
+    "allowed_count": 0,
+    "cache_eligible": false,
+    "cache_hit": false,
+    "claim_ceiling": "DETERMINISTIC_LOCAL_SPAN_RETRIEVAL_ONLY_NOT_SEMANTICALLY_ADJUDICATED",
+    "decision": "DENY",
+    "denied_count": 2,
+    "error_code": "ACCESS_DENIED",
+    "fallback_reason": null,
+    "fallback_used": false,
+    "fallback_verified": false,
+    "groups": [],
+    "include_derived": false,
+    "local_execution_verified": false,
+    "operation": "retrieve",
+    "principal": "guest:mallory",
+    "query": "ZZ-RESTRICTED-MARKER",
+    "receipt_digest": "2462324b06b22cf3992862c5c96025514462f9ee5f080680b541c4ede0eab836",
+    "results": [],
+    "route": "LOCAL_IN_PROCESS_LEXICAL",
+    "schema": "aes.knowledge.receipt.v1",
+    "semantic_pass": false,
+    "status": "ACCESS_DENIED",
+    "top_k": 3
+  },
+  "allowed_case": {
+    "acl_prefilter": "BEFORE_SCORING",
+    "allowed_count": 2,
+    "cache_eligible": true,
+    "cache_hit": false,
+    "claim_ceiling": "DETERMINISTIC_LOCAL_SPAN_RETRIEVAL_ONLY_NOT_SEMANTICALLY_ADJUDICATED",
+    "decision": "ALLOW",
+    "denied_count": 0,
+    "fallback_reason": null,
+    "fallback_used": false,
+    "fallback_verified": false,
+    "groups": [
+      "knowledge",
+      "knowledge_private"
+    ],
+    "include_derived": false,
+    "local_execution_verified": false,
+    "operation": "retrieve",
+    "principal": "user:alice",
+    "query": "ZZ-RESTRICTED-MARKER",
+    "receipt_digest": "51a354ff78c5e994292346bdf4c72666d634d6b384a03a25a32cc62de8760b57",
+    "results": [
+      {
+        "acl": [
+          "group:knowledge_private"
+        ],
+        "claim_ceiling": "RETRIEVED_RAW_SPAN_ONLY_NOT_SEMANTICALLY_ADJUDICATED",
+        "consumer": "aes.knowledge_v1",
+        "raw_sha256": "478a061de09aa82260aa657e1f0da3bbb4b964db98b098fc124c6f2e26362e1c",
+        "retrieval_route": "LOCAL_IN_PROCESS_LEXICAL",
+        "score": 14,
+        "semantic_pass": false,
+        "source_id": "kb:restricted:001",
+        "span": {
+          "end_line": 1,
+          "locator": "kb://restricted/001:1-2",
+          "origin": "STRUCTURE_SPAN",
+          "quote": "ZZ-RESTRICTED-MARKER restricted board memo for group knowledge_private. Do not leak to unauthorized principals.",
+          "sha256": "478a061de09aa82260aa657e1f0da3bbb4b964db98b098fc124c6f2e26362e1c",
+          "start_line": 1
+        },
+        "version": "1.0.0"
+      }
+    ],
+    "route": "LOCAL_IN_PROCESS_LEXICAL",
+    "schema": "aes.knowledge.receipt.v1",
+    "semantic_pass": false,
+    "status": "MATCH",
+    "top_k": 3
+  },
+  "allowed_case_cache_hit": {
+    "acl_prefilter": "BEFORE_SCORING",
+    "allowed_count": 2,
+    "cache_eligible": true,
+    "cache_hit": true,
+    "claim_ceiling": "DETERMINISTIC_LOCAL_SPAN_RETRIEVAL_ONLY_NOT_SEMANTICALLY_ADJUDICATED",
+    "decision": "ALLOW",
+    "denied_count": 0,
+    "fallback_reason": null,
+    "fallback_used": false,
+    "fallback_verified": false,
+    "groups": [
+      "knowledge",
+      "knowledge_private"
+    ],
+    "include_derived": false,
+    "local_execution_verified": false,
+    "operation": "retrieve",
+    "principal": "user:alice",
+    "query": "ZZ-RESTRICTED-MARKER",
+    "receipt_digest": "c42c4b35d4717a27398eb55addd1ac0d500cf4e1b324d477871215df8712f579",
+    "results": [
+      {
+        "acl": [
+          "group:knowledge_private"
+        ],
+        "claim_ceiling": "RETRIEVED_RAW_SPAN_ONLY_NOT_SEMANTICALLY_ADJUDICATED",
+        "consumer": "aes.knowledge_v1",
+        "raw_sha256": "478a061de09aa82260aa657e1f0da3bbb4b964db98b098fc124c6f2e26362e1c",
+        "retrieval_route": "LOCAL_IN_PROCESS_LEXICAL",
+        "score": 14,
+        "semantic_pass": false,
+        "source_id": "kb:restricted:001",
+        "span": {
+          "end_line": 1,
+          "locator": "kb://restricted/001:1-2",
+          "origin": "STRUCTURE_SPAN",
+          "quote": "ZZ-RESTRICTED-MARKER restricted board memo for group knowledge_private. Do not leak to unauthorized principals.",
+          "sha256": "478a061de09aa82260aa657e1f0da3bbb4b964db98b098fc124c6f2e26362e1c",
+          "start_line": 1
+        },
+        "version": "1.0.0"
+      }
+    ],
+    "route": "LOCAL_IN_PROCESS_LEXICAL",
+    "schema": "aes.knowledge.receipt.v1",
+    "semantic_pass": false,
+    "status": "MATCH",
+    "top_k": 3
+  },
+  "assertions": {
+    "access_denied_guest_decision_deny": true,
+    "access_denied_receipt_has_no_restricted_marker": true,
+    "acl_prefilter_before_scoring": true,
+    "cache_hit_before_change": true,
+    "cache_invalidated_on_digest_change": true,
+    "denied_receipt_has_no_restricted_marker": true,
+    "fake_fallback_claim_rejected": true,
+    "fallback_claim_verified": true,
+    "fallback_disabled_rejected": true,
+    "offline_fallback_local_in_process": true,
+    "source_digest_change_invalidated_only_changed_source_semantics": true,
+    "source_digest_change_invalidated_public_structure": true,
+    "tampered_fallback_receipt_rejected": true,
+    "unaffected_restricted_record_still_retrievable": true,
+    "updated_raw_digest_returned_after_change": true
+  },
+  "cache_invalidation": {
+    "after_change_query_public": {
+      "acl_prefilter": "BEFORE_SCORING",
+      "allowed_count": 2,
+      "cache_eligible": true,
+      "cache_hit": false,
+      "claim_ceiling": "DETERMINISTIC_LOCAL_SPAN_RETRIEVAL_ONLY_NOT_SEMANTICALLY_ADJUDICATED",
+      "decision": "ALLOW",
+      "denied_count": 0,
+      "fallback_reason": null,
+      "fallback_used": false,
+      "fallback_verified": false,
+      "groups": [
+        "knowledge",
+        "knowledge_private"
+      ],
+      "include_derived": false,
+      "local_execution_verified": false,
+      "operation": "retrieve",
+      "principal": "user:alice",
+      "query": "local fallback evidence span",
+      "receipt_digest": "b66b62f04e6243098020f2c34152e227580397ce49acf5eda1b683cdff665d25",
+      "results": [
+        {
+          "acl": [
+            "group:knowledge"
+          ],
+          "claim_ceiling": "RETRIEVED_RAW_SPAN_ONLY_NOT_SEMANTICALLY_ADJUDICATED",
+          "consumer": "aes.knowledge_v1",
+          "raw_sha256": "bed11af10d8901829d3002e8a927acdea7de42d5ea627d6eb13f65b5cc8675e9",
+          "retrieval_route": "LOCAL_IN_PROCESS_LEXICAL",
+          "score": 14,
+          "semantic_pass": false,
+          "source_id": "kb:public:001",
+          "span": {
+            "end_line": 1,
+            "locator": "kb://public/001:1-2:1-1",
+            "origin": "RAW_SNIPPET",
+            "quote": "AES knowledge layer local fallback evidence span. Raw source record alpha for deterministic retrieval and ACL prefilter. v2 updated digest after source digest change.",
+            "sha256": "bed11af10d8901829d3002e8a927acdea7de42d5ea627d6eb13f65b5cc8675e9",
+            "start_line": 1
+          },
+          "version": "1.0.1"
+        }
+      ],
+      "route": "LOCAL_IN_PROCESS_LEXICAL",
+      "schema": "aes.knowledge.receipt.v1",
+      "semantic_pass": false,
+      "status": "MATCH",
+      "top_k": 3
+    },
+    "after_change_query_restricted": {
+      "acl_prefilter": "BEFORE_SCORING",
+      "allowed_count": 2,
+      "cache_eligible": true,
+      "cache_hit": false,
+      "claim_ceiling": "DETERMINISTIC_LOCAL_SPAN_RETRIEVAL_ONLY_NOT_SEMANTICALLY_ADJUDICATED",
+      "decision": "ALLOW",
+      "denied_count": 0,
+      "fallback_reason": null,
+      "fallback_used": false,
+      "fallback_verified": false,
+      "groups": [
+        "knowledge",
+        "knowledge_private"
+      ],
+      "include_derived": false,
+      "local_execution_verified": false,
+      "operation": "retrieve",
+      "principal": "user:alice",
+      "query": "ZZ-RESTRICTED-MARKER",
+      "receipt_digest": "51a354ff78c5e994292346bdf4c72666d634d6b384a03a25a32cc62de8760b57",
+      "results": [
+        {
+          "acl": [
+            "group:knowledge_private"
+          ],
+          "claim_ceiling": "RETRIEVED_RAW_SPAN_ONLY_NOT_SEMANTICALLY_ADJUDICATED",
+          "consumer": "aes.knowledge_v1",
+          "raw_sha256": "478a061de09aa82260aa657e1f0da3bbb4b964db98b098fc124c6f2e26362e1c",
+          "retrieval_route": "LOCAL_IN_PROCESS_LEXICAL",
+          "score": 14,
+          "semantic_pass": false,
+          "source_id": "kb:restricted:001",
+          "span": {
+            "end_line": 1,
+            "locator": "kb://restricted/001:1-2",
+            "origin": "STRUCTURE_SPAN",
+            "quote": "ZZ-RESTRICTED-MARKER restricted board memo for group knowledge_private. Do not leak to unauthorized principals.",
+            "sha256": "478a061de09aa82260aa657e1f0da3bbb4b964db98b098fc124c6f2e26362e1c",
+            "start_line": 1
+          },
+          "version": "1.0.0"
+        }
+      ],
+      "route": "LOCAL_IN_PROCESS_LEXICAL",
+      "schema": "aes.knowledge.receipt.v1",
+      "semantic_pass": false,
+      "status": "MATCH",
+      "top_k": 3
+    },
+    "before_change_query_1": {
+      "acl_prefilter": "BEFORE_SCORING",
+      "allowed_count": 2,
+      "cache_eligible": true,
+      "cache_hit": false,
+      "claim_ceiling": "DETERMINISTIC_LOCAL_SPAN_RETRIEVAL_ONLY_NOT_SEMANTICALLY_ADJUDICATED",
+      "decision": "ALLOW",
+      "denied_count": 0,
+      "fallback_reason": null,
+      "fallback_used": false,
+      "fallback_verified": false,
+      "groups": [
+        "knowledge",
+        "knowledge_private"
+      ],
+      "include_derived": false,
+      "local_execution_verified": false,
+      "operation": "retrieve",
+      "principal": "user:alice",
+      "query": "local fallback evidence span",
+      "receipt_digest": "c631184b9444a16380349bdc00eda7c14bf5111666461cd483810d01cbe22cc4",
+      "results": [
+        {
+          "acl": [
+            "group:knowledge"
+          ],
+          "claim_ceiling": "RETRIEVED_RAW_SPAN_ONLY_NOT_SEMANTICALLY_ADJUDICATED",
+          "consumer": "aes.knowledge_v1",
+          "raw_sha256": "6885f8a5aabda6bf66b087fa309e5e329e71ee62222b1fd6156e5a125d39784a",
+          "retrieval_route": "LOCAL_IN_PROCESS_LEXICAL",
+          "score": 14,
+          "semantic_pass": false,
+          "source_id": "kb:public:001",
+          "span": {
+            "end_line": 1,
+            "locator": "kb://public/001:1-2",
+            "origin": "STRUCTURE_SPAN",
+            "quote": "AES knowledge layer local fallback evidence span. Raw source record alpha for deterministic retrieval and ACL prefilter.",
+            "sha256": "6885f8a5aabda6bf66b087fa309e5e329e71ee62222b1fd6156e5a125d39784a",
+            "start_line": 1
+          },
+          "version": "1.0.0"
+        }
+      ],
+      "route": "LOCAL_IN_PROCESS_LEXICAL",
+      "schema": "aes.knowledge.receipt.v1",
+      "semantic_pass": false,
+      "status": "MATCH",
+      "top_k": 3
+    },
+    "before_change_query_2": {
+      "acl_prefilter": "BEFORE_SCORING",
+      "allowed_count": 2,
+      "cache_eligible": true,
+      "cache_hit": true,
+      "claim_ceiling": "DETERMINISTIC_LOCAL_SPAN_RETRIEVAL_ONLY_NOT_SEMANTICALLY_ADJUDICATED",
+      "decision": "ALLOW",
+      "denied_count": 0,
+      "fallback_reason": null,
+      "fallback_used": false,
+      "fallback_verified": false,
+      "groups": [
+        "knowledge",
+        "knowledge_private"
+      ],
+      "include_derived": false,
+      "local_execution_verified": false,
+      "operation": "retrieve",
+      "principal": "user:alice",
+      "query": "local fallback evidence span",
+      "receipt_digest": "14c0ebf036b6ea7b3497b2c8d35b0bff0ec410ff29f2afa500f769435cb8aaa4",
+      "results": [
+        {
+          "acl": [
+            "group:knowledge"
+          ],
+          "claim_ceiling": "RETRIEVED_RAW_SPAN_ONLY_NOT_SEMANTICALLY_ADJUDICATED",
+          "consumer": "aes.knowledge_v1",
+          "raw_sha256": "6885f8a5aabda6bf66b087fa309e5e329e71ee62222b1fd6156e5a125d39784a",
+          "retrieval_route": "LOCAL_IN_PROCESS_LEXICAL",
+          "score": 14,
+          "semantic_pass": false,
+          "source_id": "kb:public:001",
+          "span": {
+            "end_line": 1,
+            "locator": "kb://public/001:1-2",
+            "origin": "STRUCTURE_SPAN",
+            "quote": "AES knowledge layer local fallback evidence span. Raw source record alpha for deterministic retrieval and ACL prefilter.",
+            "sha256": "6885f8a5aabda6bf66b087fa309e5e329e71ee62222b1fd6156e5a125d39784a",
+            "start_line": 1
+          },
+          "version": "1.0.0"
+        }
+      ],
+      "route": "LOCAL_IN_PROCESS_LEXICAL",
+      "schema": "aes.knowledge.receipt.v1",
+      "semantic_pass": false,
+      "status": "MATCH",
+      "top_k": 3
+    },
+    "inspect_unaffected_restricted": {
+      "claim_ceiling": "MECHANICAL_INDEX_AND_STRUCTURE_ONLY_NOT_SEMANTICALLY_ADJUDICATED",
+      "decision": "ALLOW",
+      "operation": "inspect_record",
+      "raw": {
+        "acl": [
+          "group:knowledge_private"
+        ],
+        "claim_ceiling": "MECHANICAL_INDEX_AND_STRUCTURE_ONLY_NOT_SEMANTICALLY_ADJUDICATED",
+        "consumer": "aes.knowledge_v1",
+        "content": "ZZ-RESTRICTED-MARKER restricted board memo for group knowledge_private. Do not leak to unauthorized principals.",
+        "layer": "RAW",
+        "locator": "kb://restricted/001:1-2",
+        "retrieval_route": "LOCAL_IN_PROCESS_LEXICAL",
+        "semantic_pass": false,
+        "sha256": "478a061de09aa82260aa657e1f0da3bbb4b964db98b098fc124c6f2e26362e1c",
+        "size_bytes": 111,
+        "source_id": "kb:restricted:001",
+        "source_kind": "raw",
+        "version": "1.0.0"
+      },
+      "raw_replaced": false,
+      "receipt_digest": "c9855df741b35e6bd3a584e59705b4381fee9a41b69446f24caad7a4192aef27",
+      "schema": "aes.knowledge.receipt.v1",
+      "semantic_pass": false,
+      "semantic_valid_count": 1,
+      "semantics": [
+        {
+          "acl": [
+            "group:knowledge_private"
+          ],
+          "claim_ceiling": "DERIVED_VIEW_UNVERIFIED_SEMANTICS_NOT_SEMANTICALLY_ADJUDICATED",
+          "consumer": "ckrs.aikd.summary_view",
+          "content": "Derived AIKD-style summary view of restricted record; does not replace raw.",
+          "content_sha256": "ddfd6f35710ee39c4e4b5a3b31ab3cbc2da9243227e259ecfe72576428354fc9",
+          "derived_from_raw_sha256": "478a061de09aa82260aa657e1f0da3bbb4b964db98b098fc124c6f2e26362e1c",
+          "derived_id": "kb:restricted:001#aikd_summary#002",
+          "derived_kind": "aikd_summary",
+          "evidence_spans": [
+            {
+              "end_line": 1,
+              "locator": "kb://restricted/001:1-2",
+              "quote": "ZZ-RESTRICTED-MARKER restricted board memo for group knowledge_private. Do not leak to unauthorized principals.",
+              "sha256": "478a061de09aa82260aa657e1f0da3bbb4b964db98b098fc124c6f2e26362e1c",
+              "start_line": 1
+            }
+          ],
+          "layer": "SEMANTICS",
+          "raw_replaced": false,
+          "retrieval_route": "LOCAL_IN_PROCESS_LEXICAL",
+          "semantic_pass": false,
+          "source_id": "kb:restricted:001",
+          "source_sha256": "478a061de09aa82260aa657e1f0da3bbb4b964db98b098fc124c6f2e26362e1c",
+          "status": "DERIVED_UNVERIFIED",
+          "version": "1.0.0"
+        }
+      ],
+      "single_source_of_truth_sha256": "478a061de09aa82260aa657e1f0da3bbb4b964db98b098fc124c6f2e26362e1c",
+      "source_id": "kb:restricted:001",
+      "structure": {
+        "acl": [
+          "group:knowledge_private"
+        ],
+        "claim_ceiling": "MECHANICAL_INDEX_AND_STRUCTURE_ONLY_NOT_SEMANTICALLY_ADJUDICATED",
+        "consumer": "aes.knowledge_v1",
+        "layer": "STRUCTURE",
+        "locator": "kb://restricted/001:1-2",
+        "raw_replaced": false,
+        "retrieval_route": "LOCAL_IN_PROCESS_LEXICAL",
+        "semantic_pass": false,
+        "source_id": "kb:restricted:001",
+        "source_sha256": "478a061de09aa82260aa657e1f0da3bbb4b964db98b098fc124c6f2e26362e1c",
+        "span_count": 1,
+        "spans": [
+          {
+            "end_line": 1,
+            "locator": "kb://restricted/001:1-2",
+            "quote": "ZZ-RESTRICTED-MARKER restricted board memo for group knowledge_private. Do not leak to unauthorized principals.",
+            "sha256": "478a061de09aa82260aa657e1f0da3bbb4b964db98b098fc124c6f2e26362e1c",
+            "start_line": 1
+          }
+        ],
+        "version": "1.0.0"
+      }
+    },
+    "inspect_updated_public": {
+      "claim_ceiling": "MECHANICAL_INDEX_AND_STRUCTURE_ONLY_NOT_SEMANTICALLY_ADJUDICATED",
+      "decision": "ALLOW",
+      "operation": "inspect_record",
+      "raw": {
+        "acl": [
+          "group:knowledge"
+        ],
+        "claim_ceiling": "MECHANICAL_INDEX_AND_STRUCTURE_ONLY_NOT_SEMANTICALLY_ADJUDICATED",
+        "consumer": "aes.knowledge_v1",
+        "content": "AES knowledge layer local fallback evidence span. Raw source record alpha for deterministic retrieval and ACL prefilter. v2 updated digest after source digest change.",
+        "layer": "RAW",
+        "locator": "kb://public/001:1-2",
+        "retrieval_route": "LOCAL_IN_PROCESS_LEXICAL",
+        "semantic_pass": false,
+        "sha256": "bed11af10d8901829d3002e8a927acdea7de42d5ea627d6eb13f65b5cc8675e9",
+        "size_bytes": 166,
+        "source_id": "kb:public:001",
+        "source_kind": "raw",
+        "version": "1.0.1"
+      },
+      "raw_replaced": false,
+      "receipt_digest": "f95f9e60b99b3c623f00010432f8d25856a5a9ff0987aac2210e79534f38ee3c",
+      "schema": "aes.knowledge.receipt.v1",
+      "semantic_pass": false,
+      "semantic_valid_count": 0,
+      "semantics": [
+        {
+          "acl": [
+            "group:knowledge"
+          ],
+          "claim_ceiling": "DERIVED_VIEW_UNVERIFIED_SEMANTICS_NOT_SEMANTICALLY_ADJUDICATED",
+          "consumer": "ckrs.aikd.summary_view",
+          "content": "Derived wiki summary view of public record; raw remains canonical source of truth.",
+          "content_sha256": "509711c9c97fc0806f28b7d8c26b7d0ca77f62ea2221b9782885234b464f8179",
+          "derived_from_raw_sha256": "6885f8a5aabda6bf66b087fa309e5e329e71ee62222b1fd6156e5a125d39784a",
+          "derived_id": "kb:public:001#wiki_summary#001",
+          "derived_kind": "wiki_summary",
+          "evidence_spans": [
+            {
+              "end_line": 1,
+              "locator": "kb://public/001:1-2",
+              "quote": "AES knowledge layer local fallback evidence span. Raw source record alpha for deterministic retrieval and ACL prefilter.",
+              "sha256": "6885f8a5aabda6bf66b087fa309e5e329e71ee62222b1fd6156e5a125d39784a",
+              "start_line": 1
+            }
+          ],
+          "layer": "SEMANTICS",
+          "raw_replaced": false,
+          "retrieval_route": "LOCAL_IN_PROCESS_LEXICAL",
+          "semantic_pass": false,
+          "source_id": "kb:public:001",
+          "source_sha256": "6885f8a5aabda6bf66b087fa309e5e329e71ee62222b1fd6156e5a125d39784a",
+          "stale_reason": "SOURCE_DIGEST_CHANGED",
+          "status": "INVALIDATED_STALE",
+          "version": "1.0.0"
+        }
+      ],
+      "single_source_of_truth_sha256": "bed11af10d8901829d3002e8a927acdea7de42d5ea627d6eb13f65b5cc8675e9",
+      "source_id": "kb:public:001",
+      "structure": null
+    },
+    "restricted_query_before_change": {
+      "acl_prefilter": "BEFORE_SCORING",
+      "allowed_count": 2,
+      "cache_eligible": true,
+      "cache_hit": false,
+      "claim_ceiling": "DETERMINISTIC_LOCAL_SPAN_RETRIEVAL_ONLY_NOT_SEMANTICALLY_ADJUDICATED",
+      "decision": "ALLOW",
+      "denied_count": 0,
+      "fallback_reason": null,
+      "fallback_used": false,
+      "fallback_verified": false,
+      "groups": [
+        "knowledge",
+        "knowledge_private"
+      ],
+      "include_derived": false,
+      "local_execution_verified": false,
+      "operation": "retrieve",
+      "principal": "user:alice",
+      "query": "ZZ-RESTRICTED-MARKER",
+      "receipt_digest": "51a354ff78c5e994292346bdf4c72666d634d6b384a03a25a32cc62de8760b57",
+      "results": [
+        {
+          "acl": [
+            "group:knowledge_private"
+          ],
+          "claim_ceiling": "RETRIEVED_RAW_SPAN_ONLY_NOT_SEMANTICALLY_ADJUDICATED",
+          "consumer": "aes.knowledge_v1",
+          "raw_sha256": "478a061de09aa82260aa657e1f0da3bbb4b964db98b098fc124c6f2e26362e1c",
+          "retrieval_route": "LOCAL_IN_PROCESS_LEXICAL",
+          "score": 14,
+          "semantic_pass": false,
+          "source_id": "kb:restricted:001",
+          "span": {
+            "end_line": 1,
+            "locator": "kb://restricted/001:1-2",
+            "origin": "STRUCTURE_SPAN",
+            "quote": "ZZ-RESTRICTED-MARKER restricted board memo for group knowledge_private. Do not leak to unauthorized principals.",
+            "sha256": "478a061de09aa82260aa657e1f0da3bbb4b964db98b098fc124c6f2e26362e1c",
+            "start_line": 1
+          },
+          "version": "1.0.0"
+        }
+      ],
+      "route": "LOCAL_IN_PROCESS_LEXICAL",
+      "schema": "aes.knowledge.receipt.v1",
+      "semantic_pass": false,
+      "status": "MATCH",
+      "top_k": 3
+    },
+    "source_change_receipt": {
+      "acl": [
+        "group:knowledge"
+      ],
+      "changed": true,
+      "claim_ceiling": "MECHANICAL_INDEX_AND_STRUCTURE_ONLY_NOT_SEMANTICALLY_ADJUDICATED",
+      "consumer": "aes.knowledge_v1",
+      "decision": "ALLOW",
+      "generation": 3,
+      "invalidation": {
+        "cache_entries_invalidated": 3,
+        "event": "SOURCE_DIGEST_CHANGED",
+        "generation": 3,
+        "new_sha256": "bed11af10d8901829d3002e8a927acdea7de42d5ea627d6eb13f65b5cc8675e9",
+        "old_sha256": "6885f8a5aabda6bf66b087fa309e5e329e71ee62222b1fd6156e5a125d39784a",
+        "semantics_invalidated": [
+          "kb:public:001#wiki_summary#001"
+        ],
+        "semantics_invalidated_count": 1,
+        "source_id": "kb:public:001",
+        "structure_invalidated": true
+      },
+      "locator": "kb://public/001:1-2",
+      "operation": "add_raw",
+      "raw_replaced": false,
+      "raw_sha256": "bed11af10d8901829d3002e8a927acdea7de42d5ea627d6eb13f65b5cc8675e9",
+      "receipt_digest": "8027d00d72bc0b8dbe35cab702c0d627e3537cc3f400e33f9c7b9040db767e5a",
+      "retrieval_route": "LOCAL_IN_PROCESS_LEXICAL",
+      "schema": "aes.knowledge.receipt.v1",
+      "semantic_pass": false,
+      "source_id": "kb:public:001",
+      "status": "SOURCE_DIGEST_CHANGED",
+      "version": "1.0.1"
+    }
+  },
+  "claim_ceiling": "RETRIEVAL_ACL_CACHE_INVALIDATION_AND_FALLBACK_BEHAVIOR_ONLY_NOT_SEMANTIC_ADJUDICATION",
+  "denied_case": {
+    "acl_prefilter": "BEFORE_SCORING",
+    "allowed_count": 1,
+    "cache_eligible": true,
+    "cache_hit": false,
+    "claim_ceiling": "DETERMINISTIC_LOCAL_SPAN_RETRIEVAL_ONLY_NOT_SEMANTICALLY_ADJUDICATED",
+    "decision": "ALLOW",
+    "denied_count": 1,
+    "fallback_reason": null,
+    "fallback_used": false,
+    "fallback_verified": false,
+    "groups": [
+      "knowledge"
+    ],
+    "include_derived": false,
+    "local_execution_verified": false,
+    "operation": "retrieve",
+    "principal": "user:bob",
+    "query": "ZZ-RESTRICTED-MARKER",
+    "receipt_digest": "52da6d6f27a3a8ebbb3cf48c44ddc1b65b58eb6c16d86c448ca87c9ca211b080",
+    "results": [],
+    "route": "LOCAL_IN_PROCESS_LEXICAL",
+    "schema": "aes.knowledge.receipt.v1",
+    "semantic_pass": false,
+    "status": "NO_MATCH",
+    "top_k": 3
+  },
+  "fallback_claim_verification": {
+    "claim_ceiling": "STRUCTURAL_ARTIFACT_VALIDATION_ONLY_NOT_SEMANTICALLY_ADJUDICATED",
+    "decision": "ALLOW",
+    "operation": "verify_fallback_claim",
+    "receipt_digest": "25f86ae99dd594c716fbad53ee9da166b5f363b43b78033c5d17e6be09017dab",
+    "results_count": 1,
+    "schema": "aes.knowledge.receipt.v1",
+    "semantic_pass": false,
+    "verified_fallback": true,
+    "verified_route": "LOCAL_IN_PROCESS_FALLBACK"
+  },
+  "fallback_disabled_rejection": {
+    "claim_ceiling": "DETERMINISTIC_LOCAL_SPAN_RETRIEVAL_ONLY_NOT_SEMANTICALLY_ADJUDICATED",
+    "decision": "DENY",
+    "error_code": "ONLINE_RETRIEVER_FAILED_NO_FALLBACK",
+    "failure": "ConnectionError: offline: remote retriever unreachable (deterministic fixture)",
+    "fallback_used": false,
+    "operation": "retrieve",
+    "receipt_digest": "b31d72a04190f0976d4ae5d1a5bca3ede2717c97a64094ebbc55dd77f172cdf6",
+    "results": [],
+    "route": "ONLINE_RETRIEVER",
+    "schema": "aes.knowledge.receipt.v1",
+    "semantic_pass": false
+  },
+  "fixture": "Synthetic local knowledge corpus; restricted marker is a fake canary, not a production secret.",
+  "offline_fallback_case": {
+    "acl_prefilter": "BEFORE_SCORING",
+    "allowed_count": 2,
+    "cache_eligible": false,
+    "cache_hit": false,
+    "claim_ceiling": "DETERMINISTIC_LOCAL_SPAN_RETRIEVAL_ONLY_NOT_SEMANTICALLY_ADJUDICATED",
+    "decision": "ALLOW",
+    "denied_count": 0,
+    "fallback_reason": "ConnectionError: offline: remote retriever unreachable (deterministic fixture)",
+    "fallback_used": true,
+    "fallback_verified": true,
+    "groups": [
+      "knowledge",
+      "knowledge_private"
+    ],
+    "include_derived": false,
+    "local_execution_verified": true,
+    "operation": "retrieve",
+    "principal": "user:alice",
+    "query": "local fallback evidence span",
+    "receipt_digest": "d2d16d67bc64a5b33f2e42f1507ebc56f156d9b890270b9a7b1fdd239080beec",
+    "results": [
+      {
+        "acl": [
+          "group:knowledge"
+        ],
+        "claim_ceiling": "RETRIEVED_RAW_SPAN_ONLY_NOT_SEMANTICALLY_ADJUDICATED",
+        "consumer": "aes.knowledge_v1",
+        "raw_sha256": "bed11af10d8901829d3002e8a927acdea7de42d5ea627d6eb13f65b5cc8675e9",
+        "retrieval_route": "LOCAL_IN_PROCESS_FALLBACK",
+        "score": 14,
+        "semantic_pass": false,
+        "source_id": "kb:public:001",
+        "span": {
+          "end_line": 1,
+          "locator": "kb://public/001:1-2:1-1",
+          "origin": "RAW_SNIPPET",
+          "quote": "AES knowledge layer local fallback evidence span. Raw source record alpha for deterministic retrieval and ACL prefilter. v2 updated digest after source digest change.",
+          "sha256": "bed11af10d8901829d3002e8a927acdea7de42d5ea627d6eb13f65b5cc8675e9",
+          "start_line": 1
+        },
+        "version": "1.0.1"
+      }
+    ],
+    "route": "LOCAL_IN_PROCESS_FALLBACK",
+    "schema": "aes.knowledge.receipt.v1",
+    "semantic_pass": false,
+    "status": "MATCH",
+    "top_k": 3
+  },
+  "prefilter_order": "ACL checked before token scoring; denied content never enters results",
+  "raw_setup_receipts": {
+    "add_public": {
+      "acl": [
+        "group:knowledge"
+      ],
+      "changed": true,
+      "claim_ceiling": "MECHANICAL_INDEX_AND_STRUCTURE_ONLY_NOT_SEMANTICALLY_ADJUDICATED",
+      "consumer": "aes.knowledge_v1",
+      "decision": "ALLOW",
+      "generation": 1,
+      "invalidation": null,
+      "locator": "kb://public/001:1-2",
+      "operation": "add_raw",
+      "raw_replaced": false,
+      "raw_sha256": "6885f8a5aabda6bf66b087fa309e5e329e71ee62222b1fd6156e5a125d39784a",
+      "receipt_digest": "44fd7d087b47c48b72761223cb6619e7799451bfcc270fdd75510d2ea53fb6f7",
+      "retrieval_route": "LOCAL_IN_PROCESS_LEXICAL",
+      "schema": "aes.knowledge.receipt.v1",
+      "semantic_pass": false,
+      "source_id": "kb:public:001",
+      "status": "ADDED",
+      "version": "1.0.0"
+    },
+    "add_restricted": {
+      "acl": [
+        "group:knowledge_private"
+      ],
+      "changed": true,
+      "claim_ceiling": "MECHANICAL_INDEX_AND_STRUCTURE_ONLY_NOT_SEMANTICALLY_ADJUDICATED",
+      "consumer": "aes.knowledge_v1",
+      "decision": "ALLOW",
+      "generation": 2,
+      "invalidation": null,
+      "locator": "kb://restricted/001:1-2",
+      "operation": "add_raw",
+      "raw_replaced": false,
+      "raw_sha256": "478a061de09aa82260aa657e1f0da3bbb4b964db98b098fc124c6f2e26362e1c",
+      "receipt_digest": "734afb27d1c6ab5f41f4a286b787fe661f754dd98c9a70d294b5a8887cc53084",
+      "retrieval_route": "LOCAL_IN_PROCESS_LEXICAL",
+      "schema": "aes.knowledge.receipt.v1",
+      "semantic_pass": false,
+      "source_id": "kb:restricted:001",
+      "status": "ADDED",
+      "version": "1.0.0"
+    },
+    "semantic_public": {
+      "acl": [
+        "group:knowledge"
+      ],
+      "claim_ceiling": "DERIVED_VIEW_UNVERIFIED_SEMANTICS_NOT_SEMANTICALLY_ADJUDICATED",
+      "consumer": "ckrs.aikd.summary_view",
+      "decision": "ALLOW",
+      "derived_claim_ceiling": "DERIVED_VIEW_UNVERIFIED_SEMANTICS_NOT_SEMANTICALLY_ADJUDICATED",
+      "derived_id": "kb:public:001#wiki_summary#001",
+      "derived_status": "DERIVED_UNVERIFIED",
+      "evidence_spans": [
+        {
+          "end_line": 1,
+          "locator": "kb://public/001:1-2",
+          "quote": "AES knowledge layer local fallback evidence span. Raw source record alpha for deterministic retrieval and ACL prefilter.",
+          "sha256": "6885f8a5aabda6bf66b087fa309e5e329e71ee62222b1fd6156e5a125d39784a",
+          "start_line": 1
+        }
+      ],
+      "operation": "add_semantic",
+      "raw_replaced": false,
+      "raw_unchanged": true,
+      "receipt_digest": "9097e7c0392cf58c246435afa41df570dd0285e8c9818c01d4431e2b9f2f9027",
+      "retrieval_route": "LOCAL_IN_PROCESS_LEXICAL",
+      "schema": "aes.knowledge.receipt.v1",
+      "semantic_pass": false,
+      "source_id": "kb:public:001",
+      "source_sha256": "6885f8a5aabda6bf66b087fa309e5e329e71ee62222b1fd6156e5a125d39784a",
+      "version": "1.0.0"
+    },
+    "semantic_restricted": {
+      "acl": [
+        "group:knowledge_private"
+      ],
+      "claim_ceiling": "DERIVED_VIEW_UNVERIFIED_SEMANTICS_NOT_SEMANTICALLY_ADJUDICATED",
+      "consumer": "ckrs.aikd.summary_view",
+      "decision": "ALLOW",
+      "derived_claim_ceiling": "DERIVED_VIEW_UNVERIFIED_SEMANTICS_NOT_SEMANTICALLY_ADJUDICATED",
+      "derived_id": "kb:restricted:001#aikd_summary#002",
+      "derived_status": "DERIVED_UNVERIFIED",
+      "evidence_spans": [
+        {
+          "end_line": 1,
+          "locator": "kb://restricted/001:1-2",
+          "quote": "ZZ-RESTRICTED-MARKER restricted board memo for group knowledge_private. Do not leak to unauthorized principals.",
+          "sha256": "478a061de09aa82260aa657e1f0da3bbb4b964db98b098fc124c6f2e26362e1c",
+          "start_line": 1
+        }
+      ],
+      "operation": "add_semantic",
+      "raw_replaced": false,
+      "raw_unchanged": true,
+      "receipt_digest": "d19c860ec237f7b124427216f6a8aef499a00de24e324d9e8bfdd39aa394ec0a",
+      "retrieval_route": "LOCAL_IN_PROCESS_LEXICAL",
+      "schema": "aes.knowledge.receipt.v1",
+      "semantic_pass": false,
+      "source_id": "kb:restricted:001",
+      "source_sha256": "478a061de09aa82260aa657e1f0da3bbb4b964db98b098fc124c6f2e26362e1c",
+      "version": "1.0.0"
+    },
+    "structure_public": {
+      "acl": [
+        "group:knowledge"
+      ],
+      "claim_ceiling": "MECHANICAL_INDEX_AND_STRUCTURE_ONLY_NOT_SEMANTICALLY_ADJUDICATED",
+      "consumer": "aes.knowledge_v1",
+      "decision": "ALLOW",
+      "operation": "add_structure",
+      "receipt_digest": "35129581a722919d9385b9554ef3704fe2da8dbd31e47ba2566f9a4738eb30b0",
+      "retrieval_route": "LOCAL_IN_PROCESS_LEXICAL",
+      "schema": "aes.knowledge.receipt.v1",
+      "semantic_pass": false,
+      "source_id": "kb:public:001",
+      "source_sha256": "6885f8a5aabda6bf66b087fa309e5e329e71ee62222b1fd6156e5a125d39784a",
+      "span_count": 1,
+      "spans": [
+        {
+          "end_line": 1,
+          "locator": "kb://public/001:1-2",
+          "quote": "AES knowledge layer local fallback evidence span. Raw source record alpha for deterministic retrieval and ACL prefilter.",
+          "sha256": "6885f8a5aabda6bf66b087fa309e5e329e71ee62222b1fd6156e5a125d39784a",
+          "start_line": 1
+        }
+      ],
+      "version": "1.0.0"
+    },
+    "structure_restricted": {
+      "acl": [
+        "group:knowledge_private"
+      ],
+      "claim_ceiling": "MECHANICAL_INDEX_AND_STRUCTURE_ONLY_NOT_SEMANTICALLY_ADJUDICATED",
+      "consumer": "aes.knowledge_v1",
+      "decision": "ALLOW",
+      "operation": "add_structure",
+      "receipt_digest": "03c44a91049d2368300c30349476544841e30946a720333e61ba50da30f4a8aa",
+      "retrieval_route": "LOCAL_IN_PROCESS_LEXICAL",
+      "schema": "aes.knowledge.receipt.v1",
+      "semantic_pass": false,
+      "source_id": "kb:restricted:001",
+      "source_sha256": "478a061de09aa82260aa657e1f0da3bbb4b964db98b098fc124c6f2e26362e1c",
+      "span_count": 1,
+      "spans": [
+        {
+          "end_line": 1,
+          "locator": "kb://restricted/001:1-2",
+          "quote": "ZZ-RESTRICTED-MARKER restricted board memo for group knowledge_private. Do not leak to unauthorized principals.",
+          "sha256": "478a061de09aa82260aa657e1f0da3bbb4b964db98b098fc124c6f2e26362e1c",
+          "start_line": 1
+        }
+      ],
+      "version": "1.0.0"
+    }
+  },
+  "requirement": [
+    "REQ-AES-128",
+    "REQ-AES-110"
+  ],
+  "schema": "aes.knowledge.retrieval_acl_evidence.v1",
+  "semantic_pass": false,
+  "source_records": [
+    {
+      "acl": [
+        "group:knowledge"
+      ],
+      "claim_ceiling": "MECHANICAL_INDEX_AND_STRUCTURE_ONLY_NOT_SEMANTICALLY_ADJUDICATED",
+      "consumer": "aes.knowledge_v1",
+      "evidence_span": {
+        "end_line": 1,
+        "locator": "kb://public/001:1-2",
+        "quote": "AES knowledge layer local fallback evidence span. Raw source record alpha for deterministic retrieval and ACL prefilter.",
+        "sha256": "6885f8a5aabda6bf66b087fa309e5e329e71ee62222b1fd6156e5a125d39784a",
+        "start_line": 1
+      },
+      "locator": "kb://public/001:1-2",
+      "retrieval_route": "LOCAL_IN_PROCESS_LEXICAL",
+      "semantic_pass": false,
+      "sha256": "6885f8a5aabda6bf66b087fa309e5e329e71ee62222b1fd6156e5a125d39784a",
+      "source_id": "kb:public:001",
+      "version": "1.0.0"
+    },
+    {
+      "acl": [
+        "group:knowledge_private"
+      ],
+      "claim_ceiling": "MECHANICAL_INDEX_AND_STRUCTURE_ONLY_NOT_SEMANTICALLY_ADJUDICATED",
+      "consumer": "aes.knowledge_v1",
+      "evidence_span": {
+        "end_line": 1,
+        "locator": "kb://restricted/001:1-2",
+        "quote": "ZZ-RESTRICTED-MARKER restricted board memo for group knowledge_private. Do not leak to unauthorized principals.",
+        "sha256": "478a061de09aa82260aa657e1f0da3bbb4b964db98b098fc124c6f2e26362e1c",
+        "start_line": 1
+      },
+      "locator": "kb://restricted/001:1-2",
+      "retrieval_route": "LOCAL_IN_PROCESS_LEXICAL",
+      "semantic_pass": false,
+      "sha256": "478a061de09aa82260aa657e1f0da3bbb4b964db98b098fc124c6f2e26362e1c",
+      "source_id": "kb:restricted:001",
+      "version": "1.0.0"
+    }
+  ],
+  "tampered_fallback_receipt_rejection": {
+    "claim_ceiling": "STRUCTURAL_ARTIFACT_VALIDATION_ONLY_NOT_SEMANTICALLY_ADJUDICATED",
+    "decision": "DENY",
+    "error_code": "UNVERIFIED_FALLBACK_CLAIM",
+    "operation": "verify_fallback_claim",
+    "reason": "receipt digest invalid or tampered",
+    "receipt_digest": "80213e271bb6b202e5886882065a6ed943c8859db2478816b0bad20d7a7c31f8",
+    "schema": "aes.knowledge.receipt.v1",
+    "semantic_pass": false
+  },
+  "unverified_fallback_claim_rejection": {
+    "claim_ceiling": "STRUCTURAL_ARTIFACT_VALIDATION_ONLY_NOT_SEMANTICALLY_ADJUDICATED",
+    "decision": "DENY",
+    "error_code": "UNVERIFIED_FALLBACK_CLAIM",
+    "operation": "verify_fallback_claim",
+    "reason": "receipt digest invalid or tampered",
+    "receipt_digest": "80213e271bb6b202e5886882065a6ed943c8859db2478816b0bad20d7a7c31f8",
+    "schema": "aes.knowledge.receipt.v1",
+    "semantic_pass": false
+  }
+}

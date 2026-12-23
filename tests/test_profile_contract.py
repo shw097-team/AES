@@ -15,8 +15,8 @@ def test_profile_values_and_modes():
     p = load_profile(ROOT)
     assert p["kind"] == "AES_JOINT_PROFILE"
     assert p["profile"] == "aes-joint"
-    assert p["product_version"] == "0.11.0"
-    assert p["ambp_revision"] == "2026.12.22-r12"
+    assert p["product_version"] == "1.0.0"
+    assert p["ambp_revision"] == "2026.12.23-r14"
     assert p["plugin_bindings"]["ckrs"] == "0.7.0"
     assert p["max_delivery_rounds"] == 3
     assert p["early_stop_on_acceptance"] is True
@@ -33,7 +33,7 @@ def test_profile_values_and_modes():
     assert p["budget"]["tokens"] == "NOT_MEASURED_UNLESS_HOST_RECEIPT"
     assert set(p["modes"]) == {"M0", "M1", "M2", "M3", "M4"}
     assert set(p["claim_status"]) == {"native_plan_e2e", "formal_release"}
-    assert p["claim_status"]["formal_release"] == "RELEASED_MAIN_PRIMARY_V0_11_0"
+    assert p["claim_status"]["formal_release"] == "PACKAGED_AND_INSTALL_VERIFIED_LOCAL_NOT_TAGGED"
     assert p["claim_status"]["native_plan_e2e"] == "LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION"
     act = p["activation"]
     assert act["require_goal_card_for_modes"] == ["M2", "M3", "M4"]

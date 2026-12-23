@@ -1,0 +1,113 @@
+{
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "consumers": [
+    "PACK03",
+    "PACK04",
+    "FDE_TRC"
+  ],
+  "decisions": [
+    {
+      "authority": "research/aes-v1.0.0-ambp-r14-review-2026-12-23/deliverable/AMBP/OWNER-AUTHORIZATION-2026-12-23-r14-construction.md",
+      "candidates": [
+        {
+          "disposition": "REUSE_WITH_ADAPTER",
+          "fit_gap": "Compiler PACK03/PACK04 and FDE TRC must read one immutable decision_id/output_digest; add shared sbb_v1 registry and consumer receipt readback without a second registry",
+          "name": "Existing shared SBB decision-record capability (registry id: sbb) + v1 dual-consumer adapter",
+          "why_or_reject": "reuses existing AES control-plane capability and native/Main authority; no fourth runtime, no second SBB registry"
+        },
+        {
+          "disposition": "REJECT",
+          "fit_gap": "would duplicate decision authority and split decision_id/digest lineage between Compiler PACK03/PACK04 and FDE TRC",
+          "name": "Second FDE-local SBB registry / independent FDE re-selection",
+          "why_or_reject": "ADR-12 forbids a second SBB registry and FDE re-selection"
+        },
+        {
+          "disposition": "DEFER",
+          "fit_gap": "no v1 trigger/grant and no named consumer beyond the existing control plane; would add a daemon/runtime",
+          "name": "External policy/decision service",
+          "why_or_reject": "ADR-03/ADR-21: no fourth runtime or new daemon without SBB + grant"
+        }
+      ],
+      "consumer_phase": "DESIGN_COMPILE",
+      "consumer_task_id": "T05",
+      "consumers": [
+        "PACK03",
+        "PACK04",
+        "FDE_TRC"
+      ],
+      "current_stage": "SELECTED",
+      "decision": "REUSE_WITH_ADAPTER",
+      "decision_id": "DSBB-V1-111",
+      "evidence_kind": "DESIGN_CONTRACT_TESTED",
+      "expires_at": "2026-12-30T00:00:00Z",
+      "fit_gap": "Compiler PACK03/PACK04 and FDE TRC each need the same immutable decision_id/output_digest readback; SBB stays design-only and TRC installation requires a bound grant",
+      "freshness": {
+        "evaluated_at": "2026-12-23T00:00:00Z",
+        "max_age_days": 7,
+        "source_digest": "6deb34747bba8b8752ffbfd3c5d7a6dca746c812d00df04e47912c47ff4ccf53"
+      },
+      "install_authorized": false,
+      "kind": "SBB_DECISION_RECORD",
+      "mission_id": "AES",
+      "outcome_id": "OUT-REQ-AES-111",
+      "output_digest": "48a31f7805de611d8e2c34ffa743c77a0ded77174191603683f0e21c8e662911",
+      "owner": "Main",
+      "pin": "AES 1.0.0 / AMBP 2026.12.23-r14",
+      "record_version": "v1",
+      "required_tool_ids": [
+        "python",
+        "pytest",
+        "openspec"
+      ],
+      "reuse_validity": {
+        "expires_at": "2026-12-30T00:00:00Z",
+        "reusable": true,
+        "revalidate_on": [
+          "scope_digest_change",
+          "source_digest_change",
+          "tool_version_change",
+          "owner_change",
+          "ambp_revision_change"
+        ],
+        "scope": [
+          "REQ-AES-111",
+          "REQ-AES-119",
+          "REQ-AES-120",
+          "REQ-AES-121"
+        ],
+        "scope_digest": "ffa63eb184d133dd7d0ee3778c09f12a856c385c62e46be0764a617bf088bec7",
+        "source_version": "AMBP-2026.12.23-r14",
+        "valid_from": "2026-12-23T00:00:00Z"
+      },
+      "rollback": "revert src/aes/sbb_v1.py and AES/evidence/v1/sbb artifacts; keep AMBP/r12/SBB-DECISIONS.json and historical bundle bytes unchanged",
+      "schema_version": 1,
+      "selected_tool_id": "sbb",
+      "selection_ladder": [
+        "NAMED",
+        "SELECTED",
+        "QUALIFIED",
+        "ACTIVE",
+        "CONSUMED"
+      ],
+      "source_refs": [
+        "research/aes-v1.0.0-ambp-r14-review-2026-12-23/deliverable/AMBP/bundle/packs/03-architecture-contracts.md",
+        "research/aes-v1.0.0-ambp-r14-review-2026-12-23/deliverable/AMBP/bundle/packs/04-implementation-verification.md",
+        "research/aes-v1.0.0-ambp-r14-review-2026-12-23/deliverable/AMBP/governance/CR-REGISTER.tsv",
+        "research/aes-v1.0.0-ambp-r14-review-2026-12-23/deliverable/AMBP/sources.json"
+      ],
+      "source_sha256": {
+        "research/aes-v1.0.0-ambp-r14-review-2026-12-23/deliverable/AMBP/bundle/packs/03-architecture-contracts.md": "cfeb7b557a0ab360066fd0c6d1d49e3e8ed8def53a0db6eb2c85d08c48bb4c6a",
+        "research/aes-v1.0.0-ambp-r14-review-2026-12-23/deliverable/AMBP/bundle/packs/04-implementation-verification.md": "9e94f59f2d7c2043ae6300749b2e9e3444f28e02790b922cb25fb63dcc6e5d6c",
+        "research/aes-v1.0.0-ambp-r14-review-2026-12-23/deliverable/AMBP/governance/CR-REGISTER.tsv": "64f901840e56f9fabe3dc4796e57a469869464a8e8241f5e60bc5609078cabd9",
+        "research/aes-v1.0.0-ambp-r14-review-2026-12-23/deliverable/AMBP/sources.json": "4c43ee634f0f9babfef81de5518892c8ca9f230bc42274365c6e3a7a5c328b96"
+      },
+      "supersedes": [],
+      "trigger_basis": "architecture_change/new_capability"
+    }
+  ],
+  "kind": "AES_SBB_DECISION_REGISTRY",
+  "registry_id": "SBB-V1-SHARED",
+  "schema_version": 1,
+  "single_registry_policy": "ONE shared SBB decision-record registry; consumed by Compiler PACK03/PACK04 and FDE TRC with the same decision_id/output_digest",
+  "source_bundle": "AMBP-2026.12.23-r14"
+}

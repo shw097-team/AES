@@ -1,0 +1,129 @@
+{
+  "checks": {
+    "environment_mismatch_rejected": {
+      "actual_ok": false,
+      "digest": "e6bb16208667254dfbe9f8ed4c4591243bce9a1cdf84d2e5a6eeb8515c69cb81",
+      "errors": [
+        "PREFAB_ENVIRONMENT_MISMATCH:host"
+      ],
+      "expected_ok": false,
+      "lifecycle_state": "REJECTED",
+      "passed": true,
+      "required_token": "PREFAB_ENVIRONMENT_MISMATCH:host",
+      "status": "REJECTED"
+    },
+    "expired_prefab_rejected": {
+      "actual_ok": false,
+      "digest": "4124e9880c7a7e99f5b518fa8d46ceabbc0b42478963ff2570bcaf41b9139801",
+      "errors": [
+        "PREFAB_EXPIRED"
+      ],
+      "expected_ok": false,
+      "lifecycle_state": "EXPIRED",
+      "passed": true,
+      "required_token": "PREFAB_EXPIRED",
+      "status": "REJECTED"
+    },
+    "missing_consumer_rejected": {
+      "actual_ok": false,
+      "digest": "eca80b7eb96d2e9387fae9336607d61b1ffe152eb65620b0a6e88192d10fd56a",
+      "errors": [
+        "PREFAB_CONSUMER_MISSING"
+      ],
+      "expected_ok": false,
+      "lifecycle_state": "REJECTED",
+      "passed": true,
+      "required_token": "PREFAB_CONSUMER_MISSING",
+      "status": "REJECTED"
+    },
+    "missing_negative_replay_rejected": {
+      "actual_ok": false,
+      "digest": "1f75ca41ec56ae55f6e196799b6ece30fcebbe2b0e12fdfae0d8bfd02f30f42f",
+      "errors": [
+        "NEGATIVE_REPLAY_MISSING",
+        "PREFAB_CONSUMER_MISMATCH:prefab_digest"
+      ],
+      "expected_ok": false,
+      "lifecycle_state": "REJECTED",
+      "passed": true,
+      "required_token": "NEGATIVE_REPLAY_MISSING",
+      "status": "REJECTED"
+    },
+    "one_success_generalization_rejected": {
+      "actual_ok": false,
+      "digest": "ce24517cd154368d8b779cccb1f8be48cd76d24a4b141abd519d11c7f92709c6",
+      "errors": [
+        "ONE_SUCCESS_GENERALIZATION",
+        "PREFAB_CONSUMER_MISMATCH:prefab_digest"
+      ],
+      "expected_ok": false,
+      "lifecycle_state": "REJECTED",
+      "passed": true,
+      "required_token": "ONE_SUCCESS_GENERALIZATION",
+      "status": "REJECTED"
+    },
+    "qualified": {
+      "actual_ok": true,
+      "digest": "6e79837802474af183ce50e6b0f7a0dce33c0ee6b058b9e499e161c71109fedc",
+      "errors": [],
+      "expected_ok": true,
+      "lifecycle_state": "QUALIFIED",
+      "passed": true,
+      "required_token": null,
+      "status": "QUALIFIED"
+    },
+    "rollback": {
+      "actual_ok": true,
+      "digest": "b5f3f086f846fb4052d6f4b90736f6f53c9044ce30239c577ea14b320b17dc00",
+      "errors": [],
+      "expected_ok": true,
+      "lifecycle_state": "ROLLED_BACK",
+      "passed": true,
+      "required_token": null,
+      "status": "ROLLED_BACK"
+    },
+    "unbounded_evolution_rejected": {
+      "actual_ok": false,
+      "digest": "db9ec76b099116a6a86f086f01ca5c4aefeaef15cb4a22564c101d524af066d6",
+      "errors": [
+        "EVOLUTION_UNBOUNDED",
+        "PREFAB_CONSUMER_MISMATCH:prefab_digest"
+      ],
+      "expected_ok": false,
+      "lifecycle_state": "REJECTED",
+      "passed": true,
+      "required_token": "EVOLUTION_UNBOUNDED",
+      "status": "REJECTED"
+    }
+  },
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "consumer": "fde_assure",
+  "consumption_receipt_digest": "16fc45328084e6fa9b707ed9cd494bc74941315b649c784eb96f106fb342cab3",
+  "deterministic": true,
+  "digest": "7649910cb370c01ce68865f79c12d6aab74a61266b0985df85de736db0e225d5",
+  "expires_at": "2027-12-31T00:00:00Z",
+  "files": {
+    "consumption_receipt": "prefab/consumption-receipt.json",
+    "lifecycle_receipt": "prefab/lifecycle-receipt.json",
+    "prefab": "prefab/prefab.json",
+    "qualification_receipt": "prefab/qualification-receipt.json",
+    "rollback_receipt": "prefab/rollback-receipt.json"
+  },
+  "generated_by": "research/aes-v1.0.0-fullstack-construction-2026-12-23/build_jit_cee_evidence.py",
+  "host_authenticity_verified": false,
+  "kind": "AES_PREFAB_LIFECYCLE_EVIDENCE",
+  "negative_replay_cases": 2,
+  "positive_replay_cases": 3,
+  "prefab_digest": "f44df5f910fc72c77a0e627a74aed8e5d35e10539496bd4378b3c4990e3a434e",
+  "prefab_id": "prefab-v1-verified-repair-lane",
+  "qualification_digest": "6e79837802474af183ce50e6b0f7a0dce33c0ee6b058b9e499e161c71109fedc",
+  "rollback_fallback": {
+    "mode": "NATIVE_DIRECT",
+    "ref": "native-codex"
+  },
+  "rollback_lifecycle_state": "ROLLED_BACK",
+  "rollback_receipt_digest": "b5f3f086f846fb4052d6f4b90736f6f53c9044ce30239c577ea14b320b17dc00",
+  "schema_version": 1,
+  "status": "PASS_TESTED",
+  "version": "1.0.0"
+}

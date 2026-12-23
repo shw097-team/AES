@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""External detached trust anchor verification for AES r12 full-scope evidence.
+"""External detached trust anchor verification for AES v1.0.0 r14 full-scope evidence.
 
 The anchor lives outside the candidate repo/snapshot (workspace trust-store) and
 is never part of the candidate digest computation.  It pins the trusted
@@ -18,7 +18,7 @@ from pathlib import Path
 from .control_ledger import canonical_digest
 
 ANCHOR_ENV = "AES_TRUST_ANCHOR"
-DEFAULT_ANCHOR = r"C:\Projects\Agent_Workspace\AES_Workspace\trust-store\r12-anchor.json"
+DEFAULT_ANCHOR = r"C:\Projects\Agent_Workspace\AES_Workspace\trust-store\r14-anchor.json"
 # Strict full-line pytest final-summary form.  Anything trailing (e.g.
 # ", 1 error") or an earlier forged summary line makes the pin fail.
 SUMMARY_RE = re.compile(
@@ -33,9 +33,19 @@ ANSI_RE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 # one such line and it must match SUMMARY_RE with zero failed/error/xfailed/
 # xpassed counts.
 SUMMARYISH_RE = re.compile(
-    r"^(?:=*\s*)?(?=[^\n]*\bin [0-9.]+s(?: \([0-9:]+\))?(?:\s*=*)?$)"
+    r"^(?=[^\n]*\bin [0-9.]+s(?: \([0-9:]+\))?$)"
     r"[^\n]*\b\d+ (?:passed|failed|errors?|skipped|deselected|xfailed|xpassed|warnings?|reruns?)\b"
     r"[^\n]*$")
+
+
+def _undecorate(line: str) -> str:
+    """Normalize pytest's optional '==== ... ====' framing (A2)."""
+    text = line.strip()
+    if text.startswith("="):
+        text = text.lstrip("=").strip()
+    if text.endswith("="):
+        text = text.rstrip("=").strip()
+    return text
 
 
 def pytest_summary_allowed(text: str, allowed_summaries) -> bool:
@@ -47,10 +57,17 @@ def pytest_summary_allowed(text: str, allowed_summaries) -> bool:
             return False
         if "short test summary info" in ln:
             return False
-    summary_like = [ln for ln in lines if SUMMARYISH_RE.match(ln)]
+    undecorated = [_undecorate(ln) for ln in lines]
+    summary_like = [(i, ln) for i, ln in enumerate(undecorated) if SUMMARYISH_RE.match(ln)]
     if len(summary_like) != 1:
         return False
-    m = SUMMARY_RE.match(summary_like[0])
+    summary_index, summary_line = summary_like[0]
+    # A1: the summary must be the final non-empty line.  Accepting arbitrary
+    # trailing prose after the summary allowed a forged PASS line to hide
+    # later failure/error output.
+    if summary_index != len(lines) - 1:
+        return False
+    m = SUMMARY_RE.match(summary_line)
     if not m:
         return False
     not_passed = sum(int(m.group(i) or 0) for i in (3, 4, 6, 7))
@@ -146,7 +163,7 @@ def verify(anchor: dict, root: str | Path, *, scope_digest: str, oracle_digest: 
         errors.append("ANCHOR_CANDIDATE_MISMATCH")
     # 4) release ZIP + plugin-dist tree
     rel_a = anchor.get("release") or {}
-    zp = rootp / "release/aes-0.11.0-plugin.zip"
+    zp = rootp / "release/aes-1.0.0-plugin.zip"
     pd = rootp / "plugin-dist/aes"
     if not zp.is_file() or not pd.is_dir():
         errors.append("ANCHOR_RELEASE_MISSING")
@@ -178,7 +195,7 @@ def verify(anchor: dict, root: str | Path, *, scope_digest: str, oracle_digest: 
             or led_a.get("ledger_digest") != ledger_digest_val \
             or led_a.get("binding_digest") != binding.get("binding_digest"):
         errors.append("ANCHOR_LEDGER_MISMATCH")
-    raw_dir = rootp / "evidence/r12/full-scope/raw"
+    raw_dir = rootp / "evidence/r14/full-scope/raw"
     raw_actual = {}
     if raw_dir.is_dir():
         for p in sorted(raw_dir.glob("*.json")):
@@ -252,7 +269,7 @@ def verify(anchor: dict, root: str | Path, *, scope_digest: str, oracle_digest: 
         for rel in ("MANIFEST.json", "snapshot-MANIFEST.json", "REVIEW-BRIEF.json"):
             if (rootp / rel).exists():
                 errors.append("ANCHOR_ROOT_MODE_VIOLATION:repo_has_root_harness:" + rel)
-        sm = rootp / "evidence/r12/full-scope/snapshot-MANIFEST.json"
+        sm = rootp / "evidence/r14/full-scope/snapshot-MANIFEST.json"
         if not sm.is_file():
             errors.append("ANCHOR_SNAPSHOT_MANIFEST_MISSING")
         else:

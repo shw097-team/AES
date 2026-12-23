@@ -50,8 +50,8 @@ def kcrs_receipt(gc, plan_doc, mission="AES"):
         "kind": "AES_CKRS_V050_BINDING_RECEIPT", "ok": True, "mission_id": mission,
         "contract_family": "ckrs-v0.5.0",
         "plugin_binding": {
-            "id": "ckrs", "version": "0.6.0",
-            "plugin_tree_sha256": "6ec12a4d597fd94036e0cf58139ed9dc91a576c0213f9258e245f31ca956ded1",
+            "id": "ckrs", "version": "0.7.0",
+            "plugin_tree_sha256": "25df2984125a6f44b1acd0c569fd29b9d84ce276bb901ff2dc119f47c79e8a7a",
         },
         "parent": {"goal_digest": validate_goal_card(gc)["canonical_digest"],
                    "plan_digest": canonical_digest(plan_doc)},
@@ -112,8 +112,8 @@ def test_probe_host_token_boundary_no_substring_false_positive():
 
 def test_profile_loads_and_contract_values():
     p = load_profile(ROOT)
-    assert p["profile"] == "aes-joint" and p["product_version"] == "0.11.0"
-    assert p["ambp_revision"] == "2026.12.22-r12"
+    assert p["profile"] == "aes-joint" and p["product_version"] == "1.0.0"
+    assert p["ambp_revision"] == "2026.12.23-r14"
     assert p["plugin_bindings"]["ckrs"] == "0.7.0"
     assert p["max_delivery_rounds"] == 3
     assert p["lanes"]["shared_max_active_children"] == 3

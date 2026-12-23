@@ -201,7 +201,14 @@ def verify_manifest(manifest_path: str | Path, run_dir: str | Path) -> dict:
             evidence_allowed = {
                 "evidence/r12/full-scope/snapshot-MANIFEST.json",
                 "evidence/r12/full-scope/prior-round1/fsar-review.json",
-                "evidence/r12/full-scope/prior-round1/fsar-review-raw.md"}
+                "evidence/r12/full-scope/prior-round1/fsar-review-raw.md",
+                "evidence/r14/full-scope/snapshot-MANIFEST.json",
+                "evidence/r14/full-scope/fsar-review.json",
+                "evidence/r14/full-scope/acceptance-result.json",
+                "evidence/r14/full-scope/mission-acceptance-e2e.json",
+                "evidence/v1/delivery/remote-readback.json",
+                "evidence/v1/delivery/manifest-verify.json",
+                "evidence/v1/delivery/delivery-verification.json"}
             if item in listed:
                 excluded_set.add(item)
                 continue

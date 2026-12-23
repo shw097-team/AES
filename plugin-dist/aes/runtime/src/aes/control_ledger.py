@@ -231,7 +231,10 @@ CREATE TABLE IF NOT EXISTS reviewer_receipts (
   verdict TEXT NOT NULL,
   digest TEXT NOT NULL,
   receipt_json TEXT NOT NULL,
-  created_at TEXT NOT NULL
+  created_at TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'ACTIVE',
+  stale_reason TEXT,
+  stale_at TEXT
 );
 CREATE TABLE IF NOT EXISTS acceptance_bindings (
   binding_id TEXT PRIMARY KEY,
@@ -247,7 +250,10 @@ CREATE TABLE IF NOT EXISTS acceptance_bindings (
   verdict TEXT NOT NULL,
   receipt_json TEXT NOT NULL,
   digest TEXT NOT NULL,
-  created_at TEXT NOT NULL
+  created_at TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'ACTIVE',
+  stale_reason TEXT,
+  stale_at TEXT
 );
 CREATE TABLE IF NOT EXISTS research_requests (
   request_id TEXT PRIMARY KEY,
@@ -326,6 +332,16 @@ def ensure_vnext_schema(con: sqlite3.Connection) -> None:
         ("digest", "TEXT"), ("receipt_json", "TEXT"), ("plan_id", "TEXT"),
         ("plan_revision", "INTEGER"), ("host_capability_digest", "TEXT"),
         ("ckrs_binding_digest", "TEXT"), ("state", "TEXT"),
+    ])
+    _ensure_columns(con, "reviewer_receipts", [
+        ("status", "TEXT DEFAULT 'ACTIVE'"),
+        ("stale_reason", "TEXT"),
+        ("stale_at", "TEXT"),
+    ])
+    _ensure_columns(con, "acceptance_bindings", [
+        ("status", "TEXT DEFAULT 'ACTIVE'"),
+        ("stale_reason", "TEXT"),
+        ("stale_at", "TEXT"),
     ])
 
 

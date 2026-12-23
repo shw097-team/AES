@@ -110,7 +110,8 @@ def test_runner_executes_seven_scenarios_with_fresh_review_receipts(dogfood_run)
         assert [r["round_no"] for r in scenario["rounds"]] == list(
             range(1, scenario["rounds_used"] + 1))
         assert scenario["rounds"][-1]["state"] == "ACCEPTED"
-        assert scenario["terminal_state"] == "ACCEPTED"
+        assert scenario["terminal_state"] == "READY"
+        assert scenario["mission_terminal"] is False
         assert scenario["early_stop_verified"] is True
 
         per_root = Counter(row["root_cause"] for row in scenario["strategies"])
@@ -160,7 +161,7 @@ def test_runner_executes_seven_scenarios_with_fresh_review_receipts(dogfood_run)
             mission = con.execute(
                 "SELECT rounds_used,max_rounds,state FROM missions WHERE mission_id=?",
                 (scenario["mission_id"],)).fetchone()
-            assert mission["state"] == "ACCEPTED"
+            assert mission["state"] == "READY"
             assert mission["rounds_used"] == scenario["rounds_used"]
             assert mission["max_rounds"] == 3
             rounds = con.execute(
@@ -229,7 +230,7 @@ def test_bug_red_then_green_and_resume_keeps_rounds(dogfood_run):
         mission = con.execute(
             "SELECT rounds_used,state FROM missions WHERE mission_id=?",
             ("dogfood-resume",)).fetchone()
-        assert mission["rounds_used"] == 2 and mission["state"] == "ACCEPTED"
+        assert mission["rounds_used"] == 2 and mission["state"] == "READY"
         rounds = con.execute(
             "SELECT round_no,outcome FROM rounds WHERE mission_id=? ORDER BY round_no",
             ("dogfood-resume",)).fetchall()

@@ -148,6 +148,27 @@ def project_universe(sources: dict, cases: list[dict], *, cohort_min: int | None
         for rid in req_ids:
             if _references_requirement(text, rid):
                 task_reqs.setdefault(rid, []).append(tid)
+    # r14 added compact requirement tokens (e.g. [REQ:107,110]) and an explicit
+    # requirement_traceability table.  Use that canonical table as the
+    # authoritative task projection when provided, so additive REQs are never
+    # misclassified as orphan tasks merely because of token formatting.
+    for row in sources.get("requirement_traceability") or []:
+        if not isinstance(row, dict):
+            continue
+        rid = str(row.get("requirement") or "")
+        if rid not in set(req_ids):
+            continue
+        raw_tasks = row.get("tasks") or ""
+        if isinstance(raw_tasks, str):
+            parts = re.split(r"[,;]", raw_tasks)
+        elif isinstance(raw_tasks, list):
+            parts = raw_tasks
+        else:
+            parts = []
+        for tid in parts:
+            tid = str(tid).strip()
+            if tid and tid in tasks:
+                task_reqs.setdefault(rid, []).append(tid)
     cases_by_req: dict[str, list[str]] = {}
     case_out: dict[str, dict] = {}
     for c in cases:
@@ -177,7 +198,7 @@ def project_universe(sources: dict, cases: list[dict], *, cohort_min: int | None
             "necessity": necessity,
             "cohort": r.get("cohort") or ("inherited_baseline" if inherited_here else "active"),
             "cases": sorted(cases_by_req.get(rid, [])),
-            "tasks": sorted(task_reqs.get(rid, [])),
+            "tasks": sorted(set(task_reqs.get(rid, []))),
             "disposition": disposition,
         }
         if lineage_here:

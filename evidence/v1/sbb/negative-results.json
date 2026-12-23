@@ -1,0 +1,122 @@
+{
+  "all_rejected": true,
+  "case_count": 12,
+  "cases": [
+    {
+      "case": "second_registry",
+      "errors": [
+        "SBB_SECOND_REGISTRY"
+      ],
+      "expected_error_prefix": "SBB_SECOND_REGISTRY",
+      "mutation": "two SBB registries in collection",
+      "passed": true
+    },
+    {
+      "case": "duplicate_concept_conflict",
+      "errors": [
+        "SBB_CONCEPT_CONFLICT:OUT-REQ-AES-111",
+        "SBB_DECISION_CANDIDATE_MISMATCH",
+        "SBB_DECISION_ID_DUPLICATE:DSBB-V1-111"
+      ],
+      "expected_error_prefix": "SBB_CONCEPT_CONFLICT:OUT-REQ-AES-111",
+      "mutation": "same outcome_id with different decision/digest in one registry",
+      "passed": true
+    },
+    {
+      "case": "missing_consumer_receipt",
+      "errors": [
+        "SBB_CONSUMER_RECEIPT_MISSING:FDE_TRC"
+      ],
+      "expected_error_prefix": "SBB_CONSUMER_RECEIPT_MISSING:FDE_TRC",
+      "mutation": "remove FDE TRC receipt from dual readback",
+      "passed": true
+    },
+    {
+      "case": "digest_mismatch",
+      "errors": [
+        "SBB_CONSUMER_DIGEST_MISMATCH:PACK04",
+        "SBB_DUAL_CONSUMER_DIGEST_MISMATCH"
+      ],
+      "expected_error_prefix": "SBB_CONSUMER_DIGEST_MISMATCH:PACK04",
+      "mutation": "PACK04 receipt output_digest -> 0*64",
+      "passed": true
+    },
+    {
+      "case": "install_without_grant",
+      "errors": [
+        "SBB_INSTALL_WITHOUT_GRANT"
+      ],
+      "expected_error_prefix": "SBB_INSTALL_WITHOUT_GRANT",
+      "mutation": "TRC consumer receipt without grant",
+      "passed": true
+    },
+    {
+      "case": "install_action_not_granted",
+      "errors": [
+        "SBB_INSTALL_WITHOUT_GRANT:ACTION_NOT_GRANTED"
+      ],
+      "expected_error_prefix": "SBB_INSTALL_WITHOUT_GRANT:ACTION_NOT_GRANTED",
+      "mutation": "receipt installed=true with consumer-only grant",
+      "passed": true
+    },
+    {
+      "case": "stale_decision_expired",
+      "errors": [
+        "SBB_STALE_DECISION:EXPIRED",
+        "SBB_STALE_DECISION:FRESHNESS_MAX_AGE"
+      ],
+      "expected_error_prefix": "SBB_STALE_DECISION:EXPIRED",
+      "mutation": "evaluate after expiry 2026-12-30",
+      "passed": true
+    },
+    {
+      "case": "stale_decision_freshness",
+      "errors": [
+        "SBB_STALE_DECISION:FRESHNESS_MAX_AGE"
+      ],
+      "expected_error_prefix": "SBB_STALE_DECISION:FRESHNESS_MAX_AGE",
+      "mutation": "freshness max_age_days=1 evaluated 2026-12-25",
+      "passed": true
+    },
+    {
+      "case": "expired_grant",
+      "errors": [
+        "SBB_GRANT_EXPIRED"
+      ],
+      "expected_error_prefix": "SBB_GRANT_EXPIRED",
+      "mutation": "grant evaluated after 2026-12-30",
+      "passed": true
+    },
+    {
+      "case": "rollback_missing",
+      "errors": [
+        "SBB_ROLLBACK_MISSING"
+      ],
+      "expected_error_prefix": "SBB_ROLLBACK_MISSING",
+      "mutation": "remove rollback then re-seal digest",
+      "passed": true
+    },
+    {
+      "case": "pending_consumer_receipt",
+      "errors": [
+        "SBB_CONSUMER_RECEIPT_PENDING:PACK04"
+      ],
+      "expected_error_prefix": "SBB_CONSUMER_RECEIPT_PENDING:PACK04",
+      "mutation": "PACK04 receipt marked pending",
+      "passed": true
+    },
+    {
+      "case": "candidate_fit_gap_missing",
+      "errors": [
+        "SBB_CANDIDATE_FIT_GAP_MISSING:0"
+      ],
+      "expected_error_prefix": "SBB_CANDIDATE_FIT_GAP_MISSING:0",
+      "mutation": "candidate[0].fit_gap removed",
+      "passed": true
+    }
+  ],
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "kind": "AES_V1_SBB_NEGATIVE_RESULTS",
+  "passed_count": 12,
+  "schema_version": 1
+}

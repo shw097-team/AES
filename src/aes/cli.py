@@ -609,7 +609,29 @@ def _dispatch(args) -> dict:
         else:
             checks["ckrs_live_binding"] = {
                 "ok": None, "checked": False, "status": "NOT_PROVIDED",
-                "note": "pass --ckrs-root to verify live ckrs@0.6.0 version/tree",
+                "note": "pass --ckrs-root to verify live ckrs@0.7.0 version/tree",
+            }
+        workspace = root.parent
+        if (workspace / "AES-PA-ASES").is_dir() and (workspace / "AES-CKRS").is_dir():
+            try:
+                from . import binding_v1
+                live_v1 = binding_v1.check_live_bindings(root, workspace, require_release_zip=False)
+                checks["v1_live_bindings"] = {
+                    "ok": live_v1["ok"],
+                    "status": live_v1["status"],
+                    "errors": live_v1["errors"],
+                    "matrix_digest": live_v1["matrix"]["matrix_digest"],
+                }
+                if not live_v1["ok"]:
+                    ok = False
+            except Exception as exc:  # noqa: BLE001
+                checks["v1_live_bindings"] = {"ok": False, "status": "BINDING_CHECK_ERROR",
+                                              "error": str(exc)}
+                ok = False
+        else:
+            checks["v1_live_bindings"] = {
+                "ok": None, "checked": False, "status": "NOT_IN_SPLIT_WORKSPACE",
+                "note": "live plugin bindings are checked from the AES workspace root",
             }
         checks["version"] = {"ok": True, "version": __version__, "ambp_revision": AMBP_REVISION}
         return {"ok": ok, "checks": checks,

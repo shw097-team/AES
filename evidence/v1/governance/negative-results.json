@@ -1,0 +1,266 @@
+{
+  "all_rejected": true,
+  "case_count": 27,
+  "cases": [
+    {
+      "case": "duplicate_cr_namespace",
+      "errors": [
+        "CR_ID_DUPLICATE:CR-V1-01",
+        "CR_ID_DUPLICATE:CR-V1-02",
+        "CR_ID_DUPLICATE:CR-V1-03",
+        "CR_ID_DUPLICATE:CR-V1-04",
+        "CR_ID_DUPLICATE:CR-V1-05",
+        "CR_ID_DUPLICATE:CR-V1-06",
+        "CR_ID_DUPLICATE:CR-V1-07",
+        "CR_ID_DUPLICATE:CR-V1-08",
+        "CR_ID_DUPLICATE:CR-V1-09",
+        "CR_ID_DUPLICATE:CR-V1-10",
+        "CR_ID_DUPLICATE:CR-V1-11",
+        "CR_ID_DUPLICATE:CR-V1-12"
+      ],
+      "expected_error_prefix": "CR_NAMESPACE_DUPLICATE:CR-V1",
+      "mutation": "two sources both namespace CR-V1",
+      "passed": true
+    },
+    {
+      "case": "foreign_cr_namespace",
+      "errors": [
+        "CR_NAMESPACE_FOREIGN:CR-V2",
+        "CR_NAMESPACE_OBLIGATION_DUPLICATE:CR-V2-01"
+      ],
+      "expected_error_prefix": "CR_NAMESPACE_FOREIGN:CR-V2",
+      "mutation": "second namespace CR-V2 duplicating obligation",
+      "passed": true
+    },
+    {
+      "case": "duplicate_cr_id",
+      "errors": [
+        "CR_ID_DUPLICATE:CR-V1-01"
+      ],
+      "expected_error_prefix": "CR_ID_DUPLICATE:CR-V1-01",
+      "mutation": "append duplicate CR-V1-01 row",
+      "passed": true
+    },
+    {
+      "case": "owner_decision_missing_impact",
+      "errors": [
+        "OWNER_IMPACT_MISSING"
+      ],
+      "expected_error_prefix": "OWNER_IMPACT_MISSING",
+      "mutation": "drop impact_analysis",
+      "passed": true
+    },
+    {
+      "case": "owner_decision_missing_owner",
+      "errors": [
+        "OWNER_DECISION_FIELD_MISSING:owner"
+      ],
+      "expected_error_prefix": "OWNER_DECISION_FIELD_MISSING:owner",
+      "mutation": "drop owner",
+      "passed": true
+    },
+    {
+      "case": "owner_decision_invalid_value",
+      "errors": [
+        "OWNER_DECISION_INVALID:FORCE_CLOSE"
+      ],
+      "expected_error_prefix": "OWNER_DECISION_INVALID",
+      "mutation": "decision -> FORCE_CLOSE",
+      "passed": true
+    },
+    {
+      "case": "cee_mode_changed",
+      "errors": [
+        "CEE_MODE_INVALID:RELATIVE_ADVANTAGE"
+      ],
+      "expected_error_prefix": "CEE_MODE_INVALID",
+      "mutation": "cee_claim -> RELATIVE_ADVANTAGE",
+      "passed": true
+    },
+    {
+      "case": "cee_superiority_gate",
+      "errors": [
+        "CEE_SUPERIORITY_GATE_FORBIDDEN:superiority_gate"
+      ],
+      "expected_error_prefix": "CEE_SUPERIORITY_GATE_FORBIDDEN:superiority_gate",
+      "mutation": "superiority_gate=true",
+      "passed": true
+    },
+    {
+      "case": "cee_missing_telemetry_zero",
+      "errors": [
+        "CEE_MISSING_TELEMETRY_MUST_BE_NULL"
+      ],
+      "expected_error_prefix": "CEE_MISSING_TELEMETRY_MUST_BE_NULL",
+      "mutation": "budget.missing_telemetry_value=0",
+      "passed": true
+    },
+    {
+      "case": "optional_item_marked_blocking",
+      "errors": [
+        "OPTIONAL_ITEM_BLOCKING:EXTERNAL_INDEPENDENT_EVALUATION"
+      ],
+      "expected_error_prefix": "OPTIONAL_ITEM_BLOCKING:EXTERNAL_INDEPENDENT_EVALUATION",
+      "mutation": "EXTERNAL_INDEPENDENT_EVALUATION.blocking=true",
+      "passed": true
+    },
+    {
+      "case": "second_ssot_claim",
+      "errors": [
+        "SECOND_SSOT_CLAIM"
+      ],
+      "expected_error_prefix": "SECOND_SSOT_CLAIM",
+      "mutation": "claim {'second_ssot': True}",
+      "passed": true
+    },
+    {
+      "case": "second_sbb_registry_claim",
+      "errors": [
+        "SECOND_SBB_REGISTRY_CLAIM"
+      ],
+      "expected_error_prefix": "SECOND_SBB_REGISTRY_CLAIM",
+      "mutation": "claim {'claims': {'second_sbb_registry': True}}",
+      "passed": true
+    },
+    {
+      "case": "second_plan_registry_claim",
+      "errors": [
+        "SECOND_PLAN_REGISTRY_CLAIM"
+      ],
+      "expected_error_prefix": "SECOND_PLAN_REGISTRY_CLAIM",
+      "mutation": "claim {'second_plan_registry': True}",
+      "passed": true
+    },
+    {
+      "case": "second_requirements_ssot_claim",
+      "errors": [
+        "SECOND_REQUIREMENTS_SSOT_CLAIM"
+      ],
+      "expected_error_prefix": "SECOND_REQUIREMENTS_SSOT_CLAIM",
+      "mutation": "claim {'second_requirement_ssot': True}",
+      "passed": true
+    },
+    {
+      "case": "new_scheduler_claim",
+      "errors": [
+        "SECOND_SCHEDULER_CLAIM"
+      ],
+      "expected_error_prefix": "SECOND_SCHEDULER_CLAIM",
+      "mutation": "claim {'new_scheduler': True}",
+      "passed": true
+    },
+    {
+      "case": "new_daemon_claim",
+      "errors": [
+        "NEW_DAEMON_CLAIM"
+      ],
+      "expected_error_prefix": "NEW_DAEMON_CLAIM",
+      "mutation": "claim {'new_daemon': True}",
+      "passed": true
+    },
+    {
+      "case": "new_resident_role_claim",
+      "errors": [
+        "NEW_RESIDENT_ROLE_CLAIM"
+      ],
+      "expected_error_prefix": "NEW_RESIDENT_ROLE_CLAIM",
+      "mutation": "claim {'new_resident_role': True}",
+      "passed": true
+    },
+    {
+      "case": "ruleset_modified_claim",
+      "errors": [
+        "RULESET_MODIFICATION_CLAIM"
+      ],
+      "expected_error_prefix": "RULESET_MODIFICATION_CLAIM",
+      "mutation": "claim {'ruleset_modified': True}",
+      "passed": true
+    },
+    {
+      "case": "ruleset_digest_changed",
+      "errors": [
+        "RULESET_MODIFICATION_CLAIM"
+      ],
+      "expected_error_prefix": "RULESET_MODIFICATION_CLAIM",
+      "mutation": "claim {'ruleset': {'before_sha256': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'after_sha256': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'}}",
+      "passed": true
+    },
+    {
+      "case": "required_check_identity_changed",
+      "errors": [
+        "REQUIRED_CHECK_IDENTITY_CHANGE_CLAIM"
+      ],
+      "expected_error_prefix": "REQUIRED_CHECK_IDENTITY_CHANGE_CLAIM",
+      "mutation": "claim {'required_check_identity_changed': True}",
+      "passed": true
+    },
+    {
+      "case": "required_check_renamed",
+      "errors": [
+        "REQUIRED_CHECK_IDENTITY_CHANGE_CLAIM"
+      ],
+      "expected_error_prefix": "REQUIRED_CHECK_IDENTITY_CHANGE_CLAIM",
+      "mutation": "claim {'ruleset': {'required_checks_before': ['validate'], 'required_checks_after': ['validate-v2']}}",
+      "passed": true
+    },
+    {
+      "case": "exception_missing_cr",
+      "errors": [
+        "EXCEPTION_FIELD_MISSING:?:cr_id"
+      ],
+      "expected_error_prefix": "EXCEPTION_FIELD_MISSING",
+      "mutation": "exception without cr_id",
+      "passed": true
+    },
+    {
+      "case": "exception_unknown_cr",
+      "errors": [
+        "EXCEPTION_CR_UNKNOWN:CR-V1-99"
+      ],
+      "expected_error_prefix": "EXCEPTION_CR_UNKNOWN:CR-V1-99",
+      "mutation": "exception CR-V1-99 not in register",
+      "passed": true
+    },
+    {
+      "case": "exception_missing_expiry",
+      "errors": [
+        "EXCEPTION_EXPIRY_INVALID:CR-V1-01"
+      ],
+      "expected_error_prefix": "EXCEPTION_EXPIRY_INVALID:CR-V1-01",
+      "mutation": "exception without expires_at",
+      "passed": true
+    },
+    {
+      "case": "exception_missing_rollback",
+      "errors": [
+        "EXCEPTION_FIELD_MISSING:CR-V1-01:rollback"
+      ],
+      "expected_error_prefix": "EXCEPTION_FIELD_MISSING:CR-V1-01:rollback",
+      "mutation": "exception without rollback",
+      "passed": true
+    },
+    {
+      "case": "exception_expired",
+      "errors": [
+        "EXCEPTION_EXPIRED:CR-V1-01"
+      ],
+      "expected_error_prefix": "EXCEPTION_EXPIRED:CR-V1-01",
+      "mutation": "exception expires_at 2026-12-20 at as_of 2026-12-23",
+      "passed": true
+    },
+    {
+      "case": "governance_bloat_flags",
+      "errors": [
+        "NEW_DAEMON",
+        "NEW_SCHEDULER"
+      ],
+      "expected_error_prefix": "NEW_DAEMON",
+      "mutation": "new_daemon=1 and new_scheduler=1",
+      "passed": true
+    }
+  ],
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "kind": "AES_V1_GOVERNANCE_NEGATIVE_RESULTS",
+  "passed_count": 27,
+  "schema_version": 1
+}

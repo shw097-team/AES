@@ -1,0 +1,602 @@
+{
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "claim_scope": "DESCRIPTIVE_ONLY",
+  "contracts_described": {
+    "claim_ceiling": "TEST_ENV_ONLY",
+    "claim_scope": "DESCRIPTIVE_ONLY",
+    "contract_version": "1.0.0",
+    "contracts": {
+      "ARCHITECTURE_COMPLEXITY": {
+        "contract": "ARCHITECTURE_COMPLEXITY",
+        "contract_id": "CEE-CONV-ARCHITECTURE_COMPLEXITY",
+        "denominator": {
+          "definition": "Number of architecture audit snapshots carrying the metric. duplicate_ssot_count is summed across snapshots with measured ssot_groups; runtime/roles/contracts are means per snapshot.",
+          "name": "measured_architecture_snapshots"
+        },
+        "description": "Descriptive architecture complexity per measured architecture snapshot: runtime count, role count, contract count, and duplicate SSOT count. Missing snapshot fields are null/NOT_MEASURED.",
+        "metrics": {
+          "contracts": {
+            "aggregation": "mean_per_snapshot",
+            "denominator": "measured_architecture_snapshots",
+            "unit": "distinct_ids"
+          },
+          "duplicate_ssot_count": {
+            "aggregation": "sum_across_measured_snapshots",
+            "denominator": "measured_architecture_snapshots",
+            "unit": "duplicate_groups"
+          },
+          "roles": {
+            "aggregation": "mean_per_snapshot",
+            "denominator": "measured_architecture_snapshots",
+            "unit": "distinct_ids"
+          },
+          "runtime": {
+            "aggregation": "mean_per_snapshot",
+            "denominator": "measured_architecture_snapshots",
+            "unit": "distinct_ids"
+          }
+        },
+        "missing_rule": "NULL_NOT_ZERO",
+        "raw_record_fields": [
+          "record_id",
+          "task_id",
+          "arm",
+          "origin",
+          "aes_version",
+          "raw_ref"
+        ],
+        "raw_record_kind": "CEE_ARCHITECTURE_COMPLEXITY_RAW_RECORD",
+        "version": "1.0.0"
+      },
+      "BOUNDED_REPAIR": {
+        "caps": {
+          "max_rounds": 3,
+          "max_strategies_per_root_cause": 2
+        },
+        "contract": "BOUNDED_REPAIR",
+        "contract_id": "CEE-CONV-BOUNDED_REPAIR",
+        "denominator": {
+          "definition": "Rounds/strategies: number of measured repair episodes for the metric. UNKNOWN reconciliation rate: sum of unknown_total across episodes where both unknown_total and unknown_reconciled are measured; undefined (null/NOT_MEASURED) when denominator is zero.",
+          "name": "measured_repair_episodes"
+        },
+        "description": "Descriptive bounded-repair measurement over repair episodes/root-cause records: rounds used, strategies used per root cause, and UNKNOWN reconciliation rate.  Caps are reported (max_rounds=3, max_strategies_per_root_cause=2) without becoming a release gate.",
+        "metrics": {
+          "rounds": {
+            "aggregation": "mean",
+            "denominator": "measured_episodes_with_rounds",
+            "unit": "rounds"
+          },
+          "strategies": {
+            "aggregation": "mean",
+            "denominator": "measured_episodes_with_strategies",
+            "unit": "strategies"
+          },
+          "unknown_reconciliation_rate": {
+            "aggregation": "sum_reconciled_over_sum_total",
+            "denominator": "sum_unknown_total_across_measured_episodes",
+            "unit": "ratio"
+          }
+        },
+        "missing_rule": "NULL_NOT_ZERO",
+        "raw_record_fields": [
+          "record_id",
+          "task_id",
+          "arm",
+          "origin",
+          "aes_version",
+          "raw_ref",
+          "rounds",
+          "strategies",
+          "unknown_total",
+          "unknown_reconciled"
+        ],
+        "raw_record_kind": "CEE_BOUNDED_REPAIR_RAW_RECORD",
+        "version": "1.0.0"
+      },
+      "COST_LATENCY": {
+        "contract": "COST_LATENCY",
+        "contract_id": "CEE-CONV-COST_LATENCY",
+        "denominator": {
+          "definition": "For each metric: number of v1 actual run records with a non-null numeric value for that metric.  Contract-level denominator: number of records with at least one measured cost/latency metric.",
+          "name": "measured_task_runs_with_metric"
+        },
+        "description": "Descriptive cost and latency per measured v1 task run. Denominator is measured runs carrying the metric; missing values are excluded and reported as null/NOT_MEASURED.",
+        "metrics": {
+          "cost_usd": {
+            "aggregation": "mean",
+            "denominator": "measured_runs_with_cost_usd",
+            "unit": "USD"
+          },
+          "tokens": {
+            "aggregation": "mean",
+            "denominator": "measured_runs_with_tokens",
+            "unit": "tokens"
+          },
+          "tool_calls": {
+            "aggregation": "mean",
+            "denominator": "measured_runs_with_tool_calls",
+            "unit": "calls"
+          },
+          "wall_seconds": {
+            "aggregation": "mean",
+            "denominator": "measured_runs_with_wall_seconds",
+            "unit": "seconds"
+          }
+        },
+        "missing_rule": "NULL_NOT_ZERO",
+        "raw_record_fields": [
+          "record_id",
+          "task_id",
+          "arm",
+          "origin",
+          "aes_version",
+          "raw_ref"
+        ],
+        "raw_record_kind": "CEE_COST_LATENCY_RAW_RECORD",
+        "version": "1.0.0"
+      }
+    },
+    "host_authenticity_verified": false,
+    "kind": "AES_CEE_CONVERGENCE_CONTRACTS",
+    "missing_rule": "NULL_NOT_ZERO",
+    "schema_version": 1
+  },
+  "deterministic": true,
+  "digest": "08a9f9938fc00c411b79651685f2da87670b9cd871d34b4a908f04f8686c8ba4",
+  "files": {
+    "null_metrics_receipt": "cee/null-metrics-receipt.json",
+    "partial_raw_record": "cee/raw/cost-partial-missing-v1.json"
+  },
+  "generated_by": "research/aes-v1.0.0-fullstack-construction-2026-12-23/build_jit_cee_evidence.py",
+  "host_authenticity_verified": false,
+  "kind": "AES_CEE_NULL_METRICS_EVIDENCE",
+  "missing_policy": "NULL_NOT_ZERO",
+  "null_metric_checks": [
+    {
+      "contract": "COST_LATENCY",
+      "is_not_zero": true,
+      "is_null": true,
+      "metric": "wall_seconds",
+      "passed": true,
+      "status": "NOT_MEASURED",
+      "value": null
+    },
+    {
+      "contract": "COST_LATENCY",
+      "is_not_zero": true,
+      "is_null": true,
+      "metric": "tokens",
+      "passed": true,
+      "status": "NOT_MEASURED",
+      "value": null
+    },
+    {
+      "contract": "COST_LATENCY",
+      "is_not_zero": true,
+      "is_null": true,
+      "metric": "cost_usd",
+      "passed": true,
+      "status": "NOT_MEASURED",
+      "value": null
+    },
+    {
+      "contract": "COST_LATENCY",
+      "is_not_zero": true,
+      "is_null": true,
+      "metric": "tool_calls",
+      "passed": true,
+      "status": "NOT_MEASURED",
+      "value": null
+    },
+    {
+      "contract": "BOUNDED_REPAIR",
+      "is_not_zero": true,
+      "is_null": true,
+      "metric": "rounds",
+      "passed": true,
+      "status": "NOT_MEASURED",
+      "value": null
+    },
+    {
+      "contract": "BOUNDED_REPAIR",
+      "is_not_zero": true,
+      "is_null": true,
+      "metric": "strategies",
+      "passed": true,
+      "status": "NOT_MEASURED",
+      "value": null
+    },
+    {
+      "contract": "BOUNDED_REPAIR",
+      "is_not_zero": true,
+      "is_null": true,
+      "metric": "unknown_reconciliation_rate",
+      "passed": true,
+      "status": "NOT_MEASURED",
+      "value": null
+    },
+    {
+      "contract": "ARCHITECTURE_COMPLEXITY",
+      "is_not_zero": true,
+      "is_null": true,
+      "metric": "runtime",
+      "passed": true,
+      "status": "NOT_MEASURED",
+      "value": null
+    },
+    {
+      "contract": "ARCHITECTURE_COMPLEXITY",
+      "is_not_zero": true,
+      "is_null": true,
+      "metric": "roles",
+      "passed": true,
+      "status": "NOT_MEASURED",
+      "value": null
+    },
+    {
+      "contract": "ARCHITECTURE_COMPLEXITY",
+      "is_not_zero": true,
+      "is_null": true,
+      "metric": "contracts",
+      "passed": true,
+      "status": "NOT_MEASURED",
+      "value": null
+    },
+    {
+      "contract": "ARCHITECTURE_COMPLEXITY",
+      "is_not_zero": true,
+      "is_null": true,
+      "metric": "duplicate_ssot_count",
+      "passed": true,
+      "status": "NOT_MEASURED",
+      "value": null
+    }
+  ],
+  "null_result": {
+    "claim_ceiling": "TEST_ENV_ONLY",
+    "claim_scope": "DESCRIPTIVE_ONLY",
+    "contract_version": "1.0.0",
+    "contracts": {
+      "ARCHITECTURE_COMPLEXITY": {
+        "contract": "ARCHITECTURE_COMPLEXITY",
+        "contract_id": "CEE-CONV-ARCHITECTURE_COMPLEXITY",
+        "contract_version": "1.0.0",
+        "denominator": {
+          "attempted_count": 0,
+          "measured_count": 0,
+          "name": "measured_architecture_snapshots"
+        },
+        "errors": [],
+        "metrics": {
+          "contracts": {
+            "denominator": "measured_architecture_snapshots",
+            "missing": 0,
+            "n": 0,
+            "status": "NOT_MEASURED",
+            "value": null
+          },
+          "duplicate_ssot_count": {
+            "aggregation": "sum_across_measured_snapshots",
+            "denominator": "measured_architecture_snapshots",
+            "missing": 0,
+            "n": 0,
+            "ssot_groups_audited": null,
+            "status": "NOT_MEASURED",
+            "value": null
+          },
+          "roles": {
+            "denominator": "measured_architecture_snapshots",
+            "missing": 0,
+            "n": 0,
+            "status": "NOT_MEASURED",
+            "value": null
+          },
+          "runtime": {
+            "denominator": "measured_architecture_snapshots",
+            "missing": 0,
+            "n": 0,
+            "status": "NOT_MEASURED",
+            "value": null
+          }
+        },
+        "missing_policy": "NULL_NOT_ZERO",
+        "ok": true,
+        "raw_record_count": 0,
+        "raw_records_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "status": "NOT_MEASURED"
+      },
+      "BOUNDED_REPAIR": {
+        "caps": {
+          "max_rounds": 3,
+          "max_strategies_per_root_cause": 2
+        },
+        "contract": "BOUNDED_REPAIR",
+        "contract_id": "CEE-CONV-BOUNDED_REPAIR",
+        "contract_version": "1.0.0",
+        "denominator": {
+          "attempted_count": 0,
+          "measured_count": 0,
+          "name": "measured_repair_episodes"
+        },
+        "errors": [],
+        "metrics": {
+          "rounds": {
+            "cap": 3,
+            "denominator": "measured_episodes_with_rounds",
+            "max_observed": null,
+            "missing": 0,
+            "n": 0,
+            "over_cap_count": null,
+            "status": "NOT_MEASURED",
+            "unit": "rounds",
+            "value": null
+          },
+          "strategies": {
+            "cap": 2,
+            "denominator": "measured_episodes_with_strategies",
+            "max_observed": null,
+            "missing": 0,
+            "n": 0,
+            "over_cap_count": null,
+            "status": "NOT_MEASURED",
+            "unit": "strategies",
+            "value": null
+          },
+          "unknown_reconciliation_rate": {
+            "denominator": "sum_unknown_total_across_measured_episodes",
+            "denominator_value": null,
+            "missing": 0,
+            "n": 0,
+            "numerator_value": null,
+            "status": "NOT_MEASURED",
+            "unit": "ratio",
+            "value": null
+          }
+        },
+        "missing_policy": "NULL_NOT_ZERO",
+        "ok": true,
+        "raw_record_count": 0,
+        "raw_records_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "status": "NOT_MEASURED"
+      },
+      "COST_LATENCY": {
+        "contract": "COST_LATENCY",
+        "contract_id": "CEE-CONV-COST_LATENCY",
+        "contract_version": "1.0.0",
+        "denominator": {
+          "attempted_count": 0,
+          "measured_count": 0,
+          "name": "measured_task_runs_with_any_cost_latency_metric"
+        },
+        "errors": [],
+        "metrics": {
+          "cost_usd": {
+            "denominator": "measured_runs_with_cost_usd",
+            "missing": 0,
+            "n": 0,
+            "status": "NOT_MEASURED",
+            "unit": "USD",
+            "value": null
+          },
+          "tokens": {
+            "denominator": "measured_runs_with_tokens",
+            "missing": 0,
+            "n": 0,
+            "status": "NOT_MEASURED",
+            "unit": "tokens",
+            "value": null
+          },
+          "tool_calls": {
+            "denominator": "measured_runs_with_tool_calls",
+            "missing": 0,
+            "n": 0,
+            "status": "NOT_MEASURED",
+            "unit": "calls",
+            "value": null
+          },
+          "wall_seconds": {
+            "denominator": "measured_runs_with_wall_seconds",
+            "missing": 0,
+            "n": 0,
+            "status": "NOT_MEASURED",
+            "unit": "seconds",
+            "value": null
+          }
+        },
+        "missing_policy": "NULL_NOT_ZERO",
+        "ok": true,
+        "raw_record_count": 0,
+        "raw_records_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "status": "NOT_MEASURED"
+      }
+    },
+    "digest": "a2ad9093c90e9dbd5153b594075b6d39d908147a0bdfd23ca404a9dbaaf01f9b",
+    "errors": [],
+    "host_authenticity_verified": false,
+    "kind": "AES_CEE_CONVERGENCE_LEDGER",
+    "missing_policy": "NULL_NOT_ZERO",
+    "ok": true,
+    "release_gate": null,
+    "schema_version": 1,
+    "status": "NOT_MEASURED"
+  },
+  "partial_missing_example": {
+    "checks": {
+      "cost_usd_null_not_measured": true,
+      "tokens_null_not_measured": true,
+      "tool_calls_measured_from_real_invoked_count": true,
+      "wall_seconds_null_not_measured": true
+    },
+    "input_record_ref": "cee/raw/cost-partial-missing-v1.json",
+    "resolution": {
+      "claim_ceiling": "TEST_ENV_ONLY",
+      "claim_scope": "DESCRIPTIVE_ONLY",
+      "contract_version": "1.0.0",
+      "contracts": {
+        "ARCHITECTURE_COMPLEXITY": {
+          "contract": "ARCHITECTURE_COMPLEXITY",
+          "contract_id": "CEE-CONV-ARCHITECTURE_COMPLEXITY",
+          "contract_version": "1.0.0",
+          "denominator": {
+            "attempted_count": 0,
+            "measured_count": 0,
+            "name": "measured_architecture_snapshots"
+          },
+          "errors": [],
+          "metrics": {
+            "contracts": {
+              "denominator": "measured_architecture_snapshots",
+              "missing": 0,
+              "n": 0,
+              "status": "NOT_MEASURED",
+              "value": null
+            },
+            "duplicate_ssot_count": {
+              "aggregation": "sum_across_measured_snapshots",
+              "denominator": "measured_architecture_snapshots",
+              "missing": 0,
+              "n": 0,
+              "ssot_groups_audited": null,
+              "status": "NOT_MEASURED",
+              "value": null
+            },
+            "roles": {
+              "denominator": "measured_architecture_snapshots",
+              "missing": 0,
+              "n": 0,
+              "status": "NOT_MEASURED",
+              "value": null
+            },
+            "runtime": {
+              "denominator": "measured_architecture_snapshots",
+              "missing": 0,
+              "n": 0,
+              "status": "NOT_MEASURED",
+              "value": null
+            }
+          },
+          "missing_policy": "NULL_NOT_ZERO",
+          "ok": true,
+          "raw_record_count": 0,
+          "raw_records_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "status": "NOT_MEASURED"
+        },
+        "BOUNDED_REPAIR": {
+          "caps": {
+            "max_rounds": 3,
+            "max_strategies_per_root_cause": 2
+          },
+          "contract": "BOUNDED_REPAIR",
+          "contract_id": "CEE-CONV-BOUNDED_REPAIR",
+          "contract_version": "1.0.0",
+          "denominator": {
+            "attempted_count": 0,
+            "measured_count": 0,
+            "name": "measured_repair_episodes"
+          },
+          "errors": [],
+          "metrics": {
+            "rounds": {
+              "cap": 3,
+              "denominator": "measured_episodes_with_rounds",
+              "max_observed": null,
+              "missing": 0,
+              "n": 0,
+              "over_cap_count": null,
+              "status": "NOT_MEASURED",
+              "unit": "rounds",
+              "value": null
+            },
+            "strategies": {
+              "cap": 2,
+              "denominator": "measured_episodes_with_strategies",
+              "max_observed": null,
+              "missing": 0,
+              "n": 0,
+              "over_cap_count": null,
+              "status": "NOT_MEASURED",
+              "unit": "strategies",
+              "value": null
+            },
+            "unknown_reconciliation_rate": {
+              "denominator": "sum_unknown_total_across_measured_episodes",
+              "denominator_value": null,
+              "missing": 0,
+              "n": 0,
+              "numerator_value": null,
+              "status": "NOT_MEASURED",
+              "unit": "ratio",
+              "value": null
+            }
+          },
+          "missing_policy": "NULL_NOT_ZERO",
+          "ok": true,
+          "raw_record_count": 0,
+          "raw_records_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "status": "NOT_MEASURED"
+        },
+        "COST_LATENCY": {
+          "contract": "COST_LATENCY",
+          "contract_id": "CEE-CONV-COST_LATENCY",
+          "contract_version": "1.0.0",
+          "denominator": {
+            "attempted_count": 1,
+            "measured_count": 1,
+            "name": "measured_task_runs_with_any_cost_latency_metric"
+          },
+          "errors": [],
+          "metrics": {
+            "cost_usd": {
+              "denominator": "measured_runs_with_cost_usd",
+              "missing": 1,
+              "n": 0,
+              "status": "NOT_MEASURED",
+              "unit": "USD",
+              "value": null
+            },
+            "tokens": {
+              "denominator": "measured_runs_with_tokens",
+              "missing": 1,
+              "n": 0,
+              "status": "NOT_MEASURED",
+              "unit": "tokens",
+              "value": null
+            },
+            "tool_calls": {
+              "denominator": "measured_runs_with_tool_calls",
+              "missing": 0,
+              "n": 1,
+              "status": "MEASURED",
+              "unit": "calls",
+              "value": 7.0
+            },
+            "wall_seconds": {
+              "denominator": "measured_runs_with_wall_seconds",
+              "missing": 1,
+              "n": 0,
+              "status": "NOT_MEASURED",
+              "unit": "seconds",
+              "value": null
+            }
+          },
+          "missing_policy": "NULL_NOT_ZERO",
+          "ok": true,
+          "raw_record_count": 1,
+          "raw_records_digest": "7b0bab97f592987fb75b400bfe25b1f047f3cc691c3872d931faac8c3cb61508",
+          "status": "MEASURED"
+        }
+      },
+      "digest": "a7470c59306ec9234a0c0625dc4e71da3bb82d1c898aaf488779e273ec9ee55f",
+      "errors": [],
+      "host_authenticity_verified": false,
+      "kind": "AES_CEE_CONVERGENCE_LEDGER",
+      "missing_policy": "NULL_NOT_ZERO",
+      "ok": true,
+      "release_gate": null,
+      "schema_version": 1,
+      "status": "MEASURED"
+    }
+  },
+  "schema_version": 1,
+  "status": "PASS_TESTED"
+}

@@ -78,16 +78,16 @@ def _full_ledger(contract, subject="a" * 64, oracle="b" * 64):
 
 # AC-AES-98 / AC-AES-99
 def test_r10_toolchain_registry_real():
-    assert __version__ == "0.11.0" and AMBP_REVISION == "2026.12.22-r12"
-    reg = json.loads(_text(ROOT / "core" / "toolchains" / "r12-toolchain.json"))
+    assert __version__ == "1.0.0" and AMBP_REVISION == "2026.12.23-r14"
+    reg = json.loads(_text(ROOT / "core" / "toolchains" / "r14-toolchain.json"))
     assert reg["kind"] == "AES_TOOLCHAIN_REALIZATION"
-    assert reg["ambp_revision"] == "2026.12.22-r12" and reg["version"] == "0.11.0"
+    assert reg["ambp_revision"] == "2026.12.23-r14" and reg["version"] == "1.0.0"
     expected = {"openspec": "2.4.1", "mise": "2026.12.14", "rea": "7.2.0",
                 "zizmor": "1.33.1", "node": "24.24.0", "python": "3.11.9",
                 "pytest": "9.1.1", "git": "2.53.0"}
     assert set(reg["obligations"]) == set(expected)
     assert set(reg["realizations"]) == set(expected)
-    accepted = ["T118"]
+    accepted = ["T206"]
     for tid, want in expected.items():
         ob = reg["obligations"][tid]
         rec = reg["realizations"][tid]
@@ -96,13 +96,13 @@ def test_r10_toolchain_registry_real():
         assert ob["source_requirement"] == "REQ-AES-101"
         assert rec["state"] == "ACTIVE" and rec["pin"] == want
         assert rec["observed_version"] == want and rec["tool_id"] == tid
-        assert rec["authorization_ref"] == "OWNER-AUTHORIZATION-2026-12-22-r14.md"
+        assert rec["authorization_ref"] == "OWNER-AUTHORIZATION-2026-12-23-r14-construction.md"
         assert (ROOT / "AMBP" / rec["authorization_ref"]).is_file()
         for key in ("probe_ref", "readback_ref", "install_ref", "rollback_ref", "license", "consumption_ref"):
             assert isinstance(rec.get(key), str) and rec[key].strip(), (tid, key)
         assert re.fullmatch(r"[0-9a-f]{64}", rec["executable_sha256"] or ""), tid
         assert re.fullmatch(r"[0-9a-f]{64}", rec["output_sha256"] or ""), tid
-        assert rec["consumed_by"] == ["T118"]
+        assert rec["consumed_by"] == ["T206"]
         probe = json.loads(_text(ROOT / rec["probe_ref"]))
         assert probe["observed_version"] == want and probe["tool_id"] == tid
         assert probe["qualification"]["ok"] is True
@@ -114,7 +114,7 @@ def test_r10_toolchain_registry_real():
     assert reg["realizations"]["zizmor"]["license"] == "MIT"
     assert "2.0.0" in reg["realizations"]["openspec"]["rollback_ref"]
     for token in ("CANDIDATE", "UNVERIFIED", "PLANNED", "HOLD"):
-        assert token not in _text(ROOT / "core" / "toolchains" / "r12-toolchain.json")
+        assert token not in _text(ROOT / "core" / "toolchains" / "r14-toolchain.json")
 
 
 # AC-AES-100 / AC-AES-101
@@ -157,8 +157,8 @@ def test_r10_qualification_runner():
             ob, failed, observed_version="3.11.9", install_ref="x",
             rollback_ref="x", consumed_by=["T71"])
     assert e2.value.code == "TOOL_QUALIFICATION_FAILED"
-    script = _text(ROOT / "scripts" / "qualify_toolchain_r12.py")
-    assert "execute_qualification_command" in script and "r12-toolchain.json" in script
+    script = _text(ROOT / "scripts" / "qualify_toolchain_r14.py")
+    assert "execute_qualification_command" in script and "r14-toolchain.json" in script
     # strict TRC negatives
     bad = copy.deepcopy(ob); bad["selection"] = "Candidate"
     assert "TOOL_SELECTION_INVALID" in tool_realization.validate_obligation(bad)
@@ -179,7 +179,7 @@ def test_r10_qualification_runner():
 def test_r10_closure_strict_identity():
     ct, _, _, _ = _live_contract()
     assert ct["status"] == "STRUCTURAL_PASS_ONLY" and ct["errors"] == []
-    assert ct["plan_revision"] == "2026.12.22-r12"
+    assert ct["plan_revision"] == "2026.12.23-r14"
     ledger = _full_ledger(ct)
     res = closure.evaluate_ledger(ct, ledger)
     assert res["ok"] is True and res["status"] == "STRUCTURAL_PASS_ONLY"
@@ -253,8 +253,8 @@ def test_r10_loop_audit_integrated():
     audit = json.loads(_text(EV / "loop-audit.json"))
     assert audit["kind"] == "AES_LOOP_AUDIT_RECEIPT"
     assert audit["ok"] is True and audit["status"] == "STRUCTURAL_PASS_ONLY"
-    assert audit["errors"] == [] and audit["revision"] == "2026.12.22-r12"
-    assert audit["version"] == "0.11.0"
+    assert audit["errors"] == [] and audit["revision"] == "2026.12.23-r14"
+    assert audit["version"] == "1.0.0"
     assert set(audit["checks"]) == {"dop", "rcc", "trc", "jit", "edl", "fsoc"}
     assert all(v["ok"] is True for v in audit["checks"].values())
     assert audit["purpose"] == "PERSONAL_PRIVATE_COMMUNITY"
@@ -305,7 +305,7 @@ def test_r10_loop_audit_fail_closed(tmp_path):
                  "EDL_ERROR:EDL_REPORT_MISSING"):
         assert code in r["errors"], code
     # tamper toolchain state -> TRC fails
-    tc = json.loads(_text(ROOT / "core" / "toolchains" / "r12-toolchain.json"))
+    tc = json.loads(_text(ROOT / "core" / "toolchains" / "r14-toolchain.json"))
     tc["realizations"]["mise"]["state"] = "QUALIFIED"
     tp = tmp_path / "tc.json"
     tp.write_text(json.dumps(tc, ensure_ascii=False), encoding="utf-8")
@@ -376,10 +376,10 @@ def test_r10_dop_and_no_hold():
     if not _has_external_anchor():
         pytest.skip("external detached trust anchor is not provisioned in this environment")
     forbidden = ("CANDIDATE", "UNVERIFIED", "PLANNED", "HOLD")
-    current_docs = [ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "RELEASE-v0.11.0.md",
+    current_docs = [ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "RELEASE-v1.0.0.md",
                     AMBP / "GOAL.md", AMBP / "README.md", AMBP / "MASTER-BLUEPRINT.md",
                     ROOT / "core" / "profiles" / "aes-joint.json",
-                    ROOT / "core" / "toolchains" / "r12-toolchain.json",
+                    ROOT / "core" / "toolchains" / "r14-toolchain.json",
                     EV / "capability-routing-decisions.json"]
     r10 = AMBP / "r10"
     current_docs += sorted(p for p in r10.rglob("*") if p.is_file())
@@ -390,9 +390,9 @@ def test_r10_dop_and_no_hold():
     prof = load_profile(ROOT)
     assert prof["purpose"]["id"] == "PERSONAL_PRIVATE_COMMUNITY"
     assert prof["toolchain"]["all_required"] == "QUALIFIED_ACTIVE_CONSUMED"
-    assert prof["toolchain"]["registry"] == "core/toolchains/r12-toolchain.json"
+    assert prof["toolchain"]["registry"] == "core/toolchains/r14-toolchain.json"
     rows = closure.read_cases(AMBP / "acceptance" / "cases.tsv")[0]
-    assert len(rows) == 177
+    assert len(rows) == 228
     assert all(r["status"] in ("PASS_TESTED", "DOC_CONTRACT_TESTED") for r in rows)
     # DOP optional items are never blocking/decisions
     r = _cli("loop", "status")
@@ -427,7 +427,7 @@ def test_r10_toolchain_matrix_and_anti_downgrade():
     lock = json.loads(_text(ROOT / "core" / "AES.lock.json"))
     assert lock["new_schedulers"] == 0 and lock["new_runtimes"] == 0
     assert lock["claim_boundaries"]["host_authenticity_verified"] is False
-    assert lock["claim_boundaries"]["formal_release"] == "RELEASED_MAIN_PRIMARY_V0_11_0"
+    assert lock["claim_boundaries"]["formal_release"] == "PACKAGED_AND_INSTALL_VERIFIED_LOCAL_NOT_TAGGED"
     docs = [ROOT / "README.md", ROOT / "AGENTS.md", AMBP / "README.md", AMBP / "GOAL.md",
             AMBP / "MASTER-BLUEPRINT.md", AMBP / "blueprint" / "01-intent-outcomes.md",
             AMBP / "blueprint" / "02-domain-requirements.md",
@@ -444,13 +444,13 @@ def test_r10_toolchain_matrix_and_anti_downgrade():
 # AC-AES-114 / AC-AES-115
 def test_r10_sources_bundle_and_docs():
     src = json.loads(_text(AMBP / "sources.json"))
-    assert src["revision"] == "2026.12.22-r12"
-    assert len(src["turns"]) == 30 and src["turns"][-1]["id"] == "U30"
-    assert [r["id"] for r in src["requirements"]] == [f"REQ-AES-{i:03d}" for i in range(1, 107)]
-    assert [d["task_id"] for d in src["dag"]] == [f"T{i:02d}" for i in range(1, 120)]
-    assert [a["id"] for a in src["acceptance_cases"]] == [f"AC-AES-{i:02d}" for i in range(1, 178)]
+    assert src["revision"] == "2026.12.23-r14"
+    assert len(src["turns"]) == 32 and src["turns"][-1]["id"] == "U32"
+    assert [r["id"] for r in src["requirements"]] == [f"REQ-AES-{i:03d}" for i in range(1, 131)]
+    assert [d["task_id"] for d in src["dag"]] == [f"T{i:02d}" if i < 100 else f"T{i}" for i in range(1, 209)]
+    assert [a["id"] for a in src["acceptance_cases"]] == [f"AC-AES-{i:02d}" if i < 100 else f"AC-AES-{i}" for i in range(1, 229)]
     rows, _ = closure.read_cases(AMBP / "acceptance" / "cases.tsv")
-    assert len(rows) == 177
+    assert len(rows) == 228
     by_id = {r["case_id"]: r for r in rows}
     for i in range(98, 118):
         r = by_id[f"AC-AES-{i:02d}"]
@@ -459,22 +459,22 @@ def test_r10_sources_bundle_and_docs():
                                          "specs" / "aes" / "spec.md")
     spec = _text(AMBP / "openspec" / "changes" / "build-aes" / "specs" / "aes" / "spec.md")
     for i in range(61, 73):
-        assert f"### Requirement: REQ-AES-{i:03d}" in spec
+        assert f"### REQ-AES-{i:03d}" in spec
     res = verify_bundle(AMBP / "bundle")
-    assert res["ok"] is True and res["revision"] == "2026.12.22-r12" and res["files_verified"] == 6
+    assert res["ok"] is True and res["revision"] == "2026.12.23-r14" and res["files_verified"] == 6
     packs = "\n".join(_text(p) for p in sorted((AMBP / "bundle" / "packs").glob("*.md")))
     for i in range(61, 73):
         assert f"REQ-AES-{i:03d}" in packs
     dag = _text(AMBP / "bundle" / "dag.tsv")
     assert "T83" in dag and "T70" in dag and "REQ-072" in dag
     cr = _text(AMBP / "governance" / "CR-REGISTER.md")
-    assert "CR-AES-029" in cr and "2026.12.22-r12" in cr and "0.11.0" in cr
+    assert "CR-AES-029" in cr and "2026.12.23-r14" in cr and "1.0.0" in cr
     auth = AMBP / "OWNER-AUTHORIZATION-2026-12-22-r13.md"
     assert auth.is_file() and "AMBP r11" in _text(auth)
     for fn in ("GOAL.md", "MASTER-BLUEPRINT.md", "README.md"):
         t = _text(AMBP / fn)
-        assert "2026.12.22-r12" in t and "0.11.0" in t
-        assert "AMBP_MAIN_PRIMARY_APPROVED_FOR_CONSTRUCTION" in t
+        assert "2026.12.23-r14" in t and "1.0.0" in t
+        assert "AMBP_AUTHORIZED_FOR_CONSTRUCTION" in t
     r10 = AMBP / "r10"
     for name in ("SELF-CHECK-REPORT.md", "BLUEPRINT-TRACEABILITY.tsv",
                  "DESTRUCTIVE-GAP-TESTS.json", "DRIFT-AND-COVERAGE-AUDIT.md",
@@ -497,16 +497,16 @@ def test_r10_release_sync_and_evidence():
     plugin = ROOT / "plugin-dist" / "aes"
     man = json.loads(_text(plugin / "plugin.json"))
     overlay = json.loads(_text(plugin / ".codex-plugin" / "plugin.json"))
-    assert man["version"] == "0.11.0" and overlay["version"] == "0.11.0"
+    assert man["version"] == "1.0.0" and overlay["version"] == "1.0.0"
     rt = plugin / "runtime"
-    assert "0.11.0" in _text(rt / "src" / "aes" / "__init__.py")
-    assert "2026.12.22-r12" in _text(rt / "src" / "aes" / "__init__.py")
+    assert "1.0.0" in _text(rt / "src" / "aes" / "__init__.py")
+    assert "2026.12.23-r14" in _text(rt / "src" / "aes" / "__init__.py")
     for name in ("closure.py", "tool_realization.py", "capability_routing.py", "purpose.py",
                  "loop_audit.py", "orchestration.py", "cli.py", "paases_bridge.py",
                  "research_adapter.py"):
         assert (rt / "src" / "aes" / name).read_bytes() == (ROOT / "src" / "aes" / name).read_bytes(), name
     for rel in ("core/profiles/aes-joint.json", "core/AES.lock.json",
-                "core/toolchains/r12-toolchain.json", "core/contracts/aes-vnext.schema.json"):
+                "core/toolchains/r14-toolchain.json", "core/contracts/aes-vnext.schema.json"):
         assert (rt / rel).read_bytes() == (ROOT / rel).read_bytes(), rel
     for rel in ("bundle.json", "dag.tsv", "discovery.json",
                 "packs/01-intent-outcomes.md", "packs/02-domain-requirements.md",
@@ -520,23 +520,23 @@ def test_r10_release_sync_and_evidence():
     lock = json.loads(_text(ROOT / "core" / "AES.lock.json"))
     bundle = json.loads(_text(AMBP / "bundle" / "bundle.json"))
     a = lock["components"]["AES"]
-    assert a["version"] == "0.11.0" and a["ambp_revision"] == "2026.12.22-r12"
+    assert a["version"] == "1.0.0" and a["ambp_revision"] == "2026.12.23-r14"
     assert a["ambp_bundle_digest"] == bundle["bundle_digest"]
     assert a["ambp_bundle_content_digest"] == bundle["content_digest"]
-    assert lock["ambp_upgrade"]["revision"] == "2026.12.22-r12"
-    assert lock["ambp_upgrade"]["cr"] == "CR-AES-029"
-    archive = ROOT / "release" / "aes-0.11.0-plugin.zip"
+    assert lock["ambp_upgrade"]["revision"] == "2026.12.23-r14"
+    assert "CR-V1-01..20" in lock["ambp_upgrade"]["cr"] or "CR-AES-029" in lock["ambp_upgrade"]["cr"]
+    archive = ROOT / "release" / "aes-1.0.0-plugin.zip"
     assert archive.is_file()
     with zipfile.ZipFile(archive) as zf:
         names = set(zf.namelist())
         for n in ("aes/plugin.json", "aes/runtime/src/aes/loop_audit.py",
-                  "aes/runtime/core/toolchains/r12-toolchain.json",
+                  "aes/runtime/core/toolchains/r14-toolchain.json",
                   "aes/runtime/AMBP/sources.json", "aes/runtime/AMBP/r11/TOOLCHAIN-COVERAGE.tsv",
                   "aes/scripts/closure_preflight.py", "aes/scripts/edl_dogfood.py"):
             assert n in names, n
         assert all(n == "aes/" or n.startswith("aes/") for n in names)
         assert not any("__pycache__" in n or n.endswith(".pyc") for n in names)
-        assert json.loads(zf.read("aes/plugin.json"))["version"] == "0.11.0"
+        assert json.loads(zf.read("aes/plugin.json"))["version"] == "1.0.0"
     for rel in ("SELF-CHECK.json", "LOOP-LOG-v0.11.0-r12.md", "pytest-aes.txt",
                 "pytest-pa.txt", "pytest-ckrs.txt", "dogfood/edl-r12-report.json",
                 "loop-audit.json", "capability-routing-decisions.json",

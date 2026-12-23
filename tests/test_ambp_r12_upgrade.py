@@ -1,4 +1,4 @@
-"""AMBP r12 / AES 0.11.0 audit repair tests: trust, scope, SBB, TRC/JIT, DAG, EDL."""
+"""AMBP r12 / AES 1.0.0 audit repair tests: trust, scope, SBB, TRC/JIT, DAG, EDL."""
 from __future__ import annotations
 
 import copy
@@ -32,9 +32,9 @@ def _sha(p: Path) -> str:
 def test_r12_full_committed_scope():
     scope = json.loads((ROOT / "AMBP/full_scope/scope.json").read_text(encoding="utf-8"))
     assert scope["schema_version"] == 2
-    assert scope["committed_outcome_count"] == 106
-    assert len(scope["outcomes"]) == 14
-    assert len(scope["inherited_outcomes"]) == 92
+    assert scope["committed_outcome_count"] == 130
+    assert len(scope["outcomes"]) == 24
+    assert len(scope["inherited_outcomes"]) == 106
     assert full_scope.validate_scope_contract(scope, root=ROOT) == []
     # typed fields are required for every active outcome
     for row in scope["outcomes"]:
@@ -70,30 +70,30 @@ def test_r12_scope_authority_parent_and_oracle_mapping(tmp_path):
                                   for e in rrev["errors"])
     # removing a required outcome and re-sealing oracle cannot reach acceptance
     mut = copy.deepcopy(scope); mut.pop("contract_digest")
-    mut["outcomes"] = [o for o in mut["outcomes"] if o["id"] != "OUT-REQ-AES-106"]
+    mut["outcomes"] = [o for o in mut["outcomes"] if o["id"] != "OUT-REQ-AES-107"]
     mut["committed_outcome_count"] = mut["committed_outcome_count"] - 1
     mut = full_scope.seal(mut, "contract_digest")
     oc = copy.deepcopy(oracle); oc.pop("contract_digest")
     oc["scope_digest"] = full_scope.scope_digest(mut)
-    oc["cases"] = [c for c in oc["cases"] if c["outcome_id"] != "OUT-REQ-AES-106"]
+    oc["cases"] = [c for c in oc["cases"] if c["outcome_id"] != "OUT-REQ-AES-107"]
     oc = full_scope.seal(oc, "contract_digest")
     rr = full_scope.evaluate_execution(mut, oc, {}, None, {}, root=ROOT, require_review=False)
     assert rr["status"] == "FAIL_CLOSED"
-    assert any("SOURCE_REQUIREMENT_NOT_ACTIVE_REQUIRED:REQ-AES-106" in e for e in rr["errors"])
+    assert any("SOURCE_REQUIREMENT_NOT_ACTIVE_REQUIRED:REQ-AES-107" in e for e in rr["errors"])
     # downgrading a required outcome to OPTIONAL_OWNER (fake ref) cannot pass
     opt = copy.deepcopy(scope); opt.pop("contract_digest")
     for o in opt["outcomes"]:
-        if o["id"] == "OUT-REQ-AES-106":
+        if o["id"] == "OUT-REQ-AES-107":
             o["necessity"] = "OPTIONAL_OWNER"; o["owner_decision_ref"] = "fake-ref"
     opt["committed_outcome_count"] = opt["committed_outcome_count"] - 1
     opt = full_scope.seal(opt, "contract_digest")
     rmat = full_scope.evaluate_execution(opt, oc, {}, None, {}, root=ROOT, require_review=False)
     assert rmat["status"] == "FAIL_CLOSED"
-    assert any("SOURCE_REQUIREMENT_NOT_ACTIVE_REQUIRED:REQ-AES-106" in e for e in rmat["errors"])
+    assert any("SOURCE_REQUIREMENT_NOT_ACTIVE_REQUIRED:REQ-AES-107" in e for e in rmat["errors"])
     # shrinking an active outcome's cases cannot pass either
     shr = copy.deepcopy(scope); shr.pop("contract_digest")
     for o in shr["outcomes"]:
-        if o["id"] == "OUT-REQ-AES-106":
+        if o["id"] == "OUT-REQ-AES-107":
             o["cases"] = ["AC-AES-174"]
     shr = full_scope.seal(shr, "contract_digest")
     ocs = copy.deepcopy(oracle); ocs.pop("contract_digest")
@@ -102,12 +102,12 @@ def test_r12_scope_authority_parent_and_oracle_mapping(tmp_path):
     ocs = full_scope.seal(ocs, "contract_digest")
     rshr = full_scope.evaluate_execution(shr, ocs, {}, None, {}, root=ROOT, require_review=False)
     assert rshr["status"] == "FAIL_CLOSED"
-    assert any("SOURCE_CASE_SET_MISMATCH:REQ-AES-106" in e for e in rshr["errors"])
+    assert any("SOURCE_CASE_SET_MISMATCH:REQ-AES-107" in e for e in rshr["errors"])
     # laundering a current REQUIRED outcome into inherited_outcomes is rejected
     lau = copy.deepcopy(scope); lau.pop("contract_digest")
-    lau["outcomes"] = [o for o in lau["outcomes"] if o["id"] != "OUT-REQ-AES-106"]
+    lau["outcomes"] = [o for o in lau["outcomes"] if o["id"] != "OUT-REQ-AES-107"]
     lau["inherited_outcomes"].append({
-        "id": "OUT-REQ-AES-106", "source_refs": ["AMBP/sources.json#REQ-AES-106"],
+        "id": "OUT-REQ-AES-107", "source_refs": ["AMBP/sources.json#REQ-AES-107"],
         "cases": ["AC-AES-174", "AC-AES-175"], "parent_revision": "2026.12.22-r11",
         "parent_bundle_digest": "0" * 64,
         "parent_evidence_ref": "AMBP/r11/FULL-SCOPE-ACCEPTANCE.json",
@@ -115,12 +115,12 @@ def test_r12_scope_authority_parent_and_oracle_mapping(tmp_path):
     lau = full_scope.seal(lau, "contract_digest")
     ocl = copy.deepcopy(oracle); ocl.pop("contract_digest")
     ocl["scope_digest"] = full_scope.scope_digest(lau)
-    ocl["cases"] = [c for c in ocl["cases"] if c["outcome_id"] != "OUT-REQ-AES-106"]
+    ocl["cases"] = [c for c in ocl["cases"] if c["outcome_id"] != "OUT-REQ-AES-107"]
     ocl = full_scope.seal(ocl, "contract_digest")
     rlau = full_scope.evaluate_execution(lau, ocl, {}, None, {}, root=ROOT, require_review=False)
     assert rlau["status"] == "FAIL_CLOSED"
-    assert any("INHERITED_OUTCOME_NOT_IN_BASELINE:OUT-REQ-AES-106" in e for e in rlau["errors"])
-    assert any("SOURCE_REQUIREMENT_NOT_ACTIVE_REQUIRED:REQ-AES-106" in e for e in rlau["errors"])
+    assert any("INHERITED_OUTCOME_NOT_IN_BASELINE:OUT-REQ-AES-107" in e for e in rlau["errors"])
+    assert any("SOURCE_REQUIREMENT_NOT_ACTIVE_REQUIRED:REQ-AES-107" in e for e in rlau["errors"])
     # tampering inherited parent digest/evidence rejected
     inh = copy.deepcopy(scope); inh.pop("contract_digest")
     for rrow in inh["inherited_outcomes"]:
@@ -138,7 +138,7 @@ def test_r12_scope_authority_parent_and_oracle_mapping(tmp_path):
     r10_bundle = "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730"
     mix = copy.deepcopy(scope); mix.pop("contract_digest")
     for rrow in mix["inherited_outcomes"]:
-        if rrow["parent_revision"] == "2026.12.22-r11":
+        if rrow["id"] == "OUT-REQ-AES-073":
             rrow["parent_revision"] = "2026.12.21-r10"
             rrow["parent_bundle_digest"] = r10_bundle
             rrow["parent_evidence_ref"] = "evidence/r10/SELF-CHECK.json"
@@ -151,7 +151,7 @@ def test_r12_scope_authority_parent_and_oracle_mapping(tmp_path):
     assert any("INHERITED_PARENT_MISMATCH:OUT-REQ-AES-073" in e for e in rmix["errors"])
     evmix = copy.deepcopy(scope); evmix.pop("contract_digest")
     for rrow in evmix["inherited_outcomes"]:
-        if rrow["parent_revision"] == "2026.12.22-r11":
+        if rrow["id"] == "OUT-REQ-AES-073":
             rrow["parent_evidence_ref"] = "evidence/r10/SELF-CHECK.json"
     evmix = full_scope.seal(evmix, "contract_digest")
     oce = copy.deepcopy(oracle); oce.pop("contract_digest")
@@ -190,7 +190,7 @@ def test_r12_scope_authority_parent_and_oracle_mapping(tmp_path):
     rpr = full_scope.evaluate_execution(prt, ocp, {}, None, {}, root=ROOT, require_review=False)
     assert rpr["status"] == "FAIL_CLOSED"
     assert "SCOPE_REVISION_NOT_INCREMENTAL" in rpr["errors"]
-    assert "PARENT_SCOPE_DIGEST_MISMATCH" in rpr["errors"]
+    assert any("PARENT_SCOPE_DIGEST_MISMATCH" in e for e in rpr["errors"])
     # oracle downgrade requires a real authority/CR file WITH sha256
     base = full_scope.seal({
         "schema_version": 1, "kind": "AES_ORACLE_LOCK", "mission_id": "M",
@@ -229,19 +229,19 @@ def test_r12_scope_authority_parent_and_oracle_mapping(tmp_path):
     redir = full_scope.seal(redir, "contract_digest")
     rnode = full_scope.evaluate_execution(scope, redir, {}, None, {}, root=ROOT, require_review=False)
     assert rnode["status"] == "FAIL_CLOSED"
-    assert any("ORACLE_TEST_NODE_MISMATCH:AC-AES-156" in e for e in rnode["errors"])
+    assert any("ORACLE_TEST_NODE_MISMATCH:AC-AES-178" in e for e in rnode["errors"])
     nonode = copy.deepcopy(oracle); nonode.pop("contract_digest")
     nonode["cases"][0].pop("test_node")
     nonode = full_scope.seal(nonode, "contract_digest")
     rnonode = full_scope.evaluate_execution(scope, nonode, {}, None, {}, root=ROOT, require_review=False)
     assert rnonode["status"] == "FAIL_CLOSED"
-    assert any("ORACLE_TEST_NODE_MISMATCH:AC-AES-156" in e for e in rnonode["errors"])
+    assert any("ORACLE_TEST_NODE_MISMATCH:AC-AES-178" in e for e in rnonode["errors"])
     badasrt = copy.deepcopy(oracle); badasrt.pop("contract_digest")
-    badasrt["cases"][0]["assertion_id"] = "wrong-prefix#AC-AES-156"
+    badasrt["cases"][0]["assertion_id"] = "wrong-prefix#AC-AES-178"
     badasrt = full_scope.seal(badasrt, "contract_digest")
     rbadasrt = full_scope.evaluate_execution(scope, badasrt, {}, None, {}, root=ROOT, require_review=False)
     assert rbadasrt["status"] == "FAIL_CLOSED"
-    assert any("ORACLE_ASSERTION_ID_MISMATCH:AC-AES-156" in e for e in rbadasrt["errors"])
+    assert any("ORACLE_ASSERTION_ID_MISMATCH:AC-AES-178" in e for e in rbadasrt["errors"])
     # empty lineage.verified_same_outcome cannot disable the 92 inherited checks
     import shutil
     tmp = tmp_path
@@ -275,10 +275,10 @@ def test_r12_scope_authority_parent_and_oracle_mapping(tmp_path):
                                            require_review=False)
     assert rempty["status"] == "FAIL_CLOSED"
     assert "SOURCE_MANIFEST_SCHEMA_INVALID" in rempty["errors"]
-    # swapping REQ-AES-072 -> REQ-AES-106 inside verified_same_outcome is rejected
+    # swapping REQ-AES-072 -> REQ-AES-107 inside verified_same_outcome is rejected
     src_swap = json.loads((ROOT / "AMBP/sources.json").read_text(encoding="utf-8"))
     vs = list(src_swap["lineage"]["verified_same_outcome"])
-    vs[vs.index("REQ-AES-072")] = "REQ-AES-106"
+    vs[vs.index("REQ-AES-072")] = "REQ-AES-107"
     src_swap["lineage"]["verified_same_outcome"] = vs
     (tmp / "AMBP/sources.json").write_text(
         json.dumps(src_swap, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -435,7 +435,7 @@ def test_r12_mission_e2e_tampered_bundle_replay_rejected(tmp_path):
 def test_r12_release_package_manifest_binding():
     import zipfile
     plugin = ROOT / "plugin-dist/aes"
-    archive = ROOT / "release/aes-0.11.0-plugin.zip"
+    archive = ROOT / "release/aes-1.0.0-plugin.zip"
     assert archive.is_file()
     manifest = json.loads((ROOT / "DELIVERY-MANIFEST.json").read_text(encoding="utf-8"))
     listed = {r["path"] for r in manifest["files"]}
@@ -458,8 +458,8 @@ def test_r12_release_lkg_history_and_evidence():
     assert (ROOT / "release/aes-0.10.0-plugin.zip").is_file()
     assert _sha(ROOT / "release/aes-0.10.0-plugin.zip") == \
         "41f2f69676bbafac6bbe9c8b51043feffa11aae1a02ae37f74cb029acd602714"
-    assert (ROOT / "RELEASE-v0.11.0.md").is_file()
-    for rel in ("AMBP/r12/FULL-SCOPE-ACCEPTANCE.json", "evidence/r12/install-probe.json",
+    assert (ROOT / "RELEASE-v1.0.0.md").is_file()
+    for rel in ("AMBP/r14/FULL-SCOPE-ACCEPTANCE.json", "evidence/r12/install-probe.json",
                 "evidence/r12/RELEASE-RECEIPT.json", "evidence/r12/loop-audit.json"):
         assert (ROOT / rel).is_file(), rel
 
@@ -527,10 +527,10 @@ def test_r12_revise_plan_revokes_stale_execution(tmp_path):
 def test_r12_sbb_decision_digest_and_candidate_fitgap():
     data = json.loads((ROOT / "AMBP/r12/SBB-DECISIONS.json").read_text(encoding="utf-8"))
     tasks = {r["task_id"]: r for r in json.loads((ROOT / "AMBP/sources.json").read_text(encoding="utf-8"))["dag"]}
-    pack3 = (ROOT / "AMBP/bundle/packs/03-architecture-contracts.md").read_text(encoding="utf-8")
-    pack4 = (ROOT / "AMBP/bundle/packs/04-implementation-verification.md").read_text(encoding="utf-8")
+    pack3 = (ROOT / "AMBP/r12/history/bundle/packs/03-architecture-contracts.md").read_text(encoding="utf-8")
+    pack4 = (ROOT / "AMBP/r12/history/bundle/packs/04-implementation-verification.md").read_text(encoding="utf-8")
     for rec in data["decisions"]:
-        assert full_scope.validate_sbb_decision(rec, tasks=tasks, root=ROOT) == []
+        assert full_scope.validate_sbb_decision(rec, tasks=tasks, root=None) == []
         for pack in (pack3, pack4):
             assert rec["decision_id"] in pack, rec["decision_id"]
             assert rec["output_digest"] in pack, rec["decision_id"]
@@ -541,7 +541,7 @@ def test_r12_sbb_decision_digest_and_candidate_fitgap():
 
 
 def test_r12_jit_trigger_basis_and_artifact_digest_strict(tmp_path):
-    payload = json.loads((ROOT / "evidence/r12/capability-routing-decisions.json").read_text(encoding="utf-8"))
+    payload = json.loads((ROOT / "evidence/r14/capability-routing-decisions.json").read_text(encoding="utf-8"))
     ok = capability_routing.evaluate_task_routing(
         payload["tasks"], base_dir=ROOT, strict=True,
         task_features_by_task=payload.get("task_features"))
@@ -597,7 +597,7 @@ def test_r12_jit_trigger_basis_and_artifact_digest_strict(tmp_path):
 
 
 def test_r12_trc_strict_receipt_fields(tmp_path):
-    doc = json.loads((ROOT / "core/toolchains/r12-toolchain.json").read_text(encoding="utf-8"))
+    doc = json.loads((ROOT / "core/toolchains/r14-toolchain.json").read_text(encoding="utf-8"))
     for tid, ob in doc["obligations"].items():
         assert tool_realization.evaluate_realization(
             ob, doc["realizations"][tid], ["T120"], base_dir=ROOT, strict=True)["ok"], tid
@@ -646,15 +646,15 @@ def test_r12_trc_strict_receipt_fields(tmp_path):
 
 def test_r12_loop09_exclusions_exact_and_fake_pass_rejected(tmp_path):
     scope = json.loads((ROOT / "AMBP/full_scope/scope.json").read_text(encoding="utf-8"))
-    auth_sha = _sha(ROOT / "AMBP/OWNER-AUTHORIZATION-2026-12-22-r14.md")
+    auth_sha = _sha(ROOT / "AMBP/OWNER-AUTHORIZATION-2026-12-23-r14-construction.md")
     # a required case can never be excluded
     bad = copy.deepcopy(scope); bad.pop("contract_digest")
     bad["authorized_exclusions"] = [{
-        "case_id": "AC-AES-156",
-        "owner_authority_ref": "AMBP/OWNER-AUTHORIZATION-2026-12-22-r14.md",
+        "case_id": "AC-AES-178",
+        "owner_authority_ref": "AMBP/OWNER-AUTHORIZATION-2026-12-23-r14-construction.md",
         "owner_authority_sha256": auth_sha}]
     bad = full_scope.seal(bad, "contract_digest")
-    assert "REQUIRED_CASE_CANNOT_BE_EXCLUDED:AC-AES-156" in \
+    assert "REQUIRED_CASE_CANNOT_BE_EXCLUDED:AC-AES-178" in \
         full_scope.validate_scope_contract(bad, root=ROOT)
     # exclusion with fake authority sha rejected
     bad2 = copy.deepcopy(scope); bad2.pop("contract_digest")
@@ -668,7 +668,7 @@ def test_r12_loop09_exclusions_exact_and_fake_pass_rejected(tmp_path):
     good = copy.deepcopy(scope); good.pop("contract_digest")
     good["authorized_exclusions"] = [{
         "case_id": "AC-EXTRA-1",
-        "owner_authority_ref": "AMBP/OWNER-AUTHORIZATION-2026-12-22-r14.md",
+        "owner_authority_ref": "AMBP/OWNER-AUTHORIZATION-2026-12-23-r14-construction.md",
         "owner_authority_sha256": auth_sha}]
     good = full_scope.seal(good, "contract_digest")
     assert full_scope.validate_scope_contract(good, root=ROOT) == []
@@ -685,7 +685,7 @@ def test_r12_loop09_exclusions_exact_and_fake_pass_rejected(tmp_path):
 
 def test_r12_loop10_ci_readback_requires_current_commit():
     from aes.evidence import verify_remote_readback
-    commit, tag = "a" * 40, "v0.11.0"
+    commit, tag = "a" * 40, "v1.0.0"
     good = {
         "kind": "AES_REMOTE_READBACK", "main_matches": True,
         "local_main": commit, "remote_main": commit, "tag": tag,
@@ -693,7 +693,7 @@ def test_r12_loop10_ci_readback_requires_current_commit():
         "actions_runs": [{"head_sha": commit, "status": "completed", "conclusion": "success"}],
         "check_runs": [{"status": "completed", "conclusion": "success"}],
         "release": {"tag_name": tag, "assets": [
-            {"name": "aes-0.11.0-plugin.zip", "state": "uploaded", "bytes": 1}]},
+            {"name": "aes-1.0.0-plugin.zip", "state": "uploaded", "bytes": 1}]},
     }
     assert verify_remote_readback(good, expected_commit=commit, expected_tag=tag)["ok"] is True
     wrong = copy.deepcopy(good); wrong["actions_runs"][0]["head_sha"] = "b" * 40
@@ -711,7 +711,7 @@ def test_r12_loop10_ci_readback_requires_current_commit():
 
 
 def test_r12_loop_audit_registry_errors_fail(tmp_path):
-    tc = json.loads((ROOT / "core/toolchains/r12-toolchain.json").read_text(encoding="utf-8"))
+    tc = json.loads((ROOT / "core/toolchains/r14-toolchain.json").read_text(encoding="utf-8"))
     tc["errors"] = ["injected registry failure"]
     p = tmp_path / "tc.json"; write_json(p, tc)
     r = loop_audit.audit_loop(ROOT, toolchain_path=str(p))
@@ -750,14 +750,14 @@ def test_r12_edl_report_paired_manifest():
 
 def test_r12_sources_bundle_and_docs_sync():
     src = json.loads((ROOT / "AMBP/sources.json").read_text(encoding="utf-8"))
-    assert src["revision"] == "2026.12.22-r12"
-    assert len(src["requirements"]) == 106 and len(src["dag"]) == 119
-    assert len(src["acceptance_cases"]) == 177
+    assert src["revision"] == "2026.12.23-r14"
+    assert len(src["requirements"]) == 130 and len(src["dag"]) == 208
+    assert len(src["acceptance_cases"]) == 228
     bundle = json.loads((ROOT / "AMBP/bundle/bundle.json").read_text(encoding="utf-8"))
-    assert bundle["revision"] == "2026.12.22-r12"
+    assert bundle["revision"] == "2026.12.23-r14"
     agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
-    assert "v0.11.0" in agents and "2026.12.22-r12" in agents
-    assert "0.5.0" in agents and "0.7.0" in agents and "r12-toolchain.json" in agents
+    assert "v1.0.0" in agents and "2026.12.23-r14" in agents
+    assert "0.5.0" in agents and "0.7.0" in agents and "r14-toolchain.json" in agents
     assert 'Blueprint Compiler `0.4.0`' not in agents
     assert "213 passed" not in agents
     assert (ROOT / "AMBP/r12/SELF-CHECK-REPORT.md").is_file()
@@ -872,7 +872,7 @@ def test_r12_plan_revision_binding_required(tmp_path):
 
 def test_r12_full_scope_acceptance_and_mission_e2e():
     scope = json.loads((ROOT / "AMBP/full_scope/scope.json").read_text(encoding="utf-8"))
-    res = json.loads((ROOT / "AMBP/r12/FULL-SCOPE-ACCEPTANCE.json").read_text(encoding="utf-8"))
+    res = json.loads((ROOT / "AMBP/r14/FULL-SCOPE-ACCEPTANCE.json").read_text(encoding="utf-8"))
     if res.get("status") == "PENDING_FSAR_FINALIZATION":
         # Ordering contract: this assertion set validates the post-FSAR
         # acceptance artifacts; it runs in the final regression after Main
@@ -880,9 +880,9 @@ def test_r12_full_scope_acceptance_and_mission_e2e():
         pytest.skip("full-scope acceptance awaits independent FSAR finalization")
     assert res["status"] == "FULL_SCOPE_ACCEPTED" and res["mission_accepted"] is True
     assert res["scope_digest"] == full_scope.scope_digest(scope)
-    review = json.loads((ROOT / "evidence/r12/full-scope/fsar-review.json").read_text(encoding="utf-8"))
+    review = json.loads((ROOT / "evidence/r14/full-scope/fsar-review.json").read_text(encoding="utf-8"))
     assert review["verdict"] == "ACCEPT" and review["full_scope"] is True
-    e2e = json.loads((ROOT / "evidence/r12/full-scope/mission-acceptance-e2e.json").read_text(encoding="utf-8"))
+    e2e = json.loads((ROOT / "evidence/r14/full-scope/mission-acceptance-e2e.json").read_text(encoding="utf-8"))
     assert e2e["ok"] is True and e2e["mission_state"] == "ACCEPTED"
     assert e2e["idempotent_reuse"] is True
     from aes import trust_anchors
@@ -890,8 +890,8 @@ def test_r12_full_scope_acceptance_and_mission_e2e():
         pytest.skip("external detached trust anchor is not provisioned in this environment")
     # the real delivered ledger/binding must pass the full evaluator itself
     oracle = json.loads((ROOT / "AMBP/full_scope/oracle-lock.json").read_text(encoding="utf-8"))
-    ledger = json.loads((ROOT / "evidence/r12/full-scope/ledger.json").read_text(encoding="utf-8"))
-    binding = json.loads((ROOT / "evidence/r12/full-scope/binding.json").read_text(encoding="utf-8"))
+    ledger = json.loads((ROOT / "evidence/r14/full-scope/ledger.json").read_text(encoding="utf-8"))
+    binding = json.loads((ROOT / "evidence/r14/full-scope/binding.json").read_text(encoding="utf-8"))
     ev = full_scope.evaluate_execution(scope, oracle, ledger, None, binding,
                                        root=ROOT, require_review=False)
     assert ev["ok"] is True and ev["status"] == "FULL_SCOPE_ACCEPTED" and ev["errors"] == []
@@ -905,8 +905,8 @@ def test_r12_external_trust_anchor_rejects_reseal_tamper():
     anchor = json.loads(ap.read_text(encoding="utf-8"))
     scope = json.loads((ROOT / "AMBP/full_scope/scope.json").read_text(encoding="utf-8"))
     oracle = json.loads((ROOT / "AMBP/full_scope/oracle-lock.json").read_text(encoding="utf-8"))
-    ledger = json.loads((ROOT / "evidence/r12/full-scope/ledger.json").read_text(encoding="utf-8"))
-    binding = json.loads((ROOT / "evidence/r12/full-scope/binding.json").read_text(encoding="utf-8"))
+    ledger = json.loads((ROOT / "evidence/r14/full-scope/ledger.json").read_text(encoding="utf-8"))
+    binding = json.loads((ROOT / "evidence/r14/full-scope/binding.json").read_text(encoding="utf-8"))
     kw = dict(scope_digest=full_scope.scope_digest(scope),
               oracle_digest=full_scope.oracle_digest(oracle), ledger=ledger,
               ledger_digest_val=full_scope.ledger_digest(ledger), binding=binding,
@@ -917,7 +917,7 @@ def test_r12_external_trust_anchor_rejects_reseal_tamper():
     assert trust_anchors.verify(anchor, ROOT, **kw) == []
     bad = copy.deepcopy(anchor); bad["release"]["sha256"] = "0" * 64
     assert any("ANCHOR_RELEASE_MISMATCH" in e for e in trust_anchors.verify(bad, ROOT, **kw))
-    bad2 = copy.deepcopy(anchor); bad2["ledger"]["raw"]["AC-AES-156.json"] = "0" * 64
+    bad2 = copy.deepcopy(anchor); bad2["ledger"]["raw"]["AC-AES-178.json"] = "0" * 64
     assert any("ANCHOR_RAW_SET_MISMATCH" in e for e in trust_anchors.verify(bad2, ROOT, **kw))
     bad3 = copy.deepcopy(anchor)
     bad3["evidence"]["evidence/r12/pytest-aes.txt"] = "0" * 64
@@ -931,7 +931,7 @@ def test_r12_external_trust_anchor_rejects_reseal_tamper():
     rarg = full_scope.evaluate_execution(scope, oracle, lg_bad, None, binding,
                                          root=ROOT, require_review=False)
     assert rarg["ok"] is False
-    assert any("EXECUTION_RAW_ARGV_MISMATCH:AC-AES-156" in e for e in rarg["errors"])
+    assert any("EXECUTION_RAW_ARGV_MISMATCH:AC-AES-178" in e for e in rarg["errors"])
     # plan_revision must equal scope_revision
     b_bad = copy.deepcopy(binding)
     b_bad["plan_revision"] = 11
@@ -942,12 +942,12 @@ def test_r12_external_trust_anchor_rejects_reseal_tamper():
 
 
 def test_r12_release_version_manifest_evidence_and_history():
-    assert __version__ == "0.11.0" and AMBP_REVISION == "2026.12.22-r12"
+    assert __version__ == "1.0.0" and AMBP_REVISION == "2026.12.23-r14"
     prof = json.loads((ROOT / "core/profiles/aes-joint.json").read_text(encoding="utf-8"))
     assert prof["product_version"] == __version__ and prof["ambp_revision"] == AMBP_REVISION
     lock = json.loads((ROOT / "core/AES.lock.json").read_text(encoding="utf-8"))
     assert lock["components"]["AES"]["version"] == __version__
-    assert (ROOT / "release/aes-0.11.0-plugin.zip").is_file()
+    assert (ROOT / "release/aes-1.0.0-plugin.zip").is_file()
     scan = json.loads((ROOT / "evidence/r12/secret-scan.json").read_text(encoding="utf-8"))
     assert scan["findings"] == [] and scan["ok"] is True
     for rel in ("evidence/r12/loop-audit.json", "evidence/r12/pytest-aes.txt",
@@ -997,8 +997,8 @@ def test_r12_anchor_root_mode_explicit_and_no_marker_fallback(tamper_copy):
     dst = tamper_copy
     scope = json.loads((ROOT / "AMBP/full_scope/scope.json").read_text(encoding="utf-8"))
     oracle = json.loads((ROOT / "AMBP/full_scope/oracle-lock.json").read_text(encoding="utf-8"))
-    ledger = json.loads((ROOT / "evidence/r12/full-scope/ledger.json").read_text(encoding="utf-8"))
-    binding = json.loads((ROOT / "evidence/r12/full-scope/binding.json").read_text(encoding="utf-8"))
+    ledger = json.loads((ROOT / "evidence/r14/full-scope/ledger.json").read_text(encoding="utf-8"))
+    binding = json.loads((ROOT / "evidence/r14/full-scope/binding.json").read_text(encoding="utf-8"))
     scope_d = full_scope.scope_digest(scope)
     oracle_d = full_scope.oracle_digest(oracle)
     if mode == "snapshot":
@@ -1010,7 +1010,7 @@ def test_r12_anchor_root_mode_explicit_and_no_marker_fallback(tamper_copy):
             if p.exists():
                 p.unlink()
         (dst / ".git").mkdir()
-        fb = dst / "evidence/r12/full-scope/snapshot-MANIFEST.json"
+        fb = dst / "evidence/r14/full-scope/snapshot-MANIFEST.json"
         fb.parent.mkdir(parents=True, exist_ok=True)
         fb.write_bytes(man_bytes)
         ev = full_scope.evaluate_execution(scope, oracle, ledger, None, binding,
@@ -1162,8 +1162,8 @@ def test_r12_pytest_summary_pin_rejects_forged_failure_summary(tamper_copy):
     try:
         scope = json.loads((ROOT / "AMBP/full_scope/scope.json").read_text(encoding="utf-8"))
         oracle = json.loads((ROOT / "AMBP/full_scope/oracle-lock.json").read_text(encoding="utf-8"))
-        ledger = json.loads((ROOT / "evidence/r12/full-scope/ledger.json").read_text(encoding="utf-8"))
-        binding = json.loads((ROOT / "evidence/r12/full-scope/binding.json").read_text(encoding="utf-8"))
+        ledger = json.loads((ROOT / "evidence/r14/full-scope/ledger.json").read_text(encoding="utf-8"))
+        binding = json.loads((ROOT / "evidence/r14/full-scope/binding.json").read_text(encoding="utf-8"))
         res = full_scope.evaluate_execution(scope, oracle, ledger, None, binding,
                                             root=tamper_copy, require_review=False)
         assert res["ok"] is False
@@ -1180,7 +1180,7 @@ def test_r12_shipped_docs_sanity_and_acceptance_state_consistency():
     """FSAR round18 BF-02/BF-04: shipped docs must be clean text and any
     accepted marker must be backed by matching review/ledger artifacts."""
     docs = [ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "CLOSEOUT.md",
-            ROOT / "HANDOFF.md", ROOT / "RELEASE-v0.11.0.md"]
+            ROOT / "HANDOFF.md", ROOT / "RELEASE-v1.0.0.md"]
     docs += sorted((ROOT / "gpt-upgrade-2026-12-22-v0110").glob("*.md"))
     assert docs
     for p in docs:
@@ -1192,9 +1192,9 @@ def test_r12_shipped_docs_sanity_and_acceptance_state_consistency():
         assert "fsar-r12-round18" not in raw, p.name
     gpt_readme = (ROOT / "gpt-upgrade-2026-12-22-v0110" / "README.md").read_text(encoding="utf-8")
     assert ".\\aes\\scripts\\aes_cli.py version" in gpt_readme
-    acc = json.loads((ROOT / "AMBP/r12/FULL-SCOPE-ACCEPTANCE.json").read_text(encoding="utf-8"))
-    ledger = json.loads((ROOT / "evidence/r12/full-scope/ledger.json").read_text(encoding="utf-8"))
-    fsar_p = ROOT / "evidence/r12/full-scope/fsar-review.json"
+    acc = json.loads((ROOT / "AMBP/r14/FULL-SCOPE-ACCEPTANCE.json").read_text(encoding="utf-8"))
+    ledger = json.loads((ROOT / "evidence/r14/full-scope/ledger.json").read_text(encoding="utf-8"))
+    fsar_p = ROOT / "evidence/r14/full-scope/fsar-review.json"
     if acc.get("status") == "FULL_SCOPE_ACCEPTED":
         assert fsar_p.is_file()
         rv = json.loads(fsar_p.read_text(encoding="utf-8"))

@@ -1,0 +1,621 @@
+{
+  "arms": [
+    "N",
+    "J"
+  ],
+  "claim_scope": "DESCRIPTIVE_ONLY",
+  "judge_provenance": {
+    "blind": true,
+    "independence_scope": "LOCAL_TEST_ENV_STRUCTURAL_ONLY",
+    "independent_of_maker": true,
+    "judge_id": "local-deterministic-blind-judge-v1",
+    "raw_ref": "cee/judge/raw.json"
+  },
+  "matching": {
+    "budget": {
+      "max_repair_rounds": 3,
+      "max_tokens": 12000,
+      "max_wall_seconds": 300
+    },
+    "dataset_digest": "ea514ed039c5c6e518f8914bd719465019d1ac807259b44195fa65e4590de840",
+    "held_out": true,
+    "holdout_digest": "71dde3b35dcca7c0d6bd9014489087721112854f0684ab97d997e63d725a8c2e",
+    "holdout_sealed": true,
+    "model": "deepseek-v4.1-flash",
+    "tasks": [
+      "T-V1-FEATURE",
+      "T-V1-EXECUTION",
+      "T-V1-EVOLUTION"
+    ]
+  },
+  "records": [
+    {
+      "aes_version": "1.0.0",
+      "arm": "N",
+      "blinded_to_arm": true,
+      "budget": {
+        "max_repair_rounds": 3,
+        "max_tokens": 12000,
+        "max_wall_seconds": 300
+      },
+      "contract": "COST_LATENCY",
+      "dataset_digest": "ea514ed039c5c6e518f8914bd719465019d1ac807259b44195fa65e4590de840",
+      "held_out": true,
+      "judge_id": "local-deterministic-blind-judge-v1",
+      "judged_quality": 0.2,
+      "kind": "CEE_COST_LATENCY_RAW_RECORD",
+      "model": "deepseek-v4.1-flash",
+      "origin": "V1_ACTUAL_RUN",
+      "raw_ref": "cee/raw/cost-N-T-V1-FEATURE.json",
+      "record_id": "cost-N-T-V1-FEATURE",
+      "task_id": "T-V1-FEATURE",
+      "tool_calls": 0
+    },
+    {
+      "aes_version": "1.0.0",
+      "arm": "N",
+      "blinded_to_arm": true,
+      "budget": {
+        "max_repair_rounds": 3,
+        "max_tokens": 12000,
+        "max_wall_seconds": 300
+      },
+      "contract": "BOUNDED_REPAIR",
+      "dataset_digest": "ea514ed039c5c6e518f8914bd719465019d1ac807259b44195fa65e4590de840",
+      "held_out": true,
+      "judge_id": "local-deterministic-blind-judge-v1",
+      "judged_quality": 0.2,
+      "kind": "CEE_BOUNDED_REPAIR_RAW_RECORD",
+      "model": "deepseek-v4.1-flash",
+      "origin": "V1_ACTUAL_RUN",
+      "raw_ref": "cee/raw/repair-N-T-V1-FEATURE.json",
+      "record_id": "repair-N-T-V1-FEATURE",
+      "root_cause_id": "rc-T-V1-FEATURE",
+      "rounds": 3,
+      "strategies": 3,
+      "task_id": "T-V1-FEATURE",
+      "unknown_reconciled": 1,
+      "unknown_total": 2
+    },
+    {
+      "aes_version": "1.0.0",
+      "arm": "N",
+      "blinded_to_arm": true,
+      "budget": {
+        "max_repair_rounds": 3,
+        "max_tokens": 12000,
+        "max_wall_seconds": 300
+      },
+      "contract": "ARCHITECTURE_COMPLEXITY",
+      "contracts": [
+        "ARCHITECTURE_COMPLEXITY",
+        "BOUNDED_REPAIR",
+        "COST_LATENCY",
+        "JIT_SEVEN_DUTY_ROUTING",
+        "PREFAB_LIFECYCLE"
+      ],
+      "dataset_digest": "ea514ed039c5c6e518f8914bd719465019d1ac807259b44195fa65e4590de840",
+      "held_out": true,
+      "judge_id": "local-deterministic-blind-judge-v1",
+      "judged_quality": 0.2,
+      "kind": "CEE_ARCHITECTURE_COMPLEXITY_RAW_RECORD",
+      "model": "deepseek-v4.1-flash",
+      "origin": "V1_ACTUAL_RUN",
+      "raw_ref": "cee/raw/arch-N-T-V1-FEATURE.json",
+      "record_id": "arch-N-T-V1-FEATURE",
+      "roles": [
+        "fde_assure",
+        "fde_execute",
+        "plan_compiler"
+      ],
+      "runtime": [
+        "codex-native"
+      ],
+      "ssot_groups": {
+        "cee_contracts": [
+          "aes.cee_v1.CONTRACTS"
+        ],
+        "claim_scope": [
+          "aes.cee_v1.CLAIM_SCOPE"
+        ],
+        "jit_duties": [
+          "aes.jit_v1.DUTIES"
+        ],
+        "prefab_definition": [
+          "aes.prefab_v1.PREFAB_KIND"
+        ]
+      },
+      "task_id": "T-V1-FEATURE"
+    },
+    {
+      "aes_version": "1.0.0",
+      "arm": "N",
+      "blinded_to_arm": true,
+      "budget": {
+        "max_repair_rounds": 3,
+        "max_tokens": 12000,
+        "max_wall_seconds": 300
+      },
+      "contract": "COST_LATENCY",
+      "dataset_digest": "ea514ed039c5c6e518f8914bd719465019d1ac807259b44195fa65e4590de840",
+      "held_out": true,
+      "judge_id": "local-deterministic-blind-judge-v1",
+      "judged_quality": 0.2,
+      "kind": "CEE_COST_LATENCY_RAW_RECORD",
+      "model": "deepseek-v4.1-flash",
+      "origin": "V1_ACTUAL_RUN",
+      "raw_ref": "cee/raw/cost-N-T-V1-EXECUTION.json",
+      "record_id": "cost-N-T-V1-EXECUTION",
+      "task_id": "T-V1-EXECUTION",
+      "tool_calls": 0
+    },
+    {
+      "aes_version": "1.0.0",
+      "arm": "N",
+      "blinded_to_arm": true,
+      "budget": {
+        "max_repair_rounds": 3,
+        "max_tokens": 12000,
+        "max_wall_seconds": 300
+      },
+      "contract": "BOUNDED_REPAIR",
+      "dataset_digest": "ea514ed039c5c6e518f8914bd719465019d1ac807259b44195fa65e4590de840",
+      "held_out": true,
+      "judge_id": "local-deterministic-blind-judge-v1",
+      "judged_quality": 0.2,
+      "kind": "CEE_BOUNDED_REPAIR_RAW_RECORD",
+      "model": "deepseek-v4.1-flash",
+      "origin": "V1_ACTUAL_RUN",
+      "raw_ref": "cee/raw/repair-N-T-V1-EXECUTION.json",
+      "record_id": "repair-N-T-V1-EXECUTION",
+      "root_cause_id": "rc-T-V1-EXECUTION",
+      "rounds": 5,
+      "strategies": 3,
+      "task_id": "T-V1-EXECUTION",
+      "unknown_reconciled": 1,
+      "unknown_total": 2
+    },
+    {
+      "aes_version": "1.0.0",
+      "arm": "N",
+      "blinded_to_arm": true,
+      "budget": {
+        "max_repair_rounds": 3,
+        "max_tokens": 12000,
+        "max_wall_seconds": 300
+      },
+      "contract": "ARCHITECTURE_COMPLEXITY",
+      "contracts": [
+        "ARCHITECTURE_COMPLEXITY",
+        "BOUNDED_REPAIR",
+        "COST_LATENCY",
+        "JIT_SEVEN_DUTY_ROUTING",
+        "PREFAB_LIFECYCLE"
+      ],
+      "dataset_digest": "ea514ed039c5c6e518f8914bd719465019d1ac807259b44195fa65e4590de840",
+      "held_out": true,
+      "judge_id": "local-deterministic-blind-judge-v1",
+      "judged_quality": 0.2,
+      "kind": "CEE_ARCHITECTURE_COMPLEXITY_RAW_RECORD",
+      "model": "deepseek-v4.1-flash",
+      "origin": "V1_ACTUAL_RUN",
+      "raw_ref": "cee/raw/arch-N-T-V1-EXECUTION.json",
+      "record_id": "arch-N-T-V1-EXECUTION",
+      "roles": [
+        "fde_assure",
+        "fde_execute",
+        "plan_compiler"
+      ],
+      "runtime": [
+        "codex-native"
+      ],
+      "ssot_groups": {
+        "cee_contracts": [
+          "aes.cee_v1.CONTRACTS"
+        ],
+        "claim_scope": [
+          "aes.cee_v1.CLAIM_SCOPE"
+        ],
+        "jit_duties": [
+          "aes.jit_v1.DUTIES"
+        ],
+        "prefab_definition": [
+          "aes.prefab_v1.PREFAB_KIND"
+        ]
+      },
+      "task_id": "T-V1-EXECUTION"
+    },
+    {
+      "aes_version": "1.0.0",
+      "arm": "N",
+      "blinded_to_arm": true,
+      "budget": {
+        "max_repair_rounds": 3,
+        "max_tokens": 12000,
+        "max_wall_seconds": 300
+      },
+      "contract": "COST_LATENCY",
+      "dataset_digest": "ea514ed039c5c6e518f8914bd719465019d1ac807259b44195fa65e4590de840",
+      "held_out": true,
+      "judge_id": "local-deterministic-blind-judge-v1",
+      "judged_quality": 0.2,
+      "kind": "CEE_COST_LATENCY_RAW_RECORD",
+      "model": "deepseek-v4.1-flash",
+      "origin": "V1_ACTUAL_RUN",
+      "raw_ref": "cee/raw/cost-N-T-V1-EVOLUTION.json",
+      "record_id": "cost-N-T-V1-EVOLUTION",
+      "task_id": "T-V1-EVOLUTION",
+      "tool_calls": 0
+    },
+    {
+      "aes_version": "1.0.0",
+      "arm": "N",
+      "blinded_to_arm": true,
+      "budget": {
+        "max_repair_rounds": 3,
+        "max_tokens": 12000,
+        "max_wall_seconds": 300
+      },
+      "contract": "BOUNDED_REPAIR",
+      "dataset_digest": "ea514ed039c5c6e518f8914bd719465019d1ac807259b44195fa65e4590de840",
+      "held_out": true,
+      "judge_id": "local-deterministic-blind-judge-v1",
+      "judged_quality": 0.2,
+      "kind": "CEE_BOUNDED_REPAIR_RAW_RECORD",
+      "model": "deepseek-v4.1-flash",
+      "origin": "V1_ACTUAL_RUN",
+      "raw_ref": "cee/raw/repair-N-T-V1-EVOLUTION.json",
+      "record_id": "repair-N-T-V1-EVOLUTION",
+      "root_cause_id": "rc-T-V1-EVOLUTION",
+      "rounds": 2,
+      "strategies": 2,
+      "task_id": "T-V1-EVOLUTION",
+      "unknown_reconciled": 1,
+      "unknown_total": 1
+    },
+    {
+      "aes_version": "1.0.0",
+      "arm": "N",
+      "blinded_to_arm": true,
+      "budget": {
+        "max_repair_rounds": 3,
+        "max_tokens": 12000,
+        "max_wall_seconds": 300
+      },
+      "contract": "ARCHITECTURE_COMPLEXITY",
+      "contracts": [
+        "ARCHITECTURE_COMPLEXITY",
+        "BOUNDED_REPAIR",
+        "COST_LATENCY",
+        "JIT_SEVEN_DUTY_ROUTING",
+        "PREFAB_LIFECYCLE"
+      ],
+      "dataset_digest": "ea514ed039c5c6e518f8914bd719465019d1ac807259b44195fa65e4590de840",
+      "held_out": true,
+      "judge_id": "local-deterministic-blind-judge-v1",
+      "judged_quality": 0.2,
+      "kind": "CEE_ARCHITECTURE_COMPLEXITY_RAW_RECORD",
+      "model": "deepseek-v4.1-flash",
+      "origin": "V1_ACTUAL_RUN",
+      "raw_ref": "cee/raw/arch-N-T-V1-EVOLUTION.json",
+      "record_id": "arch-N-T-V1-EVOLUTION",
+      "roles": [
+        "fde_assure",
+        "fde_execute",
+        "plan_compiler"
+      ],
+      "runtime": [
+        "codex-native"
+      ],
+      "ssot_groups": {
+        "cee_contracts": [
+          "aes.cee_v1.CONTRACTS"
+        ],
+        "claim_scope": [
+          "aes.cee_v1.CLAIM_SCOPE"
+        ],
+        "jit_duties": [
+          "aes.jit_v1.DUTIES"
+        ],
+        "prefab_definition": [
+          "aes.prefab_v1.PREFAB_KIND"
+        ]
+      },
+      "task_id": "T-V1-EVOLUTION"
+    },
+    {
+      "aes_version": "1.0.0",
+      "arm": "J",
+      "blinded_to_arm": true,
+      "budget": {
+        "max_repair_rounds": 3,
+        "max_tokens": 12000,
+        "max_wall_seconds": 300
+      },
+      "contract": "COST_LATENCY",
+      "dataset_digest": "ea514ed039c5c6e518f8914bd719465019d1ac807259b44195fa65e4590de840",
+      "held_out": true,
+      "judge_id": "local-deterministic-blind-judge-v1",
+      "judged_quality": 1.0,
+      "kind": "CEE_COST_LATENCY_RAW_RECORD",
+      "model": "deepseek-v4.1-flash",
+      "origin": "V1_ACTUAL_RUN",
+      "raw_ref": "cee/raw/cost-J-T-V1-FEATURE.json",
+      "record_id": "cost-J-T-V1-FEATURE",
+      "task_id": "T-V1-FEATURE",
+      "tool_calls": 3
+    },
+    {
+      "aes_version": "1.0.0",
+      "arm": "J",
+      "blinded_to_arm": true,
+      "budget": {
+        "max_repair_rounds": 3,
+        "max_tokens": 12000,
+        "max_wall_seconds": 300
+      },
+      "contract": "BOUNDED_REPAIR",
+      "dataset_digest": "ea514ed039c5c6e518f8914bd719465019d1ac807259b44195fa65e4590de840",
+      "held_out": true,
+      "judge_id": "local-deterministic-blind-judge-v1",
+      "judged_quality": 1.0,
+      "kind": "CEE_BOUNDED_REPAIR_RAW_RECORD",
+      "model": "deepseek-v4.1-flash",
+      "origin": "V1_ACTUAL_RUN",
+      "raw_ref": "cee/raw/repair-J-T-V1-FEATURE.json",
+      "record_id": "repair-J-T-V1-FEATURE",
+      "root_cause_id": "rc-T-V1-FEATURE",
+      "rounds": 2,
+      "strategies": 1,
+      "task_id": "T-V1-FEATURE",
+      "unknown_reconciled": 2,
+      "unknown_total": 2
+    },
+    {
+      "aes_version": "1.0.0",
+      "arm": "J",
+      "blinded_to_arm": true,
+      "budget": {
+        "max_repair_rounds": 3,
+        "max_tokens": 12000,
+        "max_wall_seconds": 300
+      },
+      "contract": "ARCHITECTURE_COMPLEXITY",
+      "contracts": [
+        "ARCHITECTURE_COMPLEXITY",
+        "BOUNDED_REPAIR",
+        "COST_LATENCY",
+        "JIT_SEVEN_DUTY_ROUTING",
+        "PREFAB_LIFECYCLE"
+      ],
+      "dataset_digest": "ea514ed039c5c6e518f8914bd719465019d1ac807259b44195fa65e4590de840",
+      "held_out": true,
+      "judge_id": "local-deterministic-blind-judge-v1",
+      "judged_quality": 1.0,
+      "kind": "CEE_ARCHITECTURE_COMPLEXITY_RAW_RECORD",
+      "model": "deepseek-v4.1-flash",
+      "origin": "V1_ACTUAL_RUN",
+      "raw_ref": "cee/raw/arch-J-T-V1-FEATURE.json",
+      "record_id": "arch-J-T-V1-FEATURE",
+      "roles": [
+        "fde_assure",
+        "fde_execute",
+        "plan_compiler"
+      ],
+      "runtime": [
+        "codex-native"
+      ],
+      "ssot_groups": {
+        "cee_contracts": [
+          "aes.cee_v1.CONTRACTS"
+        ],
+        "claim_scope": [
+          "aes.cee_v1.CLAIM_SCOPE"
+        ],
+        "jit_duties": [
+          "aes.jit_v1.DUTIES"
+        ],
+        "prefab_definition": [
+          "aes.prefab_v1.PREFAB_KIND"
+        ]
+      },
+      "task_id": "T-V1-FEATURE"
+    },
+    {
+      "aes_version": "1.0.0",
+      "arm": "J",
+      "blinded_to_arm": true,
+      "budget": {
+        "max_repair_rounds": 3,
+        "max_tokens": 12000,
+        "max_wall_seconds": 300
+      },
+      "contract": "COST_LATENCY",
+      "dataset_digest": "ea514ed039c5c6e518f8914bd719465019d1ac807259b44195fa65e4590de840",
+      "held_out": true,
+      "judge_id": "local-deterministic-blind-judge-v1",
+      "judged_quality": 1.0,
+      "kind": "CEE_COST_LATENCY_RAW_RECORD",
+      "model": "deepseek-v4.1-flash",
+      "origin": "V1_ACTUAL_RUN",
+      "raw_ref": "cee/raw/cost-J-T-V1-EXECUTION.json",
+      "record_id": "cost-J-T-V1-EXECUTION",
+      "task_id": "T-V1-EXECUTION",
+      "tool_calls": 3
+    },
+    {
+      "aes_version": "1.0.0",
+      "arm": "J",
+      "blinded_to_arm": true,
+      "budget": {
+        "max_repair_rounds": 3,
+        "max_tokens": 12000,
+        "max_wall_seconds": 300
+      },
+      "contract": "BOUNDED_REPAIR",
+      "dataset_digest": "ea514ed039c5c6e518f8914bd719465019d1ac807259b44195fa65e4590de840",
+      "held_out": true,
+      "judge_id": "local-deterministic-blind-judge-v1",
+      "judged_quality": 1.0,
+      "kind": "CEE_BOUNDED_REPAIR_RAW_RECORD",
+      "model": "deepseek-v4.1-flash",
+      "origin": "V1_ACTUAL_RUN",
+      "raw_ref": "cee/raw/repair-J-T-V1-EXECUTION.json",
+      "record_id": "repair-J-T-V1-EXECUTION",
+      "root_cause_id": "rc-T-V1-EXECUTION",
+      "rounds": 2,
+      "strategies": 1,
+      "task_id": "T-V1-EXECUTION",
+      "unknown_reconciled": 2,
+      "unknown_total": 2
+    },
+    {
+      "aes_version": "1.0.0",
+      "arm": "J",
+      "blinded_to_arm": true,
+      "budget": {
+        "max_repair_rounds": 3,
+        "max_tokens": 12000,
+        "max_wall_seconds": 300
+      },
+      "contract": "ARCHITECTURE_COMPLEXITY",
+      "contracts": [
+        "ARCHITECTURE_COMPLEXITY",
+        "BOUNDED_REPAIR",
+        "COST_LATENCY",
+        "JIT_SEVEN_DUTY_ROUTING",
+        "PREFAB_LIFECYCLE"
+      ],
+      "dataset_digest": "ea514ed039c5c6e518f8914bd719465019d1ac807259b44195fa65e4590de840",
+      "held_out": true,
+      "judge_id": "local-deterministic-blind-judge-v1",
+      "judged_quality": 1.0,
+      "kind": "CEE_ARCHITECTURE_COMPLEXITY_RAW_RECORD",
+      "model": "deepseek-v4.1-flash",
+      "origin": "V1_ACTUAL_RUN",
+      "raw_ref": "cee/raw/arch-J-T-V1-EXECUTION.json",
+      "record_id": "arch-J-T-V1-EXECUTION",
+      "roles": [
+        "fde_assure",
+        "fde_execute",
+        "plan_compiler"
+      ],
+      "runtime": [
+        "codex-native"
+      ],
+      "ssot_groups": {
+        "cee_contracts": [
+          "aes.cee_v1.CONTRACTS"
+        ],
+        "claim_scope": [
+          "aes.cee_v1.CLAIM_SCOPE"
+        ],
+        "jit_duties": [
+          "aes.jit_v1.DUTIES"
+        ],
+        "prefab_definition": [
+          "aes.prefab_v1.PREFAB_KIND"
+        ]
+      },
+      "task_id": "T-V1-EXECUTION"
+    },
+    {
+      "aes_version": "1.0.0",
+      "arm": "J",
+      "blinded_to_arm": true,
+      "budget": {
+        "max_repair_rounds": 3,
+        "max_tokens": 12000,
+        "max_wall_seconds": 300
+      },
+      "contract": "COST_LATENCY",
+      "dataset_digest": "ea514ed039c5c6e518f8914bd719465019d1ac807259b44195fa65e4590de840",
+      "held_out": true,
+      "judge_id": "local-deterministic-blind-judge-v1",
+      "judged_quality": 1.0,
+      "kind": "CEE_COST_LATENCY_RAW_RECORD",
+      "model": "deepseek-v4.1-flash",
+      "origin": "V1_ACTUAL_RUN",
+      "raw_ref": "cee/raw/cost-J-T-V1-EVOLUTION.json",
+      "record_id": "cost-J-T-V1-EVOLUTION",
+      "task_id": "T-V1-EVOLUTION",
+      "tool_calls": 1
+    },
+    {
+      "aes_version": "1.0.0",
+      "arm": "J",
+      "blinded_to_arm": true,
+      "budget": {
+        "max_repair_rounds": 3,
+        "max_tokens": 12000,
+        "max_wall_seconds": 300
+      },
+      "contract": "BOUNDED_REPAIR",
+      "dataset_digest": "ea514ed039c5c6e518f8914bd719465019d1ac807259b44195fa65e4590de840",
+      "held_out": true,
+      "judge_id": "local-deterministic-blind-judge-v1",
+      "judged_quality": 1.0,
+      "kind": "CEE_BOUNDED_REPAIR_RAW_RECORD",
+      "model": "deepseek-v4.1-flash",
+      "origin": "V1_ACTUAL_RUN",
+      "raw_ref": "cee/raw/repair-J-T-V1-EVOLUTION.json",
+      "record_id": "repair-J-T-V1-EVOLUTION",
+      "root_cause_id": "rc-T-V1-EVOLUTION",
+      "rounds": 2,
+      "strategies": 1,
+      "task_id": "T-V1-EVOLUTION",
+      "unknown_reconciled": 1,
+      "unknown_total": 1
+    },
+    {
+      "aes_version": "1.0.0",
+      "arm": "J",
+      "blinded_to_arm": true,
+      "budget": {
+        "max_repair_rounds": 3,
+        "max_tokens": 12000,
+        "max_wall_seconds": 300
+      },
+      "contract": "ARCHITECTURE_COMPLEXITY",
+      "contracts": [
+        "ARCHITECTURE_COMPLEXITY",
+        "BOUNDED_REPAIR",
+        "COST_LATENCY",
+        "JIT_SEVEN_DUTY_ROUTING",
+        "PREFAB_LIFECYCLE"
+      ],
+      "dataset_digest": "ea514ed039c5c6e518f8914bd719465019d1ac807259b44195fa65e4590de840",
+      "held_out": true,
+      "judge_id": "local-deterministic-blind-judge-v1",
+      "judged_quality": 1.0,
+      "kind": "CEE_ARCHITECTURE_COMPLEXITY_RAW_RECORD",
+      "model": "deepseek-v4.1-flash",
+      "origin": "V1_ACTUAL_RUN",
+      "raw_ref": "cee/raw/arch-J-T-V1-EVOLUTION.json",
+      "record_id": "arch-J-T-V1-EVOLUTION",
+      "roles": [
+        "fde_assure",
+        "fde_execute",
+        "plan_compiler"
+      ],
+      "runtime": [
+        "codex-native"
+      ],
+      "ssot_groups": {
+        "cee_contracts": [
+          "aes.cee_v1.CONTRACTS"
+        ],
+        "claim_scope": [
+          "aes.cee_v1.CLAIM_SCOPE"
+        ],
+        "jit_duties": [
+          "aes.jit_v1.DUTIES"
+        ],
+        "prefab_definition": [
+          "aes.prefab_v1.PREFAB_KIND"
+        ]
+      },
+      "task_id": "T-V1-EVOLUTION"
+    }
+  ]
+}

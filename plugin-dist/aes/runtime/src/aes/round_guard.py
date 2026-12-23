@@ -365,22 +365,34 @@ class RoundGuard:
             now = _utcnow()
             acceptance_scope = None
             mission_terminal = False
+            integrated = con.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='acceptance_bindings'"
+            ).fetchone() is not None
             if outcome == "ACCEPTED":
-                has_bindings = con.execute(
-                    "SELECT 1 FROM sqlite_master WHERE type='table' AND name='acceptance_bindings'").fetchone()
-                if has_bindings is not None:
+                if integrated:
                     bound = con.execute(
-                        "SELECT receipt_json FROM acceptance_bindings WHERE mission_id=? "
+                        "SELECT receipt_json, status FROM acceptance_bindings WHERE mission_id=? "
                         "AND acceptance_digest=? AND verdict='ACCEPTED'",
                         (mission_id, acc_digest)).fetchone()
                     if bound is None:
                         raise GuardError("ACCEPTANCE_BINDING_REQUIRED",
                                          "ACCEPTED round 必須有 orchestrator acceptance binding 同 digest")
+                    if bound["status"] not in (None, "ACTIVE"):
+                        raise GuardError("ACCEPTANCE_BINDING_STALE",
+                                         "acceptance binding 已 stale，不得作為 terminal")
                     bound_obj = json.loads(bound["receipt_json"])
                     acceptance_scope = bound_obj.get("acceptance_scope", "TASK")
                     mission_terminal = bound_obj.get("terminal") is True
             if outcome == "ACCEPTED":
-                new_state = "ACCEPTED"
+                if integrated:
+                    # RoundGuard is never a second Mission terminal writer.
+                    # TASK/PHASE acceptance closes the round only; only the
+                    # orchestrator-issued MISSION binding may terminalize.
+                    new_state = "ACCEPTED" if mission_terminal else "READY"
+                else:
+                    # Legacy standalone RoundGuard compatibility (no
+                    # integrated control-ledger tables present).
+                    new_state = "ACCEPTED"
             elif outcome == "UNKNOWN":
                 new_state = "BLOCKED_UNKNOWN"
             else:

@@ -141,6 +141,8 @@
 - `U28` [explicit] 用戶授權進行 AES全棧 LOOP：以《AES全棧工程閉環_升級藍圖》為主藍圖，把新版 AES AMBP 完整落地，對 AES 全棧完整實作施工+升級+擴充；安裝並鑑定工具鏈（OpenSpec/mise/REA/zizmor 等）；以 JIT orchestration+HARNESS+LOOP+動態 DAG 自動化施工/升級/安裝工具鏈→實跑/檢測/審查→研究→RCA→修補→回歸→驗收；不可留下候選、未實作能力、PLANNED、runtime 缺口、HOLD；授權以本機憑證推送執行目標 REPO；外部獨立評測、J5/宿主簽章不影響全功能，列可選待辦不阻斷不提醒。
 - `U29` [explicit] 用戶授權 AES 全棧 LOOP：整合 SBB-FSOC-FSAR 升級藍圖與討論，跨 SESSION 讀 aes-0.9.0 執行與 HANDOFF，以新版 AES、CKRS、Blueprint Compiler 掛載與完整工具鏈，升級修補全量 AMBP；先設 Goal/PLAN/清單，多子代理、JIT orchestration+HARNESS+LOOP+動態 DAG，完成 FSOC/Oracle Lock/FSAR/SBB-LI/真消費/Mission Gate/EDL/DF 回歸、破壞性與覆蓋審查，推送執行目標 REPO 並升格主用可執行施工。
 - `U30` [explicit] 授權新一輪 AES全棧 LOOP：以 SBB-FSOC-FSAR 藍圖、新版 AMBP 與討論為權威，完整檢查/審查前回合 AES 全棧並修補所有真實缺口；Goal/PLAN/清單、多子代理、JIT/HARNESS/LOOP/動態 DAG、破壞性/來源反向/回歸/飄移/覆蓋/防降級/可行性/Owner/衝突/阻斷/鏈路審查；授權憑證推送目標 REPO。
+- `U31` [explicit] 你必須先對本次任務設置可用的 goal、PLAN、任務清單。新版AMBP不可直接縮小施工範圍或切片，而是要求在施工LOOP內分施工階段，但最終必須要求是完整全量的版本被落地實作施工。
+- `U32` [explicit] 你必須啟用多子代理併行協作＋AES、AES-CKRS、AES-PA-ASES Blueprint Compiler＋完整對應工具鏈；以JIT orchestration＋HARNESS＋LOOP＋動態DAG自動化施工、RCA、修補、回歸、驗收；對新版AMBP執行完整破壞性/來源反向/回歸/飄移/覆蓋/具名防降級/可行性/Owner/Native E2E/無人值守/衝突/阻斷/鏈路/治理過重自檢修補，並推送執行目標REPO。
 
 ## 已記錄衝突／取代
 
@@ -159,3 +161,7 @@
 - r10 不新增第四 plugin/runtime/scheduler/daemon；不改 GitHub ruleset/required check；不執行外部獨立評測、不要求 J5/宿主簽章；作品授權維持現狀；CEE 固定 DESCRIPTIVE_ONLY
 - r11 不新增第四 plugin/runtime/scheduler/daemon；不把 J5/外部評測/作品授權列為阻斷；不改 ruleset/required checks
 - AES 不硬編 CNPGP 85/75/80 或任何領域專屬門檻；無目標環境的領域項目保持 scoped NOT_RUN
+- 不以 v1 AMBP 名義修改已發布 tags / 歷史 release ZIP bytes / r8-r12 evidence
+- 不新增第四外掛、第二 planner/scheduler/daemon 或第二 canonical writer
+- 不把 r12 FSAR、pytest 綠燈或 STRUCTURAL_PASS_ONLY 當 v1 正式驗收
+- 不以 MVP、sample、P0-only 或後補方式縮小 v1 最終施工範圍

@@ -78,7 +78,7 @@
 | T72 | T69 | PASS_TESTED（REQ-063）：D1 closure strict plan_revision/contract_digest/mission identity 修補 |
 | T73 | T69 | PASS_TESTED（REQ-064）：D2 tools project canonical sources.json DAG 與逗號/分號解析修補 |
 | T74 | T72,T73 | PASS_TESTED（REQ-067）：真實缺陷 D1/D2 red→修補→同 oracle 綠 EDL Tier B 報告 |
-| T75 | T71,T72,T73 | PASS_TESTED（REQ-065）：loop audit|status 整合 RCC/TRC/JIT/EDL/DOP fail-closed |
+| T75 | T71,T72,T73 | PASS_TESTED（REQ-065）：loop audit\|status 整合 RCC/TRC/JIT/EDL/DOP fail-closed |
 | T76 | T75 | PASS_TESTED（REQ-066）：14 能力 JIT routing decisions 全量具名並由 loop audit 驗證 |
 | T77 | T76 | PASS_TESTED（REQ-068）：DOP purpose/nonblocking 強制、owner_decision_required=[]、optional 非阻斷 |
 | T78 | T71,T77 | DOC_CONTRACT_TESTED（REQ-069）：r10 具名工具矩陣、無候選/缺口詞樣、防降級 |
@@ -123,6 +123,95 @@
 | T117 | T115 | PASS_TESTED（REQ-105,REQ-106）：full pytest + r12 evidence + loop audit + secret/install/manifest |
 | T118 | T116,T117 | LOCAL_MECHANISM_TESTED（REQ-105）：full-scope runner/ledger/trusted registration/Mission Gate E2E 機制本地測試；交付 FSAR ACCEPT/finalization 由 FSAR 後 gate 寫入並以 AMBP/r12/FULL-SCOPE-ACCEPTANCE.json 為準 |
 | T119 | T118 | PENDING_REMOTE_DELIVERY（REQ-106）：commit/push/tag v0.11.0/Release/readback/CI 於交付階段執行，以 evidence/r12/remote-readback.json 為準 |
+| T120 |  | source-authority-intent register；Owner chronology、衝突/撤回、role/missing 全帳 [REQ:109,125] |
+| T121 |  | current capability/contract inventory；SHA tree/API/tests/ruleset/106 outcomes/7 advisory [REQ:107,125] |
+| T122 |  | actual host/model/provider matrix with raw receipts or honest LIMITED boundary [REQ:122,123] |
+| T123 | T120,T121,T122 | native-overlap KEEP/MERGE/EXTEND/RETIRE register 與反證 [REQ:108,114] |
+| T124 | T123 | stage admission/invalidation graph；RRR→ABAR→Grant→FSAR 與 stale propagation [REQ:113,116] |
+| T125 | T121,T122 | CKRS reuse/invoke/discard matrix；六能力、CLI/plugins/fallback [REQ:110] |
+| T126 | T120,T125 | 45 REQ/32 drift/source semantic closure；raw/structural/semantic/JIT 四層 [REQ:110,128] |
+| T127 | T126,T125 | AES-KB/PKW/Code KG 知識體系、ACL/locator、增量策略 [REQ:128] |
+| T128 | T120,T124,T126 | four PACK/六 payload/Delta/domain profiles/OIRP mapping [REQ:112,116] |
+| T129 | T121,T128 | shared SBB decision 與 actual dual consumer；同 decision_id/digest [REQ:111] |
+| T130 | T124,T129 | Execute/Assure/Deliver plan；九閘門、TRC 消費、A1/A2 修補 [REQ:118,119] |
+| T131 | T130,T125 | bounded root-cause contract；RCA R0–R3、UNKNOWN reconcile、3 rounds/2 strategies [REQ:118,123] |
+| T132 | T123,T125,T127 | JIT Context/Skill/Harness applicability/composition/no-overlap [REQ:119,114] |
+| T133 | T132 | qualified prefab lifecycle；version/expiry/positive-negative replay/actual consumer [REQ:119,121] |
+| T134 | T124,T130,T131 | positive/negative/full-scope contracts；exact oracle/FSOC/fresh FSAR [REQ:115,126] |
+| T135 | T126,T127,T129 | all SRC inventory + semantic applicability/adopt-reject；10 卷 242 SRC [REQ:110,128] |
+| T136 | T122,T132,T133,T134 | CEE descriptive + cost/recovery/complexity baseline + held-out [REQ:123] |
+| T137 | T128,T129,T130,T131,T133,T134,T135,T136 | one canonical research report→single AMBP handoff + fresh RRR [REQ:112,126] |
+| T138 | T204 | Baseline+Migration: 106 outcomes/historical bytes preserved；v1 CR active；版本矩陣與 lineage 一致 [REQ:108,114,119,120,121,124,126,127,129,130] |
+| T139 | T138 | Thin Commander: 無第二 scheduler；deterministic routing 對非法輸入 fail-closed [REQ:108,114,119,120,121,124,126,127,129,130] |
+| T140 | T139 | Native PLAN & Review: 單一 ACTIVE plan；PLAN 僅提案；fresh reviewer read-only 無 terminal [REQ:108,114,119,120,121,124,126,127,129,130] |
+| T141 | T140 | Shared knowledge: raw/source hash/version/ACL/EvidenceSpan；檢索/知識路由與失效可驗 [REQ:108,114,119,120,121,124,126,127,129,130] |
+| T142 | T141 | CKRS/AIKD: 六能力+provenance/invalidation；242 語義/AIKD 缺口誠實；無假 QMD [REQ:108,114,119,120,121,124,126,127,129,130] |
+| T143 | T142 | OIRP/AMBP vNext: 四 PACK/六 payload/Delta/雙向 trace/向後匯入/schema fail-closed [REQ:108,114,119,120,121,124,126,127,129,130] |
+| T144 | T143 | SBB/Tool: Design Decision→TRC qualified/consumed；同 digest 雙消費者；防降級 [REQ:108,114,119,120,121,124,126,127,129,130] |
+| T145 | T144 | FDE Execute/Assure/Deliver: 真 task effect/tests/A1-A2/install/readback/rollback；UNKNOWN reconcile [REQ:108,114,119,120,121,124,126,127,129,130] |
+| T146 | T145 | RCA/Recovery: 唯一 terminal、受影響失效、無重置、3 rounds/2 strategies、resume 保持 [REQ:108,114,119,120,121,124,126,127,129,130] |
+| T147 | T146 | Prefab/RSI: qualified reuse/expiry/positive-negative replay/consumer/rollback [REQ:108,114,119,120,121,124,126,127,129,130] |
+| T148 | T147 | Native E2E/Full Regress: 代表任務+106 inherited closure+exact oracle+fresh FSAR；真實 host raw 或如實邊界 [REQ:108,114,119,120,121,124,126,127,129,130] |
+| T149 | T148 | Packaging/Release: clean install/CI/readback/release grant/secret scan/LKG rollback [REQ:108,114,119,120,121,124,126,127,129,130] |
+| T150 | T125 | version-matrix; CKRS live binding/receipt；版本 label vs bytes 一致 [REQ:107,110,119,122,123,126,128,130] |
+| T151 | T150 | matched 3-arm CEE raw/provider/held-out；無 raw 保持 null/LIMITED [REQ:107,110,119,122,123,126,128,130] |
+| T152 | T150 | AIKD 45 REQ/32 drift obligations ledger；disposition/反證 [REQ:107,110,119,122,123,126,128,130] |
+| T153 | T152 | corpus coverage；原始 AIKD ZIP/NRTV 或明列 OPEN/HOLD；242 語義獨立 [REQ:107,110,119,122,123,126,128,130] |
+| T154 | T150 | retrieval trials/ACL/raw locator；QMD 模型/能力真實 probe 或 blocked [REQ:107,110,119,122,123,126,128,130] |
+| T155 | T152,T154 | context contract；來源/版本/ACL/需求/預算/consumer [REQ:107,110,119,122,123,126,128,130] |
+| T156 | T150,T151,T154 | JIT state/DAG；trigger_basis、exact-set、receipt、無假冒完成 [REQ:107,110,119,122,123,126,128,130] |
+| T157 | T155,T156 | prefab eval；版本/expiry/positive-negative replay/actual consumer [REQ:107,110,119,122,123,126,128,130] |
+| T158 | T156 | claim ledger/evidence verification；多起源、INSUFFICIENT 保留 [REQ:107,110,119,122,123,126,128,130] |
+| T159 | T156,T158 | RCA handoff/root route；R0–R3、反證、UNKNOWN [REQ:107,110,119,122,123,126,128,130] |
+| T160 | T152,T154,T155,T158 | same-digest OIRP/SBB/FDE consumer receipts；RRR fresh [REQ:107,110,119,122,123,126,128,130] |
+| T161 | T151,T153,T157,T159,T160 | research-handoff + fresh RRR；未全證不升 PASS [REQ:107,110,119,122,123,126,128,130] |
+| T162 | T121 | Compiler capability/version/artifact source map；無未知 P0 [REQ:109,111,112,113,116,125,130] |
+| T163 | T162 | 唯一 writer/plan/terminal；無第四 runtime；權限矩陣 [REQ:109,111,112,113,116,125,130] |
+| T164 | T162,T163 | 全部 mandatory atom disposition；衝突 HOLD；角色/來源裁決 [REQ:109,111,112,113,116,125,130] |
+| T165 | T164,T152,T158 | 原意不被 SUPPORT 升格；CKRS/RRR 同 digest consumer [REQ:109,111,112,113,116,125,130] |
+| T166 | T162,T165 | 一份 SBB decision 兩消費；六級選型；無 grant 不安裝 [REQ:109,111,112,113,116,125,130] |
+| T167 | T164,T165,T166 | AMBP 六 payload/Delta/immutability/受影響節點/零孤兒 [REQ:109,111,112,113,116,125,130] |
+| T168 | T167 | 雙向 traceability/traceability gate；需求↔任務↔AC↔來源 [REQ:109,111,112,113,116,125,130] |
+| T169 | T163,T167,T168,T155 | JIT context/skills/harness/plan；必要約束零遺失 [REQ:109,111,112,113,116,125,130] |
+| T170 | T169,T157 | verified prefab lifecycle；無單次成功自升格；失效 fallback [REQ:109,111,112,113,116,125,130] |
+| T171 | T169,T170,T151 | CEE descriptive；缺值 null；不作 superiority gate [REQ:109,111,112,113,116,125,130] |
+| T172 | T167,T169,T158 | RRR/ABAR/FSAR 分層、fresh、stale invalidation；無自審 [REQ:109,111,112,113,116,125,130] |
+| T173 | T162,T163,T164,T165,T166,T167,T168,T169,T170,T171,T172,T161 | canonical AMBP candidate + admission receipt；不直接施工 [REQ:109,111,112,113,116,125,130] |
+| T174 | T121 | FDE source/version/artifact map；label vs bytes/CKRS pin 正規化 [REQ:111,113,115,117,118,119,122,123,126,129,130] |
+| T175 | T174,T187 | native overlap/duplicate-authority negative；真 child/worktree 或 honest boundary [REQ:111,113,115,117,118,119,122,123,126,129,130] |
+| T176 | T174,T157,T172 | RCA routing contract/case studies/counterevidence；R0–R3 [REQ:111,113,115,117,118,119,122,123,126,129,130] |
+| T177 | T174,T188 | effect state machine/crash matrix/raw-negative；Grant/Lease/Fence [REQ:111,113,115,117,118,119,122,123,126,129,130] |
+| T178 | T175,T177,T169 | task context contract/native host receipts；Task Harness [REQ:111,113,115,117,118,119,122,123,126,129,130] |
+| T179 | T174,T166 | TRC qualification matrix/tools register；actual consumer/rollback [REQ:111,113,115,117,118,119,122,123,126,129,130] |
+| T180 | T176,T177,T178,T179 | Execute case ledger/behavior readback；no caller self-auth [REQ:111,113,115,117,118,119,122,123,126,129,130] |
+| T181 | T177,T180,T167 | Assure tracking/A1-A2 parser patch/raw attacks/tests；Oracle Lock [REQ:111,113,115,117,118,119,122,123,126,129,130] |
+| T182 | T181,T192,T172 | review handoff/attacks；shared reviewer fresh/read-only/no repair [REQ:111,113,115,117,118,119,122,123,126,129,130] |
+| T183 | T180,T181,T182 | delivery trace/install-readback/rollback/LKG；真入口 [REQ:111,113,115,117,118,119,122,123,126,129,130] |
+| T184 | T176,T180,T183,T160 | prefab validity/CEE descriptive ledger；missing=null [REQ:111,113,115,117,118,119,122,123,126,129,130] |
+| T185 | T174,T175,T176,T177,T178,T179,T180,T181,T182,T183,T184,T197,T161,T173 | canonical FDE research/engineering handoff + risk register [REQ:111,113,115,117,118,119,122,123,126,129,130] |
+| T186 | T120 | authority register；exact locator/consumer/conflict disposition [REQ:108,109,113,114,115,116,117,119,121,122,123,126,130] |
+| T187 | T186 | native overlap KEEP/MERGE/RETIRE register；counterevidence/consumer [REQ:108,109,113,114,115,116,117,119,121,122,123,126,130] |
+| T188 | T186 | state transition/sole-terminal proof；guard/raw per edge [REQ:108,109,113,114,115,116,117,119,121,122,123,126,130] |
+| T189 | T187,T188 | single plan revision/L0-L2 planning boundary；affected closure [REQ:108,109,113,114,115,116,117,119,121,122,123,126,130] |
+| T190 | T186 | host matrix supported/unsupported/unknown + raw hashes or LIMITED [REQ:108,109,113,114,115,116,117,119,121,122,123,126,130] |
+| T191 | T188,T190 | RRR profile；ADMITTED_FOR_AMBP/HOLD；fresh review receipt [REQ:108,109,113,114,115,116,117,119,121,122,123,126,130] |
+| T192 | T188,T191 | ABAR profile 12 axes；preconstruction admission；reject FSAR substitution [REQ:108,109,113,114,115,116,117,119,121,122,123,126,130] |
+| T193 | T190,T192 | FSAR/Task shared reviewer profile；global vs task/phase distinct [REQ:108,109,113,114,115,116,117,119,121,122,123,126,130] |
+| T194 | T187,T189,T190 | JIT seven-duty applicability matrix/consumer receipt/retirement [REQ:108,109,113,114,115,116,117,119,121,122,123,126,130] |
+| T195 | T188,T189,T193 | earliest-affected-stage graph；persist stale invalidation；preserve unaffected [REQ:108,109,113,114,115,116,117,119,121,122,123,126,130] |
+| T196 | T190,T194,T195 | CEE descriptive ledger；missing telemetry=null；no superiority claim [REQ:108,109,113,114,115,116,117,119,121,122,123,126,130] |
+| T197 | T186,T187,T188,T189,T190,T191,T192,T193,T194,T195,T196 | canonical report + AMBP candidate requirements + fresh global RRR [REQ:108,109,113,114,115,116,117,119,121,122,123,126,130] |
+| T198 | T12,T18,T26,T27,T40,T42,T88,T92,T104,T119 | baseline/source index/hash + r12 106-outcome lineage closure；authority, scope, non-goals frozen；no missing blocking [REQ:124,126,129,130] |
+| T199 | T198,T137 | source reverse + six R0 integrated；all source refs/CR crosswalk present [REQ:124,126,129,130] |
+| T200 | T199,T161,T173,T185,T197 | architecture/contracts/roles/tools/workpackages complete；no shrink/downgrade [REQ:124,126,129,130] |
+| T201 | T200 | AMBP compiled；130 REQ/208 DAG/228 AC/bundle digest/OpenSpec two-way trace PASS [REQ:124,126,129,130] |
+| T202 | T201 | all destructive/source-reverse/regression/drift/coverage/tool/feasibility/owner/E2E/unattended/conflict/blocker/link/governance audits complete with findings [REQ:124,126,129,130] |
+| T203 | T202 | RCA + patch + recompile + negative/regression；blocking findings 0 or explicit HOLD [REQ:124,126,129,130] |
+| T204 | T203 | fresh independent ABAR/FSAR ACCEPT on exact subject/digest；no self-review [REQ:124,126,129,130] |
+| T205 | T204,T148,T149 | after E01-E12: Native Plan→Grant/Lease→effect→verify→Mission ACCEPTED E2E+idempotence；unattended resume/reconcile proven or honest boundary [REQ:124,126,129,130] |
+| T206 | T205,T149 | full v1 engineering E01-E12 + manifest/secret scan/clean install/readback/rollback；GitHub push + remote readback verified [REQ:124,126,129,130] |
+| T207 | T206 | final cleanup/hand-off；all CR_OPEN/limits/next steps recorded；no false release claim [REQ:124,126,129,130] |
+| T208 | T207 | complete delivery package；state honest；single owner handoff [REQ:124,126,129,130] |
 
 ## 驗收
 
@@ -303,12 +392,54 @@
 - `AC-AES-175`：LOCAL_MECHANISM_TESTED（REQ-AES-106）：test_r12_release_version_manifest_evidence_and_history；遠端交付 readback 於交付後寫入 evidence/r12/remote-readback.json
 - `AC-AES-176`：RUNTIME PASS_TESTED（REQ-AES-094）：test_r12_scope_authority_parent_and_oracle_mapping
 - `AC-AES-177`：RUNTIME PASS_TESTED（REQ-AES-103）：test_r12_sources_bundle_and_docs_sync
-
-## SBB decision consumption（PACK03→PACK04 投影）
-
-- `SBB_DECISION:DSBB-R11-01`：REUSE_AS_IS consumer=T85 output_digest=42dde79aedda00e11aaf6738854157f7a139464227b8926ee4f10aa9402904d2 fit_gap=Reuse existing advisory/orchestrator/closure sources; add FSOC/Oracle Lock data contract, no new store.
-- `SBB_DECISION:DSBB-R11-02`：REUSE_WITH_ADAPTER consumer=T89 output_digest=62dd876f1a3756b3aeb1ad654bf28b21e8eee72ca98dd304fa7322b78536864e fit_gap=Reuse PA/FDE SBB core and CKRS tools; adapter validates real receipt files, derived triggers and downstream consumption.
-- `SBB_DECISION:DSBB-R11-03`：REUSE_WITH_ADAPTER consumer=T90 output_digest=d9ff016d6dd7d1b808b51ea8b4937b85e86ad11d87330affdb73320200c2ca79 fit_gap=Reuse Blueprint Compiler 0.5.0 skill contract with compatible local 0.4.0 compiler runtime; project decision digest into PACK03/04.
-- `SBB_DECISION:DSBB-R12-01`：REUSE_WITH_ADAPTER consumer=T107 output_digest=e1b3273356224fec3699a9e0d25473b5cb6d64491fc08b9e03ae7a56639a3991 fit_gap=Reuse existing orchestrator SQLite ledger; add full_scope_evidence trust anchor table.
-- `SBB_DECISION:DSBB-R12-02`：REUSE_AS_IS consumer=T109 output_digest=4fd8e08eb18d34296d707ea7c1ec718c62812d66997d223c2b92f73863238f15 fit_gap=Reuse existing PlanRevision/EffectLedger; add same-transaction revocation/invalidation.
-- `SBB_DECISION:DSBB-R12-03`：REUSE_WITH_ADAPTER consumer=T113 output_digest=3b94539bfc3bf2022ed09c7f1df0dbe1f48077e65d5ed03f32ded3550ea33e94 fit_gap=Reuse existing EDL script and oracle fixtures; replace copied oracle with paired run manifests.
+- `AC-AES-178`：REQ-AES-107 positive: 版本矩陣/live binding：AES doctor 對 product、AMBP、CKRS、Compiler、FDE、ZIP sha、commit/tree 回一致；不一致回 BINDING_MISMATCH。
+- `AC-AES-179`：REQ-AES-107 negative: label 0.5.0 而 ZIP bytes 0.4.0、CKRS pin 0.6.0 vs mounted 0.7.0，或 metadata cache 冒充 runtime → BINDING_MISMATCH/HOLD。
+- `AC-AES-180`：REQ-AES-108 positive: 單一 Native Codex 引擎 + 雙核心 + 三功能外掛；active plan/goal 唯一；無第四 runtime/planner/scheduler/daemon。
+- `AC-AES-181`：REQ-AES-108 negative: 新增第四 runtime/第二 planner/scheduler/second canonical writer 或第二 Goal/Plan ledger → FAIL_CLOSED/REJECTED。
+- `AC-AES-182`：REQ-AES-109 positive: OIRP 逐條保存 Owner turns/attachments、role、supersedes、sha256；Native Direct/Contract Projection/Delta Revision 與五路徑可用。
+- `AC-AES-183`：REQ-AES-109 negative: 模型建議/研究報告升格 Owner 明示、缺來源仍生成、無 sha 或 role 缺失 → HOLD/MISSING_MEMBER。
+- `AC-AES-184`：REQ-AES-110 positive: RRR 同 subject/digest；CKRS O0–O8/EvidenceSpan/負面發現保留；242 SRC 有逐源 evidence locator/disposition 或明列 OPEN。
+- `AC-AES-185`：REQ-AES-110 negative: 以 242/242 機械索引或 45/45 REQ 標題宣稱語義 PASS、缺 RRR 或 source span 仍入 AMBP → HOLD。
+- `AC-AES-186`：REQ-AES-111 positive: 同一 SBB decision_id/output_digest 同時被 PACK03/04 與 FDE TRC 消費；candidate fit-gap/why-reject/expiry/rollback 完整。
+- `AC-AES-187`：REQ-AES-111 negative: 第二套 SBB registry、同概念兩份不同 digest/選型、未授權安裝或無 consumer receipt → FAIL_CLOSED。
+- `AC-AES-188`：REQ-AES-112 positive: Blueprint Compiler 由 canonical sources 產生四 PACK+dag.tsv+discovery.json 六 payload；schema_version=1/scope OPEN/digest/member sha 自洽；CREATE/REVISE/Delta/RCA 重編可驗。
+- `AC-AES-189`：REQ-AES-112 negative: 缺 member/多 member/member sha 篡改/digest 不符/scope HOLD/orphan trace/第二 DAG → 拒收。
+- `AC-AES-190`：REQ-AES-113 positive: RRR/ABAR/FSAR 各有獨立 profile、receipt、gate、subject/digest；fresh、read-only、無修補/terminal 權。
+- `AC-AES-191`：REQ-AES-113 negative: 以 FSAR 借用 RRR/ABAR、過期/他 subject review、作者自審、reviewer 修補或寫 terminal → REJECT。
+- `AC-AES-192`：REQ-AES-114 positive: Thin Commander/PLAN LANE 只提案；Native Goal/Plan/subagent/worktree/resume 為唯一宿主；CAS 單一 ACTIVE plan；active children ≤3 與 scope 重疊檢查。
+- `AC-AES-193`：REQ-AES-114 negative: 常駐 Super-Agent/第二 planner、未 CAS 更新 plan、active children >3、write scope 重疊仍 dispatch → 拒。
+- `AC-AES-194`：REQ-AES-115 positive: 唯一 Mission terminal = orchestrator.verify_accept(MISSION)；缺 binding/scope 回 ACCEPTANCE_BINDING_REQUIRED/SCOPE_MISMATCH；missions/state/effects/attempts 交易一致。
+- `AC-AES-195`：REQ-AES-115 negative: RoundGuard.finish(ACCEPTED) 繞過 orchestrator、雙表不一致、無 binding 寫 ACCEPTED、重複 terminal → 拒且零副作用。
+- `AC-AES-196`：REQ-AES-116 positive: plan revision CAS 失效傳播：affected closure 或明文全域 fail-closed；tickets/grants/leases/reviews/acceptance 持久 stale；保留 applied effect 與 UNKNOWN reconcile。
+- `AC-AES-197`：REQ-AES-116 negative: 變更後舊 review/acceptance 仍被重用、UNKNOWN 未 reconcile 即重送、只改讀取時 digest 不持久失效 → FAIL_CLOSED。
+- `AC-AES-198`：REQ-AES-117 positive: effect 前驗 current plan/subject/scope/lease/fence/grant；effect_id 穩定；NOT_APPLIED 恰一次重試；UNKNOWN 先 reconcile；worktree/child 隔離或誠實 LIMITED。
+- `AC-AES-199`：REQ-AES-117 negative: 缺 mission_id/grant、過期/錯 scope、caller-supplied authorized_by 冒充、盲重送 UNKNOWN 或 crash-window 漏帳 → 拒。
+- `AC-AES-200`：REQ-AES-118 positive: FDE RCA R0–R3 有反證/UNKNOWN；Assure Oracle Lock/九閘/exact case-outcome；A1/A2 parser 正反測；Deliver 真封裝/install/readback/LKG/rollback/SHA256SUMS。
+- `AC-AES-201`：REQ-AES-118 negative: pytest A1 接受尾隨非摘要、A2 拒 decorated summary、無真安裝宣稱 delivered/released、RCA 越權或 partial checks 宣稱 complete → FAIL_CLOSED。
+- `AC-AES-202`：REQ-AES-119 positive: JIT 七能力 per-task exact-set：trigger_basis/INVOKED|NOT_TRIGGERED|BLOCKED|SKIPPED_BY_POLICY/consumer/consumption_ref/digest；skill 漸進揭露；prefab version/expiry/正反 replay/consumer。
+- `AC-AES-203`：REQ-AES-119 negative: 常駐全開工具、缺 consumer/digest、以 JIT 取代 Native scheduler、一次成功即通用或無界 Evolution → REJECT。
+- `AC-AES-204`：REQ-AES-120 positive: 單一 registry 逐項 named/disposition/consumer/required_by/probe/consumer receipt/授權/rollback/version/sha；8 mandatory ACTIVE_REQUIRED；r10/r12 具名 union 全覆蓋；alias disposition 無衝突。
+- `AC-AES-205`：REQ-AES-120 negative: 必要工具降級 optional、靜默 alias/rename、候選預裝、未知/空/重複 required_by、未綁 ADR 或 r12 REJECTED 被復活 → FAIL_CLOSED。
+- `AC-AES-206`：REQ-AES-121 positive: 單一 CR namespace/crosswalk；Owner 決策/影響分析；CEE 固定 DESCRIPTIVE_ONLY；外部評測/J5/授權非阻斷；無新常駐角色/daemon；overhead metrics 可算。
+- `AC-AES-207`：REQ-AES-121 negative: 第二 SBB/Plan/需求 SSOT、改 ruleset/required check、CEE 相對優勢發布 gate、治理膨脹或例外缺 CR/到期/rollback → 拒。
+- `AC-AES-208`：REQ-AES-122 positive: Goal/Plan/TASKS/subagent/worktree/resume/sandbox/auto-review 可在無人值守沿 DAG 前進與自動路由；3 rounds/2 strategies 上限；resume 不重置；host raw 或 host_authenticity_verified=false。
+- `AC-AES-209`：REQ-AES-122 negative: 以 Python worker/ZIP hash/fixture/caller 自報冒充 Native host、resume 重置預算、缺 raw 仍宣稱 host attested/Native E2E PASS → 拒。
+- `AC-AES-210`：REQ-AES-123 positive: 三收斂 COST_LATENCY/BOUNDED_REPAIR/ARCHITECTURE_COMPLEXITY 有契約/分母/原始資料；缺測=null/NOT_MEASURED；CEE 匹配 held-out+blind judge 才描述性比較。
+- `AC-AES-211`：REQ-AES-123 negative: 缺測填 0、以論文/r12 結果冒充 v1 實測、CEE 建相對優勢 release gate 或無 judge provenance 宣告優越 → 拒。
+- `AC-AES-212`：REQ-AES-124 positive: 單一 Mission LOOP 全量落地 R0 18/E 12/K 12/BC 12/FDE 12/CORE 12 共 78 工作包 + 11 gates 與 130 REQ；分階段只排序，不減 scope。
+- `AC-AES-213`：REQ-AES-124 negative: MVP/sample/P0-only/後補/optional 取代最終全量、移除任一 family、缺 active outcome 或 gate 即宣稱完成 → HOLD。
+- `AC-AES-214`：REQ-AES-125 positive: r12 106 REQ/119 DAG/177 AC 核心文字與 r13 130/208/228 全量保留；additive IDs/lineage/base digest；相容與遷移/rollback 正反測；歷史 bytes/tags 不改。
+- `AC-AES-215`：REQ-AES-125 negative: 重寫歷史 tags/ZIP/evidence、縮減或覆蓋舊 REQ/AC、未知欄位/舊 reader 無遷移測試、v1 冒充 r12 → FAIL_CLOSED。
+- `AC-AES-216`：REQ-AES-126 positive: 每個 PASS 有 executable code/exact test node/raw 輸出/subject-digest/時間/工具/環境/失敗重跑紀錄；本地 TEST_ENV_ONLY/host_authenticity_verified=false；claim ceiling/CR_OPEN 可見。
+- `AC-AES-217`：REQ-AES-126 negative: 以文件數/pytest 綠燈/STRUCTURAL_PASS_ONLY/can_accept_mission=false/摘要冒充語義或宿主 PASS、缺 raw/digest 仍標 PASS → 拒。
+- `AC-AES-218`：REQ-AES-127 positive: 憑證只記憶體、不入 repo/log/argv/artifact；push 前 secret scan 0；最小權限/allowlist/SBOM/pin/rollback 與異常拒絕測試。
+- `AC-AES-219`：REQ-AES-127 negative: token 外洩或入 argv/log/artifact、繞過網路/權限授權、secret scan 有 finding 仍 push、CI 改 ruleset 或未授權副作用 → 停止。
+- `AC-AES-220`：REQ-AES-128 positive: AES-KB/PKW/Code KG/AI教程/AIKD 單一知識來源；raw→structure→semantics→JIT；每項有來源/版本/ACL/span/route/consumer；檢索失敗 fallback 與增量失效可驗。
+- `AC-AES-221`：REQ-AES-128 negative: Wiki/AIKD/摘要取代 raw、缺 ACL/span/consumer、242 機器索引當語義 PASS、離線/在線失敗降級未驗仍宣稱可用 → 拒。
+- `AC-AES-222`：REQ-AES-129 positive: delivery manifest/SHA256SUMS/版本化 plugin ZIP/GPT 包/manifest 驗證/secret scan/CI/Owner release grant；真入口 install→readback→rollback/LKG raw；GitHub commit/tag/Release/branch readback 一致。
+- `AC-AES-223`：REQ-AES-129 negative: 缺真 install/readback/rollback/LKG 仍宣稱 delivered/released、manifest 缺漏/篡改/不安全路徑、remote readback 不一致或覆蓋未授權遠端 → FAIL_CLOSED。
+- `AC-AES-224`：REQ-AES-130 positive: 交付前跑並留 destructive-gap/source-reverse/integration-regression/drift/requirements-coverage/tool-coverage-anti-degradation/feasibility/single-owner/native-e2e-autonomy/unattended-resume/internal-conflict/blocker-linkage/governance-weight + checker-negative + final-gate；0 blocking + fresh ACCEPT。
+- `AC-AES-225`：REQ-AES-130 negative: 任一 required 審查缺 report/正反例/證據、存在 blocking 或未解 P0、final-gate fail-open 仍標 PASS 或交付 → FAIL_CLOSED。
+- `AC-AES-226`：REQ-AES-130 audit: 全部 13 類指定審查均存在檢查器/report/證據，0 blocking 且 fresh ACCEPT。
+- `AC-AES-227`：REQ-AES-124 audit: 78 個工作包及 24 個新需求全部為 v1 active scope；最終施工必須全量落地，不得 slice/MVP。
+- `AC-AES-228`：REQ-AES-129 audit: GitHub 交付可行且 readback commit/branch/物件 digest 一致；token 0 外洩。

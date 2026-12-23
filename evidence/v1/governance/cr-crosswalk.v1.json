@@ -1,0 +1,485 @@
+{
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "cr_count": 20,
+  "cr_ids": [
+    "CR-V1-01",
+    "CR-V1-02",
+    "CR-V1-03",
+    "CR-V1-04",
+    "CR-V1-05",
+    "CR-V1-06",
+    "CR-V1-07",
+    "CR-V1-08",
+    "CR-V1-09",
+    "CR-V1-10",
+    "CR-V1-11",
+    "CR-V1-12",
+    "CR-V1-13",
+    "CR-V1-14",
+    "CR-V1-15",
+    "CR-V1-16",
+    "CR-V1-17",
+    "CR-V1-18",
+    "CR-V1-19",
+    "CR-V1-20"
+  ],
+  "crosswalk": [
+    {
+      "closure_gates": [
+        "G00",
+        "G02",
+        "ABAR"
+      ],
+      "closure_required": "建立單一版本矩陣、live binding/shape 檢查與 Owner CR；保留歷史 bytes，一致後才施工",
+      "cr_id": "CR-V1-01",
+      "linked_reqs": [
+        "REQ-AES-107",
+        "REQ-AES-110",
+        "REQ-AES-125"
+      ],
+      "namespace": "CR-V1",
+      "owner": "Main/Owner",
+      "severity": "P0",
+      "status": "ADDRESSED_BY_V1_SCOPE; MUST_CLOSE_BEFORE_GATE",
+      "summary": "CKRS 0.6.0 product pin vs 0.7.0 mounted；PA Compiler 0.5.0/FDE 0.4.0 label vs 0.4.0/0.2.0 bytes 不一致"
+    },
+    {
+      "closure_gates": [
+        "G00",
+        "G03"
+      ],
+      "closure_required": "doctor 增 live binding、tree/ZIP/sha 對照與 fail-closed BINDING_MISMATCH；cache ≠ runtime",
+      "cr_id": "CR-V1-02",
+      "linked_reqs": [
+        "REQ-AES-107",
+        "REQ-AES-112",
+        "REQ-AES-129"
+      ],
+      "namespace": "CR-V1",
+      "owner": "Main",
+      "severity": "P0",
+      "status": "ADDRESSED_BY_V1_SCOPE; MUST_CLOSE_BEFORE_GATE",
+      "summary": "aes doctor 只檢舊 CKRS pin，不檢 live PA/CKRS semver/tree；metadata cache 被誤當 runtime"
+    },
+    {
+      "closure_gates": [
+        "G02",
+        "G06"
+      ],
+      "closure_required": "實作三個獨立 profile/admission receipt 與負例；RRR→ABAR→Grant→FSAR 嚴格分層",
+      "cr_id": "CR-V1-03",
+      "linked_reqs": [
+        "REQ-AES-113",
+        "REQ-AES-114",
+        "REQ-AES-121"
+      ],
+      "namespace": "CR-V1",
+      "owner": "Main",
+      "severity": "P0",
+      "status": "ADDRESSED_BY_V1_SCOPE; MUST_CLOSE_BEFORE_GATE",
+      "summary": "RRR/ABAR profile、receipt、consumer 均缺失；FSAR 被不當借用"
+    },
+    {
+      "closure_gates": [
+        "G05",
+        "G07"
+      ],
+      "closure_required": "移除旁路，所有 Mission ACCEPTED 只走 orchestrator.verify_accept(MISSION)；補雙表一致性/scope/terminal 負例",
+      "cr_id": "CR-V1-04",
+      "linked_reqs": [
+        "REQ-AES-115",
+        "REQ-AES-116",
+        "REQ-AES-117"
+      ],
+      "namespace": "CR-V1",
+      "owner": "Main",
+      "severity": "P0",
+      "status": "ADDRESSED_BY_V1_SCOPE; MUST_CLOSE_BEFORE_GATE",
+      "summary": "RoundGuard.finish(ACCEPTED) 可能成為第二 Mission terminal；missions 雙表未交易一致"
+    },
+    {
+      "closure_gates": [
+        "G04",
+        "G05",
+        "G07"
+      ],
+      "closure_required": "實作最早受影響 closure 或 CR 明文全域 fail-closed；persist invalidated；保留 applied effect；UNKNOWN reconcile",
+      "cr_id": "CR-V1-05",
+      "linked_reqs": [
+        "REQ-AES-116",
+        "REQ-AES-117",
+        "REQ-AES-122"
+      ],
+      "namespace": "CR-V1",
+      "owner": "Main",
+      "severity": "P0",
+      "status": "ADDRESSED_BY_V1_SCOPE; MUST_CLOSE_BEFORE_GATE",
+      "summary": "plan revision 全量撤銷且 reviewer/acceptance binding 無持久 stale 狀態；resume/UNKNOWN 邊界未證"
+    },
+    {
+      "closure_gates": [
+        "G04",
+        "G07"
+      ],
+      "closure_required": "取得真 raw 並綁 digest，或保持 LOCAL/LIMITED 且不得作 host attested PASS；caller 自報一律拒絕",
+      "cr_id": "CR-V1-06",
+      "linked_reqs": [
+        "REQ-AES-117",
+        "REQ-AES-122",
+        "REQ-AES-123",
+        "REQ-AES-126"
+      ],
+      "namespace": "CR-V1",
+      "owner": "Main/Host",
+      "severity": "P0",
+      "status": "ADDRESSED_BY_V1_SCOPE; MUST_CLOSE_BEFORE_GATE",
+      "summary": "缺真 host/model/provider/sandbox/subagent/worktree/time-overlap raw；caller/fixture 被當授權"
+    },
+    {
+      "closure_gates": [
+        "G02",
+        "G04",
+        "G05"
+      ],
+      "closure_required": "統一 SBB Decision Record，PACK03/04 與 TRC 同 digest readback；無 grant 不安裝",
+      "cr_id": "CR-V1-07",
+      "linked_reqs": [
+        "REQ-AES-111",
+        "REQ-AES-119",
+        "REQ-AES-120"
+      ],
+      "namespace": "CR-V1",
+      "owner": "Main",
+      "severity": "P0",
+      "status": "ADDRESSED_BY_V1_SCOPE; MUST_CLOSE_BEFORE_GATE",
+      "summary": "SBB design consumer 與 FDE TRC consumer 不一致；缺同 decision_id/output_digest 雙消費收據"
+    },
+    {
+      "closure_gates": [
+        "G03",
+        "G05"
+      ],
+      "closure_required": "以 canonical source 重建並驗六 member、legacy import、衝突/受影響案例負例；dirty 只能另案",
+      "cr_id": "CR-V1-08",
+      "linked_reqs": [
+        "REQ-AES-107",
+        "REQ-AES-112",
+        "REQ-AES-116",
+        "REQ-AES-125"
+      ],
+      "namespace": "CR-V1",
+      "owner": "Main",
+      "severity": "P0",
+      "status": "ADDRESSED_BY_V1_SCOPE; MUST_CLOSE_BEFORE_GATE",
+      "summary": "AMBP Compiler 六 payload/舊 reader 相容與 Delta 影響分析未全驗；dirty compiler.py 非 canonical"
+    },
+    {
+      "closure_gates": [
+        "G04",
+        "G05"
+      ],
+      "closure_required": "修 parser、保留 approved token、exact negative/positive/raw；不得只靠正則截斷",
+      "cr_id": "CR-V1-09",
+      "linked_reqs": [
+        "REQ-AES-118",
+        "REQ-AES-126"
+      ],
+      "namespace": "CR-V1",
+      "owner": "Main",
+      "severity": "P0",
+      "status": "ADDRESSED_BY_V1_SCOPE; MUST_CLOSE_BEFORE_GATE",
+      "summary": "Assure pytest parser A1 接受尾隨非摘要行、A2 拒絕合法 decorated summary"
+    },
+    {
+      "closure_gates": [
+        "G01",
+        "G02",
+        "G04"
+      ],
+      "closure_required": "完成 242-row semantic ledger 或明列 OPEN/HOLD；不得宣稱 242/242 PASS",
+      "cr_id": "CR-V1-10",
+      "linked_reqs": [
+        "REQ-AES-110",
+        "REQ-AES-128"
+      ],
+      "namespace": "CR-V1",
+      "owner": "Main",
+      "severity": "P0",
+      "status": "ADDRESSED_BY_V1_SCOPE; MUST_CLOSE_BEFORE_GATE",
+      "summary": "AI教程 242 SRC 僅機械索引，缺逐源語義 disposition/quote/negative applicability"
+    },
+    {
+      "closure_gates": [
+        "G01",
+        "G02"
+      ],
+      "closure_required": "取得原始 bytes/NRTV 或保留 NOT_RUN/OPEN；Raw→Structure→Semantics 不可冒充",
+      "cr_id": "CR-V1-11",
+      "linked_reqs": [
+        "REQ-AES-110",
+        "REQ-AES-128"
+      ],
+      "namespace": "CR-V1",
+      "owner": "Main",
+      "severity": "P0",
+      "status": "ADDRESSED_BY_V1_SCOPE; MUST_CLOSE_BEFORE_GATE",
+      "summary": "原始 AIKD ZIP/NRTV、45 REQ/32 drift 未完成語義收斂；mounted 0.7.0 只是 bounded structural runtime"
+    },
+    {
+      "closure_gates": [
+        "G01",
+        "G02"
+      ],
+      "closure_required": "不做未授權下載；在授權後 probe/qualify/consumer 或誠實 blocked fallback",
+      "cr_id": "CR-V1-12",
+      "linked_reqs": [
+        "REQ-AES-110",
+        "REQ-AES-128"
+      ],
+      "namespace": "CR-V1",
+      "owner": "Main/Owner",
+      "severity": "P0",
+      "status": "ADDRESSED_BY_V1_SCOPE; MUST_CLOSE_BEFORE_GATE",
+      "summary": "QMD 3 models missing、production ACL、Tier-2 U1 未證"
+    },
+    {
+      "closure_gates": [
+        "G02",
+        "G04",
+        "G08"
+      ],
+      "closure_required": "CEE 固定 DESCRIPTIVE_ONLY；缺值 null/NOT_MEASURED；不建 superiority gate",
+      "cr_id": "CR-V1-13",
+      "linked_reqs": [
+        "REQ-AES-123",
+        "REQ-AES-126"
+      ],
+      "namespace": "CR-V1",
+      "owner": "Main",
+      "severity": "P0",
+      "status": "ADDRESSED_BY_V1_SCOPE; MUST_CLOSE_BEFORE_GATE",
+      "summary": "缺匹配 Native/r12/v1 三臂 CEE telemetry、held-out 與 blind judge；不得宣稱降本/增益"
+    },
+    {
+      "closure_gates": [
+        "G02",
+        "G04"
+      ],
+      "closure_required": "實作 prefab lifecycle、negative replay、consumer、expiry、fallback/rollback",
+      "cr_id": "CR-V1-14",
+      "linked_reqs": [
+        "REQ-AES-119",
+        "REQ-AES-121"
+      ],
+      "namespace": "CR-V1",
+      "owner": "Main",
+      "severity": "P0",
+      "status": "ADDRESSED_BY_V1_SCOPE; MUST_CLOSE_BEFORE_GATE",
+      "summary": "verified prefab 缺版本/expiry/正反 replay/actual consumer，可能一次成功即通用"
+    },
+    {
+      "closure_gates": [
+        "G06",
+        "G07",
+        "G08"
+      ],
+      "closure_required": "在授權目標做 clean install→readback→故障 rollback/LKG；無 raw 不宣稱 released",
+      "cr_id": "CR-V1-15",
+      "linked_reqs": [
+        "REQ-AES-118",
+        "REQ-AES-129"
+      ],
+      "namespace": "CR-V1",
+      "owner": "Main",
+      "severity": "P0",
+      "status": "ADDRESSED_BY_V1_SCOPE; MUST_CLOSE_BEFORE_GATE",
+      "summary": "缺真入口 install/readback/rollback/LKG；舊 ZIP hash 不等於正式 delivery"
+    },
+    {
+      "closure_gates": [
+        "G02",
+        "G04"
+      ],
+      "closure_required": "合併單一 CR crosswalk；義務不刪只映射；禁止新增常駐 runtime/daemon；metrics 檢查治理重量",
+      "cr_id": "CR-V1-16",
+      "linked_reqs": [
+        "REQ-AES-121",
+        "REQ-AES-130"
+      ],
+      "namespace": "CR-V1",
+      "owner": "Main",
+      "severity": "P1",
+      "status": "ADDRESSED_BY_V1_SCOPE; MUST_CLOSE_BEFORE_GATE",
+      "summary": "六份研究各自 CR namespace/OPEN 交叉重複、治理容易膨脹"
+    },
+    {
+      "closure_gates": [
+        "G03",
+        "G05"
+      ],
+      "closure_required": "保留舊 106 REQ/119 DAG/177 AC/歷史 bytes；additive ID、雙向相容/rollback 正反測",
+      "cr_id": "CR-V1-17",
+      "linked_reqs": [
+        "REQ-AES-125",
+        "REQ-AES-126"
+      ],
+      "namespace": "CR-V1",
+      "owner": "Main",
+      "severity": "P1",
+      "status": "ADDRESSED_BY_V1_SCOPE; MUST_CLOSE_BEFORE_GATE",
+      "summary": "legacy bubble/舊 reader/舊 evidence subject 與 v1 遷移未證"
+    },
+    {
+      "closure_gates": [
+        "G04",
+        "G05"
+      ],
+      "closure_required": "persist stale；scope/digest/tree 變更觸發最早階段；reverse/source coverage 自動檢測",
+      "cr_id": "CR-V1-18",
+      "linked_reqs": [
+        "REQ-AES-116",
+        "REQ-AES-126",
+        "REQ-AES-130"
+      ],
+      "namespace": "CR-V1",
+      "owner": "Main",
+      "severity": "P1",
+      "status": "ADDRESSED_BY_V1_SCOPE; MUST_CLOSE_BEFORE_GATE",
+      "summary": "review/plan/source 變更可能未失效舊決策，來源反向 trace 易漏"
+    },
+    {
+      "closure_gates": [
+        "G02",
+        "G04"
+      ],
+      "closure_required": "單一 registry + 具名檢查 + mandatory/JIT/candidate/reject 分類 + 防降級負例",
+      "cr_id": "CR-V1-19",
+      "linked_reqs": [
+        "REQ-AES-120",
+        "REQ-AES-121",
+        "REQ-AES-130"
+      ],
+      "namespace": "CR-V1",
+      "owner": "Main",
+      "severity": "P0",
+      "status": "ADDRESSED_BY_V1_SCOPE; MUST_CLOSE_BEFORE_GATE",
+      "summary": "工具/技術/選型/工作流/開源項目可能具名但未覆蓋、被靜默降級或預裝"
+    },
+    {
+      "closure_gates": [
+        "G06",
+        "G08"
+      ],
+      "closure_required": "manifest/secret scan/remote readback；token 只在記憶體；不改 ruleset；未授權不 push/tag",
+      "cr_id": "CR-V1-20",
+      "linked_reqs": [
+        "REQ-AES-127",
+        "REQ-AES-129",
+        "REQ-AES-130"
+      ],
+      "namespace": "CR-V1",
+      "owner": "Main/Owner",
+      "severity": "P0",
+      "status": "ADDRESSED_BY_V1_SCOPE; MUST_CLOSE_BEFORE_GATE",
+      "summary": "遠端交付 readback、secret scan、history/ruleset 保護與真正 release grant 未完成"
+    }
+  ],
+  "gate_index": {
+    "ABAR": [
+      "CR-V1-01"
+    ],
+    "G00": [
+      "CR-V1-01",
+      "CR-V1-02"
+    ],
+    "G01": [
+      "CR-V1-10",
+      "CR-V1-11",
+      "CR-V1-12"
+    ],
+    "G02": [
+      "CR-V1-01",
+      "CR-V1-03",
+      "CR-V1-07",
+      "CR-V1-10",
+      "CR-V1-11",
+      "CR-V1-12",
+      "CR-V1-13",
+      "CR-V1-14",
+      "CR-V1-16",
+      "CR-V1-19"
+    ],
+    "G03": [
+      "CR-V1-02",
+      "CR-V1-08",
+      "CR-V1-17"
+    ],
+    "G04": [
+      "CR-V1-05",
+      "CR-V1-06",
+      "CR-V1-07",
+      "CR-V1-09",
+      "CR-V1-10",
+      "CR-V1-13",
+      "CR-V1-14",
+      "CR-V1-16",
+      "CR-V1-18",
+      "CR-V1-19"
+    ],
+    "G05": [
+      "CR-V1-04",
+      "CR-V1-05",
+      "CR-V1-07",
+      "CR-V1-08",
+      "CR-V1-09",
+      "CR-V1-17",
+      "CR-V1-18"
+    ],
+    "G06": [
+      "CR-V1-03",
+      "CR-V1-15",
+      "CR-V1-20"
+    ],
+    "G07": [
+      "CR-V1-04",
+      "CR-V1-05",
+      "CR-V1-06",
+      "CR-V1-15"
+    ],
+    "G08": [
+      "CR-V1-13",
+      "CR-V1-15",
+      "CR-V1-20"
+    ]
+  },
+  "kind": "AES_V1_CR_CROSSWALK",
+  "legacy_namespaces": [],
+  "linked_req_ids": [
+    "REQ-AES-107",
+    "REQ-AES-110",
+    "REQ-AES-111",
+    "REQ-AES-112",
+    "REQ-AES-113",
+    "REQ-AES-114",
+    "REQ-AES-115",
+    "REQ-AES-116",
+    "REQ-AES-117",
+    "REQ-AES-118",
+    "REQ-AES-119",
+    "REQ-AES-120",
+    "REQ-AES-121",
+    "REQ-AES-122",
+    "REQ-AES-123",
+    "REQ-AES-125",
+    "REQ-AES-126",
+    "REQ-AES-127",
+    "REQ-AES-128",
+    "REQ-AES-129",
+    "REQ-AES-130"
+  ],
+  "namespace": "CR-V1",
+  "namespace_policy": "single canonical namespace CR-V1; research-local CR obligations map into CR-V1 without deletion",
+  "obligations_preserved": true,
+  "schema_version": 1,
+  "source": "AES/AMBP/governance/CR-REGISTER.tsv"
+}

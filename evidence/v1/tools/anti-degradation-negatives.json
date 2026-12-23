@@ -1,0 +1,146 @@
+{
+  "all_rejected": true,
+  "case_count": 15,
+  "cases": [
+    {
+      "case": "mandatory_downgrade",
+      "errors": [
+        "MANDATORY_TOOL_DOWNGRADED:openspec:JIT_ON_DEMAND"
+      ],
+      "expected_error_prefix": "MANDATORY_TOOL_DOWNGRADED:openspec",
+      "mutation": "openspec disposition -> JIT_ON_DEMAND",
+      "passed": true
+    },
+    {
+      "case": "mandatory_missing",
+      "errors": [
+        "MANDATORY_CATEGORY_COUNT_INVALID",
+        "MANDATORY_TOOL_MISSING:git"
+      ],
+      "expected_error_prefix": "MANDATORY_TOOL_MISSING:git",
+      "mutation": "remove git from tools",
+      "passed": true
+    },
+    {
+      "case": "duplicate_id",
+      "errors": [
+        "TOOL_ID_DUPLICATE:codex-native"
+      ],
+      "expected_error_prefix": "TOOL_ID_DUPLICATE",
+      "mutation": "tools[1].id := tools[0].id",
+      "passed": true
+    },
+    {
+      "case": "duplicate_name",
+      "errors": [
+        "ALIAS_COLLISION:codex native（goal / plan / tasks / tools / skills）",
+        "TOOL_NAME_DUPLICATE:codex native（goal / plan / tasks / tools / skills）"
+      ],
+      "expected_error_prefix": "TOOL_NAME_DUPLICATE",
+      "mutation": "tools[1].name := tools[0].name",
+      "passed": true
+    },
+    {
+      "case": "invalid_disposition",
+      "errors": [
+        "TOOL_DISPOSITION_INVALID:codex-native:OPTIONAL"
+      ],
+      "expected_error_prefix": "TOOL_DISPOSITION_INVALID",
+      "mutation": "tools[0].disposition -> OPTIONAL",
+      "passed": true
+    },
+    {
+      "case": "alias_collision",
+      "errors": [
+        "ALIAS_COLLISION:codex-native"
+      ],
+      "expected_error_prefix": "ALIAS_COLLISION",
+      "mutation": "tools[1] aliases += tools[0].id",
+      "passed": true
+    },
+    {
+      "case": "silent_mandatory_rename",
+      "errors": [
+        "MANDATORY_TOOL_MISSING:openspec"
+      ],
+      "expected_error_prefix": "MANDATORY_TOOL_MISSING:openspec",
+      "mutation": "openspec id -> openspec-renamed",
+      "passed": true
+    },
+    {
+      "case": "required_by_unknown",
+      "errors": [
+        "REQUIRED_BY_UNKNOWN:codex-native:REQ-AES-999"
+      ],
+      "expected_error_prefix": "REQUIRED_BY_UNKNOWN",
+      "mutation": "tools[0].required_by -> REQ-AES-999",
+      "passed": true
+    },
+    {
+      "case": "required_by_empty",
+      "errors": [
+        "REQUIRED_BY_EMPTY:codex-native"
+      ],
+      "expected_error_prefix": "REQUIRED_BY_EMPTY",
+      "mutation": "tools[0].required_by -> ' , '",
+      "passed": true
+    },
+    {
+      "case": "required_by_duplicate",
+      "errors": [
+        "REQUIRED_BY_DUPLICATE:codex-native:REQ-AES-111"
+      ],
+      "expected_error_prefix": "REQUIRED_BY_DUPLICATE",
+      "mutation": "tools[0].required_by -> duplicate REQ-AES-111",
+      "passed": true
+    },
+    {
+      "case": "adr_binding_missing",
+      "errors": [
+        "ADR_BINDING_MISSING:codex-native"
+      ],
+      "expected_error_prefix": "ADR_BINDING_MISSING",
+      "mutation": "tools[0].anti_degradation_rule -> no ADR",
+      "passed": true
+    },
+    {
+      "case": "r12_rejected_revived",
+      "errors": [
+        "R12_REJECTED_REVIVED:temporal:JIT_ON_DEMAND"
+      ],
+      "expected_error_prefix": "R12_REJECTED_REVIVED:temporal",
+      "mutation": "temporal disposition -> JIT_ON_DEMAND",
+      "passed": true
+    },
+    {
+      "case": "candidate_preinstalled",
+      "errors": [
+        "PREINSTALLED_WITHOUT_GATE:agent-spec"
+      ],
+      "expected_error_prefix": "PREINSTALLED_WITHOUT_GATE",
+      "mutation": "agent-spec candidate marked preinstalled",
+      "passed": true
+    },
+    {
+      "case": "pending_claimed_verified",
+      "errors": [
+        "RECEIPT_PENDING_CLAIMED_VERIFIED:openspec"
+      ],
+      "expected_error_prefix": "RECEIPT_PENDING_CLAIMED_VERIFIED:openspec",
+      "mutation": "openspec PENDING consumer_receipt + receipt_verified=true",
+      "passed": true
+    },
+    {
+      "case": "pending_not_verified_invariant",
+      "errors": [],
+      "expected_error_prefix": "NO_ERROR",
+      "mutation": "coverage receipt on pristine registry: pending placeholders stay unverified",
+      "passed": true
+    }
+  ],
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "kind": "AES_V1_TOOL_ANTI_DEGRADATION_NEGATIVES",
+  "note": "all mutations are in-memory copies; the canonical registry is unchanged",
+  "passed_count": 15,
+  "schema_version": 1
+}

@@ -1117,6 +1117,8 @@ def verify_accept(state_path: str | Path, acceptance,
                                (binding_id,)).fetchone()
         if existing is not None:
             previous = json.loads(existing["receipt_json"])
+            if existing["status"] not in (None, "ACTIVE"):
+                raise AESError("ACCEPTANCE_BINDING_STALE", "既有 acceptance binding 已 stale")
             if previous.get("acceptance_scope") != scope:
                 raise AESError("ACCEPTANCE_BINDING_STALE", "既有 binding scope 不符")
             if scope == "MISSION":
@@ -1176,6 +1178,16 @@ def verify_accept(state_path: str | Path, acceptance,
                 "reason=excluded.reason,updated_at=excluded.updated_at",
                 (acc["mission_id"], "ACCEPTED", "full_scope_mission_acceptance_verified", utcnow()),
             )
+            missions_table = con.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='missions'"
+            ).fetchone()
+            if missions_table is not None:
+                cols = {r[1] for r in con.execute("PRAGMA table_info(missions)").fetchall()}
+                if {"mission_id", "state"}.issubset(cols):
+                    con.execute(
+                        "UPDATE missions SET state='ACCEPTED', updated_at=? WHERE mission_id=?",
+                        (utcnow(), acc["mission_id"]),
+                    )
         else:
             con.execute(
                 "INSERT INTO mission_states(mission_id,state,reason,updated_at) VALUES(?,?,?,?) "

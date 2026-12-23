@@ -23,11 +23,10 @@ EVIDENCE_KINDS = ("EXECUTION", "METRIC", "STATIC", "REVIEW", "INHERITED")
 DECISIONS = ("REUSE_AS_IS", "REUSE_WITH_ADAPTER", "REUSE_WITH_EXIT",
              "BUILD_MINIMUM", "DEFER_NOT_REQUIRED", "BLOCKED")
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
-R12_SOURCES_SHA256 = ("2aa4494690dba89af6dd8"
-                      "5627f6c3cbb6e003eb71552ed1c265cb58f229e3e7e")
-R12_SCOPE_DIGEST = "317968a9b75464b8b00bacb78306ed8616e56c6d64ad5e511de6eecc435b60bf"
-R12_ORACLE_DIGEST = "a594d19381d4744ea5b38b4427a75c8d15784b24a941876e76508212e019d0e3"
-R12_CASES_TSV_SHA256 = "524afba0761c5ec2dd740bf6891b3766151d41422563ae090f23e6d80f4f3f26"
+R12_SOURCES_SHA256 = "4c43ee634f0f9babfef81de5518892c8ca9f230bc42274365c6e3a7a5c328b96"
+R12_SCOPE_DIGEST = "b5c7b5894be9470d624d41e133d5c66302dba5b6b86b0cfce6b64adef8bccc1a"
+R12_ORACLE_DIGEST = "45ddf0b75f57eada7da5201ee2daeff3bef3e4e6ba48739cbe23861a7f57ad3f"
+R12_CASES_TSV_SHA256 = "f0121e590dbea4403ae28a63d9b5e356910b33eeae1713e9b39239fbbd09ff3f"
 
 
 def _text(value) -> bool:
@@ -58,6 +57,7 @@ def _subject_from_root(root: str | Path) -> tuple[str, int]:
     skip_prefix = ("evidence/", "release/", "plugin-dist/", "gpt-upgrade-")
     skip_exact = {"DELIVERY-MANIFEST.json", "AMBP/r11/FULL-SCOPE-ACCEPTANCE.json",
                   "AMBP/r12/FULL-SCOPE-ACCEPTANCE.json", "AMBP/r12/SELF-CHECK-REPORT.md",
+                  "AMBP/r14/FULL-SCOPE-ACCEPTANCE.json", "AMBP/r14/SELF-CHECK-REPORT.md",
                   "MANIFEST.json", "REVIEW-BRIEF.json", "snapshot-MANIFEST.json",
                   "core/release-pin.json", "core/ledger-pin.json"}
     entries = []
@@ -177,11 +177,18 @@ def validate_snapshot_manifest(root: str | Path) -> list[str]:
 
 def _is_governance_ref(ref: str) -> bool:
     p = str(ref).split("#", 1)[0].replace("\\", "/")
-    return p in ("AMBP/OWNER-AUTHORIZATION-2026-12-22-r14.md",
-                 "AMBP/governance/CR-REGISTER.md")
+    return p in (
+        "AMBP/OWNER-AUTHORIZATION-2026-12-22-r14.md",
+        "AMBP/OWNER-AUTHORIZATION-2026-12-23-r14.md",
+        "AMBP/OWNER-AUTHORIZATION-2026-12-23-r14-construction.md",
+        "AMBP/governance/CR-REGISTER.md",
+        "AMBP/governance/CR-REGISTER.tsv",
+    )
 
 
-_GOV_CONTENT = re.compile(r"CR-AES-029|OWNER-AUTHORIZATION-2026-12-22-r14|Owner\s*授權新一輪")
+_GOV_CONTENT = re.compile(
+    r"CR-AES-029|CR-V1-|OWNER-AUTHORIZATION-2026-12-2[23]-r14|Owner\s*授權"
+)
 
 
 def _authority_file(root: str | Path | None, ref, expected_sha: str | None = None,
@@ -568,7 +575,11 @@ def validate_oracle_lock(oracle: dict, scope: dict | None = None) -> list[str]:
 
 def check_scope_preservation(parent: dict, child: dict, *, root: str | Path | None = None) -> dict:
     """Reject silent removal/optionalisation of parent REQUIRED outcomes."""
-    errors = validate_scope_contract(parent, root=root) + validate_scope_contract(child, root=root)
+    # The parent is an immutable historical baseline; its authority/source
+    # hashes refer to that revision's bytes, so validate its structural shape
+    # without re-resolving current root files.  The child is validated fully
+    # against the current root.
+    errors = validate_scope_contract(parent) + validate_scope_contract(child, root=root)
     if errors:
         return {"ok": False, "errors": sorted(set(errors)), "checked": 0}
     if parent.get("schema_version") == 2:
@@ -734,7 +745,7 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
         if root is None and scope.get("mission_id") == "AES":
             errors.append("AES_ROOT_REQUIRED")
     if root is not None and scope.get("schema_version") == 2:
-        ob_path = Path(root) / "evidence/r12/full-scope/oracle-baseline.json"
+        ob_path = Path(root) / "evidence/r14/full-scope/oracle-baseline.json"
         if not ob_path.is_file():
             errors.append("ORACLE_BASELINE_MISSING")
         else:
@@ -747,7 +758,7 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
                 if not ocmp.get("ok"):
                     errors.append("ORACLE_BASELINE_VIOLATION")
     if root is not None and scope.get("schema_version") == 2:
-        pb_path = Path(root) / "evidence/r12/full-scope/parent-scope-baseline.json"
+        pb_path = Path(root) / "evidence/r14/full-scope/parent-scope-baseline.json"
         if not pb_path.is_file():
             errors.append("PARENT_SCOPE_BASELINE_MISSING")
         else:
@@ -794,12 +805,12 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
                             if o.get("necessity") == "REQUIRED"}
             if not verified:
                 errors.append("INHERITED_LINEAGE_EMPTY")
-            elif (len(verified) != 92 or len(req_ids) != 106
-                  or len(required_ids) != 14 or len(inherited_map) != 92):
+            elif (len(verified) != 106 or len(req_ids) != 130
+                  or len(required_ids) != 24 or len(inherited_map) != 106):
                 errors.append("COMMITTED_UNIVERSE_COUNT_INVALID")
             if req_ids:
-                expected_base = {f"REQ-AES-{i:03d}" for i in range(1, 93)}
-                expected_active = {f"REQ-AES-{i:03d}" for i in range(93, 107)}
+                expected_base = {f"REQ-AES-{i:03d}" for i in range(1, 107)}
+                expected_active = {f"REQ-AES-{i:03d}" for i in range(107, 131)}
                 if verified_set != expected_base:
                     errors.append("INHERITED_BASELINE_IDS_INVALID")
                 if set(req_ids) != (expected_base | expected_active):
@@ -866,6 +877,8 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
                         continue
                     node = oc_row.get("test_node")
                     want_node = ver_map.get(cid)
+                    if isinstance(want_node, str) and want_node.startswith("planned:"):
+                        want_node = want_node[len("planned:"):]
                     if not _text(node) or not _text(want_node) or node != want_node:
                         errors.append(f"ORACLE_TEST_NODE_MISMATCH:{cid}")
                         continue
@@ -905,39 +918,24 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
                                 for rq in f[2].split(","):
                                     if rq.strip():
                                         case_req_map.setdefault(rq.strip(), set()).add(f[0])
-                    r11_ids: set = set()
-                    r11p = Path(root) / "evidence/r11/full-scope/acceptance-result.json"
-                    if r11p.is_file():
-                        try:
-                            r11d = json.loads(r11p.read_text(encoding="utf-8-sig"))
-                        except Exception:  # noqa: BLE001
-                            r11d = {}
-                        if isinstance(r11d, dict) and isinstance(r11d.get("required_outcomes"), list):
-                            r11_ids = {str(x) for x in r11d["required_outcomes"]}
-                    r11_req = {x[4:] if x.startswith("OUT-") else x for x in r11_ids}
-                    r10_req = verified_set - r11_req
-                    if r11_req != {f"REQ-AES-{i:03d}" for i in range(73, 93)}:
-                        errors.append("INHERITED_PARENT_R11_MISMATCH")
-                    r10_ids = r10_req
+                    parent_rev = str(lin.get("r12_baseline_revision")
+                                     or "2026.12.22-r12")
+                    parent_bundle = str(
+                        lin.get("r12_baseline_bundle_digest")
+                        or prev_bundle.get(parent_rev) or ""
+                    )
+                    parent_evidence = "evidence/r12/full-scope/acceptance-result.json"
                     parent_spec = {
-                        "2026.12.21-r10": {"bundle": prev_bundle.get("2026.12.21-r10"),
-                                           "evidence": "evidence/r10/SELF-CHECK.json",
-                                           "ids": r10_req},
-                        "2026.12.22-r11": {"bundle": prev_bundle.get("2026.12.22-r11"),
-                                           "evidence": "evidence/r11/full-scope/acceptance-result.json",
-                                           "ids": r11_req},
+                        parent_rev: {"bundle": parent_bundle,
+                                     "evidence": parent_evidence,
+                                     "ids": set(verified)}
                     }
-                    if r11_ids and (len(r11_req) != 20 or len(r10_req) != 72):
-                        errors.append("INHERITED_PARTITION_INVALID")
+                    if not parent_bundle or len(verified_set) != 106:
+                        errors.append("INHERITED_PARENT_R12_MISMATCH")
                     for iid, row in sorted(inherited_map.items()):
                         rid = iid[4:] if iid.startswith("OUT-") else iid
                         if verified:
-                            if rid in r11_req:
-                                expected_rev = "2026.12.22-r11"
-                            elif rid in r10_req:
-                                expected_rev = "2026.12.21-r10"
-                            else:
-                                expected_rev = None
+                            expected_rev = parent_rev if rid in verified_set else None
                             spec = parent_spec.get(expected_rev) if expected_rev else None
                             if spec is None or not _text(spec.get("bundle")):
                                 errors.append(f"INHERITED_PARENT_REVISION_UNVERIFIED:{iid}")
@@ -949,7 +947,7 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
                                 pe = row.get("parent_evidence_ref")
                                 evp = Path(root) / spec["evidence"]
                                 ok_ev = pe == spec["evidence"] and evp.is_file()
-                                if ok_ev and expected_rev == "2026.12.22-r11":
+                                if ok_ev:
                                     try:
                                         evd = json.loads(evp.read_text(encoding="utf-8-sig"))
                                     except Exception:  # noqa: BLE001
@@ -1196,7 +1194,7 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
                 # snapshot_digest must equal the actual frozen snapshot manifest
                 found_snap = False
                 for mp in ((Path(root) / "MANIFEST.json",
-                            Path(root) / "evidence/r12/full-scope/snapshot-MANIFEST.json")
+                            Path(root) / "evidence/r14/full-scope/snapshot-MANIFEST.json")
                            if root is not None else ()):
                     if mp.is_file():
                         try:
@@ -1264,7 +1262,7 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
                 rpin = json.loads(rp_file.read_text(encoding="utf-8-sig"))
             except Exception:  # noqa: BLE001
                 rpin = {}
-            zp = Path(root) / "release/aes-0.11.0-plugin.zip"
+            zp = Path(root) / "release/aes-1.0.0-plugin.zip"
             if not zp.is_file() or not isinstance(rpin, dict) \
                     or hashlib.sha256(zp.read_bytes()).hexdigest() != rpin.get("sha256") \
                     or zp.stat().st_size != rpin.get("bytes"):
@@ -1277,7 +1275,7 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
                 lpin = json.loads(lp_file.read_text(encoding="utf-8-sig"))
             except Exception:  # noqa: BLE001
                 lpin = {}
-            raw_dir = Path(root) / "evidence/r12/full-scope/raw"
+            raw_dir = Path(root) / "evidence/r14/full-scope/raw"
             raw_entries = []
             if raw_dir.is_dir():
                 for rp in sorted(raw_dir.glob("*.json")):

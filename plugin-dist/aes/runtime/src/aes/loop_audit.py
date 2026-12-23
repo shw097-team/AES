@@ -123,7 +123,7 @@ def audit_loop(root: str | Path, *, toolchain_path: str | None = None,
         errors.append(f"RCC_ERROR:{exc.code}")
 
     # ---- TRC tool realization ---------------------------------------------
-    tc_path = Path(toolchain_path) if toolchain_path else (root / "core" / "toolchains" / "r12-toolchain.json")
+    tc_path = Path(toolchain_path) if toolchain_path else (root / "core" / "toolchains" / "r14-toolchain.json")
     try:
         tc = _read(tc_path, "TRC_REGISTRY_MISSING")
         if isinstance(tc, dict) and tc.get("errors"):
@@ -167,7 +167,7 @@ def audit_loop(root: str | Path, *, toolchain_path: str | None = None,
         errors.append(f"TRC_ERROR:{exc.code}")
 
     # ---- JIT capability routing decisions ---------------------------------
-    dec_path = Path(decisions_path) if decisions_path else (root / "evidence" / "r12" / "capability-routing-decisions.json")
+    dec_path = Path(decisions_path) if decisions_path else (root / "evidence" / "r14" / "capability-routing-decisions.json")
     try:
         payload = _read(dec_path, "JIT_DECISIONS_MISSING")
         if isinstance(payload, dict) and isinstance(payload.get("tasks"), dict):
@@ -192,7 +192,7 @@ def audit_loop(root: str | Path, *, toolchain_path: str | None = None,
         errors.append(f"JIT_ERROR:{exc.code}")
 
     # ---- EDL real-defect report -------------------------------------------
-    edl_p = Path(edl_path) if edl_path else (root / "evidence" / "r12" / "dogfood" / "edl-r12-report.json")
+    edl_p = Path(edl_path) if edl_path else (root / "evidence" / "r14" / "dogfood" / "edl-r14-report.json")
     try:
         edl = _read(edl_p, "EDL_REPORT_MISSING")
         met = edl.get("metrics", {}) if isinstance(edl, dict) else {}
@@ -228,8 +228,8 @@ def audit_loop(root: str | Path, *, toolchain_path: str | None = None,
                 serrs.append("TRUST_ANCHOR_MISSING")
             else:
                 a_doc = json.loads(a_p.read_text(encoding="utf-8-sig"))
-                led_p = root / "evidence/r12/full-scope/ledger.json"
-                bnd_p = root / "evidence/r12/full-scope/binding.json"
+                led_p = root / "evidence/r14/full-scope/ledger.json"
+                bnd_p = root / "evidence/r14/full-scope/binding.json"
                 led_d = json.loads(led_p.read_text(encoding="utf-8")) if led_p.is_file() else {}
                 bnd_d = json.loads(bnd_p.read_text(encoding="utf-8")) if bnd_p.is_file() else {}
                 if not led_d or not bnd_d:

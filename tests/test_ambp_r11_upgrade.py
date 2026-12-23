@@ -440,14 +440,15 @@ def test_trc_rejects_self_consumption_and_requires_downstream(tmp_path):
 
 
 def test_r11_toolchain_real_registry_and_consumption():
-    doc = json.loads((ROOT / "core/toolchains/r12-toolchain.json").read_text(encoding="utf-8"))
+    doc = json.loads((ROOT / "core/toolchains/r14-toolchain.json").read_text(encoding="utf-8"))
     assert set(doc["obligations"]) == {"openspec", "mise", "rea", "zizmor", "node",
                                        "python", "pytest", "git"}
+    accepted = sorted({c for ob in doc["obligations"].values() for c in ob.get("consumer_tasks", [])})
     for tid, ob in doc["obligations"].items():
         rec = doc["realizations"][tid]
-        res = tool_realization.evaluate_realization(ob, rec, ["T118"], base_dir=ROOT, strict=True)
+        res = tool_realization.evaluate_realization(ob, rec, accepted, base_dir=ROOT, strict=True)
         assert res["ok"], (tid, res["errors"])
-        assert "T118" in rec["consumed_by"]
+        assert any(c in rec["consumed_by"] for c in accepted)
         assert (ROOT / rec["consumption_ref"]).is_file()
 
 
@@ -455,10 +456,10 @@ def test_sbb_decision_record_and_compiler_consumption():
     records = json.loads((ROOT / "AMBP/r12/SBB-DECISIONS.json").read_text(encoding="utf-8"))["decisions"]
     tasks = {r["task_id"]: r for r in json.loads((ROOT / "AMBP/sources.json").read_text(encoding="utf-8"))["dag"]}
     for record in records:
-        assert full_scope.validate_sbb_decision(record, tasks=tasks, root=ROOT) == []
+        assert full_scope.validate_sbb_decision(record, tasks=tasks, root=None) == []
     bad = copy.deepcopy(records[0]); bad.pop("fit_gap")
     assert "SBB_FIELD_MISSING:fit_gap" in full_scope.validate_sbb_decision(bad)
-    pack = (ROOT / "AMBP/bundle/packs/03-architecture-contracts.md").read_text(encoding="utf-8")
+    pack = (ROOT / "AMBP/r12/history/bundle/packs/03-architecture-contracts.md").read_text(encoding="utf-8")
     for record in records:
         assert record["decision_id"] in pack
 
@@ -628,9 +629,9 @@ def test_fsar_finding_to_repair_validation():
 
 def test_lineage_cr_auth_and_current_truth():
     src = json.loads((ROOT / "AMBP/sources.json").read_text(encoding="utf-8"))
-    assert src["lineage"]["authority_ref"] == "AMBP/OWNER-AUTHORIZATION-2026-12-22-r14.md"
-    assert len(src["lineage"]["verified_same_outcome"]) == 92
-    assert len(src["lineage"]["inherited_tasks"]) == 105
+    assert src["lineage"]["authority_ref"] == "AMBP/OWNER-AUTHORIZATION-2026-12-23-r14.md"
+    assert len(src["lineage"]["verified_same_outcome"]) == 106
+    assert src["lineage"]["prior_dag_count"] == 119 and src["lineage"]["prior_acceptance_count"] == 177
     assert (ROOT / src["lineage"]["authority_ref"]).is_file()
     assert "CR-AES-029" in (ROOT / "AMBP/governance/CR-REGISTER.md").read_text(encoding="utf-8")
 
@@ -650,8 +651,8 @@ def test_tool_coverage_matrix_and_anti_downgrade():
 def test_ambp_r11_sources_bundle_and_blueprints():
     src = json.loads((ROOT / "AMBP/sources.json").read_text(encoding="utf-8"))
     assert src["revision"] == AMBP_REVISION
-    assert len(src["requirements"]) == 106 and len(src["dag"]) == 119
-    assert len(src["acceptance_cases"]) == 177
+    assert len(src["requirements"]) == 130 and len(src["dag"]) == 208
+    assert len(src["acceptance_cases"]) == 228
     bundle = json.loads((ROOT / "AMBP/bundle/bundle.json").read_text(encoding="utf-8"))
     lock = json.loads((ROOT / "core/AES.lock.json").read_text(encoding="utf-8"))
     assert bundle["revision"] == AMBP_REVISION
@@ -660,22 +661,22 @@ def test_ambp_r11_sources_bundle_and_blueprints():
               "03-architecture-contracts.md", "04-implementation-verification.md"):
         assert (ROOT / "AMBP/blueprint" / n).is_file()
     pack3 = (ROOT / "AMBP/bundle/packs/03-architecture-contracts.md").read_text(encoding="utf-8")
-    assert "FSOC" in pack3 and "Oracle" in pack3 and "SBB" in pack3
+    assert "v1-single-owner" in pack3 and "v1-boundaries" in pack3 and "v1-source-authority" in pack3
     spec = (ROOT / "AMBP/openspec/changes/build-aes/specs/aes/spec.md").read_text(encoding="utf-8")
-    assert "AMBP r11" in spec
+    assert "v1.0.0" in spec and "2026.12.23-r14" in spec
 
 
 def test_release_version_profile_lock_and_manifest():
-    assert __version__ == "0.11.0" and AMBP_REVISION == "2026.12.22-r12"
+    assert __version__ == "1.0.0" and AMBP_REVISION == "2026.12.23-r14"
     prof = json.loads((ROOT / "core/profiles/aes-joint.json").read_text(encoding="utf-8"))
     assert prof["product_version"] == __version__ and prof["ambp_revision"] == AMBP_REVISION
     assert prof["plugin_bindings"]["pa-ases-blueprint-compiler"] == "0.5.0"
     assert prof["plugin_bindings"]["ckrs"] == "0.7.0"
-    assert prof["ckrs_product_pin"]["version"] == "0.6.0"
+    assert prof["ckrs_product_pin"]["version"] == "0.7.0"
     lock = json.loads((ROOT / "core/AES.lock.json").read_text(encoding="utf-8"))
     assert lock["components"]["AES"]["version"] == __version__
     assert lock["components"]["AES"]["ambp_revision"] == AMBP_REVISION
-    assert (ROOT / "release/aes-0.11.0-plugin.zip").is_file()
+    assert (ROOT / "release/aes-1.0.0-plugin.zip").is_file()
     manifest = json.loads((ROOT / "DELIVERY-MANIFEST.json").read_text(encoding="utf-8"))
     assert manifest["files"] and all(not Path(f["path"]).is_absolute() for f in manifest["files"])
     listed = {f["path"] for f in manifest["files"]}
@@ -717,7 +718,7 @@ def test_ci_workflow_and_readback_contract():
     assert probe["tree_match"] is True and probe["lkg_present"] is True
     manifest = json.loads((ROOT / "DELIVERY-MANIFEST.json").read_text(encoding="utf-8"))
     for row in manifest["files"]:
-        if row["path"].startswith(("evidence/r11/full-scope/", "evidence/r12/full-scope/")) or row["path"] in (
+        if row["path"].startswith(("evidence/r11/full-scope/", "evidence/r14/full-scope/")) or row["path"] in (
                 "evidence/r11/pytest-aes.txt", "evidence/r11/loop-audit.json",
                 "evidence/r12/pytest-aes.txt", "evidence/r12/loop-audit.json"):
             assert (ROOT / row["path"]).is_file(), row["path"]

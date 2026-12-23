@@ -122,7 +122,7 @@ Context、Skill、Harness、Trajectory、Tool Realization、Verification、Evolu
 1. **S0 baseline**：讀 `AGENTS.md`、r12 sources、full scope、CR、6 組 R0；固定 baseline/source index；不可改原上游。
 2. **S1 research consolidation**：R0-01..18 + K/BC/FDE/CORE 中研究包；按 ready 動態解鎖；缺真 raw 即 `LIMITED`，O4 gap 時加 O1b/O3b 節點。
 3. **S2 design freeze**：完成架構/契約/角色/tool registry/78 工作包 no-shrink gate；不得在 gate 前施工。
-4. **S3 compile**：以 Blueprint Compiler canonical 流程編譯 130 REQ/208 DAG/228 AC/六 payload/OpenSpec；目標版本 0.5.0 的 live source/tree/tests/ZIP 尚未全證，依 CR-V1-01/02 保留為 open P0，本 AMBP 用現有已掛載 compiler 產生候選 bundle 並記錄版本邊界。
+4. **S3 compile**：以 Blueprint Compiler canonical 流程編譯 130 REQ/208 DAG/228 AC/六 payload/OpenSpec；CR-V1-01/02 已關閉：Blueprint Compiler 0.5.0／FDE 0.4.0／CKRS 0.7.0 的 live source/tree/archive bytes 由 `binding_v1` 矩陣與負向 drift 審計驗證，bundle 由 canonical sources 重建並 validate。
 5. **S4 audit**：跑全部 13 類自檢：destructive-gap、source-reverse、integration-regression、drift、requirements-coverage、tool-coverage-anti-degradation、feasibility、single-owner、native-e2e-autonomy、unattended-resume、internal-conflict、blocker-linkage、governance-weight。
 6. **S5 repair loop**：`Detect → RCA → Patch → Recompile → Negative + Regression → Recheck`；blocking 必須修補並留存回歸收據；每種根因最多 2 策略、總 3 rounds、resume 不重置。
 7. **S6 fresh review**：以 immutable snapshot、outside anchor、fresh context 做 ABAR/FSAR 分層審查；作者不得自審；0 blocking。
@@ -144,7 +144,7 @@ Context、Skill、Harness、Trajectory、Tool Realization、Verification、Evolu
 8. `single-owner.json`：Main 唯一 writer、Reviewer 無 terminal、No fourth runtime。
 9. `native-e2e-autonomy.json` / `unattended-resume.json`：Goal/Plan/TASKS/DAG/Grant/Effect/Resume 規則、3 rounds/2 strategies、idempotence、UNKNOWN reconcile。
 10. `internal-conflict.json`、`blocker-linkage.json`、`governance-weight.json`：矛盾=0、CR/gap 全有 linked REQ/gate/owner/closure、runtime=0 與 overhead 指標在界內。
-11. `final-gate.json`：所有 structural checks 0 blocking、checker negative receipt 綁定當前 `run_checks.py` sha、fresh independent review schema 完整且綁定 bundle/content/sources digest；若任何 false → `FAIL_CLOSED`。交付 manifest/SHA256SUMS/remote readback 由交付後 `../../delivery/readback-verification.json` 另行 fail-closed 驗證，不由 final-gate 冒充。
+11. `final-gate.json`：13 類 v1 審計 receipt 各自綁定當前 subject/plan/oracle 並有自洽 digest、checker negative receipt PASS、fresh independent review 綁定當前 subject/plan/oracle；任一 stale／false → `FAIL_CLOSED`。交付 manifest/SHA256SUMS/remote readback 另以 `evidence/v1/delivery/` 收據驗證，不由 final-gate 冒充。
 
 自檢通過後仍不可自稱正式 Release；需由 Owner 依真實驗收結果 release。
 
@@ -195,7 +195,7 @@ Context、Skill、Harness、Trajectory、Tool Realization、Verification、Evolu
 每個核心文件至少映射到 PACK02/03/04、R0/DAG 或 lane report；教程 SRC 逐源 disposition 未完成者明列 OPEN，不由 242 機械索引推論語義 PASS；子域藍圖之間的衝突以 Owner/sources 為上位裁決並保留於 `sources.json`、`governance/CR-REGISTER.md`、`../../lanes/`。
 
 ## 11. 結案定義與下一步
-**交付完成**：本 AMBP 130 REQ/208 DAG/228 AC/78 workstreams 通過結構/負例/覆蓋/防降級/可行性/治理檢查；bundle 可獨立 validate；fresh Review ACCEPT；E2E/readback 實證；GitHub 遠端 readback 一致。
+**交付完成條件**：本 AMBP 130 REQ/208 DAG/228 AC/78 workstreams 通過結構/負例/覆蓋/防降級/可行性/治理檢查；bundle validate PASS；fresh independent review、full-scope E2E 與 remote readback 全部以執行後實測收據為準。
 **實作施工入口**：Owner CR + ABAR + AES Grant 後，Main 依 `WORKSTREAMS.tsv`/`dag.tsv` 全量施工；任何只取 R0/K/BC/FDE/CORE 一部分的提案必須拒絕；施工完成以 `orchestrator.verify_accept(MISSION)` + fresh FSAR + real install/rollback/readback 為唯一終態。
 
 ## 12. r14 審查修補註記（相對 r13）

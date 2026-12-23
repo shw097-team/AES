@@ -380,6 +380,26 @@ def test_req_119_negative(tmp_path):
     )
     assert q["ok"] is False and "PREFAB_CONSUMER_OUTPUT_MISMATCH" in q["errors"]
 
+    forged = copy.deepcopy(prefab)
+    forged["consumer_receipt"] = {
+        "kind": prefab_v1.CONSUMPTION_KIND, "schema_version": 1,
+        "prefab_id": prefab["prefab_id"], "version": prefab["version"],
+        "prefab_digest": prefab_v1.prefab_digest(prefab),
+        "consumer": "unrelated_consumer", "task_id": "T-FAKE",
+        "effect": "claimed", "invocation": {
+            "executed": False, "consumer": "unrelated_consumer", "task_id": "T-FAKE",
+            "input_text": "bar foo", "output_text": "X X",
+        },
+    }
+    q = prefab_v1.qualify_prefab(
+        forged, now=NOW, expected_environment=ENV,
+        consumer_receipt=forged["consumer_receipt"],
+    )
+    assert q["ok"] is False
+    assert any("PREFAB_UNKNOWN_CONSUMER" in e for e in q["errors"])
+    assert any("PREFAB_CONSUMER_NOT_EXECUTED" in e for e in q["errors"])
+    assert any("PREFAB_CONSUMER_DIGEST_INVALID" in e for e in q["errors"])
+
     # 8. Evolution via JIT routing rejects one-success prefab, expired prefab,
     # and unbounded evolution.
     d = tmp_path / "jit_one_success"

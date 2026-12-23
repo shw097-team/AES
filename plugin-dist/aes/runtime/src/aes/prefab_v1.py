@@ -39,6 +39,8 @@ _DIGEST_EXCLUDED_KEYS = frozenset(
     {"consumer_receipt", "qualification", "rollback_receipt", "lifecycle", "digest"}
 )
 _SELF_CONSUMERS = frozenset({"prefab_maker", "aes_evolution"})
+VERIFIED_CONSUMERS = frozenset({"fde_assure", "fde_execute", "fde_deliver"})
+CONSUMER_PROTOCOL = "AES_PREFAB_CONSUMER_INVOCATION_V1"
 
 
 class PrefabError(ValueError):
@@ -172,6 +174,7 @@ def make_consumption_receipt(
     receipt = {
         "kind": CONSUMPTION_KIND,
         "schema_version": PREFAB_SCHEMA_VERSION,
+        "consumer_protocol": CONSUMER_PROTOCOL,
         "prefab_id": prefab.get("prefab_id"),
         "version": prefab.get("version"),
         "prefab_digest": prefab_digest(prefab),
@@ -180,6 +183,8 @@ def make_consumption_receipt(
         "task_id": task_id.strip(),
         "invocation": {
             "executed": True,
+            "consumer": consumer.strip(),
+            "task_id": task_id.strip(),
             "input_text": input_text,
             "input_digest": sha256_text(input_text),
             "output_text": output_text,
@@ -188,6 +193,7 @@ def make_consumption_receipt(
     }
     if consumed_at is not None:
         receipt["consumed_at"] = _iso(_parse_time(consumed_at, field="consumed_at"))
+    receipt["receipt_digest"] = sha256_canonical(receipt)
     return receipt
 
 
@@ -334,14 +340,27 @@ def _validate_consumer(prefab: dict, digest: str, receipt, errors: list[str]) ->
         maker = prefab.get("maker")
         if consumer == maker or consumer in _SELF_CONSUMERS:
             errors.append("PREFAB_SELF_CONSUMPTION")
+        elif consumer not in VERIFIED_CONSUMERS:
+            errors.append("PREFAB_UNKNOWN_CONSUMER")
     if not _nonempty_str(receipt.get("effect")):
         errors.append("PREFAB_CONSUMER_MISMATCH:effect")
+    if receipt.get("consumer_protocol") != CONSUMER_PROTOCOL:
+        errors.append("PREFAB_CONSUMER_PROTOCOL_MISMATCH")
+    body = {k: v for k, v in receipt.items() if k != "receipt_digest"}
+    if receipt.get("receipt_digest") != sha256_canonical(body):
+        errors.append("PREFAB_CONSUMER_DIGEST_INVALID")
     if not _nonempty_str(receipt.get("task_id")):
         errors.append("PREFAB_CONSUMER_MISMATCH:task_id")
     invocation = receipt.get("invocation")
     if not isinstance(invocation, dict):
         errors.append("PREFAB_CONSUMER_INVOCATION_MISSING")
         return
+    if invocation.get("executed") is not True:
+        errors.append("PREFAB_CONSUMER_NOT_EXECUTED")
+    if invocation.get("consumer") != receipt.get("consumer"):
+        errors.append("PREFAB_CONSUMER_INVOCATION_CONSUMER_MISMATCH")
+    if invocation.get("task_id") != receipt.get("task_id"):
+        errors.append("PREFAB_CONSUMER_INVOCATION_TASK_MISMATCH")
     input_text = invocation.get("input_text")
     output_text = invocation.get("output_text")
     if not isinstance(input_text, str) or not isinstance(output_text, str):
@@ -359,6 +378,8 @@ def _validate_consumer(prefab: dict, digest: str, receipt, errors: list[str]) ->
         errors.append("PREFAB_CONSUMER_INPUT_DIGEST_MISMATCH")
     if invocation.get("output_digest") not in (None, actual_out):
         errors.append("PREFAB_CONSUMER_OUTPUT_DIGEST_MISMATCH")
+    if invocation.get("input_digest") is None or invocation.get("output_digest") is None:
+        errors.append("PREFAB_CONSUMER_DIGEST_MISSING")
 
 
 def _validate_environment(prefab: dict, expected_environment, errors: list[str]) -> None:

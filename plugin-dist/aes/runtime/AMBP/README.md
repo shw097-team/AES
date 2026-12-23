@@ -1,7 +1,7 @@
 # AES v1.0.0 AMBP 完整微重構升級 r14 定案（`2026.12.23-r14`）
 
 **狀態：`AMBP_AUTHORIZED_FOR_CONSTRUCTION`**  
-AES v1.0.0 全棧已依 r14 AMBP 全量落地並通過本地實作、v1 exact tests、13 類審計、fresh independent review、r14 full-scope acceptance 與 Mission E2E；CR-V1-01..20 全部 `CLOSED_V1_LOCAL_TESTED`（`AMBP/OWNER-AUTHORIZATION-2026-12-23-v1-loop.md`、`evidence/v1/cr-closure/CR-CLOSURE.json`）。本地證據 `TEST_ENV_ONLY`、`host_authenticity_verified=false`。
+AES v1.0.0 全棧已依 r14 AMBP 全量實作與本地測試；CR-V1-01..20 全部 `CLOSED_V1_LOCAL_TESTED`（`AMBP/OWNER-AUTHORIZATION-2026-12-23-v1-loop.md`、`evidence/v1/cr-closure/CR-CLOSURE.json`）。fresh independent review、r14 full-scope acceptance 與 Mission E2E 一律以執行後 `evidence/v1/review/`、`evidence/r14/full-scope/` 的實測收據為準，不在此預先宣稱；本地證據 `TEST_ENV_ONLY`、`host_authenticity_verified=false`。
 
 - **Canonical 規模**：130 REQ（r12 106 + v1 24）／208 DAG／228 AC／89 workstream rows（78 具名工作包 + 11 gates）／229 canonical tools／30 ADR／20 CR
 - **Bundle**：digest `3bfb9bf05124b225904afa37799c16b7329733fbdec2563c053c5d0099d4dde4`；content_digest `911fe03d0b23c23d9cd2c82988c2a55271b7d5ebfa61f7045c88b5c665407b39`；6 member；scope_state `OPEN`

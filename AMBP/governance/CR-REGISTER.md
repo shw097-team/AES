@@ -53,3 +53,8 @@
   - CR-AES-018
   - CR-AES-019
   - CR-AES-020
+
+
+## Closure receipt (v1.0.0 local test)
+
+- `CR-CLOSURE-RECORDED`: 20/20 CR-V1 rows `CLOSED_V1_LOCAL_TESTED`; owner decision `OWNER_DECISION_RECORDED` via `AMBP/OWNER-AUTHORIZATION-2026-12-23-v1-loop.md` (sha256 `3f9378cdd5a6c395397f68f8ea9826c2287e8f263ac01cbddcf4b6928f3a42db`); closure evidence `evidence/v1/cr-closure/CR-CLOSURE.json`.

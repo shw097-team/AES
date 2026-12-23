@@ -7,6 +7,6 @@
 - **Admitted scope**：130 REQ（r12 106 + v1 24）、208 DAG（78 workstreams + 11 gates + 119 r12 retained）、228 AC；六族全量 active（R0 18、E/K/BC/FDE/CORE 各 12），不得縮成 MVP/切片。
 - **Implementation entry**：以 `WORKSTREAMS.tsv`/`dag.tsv` 為唯一施工清單；Main 唯一 canonical writer；E01 始於 G06 之後，G07 必須在 E01–E12 全量完成後（E11/E12 → G07 → G08）。
 - **Verification**：`python -B ../../scripts/run_checks.py`；`python -B ../../scripts/run_checker_negative_tests.py`；`python -B ../../scripts/verify_delivery.py`；`PYTHONPATH=<AES-PA-ASES/src> python -B -m pa_ases bundle-info --bundle bundle`。
-- **Runtime gate**：v1.0.0 runtime/Release 尚未實作；進入變更 repo 施工前取得 Owner CR/ABAR/Grant 並留下 Grant/Lease/Effect 收據；以 `orchestrator.verify_accept(MISSION)` + fresh FSAR + 真入口 install/readback/rollback 為終態。
+- **Runtime gate**：v1.0.0 runtime 已全量落地；`evidence/v1/cr-closure/CR-CLOSURE.json` 關閉 20 CR；v1 exact tests/13 audits/fresh FSAR/full-scope Mission E2E/install-readback-LKG 均留存；終態仍僅由 `orchestrator.verify_accept(MISSION)` 寫入。
 - **Open execution CRs**：20 條（17 P0 + 3 P1），見 `governance/CR-REGISTER.tsv`；P0 必須於對應 Gate 前關閉。
 - **Boundary**：`TEST_ENV_ONLY`；`host_authenticity_verified=false`；`LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED`；CEE `DESCRIPTIVE_ONLY`。

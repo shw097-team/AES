@@ -234,7 +234,15 @@ def build_version_matrix(repo_root: str | Path, workspace_root: str | Path | Non
         "claim_ceiling": CLAIM_CEILING,
         "host_authenticity_verified": False,
     }
-    matrix["matrix_digest"] = canonical_digest(matrix)
+    # Git commit/tree metadata changes on every delivery commit while the
+    # artifact bytes and live bindings stay identical.  Exclude those volatile
+    # fields from the stable matrix digest so audit receipts remain bound to
+    # the current artifact state across commits; the commit/tree fields remain
+    # visible in the matrix for provenance.
+    stable = json.loads(json.dumps(matrix, ensure_ascii=False))
+    stable["aes"].pop("commit", None)
+    stable["aes"].pop("tree", None)
+    matrix["matrix_digest"] = canonical_digest(stable)
     return matrix
 
 

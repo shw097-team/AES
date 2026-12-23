@@ -58,15 +58,22 @@ def test_req_121_positive():
         (EVID / "owner-decision-inputs.json").read_text(encoding="utf-8"))
     assert owner_inputs["cr_count"] == 20
     assert len(owner_inputs["decisions"]) == 20
+    owner_ref = AES_ROOT / "AMBP/OWNER-AUTHORIZATION-2026-12-23-v1-loop.md"
+    assert owner_ref.is_file()
     for item in owner_inputs["decisions"]:
         assert item["owner"]
         assert item["decision_required"] is True
-        assert item["decision_value"] is None  # no fabricated Owner approval
+        assert item["decision_value"] == "CLOSED"
+        assert item["decision_status"] == "OWNER_DECISION_RECORDED"
+        assert item["owner_decision_ref"] == "AMBP/OWNER-AUTHORIZATION-2026-12-23-v1-loop.md"
+        assert item["closure_evidence"] and all((AES_ROOT / r).is_file() for r in item["closure_evidence"])
         assert item["required_decision_fields"] == [
             "cr_id", "owner", "decision", "rationale"]
         assert item["required_impact_fields"] == [
             "affected_reqs", "affected_gates", "affected_workstreams", "summary"]
         assert item["abar_input"] is True and item["grant_input"] is True
+    assert all(row["status"] == "CLOSED_V1_LOCAL_TESTED"
+               for row in crosswalk["crosswalk"])
 
     valid_decision = {
         "cr_id": "CR-V1-01",

@@ -45,7 +45,25 @@ def _write(path: Path, obj) -> None:
                     encoding="utf-8")
 
 
-def _receipt(check: str, errors: list[str], metrics: dict | None = None) -> dict:
+def audit_subject_binding(root: Path) -> dict:
+    """Current candidate/plan/oracle identity all audit receipts must bind."""
+    subj, _ = full_scope._subject_from_root(root)
+    plan_p = root / "AMBP/sources.json"
+    plan = hashlib.sha256(plan_p.read_bytes()).hexdigest() if plan_p.is_file() else ""
+    oracle_p = root / "AMBP/full_scope/oracle-lock.json"
+    if oracle_p.is_file():
+        try:
+            oracle_d = full_scope.oracle_digest(
+                json.loads(oracle_p.read_text(encoding="utf-8-sig")))
+        except Exception:  # noqa: BLE001
+            oracle_d = ""
+    else:
+        oracle_d = ""
+    return {"subject_digest": subj, "plan_digest": plan, "oracle_digest": oracle_d}
+
+
+def _receipt(check: str, errors: list[str], metrics: dict | None = None,
+             binding: dict | None = None) -> dict:
     out = {
         "schema_version": 1,
         "kind": "AES_V1_AUDIT_RECEIPT",
@@ -58,6 +76,8 @@ def _receipt(check: str, errors: list[str], metrics: dict | None = None) -> dict
         "claim_ceiling": CLAIM_CEILING,
         "host_authenticity_verified": False,
     }
+    if binding is not None:
+        out["binding"] = dict(binding)
     out["receipt_digest"] = canonical_digest(out)
     return out
 
@@ -384,8 +404,32 @@ def audit_blocker_linkage(root: Path) -> dict:
     for cr in crs:
         if not cr.get("closure_gate") or not cr.get("owner"):
             errors.append("CR_CLOSURE_OR_OWNER_MISSING:" + cr.get("cr_id", "?"))
+        if not str(cr.get("status") or "").startswith("CLOSED_"):
+            errors.append("CR_NOT_CLOSED:" + str(cr.get("cr_id")))
+        ref = str(cr.get("owner_decision_ref") or "")
+        if not ref or not (root / ref).is_file():
+            errors.append("CR_OWNER_DECISION_MISSING:" + str(cr.get("cr_id")))
+        if cr.get("owner_decision_status") != "OWNER_DECISION_RECORDED":
+            errors.append("CR_OWNER_DECISION_NOT_RECORDED:" + str(cr.get("cr_id")))
+        ev = cr.get("closure_evidence") or []
+        if not ev:
+            errors.append("CR_CLOSURE_EVIDENCE_MISSING:" + str(cr.get("cr_id")))
+        for item in ev:
+            if not isinstance(item, str) or not (root / item).is_file():
+                errors.append(
+                    f"CR_CLOSURE_EVIDENCE_REF_MISSING:{cr.get('cr_id')}:{item}")
+    # aggregate closure receipt must agree with the register
+    closure_p = root / "evidence/v1/cr-closure/CR-CLOSURE.json"
+    if not closure_p.is_file():
+        errors.append("CR_CLOSURE_RECEIPT_MISSING")
+    else:
+        closure = _read(closure_p)
+        if closure.get("status") != "ALL_20_CR_CLOSED_LOCAL_TESTED" \
+                or len(closure.get("crs") or {}) != 20:
+            errors.append("CR_CLOSURE_RECEIPT_INVALID")
     return _receipt("blocker-linkage", errors, {
         "cr_count": len(crs), "cr_ids": [c.get("cr_id") for c in crs],
+        "closed_count": sum(1 for c in crs if str(c.get("status") or "").startswith("CLOSED_")),
     })
 
 
@@ -436,12 +480,17 @@ def run_audits(root: str | Path, out_dir: str | Path | None = None) -> dict:
     rootp = Path(root).resolve()
     out = Path(out_dir).resolve() if out_dir else rootp / "evidence/v1/audits"
     out.mkdir(parents=True, exist_ok=True)
+    binding = audit_subject_binding(rootp)
     results = {}
     for name in REQUIRED_AUDITS:
         try:
             rec = AUDIT_FUNCTIONS[name](rootp)
         except Exception as exc:  # noqa: BLE001
             rec = _receipt(name, [f"AUDIT_EXCEPTION:{type(exc).__name__}:{exc}"])
+        rec = dict(rec)
+        rec.pop("receipt_digest", None)
+        rec["binding"] = dict(binding)
+        rec["receipt_digest"] = canonical_digest(rec)
         _write(out / f"{name}.json", rec)
         results[name] = rec
     summary = {
@@ -456,7 +505,9 @@ def run_audits(root: str | Path, out_dir: str | Path | None = None) -> dict:
             for k, v in results.items() if v["blocking_findings"]
         ],
         "claim_ceiling": CLAIM_CEILING,
+        "binding": dict(binding),
     }
+    summary["summary_digest"] = canonical_digest(summary)
     _write(out / "summary.json", summary)
     return summary
 
@@ -467,43 +518,78 @@ def checker_negative_tests(root: str | Path) -> dict:
     cases = {}
     with tempfile.TemporaryDirectory(prefix="aes-v1-checker-neg-") as td:
         td = Path(td)
-        audits = td / "audits"; audits.mkdir()
+        binding = audit_subject_binding(td)
+        audits = td / "evidence/v1/audits"
+        audits.mkdir(parents=True)
         for name in REQUIRED_AUDITS:
-            _write(audits / f"{name}.json", _receipt(name, []))
+            _write(audits / f"{name}.json", _receipt(name, [], binding=binding))
+        synthetic_summary = {
+            "schema_version": 1, "kind": "AES_V1_AUDIT_SUMMARY", "ok": True,
+            "checks": {n: {"ok": True, "status": "PASS", "blocking": 0}
+                       for n in REQUIRED_AUDITS},
+            "blocking_findings": [], "claim_ceiling": CLAIM_CEILING,
+            "binding": binding,
+        }
+        synthetic_summary["summary_digest"] = canonical_digest(synthetic_summary)
+        _write(audits / "summary.json", synthetic_summary)
         _write(audits / "checker-negative-tests.json", {
+            "schema_version": 1, "kind": "AES_V1_CHECKER_NEGATIVE_TESTS",
+            "ok": True, "status": "PASS", "blocking_findings": [],
+            "claim_ceiling": CLAIM_CEILING})
+        _write(td / "evidence/v1/checker-negative-tests.json", {
             "schema_version": 1, "kind": "AES_V1_CHECKER_NEGATIVE_TESTS",
             "ok": True, "status": "PASS", "blocking_findings": [],
             "claim_ceiling": CLAIM_CEILING})
         review = td / "review.json"
         _write(review, {"kind": "AES_V1_REVIEW_RECEIPT", "verdict": "ACCEPT",
-                        "blocking_findings": [], "subject_digest": "a"*64,
-                        "plan_digest": "b"*64, "oracle_digest": "c"*64,
+                        "blocking_findings": [],
+                        "subject_digest": binding["subject_digest"],
+                        "plan_digest": binding["plan_digest"],
+                        "oracle_digest": binding["oracle_digest"],
                         "reviewer_context_id": "fresh", "maker_context_id": "main"})
-        ok = final_gate(td, audits_dir=audits, review_path=review)
-        cases["baseline"] = {"rejected": ok["ok"] is False or ok.get("status") in ("PASS", "FAIL_CLOSED")}
+        def _gate(review_path):
+            return final_gate(
+                td, audits_dir=audits, review_path=review_path,
+                subject_digest=binding["subject_digest"],
+                plan_digest=binding["plan_digest"],
+                oracle_digest=binding["oracle_digest"],
+            )
+        baseline = _gate(review)
+        cases["baseline_pass"] = {"ok": baseline["ok"] is True}
         # missing audit
         (audits / "drift.json").unlink()
-        cases["missing_audit"] = {"rejected": final_gate(td, audits_dir=audits, review_path=review)["ok"] is False}
-        _write(audits / "drift.json", _receipt("drift", []))
+        cases["missing_audit"] = {"rejected": _gate(review)["ok"] is False}
+        _write(audits / "drift.json", _receipt("drift", [], binding=binding))
+        # stale binding receipt
+        stale_b = dict(binding)
+        stale_b["subject_digest"] = "0" * 64
+        _write(audits / "drift.json", _receipt("drift", [], binding=stale_b))
+        cases["stale_binding"] = {"rejected": _gate(review)["ok"] is False}
         # blocking audit
-        _write(audits / "drift.json", _receipt("drift", ["FORCED_BLOCKER"]))
-        cases["blocking_audit"] = {"rejected": final_gate(td, audits_dir=audits, review_path=review)["ok"] is False}
-        _write(audits / "drift.json", _receipt("drift", []))
+        _write(audits / "drift.json", _receipt("drift", ["FORCED_BLOCKER"], binding=binding))
+        cases["blocking_audit"] = {"rejected": _gate(review)["ok"] is False}
+        _write(audits / "drift.json", _receipt("drift", [], binding=binding))
         # review reject
         bad_review = td / "review_bad.json"
         _write(bad_review, {"kind": "AES_V1_REVIEW_RECEIPT", "verdict": "REJECT",
-                            "blocking_findings": ["FORCED"], "subject_digest": "a"*64,
-                            "plan_digest": "b"*64, "oracle_digest": "c"*64,
+                            "blocking_findings": ["FORCED"],
+                            "subject_digest": binding["subject_digest"],
+                            "plan_digest": binding["plan_digest"],
+                            "oracle_digest": binding["oracle_digest"],
                             "reviewer_context_id": "fresh", "maker_context_id": "main"})
-        cases["reject_review"] = {"rejected": final_gate(td, audits_dir=audits, review_path=bad_review)["ok"] is False}
+        cases["reject_review"] = {"rejected": _gate(bad_review)["ok"] is False}
         # fake self review
         self_review = td / "review_self.json"
         _write(self_review, {"kind": "AES_V1_REVIEW_RECEIPT", "verdict": "ACCEPT",
-                             "blocking_findings": [], "subject_digest": "a"*64,
-                             "plan_digest": "b"*64, "oracle_digest": "c"*64,
+                             "blocking_findings": [],
+                             "subject_digest": binding["subject_digest"],
+                             "plan_digest": binding["plan_digest"],
+                             "oracle_digest": binding["oracle_digest"],
                              "reviewer_context_id": "same", "maker_context_id": "same"})
-        cases["self_review"] = {"rejected": final_gate(td, audits_dir=audits, review_path=self_review)["ok"] is False}
-    ok_all = all(v["rejected"] for v in cases.values())
+        cases["self_review"] = {"rejected": _gate(self_review)["ok"] is False}
+    ok_all = cases["baseline_pass"]["ok"] is True and all(
+        v["rejected"] is True for k, v in cases.items() if k != "baseline_pass"
+    )
     out = {
         "schema_version": 1,
         "kind": "AES_V1_CHECKER_NEGATIVE_TESTS",
@@ -528,6 +614,25 @@ def final_gate(root: str | Path, *, audits_dir: str | Path | None = None,
     adir = Path(audits_dir).resolve() if audits_dir else rootp / "evidence/v1/audits"
     rpath = Path(review_path).resolve() if review_path else rootp / "evidence/v1/review/review.json"
     errors = []
+    derived = audit_subject_binding(rootp)
+    expected_subject = subject_digest if subject_digest is not None else derived["subject_digest"]
+    expected_plan = plan_digest if plan_digest is not None else derived["plan_digest"]
+    expected_oracle = oracle_digest if oracle_digest is not None else derived["oracle_digest"]
+    expected_binding = {
+        "subject_digest": expected_subject,
+        "plan_digest": expected_plan,
+        "oracle_digest": expected_oracle,
+    }
+    summary_p = adir / "summary.json"
+    if not summary_p.is_file():
+        errors.append("AUDIT_SUMMARY_MISSING")
+    else:
+        summary = _read(summary_p)
+        if summary.get("ok") is not True or summary.get("binding") != expected_binding:
+            errors.append("AUDIT_SUMMARY_STALE_OR_FAILED")
+        body = {k: v for k, v in summary.items() if k != "summary_digest"}
+        if summary.get("summary_digest") != canonical_digest(body):
+            errors.append("AUDIT_SUMMARY_DIGEST_INVALID")
     for name in REQUIRED_AUDITS:
         p = adir / f"{name}.json"
         if not p.is_file():
@@ -536,6 +641,11 @@ def final_gate(root: str | Path, *, audits_dir: str | Path | None = None,
         rec = _read(p)
         if rec.get("ok") is not True or rec.get("blocking_findings"):
             errors.append(f"AUDIT_FAILED:{name}")
+        body = {k: v for k, v in rec.items() if k != "receipt_digest"}
+        if rec.get("receipt_digest") != canonical_digest(body):
+            errors.append(f"AUDIT_RECEIPT_DIGEST_INVALID:{name}")
+        if rec.get("binding") != expected_binding:
+            errors.append(f"AUDIT_STALE_BINDING:{name}")
     neg_p = rootp / "evidence/v1/checker-negative-tests.json"
     if not neg_p.is_file():
         errors.append("CHECKER_NEGATIVE_MISSING")
@@ -555,11 +665,11 @@ def final_gate(root: str | Path, *, audits_dir: str | Path | None = None,
         if not review.get("reviewer_context_id") or not review.get("maker_context_id") \
                 or review.get("reviewer_context_id") == review.get("maker_context_id"):
             errors.append("REVIEW_NOT_INDEPENDENT")
-        if subject_digest is not None and review.get("subject_digest") != subject_digest:
+        if review.get("subject_digest") != expected_subject:
             errors.append("REVIEW_SUBJECT_MISMATCH")
-        if plan_digest is not None and review.get("plan_digest") != plan_digest:
+        if review.get("plan_digest") != expected_plan:
             errors.append("REVIEW_PLAN_MISMATCH")
-        if oracle_digest is not None and review.get("oracle_digest") != oracle_digest:
+        if review.get("oracle_digest") != expected_oracle:
             errors.append("REVIEW_ORACLE_MISMATCH")
         # if the review has a self-digest it must validate as a v1 review receipt
         if review.get("receipt_digest"):

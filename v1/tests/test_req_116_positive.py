@@ -27,7 +27,10 @@ def test_req_116_positive(tmp_path):
     assert res["ok"] is True and "repair-1" in res["invalidated_tasks"]
     assert res["stale_reviewer_receipts"] >= 1 and res["stale_acceptance_bindings"] >= 1
     assert res["applied_effects_preserved"] >= 1
-    assert res["affected_stage_closure"]["policy"] == "GLOBAL_FAIL_CLOSED_ON_PLAN_REVISION"
+    assert res["affected_stage_closure"]["policy"] == "EARLIEST_AFFECTED_STAGE_CLOSURE"
+    assert res["carried_forward_results"] >= 1
+    assert set(res["unaffected_tasks"]) >= {"t1", "t2"}
+    assert res["affected_stage_closure"]["policy"] == "EARLIEST_AFFECTED_STAGE_CLOSURE"
     with tx(state) as con:
         assert con.execute("SELECT status FROM reviewer_receipts WHERE receipt_id='rev-old'").fetchone()[0] == "STALE"
         assert con.execute("SELECT status FROM acceptance_bindings WHERE binding_id='acb-old'").fetchone()[0] == "STALE"

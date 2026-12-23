@@ -36,51 +36,28 @@ def _valid_prefab() -> dict:
         "environment": dict(ENV),
         "created_at": NOW,
         "expires_at": "2027-12-31T00:00:00Z",
+        "workload": {
+            "kind": "TEXT_REWRITE_V1", "pattern": "foo|bar", "replacement": "X",
+            "required_pattern": "[a-z ]+", "max_length": 40,
+        },
         "positive_replay": [
-            {
-                "case_id": "pos-1",
-                "input_digest": _hex("positive-input-1"),
-                "output_digest": _hex("positive-output-1"),
-                "passed": True,
-            },
-            {
-                "case_id": "pos-2",
-                "input_digest": _hex("positive-input-2"),
-                "output_digest": _hex("positive-output-2"),
-                "passed": True,
-            },
+            {"case_id": "pos-1", "input_text": "foo bar", "expected_output": "X X"},
+            {"case_id": "pos-2", "input_text": "alpha bar", "expected_output": "alpha X"},
+            {"case_id": "pos-3", "input_text": "bar foo", "expected_output": "X X"},
         ],
         "negative_replay": [
-            {
-                "case_id": "neg-1",
-                "input_digest": _hex("negative-input-1"),
-                "expected": "REJECT",
-                "observed": "REJECT",
-                "passed": True,
-            },
-            {
-                "case_id": "neg-2",
-                "input_digest": _hex("negative-input-2"),
-                "expected": "REJECT",
-                "observed": "REJECT",
-                "passed": True,
-            },
+            {"case_id": "neg-1", "input_text": "FOO", "expected": "REJECT"},
+            {"case_id": "neg-2", "input_text": "a" * 50, "expected": "REJECT"},
         ],
-        "bounds": {
-            "bounded": True,
-            "max_rounds": 2,
-            "unbounded_self_rewrite": False,
-        },
+        "bounds": {"bounded": True, "max_rounds": 2, "unbounded_self_rewrite": False},
         "rollback": {"strategy": "RESTORE_LAST_KNOWN_GOOD", "ref": "prefab://lkg"},
         "fallback": {"mode": "NATIVE_DIRECT", "ref": "native-codex"},
     }
-    receipt = prefab_v1.make_consumption_receipt(
-        prefab,
-        consumer="fde_assure",
+    prefab["consumer_receipt"] = prefab_v1.make_consumption_receipt(
+        prefab, consumer="fde_assure",
         effect="Reused verified repair prefab for bounded v1 repair lane",
-        consumed_at=NOW,
+        task_id="T-V1-PREFAB-REUSE", input_text="bar foo", consumed_at=NOW,
     )
-    prefab["consumer_receipt"] = receipt
     return prefab
 
 
@@ -129,7 +106,7 @@ def test_req_119_positive(tmp_path):
     assert qual["ok"] is True, qual["errors"]
     assert qual["status"] == "QUALIFIED"
     assert qual["lifecycle_state"] == "QUALIFIED"
-    assert qual["positive_cases"] == 2 and qual["negative_cases"] == 2
+    assert qual["positive_cases"] == 3 and qual["negative_cases"] == 2
     assert qual["claim_ceiling"] == "TEST_ENV_ONLY"
     assert qual["host_authenticity_verified"] is False
     qual_repeat = prefab_v1.qualify_prefab(

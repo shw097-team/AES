@@ -37,42 +37,25 @@ def _valid_prefab(consumer: str = "fde_assure") -> dict:
         "environment": dict(ENV),
         "created_at": NOW,
         "expires_at": "2027-12-31T00:00:00Z",
+        "workload": {
+            "kind": "TEXT_REWRITE_V1", "pattern": "foo|bar", "replacement": "X",
+            "required_pattern": "[a-z ]+", "max_length": 40,
+        },
         "positive_replay": [
-            {
-                "case_id": "pos-1",
-                "input_digest": _hex("p-in-1"),
-                "output_digest": _hex("p-out-1"),
-                "passed": True,
-            },
-            {
-                "case_id": "pos-2",
-                "input_digest": _hex("p-in-2"),
-                "output_digest": _hex("p-out-2"),
-                "passed": True,
-            },
+            {"case_id": "pos-1", "input_text": "foo bar", "expected_output": "X X"},
+            {"case_id": "pos-2", "input_text": "alpha bar", "expected_output": "alpha X"},
         ],
         "negative_replay": [
-            {
-                "case_id": "neg-1",
-                "input_digest": _hex("n-in-1"),
-                "expected": "REJECT",
-                "observed": "REJECT",
-                "passed": True,
-            },
-            {
-                "case_id": "neg-2",
-                "input_digest": _hex("n-in-2"),
-                "expected": "REJECT",
-                "observed": "REJECT",
-                "passed": True,
-            },
+            {"case_id": "neg-1", "input_text": "FOO", "expected": "REJECT"},
+            {"case_id": "neg-2", "input_text": "a" * 50, "expected": "REJECT"},
         ],
         "bounds": {"bounded": True, "max_rounds": 2, "unbounded_self_rewrite": False},
         "rollback": {"strategy": "RESTORE_LAST_KNOWN_GOOD", "ref": "prefab://lkg"},
         "fallback": {"mode": "NATIVE_DIRECT", "ref": "native-codex"},
     }
     prefab["consumer_receipt"] = prefab_v1.make_consumption_receipt(
-        prefab, consumer=consumer, effect="consumed by real downstream consumer", consumed_at=NOW
+        prefab, consumer=consumer, effect="consumed by real downstream consumer",
+        task_id="T-V1-PREFAB-REUSE", input_text="bar foo", consumed_at=NOW,
     )
     return prefab
 
@@ -369,13 +352,33 @@ def test_req_119_negative(tmp_path):
 
     self_consumed = copy.deepcopy(prefab)
     self_consumed["consumer_receipt"] = prefab_v1.make_consumption_receipt(
-        self_consumed, consumer="aes_evolution", effect="self consumed", consumed_at=NOW
+        self_consumed, consumer="aes_evolution", effect="self consumed",
+        task_id="T-SELF", input_text="bar foo", consumed_at=NOW
     )
     q = prefab_v1.qualify_prefab(
         self_consumed, now=NOW, expected_environment=ENV,
         consumer_receipt=self_consumed["consumer_receipt"],
     )
     assert q["ok"] is False and "PREFAB_SELF_CONSUMPTION" in q["errors"]
+
+    fabricated = copy.deepcopy(prefab)
+    fabricated["positive_replay"] = [
+        {"case_id": "fake-1", "input_digest": "a"*64, "output_digest": "b"*64, "passed": True},
+        {"case_id": "fake-2", "input_digest": "c"*64, "output_digest": "d"*64, "passed": True},
+    ]
+    q = prefab_v1.qualify_prefab(
+        fabricated, now=NOW, expected_environment=ENV,
+        consumer_receipt=fabricated["consumer_receipt"],
+    )
+    assert q["ok"] is False and any("POSITIVE_REPLAY_INVALID" in e for e in q["errors"])
+
+    bad_consumer = copy.deepcopy(prefab)
+    bad_consumer["consumer_receipt"]["invocation"]["output_text"] = "forged output"
+    q = prefab_v1.qualify_prefab(
+        bad_consumer, now=NOW, expected_environment=ENV,
+        consumer_receipt=bad_consumer["consumer_receipt"],
+    )
+    assert q["ok"] is False and "PREFAB_CONSUMER_OUTPUT_MISMATCH" in q["errors"]
 
     # 8. Evolution via JIT routing rejects one-success prefab, expired prefab,
     # and unbounded evolution.

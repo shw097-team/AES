@@ -158,7 +158,8 @@ def load_cr_register(path: str | Path) -> list[dict]:
     target = Path(path)
     with target.open("r", encoding="utf-8", newline="") as handle:
         reader = csv.DictReader(handle, delimiter="\t")
-        if tuple(reader.fieldnames or ()) != CR_TSV_HEADERS:
+        names = tuple(reader.fieldnames or ())
+        if names[:len(CR_TSV_HEADERS)] != CR_TSV_HEADERS:
             raise ValueError(
                 f"CR register headers invalid: {reader.fieldnames!r}")
         rows: list[dict] = []
@@ -175,6 +176,12 @@ def load_cr_register(path: str | Path) -> list[dict]:
                 "closure_required": (raw.get("closure_required") or "").strip(),
                 "owner": (raw.get("owner") or "").strip(),
                 "status": (raw.get("status") or "").strip(),
+                "closure_evidence": [
+                    x.strip() for x in (raw.get("closure_evidence") or "").split(";")
+                    if x.strip()
+                ],
+                "owner_decision_ref": (raw.get("owner_decision_ref") or "").strip(),
+                "owner_decision_status": (raw.get("owner_decision_status") or "").strip(),
             }
             row["namespace"] = cr_namespace_of(row["cr_id"])
             rows.append(row)
@@ -239,6 +246,11 @@ def validate_cr_register(crs, *, known_req_ids=None, strict_count: bool = True) 
         if not isinstance(gates, list) or not gates:
             if not _text(cr.get("closure_gate")):
                 errors.add(f"CR_CLOSURE_GATE_MISSING:{cid}")
+        if _text(cr.get("status")) and str(cr.get("status")).startswith("CLOSED"):
+            if not _text(cr.get("owner_decision_ref")):
+                errors.add(f"CLOSED_CR_OWNER_DECISION_REF_MISSING:{cid}")
+            if not (cr.get("closure_evidence") or []):
+                errors.add(f"CLOSED_CR_EVIDENCE_MISSING:{cid}")
     if strict_count and len(crs) == EXPECTED_CR_COUNT and seen != set(expected_cr_ids()):
         errors.add("CR_ID_SET_INVALID")
     return sorted(errors)
@@ -382,14 +394,21 @@ def build_owner_decision_inputs(crs, *, source: str | None = None) -> dict:
     """
     rows = []
     for cr in crs:
+        closed = str(cr.get("status") or "").startswith("CLOSED")
+        decision_value = "CLOSED" if closed else None
+        decision_status = (cr.get("owner_decision_status") or
+                           ("OWNER_DECISION_RECORDED" if closed else
+                            "OWNER_DECISION_PENDING_INPUT"))
         rows.append({
             "cr_id": cr["cr_id"],
             "severity": cr.get("severity"),
             "owner": cr.get("owner"),
             "namespace": cr.get("namespace") or cr_namespace_of(cr["cr_id"]),
             "decision_required": True,
-            "decision_value": None,
-            "decision_status": "OWNER_DECISION_PENDING_INPUT",
+            "decision_value": decision_value,
+            "decision_status": decision_status,
+            "owner_decision_ref": cr.get("owner_decision_ref") or None,
+            "closure_evidence": list(cr.get("closure_evidence") or []),
             "linked_reqs": list(cr.get("linked_req_ids") or
                                 [f"REQ-AES-{n:03d}" for n in cr.get("linked_reqs", [])]),
             "closure_gates": list(cr.get("closure_gates") or

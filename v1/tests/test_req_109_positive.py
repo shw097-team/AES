@@ -22,3 +22,11 @@ def test_req_109_positive(tmp_path):
     routes = {r: oirp_v1.route_request(r, "CREATE") for r in oirp_v1.ROUTE_PATHS}
     assert set(routes) == set(oirp_v1.ROUTE_PATHS)
     assert all(oirp_v1.route_request("NATIVE_DIRECT", p)["compile_path"] == p for p in oirp_v1.COMPILE_PATHS)
+
+    impact = oirp_v1.delta_impact(
+        {"requirements": [{"id": "REQ-AES-001"}], "requirement_traceability": [], "dag": []},
+        {"added_requirements": ["REQ-AES-131"]},
+    )
+    assert "REQ-AES-131" in impact["affected_requirements"]
+    assert "REQ-AES-131" in impact["unmapped_added_requirements"]
+    assert impact["requires_recompile"] is True

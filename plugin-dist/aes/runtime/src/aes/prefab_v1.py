@@ -33,6 +33,7 @@ MIN_NEGATIVE_REPLAY = 2
 MAX_EVOLUTION_ROUNDS = 5
 DEFAULT_FALLBACK = "NATIVE_DIRECT"
 CLAIM_CEILING = "TEST_ENV_ONLY"
+WORKLOAD_KINDS = ("TEXT_REWRITE_V1",)
 
 _DIGEST_EXCLUDED_KEYS = frozenset(
     {"consumer_receipt", "qualification", "rollback_receipt", "lifecycle", "digest"}
@@ -99,16 +100,75 @@ def prefab_digest(prefab: dict) -> str:
     return sha256_canonical(body)
 
 
+def _validate_workload(prefab: dict, errors: list[str]) -> None:
+    workload = prefab.get("workload")
+    if not isinstance(workload, dict):
+        errors.append("PREFAB_WORKLOAD_MISSING")
+        return
+    if workload.get("kind") not in WORKLOAD_KINDS:
+        errors.append("PREFAB_WORKLOAD_KIND_INVALID")
+        return
+    if not _nonempty_str(workload.get("pattern")) or not isinstance(workload.get("replacement"), str):
+        errors.append("PREFAB_WORKLOAD_PATTERN_INVALID")
+        return
+    if not _nonempty_str(workload.get("required_pattern")):
+        errors.append("PREFAB_WORKLOAD_REQUIRED_PATTERN_MISSING")
+        return
+    max_length = workload.get("max_length")
+    if isinstance(max_length, bool) or not isinstance(max_length, int) or max_length <= 0:
+        errors.append("PREFAB_WORKLOAD_MAX_LENGTH_INVALID")
+    for key in ("pattern", "required_pattern"):
+        try:
+            re.compile(workload[key])
+        except re.error:
+            errors.append(f"PREFAB_WORKLOAD_REGEX_INVALID:{key}")
+
+
+def execute_workload(prefab: dict, input_text: str) -> str:
+    """Execute the prefab's pure deterministic workload on real input bytes.
+
+    This is a real local execution surface, not a caller-declared pass flag.
+    The workload is deliberately restricted to a safe regex rewrite contract.
+    """
+    if not isinstance(prefab, dict):
+        raise PrefabError("prefab must be a dict")
+    workload = prefab.get("workload")
+    if not isinstance(workload, dict) or workload.get("kind") != "TEXT_REWRITE_V1":
+        raise PrefabError("workload kind is not TEXT_REWRITE_V1")
+    if not isinstance(input_text, str):
+        raise PrefabError("input_text must be a string")
+    max_length = workload.get("max_length")
+    if isinstance(max_length, bool) or not isinstance(max_length, int) or max_length <= 0:
+        raise PrefabError("workload max_length invalid")
+    if len(input_text) > max_length:
+        raise PrefabError("input exceeds max_length")
+    required = workload.get("required_pattern")
+    if not isinstance(required, str) or re.fullmatch(required, input_text) is None:
+        raise PrefabError("input does not satisfy required_pattern")
+    pattern = workload.get("pattern")
+    replacement = workload.get("replacement")
+    if not isinstance(pattern, str) or not isinstance(replacement, str):
+        raise PrefabError("workload pattern/replacement invalid")
+    try:
+        return re.sub(pattern, replacement, input_text)
+    except re.error as exc:
+        raise PrefabError(f"workload regex error: {exc}") from exc
+
+
 def make_consumption_receipt(
-    prefab: dict, *, consumer: str, effect: str, consumed_at: str | None = None
+    prefab: dict, *, consumer: str, effect: str, task_id: str,
+    input_text: str, consumed_at: str | None = None
 ) -> dict:
-    """Build an actual consumer receipt bound to the prefab identity."""
+    """Execute the prefab for a real consumer task and bind the output bytes."""
     if not isinstance(prefab, dict):
         raise PrefabError("prefab must be a dict")
     if not _nonempty_str(consumer):
         raise PrefabError("consumer must be a non-empty string")
     if not _nonempty_str(effect):
         raise PrefabError("effect must be a non-empty string")
+    if not _nonempty_str(task_id):
+        raise PrefabError("task_id must be a non-empty string")
+    output_text = execute_workload(prefab, input_text)
     receipt = {
         "kind": CONSUMPTION_KIND,
         "schema_version": PREFAB_SCHEMA_VERSION,
@@ -117,14 +177,23 @@ def make_consumption_receipt(
         "prefab_digest": prefab_digest(prefab),
         "consumer": consumer.strip(),
         "effect": effect.strip(),
+        "task_id": task_id.strip(),
+        "invocation": {
+            "executed": True,
+            "input_text": input_text,
+            "input_digest": sha256_text(input_text),
+            "output_text": output_text,
+            "output_digest": sha256_text(output_text),
+        },
     }
     if consumed_at is not None:
         receipt["consumed_at"] = _iso(_parse_time(consumed_at, field="consumed_at"))
     return receipt
 
 
-def _validate_replays(prefab: dict, errors: list[str]) -> None:
+def _validate_replays(prefab: dict, errors: list[str]) -> list[dict]:
     positive = prefab.get("positive_replay")
+    executed: list[dict] = []
     if not isinstance(positive, list) or not positive:
         errors.append("POSITIVE_REPLAY_MISSING")
     else:
@@ -144,11 +213,35 @@ def _validate_replays(prefab: dict, errors: list[str]) -> None:
             else:
                 seen_pos.add(cid)
             if case.get("passed") is not True:
+                pass
+            input_text = case.get("input_text")
+            expected_output = case.get("expected_output")
+            if not isinstance(input_text, str):
+                errors.append(f"POSITIVE_REPLAY_INVALID:{cid or label}:input_text")
+                continue
+            if not isinstance(expected_output, str):
+                errors.append(f"POSITIVE_REPLAY_INVALID:{cid or label}:expected_output")
+                continue
+            try:
+                actual = execute_workload(prefab, input_text)
+            except PrefabError as exc:
+                errors.append(f"POSITIVE_REPLAY_FAILED:{cid or label}:{exc}")
+                continue
+            if actual != expected_output:
                 errors.append(f"POSITIVE_REPLAY_FAILED:{cid or label}")
-            for digest_key in ("input_digest", "output_digest"):
-                value = case.get(digest_key)
-                if not isinstance(value, str) or not HEX64_RE.fullmatch(value):
-                    errors.append(f"POSITIVE_REPLAY_INVALID:{cid or label}:{digest_key}")
+                continue
+            actual_in, actual_out = sha256_text(input_text), sha256_text(actual)
+            if "input_digest" in case and case.get("input_digest") != actual_in:
+                errors.append(f"POSITIVE_REPLAY_DIGEST_MISMATCH:{cid or label}:input_digest")
+                continue
+            if "output_digest" in case and case.get("output_digest") != actual_out:
+                errors.append(f"POSITIVE_REPLAY_DIGEST_MISMATCH:{cid or label}:output_digest")
+                continue
+            executed.append({
+                "case_id": cid, "kind": "positive", "executed": True,
+                "input_digest": actual_in, "output_digest": actual_out,
+                "passed": True,
+            })
 
     negative = prefab.get("negative_replay")
     if not isinstance(negative, list) or not negative:
@@ -171,15 +264,27 @@ def _validate_replays(prefab: dict, errors: list[str]) -> None:
                 seen_neg.add(cid)
             observed = case.get("observed")
             expected = case.get("expected")
-            if (
-                case.get("passed") is not True
-                or expected != "REJECT"
-                or observed != "REJECT"
-            ):
+            input_text = case.get("input_text")
+            if not isinstance(input_text, str):
+                errors.append(f"NEGATIVE_REPLAY_INVALID:{cid or label}:input_text")
+                continue
+            if expected not in (None, "REJECT") or observed not in (None, "REJECT"):
                 errors.append(f"NEGATIVE_REPLAY_FAILED:{cid or label}")
-            value = case.get("input_digest")
-            if not isinstance(value, str) or not HEX64_RE.fullmatch(value):
-                errors.append(f"NEGATIVE_REPLAY_INVALID:{cid or label}:input_digest")
+                continue
+            actual_in = sha256_text(input_text)
+            if "input_digest" in case and case.get("input_digest") != actual_in:
+                errors.append(f"NEGATIVE_REPLAY_DIGEST_MISMATCH:{cid or label}:input_digest")
+                continue
+            try:
+                execute_workload(prefab, input_text)
+            except PrefabError:
+                executed.append({
+                    "case_id": cid, "kind": "negative", "executed": True,
+                    "input_digest": actual_in, "observed": "REJECT", "passed": True,
+                })
+            else:
+                errors.append(f"NEGATIVE_REPLAY_NOT_REJECTED:{cid or label}")
+    return executed
 
 
 def _validate_bounds(prefab: dict, errors: list[str]) -> None:
@@ -231,6 +336,29 @@ def _validate_consumer(prefab: dict, digest: str, receipt, errors: list[str]) ->
             errors.append("PREFAB_SELF_CONSUMPTION")
     if not _nonempty_str(receipt.get("effect")):
         errors.append("PREFAB_CONSUMER_MISMATCH:effect")
+    if not _nonempty_str(receipt.get("task_id")):
+        errors.append("PREFAB_CONSUMER_MISMATCH:task_id")
+    invocation = receipt.get("invocation")
+    if not isinstance(invocation, dict):
+        errors.append("PREFAB_CONSUMER_INVOCATION_MISSING")
+        return
+    input_text = invocation.get("input_text")
+    output_text = invocation.get("output_text")
+    if not isinstance(input_text, str) or not isinstance(output_text, str):
+        errors.append("PREFAB_CONSUMER_INVOCATION_INVALID")
+        return
+    try:
+        actual = execute_workload(prefab, input_text)
+    except PrefabError as exc:
+        errors.append(f"PREFAB_CONSUMER_EXECUTION_FAILED:{exc}")
+        return
+    if actual != output_text:
+        errors.append("PREFAB_CONSUMER_OUTPUT_MISMATCH")
+    actual_in, actual_out = sha256_text(input_text), sha256_text(actual)
+    if invocation.get("input_digest") not in (None, actual_in):
+        errors.append("PREFAB_CONSUMER_INPUT_DIGEST_MISMATCH")
+    if invocation.get("output_digest") not in (None, actual_out):
+        errors.append("PREFAB_CONSUMER_OUTPUT_DIGEST_MISMATCH")
 
 
 def _validate_environment(prefab: dict, expected_environment, errors: list[str]) -> None:
@@ -317,7 +445,10 @@ def qualify_prefab(
         except PrefabError:
             errors.append("PREFAB_EXPIRY_INVALID")
 
-    _validate_replays(prefab, errors)
+    replay_results = []
+    if isinstance(prefab, dict):
+        _validate_workload(prefab, errors)
+        replay_results = _validate_replays(prefab, errors)
     _validate_bounds(prefab, errors)
     _validate_rollback_fallback(prefab, errors)
     _validate_environment(prefab, expected_environment, errors)
@@ -347,6 +478,7 @@ def qualify_prefab(
         "negative_cases": len(prefab.get("negative_replay") or [])
         if isinstance(prefab.get("negative_replay"), list)
         else 0,
+        "replay_execution": replay_results,
         "consumer": receipt.get("consumer") if isinstance(receipt, dict) else None,
         "fallback": copy.deepcopy(prefab.get("fallback")),
         "claim_ceiling": CLAIM_CEILING,

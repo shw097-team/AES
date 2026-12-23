@@ -156,13 +156,18 @@ def delta_impact(base: dict, change: dict) -> dict:
     if not isinstance(base, dict) or not isinstance(change, dict):
         raise OirpError("OIRP_DELTA_INVALID", "base/change 必須是物件")
     changed_ids = set(change.get("requirement_ids") or [])
-    changed_ids.update(change.get("added_requirements") or [])
-    changed_ids.update(change.get("removed_requirements") or [])
+    added_ids = set(change.get("added_requirements") or [])
+    removed_ids = set(change.get("removed_requirements") or [])
+    changed_ids.update(added_ids)
+    changed_ids.update(removed_ids)
     affected_reqs: set[str] = set()
     reqs = {r.get("id"): r for r in (base.get("requirements") or []) if isinstance(r, dict)}
     for rid in changed_ids:
-        if rid in reqs:
+        if isinstance(rid, str) and rid.strip():
+            # Additive requirements do not exist in the base yet, but they are
+            # still an affected requirement and MUST force recompilation.
             affected_reqs.add(rid)
+    unmapped_added = sorted(rid for rid in added_ids if rid not in reqs)
     # reverse trace: tasks/ACs directly referencing changed requirements
     affected_tasks: set[str] = set()
     affected_cases: set[str] = set()
@@ -197,10 +202,11 @@ def delta_impact(base: dict, change: dict) -> dict:
         "schema_version": 1,
         "kind": "AES_V1_DELTA_IMPACT",
         "changed_requirements": sorted(changed_ids),
+        "unmapped_added_requirements": unmapped_added,
         "affected_requirements": sorted(affected_reqs),
         "affected_tasks": sorted(affected_tasks),
         "affected_cases": sorted(affected_cases),
         "unaffected_preserved": True,
-        "requires_recompile": bool(affected_reqs or affected_tasks or affected_cases),
+        "requires_recompile": bool(affected_reqs or affected_tasks or affected_cases or added_ids or removed_ids),
         "claim_ceiling": CLAIM_CEILING,
     }

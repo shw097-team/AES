@@ -498,7 +498,7 @@ def test_r12_revise_plan_revokes_stale_execution(tmp_path):
     con.commit()
     con.close()
     new_doc = plan_doc([
-        task("t1", "lane-1", ["src/a/file.py"]),
+        task("t1", "lane-1", ["src/a/file.py"], input_digest="9" * 64),
         task("t2", "lane-2", ["src/b/file.py"]),
         task("repair-1", "lane-1", ["src/a/file.py"], deps=["t1"]),
     ])

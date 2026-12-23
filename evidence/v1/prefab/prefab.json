@@ -8,10 +8,18 @@
     "consumed_at": "2026-12-23T00:00:00Z",
     "consumer": "fde_assure",
     "effect": "verified repair prefab reused for bounded v1 repair lane",
+    "invocation": {
+      "executed": true,
+      "input_digest": "d07fd213348652a6c1f60d3ef50bdc88eaa89d891b5a9aeede323f05669b227f",
+      "input_text": "bar foo",
+      "output_digest": "d061e28ad52ff262388228031ff2993d2ade3d6de9141fa1ee75130c82f1919a",
+      "output_text": "X X"
+    },
     "kind": "AES_PREFAB_CONSUMPTION_RECEIPT",
-    "prefab_digest": "f44df5f910fc72c77a0e627a74aed8e5d35e10539496bd4378b3c4990e3a434e",
+    "prefab_digest": "3b5e25350cb9dcfe7825b7918fec870b87138261a5d6aea165ef867a627eec86",
     "prefab_id": "prefab-v1-verified-repair-lane",
     "schema_version": 1,
+    "task_id": "T-V1-PREFAB-REUSE",
     "version": "1.0.0"
   },
   "created_at": "2026-12-23T00:00:00Z",
@@ -31,36 +39,29 @@
     {
       "case_id": "neg-1",
       "expected": "REJECT",
-      "input_digest": "a3892a9785db10bec29a72599ff94733d53a7f1fdf9c2b5ae9db1022958ecf70",
-      "observed": "REJECT",
-      "passed": true
+      "input_text": "FOO"
     },
     {
       "case_id": "neg-2",
       "expected": "REJECT",
-      "input_digest": "9cd62242264607c85bd0e710f269d8e1f00b648f9fb15342279e1b831dd71b54",
-      "observed": "REJECT",
-      "passed": true
+      "input_text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     }
   ],
   "positive_replay": [
     {
       "case_id": "pos-1",
-      "input_digest": "c69c58ab9400450a381d91f72e064b87b4778f8a62433e5d25923786515f7c68",
-      "output_digest": "8d538b658c6a35910719fb404d0184b6182b54ce070d02ad8ba7646bc6af6481",
-      "passed": true
+      "expected_output": "X X",
+      "input_text": "foo bar"
     },
     {
       "case_id": "pos-2",
-      "input_digest": "96b40951b76f3b7136aa62474d8f92dfcf1ebbe065cfddb4f903cd7ed333440b",
-      "output_digest": "ea8e32140816d8e78add832a928a8c4dfa3ca779aeedd8d837e9ceb3c99dd25e",
-      "passed": true
+      "expected_output": "alpha X",
+      "input_text": "alpha bar"
     },
     {
       "case_id": "pos-3",
-      "input_digest": "712d216f7896d46632db55a0594c2715e084b0c2eae54d9350c506bdf583e7b4",
-      "output_digest": "b4966d187138f7b7f0265466258484ae939f025da919cc5616cefc4825f11b8f",
-      "passed": true
+      "expected_output": "X X",
+      "input_text": "bar foo"
     }
   ],
   "prefab_id": "prefab-v1-verified-repair-lane",
@@ -69,5 +70,12 @@
     "strategy": "RESTORE_LAST_KNOWN_GOOD"
   },
   "schema_version": 1,
-  "version": "1.0.0"
+  "version": "1.0.0",
+  "workload": {
+    "kind": "TEXT_REWRITE_V1",
+    "max_length": 40,
+    "pattern": "foo|bar",
+    "replacement": "X",
+    "required_pattern": "[a-z ]+"
+  }
 }

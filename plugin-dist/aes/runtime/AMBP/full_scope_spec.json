@@ -1,33 +1,46 @@
 {
   "schema_version": 2,
   "mission_id": "AES",
-  "scope_revision": 12,
+  "scope_revision": 13,
   "source_manifest_ref": "AMBP/sources.json",
-  "source_manifest_sha256": "2aa4494690dba89af6dd85627f6c3cbb6e003eb71552ed1c265cb58f229e3e7e",
-  "owner_authority_ref": "AMBP/OWNER-AUTHORIZATION-2026-12-22-r14.md",
-  "owner_authority_sha256": "422e7e18e49f0a580011fad544261705ebadfb82df78b8b0b104ad7033e7f7c7",
+  "source_manifest_sha256": "4c43ee634f0f9babfef81de5518892c8ca9f230bc42274365c6e3a7a5c328b96",
+  "owner_authority_ref": "AMBP/OWNER-AUTHORIZATION-2026-12-23-r14-construction.md",
+  "owner_authority_sha256": "776df0416bef4f51b6631d61d416db4259cccc64d44bd4772fb4e3d2b70469e8",
   "claim_ceiling": "TEST_ENV_ONLY",
-  "parent_scope_digest": "45a8bbc7389bc7fd31a20c9705bd92049ec70a46217150dc8a2df42d8cab5012",
-  "committed_outcome_count": 106,
+  "parent_scope_digest": "317968a9b75464b8b00bacb78306ed8616e56c6d64ad5e511de6eecc435b60bf",
+  "committed_outcome_count": 130,
   "outcomes": [
     {
-      "id": "OUT-REQ-AES-093",
+      "id": "OUT-REQ-AES-107",
       "source_refs": [
-        "AMBP/sources.json#REQ-AES-093",
-        "owner:U30"
+        "AMBP/sources.json#REQ-AES-107",
+        "owner:r14-construction"
       ],
       "necessity": "REQUIRED",
-      "statement": "FSOC v2 完整 committed universe：scope 必須列 14 active outcomes + 92 inherited outcomes（r10 72 + r11 20），committed_outcome_count=106；active REQUIRED 必須具 task_ids/capability_ids/priority/acceptance_kind/oracle_env/source_refs/cases，inherited 每項具 parent_revision/parent_bundle_digest/parent_evidence_ref；不得只審 20 delta。",
+      "statement": "版本與綁定真實性：v1.0.0/r13 必須建立 product、AMBP、4 個外掛、plugin-dist、ZIP bytes、commit/tree、toolchain 的單一版本矩陣；label、metadata、bytes、runtime 必須一致；AES doctor 必須檢查 live PA/CKRS 綁定，不得以 metadata cache 或舊 ZIP 冒充新版；CKRS 0.6.0/0.7.0、Compiler 0.5.0、FDE 0.4.0 的版本裁決須有 Owner CR 與實體證據，不一致即 BINDING_MISMATCH/HOLD；r12 的 277 passed/2 skipped 與 106 outcomes 只可作 lineage，不得冒充 v1 驗收。",
       "cases": [
-        "AC-AES-156",
-        "AC-AES-157"
+        "AC-AES-178",
+        "AC-AES-179"
       ],
       "task_ids": [
-        "T106"
+        "T121",
+        "T150",
+        "T151",
+        "T152",
+        "T153",
+        "T154",
+        "T155",
+        "T156",
+        "T157",
+        "T158",
+        "T159",
+        "T160",
+        "T161",
+        "T208"
       ],
       "capability_ids": [
-        "AES_CORE",
-        "FSOC_ORACLE_MISSION"
+        "V1_FULLSTACK",
+        "CORE_GOVERNANCE"
       ],
       "priority": "P0",
       "acceptance_kind": "EXECUTION",
@@ -38,24 +51,48 @@
       ]
     },
     {
-      "id": "OUT-REQ-AES-094",
+      "id": "OUT-REQ-AES-108",
       "source_refs": [
-        "AMBP/sources.json#REQ-AES-094",
-        "owner:U30"
+        "AMBP/sources.json#REQ-AES-108",
+        "owner:r14-construction"
       ],
       "necessity": "REQUIRED",
-      "statement": "FSOC/Oracle authority 與 lineage 防偽：owner_authority_ref/source_manifest_ref 必須 resolve repo 內檔並核 sha256；scope parent_scope_digest=parent digest、revision+1；scope change/downgrade 必須有真實 CR/authority 檔與 sha；禁止任意非空字串放行。",
+      "statement": "薄控制面單一主權：最終 v1 保留一個 Native Codex 引擎、雙核心（CKRS/PA-ASES）、三個功能外掛（CKRS、Blueprint Compiler、FDE Stack）、單一 aes-joint profile family；不得新增第四外掛、第四 runtime、第二 planner/scheduler/daemon、第二 Goal/Plan ledger 或第二 canonical writer；Main 是唯一 merge/state/effect 授權者，所有子代理只讀或於互斥 write scope 工作。",
       "cases": [
-        "AC-AES-158",
-        "AC-AES-160",
-        "AC-AES-176"
+        "AC-AES-180",
+        "AC-AES-181"
       ],
       "task_ids": [
-        "T106"
+        "T123",
+        "T138",
+        "T139",
+        "T140",
+        "T141",
+        "T142",
+        "T143",
+        "T144",
+        "T145",
+        "T146",
+        "T147",
+        "T148",
+        "T149",
+        "T186",
+        "T187",
+        "T188",
+        "T189",
+        "T190",
+        "T191",
+        "T192",
+        "T193",
+        "T194",
+        "T195",
+        "T196",
+        "T197",
+        "T208"
       ],
       "capability_ids": [
-        "AES_CORE",
-        "FSOC_ORACLE_MISSION"
+        "V1_FULLSTACK",
+        "CORE_GOVERNANCE"
       ],
       "priority": "P0",
       "acceptance_kind": "EXECUTION",
@@ -66,48 +103,48 @@
       ]
     },
     {
-      "id": "OUT-REQ-AES-095",
+      "id": "OUT-REQ-AES-109",
       "source_refs": [
-        "AMBP/sources.json#REQ-AES-095",
-        "owner:U30"
+        "AMBP/sources.json#REQ-AES-109",
+        "owner:r14-construction"
       ],
       "necessity": "REQUIRED",
-      "statement": "Oracle Lock 精確映射與 typed metric：oracle case outcome_id 必須等於 scope 宣告該 case 的 outcome；監測 metrics 只驗 threshold schema（op/unit/value）不得用 spec 自證；DESIGN 變更只可由合法 CR sha 放行。",
+      "statement": "Owner 原意重建（OIRP v1.0）：必須保存原始 Owner 對話與附件的逐條來源、角色（explicit/inferred/missing/conflict/rejected/delegation）、supersedes、sha256、定位；提供 Native Direct、Contract Projection、Delta Revision 三條增量路徑與五種編譯邏輯路徑；AI 建議、研究報告與討論中模型回答不得升格為 Owner 明示；來源缺失必須 HOLD，不得補寫。",
       "cases": [
-        "AC-AES-159"
+        "AC-AES-182",
+        "AC-AES-183"
       ],
       "task_ids": [
-        "T106"
+        "T120",
+        "T162",
+        "T163",
+        "T164",
+        "T165",
+        "T166",
+        "T167",
+        "T168",
+        "T169",
+        "T170",
+        "T171",
+        "T172",
+        "T173",
+        "T186",
+        "T187",
+        "T188",
+        "T189",
+        "T190",
+        "T191",
+        "T192",
+        "T193",
+        "T194",
+        "T195",
+        "T196",
+        "T197",
+        "T208"
       ],
       "capability_ids": [
-        "AES_CORE",
-        "FSOC_ORACLE_MISSION"
-      ],
-      "priority": "P1",
-      "acceptance_kind": "EXECUTION",
-      "oracle_env": "TEST_ENV_ONLY",
-      "tools": [
-        "python",
-        "pytest"
-      ]
-    },
-    {
-      "id": "OUT-REQ-AES-096",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-096",
-        "owner:U30"
-      ],
-      "necessity": "REQUIRED",
-      "statement": "Mission evidence trust anchor：full_scope_evidence DB table；full_scope_gate finalize --state 註冊 bundle；verify_accept 只接受已註冊 bundle、trusted runner sha 與 scope/oracle/ledger/subject/build/plan/revision 全一致；未註冊回 MISSION_SCOPE_UNTRUSTED。；外部 detached trust anchor（置於 repo／snapshot／plugin-dist／ZIP 之外）必須釘住 TCB sha、subject/build digest、release ZIP、ledger/binding/raw exact set、evidence inventory、snapshot_digest 與 REVIEW-BRIEF；缺 anchor 或任一不符 fail-closed。",
-      "cases": [
-        "AC-AES-161"
-      ],
-      "task_ids": [
-        "T107"
-      ],
-      "capability_ids": [
-        "AES_CORE",
-        "FSOC_ORACLE_MISSION"
+        "V1_FULLSTACK",
+        "CORE_GOVERNANCE"
       ],
       "priority": "P0",
       "acceptance_kind": "EXECUTION",
@@ -118,48 +155,38 @@
       ]
     },
     {
-      "id": "OUT-REQ-AES-097",
+      "id": "OUT-REQ-AES-110",
       "source_refs": [
-        "AMBP/sources.json#REQ-AES-097",
-        "owner:U30"
+        "AMBP/sources.json#REQ-AES-110",
+        "owner:r14-construction"
       ],
       "necessity": "REQUIRED",
-      "statement": "單一 Mission 終態語義：RoundGuard.finish ACCEPTED 在整合 DB 必須對應 orchestrator acceptance binding 同 digest與 mission；Task/Phase round 只回 round_state_only=true/mission_terminal=false；禁止第二 ACCEPTED writer 冒充 Mission 終態。",
+      "statement": "研究就緒（RRR）與 CKRS v1.0：正式 AMBP 之前必須有獨立、同 subject/digest 的 RRR；研究 Task 必須走強制 CKRS/AIKD/Knowledge Search 宣告、O0–O8 自適應 DAG、來源階層與 EvidenceSpan、負面發現保留；10 卷 242 SRC 必須逐源有 evidence locator、語義 disposition、適用/拒絕理由；原始 AIKD ZIP/NRTV、45 REQ、32 漂移與 242 語義不得以機械索引假充 PASS；`LIMITED`/`INSUFFICIENT` 必須如實保留。",
       "cases": [
-        "AC-AES-162"
+        "AC-AES-184",
+        "AC-AES-185"
       ],
       "task_ids": [
-        "T108"
+        "T125",
+        "T126",
+        "T135",
+        "T150",
+        "T151",
+        "T152",
+        "T153",
+        "T154",
+        "T155",
+        "T156",
+        "T157",
+        "T158",
+        "T159",
+        "T160",
+        "T161",
+        "T208"
       ],
       "capability_ids": [
-        "AES_CORE",
-        "FSOC_ORACLE_MISSION"
-      ],
-      "priority": "P1",
-      "acceptance_kind": "EXECUTION",
-      "oracle_env": "TEST_ENV_ONLY",
-      "tools": [
-        "python",
-        "pytest"
-      ]
-    },
-    {
-      "id": "OUT-REQ-AES-098",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-098",
-        "owner:U30"
-      ],
-      "necessity": "REQUIRED",
-      "statement": "動態 DAG 交易式失效：revise_plan 同交易撤銷舊 tickets/grants、release 舊 leases、將舊 task_results 標 REVISION_INVALIDATED、回報 unknown_effects 與 applied_effects_preserved；新 repair task 進新 revision，不再靠 lease expiry 卡住。",
-      "cases": [
-        "AC-AES-163"
-      ],
-      "task_ids": [
-        "T109"
-      ],
-      "capability_ids": [
-        "AES_CORE",
-        "FSOC_ORACLE_MISSION"
+        "V1_FULLSTACK",
+        "CORE_GOVERNANCE"
       ],
       "priority": "P0",
       "acceptance_kind": "EXECUTION",
@@ -170,183 +197,48 @@
       ]
     },
     {
-      "id": "OUT-REQ-AES-099",
+      "id": "OUT-REQ-AES-111",
       "source_refs": [
-        "AMBP/sources.json#REQ-AES-099",
-        "owner:U30"
+        "AMBP/sources.json#REQ-AES-111",
+        "owner:r14-construction"
       ],
       "necessity": "REQUIRED",
-      "statement": "SBB Decision proof 強化：output_digest 必須等於 canonical decision body digest；候選必須具 name/disposition/fit_gap/why_or_reject；consumer task 在 DAG，source refs 存在；Compiler PACK03/04 消費 decision_id+output_digest。",
+      "statement": "共享 SBB 設計與執行選型：一份 decision record 同時服務 Compiler 設計（PACK03/04）與 FDE Execute/TRC（tool realization），須有相同 decision_id、output_digest、reuse validity、freshness/expiry、選型階梯、candidate fit-gap/why-reject、owner/consumer；不得另造第二套 SBB registry；未授權不得安裝，熟悉工具不可靜默替換，候選工具需具名評估、授權、probe、實際 consumer receipt 與回滾。",
       "cases": [
-        "AC-AES-164"
+        "AC-AES-186",
+        "AC-AES-187"
       ],
       "task_ids": [
-        "T110"
+        "T129",
+        "T162",
+        "T163",
+        "T164",
+        "T165",
+        "T166",
+        "T167",
+        "T168",
+        "T169",
+        "T170",
+        "T171",
+        "T172",
+        "T173",
+        "T174",
+        "T175",
+        "T176",
+        "T177",
+        "T178",
+        "T179",
+        "T180",
+        "T181",
+        "T182",
+        "T183",
+        "T184",
+        "T185",
+        "T208"
       ],
       "capability_ids": [
-        "AES_CORE",
-        "FSOC_ORACLE_MISSION"
-      ],
-      "priority": "P1",
-      "acceptance_kind": "EXECUTION",
-      "oracle_env": "TEST_ENV_ONLY",
-      "tools": [
-        "python",
-        "pytest"
-      ]
-    },
-    {
-      "id": "OUT-REQ-AES-100",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-100",
-        "owner:U30"
-      ],
-      "necessity": "REQUIRED",
-      "statement": "JIT trigger/evidence 防偽：strict trigger 必須精確等於 structured features 派生集合與 trigger_basis；INVOKED raw/consumption receipt 必須有正確 kind/capability/producer/consumer/task/digest/effect/output artifact hash；tamper artifact digest fail closed。",
-      "cases": [
-        "AC-AES-165",
-        "AC-AES-166"
-      ],
-      "task_ids": [
-        "T111"
-      ],
-      "capability_ids": [
-        "AES_CORE",
-        "FSOC_ORACLE_MISSION"
-      ],
-      "priority": "P1",
-      "acceptance_kind": "EXECUTION",
-      "oracle_env": "TEST_ENV_ONLY",
-      "tools": [
-        "python",
-        "pytest"
-      ]
-    },
-    {
-      "id": "OUT-REQ-AES-101",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-101",
-        "owner:U30"
-      ],
-      "necessity": "REQUIRED",
-      "statement": "TRC 真實消費收據強化：probe 必須 returncode=0、observed_version=pin、executable_sha256 對齊；consumer receipt 必須 kind=AES_TOOL_CONSUMPTION_RECEIPT、exit=0、command 非空、input_digest=probe output_sha256；registry errors 必使 loop audit FAIL_CLOSED。",
-      "cases": [
-        "AC-AES-167",
-        "AC-AES-168"
-      ],
-      "task_ids": [
-        "T112"
-      ],
-      "capability_ids": [
-        "AES_CORE",
-        "FSOC_ORACLE_MISSION"
-      ],
-      "priority": "P1",
-      "acceptance_kind": "EXECUTION",
-      "oracle_env": "TEST_ENV_ONLY",
-      "tools": [
-        "python",
-        "pytest"
-      ]
-    },
-    {
-      "id": "OUT-REQ-AES-102",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-102",
-        "owner:U30"
-      ],
-      "necessity": "REQUIRED",
-      "statement": "EDL r12 paired runner：D5 任意 authorized_change_ref 放行降級與 D6 oracle outcome 對調先前 RED；修後 after green；same_oracle 由 before/after run manifest oracle_digest 相等計算；regression_failures 動態計算，cost/tokens NOT_MEASURED、wall_seconds 為實測秒數（>=0）。",
-      "cases": [
-        "AC-AES-169"
-      ],
-      "task_ids": [
-        "T113"
-      ],
-      "capability_ids": [
-        "AES_CORE",
-        "FSOC_ORACLE_MISSION"
-      ],
-      "priority": "P1",
-      "acceptance_kind": "EXECUTION",
-      "oracle_env": "TEST_ENV_ONLY",
-      "tools": [
-        "python",
-        "pytest"
-      ]
-    },
-    {
-      "id": "OUT-REQ-AES-103",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-103",
-        "owner:U30"
-      ],
-      "necessity": "REQUIRED",
-      "statement": "文件/版本漂移修補：AGENTS/README/AMBP r12 現行 plugin bindings、toolchain r12、授權 r14/CR029、計數/pytest 狀態一致；移除候選/UNIMPLEMENTED/PLANNED/runtime 缺口與舊 r10 路徑殘留。",
-      "cases": [
-        "AC-AES-170",
-        "AC-AES-177"
-      ],
-      "task_ids": [
-        "T114"
-      ],
-      "capability_ids": [
-        "AES_CORE",
-        "FSOC_ORACLE_MISSION"
-      ],
-      "priority": "P1",
-      "acceptance_kind": "EXECUTION",
-      "oracle_env": "TEST_ENV_ONLY",
-      "tools": [
-        "python",
-        "pytest"
-      ]
-    },
-    {
-      "id": "OUT-REQ-AES-104",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-104",
-        "owner:U30"
-      ],
-      "necessity": "REQUIRED",
-      "statement": "AMBP r12 全量編制：106 REQ / 119 DAG / 177 AC；新增 REQ-093..106/T106..T119/AC-156..177；四 Blueprint/OpenSpec/bundle/CR/auth/SBB decisions 重建；r10/r11 歷史 artifact 不改寫。",
-      "cases": [
-        "AC-AES-171"
-      ],
-      "task_ids": [
-        "T115"
-      ],
-      "capability_ids": [
-        "AES_CORE",
-        "FSOC_ORACLE_MISSION"
-      ],
-      "priority": "P1",
-      "acceptance_kind": "EXECUTION",
-      "oracle_env": "TEST_ENV_ONLY",
-      "tools": [
-        "python",
-        "pytest"
-      ]
-    },
-    {
-      "id": "OUT-REQ-AES-105",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-105",
-        "owner:U30"
-      ],
-      "necessity": "REQUIRED",
-      "statement": "Full-scope acceptance r12：v2 scope full universe、22 new exact cases 真實執行 raw/ledger/binding、獨立 FSAR ACCEPT、FULL_SCOPE_ACCEPTED、Mission Gate E2E 以 trusted registration 得到 MISSION_ACCEPTED+idempotent reuse。；FSAR ACCEPT 後 finalize 必須核對外部 trust anchor 與 review seal（review_digest/raw_sha256/reviewer context）；snapshot_digest 必須等於 anchor 釘住之 MANIFEST digest。",
-      "cases": [
-        "AC-AES-172",
-        "AC-AES-173"
-      ],
-      "task_ids": [
-        "T117",
-        "T118"
-      ],
-      "capability_ids": [
-        "AES_CORE",
-        "FSOC_ORACLE_MISSION"
+        "V1_FULLSTACK",
+        "CORE_GOVERNANCE"
       ],
       "priority": "P0",
       "acceptance_kind": "EXECUTION",
@@ -357,27 +249,1071 @@
       ]
     },
     {
-      "id": "OUT-REQ-AES-106",
+      "id": "OUT-REQ-AES-112",
       "source_refs": [
-        "AMBP/sources.json#REQ-AES-106",
-        "owner:U30"
+        "AMBP/sources.json#REQ-AES-112",
+        "owner:r14-construction"
       ],
       "necessity": "REQUIRED",
-      "statement": "版本封裝與交付：AES 0.11.0/r12；lock/profile/plugin-dist/release ZIP/install/LKG/manifest/secret scan/pytest/PA/CKRS/loop audit 全更新；推送 main/tag v0.11.0/Release/readback/CI；歷史 tags/bytes immutable、ruleset 不改、optional 非阻斷。；release／plugin-dist／ZIP 與 evidence inventory 受外部 trust anchor pin 防止候選同步重封；anchor 檔案不得位於被驗 root 內。",
+      "statement": "AMBP 2.0 完整編譯：Blueprint Compiler 必須以 canonical OpenSpec 產出標準四 PACK、dag.tsv 與 discovery.json（bundle 六 payload、schema_version=1、scope_state=OPEN 才可施工）；支援 CREATE/COMPILE/REVISE、delta、RCA 重編、向後匯入、受影響案例/任務、domain profile 與通用核心；需求↔DAG↔驗收↔來源雙向 traceability 零孤兒；bundle digest/content_digest、member sha、revision/ref 驗證 fail-closed；本升級不得將現行 78 個工作包/130 REQ 等結構義務縮成摘要。",
       "cases": [
-        "AC-AES-174",
-        "AC-AES-175"
+        "AC-AES-188",
+        "AC-AES-189"
       ],
       "task_ids": [
-        "T116",
-        "T117",
-        "T119"
+        "T128",
+        "T137",
+        "T162",
+        "T163",
+        "T164",
+        "T165",
+        "T166",
+        "T167",
+        "T168",
+        "T169",
+        "T170",
+        "T171",
+        "T172",
+        "T173",
+        "T208"
       ],
       "capability_ids": [
-        "AES_CORE",
-        "FSOC_ORACLE_MISSION"
+        "V1_FULLSTACK",
+        "CORE_GOVERNANCE"
       ],
-      "priority": "P1",
+      "priority": "P0",
+      "acceptance_kind": "EXECUTION",
+      "oracle_env": "TEST_ENV_ONLY",
+      "tools": [
+        "python",
+        "pytest"
+      ]
+    },
+    {
+      "id": "OUT-REQ-AES-113",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-113",
+        "owner:r14-construction"
+      ],
+      "necessity": "REQUIRED",
+      "statement": "分層審查與准入（RRR→ABAR→FSAR）：RRR（研究）、ABAR（施工前藍圖 12 軸）與 FSAR（施工後全量）必須獨立角色、獨立收據、獨立 gate，不得互相冒充；Reviewer 必須 fresh context、read-only、不得自我修補、不得持有終態權；每個 review 必須綁定 subject/snapshot/plan/revision digest；過期審查、來源變更、scope 變更必須失效並重審；review 不得因作者摘要而省略全量原文檢查。",
+      "cases": [
+        "AC-AES-190",
+        "AC-AES-191"
+      ],
+      "task_ids": [
+        "T124",
+        "T162",
+        "T163",
+        "T164",
+        "T165",
+        "T166",
+        "T167",
+        "T168",
+        "T169",
+        "T170",
+        "T171",
+        "T172",
+        "T173",
+        "T174",
+        "T175",
+        "T176",
+        "T177",
+        "T178",
+        "T179",
+        "T180",
+        "T181",
+        "T182",
+        "T183",
+        "T184",
+        "T185",
+        "T186",
+        "T187",
+        "T188",
+        "T189",
+        "T190",
+        "T191",
+        "T192",
+        "T193",
+        "T194",
+        "T195",
+        "T196",
+        "T197",
+        "T208"
+      ],
+      "capability_ids": [
+        "V1_FULLSTACK",
+        "CORE_GOVERNANCE"
+      ],
+      "priority": "P0",
+      "acceptance_kind": "EXECUTION",
+      "oracle_env": "TEST_ENV_ONLY",
+      "tools": [
+        "python",
+        "pytest"
+      ]
+    },
+    {
+      "id": "OUT-REQ-AES-114",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-114",
+        "owner:r14-construction"
+      ],
+      "necessity": "REQUIRED",
+      "statement": "指揮官與 Native PLAN LANE：Command 收斂為 Thin Mission Contract Adapter，不常駐 Super-Agent；Native Codex Goal/Plan/subagent/worktree/resume 為唯一宿主；PLAN LANE 只產生提案與 JIT planning capability，不寫 canonical；任何 mission 同時間僅一個 ACTIVE Plan revision，需 CAS/expected_revision/base_digest；最多 3 個 active children，工作範圍/工作樹/時間重疊需檢查；不得以腳本假造 Native Plan 完成度。",
+      "cases": [
+        "AC-AES-192",
+        "AC-AES-193"
+      ],
+      "task_ids": [
+        "T123",
+        "T132",
+        "T138",
+        "T139",
+        "T140",
+        "T141",
+        "T142",
+        "T143",
+        "T144",
+        "T145",
+        "T146",
+        "T147",
+        "T148",
+        "T149",
+        "T186",
+        "T187",
+        "T188",
+        "T189",
+        "T190",
+        "T191",
+        "T192",
+        "T193",
+        "T194",
+        "T195",
+        "T196",
+        "T197",
+        "T208"
+      ],
+      "capability_ids": [
+        "V1_FULLSTACK",
+        "CORE_GOVERNANCE"
+      ],
+      "priority": "P0",
+      "acceptance_kind": "EXECUTION",
+      "oracle_env": "TEST_ENV_ONLY",
+      "tools": [
+        "python",
+        "pytest"
+      ]
+    },
+    {
+      "id": "OUT-REQ-AES-115",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-115",
+        "owner:r14-construction"
+      ],
+      "necessity": "REQUIRED",
+      "statement": "Mission 終態唯一：只有 orchestrator.verify_accept(MISSION) 可在完整證據、信任註冊、同 digest binding 下寫入 Mission ACCEPTED；RoundGuard.finish(ACCEPTED) 不得成為第二條 Mission terminal 路徑，必須以 terminal/scope guard 或單一 writer 修補；missions、mission_states、effects、effect_attempts 等表必須一致/交易化；無 binding 或 scope 不符回 ACCEPTANCE_BINDING_REQUIRED/SCOPE_MISMATCH；須有正負 live regression。",
+      "cases": [
+        "AC-AES-194",
+        "AC-AES-195"
+      ],
+      "task_ids": [
+        "T134",
+        "T174",
+        "T175",
+        "T176",
+        "T177",
+        "T178",
+        "T179",
+        "T180",
+        "T181",
+        "T182",
+        "T183",
+        "T184",
+        "T185",
+        "T186",
+        "T187",
+        "T188",
+        "T189",
+        "T190",
+        "T191",
+        "T192",
+        "T193",
+        "T194",
+        "T195",
+        "T196",
+        "T197",
+        "T208"
+      ],
+      "capability_ids": [
+        "V1_FULLSTACK",
+        "CORE_GOVERNANCE"
+      ],
+      "priority": "P0",
+      "acceptance_kind": "EXECUTION",
+      "oracle_env": "TEST_ENV_ONLY",
+      "tools": [
+        "python",
+        "pytest"
+      ]
+    },
+    {
+      "id": "OUT-REQ-AES-116",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-116",
+        "owner:r14-construction"
+      ],
+      "necessity": "REQUIRED",
+      "statement": "Plan 變更與失效擴散：plan revision 必須實作 earliest-affected-stage closure 或經 CR 的明確全域 fail-closed 規則；tickets/grants/leases 與 reviewer_receipts/acceptance_bindings 必須持久化 invalidated/stale 狀態並同步；保留已 applied effect、回報 UNKNOWN；不得只靠讀取時 digest 不符；子任務與跨域 handoff 必須有影響清單與重跑證；未受影響成果保留其 lineage，不得假性重跑或掩蓋影響。",
+      "cases": [
+        "AC-AES-196",
+        "AC-AES-197"
+      ],
+      "task_ids": [
+        "T124",
+        "T128",
+        "T162",
+        "T163",
+        "T164",
+        "T165",
+        "T166",
+        "T167",
+        "T168",
+        "T169",
+        "T170",
+        "T171",
+        "T172",
+        "T173",
+        "T186",
+        "T187",
+        "T188",
+        "T189",
+        "T190",
+        "T191",
+        "T192",
+        "T193",
+        "T194",
+        "T195",
+        "T196",
+        "T197",
+        "T208"
+      ],
+      "capability_ids": [
+        "V1_FULLSTACK",
+        "CORE_GOVERNANCE"
+      ],
+      "priority": "P0",
+      "acceptance_kind": "EXECUTION",
+      "oracle_env": "TEST_ENV_ONLY",
+      "tools": [
+        "python",
+        "pytest"
+      ]
+    },
+    {
+      "id": "OUT-REQ-AES-117",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-117",
+        "owner:r14-construction"
+      ],
+      "necessity": "REQUIRED",
+      "statement": "Execute、Grant/Lease/Effect 安全：所有 effect 前必須檢查 current plan revision、current subject/tree、task scope、lane lease、fence/expiry、grant allow；子代理不共享可寫狀態；worktree/child 隔離與實際 host 證據須取得或誠實標 LOCAL/LIMITED；effect_id 穩定，NOT_APPLIED 最多重試一次，UNKNOWN 必須先 reconcile 才可前進；crash-window 與 recovery 必須有正負例；不得用 caller-supplied authorized_by 或 fixture 冒充授權。",
+      "cases": [
+        "AC-AES-198",
+        "AC-AES-199"
+      ],
+      "task_ids": [
+        "T174",
+        "T175",
+        "T176",
+        "T177",
+        "T178",
+        "T179",
+        "T180",
+        "T181",
+        "T182",
+        "T183",
+        "T184",
+        "T185",
+        "T186",
+        "T187",
+        "T188",
+        "T189",
+        "T190",
+        "T191",
+        "T192",
+        "T193",
+        "T194",
+        "T195",
+        "T196",
+        "T197",
+        "T208"
+      ],
+      "capability_ids": [
+        "V1_FULLSTACK",
+        "CORE_GOVERNANCE"
+      ],
+      "priority": "P0",
+      "acceptance_kind": "EXECUTION",
+      "oracle_env": "TEST_ENV_ONLY",
+      "tools": [
+        "python",
+        "pytest"
+      ]
+    },
+    {
+      "id": "OUT-REQ-AES-118",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-118",
+        "owner:r14-construction"
+      ],
+      "necessity": "REQUIRED",
+      "statement": "FDE Stack v1.0 RCA/Assure/Deliver：RCA Specialist 以證據主導 R0–R3 有界根因深度，保存反證與 UNKNOWN；Assure 須整合 Oracle Lock、九道硬閘、exact-set、fresh review，並修正 A1（尾隨非摘要行被接受）與 A2（合法 decorated pytest summary 被拒）及回歸測試；Deliver 必須真封裝、真入口安裝、啟用、remote readback、rollback/LKG、SHA256SUMS 與 release grant；無真安裝/回讀不得宣稱 delivered/released；RCA 與 Execute/Assure/Deliver 不得交叉越權。",
+      "cases": [
+        "AC-AES-200",
+        "AC-AES-201"
+      ],
+      "task_ids": [
+        "T130",
+        "T131",
+        "T174",
+        "T175",
+        "T176",
+        "T177",
+        "T178",
+        "T179",
+        "T180",
+        "T181",
+        "T182",
+        "T183",
+        "T184",
+        "T185",
+        "T208"
+      ],
+      "capability_ids": [
+        "V1_FULLSTACK",
+        "CORE_GOVERNANCE"
+      ],
+      "priority": "P0",
+      "acceptance_kind": "EXECUTION",
+      "oracle_env": "TEST_ENV_ONLY",
+      "tools": [
+        "python",
+        "pytest"
+      ]
+    },
+    {
+      "id": "OUT-REQ-AES-119",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-119",
+        "owner:r14-construction"
+      ],
+      "necessity": "REQUIRED",
+      "statement": "JIT 七個共用能力：Context、Skill、Harness、Trajectory、Tool Realization、Verification、Evolution 必須有最小可執行介面與 per-task exact-set 路由；每項須考慮 trigger_basis、INVOKED/NOT_TRIGGERED/BLOCKED/SKIPPED_BY_POLICY、consumer、consumption_ref、digest；Skill 採漸進揭露；Context 投影來源、版本、ACL、相關需求/驗收、預算；Trajectory/Harness 不得取代 Native scheduler；Evolution 只可重用有版本、expiry、positive/negative replay、實際 consumer 的 verified prefab，不得一次成功即通用或無界自我改寫。",
+      "cases": [
+        "AC-AES-202",
+        "AC-AES-203"
+      ],
+      "task_ids": [
+        "T130",
+        "T132",
+        "T133",
+        "T138",
+        "T139",
+        "T140",
+        "T141",
+        "T142",
+        "T143",
+        "T144",
+        "T145",
+        "T146",
+        "T147",
+        "T148",
+        "T149",
+        "T150",
+        "T151",
+        "T152",
+        "T153",
+        "T154",
+        "T155",
+        "T156",
+        "T157",
+        "T158",
+        "T159",
+        "T160",
+        "T161",
+        "T174",
+        "T175",
+        "T176",
+        "T177",
+        "T178",
+        "T179",
+        "T180",
+        "T181",
+        "T182",
+        "T183",
+        "T184",
+        "T185",
+        "T186",
+        "T187",
+        "T188",
+        "T189",
+        "T190",
+        "T191",
+        "T192",
+        "T193",
+        "T194",
+        "T195",
+        "T196",
+        "T197",
+        "T208"
+      ],
+      "capability_ids": [
+        "V1_FULLSTACK",
+        "CORE_GOVERNANCE"
+      ],
+      "priority": "P0",
+      "acceptance_kind": "EXECUTION",
+      "oracle_env": "TEST_ENV_ONLY",
+      "tools": [
+        "python",
+        "pytest"
+      ]
+    },
+    {
+      "id": "OUT-REQ-AES-120",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-120",
+        "owner:r14-construction"
+      ],
+      "necessity": "REQUIRED",
+      "statement": "工具、技術、選型與防降級 registry：v1 必須把全部具名工具/技術/框架/方法/標準/開源項目納入單一 registry，逐項 disposition=ACTIVE_REQUIRED/JIT_ON_DEMAND/CANDIDATE_EVAL/REJECTED/NOT_APPLICABLE/SUPPORT_ONLY，並註明 consumer、required_by、probe/consumer receipt、授權、rollback、版本/sha；必要工具不得降級為 optional、不得以未驗證 alias/腳本/fixture 替換、不得預裝未用工具；最小既有工具鏈（OpenSpec 2.4.1、mise、REA 7.2.0、zizmor、Node 24.24.0、Python 3.11.9、pytest 9.1.1、Git）必保持 8/8 qualified+consumed 或有 CR 替代。",
+      "cases": [
+        "AC-AES-204",
+        "AC-AES-205"
+      ],
+      "task_ids": [
+        "T138",
+        "T139",
+        "T140",
+        "T141",
+        "T142",
+        "T143",
+        "T144",
+        "T145",
+        "T146",
+        "T147",
+        "T148",
+        "T149",
+        "T208"
+      ],
+      "capability_ids": [
+        "V1_FULLSTACK",
+        "CORE_GOVERNANCE"
+      ],
+      "priority": "P0",
+      "acceptance_kind": "EXECUTION",
+      "oracle_env": "TEST_ENV_ONLY",
+      "tools": [
+        "python",
+        "pytest"
+      ]
+    },
+    {
+      "id": "OUT-REQ-AES-121",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-121",
+        "owner:r14-construction"
+      ],
+      "necessity": "REQUIRED",
+      "statement": "治理、變更與收斂：建立單一 CR namespace/crosswalk、Owner 決策、影響分析、ABAR/Grant 輸入，不得複製第二 SBB/Plan/需求 SSOT；GitHub ruleset/required check identity 不改；CEE 固定 DESCRIPTIVE_ONLY，不得新增相對優勢 gate；作品授權、外部獨立評測、J5/宿主簽章維持非阻斷可選；治理不得膨脹成常駐新角色/新 daemon，不得以治理重量壓過交付；所有例外須具名 CR、scope、到期或回滚。",
+      "cases": [
+        "AC-AES-206",
+        "AC-AES-207"
+      ],
+      "task_ids": [
+        "T133",
+        "T138",
+        "T139",
+        "T140",
+        "T141",
+        "T142",
+        "T143",
+        "T144",
+        "T145",
+        "T146",
+        "T147",
+        "T148",
+        "T149",
+        "T186",
+        "T187",
+        "T188",
+        "T189",
+        "T190",
+        "T191",
+        "T192",
+        "T193",
+        "T194",
+        "T195",
+        "T196",
+        "T197",
+        "T208"
+      ],
+      "capability_ids": [
+        "V1_FULLSTACK",
+        "CORE_GOVERNANCE"
+      ],
+      "priority": "P0",
+      "acceptance_kind": "EXECUTION",
+      "oracle_env": "TEST_ENV_ONLY",
+      "tools": [
+        "python",
+        "pytest"
+      ]
+    },
+    {
+      "id": "OUT-REQ-AES-122",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-122",
+        "owner:r14-construction"
+      ],
+      "necessity": "REQUIRED",
+      "statement": "Native 宿主、無人值守與自主閉環：Goal/Plan/TASKS、子代理、worktree、resume、sandbox、auto-review 必須能在無人值守下沿 DAG 前進，遇到 HOLD/RCA/修補/重跑自動路由，達最大 3 輪/同根因 2 策略即停；須有真實 host/model/provider/sandbox/child/time overlap raw 或明確 host_authenticity_verified=false/LOCAL/LIMITED 邊界；不得以 Python worker、ZIP hash、fixture 或 caller 自報代宿主證明；resume 不重置 rounds/策略/UNKNOWN，中斷可續跑。",
+      "cases": [
+        "AC-AES-208",
+        "AC-AES-209"
+      ],
+      "task_ids": [
+        "T122",
+        "T150",
+        "T151",
+        "T152",
+        "T153",
+        "T154",
+        "T155",
+        "T156",
+        "T157",
+        "T158",
+        "T159",
+        "T160",
+        "T161",
+        "T174",
+        "T175",
+        "T176",
+        "T177",
+        "T178",
+        "T179",
+        "T180",
+        "T181",
+        "T182",
+        "T183",
+        "T184",
+        "T185",
+        "T186",
+        "T187",
+        "T188",
+        "T189",
+        "T190",
+        "T191",
+        "T192",
+        "T193",
+        "T194",
+        "T195",
+        "T196",
+        "T197",
+        "T208"
+      ],
+      "capability_ids": [
+        "V1_FULLSTACK",
+        "CORE_GOVERNANCE"
+      ],
+      "priority": "P0",
+      "acceptance_kind": "EXECUTION",
+      "oracle_env": "TEST_ENV_ONLY",
+      "tools": [
+        "python",
+        "pytest"
+      ]
+    },
+    {
+      "id": "OUT-REQ-AES-123",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-123",
+        "owner:r14-construction"
+      ],
+      "necessity": "REQUIRED",
+      "statement": "三項工程收斂與 CEE：COST_LATENCY、BOUNDED_REPAIR、ARCHITECTURE_COMPLEXITY 必須各有可量測契約、分母、原始資料與缺值規則（缺測=null/NOT_MEASURED，不得填 0）；CEE 僅描述性比較，需配對同任務/模型/預算/held-out 與 blind judge 才可報告；不得以論文數字或歷史 r12 結果冒充 v1 實測；本輪不建立 relative-superiority release gate；bounded repair 須量測回合/策略/UNKNOWN 回收率，複雜度須量測 runtime/角色/契約/重複 SSOT。",
+      "cases": [
+        "AC-AES-210",
+        "AC-AES-211"
+      ],
+      "task_ids": [
+        "T122",
+        "T131",
+        "T136",
+        "T150",
+        "T151",
+        "T152",
+        "T153",
+        "T154",
+        "T155",
+        "T156",
+        "T157",
+        "T158",
+        "T159",
+        "T160",
+        "T161",
+        "T174",
+        "T175",
+        "T176",
+        "T177",
+        "T178",
+        "T179",
+        "T180",
+        "T181",
+        "T182",
+        "T183",
+        "T184",
+        "T185",
+        "T186",
+        "T187",
+        "T188",
+        "T189",
+        "T190",
+        "T191",
+        "T192",
+        "T193",
+        "T194",
+        "T195",
+        "T196",
+        "T197",
+        "T208"
+      ],
+      "capability_ids": [
+        "V1_FULLSTACK",
+        "CORE_GOVERNANCE"
+      ],
+      "priority": "P0",
+      "acceptance_kind": "EXECUTION",
+      "oracle_env": "TEST_ENV_ONLY",
+      "tools": [
+        "python",
+        "pytest"
+      ]
+    },
+    {
+      "id": "OUT-REQ-AES-124",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-124",
+        "owner:r14-construction"
+      ],
+      "necessity": "REQUIRED",
+      "statement": "全量不縮水施工閉環：v1.0.0 必須在單一 Mission 的施工 LOOP 內完整落地所有 R0-01..18、E01..E12、K01..K12、BC01..BC12、FDE-01..12、CORE-01..12 與本 AMBP 全部 REQ；可依動態 DAG 分施工階段/波次解鎖，但任何階段不得以 MVP、sample、P0-only、研究稿、已後補、NOT_RUN 或 optional 取代最終全量交付；最終狀態必須所有 active outcomes 被 exact oracle/FSAR/Mission E2E 覆蓋，否則 HOLD 並交付缺口清單，不得宣告完成。",
+      "cases": [
+        "AC-AES-212",
+        "AC-AES-213",
+        "AC-AES-227"
+      ],
+      "task_ids": [
+        "T138",
+        "T139",
+        "T140",
+        "T141",
+        "T142",
+        "T143",
+        "T144",
+        "T145",
+        "T146",
+        "T147",
+        "T148",
+        "T149",
+        "T198",
+        "T199",
+        "T200",
+        "T201",
+        "T202",
+        "T203",
+        "T204",
+        "T205",
+        "T206",
+        "T207",
+        "T208"
+      ],
+      "capability_ids": [
+        "V1_FULLSTACK",
+        "CORE_GOVERNANCE"
+      ],
+      "priority": "P0",
+      "acceptance_kind": "EXECUTION",
+      "oracle_env": "TEST_ENV_ONLY",
+      "tools": [
+        "python",
+        "pytest"
+      ]
+    },
+    {
+      "id": "OUT-REQ-AES-125",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-125",
+        "owner:r14-construction"
+      ],
+      "necessity": "REQUIRED",
+      "statement": "版本血緣、相容與歷史不變：保留 r12 106 REQ/119 DAG/177 AC 全文與 92 inherited outcomes；v1 新增 REQ/DAG/AC 用 additive ID，記錄 base bundle digest、parent evidence、遷移/相容策略；不得重寫已發布 tags、release ZIP bytes、歷史 evidence、外部來源與 archived 套件；舊 reader 對六 payload/未知欄位/舊 revision 的相容與遷移須有正負測試；v1 發佈物件/版本/回溯須有 rollback/LKG。",
+      "cases": [
+        "AC-AES-214",
+        "AC-AES-215"
+      ],
+      "task_ids": [
+        "T120",
+        "T121",
+        "T162",
+        "T163",
+        "T164",
+        "T165",
+        "T166",
+        "T167",
+        "T168",
+        "T169",
+        "T170",
+        "T171",
+        "T172",
+        "T173",
+        "T208"
+      ],
+      "capability_ids": [
+        "V1_FULLSTACK",
+        "CORE_GOVERNANCE"
+      ],
+      "priority": "P0",
+      "acceptance_kind": "EXECUTION",
+      "oracle_env": "TEST_ENV_ONLY",
+      "tools": [
+        "python",
+        "pytest"
+      ]
+    },
+    {
+      "id": "OUT-REQ-AES-126",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-126",
+        "owner:r14-construction"
+      ],
+      "necessity": "REQUIRED",
+      "statement": "證據、宣稱與可驗證性：每個 PASS 必須有 executable code、exact test node、raw 輸出、subject/digest、時間/工具/環境、失敗與重跑紀錄；本地證據一律 TEST_ENV_ONLY、host_authenticity_verified=false；FSAR 獨立性 LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED；不得以文件數、pytest 綠燈、loop STRUCTURAL_PASS_ONLY、can_accept_mission=false 或摘要代替語義/宿主/質量證明；claim ceiling 與 CR_OPEN 必須隨每個交付物顯示。",
+      "cases": [
+        "AC-AES-216",
+        "AC-AES-217"
+      ],
+      "task_ids": [
+        "T134",
+        "T137",
+        "T138",
+        "T139",
+        "T140",
+        "T141",
+        "T142",
+        "T143",
+        "T144",
+        "T145",
+        "T146",
+        "T147",
+        "T148",
+        "T149",
+        "T150",
+        "T151",
+        "T152",
+        "T153",
+        "T154",
+        "T155",
+        "T156",
+        "T157",
+        "T158",
+        "T159",
+        "T160",
+        "T161",
+        "T174",
+        "T175",
+        "T176",
+        "T177",
+        "T178",
+        "T179",
+        "T180",
+        "T181",
+        "T182",
+        "T183",
+        "T184",
+        "T185",
+        "T186",
+        "T187",
+        "T188",
+        "T189",
+        "T190",
+        "T191",
+        "T192",
+        "T193",
+        "T194",
+        "T195",
+        "T196",
+        "T197",
+        "T198",
+        "T199",
+        "T200",
+        "T201",
+        "T202",
+        "T203",
+        "T204",
+        "T205",
+        "T206",
+        "T207",
+        "T208"
+      ],
+      "capability_ids": [
+        "V1_FULLSTACK",
+        "CORE_GOVERNANCE"
+      ],
+      "priority": "P0",
+      "acceptance_kind": "EXECUTION",
+      "oracle_env": "TEST_ENV_ONLY",
+      "tools": [
+        "python",
+        "pytest"
+      ]
+    },
+    {
+      "id": "OUT-REQ-AES-127",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-127",
+        "owner:r14-construction"
+      ],
+      "necessity": "REQUIRED",
+      "statement": "秘密、權限與供應鏈安全：GitHub token 等憑證只能在記憶體使用，不得寫入 repo/log/argv/artifact；推送前 secret scan 必須 0 findings；最小權限、網路/資料邊界、依賴授權/SBOM/版本 pin、供應鏈異常拒絕與 rollback 須被測試；外部網路未授權時不得繞過，記錄 blocker 並安全重試；不得在 CI 改 ruleset 或以 read-only job 產生未授權副作用。",
+      "cases": [
+        "AC-AES-218",
+        "AC-AES-219"
+      ],
+      "task_ids": [
+        "T138",
+        "T139",
+        "T140",
+        "T141",
+        "T142",
+        "T143",
+        "T144",
+        "T145",
+        "T146",
+        "T147",
+        "T148",
+        "T149",
+        "T208"
+      ],
+      "capability_ids": [
+        "V1_FULLSTACK",
+        "CORE_GOVERNANCE"
+      ],
+      "priority": "P0",
+      "acceptance_kind": "EXECUTION",
+      "oracle_env": "TEST_ENV_ONLY",
+      "tools": [
+        "python",
+        "pytest"
+      ]
+    },
+    {
+      "id": "OUT-REQ-AES-128",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-128",
+        "owner:r14-construction"
+      ],
+      "necessity": "REQUIRED",
+      "statement": "知識資產與上下文單一來源：AES-KB、Project Knowledge Workspace、Code Knowledge Graph、AI 教程抽取與 AIKD 必須遵循五層/single-source-of-truth、raw→structure→semantics→JIT 知識；知識項須有來源/版本/ACL/evidence span/retrieval route/consumer；Wiki/AIKD 不得取代 raw，不得假造 semantic pass；檢索路由與增量失效、負面發現、離線/在線失敗降級及存取控制須可驗證。",
+      "cases": [
+        "AC-AES-220",
+        "AC-AES-221"
+      ],
+      "task_ids": [
+        "T126",
+        "T127",
+        "T135",
+        "T150",
+        "T151",
+        "T152",
+        "T153",
+        "T154",
+        "T155",
+        "T156",
+        "T157",
+        "T158",
+        "T159",
+        "T160",
+        "T161",
+        "T208"
+      ],
+      "capability_ids": [
+        "V1_FULLSTACK",
+        "CORE_GOVERNANCE"
+      ],
+      "priority": "P0",
+      "acceptance_kind": "EXECUTION",
+      "oracle_env": "TEST_ENV_ONLY",
+      "tools": [
+        "python",
+        "pytest"
+      ]
+    },
+    {
+      "id": "OUT-REQ-AES-129",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-129",
+        "owner:r14-construction"
+      ],
+      "necessity": "REQUIRED",
+      "statement": "交付、封裝、安裝與遠端讀回：v1 交付必須建 delivery manifest、SHA256SUMS、版本化 plugin ZIP/GPT 包、完整 manifest 驗證、secret scan、CI/候選測試、Owner release grant；真入口 install/readback/rollback 與歷史 LKG 保留需有 raw；遠端交付以 GitHub commit/tag/Release/branch 的實測 readback 為準，repo/worktree 必須乾淨且不得覆蓋未授權遠端；執行目標 repo 的過程證據、產物與最終 AMBP 全數可追溯。",
+      "cases": [
+        "AC-AES-222",
+        "AC-AES-223",
+        "AC-AES-228"
+      ],
+      "task_ids": [
+        "T138",
+        "T139",
+        "T140",
+        "T141",
+        "T142",
+        "T143",
+        "T144",
+        "T145",
+        "T146",
+        "T147",
+        "T148",
+        "T149",
+        "T174",
+        "T175",
+        "T176",
+        "T177",
+        "T178",
+        "T179",
+        "T180",
+        "T181",
+        "T182",
+        "T183",
+        "T184",
+        "T185",
+        "T198",
+        "T199",
+        "T200",
+        "T201",
+        "T202",
+        "T203",
+        "T204",
+        "T205",
+        "T206",
+        "T207",
+        "T208"
+      ],
+      "capability_ids": [
+        "V1_FULLSTACK",
+        "CORE_GOVERNANCE"
+      ],
+      "priority": "P0",
+      "acceptance_kind": "EXECUTION",
+      "oracle_env": "TEST_ENV_ONLY",
+      "tools": [
+        "python",
+        "pytest"
+      ]
+    },
+    {
+      "id": "OUT-REQ-AES-130",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-130",
+        "owner:r14-construction"
+      ],
+      "necessity": "REQUIRED",
+      "statement": "最終自檢與破壞性驗收：交付前必跑並留存 destructive-gap、來源反向、整合/升級回歸、飄移、需求覆蓋、工具/技術/選型/工作流/開源覆蓋與具名/防降級、可行性、單一 Owner、Native E2E 自主閉環、無人值守、內部衝突、阻斷/鏈路、治理過重審查；每項要有檢查器、正反案例、finding、severity、修補或明確 non-blocking 依據；0 blocking + fresh Reviewer ACCEPT + E2E ACCEPTED 才可交付；任何未解 P0 必須列阻斷與 HOLD，不得偽造完成。",
+      "cases": [
+        "AC-AES-224",
+        "AC-AES-225",
+        "AC-AES-226"
+      ],
+      "task_ids": [
+        "T138",
+        "T139",
+        "T140",
+        "T141",
+        "T142",
+        "T143",
+        "T144",
+        "T145",
+        "T146",
+        "T147",
+        "T148",
+        "T149",
+        "T150",
+        "T151",
+        "T152",
+        "T153",
+        "T154",
+        "T155",
+        "T156",
+        "T157",
+        "T158",
+        "T159",
+        "T160",
+        "T161",
+        "T162",
+        "T163",
+        "T164",
+        "T165",
+        "T166",
+        "T167",
+        "T168",
+        "T169",
+        "T170",
+        "T171",
+        "T172",
+        "T173",
+        "T174",
+        "T175",
+        "T176",
+        "T177",
+        "T178",
+        "T179",
+        "T180",
+        "T181",
+        "T182",
+        "T183",
+        "T184",
+        "T185",
+        "T186",
+        "T187",
+        "T188",
+        "T189",
+        "T190",
+        "T191",
+        "T192",
+        "T193",
+        "T194",
+        "T195",
+        "T196",
+        "T197",
+        "T198",
+        "T199",
+        "T200",
+        "T201",
+        "T202",
+        "T203",
+        "T204",
+        "T205",
+        "T206",
+        "T207",
+        "T208"
+      ],
+      "capability_ids": [
+        "V1_FULLSTACK",
+        "CORE_GOVERNANCE"
+      ],
+      "priority": "P0",
       "acceptance_kind": "EXECUTION",
       "oracle_env": "TEST_ENV_ONLY",
       "tools": [
@@ -388,144 +1324,140 @@
   ],
   "inherited_outcomes": [
     {
-      "id": "OUT-REQ-AES-001",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-001"
-      ],
       "cases": [
         "AC-AES-01"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-001",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-001"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-002",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-002"
-      ],
       "cases": [
         "AC-AES-03"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-002",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-002"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-003",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-003"
-      ],
       "cases": [
         "AC-AES-04"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-003",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-003"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-004",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-004"
-      ],
       "cases": [
         "AC-AES-10",
         "AC-AES-15"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-004",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-004"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-005",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-005"
-      ],
       "cases": [
         "AC-AES-05",
         "AC-AES-06",
         "AC-AES-16"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-005",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-005"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-006",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-006"
-      ],
       "cases": [
         "AC-AES-07",
         "AC-AES-08"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-006",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-006"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-007",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-007"
-      ],
       "cases": [
         "AC-AES-11"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-007",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-007"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-008",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-008"
-      ],
       "cases": [
         "AC-AES-15"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-008",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-008"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-009",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-009"
-      ],
       "cases": [
         "AC-AES-09"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-009",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-009"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-010",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-010"
-      ],
       "cases": [
         "AC-AES-13"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-010",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-010"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-011",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-011"
-      ],
       "cases": [
         "AC-AES-02",
         "AC-AES-12",
@@ -534,983 +1466,983 @@
         "AC-AES-18",
         "AC-AES-26"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-011",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-011"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-012",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-012"
-      ],
       "cases": [
         "AC-AES-17"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-012",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-012"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-013",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-013"
-      ],
       "cases": [
         "AC-AES-19",
         "AC-AES-25"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-013",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-013"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-014",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-014"
-      ],
       "cases": [
         "AC-AES-20",
         "AC-AES-25"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-014",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-014"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-015",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-015"
-      ],
       "cases": [
         "AC-AES-21",
         "AC-AES-25"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-015",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-015"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-016",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-016"
-      ],
       "cases": [
         "AC-AES-22",
         "AC-AES-23",
         "AC-AES-24",
         "AC-AES-25"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-016",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-016"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-017",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-017"
-      ],
       "cases": [
         "AC-AES-28"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-017",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-017"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-018",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-018"
-      ],
       "cases": [
         "AC-AES-27"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-018",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-018"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-019",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-019"
-      ],
       "cases": [
         "AC-AES-28",
         "AC-AES-34"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-019",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-019"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-020",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-020"
-      ],
       "cases": [
         "AC-AES-29",
         "AC-AES-30"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-020",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-020"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-021",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-021"
-      ],
       "cases": [
         "AC-AES-28",
         "AC-AES-31"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-021",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-021"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-022",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-022"
-      ],
       "cases": [
         "AC-AES-32"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-022",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-022"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-023",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-023"
-      ],
       "cases": [
         "AC-AES-33",
         "AC-AES-34"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-023",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-023"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-024",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-024"
-      ],
       "cases": [
         "AC-AES-35"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-024",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-024"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-025",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-025"
-      ],
       "cases": [
         "AC-AES-36"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-025",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-025"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-026",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-026"
-      ],
       "cases": [
         "AC-AES-37",
         "AC-AES-48"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-026",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-026"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-027",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-027"
-      ],
       "cases": [
         "AC-AES-38",
         "AC-AES-49"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-027",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-027"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-028",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-028"
-      ],
       "cases": [
         "AC-AES-39",
         "AC-AES-50"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-028",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-028"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-029",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-029"
-      ],
       "cases": [
         "AC-AES-40",
         "AC-AES-51"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-029",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-029"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-030",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-030"
-      ],
       "cases": [
         "AC-AES-41",
         "AC-AES-52"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-030",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-030"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-031",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-031"
-      ],
       "cases": [
         "AC-AES-42",
         "AC-AES-53"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-031",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-031"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-032",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-032"
-      ],
       "cases": [
         "AC-AES-43",
         "AC-AES-54"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-032",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-032"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-033",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-033"
-      ],
       "cases": [
         "AC-AES-44",
         "AC-AES-55"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-033",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-033"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-034",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-034"
-      ],
       "cases": [
         "AC-AES-45",
         "AC-AES-56"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-034",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-034"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-035",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-035"
-      ],
       "cases": [
         "AC-AES-46",
         "AC-AES-57"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-035",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-035"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-036",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-036"
-      ],
       "cases": [
         "AC-AES-47",
         "AC-AES-58"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-036",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-036"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-037",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-037"
-      ],
       "cases": [
         "AC-AES-59",
         "AC-AES-69",
         "AC-AES-71",
         "AC-AES-76"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-037",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-037"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-038",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-038"
-      ],
       "cases": [
         "AC-AES-60"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-038",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-038"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-039",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-039"
-      ],
       "cases": [
         "AC-AES-61"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-039",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-039"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-040",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-040"
-      ],
       "cases": [
         "AC-AES-62"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-040",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-040"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-041",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-041"
-      ],
       "cases": [
         "AC-AES-63",
         "AC-AES-73"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-041",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-041"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-042",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-042"
-      ],
       "cases": [
         "AC-AES-64"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-042",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-042"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-043",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-043"
-      ],
       "cases": [
         "AC-AES-65"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-043",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-043"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-044",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-044"
-      ],
       "cases": [
         "AC-AES-66",
         "AC-AES-74"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-044",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-044"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-045",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-045"
-      ],
       "cases": [
         "AC-AES-67",
         "AC-AES-75"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-045",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-045"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-046",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-046"
-      ],
       "cases": [
         "AC-AES-68",
         "AC-AES-72"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-046",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-046"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-047",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-047"
-      ],
       "cases": [
         "AC-AES-69",
         "AC-AES-70"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-047",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-047"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-048",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-048"
-      ],
       "cases": [
         "AC-AES-77"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-048",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-048"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-049",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-049"
-      ],
       "cases": [
         "AC-AES-78",
         "AC-AES-79"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-049",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-049"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-050",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-050"
-      ],
       "cases": [
         "AC-AES-80"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-050",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-050"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-051",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-051"
-      ],
       "cases": [
         "AC-AES-81"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-051",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-051"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-052",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-052"
-      ],
       "cases": [
         "AC-AES-82"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-052",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-052"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-053",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-053"
-      ],
       "cases": [
         "AC-AES-83"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-053",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-053"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-054",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-054"
-      ],
       "cases": [
         "AC-AES-84",
         "AC-AES-85"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-054",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-054"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-055",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-055"
-      ],
       "cases": [
         "AC-AES-86",
         "AC-AES-87"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-055",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-055"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-056",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-056"
-      ],
       "cases": [
         "AC-AES-88",
         "AC-AES-89"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-056",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-056"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-057",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-057"
-      ],
       "cases": [
         "AC-AES-90",
         "AC-AES-91"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-057",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-057"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-058",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-058"
-      ],
       "cases": [
         "AC-AES-92"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-058",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-058"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-059",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-059"
-      ],
       "cases": [
         "AC-AES-93"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-059",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-059"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-060",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-060"
-      ],
       "cases": [
         "AC-AES-94",
         "AC-AES-95",
         "AC-AES-96",
         "AC-AES-97"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-060",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-060"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-061",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-061"
-      ],
       "cases": [
         "AC-AES-98",
         "AC-AES-99"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-061",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-061"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-062",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-062"
-      ],
       "cases": [
         "AC-AES-100",
         "AC-AES-101"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-062",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-062"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-063",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-063"
-      ],
       "cases": [
         "AC-AES-102"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-063",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-063"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-064",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-064"
-      ],
       "cases": [
         "AC-AES-103"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-064",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-064"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-065",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-065"
-      ],
       "cases": [
         "AC-AES-104",
         "AC-AES-105"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-065",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-065"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-066",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-066"
-      ],
       "cases": [
         "AC-AES-106",
         "AC-AES-107"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-066",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-066"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-067",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-067"
-      ],
       "cases": [
         "AC-AES-108",
         "AC-AES-109"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-067",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-067"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-068",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-068"
-      ],
       "cases": [
         "AC-AES-110",
         "AC-AES-111"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-068",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-068"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-069",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-069"
-      ],
       "cases": [
         "AC-AES-112",
         "AC-AES-113"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-069",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-069"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-070",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-070"
-      ],
       "cases": [
         "AC-AES-114",
         "AC-AES-115"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-070",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-070"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-071",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-071"
-      ],
       "cases": [
         "AC-AES-116"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-071",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-071"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-072",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-072"
-      ],
       "cases": [
         "AC-AES-117"
       ],
-      "parent_revision": "2026.12.21-r10",
+      "id": "OUT-REQ-AES-072",
       "parent_bundle_digest": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
       "parent_evidence_ref": "evidence/r10/SELF-CHECK.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.21-r10",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-072"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-073",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-073"
-      ],
       "cases": [
         "AC-AES-118",
         "AC-AES-119"
       ],
-      "parent_revision": "2026.12.22-r11",
+      "id": "OUT-REQ-AES-073",
       "parent_bundle_digest": "16a3ed072bb4de2467b28f4e39418184a9ab8f0fdb87f3b7c739e563019986b5",
       "parent_evidence_ref": "evidence/r11/full-scope/acceptance-result.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.22-r11",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-073"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-074",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-074"
-      ],
       "cases": [
         "AC-AES-120",
         "AC-AES-121"
       ],
-      "parent_revision": "2026.12.22-r11",
+      "id": "OUT-REQ-AES-074",
       "parent_bundle_digest": "16a3ed072bb4de2467b28f4e39418184a9ab8f0fdb87f3b7c739e563019986b5",
       "parent_evidence_ref": "evidence/r11/full-scope/acceptance-result.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.22-r11",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-074"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-075",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-075"
-      ],
       "cases": [
         "AC-AES-122",
         "AC-AES-123",
         "AC-AES-124",
         "AC-AES-125"
       ],
-      "parent_revision": "2026.12.22-r11",
+      "id": "OUT-REQ-AES-075",
       "parent_bundle_digest": "16a3ed072bb4de2467b28f4e39418184a9ab8f0fdb87f3b7c739e563019986b5",
       "parent_evidence_ref": "evidence/r11/full-scope/acceptance-result.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.22-r11",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-075"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-076",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-076"
-      ],
       "cases": [
         "AC-AES-126",
         "AC-AES-127",
         "AC-AES-128"
       ],
-      "parent_revision": "2026.12.22-r11",
+      "id": "OUT-REQ-AES-076",
       "parent_bundle_digest": "16a3ed072bb4de2467b28f4e39418184a9ab8f0fdb87f3b7c739e563019986b5",
       "parent_evidence_ref": "evidence/r11/full-scope/acceptance-result.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.22-r11",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-076"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-077",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-077"
-      ],
       "cases": [
         "AC-AES-129",
         "AC-AES-130",
         "AC-AES-131",
         "AC-AES-132"
       ],
-      "parent_revision": "2026.12.22-r11",
+      "id": "OUT-REQ-AES-077",
       "parent_bundle_digest": "16a3ed072bb4de2467b28f4e39418184a9ab8f0fdb87f3b7c739e563019986b5",
       "parent_evidence_ref": "evidence/r11/full-scope/acceptance-result.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.22-r11",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-077"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-078",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-078"
-      ],
       "cases": [
         "AC-AES-133",
         "AC-AES-134"
       ],
-      "parent_revision": "2026.12.22-r11",
+      "id": "OUT-REQ-AES-078",
       "parent_bundle_digest": "16a3ed072bb4de2467b28f4e39418184a9ab8f0fdb87f3b7c739e563019986b5",
       "parent_evidence_ref": "evidence/r11/full-scope/acceptance-result.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.22-r11",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-078"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-079",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-079"
-      ],
       "cases": [
         "AC-AES-135",
         "AC-AES-136"
       ],
-      "parent_revision": "2026.12.22-r11",
+      "id": "OUT-REQ-AES-079",
       "parent_bundle_digest": "16a3ed072bb4de2467b28f4e39418184a9ab8f0fdb87f3b7c739e563019986b5",
       "parent_evidence_ref": "evidence/r11/full-scope/acceptance-result.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.22-r11",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-079"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-080",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-080"
-      ],
       "cases": [
         "AC-AES-137"
       ],
-      "parent_revision": "2026.12.22-r11",
+      "id": "OUT-REQ-AES-080",
       "parent_bundle_digest": "16a3ed072bb4de2467b28f4e39418184a9ab8f0fdb87f3b7c739e563019986b5",
       "parent_evidence_ref": "evidence/r11/full-scope/acceptance-result.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.22-r11",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-080"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-081",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-081"
-      ],
       "cases": [
         "AC-AES-138"
       ],
-      "parent_revision": "2026.12.22-r11",
+      "id": "OUT-REQ-AES-081",
       "parent_bundle_digest": "16a3ed072bb4de2467b28f4e39418184a9ab8f0fdb87f3b7c739e563019986b5",
       "parent_evidence_ref": "evidence/r11/full-scope/acceptance-result.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.22-r11",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-081"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-082",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-082"
-      ],
       "cases": [
         "AC-AES-139",
         "AC-AES-140",
@@ -1520,297 +2452,708 @@
         "AC-AES-144",
         "AC-AES-145"
       ],
-      "parent_revision": "2026.12.22-r11",
+      "id": "OUT-REQ-AES-082",
       "parent_bundle_digest": "16a3ed072bb4de2467b28f4e39418184a9ab8f0fdb87f3b7c739e563019986b5",
       "parent_evidence_ref": "evidence/r11/full-scope/acceptance-result.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.22-r11",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-082"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-083",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-083"
-      ],
       "cases": [
         "AC-AES-146"
       ],
-      "parent_revision": "2026.12.22-r11",
+      "id": "OUT-REQ-AES-083",
       "parent_bundle_digest": "16a3ed072bb4de2467b28f4e39418184a9ab8f0fdb87f3b7c739e563019986b5",
       "parent_evidence_ref": "evidence/r11/full-scope/acceptance-result.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.22-r11",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-083"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-084",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-084"
-      ],
       "cases": [
         "AC-AES-154"
       ],
-      "parent_revision": "2026.12.22-r11",
+      "id": "OUT-REQ-AES-084",
       "parent_bundle_digest": "16a3ed072bb4de2467b28f4e39418184a9ab8f0fdb87f3b7c739e563019986b5",
       "parent_evidence_ref": "evidence/r11/full-scope/acceptance-result.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.22-r11",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-084"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-085",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-085"
-      ],
       "cases": [
         "AC-AES-147"
       ],
-      "parent_revision": "2026.12.22-r11",
+      "id": "OUT-REQ-AES-085",
       "parent_bundle_digest": "16a3ed072bb4de2467b28f4e39418184a9ab8f0fdb87f3b7c739e563019986b5",
       "parent_evidence_ref": "evidence/r11/full-scope/acceptance-result.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.22-r11",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-085"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-086",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-086"
-      ],
       "cases": [
         "AC-AES-148"
       ],
-      "parent_revision": "2026.12.22-r11",
+      "id": "OUT-REQ-AES-086",
       "parent_bundle_digest": "16a3ed072bb4de2467b28f4e39418184a9ab8f0fdb87f3b7c739e563019986b5",
       "parent_evidence_ref": "evidence/r11/full-scope/acceptance-result.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.22-r11",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-086"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-087",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-087"
-      ],
       "cases": [
         "AC-AES-149"
       ],
-      "parent_revision": "2026.12.22-r11",
+      "id": "OUT-REQ-AES-087",
       "parent_bundle_digest": "16a3ed072bb4de2467b28f4e39418184a9ab8f0fdb87f3b7c739e563019986b5",
       "parent_evidence_ref": "evidence/r11/full-scope/acceptance-result.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.22-r11",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-087"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-088",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-088"
-      ],
       "cases": [
         "AC-AES-150"
       ],
-      "parent_revision": "2026.12.22-r11",
+      "id": "OUT-REQ-AES-088",
       "parent_bundle_digest": "16a3ed072bb4de2467b28f4e39418184a9ab8f0fdb87f3b7c739e563019986b5",
       "parent_evidence_ref": "evidence/r11/full-scope/acceptance-result.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.22-r11",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-088"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-089",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-089"
-      ],
       "cases": [
         "AC-AES-151"
       ],
-      "parent_revision": "2026.12.22-r11",
+      "id": "OUT-REQ-AES-089",
       "parent_bundle_digest": "16a3ed072bb4de2467b28f4e39418184a9ab8f0fdb87f3b7c739e563019986b5",
       "parent_evidence_ref": "evidence/r11/full-scope/acceptance-result.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.22-r11",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-089"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-090",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-090"
-      ],
       "cases": [
         "AC-AES-152"
       ],
-      "parent_revision": "2026.12.22-r11",
+      "id": "OUT-REQ-AES-090",
       "parent_bundle_digest": "16a3ed072bb4de2467b28f4e39418184a9ab8f0fdb87f3b7c739e563019986b5",
       "parent_evidence_ref": "evidence/r11/full-scope/acceptance-result.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.22-r11",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-090"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-091",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-091"
-      ],
       "cases": [
         "AC-AES-155"
       ],
-      "parent_revision": "2026.12.22-r11",
+      "id": "OUT-REQ-AES-091",
       "parent_bundle_digest": "16a3ed072bb4de2467b28f4e39418184a9ab8f0fdb87f3b7c739e563019986b5",
       "parent_evidence_ref": "evidence/r11/full-scope/acceptance-result.json",
-      "preservation_status": "VERIFIED_SAME_OUTCOME"
+      "parent_revision": "2026.12.22-r11",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-091"
+      ]
     },
     {
-      "id": "OUT-REQ-AES-092",
-      "source_refs": [
-        "AMBP/sources.json#REQ-AES-092"
-      ],
       "cases": [
         "AC-AES-153"
       ],
-      "parent_revision": "2026.12.22-r11",
+      "id": "OUT-REQ-AES-092",
       "parent_bundle_digest": "16a3ed072bb4de2467b28f4e39418184a9ab8f0fdb87f3b7c739e563019986b5",
       "parent_evidence_ref": "evidence/r11/full-scope/acceptance-result.json",
+      "parent_revision": "2026.12.22-r11",
+      "preservation_status": "VERIFIED_SAME_OUTCOME",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-092"
+      ]
+    },
+    {
+      "id": "OUT-REQ-AES-093",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-093",
+        "owner:U30"
+      ],
+      "cases": [
+        "AC-AES-156",
+        "AC-AES-157"
+      ],
+      "parent_revision": "2026.12.22-r12",
+      "parent_bundle_digest": "532f425b870fd474fb3af29e3d22c66d1c5b4f029209f5f7bd2b59555366dc9c",
+      "parent_evidence_ref": "evidence/r12/full-scope/acceptance-result.json",
+      "preservation_status": "VERIFIED_SAME_OUTCOME"
+    },
+    {
+      "id": "OUT-REQ-AES-094",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-094",
+        "owner:U30"
+      ],
+      "cases": [
+        "AC-AES-158",
+        "AC-AES-160",
+        "AC-AES-176"
+      ],
+      "parent_revision": "2026.12.22-r12",
+      "parent_bundle_digest": "532f425b870fd474fb3af29e3d22c66d1c5b4f029209f5f7bd2b59555366dc9c",
+      "parent_evidence_ref": "evidence/r12/full-scope/acceptance-result.json",
+      "preservation_status": "VERIFIED_SAME_OUTCOME"
+    },
+    {
+      "id": "OUT-REQ-AES-095",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-095",
+        "owner:U30"
+      ],
+      "cases": [
+        "AC-AES-159"
+      ],
+      "parent_revision": "2026.12.22-r12",
+      "parent_bundle_digest": "532f425b870fd474fb3af29e3d22c66d1c5b4f029209f5f7bd2b59555366dc9c",
+      "parent_evidence_ref": "evidence/r12/full-scope/acceptance-result.json",
+      "preservation_status": "VERIFIED_SAME_OUTCOME"
+    },
+    {
+      "id": "OUT-REQ-AES-096",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-096",
+        "owner:U30"
+      ],
+      "cases": [
+        "AC-AES-161"
+      ],
+      "parent_revision": "2026.12.22-r12",
+      "parent_bundle_digest": "532f425b870fd474fb3af29e3d22c66d1c5b4f029209f5f7bd2b59555366dc9c",
+      "parent_evidence_ref": "evidence/r12/full-scope/acceptance-result.json",
+      "preservation_status": "VERIFIED_SAME_OUTCOME"
+    },
+    {
+      "id": "OUT-REQ-AES-097",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-097",
+        "owner:U30"
+      ],
+      "cases": [
+        "AC-AES-162"
+      ],
+      "parent_revision": "2026.12.22-r12",
+      "parent_bundle_digest": "532f425b870fd474fb3af29e3d22c66d1c5b4f029209f5f7bd2b59555366dc9c",
+      "parent_evidence_ref": "evidence/r12/full-scope/acceptance-result.json",
+      "preservation_status": "VERIFIED_SAME_OUTCOME"
+    },
+    {
+      "id": "OUT-REQ-AES-098",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-098",
+        "owner:U30"
+      ],
+      "cases": [
+        "AC-AES-163"
+      ],
+      "parent_revision": "2026.12.22-r12",
+      "parent_bundle_digest": "532f425b870fd474fb3af29e3d22c66d1c5b4f029209f5f7bd2b59555366dc9c",
+      "parent_evidence_ref": "evidence/r12/full-scope/acceptance-result.json",
+      "preservation_status": "VERIFIED_SAME_OUTCOME"
+    },
+    {
+      "id": "OUT-REQ-AES-099",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-099",
+        "owner:U30"
+      ],
+      "cases": [
+        "AC-AES-164"
+      ],
+      "parent_revision": "2026.12.22-r12",
+      "parent_bundle_digest": "532f425b870fd474fb3af29e3d22c66d1c5b4f029209f5f7bd2b59555366dc9c",
+      "parent_evidence_ref": "evidence/r12/full-scope/acceptance-result.json",
+      "preservation_status": "VERIFIED_SAME_OUTCOME"
+    },
+    {
+      "id": "OUT-REQ-AES-100",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-100",
+        "owner:U30"
+      ],
+      "cases": [
+        "AC-AES-165",
+        "AC-AES-166"
+      ],
+      "parent_revision": "2026.12.22-r12",
+      "parent_bundle_digest": "532f425b870fd474fb3af29e3d22c66d1c5b4f029209f5f7bd2b59555366dc9c",
+      "parent_evidence_ref": "evidence/r12/full-scope/acceptance-result.json",
+      "preservation_status": "VERIFIED_SAME_OUTCOME"
+    },
+    {
+      "id": "OUT-REQ-AES-101",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-101",
+        "owner:U30"
+      ],
+      "cases": [
+        "AC-AES-167",
+        "AC-AES-168"
+      ],
+      "parent_revision": "2026.12.22-r12",
+      "parent_bundle_digest": "532f425b870fd474fb3af29e3d22c66d1c5b4f029209f5f7bd2b59555366dc9c",
+      "parent_evidence_ref": "evidence/r12/full-scope/acceptance-result.json",
+      "preservation_status": "VERIFIED_SAME_OUTCOME"
+    },
+    {
+      "id": "OUT-REQ-AES-102",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-102",
+        "owner:U30"
+      ],
+      "cases": [
+        "AC-AES-169"
+      ],
+      "parent_revision": "2026.12.22-r12",
+      "parent_bundle_digest": "532f425b870fd474fb3af29e3d22c66d1c5b4f029209f5f7bd2b59555366dc9c",
+      "parent_evidence_ref": "evidence/r12/full-scope/acceptance-result.json",
+      "preservation_status": "VERIFIED_SAME_OUTCOME"
+    },
+    {
+      "id": "OUT-REQ-AES-103",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-103",
+        "owner:U30"
+      ],
+      "cases": [
+        "AC-AES-170",
+        "AC-AES-177"
+      ],
+      "parent_revision": "2026.12.22-r12",
+      "parent_bundle_digest": "532f425b870fd474fb3af29e3d22c66d1c5b4f029209f5f7bd2b59555366dc9c",
+      "parent_evidence_ref": "evidence/r12/full-scope/acceptance-result.json",
+      "preservation_status": "VERIFIED_SAME_OUTCOME"
+    },
+    {
+      "id": "OUT-REQ-AES-104",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-104",
+        "owner:U30"
+      ],
+      "cases": [
+        "AC-AES-171"
+      ],
+      "parent_revision": "2026.12.22-r12",
+      "parent_bundle_digest": "532f425b870fd474fb3af29e3d22c66d1c5b4f029209f5f7bd2b59555366dc9c",
+      "parent_evidence_ref": "evidence/r12/full-scope/acceptance-result.json",
+      "preservation_status": "VERIFIED_SAME_OUTCOME"
+    },
+    {
+      "id": "OUT-REQ-AES-105",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-105",
+        "owner:U30"
+      ],
+      "cases": [
+        "AC-AES-172",
+        "AC-AES-173"
+      ],
+      "parent_revision": "2026.12.22-r12",
+      "parent_bundle_digest": "532f425b870fd474fb3af29e3d22c66d1c5b4f029209f5f7bd2b59555366dc9c",
+      "parent_evidence_ref": "evidence/r12/full-scope/acceptance-result.json",
+      "preservation_status": "VERIFIED_SAME_OUTCOME"
+    },
+    {
+      "id": "OUT-REQ-AES-106",
+      "source_refs": [
+        "AMBP/sources.json#REQ-AES-106",
+        "owner:U30"
+      ],
+      "cases": [
+        "AC-AES-174",
+        "AC-AES-175"
+      ],
+      "parent_revision": "2026.12.22-r12",
+      "parent_bundle_digest": "532f425b870fd474fb3af29e3d22c66d1c5b4f029209f5f7bd2b59555366dc9c",
+      "parent_evidence_ref": "evidence/r12/full-scope/acceptance-result.json",
       "preservation_status": "VERIFIED_SAME_OUTCOME"
     }
   ],
   "authorized_exclusions": [],
   "cases": [
     {
-      "id": "AC-AES-156",
-      "outcome_id": "OUT-REQ-AES-093",
+      "id": "AC-AES-178",
+      "outcome_id": "OUT-REQ-AES-107",
       "kind": "EXECUTION",
-      "assertion_id": "tests/test_ambp_r12_upgrade.py::test_r12_full_committed_scope#AC-AES-156",
-      "test_node": "tests/test_ambp_r12_upgrade.py::test_r12_full_committed_scope"
+      "assertion_id": "v1/tests/test_req_107_positive.py::test_req_107_positive#AC-AES-178",
+      "test_node": "v1/tests/test_req_107_positive.py::test_req_107_positive"
     },
     {
-      "id": "AC-AES-157",
-      "outcome_id": "OUT-REQ-AES-093",
+      "id": "AC-AES-179",
+      "outcome_id": "OUT-REQ-AES-107",
       "kind": "EXECUTION",
-      "assertion_id": "tests/test_ambp_r12_upgrade.py::test_r12_full_committed_scope#AC-AES-157",
-      "test_node": "tests/test_ambp_r12_upgrade.py::test_r12_full_committed_scope"
+      "assertion_id": "v1/tests/test_req_107_negative.py::test_req_107_negative#AC-AES-179",
+      "test_node": "v1/tests/test_req_107_negative.py::test_req_107_negative"
     },
     {
-      "id": "AC-AES-158",
-      "outcome_id": "OUT-REQ-AES-094",
+      "id": "AC-AES-180",
+      "outcome_id": "OUT-REQ-AES-108",
       "kind": "EXECUTION",
-      "assertion_id": "tests/test_ambp_r12_upgrade.py::test_r12_scope_authority_parent_and_oracle_mapping#AC-AES-158",
-      "test_node": "tests/test_ambp_r12_upgrade.py::test_r12_scope_authority_parent_and_oracle_mapping"
+      "assertion_id": "v1/tests/test_req_108_positive.py::test_req_108_positive#AC-AES-180",
+      "test_node": "v1/tests/test_req_108_positive.py::test_req_108_positive"
     },
     {
-      "id": "AC-AES-159",
-      "outcome_id": "OUT-REQ-AES-095",
+      "id": "AC-AES-181",
+      "outcome_id": "OUT-REQ-AES-108",
       "kind": "EXECUTION",
-      "assertion_id": "tests/test_ambp_r12_upgrade.py::test_r12_scope_authority_parent_and_oracle_mapping#AC-AES-159",
-      "test_node": "tests/test_ambp_r12_upgrade.py::test_r12_scope_authority_parent_and_oracle_mapping"
+      "assertion_id": "v1/tests/test_req_108_negative.py::test_req_108_negative#AC-AES-181",
+      "test_node": "v1/tests/test_req_108_negative.py::test_req_108_negative"
     },
     {
-      "id": "AC-AES-160",
-      "outcome_id": "OUT-REQ-AES-094",
+      "id": "AC-AES-182",
+      "outcome_id": "OUT-REQ-AES-109",
       "kind": "EXECUTION",
-      "assertion_id": "tests/test_ambp_r12_upgrade.py::test_r12_scope_change_requires_real_cr_file#AC-AES-160",
-      "test_node": "tests/test_ambp_r12_upgrade.py::test_r12_scope_change_requires_real_cr_file"
+      "assertion_id": "v1/tests/test_req_109_positive.py::test_req_109_positive#AC-AES-182",
+      "test_node": "v1/tests/test_req_109_positive.py::test_req_109_positive"
     },
     {
-      "id": "AC-AES-161",
-      "outcome_id": "OUT-REQ-AES-096",
+      "id": "AC-AES-183",
+      "outcome_id": "OUT-REQ-AES-109",
       "kind": "EXECUTION",
-      "assertion_id": "tests/test_ambp_r12_upgrade.py::test_r12_unregistered_mission_bundle_rejected#AC-AES-161",
-      "test_node": "tests/test_ambp_r12_upgrade.py::test_r12_unregistered_mission_bundle_rejected"
+      "assertion_id": "v1/tests/test_req_109_negative.py::test_req_109_negative#AC-AES-183",
+      "test_node": "v1/tests/test_req_109_negative.py::test_req_109_negative"
     },
     {
-      "id": "AC-AES-162",
-      "outcome_id": "OUT-REQ-AES-097",
+      "id": "AC-AES-184",
+      "outcome_id": "OUT-REQ-AES-110",
       "kind": "EXECUTION",
-      "assertion_id": "tests/test_ambp_r12_upgrade.py::test_r12_round_guard_requires_binding_in_integrated_db#AC-AES-162",
-      "test_node": "tests/test_ambp_r12_upgrade.py::test_r12_round_guard_requires_binding_in_integrated_db"
+      "assertion_id": "v1/tests/test_req_110_positive.py::test_req_110_positive#AC-AES-184",
+      "test_node": "v1/tests/test_req_110_positive.py::test_req_110_positive"
     },
     {
-      "id": "AC-AES-163",
-      "outcome_id": "OUT-REQ-AES-098",
+      "id": "AC-AES-185",
+      "outcome_id": "OUT-REQ-AES-110",
       "kind": "EXECUTION",
-      "assertion_id": "tests/test_ambp_r12_upgrade.py::test_r12_revise_plan_revokes_stale_execution#AC-AES-163",
-      "test_node": "tests/test_ambp_r12_upgrade.py::test_r12_revise_plan_revokes_stale_execution"
+      "assertion_id": "v1/tests/test_req_110_negative.py::test_req_110_negative#AC-AES-185",
+      "test_node": "v1/tests/test_req_110_negative.py::test_req_110_negative"
     },
     {
-      "id": "AC-AES-164",
-      "outcome_id": "OUT-REQ-AES-099",
+      "id": "AC-AES-186",
+      "outcome_id": "OUT-REQ-AES-111",
       "kind": "EXECUTION",
-      "assertion_id": "tests/test_ambp_r12_upgrade.py::test_r12_sbb_decision_digest_and_candidate_fitgap#AC-AES-164",
-      "test_node": "tests/test_ambp_r12_upgrade.py::test_r12_sbb_decision_digest_and_candidate_fitgap"
+      "assertion_id": "v1/tests/test_req_111_positive.py::test_req_111_positive#AC-AES-186",
+      "test_node": "v1/tests/test_req_111_positive.py::test_req_111_positive"
     },
     {
-      "id": "AC-AES-165",
-      "outcome_id": "OUT-REQ-AES-100",
+      "id": "AC-AES-187",
+      "outcome_id": "OUT-REQ-AES-111",
       "kind": "EXECUTION",
-      "assertion_id": "tests/test_ambp_r12_upgrade.py::test_r12_jit_trigger_basis_and_artifact_digest_strict#AC-AES-165",
-      "test_node": "tests/test_ambp_r12_upgrade.py::test_r12_jit_trigger_basis_and_artifact_digest_strict"
+      "assertion_id": "v1/tests/test_req_111_negative.py::test_req_111_negative#AC-AES-187",
+      "test_node": "v1/tests/test_req_111_negative.py::test_req_111_negative"
     },
     {
-      "id": "AC-AES-166",
-      "outcome_id": "OUT-REQ-AES-100",
+      "id": "AC-AES-188",
+      "outcome_id": "OUT-REQ-AES-112",
       "kind": "EXECUTION",
-      "assertion_id": "tests/test_ambp_r12_upgrade.py::test_r12_jit_trigger_basis_and_artifact_digest_strict#AC-AES-166",
-      "test_node": "tests/test_ambp_r12_upgrade.py::test_r12_jit_trigger_basis_and_artifact_digest_strict"
+      "assertion_id": "v1/tests/test_req_112_positive.py::test_req_112_positive#AC-AES-188",
+      "test_node": "v1/tests/test_req_112_positive.py::test_req_112_positive"
     },
     {
-      "id": "AC-AES-167",
-      "outcome_id": "OUT-REQ-AES-101",
+      "id": "AC-AES-189",
+      "outcome_id": "OUT-REQ-AES-112",
       "kind": "EXECUTION",
-      "assertion_id": "tests/test_ambp_r12_upgrade.py::test_r12_trc_strict_receipt_fields#AC-AES-167",
-      "test_node": "tests/test_ambp_r12_upgrade.py::test_r12_trc_strict_receipt_fields"
+      "assertion_id": "v1/tests/test_req_112_negative.py::test_req_112_negative#AC-AES-189",
+      "test_node": "v1/tests/test_req_112_negative.py::test_req_112_negative"
     },
     {
-      "id": "AC-AES-168",
-      "outcome_id": "OUT-REQ-AES-101",
+      "id": "AC-AES-190",
+      "outcome_id": "OUT-REQ-AES-113",
       "kind": "EXECUTION",
-      "assertion_id": "tests/test_ambp_r12_upgrade.py::test_r12_loop_audit_registry_errors_fail#AC-AES-168",
-      "test_node": "tests/test_ambp_r12_upgrade.py::test_r12_loop_audit_registry_errors_fail"
+      "assertion_id": "v1/tests/test_req_113_positive.py::test_req_113_positive#AC-AES-190",
+      "test_node": "v1/tests/test_req_113_positive.py::test_req_113_positive"
     },
     {
-      "id": "AC-AES-169",
-      "outcome_id": "OUT-REQ-AES-102",
+      "id": "AC-AES-191",
+      "outcome_id": "OUT-REQ-AES-113",
       "kind": "EXECUTION",
-      "assertion_id": "tests/test_ambp_r12_upgrade.py::test_r12_edl_report_paired_manifest#AC-AES-169",
-      "test_node": "tests/test_ambp_r12_upgrade.py::test_r12_edl_report_paired_manifest"
+      "assertion_id": "v1/tests/test_req_113_negative.py::test_req_113_negative#AC-AES-191",
+      "test_node": "v1/tests/test_req_113_negative.py::test_req_113_negative"
     },
     {
-      "id": "AC-AES-170",
-      "outcome_id": "OUT-REQ-AES-103",
+      "id": "AC-AES-192",
+      "outcome_id": "OUT-REQ-AES-114",
       "kind": "EXECUTION",
-      "assertion_id": "tests/test_ambp_r12_upgrade.py::test_r12_sources_bundle_and_docs_sync#AC-AES-170",
-      "test_node": "tests/test_ambp_r12_upgrade.py::test_r12_sources_bundle_and_docs_sync"
+      "assertion_id": "v1/tests/test_req_114_positive.py::test_req_114_positive#AC-AES-192",
+      "test_node": "v1/tests/test_req_114_positive.py::test_req_114_positive"
     },
     {
-      "id": "AC-AES-171",
-      "outcome_id": "OUT-REQ-AES-104",
+      "id": "AC-AES-193",
+      "outcome_id": "OUT-REQ-AES-114",
       "kind": "EXECUTION",
-      "assertion_id": "tests/test_ambp_r12_upgrade.py::test_r12_sources_bundle_and_docs_sync#AC-AES-171",
-      "test_node": "tests/test_ambp_r12_upgrade.py::test_r12_sources_bundle_and_docs_sync"
+      "assertion_id": "v1/tests/test_req_114_negative.py::test_req_114_negative#AC-AES-193",
+      "test_node": "v1/tests/test_req_114_negative.py::test_req_114_negative"
     },
     {
-      "id": "AC-AES-172",
-      "outcome_id": "OUT-REQ-AES-105",
+      "id": "AC-AES-194",
+      "outcome_id": "OUT-REQ-AES-115",
       "kind": "EXECUTION",
-      "assertion_id": "tests/test_ambp_r12_upgrade.py::test_r12_registered_full_scope_acceptance_e2e#AC-AES-172",
-      "test_node": "tests/test_ambp_r12_upgrade.py::test_r12_registered_full_scope_acceptance_e2e"
+      "assertion_id": "v1/tests/test_req_115_positive.py::test_req_115_positive#AC-AES-194",
+      "test_node": "v1/tests/test_req_115_positive.py::test_req_115_positive"
     },
     {
-      "id": "AC-AES-173",
-      "outcome_id": "OUT-REQ-AES-105",
+      "id": "AC-AES-195",
+      "outcome_id": "OUT-REQ-AES-115",
       "kind": "EXECUTION",
-      "assertion_id": "tests/test_ambp_r12_upgrade.py::test_r12_mission_e2e_tampered_bundle_replay_rejected#AC-AES-173",
-      "test_node": "tests/test_ambp_r12_upgrade.py::test_r12_mission_e2e_tampered_bundle_replay_rejected"
+      "assertion_id": "v1/tests/test_req_115_negative.py::test_req_115_negative#AC-AES-195",
+      "test_node": "v1/tests/test_req_115_negative.py::test_req_115_negative"
     },
     {
-      "id": "AC-AES-174",
-      "outcome_id": "OUT-REQ-AES-106",
+      "id": "AC-AES-196",
+      "outcome_id": "OUT-REQ-AES-116",
       "kind": "EXECUTION",
-      "assertion_id": "tests/test_ambp_r12_upgrade.py::test_r12_release_package_manifest_binding#AC-AES-174",
-      "test_node": "tests/test_ambp_r12_upgrade.py::test_r12_release_package_manifest_binding"
+      "assertion_id": "v1/tests/test_req_116_positive.py::test_req_116_positive#AC-AES-196",
+      "test_node": "v1/tests/test_req_116_positive.py::test_req_116_positive"
     },
     {
-      "id": "AC-AES-175",
-      "outcome_id": "OUT-REQ-AES-106",
+      "id": "AC-AES-197",
+      "outcome_id": "OUT-REQ-AES-116",
       "kind": "EXECUTION",
-      "assertion_id": "tests/test_ambp_r12_upgrade.py::test_r12_release_version_manifest_evidence_and_history#AC-AES-175",
-      "test_node": "tests/test_ambp_r12_upgrade.py::test_r12_release_version_manifest_evidence_and_history"
+      "assertion_id": "v1/tests/test_req_116_negative.py::test_req_116_negative#AC-AES-197",
+      "test_node": "v1/tests/test_req_116_negative.py::test_req_116_negative"
     },
     {
-      "id": "AC-AES-176",
-      "outcome_id": "OUT-REQ-AES-094",
+      "id": "AC-AES-198",
+      "outcome_id": "OUT-REQ-AES-117",
       "kind": "EXECUTION",
-      "assertion_id": "tests/test_ambp_r12_upgrade.py::test_r12_scope_authority_parent_and_oracle_mapping#AC-AES-176",
-      "test_node": "tests/test_ambp_r12_upgrade.py::test_r12_scope_authority_parent_and_oracle_mapping"
+      "assertion_id": "v1/tests/test_req_117_positive.py::test_req_117_positive#AC-AES-198",
+      "test_node": "v1/tests/test_req_117_positive.py::test_req_117_positive"
     },
     {
-      "id": "AC-AES-177",
-      "outcome_id": "OUT-REQ-AES-103",
+      "id": "AC-AES-199",
+      "outcome_id": "OUT-REQ-AES-117",
       "kind": "EXECUTION",
-      "assertion_id": "tests/test_ambp_r12_upgrade.py::test_r12_sources_bundle_and_docs_sync#AC-AES-177",
-      "test_node": "tests/test_ambp_r12_upgrade.py::test_r12_sources_bundle_and_docs_sync"
+      "assertion_id": "v1/tests/test_req_117_negative.py::test_req_117_negative#AC-AES-199",
+      "test_node": "v1/tests/test_req_117_negative.py::test_req_117_negative"
+    },
+    {
+      "id": "AC-AES-200",
+      "outcome_id": "OUT-REQ-AES-118",
+      "kind": "EXECUTION",
+      "assertion_id": "v1/tests/test_req_118_positive.py::test_req_118_positive#AC-AES-200",
+      "test_node": "v1/tests/test_req_118_positive.py::test_req_118_positive"
+    },
+    {
+      "id": "AC-AES-201",
+      "outcome_id": "OUT-REQ-AES-118",
+      "kind": "EXECUTION",
+      "assertion_id": "v1/tests/test_req_118_negative.py::test_req_118_negative#AC-AES-201",
+      "test_node": "v1/tests/test_req_118_negative.py::test_req_118_negative"
+    },
+    {
+      "id": "AC-AES-202",
+      "outcome_id": "OUT-REQ-AES-119",
+      "kind": "EXECUTION",
+      "assertion_id": "v1/tests/test_req_119_positive.py::test_req_119_positive#AC-AES-202",
+      "test_node": "v1/tests/test_req_119_positive.py::test_req_119_positive"
+    },
+    {
+      "id": "AC-AES-203",
+      "outcome_id": "OUT-REQ-AES-119",
+      "kind": "EXECUTION",
+      "assertion_id": "v1/tests/test_req_119_negative.py::test_req_119_negative#AC-AES-203",
+      "test_node": "v1/tests/test_req_119_negative.py::test_req_119_negative"
+    },
+    {
+      "id": "AC-AES-204",
+      "outcome_id": "OUT-REQ-AES-120",
+      "kind": "EXECUTION",
+      "assertion_id": "v1/tests/test_req_120_positive.py::test_req_120_positive#AC-AES-204",
+      "test_node": "v1/tests/test_req_120_positive.py::test_req_120_positive"
+    },
+    {
+      "id": "AC-AES-205",
+      "outcome_id": "OUT-REQ-AES-120",
+      "kind": "EXECUTION",
+      "assertion_id": "v1/tests/test_req_120_negative.py::test_req_120_negative#AC-AES-205",
+      "test_node": "v1/tests/test_req_120_negative.py::test_req_120_negative"
+    },
+    {
+      "id": "AC-AES-206",
+      "outcome_id": "OUT-REQ-AES-121",
+      "kind": "EXECUTION",
+      "assertion_id": "v1/tests/test_req_121_positive.py::test_req_121_positive#AC-AES-206",
+      "test_node": "v1/tests/test_req_121_positive.py::test_req_121_positive"
+    },
+    {
+      "id": "AC-AES-207",
+      "outcome_id": "OUT-REQ-AES-121",
+      "kind": "EXECUTION",
+      "assertion_id": "v1/tests/test_req_121_negative.py::test_req_121_negative#AC-AES-207",
+      "test_node": "v1/tests/test_req_121_negative.py::test_req_121_negative"
+    },
+    {
+      "id": "AC-AES-208",
+      "outcome_id": "OUT-REQ-AES-122",
+      "kind": "EXECUTION",
+      "assertion_id": "v1/tests/test_req_122_positive.py::test_req_122_positive#AC-AES-208",
+      "test_node": "v1/tests/test_req_122_positive.py::test_req_122_positive"
+    },
+    {
+      "id": "AC-AES-209",
+      "outcome_id": "OUT-REQ-AES-122",
+      "kind": "EXECUTION",
+      "assertion_id": "v1/tests/test_req_122_negative.py::test_req_122_negative#AC-AES-209",
+      "test_node": "v1/tests/test_req_122_negative.py::test_req_122_negative"
+    },
+    {
+      "id": "AC-AES-210",
+      "outcome_id": "OUT-REQ-AES-123",
+      "kind": "EXECUTION",
+      "assertion_id": "v1/tests/test_req_123_positive.py::test_req_123_positive#AC-AES-210",
+      "test_node": "v1/tests/test_req_123_positive.py::test_req_123_positive"
+    },
+    {
+      "id": "AC-AES-211",
+      "outcome_id": "OUT-REQ-AES-123",
+      "kind": "EXECUTION",
+      "assertion_id": "v1/tests/test_req_123_negative.py::test_req_123_negative#AC-AES-211",
+      "test_node": "v1/tests/test_req_123_negative.py::test_req_123_negative"
+    },
+    {
+      "id": "AC-AES-212",
+      "outcome_id": "OUT-REQ-AES-124",
+      "kind": "EXECUTION",
+      "assertion_id": "v1/tests/test_req_124_positive.py::test_req_124_positive#AC-AES-212",
+      "test_node": "v1/tests/test_req_124_positive.py::test_req_124_positive"
+    },
+    {
+      "id": "AC-AES-213",
+      "outcome_id": "OUT-REQ-AES-124",
+      "kind": "EXECUTION",
+      "assertion_id": "v1/tests/test_req_124_negative.py::test_req_124_negative#AC-AES-213",
+      "test_node": "v1/tests/test_req_124_negative.py::test_req_124_negative"
+    },
+    {
+      "id": "AC-AES-214",
+      "outcome_id": "OUT-REQ-AES-125",
+      "kind": "EXECUTION",
+      "assertion_id": "v1/tests/test_req_125_positive.py::test_req_125_positive#AC-AES-214",
+      "test_node": "v1/tests/test_req_125_positive.py::test_req_125_positive"
+    },
+    {
+      "id": "AC-AES-215",
+      "outcome_id": "OUT-REQ-AES-125",
+      "kind": "EXECUTION",
+      "assertion_id": "v1/tests/test_req_125_negative.py::test_req_125_negative#AC-AES-215",
+      "test_node": "v1/tests/test_req_125_negative.py::test_req_125_negative"
+    },
+    {
+      "id": "AC-AES-216",
+      "outcome_id": "OUT-REQ-AES-126",
+      "kind": "EXECUTION",
+      "assertion_id": "v1/tests/test_req_126_positive.py::test_req_126_positive#AC-AES-216",
+      "test_node": "v1/tests/test_req_126_positive.py::test_req_126_positive"
+    },
+    {
+      "id": "AC-AES-217",
+      "outcome_id": "OUT-REQ-AES-126",
+      "kind": "EXECUTION",
+      "assertion_id": "v1/tests/test_req_126_negative.py::test_req_126_negative#AC-AES-217",
+      "test_node": "v1/tests/test_req_126_negative.py::test_req_126_negative"
+    },
+    {
+      "id": "AC-AES-218",
+      "outcome_id": "OUT-REQ-AES-127",
+      "kind": "EXECUTION",
+      "assertion_id": "v1/tests/test_req_127_positive.py::test_req_127_positive#AC-AES-218",
+      "test_node": "v1/tests/test_req_127_positive.py::test_req_127_positive"
+    },
+    {
+      "id": "AC-AES-219",
+      "outcome_id": "OUT-REQ-AES-127",
+      "kind": "EXECUTION",
+      "assertion_id": "v1/tests/test_req_127_negative.py::test_req_127_negative#AC-AES-219",
+      "test_node": "v1/tests/test_req_127_negative.py::test_req_127_negative"
+    },
+    {
+      "id": "AC-AES-220",
+      "outcome_id": "OUT-REQ-AES-128",
+      "kind": "EXECUTION",
+      "assertion_id": "v1/tests/test_req_128_positive.py::test_req_128_positive#AC-AES-220",
+      "test_node": "v1/tests/test_req_128_positive.py::test_req_128_positive"
+    },
+    {
+      "id": "AC-AES-221",
+      "outcome_id": "OUT-REQ-AES-128",
+      "kind": "EXECUTION",
+      "assertion_id": "v1/tests/test_req_128_negative.py::test_req_128_negative#AC-AES-221",
+      "test_node": "v1/tests/test_req_128_negative.py::test_req_128_negative"
+    },
+    {
+      "id": "AC-AES-222",
+      "outcome_id": "OUT-REQ-AES-129",
+      "kind": "EXECUTION",
+      "assertion_id": "v1/tests/test_req_129_positive.py::test_req_129_positive#AC-AES-222",
+      "test_node": "v1/tests/test_req_129_positive.py::test_req_129_positive"
+    },
+    {
+      "id": "AC-AES-223",
+      "outcome_id": "OUT-REQ-AES-129",
+      "kind": "EXECUTION",
+      "assertion_id": "v1/tests/test_req_129_negative.py::test_req_129_negative#AC-AES-223",
+      "test_node": "v1/tests/test_req_129_negative.py::test_req_129_negative"
+    },
+    {
+      "id": "AC-AES-224",
+      "outcome_id": "OUT-REQ-AES-130",
+      "kind": "EXECUTION",
+      "assertion_id": "v1/tests/test_req_130_positive.py::test_req_130_positive#AC-AES-224",
+      "test_node": "v1/tests/test_req_130_positive.py::test_req_130_positive"
+    },
+    {
+      "id": "AC-AES-225",
+      "outcome_id": "OUT-REQ-AES-130",
+      "kind": "EXECUTION",
+      "assertion_id": "v1/tests/test_req_130_negative.py::test_req_130_negative#AC-AES-225",
+      "test_node": "v1/tests/test_req_130_negative.py::test_req_130_negative"
+    },
+    {
+      "id": "AC-AES-226",
+      "outcome_id": "OUT-REQ-AES-130",
+      "kind": "EXECUTION",
+      "assertion_id": "v1/tests/test_ambp_v1_final_audit.py::test_req_aes_130_audit#AC-AES-226",
+      "test_node": "v1/tests/test_ambp_v1_final_audit.py::test_req_aes_130_audit"
+    },
+    {
+      "id": "AC-AES-227",
+      "outcome_id": "OUT-REQ-AES-124",
+      "kind": "EXECUTION",
+      "assertion_id": "v1/tests/test_ambp_v1_final_audit.py::test_req_aes_124_audit#AC-AES-227",
+      "test_node": "v1/tests/test_ambp_v1_final_audit.py::test_req_aes_124_audit"
+    },
+    {
+      "id": "AC-AES-228",
+      "outcome_id": "OUT-REQ-AES-129",
+      "kind": "EXECUTION",
+      "assertion_id": "v1/tests/test_ambp_v1_final_audit.py::test_req_aes_129_audit#AC-AES-228",
+      "test_node": "v1/tests/test_ambp_v1_final_audit.py::test_req_aes_129_audit"
     }
   ]
 }

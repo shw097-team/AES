@@ -364,21 +364,71 @@ def revise_plan(state_path: str | Path, plan_id: str, expected_revision: int,
         con.execute("UPDATE plans SET latest_revision=? WHERE plan_id=?",
                     (new_rev_no, plan_id))
         mission_id = prow["mission_id"]
-        revoked_tickets = con.execute(
-            "UPDATE dispatch_tickets SET state='REVOKED' WHERE mission_id=? AND plan_revision<? "
-            "AND state NOT IN ('DONE','REJECTED','REVOKED')",
-            (mission_id, new_rev_no)).rowcount
-        revoked_grants = con.execute(
-            "UPDATE execution_grants SET state='REVOKED' WHERE mission_id=? AND plan_revision<? "
-            "AND state='ACTIVE'", (mission_id, new_rev_no)).rowcount
+        affected_set = set(invalidated)
+        all_old_tasks = sorted({t["task_id"] for t in current["tasks"]})
+        affected_list = sorted(affected_set)
+        unaffected_list = sorted(set(all_old_tasks) - affected_set)
+        # Earliest-affected-stage closure: only affected task results are
+        # invalidated.  Unaffected results retain their original rows and are
+        # carried into the new revision with explicit lineage metadata.
+        old_results = con.execute(
+            "SELECT * FROM task_results WHERE mission_id=? AND plan_revision<?",
+            (mission_id, new_rev_no)).fetchall()
+        unaffected_rows = [r for r in old_results if r["task_id"] not in affected_set]
+        carried = 0
+        for row in unaffected_rows:
+            exists = con.execute(
+                "SELECT 1 FROM task_results WHERE plan_id=? AND plan_revision=? AND task_id=?",
+                (plan_id, new_rev_no, row["task_id"])).fetchone()
+            if exists is not None:
+                continue
+            raw = json.loads(row["raw_json"] or "{}")
+            raw["carried_forward_from_revision"] = row["plan_revision"]
+            raw["carried_forward_original_status"] = row["status"]
+            raw["carried_forward_original_result_digest"] = row["result_digest"]
+            con.execute(
+                "INSERT INTO task_results(plan_id,plan_revision,task_id,mission_id,ticket_id,"
+                "grant_id,status,result_digest,raw_json,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
+                (plan_id, new_rev_no, row["task_id"], mission_id, row["ticket_id"],
+                 row["grant_id"], "CARRIED_FORWARD", row["result_digest"],
+                 json.dumps(raw, ensure_ascii=False, sort_keys=True), utcnow()),
+            )
+            carried += 1
+        if affected_list:
+            marks = ",".join("?" for _ in affected_list)
+            revoked_tickets = con.execute(
+                f"UPDATE dispatch_tickets SET state='REVOKED' WHERE mission_id=? AND plan_revision<? "
+                f"AND task_id IN ({marks}) AND state NOT IN ('DONE','REJECTED','REVOKED')",
+                (mission_id, new_rev_no, *affected_list)).rowcount
+            revoked_grants = con.execute(
+                f"UPDATE execution_grants SET state='REVOKED' WHERE mission_id=? AND plan_revision<? "
+                f"AND task_id IN ({marks}) AND state='ACTIVE'",
+                (mission_id, new_rev_no, *affected_list)).rowcount
+            invalidated_results = con.execute(
+                f"UPDATE task_results SET status='REVISION_INVALIDATED' "
+                f"WHERE mission_id=? AND plan_revision<? AND task_id IN ({marks}) "
+                f"AND status NOT IN ('REVISION_INVALIDATED','FAILED','REJECTED')",
+                (mission_id, new_rev_no, *affected_list)).rowcount
+            untouched_active_tickets = con.execute(
+                f"UPDATE dispatch_tickets SET state='REISSUE_REQUIRED' "
+                f"WHERE mission_id=? AND plan_revision<? AND task_id NOT IN ({marks}) "
+                f"AND state NOT IN ('DONE','REJECTED','REVOKED','REISSUE_REQUIRED')",
+                (mission_id, new_rev_no, *affected_list)).rowcount
+            untouched_active_grants = con.execute(
+                f"UPDATE execution_grants SET state='REISSUE_REQUIRED' "
+                f"WHERE mission_id=? AND plan_revision<? AND task_id NOT IN ({marks}) "
+                f"AND state='ACTIVE'",
+                (mission_id, new_rev_no, *affected_list)).rowcount
+        else:
+            revoked_tickets = 0
+            revoked_grants = 0
+            invalidated_results = 0
+            untouched_active_tickets = 0
+            untouched_active_grants = 0
         released_leases = con.execute(
             "UPDATE lane_leases SET state='RELEASED' WHERE mission_id=? AND state='ACTIVE' "
             "AND grant_id IN (SELECT grant_id FROM execution_grants WHERE mission_id=? AND plan_revision<?)",
             (mission_id, mission_id, new_rev_no)).rowcount
-        invalidated_results = con.execute(
-            "UPDATE task_results SET status='REVISION_INVALIDATED' WHERE mission_id=? AND plan_revision<? "
-            "AND status NOT IN ('REVISION_INVALIDATED','FAILED','REJECTED')",
-            (mission_id, new_rev_no)).rowcount
         stale_reviewer_receipts = con.execute(
             "UPDATE reviewer_receipts SET status='STALE', stale_reason=?, stale_at=? "
             "WHERE plan_digest<>? AND status='ACTIVE'",
@@ -401,11 +451,17 @@ def revise_plan(state_path: str | Path, plan_id: str, expected_revision: int,
             "invalidation_codes": {t: "REVISION_INVALIDATED" for t in invalidated},
             "revoked_tickets": revoked_tickets, "revoked_grants": revoked_grants,
             "released_leases": released_leases, "invalidated_results": invalidated_results,
+            "reissue_required_tickets": untouched_active_tickets,
+            "reissue_required_grants": untouched_active_grants,
+            "unaffected_tasks": unaffected_list,
+            "carried_forward_results": carried,
             "stale_reviewer_receipts": stale_reviewer_receipts,
             "stale_acceptance_bindings": stale_acceptance_bindings,
             "affected_stage_closure": {
                 "earliest_stage": "PLAN_REVISION",
-                "policy": "GLOBAL_FAIL_CLOSED_ON_PLAN_REVISION",
+                "policy": "EARLIEST_AFFECTED_STAGE_CLOSURE",
+                "affected_tasks": affected_list,
+                "unaffected_tasks": unaffected_list,
                 "preserve_applied_effects": True,
             },
             "unknown_effects": unknown_effects, "applied_effects_preserved": applied_effects}

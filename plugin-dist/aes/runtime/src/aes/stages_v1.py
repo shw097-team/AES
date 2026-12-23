@@ -85,12 +85,13 @@ def issue_review_receipt(
     if profile == "ABAR" and set(axis_ids) != set(ABAR_AXES):
         raise AESError("ABAR_AXES_INCOMPLETE", "ABAR 必須恰有 12 個指定軸")
     raw_path = Path(raw_ref)
-    if raw_path.is_file():
-        import hashlib
-        actual_raw = hashlib.sha256(raw_path.read_bytes()).hexdigest()
-        if raw_digest is not None and raw_digest != actual_raw:
-            raise AESError("REVIEW_RAW_MISMATCH", "raw_digest 不符")
-        raw_digest = actual_raw
+    if not raw_path.is_file():
+        raise AESError("REVIEW_RAW_MISSING", "review 必須提供存在的 raw 檔")
+    import hashlib
+    actual_raw = hashlib.sha256(raw_path.read_bytes()).hexdigest()
+    if raw_digest is not None and raw_digest != actual_raw:
+        raise AESError("REVIEW_RAW_MISMATCH", "raw_digest 不符")
+    raw_digest = actual_raw
     if not isinstance(raw_digest, str) or len(raw_digest) != 64:
         raise AESError("REVIEW_RECEIPT_INVALID", "raw_digest 必須是 64 hex（或提供存在的 raw 檔）")
     flags = {
@@ -182,6 +183,12 @@ def verify_review_receipt(
         exp = _parse_ts(receipt["expires_at"])
         if exp is not None and (now if now is not None else time.time()) >= exp:
             raise AESError("REVIEW_EXPIRED", "review 已過期")
+    raw_ref = receipt.get("raw_ref")
+    if not isinstance(raw_ref, str) or not Path(raw_ref).is_file():
+        raise AESError("REVIEW_RAW_MISSING", "review raw 檔不存在")
+    import hashlib
+    if hashlib.sha256(Path(raw_ref).read_bytes()).hexdigest() != receipt.get("raw_digest"):
+        raise AESError("REVIEW_RAW_MISMATCH", "review raw digest 不符")
     return receipt
 
 

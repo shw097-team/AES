@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "kind": "AES_FULL_SCOPE_REVIEW",
+  "revision": "2026.12.23-r14",
+  "reviewer_context_id": "fresh-fsar-r14-v1-final-r2-2026-12-24",
+  "maker_context_id": "main-aes-v1",
+  "independent_context": true,
+  "isolation_mechanism": "FRESH_SUBAGENT_READ_ONLY_REVIEW",
+  "verdict": "ACCEPT",
+  "full_scope": true,
+  "covered_outcomes": [
+    "OUT-REQ-AES-107",
+    "OUT-REQ-AES-108",
+    "OUT-REQ-AES-109",
+    "OUT-REQ-AES-110",
+    "OUT-REQ-AES-111",
+    "OUT-REQ-AES-112",
+    "OUT-REQ-AES-113",
+    "OUT-REQ-AES-114",
+    "OUT-REQ-AES-115",
+    "OUT-REQ-AES-116",
+    "OUT-REQ-AES-117",
+    "OUT-REQ-AES-118",
+    "OUT-REQ-AES-119",
+    "OUT-REQ-AES-120",
+    "OUT-REQ-AES-121",
+    "OUT-REQ-AES-122",
+    "OUT-REQ-AES-123",
+    "OUT-REQ-AES-124",
+    "OUT-REQ-AES-125",
+    "OUT-REQ-AES-126",
+    "OUT-REQ-AES-127",
+    "OUT-REQ-AES-128",
+    "OUT-REQ-AES-129",
+    "OUT-REQ-AES-130"
+  ],
+  "missing_outcomes": [],
+  "unsupported_acceptances": [],
+  "blocking_findings": [],
+  "advisory_findings": [
+    {
+      "id": "AF-01",
+      "title": "Expected pre-finalization staleness of post-review artifacts",
+      "detail": "Current evidence/v1/review/review.json and evidence/r14/full-scope/fsar-review.json are round-3 receipts bound to old subject 971df84a...; full-scope ledger/binding are bound to old subject and plan_revision=14; acceptance-result.json is stale with 277 errors; evidence/r14/loop-audit.json is absent; trust-store/r14-anchor.json is bound to old subject/release; core/ledger-pin.json holds old ledger digest; DELIVERY-MANIFEST.json (1316 files) includes review outputs and is stale; remote-readback.json points to HEAD ae9b2f9/old manifest. Live final_gate fails only on stale review receipt. Per brief, Main generates fresh review/final-gate/ledger/loop-audit/anchor/acceptance/E2E/manifest after ACCEPT; not blocking."
+    },
+    {
+      "id": "AF-02",
+      "title": "Residual consumer-receipt field-binding gap in tools_v1.qualified_realizations(base_dir=...)",
+      "detail": "The base_dir hardening opens/parses probe and consumer files and checks tool id, pin/version, probe qualification ok/returncode/output_sha, consumer kind/exit/input_digest/task_id and file existence. It does not compare the consumer file's output_digest or receipt_ref against the corresponding consumer_receipts[] entry in r14-toolchain.json. Temp probe changed only openspec-consumer.json output_digest to zeros and still got 8/8 qualified. Current 8 files exist and match all checked fields; non-blocking residual hardening advisory for TEST_ENV_ONLY evidence."
+    },
+    {
+      "id": "AF-03",
+      "title": "Working tree intentionally uncommitted relative to HEAD/remote",
+      "detail": "git status shows source/doc/AMBP/evidence fixes on top of HEAD ae9b2f9 plus untracked post-review artifacts; reviewer did not commit or push. Main must commit the reviewed subject and refresh remote-readback/manifest/anchor after finalization. Tracked nested stray AES/evidence/v1/security/secret-scan.json deletion is pending commit; working-tree absence is correct and subject has 324 files."
+    },
+    {
+      "id": "AF-04",
+      "title": "Post-review-dependent v1 tests excluded from bounded run",
+      "detail": "v1/tests/test_req_130_positive.py and v1/tests/test_ambp_v1_final_audit.py were excluded per brief because they depend on fresh review/audit/remote artifacts; Main should run them after finalization."
+    }
+  ],
+  "raw_ref": "evidence/r14/full-scope/fsar-review-raw.md",
+  "raw_sha256": "3f93ed5d4914f3fa0a6762b5e5ae4414ebf47ae750cd7e58bc5e4f4198ea7380",
+  "snapshot_digest": "f6c7bd7ed761e4fb3a5366a0f7feff7179da4981193f7a241193fa992b1aea58",
+  "subject_digest": "a08e765b452b7dd238adc3fda4a84caf6f59369feee67bbcfe802e4769678b24",
+  "candidate_digest": "a08e765b452b7dd238adc3fda4a84caf6f59369feee67bbcfe802e4769678b24",
+  "build_digest": "a08e765b452b7dd238adc3fda4a84caf6f59369feee67bbcfe802e4769678b24",
+  "frozen_scope_digest": "b5c7b5894be9470d624d41e133d5c66302dba5b6b86b0cfce6b64adef8bccc1a",
+  "scope_digest": "b5c7b5894be9470d624d41e133d5c66302dba5b6b86b0cfce6b64adef8bccc1a",
+  "plan_digest": "4c43ee634f0f9babfef81de5518892c8ca9f230bc42274365c6e3a7a5c328b96",
+  "plan_revision": 13,
+  "ledger_digest": "516b0b72f5f39a864b3a2e40af9c4f16f05400548ac71a6de7002ed989ec9dc9",
+  "oracle_digest": "45ddf0b75f57eada7da5201ee2daeff3bef3e4e6ba48739cbe23861a7f57ad3f",
+  "host_authenticity_verified": false,
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "review_digest": "7f7e2441c576a1af4e9533c716f90cf36d79b27b96c2aefec26f8df484c93aba"
+}

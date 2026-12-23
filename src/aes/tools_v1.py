@@ -7,10 +7,12 @@ Canonical v1 input is ``AES/AMBP/TOOLCHAIN-REGISTRY.json`` once the Main
 writer copies the r14 bundle there.  While that copy has not happened yet the
 read-only r14 research deliverable is used as the input fallback.
 
-Honesty boundary: the r14 registry carries ``PENDING_*`` placeholders for
-probes/qualification/license/consumer receipts.  Pending placeholders are
-NEVER counted as verified receipts; the receipt says ``0/8`` qualified+consumed
-until real v1 TRC execution receipts exist.
+Honesty boundary: the r14 registry carries ``PENDING_*`` inventory placeholders
+for probes/qualification/license/consumer receipts.  Pending placeholders are
+NEVER counted as verified receipts.  Live mandatory-tool qualification is
+reported separately when ``core/toolchains/r14-toolchain.json`` is supplied;
+only audited ACTIVE realizations with matching observed pin, returncode 0 and
+consumer receipts count toward the 8/8 mandatory toolchain.
 """
 from __future__ import annotations
 
@@ -497,7 +499,85 @@ def pending_field_counts(registry: dict) -> dict[str, int]:
     return dict(sorted(counts.items()))
 
 
-def _mandatory_coverage(by_id: dict[str, dict]) -> list[dict]:
+def qualified_realizations(toolchain: dict | None, *,
+                           base_dir: str | Path | None = None) -> dict[str, dict]:
+    """Return audited mandatory realizations from an r14 toolchain receipt.
+
+    Inventory placeholders in AMBP/TOOLCHAIN-REGISTRY.json are intentionally
+    never treated as receipts.  This helper accepts only live realization rows
+    for the eight mandatory tools whose state/pin/probe/returncode/consumer
+    receipts are all internally consistent.
+    """
+    if not isinstance(toolchain, dict) \
+            or toolchain.get("kind") != "AES_TOOLCHAIN_REALIZATION" \
+            or toolchain.get("errors"):
+        return {}
+    realizations = toolchain.get("realizations")
+    if not isinstance(realizations, dict):
+        return {}
+    root = Path(base_dir) if base_dir is not None else None
+    out: dict[str, dict] = {}
+    for req_id in MANDATORY_TOOL_IDS:
+        actual_id = MANDATORY_REGISTRY_ID.get(req_id, req_id)
+        row = realizations.get(actual_id)
+        if not isinstance(row, dict):
+            row = realizations.get(req_id)
+        if not isinstance(row, dict):
+            continue
+        allowed_ids = {req_id, actual_id}
+        if row.get("tool_id") not in allowed_ids or row.get("state") != "ACTIVE":
+            continue
+        if row.get("returncode") != 0:
+            continue
+        pin = str(row.get("pin") or "")
+        if not pin or pin != str(row.get("observed_version") or ""):
+            continue
+        if pin != str(MANDATORY_VERSION_PINS.get(req_id) or ""):
+            continue
+        if not row.get("probe_ref") or not row.get("consumption_ref"):
+            continue
+        receipts = row.get("consumer_receipts")
+        if not isinstance(receipts, list) or not receipts:
+            continue
+        if not all(
+            isinstance(r, dict)
+            and r.get("tool_id") in allowed_ids
+            and str(r.get("pin") or "") == pin
+            and r.get("receipt_ref")
+            for r in receipts
+        ):
+            continue
+        if root is not None:
+            probe_p = root / str(row.get("probe_ref"))
+            cons_p = root / str(row.get("consumption_ref"))
+            if not probe_p.is_file() or not cons_p.is_file():
+                continue
+            try:
+                probe = json.loads(probe_p.read_text(encoding="utf-8-sig"))
+                cons = json.loads(cons_p.read_text(encoding="utf-8-sig"))
+            except Exception:  # noqa: BLE001
+                continue
+            qual = probe.get("qualification") if isinstance(probe, dict) else None
+            if not isinstance(qual, dict) or qual.get("ok") is not True \
+                    or qual.get("returncode") != 0 \
+                    or probe.get("tool_id") != row.get("tool_id") \
+                    or str(probe.get("observed_version") or "") != pin \
+                    or str(qual.get("output_sha256") or "") != str(row.get("output_sha256") or ""):
+                continue
+            if not isinstance(cons, dict) \
+                    or cons.get("kind") != "AES_TOOL_CONSUMPTION_RECEIPT" \
+                    or cons.get("tool_id") != row.get("tool_id") \
+                    or str(cons.get("pin") or "") != pin \
+                    or cons.get("exit") != 0 \
+                    or str(cons.get("input_digest") or "") != str(row.get("output_sha256") or "") \
+                    or cons.get("task_id") not in (row.get("consumed_by") or []):
+                continue
+        out[req_id] = row
+    return out
+
+
+def _mandatory_coverage(by_id: dict[str, dict],
+                        qualified: dict[str, dict]) -> list[dict]:
     rows: list[dict] = []
     for req_id in MANDATORY_TOOL_IDS:
         actual_id = MANDATORY_REGISTRY_ID.get(req_id, req_id)
@@ -505,6 +585,8 @@ def _mandatory_coverage(by_id: dict[str, dict]) -> list[dict]:
         probe_ok = is_verified_receipt(tool.get("probe_receipt"))
         consumer_ok = is_verified_receipt(tool.get("consumer_receipt"))
         sha_ok = is_sha256_hex(tool.get("sha256"))
+        live = qualified.get(req_id)
+        live_ok = isinstance(live, dict)
         rows.append({
             "required_id": req_id,
             "registry_id": actual_id,
@@ -520,7 +602,15 @@ def _mandatory_coverage(by_id: dict[str, dict]) -> list[dict]:
             "sha256_status": "VERIFIED" if sha_ok
             else ("PENDING" if is_pending_placeholder(tool.get("sha256"))
                   else str(tool.get("sha256"))),
-            "qualified_consumed": bool(probe_ok and consumer_ok and sha_ok),
+            "registry_inventory_qualified_consumed": bool(probe_ok and consumer_ok and sha_ok),
+            "qualified_consumed": bool(probe_ok and consumer_ok and sha_ok) or live_ok,
+            "qualification_source": (
+                "R14_LIVE_TOOLCHAIN_RECEIPT" if live_ok
+                else ("REGISTRY_RECEIPTS" if (probe_ok and consumer_ok and sha_ok)
+                      else "NONE")
+            ),
+            "live_probe_ref": live.get("probe_ref") if live_ok else None,
+            "live_consumption_ref": live.get("consumption_ref") if live_ok else None,
             "replacement_cr": None,
         })
     return rows
@@ -528,7 +618,9 @@ def _mandatory_coverage(by_id: dict[str, dict]) -> list[dict]:
 
 def build_coverage_receipt(registry: dict, *, required_req_ids=None,
                            as_of: str | None = None,
-                           registry_source: str | None = None) -> dict:
+                           registry_source: str | None = None,
+                           qualified_toolchain: dict | None = None,
+                           toolchain_base_dir: str | Path | None = None) -> dict:
     """Project a deterministic tool-coverage receipt.
 
     Pending placeholders are never counted as verified receipts.
@@ -548,7 +640,9 @@ def build_coverage_receipt(registry: dict, *, required_req_ids=None,
     verified_consumer = sum(1 for t in tools if is_verified_receipt(t.get("consumer_receipt")))
     verified_sha = sum(1 for t in tools if is_sha256_hex(t.get("sha256")))
 
-    mandatory_rows = _mandatory_coverage(by_id)
+    qualified = qualified_realizations(
+        qualified_toolchain, base_dir=toolchain_base_dir)
+    mandatory_rows = _mandatory_coverage(by_id, qualified)
     mandatory_ok = sum(1 for r in mandatory_rows if r["qualified_consumed"])
 
     # alias collision metric (recomputed independently from validator).
@@ -606,8 +700,9 @@ def build_coverage_receipt(registry: dict, *, required_req_ids=None,
         "mandatory_qualified_consumed_display": f"{mandatory_ok}/{len(MANDATORY_TOOL_IDS)}",
         "mandatory_replacement_cr": [],
         "mandatory_status_note": (
-            "PENDING_V1_TRC_EXECUTION: r12 baseline evidence is not a v1 receipt"
-            if mandatory_ok < len(MANDATORY_TOOL_IDS) else "EXECUTED_RECEIPTS_PRESENT"
+            "QUALIFIED_ACTIVE_CONSUMED: live r14 toolchain receipts (8/8)"
+            if mandatory_ok == len(MANDATORY_TOOL_IDS)
+            else "AWAITING_LIVE_TOOLCHAIN_RECEIPTS: registry inventory placeholders are not receipts"
         ),
         "pending_receipt_placeholders": pending_total,
         "pending_placeholder_by_field": pending_counts,
@@ -640,10 +735,20 @@ def build_coverage_receipt(registry: dict, *, required_req_ids=None,
         "claim_ceiling": "TEST_ENV_ONLY",
         "host_authenticity_verified": False,
         "receipt_honesty": (
-            "PENDING placeholders are NOT verified receipts; "
-            "qualified+consumed is 0/8 until real v1 TRC execution receipts exist"
+            "AMBP registry PENDING placeholders are inventory-only and NOT verified receipts; "
+            "live mandatory qualification is sourced separately from the audited r14 "
+            "toolchain realization receipts"
         ),
     }
+    if qualified_toolchain is not None:
+        receipt["qualified_toolchain"] = {
+            "kind": (qualified_toolchain.get("kind")
+                     if isinstance(qualified_toolchain, dict) else None),
+            "digest": canonical_digest(qualified_toolchain),
+            "required": len(MANDATORY_TOOL_IDS),
+            "qualified_consumed": len(qualified),
+            "qualified_ids": sorted(qualified),
+        }
     if as_of is not None:
         receipt["as_of"] = as_of
     if registry_source is not None:

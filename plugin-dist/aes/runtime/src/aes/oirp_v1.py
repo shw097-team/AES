@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from pathlib import Path
 
 from .control_ledger import canonical_digest
@@ -151,13 +152,29 @@ def route_request(route: str, compile_path: str) -> dict:
     }
 
 
+def _id_list(value) -> list[str]:
+    """Normalize a string/list field of comma/semicolon/newline separated IDs."""
+    if value is None:
+        return []
+    if isinstance(value, str):
+        items = re.split(r"[;,\r\n]+", value)
+    elif isinstance(value, (list, tuple, set)):
+        items = []
+        for item in value:
+            if isinstance(item, str):
+                items.extend(re.split(r"[;,\r\n]+", item))
+    else:
+        return []
+    return [item.strip() for item in items if isinstance(item, str) and item.strip()]
+
+
 def delta_impact(base: dict, change: dict) -> dict:
     """Compute affected requirements/tasks/cases for a Delta Revision."""
     if not isinstance(base, dict) or not isinstance(change, dict):
         raise OirpError("OIRP_DELTA_INVALID", "base/change 必須是物件")
-    changed_ids = set(change.get("requirement_ids") or [])
-    added_ids = set(change.get("added_requirements") or [])
-    removed_ids = set(change.get("removed_requirements") or [])
+    changed_ids = set(_id_list(change.get("requirement_ids")))
+    added_ids = set(_id_list(change.get("added_requirements")))
+    removed_ids = set(_id_list(change.get("removed_requirements")))
     changed_ids.update(added_ids)
     changed_ids.update(removed_ids)
     affected_reqs: set[str] = set()
@@ -173,22 +190,32 @@ def delta_impact(base: dict, change: dict) -> dict:
     affected_cases: set[str] = set()
     trace = base.get("requirement_traceability") or []
     for row in trace:
+        if not isinstance(row, dict):
+            continue
         if row.get("requirement_id") in affected_reqs or row.get("requirement") in affected_reqs:
-            for t in row.get("tasks") or row.get("task_ids") or []:
-                affected_tasks.add(t)
-            for c in row.get("acceptance_cases") or row.get("cases") or []:
-                affected_cases.add(c)
+            affected_tasks.update(
+                _id_list(row.get("tasks")) or _id_list(row.get("task_ids"))
+            )
+            affected_cases.update(
+                _id_list(row.get("acceptance_cases")) or _id_list(row.get("cases"))
+            )
     for task in base.get("dag") or []:
-        if set(task.get("requirement_ids") or []) & affected_reqs:
-            affected_tasks.add(task.get("task_id") or task.get("id"))
+        if not isinstance(task, dict):
+            continue
+        if set(_id_list(task.get("requirement_ids"))) & affected_reqs:
+            tid = task.get("task_id") or task.get("id")
+            if isinstance(tid, str) and tid.strip():
+                affected_tasks.add(tid.strip())
     # propagate dependencies in DAG
     children: dict[str, set[str]] = {}
     for task in base.get("dag") or []:
+        if not isinstance(task, dict):
+            continue
         tid = task.get("task_id") or task.get("id")
-        for dep in str(task.get("depends_on") or "").split(",") if isinstance(task.get("depends_on"), str) else (task.get("depends_on") or []):
-            dep = dep.strip()
-            if dep:
-                children.setdefault(dep, set()).add(tid)
+        if not isinstance(tid, str) or not tid.strip():
+            continue
+        for dep in _id_list(task.get("depends_on")):
+            children.setdefault(dep, set()).add(tid.strip())
     stack = [t for t in affected_tasks if t]
     while stack:
         cur = stack.pop()
@@ -196,8 +223,6 @@ def delta_impact(base: dict, change: dict) -> dict:
             if child not in affected_tasks:
                 affected_tasks.add(child)
                 stack.append(child)
-    affected_cases.discard(None)
-    affected_tasks.discard(None)
     return {
         "schema_version": 1,
         "kind": "AES_V1_DELTA_IMPACT",

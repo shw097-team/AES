@@ -2,285 +2,218 @@
   "schema_version": 1,
   "kind": "AES_V1_REVIEWER_OUTPUT",
   "profile": "FSAR",
-  "reviewer_context_id": "fresh-fsar-r14-v1-round2",
+  "reviewer_context_id": "fresh-fsar-r14-v1-final-r2-2026-12-24",
   "maker_context_id": "main-aes-v1",
-  "verdict": "REJECT",
-  "blocking_findings": [
-    {
-      "id": "BF-04",
-      "severity": "BLOCKING",
-      "title": "Prior BF-04 remediation incomplete: prefab consumer receipt is still freely forgeable and does not enforce an actual consumer execution",
-      "finding": "Real workload replay/consumer output verification is now present: prefab_v1._validate_replays executes execute_workload on real input_text and compares expected_output / negative rejection, ignores caller passed flags, and rejects mismatched digests; _validate_consumer re-executes the workload for consumer input_text and compares output_text and digests; qualification/lifecycle/rollback evidence recomputes byte-identically from current code; fabricated flags, wrong outputs and arbitrary digests are rejected. However, the consumer receipt remains freely forgeable: _validate_consumer (src/aes/prefab_v1.py:315-357) never requires invocation.executed to be true and never binds the receipt to an actual consumer invocation record/provenance; consumer/effect/task_id are only non-empty strings (self-consumer name check only). Probe: a hand-built dict with consumer='unrelated_consumer', task_id='T-FAKE', effect='claimed', prefab_digest copied from prefab, invocation.executed=false (or omitted) and input_text/output_text matching the deterministic regex workload returns qualify_prefab ok=True/status=QUALIFIED, even when the prefab has no embedded consumer receipt. This violates REQ-AES-119 ('實際 consumer 的 verified prefab') and the round-2 criterion 'consumer receipt cannot be freely forged'.",
-      "evidence": [
-        "src/aes/prefab_v1.py:315-357",
-        "src/aes/prefab_v1.py:335",
-        "src/aes/prefab_v1.py:341-355",
-        "v1/tests/test_req_119_negative.py:365-381",
-        "evidence/v1/prefab/consumption-receipt.json",
-        "AMBP/blueprint/02-domain-requirements.md:122"
-      ]
-    }
-  ],
+  "verdict": "ACCEPT",
+  "blocking_findings": [],
   "advisory_findings": [
     {
       "id": "AF-01",
-      "finding": "AMBP docs overclaim completed review/acceptance at HEAD: AMBP/README.md:4 and AMBP/MASTER-BLUEPRINT.md:4 state fresh independent review, r14 full-scope acceptance and Mission E2E passed, while committed evidence/v1/review/reviewer-output.json is prior-round REJECT, evidence/v1/review/review.json is absent, AMBP/r14/FULL-SCOPE-ACCEPTANCE.json is PENDING_FSAR_FINALIZATION and evidence/r14/full-scope/ledger.json is {}. Stale CR-open prose also remains: AMBP/IMPLEMENTATION-ENTRY.md:11 says 20 open execution CRs and AMBP/MASTER-BLUEPRINT.md:125 says CR-V1-01/02 remain open P0 while the register is all CLOSED_V1_LOCAL_TESTED. Align after finalization or state pending.",
-      "evidence": [
-        "AMBP/README.md:4",
-        "AMBP/MASTER-BLUEPRINT.md:4",
-        "AMBP/MASTER-BLUEPRINT.md:125",
-        "AMBP/IMPLEMENTATION-ENTRY.md:11",
-        "AMBP/r14/FULL-SCOPE-ACCEPTANCE.json",
-        "evidence/r14/full-scope/ledger.json"
-      ]
+      "title": "Expected pre-finalization staleness of post-review artifacts",
+      "detail": "Current evidence/v1/review/review.json and evidence/r14/full-scope/fsar-review.json are round-3 receipts bound to old subject 971df84a...; full-scope ledger/binding are bound to old subject and plan_revision=14; acceptance-result.json is stale with 277 errors; evidence/r14/loop-audit.json is absent; trust-store/r14-anchor.json is bound to old subject/release; core/ledger-pin.json holds old ledger digest; DELIVERY-MANIFEST.json (1316 files) includes review outputs and is stale; remote-readback.json points to HEAD ae9b2f9/old manifest. Live final_gate fails only on stale review receipt. Per brief, Main generates fresh review/final-gate/ledger/loop-audit/anchor/acceptance/E2E/manifest after ACCEPT; not blocking."
     },
     {
       "id": "AF-02",
-      "finding": "Tool evidence split persists: evidence/v1/tools/tool-coverage-receipt.json reports mandatory_qualified_consumed 0, display 0/8, mandatory_status_note PENDING_V1_TRC_EXECUTION and 820 pending placeholders; build-summary.json also records mandatory_qualified_consumed 0. core/toolchains/r14-toolchain.json has 8 obligations and 8 ACTIVE realizations with existing probe_ref and consumption_ref files, and README/AGENTS claim 8/8 qualified+consumed. Reconcile the two evidence views.",
-      "evidence": [
-        "evidence/v1/tools/tool-coverage-receipt.json",
-        "evidence/v1/tools/build-summary.json",
-        "core/toolchains/r14-toolchain.json"
-      ]
+      "title": "Residual consumer-receipt field-binding gap in tools_v1.qualified_realizations(base_dir=...)",
+      "detail": "The base_dir hardening opens/parses probe and consumer files and checks tool id, pin/version, probe qualification ok/returncode/output_sha, consumer kind/exit/input_digest/task_id and file existence. It does not compare the consumer file's output_digest or receipt_ref against the corresponding consumer_receipts[] entry in r14-toolchain.json. Temp probe changed only openspec-consumer.json output_digest to zeros and still got 8/8 qualified. Current 8 files exist and match all checked fields; non-blocking residual hardening advisory for TEST_ENV_ONLY evidence."
     },
     {
       "id": "AF-03",
-      "finding": "Remote readback is stale at HEAD and the worktree is dirty: committed evidence/v1/delivery/remote-readback.json at HEAD cites commit c7fdb159299a0e5be133b3e7e1e8635987691799 and files_verified 1250; the working-tree copy (uncommitted) cites 5f5e933f5705c94b60fd7de1495334ceb0cef7ae and 1256. Network remote verification was not possible in this restricted review; file is excluded from subject digest.",
-      "evidence": [
-        "evidence/v1/delivery/remote-readback.json",
-        "git diff -- evidence/v1/delivery/remote-readback.json"
-      ]
+      "title": "Working tree intentionally uncommitted relative to HEAD/remote",
+      "detail": "git status shows source/doc/AMBP/evidence fixes on top of HEAD ae9b2f9 plus untracked post-review artifacts; reviewer did not commit or push. Main must commit the reviewed subject and refresh remote-readback/manifest/anchor after finalization. Tracked nested stray AES/evidence/v1/security/secret-scan.json deletion is pending commit; working-tree absence is correct and subject has 324 files."
     },
     {
       "id": "AF-04",
-      "finding": "Secret-scan receipt counts are stale and duplicated: evidence/v1/security/secret-scan.json records files_scanned 1223 while current in-memory security_v1.scan_files reports 1231 files and 0 findings; nested duplicate AES/evidence/v1/security/secret-scan.json has files_scanned 1230 with a different schema and 0 findings. No secret leakage found.",
-      "evidence": [
-        "evidence/v1/security/secret-scan.json",
-        "AES/evidence/v1/security/secret-scan.json",
-        "src/aes/security_v1.py:34-58"
-      ]
-    },
-    {
-      "id": "AF-05",
-      "finding": "Post-review artifacts are expected to be finalized by Main and were not treated as defects per brief: evidence/v1/review/review.json, evidence/v1/audits/final-gate.json, evidence/r14/full-scope/* final ledger/review/acceptance and AMBP/r14/FULL-SCOPE-ACCEPTANCE.json. test_req_130_positive and test_ambp_v1_final_audit depend on these.",
-      "evidence": [
-        "evidence/v1/review/",
-        "evidence/v1/audits/",
-        "evidence/r14/full-scope/",
-        "AMBP/r14/FULL-SCOPE-ACCEPTANCE.json"
-      ]
+      "title": "Post-review-dependent v1 tests excluded from bounded run",
+      "detail": "v1/tests/test_req_130_positive.py and v1/tests/test_ambp_v1_final_audit.py were excluded per brief because they depend on fresh review/audit/remote artifacts; Main should run them after finalization."
     }
   ],
-  "subject_digest": "cc956bc82cc2d358e7ab83fb23dd169506b5d60f693671c5ced3682e49f722c7",
+  "subject_digest": "a08e765b452b7dd238adc3fda4a84caf6f59369feee67bbcfe802e4769678b24",
   "plan_digest": "4c43ee634f0f9babfef81de5518892c8ca9f230bc42274365c6e3a7a5c328b96",
   "oracle_digest": "45ddf0b75f57eada7da5201ee2daeff3bef3e4e6ba48739cbe23861a7f57ad3f",
   "raw_ref": "evidence/v1/review/fsar-raw.md",
-  "raw_sha256": "3572661137541cd57dcb1393524e035f7210cc614eeb97cc36233c12d8921997",
+  "raw_sha256": "3f93ed5d4914f3fa0a6762b5e5ae4414ebf47ae750cd7e58bc5e4f4198ea7380",
   "axes": [
     {
-      "axis": "source_authority",
+      "axis": "identity_and_digests",
       "status": "PASS",
-      "finding": "Authority order and Owner v1-loop/r14 construction authorization present; external research treated as data.",
-      "evidence": [
-        "AGENTS.md",
-        "AMBP/OWNER-AUTHORIZATION-2026-12-23-v1-loop.md",
-        "AMBP/OWNER-AUTHORIZATION-2026-12-23-r14-construction.md"
-      ]
+      "finding": "Independent subject digest via full_scope._subject_from_root equals expected a08e765b... with 324 files; full_scope_gate.subject_digest and package_review_v1.subject_entries agree; plan_digest equals raw SHA-256 of AMBP/sources.json; oracle_digest recomputed equals 45ddf0b7...; scope_digest matches contract; no pycache in subject.",
+      "evidence": ["src/aes/full_scope.py:_subject_from_root", "scripts/full_scope_gate.py:subject_digest", "research/.../package_review_v1.py:subject_entries", "AMBP/sources.json", "AMBP/full_scope/oracle-lock.json", "AMBP/full_scope/scope.json"]
+    },
+    {
+      "axis": "bf01_delta_impact_and_compiler_paths",
+      "status": "PASS",
+      "finding": "BF-01 fixed: canonical delta_impact for REQ-AES-107 returns the 14 direct task IDs, exact 74-task independent DAG closure (60 descendants), cases AC-AES-178/179, all real DAG/AC IDs, no single-character elements. _id_list handles string/list/tuple/set/None/non-string and mixed separators. Added-requirement delta works. Live REVISE/DELTA/RCA_REBUILD compile receipts on AMBP/bundle carry clean IDs (74 tasks, cases 178/179).",
+      "evidence": ["src/aes/oirp_v1.py:_id_list,delta_impact", "src/aes/compiler_v1.py:compile_path_receipt", "v1/tests/test_req_109_positive.py", "v1/tests/test_req_112_positive.py", "AMBP/sources.json", "AMBP/bundle"]
     },
     {
       "axis": "scope_no_shrink",
       "status": "PASS",
-      "finding": "scope_v1.validate_scope_counts passes: 130 REQ / 208 DAG / 228 AC / 89 workstream rows (78 named + 11 gates) / 229 tools / 30 ADR / 20 CR; 228/228 AC PASS_TESTED; 24 REQUIRED + 106 inherited = 130 outcomes; authorized_exclusions empty.",
-      "evidence": [
-        "AMBP/acceptance/cases.tsv",
-        "AMBP/full_scope/scope.json",
-        "AMBP/WORKSTREAMS.tsv"
-      ]
+      "finding": "scope_v1.validate_scope_counts returns ok=true errors=[]: 130 REQ, 208 DAG, 228 AC, 89 workstream rows (78 named + 11 gates), 229 tools, 30 ADR, 20 CR; family counts R0 18 and E/K/BC/FDE/CORE 12 each; no duplicate IDs.",
+      "evidence": ["src/aes/scope_v1.py:validate_scope_counts", "AMBP/sources.json", "AMBP/acceptance/cases.tsv", "AMBP/WORKSTREAMS.tsv", "AMBP/TOOLCHAIN-REGISTRY.json", "AMBP/governance/CR-REGISTER.tsv"]
     },
     {
-      "axis": "requirements_traceability",
+      "axis": "ambp_bundle_sources_openspec_consistency",
       "status": "PASS",
-      "finding": "130 trace rows; source-reverse audit recomputes PASS; all 51 AC-AES-178..228 oracle test nodes exist.",
-      "evidence": [
-        "evidence/v1/audits/source-reverse.json",
-        "AMBP/full_scope/oracle-lock.json"
-      ]
+      "finding": "Bundle validates ok with 6 members, 208 DAG tasks, digest 3bfb9bf0...dde4, content 911fe03d...7b39, revision 2026.12.23-r14, scope_state OPEN, legacy projection valid. Sources 130/208/228 with exact trace requirement coverage, task union equals all DAG IDs, cases subset valid. cases.tsv 228 rows all PASS_TESTED, 51 V1 rows PASS_TESTED matching 51 oracle execution cases whose files/functions exist. OpenSpec spec covers all 130 requirement IDs.",
+      "evidence": ["src/aes/compiler_v1.py:validate_bundle_v1,legacy_reader_projection", "AMBP/bundle/bundle.json", "AMBP/sources.json", "AMBP/acceptance/cases.tsv", "AMBP/full_scope/oracle-lock.json", "AMBP/openspec/changes/build-aes/specs/aes/spec.md"]
     },
     {
-      "axis": "dag_and_tests",
+      "axis": "full_scope_spec_canonical_alignment",
       "status": "PASS",
-      "finding": "Requested v1 subset 51 tests passed exit 0 (55 collected total; 4 review-dependent tests excluded per brief); targeted legacy/vnext/112 tests 4 passed.",
-      "evidence": [
-        "v1/tests",
-        "tests/test_ambp_r12_upgrade.py",
-        "tests/test_vnext_runtime.py"
-      ]
+      "finding": "AMBP/full_scope_spec.json rebuilds objects exactly equal to committed scope.json and oracle-lock.json; equals research full_scope_spec_v14.json; validators return []; scope_revision 13; 24 active REQUIRED outcomes + 106 inherited = 130; 51 EXECUTION oracle cases; digest contract values valid.",
+      "evidence": ["AMBP/full_scope_spec.json", "AMBP/full_scope/scope.json", "AMBP/full_scope/oracle-lock.json", "research/.../full_scope_spec_v14.json", "src/aes/full_scope.py:validate_scope_contract,validate_oracle_lock"]
     },
     {
-      "axis": "binding_freshness",
+      "axis": "inherited_lineage_r10_r11_r12",
       "status": "PASS",
-      "finding": "13/13 audit receipts and summary recomputed byte-identical at HEAD with subject/plan/oracle binding; drift matrix_digest matches live check; matrix digest stable across git commit/tree metadata; final_gate rejects stale binding and receipt digest tamper.",
-      "evidence": [
-        "evidence/v1/audits/drift.json",
-        "evidence/v1/audits/summary.json",
-        "src/aes/v1_audit.py:48,479,632,648",
-        "src/aes/binding_v1.py:237-245"
-      ]
+      "finding": "Parent baseline revision 12 contract digest equals scope parent_scope_digest 317968a9...; scope_v1.verify_lineage ok with r12 106/119/177, r14 130, 24 additive IDs REQ-AES-107..130; inherited outcomes 72 r10 / 20 r11 / 14 r12 all VERIFIED_SAME_OUTCOME; parent refs/bundle digests and r12 acceptance scope_digest align.",
+      "evidence": ["evidence/r14/full-scope/parent-scope-baseline.json", "AMBP/r12/history/sources.json", "evidence/r10/RELEASE-RECEIPT.json", "evidence/r11/SELF-CHECK.json", "evidence/r12/full-scope/acceptance-result.json", "src/aes/scope_v1.py:verify_lineage"]
     },
     {
-      "axis": "architecture_contracts",
-      "status": "PARTIAL",
-      "finding": "Plan invalidation and Delta impact contract breaks fixed; prefab consumer provenance contract still broken (freely forgeable receipt).",
-      "evidence": [
-        "src/aes/plan_registry.py",
-        "src/aes/oirp_v1.py",
-        "src/aes/prefab_v1.py:315-357"
-      ]
-    },
-    {
-      "axis": "governance_cr",
+      "axis": "plan_revision_13_and_invalidation",
       "status": "PASS",
-      "finding": "20/20 CR rows CLOSED_V1_LOCAL_TESTED with Owner decision ref AMBP/OWNER-AUTHORIZATION-2026-12-23-v1-loop.md, OWNER_DECISION_RECORDED and existing closure evidence; CR-CLOSURE.json ALL_20_CR_CLOSED_LOCAL_TESTED consistent; blocker-linkage audit fails on open/pending/missing refs; owner-decision-inputs reflects CLOSED recorded decisions.",
-      "evidence": [
-        "AMBP/governance/CR-REGISTER.tsv",
-        "evidence/v1/cr-closure/CR-CLOSURE.json",
-        "evidence/v1/governance/owner-decision-inputs.json",
-        "src/aes/v1_audit.py:397-441"
-      ]
+      "finding": "Scope revision is 13; full_scope_gate default and package_review_v1 invocation both use --plan-revision 13; binding requires plan_revision==scope_revision. revise_plan implements CAS, changed-field impact, old+new dependency propagation, carried-forward unaffected results with lineage, stale reviewer/acceptance binding, applied-effect preservation and EARLIEST_AFFECTED_STAGE_CLOSURE. test_req_116 positive/negative passed in 51-test run.",
+      "evidence": ["scripts/full_scope_gate.py", "research/.../package_review_v1.py", "src/aes/plan_registry.py:revise_plan", "v1/tests/test_req_116_positive.py", "v1/tests/test_req_116_negative.py"]
     },
     {
-      "axis": "plan_invalidation_recovery",
+      "axis": "full_scope_stale_ledger_evaluation_behavior",
       "status": "PASS",
-      "finding": "Earliest-affected-stage closure implemented: probe change t2 -> invalidated ['t2'], unaffected ['t1'], carried_forward 1; add-only repair -> invalidated ['repair-1'], unaffected ['t1','t2'], carried 2, invalidated_results 0; applied effects preserved; policy EARLIEST_AFFECTED_STAGE_CLOSURE; tests 116 and old r12 revise test pass.",
-      "evidence": [
-        "src/aes/plan_registry.py:300-470",
-        "v1/tests/test_req_116_positive.py",
-        "tests/test_ambp_r12_upgrade.py:480-523"
-      ]
+      "finding": "Live evaluate_mission_files on current pre-review artifacts fails closed with 21 errors all exclusively expected stale finalization classes (ANCHOR_*, PLAN_REVISION_SCOPE_MISMATCH, REVIEW_*, STALE_REVIEW_DENIED, SUBJECT_TREE_DIGEST_MISMATCH); no scope contract/preservation/inheritance/oracle/source-trace errors.",
+      "evidence": ["src/aes/full_scope.py:evaluate_mission_files", "evidence/r14/full-scope/ledger.json", "evidence/r14/full-scope/binding.json", "evidence/r14/full-scope/fsar-review.json", "trust-store/r14-anchor.json"]
     },
     {
-      "axis": "prefab_lifecycle",
-      "status": "FAIL",
-      "finding": "Workload/replay execution and output/digest verification fixed and evidence regenerates exactly, but consumer receipt remains freely forgeable: hand-built receipt with executed:false, arbitrary consumer/task/effect and consistent workload output qualifies.",
-      "evidence": [
-        "src/aes/prefab_v1.py:315-357",
-        "evidence/v1/prefab/consumption-receipt.json",
-        "evidence/v1/prefab/qualification-receipt.json",
-        "v1/tests/test_req_119_negative.py:365-381"
-      ]
-    },
-    {
-      "axis": "delta_impact",
+      "axis": "binding_v1_live_binding",
       "status": "PASS",
-      "finding": "Added requirement absent from base is marked affected and forces recompile; probe REQ-AES-131 returned affected_requirements ['REQ-AES-131'], unmapped_added_requirements ['REQ-AES-131'], requires_recompile true.",
-      "evidence": [
-        "src/aes/oirp_v1.py:159-210",
-        "v1/tests/test_req_109_positive.py"
-      ]
+      "finding": "check_live_bindings returns ok=true errors=[]; release zip SHA matches matrix 43ed2e48... and 830521 bytes; three plugin version bindings consistent; cache marked metadata-only; python -B -m aes version returns AES 1.0.0 / r14 / aes-joint.",
+      "evidence": ["src/aes/binding_v1.py:check_live_bindings", "core/release-pin.json", "release/aes-1.0.0-plugin.zip", "core/profiles/aes-joint.json", "core/AES.lock.json"]
     },
     {
-      "axis": "canonical_full_scope_input",
+      "axis": "oirep_compiler_path_provenance",
       "status": "PASS",
-      "finding": "AMBP/full_scope_spec.json (24 REQUIRED outcomes + 106 inherited = 130, 51 cases) reproduces committed scope.json and oracle-lock.json exactly with validation errors []; source sha matches 4c43ee...; scripts/full_scope_gate.py defaults plan-revision 14 and maker main-aes-v1.",
-      "evidence": [
-        "AMBP/full_scope_spec.json",
-        "AMBP/full_scope/scope.json",
-        "AMBP/full_scope/oracle-lock.json",
-        "scripts/full_scope_gate.py:250-251"
-      ]
+      "finding": "Live compile_path_receipt results on AMBP/bundle for REVISE, DELTA and RCA_REBUILD are clean and traceable to real tasks/cases; OIRP ingest/role/supersedes/attachment digest checks and route_request paths exercised by passing req_109/112 tests.",
+      "evidence": ["src/aes/oirp_v1.py", "src/aes/compiler_v1.py", "v1/tests/test_req_109_positive.py", "v1/tests/test_req_109_negative.py", "v1/tests/test_req_112_positive.py", "v1/tests/test_req_112_negative.py"]
     },
     {
-      "axis": "tools_anti_degradation",
-      "status": "PARTIAL",
-      "finding": "229-tool registry validates with 30 ADR and 15 anti-degradation negatives; r14-toolchain has 8 ACTIVE realizations with existing probe/consumption files, but tool-coverage-receipt and build-summary still report mandatory 0/8 PENDING_V1_TRC_EXECUTION and 820 pending placeholders.",
-      "evidence": [
-        "evidence/v1/tools/tool-coverage-receipt.json",
-        "evidence/v1/tools/build-summary.json",
-        "core/toolchains/r14-toolchain.json"
-      ]
-    },
-    {
-      "axis": "knowledge_semantics_honesty",
+      "axis": "no_second_terminal_writer",
       "status": "PASS",
-      "finding": "242-row ledger validates as mechanical LIMITED with semantic_pass=false; AIKD obligations stay OPEN_TRACKED/NOT_ESTABLISHED; ACL assertions true; no semantic PASS overclaim.",
-      "evidence": [
-        "evidence/v1/knowledge/semantic-ledger-242.json",
-        "evidence/v1/knowledge/aikd-obligations.json",
-        "evidence/v1/knowledge/retrieval-acl.json"
-      ]
+      "finding": "Only orchestrator.verify_accept writes mission_states ACCEPTED after full-scope execution review, trusted-runner/ledger/binding checks; stop writes STOPPED; effects_v2 reads mission_states; no second terminal path found. req_115 positive/negative passed.",
+      "evidence": ["src/aes/orchestrator.py:verify_accept", "src/aes/round_guard.py", "v1/tests/test_req_115_positive.py", "v1/tests/test_req_115_negative.py"]
     },
     {
-      "axis": "jit_cee_honesty",
+      "axis": "stages_v1_review_separation",
       "status": "PASS",
-      "finding": "JIT seven-duty exact-set routing and CEE DESCRIPTIVE_ONLY with null missing metrics; CEE origin label updated to LOCAL_DESCRIPTIVE_FIXTURE_EPISODE_NOT_PROVIDER_TELEMETRY with no V1_ACTUAL_RUN remaining; no superiority gate.",
-      "evidence": [
-        "src/aes/cee_v1.py:31",
-        "evidence/v1/cee/descriptive-ledger.json",
-        "evidence/v1/cee/descriptive-study.json",
-        "evidence/v1/jit/routing-receipt.json"
-      ]
+      "finding": "RRR/ABAR/FSAR profiles, 12 ABAR axes, REVIEW_ONLY_NO_REPAIR_NO_TERMINAL authority, distinct reviewer/maker contexts, freshness/expiry/stale and raw-digest binding are enforced; req_113 positive/negative passed.",
+      "evidence": ["src/aes/stages_v1.py", "v1/tests/test_req_113_positive.py", "v1/tests/test_req_113_negative.py"]
     },
     {
-      "axis": "security_secrets",
+      "axis": "jit_v1_seven_duties",
       "status": "PASS",
-      "finding": "In-memory scan 0 findings across 1231 files; secret patterns/argv checks reject tokens; no credential leakage found; receipt file count slightly stale (advisory).",
-      "evidence": [
-        "src/aes/security_v1.py",
-        "evidence/v1/security/secret-scan.json"
-      ]
+      "finding": "Seven exact-set duties Context/Skill/Harness/Trajectory/ToolRealization/Verification/Evolution with statuses, trigger basis, invocation/consumption receipts, context projection, skill disclosure levels and bounded evolution; req_119 positive/negative passed.",
+      "evidence": ["src/aes/jit_v1.py", "v1/tests/test_req_119_positive.py", "v1/tests/test_req_119_negative.py", "evidence/v1/jit/routing-receipt.json"]
     },
     {
-      "axis": "no_second_runtime_writer_terminal_unknown",
+      "axis": "prefab_lifecycle_replay_provenance",
       "status": "PASS",
-      "finding": "RoundGuard ACCEPTED terminalizes only with an orchestrator-issued terminal MISSION acceptance binding; verify_accept requires full-scope evaluation, trusted runner registration and reviewer receipt; single canonical writer main; UNKNOWN blocks progress until reconcile; tests 115/117/122 pass.",
-      "evidence": [
-        "src/aes/round_guard.py",
-        "src/aes/orchestrator.py:978-1210",
-        "src/aes/effects_v2.py:125-131"
-      ]
+      "finding": "Executed all 3 positive replay inputs (outputs matched) and both negative inputs (rejected); recomputed qualification equals stored receipt/digest; consumption digest and lifecycle digest valid, all 8 lifecycle checks passed; rollback recomputed equals stored; self-consumption rejected.",
+      "evidence": ["src/aes/prefab_v1.py", "evidence/v1/prefab/prefab.json", "evidence/v1/prefab/qualification-receipt.json", "evidence/v1/prefab/lifecycle-receipt.json", "v1/tests/test_req_119_positive.py", "v1/tests/test_req_119_negative.py"]
     },
     {
-      "axis": "delivery_install_readback_lkg",
-      "status": "PARTIAL",
-      "finding": "Manifest verify 1256 ok; install/readback/LKG rollback receipts present; release zip sha matches release-pin; committed remote-readback at HEAD cites c7fdb15/1250 while worktree has uncommitted update to 5f5e933/1256; remote not independently verifiable here.",
-      "evidence": [
-        "evidence/v1/delivery/install-readback.json",
-        "evidence/v1/delivery/rollback-receipt.json",
-        "evidence/v1/delivery/manifest-verify.json",
-        "evidence/v1/delivery/remote-readback.json"
-      ]
-    },
-    {
-      "axis": "claims_boundaries",
-      "status": "PARTIAL",
-      "finding": "Boundary labels TEST_ENV_ONLY, host_authenticity_verified=false, DESCRIPTIVE_ONLY and nonblocking optional are stated and enforced, but AMBP docs claim fresh review/full-scope acceptance/Mission E2E passed while evidence is pending/prior-REJECT and some CR-open prose is stale.",
-      "evidence": [
-        "AMBP/README.md:4",
-        "AMBP/MASTER-BLUEPRINT.md:4,125",
-        "AMBP/IMPLEMENTATION-ENTRY.md:11",
-        "AMBP/r14/FULL-SCOPE-ACCEPTANCE.json"
-      ]
-    },
-    {
-      "axis": "reproducibility_artifacts",
+      "axis": "cee_convergence_descriptive_only",
       "status": "PASS",
-      "finding": "subject/plan/oracle digests match expected; full-scope spec rebuild exact; bundle digest matches; manifest 1256 verified; release zip sha matches release-pin.",
-      "evidence": [
-        "AMBP/full_scope_spec.json",
-        "DELIVERY-MANIFEST.json",
-        "core/release-pin.json"
-      ]
+      "finding": "CEE CLAIM_SCOPE=DESCRIPTIVE_ONLY, three contracts COST_LATENCY/BOUNDED_REPAIR/ARCHITECTURE_COMPLEXITY, forbidden gate/superiority keys defined; no release/superiority gate; req_123 positive/negative passed.",
+      "evidence": ["src/aes/cee_v1.py", "core/profiles/aes-joint.json", "core/AES.lock.json", "evidence/v1/cee/descriptive-ledger.json", "v1/tests/test_req_123_positive.py", "v1/tests/test_req_123_negative.py"]
     },
     {
-      "axis": "audit_gate_negative_integrity",
+      "axis": "knowledge_acl_semantic_boundaries",
       "status": "PASS",
-      "finding": "13 bound audits + valid summary digest; checker negative rerun PASS; pre-review final_gate fails only FRESH_REVIEW_MISSING (no stale/binding/blocker errors).",
-      "evidence": [
-        "evidence/v1/audits/*.json",
-        "evidence/v1/checker-negative-tests.json",
-        "src/aes/v1_audit.py"
-      ]
+      "finding": "Semantic ledger has 242 rows with semantic_pass=false and mechanical-index-only claim ceiling; AIKD obligations keep semantic_pass=false; ACL/span/raw-boundary logic in knowledge_v1; req_110 and req_128 positive/negative passed.",
+      "evidence": ["src/aes/knowledge_v1.py", "evidence/v1/knowledge/semantic-ledger-242.json", "evidence/v1/knowledge/aikd-obligations.json", "v1/tests/test_req_110_positive.py", "v1/tests/test_req_128_positive.py"]
+    },
+    {
+      "axis": "tools_registry_coverage_anti_degradation",
+      "status": "PASS",
+      "finding": "validate_registry returns [] for 229 tools, 30 ADR definitions, 8 anti-patterns, 15 anti-degradation negative cases; mandatory tools not downgraded/pinned; pending placeholders 820 are inventory-only and verified_receipt_fields.total=0; recomputed coverage receipt equals stored exactly with 8/8 live qualification.",
+      "evidence": ["src/aes/tools_v1.py", "AMBP/TOOLCHAIN-REGISTRY.json", "evidence/v1/tools/tool-coverage-receipt.json", "evidence/v1/tools/anti-degradation-negatives.json", "v1/tests/test_req_120_positive.py", "v1/tests/test_req_120_negative.py"]
+    },
+    {
+      "axis": "toolchain_live_8_of_8",
+      "status": "PASS",
+      "finding": "r14-toolchain has errors=[], 8 obligations and 8 realizations; qualified_realizations(base_dir=root) returns 8 (git, mise, node, openspec, pytest, python, rea, zizmor); all referenced probe/consumer files exist and parse; coverage receipt reports 8/8 QUALIFIED_ACTIVE_CONSUMED with verified_claim false for registry placeholders.",
+      "evidence": ["core/toolchains/r14-toolchain.json", "evidence/r14/toolchain/*.json", "evidence/v1/tools/qualified-toolchain-consumption.json", "evidence/v1/tools/tool-coverage-receipt.json"]
+    },
+    {
+      "axis": "tool_receipt_hardening_residual",
+      "status": "ADVISORY",
+      "finding": "base_dir hardening rejects missing consumer file (8->7), altered probe output_sha in row (8->7), and altered consumer input_digest (8->7), but does not cross-check consumer file output_digest/receipt_ref against row consumer_receipts[]; tampering only consumer output_digest still yields 8. Non-blocking residual hardening gap (AF-02).",
+      "evidence": ["src/aes/tools_v1.py:qualified_realizations", "core/toolchains/r14-toolchain.json", "evidence/r14/toolchain/openspec-consumer.json"]
+    },
+    {
+      "axis": "sbb_dual_consumption",
+      "status": "PASS",
+      "finding": "Single SBB registry decision DSBB-V1-111 validates with root=workspace; verify_dual_consumption returns [] for PACK03/PACK04/FDE-TRC sharing decision_id/output_digest; PACK03/PACK04 pack_sha256 match current bundle packs; missing FDE receipt rejected; req_111 positive/negative passed.",
+      "evidence": ["src/aes/sbb_v1.py", "evidence/v1/sbb/SBB-DECISION-REGISTRY.v1.json", "evidence/v1/sbb/consumer-receipts/", "evidence/v1/sbb/dual-consumption-readback.json", "v1/tests/test_req_111_positive.py", "v1/tests/test_req_111_negative.py"]
+    },
+    {
+      "axis": "governance_cr_closure",
+      "status": "PASS",
+      "finding": "CR-REGISTER.tsv has 20 rows all CLOSED_V1_LOCAL_TESTED with OWNER_DECISION_RECORDED; all closure_evidence and owner_decision_ref files exist; CR-CLOSURE.json has 20 matching entries and status ALL_20_CR_CLOSED_LOCAL_TESTED; governance overhead 1.923<3.0 flags=[].",
+      "evidence": ["AMBP/governance/CR-REGISTER.tsv", "evidence/v1/cr-closure/CR-CLOSURE.json", "evidence/v1/audits/blocker-linkage.json", "evidence/v1/audits/governance-weight.json"]
+    },
+    {
+      "axis": "fde_rca_and_nine_gates",
+      "status": "PASS",
+      "finding": "FDE v1 defines RCA R0-R3, 7 classes, 9 gates with receipt validation; req_118 positive/negative passed; delivery rollback integration covered.",
+      "evidence": ["src/aes/fde_v1.py", "v1/tests/test_req_118_positive.py", "v1/tests/test_req_118_negative.py"]
+    },
+    {
+      "axis": "host_unattended_and_claim_boundary",
+      "status": "PASS",
+      "finding": "Host matrix has 8 required capabilities, 6 failure routes, claim LOCAL_LIMITED_NOT_HOST_ATTESTED and host_authenticity_verified=false; resume preserves rounds/strategies/UNKNOWN; profile/lock/scope enforce TEST_ENV_ONLY, LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED, CEE DESCRIPTIVE_ONLY; optional eval/J5/license nonblocking-only.",
+      "evidence": ["src/aes/host_v1.py", "core/profiles/aes-joint.json", "core/AES.lock.json", "AMBP/full_scope/scope.json", "evidence/v1/governance/nonblocking-optional-check.json", "v1/tests/test_req_122_positive.py", "v1/tests/test_req_122_negative.py"]
+    },
+    {
+      "axis": "security_secrets_and_stray_hygiene",
+      "status": "PASS",
+      "finding": "Independent in-memory scan of 1288 repo text files with exact local token checked in memory found 0 findings; stored secret-scan receipt 0 findings ok=true CHECKED. No nested AES/AES directory; stray nested tracked secret-scan path absent in worktree; legitimate evidence/v1/security/secret-scan.json retained.",
+      "evidence": ["src/aes/security_v1.py", "scripts/secret_scan.py", "evidence/v1/security/secret-scan.json"]
+    },
+    {
+      "axis": "audits_subject_binding_and_final_gate",
+      "status": "PASS",
+      "finding": "All 13 audit functions recomputed and equal stored receipts body-for-body with binding current subject a08e.../plan 4c43.../oracle 45dd...; receipt and summary digests valid; checker-negative receipt PASS; live final_gate fails only on stale review.json expected before Main reissues review; stored final-gate pre-finalization stale.",
+      "evidence": ["src/aes/v1_audit.py", "evidence/v1/audits/*.json", "evidence/v1/checker-negative-tests.json"]
+    },
+    {
+      "axis": "docs_and_tool_evidence_reconciliation",
+      "status": "PASS",
+      "finding": "Inspected main docs/AMBP docs: no required capability left PLANNED/HOLD/UNIMPLEMENTED; CANDIDATE_EVAL/SUPPORT_ONLY are non-mandatory registry/knowledge boundaries; docs distinguish baseline admission review from runtime review; mandatory tools 8/8 live receipts and 820 PENDING placeholders explicitly inventory-only.",
+      "evidence": ["README.md", "AGENTS.md", "HANDOFF.md", "CLOSEOUT.md", "AMBP/README.md", "AMBP/TOOL-COVERAGE.md", "AMBP/IMPLEMENTATION-ENTRY.md", "evidence/v1/tools/tool-coverage-receipt.json"]
+    },
+    {
+      "axis": "release_plugin_dist_gpt_alignment",
+      "status": "PASS",
+      "finding": "Release zip sha 43ed2e48... / 830521 bytes / 147 files matches root release-pin; plugin-dist 147 files same paths and 0 byte mismatches vs zip; zip/plugin-dist exclude mutable release-pin.json and ledger-pin.json; fixed oirp/tools/full_scope/v1_audit equal src; GPT SHA256SUMS 5/5 match; GPT aes zip equals release zip; PA/FDE/CKRS zips equal originals.",
+      "evidence": ["core/release-pin.json", "release/aes-1.0.0-plugin.zip", "plugin-dist/aes", "gpt-upgrade-2026-12-23-v100/SHA256SUMS.txt", "src/aes/oirp_v1.py"]
+    },
+    {
+      "axis": "manifest_install_lkg_mechanics",
+      "status": "ADVISORY",
+      "finding": "Install/readback/LKG receipts sound: 1.0.0 147 files, rollback 0.11.0 83 files, reinstall 1.0.0 147 files; install-probe 4/4 ok; installed/rolled-back trees byte-match release zip. Current DELIVERY-MANIFEST (1316 files) includes review outputs and is pre-finalization stale (AF-01), expected to be rebuilt by Main after review.",
+      "evidence": ["src/aes/delivery_v1.py", "evidence/v1/delivery/install-readback.json", "evidence/v1/delivery/rollback-receipt.json", "evidence/v1/delivery/install-probe.json", "DELIVERY-MANIFEST.json"]
+    },
+    {
+      "axis": "trust_anchor_and_finalization_readiness",
+      "status": "ADVISORY",
+      "finding": "build_anchor_v1 pins src modules plus gate/secret-scan scripts, contract/candidate/release/ledger/raw/evidence/snapshot/review; current trust-store/r14-anchor.json is stale (old subject 971df84a..., old release 11551a9c.../829367) and expected to be rebuilt by Main after ledger/finalization; no blocking code/spec defect found.",
+      "evidence": ["research/.../build_anchor_v1.py", "trust-store/r14-anchor.json"]
+    },
+    {
+      "axis": "v1_test_subset",
+      "status": "PASS",
+      "finding": "Bounded command with two post-review-dependent ignores: 51 passed in 7.78s, exit 0. Full legacy suite intentionally not run per bounded-review instruction; no specific source doubt required it.",
+      "evidence": ["v1/tests"]
     }
   ],
-  "claim_boundary": "TEST_ENV_ONLY; host_authenticity_verified=false; LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED; independent local read-only FSAR; CEE DESCRIPTIVE_ONLY; external evaluation/J5/license remain non-blocking optional and were not treated as blocking."
+  "claim_boundary": "TEST_ENV_ONLY; host_authenticity_verified=false; LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED; CEE DESCRIPTIVE_ONLY; optional external independent evaluation, J5 host signature, and work-license selection are non-blocking optional-only items and are not blocking findings."
 }

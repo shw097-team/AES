@@ -744,6 +744,8 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
             errors.append("MISSION_ID_MISMATCH")
         if root is None and scope.get("mission_id") == "AES":
             errors.append("AES_ROOT_REQUIRED")
+    parent_scope_loaded = False
+    parent_scope_rev_ok = False
     if root is not None and scope.get("schema_version") == 2:
         ob_path = Path(root) / "evidence/r14/full-scope/oracle-baseline.json"
         if not ob_path.is_file():
@@ -768,6 +770,11 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
                 errors.append("PARENT_SCOPE_BASELINE_INVALID")
             else:
                 pres = check_scope_preservation(parent_scope, scope, root=root)
+                parent_scope_loaded = True
+                parent_scope_rev_ok = (
+                    pres.get("ok") is True
+                    and scope.get("scope_revision") == parent_scope.get("scope_revision", 0) + 1
+                )
                 if not pres.get("ok"):
                     errors.extend(f"SCOPE_PRESERVATION:{e}" for e in pres.get("errors", []))
                 if scope.get("scope_revision") != parent_scope.get("scope_revision", 0) + 1:
@@ -918,24 +925,51 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
                                 for rq in f[2].split(","):
                                     if rq.strip():
                                         case_req_map.setdefault(rq.strip(), set()).add(f[0])
-                    parent_rev = str(lin.get("r12_baseline_revision")
-                                     or "2026.12.22-r12")
-                    parent_bundle = str(
+                    r10_ids = {f"REQ-AES-{i:03d}" for i in range(1, 73)}
+                    r11_ids = {f"REQ-AES-{i:03d}" for i in range(73, 93)}
+                    r12_ids = {f"REQ-AES-{i:03d}" for i in range(93, 107)}
+                    r12_rev = str(lin.get("r12_baseline_revision")
+                                  or "2026.12.22-r12")
+                    r12_bundle = str(
                         lin.get("r12_baseline_bundle_digest")
-                        or prev_bundle.get(parent_rev) or ""
+                        or prev_bundle.get(r12_rev) or ""
                     )
-                    parent_evidence = "evidence/r12/full-scope/acceptance-result.json"
                     parent_spec = {
-                        parent_rev: {"bundle": parent_bundle,
-                                     "evidence": parent_evidence,
-                                     "ids": set(verified)}
+                        "2026.12.21-r10": {
+                            "bundle": "8679e17e9f2d5b06cef5793648b2e4d083fde3905b82a45eff11cbdbbff1a730",
+                            "evidence": "evidence/r10/SELF-CHECK.json",
+                            "ids": r10_ids,
+                            "check_scope_digest": False,
+                        },
+                        "2026.12.22-r11": {
+                            "bundle": "16a3ed072bb4de2467b28f4e39418184a9ab8f0fdb87f3b7c739e563019986b5",
+                            "evidence": "evidence/r11/full-scope/acceptance-result.json",
+                            "ids": r11_ids,
+                            "check_scope_digest": False,
+                        },
+                        r12_rev: {
+                            "bundle": r12_bundle,
+                            "evidence": "evidence/r12/full-scope/acceptance-result.json",
+                            "ids": r12_ids,
+                            "check_scope_digest": True,
+                        },
                     }
-                    if not parent_bundle or len(verified_set) != 106:
+                    if not r12_bundle or len(verified_set) != 106 \
+                            or not r10_ids.issubset(verified_set) \
+                            or not r11_ids.issubset(verified_set) \
+                            or not r12_ids.issubset(verified_set):
                         errors.append("INHERITED_PARENT_R12_MISMATCH")
                     for iid, row in sorted(inherited_map.items()):
                         rid = iid[4:] if iid.startswith("OUT-") else iid
                         if verified:
-                            expected_rev = parent_rev if rid in verified_set else None
+                            if rid in r10_ids:
+                                expected_rev = "2026.12.21-r10"
+                            elif rid in r11_ids:
+                                expected_rev = "2026.12.22-r11"
+                            elif rid in r12_ids:
+                                expected_rev = r12_rev
+                            else:
+                                expected_rev = None
                             spec = parent_spec.get(expected_rev) if expected_rev else None
                             if spec is None or not _text(spec.get("bundle")):
                                 errors.append(f"INHERITED_PARENT_REVISION_UNVERIFIED:{iid}")
@@ -947,7 +981,7 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
                                 pe = row.get("parent_evidence_ref")
                                 evp = Path(root) / spec["evidence"]
                                 ok_ev = pe == spec["evidence"] and evp.is_file()
-                                if ok_ev:
+                                if ok_ev and spec.get("check_scope_digest"):
                                     try:
                                         evd = json.loads(evp.read_text(encoding="utf-8-sig"))
                                     except Exception:  # noqa: BLE001
@@ -976,7 +1010,7 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
                     errors.append("SCOPE_REVISION_NOT_INCREMENTAL")
                 if m:
                     prev = int(m.group(1))
-                    if scope.get("scope_revision") != prev + 1:
+                    if scope.get("scope_revision") != prev + 1 and not parent_scope_rev_ok:
                         errors.append("SCOPE_REVISION_NOT_INCREMENTAL")
                     parent_digest = None
                     for rel in (f"evidence/r{prev}/SELF-CHECK.json",

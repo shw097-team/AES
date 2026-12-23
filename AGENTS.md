@@ -24,7 +24,7 @@
 7. 憑證只由本機 helper 在記憶體使用，不進 repo/log/argv/artifact；push 前 secret scan 0 findings。
 8. 不改 GitHub ruleset／required checks；外部獨立評測／J5／作品授權為非阻斷可選。
 9. 六 payload `bundle.json`＋四 PACK＋`dag.tsv`＋`discovery.json`；`scope_state=OPEN` 才可施工。
-10. 文件與版本同步；不得以文件冒充實作或宣稱 optional 為 HOLD。
+10. 文件與版本同步；不得以文件冒充實作或將 optional 項目誤列為阻斷待辦。
 
 ## 3. Repo 地圖
 - `src/aes/`：r12 核心（orchestrator／round_guard／plan_registry／full_scope／loop_audit 等）＋v1 模組（`*_v1.py`：binding/oirp/stages/compiler/jit/prefab/cee/knowledge/tools/sbb/governance/fde/host/security/evidence/scope/delivery/v1_audit）。

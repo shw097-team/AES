@@ -1,6 +1,7 @@
 """REQ-AES-120 positive (AC-AES-204): single tool registry + coverage."""
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sys
@@ -121,16 +122,26 @@ def test_req_120_positive():
     # Coverage receipt artifact matches computation exactly.
     artifact = json.loads(
         (EVID / "tool-coverage-receipt.json").read_text(encoding="utf-8"))
+    live_tc = json.loads(
+        (AES_ROOT / "core/toolchains/r14-toolchain.json").read_text(encoding="utf-8"))
+    assert len(tools_v1.qualified_realizations(live_tc, base_dir=AES_ROOT)) == 8
     computed = tools_v1.build_coverage_receipt(
         registry, required_req_ids=req_ids, as_of="2026-12-23",
-        registry_source=artifact["registry_source"])
+        registry_source=artifact["registry_source"],
+        qualified_toolchain=live_tc, toolchain_base_dir=AES_ROOT)
     computed["registry_sha256"] = artifact["registry_sha256"]
+    computed["qualified_toolchain_source"] = "core/toolchains/r14-toolchain.json"
+    computed["qualified_toolchain_sha256"] = hashlib.sha256(
+        (AES_ROOT / "core/toolchains/r14-toolchain.json").read_bytes()).hexdigest()
     assert artifact == computed
     assert artifact["kind"] == tools_v1.COVERAGE_KIND
     assert artifact["tool_count"] == 229
     assert artifact["disposition_counts"] == counts
-    assert artifact["mandatory_qualified_consumed"] == 0
-    assert artifact["mandatory_qualified_consumed_display"] == "0/8"
+    assert artifact["mandatory_qualified_consumed"] == 8
+    assert artifact["mandatory_qualified_consumed_display"] == "8/8"
+    assert artifact["qualified_toolchain"]["qualified_consumed"] == 8
+    assert all(r["qualification_source"] == "R14_LIVE_TOOLCHAIN_RECEIPT"
+               for r in artifact["mandatory_tools"])
     assert artifact["pending_receipt_placeholders"] == 820
     assert artifact["pending_placeholder_by_field"] == {
         "consumer_receipt": 164, "license": 164, "probe": 164,

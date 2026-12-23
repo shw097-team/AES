@@ -183,6 +183,18 @@ def test_req_120_negative():
     assert receipt["verified_receipt_fields"]["consumer_receipt"] == 0
     assert receipt["verified_receipt_fields"]["total"] == 0
     assert receipt["mandatory_qualified_consumed"] == 0
+    # A malformed/empty toolchain realization cannot upgrade the count.
+    receipt_live_empty = tools_v1.build_coverage_receipt(
+        registry, required_req_ids=req_ids,
+        qualified_toolchain={"kind": "AES_TOOLCHAIN_REALIZATION",
+                             "errors": [], "realizations": {}})
+    assert receipt_live_empty["mandatory_qualified_consumed"] == 0
+    assert receipt_live_empty["qualified_toolchain"]["qualified_consumed"] == 0
+    live_tc = json.loads((AES_ROOT / "core/toolchains/r14-toolchain.json").read_text(encoding="utf-8"))
+    assert len(tools_v1.qualified_realizations(live_tc, base_dir=AES_ROOT)) == 8
+    forged_tc = copy.deepcopy(live_tc)
+    forged_tc["realizations"]["openspec"]["consumption_ref"] = "evidence/r14/toolchain/missing.json"
+    assert len(tools_v1.qualified_realizations(forged_tc, base_dir=AES_ROOT)) == 7
     assert tools_v1.is_verified_receipt("VERIFIED") is False
 
     # 9. Generated anti-degradation negative artifact.

@@ -7,7 +7,7 @@
 - AMBP r14 canonical：**130 REQ／208 DAG／228 AC／89 workstream rows（78 具名工作包 + 11 gates）／229 canonical tools／30 ADR／20 CR**。
 - Bundle：`3bfb9bf05124b225904afa37799c16b7329733fbdec2563c053c5d0099d4dde4`；content `911fe03d0b23c23d9cd2c82988c2a55271b7d5ebfa61f7045c88b5c665407b39`；六 payload 完整。
 - 版本綁定：AES `1.0.0`、CKRS `0.7.0`、Blueprint Compiler `0.5.0`、FDE Stack `0.4.0`；local plugin-dist／archive bytes／live tree 對齊。
-- 工具鏈：OpenSpec `2.4.1`、mise `2026.14`（實際 pin `2026.12.14`）、REA `7.2.0`、zizmor `1.33.1`、Node `24.24.0`、Python `3.11.9`、pytest `9.1.1`、Git `2.53.0`，8/8 qualified + consumed。
+- 工具鏈：OpenSpec `2.4.1`、mise `2026.12.14`、REA `7.2.0`、zizmor `1.33.1`、Node `24.24.0`、Python `3.11.9`、pytest `9.1.1`、Git `2.53.0`，8/8 `QUALIFIED_ACTIVE_CONSUMED`（`core/toolchains/r14-toolchain.json`、`evidence/v1/tools/qualified-toolchain-consumption.json`）。
 - 封裝：`release/aes-1.0.0-plugin.zip`；GPT 升級包 `gpt-upgrade-2026-12-23-v100/`（含 AES、CKRS、Compiler、FDE 四插件 ZIP 與 SHA256SUMS）。
 
 ## 2. v1 runtime 能力（對應 REQ-AES-107..130）

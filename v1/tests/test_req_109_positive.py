@@ -1,4 +1,4 @@
-import hashlib, sys
+import hashlib, json, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
@@ -30,3 +30,16 @@ def test_req_109_positive(tmp_path):
     assert "REQ-AES-131" in impact["affected_requirements"]
     assert "REQ-AES-131" in impact["unmapped_added_requirements"]
     assert impact["requires_recompile"] is True
+
+    # Canonical AMBP sources store tasks/acceptance_cases as comma-separated
+    # strings.  They must be split into IDs, never iterated character-by-character.
+    canonical = json.loads((ROOT / "AMBP/sources.json").read_text(encoding="utf-8"))
+    real = oirp_v1.delta_impact(canonical, {"requirement_ids": ["REQ-AES-107"]})
+    assert "REQ-AES-107" in real["affected_requirements"]
+    direct_tasks = {"T121", "T150", "T151", "T152", "T153", "T154", "T155",
+                    "T156", "T157", "T158", "T159", "T160", "T161", "T208"}
+    assert direct_tasks <= set(real["affected_tasks"])
+    assert set(real["affected_tasks"]) > direct_tasks  # DAG descendants propagated
+    assert {"AC-AES-178", "AC-AES-179"} <= set(real["affected_cases"])
+    assert all(isinstance(x, str) and len(x) > 1 for x in real["affected_tasks"])
+    assert all(isinstance(x, str) and x.startswith("AC-") for x in real["affected_cases"])

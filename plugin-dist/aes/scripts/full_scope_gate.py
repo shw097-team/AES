@@ -247,7 +247,7 @@ def main() -> int:
     r.add_argument("--root", default=None)
     r.add_argument("--fs-dir", default=None)
     r.add_argument("--evidence-dir", default=None)
-    r.add_argument("--plan-revision", type=int, default=14)
+    r.add_argument("--plan-revision", type=int, default=13)
     r.add_argument("--maker-context-id", default="main-aes-v1")
     r.add_argument("--timeout", type=int, default=240)
     f = sub.add_parser("finalize")

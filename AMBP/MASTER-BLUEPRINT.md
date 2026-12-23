@@ -110,7 +110,7 @@ Canonical Blueprint Compiler 輸出四 PACK、`dag.tsv`、`discovery.json`；bun
 Context、Skill、Harness、Trajectory、Tool Realization、Verification、Evolution；每 task 的 exact-set、trigger_basis、INVOKED/NOT_TRIGGERED/BLOCKED/SKIPPED_BY_POLICY、consumer/consumption_ref/digest；漸進揭露、預算；verified prefab 需版本/expiry/positive-negative replay/consumer，不得一次成功通用；不得以 JIT 取代 Native scheduler 或無界演化。
 
 ### 6.8 工具/技術/選型/工作流/開源 registry
-`TOOLCHAIN-REGISTRY.json` 逐項 named、disposition、consumer、required_by、probe/consumer/授權/rollback 與 anti-degradation rule；8 個 mandatory toolchain 不得降級；JIT_ON_DEMAND 未觸發/未授權不預裝；CANDIDATE 需 SBB+評測；REJECTED anti-pattern 必須有 negative test。完整表見 `TOOL-COVERAGE.md`。
+`TOOLCHAIN-REGISTRY.json` 逐項 named、disposition、consumer、required_by、probe/consumer/授權/rollback 與 anti-degradation rule；8 個 mandatory toolchain 不得降級；JIT_ON_DEMAND 未觸發/未授權不預裝；CANDIDATE_EVAL 需 SBB+評測；REJECTED anti-pattern 必須有 negative test。完整表見 `TOOL-COVERAGE.md`。
 
 ### 6.9 治理、CEE 與安全
 - 單一 CR namespace/crosswalk、Owner 決策、影響分析；不改 GitHub ruleset/required checks；CEE 固定 DESCRIPTIVE_ONLY；作品授權/外部評測/J5/宿主簽章非阻斷可選。

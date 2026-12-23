@@ -1,0 +1,82 @@
+{
+  "audits": {
+    "final_gate_ok": true,
+    "final_gate_status": "PASS",
+    "ok": true,
+    "required": 13,
+    "summary_digest": "1016fcacbfb39fdb9af60712c64a54b9be6296b8c0d6dc3cd2852602e9b7d2d0"
+  },
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "delivery": {
+    "files_verified": 1333,
+    "manifest_ok": true,
+    "manifest_verify_ref": "evidence/v1/delivery/manifest-verify.json",
+    "release_zip_bytes": 830521,
+    "release_zip_sha256": "43ed2e484450444492db2a4cb74df29b8234e58ffbf6e07c0bc277c9a3a33194",
+    "secret_files_scanned": 1289,
+    "secret_findings": 0,
+    "secret_scan_ok": true,
+    "toolchain_qualified_active_consumed": 8,
+    "toolchain_total": 8
+  },
+  "full_scope": {
+    "binding_digest": "01c3a7bac198f59d535535299dc3a8e8196c895cc3fae610962cc166254dbf07",
+    "ledger_digest": "516b0b72f5f39a864b3a2e40af9c4f16f05400548ac71a6de7002ed989ec9dc9",
+    "mission_accepted": true,
+    "ok": true,
+    "remaining_outcomes": 0,
+    "required_cases": 51,
+    "status": "FULL_SCOPE_ACCEPTED"
+  },
+  "host_authenticity_verified": false,
+  "kind": "AES_V1_FINAL_VALIDATION_SUMMARY",
+  "mission_e2e": {
+    "first_terminal": true,
+    "idempotent_reuse": true,
+    "mission_state": "ACCEPTED",
+    "ok": true,
+    "required_cases": 51
+  },
+  "optional_non_blocking": [
+    "license selection",
+    "external independent evaluation",
+    "J5/host authenticity signature"
+  ],
+  "oracle_digest": "45ddf0b75f57eada7da5201ee2daeff3bef3e4e6ba48739cbe23861a7f57ad3f",
+  "plan_digest": "4c43ee634f0f9babfef81de5518892c8ca9f230bc42274365c6e3a7a5c328b96",
+  "review": {
+    "advisory_findings": 4,
+    "blocking_findings": 0,
+    "fsar_review_digest": "7f7e2441c576a1af4e9533c716f90cf36d79b27b96c2aefec26f8df484c93aba",
+    "maker_context_id": "main-aes-v1",
+    "raw_ref": "evidence/v1/review/fsar-raw.md",
+    "raw_sha256": "3f93ed5d4914f3fa0a6762b5e5ae4414ebf47ae750cd7e58bc5e4f4198ea7380",
+    "reviewer_context_id": "fresh-fsar-r14-v1-final-r2-2026-12-24",
+    "verdict": "ACCEPT"
+  },
+  "review_history": [
+    {
+      "archive": "evidence/v1/review/history/round4-reject-0e551a5b/",
+      "blocking": [
+        "BF-01 oirp_v1.delta_impact string iterable corruption"
+      ],
+      "round": 1,
+      "verdict": "REJECT"
+    },
+    {
+      "blocking": [],
+      "review_digest": "7f7e2441c576a1af4e9533c716f90cf36d79b27b96c2aefec26f8df484c93aba",
+      "round": 2,
+      "verdict": "ACCEPT"
+    }
+  ],
+  "schema_version": 1,
+  "status": "COMPLETED_V1_0_0_R14_LOCAL_TESTED",
+  "subject_digest": "a08e765b452b7dd238adc3fda4a84caf6f59369feee67bbcfe802e4769678b24",
+  "tests": {
+    "full_scope_cases": "51/51 PASS",
+    "full_suite_command": "python -B -m pytest -o addopts='' -q -p no:cacheprovider v1/tests tests",
+    "full_suite_result": "332 passed, 2 skipped in 115.26s",
+    "v1_subset_result": "51 passed in 7.95s"
+  }
+}

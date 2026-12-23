@@ -240,7 +240,21 @@ def audit_tool_coverage(root: Path) -> dict:
     reg = tools_v1.load_registry(root / "AMBP/TOOLCHAIN-REGISTRY.json")
     verrs = tools_v1.validate_registry(reg)
     errors.extend(verrs[:20])
-    cov = tools_v1.build_coverage_receipt(reg)
+    tc_path = root / "core/toolchains/r14-toolchain.json"
+    tc_ok = tc_path.is_file()
+    tc_tools = 0
+    live_tc = None
+    if tc_ok:
+        live_tc = _read(tc_path)
+        tc_tools = len(live_tc.get("obligations") or {})
+        if live_tc.get("errors") or tc_tools != 8:
+            errors.append("TOOLCHAIN_QUALIFICATION_INCOMPLETE")
+        if len(tools_v1.qualified_realizations(live_tc, base_dir=root)) != 8:
+            errors.append("TOOLCHAIN_QUALIFICATION_INCOMPLETE")
+    else:
+        errors.append("TOOLCHAIN_REGISTRY_MISSING")
+    cov = tools_v1.build_coverage_receipt(
+        reg, qualified_toolchain=live_tc, toolchain_base_dir=root)
     if cov.get("r12_named_union_missing"):
         errors.append("NAMED_UNION_UNCOVERED")
     if cov.get("tools_missing_adr"):
@@ -249,18 +263,11 @@ def audit_tool_coverage(root: Path) -> dict:
         errors.append("ALIAS_COLLISIONS")
     if cov.get("r12_rejected_preserved") is not True:
         errors.append("REJECTED_FRAMEWORK_REVIVED")
-    tc_path = root / "core/toolchains/r14-toolchain.json"
-    tc_ok = tc_path.is_file()
-    tc_tools = 0
-    if tc_ok:
-        tc = _read(tc_path)
-        tc_tools = len(tc.get("obligations") or {})
-        if tc.get("errors") or tc_tools != 8:
-            errors.append("TOOLCHAIN_QUALIFICATION_INCOMPLETE")
-    else:
-        errors.append("TOOLCHAIN_REGISTRY_MISSING")
+    if cov.get("mandatory_qualified_consumed") != 8:
+        errors.append("TOOLCHAIN_NOT_QUALIFIED_CONSUMED")
     return _receipt("tool-coverage-anti-degradation", errors, {
         "tool_count": cov.get("tool_count"), "mandatory_required": cov.get("mandatory_required_count"),
+        "mandatory_qualified_consumed": cov.get("mandatory_qualified_consumed"),
         "r12_named_union_covered": cov.get("r12_named_union_covered"),
         "adr_definitions": cov.get("adr_definitions_count"),
         "anti_degradation_rules": cov.get("anti_degradation_rule_count"),

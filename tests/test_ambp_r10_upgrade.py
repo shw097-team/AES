@@ -250,7 +250,8 @@ def test_r10_tools_project_sources_dag(tmp_path):
 def test_r10_loop_audit_integrated():
     if not _has_external_anchor():
         pytest.skip("external detached trust anchor is not provisioned in this environment")
-    audit = json.loads(_text(EV / "loop-audit.json"))
+    r14_ev = ROOT / "evidence" / "r14"
+    audit = json.loads(_text(r14_ev / "loop-audit.json"))
     assert audit["kind"] == "AES_LOOP_AUDIT_RECEIPT"
     assert audit["ok"] is True and audit["status"] == "STRUCTURAL_PASS_ONLY"
     assert audit["errors"] == [] and audit["revision"] == "2026.12.23-r14"
@@ -259,18 +260,18 @@ def test_r10_loop_audit_integrated():
     assert all(v["ok"] is True for v in audit["checks"].values())
     assert audit["purpose"] == "PERSONAL_PRIVATE_COMMUNITY"
     assert audit["owner_decision_required"] == []
-    assert audit["checks"]["rcc"]["requirements"] == 106
-    assert audit["checks"]["rcc"]["tasks"] == 119 and audit["checks"]["rcc"]["cases"] == 177
+    assert audit["checks"]["rcc"]["requirements"] == 130
+    assert audit["checks"]["rcc"]["tasks"] == 208 and audit["checks"]["rcc"]["cases"] == 228
     assert audit["checks"]["trc"]["tools"] == 8 and audit["checks"]["trc"]["active"] == 8
     # live CLI
     r = _cli("loop", "status")
     assert r["ok"] is True and r["owner_decision_required"] == []
     assert r["checks"] == {"dop": True, "rcc": True, "trc": True, "jit": True,
                            "edl": True, "fsoc": True}
-    r2 = _cli("loop", "audit", "--out", str(EV / "loop-audit.json"))
+    r2 = _cli("loop", "audit", "--out", str(r14_ev / "loop-audit.json"))
     assert r2["ok"] is True and r2["status"] == "STRUCTURAL_PASS_ONLY"
     # capability decisions: per-task exact-set of 14
-    payload = json.loads(_text(EV / "capability-routing-decisions.json"))
+    payload = json.loads(_text(r14_ev / "capability-routing-decisions.json"))
     assert isinstance(payload.get("tasks"), dict) and payload["tasks"]
     for task_id, decs in payload["tasks"].items():
         assert len(decs) == 14
@@ -312,7 +313,7 @@ def test_r10_loop_audit_fail_closed(tmp_path):
     r2 = loop_audit.audit_loop(ROOT, toolchain_path=str(tp))
     assert r2["ok"] is False and any("TOOL_NOT_ACTIVE" in e for e in r2["errors"])
     # tamper decisions: remove one capability from task
-    dec = json.loads(_text(EV / "capability-routing-decisions.json"))
+    dec = json.loads(_text((ROOT / "evidence" / "r14" / "capability-routing-decisions.json")))
     first_task = next(iter(dec["tasks"]))
     dec["tasks"][first_task] = dec["tasks"][first_task][:-1]
     dp = tmp_path / "dec.json"
@@ -320,7 +321,7 @@ def test_r10_loop_audit_fail_closed(tmp_path):
     r3 = loop_audit.audit_loop(ROOT, decisions_path=str(dp))
     assert r3["ok"] is False and any("UNCONSIDERED_CAPABILITY" in e for e in r3["errors"])
     # tamper EDL version -> fail
-    edl = json.loads(_text(EV / "dogfood" / "edl-r12-report.json"))
+    edl = json.loads(_text((ROOT / "evidence" / "r14" / "dogfood" / "edl-r14-report.json")))
     edl["version"] = "0.0.0"
     ep = tmp_path / "edl.json"
     ep.write_text(json.dumps(edl, ensure_ascii=False), encoding="utf-8")

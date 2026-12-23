@@ -19,3 +19,5 @@ def test_req_112_positive():
         assert r["ok"] is True and r["compile_path"] == path
         if path in ("REVISE", "DELTA", "RCA_REBUILD"):
             assert r["delta_impact"]["affected_requirements"]
+            assert {"T121", "T150", "T208"} <= set(r["delta_impact"]["affected_tasks"])
+            assert {"AC-AES-178", "AC-AES-179"} <= set(r["delta_impact"]["affected_cases"])

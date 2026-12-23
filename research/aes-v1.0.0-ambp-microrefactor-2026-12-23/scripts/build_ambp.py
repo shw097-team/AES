@@ -611,7 +611,7 @@ Main writes canonical AMBP; subagents read-only or disjoint scopes; historical t
     # report initial structure; later self-check will append actual results
     w(OUT / "README.md", f"""# AES v1.0.0 AMBP 完整微重構升級交付（{REV}）
 
-狀態：`CANDIDATE_COMPLETE_PENDING_INDEPENDENT_REVIEW`（待 self-check/review 後更新）。
+狀態：`AMBP_ADMITTED_READY_FOR_IMPLEMENTATION`（self-check 0 blocking + fresh review ACCEPT；bundle scope OPEN；v1 runtime/Release 尚未執行）。
 
 ## 入口
 1. `MASTER-BLUEPRINT.md` — 主定案藍圖

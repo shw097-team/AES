@@ -374,8 +374,14 @@ def main():
     f = []; tools = tool_reg["tools"]; disp_ok = {"ACTIVE_REQUIRED", "JIT_ON_DEMAND", "CANDIDATE_EVAL", "REJECTED", "SUPPORT_ONLY", "NOT_APPLICABLE"}
     for t in tools:
         if t.get("disposition") not in disp_ok: f.append("bad tool disposition " + t["id"])
-        for rid in re.findall(r"REQ-AES-\d+", t.get("required_by", "")):
-            if rid not in existing_req_ids: f.append(f"tool {t['id']} references unknown {rid}")
+        req_tokens = [x.strip() for x in str(t.get("required_by", "")).split(",") if x.strip()]
+        if not req_tokens:
+            f.append(f"tool {t['id']} has empty required_by")
+        for tok in req_tokens:
+            if not re.fullmatch(r"REQ-AES-\d{3}", tok):
+                f.append(f"tool {t['id']} non-canonical required_by token {tok!r}")
+            elif tok not in existing_req_ids:
+                f.append(f"tool {t['id']} references unknown {tok}")
         for field in ("probe", "probe_receipt", "authorization", "rollback", "version_pin", "sha256",
                       "license", "consumer_receipt", "trigger", "expiry", "source_refs"):
             if field not in t or t.get(field) in (None, "", []):
@@ -548,8 +554,8 @@ def main():
                    [str(CHECKS / f"{n}.json") for n in check_names] + ([str(review_path)] if review_path.exists() else []),
                    {"checks_passed": sum(1 for n in check_names if results[n]["ok"]), "checks_total": len(check_names),
                     "independent_review": review_verdict, "bundle_digest": bundle.get("bundle_digest"),
-                    "final_status": "PASS_FOR_AMBP_ADMISSION" if final_ok else "FAIL_CLOSED_PENDING_INDEPENDENT_REVIEW"},
-                   "AMBP self-check complete; still not a v1 runtime/release or host-attestation claim")
+                    "final_status": "PASS_AMBP_READY_FOR_IMPLEMENTATION" if final_ok else "FAIL_CLOSED_PENDING_INDEPENDENT_REVIEW"},
+                   "AMBP admitted for implementation after self-check + fresh review; still not a v1 runtime/release or host-attestation claim")
     results["final-gate"] = final
 
     summary = {

@@ -60,12 +60,17 @@ def main():
     wt = tmp / "wt"
     env = os.environ.copy(); env["AES_GIT_TOKEN"] = token; env["GIT_TERMINAL_PROMPT"] = "0"
     cred_helper = '!f() { echo username=x-access-token; echo "password=$AES_GIT_TOKEN"; }; f'
+    url = "https://github.com/shw097-team/AES.git"
     try:
-        # if local branch exists from a prior attempt, refuse and tell; otherwise create from local main
+        # Existing delivery branch: fast-forward from remote head, then add a new fix commit.
         branches = run(["git", "-C", str(AES), "branch", "--list", BRANCH])
         if branches.strip():
-            run(["git", "-C", str(AES), "branch", "-D", BRANCH])
-        run(["git", "-C", str(AES), "worktree", "add", "-b", BRANCH, str(wt), "main"])
+            run(["git", "-C", str(AES), "-c", "credential.helper=", "-c", "credential.helper=" + cred_helper,
+                 "fetch", url, f"refs/heads/{BRANCH}"], env=env)
+            run(["git", "-C", str(AES), "branch", "-f", BRANCH, "FETCH_HEAD"])
+            run(["git", "-C", str(AES), "worktree", "add", str(wt), BRANCH])
+        else:
+            run(["git", "-C", str(AES), "worktree", "add", "-b", BRANCH, str(wt), "main"])
         dest = wt / "research" / ROOT.name
         if dest.exists():
             shutil.rmtree(dest)
@@ -82,7 +87,6 @@ def main():
         run(["git", "-C", str(wt), "-c", "user.name=AES Main", "-c", "user.email=aes-main@users.noreply.github.com",
              "commit", "-m", "Add AES v1.0.0 full-stack AMBP r13 micro-refactor delivery (130 REQ/208 DAG/228 AC; no scope shrink)"])
         commit = run(["git", "-C", str(wt), "rev-parse", "HEAD"])
-        url = "https://github.com/shw097-team/AES.git"
         push_out = run(["git", "-C", str(wt), "-c", "credential.helper=", "-c", "credential.helper=" + cred_helper,
                         "push", url, f"HEAD:refs/heads/{BRANCH}"], cwd=wt, env=env)
         # remote API readback

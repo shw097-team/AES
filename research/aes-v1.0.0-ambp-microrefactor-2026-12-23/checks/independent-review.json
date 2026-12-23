@@ -1,149 +1,212 @@
 {
   "schema_version": 1,
   "kind": "AES_V1_AMBP_INDEPENDENT_REVIEW",
-  "reviewer_context": "FRESH_INDEPENDENT",
-  "review_round": 3,
-  "generated_at": "2026-12-23T13:14:50.211237+00:00",
-  "subject_root_ref": "C:/Projects/Agent_Workspace/AES_Workspace/research/aes-v1.0.0-ambp-microrefactor-2026-12-23",
-  "bundle_digest_recomputed": "dc3d83e0bed291fe93b405e235cb722d661ab7967e57b780e88aa87518dfed69",
+  "review_role": "fresh-final-independent-reviewer-readonly-no-repair",
+  "generated_at": "2026-12-23T13:24:39.114Z",
   "verdict": "ACCEPT",
   "blocking_findings": [],
-  "prior_blocking_resolution": [
-    {
-      "id": "IR-B-03-RESIDUAL",
-      "status": "CLOSED",
-      "evidence": "130/130 traceability rows remain present. The 106 legacy rows now cite the six separately existing AES/AMBP/r7..r12/BLUEPRINT-TRACEABILITY.tsv files plus AES/AMBP/acceptance/cases.tsv; no r7-r12 aggregate reference remains. Independent Python existence checks found all 7 distinct AES/-relative paths (742 occurrences) existing under C:/Projects/Agent_Workspace/AES_Workspace/AES with 0 unresolved AES/ references."
-    }
-  ],
   "advisory_findings": [],
-  "independent_verification": {
-    "traceability": {
-      "requirements": 130,
-      "unique_requirements": 130,
-      "traceability_rows": 130,
-      "unique_traceability_requirements": 130,
-      "trace_req_set_equals_requirement_set": true,
-      "rows_missing_required_parts": 0,
-      "tsv_rows": 130,
-      "tsv_matches_sources_json": true,
-      "aes_relative_source_ref_occurrences": 742,
-      "aes_relative_distinct_paths": 7,
-      "aes_relative_paths_all_exist": true,
-      "aes_relative_unresolved_count": 0,
-      "legacy_r7_r12_aggregate_ref_present": false,
-      "acceptance_cases": 228,
-      "unique_acceptance_cases": 228,
-      "acceptance_missing_requirement": 0,
-      "acceptance_invalid_requirement_tokens": 0,
-      "acceptance_missing_verification": 0,
-      "all_228_have_valid_requirement_and_verification": true
+  "reviewed_subject": {
+    "path": "research/aes-v1.0.0-ambp-microrefactor-2026-12-23/deliverable/AMBP",
+    "revision": "2026.12.23-r13",
+    "bundle_digest_declared": "dc3d83e0bed291fe93b405e235cb722d661ab7967e57b780e88aa87518dfed69",
+    "bundle_digest_recomputed": "dc3d83e0bed291fe93b405e235cb722d661ab7967e57b780e88aa87518dfed69",
+    "bundle_digest_match": true,
+    "content_digest_declared": "53179397f97214863359ecd15a918ae292c5e0ebc52dc6839a09067ec2078c0a",
+    "scope_state": "OPEN"
+  },
+  "focus_verification": {
+    "IR_BLOCK_001_required_by": {
+      "status": "PASS",
+      "canonical_regex": "^REQ-AES-\\d{3}$",
+      "tool_entries": 229,
+      "declared_tool_count": 229,
+      "required_by_tokens_total": 683,
+      "unique_required_by_tokens_total": 683,
+      "noncanonical_tokens": 0,
+      "bare_numeric_tokens": 0,
+      "unknown_requirement_tokens": 0,
+      "duplicate_tokens_within_entries": 0,
+      "empty_tokens": 0,
+      "empty_required_by_entries": 0,
+      "duplicate_tool_ids": 0,
+      "existing_requirements": 130,
+      "requirement_id_range": "REQ-AES-001..REQ-AES-130",
+      "result": "229/229 entries use only existing canonical REQ-AES-NNN tokens; no bare numbers, duplicates, empties, or unknown IDs"
     },
-    "bundle": {
-      "bundle_digest_declared": "dc3d83e0bed291fe93b405e235cb722d661ab7967e57b780e88aa87518dfed69",
-      "bundle_digest_recomputed": "dc3d83e0bed291fe93b405e235cb722d661ab7967e57b780e88aa87518dfed69",
-      "bundle_digest_match": true,
-      "checks_summary_bundle_digest_matches_current": true,
-      "round2_prior_bundle_digest": "42725f7aded8b5cdab8e5cb63cb56d18ae818240b1c27a593097c3598d408af6",
-      "bundle_rebuilt_since_round2": true,
-      "members": 6,
-      "exact_six_payload_members": true,
-      "all_member_sha256_match": true,
-      "dag_byte_identical_to_deliverable": true,
-      "revision": "2026.12.23-r13",
-      "scope_state": "OPEN",
-      "exact_members": [
-        "packs/01-intent-outcomes.md",
-        "packs/02-domain-requirements.md",
-        "packs/03-architecture-contracts.md",
-        "packs/04-implementation-verification.md",
-        "dag.tsv",
-        "discovery.json"
+    "tool_coverage_sync": {
+      "status": "PASS",
+      "coverage_rows": 229,
+      "registry_rows": 229,
+      "unique_coverage_ids": 229,
+      "missing_rows": 0,
+      "field_mismatches": 0,
+      "fields_checked": [
+        "ID",
+        "Name",
+        "Category",
+        "Disposition",
+        "Consumer",
+        "Req",
+        "Rule"
+      ],
+      "result": "229/229 rows exactly synchronized with TOOLCHAIN-REGISTRY.json"
+    },
+    "checker_rejection": {
+      "status": "PASS",
+      "file": "scripts/run_checks.py",
+      "lines": "377-384",
+      "behavior_verified_by_source_audit": [
+        "splits required_by on comma and strips tokens",
+        "rejects entries with no non-empty tokens",
+        "uses re.fullmatch(r\"REQ-AES-\\d{3}\", tok) and rejects every non-canonical token",
+        "rejects canonical-looking tokens absent from existing_req_ids"
+      ],
+      "synthetic_rejections_confirmed": [
+        "bare numeric token e.g. 114 fails fullmatch",
+        "mixed token e.g. REQ-AES-108,114 rejects 114",
+        "unknown canonical token e.g. REQ-AES-999 rejects via existing_req_ids"
       ]
     },
-    "dag": {
-      "nodes": 208,
-      "unique_nodes": 208,
+    "bundle_integrity": {
+      "status": "PASS",
+      "bundle_digest": "dc3d83e0bed291fe93b405e235cb722d661ab7967e57b780e88aa87518dfed69",
+      "bundle_digest_matches": true,
+      "exact_payload_set": true,
+      "member_count": 6,
+      "all_member_sha_match": true,
+      "members": [
+        {
+          "path": "packs/01-intent-outcomes.md",
+          "role": "pack01",
+          "bytes": 23553,
+          "sha256": "17a571afad535ea38410d77337fec527a9a86a33f36f44e39d26d221ce13d3da",
+          "match": true
+        },
+        {
+          "path": "packs/02-domain-requirements.md",
+          "role": "pack02",
+          "bytes": 68346,
+          "sha256": "85ef5a3ee32d747fd02d3434601ee5f8182c8b0a7b6b6622aedad340c112738a",
+          "match": true
+        },
+        {
+          "path": "packs/03-architecture-contracts.md",
+          "role": "pack03",
+          "bytes": 29590,
+          "sha256": "969a8648a8da81ff7ca663d1971039b7baa0f9bbb7ad239d835065de676ce16c",
+          "match": true
+        },
+        {
+          "path": "packs/04-implementation-verification.md",
+          "role": "pack04",
+          "bytes": 67720,
+          "sha256": "708b11d29a249ce88ad9398e51def1224531ad3a2ecbe72c6fe64c3fc936c7f4",
+          "match": true
+        },
+        {
+          "path": "dag.tsv",
+          "role": "dag",
+          "bytes": 36892,
+          "sha256": "4af1db137266b23e06a8ff3f28f121d48e748c3f63a59084ed61a48d8e101323",
+          "match": true
+        },
+        {
+          "path": "discovery.json",
+          "role": "discovery",
+          "bytes": 25255,
+          "sha256": "ed9149e07c72365430640a72f7157db4cc7c674d5bc85413492b3f8ff41a9e1e",
+          "match": true
+        }
+      ]
+    },
+    "counts_and_dag": {
+      "status": "PASS",
+      "requirements": 130,
+      "unique_requirements": 130,
+      "dag_tasks": 208,
+      "unique_dag_tasks": 208,
+      "acceptance_cases": 228,
+      "unique_acceptance_cases": 228,
       "unknown_dependencies": 0,
-      "acyclic": true,
       "topological_seen": 208,
+      "co_reachable_to_FINAL_T208": 208,
+      "co_reach_ratio": "208/208",
       "roots": [
         "T01",
-        "T120",
-        "T121",
-        "T122",
         "T13",
         "T19",
-        "T28"
-      ],
-      "coreachable_to_FINAL_T208": 208,
-      "coreachable_fraction": "208/208",
-      "reachable_from_roots": 208,
-      "reachable_from_roots_fraction": "208/208"
+        "T28",
+        "T120",
+        "T121",
+        "T122"
+      ]
     },
-    "tools": {
-      "tools": 229,
-      "unique_ids": 229,
-      "unique_names": 229,
-      "required_fields": [
-        "probe",
-        "probe_receipt",
-        "authorization",
-        "rollback",
-        "version_pin",
-        "sha256",
-        "license",
-        "consumer_receipt",
-        "trigger",
-        "expiry",
-        "source_refs"
-      ],
-      "missing_or_empty_required_field_counts": {
-        "probe": 0,
-        "probe_receipt": 0,
-        "authorization": 0,
-        "rollback": 0,
-        "version_pin": 0,
-        "sha256": 0,
-        "license": 0,
-        "consumer_receipt": 0,
-        "trigger": 0,
-        "expiry": 0,
-        "source_refs": 0
-      },
-      "all_required_fields_present_nonempty": true
-    },
-    "mandatory_toolchain": {
+    "tools_and_adr": {
+      "status": "PASS",
+      "manifest_tools": 229,
       "mandatory_toolchain": 8,
-      "all_ACTIVE_REQUIRED": true,
-      "downgraded": 0,
-      "tool_ids": [
-        "git",
-        "mise",
-        "nodejs",
-        "openspec",
-        "pytest",
-        "python",
-        "rea",
-        "zizmor"
+      "mandatory_all_active_required": true,
+      "mandatory_names": [
+        "OpenSpec 2.4.1",
+        "mise 2026.12.14",
+        "REA 7.2.0",
+        "zizmor 1.33.1",
+        "Node.js 24.24.0",
+        "Python 3.11.9",
+        "pytest 9.1.1",
+        "Git 2.53.0"
       ],
-      "dispositions": {
-        "openspec": "ACTIVE_REQUIRED",
-        "mise": "ACTIVE_REQUIRED",
-        "rea": "ACTIVE_REQUIRED",
-        "zizmor": "ACTIVE_REQUIRED",
-        "nodejs": "ACTIVE_REQUIRED",
-        "python": "ACTIVE_REQUIRED",
-        "pytest": "ACTIVE_REQUIRED",
-        "git": "ACTIVE_REQUIRED"
-      }
+      "mandatory_required_fields_complete": true,
+      "mandatory_missing_fields": [],
+      "all_tools_structured_fields_missing_count": 0,
+      "anti_degradation_rule_definitions": 30,
+      "unique_adr_definitions": 30,
+      "undefined_adr_references": 0,
+      "anti_pattern_entries": 8,
+      "anti_patterns_all_rejected": true
     },
-    "checks_summary_observed": {
-      "all_ok": true,
-      "final_gate_status": "FAIL_CLOSED",
-      "final_gate_pending": "independent-review",
-      "blocking_findings": 1,
-      "note": "The single summary/final-gate blocker is the pre-existing PENDING independent-review gate; it is not a residual substantive finding and is expected to clear when the final gate is rerun after this review receipt is written."
+    "traceability": {
+      "status": "PASS",
+      "rows": 130,
+      "unique_requirements": 130,
+      "missing_requirements": 0,
+      "extra_requirements": 0,
+      "invalid_task_ac_workstream_or_incomplete_rows": 0,
+      "missing_source_refs": 0,
+      "all_130_requirement_rows_present": true,
+      "all_referenced_source_paths_exist": true,
+      "unique_source_ref_values": 10
+    },
+    "master_status_and_boundary": {
+      "status": "PASS",
+      "status_token": "AMBP_ADMITTED_READY_FOR_IMPLEMENTATION",
+      "status_present_in_MASTER": true,
+      "boundary_markers_present": {
+        "TEST_ENV_ONLY": true,
+        "host_authenticity_verified_false": true,
+        "LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED": true,
+        "CEE_DESCRIPTIVE_ONLY": true
+      },
+      "v1_runtime_and_release_not_executed": true,
+      "boundary_note": "AMBP admitted for implementation only; no v1 runtime/Release/host-attestation claim"
+    },
+    "final_gate_snapshot": {
+      "status": "PENDING_ONLY_FOR_FRESH_REVIEW",
+      "summary_generated_at": "2026-12-23T13:21:35.612302+00:00",
+      "note": "Existing summary/final-gate show 17 structural checks PASS and final-gate FAIL_CLOSED solely because the new independent-review.json was absent; this fresh ACCEPT resolves that pending condition without modifying other check files."
     }
   },
-  "claim_boundary": "TEST_ENV_ONLY; LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED; read-only fresh independent re-review; only checks/independent-review.json and checks/independent-review-raw.md were written"
+  "evidence_sources": [
+    "deliverable/AMBP/TOOLCHAIN-REGISTRY.json",
+    "deliverable/AMBP/TOOL-COVERAGE.md",
+    "deliverable/AMBP/sources.json",
+    "deliverable/AMBP/bundle/bundle.json and six bundle members",
+    "deliverable/AMBP/MASTER-BLUEPRINT.md",
+    "scripts/run_checks.py",
+    "checks/summary.json",
+    "checks/final-gate.json",
+    "checks/reviews/round3-late-reworks-tool-canonical-ids.json"
+  ],
+  "claim_boundary": "TEST_ENV_ONLY; LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED; host_authenticity_verified=false; v1 runtime/Release not executed"
 }

@@ -1,7 +1,7 @@
 # AES v1.0.0 全棧完整正式版暨雙核心協同 — AMBP 微重構升級定案（`2026.12.23-r13`）
 
 > **法位**：本文件是 v1.0.0 AMBP 的主定案藍圖；canonical 行為規格為 `sources.json` 與 `openspec/changes/build-aes/specs/aes/spec.md`。本文件不得自行變更那些需求的含義。  
-> **狀態**：`CANDIDATE_FOR_ADMISSION`；只有完成本包 `checks/` 全部自檢、fresh 獨立審查、Owner CR/Grant 後，才可作為正式施工定案。  
+> **狀態**：`AMBP_ADMITTED_READY_FOR_IMPLEMENTATION`；本包已完成 self-check（0 blocking）與 fresh 獨立 review ACCEPT，已從候選升格為可進入實作施工的 AMBP 定案（見 `IMPLEMENTATION-ENTRY.md`）；runtime v1.0.0 施工與 Release 尚未執行，仍須依 AMBP 進場 Grant/CR 取得真實驗收。  
 > **宣稱邊界**：本地證據 `TEST_ENV_ONLY`；`host_authenticity_verified=false`；FSAR `LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED`；CEE `DESCRIPTIVE_ONLY`。v1 runtime 與 Release 尚未由本 AMBP 宣稱完成。
 
 ## 0. 執行摘要與最終決議

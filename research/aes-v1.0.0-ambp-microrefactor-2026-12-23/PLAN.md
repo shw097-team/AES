@@ -1,5 +1,8 @@
 # PLAN — AES v1.0.0 全棧 AMBP 微重構升級
 
+## 0. 狀態
+- **狀態**：`CLOSED_ADMITTED_READY_FOR_IMPLEMENTATION`；所有 S0–S8 完成（S0–S6 自檢/修補/復審、S7 blueprint E2E drill、S8 交付與 readback）。
+
 ## 1. 控制設定
 
 - 模式：`JIT orchestration + HARNESS + LOOP + 動態 DAG`

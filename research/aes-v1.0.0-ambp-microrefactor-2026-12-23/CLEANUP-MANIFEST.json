@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "kind": "AES_V1_SESSION_CLEANUP_MANIFEST",
+  "generated_at": "2026-12-23T13:25:29.173222+00:00",
+  "workspace_root": "C:/Projects/Agent_Workspace/AES_Workspace",
+  "session_artifact_root": "research/aes-v1.0.0-ambp-microrefactor-2026-12-23",
+  "actions": [
+    {
+      "type": "remove_empty_dir",
+      "path": "research\\aes-v1.0.0-ambp-microrefactor-2026-12-23\\ambp",
+      "reason": "本輪初始誤建的未使用空目錄；僅在確認 files=0 且 resolved path 等於 package/ambp 後移除"
+    },
+    {
+      "type": "move",
+      "from": "checks/independent-review-round1.json",
+      "to": "checks/reviews/round1-requirements-dag-traceability.json",
+      "reason": "封存舊 independent review 證據，保持 checks 根目錄只留 active review"
+    },
+    {
+      "type": "move",
+      "from": "checks/independent-review-round1-raw.md",
+      "to": "checks/reviews/round1-requirements-dag-traceability-raw.md",
+      "reason": "同上"
+    },
+    {
+      "type": "move",
+      "from": "checks/independent-review-round2.json",
+      "to": "checks/reviews/round2-residual-traceability.json",
+      "reason": "封存第二輪 review"
+    },
+    {
+      "type": "move",
+      "from": "checks/independent-review-round2-raw.md",
+      "to": "checks/reviews/round2-residual-traceability-raw.md",
+      "reason": "同上"
+    },
+    {
+      "type": "move",
+      "from": "checks/independent-review.json",
+      "to": "checks/reviews/round3-late-reworks-tool-canonical-ids.json",
+      "reason": "封存晚到 REWORK，不刪反證"
+    },
+    {
+      "type": "move",
+      "from": "checks/independent-review-raw.md",
+      "to": "checks/reviews/round3-late-reworks-tool-canonical-ids-raw.md",
+      "reason": "同上"
+    },
+    {
+      "type": "delete",
+      "path": "none",
+      "reason": "掃描 package 與 AES 工作樹：__pycache__/.pytest_cache/*.pyc/*.tmp/*.bak 0 個；temp aes_v1_ambp_* 0 個；未刪除任何其他檔"
+    }
+  ],
+  "retained": {
+    "inputs": "唯讀來源索引 source-index.json",
+    "lanes": "三個唯讀子代理原始研究與 INTEGRATION.md，保留為證據不刪",
+    "checks": "active checks、summary、SELF-CHECK-REPORT、remediation-log、task-ledger；reviews/ 歷史審查封存",
+    "deliverable": "AMBP canonical 全量成品，非候選/可棄層",
+    "delivery": "manifest/SHA256SUMS/secret-scan/remote-readback",
+    "evidence": "本輪命令 version/doctor/loop/manifest 收據",
+    "scripts": "可重現 build/check/docs/delivery 腳本"
+  },
+  "git_state": {
+    "main_clean": true,
+    "main_commit": "6a11fa9870a674c336712f65616215bf11c6e196",
+    "only_worktree": "AES workspace main",
+    "delivery_branch": "research/aes-v1.0.0-ambp-r13-2026-12-23",
+    "uncommitted_in_AES_main": false
+  },
+  "boundaries": [
+    "source/ 原始材料未修改",
+    "歷史 tags/ZIP/evidence 未修改",
+    "AES main/tag/ruleset 未修改",
+    "v1 runtime/Release 未宣稱完成"
+  ]
+}

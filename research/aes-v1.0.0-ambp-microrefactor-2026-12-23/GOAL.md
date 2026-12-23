@@ -7,3 +7,5 @@
 - **終態**：AMBP 編譯成功、bundle 可匯入、來源/需求/驗收雙向滿覆蓋、破壞性審查 0 blocking、fresh 獨立審查 ACCEPT、E2E 演練與交付 readback 成功。
 - **誠實邊界**：本地證據為 `TEST_ENV_ONLY`，`host_authenticity_verified=false`，CEE `DESCRIPTIVE_ONLY`；外部獨立評測、J5/宿主簽章、作品授權為非阻斷可選。
 
+
+- **狀態**：`AMBP_ADMITTED_READY_FOR_IMPLEMENTATION`（已通過 self-check + fresh review；v1 runtime/Release 尚未執行）。

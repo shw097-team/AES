@@ -33,3 +33,15 @@
 
 - Independent fresh Reviewer 審查後如有 blocking finding，依同流程再開 Loop 4，不得只改摘要；若 ACCEPT，更新 final gate、SELF-CHECK-REPORT、manifest 與遠端 readback。
 
+## Loop 4 — 晚到 fresh Review REWORK：工具 required_by 非 canonical token
+
+- 觸發：一輪較晚回傳的獨立審查（已封存於 `checks/reviews/round3-late-reworks-tool-canonical-ids.json`）指出 `TOOLCHAIN-REGISTRY.json` 有 31 entries／42 個 token 不是 canonical `REQ-AES-NNN`（例如 `REQ-AES-108,114,122` 中的裸 `114`、`122`），而 `run_checks.py` 只用 regex 抽取 canonical prefix，會默默忽略裸數字，誤判 PASS。
+- RCA：舊正規化只把 `REQ-109` 轉成 `REQ-AES-109`，沒有把逗號後裸數字逐 token 正規化；檢查器未斷言 `required_by` 全部 token 的格式與存在性，屬真正的 checker gap。
+- 修補：
+  1. `build_docs.py` 對全部 229 個工具逐 token 抽取 1..130 數字並輸出唯一、排序的 `REQ-AES-NNN`；重建 `TOOLCHAIN-REGISTRY.json` 與 `TOOL-COVERAGE.md`。
+  2. `run_checks.py` 改為逐 token `fullmatch(REQ-AES-\d{3})`、要求非空、必須存在於 canonical REQ；拒絕任何裸數字/舊前綴。
+  3. 將 late REJECT 與前三輪 review 全數封存在 `checks/reviews/round1..3-*`；不刪除反證。
+  4. 重跑後 structural 17/17 PASS，`bad_required_by_tokens=0`；fresh Reviewer 重新核對後才標 final ACCEPT。
+- 升格：AMBP 狀態由「等待 admission」更正為 `AMBP_ADMITTED_READY_FOR_IMPLEMENTATION`；v1 runtime/Release 仍未執行。
+- 衛生：移除本輪誤建的空目錄 `ambp/`，封存舊 review 到 `checks/reviews/`，見 `CLEANUP-MANIFEST.json`。
+

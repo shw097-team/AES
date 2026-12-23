@@ -15,3 +15,7 @@
 | T08 | T07 | fresh 獨立審查與 E2E 施工放行演練 | DONE | `checks/independent-review.json`（ACCEPT）、`checks/blueprint-e2e-drill.json` |
 | T09 | T08 | manifest、secret scan、交付封裝與 GitHub push/readback | DONE | `delivery/`、`delivery/remote-readback.json` |
 
+
+| T10 | T09 | 晚到 REWORK 修正：tool required_by canonicalization + 新 self-check + fresh re-review | DONE | `checks/reviews/round3-late-reworks-tool-canonical-ids.json`、`checks/independent-review.json` |
+| T11 | T10 | 升格為 `AMBP_ADMITTED_READY_FOR_IMPLEMENTATION`、更新 README/MASTER/self-check | DONE | `deliverable/AMBP/IMPLEMENTATION-ENTRY.md` |
+| T12 | T11 | 工程衛生、封存舊 review、CLEANUP-MANIFEST、CLOSEOUT/HANDOFF、最終 push/readback | DONE | `CLOSEOUT.md`、`HANDOFF.md`、`CLEANUP-MANIFEST.json` |

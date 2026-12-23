@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "kind": "AES_V1_AMBP_TASK_LEDGER_R14",
+  "generated_at": "2026-12-23T14:54:48.014823+00:00",
+  "status": "AMBP_ADMITTED_READY_FOR_IMPLEMENTATION",
+  "tasks": [
+    {
+      "id": "T00",
+      "description": "讀 r13 HANDOFF、建立 r14 SESSION Goal/PLAN/TASKS",
+      "status": "DONE",
+      "evidence": "GOAL.md/PLAN.md/TASKS.md"
+    },
+    {
+      "id": "T01",
+      "description": "掛載/核對 AES 0.11.0、AES-CKRS 0.7.0、Blueprint Compiler 0.5.0、FDE 0.4.0 與 8 工具鏈",
+      "status": "DONE",
+      "evidence": "evidence/r14-toolchain-mount.json"
+    },
+    {
+      "id": "T02",
+      "description": "封存 r13 唯讀基線、來源索引 354 files/8 roots、version lineage",
+      "status": "DONE",
+      "evidence": "inputs/source-index.json"
+    },
+    {
+      "id": "T03",
+      "description": "3 並行唯讀子代理 A/B/C 審查 r13",
+      "status": "DONE",
+      "evidence": "lanes/r14-*.md"
+    },
+    {
+      "id": "T04",
+      "description": "整合 findings、RCA、定義 r14 patches",
+      "status": "DONE",
+      "evidence": "checks/remediation-log.md"
+    },
+    {
+      "id": "T05",
+      "description": "實作 r14 修補（validator/AC/registry/DAG/invariant/review binding/generator/docs）",
+      "status": "DONE",
+      "evidence": "scripts/*.py"
+    },
+    {
+      "id": "T06",
+      "description": "重建 r14 AMBP 全量 130/208/228/78+11/229/30 ADR/20 CR 與 bundle 6 payload",
+      "status": "DONE",
+      "evidence": "deliverable/AMBP/"
+    },
+    {
+      "id": "T07",
+      "description": "17 structural checks + true destructive negatives + checker negative + blueprint drill",
+      "status": "DONE",
+      "evidence": "checks/*.json"
+    },
+    {
+      "id": "T08",
+      "description": "Fresh independent review of exact bundle/content/sources digest",
+      "status": "DONE",
+      "evidence": "checks/independent-review.json"
+    },
+    {
+      "id": "T09",
+      "description": "blocking → RCA→patch→recompile→negative+regression→fresh re-review",
+      "status": "DONE",
+      "evidence": "review rounds"
+    },
+    {
+      "id": "T10",
+      "description": "最終 self-check 綁 fresh ACCEPT；同步狀態/文件/counts",
+      "status": "DONE",
+      "evidence": "checks/final-gate.json、checks/summary.json"
+    },
+    {
+      "id": "T11",
+      "description": "交付 manifest/SHA256SUMS/secret scan；GitHub branch push + remote readback",
+      "status": "PENDING_OWNER_PUSH_APPROVAL",
+      "evidence": "delivery/"
+    },
+    {
+      "id": "T12",
+      "description": "工程衛生、CLEANUP-MANIFEST、CLOSEOUT/HANDOFF、最終 readback",
+      "status": "PENDING_OWNER_PUSH_APPROVAL",
+      "evidence": "CLOSEOUT.md、HANDOFF.md"
+    }
+  ],
+  "receipts": {
+    "summary": "checks/summary.json",
+    "final_gate": "checks/final-gate.json",
+    "independent_review": "checks/independent-review.json",
+    "checker_negative_tests": "checks/checker-negative-tests.json"
+  }
+}

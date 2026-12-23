@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "kind": "AES_V1_R14_TOOLCHAIN_MOUNT_RECEIPT",
+  "generated_at_utc": "2026-12-23T14:30:00+00:00",
+  "scope": "TEST_ENV_ONLY; host_authenticity_verified=false; structural mount evidence only",
+  "baseline": {
+    "aes_cli": {"version": "0.11.0", "ambp_revision": "2026.12.22-r12", "profile": "aes-joint", "python": "3.11.9", "note": "AES installed baseline; r14 is the AMBP artifact under review, not an AES runtime release"},
+    "aes_plugin_manifest_sha256": "c1cbe777c99204c79040bc0f235e1b9e831c9f00d950421ed64250b9be0d2a67"
+  },
+  "plugins": {
+    "ckrs": {"version": "0.7.0", "manifest_sha256": "1e79187557d5f70a2bf40ccfd8f853ad7ff9d3093519c6a1df97b3fb7bd8e93f", "tree_sha256": "5419ce27e6eb5779fcafdb7d91f585e83d0dc8855af962ffb55fb73e483d7e46", "entries": ["research", "knowledge-search", "technical-investigation"]},
+    "blueprint_compiler": {"version": "0.5.0", "manifest_sha256": "2f6cdda8af52e8f8157978fcf1bd94e9a9696504573d3d9bc2daabb304cab1e0", "note": "manifest displayName still says 0.4.0; version label vs runtime bytes discrepancy tracked as CR-V1-01/02"},
+    "fde_stack": {"version": "0.4.0", "installed_manifest_exists": true, "note": "installed FDE plugin label exists; local repo plugin-dist/ZIP bytes discrepancy remains CR-V1-01"}
+  },
+  "toolchain_observed": {
+    "OpenSpec": "2.4.1",
+    "mise": "2026.12.14 windows-x64 (2026-12-19)",
+    "REA": "7.2.0 (requires portable Node 24.24.0 on PATH per r13 evidence; system Node 24.19.0 not used)",
+    "zizmor": "1.33.1",
+    "Node.js": "24.24.0 portable (tools/node-v24.24.0-win-x64/node.exe)",
+    "Python": "3.11.9",
+    "pytest": "9.1.1 (python -m pytest)",
+    "Git": "2.53.0.windows.1"
+  },
+  "r14_bundle_check": {
+    "revision": "2026.12.23-r14",
+    "bundle_digest": "35f1364b4e3fa3d457eed871081b37b04229553e6ef349d7f1efa47c26d26b8f",
+    "file_count": 6,
+    "validated_by": "pa_ases bundle-info + run_checks validate_bundle"
+  },
+  "limitations": [
+    "No host attestation or formal qualification claimed.",
+    "toolchain versions are observed on host for this turn; PENDING TRC probe/consumer receipts in AMBP remain PENDING (not executed receipts).",
+    "CKRS 0.7.0 vs product pin 0.6.0 and PA label/bytes discrepancies remain OPEN P0 CR-V1-01/02."
+  ]
+}

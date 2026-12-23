@@ -1,0 +1,339 @@
+{
+  "schema_version": 1,
+  "kind": "AES_V1_INDEPENDENT_REVIEW",
+  "reviewer_context": "FRESH_INDEPENDENT",
+  "reviewed_at_utc": "2026-12-23T14:32:41.176395Z",
+  "reviewed_subject": "research/aes-v1.0.0-ambp-r14-review-2026-12-23/deliverable/AMBP",
+  "revision": "2026.12.23-r14",
+  "bundle_digest_recomputed": "35f1364b4e3fa3d457eed871081b37b04229553e6ef349d7f1efa47c26d26b8f",
+  "content_digest_recomputed": "15289384bc3b03dbddffcc837fdeb2021d5ceeae527a5889f6572d27abbac243",
+  "sources_sha256": "4c43ee634f0f9babfef81de5518892c8ca9f230bc42274365c6e3a7a5c328b96",
+  "verdict": "REJECT",
+  "blocking_findings": [
+    {
+      "id": "IR-R14-001",
+      "severity": "P1",
+      "category": "bundle_pack_sync",
+      "summary": "bundle PACK04 的 T75 DAG 表格列含未轉義管線字元，Markdown/表格解析僅得 207/208 個合法 3 欄任務列，T75 expected 被截斷，與 sources/dag.tsv 及 README 宣稱「PACK04 pipe 轉義 T75 恢復」不符。",
+      "evidence": [
+        "deliverable/AMBP/bundle/packs/04-implementation-verification.md:81: | T75 | T71,T72,T73 | PASS_TESTED（REQ-065）：loop audit|status 整合 RCC/TRC/JIT/EDL/DOP fail-closed |",
+        "Same row in deliverable/AMBP/blueprint/04-implementation-verification.md:87 and sources/dag.tsv:76 uses escaped pipe or TSV delimiter; bundle PACK04 does not.",
+        "Independent table-column scan: bundle PACK04 DAG section has 208 table lines but only 207 valid 3-column rows; missing_valid_row=T75; order/other 207 rows match sources.dag exactly.",
+        "README.md:12 and CLOSEOUT.md state PACK04 pipe escape for T75 was restored.",
+        "Current bundle member SHA still matches manifest (e262e1af...), so digest validation does not detect payload semantic/markdown truncation."
+      ],
+      "recommendation": "Escape T75 expected pipe as \\| in bundle PACK04 generation, rebuild PACK04/bundle.json, recompute bundle_digest/content_digest, verify 208/208 3-column DAG rows and all AC rows, rerun checks and fresh review."
+    },
+    {
+      "id": "IR-R14-002",
+      "severity": "P1",
+      "category": "status_and_evidence_integrity",
+      "summary": "套件級 HANDOFF/TASKS/CLOSEOUT 對目前狀態有不實或互相矛盾的主張：HANDOFF 一方面標 PENDING，另一方面在「本輪已完成」宣稱 fresh independent review ACCEPT、final-gate PASS 與交付完成；TASKS 將 T04 標 DONE 但列為證據的 checks/remediation-log.md 不存在。",
+      "evidence": [
+        "checks/final-gate.json: status=FAIL_CLOSED, ok=false, blocking_findings=[independent-review: PENDING]; checks/independent-review.json did not exist before this review.",
+        "delivery/ directory is empty (0 files).",
+        "delivery/HANDOFF.md section 1 says PENDING, but section 2 says \"fresh independent review ACCEPT；final-gate PASS\" and claims GitHub push/readback/verify_delivery/CLEANUP-MANIFEST completed; section 5 lists checks/remediation-log.md (missing).",
+        "TASKS.md T04 status=DONE with evidence checks/remediation-log.md, but that file is absent from checks/.",
+        "CLOSEOUT.md references checks/remediation-log.md (missing) and empty remote-delivery fields, while README/MASTER/IMPLEMENTATION-ENTRY still correctly state PENDING."
+      ],
+      "recommendation": "Regenerate HANDOFF/CLOSEOUT/TASKS from actual pre-review state (or remove them from pre-review package), remove claims of ACCEPT/PASS/push/readback until actually completed, and either create the required remediation log or change its DONE/evidence references honestly."
+    }
+  ],
+  "advisory_findings": [
+    {
+      "id": "IR-R14-A01",
+      "severity": "P2",
+      "category": "relative_path_consistency",
+      "summary": "部分文件相對路徑基準不一致：MASTER 將 checks/final-gate.json、inputs/source-index.json、delivery/readback-verification.json 寫成相對於 AMBP 根而不存在的位置；blueprint/04 的 ../../checks/ 亦與其檔案所在層級不一致。",
+      "evidence": [
+        "MASTER-BLUEPRINT.md:4 `checks/final-gate.json` resolves to nonexistent deliverable/AMBP/checks/final-gate.json (actual: ../../checks/final-gate.json).",
+        "MASTER-BLUEPRINT.md:184 `inputs/source-index.json` resolves to nonexistent deliverable/AMBP/inputs/source-index.json (actual: ../../inputs/source-index.json).",
+        "MASTER-BLUEPRINT.md:147 `delivery/readback-verification.json` is absent; currently delivery/ is empty.",
+        "blueprint/04-implementation-verification.md:455 `../../checks/` is not valid from blueprint/ subdirectory if interpreted file-relative; package root checks exists."
+      ],
+      "recommendation": "Normalize relative references to be file-relative (or explicitly prefix package-root paths) and add a link/path checker for all cited package artifacts."
+    },
+    {
+      "id": "IR-R14-A02",
+      "severity": "P3",
+      "category": "checker_coverage_gap",
+      "summary": "run_checks.py 對 PACK04 只檢查 AC id 存在，未檢查 PACK04 DAG 表格 208 列/欄位完整性，故無法捕捉本次 T75 截斷。",
+      "evidence": [
+        "scripts/run_checks.py lines 572-579 check PACK02 requirement ids and PACK04 AC ids only.",
+        "No checker assertion validates 208 DAG rows in PACK04 or exact escaped expected text."
+      ],
+      "recommendation": "Add a PACK04 projection validator for all 208 DAG tasks and 228 AC entries, including markdown table cell count after escape handling."
+    }
+  ],
+  "axes": [
+    {
+      "axis": "1-counts-uniqueness",
+      "status": "PASS",
+      "finding": "130 REQ, 208 DAG, 228 AC, 130 trace rows, 89 workstream rows (78 named + 11 gates; R0 18, E/K/BC/FDE/CORE each 12), 229 tools, 30 ADR, 20 CR; all key ids unique.",
+      "evidence": "Independent Python parse of sources.json/TSVs/registry: counts match; workstream family Counter {R0:18,E:12,K:12,BC:12,FDE:12,CORE:12,GATE:11}; tool ids/names 229 unique."
+    },
+    {
+      "axis": "2-dag-graph",
+      "status": "PASS",
+      "finding": "DAG 208 acyclic; roots exact {T01,T13,T19,T28,T120,T121,T122}; all 208 nodes co-reach T208 and are reachable from roots.",
+      "evidence": "Kahn topological sort 208/208; reverse traversal from T208 208/208; forward from roots 208/208; no unknown deps; expected/write_scope nonempty for all."
+    },
+    {
+      "axis": "3-dag-construction-semantics",
+      "status": "PASS",
+      "finding": "E01 T138 depends on T204 (G06), not G07/G08; G07 T205 depends on T204,T148,T149 (G06,E11,E12); G08 T206 depends on T205,T149 (G07,E12).",
+      "evidence": "sources.json/dag.tsv/WORKSTREAMS.tsv/bundle dag all agree; E-chain T138..T149 serial means T205 waits for all E tasks."
+    },
+    {
+      "axis": "4-bundle-digests-members-validate",
+      "status": "PASS",
+      "finding": "bundle_digest and content_digest recomputed exactly; 6 listed member SHA/bytes match; pa_ases validate_bundle succeeds in temp mirror.",
+      "evidence": "bundle_digest=35f1364b4e3fa3d457eed871081b37b04229553e6ef349d7f1efa47c26d26b8f; content_digest=15289384bc3b03dbddffcc837fdeb2021d5ceeae527a5889f6572d27abbac243; listed=6; bundle files=7 including envelope bundle.json; validate_bundle(temp mirror)=OK."
+    },
+    {
+      "axis": "5-bundle-pack-openspec-sync",
+      "status": "FAIL",
+      "finding": "bundle dag.tsv, OpenSpec spec/tasks, PACK01/02/03 and PACK04 ACs sync, but bundle PACK04 T75 DAG row is malformed and truncates the 208-task projection to 207 valid rows.",
+      "evidence": "IR-R14-001; PACK04 line 81 raw pipe; OpenSpec 130/208/228 parsed exact; PACK02 130 exact; PACK03 components/contracts exact; PACK04 AC 228 exact."
+    },
+    {
+      "axis": "6-r12-regression",
+      "status": "PASS",
+      "finding": "r12 106 REQ, 119 DAG and 177 AC core fields preserved verbatim.",
+      "evidence": "Every r12 requirement and dag object is present verbatim; 177/177 r12 AC core objects preserved (acceptance/cases.tsv additionally restores phase/status)."
+    },
+    {
+      "axis": "7-r13-regression-controlled-delta",
+      "status": "PASS",
+      "finding": "r13 130/208/228 ID sets retained; DAG delta restricted to T138 and T205; r14 changes are r14 hardening not scope shrink.",
+      "evidence": "Requirements exact equal to r13; DAG changed ids only T138,T205; AC id set equal; 48 v1 AC expected predicates refined; traceability adds legacy task mapping; 7->10 contracts strengthened."
+    },
+    {
+      "axis": "8-ac-phase-status",
+      "status": "PASS",
+      "finding": "228 acceptance TSV rows: 177 legacy phase/status inherited with 0 drift; 51 new AC rows phase=V1/status=PLANNED_V1, 0 unexpected nonlegacy <=177.",
+      "evidence": "Compared against AES/AMBP/acceptance/cases.tsv; 177 inherited, 51 PLANNED_V1; new AC distribution 24 REQ x2 plus 3 audit AC."
+    },
+    {
+      "axis": "9-source-index-scope-hash",
+      "status": "PASS",
+      "finding": "354 source-index files all within 8 declared roots; all 354 hashes/bytes match workspace; total_bytes 10,753,261.",
+      "evidence": "Independent sha256/bytes/file existence check: bad=0; root counts sum 354; check report matches."
+    },
+    {
+      "axis": "10-source-reverse-traceability",
+      "status": "PASS",
+      "finding": "21 core source docs referenced; 24 v1 REQ rows each carry core source plus existing prior research-report path; 208/208 DAG tasks appear in trace rows; all referenced paths exist.",
+      "evidence": "130/130 trace rows unique; 208 trace task set equals DAG set; bad source/AC refs=0; 21/21 core docs in sources JSON/docs; 6 research dirs referenced."
+    },
+    {
+      "axis": "11-tools-inventory",
+      "status": "PASS",
+      "finding": "229 canonical tools with unique id/name; declared tool_count and mandatory_toolchain_count correct.",
+      "evidence": "Independent registry parse: tool_count=229; actual=229; unique ids=229; unique names=229."
+    },
+    {
+      "axis": "12-mandatory-tools",
+      "status": "PASS",
+      "finding": "Exactly 8 mandatory_toolchain entries, all ACTIVE_REQUIRED (OpenSpec, mise, REA, zizmor, Node, Python, pytest, Git).",
+      "evidence": "Mandatory downgraded=0; mandatory ids openspec,mise,rea,zizmor,nodejs,python,pytest,git."
+    },
+    {
+      "axis": "13-required-by-canonical",
+      "status": "PASS",
+      "finding": "All 229 required_by values nonempty, canonical REQ-AES-NNN tokens, no duplicates, no unknown REQs, no whitespace anomalies.",
+      "evidence": "Bad tokens=0; empty=0; duplicate=0; unknown=0."
+    },
+    {
+      "axis": "14-tools-r10-r12-union-rejected",
+      "status": "PASS",
+      "finding": "r10/r12 named union coverage present (incl. Beads/Ralph/HarnessFlow/EvoAudit/CRAG/Haystack/Dify/Phoenix-OTel/parsers/installer/gh/GitHub); all 8 r12 REJECTED_DUPLICATE_CORE remain REJECTED.",
+      "evidence": "Named-keyword query uncovered=[] for required union; LangGraph/LlamaIndex/GraphRAG/RAPTOR/DSPy/OpenClaw/Temporal/LangChain all disposition=REJECTED; CRAG/Haystack/Dify/Phoenix-OTel also REJECTED."
+    },
+    {
+      "axis": "15-tools-alias-adr-coverage",
+      "status": "PASS",
+      "finding": "All 229 rows bind at least one defined ADR; 30 ADR definitions all referenced; aliases have no duplicate/physical-id/canonicalized disposition conflicts.",
+      "evidence": "missing_adr=0; undefined ADR refs=0; alias rows=73; normalized multi-tool keys=0; alias disposition conflicts=0."
+    },
+    {
+      "axis": "16-tool-coverage-projection-placeholders",
+      "status": "PASS",
+      "finding": "TOOL-COVERAGE.md has 229 exactly synced 7-column rows; 820 PENDING placeholders are not represented as verified receipts; 0 executed v1 receipts claimed.",
+      "evidence": "Parsed rows=229, mismatches=0; PENDING fields 164x5=820; non-PENDING=NOT_APPLICABLE/V1_GRANT_OR_OWNER_CR_REQUIRED/PIN_REQUIRED_AT_TRC/MANDATORY_SCOPE etc.; verified receipts=0."
+    },
+    {
+      "axis": "17-contracts-governance-invariants",
+      "status": "PASS",
+      "finding": "Canonical contracts prohibit second writer/runtime/planner/scheduler, sole terminal via orchestrator.verify_accept(MISSION), RoundGuard bypass, caller-supplied auth, unbounded resets; bounded 3 rounds/2 strategies/<=3 children, resume no reset, UNKNOWN reconcile present.",
+      "evidence": "sources.contracts 7-10 verified; PACK03 all 10 exact; MASTER/blueprint consistent; validate_invariant_contracts findings=[]; no positive forbidden phrases found."
+    },
+    {
+      "axis": "18-cr-register-linkage",
+      "status": "PASS",
+      "finding": "20 unique CR rows (17 P0, 3 P1); linked_reqs all valid; closure gates/owners/closure_required nonempty; MD and TSV sync on all shared fields.",
+      "evidence": "CR ids CR-V1-01..20; TSV 8 columns, MD 7 shared columns exact match; shared-field mismatches=0; allowed closure gates pass."
+    },
+    {
+      "axis": "19-governance-metrics",
+      "status": "PASS",
+      "finding": "Governance ratio (130+20)/78=1.923 <=3.0; alias conflicts=0; tools missing ADR=0; active runtime/scheduler/planner/daemon category tools=0.",
+      "evidence": "Independent recomputation; 82 ACTIVE_REQUIRED entries across non-runtime categories; 0 in runtime/scheduler/planner/daemon; matrix nonblocking."
+    },
+    {
+      "axis": "20-required-audits-negative-receipts",
+      "status": "PASS",
+      "finding": "All 13 specified audit report families exist; 19 destructive negative cases and checker 4x2 negative receipt PASS; receipt script_sha256 equals current run_checks.py sha256.",
+      "evidence": "17 structural check JSON PASS, final-gate FAIL_CLOSED pending review; checker-negative script_sha256=613fb64fc171fb68dab459d8fbc6620b7ea0f74f8525811169fb868965e8d442; destructive outcomes=19 all rejected."
+    },
+    {
+      "axis": "21-native-e2e-blueprint-boundary",
+      "status": "PASS",
+      "finding": "Native E2E remains blueprint-only in this AMBP; G07 is future construction gate; no live runtime/E2E receipt claimed in deliverable.",
+      "evidence": "checks/native-e2e-autonomy.json runtime_native_e2e_executed=false and mode BLUEPRINT_FEASIBILITY_ONLY; blueprint-e2e-drill boundary blueprint only; MASTER §7/S7 honest."
+    },
+    {
+      "axis": "22-status-token-final-gate-consistency",
+      "status": "FAIL",
+      "finding": "Deliverable README/MASTER/IMPLEMENTATION-ENTRY remain PENDING and final-gate is FAIL_CLOSED, but package HANDOFF/TASKS/CLOSEOUT contain completed ACCEPT/PASS and missing evidence claims inconsistent with actual state.",
+      "evidence": "IR-R14-002; checks/final-gate.json FAIL_CLOSED independent-review PENDING; delivery/ empty; checks/remediation-log.md missing."
+    },
+    {
+      "axis": "23-relative-paths",
+      "status": "WARN",
+      "finding": "Main AMBP relative references mostly resolve, but MASTER has three package-root-relative/unexisting references and blueprint/04 has one base mismatch.",
+      "evidence": "IR-R14-A01; README ../../checks paths resolve; MASTER lines 4,147,184 and blueprint/04 line 455 checked."
+    },
+    {
+      "axis": "24-claim-boundaries-and-stale-digests",
+      "status": "PASS",
+      "finding": "Deliverable docs consistently state TEST_ENV_ONLY, host_authenticity_verified=false, LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED, CEE DESCRIPTIVE_ONLY; no r12/r13 digest is presented as current r14 digest.",
+      "evidence": "Current r14 bundle/content/sources hashes appear in README/MASTER/IMPLEMENTATION-ENTRY; r13 dc3d... and r12 532f... appear only as baseline lineage; 21-source/8-root scope correct in MASTER/source-index."
+    },
+    {
+      "axis": "25-evidence-independence",
+      "status": "PASS",
+      "finding": "Review was performed from fresh context with read-only independent recomputation; validate_bundle ran on a temp mirror only; no real package checker overwritten.",
+      "evidence": "Python 3.11.9 -B inline scripts; tempfile copytree for validate_bundle; only independent-review.json and raw.md written by reviewer."
+    }
+  ],
+  "evidence": {
+    "method": "Fresh independent read-only review using PowerShell/Python 3.11.9 -B; pa_ases validate_bundle run on a temp mirror; run_checks.py not executed against the real package.",
+    "reviewed_files": [
+      "deliverable/AMBP/sources.json",
+      "deliverable/AMBP/bundle/bundle.json",
+      "deliverable/AMBP/bundle/packs/04-implementation-verification.md",
+      "deliverable/AMBP/dag.tsv",
+      "deliverable/AMBP/WORKSTREAMS.tsv",
+      "deliverable/AMBP/TRACEABILITY.tsv",
+      "deliverable/AMBP/acceptance/cases.tsv",
+      "deliverable/AMBP/TOOLCHAIN-REGISTRY.json",
+      "deliverable/AMBP/TOOL-COVERAGE.md",
+      "deliverable/AMBP/governance/CR-REGISTER.tsv",
+      "deliverable/AMBP/governance/CR-REGISTER.md",
+      "checks/final-gate.json",
+      "checks/checker-negative-tests.json",
+      "HANDOFF.md",
+      "TASKS.md",
+      "CLOSEOUT.md"
+    ],
+    "recomputed": {
+      "bundle_digest": "35f1364b4e3fa3d457eed871081b37b04229553e6ef349d7f1efa47c26d26b8f",
+      "content_digest": "15289384bc3b03dbddffcc837fdeb2021d5ceeae527a5889f6572d27abbac243",
+      "sources_sha256": "4c43ee634f0f9babfef81de5518892c8ca9f230bc42274365c6e3a7a5c328b96",
+      "run_checks_py_sha256": "613fb64fc171fb68dab459d8fbc6620b7ea0f74f8525811169fb868965e8d442",
+      "checker_negative_script_sha256": "613fb64fc171fb68dab459d8fbc6620b7ea0f74f8525811169fb868965e8d442",
+      "bundle_members_listed": 6,
+      "bundle_files_including_envelope": 7,
+      "pack04_sha256": "e262e1af5cb27545a5bdb0e880ac71a04612123659a238de444992e4a24daee9",
+      "source_index_files": 354,
+      "source_index_declared_roots": 8,
+      "source_index_total_bytes": 10753261,
+      "source_index_bad_hashes_or_paths": 0,
+      "core_source_docs": 21,
+      "requirements": 130,
+      "dag_tasks": 208,
+      "acceptance_cases": 228,
+      "traceability_rows": 130,
+      "workstream_rows": 89,
+      "workstream_named": 78,
+      "workstream_gates": 11,
+      "workstream_family_counts": {
+        "R0": 18,
+        "E": 12,
+        "K": 12,
+        "BC": 12,
+        "FDE": 12,
+        "CORE": 12,
+        "GATE": 11
+      },
+      "dag_topological_seen": 208,
+      "dag_coreach_t208": 208,
+      "dag_reachable_from_roots": 208,
+      "dag_roots": [
+        "T01",
+        "T13",
+        "T19",
+        "T28",
+        "T120",
+        "T121",
+        "T122"
+      ],
+      "r12_preserved_req_dag_ac": [
+        106,
+        119,
+        177
+      ],
+      "r13_req_dag_ac_ids_preserved": [
+        130,
+        208,
+        228
+      ],
+      "r14_dag_changed_ids": [
+        "T138",
+        "T205"
+      ],
+      "acceptance_legacy_inherited": 177,
+      "acceptance_v1_planned_v1": 51,
+      "tools": 229,
+      "tools_unique_ids": 229,
+      "tools_unique_names": 229,
+      "mandatory_toolchain_active": 8,
+      "adr_definitions": 30,
+      "tool_required_by_bad": 0,
+      "tool_alias_conflicts": 0,
+      "tool_missing_adr": 0,
+      "tool_coverage_rows": 229,
+      "tool_coverage_mismatches": 0,
+      "pending_placeholder_fields": 820,
+      "verified_receipts_claimed": 0,
+      "cr_total": 20,
+      "cr_p0": 17,
+      "cr_p1": 3,
+      "governance_overhead_ratio": 1.9230769230769231,
+      "active_runtime_scheduler_planner_daemon_tools": 0,
+      "pack04_valid_three_column_dag_rows": 207,
+      "pack04_missing_valid_dag_row": "T75",
+      "final_gate_status": "FAIL_CLOSED",
+      "final_gate_review_status": "PENDING",
+      "delivery_files_currently_present": 0
+    },
+    "commands": [
+      "PowerShell Get-Content/Select-String on deliverable/AMBP docs, TSVs, registry, CR register, bundle packs",
+      "python -B inline: recompute bundle_digest/content_digest/member SHA and validate_bundle on temp copytree",
+      "python -B inline: parse sources.json/dag.tsv/WORKSTREAMS.tsv/TRACEABILITY.tsv/acceptance/cases.tsv and compare r12/r13/r14",
+      "python -B inline: validate markdown table cell counts respecting escaped pipes",
+      "python -B inline: verify 354 source-index file hashes/bytes/roots and reverse traceability",
+      "python -B inline: verify tool registry counts, required_by, aliases, ADRs, PENDING fields, TOOL-COVERAGE 7-column projection",
+      "python -B inline: verify CR contract and Markdown/TSV shared-field synchronization",
+      "Get-FileHash SHA256 scripts/run_checks.py and deliverable/AMBP/sources.json; compared with checker receipt"
+    ],
+    "key_sha256": {
+      "bundle.json": "59d703612bde868fd4d66a1275e4e7b1cb469f52f54f46ff4c50097c3a1d53b3",
+      "sources.json": "4c43ee634f0f9babfef81de5518892c8ca9f230bc42274365c6e3a7a5c328b96",
+      "bundle/packs/04-implementation-verification.md": "e262e1af5cb27545a5bdb0e880ac71a04612123659a238de444992e4a24daee9",
+      "scripts/run_checks.py": "613fb64fc171fb68dab459d8fbc6620b7ea0f74f8525811169fb868965e8d442"
+    }
+  },
+  "claim_boundary": "TEST_ENV_ONLY; LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED; host_authenticity_verified=false; CEE DESCRIPTIVE_ONLY; AMBP admission review only, not runtime/release/host attestation; no live Native E2E, clean install/readback/rollback, remote delivery or Release was executed; PENDING placeholders are not verified receipts."
+}

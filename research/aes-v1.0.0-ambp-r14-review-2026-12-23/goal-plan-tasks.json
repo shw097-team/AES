@@ -1,0 +1,244 @@
+{
+  "schema_version": 1,
+  "kind": "AES_V1_AMBP_GOAL_PLAN_TASKS_R14",
+  "generated_at": "2026-12-23T14:54:48.013825+00:00",
+  "phase": "final",
+  "status": "AMBP_ADMITTED_READY_FOR_IMPLEMENTATION",
+  "goal": {
+    "objective": "AES v1.0.0 全棧 AMBP 微重構升級 r14 審查/修補/回歸/驗收閉環",
+    "owner": "Owner (single)",
+    "canonical_writer": "Main",
+    "status": "AMBP_ADMITTED_READY_FOR_IMPLEMENTATION"
+  },
+  "plan": {
+    "mode": "JIT orchestration + HARNESS + LOOP + dynamic DAG",
+    "stages": [
+      "S0 baseline",
+      "S1 parallel audit",
+      "S2 RCA/patches",
+      "S3 build/checker repair",
+      "S4 recompile",
+      "S5 self-check/negatives",
+      "S6 fresh review",
+      "S7 blueprint E2E drill (not runtime E2E)",
+      "S8 deliver/readback"
+    ],
+    "no_shrink": true,
+    "r14_dag_correction": "E01 depends G06(T204); G07 depends G06+E11+E12; G08 depends G07+E12",
+    "claim_boundary": [
+      "TEST_ENV_ONLY",
+      "host_authenticity_verified=false",
+      "LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED",
+      "CEE DESCRIPTIVE_ONLY",
+      "runtime_native_e2e_executed=false"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "T00",
+      "description": "讀 r13 HANDOFF、建立 r14 SESSION Goal/PLAN/TASKS",
+      "status": "DONE",
+      "evidence": "GOAL.md/PLAN.md/TASKS.md"
+    },
+    {
+      "id": "T01",
+      "description": "掛載/核對 AES 0.11.0、AES-CKRS 0.7.0、Blueprint Compiler 0.5.0、FDE 0.4.0 與 8 工具鏈",
+      "status": "DONE",
+      "evidence": "evidence/r14-toolchain-mount.json"
+    },
+    {
+      "id": "T02",
+      "description": "封存 r13 唯讀基線、來源索引 354 files/8 roots、version lineage",
+      "status": "DONE",
+      "evidence": "inputs/source-index.json"
+    },
+    {
+      "id": "T03",
+      "description": "3 並行唯讀子代理 A/B/C 審查 r13",
+      "status": "DONE",
+      "evidence": "lanes/r14-*.md"
+    },
+    {
+      "id": "T04",
+      "description": "整合 findings、RCA、定義 r14 patches",
+      "status": "DONE",
+      "evidence": "checks/remediation-log.md"
+    },
+    {
+      "id": "T05",
+      "description": "實作 r14 修補（validator/AC/registry/DAG/invariant/review binding/generator/docs）",
+      "status": "DONE",
+      "evidence": "scripts/*.py"
+    },
+    {
+      "id": "T06",
+      "description": "重建 r14 AMBP 全量 130/208/228/78+11/229/30 ADR/20 CR 與 bundle 6 payload",
+      "status": "DONE",
+      "evidence": "deliverable/AMBP/"
+    },
+    {
+      "id": "T07",
+      "description": "17 structural checks + true destructive negatives + checker negative + blueprint drill",
+      "status": "DONE",
+      "evidence": "checks/*.json"
+    },
+    {
+      "id": "T08",
+      "description": "Fresh independent review of exact bundle/content/sources digest",
+      "status": "DONE",
+      "evidence": "checks/independent-review.json"
+    },
+    {
+      "id": "T09",
+      "description": "blocking → RCA→patch→recompile→negative+regression→fresh re-review",
+      "status": "DONE",
+      "evidence": "review rounds"
+    },
+    {
+      "id": "T10",
+      "description": "最終 self-check 綁 fresh ACCEPT；同步狀態/文件/counts",
+      "status": "DONE",
+      "evidence": "checks/final-gate.json、checks/summary.json"
+    },
+    {
+      "id": "T11",
+      "description": "交付 manifest/SHA256SUMS/secret scan；GitHub branch push + remote readback",
+      "status": "PENDING_OWNER_PUSH_APPROVAL",
+      "evidence": "delivery/"
+    },
+    {
+      "id": "T12",
+      "description": "工程衛生、CLEANUP-MANIFEST、CLOSEOUT/HANDOFF、最終 readback",
+      "status": "PENDING_OWNER_PUSH_APPROVAL",
+      "evidence": "CLOSEOUT.md、HANDOFF.md"
+    }
+  ],
+  "artifact_counts": {
+    "requirements": 130,
+    "dag": 208,
+    "acceptance": 228,
+    "workstream_rows": 89,
+    "named_workstreams": 78,
+    "gates": 11,
+    "tools": 229,
+    "adr": 30,
+    "cr": 20,
+    "source_files": 354,
+    "source_roots": 8,
+    "core_documents": 21,
+    "prior_research_packs": 6
+  },
+  "bundle_digest": "3bfb9bf05124b225904afa37799c16b7329733fbdec2563c053c5d0099d4dde4",
+  "content_digest": "911fe03d0b23c23d9cd2c82988c2a55271b7d5ebfa61f7045c88b5c665407b39",
+  "sources_sha256": "4c43ee634f0f9babfef81de5518892c8ca9f230bc42274365c6e3a7a5c328b96",
+  "checks_summary": {
+    "source-index": {
+      "ok": true,
+      "status": "PASS",
+      "blocking": 0
+    },
+    "requirements-coverage": {
+      "ok": true,
+      "status": "PASS",
+      "blocking": 0
+    },
+    "dag-integrity": {
+      "ok": true,
+      "status": "PASS",
+      "blocking": 0
+    },
+    "bundle-validation": {
+      "ok": true,
+      "status": "PASS",
+      "blocking": 0
+    },
+    "destructive-gap-tests": {
+      "ok": true,
+      "status": "PASS",
+      "blocking": 0
+    },
+    "source-reverse": {
+      "ok": true,
+      "status": "PASS",
+      "blocking": 0
+    },
+    "integration-regression": {
+      "ok": true,
+      "status": "PASS",
+      "blocking": 0
+    },
+    "drift": {
+      "ok": true,
+      "status": "PASS",
+      "blocking": 0
+    },
+    "tool-coverage-anti-degradation": {
+      "ok": true,
+      "status": "PASS",
+      "blocking": 0
+    },
+    "feasibility": {
+      "ok": true,
+      "status": "PASS",
+      "blocking": 0
+    },
+    "single-owner": {
+      "ok": true,
+      "status": "PASS",
+      "blocking": 0
+    },
+    "native-e2e-autonomy": {
+      "ok": true,
+      "status": "PASS",
+      "blocking": 0
+    },
+    "unattended-resume": {
+      "ok": true,
+      "status": "PASS",
+      "blocking": 0
+    },
+    "internal-conflict": {
+      "ok": true,
+      "status": "PASS",
+      "blocking": 0
+    },
+    "blocker-linkage": {
+      "ok": true,
+      "status": "PASS",
+      "blocking": 0
+    },
+    "governance-weight": {
+      "ok": true,
+      "status": "PASS",
+      "blocking": 0
+    },
+    "blueprint-e2e-drill": {
+      "ok": true,
+      "status": "PASS",
+      "blocking": 0
+    },
+    "final-gate": {
+      "ok": true,
+      "status": "PASS",
+      "blocking": 0
+    }
+  },
+  "all_ok": true,
+  "structural_all_ok": true,
+  "blocking_findings": 0,
+  "review_verdict": "ACCEPT",
+  "review_sha256": "d2fb53965e4148fe7f390f336fa1c59bcc6de8985838b3df875b69baee76fdf7",
+  "checker_negative_tests": {
+    "status": "PASS",
+    "ok": true,
+    "script_sha256": "a8d00eeabbc816156466af3cd81db587853141035bdaf8f9706d6c7707cdbdd9",
+    "cases": 4
+  },
+  "admission_status": "AMBP_ADMITTED_READY_FOR_IMPLEMENTATION",
+  "delivery": {
+    "branch": null,
+    "commit": null,
+    "remote_branch_sha": null,
+    "branch_head_matches": null
+  }
+}

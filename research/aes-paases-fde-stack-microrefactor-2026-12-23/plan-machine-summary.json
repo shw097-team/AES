@@ -1,0 +1,355 @@
+{
+  "schema_version": "research-plan.1",
+  "date": "2026-12-23",
+  "product_goal": "AES v1.0.0 / PA-ASES FDE Stack",
+  "mission_id": "AES-R0",
+  "scope": "FDE",
+  "research_status": "NOT_RUN",
+  "engineering_status": "FAIL-CLOSED",
+  "release_status": "FAIL-CLOSED",
+  "baseline": {
+    "repo": "shw097-team/AES",
+    "ref": "6a11fa9870a674c336712f65616215bf11c6e196",
+    "product": "0.11.0",
+    "ambp": "2026.12.22-r12",
+    "fde_binding": "0.4.0",
+    "claim_ceiling": "TEST_ENV_ONLY"
+  },
+  "architecture": {
+    "native_first": true,
+    "functions": [
+      "RCA Specialist",
+      "Execute",
+      "Assure",
+      "Deliver"
+    ],
+    "no_fourth_runtime": true,
+    "single_writer": "AES Main",
+    "single_plan": "Native Plan",
+    "open_spec_task_authority": true,
+    "no_auto_install": true
+  },
+  "packages": [
+    {
+      "id": "FDE-01",
+      "r0_mapping": "R0-02",
+      "depends_on": [
+        "none"
+      ],
+      "status": "NOT_RUN",
+      "artifact": "fde-source-map.tsv; baseline-pin.json; source-locator-ledger.jsonl",
+      "research_gate": "RG-FDE-01",
+      "engineering_gates": [
+        "FDE-G01",
+        "FDE-G02"
+      ]
+    },
+    {
+      "id": "FDE-02",
+      "r0_mapping": "R0-04",
+      "depends_on": [
+        "FDE-01",
+        "Core02"
+      ],
+      "status": "NOT_RUN",
+      "artifact": "native-overlap.tsv; duplicate-authority-negative.jsonl",
+      "research_gate": "RG-FDE-02",
+      "engineering_gates": [
+        "FDE-G03",
+        "FDE-G09"
+      ]
+    },
+    {
+      "id": "FDE-03",
+      "r0_mapping": "R0-08",
+      "depends_on": [
+        "FDE-01",
+        "K08",
+        "BC11"
+      ],
+      "status": "NOT_RUN",
+      "artifact": "rca-routing-contract.json; case-studies/; rca-counterevidence.tsv",
+      "research_gate": "RG-FDE-03",
+      "engineering_gates": [
+        "FDE-G04"
+      ]
+    },
+    {
+      "id": "FDE-04",
+      "r0_mapping": "R0-03",
+      "depends_on": [
+        "FDE-01",
+        "Core03"
+      ],
+      "status": "NOT_RUN",
+      "artifact": "effect-state-machine.json; crash-matrix.tsv; raw-negative/",
+      "research_gate": "RG-FDE-04",
+      "engineering_gates": [
+        "FDE-G07",
+        "FDE-G08"
+      ]
+    },
+    {
+      "id": "FDE-05",
+      "r0_mapping": "R0-13",
+      "depends_on": [
+        "FDE-02",
+        "FDE-04",
+        "BC08"
+      ],
+      "status": "NOT_RUN",
+      "artifact": "task-context-contract.json; native-host-receipts/",
+      "research_gate": "RG-FDE-05",
+      "engineering_gates": [
+        "FDE-G06",
+        "FDE-G09"
+      ]
+    },
+    {
+      "id": "FDE-06",
+      "r0_mapping": "R0-10",
+      "depends_on": [
+        "FDE-01",
+        "BC05"
+      ],
+      "status": "NOT_RUN",
+      "artifact": "trc-qualification-matrix.tsv; tools-register.json",
+      "research_gate": "RG-FDE-06",
+      "engineering_gates": [
+        "FDE-G10"
+      ]
+    },
+    {
+      "id": "FDE-07",
+      "r0_mapping": "R0-11",
+      "depends_on": [
+        "FDE-03",
+        "FDE-04",
+        "FDE-05",
+        "FDE-06"
+      ],
+      "status": "NOT_RUN",
+      "artifact": "execute-case-ledger.jsonl; behavior-readback/",
+      "research_gate": "RG-FDE-07",
+      "engineering_gates": [
+        "FDE-G11"
+      ]
+    },
+    {
+      "id": "FDE-08",
+      "r0_mapping": "R0-12",
+      "depends_on": [
+        "FDE-04",
+        "FDE-07",
+        "BC06"
+      ],
+      "status": "NOT_RUN",
+      "artifact": "assurance-tracking.tsv; parser-fix-proposal.diff; raw-attacks/",
+      "research_gate": "RG-FDE-08",
+      "engineering_gates": [
+        "FDE-G12",
+        "FDE-G13"
+      ]
+    },
+    {
+      "id": "FDE-09",
+      "r0_mapping": "R0-05",
+      "depends_on": [
+        "FDE-08",
+        "Core07",
+        "BC11"
+      ],
+      "status": "NOT_RUN",
+      "artifact": "review-handoff.json; review-attacks.jsonl",
+      "research_gate": "RG-FDE-09",
+      "engineering_gates": [
+        "FDE-G05",
+        "FDE-G14"
+      ]
+    },
+    {
+      "id": "FDE-10",
+      "r0_mapping": "R0-15",
+      "depends_on": [
+        "FDE-07",
+        "FDE-08",
+        "FDE-09"
+      ],
+      "status": "NOT_RUN",
+      "artifact": "delivery-trace.jsonl; install-readback.json; rollback-receipt.json",
+      "research_gate": "RG-FDE-10",
+      "engineering_gates": [
+        "FDE-G15",
+        "FDE-G16"
+      ]
+    },
+    {
+      "id": "FDE-11",
+      "r0_mapping": "R0-14,R0-17",
+      "depends_on": [
+        "FDE-03",
+        "FDE-07",
+        "FDE-10",
+        "K10"
+      ],
+      "status": "NOT_RUN",
+      "artifact": "prefab-validity.jsonl; cee-descriptive-ledger.json",
+      "research_gate": "RG-FDE-11",
+      "engineering_gates": [
+        "FDE-G17"
+      ]
+    },
+    {
+      "id": "FDE-12",
+      "r0_mapping": "R0-18",
+      "depends_on": [
+        "FDE-01..11",
+        "Core12",
+        "K12",
+        "BC12"
+      ],
+      "status": "NOT_RUN",
+      "artifact": "canonical-fde-research.md; risk-register.tsv; handoff-manifest.json",
+      "research_gate": "RG-FDE-12",
+      "engineering_gates": [
+        "FDE-G18"
+      ]
+    }
+  ],
+  "required_engineering_gate_ids": [
+    "FDE-G01",
+    "FDE-G02",
+    "FDE-G03",
+    "FDE-G04",
+    "FDE-G05",
+    "FDE-G06",
+    "FDE-G07",
+    "FDE-G08",
+    "FDE-G09",
+    "FDE-G10",
+    "FDE-G11",
+    "FDE-G12",
+    "FDE-G13",
+    "FDE-G14",
+    "FDE-G15",
+    "FDE-G16",
+    "FDE-G17",
+    "FDE-G18"
+  ],
+  "test_ids": [
+    "FDE-T01",
+    "FDE-T02",
+    "FDE-T03",
+    "FDE-T04",
+    "FDE-T05",
+    "FDE-T06",
+    "FDE-T07",
+    "FDE-T08",
+    "FDE-T09",
+    "FDE-T10",
+    "FDE-T11",
+    "FDE-T12",
+    "FDE-T13",
+    "FDE-T14",
+    "FDE-T15",
+    "FDE-T16",
+    "FDE-T17",
+    "FDE-T18",
+    "FDE-T19",
+    "FDE-T20",
+    "FDE-T21",
+    "FDE-T22",
+    "FDE-T23",
+    "FDE-T24",
+    "FDE-T25",
+    "FDE-T26",
+    "FDE-T27",
+    "FDE-T28",
+    "FDE-T29",
+    "FDE-T30",
+    "FDE-T31",
+    "FDE-T32",
+    "FDE-T33",
+    "FDE-T34",
+    "FDE-T35",
+    "FDE-T36",
+    "FDE-T37",
+    "FDE-T38",
+    "FDE-T39",
+    "FDE-T40",
+    "FDE-T41",
+    "FDE-T42",
+    "FDE-T43",
+    "FDE-T44",
+    "FDE-T45",
+    "FDE-T46",
+    "FDE-T47",
+    "FDE-T48",
+    "FDE-T49",
+    "FDE-T50",
+    "FDE-T51",
+    "FDE-T52",
+    "FDE-T53",
+    "FDE-T54"
+  ],
+  "original_owner_obligations": [
+    "FJ-01",
+    "FJ-02",
+    "FJ-03",
+    "FJ-04",
+    "FJ-05",
+    "FJ-06",
+    "FJ-07",
+    "FJ-08",
+    "FJ-09",
+    "FJ-10",
+    "FJ-11",
+    "FJ-12",
+    "FJ-13",
+    "FJ-14",
+    "FJ-15",
+    "FJ-16",
+    "FJ-17",
+    "FJ-18",
+    "FJ-19",
+    "FJ-20",
+    "FJ-21",
+    "FJ-22",
+    "FJ-23",
+    "FJ-24",
+    "FJ-25",
+    "FJ-26",
+    "FJ-27",
+    "FJ-28",
+    "FJ-29",
+    "FJ-30",
+    "FJ-31",
+    "FJ-32",
+    "FJ-33",
+    "FJ-34",
+    "FJ-35",
+    "FJ-36",
+    "FJ-37",
+    "FJ-38",
+    "FJ-39",
+    "FJ-40"
+  ],
+  "open_p0": [
+    "FDE-CR01",
+    "FDE-CR02",
+    "FDE-CR03",
+    "FDE-CR04",
+    "FDE-CR05",
+    "FDE-CR06",
+    "FDE-CR07",
+    "FDE-CR08",
+    "FDE-RCR01",
+    "FDE-RCR02",
+    "FDE-RCR03",
+    "FDE-RCR04",
+    "FDE-RCR07"
+  ],
+  "release_blocked": true,
+  "source_provenance": "LOCAL_FILES_AND_GITHUB_CONNECTOR_PLUS_OPERATOR_FED_WEB",
+  "research_gate_claim_ceiling": "PLAN_ONLY"
+}

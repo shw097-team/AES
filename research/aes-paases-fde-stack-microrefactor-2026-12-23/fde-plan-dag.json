@@ -1,0 +1,537 @@
+{
+  "schema_version": 1,
+  "kind": "AesPaasesFdeStackR0DAG",
+  "created_at": "2026-12-23T09:50:00+00:00",
+  "subject": "6a11fa9870a674c336712f65616215bf11c6e196",
+  "plan_version": "AES-R0-FDE-RESEARCH-2026.12.23-plan.1",
+  "main_plan_sha256": "e2a6df11d89a9851ad278db564cce90363eb41b6097a937eaeae842dca77489a",
+  "claim_ceiling": "PLAN_ONLY",
+  "status": "LIMITED",
+  "construction_authorized": false,
+  "host_authenticity_verified": false,
+  "plan_status": "FAIL-CLOSED",
+  "packages": [
+    {
+      "id": "FDE-01",
+      "global_parent": "R0-02",
+      "dependencies": [
+        "none"
+      ],
+      "artifact": "fde-source-map.tsv; baseline-pin.json; source-locator-ledger.jsonl",
+      "research_gate": "RG-FDE-01",
+      "engineering_gates": [
+        "FDE-G01",
+        "FDE-G02"
+      ],
+      "plan_status": "NOT_RUN",
+      "research_status": "PARTIAL_LOCAL",
+      "next_action": "版本六欄釘清；取得 FDE 0.4.0 exact source/tree/tests/ZIP 或改回可驗 0.2.0 label；保留 dirty 不清理",
+      "gap_scope": "RG-FDE-01..12 / FDE-G01..18; not an approved gate"
+    },
+    {
+      "id": "FDE-02",
+      "global_parent": "R0-04",
+      "dependencies": [
+        "FDE-01",
+        "Core02"
+      ],
+      "artifact": "native-overlap.tsv; duplicate-authority-negative.jsonl",
+      "research_gate": "RG-FDE-02",
+      "engineering_gates": [
+        "FDE-G03",
+        "FDE-G09"
+      ],
+      "plan_status": "NOT_RUN",
+      "research_status": "PARTIAL",
+      "next_action": "取得真 Native host session/time overlap/worktree raw；維持 AES 唯一 writer/terminal 負例",
+      "gap_scope": "RG-FDE-01..12 / FDE-G01..18; not an approved gate"
+    },
+    {
+      "id": "FDE-03",
+      "global_parent": "R0-08",
+      "dependencies": [
+        "FDE-01",
+        "K08",
+        "BC11"
+      ],
+      "artifact": "rca-routing-contract.json; case-studies/; rca-counterevidence.tsv",
+      "research_gate": "RG-FDE-03",
+      "engineering_gates": [
+        "FDE-G04"
+      ],
+      "plan_status": "NOT_RUN",
+      "research_status": "PARTIAL",
+      "next_action": "typed RCA trigger、unknown→CKRS C08 隔離 repro；SPEC/CODE/TOOL/INTENT 路由負例",
+      "gap_scope": "RG-FDE-01..12 / FDE-G01..18; not an approved gate"
+    },
+    {
+      "id": "FDE-04",
+      "global_parent": "R0-03",
+      "dependencies": [
+        "FDE-01",
+        "Core03"
+      ],
+      "artifact": "effect-state-machine.json; crash-matrix.tsv; raw-negative/",
+      "research_gate": "RG-FDE-04",
+      "engineering_gates": [
+        "FDE-G07",
+        "FDE-G08"
+      ],
+      "plan_status": "NOT_RUN",
+      "research_status": "PARTIAL",
+      "next_action": "Grant/lease/fence 與 crash matrix 正反例；UNKNOWN readback reconcile，APPLIED idempotent",
+      "gap_scope": "RG-FDE-01..12 / FDE-G01..18; not an approved gate"
+    },
+    {
+      "id": "FDE-05",
+      "global_parent": "R0-13",
+      "dependencies": [
+        "FDE-02",
+        "FDE-04",
+        "BC08"
+      ],
+      "artifact": "task-context-contract.json; native-host-receipts/",
+      "research_gate": "RG-FDE-05",
+      "engineering_gates": [
+        "FDE-G06",
+        "FDE-G09"
+      ],
+      "plan_status": "NOT_RUN",
+      "research_status": "PARTIAL",
+      "next_action": "JIT context 十欄保真、≤3 active Native children、disjoint worktree 與真 host receipt",
+      "gap_scope": "RG-FDE-01..12 / FDE-G01..18; not an approved gate"
+    },
+    {
+      "id": "FDE-06",
+      "global_parent": "R0-10",
+      "dependencies": [
+        "FDE-01",
+        "BC05"
+      ],
+      "artifact": "trc-qualification-matrix.tsv; tools-register.json",
+      "research_gate": "RG-FDE-06",
+      "engineering_gates": [
+        "FDE-G10"
+      ],
+      "plan_status": "NOT_RUN",
+      "research_status": "PARTIAL",
+      "next_action": "同一 SBB decision_id/digest 於 PACK03/04 與 FDE TRC readback；selected!=installed",
+      "gap_scope": "RG-FDE-01..12 / FDE-G01..18; not an approved gate"
+    },
+    {
+      "id": "FDE-07",
+      "global_parent": "R0-11",
+      "dependencies": [
+        "FDE-03",
+        "FDE-04",
+        "FDE-05",
+        "FDE-06"
+      ],
+      "artifact": "execute-case-ledger.jsonl; behavior-readback/",
+      "research_gate": "RG-FDE-07",
+      "engineering_gates": [
+        "FDE-G11"
+      ],
+      "plan_status": "NOT_RUN",
+      "research_status": "PARTIAL",
+      "next_action": "代表性 business slice RED→GREEN、真入口 behaviour readback，不能 fixture echo",
+      "gap_scope": "RG-FDE-01..12 / FDE-G01..18; not an approved gate"
+    },
+    {
+      "id": "FDE-08",
+      "global_parent": "R0-12",
+      "dependencies": [
+        "FDE-04",
+        "FDE-07",
+        "BC06"
+      ],
+      "artifact": "assurance-tracking.tsv; parser-fix-proposal.diff; raw-attacks/",
+      "research_gate": "RG-FDE-08",
+      "engineering_gates": [
+        "FDE-G12",
+        "FDE-G13"
+      ],
+      "plan_status": "NOT_RUN",
+      "research_status": "PARTIAL_OPEN_P0",
+      "next_action": "候選 parser 修 A1/A2 正反例；exact Oracle/subject/cases/raw/exit；保留舊全 cases",
+      "gap_scope": "RG-FDE-01..12 / FDE-G01..18; not an approved gate"
+    },
+    {
+      "id": "FDE-09",
+      "global_parent": "R0-05",
+      "dependencies": [
+        "FDE-08",
+        "Core07",
+        "BC11"
+      ],
+      "artifact": "review-handoff.json; review-attacks.jsonl",
+      "research_gate": "RG-FDE-09",
+      "engineering_gates": [
+        "FDE-G05",
+        "FDE-G14"
+      ],
+      "plan_status": "NOT_RUN",
+      "research_status": "BLOCKED",
+      "next_action": "解 CKRS binding；fresh RRR→ABAR 12 軸→Grant；施工後另 fresh FSAR",
+      "gap_scope": "RG-FDE-01..12 / FDE-G01..18; not an approved gate"
+    },
+    {
+      "id": "FDE-10",
+      "global_parent": "R0-15",
+      "dependencies": [
+        "FDE-07",
+        "FDE-08",
+        "FDE-09"
+      ],
+      "artifact": "delivery-trace.jsonl; install-readback.json; rollback-receipt.json",
+      "research_gate": "RG-FDE-10",
+      "engineering_gates": [
+        "FDE-G15",
+        "FDE-G16"
+      ],
+      "plan_status": "NOT_RUN",
+      "research_status": "PARTIAL",
+      "next_action": "授權目標隔離 install、真 entrypoint invoke、readback、失敗回 LKG；不得用舊 r12 probe",
+      "gap_scope": "RG-FDE-01..12 / FDE-G01..18; not an approved gate"
+    },
+    {
+      "id": "FDE-11",
+      "global_parent": "R0-14,R0-17",
+      "dependencies": [
+        "FDE-03",
+        "FDE-07",
+        "FDE-10",
+        "K10"
+      ],
+      "artifact": "prefab-validity.jsonl; cee-descriptive-ledger.json",
+      "research_gate": "RG-FDE-11",
+      "engineering_gates": [
+        "FDE-G17"
+      ],
+      "plan_status": "NOT_RUN",
+      "research_status": "OPEN",
+      "next_action": "跨域 held-out prefab lifecycle 與 matched Native/r12/candidate 真 telemetry；缺測 null",
+      "gap_scope": "RG-FDE-01..12 / FDE-G01..18; not an approved gate"
+    },
+    {
+      "id": "FDE-12",
+      "global_parent": "R0-18",
+      "dependencies": [
+        "FDE-01..11",
+        "Core12",
+        "K12",
+        "BC12"
+      ],
+      "artifact": "canonical-fde-research.md; risk-register.tsv; handoff-manifest.json",
+      "research_gate": "RG-FDE-12",
+      "engineering_gates": [
+        "FDE-G18"
+      ],
+      "plan_status": "NOT_RUN",
+      "research_status": "NOT_RUN_FOR_V1",
+      "next_action": "待 FDE01–11、Core12、K12、BC12 證據齊與 Owner CR；僅交 R0-18 整合輸入",
+      "gap_scope": "RG-FDE-01..12 / FDE-G01..18; not an approved gate"
+    }
+  ],
+  "required_research_gates": [
+    {
+      "id": "RG-FDE-01",
+      "status": "NOT_RUN",
+      "meaning": "formal research exit only"
+    },
+    {
+      "id": "RG-FDE-02",
+      "status": "NOT_RUN",
+      "meaning": "formal research exit only"
+    },
+    {
+      "id": "RG-FDE-03",
+      "status": "NOT_RUN",
+      "meaning": "formal research exit only"
+    },
+    {
+      "id": "RG-FDE-04",
+      "status": "NOT_RUN",
+      "meaning": "formal research exit only"
+    },
+    {
+      "id": "RG-FDE-05",
+      "status": "NOT_RUN",
+      "meaning": "formal research exit only"
+    },
+    {
+      "id": "RG-FDE-06",
+      "status": "NOT_RUN",
+      "meaning": "formal research exit only"
+    },
+    {
+      "id": "RG-FDE-07",
+      "status": "NOT_RUN",
+      "meaning": "formal research exit only"
+    },
+    {
+      "id": "RG-FDE-08",
+      "status": "NOT_RUN",
+      "meaning": "formal research exit only"
+    },
+    {
+      "id": "RG-FDE-09",
+      "status": "NOT_RUN",
+      "meaning": "formal research exit only"
+    },
+    {
+      "id": "RG-FDE-10",
+      "status": "NOT_RUN",
+      "meaning": "formal research exit only"
+    },
+    {
+      "id": "RG-FDE-11",
+      "status": "NOT_RUN",
+      "meaning": "formal research exit only"
+    },
+    {
+      "id": "RG-FDE-12",
+      "status": "NOT_RUN",
+      "meaning": "formal research exit only"
+    }
+  ],
+  "candidate_engineering_gates": [
+    {
+      "id": "FDE-G01",
+      "status": "NOT_RUN",
+      "meaning": "candidate engineering gate; not a GitHub required check"
+    },
+    {
+      "id": "FDE-G02",
+      "status": "NOT_RUN",
+      "meaning": "candidate engineering gate; not a GitHub required check"
+    },
+    {
+      "id": "FDE-G03",
+      "status": "NOT_RUN",
+      "meaning": "candidate engineering gate; not a GitHub required check"
+    },
+    {
+      "id": "FDE-G04",
+      "status": "NOT_RUN",
+      "meaning": "candidate engineering gate; not a GitHub required check"
+    },
+    {
+      "id": "FDE-G05",
+      "status": "NOT_RUN",
+      "meaning": "candidate engineering gate; not a GitHub required check"
+    },
+    {
+      "id": "FDE-G06",
+      "status": "NOT_RUN",
+      "meaning": "candidate engineering gate; not a GitHub required check"
+    },
+    {
+      "id": "FDE-G07",
+      "status": "NOT_RUN",
+      "meaning": "candidate engineering gate; not a GitHub required check"
+    },
+    {
+      "id": "FDE-G08",
+      "status": "NOT_RUN",
+      "meaning": "candidate engineering gate; not a GitHub required check"
+    },
+    {
+      "id": "FDE-G09",
+      "status": "NOT_RUN",
+      "meaning": "candidate engineering gate; not a GitHub required check"
+    },
+    {
+      "id": "FDE-G10",
+      "status": "NOT_RUN",
+      "meaning": "candidate engineering gate; not a GitHub required check"
+    },
+    {
+      "id": "FDE-G11",
+      "status": "NOT_RUN",
+      "meaning": "candidate engineering gate; not a GitHub required check"
+    },
+    {
+      "id": "FDE-G12",
+      "status": "NOT_RUN",
+      "meaning": "candidate engineering gate; not a GitHub required check"
+    },
+    {
+      "id": "FDE-G13",
+      "status": "NOT_RUN",
+      "meaning": "candidate engineering gate; not a GitHub required check"
+    },
+    {
+      "id": "FDE-G14",
+      "status": "NOT_RUN",
+      "meaning": "candidate engineering gate; not a GitHub required check"
+    },
+    {
+      "id": "FDE-G15",
+      "status": "NOT_RUN",
+      "meaning": "candidate engineering gate; not a GitHub required check"
+    },
+    {
+      "id": "FDE-G16",
+      "status": "NOT_RUN",
+      "meaning": "candidate engineering gate; not a GitHub required check"
+    },
+    {
+      "id": "FDE-G17",
+      "status": "NOT_RUN",
+      "meaning": "candidate engineering gate; not a GitHub required check"
+    },
+    {
+      "id": "FDE-G18",
+      "status": "NOT_RUN",
+      "meaning": "candidate engineering gate; not a GitHub required check"
+    }
+  ],
+  "test_tracking_range": "FDE-T01..FDE-T54",
+  "test_groups": [
+    {
+      "range": "FDE-T01..T10",
+      "domain": "RCA"
+    },
+    {
+      "range": "FDE-T11..T30",
+      "domain": "Execute / Grant / Effect / Context"
+    },
+    {
+      "range": "FDE-T31..T42",
+      "domain": "Assure / A1-A2 / Reviewer / FSOC"
+    },
+    {
+      "range": "FDE-T43..T54",
+      "domain": "Deliver / CEE / immutability"
+    }
+  ],
+  "cr_risk_register": {
+    "fde_cr_range": "FDE-CR01..FDE-CR32",
+    "fde_p0": [
+      "FDE-CR01",
+      "FDE-CR02",
+      "FDE-CR03",
+      "FDE-CR04",
+      "FDE-CR05",
+      "FDE-CR06",
+      "FDE-CR07",
+      "FDE-CR08",
+      "FDE-CR09",
+      "FDE-CR10",
+      "FDE-CR11",
+      "FDE-CR12",
+      "FDE-CR13",
+      "FDE-CR14",
+      "FDE-CR15",
+      "FDE-CR16",
+      "FDE-CR17",
+      "FDE-CR18",
+      "FDE-CR19",
+      "FDE-CR20",
+      "FDE-CR27",
+      "FDE-CR28"
+    ],
+    "fde_p1": [
+      "FDE-CR21",
+      "FDE-CR22",
+      "FDE-CR23",
+      "FDE-CR24",
+      "FDE-CR25",
+      "FDE-CR26",
+      "FDE-CR29",
+      "FDE-CR30",
+      "FDE-CR31",
+      "FDE-CR32"
+    ],
+    "research_cr_range": "FDE-RCR01..FDE-RCR09",
+    "research_p0": [
+      "FDE-RCR01",
+      "FDE-RCR02",
+      "FDE-RCR03",
+      "FDE-RCR04",
+      "FDE-RCR07"
+    ],
+    "research_p1": [
+      "FDE-RCR05",
+      "FDE-RCR06",
+      "FDE-RCR08"
+    ],
+    "nonblocking_optional": [
+      "FDE-RCR09"
+    ],
+    "all_p0": [
+      "FDE-CR01",
+      "FDE-CR02",
+      "FDE-CR03",
+      "FDE-CR04",
+      "FDE-CR05",
+      "FDE-CR06",
+      "FDE-CR07",
+      "FDE-CR08",
+      "FDE-CR09",
+      "FDE-CR10",
+      "FDE-CR11",
+      "FDE-CR12",
+      "FDE-CR13",
+      "FDE-CR14",
+      "FDE-CR15",
+      "FDE-CR16",
+      "FDE-CR17",
+      "FDE-CR18",
+      "FDE-CR19",
+      "FDE-CR20",
+      "FDE-CR27",
+      "FDE-CR28",
+      "FDE-RCR01",
+      "FDE-RCR02",
+      "FDE-RCR03",
+      "FDE-RCR04",
+      "FDE-RCR07"
+    ],
+    "all_p1": [
+      "FDE-CR21",
+      "FDE-CR22",
+      "FDE-CR23",
+      "FDE-CR24",
+      "FDE-CR25",
+      "FDE-CR26",
+      "FDE-CR29",
+      "FDE-CR30",
+      "FDE-CR31",
+      "FDE-CR32",
+      "FDE-RCR05",
+      "FDE-RCR06",
+      "FDE-RCR08"
+    ],
+    "counts": {
+      "p0": 27,
+      "p1": 13,
+      "nonblocking": 1
+    }
+  },
+  "open_p0_in_machine_summary": [
+    "FDE-CR01",
+    "FDE-CR02",
+    "FDE-CR03",
+    "FDE-CR04",
+    "FDE-CR05",
+    "FDE-CR06",
+    "FDE-CR07",
+    "FDE-CR08",
+    "FDE-RCR01",
+    "FDE-RCR02",
+    "FDE-RCR03",
+    "FDE-RCR04",
+    "FDE-RCR07"
+  ],
+  "summary_note": "machine summary open_p0 lists 13 of 27 P0 risks; it is a subset, not proof that the remaining P0 risks are closed.",
+  "four_core_gaps": [
+    "FDE_SOURCE_VERSION_AND_ARTIFACT",
+    "CROSS_CORE_CKRS_SBB_ABAR_RRR_FSAR",
+    "NATIVE_HOST_EFFECT_INSTALL_ROLLBACK",
+    "ASSURE_A1_A2_CEE_TELEMETRY_FRESH_FSAR"
+  ],
+  "release_blocked": true,
+  "source_provenance": "LOCAL_FILES_AND_GITHUB_CONNECTOR_PLUS_OPERATOR_FED_WEB"
+}

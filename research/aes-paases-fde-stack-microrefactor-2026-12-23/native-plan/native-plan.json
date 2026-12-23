@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "kind": "NativeDispatchPlan",
+  "created_at": "2026-12-23T09:33:50.187623+00:00",
+  "plan_kind": "fanout",
+  "question": "AES-PA-ASES FDE Stack 微重構升級：RCA、Execute、Assure、Deliver、Grant/Effect、CEE、Bounded Repair 與現況",
+  "shape": "HYPOTHESIS_SPLIT",
+  "sources": [
+    "source/AES v1.0.0 全棧全域面微重構升級/研究計劃/AES-PA-ASES FDE Stack_微重構升級_研究計劃.md",
+    "source/AES v1.0.0 全棧全域面微重構升級/AES-PA-ASES FDE Stack_微重構升級藍圖.md",
+    "source/AES v1.0.0 全棧全域面微重構升級/AES_v1.0.0_全棧完整正式版暨雙核心協同全域微重構升級藍圖.md",
+    "source/AES v1.0.0 全棧全域面微重構升級/AES v1.0.0 全棧全域面微重構升級_討論.md",
+    "research/aes-paases-blueprint-compiler-microrefactor-2026-12-23/research-report.md"
+  ],
+  "lanes": [
+    {
+      "lane": "lane-1",
+      "prompt_path": "native-plan/lane-1.md",
+      "prompt_sha256": "355257dc09872dd9cb91e0625bdf811843472fc8219162b8ee5638d37babdbf7",
+      "read_only": true,
+      "canonical_writer": false
+    },
+    {
+      "lane": "lane-2",
+      "prompt_path": "native-plan/lane-2.md",
+      "prompt_sha256": "7d26b938d0b1336d958cdbed8f0b0d7c4bf322448aab21ef11fe2d27a694bea5",
+      "read_only": true,
+      "canonical_writer": false
+    },
+    {
+      "lane": "lane-3",
+      "prompt_path": "native-plan/lane-3.md",
+      "prompt_sha256": "d154328955086911d8f37794e09a2ab53d220a8192c4a8c342a6484853663b47",
+      "read_only": true,
+      "canonical_writer": false
+    }
+  ],
+  "max_depth": 1,
+  "execution_backend": "HOST_NATIVE_SUBAGENT_REQUIRED",
+  "scheduler_created": false,
+  "python_worker_fixture": false,
+  "host_action_required": true,
+  "host_tool_contract": [
+    "spawn_agent (or host equivalent) per lane with the lane prompt",
+    "wait_agent / result handoff into Main",
+    "close_agent / send_input for cancellation, budget and resume",
+    "Main merges candidates as the single canonical writer; no majority vote",
+    "seal only actual host session/rollout evidence for acceptance"
+  ]
+}

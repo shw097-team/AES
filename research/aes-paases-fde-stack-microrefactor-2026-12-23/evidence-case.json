@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "kind": "EvidenceCase",
+  "prior_conclusion": "AES-PA-ASES FDE Stack v1.0.0 微重構仍僅達 R0 研究交付，施工與 Release 未准入。",
+  "findings": [
+    {
+      "outcome": "HIT",
+      "summary": "local plugin-dist 0.2.0、AES profile/lock FDE binding 0.4.0、ZIP SHA 與 mounted metadata cache comparison located",
+      "locator_count": 8
+    }
+  ],
+  "sources": [
+    {
+      "id": "s_local_fde_plugin",
+      "source_id": "s_local_fde_plugin",
+      "locator": "file:plugin-dist/pa-ases-fde-stack/plugin.json:4",
+      "excerpt": "\"version\": \"0.2.0\",",
+      "digest": "0fabd6fc73710b5fb131257024f8228b8d6db09b94a14e507f92eb6f5d5462aa",
+      "independence_group": "aes_paases_fde_workspace_2026_12_23",
+      "authority": "local_owner_workspace",
+      "freshness": "2026-12-23"
+    },
+    {
+      "id": "s_profile_bind",
+      "source_id": "s_profile_bind",
+      "locator": "file:core/profiles/aes-joint.json:13",
+      "excerpt": "\"pa-ases-fde-stack\": \"0.4.0\",",
+      "digest": "54d7134bd3c3a6480e9c1d6a868395124d15b8998e871705b496c06b621e5ee0",
+      "independence_group": "aes_paases_fde_workspace_2026_12_23",
+      "authority": "local_owner_workspace",
+      "freshness": "2026-12-23"
+    },
+    {
+      "id": "s_lock_label",
+      "source_id": "s_lock_label",
+      "locator": "file:core/AES.lock.json:55",
+      "excerpt": "\"pa-ases-fde-stack\": \"0.4.0\"",
+      "digest": "d94daff1505205fe37d7dc8022d93d8e65f2b594f64dfe4a007c11f5ec388a16",
+      "independence_group": "aes_paases_fde_workspace_2026_12_23",
+      "authority": "local_owner_workspace",
+      "freshness": "2026-12-23"
+    },
+    {
+      "id": "s_lock_zip",
+      "source_id": "s_lock_zip",
+      "locator": "file:core/AES.lock.json:59",
+      "excerpt": "\"pa-ases-fde-stack.zip\": \"8df9acbd03c121294c5c2f0a6ee33880c3b9ba5302d19a3fbdfb5395c7579dc4\"",
+      "digest": "d94daff1505205fe37d7dc8022d93d8e65f2b594f64dfe4a007c11f5ec388a16",
+      "independence_group": "aes_paases_fde_workspace_2026_12_23",
+      "authority": "local_owner_workspace",
+      "freshness": "2026-12-23"
+    },
+    {
+      "id": "s_matrix_version",
+      "source_id": "s_matrix_version",
+      "locator": "file:fde-plugin-version-matrix.json:4",
+      "excerpt": "\"local_fde_version\": \"0.2.0\",",
+      "digest": "28d2c7d8426d7c52f94ac675a7b4a33b1a6178d79bbf8ad0ff3746b9270396d7",
+      "independence_group": "aes_paases_fde_workspace_2026_12_23",
+      "authority": "local_owner_workspace",
+      "freshness": "2026-12-23"
+    },
+    {
+      "id": "s_matrix_mounted",
+      "source_id": "s_matrix_mounted",
+      "locator": "file:fde-plugin-version-matrix.json:6",
+      "excerpt": "\"mounted_fde_version\": \"0.4.0\",",
+      "digest": "28d2c7d8426d7c52f94ac675a7b4a33b1a6178d79bbf8ad0ff3746b9270396d7",
+      "independence_group": "aes_paases_fde_workspace_2026_12_23",
+      "authority": "local_owner_workspace",
+      "freshness": "2026-12-23"
+    },
+    {
+      "id": "s_matrix_same",
+      "source_id": "s_matrix_same",
+      "locator": "file:fde-plugin-version-matrix.json:79",
+      "excerpt": "\"all_skill_reference_files_same\": true,",
+      "digest": "28d2c7d8426d7c52f94ac675a7b4a33b1a6178d79bbf8ad0ff3746b9270396d7",
+      "independence_group": "aes_paases_fde_workspace_2026_12_23",
+      "authority": "local_owner_workspace",
+      "freshness": "2026-12-23"
+    },
+    {
+      "id": "s_matrix_finding",
+      "source_id": "s_matrix_finding",
+      "locator": "file:fde-plugin-version-matrix.json:80",
+      "excerpt": "\"finding\": \"mounted 0.4.0 differs only in plugin.json + .codex-plugin metadata; skills/reference same bytes; no runtime scripts/tests in mounted plugin package\"",
+      "digest": "28d2c7d8426d7c52f94ac675a7b4a33b1a6178d79bbf8ad0ff3746b9270396d7",
+      "independence_group": "aes_paases_fde_workspace_2026_12_23",
+      "authority": "local_owner_workspace",
+      "freshness": "2026-12-23"
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "C1_local_fde_020_vs_labels_040_lock_zip_same",
+      "text": "AES profile/lock 宣告 FDE Stack 0.4.0，但本地 AES-PA-ASES plugin-dist 是 0.2.0；AES lock 的 FDE ZIP SHA 卻與本地 0.2.0 ZIP 相同。",
+      "material": true,
+      "support_refs": [
+        "s_local_fde_plugin",
+        "s_profile_bind",
+        "s_lock_label",
+        "s_lock_zip"
+      ],
+      "contrary_refs": [],
+      "contrary_disposition": "NONE",
+      "semantic_alignment": {
+        "aligned": true,
+        "source_id": "s_local_fde_plugin",
+        "quote": "\"version\": \"0.2.0\","
+      }
+    },
+    {
+      "claim_id": "C2_mounted_fde_040_metadata_only_and_skill_bytes_same",
+      "text": "mounted FDE 0.4.0 cache 只含 metadata/plugin.json、skills、references，與 local 0.2.0 的 5 個 skills 與 4 個 references 位元相同，且不含 src/scripts/tests runtime。",
+      "material": true,
+      "support_refs": [
+        "s_matrix_version",
+        "s_matrix_mounted",
+        "s_matrix_same",
+        "s_matrix_finding"
+      ],
+      "contrary_refs": [],
+      "contrary_disposition": "NONE",
+      "semantic_alignment": {
+        "aligned": true,
+        "source_id": "s_matrix_same",
+        "quote": "\"all_skill_reference_files_same\": true,"
+      }
+    }
+  ]
+}

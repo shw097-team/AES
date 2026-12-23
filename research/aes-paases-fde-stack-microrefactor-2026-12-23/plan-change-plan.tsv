@@ -1,0 +1,20 @@
+path	change_type	reason	risk	research_owner
+src/aes/capability_routing.py	INVESTIGATE_AND_CANDIDATE_ADD	typed RCA under same strict routing	HIGH	FDE-03
+src/aes/orchestrator.py	INVESTIGATE_ONLY	reuse grant/lease/terminal	CRITICAL	FDE-04
+src/aes/effects_v2.py	ADD_NEGATIVE_TESTS	UNKNOWN crash/idempotent	CRITICAL	FDE-04
+src/aes/plan_registry.py	READ_ONLY	single Native plan & CAS	HIGH	FDE-02
+src/aes/tool_realization.py	CANDIDATE_ADDITIVE	SBB decision/TRC same digest	HIGH	FDE-06
+src/aes/paases_evidence.py	CANDIDATE_ADDITIVE	raw / oracle exactness	HIGH	FDE-08
+src/aes/full_scope.py	CANDIDATE_NARROW_FIX	FSAR A1/A2 summary safety	CRITICAL	FDE-08
+src/aes/host_adapter.py	INVESTIGATE	native raw claim ceiling	HIGH	FDE-05
+src/aes/delegation.py	INVESTIGATE	children scope and host readback	HIGH	FDE-05
+core/profiles/aes-joint.json	PROPOSED_ONLY	conditional trigger/JIT	HIGH	FDE-05
+AMBP/openspec/	CR_REQUIRED	one canonical tasks/spec	CRITICAL	FDE-12
+AMBP/bundle/	RECOMPILE_ONLY_AFTER_CR	one digest, fresh ABAR	CRITICAL	FDE-12
+scripts/fde_research_preflight.py	RESEARCH_CANDIDATE	metadata check only	LOW	FDE-12
+tests/	PROPOSED_ADDITIVE	54 case candidates - exact nodes pending	MEDIUM	FDE-08
+.github/workflows/validate.yml	PRESERVE	required check identity unchanged	HIGH	FDE-12
+plugin-dist/aes/	AUTHORIZED_VERSIONED_BUILD_ONLY	candidate new release	HIGH	FDE-10
+release/	AUTHORIZED_NEW_VERSION_ONLY	no force historical tag	CRITICAL	FDE-10
+evidence/v1/	NEW_ONLY_AFTER_APPROVAL	raw and independent receipts	HIGH	FDE-12
+DELIVERY-MANIFEST.json	REBUILD_AFTER_ALLOWED_CHANGE	final hash integrity	HIGH	FDE-12

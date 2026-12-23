@@ -1,0 +1,17 @@
+diff --git a/src/pa_ases/compiler.py b/src/pa_ases/compiler.py
+index 3711946..051a631 100644
+--- a/src/pa_ases/compiler.py
++++ b/src/pa_ases/compiler.py
+@@ -115,6 +115,12 @@ def _pack04(mission: str, sources: dict, dag_rows: list[dict]) -> str:
+     lines += ["", "## 驗收", ""]
+     for case in sources.get("acceptance_cases", []):
+         lines.append(f"- `{case['id']}`：{case['expected']}")
++    sbb = [c for c in sources.get("contracts", [])
++           if str(c.get("name", "")).startswith("SBB_DECISION:")]
++    if sbb:
++        lines += ["", "## SBB decision consumption（PACK03→PACK04 投影）", ""]
++        for c in sbb:
++            lines.append(f"- `{c['name']}`：{c['rule']}")
+     return "\n".join(lines) + "\n"
+ 
+ 

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "kind": "NativeDispatchPlan",
+  "created_at": "2026-12-23T00:00:00+00:00",
+  "plan_kind": "fanout",
+  "question": "指揮官／PLAN LANE／各審查 LANE 微重構 R0 研究",
+  "shape": "HYPOTHESIS_SPLIT",
+  "lanes": [
+    {
+      "lane": "lane-1",
+      "prompt_path": "native-plan/lane-1.md",
+      "prompt_sha256": "7b7412b14edd952fa6f05dcf35035d65c827481c97c4c2cd7e3eaf3997629e69",
+      "agent_id": "01a2a25a-e58d-7821-8eaa-ec7696b06551",
+      "read_only": true,
+      "canonical_writer": false,
+      "status": "COMPLETED_READ_ONLY"
+    },
+    {
+      "lane": "lane-2",
+      "prompt_path": "native-plan/lane-2.md",
+      "prompt_sha256": "930657e435f57bb347abacc4078bd25061f0165fd32b76fd1ef88c97fe4e526c",
+      "agent_id": "01a2a25a-e7d3-7042-8636-251babe28cf5",
+      "read_only": true,
+      "canonical_writer": false,
+      "status": "COMPLETED_READ_ONLY"
+    },
+    {
+      "lane": "lane-3",
+      "prompt_path": "native-plan/lane-3.md",
+      "prompt_sha256": "641685f489c8ab565701758906df22a99e4a1017e33c70a2acee129fa2aa3b4a",
+      "agent_id": "01a2a25a-e932-7960-ab82-87c8b2fe1c10",
+      "read_only": true,
+      "canonical_writer": false,
+      "status": "COMPLETED_READ_ONLY"
+    }
+  ],
+  "max_depth": 1,
+  "execution_backend": "HOST_NATIVE_SUBAGENT_REQUIRED",
+  "scheduler_created": false,
+  "python_worker_fixture": false,
+  "host_action_required": true,
+  "note": "3 read-only native subagents dispatched; Main is single canonical writer; no majority vote; no repository writes by lanes."
+}

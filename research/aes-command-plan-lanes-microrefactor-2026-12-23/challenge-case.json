@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "kind": "EvidenceChallengeCase",
+  "claim_id": "O6_round_guard_second_accepted",
+  "prior_conclusion": "RoundGuard.finish(ACCEPTED) 未以 terminal或MISSION scope 限制自身 missions.state 寫入，存在與單一終態不變量衝突的 P0 風險。",
+  "challenge_query": "if mission_terminal",
+  "claim": {
+    "claim_id": "O6_round_guard_second_accepted",
+    "text": "RoundGuard.finish(ACCEPTED) 在寫入自身 ACCEPTED 前，是否有以 terminal 為條件的守衛？"
+  },
+  "sources": [
+    {
+      "id": "s_rg_line374",
+      "source_id": "s_rg_line374",
+      "locator": "file:src/aes/round_guard.py:374",
+      "excerpt": "\"AND acceptance_digest=? AND verdict='ACCEPTED'\",",
+      "digest": "985c151bea6eca3ecad8684e18a6b6fa22bf8110c7064ddbf1e8b5a83925596d",
+      "independence_group": "aes_workspace_2026_12_23",
+      "authority": "local_owner_workspace",
+      "freshness": "2026-12-23"
+    },
+    {
+      "id": "s_rg_line381",
+      "source_id": "s_rg_line381",
+      "locator": "file:src/aes/round_guard.py:381",
+      "excerpt": "mission_terminal = bound_obj.get(\"terminal\") is True",
+      "digest": "985c151bea6eca3ecad8684e18a6b6fa22bf8110c7064ddbf1e8b5a83925596d",
+      "independence_group": "aes_workspace_2026_12_23",
+      "authority": "local_owner_workspace",
+      "freshness": "2026-12-23"
+    },
+    {
+      "id": "s_rg_line383",
+      "source_id": "s_rg_line383",
+      "locator": "file:src/aes/round_guard.py:383",
+      "excerpt": "new_state = \"ACCEPTED\"",
+      "digest": "985c151bea6eca3ecad8684e18a6b6fa22bf8110c7064ddbf1e8b5a83925596d",
+      "independence_group": "aes_workspace_2026_12_23",
+      "authority": "local_owner_workspace",
+      "freshness": "2026-12-23"
+    },
+    {
+      "id": "s_rg_line393",
+      "source_id": "s_rg_line393",
+      "locator": "file:src/aes/round_guard.py:393",
+      "excerpt": "con.execute(\"UPDATE missions SET state=?,candidate=?,updated_at=? WHERE mission_id=?\",",
+      "digest": "985c151bea6eca3ecad8684e18a6b6fa22bf8110c7064ddbf1e8b5a83925596d",
+      "independence_group": "aes_workspace_2026_12_23",
+      "authority": "local_owner_workspace",
+      "freshness": "2026-12-23"
+    }
+  ]
+}

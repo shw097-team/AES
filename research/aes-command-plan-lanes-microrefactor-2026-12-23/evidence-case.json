@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "kind": "EvidenceCase",
+  "prior_conclusion": "AES 0.11.0/r12 已有單一 ACTIVE Plan/CAS，但 RoundGuard 終態路徑存在可寫第二 ACCEPTED 的 P0 風險；指揮官/PLAN/Reviewer LANE v1 尚未准入。",
+  "findings": [
+    {
+      "outcome": "HIT",
+      "summary": "plan_registry/control_ledger single ACTIVE and CAS; round_guard.finish scope/terminal gap vs AGENTS sole-terminal invariant located in local AES source",
+      "locator_count": 8
+    }
+  ],
+  "sources": [
+    {
+      "id": "s_plan_active",
+      "source_id": "s_plan_active",
+      "locator": "file:src/aes/plan_registry.py:228",
+      "excerpt": "raise AESError(\"PLAN_ACTIVE_EXISTS\", \"mission 已有 ACTIVE PlanRevision\")",
+      "digest": "ce2e2ed60ad088dd4a5d8f423ac5459e31667578b368ab63ed72446a29efcd7d",
+      "independence_group": "aes_workspace_2026_12_23",
+      "authority": "local_owner_workspace",
+      "freshness": "2026-12-23"
+    },
+    {
+      "id": "s_unique_index",
+      "source_id": "s_unique_index",
+      "locator": "file:src/aes/control_ledger.py:91",
+      "excerpt": "ON plan_revisions(mission_id) WHERE status='ACTIVE';",
+      "digest": "fdb71af5a2ab8fefc1908c1e1b4210c4f97606be3102828b266f75c81d26e425",
+      "independence_group": "aes_workspace_2026_12_23",
+      "authority": "local_owner_workspace",
+      "freshness": "2026-12-23"
+    },
+    {
+      "id": "s_cas_conflict",
+      "source_id": "s_cas_conflict",
+      "locator": "file:src/aes/plan_registry.py:338",
+      "excerpt": "raise AESError(\"PLAN_CAS_CONFLICT\",",
+      "digest": "ce2e2ed60ad088dd4a5d8f423ac5459e31667578b368ab63ed72446a29efcd7d",
+      "independence_group": "aes_workspace_2026_12_23",
+      "authority": "local_owner_workspace",
+      "freshness": "2026-12-23"
+    },
+    {
+      "id": "s_rg_binding",
+      "source_id": "s_rg_binding",
+      "locator": "file:src/aes/round_guard.py:374",
+      "excerpt": "\"AND acceptance_digest=? AND verdict='ACCEPTED'\",",
+      "digest": "985c151bea6eca3ecad8684e18a6b6fa22bf8110c7064ddbf1e8b5a83925596d",
+      "independence_group": "aes_workspace_2026_12_23",
+      "authority": "local_owner_workspace",
+      "freshness": "2026-12-23"
+    },
+    {
+      "id": "s_rg_state",
+      "source_id": "s_rg_state",
+      "locator": "file:src/aes/round_guard.py:383",
+      "excerpt": "new_state = \"ACCEPTED\"",
+      "digest": "985c151bea6eca3ecad8684e18a6b6fa22bf8110c7064ddbf1e8b5a83925596d",
+      "independence_group": "aes_workspace_2026_12_23",
+      "authority": "local_owner_workspace",
+      "freshness": "2026-12-23"
+    },
+    {
+      "id": "s_rg_update",
+      "source_id": "s_rg_update",
+      "locator": "file:src/aes/round_guard.py:393",
+      "excerpt": "con.execute(\"UPDATE missions SET state=?,candidate=?,updated_at=? WHERE mission_id=?\",",
+      "digest": "985c151bea6eca3ecad8684e18a6b6fa22bf8110c7064ddbf1e8b5a83925596d",
+      "independence_group": "aes_workspace_2026_12_23",
+      "authority": "local_owner_workspace",
+      "freshness": "2026-12-23"
+    },
+    {
+      "id": "s_agents_terminal",
+      "source_id": "s_agents_terminal",
+      "locator": "file:AGENTS.md:27",
+      "excerpt": "5. **Mission 終態唯一**：只有 `orchestrator.verify_accept(MISSION)` 可寫 Mission ACCEPTED；必須有 `full_scope_evidence` 信任註冊與同 digest `acceptance_bindings`；`RoundGuard.finish(ACCEPTED)` 不得成為第二條 Mission ACCEPTED 路徑。",
+      "digest": "3e5e6580f040d3ac0af141f1a2268fb582d22e368eb617bd02824a5885a5aa0a",
+      "independence_group": "aes_workspace_2026_12_23",
+      "authority": "local_owner_workspace",
+      "freshness": "2026-12-23"
+    },
+    {
+      "id": "s_phase_test",
+      "source_id": "s_phase_test",
+      "locator": "file:tests/test_ambp_r11_upgrade.py:238",
+      "excerpt": "def test_task_phase_acceptance_does_not_close_mission(tmp_path):",
+      "digest": "3aea308ea7b5d644e80363a54d856cb89fa6a9a7bdabf952a1281282b09e34fd",
+      "independence_group": "aes_workspace_2026_12_23",
+      "authority": "local_owner_workspace",
+      "freshness": "2026-12-23"
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "C1_single_active_plan_and_cas_observed",
+      "text": "AES r12 的 plan_registry/control_ledger 以唯一 ACTIVE partial index、import_plan rejection 與 expected_revision/base_digest CAS 維護單一 PlanRevision。",
+      "material": true,
+      "support_refs": [
+        "s_plan_active",
+        "s_unique_index",
+        "s_cas_conflict"
+      ],
+      "contrary_refs": [],
+      "contrary_disposition": "NONE",
+      "semantic_alignment": {
+        "aligned": true,
+        "source_id": "s_plan_active",
+        "quote": "raise AESError(\"PLAN_ACTIVE_EXISTS\", \"mission 已有 ACTIVE PlanRevision\")"
+      }
+    },
+    {
+      "claim_id": "C2_round_guard_finish_second_accepted_risk",
+      "text": "RoundGuard.finish(ACCEPTED) 只查同 mission/digest 的 acceptance_bindings verdict=ACCEPTED，未把 terminal=true 或 MISSION scope 當成寫入條件，隨後把自身 missions.state 設為 ACCEPTED；這與 AGENTS 宣告 RoundGuard.finish(ACCEPTED) 不得成為第二條 Mission ACCEPTED 路徑有直接張力。",
+      "material": true,
+      "support_refs": [
+        "s_rg_binding",
+        "s_rg_state",
+        "s_rg_update",
+        "s_agents_terminal",
+        "s_phase_test"
+      ],
+      "contrary_refs": [],
+      "contrary_disposition": "NONE",
+      "semantic_alignment": {
+        "aligned": true,
+        "source_id": "s_rg_state",
+        "quote": "new_state = \"ACCEPTED\""
+      }
+    }
+  ]
+}

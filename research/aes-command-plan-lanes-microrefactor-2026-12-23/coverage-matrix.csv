@@ -1,0 +1,83 @@
+item_type,item,covered_in,status,notes
+dimension,original_intent,research-report.md,COVERED,strict report audit
+dimension,design_intent,research-report.md,COVERED,strict report audit
+dimension,requirements,research-report.md,COVERED,strict report audit
+dimension,pain_points,research-report.md,COVERED,strict report audit
+dimension,goals,research-report.md,COVERED,strict report audit
+dimension,comparison,research-report.md,COVERED,strict report audit
+dimension,counterevidence,research-report.md,COVERED,strict report audit
+dimension,root_cause,research-report.md,COVERED,strict report audit
+dimension,recommendation,research-report.md,COVERED,strict report audit
+dimension,evidence,research-report.md,COVERED,strict report audit
+dimension,limitations,research-report.md,COVERED,strict report audit
+source_file,AES v1.0.0 全棧全域面微重構升級_討論.md,source-manifest.json; research-report.md,REFERENCED,lines=20257; sha256=0be509cbe8787d4468c6…
+source_file,AES-CKRS_微重構升級藍圖.md,source-manifest.json; research-report.md,REFERENCED,lines=2426; sha256=290d5c6bbbfab2f72427…
+source_file,AES-PA-ASES Blueprint Compiler_微重構升級藍圖.md,source-manifest.json; research-report.md,REFERENCED,lines=2246; sha256=bc90f86f8f5f77716099…
+source_file,AES-PA-ASES FDE Stack_微重構升級藍圖.md,source-manifest.json; research-report.md,REFERENCED,lines=2430; sha256=e2276c38cae52e17e16f…
+source_file,AES_v1.0.0_全棧完整正式版暨雙核心協同全域微重構升級藍圖.md,source-manifest.json; research-report.md,REFERENCED,lines=1170; sha256=c186d2f09f730c3dec16…
+source_file,指揮官／PLAN LANE／各審查 LANE_微重構升級藍圖.md,source-manifest.json; research-report.md,REFERENCED,lines=2502; sha256=f015ed2009bb05edae21…
+source_file,AES-CKRS_微重構升級_研究計劃.md,source-manifest.json; research-report.md,REFERENCED,lines=1653; sha256=a04ab8ff86189844a96a…
+source_file,AES-PA-ASES Blueprint Compiler_微重構升級_研究計劃.md,source-manifest.json; research-report.md,REFERENCED,lines=1316; sha256=3927f2500c25daec9c6f…
+source_file,AES-PA-ASES FDE Stack_微重構升級_研究計劃.md,source-manifest.json; research-report.md,REFERENCED,lines=2347; sha256=e2a6df11d89a9851ad27…
+source_file,AES_v1.0.0_全棧完整正式版暨雙核心協同全域微重構升級_研究計劃.md,source-manifest.json; research-report.md,REFERENCED,lines=3095; sha256=0f1883856870eee3ead0…
+source_file,指揮官／PLAN LANE／各審查 LANE_微重構升級_研究計劃.md,source-manifest.json; research-report.md,REFERENCED,lines=1500; sha256=15d5410b97b820697e44…
+CORE_package,CORE-01,core-plan-dag.json; PLAN.md; TASKS.md; research-report.md,PARTIAL_LOCAL,parent=R0-01; deps=
+CORE_package,CORE-02,core-plan-dag.json; PLAN.md; TASKS.md; research-report.md,PARTIAL,parent=R0-04; deps=CORE-01
+CORE_package,CORE-03,core-plan-dag.json; PLAN.md; TASKS.md; research-report.md,PARTIAL_OPEN_P0,parent=R0-05; deps=CORE-01
+CORE_package,CORE-04,core-plan-dag.json; PLAN.md; TASKS.md; research-report.md,PARTIAL_OPEN_P0,"parent=R0-04; deps=CORE-02,CORE-03"
+CORE_package,CORE-05,core-plan-dag.json; PLAN.md; TASKS.md; research-report.md,PARTIAL,parent=R0-03; deps=CORE-01
+CORE_package,CORE-06,core-plan-dag.json; PLAN.md; TASKS.md; research-report.md,MISSING_BLOCKED,"parent=R0-05; deps=CORE-03,CORE-05"
+CORE_package,CORE-07,core-plan-dag.json; PLAN.md; TASKS.md; research-report.md,MISSING_BLOCKED,"parent=R0-05; deps=CORE-03,CORE-06"
+CORE_package,CORE-08,core-plan-dag.json; PLAN.md; TASKS.md; research-report.md,PARTIAL,"parent=R0-15; deps=CORE-05,CORE-07"
+CORE_package,CORE-09,core-plan-dag.json; PLAN.md; TASKS.md; research-report.md,PARTIAL,"parent=R0-13; deps=CORE-02,CORE-04,CORE-05"
+CORE_package,CORE-10,core-plan-dag.json; PLAN.md; TASKS.md; research-report.md,PARTIAL_OPEN_P0,"parent=R0-12; deps=CORE-03,CORE-04,CORE-08"
+CORE_package,CORE-11,core-plan-dag.json; PLAN.md; TASKS.md; research-report.md,OPEN,"parent=R0-17; deps=CORE-05,CORE-09,CORE-10"
+CORE_package,CORE-12,core-plan-dag.json; PLAN.md; TASKS.md; research-report.md,NOT_RUN_FOR_V1,parent=R0-18; deps=CORE-01..CORE-11
+research_gate,inventory,core-plan-dag.json; research-report.md,DONE_LOCAL,not formal research PASS unless explicit
+research_gate,semantic_coverage,core-plan-dag.json; research-report.md,PARTIAL,not formal research PASS unless explicit
+research_gate,independent_evidence,core-plan-dag.json; research-report.md,INSUFFICIENT,not formal research PASS unless explicit
+research_gate,challenge_if_triggered,core-plan-dag.json; research-report.md,RESISTED_LOCAL,not formal research PASS unless explicit
+research_gate,consumer_mapping,core-plan-dag.json; research-report.md,OPEN,not formal research PASS unless explicit
+research_gate,fresh_global_RRR,core-plan-dag.json; research-report.md,NOT_RUN,not formal research PASS unless explicit
+candidate_gate,G01,core-plan-dag.json; PLAN.md,NOT_RUN,formal=NOT_RUN; not a GitHub required check
+candidate_gate,G02,core-plan-dag.json; PLAN.md,PARTIAL_LOCAL,formal=NOT_RUN; not a GitHub required check
+candidate_gate,G03,core-plan-dag.json; PLAN.md,PARTIAL,formal=NOT_RUN; not a GitHub required check
+candidate_gate,G04,core-plan-dag.json; PLAN.md,PARTIAL_OPEN_P0,formal=NOT_RUN; not a GitHub required check
+candidate_gate,G05,core-plan-dag.json; PLAN.md,MISSING_BLOCKED,formal=NOT_RUN; not a GitHub required check
+candidate_gate,G06,core-plan-dag.json; PLAN.md,MISSING_BLOCKED,formal=NOT_RUN; not a GitHub required check
+candidate_gate,G07,core-plan-dag.json; PLAN.md,PARTIAL_LOCAL,formal=NOT_RUN; not a GitHub required check
+candidate_gate,G08,core-plan-dag.json; PLAN.md,PARTIAL_LOCAL,formal=NOT_RUN; not a GitHub required check
+candidate_gate,G09,core-plan-dag.json; PLAN.md,PARTIAL_OLD_SUBJECT,formal=NOT_RUN; not a GitHub required check
+candidate_gate,G10,core-plan-dag.json; PLAN.md,PARTIAL_LOCAL,formal=NOT_RUN; not a GitHub required check
+candidate_gate,G11,core-plan-dag.json; PLAN.md,PARTIAL_LOCAL,formal=NOT_RUN; not a GitHub required check
+candidate_gate,G12,core-plan-dag.json; PLAN.md,PARTIAL_LOCAL,formal=NOT_RUN; not a GitHub required check
+candidate_gate,G13,core-plan-dag.json; PLAN.md,PARTIAL_LOCAL,formal=NOT_RUN; not a GitHub required check
+candidate_gate,G14,core-plan-dag.json; PLAN.md,MISSING_BLOCKED,formal=NOT_RUN; not a GitHub required check
+candidate_gate,G15,core-plan-dag.json; PLAN.md,SOURCE_OPEN_P0,formal=NOT_RUN; not a GitHub required check
+candidate_gate,G16,core-plan-dag.json; PLAN.md,NOT_RUN_FOR_V1,formal=NOT_RUN; not a GitHub required check
+candidate_gate,G17,core-plan-dag.json; PLAN.md,OBSERVED_LOCAL,formal=NOT_RUN; not a GitHub required check
+candidate_gate,G18,core-plan-dag.json; PLAN.md,PARTIAL_CONFIG_ONLY,formal=NOT_RUN; not a GitHub required check
+cr,CR-01,core-plan-dag.json; PLAN.md; TASKS.md,OPEN,Real Codex+Flash host capability untested
+cr,CR-02,core-plan-dag.json; PLAN.md; TASKS.md,OPEN,PLAN role schema/dispatch untested
+cr,CR-03,core-plan-dag.json; PLAN.md; TASKS.md,OPEN,RRR receipt schema uncompiled
+cr,CR-04,core-plan-dag.json; PLAN.md; TASKS.md,OPEN,ABAR receipt schema uncompiled
+cr,CR-05,core-plan-dag.json; PLAN.md; TASKS.md,OPEN,Cross-stage invalidation untested
+cr,CR-06,core-plan-dag.json; PLAN.md; TASKS.md,OPEN,CAS race untested
+cr,CR-07,core-plan-dag.json; PLAN.md; TASKS.md,OPEN,Reviewer actual sandbox unproven
+cr,CR-08,core-plan-dag.json; PLAN.md; TASKS.md,OPEN,New FSAR anchor/raw/seal not generated
+cr,CR-09,core-plan-dag.json; PLAN.md; TASKS.md,OPEN,pytest A1/A2 unpatched
+cr,CR-10,core-plan-dag.json; PLAN.md; TASKS.md,OPEN,106 outcome old-new mapping uncompiled
+cr,CR-11,core-plan-dag.json; PLAN.md; TASKS.md,OPEN,Full attachment semantic coverage not independently proven
+cr,CR-12,core-plan-dag.json; PLAN.md; TASKS.md,OPEN,Historical raw tool outputs missing
+cr,CR-13,core-plan-dag.json; PLAN.md; TASKS.md,OPEN,Tutorial external videos not checked one by one
+cr,CR-14,core-plan-dag.json; PLAN.md; TASKS.md,OPEN,Per-claim two independent external origins incomplete
+cr,CR-15,core-plan-dag.json; PLAN.md; TASKS.md,OPEN,Community popularity/compatibility unmeasured
+cr,CR-16,core-plan-dag.json; PLAN.md; TASKS.md,OPEN,CKRS CLI not run at original authoring
+cr,CR-17,core-plan-dag.json; PLAN.md; TASKS.md,OPEN,Real A/B/C cost unmeasured
+cr,CR-18,core-plan-dag.json; PLAN.md; TASKS.md,OPEN,GitHub ruleset contexts not read back
+cr,CR-19,core-plan-dag.json; PLAN.md; TASKS.md,OPEN,Candidate API integration not executed
+cr,CR-20,core-plan-dag.json; PLAN.md; TASKS.md,OPEN,Owner did not authorize construction
+cr,CR-21,core-plan-dag.json; PLAN.md; TASKS.md,OPEN,Historical ZIP/external originals missing
+cr,CR-22,core-plan-dag.json; PLAN.md; TASKS.md,OPEN,New release remote readback absent
+test_tracking,TT-01P..TT-18N,core-plan-dag.json; TASKS.md,NOT_RUN,36 candidate nodes; tests/test_core_lane_admission.py absent
+external,2026-11-01..2026-12-23 web research,external-research.md; research-report.md,SEARCH_SURFACED_ONLY,SUPPORT only; no direct U1 bytes hash

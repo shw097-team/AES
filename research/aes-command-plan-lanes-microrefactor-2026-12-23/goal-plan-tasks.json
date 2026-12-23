@@ -1,0 +1,931 @@
+{
+  "schema_version": 1,
+  "kind": "GoalPlanTasks",
+  "created_at": "2026-12-23T10:20:00+00:00",
+  "goal": {
+    "objective": "完成「指揮官／PLAN LANE／各審查 LANE」微重構 R0 研究整合、CORE01-CORE12 DAG、現況/意圖/需求/痛點/選型/反證/RCA/限制、PLAN/TASKS、證據與 GitHub 推送；施工與 Release 保持未授權。",
+    "status": "LIMITED",
+    "claim_ceiling": "PLAN_ONLY",
+    "construction_authorized": false,
+    "host_authenticity_verified": false,
+    "canonical_report": "research-report.md"
+  },
+  "plan": {
+    "schema_version": 1,
+    "kind": "AesCommandPlanReviewLanesR0DAG",
+    "created_at": "2026-12-23T10:20:00+00:00",
+    "subject": "6a11fa9870a674c336712f65616215bf11c6e196",
+    "plan_version": "AES-R0-Core plan.1",
+    "main_plan_sha256": "15d5410b97b820697e4424831318b67eb91adfc95c2e7064771401e6a2afbbe2",
+    "status": "LIMITED",
+    "claim_ceiling": "PLAN_ONLY",
+    "construction_authorized": false,
+    "host_authenticity_verified": false,
+    "plan_status": "FAIL-CLOSED",
+    "architecture": {
+      "recommendation": "Thin Commander / single Native Plan / shared independent reviewer",
+      "native_first": true,
+      "no_fourth_runtime": true,
+      "single_writer": "AES Main",
+      "single_active_plan": true,
+      "sole_terminal": "orchestrator.verify_accept(MISSION)",
+      "review_profiles": [
+        "RRR",
+        "ABAR",
+        "TASK_PHASE",
+        "FSAR"
+      ],
+      "background_plan_machine_status": "FAIL-CLOSED / research_status NOT_RUN"
+    },
+    "packages": [
+      {
+        "id": "CORE-01",
+        "parent": "R0-01",
+        "depends_on": [],
+        "question": "Authority/Capability",
+        "artifact": "authority register; exact locator/consumer/conflict disposition",
+        "consumers": [
+          "CORE-02",
+          "CORE-03",
+          "CORE-05"
+        ],
+        "negative": "old blueprint overrides current authorization; unapproved scope",
+        "research_status": "PARTIAL_LOCAL",
+        "next_action": "pin current Owner authorization and reconcile plugin/version/authority register"
+      },
+      {
+        "id": "CORE-02",
+        "parent": "R0-04",
+        "depends_on": [
+          "CORE-01"
+        ],
+        "question": "Native overlap",
+        "artifact": "KEEP/MERGE/RETIRE register with counterevidence and actual consumer",
+        "consumers": [
+          "CORE-04",
+          "CORE-09"
+        ],
+        "negative": "new scheduler or resident Commander",
+        "research_status": "PARTIAL",
+        "next_action": "build native call-site overlap inventory and measure duplicate reasoning"
+      },
+      {
+        "id": "CORE-03",
+        "parent": "R0-05",
+        "depends_on": [
+          "CORE-01"
+        ],
+        "question": "Lifecycle",
+        "artifact": "state-transition table and sole-terminal proof; guards/raw per edge",
+        "consumers": [
+          "CORE-06",
+          "CORE-07",
+          "CORE-10"
+        ],
+        "negative": "direct ACCEPT; resume reset; second ACCEPTED state",
+        "research_status": "PARTIAL_OPEN_P0",
+        "next_action": "fix/decide RoundGuard ACCEPTED guard and unify mission/effect state transitions"
+      },
+      {
+        "id": "CORE-04",
+        "parent": "R0-04",
+        "depends_on": [
+          "CORE-02",
+          "CORE-03"
+        ],
+        "question": "Planning boundary",
+        "artifact": "single plan revision contract; L0/L1/L2 applicability",
+        "consumers": [
+          "CORE-09",
+          "CORE-10"
+        ],
+        "negative": "second ACTIVE plan; child canonical write; coarse invalidation",
+        "research_status": "PARTIAL_OPEN_P0",
+        "next_action": "implement affected-only invalidation or record approved global fail-closed CR; test CAS race"
+      },
+      {
+        "id": "CORE-05",
+        "parent": "R0-03",
+        "depends_on": [
+          "CORE-01"
+        ],
+        "question": "Host qualification",
+        "artifact": "host matrix (supported/unsupported/unknown) with raw hashes",
+        "consumers": [
+          "CORE-06",
+          "CORE-08",
+          "CORE-11"
+        ],
+        "negative": "fabricated child; TOML as sandbox; caller token as host proof",
+        "research_status": "PARTIAL",
+        "next_action": "bind real host raw export and explicit LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED claim ceiling"
+      },
+      {
+        "id": "CORE-06",
+        "parent": "R0-05",
+        "depends_on": [
+          "CORE-03",
+          "CORE-05"
+        ],
+        "question": "RRR",
+        "artifact": "RRR profile; ADMITTED_FOR_AMBP/HOLD; fresh review",
+        "consumers": [
+          "CORE-07",
+          "CORE-12"
+        ],
+        "negative": "report existence grants admission; no fresh reviewer",
+        "research_status": "MISSING_BLOCKED",
+        "next_action": "define/compile RRR schema/verdict/consumer and exact tests; currently absent"
+      },
+      {
+        "id": "CORE-07",
+        "parent": "R0-05",
+        "depends_on": [
+          "CORE-03",
+          "CORE-06"
+        ],
+        "question": "ABAR",
+        "artifact": "ABAR profile; preconstruction admission; reject FSAR substitution",
+        "consumers": [
+          "CORE-08",
+          "CORE-12"
+        ],
+        "negative": "missing AC/stale digest still granted; FSAR substituted for ABAR",
+        "research_status": "MISSING_BLOCKED",
+        "next_action": "define/compile ABAR profile and pre-grant reviewer receipt; currently absent"
+      },
+      {
+        "id": "CORE-08",
+        "parent": "R0-15",
+        "depends_on": [
+          "CORE-05",
+          "CORE-07"
+        ],
+        "question": "FSAR/Task",
+        "artifact": "shared reviewer profile; Task/Phase local vs FSAR global distinct",
+        "consumers": [
+          "CORE-12"
+        ],
+        "negative": "partial PASS used as full; same maker; Oracle edit; self-declared isolation",
+        "research_status": "PARTIAL",
+        "next_action": "add shared reviewer profiles and real isolation/stale-invalidation evidence; only FSAR exists"
+      },
+      {
+        "id": "CORE-09",
+        "parent": "R0-13",
+        "depends_on": [
+          "CORE-02",
+          "CORE-04",
+          "CORE-05"
+        ],
+        "question": "JIT composition",
+        "artifact": "seven-duty applicability matrix; consumer receipt; retirement conditions",
+        "consumers": [
+          "CORE-11",
+          "CORE-12"
+        ],
+        "negative": "unconsumed artifact; hardcoded unknown semantics; stale prefab",
+        "research_status": "PARTIAL",
+        "next_action": "add context/skill/prefab/trajectory/harness composition; routing alone is not composition"
+      },
+      {
+        "id": "CORE-10",
+        "parent": "R0-12",
+        "depends_on": [
+          "CORE-03",
+          "CORE-04",
+          "CORE-08"
+        ],
+        "question": "Recovery/invalidation",
+        "artifact": "earliest-affected stage graph; preserve unaffected outcomes",
+        "consumers": [
+          "CORE-11",
+          "CORE-12"
+        ],
+        "negative": "blind retry; fourth round; third strategy; persisted review never invalidated",
+        "research_status": "PARTIAL_OPEN_P0",
+        "next_action": "add persisted review invalidation and affected-only plan recovery"
+      },
+      {
+        "id": "CORE-11",
+        "parent": "R0-17",
+        "depends_on": [
+          "CORE-05",
+          "CORE-09",
+          "CORE-10"
+        ],
+        "question": "Convergence",
+        "artifact": "CEE descriptive ledger; missing telemetry=null; no superiority claim",
+        "consumers": [
+          "CORE-12"
+        ],
+        "negative": "zero-accepted division; omitted reviewer cost; benchmark as local evidence",
+        "research_status": "OPEN",
+        "next_action": "collect matched Native/r12/candidate telemetry under same host/model/budget/holdout"
+      },
+      {
+        "id": "CORE-12",
+        "parent": "R0-18",
+        "depends_on": [
+          "CORE-01..CORE-11"
+        ],
+        "question": "SBB/handoff",
+        "artifact": "canonical report section + AMBP candidate requirements; fresh global RRR",
+        "consumers": [
+          "global R0-18"
+        ],
+        "negative": "self-approve construction; duplicate AMBP; subdomain treated as global PASS",
+        "research_status": "NOT_RUN_FOR_V1",
+        "next_action": "after CORE01-11 and external R0 inputs, perform fresh global RRR; no v1 construction"
+      }
+    ],
+    "required_research_gates": [
+      {
+        "id": "inventory",
+        "status": "DONE_LOCAL"
+      },
+      {
+        "id": "semantic_coverage",
+        "status": "PARTIAL"
+      },
+      {
+        "id": "independent_evidence",
+        "status": "INSUFFICIENT"
+      },
+      {
+        "id": "challenge_if_triggered",
+        "status": "RESISTED_LOCAL"
+      },
+      {
+        "id": "consumer_mapping",
+        "status": "OPEN"
+      },
+      {
+        "id": "fresh_global_RRR",
+        "status": "NOT_RUN"
+      }
+    ],
+    "candidate_construction_gates": [
+      {
+        "id": "G01",
+        "pass": "authority exact",
+        "fail": "unauthorized scope",
+        "formal_status": "NOT_RUN",
+        "observed_status": "NOT_RUN",
+        "evidence_note": "baseline authority observed; no v1 Owner CR"
+      },
+      {
+        "id": "G02",
+        "pass": "one active plan CAS",
+        "fail": "stale revision / second plan",
+        "formal_status": "NOT_RUN",
+        "observed_status": "PARTIAL_LOCAL",
+        "evidence_note": "plan_registry single ACTIVE + CAS; race untested"
+      },
+      {
+        "id": "G03",
+        "pass": "proposal only",
+        "fail": "child canonical write",
+        "formal_status": "NOT_RUN",
+        "observed_status": "PARTIAL",
+        "evidence_note": "Main writer rule; no dedicated planner role schema"
+      },
+      {
+        "id": "G04",
+        "pass": "valid applicability",
+        "fail": "file exists but stale",
+        "formal_status": "NOT_RUN",
+        "observed_status": "PARTIAL_OPEN_P0",
+        "evidence_note": "digest rejection exists; revise invalidation is global"
+      },
+      {
+        "id": "G05",
+        "pass": "RRR critical gaps resolved",
+        "fail": "missing feasibility/source",
+        "formal_status": "NOT_RUN",
+        "observed_status": "MISSING_BLOCKED",
+        "evidence_note": "no RRR module/schema/verdict in AES repo"
+      },
+      {
+        "id": "G06",
+        "pass": "ABAR exact approved design",
+        "fail": "missing Oracle/DAG/SBB",
+        "formal_status": "NOT_RUN",
+        "observed_status": "MISSING_BLOCKED",
+        "evidence_note": "no ABAR module/schema/verdict in AES repo"
+      },
+      {
+        "id": "G07",
+        "pass": "review isolation verified",
+        "fail": "same maker or mutated snapshot",
+        "formal_status": "NOT_RUN",
+        "observed_status": "PARTIAL_LOCAL",
+        "evidence_note": "receipt booleans + digest checks; no host/sandbox proof"
+      },
+      {
+        "id": "G08",
+        "pass": "task exact raw",
+        "fail": "wrong case or fake PASS",
+        "formal_status": "NOT_RUN",
+        "observed_status": "PARTIAL_LOCAL",
+        "evidence_note": "existing tests collect only; no formal run"
+      },
+      {
+        "id": "G09",
+        "pass": "FSAR full outcome universe",
+        "fail": "partial phase substituted",
+        "formal_status": "NOT_RUN",
+        "observed_status": "PARTIAL_OLD_SUBJECT",
+        "evidence_note": "r12 FSAR only; old subject/7 advisory"
+      },
+      {
+        "id": "G10",
+        "pass": "grant/lease/scope exact",
+        "fail": "expired or overlapping",
+        "formal_status": "NOT_RUN",
+        "observed_status": "PARTIAL_LOCAL",
+        "evidence_note": "orchestrator/grant code exists; no live host run"
+      },
+      {
+        "id": "G11",
+        "pass": "bounded recovery",
+        "fail": "fourth round / third strategy",
+        "formal_status": "NOT_RUN",
+        "observed_status": "PARTIAL_LOCAL",
+        "evidence_note": "RoundGuard tests exist; not executed"
+      },
+      {
+        "id": "G12",
+        "pass": "effect reconciliation",
+        "fail": "blind retry UNKNOWN",
+        "formal_status": "NOT_RUN",
+        "observed_status": "PARTIAL_LOCAL",
+        "evidence_note": "RoundGuard/effects_v2 code; no live crash matrix"
+      },
+      {
+        "id": "G13",
+        "pass": "host claim truthful",
+        "fail": "fabricated child/attestation",
+        "formal_status": "NOT_RUN",
+        "observed_status": "PARTIAL_LOCAL",
+        "evidence_note": "host_adapter raw parser; AES_HOST_RAW_ROOT unset"
+      },
+      {
+        "id": "G14",
+        "pass": "JIT prefab applicability",
+        "fail": "stale prefab or omitted constraint",
+        "formal_status": "NOT_RUN",
+        "observed_status": "MISSING_BLOCKED",
+        "evidence_note": "routing/TRC only; no prefab/harness composition"
+      },
+      {
+        "id": "G15",
+        "pass": "sole terminal",
+        "fail": "RoundGuard direct ACCEPT",
+        "formal_status": "NOT_RUN",
+        "observed_status": "SOURCE_OPEN_P0",
+        "evidence_note": "round_guard.finish writes own missions.state=ACCEPTED without terminal/scope guard"
+      },
+      {
+        "id": "G16",
+        "pass": "package and readback exact",
+        "fail": "manifest/version mismatch",
+        "formal_status": "NOT_RUN",
+        "observed_status": "NOT_RUN_FOR_V1",
+        "evidence_note": "no v1 package or authorized target readback"
+      },
+      {
+        "id": "G17",
+        "pass": "history preserved",
+        "fail": "old evidence/tag overwritten",
+        "formal_status": "NOT_RUN",
+        "observed_status": "OBSERVED_LOCAL",
+        "evidence_note": "history untouched in read-only audit; formal gate not run"
+      },
+      {
+        "id": "G18",
+        "pass": "CEE descriptive",
+        "fail": "relative superiority gate",
+        "formal_status": "NOT_RUN",
+        "observed_status": "PARTIAL_CONFIG_ONLY",
+        "evidence_note": "aes-joint.json DESCRIPTIVE_ONLY; no matched telemetry"
+      }
+    ],
+    "tt_nodes": {
+      "range": "TT-01P..TT-18N",
+      "count": 36,
+      "path": "tests/test_core_lane_admission.py",
+      "exists_in_repo": false,
+      "status": "NOT_RUN"
+    },
+    "cr_risks": [
+      {
+        "id": "CR-01",
+        "risk": "Real Codex+Flash host capability untested",
+        "block_or_degrade": "HOLD strict native; serial/LIMITED",
+        "status": "OPEN",
+        "severity": "UNCLASSIFIED_IN_PLAN"
+      },
+      {
+        "id": "CR-02",
+        "risk": "PLAN role schema/dispatch untested",
+        "block_or_degrade": "do not enable specialized planner role",
+        "status": "OPEN",
+        "severity": "UNCLASSIFIED_IN_PLAN"
+      },
+      {
+        "id": "CR-03",
+        "risk": "RRR receipt schema uncompiled",
+        "block_or_degrade": "no AMBP admission claim",
+        "status": "OPEN",
+        "severity": "UNCLASSIFIED_IN_PLAN"
+      },
+      {
+        "id": "CR-04",
+        "risk": "ABAR receipt schema uncompiled",
+        "block_or_degrade": "no v1 construction admission",
+        "status": "OPEN",
+        "severity": "UNCLASSIFIED_IN_PLAN"
+      },
+      {
+        "id": "CR-05",
+        "risk": "Cross-stage invalidation untested",
+        "block_or_degrade": "conservatively invalidate affected artifacts",
+        "status": "OPEN",
+        "severity": "UNCLASSIFIED_IN_PLAN"
+      },
+      {
+        "id": "CR-06",
+        "risk": "CAS race untested",
+        "block_or_degrade": "do not accept new proposal race",
+        "status": "OPEN",
+        "severity": "UNCLASSIFIED_IN_PLAN"
+      },
+      {
+        "id": "CR-07",
+        "risk": "Reviewer actual sandbox unproven",
+        "block_or_degrade": "no host independence claim",
+        "status": "OPEN",
+        "severity": "UNCLASSIFIED_IN_PLAN"
+      },
+      {
+        "id": "CR-08",
+        "risk": "New FSAR anchor/raw/seal not generated",
+        "block_or_degrade": "no new release",
+        "status": "OPEN",
+        "severity": "UNCLASSIFIED_IN_PLAN"
+      },
+      {
+        "id": "CR-09",
+        "risk": "pytest A1/A2 unpatched",
+        "block_or_degrade": "do not accept ambiguous raw",
+        "status": "OPEN",
+        "severity": "UNCLASSIFIED_IN_PLAN"
+      },
+      {
+        "id": "CR-10",
+        "risk": "106 outcome old-new mapping uncompiled",
+        "block_or_degrade": "do not shrink denominator",
+        "status": "OPEN",
+        "severity": "UNCLASSIFIED_IN_PLAN"
+      },
+      {
+        "id": "CR-11",
+        "risk": "Full attachment semantic coverage not independently proven",
+        "block_or_degrade": "research candidate only",
+        "status": "OPEN",
+        "severity": "UNCLASSIFIED_IN_PLAN"
+      },
+      {
+        "id": "CR-12",
+        "risk": "Historical raw tool outputs missing",
+        "block_or_degrade": "do not invent history",
+        "status": "OPEN",
+        "severity": "UNCLASSIFIED_IN_PLAN"
+      },
+      {
+        "id": "CR-13",
+        "risk": "Tutorial external videos not checked one by one",
+        "block_or_degrade": "SUPPORT index only",
+        "status": "OPEN",
+        "severity": "UNCLASSIFIED_IN_PLAN"
+      },
+      {
+        "id": "CR-14",
+        "risk": "Per-claim two independent external origins incomplete",
+        "block_or_degrade": "UNVERIFIED not promoted",
+        "status": "OPEN",
+        "severity": "UNCLASSIFIED_IN_PLAN"
+      },
+      {
+        "id": "CR-15",
+        "risk": "Community popularity/compatibility unmeasured",
+        "block_or_degrade": "do not install new wheels",
+        "status": "OPEN",
+        "severity": "UNCLASSIFIED_IN_PLAN"
+      },
+      {
+        "id": "CR-16",
+        "risk": "CKRS CLI not run at original authoring",
+        "block_or_degrade": "no full toolchain claim; this run ran some CLI only at LIMITED",
+        "status": "OPEN",
+        "severity": "UNCLASSIFIED_IN_PLAN"
+      },
+      {
+        "id": "CR-17",
+        "risk": "Real A/B/C cost unmeasured",
+        "block_or_degrade": "CEE descriptive only",
+        "status": "OPEN",
+        "severity": "UNCLASSIFIED_IN_PLAN"
+      },
+      {
+        "id": "CR-18",
+        "risk": "GitHub ruleset contexts not read back",
+        "block_or_degrade": "do not change required checks",
+        "status": "OPEN",
+        "severity": "UNCLASSIFIED_IN_PLAN"
+      },
+      {
+        "id": "CR-19",
+        "risk": "Candidate API integration not executed",
+        "block_or_degrade": "pure function is not runtime PASS",
+        "status": "OPEN",
+        "severity": "UNCLASSIFIED_IN_PLAN"
+      },
+      {
+        "id": "CR-20",
+        "risk": "Owner did not authorize construction",
+        "block_or_degrade": "do not edit repo for v1 construction",
+        "status": "OPEN",
+        "severity": "UNCLASSIFIED_IN_PLAN"
+      },
+      {
+        "id": "CR-21",
+        "risk": "Historical ZIP/external originals missing",
+        "block_or_degrade": "no complete provenance claim",
+        "status": "OPEN",
+        "severity": "UNCLASSIFIED_IN_PLAN"
+      },
+      {
+        "id": "CR-22",
+        "risk": "New release remote readback absent",
+        "block_or_degrade": "do not claim v1 release",
+        "status": "OPEN",
+        "severity": "UNCLASSIFIED_IN_PLAN"
+      }
+    ],
+    "cj_obligations": {
+      "range": "CJ-01..CJ-40",
+      "count": 40,
+      "status": "INDEXED_NOT_INDIVIDUALLY_ADJUDICATED"
+    },
+    "four_core_gaps": [
+      "CORE_RRR_ABAR_ROLE_PROFILES_MISSING",
+      "CORE_SOLE_TERMINAL_ROUNDGUARD_SECOND_ACCEPTED",
+      "CORE_PLAN_INVALIDATION_GLOBAL_AND_NO_PERSISTED_REVIEW_INVALIDATION",
+      "CORE_HOST_JIT_COMPOSITION_CONVERGENCE_EVIDENCE"
+    ],
+    "release_blocked": true,
+    "version_facts": {
+      "aes": "0.11.0 / 2026.12.22-r12",
+      "ckrs_mounted": "0.7.0 tree 5419ce27... (expected product pin 0.6.0 tree 6ec12a4d...) BINDING_MISMATCH",
+      "pa_plugin_dist": "Blueprint Compiler 0.4.0 / FDE 0.2.0; AES labels 0.5.0 / 0.4.0",
+      "pa_repo": "HEAD cca5fbe...; pre-existing dirty src/pa_ases/compiler.py (+6 lines)"
+    }
+  },
+  "tasks": {
+    "schema_version": 1,
+    "kind": "AesCommandPlanReviewLanesR0Tasks",
+    "created_at": "2026-12-23T10:20:00+00:00",
+    "research_status": "LIMITED",
+    "claim_ceiling": "PLAN_ONLY",
+    "construction_authorized": false,
+    "host_authenticity_verified": false,
+    "done_local": [
+      {
+        "id": "CORE-ENV-01",
+        "action": "AES/CKRS version, doctor (with ckrs-root), loop status, manifest verify",
+        "status": "DONE_LOCAL",
+        "evidence": "aes-version.json; aes-doctor-ckrs.json; aes-loop-status.json; aes-manifest-verify.json"
+      },
+      {
+        "id": "CORE-ENV-02",
+        "action": "PA/CKRS/AES head, plugin-dist versions, ZIP hashes, cache bindings",
+        "status": "DONE_LOCAL",
+        "evidence": "paases-head.txt; paases-repo-status.txt; ckrs-version.json; aes-head.txt"
+      },
+      {
+        "id": "CORE-ENV-03",
+        "action": "pre-existing PA compiler.py dirty preserved",
+        "status": "DONE_LOCAL",
+        "evidence": "paases-repo-status.txt"
+      },
+      {
+        "id": "CORE-METHOD-01",
+        "action": "CKRS brief->jit-init O0-O8; exact searches CORE-12 15 hits / ABAR 749 hits",
+        "status": "DONE_LOCAL",
+        "evidence": "brief.json; jit-state.json; searches/core12/query-ledger.json; searches/abar/query-ledger.json"
+      },
+      {
+        "id": "CORE-LANE-01",
+        "action": "3 native read-only subagents: plan, cross-doc/prior, repo/runtime",
+        "status": "DONE_LOCAL",
+        "evidence": "native-plan/native-plan.json; native-plan/lane-1.md; native-plan/lane-2.md; native-plan/lane-3.md"
+      },
+      {
+        "id": "CORE-EXT-01",
+        "action": "2026-11-01+ web search and attachment-cited support/counterevidence",
+        "status": "DONE_LOCAL",
+        "evidence": "external-research.md"
+      },
+      {
+        "id": "CORE-CODE-01",
+        "action": "source/runtime audit and pytest --collect-only 279 collected/27 files (no pytest run)",
+        "status": "DONE_LOCAL",
+        "evidence": "pytest-collect-only.txt; coverage-outline.md"
+      },
+      {
+        "id": "CORE-CANON-01",
+        "action": "canonical research-report.md and strict report audit",
+        "status": "DONE_LOCAL",
+        "evidence": "research-report.md; report-audit.json"
+      },
+      {
+        "id": "CORE-EVID-01",
+        "action": "evidence-verify 2 claims/8 records->1 origin/2 INSUFFICIENT; challenge 4 candidates RESISTED",
+        "status": "DONE_LOCAL",
+        "evidence": "evidence-case.json; evidence/evidence-result.json; challenge-case.json; challenges/o6/challenge-result.json"
+      },
+      {
+        "id": "CORE-GAP-01",
+        "action": "four core gaps -> O1b/O3b targeted re-read; residual gaps OPEN",
+        "status": "DONE_LOCAL",
+        "evidence": "gap-closure.md"
+      },
+      {
+        "id": "CORE-PLAN-01",
+        "action": "CORE01-12 DAG, gates, CRs, coverage/gap matrices",
+        "status": "DONE_LOCAL",
+        "evidence": "core-plan-dag.json; PLAN.md; TASKS.md; coverage-matrix.csv; current-state-gap-matrix.csv"
+      },
+      {
+        "id": "CORE-DELIV-01",
+        "action": "source manifest, evidence ledger, reverse audit, manifest verify",
+        "status": "DONE_LOCAL",
+        "evidence": "source-manifest.json; evidence-ledger.md; reverse-audit.md; delivery-manifest.json"
+      }
+    ],
+    "packages": [
+      {
+        "id": "CORE-01",
+        "status": "PARTIAL_LOCAL",
+        "artifact": "authority register; exact locator/consumer/conflict disposition",
+        "next_action": "pin current Owner authorization and reconcile plugin/version/authority register"
+      },
+      {
+        "id": "CORE-02",
+        "status": "PARTIAL",
+        "artifact": "KEEP/MERGE/RETIRE register with counterevidence and actual consumer",
+        "next_action": "build native call-site overlap inventory and measure duplicate reasoning"
+      },
+      {
+        "id": "CORE-03",
+        "status": "PARTIAL_OPEN_P0",
+        "artifact": "state-transition table and sole-terminal proof; guards/raw per edge",
+        "next_action": "fix/decide RoundGuard ACCEPTED guard and unify mission/effect state transitions"
+      },
+      {
+        "id": "CORE-04",
+        "status": "PARTIAL_OPEN_P0",
+        "artifact": "single plan revision contract; L0/L1/L2 applicability",
+        "next_action": "implement affected-only invalidation or record approved global fail-closed CR; test CAS race"
+      },
+      {
+        "id": "CORE-05",
+        "status": "PARTIAL",
+        "artifact": "host matrix (supported/unsupported/unknown) with raw hashes",
+        "next_action": "bind real host raw export and explicit LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED claim ceiling"
+      },
+      {
+        "id": "CORE-06",
+        "status": "MISSING_BLOCKED",
+        "artifact": "RRR profile; ADMITTED_FOR_AMBP/HOLD; fresh review",
+        "next_action": "define/compile RRR schema/verdict/consumer and exact tests; currently absent"
+      },
+      {
+        "id": "CORE-07",
+        "status": "MISSING_BLOCKED",
+        "artifact": "ABAR profile; preconstruction admission; reject FSAR substitution",
+        "next_action": "define/compile ABAR profile and pre-grant reviewer receipt; currently absent"
+      },
+      {
+        "id": "CORE-08",
+        "status": "PARTIAL",
+        "artifact": "shared reviewer profile; Task/Phase local vs FSAR global distinct",
+        "next_action": "add shared reviewer profiles and real isolation/stale-invalidation evidence; only FSAR exists"
+      },
+      {
+        "id": "CORE-09",
+        "status": "PARTIAL",
+        "artifact": "seven-duty applicability matrix; consumer receipt; retirement conditions",
+        "next_action": "add context/skill/prefab/trajectory/harness composition; routing alone is not composition"
+      },
+      {
+        "id": "CORE-10",
+        "status": "PARTIAL_OPEN_P0",
+        "artifact": "earliest-affected stage graph; preserve unaffected outcomes",
+        "next_action": "add persisted review invalidation and affected-only plan recovery"
+      },
+      {
+        "id": "CORE-11",
+        "status": "OPEN",
+        "artifact": "CEE descriptive ledger; missing telemetry=null; no superiority claim",
+        "next_action": "collect matched Native/r12/candidate telemetry under same host/model/budget/holdout"
+      },
+      {
+        "id": "CORE-12",
+        "status": "NOT_RUN_FOR_V1",
+        "artifact": "canonical report section + AMBP candidate requirements; fresh global RRR",
+        "next_action": "after CORE01-11 and external R0 inputs, perform fresh global RRR; no v1 construction"
+      }
+    ],
+    "open_actions": [
+      {
+        "id": "LOCAL-CR-01",
+        "action": "RoundGuard.finish(ACCEPTED) writes own missions.state=ACCEPTED without terminal/scope check; decide/fix sole-terminal guard",
+        "priority": "P0",
+        "owner_package": "CORE-03/G15",
+        "status": "BLOCKED_OWNER_DECISION"
+      },
+      {
+        "id": "LOCAL-CR-02",
+        "action": "plan_registry.revise_plan revokes all old plan_revision tickets/grants/leases/results instead of affected set",
+        "priority": "P0",
+        "owner_package": "CORE-04/CORE-10/G04",
+        "status": "OPEN"
+      },
+      {
+        "id": "LOCAL-CR-03",
+        "action": "reviewer_receipts/acceptance_bindings have no persisted invalidation; add affected review invalidation",
+        "priority": "P0",
+        "owner_package": "CORE-10/G07/G09",
+        "status": "OPEN"
+      },
+      {
+        "id": "LOCAL-CR-04",
+        "action": "RRR/ABAR profile/schema/verdict/consumer and test_core_lane_admission.py missing",
+        "priority": "P0",
+        "owner_package": "CORE-06/CORE-07/G05/G06",
+        "status": "BLOCKED_OWNER_DECISION"
+      },
+      {
+        "id": "LOCAL-CR-05",
+        "action": "Reviewer/host isolation relies on caller boolean; real host raw sandbox evidence absent",
+        "priority": "P0",
+        "owner_package": "CORE-05/CORE-08/G07/G13",
+        "status": "OPEN"
+      },
+      {
+        "id": "LOCAL-CR-06",
+        "action": "JIT composition is routing/TRC receipts only; no context/skill/prefab/harness implementation",
+        "priority": "P1",
+        "owner_package": "CORE-09/G14",
+        "status": "OPEN"
+      },
+      {
+        "id": "LOCAL-CR-07",
+        "action": "Version identity and cross-core bindings still inconsistent; resolve before ABAR",
+        "priority": "P0",
+        "owner_package": "CORE-01/CORE-07",
+        "status": "BLOCKED_OWNER_DECISION"
+      },
+      {
+        "id": "CR-01",
+        "action": "Real Codex+Flash host capability untested",
+        "priority": "UNCLASSIFIED",
+        "owner_package": "CORE-05",
+        "status": "OPEN"
+      },
+      {
+        "id": "CR-02",
+        "action": "PLAN role schema/dispatch untested",
+        "priority": "UNCLASSIFIED",
+        "owner_package": "CORE-02/CORE-04",
+        "status": "OPEN"
+      },
+      {
+        "id": "CR-03",
+        "action": "RRR receipt schema uncompiled",
+        "priority": "UNCLASSIFIED",
+        "owner_package": "CORE-06",
+        "status": "OPEN"
+      },
+      {
+        "id": "CR-04",
+        "action": "ABAR receipt schema uncompiled",
+        "priority": "UNCLASSIFIED",
+        "owner_package": "CORE-07",
+        "status": "OPEN"
+      },
+      {
+        "id": "CR-05",
+        "action": "Cross-stage invalidation untested",
+        "priority": "UNCLASSIFIED",
+        "owner_package": "CORE-10",
+        "status": "OPEN"
+      },
+      {
+        "id": "CR-06",
+        "action": "CAS race untested",
+        "priority": "UNCLASSIFIED",
+        "owner_package": "CORE-04",
+        "status": "OPEN"
+      },
+      {
+        "id": "CR-07",
+        "action": "Reviewer actual sandbox unproven",
+        "priority": "UNCLASSIFIED",
+        "owner_package": "CORE-08",
+        "status": "OPEN"
+      },
+      {
+        "id": "CR-09",
+        "action": "pytest A1/A2 unpatched",
+        "priority": "UNCLASSIFIED",
+        "owner_package": "CORE-08",
+        "status": "OPEN"
+      },
+      {
+        "id": "CR-10",
+        "action": "106 outcome old-new mapping uncompiled",
+        "priority": "UNCLASSIFIED",
+        "owner_package": "CORE-12",
+        "status": "OPEN"
+      },
+      {
+        "id": "CR-16",
+        "action": "CKRS CLI not run at original authoring; this run only local research CLI",
+        "priority": "UNCLASSIFIED",
+        "owner_package": "CORE-01",
+        "status": "PARTIAL_LOCAL"
+      },
+      {
+        "id": "CR-18",
+        "action": "GitHub ruleset contexts not read back",
+        "priority": "UNCLASSIFIED",
+        "owner_package": "CORE-12",
+        "status": "OPEN"
+      },
+      {
+        "id": "CR-20",
+        "action": "Owner did not authorize construction",
+        "priority": "UNCLASSIFIED",
+        "owner_package": "CORE-12",
+        "status": "OPEN"
+      },
+      {
+        "id": "CR-22",
+        "action": "New release remote readback absent",
+        "priority": "UNCLASSIFIED",
+        "owner_package": "CORE-12",
+        "status": "OPEN"
+      }
+    ],
+    "future_blocked": [
+      {
+        "id": "CORE-BUILD-01",
+        "action": "Owner CR -> AMBP compile -> fresh ABAR -> AES Grant",
+        "status": "BLOCKED_NOT_AUTHORIZED"
+      },
+      {
+        "id": "CORE-BUILD-02",
+        "action": "implement RRR/ABAR shared reviewer profiles with exact tests",
+        "status": "BLOCKED_NOT_AUTHORIZED"
+      },
+      {
+        "id": "CORE-BUILD-03",
+        "action": "fix sole-terminal RoundGuard gap and persisted invalidation",
+        "status": "BLOCKED_NOT_AUTHORIZED"
+      },
+      {
+        "id": "CORE-BUILD-04",
+        "action": "real host raw qualification/E2E and matched telemetry",
+        "status": "BLOCKED_NOT_AUTHORIZED"
+      },
+      {
+        "id": "CORE-BUILD-05",
+        "action": "fresh FSOC/Oracle/FSAR, unique Mission acceptance, separate release grant",
+        "status": "BLOCKED_NOT_AUTHORIZED"
+      }
+    ],
+    "summary": {
+      "done_local_count": 12,
+      "package_count": 12,
+      "open_action_count": 20,
+      "future_blocked_count": 5,
+      "formal_research_gates_passed": 0,
+      "formal_engineering_gates_passed": 0,
+      "formal_tt_nodes_passed": 0
+    }
+  }
+}

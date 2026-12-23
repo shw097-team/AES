@@ -1,0 +1,3 @@
+# Lane 3 — Repo and runtime audit (read-only)
+
+Audit AES main `6a11fa9870a674c336712f65616215bf11c6e196` (0.11.0/r12) and relevant plugin/repo state for Commander/PLAN/reviewer responsibilities. Inspect AGENTS, profile, lock, `.codex/agents/aes_scope_reviewer.toml`, plan_registry, orchestrator, round_guard, host_adapter, delegation, full_scope, capability_routing, loop_audit, purpose, tests, validate workflow, local and mounted plugin metadata, PA-ASES dirty state. Separate OBSERVED source facts from unverified host claims; report gaps vs CORE-01..12 and G01..G18. No file edits, cleaning or push.

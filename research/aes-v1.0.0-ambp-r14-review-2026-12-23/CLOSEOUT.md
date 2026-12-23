@@ -10,7 +10,7 @@
 - **r14 修補**：DAG 施工順序 E01←G06(T204); G07←T204+T148+T149; G08←T205+T149; 208/208 DAG↔REQ 反向 trace；v1 AC 24×2 專屬正反 predicate + REQ-specific planned test node; PACK03 現行 v1 與 r12 lineage 分區；PACK04 pipe 轉義 T75 恢復; tools 229 canonical union 對齊 r10/r12：alias 合併、disposition 防降級 override、30 ADR 全綁定、required_by workstream union; destructive-gap 真 validator 負例；review 綁 bundle/content/sources digest；checker negative generator 持久化; acceptance/cases.tsv 繼承 r12 phase/status (177) + v1 PLANNED_V1 (51)；source-index 354 files 限 8 roots; feasibility/single-owner/native-e2e/unattended/conflict/blocker/governance 改由 contracts/DAG/registry 實算與 invariant/CR validator。
 - **進度/交付**：- 3 並行唯讀子代理 + 主執行緒獨立審查；r13 套件唯讀保留。
 - r14/fresh review ACCEPT（sha256 `d2fb53965e4148fe7f390f336fa1c59bcc6de8985838b3df875b69baee76fdf7`）；final-gate PASS（18/18）；destructive negatives 19、checker negative 4×2；CLEANUP-MANIFEST。
-- 交付：本地 delivery manifest/SHA256SUMS/secret scan 已備妥；GitHub push/remote readback 尚待 Owner 於對話中明確批准（先前自動審批已要求精確目的地核准；未偽造完成）。
+- 交付：GitHub r14 branch push、remote readback、verify_delivery 已完成。
 - **遠端交付**：交付分支 `research/aes-v1.0.0-ambp-r14-2026-12-23`；最終 commit/remote readback 以 `delivery/remote-readback.json`、`delivery/readback-verification.json` 動態 receipts 為準。
 - **誠實邊界**：`TEST_ENV_ONLY`；`host_authenticity_verified=false`；`LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED`；CEE `DESCRIPTIVE_ONLY`；v1 runtime/Release 未實作；真 Native E2E/install/rollback/242 語義/AIKD raw 等 CR_OPEN（見 `checks/remediation-log.md`）。
 - **本地套件**：`C:\Projects\Agent_Workspace\AES_Workspace\research\aes-v1.0.0-ambp-r14-review-2026-12-23\`；前置 r13 原樣保留。

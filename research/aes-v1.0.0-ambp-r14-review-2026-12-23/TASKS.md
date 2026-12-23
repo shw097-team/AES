@@ -1,6 +1,6 @@
 # TASKS — AES v1.0.0 全棧 AMBP r14 動態任務清單
 
-狀態：`AMBP_ADMITTED_LOCAL_DELIVERY_PENDING_APPROVAL`（Main 維護）
+狀態：`DONE_CLOSED`（Main 維護）
 
 | ID | 依賴 | 工作 | 狀態 | 證據 |
 |---|---|---|---|---|
@@ -15,8 +15,8 @@
 | T08 | — | Fresh independent review of exact bundle/content/sources digest | DONE | `checks/independent-review.json` |
 | T09 | — | blocking → RCA→patch→recompile→negative+regression→fresh re-review | DONE | `review rounds` |
 | T10 | — | 最終 self-check 綁 fresh ACCEPT；同步狀態/文件/counts | DONE | `checks/final-gate.json、checks/summary.json` |
-| T11 | — | 交付 manifest/SHA256SUMS/secret scan；GitHub branch push + remote readback | PENDING_OWNER_PUSH_APPROVAL | `delivery/` |
-| T12 | — | 工程衛生、CLEANUP-MANIFEST、CLOSEOUT/HANDOFF、最終 readback | PENDING_OWNER_PUSH_APPROVAL | `CLOSEOUT.md、HANDOFF.md` |
+| T11 | — | 交付 manifest/SHA256SUMS/secret scan；GitHub branch push + remote readback | DONE | `delivery/` |
+| T12 | — | 工程衛生、CLEANUP-MANIFEST、CLOSEOUT/HANDOFF、最終 readback | DONE | `CLOSEOUT.md、HANDOFF.md` |
 
 ## 固定驗收門檻
 - 130 REQ（106+24）、208 DAG、228 AC、78 具名工作包 + 11 gates、229 canonical tools、30 ADR、20 CR 全量保留。

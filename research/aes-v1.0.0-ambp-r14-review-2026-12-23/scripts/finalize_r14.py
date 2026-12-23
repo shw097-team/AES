@@ -254,7 +254,7 @@ G00–G08 完成、0 blocking、bundle digest/content_digest 自洽、fresh inde
     }, ensure_ascii=False, indent=2) + "\n")
 
     rb = readback or {}
-    delivery_line = (f"branch `{rb.get('branch')}`；package commit `{rb.get('commit')}`；remote sha `{rb.get('remote_branch_sha')}`；branch_head_matches={rb.get('branch_head_matches')}；verification={rdverify.get('status','见 delivery/readback-verification.json')}" if rb else "交付分支 `research/aes-v1.0.0-ambp-r14-2026-12-23`；最終 commit/remote readback 以 `delivery/remote-readback.json`、`delivery/readback-verification.json` 動態 receipts 為準")
+    delivery_line = "交付分支 `research/aes-v1.0.0-ambp-r14-2026-12-23`；最終 commit/remote readback 以 `delivery/remote-readback.json`、`delivery/readback-verification.json` 動態 receipts 為準"
     w(CHECKS / "remediation-log.md", """# r14 Remediation Log — findings → RCA → patch → negative/regression → recheck
 
 狀態：所有 blocking 已修補並重跑；剩餘本質施工義務屬 CR_OPEN，不由 r14 冒充已實作。

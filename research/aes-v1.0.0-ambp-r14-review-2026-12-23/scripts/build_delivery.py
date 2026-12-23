@@ -48,7 +48,7 @@ def main():
         if not p.is_file() or "__pycache__" in p.parts:
             continue
         rel = p.relative_to(ROOT).as_posix()
-        if rel in ("delivery/SHA256SUMS.txt", "delivery/remote-readback.json"):
+        if rel in EXCLUDE:
             continue
         sums.append(f"{sha(p)}  {rel}")
     (DELIVERY / "SHA256SUMS.txt").write_text("\n".join(sums) + "\n", encoding="utf-8")

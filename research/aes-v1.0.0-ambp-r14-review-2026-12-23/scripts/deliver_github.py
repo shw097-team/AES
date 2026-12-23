@@ -152,6 +152,7 @@ def main():
             "repo": f"https://github.com/{REPO}", "branch": BRANCH,
             "package_root": prefix.rstrip("/"),
             "commit": commit, "remote_branch_sha": remote_sha, "branch_head_matches": remote_sha == commit,
+            "remote_commit_matches_local_package": remote_sha == commit,
             "remote_files_under_package": len(remote_files),
             "bundle_digest": bundle_digest,
             "tree_has_package_root": any(x["path"] == prefix.rstrip("/") for x in tree.get("tree", [])) or bool(remote_files),

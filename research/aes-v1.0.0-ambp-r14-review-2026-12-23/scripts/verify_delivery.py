@@ -69,6 +69,8 @@ def main() -> int:
                 findings.append("malformed SHA256SUMS line")
                 continue
             digest, rel = parts
+            if rel in DYNAMIC:
+                continue
             seen.add(rel)
             p = ROOT / rel
             if not p.is_file():
@@ -102,7 +104,9 @@ def main() -> int:
             findings.append("readback bundle_digest mismatch")
         if int(readback.get("remote_files_under_package", 0)) <= 0:
             findings.append("readback remote files <= 0")
-        if not readback.get("remote_commit_matches_local_package"):
+        if not (readback.get("remote_commit_matches_local_package") is True
+                and readback.get("branch_head_matches") is True
+                and readback.get("commit") == readback.get("remote_branch_sha")):
             findings.append("readback remote_commit_matches_local_package missing/false")
     status = "PASS" if not findings else "FAIL_CLOSED"
     obj = {

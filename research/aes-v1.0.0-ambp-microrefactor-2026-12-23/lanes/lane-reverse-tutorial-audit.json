@@ -1,0 +1,581 @@
+{
+  "kind": "AES_V1_0_0_AMBP_R0_LANE_REVERSE_TUTORIAL_AUDIT",
+  "tutorial": {
+    "volumes": 10,
+    "src_records": 242,
+    "admissible": [
+      {
+        "cluster_id": "TUT-A1",
+        "tutorial_ids": [
+          "TX-01",
+          "TX-04",
+          "TX-05",
+          "TX-06",
+          "TX-07",
+          "TX-12",
+          "TX-13",
+          "TX-14",
+          "TX-15",
+          "TX-16",
+          "TX-17",
+          "TX-18",
+          "TX-19",
+          "TX-30"
+        ],
+        "disposition_counts": {
+          "ADOPT_CANDIDATE": 12,
+          "SUPPORT": 2
+        },
+        "adoptable_asset": "FDE 五階段文件驅動交付與先寫 Evals；OpenSpec delta-spec/changes/archive 生命週期；逐階段 review、三維 Verify（正確性/完整性/一致性）、完成三查；Spec Kit versioned constitution/amendment 與 clarify/plan/tasks gate；session handoff；L0–L2 complexity routing；≤3 children/disjoint scope/同檔並寫 negative；demo 可跑但破鏈/404/無 lint 的 FSAR negative；API contract test",
+        "ambp_use": "轉成 OIRP/PlanRevision/FSAR negative fixtures、review checklist 與 schema 候選；需正式 CR/SBB/consumer 才可落地",
+        "guardrails": [
+          "不得直接安裝 OpenSpec/Spec Kit/Superpowers 成第二 scheduler/planner/CLI",
+          "不採「憲法鎖死」，只能版本化 amendment",
+          "不允許 code→spec 自動回寫、自動 archive 或降低 AC/Oracle",
+          "教程 Verify/Evals/159 等單一案例數字不可作 Oracle、benchmark 或 SLO",
+          "小任務 routing 仍保留 implement test 與 code review"
+        ],
+        "source_ref": "research/aes-ai-tutorials-extract-microrefactor-2026-12-23/tutorial-extractions.csv (TX-01,04,05,06,07,12,13,14,15,16,17,18,19,30); research/aes-ai-tutorials-extract-microrefactor-2026-12-23/research-report.md:128-140"
+      },
+      {
+        "cluster_id": "TUT-A2",
+        "tutorial_ids": [
+          "TX-10",
+          "TX-11"
+        ],
+        "disposition_counts": {
+          "ADOPT_CANDIDATE": 1,
+          "SUPPORT": 1
+        },
+        "adoptable_asset": "交接含 git 分支/未提交狀態、已完成與未完成證據、決策與坑、freshness、反模式；skills/MCP 過量膨脹 context、description 衝突、CLAUDE.md 精簡、壓縮陷阱與權限模式 negative",
+        "ambp_use": "PlanRevision CAS/git raw 綁定的 handoff schema 與 JIT context hygiene checklist",
+        "guardrails": [
+          "提示詞不是 canonical state，不另建第二交接帳本",
+          "REJECT bypass permissions；改由 runtime Gate/Grant/TRC 與最小權限承載"
+        ],
+        "source_ref": "research/aes-ai-tutorials-extract-microrefactor-2026-12-23/tutorial-extractions.csv (TX-10,TX-11); research/aes-ai-tutorials-extract-microrefactor-2026-12-23/research-report.md:137"
+      },
+      {
+        "cluster_id": "TUT-A3",
+        "tutorial_ids": [
+          "TX-02",
+          "TX-08",
+          "TX-09",
+          "TX-20",
+          "TX-41"
+        ],
+        "disposition_counts": {
+          "ADOPT_CANDIDATE": 2,
+          "SUPPORT": 3
+        },
+        "adoptable_asset": "資料/RAG/Agent/前後端四模組拆分、feature-vs-module 接口 checklist；FDE 現場工作鏈路→驗收標準→整合→試點→共同評估；REA render 參數/原版 diff/可見入口→事件→狀態→結果；範圍/責任/資料權限與 POC→試點→上線；人工審核後外發與 partial-completion negative",
+        "ambp_use": "SBB fit-gap/architecture ADR 候選、FDE 試點里程碑、授權 UI E2E seed 與 human decision-rights negative",
+        "guardrails": [
+          "GitHub 有或案例存在不等於 SBB 證據",
+          "UI 只在必要且授權的 E2E JIT 使用，注意 IP/ToS",
+          "案例指標無完整分母，不作成效證明；POC/試點不等於 Release"
+        ],
+        "source_ref": "research/aes-ai-tutorials-extract-microrefactor-2026-12-23/tutorial-extractions.csv (TX-02,08,09,20,41); research/aes-ai-tutorials-extract-microrefactor-2026-12-23/research-report.md:131-142"
+      },
+      {
+        "cluster_id": "TUT-A4",
+        "tutorial_ids": [
+          "TX-03",
+          "TX-21",
+          "TX-22",
+          "TX-23",
+          "TX-24",
+          "TX-25",
+          "TX-26",
+          "TX-27",
+          "TX-28",
+          "TX-29",
+          "TX-31",
+          "TX-32",
+          "TX-33",
+          "TX-34",
+          "TX-35",
+          "TX-36",
+          "TX-37",
+          "TX-38",
+          "TX-39",
+          "TX-40",
+          "TX-42",
+          "TX-43",
+          "TX-44",
+          "TX-45"
+        ],
+        "disposition_counts": {
+          "ADOPT_CANDIDATE": 18,
+          "SUPPORT": 6
+        },
+        "adoptable_asset": "Ontology schema/三階段建模/結構查詢＋圖多跳＋向量＋規則推理並回來源頁；Ontology＋RAG＋HITL/partial completion negative；PDF→Markdown 多模態 chunk；BM25+dense→RRF、rerank/adaptive router、hard cap/ablation；Wiki raw/schema/index/log 三層與 EvidenceSpan 原文字元座標；baseline-first/四維 heuristic/五大失效分類；ontology/RAG/GraphRAG/Wiki 比較；API mock→real/輸入驗證 negative；MinerU/LangExtract ComponentContract、四問 probe、docs-vs-local 差異；ACL 前濾/tenant/team/user、高風險 update/delete middleware/人工核准/audit；config provenance；cache/checkpoint state 語義 negative",
+        "ambp_use": "CKRS/AIKD retrieval-selection matrix、EvidenceSpan/citation verifier、ComponentContract、ACL-negative 與 cache/TTL fixtures",
+        "guardrails": [
+          "Raw immutable；禁止 LLM 自動覆寫/刪舊事實/自動 compare-choose",
+          "ACL 必須前濾並含 tenant/scope；raw/ 不是 ACL；thread_id 不是 ACL",
+          "state-only cache 禁用；cache key 至少含 tenant/user/config/model/version 與 TTL",
+          "8 輪、50MB、chunk size、座標精度等只是教程示例，需 hard budget/實測",
+          "不引進第二 runtime/store/vector DB；Wiki/GraphRAG/LlamaIndex 不宣稱必然更準更省",
+          "GraphRAG/rerank/多模態是 opt-in 通道，先 baseline、逐項 ablation"
+        ],
+        "source_ref": "research/aes-ai-tutorials-extract-microrefactor-2026-12-23/tutorial-extractions.csv (TX-03,21-29,31-45); research/aes-ai-tutorials-extract-microrefactor-2026-12-23/research-report.md:144-170"
+      },
+      {
+        "cluster_id": "TUT-A5",
+        "tutorial_ids": [
+          "TX-47",
+          "TX-48",
+          "TX-49",
+          "TX-50",
+          "TX-51",
+          "TX-52",
+          "TX-53",
+          "TX-54",
+          "TX-55",
+          "TX-56",
+          "TX-57"
+        ],
+        "disposition_counts": {
+          "ADOPT_CANDIDATE": 11,
+          "SUPPORT": 0
+        },
+        "adoptable_asset": "typed StateGraph/node/edge/reducer 契約；Human→AI tool_calls→ToolMessage 與 model/tool/token metadata；Supervisor whitelist 非法路由負例；HITL interrupt/resume 與 memory tier；MCP discovery/call schema；SKILL.md manifest/progressive disclosure；PII/secret redaction、ToolMessage 錯誤正規化；Agentic RAG relevance gate＋hard stop；Langfuse span/trace schema；cache cross-config/tenant、skill/MCP supply-chain、secret out-of-band negative",
+        "ambp_use": "Plan/Task/Capability schema、bounded tool loop 契約、HITL state machine、MCP/skill manifest 與 trace/observability schema 候選",
+        "guardrails": [
+          "全部只借 schema/偽代碼，不得直接引入 LangChain/LangGraph/Langfuse/DeepAgents/OpenClaw 作 AES scheduler/Plan/terminal",
+          "reviewer/thread/session 自報不是安全隔離；需簽章/lease/fence/TTL/防重放/audit",
+          "MCP STDIO 需 sandbox/allowlist；Skill 需 signed manifest/digest/trust/ABI",
+          "PII middleware 不是 ACL/sandbox；Langfuse trace 非不可竄改證據",
+          "Agentic RAG 必須 max rounds/token/time、hard stop 與 failure receipt"
+        ],
+        "source_ref": "research/aes-ai-tutorials-extract-microrefactor-2026-12-23/tutorial-extractions.csv (TX-47-57); research/aes-ai-tutorials-extract-microrefactor-2026-12-23/research-report.md:160-170"
+      }
+    ],
+    "defer_or_reject": [
+      {
+        "group_id": "TUT-D1",
+        "objects": [
+          "Spec Kit",
+          "Superpowers",
+          "REA+Codex",
+          "OpenSpec 新命令/工作流"
+        ],
+        "decision": "DEFER_TOOL / METHOD_ONLY; OpenSpec 2.4.1 KEEP existing",
+        "rationale": "ASR 命令名失真；workflow engine/hooks/presets 可能成第二 scheduler/planner；UI 逆向有 IP/ToS 風險",
+        "required_evidence": "官方 release/tag/license/ABI/hook 行為、與現行 OpenSpec/AMBP 去重、舊 reader 相容、授權與 rollback；不直接安裝",
+        "source_ref": "research/aes-ai-tutorials-extract-microrefactor-2026-12-23/research-report.md:170-182；research/aes-ai-tutorials-extract-microrefactor-2026-12-23/tutorial-extractions.csv (TX-04,07,08,10,12,13,14,15)"
+      },
+      {
+        "group_id": "TUT-D2",
+        "objects": [
+          "LangChain",
+          "LangGraph",
+          "Langfuse",
+          "DeepAgents",
+          "OpenClaw"
+        ],
+        "decision": "REJECT 作 AES runtime/scheduler/Plan/terminal；DEFER 作 SBB 候選；Langfuse 僅 trace schema 候選",
+        "rationale": "直接引入是第四 runtime/第二狀態；無 matched A/B/C 效能與安全實證",
+        "required_evidence": "官方版本/license/supply-chain/資料權限/redaction/raw hash/ABI 相容；實際 consumer 與 Grant；不得成 terminal",
+        "source_ref": "research/aes-ai-tutorials-extract-microrefactor-2026-12-23/tutorial-extractions.csv (TX-47-52,54-58); research/aes-ai-tutorials-extract-microrefactor-2026-12-23/research-report.md:174-182"
+      },
+      {
+        "group_id": "TUT-D3",
+        "objects": [
+          "MinerU",
+          "PaddleOCR",
+          "DeepSeek OCR",
+          "LlamaIndex",
+          "Semantica",
+          "Neo4j",
+          "NetworkX",
+          "GraphRAG",
+          "QMD"
+        ],
+        "decision": "DEFER_TOOL_EVAL",
+        "rationale": "需 license/版本/install/rollback、API key/資料主權、表格/公式/閱讀順序多樣本驗收、probe/consumer；wiring 或存在不等於可用",
+        "required_evidence": "官方 source/commit/tree/tests/ZIP、license/security、probe、資料主權、成本/延遲、同語料 ablation、consumer receipt；缺失則 HOLD/NOT_MEASURED",
+        "source_ref": "research/aes-ai-tutorials-extract-microrefactor-2026-12-23/research-report.md:170-182；research/aes-ckrs-microrefactor-2026-12-23/research-report.md:61,117,157"
+      },
+      {
+        "group_id": "TUT-D4",
+        "objects": [
+          "MCP server/suite",
+          "STDIO server",
+          "third-party skill bundle"
+        ],
+        "decision": "介面 schema ADOPT_CANDIDATE；套件 DEFER",
+        "rationale": "STDIO 可執行本地程式；skill 可 prompt injection/供應鏈事故；thread_id/UI approval 不是授權",
+        "required_evidence": "manifest/digest/signature/trust level/platform ABI、allowlist/sandbox、secret out-of-band、discovery/call negative tests、rollback",
+        "source_ref": "research/aes-ai-tutorials-extract-microrefactor-2026-12-23/tutorial-extractions.csv (TX-52,TX-53,TX-57); research/aes-ai-tutorials-extract-microrefactor-2026-12-23/research-report.md:178-182"
+      },
+      {
+        "group_id": "TUT-D5",
+        "objects": [
+          "TX-46 LlamaIndex superiority claim",
+          "TX-58 framework/runtime claim",
+          "3× / 95% / 70% / 79,528 tokens 等量化宣稱"
+        ],
+        "decision": "REJECT 作 SBB/Oracle/SLO/CEE 證據；僅 NOT_MEASURED 或待測工具候選",
+        "rationale": "無原始資料集/分母/baseline/held-out/獨立 origin；教程自相矛盾或為行銷/講者說法",
+        "required_evidence": "matched host/model/task/budget/seed/held-out、真實 provider telemetry、可重現 raw、獨立 review；未具備維持 null",
+        "source_ref": "research/aes-ai-tutorials-extract-microrefactor-2026-12-23/tutorial-extractions.csv (TX-46,TX-58); research/aes-ai-tutorials-extract-microrefactor-2026-12-23/research-report.md:22-23,210-215"
+      },
+      {
+        "group_id": "TUT-D6",
+        "objects": [
+          "prompt-only gate",
+          "bypass permissions",
+          "code 反寫 spec/auto archive",
+          "LLM auto compare-choose/overwrite/delete raw",
+          "thread_id as ACL",
+          "state-only cache",
+          "UI approval as Grant",
+          "secrets in file/chat",
+          "second scheduler/planner/terminal"
+        ],
+        "decision": "REJECT / NOT_APPLICABLE",
+        "rationale": "直接違反 Single Owner/Main、唯一 ACTIVE Plan、唯一 terminal、Grant/lease/fence、raw immutable、Oracle 不自改、CEE 描述性",
+        "required_evidence": "只可保留為 negative fixtures 與 fail-closed 測試；不得作為 REQUIREMENTS 的替代實作",
+        "source_ref": "research/aes-ai-tutorials-extract-microrefactor-2026-12-23/reverse-audit.md:1-14；research/aes-ai-tutorials-extract-microrefactor-2026-12-23/research-report.md:213-243"
+      },
+      {
+        "group_id": "TUT-D7",
+        "objects": [
+          "8 輪",
+          "50MB",
+          "埠/路徑/chunk size/重排權重等示例常數",
+          "ASR 拼字/命令/版本",
+          "單一案例 159/40+ 題等數字"
+        ],
+        "decision": "NOT_APPLICABLE 作 AES 規範常數/Gate；只作 seed/negative",
+        "rationale": "教程 ASR 逐字稿與單一案例，不是官方原始 ABI、Owner 原話或 AMBP 常數",
+        "required_evidence": "官方 primary source 或本地實測/預算/安全性證明後另經 CR；否則不得寫成 REQ/AC/Oracle",
+        "source_ref": "research/aes-ai-tutorials-extract-microrefactor-2026-12-23/research-report.md:22-23,210-215,247-256,316-324"
+      }
+    ],
+    "limits": [
+      "10/10 卷、242/242 SRC records、137,106 行、4,683,839 bytes 僅為機械 inventory；本 lane 親算 10 卷 bytes 與 SHA256 相符，但這不是 242 段語義 PASS。",
+      "tutorial-inventory 的規則式 family（sdd 83/FDE 12/knowledge 103/agent 44）與 disposition（CANDIDATE_METHOD 166/DEFER_TOOL_EVAL 76）是 heuristic triage，不是採納率或真值。",
+      "242 records 不是 242 個獨立 origin；vol-01–03 的 85 records 近似只有 65 份唯一正文，vol-04–06 也有重錄/插值；同課重錄不得計雙源。",
+      "全部教程為二次教學 ASR 逐字稿；無原課程影音/PPT/官方 skill bundle/repo commit，命令/旗標/檔名/版本須官方文件再核。",
+      "58 curated rows（44 ADOPT_CANDIDATE、12 SUPPORT、2 REJECT）是 curated seed，不是全部可用內容；引用 110 唯一 SRC-ID（缺失 0），不能代表 242 條 quality。",
+      "未完成 242/242 逐條 quote/locator/disposition 語義矩陣（R0-16 OPEN）；未對 137,106 行逐句判讀；58 列不可關閉 R0-16。",
+      "coverage-matrix 93 rows 中 10/10 tutorial_volume 只標 mechanical COVERED；4 個 core gaps 為 OPEN / INSUFFICIENT / PARTIAL / BLOCKED 各 1，EXT-08 NOT_RUN。",
+      "所有外部網頁/論文與教程只到 SUPPORT / SEARCH_SURFACED + ATTACHMENT_CITED，非 DIRECT_U1/VERIFIED；未取得兩個獨立 primary origin 或可重現 benchmark。",
+      "未安裝/未實跑 OpenSpec、Spec Kit、Superpowers、LangGraph/LangChain/Langfuse、MCP、MinerU、LlamaIndex、Semantica；所有效能/安全/成本/準確率主張 NOT_MEASURED。",
+      "Reviewer 出現 0 次、Worktree 0 次、Subagent 16 次（機械子字串計數）；教程不能作獨立 review/worktree/並行機制的實證。",
+      "抽列未連到 AES exact node/106 outcomes/consumer receipt；本地收據 TEST_ENV_ONLY、host_authenticity_verified=false、claim_ceiling=PLAN_ONLY、construction_authorized=false。",
+      "教程或外部內容不得升格 Owner 原意/AMBP/Oracle/Grant/ABAR/FSAR/Release；R0-16 與正式 Gate 仍須獨立研究、Owner CR 與 fresh reviewer。"
+    ]
+  },
+  "reverse_coverage_backlog": [
+    {
+      "id": "RC-01",
+      "category": "source_reverse",
+      "item": "OIRP-01..07、source/intent atom types、authority classes（OWNER_DIRECT / OWNER_DELEGATED_VALID / ASSISTANT_SUGGESTION / INFERENCE / EXTERNAL / UNKNOWN / CONFLICT）與 stable decision lineage（supersedes / retired / rejected / active_from）",
+      "why_at_risk": "若 REQUIREMENTS 只寫「Owner intent reconstruction」，可能漏掉 role classification、withdrawal 保留與 mandatory atom disposition，讓 assistant 文字或推論被升格 Owner。",
+      "required_or_acceptance": "每 mandatory atom 有 source_ref/exact excerpt/atom_type/scope/authority；缺必要來源、role 越權、助理解讀當 OWNER_DIRECT、覆寫撤回、來源僅 top-k 而漏 requirement 均 HOLD/FAIL_CLOSED。",
+      "source_ref": "source/AES v1.0.0 全棧全域面微重構升級/AES-PA-ASES Blueprint Compiler_微重構升級藍圖.md:307-377; research/aes-paases-blueprint-compiler-microrefactor-2026-12-23/research-report.md:58,63,197"
+    },
+    {
+      "id": "RC-02",
+      "category": "source_reverse",
+      "item": "OIRP 三增量路徑（Targeted Retrieval / Full Corpus Distillation / Delta Reconstruction）＋AMBP 五邏輯路徑（NATIVE_DIRECT / CONTRACT_PROJECTION / DELTA_REVISION / FULL_COMPILE / RCA_RECOMPILE）＋change-set reverse_reference_closure",
+      "why_at_risk": "只沿用舊 PASS、只重編機械文本或忽略 source/CR/scope/tool/oracle 變更，會讓未變節點漂移與受影響未重審。",
+      "required_or_acceptance": "source 新增/修改/撤回/authority 變更可逆推 affected atoms/REQ/tech/cases；preserve 只限仍 applicable；changed scope/Oracle/tool 令舊 receipt stale；難算清影響時安全降 Full Compile/FULL_ABAR，不以節省為由漏審。",
+      "source_ref": "source/AES v1.0.0 全棧全域面微重構升級/AES-PA-ASES Blueprint Compiler_微重構升級藍圖.md:349-377,521-550; research/aes-paases-blueprint-compiler-microrefactor-2026-12-23/research-report.md:58,61"
+    },
+    {
+      "id": "RC-03",
+      "category": "source_reverse",
+      "item": "雙向 traceability 覆蓋 Owner Source→INTENT→REQ→PACK02/OpenSpec→ADR/SBB/Contract→Task/DAG→AC/Oracle/Negative→FDE raw/TRC→ABAR/FSAR/Delivery，並含 Non-goals、revoked decisions、Tool permissions、Release obligations",
+      "why_at_risk": "只驗 REQ→AC 正向綠燈會掩蓋反向 Owner 意圖遺漏、orphan、cycle、未變節點漂移與『沒 Case 改叫 doc-only』。",
+      "required_or_acceptance": "每條新 REQ 有可觀察 expected/case；覆蓋 mandatory non-goals/revoked/permission/release；缺失/衝突不施工；刪 REQ 或 source 反向殘留、orphan、cycle、受影響不失效、無 case 降級均 FAIL。",
+      "source_ref": "source/AES v1.0.0 全棧全域面微重構升級/AES-PA-ASES Blueprint Compiler_微重構升級藍圖.md:573-590; source/AES v1.0.0 全棧全域面微重構升級/AES_v1.0.0_全棧完整正式版暨雙核心協同全域微重構升級藍圖.md:129; research/aes-paases-blueprint-compiler-microrefactor-2026-12-23/research-report.md:63"
+    },
+    {
+      "id": "RC-04",
+      "category": "denominator_tests",
+      "item": "106 committed universe＝14 active＋92 inherited、22 required cases、36 Core TT、54 FDE test IDs、36 BC tests、242 tutorial rows 的分母登記與 exact-node crosswalk",
+      "why_at_risk": "把不同分母相加、用 collect-only/舊 passed/文件數冒充 v1、或縮成 14/22，是隱性刪 scope 與假完成的主要入口。",
+      "required_or_acceptance": "每個 PASS 綁 exact node id + subject digest + Oracle + raw stdout/stderr/exit；106 新舊 mapping 完整，新增 v1 REQ 另列；collect-only、skip/rerun、歷史 675/750/277 與摘要數不得計 PASS。",
+      "source_ref": "source/AES v1.0.0 全棧全域面微重構升級/AES_v1.0.0_全棧完整正式版暨雙核心協同全域微重構升級藍圖.md:424-441; source/AES v1.0.0 全棧全域面微重構升級/AES-PA-ASES FDE Stack_微重構升級藍圖.md:516-688; source/AES v1.0.0 全棧全域面微重構升級/指揮官／PLAN LANE／各審查 LANE_微重構升級藍圖.md:344-419; research/aes-v1.0.0-fullstack-microrefactor-2026-12-23/research-report.md:64,74; research/aes-paases-fde-stack-microrefactor-2026-12-23/research-report.md:125,240"
+    },
+    {
+      "id": "RC-05",
+      "category": "ckrs_aikd",
+      "item": "CKRS 六能力＋三 Skills、AIKD S1–S7、DOC-00 九欄、五 routes（DESIGN/IMPORT/SEARCH_ONLY/EVAL/DRIFT_PROBE）、12-slot/8-capsule、來源/語義/正文三分母、size/shard 上限、consent/no-mimicry、NRTV 簽章與 replacement",
+      "why_at_risk": "只寫「支援 AIKD/Raw/Research」會丟失能力保全、分母分離、EEE 不降級、consent 與未獨立 NRTV 的 replacement 禁令。",
+      "required_or_acceptance": "六能力/三 Skills 不被新 runtime 取代；S1–S7 產物與失敗分級可追；45 REQ/32 drift 逐列保留歷史；Source/Semantic/Body/NRTV 分開分母；缺原件、缺 permit、missing slot 明示；無 blinding/signature 僅 PARTIAL_PREVIEW、不稱 replacement。",
+      "source_ref": "source/AES v1.0.0 全棧全域面微重構升級/AES-CKRS_微重構升級藍圖.md:225-299,349-410; research/aes-ckrs-microrefactor-2026-12-23/research-report.md:46-47,72-75,106,120"
+    },
+    {
+      "id": "RC-06",
+      "category": "retrieval_security",
+      "item": "CKRS 六路檢索（exact lexical、Markdown FTS/BM25、pinned QMD hybrid、cross-project read-only parallel、mature parser、Tier-2 U1）、15s deadline、FALLBACK_LEXICAL、lookup 結果 enum 與 Tier-2 U1 授權/SSRF/size/timeout/no-credential",
+      "why_at_risk": "AVAILABLE_CONFIGURED 或模型 missing 的 wiring 可能被寫成 hybrid PASS；不區分 NO_MATCH/NOT_CONFIGURED/ACCESS_DENIED 會污染 evidence 與 scope。",
+      "required_or_acceptance": "QMD doctor/模型/索引/ACL 未齊只標 lexical fallback；每一查詢記 retrieval_mode/source_locator/hit-or-negative；Tier-2 需 Owner approval actor/delegation/scope/TTL，GET-only/allowlist/SSRF/size/timeout/no credential；四種失敗分開測試。",
+      "source_ref": "source/AES v1.0.0 全棧全域面微重構升級/AES-CKRS_微重構升級藍圖.md:309-345,665-692; research/aes-ckrs-microrefactor-2026-12-23/research-report.md:49,61"
+    },
+    {
+      "id": "RC-07",
+      "category": "evidence_review",
+      "item": "Evidence Object（claim_id/text/scope/claim_kind/source_refs/raw_sha）、四軸 provenance/independence/semantic_alignment/challenge、claim enum、source_access/retrieval_mode/transport/host_authenticity/trust_anchor 分欄、negative ledger 與 challenge tested_candidates",
+      "why_at_risk": "同組織/同 repo/mirror/搜尋 snippet 被當雙源；hash 或 report-audit PASS 被當語義真；空反證被當 RESISTED。",
+      "required_or_acceptance": "material VERIFIED 需兩位不同原始起源＋逐句 quote 對齊＋有觸發時 tested_candidates>0；同源折疊、保留 failed/INSUFFICIENT；平台 search/外部網頁不得標 CKRS DIRECT_U1；report-audit/manifest 僅 heuristic。",
+      "source_ref": "source/AES v1.0.0 全棧全域面微重構升級/AES-CKRS_微重構升級藍圖.md:473-508; research/aes-ckrs-microrefactor-2026-12-23/research-report.md:50,112,157; research/aes-v1.0.0-fullstack-microrefactor-2026-12-23/research-report.md:182-190"
+    },
+    {
+      "id": "RC-08",
+      "category": "pkw_code_graph",
+      "item": "AES-KB × PKW × Code Knowledge Graph 五層/單一來源法位、PKW 候選目錄、ACL/locator、Code Intelligence SBB（tree-sitter/SCIP/GitNexus）與刪源/越權 negative",
+      "why_at_risk": "前序 CKRS 報告多聚焦六能力與教程 RAG/AIKD，PKW/Code KG 與 code intelligence 只有零星提及，容易被全域『全棧』口號隱形省略。",
+      "required_or_acceptance": "正式 REQUIREMENTS 增列 PKW/Code KG 條件式條款與五層來源；每項有 ACL/scope/locator、刪源/越權不能命中、source hash/parser partial 標示、code graph 工具只在 SBB/TRC 後 JIT；無證據不能宣稱 production ready。",
+      "source_ref": "source/AES v1.0.0 全棧全域面微重構升級/AES_v1.0.0_全棧完整正式版暨雙核心協同全域微重構升級藍圖.md:319-342; research/aes-v1.0.0-fullstack-microrefactor-2026-12-23/research-report.md:128-150; research/aes-paases-blueprint-compiler-microrefactor-2026-12-23/research-report.md:80,114"
+    },
+    {
+      "id": "RC-09",
+      "category": "review_abar",
+      "item": "ABAR 12 軸（01 Intent Fidelity、02 Source Authority、03 Full-Scope Outcome、04 CKRS Evidence、05 SBB Before Build、06 Architecture Feasibility、07 Tool Version/Authorization、08 DAG/Slice/Write Scope、09 Oracle Discriminating、10 Recovery/Effects、11 Versions/Compatibility、12 Delivery/Install）與 BlueprintAdmissionReceipt 的 digest 欄位、grant 前置",
+      "why_at_risk": "只寫『做 ABAR』或拿 FSAR 充當，會忽略從 Owner 原始來源獨立重建 Outcome Universe、digest 綁定、pre-grant 與 stale 失效。",
+      "required_or_acceptance": "Receipt 至少綁 mission/owner_scope/bundle/oracle/ckrs_appl/sbb_decision/source_coverage/reviewed_bundle/reviewer_context/receipt digest；orchestrator grant 前驗 current verifier；缺 receipt、digest 變、maker 自審、無 SBB consumer 均 BLOCK_CONSTRUCTION；ABAR 不簽 terminal。",
+      "source_ref": "source/AES v1.0.0 全棧全域面微重構升級/AES-PA-ASES Blueprint Compiler_微重構升級藍圖.md:684-750; research/aes-command-plan-lanes-microrefactor-2026-12-23/research-report.md:85-87,253; research/aes-paases-blueprint-compiler-microrefactor-2026-12-23/research-report.md:65,183,290"
+    },
+    {
+      "id": "RC-10",
+      "category": "review_rrr",
+      "item": "RRR 十軸（authority/coverage/provenance/independence/semantics/contradiction/applicability/outcome use/data safety/cost）＋四 Profile（RRR/ABAR/Task-Phase/FSAR）verdict namespace（保留 FSAR ACCEPT 相容）＋風險分級 RRR",
+      "why_at_risk": "所有 review 共用 PASS 字串或把 RRR 當 Grant、把低風險流程公告成 CKRS COMPLETE；相反地一律 full fresh review 會治理過重。",
+      "required_or_acceptance": "低風險/格式用 lean/deterministic check 並標 LIMITED，正式 AMBP/高風險/裁決翻轉 full fresh RRR；profiles 不同 subject/criteria/authority/verdict；maker 不自簽；RRR 不等 Grant/ABAR/FSAR。",
+      "source_ref": "source/AES v1.0.0 全棧全域面微重構升級/AES-CKRS_微重構升級藍圖.md:445-470; source/AES v1.0.0 全棧全域面微重構升級/指揮官／PLAN LANE／各審查 LANE_微重構升級藍圖.md:146-155,1186-1254; research/aes-ckrs-microrefactor-2026-12-23/research-report.md:168; research/aes-command-plan-lanes-microrefactor-2026-12-23/research-report.md:85-87"
+    },
+    {
+      "id": "RC-11",
+      "category": "review_invalidation",
+      "item": "共用 ReviewerReceipt（profile/subject revision+digest/scope+authority/criteria+oracle/reviewer_context/read_only+no_repair/raw refs/blocking+advisory/verdict/invalidation ref/affected outcomes）與 persisted stale/invalidated + affected re-review queue",
+      "why_at_risk": "只看 fresh_context/read_only caller boolean 或使用時 digest 拒收，無持久失效；plan revoke/review stale 後可能漏重審或重用舊 verdict。",
+      "required_or_acceptance": "subject/authority/oracle/plan/criteria 變更時 reviewer_receipts/acceptance_bindings 持久 stale/invalidated；只 invalidate affected scope 並排 fresh review；maker/reviewer context 分離、snapshot/raw hash 真驗；stale/self-review/context spoof 負例 DENY。",
+      "source_ref": "source/AES v1.0.0 全棧全域面微重構升級/指揮官／PLAN LANE／各審查 LANE_微重構升級藍圖.md:1269-1293; research/aes-command-plan-lanes-microrefactor-2026-12-23/research-report.md:20,160,244,255"
+    },
+    {
+      "id": "RC-12",
+      "category": "sbb_trc",
+      "item": "SBB S0–S5 六層選型階梯、五原意、Decision Record、freshness DECISION_REUSABLE/RECHECK_REQUIRED/BLOCKED、TRC RESOLVED→INSTALLED→WIRED→QUALIFIED→INTEGRATED→ACTIVE→CONSUMED、八種 tool modes",
+      "why_at_risk": "只寫『做 SBB/TRC』會漏掉 Native-first 階梯、選型不等安裝、license/probe/rollback、consumer digest、舊 legacy consumer 相容與 `//latest` 禁令。",
+      "required_or_acceptance": "Decision 綁 requirement/source/architecture digest、alternatives、why reject、version/license/security/support、revalidation/rollback、consumer bindings；S0–S5 依序 fit-gap；selection 不觸發 install；tool mode 與 TRC state 均需 evidence，未 qualify/無 Grant HOLD/NO_INSTALL。",
+      "source_ref": "source/AES v1.0.0 全棧全域面微重構升級/AES-PA-ASES Blueprint Compiler_微重構升級藍圖.md:437-486; research/aes-paases-blueprint-compiler-microrefactor-2026-12-23/research-report.md:60,112,183; research/aes-paases-fde-stack-microrefactor-2026-12-23/research-report.md:98"
+    },
+    {
+      "id": "RC-13",
+      "category": "ambp_bundle",
+      "item": "AMBP schema_version=1 的精確六 payload（packs/01..04、dag.tsv、discovery.json）＋ control manifest bundle.json；PathGuard（traversal/absolute/symlink/reparse/case-insensitive duplicate）；canonical-json BundleDigest；舊五 member/unknown/第七 member/migration",
+      "why_at_risk": "『四 PACK』口號容易漏掉 dag/discovery，舊 reader 可能誤拒或默默接受未知 member，revision.json 或額外目錄可能偷成第七 member。",
+      "required_or_acceptance": "六 payload exact set 與 control 分工寫入 schema1；bundle.json 不在六 payload；舊五 reader/translator 保 history；缺 discovery、第七 member、traversal/UNC/case 重複、tamper/舊 hash 覆寫、schema 硬升 2 均 FAIL；每 member path/hash/size exact。",
+      "source_ref": "source/AES v1.0.0 全棧全域面微重構升級/AES-PA-ASES Blueprint Compiler_微重構升級藍圖.md:489-570; source/AES v1.0.0 全棧全域面微重構升級/AES_v1.0.0_全棧完整正式版暨雙核心協同全域微重構升級藍圖.md:357-369; research/aes-paases-blueprint-compiler-microrefactor-2026-12-23/research-report.md:47,61,113,143,184,289"
+    },
+    {
+      "id": "RC-14",
+      "category": "ambp_domain",
+      "item": "通用 core＋條件式 domain extensions：GENERAL_CLI、WEB_API、RAG/AIKD、WINDOWS_DESKTOP、BROWNFIELD、PLUGIN/AGENT；官方 MUST/SHOULD/MAY mapping、五 domain fixtures、不強制不適用工具",
+      "why_at_risk": "只驗通用四 PACK 會漏領域必需驗收（OpenAPI/UI journeys/RAG grounding/Windows installer locked file/brownfield REA/plugin host permission），或反之強制不適用工具。",
+      "required_or_acceptance": "每 request 標 domain，domain-required pack 與 fixture 缺一即 HOLD；官方 MUST/SHOULD/MAY trace；不得以通用核心省略安全或用不到的工具；五 domain 正反 fixture 有 raw。",
+      "source_ref": "source/AES v1.0.0 全棧全域面微重構升級/AES-PA-ASES Blueprint Compiler_微重構升級藍圖.md:510-520; source/AES v1.0.0 全棧全域面微重構升級/AES-PA-ASES FDE Stack_微重構升級藍圖.md:373-378; research/aes-paases-blueprint-compiler-microrefactor-2026-12-23/research-report.md:80,114"
+    },
+    {
+      "id": "RC-15",
+      "category": "fde_rca",
+      "item": "RCA-01..08、R0 Direct/R1 Repro/R2 Cross-Component/R3 High-Risk、typed trigger `known_local_failure/unknown_root_cause/cross_component_failure/effect_unknown` 與 legacy `engineering_fault` 相容、≥2 competing hypotheses/single-variable、SPEC 根因回 Compiler",
+      "why_at_risk": "只寫『有 RCA』會漏掉真失敗捕捉/根因類型/最小衝擊/鑑別測試/限次修復/同基準回歸/經驗回饋，及 CODE/SPEC/INTENT 根因分流，導致猜測即 VERIFIED 或 FDE 擅改 Oracle。",
+      "required_or_acceptance": "每 failure case 有 exact repro/raw/root category/affected tasks；重大未知至少兩競爭假說同 repro 單變因；未區辨 UNVERIFIED；CODE 留 FDE、SPEC 送 Compiler REVISE；路由觸發與舊 reader/fallback 相容且有 exact-set tests。",
+      "source_ref": "source/AES v1.0.0 全棧全域面微重構升級/AES-PA-ASES FDE Stack_微重構升級藍圖.md:254-289; research/aes-paases-fde-stack-microrefactor-2026-12-23/research-report.md:66-78,241-242,354"
+    },
+    {
+      "id": "RC-16",
+      "category": "fde_effect_recovery",
+      "item": "stable effect_id/attempt_id、durable authorized intent、APPLIED idempotent、UNKNOWN readback、NOT_APPLIED 至多一次、lease fence conflict、stop 同步、lane active unique/monotonic clock、3 rounds/2 strategies",
+      "why_at_risk": "把 timeout 當 NOT_APPLIED、resume/alias 重置 budget、添加新 revision 改 effect_id 重播、或只驗 ticket 不驗 current Grant/lease/fence，會造成未授權重複副作用。",
+      "required_or_acceptance": "每次 effect 前讀 current mission/plan/scope/task/Oracle/grant/lease/fence/expiry；UNKNOWN 禁自動重送並需 receiver reconcile；APPLIED 不二次寫；NOT_APPLIED 同 stable id 至多一 attempt；3 rounds/2 strategies/stop/clock/unique index 有 live crash 正反 raw。",
+      "source_ref": "source/AES v1.0.0 全棧全域面微重構升級/AES-PA-ASES FDE Stack_微重構升級藍圖.md:324-344; source/AES v1.0.0 全棧全域面微重構升級/AES_v1.0.0_全棧完整正式版暨雙核心協同全域微重構升級藍圖.md:412; research/aes-paases-fde-stack-microrefactor-2026-12-23/research-report.md:96-104,241-242"
+    },
+    {
+      "id": "RC-17",
+      "category": "assure_advisory",
+      "item": "Assure 九硬閘 A1–A9（frozen Oracle、exact set、真 raw、subject、可靠 parser、reviewer 分離、TRC consumer、real behavior、claim ceiling）＋r12 A1–A7 advisory（含 A1/A2 pytest parser 正反例、A3 docs drift、A4 ESC bytes safe read、A5 labels、A6 inventory arithmetic、A7 local independence）與命名分隔",
+      "why_at_risk": "REQUIREMENTS 只寫 A1/A2 會混淆 Assure 九閘與 r12 advisory；只修 regex A2 可能加深 A1 false accept；只摘要綠會漏真 raw/exact cases/業務入口。",
+      "required_or_acceptance": "A1/A2 用 `R12-ADV-A1/A2` 命名，實作在既有 full_scope reporter/parser：最後非空行 grammar、整份 transcript 無失敗/錯誤/crashed/skipped-required，同時接受合法 decorated summary；保留 r12 deselected/rerun/ANSI policy；九硬閘每項有正反 raw 與 exact node。",
+      "source_ref": "source/AES v1.0.0 全棧全域面微重構升級/AES-PA-ASES FDE Stack_微重構升級藍圖.md:351-378; source/AES v1.0.0 全棧全域面微重構升級/AES_v1.0.0_全棧完整正式版暨雙核心協同全域微重構升級藍圖.md:109-122; research/aes-paases-fde-stack-microrefactor-2026-12-23/research-report.md:101,119,207,236"
+    },
+    {
+      "id": "RC-18",
+      "category": "deliver_release",
+      "item": "Deliver D0 Preflight→D1 Build→D2 Package/secret_scan→D3 Install→D4 real entrypoint/version/consumer readback→D5 LKG rollback drill→D6 separate Owner release authority；candidate/scoped/full 分級；no-force tag；Windows locked file/reparse/long path/data restore",
+      "why_at_risk": "ZIP 存在、manifest OK、CI 綠、舊 install-probe 可能被當真安裝；force update 舊 tag 或 rollback 只跑 git reset 會破壞歷史/產品資料。",
+      "required_or_acceptance": "每版 D0–D6 raw；真被授權目標 install path/entry invoke/version/consumer readback；失敗/中斷回 LKG 並驗可恢復點；release grant 另辦且 remote CI/tag/assets/hash readback 一致；historical tag/bytes immutable/no-force；Windows edge/data migration 有負例。",
+      "source_ref": "source/AES v1.0.0 全棧全域面微重構升級/AES-PA-ASES FDE Stack_微重構升級藍圖.md:379-399; source/AES v1.0.0 全棧全域面微重構升級/AES_v1.0.0_全棧完整正式版暨雙核心協同全域微重構升級藍圖.md:426-441,517-523; research/aes-paases-fde-stack-microrefactor-2026-12-23/research-report.md:103,241-242"
+    },
+    {
+      "id": "RC-19",
+      "category": "prefab_evolution",
+      "item": "六類 Verified Prefab（Intent/Research/Architecture/Task-Workflow/Verification/RCA Repair）、OBSERVED→CANDIDATE→QUALIFIED→ADOPTED→CONSUMED→EXPIRED/RETIRED、同類正例/變體負例/pin/expiry/consumer/rollback、Improvement Proposal 邊界",
+      "why_at_risk": "一次成功就升 QUALIFIED、跨域/異環境/版本變更仍重用、或讓模型自行改 Oracle/測試令自己 PASS，會把經驗污染變成正式規範。",
+      "required_or_acceptance": "CANDIDATE 不可自動被正式消費；QUALIFIED 需同類正例/變體負例/版本 pin/來源範圍/rollback；CONSUMED 有 Outcome/Evidence readback；source/tool/oracle 變更即失效；自主改善只可提 proposal，正式意圖/OpenSpec/Oracle/Grant/Outcome 需 CR/Authority。",
+      "source_ref": "source/AES v1.0.0 全棧全域面微重構升級/AES-PA-ASES Blueprint Compiler_微重構升級藍圖.md:621-643; research/aes-paases-fde-stack-microrefactor-2026-12-23/research-report.md:122; research/aes-v1.0.0-fullstack-microrefactor-2026-12-23/research-report.md:93-95"
+    },
+    {
+      "id": "RC-20",
+      "category": "jit_context_skill",
+      "item": "Core/Global 兩套七 JIT 職責 mapping、Context 十欄不可遺漏、Skill name/description→body progressive disclosure、Skill admission（trigger→provenance→exact consumer→outcome impact→negative→rollback）、242 不整本灌 context",
+      "why_at_risk": "同數字互換漏責任、context 壓縮刪硬約束、或把所有 skills/教程常駐造成 HarnessTax/context 膨脹與未驗證 skill 當 ACTIVE。",
+      "required_or_acceptance": "先建七項一對一 mapping 與 applicability matrix，每項有 trigger/consumer/expiry/fallback；十欄 exact refs 缺一 HOLD；Reviewer full-scope 取得完整 Outcome Universe 或可靠完整來源；Skill 先 metadata 後 body，無授權/digest/ABI/negative/rollback 不 QUALIFIED/ACTIVE。",
+      "source_ref": "source/AES v1.0.0 全棧全域面微重構升級/指揮官／PLAN LANE／各審查 LANE_微重構升級藍圖.md:157-159,1294-1345; source/AES v1.0.0 全棧全域面微重構升級/AES_v1.0.0_全棧完整正式版暨雙核心協同全域微重構升級藍圖.md:184-215; source/AES v1.0.0 全棧全域面微重構升級/AES-PA-ASES Blueprint Compiler_微重構升級藍圖.md:591-620; research/aes-command-plan-lanes-microrefactor-2026-12-23/research-report.md:184-188"
+    },
+    {
+      "id": "RC-21",
+      "category": "native_host",
+      "item": "Host qualification matrix（Codex/provider/model/version/ABI、child spawn/join IDs、session/timestamps/time overlap、worktree base/head、sandbox/permission、AES_HOST_RAW_ROOT）、≤3 active children、CKRS 2–4 lanes 用 3+1、M1/PORTABLE_LIMITED 降級",
+      "why_at_risk": "TOML、caller token、Python threads、本地 fixture 或 collect-only 被當 Native 並行/host attestation；超過 3 children 或同檔並寫造成資料競爭。",
+      "required_or_acceptance": "strict Native 需真 host raw export/env-pinned root/child-session-time overlap/worktree disjoint/grant-lease-fence raw；否則明確 M1/PORTABLE_LIMITED/LOCAL_NOT_HOST_ATTESTED；4 lane 分 3+1；Python thread/fixture/caller token spoof 均拒；host matrix supported/unsupported/unknown 可重現。",
+      "source_ref": "source/AES v1.0.0 全棧全域面微重構升級/AES-PA-ASES FDE Stack_微重構升級藍圖.md:320-323; research/aes-command-plan-lanes-microrefactor-2026-12-23/research-report.md:17,20,84,125,161,227,256,371"
+    },
+    {
+      "id": "RC-22",
+      "category": "cee_convergence",
+      "item": "CEE E0–E3、matched Native/r12/candidate 同 task/model/budget/host/seed/held-out、總成本含 planning/tool setup/review/repair/rework/package/install/CI、wall/tokens/retries/accepted、zero accepted 比率未定義、缺漏 null、三種收斂 cost/recovery/architecture",
+      "why_at_risk": "只算 model tokens、漏 reviewer/rework、缺測填 0、或以外部 benchmark/作者數字作本地優勢與 Release Gate，會造成假節省/假效益。",
+      "required_or_acceptance": "預註冊三臂、固定 denominators/seed/host/held-out；缺 provider telemetry 一律 null/NOT_MEASURED；zero accepted 不作除法；CEE 只 descriptive diagnostic，無 superior hard gate；cost/recovery/architecture 分開記錄並保留 raw。",
+      "source_ref": "source/AES v1.0.0 全棧全域面微重構升級/AES_v1.0.0_全棧完整正式版暨雙核心協同全域微重構升級藍圖.md:404-416; source/AES v1.0.0 全棧全域面微重構升級/AES-PA-ASES FDE Stack_微重構升級藍圖.md:397-405; research/aes-ckrs-microrefactor-2026-12-23/research-report.md:261,276-281; research/aes-paases-fde-stack-microrefactor-2026-12-23/research-report.md:104,345"
+    },
+    {
+      "id": "RC-23",
+      "category": "governance",
+      "item": "風險分級 RRR、canonical gate namespace（R0-K/BC/FDE/CORE、RG/Release、BC-G/FDE-G）、CR ledger crosswalk、full risk register 與摘要 open_p0 子集分離、J5/外部評測/作品授權 nonblocking、不改 GitHub ruleset/required checks",
+      "why_at_risk": "四套 G 同名與多套 CR/摘要數互相關閉，造成表面全綠或所有東西全重審；過度稽核違反 Owner 輕薄 LOOP 意圖，也可能誤把 nonblocking 升硬門檻。",
+      "required_or_acceptance": "規定命名空間/唯一 canonical ledger；risk tier 決定 deterministic/lean/full review，但高風險/正式 AMBP 不降；summary counts 必須從 full ledger 產生（FDE 27 P0/13 P1/1 nonblocking，不寫成 13 P0 已清）；J5/外部評測/授權可選 nonblocking；不得改 ruleset/required context。",
+      "source_ref": "research/aes-v1.0.0-fullstack-microrefactor-2026-12-23/research-report.md:74,95,203; research/aes-ckrs-microrefactor-2026-12-23/research-report.md:166-168; research/aes-paases-blueprint-compiler-microrefactor-2026-12-23/research-report.md:190,196; research/aes-paases-fde-stack-microrefactor-2026-12-23/research-report.md:224,240,335; research/aes-command-plan-lanes-microrefactor-2026-12-23/research-report.md:38,133"
+    },
+    {
+      "id": "RC-24",
+      "category": "tool_standards",
+      "item": "工具/標準 register 與 qualification matrix：OpenSpec 2.4.1 KEEP、QMD 2.9.0 條件、Promptfoo/Inspect/DeepEval METHOD_ONLY、Docling/MinerU/tree-sitter/SCIP/GitNexus、Playwright/Pact/Hypothesis/Schemathesis/ast-grep、REA、ontology/GraphRAG 組件；每項 license/pin/probe/consumer/rollback/no-install",
+      "why_at_risk": "藍圖散落的工具名若只留在附錄/SBB 表而不進 REQUIREMENTS/registry，會漏資格化、供應鏈、資料主權、離線/Windows/授權或誤被自動安裝成常駐 runtime。",
+      "required_or_acceptance": "建單一 machine-readable register，無 evidence 只列 CANDIDATE/METHOD_ONLY/EXTERNAL_HOLD；每項綁 REQ/decision_id/digest、license/security/version/probe/consumer/rollback；trigger 未成立不安裝；缺 license/授權/probe/consumer HOLD；不得成為第二 scheduler/DB。",
+      "source_ref": "source/AES v1.0.0 全棧全域面微重構升級/AES-PA-ASES Blueprint Compiler_微重構升級藍圖.md:213-233,437-486; source/AES v1.0.0 全棧全域面微重構升級/指揮官／PLAN LANE／各審查 LANE_微重構升級藍圖.md:1416-1434; source/AES v1.0.0 全棧全域面微重構升級/AES-PA-ASES FDE Stack_微重構升級藍圖.md:165-184,310-319; research/aes-ai-tutorials-extract-microrefactor-2026-12-23/research-report.md:170-182"
+    }
+  ],
+  "adversarial_findings": [
+    {
+      "id": "ADV-01",
+      "severity": "P0",
+      "finding": "來源反向缺口：正向 REQ→AC 綠燈可掩蓋 Owner Source/Intent/Non-goal/Revoked/Tool permission/Release obligation→REQ 無覆蓋；assistant 文字/推論可能被升格 Owner；orphan、cycle、未變節點漂移與 top-k 漏 mandatory source 未阻斷。",
+      "source_ref": "source/AES v1.0.0 全棧全域面微重構升級/AES_v1.0.0_全棧完整正式版暨雙核心協同全域微重構升級藍圖.md:129,587; source/AES v1.0.0 全棧全域面微重構升級/AES-PA-ASES Blueprint Compiler_微重構升級藍圖.md:573-590; research/aes-paases-blueprint-compiler-microrefactor-2026-12-23/research-report.md:63; research/aes-v1.0.0-fullstack-microrefactor-2026-12-23/research-report.md:74,203,205",
+      "patch_direction": "AMBP 建 canonical reverse-ref closure 與雙向 traceability artifact：Owner source/role/exact excerpt→atom→REQ→PACK02→contract→task→AC/oracle/raw→review/delivery，必含 non-goals/revoked/tool permissions/release obligations。每條 REQ 有可觀察 expected/case；缺 case 不得 doc-only；刪除/降權 source、assistant 升 OWNER_DIRECT、orphan/cycle、top-k 漏 mandatory、actor/authority 過期均 HOLD；以移除必要來源與 spoof role negative tests 驗證，不以 hash/欄位存在替代語義抽核。"
+    },
+    {
+      "id": "ADV-02",
+      "severity": "P0",
+      "finding": "工具與能力防降級不足：CKRS capabilities=AVAILABLE 只是 wiring，QMD binary 存在但 models missing/ready=false；AES doctor 不查 PA live semver；缺 Grant 可能安裝或 METHOD_ONLY 被當 ACTIVE；缺 telemetry 可被填 0/節省率；部分/舊摘要可冒充綠燈。",
+      "source_ref": "source/AES v1.0.0 全棧全域面微重構升級/AES-CKRS_微重構升級藍圖.md:323-345; source/AES v1.0.0 全棧全域面微重構升級/AES-PA-ASES Blueprint Compiler_微重構升級藍圖.md:437-486; research/aes-ckrs-microrefactor-2026-12-23/research-report.md:61,117,139,157; research/aes-paases-fde-stack-microrefactor-2026-12-23/research-report.md:98,103-104; source/AES v1.0.0 全棧全域面微重構升級/AES_v1.0.0_全棧完整正式版暨雙核心協同全域微重構升級藍圖.md:661-678",
+      "patch_direction": "每項能力/工具在 REQUIREMENTS 與 TRC 建 state machine 和 fail-closed 降級表：SBB selected≠installed≠qualified≠consumed；無 Grant/unknown license/probe/consumer 一律 HOLD/NO_INSTALL；QMD models missing 只 FALLBACK_LEXICAL；doctor 增加 live plugin semver/ABI/tree probe，不只 profile/bundle；missing telemetry=null/NOT_MEASURED；涵蓋 wiring-only、//latest、orphan consumer、skipped/rerun/fallback 冒充 PASS、缺 tool 就自造第二 runtime 等負例。"
+    },
+    {
+      "id": "ADV-03",
+      "severity": "P0",
+      "finding": "單一 Owner 與唯一 terminal 被 dual-state 碎片化：RoundGuard.finish 收到 ACCEPTED binding 後即寫自身 missions.state=ACCEPTED，未檢查 binding terminal=true 或 acceptance_scope=MISSION；orchestrator 另有 mission_states，stop/revise/lease 不完整同步，存在第二終態與多 writer 風險。",
+      "source_ref": "source/AES v1.0.0 全棧全域面微重構升級/指揮官／PLAN LANE／各審查 LANE_微重構升級藍圖.md:118-135,161-174; research/aes-command-plan-lanes-microrefactor-2026-12-23/research-report.md:17,69-70,77-79,156-157,242,254,381-382; source/AES v1.0.0 全棧全域面微重構升級/AES_v1.0.0_全棧完整正式版暨雙核心協同全域微重構升級藍圖.md:92,203-215",
+      "patch_direction": "在 round_guard.finish 寫入前加硬 guard（terminal is True 且 acceptance_scope=MISSION），或統一 orchestrator.verify_accept 為唯一 transition writer；裁決 missions/effects 與 mission_states/effect_attempts 的 canonical owner/同步策略，補 lane active unique/clock/fence/stop 同步；負例須涵蓋 TASK/PHASE/terminal=false 不可寫 ACCEPTED、雙表 ACCEPTED/STOPPED/UNKNOWN 不一致即 fail-close、兩個 ACTIVE 封鎖與 live regression。"
+    },
+    {
+      "id": "ADV-04",
+      "severity": "P0",
+      "finding": "Native host 證據不足又易偽陽性：AES_HOST_RAW_ROOT 未設；host_adapter 僅 TEST_ENV_ONLY_NOT_ATTESTATION；probe_host 多數旗標來自 caller token，reviewer fresh/read_only 是自報 boolean；無真 child/session/time overlap/sandbox/worktree raw。",
+      "source_ref": "research/aes-command-plan-lanes-microrefactor-2026-12-23/research-report.md:17,20,84,125,161,227,256,295,356,359,371; research/aes-paases-fde-stack-microrefactor-2026-12-23/research-report.md:18,125,149; source/AES v1.0.0 全棧全域面微重構升級/指揮官／PLAN LANE／各審查 LANE_微重構升級藍圖.md:155",
+      "patch_direction": "REQUIREMENTS 加 Host qualification matrix 與 claim lookup：Codex/provider/model/version/ABI、env-pinned AES_HOST_RAW_ROOT、child spawn/join session IDs、start/end timestamps/time overlap、worktree base/head、sandbox/permissions、TOML≠sandbox。未取得 raw 只能 M0/M1/PORTABLE_LIMITED/LOCAL_NOT_HOST_ATTESTED；不得寫 HOST_ATTESTED/M2/parallel。加 caller-token spoof、self-declared reviewer boolean、sequential/thread fake child、same-worktree、無 time-overlap 負例。"
+    },
+    {
+      "id": "ADV-05",
+      "severity": "P0",
+      "finding": "版本 label 與實際 bytes/runtime 脫節：CKRS profile 0.7 vs pin 0.6 doctor BINDING_MISMATCH；BC local 0.4/0.2 label 0.5/0.4；FDE local 0.2 label 0.4，lock ZIP hash 仍指向舊 0.2 bytes；mounted cache 僅 metadata/no src/tests；RELEASE-STATUS stale、dirty compiler.py +6 行仍存。",
+      "source_ref": "research/aes-paases-blueprint-compiler-microrefactor-2026-12-23/research-report.md:17-21,99,125,157,179-187; research/aes-paases-fde-stack-microrefactor-2026-12-23/research-report.md:16-20,149,218,241; research/aes-ckrs-microrefactor-2026-12-23/research-report.md:20,142-148; research/aes-command-plan-lanes-microrefactor-2026-12-23/research-report.md:21,196,204",
+      "patch_direction": "建 canonical version-resolution 六欄：expected product version、artifact version、plugin ZIP SHA、runtime tree SHA、mounted cache version、AES consumer binding；任一不一致 fail-closed。不得以新 label 重貼舊 ZIP/hash；mounted cache 無 runtime/tests 只 METADATA_ONLY；dirty compiler patch 保留為待審 CR，不 reset/commit、不作 baseline；doctor 檢 live semver/ABI。需要更新時由 Owner CR 指定新 source/commit/tests/repack，重新產生 evidence、不回寫歷史 tag/bytes。"
+    },
+    {
+      "id": "ADV-06",
+      "severity": "P0",
+      "finding": "SBB 雙消費者尚未成立：pa_sbb consumer 宣告只有 fde_execute；PACK03/04/readme 的設計消費記載不一致；dirty +6 行只是 SBB_DECISION 文字投影，無 decision_id/digest/consumer/tests；選中概念容易被誤寫為已安裝/qualified/active。",
+      "source_ref": "source/AES v1.0.0 全棧全域面微重構升級/AES-PA-ASES Blueprint Compiler_微重構升級藍圖.md:420-486; source/AES v1.0.0 全棧全域面微重構升級/AES_v1.0.0_全棧完整正式版暨雙核心協同全域微重構升級藍圖.md:355,433; research/aes-paases-blueprint-compiler-microrefactor-2026-12-23/research-report.md:60,112,166,183,288; research/aes-paases-fde-stack-microrefactor-2026-12-23/research-report.md:51,98,207,330",
+      "patch_direction": "版本化新增 consumers/consumer_bindings（保留 legacy consumer 相容）；單一 SBB producer decision_id+version+digest 必須在 PACK03 ADR、PACK04 Task/Tool、FDE TRC 三處真 readback 同 digest。TRC 依 current scope/grant 才可 install/qualify/consume；無 grant 或未 qualify 只 TOOL_HOLD/NO_INSTALL。加決策分叉、orphan、selected-only、未授權晚裝、//latest、未知 license、legacy reader 回歸等正負 tests。"
+    },
+    {
+      "id": "ADV-07",
+      "severity": "P0",
+      "finding": "ABAR/RRR/FSAR 分層失真且缺件：repo 搜尋無 ABAR/RRR/ADMITTED_FOR_AMBP/ADMITTED_FOR_CONSTRUCTION，只有 FSAR role/Toml；tests/test_core_lane_admission.py 不存在；r12 FSAR 是舊 subject 的施工後審查，不能充 v1 ABAR，也不能把 RRR/ABAR/FSAR 都叫 review/PASS 或讓 ABAR 發 Grant。",
+      "source_ref": "research/aes-command-plan-lanes-microrefactor-2026-12-23/research-report.md:19,50,85-87,106-108,158,231,240,253,381; research/aes-paases-blueprint-compiler-microrefactor-2026-12-23/research-report.md:65,145,190,290; research/aes-v1.0.0-fullstack-microrefactor-2026-12-23/research-report.md:42,64; source/AES v1.0.0 全棧全域面微重構升級/AES_v1.0.0_全棧完整正式版暨雙核心協同全域微重構升級藍圖.md:92,257-260",
+      "patch_direction": "先編 RRR/ABAR/Task-Phase/FSAR 四 profile schema、verdict enum 與 mapping（保留 FSAR ACCEPT）；每 profile 綁不同 subject/phase/authority/criteria/reviewer context raw，不共用 PASS 字串。ABAR 必須 pre-grant、從 Owner 原始來源獨立重建 outcome universe、同 current digest 且 Reviewer 不修 bundle/不簽 terminal；Grant 仍只 AES。r12 FSAR 只讀歷史，新 subject 要新 ABAR/FSAR；未實作前 G05/G06 維持 MISSING/HOLD。"
+    },
+    {
+      "id": "ADV-08",
+      "severity": "P0",
+      "finding": "A1/A2 pytest parser 缺陷未修且命名碰撞：r12 advisory A1 會把合法摘要後的尾隨非摘要/假失敗文字誤收，A2 會拒合法 decorated summary；只做摘要綠燈會掩蓋。另 FDE Assure 九硬閘也有 A1–A9，需求只寫 A1/A2 會指涉不明。",
+      "source_ref": "source/AES v1.0.0 全棧全域面微重構升級/AES_v1.0.0_全棧完整正式版暨雙核心協同全域微重構升級藍圖.md:109-122; source/AES v1.0.0 全棧全域面微重構升級/AES-PA-ASES FDE Stack_微重構升級藍圖.md:351-378; research/aes-paases-fde-stack-microrefactor-2026-12-23/research-report.md:20,66,77-78,101,119,207,331",
+      "patch_direction": "在既有 full_scope reporter/parser 做最小修補，不另建競爭 parser：抓最後非空行 grammar，且整份 transcript 不得出現 failed/error/crashed/skipped-required；非 -q 的合法 decorated summary 必收；保留 r12 已准 deselected/rerun/ANSI 政策，case truth 仍 raw+exit+exact membership。命名分離 `R12-ADV-A1/A2` 與 `ASSURANCE-A1..A9`。加入 trailing junk/假 summary/ANSI spoof/failure after summary 負例與 decorated valid 正例，不以縮窄 regex 換 A2。"
+    },
+    {
+      "id": "ADV-09",
+      "severity": "P0",
+      "finding": "六 member bundle 未完全凍結：r12 bundle.json.files 的六 payload 是 packs/01..04+dag.tsv+discovery.json，bundle.json 只是 control manifest；舊五 member reader/bridge 可能漏 discovery，或讓 revision.json/額外目錄偷成第七 member；PathGuard/舊 reader/遷移未全驗。",
+      "source_ref": "source/AES v1.0.0 全棧全域面微重構升級/AES-PA-ASES Blueprint Compiler_微重構升級藍圖.md:489-570; source/AES v1.0.0 全棧全域面微重構升級/AES_v1.0.0_全棧完整正式版暨雙核心協同全域微重構升級藍圖.md:357-369; research/aes-paases-blueprint-compiler-microrefactor-2026-12-23/research-report.md:47,61,113,143,167,184,269,289",
+      "patch_direction": "REQUIREMENTS 明定 schema_version=1 六 payload exact set 與 control bundle.json 分離；不得硬升 schema2 或偷加第七 member。實作舊五 reader/translator 相容與 unknown/extra/missing 顯式 reject；PathGuard 防 traversal/absolute/symlink/reparse/UNC/case-insensitive duplicate；canonical-json BundleDigest 綁每 member path/size/hash；negative tests 覆蓋缺 discovery、第七 member、hash 覆寫、duplicate case、path escape、tamper 與 legacy reader migration。"
+    },
+    {
+      "id": "ADV-10",
+      "severity": "P0",
+      "finding": "CEE 不可宣稱：無 matched Native/r12/candidate 三臂與真 provider telemetry/held-out；外部論文與教程 3×、95%、70%、79,528 tokens 只是 SUPPORT/講者數字；CEE 固定 DESCRIPTIVE_ONLY、相對優勢硬門檻已撤回；106 為 committed universe 非逐項新測。",
+      "source_ref": "research/aes-v1.0.0-fullstack-microrefactor-2026-12-23/research-report.md:64,74; research/aes-command-plan-lanes-microrefactor-2026-12-23/research-report.md:90,229; research/aes-paases-fde-stack-microrefactor-2026-12-23/research-report.md:53,104,236,345; research/aes-paases-blueprint-compiler-microrefactor-2026-12-23/research-report.md:50,64,170,202; research/aes-ckrs-microrefactor-2026-12-23/research-report.md:54,276-281; research/aes-ai-tutorials-extract-microrefactor-2026-12-23/research-report.md:13,22,210-215",
+      "patch_direction": "CEE/Convergence 條款寫成測量契約：E0–E3 依適用性、同 task/requirements/host/model/time/budget/seed/input SHA/Oracle/held-out；分母與 numerator 含 reviewer、rework、tool setup、package/install/rollback/CI、interventions；缺 provider telemetry=null/NOT_MEASURED、不得填 0；zero accepted 除法 undefined；只 descriptive diagnostic，不設 superior Release Gate。所有教程/文獻數字標 NOT_MEASURED、不作 SLO/Oracle/ABAR 證據。"
+    },
+    {
+      "id": "ADV-11",
+      "severity": "P1",
+      "finding": "治理過重與账本碎片：Owner 要求研究 LOOP 不要過度稽核治理，但 RRR 草案要求所有來源雙源/反證/fresh independent；四套 G 編號、15/20/22 套 CR 与摘要 open_p0 子集並存，容易造成全面重審或表面全數 PASS；J5/外部評測/作品授權有被升硬門檻風險。",
+      "source_ref": "research/aes-v1.0.0-fullstack-microrefactor-2026-12-23/research-report.md:74,95,203; research/aes-ckrs-microrefactor-2026-12-23/research-report.md:166-168; research/aes-paases-blueprint-compiler-microrefactor-2026-12-23/research-report.md:190,196; research/aes-paases-fde-stack-microrefactor-2026-12-23/research-report.md:224,240,335; research/aes-command-plan-lanes-microrefactor-2026-12-23/research-report.md:38,133,267; source/AES v1.0.0 全棧全域面微重構升級/指揮官／PLAN LANE／各審查 LANE_微重構升級藍圖.md:1186-1254; source/AES v1.0.0 全棧全域面微重構升級/AES_v1.0.0_全棧完整正式版暨雙核心協同全域微重構升級藍圖.md:420-442",
+      "patch_direction": "在 AMBP 建風險分級 review matrix：格式/digest/schema 用 deterministic check；低風險可 lean RRR/advisory 但必須標 LIMITED/NOT_MEASURED；重大/高風險/裁決翻轉/正式 AMBP/高風險 release 要 full fresh semantic/RRR/ABAR/FSAR，不可默默 downgrade。統一 gate namespace 與唯一 CR crosswalk；full risk register canonical（FDE 27 P0/13 P1/1 nonblocking），摘要只子集；避免同 snapshot 多次 reviewer 重複讀；J5/外部評測/作品授權保持 nonblocking optional、不得成為新 hard gate；不改 GitHub ruleset/required checks。"
+    },
+    {
+      "id": "ADV-12",
+      "severity": "P0",
+      "finding": "隱性刪 scope/分母縮水：242 機械列、58 curated 或 45/32 歷史列被當語義完成；106=14 active+92 inherited 被縮成 14 或 22 cases；context 投影刪安全/rollback/AC；缺 case 被改稱 doc-only；reviewer 只拿到 maker 裁剪 subset；舊 r12 receipt 重用。",
+      "source_ref": "research/aes-v1.0.0-fullstack-microrefactor-2026-12-23/research-report.md:64,74,149,205; research/aes-ckrs-microrefactor-2026-12-23/research-report.md:62,107,120,176,239; research/aes-paases-blueprint-compiler-microrefactor-2026-12-23/research-report.md:61,63,80,202; research/aes-paases-fde-stack-microrefactor-2026-12-23/research-report.md:201-210,226,328-333; research/aes-command-plan-lanes-microrefactor-2026-12-23/research-report.md:89,95; research/aes-ai-tutorials-extract-microrefactor-2026-12-23/research-report.md:250,255,319",
+      "patch_direction": "建 immutable outcome/case universe manifest：106 committed 14+92 + 新 v1 REQ/AC 增量 mapping，不縮分母、不重計、不以 skipped/partial 補綠；每新 REQ 有 case/expected，無 case 不得降 doc-only；Context 十欄與完整 Outcome Universe 對 reviewer 可完整讀回，缺安全/rollback/AC 即 CONTEXT_HOLD；舊 receipt 由 subject/scope/digest 隔離；242 只 mechanical，另建 242 semantic disposition ledger，58 只 curated seed，移除/降權/縮 scope 負例全 fail-close。"
+    },
+    {
+      "id": "ADV-13",
+      "severity": "P0",
+      "finding": "教程證據膨脹：10/10 卷、242/242 機械索引被說成語義 PASS；58 curated 被當全冊 quality；同課重錄被計獨立 origin；ASR 命令/版本與講者數字（3×/95%/70%/79,528）被升格 SLO/Oracle/研究真值。",
+      "source_ref": "research/aes-ai-tutorials-extract-microrefactor-2026-12-23/research-report.md:15,22-23,100,250,255,301-324; research/aes-ai-tutorials-extract-microrefactor-2026-12-23/reverse-audit.md:1-14; research/aes-ai-tutorials-extract-microrefactor-2026-12-23/coverage-matrix.csv (EXT-08 NOT_RUN)",
+      "patch_direction": "AMBP 禁寫 242 semantic complete：242/242 只可作 mechanical locator coverage；R0-16 保持 OPEN/HOLD，直到每 source 有 quote/locator/role/consumer/semantic disposition 與 official source 對照。重錄先用內容/課程去重，不計多 origin；ASR 命令必須官方 primary 核對；58 列只作 candidate backlog；無本地 matched telemetry 一律 NOT_MEASURED/null，不得進 CEE/SLO/Oracle；教程不得作 Owner 原話/AMBP/Grant/Release。"
+    },
+    {
+      "id": "ADV-14",
+      "severity": "P1",
+      "finding": "同源與外部證據被誤升：五藍圖同源/同工作區文件，evidence-verify 折成 1 independent origin 且 INSUFFICIENT；外部網頁只是 SEARCH_SURFACED/ATTACHMENT_CITED；官方 repo 存在不等於本機 CLI/ABI/probe；report-audit PASS 只是覆蓋 heuristic，challenge RESISTED 也非全網/語義證明。",
+      "source_ref": "research/aes-v1.0.0-fullstack-microrefactor-2026-12-23/research-report.md:182-190; research/aes-ckrs-microrefactor-2026-12-23/research-report.md:50,112,157,239; research/aes-ai-tutorials-extract-microrefactor-2026-12-23/research-report.md:41,301-324; research/aes-command-plan-lanes-microrefactor-2026-12-23/research-report.md:293-348",
+      "patch_direction": "Evidence/claim ledger 強制註明 origin_count/quote/semantic_alignment/challenge tested_candidates>0；同組織/repo/mirror/同工作區折一 origin；外部只能 SUPPORT，要 VERIFIED 需 direct U1 原文 bytes hash+原句語義對齊；官方 repo/搜尋 snippet 不得冒充本機 installed/probe；challenge 未觸發寫 NOT_TRIGGERED、0 candidate 不算 RESISTED；report-audit/manifest 只結構 receipt，保留 INSUFFICIENT/negative 紀錄。"
+    },
+    {
+      "id": "ADV-15",
+      "severity": "P1",
+      "finding": "測試/計數替代與風險摘要不全：279 只是 collect-only、675/750 是歷史 PA tests、277 passed 是舊 subject；36 Core TT 候選檔不存在、54 FDE/36 BC nodes 不是現存 pytest；FDE 完整風險表 27 P0，但 machine summary 只列 13，易把待列者誤當已關。",
+      "source_ref": "research/aes-command-plan-lanes-microrefactor-2026-12-23/research-report.md:16,119-134,253,263,370; research/aes-paases-fde-stack-microrefactor-2026-12-23/research-report.md:95,125,224,240,335; research/aes-paases-blueprint-compiler-microrefactor-2026-12-23/research-report.md:15,196; research/aes-v1.0.0-fullstack-microrefactor-2026-12-23/research-report.md:64",
+      "patch_direction": "建 exact-node registry：每一候選 test 類別/ID 對應現存 pytest node 或標 NOT_RUN_BLOCKED；PASS 需 current subject digest + exact command + raw stdout/stderr/exit + Oracle/case membership；collect-only/舊 passed/歷史檔案數不計。所有摘要計數由 canonical full risk ledger 動態生成並附 crosswalk（FDE 27 P0/13 P1/1 nonblocking；Core 22 CR；BC 17 P0/7 P1）；禁止摘要子集作為 closure 依據。"
+    },
+    {
+      "id": "ADV-16",
+      "severity": "P1",
+      "finding": "PKW/Code Knowledge Graph 與領域驗收的隱形空洞：全域藍圖 §10 的 AES-KB×PKW×Code KG、ACL/locator、Code Intelligence SBB 與 FDE 7.5/BC07 的 CLI/API/Web/RAG/Windows/Brownfield/plugin 五 domain fixtures 在前序研究中多為一句帶過或 PARTIAL，易被高階『全棧』掩蓋。",
+      "source_ref": "source/AES v1.0.0 全棧全域面微重構升級/AES_v1.0.0_全棧完整正式版暨雙核心協同全域微重構升級藍圖.md:319-342; source/AES v1.0.0 全棧全域面微重構升級/AES-PA-ASES FDE Stack_微重構升級藍圖.md:373-378; source/AES v1.0.0 全棧全域面微重構升級/AES-PA-ASES Blueprint Compiler_微重構升級藍圖.md:510-520; research/aes-paases-blueprint-compiler-microrefactor-2026-12-23/research-report.md:80,114; research/aes-ckrs-microrefactor-2026-12-23/research-report.md:117",
+      "patch_direction": "REQUIREMENTS 增列 PKW/Code KG 與六 domain 條件式條款和 exact fixtures：PKW 五層/單一來源/ACL/locator、Code Intelligence（tree-sitter/SCIP/GitNexus）SBB/TRC/no-install、刪源/越權/無 locator negative；GENERAL_CLI/WEB_API/RAG-AIKD/WINDOWS_DESKTOP/BROWNFIELD/PLUGIN-AGENT 各綁官方 MUST/SHOULD/MAY 與測試（OpenAPI、grounding/permission、installer/locked file/rollback、REA behavior snapshot、host permission），不強制不適用工具，不得以通用 core 省略。"
+    }
+  ]
+}

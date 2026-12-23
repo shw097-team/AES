@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "kind": "AES_V1_AMBP_INDEPENDENT_REVIEW",
+  "reviewer_context": "FRESH_INDEPENDENT",
+  "review_round": 2,
+  "generated_at": "2026-12-23T13:11:49.538924+00:00",
+  "subject_root_ref": "C:/Projects/Agent_Workspace/AES_Workspace/research/aes-v1.0.0-ambp-microrefactor-2026-12-23",
+  "bundle_digest_recomputed": "42725f7aded8b5cdab8e5cb63cb56d18ae818240b1c27a593097c3598d408af6",
+  "content_digest_recomputed": "53179397f97214863359ecd15a918ae292c5e0ebc52dc6839a09067ec2078c0a",
+  "verdict": "REJECT",
+  "blocking_findings": [
+    {
+      "id": "IR-B-03-RESIDUAL",
+      "related_prior_finding": "IR-B-03",
+      "severity": "P1",
+      "blocking": true,
+      "title": "106 legacy traceability rows cite a nonexistent legacy trace source path, so the 130-REQ source-side closure remains incomplete",
+      "locations": [
+        "deliverable/AMBP/sources.json#requirement_traceability (REQ-AES-001..REQ-AES-106)",
+        "deliverable/AMBP/TRACEABILITY.tsv (first 106 data rows)",
+        "deliverable/AMBP/TRACEABILITY.md",
+        "scripts/build_ambp.py:371-394"
+      ],
+      "evidence": "Independent Python existence checks against the subject root, deliverable/AMBP and the workspace root found NO_MATCH for the cited path 'AES/AMBP/r7-r12/BLUEPRINT-TRACEABILITY.tsv'. All 106 legacy rows use the identical source_refs string 'AES/AMBP/r7-r12/BLUEPRINT-TRACEABILITY.tsv; AES/AMBP/acceptance/cases.tsv'. The workspace instead contains separate revision files AES/AMBP/r7/BLUEPRINT-TRACEABILITY.tsv through AES/AMBP/r12/BLUEPRINT-TRACEABILITY.tsv; no 'r7-r12' file or directory exists. Only the companion acceptance/cases.tsv path resolves. The builder hard-codes the unresolved aggregate path at line 393.",
+      "impact": "The source side of REQ-AES-001..106 cannot be resolved or replayed from the cited trace artifact. TRACEABILITY.md's claim that all 130 REQ are bidirectionally traced to sources is therefore not fully supported by resolvable artifact references. This is a residual of IR-B-03: the 130 rows exist and task/AC references are valid, but valid source resolution fails for 106/130 rows.",
+      "repair_direction": "Replace the nonexistent aggregate source_refs path on the 106 legacy rows with the actual existing r7..r12 trace paths (or emit a real aggregate trace artifact inside the subject and cite it), then recompile the bundle and rerun trace/integration checks."
+    }
+  ],
+  "prior_blocking_resolution": [
+    {
+      "id": "IR-B-01",
+      "status": "CLOSED",
+      "evidence": {
+        "nodes": 208,
+        "unique_nodes": 208,
+        "unknown_dependencies": 0,
+        "acyclic": true,
+        "topological_seen": 208,
+        "coreachable_to_FINAL_T208": 208,
+        "reachable_from_roots": 208,
+        "roots": [
+          "T01",
+          "T120",
+          "T121",
+          "T122",
+          "T13",
+          "T19",
+          "T28"
+        ],
+        "roots_match_expected_r12_roots_plus_T120_T121_T122": true,
+        "R0_dependencies_present": "T120/T121/T122 are roots; T123 depends on T120,T121,T122; T123..T137 all have nonempty in-graph dependencies.",
+        "E01_after_G07": "T138 (E01) depends_on T205 (G07).",
+        "G08_after_E12": "T206 (G08) depends_on T205 (G07) and T149 (E12)."
+      }
+    },
+    {
+      "id": "IR-B-02",
+      "status": "CLOSED_FOR_STRUCTURAL_REQUIREMENTS",
+      "evidence": {
+        "tools": 229,
+        "unique_ids": 229,
+        "unique_names": 229,
+        "all_11_required_fields_present_nonempty": true,
+        "missing_field_counts": {
+          "probe": 0,
+          "probe_receipt": 0,
+          "authorization": 0,
+          "rollback": 0,
+          "version_pin": 0,
+          "sha256": 0,
+          "license": 0,
+          "consumer_receipt": 0,
+          "trigger": 0,
+          "expiry": 0,
+          "source_refs": 0
+        },
+        "mandatory_toolchain": 8,
+        "mandatory_all_ACTIVE_REQUIRED": true,
+        "adr_definitions": 30,
+        "adr_ids_exact_ADR_01_to_ADR_30": true,
+        "adr_required_fields_all_nonempty": true,
+        "undefined_adr_references": 0,
+        "all_30_adr_definitions_referenced": true
+      }
+    },
+    {
+      "id": "IR-B-03",
+      "status": "NOT_FULLY_CLOSED",
+      "evidence": "130 traceability rows and 228 AC requirement/verification fields exist; r12 core fields are preserved exactly. However 106 legacy source_refs cite a nonexistent legacy trace path, as recorded in IR-B-03-RESIDUAL."
+    }
+  ],
+  "advisory_findings": [
+    {
+      "id": "IR-R2-A-01",
+      "severity": "P3",
+      "blocking": false,
+      "title": "TRC fields are structurally populated but receipt/hash/license values remain pending placeholders for active tools",
+      "evidence": "191/229 tools carry uniform strings such as PENDING_V1_TRC_PROBE, PENDING_V1_EXECUTION, V1_GRANT_OR_OWNER_CR_REQUIRED, ROLLBACK_AND_PIN_REQUIRED_AT_TRC, PIN_REQUIRED_AT_TRC, PENDING_TRC_QUALIFICATION, PENDING_LICENSE_REVIEW and PENDING_ACTUAL_CONSUMER; 38 carry NOT_APPLICABLE. TOOL-COVERAGE.md honestly states current v1 receipts are pending/absent, so this is not treated as a downgrade or false qualification claim, but the fields must not be represented as actual qualified/consumed receipts."
+    },
+    {
+      "id": "IR-R2-A-02",
+      "severity": "P3",
+      "blocking": false,
+      "title": "31 tools use mixed canonical/short REQ tokens in required_by",
+      "evidence": "31/229 tools use values such as 'REQ-AES-108,114,122', leaving 42 unprefixed numeric tokens after the first canonical ID. All numeric suffixes correspond to existing requirements, but normalizing every token to REQ-AES-NNN would make machine validation and traceability consistent."
+    }
+  ],
+  "independent_verification": {
+    "dag": {
+      "nodes": 208,
+      "unique_nodes": 208,
+      "unknown_dependencies": 0,
+      "acyclic": true,
+      "topological_seen": 208,
+      "roots": [
+        "T01",
+        "T120",
+        "T121",
+        "T122",
+        "T13",
+        "T19",
+        "T28"
+      ],
+      "coreachable_to_FINAL_T208": 208,
+      "reachable_from_roots": 208,
+      "E01_task": "T138",
+      "E01_depends_on": "T205",
+      "G07_task": "T205",
+      "G08_task": "T206",
+      "G08_depends_on": "T205,T149",
+      "E12_task": "T149"
+    },
+    "traceability": {
+      "requirements": 130,
+      "unique_requirements": 130,
+      "traceability_rows": 130,
+      "unique_traceability_requirements": 130,
+      "tsv_rows": 130,
+      "tsv_matches_sources_json": true,
+      "rows_missing_or_empty_required_parts": 0,
+      "rows_with_invalid_task_ids": 0,
+      "rows_with_invalid_acceptance_ids": 0,
+      "legacy_rows_with_unresolved_cited_source_path": 106,
+      "acceptance_cases": 228,
+      "unique_acceptance_cases": 228,
+      "acceptance_missing_requirement": 0,
+      "acceptance_missing_verification": 0,
+      "acceptance_rows_with_valid_REQ_reference": 228,
+      "acceptance_backreferences_missing_from_trace": 0,
+      "trace_ACs_not_backreferenced_by_requirement": 0,
+      "r12_acceptance_core_objects": 177,
+      "r12_acceptance_core_field_differences": 0,
+      "r12_acceptance_core_fields": [
+        "id",
+        "requirement",
+        "expected",
+        "verification"
+      ],
+      "r12_requirements_exact_prefix_preserved": 106,
+      "r12_dag_exact_prefix_preserved": 119
+    },
+    "tools_and_adr": {
+      "tools": 229,
+      "unique_ids": 229,
+      "unique_names": 229,
+      "missing_or_empty_required_field_counts": 0,
+      "required_fields": [
+        "probe",
+        "probe_receipt",
+        "authorization",
+        "rollback",
+        "version_pin",
+        "sha256",
+        "license",
+        "consumer_receipt",
+        "trigger",
+        "expiry",
+        "source_refs"
+      ],
+      "mandatory_toolchain": 8,
+      "mandatory_dispositions": {
+        "openspec": "ACTIVE_REQUIRED",
+        "mise": "ACTIVE_REQUIRED",
+        "rea": "ACTIVE_REQUIRED",
+        "zizmor": "ACTIVE_REQUIRED",
+        "nodejs": "ACTIVE_REQUIRED",
+        "python": "ACTIVE_REQUIRED",
+        "pytest": "ACTIVE_REQUIRED",
+        "git": "ACTIVE_REQUIRED"
+      },
+      "adr_definitions": 30,
+      "adr_ids_complete_ADR_01_to_ADR_30": true,
+      "adr_reference_closure": true,
+      "mandatory_downgraded": 0
+    },
+    "bundle": {
+      "bundle_digest_declared": "42725f7aded8b5cdab8e5cb63cb56d18ae818240b1c27a593097c3598d408af6",
+      "bundle_digest_recomputed": "42725f7aded8b5cdab8e5cb63cb56d18ae818240b1c27a593097c3598d408af6",
+      "bundle_digest_match": true,
+      "content_digest_recomputed": "53179397f97214863359ecd15a918ae292c5e0ebc52dc6839a09067ec2078c0a",
+      "content_digest_match": true,
+      "members": 6,
+      "all_member_sha256_match": true,
+      "exact_members": [
+        "packs/01-intent-outcomes.md",
+        "packs/02-domain-requirements.md",
+        "packs/03-architecture-contracts.md",
+        "packs/04-implementation-verification.md",
+        "dag.tsv",
+        "discovery.json"
+      ]
+    }
+  },
+  "claim_boundary": "TEST_ENV_ONLY; LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED; read-only fresh independent re-review; only checks/independent-review.json and checks/independent-review-raw.md were written"
+}

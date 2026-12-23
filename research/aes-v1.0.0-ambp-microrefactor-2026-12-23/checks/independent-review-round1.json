@@ -1,0 +1,329 @@
+{
+  "schema_version": 1,
+  "kind": "AES_V1_AMBP_INDEPENDENT_REVIEW",
+  "reviewer_context": "FRESH_INDEPENDENT",
+  "subject_root_ref": "C:/Projects/Agent_Workspace/AES_Workspace/research/aes-v1.0.0-ambp-microrefactor-2026-12-23",
+  "bundle_digest_recomputed": "b79f3bd97bc327c9addeb85bd1d77ee41057a385eaea5871ff4bf509de587bd6",
+  "verdict": "REJECT",
+  "blocking_findings": [
+    {
+      "id": "IR-B-01",
+      "severity": "P0",
+      "blocking": true,
+      "title": "208-node DAG is not a full-scope closure graph: R0 edges were dropped and FINAL bypasses all E tasks, all r12 tasks, and G00-G02",
+      "locations": [
+        "deliverable/AMBP/dag.tsv (T120-T137; T138-T149; T198-T201; T208)",
+        "deliverable/AMBP/sources.json#dag",
+        "scripts/build_ambp.py:78-96,234-259"
+      ],
+      "evidence": "Independent graph traversal: 208 unique nodes and acyclic, but 18/18 R0 tasks T120-T137 have empty depends_on, leaving 23 roots. Only 59/208 nodes are ancestors of FINAL T208; 149/208 are not, including all 12 E tasks T138-T149, all 119 inherited r12 tasks T01-T119, G00 T198, G01 T199, and G02 T200. T208 is reachable through T201(G03)->T202(G04)->...->T208 without E01-E12 or G00-G02. scripts/build_ambp.py declares R0 deps using workstream labels (for example R0-04 -> R0-01/R0-02/R0-03) and then filters out every dependency not in the task-id set at lines 256-259. The G04..FINAL dep_override at line 251 also removes G04's dependencies on G00-G03.",
+      "impact": "A mission can reach FINAL/Mission completion without executing R0 research dependencies, engineering E01-E12, legacy 106-outcome closure, or baseline/source/architecture/compile gates. This directly violates no-shrink, dynamic-DAG dependency integrity, r12 lineage closure, and the claim that G03/G04 require full-scope compilation and audit. The self-check passes because it only tests acyclicity and reachability from roots, not co-reachability of every required task to FINAL.",
+      "repair_direction": "Map R0 workstream dependencies to T120-T137 before emitting dag.tsv; wire G00->G01->G02->G03->G04..FINAL, make G03 depend on E12 (T149) and G02, and make every required node and the inherited 106-outcome closure an ancestor of FINAL (or add an explicit closure task that all work must reach). Add a negative self-check requiring 208/208 nodes to be co-reachable to FINAL with no unintended roots, then regenerate sources/dag/OpenSpec/bundle and re-run regression."
+    },
+    {
+      "id": "IR-B-02",
+      "severity": "P0",
+      "blocking": true,
+      "title": "TOOLCHAIN-REGISTRY has 229 names but none of the REQ-AES-120 qualification/authorization/rollback/version/SHA fields, and the 30 ADR rules are ID-only",
+      "locations": [
+        "deliverable/AMBP/TOOLCHAIN-REGISTRY.json#tools",
+        "deliverable/AMBP/TOOL-COVERAGE.md",
+        "deliverable/AMBP/MASTER-BLUEPRINT.md#6.8",
+        "deliverable/AMBP/sources.json (REQ-AES-120)",
+        "scripts/run_checks.py:330-353"
+      ],
+      "evidence": "Recomputed: 229 tools, 229 unique ids/names, 8/8 mandatory_toolchain entries with disposition ACTIVE_REQUIRED (OpenSpec, mise, REA, zizmor, Node.js, Python, pytest, Git), and all 189 lane tools are present with matching names/dispositions. However, the union of all tool-object keys is only id, name, category, disposition, purpose, consumer, required_by, anti_degradation_rule, source_refs. Missing-field counts across the 229 entries: probe=229, authorization=229, rollback=229, version=229, sha256=229, consumer_receipt=229, probe_receipt=229, license=229; 40 entries also lack source_refs. ADR-01..ADR-30 are referenced as IDs in anti_degradation_rule strings, but their rule definitions are not embedded in TOOLCHAIN-REGISTRY.json; their text appears only in the research lane. MASTER 6.8 states the registry records probe/consumer/authorization/rollback, and REQ-AES-120 explicitly requires consumer, required_by, probe/consumer receipt, authorization, rollback, and version/sha. The tool-coverage self-check only validates disposition strings, keyword presence, and eight mandatory dispositions, so it reports PASS.",
+      "impact": "The single anti-degradation registry is a selection catalogue, not the required enforceable TRC coverage record. Mandatory and conditional tools cannot be audited for qualification, authorization, rollback, pin/SHA, or actual consumption from the named canonical source, and 30 anti-degradation rules have no canonical definitions in the registry artifact.",
+      "repair_direction": "Add structured fields per entry for probe/probe_receipt, authorization/grant ref, rollback, version/pin, sha256/tree digest, license, consumer_receipt/consumed status and expiry/trigger as applicable; embed or canonically hash-link all ADR-01..ADR-30 definitions and align tool crosswalks. Extend the self-check to assert required fields, ADR definition closure, mandatory non-downgrade negatives, and JIT/CANDIDATE no-preinstall/no-consume negatives, then regenerate registry/coverage/bundle."
+    },
+    {
+      "id": "IR-B-03",
+      "severity": "P1",
+      "blocking": true,
+      "title": "Bidirectional requirement-to-acceptance traceability is not zero-orphan; legacy requirement/verification metadata is absent from the new cases projection",
+      "locations": [
+        "deliverable/AMBP/sources.json#acceptance_cases (AC-AES-01..AC-AES-36; AC-AES-69)",
+        "deliverable/AMBP/acceptance/cases.tsv",
+        "deliverable/AMBP/WORKSTREAMS.tsv",
+        "deliverable/AMBP/TRACEABILITY.md",
+        "scripts/run_checks.py:87-135",
+        "AES/AMBP/acceptance/cases.tsv (r12 baseline comparison)"
+      ],
+      "evidence": "Independent counts in the v1 canonical sources: 25 requirements REQ-AES-001..REQ-AES-025 have no acceptance row naming them (only 105/130 requirements have an explicit requirement reference, and all 24 new requirements do). 36/228 acceptance rows have no requirement field, 117/228 lack verification, and 36 lack both; AC-AES-69 has the compound string REQ-AES-037,REQ-AES-047. All 106 legacy requirements have zero explicit required_reqs coverage in WORKSTREAMS.tsv and zero [REQ:...] tag coverage in new DAG rows; only the 24 new requirements appear there. The inherited r12 sources objects are preserved, but the baseline AES/AMBP/acceptance/cases.tsv carries requirement and verification columns for those legacy cases and the new projection drops them. TRACEABILITY.md and MASTER 6.4/REQ-AES-112 assert zero-orphan bidirectional traceability, while requirements-coverage.json checks only the 24 new requirements.",
+      "impact": "The AMBP cannot prove that every one of the 130 requirements maps to DAG tasks, acceptance cases and sources, or that every one of the 228 cases maps back to a requirement. Legacy coverage is asserted rather than reconstructable from the generated canonical tables, so orphan detection and upgrade regression are incomplete.",
+      "repair_direction": "Restore legacy requirement/verification/phase mappings from the r12 acceptance table into sources.json/acceptance/cases.tsv (or add an explicit line-mapped trace table with disposition for legacy outcome-level rows); map every requirement, including r12 001-106, to DAG tasks and acceptance cases and every case back to requirement/source. Add full-universe orphan checks (130/208/228) instead of only new-REQ checks, then regenerate OpenSpec/PACK04/bundle and re-run regression."
+    }
+  ],
+  "advisory_findings": [
+    {
+      "id": "IR-A-01",
+      "severity": "P2",
+      "blocking": false,
+      "title": "MASTER construction step names Blueprint Compiler 0.5.0 canonical while local plugin-dist is 0.4.0 and pyproject/evidence report 0.1.0",
+      "locations": [
+        "deliverable/AMBP/MASTER-BLUEPRINT.md (section 7 step 4)",
+        "deliverable/AMBP/governance/CR-REGISTER.tsv (CR-V1-01/02)",
+        "evidence/paases-version.txt"
+      ],
+      "evidence": "The subject records actual bytes/plugin-dist as 0.4.0/0.2.0 and evidence/paases-version.txt as pa-ases 0.1.0, while MASTER says to compile using Blueprint Compiler 0.5.0 canonical. CR-V1-01/02 correctly keeps this as an open P0, but the MASTER step reads as an already-satisfied canonical claim.",
+      "repair_direction": "Qualify the step as target-only or attach the version-resolution CR reference, and avoid stating 0.5.0 canonical without a matching commit/tree/tests/ZIP manifest."
+    },
+    {
+      "id": "IR-A-02",
+      "severity": "P2",
+      "blocking": false,
+      "title": "Several self-checks are phrase/count presence checks rather than semantic negative checks; summary says all_ok=true with one blocking finding",
+      "locations": [
+        "scripts/run_checks.py:277-295,355-413,470-509",
+        "checks/summary.json",
+        "checks/last-run.txt",
+        "checks/final-gate.json"
+      ],
+      "evidence": "source-reverse checks filename/substrings, feasibility/single-owner/E2E checks keywords, and destructive-gap-tests' last three semantic mutations are validated by hard-coded list predicates rather than running the artifact through a checker. summary/last-run report all_ok=true and blocking_findings=1 because final-gate is excluded from all_ok; final-gate is FAIL_CLOSED with independent-review PENDING. This is explainable as a pre-review gate state but is ambiguous as a final summary.",
+      "repair_direction": "After blocking repairs, run artifact-level negative mutations and full graph/trace predicates; keep final-gate separate from structural all_ok in the summary or label the pending-review state explicitly."
+    },
+    {
+      "id": "IR-A-03",
+      "severity": "P3",
+      "blocking": false,
+      "title": "README status wording is stale relative to MASTER and task state",
+      "locations": [
+        "deliverable/AMBP/README.md",
+        "deliverable/AMBP/MASTER-BLUEPRINT.md",
+        "checks/task-ledger.json"
+      ],
+      "evidence": "README still says CANDIDATE_COMPLETE_PENDING_INDEPENDENT_REVIEW and '待 self-check/review 後更新', while MASTER says CANDIDATE_FOR_ADMISSION, task-ledger marks T00-T07 DONE/T08 RUNNING, and checks are present. This is documentation drift, not a standalone admission blocker.",
+      "repair_direction": "Update README on the post-rework recompile to the exact current admission state and claim boundary."
+    },
+    {
+      "id": "IR-A-04",
+      "severity": "P3",
+      "blocking": false,
+      "title": "TOOL-COVERAGE wording can be read as current 8/8 qualified+consumed although only structural selection is evidenced",
+      "locations": [
+        "deliverable/AMBP/TOOL-COVERAGE.md",
+        "deliverable/AMBP/TOOLCHAIN-REGISTRY.json"
+      ],
+      "evidence": "The registry confirms 8 mandatory selections with ACTIVE_REQUIRED, but supplies no probe/qualification/consumption receipts; TOOL-COVERAGE states '8/8 qualified+consumed or CR replacement' without marking it as a required target state.",
+      "repair_direction": "State explicitly 'required target: 8/8 qualified+consumed or CR replacement; current receipts: pending/absent' until the TRC fields required by IR-B-02 are populated."
+    }
+  ],
+  "axes": {
+    "01_source_authority": {
+      "status": "PASS_WITH_ADVISORY",
+      "note": "354 source-index entries all exist with matching SHA-256 and total 10,753,261 bytes; 21 core sources (11 blueprint/research-plan docs + 10 tutorial volumes) and 6 prior research packs are indexed; authority stack and honest boundaries are stated."
+    },
+    "02_owner_intent": {
+      "status": "PASS_WITH_ADVISORY",
+      "note": "32 turns including U31/U32 are present; explicit/inferred/conflict roles and C01 are retained; README/version wording needs consistency cleanup."
+    },
+    "03_current_state_rca": {
+      "status": "PASS",
+      "note": "Baseline AES 0.11.0/r12 and open gaps are documented with CR-V1-01..20; no runtime completion is overstated in evidence/claim boundary."
+    },
+    "04_scope_non_shrink": {
+      "status": "FAIL",
+      "note": "IR-B-01: FINAL closure omits E01-E12, all inherited r12 tasks, G00-G02 and leaves R0 dependency-free."
+    },
+    "05_requirements_acceptance_bidirectional": {
+      "status": "FAIL",
+      "note": "IR-B-03: 25 requirements lack explicit AC references, 36 AC rows lack requirement fields, legacy metadata is dropped from cases.tsv, and self-check covers only the 24 new requirements."
+    },
+    "06_architecture_sovereignty": {
+      "status": "PASS",
+      "note": "Single Owner/Main canonical writer, no fourth runtime/planner/scheduler, shared reviewer profiles, and no new persistent role are specified consistently."
+    },
+    "07_tools_sbb_trc": {
+      "status": "FAIL",
+      "note": "IR-B-02: 229 entries and 8 mandatory dispositions exist, but required probe/authorization/rollback/version/SHA/receipt fields and ADR definitions are missing."
+    },
+    "08_security_boundary": {
+      "status": "PASS",
+      "note": "Secret-in-memory rule, secret scan gate, least privilege, immutable history, no ruleset changes, and non-blocking optional boundaries are documented."
+    },
+    "09_construction_feasibility": {
+      "status": "FAIL",
+      "note": "IR-B-01 makes full-scope construction unreachable as a dependency proof; CR-V1-01/02 version mismatch is honestly tracked but still unresolved."
+    },
+    "10_testing_negative": {
+      "status": "PASS_WITH_ADVISORY",
+      "note": "Six bundle/compile negatives ran in self-check; remaining semantic negatives are predicates in run_checks.py rather than artifact executions (IR-A-02)."
+    },
+    "11_governance_convergence": {
+      "status": "PASS_WITH_ADVISORY",
+      "note": "Single CR register with 20 rows (17 P0, 3 P1), linked REQs/gates/owners/closure requirements; no new runtime/daemon; governance ratio 1.685 below 3.0. Some semantic checks are weak."
+    },
+    "12_delivery_rollback": {
+      "status": "PASS_WITH_ADVISORY",
+      "note": "Delivery/readback/rollback/LKG/secret-scan gates and honest non-release status are specified; delivery directory remains empty and final-gate is pending, consistent with pre-review state."
+    },
+    "13_destructive_gaps": {
+      "status": "PASS_WITH_ADVISORY",
+      "note": "Bundle tamper/missing/extra and empty-requirements/target-ref negatives pass; no graph-closure, AC-orphan, or tool-field negatives are present."
+    },
+    "14_source_reverse": {
+      "status": "PASS_WITH_ADVISORY",
+      "note": "All 21 core paths and 6 research-pack directory names are referenced; 35 lane source records and 24 reverse backlog items exist. The self-check is name/substring presence rather than atom-to-REQ reverse closure."
+    },
+    "15_integration_upgrade_regression": {
+      "status": "PASS",
+      "note": "Independent exact comparison: r12 106 requirements, 119 DAG rows and 177 acceptance rows are deep-equal prefixes of v1 sources; v1 totals are 130/208/228; bundle/OpenSpec/PACK IDs are present."
+    },
+    "16_drift": {
+      "status": "PASS_WITH_ADVISORY",
+      "note": "Revision 2026.12.23-r13, bundle digest and claim-boundary phrases match; version-label wording in MASTER needs CR qualification (IR-A-01)."
+    },
+    "17_requirements_coverage": {
+      "status": "FAIL",
+      "note": "24 new requirements are covered by workstreams and 2-3 ACs each, but full 130-requirement/228-AC universe is not bijectively mapped (IR-B-03)."
+    },
+    "18_tool_technology_selection_workflow_oss": {
+      "status": "FAIL",
+      "note": "229 named entries and 8 mandatory IDs are recomputed; anti-degradation fields/ADR definitions required by REQ-120 are absent (IR-B-02)."
+    },
+    "19_native_e2e_autonomy_unattended": {
+      "status": "PASS_WITH_ADVISORY",
+      "note": "Goal/Plan/TASKS, grant/lease/effect/UNKNOWN/idempotence, 3 rounds/2 strategies, resume non-reset and honest LIMITED boundary are specified; native runtime E2E is explicitly not executed, which is correctly not claimed."
+    },
+    "20_single_owner": {
+      "status": "PASS",
+      "note": "Owner is single authority; Main is sole canonical writer; reviewer read-only/no terminal; no fourth runtime/planner/scheduler is documented."
+    },
+    "21_internal_conflict": {
+      "status": "PASS_WITH_ADVISORY",
+      "note": "No duplicate IDs or count conflicts in the canonical collections; open version issue is documented in CR rather than silently resolved. README and wording drift are advisory."
+    },
+    "22_blocker_linkage": {
+      "status": "PASS_WITH_ADVISORY",
+      "note": "20 CR rows are linked to existing requirements/closure gates/owners; blocker-linkage self-check passes. The canonical DAG/AC/tool defects in this review remain unlinked as blocking findings until repaired."
+    },
+    "23_governance_weight": {
+      "status": "PASS_WITH_ADVISORY",
+      "note": "20 CR + 130 REQ over 89 workstream rows = 1.685 (<3.0), zero new runtime/scheduler/planner/daemon, shared reviewer capability = 1."
+    },
+    "24_full_scope_no_shrink": {
+      "status": "FAIL",
+      "note": "Names and counts preserve the full scope on paper, but the dependency graph and trace coverage do not make all 78 workstreams, 11 gates and inherited outcomes necessary for FINAL (IR-B-01/03)."
+    },
+    "25_honest_boundary": {
+      "status": "PASS",
+      "note": "TEST_ENV_ONLY; host_authenticity_verified=false; CEE DESCRIPTIVE_ONLY; FSAR LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED; no v1 runtime/release claim; external evaluation/J5/attribution non-blocking optional."
+    }
+  },
+  "evidence": {
+    "subject_files_inspected": "GOAL.md, PLAN.md, TASKS.md, deliverable/AMBP/** (all 32 files), lanes three JSON reports plus INTEGRATION.md, checks all JSON/TXT/MD reports, scripts/build_ambp.py, scripts/build_docs.py, scripts/run_checks.py, scripts/build_delivery.py, inputs/source-index.json, evidence/*, goal-plan-tasks.json",
+    "bundle": {
+      "bundle_digest_recomputed": "b79f3bd97bc327c9addeb85bd1d77ee41057a385eaea5871ff4bf509de587bd6",
+      "content_digest_recomputed": "4c7fcdd9d0a6d6063b2e7a9230949edaede5c7cb24755c3a16cebff6f96582f8",
+      "members": 6,
+      "exact_members": [
+        "packs/01-intent-outcomes.md",
+        "packs/02-domain-requirements.md",
+        "packs/03-architecture-contracts.md",
+        "packs/04-implementation-verification.md",
+        "dag.tsv",
+        "discovery.json"
+      ],
+      "all_member_sha256_match": true,
+      "compiler_validate_bundle": "PASS",
+      "scope_state": "OPEN"
+    },
+    "counts": {
+      "requirements": 130,
+      "requirements_unique": 130,
+      "dag_tasks": 208,
+      "dag_unique": 208,
+      "acceptance_cases": 228,
+      "acceptance_unique": 228,
+      "workstream_rows": 89,
+      "workstreams": 78,
+      "gates": 11,
+      "r12_requirements_preserved_exact": 106,
+      "r12_dag_preserved_exact": 119,
+      "r12_acceptance_preserved_exact": 177,
+      "r12_prefix_digests": {
+        "requirements": "dd5ff859180814aa63864f5956ae3f28a94535ee5b94e4a6d3642b559faa6946",
+        "dag": "a6bacf6c2ef99de7a1ea5598c823bcf0c0e51de2bcb3e58c255199cfa1ff35aa",
+        "acceptance": "5d29b435522a84c8b69af50909f53ecd4c1f0c88bc2be6cc79059da8a72f24af"
+      }
+    },
+    "dag": {
+      "nodes": 208,
+      "acyclic": true,
+      "roots": 23,
+      "ancestors_of_FINAL_T208": 59,
+      "non_ancestors_of_FINAL_T208": 149,
+      "r0_tasks_with_empty_depends_on": 18,
+      "e_tasks_ancestors_of_final": 0,
+      "legacy_r12_tasks_ancestors_of_final": 0,
+      "gates_not_ancestors_of_final": ["T198", "T199", "T200"]
+    },
+    "tool_registry": {
+      "tools": 229,
+      "unique_ids": 229,
+      "unique_names": 229,
+      "dispositions": {
+        "ACTIVE_REQUIRED": 88,
+        "JIT_ON_DEMAND": 59,
+        "CANDIDATE_EVAL": 44,
+        "SUPPORT_ONLY": 18,
+        "REJECTED": 17,
+        "NOT_APPLICABLE": 3
+      },
+      "mandatory_toolchain": 8,
+      "mandatory_all_ACTIVE_REQUIRED": true,
+      "lane_tools_present": 189,
+      "lane_name_disposition_diffs": 0,
+      "missing_field_counts": {
+        "probe": 229,
+        "authorization": 229,
+        "rollback": 229,
+        "version": 229,
+        "sha256": 229,
+        "consumer_receipt": 229,
+        "probe_receipt": 229,
+        "license": 229,
+        "source_refs": 40
+      },
+      "adr_rules_referenced": 30,
+      "adr_rule_texts_embedded_in_registry": 0
+    },
+    "sources": {
+      "files": 354,
+      "all_files_exist": true,
+      "all_sha256_match": true,
+      "total_bytes": 10753261,
+      "core_documents": 21,
+      "core_blueprint_or_plan_documents": 11,
+      "tutorial_volumes": 10,
+      "prior_research_pack_dirs": 6,
+      "tutorial_volumes_recomputed": 10,
+      "tutorial_bytes_recomputed": 4683839,
+      "tutorial_lines_recomputed": 137106,
+      "tutorial_src_markers_recomputed": 242,
+      "tutorial_hashes_match": true
+    },
+    "traceability": {
+      "requirements_with_explicit_acceptance_reference": 105,
+      "requirements_without_explicit_acceptance_reference": 25,
+      "acceptance_rows_without_requirement_field": 36,
+      "acceptance_rows_without_verification_field": 117,
+      "acceptance_rows_missing_both": 36,
+      "requirements_covered_by_workstreams": 24,
+      "legacy_requirements_covered_by_workstreams": 0,
+      "requirements_covered_by_dag_req_tags": 24,
+      "legacy_requirements_covered_by_dag_req_tags": 0
+    },
+    "checks": {
+      "structural_reports_pass": 17,
+      "final_gate_ok": false,
+      "final_gate_status": "FAIL_CLOSED_PENDING_INDEPENDENT_REVIEW",
+      "review_did_not_modify_other_files": true,
+      "independent_review_outputs": [
+        "checks/independent-review.json",
+        "checks/independent-review-raw.md"
+      ]
+    }
+  },
+  "claim_boundary": "TEST_ENV_ONLY; LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED; no host attestation"
+}

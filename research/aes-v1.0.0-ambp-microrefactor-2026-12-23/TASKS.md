@@ -1,6 +1,6 @@
 # TASKS — 動態任務清單
 
-狀態：`IN_PROGRESS`（Main 更新；詳細機器狀態見 `checks/task-ledger.json`）
+狀態：`DONE_CLOSED`（Main 更新；T00–T12 全數完成；詳細機器狀態見 `checks/task-ledger.json`）
 
 | ID | 依賴 | 工作 | 狀態 | 證據 |
 |---|---|---|---|---|

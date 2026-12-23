@@ -1,212 +1,281 @@
 {
   "schema_version": 1,
-  "kind": "AES_V1_AMBP_INDEPENDENT_REVIEW",
-  "review_role": "fresh-final-independent-reviewer-readonly-no-repair",
-  "generated_at": "2026-12-23T13:24:39.114Z",
+  "kind": "AES_V1_INDEPENDENT_REVIEW",
+  "reviewer_context": "FRESH_INDEPENDENT",
+  "reviewed_at_utc": "2026-12-23T13:45:31.623302+00:00",
+  "reviewed_subject": "research/aes-v1.0.0-ambp-microrefactor-2026-12-23/deliverable/AMBP",
+  "revision": "2026.12.23-r13",
+  "bundle_digest_recomputed": "dc3d83e0bed291fe93b405e235cb722d661ab7967e57b780e88aa87518dfed69",
   "verdict": "ACCEPT",
   "blocking_findings": [],
-  "advisory_findings": [],
-  "reviewed_subject": {
-    "path": "research/aes-v1.0.0-ambp-microrefactor-2026-12-23/deliverable/AMBP",
-    "revision": "2026.12.23-r13",
-    "bundle_digest_declared": "dc3d83e0bed291fe93b405e235cb722d661ab7967e57b780e88aa87518dfed69",
-    "bundle_digest_recomputed": "dc3d83e0bed291fe93b405e235cb722d661ab7967e57b780e88aa87518dfed69",
-    "bundle_digest_match": true,
-    "content_digest_declared": "53179397f97214863359ecd15a918ae292c5e0ebc52dc6839a09067ec2078c0a",
-    "scope_state": "OPEN"
-  },
-  "focus_verification": {
-    "IR_BLOCK_001_required_by": {
-      "status": "PASS",
-      "canonical_regex": "^REQ-AES-\\d{3}$",
-      "tool_entries": 229,
-      "declared_tool_count": 229,
-      "required_by_tokens_total": 683,
-      "unique_required_by_tokens_total": 683,
-      "noncanonical_tokens": 0,
-      "bare_numeric_tokens": 0,
-      "unknown_requirement_tokens": 0,
-      "duplicate_tokens_within_entries": 0,
-      "empty_tokens": 0,
-      "empty_required_by_entries": 0,
-      "duplicate_tool_ids": 0,
-      "existing_requirements": 130,
-      "requirement_id_range": "REQ-AES-001..REQ-AES-130",
-      "result": "229/229 entries use only existing canonical REQ-AES-NNN tokens; no bare numbers, duplicates, empties, or unknown IDs"
-    },
-    "tool_coverage_sync": {
-      "status": "PASS",
-      "coverage_rows": 229,
-      "registry_rows": 229,
-      "unique_coverage_ids": 229,
-      "missing_rows": 0,
-      "field_mismatches": 0,
-      "fields_checked": [
-        "ID",
-        "Name",
-        "Category",
-        "Disposition",
-        "Consumer",
-        "Req",
-        "Rule"
+  "advisory_findings": [
+    {
+      "id": "IR-ADV-008",
+      "severity": "P2",
+      "category": "receipt_and_ledger_drift_pending_refresh",
+      "summary": "Deliverable and ledger snapshots still cite the round4 review sha256 9cd10a53dab87d87bc0c03e5a1d7cfc13565fd747937dee4d4a666cae29af0f9 and claim 'final gate PASS / 18/18', while active checks/summary.json is 17/18 with all_ok=false and final-gate FAIL_CLOSED_PENDING_INDEPENDENT_REVIEW (blocking=1), and TASKS-LATE-REVIEW-CLOSURE.md is IN_PROGRESS with L4 IN_PROGRESS and L5-L7 PENDING.",
+      "evidence": [
+        "README.md, MASTER-BLUEPRINT.md, IMPLEMENTATION-ENTRY.md, checks/SELF-CHECK-REPORT.md, checks/task-ledger.json, goal-plan-tasks.json, HANDOFF.md, CLOSEOUT.md, delivery/delivery-manifest.json, delivery/SHA256SUMS.txt embed 9cd10a53... or 18/18",
+        "checks/final-gate.json metrics.independent_review=PENDING; checks/summary.json blocking_findings=1",
+        "TASKS-LATE-REVIEW-CLOSURE.md lines 3 and 12-15"
       ],
-      "result": "229/229 rows exactly synchronized with TOOLCHAIN-REGISTRY.json"
+      "recommendation": "After depositing this fresh ACCEPT review, Main should rerun scripts/run_checks.py so final-gate flips to PASS (verified in temp mirror: exit=0, final-gate PASS, all_ok=true, blocking=0), then refresh README/MASTER/ENTRY/SELF-CHECK-REPORT/task-ledger/goal-plan-tasks/TASKS-LATE/CLEANUP-MANIFEST/delivery manifest/SHA256SUMS/remote readback with the new review sha256 and synchronized status. This snapshot drift is non-blocking because the active final-gate receipt honestly reports PENDING and this review is the fresh independent ACCEPT slot it awaits."
     },
-    "checker_rejection": {
-      "status": "PASS",
-      "file": "scripts/run_checks.py",
-      "lines": "377-384",
-      "behavior_verified_by_source_audit": [
-        "splits required_by on comma and strips tokens",
-        "rejects entries with no non-empty tokens",
-        "uses re.fullmatch(r\"REQ-AES-\\d{3}\", tok) and rejects every non-canonical token",
-        "rejects canonical-looking tokens absent from existing_req_ids"
+    {
+      "id": "IR-ADV-009",
+      "severity": "P3",
+      "category": "negative_receipt_provenance",
+      "summary": "checks/checker-negative-tests.json generated_at 2026-12-23T13:38:21.966802+00:00 predates the on-disk scripts/run_checks.py mtime (2026-12-23 13:38:42 UTC) by about 20 seconds, and no generator script is persisted in scripts/. Its final_gate.blocking values (2,2,2,2) correspond to a run without an ACCEPT review slot (tool blocker + independent-review PENDING).",
+      "evidence": [
+        "file mtimes: checker-negative-tests.json 13:38:21Z vs run_checks.py 13:38:42Z",
+        "Independent temp-copy reruns on current run_checks.py without review slot: trailing/double/duplicate -> rc=2 tool FAIL_CLOSED blocking=2 final-gate FAIL_CLOSED blocking=2; coverage tamper -> rc=2 tool FAIL_CLOSED blocking=1 final-gate FAIL_CLOSED blocking=2; matches checks/checker-negative-tests.json exactly",
+        "Independent reruns with a valid ACCEPT review slot present: tool FAIL_CLOSED blocking 2/2/2/1; final-gate FAIL_CLOSED blocking=1; exit=2; checks_passed=16/17"
       ],
-      "synthetic_rejections_confirmed": [
-        "bare numeric token e.g. 114 fails fullmatch",
-        "mixed token e.g. REQ-AES-108,114 rejects 114",
-        "unknown canonical token e.g. REQ-AES-999 rejects via existing_req_ids"
-      ]
+      "recommendation": "Persist the negative-test generator and regenerate the receipt after final run_checks.py bytes; also record the with-ACCEPT-review variant since it is the stronger proof. Substance is independently confirmed."
     },
-    "bundle_integrity": {
+    {
+      "id": "IR-ADV-010",
+      "severity": "P3",
+      "category": "carried_round5_advisories",
+      "summary": "Previously reported non-blocking advisory items remain open: destructive-gap-tests keeps three synthetic Python list assertions (drop-new-req, duplicate-task, dangling-dep) instead of validator calls; legacy AC TSV phase/status columns are not carried while TRACEABILITY wording says full-text inheritance; the 354-file source-index claim must stay scoped to its 8 declared roots; final-gate review binding checks five core conditions (verdict, empty blocking_findings, kind, reviewer_context, bundle_digest_recomputed) but not full report schema fields such as schema_version/axes/evidence/claim_boundary.",
+      "evidence": [
+        "scripts/run_checks.py:300-313",
+        "acceptance/cases.tsv columns id,requirement,expected,verification vs baseline phase/status",
+        "inputs/source-index.json roots 8; 354 files",
+        "scripts/run_checks.py:567-574"
+      ],
+      "recommendation": "Optional hardening: replace synthetic labels with real validator calls, qualify legacy inheritance wording, keep source-index scope note, and optionally bind schema_version/evidence/claim_boundary in final-gate."
+    }
+  ],
+  "axes": [
+    {
+      "axis": "01_required_by_data",
       "status": "PASS",
-      "bundle_digest": "dc3d83e0bed291fe93b405e235cb722d661ab7967e57b780e88aa87518dfed69",
-      "bundle_digest_matches": true,
-      "exact_payload_set": true,
-      "member_count": 6,
-      "all_member_sha_match": true,
+      "finding": "229 tools all canonical REQ-AES-NNN existing in the 130-REQ set; no empty/whitespace/duplicate/unknown token.",
+      "evidence": "229 entries; 683 tokens; 0 empty tokens; 0 empty lists; 0 whitespace tokens; 0 duplicate entries; 0 noncanonical; 0 unknown; REQ set contiguous REQ-AES-001..130."
+    },
+    {
+      "axis": "02_tool_coverage_sync",
+      "status": "PASS",
+      "finding": "TOOL-COVERAGE.md is in exact 229-row 7-field sync with TOOLCHAIN-REGISTRY.json.",
+      "evidence": "229 rows, 229 unique ids, 0 duplicate rows, 0 missing, 0 extra, 0 field mismatches across id/name/category/disposition/consumer/required_by/anti_degradation_rule."
+    },
+    {
+      "axis": "03_checker_rejection_behavior",
+      "status": "PASS",
+      "finding": "run_checks.py now fails closed on trailing comma, leading comma, double comma, duplicate token, whitespace token, unknown token, bare numeric, empty required_by, and TOOL-COVERAGE-only tamper (id change, disposition change, dropped row); also rejects a minimal 2-field review JSON.",
+      "evidence": "Temp-copy Python execution of current scripts/run_checks.py: 13 scenarios; all negatives return exit=2, tool-coverage-anti-degradation FAIL_CLOSED, final-gate FAIL_CLOSED; clean run with valid review slot returns exit=0, final-gate PASS, all_ok=true, blocking=0."
+    },
+    {
+      "axis": "04_bundle_digest_and_members",
+      "status": "PASS",
+      "finding": "Canonical JSON recompute matches declared bundle digest; exact 6 members + bundle.json; all member SHA/bytes match; validate_bundle PASS.",
+      "evidence": "bundle_digest recomputed = dc3d83e0bed291fe93b405e235cb722d661ab7967e57b780e88aa87518dfed69; revision 2026.12.23-r13; scope_state OPEN; 6/6 member sha256+bytes match; bundle dag.tsv identical to root dag.tsv."
+    },
+    {
+      "axis": "05_counts_dag_co_reach",
+      "status": "PASS",
+      "finding": "130 REQ / 208 DAG / 228 AC unique and synchronized; acyclic; all 208 reachable from roots and co-reachable to FINAL T208.",
+      "evidence": "counts 130/208/228 unique; dag.tsv/cases.tsv/TRACEABILITY.tsv vs sources mismatches 0/0/0; unknown deps 0; topo 208; reachable-from-roots 208; co-reach T208 208; roots T01,T13,T19,T28,T120,T121,T122; T208 not a root and has outdegree 0."
+    },
+    {
+      "axis": "06_r12_regression",
+      "status": "PASS",
+      "finding": "r12 baseline retained verbatim; legacy phase/status column omission remains advisory.",
+      "evidence": "r12 requirements 106/106 verbatim; r12 dag 119/119 verbatim; r12 AC core fields (id,requirement,expected,verification) 177/177 exact."
+    },
+    {
+      "axis": "07_traceability_and_sources",
+      "status": "PASS",
+      "finding": "130 trace rows cover all 130 REQ with valid task/AC/workstream refs; all REQ have acceptance; 354/354 source index files hash-verified by run_checks.",
+      "evidence": "trace rows 130 unique 130; incomplete 0; bad task refs 0; bad AC refs 0; every REQ has >=1 AC; 24 new REQ have >=2 AC and 24/24 mapped by workstreams; 814 source_ref components, 790 path components resolved, 24 sources.json U31/U32 refs, 9 unique paths; source-index 354 files PASS."
+    },
+    {
+      "axis": "08_mandatory_adr_structured_fields",
+      "status": "PASS",
+      "finding": "8 mandatory ACTIVE_REQUIRED; 30 ADR definitions closed; 11 structured fields nonempty for all 229 tools; anti-patterns rejected.",
+      "evidence": "mandatory 8/8 ACTIVE_REQUIRED; 30 ADR-01..30; undefined ADR refs 0; unreferenced ADR defs 0; missing structured fields 0; anti-patterns 8 all REJECTED; not_covered 10; dispositions ACTIVE_REQUIRED 88, JIT_ON_DEMAND 59, CANDIDATE_EVAL 44, SUPPORT_ONLY 18, REJECTED 17, NOT_APPLICABLE 3."
+    },
+    {
+      "axis": "09_requirements_coverage",
+      "status": "PASS",
+      "finding": "All 130 REQ have traceability and acceptance cases; no orphan requirement; workstream refs valid.",
+      "evidence": "reqs_without_ac 0; AC missing requirement/verification 0; ws bad REQ refs 0; ws required_reqs new-REQ coverage 24/24."
+    },
+    {
+      "axis": "10_destructive_gap",
+      "status": "PASS_WITH_ADVISORY",
+      "finding": "Five real bundle/compiler mutations are rejected; three semantic labels remain synthetic list assertions (carried advisory).",
+      "evidence": "checks/destructive-gap-tests.json PASS (negative_cases 8); scripts/run_checks.py lines 300-313 unchanged from round5; advisory IR-ADV-010."
+    },
+    {
+      "axis": "11_source_reverse",
+      "status": "PASS_WITH_ADVISORY",
+      "finding": "354 files under 8 declared roots verified; core docs and prior research packs referenced; scope note retained.",
+      "evidence": "checks/source-reverse.json PASS; source-index 354/354; advisory IR-ADV-010 (scope wording)."
+    },
+    {
+      "axis": "12_integration_regression",
+      "status": "PASS",
+      "finding": "r12 lineage retained and current counts/revision synchronized.",
+      "evidence": "checks/integration-regression.json PASS; 106/119/177 retained; 130/208/228 current; revision r13."
+    },
+    {
+      "axis": "13_drift",
+      "status": "PASS_WITH_ADVISORY",
+      "finding": "Core deliverable docs are on r13/digest and honest boundary; closure ledger and receipt snapshots still predate this fresh ACCEPT and need Main refresh.",
+      "evidence": "checks/drift.json PASS; IR-ADV-008 for README/MASTER/ENTRY/SELF-CHECK/HANDOFF/task-ledger/goal-plan-tasks/CLOSEOUT citing round4 hash 9cd10a53 and 18/18."
+    },
+    {
+      "axis": "14_tools_named_anti_degradation",
+      "status": "PASS",
+      "finding": "229 named entries unique by id and name; mandatory not downgraded; 30 ADR; 8 rejected anti-patterns; 10 not-covered.",
+      "evidence": "229 unique ids and names; mandatory 8; ADR 30; rejected anti-patterns 8; not_covered 10; checker hardening verified in axis 03."
+    },
+    {
+      "axis": "15_feasibility",
+      "status": "PASS",
+      "finding": "DAG acyclic, fully reachable and co-reachable to FINAL; workstream dependencies match DAG.",
+      "evidence": "topo 208/208; reach 208/208; co-reach 208/208; workstream depends_on mismatches 0."
+    },
+    {
+      "axis": "16_single_owner",
+      "status": "PASS",
+      "finding": "Main sole canonical writer, reviewer read-only, no fourth runtime/planner/scheduler/daemon.",
+      "evidence": "checks/single-owner.json PASS; review executed read-only in temp mirror only."
+    },
+    {
+      "axis": "17_native_e2e_blueprint_autonomy",
+      "status": "PASS",
+      "finding": "Native E2E/autonomy specified as blueprint-only with runtime_native_e2e_executed=false.",
+      "evidence": "checks/native-e2e-autonomy.json PASS (BLUEPRINT_FEASIBILITY_ONLY); checks/blueprint-e2e-drill.json PASS (BLUEPRINT_DRILL_ONLY)."
+    },
+    {
+      "axis": "18_unattended_resume",
+      "status": "PASS",
+      "finding": "Unattended/resume contract structural-only; no live resume claimed.",
+      "evidence": "checks/unattended-resume.json PASS (CONTRACT_STRUCTURAL_ONLY; resume_resets=false; round_cap 3; strategy_cap 2)."
+    },
+    {
+      "axis": "19_internal_conflict",
+      "status": "PASS_WITH_ADVISORY",
+      "finding": "No duplicate core IDs or count conflicts; closure ledger status drift vs promoted deliverable remains advisory.",
+      "evidence": "130/208/228/89 unique; checks/internal-conflict.json PASS; IR-ADV-008."
+    },
+    {
+      "axis": "20_blocker_linkage",
+      "status": "PASS",
+      "finding": "20 CRs all linked to REQ/gate/owner/closure; 17 P0 + 3 P1.",
+      "evidence": "checks/blocker-linkage.json PASS: cr_count 20, p0 17, all_linked_to_req_and_gate true."
+    },
+    {
+      "axis": "21_governance_weight",
+      "status": "PASS",
+      "finding": "No new runtime/planner/scheduler/daemon; one shared reviewer; overhead ratio within threshold.",
+      "evidence": "checks/governance-weight.json PASS: new_runtime/scheduler/planner/daemon 0, shared_reviewer 1, overhead_ratio 1.685 < 3.0."
+    },
+    {
+      "axis": "22_non_shrink_full_scope",
+      "status": "PASS",
+      "finding": "Full scope preserved, no MVP/slice: 78 named workstreams in six families + 11 gates; 208 DAG tasks include all 89 workstream tasks + 119 inherited r12 tasks.",
+      "evidence": "WORKSTREAMS.tsv 89 rows, 89 unique ids; R0 18, E 12, K 12, BC 12, FDE 12, CORE 12, GATE 11; named workstreams 78 exact expected id set; gates T198..T208; work task_ids 89 unique all in DAG; inherited 119; depends_on mismatches 0."
+    },
+    {
+      "axis": "23_honest_boundary_and_status",
+      "status": "PASS_WITH_ADVISORY",
+      "finding": "AMBP_ADMITTED_READY_FOR_IMPLEMENTATION is admission-only and consistently paired with runtime/Release-not-executed and TEST_ENV_ONLY/host_authenticity_verified=false markers; active final-gate receipt is honestly PENDING until this review is consumed; doc/receipt snapshots citing the round4 hash need refresh after ACCEPT.",
+      "evidence": "MASTER/README/IMPLEMENTATION-ENTRY boundary lines checked; checks/summary.json all_ok=false, structural_all_ok=true, blocking_findings=1 (independent review PENDING); checks/final-gate.json FAIL_CLOSED_PENDING_INDEPENDENT_REVIEW; IR-ADV-008."
+    }
+  ],
+  "evidence": {
+    "review_method": "Fresh independent read-only Python 3.11.9 (-B) recomputation on the working deliverable plus actual temp-mirror execution of the on-disk scripts/run_checks.py (mirror: temp dir with suite copy, the 354 indexed source files, AES/AMBP/sources.json, AES-PA-ASES/src/pa_ases). No deliverable, script, check receipt, or other file modified; only checks/independent-review.json and checks/independent-review-raw.md written. Temp mirror removed after runs.",
+    "round5_blocking_recheck": {
+      "IR_BLOCK_002_status": "RESOLVED",
+      "trailing_comma": {
+        "with_valid_accept_review_slot": {"returncode": 2, "tool_ok": false, "tool_status": "FAIL_CLOSED", "tool_blocking": 2, "tool_findings": ["tool codex-native has empty required_by", "TOOL-COVERAGE row mismatch: codex-native"], "final_gate_ok": false, "final_gate_status": "FAIL_CLOSED", "final_gate_blocking": 1, "checks_passed": 16, "summary_blocking": 3},
+        "without_review_slot": {"returncode": 2, "tool_blocking": 2, "final_gate_blocking": 2}
+      },
+      "leading_comma": {"returncode": 2, "tool_ok": false, "tool_status": "FAIL_CLOSED", "tool_blocking": 2, "final_gate_ok": false, "final_gate_status": "FAIL_CLOSED", "final_gate_blocking": 1},
+      "double_comma": {
+        "with_valid_accept_review_slot": {"returncode": 2, "tool_ok": false, "tool_status": "FAIL_CLOSED", "tool_blocking": 2, "tool_findings": ["tool codex-native has empty required_by", "TOOL-COVERAGE row mismatch: codex-native"], "final_gate_ok": false, "final_gate_status": "FAIL_CLOSED", "final_gate_blocking": 1, "checks_passed": 16, "summary_blocking": 3},
+        "without_review_slot": {"returncode": 2, "tool_blocking": 2, "final_gate_blocking": 2}
+      },
+      "duplicate_token": {
+        "with_valid_accept_review_slot": {"returncode": 2, "tool_ok": false, "tool_status": "FAIL_CLOSED", "tool_blocking": 2, "tool_findings": ["tool codex-native has duplicate required_by tokens", "TOOL-COVERAGE row mismatch: codex-native"], "final_gate_ok": false, "final_gate_status": "FAIL_CLOSED", "final_gate_blocking": 1, "checks_passed": 16, "summary_blocking": 3},
+        "without_review_slot": {"returncode": 2, "tool_blocking": 2, "final_gate_blocking": 2}
+      },
+      "tool_coverage_tamper": {
+        "with_valid_accept_review_slot": {"returncode": 2, "tool_ok": false, "tool_status": "FAIL_CLOSED", "tool_blocking": 1, "tool_findings": ["TOOL-COVERAGE row mismatch: codex-native"], "final_gate_ok": false, "final_gate_status": "FAIL_CLOSED", "final_gate_blocking": 1, "checks_passed": 16, "summary_blocking": 2},
+        "variants": {"tamper_id": "rejected rc=2 tool blocking=1", "tamper_disposition_field": "rejected rc=2 tool blocking=1", "drop_row": "rejected rc=2 tool blocking=2 (row count 228 != 229 + row mismatch)"},
+        "without_review_slot": {"returncode": 2, "tool_blocking": 1, "final_gate_blocking": 2}
+      },
+      "extra_registry_negatives": {"whitespace_token": "rc=2 tool FAIL_CLOSED blocking=2", "unknown_token_REQ-AES-199": "rc=2 tool FAIL_CLOSED blocking=2", "bare_numeric_109": "rc=2 tool FAIL_CLOSED blocking=2", "empty_required_by": "rc=2 tool FAIL_CLOSED blocking=2"},
+      "matches_committed_negative_receipt": "checks/checker-negative-tests.json ok_rejected=true / returncode=2 / tool_check FAIL_CLOSED blocking 2,2,2,1 / final_gate FAIL_CLOSED blocking 2 for all four cases",
+      "all_negative_scenarios_other_checks_failed": []
+    },
+    "final_gate_review_binding": {
+      "clean_no_review": {"returncode": 2, "tool_ok": true, "final_gate_ok": false, "final_gate_status": "FAIL_CLOSED", "final_gate_review": "PENDING", "final_gate_blocking": 1, "checks_passed": 17},
+      "minimal_two_field_review_ACCEPT_empty_blocking": {"returncode": 2, "tool_ok": true, "final_gate_ok": false, "final_gate_status": "FAIL_CLOSED", "final_gate_blocking": 1, "checks_passed": 17, "note": "rejected because kind/reviewer_context/bundle_digest_recomputed missing (IR-ADV-004 partially resolved)"},
+      "valid_review_slot": {"returncode": 0, "tool_ok": true, "final_gate_ok": true, "final_gate_status": "PASS", "final_gate_review": "ACCEPT", "final_gate_blocking": 0, "checks_passed": 17, "summary_all_ok": true, "summary_structural_all_ok": true, "summary_blocking": 0},
+      "this_review_satisfies_gate": {"verdict": "ACCEPT", "blocking_findings": [], "kind": "AES_V1_INDEPENDENT_REVIEW", "reviewer_context": "FRESH_INDEPENDENT", "bundle_digest_recomputed": "dc3d83e0bed291fe93b405e235cb722d661ab7967e57b780e88aa87518dfed69", "bundle_digest_in_bundle_json": "dc3d83e0bed291fe93b405e235cb722d661ab7967e57b780e88aa87518dfed69", "match": true},
+      "active_suite_snapshot_before_review": {"summary_all_ok": false, "summary_structural_all_ok": true, "summary_blocking_findings": 1, "final_gate_status": "FAIL_CLOSED", "final_gate_independent_review": "PENDING", "note": "checks/summary.json and checks/final-gate.json generated 2026-12-23T13:38:49Z before this review was deposited; Main must rerun run_checks.py to consume this review."}
+    },
+    "registry_and_coverage": {
+      "tools": 229, "unique_tool_ids": 229, "unique_tool_names": 229, "required_by_tokens_total": 683,
+      "empty_required_by_entries": 0, "empty_tokens": 0, "whitespace_tokens": 0, "duplicate_entries": 0, "noncanonical_tokens": 0, "unknown_requirement_tokens": 0,
+      "requirements_set": "REQ-AES-001..REQ-AES-130 contiguous, unique 130",
+      "coverage_rows": 229, "coverage_unique_ids": 229, "coverage_duplicate_rows": 0, "coverage_missing_rows": 0, "coverage_extra_rows": 0, "coverage_field_mismatches": 0,
+      "coverage_fields_compared": ["id", "name", "category", "disposition", "consumer", "required_by", "anti_degradation_rule"],
+      "registry_top_counts": {"tool_count": 229, "mandatory_toolchain_count": 8, "anti_degradation_rules": 30, "not_covered": 10},
+      "dispositions": {"ACTIVE_REQUIRED": 88, "JIT_ON_DEMAND": 59, "CANDIDATE_EVAL": 44, "SUPPORT_ONLY": 18, "REJECTED": 17, "NOT_APPLICABLE": 3},
+      "mandatory_count": 8, "mandatory_all_ACTIVE_REQUIRED": true,
+      "mandatory_names": ["OpenSpec 2.4.1", "mise 2026.12.14", "REA 7.2.0", "zizmor 1.33.1", "Node.js 24.24.0", "Python 3.11.9", "pytest 9.1.1", "Git 2.53.0"],
+      "adr_definitions": 30, "adr_ids_exact_ADR_01_to_30": true, "undefined_adr_references": 0, "unreferenced_adr_definitions": 0,
+      "structured_fields_checked": 11, "missing_structured_fields_total": 0, "anti_patterns": 8, "anti_patterns_all_REJECTED": true
+    },
+    "bundle": {
+      "bundle_digest_declared": "dc3d83e0bed291fe93b405e235cb722d661ab7967e57b780e88aa87518dfed69",
+      "bundle_digest_recomputed": "dc3d83e0bed291fe93b405e235cb722d661ab7967e57b780e88aa87518dfed69",
+      "bundle_digest_match": true,
+      "revision": "2026.12.23-r13", "scope_state": "OPEN",
+      "content_digest": "53179397f97214863359ecd15a918ae292c5e0ebc52dc6839a09067ec2078c0a",
+      "directory_entries": ["bundle.json", "dag.tsv", "discovery.json", "packs/01-intent-outcomes.md", "packs/02-domain-requirements.md", "packs/03-architecture-contracts.md", "packs/04-implementation-verification.md"],
       "members": [
-        {
-          "path": "packs/01-intent-outcomes.md",
-          "role": "pack01",
-          "bytes": 23553,
-          "sha256": "17a571afad535ea38410d77337fec527a9a86a33f36f44e39d26d221ce13d3da",
-          "match": true
-        },
-        {
-          "path": "packs/02-domain-requirements.md",
-          "role": "pack02",
-          "bytes": 68346,
-          "sha256": "85ef5a3ee32d747fd02d3434601ee5f8182c8b0a7b6b6622aedad340c112738a",
-          "match": true
-        },
-        {
-          "path": "packs/03-architecture-contracts.md",
-          "role": "pack03",
-          "bytes": 29590,
-          "sha256": "969a8648a8da81ff7ca663d1971039b7baa0f9bbb7ad239d835065de676ce16c",
-          "match": true
-        },
-        {
-          "path": "packs/04-implementation-verification.md",
-          "role": "pack04",
-          "bytes": 67720,
-          "sha256": "708b11d29a249ce88ad9398e51def1224531ad3a2ecbe72c6fe64c3fc936c7f4",
-          "match": true
-        },
-        {
-          "path": "dag.tsv",
-          "role": "dag",
-          "bytes": 36892,
-          "sha256": "4af1db137266b23e06a8ff3f28f121d48e748c3f63a59084ed61a48d8e101323",
-          "match": true
-        },
-        {
-          "path": "discovery.json",
-          "role": "discovery",
-          "bytes": 25255,
-          "sha256": "ed9149e07c72365430640a72f7157db4cc7c674d5bc85413492b3f8ff41a9e1e",
-          "match": true
-        }
-      ]
+        {"path": "packs/01-intent-outcomes.md", "bytes": 23553, "sha256": "17a571afad535ea38410d77337fec527a9a86a33f36f44e39d26d221ce13d3da", "match": true},
+        {"path": "packs/02-domain-requirements.md", "bytes": 68346, "sha256": "85ef5a3ee32d747fd02d3434601ee5f8182c8b0a7b6b6622aedad340c112738a", "match": true},
+        {"path": "packs/03-architecture-contracts.md", "bytes": 29590, "sha256": "969a8648a8da81ff7ca663d1971039b7baa0f9bbb7ad239d835065de676ce16c", "match": true},
+        {"path": "packs/04-implementation-verification.md", "bytes": 67720, "sha256": "708b11d29a249ce88ad9398e51def1224531ad3a2ecbe72c6fe64c3fc936c7f4", "match": true},
+        {"path": "dag.tsv", "bytes": 36892, "sha256": "4af1db137266b23e06a8ff3f28f121d48e748c3f63a59084ed61a48d8e101323", "match": true},
+        {"path": "discovery.json", "bytes": 25255, "sha256": "ed9149e07c72365430640a72f7157db4cc7c674d5bc85413492b3f8ff41a9e1e", "match": true}
+      ],
+      "bundle_dag_equals_root_dag": true, "validate_bundle": "PASS"
     },
     "counts_and_dag": {
-      "status": "PASS",
-      "requirements": 130,
-      "unique_requirements": 130,
-      "dag_tasks": 208,
-      "unique_dag_tasks": 208,
-      "acceptance_cases": 228,
-      "unique_acceptance_cases": 228,
-      "unknown_dependencies": 0,
-      "topological_seen": 208,
-      "co_reachable_to_FINAL_T208": 208,
-      "co_reach_ratio": "208/208",
-      "roots": [
-        "T01",
-        "T13",
-        "T19",
-        "T28",
-        "T120",
-        "T121",
-        "T122"
-      ]
+      "requirements": 130, "requirements_unique": 130, "dag": 208, "dag_unique": 208, "acceptance_cases": 228, "acceptance_cases_unique": 228,
+      "cases_tsv_vs_sources_mismatches": 0, "dag_tsv_vs_sources_mismatches": 0, "trace_tsv_vs_sources_mismatches": 0,
+      "unknown_dependencies": 0, "topological_seen": 208, "co_reachable_to_FINAL_T208": 208, "reachable_from_roots": 208,
+      "roots": ["T01", "T13", "T19", "T28", "T120", "T121", "T122"], "T208_outdegree": 0
     },
-    "tools_and_adr": {
-      "status": "PASS",
-      "manifest_tools": 229,
-      "mandatory_toolchain": 8,
-      "mandatory_all_active_required": true,
-      "mandatory_names": [
-        "OpenSpec 2.4.1",
-        "mise 2026.12.14",
-        "REA 7.2.0",
-        "zizmor 1.33.1",
-        "Node.js 24.24.0",
-        "Python 3.11.9",
-        "pytest 9.1.1",
-        "Git 2.53.0"
-      ],
-      "mandatory_required_fields_complete": true,
-      "mandatory_missing_fields": [],
-      "all_tools_structured_fields_missing_count": 0,
-      "anti_degradation_rule_definitions": 30,
-      "unique_adr_definitions": 30,
-      "undefined_adr_references": 0,
-      "anti_pattern_entries": 8,
-      "anti_patterns_all_rejected": true
+    "traceability_and_workstreams": {
+      "traceability_rows": 130, "unique_requirements": 130, "rows_covering_all_requirements": true, "incomplete_rows": 0, "bad_task_refs": 0, "bad_ac_refs": 0,
+      "requirements_with_acceptance": 130, "new_requirements": 24, "new_requirements_min_ac": 2, "new_requirements_covered_by_workstreams": "24/24", "rows_with_workstreams": 24,
+      "source_ref_components": 814, "resolved_path_components": 790, "sources_json_composite_refs": 24, "unique_paths": 9,
+      "workstream_rows": 89, "workstream_unique_ids": 89, "families": {"R0": 18, "E": 12, "K": 12, "BC": 12, "FDE": 12, "CORE": 12, "GATE": 11},
+      "named_workstreams": 78, "named_ids_exact_expected": true, "gates": 11, "gate_task_ids_exact_T198_T208": true,
+      "workstream_task_ids_in_dag": 89, "inherited_r12_tasks": 119, "workstream_depends_on_vs_dag_mismatches": 0, "workstream_bad_req_refs": 0
     },
-    "traceability": {
-      "status": "PASS",
-      "rows": 130,
-      "unique_requirements": 130,
-      "missing_requirements": 0,
-      "extra_requirements": 0,
-      "invalid_task_ac_workstream_or_incomplete_rows": 0,
-      "missing_source_refs": 0,
-      "all_130_requirement_rows_present": true,
-      "all_referenced_source_paths_exist": true,
-      "unique_source_ref_values": 10
-    },
-    "master_status_and_boundary": {
-      "status": "PASS",
+    "r12_regression": {"r12_requirements_verbatim": "106/106", "r12_dag_verbatim": "119/119", "r12_ac_core_fields_preserved": "177/177"},
+    "existing_structural_checks": {"summary_generated_at": "2026-12-23T13:38:49.492313+00:00", "structural_passed": 17, "structural_total": 17, "final_gate": "FAIL_CLOSED (independent review PENDING)", "all_ok": false, "structural_all_ok": true, "blocking_findings": 1, "bundle_digest_matches": true},
+    "boundary": {
       "status_token": "AMBP_ADMITTED_READY_FOR_IMPLEMENTATION",
-      "status_present_in_MASTER": true,
-      "boundary_markers_present": {
-        "TEST_ENV_ONLY": true,
-        "host_authenticity_verified_false": true,
-        "LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED": true,
-        "CEE_DESCRIPTIVE_ONLY": true
-      },
-      "v1_runtime_and_release_not_executed": true,
-      "boundary_note": "AMBP admitted for implementation only; no v1 runtime/Release/host-attestation claim"
+      "runtime_v1_or_release_claimed": false,
+      "markers_present_in_deliverable": ["TEST_ENV_ONLY", "host_authenticity_verified=false", "LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED", "CEE DESCRIPTIVE_ONLY"],
+      "native_e2e_mode": "BLUEPRINT_FEASIBILITY_ONLY / BLUEPRINT_DRILL_ONLY; runtime_native_e2e_executed=false",
+      "unattended_mode": "CONTRACT_STRUCTURAL_ONLY; no live resume run",
+      "promotion_status_vs_boundary_contradiction": false,
+      "snapshot_drift_note": "see IR-ADV-008"
     },
-    "final_gate_snapshot": {
-      "status": "PENDING_ONLY_FOR_FRESH_REVIEW",
-      "summary_generated_at": "2026-12-23T13:21:35.612302+00:00",
-      "note": "Existing summary/final-gate show 17 structural checks PASS and final-gate FAIL_CLOSED solely because the new independent-review.json was absent; this fresh ACCEPT resolves that pending condition without modifying other check files."
-    }
+    "files_written_by_reviewer": ["checks/independent-review.json", "checks/independent-review-raw.md"]
   },
-  "evidence_sources": [
-    "deliverable/AMBP/TOOLCHAIN-REGISTRY.json",
-    "deliverable/AMBP/TOOL-COVERAGE.md",
-    "deliverable/AMBP/sources.json",
-    "deliverable/AMBP/bundle/bundle.json and six bundle members",
-    "deliverable/AMBP/MASTER-BLUEPRINT.md",
-    "scripts/run_checks.py",
-    "checks/summary.json",
-    "checks/final-gate.json",
-    "checks/reviews/round3-late-reworks-tool-canonical-ids.json"
-  ],
-  "claim_boundary": "TEST_ENV_ONLY; LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED; host_authenticity_verified=false; v1 runtime/Release not executed"
+  "claim_boundary": "TEST_ENV_ONLY; LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED; host_authenticity_verified=false; AMBP admission review only, not a v1 runtime/release or host-attestation claim"
 }

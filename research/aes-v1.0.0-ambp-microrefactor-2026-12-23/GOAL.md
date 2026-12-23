@@ -9,3 +9,5 @@
 
 
 - **狀態**：`AMBP_ADMITTED_READY_FOR_IMPLEMENTATION`（已通過 self-check + fresh review；v1 runtime/Release 尚未執行）。
+
+- **LATE REVIEW CLOSURE**：晚到 REWORK IR-BLOCK-001 + round5 IR-BLOCK-002 均已修補；fresh independent review 通知 `ACCEPT`、0 blocking、review sha256 `73a44e7950092136aec0b38c91da50f9df914ad9fbe066883f7feb9897dac84e`；狀態維持 `AMBP_ADMITTED_READY_FOR_IMPLEMENTATION`。

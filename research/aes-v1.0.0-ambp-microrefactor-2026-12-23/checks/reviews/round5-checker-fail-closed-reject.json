@@ -1,0 +1,478 @@
+{
+  "schema_version": 1,
+  "kind": "AES_V1_INDEPENDENT_REVIEW",
+  "reviewer_context": "FRESH_INDEPENDENT",
+  "reviewed_at_utc": "2026-12-23T13:37:36.210329+00:00",
+  "reviewed_subject": "research/aes-v1.0.0-ambp-microrefactor-2026-12-23/deliverable/AMBP",
+  "revision": "2026.12.23-r13",
+  "bundle_digest_recomputed": "dc3d83e0bed291fe93b405e235cb722d661ab7967e57b780e88aa87518dfed69",
+  "verdict": "REJECT",
+  "blocking_findings": [
+    {
+      "id": "IR-BLOCK-002",
+      "severity": "P1",
+      "category": "fail_closed_checker_gap",
+      "blocking": true,
+      "summary": "Registry data for IR-BLOCK-001 is clean, but scripts/run_checks.py is still fail-open for empty required_by tokens (and silently accepts duplicate tokens and TOOL-COVERAGE-only drift). An actual temp-copy checker run with a registry containing an empty token returns exit=0, final-gate=PASS and blocking=0 when an ACCEPT review file is present.",
+      "evidence": [
+        "scripts/run_checks.py:377 builds req_tokens with [x.strip() for x in ...split(',') if x.strip()]; empty comma-separated tokens are discarded before re.fullmatch and never rejected.",
+        "Temp-copy actual run_checks.py: required_by='REQ-AES-108,' (trailing empty token) with review slot present -> exit=0, summary.all_ok=true, blocking=0, tool-coverage-anti-degradation=PASS, final-gate=PASS.",
+        "Temp-copy actual run_checks.py: required_by='REQ-AES-108,,REQ-AES-109' (embedded empty token) -> exit=0, tool=PASS, final-gate=PASS, blocking=0.",
+        "Temp-copy actual run_checks.py: required_by='REQ-AES-108,REQ-AES-108' (duplicate token) -> exit=0, tool=PASS, final-gate=PASS, blocking=0; no duplicate-token check exists.",
+        "Temp-copy actual run_checks.py: only TOOL-COVERAGE.md tampered (codex-native row ID changed, registry unchanged) -> exit=0, tool=PASS, final-gate=PASS, blocking=0; run_checks.py does not compare TOOL-COVERAGE.md with registry.",
+        "Working registry itself is clean: 229/229 entries, 683 tokens, 0 empty tokens, 0 duplicates within entries, 0 bare numeric, 0 noncanonical, 0 unknown; all 683 exist in 130 REQ set; TOOL-COVERAGE.md 229 rows, 0 field mismatches.",
+        "Bare numeric and unknown canonical tokens are rejected: 'REQ-AES-108,114,122' -> exit=2, tool=FAIL_CLOSED; 'REQ-AES-108,REQ-AES-999' -> exit=2, tool=FAIL_CLOSED unknown REQ-AES-999.",
+        "TASKS-LATE-REVIEW-CLOSURE.md L2 states checker rejects bare/unknown/empty tokens; trailing/double-comma tests show empty-token assertion is false."
+      ],
+      "impact": "Closure stopping condition requiring run_checks.py fail-closed on noncanonical tokens and TOOL-COVERAGE sync is not fully met; future empty/duplicate required_by drift or stale TOOL-COVERAGE can still yield green self-check.",
+      "required_fix": "Preserve every comma-separated required_by component; fail on empty/whitespace, any token not fullmatching ^REQ-AES-\\d{3}$, any unknown requirement ID, and duplicate tokens within an entry. Parse TOOL-COVERAGE.md and assert exact 229-row/field sync with registry. Add executable negatives for trailing/leading/double comma, duplicate token and coverage-only drift; rerun checks and fresh review."
+    }
+  ],
+  "advisory_findings": [
+    {
+      "id": "IR-ADV-003",
+      "severity": "P2",
+      "category": "closure_ledger_and_receipt_drift",
+      "summary": "TASKS-LATE-REVIEW-CLOSURE.md still says IN_PROGRESS, L4 IN_PROGRESS/waiting and L5 PENDING while deliverable README/MASTER/entry already say AMBP_ADMITTED_READY_FOR_IMPLEMENTATION. At review start checks/independent-review.json was absent while summary/final-gate already claimed PASS and cited that path; docs embed round4 sha256 9cd10a53... .",
+      "evidence": [
+        "TASKS-LATE lines 3,11-14 IN_PROGRESS/L4 IN_PROGRESS/L5-L7 PENDING",
+        "README.md:3 and IMPLEMENTATION-ENTRY.md:3 already AMBP_ADMITTED_READY_FOR_IMPLEMENTATION",
+        "Test-Path checks/independent-review.json = False at review start; final-gate evidence lists it and metrics.independent_review=ACCEPT",
+        "Temp run_checks without active review: exit=2, all_ok=true, blocking_findings=1, final-gate=FAIL_CLOSED, independent_review=PENDING"
+      ],
+      "recommendation": "After blocking fix and fresh ACCEPT, update TASKS-LATE, summary/final-gate, manifest/readback and embedded review hash consistently; do not leave a PASS final-gate receipt predating active review."
+    },
+    {
+      "id": "IR-ADV-004",
+      "severity": "P2",
+      "category": "self_check_aggregation_and_review_binding",
+      "summary": "final-gate only checks verdict=='ACCEPT' and empty blocking list; a minimal two-field synthetic review JSON passes without schema/subject/bundle-digest binding. summary.all_ok excludes final-gate, so all_ok=true while blocking_findings=1 and final-gate FAIL_CLOSED.",
+      "evidence": [
+        "Temp copy with review {verdict:'ACCEPT', blocking_findings:[]} -> exit=0, final-gate=PASS, blocking=0 without bundle_digest_recomputed/reviewer_context/evidence",
+        "scripts/run_checks.py all_ok excludes final-gate",
+        "Generated summary without review has all_ok=true and blocking_findings=1"
+      ],
+      "recommendation": "Bind final-gate to full required schema, reviewer_context FRESH_INDEPENDENT, bundle_digest_recomputed == bundle_digest, zero blocking; include final-gate in all_ok or label structural-only."
+    },
+    {
+      "id": "IR-ADV-005",
+      "severity": "P2",
+      "category": "destructive_test_strength_and_coverage",
+      "summary": "destructive-gap-tests reports 8 cases, but drop-new-req, duplicate-task, dangling-dep are tautological Python list assertions, not validator calls; explicit orphan/cycle/scope-shrink/optional-downgrade/self-auth/second-terminal/stale-review negatives from MASTER section 8 are absent from that report.",
+      "evidence": [
+        "scripts/run_checks.py:298-312 computes ok_reject locally for those 3 labels without calling validators",
+        "checks/destructive-gap-tests.json outcomes list 8 labels; five real bundle/compiler mutations pass"
+      ],
+      "recommendation": "Replace synthetic assertions with actual checker/validator calls and add explicit executable negatives for the listed missing categories."
+    },
+    {
+      "id": "IR-ADV-006",
+      "severity": "P3",
+      "category": "legacy_acceptance_schema_wording",
+      "summary": "177 r12 AC ids and requirement/expected/verification are preserved 177/177, but legacy TSV phase/status columns are not carried into new 4-column acceptance/cases.tsv while TRACEABILITY.md says 177 AC are inherited in full text.",
+      "evidence": [
+        "baseline columns case_id,phase,requirement,expected,verification,status; current columns id,requirement,expected,verification",
+        "requirement/expected/verification exact 177/177; phase/status exact 0/177"
+      ],
+      "recommendation": "Carry phase/status or qualify 'full-text inheritance' to the 4 canonical fields."
+    },
+    {
+      "id": "IR-ADV-007",
+      "severity": "P3",
+      "category": "source_index_scope_note",
+      "summary": "inputs/source-index.json verifies all 354 files under its 8 declared roots, but workspace source/ contains additional historical files outside those roots; keep the 354-file claim scoped.",
+      "evidence": [
+        "354/354 files under 8 declared roots indexed, SHA+bytes match 10,753,261 bytes, 0 missing/extra under roots",
+        "WS/source has 360 files; 339 source/ files outside declared roots are unindexed; index = 11 blueprints/plans + 10 tutorial volumes + 333 prior research files"
+      ],
+      "recommendation": "Keep explicit scope wording; do not generalize 354 to every historical file under workspace source/."
+    }
+  ],
+  "axes": [
+    {
+      "axis": "01_ir_block_001_required_by_data",
+      "status": "PASS",
+      "finding": "229 tools all canonical REQ-AES-NNN existing in 130-REQ set; no bare/empty/unknown/duplicate.",
+      "evidence": "229 entries; 683 tokens; 0 noncanonical/bare/empty/duplicate/unknown; REQ set contiguous 001..130."
+    },
+    {
+      "axis": "02_tool_coverage_sync",
+      "status": "PASS",
+      "finding": "TOOL-COVERAGE.md exact sync 229/229 across ID/Name/Category/Disposition/Consumer/Req/Rule.",
+      "evidence": "229 rows, 229 unique ids, missing 0, extra 0, field mismatches 0."
+    },
+    {
+      "axis": "03_checker_rejection_behavior",
+      "status": "FAIL",
+      "finding": "Rejects bare and unknown canonical tokens but fail-open for trailing/middle empty tokens, duplicate tokens and coverage-only drift.",
+      "evidence": "IR-BLOCK-002; temp-copy exit=0 PASS blocking=0 for trailing_empty, middle_empty, duplicate_token, coverage_drift."
+    },
+    {
+      "axis": "04_bundle_digest_and_members",
+      "status": "PASS",
+      "finding": "Canonical JSON recompute matches declared bundle digest; exact 6 members + bundle.json; all member SHA/bytes match; validate_bundle PASS.",
+      "evidence": "dc3d83e0bed291fe93b405e235cb722d661ab7967e57b780e88aa87518dfed69; 6/6 sha match; bundle dag.tsv equals root dag.tsv."
+    },
+    {
+      "axis": "05_counts_dag_co_reach",
+      "status": "PASS",
+      "finding": "130/208/228 unique; 0 unknown deps; acyclic topo 208/208; co-reach T208 208/208; roots exact; workstream deps match DAG.",
+      "evidence": "topo 208, co-reach 208, reachable 208, roots T01/T13/T19/T28/T120/T121/T122, dep mismatches 0."
+    },
+    {
+      "axis": "06_r12_regression",
+      "status": "PASS",
+      "finding": "106 req and 119 DAG exact; 177 AC id/expected and requirement/expected/verification exact 177/177; phase/status omission advisory.",
+      "evidence": "r12 106/106, 119/119, 177/177; IR-ADV-006."
+    },
+    {
+      "axis": "07_traceability_and_sources",
+      "status": "PASS",
+      "finding": "130 trace rows cover 130 REQ; all refs valid/resolvable; all REQ have AC, 24 new have >=2 AC and workstream coverage; 354/354 source-index verified.",
+      "evidence": "130 rows, 130 tasks+AC, 24 workstreams, 814 refs resolved (790 paths + 24 sources refs), 10 unique paths; 354/354 sha+bytes 10,753,261."
+    },
+    {
+      "axis": "08_mandatory_adr_structured_fields",
+      "status": "PASS",
+      "finding": "8 mandatory ACTIVE_REQUIRED; 30 ADR closure; 11 nonempty structured fields for all 229 tools; anti-patterns rejected.",
+      "evidence": "mandatory 8/8; 30 unique ADR-01..30; undefined/unreferenced 0; missing fields 0; 8 REJECTED; 10 not-covered."
+    },
+    {
+      "axis": "09_requirements_coverage",
+      "status": "PASS",
+      "finding": "All 130 REQ have traceability and acceptance; 24 new covered by workstreams and >=2 AC; no orphan.",
+      "evidence": "130/130 >=1 AC; new min AC 2; min WS mappings 12; invalid WS REQ refs 0; trace/AC mismatches 0."
+    },
+    {
+      "axis": "10_destructive_gap",
+      "status": "PASS_WITH_ADVISORY",
+      "finding": "Five real bundle/compiler negatives pass; three labels are synthetic; explicit MASTER-listed negative categories incomplete.",
+      "evidence": "destructive-gap-tests.json; run_checks.py:298-312; IR-ADV-005."
+    },
+    {
+      "axis": "11_source_reverse",
+      "status": "PASS",
+      "finding": "All 354 files under 8 declared roots hash/byte verified; 21 core docs and 6 prior packs referenced; 242 tutorial only mechanical, not semantic PASS.",
+      "evidence": "354/354; 0 missing/extra under roots; 21 core + 333 prior; IR-ADV-007 scope note."
+    },
+    {
+      "axis": "12_integration_regression",
+      "status": "PASS",
+      "finding": "r12 lineage retained; current counts/digest/revision synchronized; 228 sources-vs-TSV AC match; no r12 count drift.",
+      "evidence": "106/119/177; 130/208/228; TSV mismatches 0; revision r13."
+    },
+    {
+      "axis": "13_drift",
+      "status": "PASS_WITH_ADVISORY",
+      "finding": "Core revision/digest/counts/boundary synchronized; closure task ledger and pre-review final-gate snapshot need Main refresh.",
+      "evidence": "Core docs r13/dc3d; TASKS-LATE IN_PROGRESS/L5 PENDING vs delivered admitted; IR-ADV-003."
+    },
+    {
+      "axis": "14_tools_named_anti_degradation",
+      "status": "PASS_WITH_ADVISORY",
+      "finding": "229 named entries, all 189 lane tools present same names; 8 mandatory ACTIVE_REQUIRED; 30 ADR; 8 rejected anti-patterns; 10 not-covered; checker fail-open separately blocking.",
+      "evidence": "229 unique ids/names; lane 189/189 name-match; dispositions 88/44/18/59/3/17; 0 missing keywords."
+    },
+    {
+      "axis": "15_feasibility",
+      "status": "PASS",
+      "finding": "DAG acyclic, fully reachable and co-reachable FINAL; workstream tasks/deps synchronized.",
+      "evidence": "topo/co-reach/reach 208/208; dep mismatches 0; 119 inherited tasks."
+    },
+    {
+      "axis": "16_single_owner",
+      "status": "PASS",
+      "finding": "Owner/Main sole canonical writer; subagents read-only/disjoint; reviewer read-only no repair/terminal; no fourth runtime/planner/scheduler/daemon/second writer.",
+      "evidence": "MASTER 3-6; sources v1-single-owner; single-owner check; CR owners Main/Owner/Host only."
+    },
+    {
+      "axis": "17_native_e2e_blueprint_autonomy",
+      "status": "PASS",
+      "finding": "Native Goal/Plan/Grant/Lease/Effect/unknown-reconcile/E2E contract and gates specified; explicitly blueprint-only with runtime_native_e2e_executed=false.",
+      "evidence": "native-e2e-autonomy BLUEPRINT_FEASIBILITY_ONLY; blueprint-e2e-drill BLUEPRINT_DRILL_ONLY; G07 T205/G08 T206 exist."
+    },
+    {
+      "axis": "18_unattended_resume",
+      "status": "PASS",
+      "finding": "Bounded unattended/resume contract explicit; no live resume claimed.",
+      "evidence": "CONTRACT_STRUCTURAL_ONLY; round_cap 3; strategy_cap 2; active_children_max 3; resume_resets false; UNKNOWN BLOCK_RECONCILE."
+    },
+    {
+      "axis": "19_internal_conflict",
+      "status": "PASS_WITH_ADVISORY",
+      "finding": "No duplicate core IDs or core count contradiction; closure task ledger status conflicts with already-promoted deliverable status (advisory).",
+      "evidence": "130/208/228/89 unique; TASKS-LATE status drift IR-ADV-003."
+    },
+    {
+      "axis": "20_blocker_linkage",
+      "status": "PASS",
+      "finding": "20 CRs all linked to REQ/gate/owner/closure; refs valid; 17 P0 + 3 P1.",
+      "evidence": "CR-REGISTER.tsv 20 unique; invalid refs/fields 0; all MUST_CLOSE_BEFORE_GATE."
+    },
+    {
+      "axis": "21_governance_weight",
+      "status": "PASS",
+      "finding": "No new runtime/scheduler/planner/daemon; one shared reviewer; overhead 1.685 < 3.0; CEE descriptive-only.",
+      "evidence": "(130+20)/89=1.68539; governance-weight.json; sources v1-boundaries."
+    },
+    {
+      "axis": "22_non_shrink_full_scope",
+      "status": "PASS",
+      "finding": "Full scope preserved, no MVP/slice: 78 named workstreams six families + 11 gates; exact IDs present.",
+      "evidence": "R0 18, E/K/BC/FDE/CORE 12 each, GATE 11; 89 rows; gates T198..T208; 119 inherited = 208 DAG."
+    },
+    {
+      "axis": "23_honest_boundary_and_status",
+      "status": "PASS",
+      "finding": "AMBP_ADMITTED_READY_FOR_IMPLEMENTATION is admission-only and consistently paired with v1 runtime/Release not executed; no host attestation overclaim.",
+      "evidence": "MASTER/README/IMPLEMENTATION-ENTRY Runtime gate; TEST_ENV_ONLY, host_authenticity_verified=false, LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED, CEE DESCRIPTIVE_ONLY; runtime E2E false."
+    }
+  ],
+  "evidence": {
+    "review_method": "Independent Python -B recomputation and temporary-copy execution of scripts/run_checks.py; no deliverable or other check file modified.",
+    "ir_block_001": {
+      "tools": 229,
+      "unique_tool_ids": 229,
+      "unique_tool_names": 229,
+      "required_by_tokens_total": 683,
+      "unique_token_values": 23,
+      "noncanonical_tokens": 0,
+      "bare_numeric_tokens": 0,
+      "empty_tokens": 0,
+      "empty_required_by_entries": 0,
+      "duplicate_tokens_within_entries": 0,
+      "unknown_requirement_tokens": 0,
+      "all_required_by_requirements_exist_in_130": true,
+      "coverage_rows": 229,
+      "coverage_field_mismatches": 0,
+      "checker_bare_numeric_mutation": "exit=2 tool FAIL_CLOSED",
+      "checker_unknown_canonical_mutation": "exit=2 tool FAIL_CLOSED",
+      "checker_empty_token_mutation_trailing_comma": "exit=0 tool PASS final-gate PASS blocking=0 (FAIL-OPEN; IR-BLOCK-002)",
+      "checker_empty_token_mutation_middle_double_comma": "exit=0 tool PASS final-gate PASS blocking=0 (FAIL-OPEN; IR-BLOCK-002)",
+      "checker_duplicate_token_mutation": "exit=0 tool PASS final-gate PASS blocking=0 (unguarded; IR-BLOCK-002)",
+      "checker_coverage_only_drift": "exit=0 tool PASS final-gate PASS blocking=0 (unguarded; IR-ADV-004)"
+    },
+    "bundle": {
+      "bundle_digest_declared": "dc3d83e0bed291fe93b405e235cb722d661ab7967e57b780e88aa87518dfed69",
+      "bundle_digest_recomputed": "dc3d83e0bed291fe93b405e235cb722d661ab7967e57b780e88aa87518dfed69",
+      "bundle_digest_match": true,
+      "content_digest_declared": "53179397f97214863359ecd15a918ae292c5e0ebc52dc6839a09067ec2078c0a",
+      "revision": "2026.12.23-r13",
+      "scope_state": "OPEN",
+      "directory_entries_exact": [
+        "bundle.json",
+        "dag.tsv",
+        "discovery.json",
+        "packs/01-intent-outcomes.md",
+        "packs/02-domain-requirements.md",
+        "packs/03-architecture-contracts.md",
+        "packs/04-implementation-verification.md"
+      ],
+      "members": [
+        {
+          "path": "packs/01-intent-outcomes.md",
+          "bytes": 23553,
+          "sha256": "17a571afad535ea38410d77337fec527a9a86a33f36f44e39d26d221ce13d3da",
+          "match": true
+        },
+        {
+          "path": "packs/02-domain-requirements.md",
+          "bytes": 68346,
+          "sha256": "85ef5a3ee32d747fd02d3434601ee5f8182c8b0a7b6b6622aedad340c112738a",
+          "match": true
+        },
+        {
+          "path": "packs/03-architecture-contracts.md",
+          "bytes": 29590,
+          "sha256": "969a8648a8da81ff7ca663d1971039b7baa0f9bbb7ad239d835065de676ce16c",
+          "match": true
+        },
+        {
+          "path": "packs/04-implementation-verification.md",
+          "bytes": 67720,
+          "sha256": "708b11d29a249ce88ad9398e51def1224531ad3a2ecbe72c6fe64c3fc936c7f4",
+          "match": true
+        },
+        {
+          "path": "dag.tsv",
+          "bytes": 36892,
+          "sha256": "4af1db137266b23e06a8ff3f28f121d48e748c3f63a59084ed61a48d8e101323",
+          "match": true
+        },
+        {
+          "path": "discovery.json",
+          "bytes": 25255,
+          "sha256": "ed9149e07c72365430640a72f7157db4cc7c674d5bc85413492b3f8ff41a9e1e",
+          "match": true
+        }
+      ],
+      "validate_bundle": "PASS"
+    },
+    "counts_and_dag": {
+      "requirements": 130,
+      "requirements_unique": 130,
+      "dag": 208,
+      "dag_unique": 208,
+      "acceptance_cases": 228,
+      "acceptance_cases_unique": 228,
+      "acceptance_sources_vs_tsv_mismatches": 0,
+      "unknown_dependencies": 0,
+      "topological_seen": 208,
+      "co_reachable_to_FINAL_T208": 208,
+      "reachable_from_roots": 208,
+      "roots": [
+        "T01",
+        "T13",
+        "T19",
+        "T28",
+        "T120",
+        "T121",
+        "T122"
+      ],
+      "workstream_dependency_mismatches": 0
+    },
+    "r12_regression": {
+      "r12_requirements_exact": "106/106",
+      "r12_dag_exact": "119/119",
+      "r12_ac_id_expected_exact": "177/177",
+      "r12_tsv_requirement_exact": "177/177",
+      "r12_tsv_expected_exact": "177/177",
+      "r12_tsv_verification_exact": "177/177",
+      "r12_tsv_phase_exact": "0/177",
+      "r12_tsv_status_exact": "0/177"
+    },
+    "traceability": {
+      "rows": 130,
+      "unique_requirements": 130,
+      "requirements_with_acceptance": 130,
+      "new_requirements": 24,
+      "new_requirements_min_ac": 2,
+      "new_requirements_min_workstream_mappings": 12,
+      "rows_with_tasks": 130,
+      "rows_with_acceptance_cases": 130,
+      "rows_with_workstreams": 24,
+      "invalid_task_ac_workstream_or_empty_refs": 0,
+      "source_ref_components_total": 814,
+      "source_ref_components_resolved": 814,
+      "unique_source_paths": 10,
+      "unique_composite_ref_values": 2,
+      "sources_json_turns": 32,
+      "turn_ids_U31_U32_present": true
+    },
+    "source_index": {
+      "declared_files": 354,
+      "hash_and_bytes_verified_files": 354,
+      "declared_bytes": 10753261,
+      "verified_bytes": 10753261,
+      "declared_roots": 8,
+      "files_under_declared_roots": 354,
+      "missing_or_extra_under_roots": 0,
+      "core_documents": 21,
+      "tutorial_volumes": 10,
+      "prior_research_pack_files": 333,
+      "core_docs_unreferenced": 0,
+      "prior_research_pack_dirs_unreferenced": 0,
+      "workspace_source_files_outside_declared_roots": 339
+    },
+    "tools": {
+      "declared_tool_count": 229,
+      "actual_tools": 229,
+      "mandatory_toolchain": 8,
+      "mandatory_all_active_required": true,
+      "mandatory_names": [
+        "OpenSpec 2.4.1",
+        "mise 2026.12.14",
+        "REA 7.2.0",
+        "zizmor 1.33.1",
+        "Node.js 24.24.0",
+        "Python 3.11.9",
+        "pytest 9.1.1",
+        "Git 2.53.0"
+      ],
+      "dispositions": {
+        "ACTIVE_REQUIRED": 88,
+        "CANDIDATE_EVAL": 44,
+        "SUPPORT_ONLY": 18,
+        "JIT_ON_DEMAND": 59,
+        "NOT_APPLICABLE": 3,
+        "REJECTED": 17
+      },
+      "anti_degradation_rule_definitions": 30,
+      "adr_ids_exact_01_to_30": true,
+      "undefined_adr_references": 0,
+      "unreferenced_adr_definitions": 0,
+      "structured_fields_checked": [
+        "probe",
+        "probe_receipt",
+        "authorization",
+        "rollback",
+        "version_pin",
+        "sha256",
+        "license",
+        "consumer_receipt",
+        "trigger",
+        "expiry",
+        "source_refs"
+      ],
+      "missing_structured_fields_total": 0,
+      "anti_patterns": 8,
+      "anti_patterns_all_rejected": true,
+      "not_covered_rows": 10,
+      "lane_tools_189_all_present_with_same_name": true,
+      "uncovered_named_keywords": 0
+    },
+    "governance": {
+      "cr_rows": 20,
+      "cr_severity": {
+        "P0": 17,
+        "P1": 3
+      },
+      "cr_invalid_reference_or_empty_field": 0,
+      "new_runtime": 0,
+      "new_scheduler": 0,
+      "new_planner": 0,
+      "new_daemon": 0,
+      "shared_reviewer_capability": 1,
+      "overhead_ratio_recomputed": 1.685,
+      "threshold": 3.0
+    },
+    "workstreams_non_shrink": {
+      "rows": 89,
+      "unique_ids": 89,
+      "families": {
+        "R0": 18,
+        "E": 12,
+        "K": 12,
+        "BC": 12,
+        "FDE": 12,
+        "CORE": 12,
+        "GATE": 11
+      },
+      "named_workstreams": 78,
+      "gates": 11,
+      "gate_task_ids_exact_T198_T208": true,
+      "inherited_r12_tasks": 119
+    },
+    "boundary": {
+      "status_token": "AMBP_ADMITTED_READY_FOR_IMPLEMENTATION",
+      "status_vs_runtime_not_executed_consistent": true,
+      "runtime_v1_and_release_executed_claim": false,
+      "markers": [
+        "TEST_ENV_ONLY",
+        "host_authenticity_verified=false",
+        "LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED",
+        "CEE DESCRIPTIVE_ONLY"
+      ],
+      "native_e2e_mode": "BLUEPRINT_FEASIBILITY_ONLY / BLUEPRINT_DRILL_ONLY; runtime_native_e2e_executed=false",
+      "unattended_mode": "CONTRACT_STRUCTURAL_ONLY; no live resume run"
+    },
+    "self_check_snapshot": {
+      "existing_summary_claims": "18/18 PASS, all_ok=true, blocking_findings=0",
+      "existing_final_gate_claims": "PASS, independent_review=ACCEPT",
+      "active_review_file_at_start": false,
+      "temp_run_without_review": "exit=2, all_ok=true, blocking_findings=1, final-gate=FAIL_CLOSED/PENDING",
+      "temp_run_with_minimal_accept_json": "exit=0, final-gate=PASS (schema/digest not enforced; IR-ADV-004)"
+    }
+  },
+  "claim_boundary": "TEST_ENV_ONLY; LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED; host_authenticity_verified=false"
+}

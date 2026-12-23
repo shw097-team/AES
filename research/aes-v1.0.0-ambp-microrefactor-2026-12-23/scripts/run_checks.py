@@ -374,9 +374,15 @@ def main():
     f = []; tools = tool_reg["tools"]; disp_ok = {"ACTIVE_REQUIRED", "JIT_ON_DEMAND", "CANDIDATE_EVAL", "REJECTED", "SUPPORT_ONLY", "NOT_APPLICABLE"}
     for t in tools:
         if t.get("disposition") not in disp_ok: f.append("bad tool disposition " + t["id"])
-        req_tokens = [x.strip() for x in str(t.get("required_by", "")).split(",") if x.strip()]
-        if not req_tokens:
+        raw_required = str(t.get("required_by", ""))
+        raw_parts = raw_required.split(",") if raw_required != "" else []
+        if not raw_parts or any(p.strip() == "" for p in raw_parts):
             f.append(f"tool {t['id']} has empty required_by")
+        if any(p != p.strip() for p in raw_parts):
+            f.append(f"tool {t['id']} has non-canonical whitespace in required_by")
+        req_tokens = [p.strip() for p in raw_parts if p.strip() != ""]
+        if len(req_tokens) != len(set(req_tokens)):
+            f.append(f"tool {t['id']} has duplicate required_by tokens")
         for tok in req_tokens:
             if not re.fullmatch(r"REQ-AES-\d{3}", tok):
                 f.append(f"tool {t['id']} non-canonical required_by token {tok!r}")
@@ -406,11 +412,26 @@ def main():
     # fail if an ACTIVE_REQUIRED id is re-labelled JIT/candidate in registry strings impossible here; assert anti-patterns rejected
     anti = [t for t in tools if t["category"] == "anti_pattern"]
     if not anti or any(t["disposition"] != "REJECTED" for t in anti): f.append("anti-pattern not rejected")
+    # TOOL-COVERAGE.md must be a byte-for-byte content projection of all 229 registry rows.
+    cov_rows = {}
+    for line in (OUT / "TOOL-COVERAGE.md").read_text(encoding="utf-8").splitlines():
+        if not (line.startswith("| ") and line.endswith(" |")):
+            continue
+        cells = [c.strip() for c in line[1:-1].split("|")]
+        if len(cells) == 7 and cells[0] not in ("ID",) and not set(cells[0]) <= {"-", ":"}:
+            cov_rows[cells[0]] = cells
+    if len(cov_rows) != len(tools):
+        f.append(f"TOOL-COVERAGE row count {len(cov_rows)} != registry {len(tools)}")
+    for t in tools:
+        expected = [str(t.get(k, "")) for k in ("id", "name", "category", "disposition", "consumer", "required_by", "anti_degradation_rule")]
+        row = cov_rows.get(t["id"])
+        if row is None or any(row[i] != expected[i] for i in range(7)):
+            f.append(f"TOOL-COVERAGE row mismatch: {t['id']}")
     tcheck = report("tool-coverage-anti-degradation", not f, f,
                     [str(OUT / "TOOLCHAIN-REGISTRY.json"), str(OUT / "TOOL-COVERAGE.md")],
                     {"tool_count": len(tools), "mandatory_toolchain": len(mandatory), "uncovered_keywords": uncovered,
                      "anti_patterns_rejected": len(anti), "adr_definitions": len(adr_defs),
-                     "structured_fields_enforced": 11})
+                     "structured_fields_enforced": 11, "coverage_rows_synced": len(cov_rows)})
     results["tool-coverage-anti-degradation"] = tcheck
 
     # 10. feasibility and single owner / invariants
@@ -544,7 +565,13 @@ def main():
     if review_path.exists():
         try:
             rv = load(review_path)
-            review_ok = rv.get("verdict") == "ACCEPT" and len(rv.get("blocking_findings", [1])) == 0
+            review_ok = (
+                rv.get("verdict") == "ACCEPT"
+                and len(rv.get("blocking_findings", [1])) == 0
+                and rv.get("kind") == "AES_V1_INDEPENDENT_REVIEW"
+                and rv.get("reviewer_context") == "FRESH_INDEPENDENT"
+                and rv.get("bundle_digest_recomputed") == bundle.get("bundle_digest")
+            )
             review_verdict = rv.get("verdict", "UNKNOWN")
         except Exception:
             review_verdict = "INVALID"
@@ -562,7 +589,8 @@ def main():
         "schema_version": 1, "kind": "AES_V1_AMBP_CHECK_SUMMARY", "generated_at": now(),
         "checks": {k: {"ok": v["ok"], "status": v["status"], "blocking": len(v["blocking_findings"])}
                    for k, v in results.items()},
-        "all_ok": all(v["ok"] for v in results.values() if v["check"] != "final-gate"),
+        "all_ok": all(v["ok"] for v in results.values()),
+        "structural_all_ok": all(v["ok"] for v in results.values() if v["check"] != "final-gate"),
         "blocking_findings": sum(len(v["blocking_findings"]) for v in results.values()),
         "bundle_digest": bundle.get("bundle_digest"),
     }

@@ -39,3 +39,5 @@
 
 停止並交付只有當：所有 G00–G08 通過；所有 blocking 缺陷關閉或被權威證據證明不適用；所有來源與需求雙向可追溯；bundle digest 驗證成功；最終 AMBP 可直接進入施工；交付已推送且有 readback。若遇權限/網路/外部凭證阻塞，先重試安全替代與記錄 blocker，不得偽造成功。
 
+
+- **Late review closure**：依 `PLAN-LATE-REVIEW-CLOSURE.md` 完成；fresh review ACCEPT sha256 `73a44e7950092136aec0b38c91da50f9df914ad9fbe066883f7feb9897dac84e`；checker 4 負例已拒絕。

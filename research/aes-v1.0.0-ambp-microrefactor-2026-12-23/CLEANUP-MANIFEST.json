@@ -1,65 +1,57 @@
 {
   "schema_version": 1,
   "kind": "AES_V1_SESSION_CLEANUP_MANIFEST",
-  "generated_at": "2026-12-23T13:25:29.173222+00:00",
+  "generated_at": "2026-12-23T13:48:05.271656+00:00",
   "workspace_root": "C:/Projects/Agent_Workspace/AES_Workspace",
   "session_artifact_root": "research/aes-v1.0.0-ambp-microrefactor-2026-12-23",
   "actions": [
     {
       "type": "remove_empty_dir",
       "path": "research\\aes-v1.0.0-ambp-microrefactor-2026-12-23\\ambp",
-      "reason": "本輪初始誤建的未使用空目錄；僅在確認 files=0 且 resolved path 等於 package/ambp 後移除"
+      "reason": "本輪初始誤建的未使用空目錄；確認 files=0 且 resolved path 等於 package/ambp 後移除"
     },
     {
-      "type": "move",
-      "from": "checks/independent-review-round1.json",
-      "to": "checks/reviews/round1-requirements-dag-traceability.json",
-      "reason": "封存舊 independent review 證據，保持 checks 根目錄只留 active review"
-    },
-    {
-      "type": "move",
-      "from": "checks/independent-review-round1-raw.md",
-      "to": "checks/reviews/round1-requirements-dag-traceability-raw.md",
-      "reason": "同上"
-    },
-    {
-      "type": "move",
-      "from": "checks/independent-review-round2.json",
-      "to": "checks/reviews/round2-residual-traceability.json",
-      "reason": "封存第二輪 review"
-    },
-    {
-      "type": "move",
-      "from": "checks/independent-review-round2-raw.md",
-      "to": "checks/reviews/round2-residual-traceability-raw.md",
-      "reason": "同上"
-    },
-    {
-      "type": "move",
-      "from": "checks/independent-review.json",
-      "to": "checks/reviews/round3-late-reworks-tool-canonical-ids.json",
-      "reason": "封存晚到 REWORK，不刪反證"
-    },
-    {
-      "type": "move",
-      "from": "checks/independent-review-raw.md",
-      "to": "checks/reviews/round3-late-reworks-tool-canonical-ids-raw.md",
-      "reason": "同上"
+      "type": "archive_reviews",
+      "from": "checks/independent-review*",
+      "to": "checks/reviews/round1..5-*",
+      "reason": "歷史 review 反證全數封存，不刪除；active review 留在 checks/independent-review.json"
     },
     {
       "type": "delete",
       "path": "none",
-      "reason": "掃描 package 與 AES 工作樹：__pycache__/.pytest_cache/*.pyc/*.tmp/*.bak 0 個；temp aes_v1_ambp_* 0 個；未刪除任何其他檔"
+      "reason": "最終掃描 package/AES：__pycache__/.pytest_cache/*.pyc/*.tmp/*.bak 0；空根目錄 0；temp aes_v1_ambp_*/_checker_neg_* 0；未刪除任何其他檔"
     }
+  ],
+  "reviews_archived": [
+    "round1-requirements-dag-traceability-raw.md",
+    "round1-requirements-dag-traceability.json",
+    "round2-residual-traceability-raw.md",
+    "round2-residual-traceability.json",
+    "round3-late-reworks-tool-canonical-ids-raw.md",
+    "round3-late-reworks-tool-canonical-ids.json",
+    "round4-tool-canonical-ids-accept-raw.md",
+    "round4-tool-canonical-ids-accept.json",
+    "round5-checker-fail-closed-reject-raw.md",
+    "round5-checker-fail-closed-reject.json"
   ],
   "retained": {
     "inputs": "唯讀來源索引 source-index.json",
-    "lanes": "三個唯讀子代理原始研究與 INTEGRATION.md，保留為證據不刪",
-    "checks": "active checks、summary、SELF-CHECK-REPORT、remediation-log、task-ledger；reviews/ 歷史審查封存",
-    "deliverable": "AMBP canonical 全量成品，非候選/可棄層",
+    "lanes": "三個唯讀子代理原始研究與 INTEGRATION.md，證據保留",
+    "checks": "active checks、summary、SELF-CHECK-REPORT、checker-negative-tests、remediation-log、task-ledger；reviews/ round1..5 歷史審查",
+    "deliverable": "AMBP canonical 全量成品，狀態 AMBP_ADMITTED_READY_FOR_IMPLEMENTATION，非候選/可棄層",
     "delivery": "manifest/SHA256SUMS/secret-scan/remote-readback",
-    "evidence": "本輪命令 version/doctor/loop/manifest 收據",
-    "scripts": "可重現 build/check/docs/delivery 腳本"
+    "evidence": "命令基線與工具鏈掛載收據",
+    "scripts": "可重現 build/check/docs/delivery 腳本",
+    "reports": "GOAL.md、PLAN.md、TASKS.md、PLAN-LATE-REVIEW-CLOSURE.md、TASKS-LATE-REVIEW-CLOSURE.md、goal-plan-tasks.json、CLEANUP-MANIFEST.json、CLOSEOUT.md、HANDOFF.md"
+  },
+  "final_scan": {
+    "junk_count": 0,
+    "empty_root_dirs": [],
+    "temp_leftovers": 0,
+    "aes_main_clean": true,
+    "aes_worktrees": 1,
+    "active_review": "ACCEPT",
+    "active_review_sha256": "73a44e7950092136aec0b38c91da50f9df914ad9fbe066883f7feb9897dac84e"
   },
   "git_state": {
     "main_clean": true,

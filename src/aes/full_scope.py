@@ -23,9 +23,9 @@ EVIDENCE_KINDS = ("EXECUTION", "METRIC", "STATIC", "REVIEW", "INHERITED")
 DECISIONS = ("REUSE_AS_IS", "REUSE_WITH_ADAPTER", "REUSE_WITH_EXIT",
              "BUILD_MINIMUM", "DEFER_NOT_REQUIRED", "BLOCKED")
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
-R12_SOURCES_SHA256 = "4c43ee634f0f9babfef81de5518892c8ca9f230bc42274365c6e3a7a5c328b96"
-R12_SCOPE_DIGEST = "b5c7b5894be9470d624d41e133d5c66302dba5b6b86b0cfce6b64adef8bccc1a"
-R12_ORACLE_DIGEST = "45ddf0b75f57eada7da5201ee2daeff3bef3e4e6ba48739cbe23861a7f57ad3f"
+R12_SOURCES_SHA256 = "4b83a34362baf38dac7821acf67ef2e6b781b67217ec31e846b335ea569c98d1"
+R12_SCOPE_DIGEST = "d899f2b86177e85d3ae3f9f3bd8113bab0b1494598321c819f1679e3cebe4759"
+R12_ORACLE_DIGEST = "5acaa1a93787f78c93d34a5df54ff975435b28bef2ada63abef4a5ad1000afd9"
 R12_CASES_TSV_SHA256 = "f0121e590dbea4403ae28a63d9b5e356910b33eeae1713e9b39239fbbd09ff3f"
 
 
@@ -1296,7 +1296,7 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
                 rpin = json.loads(rp_file.read_text(encoding="utf-8-sig"))
             except Exception:  # noqa: BLE001
                 rpin = {}
-            zp = Path(root) / "release/aes-1.0.0-plugin.zip"
+            zp = trust_anchors.release_zip_path(Path(root))
             if not zp.is_file() or not isinstance(rpin, dict) \
                     or hashlib.sha256(zp.read_bytes()).hexdigest() != rpin.get("sha256") \
                     or zp.stat().st_size != rpin.get("bytes"):

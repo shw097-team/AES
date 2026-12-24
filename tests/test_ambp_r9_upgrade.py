@@ -78,7 +78,7 @@ def test_r9_identity_profile_and_purpose(tmp_path):
     assert prof["capability_routing"]["statuses"] == list(capability_routing.STATUSES)
     assert len(prof["tool_realization"]["policies"]) == 7
     assert prof["closure"]["contract"] == "AES_RCC_CLOSURE_CONTRACT"
-    assert prof["claim_status"]["formal_release"] == "PACKAGED_AND_INSTALL_VERIFIED_LOCAL_NOT_TAGGED"
+    assert prof["claim_status"]["formal_release"] == "RELEASED_V1_0_0_LOOP1_LOCAL_TEST_ENV_ONLY"
     base = json.loads(_text(ROOT / "core" / "profiles" / "aes-joint.json"))
     for name, mutate in (
         ("bad-purpose", lambda d: d["purpose"].__setitem__("id", "ENTERPRISE")),
@@ -595,7 +595,7 @@ def test_r9_toolchain_matrix_anti_downgrade():
     assert lock["new_schedulers"] == 0 and lock["new_runtimes"] == 0
     assert lock["claim_boundaries"]["host_authenticity_verified"] is False
     assert lock["claim_boundaries"]["native_plan_e2e"] == "LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION"
-    assert lock["claim_boundaries"]["formal_release"] == "PACKAGED_AND_INSTALL_VERIFIED_LOCAL_NOT_TAGGED"
+    assert lock["claim_boundaries"]["formal_release"] == "RELEASED_V1_0_0_LOOP1_LOCAL_TEST_ENV_ONLY"
     docs = [ROOT / "README.md", ROOT / "AGENTS.md", AMBP / "README.md", AMBP / "GOAL.md",
             AMBP / "MASTER-BLUEPRINT.md", AMBP / "blueprint" / "01-intent-outcomes.md",
             AMBP / "blueprint" / "02-domain-requirements.md",

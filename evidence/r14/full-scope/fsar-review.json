@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "AES_FULL_SCOPE_REVIEW",
   "revision": "2026.12.23-r14",
-  "reviewer_context_id": "fresh-fsar-ownership-2026-12-24",
+  "reviewer_context_id": "fresh-fsar-loop1-round4-2026-12-24",
   "maker_context_id": "main-aes-v1",
   "independent_context": true,
   "isolation_mechanism": "FRESH_SUBAGENT_READ_ONLY_REVIEW",
@@ -39,55 +39,43 @@
   "blocking_findings": [],
   "advisory_findings": [
     {
-      "id": "AF-01",
-      "title": "Packaged plugin-dist README is stale",
-      "locator": "AES/plugin-dist/aes/README.md:1-7",
-      "detail": "Still says AES v0.11.0 Plugin Package / AMBP r12; included in release/aes-1.0.0-plugin.zip and plugin-dist tree. Top-level AES/README.md is current and byte bindings are consistent; non-blocking but should be updated in next rebuild."
+      "id": "FSAR-R4-A01",
+      "title": "Unicode decimal-digit task IDs are accepted and evade string-based duplicate detection",
+      "locator": "AES/src/aes/v1_audit.py:399-404",
+      "detail": "re.fullmatch(r\"T\\d+\", tid) accepts Unicode decimal digits; T١٥٠ parses as task 150. Direct validation returned zero errors and an end-to-end temp-root insertion alongside T150 in all DAG mirrors and sources.json#dag returned audit_single_owner PASS. The same ID with a broad AES-CKRS;v1/tests scope is still rejected by 6 scope errors, so no broad or unvalidated scope is authorized. Suggested hardening: ASCII [0-9]/re.ASCII and numeric duplicate detection."
     },
     {
-      "id": "AF-02",
-      "title": "DELIVERY-MANIFEST not regenerated for ownership remediation",
-      "locator": "AES/DELIVERY-MANIFEST.json",
-      "detail": "verify-manifest reports 3 unlisted files (child_runtime.py src and plugin-dist mirror, v1/tests/test_ownership_inner_chain.py) and many hash/bytes mismatches; expected pre-finalization; Main must rebuild manifest/release-pin/readback/manifest-verify/secret-scan after ACCEPT."
+      "id": "FSAR-R4-A02",
+      "title": "Windows case-variant child path tokens bypass the dual-child scope rule",
+      "locator": "AES/src/aes/v1_audit.py:451-454",
+      "detail": "has_ckrs/has_pa checks are case-sensitive while Windows path resolution is case-insensitive. T150 scope plus lowercase aes-pa-ases/src/pa_ases/compiler_v1.py and T162 scope plus lowercase aes-ckrs/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py returned zero errors; the canonical uppercase tokens correctly produced OWNERSHIP_DUAL_CHILD_SCOPE. Every token still resolves to an existing exact file; no directory/broad scope was found. Suggested hardening: casefold-aware path comparisons for the cross-child rule."
     },
     {
-      "id": "AF-03",
-      "title": "Full-scope/review/audit artifacts bound to prior subject",
-      "locator": "AES/evidence/r14/full-scope/{binding.json,ledger.json,acceptance-result.json,fsar-review.json}; AES/evidence/v1/audits/summary.json; AES/evidence/v1/review/review.json",
-      "detail": "Bound to old subject a08e765b... (324 files, plan_revision 13) or audit subject 07ed2402...; expected pre-finalization; Main must regenerate final-gate/ledger/ledger-pin/anchor/acceptance/E2E/review.json/loop-audit."
+      "id": "FSAR-R4-A03",
+      "title": "_dag_signature ignores the expected column and drops non-dict rows in sources.dag",
+      "locator": "AES/src/aes/v1_audit.py:373-379",
+      "detail": "Mirror/sources comparison covers only (task_id, depends_on, write_scope) and skips non-dict entries. A temp-root tamper of T150 expected in AMBP/bundle/dag.tsv only returned audit_single_owner PASS, whereas a write_scope change in the same file was rejected as OWNERSHIP_DAG_COPY_DRIFT. Current root/bundle/r14/sources data matches on all four columns. Suggested hardening: compare all DAG columns and reject non-dict sources.dag rows."
     },
     {
-      "id": "AF-04",
-      "title": "Lock previous_main_commit metadata stale for PA",
-      "locator": "AES/core/AES.lock.json:components.AES-PA-ASES.previous_main_commit",
-      "detail": "Records b891ff42... while direct parent of HEAD 6333584 is cca5fbe2...; field not used in binding PASS; align during finalization."
-    },
-    {
-      "id": "AF-05",
-      "title": "Governance CR closure and AMBP r14 mirror residual spec contradiction",
-      "locator": "AES/AMBP/governance/CR-REGISTER.tsv:CR-V1-07..15; AES/AMBP/r14/",
-      "detail": "CR closure_evidence still points to src/aes/*_v1.py / trust_anchors.py (now adapters); r14 mirror statuses conflict with root. Honestly disclosed in RCA-OWNERSHIP.md Limitations and README; needs additive governance convergence; non-blocking for code ownership landing."
-    },
-    {
-      "id": "AF-06",
-      "title": "Bounded test run; post-finalization tests pending",
-      "locator": "AES/v1/tests/test_req_130_positive.py; AES/v1/tests/test_ambp_v1_final_audit.py",
-      "detail": "Per instruction only ownership regression (3+6+2 passed), doctor/live binding, and static checks were run; test_req_130_positive writes tracked audits so it was not run read-only; final audit depends on regenerated artifacts; Main should run after finalization."
+      "id": "FSAR-R4-A04",
+      "title": "Ownership map schema is enforced but declared semantic values are not constrained",
+      "locator": "AES/src/aes/v1_audit.py:533-596",
+      "detail": "validate_ownership_map fails closed on missing/empty mandatory sections and checks referenced paths exist, closing FSAR-R3-B02. It does not pin semantic values: capability_owners mapping knowledge_v1 or all capabilities to AES, arbitrary non-empty allowed_prefixes, a child canonical_modules entry pointing at another existing file, and redefined adapter forbidden_tokens all returned zero validator errors in direct probes. The checked-in map has correct values and structural fail-closed behavior holds; this is content-pinning hardening, not a section-omission bypass."
     }
   ],
   "raw_ref": "evidence/r14/full-scope/fsar-review-raw.md",
-  "raw_sha256": "f94094061d80e1c8555a31a721c364ed1438c7bee290f0564ccf159f0386d963",
-  "snapshot_digest": "4e08dcbbda5c5340af993246118905fe23dd3c09a8c7b1742cb37f7207ea0ca6",
-  "subject_digest": "7c9d74d58b478b8398c0253497097ede49529458dd4e260958822a2cc0ecac70",
-  "candidate_digest": "7c9d74d58b478b8398c0253497097ede49529458dd4e260958822a2cc0ecac70",
-  "build_digest": "7c9d74d58b478b8398c0253497097ede49529458dd4e260958822a2cc0ecac70",
-  "frozen_scope_digest": "b5c7b5894be9470d624d41e133d5c66302dba5b6b86b0cfce6b64adef8bccc1a",
-  "scope_digest": "b5c7b5894be9470d624d41e133d5c66302dba5b6b86b0cfce6b64adef8bccc1a",
-  "plan_digest": "4c43ee634f0f9babfef81de5518892c8ca9f230bc42274365c6e3a7a5c328b96",
+  "raw_sha256": "dc3169466fa7bab37b4b20df9cef929f36544c746e4a11c51e02a509b93c8918",
+  "snapshot_digest": "8b4f71cfae97a408afd21974ed85f9e02451bb4e08dcaec86e5fa25b7023de12",
+  "subject_digest": "7ce756db9f3536f185a4abf63b25484f6393fdfc5ca96ca2f1401ba8165c8ad3",
+  "candidate_digest": "7ce756db9f3536f185a4abf63b25484f6393fdfc5ca96ca2f1401ba8165c8ad3",
+  "build_digest": "7ce756db9f3536f185a4abf63b25484f6393fdfc5ca96ca2f1401ba8165c8ad3",
+  "frozen_scope_digest": "d899f2b86177e85d3ae3f9f3bd8113bab0b1494598321c819f1679e3cebe4759",
+  "scope_digest": "d899f2b86177e85d3ae3f9f3bd8113bab0b1494598321c819f1679e3cebe4759",
+  "plan_digest": "4b83a34362baf38dac7821acf67ef2e6b781b67217ec31e846b335ea569c98d1",
   "plan_revision": 13,
-  "ledger_digest": "0ed93c7a610001258a69e83ba04ea23a53cf35a69a1862529bd6dac8c0060b2f",
-  "oracle_digest": "45ddf0b75f57eada7da5201ee2daeff3bef3e4e6ba48739cbe23861a7f57ad3f",
+  "ledger_digest": "12a791db733a04773ce53eb1d170688fc3af267c61cbf4ea1abd9e511d636e68",
+  "oracle_digest": "5acaa1a93787f78c93d34a5df54ff975435b28bef2ada63abef4a5ad1000afd9",
   "host_authenticity_verified": false,
   "claim_ceiling": "TEST_ENV_ONLY",
-  "review_digest": "e3d8458bf178feec9dda58ae0036b412054d4fa413109f34a8b70b42c63b682c"
+  "review_digest": "e8928dca6c9afafb65d3f9c140f0b7c7861ac27113c2878c872e98fcab6fbc25"
 }

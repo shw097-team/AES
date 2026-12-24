@@ -1463,13 +1463,13 @@
       "task_id": "T37",
       "depends_on": "T36",
       "write_scope": "AMBP;core/profiles;core/AES.lock.json;docs",
-      "expected": "PLANNED（R2-P7-PG/REQ-035）：Owner 明示 Promotion Gate 前不得改 main pin/lock/tag/identity；enforcement matrix、claim ceiling、HOLD/license/release 不變"
+      "expected": "IMPLEMENTED_LOCAL_TESTED（R2-P7-PG/REQ-035）：Owner 明示 Promotion Gate 前不得改 main pin/lock/tag/identity；enforcement matrix、claim ceiling、HOLD/license/release 不變"
     },
     {
       "task_id": "T38",
       "depends_on": "T28;T37",
       "write_scope": "AMBP;docs;.github;tests",
-      "expected": "PLANNED（R2-P8/REQ-036）：OIRP/AIKD/SBB/RCA/CEE/CI hardened 各自 CR、可選不阻塞核心；不得新增第五 plugin/runtime/entry/required check；完成後仍不改 HOLD/license/release"
+      "expected": "IMPLEMENTED_LOCAL_TESTED（R2-P8/REQ-036）：OIRP/AIKD/SBB/RCA/CEE/CI hardened 各自 CR、可選不阻塞核心；不得新增第五 plugin/runtime/entry/required check；完成後仍不改 HOLD/license/release"
     },
     {
       "task_id": "T39",
@@ -2068,427 +2068,427 @@
     {
       "task_id": "T138",
       "depends_on": "T204",
-      "write_scope": "src/aes; AES-PA-ASES; AES-CKRS; tests; plugin-dist; release",
+      "write_scope": "AMBP/sources.json;AMBP/dag.tsv;AMBP/governance/CR-REGISTER.tsv;AMBP/governance/OWNERSHIP-ENFORCEMENT.json;core/AES.lock.json;core/profiles/aes-joint.json;src/aes/binding_v1.py;src/aes/full_scope.py;v1/tests/test_req_107_positive.py;v1/tests/test_req_107_negative.py;tests/test_bundle_gate_fail_closed.py",
       "expected": "Baseline+Migration: 106 outcomes/historical bytes preserved；v1 CR active；版本矩陣與 lineage 一致 [REQ:108,114,119,120,121,124,126,127,129,130]"
     },
     {
       "task_id": "T139",
       "depends_on": "T138",
-      "write_scope": "src/aes; AES-PA-ASES; AES-CKRS; tests; plugin-dist; release",
+      "write_scope": "src/aes/round_guard.py;src/aes/orchestration.py;src/aes/stages_v1.py;v1/tests/test_req_108_positive.py;v1/tests/test_req_108_negative.py;v1/tests/test_req_113_positive.py;v1/tests/test_req_113_negative.py;v1/tests/test_req_114_positive.py;v1/tests/test_req_114_negative.py",
       "expected": "Thin Commander: 無第二 scheduler；deterministic routing 對非法輸入 fail-closed [REQ:108,114,119,120,121,124,126,127,129,130]"
     },
     {
       "task_id": "T140",
       "depends_on": "T139",
-      "write_scope": "src/aes; AES-PA-ASES; AES-CKRS; tests; plugin-dist; release",
+      "write_scope": "src/aes/plan_registry.py;src/aes/stages_v1.py;src/aes/control_ledger.py;v1/tests/test_req_113_positive.py;v1/tests/test_req_113_negative.py;v1/tests/test_req_114_positive.py;v1/tests/test_req_114_negative.py",
       "expected": "Native PLAN & Review: 單一 ACTIVE plan；PLAN 僅提案；fresh reviewer read-only 無 terminal [REQ:108,114,119,120,121,124,126,127,129,130]"
     },
     {
       "task_id": "T141",
       "depends_on": "T140",
-      "write_scope": "src/aes; AES-PA-ASES; AES-CKRS; tests; plugin-dist; release",
+      "write_scope": "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py;AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_cli.py;AES-CKRS/plugin-dist/ckrs/tests/test_knowledge_v1.py;src/aes/knowledge_v1.py;v1/tests/test_req_110_positive.py;v1/tests/test_req_110_negative.py;v1/tests/test_req_128_positive.py;v1/tests/test_req_128_negative.py",
       "expected": "Shared knowledge: raw/source hash/version/ACL/EvidenceSpan；檢索/知識路由與失效可驗 [REQ:108,114,119,120,121,124,126,127,129,130]"
     },
     {
       "task_id": "T142",
       "depends_on": "T141",
-      "write_scope": "src/aes; AES-PA-ASES; AES-CKRS; tests; plugin-dist; release",
+      "write_scope": "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py;AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_cli.py;AES-CKRS/plugin-dist/ckrs/tests/test_knowledge_v1.py;AES-CKRS/plugin-dist/ckrs/tests/test_knowledge_cli.py;v1/tests/test_req_110_positive.py;v1/tests/test_req_110_negative.py;evidence/v1/knowledge",
       "expected": "CKRS/AIKD: 六能力+provenance/invalidation；242 語義/AIKD 缺口誠實；無假 QMD [REQ:108,114,119,120,121,124,126,127,129,130]"
     },
     {
       "task_id": "T143",
       "depends_on": "T142",
-      "write_scope": "src/aes; AES-PA-ASES; AES-CKRS; tests; plugin-dist; release",
+      "write_scope": "AES-PA-ASES/src/pa_ases/oirp_v1.py;AES-PA-ASES/src/pa_ases/compiler_v1.py;AES-PA-ASES/src/pa_ases/cli.py;AES-PA-ASES/tests/test_v1_ownership_modules.py;AES-PA-ASES/tests/test_v1_cli_consumption.py;src/aes/oirp_v1.py;src/aes/compiler_v1.py;v1/tests/test_req_109_positive.py;v1/tests/test_req_109_negative.py;v1/tests/test_req_112_positive.py;v1/tests/test_req_112_negative.py;v1/tests/test_req_125_positive.py;v1/tests/test_req_125_negative.py",
       "expected": "OIRP/AMBP vNext: 四 PACK/六 payload/Delta/雙向 trace/向後匯入/schema fail-closed [REQ:108,114,119,120,121,124,126,127,129,130]"
     },
     {
       "task_id": "T144",
       "depends_on": "T143",
-      "write_scope": "src/aes; AES-PA-ASES; AES-CKRS; tests; plugin-dist; release",
+      "write_scope": "AES-PA-ASES/src/pa_ases/sbb_v1.py;AES-PA-ASES/src/pa_ases/cli.py;AES-PA-ASES/tests/test_v1_ownership_modules.py;AES-PA-ASES/tests/test_v1_cli_consumption.py;src/aes/sbb_v1.py;src/aes/tools_v1.py;v1/tests/test_req_111_positive.py;v1/tests/test_req_111_negative.py;v1/tests/test_req_120_positive.py;v1/tests/test_req_120_negative.py;evidence/v1/sbb",
       "expected": "SBB/Tool: Design Decision→TRC qualified/consumed；同 digest 雙消費者；防降級 [REQ:108,114,119,120,121,124,126,127,129,130]"
     },
     {
       "task_id": "T145",
       "depends_on": "T144",
-      "write_scope": "src/aes; AES-PA-ASES; AES-CKRS; tests; plugin-dist; release",
+      "write_scope": "AES-PA-ASES/src/pa_ases/fde_v1.py;AES-PA-ASES/src/pa_ases/assure_v1.py;AES-PA-ASES/src/pa_ases/delivery_v1.py;AES-PA-ASES/src/pa_ases/cli.py;AES-PA-ASES/tests/test_v1_ownership_modules.py;AES-PA-ASES/tests/test_v1_cli_consumption.py;src/aes/fde_v1.py;src/aes/delivery_v1.py;src/aes/trust_anchors.py;v1/tests/test_req_117_positive.py;v1/tests/test_req_117_negative.py;v1/tests/test_req_118_positive.py;v1/tests/test_req_118_negative.py;v1/tests/test_req_129_positive.py;v1/tests/test_req_129_negative.py",
       "expected": "FDE Execute/Assure/Deliver: 真 task effect/tests/A1-A2/install/readback/rollback；UNKNOWN reconcile [REQ:108,114,119,120,121,124,126,127,129,130]"
     },
     {
       "task_id": "T146",
       "depends_on": "T145",
-      "write_scope": "src/aes; AES-PA-ASES; AES-CKRS; tests; plugin-dist; release",
+      "write_scope": "src/aes/effects_v2.py;src/aes/round_guard.py;src/aes/orchestrator.py;AES-PA-ASES/src/pa_ases/fde_v1.py;AES-PA-ASES/src/pa_ases/rca.py;AES-PA-ASES/tests/test_rca.py;v1/tests/test_req_115_positive.py;v1/tests/test_req_115_negative.py;v1/tests/test_req_116_positive.py;v1/tests/test_req_116_negative.py;v1/tests/test_req_117_positive.py;v1/tests/test_req_117_negative.py",
       "expected": "RCA/Recovery: 唯一 terminal、受影響失效、無重置、3 rounds/2 strategies、resume 保持 [REQ:108,114,119,120,121,124,126,127,129,130]"
     },
     {
       "task_id": "T147",
       "depends_on": "T146",
-      "write_scope": "src/aes; AES-PA-ASES; AES-CKRS; tests; plugin-dist; release",
+      "write_scope": "src/aes/prefab_v1.py;src/aes/jit_v1.py;v1/tests/test_req_119_positive.py;v1/tests/test_req_119_negative.py;evidence/v1/prefab",
       "expected": "Prefab/RSI: qualified reuse/expiry/positive-negative replay/consumer/rollback [REQ:108,114,119,120,121,124,126,127,129,130]"
     },
     {
       "task_id": "T148",
       "depends_on": "T147",
-      "write_scope": "src/aes; AES-PA-ASES; AES-CKRS; tests; plugin-dist; release",
+      "write_scope": "scripts/e2e_mission_acceptance.py;scripts/e2e_mission_acceptance_r12.py;src/aes/full_scope.py;src/aes/orchestrator.py;src/aes/v1_audit.py;v1/tests/test_req_117_positive.py;v1/tests/test_req_117_negative.py;v1/tests/test_req_130_positive.py;v1/tests/test_req_130_negative.py;v1/tests/test_ambp_v1_final_audit.py;tests/test_vnext_runtime.py;tests/test_evidence_acceptance.py;evidence/v1/audits;evidence/r14/full-scope",
       "expected": "Native E2E/Full Regress: 代表任務+106 inherited closure+exact oracle+fresh FSAR；真實 host raw 或如實邊界 [REQ:108,114,119,120,121,124,126,127,129,130]"
     },
     {
       "task_id": "T149",
       "depends_on": "T148",
-      "write_scope": "src/aes; AES-PA-ASES; AES-CKRS; tests; plugin-dist; release",
+      "write_scope": "scripts/full_scope_gate.py;scripts/secret_scan.py;core/release-pin.json;core/AES.lock.json;core/profiles/aes-joint.json;plugin-dist/aes;release/aes-1.0.0-loop1-20261224-plugin.zip;gpt-upgrade-2026-12-24-v100-loop1;DELIVERY-MANIFEST.json;evidence/v1/delivery;evidence/v1/security;evidence/v1/process;v1/tests/test_req_129_positive.py;v1/tests/test_req_129_negative.py;v1/tests/test_ambp_v1_final_audit.py",
       "expected": "Packaging/Release: clean install/CI/readback/release grant/secret scan/LKG rollback [REQ:108,114,119,120,121,124,126,127,129,130]"
     },
     {
       "task_id": "T150",
       "depends_on": "T125",
-      "write_scope": "AES-CKRS; evidence/v1/knowledge; input corpus",
+      "write_scope": "src/aes/binding_v1.py;src/aes/ckrs_v050_bridge.py;core/AES.lock.json;core/profiles/aes-joint.json;v1/tests/test_req_107_positive.py;v1/tests/test_req_107_negative.py;v1/tests/test_req_110_positive.py;v1/tests/test_req_110_negative.py;AES-CKRS/plugin-dist/ckrs/tests/test_knowledge_v1.py;AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py",
       "expected": "version-matrix; CKRS live binding/receipt；版本 label vs bytes 一致 [REQ:107,110,119,122,123,126,128,130]"
     },
     {
       "task_id": "T151",
       "depends_on": "T150",
-      "write_scope": "AES-CKRS; evidence/v1/knowledge; input corpus",
+      "write_scope": "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py;AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_cli.py;AES-CKRS/plugin-dist/ckrs/tests/test_knowledge_v1.py;AES-CKRS/plugin-dist/ckrs/tests/test_knowledge_cli.py;src/aes/knowledge_v1.py;v1/tests/test_req_107_positive.py;v1/tests/test_req_107_negative.py;v1/tests/test_req_110_positive.py;v1/tests/test_req_110_negative.py",
       "expected": "matched 3-arm CEE raw/provider/held-out；無 raw 保持 null/LIMITED [REQ:107,110,119,122,123,126,128,130]"
     },
     {
       "task_id": "T152",
       "depends_on": "T150",
-      "write_scope": "AES-CKRS; evidence/v1/knowledge; input corpus",
+      "write_scope": "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py;AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_cli.py;AES-CKRS/plugin-dist/ckrs/tests/test_knowledge_v1.py;AES-CKRS/plugin-dist/ckrs/tests/test_knowledge_cli.py;src/aes/knowledge_v1.py;src/aes/research_adapter.py;v1/tests/test_req_110_positive.py;v1/tests/test_req_110_negative.py",
       "expected": "AIKD 45 REQ/32 drift obligations ledger；disposition/反證 [REQ:107,110,119,122,123,126,128,130]"
     },
     {
       "task_id": "T153",
       "depends_on": "T152",
-      "write_scope": "AES-CKRS; evidence/v1/knowledge; input corpus",
+      "write_scope": "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py;AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_cli.py;AES-CKRS/plugin-dist/ckrs/tests/test_knowledge_v1.py;AES-CKRS/plugin-dist/ckrs/tests/test_knowledge_cli.py;src/aes/knowledge_v1.py;v1/tests/test_req_110_positive.py;v1/tests/test_req_110_negative.py;evidence/v1/knowledge",
       "expected": "corpus coverage；原始 AIKD ZIP/NRTV 或明列 OPEN/HOLD；242 語義獨立 [REQ:107,110,119,122,123,126,128,130]"
     },
     {
       "task_id": "T154",
       "depends_on": "T150",
-      "write_scope": "AES-CKRS; evidence/v1/knowledge; input corpus",
+      "write_scope": "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py;AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_cli.py;AES-CKRS/plugin-dist/ckrs/tests/test_knowledge_v1.py;AES-CKRS/plugin-dist/ckrs/tests/test_knowledge_cli.py;src/aes/knowledge_v1.py;v1/tests/test_req_110_positive.py;v1/tests/test_req_110_negative.py;v1/tests/test_req_128_positive.py;v1/tests/test_req_128_negative.py",
       "expected": "retrieval trials/ACL/raw locator；QMD 模型/能力真實 probe 或 blocked [REQ:107,110,119,122,123,126,128,130]"
     },
     {
       "task_id": "T155",
       "depends_on": "T152,T154",
-      "write_scope": "AES-CKRS; evidence/v1/knowledge; input corpus",
+      "write_scope": "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py;AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_cli.py;AES-CKRS/plugin-dist/ckrs/tests/test_knowledge_v1.py;AES-CKRS/plugin-dist/ckrs/tests/test_knowledge_cli.py;src/aes/knowledge_v1.py;v1/tests/test_req_110_positive.py;v1/tests/test_req_110_negative.py",
       "expected": "context contract；來源/版本/ACL/需求/預算/consumer [REQ:107,110,119,122,123,126,128,130]"
     },
     {
       "task_id": "T156",
       "depends_on": "T150,T151,T154",
-      "write_scope": "AES-CKRS; evidence/v1/knowledge; input corpus",
+      "write_scope": "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py;AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_cli.py;AES-CKRS/plugin-dist/ckrs/tests/test_knowledge_v1.py;AES-CKRS/plugin-dist/ckrs/tests/test_knowledge_cli.py;src/aes/knowledge_v1.py;src/aes/research_adapter.py;v1/tests/test_req_110_positive.py;v1/tests/test_req_110_negative.py",
       "expected": "JIT state/DAG；trigger_basis、exact-set、receipt、無假冒完成 [REQ:107,110,119,122,123,126,128,130]"
     },
     {
       "task_id": "T157",
       "depends_on": "T155,T156",
-      "write_scope": "AES-CKRS; evidence/v1/knowledge; input corpus",
+      "write_scope": "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py;AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_cli.py;AES-CKRS/plugin-dist/ckrs/tests/test_knowledge_v1.py;AES-CKRS/plugin-dist/ckrs/tests/test_knowledge_cli.py;src/aes/knowledge_v1.py;src/aes/prefab_v1.py;v1/tests/test_req_119_positive.py;v1/tests/test_req_119_negative.py",
       "expected": "prefab eval；版本/expiry/positive-negative replay/actual consumer [REQ:107,110,119,122,123,126,128,130]"
     },
     {
       "task_id": "T158",
       "depends_on": "T156",
-      "write_scope": "AES-CKRS; evidence/v1/knowledge; input corpus",
+      "write_scope": "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py;AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_cli.py;AES-CKRS/plugin-dist/ckrs/tests/test_knowledge_v1.py;AES-CKRS/plugin-dist/ckrs/tests/test_knowledge_cli.py;src/aes/knowledge_v1.py;src/aes/governance_v1.py;v1/tests/test_req_110_positive.py;v1/tests/test_req_110_negative.py",
       "expected": "claim ledger/evidence verification；多起源、INSUFFICIENT 保留 [REQ:107,110,119,122,123,126,128,130]"
     },
     {
       "task_id": "T159",
       "depends_on": "T156,T158",
-      "write_scope": "AES-CKRS; evidence/v1/knowledge; input corpus",
+      "write_scope": "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py;AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_cli.py;AES-CKRS/plugin-dist/ckrs/tests/test_knowledge_v1.py;AES-CKRS/plugin-dist/ckrs/tests/test_knowledge_cli.py;src/aes/knowledge_v1.py;src/aes/research_adapter.py;v1/tests/test_req_110_positive.py;v1/tests/test_req_110_negative.py",
       "expected": "RCA handoff/root route；R0–R3、反證、UNKNOWN [REQ:107,110,119,122,123,126,128,130]"
     },
     {
       "task_id": "T160",
       "depends_on": "T152,T154,T155,T158",
-      "write_scope": "AES-CKRS; evidence/v1/knowledge; input corpus",
+      "write_scope": "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py;AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_cli.py;AES-CKRS/plugin-dist/ckrs/tests/test_knowledge_v1.py;AES-CKRS/plugin-dist/ckrs/tests/test_knowledge_cli.py;src/aes/knowledge_v1.py;src/aes/sbb_v1.py;src/aes/oirp_v1.py;src/aes/fde_v1.py;v1/tests/test_req_111_positive.py;v1/tests/test_req_111_negative.py;v1/tests/test_req_128_positive.py;v1/tests/test_req_128_negative.py",
       "expected": "same-digest OIRP/SBB/FDE consumer receipts；RRR fresh [REQ:107,110,119,122,123,126,128,130]"
     },
     {
       "task_id": "T161",
       "depends_on": "T151,T153,T157,T159,T160",
-      "write_scope": "AES-CKRS; evidence/v1/knowledge; input corpus",
+      "write_scope": "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py;AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_cli.py;AES-CKRS/plugin-dist/ckrs/tests/test_knowledge_v1.py;AES-CKRS/plugin-dist/ckrs/tests/test_knowledge_cli.py;src/aes/knowledge_v1.py;src/aes/research_adapter.py;src/aes/stages_v1.py;v1/tests/test_req_110_positive.py;v1/tests/test_req_110_negative.py;v1/tests/test_req_114_positive.py",
       "expected": "research-handoff + fresh RRR；未全證不升 PASS [REQ:107,110,119,122,123,126,128,130]"
     },
     {
       "task_id": "T162",
       "depends_on": "T121",
-      "write_scope": "AES-PA-ASES/compiler; AMBP/blueprint; AMBP/bundle; AMBP/openspec",
+      "write_scope": "AES-PA-ASES/src/pa_ases/oirp_v1.py;AES-PA-ASES/src/pa_ases/compiler_v1.py;AES-PA-ASES/tests/test_v1_ownership_modules.py;AES-PA-ASES/tests/test_v1_cli_consumption.py;AES-PA-ASES/src/pa_ases/cli.py;src/aes/oirp_v1.py;src/aes/compiler_v1.py;AMBP/sources.json;AMBP/dag.tsv;v1/tests/test_req_109_positive.py;v1/tests/test_req_109_negative.py;v1/tests/test_req_112_positive.py;v1/tests/test_req_112_negative.py;v1/tests/test_req_125_positive.py;v1/tests/test_req_125_negative.py",
       "expected": "Compiler capability/version/artifact source map；無未知 P0 [REQ:109,111,112,113,116,125,130]"
     },
     {
       "task_id": "T163",
       "depends_on": "T162",
-      "write_scope": "AES-PA-ASES/compiler; AMBP/blueprint; AMBP/bundle; AMBP/openspec",
+      "write_scope": "AES-PA-ASES/src/pa_ases/compiler_v1.py;AES-PA-ASES/src/pa_ases/oirp_v1.py;AES-PA-ASES/src/pa_ases/cli.py;AES-PA-ASES/tests/test_v1_ownership_modules.py;src/aes/orchestrator.py;src/aes/plan_registry.py;src/aes/round_guard.py;src/aes/compiler_v1.py;v1/tests/test_req_109_positive.py;v1/tests/test_req_109_negative.py;v1/tests/test_req_111_positive.py;v1/tests/test_req_111_negative.py;v1/tests/test_req_114_positive.py;v1/tests/test_req_114_negative.py",
       "expected": "唯一 writer/plan/terminal；無第四 runtime；權限矩陣 [REQ:109,111,112,113,116,125,130]"
     },
     {
       "task_id": "T164",
       "depends_on": "T162,T163",
-      "write_scope": "AES-PA-ASES/compiler; AMBP/blueprint; AMBP/bundle; AMBP/openspec",
+      "write_scope": "AES-PA-ASES/src/pa_ases/compiler_v1.py;AES-PA-ASES/src/pa_ases/oirp_v1.py;AES-PA-ASES/tests/test_v1_ownership_modules.py;src/aes/compiler_v1.py;AMBP/sources.json;AMBP/bundle/packs/03-architecture-contracts.md;v1/tests/test_req_109_positive.py;v1/tests/test_req_109_negative.py;v1/tests/test_req_111_positive.py;v1/tests/test_req_111_negative.py;v1/tests/test_req_112_positive.py;v1/tests/test_req_112_negative.py",
       "expected": "全部 mandatory atom disposition；衝突 HOLD；角色/來源裁決 [REQ:109,111,112,113,116,125,130]"
     },
     {
       "task_id": "T165",
       "depends_on": "T164,T152,T158",
-      "write_scope": "AES-PA-ASES/compiler; AMBP/blueprint; AMBP/bundle; AMBP/openspec",
+      "write_scope": "AES-PA-ASES/src/pa_ases/compiler_v1.py;AES-PA-ASES/src/pa_ases/oirp_v1.py;AES-PA-ASES/src/pa_ases/cli.py;src/aes/compiler_v1.py;src/aes/oirp_v1.py;AMBP/sources.json;v1/tests/test_req_109_positive.py;v1/tests/test_req_109_negative.py;v1/tests/test_req_112_positive.py;v1/tests/test_req_112_negative.py",
       "expected": "原意不被 SUPPORT 升格；CKRS/RRR 同 digest consumer [REQ:109,111,112,113,116,125,130]"
     },
     {
       "task_id": "T166",
       "depends_on": "T162,T165",
-      "write_scope": "AES-PA-ASES/compiler; AMBP/blueprint; AMBP/bundle; AMBP/openspec",
+      "write_scope": "AES-PA-ASES/src/pa_ases/sbb_v1.py;AES-PA-ASES/src/pa_ases/cli.py;AES-PA-ASES/tests/test_v1_ownership_modules.py;AES-PA-ASES/tests/test_v1_cli_consumption.py;src/aes/sbb_v1.py;src/aes/tools_v1.py;v1/tests/test_req_111_positive.py;v1/tests/test_req_111_negative.py;v1/tests/test_req_120_positive.py;v1/tests/test_req_120_negative.py",
       "expected": "一份 SBB decision 兩消費；六級選型；無 grant 不安裝 [REQ:109,111,112,113,116,125,130]"
     },
     {
       "task_id": "T167",
       "depends_on": "T164,T165,T166",
-      "write_scope": "AES-PA-ASES/compiler; AMBP/blueprint; AMBP/bundle; AMBP/openspec",
+      "write_scope": "AES-PA-ASES/src/pa_ases/compiler_v1.py;AES-PA-ASES/src/pa_ases/oirp_v1.py;AES-PA-ASES/src/pa_ases/cli.py;AES-PA-ASES/tests/test_v1_cli_consumption.py;AMBP/bundle/bundle.json;AMBP/bundle/dag.tsv;AMBP/bundle/packs/01-intent-outcomes.md;AMBP/bundle/packs/02-domain-requirements.md;AMBP/bundle/packs/03-architecture-contracts.md;AMBP/bundle/packs/04-implementation-verification.md;v1/tests/test_req_112_positive.py;v1/tests/test_req_112_negative.py;v1/tests/test_req_125_positive.py;v1/tests/test_req_125_negative.py;tests/test_bundle_gate_fail_closed.py",
       "expected": "AMBP 六 payload/Delta/immutability/受影響節點/零孤兒 [REQ:109,111,112,113,116,125,130]"
     },
     {
       "task_id": "T168",
       "depends_on": "T167",
-      "write_scope": "AES-PA-ASES/compiler; AMBP/blueprint; AMBP/bundle; AMBP/openspec",
+      "write_scope": "AES-PA-ASES/src/pa_ases/compiler_v1.py;AES-PA-ASES/src/pa_ases/oirp_v1.py;AMBP/TRACEABILITY.tsv;AMBP/WORKSTREAMS.tsv;AMBP/dag.tsv;AMBP/acceptance/cases.tsv;v1/tests/test_req_112_positive.py;v1/tests/test_req_112_negative.py;v1/tests/test_req_125_positive.py;v1/tests/test_req_125_negative.py",
       "expected": "雙向 traceability/traceability gate；需求↔任務↔AC↔來源 [REQ:109,111,112,113,116,125,130]"
     },
     {
       "task_id": "T169",
       "depends_on": "T163,T167,T168,T155",
-      "write_scope": "AES-PA-ASES/compiler; AMBP/blueprint; AMBP/bundle; AMBP/openspec",
+      "write_scope": "AES-PA-ASES/src/pa_ases/compiler_v1.py;AES-PA-ASES/src/pa_ases/oirp_v1.py;src/aes/jit_v1.py;src/aes/capability_routing.py;src/aes/compiler_v1.py;v1/tests/test_req_111_positive.py;v1/tests/test_req_111_negative.py;v1/tests/test_req_121_positive.py;v1/tests/test_req_121_negative.py;v1/tests/test_req_125_positive.py;v1/tests/test_req_125_negative.py",
       "expected": "JIT context/skills/harness/plan；必要約束零遺失 [REQ:109,111,112,113,116,125,130]"
     },
     {
       "task_id": "T170",
       "depends_on": "T169,T157",
-      "write_scope": "AES-PA-ASES/compiler; AMBP/blueprint; AMBP/bundle; AMBP/openspec",
+      "write_scope": "AES-PA-ASES/src/pa_ases/compiler_v1.py;AES-PA-ASES/src/pa_ases/oirp_v1.py;src/aes/prefab_v1.py;v1/tests/test_req_119_positive.py;v1/tests/test_req_119_negative.py;v1/tests/test_req_125_positive.py;v1/tests/test_req_125_negative.py",
       "expected": "verified prefab lifecycle；無單次成功自升格；失效 fallback [REQ:109,111,112,113,116,125,130]"
     },
     {
       "task_id": "T171",
       "depends_on": "T169,T170,T151",
-      "write_scope": "AES-PA-ASES/compiler; AMBP/blueprint; AMBP/bundle; AMBP/openspec",
+      "write_scope": "AES-PA-ASES/src/pa_ases/compiler_v1.py;AES-PA-ASES/src/pa_ases/oirp_v1.py;src/aes/cee_v1.py;v1/tests/test_req_123_positive.py;v1/tests/test_req_123_negative.py;v1/tests/test_req_125_positive.py;v1/tests/test_req_125_negative.py",
       "expected": "CEE descriptive；缺值 null；不作 superiority gate [REQ:109,111,112,113,116,125,130]"
     },
     {
       "task_id": "T172",
       "depends_on": "T167,T169,T158",
-      "write_scope": "AES-PA-ASES/compiler; AMBP/blueprint; AMBP/bundle; AMBP/openspec",
+      "write_scope": "AES-PA-ASES/src/pa_ases/compiler_v1.py;AES-PA-ASES/src/pa_ases/oirp_v1.py;AES-PA-ASES/tests/test_v1_ownership_modules.py;src/aes/stages_v1.py;v1/tests/test_req_114_positive.py;v1/tests/test_req_114_negative.py;v1/tests/test_req_126_positive.py;v1/tests/test_req_126_negative.py;v1/tests/test_req_127_positive.py;v1/tests/test_req_127_negative.py",
       "expected": "RRR/ABAR/FSAR 分層、fresh、stale invalidation；無自審 [REQ:109,111,112,113,116,125,130]"
     },
     {
       "task_id": "T173",
       "depends_on": "T162,T163,T164,T165,T166,T167,T168,T169,T170,T171,T172,T161",
-      "write_scope": "AES-PA-ASES/compiler; AMBP/blueprint; AMBP/bundle; AMBP/openspec",
+      "write_scope": "AES-PA-ASES/src/pa_ases/compiler_v1.py;AES-PA-ASES/src/pa_ases/oirp_v1.py;AES-PA-ASES/src/pa_ases/cli.py;AMBP/sources.json;AMBP/bundle/bundle.json;AMBP/bundle/dag.tsv;AMBP/IMPLEMENTATION-ENTRY.md;v1/tests/test_req_112_positive.py;v1/tests/test_req_112_negative.py;v1/tests/test_req_125_positive.py;v1/tests/test_req_125_negative.py",
       "expected": "canonical AMBP candidate + admission receipt；不直接施工 [REQ:109,111,112,113,116,125,130]"
     },
     {
       "task_id": "T174",
       "depends_on": "T121",
-      "write_scope": "AES-PA-ASES/fde; src/aes/effects_v2.py; tests; release",
+      "write_scope": "AES-PA-ASES/src/pa_ases/fde_v1.py;AES-PA-ASES/src/pa_ases/assure_v1.py;AES-PA-ASES/src/pa_ases/delivery_v1.py;AES-PA-ASES/tests/test_v1_ownership_modules.py;AES-PA-ASES/tests/test_v1_cli_consumption.py;AES-PA-ASES/src/pa_ases/cli.py;src/aes/delivery_v1.py;src/aes/fde_v1.py;v1/tests/test_req_117_positive.py;v1/tests/test_req_117_negative.py;v1/tests/test_req_118_positive.py;v1/tests/test_req_118_negative.py;v1/tests/test_req_129_positive.py;v1/tests/test_req_129_negative.py",
       "expected": "FDE source/version/artifact map；label vs bytes/CKRS pin 正規化 [REQ:111,113,115,117,118,119,122,123,126,129,130]"
     },
     {
       "task_id": "T175",
       "depends_on": "T174,T187",
-      "write_scope": "AES-PA-ASES/fde; src/aes/effects_v2.py; tests; release",
+      "write_scope": "src/aes/orchestrator.py;src/aes/plan_registry.py;src/aes/round_guard.py;src/aes/effects_v2.py;AES-PA-ASES/src/pa_ases/fde_v1.py;AES-PA-ASES/src/pa_ases/cli.py;AES-PA-ASES/tests/test_v1_cli_consumption.py;v1/tests/test_req_115_positive.py;v1/tests/test_req_115_negative.py;v1/tests/test_req_116_positive.py;v1/tests/test_req_116_negative.py;v1/tests/test_req_117_positive.py;v1/tests/test_req_117_negative.py",
       "expected": "native overlap/duplicate-authority negative；真 child/worktree 或 honest boundary [REQ:111,113,115,117,118,119,122,123,126,129,130]"
     },
     {
       "task_id": "T176",
       "depends_on": "T174,T157,T172",
-      "write_scope": "AES-PA-ASES/fde; src/aes/effects_v2.py; tests; release",
+      "write_scope": "AES-PA-ASES/src/pa_ases/rca.py;AES-PA-ASES/src/pa_ases/fde_v1.py;AES-PA-ASES/src/pa_ases/cli.py;AES-PA-ASES/tests/test_rca.py;src/aes/fde_v1.py;v1/tests/test_req_115_positive.py;v1/tests/test_req_115_negative.py;v1/tests/test_req_116_positive.py;v1/tests/test_req_116_negative.py;v1/tests/test_req_118_positive.py;v1/tests/test_req_118_negative.py",
       "expected": "RCA routing contract/case studies/counterevidence；R0–R3 [REQ:111,113,115,117,118,119,122,123,126,129,130]"
     },
     {
       "task_id": "T177",
       "depends_on": "T174,T188",
-      "write_scope": "AES-PA-ASES/fde; src/aes/effects_v2.py; tests; release",
+      "write_scope": "src/aes/effects_v2.py;src/aes/round_guard.py;src/aes/orchestrator.py;AES-PA-ASES/src/pa_ases/fde_v1.py;AES-PA-ASES/tests/test_v1_ownership_modules.py;v1/tests/test_state_machine_scope_lease_deadlock.py;v1/tests/test_req_117_positive.py;v1/tests/test_req_117_negative.py",
       "expected": "effect state machine/crash matrix/raw-negative；Grant/Lease/Fence [REQ:111,113,115,117,118,119,122,123,126,129,130]"
     },
     {
       "task_id": "T178",
       "depends_on": "T175,T177,T169",
-      "write_scope": "AES-PA-ASES/fde; src/aes/effects_v2.py; tests; release",
+      "write_scope": "src/aes/stages_v1.py;src/aes/orchestrator.py;AES-PA-ASES/src/pa_ases/fde_v1.py;AES-PA-ASES/src/pa_ases/cli.py;v1/tests/test_req_117_positive.py;v1/tests/test_req_117_negative.py;v1/tests/test_req_118_positive.py;v1/tests/test_req_118_negative.py",
       "expected": "task context contract/native host receipts；Task Harness [REQ:111,113,115,117,118,119,122,123,126,129,130]"
     },
     {
       "task_id": "T179",
       "depends_on": "T174,T166",
-      "write_scope": "AES-PA-ASES/fde; src/aes/effects_v2.py; tests; release",
+      "write_scope": "src/aes/tools_v1.py;src/aes/sbb_v1.py;AES-PA-ASES/src/pa_ases/sbb_v1.py;AES-PA-ASES/src/pa_ases/assure_v1.py;AES-PA-ASES/tests/test_sbb.py;v1/tests/test_req_111_positive.py;v1/tests/test_req_111_negative.py;v1/tests/test_req_120_positive.py;v1/tests/test_req_120_negative.py",
       "expected": "TRC qualification matrix/tools register；actual consumer/rollback [REQ:111,113,115,117,118,119,122,123,126,129,130]"
     },
     {
       "task_id": "T180",
       "depends_on": "T176,T177,T178,T179",
-      "write_scope": "AES-PA-ASES/fde; src/aes/effects_v2.py; tests; release",
+      "write_scope": "AES-PA-ASES/src/pa_ases/fde_v1.py;AES-PA-ASES/src/pa_ases/assure_v1.py;AES-PA-ASES/src/pa_ases/delivery_v1.py;AES-PA-ASES/src/pa_ases/cli.py;AES-PA-ASES/tests/test_v1_cli_consumption.py;src/aes/delivery_v1.py;v1/tests/test_req_117_positive.py;v1/tests/test_req_117_negative.py;v1/tests/test_req_118_positive.py;v1/tests/test_req_118_negative.py;v1/tests/test_req_129_positive.py;v1/tests/test_req_129_negative.py",
       "expected": "Execute case ledger/behavior readback；no caller self-auth [REQ:111,113,115,117,118,119,122,123,126,129,130]"
     },
     {
       "task_id": "T181",
       "depends_on": "T177,T180,T167",
-      "write_scope": "AES-PA-ASES/fde; src/aes/effects_v2.py; tests; release",
+      "write_scope": "AES-PA-ASES/src/pa_ases/assure_v1.py;AES-PA-ASES/src/pa_ases/fde_v1.py;AES-PA-ASES/tests/test_v1_ownership_modules.py;src/aes/trust_anchors.py;src/aes/security_v1.py;tests/test_security_scan_hardening.py;v1/tests/test_req_117_positive.py;v1/tests/test_req_117_negative.py;v1/tests/test_req_118_positive.py;v1/tests/test_req_118_negative.py",
       "expected": "Assure tracking/A1-A2 parser patch/raw attacks/tests；Oracle Lock [REQ:111,113,115,117,118,119,122,123,126,129,130]"
     },
     {
       "task_id": "T182",
       "depends_on": "T181,T192,T172",
-      "write_scope": "AES-PA-ASES/fde; src/aes/effects_v2.py; tests; release",
+      "write_scope": "src/aes/stages_v1.py;src/aes/orchestrator.py;src/aes/v1_audit.py;AES-PA-ASES/src/pa_ases/assure_v1.py;v1/tests/test_req_114_positive.py;v1/tests/test_req_114_negative.py;v1/tests/test_req_127_positive.py;v1/tests/test_req_127_negative.py;v1/tests/test_req_130_negative.py",
       "expected": "review handoff/attacks；shared reviewer fresh/read-only/no repair [REQ:111,113,115,117,118,119,122,123,126,129,130]"
     },
     {
       "task_id": "T183",
       "depends_on": "T180,T181,T182",
-      "write_scope": "AES-PA-ASES/fde; src/aes/effects_v2.py; tests; release",
+      "write_scope": "AES-PA-ASES/src/pa_ases/delivery_v1.py;AES-PA-ASES/src/pa_ases/cli.py;AES-PA-ASES/tests/test_v1_cli_consumption.py;src/aes/delivery_v1.py;src/aes/security_v1.py;scripts/secret_scan.py;v1/tests/test_req_129_positive.py;v1/tests/test_req_129_negative.py;v1/tests/test_req_124_positive.py;v1/tests/test_req_124_negative.py",
       "expected": "delivery trace/install-readback/rollback/LKG；真入口 [REQ:111,113,115,117,118,119,122,123,126,129,130]"
     },
     {
       "task_id": "T184",
       "depends_on": "T176,T180,T183,T160",
-      "write_scope": "AES-PA-ASES/fde; src/aes/effects_v2.py; tests; release",
+      "write_scope": "src/aes/prefab_v1.py;src/aes/cee_v1.py;AES-PA-ASES/src/pa_ases/assure_v1.py;AES-PA-ASES/src/pa_ases/delivery_v1.py;v1/tests/test_req_119_positive.py;v1/tests/test_req_119_negative.py;v1/tests/test_req_123_positive.py;v1/tests/test_req_123_negative.py",
       "expected": "prefab validity/CEE descriptive ledger；missing=null [REQ:111,113,115,117,118,119,122,123,126,129,130]"
     },
     {
       "task_id": "T185",
       "depends_on": "T174,T175,T176,T177,T178,T179,T180,T181,T182,T183,T184,T197,T161,T173",
-      "write_scope": "AES-PA-ASES/fde; src/aes/effects_v2.py; tests; release",
+      "write_scope": "AES-PA-ASES/src/pa_ases/fde_v1.py;AES-PA-ASES/src/pa_ases/cli.py;AES-PA-ASES/tests/test_v1_cli_consumption.py;src/aes/fde_v1.py;v1/tests/test_req_118_positive.py;v1/tests/test_req_118_negative.py;v1/tests/test_req_129_positive.py;v1/tests/test_req_129_negative.py;v1/tests/test_req_130_negative.py",
       "expected": "canonical FDE research/engineering handoff + risk register [REQ:111,113,115,117,118,119,122,123,126,129,130]"
     },
     {
       "task_id": "T186",
       "depends_on": "T120",
-      "write_scope": "src/aes/plan_registry.py; round_guard.py; orchestration.py; .codex/agents",
+      "write_scope": "src/aes/stages_v1.py;src/aes/governance_v1.py;src/aes/v1_audit.py;.codex/agents/aes_scope_reviewer.toml;v1/tests/test_req_108_positive.py;v1/tests/test_req_108_negative.py;v1/tests/test_req_113_positive.py;v1/tests/test_req_113_negative.py",
       "expected": "authority register；exact locator/consumer/conflict disposition [REQ:108,109,113,114,115,116,117,119,121,122,123,126,130]"
     },
     {
       "task_id": "T187",
       "depends_on": "T186",
-      "write_scope": "src/aes/plan_registry.py; round_guard.py; orchestration.py; .codex/agents",
+      "write_scope": "src/aes/tools_v1.py;src/aes/sbb_v1.py;src/aes/governance_v1.py;AES-PA-ASES/src/pa_ases/sbb_v1.py;v1/tests/test_req_111_positive.py;v1/tests/test_req_111_negative.py;v1/tests/test_req_120_positive.py;v1/tests/test_req_120_negative.py",
       "expected": "native overlap KEEP/MERGE/RETIRE register；counterevidence/consumer [REQ:108,109,113,114,115,116,117,119,121,122,123,126,130]"
     },
     {
       "task_id": "T188",
       "depends_on": "T186",
-      "write_scope": "src/aes/plan_registry.py; round_guard.py; orchestration.py; .codex/agents",
+      "write_scope": "src/aes/orchestrator.py;src/aes/plan_registry.py;src/aes/round_guard.py;src/aes/stages_v1.py;src/aes/control_ledger.py;src/aes/effects_v2.py;v1/tests/test_state_machine_scope_lease_deadlock.py;v1/tests/test_req_115_positive.py;v1/tests/test_req_115_negative.py;v1/tests/test_req_116_positive.py;v1/tests/test_req_116_negative.py;v1/tests/test_req_117_positive.py;v1/tests/test_req_117_negative.py",
       "expected": "state transition/sole-terminal proof；guard/raw per edge [REQ:108,109,113,114,115,116,117,119,121,122,123,126,130]"
     },
     {
       "task_id": "T189",
       "depends_on": "T187,T188",
-      "write_scope": "src/aes/plan_registry.py; round_guard.py; orchestration.py; .codex/agents",
+      "write_scope": "src/aes/orchestrator.py;src/aes/plan_registry.py;src/aes/round_guard.py;src/aes/stages_v1.py;v1/tests/test_req_113_positive.py;v1/tests/test_req_113_negative.py;v1/tests/test_req_114_positive.py;v1/tests/test_req_114_negative.py;v1/tests/test_req_116_positive.py;v1/tests/test_req_116_negative.py",
       "expected": "single plan revision/L0-L2 planning boundary；affected closure [REQ:108,109,113,114,115,116,117,119,121,122,123,126,130]"
     },
     {
       "task_id": "T190",
       "depends_on": "T186",
-      "write_scope": "src/aes/plan_registry.py; round_guard.py; orchestration.py; .codex/agents",
+      "write_scope": "src/aes/host_v1.py;src/aes/orchestrator.py;.codex/agents/aes_scope_reviewer.toml;v1/tests/test_req_121_positive.py;v1/tests/test_req_121_negative.py;v1/tests/test_req_122_positive.py;v1/tests/test_req_122_negative.py",
       "expected": "host matrix supported/unsupported/unknown + raw hashes or LIMITED [REQ:108,109,113,114,115,116,117,119,121,122,123,126,130]"
     },
     {
       "task_id": "T191",
       "depends_on": "T188,T190",
-      "write_scope": "src/aes/plan_registry.py; round_guard.py; orchestration.py; .codex/agents",
+      "write_scope": "src/aes/stages_v1.py;.codex/agents/aes_scope_reviewer.toml;v1/tests/test_req_114_positive.py;v1/tests/test_req_114_negative.py;v1/tests/test_req_126_positive.py;v1/tests/test_req_126_negative.py",
       "expected": "RRR profile；ADMITTED_FOR_AMBP/HOLD；fresh review receipt [REQ:108,109,113,114,115,116,117,119,121,122,123,126,130]"
     },
     {
       "task_id": "T192",
       "depends_on": "T188,T191",
-      "write_scope": "src/aes/plan_registry.py; round_guard.py; orchestration.py; .codex/agents",
+      "write_scope": "src/aes/stages_v1.py;.codex/agents/aes_scope_reviewer.toml;v1/tests/test_req_114_positive.py;v1/tests/test_req_114_negative.py;v1/tests/test_req_127_positive.py;v1/tests/test_req_127_negative.py",
       "expected": "ABAR profile 12 axes；preconstruction admission；reject FSAR substitution [REQ:108,109,113,114,115,116,117,119,121,122,123,126,130]"
     },
     {
       "task_id": "T193",
       "depends_on": "T190,T192",
-      "write_scope": "src/aes/plan_registry.py; round_guard.py; orchestration.py; .codex/agents",
+      "write_scope": "src/aes/stages_v1.py;src/aes/v1_audit.py;.codex/agents/aes_scope_reviewer.toml;v1/tests/test_req_127_positive.py;v1/tests/test_req_127_negative.py;v1/tests/test_req_130_negative.py",
       "expected": "FSAR/Task shared reviewer profile；global vs task/phase distinct [REQ:108,109,113,114,115,116,117,119,121,122,123,126,130]"
     },
     {
       "task_id": "T194",
       "depends_on": "T187,T189,T190",
-      "write_scope": "src/aes/plan_registry.py; round_guard.py; orchestration.py; .codex/agents",
+      "write_scope": "src/aes/jit_v1.py;src/aes/capability_routing.py;src/aes/stages_v1.py;v1/tests/test_req_119_positive.py;v1/tests/test_req_119_negative.py;v1/tests/test_req_121_positive.py;v1/tests/test_req_121_negative.py",
       "expected": "JIT seven-duty applicability matrix/consumer receipt/retirement [REQ:108,109,113,114,115,116,117,119,121,122,123,126,130]"
     },
     {
       "task_id": "T195",
       "depends_on": "T188,T189,T193",
-      "write_scope": "src/aes/plan_registry.py; round_guard.py; orchestration.py; .codex/agents",
+      "write_scope": "src/aes/plan_registry.py;src/aes/stages_v1.py;src/aes/orchestrator.py;v1/tests/test_req_116_positive.py;v1/tests/test_req_116_negative.py;v1/tests/test_req_117_positive.py;v1/tests/test_req_117_negative.py",
       "expected": "earliest-affected-stage graph；persist stale invalidation；preserve unaffected [REQ:108,109,113,114,115,116,117,119,121,122,123,126,130]"
     },
     {
       "task_id": "T196",
       "depends_on": "T190,T194,T195",
-      "write_scope": "src/aes/plan_registry.py; round_guard.py; orchestration.py; .codex/agents",
+      "write_scope": "src/aes/cee_v1.py;src/aes/capability_routing.py;v1/tests/test_req_123_positive.py;v1/tests/test_req_123_negative.py;v1/tests/test_req_124_positive.py;v1/tests/test_req_124_negative.py",
       "expected": "CEE descriptive ledger；missing telemetry=null；no superiority claim [REQ:108,109,113,114,115,116,117,119,121,122,123,126,130]"
     },
     {
       "task_id": "T197",
       "depends_on": "T186,T187,T188,T189,T190,T191,T192,T193,T194,T195,T196",
-      "write_scope": "src/aes/plan_registry.py; round_guard.py; orchestration.py; .codex/agents",
+      "write_scope": "src/aes/research_adapter.py;src/aes/stages_v1.py;src/aes/v1_audit.py;.codex/agents/aes_scope_reviewer.toml;v1/tests/test_req_126_positive.py;v1/tests/test_req_126_negative.py;v1/tests/test_req_127_positive.py;v1/tests/test_req_127_negative.py;v1/tests/test_req_130_negative.py",
       "expected": "canonical report + AMBP candidate requirements + fresh global RRR [REQ:108,109,113,114,115,116,117,119,121,122,123,126,130]"
     },
     {
       "task_id": "T198",
       "depends_on": "T12,T18,T26,T27,T40,T42,T88,T92,T104,T119",
-      "write_scope": "checks; evidence/v1; delivery",
+      "write_scope": "AMBP/sources.json;AMBP/dag.tsv;AMBP/TRACEABILITY.tsv;AMBP/WORKSTREAMS.tsv;AMBP/acceptance/cases.tsv;scripts/full_scope_gate.py;v1/tests/test_ambp_v1_final_audit.py;v1/tests/test_req_124_positive.py;tests/test_profile_contract.py",
       "expected": "baseline/source index/hash + r12 106-outcome lineage closure；authority, scope, non-goals frozen；no missing blocking [REQ:124,126,129,130]"
     },
     {
       "task_id": "T199",
       "depends_on": "T198,T137",
-      "write_scope": "checks; evidence/v1; delivery",
+      "write_scope": "AMBP/sources.json;AMBP/TRACEABILITY.tsv;src/aes/governance_v1.py;src/aes/v1_audit.py;v1/tests/test_req_124_positive.py;v1/tests/test_req_124_negative.py;v1/tests/test_req_126_positive.py;v1/tests/test_req_126_negative.py",
       "expected": "source reverse + six R0 integrated；all source refs/CR crosswalk present [REQ:124,126,129,130]"
     },
     {
       "task_id": "T200",
       "depends_on": "T199,T161,T173,T185,T197",
-      "write_scope": "checks; evidence/v1; delivery",
+      "write_scope": "AMBP/blueprint/01-intent-outcomes.md;AMBP/blueprint/02-domain-requirements.md;AMBP/blueprint/03-architecture-contracts.md;AMBP/blueprint/04-implementation-verification.md;AMBP/bundle/bundle.json;scripts/full_scope_gate.py;v1/tests/test_req_124_positive.py;v1/tests/test_req_126_positive.py",
       "expected": "architecture/contracts/roles/tools/workpackages complete；no shrink/downgrade [REQ:124,126,129,130]"
     },
     {
       "task_id": "T201",
       "depends_on": "T200",
-      "write_scope": "checks; evidence/v1; delivery",
+      "write_scope": "AMBP/sources.json;AMBP/dag.tsv;AMBP/bundle/bundle.json;AMBP/bundle/dag.tsv;AMBP/openspec/changes/build-aes/tasks.md;v1/tests/test_req_125_positive.py;v1/tests/test_req_125_negative.py",
       "expected": "AMBP compiled；130 REQ/208 DAG/228 AC/bundle digest/OpenSpec two-way trace PASS [REQ:124,126,129,130]"
     },
     {
       "task_id": "T202",
       "depends_on": "T201",
-      "write_scope": "checks; evidence/v1; delivery",
+      "write_scope": "src/aes/v1_audit.py;evidence/v1/audits/summary.json;evidence/v1/checker-negative-tests.json;v1/tests/test_req_130_negative.py;v1/tests/test_ambp_v1_final_audit.py",
       "expected": "all destructive/source-reverse/regression/drift/coverage/tool/feasibility/owner/E2E/unattended/conflict/blocker/link/governance audits complete with findings [REQ:124,126,129,130]"
     },
     {
       "task_id": "T203",
       "depends_on": "T202",
-      "write_scope": "checks; evidence/v1; delivery",
+      "write_scope": "src/aes/v1_audit.py;AMBP/sources.json;AMBP/dag.tsv;AMBP/bundle/bundle.json;v1/tests/test_req_124_positive.py;v1/tests/test_req_126_positive.py",
       "expected": "RCA + patch + recompile + negative/regression；blocking findings 0 or explicit HOLD [REQ:124,126,129,130]"
     },
     {
       "task_id": "T204",
       "depends_on": "T203",
-      "write_scope": "checks; evidence/v1; delivery",
+      "write_scope": "src/aes/stages_v1.py;src/aes/v1_audit.py;evidence/v1/review/review.json;evidence/v1/review/fsar-raw.md;v1/tests/test_req_127_positive.py;v1/tests/test_req_127_negative.py;v1/tests/test_req_130_negative.py",
       "expected": "fresh independent ABAR/FSAR ACCEPT on exact subject/digest；no self-review [REQ:124,126,129,130]"
     },
     {
       "task_id": "T205",
       "depends_on": "T204,T148,T149",
-      "write_scope": "checks; evidence/v1; delivery",
+      "write_scope": "scripts/full_scope_gate.py;src/aes/full_scope.py;src/aes/orchestrator.py;scripts/e2e_mission_acceptance_r12.py;v1/tests/test_req_117_positive.py;v1/tests/test_req_117_negative.py;tests/test_vnext_runtime.py",
       "expected": "after E01-E12: Native Plan→Grant/Lease→effect→verify→Mission ACCEPTED E2E+idempotence；unattended resume/reconcile proven or honest boundary [REQ:124,126,129,130]"
     },
     {
       "task_id": "T206",
       "depends_on": "T205,T149",
-      "write_scope": "checks; evidence/v1; delivery",
+      "write_scope": "scripts/full_scope_gate.py;scripts/secret_scan.py;scripts/e2e_mission_acceptance_r12.py;src/aes/v1_audit.py;evidence/v1/delivery/install-readback.json;evidence/v1/security/secret-scan.json;v1/tests/test_req_129_positive.py;v1/tests/test_req_129_negative.py;v1/tests/test_ambp_v1_final_audit.py",
       "expected": "full v1 engineering E01-E12 + manifest/secret scan/clean install/readback/rollback；GitHub push + remote readback verified [REQ:124,126,129,130]"
     },
     {
       "task_id": "T207",
       "depends_on": "T206",
-      "write_scope": "checks; evidence/v1; delivery",
+      "write_scope": "README.md;AGENTS.md;HANDOFF.md;CLOSEOUT.md;RELEASE-v1.0.0.md;v1/tests/test_req_129_positive.py;v1/tests/test_ambp_v1_final_audit.py",
       "expected": "final cleanup/hand-off；all CR_OPEN/limits/next steps recorded；no false release claim [REQ:124,126,129,130]"
     },
     {
       "task_id": "T208",
       "depends_on": "T207",
-      "write_scope": "checks; evidence/v1; delivery",
+      "write_scope": "core/release-pin.json;DELIVERY-MANIFEST.json;evidence/v1/delivery/manifest-verify.json;evidence/v1/audits/final-gate.json;v1/tests/test_req_129_positive.py;v1/tests/test_req_129_negative.py;v1/tests/test_ambp_v1_final_audit.py;tests/test_cli_and_isolation.py",
       "expected": "complete delivery package；state honest；single owner handoff [REQ:124,126,129,130]"
     }
   ],
@@ -3559,307 +3559,307 @@
       "id": "AC-AES-178",
       "requirement": "REQ-AES-107",
       "expected": "REQ-AES-107 positive: 版本矩陣/live binding：AES doctor 對 product、AMBP、CKRS、Compiler、FDE、ZIP sha、commit/tree 回一致；不一致回 BINDING_MISMATCH。",
-      "verification": "planned:v1/tests/test_req_107_positive.py::test_req_107_positive"
+      "verification": "v1/tests/test_req_107_positive.py::test_req_107_positive"
     },
     {
       "id": "AC-AES-179",
       "requirement": "REQ-AES-107",
       "expected": "REQ-AES-107 negative: label 0.5.0 而 ZIP bytes 0.4.0、CKRS pin 0.6.0 vs mounted 0.7.0，或 metadata cache 冒充 runtime → BINDING_MISMATCH/HOLD。",
-      "verification": "planned:v1/tests/test_req_107_negative.py::test_req_107_negative"
+      "verification": "v1/tests/test_req_107_negative.py::test_req_107_negative"
     },
     {
       "id": "AC-AES-180",
       "requirement": "REQ-AES-108",
       "expected": "REQ-AES-108 positive: 單一 Native Codex 引擎 + 雙核心 + 三功能外掛；active plan/goal 唯一；無第四 runtime/planner/scheduler/daemon。",
-      "verification": "planned:v1/tests/test_req_108_positive.py::test_req_108_positive"
+      "verification": "v1/tests/test_req_108_positive.py::test_req_108_positive"
     },
     {
       "id": "AC-AES-181",
       "requirement": "REQ-AES-108",
       "expected": "REQ-AES-108 negative: 新增第四 runtime/第二 planner/scheduler/second canonical writer 或第二 Goal/Plan ledger → FAIL_CLOSED/REJECTED。",
-      "verification": "planned:v1/tests/test_req_108_negative.py::test_req_108_negative"
+      "verification": "v1/tests/test_req_108_negative.py::test_req_108_negative"
     },
     {
       "id": "AC-AES-182",
       "requirement": "REQ-AES-109",
       "expected": "REQ-AES-109 positive: OIRP 逐條保存 Owner turns/attachments、role、supersedes、sha256；Native Direct/Contract Projection/Delta Revision 與五路徑可用。",
-      "verification": "planned:v1/tests/test_req_109_positive.py::test_req_109_positive"
+      "verification": "v1/tests/test_req_109_positive.py::test_req_109_positive"
     },
     {
       "id": "AC-AES-183",
       "requirement": "REQ-AES-109",
       "expected": "REQ-AES-109 negative: 模型建議/研究報告升格 Owner 明示、缺來源仍生成、無 sha 或 role 缺失 → HOLD/MISSING_MEMBER。",
-      "verification": "planned:v1/tests/test_req_109_negative.py::test_req_109_negative"
+      "verification": "v1/tests/test_req_109_negative.py::test_req_109_negative"
     },
     {
       "id": "AC-AES-184",
       "requirement": "REQ-AES-110",
       "expected": "REQ-AES-110 positive: RRR 同 subject/digest；CKRS O0–O8/EvidenceSpan/負面發現保留；242 SRC 有逐源 evidence locator/disposition 或明列 OPEN。",
-      "verification": "planned:v1/tests/test_req_110_positive.py::test_req_110_positive"
+      "verification": "v1/tests/test_req_110_positive.py::test_req_110_positive"
     },
     {
       "id": "AC-AES-185",
       "requirement": "REQ-AES-110",
       "expected": "REQ-AES-110 negative: 以 242/242 機械索引或 45/45 REQ 標題宣稱語義 PASS、缺 RRR 或 source span 仍入 AMBP → HOLD。",
-      "verification": "planned:v1/tests/test_req_110_negative.py::test_req_110_negative"
+      "verification": "v1/tests/test_req_110_negative.py::test_req_110_negative"
     },
     {
       "id": "AC-AES-186",
       "requirement": "REQ-AES-111",
       "expected": "REQ-AES-111 positive: 同一 SBB decision_id/output_digest 同時被 PACK03/04 與 FDE TRC 消費；candidate fit-gap/why-reject/expiry/rollback 完整。",
-      "verification": "planned:v1/tests/test_req_111_positive.py::test_req_111_positive"
+      "verification": "v1/tests/test_req_111_positive.py::test_req_111_positive"
     },
     {
       "id": "AC-AES-187",
       "requirement": "REQ-AES-111",
       "expected": "REQ-AES-111 negative: 第二套 SBB registry、同概念兩份不同 digest/選型、未授權安裝或無 consumer receipt → FAIL_CLOSED。",
-      "verification": "planned:v1/tests/test_req_111_negative.py::test_req_111_negative"
+      "verification": "v1/tests/test_req_111_negative.py::test_req_111_negative"
     },
     {
       "id": "AC-AES-188",
       "requirement": "REQ-AES-112",
       "expected": "REQ-AES-112 positive: Blueprint Compiler 由 canonical sources 產生四 PACK+dag.tsv+discovery.json 六 payload；schema_version=1/scope OPEN/digest/member sha 自洽；CREATE/REVISE/Delta/RCA 重編可驗。",
-      "verification": "planned:v1/tests/test_req_112_positive.py::test_req_112_positive"
+      "verification": "v1/tests/test_req_112_positive.py::test_req_112_positive"
     },
     {
       "id": "AC-AES-189",
       "requirement": "REQ-AES-112",
       "expected": "REQ-AES-112 negative: 缺 member/多 member/member sha 篡改/digest 不符/scope HOLD/orphan trace/第二 DAG → 拒收。",
-      "verification": "planned:v1/tests/test_req_112_negative.py::test_req_112_negative"
+      "verification": "v1/tests/test_req_112_negative.py::test_req_112_negative"
     },
     {
       "id": "AC-AES-190",
       "requirement": "REQ-AES-113",
       "expected": "REQ-AES-113 positive: RRR/ABAR/FSAR 各有獨立 profile、receipt、gate、subject/digest；fresh、read-only、無修補/terminal 權。",
-      "verification": "planned:v1/tests/test_req_113_positive.py::test_req_113_positive"
+      "verification": "v1/tests/test_req_113_positive.py::test_req_113_positive"
     },
     {
       "id": "AC-AES-191",
       "requirement": "REQ-AES-113",
       "expected": "REQ-AES-113 negative: 以 FSAR 借用 RRR/ABAR、過期/他 subject review、作者自審、reviewer 修補或寫 terminal → REJECT。",
-      "verification": "planned:v1/tests/test_req_113_negative.py::test_req_113_negative"
+      "verification": "v1/tests/test_req_113_negative.py::test_req_113_negative"
     },
     {
       "id": "AC-AES-192",
       "requirement": "REQ-AES-114",
       "expected": "REQ-AES-114 positive: Thin Commander/PLAN LANE 只提案；Native Goal/Plan/subagent/worktree/resume 為唯一宿主；CAS 單一 ACTIVE plan；active children ≤3 與 scope 重疊檢查。",
-      "verification": "planned:v1/tests/test_req_114_positive.py::test_req_114_positive"
+      "verification": "v1/tests/test_req_114_positive.py::test_req_114_positive"
     },
     {
       "id": "AC-AES-193",
       "requirement": "REQ-AES-114",
       "expected": "REQ-AES-114 negative: 常駐 Super-Agent/第二 planner、未 CAS 更新 plan、active children >3、write scope 重疊仍 dispatch → 拒。",
-      "verification": "planned:v1/tests/test_req_114_negative.py::test_req_114_negative"
+      "verification": "v1/tests/test_req_114_negative.py::test_req_114_negative"
     },
     {
       "id": "AC-AES-194",
       "requirement": "REQ-AES-115",
       "expected": "REQ-AES-115 positive: 唯一 Mission terminal = orchestrator.verify_accept(MISSION)；缺 binding/scope 回 ACCEPTANCE_BINDING_REQUIRED/SCOPE_MISMATCH；missions/state/effects/attempts 交易一致。",
-      "verification": "planned:v1/tests/test_req_115_positive.py::test_req_115_positive"
+      "verification": "v1/tests/test_req_115_positive.py::test_req_115_positive"
     },
     {
       "id": "AC-AES-195",
       "requirement": "REQ-AES-115",
       "expected": "REQ-AES-115 negative: RoundGuard.finish(ACCEPTED) 繞過 orchestrator、雙表不一致、無 binding 寫 ACCEPTED、重複 terminal → 拒且零副作用。",
-      "verification": "planned:v1/tests/test_req_115_negative.py::test_req_115_negative"
+      "verification": "v1/tests/test_req_115_negative.py::test_req_115_negative"
     },
     {
       "id": "AC-AES-196",
       "requirement": "REQ-AES-116",
       "expected": "REQ-AES-116 positive: plan revision CAS 失效傳播：affected closure 或明文全域 fail-closed；tickets/grants/leases/reviews/acceptance 持久 stale；保留 applied effect 與 UNKNOWN reconcile。",
-      "verification": "planned:v1/tests/test_req_116_positive.py::test_req_116_positive"
+      "verification": "v1/tests/test_req_116_positive.py::test_req_116_positive"
     },
     {
       "id": "AC-AES-197",
       "requirement": "REQ-AES-116",
       "expected": "REQ-AES-116 negative: 變更後舊 review/acceptance 仍被重用、UNKNOWN 未 reconcile 即重送、只改讀取時 digest 不持久失效 → FAIL_CLOSED。",
-      "verification": "planned:v1/tests/test_req_116_negative.py::test_req_116_negative"
+      "verification": "v1/tests/test_req_116_negative.py::test_req_116_negative"
     },
     {
       "id": "AC-AES-198",
       "requirement": "REQ-AES-117",
       "expected": "REQ-AES-117 positive: effect 前驗 current plan/subject/scope/lease/fence/grant；effect_id 穩定；NOT_APPLIED 恰一次重試；UNKNOWN 先 reconcile；worktree/child 隔離或誠實 LIMITED。",
-      "verification": "planned:v1/tests/test_req_117_positive.py::test_req_117_positive"
+      "verification": "v1/tests/test_req_117_positive.py::test_req_117_positive"
     },
     {
       "id": "AC-AES-199",
       "requirement": "REQ-AES-117",
       "expected": "REQ-AES-117 negative: 缺 mission_id/grant、過期/錯 scope、caller-supplied authorized_by 冒充、盲重送 UNKNOWN 或 crash-window 漏帳 → 拒。",
-      "verification": "planned:v1/tests/test_req_117_negative.py::test_req_117_negative"
+      "verification": "v1/tests/test_req_117_negative.py::test_req_117_negative"
     },
     {
       "id": "AC-AES-200",
       "requirement": "REQ-AES-118",
       "expected": "REQ-AES-118 positive: FDE RCA R0–R3 有反證/UNKNOWN；Assure Oracle Lock/九閘/exact case-outcome；A1/A2 parser 正反測；Deliver 真封裝/install/readback/LKG/rollback/SHA256SUMS。",
-      "verification": "planned:v1/tests/test_req_118_positive.py::test_req_118_positive"
+      "verification": "v1/tests/test_req_118_positive.py::test_req_118_positive"
     },
     {
       "id": "AC-AES-201",
       "requirement": "REQ-AES-118",
       "expected": "REQ-AES-118 negative: pytest A1 接受尾隨非摘要、A2 拒 decorated summary、無真安裝宣稱 delivered/released、RCA 越權或 partial checks 宣稱 complete → FAIL_CLOSED。",
-      "verification": "planned:v1/tests/test_req_118_negative.py::test_req_118_negative"
+      "verification": "v1/tests/test_req_118_negative.py::test_req_118_negative"
     },
     {
       "id": "AC-AES-202",
       "requirement": "REQ-AES-119",
       "expected": "REQ-AES-119 positive: JIT 七能力 per-task exact-set：trigger_basis/INVOKED|NOT_TRIGGERED|BLOCKED|SKIPPED_BY_POLICY/consumer/consumption_ref/digest；skill 漸進揭露；prefab version/expiry/正反 replay/consumer。",
-      "verification": "planned:v1/tests/test_req_119_positive.py::test_req_119_positive"
+      "verification": "v1/tests/test_req_119_positive.py::test_req_119_positive"
     },
     {
       "id": "AC-AES-203",
       "requirement": "REQ-AES-119",
       "expected": "REQ-AES-119 negative: 常駐全開工具、缺 consumer/digest、以 JIT 取代 Native scheduler、一次成功即通用或無界 Evolution → REJECT。",
-      "verification": "planned:v1/tests/test_req_119_negative.py::test_req_119_negative"
+      "verification": "v1/tests/test_req_119_negative.py::test_req_119_negative"
     },
     {
       "id": "AC-AES-204",
       "requirement": "REQ-AES-120",
       "expected": "REQ-AES-120 positive: 單一 registry 逐項 named/disposition/consumer/required_by/probe/consumer receipt/授權/rollback/version/sha；8 mandatory ACTIVE_REQUIRED；r10/r12 具名 union 全覆蓋；alias disposition 無衝突。",
-      "verification": "planned:v1/tests/test_req_120_positive.py::test_req_120_positive"
+      "verification": "v1/tests/test_req_120_positive.py::test_req_120_positive"
     },
     {
       "id": "AC-AES-205",
       "requirement": "REQ-AES-120",
       "expected": "REQ-AES-120 negative: 必要工具降級 optional、靜默 alias/rename、候選預裝、未知/空/重複 required_by、未綁 ADR 或 r12 REJECTED 被復活 → FAIL_CLOSED。",
-      "verification": "planned:v1/tests/test_req_120_negative.py::test_req_120_negative"
+      "verification": "v1/tests/test_req_120_negative.py::test_req_120_negative"
     },
     {
       "id": "AC-AES-206",
       "requirement": "REQ-AES-121",
       "expected": "REQ-AES-121 positive: 單一 CR namespace/crosswalk；Owner 決策/影響分析；CEE 固定 DESCRIPTIVE_ONLY；外部評測/J5/授權非阻斷；無新常駐角色/daemon；overhead metrics 可算。",
-      "verification": "planned:v1/tests/test_req_121_positive.py::test_req_121_positive"
+      "verification": "v1/tests/test_req_121_positive.py::test_req_121_positive"
     },
     {
       "id": "AC-AES-207",
       "requirement": "REQ-AES-121",
       "expected": "REQ-AES-121 negative: 第二 SBB/Plan/需求 SSOT、改 ruleset/required check、CEE 相對優勢發布 gate、治理膨脹或例外缺 CR/到期/rollback → 拒。",
-      "verification": "planned:v1/tests/test_req_121_negative.py::test_req_121_negative"
+      "verification": "v1/tests/test_req_121_negative.py::test_req_121_negative"
     },
     {
       "id": "AC-AES-208",
       "requirement": "REQ-AES-122",
       "expected": "REQ-AES-122 positive: Goal/Plan/TASKS/subagent/worktree/resume/sandbox/auto-review 可在無人值守沿 DAG 前進與自動路由；3 rounds/2 strategies 上限；resume 不重置；host raw 或 host_authenticity_verified=false。",
-      "verification": "planned:v1/tests/test_req_122_positive.py::test_req_122_positive"
+      "verification": "v1/tests/test_req_122_positive.py::test_req_122_positive"
     },
     {
       "id": "AC-AES-209",
       "requirement": "REQ-AES-122",
       "expected": "REQ-AES-122 negative: 以 Python worker/ZIP hash/fixture/caller 自報冒充 Native host、resume 重置預算、缺 raw 仍宣稱 host attested/Native E2E PASS → 拒。",
-      "verification": "planned:v1/tests/test_req_122_negative.py::test_req_122_negative"
+      "verification": "v1/tests/test_req_122_negative.py::test_req_122_negative"
     },
     {
       "id": "AC-AES-210",
       "requirement": "REQ-AES-123",
       "expected": "REQ-AES-123 positive: 三收斂 COST_LATENCY/BOUNDED_REPAIR/ARCHITECTURE_COMPLEXITY 有契約/分母/原始資料；缺測=null/NOT_MEASURED；CEE 匹配 held-out+blind judge 才描述性比較。",
-      "verification": "planned:v1/tests/test_req_123_positive.py::test_req_123_positive"
+      "verification": "v1/tests/test_req_123_positive.py::test_req_123_positive"
     },
     {
       "id": "AC-AES-211",
       "requirement": "REQ-AES-123",
       "expected": "REQ-AES-123 negative: 缺測填 0、以論文/r12 結果冒充 v1 實測、CEE 建相對優勢 release gate 或無 judge provenance 宣告優越 → 拒。",
-      "verification": "planned:v1/tests/test_req_123_negative.py::test_req_123_negative"
+      "verification": "v1/tests/test_req_123_negative.py::test_req_123_negative"
     },
     {
       "id": "AC-AES-212",
       "requirement": "REQ-AES-124",
       "expected": "REQ-AES-124 positive: 單一 Mission LOOP 全量落地 R0 18/E 12/K 12/BC 12/FDE 12/CORE 12 共 78 工作包 + 11 gates 與 130 REQ；分階段只排序，不減 scope。",
-      "verification": "planned:v1/tests/test_req_124_positive.py::test_req_124_positive"
+      "verification": "v1/tests/test_req_124_positive.py::test_req_124_positive"
     },
     {
       "id": "AC-AES-213",
       "requirement": "REQ-AES-124",
       "expected": "REQ-AES-124 negative: MVP/sample/P0-only/後補/optional 取代最終全量、移除任一 family、缺 active outcome 或 gate 即宣稱完成 → HOLD。",
-      "verification": "planned:v1/tests/test_req_124_negative.py::test_req_124_negative"
+      "verification": "v1/tests/test_req_124_negative.py::test_req_124_negative"
     },
     {
       "id": "AC-AES-214",
       "requirement": "REQ-AES-125",
       "expected": "REQ-AES-125 positive: r12 106 REQ/119 DAG/177 AC 核心文字與 r13 130/208/228 全量保留；additive IDs/lineage/base digest；相容與遷移/rollback 正反測；歷史 bytes/tags 不改。",
-      "verification": "planned:v1/tests/test_req_125_positive.py::test_req_125_positive"
+      "verification": "v1/tests/test_req_125_positive.py::test_req_125_positive"
     },
     {
       "id": "AC-AES-215",
       "requirement": "REQ-AES-125",
       "expected": "REQ-AES-125 negative: 重寫歷史 tags/ZIP/evidence、縮減或覆蓋舊 REQ/AC、未知欄位/舊 reader 無遷移測試、v1 冒充 r12 → FAIL_CLOSED。",
-      "verification": "planned:v1/tests/test_req_125_negative.py::test_req_125_negative"
+      "verification": "v1/tests/test_req_125_negative.py::test_req_125_negative"
     },
     {
       "id": "AC-AES-216",
       "requirement": "REQ-AES-126",
       "expected": "REQ-AES-126 positive: 每個 PASS 有 executable code/exact test node/raw 輸出/subject-digest/時間/工具/環境/失敗重跑紀錄；本地 TEST_ENV_ONLY/host_authenticity_verified=false；claim ceiling/CR_OPEN 可見。",
-      "verification": "planned:v1/tests/test_req_126_positive.py::test_req_126_positive"
+      "verification": "v1/tests/test_req_126_positive.py::test_req_126_positive"
     },
     {
       "id": "AC-AES-217",
       "requirement": "REQ-AES-126",
       "expected": "REQ-AES-126 negative: 以文件數/pytest 綠燈/STRUCTURAL_PASS_ONLY/can_accept_mission=false/摘要冒充語義或宿主 PASS、缺 raw/digest 仍標 PASS → 拒。",
-      "verification": "planned:v1/tests/test_req_126_negative.py::test_req_126_negative"
+      "verification": "v1/tests/test_req_126_negative.py::test_req_126_negative"
     },
     {
       "id": "AC-AES-218",
       "requirement": "REQ-AES-127",
       "expected": "REQ-AES-127 positive: 憑證只記憶體、不入 repo/log/argv/artifact；push 前 secret scan 0；最小權限/allowlist/SBOM/pin/rollback 與異常拒絕測試。",
-      "verification": "planned:v1/tests/test_req_127_positive.py::test_req_127_positive"
+      "verification": "v1/tests/test_req_127_positive.py::test_req_127_positive"
     },
     {
       "id": "AC-AES-219",
       "requirement": "REQ-AES-127",
       "expected": "REQ-AES-127 negative: token 外洩或入 argv/log/artifact、繞過網路/權限授權、secret scan 有 finding 仍 push、CI 改 ruleset 或未授權副作用 → 停止。",
-      "verification": "planned:v1/tests/test_req_127_negative.py::test_req_127_negative"
+      "verification": "v1/tests/test_req_127_negative.py::test_req_127_negative"
     },
     {
       "id": "AC-AES-220",
       "requirement": "REQ-AES-128",
       "expected": "REQ-AES-128 positive: AES-KB/PKW/Code KG/AI教程/AIKD 單一知識來源；raw→structure→semantics→JIT；每項有來源/版本/ACL/span/route/consumer；檢索失敗 fallback 與增量失效可驗。",
-      "verification": "planned:v1/tests/test_req_128_positive.py::test_req_128_positive"
+      "verification": "v1/tests/test_req_128_positive.py::test_req_128_positive"
     },
     {
       "id": "AC-AES-221",
       "requirement": "REQ-AES-128",
       "expected": "REQ-AES-128 negative: Wiki/AIKD/摘要取代 raw、缺 ACL/span/consumer、242 機器索引當語義 PASS、離線/在線失敗降級未驗仍宣稱可用 → 拒。",
-      "verification": "planned:v1/tests/test_req_128_negative.py::test_req_128_negative"
+      "verification": "v1/tests/test_req_128_negative.py::test_req_128_negative"
     },
     {
       "id": "AC-AES-222",
       "requirement": "REQ-AES-129",
       "expected": "REQ-AES-129 positive: delivery manifest/SHA256SUMS/版本化 plugin ZIP/GPT 包/manifest 驗證/secret scan/CI/Owner release grant；真入口 install→readback→rollback/LKG raw；GitHub commit/tag/Release/branch readback 一致。",
-      "verification": "planned:v1/tests/test_req_129_positive.py::test_req_129_positive"
+      "verification": "v1/tests/test_req_129_positive.py::test_req_129_positive"
     },
     {
       "id": "AC-AES-223",
       "requirement": "REQ-AES-129",
       "expected": "REQ-AES-129 negative: 缺真 install/readback/rollback/LKG 仍宣稱 delivered/released、manifest 缺漏/篡改/不安全路徑、remote readback 不一致或覆蓋未授權遠端 → FAIL_CLOSED。",
-      "verification": "planned:v1/tests/test_req_129_negative.py::test_req_129_negative"
+      "verification": "v1/tests/test_req_129_negative.py::test_req_129_negative"
     },
     {
       "id": "AC-AES-224",
       "requirement": "REQ-AES-130",
       "expected": "REQ-AES-130 positive: 交付前跑並留 destructive-gap/source-reverse/integration-regression/drift/requirements-coverage/tool-coverage-anti-degradation/feasibility/single-owner/native-e2e-autonomy/unattended-resume/internal-conflict/blocker-linkage/governance-weight + checker-negative + final-gate；0 blocking + fresh ACCEPT。",
-      "verification": "planned:v1/tests/test_req_130_positive.py::test_req_130_positive"
+      "verification": "v1/tests/test_req_130_positive.py::test_req_130_positive"
     },
     {
       "id": "AC-AES-225",
       "requirement": "REQ-AES-130",
       "expected": "REQ-AES-130 negative: 任一 required 審查缺 report/正反例/證據、存在 blocking 或未解 P0、final-gate fail-open 仍標 PASS 或交付 → FAIL_CLOSED。",
-      "verification": "planned:v1/tests/test_req_130_negative.py::test_req_130_negative"
+      "verification": "v1/tests/test_req_130_negative.py::test_req_130_negative"
     },
     {
       "id": "AC-AES-226",
       "requirement": "REQ-AES-130",
       "expected": "REQ-AES-130 audit: 全部 13 類指定審查均存在檢查器/report/證據，0 blocking 且 fresh ACCEPT。",
-      "verification": "planned:v1/tests/test_ambp_v1_final_audit.py::test_req_aes_130_audit"
+      "verification": "v1/tests/test_ambp_v1_final_audit.py::test_req_aes_130_audit"
     },
     {
       "id": "AC-AES-227",
       "requirement": "REQ-AES-124",
       "expected": "REQ-AES-124 audit: 78 個工作包及 24 個新需求全部為 v1 active scope；最終施工必須全量落地，不得 slice/MVP。",
-      "verification": "planned:v1/tests/test_ambp_v1_final_audit.py::test_req_aes_124_audit"
+      "verification": "v1/tests/test_ambp_v1_final_audit.py::test_req_aes_124_audit"
     },
     {
       "id": "AC-AES-228",
       "requirement": "REQ-AES-129",
       "expected": "REQ-AES-129 audit: GitHub 交付可行且 readback commit/branch/物件 digest 一致；token 0 外洩。",
-      "verification": "planned:v1/tests/test_ambp_v1_final_audit.py::test_req_aes_129_audit"
+      "verification": "v1/tests/test_ambp_v1_final_audit.py::test_req_aes_129_audit"
     }
   ],
   "requirement_traceability": [

@@ -13,17 +13,17 @@ def test_v070_release_metadata_and_historical_bytes_preserved():
     assert __version__ == "1.0.0"
     assert AMBP_REVISION == "2026.12.23-r14"
     profile = load_profile(ROOT)
-    assert profile["release_status"] == "PACKAGED_AND_INSTALL_VERIFIED_LOCAL_NOT_TAGGED"
+    assert profile["release_status"] == "RELEASED_V1_0_0_LOOP1_LOCAL_TEST_ENV_ONLY"
     assert profile["release_tag"] == "v1.0.0"
-    assert profile["claim_status"]["formal_release"] == "PACKAGED_AND_INSTALL_VERIFIED_LOCAL_NOT_TAGGED"
+    assert profile["claim_status"]["formal_release"] == "RELEASED_V1_0_0_LOOP1_LOCAL_TEST_ENV_ONLY"
     assert profile["r2_p8_status"] == "IMPLEMENTED_LOCAL_TESTED"
     lock = json.loads((ROOT / "core" / "AES.lock.json").read_text(encoding="utf-8"))
-    assert lock["status"] == "PACKAGED_AND_INSTALL_VERIFIED_LOCAL_NOT_TAGGED"
+    assert lock["status"] == "RELEASED_V1_0_0_LOOP1_LOCAL_TEST_ENV_ONLY"
     aes = lock["components"]["AES"]
     assert aes["governance_status"] == "AMBP_AUTHORIZED_FOR_CONSTRUCTION"
-    assert aes["release_status"] == "PACKAGED_AND_INSTALL_VERIFIED_LOCAL_NOT_TAGGED"
+    assert aes["release_status"] == "RELEASED_V1_0_0_LOOP1_LOCAL_TEST_ENV_ONLY"
     assert aes["release_tag"] == "v1.0.0"
-    assert lock["claim_boundaries"]["formal_release"] == "PACKAGED_AND_INSTALL_VERIFIED_LOCAL_NOT_TAGGED"
+    assert lock["claim_boundaries"]["formal_release"] == "RELEASED_V1_0_0_LOOP1_LOCAL_TEST_ENV_ONLY"
     assert (ROOT / "AMBP" / "OWNER-AUTHORIZATION-2026-12-21-r10.md").is_file()
     cr = (ROOT / "AMBP" / "governance" / "CR-REGISTER.md").read_text(encoding="utf-8")
     assert "CR-AES-025" in cr and "R2-P8" in cr
@@ -63,7 +63,8 @@ def test_v070_plugin_package_manifest_and_zip():
     assert (plugin_dir / "scripts" / "aes_cli.py").is_file()
     assert (plugin_dir / "runtime" / "src" / "aes" / "cli.py").is_file()
     assert (plugin_dir / "runtime" / "core" / "profiles" / "aes-joint.json").is_file()
-    archive = ROOT / "release" / "aes-1.0.0-plugin.zip"
+    pin = json.loads((ROOT / "core" / "release-pin.json").read_text(encoding="utf-8"))
+    archive = ROOT / pin["release_zip"]
     assert archive.is_file()
     with zipfile.ZipFile(archive) as zf:
         names = set(zf.namelist())

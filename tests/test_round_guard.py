@@ -85,9 +85,7 @@ def test_activation_required_before_begin_and_effect_begin(tmp_path):
     rec = activate(g, "m1")
     assert rec["reused"] is False and rec["mode"] == "M1"
     assert g.begin("m1", "b")["round"] == 1
-    assert g.finish("m1", "b", 1, "c1", "ACCEPTED",
-                    acceptance_digest=ACCEPTANCE_DIGEST,
-                    evidence_ref=EVIDENCE_REF)["state"] == "ACCEPTED"
+    assert g.finish("m1", "b", 1, "c1", "FAILED")["state"] == "READY"
     assert g.effect_begin("eff-1", "m1", "a1")["state"] == "IN_FLIGHT"
 
 
@@ -178,10 +176,17 @@ def test_three_rounds_failure_exhausts_and_early_stop(tmp_path):
     g.init("m2", "b2", future(), goal_key=GOAL2)
     activate(g, "m2")
     g.begin("m2", "b2")
-    out = g.finish("m2", "b2", 1, "cand-A", "ACCEPTED",
-                   acceptance_digest=ACCEPTANCE_DIGEST,
-                   evidence_ref=EVIDENCE_REF)
-    assert out["state"] == "ACCEPTED"
+    with pytest.raises(GuardError) as e:
+        g.finish("m2", "b2", 1, "cand-A", "ACCEPTED",
+                 acceptance_digest=ACCEPTANCE_DIGEST,
+                 evidence_ref=EVIDENCE_REF)
+    assert e.value.code == "ACCEPTANCE_BINDING_REQUIRED"
+    assert g.status("m2")["mission"]["state"] == "IN_FLIGHT"
+    assert g.finish("m2", "b2", 1, "cand-A", "FAILED")["state"] == "READY"
+    assert g.begin("m2", "b2")["round"] == 2
+    assert g.finish("m2", "b2", 2, "cand-B", "FAILED")["state"] == "READY"
+    assert g.begin("m2", "b2")["round"] == 3
+    assert g.finish("m2", "b2", 3, "cand-C", "FAILED")["state"] == "EXHAUSTED"
     with pytest.raises(GuardError) as e:
         g.begin("m2", "b2")
     assert e.value.code == "TERMINAL_STATE"
@@ -412,10 +417,9 @@ def test_acceptance_requires_digest_and_evidence(tmp_path):
             g.finish("m1", "b", 1, "cand", "ACCEPTED", **kwargs)
         assert e.value.code == "ACCEPTANCE_EVIDENCE_REQUIRED"
     assert g.status("m1")["mission"]["state"] == "IN_FLIGHT"
-    out = g.finish("m1", "b", 1, "cand", "ACCEPTED",
-                   acceptance_digest="e" * 64,
-                   evidence_ref="evidence://raw.json")
-    assert out["state"] == "ACCEPTED" and out["acceptance_bound"] is True
-    round_row = g.status("m1")["rounds"][0]
-    assert round_row["acceptance_digest"] == "e" * 64
-    assert round_row["evidence_ref"] == "evidence://raw.json"
+    with pytest.raises(GuardError) as e:
+        g.finish("m1", "b", 1, "cand", "ACCEPTED",
+                 acceptance_digest="e" * 64,
+                 evidence_ref="evidence://raw.json")
+    assert e.value.code == "ACCEPTANCE_BINDING_REQUIRED"
+    assert g.status("m1")["mission"]["state"] == "IN_FLIGHT"

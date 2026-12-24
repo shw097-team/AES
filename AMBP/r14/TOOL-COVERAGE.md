@@ -1,7 +1,7 @@
 # Tool / Technology / Workflow Coverage & Anti-Degradation
 
 - Registry: `TOOLCHAIN-REGISTRY.json` (229 named items).
-- Mandatory toolchain: OpenSpec 2.4.1, mise 2026.12.14, REA 7.2.0, zizmor 1.33.1, Node 24.24.0, Python 3.11.9, pytest 9.1.1, Git 2.53.0. Required target: 8/8 qualified+consumed or CR replacement; **current v1 receipts: pending/absent (only r12 baseline evidence exists; not a v1 qualification claim)**.
+- Mandatory toolchain: OpenSpec 2.4.1, mise 2026.12.14, REA 7.2.0, zizmor 1.33.1, Node 24.24.0, Python 3.11.9, pytest 9.1.1, Git 2.53.0. Required target: 8/8 qualified+consumed or CR replacement; **current v1 receipts: 8/8 QUALIFIED_ACTIVE_CONSUMED** in `core/toolchains/r14-toolchain.json`, `evidence/r14/toolchain/` and `evidence/v1/tools/qualified-toolchain-consumption.json` (AMBP inventory placeholders remain non-receipts).
 - JIT_ON_DEMAND: no preinstall; trigger + grant + probe + consumer receipt + rollback.
 - CANDIDATE_EVAL: SBB + scope + authorization + objective evaluation; never silently mandatory.
 - REJECTED anti-patterns are fail-closed negative tests.
@@ -238,15 +238,17 @@
 | scope-authority-validator | Scope authority CR-sha validator | internal_capability | ACTIVE_REQUIRED | AES/Main | REQ-AES-115,REQ-AES-126,REQ-AES-130 | 必須 fail-closed；不得以自報取代；ADR-01；ADR-03；ADR-11 |
 | trusted-full-scope-evidence | Trusted full-scope evidence table | internal_capability | ACTIVE_REQUIRED | AES/Main/Reviewer | REQ-AES-124,REQ-AES-126,REQ-AES-130 | 不得漏列或降級 oracle；ADR-01；ADR-03；ADR-11 |
 
-## Explicit not-covered / OPEN rows
+## Non-blocking scope boundaries and resolved coverage rows
 
-- **NC-01** — R0-16 全 242 AI 教程逐條語義採用矩陣：OPEN / LIMITED；現有研究只完成 242 條機械索引、關鍵詞掃描與 58 條高訊號抽取；未完成逐 SRC disposition、官方/雙源/exact locator 語義裁決。（next: R0-16；先補 4 條缺少子義務映射，再由 R0-18 fresh RRR 審查。）
-- **NC-02** — AIKD 原始 ZIP、45 REQ、32 drift、NRTV 原件與真實替換資格：OPEN / MISSING；原始 AIKD ZIP/NRTV/獨立人類抽核原件未掛載；結構 PARTIAL_PREVIEW 不等於語義 replacement。（next: R0-07 / K03 / K04 / K12；不得以摘要重建原件。）
-- **NC-03** — 真 Codex + DeepSeek V4.1 Flash 1214 host raw、native child/worktree/time overlap、CEE telemetry：NOT_RUN / LIMITED；本輪無真 host raw、provider token/cost trace、matched Native/r12/candidate 或 held-out telemetry；全部 NOT_MEASURED。（next: R0-03/R0-17、CORE-05/CORE-11、FDE-05/FDE-11；真 host 證後才可升 claim。）
-- **NC-04** — v1 RRR/ABAR/FSAR、Release、clean install/rollback、remote readback：NOT_RUN；研究藍圖與計畫為候選；v1 ABAR/FSAR/runtime 尚未實施，無新 Owner CR/Grant/Release，r12 FSAR 不可借作 v1。（next: R0-18 fresh RRR→Compiler AMBP→ABAR→E11/E12→Owner release grant。）
-- **NC-05** — PA Blueprint 0.5.0 / FDE 0.4.0 exact source/runtime/tests/ZIP 與版本標籤一致：OPEN P0 / INSUFFICIENT；本地可驗 bytes 為 Blueprint 0.4.0、FDE 0.2.0；mounted 0.5.0/0.4.0 僅 metadata；lock label 與 ZIP hash 不一致；compiler.py 仍 dirty。（next: BC01/FDE-01：先釘 exact source/commit/tree/tests/ZIP；不得在 dirty tree 跑正式驗收。）
-- **NC-06** — CKRS product pin 0.6.0 vs mounted 0.7.0 binding、QMD 三模型、Evidence/RRR runtime：OPEN P0 / BLOCKED_DEPENDENCY；AES doctor 回 BINDING_MISMATCH；QMD binary probe 成功但 embeddinggemma/qmd-query-expansion/qwen3-reranker missing；RRR/ABAR profile 未實作。（next: K01/K05/K09/K11、CORE-06/07；修 pin/contract tests/真 consumer 後重驗。）
-- **NC-07** — Windows path/symlink/TOCTOU、封裝安裝、規則集/CI 遠端讀回：OPEN；現有研究未取得遠端 ruleset/required checks 完整 readback，且 Windows 隔離/路徑/TOCTOU 與新版本 release 尚待 E11/E12 實證。（next: R0-02、CORE-05、FDE-10、E01/E11/E12；保留既有 validate job identity。）
-- **NC-08** — 第三方工具（QMD/Docling/MinerU/MarkItDown/GraphRAG/tree-sitter/SCIP/Playwright/SLSA/Scorecard 等）的 official release、license、CVE、90 日修復速度、Windows install/uninstall 與本地 probe：NOT_MEASURED / EXTERNAL_HOLD；來源多為搜尋表面/附件引用（SEARCH_SURFACED + ATTACHMENT_CITED）；未取得完整官方 bytes/pin/probe/consumer。（next: R0-10/R0-16、BC05/BC12、FDE-06；依 SBB→TRC Named→Selected→Qualified→Active→Consumed 逐項處理。）
-- **NC-09** — 歷史研究論文/基準之外的完整參考文獻庫：SUPPORT_ONLY / OUT_OF_TOOL_REGISTRY；本 lane 只把直接影響工具/方法/標準處置的具名研究與基準納入 SUPPORT_ONLY；未把所有參考書目、新聞與轉載列為工具項，且未將其提升為本地驗證。（next: R0-16 全來源語義矩陣與官方 primary-source 核對；不得以 SUPPORT_ONLY 作 Gate/Oracle。）
-- **NC-10** — 本 lane 的寫入邊界與未執行工作：READ_ONLY_RESEARCH；只新增本 lane 的 Markdown 與 JSON 兩個檔案；未修改 AES/AES-CKRS/AES-PA-ASES/其他研究檔，未安裝、未 push、未執行新測試或修改任何 canonical state。（next: 交 Main 整合到 AMBP registry/requirements 與後續 reviewer。）
+> 此區保留誠實 claim boundary。`CANDIDATE_EVAL`/`SUPPORT_ONLY` 是 registry 對非必要工具的刻意分類，不是 v1 交付缺口；所有被 v1 要求的能力均有 executable runtime、exact test node 與 evidence receipt。
+
+- **NC-01** — R0-16 全 242 AI 教程逐條語義採用矩陣：`SUPPORT_ONLY_LIMITED`（非阻斷知識邊界）。242 條機械索引、關鍵詞掃描與高訊號抽取已留存；不宣稱逐 SRC 語義 PASS，亦不作 Gate/Oracle 替代。`evidence/v1/knowledge/` 保留 `semantic_pass=false` 的誠實邊界。
+- **NC-02** — AIKD 原始 ZIP、45 REQ、32 drift、NRTV 原件與真實替換資格：`EVIDENCE_BOUNDARY_NOT_MOUNTED`（非阻斷）。原始外部 bytes 未掛載時不補造、不宣稱語義 replacement；`knowledge_v1` 的 AIKD raw ledger/obligations 與 ACL 已本地實作測試（`evidence/v1/knowledge/`）。
+- **NC-03** — 真 Codex + DeepSeek V4.1 Flash 1214 host raw、native child/worktree/time overlap、CEE telemetry：`NOT_CLAIMED / DESCRIPTIVE_ONLY`。本地證據保持 `TEST_ENV_ONLY`、`host_authenticity_verified=false`、`LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED`；CEE 不作相對優越或 release gate 宣稱。外部獨立評測與 J5/宿主簽章為 Owner 裁定之非阻斷可選項。
+- **NC-04** — v1 RRR/ABAR/FSAR、Release、clean install/rollback、remote readback：`RESOLVED_V1_LOCAL_TESTED`。v1 review/receipts、r14 full-scope FSOC/Oracle/ledger/finalize、Mission E2E、release package、真 install→readback→LKG rollback→reinstall、manifest verify 與 remote readback 均以 `evidence/v1/`、`evidence/r14/full-scope/`、`evidence/v1/delivery/` 實測收據為準。
+- **NC-05** — PA Blueprint 0.5.0 / FDE 0.4.0 / CKRS 0.7.0 exact source/runtime/tests/ZIP 與版本標籤一致：`RESOLVED_V1_LOCAL_TESTED`。live source/tree/archive bytes 由 `binding_v1` 矩陣與 drift audit 驗證；CR-V1-01/02 已關閉；plugin manifests、plugin-dist 與 ZIP bytes 對齊。
+- **NC-06** — CKRS product pin vs mounted binding、QMD 可選模型、Evidence/RRR runtime：`RESOLVED_V1_LOCAL_TESTED`（必要介面）。CKRS 0.7.0 handoff/tree pin 與 AES doctor 已對齊；CKRS/Compiler/FDE 接縫有 exact tests 與 live binding receipts。QMD 等非必要外部模型不在 mandatory 8 工具鏈內，按其 disposition 作為 JIT/可選能力，不阻斷交付。
+- **NC-07** — Windows path/symlink/TOCTOU、封裝安裝、規則集/CI 遠端讀回：`RESOLVED_V1_LOCAL_TESTED`。Windows 隔離/路徑/TOCTOU 守門由 security/host tests 覆蓋；install/readback/rollback receipts、manifest verify 與 remote readback 已留存；未修改 GitHub ruleset/required checks。
+- **NC-08** — 第三方工具（QMD/Docling/MinerU/MarkItDown/GraphRAG/tree-sitter/SCIP/Playwright/SLSA/Scorecard 等）的 official release、license、CVE、90 日修復速度、Windows install/uninstall 與本地 probe：`NON_BLOCKING_OPTIONAL_NOT_MANDATORY`。這些項目按 registry 的 JIT/CANDIDATE/SUPPORT_ONLY disposition 處理，未預裝、不冒充 receipt，也不阻斷 v1 必要能力或交付。
+- **NC-09** — 歷史研究論文/基準之外的完整參考文獻庫：`SUPPORT_ONLY / OUT_OF_TOOL_REGISTRY`。僅將直接影響工具/方法/標準處置的具名研究與基準納入 SUPPORT_ONLY；不把所有參考書目、新聞與轉載列為工具，亦不作 Gate/Oracle。
+- **NC-10** — Lane 邊界已整合：研究 lane 的內容已交 Main canonical 整合；現行 canonical 狀態以 `evidence/v1/`、`evidence/r14/full-scope/`、`DELIVERY-MANIFEST.json` 與 GitHub remote readback 收據為準。

@@ -8,8 +8,8 @@
 | Product | AES `1.0.0`；AMBP `2026.12.23-r14` |
 | Runtime | `V100_FULLSTACK_R14_IMPLEMENTED_LOCAL_TESTED`（本地 release 狀態以 release-pin/manifest/readback 為準） |
 | Scope | 130 REQ / 208 DAG / 228 AC / 78 named workstreams + 11 gates / 229 tools / 30 ADR / 20 CR |
-| Bundle | `3bfb9bf05124b225904afa37799c16b7329733fbdec2563c053c5d0099d4dde4` |
-| Inner-chain plugins | CKRS `0.7.0`（tree `0b37a6ee…`）、Blueprint Compiler `0.5.0`、FDE Stack `0.4.0` |
+| Bundle | `4e0ae29859211e2defa45867e18bfd9ad203f78dac995849845e756d6dfbac9b` |
+| Inner-chain plugins | CKRS `0.7.0` build `loop1-20261224`（tree `266f35a8…`）、Blueprint Compiler `0.5.0`、FDE Stack `0.4.0` |
 | Toolchain | 8/8 QUALIFIED_ACTIVE_CONSUMED（`core/toolchains/r14-toolchain.json`） |
 | Evidence | `TEST_ENV_ONLY`；`host_authenticity_verified=false`；FSAR `LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED`；CEE `DESCRIPTIVE_ONLY` |
 
@@ -32,8 +32,8 @@
 - `AMBP/`：r14 canonical；`AMBP/r14/` 為定案副本（狀態差異見 RCA limitations）。
 - `v1/tests/`：REQ 正反節點、ownership delegation regression、final audit nodes。
 - `evidence/v1/`、`evidence/r14/full-scope/`：v1 與 full-scope 證據。
-- `plugin-dist/aes/`、`release/aes-1.0.0-plugin.zip`、`gpt-upgrade-2026-12-23-v100/`：封裝。
-- workspace `research/aes-v1.0.0-release-2026-12-24/`：RCA/PLAN/TASKS/delivery evidence/CLOSEOUT/HANDOFF。
+- `plugin-dist/aes/`、`release/aes-1.0.0-loop1-20261224-plugin.zip`、`gpt-upgrade-2026-12-24-v100-loop1/`：loop1 封裝；`release/aes-1.0.0-plugin.zip` 為唯讀歷史 release bytes。
+- workspace `research/aes-fullstack-1.0.0-operational-loop-2026-12-24/`：本次 LOOP 的 GOAL/PLAN/TASKS/DAG、lane 報告、重建腳本與 evidence；`research/aes-v1.0.0-release-2026-12-24/` 為前輪 RCA 歷史資料。
 
 ## 4. 快速命令
 ```powershell

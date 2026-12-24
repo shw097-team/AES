@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "kind": "AES_V1_REVIEWER_OUTPUT",
+  "profile": "FSAR",
+  "reviewer_context_id": "fresh-fsar-loop1-2026-12-24",
+  "maker_context_id": "main-aes-v1",
+  "verdict": "REJECT",
+  "blocking_findings": [
+    {
+      "id": "FSAR-L1-B01",
+      "severity": "BLOCKING",
+      "title": "Expired grant/lease strands GRANTED ticket until the later ticket expiry",
+      "locator": "AES/src/aes/orchestrator.py:329-349,378-405,466-491",
+      "detail": "_reap_expired expires grants and releases leases, but does not release/expire a ticket whose bound grant expired while the ticket lifetime remains. issue_ticket skips state GRANTED, issue_grant only accepts ISSUED, and no result exists to merge. Reproduced with ticket expires_at=1010 and grant expires_at=1006: at now=1007 issue_ticket returned done=false/waiting=true/ticket=null with grant EXPIRED, lease RELEASED, ticket GRANTED; only at now=1011 did reissue succeed. Violates lease/grant/ticket expiry release and no-deadlock requirement."
+    },
+    {
+      "id": "FSAR-L1-B02",
+      "severity": "BLOCKING",
+      "title": "CKRS ZIP bytes are not compared to lock pin; altered non-required ZIP content passes binding",
+      "locator": "AES/src/aes/binding_v1.py:151-166,312-317,365-381,439-482; AES/core/AES.lock.json:components.AES-CKRS.plugin_archive_sha256",
+      "detail": "_plugin_entry checks only CKRS manifest hash and four required runtime paths; verify_version_matrix never compares ckrs.archive_sha256 with lock plugin_archive_sha256. A temp copy of the CKRS ZIP with altered non-required README bytes (SHA 5105a6cd... vs pinned bad94f3e...) returned errors=[] and runtime_files_verified=true with archive_version 0.7.0. Non-required runtime files such as ckrs_runtime/cli.py could likewise be changed, so altered/old bytes can masquerade under the current version check despite REQ-AES-107/CR-V1-01/02."
+    },
+    {
+      "id": "FSAR-L1-B03",
+      "severity": "BLOCKING",
+      "title": "AMBP v1 DAG write scopes are invalid/broad and ownership audit fails to detect them",
+      "locator": "AES/AMBP/dag.tsv:T138,T150-T208; AES/AMBP/r14/dag.tsv; AES/AMBP/bundle/dag.tsv; AES/src/aes/v1_audit.py:391-417",
+      "detail": "T138 names nonexistent v1/tests/test_bundle_gate_fail_closed.py while actual test is tests/test_bundle_gate_fail_closed.py. T150-T161 use whole AES-CKRS plus nonexistent 'input corpus'; T162-T173 nonexistent AES-PA-ASES/compiler; T174-T185 nonexistent AES-PA-ASES/fde plus broad tests/release; T186-T197 nonexistent root-level round_guard.py/orchestration.py; T198-T208 non-path checks/delivery plus broad evidence/v1. audit_single_owner only checks for a v1/tests token and selected broad tokens through T149, so it returned PASS. Root/r14/bundle copies are identical; claims in README/CLOSEOUT/RELEASE/AMBP README that v1 scopes were narrowed to actual task files are false."
+    }
+  ],
+  "advisory_findings": [
+    {
+      "id": "FSAR-L1-A01",
+      "title": "Stale checker-negative description in AMBP READMEs and packaged runtime",
+      "locator": "AES/AMBP/README.md:10; AES/AMBP/r14/README.md:10; AES/plugin-dist/aes/runtime/AMBP/README.md:10",
+      "detail": "Still claims 4 main cases x 2 variants and script_sha256 a8d00ee..., while current evidence/v1/checker-negative-tests.json has eight named cases and no script_sha256 field."
+    },
+    {
+      "id": "FSAR-L1-A02",
+      "title": "Generic-password secret pattern can be bypassed by a benign marker anywhere on the line",
+      "locator": "AES/src/aes/security_v1.py:30-44; AES/scripts/secret_scan.py:54-68",
+      "detail": "Any line containing SYNTHETIC/PLACEHOLDER/EXAMPLE/DUMMY/FIXTURE suppresses a generic_password match, including a real assignment with a trailing comment. Exact-local-token check remains active and no secrets were found, but the exemption should be narrowed to known fixture forms."
+    },
+    {
+      "id": "FSAR-L1-A03",
+      "title": "release_zip_path missing-pin fallback does not match documented fail-closed sentinel",
+      "locator": "AES/src/aes/trust_anchors.py:48-66",
+      "detail": "When core/release-pin.json is absent, rel remains the historical release/aes-1.0.0-plugin.zip rather than resolving to a nonexistent sentinel as the docstring states. full_scope separately rejects RELEASE_PIN_MISSING, so this is defense-in-depth only; make the helper fail closed itself."
+    }
+  ],
+  "subject_digest": "23116c38fe0918ba2ced6b38fbd2b419a26fc2572410f7254fefd7735c6ad13b",
+  "plan_digest": "620638b402e86fefec1651fcb41d3333de86177866b590ae07f192a9c7644fed",
+  "oracle_digest": "b685faa2522ce241b135fd73ea7f4a87e48bb57538c4ceb8da9397d296d5ed43",
+  "raw_ref": "evidence/v1/review/fsar-raw.md",
+  "raw_sha256": "7db10ed640a262f0d838331aee003ebc2e9d19307cbfe55729a680b19b69aaa2",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "axes": [
+    {
+      "axis": "identity_and_digests",
+      "status": "PASS",
+      "note": "subject_digest 23116c38... (336 files), plan_digest 620638b4..., oracle_digest b685faa2..., scope_digest 1a8374b5... all independently matched; no __pycache__ or .pyc under AES."
+    },
+    {
+      "axis": "ownership_and_inner_chain",
+      "status": "PASS",
+      "note": "AES domain modules are thin adapters; CKRS/PA canonical modules exist; child_runtime pins tree/runtime digest and fails closed for invalid explicit roots/ambiguous trees; child worktrees clean; inner-chain tests 3 passed CKRS and 10 passed PA; loop1 child commits/tags match."
+    },
+    {
+      "axis": "state_machine",
+      "status": "FAIL",
+      "note": "PA topological DAG, scope normalization, attempt/round bindings, revise cleanup, and MISSION acceptance cleanup passed, but B01 proves grant/lease expiry before ticket expiry strands a GRANTED ticket and deadlocks issue_ticket until ticket expiry."
+    },
+    {
+      "axis": "fail_closed_and_security",
+      "status": "FAIL",
+      "note": "Bundle gate, RoundGuard legacy terminal, sealed FSAR final_gate, loop_audit bundle check and ZIP-member secret scanning are substantive; independent scans found 0 secrets. B02 remains a fail-open CKRS archive pin gap; A02/A03 are advisory hardening gaps."
+    },
+    {
+      "axis": "ambp_and_governance",
+      "status": "FAIL",
+      "note": "Bundle digests, 6-member exact profile, root/r14 33-file mirror, v1 AC executable nodes, 89-row workstream evidence, 354 resolvable test nodes, 20 CR closure child citations, and 13/13 current audits were checked. B03 invalidates the v1 DAG write-scope governance claim; audit_single_owner does not catch it."
+    },
+    {
+      "axis": "release_versions_and_docs",
+      "status": "FAIL",
+      "note": "Actual AES/PA/CKRS loop1 archive hashes, GPT SHA256SUMS, 151-file AES ZIP tree equality, child commits/tags/trees, PA runtime digest and CKRS raw/LF trees all match. B02 prevents CKRS archive tamper detection; A01 stale checker-negative doc claim. Docs preserve TEST_ENV_ONLY, host_authenticity_verified=false, no J5/external-eval PASS claim."
+    },
+    {
+      "axis": "pre_finalization_ordering",
+      "status": "PASS",
+      "note": "Stale full-scope ledger/binding/acceptance/fsar-review, review.json, final-gate.json, DELIVERY-MANIFEST, manifest-verify and trust-store anchor were not accepted as current; read-only final_gate correctly failed on old review digests. Ordering expected; no finalization performed by reviewer."
+    }
+  ]
+}

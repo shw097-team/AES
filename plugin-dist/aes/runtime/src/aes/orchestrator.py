@@ -13,6 +13,7 @@ import json
 import re
 import secrets
 import time
+import csv
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -325,6 +326,44 @@ def _require_active_grant_for_ticket(con, ticket_id: str, now_epoch: float):
     return row
 
 
+def _reap_expired(con, mission_id: str, now_epoch: float) -> dict:
+    """Persist expiry transitions so stale tickets/grants/leases cannot deadlock a lane."""
+    expired_tickets = con.execute(
+        "UPDATE dispatch_tickets SET state='EXPIRED' "
+        "WHERE mission_id=? AND state IN ('ISSUED','GRANTED') AND expires_at<=?",
+        (mission_id, now_epoch),
+    ).rowcount
+    released_leases = con.execute(
+        "UPDATE lane_leases SET state='RELEASED' "
+        "WHERE mission_id=? AND state='ACTIVE' AND expiry<=?",
+        (mission_id, now_epoch),
+    ).rowcount
+    expired_grants = con.execute(
+        "UPDATE execution_grants SET state='EXPIRED', state_revision=state_revision+1 "
+        "WHERE mission_id=? AND state='ACTIVE' AND expires_at<=?",
+        (mission_id, now_epoch),
+    ).rowcount
+    # A GRANTED ticket whose bound grant/lease expired before the ticket's own
+    # expires_at has no executable path: it is not ISSUED (cannot grant), has
+    # no result (cannot merge), and issue_ticket skips GRANTED.  Close that
+    # intermediate window in the same reaper transaction so a fresh ticket can
+    # be issued immediately once the grant/lease is no longer live.
+    stranded_tickets = con.execute(
+        "UPDATE dispatch_tickets SET state='EXPIRED' "
+        "WHERE mission_id=? AND state='GRANTED' AND NOT EXISTS ("
+        "SELECT 1 FROM execution_grants g JOIN lane_leases l ON l.lease_id=g.lease_id "
+        "WHERE g.ticket_id=dispatch_tickets.ticket_id AND g.state='ACTIVE' "
+        "AND g.expires_at>? AND l.state='ACTIVE' AND l.expiry>? "
+        "AND l.grant_id=g.grant_id)",
+        (mission_id, now_epoch, now_epoch),
+    ).rowcount
+    expired_tickets += stranded_tickets
+    if expired_tickets or released_leases or expired_grants:
+        bump_revision(con)
+    return {"expired_tickets": expired_tickets, "expired_grants": expired_grants,
+            "released_leases": released_leases}
+
+
 def issue_ticket(state_path: str | Path, mission_id: str, activation=None, *,
                  expires_seconds: float = 300, now: float | None = None,
                  actor: str = "main") -> dict:
@@ -351,6 +390,7 @@ def issue_ticket(state_path: str | Path, mission_id: str, activation=None, *,
                 or plan_row["revision"] != stored_act["plan_revision"]
                 or plan_row["digest"] != stored_act["plan_digest"]):
             raise AESError("PLAN_REVISION_STALE", "PlanRevision 已變更；需重新 activation")
+        _reap_expired(con, mission_id, current_time)
         task_results = {r["task_id"]: r["status"] for r in con.execute(
             "SELECT task_id,status FROM task_results WHERE plan_id=? AND plan_revision=?",
             (plan["plan_id"], plan["revision"])).fetchall()}
@@ -358,7 +398,7 @@ def issue_ticket(state_path: str | Path, mission_id: str, activation=None, *,
             "SELECT task_id,state FROM dispatch_tickets WHERE mission_id=? "
             "AND plan_id=? AND plan_revision=?",
             (mission_id, plan["plan_id"], plan["revision"])).fetchall()}
-        terminal = {"APPLIED", "MERGED", "ACCEPTED"}
+        terminal = {"APPLIED", "MERGED", "ACCEPTED", "DONE"}
         if all(task_results.get(t["task_id"]) in terminal for t in plan["tasks"]):
             return {"ok": True, "done": True, "ticket": None, "mission_id": mission_id}
         tasks_by_id = {t["task_id"]: t for t in plan["tasks"]}
@@ -463,6 +503,7 @@ def issue_grant(state_path: str | Path, ticket, *, actor: str = "main",
             raise AESError("TASK_NOT_FOUND", "ticket task 不在 current PlanRevision")
         if task["lane_id"] != t["lane_id"] or _norm_scope_input(task["write_scope"]) != _norm_scope_input(t["write_scope"]):
             raise AESError("TICKET_SCOPE_MISMATCH", "ticket 與 PlanRevision task lane/scope 不符")
+        _reap_expired(con, t["mission_id"], current_time)
         existing_lease = con.execute(
             "SELECT lease_id FROM lane_leases WHERE lane_id=? AND state='ACTIVE' AND expiry>?",
             (t["lane_id"], current_time)).fetchone()
@@ -901,12 +942,37 @@ def merge(state_path: str | Path, delegation, merge_commit: str, *,
                 return {"ok": True, "delegation": json.loads(drow["receipt_json"]), "reused": True}
             raise AESError("MERGE_CONFLICT", "delegation 已 merge 到不同 commit")
         _require_mission_open(con, d["mission_id"])
-        _require_active_grant_for_ticket(con, d["ticket_id"], _now_epoch())
         tr = con.execute(
             "SELECT * FROM task_results WHERE plan_id=? AND plan_revision=? AND task_id=?",
             (d["plan_id"], d["plan_revision"], d["task_id"])).fetchone()
         if tr is None or tr["ticket_id"] != d["ticket_id"]:
             raise AESError("RESULT_REQUIRED", "merge 前必須有 record-result")
+        try:
+            _require_active_grant_for_ticket(con, d["ticket_id"], _now_epoch())
+        except AESError:
+            # A result recorded before expiry remains mergeable after the
+            # grant/lease expires, so RESULT_RECORDED can never deadlock.
+            ticket_row = con.execute(
+                "SELECT state FROM dispatch_tickets WHERE ticket_id=?",
+                (d["ticket_id"],)).fetchone()
+            recorded = _parse_ts(tr["updated_at"], "task_result.updated_at").timestamp()
+            grants = con.execute(
+                "SELECT * FROM execution_grants WHERE ticket_id=? ORDER BY rowid DESC",
+                (d["ticket_id"],)).fetchall()
+            lease_ok = False
+            for grow in grants:
+                lrow = con.execute(
+                    "SELECT * FROM lane_leases WHERE lease_id=?",
+                    (grow["lease_id"],)).fetchone()
+                if (ticket_row is not None and ticket_row["state"] == "RESULT_RECORDED"
+                        and lrow is not None
+                        and lrow["grant_id"] == grow["grant_id"]
+                        and recorded <= float(grow["expires_at"])
+                        and recorded <= float(lrow["expiry"])):
+                    lease_ok = True
+                    break
+            if not lease_ok:
+                raise
         now_iso = utcnow()
         merged = dict(d)
         merged.update({"status": "MERGED", "merged_commit": merge_commit,
@@ -927,7 +993,7 @@ def merge(state_path: str | Path, delegation, merge_commit: str, *,
         con.execute("UPDATE dispatch_tickets SET state='MERGED' WHERE ticket_id=?",
                     (d["ticket_id"],))
         con.execute("UPDATE execution_grants SET state='CONSUMED', state_revision=state_revision+1 "
-                    "WHERE ticket_id=? AND state='ACTIVE'", (d["ticket_id"],))
+                    "WHERE ticket_id=? AND state IN ('ACTIVE','EXPIRED')", (d["ticket_id"],))
         con.execute("UPDATE lane_leases SET state='RELEASED' WHERE grant_id IN "
                     "(SELECT grant_id FROM execution_grants WHERE ticket_id=?) "
                     "AND state='ACTIVE'", (d["ticket_id"],))
@@ -959,9 +1025,13 @@ def verify_reviewer_receipt(receipt: dict, *, candidate_digest: str,
     if receipt.get("fresh_context") is not True:
         raise AESError("REVIEWER_RECEIPT_INVALID", "reviewer 必須是新 context/session")
     ctx = require_str(receipt.get("reviewer_context_id"), "REVIEWER_RECEIPT_INVALID", "reviewer_context_id")
-    maker = maker_context_id or receipt.get("maker_context_id")
-    if not isinstance(maker, str) or not maker.strip() or maker == ctx:
+    if not isinstance(maker_context_id, str) or not maker_context_id.strip():
+        raise AESError("REVIEWER_RECEIPT_INVALID", "maker_context_id 必須由 acceptance 明確提供")
+    maker = maker_context_id
+    if maker == ctx:
         raise AESError("REVIEWER_RECEIPT_INVALID", "maker 自審或同 context 不得 ACCEPT")
+    if receipt.get("maker_context_id") not in (None, maker):
+        raise AESError("REVIEWER_RECEIPT_INVALID", "reviewer receipt maker_context_id 不符")
     if receipt.get("candidate_digest") != candidate_digest:
         raise AESError("REVIEWER_RECEIPT_INVALID", "candidate_digest 不符")
     if receipt.get("plan_digest") != plan_digest or receipt.get("oracle_digest") != oracle_digest:
@@ -991,16 +1061,19 @@ def verify_accept(state_path: str | Path, acceptance,
         raise AESError("ACCEPTANCE_RECEIPT_INVALID", "AcceptanceReceipt digest 不符")
     for key in ("mission_id", "activation_id", "plan_id", "plan_digest",
                 "goal_digest", "subject_digest", "oracle_digest", "test_raw_ref",
-                "fresh_review_ref"):
+                "fresh_review_ref", "maker_context_id"):
         require_str(acc.get(key), "ACCEPTANCE_RECEIPT_INVALID", key)
-    for key in ("subject_digest", "plan_digest", "goal_digest", "oracle_digest"):
-        require_hex64(acc[key], "ACCEPTANCE_RECEIPT_INVALID", key)
+    for key in ("subject_digest", "plan_digest", "goal_digest", "oracle_digest",
+                "test_raw_sha256"):
+        require_hex64(acc.get(key), "ACCEPTANCE_RECEIPT_INVALID", key)
     acc_pr = acc.get("plan_revision")
     if isinstance(acc_pr, bool) or not isinstance(acc_pr, int) or acc_pr < 1:
         raise AESError("ACCEPTANCE_RECEIPT_INVALID", "plan_revision 必須正整數")
     cases = acc.get("exact_cases")
     if not isinstance(cases, list) or not cases or len(set(cases)) != len(cases):
         raise AESError("ACCEPTANCE_RECEIPT_INVALID", "exact_cases 必須是非空且唯一")
+    if any(not isinstance(c, str) or not c.strip() for c in cases):
+        raise AESError("ACCEPTANCE_RECEIPT_INVALID", "exact_cases 必須是非空字串")
     scope = acc.get("acceptance_scope", "TASK")
     if scope not in ("TASK", "PHASE", "MISSION"):
         raise AESError("ACCEPTANCE_RECEIPT_INVALID", "acceptance_scope 必須是 TASK/PHASE/MISSION")
@@ -1011,8 +1084,26 @@ def verify_accept(state_path: str | Path, acceptance,
         raise AESError("ACCEPTANCE_RECEIPT_INVALID", "round_no 必須 1..3")
     test_raw = _resolve_ref(acc["test_raw_ref"], base_dir, "ACCEPTANCE_RECEIPT_INVALID")
     test_raw_digest = hashlib.sha256(test_raw.read_bytes()).hexdigest()
-    if acc.get("test_raw_sha256") is not None and acc["test_raw_sha256"] != test_raw_digest:
+    if acc["test_raw_sha256"] != test_raw_digest:
         raise AESError("ACCEPTANCE_RECEIPT_INVALID", "test_raw hash 不符")
+    _resolve_ref(acc["fresh_review_ref"], base_dir, "ACCEPTANCE_RECEIPT_INVALID")
+    if scope in ("TASK", "PHASE"):
+        known_cases = set()
+        for candidate in (
+            base_dir / "AMBP" / "acceptance" / "cases.tsv",
+            Path(__file__).resolve().parents[2] / "AMBP" / "acceptance" / "cases.tsv",
+        ):
+            if candidate.is_file():
+                with candidate.open(encoding="utf-8") as fh:
+                    reader = csv.DictReader(fh, delimiter="\t")
+                    known_cases = {row.get("case_id") for row in reader
+                                   if isinstance(row.get("case_id"), str)}
+                break
+        if not known_cases:
+            raise AESError("ACCEPTANCE_RECEIPT_INVALID", "找不到 TASK/PHASE oracle case registry")
+        if any(c not in known_cases for c in cases):
+            raise AESError("ACCEPTANCE_RECEIPT_INVALID",
+                           "TASK/PHASE exact_cases 不在 frozen oracle case registry")
     # Reviewer receipt can be nested, passed explicitly, or referenced by file.
     if reviewer_receipt is None and isinstance(acc.get("reviewer_receipt"), dict):
         rr = acc["reviewer_receipt"]
@@ -1023,7 +1114,7 @@ def verify_accept(state_path: str | Path, acceptance,
         rr = ledger.read_json_file(rp, "REVIEWER_RECEIPT_INVALID")
     verify_reviewer_receipt(rr, candidate_digest=acc["subject_digest"],
                             plan_digest=acc["plan_digest"], oracle_digest=acc["oracle_digest"],
-                            base_dir=base_dir, maker_context_id=acc.get("maker_context_id"))
+                            base_dir=base_dir, maker_context_id=acc["maker_context_id"])
     full_result = None
     full_bundle = None
     if scope == "MISSION":
@@ -1172,6 +1263,23 @@ def verify_accept(state_path: str | Path, acceptance,
              binding["digest"], binding["created_at"]),
         )
         if scope == "MISSION":
+            # Terminal MISSION acceptance must not leave live execution
+            # authority behind (grants/leases/tickets are closed atomically).
+            con.execute(
+                "UPDATE execution_grants SET state='REVOKED', state_revision=state_revision+1 "
+                "WHERE mission_id=? AND state='ACTIVE'",
+                (acc["mission_id"],),
+            )
+            con.execute(
+                "UPDATE lane_leases SET state='RELEASED' "
+                "WHERE mission_id=? AND state='ACTIVE'",
+                (acc["mission_id"],),
+            )
+            con.execute(
+                "UPDATE dispatch_tickets SET state='REVOKED' "
+                "WHERE mission_id=? AND state IN ('ISSUED','GRANTED','RESULT_RECORDED','REISSUE_REQUIRED')",
+                (acc["mission_id"],),
+            )
             con.execute(
                 "INSERT INTO mission_states(mission_id,state,reason,updated_at) VALUES(?,?,?,?) "
                 "ON CONFLICT(mission_id) DO UPDATE SET state='ACCEPTED',"

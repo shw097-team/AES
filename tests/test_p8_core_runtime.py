@@ -183,19 +183,16 @@ def test_bundle_profile_version_default_declared_and_variant(tmp_path):
     assert res["ok"] is True and res["profile_version"] == 1
     assert res["member_profile"] == paases_bridge.DEFAULT_MEMBER_PROFILE
 
-    # legal variant without optional discovery.json
+    # six-payload contract: discovery.json is required
     dst = _copy_bundle(tmp_path, "no-discovery")
     (dst / "discovery.json").unlink()
     bp = dst / "bundle.json"
     bundle = json.loads(bp.read_text(encoding="utf-8"))
     bundle["files"] = [f for f in bundle["files"] if f["path"] != "discovery.json"]
-    cbody = {k: v for k, v in bundle.items()
-             if k not in ("bundle_digest", "content_digest", "created_at")}
-    bundle["content_digest"] = canonical_digest(cbody)
-    bbody = {k: v for k, v in bundle.items() if k != "bundle_digest"}
-    bundle["bundle_digest"] = canonical_digest(bbody)
     _write_json(bp, bundle)
-    assert paases_bridge.verify_bundle(dst)["ok"] is True
+    with pytest.raises(AESError) as e:
+        paases_bridge.verify_bundle(dst)
+    assert e.value.code in ("BUNDLE_INVALID", "BUNDLE_DIGEST_MISMATCH")
 
     # declared known profile is accepted once digest-bound
     dst2 = _copy_bundle(tmp_path, "declared")

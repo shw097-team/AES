@@ -11,7 +11,7 @@ WS = Path(r"C:\Projects\Agent_Workspace\AES_Workspace").resolve()
 AES = WS / "AES"
 sys.path.insert(0, str(AES / "src"))
 
-from aes import full_scope  # noqa: E402
+from aes import full_scope, trust_anchors  # noqa: E402
 from aes.control_ledger import canonical_digest  # noqa: E402
 
 
@@ -76,7 +76,9 @@ def main() -> int:
             for p in sorted(d.rglob("*")):
                 if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc":
                     evidence_pins[p.relative_to(AES).as_posix()] = sha(p)
-    zp = AES / "release/aes-1.0.0-plugin.zip"
+    zp = trust_anchors.release_zip_path(AES)
+    if not zp.is_file():
+        raise SystemExit(f"current release ZIP missing: {zp}")
     anchor = {
         "schema_version": 1,
         "kind": "AES_EXTERNAL_TRUST_ANCHOR",

@@ -89,10 +89,19 @@ def audit_loop(root: str | Path, *, toolchain_path: str | None = None,
     try:
         sources_p = root / "AMBP" / "sources.json"
         cases_p = root / "AMBP" / "acceptance" / "cases.tsv"
+        from . import paases_bridge
+        bundle_ok = False
+        try:
+            bres = paases_bridge.verify_bundle(root / "AMBP" / "bundle")
+            bundle_ok = bres.get("ok") is True
+        except AESError as exc:
+            cerrs_extra = [f"BUNDLE:{exc.code}"]
+        else:
+            cerrs_extra = [] if bundle_ok else ["BUNDLE:VERIFY_FAILED"]
         sources, sdig = closure.read_sources(sources_p)
         rows, cdig = closure.read_cases(cases_p)
         contract = closure.project_universe(sources, rows)
-        cerrs = closure.validate_contract(contract)
+        cerrs = closure.validate_contract(contract) + cerrs_extra
         if hashlib.sha256(cases_p.read_bytes()).hexdigest() != full_scope.R12_CASES_TSV_SHA256:
             cerrs.append("CASES_TSV_PIN_MISMATCH")
         contract["source_digest"] = sdig
@@ -108,6 +117,7 @@ def audit_loop(root: str | Path, *, toolchain_path: str | None = None,
             "authority": "STRUCTURAL_ONLY", "can_accept_mission": False,
             "requirements": len(contract["requirements"]),
             "tasks": len(contract["tasks"]), "cases": len(rows),
+            "bundle_ok": bundle_ok,
             "cohort_requirements": sorted(k for k, v in contract["requirements"].items()
                                           if v.get("disposition") == "CARRIED_OPEN"),
             "non_pass_cases": bad,

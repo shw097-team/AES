@@ -128,6 +128,7 @@ def _acceptance(act, gc, reviewer, *, cases, ref, scope="TASK", state_rev=None,
            "goal_digest": gc["canonical_digest"], "subject_digest": "f" * 64,
            "exact_cases": list(cases), "oracle_digest": oracle,
            "test_raw_ref": reviewer["raw_ref"], "fresh_review_ref": reviewer["raw_ref"],
+           "test_raw_sha256": reviewer.get("raw_digest") or reviewer.get("raw_sha256"),
            "round_no": 1, "verdict": "ACCEPTED", "maker_context_id": "maker-1",
            "reviewer_receipt": reviewer, "acceptance_scope": scope}
     if ref is not None:
@@ -232,7 +233,13 @@ def test_oracle_lock_opaque_domain_preserved():
     cand["cases"][0]["expected"] = "render_only"
     cand = full_scope.seal(cand, "contract_digest")
     assert "ORACLE_DOWNGRADE_DENIED" in full_scope.compare_oracle_locks(auth, cand)["errors"]
-    assert "85" not in (ROOT / "src" / "aes" / "full_scope.py").read_text(encoding="utf-8")
+    fs_text = (ROOT / "src" / "aes" / "full_scope.py").read_text(encoding="utf-8")
+    fs_body = "\n".join(
+        line for line in fs_text.splitlines()
+        if not line.startswith(("R12_SOURCES_SHA256", "R12_SCOPE_DIGEST",
+                                "R12_ORACLE_DIGEST", "R12_CASES_TSV_SHA256"))
+    )
+    assert "85" not in fs_body
 
 
 def test_task_phase_acceptance_does_not_close_mission(tmp_path):
@@ -243,7 +250,7 @@ def test_task_phase_acceptance_does_not_close_mission(tmp_path):
     rr.update({"plan_digest": imp["plan_revision"]["digest"], "raw_ref": raw.name,
                "raw_digest": _sha(raw), "raw_sha256": _sha(raw)})
     rr["digest"] = canonical_digest(rr)
-    acc = _acceptance(act, gc, rr, cases=["AC-1"], ref=None, scope="PHASE")
+    acc = _acceptance(act, gc, rr, cases=["AC-AES-52"], ref=None, scope="PHASE")
     r = orchestrator.verify_accept(state, write_json(tmp_path / "acc-phase.json", acc))
     assert r["ok"] and r["accepted"] and r["terminal"] is False
     import sqlite3

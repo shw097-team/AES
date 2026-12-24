@@ -40,8 +40,8 @@
 | T34 | T33 | LOCAL_TESTED（R2-P5/REQ-032）：bounded L3、effect_id/attempt_id、AcceptanceReceipt、telemetry UNKNOWN、budget/no-progress、故障注入；UNKNOWN 不重送、NOT_APPLIED 一次 |
 | T35 | T32 | LOCAL_TESTED（R2-P6/REQ-033）：CKRS v0.5 request/handoff/hash binding、task input_digest 引用、0.6.x 拒；結構完整≠語義品質 |
 | T36 | T34;T35 | LOCAL_TESTED（R2-P7/REQ-034）：PA assure/deliver/install/rollback receipts、fresh ReviewerReceipt、AESIntegrationEvidenceManifest、完整跨核 E2E；缺件/tamper/self-review 拒 |
-| T37 | T36 | PLANNED（R2-P7-PG/REQ-035）：Owner 明示 Promotion Gate 前不得改 main pin/lock/tag/identity；enforcement matrix、claim ceiling、HOLD/license/release 不變 |
-| T38 | T28;T37 | PLANNED（R2-P8/REQ-036）：OIRP/AIKD/SBB/RCA/CEE/CI hardened 各自 CR、可選不阻塞核心；不得新增第五 plugin/runtime/entry/required check；完成後仍不改 HOLD/license/release |
+| T37 | T36 | IMPLEMENTED_LOCAL_TESTED（R2-P7-PG/REQ-035）：Owner 明示 Promotion Gate 前不得改 main pin/lock/tag/identity；enforcement matrix、claim ceiling、HOLD/license/release 不變 |
+| T38 | T28;T37 | IMPLEMENTED_LOCAL_TESTED（R2-P8/REQ-036）：OIRP/AIKD/SBB/RCA/CEE/CI hardened 各自 CR、可選不阻塞核心；不得新增第五 plugin/runtime/entry/required check；完成後仍不改 HOLD/license/release |
 | T39 | T38 | AUTHORIZED_NOW（REQ-037）：AMBP r8 主用＋可執行施工、CR-AES-025、基線凍結、P8 runtime implemented local tested |
 | T40 | T39 | PASS_TESTED（REQ-045）：CKRS 兩紅修復、strict guard 接入 exporter、request/plan/task binding、tree pin 對帳 |
 | T41 | T39 | PASS_TESTED（REQ-038）：同 DB goal binding adoption、binding_json NULL、activation 單一權威；same-DB E2E |

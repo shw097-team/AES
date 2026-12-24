@@ -20,7 +20,11 @@ def effect_id_for(scope: str, goal_digest: str, logical_operation: str,
     scope = require_str(scope, "EFFECT_INVALID", "scope")
     op = require_str(logical_operation, "EFFECT_INVALID", "logical_operation")
     target = require_str(target, "EFFECT_INVALID", "target")
-    raw = f"{scope}|{goal_digest}|{op}|{target}|{semantic_input_digest}"
+    # Effect identity is filesystem-scope identity: apply the same canonical
+    # casefold/slash/relative normalization used by grant/lease verification.
+    norm_scope = _normalize_scope(scope)
+    norm_target = _normalize_scope(target)
+    raw = f"{norm_scope}|{goal_digest}|{op}|{norm_target}|{semantic_input_digest}"
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
@@ -44,7 +48,8 @@ def _latest_attempt(con, effect_id: str, mission_id: str):
 def _validate_grant_lease(con, *, mission_id: str, grant_id: str | None,
                           lease_id: str | None, goal_digest: str,
                           plan_revision: int, lane_id: str, scope: str,
-                          target: str, now_epoch: float) -> None:
+                          target: str, now_epoch: float, effect_id: str,
+                          attempt_id: str, round_no: int) -> None:
     grant_id = require_str(grant_id, "GRANT_REQUIRED", "grant_id")
     lease_id = require_str(lease_id, "GRANT_REQUIRED", "lease_id")
     grow = con.execute("SELECT * FROM execution_grants WHERE grant_id=?",
@@ -62,11 +67,39 @@ def _validate_grant_lease(con, *, mission_id: str, grant_id: str | None,
     except Exception as exc:  # noqa: BLE001
         raise AESError("EFFECT_GRANT_SCOPE_MISMATCH", "grant write_scope 無效") from exc
     norm_target = _normalize_scope(target)
+    norm_scope = _normalize_scope(scope)
     norm_granted = [_normalize_scope(x) for x in granted if isinstance(x, str)]
     if not any(g == "*" or norm_target == g or norm_target.startswith(g + "/")
                for g in norm_granted):
         raise AESError("EFFECT_GRANT_SCOPE_MISMATCH",
                        "effect target 不在 grant write_scope 內")
+    if not any(g == "*" or norm_scope == g or norm_scope.startswith(g + "/")
+               for g in norm_granted):
+        raise AESError("EFFECT_GRANT_SCOPE_MISMATCH",
+                       "effect scope 不在 grant write_scope 內")
+    if not (norm_scope == "*" or norm_target == norm_scope
+            or norm_target.startswith(norm_scope + "/")):
+        raise AESError("EFFECT_GRANT_SCOPE_MISMATCH",
+                       "effect target 不在 caller scope 內")
+    if isinstance(round_no, bool) or not isinstance(round_no, int) or round_no != 1:
+        raise AESError("EFFECT_ATTEMPT_ROUND_INVALID",
+                       "grant 僅綁定 round 1；其他 round 必須重新取得授權")
+    if attempt_id != grow["attempt_id"]:
+        prior = con.execute(
+            "SELECT state FROM effect_attempts WHERE effect_id=? AND mission_id=? ORDER BY rowid",
+            (effect_id, mission_id)).fetchall()
+        last_state = prior[-1]["state"] if prior else None
+        if last_state == "UNKNOWN":
+            raise AESError("UNKNOWN_BLOCKS_RECONCILE", "effect UNKNOWN；先 reconcile 才可續行")
+        if last_state in ("IN_FLIGHT", "AUTHORIZED"):
+            raise AESError("EFFECT_IN_FLIGHT", "effect 已有 IN_FLIGHT attempt")
+        if last_state == "NOT_APPLIED" and len(prior) >= 2:
+            raise AESError("RETRY_EXHAUSTED", "NOT_APPLIED 僅允許一次新 attempt")
+        allowed = (last_state == "APPLIED"
+                   or (last_state == "NOT_APPLIED" and len(prior) == 1))
+        if not allowed:
+            raise AESError("EFFECT_ATTEMPT_MISMATCH",
+                           "attempt_id 必須等於 grant 綁定；僅 APPLIED 重用或 NOT_APPLIED 一次重試例外")
     act = con.execute(
         "SELECT activation_id,state FROM activations WHERE mission_id=?",
         (mission_id,)).fetchone()
@@ -107,7 +140,8 @@ def begin_effect(state_path: str | Path, mission_id: str, *, scope: str,
         _validate_grant_lease(
             con, mission_id=mission_id, grant_id=grant_id, lease_id=lease_id,
             goal_digest=goal_digest, plan_revision=plan_revision,
-            lane_id=lane_id, scope=scope, target=target, now_epoch=time.time())
+            lane_id=lane_id, scope=scope, target=target, now_epoch=time.time(),
+            effect_id=effect_id, attempt_id=attempt_id, round_no=round_no)
         other_mission = con.execute(
             "SELECT mission_id FROM effect_attempts WHERE effect_id=? LIMIT 1",
             (effect_id,)).fetchone()

@@ -12,14 +12,15 @@ def test_req_117_positive(tmp_path):
     assert "authorized_by" not in inspect.signature(effects_v2.begin_effect).parameters
     kw = dict(scope="src/a/file.py", goal_digest=gc["canonical_digest"], logical_operation="write",
               target="src/a/file.py", semantic_input_digest="1"*64, plan_revision=1, round_no=1,
-              lane_id="lane-1", nonce="n1", grant_id=g["grant"]["grant_id"], lease_id=g["lease"]["lease_id"])
+              lane_id="lane-1", nonce=t["ticket"]["single_use_nonce"],
+              grant_id=g["grant"]["grant_id"], lease_id=g["lease"]["lease_id"])
     a = effects_v2.begin_effect(state, "m-vnext", **kw)
     assert a["state"] == "IN_FLIGHT"
     b = effects_v2.complete_effect(state, a["effect_id"], a["attempt_id"], "m-vnext")
     assert b["state"] == "APPLIED"
     c = effects_v2.begin_effect(state, "m-vnext", **kw)
     assert c["state"] == "APPLIED" and c["reused"] is True
-    kw2 = dict(kw, nonce="n2", semantic_input_digest="2"*64)
+    kw2 = dict(kw, semantic_input_digest="2"*64)
     u = effects_v2.begin_effect(state, "m-vnext", **kw2)
     effects_v2.mark_unknown_effect(state, u["effect_id"], u["attempt_id"], "m-vnext", "crash")
     rec = effects_v2.reconcile_effect(state, u["effect_id"], "NOT_APPLIED", "evidence://reconciled", "m-vnext")

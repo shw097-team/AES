@@ -1,0 +1,14 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+____________________________ test_req_130_positive ____________________________
+
+    def test_req_130_positive():
+        summary = v1_audit.run_audits(ROOT)
+>       assert summary["ok"] is True, summary["blocking_findings"]
+E       AssertionError: [{'check': 'source-reverse', 'findings': ['TRACE_SOURCE_REFS_UNRESOLVED:research/aes-ckrs-microrefactor-2026-12-23/res...ullstack-microrefactor-2026-12-23/research-report.md']}, {'check': 'drift', 'findings': ['CHILD_REPO_DIRTY:AES-CKRS']}]
+E       assert False is True
+
+v1\tests\test_req_130_positive.py:9: AssertionError
+=========================== short test summary info ===========================
+FAILED v1/tests/test_req_130_positive.py::test_req_130_positive - AssertionEr...
+1 failed in 4.73s

@@ -1,0 +1,313 @@
+{
+  "lane": "L1 requirements-sources",
+  "verdict": "FAIL_HOLD",
+  "baseline": {
+    "aes_head": "6d38d9628b62ee467151f026543fb2bc81f6372f",
+    "aes_v1_tag_commit": "a02ddca",
+    "ckrs_head": "7104d26814309ac4635366db44775df5d9710447",
+    "pa_ases_head": "633358414f4d98318646799dda250a323e9d4008",
+    "subject_digest": "7c9d74d58b478b8398c0253497097ede49529458dd4e260958822a2cc0ecac70"
+  },
+  "counts": {
+    "p0_blocking": 3,
+    "p1": 4,
+    "advisory": 2,
+    "confirmed_non_blocking": 5
+  },
+  "structural_counts": {
+    "requirements": 130,
+    "dag": 208,
+    "acceptance_cases": 228,
+    "v1_requirements": 24,
+    "v1_acceptance_cases": 51,
+    "cr": 20
+  },
+  "fresh_read_only_checks": {
+    "verify_manifest": {
+      "exit_code": 0,
+      "ok": true,
+      "files_verified": 1336,
+      "missing": [],
+      "unlisted": [],
+      "hash_mismatch": [],
+      "raw": "raw/verify-manifest.txt"
+    },
+    "doctor": {
+      "exit_code": 0,
+      "ok": true,
+      "ckrs_version": "0.7.0",
+      "ckrs_tree": "0b37a6eedb6fdf697f80bc5369d35e63719f40d1fb9f109c85b3e81466f32f7c",
+      "raw": "raw/doctor.txt"
+    },
+    "v1_pytest_read_only_safe_subset": {
+      "command": "python -B -m pytest -o addopts='' -q -p no:cacheprovider --basetemp=<lane>/tmp/pytest-v1 v1/tests -k 'not test_req_130_positive'",
+      "exit_code": 0,
+      "passed": 57,
+      "deselected": 1,
+      "raw": "raw/pytest-v1-excluding-tracked-writer.txt"
+    }
+  },
+  "findings": [
+    {
+      "id": "P0-F1",
+      "severity": "P0_blocking",
+      "title": "Canonical sources.json and blueprint keep all 51 v1 AC verification values as planned while acceptance/cases.tsv says PASS_TESTED",
+      "locators": [
+        "AES/AMBP/MASTER-BLUEPRINT.md:3-4",
+        "AES/AMBP/blueprint/04-implementation-verification.md:402",
+        "AES/AMBP/blueprint/04-implementation-verification.md:448-452",
+        "AES/AMBP/sources.json#/acceptance_cases/177..227/verification",
+        "AES/AMBP/acceptance/cases.tsv:179-229",
+        "AES/AMBP/OWNER-AUTHORIZATION-2026-12-23-v1-loop.md:8"
+      ],
+      "impact_reqs": [
+        "REQ-AES-107",
+        "REQ-AES-108",
+        "REQ-AES-109",
+        "REQ-AES-110",
+        "REQ-AES-111",
+        "REQ-AES-112",
+        "REQ-AES-113",
+        "REQ-AES-114",
+        "REQ-AES-115",
+        "REQ-AES-116",
+        "REQ-AES-117",
+        "REQ-AES-118",
+        "REQ-AES-119",
+        "REQ-AES-120",
+        "REQ-AES-121",
+        "REQ-AES-122",
+        "REQ-AES-123",
+        "REQ-AES-124",
+        "REQ-AES-125",
+        "REQ-AES-126",
+        "REQ-AES-127",
+        "REQ-AES-128",
+        "REQ-AES-129",
+        "REQ-AES-130"
+      ],
+      "impact_acceptance_cases": "AC-AES-178..AC-AES-228",
+      "suggested_fix_locations": [
+        "AES/AMBP/sources.json acceptance_cases[177..227].verification",
+        "AES/AMBP/blueprint/04-implementation-verification.md",
+        "AES/AMBP/bundle/packs/04-implementation-verification.md",
+        "canonical bundle/trace/evidence regeneration"
+      ],
+      "reproduction": "parse AES/AMBP/sources.json acceptance_cases verification prefixes -> planned:51; compare with AES/AMBP/acceptance/cases.tsv V1 rows -> PASS_TESTED:51"
+    },
+    {
+      "id": "P0-F2",
+      "severity": "P0_blocking",
+      "title": "AMBP root and AMBP/r14 mirror declare opposite v1 runtime, AC and CR states",
+      "locators": [
+        "AES/AMBP/README.md:4",
+        "AES/AMBP/r14/README.md:4",
+        "AES/AMBP/acceptance/cases.tsv:179-229",
+        "AES/AMBP/r14/acceptance/cases.tsv:179-229",
+        "AES/AMBP/governance/CR-REGISTER.tsv:1-21",
+        "AES/AMBP/r14/governance/CR-REGISTER.tsv:1-21",
+        "AES/AMBP/IMPLEMENTATION-ENTRY.md:4-10",
+        "AES/AMBP/r14/IMPLEMENTATION-ENTRY.md:4-10",
+        "research/aes-v1.0.0-release-2026-12-24/RCA-OWNERSHIP.md:39",
+        "research/aes-v1.0.0-release-2026-12-24/RCA-OWNERSHIP.md:63",
+        "AES/evidence/v1/review/review.json#/advisory_findings/4"
+      ],
+      "impact_reqs": [
+        "REQ-AES-107",
+        "REQ-AES-110",
+        "REQ-AES-111",
+        "REQ-AES-112",
+        "REQ-AES-113",
+        "REQ-AES-124",
+        "REQ-AES-126",
+        "REQ-AES-129",
+        "REQ-AES-130"
+      ],
+      "impact_acceptance_cases": "AC-AES-178..AC-AES-228",
+      "suggested_fix_locations": [
+        "AES/AMBP/r14 as archived read-only mirror or rebuilt canonical mirror",
+        "additive governance CR/crosswalk for root vs mirror authority"
+      ],
+      "reproduction": "git diff --no-index root vs r14 README, acceptance/cases.tsv, CR-REGISTER.tsv, IMPLEMENTATION-ENTRY.md"
+    },
+    {
+      "id": "P0-F3",
+      "severity": "P0_blocking",
+      "title": "CR closure evidence still points to AES adapters instead of canonical child implementations/tests",
+      "locators": [
+        "AES/AMBP/governance/CR-REGISTER.tsv:8-12,16",
+        "AES/evidence/v1/cr-closure/CR-CLOSURE.json#/crs/CR-V1-07..15/closure_evidence",
+        "AES/src/aes/sbb_v1.py:11-14",
+        "AES/src/aes/compiler_v1.py:11-14",
+        "AES/src/aes/knowledge_v1.py:9-14",
+        "AES/src/aes/delivery_v1.py:11-14",
+        "AES/src/aes/child_runtime.py:1-6",
+        "AES-PA-ASES/src/pa_ases/sbb_v1.py:138",
+        "AES-PA-ASES/src/pa_ases/compiler_v1.py:50",
+        "AES-PA-ASES/src/pa_ases/delivery_v1.py:115",
+        "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py:307"
+      ],
+      "impact_reqs": [
+        "REQ-AES-110",
+        "REQ-AES-111",
+        "REQ-AES-112",
+        "REQ-AES-118",
+        "REQ-AES-128",
+        "REQ-AES-129"
+      ],
+      "impact_acceptance_cases": "AC-AES-184..191, AC-AES-196..201, AC-AES-220..223",
+      "suggested_fix_locations": [
+        "AES/AMBP/governance/CR-REGISTER.tsv",
+        "AES/evidence/v1/cr-closure/CR-CLOSURE.json",
+        "child commit/tag/test/raw receipts in child repo and regenerated AES evidence"
+      ],
+      "reproduction": "inspect CR-V1-07/08/09/10/11/15 closure_evidence and compare with thin adapters in AES/src/aes and canonical child modules/tests"
+    },
+    {
+      "id": "P1-F4",
+      "severity": "P1",
+      "title": "No v1 DAG task write_scope includes v1/tests; E01-E12 scope also blurs AES/child implementation ownership",
+      "locators": [
+        "AES/AMBP/dag.tsv:139-150",
+        "AES/AMBP/dag.tsv:151-198",
+        "AES/AMBP/dag.tsv:199-209",
+        "AES/AMBP/acceptance/cases.tsv:179-229"
+      ],
+      "impact_reqs": [
+        "REQ-AES-108",
+        "REQ-AES-117",
+        "REQ-AES-126",
+        "REQ-AES-130"
+      ],
+      "impact_acceptance_cases": "AC-AES-178..AC-AES-228",
+      "suggested_fix_locations": [
+        "AES/AMBP/dag.tsv",
+        "AES/AMBP/sources.json#/dag",
+        "AES/AMBP/bundle/dag.tsv"
+      ],
+      "reproduction": "rg -n 'v1/tests' AES/AMBP/dag.tsv; inspect T138-T208 write_scope columns"
+    },
+    {
+      "id": "P1-F5",
+      "severity": "P1",
+      "title": "Active DAG/OpenSpec still contain PLANNED tasks and all 208 OpenSpec checkboxes remain unchecked",
+      "locators": [
+        "AES/AMBP/dag.tsv:38-39",
+        "AES/AMBP/openspec/changes/build-aes/tasks.md:39-40",
+        "AES/AMBP/openspec/changes/build-aes/tasks.md:125-210",
+        "AES/AMBP/TRACEABILITY.tsv:36-37",
+        "AES/AMBP/acceptance/cases.tsv:47-48,58-59",
+        "AES/AMBP/OWNER-AUTHORIZATION-2026-12-23-v1-loop.md:8"
+      ],
+      "impact_reqs": [
+        "REQ-AES-035",
+        "REQ-AES-036",
+        "REQ-AES-103",
+        "REQ-AES-126",
+        "REQ-AES-130"
+      ],
+      "impact_acceptance_cases": "AC-AES-46..AC-AES-48, AC-AES-57..AC-AES-59, AC-AES-178..AC-AES-228",
+      "suggested_fix_locations": [
+        "AES/AMBP/dag.tsv",
+        "AES/AMBP/openspec/changes/build-aes/tasks.md",
+        "canonical AMBP builder and active-token negative check"
+      ],
+      "reproduction": "rg -n PLANNED AES/AMBP/dag.tsv AES/AMBP/openspec/changes/build-aes/tasks.md; count Checkbox [ ] in tasks.md"
+    },
+    {
+      "id": "P1-F6",
+      "severity": "P1",
+      "title": "Single Owner/Main canonical writer vs inner-chain owner is conceptually compatible but not enforced as an executable path-ownership contract",
+      "locators": [
+        "AES/AMBP/MASTER-BLUEPRINT.md:55-64",
+        "AES/AMBP/sources.json#/components",
+        "AES/AMBP/dag.tsv:139-150",
+        "AES/AMBP/dag.tsv:187-198",
+        "AES/evidence/v1/audits/summary.json#/checks/single-owner/status",
+        "research/aes-v1.0.0-release-2026-12-24/RCA-OWNERSHIP.md:13-17",
+        "research/aes-v1.0.0-release-2026-12-24/RCA-OWNERSHIP.md:41-43",
+        "research/aes-v1.0.0-release-2026-12-24/RCA-OWNERSHIP.md:63-64"
+      ],
+      "impact_reqs": [
+        "REQ-AES-108",
+        "REQ-AES-111",
+        "REQ-AES-113",
+        "REQ-AES-118",
+        "REQ-AES-119",
+        "REQ-AES-121",
+        "REQ-AES-130"
+      ],
+      "impact_acceptance_cases": "AC-AES-180..181, AC-AES-186..187, AC-AES-190..191, AC-AES-200..201, AC-AES-206..207, AC-AES-224..226",
+      "suggested_fix_locations": [
+        "AES/AMBP/sources.json#/contracts",
+        "AES/AMBP/sources.json#/components",
+        "AES/src/aes/v1_audit.py single-owner audit",
+        "AES/AMBP/MASTER-BLUEPRINT.md ownership section"
+      ],
+      "reproduction": "compare MASTER architecture roles, sources components, DAG write_scope and v1_audit single-owner PASS"
+    },
+    {
+      "id": "P1-F7",
+      "severity": "P1",
+      "title": "Reverse trace to 78 named workstreams/tasks lacks per-workstream test/evidence closure",
+      "locators": [
+        "AES/AMBP/WORKSTREAMS.tsv:1-3",
+        "AES/AMBP/WORKSTREAMS.tsv:79",
+        "AES/AMBP/dag.tsv:139-209",
+        "AES/AMBP/TRACEABILITY.tsv:108-131",
+        "AES/AMBP/acceptance/cases.tsv:179-229"
+      ],
+      "impact_reqs": [
+        "REQ-AES-124",
+        "REQ-AES-126",
+        "REQ-AES-129",
+        "REQ-AES-130"
+      ],
+      "impact_acceptance_cases": "AC-AES-212..213, AC-AES-216..217, AC-AES-222..223, AC-AES-224..228",
+      "suggested_fix_locations": [
+        "AES/AMBP/WORKSTREAMS.tsv",
+        "AES/AMBP/TRACEABILITY.tsv",
+        "new additive workstream closure receipt schema"
+      ],
+      "reproduction": "inspect WORKSTREAMS.tsv columns; inspect REQ-AES-130 trace row; verify absence of per-workstream evidence refs"
+    }
+  ],
+  "advisory": [
+    {
+      "id": "A1",
+      "title": "test_req_130_positive writes tracked evidence and cannot be rerun read-only",
+      "locators": [
+        "AES/v1/tests/test_req_130_positive.py:7-19",
+        "AES/src/aes/v1_audit.py:486-518",
+        "AES/src/aes/v1_audit.py:600-611",
+        "AES/evidence/v1/review/review.json#/advisory_findings/5"
+      ],
+      "suggestion": "add writable staging/out-dir runner and rerun exact node post-finalization"
+    },
+    {
+      "id": "A2",
+      "title": "Review advisory text for manifest/stale subject is out of sync with current clean manifest and current binding digest",
+      "locators": [
+        "AES/evidence/v1/review/review.json#/advisory_findings/1",
+        "AES/evidence/v1/review/review.json#/advisory_findings/2",
+        "AES/evidence/v1/review/review.json#/subject_digest",
+        "AES/evidence/r14/full-scope/binding.json#/subject_digest",
+        "raw/verify-manifest.txt"
+      ],
+      "suggestion": "re-issue review documentation or explicitly close the advisory in the final receipt"
+    }
+  ],
+  "confirmed_non_blocking": [
+    "Owner human authority, Main canonical mission-state writer, and delegated child implementation owners are conceptually compatible when explicitly layered.",
+    "Six domain modules in AES are thin adapters to canonical child runtimes in the current commit.",
+    "Current aes doctor and verify-manifest pass read-only checks (1336 files verified).",
+    "Read-only safe v1 test subset: 57 passed, 1 deselected due protected evidence writer.",
+    "External independent evaluation, J5, host signature, and works licensing are Owner-declared non-blocking optional items; local evidence remains TEST_ENV_ONLY."
+  ],
+  "raw_files": [
+    "raw/doctor.txt",
+    "raw/verify-manifest.txt",
+    "raw/pytest-v1-excluding-tracked-writer.txt",
+    "raw/raw-token-scan.txt"
+  ]
+}

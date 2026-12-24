@@ -4,6 +4,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import posixpath
 import re
 import shutil
 import tempfile
@@ -182,7 +183,7 @@ def audit_integration_regression(root: Path) -> dict:
     if not lineage["ok"]:
         errors.extend(lineage["errors"])
     bundle = compiler_v1.validate_bundle_v1(root / "AMBP/bundle")
-    if bundle["bundle_digest"] != "3bfb9bf05124b225904afa37799c16b7329733fbdec2563c053c5d0099d4dde4":
+    if bundle["bundle_digest"] != "4e0ae29859211e2defa45867e18bfd9ad203f78dac995849845e756d6dfbac9b":
         errors.append("BUNDLE_DIGEST_CHANGED")
     hist_zip = root / "release/aes-0.11.0-plugin.zip"
     if not hist_zip.is_file() or _sha(hist_zip) != "abf8318a1c7c5e1aac5017834f83d22b78d2ae82b86abbdacc3af292edd856ee":
@@ -228,10 +229,36 @@ def audit_requirements_coverage(root: Path) -> dict:
                   if r.get("status") not in ("PASS_TESTED", "DOC_CONTRACT_TESTED", "TESTED")]
     if bad_status:
         errors.append("ACCEPTANCE_NOT_PASS:" + ",".join(bad_status[:5]))
+    evidence_rows = []
+    we_path = root / "AMBP/WORKSTREAMS-EVIDENCE.tsv"
+    if not we_path.is_file():
+        errors.append("WORKSTREAM_EVIDENCE_MISSING")
+    else:
+        with we_path.open(encoding="utf-8") as fh:
+            evidence_rows = list(csv.DictReader(fh, delimiter="\t"))
+        with (root / "AMBP/WORKSTREAMS.tsv").open(encoding="utf-8") as fh:
+            want_ids = {r["id"] for r in csv.DictReader(fh, delimiter="\t")}
+        got_ids = {r.get("workstream_id") for r in evidence_rows}
+        if got_ids != want_ids:
+            errors.append("WORKSTREAM_EVIDENCE_COVERAGE_MISMATCH")
+        for row in evidence_rows:
+            wid = row.get("workstream_id") or "?"
+            if row.get("status") != "IMPLEMENTED_LOCAL_TESTED":
+                errors.append(f"WORKSTREAM_NOT_IMPLEMENTED:{wid}")
+            for node in (row.get("test_node") or "").split(";"):
+                path = node.split("::", 1)[0].strip()
+                if path and not (root / path).is_file():
+                    errors.append(f"WORKSTREAM_TEST_MISSING:{wid}:{path}")
+            for ref in (row.get("evidence_ref") or "").split(";"):
+                ref = ref.strip()
+                if ref and not ((root / ref).exists() or (root.parent / ref).exists()):
+                    errors.append(f"WORKSTREAM_EVIDENCE_REF_MISSING:{wid}:{ref}")
     return _receipt("requirements-coverage", errors, {
         "requirements": len(reqs), "acceptance_rows": len(rows),
         "requirements_without_acceptance": len(missing),
         "acceptance_not_pass": len(bad_status),
+        "workstream_evidence_rows": len(evidence_rows),
+        "workstreams_covered": len({r.get("workstream_id") for r in evidence_rows}),
     })
 
 
@@ -304,6 +331,271 @@ def audit_feasibility(root: Path) -> dict:
     })
 
 
+_BROAD_V1_SCOPE_TOKENS = {
+    "AMBP", "core", "tests", "v1/tests", "scripts", "release", "plugin-dist",
+    "AES-CKRS", "AES-PA-ASES", "evidence", "evidence/v1", "checks", "delivery",
+    "input corpus",
+}
+
+# Only these output/packaging directories are legitimate directory-valued v1
+# write scopes.  Source, test and child-runtime directories must be named by
+# exact file tokens.
+_ALLOWED_V1_DIR_SCOPES = {
+    "evidence/v1/knowledge",
+    "evidence/v1/sbb",
+    "evidence/v1/prefab",
+    "evidence/v1/audits",
+    "evidence/r14/full-scope",
+    "evidence/v1/delivery",
+    "evidence/v1/security",
+    "evidence/v1/process",
+    "plugin-dist/aes",
+    "gpt-upgrade-2026-12-24-v100-loop1",
+}
+
+_REQUIRED_ADAPTER_CAPS = (
+    "knowledge_v1", "oirp_v1", "compiler_v1", "sbb_v1", "fde_v1", "delivery_v1",
+)
+_REQUIRED_CHILD_CRS = {
+    "CR-V1-07", "CR-V1-08", "CR-V1-09", "CR-V1-10",
+    "CR-V1-11", "CR-V1-12", "CR-V1-15",
+}
+
+
+def _scope_path_exists(root: Path, token: str) -> bool:
+    return (root / token).exists() or (root.parent / token).exists()
+
+
+def _scope_path_is_dir(root: Path, token: str) -> bool:
+    return (root / token).is_dir() or (root.parent / token).is_dir()
+
+
+def _dag_signature(rows: list[dict]) -> list[tuple[str, str, str]]:
+    """Order-independent DAG signature that preserves duplicate rows."""
+    return sorted(
+        (str(r.get("task_id") or ""), str(r.get("depends_on") or ""),
+         str(r.get("write_scope") or ""))
+        for r in rows if isinstance(r, dict)
+    )
+
+
+def validate_v1_write_scopes(root: Path, rows: list[dict]) -> list[str]:
+    """Validate every v1 DAG row and write-scope token fail-closed.
+
+    Duplicate or malformed task IDs are errors and every row is validated (no
+    dict-collapse). Scope tokens must be canonical relative POSIX paths with no
+    trailing dot/space aliases, must resolve to existing paths, may not use
+    broad/placeholder tokens, must include an existing regular ``v1/tests/...``
+    file, must not authorize both child repositories, and must name the
+    canonical owner for the child-domain/control families.
+    """
+    errors: list[str] = []
+    seen: set[str] = set()
+    for row in rows:
+        if not isinstance(row, dict):
+            errors.append("OWNERSHIP_DAG_ROW_INVALID")
+            continue
+        tid = row.get("task_id")
+        if not isinstance(tid, str) or not re.fullmatch(r"T\d+", tid):
+            errors.append(f"OWNERSHIP_DAG_TASK_ID_INVALID:{tid!r}")
+            continue
+        if tid in seen:
+            errors.append(f"OWNERSHIP_DAG_DUPLICATE_TASK:{tid}")
+        seen.add(tid)
+        num = int(tid[1:])
+        if num < 138:
+            continue
+        raw_tokens = [x.strip() for x in str(row.get("write_scope") or "").split(";")
+                      if x.strip()]
+        if not raw_tokens:
+            errors.append(f"OWNERSHIP_WRITE_SCOPE_EMPTY:{tid}")
+            continue
+        if len(raw_tokens) != len(set(raw_tokens)):
+            errors.append(f"OWNERSHIP_WRITE_SCOPE_DUPLICATE:{tid}")
+        tokens: list[str] = []
+        for raw in raw_tokens:
+            norm = posixpath.normpath(raw.replace("\\", "/")) if raw else ""
+            segments = raw.replace("\\", "/").split("/") if raw else []
+            canonical = (
+                raw not in (".", "..")
+                and "\\" not in raw
+                and not raw.startswith(("/", "./", "../"))
+                and ":" not in raw.split("/")[0]
+                and norm == raw
+                and not any(seg.endswith((" ", ".")) for seg in segments)
+                and "//" not in raw
+            )
+            if not canonical:
+                errors.append(f"OWNERSHIP_WRITE_SCOPE_NON_CANONICAL:{tid}:{raw}")
+            if (not norm or norm in (".", "..") or norm.startswith(("/", "../"))
+                    or ".." in norm.split("/") or ":" in norm.split("/")[0]):
+                errors.append(f"OWNERSHIP_WRITE_SCOPE_UNSAFE_PATH:{tid}:{raw}")
+                continue
+            if raw in _BROAD_V1_SCOPE_TOKENS or norm in _BROAD_V1_SCOPE_TOKENS:
+                errors.append(f"OWNERSHIP_WRITE_SCOPE_TOO_BROAD:{tid}:{raw}")
+            if not _scope_path_exists(root, norm):
+                errors.append(f"OWNERSHIP_WRITE_SCOPE_PATH_MISSING:{tid}:{raw}")
+            elif _scope_path_is_dir(root, norm):
+                if norm not in _ALLOWED_V1_DIR_SCOPES:
+                    errors.append(
+                        f"OWNERSHIP_WRITE_SCOPE_DIRECTORY_NOT_ALLOWED:{tid}:{raw}")
+            tokens.append(norm)
+        if len(tokens) != len(set(tokens)):
+            errors.append(f"OWNERSHIP_WRITE_SCOPE_DUPLICATE_NORMALIZED:{tid}")
+        has_v1_test = any(
+            t.startswith("v1/tests/") and (root / t).is_file()
+            for t in tokens
+        )
+        if not has_v1_test:
+            errors.append(f"OWNERSHIP_V1_TEST_SCOPE_MISSING:{tid}")
+        has_ckrs = any(t == "AES-CKRS" or t.startswith("AES-CKRS/") for t in tokens)
+        has_pa = any(t == "AES-PA-ASES" or t.startswith("AES-PA-ASES/") for t in tokens)
+        if has_ckrs and has_pa:
+            errors.append(f"OWNERSHIP_DUAL_CHILD_SCOPE:{tid}")
+        if 150 <= num <= 161 and not any(
+                t.startswith("AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/")
+                for t in tokens):
+            errors.append(f"OWNERSHIP_CHILD_CANONICAL_SCOPE_MISSING:{tid}:AES-CKRS")
+        if 162 <= num <= 185 and not any(
+                t.startswith("AES-PA-ASES/src/pa_ases/") for t in tokens):
+            errors.append(f"OWNERSHIP_CHILD_CANONICAL_SCOPE_MISSING:{tid}:AES-PA-ASES")
+        if 186 <= num <= 197 and not any(t.startswith("src/aes/") for t in tokens):
+            errors.append(f"OWNERSHIP_CONTROL_SCOPE_MISSING:{tid}")
+    return errors
+
+
+def validate_ownership_map(root: Path, ownership_map) -> list[str]:
+    """Fail-closed schema + enforcement checks for the ownership map."""
+    errors: list[str] = []
+    if not isinstance(ownership_map, dict):
+        return ["OWNERSHIP_ENFORCEMENT_NOT_OBJECT"]
+    if not ownership_map:
+        errors.append("OWNERSHIP_ENFORCEMENT_EMPTY")
+    if ownership_map.get("kind") != "AES_OWNERSHIP_ENFORCEMENT":
+        errors.append("OWNERSHIP_ENFORCEMENT_KIND_INVALID")
+    if ownership_map.get("authority_owner") != "Owner":
+        errors.append("OWNERSHIP_AUTHORITY_OWNER_INVALID")
+    if ownership_map.get("canonical_state_writer") != "Main":
+        errors.append("OWNERSHIP_CANONICAL_WRITER_INVALID")
+    for section in ("authority_order", "single_owner_scope", "owners",
+                    "capability_owners", "aes_adapters", "child_domain_crs",
+                    "shared_harness", "effective_scope_policy"):
+        if section not in ownership_map:
+            errors.append(f"OWNERSHIP_SECTION_MISSING:{section}")
+    if not isinstance(ownership_map.get("authority_order"), list) \
+            or not ownership_map.get("authority_order"):
+        errors.append("OWNERSHIP_SECTION_INVALID:authority_order")
+    if not isinstance(ownership_map.get("single_owner_scope"), str) \
+            or not ownership_map.get("single_owner_scope", "").strip():
+        errors.append("OWNERSHIP_SECTION_INVALID:single_owner_scope")
+    for section in ("shared_harness", "effective_scope_policy"):
+        if not isinstance(ownership_map.get(section), dict) \
+                or not ownership_map.get(section):
+            errors.append(f"OWNERSHIP_SECTION_INVALID:{section}")
+
+    owners = ownership_map.get("owners")
+    if not isinstance(owners, dict) or not owners:
+        errors.append("OWNERSHIP_SECTION_INVALID:owners")
+        owners = {}
+    child_caps: set[str] = set()
+    for owner_name in ("AES", "AES-CKRS", "AES-PA-ASES"):
+        if owner_name not in owners:
+            errors.append(f"OWNERSHIP_OWNER_MISSING:{owner_name}")
+            continue
+        info = owners.get(owner_name)
+        if not isinstance(info, dict) or not info:
+            errors.append(f"OWNERSHIP_OWNER_INVALID:{owner_name}")
+            continue
+        for field in ("role", "root"):
+            if not isinstance(info.get(field), str) or not info.get(field, "").strip():
+                errors.append(f"OWNERSHIP_OWNER_FIELD_MISSING:{owner_name}:{field}")
+        if owner_name == "AES":
+            prefixes = info.get("allowed_prefixes")
+            if not isinstance(prefixes, list) or not prefixes \
+                    or not all(isinstance(x, str) and x for x in prefixes):
+                errors.append("OWNERSHIP_OWNER_FIELD_MISSING:AES:allowed_prefixes")
+            continue
+        if not isinstance(info.get("runtime_root"), str) \
+                or not info.get("runtime_root", "").strip():
+            errors.append(f"OWNERSHIP_OWNER_FIELD_MISSING:{owner_name}:runtime_root")
+        mods = info.get("canonical_modules")
+        if not isinstance(mods, dict) or not mods:
+            errors.append(f"OWNERSHIP_CHILD_MODULES_MISSING:{owner_name}")
+            continue
+        for cap, rel in mods.items():
+            if not isinstance(rel, str) or not rel.strip():
+                errors.append(f"OWNERSHIP_CANONICAL_MODULE_PATH_INVALID:{cap}")
+                continue
+            if not (root / rel).resolve().is_file():
+                errors.append(f"OWNERSHIP_CANONICAL_MODULE_MISSING:{cap}:{rel}")
+            child_caps.add(str(cap))
+
+    cap_owners = ownership_map.get("capability_owners")
+    if not isinstance(cap_owners, dict) or not cap_owners:
+        errors.append("OWNERSHIP_SECTION_INVALID:capability_owners")
+        cap_owners = {}
+    for cap, owner_name in cap_owners.items():
+        if not isinstance(owner_name, str) or owner_name not in owners:
+            errors.append(f"OWNERSHIP_CAPABILITY_OWNER_INVALID:{cap}")
+    for cap in sorted((child_caps | set(_REQUIRED_ADAPTER_CAPS)) - set(cap_owners)):
+        errors.append(f"OWNERSHIP_CAPABILITY_OWNER_MISSING:{cap}")
+
+    adapters = ownership_map.get("aes_adapters")
+    if not isinstance(adapters, dict) or not adapters:
+        errors.append("OWNERSHIP_SECTION_INVALID:aes_adapters")
+        adapters = {}
+    for cap in _REQUIRED_ADAPTER_CAPS:
+        if cap not in adapters:
+            errors.append(f"OWNERSHIP_ADAPTER_DEFINITION_MISSING:{cap}")
+    for cap, spec in adapters.items():
+        if not isinstance(spec, dict):
+            errors.append(f"OWNERSHIP_ADAPTER_DEFINITION_INVALID:{cap}")
+            continue
+        path = spec.get("path")
+        forbidden = spec.get("forbidden_tokens")
+        if not isinstance(forbidden, list) or not forbidden \
+                or not all(isinstance(t, str) and t for t in forbidden):
+            errors.append(f"OWNERSHIP_ADAPTER_FORBIDDEN_TOKENS_INVALID:{cap}")
+            forbidden = []
+        if not isinstance(path, str) or not path:
+            errors.append(f"OWNERSHIP_ADAPTER_PATH_INVALID:{cap}")
+            continue
+        adapter = root / path
+        if not adapter.is_file():
+            errors.append(f"OWNERSHIP_ADAPTER_MISSING:{cap}")
+            continue
+        text = adapter.read_text(encoding="utf-8", errors="replace")
+        for token in forbidden:
+            if token in text:
+                errors.append(f"OWNERSHIP_ADAPTER_HAS_DOMAIN_IMPLEMENTATION:{cap}:{token}")
+
+    child_crs = ownership_map.get("child_domain_crs")
+    if not isinstance(child_crs, dict) or not child_crs:
+        errors.append("OWNERSHIP_SECTION_INVALID:child_domain_crs")
+        child_crs = {}
+    for cid in sorted(_REQUIRED_CHILD_CRS - set(child_crs)):
+        errors.append(f"OWNERSHIP_CHILD_CR_DEFINITION_MISSING:{cid}")
+    try:
+        crs = governance_v1.load_cr_register(root / "AMBP/governance/CR-REGISTER.tsv")
+    except Exception:  # noqa: BLE001
+        crs = []
+        errors.append("OWNERSHIP_CR_REGISTER_INVALID")
+    cr_by_id = {c.get("cr_id"): c for c in crs if isinstance(c, dict)}
+    for cid, child_rel in child_crs.items():
+        if not isinstance(child_rel, str) or not child_rel.strip():
+            errors.append(f"OWNERSHIP_CHILD_CR_PATH_INVALID:{cid}")
+            continue
+        if not (root / child_rel).resolve().is_file():
+            errors.append(f"OWNERSHIP_CHILD_CR_PATH_MISSING:{cid}:{child_rel}")
+        cr = cr_by_id.get(cid)
+        if cr is None:
+            errors.append(f"OWNERSHIP_CHILD_CR_MISSING:{cid}")
+            continue
+        if child_rel not in (cr.get("closure_evidence") or []):
+            errors.append(f"OWNERSHIP_CHILD_CR_EVIDENCE_MISSING:{cid}")
+    return errors
+
+
 def audit_single_owner(root: Path) -> dict:
     errors = []
     prof = _read(root / "core/profiles/aes-joint.json")
@@ -320,11 +612,57 @@ def audit_single_owner(root: Path) -> dict:
         errors.append("OWNER_AUTHORITY_SHA_MISMATCH")
     if len(prof.get("plugin_bindings") or {}) != 3:
         errors.append("PLUGIN_COUNT_NOT_THREE")
+
+    own_p = root / "AMBP/governance/OWNERSHIP-ENFORCEMENT.json"
+    ownership_map = {}
+    if not own_p.is_file():
+        errors.append("OWNERSHIP_ENFORCEMENT_MISSING")
+    else:
+        try:
+            raw_map = _read(own_p)
+        except Exception:  # noqa: BLE001
+            raw_map = {}
+            errors.append("OWNERSHIP_ENFORCEMENT_INVALID")
+        if isinstance(raw_map, dict):
+            ownership_map = raw_map
+        else:
+            errors.append("OWNERSHIP_ENFORCEMENT_JSON_TYPE_INVALID")
+    errors.extend(validate_ownership_map(root, ownership_map))
+
+    # Multi-repo write scopes must not re-authorize AES domain absorption.
+    dag_p = root / "AMBP/dag.tsv"
+    if not dag_p.is_file():
+        errors.append("OWNERSHIP_DAG_MISSING")
+    else:
+        with dag_p.open(encoding="utf-8") as fh:
+            rows = list(csv.DictReader(fh, delimiter="\t"))
+        errors.extend(validate_v1_write_scopes(root, rows))
+        root_sig = _dag_signature(rows)
+        for rel in ("AMBP/bundle/dag.tsv", "AMBP/r14/dag.tsv"):
+            p = root / rel
+            if not p.is_file():
+                errors.append(f"OWNERSHIP_DAG_COPY_MISSING:{rel}")
+                continue
+            with p.open(encoding="utf-8") as fh:
+                copy_rows = list(csv.DictReader(fh, delimiter="\t"))
+            if _dag_signature(copy_rows) != root_sig:
+                errors.append(f"OWNERSHIP_DAG_COPY_DRIFT:{rel}")
+        src_dag = src.get("dag") if isinstance(src, dict) else None
+        if isinstance(src_dag, list):
+            if _dag_signature(src_dag) != root_sig:
+                errors.append("OWNERSHIP_DAG_SOURCES_DRIFT")
+        else:
+            errors.append("OWNERSHIP_DAG_SOURCES_MISSING")
+
     return _receipt("single-owner", errors, {
         "canonical_writer": prof.get("canonical_writer"),
         "owner_count": lock.get("owner_count"),
         "plugins": sorted(prof.get("plugin_bindings") or {}),
         "authority_sha256": scope.get("owner_authority_sha256"),
+        "ownership_enforcement_digest": (
+            canonical_digest(ownership_map) if ownership_map else None),
+        "capability_placements": len(ownership_map.get("capability_owners") or {})
+        if isinstance(ownership_map.get("capability_owners"), dict) else 0,
     })
 
 
@@ -525,7 +863,13 @@ def checker_negative_tests(root: str | Path) -> dict:
     cases = {}
     with tempfile.TemporaryDirectory(prefix="aes-v1-checker-neg-") as td:
         td = Path(td)
-        binding = audit_subject_binding(td)
+        # Synthetic, non-empty identity for the isolated negative fixtures.
+        # The real root binding is attached to the persisted receipt below.
+        binding = {
+            "subject_digest": "a" * 64,
+            "plan_digest": "b" * 64,
+            "oracle_digest": "c" * 64,
+        }
         audits = td / "evidence/v1/audits"
         audits.mkdir(parents=True)
         for name in REQUIRED_AUDITS:
@@ -539,21 +883,27 @@ def checker_negative_tests(root: str | Path) -> dict:
         }
         synthetic_summary["summary_digest"] = canonical_digest(synthetic_summary)
         _write(audits / "summary.json", synthetic_summary)
-        _write(audits / "checker-negative-tests.json", {
+        checker_receipt = {
             "schema_version": 1, "kind": "AES_V1_CHECKER_NEGATIVE_TESTS",
             "ok": True, "status": "PASS", "blocking_findings": [],
-            "claim_ceiling": CLAIM_CEILING})
-        _write(td / "evidence/v1/checker-negative-tests.json", {
-            "schema_version": 1, "kind": "AES_V1_CHECKER_NEGATIVE_TESTS",
-            "ok": True, "status": "PASS", "blocking_findings": [],
-            "claim_ceiling": CLAIM_CEILING})
+            "binding": dict(binding), "claim_ceiling": CLAIM_CEILING,
+        }
+        checker_receipt["receipt_digest"] = canonical_digest(checker_receipt)
+        _write(audits / "checker-negative-tests.json", checker_receipt)
+        _write(td / "evidence/v1/checker-negative-tests.json", checker_receipt)
+        raw = td / "fsar-raw.md"
+        raw.write_text("fresh synthetic FSAR raw for negative checker\n", encoding="utf-8")
         review = td / "review.json"
-        _write(review, {"kind": "AES_V1_REVIEW_RECEIPT", "verdict": "ACCEPT",
-                        "blocking_findings": [],
-                        "subject_digest": binding["subject_digest"],
-                        "plan_digest": binding["plan_digest"],
-                        "oracle_digest": binding["oracle_digest"],
-                        "reviewer_context_id": "fresh", "maker_context_id": "main"})
+        valid_review = stages_v1.issue_review_receipt(
+            "FSAR", reviewer_context_id="fresh", maker_context_id="main",
+            subject_digest=binding["subject_digest"],
+            plan_digest=binding["plan_digest"],
+            oracle_digest=binding["oracle_digest"],
+            revision="r14",
+            axes=[{"axis": "identity_and_digests", "status": "PASS"}],
+            raw_ref=str(raw),
+        )
+        _write(review, valid_review)
         def _gate(review_path):
             return final_gate(
                 td, audits_dir=audits, review_path=review_path,
@@ -578,22 +928,40 @@ def checker_negative_tests(root: str | Path) -> dict:
         _write(audits / "drift.json", _receipt("drift", [], binding=binding))
         # review reject
         bad_review = td / "review_bad.json"
-        _write(bad_review, {"kind": "AES_V1_REVIEW_RECEIPT", "verdict": "REJECT",
-                            "blocking_findings": ["FORCED"],
-                            "subject_digest": binding["subject_digest"],
-                            "plan_digest": binding["plan_digest"],
-                            "oracle_digest": binding["oracle_digest"],
-                            "reviewer_context_id": "fresh", "maker_context_id": "main"})
+        rejected = json.loads(json.dumps(valid_review))
+        rejected["verdict"] = "REJECT"
+        rejected["blocking_findings"] = ["FORCED"]
+        rejected.pop("receipt_digest", None)
+        rejected["receipt_digest"] = canonical_digest(rejected)
+        _write(bad_review, rejected)
         cases["reject_review"] = {"rejected": _gate(bad_review)["ok"] is False}
         # fake self review
         self_review = td / "review_self.json"
-        _write(self_review, {"kind": "AES_V1_REVIEW_RECEIPT", "verdict": "ACCEPT",
-                             "blocking_findings": [],
-                             "subject_digest": binding["subject_digest"],
-                             "plan_digest": binding["plan_digest"],
-                             "oracle_digest": binding["oracle_digest"],
-                             "reviewer_context_id": "same", "maker_context_id": "same"})
+        self_doc = json.loads(json.dumps(valid_review))
+        self_doc["reviewer_context_id"] = "same"
+        self_doc["maker_context_id"] = "same"
+        self_doc.pop("receipt_digest", None)
+        self_doc["receipt_digest"] = canonical_digest(self_doc)
+        _write(self_review, self_doc)
         cases["self_review"] = {"rejected": _gate(self_review)["ok"] is False}
+        # unsealed review must be rejected
+        unsealed = td / "review_unsealed.json"
+        unsealed_doc = json.loads(json.dumps(valid_review))
+        unsealed_doc.pop("receipt_digest", None)
+        _write(unsealed, unsealed_doc)
+        cases["unsealed_review"] = {"rejected": _gate(unsealed)["ok"] is False}
+        # RRR/ABAR profile must not satisfy final FSAR gate
+        rrr = td / "review_rrr.json"
+        rrr_doc = stages_v1.issue_review_receipt(
+            "RRR", reviewer_context_id="fresh2", maker_context_id="main",
+            subject_digest=binding["subject_digest"],
+            plan_digest=binding["plan_digest"],
+            oracle_digest=binding["oracle_digest"],
+            revision="r14", axes=[{"axis": "full", "status": "PASS"}],
+            raw_ref=str(raw),
+        )
+        _write(rrr, rrr_doc)
+        cases["wrong_profile"] = {"rejected": _gate(rrr)["ok"] is False}
     ok_all = cases["baseline_pass"]["ok"] is True and all(
         v["rejected"] is True for k, v in cases.items() if k != "baseline_pass"
     )
@@ -608,8 +976,13 @@ def checker_negative_tests(root: str | Path) -> dict:
         "host_authenticity_verified": False,
     }
     out["receipt_digest"] = canonical_digest(out)
-    _write(rootp / "evidence/v1/checker-negative-tests.json", out)
-    return out
+    body = dict(out)
+    binding = audit_subject_binding(rootp)
+    body["binding"] = binding
+    body.pop("receipt_digest", None)
+    body["receipt_digest"] = canonical_digest(body)
+    _write(rootp / "evidence/v1/checker-negative-tests.json", body)
+    return body
 
 
 def final_gate(root: str | Path, *, audits_dir: str | Path | None = None,
@@ -660,6 +1033,11 @@ def final_gate(root: str | Path, *, audits_dir: str | Path | None = None,
         neg = _read(neg_p)
         if neg.get("ok") is not True:
             errors.append("CHECKER_NEGATIVE_FAILED")
+        neg_body = {k: v for k, v in neg.items() if k != "receipt_digest"}
+        if not neg.get("receipt_digest") or neg.get("receipt_digest") != canonical_digest(neg_body):
+            errors.append("CHECKER_NEGATIVE_RECEIPT_INVALID")
+        if neg.get("binding") != expected_binding:
+            errors.append("CHECKER_NEGATIVE_BINDING_STALE")
     review = None
     if not rpath.is_file():
         errors.append("FRESH_REVIEW_MISSING")
@@ -672,23 +1050,25 @@ def final_gate(root: str | Path, *, audits_dir: str | Path | None = None,
         if not review.get("reviewer_context_id") or not review.get("maker_context_id") \
                 or review.get("reviewer_context_id") == review.get("maker_context_id"):
             errors.append("REVIEW_NOT_INDEPENDENT")
+        if review.get("profile") != "FSAR":
+            errors.append("FRESH_REVIEW_NOT_FSAR")
         if review.get("subject_digest") != expected_subject:
             errors.append("REVIEW_SUBJECT_MISMATCH")
         if review.get("plan_digest") != expected_plan:
             errors.append("REVIEW_PLAN_MISMATCH")
         if review.get("oracle_digest") != expected_oracle:
             errors.append("REVIEW_ORACLE_MISMATCH")
-        # if the review has a self-digest it must validate as a v1 review receipt
-        if review.get("receipt_digest"):
-            try:
-                stages_v1.verify_review_receipt(
-                    review, expected_profile=review.get("profile", "FSAR"),
-                    expected_subject_digest=review.get("subject_digest", ""),
-                    expected_plan_digest=review.get("plan_digest", ""),
-                    expected_oracle_digest=review.get("oracle_digest", ""),
-                )
-            except Exception as exc:  # noqa: BLE001
-                errors.append("REVIEW_RECEIPT_INVALID:" + str(exc))
+        # The final gate must never skip sealed receipt validation.
+        try:
+            stages_v1.verify_review_receipt(
+                review, expected_profile="FSAR",
+                expected_subject_digest=expected_subject,
+                expected_plan_digest=expected_plan,
+                expected_oracle_digest=expected_oracle,
+                base_dir=rootp,
+            )
+        except Exception as exc:  # noqa: BLE001
+            errors.append("REVIEW_RECEIPT_INVALID:" + str(exc))
     out = {
         "schema_version": 1,
         "kind": "AES_V1_FINAL_GATE",

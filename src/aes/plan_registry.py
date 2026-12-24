@@ -37,7 +37,8 @@ def _normalize_scope_list(value, task_id: str) -> list[str]:
         raise AESError("TASK_SPEC_INVALID", f"{task_id}.write_scope 必須是字串或字串陣列")
     if not raw:
         raise AESError("TASK_SPEC_INVALID", f"{task_id}.write_scope 不可為空")
-    return [_normalize_scope(p) for p in raw]
+    # write_scope is a set: order and duplicate spellings are not semantic.
+    return sorted({_normalize_scope(p) for p in raw})
 
 
 def normalize_task_spec(task: dict) -> dict:
@@ -376,7 +377,12 @@ def revise_plan(state_path: str | Path, plan_id: str, expected_revision: int,
             (mission_id, new_rev_no)).fetchall()
         unaffected_rows = [r for r in old_results if r["task_id"] not in affected_set]
         carried = 0
+        terminal_results = {"APPLIED", "MERGED", "ACCEPTED", "DONE"}
         for row in unaffected_rows:
+            if row["status"] not in terminal_results:
+                # Only truly terminal unaffected results may be carried
+                # forward; RESULT_RECORDED/FAILED rows must be re-run.
+                continue
             exists = con.execute(
                 "SELECT 1 FROM task_results WHERE plan_id=? AND plan_revision=? AND task_id=?",
                 (plan_id, new_rev_no, row["task_id"])).fetchone()
@@ -390,7 +396,7 @@ def revise_plan(state_path: str | Path, plan_id: str, expected_revision: int,
                 "INSERT INTO task_results(plan_id,plan_revision,task_id,mission_id,ticket_id,"
                 "grant_id,status,result_digest,raw_json,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
                 (plan_id, new_rev_no, row["task_id"], mission_id, row["ticket_id"],
-                 row["grant_id"], "CARRIED_FORWARD", row["result_digest"],
+                 row["grant_id"], row["status"], row["result_digest"],
                  json.dumps(raw, ensure_ascii=False, sort_keys=True), utcnow()),
             )
             carried += 1
@@ -412,7 +418,7 @@ def revise_plan(state_path: str | Path, plan_id: str, expected_revision: int,
             untouched_active_tickets = con.execute(
                 f"UPDATE dispatch_tickets SET state='REISSUE_REQUIRED' "
                 f"WHERE mission_id=? AND plan_revision<? AND task_id NOT IN ({marks}) "
-                f"AND state NOT IN ('DONE','REJECTED','REVOKED','REISSUE_REQUIRED')",
+                f"AND state IN ('ISSUED','GRANTED','RESULT_RECORDED')",
                 (mission_id, new_rev_no, *affected_list)).rowcount
             untouched_active_grants = con.execute(
                 f"UPDATE execution_grants SET state='REISSUE_REQUIRED' "
@@ -423,8 +429,15 @@ def revise_plan(state_path: str | Path, plan_id: str, expected_revision: int,
             revoked_tickets = 0
             revoked_grants = 0
             invalidated_results = 0
-            untouched_active_tickets = 0
-            untouched_active_grants = 0
+            untouched_active_tickets = con.execute(
+                "UPDATE dispatch_tickets SET state='REISSUE_REQUIRED' "
+                "WHERE mission_id=? AND plan_revision<? "
+                "AND state IN ('ISSUED','GRANTED','RESULT_RECORDED')",
+                (mission_id, new_rev_no)).rowcount
+            untouched_active_grants = con.execute(
+                "UPDATE execution_grants SET state='REISSUE_REQUIRED' "
+                "WHERE mission_id=? AND plan_revision<? AND state='ACTIVE'",
+                (mission_id, new_rev_no)).rowcount
         released_leases = con.execute(
             "UPDATE lane_leases SET state='RELEASED' WHERE mission_id=? AND state='ACTIVE' "
             "AND grant_id IN (SELECT grant_id FROM execution_grants WHERE mission_id=? AND plan_revision<?)",

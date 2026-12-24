@@ -13,7 +13,8 @@ def test_req_117_negative(tmp_path):
     g = orchestrator.issue_grant(state, t["ticket"])
     kw = dict(scope="src/a/file.py", goal_digest=gc["canonical_digest"], logical_operation="write",
               target="src/a/file.py", semantic_input_digest="1"*64, plan_revision=1, round_no=1,
-              lane_id="lane-1", nonce="n1", grant_id=g["grant"]["grant_id"], lease_id=g["lease"]["lease_id"])
+              lane_id="lane-1", nonce=t["ticket"]["single_use_nonce"],
+              grant_id=g["grant"]["grant_id"], lease_id=g["lease"]["lease_id"])
     with pytest.raises(AESError) as e:
         effects_v2.begin_effect(state, "m-vnext", **dict(kw, grant_id=None))
     assert e.value.code == "GRANT_REQUIRED"

@@ -1,0 +1,51 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+_ test_pa_strict_execute_calls_aes_gate_per_task_and_writes_subordinate_checkpoint _
+
+tmp_path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/tmp/pt_acl_escalated/test_pa_strict_execute_calls_a0')
+
+    def test_pa_strict_execute_calls_aes_gate_per_task_and_writes_subordinate_checkpoint(tmp_path):
+        if not (PA_ROOT / "src" / "pa_ases").is_dir():
+            import pytest
+            pytest.skip("AES-PA-ASES sibling absent")
+        state, grants = setup_aes(tmp_path)
+        trusted = trusted_aes_root(tmp_path)
+        pa_root, reg, ran = make_pa_root(tmp_path)
+        grant_file = write_json(tmp_path / "grants.json", {"grants": grants})
+        p = run_pa("execute", "--root", pa_root, "--sources", pa_root / "sources.json",
+                   "--registry", reg, "--aes-root", trusted, "--grant", grant_file,
+                   "--approved-state-db", state, "--approved-aes-root", trusted)
+>       assert p.returncode == 0, f"stdout={p.stdout} stderr={p.stderr}"
+E       AssertionError: stdout= stderr={"code": "AES_VERIFY_GRANT_UNTRUSTED", "message_zh": "approved AES root 有不被信任的主體具寫入權限：DESKTOP-57EO414\\CodexSandboxUsers"}
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe', '-B', '-m', 'pa_ase..."AES_VERIFY_GRANT_UNTRUSTED", "message_zh": "approved AES root 有不被信任的主體具寫入權限：DESKTOP-57EO414\\\\CodexSandboxUsers"}\n').returncode
+
+tests\test_vnext_pa_integration.py:136: AssertionError
+____________ test_pa_strict_gate_deny_has_zero_effect_and_no_state ____________
+
+tmp_path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/tmp/pt_acl_escalated/test_pa_strict_gate_deny_has_z0')
+
+    def test_pa_strict_gate_deny_has_zero_effect_and_no_state(tmp_path):
+        if not (PA_ROOT / "src" / "pa_ases").is_dir():
+            import pytest
+            pytest.skip("AES-PA-ASES sibling absent")
+        state, grants = setup_aes(tmp_path, mission="m-pa-deny")
+        trusted = trusted_aes_root(tmp_path)
+        # stop revokes all grants -> startup verify must DENY
+        orchestrator.stop(state, "m-pa-deny", "test deny")
+        pa_root, reg, ran = make_pa_root(tmp_path, name="pa-root-deny")
+        grant_file = write_json(tmp_path / "grants-deny.json", {"grants": grants})
+        p = run_pa("execute", "--root", pa_root, "--sources", pa_root / "sources.json",
+                   "--registry", reg, "--aes-root", trusted, "--grant", grant_file,
+                   "--approved-state-db", state, "--approved-aes-root", trusted)
+        assert p.returncode == 2, f"stdout={p.stdout} stderr={p.stderr}"
+>       assert "AES_VERIFY_GRANT_DENIED" in (p.stdout + p.stderr)
+E       assert 'AES_VERIFY_GRANT_DENIED' in ('' + '{"code": "AES_VERIFY_GRANT_UNTRUSTED", "message_zh": "approved AES root 有不被信任的主體具寫入權限：DESKTOP-57EO414\\\\CodexSandboxUsers"}\n')
+E        +  where '' = CompletedProcess(args=['C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe', '-B', '-m', 'pa_ase..."AES_VERIFY_GRANT_UNTRUSTED", "message_zh": "approved AES root 有不被信任的主體具寫入權限：DESKTOP-57EO414\\\\CodexSandboxUsers"}\n').stdout
+E        +  and   '{"code": "AES_VERIFY_GRANT_UNTRUSTED", "message_zh": "approved AES root 有不被信任的主體具寫入權限：DESKTOP-57EO414\\\\CodexSandboxUsers"}\n' = CompletedProcess(args=['C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe', '-B', '-m', 'pa_ase..."AES_VERIFY_GRANT_UNTRUSTED", "message_zh": "approved AES root 有不被信任的主體具寫入權限：DESKTOP-57EO414\\\\CodexSandboxUsers"}\n').stderr
+
+tests\test_vnext_pa_integration.py:175: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_vnext_pa_integration.py::test_pa_strict_execute_calls_aes_gate_per_task_and_writes_subordinate_checkpoint
+FAILED tests/test_vnext_pa_integration.py::test_pa_strict_gate_deny_has_zero_effect_and_no_state

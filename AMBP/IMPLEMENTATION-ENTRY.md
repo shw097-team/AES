@@ -1,7 +1,7 @@
 # IMPLEMENTATION-ENTRY — AMBP Admission Receipt
 
 - **Status**：`AMBP_AUTHORIZED_FOR_CONSTRUCTION`
-- **Revision**：`2026.12.23-r14`；bundle scope `OPEN`；bundle digest `3bfb9bf05124b225904afa37799c16b7329733fbdec2563c053c5d0099d4dde4`；content_digest `911fe03d0b23c23d9cd2c82988c2a55271b7d5ebfa61f7045c88b5c665407b39`；sources sha256 `4c43ee634f0f9babfef81de5518892c8ca9f230bc42274365c6e3a7a5c328b96`
+- **Revision**：`2026.12.23-r14`；bundle scope `OPEN`；bundle digest `4e0ae29859211e2defa45867e18bfd9ad203f78dac995849845e756d6dfbac9b`；content_digest `97ba39a8522bbbd99a2ac5f449518a1df80bdf99fc28ef55f746e3e36e8ad93c`；sources sha256 `4b83a34362baf38dac7821acf67ef2e6b781b67217ec31e846b335ea569c98d1`
 - **Admission basis**：r14 AMBP baseline self-check 18/18 PASS（0 blocking）；baseline admission review hash `d2fb53965e4148fe7f390f336fa1c59bcc6de8985838b3df875b69baee76fdf7`（非 runtime FSAR）；runtime review 以 `evidence/v1/review/review.json` 為準；bundle validate PASS；130/130 trace rows；229 tools canonical required_by；30 ADR 定義閉合；destructive/checker negative receipts PASS。
 - **Owner construction authorization**：`OWNER_AUTHORIZED` → `AMBP_AUTHORIZED_FOR_CONSTRUCTION`（授權檔 `OWNER-AUTHORIZATION-2026-12-23-r14-construction.md`；sha256 `776df0416bef4f51b6631d61d416db4259cccc64d44bd4772fb4e3d2b70469e8`）；授權範圍為本 r14 AMBP 全量施工，CR-V1-01..20 已全數關閉並留存 closure evidence。
 - **Admitted scope**：130 REQ（r12 106 + v1 24）、208 DAG（78 workstreams + 11 gates + 119 r12 retained）、228 AC；六族全量 active（R0 18、E/K/BC/FDE/CORE 各 12），不得縮成 MVP/切片。

@@ -99,6 +99,91 @@ def _archive_member_version(path: Path) -> str:
     return ""
 
 
+def _archive_members_verified(
+    archive: Path, plugin_id: str, dist_dir: Path, rel_paths: list[str],
+    archive_prefix: str | None = None,
+) -> list[str]:
+    errors: list[str] = []
+    if not archive.is_file():
+        return [f"ARCHIVE_MISSING:{plugin_id}"]
+    try:
+        with zipfile.ZipFile(archive) as zf:
+            names = set(zf.namelist())
+            for rel in rel_paths:
+                prefix = plugin_id if archive_prefix is None else archive_prefix
+                member = f"{prefix}/{rel}" if prefix else rel
+                src = dist_dir / rel
+                if member not in names:
+                    errors.append(f"ARCHIVE_RUNTIME_MISSING:{plugin_id}:{rel}")
+                elif src.is_file():
+                    expected = src.read_bytes()
+                    actual = zf.read(member)
+                    if src.suffix.lower() in {
+                        ".md", ".json", ".py", ".txt", ".yaml", ".yml", ".ps1", ".toml"
+                    }:
+                        expected = expected.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+                        actual = actual.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+                    if actual != expected:
+                        errors.append(f"ARCHIVE_RUNTIME_MISMATCH:{plugin_id}:{rel}")
+    except Exception:  # noqa: BLE001
+        errors.append(f"ARCHIVE_INVALID:{plugin_id}")
+    return errors
+
+
+def _find_cache_dir(plugin_id: str, version: str, marker_rel: str) -> Path | None:
+    cache = Path.home() / ".codex" / "plugins" / "cache"
+    if not cache.is_dir():
+        return None
+    matches: list[Path] = []
+    try:
+        for market in sorted(cache.iterdir(), key=lambda p: p.name.casefold()):
+            cand = market / plugin_id / version
+            if cand.is_dir():
+                matches.append(cand)
+    except OSError:
+        return None
+    for cand in matches:
+        if (cand / marker_rel).is_file():
+            return cand
+    return matches[0] if matches else None
+
+
+def _active_archive_for(
+    root: Path, plugin_id: str, manifest: dict, lock_component: dict
+) -> Path | None:
+    mapped = (lock_component.get("plugin_archives") or {}).get(plugin_id)
+    if mapped:
+        return root / mapped
+    version = str(manifest.get("version") or "")
+    revision = str(manifest.get("buildRevision") or "")
+    if revision:
+        if root.name == "AES-PA-ASES":
+            return root / "plugin-dist" / f"{plugin_id}-{version}-{revision}.zip"
+        if root.name == "AES-CKRS":
+            return root / "releases" / f"ckrs-{version}-{revision}-skills-plugin.zip"
+    if root.name == "AES-CKRS":
+        return root / "releases" / f"ckrs-{version}-skills-plugin.zip"
+    return root / "plugin-dist" / f"{plugin_id}.zip"
+
+
+def _verify_ckrs_archive_lock(ckrs_lock: dict, archive: Path | None) -> list[str]:
+    """Bind CKRS release archive bytes and size to the integration lock."""
+    errors: list[str] = []
+    pinned_sha = str((ckrs_lock or {}).get("plugin_archive_sha256") or "")
+    if not pinned_sha:
+        return ["LOCK_MISSING:CKRS_ARCHIVE_SHA256"]
+    if archive is None or not archive.is_file():
+        return ["ARCHIVE_MISSING:ckrs"]
+    if sha256_file(archive) != pinned_sha:
+        errors.append("LOCK_MISMATCH:CKRS_ARCHIVE_SHA256")
+    pinned_bytes = (ckrs_lock or {}).get("plugin_archive_bytes")
+    if not isinstance(pinned_bytes, int) or isinstance(pinned_bytes, bool):
+        errors.append("LOCK_MISSING:CKRS_ARCHIVE_BYTES")
+    elif archive.stat().st_size != pinned_bytes:
+        errors.append("LOCK_MISMATCH:CKRS_ARCHIVE_BYTES")
+    return errors
+
+
 def _plugin_entry(
     plugin_id: str,
     declared: str,
@@ -107,7 +192,9 @@ def _plugin_entry(
     archive: Path | None,
     source_version: str,
     runtime_source: Path | None,
+    required_runtime_paths: list[str] | None = None,
     cache_dir: Path | None,
+    archive_prefix: str | None = None,
 ) -> dict:
     dist_manifest = _read_json(dist_dir / "plugin.json") if dist_dir else {}
     cache_manifest = _read_json(cache_dir / "plugin.json") if cache_dir else {}
@@ -141,6 +228,18 @@ def _plugin_entry(
         artifact_kind = "LIVE_RUNTIME_SOURCE"
     else:
         artifact_kind = "MISSING"
+    runtime_files_verified = False
+    if dist_dir and archive and required_runtime_paths:
+        rt_errors = _archive_members_verified(
+            archive, plugin_id, dist_dir, required_runtime_paths,
+            archive_prefix=archive_prefix)
+        errors.extend(rt_errors)
+        runtime_files_verified = not rt_errors
+    elif dist_dir and required_runtime_paths:
+        runtime_files_verified = all(
+            (dist_dir / rel).is_file() for rel in required_runtime_paths)
+        if not runtime_files_verified:
+            errors.append(f"PLUGIN_RUNTIME_MISSING:{plugin_id}")
     return {
         "plugin_id": plugin_id,
         "declared_version": declared,
@@ -155,6 +254,8 @@ def _plugin_entry(
         "archive_path": str(archive) if archive else None,
         "archive_sha256": sha256_file(archive) if archive and archive.is_file() else "",
         "archive_bytes": archive.stat().st_size if archive and archive.is_file() else 0,
+        "required_runtime_paths": list(required_runtime_paths or []),
+        "runtime_files_verified": runtime_files_verified,
         "runtime_source": str(runtime_source) if runtime_source else None,
         "runtime_source_sha256": sha256_file(runtime_source) if runtime_source and runtime_source.is_file() else "",
         "cache_dir": str(cache_dir) if cache_dir else None,
@@ -178,7 +279,17 @@ def build_version_matrix(repo_root: str | Path, workspace_root: str | Path | Non
     profile = _read_json(repo / "core/profiles/aes-joint.json")
     lock = _read_json(repo / "core/AES.lock.json")
     bindings = profile.get("plugin_bindings") or {}
-    release_zip = repo / "release" / f"aes-{aes_version}-plugin.zip"
+    aes_manifest = _read_json(repo / "plugin-dist/aes/plugin.json")
+    release_pin = _read_json(repo / "core/release-pin.json")
+    release_rel = release_pin.get("release_zip") or release_pin.get("path")
+    if release_rel:
+        release_zip = repo / str(release_rel)
+    else:
+        rev = aes_manifest.get("buildRevision")
+        release_zip = repo / "release" / (
+            f"aes-{aes_version}-{rev}-plugin.zip"
+            if rev else f"aes-{aes_version}-plugin.zip"
+        )
     plugin_dist = repo / "plugin-dist/aes"
     aes_entry = {
         "version": aes_version,
@@ -195,48 +306,102 @@ def build_version_matrix(repo_root: str | Path, workspace_root: str | Path | Non
     }
     pa_root = ws / "AES-PA-ASES"
     ckrs_root = ws / "AES-CKRS"
+    lock_components = lock.get("components") or {}
+    pa_lock = lock_components.get("AES-PA-ASES") or {}
+    ckrs_lock = lock_components.get("AES-CKRS") or {}
+    pa_bc_dist = pa_root / "plugin-dist/pa-ases-blueprint-compiler"
+    pa_fde_dist = pa_root / "plugin-dist/pa-ases-fde-stack"
+    pa_bc_manifest = _read_json(pa_bc_dist / "plugin.json")
+    pa_fde_manifest = _read_json(pa_fde_dist / "plugin.json")
+    ckrs_dist = ckrs_root / "plugin-dist/ckrs"
+    ckrs_manifest = _read_json(ckrs_dist / "plugin.json")
+    pa_bc_runtime = [
+        "runtime.json",
+        "src/pa_ases/__init__.py", "src/pa_ases/v1_common.py",
+        "src/pa_ases/oirp_v1.py", "src/pa_ases/compiler_v1.py",
+        "src/pa_ases/sbb_v1.py",
+    ]
+    pa_fde_runtime = [
+        "runtime.json",
+        "src/pa_ases/__init__.py", "src/pa_ases/v1_common.py",
+        "src/pa_ases/fde_v1.py", "src/pa_ases/assure_v1.py",
+        "src/pa_ases/delivery_v1.py", "src/pa_ases/sbb_v1.py",
+    ]
+    ckrs_runtime = [
+        "scripts/ckrs_runtime/__init__.py",
+        "scripts/ckrs_runtime/knowledge_v1.py",
+        "scripts/ckrs_runtime/knowledge_cli.py",
+        "scripts/ckrs_runtime/builtin.py",
+    ]
     plugins = {
         "pa-ases-blueprint-compiler": _plugin_entry(
             "pa-ases-blueprint-compiler",
             str(bindings.get("pa-ases-blueprint-compiler") or ""),
-            dist_dir=pa_root / "plugin-dist/pa-ases-blueprint-compiler",
-            archive=pa_root / "plugin-dist/pa-ases-blueprint-compiler.zip",
-            source_version="0.1.0",
-            runtime_source=pa_root / "src/pa_ases/compiler.py",
-            cache_dir=Path.home() / ".codex/plugins/cache/created-by-me-remote/pa-ases-blueprint-compiler/0.5.0",
+            dist_dir=pa_bc_dist,
+            archive=_active_archive_for(
+                pa_root, "pa-ases-blueprint-compiler", pa_bc_manifest, pa_lock),
+            source_version=str(pa_bc_manifest.get("version") or ""),
+            runtime_source=pa_bc_dist / "src/pa_ases/compiler_v1.py",
+            required_runtime_paths=pa_bc_runtime,
+            cache_dir=_find_cache_dir(
+                "pa-ases-blueprint-compiler",
+                str(pa_bc_manifest.get("version") or ""),
+                "src/pa_ases/compiler_v1.py",
+            ),
         ),
         "pa-ases-fde-stack": _plugin_entry(
             "pa-ases-fde-stack",
             str(bindings.get("pa-ases-fde-stack") or ""),
-            dist_dir=pa_root / "plugin-dist/pa-ases-fde-stack",
-            archive=pa_root / "plugin-dist/pa-ases-fde-stack.zip",
-            source_version="0.1.0",
-            runtime_source=pa_root / "src/pa_ases/deliver.py",
-            cache_dir=Path.home() / ".codex/plugins/cache/created-by-me-remote/pa-ases-fde-stack/0.4.0",
+            dist_dir=pa_fde_dist,
+            archive=_active_archive_for(
+                pa_root, "pa-ases-fde-stack", pa_fde_manifest, pa_lock),
+            source_version=str(pa_fde_manifest.get("version") or ""),
+            runtime_source=pa_fde_dist / "src/pa_ases/delivery_v1.py",
+            required_runtime_paths=pa_fde_runtime,
+            cache_dir=_find_cache_dir(
+                "pa-ases-fde-stack",
+                str(pa_fde_manifest.get("version") or ""),
+                "src/pa_ases/delivery_v1.py",
+            ),
         ),
         "ckrs": _plugin_entry(
             "ckrs",
             str(bindings.get("ckrs") or ""),
-            dist_dir=ckrs_root / "plugin-dist/ckrs",
-            archive=ckrs_root / "releases" / f"ckrs-{bindings.get('ckrs', '')}-skills-plugin.zip",
-            source_version="0.7.0",
-            runtime_source=ckrs_root / "plugin-dist/ckrs/scripts/ckrs_runtime/__init__.py",
-            cache_dir=Path.home() / ".codex/plugins/cache/ckrs-local/ckrs/0.7.0",
+            dist_dir=ckrs_dist,
+            archive=_active_archive_for(
+                ckrs_root, "ckrs", ckrs_manifest, ckrs_lock),
+            source_version=str(ckrs_manifest.get("version") or ""),
+            runtime_source=ckrs_dist / "scripts/ckrs_runtime/knowledge_v1.py",
+            required_runtime_paths=ckrs_runtime,
+            cache_dir=_find_cache_dir(
+                "ckrs", str(ckrs_manifest.get("version") or ""),
+                "scripts/ckrs_runtime/knowledge_v1.py",
+            ),
+            archive_prefix="",
         ),
     }
     # Lock metadata is part of the live binding, never a decorative copy:
     # manifest/ZIP hashes and child commit/tree/dirty state must agree.
-    lock_components = lock.get("components") or {}
-    ckrs_lock = lock_components.get("AES-CKRS") or {}
     locked_ckrs_manifest = str(ckrs_lock.get("plugin_manifest_sha256") or "")
     actual_ckrs_manifest = sha256_file(ckrs_root / "plugin-dist/ckrs/plugin.json")
     if locked_ckrs_manifest and locked_ckrs_manifest != actual_ckrs_manifest:
         plugins["ckrs"]["errors"].append("LOCK_MISMATCH:CKRS_MANIFEST_SHA256")
-    pa_lock = lock_components.get("AES-PA-ASES") or {}
+    ckrs_archive = Path(str(plugins["ckrs"].get("archive_path") or ""))
+    plugins["ckrs"]["errors"].extend(
+        _verify_ckrs_archive_lock(ckrs_lock, ckrs_archive))
+    locked_ckrs_tree = str(ckrs_lock.get("plugin_tree_sha256") or "")
+    if not locked_ckrs_tree:
+        plugins["ckrs"]["errors"].append("LOCK_MISSING:CKRS_PLUGIN_TREE")
+    elif ckrs_tree_digest(ckrs_dist) != locked_ckrs_tree:
+        plugins["ckrs"]["errors"].append("LOCK_MISMATCH:CKRS_PLUGIN_TREE")
     locked_pa_zips = pa_lock.get("plugin_zip_sha256") or {}
     for pid in ("pa-ases-blueprint-compiler", "pa-ases-fde-stack"):
-        locked_zip_sha = str(locked_pa_zips.get(f"{pid}.zip") or "")
-        actual_zip = pa_root / "plugin-dist" / f"{pid}.zip"
+        actual_zip = Path(str(plugins[pid].get("archive_path") or ""))
+        locked_zip_sha = str(
+            locked_pa_zips.get(actual_zip.name)
+            or locked_pa_zips.get(f"{pid}.zip")
+            or ""
+        )
         if locked_zip_sha and (not actual_zip.is_file()
                                or locked_zip_sha != sha256_file(actual_zip)):
             plugins[pid]["errors"].append("LOCK_MISMATCH:PLUGIN_ZIP_SHA256")
@@ -335,6 +500,12 @@ def verify_version_matrix(matrix: dict, *, require_release_zip: bool = False) ->
             errors.append(f"BINDING_MISMATCH:VERSION:{pid}")
         if entry.get("declared_version") != entry.get("archive_version"):
             errors.append(f"BINDING_MISMATCH:ARCHIVE_BYTES:{pid}")
+        if entry.get("required_runtime_paths") and not entry.get("runtime_files_verified"):
+            errors.append(f"BINDING_MISMATCH:RUNTIME_FILES:{pid}")
+        rs = entry.get("runtime_source")
+        dd = entry.get("dist_dir")
+        if not rs or not dd or not Path(rs).resolve().is_relative_to(Path(dd).resolve()):
+            errors.append(f"BINDING_MISMATCH:RUNTIME_NOT_IN_DIST:{pid}")
     return sorted(set(errors))
 
 

@@ -145,6 +145,7 @@ def verify_review_receipt(
     expected_oracle_digest: str,
     stale: bool = False,
     now: float | None = None,
+    base_dir: str | Path | None = None,
 ) -> dict:
     if not isinstance(receipt, dict) or receipt.get("kind") != "AES_V1_REVIEW_RECEIPT":
         raise AESError("REVIEW_RECEIPT_INVALID", "需要 AES_V1_REVIEW_RECEIPT")
@@ -184,10 +185,17 @@ def verify_review_receipt(
         if exp is not None and (now if now is not None else time.time()) >= exp:
             raise AESError("REVIEW_EXPIRED", "review 已過期")
     raw_ref = receipt.get("raw_ref")
-    if not isinstance(raw_ref, str) or not Path(raw_ref).is_file():
+    if not isinstance(raw_ref, str) or not raw_ref:
+        raise AESError("REVIEW_RAW_MISSING", "review raw 檔不存在")
+    raw_path = Path(raw_ref)
+    if not raw_path.is_absolute() and base_dir is not None:
+        candidate = Path(base_dir) / raw_path
+        if candidate.is_file():
+            raw_path = candidate
+    if not raw_path.is_file():
         raise AESError("REVIEW_RAW_MISSING", "review raw 檔不存在")
     import hashlib
-    if hashlib.sha256(Path(raw_ref).read_bytes()).hexdigest() != receipt.get("raw_digest"):
+    if hashlib.sha256(raw_path.read_bytes()).hexdigest() != receipt.get("raw_digest"):
         raise AESError("REVIEW_RAW_MISMATCH", "review raw digest 不符")
     return receipt
 

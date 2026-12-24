@@ -30,7 +30,7 @@ def test_version_profile_lock_and_status_separation():
     assert p["ambp_revision"] == "2026.12.23-r14"
     assert p["claim_status"] == {
         "native_plan_e2e": "LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION",
-        "formal_release": "PACKAGED_AND_INSTALL_VERIFIED_LOCAL_NOT_TAGGED",
+        "formal_release": "RELEASED_V1_0_0_LOOP1_LOCAL_TEST_ENV_ONLY",
     }
     try:
         dist = version("aes-stack")
@@ -47,7 +47,7 @@ def test_version_profile_lock_and_status_separation():
     assert a["ambp_bundle_digest"] == bundle["bundle_digest"]
     assert a["ambp_bundle_content_digest"] == bundle["content_digest"]
     assert a["governance_status"] == "AMBP_AUTHORIZED_FOR_CONSTRUCTION"
-    assert a["release_status"] == "PACKAGED_AND_INSTALL_VERIFIED_LOCAL_NOT_TAGGED"
+    assert a["release_status"] == "RELEASED_V1_0_0_LOOP1_LOCAL_TEST_ENV_ONLY"
     assert a["runtime_status"] == "V100_FULLSTACK_R14_IMPLEMENTED_LOCAL_TESTED"
     assert "R2_P0_TO_P8_IMPLEMENTED_LOCAL_TESTED" in a["r2_target_status"]
     assert "R2_P7_PG_OWNER_PROMOTED_RELEASED" in a["r2_target_status"]
@@ -55,7 +55,7 @@ def test_version_profile_lock_and_status_separation():
     assert a["r2_p8_status"] == "IMPLEMENTED_LOCAL_TESTED"
     assert lock["claim_boundaries"]["host_authenticity_verified"] is False
     assert lock["claim_boundaries"]["native_plan_e2e"] == "LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION"
-    assert lock["claim_boundaries"]["formal_release"] == "PACKAGED_AND_INSTALL_VERIFIED_LOCAL_NOT_TAGGED"
+    assert lock["claim_boundaries"]["formal_release"] == "RELEASED_V1_0_0_LOOP1_LOCAL_TEST_ENV_ONLY"
     assert lock["new_schedulers"] == 0 and lock["new_runtimes"] == 0
 
 

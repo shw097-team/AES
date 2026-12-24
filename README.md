@@ -1,7 +1,8 @@
 # AES — Agentic Engineering Stack（v1.0.0 / AMBP r14）
 
 **版本**：AES `1.0.0`｜AMBP `2026.12.23-r14`｜profile `aes-joint`  
-**內鏈版本**：CKRS `0.7.0`｜PA-ASES Blueprint Compiler `0.5.0`｜PA-ASES FDE Stack `0.4.0`  
+**Build**：`loop1-20261224`（歷史 `v1.0.0` 發布 bytes 保留不動）  
+**內鏈版本**：CKRS `0.7.0`（build `loop1-20261224`，tree `266f35a8…`）｜PA-ASES Blueprint Compiler `0.5.0`｜PA-ASES FDE Stack `0.4.0`  
 **Toolchain**：8/8 `QUALIFIED_ACTIVE_CONSUMED`（`core/toolchains/r14-toolchain.json`）  
 **證據邊界**：本地全部 `TEST_ENV_ONLY`、`host_authenticity_verified=false`、FSAR `LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED`、CEE `DESCRIPTIVE_ONLY`；外部評測／J5／宿主簽章／作品授權為非阻斷可選。
 
@@ -25,7 +26,9 @@ Owner 指出的 ownership 問題已用 AES-CKRS 正式 RCA：4 個唯讀 lane（
 - `research/aes-v1.0.0-release-2026-12-24/evidence/ownership-rca/`
 - `research/aes-v1.0.0-release-2026-12-24/RCA-OWNERSHIP.md`
 
-結論：AMBP 有宣告式內鏈 ownership，但 E/CORE scope 與 CR closure 允許 AES 本體化；施工把 18 個 v1 模組放在 AES，child 只是未提交版本字串與 6 行 diff。修正已把 6 個 HIGH-confidence capability 移入 child runtime，新增 delegate 邊界測試，並修正 child plugin ZIP/receipt/版本治理。AMBP 規格層的寬 scope／mirror 狀態矛盾仍如實列在 RCA limitations，需以 additive 治理與 fresh review 收斂。
+結論：AMBP 有宣告式內鏈 ownership，但原施工把 18 個 v1 模組放在 AES，child 只是版本字串與細小 diff。修正已把 6 個 HIGH-confidence capability 移入 child runtime，新增 delegate 邊界測試，並修正 child plugin ZIP／receipt／版本治理。
+
+`loop1-20261224` 進一步把規格層缺口收斂：`AMBP/sources.json` 的 v1 acceptance verification 改為可執行 exact test nodes、`AMBP/r14/` mirror 與 root 狀態同步、CR closure 指向 child canonical 檔與 child tests、`dag.tsv` 的 v1 write scope 收窄，並新增 `AMBP/WORKSTREAMS-EVIDENCE.tsv`（89 rows：owner／implementation／test node／evidence）與 `AMBP/governance/OWNERSHIP-ENFORCEMENT.json`。同一輪亦修補狀態機問題：PA `execution.py` DAG 拓撲排序、到期 grant/lease/ticket 清理、MISSION ACCEPTED 原子 release、effect scope／attempt 綁定、plan scope 集合正規化與 revise 撤銷行為。fresh independent review 與 full-scope acceptance 一律以 current digest 的 `evidence/v1/review/`、`evidence/r14/full-scope/` 收據為準。
 
 ## 3. 快速驗證
 
@@ -38,12 +41,12 @@ python -B -m aes doctor --ckrs-root ..\AES-CKRS\plugin-dist\ckrs
 python -B -m pytest -o addopts='' -q -p no:cacheprovider
 ```
 
-AMBP r14 仍為 130 REQ／208 DAG／228 AC／78 named workstreams＋11 gates／229 tools／30 ADR／20 CR；bundle `3bfb9bf05124b225904afa37799c16b7329733fbdec2563c053c5d0099d4dde4`。`release/aes-1.0.0-plugin.zip`、`gpt-upgrade-2026-12-23-v100/`、`DELIVERY-MANIFEST.json` 與 `evidence/` 由 release 流程重建並綁定。
+AMBP r14 仍為 130 REQ／208 DAG／228 AC／78 named workstreams＋11 gates／229 tools／30 ADR／20 CR；bundle `4e0ae29859211e2defa45867e18bfd9ad203f78dac995849845e756d6dfbac9b`。loop1 封裝為 `release/aes-1.0.0-loop1-20261224-plugin.zip`（`core/release-pin.json`）與 `gpt-upgrade-2026-12-24-v100-loop1/`；歷史 `release/aes-1.0.0-plugin.zip` 保留為唯讀歷史 bytes。`DELIVERY-MANIFEST.json`、`evidence/v1/delivery/install-readback.json`、`evidence/v1/security/secret-scan.json`、`evidence/r14/full-scope/` 與 detached trust anchor 由 release／evidence 流程重建並綁定。
 
 ## 4. 證據入口
 
 - `AMBP/`（canonical r14）與歷史 `AMBP/r12/`。
 - `evidence/v1/`：knowledge/tools/sbb/governance/jit/prefab/cee/delivery/audits/review。
 - `evidence/r14/full-scope/`：FSOC/Oracle/ledger/FSAR/acceptance/E2E。
-- workspace `research/aes-v1.0.0-release-2026-12-24/`：本次 RCA、release 與 closeout/handoff。
+- workspace `research/aes-fullstack-1.0.0-operational-loop-2026-12-24/`：本次 loop 的 GOAL/PLAN/TASKS/DAG、lane 報告、重建腳本與 execution evidence；`research/aes-v1.0.0-release-2026-12-24/` 保留前輪 RCA。
 - 邊界維持：`TEST_ENV_ONLY`、`host_authenticity_verified=false`、`LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED`、CEE `DESCRIPTIVE_ONLY`。外部獨立評測／J5／作品授權不列阻斷。

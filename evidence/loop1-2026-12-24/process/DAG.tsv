@@ -1,0 +1,15 @@
+task_id	depends_on	owner	write_scope
+T00		Main	research/aes-fullstack-1.0.0-operational-loop-2026-12-24
+T01	T00	Main	research/aes-fullstack-1.0.0-operational-loop-2026-12-24/evidence/baseline
+T02	T01	L1	research/aes-fullstack-1.0.0-operational-loop-2026-12-24/lanes/requirements-sources
+T03	T01	L2	research/aes-fullstack-1.0.0-operational-loop-2026-12-24/lanes/inner-chain
+T04	T01	L3	research/aes-fullstack-1.0.0-operational-loop-2026-12-24/lanes/fail-closed-ops
+T05	T01	L4	research/aes-fullstack-1.0.0-operational-loop-2026-12-24/lanes/release-remote
+T06	T02,T03,T04,T05	Main	research/aes-fullstack-1.0.0-operational-loop-2026-12-24/evidence
+T07	T06	Main	AES;AES-CKRS;AES-PA-ASES
+T08	T07	Main	research/aes-fullstack-1.0.0-operational-loop-2026-12-24/evidence/regression
+T09	T08	Main	AES;research/aes-fullstack-1.0.0-operational-loop-2026-12-24/evidence/rebuild
+T10	T09	Reviewer	research/aes-fullstack-1.0.0-operational-loop-2026-12-24/lanes/reviewer
+T11	T10	Main	AES;research/aes-fullstack-1.0.0-operational-loop-2026-12-24/evidence/delivery
+T12	T01	L5	research/aes-fullstack-1.0.0-operational-loop-2026-12-24/lanes/state-machine
+T13	T12	Main	AES;research/aes-fullstack-1.0.0-operational-loop-2026-12-24/evidence/state-machine

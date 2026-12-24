@@ -17,6 +17,7 @@ _REQUIRED_MEMBERS = (
     "packs/03-architecture-contracts.md",
     "packs/04-implementation-verification.md",
     "dag.tsv",
+    "discovery.json",
 )
 # Versioned exact member profiles.  Existing schema_version=1 bundles did not
 # declare a profile, so they use the compatible default profile; the verifier
@@ -25,7 +26,7 @@ MEMBER_PROFILES = {
     "ambp-bundle-v1": {
         1: {
             "required": tuple(_REQUIRED_MEMBERS),
-            "optional": ("discovery.json",),
+            "optional": (),
             "allowed_dirs": ("packs",),
             "allowed_extensions": (".md", ".tsv", ".json"),
         },
@@ -69,7 +70,7 @@ def _safe_member_path(rel) -> bool:
     return p.as_posix() == rel
 
 
-def verify_bundle(bundle_dir: str | Path) -> dict:
+def verify_bundle(bundle_dir: str | Path, *, require_open: bool = True) -> dict:
     root = Path(bundle_dir)
     if root.is_symlink() or not root.is_dir():
         raise AESError("BUNDLE_INVALID", "bundle 目錄不存在")
@@ -83,7 +84,8 @@ def verify_bundle(bundle_dir: str | Path) -> dict:
     if not isinstance(bundle, dict):
         raise AESError("BUNDLE_INVALID", "bundle.json 必須是 object")
     for key in ("schema_version", "mission_id", "revision", "base_ref", "target_ref",
-                "acceptance_ref", "scope_ref", "scope_state", "files", "bundle_digest"):
+                "acceptance_ref", "scope_ref", "scope_state", "files", "bundle_digest",
+                "content_digest"):
         if key not in bundle:
             raise AESError("BUNDLE_INVALID", f"bundle 缺少 {key}")
     if bundle["schema_version"] != 1 or isinstance(bundle["schema_version"], bool):
@@ -93,6 +95,8 @@ def verify_bundle(bundle_dir: str | Path) -> dict:
             raise AESError("BUNDLE_INVALID", f"{key} 必須是非空字串")
     if bundle["scope_state"] not in ("OPEN", "HOLD"):
         raise AESError("BUNDLE_INVALID", "scope_state 必須是 OPEN/HOLD")
+    if require_open and bundle["scope_state"] != "OPEN":
+        raise AESError("BUNDLE_SCOPE_HOLD", "scope_state=HOLD 不可施工")
     if not isinstance(bundle["bundle_digest"], str) or not _SHA64.match(bundle["bundle_digest"]):
         raise AESError("BUNDLE_INVALID", "bundle_digest 必須是 64 hex")
     profile_name, profile_version, profile = _resolve_member_profile(bundle)
@@ -102,7 +106,7 @@ def verify_bundle(bundle_dir: str | Path) -> dict:
     allowed_extensions = set(profile["allowed_extensions"])
     files = bundle["files"]
     if not isinstance(files, list) or len(files) < len(required_members):
-        raise AESError("BUNDLE_INVALID", "files 至少需 5 個必要成員")
+        raise AESError("BUNDLE_INVALID", "files 必須恰含 6 個必要成員")
     listed: set[str] = set()
     for item in files:
         if not isinstance(item, dict) or not isinstance(item.get("path"), str):
@@ -157,12 +161,11 @@ def verify_bundle(bundle_dir: str | Path) -> dict:
     recomputed = hashlib.sha256(canonical_json(body).encode("utf-8")).hexdigest()
     if recomputed != bundle["bundle_digest"]:
         raise AESError("BUNDLE_DIGEST_MISMATCH", "bundle_digest 不符")
-    if "content_digest" in bundle:
-        cbody = {k: v for k, v in bundle.items()
-                 if k not in ("bundle_digest", "content_digest", "created_at")}
-        cdig = hashlib.sha256(canonical_json(cbody).encode("utf-8")).hexdigest()
-        if cdig != bundle["content_digest"]:
-            raise AESError("BUNDLE_DIGEST_MISMATCH", "content_digest 不符")
+    cbody = {k: v for k, v in bundle.items()
+             if k not in ("bundle_digest", "content_digest", "created_at")}
+    cdig = hashlib.sha256(canonical_json(cbody).encode("utf-8")).hexdigest()
+    if cdig != bundle["content_digest"]:
+        raise AESError("BUNDLE_DIGEST_MISMATCH", "content_digest 不符")
     return {
         "ok": True,
         "bundle_digest": bundle["bundle_digest"],

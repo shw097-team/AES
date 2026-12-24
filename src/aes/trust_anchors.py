@@ -45,6 +45,33 @@ def _tree_digest(base: Path) -> str:
                                      separators=(",", ":")).encode()).hexdigest()
 
 
+def release_zip_path(root: str | Path) -> Path:
+    """Resolve the current release ZIP from release-pin, confined to root.
+
+    Historical releases remain on disk, so verification must not hardcode the
+    first v1.0.0 archive name.  A missing, malformed or unsafe pin resolves to
+    a sentinel path inside the root that does not exist, which fails closed.
+    """
+    rootp = Path(root).resolve()
+    pin_p = rootp / "core/release-pin.json"
+    if not pin_p.is_file():
+        return rootp / "release/__missing_release_pin__.zip"
+    try:
+        pin = json.loads(pin_p.read_text(encoding="utf-8-sig"))
+    except Exception:  # noqa: BLE001
+        return rootp / "release/__invalid_release_pin__.zip"
+    if not isinstance(pin, dict) or not isinstance(pin.get("release_zip"), str) \
+            or not pin["release_zip"].strip():
+        return rootp / "release/__invalid_release_pin__.zip"
+    rel = pin["release_zip"].strip()
+    candidate = (rootp / rel).resolve()
+    try:
+        candidate.relative_to(rootp)
+    except ValueError:
+        return rootp / "release/__unsafe_release_path__.zip"
+    return candidate
+
+
 def verify(anchor: dict, root: str | Path, *, scope_digest: str, oracle_digest: str,
            ledger: dict, ledger_digest_val: str, binding: dict, review,
            require_review: bool, subject_digest: str, cases_sha256: str,
@@ -111,7 +138,7 @@ def verify(anchor: dict, root: str | Path, *, scope_digest: str, oracle_digest: 
         errors.append("ANCHOR_CANDIDATE_MISMATCH")
     # 4) release ZIP + plugin-dist tree
     rel_a = anchor.get("release") or {}
-    zp = rootp / "release/aes-1.0.0-plugin.zip"
+    zp = release_zip_path(rootp)
     pd = rootp / "plugin-dist/aes"
     if not zp.is_file() or not pd.is_dir():
         errors.append("ANCHOR_RELEASE_MISSING")

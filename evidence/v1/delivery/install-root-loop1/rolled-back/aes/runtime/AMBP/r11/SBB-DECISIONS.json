@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "kind": "AES_SBB_DECISIONS",
+  "decisions": [
+    {
+      "kind": "SBB_DECISION_RECORD",
+      "schema_version": 1,
+      "decision_id": "DSBB-R11-01",
+      "mission_id": "AES",
+      "outcome_id": "OUT-REQ-AES-073",
+      "trigger_basis": "new_capability/architecture_change",
+      "source_refs": [
+        "owner:U29",
+        "AMBP/sources.json",
+        "research/aes-fullstack-r11-2026-12-22/analysis/blueprint.md"
+      ],
+      "candidates": [
+        {
+          "name": "Codex Native Goal/Plan/subagents + existing AES thin control",
+          "disposition": "REUSE"
+        },
+        {
+          "name": "new external scheduler/runtime",
+          "disposition": "REJECT_DUPLICATE_CORE"
+        }
+      ],
+      "decision": "REUSE_AS_IS",
+      "fit_gap": "Reuse existing advisory/orchestrator/closure sources; add FSOC/Oracle Lock data contract, no new store.",
+      "evidence_kind": "DESIGN_CONTRACT_TESTED",
+      "pin": "AES 0.10.0 / AMBP 2026.12.22-r11",
+      "authority": "AMBP/OWNER-AUTHORIZATION-2026-12-22-r13.md",
+      "consumer_phase": "DESIGN_COMPILE",
+      "consumer_task_id": "T85",
+      "required_tool_ids": [
+        "openspec",
+        "python",
+        "pytest"
+      ],
+      "rollback": "git revert r11 delta; old bundle digest retained; no remote destructive rewrite",
+      "supersedes": [],
+      "authority_ref": "AMBP/OWNER-AUTHORIZATION-2026-12-22-r13.md",
+      "output_digest": "42dde79aedda00e11aaf6738854157f7a139464227b8926ee4f10aa9402904d2"
+    },
+    {
+      "kind": "SBB_DECISION_RECORD",
+      "schema_version": 1,
+      "decision_id": "DSBB-R11-02",
+      "mission_id": "AES",
+      "outcome_id": "OUT-REQ-AES-077",
+      "trigger_basis": "new_capability/architecture_change",
+      "source_refs": [
+        "owner:U29",
+        "AMBP/sources.json",
+        "research/aes-fullstack-r11-2026-12-22/analysis/blueprint.md"
+      ],
+      "candidates": [
+        {
+          "name": "Codex Native Goal/Plan/subagents + existing AES thin control",
+          "disposition": "REUSE"
+        },
+        {
+          "name": "new external scheduler/runtime",
+          "disposition": "REJECT_DUPLICATE_CORE"
+        }
+      ],
+      "decision": "REUSE_WITH_ADAPTER",
+      "fit_gap": "Reuse PA/FDE SBB core and CKRS tools; adapter validates real receipt files, derived triggers and downstream consumption.",
+      "evidence_kind": "DESIGN_CONTRACT_TESTED",
+      "pin": "AES 0.10.0 / AMBP 2026.12.22-r11",
+      "authority": "AMBP/OWNER-AUTHORIZATION-2026-12-22-r13.md",
+      "consumer_phase": "DESIGN_COMPILE",
+      "consumer_task_id": "T89",
+      "required_tool_ids": [
+        "openspec",
+        "python",
+        "pytest"
+      ],
+      "rollback": "git revert r11 delta; old bundle digest retained; no remote destructive rewrite",
+      "supersedes": [],
+      "authority_ref": "AMBP/OWNER-AUTHORIZATION-2026-12-22-r13.md",
+      "output_digest": "62dd876f1a3756b3aeb1ad654bf28b21e8eee72ca98dd304fa7322b78536864e"
+    },
+    {
+      "kind": "SBB_DECISION_RECORD",
+      "schema_version": 1,
+      "decision_id": "DSBB-R11-03",
+      "mission_id": "AES",
+      "outcome_id": "OUT-REQ-AES-078",
+      "trigger_basis": "new_capability/architecture_change",
+      "source_refs": [
+        "owner:U29",
+        "AMBP/sources.json",
+        "research/aes-fullstack-r11-2026-12-22/analysis/blueprint.md"
+      ],
+      "candidates": [
+        {
+          "name": "Codex Native Goal/Plan/subagents + existing AES thin control",
+          "disposition": "REUSE"
+        },
+        {
+          "name": "new external scheduler/runtime",
+          "disposition": "REJECT_DUPLICATE_CORE"
+        }
+      ],
+      "decision": "REUSE_WITH_ADAPTER",
+      "fit_gap": "Reuse Blueprint Compiler 0.5.0 skill contract with compatible local 0.4.0 compiler runtime; project decision digest into PACK03/04.",
+      "evidence_kind": "DESIGN_CONTRACT_TESTED",
+      "pin": "AES 0.10.0 / AMBP 2026.12.22-r11",
+      "authority": "AMBP/OWNER-AUTHORIZATION-2026-12-22-r13.md",
+      "consumer_phase": "DESIGN_COMPILE",
+      "consumer_task_id": "T90",
+      "required_tool_ids": [
+        "openspec",
+        "python",
+        "pytest"
+      ],
+      "rollback": "git revert r11 delta; old bundle digest retained; no remote destructive rewrite",
+      "supersedes": [],
+      "authority_ref": "AMBP/OWNER-AUTHORIZATION-2026-12-22-r13.md",
+      "output_digest": "d9ff016d6dd7d1b808b51ea8b4937b85e86ad11d87330affdb73320200c2ca79"
+    }
+  ]
+}

@@ -383,6 +383,14 @@ class RoundGuard:
                     bound_obj = json.loads(bound["receipt_json"])
                     acceptance_scope = bound_obj.get("acceptance_scope", "TASK")
                     mission_terminal = bound_obj.get("terminal") is True
+                else:
+                    # Legacy standalone DB has no orchestrator-issued
+                    # acceptance binding. Arbitrary hex/evidence strings must
+                    # never become a second Mission terminal writer.
+                    raise GuardError(
+                        "ACCEPTANCE_BINDING_REQUIRED",
+                        "ACCEPTED 必須由 orchestrator acceptance binding 驗證；legacy standalone DB 禁止 terminal",
+                    )
             if outcome == "ACCEPTED":
                 if integrated:
                     # RoundGuard is never a second Mission terminal writer.
@@ -390,9 +398,8 @@ class RoundGuard:
                     # orchestrator-issued MISSION binding may terminalize.
                     new_state = "ACCEPTED" if mission_terminal else "READY"
                 else:
-                    # Legacy standalone RoundGuard compatibility (no
-                    # integrated control-ledger tables present).
-                    new_state = "ACCEPTED"
+                    raise GuardError("ACCEPTANCE_BINDING_REQUIRED",
+                                     "legacy standalone RoundGuard 不可寫 ACCEPTED")
             elif outcome == "UNKNOWN":
                 new_state = "BLOCKED_UNKNOWN"
             else:

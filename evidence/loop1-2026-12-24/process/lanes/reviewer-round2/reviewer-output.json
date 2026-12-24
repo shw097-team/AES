@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "kind": "AES_V1_REVIEWER_OUTPUT",
+  "profile": "FSAR",
+  "reviewer_context_id": "fresh-fsar-loop1-round2-2026-12-24",
+  "maker_context_id": "main-aes-v1",
+  "verdict": "REJECT",
+  "blocking_findings": [
+    {
+      "id": "FSAR-R2-B01",
+      "severity": "BLOCKING",
+      "title": "Ownership write-scope validator is bypassed by trailing slashes, dot segments, and directory-only scopes",
+      "locator": "AES/src/aes/v1_audit.py:333-393",
+      "detail": "validate_v1_write_scopes compares raw tokens with exact-string broad-token checks and tests only t.startswith('v1/tests/'); it does not normalize paths, reject '.'/'./', or require the v1 test token to be an existing file. Independent probes returned [] for T198='v1/tests/', T150='AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/;v1/tests/', T162='AES-PA-ASES/src/pa_ases/;v1/tests/', T186='src/aes/;v1/tests/', and T138='./AMBP;v1/tests/'. These tokens authorize whole directories and contradict the claimed rejection of broad tokens and exact v1/tests/... requirement. audit_single_owner consumes this empty error list and reports PASS."
+    },
+    {
+      "id": "FSAR-R2-B02",
+      "severity": "BLOCKING",
+      "title": "audit_single_owner returns PASS and skips all ownership checks when OWNERSHIP-ENFORCEMENT.json is empty/falsy",
+      "locator": "AES/src/aes/v1_audit.py:412-498",
+      "detail": "All ownership checks (schema fields, canonical modules, adapter checks, DAG scope validation, mirror equality, and child-CR evidence) are guarded by 'if ownership_map:'. A temp-root reproduction with OWNERSHIP-ENFORCEMENT.json set to '{}' returned status PASS, ok=true, blocking=[], ownership_enforcement_digest=None, capability_placements=0. An empty valid JSON object therefore disables the whole single-owner audit while producing a PASS receipt."
+    }
+  ],
+  "advisory_findings": [
+    {
+      "id": "FSAR-R2-A01",
+      "title": "Generic-password hardening fixes the old comment-marker bypass but still inspects only the first match per line and uses substring fixture markers",
+      "locator": "AES/src/aes/security_v1.py:31-49; AES/scripts/secret_scan.py:62-70",
+      "detail": "The old trailing-comment-marker bypass is fixed. Residual edge cases remain: pattern.search checks only the first match of each pattern per line, so a fixture-marked first assignment followed by a second non-fixture assignment returns no finding; any fixture marker substring inside the matched value also suppresses the finding. Current scans found zero secrets, so this is advisory scanner hardening."
+    },
+    {
+      "id": "FSAR-R2-A02",
+      "title": "Non-runtime seed AMBP/full_scope_spec.json retains the previous sources hash",
+      "locator": "AES/AMBP/full_scope_spec.json; AES/plugin-dist/aes/runtime/AMBP/full_scope_spec.json",
+      "detail": "Both copies still record source_manifest_sha256=4c43ee634f0f9babfef81de5518892c8ca9f230bc42274365c6e3a7a5c328b96, while current AMBP/sources.json and canonical AMBP/full_scope/scope.json use 4b83a34362baf38dac7821acf67ef2e6b781b67217ec31e846b335ea569c98d1. No runtime or audit consumer references this seed and root/plugin-dist copies agree, so this is metadata drift only."
+    },
+    {
+      "id": "FSAR-R2-A03",
+      "title": "CKRS byte-length pin enforcement is conditional",
+      "locator": "AES/src/aes/binding_v1.py:169-182",
+      "detail": "plugin_archive_bytes is checked only when it is an int; missing or non-integer fields silently skip the size error. The current lock supplies the correct value and the SHA-256 pin already binds exact bytes, so this is defense-in-depth only."
+    }
+  ],
+  "subject_digest": "843705a39992de7b519fec4cf5605f3e02cade70f138d2922ecc5efb5281cfb7",
+  "plan_digest": "4b83a34362baf38dac7821acf67ef2e6b781b67217ec31e846b335ea569c98d1",
+  "oracle_digest": "5acaa1a93787f78c93d34a5df54ff975435b28bef2ada63abef4a5ad1000afd9",
+  "raw_ref": "evidence/v1/review/fsar-raw.md",
+  "raw_sha256": "5b6d4660f0bc836264bd31c77dfb290868910550e74c1df5d12b074d2c1a8b0d",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "axes": [
+    {
+      "axis": "identity_and_digests",
+      "status": "PASS",
+      "note": "subject_digest 843705a3... matched with 338 files; plan_digest 4b83a343..., scope_digest d899f2b8..., oracle_digest 5acaa1a9..., AMBP bundle/content digests 4e0ae298.../97ba39a8..., and AES release ZIP a57b9f95.../833475 bytes/151 members all matched; zero __pycache__/.pyc under AES."
+    },
+    {
+      "axis": "prior_blockers_b01_b02",
+      "status": "PASS",
+      "note": "B01 intermediate expiry probe at now=1007 reissued immediately and expired old ticket/grant/lease; merge-after-expiry probe also passed. B02 rebuilt tampered-README CKRS ZIP produced LOCK_MISMATCH:CKRS_ARCHIVE_SHA256 and BYTES; current matrix errors=[], live archive/tree pins match."
+    },
+    {
+      "axis": "ownership_and_inner_chain_runtime",
+      "status": "PASS",
+      "note": "AES domain modules are thin adapters; CKRS/PA canonical runtime/tree/commit/tag/ZIP identities match; child worktrees clean; inner-chain tests and installed-only cache probe passed with no workspace or ambient fallback."
+    },
+    {
+      "axis": "ownership_audit_and_governance",
+      "status": "FAIL",
+      "note": "Current DAG tokens exist and mirrors agree, but trailing-slash/dot-directory broad scopes bypass validate_v1_write_scopes and empty OWNERSHIP-ENFORCEMENT.json makes audit_single_owner return PASS while skipping all ownership checks (R2-B01, R2-B02)."
+    },
+    {
+      "axis": "state_machine_and_fail_closed",
+      "status": "PASS",
+      "note": "PA topological DAG tests, state-machine suite, RoundGuard legacy-terminal, bundle gate, sealed final_gate negative tests, and 61 AES + 10 PA + 3 CKRS permitted tests passed; current final_gate correctly failed closed only on stale pre-finalization review bindings."
+    },
+    {
+      "axis": "security_and_secret_hygiene",
+      "status": "ADVISORY",
+      "note": "Independent scans found 0 findings across AES 1718 text + 1463 ZIP members, CKRS 1774 + 532, PA 514 + 162, and 12 static loop files; no credential file accessed. Existing exact-local-token receipt remains CHECKED. Residual generic-password first-match/substring-marker edge cases are advisory A01."
+    },
+    {
+      "axis": "release_versions_and_packaging",
+      "status": "PASS",
+      "note": "AES/PA/CKRS loop1 archive hashes, GPT SHA256SUMS, AES 151/151 zip-to-dist equality, PA 53/53 and 55/55 equality, CKRS archive LF equality, PA runtime digest 72b36cf5..., CKRS raw/LF tree pins, child commits/tags, and clean worktrees all match."
+    },
+    {
+      "axis": "ambp_governance_and_evidence",
+      "status": "ADVISORY",
+      "note": "AMBP bundle verification, 33-file root/r14 mirror, 130/208/228 counts, 89 workstream rows/354 nodes, 20 CR closure with child citations, 13/13 read-only audits, and package install/LKG receipts were checked. Data is coherent; ownership audit enforcement is blocked separately and non-runtime full_scope_spec metadata drift is advisory A02."
+    },
+    {
+      "axis": "docs_and_claim_ceiling",
+      "status": "PASS",
+      "note": "README/AGENTS/HANDOFF/CLOSEOUT/RELEASE/AMBP docs preserve TEST_ENV_ONLY, host_authenticity_verified=false, LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED, CEE DESCRIPTIVE_ONLY, and no J5/external-evaluation/host-attestation PASS overclaim."
+    },
+    {
+      "axis": "pre_finalization_ordering",
+      "status": "PASS",
+      "note": "Stale review, full-scope ledger/binding/acceptance/fsar-review, final-gate, DELIVERY-MANIFEST, manifest-verify, and trust anchor were treated as stale-by-ordering; read-only final_gate failed on old review digests as expected. No finalization performed by reviewer."
+    }
+  ]
+}

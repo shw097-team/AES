@@ -27,7 +27,7 @@ ALLOWED_PLAN_STATUSES = ("DRAFT", "ACTIVE", "SUPERSEDED")
 ALLOWED_LANE_ROLES = ("researcher", "implementer", "reviewer", "verifier_readonly")
 ALLOWED_MODES = ("M0", "M1", "M2", "M3", "M4")
 SHA64 = re.compile(r"^[0-9a-f]{64}$")
-CKRS_V050_PLUGIN_TREE = "0b37a6eedb6fdf697f80bc5369d35e63719f40d1fb9f109c85b3e81466f32f7c"
+CKRS_V050_PLUGIN_TREE = "266f35a8d579ba48bb667f7e7101d6f627ef1852d0e895259edb031995924f7b"
 _HEX_COMMIT = re.compile(r"^[0-9a-fA-F]{7,64}$")
 _DRIVE_RE = re.compile(r"^[a-zA-Z]:")
 
@@ -367,8 +367,8 @@ def load_profile(root: str | Path) -> dict:
             _bad_profile(f"claim_status.{key} 必須是非空字串")
     if claim["native_plan_e2e"] != "LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION":
         _bad_profile("native_plan_e2e 必須維持 LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION")
-    if claim["formal_release"] != "PACKAGED_AND_INSTALL_VERIFIED_LOCAL_NOT_TAGGED":
-        _bad_profile("formal_release 必須等於 PACKAGED_AND_INSTALL_VERIFIED_LOCAL_NOT_TAGGED")
+    if claim["formal_release"] != "RELEASED_V1_0_0_LOOP1_LOCAL_TEST_ENV_ONLY":
+        _bad_profile("formal_release 必須等於 RELEASED_V1_0_0_LOOP1_LOCAL_TEST_ENV_ONLY")
     purpose = profile["purpose"]
     if not isinstance(purpose, dict) or purpose.get("id") != "PERSONAL_PRIVATE_COMMUNITY":
         _bad_profile("purpose.id 必須是 PERSONAL_PRIVATE_COMMUNITY")

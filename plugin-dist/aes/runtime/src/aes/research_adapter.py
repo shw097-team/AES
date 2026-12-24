@@ -17,8 +17,8 @@ from .orchestration import AESError
 from .host_adapter import CLAIM_CEILING
 
 CKRS_VERSION = "0.7.0"
-CKRS_BASELINE_TREE = "0b37a6eedb6fdf697f80bc5369d35e63719f40d1fb9f109c85b3e81466f32f7c"
-CKRS_CANDIDATE_TREE = "0b37a6eedb6fdf697f80bc5369d35e63719f40d1fb9f109c85b3e81466f32f7c"
+CKRS_BASELINE_TREE = "266f35a8d579ba48bb667f7e7101d6f627ef1852d0e895259edb031995924f7b"
+CKRS_CANDIDATE_TREE = "266f35a8d579ba48bb667f7e7101d6f627ef1852d0e895259edb031995924f7b"
 LEGACY_NAMES = (
     "research-gate.json", "goal-card.json", "execplan.json",
     "host-activation.json", "host-activation-probe.json", "host-completion.json",

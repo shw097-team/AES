@@ -298,7 +298,8 @@ def test_orchestrator_grant_events_delegation_result_merge_accept(tmp_path):
         "plan_revision": act["plan_revision"], "plan_digest": act["plan_digest"],
         "goal_digest": gc["canonical_digest"], "subject_digest": candidate_digest,
         "exact_cases": ["AC-AES-52"], "oracle_digest": oracle_digest,
-        "test_raw_ref": test_raw.name, "fresh_review_ref": "review.json",
+        "test_raw_ref": test_raw.name, "fresh_review_ref": reviewer_raw.name,
+        "test_raw_sha256": hashlib.sha256(test_raw.read_bytes()).hexdigest(),
         "round_no": 1, "verdict": "ACCEPTED", "maker_context_id": "maker-ctx-1",
         "reviewer_receipt": reviewer,
     }
@@ -332,10 +333,11 @@ def test_effects_telemetry_and_no_progress(tmp_path):
     t1 = orchestrator.issue_ticket(state, "m-vnext", act)
     g1 = orchestrator.issue_grant(state, t1["ticket"])
     grant_id, lease_id = g1["grant"]["grant_id"], g1["lease"]["lease_id"]
-    kwargs = dict(mission_id="m-vnext", scope="task", goal_digest=goal_digest,
+    kwargs = dict(mission_id="m-vnext", scope="src/a/file.py", goal_digest=goal_digest,
                   logical_operation="write-file", target="src/a/file.py",
                   semantic_input_digest="1" * 64, plan_revision=1, round_no=1,
-                  lane_id="lane-1", nonce="n-1", grant_id=grant_id, lease_id=lease_id)
+                  lane_id="lane-1", nonce=t1["ticket"]["single_use_nonce"],
+                  grant_id=grant_id, lease_id=lease_id)
     a = effects_v2.begin_effect(state, **kwargs)
     assert a["state"] == "IN_FLIGHT"
     # idempotent APPLIED
@@ -359,8 +361,8 @@ def test_effects_telemetry_and_no_progress(tmp_path):
         effects_v2.begin_effect(state, **{**k2, "nonce": "n-4"})
     assert e.value.code == "RETRY_EXHAUSTED"
     # formula determinism
-    assert effects_v2.effect_id_for("task", goal_digest, "write-file", "src/a/file.py", "1" * 64) == a["effect_id"]
-    assert effects_v2.attempt_id_for(1, 1, "lane-1", "n-1") == a["attempt_id"]
+    assert effects_v2.effect_id_for("src/a/file.py", goal_digest, "write-file", "src/a/file.py", "1" * 64) == a["effect_id"]
+    assert effects_v2.attempt_id_for(1, 1, "lane-1", t1["ticket"]["single_use_nonce"]) == a["attempt_id"]
     # telemetry missing becomes null/UNKNOWN not zero
     t = effects_v2.normalize_telemetry({"tokens": 10})
     assert t["tokens"] == 10 and t["cost"] is None and t["status"] == "UNKNOWN"

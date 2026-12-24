@@ -1,0 +1,1430 @@
+{
+  "schema_version": 1,
+  "kind": "AES_REMEDIATION_VALIDATION_REPORT",
+  "mode": "post",
+  "workspace": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws",
+  "effective_workspace": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws",
+  "install_root": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\home\\.codex\\plugins\\cache",
+  "generated_at": "2026-12-24T05:10:47.584323+00:00",
+  "duration_ms": 6842,
+  "ok": false,
+  "verdict": "FAIL",
+  "exit_code": 1,
+  "snapshot": {
+    "snapshot": "worktree",
+    "source_wip": {
+      "AES": {
+        "present": true,
+        "head": "1d3853da9e7740ba222a4df9280444b791358681",
+        "dirty_lines": [],
+        "dirty_count": 0
+      },
+      "AES-CKRS": {
+        "present": true,
+        "head": "4001ee0dd9859c2d3615b872e3f9b4c916e74c7a",
+        "dirty_lines": [],
+        "dirty_count": 0
+      },
+      "AES-PA-ASES": {
+        "present": true,
+        "head": "543ffef91f4506fed2760bae8612db0af321d8f5",
+        "dirty_lines": [],
+        "dirty_count": 0
+      }
+    }
+  },
+  "oracle": {
+    "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\oracle-remediation.json",
+    "sha256": "5aae1b22f73e0e90b45dd3d190b70aa046bba804be372010893722fe1525e7a3",
+    "exact_set_path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\exact-set.txt",
+    "exact_set_sha256": "6050d7faf50784c9c77d6d1c86b355acd554c4948f3436f29a2076455ca202f3",
+    "count": 25,
+    "required_case_ids": [
+      "R-01",
+      "R-02",
+      "R-03",
+      "R-04",
+      "R-05",
+      "R-06",
+      "R-07",
+      "R-08",
+      "R-09",
+      "R-10",
+      "R-11",
+      "R-12",
+      "R-13",
+      "R-14",
+      "R-15",
+      "R-16",
+      "R-17",
+      "R-18",
+      "R-19",
+      "R-20",
+      "R-21",
+      "R-22",
+      "R-23",
+      "R-24",
+      "R-25"
+    ]
+  },
+  "summary": {
+    "total": 25,
+    "passed": 23,
+    "failed": 2,
+    "failures": [
+      "R-14",
+      "R-15"
+    ]
+  },
+  "cases": [
+    {
+      "case_id": "R-01",
+      "title": "PA plugin-dist carries canonical runtime payload",
+      "priority": "P0",
+      "owner": "implementation-blueprint",
+      "expected": "Compiler 0.6.0 and FDE 0.5.0 plugin-dist contain src/pa_ases (or runtime/pa_ases) with all 7 v1 modules, matching plugin.json version and runtime.json kind/plugin_version/runtime_digest.",
+      "status": "PASS",
+      "ok": true,
+      "observed": {
+        "pa-ases-blueprint-compiler": {
+          "version": "0.6.0",
+          "runtime_dir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\AES-PA-ASES\\plugin-dist\\pa-ases-blueprint-compiler\\src",
+          "modules": [
+            "__init__.py",
+            "__main__.py",
+            "assure.py",
+            "assure_v1.py",
+            "chain.py",
+            "cli.py",
+            "compiler_v1.py",
+            "delivery_v1.py",
+            "fde_v1.py",
+            "oirp_v1.py",
+            "sbb_v1.py",
+            "v1_common.py"
+          ],
+          "digest": "49d224492959cec74d16200732dda28bddad91fc1db53cf7ef04485fdc76fbe9",
+          "errors": []
+        },
+        "pa-ases-fde-stack": {
+          "version": "0.5.0",
+          "runtime_dir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\AES-PA-ASES\\plugin-dist\\pa-ases-fde-stack\\src",
+          "modules": [
+            "__init__.py",
+            "__main__.py",
+            "assure.py",
+            "assure_v1.py",
+            "chain.py",
+            "cli.py",
+            "compiler_v1.py",
+            "delivery_v1.py",
+            "fde_v1.py",
+            "oirp_v1.py",
+            "sbb_v1.py",
+            "v1_common.py"
+          ],
+          "digest": "49d224492959cec74d16200732dda28bddad91fc1db53cf7ef04485fdc76fbe9",
+          "errors": []
+        }
+      },
+      "duration_ms": 33
+    },
+    {
+      "case_id": "R-02",
+      "title": "PA release ZIPs contain byte-identical runtime, not metadata-only",
+      "priority": "P0",
+      "owner": "implementation-blueprint",
+      "expected": "Both plugin-dist ZIPs have plugin.json at pinned versions, runtime.json, all required .py runtime members byte-equal to plugin-dist, and SHA-256 matching the lock ZIP pins.",
+      "status": "PASS",
+      "ok": true,
+      "observed": {
+        "pa-ases-blueprint-compiler": {
+          "archive": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\AES-PA-ASES\\plugin-dist\\pa-ases-blueprint-compiler.zip",
+          "sha256": "b9af2b0f28616e42be01aac2febb5ca0285c002f32258a92d362b243f2e36103",
+          "prefix": "",
+          "version": "0.6.0",
+          "py_files": [
+            "src/pa_ases/__init__.py",
+            "src/pa_ases/__main__.py",
+            "src/pa_ases/assure.py",
+            "src/pa_ases/assure_v1.py",
+            "src/pa_ases/chain.py",
+            "src/pa_ases/cli.py",
+            "src/pa_ases/compiler_v1.py",
+            "src/pa_ases/delivery_v1.py",
+            "src/pa_ases/fde_v1.py",
+            "src/pa_ases/oirp_v1.py",
+            "src/pa_ases/sbb_v1.py",
+            "src/pa_ases/v1_common.py"
+          ],
+          "zip_runtime_digest": "49d224492959cec74d16200732dda28bddad91fc1db53cf7ef04485fdc76fbe9",
+          "errors": []
+        },
+        "pa-ases-fde-stack": {
+          "archive": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\AES-PA-ASES\\plugin-dist\\pa-ases-fde-stack.zip",
+          "sha256": "97a043e5a49f5985bf6248727f01e122f4278c63cb7b644da219c6e558492c8a",
+          "prefix": "",
+          "version": "0.5.0",
+          "py_files": [
+            "src/pa_ases/__init__.py",
+            "src/pa_ases/__main__.py",
+            "src/pa_ases/assure.py",
+            "src/pa_ases/assure_v1.py",
+            "src/pa_ases/chain.py",
+            "src/pa_ases/cli.py",
+            "src/pa_ases/compiler_v1.py",
+            "src/pa_ases/delivery_v1.py",
+            "src/pa_ases/fde_v1.py",
+            "src/pa_ases/oirp_v1.py",
+            "src/pa_ases/sbb_v1.py",
+            "src/pa_ases/v1_common.py"
+          ],
+          "zip_runtime_digest": "49d224492959cec74d16200732dda28bddad91fc1db53cf7ef04485fdc76fbe9",
+          "errors": []
+        }
+      },
+      "duration_ms": 27
+    },
+    {
+      "case_id": "R-03",
+      "title": "Installed cache exposes PA runtime and executes off-workspace",
+      "priority": "P0",
+      "owner": "implementation-blueprint",
+      "expected": "Installed cache for AES 1.1.0, CKRS 0.8.0, Compiler 0.6.0 and FDE 0.5.0 is copied to a clean temp HOME; a subprocess run from a non-workspace cwd with no PYTHONPATH or workspace sibling imports AES, child_runtime, trust_anchors and child modules only from the staged installed cache and executes assure_v1.pytest_summary_allowed.",
+      "status": "PASS",
+      "ok": true,
+      "observed": {
+        "install_root": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\home\\.codex\\plugins\\cache",
+        "plugins": {
+          "pa-ases-blueprint-compiler": {
+            "version": "0.6.0",
+            "dirs": [
+              "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\home\\.codex\\plugins\\cache\\m\\comp\\0.6.0"
+            ],
+            "valid": [
+              "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\home\\.codex\\plugins\\cache\\m\\comp\\0.6.0"
+            ],
+            "errors": []
+          },
+          "pa-ases-fde-stack": {
+            "version": "0.5.0",
+            "dirs": [
+              "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\home\\.codex\\plugins\\cache\\m\\fde\\0.5.0"
+            ],
+            "valid": [
+              "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\home\\.codex\\plugins\\cache\\m\\fde\\0.5.0"
+            ],
+            "errors": []
+          },
+          "ckrs": {
+            "version": "0.8.0",
+            "dir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\home\\.codex\\plugins\\cache\\m\\ck\\0.8.0",
+            "errors": []
+          }
+        },
+        "fixture_mode": true,
+        "aes": {
+          "dir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\home\\.codex\\plugins\\cache\\m\\aes\\1.1.0",
+          "src": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\home\\.codex\\plugins\\cache\\m\\aes\\1.1.0\\src",
+          "errors": []
+        },
+        "staged": {
+          "aes": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\r03_clean_home\\.codex\\plugins\\cache\\m\\aes\\1.1.0",
+          "ckrs": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\r03_clean_home\\.codex\\plugins\\cache\\m\\ck\\0.8.0",
+          "pa-ases-blueprint-compiler": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\r03_clean_home\\.codex\\plugins\\cache\\m\\comp\\0.6.0",
+          "pa-ases-fde-stack": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\r03_clean_home\\.codex\\plugins\\cache\\m\\fde\\0.5.0"
+        },
+        "clean_home": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\r03_clean_home",
+        "clean_cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\r03_clean_cwd",
+        "probe": {
+          "argv": [
+            "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+            "-B",
+            "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\probes\\r03_cache_probe_1798089041481341800.py",
+            "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\r03_clean_home\\.codex\\plugins\\cache\\m\\aes\\1.1.0\\src",
+            "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\r03_clean_home\\.codex\\plugins\\cache",
+            "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws"
+          ],
+          "returncode": 0,
+          "stdout": "{\"ok\": true, \"aes\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\research\\\\aes-inner-chain-remediation-plan-2026-12-24\\\\handoff\\\\validation\\\\raw\\\\_scratch\\\\verify-post-eogqlqgn\\\\r03_clean_home\\\\.codex\\\\plugins\\\\cache\\\\m\\\\aes\\\\1.1.0\\\\src\\\\aes\\\\__init__.py\", \"ckrs_root\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\research\\\\aes-inner-chain-remediation-plan-2026-12-24\\\\handoff\\\\validation\\\\raw\\\\_scratch\\\\verify-post-eogqlqgn\\\\r03_clean_home\\\\.codex\\\\plugins\\\\cache\\\\m\\\\ck\\\\0.8.0\", \"pa_root\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\research\\\\aes-inner-chain-remediation-plan-2026-12-24\\\\handoff\\\\validation\\\\raw\\\\_scratch\\\\verify-post-eogqlqgn\\\\r03_clean_home\\\\.codex\\\\plugins\\\\cache\\\\m\\\\comp\\\\0.6.0\\\\src\", \"assure\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\research\\\\aes-inner-chain-remediation-plan-2026-12-24\\\\handoff\\\\validation\\\\raw\\\\_scratch\\\\verify-post-eogqlqgn\\\\r03_clean_home\\\\.codex\\\\plugins\\\\cache\\\\m\\\\comp\\\\0.6.0\\\\src\\\\pa_ases\\\\assure_v1.py\"}\r\n",
+          "stderr": ""
+        },
+        "parsed": {
+          "ok": true,
+          "aes": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\r03_clean_home\\.codex\\plugins\\cache\\m\\aes\\1.1.0\\src\\aes\\__init__.py",
+          "ckrs_root": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\r03_clean_home\\.codex\\plugins\\cache\\m\\ck\\0.8.0",
+          "pa_root": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\r03_clean_home\\.codex\\plugins\\cache\\m\\comp\\0.6.0\\src",
+          "assure": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\r03_clean_home\\.codex\\plugins\\cache\\m\\comp\\0.6.0\\src\\pa_ases\\assure_v1.py"
+        }
+      },
+      "duration_ms": 485
+    },
+    {
+      "case_id": "R-04",
+      "title": "child_runtime ignores stale cache and fails closed on invalid pin",
+      "priority": "P0",
+      "owner": "implementation-blueprint",
+      "expected": "Isolated resolver probe with stale ckrs-local/0.6.0 and pinned CKRS 0.8.0 resolves only the pinned version, imports knowledge_v1 from that root, and rejects an explicit invalid/old AES_CKRS_ROOT with CHILD_RUNTIME_INVALID_ENV.",
+      "status": "PASS",
+      "ok": true,
+      "observed": {
+        "old": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\r04_probe\\home\\.codex\\plugins\\cache\\ckrs-local\\ckrs\\0.6.0",
+        "new": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\r04_probe\\home\\.codex\\plugins\\cache\\aes-current-v100\\ckrs\\0.8.0",
+        "probe": {
+          "argv": [
+            "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+            "-B",
+            "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\probes\\r04_pin_probe_1798089041692793700.py",
+            "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\r04_probe\\AES\\src\\aes",
+            "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\r04_probe\\home\\.codex\\plugins\\cache\\ckrs-local\\ckrs\\0.6.0",
+            "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\r04_probe\\home\\.codex\\plugins\\cache\\aes-current-v100\\ckrs\\0.8.0"
+          ],
+          "returncode": 0,
+          "stdout": "{\"root\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\research\\\\aes-inner-chain-remediation-plan-2026-12-24\\\\handoff\\\\validation\\\\raw\\\\_scratch\\\\verify-post-eogqlqgn\\\\r04_probe\\\\home\\\\.codex\\\\plugins\\\\cache\\\\aes-current-v100\\\\ckrs\\\\0.8.0\", \"module\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\research\\\\aes-inner-chain-remediation-plan-2026-12-24\\\\handoff\\\\validation\\\\raw\\\\_scratch\\\\verify-post-eogqlqgn\\\\r04_probe\\\\home\\\\.codex\\\\plugins\\\\cache\\\\aes-current-v100\\\\ckrs\\\\0.8.0\\\\scripts\\\\ckrs_runtime\\\\knowledge_v1.py\", \"invalid_env_rejected\": true}\r\n",
+          "stderr": ""
+        },
+        "parsed": {
+          "root": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\r04_probe\\home\\.codex\\plugins\\cache\\aes-current-v100\\ckrs\\0.8.0",
+          "module": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\r04_probe\\home\\.codex\\plugins\\cache\\aes-current-v100\\ckrs\\0.8.0\\scripts\\ckrs_runtime\\knowledge_v1.py",
+          "invalid_env_rejected": true
+        }
+      },
+      "duration_ms": 140
+    },
+    {
+      "case_id": "R-05",
+      "title": "CKRS version metadata is consistent across manifest, runtime, ZIP and lock",
+      "priority": "P0",
+      "owner": "implementation-blueprint",
+      "expected": "plugin.json, ckrs_runtime.__version__, release ZIP manifest/__version__, and AES lock all equal 0.8.0.",
+      "status": "PASS",
+      "ok": true,
+      "observed": {
+        "want": "0.8.0",
+        "manifest": "0.8.0",
+        "init___version__": "0.8.0",
+        "lock": "0.8.0",
+        "zip_manifest": "0.8.0",
+        "zip_init": "0.8.0"
+      },
+      "duration_ms": 2
+    },
+    {
+      "case_id": "R-06",
+      "title": "CKRS production entrypoint reaches and loads canonical knowledge_v1",
+      "priority": "P0",
+      "owner": "implementation-blueprint",
+      "expected": "AST import graph from ckrs_runtime production entrypoints (excluding tests) reaches knowledge_v1, and a subprocess import probe loads knowledge_v1 from the canonical CKRS runtime path.",
+      "status": "PASS",
+      "ok": true,
+      "observed": {
+        "entry_points": [
+          "builtin",
+          "cli"
+        ],
+        "direct_consumers": [
+          "builtin",
+          "cli"
+        ],
+        "reachable_from_entry": [
+          "knowledge_v1"
+        ],
+        "graph": {
+          "builtin": [
+            "knowledge_v1"
+          ],
+          "cli": [
+            "builtin",
+            "knowledge_v1"
+          ],
+          "knowledge_v1": [],
+          "__init__": []
+        },
+        "probe": {
+          "argv": [
+            "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+            "-B",
+            "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\probes\\r06_ckrs_probe.py",
+            "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\AES-CKRS\\plugin-dist\\ckrs\\scripts",
+            "builtin"
+          ],
+          "returncode": 0,
+          "stdout": "{\"ok\": true, \"consumer\": \"ckrs_runtime.builtin\", \"knowledge_v1\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\research\\\\aes-inner-chain-remediation-plan-2026-12-24\\\\handoff\\\\validation\\\\raw\\\\_w\\\\m\\\\published_claim_without_grant\\\\ws\\\\AES-CKRS\\\\plugin-dist\\\\ckrs\\\\scripts\\\\ckrs_runtime\\\\knowledge_v1.py\"}\r\n",
+          "stderr": ""
+        }
+      },
+      "duration_ms": 94
+    },
+    {
+      "case_id": "R-07",
+      "title": "PA production CLI/chain consume all v1 canonical modules",
+      "priority": "P0",
+      "owner": "implementation-blueprint",
+      "expected": "Packaged PA CLI imports all six v1 modules, chain imports v1 core, dynamic import probe loads every v1 module from packaged runtime and executes assure_v1 parser, and CLI --help exits 0.",
+      "status": "PASS",
+      "ok": true,
+      "observed": {
+        "source": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\AES-PA-ASES\\plugin-dist\\pa-ases-blueprint-compiler\\src",
+        "label": "pa-ases-blueprint-compiler/plugin-dist/src",
+        "cli_direct": [
+          "assure_v1",
+          "compiler_v1",
+          "delivery_v1",
+          "fde_v1",
+          "oirp_v1",
+          "sbb_v1"
+        ],
+        "chain_direct": [
+          "assure_v1",
+          "compiler_v1",
+          "oirp_v1"
+        ],
+        "cli_reachable": [
+          "assure_v1",
+          "compiler_v1",
+          "delivery_v1",
+          "fde_v1",
+          "oirp_v1",
+          "sbb_v1"
+        ],
+        "chain_reachable": [
+          "assure_v1",
+          "compiler_v1",
+          "oirp_v1"
+        ],
+        "missing_cli": [],
+        "missing_chain": [
+          "delivery_v1",
+          "fde_v1",
+          "sbb_v1"
+        ],
+        "probe": {
+          "argv": [
+            "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+            "-B",
+            "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\probes\\r07_pa_probe_1798089041921691400.py",
+            "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\AES-PA-ASES\\plugin-dist\\pa-ases-blueprint-compiler\\src\\pa_ases"
+          ],
+          "returncode": 0,
+          "stdout": "{\"ok\": true, \"modules\": [\"assure_v1.py\", \"compiler_v1.py\", \"delivery_v1.py\", \"fde_v1.py\", \"oirp_v1.py\", \"sbb_v1.py\"]}\r\n",
+          "stderr": ""
+        },
+        "cli_help": {
+          "argv": [
+            "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+            "-B",
+            "-m",
+            "pa_ases.cli",
+            "--help"
+          ],
+          "returncode": 0,
+          "stdout": "usage: pa_ases [-h] {bundle-info} ...\r\n\r\npositional arguments:\r\n  {bundle-info}\r\n\r\noptions:\r\n  -h, --help     show this help message and exit\r\n",
+          "stderr": ""
+        }
+      },
+      "duration_ms": 255
+    },
+    {
+      "case_id": "R-08",
+      "title": "binding_v1 validates installed cache and v1 runtime hashes",
+      "priority": "P0",
+      "owner": "implementation-blueprint",
+      "expected": "Executing binding_v1.check_live_bindings(require_release_zip=True) returns ok with no errors; PA plugin entries expose v1 runtime source hashes, live cache dirs under install-root, and never classify metadata-only cache as runtime.",
+      "status": "PASS",
+      "ok": true,
+      "observed": {
+        "probe": {
+          "argv": [
+            "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+            "-B",
+            "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\probes\\r08_binding_probe_1798089042170046800.py",
+            "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\AES\\src",
+            "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\AES",
+            "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws",
+            "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\home\\.codex\\plugins\\cache"
+          ],
+          "returncode": 0,
+          "stdout": "{\"ok\": true, \"errors\": [], \"plugins\": {\"pa-ases-blueprint-compiler\": {\"plugin_id\": \"pa-ases-blueprint-compiler\", \"declared_version\": \"0.6.0\", \"dist_version\": \"0.6.0\", \"archive_version\": \"0.6.0\", \"source_version\": \"0.6.0\", \"cache_version\": \"0.6.0\", \"cache_is_metadata_only\": false, \"artifact_kind\": \"LIVE_RUNTIME_SOURCE\", \"runtime_source\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\research\\\\aes-inner-chain-remediation-plan-2026-12-24\\\\handoff\\\\validation\\\\raw\\\\_w\\\\m\\\\published_claim_without_grant\\\\ws\\\\AES-PA-ASES\\\\plugin-dist\\\\pa-ases-blueprint-compiler\\\\src\\\\pa_ases\\\\assure_v1.py\", \"runtime_source_sha256\": \"5d0343e34c476a06723c8c772a61953fb5622ee6fe2e6a7701cdee7f479c5501\", \"cache_dir\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\research\\\\aes-inner-chain-remediation-plan-2026-12-24\\\\handoff\\\\validation\\\\raw\\\\_w\\\\m\\\\published_claim_without_grant\\\\ws\\\\home\\\\.codex\\\\plugins\\\\cache\\\\m\\\\comp\\\\0.6.0\", \"cache_tree_sha256\": \"0d63f9cb8dd7837170f0b4636a3ce4cd8358a65af2c7baced0f4a6d558a09ca2\", \"dist_tree_sha256\": \"0d63f9cb8dd7837170f0b4636a3ce4cd8358a65af2c7baced0f4a6d558a09ca2\", \"archive_sha256\": \"b9af2b0f28616e42be01aac2febb5ca0285c002f32258a92d362b243f2e36103\", \"archive_bytes\": 4809, \"errors\": []}, \"pa-ases-fde-stack\": {\"plugin_id\": \"pa-ases-fde-stack\", \"declared_version\": \"0.5.0\", \"dist_version\": \"0.5.0\", \"archive_version\": \"0.5.0\", \"source_version\": \"0.5.0\", \"cache_version\": \"0.5.0\", \"cache_is_metadata_only\": false, \"artifact_kind\": \"LIVE_RUNTIME_SOURCE\", \"runtime_source\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\research\\\\aes-inner-chain-remediation-plan-2026-12-24\\\\handoff\\\\validation\\\\raw\\\\_w\\\\m\\\\published_claim_without_grant\\\\ws\\\\AES-PA-ASES\\\\plugin-dist\\\\pa-ases-fde-stack\\\\src\\\\pa_ases\\\\assure_v1.py\", \"runtime_source_sha256\": \"5d0343e34c476a06723c8c772a61953fb5622ee6fe2e6a7701cdee7f479c5501\", \"cache_dir\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\research\\\\aes-inner-chain-remediation-plan-2026-12-24\\\\handoff\\\\validation\\\\raw\\\\_w\\\\m\\\\published_claim_without_grant\\\\ws\\\\home\\\\.codex\\\\plugins\\\\cache\\\\m\\\\fde\\\\0.5.0\", \"cache_tree_sha256\": \"afc7c0131d37c11c4acba4f766e2445393e970b3c1434af7bf6d9ab0813907b4\", \"dist_tree_sha256\": \"afc7c0131d37c11c4acba4f766e2445393e970b3c1434af7bf6d9ab0813907b4\", \"archive_sha256\": \"97a043e5a49f5985bf6248727f01e122f4278c63cb7b644da219c6e558492c8a\", \"archive_bytes\": 4800, \"errors\": []}, \"ckrs\": {\"plugin_id\": \"ckrs\", \"declared_version\": \"0.8.0\", \"dist_version\": \"0.8.0\", \"archive_version\": \"0.8.0\", \"artifact_kind\": \"LIVE_RUNTIME_SOURCE\", \"runtime_source\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\research\\\\aes-inner-chain-remediation-plan-2026-12-24\\\\handoff\\\\validation\\\\raw\\\\_w\\\\m\\\\published_claim_without_grant\\\\ws\\\\AES-CKRS\\\\plugin-dist\\\\ckrs\\\\scripts\\\\ckrs_runtime\\\\knowledge_v1.py\", \"runtime_source_sha256\": \"c0f628bb2bd7283b96c6bf97bf6400e97c3f86025dbf98b528675f5e79d16d47\", \"cache_dir\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\research\\\\aes-inner-chain-remediation-plan-2026-12-24\\\\handoff\\\\validation\\\\raw\\\\_w\\\\m\\\\published_claim_without_grant\\\\ws\\\\home\\\\.codex\\\\plugins\\\\cache\\\\m\\\\ck\\\\0.8.0\", \"cache_tree_sha256\": \"d90788e5f6cdf7af6bffecd7d605d833413875b53d8794cfca7619fa7822f5c2\", \"errors\": []}}}\r\n",
+          "stderr": ""
+        },
+        "parsed": {
+          "ok": true,
+          "errors": [],
+          "plugins": {
+            "pa-ases-blueprint-compiler": {
+              "plugin_id": "pa-ases-blueprint-compiler",
+              "declared_version": "0.6.0",
+              "dist_version": "0.6.0",
+              "archive_version": "0.6.0",
+              "source_version": "0.6.0",
+              "cache_version": "0.6.0",
+              "cache_is_metadata_only": false,
+              "artifact_kind": "LIVE_RUNTIME_SOURCE",
+              "runtime_source": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\AES-PA-ASES\\plugin-dist\\pa-ases-blueprint-compiler\\src\\pa_ases\\assure_v1.py",
+              "runtime_source_sha256": "5d0343e34c476a06723c8c772a61953fb5622ee6fe2e6a7701cdee7f479c5501",
+              "cache_dir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\home\\.codex\\plugins\\cache\\m\\comp\\0.6.0",
+              "cache_tree_sha256": "0d63f9cb8dd7837170f0b4636a3ce4cd8358a65af2c7baced0f4a6d558a09ca2",
+              "dist_tree_sha256": "0d63f9cb8dd7837170f0b4636a3ce4cd8358a65af2c7baced0f4a6d558a09ca2",
+              "archive_sha256": "b9af2b0f28616e42be01aac2febb5ca0285c002f32258a92d362b243f2e36103",
+              "archive_bytes": 4809,
+              "errors": []
+            },
+            "pa-ases-fde-stack": {
+              "plugin_id": "pa-ases-fde-stack",
+              "declared_version": "0.5.0",
+              "dist_version": "0.5.0",
+              "archive_version": "0.5.0",
+              "source_version": "0.5.0",
+              "cache_version": "0.5.0",
+              "cache_is_metadata_only": false,
+              "artifact_kind": "LIVE_RUNTIME_SOURCE",
+              "runtime_source": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\AES-PA-ASES\\plugin-dist\\pa-ases-fde-stack\\src\\pa_ases\\assure_v1.py",
+              "runtime_source_sha256": "5d0343e34c476a06723c8c772a61953fb5622ee6fe2e6a7701cdee7f479c5501",
+              "cache_dir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\home\\.codex\\plugins\\cache\\m\\fde\\0.5.0",
+              "cache_tree_sha256": "afc7c0131d37c11c4acba4f766e2445393e970b3c1434af7bf6d9ab0813907b4",
+              "dist_tree_sha256": "afc7c0131d37c11c4acba4f766e2445393e970b3c1434af7bf6d9ab0813907b4",
+              "archive_sha256": "97a043e5a49f5985bf6248727f01e122f4278c63cb7b644da219c6e558492c8a",
+              "archive_bytes": 4800,
+              "errors": []
+            },
+            "ckrs": {
+              "plugin_id": "ckrs",
+              "declared_version": "0.8.0",
+              "dist_version": "0.8.0",
+              "archive_version": "0.8.0",
+              "artifact_kind": "LIVE_RUNTIME_SOURCE",
+              "runtime_source": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\AES-CKRS\\plugin-dist\\ckrs\\scripts\\ckrs_runtime\\knowledge_v1.py",
+              "runtime_source_sha256": "c0f628bb2bd7283b96c6bf97bf6400e97c3f86025dbf98b528675f5e79d16d47",
+              "cache_dir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\home\\.codex\\plugins\\cache\\m\\ck\\0.8.0",
+              "cache_tree_sha256": "d90788e5f6cdf7af6bffecd7d605d833413875b53d8794cfca7619fa7822f5c2",
+              "errors": []
+            }
+          }
+        }
+      },
+      "duration_ms": 186
+    },
+    {
+      "case_id": "R-09",
+      "title": "Lock/profile/dist/ZIP/cache identities agree",
+      "priority": "P0",
+      "owner": "implementation-blueprint",
+      "expected": "Profile bindings equal lock versions; PA runtime_payload_sha256 equals dist and cache runtime digest; ZIP hashes equal lock; CKRS tree/manifest/ZIP extracted tree equal lock and release receipt.",
+      "status": "PASS",
+      "ok": true,
+      "observed": {
+        "errors": [],
+        "pa-ases-blueprint-compiler": {
+          "version": "0.6.0",
+          "runtime_digest": "49d224492959cec74d16200732dda28bddad91fc1db53cf7ef04485fdc76fbe9",
+          "lock_runtime": "49d224492959cec74d16200732dda28bddad91fc1db53cf7ef04485fdc76fbe9"
+        },
+        "pa-ases-fde-stack": {
+          "version": "0.5.0",
+          "runtime_digest": "49d224492959cec74d16200732dda28bddad91fc1db53cf7ef04485fdc76fbe9",
+          "lock_runtime": "49d224492959cec74d16200732dda28bddad91fc1db53cf7ef04485fdc76fbe9"
+        },
+        "ckrs": {
+          "tree": "79c8edec00b28cb1a5d4b66d71739414347d556cac5856a8b809118354e1cf64",
+          "manifest_sha": "a56f32ed5fd2adc24aad60bdda90ddec6e32a562ce05e24f9730ec020f9b41a5",
+          "errors": []
+        }
+      },
+      "duration_ms": 73
+    },
+    {
+      "case_id": "R-10",
+      "title": "AMBP write scopes are exclusive and cover v1/tests",
+      "priority": "P0",
+      "owner": "ambp-spec",
+      "expected": "Active AMBP root DAG rows T138-T149 (narrowed closure-only) and T209-T225 each use repo-prefixed specific scopes in exactly one owner repo, have no broad roots, have no pair-wise path overlap (including directory prefixes), cover AES/v1/tests/** and mix neither AES/child nor CKRS/PA in one task; r14 historical rows remain unchanged in the immutable snapshot.",
+      "status": "PASS",
+      "ok": true,
+      "observed": {
+        "errors": [],
+        "task_scopes": {
+          "T138": [
+            "AES/AMBP/r15/legacy-closure/T138.md"
+          ],
+          "T139": [
+            "AES/AMBP/r15/legacy-closure/T139.md"
+          ],
+          "T140": [
+            "AES/AMBP/r15/legacy-closure/T140.md"
+          ],
+          "T141": [
+            "AES/AMBP/r15/legacy-closure/T141.md"
+          ],
+          "T142": [
+            "AES/AMBP/r15/legacy-closure/T142.md"
+          ],
+          "T143": [
+            "AES/AMBP/r15/legacy-closure/T143.md"
+          ],
+          "T144": [
+            "AES/AMBP/r15/legacy-closure/T144.md"
+          ],
+          "T145": [
+            "AES/AMBP/r15/legacy-closure/T145.md"
+          ],
+          "T146": [
+            "AES/AMBP/r15/legacy-closure/T146.md"
+          ],
+          "T147": [
+            "AES/AMBP/r15/legacy-closure/T147.md"
+          ],
+          "T148": [
+            "AES/AMBP/r15/legacy-closure/T148.md"
+          ],
+          "T149": [
+            "AES/AMBP/r15/legacy-closure/T149.md"
+          ],
+          "T209": [
+            "AES/AMBP/r15/baseline",
+            "AES/AMBP/governance/R15-WIP-ABSORPTION.tsv",
+            "AES/v1/tests/test_r15_wip_preflight.py"
+          ],
+          "T210": [
+            "AES-PA-ASES/scripts/build-plugins.py",
+            "AES-PA-ASES/plugin-dist/pa-ases-blueprint-compiler",
+            "AES-PA-ASES/plugin-dist/pa-ases-fde-stack",
+            "AES-PA-ASES/plugin-dist/pa-ases-blueprint-compiler.zip",
+            "AES-PA-ASES/plugin-dist/pa-ases-fde-stack.zip",
+            "AES-PA-ASES/tests/test_plugin_reproducibility.py",
+            "AES-PA-ASES/tests/test_plugins.py"
+          ],
+          "T211": [
+            "AES-PA-ASES/src/pa_ases",
+            "AES-PA-ASES/tests/test_v1_cli_consumption.py",
+            "AES-PA-ASES/tests/test_compile_v1.py",
+            "AES-PA-ASES/tests/test_legacy_deprecation.py",
+            "AES-PA-ASES/tests/test_v1_import_graph.py"
+          ],
+          "T212": [
+            "AES-PA-ASES/pyproject.toml",
+            "AES-PA-ASES/tests/test_plugin_runtime_packaging.py",
+            "AES-PA-ASES/delivery/evidence/v1-owner-runtime-2026-12-24/release-receipt.json",
+            "AES-PA-ASES/README.md",
+            "AES-PA-ASES/AGENTS.md",
+            "AES-PA-ASES/QUALIFICATION-STATUS.md",
+            "AES-PA-ASES/scripts/build-plugin-receipt.py",
+            "AES-PA-ASES/plugin-dist/plugin-package-manifests.json",
+            "AES-PA-ASES/delivery/evidence/v1-owner-runtime-2026-12-24/pytest.txt",
+            "AES-PA-ASES/delivery/evidence/v1-owner-runtime-2026-12-24/pytest-receipt.json",
+            "AES-PA-ASES/tests/test_build_plugin_receipt.py",
+            "AES-PA-ASES/delivery/RELEASE-2026-12-24-V2.md"
+          ],
+          "T213": [
+            "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/builtin.py",
+            "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_cli.py",
+            "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/__init__.py",
+            "AES-CKRS/plugin-dist/ckrs/tests/test_knowledge_cli.py",
+            "AES-CKRS/plugin-dist/ckrs/tests/test_c01.py",
+            "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py",
+            "AES-CKRS/plugin-dist/ckrs/tests/test_runtime_version_contract.py",
+            "AES-CKRS/plugin-dist/ckrs/tests/test_aes_r7_candidate.py"
+          ],
+          "T214": [
+            "AES-CKRS/scripts/build_release.py",
+            "AES-CKRS/plugin-dist/ckrs/plugin.json",
+            "AES-CKRS/releases/r15",
+            "AES-CKRS/releases/ckrs-0.8.0-skills-plugin.zip",
+            "AES-CKRS/releases/ckrs-0.8.0-release-receipt.json",
+            "AES-CKRS/tests/integration/test_release_identity.py",
+            "AES-CKRS/README.md",
+            "AES-CKRS/AGENTS.md",
+            "AES-CKRS/RELEASE-STATUS.md",
+            "AES-CKRS/VERSION.json",
+            "AES-CKRS/releases/ckrs-0.8.0-package-manifest.json",
+            "AES-CKRS/releases/ckrs-0.8.0-package-report.json",
+            "AES-CKRS/releases/ckrs-0.8.0-pytest.txt",
+            "AES-CKRS/releases/ckrs-0.8.0-pytest-receipt.json"
+          ],
+          "T215": [
+            "AES/evidence/r15/remote",
+            "AES/evidence/r15/release-grant.json"
+          ],
+          "T216": [
+            "AES/src/aes/child_runtime.py",
+            "AES/v1/tests/test_inner_chain_runtime_resolution.py",
+            "AES/v1/tests/test_req_132_negative.py",
+            "AES/src/aes/runtime_distribution.py",
+            "AES/core/runtime-bindings.json",
+            "AES/v1/tests/test_ownership_inner_chain.py"
+          ],
+          "T217": [
+            "AES/src/aes/binding_v1.py",
+            "AES/src/aes/doctor.py",
+            "AES/src/aes/cli.py",
+            "AES/v1/tests/test_req_138_positive.py",
+            "AES/v1/tests/test_req_138_negative.py",
+            "AES/v1/tests/test_req_107_positive.py",
+            "AES/v1/tests/test_req_107_negative.py",
+            "AES/v1/tests/test_req_129_negative.py",
+            "AES/v1/tests/test_runtime_distribution_negative.py",
+            "AES/tests/test_doctor_installed_runtime.py"
+          ],
+          "T218": [
+            "AES/AMBP/sources.json",
+            "AES/AMBP/dag.tsv",
+            "AES/AMBP/acceptance/cases.tsv",
+            "AES/AMBP/blueprint",
+            "AES/AMBP/bundle",
+            "AES/AMBP/traceability",
+            "AES/AMBP/OWNER-AUTHORIZATION-2026-12-24-r15-inner-chain-closure.md",
+            "AES/AMBP/r15/sources.json",
+            "AES/AMBP/r15/dag.tsv",
+            "AES/AMBP/r15/acceptance/cases.tsv",
+            "AES/AMBP/r15/blueprint",
+            "AES/AMBP/r15/bundle",
+            "AES/AMBP/r15/additive-requirements.json",
+            "AES/AMBP/r15/additive-requirements.tsv",
+            "AES/AMBP/r15/dag-additive.tsv",
+            "AES/AMBP/r15/acceptance-additive.tsv",
+            "AES/AMBP/r15/traceability-additive.tsv",
+            "AES/AMBP/r15/openspec",
+            "AES/v1/tests/test_r15_write_scope_exclusivity.py"
+          ],
+          "T219": [
+            "AES/AMBP/README.md",
+            "AES/AMBP/IMPLEMENTATION-ENTRY.md",
+            "AES/AMBP/MIRROR-SYNC.json",
+            "AES/AMBP/governance/CR-REGISTER.tsv",
+            "AES/AMBP/governance/CR-REGISTER.md",
+            "AES/AMBP/governance/CR-INNER-CHAIN-CLOSURE-01.md",
+            "AES/AMBP/governance/CR-CLOSURE-AMENDMENT-R15.tsv",
+            "AES/AMBP/r15/README.md",
+            "AES/AMBP/r15/governance/CR-REGISTER.tsv",
+            "AES/AMBP/r15/governance/CR-REGISTER.md",
+            "AES/AMBP/r15/governance/CR-INNER-CHAIN-CLOSURE-01.md",
+            "AES/AMBP/r15/governance/CR-CLOSURE-AMENDMENT-R15.tsv"
+          ],
+          "T220": [
+            "AES/AMBP/governance/ADR-R15-SHARED-OWNER.md",
+            "AES/AMBP/governance/OWNERSHIP-MATRIX-R15.tsv",
+            "AES/AMBP/governance/OWNERSHIP-BOUNDARY.json",
+            "AES/AMBP/governance/capability-placement.json",
+            "AES/src/aes/governance_v1.py",
+            "AES/v1/tests/test_req_144_positive.py",
+            "AES/v1/tests/test_req_144_negative.py",
+            "AES/v1/tests/test_req_144_audit.py"
+          ],
+          "T221": [
+            "AES/src/aes/release_gate_r15.py",
+            "AES/scripts/release_gate_r15.py",
+            "AES/v1/tests/test_req_145_positive.py",
+            "AES/v1/tests/test_req_145_negative.py",
+            "AES/v1/tests/test_req_145_audit.py"
+          ],
+          "T222": [
+            "AES/scripts/r15_installed_only_e2e.py",
+            "AES/v1/tests/test_req_139_positive.py",
+            "AES/v1/tests/test_req_139_negative.py",
+            "AES/evidence/r15/installed-e2e",
+            "AES/tests/test_cli_and_isolation.py",
+            "AES/tests/test_installed_only_e2e.py"
+          ],
+          "T223": [
+            "AES/v1/tests/test_r15_anti_regression.py",
+            "AES/v1/tests/test_r15_baseline_red_fixed_green.py",
+            "AES/tests/test_r15_release_gate_matrix.py",
+            "AES/evidence/r15/anti-regression"
+          ],
+          "T224": [
+            "AES/README.md",
+            "AES/AGENTS.md",
+            "AES/CLOSEOUT.md",
+            "AES/HANDOFF.md"
+          ],
+          "T225": [
+            "AES/evidence/r15/final-acceptance",
+            "AES/core/AES.lock.json",
+            "AES/core/profiles/aes-joint.json",
+            "AES/DELIVERY-MANIFEST.json",
+            "AES/RELEASE-v1.1.0.md",
+            "AES/release/aes-1.1.0-plugin.zip",
+            "AES/plugin-dist/aes",
+            "AES/evidence/v1/delivery/remote-readback.json",
+            "AES/evidence/remediation/receipt.json",
+            "AES/evidence/remediation/raw",
+            "AES/evidence/remediation/substance-dashboard.json",
+            "AES/evidence/v1/governance/substance-dashboard.json",
+            "AES/AMBP/evidence/substance-dashboard.json",
+            "AES/scripts/build_gpt_release.py",
+            "AES/scripts/verify_release_readback.py",
+            "AES/gpt-upgrade-2026-12-24-v110",
+            "AES/core/release-pin.json",
+            "AES/evidence/v1/delivery/install-readback.json",
+            "AES/evidence/v1/delivery/rollback-receipt.json",
+            "AES/evidence/v1/delivery/lkg.json",
+            "AES/evidence/v1/delivery/reinstall-readback.json",
+            "AES/evidence/remediation/subject"
+          ]
+        },
+        "task_repo_owner": {
+          "T138": "AES",
+          "T139": "AES",
+          "T140": "AES",
+          "T141": "AES",
+          "T142": "AES",
+          "T143": "AES",
+          "T144": "AES",
+          "T145": "AES",
+          "T146": "AES",
+          "T147": "AES",
+          "T148": "AES",
+          "T149": "AES",
+          "T209": "AES",
+          "T210": "PA",
+          "T211": "PA",
+          "T212": "PA",
+          "T213": "CKRS",
+          "T214": "CKRS",
+          "T215": "AES",
+          "T216": "AES",
+          "T217": "AES",
+          "T218": "AES",
+          "T219": "AES",
+          "T220": "AES",
+          "T221": "AES",
+          "T222": "AES",
+          "T223": "AES",
+          "T224": "AES",
+          "T225": "AES"
+        },
+        "v1_tests_covered": true,
+        "checked_task_count": 29
+      },
+      "duration_ms": 4
+    },
+    {
+      "case_id": "R-11",
+      "title": "AMBP CR closure amendment points to existing child modules, tests and receipts",
+      "priority": "P0",
+      "owner": "ambp-spec",
+      "expected": "CR-CLOSURE-AMENDMENT-R15.tsv closes CR-V1-07/08/09/10/11/15 with status CLOSED*, references only existing workspace paths, contains at least one existing canonical child module under AES-CKRS or AES-PA-ASES, one existing test and one existing receipt, and contains no src/aes/*_v1.py or trust_anchors.py facade; r14 CR rows are not rewritten.",
+      "status": "PASS",
+      "ok": true,
+      "observed": {
+        "errors": [],
+        "focused": {
+          "CR-V1-07": "AES-PA-ASES/src/pa_ases/assure_v1.py;AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py;AES/v1/tests/test_inner_chain_runtime_resolution.py;AES/evidence/remediation/receipt.json",
+          "CR-V1-08": "AES-PA-ASES/src/pa_ases/assure_v1.py;AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py;AES/v1/tests/test_inner_chain_runtime_resolution.py;AES/evidence/remediation/receipt.json",
+          "CR-V1-09": "AES-PA-ASES/src/pa_ases/assure_v1.py;AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py;AES/v1/tests/test_inner_chain_runtime_resolution.py;AES/evidence/remediation/receipt.json",
+          "CR-V1-10": "AES-PA-ASES/src/pa_ases/assure_v1.py;AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py;AES/v1/tests/test_inner_chain_runtime_resolution.py;AES/evidence/remediation/receipt.json",
+          "CR-V1-11": "AES-PA-ASES/src/pa_ases/assure_v1.py;AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py;AES/v1/tests/test_inner_chain_runtime_resolution.py;AES/evidence/remediation/receipt.json",
+          "CR-V1-15": "AES-PA-ASES/src/pa_ases/assure_v1.py;AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py;AES/v1/tests/test_inner_chain_runtime_resolution.py;AES/evidence/remediation/receipt.json"
+        },
+        "amendment": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\AES\\AMBP\\governance\\CR-CLOSURE-AMENDMENT-R15.tsv"
+      },
+      "duration_ms": 4
+    },
+    {
+      "case_id": "R-12",
+      "title": "AMBP r14 is an immutable snapshot and active root/r15 mirrors are byte-identical",
+      "priority": "P0",
+      "owner": "ambp-spec",
+      "expected": "AMBP/MIRROR-SYNC.json declares immutable r14 baseline_commit and a hash map covering exactly every file under AMBP/r14 at that baseline; current r14 files equal baseline git bytes and manifest hashes; every file under AMBP/r15 is declared either in active_pairs (root counterpart exists and is byte-identical with matching manifest hashes) or in r15_only (additive r15-only file); required canonical active pairs exist; active root governance/CR-REGISTER.{tsv,md} are append-only relative to baseline bytes (historical rows cannot be rewritten even if synced to r15).",
+      "status": "PASS",
+      "ok": true,
+      "observed": {
+        "errors": [],
+        "active_pairs": {
+          "README.md": {
+            "root": "5f3e6d85ca5f9857ae570a1e1e948c1cd7cef29d5e9a60917c933add1b584d70",
+            "r15": "5f3e6d85ca5f9857ae570a1e1e948c1cd7cef29d5e9a60917c933add1b584d70"
+          },
+          "acceptance/cases.tsv": {
+            "root": "2665fa36ee12ecbddb13eb59f2f084aa4d78c9b3892ad4c4ace4cdf19d418ea6",
+            "r15": "2665fa36ee12ecbddb13eb59f2f084aa4d78c9b3892ad4c4ace4cdf19d418ea6"
+          },
+          "blueprint/01-intent-outcomes.md": {
+            "root": "027cbe79967e80fb357d1e059cb7d7fb95936efed2b74d9c2857eca8460f48a5",
+            "r15": "027cbe79967e80fb357d1e059cb7d7fb95936efed2b74d9c2857eca8460f48a5"
+          },
+          "blueprint/02-domain-requirements.md": {
+            "root": "a18d594278f137d60cdcdca47f3cffd56c3e015a06be3d946db4452c44be9ac9",
+            "r15": "a18d594278f137d60cdcdca47f3cffd56c3e015a06be3d946db4452c44be9ac9"
+          },
+          "blueprint/03-architecture-contracts.md": {
+            "root": "3c847d0bf7d95e26757ddf16bab8b1c876ddcfcbe52d5d46c9e207e640f2e6a1",
+            "r15": "3c847d0bf7d95e26757ddf16bab8b1c876ddcfcbe52d5d46c9e207e640f2e6a1"
+          },
+          "blueprint/04-implementation-verification.md": {
+            "root": "adeca3041d61be7df4035a9307a2ceb09ab47c28fb1ee80cb7d31f95271b0c37",
+            "r15": "adeca3041d61be7df4035a9307a2ceb09ab47c28fb1ee80cb7d31f95271b0c37"
+          },
+          "bundle/bundle.json": {
+            "root": "775344ed5dd3bc9562c1e856b03469d6896391353c96c183b91245b570362091",
+            "r15": "775344ed5dd3bc9562c1e856b03469d6896391353c96c183b91245b570362091"
+          },
+          "bundle/dag.tsv": {
+            "root": "c4a2de277058f35a9c2775135323cba17a0c0070cb8b4f545392077144fe2931",
+            "r15": "c4a2de277058f35a9c2775135323cba17a0c0070cb8b4f545392077144fe2931"
+          },
+          "bundle/discovery.json": {
+            "root": "5dd8934620a92c5617f273ff64ec15a191bbc8c44911ade79bc415f02e9169c4",
+            "r15": "5dd8934620a92c5617f273ff64ec15a191bbc8c44911ade79bc415f02e9169c4"
+          },
+          "bundle/packs/01-intent-outcomes.md": {
+            "root": "645c8456dd29e4313ee7b9007fed2ff9bdc8dce0069446a1a6f98f48277f6377",
+            "r15": "645c8456dd29e4313ee7b9007fed2ff9bdc8dce0069446a1a6f98f48277f6377"
+          },
+          "bundle/packs/02-domain-requirements.md": {
+            "root": "c1192ef0345f0c43f60078d6b5d84486a4073c884d11c367fdd15410397f44c7",
+            "r15": "c1192ef0345f0c43f60078d6b5d84486a4073c884d11c367fdd15410397f44c7"
+          },
+          "bundle/packs/03-architecture-contracts.md": {
+            "root": "ad25d77bf581ec33258d38ba803e6a5bcf6d1a951cc177e6e60555eef211f0c8",
+            "r15": "ad25d77bf581ec33258d38ba803e6a5bcf6d1a951cc177e6e60555eef211f0c8"
+          },
+          "bundle/packs/04-implementation-verification.md": {
+            "root": "1cd0d2a8bc0f2eca9caa04f6eb7721cd4b2f527f808877c2b104a98002d476fe",
+            "r15": "1cd0d2a8bc0f2eca9caa04f6eb7721cd4b2f527f808877c2b104a98002d476fe"
+          },
+          "dag.tsv": {
+            "root": "c4a2de277058f35a9c2775135323cba17a0c0070cb8b4f545392077144fe2931",
+            "r15": "c4a2de277058f35a9c2775135323cba17a0c0070cb8b4f545392077144fe2931"
+          },
+          "governance/CR-CLOSURE-AMENDMENT-R15.tsv": {
+            "root": "060ba38ff5665f1942c8d0cc038e0fdf67412ffc119be2e0137c917692c92704",
+            "r15": "060ba38ff5665f1942c8d0cc038e0fdf67412ffc119be2e0137c917692c92704"
+          },
+          "governance/CR-INNER-CHAIN-CLOSURE-01.md": {
+            "root": "c69a7a1dd8efc06e47bf6544018ea25e43ffd4e52c005f02f62ae82ebb25b5a5",
+            "r15": "c69a7a1dd8efc06e47bf6544018ea25e43ffd4e52c005f02f62ae82ebb25b5a5"
+          },
+          "governance/CR-REGISTER.md": {
+            "root": "81d824b5dab1a2a044d91b5d4224065f2b3e94dc9fe1c6f9d9dd278f96cd5eed",
+            "r15": "81d824b5dab1a2a044d91b5d4224065f2b3e94dc9fe1c6f9d9dd278f96cd5eed"
+          },
+          "governance/CR-REGISTER.tsv": {
+            "root": "a7e233895a4c75224054e3853fd5d4a50cf40f66270ac762b9f717cccd38fe53",
+            "r15": "a7e233895a4c75224054e3853fd5d4a50cf40f66270ac762b9f717cccd38fe53"
+          },
+          "sources.json": {
+            "root": "edcbf341c2ed9a30d4566daeacb1dfd643b0a29ee99b2b08d8facfb039411786",
+            "r15": "edcbf341c2ed9a30d4566daeacb1dfd643b0a29ee99b2b08d8facfb039411786"
+          }
+        },
+        "immutable_r14_count": 17,
+        "manifest_immutable_count": 17,
+        "r15_file_count": 32,
+        "r15_only": [
+          "legacy-closure/T138.md",
+          "legacy-closure/T139.md",
+          "legacy-closure/T140.md",
+          "legacy-closure/T141.md",
+          "legacy-closure/T142.md",
+          "legacy-closure/T143.md",
+          "legacy-closure/T144.md",
+          "legacy-closure/T145.md",
+          "legacy-closure/T146.md",
+          "legacy-closure/T147.md",
+          "legacy-closure/T148.md",
+          "legacy-closure/T149.md",
+          "openspec/proposal.md"
+        ],
+        "policy": "AMBP/r14/** is an immutable historical snapshot; active root AMBP/** and AMBP/r15/** are byte-identical for the declared active pairs."
+      },
+      "duration_ms": 1318
+    },
+    {
+      "case_id": "R-13",
+      "title": "CEE/JIT/prefab ownership boundary is explicitly decided",
+      "priority": "P1",
+      "owner": "ambp-spec",
+      "expected": "AMBP/governance/OWNERSHIP-BOUNDARY.json records owner, decision and consumer refs for cee_v1, jit_v1 and prefab_v1 with allowed decision vocabulary.",
+      "status": "PASS",
+      "ok": true,
+      "observed": {
+        "errors": [],
+        "entries": {
+          "cee_v1": {
+            "owner": "AES",
+            "decision": "KEEP_IN_AES",
+            "consumer_refs": [
+              "AES/src/aes/cee_v1.py"
+            ]
+          },
+          "jit_v1": {
+            "owner": "AES",
+            "decision": "SHARED_HARNESS_WITH_CONTRACT",
+            "consumer_refs": [
+              "AES/src/aes/jit_v1.py"
+            ]
+          },
+          "prefab_v1": {
+            "owner": "AES",
+            "decision": "KEEP_IN_AES",
+            "consumer_refs": [
+              "AES/src/aes/prefab_v1.py"
+            ]
+          }
+        }
+      },
+      "duration_ms": 0
+    },
+    {
+      "case_id": "R-14",
+      "title": "Child remote bloodline is locally grounded and, with grant, observed via git ls-remote",
+      "priority": "P0",
+      "owner": "implementation-blueprint",
+      "expected": "When no release grant exists, local lock/commit/tree/tag/receipt checks pass and R-14 returns PASS with conditional_status HOLD_NO_RELEASE provided no remote publication is claimed; with a valid grant, origins are approved GitHub remotes (fixture-only local bare allowed), actual git ls-remote observes the namespaced branch/tag refs at child HEAD, and receipts bind source commit/tree/tag/artifact hashes. Local/dirty/incorrect receipts fail in both branches.",
+      "status": "FAIL",
+      "ok": false,
+      "observed": {
+        "errors": [
+          "HOLD_PUBLICATION_CLAIM_PRESENT",
+          "REMOTE_PUBLICATION_CLAIMED_WITHOUT_GRANT"
+        ],
+        "repos": {
+          "AES-CKRS": {
+            "repo": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\AES-CKRS",
+            "receipt": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\AES-CKRS\\releases\\ckrs-0.8.0-release-receipt.json",
+            "head": "4001ee0dd9859c2d3615b872e3f9b4c916e74c7a",
+            "tree": "7d827d8d5060e39b9b217d9fbacb47fbf5b4f923",
+            "dirty": false,
+            "tags_at_head": [
+              "v0.8.0"
+            ],
+            "receipt_release_tag": "v0.8.0"
+          },
+          "AES-PA-ASES": {
+            "repo": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\AES-PA-ASES",
+            "receipt": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\AES-PA-ASES\\delivery\\evidence\\v1-owner-runtime-2026-12-24\\release-receipt.json",
+            "head": "543ffef91f4506fed2760bae8612db0af321d8f5",
+            "tree": "8f6538bc63f1c45f83ca2f3506a63020e0886be1",
+            "dirty": false,
+            "tags_at_head": [
+              "pa-ases-blueprint-compiler-v0.6.0",
+              "pa-ases-fde-stack-v0.5.0"
+            ],
+            "receipt_release_tag": "pa-ases-blueprint-compiler-v0.6.0"
+          }
+        },
+        "conditional_status": "HOLD_NO_RELEASE",
+        "release_grant": "HOLD"
+      },
+      "duration_ms": 853
+    },
+    {
+      "case_id": "R-15",
+      "title": "AES remote readback is observed from real refs/assets or explicit no-release HOLD",
+      "priority": "P0",
+      "owner": "implementation-blueprint",
+      "expected": "With a valid release grant, remote-readback.json is sealed, bound to the independently computed subject/oracle/exact hashes, and actual git ls-remote plus actual asset byte reads (GitHub release assets in real mode; fixture asset store only in self-test mode) match local tag commits and local ZIP hashes. Without a grant, R-15 returns PASS with conditional_status HOLD_NO_RELEASE only when the sealed receipt says HOLD_NO_RELEASE with claimed_published=false, empty assets and no remote hashes; no publication claim is allowed.",
+      "status": "FAIL",
+      "ok": false,
+      "observed": {
+        "errors": [
+          "HOLD_CLAIMS_PUBLISHED",
+          "HOLD_HAS_PUBLISHED_ASSETS",
+          "HOLD_HAS_REMOTE_MAIN_SHA",
+          "HOLD_HAS_TAG_REF_SHA",
+          "HOLD_HAS_TAG_TARGET_COMMIT",
+          "HOLD_PUBLICATION_CLAIM_PRESENT",
+          "HOLD_STATUS_MISSING"
+        ],
+        "conditional_status": "HOLD_NO_RELEASE",
+        "release_grant": "HOLD",
+        "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\AES\\evidence\\v1\\delivery\\remote-readback.json"
+      },
+      "duration_ms": 259
+    },
+    {
+      "case_id": "R-16",
+      "title": "Release docs describe S1 canonical child ownership and runtime packaging",
+      "priority": "P1",
+      "owner": "implementation-blueprint",
+      "expected": "AES README/RELEASE/HANDOFF/CLOSEOUT plus AMBP active/r15 README, CKRS README/AGENTS/RELEASE-STATUS/VERSION.json and PA README/AGENTS/QUALIFICATION-STATUS exist; AES docs state 1.1.0/0.8.0/0.6.0/0.5.0, packaged PA runtime and strict cache pinning; CKRS/PA docs state their production v1 consumers; AMBP docs state active r15 mirror and immutable r14 snapshot; VERSION.json parses exact 0.8.0; no stale S0 claim that child v1 runtime is unimplemented.",
+      "status": "PASS",
+      "ok": true,
+      "observed": {
+        "errors": [],
+        "hashes": {
+          "aes:README.md": "9d1d3b005d3bdfd04bad92dadfbc6068302a34a3a22ff0b73ca015192022db73",
+          "aes:RELEASE-v1.1.0.md": "4b37531a7278763b4b7b387e71a5aa7a32ce241e219b45225a548461023e34f6",
+          "aes:HANDOFF.md": "e01736eab3b16b5cc8ca46f911d1cbd5dccbeace96ed7b6b444464a0f1938e0d",
+          "aes:CLOSEOUT.md": "830fb52f0e2364e577dddcddc7a3021b1f28fe2b9856be9c246eed1755015dfc",
+          "ambp:README.md": "5f3e6d85ca5f9857ae570a1e1e948c1cd7cef29d5e9a60917c933add1b584d70",
+          "ambp:r15/README.md": "5f3e6d85ca5f9857ae570a1e1e948c1cd7cef29d5e9a60917c933add1b584d70",
+          "ckrs:README.md": "5118ddb955a81ce60138f6e8f633a813bf7845f51c395d623601f444dbff8597",
+          "ckrs:AGENTS.md": "cfc6dd87a6c950b780a61645583f7478739589369eec18c1e7c39951acab47dc",
+          "ckrs:RELEASE-STATUS.md": "d0e22d097e2cff4ea4ceebcadbc9ce2c47b4a3bf6bb5908b4c157f94b0c6298d",
+          "ckrs:VERSION.json": "dda8bf6cef59f15312f6965322119772fdb88a4893766d97808b3ad9b750b4d3",
+          "pa:README.md": "8d58c2969e7f549ad12ba932c8e8f988245457e439d421d17509aebd3c838e3d",
+          "pa:AGENTS.md": "c992f587c3bf16a115f66d6b74d590f77f8059ffe51c68709b0c847501e64d04",
+          "pa:QUALIFICATION-STATUS.md": "6a2aacc3b33325fc04165292537b4e32b272e8cb3416ca67cb880df23e492bf3"
+        }
+      },
+      "duration_ms": 16
+    },
+    {
+      "case_id": "R-17",
+      "title": "Installed-only E2E and cache-negative tests exist and pass",
+      "priority": "P1",
+      "owner": "implementation-blueprint",
+      "expected": "AST discovers real pytest test functions for installed-only/non-workspace, stale-cache, metadata-only and missing-PA categories; pytest executes from a clean temp HOME/non-workspace cwd with PYTHONPATH pointing only at staged installed cache paths (never workspace src/plugin-dist); junit shows >=4 passing cases, zero failures/errors/skips and every category represented by a passing test.",
+      "status": "PASS",
+      "ok": true,
+      "observed": {
+        "errors": [],
+        "candidates": [
+          "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\AES\\v1\\tests\\test_inner_chain_runtime_resolution.py"
+        ],
+        "category_function_hits": {
+          "installed_nonworkspace": [
+            "test_installed_only_non_workspace_runtime"
+          ],
+          "stale_cache": [
+            "test_stale_cache_rejected"
+          ],
+          "metadata_only": [
+            "test_metadata_only_cache_rejected"
+          ],
+          "missing_pa": [
+            "test_missing_pa_runtime_fails_closed"
+          ]
+        },
+        "staged": {
+          "aes": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\r17_clean_home\\.codex\\plugins\\cache\\m\\aes\\1.1.0",
+          "ckrs": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\r17_clean_home\\.codex\\plugins\\cache\\m\\ck\\0.8.0",
+          "pa-ases-blueprint-compiler": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\r17_clean_home\\.codex\\plugins\\cache\\m\\comp\\0.6.0",
+          "pa-ases-fde-stack": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\r17_clean_home\\.codex\\plugins\\cache\\m\\fde\\0.5.0"
+        },
+        "fixture_mode": true,
+        "pytest": {
+          "argv": [
+            "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+            "-B",
+            "-m",
+            "pytest",
+            "-v",
+            "--import-mode=importlib",
+            "-p",
+            "no:cacheprovider",
+            "--junitxml=C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\r17_junit.xml",
+            "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\AES\\v1\\tests\\test_inner_chain_runtime_resolution.py"
+          ],
+          "returncode": 0,
+          "stdout": "============================= test session starts =============================\r\nplatform win32 -- Python 3.11.9, pytest-9.1.1, pluggy-1.6.0 -- C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe\r\nrootdir: C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\r\nplugins: anyio-4.13.0, platformdirs-4.13.0\r\ncollecting ... collected 4 items\r\n\r\n..\\..\\..\\_w\\m\\published_claim_without_grant\\ws\\AES\\v1\\tests\\test_inner_chain_runtime_resolution.py::test_installed_only_non_workspace_runtime PASSED [ 25%]\r\n..\\..\\..\\_w\\m\\published_claim_without_grant\\ws\\AES\\v1\\tests\\test_inner_chain_runtime_resolution.py::test_stale_cache_rejected PASSED [ 50%]\r\n..\\..\\..\\_w\\m\\published_claim_without_grant\\ws\\AES\\v1\\tests\\test_inner_chain_runtime_resolution.py::test_metadata_only_cache_rejected PASSED [ 75%]\r\n..\\..\\..\\_w\\m\\published_claim_without_grant\\ws\\AES\\v1\\tests\\test_inner_chain_runtime_resolution.py::test_missing_pa_runtime_fails_closed PASSED [100%]\r\n\r\n- generated xml file: C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\r17_junit.xml -\r\n============================== 4 passed in 0.09s ==============================\r\n",
+          "stderr": ""
+        },
+        "pythonpaths": [
+          "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\r17_clean_home\\.codex\\plugins\\cache\\m\\aes\\1.1.0\\src",
+          "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\r17_clean_home\\.codex\\plugins\\cache\\m\\comp\\0.6.0\\src",
+          "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\r17_clean_home\\.codex\\plugins\\cache\\m\\fde\\0.5.0\\src",
+          "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\r17_clean_home\\.codex\\plugins\\cache\\m\\ck\\0.8.0\\scripts"
+        ],
+        "cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\r17_clean_cwd",
+        "home": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\r17_clean_home",
+        "junit": {
+          "total": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "passed_names": [
+            "test_installed_only_non_workspace_runtime",
+            "test_stale_cache_rejected",
+            "test_metadata_only_cache_rejected",
+            "test_missing_pa_runtime_fails_closed"
+          ]
+        }
+      },
+      "duration_ms": 1019
+    },
+    {
+      "case_id": "R-18",
+      "title": "Oracle exact set and runner registry have no omitted case",
+      "priority": "P0",
+      "owner": "validation-harness",
+      "expected": "Oracle case IDs, required_case_ids, exact-set.txt lines and implemented check registry are identical; no duplicate/missing/extra/skipped required ID; all required metadata present.",
+      "status": "PASS",
+      "ok": true,
+      "observed": {
+        "oracle": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\oracle-remediation.json",
+        "oracle_sha256": "5aae1b22f73e0e90b45dd3d190b70aa046bba804be372010893722fe1525e7a3",
+        "exact_set": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\exact-set.txt",
+        "exact_set_sha256": "6050d7faf50784c9c77d6d1c86b355acd554c4948f3436f29a2076455ca202f3",
+        "case_count": 25,
+        "error": null
+      },
+      "duration_ms": 1
+    },
+    {
+      "case_id": "R-19",
+      "title": "Actual 25-case remediation receipt is consumable by PA assure consume",
+      "priority": "P0",
+      "owner": "validation-harness",
+      "expected": "The actual workspace AES/evidence/remediation/receipt.json is a native PAASES_ASSURANCE_RECORD produced by unmodified pa_ases.assure.run_exact_set (scope remediation-post, subject aes-r15-remediation, exact R-01..R-25, raw_ref/path layout under AES/evidence/remediation, subject_tree_digest = PA tree_digest(subject_dir)); pa_ases.assure.consume with expected_exact=25, expected_subject_digest=independently recomputed PA tree digest, oracle map and expected_scope accepts it; a tampered copy is rejected with RECEIPT_TAMPER.",
+      "status": "PASS",
+      "ok": true,
+      "observed": {
+        "source": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\AES-PA-ASES\\plugin-dist\\pa-ases-blueprint-compiler\\src",
+        "label": "pa-ases-blueprint-compiler/plugin-dist/src",
+        "probe": {
+          "argv": [
+            "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+            "-B",
+            "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\probes\\r19_consume_probe_1798089046183523900.py",
+            "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\AES-PA-ASES\\plugin-dist\\pa-ases-blueprint-compiler\\src",
+            "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\AES\\evidence\\remediation\\receipt.json",
+            "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\r19\\receipt-tampered.json",
+            "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\AES\\evidence\\remediation",
+            "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\r19\\oracle.json",
+            "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_scratch\\verify-post-eogqlqgn\\r19\\ids.json",
+            "91bc58145675f1537e72d1a454e449e907f5b1117d83f15229b369523f0b40dd"
+          ],
+          "returncode": 0,
+          "stdout": "{\"ok\": true, \"good\": {\"ok\": true, \"verdict\": \"ACCEPTED\", \"problems\": [], \"mode\": \"strict\", \"receipt_digest\": \"a679124ca4b7eabe736bf21fa02725d3fed77e38623b4f551c39394515b50c76\"}, \"bad\": {\"ok\": false, \"verdict\": \"REJECTED\", \"problems\": [\"RECEIPT_TAMPER\", \"SCOPE_MISMATCH\"], \"mode\": \"strict\", \"receipt_digest\": \"a679124ca4b7eabe736bf21fa02725d3fed77e38623b4f551c39394515b50c76\"}}\r\n",
+          "stderr": ""
+        },
+        "expected_case_count": 25,
+        "subject_tree_digest": "91bc58145675f1537e72d1a454e449e907f5b1117d83f15229b369523f0b40dd",
+        "parsed": {
+          "ok": true,
+          "good": {
+            "ok": true,
+            "verdict": "ACCEPTED",
+            "problems": [],
+            "mode": "strict",
+            "receipt_digest": "a679124ca4b7eabe736bf21fa02725d3fed77e38623b4f551c39394515b50c76"
+          },
+          "bad": {
+            "ok": false,
+            "verdict": "REJECTED",
+            "problems": [
+              "RECEIPT_TAMPER",
+              "SCOPE_MISMATCH"
+            ],
+            "mode": "strict",
+            "receipt_digest": "a679124ca4b7eabe736bf21fa02725d3fed77e38623b4f551c39394515b50c76"
+          }
+        }
+      },
+      "duration_ms": 411
+    },
+    {
+      "case_id": "R-20",
+      "title": "AMBP bundle is valid 6-member exact set with recomputed digests",
+      "priority": "P1",
+      "owner": "ambp-spec",
+      "expected": "Bundle has exactly roles pack01..pack04, dag, discovery; member SHA-256, content_digest and bundle_digest recompute; PA bundle-info CLI succeeds and returns the same digest.",
+      "status": "PASS",
+      "ok": true,
+      "observed": {
+        "errors": [],
+        "bundle_digest": "1b59c9f3daa0218fccdcdda59eba168bbb2827685fe04fedda422f479820a49b",
+        "cli": {
+          "argv": [
+            "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+            "-B",
+            "-m",
+            "pa_ases",
+            "bundle-info",
+            "--bundle",
+            "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\AES\\AMBP\\bundle"
+          ],
+          "returncode": 0,
+          "stdout": "{\"mission_id\": \"AES\", \"revision\": \"2026.12.24-r15\", \"bundle_digest\": \"1b59c9f3daa0218fccdcdda59eba168bbb2827685fe04fedda422f479820a49b\", \"file_count\": 6}\r\n",
+          "stderr": ""
+        }
+      },
+      "duration_ms": 138
+    },
+    {
+      "case_id": "R-21",
+      "title": "Remediation and readback receipts are sealed and independently subject-bound",
+      "priority": "P0",
+      "owner": "implementation-blueprint",
+      "expected": "Remediation receipt is valid native PAASES_ASSURANCE_RECORD shape/digest (run_id/scope/subject/subject_tree_digest/exact_set/cases/failures/problems/subject_tree_checked/verdict PASS/product_claim null) with exact 25 cases and matching raw run_id/expected/observed/exit/subject/scope/raw_sha; AES/evidence/remediation/subject/subject.json equals independently recomputed manifest (lock/profile/product tree digests, child HEAD/tree, oracle/exact hashes, TEST_ENV_ONLY boundary) and subject_tree_digest equals PA tree_digest(subject_dir); remote-readback.json is sealed and bound to same subject digest + actual oracle/exact hashes. Resealed forged subject digest is rejected.",
+      "status": "PASS",
+      "ok": true,
+      "observed": {
+        "errors": [],
+        "remediation": {
+          "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\AES\\evidence\\remediation\\receipt.json",
+          "subject_tree_digest": "91bc58145675f1537e72d1a454e449e907f5b1117d83f15229b369523f0b40dd",
+          "subject_manifest": {
+            "schema_version": 1,
+            "kind": "AES_REMEDIATION_SUBJECT",
+            "oracle_sha256": "5aae1b22f73e0e90b45dd3d190b70aa046bba804be372010893722fe1525e7a3",
+            "exact_set_sha256": "6050d7faf50784c9c77d6d1c86b355acd554c4948f3436f29a2076455ca202f3",
+            "lock_sha256": "70ec39730a878e299bc6989e69ebd9bfca81446cd45b46cf53fe18b053ca933e",
+            "profile_sha256": "fd94ee0a3efb94713e1fd82fed3029be04433f0d668fd8f89af90f1414c99369",
+            "aes_src": "5a83623cee3a61d60b9611de4311c3c684713b08e7649faf86f262301c21ebb1",
+            "aes_v1_tests": "c561960170098f8806126d270889a5937c88eba1f0e2040e68eaa958d51998ce",
+            "aes_plugin_dist": "b583e0dabf19ef908bfdb6fb78a516250003632f2f6e013fde4292ef40cedd49",
+            "ambp_r15_bundle": "23aa77fcbd1a68ac60a89235ac056ccef7ad1e81f90cf86131fc77119027d79b",
+            "child_repos": {
+              "AES-CKRS": {
+                "head": "4001ee0dd9859c2d3615b872e3f9b4c916e74c7a",
+                "tree": "7d827d8d5060e39b9b217d9fbacb47fbf5b4f923"
+              },
+              "AES-PA-ASES": {
+                "head": "543ffef91f4506fed2760bae8612db0af321d8f5",
+                "tree": "8f6538bc63f1c45f83ca2f3506a63020e0886be1"
+              }
+            },
+            "claim_ceiling": "TEST_ENV_ONLY",
+            "host_authenticity_verified": false
+          },
+          "case_count": 25,
+          "producer_contract": "pa_ases.assure.run_exact_set"
+        },
+        "remote_readback": {
+          "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24\\handoff\\validation\\raw\\_w\\m\\published_claim_without_grant\\ws\\AES\\evidence\\v1\\delivery\\remote-readback.json",
+          "subject_tree_digest": "91bc58145675f1537e72d1a454e449e907f5b1117d83f15229b369523f0b40dd"
+        },
+        "receipt_bound_to_independent_subject": true
+      },
+      "duration_ms": 567
+    },
+    {
+      "case_id": "R-22",
+      "title": "Delivery manifest verifies and release tree passes secret/claim scan",
+      "priority": "P1",
+      "owner": "implementation-blueprint",
+      "expected": "AES/DELIVERY-MANIFEST.json entries match actual file sha256/bytes; no high-confidence credential/private-key pattern in manifest-listed text files; TEST_ENV_ONLY/host_authenticity_verified=false preserved.",
+      "status": "PASS",
+      "ok": true,
+      "observed": {
+        "errors": [],
+        "entries": 2,
+        "scanned": 2,
+        "secret_hits": []
+      },
+      "duration_ms": 4
+    },
+    {
+      "case_id": "R-23",
+      "title": "Single-owner capability placement audit matches canonical child modules",
+      "priority": "P1",
+      "owner": "ambp-spec",
+      "expected": "AMBP/governance/capability-placement.json pins 6 child-owned capability module SHA-256 and thin AES facades; files exist, digests match, and AES facades import child_runtime while staying thin.",
+      "status": "PASS",
+      "ok": true,
+      "observed": {
+        "errors": [],
+        "capabilities": {
+          "knowledge_v1": {
+            "owner": "AES-CKRS",
+            "sha256": "c0f628bb2bd7283b96c6bf97bf6400e97c3f86025dbf98b528675f5e79d16d47",
+            "facade": {
+              "exists": true,
+              "effective_lines": 4,
+              "imports_child_runtime": true
+            }
+          },
+          "oirp_v1": {
+            "owner": "AES-PA-ASES",
+            "sha256": "adcd453b9b0f6776d9b13cdc3259cc8b5b2daf97f8248fe0f2f4a70fda76d0f5",
+            "facade": {
+              "exists": true,
+              "effective_lines": 4,
+              "imports_child_runtime": true
+            }
+          },
+          "compiler_v1": {
+            "owner": "AES-PA-ASES",
+            "sha256": "f7a28d2f341020850f6902f04cd36889fa3d413152b0cb0aee834fa86942b16b",
+            "facade": {
+              "exists": true,
+              "effective_lines": 4,
+              "imports_child_runtime": true
+            }
+          },
+          "sbb_v1": {
+            "owner": "AES-PA-ASES",
+            "sha256": "0d86dd34811977292ea434cdf0a189daa9195943640c818b33796cba42363b7c",
+            "facade": {
+              "exists": true,
+              "effective_lines": 4,
+              "imports_child_runtime": true
+            }
+          },
+          "fde_v1": {
+            "owner": "AES-PA-ASES",
+            "sha256": "45b255e6835737791c47692bdf6fb2b4d34c559f862fd43c4859180e4e846a38",
+            "facade": {
+              "exists": true,
+              "effective_lines": 4,
+              "imports_child_runtime": true
+            }
+          },
+          "delivery_v1": {
+            "owner": "AES-PA-ASES",
+            "sha256": "dc66449eeb53c19bf3d28dc84f7e0c9fbd2438dda384d085387b8b6c8c639697",
+            "facade": {
+              "exists": true,
+              "effective_lines": 4,
+              "imports_child_runtime": true
+            }
+          }
+        }
+      },
+      "duration_ms": 12
+    },
+    {
+      "case_id": "R-24",
+      "title": "Substance dashboard binds runtime/consumer/tests/artifact/receipt",
+      "priority": "P2",
+      "owner": "implementation-blueprint",
+      "expected": "AMBP/evidence dashboard lists CKRS 0.8.0, Compiler 0.6.0, FDE 0.5.0 with positive runtime LOC, production importers, tests, real ZIP SHA-256 and receipt references.",
+      "status": "PASS",
+      "ok": true,
+      "observed": {
+        "errors": [],
+        "entries": {
+          "ckrs@0.8.0": {
+            "runtime_loc": 10,
+            "zip_sha256": "22a3458f6449dc419156fad7147481ffbb1b24a40ee7090eca95b705052c2cba"
+          },
+          "pa-ases-blueprint-compiler@0.6.0": {
+            "runtime_loc": 20,
+            "zip_sha256": "b9af2b0f28616e42be01aac2febb5ca0285c002f32258a92d362b243f2e36103"
+          },
+          "pa-ases-fde-stack@0.5.0": {
+            "runtime_loc": 20,
+            "zip_sha256": "97a043e5a49f5985bf6248727f01e122f4278c63cb7b644da219c6e558492c8a"
+          }
+        }
+      },
+      "duration_ms": 3
+    },
+    {
+      "case_id": "R-25",
+      "title": "Post worktree is clean and locked child commits/trees match HEAD",
+      "priority": "P0",
+      "owner": "Main",
+      "expected": "AES, AES-CKRS and AES-PA-ASES have no modified/untracked files; child HEAD commits/trees equal AES lock source_commit/source_tree; baseline preflight additionally records WIP conflict rather than counting it as fixed.",
+      "status": "PASS",
+      "ok": true,
+      "observed": {
+        "errors": [],
+        "repos": {
+          "AES": {
+            "head": "1d3853da9e7740ba222a4df9280444b791358681",
+            "tree": "92c37d4b2ea4ce87eb078253933a4ef132e0586e",
+            "dirty_lines": []
+          },
+          "AES-CKRS": {
+            "head": "4001ee0dd9859c2d3615b872e3f9b4c916e74c7a",
+            "tree": "7d827d8d5060e39b9b217d9fbacb47fbf5b4f923",
+            "dirty_lines": []
+          },
+          "AES-PA-ASES": {
+            "head": "543ffef91f4506fed2760bae8612db0af321d8f5",
+            "tree": "8f6538bc63f1c45f83ca2f3506a63020e0886be1",
+            "dirty_lines": []
+          }
+        }
+      },
+      "duration_ms": 532
+    }
+  ],
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "product_claim": null
+}

@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "kind": "AES_T07_FRESH_ADVERSARIAL_REVIEW",
+  "reviewed_at_utc": "2026-12-24T03:57:10.3665339Z",
+  "verdict": "REJECT",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "blocking": [
+    {
+      "id": "B01",
+      "severity": "blocking",
+      "title": "Runbook clean-worktree sequence cannot reach preflight READY as written",
+      "evidence": "Runbook copies candidate/auth before refresh; refresh aborts on DIRTY_WORKTREE and preflight requires clean tree; no commit step specified.",
+      "locators": [
+        "handoff/RUNBOOK.md §0-§4",
+        "handoff/validation/scripts/refresh_baseline_lock.py",
+        "handoff/validation/scripts/preflight.py"
+      ]
+    },
+    {
+      "id": "B02",
+      "severity": "blocking",
+      "title": "Owner authorization template cannot satisfy preflight authorization-token gate",
+      "evidence": "Signed checkbox draft has none of exact tokens OWNER_AUTHORIZED, AMBP_AUTHORIZED_FOR_CONSTRUCTION, OWNER_DECISION_RECORDED, or Owner authorization required by preflight.",
+      "locators": [
+        "handoff/ambp-r15/OWNER-AUTHORIZATION-DRAFT.md",
+        "handoff/validation/scripts/preflight.py",
+        "handoff/RUNBOOK.md §0/§2"
+      ]
+    },
+    {
+      "id": "B03",
+      "severity": "blocking",
+      "title": "Release train versions contradict Oracle, fixture, and post assertions",
+      "evidence": "Deliverable/CUs target AES 1.1.0/CKRS 0.8.0/Compiler 0.6.0/FDE 0.5.0, while Oracle R-05/R-16/R-24 expect 0.7.0/0.5.0/0.4.0 and R-15 hardcodes AES 1.0.0/v1.0.0/aes-1.0.0-plugin.zip; synthetic fixture builds old versions only.",
+      "locators": [
+        "deliverable/AES_INNER_CHAIN_REMEDIATION_SOLUTION.md §§1,5,7",
+        "handoff/remediation-plan.json change_units CU-01/03/05/06",
+        "handoff/validation/oracle-remediation.json R-05/R-15/R-16/R-24",
+        "handoff/validation/scripts/fixture_builder.py",
+        "handoff/validation/scripts/verify_remediation.py"
+      ]
+    },
+    {
+      "id": "B04",
+      "severity": "blocking",
+      "title": "Required acceptance outputs have no owning task write scope",
+      "evidence": "No T209-T225 scope covers OWNERSHIP-BOUNDARY.json, capability-placement.json, substance dashboard, core/AES.lock.json, core/profiles/aes-joint.json, evidence/v1/delivery/remote-readback.json, evidence/remediation/receipt.json, or DELIVERY-MANIFEST.json; T225 writes DELIVERY-MANIFEST-r15.json which R-22 does not read.",
+      "locators": [
+        "handoff/ambp-r15/dag-additive.tsv T209-T225",
+        "handoff/remediation-plan.json change_units and tasks",
+        "handoff/validation/oracle-remediation.json R-09/R-13/R-14/R-15/R-21/R-22/R-23/R-24/R-25",
+        "handoff/validation/scripts/verify_remediation.py"
+      ]
+    },
+    {
+      "id": "B05",
+      "severity": "blocking",
+      "title": "AMBP mirror/CR constraints mutually inconsistent with scopes and history",
+      "evidence": "Pinned root/r14 README, acceptance cases, CR tsv/md differ; R-12 requires 17 byte-identical pairs, T219 omits required r14 CR/acceptance files, CU-12 says leave r14 README unchanged while R-12 requires equality, and R-11 reads historical CR rows with closure evidence while REQ-136 forbids rewriting them.",
+      "locators": [
+        "AES HEAD AMBP vs AMBP/r14 files",
+        "handoff/ambp-r15/additive-requirements.tsv REQ-AES-136/137",
+        "handoff/ambp-r15/dag-additive.tsv T219",
+        "handoff/remediation-plan.json CU-12",
+        "handoff/validation/scripts/verify_remediation.py r11_cr_child_closure/r12_ambp_mirror"
+      ]
+    },
+    {
+      "id": "B06",
+      "severity": "blocking",
+      "title": "Harness lacks real discrimination for installed-only, remote, receipt, and exclusivity requirements",
+      "evidence": "R-03 inserts workspace AES/src and explicit cache env; R-17 runs workspace PYTHONPATH pytest via regex-discovered names/categories; R-15 trusts sealed local JSON booleans without ls-remote/API; R-14 accepts local directory origin and does not verify grant; R-21 self-computable digest cannot distinguish fabricated PASS raw; R-10 checks only T138-T149 and not r15 overlaps; R-11 regex child strings; R-16 four AES docs only; R-19 tests one dummy case.",
+      "locators": [
+        "handoff/validation/scripts/verify_remediation.py r03/r10/r11/r14/r15/r16/r17/r19/r21"
+      ]
+    },
+    {
+      "id": "B07",
+      "severity": "blocking",
+      "title": "Remote-grant HOLD boundary conflicts with mandatory 25/25 post gate",
+      "evidence": "R-14/R-15 are required=true and post gate requires 25/25 zero skipped, but without release grant only HOLD_NO_RELEASE/no remote proof is allowed; exact set has no conditional HOLD state.",
+      "locators": [
+        "handoff/ambp-r15/additive-requirements.tsv REQ-AES-141",
+        "handoff/RUNBOOK.md §§0,7,8,9",
+        "handoff/validation/oracle-remediation.json R-14/R-15",
+        "handoff/validation/scripts/verify_remediation.py"
+      ]
+    }
+  ],
+  "nonblocking": [
+    "R-04 hardcodes 0.7.0 fixture/lock values even though version_pins() is dynamic; harmonize after target-version conflict is resolved.",
+    "R-16 documentation check is keyword-based and does not prove semantic accuracy.",
+    "Validation summary bundle compile/validate PASS is recorded evidence but was not independently recompiled in this interrupted review.",
+    "Live loop1 child commits 426ca61/e8c2fa3 and AES dirty WIP are classified as unverified drift, which is correct, but does not cure contract defects.",
+    "Installed implementation-readiness-review skill references were absent from its directory; only SKILL.md was available."
+  ],
+  "verified_claims": [
+    "Required handoff/deliverable/ambp-r15/implementation/validation artifact paths exist.",
+    "Gap register contains G-01..G-18; additive tables contain REQ-AES-131..146, T209..T225, AC-AES-229..276, with validation-summary claiming 146/225/276 total and zero orphans.",
+    "Candidate bundle validation summary records six members, bundle digest 96f6538d..., content digest 59911c4f..., compile exit 0, bundle-info exit 0, validate PASS; not independently recompiled here.",
+    "Existing raw harness artifacts record baseline RED 4/25, synthetic positive 25/25, nine mutant FAIL results, and live preflight STOP.",
+    "Baseline/plan records classify live CKRS/PA loop1 commits/tags and AES dirty/untracked WIP as unverified concurrent drift, not accepted completion."
+  ],
+  "checked_locators": [
+    "GOAL.md",
+    "PLAN.md",
+    "TASKS.md",
+    "DAG.tsv",
+    "deliverable/AES_INNER_CHAIN_REMEDIATION_SOLUTION.md",
+    "handoff/README.md",
+    "handoff/RUNBOOK.md",
+    "handoff/NEW-SESSION-PROMPT.md",
+    "handoff/remediation-plan.json",
+    "handoff/ambp-r15/additive-requirements.tsv",
+    "handoff/ambp-r15/acceptance-additive.tsv",
+    "handoff/ambp-r15/dag-additive.tsv",
+    "handoff/ambp-r15/traceability-additive.tsv",
+    "handoff/ambp-r15/sources.json",
+    "handoff/ambp-r15/OWNER-AUTHORIZATION-DRAFT.md",
+    "handoff/ambp-r15/CR-INNER-CHAIN-CLOSURE-01.md",
+    "handoff/ambp-r15/bundle/*",
+    "handoff/ambp-r15/openspec/*",
+    "handoff/implementation/implementation-blueprint.md",
+    "handoff/implementation/change-units.json",
+    "handoff/implementation/patch-outline.diff",
+    "handoff/implementation/rollback-plan.md",
+    "handoff/validation/oracle-remediation.json",
+    "handoff/validation/exact-set.txt",
+    "handoff/validation/baseline-lock.json",
+    "handoff/validation/report.md",
+    "handoff/validation/RUNNING-HARNESS.md",
+    "handoff/validation/scripts/preflight.py",
+    "handoff/validation/scripts/verify_remediation.py",
+    "handoff/validation/scripts/refresh_baseline_lock.py",
+    "handoff/validation/scripts/fixture_builder.py",
+    "handoff/validation/raw/*",
+    "lanes/ambp-spec/evidence/validation-summary.json",
+    "lanes/ambp-spec/evidence/baseline-wip-snapshot.json",
+    "lanes/baseline-review/gap-register.json",
+    "lanes/baseline-review/report.md",
+    "lanes/baseline-review/evidence/*",
+    "evidence/baseline.json",
+    "AES@6d38d96 git read-only: AMBP root vs AMBP/r14 hashes and CR/OWNERSHIP-BOUNDARY presence"
+  ]
+}

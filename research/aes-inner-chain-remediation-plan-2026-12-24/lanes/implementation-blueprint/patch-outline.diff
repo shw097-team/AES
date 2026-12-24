@@ -1,0 +1,1049 @@
+# PATCH OUTLINE ONLY — NOT APPLIED TO PRODUCT REPOS
+# Baseline: AES 6d38d96 / AES-PA-ASES 6333584 / AES-CKRS 7104d26
+# Every unit is implemented in a clean worktree. Snippets omit unrelated imports/context.
+
+### CU-01: PA self-contained runtime payload in both plugins
+--- a/scripts/build-plugins.py
++++ b/scripts/build-plugins.py
+@@
+-"""Build the two private skills-only plugins in Agent Plugins 1.0 format."""
++"""Build the two private plugins with a self-contained canonical PA runtime."""
+@@
++import hashlib
++import os
+@@
++RUNTIME_PACKAGE = ROOT / "src" / "pa_ases"
++REQUIRED_RUNTIME = (
++    "__init__.py", "__main__.py", "v1_common.py", "oirp_v1.py",
++    "compiler_v1.py", "sbb_v1.py", "fde_v1.py", "assure_v1.py",
++    "delivery_v1.py",
++)
+@@
+-        "version": "0.5.0",
++        "version": "0.6.0",
+@@
+-        "version": "0.4.0",
++        "version": "0.5.0",
+@@
++def runtime_digest(pkg: Path) -> str:
++    rows = []
++    for path in sorted(pkg.rglob("*.py")):
++        rel = path.relative_to(pkg)
++        if any(p in {"__pycache__", ".pytest_cache"} for p in rel.parts):
++            continue
++        rows.append(f"{rel.as_posix()}\0{hashlib.sha256(path.read_bytes()).hexdigest()}\n")
++    return hashlib.sha256("".join(rows).encode("utf-8")).hexdigest()
++
++def copy_runtime(dst_pkg: Path) -> None:
++    shutil.copytree(
++        RUNTIME_PACKAGE, dst_pkg,
++        ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "*.pyo", ".pytest_cache"),
++    )
++    missing = [n for n in REQUIRED_RUNTIME if not (dst_pkg / n).is_file()]
++    if missing:
++        raise SystemExit(f"MISSING_PA_RUNTIME:{missing}")
++
+ def main() -> int:
+@@
+         for rel in spec["refs"]:
+             src = ROOT / rel
+             dst = pdir / "references" / Path(rel).name
+             write_lf(dst, src.read_bytes())
++        copy_runtime(pdir / "src" / "pa_ases")
++        runtime_meta = {
++            "schema_version": 1,
++            "kind": "PA_ASES_PLUGIN_RUNTIME",
++            "runtime_contract": "pa-ases-runtime.v1",
++            "plugin": name,
++            "plugin_version": spec["version"],
++            "package_version": "0.2.0",
++            "runtime_root": "src/pa_ases",
++            "runtime_digest": runtime_digest(pdir / "src" / "pa_ases"),
++            "module_sha256": {
++                p.relative_to(pdir / "src" / "pa_ases").as_posix():
++                    hashlib.sha256(p.read_bytes()).hexdigest()
++                for p in sorted((pdir / "src" / "pa_ases").rglob("*.py"))
++            },
++        }
++        write_lf(pdir / "runtime.json",
++                 json.dumps(runtime_meta, ensure_ascii=False, indent=2) + "\n")
+@@
+-        archive = OUT / f"{name}.zip"
++        archive = OUT / f"{name}.zip"
+@@
+     return 0
++
++# tests/test_plugin_runtime_packaging.py (new)
++def test_both_plugins_carry_identical_complete_runtime(tmp_path):
++    builder = load_builder(); builder.OUT = tmp_path / "out"
++    assert builder.main() == 0
++    metas = [json.loads((tmp_path / "out" / p / "runtime.json").read_text())
++             for p in builder.PLUGINS]
++    assert metas[0]["runtime_digest"] == metas[1]["runtime_digest"]
++    for p in builder.PLUGINS:
++        meta = json.loads((tmp_path / "out" / p / "runtime.json").read_text())
++        assert meta["runtime_digest"] == builder.runtime_digest(
++            tmp_path / "out" / p / "src" / "pa_ases")
++        with zipfile.ZipFile(tmp_path / "out" / f"{p}.zip") as zf:
++            names = zf.namelist()
++        assert all(not ("tests/" in n or "__pycache__" in n or n.endswith(".pyc"))
++                   for n in names)
++        assert any(n.endswith("src/pa_ases/delivery_v1.py") for n in names)
++
++def test_missing_runtime_module_is_negative_control(tmp_path, monkeypatch):
++    builder = load_builder()
++    monkeypatch.setattr(builder, "REQUIRED_RUNTIME",
++                        builder.REQUIRED_RUNTIME + ("does_not_exist.py",))
++    builder.OUT = tmp_path / "out"
++    with pytest.raises(SystemExit, match="MISSING_PA_RUNTIME"):
++        builder.main()
+
+### CU-02: PA package manifest + release receipt
+--- /dev/null
++++ b/scripts/build-plugin-receipt.py
+@@
+#!/usr/bin/env python3
++from __future__ import annotations
++import hashlib, json, subprocess, zipfile
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[1]
++OUT = ROOT / "delivery" / "evidence" / "v1-owner-runtime-2026-12-24"
++
++def sha256(p: Path) -> str:
++    return hashlib.sha256(p.read_bytes()).hexdigest()
++
++def git(*args: str) -> str:
++    cp = subprocess.run(["git", "-C", str(ROOT), *args],
++                        capture_output=True, text=True, check=True)
++    return cp.stdout.strip()
++
++def build() -> dict:
++    OUT.mkdir(parents=True, exist_ok=True)
++    zips = {
++        "pa-ases-blueprint-compiler": ROOT / "plugin-dist" / "pa-ases-blueprint-compiler.zip",
++        "pa-ases-fde-stack": ROOT / "plugin-dist" / "pa-ases-fde-stack.zip",
++    }
++    plugins = {}
++    for name, z in zips.items():
++        runtime = ROOT / "plugin-dist" / name / "src" / "pa_ases"
++        rmeta = json.loads((ROOT / "plugin-dist" / name / "runtime.json").read_text(encoding="utf-8"))
++        with zipfile.ZipFile(z) as zf:
++            members = {n: hashlib.sha256(zf.read(n)).hexdigest() for n in zf.namelist()}
++        plugins[name] = {
++            "version": rmeta["plugin_version"],
++            "archive": z.relative_to(ROOT).as_posix(),
++            "archive_sha256": sha256(z),
++            "zip_sha256": sha256(z),
++            "archive_bytes": z.stat().st_size,
++            "archive_members": members,
++            "runtime_digest": rmeta["runtime_digest"],
++            "module_sha256": rmeta["module_sha256"],
++        }
++    raw = OUT / "pytest.txt"
++    receipt = {
++        "schema_version": 1,
++        "kind": "PAASESV1OwnerRuntimeReleaseReceipt",
++        "release_tag": "pa-ases-blueprint-compiler-v0.6.0",
++        "source_commit": git("rev-parse", "HEAD"),
++        "source_tree": git("rev-parse", "HEAD^{tree}"),
++        "plugin_versions": {k: v["version"] for k, v in plugins.items()},
++        "plugins": plugins,
++        "runtime_payload_sha256": plugins["pa-ases-blueprint-compiler"]["runtime_digest"],
++        "pytest_raw": raw.name if raw.is_file() else None,
++        "pytest_raw_sha256": sha256(raw) if raw.is_file() else None,
++        "rollback_lkg": {
++            "pa-ases-blueprint-compiler": "0.5.0",
++            "pa-ases-fde-stack": "0.4.0",
++        },
++        "claim_ceiling": "TEST_ENV_ONLY",
++        "host_authenticity_verified": False,
++    }
++    receipt["receipt_digest"] = hashlib.sha256(
++        json.dumps(receipt, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
++    (OUT / "release-receipt.json").write_text(
++        json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
++    return receipt
++
++# negative: after build, append b"x" to archive => archive_sha256/member verify fails.
+
+### CU-03: AES GPT release assembly (copy child-owned bytes, never rebuild them)
+--- /dev/null
++++ b/scripts/build_gpt_release.py
+@@
+#!/usr/bin/env python3
++from __future__ import annotations
++import hashlib, json, shutil, sys, zipfile
++from pathlib import Path
++
++ROOT = Path(__file__).resolve().parents[1]
++WS = ROOT.parent
++OUT = ROOT / "gpt-upgrade-2026-12-24-v110"
++ARTIFACTS = {
++    "aes-1.1.0-plugin.zip": ROOT / "release" / "aes-1.1.0-plugin.zip",
++    "ckrs-0.8.0-skills-plugin.zip":
++        WS / "AES-CKRS" / "releases" / "ckrs-0.8.0-skills-plugin.zip",
++    "pa-ases-blueprint-compiler-0.6.0.zip":
++        WS / "AES-PA-ASES" / "plugin-dist" / "pa-ases-blueprint-compiler.zip",
++    "pa-ases-fde-stack-0.5.0.zip":
++        WS / "AES-PA-ASES" / "plugin-dist" / "pa-ases-fde-stack.zip",
++}
++def sha(p: Path) -> str:
++    return hashlib.sha256(p.read_bytes()).hexdigest()
++def fail(code: str, detail: str) -> "None":
++    raise SystemExit(f"{code}:{detail}")
++
++def main() -> int:
++    OUT.mkdir(exist_ok=True)
++    rows = []
++    for name, src in ARTIFACTS.items():
++        if not src.is_file():
++            fail("ARTIFACT_MISSING", name)
++        if src.resolve().is_relative_to((OUT / name).resolve()):
++            fail("SOURCE_SHADOWS_TARGET", name)
++        dst = OUT / name
++        shutil.copyfile(src, dst)
++        if sha(dst) != sha(src):
++            fail("COPY_DIGEST_MISMATCH", name)
++        rows.append(f"{sha(dst)}  {name}")
++    readme = OUT / "README.md"
++    readme.write_text("# AES 1.1.0 / inner-chain r15 bundle\n", encoding="utf-8", newline="\n")
++    rows.append(f"{sha(readme)}  README.md")
++    (OUT / "SHA256SUMS.txt").write_text("\n".join(rows) + "\n",
++                                        encoding="utf-8", newline="\n")
++    # negative test: mutate any artifact after this point -> verify_release_readback fails.
++    return 0
++if __name__ == "__main__":
++    raise SystemExit(main())
+
+### CU-04: fail-closed child runtime resolver + pins
+--- a/src/aes/child_runtime.py
++++ b/src/aes/child_runtime.py
+@@
+-import importlib
+-import os
+-import sys
++import importlib
++import json
++import os
++import sys
+ from pathlib import Path
++
++from .runtime_distribution import (
++    Candidate, discover_installed, normalize_ckrs, normalize_pa,
++    read_pin, verify_ckrs_candidate, verify_pa_candidate,
++)
+@@
+ class ChildRuntimeError(RuntimeError):
+@@
+     def __init__(self, code: str, message: str):
+         super().__init__(message)
+         self.code = code
+         self.message = message
+@@
+-def _normalize_ckrs(candidate: str | Path) -> Path | None:
+-    ... # baseline lexicographic reverse cache scan is deleted
++def _choose(owner: str, explicit: list[Path], installed: list[Candidate],
++            workspace: list[Candidate], pin: dict) -> tuple[Path, str, dict]:
++    def bad(code: str, detail: str) -> "None":
++        raise ChildRuntimeError(code, detail)
++    if explicit:
++        root, meta = normalize_ckrs(explicit[0]) if owner == "AES-CKRS" else normalize_pa(explicit[0])
++        errs = verify_ckrs_candidate(root, pin) if owner == "AES-CKRS" else verify_pa_candidate(root, pin)
++        if errs:
++            bad("CHILD_RUNTIME_PIN_MISMATCH", f"{owner}:explicit:{errs}")
++        return root, "ENV", meta
++    if installed:
++        valid = []
++        for c in installed:
++            errs = verify_ckrs_candidate(c.root, pin) if owner == "AES-CKRS" else verify_pa_candidate(c.root, pin)
++            if errs:
++                continue
++            valid.append(c)
++        if len(valid) != 1:
++            bad("CHILD_RUNTIME_AMBIGUOUS", f"{owner}:installed_candidates={len(valid)}")
++        return valid[0].root, "INSTALLED_CACHE", valid[0].meta
++    if os.environ.get("AES_RUNTIME_ALLOW_WORKSPACE") == "1" and workspace:
++        valid = []
++        for c in workspace:
++            errs = verify_ckrs_candidate(c.root, pin) if owner == "AES-CKRS" else verify_pa_candidate(c.root, pin)
++            if not errs:
++                valid.append(c)
++        if len(valid) != 1:
++            bad("CHILD_RUNTIME_AMBIGUOUS", f"{owner}:workspace_candidates={len(valid)}")
++        return valid[0].root, "WORKSPACE_DEV_OPT_IN", valid[0].meta
++    bad("CHILD_RUNTIME_VERSION_UNAVAILABLE" if installed else "CHILD_RUNTIME_MISSING",
++        f"{owner}:pinned={pin.get('version')}")
++
++def resolve_ckrs_root() -> Path | None:
++    pin = read_pin("ckrs")
++    explicit = [Path(v) for v in (os.environ.get("AES_CKRS_ROOT"),) if v]
++    installed = discover_installed("ckrs", pin["version"])
++    workspace = [Path(__file__).resolve().parents[2].parent / "AES-CKRS" / "plugin-dist" / "ckrs"]
++    root, source_kind, meta = _choose("AES-CKRS", explicit, installed, workspace, pin)
++    _LAST_RECEIPT["ckrs"] = {"source_kind": source_kind, "root": str(root), **meta}
++    return root
++
++def resolve_pa_root() -> Path | None:
++    pin = read_pin("pa-ases")
++    explicit = [Path(v) for v in (os.environ.get("AES_PA_ASES_ROOT"),) if v]
++    installed = discover_installed("pa-ases", pin["version"])
++    workspace = [Path(__file__).resolve().parents[2].parent / "AES-PA-ASES"]
++    root, source_kind, meta = _choose("AES-PA-ASES", explicit, installed, workspace, pin)
++    _LAST_RECEIPT["pa-ases"] = {"source_kind": source_kind, "root": str(root), **meta}
++    return root
+@@
+ def _load(module_name: str, owner: str, owner_root: Path | None,
+           root_label: str) -> object:
+     if owner_root is not None:
++        pre = sys.modules.get(module_name)
++        if pre is not None:
++            pre_file = Path(getattr(pre, "__file__", "")).resolve()
++            if not pre_file.is_relative_to(owner_root.resolve()):
++                raise ChildRuntimeError("CHILD_RUNTIME_IMPORT_CONFLICT",
++                                        f"{owner}:{module_name} already loaded from {pre_file}")
+         root_text = str(owner_root)
+         if root_text not in sys.path:
+             sys.path.insert(0, root_text)
++        elif sys.path[0] != root_text:
++            sys.path.remove(root_text); sys.path.insert(0, root_text)
+         try:
+-            return importlib.import_module(module_name)
++            mod = importlib.import_module(module_name)
+         except Exception as exc:
+@@
++        mod_file = Path(getattr(mod, "__file__", "")).resolve()
++        if not mod_file.is_relative_to(owner_root.resolve()):
++            raise ChildRuntimeError("CHILD_RUNTIME_IMPORT_CONFLICT",
++                                    f"{owner}:{module_name} resolved to {mod_file}")
++        return mod
+@@
++# core/runtime-bindings.json (new, generated from child release outputs)
++{
++  "schema_version": 1,
++  "kind": "AES_CHILD_RUNTIME_BINDINGS",
++  "ckrs": {
++    "version": "0.8.0",
++    "plugin": "ckrs",
++    "runtime_digest": "<actual>",
++    "module_sha256": {"knowledge_v1.py": "<actual>"}
++  },
++  "pa-ases": {
++    "package_version": "0.2.0",
++    "carriers": {
++      "pa-ases-blueprint-compiler": "0.6.0",
++      "pa-ases-fde-stack": "0.5.0"
++    },
++    "runtime_digest": "<actual>",
++    "module_sha256": {"oirp_v1.py": "<actual>", "delivery_v1.py": "<actual>"}
++  }
++}
++# Negative tests: stale 0.6.0 only => CHILD_RUNTIME_VERSION_UNAVAILABLE;
++# invalid explicit env => CHILD_RUNTIME_PIN_MISMATCH; two valid marketplaces =>
++# CHILD_RUNTIME_AMBIGUOUS; no cache + no opt-in => CHILD_RUNTIME_MISSING.
+
+### CU-05: CKRS knowledge_v1 production CLI/capability/version
+--- /dev/null
++++ b/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_cli.py
+@@
+"""Production CLI consumer for canonical knowledge_v1."""
++from __future__ import annotations
++import hashlib, json
++from pathlib import Path
++from . import knowledge_v1 as kv
++from .core import CliError
++
++def _sha_module() -> str:
++    return hashlib.sha256(Path(kv.__file__).read_bytes()).hexdigest()
++
++def _corpus(path: Path) -> kv.KnowledgeStore:
++    doc = json.loads(path.read_text(encoding="utf-8-sig"))
++    store = kv.KnowledgeStore(doc.get("store_id", "aes-kb-local"))
++    for row in doc.get("records", []):
++        r = store.add_raw(
++            row["source_id"], row["content"], locator=row["locator"],
++            version=row["version"], acl=row["acl"], consumer=row["consumer"],
++            retrieval_route=row.get("retrieval_route", "LOCAL_IN_PROCESS_LEXICAL"),
++        )
++        if r["decision"] != "ALLOW":
++            raise CliError("KNOWLEDGE_RAW_REJECTED", str(r), 1)
++        if row.get("structure_spans"):
++            s = store.add_structure(row["source_id"], row["structure_spans"])
++            if s["decision"] != "ALLOW":
++                raise CliError("KNOWLEDGE_STRUCTURE_REJECTED", str(s), 1)
++    return store
++
++def _wrap(receipt: dict) -> dict:
++    return {
++        "schema_version": 1,
++        "kind": "CKRS_KNOWLEDGE_V1_CLI_RECEIPT",
++        "runtime_module_version": kv.SCHEMA,
++        "runtime_module_sha256": _sha_module(),
++        "receipt": receipt,
++        "semantic_pass": False,
++        "claim_ceiling": "TEST_ENV_ONLY",
++    }
++
++def cmd_knowledge(args: list[str], ctx: dict) -> tuple[dict, int]:
++    import argparse
++    p = argparse.ArgumentParser(prog="ckrs knowledge", add_help=False)
++    sub = p.add_subparsers(dest="action", required=True)
++    q = sub.add_parser("query")
++    q.add_argument("--corpus", type=Path, required=True)
++    q.add_argument("--query", required=True)
++    q.add_argument("--principal", required=True)
++    q.add_argument("--groups", default="")
++    q.add_argument("--top-k", type=int, default=3)
++    q.add_argument("--include-derived", action="store_true")
++    ins = sub.add_parser("inspect")
++    ins.add_argument("--corpus", type=Path, required=True)
++    ins.add_argument("--source-id", required=True)
++    vl = sub.add_parser("validate-ledger")
++    vl.add_argument("--artifact", type=Path, required=True)
++    va = sub.add_parser("validate-aikd")
++    va.add_argument("--artifact", type=Path, required=True)
++    ns = p.parse_args(args)
++    if ns.action == "query":
++        store = _corpus(ns.corpus)
++        receipt = store.retrieve(
++            ns.query, principal=ns.principal,
++            groups=[x for x in ns.groups.split(",") if x],
++            top_k=ns.top_k, include_derived=ns.include_derived)
++    elif ns.action == "inspect":
++        receipt = _corpus(ns.corpus).inspect_record(ns.source_id)
++    else:
++        artifact = json.loads(ns.artifact.read_text(encoding="utf-8-sig"))
++        receipt = (kv.validate_semantic_ledger(artifact) if ns.action == "validate-ledger"
++                   else kv.validate_aikd_obligations(artifact))
++    return _wrap(receipt), (0 if receipt.get("decision") == "ALLOW" else 1)
+--- a/plugin-dist/ckrs/scripts/ckrs_runtime/builtin.py
++++ b/plugin-dist/ckrs/scripts/ckrs_runtime/builtin.py
+@@
+ def cmd_capabilities(args: list[str], ctx: dict) -> dict:
+@@
+     capabilities = [
++        {"capability": "canonical_knowledge_v1_runtime", "status": "AVAILABLE",
++         "basis": "production ckrs knowledge query/inspect/validate-ledger/validate-aikd consumes knowledge_v1.KnowledgeStore and validators; module sha recorded in receipt"},
+@@
+ def register(api, context: dict) -> None:
+@@
+     api.command("budget", cmd_budget, "六類 budget ledger 讀回與累計限制")
++    from .knowledge_cli import cmd_knowledge
++    api.command("knowledge", cmd_knowledge,
++                "canonical knowledge_v1 query/inspect/ledger/AIKD validation")
+--- a/plugin-dist/ckrs/scripts/ckrs_runtime/__init__.py
++++ b/plugin-dist/ckrs/scripts/ckrs_runtime/__init__.py
+@@
+-__version__ = "0.6.0"
++__version__ = "0.8.0"
+--- a/plugin-dist/ckrs/scripts/ckrs_runtime/builtin.py
++++ b/plugin-dist/ckrs/scripts/ckrs_runtime/builtin.py
+@@
+ def cmd_version(args: list[str], ctx: dict) -> dict:
+@@
++    from . import __version__ as runtime_version
++    if str(meta.get("version")) != runtime_version:
++        raise CliError("RUNTIME_VERSION_MISMATCH",
++                       f"plugin={meta.get('version')} runtime={runtime_version}", 1)
+     return {
+@@
+         "version": meta.get("version"),
++        "runtime_version": runtime_version,
+--- a/plugin-dist/ckrs/plugin.json
++++ b/plugin-dist/ckrs/plugin.json
+@@
+-  "version": "0.7.0",
++  "version": "0.8.0",
+
+### CU-06: CKRS 0.8.0 packaging/receipt
+--- a/scripts/build_release.py
++++ b/scripts/build_release.py
+@@
+-    package_manifest = {
++    package_manifest = {
+@@
+-        "claim_ceiling": "TEST_ENV_ONLY",
++        "runtime_version": __import__("ckrs_runtime").__version__,
++        "claim_ceiling": "TEST_ENV_ONLY",
+     }
+@@
+-    print(json.dumps(report, ensure_ascii=False, indent=2))
++    from ckrs_runtime import __version__ as runtime_version
++    if runtime_version != version:
++        raise SystemExit(f"RUNTIME_VERSION_MISMATCH:{version}:{runtime_version}")
++    import subprocess
++    src_commit = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip()
++    src_tree = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD^{tree}"], text=True).strip()
++    receipt = {
++        "schema_version": 1,
++        "kind": "CKRS_R15_RELEASE_RECEIPT",
++        "version": version,
++        "runtime_version": runtime_version,
++        "release_tag": f"v{version}",
++        "source_commit": src_commit,
++        "source_tree": src_tree,
++        "release_artifact": {"path": package_manifest["archive"],
++                             "sha256": package_manifest["archive_sha256"],
++                             "bytes": package_manifest["archive_bytes"]},
++        "archive": package_manifest["archive"],
++        "archive_sha256": package_manifest["archive_sha256"],
++        "archive_bytes": package_manifest["archive_bytes"],
++        "plugin_tree_sha256": package_manifest["plugin_tree_sha256"],
++        "plugin_manifest_sha256": package_manifest["plugin_manifest_sha256"],
++        "rollback_lkg": "v0.7.0",
++        "claim_ceiling": "TEST_ENV_ONLY",
++        "host_authenticity_verified": False,
++    }
++    import hashlib
++    receipt["receipt_digest"] = hashlib.sha256(
++        json.dumps(receipt, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
++    (RELEASES / f"ckrs-{version}-release-receipt.json").write_text(
++        json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
++    print(json.dumps(report, ensure_ascii=False, indent=2))
+
+### CU-07 / CU-08: PA CLI/chain canonical v1 consumption + deprecated facades
+--- a/src/pa_ases/compiler_v1.py
++++ b/src/pa_ases/compiler_v1.py
+@@
++from pathlib import Path
++from .util import PaAsesError, read_json
+@@
+ def migrate_legacy_bundle(legacy_dir: str | Path, out_dir: str | Path) -> dict:
+@@
++# Extract the baseline compiler render helpers into compiler_v1 as
++# _render_bundle_from_ingest(); no discovery/route logic remains in compiler.py.
++def compile_bundle(sources_path: Path, out_dir: Path) -> dict:
++    """Canonical v1 compile path: v1 ingest/routing -> six payload -> validate_bundle_v1."""
++    from .compiler import _render_bundle_from_ingest  # render-only helper, no discovery logic
++    sources = read_json(Path(sources_path))
++    ingested = ingest_sources(sources)
++    rendered = _render_bundle_from_ingest(sources, ingested, Path(out_dir))
++    validated = validate_bundle_v1(out_dir, require_exact_six=True)
++    return {"bundle": validated, "compiler_contract": "v1",
++            "ingest_digest": canonical_digest(ingested)}
++
++def revise(base_bundle_dir: Path, change: dict, out_dir: Path) -> dict:
++    impact = delta_impact(read_json(base_bundle_dir / "bundle.json"), change)
++    # caller recompiles using compile_bundle; this function only validates impact+out.
++    validated = validate_bundle_v1(out_dir, require_exact_six=True)
++    return {"bundle": validated, "compiler_contract": "v1", "delta_impact": impact}
+--- a/src/pa_ases/compiler.py
++++ b/src/pa_ases/compiler.py
+@@
+-"""Blueprint compiler: DISCOVERY / COMPILE / REVISE (S02)."""
++"""DEPRECATED compatibility facade; canonical v1 implementation lives in compiler_v1."""
++import warnings
++from .compiler_v1 import compile_bundle, revise
++
++def discover(sources: dict) -> dict:
++    warnings.warn("pa_ases.compiler.discover is deprecated; use compiler_v1/oirp_v1",
++                  DeprecationWarning, stacklevel=2)
++    from .compiler_v1 import ingest_sources
++    return ingest_sources(sources)
++# remove old discover/_pack/compile_bundle/revise body; keep render helper private only if v1 imports it.
+--- a/src/pa_ases/cli.py
++++ b/src/pa_ases/cli.py
+@@
+-from .chain import THIN, run_thin_chain
+-from .compiler import compile_bundle, revise
++from .chain import THIN, run_thin_chain
++from .compiler_v1 import compile_bundle, revise
++from .delivery_v1 import install_plugin, verify_install, rollback_install
++from .sbb_v1 import validate_registry_directory
++from .fde_v1 import validate_rca
++from .assure_v1 import pytest_summary_allowed
+@@
+     rh = sub.add_parser("rca-record", help="記錄 RCA failure evidence 與分診")
+@@
+     rh.add_argument("--out", help="寫出 RCA handoff JSON")
++    sv = sub.add_parser("sbb-validate", help="v1 shared SBB registry/consumer validation")
++    sv.add_argument("--root", required=True)
++    dp = sub.add_parser("deliver-package", help="v1 plugin ZIP install/verify/rollback")
++    dp.add_argument("action", choices=["install", "verify", "rollback"])
++    dp.add_argument("--package")
++    dp.add_argument("--dest", required=True)
++    dp.add_argument("--version")
+@@
+         elif a.cmd == "rca-record":
+-            from .rca import record_failure, write_record
++            from .rca import record_failure, write_record
++            record = record_failure(read_json(Path(a.input)))
++            validation = validate_rca(record)
++            if not validation.get("ok", False):
++                raise PaAsesError("RCA_V1_INVALID", str(validation))
+@@
++        elif a.cmd == "sbb-validate":
++            result = validate_registry_directory(Path(a.root))
++            _print(result)
++            if result.get("errors"):
++                exit_code = 1
++        elif a.cmd == "deliver-package":
++            if a.action == "install":
++                _print(install_plugin(Path(a.package), Path(a.dest),
++                                      expected_version=a.version))
++            elif a.action == "verify":
++                _print(verify_install(Path(a.dest), expected_version=a.version))
++            else:
++                _print(rollback_install(Path(a.dest)))
+--- a/src/pa_ases/chain.py
++++ b/src/pa_ases/chain.py
+@@
+-from .compiler import compile_bundle
++from .compiler_v1 import compile_bundle, validate_bundle_v1
++from .delivery_v1 import build_sha256sums, verify_sha256sums
+@@
+     stage_manifest = build_dist(_product_root(), root / "dist")
++    build_sha256sums(root / "dist", root / "dist" / "SHA256SUMS.txt")
++    assert verify_sha256sums(root / "dist" / "SHA256SUMS.txt")["ok"]
+@@
+-    bundle = validate_bundle(root / "bundle")
++    bundle = validate_bundle_v1(root / "bundle", require_exact_six=True)
++# tests/test_v1_import_graph.py
++def test_cli_and_chain_use_v1_not_legacy_domain_modules():
++    for rel in ("src/pa_ases/cli.py", "src/pa_ases/chain.py"):
++        tree = ast.parse((ROOT / rel).read_text(encoding="utf-8"))
++        imports = [n.module for n in ast.walk(tree)
++                   if isinstance(n, ast.ImportFrom)]
++        assert "pa_ases.compiler" not in imports
++        assert "pa_ases.deliver" not in imports
++        assert "pa_ases.oirp" not in imports
++
++def test_legacy_compiler_delegates_and_warns():
++    with pytest.warns(DeprecationWarning):
++        from pa_ases import compiler, compiler_v1
++        assert compiler.compile_bundle is compiler_v1.compile_bundle
+
+### CU-09: binding_v1 actual installed cache/marketplace/module hashes/receipts
+--- /dev/null
++++ b/src/aes/runtime_distribution.py
+@@
+"""Shared installed runtime discovery and verification; no host attestation."""
++from __future__ import annotations
++import hashlib, json, os
++from dataclasses import dataclass
++from pathlib import Path
++
++@dataclass(frozen=True)
++class Candidate:
++    marketplace: str
++    plugin: str
++    version: str
++    root: Path
++    meta: dict
++
++def codex_home() -> Path:
++    return Path(os.environ.get("CODEX_HOME") or (Path.home() / ".codex")).expanduser()
++
++def read_pin(owner: str) -> dict:
++    path = Path(os.environ.get("AES_RUNTIME_MANIFEST")
++                or (Path(__file__).resolve().parents[2] / "core" / "runtime-bindings.json"))
++    doc = json.loads(path.read_text(encoding="utf-8-sig"))
++    return doc["ckrs"] if owner == "ckrs" else doc["pa-ases"]
++
++def discover_installed(owner: str, version: str) -> list[Candidate]:
++    base = codex_home() / "plugins" / "cache"
++    plugins = ("ckrs",) if owner == "ckrs" else (
++        "pa-ases-blueprint-compiler", "pa-ases-fde-stack")
++    out = []
++    for plugin in plugins:
++        for root in sorted(base.glob(f"*/{plugin}/{version}")):
++            if not root.is_dir() or not (root / "plugin.json").is_file():
++                continue
++            out.append(Candidate(root.parents[1].name, plugin, version, root, {}))
++    return out
++
++def runtime_digest(root: Path) -> str:
++    rows = []
++    for p in sorted(root.rglob("*.py")):
++        if "__pycache__" in p.parts or ".pytest_cache" in p.parts:
++            continue
++        rows.append(p.relative_to(root).as_posix() + "\0" +
++                    hashlib.sha256(p.read_bytes()).hexdigest() + "\n")
++    return hashlib.sha256("".join(rows).encode()).hexdigest()
++
++def verify_ckrs_candidate(root: Path, pin: dict) -> list[str]:
++    errs = []
++    manifest = json.loads((root / "plugin.json").read_text(encoding="utf-8-sig"))
++    if str(manifest.get("version")) != pin["version"]:
++        errs.append("LABEL_MISMATCH:ckrs")
++    rt = root / "scripts" / "ckrs_runtime"
++    if not (rt / "knowledge_v1.py").is_file():
++        errs.append("RUNTIME_PAYLOAD_MISSING:ckrs:knowledge_v1.py")
++    else:
++        actual = hashlib.sha256((rt / "knowledge_v1.py").read_bytes()).hexdigest()
++        if actual != pin["module_sha256"]["knowledge_v1.py"]:
++            errs.append("MODULE_HASH_MISMATCH:ckrs:knowledge_v1.py")
++    if str(manifest.get("version")) != pin["version"]:
++        errs.append("RUNTIME_VERSION_MISMATCH:ckrs")
++    return errs
++
++def verify_pa_candidate(root: Path, pin: dict) -> list[str]:
++    """Verify one plugin root; aggregator requires all declared carriers and equal trees."""
++    errs = []
++    manifest = json.loads((root / "plugin.json").read_text(encoding="utf-8-sig"))
++    plugin = manifest.get("name")
++    expected = pin["carriers"].get(plugin)
++    if expected is None:
++        return [f"UNDECLARED_PA_CARRIER:{plugin}"]
++    if str(manifest.get("version")) != expected:
++        errs.append(f"LABEL_MISMATCH:{plugin}")
++    runtime = root / "runtime.json"
++    if not runtime.is_file():
++        return errs + [f"RUNTIME_PAYLOAD_MISSING:{plugin}:runtime.json"]
++    rmeta = json.loads(runtime.read_text(encoding="utf-8-sig"))
++    pkg = root / rmeta.get("runtime_root", "runtime") / "pa_ases"
++    if not pkg.is_dir():
++        return errs + [f"RUNTIME_PAYLOAD_MISSING:{plugin}:pa_ases"]
++    actual = runtime_digest(pkg)
++    if actual != pin["runtime_digest"] or rmeta.get("runtime_digest") != actual:
++        errs.append(f"PA_RUNTIME_DISTRIBUTION_MISMATCH:{plugin}")
++    for rel, want in pin["module_sha256"].items():
++        p = pkg / rel
++        if not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest() != want:
++            errs.append(f"MODULE_HASH_MISMATCH:{plugin}:{rel}")
++    return errs
+--- a/src/aes/binding_v1.py
++++ b/src/aes/binding_v1.py
+@@
++from .runtime_distribution import discover_installed, verify_ckrs_candidate, verify_pa_candidate
+@@
+-        "pa-ases-blueprint-compiler": _plugin_entry(
++        "pa-ases-blueprint-compiler": _plugin_entry(
+             ...
+-            cache_dir=Path.home() / ".codex/plugins/cache/created-by-me-remote/pa-ases-blueprint-compiler/0.5.0",
++            cache_dir=_select_installed_cache(discover_installed("pa-ases", declared), pid),
+         ),
+@@
+-            cache_dir=Path.home() / ".codex/plugins/cache/ckrs-local/ckrs/0.7.0",
++            cache_dir=_select_installed_cache(discover_installed("ckrs", declared), "ckrs"),
+         ),
+@@
++    # Add installed_distribution, module_hashes, child_receipts, package_hashes;
++    # absent/multiple/ambiguous cache => BINDING error, never workspace PASS.
+--- a/v1/tests/test_req_107_negative.py
++++ b/v1/tests/test_req_107_negative.py
+@@
++def test_empty_codex_home_cannot_pass_with_workspace_only(tmp_path, monkeypatch):
++    monkeypatch.setenv("CODEX_HOME", str(tmp_path / "empty-home"))
++    rec = binding_v1.check_live_bindings(ROOT, ROOT.parent, require_installed=True)
++    assert rec["ok"] is False
++    assert any("INSTALLED_RUNTIME_MISSING" in e for e in rec["errors"])
++
++def test_metadata_only_and_missing_pa_runtime_fail(tmp_path, monkeypatch):
++    # fixture has cache/<mkt>/ckrs/0.8.0/plugin.json only, no scripts/ckrs_runtime
++    rec = _check_fixture(tmp_path, monkeypatch)
++    assert rec["ok"] is False
++    assert any("RUNTIME_PAYLOAD_MISSING" in e or "NOT_RUNTIME" in e
++               for e in rec["errors"])
++
++def test_module_hash_tamper_fails(tmp_path, monkeypatch):
++    fixture = _complete_installed_fixture(tmp_path)
++    (fixture / "pa-ases-fde-stack/0.5.0/src/pa_ases/delivery_v1.py").write_text(
++        "# tampered\n", encoding="utf-8")
++    rec = _check_fixture(fixture, monkeypatch)
++    assert any("MODULE_HASH_MISMATCH" in e for e in rec["errors"])
+
+### CU-10: doctor/runtime-status integration
+--- a/src/aes/cli.py
++++ b/src/aes/cli.py
+@@
+     pd = sub.add_parser("doctor", help="唯讀自檢（profile、AMBP bundle）")
++    pd.add_argument("--codex-home", default=None)
++    pd.add_argument("--workspace-only", action="store_true",
++                    help="diagnostic only; never a production PASS")
++    pd.add_argument("--marketplace", default=None)
++    rs = sub.add_parser("runtime-status", help="installed child runtime distribution readback")
++    rs.add_argument("--codex-home", default=None)
++    rs.add_argument("--marketplace", default=None)
++    rs.add_argument("--workspace-only", action="store_true")
++    rs.add_argument("--out", default=None)
+@@
+     if cmd == "doctor":
+@@
+-        workspace = root.parent
++        from . import binding_v1
++        if getattr(args, "codex_home", None):
++            import os
++            os.environ["CODEX_HOME"] = args.codex_home
++        live_v1 = binding_v1.check_live_bindings(
++            root, root.parent, require_release_zip=False,
++            require_installed=not getattr(args, "workspace_only", False),
++            marketplace=getattr(args, "marketplace", None))
++        checks["v1_live_bindings"] = {
++            "ok": live_v1["ok"], "status": live_v1["status"],
++            "errors": live_v1["errors"],
++            "matrix_digest": live_v1["matrix"]["matrix_digest"],
++        }
++        if args.workspace_only and live_v1["ok"]:
++            checks["v1_live_bindings"] = {
++                "ok": False, "status": "WORKSPACE_ONLY_NOT_INSTALLED",
++                "errors": ["WORKSPACE_ONLY_NOT_INSTALLED"]}
++        if not checks["v1_live_bindings"]["ok"]:
++            ok = False
++        return {"ok": ok, "checks": checks, ...}
++    if cmd == "runtime-status":
++        from . import binding_v1
++        rec = binding_v1.check_live_bindings(
++            _repo_root(), _repo_root().parent, require_release_zip=False,
++            require_installed=not args.workspace_only, marketplace=args.marketplace)
++        _write_out(rec, args.out)
++        return rec
+
+### CU-11 / CU-12: additive r15 ownership scopes, CR closure, mirror + single-owner placement audit
+--- /dev/null
++++ b/AMBP/r15/OWNERSHIP-SCOPES.tsv
+@@
+task_id	owner_id	repo	write_scope	evidence_output
+E01	AES_CONTROL	AES	src/aes/binding_v1.py;src/aes/child_runtime.py;src/aes/runtime_distribution.py;core/runtime-bindings.json;core/AES.lock.json;core/profiles/aes-joint.json	v1/tests/test_req_107_positive.py
+E04	CKRS_RUNTIME	AES-CKRS	plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py;plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_cli.py	plugin-dist/ckrs/tests/test_knowledge_cli.py
+E06	PA_COMPILER	AES-PA-ASES	src/pa_ases/compiler_v1.py;src/pa_ases/oirp_v1.py;src/pa_ases/cli.py;src/pa_ases/chain.py	src/pa_ases/cli.py
+E08	PA_FDE	AES-PA-ASES	src/pa_ases/fde_v1.py;src/pa_ases/assure_v1.py;src/pa_ases/delivery_v1.py	tests/test_delivery_v1.py
+E11	AES_VERIFY	AES	scripts/e2e_mission_acceptance.py;tests/test_cli_and_isolation.py;tests/test_installed_only_e2e.py	tests/test_installed_only_e2e.py
+E12	AES_RELEASE	AES	scripts/build_gpt_release.py;gpt-upgrade-2026-12-24-v110/**;release/aes-1.1.0-plugin.zip	DELIVERY-MANIFEST.json
+K01	CKRS_EVIDENCE	AES	evidence/v1/knowledge/K01-version-matrix.json	evidence/v1/knowledge/K01-version-matrix.json
+BC01	PA_COMPILER	AES-PA-ASES	docs/blueprint/BC01-source-map.json;docs/blueprint/BC01.md	docs/blueprint/BC01.md
+FDE01	PA_FDE	AES-PA-ASES	delivery/fde-r15/FDE01-source-map.json;tests/fde_r15/test_FDE01.py	tests/fde_r15/test_FDE01.py
+CORE01	AES_CONTROL	AES	src/aes/governance_v1.py;AMBP/r15/AUTHORITY-REGISTER.tsv	tests/test_aes_r15_core.py
+...# all 60 rows per implementation-blueprint.md section 1.6; no broad family directory scopes.
+--- /dev/null
++++ b/src/aes/ownership_audit.py
+@@
+"""Mechanical exclusive-owner + capability-placement + CR/mirror audit."""
++from __future__ import annotations
++import hashlib, json
++from pathlib import Path
++
++def parse_scopes(path: Path) -> dict[str, list[str]]:
++    rows = {}
++    lines = path.read_text(encoding="utf-8").splitlines()
++    header = lines[0].split("\t")
++    for line in lines[1:]:
++        if not line.strip() or line.startswith("#"):
++            continue
++        rec = dict(zip(header, line.split("\t")))
++        rows[rec["task_id"]] = [x.strip() for x in rec["write_scope"].split(";") if x.strip()]
++    return rows
++
++def exclusive_collisions(scopes: dict[str, list[str]]) -> list[dict]:
++    owners: dict[str, list[str]] = {}
++    for task, paths in scopes.items():
++        for raw in paths:
++            p = raw.replace("\\", "/").rstrip("/")
++            owners.setdefault(p, []).append(task)
++    return [{"path": p, "tasks": ts} for p, ts in sorted(owners.items())
++            if len(ts) > 1]
++
++def audit(repo: Path, scopes_path: Path) -> dict:
++    scopes = parse_scopes(scopes_path)
++    errs = []
++    collisions = exclusive_collisions(scopes)
++    if collisions:
++        errs.append({"code": "EXCLUSIVE_SCOPE_OVERLAP", "items": collisions})
++    # capability placement: no canonical domain bodies in AES facades
++    forbidden = {
++        "src/aes/knowledge_v1.py": ("class KnowledgeStore", "def validate_rrr"),
++        "src/aes/compiler_v1.py": ("def validate_bundle_v1",),
++        "src/aes/oirp_v1.py": ("def ingest_sources",),
++        "src/aes/delivery_v1.py": ("def install_plugin",),
++    }
++    for rel, tokens in forbidden.items():
++        txt = (repo / rel).read_text(encoding="utf-8")
++        for token in tokens:
++            if token in txt:
++                errs.append({"code": "CAPABILITY_PLACEMENT", "path": rel, "token": token})
++    # CR closure evidence pointing only at AES facades is stale
++    cr = repo / "AMBP/governance/CR-CLOSURE-AMENDMENT-R15.tsv"
++    if cr.is_file():
++        for line in cr.read_text(encoding="utf-8").splitlines()[1:]:
++            cols = line.split("\t")
++            ev = cols[-1] if cols else ""
++            if ev and all("src/aes/" in x and x.endswith("_v1.py") for x in ev.split(";")):
++                errs.append({"code": "STALE_CR_CLOSURE_AES_FACADE_ONLY", "row": cols[0]})
++    return {"ok": not errs, "errors": errs, "task_count": len(scopes)}
++
++# tests:
++def test_overlap_is_rejected():
++    scopes = {"E01": ["src/aes/cli.py"], "E02": ["src/aes/cli.py"]}
++    assert ownership_audit.exclusive_collisions(scopes)
++
++def test_aes_canonical_copy_is_rejected(tmp_path):
++    # fixture has KnowledgeStore in src/aes/knowledge_v1.py
++    rec = ownership_audit.audit(tmp_path, tmp_path / "OWNERSHIP-SCOPES.tsv")
++    assert any(e["code"] == "CAPABILITY_PLACEMENT" for e in rec["errors"])
+--- /dev/null
++++ b/scripts/check_ambp_mirror.py
+@@
+#!/usr/bin/env python3
+"""Canonical AMBP -> generated plugin-dist mirror parity check."""
++import hashlib, sys
++from pathlib import Path
++ROOT = Path(__file__).resolve().parents[1]
++CANON = ROOT / "AMBP"
++MIRROR = ROOT / "plugin-dist" / "aes" / "runtime" / "AMBP"
++def tree(root: Path) -> str:
++    rows = [p.relative_to(root).as_posix() + "\0" +
++            hashlib.sha256(p.read_bytes()).hexdigest() + "\n"
++            for p in sorted(root.rglob("*")) if p.is_file()]
++    return hashlib.sha256("".join(rows).encode()).hexdigest()
++def main() -> int:
++    if tree(CANON) != tree(MIRROR):
++        print("AMBP_MIRROR_MISMATCH", file=sys.stderr); return 1
++    print("AMBP_MIRROR_MATCH"); return 0
++if __name__ == "__main__":
++    raise SystemExit(main())
+
+### CU-13: legacy isolation test correction + installed-only E2E (not deleting the test)
+--- a/tests/test_cli_and_isolation.py
++++ b/tests/test_cli_and_isolation.py
+@@
+ def test_runtime_has_no_pa_ases_or_ckrs_imports():
+     for p in sorted((ROOT / "src" / "aes").glob("*.py")):
+         text = p.read_text(encoding="utf-8")
+         assert not re.search(r"(?m)^\s*(from|import)\s+(pa_ases|ckrs)\b", text), f"forbidden import in {p.name}"
++    # ownership/delegation checks complement (do not replace) static isolation:
++    from aes import child_runtime, compiler_v1, delivery_v1, fde_v1, knowledge_v1, oirp_v1
++    for mod in (knowledge_v1, compiler_v1, delivery_v1, fde_v1, oirp_v1):
++        impl = Path(mod._impl.__file__).resolve()
++        assert "AES-CKRS" in impl.parts or "AES-PA-ASES" in impl.parts
++        assert "src/aes" not in impl.as_posix()
++    assert child_runtime.owner_runtime_status()["ckrs_root"]
++    assert child_runtime.owner_runtime_status()["pa_ases_src_root"]
++--- /dev/null
++++ b/tests/test_installed_only_e2e.py
+@@
++"""Installed-only test: temp CODEX_HOME, cwd outside workspace, no sibling repos."""
++import json, os, shutil, zipfile
++from pathlib import Path
++import pytest
++from aes import child_runtime, knowledge_v1, oirp_v1, trust_anchors
++
++def test_installed_only_imports_and_executes(tmp_path, monkeypatch):
++    home = tmp_path / "home"; cache = home / ".codex/plugins/cache/mkt"
++    # extract release ZIPs into cache/<marketplace>/<plugin>/<version>
++    extract_plugin(ZIP_CKRS, cache / "ckrs" / "0.8.0")
++    extract_plugin(ZIP_COMPILER, cache / "pa-ases-blueprint-compiler" / "0.6.0")
++    extract_plugin(ZIP_FDE, cache / "pa-ases-fde-stack" / "0.5.0")
++    monkeypatch.setenv("CODEX_HOME", str(home))
++    monkeypatch.delenv("AES_RUNTIME_ALLOW_WORKSPACE", raising=False)
++    monkeypatch.chdir(tmp_path)  # not workspace cwd
++    assert child_runtime.resolve_ckrs_root().is_relative_to(cache)
++    assert child_runtime.resolve_pa_root().is_relative_to(cache)
++    store = knowledge_v1.KnowledgeStore("installed-only")
++    assert store.add_raw("s1", "alpha beta", locator="doc:1-1",
++                         version="1", acl=["*"], consumer="test")["decision"] == "ALLOW"
++    assert store.retrieve("alpha", principal="u")["decision"] == "ALLOW"
++    assert trust_anchors.pytest_summary_allowed.__module__ == "pa_ases.assure_v1"
++
++def test_no_cache_is_fail_closed(tmp_path, monkeypatch):
++    monkeypatch.setenv("CODEX_HOME", str(tmp_path / "empty"))
++    monkeypatch.delenv("AES_RUNTIME_ALLOW_WORKSPACE", raising=False)
++    monkeypatch.setenv("AES_CKRS_ROOT", str(tmp_path / "missing"))
++    with pytest.raises(child_runtime.ChildRuntimeError) as e:
++        child_runtime.resolve_ckrs_root()
++    assert e.value.code.startswith("CHILD_RUNTIME_")
+
+### CU-14: CEE/JIT/prefab boundary formalization
+--- /dev/null
++++ b/AMBP/governance/OWNERSHIP-BOUNDARY.json
+@@
+capability	owner	canonical_location	allowed_consumers	forbidden
+CEE_DESCRIPTIVE	AES	AES/src/aes/cee_v1.py	Main/full-scope/native receipts	no superiority claim; no domain implementation
+JIT_HARNESS	AES	AES/src/aes/jit_v1.py	control-plane routing receipts	no CKRS/PA domain JIT state
+PREFAB_LIFECYCLE	AES	AES/src/aes/prefab_v1.py	qualified reusable harness	no child knowledge/compiler/FDE code
+CKRS_KNOWLEDGE_JIT	CKRS	AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py	CKRS CLI/JSON receipt	no import aes
+PA_COMPILER_JIT	PA	AES-PA-ASES/src/pa_ases/{compiler_v1,oirp_v1}.py	PA CLI/JSON receipt	no import aes
+PA_FDE_PREFAB_EVAL	PA	AES-PA-ASES/src/pa_ases/{fde_v1,delivery_v1}.py	PA CLI/JSON receipt	no import aes
+--- /dev/null
++++ b/tests/test_jit_prefab_boundary.py
+@@
++"""Boundary negative: shared harness cannot duplicate child domain, children cannot import AES."""
++from pathlib import Path
++ROOT = Path(__file__).resolve().parents[1]
++WS = ROOT.parent
++def test_shared_aes_harness_has_no_child_domain_implementation():
++    for rel in ("src/aes/cee_v1.py", "src/aes/jit_v1.py", "src/aes/prefab_v1.py"):
++        text = (ROOT / rel).read_text(encoding="utf-8")
++        for token in ("class KnowledgeStore", "def validate_bundle_v1", "def install_plugin"):
++            assert token not in text, (rel, token)
++def test_child_runtime_does_not_import_aes():
++    for p in (WS / "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime").glob("*.py"):
++        assert not re.search(r"(?m)^\s*(from|import)\s+aes\b", p.read_text(encoding="utf-8"))
++    for p in (WS / "AES-PA-ASES/src/pa_ases").glob("*.py"):
++        assert not re.search(r"(?m)^\s*(from|import)\s+aes\b", p.read_text(encoding="utf-8"))
+
+### CU-15: namespaced child refs/readback (authorized run only; no force)
+--- /dev/null
++++ b/scripts/verify_release_readback.py
+@@
+#!/usr/bin/env python3
++"""Compare local git refs with remote ls-remote output; never infer from push exit."""
++from __future__ import annotations
++import json, subprocess, sys
++from pathlib import Path
++REMOTE = "https://github.com/shw097-team/AES.git"
++EXPECTED_REFS = {
++    "CKRS": {
++        "repo": "AES-CKRS",
++        "refs": {
++            "refs/heads/aes-series/aes-ckrs/main": ("HEAD", None),
++            "refs/tags/aes-ckrs/v0.8.0": ("refs/tags/v0.8.0", None),
++            "refs/tags/aes-ckrs/v0.8.0^{}": ("refs/tags/v0.8.0^{}", None),
++        },
++    },
++    "PA": {
++        "repo": "AES-PA-ASES",
++        "refs": {
++            "refs/heads/aes-series/aes-pa-ases/main": ("HEAD", None),
++            "refs/tags/aes-pa-ases/blueprint-compiler-v0.6.0":
++                ("refs/tags/pa-ases-blueprint-compiler-v0.6.0", None),
++            "refs/tags/aes-pa-ases/blueprint-compiler-v0.6.0^{}":
++                ("refs/tags/pa-ases-blueprint-compiler-v0.6.0^{}", None),
++            "refs/tags/aes-pa-ases/fde-stack-v0.5.0":
++                ("refs/tags/pa-ases-fde-stack-v0.5.0", None),
++            "refs/tags/aes-pa-ases/fde-stack-v0.5.0^{}":
++                ("refs/tags/pa-ases-fde-stack-v0.5.0^{}", None),
++        },
++    },
++}
++def git(repo: Path, *args: str) -> str:
++    cp = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True)
++    return cp.stdout.strip()
++def verify(ws: Path) -> list[str]:
++    errs = []
++    remote_out = subprocess.run(["git", "ls-remote", REMOTE], capture_output=True, text=True)
++    if remote_out.returncode != 0:
++        return ["LS_REMOTE_FAILED"]
++    remote = {line.split("\t")[1]: line.split("\t")[0]
++              for line in remote_out.stdout.splitlines() if "\t" in line}
++    for owner, spec in EXPECTED_REFS.items():
++        repo = ws / spec["repo"]
++        for ref, (local_expr, _) in spec["refs"].items():
++            local = git(repo, "rev-parse", local_expr)
++            if remote.get(ref) != local:
++                errs.append(f"REMOTE_READBACK_MISMATCH:{owner}:{ref}:{remote.get(ref)}!={local}")
++    return errs
++# Pre-push probe: ls-remote target refs; if present at wrong object -> HOLD_REMOTE_REF_CONFLICT.
++# Negative test: monkeypatch ls-remote missing/ref differing => verify returns mismatch.
+
+### CU-16: install -> readback -> LKG rollback -> reinstall drill
+--- /dev/null
++++ b/tests/test_delivery_lkg_r15.py (or scripts/verify_release_readback.py drill)
+@@
++"""Use real bytes; zero mocked success markers."""
++def test_install_rollback_reinstall_drill(tmp_path):
++    root = tmp_path / "install-root"
++    base = delivery_v1.install_plugin(BASELINE_ZIP, root, expected_version="1.0.0")
++    assert base["ok"] is True
++    target = delivery_v1.install_plugin(TARGET_ZIP, root, expected_version="1.1.0")
++    assert target["ok"] is True
++    assert delivery_v1.verify_install(root, expected_version="1.1.0")["ok"] is True
++    rollback = delivery_v1.rollback_install(root)
++    assert rollback["ok"] is True and rollback["rolled_back_to_version"] == "1.0.0"
++    assert delivery_v1.verify_install(root, expected_version="1.0.0")["ok"] is True
++    again = delivery_v1.install_plugin(TARGET_ZIP, root, expected_version="1.1.0")
++    assert again["ok"] is True
++    # Negative: remove installed.lkg before rollback -> LKG_MISSING
++    (root / "installed.lkg").rename(root / "missing.lkg")
++    with pytest.raises(delivery_v1.DeliveryError) as e:
++        delivery_v1.rollback_install(root)
++    assert e.value.code == "LKG_MISSING"

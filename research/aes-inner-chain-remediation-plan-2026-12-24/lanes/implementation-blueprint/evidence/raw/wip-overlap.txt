@@ -1,0 +1,601 @@
+===== AES status =====
+ M AGENTS.md
+ M AMBP/IMPLEMENTATION-ENTRY.md
+ M AMBP/README.md
+ M AMBP/blueprint/04-implementation-verification.md
+ M AMBP/bundle/bundle.json
+ M AMBP/bundle/dag.tsv
+ M AMBP/bundle/packs/01-intent-outcomes.md
+ M AMBP/bundle/packs/02-domain-requirements.md
+ M AMBP/bundle/packs/03-architecture-contracts.md
+ M AMBP/bundle/packs/04-implementation-verification.md
+ M AMBP/dag.tsv
+ M AMBP/full_scope/oracle-lock.json
+ M AMBP/full_scope/scope.json
+ M AMBP/governance/CR-REGISTER.md
+ M AMBP/governance/CR-REGISTER.tsv
+ M AMBP/openspec/changes/build-aes/tasks.md
+ M AMBP/r14/IMPLEMENTATION-ENTRY.md
+ M AMBP/r14/MASTER-BLUEPRINT.md
+ M AMBP/r14/README.md
+ M AMBP/r14/TOOL-COVERAGE.md
+ M AMBP/r14/TRACEABILITY.md
+ M AMBP/r14/acceptance/cases.tsv
+ M AMBP/r14/blueprint/04-implementation-verification.md
+ M AMBP/r14/bundle/bundle.json
+ M AMBP/r14/bundle/dag.tsv
+ M AMBP/r14/bundle/packs/01-intent-outcomes.md
+ M AMBP/r14/bundle/packs/02-domain-requirements.md
+ M AMBP/r14/bundle/packs/03-architecture-contracts.md
+ M AMBP/r14/bundle/packs/04-implementation-verification.md
+ M AMBP/r14/dag.tsv
+ M AMBP/r14/governance/CR-REGISTER.md
+ M AMBP/r14/governance/CR-REGISTER.tsv
+ M AMBP/r14/openspec/changes/build-aes/tasks.md
+ M AMBP/r14/sources.json
+ M AMBP/sources.json
+ M HANDOFF.md
+ M README.md
+ M core/AES.lock.json
+ M core/release-pin.json
+ M evidence/v1/cr-closure/CR-CLOSURE.json
+ M evidence/v1/delivery/install-probe.json
+ M evidence/v1/delivery/install-readback.json
+ M evidence/v1/delivery/rollback-receipt.json
+ M plugin-dist/aes/.codex-plugin/plugin.json
+ M plugin-dist/aes/README.md
+ M plugin-dist/aes/plugin.json
+ M plugin-dist/aes/runtime/AMBP/IMPLEMENTATION-ENTRY.md
+ M plugin-dist/aes/runtime/AMBP/README.md
+ M plugin-dist/aes/runtime/AMBP/blueprint/04-implementation-verification.md
+ M plugin-dist/aes/runtime/AMBP/bundle/bundle.json
+ M plugin-dist/aes/runtime/AMBP/bundle/dag.tsv
+ M plugin-dist/aes/runtime/AMBP/bundle/packs/01-intent-outcomes.md
+ M plugin-dist/aes/runtime/AMBP/bundle/packs/02-domain-requirements.md
+ M plugin-dist/aes/runtime/AMBP/bundle/packs/03-architecture-contracts.md
+ M plugin-dist/aes/runtime/AMBP/bundle/packs/04-implementation-verification.md
+ M plugin-dist/aes/runtime/AMBP/dag.tsv
+ M plugin-dist/aes/runtime/AMBP/full_scope/oracle-lock.json
+ M plugin-dist/aes/runtime/AMBP/full_scope/scope.json
+ M plugin-dist/aes/runtime/AMBP/governance/CR-REGISTER.md
+ M plugin-dist/aes/runtime/AMBP/governance/CR-REGISTER.tsv
+ M plugin-dist/aes/runtime/AMBP/openspec/changes/build-aes/tasks.md
+ M plugin-dist/aes/runtime/AMBP/sources.json
+ M plugin-dist/aes/runtime/core/AES.lock.json
+ M plugin-dist/aes/runtime/src/aes/binding_v1.py
+ M plugin-dist/aes/runtime/src/aes/child_runtime.py
+ M plugin-dist/aes/runtime/src/aes/full_scope.py
+ M plugin-dist/aes/runtime/src/aes/loop_audit.py
+ M plugin-dist/aes/runtime/src/aes/orchestrator.py
+ M plugin-dist/aes/runtime/src/aes/paases_bridge.py
+ M plugin-dist/aes/runtime/src/aes/round_guard.py
+ M plugin-dist/aes/runtime/src/aes/stages_v1.py
+ M plugin-dist/aes/runtime/src/aes/v1_audit.py
+ M plugin-dist/aes/scripts/aes_cli.py
+ M plugin-dist/aes/scripts/e2e_mission_acceptance.py
+ M plugin-dist/aes/scripts/e2e_mission_acceptance_r12.py
+ M scripts/aes_cli.py
+ M scripts/e2e_mission_acceptance.py
+ M scripts/e2e_mission_acceptance_r12.py
+ M src/aes/binding_v1.py
+ M src/aes/child_runtime.py
+ M src/aes/full_scope.py
+ M src/aes/loop_audit.py
+ M src/aes/orchestrator.py
+ M src/aes/paases_bridge.py
+ M src/aes/round_guard.py
+ M src/aes/stages_v1.py
+ M src/aes/v1_audit.py
+ M tests/test_ambp_r11_upgrade.py
+ M tests/test_p8_core_runtime.py
+ M tests/test_round_guard.py
+ M tests/test_vnext_runtime.py
+ M v1/tests/test_req_130_negative.py
+?? AMBP/WORKSTREAMS-EVIDENCE.tsv
+?? AMBP/governance/OWNERSHIP-ENFORCEMENT.json
+?? AMBP/governance/OWNERSHIP-ENFORCEMENT.md
+?? AMBP/r14/WORKSTREAMS-EVIDENCE.tsv
+?? AMBP/r14/governance/OWNERSHIP-ENFORCEMENT.json
+?? AMBP/r14/governance/OWNERSHIP-ENFORCEMENT.md
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/.codex-plugin/plugin.json
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/README.md
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/plugin.json
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/AMBP/acceptance/cases.tsv
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/AMBP/bundle/bundle.json
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/AMBP/bundle/dag.tsv
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/AMBP/bundle/discovery.json
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/AMBP/bundle/packs/01-intent-outcomes.md
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/AMBP/bundle/packs/02-domain-requirements.md
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/AMBP/bundle/packs/03-architecture-contracts.md
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/AMBP/bundle/packs/04-implementation-verification.md
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/AMBP/full_scope/oracle-lock.json
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/AMBP/full_scope/scope.json
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/AMBP/full_scope_spec.json
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/AMBP/r10/BLUEPRINT-TRACEABILITY.tsv
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/AMBP/r10/DESTRUCTIVE-GAP-TESTS.json
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/AMBP/r10/DRIFT-AND-COVERAGE-AUDIT.md
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/AMBP/r10/SELF-CHECK-REPORT.md
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/AMBP/r10/TOOLCHAIN-COVERAGE.tsv
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/AMBP/r11/BLUEPRINT-TRACEABILITY.tsv
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/AMBP/r11/DESTRUCTIVE-GAP-TESTS.json
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/AMBP/r11/DRIFT-AND-COVERAGE-AUDIT.md
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/AMBP/r11/FULL-SCOPE-ACCEPTANCE.json
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/AMBP/r11/SBB-DECISIONS.json
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/AMBP/r11/SBB-DECISIONS.tsv
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/AMBP/r11/SELF-CHECK-REPORT.md
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/AMBP/r11/TOOLCHAIN-COVERAGE.tsv
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/AMBP/r12/BLUEPRINT-TRACEABILITY.tsv
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/AMBP/r12/DESTRUCTIVE-GAP-TESTS.json
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/AMBP/r12/DRIFT-AND-COVERAGE-AUDIT.md
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/AMBP/r12/SBB-DECISIONS.json
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/AMBP/r12/SBB-DECISIONS.tsv
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/AMBP/r12/TOOLCHAIN-COVERAGE.tsv
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/AMBP/sources.json
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/core/AES.lock.json
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/core/contracts/aes-orchestration.schema.json
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/core/contracts/aes-vnext.schema.json
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/core/contracts/task.v2.schema.json
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/core/policies/authority.md
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/core/policies/effects.md
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/core/policies/qualification.md
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/core/profiles/aes-joint.json
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/core/toolchains/r10-toolchain.json
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/core/toolchains/r11-toolchain.json
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/core/toolchains/r12-toolchain.json
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/src/aes/__init__.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/src/aes/__main__.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/src/aes/capability_routing.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/src/aes/cee.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/src/aes/ckrs_bridge.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/src/aes/ckrs_v050_bridge.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/src/aes/cli.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/src/aes/closure.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/src/aes/control_ledger.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/src/aes/delegation.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/src/aes/effects_v2.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/src/aes/evidence.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/src/aes/full_scope.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/src/aes/host_adapter.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/src/aes/loop_audit.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/src/aes/orchestration.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/src/aes/orchestrator.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/src/aes/paases_bridge.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/src/aes/paases_evidence.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/src/aes/plan_registry.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/src/aes/purpose.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/src/aes/research_adapter.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/src/aes/round_guard.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/src/aes/tool_realization.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/runtime/src/aes/trust_anchors.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/scripts/aes_cli.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/scripts/closure_preflight.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/scripts/e2e_mission_acceptance.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/scripts/e2e_mission_acceptance_r12.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/scripts/edl_dogfood.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/scripts/edl_r10_report.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/scripts/edl_r11_report.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/scripts/edl_r12_runner.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/scripts/full_scope_gate.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/scripts/qualify_toolchain_r10.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/scripts/qualify_toolchain_r11.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/scripts/qualify_toolchain_r12.py
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/aes/skills/aes-workflow/SKILL.md
+?? evidence/v1/delivery/install-root-loop1/installed.lkg/install-receipt.json
+?? evidence/v1/delivery/install-root-loop1/installed/aes/.codex-plugin/plugin.json
+?? evidence/v1/delivery/install-root-loop1/installed/aes/README.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/plugin.json
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/GOAL.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/IMPLEMENTATION-ENTRY.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/MASTER-BLUEPRINT.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-19-main-promotion.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-19-r2.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-19.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-20-v03.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-20-v04.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-20-v05.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-20-v06.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-20-v07.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-21-r10.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-21-r11.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-21-r12.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-21-r7.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-21-r8.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-21-r9.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-22-r13.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-22-r14.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-23-r14-construction.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-23-r14.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-23-v1-loop.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/README.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/TOOL-COVERAGE.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/TOOLCHAIN-REGISTRY.json
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/TRACEABILITY.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/TRACEABILITY.tsv
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/WORKSTREAMS-EVIDENCE.tsv
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/WORKSTREAMS.tsv
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/acceptance/cases.tsv
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/blueprint/01-intent-outcomes.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/blueprint/02-domain-requirements.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/blueprint/03-architecture-contracts.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/blueprint/04-implementation-verification.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/bundle/bundle.json
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/bundle/dag.tsv
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/bundle/discovery.json
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/bundle/packs/01-intent-outcomes.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/bundle/packs/02-domain-requirements.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/bundle/packs/03-architecture-contracts.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/bundle/packs/04-implementation-verification.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/dag.tsv
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/full_scope/oracle-lock.json
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/full_scope/scope.json
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/full_scope_spec.json
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/governance/CR-REGISTER.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/governance/CR-REGISTER.tsv
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/governance/OWNERSHIP-ENFORCEMENT.json
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/governance/OWNERSHIP-ENFORCEMENT.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/openspec/changes/build-aes/design.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/openspec/changes/build-aes/proposal.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/openspec/changes/build-aes/specs/aes/spec.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/openspec/changes/build-aes/tasks.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/r10/BLUEPRINT-TRACEABILITY.tsv
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/r10/DESTRUCTIVE-GAP-TESTS.json
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/r10/DRIFT-AND-COVERAGE-AUDIT.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/r10/SELF-CHECK-REPORT.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/r10/TOOLCHAIN-COVERAGE.tsv
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/r11/BLUEPRINT-TRACEABILITY.tsv
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/r11/DESTRUCTIVE-GAP-TESTS.json
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/r11/DRIFT-AND-COVERAGE-AUDIT.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/r11/FULL-SCOPE-ACCEPTANCE.json
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/r11/SBB-DECISIONS.json
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/r11/SBB-DECISIONS.tsv
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/r11/SELF-CHECK-REPORT.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/r11/TOOLCHAIN-COVERAGE.tsv
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/r12/BLUEPRINT-TRACEABILITY.tsv
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/r12/DESTRUCTIVE-GAP-TESTS.json
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/r12/DRIFT-AND-COVERAGE-AUDIT.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/r12/FULL-SCOPE-ACCEPTANCE.json
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/r12/SBB-DECISIONS.json
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/r12/SBB-DECISIONS.tsv
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/r12/SELF-CHECK-REPORT.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/r12/TOOLCHAIN-COVERAGE.tsv
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/AMBP/sources.json
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/core/AES.lock.json
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/core/contracts/aes-orchestration.schema.json
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/core/contracts/aes-vnext.schema.json
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/core/contracts/task.v2.schema.json
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/core/policies/authority.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/core/policies/effects.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/core/policies/qualification.md
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/core/profiles/aes-joint.json
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/core/toolchains/r10-toolchain.json
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/core/toolchains/r11-toolchain.json
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/core/toolchains/r12-toolchain.json
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/core/toolchains/r14-toolchain.json
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/__init__.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/__main__.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/binding_v1.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/capability_routing.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/cee.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/cee_v1.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/child_runtime.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/ckrs_bridge.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/ckrs_v050_bridge.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/cli.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/closure.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/compiler_v1.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/control_ledger.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/delegation.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/delivery_v1.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/effects_v2.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/evidence.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/evidence_v1.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/fde_v1.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/full_scope.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/governance_v1.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/host_adapter.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/host_v1.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/jit_v1.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/knowledge_v1.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/loop_audit.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/oirp_v1.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/orchestration.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/orchestrator.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/paases_bridge.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/paases_evidence.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/plan_registry.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/prefab_v1.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/purpose.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/research_adapter.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/round_guard.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/sbb_v1.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/scope_v1.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/security_v1.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/stages_v1.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/tool_realization.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/tools_v1.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/trust_anchors.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/runtime/src/aes/v1_audit.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/scripts/aes_cli.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/scripts/closure_preflight.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/scripts/dogfood_p8.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/scripts/e2e_demo.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/scripts/e2e_mission_acceptance.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/scripts/e2e_mission_acceptance_r12.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/scripts/edl_dogfood.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/scripts/edl_r10_report.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/scripts/edl_r11_report.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/scripts/edl_r12_runner.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/scripts/full_scope_gate.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/scripts/qualify_toolchain_r10.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/scripts/qualify_toolchain_r11.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/scripts/qualify_toolchain_r12.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/scripts/qualify_toolchain_r14.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/scripts/secret_scan.py
+?? evidence/v1/delivery/install-root-loop1/installed/aes/skills/aes-workflow/SKILL.md
+?? evidence/v1/delivery/install-root-loop1/installed/install-receipt.json
+?? evidence/v1/delivery/install-root-loop1/rollback-receipt.json
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/.codex-plugin/plugin.json
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/README.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/plugin.json
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/GOAL.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/IMPLEMENTATION-ENTRY.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/MASTER-BLUEPRINT.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-19-main-promotion.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-19-r2.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-19.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-20-v03.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-20-v04.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-20-v05.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-20-v06.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-20-v07.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-21-r10.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-21-r11.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-21-r12.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-21-r7.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-21-r8.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-21-r9.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-22-r13.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-22-r14.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-23-r14-construction.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-23-r14.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/OWNER-AUTHORIZATION-2026-12-23-v1-loop.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/README.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/TOOL-COVERAGE.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/TOOLCHAIN-REGISTRY.json
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/TRACEABILITY.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/TRACEABILITY.tsv
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/WORKSTREAMS-EVIDENCE.tsv
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/WORKSTREAMS.tsv
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/acceptance/cases.tsv
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/blueprint/01-intent-outcomes.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/blueprint/02-domain-requirements.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/blueprint/03-architecture-contracts.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/blueprint/04-implementation-verification.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/bundle/bundle.json
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/bundle/dag.tsv
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/bundle/discovery.json
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/bundle/packs/01-intent-outcomes.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/bundle/packs/02-domain-requirements.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/bundle/packs/03-architecture-contracts.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/bundle/packs/04-implementation-verification.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/dag.tsv
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/full_scope/oracle-lock.json
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/full_scope/scope.json
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/full_scope_spec.json
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/governance/CR-REGISTER.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/governance/CR-REGISTER.tsv
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/governance/OWNERSHIP-ENFORCEMENT.json
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/governance/OWNERSHIP-ENFORCEMENT.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/openspec/changes/build-aes/design.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/openspec/changes/build-aes/proposal.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/openspec/changes/build-aes/specs/aes/spec.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/openspec/changes/build-aes/tasks.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/r10/BLUEPRINT-TRACEABILITY.tsv
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/r10/DESTRUCTIVE-GAP-TESTS.json
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/r10/DRIFT-AND-COVERAGE-AUDIT.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/r10/SELF-CHECK-REPORT.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/r10/TOOLCHAIN-COVERAGE.tsv
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/r11/BLUEPRINT-TRACEABILITY.tsv
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/r11/DESTRUCTIVE-GAP-TESTS.json
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/r11/DRIFT-AND-COVERAGE-AUDIT.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/r11/FULL-SCOPE-ACCEPTANCE.json
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/r11/SBB-DECISIONS.json
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/r11/SBB-DECISIONS.tsv
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/r11/SELF-CHECK-REPORT.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/r11/TOOLCHAIN-COVERAGE.tsv
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/r12/BLUEPRINT-TRACEABILITY.tsv
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/r12/DESTRUCTIVE-GAP-TESTS.json
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/r12/DRIFT-AND-COVERAGE-AUDIT.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/r12/FULL-SCOPE-ACCEPTANCE.json
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/r12/SBB-DECISIONS.json
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/r12/SBB-DECISIONS.tsv
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/r12/SELF-CHECK-REPORT.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/r12/TOOLCHAIN-COVERAGE.tsv
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/AMBP/sources.json
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/core/AES.lock.json
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/core/contracts/aes-orchestration.schema.json
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/core/contracts/aes-vnext.schema.json
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/core/contracts/task.v2.schema.json
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/core/policies/authority.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/core/policies/effects.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/core/policies/qualification.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/core/profiles/aes-joint.json
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/core/toolchains/r10-toolchain.json
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/core/toolchains/r11-toolchain.json
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/core/toolchains/r12-toolchain.json
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/core/toolchains/r14-toolchain.json
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/__init__.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/__main__.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/binding_v1.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/capability_routing.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/cee.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/cee_v1.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/child_runtime.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/ckrs_bridge.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/ckrs_v050_bridge.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/cli.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/closure.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/compiler_v1.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/control_ledger.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/delegation.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/delivery_v1.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/effects_v2.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/evidence.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/evidence_v1.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/fde_v1.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/full_scope.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/governance_v1.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/host_adapter.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/host_v1.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/jit_v1.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/knowledge_v1.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/loop_audit.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/oirp_v1.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/orchestration.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/orchestrator.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/paases_bridge.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/paases_evidence.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/plan_registry.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/prefab_v1.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/purpose.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/research_adapter.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/round_guard.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/sbb_v1.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/scope_v1.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/security_v1.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/stages_v1.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/tool_realization.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/tools_v1.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/trust_anchors.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/runtime/src/aes/v1_audit.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/scripts/aes_cli.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/scripts/closure_preflight.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/scripts/dogfood_p8.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/scripts/e2e_demo.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/scripts/e2e_mission_acceptance.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/scripts/e2e_mission_acceptance_r12.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/scripts/edl_dogfood.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/scripts/edl_r10_report.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/scripts/edl_r11_report.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/scripts/edl_r12_runner.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/scripts/full_scope_gate.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/scripts/qualify_toolchain_r10.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/scripts/qualify_toolchain_r11.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/scripts/qualify_toolchain_r12.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/scripts/qualify_toolchain_r14.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/scripts/secret_scan.py
+?? evidence/v1/delivery/install-root-loop1/rolled-back/aes/skills/aes-workflow/SKILL.md
+?? evidence/v1/delivery/install-root-loop1/rolled-back/install-receipt.json
+?? gpt-upgrade-2026-12-24-v100-loop1/README.md
+?? gpt-upgrade-2026-12-24-v100-loop1/SHA256SUMS.txt
+?? gpt-upgrade-2026-12-24-v100-loop1/aes-1.0.0-loop1-20261224-plugin.zip
+?? gpt-upgrade-2026-12-24-v100-loop1/ckrs-0.7.0-loop1-20261224-skills-plugin.zip
+?? gpt-upgrade-2026-12-24-v100-loop1/pa-ases-blueprint-compiler-0.5.0-loop1-20261224.zip
+?? gpt-upgrade-2026-12-24-v100-loop1/pa-ases-fde-stack-0.4.0-loop1-20261224.zip
+?? plugin-dist/aes/runtime/AMBP/WORKSTREAMS-EVIDENCE.tsv
+?? plugin-dist/aes/runtime/AMBP/governance/OWNERSHIP-ENFORCEMENT.json
+?? plugin-dist/aes/runtime/AMBP/governance/OWNERSHIP-ENFORCEMENT.md
+?? release/aes-1.0.0-loop1-20261224-plugin.zip
+?? tests/test_bundle_gate_fail_closed.py
+?? v1/tests/test_inner_chain_runtime_resolution.py
+===== AES diff --stat =====
+ AGENTS.md                                          |     2 +-
+ AMBP/IMPLEMENTATION-ENTRY.md                       |    24 +-
+ AMBP/README.md                                     |    54 +-
+ AMBP/blueprint/04-implementation-verification.md   |   106 +-
+ AMBP/bundle/bundle.json                            |    14 +-
+ AMBP/bundle/dag.tsv                                |   146 +-
+ AMBP/bundle/packs/01-intent-outcomes.md            |   183 +-
+ AMBP/bundle/packs/02-domain-requirements.md        |   442 +-
+ AMBP/bundle/packs/03-architecture-contracts.md     |   226 +-
+ .../bundle/packs/04-implementation-verification.md |   478 +-
+ AMBP/dag.tsv                                       |   146 +-
+ AMBP/full_scope/oracle-lock.json                   |   734 +-
+ AMBP/full_scope/scope.json                         |  5604 +++++------
+ AMBP/governance/CR-REGISTER.md                     |    86 +-
+ AMBP/governance/CR-REGISTER.tsv                    |    14 +-
+ AMBP/openspec/changes/build-aes/tasks.md           |   420 +-
+ AMBP/r14/IMPLEMENTATION-ENTRY.md                   |    10 +-
+ AMBP/r14/MASTER-BLUEPRINT.md                       |    24 +-
+ AMBP/r14/README.md                                 |    20 +-
+ AMBP/r14/TOOL-COVERAGE.md                          |    26 +-
+ AMBP/r14/TRACEABILITY.md                           |     2 +-
+ AMBP/r14/acceptance/cases.tsv                      |   458 +-
+ .../blueprint/04-implementation-verification.md    |   106 +-
+ AMBP/r14/bundle/bundle.json                        |    14 +-
+ AMBP/r14/bundle/dag.tsv                            |   146 +-
+ AMBP/r14/bundle/packs/01-intent-outcomes.md        |   183 +-
+ AMBP/r14/bundle/packs/02-domain-requirements.md    |   442 +-
+ AMBP/r14/bundle/packs/03-architecture-contracts.md |   226 +-
+ .../bundle/packs/04-implementation-verification.md |   478 +-
+ AMBP/r14/dag.tsv                                   |   146 +-
+ AMBP/r14/governance/CR-REGISTER.md                 |    52 +-
+ AMBP/r14/governance/CR-REGISTER.tsv                |    42 +-
+ AMBP/r14/openspec/changes/build-aes/tasks.md       |   420 +-
+ AMBP/r14/sources.json                              | 10042 +++++++++----------
+ AMBP/sources.json                                  | 10042 +++++++++----------
+ HANDOFF.md                                         |    50 +-
+ README.md                                          |     2 +-
+ core/AES.lock.json                                 |    40 +-
+ core/release-pin.json                              |    21 +-
+ evidence/v1/cr-closure/CR-CLOSURE.json             |   696 +-
+ evidence/v1/delivery/install-probe.json            |  4161 ++++----
+ evidence/v1/delivery/install-readback.json         |   113 +-
+ evidence/v1/delivery/rollback-receipt.json         |    50 +-
+ plugin-dist/aes/.codex-plugin/plugin.json          |    53 +-
+ plugin-dist/aes/README.md                          |     2 +-
+ plugin-dist/aes/plugin.json                        |    59 +-
+ .../aes/runtime/AMBP/IMPLEMENTATION-ENTRY.md       |    24 +-
+ plugin-dist/aes/runtime/AMBP/README.md             |    54 +-
+ .../blueprint/04-implementation-verification.md    |   106 +-
+ plugin-dist/aes/runtime/AMBP/bundle/bundle.json    |    14 +-
+ plugin-dist/aes/runtime/AMBP/bundle/dag.tsv        |   146 +-
+ .../AMBP/bundle/packs/01-intent-outcomes.md        |   183 +-
+ .../AMBP/bundle/packs/02-domain-requirements.md    |   442 +-
+ .../AMBP/bundle/packs/03-architecture-contracts.md |   226 +-
+ .../bundle/packs/04-implementation-verification.md |   478 +-
+ plugin-dist/aes/runtime/AMBP/dag.tsv               |   146 +-
+ .../aes/runtime/AMBP/full_scope/oracle-lock.json   |   734 +-
+ plugin-dist/aes/runtime/AMBP/full_scope/scope.json |  5604 +++++------
+ .../aes/runtime/AMBP/governance/CR-REGISTER.md     |    86 +-
+ .../aes/runtime/AMBP/governance/CR-REGISTER.tsv    |    14 +-
+ .../AMBP/openspec/changes/build-aes/tasks.md       |   420 +-
+ plugin-dist/aes/runtime/AMBP/sources.json          | 10042 +++++++++----------
+ plugin-dist/aes/runtime/core/AES.lock.json         |    40 +-
+ plugin-dist/aes/runtime/src/aes/binding_v1.py      |   177 +-
+ plugin-dist/aes/runtime/src/aes/child_runtime.py   |   477 +-
+ plugin-dist/aes/runtime/src/aes/full_scope.py      |     6 +-
+ plugin-dist/aes/runtime/src/aes/loop_audit.py      |    12 +-
+ plugin-dist/aes/runtime/src/aes/orchestrator.py    |    40 +-
+ plugin-dist/aes/runtime/src/aes/paases_bridge.py   |    23 +-
+ plugin-dist/aes/runtime/src/aes/round_guard.py     |    13 +-
+ plugin-dist/aes/runtime/src/aes/stages_v1.py       |    12 +-
+ plugin-dist/aes/runtime/src/aes/v1_audit.py        |   216 +-
+ plugin-dist/aes/scripts/aes_cli.py                 |    26 +-
+ plugin-dist/aes/scripts/e2e_mission_acceptance.py  |     1 +
+ .../aes/scripts/e2e_mission_acceptance_r12.py      |     1 +
+ scripts/aes_cli.py                                 |    26 +-
+ scripts/e2e_mission_acceptance.py                  |     1 +
+ scripts/e2e_mission_acceptance_r12.py              |     1 +
+ src/aes/binding_v1.py                              |   177 +-
+ src/aes/child_runtime.py                           |   477 +-
+ src/aes/full_scope.py                              |     6 +-
+ src/aes/loop_audit.py                              |    12 +-
+ src/aes/orchestrator.py                            |    40 +-
+ src/aes/paases_bridge.py                           |    23 +-
+ src/aes/round_guard.py                             |    13 +-
+ src/aes/stages_v1.py                               |    12 +-
+ src/aes/v1_audit.py                                |   216 +-
+ tests/test_ambp_r11_upgrade.py                     |     3 +-
+ tests/test_p8_core_runtime.py                      |    11 +-
+ tests/test_round_guard.py                          |    32 +-
+ tests/test_vnext_runtime.py                        |     3 +-
+ v1/tests/test_req_130_negative.py                  |    33 +-
+ 92 files changed, 29546 insertions(+), 28108 deletions(-)
+
+===== AES-PA-ASES status =====
+===== AES-PA-ASES diff --stat =====
+
+===== AES-CKRS status =====
+===== AES-CKRS diff --stat =====
+

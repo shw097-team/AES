@@ -1,0 +1,637 @@
+{
+  "schema_version": 1,
+  "kind": "AES_INNER_CHAIN_REMEDIATION_ORACLE",
+  "mission_id": "AES",
+  "revision": "2026-12-24-remediation-validation-harness",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "exact_set_file": "exact-set.txt",
+  "required_case_ids": [
+    "R-01",
+    "R-02",
+    "R-03",
+    "R-04",
+    "R-05",
+    "R-06",
+    "R-07",
+    "R-08",
+    "R-09",
+    "R-10",
+    "R-11",
+    "R-12",
+    "R-13",
+    "R-14",
+    "R-15",
+    "R-16",
+    "R-17",
+    "R-18",
+    "R-19",
+    "R-20",
+    "R-21",
+    "R-22",
+    "R-23",
+    "R-24",
+    "R-25"
+  ],
+  "baseline": {
+    "AES": {
+      "commit": "6d38d9628b62ee467151f026543fb2bc81f6372f",
+      "tag": "v1.0.0"
+    },
+    "AES-CKRS": {
+      "commit": "7104d26814309ac4635366db44775df5d9710447",
+      "tag": "v0.7.0"
+    },
+    "AES-PA-ASES": {
+      "commit": "633358414f4d98318646799dda250a323e9d4008",
+      "tags": [
+        "pa-ases-blueprint-compiler-v0.5.0",
+        "pa-ases-fde-stack-v0.4.0"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "R-01",
+      "priority": "P0",
+      "required": true,
+      "owner": "implementation-blueprint",
+      "gaps": [
+        "deep-RCA-P0-1",
+        "CR-V1-02",
+        "CR-V1-15"
+      ],
+      "title": "PA plugin-dist carries canonical runtime payload",
+      "expected": "Compiler 0.6.0 and FDE 0.5.0 plugin-dist contain src/pa_ases (or runtime/pa_ases) with all 7 v1 modules, matching plugin.json version and runtime.json kind/plugin_version/runtime_digest.",
+      "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+      "negative_controls": [
+        "missing PA runtime",
+        "wrong plugin/runtime version",
+        "runtime digest mismatch"
+      ],
+      "check": "r01_pa_dist_runtime"
+    },
+    {
+      "id": "R-02",
+      "priority": "P0",
+      "required": true,
+      "owner": "implementation-blueprint",
+      "gaps": [
+        "deep-RCA-P0-1",
+        "CR-V1-02",
+        "CR-V1-15"
+      ],
+      "title": "PA release ZIPs contain byte-identical runtime, not metadata-only",
+      "expected": "Both plugin-dist ZIPs have plugin.json at pinned versions, runtime.json, all required .py runtime members byte-equal to plugin-dist, and SHA-256 matching the lock ZIP pins.",
+      "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+      "negative_controls": [
+        "metadata-only plugin.zip",
+        "wrong version in ZIP",
+        "runtime ZIP mismatch"
+      ],
+      "check": "r02_pa_zip_runtime"
+    },
+    {
+      "id": "R-03",
+      "priority": "P0",
+      "required": true,
+      "owner": "implementation-blueprint",
+      "gaps": [
+        "deep-RCA-P0-1",
+        "deep-RCA-P0-2"
+      ],
+      "title": "Installed cache exposes PA runtime and executes off-workspace",
+      "expected": "Installed cache for AES 1.1.0, CKRS 0.8.0, Compiler 0.6.0 and FDE 0.5.0 is copied to a clean temp HOME; a subprocess run from a non-workspace cwd with no PYTHONPATH or workspace sibling imports AES, child_runtime, trust_anchors and child modules only from the staged installed cache and executes assure_v1.pytest_summary_allowed.",
+      "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --install-root <CACHE> --report <OUT>",
+      "negative_controls": [
+        "workspace src/PYTHONPATH fallback",
+        "missing PA runtime in installed cache",
+        "missing or mismatched AES cache runtime",
+        "metadata-only cache"
+      ],
+      "check": "r03_installed_cache_probe"
+    },
+    {
+      "id": "R-04",
+      "priority": "P0",
+      "required": true,
+      "owner": "implementation-blueprint",
+      "gaps": [
+        "deep-RCA-P0-2"
+      ],
+      "title": "child_runtime ignores stale cache and fails closed on invalid pin",
+      "expected": "Isolated resolver probe with stale ckrs-local/0.6.0 and pinned CKRS 0.8.0 resolves only the pinned version, imports knowledge_v1 from that root, and rejects an explicit invalid/old AES_CKRS_ROOT with CHILD_RUNTIME_INVALID_ENV.",
+      "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+      "negative_controls": [
+        "stale cache selected",
+        "invalid explicit root accepted",
+        "wrong tree/version accepted"
+      ],
+      "check": "r04_child_runtime_pin"
+    },
+    {
+      "id": "R-05",
+      "priority": "P0",
+      "required": true,
+      "owner": "implementation-blueprint",
+      "gaps": [
+        "deep-RCA-P1-3",
+        "NB-04"
+      ],
+      "title": "CKRS version metadata is consistent across manifest, runtime, ZIP and lock",
+      "expected": "plugin.json, ckrs_runtime.__version__, release ZIP manifest/__version__, and AES lock all equal 0.8.0.",
+      "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+      "negative_controls": [
+        "wrong CKRS runtime __version__",
+        "wrong ZIP version",
+        "lock mismatch"
+      ],
+      "check": "r05_ckrs_version_metadata"
+    },
+    {
+      "id": "R-06",
+      "priority": "P0",
+      "required": true,
+      "owner": "implementation-blueprint",
+      "gaps": [
+        "deep-RCA-P1-1",
+        "deep-RCA-P0-3"
+      ],
+      "title": "CKRS production entrypoint reaches and loads canonical knowledge_v1",
+      "expected": "AST import graph from ckrs_runtime production entrypoints (excluding tests) reaches knowledge_v1, and a subprocess import probe loads knowledge_v1 from the canonical CKRS runtime path.",
+      "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+      "negative_controls": [
+        "knowledge_v1 imported only by tests",
+        "facade-only consumer",
+        "production consumer absent"
+      ],
+      "check": "r06_ckrs_production_consumer"
+    },
+    {
+      "id": "R-07",
+      "priority": "P0",
+      "required": true,
+      "owner": "implementation-blueprint",
+      "gaps": [
+        "deep-RCA-P1-1",
+        "deep-RCA-P0-3"
+      ],
+      "title": "PA production CLI/chain consume all v1 canonical modules",
+      "expected": "Packaged PA CLI imports all six v1 modules, chain imports v1 core, dynamic import probe loads every v1 module from packaged runtime and executes assure_v1 parser, and CLI --help exits 0.",
+      "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+      "negative_controls": [
+        "legacy-only CLI/chain",
+        "v1 imported only by tests",
+        "packaged runtime missing v1 consumer"
+      ],
+      "check": "r07_pa_production_consumer"
+    },
+    {
+      "id": "R-08",
+      "priority": "P0",
+      "required": true,
+      "owner": "implementation-blueprint",
+      "gaps": [
+        "deep-RCA-P1-binding",
+        "CR-V1-02"
+      ],
+      "title": "binding_v1 validates installed cache and v1 runtime hashes",
+      "expected": "Executing binding_v1.check_live_bindings(require_release_zip=True) returns ok with no errors; PA plugin entries expose v1 runtime source hashes, live cache dirs under install-root, and never classify metadata-only cache as runtime.",
+      "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --install-root <CACHE> --report <OUT>",
+      "negative_controls": [
+        "hardcoded legacy cache path",
+        "legacy compiler.py/deliver.py accepted",
+        "metadata-only cache accepted"
+      ],
+      "check": "r08_binding_live_cache"
+    },
+    {
+      "id": "R-09",
+      "priority": "P0",
+      "required": true,
+      "owner": "implementation-blueprint",
+      "gaps": [
+        "deep-RCA-P0-1",
+        "deep-RCA-P1-2",
+        "CR-V1-01"
+      ],
+      "title": "Lock/profile/dist/ZIP/cache identities agree",
+      "expected": "Profile bindings equal lock versions; PA runtime_payload_sha256 equals dist and cache runtime digest; ZIP hashes equal lock; CKRS tree/manifest/ZIP extracted tree equal lock and release receipt.",
+      "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --install-root <CACHE> --report <OUT>",
+      "negative_controls": [
+        "wrong version pin",
+        "ZIP/dist/cache hash drift",
+        "release receipt mismatch"
+      ],
+      "check": "r09_identity_chain"
+    },
+    {
+      "id": "R-10",
+      "priority": "P0",
+      "required": true,
+      "owner": "ambp-spec",
+      "gaps": [
+        "deep-RCA-P1-2",
+        "CR-V1-17"
+      ],
+      "title": "AMBP write scopes are exclusive and cover v1/tests",
+      "expected": "Active AMBP root DAG rows T138-T149 (narrowed closure-only) and T209-T225 each use repo-prefixed specific scopes in exactly one owner repo, have no broad roots, have no pair-wise path overlap (including directory prefixes), cover AES/v1/tests/** and mix neither AES/child nor CKRS/PA in one task; r14 historical rows remain unchanged in the immutable snapshot.",
+      "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+      "negative_controls": [
+        "broad write_scope",
+        "mixed child owner scope",
+        "v1/tests outside write scope"
+      ],
+      "check": "r10_ambp_exclusive_scopes"
+    },
+    {
+      "id": "R-11",
+      "priority": "P0",
+      "required": true,
+      "owner": "ambp-spec",
+      "gaps": [
+        "deep-RCA-P1-2",
+        "CR-V1-07",
+        "CR-V1-09",
+        "CR-V1-15"
+      ],
+      "title": "AMBP CR closure amendment points to existing child modules, tests and receipts",
+      "expected": "CR-CLOSURE-AMENDMENT-R15.tsv closes CR-V1-07/08/09/10/11/15 with status CLOSED*, references only existing workspace paths, contains at least one existing canonical child module under AES-CKRS or AES-PA-ASES, one existing test and one existing receipt, and contains no src/aes/*_v1.py or trust_anchors.py facade; r14 CR rows are not rewritten.",
+      "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+      "negative_controls": [
+        "amendment closure still AES facade",
+        "missing child module/test/receipt path",
+        "amendment row OPEN/HOLD",
+        "missing amendment row"
+      ],
+      "check": "r11_cr_child_closure"
+    },
+    {
+      "id": "R-12",
+      "priority": "P0",
+      "required": true,
+      "owner": "ambp-spec",
+      "gaps": [
+        "deep-RCA-P1-2"
+      ],
+      "title": "AMBP r14 is an immutable snapshot and active root/r15 mirrors are byte-identical",
+      "expected": "AMBP/MIRROR-SYNC.json declares immutable r14 baseline_commit and a hash map covering exactly every file under AMBP/r14 at that baseline; current r14 files equal baseline git bytes and manifest hashes; every file under AMBP/r15 is declared either in active_pairs (root counterpart exists and is byte-identical with matching manifest hashes) or in r15_only (additive r15-only file); required canonical active pairs exist; active root governance/CR-REGISTER.{tsv,md} are append-only relative to baseline bytes (historical rows cannot be rewritten even if synced to r15).",
+      "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+      "negative_controls": [
+        "r14 file modified/added/deleted from baseline",
+        "manifest omits an r14 file",
+        "undeclared r15/root EXTRA file",
+        "active root/r15 mismatch",
+        "root historical CR row rewritten and mirrored"
+      ],
+      "check": "r12_ambp_mirror"
+    },
+    {
+      "id": "R-13",
+      "priority": "P1",
+      "required": true,
+      "owner": "ambp-spec",
+      "gaps": [
+        "deep-RCA-P1-4"
+      ],
+      "title": "CEE/JIT/prefab ownership boundary is explicitly decided",
+      "expected": "AMBP/governance/OWNERSHIP-BOUNDARY.json records owner, decision and consumer refs for cee_v1, jit_v1 and prefab_v1 with allowed decision vocabulary.",
+      "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+      "negative_controls": [
+        "unresolved shared ownership",
+        "missing owner/decision",
+        "empty consumer refs"
+      ],
+      "check": "r13_ownership_boundary"
+    },
+    {
+      "id": "R-14",
+      "priority": "P0",
+      "required": true,
+      "owner": "implementation-blueprint",
+      "gaps": [
+        "deep-RCA-P1-3",
+        "deep-RCA-P0-5"
+      ],
+      "title": "Child remote bloodline is locally grounded and, with grant, observed via git ls-remote",
+      "expected": "When no release grant exists, local lock/commit/tree/tag/receipt checks pass and R-14 returns PASS with conditional_status HOLD_NO_RELEASE provided no remote publication is claimed; with a valid grant, origins are approved GitHub remotes (fixture-only local bare allowed), actual git ls-remote observes the namespaced branch/tag refs at child HEAD, and receipts bind source commit/tree/tag/artifact hashes. Local/dirty/incorrect receipts fail in both branches.",
+      "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+      "negative_controls": [
+        "missing child remote with grant",
+        "remote tag/branch mismatch from actual ls-remote",
+        "receipt/source/tree/tag/hash mismatch",
+        "remote publication claimed without grant"
+      ],
+      "check": "r14_child_remote_bloodline"
+    },
+    {
+      "id": "R-15",
+      "priority": "P0",
+      "required": true,
+      "owner": "implementation-blueprint",
+      "gaps": [
+        "CR-V1-20",
+        "deep-RCA-P1-3"
+      ],
+      "title": "AES remote readback is observed from real refs/assets or explicit no-release HOLD",
+      "expected": "With a valid release grant, remote-readback.json is sealed, bound to the independently computed subject/oracle/exact hashes, and actual git ls-remote plus actual asset byte reads (GitHub release assets in real mode; fixture asset store only in self-test mode) match local tag commits and local ZIP hashes. Without a grant, R-15 returns PASS with conditional_status HOLD_NO_RELEASE only when the sealed receipt says HOLD_NO_RELEASE with claimed_published=false, empty assets and no remote hashes; no publication claim is allowed.",
+      "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+      "negative_controls": [
+        "stale remote main",
+        "tag mismatch",
+        "tampered/missing remote asset",
+        "subject/oracle binding mismatch",
+        "HOLD receipt claims published",
+        "secret/claim upgrade"
+      ],
+      "check": "r15_aes_remote_readback"
+    },
+    {
+      "id": "R-16",
+      "priority": "P1",
+      "required": true,
+      "owner": "implementation-blueprint",
+      "gaps": [
+        "deep-RCA-P1-5"
+      ],
+      "title": "Release docs describe S1 canonical child ownership and runtime packaging",
+      "expected": "AES README/RELEASE/HANDOFF/CLOSEOUT plus AMBP active/r15 README, CKRS README/AGENTS/RELEASE-STATUS/VERSION.json and PA README/AGENTS/QUALIFICATION-STATUS exist; AES docs state 1.1.0/0.8.0/0.6.0/0.5.0, packaged PA runtime and strict cache pinning; CKRS/PA docs state their production v1 consumers; AMBP docs state active r15 mirror and immutable r14 snapshot; VERSION.json parses exact 0.8.0; no stale S0 claim that child v1 runtime is unimplemented.",
+      "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+      "negative_controls": [
+        "missing AES/AMBP/CKRS/PA status doc",
+        "VERSION.json mismatch",
+        "missing runtime/packaging/cache wording",
+        "stale S0 runtime claim"
+      ],
+      "check": "r16_release_docs"
+    },
+    {
+      "id": "R-17",
+      "priority": "P1",
+      "required": true,
+      "owner": "implementation-blueprint",
+      "gaps": [
+        "deep-RCA-P1-5"
+      ],
+      "title": "Installed-only E2E and cache-negative tests exist and pass",
+      "expected": "AST discovers real pytest test functions for installed-only/non-workspace, stale-cache, metadata-only and missing-PA categories; pytest executes from a clean temp HOME/non-workspace cwd with PYTHONPATH pointing only at staged installed cache paths (never workspace src/plugin-dist); junit shows >=4 passing cases, zero failures/errors/skips and every category represented by a passing test.",
+      "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+      "negative_controls": [
+        "workspace PYTHONPATH fallback",
+        "no installed-only tests",
+        "cache negative categories absent",
+        "targeted pytest failure/skip"
+      ],
+      "check": "r17_release_tests"
+    },
+    {
+      "id": "R-18",
+      "priority": "P0",
+      "required": true,
+      "owner": "validation-harness",
+      "gaps": [
+        "Oracle exact-set contract"
+      ],
+      "title": "Oracle exact set and runner registry have no omitted case",
+      "expected": "Oracle case IDs, required_case_ids, exact-set.txt lines and implemented check registry are identical; no duplicate/missing/extra/skipped required ID; all required metadata present.",
+      "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+      "negative_controls": [
+        "skipped exact case",
+        "duplicate case",
+        "registry/oracle mismatch"
+      ],
+      "check": "r18_exact_set_integrity"
+    },
+    {
+      "id": "R-19",
+      "priority": "P0",
+      "required": true,
+      "owner": "validation-harness",
+      "gaps": [
+        "PA assure-run/consume integration"
+      ],
+      "title": "Actual 25-case remediation receipt is consumable by PA assure consume",
+      "expected": "The actual workspace AES/evidence/remediation/receipt.json is a native PAASES_ASSURANCE_RECORD produced by unmodified pa_ases.assure.run_exact_set (scope remediation-post, subject aes-r15-remediation, exact R-01..R-25, raw_ref/path layout under AES/evidence/remediation, subject_tree_digest = PA tree_digest(subject_dir)); pa_ases.assure.consume with expected_exact=25, expected_subject_digest=independently recomputed PA tree digest, oracle map and expected_scope accepts it; a tampered copy is rejected with RECEIPT_TAMPER.",
+      "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+      "negative_controls": [
+        "tampered 25-case receipt accepted",
+        "wrong/partial exact set accepted",
+        "stale/foreign subject accepted",
+        "raw hash mismatch accepted",
+        "fixture-only non-PA receipt shape accepted"
+      ],
+      "check": "r19_pa_assure_binding"
+    },
+    {
+      "id": "R-20",
+      "priority": "P1",
+      "required": true,
+      "owner": "ambp-spec",
+      "gaps": [
+        "deep-RCA-P1-2",
+        "Blueprint bundle contract"
+      ],
+      "title": "AMBP bundle is valid 6-member exact set with recomputed digests",
+      "expected": "Bundle has exactly roles pack01..pack04, dag, discovery; member SHA-256, content_digest and bundle_digest recompute; PA bundle-info CLI succeeds and returns the same digest.",
+      "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+      "negative_controls": [
+        "extra/missing bundle member",
+        "tampered member",
+        "digest mismatch",
+        "bundle-info failure"
+      ],
+      "check": "r20_bundle_contract"
+    },
+    {
+      "id": "R-21",
+      "priority": "P0",
+      "required": true,
+      "owner": "implementation-blueprint",
+      "gaps": [
+        "CR-V1-20",
+        "tamper-evident release evidence"
+      ],
+      "title": "Remediation and readback receipts are sealed and independently subject-bound",
+      "expected": "Remediation receipt is valid native PAASES_ASSURANCE_RECORD shape/digest (run_id/scope/subject/subject_tree_digest/exact_set/cases/failures/problems/subject_tree_checked/verdict PASS/product_claim null) with exact 25 cases and matching raw run_id/expected/observed/exit/subject/scope/raw_sha; AES/evidence/remediation/subject/subject.json equals independently recomputed manifest (lock/profile/product tree digests, child HEAD/tree, oracle/exact hashes, TEST_ENV_ONLY boundary) and subject_tree_digest equals PA tree_digest(subject_dir); remote-readback.json is sealed and bound to same subject digest + actual oracle/exact hashes. Resealed forged subject digest is rejected.",
+      "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+      "negative_controls": [
+        "tampered receipt",
+        "resealed forged subject digest",
+        "raw binding mismatch",
+        "missing required case raw",
+        "subject manifest drift",
+        "oracle/exact hash drift"
+      ],
+      "check": "r21_receipt_seals"
+    },
+    {
+      "id": "R-22",
+      "priority": "P1",
+      "required": true,
+      "owner": "implementation-blueprint",
+      "gaps": [
+        "CR-V1-20",
+        "release integrity"
+      ],
+      "title": "Delivery manifest verifies and release tree passes secret/claim scan",
+      "expected": "AES/DELIVERY-MANIFEST.json entries match actual file sha256/bytes; no high-confidence credential/private-key pattern in manifest-listed text files; TEST_ENV_ONLY/host_authenticity_verified=false preserved.",
+      "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+      "negative_controls": [
+        "manifest hash drift",
+        "secret token present",
+        "host attestation claim upgraded"
+      ],
+      "check": "r22_manifest_secret_claim"
+    },
+    {
+      "id": "R-23",
+      "priority": "P1",
+      "required": true,
+      "owner": "ambp-spec",
+      "gaps": [
+        "deep-RCA-P1-4",
+        "single-owner audit capability placement"
+      ],
+      "title": "Single-owner capability placement audit matches canonical child modules",
+      "expected": "AMBP/governance/capability-placement.json pins 6 child-owned capability module SHA-256 and thin AES facades; files exist, digests match, and AES facades import child_runtime while staying thin.",
+      "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+      "negative_controls": [
+        "capability duplicated in AES",
+        "canonical module digest drift",
+        "missing placement audit"
+      ],
+      "check": "r23_capability_placement"
+    },
+    {
+      "id": "R-24",
+      "priority": "P2",
+      "required": true,
+      "owner": "implementation-blueprint",
+      "gaps": [
+        "deep-RCA-P2-substance"
+      ],
+      "title": "Substance dashboard binds runtime/consumer/tests/artifact/receipt",
+      "expected": "AMBP/evidence dashboard lists CKRS 0.8.0, Compiler 0.6.0, FDE 0.5.0 with positive runtime LOC, production importers, tests, real ZIP SHA-256 and receipt references.",
+      "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+      "negative_controls": [
+        "version-number-only entry",
+        "zero production importers",
+        "artifact hash mismatch"
+      ],
+      "check": "r24_substance_dashboard"
+    },
+    {
+      "id": "R-25",
+      "priority": "P0",
+      "required": true,
+      "owner": "Main",
+      "gaps": [
+        "dirty WIP must not become ground truth",
+        "base pin integrity"
+      ],
+      "title": "Post worktree is clean and locked child commits/trees match HEAD",
+      "expected": "AES, AES-CKRS and AES-PA-ASES have no modified/untracked files; child HEAD commits/trees equal AES lock source_commit/source_tree; baseline preflight additionally records WIP conflict rather than counting it as fixed.",
+      "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+      "negative_controls": [
+        "dirty WIP accepted as post state",
+        "untracked runtime counted",
+        "lock commit/tree drift"
+      ],
+      "check": "r25_clean_pin_integrity"
+    }
+  ],
+  "negative_mutants": [
+    {
+      "id": "stale_cache",
+      "target_cases": [
+        "R-04"
+      ],
+      "expected": "FAIL"
+    },
+    {
+      "id": "missing_pa_runtime",
+      "target_cases": [
+        "R-03",
+        "R-08",
+        "R-09"
+      ],
+      "expected": "FAIL"
+    },
+    {
+      "id": "metadata_only_plugin_zip",
+      "target_cases": [
+        "R-02"
+      ],
+      "expected": "FAIL"
+    },
+    {
+      "id": "wrong_version",
+      "target_cases": [
+        "R-05"
+      ],
+      "expected": "FAIL"
+    },
+    {
+      "id": "broad_write_scope",
+      "target_cases": [
+        "R-10"
+      ],
+      "expected": "FAIL"
+    },
+    {
+      "id": "cr_closure_aes",
+      "target_cases": [
+        "R-11"
+      ],
+      "expected": "FAIL"
+    },
+    {
+      "id": "mirror_mismatch",
+      "target_cases": [
+        "R-12"
+      ],
+      "expected": "FAIL"
+    },
+    {
+      "id": "skipped_exact_case",
+      "target_cases": [
+        "R-18"
+      ],
+      "expected": "FAIL_CLOSED_EXIT_2"
+    },
+    {
+      "id": "tampered_receipt",
+      "target_cases": [
+        "R-21"
+      ],
+      "expected": "FAIL"
+    },
+    {
+      "id": "overlap_r15_scope",
+      "target_cases": [
+        "R-10"
+      ],
+      "expected": "FAIL"
+    },
+    {
+      "id": "tampered_remote_asset",
+      "target_cases": [
+        "R-15"
+      ],
+      "expected": "FAIL"
+    },
+    {
+      "id": "forged_subject_resealed",
+      "target_cases": [
+        "R-19",
+        "R-21"
+      ],
+      "expected": "FAIL"
+    }
+  ],
+  "boundaries": {
+    "ledger_scope": "local harness evidence only",
+    "host_attestation": false,
+    "product_claim": null
+  }
+}

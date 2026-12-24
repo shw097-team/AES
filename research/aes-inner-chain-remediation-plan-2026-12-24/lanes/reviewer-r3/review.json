@@ -1,0 +1,266 @@
+{
+  "schema_version": 1,
+  "kind": "AES_INNER_CHAIN_REMEDIATION_FRESH_REVIEW_R3",
+  "reviewer_role": "fresh adversarial reviewer (round 3)",
+  "reviewed_utc": "2026-12-24T05:34:15.959790+00:00",
+  "root": "C:/Projects/Agent_Workspace/AES_Workspace/research/aes-inner-chain-remediation-plan-2026-12-24",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "verdict": "ACCEPT",
+  "blocking_count": 0,
+  "prior_blocking": {
+    "B01": {
+      "status": "RESOLVED",
+      "evidence": [
+        "handoff/RUNBOOK.md:17-30,28-51,62-68",
+        "handoff/validation/scripts/refresh_baseline_lock.py:51-70",
+        "handoff/validation/raw/selftest-preflight.json READY"
+      ]
+    },
+    "B02": {
+      "status": "RESOLVED",
+      "evidence": [
+        "handoff/ambp-r15/OWNER-AUTHORIZATION-DRAFT.md:3-14",
+        "handoff/validation/scripts/refresh_baseline_lock.py:64-70",
+        "handoff/validation/scripts/preflight.py:189-203"
+      ]
+    },
+    "B03": {
+      "status": "RESOLVED",
+      "evidence": [
+        "handoff/ambp-r15/dag-additive.tsv:6",
+        "handoff/ambp-r15/acceptance-additive.tsv:8",
+        "handoff/ambp-r15/sources.json:897,1333,2730,4252",
+        "handoff/ambp-r15/bundle/packs/03-architecture-contracts.md:13",
+        "handoff/ambp-r15/bundle/packs/04-implementation-verification.md:219-220,469",
+        "handoff/ambp-r15/openspec/changes/inner-chain-closure/spec.md:15,77"
+      ]
+    },
+    "B04": {
+      "status": "RESOLVED",
+      "evidence": [
+        "handoff/ambp-r15/dag-additive.tsv:3,13,18",
+        "T210 owns AES-PA-ASES/plugin-dist/pa-ases-blueprint-compiler.zip and pa-ases-fde-stack.zip",
+        "136/136 CU listed file entries covered; orphan=0",
+        "scope overlap=0, owner-mix=0, broad=0",
+        "fixture_builder.R15_FIXTURE_SCOPES == dag-additive scopes"
+      ]
+    },
+    "B05": {
+      "status": "RESOLVED",
+      "evidence": [
+        "handoff/validation/scripts/verify_remediation.py:1312-1368,1409-1513",
+        "pinned AES 6d38d96 AMBP/r14 has 31 files; R-12 enumerates all via git ls-tree",
+        "manifest immutable file set exact equality at 1436-1439",
+        "undeclared r15 EXTRA and sync root CR rewrite mutants caught at raw/selftest-mutants.json:191-222"
+      ]
+    },
+    "B06": {
+      "status": "RESOLVED",
+      "evidence": [
+        "handoff/validation/scripts/verify_remediation.py:153-207,2206-2275,2331-2473",
+        "handoff/implementation/implementation-blueprint.md:254-260",
+        "handoff/implementation/change-units.json:658",
+        "pinned PA 6333584:src/pa_ases/assure.py native consume/run_exact_set probe ACCEPTED"
+      ]
+    },
+    "B07": {
+      "status": "RESOLVED",
+      "evidence": [
+        "handoff/validation/scripts/verify_remediation.py:1774-1789,1872-1889",
+        "handoff/validation/scripts/run_selftest.py:319-378",
+        "handoff/validation/raw/selftest-mutants.json:318-333",
+        "fresh selftest explicit HOLD 25/25 PASS"
+      ]
+    }
+  },
+  "r2_new_blocking": {
+    "N-01": {
+      "status": "RESOLVED",
+      "evidence": [
+        "handoff/implementation/patch-outline.diff:52-72",
+        "handoff/implementation/change-units.json:59-61,96",
+        "handoff/implementation/implementation-blueprint.md:43,50,206",
+        "handoff/validation/scripts/verify_remediation.py:657-750",
+        "handoff/validation/scripts/fixture_builder.py:688-710"
+      ]
+    },
+    "N-02": {
+      "status": "RESOLVED",
+      "evidence": [
+        "handoff/implementation/patch-outline.diff:111,147-152,477-501",
+        "handoff/implementation/change-units.json:83,94-100",
+        "handoff/implementation/implementation-blueprint.md:206",
+        "handoff/validation/scripts/verify_remediation.py:1179-1204,1686-1695,1730-1734",
+        "handoff/validation/scripts/fixture_builder.py:662-734"
+      ]
+    },
+    "N-03": {
+      "status": "RESOLVED",
+      "evidence": [
+        "handoff/validation/scripts/verify_remediation.py:153-207,2206-2275,2331-2473",
+        "handoff/implementation/implementation-blueprint.md:254-260",
+        "pinned PA native receipt shape has no oracle_sha256/claim_ceiling fields; actual consume accepts it"
+      ]
+    },
+    "N-04": {
+      "status": "RESOLVED",
+      "evidence": [
+        "handoff/validation/scripts/verify_remediation.py:1712-1720,1774-1779,1872-1883",
+        "handoff/validation/scripts/run_selftest.py:344-348",
+        "isolated stale publication probe: R-14/R-15 both FAIL HOLD_PUBLICATION_CLAIM_PRESENT",
+        "handoff/validation/raw/selftest-mutants.json:227-241"
+      ]
+    }
+  },
+  "requested_checks": {
+    "1_B03_global_ckrs_0_8_0": {
+      "verdict": "PASS",
+      "evidence": [
+        "dag-additive.tsv:6",
+        "acceptance-additive.tsv:8",
+        "sources.json:897,1333,2730,4252",
+        "bundle/packs/03-architecture-contracts.md:13",
+        "bundle/packs/04-implementation-verification.md:219-220,469",
+        "openspec/changes/inner-chain-closure/spec.md:15,77",
+        "no 0.7.x in target/handoff/openspec contexts"
+      ]
+    },
+    "2_B04_oracle_and_cu_coverage": {
+      "verdict": "PASS",
+      "evidence": [
+        "T210 canonical plugin-dist ZIPs at dag-additive.tsv:3",
+        "136/136 CU file entries covered; orphan=0",
+        "overlap=0; mixed-owner=0; broad=0",
+        "Oracle required outputs owned by T212/T214/T215/T220/T225"
+      ]
+    },
+    "3_B05_r12_full_r14_and_r11_paths": {
+      "verdict": "PASS",
+      "evidence": [
+        "verify_remediation.py:1409-1448 full baseline r14 set (31 files at 6d38d96)",
+        "verify_remediation.py:1436-1439 exact manifest set",
+        "verify_remediation.py:1450-1498 every r15 file declared",
+        "verify_remediation.py:1500-1513 CR append-only",
+        "verify_remediation.py:1312-1368 R-11 path existence"
+      ]
+    },
+    "4_B06_N03_native_pa_contract": {
+      "verdict": "PASS",
+      "evidence": [
+        "verify_remediation.py:2206-2275 R-19 actual receipt -> unchanged PA consume",
+        "verify_remediation.py:2331-2436 R-21 native shape + independent manifest/tree/raw seals",
+        "implementation-blueprint.md:254-260",
+        "independent pinned PA run_exact_set+consume probe PASS"
+      ]
+    },
+    "5_N01_N02_packaging_receipt_consistency": {
+      "verdict": "PASS",
+      "evidence": [
+        "canonical unversioned plugin-dist zip",
+        "runtime.json runtime_digest",
+        "PA receipt path delivery/evidence/v1-owner-runtime-2026-12-24/release-receipt.json",
+        "CKRS receipt release_tag/source_commit/source_tree/release_artifact.sha256/plugin_tree_sha256",
+        "patch-outline/blueprint/CU/Oracle/fixture/verify agree"
+      ]
+    },
+    "6_N04_hold_stale_publication": {
+      "verdict": "PASS",
+      "evidence": [
+        "verify_remediation.py:1712-1720,1774-1779,1872-1883",
+        "run_selftest.py:344-348 updates publication.json to HOLD",
+        "raw mutant published_claim_without_grant catches R-14/R-15",
+        "isolated stale publication probe fails both R-14 and R-15"
+      ]
+    },
+    "7_B01_B02_B07_runbook_auth_hold": {
+      "verdict": "PASS",
+      "evidence": [
+        "RUNBOOK.md:17-30,28-51,62-68",
+        "preflight.py:189-203",
+        "refresh_baseline_lock.py:51-70",
+        "fresh selftest HOLD 25/25 PASS"
+      ]
+    },
+    "8_prior_nonblocking_housekeeping": {
+      "verdict": "PARTIAL_NONBLOCKING",
+      "evidence": [
+        "deliverable:128 no longer says E01-E12 60 tasks",
+        "implementation-blueprint.md:91-176,191-192,297-302 still contains superseded appendix/stale filenames",
+        "patch-outline.diff:794-807,871 still contains old OWNERSHIP-SCOPES.tsv/60 rows"
+      ]
+    }
+  },
+  "new_blocking": [],
+  "nonblocking": [
+    "implementation-blueprint.md:98-176,191-192,297-302 still retains superseded E01-E12/CORE/60-task appendix and several files absent from T209-T225 scopes despite warning at :91",
+    "patch-outline.diff:794-807,871 still uses old AMBP/r15/OWNERSHIP-SCOPES.tsv and 60-row example",
+    "TASKS.md:4,6 stale bundle 96f6538d, baseline 4/25, 9 mutants; actual is fac3badc, 2/25, 15",
+    "oracle negative_mutants metadata lists 12 while run_selftest executes 15",
+    "runtime.json ancillary drift: build_revision/runtime_root requested in REQ/CU but absent from patch runtime_meta; fixture uses runtime_under",
+    "R-12 baseline_commit is self-declared in MIRROR-SYNC and not cross-checked to preflight pin; symlink not explicitly rejected",
+    "R-11 Oracle focuses 6 CR rows while REQ-136 wording says all facade closure CRs",
+    "baseline-lock.json default owner_authorization still pins r14 auth; RUNBOOK requires active lock",
+    "R-16 keyword-only; R-17 test-name regex classification with trivial fixture tests (R-03 independent probe mitigates)",
+    "Windows MAX_PATH sensitivity observed at 260-char scratch path; shorter temp path passes full selftest",
+    "pa-native-compat.json is one-off evidence and not regenerated by run_selftest.py"
+  ],
+  "independent_checks": {
+    "raw_selftest_mutants": {
+      "all_ok": true,
+      "positive": "25/25 PASS",
+      "hold_no_release": "25/25 PASS",
+      "mutants": "15/15 expected targets failed"
+    },
+    "fresh_temp_selftest": {
+      "exit": 0,
+      "positive": "25/25 PASS",
+      "hold_no_release": "25/25 PASS",
+      "mutants": "15/15 expected targets failed",
+      "temp_removed": true
+    },
+    "baseline_report": {
+      "total": 25,
+      "passed": 2,
+      "failed": 23,
+      "passed_cases": ["R-18", "R-20"]
+    },
+    "oracle_lock_hash_match": true,
+    "oracle_sha256": "5aae1b22f73e0e90b45dd3d190b70aa046bba804be372010893722fe1525e7a3",
+    "exact_set_sha256": "6050d7faf50784c9c77d6d1c86b355acd554c4948f3436f29a2076455ca202f3",
+    "bundle": {
+      "bundle_digest": "fac3badc26d912d6540c8b7bfd6351cddda8c28e9f359001628bae5c77bfdf43",
+      "content_digest": "36566c2042dce0c0ab983dff66f4d36e20aea70e5e6b1143a76edbe2d7aa832a",
+      "self_digest_recomputed": true,
+      "member_count": 6
+    },
+    "pinned_pa_native_probe": {
+      "fixture_receipt_consume": "ACCEPTED",
+      "fixture_tampered_consume": "REJECTED_RECEIPT_TAMPER",
+      "fixture_subject_digest_equals_pinned_pa_tree_digest": true,
+      "real_run_exact_set_verdict": "PASS",
+      "real_receipt_consume": "ACCEPTED",
+      "forbidden_fields_in_real_receipt": []
+    },
+    "isolated_stale_publication_probe": {
+      "R-14": "FAIL HOLD_PUBLICATION_CLAIM_PRESENT",
+      "R-15": "FAIL HOLD_PUBLICATION_CLAIM_PRESENT"
+    },
+    "static_scope_check": {
+      "cu_file_entries": 136,
+      "orphan": 0,
+      "overlap": 0,
+      "mixed_owner": 0,
+      "broad": 0,
+      "fixture_scopes_equal_dag_additive": true
+    },
+    "pinned_r14_file_count": 31
+  },
+  "limitations": [
+    "Strictly read-only toward deliverable, handoff, product repos, Oracle, and original raw",
+    "No real GitHub remote/asset/token verification and no real fixed workspace post acceptance",
+    "Claim ceiling TEST_ENV_ONLY and host_authenticity_verified=false",
+    "Fresh selftest and pinned PA compatibility probes ran in temporary copies; all temp artifacts deleted",
+    "Only review.md and review.json were written"
+  ]
+}

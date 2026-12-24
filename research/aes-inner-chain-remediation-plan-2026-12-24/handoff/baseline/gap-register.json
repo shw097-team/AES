@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "kind": "AES_REMEDIATION_GAP_REGISTER",
+  "captured_at_utc": "2026-12-24T03:45:00Z",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "pinned_construction_baseline": {
+    "AES": "6d38d9628b62ee467151f026543fb2bc81f6372f",
+    "AES-CKRS": "7104d26814309ac4635366db44775df5d9710447",
+    "AES-PA-ASES": "633358414f4d98318646799dda250a323e9d4008",
+    "r14_bundle_digest": "3bfb9bf05124b225904afa37799c16b7329733fbdec2563c053c5d0099d4dde4"
+  },
+  "live_observation": {
+    "note": "Other active sessions moved child repos during this research. Not accepted as baseline; preflight must pin an Owner-approved clean baseline.",
+    "AES_head": "6d38d9628b62ee467151f026543fb2bc81f6372f",
+    "AES_dirty": true,
+    "AES_CKRS_head": "426ca61ab1258d45b0c65bbc0167d47887e9972b",
+    "AES_CKRS_tag": "v0.7.0-loop1-20261224",
+    "AES_PA_ASES_head": "e8c2fa36b72c822629944227ff3c1b12c5a6bc1b",
+    "AES_PA_ASES_tags": [
+      "pa-ases-blueprint-compiler-v0.5.0-loop1-20261224",
+      "pa-ases-fde-stack-v0.4.0-loop1-20261224"
+    ],
+    "captured_in": "lanes/ambp-spec/evidence/baseline-wip-snapshot.json"
+  },
+  "gaps": [
+    {
+      "id": "G-01",
+      "severity": "P0",
+      "category": "packaging/runtime",
+      "summary": "PA Compiler/FDE plugin artifacts do not carry Python pa_ases runtime; installed-only non-workspace loading fails.",
+      "evidence": "deep RCA P0-PA-RUNTIME-NOT-PACKAGED; baseline runtime-probes; committed 6333584 ZIP 8/10 files no .py",
+      "req": "REQ-AES-131",
+      "wip_status": "ADDRESSED_UNCOMMITTED_IN_BASELINE; LATER LOOP1 COMMIT e8c2fa3 OBSERVED BUT UNVERIFIED"
+    },
+    {
+      "id": "G-02",
+      "severity": "P0",
+      "category": "resolver/cache",
+      "summary": "child_runtime reverse-lexicographic cache selection chooses stale CKRS 0.6.0 and has no parity for PA cache; empty/ambiguous roots not consistently fail-closed.",
+      "evidence": "deep RCA P0-STALE-CACHE-PRECEDENCE; AES child_runtime.py committed HEAD; AES dirty WIP modifies it",
+      "req": "REQ-AES-132",
+      "wip_status": "UNCOMMITTED_WIP"
+    },
+    {
+      "id": "G-03",
+      "severity": "P0",
+      "category": "child consumer/version",
+      "summary": "CKRS knowledge_v1 has zero production importers and runtime __version__ remains 0.6.0 while plugin.json is 0.7.0; later loop1 CLI commit observed but version still stale and unverified.",
+      "evidence": "deep RCA T04/T05; CKRS@426ca61 __init__.py:3; current harness baseline R-06/R-07",
+      "req": "REQ-AES-133",
+      "wip_status": "PARTIAL_UNVERIFIED_LOOP1"
+    },
+    {
+      "id": "G-04",
+      "severity": "P0",
+      "category": "child CLI/shadow models",
+      "summary": "PA production CLI/chain still consume legacy oirp/compiler/sbb/rca/gate/deliver/assure modules; v1 modules were initially test/facade only, later loop1 imports partially added but old production paths remain.",
+      "evidence": "deep RCA P1-CHILD-CLI-TWO-MODELS; PA@e8c2fa3 cli.py imports v1 and old assure/deliver/gate; AC-AES-238..240",
+      "req": "REQ-AES-134",
+      "wip_status": "PARTIAL_UNVERIFIED_LOOP1"
+    },
+    {
+      "id": "G-05",
+      "severity": "P0",
+      "category": "AMBP governance",
+      "summary": "AMBP r14 E01-E12 broad write_scope allows AES+children; CORE scope only AES; v1/tests absent from scope.",
+      "evidence": "AES@6d38d96 AMBP/dag.tsv:139-150,187-209",
+      "req": "REQ-AES-135",
+      "wip_status": "UNCOMMITTED_WIP_IN_AES_AMBP"
+    },
+    {
+      "id": "G-06",
+      "severity": "P1",
+      "category": "CR closure",
+      "summary": "CR-V1 closure evidence still cites src/aes/*_v1 facades instead of child canonical modules/consumers/tests/receipts.",
+      "evidence": "AES@6d38d96 AMBP/governance/CR-REGISTER.tsv CR-V1-07/08/09/10/11/12/15",
+      "req": "REQ-AES-136",
+      "wip_status": "UNCOMMITTED_WIP"
+    },
+    {
+      "id": "G-07",
+      "severity": "P1",
+      "category": "AMBP mirror",
+      "summary": "AMBP root and r14 mirror contain contradictory runtime status and CR states; no parity manifest.",
+      "evidence": "AES@6d38d96 AMBP/README.md vs AMBP/r14/README.md; CR-REGISTER root vs r14",
+      "req": "REQ-AES-137",
+      "wip_status": "UNCOMMITTED_WIP"
+    },
+    {
+      "id": "G-08",
+      "severity": "P0",
+      "category": "binding/doctor",
+      "summary": "binding_v1 hardcodes nonexistent legacy cache paths, accepts empty HOME/missing cache, checks old files and not v1 runtime/consumer/receipts.",
+      "evidence": "baseline runtime-probes empty-HOME PASS; AES@6d38d96 binding_v1.py; AC-AES-250..252",
+      "req": "REQ-AES-138",
+      "wip_status": "UNCOMMITTED_WIP"
+    },
+    {
+      "id": "G-09",
+      "severity": "P0",
+      "category": "installed-only E2E",
+      "summary": "No clean-HOME non-workspace installed-only test proves AES facades + CKRS/PA CLI load installed child runtime.",
+      "evidence": "deep RCA probe p4; harness R-03/R-08/R-09/R-14",
+      "req": "REQ-AES-139",
+      "wip_status": "UNVERIFIED"
+    },
+    {
+      "id": "G-10",
+      "severity": "P0",
+      "category": "packaging identity",
+      "summary": "CKRS tracked ZIP extract tree differs from source tree; install probe used repo dist; PA builders/receipts need deterministic archive, runtime digest, LF and exact archive equality.",
+      "evidence": "deep RCA CKRS tree 0b37 vs ZIP da49; PA receipts raw CRLF/LF caveat; AC-AES-256..258",
+      "req": "REQ-AES-140",
+      "wip_status": "PARTIAL_UNVERIFIED_LOOP1"
+    },
+    {
+      "id": "G-11",
+      "severity": "P0",
+      "category": "remote provenance",
+      "summary": "Child commits/tags are not proven on any remote; child repos lack configured remotes and release asset upload is not git ref readback.",
+      "evidence": "deep RCA sessions T05; child remote -v empty; ls-remote old refs",
+      "req": "REQ-AES-141",
+      "wip_status": "UNVERIFIED"
+    },
+    {
+      "id": "G-12",
+      "severity": "P1",
+      "category": "docs",
+      "summary": "S0 release/closeout/handoff docs remain stale or contradictory; child version/runtime docs not fully synced.",
+      "evidence": "deep RCA P1-5; AES@6d38d96 README updated but RELEASE-v1.0.0/CLOSEOUT/HANDOFF not all",
+      "req": "REQ-AES-142",
+      "wip_status": "UNCOMMITTED_WIP"
+    },
+    {
+      "id": "G-13",
+      "severity": "P0",
+      "category": "anti-regression tests",
+      "summary": "Required negative suite missing for stale cache, missing PA runtime, metadata-only ZIP, wrong version, broad scope, mirror mismatch, tamper, skip.",
+      "evidence": "harness baseline RED 21/25 fail; 9 mutant self-test requirements",
+      "req": "REQ-AES-143",
+      "wip_status": "UNCOMMITTED_WIP_PARTIAL"
+    },
+    {
+      "id": "G-14",
+      "severity": "P1",
+      "category": "ownership boundary",
+      "summary": "CEE/JIT/prefab shared ownership is not ratified by ADR; risk of moving goalposts or duplicate models.",
+      "evidence": "deep RCA P1-UNRESOLVED_BOUNDARIES; REQ-AES-144 default: AES shared owner, CEE descriptive-only",
+      "req": "REQ-AES-144",
+      "wip_status": "UNVERIFIED"
+    },
+    {
+      "id": "G-15",
+      "severity": "P0",
+      "category": "release gate",
+      "summary": "Release gate lacks substance proof for four components; version labels/tests-only/AES-only can bypass.",
+      "evidence": "deep RCA R2; REQ-AES-145; harness R-17/R-23..25",
+      "req": "REQ-AES-145",
+      "wip_status": "UNVERIFIED"
+    },
+    {
+      "id": "G-16",
+      "severity": "P0",
+      "category": "snapshot/WIP",
+      "summary": "Workspace has concurrent dirty/untracked changes and newly committed child loop1 heads; no WIP may count as acceptance and preflight must require clean pinned base.",
+      "evidence": "evidence/baseline.json; lanes/ambp-spec/evidence/baseline-wip-snapshot.json; preflight STOP",
+      "req": "REQ-AES-146",
+      "wip_status": "ACTIVE_CONCURRENT_DRIFT"
+    },
+    {
+      "id": "G-17",
+      "severity": "P1",
+      "category": "test semantics",
+      "summary": "Legacy AES isolation test forbids static child imports, conflicting with thin facade delegation; must test absence of domain implementation instead.",
+      "evidence": "deep RCA P1-5; AES/tests/test_cli_and_isolation.py::test_runtime_has_no_pa_ases_or_ckrs_imports",
+      "req": "REQ-AES-143",
+      "wip_status": "UNCOMMITTED_WIP"
+    },
+    {
+      "id": "G-18",
+      "severity": "P2",
+      "category": "receipt/EOL provenance",
+      "summary": "PA receipt raw hashes were calculated on CRLF working files; committed blob LF hashes differ. Not falsification but must normalize and declare raw byte policy.",
+      "evidence": "deep RCA T03 receipt caveat; AC-AES-256/257/145",
+      "req": "REQ-AES-140",
+      "wip_status": "UNVERIFIED"
+    }
+  ]
+}

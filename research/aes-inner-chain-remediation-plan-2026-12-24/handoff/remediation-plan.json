@@ -1,0 +1,2281 @@
+{
+  "schema_version": 1,
+  "kind": "AES_INNER_CHAIN_EXECUTABLE_REMEDIATION_PLAN",
+  "generated_at_utc": "2026-12-24T05:16:17.720137+00:00",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "status": "READY_FOR_NEW_SESSION_SUBJECT_TO_OWNER_AUTH_AND_CLEAN_PREFLIGHT",
+  "predecessor_reports": [
+    "research/aes-ckrs-loop-rca-2026-12-24/deliverable/AES_CKRS_LOOP_RCA.md",
+    "research/aes-inner-chain-deep-rca-2026-12-24/deliverable/AES_INNER_CHAIN_DEEP_RCA.md"
+  ],
+  "pinned_baseline": {
+    "AES": "6d38d9628b62ee467151f026543fb2bc81f6372f",
+    "AES-CKRS": "7104d26814309ac4635366db44775df5d9710447",
+    "AES-PA-ASES": "633358414f4d98318646799dda250a323e9d4008",
+    "r14_bundle_digest": "3bfb9bf05124b225904afa37799c16b7329733fbdec2563c053c5d0099d4dde4"
+  },
+  "live_observation": {
+    "note": "Other active sessions moved child repos during this research. Not accepted as baseline; preflight must pin an Owner-approved clean baseline.",
+    "AES_head": "6d38d9628b62ee467151f026543fb2bc81f6372f",
+    "AES_dirty": true,
+    "AES_CKRS_head": "426ca61ab1258d45b0c65bbc0167d47887e9972b",
+    "AES_CKRS_tag": "v0.7.0-loop1-20261224",
+    "AES_PA_ASES_head": "e8c2fa36b72c822629944227ff3c1b12c5a6bc1b",
+    "AES_PA_ASES_tags": [
+      "pa-ases-blueprint-compiler-v0.5.0-loop1-20261224",
+      "pa-ases-fde-stack-v0.4.0-loop1-20261224"
+    ],
+    "captured_in": "lanes/ambp-spec/evidence/baseline-wip-snapshot.json"
+  },
+  "counts": {
+    "gaps": 18,
+    "requirements": 16,
+    "tasks": 17,
+    "acceptance_cases": 48,
+    "oracle_cases": 25,
+    "change_units": 16,
+    "total_ambp_requirements": 146,
+    "total_ambp_dag": 225,
+    "total_ambp_acceptance": 276
+  },
+  "gaps": [
+    {
+      "id": "G-01",
+      "severity": "P0",
+      "category": "packaging/runtime",
+      "summary": "PA Compiler/FDE plugin artifacts do not carry Python pa_ases runtime; installed-only non-workspace loading fails.",
+      "evidence": "deep RCA P0-PA-RUNTIME-NOT-PACKAGED; baseline runtime-probes; committed 6333584 ZIP 8/10 files no .py",
+      "req": "REQ-AES-131",
+      "wip_status": "ADDRESSED_UNCOMMITTED_IN_BASELINE; LATER LOOP1 COMMIT e8c2fa3 OBSERVED BUT UNVERIFIED"
+    },
+    {
+      "id": "G-02",
+      "severity": "P0",
+      "category": "resolver/cache",
+      "summary": "child_runtime reverse-lexicographic cache selection chooses stale CKRS 0.6.0 and has no parity for PA cache; empty/ambiguous roots not consistently fail-closed.",
+      "evidence": "deep RCA P0-STALE-CACHE-PRECEDENCE; AES child_runtime.py committed HEAD; AES dirty WIP modifies it",
+      "req": "REQ-AES-132",
+      "wip_status": "UNCOMMITTED_WIP"
+    },
+    {
+      "id": "G-03",
+      "severity": "P0",
+      "category": "child consumer/version",
+      "summary": "CKRS knowledge_v1 has zero production importers and runtime __version__ remains 0.6.0 while plugin.json is 0.7.0; later loop1 CLI commit observed but version still stale and unverified.",
+      "evidence": "deep RCA T04/T05; CKRS@426ca61 __init__.py:3; current harness baseline R-06/R-07",
+      "req": "REQ-AES-133",
+      "wip_status": "PARTIAL_UNVERIFIED_LOOP1"
+    },
+    {
+      "id": "G-04",
+      "severity": "P0",
+      "category": "child CLI/shadow models",
+      "summary": "PA production CLI/chain still consume legacy oirp/compiler/sbb/rca/gate/deliver/assure modules; v1 modules were initially test/facade only, later loop1 imports partially added but old production paths remain.",
+      "evidence": "deep RCA P1-CHILD-CLI-TWO-MODELS; PA@e8c2fa3 cli.py imports v1 and old assure/deliver/gate; AC-AES-238..240",
+      "req": "REQ-AES-134",
+      "wip_status": "PARTIAL_UNVERIFIED_LOOP1"
+    },
+    {
+      "id": "G-05",
+      "severity": "P0",
+      "category": "AMBP governance",
+      "summary": "AMBP r14 E01-E12 broad write_scope allows AES+children; CORE scope only AES; v1/tests absent from scope.",
+      "evidence": "AES@6d38d96 AMBP/dag.tsv:139-150,187-209",
+      "req": "REQ-AES-135",
+      "wip_status": "UNCOMMITTED_WIP_IN_AES_AMBP"
+    },
+    {
+      "id": "G-06",
+      "severity": "P1",
+      "category": "CR closure",
+      "summary": "CR-V1 closure evidence still cites src/aes/*_v1 facades instead of child canonical modules/consumers/tests/receipts.",
+      "evidence": "AES@6d38d96 AMBP/governance/CR-REGISTER.tsv CR-V1-07/08/09/10/11/12/15",
+      "req": "REQ-AES-136",
+      "wip_status": "UNCOMMITTED_WIP"
+    },
+    {
+      "id": "G-07",
+      "severity": "P1",
+      "category": "AMBP mirror",
+      "summary": "AMBP root and r14 mirror contain contradictory runtime status and CR states; no parity manifest.",
+      "evidence": "AES@6d38d96 AMBP/README.md vs AMBP/r14/README.md; CR-REGISTER root vs r14",
+      "req": "REQ-AES-137",
+      "wip_status": "UNCOMMITTED_WIP"
+    },
+    {
+      "id": "G-08",
+      "severity": "P0",
+      "category": "binding/doctor",
+      "summary": "binding_v1 hardcodes nonexistent legacy cache paths, accepts empty HOME/missing cache, checks old files and not v1 runtime/consumer/receipts.",
+      "evidence": "baseline runtime-probes empty-HOME PASS; AES@6d38d96 binding_v1.py; AC-AES-250..252",
+      "req": "REQ-AES-138",
+      "wip_status": "UNCOMMITTED_WIP"
+    },
+    {
+      "id": "G-09",
+      "severity": "P0",
+      "category": "installed-only E2E",
+      "summary": "No clean-HOME non-workspace installed-only test proves AES facades + CKRS/PA CLI load installed child runtime.",
+      "evidence": "deep RCA probe p4; harness R-03/R-08/R-09/R-14",
+      "req": "REQ-AES-139",
+      "wip_status": "UNVERIFIED"
+    },
+    {
+      "id": "G-10",
+      "severity": "P0",
+      "category": "packaging identity",
+      "summary": "CKRS tracked ZIP extract tree differs from source tree; install probe used repo dist; PA builders/receipts need deterministic archive, runtime digest, LF and exact archive equality.",
+      "evidence": "deep RCA CKRS tree 0b37 vs ZIP da49; PA receipts raw CRLF/LF caveat; AC-AES-256..258",
+      "req": "REQ-AES-140",
+      "wip_status": "PARTIAL_UNVERIFIED_LOOP1"
+    },
+    {
+      "id": "G-11",
+      "severity": "P0",
+      "category": "remote provenance",
+      "summary": "Child commits/tags are not proven on any remote; child repos lack configured remotes and release asset upload is not git ref readback.",
+      "evidence": "deep RCA sessions T05; child remote -v empty; ls-remote old refs",
+      "req": "REQ-AES-141",
+      "wip_status": "UNVERIFIED"
+    },
+    {
+      "id": "G-12",
+      "severity": "P1",
+      "category": "docs",
+      "summary": "S0 release/closeout/handoff docs remain stale or contradictory; child version/runtime docs not fully synced.",
+      "evidence": "deep RCA P1-5; AES@6d38d96 README updated but RELEASE-v1.0.0/CLOSEOUT/HANDOFF not all",
+      "req": "REQ-AES-142",
+      "wip_status": "UNCOMMITTED_WIP"
+    },
+    {
+      "id": "G-13",
+      "severity": "P0",
+      "category": "anti-regression tests",
+      "summary": "Required negative suite missing for stale cache, missing PA runtime, metadata-only ZIP, wrong version, broad scope, mirror mismatch, tamper, skip.",
+      "evidence": "harness baseline RED 21/25 fail; 9 mutant self-test requirements",
+      "req": "REQ-AES-143",
+      "wip_status": "UNCOMMITTED_WIP_PARTIAL"
+    },
+    {
+      "id": "G-14",
+      "severity": "P1",
+      "category": "ownership boundary",
+      "summary": "CEE/JIT/prefab shared ownership is not ratified by ADR; risk of moving goalposts or duplicate models.",
+      "evidence": "deep RCA P1-UNRESOLVED_BOUNDARIES; REQ-AES-144 default: AES shared owner, CEE descriptive-only",
+      "req": "REQ-AES-144",
+      "wip_status": "UNVERIFIED"
+    },
+    {
+      "id": "G-15",
+      "severity": "P0",
+      "category": "release gate",
+      "summary": "Release gate lacks substance proof for four components; version labels/tests-only/AES-only can bypass.",
+      "evidence": "deep RCA R2; REQ-AES-145; harness R-17/R-23..25",
+      "req": "REQ-AES-145",
+      "wip_status": "UNVERIFIED"
+    },
+    {
+      "id": "G-16",
+      "severity": "P0",
+      "category": "snapshot/WIP",
+      "summary": "Workspace has concurrent dirty/untracked changes and newly committed child loop1 heads; no WIP may count as acceptance and preflight must require clean pinned base.",
+      "evidence": "evidence/baseline.json; lanes/ambp-spec/evidence/baseline-wip-snapshot.json; preflight STOP",
+      "req": "REQ-AES-146",
+      "wip_status": "ACTIVE_CONCURRENT_DRIFT"
+    },
+    {
+      "id": "G-17",
+      "severity": "P1",
+      "category": "test semantics",
+      "summary": "Legacy AES isolation test forbids static child imports, conflicting with thin facade delegation; must test absence of domain implementation instead.",
+      "evidence": "deep RCA P1-5; AES/tests/test_cli_and_isolation.py::test_runtime_has_no_pa_ases_or_ckrs_imports",
+      "req": "REQ-AES-143",
+      "wip_status": "UNCOMMITTED_WIP"
+    },
+    {
+      "id": "G-18",
+      "severity": "P2",
+      "category": "receipt/EOL provenance",
+      "summary": "PA receipt raw hashes were calculated on CRLF working files; committed blob LF hashes differ. Not falsification but must normalize and declare raw byte policy.",
+      "evidence": "deep RCA T03 receipt caveat; AC-AES-256/257/145",
+      "req": "REQ-AES-140",
+      "wip_status": "UNVERIFIED"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "REQ-AES-131",
+      "priority": "P0",
+      "text": "PA runtime 可安裝化：PA-ASES Blueprint Compiler 0.6.0 與 FDE Stack 0.5.0（或後續新 SemVer；不得重用或覆寫歷史版本） 的每個可發布 plugin 套件（plugin-dist 與 release bundle/可安裝 ZIP/distribution）必須內含 canonical `src/pa_ases` runtime（或等價已核准 `runtime/pa_ases` / wheel payload）、`runtime.json` 必含 `kind=PA_ASES_PLUGIN_RUNTIME`、`plugin_version`、`build_revision`、`runtime_root`、`runtime_digest`（canonical runtime tree digest；不得用不相容的 runtime_tree_sha256-only schema）、完整 CLI entrypoint 與必要檔案；不得只含 plugin.json/skills/references。canonical plugin-dist 輸出固定 `plugin-dist/<plugin_id>.zip`（新 commit 取代 current pointer；歷史 git bytes/tags 不改），release bundle 可另存版本限定副本。乾淨暫存 HOME、非 workspace cwd、無 PYTHONPATH 或 sibling repo 時，從安裝 artifact 載入 pa_ases.{oirp_v1,compiler_v1,sbb_v1,fde_v1,assure_v1,delivery_v1} 必須成功；建置必須 deterministic、LF 正規化、固定 ZIP timestamp，且不得覆寫已發布歷史 ZIP。Owner=PA-ASES；AES 只消費。"
+    },
+    {
+      "id": "REQ-AES-132",
+      "priority": "P0",
+      "text": "child_runtime 決定性解析與 cache：AES child_runtime 必須依 `core/AES.lock.json` 鎖定的 child version/commit/tree/runtime_digest 與明確 root 優先序解析；禁止 reverse-lexicographic 或目錄名猜測命中舊 0.6.0/metadata-only cache。explicit env 指向無效或錯版 root 必須以 CHILD_RUNTIME_INVALID_ENV fail-closed；多個內容不同的 pinned candidates 必須以 CHILD_RUNTIME_AMBIGUOUS 拒絕；缺 runtime 或缺必要模組必須具名失敗；非 pinned root/ambient site-packages 模組必須拒絕或驅逐；同內容多份 cache 可接受，但不得混用不同 digest 或舊 tree。"
+    },
+    {
+      "id": "REQ-AES-133",
+      "priority": "P0",
+      "text": "CKRS production CLI consumption/__version__：CKRS 0.8.0 production CLI（或後續一致的新 SemVer） 的 register 與 實際命令必須註冊並消費 canonical `ckrs_runtime.knowledge_v1`（含 knowledge-v1 store/retrieval 路徑），不得只被 test 或 AES facade import。`plugin.json` version、runtime `__version__`、release manifest、ZIP 內 plugin.json 與 `version`/`capabilities` 讀回必須一致（0.8.0 或後續新 release 自身一致），移除 stale 0.6.x 斷言；舊 duplicate model 只能 deprecated 或委派，不得形成兩套 production 真相。"
+    },
+    {
+      "id": "REQ-AES-134",
+      "priority": "P0",
+      "text": "PA CLI canonical v1 consumption：PA-ASES production CLI/chain（compile、chain、execute、assure、deliver 對應路徑）必須消費 canonical `*_v1` runtime（oirp_v1、compiler_v1、sbb_v1、fde_v1、assure_v1、delivery_v1），並以 compiler_v1.validate_bundle_v1 / v1 receipt 做六 payload fail-closed 驗證；不得讓舊 oirp.py/compiler.py/sbb.py/rca.py/gate.py/deliver.py 成為未標示的第二套 production 真相。相容 wrapper 只能委派 canonical v1；import graph、CLI receipt 與production consumer 必須可證，不能只由 tests 或 AES facade 呼叫。"
+    },
+    {
+      "id": "REQ-AES-135",
+      "priority": "P0",
+      "text": "AMBP write_scope exclusivity + v1/tests scope：r15 additive tasks 必須按 owner/repo 排他：CKRS task 只可寫 AES-CKRS/**，PA task 只可寫 AES-PA-ASES/**，AES task 只可寫 AES/**（且須明確包含 v1/tests/**），AMBP/governance 與 validation 各自獨立 scope；不得再沿用 `src/aes; AES-PA-ASES; AES-CKRS; tests; plugin-dist; release` wide scope 讓 AES 合法吸收 child 實作。v1/tests 必須被至少一組 scoped task 明列；T209–T225 兩兩 scope 不得相同或目錄前綴重疊；checker 對重疊、越界、未列 v1/tests、owner mismatch 必須 fail-closed。active root AMBP/dag.tsv 的歷史 T138–T149 列可由 T218 收斂為 closure-only 單一 repo scope（指向 AMBP/r15/legacy-closure/Txxx.md），不得改動 AMBP/r14 immutable snapshot 的歷史 rows。"
+    },
+    {
+      "id": "REQ-AES-136",
+      "priority": "P1",
+      "text": "CR closure evidence 指向 child：不得再以 AES facade、舊 binding_v1、版本標籤或 AES-only tests 單獨關閉內鏈 CR；所有以 `src/aes/*_v1.py` 或 facade 為 closure evidence 的 CR 必須新增 additive closure amendment，把驗收指向 child canonical module、child production CLI consumer、child tests/receipts、installed-only E2E 與 child remote readback。保留 r14 CR 歷史列 bytes/status 不改寫，以新 CR-INNER-CHAIN-CLOSURE-01 與 amendment mapping 表達 superseding closure；未取得 child 證據前只能 OPEN/HOLD。"
+    },
+    {
+      "id": "REQ-AES-137",
+      "priority": "P1",
+      "text": "AMBP archive/active mirror 政策：AMBP/r14/** 是不可變歷史快照，必須保持 pinned baseline bytes（不得因 r15 修復而修改）；現行 active root AMBP/** 與 AMBP/r15/** 的共用 live 檔案必須 byte-identical。AMBP/MIRROR-SYNC.json 必須列 immutable r14 snapshot digest、active root/r15 mirror 檔案 hash pairs 與 policy；checker 驗 r14 未改、active pairs 相同、無未聲明 mismatch。歷史 CR rows 只能 additive append/accompanying amendment，不得重寫；mirror 不得再用修改 r14 README/CR 來製造一致。"
+    },
+    {
+      "id": "REQ-AES-138",
+      "priority": "P0",
+      "text": "binding_v1 installed cache/runtime hash/receipt：移除 legacy hardcoded `created-by-me-remote`/`ckrs-local` cache 路徑與空 HOME 仍 PASS 的 fail-open；binding/doctor 必須從官方 installed cache/marketplace 或明示 --cache 讀取實際 mount，驗證 pinned version、child commit/tree（dirty=false）、plugin tree digest、canonical runtime 檔案 hash（CKRS knowledge_v1.py、PA 六個 v1 modules 與 runtime.json digest）、package manifest、release receipt 與 archive sha256。missing、metadata-only、stale、tampered、ambiguous 或多 marketplace 必須 FAIL；無 installed cache 最多只能 DEVELOPMENT_ONLY/NOT_INSTALLED，不得 PASS 或當 release evidence。"
+    },
+    {
+      "id": "REQ-AES-139",
+      "priority": "P0",
+      "text": "installed-only non-workspace E2E：在乾淨暫存 HOME、非 workspace cwd、無 sibling AES-CKRS/AES-PA-ASES 與無 PYTHONPATH 的環境，只用官方或授權 installer 安裝四個 release artifact（AES、CKRS、Compiler、FDE）後，必須載入 AES facade 委派 installed child runtime、執行 CKRS production CLI、PA canonical CLI/compile/validate 與 delivery/assure 路徑；所有 loaded module 的 __file__ 必須位於 installed cache/plugin root，不得回退 workspace。缺任一 plugin/runtime 或命中舊 cache 必須 fail-closed；成功收據標 TEST_ENV_ONLY、host_authenticity_verified=false。"
+    },
+    {
+      "id": "REQ-AES-140",
+      "priority": "P0",
+      "text": "child-owned reproducible packaging/archive identity：CKRS 與 PA 的 canonical plugin-dist/<plugin_id>.zip 與 release artifacts 必須由 child-owned builder 產生，具 deterministic bytes、LF 正規化、固定 timestamp、完整 package manifest/report；PA runtime.json 使用 runtime_digest（不可 runtime_tree_sha256-only）；versioned release bundle 可另存 version/build-revision 限定檔名，但不得覆寫已發布歷史 ZIP/hash。release receipt 必綁 source_commit/source_tree/release_tag 與 canonical artifact sha/bytes：CKRS 欄位 plugin_tree_sha256/plugin_manifest_sha256/release_artifact{path,sha256,bytes}；PA kind=PAASESV1OwnerRuntimeReleaseReceipt、runtime_payload_sha256、plugins.<id>.{version,zip_sha256}，路徑 delivery/evidence/v1-owner-runtime-2026-12-24/release-receipt.json。extracted archive tree（依明示 LF policy）必須等於 released plugin tree，cache/install 必須自 archive 解出且 identity 相符，不得以 repo dist 或 AES 重封 ZIP 冒充 child release。plugin.json、runtime/__version__、manifest 與 receipt 必須一致。"
+    },
+    {
+      "id": "REQ-AES-141",
+      "priority": "P0",
+      "text": "child remote publication/readback：CKRS 與 PA child repo 必須有明確且不含憑證的 approved remote/branch/tag 設定。取得另行 Owner release grant 後，把新 commit、immutable tags 與 Release assets 推送；harness 必須實際執行 git ls-remote 觀測 namespaced branch/tag，並實際讀取 Release asset bytes 驗 sha256/bytes 等於 local/package manifest（不得只信本地 JSON 的 status/boolean）。無 grant 時只允許 sealed remote-readback.json 明示 status=HOLD_NO_RELEASE、claimed_published=false、assets=[]、無 remote sha，且不得宣稱已發布；無 grant 卻有 published claim 必須 FAIL。憑證只由 helper 在記憶體使用，secret scan 0 findings。"
+    },
+    {
+      "id": "REQ-AES-142",
+      "priority": "P1",
+      "text": "docs/status sync：更新現行狀態文件（AES README/AGENTS/CLOSEOUT/HANDOFF 由 T224；active AMBP README 與 AMBP/r15 README 由 T219；CKRS README/AGENTS/RELEASE-STATUS/VERSION 由 T214；PA README/AGENTS/QUALIFICATION-STATUS 由 T212）使其準確描述 canonical v1 位置、installed runtime/packaging、版本、測試、限制與 TEST_ENV_ONLY 邊界；不得再稱 runtime 未實作、skills-only、legacy cache 或依賴 workspace。AMBP/r14 是不可變歷史快照，不得修改其 README/CR bytes；只可在 active root/r15 文件說明 r14 immutable 與 MIRROR-SYNC.json。歷史 release notes/evidence 以 additive errata/附註更新，不改寫已發布歷史 bytes；文件不得把 WIP、pytest 綠燈或版本字串當 release 完成。"
+    },
+    {
+      "id": "REQ-AES-143",
+      "priority": "P0",
+      "text": "anti-regression tests/harness：新增 required anti-regression suite，至少覆蓋 stale CKRS 0.6 cache、metadata-only cache、missing PA runtime、workspace-source/PYTHONPATH fallback、tampered hash、duplicate/ambiguous pinned trees、invalid explicit env、legacy CLI shadow production path、version-only upgrade、AES reimplementation/import bypass、wide/AES-child-mixed/overlapping T209–T225 write_scope、r15 active root/r15 mirror drift、r14 immutable snapshot drift、docs drift、dirty/untracked WIP、self-reported receipt、resealed forged subject、tampered remote asset/readback、missing remote readback 與 release-gate bypass 負例。Harness 對 committed HEAD baseline 必須先 RED/FAIL，對 synthetic fixed fixture 必須 GREEN/PASS；同包需正測 no-grant HOLD_NO_RELEASE 條件式 25/25 PASS。舊 stale 版本斷言與 LF reproducibility tests 必須修正，並納入 child full suite、AES v1 suite、CI/release gate 的 required 集合。"
+    },
+    {
+      "id": "REQ-AES-144",
+      "priority": "P1",
+      "text": "CEE/JIT/prefab shared-owner formalization：以 additive ADR/ownership matrix 與 AMBP/governance/OWNERSHIP-BOUNDARY.json、capability-placement.json 明定 cee_v1.py、jit_v1.py、prefab_v1.py 的單一 owner、canonical path、consumer、import 邊界與不複製規則。預設裁決：三者均為 AES control-plane shared harness，AES Owner 唯一擁有；CEE 僅 DESCRIPTIVE_ONLY 且不作 superiority/release gate；JIT/prefab 僅供 AES orchestration/round_guard/full_scope，CKRS/PA 不得 import 或複製 AES。若 Owner 以明確 CR 將 CEE 移回 Compiler owner，必須同次完成單一 canonical owner、consumer 改接、AES duplicate 移除與 tests/receipts，不得雙重 ownership。Import graph checker 與 ownership tests 必須證明決策，不留模糊 HOLD。"
+    },
+    {
+      "id": "REQ-AES-145",
+      "priority": "P0",
+      "text": "release gate anti-substance-bypass：release gate 必須 fail-closed 要求四元件 substance 證據：AES 控制面、CKRS、PA Compiler、PA FDE 各自 clean commit/tree、immutable tag、runtime/substance diff、child production consumer、full tests/receipts、reproducible package manifest、installed-only E2E 與（取得 release grant 後的）remote readback。任何只有 AES-only tests/自報、版本或 tag 標籤、plugin.json/README、metadata-only cache、archive 存在但無 consumer、dirty WIP、缺 child commit/package/install/remote receipt 均必須 BLOCK，不得寫成 PASS/ACCEPTED；gate 結果須有穩定 error codes 與 rollback/補件指令；CR-INNER-CHAIN-CLOSURE-01 未全關或 Owner HOLD 時不得自動 release。"
+    },
+    {
+      "id": "REQ-AES-146",
+      "priority": "P0",
+      "text": "WIP absorption without completion credit：committed baseline 固定 AES 6d38d96、CKRS 7104d26 （v0.7.0）、PA 6333584（Compiler 0.5.0/FDE 0.4.0）與 r14 bundle digest 3bfb9bf0...。工作區既有 dirty/untracked WIP 只能列為待吸收 patch 候選並映射到 r15 tasks，不得計為已實作或已驗收。施工必須從 clean branch/worktree 開始；dirty tree 或 untracked WIP 在 preflight 必須 FAIL。每一 WIP file 經 owner repo 重新套用、測試並 commit 後才取得 acceptance credit；不得以 stash/工作樹檔案存在、未提交版號或改寫歷史通過。"
+    }
+  ],
+  "requirements_with_links": [
+    {
+      "id": "REQ-AES-131",
+      "priority": "P0",
+      "text": "PA runtime 可安裝化：PA-ASES Blueprint Compiler 0.6.0 與 FDE Stack 0.5.0（或後續新 SemVer；不得重用或覆寫歷史版本） 的每個可發布 plugin 套件（plugin-dist 與 release bundle/可安裝 ZIP/distribution）必須內含 canonical `src/pa_ases` runtime（或等價已核准 `runtime/pa_ases` / wheel payload）、`runtime.json` 必含 `kind=PA_ASES_PLUGIN_RUNTIME`、`plugin_version`、`build_revision`、`runtime_root`、`runtime_digest`（canonical runtime tree digest；不得用不相容的 runtime_tree_sha256-only schema）、完整 CLI entrypoint 與必要檔案；不得只含 plugin.json/skills/references。canonical plugin-dist 輸出固定 `plugin-dist/<plugin_id>.zip`（新 commit 取代 current pointer；歷史 git bytes/tags 不改），release bundle 可另存版本限定副本。乾淨暫存 HOME、非 workspace cwd、無 PYTHONPATH 或 sibling repo 時，從安裝 artifact 載入 pa_ases.{oirp_v1,compiler_v1,sbb_v1,fde_v1,assure_v1,delivery_v1} 必須成功；建置必須 deterministic、LF 正規化、固定 ZIP timestamp，且不得覆寫已發布歷史 ZIP。Owner=PA-ASES；AES 只消費。",
+      "tasks": "T210,T212,T222",
+      "acceptance_cases": "AC-AES-229,AC-AES-230,AC-AES-231",
+      "source_refs": "sources.json O-R15-01/O-R15-02/O-R15-03; research/aes-inner-chain-deep-rca-2026-12-24/deliverable/AES_INNER_CHAIN_DEEP_RCA.md; research/aes-ckrs-loop-rca-2026-12-24/deliverable/AES_CKRS_LOOP_RCA.md; research/aes-inner-chain-remediation-plan-2026-12-24/GOAL.md"
+    },
+    {
+      "id": "REQ-AES-132",
+      "priority": "P0",
+      "text": "child_runtime 決定性解析與 cache：AES child_runtime 必須依 `core/AES.lock.json` 鎖定的 child version/commit/tree/runtime_digest 與明確 root 優先序解析；禁止 reverse-lexicographic 或目錄名猜測命中舊 0.6.0/metadata-only cache。explicit env 指向無效或錯版 root 必須以 CHILD_RUNTIME_INVALID_ENV fail-closed；多個內容不同的 pinned candidates 必須以 CHILD_RUNTIME_AMBIGUOUS 拒絕；缺 runtime 或缺必要模組必須具名失敗；非 pinned root/ambient site-packages 模組必須拒絕或驅逐；同內容多份 cache 可接受，但不得混用不同 digest 或舊 tree。",
+      "tasks": "T216,T222",
+      "acceptance_cases": "AC-AES-232,AC-AES-233,AC-AES-234",
+      "source_refs": "sources.json O-R15-01/O-R15-02/O-R15-03; research/aes-inner-chain-deep-rca-2026-12-24/deliverable/AES_INNER_CHAIN_DEEP_RCA.md; research/aes-ckrs-loop-rca-2026-12-24/deliverable/AES_CKRS_LOOP_RCA.md; research/aes-inner-chain-remediation-plan-2026-12-24/GOAL.md"
+    },
+    {
+      "id": "REQ-AES-133",
+      "priority": "P0",
+      "text": "CKRS production CLI consumption/__version__：CKRS 0.8.0 production CLI（或後續一致的新 SemVer） 的 register 與 實際命令必須註冊並消費 canonical `ckrs_runtime.knowledge_v1`（含 knowledge-v1 store/retrieval 路徑），不得只被 test 或 AES facade import。`plugin.json` version、runtime `__version__`、release manifest、ZIP 內 plugin.json 與 `version`/`capabilities` 讀回必須一致（0.8.0 或後續新 release 自身一致），移除 stale 0.6.x 斷言；舊 duplicate model 只能 deprecated 或委派，不得形成兩套 production 真相。",
+      "tasks": "T213,T214,T222",
+      "acceptance_cases": "AC-AES-235,AC-AES-236,AC-AES-237",
+      "source_refs": "sources.json O-R15-01/O-R15-02/O-R15-03; research/aes-inner-chain-deep-rca-2026-12-24/deliverable/AES_INNER_CHAIN_DEEP_RCA.md; research/aes-ckrs-loop-rca-2026-12-24/deliverable/AES_CKRS_LOOP_RCA.md; research/aes-inner-chain-remediation-plan-2026-12-24/GOAL.md"
+    },
+    {
+      "id": "REQ-AES-134",
+      "priority": "P0",
+      "text": "PA CLI canonical v1 consumption：PA-ASES production CLI/chain（compile、chain、execute、assure、deliver 對應路徑）必須消費 canonical `*_v1` runtime（oirp_v1、compiler_v1、sbb_v1、fde_v1、assure_v1、delivery_v1），並以 compiler_v1.validate_bundle_v1 / v1 receipt 做六 payload fail-closed 驗證；不得讓舊 oirp.py/compiler.py/sbb.py/rca.py/gate.py/deliver.py 成為未標示的第二套 production 真相。相容 wrapper 只能委派 canonical v1；import graph、CLI receipt 與production consumer 必須可證，不能只由 tests 或 AES facade 呼叫。",
+      "tasks": "T211,T222",
+      "acceptance_cases": "AC-AES-238,AC-AES-239,AC-AES-240",
+      "source_refs": "sources.json O-R15-01/O-R15-02/O-R15-03; research/aes-inner-chain-deep-rca-2026-12-24/deliverable/AES_INNER_CHAIN_DEEP_RCA.md; research/aes-ckrs-loop-rca-2026-12-24/deliverable/AES_CKRS_LOOP_RCA.md; research/aes-inner-chain-remediation-plan-2026-12-24/GOAL.md"
+    },
+    {
+      "id": "REQ-AES-135",
+      "priority": "P0",
+      "text": "AMBP write_scope exclusivity + v1/tests scope：r15 additive tasks 必須按 owner/repo 排他：CKRS task 只可寫 AES-CKRS/**，PA task 只可寫 AES-PA-ASES/**，AES task 只可寫 AES/**（且須明確包含 v1/tests/**），AMBP/governance 與 validation 各自獨立 scope；不得再沿用 `src/aes; AES-PA-ASES; AES-CKRS; tests; plugin-dist; release` wide scope 讓 AES 合法吸收 child 實作。v1/tests 必須被至少一組 scoped task 明列；T209–T225 兩兩 scope 不得相同或目錄前綴重疊；checker 對重疊、越界、未列 v1/tests、owner mismatch 必須 fail-closed。active root AMBP/dag.tsv 的歷史 T138–T149 列可由 T218 收斂為 closure-only 單一 repo scope（指向 AMBP/r15/legacy-closure/Txxx.md），不得改動 AMBP/r14 immutable snapshot 的歷史 rows。",
+      "tasks": "T209,T218,T219,T220",
+      "acceptance_cases": "AC-AES-241,AC-AES-242,AC-AES-243",
+      "source_refs": "sources.json O-R15-01/O-R15-02/O-R15-03; research/aes-inner-chain-deep-rca-2026-12-24/deliverable/AES_INNER_CHAIN_DEEP_RCA.md; research/aes-ckrs-loop-rca-2026-12-24/deliverable/AES_CKRS_LOOP_RCA.md; research/aes-inner-chain-remediation-plan-2026-12-24/GOAL.md"
+    },
+    {
+      "id": "REQ-AES-136",
+      "priority": "P1",
+      "text": "CR closure evidence 指向 child：不得再以 AES facade、舊 binding_v1、版本標籤或 AES-only tests 單獨關閉內鏈 CR；所有以 `src/aes/*_v1.py` 或 facade 為 closure evidence 的 CR 必須新增 additive closure amendment，把驗收指向 child canonical module、child production CLI consumer、child tests/receipts、installed-only E2E 與 child remote readback。保留 r14 CR 歷史列 bytes/status 不改寫，以新 CR-INNER-CHAIN-CLOSURE-01 與 amendment mapping 表達 superseding closure；未取得 child 證據前只能 OPEN/HOLD。",
+      "tasks": "T219",
+      "acceptance_cases": "AC-AES-244,AC-AES-245,AC-AES-246",
+      "source_refs": "sources.json O-R15-01/O-R15-02/O-R15-03; research/aes-inner-chain-deep-rca-2026-12-24/deliverable/AES_INNER_CHAIN_DEEP_RCA.md; research/aes-ckrs-loop-rca-2026-12-24/deliverable/AES_CKRS_LOOP_RCA.md; research/aes-inner-chain-remediation-plan-2026-12-24/GOAL.md"
+    },
+    {
+      "id": "REQ-AES-137",
+      "priority": "P1",
+      "text": "AMBP archive/active mirror 政策：AMBP/r14/** 是不可變歷史快照，必須保持 pinned baseline bytes（不得因 r15 修復而修改）；現行 active root AMBP/** 與 AMBP/r15/** 的共用 live 檔案必須 byte-identical。AMBP/MIRROR-SYNC.json 必須列 immutable r14 snapshot digest、active root/r15 mirror 檔案 hash pairs 與 policy；checker 驗 r14 未改、active pairs 相同、無未聲明 mismatch。歷史 CR rows 只能 additive append/accompanying amendment，不得重寫；mirror 不得再用修改 r14 README/CR 來製造一致。",
+      "tasks": "T219",
+      "acceptance_cases": "AC-AES-247,AC-AES-248,AC-AES-249",
+      "source_refs": "sources.json O-R15-01/O-R15-02/O-R15-03; research/aes-inner-chain-deep-rca-2026-12-24/deliverable/AES_INNER_CHAIN_DEEP_RCA.md; research/aes-ckrs-loop-rca-2026-12-24/deliverable/AES_CKRS_LOOP_RCA.md; research/aes-inner-chain-remediation-plan-2026-12-24/GOAL.md"
+    },
+    {
+      "id": "REQ-AES-138",
+      "priority": "P0",
+      "text": "binding_v1 installed cache/runtime hash/receipt：移除 legacy hardcoded `created-by-me-remote`/`ckrs-local` cache 路徑與空 HOME 仍 PASS 的 fail-open；binding/doctor 必須從官方 installed cache/marketplace 或明示 --cache 讀取實際 mount，驗證 pinned version、child commit/tree（dirty=false）、plugin tree digest、canonical runtime 檔案 hash（CKRS knowledge_v1.py、PA 六個 v1 modules 與 runtime.json digest）、package manifest、release receipt 與 archive sha256。missing、metadata-only、stale、tampered、ambiguous 或多 marketplace 必須 FAIL；無 installed cache 最多只能 DEVELOPMENT_ONLY/NOT_INSTALLED，不得 PASS 或當 release evidence。",
+      "tasks": "T217,T222",
+      "acceptance_cases": "AC-AES-250,AC-AES-251,AC-AES-252",
+      "source_refs": "sources.json O-R15-01/O-R15-02/O-R15-03; research/aes-inner-chain-deep-rca-2026-12-24/deliverable/AES_INNER_CHAIN_DEEP_RCA.md; research/aes-ckrs-loop-rca-2026-12-24/deliverable/AES_CKRS_LOOP_RCA.md; research/aes-inner-chain-remediation-plan-2026-12-24/GOAL.md"
+    },
+    {
+      "id": "REQ-AES-139",
+      "priority": "P0",
+      "text": "installed-only non-workspace E2E：在乾淨暫存 HOME、非 workspace cwd、無 sibling AES-CKRS/AES-PA-ASES 與無 PYTHONPATH 的環境，只用官方或授權 installer 安裝四個 release artifact（AES、CKRS、Compiler、FDE）後，必須載入 AES facade 委派 installed child runtime、執行 CKRS production CLI、PA canonical CLI/compile/validate 與 delivery/assure 路徑；所有 loaded module 的 __file__ 必須位於 installed cache/plugin root，不得回退 workspace。缺任一 plugin/runtime 或命中舊 cache 必須 fail-closed；成功收據標 TEST_ENV_ONLY、host_authenticity_verified=false。",
+      "tasks": "T222,T225",
+      "acceptance_cases": "AC-AES-253,AC-AES-254,AC-AES-255",
+      "source_refs": "sources.json O-R15-01/O-R15-02/O-R15-03; research/aes-inner-chain-deep-rca-2026-12-24/deliverable/AES_INNER_CHAIN_DEEP_RCA.md; research/aes-ckrs-loop-rca-2026-12-24/deliverable/AES_CKRS_LOOP_RCA.md; research/aes-inner-chain-remediation-plan-2026-12-24/GOAL.md"
+    },
+    {
+      "id": "REQ-AES-140",
+      "priority": "P0",
+      "text": "child-owned reproducible packaging/archive identity：CKRS 與 PA 的 canonical plugin-dist/<plugin_id>.zip 與 release artifacts 必須由 child-owned builder 產生，具 deterministic bytes、LF 正規化、固定 timestamp、完整 package manifest/report；PA runtime.json 使用 runtime_digest（不可 runtime_tree_sha256-only）；versioned release bundle 可另存 version/build-revision 限定檔名，但不得覆寫已發布歷史 ZIP/hash。release receipt 必綁 source_commit/source_tree/release_tag 與 canonical artifact sha/bytes：CKRS 欄位 plugin_tree_sha256/plugin_manifest_sha256/release_artifact{path,sha256,bytes}；PA kind=PAASESV1OwnerRuntimeReleaseReceipt、runtime_payload_sha256、plugins.<id>.{version,zip_sha256}，路徑 delivery/evidence/v1-owner-runtime-2026-12-24/release-receipt.json。extracted archive tree（依明示 LF policy）必須等於 released plugin tree，cache/install 必須自 archive 解出且 identity 相符，不得以 repo dist 或 AES 重封 ZIP 冒充 child release。plugin.json、runtime/__version__、manifest 與 receipt 必須一致。",
+      "tasks": "T210,T212,T214,T222",
+      "acceptance_cases": "AC-AES-256,AC-AES-257,AC-AES-258",
+      "source_refs": "sources.json O-R15-01/O-R15-02/O-R15-03; research/aes-inner-chain-deep-rca-2026-12-24/deliverable/AES_INNER_CHAIN_DEEP_RCA.md; research/aes-ckrs-loop-rca-2026-12-24/deliverable/AES_CKRS_LOOP_RCA.md; research/aes-inner-chain-remediation-plan-2026-12-24/GOAL.md"
+    },
+    {
+      "id": "REQ-AES-141",
+      "priority": "P0",
+      "text": "child remote publication/readback：CKRS 與 PA child repo 必須有明確且不含憑證的 approved remote/branch/tag 設定。取得另行 Owner release grant 後，把新 commit、immutable tags 與 Release assets 推送；harness 必須實際執行 git ls-remote 觀測 namespaced branch/tag，並實際讀取 Release asset bytes 驗 sha256/bytes 等於 local/package manifest（不得只信本地 JSON 的 status/boolean）。無 grant 時只允許 sealed remote-readback.json 明示 status=HOLD_NO_RELEASE、claimed_published=false、assets=[]、無 remote sha，且不得宣稱已發布；無 grant 卻有 published claim 必須 FAIL。憑證只由 helper 在記憶體使用，secret scan 0 findings。",
+      "tasks": "T215,T222",
+      "acceptance_cases": "AC-AES-259,AC-AES-260,AC-AES-261",
+      "source_refs": "sources.json O-R15-01/O-R15-02/O-R15-03; research/aes-inner-chain-deep-rca-2026-12-24/deliverable/AES_INNER_CHAIN_DEEP_RCA.md; research/aes-ckrs-loop-rca-2026-12-24/deliverable/AES_CKRS_LOOP_RCA.md; research/aes-inner-chain-remediation-plan-2026-12-24/GOAL.md"
+    },
+    {
+      "id": "REQ-AES-142",
+      "priority": "P1",
+      "text": "docs/status sync：更新現行狀態文件（AES README/AGENTS/CLOSEOUT/HANDOFF 由 T224；active AMBP README 與 AMBP/r15 README 由 T219；CKRS README/AGENTS/RELEASE-STATUS/VERSION 由 T214；PA README/AGENTS/QUALIFICATION-STATUS 由 T212）使其準確描述 canonical v1 位置、installed runtime/packaging、版本、測試、限制與 TEST_ENV_ONLY 邊界；不得再稱 runtime 未實作、skills-only、legacy cache 或依賴 workspace。AMBP/r14 是不可變歷史快照，不得修改其 README/CR bytes；只可在 active root/r15 文件說明 r14 immutable 與 MIRROR-SYNC.json。歷史 release notes/evidence 以 additive errata/附註更新，不改寫已發布歷史 bytes；文件不得把 WIP、pytest 綠燈或版本字串當 release 完成。",
+      "tasks": "T212,T214,T224",
+      "acceptance_cases": "AC-AES-262,AC-AES-263,AC-AES-264",
+      "source_refs": "sources.json O-R15-01/O-R15-02/O-R15-03; research/aes-inner-chain-deep-rca-2026-12-24/deliverable/AES_INNER_CHAIN_DEEP_RCA.md; research/aes-ckrs-loop-rca-2026-12-24/deliverable/AES_CKRS_LOOP_RCA.md; research/aes-inner-chain-remediation-plan-2026-12-24/GOAL.md"
+    },
+    {
+      "id": "REQ-AES-143",
+      "priority": "P0",
+      "text": "anti-regression tests/harness：新增 required anti-regression suite，至少覆蓋 stale CKRS 0.6 cache、metadata-only cache、missing PA runtime、workspace-source/PYTHONPATH fallback、tampered hash、duplicate/ambiguous pinned trees、invalid explicit env、legacy CLI shadow production path、version-only upgrade、AES reimplementation/import bypass、wide/AES-child-mixed/overlapping T209–T225 write_scope、r15 active root/r15 mirror drift、r14 immutable snapshot drift、docs drift、dirty/untracked WIP、self-reported receipt、resealed forged subject、tampered remote asset/readback、missing remote readback 與 release-gate bypass 負例。Harness 對 committed HEAD baseline 必須先 RED/FAIL，對 synthetic fixed fixture 必須 GREEN/PASS；同包需正測 no-grant HOLD_NO_RELEASE 條件式 25/25 PASS。舊 stale 版本斷言與 LF reproducibility tests 必須修正，並納入 child full suite、AES v1 suite、CI/release gate 的 required 集合。",
+      "tasks": "T212,T221,T223,T225",
+      "acceptance_cases": "AC-AES-265,AC-AES-266,AC-AES-267",
+      "source_refs": "sources.json O-R15-01/O-R15-02/O-R15-03; research/aes-inner-chain-deep-rca-2026-12-24/deliverable/AES_INNER_CHAIN_DEEP_RCA.md; research/aes-ckrs-loop-rca-2026-12-24/deliverable/AES_CKRS_LOOP_RCA.md; research/aes-inner-chain-remediation-plan-2026-12-24/GOAL.md"
+    },
+    {
+      "id": "REQ-AES-144",
+      "priority": "P1",
+      "text": "CEE/JIT/prefab shared-owner formalization：以 additive ADR/ownership matrix 與 AMBP/governance/OWNERSHIP-BOUNDARY.json、capability-placement.json 明定 cee_v1.py、jit_v1.py、prefab_v1.py 的單一 owner、canonical path、consumer、import 邊界與不複製規則。預設裁決：三者均為 AES control-plane shared harness，AES Owner 唯一擁有；CEE 僅 DESCRIPTIVE_ONLY 且不作 superiority/release gate；JIT/prefab 僅供 AES orchestration/round_guard/full_scope，CKRS/PA 不得 import 或複製 AES。若 Owner 以明確 CR 將 CEE 移回 Compiler owner，必須同次完成單一 canonical owner、consumer 改接、AES duplicate 移除與 tests/receipts，不得雙重 ownership。Import graph checker 與 ownership tests 必須證明決策，不留模糊 HOLD。",
+      "tasks": "T220",
+      "acceptance_cases": "AC-AES-268,AC-AES-269,AC-AES-270",
+      "source_refs": "sources.json O-R15-01/O-R15-02/O-R15-03; research/aes-inner-chain-deep-rca-2026-12-24/deliverable/AES_INNER_CHAIN_DEEP_RCA.md; research/aes-ckrs-loop-rca-2026-12-24/deliverable/AES_CKRS_LOOP_RCA.md; research/aes-inner-chain-remediation-plan-2026-12-24/GOAL.md"
+    },
+    {
+      "id": "REQ-AES-145",
+      "priority": "P0",
+      "text": "release gate anti-substance-bypass：release gate 必須 fail-closed 要求四元件 substance 證據：AES 控制面、CKRS、PA Compiler、PA FDE 各自 clean commit/tree、immutable tag、runtime/substance diff、child production consumer、full tests/receipts、reproducible package manifest、installed-only E2E 與（取得 release grant 後的）remote readback。任何只有 AES-only tests/自報、版本或 tag 標籤、plugin.json/README、metadata-only cache、archive 存在但無 consumer、dirty WIP、缺 child commit/package/install/remote receipt 均必須 BLOCK，不得寫成 PASS/ACCEPTED；gate 結果須有穩定 error codes 與 rollback/補件指令；CR-INNER-CHAIN-CLOSURE-01 未全關或 Owner HOLD 時不得自動 release。",
+      "tasks": "T221,T225",
+      "acceptance_cases": "AC-AES-271,AC-AES-272,AC-AES-273",
+      "source_refs": "sources.json O-R15-01/O-R15-02/O-R15-03; research/aes-inner-chain-deep-rca-2026-12-24/deliverable/AES_INNER_CHAIN_DEEP_RCA.md; research/aes-ckrs-loop-rca-2026-12-24/deliverable/AES_CKRS_LOOP_RCA.md; research/aes-inner-chain-remediation-plan-2026-12-24/GOAL.md"
+    },
+    {
+      "id": "REQ-AES-146",
+      "priority": "P0",
+      "text": "WIP absorption without completion credit：committed baseline 固定 AES 6d38d96、CKRS 7104d26 （v0.7.0）、PA 6333584（Compiler 0.5.0/FDE 0.4.0）與 r14 bundle digest 3bfb9bf0...。工作區既有 dirty/untracked WIP 只能列為待吸收 patch 候選並映射到 r15 tasks，不得計為已實作或已驗收。施工必須從 clean branch/worktree 開始；dirty tree 或 untracked WIP 在 preflight 必須 FAIL。每一 WIP file 經 owner repo 重新套用、測試並 commit 後才取得 acceptance credit；不得以 stash/工作樹檔案存在、未提交版號或改寫歷史通過。",
+      "tasks": "T209,T223,T225",
+      "acceptance_cases": "AC-AES-274,AC-AES-275,AC-AES-276",
+      "source_refs": "sources.json O-R15-01/O-R15-02/O-R15-03; research/aes-inner-chain-deep-rca-2026-12-24/deliverable/AES_INNER_CHAIN_DEEP_RCA.md; research/aes-ckrs-loop-rca-2026-12-24/deliverable/AES_CKRS_LOOP_RCA.md; research/aes-inner-chain-remediation-plan-2026-12-24/GOAL.md"
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "T209",
+      "depends_on": "T208",
+      "write_scope": "AES/AMBP/r15/baseline; AES/AMBP/governance/R15-WIP-ABSORPTION.tsv; AES/v1/tests/test_r15_wip_preflight.py",
+      "expected": "Committed baseline 6d38d96/7104d26/6333584 與 r14 bundle 3bfb9bf0 凍結；dirty/untracked WIP 只列吸收清單且 preflight FAIL，不給完成信用 [REQ:135,146]",
+      "owner": "Main+Governance",
+      "acceptance": "AC-AES-275,AC-AES-276",
+      "rollback": "不改產品 repo；移除本次新增 r15 baseline/preflight 檔，恢復 preflight 文件至上一個 committed 基線；不 reset/rebase 歷史。"
+    },
+    {
+      "task_id": "T210",
+      "depends_on": "T209",
+      "write_scope": "AES-PA-ASES/scripts/build-plugins.py; AES-PA-ASES/plugin-dist/pa-ases-blueprint-compiler; AES-PA-ASES/plugin-dist/pa-ases-fde-stack; AES-PA-ASES/plugin-dist/pa-ases-blueprint-compiler.zip; AES-PA-ASES/plugin-dist/pa-ases-fde-stack.zip; AES-PA-ASES/tests/test_plugin_reproducibility.py; AES-PA-ASES/tests/test_plugins.py",
+      "expected": "兩個 PA plugin build 內含 canonical src/pa_ases、runtime.json digest/version/build revision、完整 entrypoint；deterministic LF ZIP；installed-only 載入成功 [REQ:131,140]",
+      "owner": "PA-ASES Owner+Main",
+      "acceptance": "AC-AES-229,AC-AES-230,AC-AES-256,AC-AES-257",
+      "rollback": "還原 build-plugins.py 與 plugin-dist 至 child HEAD bytes，只刪本次新 build 目錄/未發布產物；不覆寫歷史 ZIP。"
+    },
+    {
+      "task_id": "T211",
+      "depends_on": "T210",
+      "write_scope": "AES-PA-ASES/src/pa_ases; AES-PA-ASES/tests/test_v1_cli_consumption.py; AES-PA-ASES/tests/test_compile_v1.py; AES-PA-ASES/tests/test_legacy_deprecation.py; AES-PA-ASES/tests/test_v1_import_graph.py",
+      "expected": "Production CLI/chain/compile 路徑委派 canonical *_v1 modules 並以 compiler_v1 做六 payload 驗證；舊影子模型移除或 deprecated，import-graph/receipt 可證 [REQ:134]",
+      "owner": "PA-ASES Owner+Main",
+      "acceptance": "AC-AES-238,AC-AES-239,AC-AES-240",
+      "rollback": "revert PA task commit 並重跑 PA full suite；保留舊 wrapper/tests 歷史，不改寫已發布 ZIP/tag。"
+    },
+    {
+      "task_id": "T212",
+      "depends_on": "T210,T211",
+      "write_scope": "AES-PA-ASES/pyproject.toml; AES-PA-ASES/tests/test_plugin_runtime_packaging.py; AES-PA-ASES/delivery/evidence/v1-owner-runtime-2026-12-24/release-receipt.json; AES-PA-ASES/README.md; AES-PA-ASES/AGENTS.md; AES-PA-ASES/QUALIFICATION-STATUS.md; AES-PA-ASES/scripts/build-plugin-receipt.py; AES-PA-ASES/plugin-dist/plugin-package-manifests.json; AES-PA-ASES/delivery/evidence/v1-owner-runtime-2026-12-24/pytest.txt; AES-PA-ASES/delivery/evidence/v1-owner-runtime-2026-12-24/pytest-receipt.json; AES-PA-ASES/tests/test_build_plugin_receipt.py; AES-PA-ASES/delivery/RELEASE-2026-12-24-V2.md",
+      "expected": "Installed package/entrypoint metadata、release receipt、artifact tests 與 PA status docs 證明無 workspace import 且 v1 module 完整；版本/hash 與證據一致 [REQ:131,140,142,143]",
+      "owner": "PA-ASES Owner+Validation",
+      "acceptance": "AC-AES-231,AC-AES-258,AC-AES-265",
+      "rollback": "移除新測試並還原 pyproject 至 child HEAD；保留失敗 raw 與 RCA，不改歷史 release bytes。"
+    },
+    {
+      "task_id": "T213",
+      "depends_on": "T209",
+      "write_scope": "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/builtin.py; AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_cli.py; AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/__init__.py; AES-CKRS/plugin-dist/ckrs/tests/test_knowledge_cli.py; AES-CKRS/plugin-dist/ckrs/tests/test_c01.py; AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py; AES-CKRS/plugin-dist/ckrs/tests/test_runtime_version_contract.py; AES-CKRS/plugin-dist/ckrs/tests/test_aes_r7_candidate.py",
+      "expected": "CKRS production CLI 註冊並消費 knowledge_v1；runtime __version__ 與 plugin.json 0.8.0 一致；stale 0.6 斷言移除，version/capabilities 測試通過 [REQ:133]",
+      "owner": "CKRS Owner+Main",
+      "acceptance": "AC-AES-235,AC-AES-236,AC-AES-237",
+      "rollback": "revert CKRS task commit 並重跑 CKRS full suite；保留 0.6.0 歷史檔與舊 tag，不修改已發布 ZIP。"
+    },
+    {
+      "task_id": "T214",
+      "depends_on": "T213",
+      "write_scope": "AES-CKRS/scripts/build_release.py; AES-CKRS/plugin-dist/ckrs/plugin.json; AES-CKRS/releases/r15; AES-CKRS/releases/ckrs-0.8.0-skills-plugin.zip; AES-CKRS/releases/ckrs-0.8.0-release-receipt.json; AES-CKRS/tests/integration/test_release_identity.py; AES-CKRS/README.md; AES-CKRS/AGENTS.md; AES-CKRS/RELEASE-STATUS.md; AES-CKRS/VERSION.json; AES-CKRS/releases/ckrs-0.8.0-package-manifest.json; AES-CKRS/releases/ckrs-0.8.0-package-report.json; AES-CKRS/releases/ckrs-0.8.0-pytest.txt; AES-CKRS/releases/ckrs-0.8.0-pytest-receipt.json",
+      "expected": "CKRS child builder 產生 unversioned canonical ZIP + deterministic manifest/receipt/report；runtime __version__=0.8.0；receipt 綁 source_commit/source_tree/release_tag v0.8.0/plugin_tree_sha256/plugin_manifest_sha256/release_artifact{path,sha256,bytes}；解壓 tree 與 plugin-dist LF policy 一致；install probe 使用 archive；CKRS status docs/VERSION 同步 [REQ:133,140,142]",
+      "owner": "CKRS Owner+Main",
+      "acceptance": "AC-AES-237,AC-AES-256,AC-AES-257,AC-AES-258",
+      "rollback": "只刪新 r15 產物並還原 builder/manifest 至 child HEAD；保留先前 0.7.0 ZIP/tag/receipt。"
+    },
+    {
+      "task_id": "T215",
+      "depends_on": "T211,T212,T214",
+      "write_scope": "AES/evidence/r15/remote; AES/evidence/r15/release-grant.json",
+      "expected": "取得另行 Owner release grant 後從 child repo push 新 commit/immutable namespaced tags/Release assets，並以真實 git ls-remote 與實際 asset bytes 寫入 AES/evidence/r15/remote 與 remote-readback；未取得 grant 時只寫明示 HOLD_NO_RELEASE receipt，不得宣稱 published [REQ:141]",
+      "owner": "Release+Main",
+      "acceptance": "AC-AES-259,AC-AES-260,AC-AES-261",
+      "rollback": "未取得 grant 僅撤回 staging 計畫/新 staging receipt；已 push 的新 tag 以 Owner 核准新版本 revert，不 force-push、不移動既存 tags。"
+    },
+    {
+      "task_id": "T216",
+      "depends_on": "T209",
+      "write_scope": "AES/src/aes/child_runtime.py; AES/v1/tests/test_inner_chain_runtime_resolution.py; AES/v1/tests/test_req_132_negative.py; AES/src/aes/runtime_distribution.py; AES/core/runtime-bindings.json; AES/v1/tests/test_ownership_inner_chain.py",
+      "expected": "Lock-pinned deterministic resolver 拒絕 stale 0.6/metadata/invalid env/ambiguous/corrupt root 與 ambient site-packages；同內容多 copy 可接受，正反/audit 測試通過 [REQ:132]",
+      "owner": "AES Owner+Main",
+      "acceptance": "AC-AES-232,AC-AES-233,AC-AES-234",
+      "rollback": "還原 child_runtime.py 與 v1 tests 至 AES HEAD，保留 negative raw 作 RCA；不改寫歷史產品證據。"
+    },
+    {
+      "task_id": "T217",
+      "depends_on": "T210,T216",
+      "write_scope": "AES/src/aes/binding_v1.py; AES/src/aes/doctor.py; AES/src/aes/cli.py; AES/v1/tests/test_req_138_positive.py; AES/v1/tests/test_req_138_negative.py; AES/v1/tests/test_req_107_positive.py; AES/v1/tests/test_req_107_negative.py; AES/v1/tests/test_req_129_negative.py; AES/v1/tests/test_runtime_distribution_negative.py; AES/tests/test_doctor_installed_runtime.py",
+      "expected": "binding/doctor 讀實際 installed cache/marketplace，驗 child commit/tree/runtime hash/archive/release receipt；empty HOME/metadata/tampered fail-closed，最多 DEVELOPMENT_ONLY [REQ:138]",
+      "owner": "AES Owner+Main",
+      "acceptance": "AC-AES-250,AC-AES-251,AC-AES-252",
+      "rollback": "revert AES task commit；保留上一版 binding receipt 為歷史，不覆寫舊 evidence。"
+    },
+    {
+      "task_id": "T218",
+      "depends_on": "T209",
+      "write_scope": "AES/AMBP/sources.json; AES/AMBP/dag.tsv; AES/AMBP/acceptance/cases.tsv; AES/AMBP/blueprint; AES/AMBP/bundle; AES/AMBP/traceability; AES/AMBP/OWNER-AUTHORIZATION-2026-12-24-r15-inner-chain-closure.md; AES/AMBP/r15/sources.json; AES/AMBP/r15/dag.tsv; AES/AMBP/r15/acceptance/cases.tsv; AES/AMBP/r15/blueprint; AES/AMBP/r15/bundle; AES/AMBP/r15/additive-requirements.json; AES/AMBP/r15/additive-requirements.tsv; AES/AMBP/r15/dag-additive.tsv; AES/AMBP/r15/acceptance-additive.tsv; AES/AMBP/r15/traceability-additive.tsv; AES/AMBP/r15/openspec; AES/v1/tests/test_r15_write_scope_exclusivity.py",
+      "expected": "r14 130/208/228 snapshot 全保留且不改；active root DAG 歷史 T138-T149 收斂為 closure-only scope（指向 AMBP/r15/legacy-closure），additive r15 T209-T225 無 broad/overlap/owner-mix、明列 v1/tests、無 orphan；root/r15 active mirror 同步；overlap/越界 checker fail-closed [REQ:135,137]",
+      "owner": "Main+Governance",
+      "acceptance": "AC-AES-241,AC-AES-242,AC-AES-243",
+      "rollback": "刪除本次新增 r15 目錄與 checker test，保留 r14 sources/bundle 原 bytes；不刪歷史資料。"
+    },
+    {
+      "task_id": "T219",
+      "depends_on": "T218",
+      "write_scope": "AES/AMBP/README.md; AES/AMBP/IMPLEMENTATION-ENTRY.md; AES/AMBP/MIRROR-SYNC.json; AES/AMBP/governance/CR-REGISTER.tsv; AES/AMBP/governance/CR-REGISTER.md; AES/AMBP/governance/CR-INNER-CHAIN-CLOSURE-01.md; AES/AMBP/governance/CR-CLOSURE-AMENDMENT-R15.tsv; AES/AMBP/r15/README.md; AES/AMBP/r15/governance/CR-REGISTER.tsv; AES/AMBP/r15/governance/CR-REGISTER.md; AES/AMBP/r15/governance/CR-INNER-CHAIN-CLOSURE-01.md; AES/AMBP/r15/governance/CR-CLOSURE-AMENDMENT-R15.tsv",
+      "expected": "Append CR-INNER-CHAIN-CLOSURE-01 與 CR-CLOSURE-AMENDMENT-R15.tsv 指向存在 child canonical module/test/receipt、無 AES facade；MIRROR-SYNC 記錄 immutable r14 baseline+diffs 與 active root/r15 hash pairs；root/r15 README/CR 同步且不修改 r14 任何檔案 [REQ:136,137,142]",
+      "owner": "Main+Governance",
+      "acceptance": "AC-AES-244,AC-AES-245,AC-AES-246,AC-AES-247,AC-AES-248,AC-AES-249",
+      "rollback": "移除追加 CR row/amendment/mirror manifest，還原 README 至 r14 committed 版本；不得刪除未變更的 r14 歷史。"
+    },
+    {
+      "task_id": "T220",
+      "depends_on": "T209,T218",
+      "write_scope": "AES/AMBP/governance/ADR-R15-SHARED-OWNER.md; AES/AMBP/governance/OWNERSHIP-MATRIX-R15.tsv; AES/AMBP/governance/OWNERSHIP-BOUNDARY.json; AES/AMBP/governance/capability-placement.json; AES/src/aes/governance_v1.py; AES/v1/tests/test_req_144_positive.py; AES/v1/tests/test_req_144_negative.py; AES/v1/tests/test_req_144_audit.py",
+      "expected": "ADR/matrix/OWNERSHIP-BOUNDARY.json/capability-placement.json 明定 CEE/JIT/prefab 與六個 child capability 的單一 owner/consumer/import boundary；tests 拒 duplicate/unowned import [REQ:144]",
+      "owner": "Main+Architecture Owner",
+      "acceptance": "AC-AES-268,AC-AES-269,AC-AES-270",
+      "rollback": "revert ADR/matrix/governance_v1 change 至 HEAD；保留 review 失敗證據為歷史。"
+    },
+    {
+      "task_id": "T221",
+      "depends_on": "T210,T211,T213,T214,T216,T217,T220",
+      "write_scope": "AES/src/aes/release_gate_r15.py; AES/scripts/release_gate_r15.py; AES/v1/tests/test_req_145_positive.py; AES/v1/tests/test_req_145_negative.py; AES/v1/tests/test_req_145_audit.py",
+      "expected": "Fail-closed release gate 檢查四元件 commit/tag/runtime/substance diff/consumer/tests/packages/install/readback；AES-only、version-only、cache-only、dirty WIP、self-report bypass 全 BLOCK [REQ:145]",
+      "owner": "AES Owner+Main",
+      "acceptance": "AC-AES-271,AC-AES-272,AC-AES-273",
+      "rollback": "revert gate files 並停止宣稱 release；保留 failed raw、不得刪除失敗證據或降級 gate。"
+    },
+    {
+      "task_id": "T222",
+      "depends_on": "T210,T211,T212,T213,T214,T215,T216,T217",
+      "write_scope": "AES/scripts/r15_installed_only_e2e.py; AES/v1/tests/test_req_139_positive.py; AES/v1/tests/test_req_139_negative.py; AES/evidence/r15/installed-e2e; AES/tests/test_cli_and_isolation.py; AES/tests/test_installed_only_e2e.py",
+      "expected": "Clean temp HOME/non-workspace cwd 安裝四 artifact，執行 AES facades 與 CKRS/PA production CLIs，loaded paths 僅 installed root；missing/stale/tampered fail [REQ:139,131,132,133,134,138,140,141]",
+      "owner": "Validation+Main",
+      "acceptance": "AC-AES-253,AC-AES-254,AC-AES-255,AC-AES-229",
+      "rollback": "只移除本次 r15 e2e harness/temp HOME receipts；不改產品檔；保留任何失敗 raw。"
+    },
+    {
+      "task_id": "T223",
+      "depends_on": "T209,T210,T211,T212,T213,T214,T216,T217,T218,T219,T220,T221,T222",
+      "write_scope": "AES/v1/tests/test_r15_anti_regression.py; AES/v1/tests/test_r15_baseline_red_fixed_green.py; AES/tests/test_r15_release_gate_matrix.py; AES/evidence/r15/anti-regression",
+      "expected": "Required suite 覆蓋 16 REQ；committed HEAD baseline RED、fixed fixture GREEN、negative mutants FAIL；含 stale cache/missing PA/duplicate model/wide scope/mirror/docs drift/dirty WIP/self-report [REQ:143]",
+      "owner": "Validation+Main",
+      "acceptance": "AC-AES-265,AC-AES-266,AC-AES-267,AC-AES-275",
+      "rollback": "只移除新 r15 tests/harness 輸出；保留 baseline RED raw；不還原或刪除歷史證據。"
+    },
+    {
+      "task_id": "T224",
+      "depends_on": "T215,T218,T219,T222",
+      "write_scope": "AES/README.md; AES/AGENTS.md; AES/CLOSEOUT.md; AES/HANDOFF.md",
+      "expected": "AES 現行 docs 與 errata 同步 canonical v1/packaging/installed/版本/限制及 TEST_ENV_ONLY 邊界；CKRS/PA docs 已由 T214/T212 更新；不以 WIP/版本字串宣稱完成，歷史 bytes 不改 [REQ:142]",
+      "owner": "Main+Docs",
+      "acceptance": "AC-AES-262,AC-AES-263,AC-AES-264",
+      "rollback": "還原 docs 至 committed 文字並移除新增 errata；保留歷史 release notes。"
+    },
+    {
+      "task_id": "T225",
+      "depends_on": "T209,T210,T211,T212,T213,T214,T215,T216,T217,T218,T219,T220,T221,T222,T223,T224",
+      "write_scope": "AES/evidence/r15/final-acceptance; AES/core/AES.lock.json; AES/core/profiles/aes-joint.json; AES/DELIVERY-MANIFEST.json; AES/RELEASE-v1.1.0.md; AES/release/aes-1.1.0-plugin.zip; AES/plugin-dist/aes; AES/evidence/v1/delivery/remote-readback.json; AES/evidence/remediation/receipt.json; AES/evidence/remediation/raw; AES/evidence/remediation/substance-dashboard.json; AES/evidence/v1/governance/substance-dashboard.json; AES/AMBP/evidence/substance-dashboard.json; AES/scripts/build_gpt_release.py; AES/scripts/verify_release_readback.py; AES/gpt-upgrade-2026-12-24-v110; AES/core/release-pin.json; AES/evidence/v1/delivery/install-readback.json; AES/evidence/v1/delivery/rollback-receipt.json; AES/evidence/v1/delivery/lkg.json; AES/evidence/v1/delivery/reinstall-readback.json; AES/evidence/remediation/subject",
+      "expected": "Clean-branch 全量 replay：all AC pass、child suites/receipts/install/remote gate 齊全或明示 HOLD_NO_RELEASE；dirty WIP/missing grant 卻宣稱發布必 BLOCK；final receipt 由獨立 receiver/PA consume 可重算並標 TEST_ENV_ONLY [REQ:139,143,145,146]",
+      "owner": "Main+Reviewer",
+      "acceptance": "AC-AES-271,AC-AES-273,AC-AES-274,AC-AES-276",
+      "rollback": "只撤回本次新增 final-acceptance/manifest 檔；任何 gate 失敗保持 OPEN/HOLD，不以 rollback 當通過。"
+    }
+  ],
+  "acceptance_cases": [
+    {
+      "id": "AC-AES-229",
+      "requirement": "REQ-AES-131",
+      "kind": "positive",
+      "expected": "REQ-AES-131 positive: Compiler/FDE plugin-dist 與新 ZIP 均含 src/pa_ases、runtime.json 與六個 v1 runtime；clean temp HOME/non-workspace 載入全部 module 成功，ZIP 可重現且不覆寫舊檔。",
+      "verification": "planned:v1/tests/test_req_131_positive.py::test_req_131_positive"
+    },
+    {
+      "id": "AC-AES-230",
+      "requirement": "REQ-AES-131",
+      "kind": "negative",
+      "expected": "REQ-AES-131 negative: 任一 plugin 只有 skills/references、缺 runtime.json/必要 module、tampered digest、依賴 workspace/PYTHONPATH 或在非 pinned env 可載入 → RELEASE BLOCK。",
+      "verification": "planned:v1/tests/test_req_131_negative.py::test_req_131_negative"
+    },
+    {
+      "id": "AC-AES-231",
+      "requirement": "REQ-AES-131",
+      "kind": "audit",
+      "expected": "REQ-AES-131 audit: 兩個 PA plugin artifact 的檔案清單、runtime_digest、manifest、ZIP bytes 與 installed-only import 收據交叉一致且無 workspace 路徑。",
+      "verification": "planned:v1/tests/test_ambp_r15_final_audit.py::test_req_aes_131_audit"
+    },
+    {
+      "id": "AC-AES-232",
+      "requirement": "REQ-AES-132",
+      "kind": "positive",
+      "expected": "REQ-AES-132 positive: lock-pinned version/tree/digest 在舊 0.6 cache、新 pinned cache、明示 env 與同內容多 copy 下選到唯一有效 runtime，load path 位於 pinned root。",
+      "verification": "planned:v1/tests/test_req_132_positive.py::test_req_132_positive"
+    },
+    {
+      "id": "AC-AES-233",
+      "requirement": "REQ-AES-132",
+      "kind": "negative",
+      "expected": "REQ-AES-132 negative: metadata-only 0.6、錯誤 tree/hash、invalid explicit env、兩個內容不同的 pinned candidates、ambient site-packages 或缺少必要 module → named fail-closed error。",
+      "verification": "planned:v1/tests/test_req_132_negative.py::test_req_132_negative"
+    },
+    {
+      "id": "AC-AES-234",
+      "requirement": "REQ-AES-132",
+      "kind": "audit",
+      "expected": "REQ-AES-132 audit: cache 解析決策記錄 pinned version/tree/digest、candidate 清單與選中 root；所有來源與 child lock/commit 一致，無 reverse-lexicographic fallback。",
+      "verification": "planned:v1/tests/test_ambp_r15_final_audit.py::test_req_aes_132_audit"
+    },
+    {
+      "id": "AC-AES-235",
+      "requirement": "REQ-AES-133",
+      "kind": "positive",
+      "expected": "REQ-AES-133 positive: CKRS production CLI 註冊並實際執行 knowledge-v1 command/store path，plugin.json、__version__、manifest、ZIP 與 version/capabilities 全一致為 0.8.0。",
+      "verification": "planned:v1/tests/test_req_133_positive.py::test_req_133_positive"
+    },
+    {
+      "id": "AC-AES-236",
+      "requirement": "REQ-AES-133",
+      "kind": "negative",
+      "expected": "REQ-AES-133 negative: knowledge_v1 僅被 test/facade import、CLI 無 production consumer、__version__ 仍 0.6.0、ZIP/manifest 版本不一致或 stale 0.6 測試仍斷言 → FAIL。",
+      "verification": "planned:v1/tests/test_req_133_negative.py::test_req_133_negative"
+    },
+    {
+      "id": "AC-AES-237",
+      "requirement": "REQ-AES-133",
+      "kind": "audit",
+      "expected": "REQ-AES-133 audit: CKRS source/import graph/CLI raw receipt/package manifest/ZIP 五方對照一致，production consumer 數大於 0 且非 test-only。",
+      "verification": "planned:v1/tests/test_ambp_r15_final_audit.py::test_req_aes_133_audit"
+    },
+    {
+      "id": "AC-AES-238",
+      "requirement": "REQ-AES-134",
+      "kind": "positive",
+      "expected": "REQ-AES-134 positive: PA production compile/chain/CLI 路徑呼叫 canonical *_v1 modules 並產生 validation/consumer receipt；compatibility wrapper 明確只委派。",
+      "verification": "planned:v1/tests/test_req_134_positive.py::test_req_134_positive"
+    },
+    {
+      "id": "AC-AES-239",
+      "requirement": "REQ-AES-134",
+      "kind": "negative",
+      "expected": "REQ-AES-134 negative: 標準 CLI/chain 仍走舊 oirp/compiler/sbb/rca/gate/deliver 影子模型、無 v1 validation receipt、或只有 tests/AES facade 使用 *_v1 → FAIL。",
+      "verification": "planned:v1/tests/test_req_134_negative.py::test_req_134_negative"
+    },
+    {
+      "id": "AC-AES-240",
+      "requirement": "REQ-AES-134",
+      "kind": "audit",
+      "expected": "REQ-AES-134 audit: PA production import graph 與 CLI receipt 證明六個 v1 modules 均有 production consumer，duplicate legacy path 已移除或標示 deprecated 且不參與決策。",
+      "verification": "planned:v1/tests/test_ambp_r15_final_audit.py::test_req_aes_134_audit"
+    },
+    {
+      "id": "AC-AES-241",
+      "requirement": "REQ-AES-135",
+      "kind": "positive",
+      "expected": "REQ-AES-135 positive: root active T209-T225 每 task 只有單一 owner/repo scope、無 broad/overlap；active T138-T149 已收斂為 closure-only 或保持有效單一 repo scope；AES/v1/tests 被明列；r14 snapshot 130/208/228 全保留且 additive compile 有效。",
+      "verification": "planned:v1/tests/test_req_135_positive.py::test_req_135_positive"
+    },
+    {
+      "id": "AC-AES-242",
+      "requirement": "REQ-AES-135",
+      "kind": "negative",
+      "expected": "REQ-AES-135 negative: task scope 跨 AES/PA/CKRS、未列 v1/tests、owner mismatch、任兩 task scope 重疊（含目錄前綴）、改動 r14 rows 或產生 orphan task/AC → FAIL_CLOSED。",
+      "verification": "planned:v1/tests/test_req_135_negative.py::test_req_135_negative"
+    },
+    {
+      "id": "AC-AES-243",
+      "requirement": "REQ-AES-135",
+      "kind": "audit",
+      "expected": "REQ-AES-135 audit: 對 16 REQ/17 task/48 AC 做雙向 trace 與 scope 聯集/交集檢查，overlap=0、out-of-repo=0、orphan=0、v1/tests covered=true。",
+      "verification": "planned:v1/tests/test_ambp_r15_final_audit.py::test_req_aes_135_audit"
+    },
+    {
+      "id": "AC-AES-244",
+      "requirement": "REQ-AES-136",
+      "kind": "positive",
+      "expected": "REQ-AES-136 positive: CR-CLOSURE-AMENDMENT-R15.tsv 與 CR-INNER-CHAIN-CLOSURE-01 將受影響 CR closure 指向存在且實際的 child canonical module、child production consumer/test、child receipt 與 installed E2E/readback；r14 CR 歷史列不改。",
+      "verification": "planned:v1/tests/test_req_136_positive.py::test_req_136_positive"
+    },
+    {
+      "id": "AC-AES-245",
+      "requirement": "REQ-AES-136",
+      "kind": "negative",
+      "expected": "REQ-AES-136 negative: 仍以 src/aes/*_v1 facade、trust_anchors.py、舊 binding_v1、版本字串或 AES-only test 單獨 CLOSED、引用不存在的 child path、覆寫歷史 r14 CR 列或省去 child/test/receipt 證據 → HOLD/FAIL。",
+      "verification": "planned:v1/tests/test_req_136_negative.py::test_req_136_negative"
+    },
+    {
+      "id": "AC-AES-246",
+      "requirement": "REQ-AES-136",
+      "kind": "audit",
+      "expected": "REQ-AES-136 audit: 每個受影響 CR 均有 child 路徑/task/AC/receipt 對照；歷史 bytes 未變，未完成者狀態為 OPEN/HOLD 而非 CLOSED。",
+      "verification": "planned:v1/tests/test_ambp_r15_final_audit.py::test_req_aes_136_audit"
+    },
+    {
+      "id": "AC-AES-247",
+      "requirement": "REQ-AES-137",
+      "kind": "positive",
+      "expected": "REQ-AES-137 positive: AMBP/MIRROR-SYNC.json 聲明 immutable r14 snapshot baseline commit 與全檔案 sha256、active root/r15 mirror hash pairs；r14 與 baseline bytes 相符，root 與 r15 逐檔 byte-identical。",
+      "verification": "planned:v1/tests/test_req_137_positive.py::test_req_137_positive"
+    },
+    {
+      "id": "AC-AES-248",
+      "requirement": "REQ-AES-137",
+      "kind": "negative",
+      "expected": "REQ-AES-137 negative: 任一共用 active root/r15 檔案 hash/bytes 不同、r14 檔案與 baseline/manifest 不同、未申報 hash pair、symlink 或改寫 r14 sources/bundle/README/CR → FAIL。",
+      "verification": "planned:v1/tests/test_req_137_negative.py::test_req_137_negative"
+    },
+    {
+      "id": "AC-AES-249",
+      "requirement": "REQ-AES-137",
+      "kind": "audit",
+      "expected": "REQ-AES-137 audit: manifest 逐檔重算 sha256，active root/r15 mismatch=0、undeclared active pair=0、r14 baseline commit 物件存在且 bytes unchanged=true。",
+      "verification": "planned:v1/tests/test_ambp_r15_final_audit.py::test_req_aes_137_audit"
+    },
+    {
+      "id": "AC-AES-250",
+      "requirement": "REQ-AES-138",
+      "kind": "positive",
+      "expected": "REQ-AES-138 positive: binding/doctor 讀取實際 installed cache/marketplace，驗證 version/commit/tree/runtime hashes/archive/release receipt 並在真實 mount 產生 PASS receipt。",
+      "verification": "planned:v1/tests/test_req_138_positive.py::test_req_138_positive"
+    },
+    {
+      "id": "AC-AES-251",
+      "requirement": "REQ-AES-138",
+      "kind": "negative",
+      "expected": "REQ-AES-138 negative: 空 HOME、legacy hardcoded cache、metadata-only、stale 0.6、tampered runtime hash、dirty child、缺 receipt 或 conflict marketplace → FAIL，不得以 workspace-only 宣稱 installed PASS。",
+      "verification": "planned:v1/tests/test_req_138_negative.py::test_req_138_negative"
+    },
+    {
+      "id": "AC-AES-252",
+      "requirement": "REQ-AES-138",
+      "kind": "audit",
+      "expected": "REQ-AES-138 audit: doctor/binding raw receipt 記錄實際 cache path、runtime hashes、commit/tree、archive/receipt digests；無 hardcoded legacy path，空 HOME 結果非 PASS。",
+      "verification": "planned:v1/tests/test_ambp_r15_final_audit.py::test_req_aes_138_audit"
+    },
+    {
+      "id": "AC-AES-253",
+      "requirement": "REQ-AES-139",
+      "kind": "positive",
+      "expected": "REQ-AES-139 positive: 乾淨 TEMP HOME、非 workspace cwd、無 PYTHONPATH/sibling 時，四個 installed plugin 可完成 AES facade、CKRS CLI、PA CLI/compile/validate/assure 的 installed-only E2E。",
+      "verification": "planned:v1/tests/test_req_139_positive.py::test_req_139_positive"
+    },
+    {
+      "id": "AC-AES-254",
+      "requirement": "REQ-AES-139",
+      "kind": "negative",
+      "expected": "REQ-AES-139 negative: 任一 runtime 來自 workspace/sibling/site-packages、cache 缺 PA runtime 或命中舊 0.6、tampered package、或使用測試 stub 冒充 child consumer → FAIL_CLOSED。",
+      "verification": "planned:v1/tests/test_req_139_negative.py::test_req_139_negative"
+    },
+    {
+      "id": "AC-AES-255",
+      "requirement": "REQ-AES-139",
+      "kind": "audit",
+      "expected": "REQ-AES-139 audit: E2E raw 記錄所有 loaded module __file__ 均在 temp installed root，四 plugin version/digest 與 manifest 一致，receipt 標 TEST_ENV_ONLY 且 host_authenticity_verified=false。",
+      "verification": "planned:v1/tests/test_ambp_r15_final_audit.py::test_req_aes_139_audit"
+    },
+    {
+      "id": "AC-AES-256",
+      "requirement": "REQ-AES-140",
+      "kind": "positive",
+      "expected": "REQ-AES-140 positive: child builder 產生 deterministic LF ZIP + manifest/report；解壓 tree 與 plugin-dist 明示 policy 一致；install 從 archive 解出且 identity 相符。",
+      "verification": "planned:v1/tests/test_req_140_positive.py::test_req_140_positive"
+    },
+    {
+      "id": "AC-AES-257",
+      "requirement": "REQ-AES-140",
+      "kind": "negative",
+      "expected": "REQ-AES-140 negative: AES 重封、repo dist 冒充 archive install、ZIP 解壓 tree≠source、timestamp/換行不穩定、覆寫歷史 ZIP 或 plugin.json/runtime/manifest 版本不一致 → FAIL。",
+      "verification": "planned:v1/tests/test_req_140_negative.py::test_req_140_negative"
+    },
+    {
+      "id": "AC-AES-258",
+      "requirement": "REQ-AES-140",
+      "kind": "audit",
+      "expected": "REQ-AES-140 audit: CKRS/PA archive sha、manifest sha、source tree、extracted tree、installed cache tree 與 commit 可重算一致，歷史 artifact hash 未改變。",
+      "verification": "planned:v1/tests/test_ambp_r15_final_audit.py::test_req_aes_140_audit"
+    },
+    {
+      "id": "AC-AES-259",
+      "requirement": "REQ-AES-141",
+      "kind": "positive",
+      "expected": "REQ-AES-141 positive: 取得另行 Owner release grant 後，child remote refs/tags/Release assets 的 commit/tree/ZIP sha 與 local/readback 一致且無 secret 外洩。",
+      "verification": "planned:v1/tests/test_req_141_positive.py::test_req_141_positive"
+    },
+    {
+      "id": "AC-AES-260",
+      "requirement": "REQ-AES-141",
+      "kind": "negative",
+      "expected": "REQ-AES-141 negative: 未取得 grant 即 push/release、移動舊 tag/main、remote readback 缺 commit/asset/hash、只上傳 asset 無 git ref 血緣或 secret scan finding → HOLD/FAIL。",
+      "verification": "planned:v1/tests/test_req_141_negative.py::test_req_141_negative"
+    },
+    {
+      "id": "AC-AES-261",
+      "requirement": "REQ-AES-141",
+      "kind": "audit",
+      "expected": "REQ-AES-141 audit: publication receipt 列 remote URL/refs/commit/tree/tag/asset digests 與 grant id，readback 全相符且 secret scan 0 findings。",
+      "verification": "planned:v1/tests/test_ambp_r15_final_audit.py::test_req_aes_141_audit"
+    },
+    {
+      "id": "AC-AES-262",
+      "requirement": "REQ-AES-142",
+      "kind": "positive",
+      "expected": "REQ-AES-142 positive: AES README/AGENTS/CLOSEOUT/HANDOFF、AMBP active/r15 README、CKRS README/AGENTS/RELEASE-STATUS/VERSION 與 PA README/AGENTS/QUALIFICATION-STATUS 同步描述 canonical v1、installed runtime、版本、production consumer、測試與 TEST_ENV_ONLY 邊界；r14 snapshot 不改字。",
+      "verification": "planned:v1/tests/test_req_142_positive.py::test_req_142_positive"
+    },
+    {
+      "id": "AC-AES-263",
+      "requirement": "REQ-AES-142",
+      "kind": "negative",
+      "expected": "REQ-AES-142 negative: 文件仍稱 runtime 未實作/skills-only/legacy cache、把 WIP/版本字串/pytest 當 release、缺少 child 文件或改寫歷史/r14 bytes → FAIL。",
+      "verification": "planned:v1/tests/test_req_142_negative.py::test_req_142_negative"
+    },
+    {
+      "id": "AC-AES-264",
+      "requirement": "REQ-AES-142",
+      "kind": "audit",
+      "expected": "REQ-AES-142 audit: AES/AMBP/CKRS/PA 文件與 VERSION.json、實際 package/版本/receipt 交叉比對，stale claim=0；r14 snapshot bytes unchanged=true；TEST_ENV_ONLY 邊界存在。",
+      "verification": "planned:v1/tests/test_ambp_r15_final_audit.py::test_req_aes_142_audit"
+    },
+    {
+      "id": "AC-AES-265",
+      "requirement": "REQ-AES-143",
+      "kind": "positive",
+      "expected": "REQ-AES-143 positive: required suite 對 committed HEAD baseline 呈現 RED、對 synthetic fixed fixture 呈現 GREEN，所有新增正反/audit 節點可重現。",
+      "verification": "planned:v1/tests/test_req_143_positive.py::test_req_143_positive"
+    },
+    {
+      "id": "AC-AES-266",
+      "requirement": "REQ-AES-143",
+      "kind": "negative",
+      "expected": "REQ-AES-143 negative: 任一 negative mutant（stale cache、missing PA、shadow model、wide scope、mirror/docs drift、dirty WIP、self-report、missing readback）仍 PASS，或 baseline 未先 RED → FAIL。",
+      "verification": "planned:v1/tests/test_req_143_negative.py::test_req_143_negative"
+    },
+    {
+      "id": "AC-AES-267",
+      "requirement": "REQ-AES-143",
+      "kind": "audit",
+      "expected": "REQ-AES-143 audit: 產生 baseline-red 與 fixed-green raw 清單、pytest 節點計數、mutant map；所有 16 REQ 至少各有 positive/negative/audit 節點且 CI/release required。",
+      "verification": "planned:v1/tests/test_ambp_r15_final_audit.py::test_req_aes_143_audit"
+    },
+    {
+      "id": "AC-AES-268",
+      "requirement": "REQ-AES-144",
+      "kind": "positive",
+      "expected": "REQ-AES-144 positive: ADR/matrix 明定 cee_v1/jit_v1/prefab_v1 單一 owner、canonical path、consumer 與 import 邊界；預設 AES shared harness 或經 CR 的單一遷移分支可驗。",
+      "verification": "planned:v1/tests/test_req_144_positive.py::test_req_144_positive"
+    },
+    {
+      "id": "AC-AES-269",
+      "requirement": "REQ-AES-144",
+      "kind": "negative",
+      "expected": "REQ-AES-144 negative: 無 owner、雙重 ownership、child 靜默複製/import AES、CEE 成為 superiority/release gate 或留模糊 HOLD → FAIL。",
+      "verification": "planned:v1/tests/test_req_144_negative.py::test_req_144_negative"
+    },
+    {
+      "id": "AC-AES-270",
+      "requirement": "REQ-AES-144",
+      "kind": "audit",
+      "expected": "REQ-AES-144 audit: ownership matrix 與 import graph/tests 一致，三個模組各僅一個 canonical home/owner，consumer 清單具體且無越界 copy。",
+      "verification": "planned:v1/tests/test_ambp_r15_final_audit.py::test_req_aes_144_audit"
+    },
+    {
+      "id": "AC-AES-271",
+      "requirement": "REQ-AES-145",
+      "kind": "positive",
+      "expected": "REQ-AES-145 positive: release gate 在四元件 clean commit/tree/tag/runtime diff/consumer/tests/receipts/package/install/readback（或明示 no-grant HOLD_NO_RELEASE）齊全且 CR closure 完成時才 PASS。",
+      "verification": "planned:v1/tests/test_req_145_positive.py::test_req_145_positive"
+    },
+    {
+      "id": "AC-AES-272",
+      "requirement": "REQ-AES-145",
+      "kind": "negative",
+      "expected": "REQ-AES-145 negative: AES-only tests、version-only/tag-only、metadata cache、workspace PYTHONPATH fallback、dirty WIP、self-report、resealed forged subject、缺 child commit/consumer/package/install/remote receipt 或未完成 CR → BLOCK，禁止自動 release。",
+      "verification": "planned:v1/tests/test_req_145_negative.py::test_req_145_negative"
+    },
+    {
+      "id": "AC-AES-273",
+      "requirement": "REQ-AES-145",
+      "kind": "audit",
+      "expected": "REQ-AES-145 audit: gate receipt 列每個 required evidence 的 path/digest/result 與 error codes；任何 PASS 均可追溯四元件 substance，無 bypass 欄位或 fallback。",
+      "verification": "planned:v1/tests/test_ambp_r15_final_audit.py::test_req_aes_145_audit"
+    },
+    {
+      "id": "AC-AES-274",
+      "requirement": "REQ-AES-146",
+      "kind": "positive",
+      "expected": "REQ-AES-146 positive: baseline 固定於 committed HEAD；從 clean branch/worktree 套用 WIP 候選、補測試、commit 後才獲得 acceptance credit。",
+      "verification": "planned:v1/tests/test_req_146_positive.py::test_req_146_positive"
+    },
+    {
+      "id": "AC-AES-275",
+      "requirement": "REQ-AES-146",
+      "kind": "negative",
+      "expected": "REQ-AES-146 negative: dirty/untracked WIP 被計為完成、preflight 在 dirty tree 仍 PASS、以 stash/工作樹存在或未提交版號替代 commit/test/receipt → FAIL_CLOSED。",
+      "verification": "planned:v1/tests/test_req_146_negative.py::test_req_146_negative"
+    },
+    {
+      "id": "AC-AES-276",
+      "requirement": "REQ-AES-146",
+      "kind": "audit",
+      "expected": "REQ-AES-146 audit: baseline commit/tree、WIP file→task/REQ map、preflight dirty-FAIL 與 clean-commit 後 acceptance 收據齊全，WIP 零提前得分。",
+      "verification": "planned:v1/tests/test_ambp_r15_final_audit.py::test_req_aes_146_audit"
+    }
+  ],
+  "oracle": {
+    "required_case_ids": [
+      "R-01",
+      "R-02",
+      "R-03",
+      "R-04",
+      "R-05",
+      "R-06",
+      "R-07",
+      "R-08",
+      "R-09",
+      "R-10",
+      "R-11",
+      "R-12",
+      "R-13",
+      "R-14",
+      "R-15",
+      "R-16",
+      "R-17",
+      "R-18",
+      "R-19",
+      "R-20",
+      "R-21",
+      "R-22",
+      "R-23",
+      "R-24",
+      "R-25"
+    ],
+    "cases": [
+      {
+        "id": "R-01",
+        "priority": "P0",
+        "required": true,
+        "owner": "implementation-blueprint",
+        "gaps": [
+          "deep-RCA-P0-1",
+          "CR-V1-02",
+          "CR-V1-15"
+        ],
+        "title": "PA plugin-dist carries canonical runtime payload",
+        "expected": "Compiler 0.6.0 and FDE 0.5.0 plugin-dist contain src/pa_ases (or runtime/pa_ases) with all 7 v1 modules, matching plugin.json version and runtime.json kind/plugin_version/runtime_digest.",
+        "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+        "negative_controls": [
+          "missing PA runtime",
+          "wrong plugin/runtime version",
+          "runtime digest mismatch"
+        ],
+        "check": "r01_pa_dist_runtime"
+      },
+      {
+        "id": "R-02",
+        "priority": "P0",
+        "required": true,
+        "owner": "implementation-blueprint",
+        "gaps": [
+          "deep-RCA-P0-1",
+          "CR-V1-02",
+          "CR-V1-15"
+        ],
+        "title": "PA release ZIPs contain byte-identical runtime, not metadata-only",
+        "expected": "Both plugin-dist ZIPs have plugin.json at pinned versions, runtime.json, all required .py runtime members byte-equal to plugin-dist, and SHA-256 matching the lock ZIP pins.",
+        "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+        "negative_controls": [
+          "metadata-only plugin.zip",
+          "wrong version in ZIP",
+          "runtime ZIP mismatch"
+        ],
+        "check": "r02_pa_zip_runtime"
+      },
+      {
+        "id": "R-03",
+        "priority": "P0",
+        "required": true,
+        "owner": "implementation-blueprint",
+        "gaps": [
+          "deep-RCA-P0-1",
+          "deep-RCA-P0-2"
+        ],
+        "title": "Installed cache exposes PA runtime and executes off-workspace",
+        "expected": "Installed cache for AES 1.1.0, CKRS 0.8.0, Compiler 0.6.0 and FDE 0.5.0 is copied to a clean temp HOME; a subprocess run from a non-workspace cwd with no PYTHONPATH or workspace sibling imports AES, child_runtime, trust_anchors and child modules only from the staged installed cache and executes assure_v1.pytest_summary_allowed.",
+        "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --install-root <CACHE> --report <OUT>",
+        "negative_controls": [
+          "workspace src/PYTHONPATH fallback",
+          "missing PA runtime in installed cache",
+          "missing or mismatched AES cache runtime",
+          "metadata-only cache"
+        ],
+        "check": "r03_installed_cache_probe"
+      },
+      {
+        "id": "R-04",
+        "priority": "P0",
+        "required": true,
+        "owner": "implementation-blueprint",
+        "gaps": [
+          "deep-RCA-P0-2"
+        ],
+        "title": "child_runtime ignores stale cache and fails closed on invalid pin",
+        "expected": "Isolated resolver probe with stale ckrs-local/0.6.0 and pinned CKRS 0.8.0 resolves only the pinned version, imports knowledge_v1 from that root, and rejects an explicit invalid/old AES_CKRS_ROOT with CHILD_RUNTIME_INVALID_ENV.",
+        "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+        "negative_controls": [
+          "stale cache selected",
+          "invalid explicit root accepted",
+          "wrong tree/version accepted"
+        ],
+        "check": "r04_child_runtime_pin"
+      },
+      {
+        "id": "R-05",
+        "priority": "P0",
+        "required": true,
+        "owner": "implementation-blueprint",
+        "gaps": [
+          "deep-RCA-P1-3",
+          "NB-04"
+        ],
+        "title": "CKRS version metadata is consistent across manifest, runtime, ZIP and lock",
+        "expected": "plugin.json, ckrs_runtime.__version__, release ZIP manifest/__version__, and AES lock all equal 0.8.0.",
+        "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+        "negative_controls": [
+          "wrong CKRS runtime __version__",
+          "wrong ZIP version",
+          "lock mismatch"
+        ],
+        "check": "r05_ckrs_version_metadata"
+      },
+      {
+        "id": "R-06",
+        "priority": "P0",
+        "required": true,
+        "owner": "implementation-blueprint",
+        "gaps": [
+          "deep-RCA-P1-1",
+          "deep-RCA-P0-3"
+        ],
+        "title": "CKRS production entrypoint reaches and loads canonical knowledge_v1",
+        "expected": "AST import graph from ckrs_runtime production entrypoints (excluding tests) reaches knowledge_v1, and a subprocess import probe loads knowledge_v1 from the canonical CKRS runtime path.",
+        "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+        "negative_controls": [
+          "knowledge_v1 imported only by tests",
+          "facade-only consumer",
+          "production consumer absent"
+        ],
+        "check": "r06_ckrs_production_consumer"
+      },
+      {
+        "id": "R-07",
+        "priority": "P0",
+        "required": true,
+        "owner": "implementation-blueprint",
+        "gaps": [
+          "deep-RCA-P1-1",
+          "deep-RCA-P0-3"
+        ],
+        "title": "PA production CLI/chain consume all v1 canonical modules",
+        "expected": "Packaged PA CLI imports all six v1 modules, chain imports v1 core, dynamic import probe loads every v1 module from packaged runtime and executes assure_v1 parser, and CLI --help exits 0.",
+        "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+        "negative_controls": [
+          "legacy-only CLI/chain",
+          "v1 imported only by tests",
+          "packaged runtime missing v1 consumer"
+        ],
+        "check": "r07_pa_production_consumer"
+      },
+      {
+        "id": "R-08",
+        "priority": "P0",
+        "required": true,
+        "owner": "implementation-blueprint",
+        "gaps": [
+          "deep-RCA-P1-binding",
+          "CR-V1-02"
+        ],
+        "title": "binding_v1 validates installed cache and v1 runtime hashes",
+        "expected": "Executing binding_v1.check_live_bindings(require_release_zip=True) returns ok with no errors; PA plugin entries expose v1 runtime source hashes, live cache dirs under install-root, and never classify metadata-only cache as runtime.",
+        "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --install-root <CACHE> --report <OUT>",
+        "negative_controls": [
+          "hardcoded legacy cache path",
+          "legacy compiler.py/deliver.py accepted",
+          "metadata-only cache accepted"
+        ],
+        "check": "r08_binding_live_cache"
+      },
+      {
+        "id": "R-09",
+        "priority": "P0",
+        "required": true,
+        "owner": "implementation-blueprint",
+        "gaps": [
+          "deep-RCA-P0-1",
+          "deep-RCA-P1-2",
+          "CR-V1-01"
+        ],
+        "title": "Lock/profile/dist/ZIP/cache identities agree",
+        "expected": "Profile bindings equal lock versions; PA runtime_payload_sha256 equals dist and cache runtime digest; ZIP hashes equal lock; CKRS tree/manifest/ZIP extracted tree equal lock and release receipt.",
+        "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --install-root <CACHE> --report <OUT>",
+        "negative_controls": [
+          "wrong version pin",
+          "ZIP/dist/cache hash drift",
+          "release receipt mismatch"
+        ],
+        "check": "r09_identity_chain"
+      },
+      {
+        "id": "R-10",
+        "priority": "P0",
+        "required": true,
+        "owner": "ambp-spec",
+        "gaps": [
+          "deep-RCA-P1-2",
+          "CR-V1-17"
+        ],
+        "title": "AMBP write scopes are exclusive and cover v1/tests",
+        "expected": "Active AMBP root DAG rows T138-T149 (narrowed closure-only) and T209-T225 each use repo-prefixed specific scopes in exactly one owner repo, have no broad roots, have no pair-wise path overlap (including directory prefixes), cover AES/v1/tests/** and mix neither AES/child nor CKRS/PA in one task; r14 historical rows remain unchanged in the immutable snapshot.",
+        "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+        "negative_controls": [
+          "broad write_scope",
+          "mixed child owner scope",
+          "v1/tests outside write scope"
+        ],
+        "check": "r10_ambp_exclusive_scopes"
+      },
+      {
+        "id": "R-11",
+        "priority": "P0",
+        "required": true,
+        "owner": "ambp-spec",
+        "gaps": [
+          "deep-RCA-P1-2",
+          "CR-V1-07",
+          "CR-V1-09",
+          "CR-V1-15"
+        ],
+        "title": "AMBP CR closure amendment points to existing child modules, tests and receipts",
+        "expected": "CR-CLOSURE-AMENDMENT-R15.tsv closes CR-V1-07/08/09/10/11/15 with status CLOSED*, references only existing workspace paths, contains at least one existing canonical child module under AES-CKRS or AES-PA-ASES, one existing test and one existing receipt, and contains no src/aes/*_v1.py or trust_anchors.py facade; r14 CR rows are not rewritten.",
+        "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+        "negative_controls": [
+          "amendment closure still AES facade",
+          "missing child module/test/receipt path",
+          "amendment row OPEN/HOLD",
+          "missing amendment row"
+        ],
+        "check": "r11_cr_child_closure"
+      },
+      {
+        "id": "R-12",
+        "priority": "P0",
+        "required": true,
+        "owner": "ambp-spec",
+        "gaps": [
+          "deep-RCA-P1-2"
+        ],
+        "title": "AMBP r14 is an immutable snapshot and active root/r15 mirrors are byte-identical",
+        "expected": "AMBP/MIRROR-SYNC.json declares immutable r14 baseline_commit and a hash map covering exactly every file under AMBP/r14 at that baseline; current r14 files equal baseline git bytes and manifest hashes; every file under AMBP/r15 is declared either in active_pairs (root counterpart exists and is byte-identical with matching manifest hashes) or in r15_only (additive r15-only file); required canonical active pairs exist; active root governance/CR-REGISTER.{tsv,md} are append-only relative to baseline bytes (historical rows cannot be rewritten even if synced to r15).",
+        "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+        "negative_controls": [
+          "r14 file modified/added/deleted from baseline",
+          "manifest omits an r14 file",
+          "undeclared r15/root EXTRA file",
+          "active root/r15 mismatch",
+          "root historical CR row rewritten and mirrored"
+        ],
+        "check": "r12_ambp_mirror"
+      },
+      {
+        "id": "R-13",
+        "priority": "P1",
+        "required": true,
+        "owner": "ambp-spec",
+        "gaps": [
+          "deep-RCA-P1-4"
+        ],
+        "title": "CEE/JIT/prefab ownership boundary is explicitly decided",
+        "expected": "AMBP/governance/OWNERSHIP-BOUNDARY.json records owner, decision and consumer refs for cee_v1, jit_v1 and prefab_v1 with allowed decision vocabulary.",
+        "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+        "negative_controls": [
+          "unresolved shared ownership",
+          "missing owner/decision",
+          "empty consumer refs"
+        ],
+        "check": "r13_ownership_boundary"
+      },
+      {
+        "id": "R-14",
+        "priority": "P0",
+        "required": true,
+        "owner": "implementation-blueprint",
+        "gaps": [
+          "deep-RCA-P1-3",
+          "deep-RCA-P0-5"
+        ],
+        "title": "Child remote bloodline is locally grounded and, with grant, observed via git ls-remote",
+        "expected": "When no release grant exists, local lock/commit/tree/tag/receipt checks pass and R-14 returns PASS with conditional_status HOLD_NO_RELEASE provided no remote publication is claimed; with a valid grant, origins are approved GitHub remotes (fixture-only local bare allowed), actual git ls-remote observes the namespaced branch/tag refs at child HEAD, and receipts bind source commit/tree/tag/artifact hashes. Local/dirty/incorrect receipts fail in both branches.",
+        "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+        "negative_controls": [
+          "missing child remote with grant",
+          "remote tag/branch mismatch from actual ls-remote",
+          "receipt/source/tree/tag/hash mismatch",
+          "remote publication claimed without grant"
+        ],
+        "check": "r14_child_remote_bloodline"
+      },
+      {
+        "id": "R-15",
+        "priority": "P0",
+        "required": true,
+        "owner": "implementation-blueprint",
+        "gaps": [
+          "CR-V1-20",
+          "deep-RCA-P1-3"
+        ],
+        "title": "AES remote readback is observed from real refs/assets or explicit no-release HOLD",
+        "expected": "With a valid release grant, remote-readback.json is sealed, bound to the independently computed subject/oracle/exact hashes, and actual git ls-remote plus actual asset byte reads (GitHub release assets in real mode; fixture asset store only in self-test mode) match local tag commits and local ZIP hashes. Without a grant, R-15 returns PASS with conditional_status HOLD_NO_RELEASE only when the sealed receipt says HOLD_NO_RELEASE with claimed_published=false, empty assets and no remote hashes; no publication claim is allowed.",
+        "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+        "negative_controls": [
+          "stale remote main",
+          "tag mismatch",
+          "tampered/missing remote asset",
+          "subject/oracle binding mismatch",
+          "HOLD receipt claims published",
+          "secret/claim upgrade"
+        ],
+        "check": "r15_aes_remote_readback"
+      },
+      {
+        "id": "R-16",
+        "priority": "P1",
+        "required": true,
+        "owner": "implementation-blueprint",
+        "gaps": [
+          "deep-RCA-P1-5"
+        ],
+        "title": "Release docs describe S1 canonical child ownership and runtime packaging",
+        "expected": "AES README/RELEASE/HANDOFF/CLOSEOUT plus AMBP active/r15 README, CKRS README/AGENTS/RELEASE-STATUS/VERSION.json and PA README/AGENTS/QUALIFICATION-STATUS exist; AES docs state 1.1.0/0.8.0/0.6.0/0.5.0, packaged PA runtime and strict cache pinning; CKRS/PA docs state their production v1 consumers; AMBP docs state active r15 mirror and immutable r14 snapshot; VERSION.json parses exact 0.8.0; no stale S0 claim that child v1 runtime is unimplemented.",
+        "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+        "negative_controls": [
+          "missing AES/AMBP/CKRS/PA status doc",
+          "VERSION.json mismatch",
+          "missing runtime/packaging/cache wording",
+          "stale S0 runtime claim"
+        ],
+        "check": "r16_release_docs"
+      },
+      {
+        "id": "R-17",
+        "priority": "P1",
+        "required": true,
+        "owner": "implementation-blueprint",
+        "gaps": [
+          "deep-RCA-P1-5"
+        ],
+        "title": "Installed-only E2E and cache-negative tests exist and pass",
+        "expected": "AST discovers real pytest test functions for installed-only/non-workspace, stale-cache, metadata-only and missing-PA categories; pytest executes from a clean temp HOME/non-workspace cwd with PYTHONPATH pointing only at staged installed cache paths (never workspace src/plugin-dist); junit shows >=4 passing cases, zero failures/errors/skips and every category represented by a passing test.",
+        "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+        "negative_controls": [
+          "workspace PYTHONPATH fallback",
+          "no installed-only tests",
+          "cache negative categories absent",
+          "targeted pytest failure/skip"
+        ],
+        "check": "r17_release_tests"
+      },
+      {
+        "id": "R-18",
+        "priority": "P0",
+        "required": true,
+        "owner": "validation-harness",
+        "gaps": [
+          "Oracle exact-set contract"
+        ],
+        "title": "Oracle exact set and runner registry have no omitted case",
+        "expected": "Oracle case IDs, required_case_ids, exact-set.txt lines and implemented check registry are identical; no duplicate/missing/extra/skipped required ID; all required metadata present.",
+        "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+        "negative_controls": [
+          "skipped exact case",
+          "duplicate case",
+          "registry/oracle mismatch"
+        ],
+        "check": "r18_exact_set_integrity"
+      },
+      {
+        "id": "R-19",
+        "priority": "P0",
+        "required": true,
+        "owner": "validation-harness",
+        "gaps": [
+          "PA assure-run/consume integration"
+        ],
+        "title": "Actual 25-case remediation receipt is consumable by PA assure consume",
+        "expected": "The actual workspace AES/evidence/remediation/receipt.json is a native PAASES_ASSURANCE_RECORD produced by unmodified pa_ases.assure.run_exact_set (scope remediation-post, subject aes-r15-remediation, exact R-01..R-25, raw_ref/path layout under AES/evidence/remediation, subject_tree_digest = PA tree_digest(subject_dir)); pa_ases.assure.consume with expected_exact=25, expected_subject_digest=independently recomputed PA tree digest, oracle map and expected_scope accepts it; a tampered copy is rejected with RECEIPT_TAMPER.",
+        "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+        "negative_controls": [
+          "tampered 25-case receipt accepted",
+          "wrong/partial exact set accepted",
+          "stale/foreign subject accepted",
+          "raw hash mismatch accepted",
+          "fixture-only non-PA receipt shape accepted"
+        ],
+        "check": "r19_pa_assure_binding"
+      },
+      {
+        "id": "R-20",
+        "priority": "P1",
+        "required": true,
+        "owner": "ambp-spec",
+        "gaps": [
+          "deep-RCA-P1-2",
+          "Blueprint bundle contract"
+        ],
+        "title": "AMBP bundle is valid 6-member exact set with recomputed digests",
+        "expected": "Bundle has exactly roles pack01..pack04, dag, discovery; member SHA-256, content_digest and bundle_digest recompute; PA bundle-info CLI succeeds and returns the same digest.",
+        "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+        "negative_controls": [
+          "extra/missing bundle member",
+          "tampered member",
+          "digest mismatch",
+          "bundle-info failure"
+        ],
+        "check": "r20_bundle_contract"
+      },
+      {
+        "id": "R-21",
+        "priority": "P0",
+        "required": true,
+        "owner": "implementation-blueprint",
+        "gaps": [
+          "CR-V1-20",
+          "tamper-evident release evidence"
+        ],
+        "title": "Remediation and readback receipts are sealed and independently subject-bound",
+        "expected": "Remediation receipt is valid native PAASES_ASSURANCE_RECORD shape/digest (run_id/scope/subject/subject_tree_digest/exact_set/cases/failures/problems/subject_tree_checked/verdict PASS/product_claim null) with exact 25 cases and matching raw run_id/expected/observed/exit/subject/scope/raw_sha; AES/evidence/remediation/subject/subject.json equals independently recomputed manifest (lock/profile/product tree digests, child HEAD/tree, oracle/exact hashes, TEST_ENV_ONLY boundary) and subject_tree_digest equals PA tree_digest(subject_dir); remote-readback.json is sealed and bound to same subject digest + actual oracle/exact hashes. Resealed forged subject digest is rejected.",
+        "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+        "negative_controls": [
+          "tampered receipt",
+          "resealed forged subject digest",
+          "raw binding mismatch",
+          "missing required case raw",
+          "subject manifest drift",
+          "oracle/exact hash drift"
+        ],
+        "check": "r21_receipt_seals"
+      },
+      {
+        "id": "R-22",
+        "priority": "P1",
+        "required": true,
+        "owner": "implementation-blueprint",
+        "gaps": [
+          "CR-V1-20",
+          "release integrity"
+        ],
+        "title": "Delivery manifest verifies and release tree passes secret/claim scan",
+        "expected": "AES/DELIVERY-MANIFEST.json entries match actual file sha256/bytes; no high-confidence credential/private-key pattern in manifest-listed text files; TEST_ENV_ONLY/host_authenticity_verified=false preserved.",
+        "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+        "negative_controls": [
+          "manifest hash drift",
+          "secret token present",
+          "host attestation claim upgraded"
+        ],
+        "check": "r22_manifest_secret_claim"
+      },
+      {
+        "id": "R-23",
+        "priority": "P1",
+        "required": true,
+        "owner": "ambp-spec",
+        "gaps": [
+          "deep-RCA-P1-4",
+          "single-owner audit capability placement"
+        ],
+        "title": "Single-owner capability placement audit matches canonical child modules",
+        "expected": "AMBP/governance/capability-placement.json pins 6 child-owned capability module SHA-256 and thin AES facades; files exist, digests match, and AES facades import child_runtime while staying thin.",
+        "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+        "negative_controls": [
+          "capability duplicated in AES",
+          "canonical module digest drift",
+          "missing placement audit"
+        ],
+        "check": "r23_capability_placement"
+      },
+      {
+        "id": "R-24",
+        "priority": "P2",
+        "required": true,
+        "owner": "implementation-blueprint",
+        "gaps": [
+          "deep-RCA-P2-substance"
+        ],
+        "title": "Substance dashboard binds runtime/consumer/tests/artifact/receipt",
+        "expected": "AMBP/evidence dashboard lists CKRS 0.8.0, Compiler 0.6.0, FDE 0.5.0 with positive runtime LOC, production importers, tests, real ZIP SHA-256 and receipt references.",
+        "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+        "negative_controls": [
+          "version-number-only entry",
+          "zero production importers",
+          "artifact hash mismatch"
+        ],
+        "check": "r24_substance_dashboard"
+      },
+      {
+        "id": "R-25",
+        "priority": "P0",
+        "required": true,
+        "owner": "Main",
+        "gaps": [
+          "dirty WIP must not become ground truth",
+          "base pin integrity"
+        ],
+        "title": "Post worktree is clean and locked child commits/trees match HEAD",
+        "expected": "AES, AES-CKRS and AES-PA-ASES have no modified/untracked files; child HEAD commits/trees equal AES lock source_commit/source_tree; baseline preflight additionally records WIP conflict rather than counting it as fixed.",
+        "command": "python -B scripts/verify_remediation.py --workspace <WS> --mode post --report <OUT>",
+        "negative_controls": [
+          "dirty WIP accepted as post state",
+          "untracked runtime counted",
+          "lock commit/tree drift"
+        ],
+        "check": "r25_clean_pin_integrity"
+      }
+    ],
+    "negative_mutants": [
+      {
+        "id": "stale_cache",
+        "target_cases": [
+          "R-04"
+        ],
+        "expected": "FAIL"
+      },
+      {
+        "id": "missing_pa_runtime",
+        "target_cases": [
+          "R-03",
+          "R-08",
+          "R-09"
+        ],
+        "expected": "FAIL"
+      },
+      {
+        "id": "metadata_only_plugin_zip",
+        "target_cases": [
+          "R-02"
+        ],
+        "expected": "FAIL"
+      },
+      {
+        "id": "wrong_version",
+        "target_cases": [
+          "R-05"
+        ],
+        "expected": "FAIL"
+      },
+      {
+        "id": "broad_write_scope",
+        "target_cases": [
+          "R-10"
+        ],
+        "expected": "FAIL"
+      },
+      {
+        "id": "cr_closure_aes",
+        "target_cases": [
+          "R-11"
+        ],
+        "expected": "FAIL"
+      },
+      {
+        "id": "mirror_mismatch",
+        "target_cases": [
+          "R-12"
+        ],
+        "expected": "FAIL"
+      },
+      {
+        "id": "skipped_exact_case",
+        "target_cases": [
+          "R-18"
+        ],
+        "expected": "FAIL_CLOSED_EXIT_2"
+      },
+      {
+        "id": "tampered_receipt",
+        "target_cases": [
+          "R-21"
+        ],
+        "expected": "FAIL"
+      },
+      {
+        "id": "overlap_r15_scope",
+        "target_cases": [
+          "R-10"
+        ],
+        "expected": "FAIL"
+      },
+      {
+        "id": "tampered_remote_asset",
+        "target_cases": [
+          "R-15"
+        ],
+        "expected": "FAIL"
+      },
+      {
+        "id": "forged_subject_resealed",
+        "target_cases": [
+          "R-19",
+          "R-21"
+        ],
+        "expected": "FAIL"
+      }
+    ]
+  },
+  "change_units": [
+    {
+      "id": "CU-01",
+      "repo": "AES-PA-ASES",
+      "priority": "P0",
+      "files": [
+        "scripts/build-plugins.py",
+        "plugin-dist/pa-ases-blueprint-compiler",
+        "plugin-dist/pa-ases-fde-stack",
+        "plugin-dist/pa-ases-blueprint-compiler.zip",
+        "plugin-dist/pa-ases-fde-stack.zip",
+        "tests/test_plugin_reproducibility.py",
+        "tests/test_plugins.py"
+      ],
+      "depends_on": [],
+      "changes": [
+        "Build both PA plugins with a self-contained canonical runtime copied to src/pa_ases (or runtime/pa_ases) containing all 7 v1 modules plus __init__/__main__.",
+        "Write runtime.json with kind=PA_ASES_PLUGIN_RUNTIME, plugin_version, build_revision, runtime_root and runtime_digest (canonical runtime tree digest); no runtime_digest mismatch.",
+        "Write deterministic LF ZIPs at canonical plugin-dist/<plugin_id>.zip (and optionally versioned copies in release bundle) with fixed timestamp; never rewrite historical git/tag artifacts.",
+        "Assert ZIP bytes equal dist runtime payload and both plugins expose identical runtime_digest."
+      ],
+      "acceptance": [
+        "Both plugin-dist dirs and canonical ZIPs contain all v1 modules byte-identical to src/pa_ases; plugin.json/runtime.json/ZIP versions all 0.6.0/0.5.0.",
+        "ZIP entry for plugin_id.zip has runtime.json.runtime_digest matching extracted runtime tree and plugin-dist runtime digest.",
+        "Repeated builds are byte-deterministic and historical ZIP hashes under old tags remain untouched."
+      ],
+      "negative_tests": [
+        "Remove one v1 module or metadata-only ZIP -> R-01/R-02 fail.",
+        "Change runtime.json to a non-contract key without runtime_digest -> R-01/R-02 fail.",
+        "Write versioned-only ZIP and omit canonical plugin-dist/<plugin_id>.zip -> R-02/R-09 fail."
+      ],
+      "rollback": "Restore build-plugins.py, plugin-dist and canonical ZIPs to baseline commit; remove only newly built lifecycle outputs; never mutate historical tags/ZIPs.",
+      "risk": "High: archive layout determines installed-only loading; duplicate runtime must stay synchronized and must not leak tests/bytecode.",
+      "related_reqs": [
+        "REQ-AES-131",
+        "REQ-AES-140",
+        "REQ-AES-143"
+      ]
+    },
+    {
+      "id": "CU-02",
+      "repo": "AES-PA-ASES",
+      "priority": "P0",
+      "files": [
+        "scripts/build-plugin-receipt.py",
+        "plugin-dist/plugin-package-manifests.json",
+        "delivery/evidence/v1-owner-runtime-2026-12-24/release-receipt.json",
+        "delivery/evidence/v1-owner-runtime-2026-12-24/pytest.txt",
+        "delivery/evidence/v1-owner-runtime-2026-12-24/pytest-receipt.json",
+        "tests/test_build_plugin_receipt.py"
+      ],
+      "depends_on": [
+        "CU-01",
+        "CU-07",
+        "CU-08"
+      ],
+      "changes": [
+        "Generate receipt at delivery/evidence/v1-owner-runtime-2026-12-24/release-receipt.json with kind PAASESV1OwnerRuntimeReleaseReceipt.",
+        "Bind source_commit/source_tree, release_tag, runtime_payload_sha256, plugins.<id>.version, plugins.<id>.zip_sha256, archive bytes/manifest and deterministic package manifest.",
+        "Use canonical plugin-dist/<plugin_id>.zip and runtime_digest from runtime.json; do not emit an alternate r15-plugin-runtime receipt path/schema.",
+        "Record pytest raw and LKG versions; keep claim_ceiling TEST_ENV_ONLY and host_authenticity_verified=false."
+      ],
+      "acceptance": [
+        "Receipt schema/path matches R-09/R-14: release_tag, source_commit/tree, runtime_payload_sha256 and both plugins zip_sha256/version verify against actual files.",
+        "Re-running the receipt builder over the same committed clean tree is deterministic; changing bytes fails receipt verification."
+      ],
+      "negative_tests": [
+        "Write receipt at legacy r15-plugin-runtime path or omit zip_sha256/release_tag -> R-09/R-14 fail.",
+        "Alter one archive byte after receipt -> receipt verification fails."
+      ],
+      "rollback": "Remove new receipt/package manifest/test files only; restore build-plugin-receipt.py to baseline; keep old release evidence intact.",
+      "risk": "Medium: receipt is only useful if computed from actual bytes and committed after tests complete.",
+      "related_reqs": [
+        "REQ-AES-131",
+        "REQ-AES-140",
+        "REQ-AES-145"
+      ]
+    },
+    {
+      "id": "CU-03",
+      "repo": "AES",
+      "priority": "P0",
+      "files": [
+        "scripts/build_gpt_release.py",
+        "scripts/verify_release_readback.py",
+        "gpt-upgrade-2026-12-24-v110/README.md",
+        "gpt-upgrade-2026-12-24-v110/SHA256SUMS.txt",
+        "gpt-upgrade-2026-12-24-v110/aes-1.1.0-plugin.zip",
+        "gpt-upgrade-2026-12-24-v110/ckrs-0.8.0-skills-plugin.zip",
+        "gpt-upgrade-2026-12-24-v110/pa-ases-blueprint-compiler-0.6.0.zip",
+        "gpt-upgrade-2026-12-24-v110/pa-ases-fde-stack-0.5.0.zip",
+        "gpt-upgrade-2026-12-24-v110/RELEASE-RECEIPT.json",
+        "release/aes-1.1.0-plugin.zip",
+        "core/release-pin.json",
+        "DELIVERY-MANIFEST.json",
+        "RELEASE-v1.1.0.md",
+        "evidence/r15/final-acceptance"
+      ],
+      "depends_on": [
+        "CU-01",
+        "CU-06",
+        "CU-07",
+        "CU-08"
+      ],
+      "changes": [
+        "Build a new immutable GPT/Codex bundle directory with AES 1.1.0 and child 0.8.0/0.6.0/0.5.0 artifacts copied only from verified child outputs.",
+        "Compute SHA256SUMS from actual final bytes and verify each line/path; write final manifest/release docs under T225-owned scope.",
+        "Emit RELEASE-RECEIPT.json with child commits/tags/archive hashes, AES commit/tree, versions, LKG versions, release-grant/HOLD status, and TEST_ENV_ONLY boundary; fail if any child output is still dirty or remote is claimed without observed readback.",
+        "Update core/release-pin.json and regenerate DELIVERY-MANIFEST.json without modifying prior v100 bundle."
+      ],
+      "acceptance": [
+        "SHA256SUMS verification passes for all four plugin archives and README.",
+        "Each bundle ZIP equals its authoritative child output byte-for-byte.",
+        "Release receipt matches actual git commits/tags and archive SHA/bytes.",
+        "Historical gpt-upgrade-2026-12-23-v100 contents and hashes are unchanged."
+      ],
+      "negative_tests": [
+        "Replace a bundle ZIP with one byte changed -> SHA/readback fails.",
+        "Use a child ZIP from a different commit than receipt -> release receipt binding fails.",
+        "Attempt to write into gpt-upgrade-2026-12-23-v100 -> immutability check fails.",
+        "Pass a dirty child worktree to builder -> builder exits non-zero."
+      ],
+      "rollback": "Remove the new v110 bundle/release ZIP/release-pin changes by reverting only AES release commit; restore baseline v1.0.0 release-pin and manifest; prior v100 directory is never touched.",
+      "risk": "High: repackaging can hide provenance; builder must copy child-owned bytes, not rebuild child artifacts in AES.",
+      "related_reqs": [
+        "REQ-AES-131",
+        "REQ-AES-140",
+        "REQ-AES-142",
+        "REQ-AES-145"
+      ]
+    },
+    {
+      "id": "CU-04",
+      "repo": "AES",
+      "priority": "P0",
+      "files": [
+        "src/aes/child_runtime.py",
+        "src/aes/runtime_distribution.py",
+        "core/runtime-bindings.json",
+        "v1/tests/test_inner_chain_runtime_resolution.py",
+        "v1/tests/test_ownership_inner_chain.py"
+      ],
+      "depends_on": [
+        "CU-01",
+        "CU-05"
+      ],
+      "changes": [
+        "Replace lexicographic cache scan with pinned exact-version resolution: explicit env -> exact installed cache by pin -> opt-in workspace dev fallback.",
+        "Validate plugin manifest version, runtime.json, runtime tree SHA-256, required canonical module hashes, and CKRS knowledge_v1 presence at every accepted root.",
+        "Fail closed on invalid explicit env, multiple marketplace matches, differing PA carrier trees, corrupt metadata, or ambient sys.modules import conflicts.",
+        "Record resolution receipt with source_kind, marketplace, root, version, runtime_digest, and module hashes.",
+        "Add core/runtime-bindings.json binding CKRS 0.8.0 and PA plugins 0.6.0/0.5.0 to runtime tree/module hashes and child receipts."
+      ],
+      "acceptance": [
+        "Clean temp CODEX_HOME with installed-only layout and non-workspace cwd loads knowledge_v1, oirp_v1, fde_v1, trust_anchors from child roots.",
+        "Explicit env matching pin is authoritative; cache resolution only accepts exact pinned version/tree.",
+        "Workspace fallback is only used with AES_RUNTIME_ALLOW_WORKSPACE=1 and pin match.",
+        "All resolution results expose a machine-readable receipt and named error codes."
+      ],
+      "negative_tests": [
+        "Cache contains newer-looking or lexicographically last old directory 0.6.0 but not pinned 0.8.0 -> CHILD_RUNTIME_VERSION_UNAVAILABLE, never stale hit.",
+        "Invalid explicit AES_CKRS_ROOT does not fall back to valid cache -> CHILD_RUNTIME_PIN_MISMATCH.",
+        "Two marketplaces both contain pinned CKRS version with differing trees -> CHILD_RUNTIME_AMBIGUOUS.",
+        "PA Compiler and FDE cached carrier runtime trees differ -> CHILD_RUNTIME_AMBIGUOUS.",
+        "Installed cache absent and workspace valid but opt-in unset -> CHILD_RUNTIME_MISSING.",
+        "Preloaded sys.modules pa_ases.oirp_v1 from another root -> CHILD_RUNTIME_IMPORT_CONFLICT."
+      ],
+      "rollback": "Restore baseline child_runtime.py/core lock pins and remove new runtime-bindings file; revert tests; no installed cache or remote state is mutated by this CU.",
+      "risk": "High: resolver is the central security/integrity boundary; subtle fallback or sys.modules reuse can silently load stale code.",
+      "related_reqs": [
+        "REQ-AES-132",
+        "REQ-AES-139"
+      ]
+    },
+    {
+      "id": "CU-05",
+      "repo": "AES-CKRS",
+      "priority": "P0",
+      "files": [
+        "plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_cli.py",
+        "plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py",
+        "plugin-dist/ckrs/scripts/ckrs_runtime/builtin.py",
+        "plugin-dist/ckrs/scripts/ckrs_runtime/__init__.py",
+        "plugin-dist/ckrs/plugin.json",
+        "plugin-dist/ckrs/tests/test_knowledge_cli.py",
+        "plugin-dist/ckrs/tests/test_runtime_version_contract.py",
+        "plugin-dist/ckrs/tests/test_c01.py",
+        "plugin-dist/ckrs/tests/test_aes_r7_candidate.py"
+      ],
+      "depends_on": [],
+      "changes": [
+        "Add production knowledge CLI handler module consuming KnowledgeStore and validate_* functions from knowledge_v1.",
+        "Register ckrs knowledge query|inspect|validate-ledger|validate-aikd commands and advertise canonical_knowledge_v1_runtime capability with production consumer basis.",
+        "Set ckrs_runtime.__version__=0.8.0 and plugin.json version=0.8.0; cmd_version fails closed if manifest version and runtime version differ.",
+        "Ensure every receipt carries runtime_module_version and runtime_module_sha256 and semantic_pass=false."
+      ],
+      "acceptance": [
+        "ckrs knowledge query returns canonical retrieve receipt with ACL prefilter, locator/span, semantic_pass=false, and verifiable module SHA.",
+        "ckrs knowledge validate-ledger/validate-aikd route to knowledge_v1 validators and fail non-zero on DENY.",
+        "ckrs version returns version=runtime_version=0.8.0; capabilities lists canonical_knowledge_v1_runtime as AVAILABLE with command consumer.",
+        "knowledge_v1 has a non-test production importer in knowledge_cli/builtin."
+      ],
+      "negative_tests": [
+        "ACL-denied principal fixture returns non-zero and no leaked result.",
+        "Artifact with semantic_pass=true or invalid quote/SHA returns DENY/non-zero.",
+        "Mismatch ckrs_runtime.__version__ vs plugin.json -> RUNTIME_VERSION_MISMATCH non-zero.",
+        "Validation expects semantic_pass true or provider pass -> validation fails."
+      ],
+      "rollback": "Revert new knowledge_cli.py and builtin/version edits in CKRS; restore 0.7.0 manifest/version/tests; leave existing 0.7.0 release ZIP untouched.",
+      "risk": "High: new production CLI becomes the proof of canonical consumer; must not be a test-only wrapper or claim semantic PASS.",
+      "related_reqs": [
+        "REQ-AES-133"
+      ]
+    },
+    {
+      "id": "CU-06",
+      "repo": "AES-CKRS",
+      "priority": "P0",
+      "files": [
+        "scripts/build_release.py",
+        "plugin-dist/ckrs/plugin.json",
+        "releases/ckrs-0.8.0-skills-plugin.zip",
+        "releases/ckrs-0.8.0-package-manifest.json",
+        "releases/ckrs-0.8.0-package-report.json",
+        "releases/ckrs-0.8.0-release-receipt.json",
+        "releases/ckrs-0.8.0-pytest.txt",
+        "releases/ckrs-0.8.0-pytest-receipt.json"
+      ],
+      "depends_on": [
+        "CU-05"
+      ],
+      "changes": [
+        "Bump CKRS release version to 0.8.0 and build a new deterministic release archive including knowledge_cli and updated runtime version.",
+        "Generate package manifest/report and release receipt with runtime version, plugin tree/manifest hashes, ZIP hash/bytes/files, pytest raw hash, commit/tag, and LKG 0.7.0.",
+        "Keep all 0.7.0 release files byte-identical."
+      ],
+      "acceptance": [
+        "build_release.py outputs stable SHA/bytes across two builds; extracted ZIP tree matches plugin-dist tree after LF normalization.",
+        "Release receipt binds commit/tag and archive hashes; LKG reported as v0.7.0.",
+        "Tests and pytest raw are outside ZIP and hash-bound by receipt."
+      ],
+      "negative_tests": [
+        "Mutate plugin.json version without rebuilding -> manifest/report mismatch fails.",
+        "Include tests/ or __pycache__ in plugin-dist -> builder exclusion/check fails.",
+        "Overwrite 0.7.0 archive -> historical hash check fails."
+      ],
+      "rollback": "Revert CKRS release commit and remove only 0.8.0 release files; restore 0.7.0 manifest/version; historical 0.7.0 ZIP and receipt remain unchanged.",
+      "risk": "Medium: deterministic package path must remain child-owned and cannot be rebuilt by AES release script.",
+      "related_reqs": [
+        "REQ-AES-133",
+        "REQ-AES-140"
+      ]
+    },
+    {
+      "id": "CU-07",
+      "repo": "AES-PA-ASES",
+      "priority": "P0",
+      "files": [
+        "src/pa_ases/compiler_v1.py",
+        "src/pa_ases/oirp_v1.py",
+        "src/pa_ases/cli.py",
+        "src/pa_ases/chain.py",
+        "src/pa_ases/tasks.py",
+        "src/pa_ases/assure_v1.py",
+        "src/pa_ases/delivery_v1.py",
+        "src/pa_ases/sbb_v1.py",
+        "src/pa_ases/fde_v1.py",
+        "tests/test_v1_cli_consumption.py",
+        "tests/test_compile_v1.py"
+      ],
+      "depends_on": [],
+      "changes": [
+        "Make compiler_v1 the canonical compile/revise implementation using oirp_v1 ingestion/routing/delta and validate_bundle_v1.",
+        "Switch cli/chain/tasks compile and revise paths to compiler_v1; add sbb-validate and deliver-package production commands backed by sbb_v1/delivery_v1; wire fde_v1 validation into rca commands.",
+        "Use delivery_v1 SHA256SUMS helpers in chain stage readback and assure_v1 parser symbols in CLI summary handling.",
+        "Emit machine-readable contract versions proving v1 production consumption."
+      ],
+      "acceptance": [
+        "CLI compile/revise output includes compiler_contract=v1 and validates six payloads through compiler_v1.",
+        "Chain uses same v1 compile and delivery validation paths and returns COMPLETE on fixture.",
+        "sbb-validate, deliver-package, rca commands invoke v1 modules in production code (not tests only).",
+        "Import graph shows cli.py/chain.py consuming v1 modules."
+      ],
+      "negative_tests": [
+        "Invalid bundle member SHA -> compiler_v1 raises DIGEST_MISMATCH and CLI non-zero.",
+        "Malformed sources/missing target_ref -> fail closed without output bundle.",
+        "deliver-package evil ZIP path -> UNSAFE_ARCHIVE_PATH.",
+        "deliver-package rollback without LKG -> LKG_MISSING.",
+        "sbb-validate install without grant -> DENY/non-zero.",
+        "rca-record invalid gate/unknown -> fde_v1 validation failure."
+      ],
+      "rollback": "Restore old compiler/deliver CLI paths from baseline commit; remove v1 consumption tests; do not change child baseline artifacts.",
+      "risk": "High: semantics of compile/revise and delivery must remain backward compatible for existing tests and bundles.",
+      "related_reqs": [
+        "REQ-AES-134"
+      ]
+    },
+    {
+      "id": "CU-08",
+      "repo": "AES-PA-ASES",
+      "priority": "P1",
+      "files": [
+        "src/pa_ases/compiler.py",
+        "src/pa_ases/oirp.py",
+        "src/pa_ases/sbb.py",
+        "src/pa_ases/rca.py",
+        "src/pa_ases/gate.py",
+        "src/pa_ases/deliver.py",
+        "src/pa_ases/assure.py",
+        "tests/test_legacy_deprecation.py",
+        "tests/test_v1_import_graph.py",
+        "pyproject.toml",
+        "src/pa_ases/__init__.py"
+      ],
+      "depends_on": [
+        "CU-07"
+      ],
+      "changes": [
+        "Reduce legacy modules to deprecated compatibility facades delegating canonical v1 implementations; preserve import paths and existing public names.",
+        "Keep assure.py public API stable while parser symbols remain canonical assure_v1 re-exports; emit deprecation warnings only for direct legacy entrypoints without polluting CLI JSON stdout.",
+        "Bump pa_ases package __version__ to 0.2.0 and align pyproject.toml.",
+        "Add AST/import-graph tests forbidding canonical domain bodies from returning to legacy modules."
+      ],
+      "acceptance": [
+        "Import compatibility tests pass for all documented legacy names.",
+        "Legacy functions delegate to v1 and emit DeprecationWarning in direct external calls.",
+        "CLI stdout remains valid JSON with no warning contamination.",
+        "AST test confirms no duplicated canonical implementation bodies in legacy wrappers."
+      ],
+      "negative_tests": [
+        "Add a second body implementation to compiler.py -> import-graph/AST test fails.",
+        "CLI imports legacy deliver install directly -> forbidden import test fails.",
+        "Legacy compatibility test asserts warning is emitted; removing it fails.",
+        "Parse stdout of a v1 CLI command as JSON while deprecation warnings enabled -> warnings go to stderr/filtered, test fails if stdout contaminated."
+      ],
+      "rollback": "Restore legacy module bodies from baseline commit and revert package version bump; v1 modules remain canonical if CU-07 not reverted.",
+      "risk": "Medium: deprecation wrappers can hide semantic differences (e.g., delivery dist vs plugin package) if not tested against old callers.",
+      "related_reqs": [
+        "REQ-AES-134",
+        "REQ-AES-143"
+      ]
+    },
+    {
+      "id": "CU-09",
+      "repo": "AES",
+      "priority": "P0",
+      "files": [
+        "src/aes/binding_v1.py",
+        "src/aes/runtime_distribution.py",
+        "v1/tests/test_req_107_positive.py",
+        "v1/tests/test_req_107_negative.py",
+        "v1/tests/test_req_129_negative.py",
+        "v1/tests/test_runtime_distribution_negative.py"
+      ],
+      "depends_on": [
+        "CU-04",
+        "CU-02",
+        "CU-06"
+      ],
+      "changes": [
+        "Remove legacy hard-coded cache paths; discover actual installed cache distribution under CODEX_HOME/plugins/cache/<marketplace>/<plugin>/<version>.",
+        "Add matrix fields for marketplace, installed tree, runtime distribution, module hashes, child release receipts, and package hashes.",
+        "Verify dist tree vs normalized ZIP member tree, plugin manifest/version, runtime payload completeness, PA carrier runtime equality, child receipt commit/tag/ZIP binding, and CKRS runtime version.",
+        "Fail closed for absent installed cache, metadata-only cache, multiple ambiguous marketplaces, missing PA runtime, or child receipt mismatch."
+      ],
+      "acceptance": [
+        "Synthetic temp CODEX_HOME with complete pinned installed plugins and matching receipts yields PASS.",
+        "Workspace-only repositories yield non-PASS INSTALLED_RUNTIME_MISSING.",
+        "Matrix includes all required module hashes and receipt digests recomputable from disk.",
+        "Historical stale caches cannot satisfy current pin."
+      ],
+      "negative_tests": [
+        "Empty HOME even with full workspace -> INSTALLED_RUNTIME_MISSING.",
+        "Metadata-only plugin cache -> METADATA_ONLY_CACHE_NOT_RUNTIME + FAIL.",
+        "Stale ckrs-local/0.6.0 present but pinned 0.8.0 absent -> fail, no stale PASS.",
+        "One byte changed in cached knowledge_v1.py or PA delivery_v1.py -> MODULE_HASH_MISMATCH.",
+        "Cached PA plugin has only plugin.json/skills (old 8/10-file defect) -> RUNTIME_PAYLOAD_MISSING.",
+        "Missing or mismatched child release receipt, archive SHA, commit/tag -> CHILD_RECEIPT_MISSING/MISMATCH.",
+        "Two marketplaces contain same pinned version with different trees -> BINDING_AMBIGUOUS_INSTALLED_CACHE."
+      ],
+      "rollback": "Restore baseline binding_v1.py and tests; runtime_distribution.py can be removed with CU-04 revert; no installed cache or receipts are modified by binding checks.",
+      "risk": "High: a false PASS here is the original root cause; tests must include real cache trees and negative mutants.",
+      "related_reqs": [
+        "REQ-AES-138",
+        "REQ-AES-145"
+      ]
+    },
+    {
+      "id": "CU-10",
+      "repo": "AES",
+      "priority": "P1",
+      "files": [
+        "src/aes/cli.py",
+        "v1/tests/test_req_107_positive.py",
+        "tests/test_doctor_installed_runtime.py"
+      ],
+      "depends_on": [
+        "CU-09"
+      ],
+      "changes": [
+        "Add runtime-status command returning the install/runtime verification receipt without host attestation claims.",
+        "Extend doctor checks with runtime_distribution, installed_cache, child_receipts, and module hashes; require installed cache by default.",
+        "Make --workspace-only an explicitly diagnostic non-PASS mode and ensure --ckrs-root cannot replace installed checks."
+      ],
+      "acceptance": [
+        "aes runtime-status JSON includes version, marketplace/cache candidates, pins, module/receipt hashes, and boundary flags.",
+        "doctor fails when installed cache missing or incomplete; passes on complete isolated fixture.",
+        "--workspace-only returns ok=false with WORKSPACE_ONLY_NOT_INSTALLED.",
+        "No host attestation or secret enters output."
+      ],
+      "negative_tests": [
+        "Run doctor with empty CODEX_HOME -> non-zero and INSTALLED_RUNTIME_MISSING.",
+        "Run doctor with workspace sibling only -> non-zero, not PASS.",
+        "Pass --ckrs-root pointing to stale dist while installed cache corrupt -> still fails.",
+        "Mutate cached module hash -> doctor and runtime-status fail."
+      ],
+      "rollback": "Revert cli.py and new doctor tests; restore baseline doctor behavior only if CU-09 also reverted; otherwise keep stricter check rather than weakening gate.",
+      "risk": "Medium: doctor changes affect operator workflow; messaging must distinguish diagnostic workspace mode from production PASS.",
+      "related_reqs": [
+        "REQ-AES-138",
+        "REQ-AES-139"
+      ]
+    },
+    {
+      "id": "CU-11",
+      "repo": "AES",
+      "priority": "P0",
+      "files": [
+        "AMBP/r15/sources.json",
+        "AMBP/r15/dag.tsv",
+        "AMBP/r15/acceptance/cases.tsv",
+        "AMBP/r15/additive-requirements.json",
+        "AMBP/r15/additive-requirements.tsv",
+        "AMBP/r15/acceptance-additive.tsv",
+        "AMBP/r15/traceability-additive.tsv",
+        "AMBP/r15/blueprint/02-domain-requirements.md",
+        "AMBP/r15/blueprint/04-implementation-verification.md",
+        "AMBP/r15/openspec/changes/inner-chain-closure/tasks.md",
+        "v1/tests/test_r15_write_scope_exclusivity.py"
+      ],
+      "depends_on": [],
+      "changes": [
+        "Create additive r15 candidate while preserving r14 130 REQ/208 DAG/228 AC and AMBP/r14/** byte-for-byte.",
+        "Replace broad legacy scopes with T209–T225 exclusive per-repo scopes (no AES/child mixing, no background root, no pair overlap, explicit AES/v1/tests coverage).",
+        "Narrow active root T138–T149 rows to closure-only records in AMBP/r15/legacy-closure/Txxx.md without touching the r14 snapshot.",
+        "Define requirement/task/AC IDs additively (REQ-AES-131..146 / T209..T225 / AC-AES-229..276); no reuse or rewrite of existing IDs."
+      ],
+      "acceptance": [
+        "r14/r12 historical file hashes unchanged and AMBP/r14 immutable baseline remains.",
+        "Every task T138–T149 and T209–T225 has a single repo-prefixed scope, zero broad tokens and zero normalized pair intersections.",
+        "AES/v1/tests/** is covered by at least one scoped task; every new/changed product/test file for remediation is covered by one T209–T225 task scope.",
+        "r15 bundle compiles as six members with valid digests and r15 sources/readme state additive lineage."
+      ],
+      "negative_tests": [
+        "Duplicate one write_scope path or a parent/child directory across two tasks -> R-10 scope audit fails.",
+        "Add a new file without scope or mix AES/PA/CKRS paths in one task -> scope audit fails.",
+        "Attempt to modify r14 historical source -> immutable snapshot/baseline check fails.",
+        "Keep broad scope string containing src/aes;AES-PA-ASES;AES-CKRS;tests;plugin-dist;release -> scope policy test fails."
+      ],
+      "rollback": "Delete only new r15 files and checker tests via new revert commit; preserve AMBP/r14 snapshot and restore active root/r15 mirrors to baseline; never rewrite history.",
+      "risk": "High: governance scopes must not silently reintroduce cross-repo ownership transfer.",
+      "related_reqs": [
+        "REQ-AES-135",
+        "REQ-AES-144"
+      ]
+    },
+    {
+      "id": "CU-12",
+      "repo": "AES",
+      "priority": "P0",
+      "files": [
+        "AMBP/governance/CR-REGISTER.tsv",
+        "AMBP/governance/CR-REGISTER.md",
+        "AMBP/governance/CR-INNER-CHAIN-CLOSURE-01.md",
+        "AMBP/governance/CR-CLOSURE-AMENDMENT-R15.tsv",
+        "AMBP/README.md",
+        "AMBP/MIRROR-SYNC.json",
+        "AMBP/r15/README.md",
+        "AMBP/r15/governance/CR-REGISTER.tsv",
+        "AMBP/r15/governance/CR-REGISTER.md",
+        "AMBP/r15/governance/CR-INNER-CHAIN-CLOSURE-01.md",
+        "AMBP/r15/governance/CR-CLOSURE-AMENDMENT-R15.tsv",
+        "v1/tests/test_r15_write_scope_exclusivity.py"
+      ],
+      "depends_on": [
+        "CU-11",
+        "CU-04",
+        "CU-09"
+      ],
+      "changes": [
+        "Add CR-INNER-CHAIN-CLOSURE-01 and CR-CLOSURE-AMENDMENT-R15.tsv mapping affected CR-V1 rows to existing child canonical modules, production tests and receipts without editing any r14 row.",
+        "Generate AMBP/MIRROR-SYNC.json with immutable r14 snapshot baseline_commit+SHA-256 values and active root/r15 hash pairs; enforce root/r15 byte parity and r14 git-baseline immutability.",
+        "Keep AMBP/r14/** bytes untouched; update only active root and AMBP/r15 README/governance mirrors.",
+        "Enforce exclusive per-repo T209-T225 write scopes (including no AES/child mixing, no pair overlap, explicit v1/tests coverage) and narrow active root T138-T149 rows to closure-only records in AMBP/r15/legacy-closure/."
+      ],
+      "acceptance": [
+        "r14 files match both MIRROR-SYNC hashes and baseline commit bytes; active root/r15 declared pairs are byte-identical.",
+        "Every affected CR closure references existing child module, test and receipt paths and contains no AES facade path.",
+        "Active root/r15 mirror hash pairs match, no undeclared active pair exists, and r14 remains immutable.",
+        "T138-T149 and T209-T225 pass exclusive scope/overlap/ownership checks with v1/tests covered."
+      ],
+      "negative_tests": [
+        "Closure evidence points only to src/aes/trust_anchors.py or src/aes/*_v1.py facade -> CR child-closure audit fails.",
+        "Hand-edit active root AMBP README without updating r15 mirror -> mirror audit fails.",
+        "Modify AMBP/r14 file or manifest hash -> immutable snapshot/baseline check fails.",
+        "Two tasks share a path or one task mixes AES/PA/CKRS scopes -> exclusive scope audit fails."
+      ],
+      "rollback": "Revert r15 governance/audit changes only; do not touch r14; restore previous AMBP mirror from baseline commit and keep new audit disabled only if CI not yet switched.",
+      "risk": "High: audit must be real structural/placement validation, not a count or marker check.",
+      "related_reqs": [
+        "REQ-AES-136",
+        "REQ-AES-137"
+      ]
+    },
+    {
+      "id": "CU-13",
+      "repo": "AES+AES-PA-ASES+AES-CKRS",
+      "priority": "P1",
+      "files": [
+        "README.md",
+        "AGENTS.md",
+        "RELEASE-v1.1.0.md",
+        "HANDOFF.md",
+        "CLOSEOUT.md",
+        "tests/test_cli_and_isolation.py",
+        "tests/test_installed_only_e2e.py",
+        "AES-PA-ASES/README.md",
+        "AES-PA-ASES/delivery/RELEASE-2026-12-24-V2.md",
+        "AES-CKRS/README.md",
+        "AES-CKRS/RELEASE-STATUS.md",
+        "AES-CKRS/VERSION.json"
+      ],
+      "depends_on": [
+        "CU-01",
+        "CU-02",
+        "CU-03",
+        "CU-04",
+        "CU-05",
+        "CU-06",
+        "CU-07",
+        "CU-08",
+        "CU-09",
+        "CU-10",
+        "CU-11",
+        "CU-12",
+        "CU-14"
+      ],
+      "changes": [
+        "Update docs to new versions, runtime distribution, resolver priority, installed-only truth, child remote refs, and TEST_ENV_ONLY boundaries; mark old release docs historical rather than rewriting them.",
+        "Fix legacy isolation test to retain static no-direct-child-import check while testing child_runtime delegation, owner __file__, and no ambient site-packages bypass.",
+        "Add installed-only E2E test with temp CODEX_HOME, non-workspace cwd, no sibling repos, and real operations across all six facades."
+      ],
+      "acceptance": [
+        "Docs contain no claim that workspace sibling or metadata-only cache is runtime proof.",
+        "Installed-only E2E passes from extracted installed plugins only and fails when any runtime payload/module is removed.",
+        "Legacy isolation test passes positive resolver fixture and fails fake module injection.",
+        "No secrets or host_authenticity=true claims in docs/evidence."
+      ],
+      "negative_tests": [
+        "Run installed-only E2E with only AES workspace and no CODEX_HOME cache -> must fail CHILD_RUNTIME_MISSING.",
+        "Place fake pa_ases package in site-packages/sys.path -> resolver must reject and not import it.",
+        "Remove runtime/pa_ases/delivery_v1.py from installed FDE plugin -> E2E fails.",
+        "Inject credential-like token into a temp log fixture -> secret scan/receipt sanitizer test must reject or redact before storage."
+      ],
+      "rollback": "Revert doc/test commit to baseline text; keep no partial doc claims; product behavior unaffected except tests return to old coverage.",
+      "risk": "Medium: documentation drift was part of original root cause; tests must enforce current claims rather than merely prose.",
+      "related_reqs": [
+        "REQ-AES-139",
+        "REQ-AES-142",
+        "REQ-AES-143"
+      ]
+    },
+    {
+      "id": "CU-14",
+      "repo": "AES",
+      "priority": "P1",
+      "files": [
+        "AMBP/governance/ADR-R15-SHARED-OWNER.md",
+        "AMBP/governance/OWNERSHIP-MATRIX-R15.tsv",
+        "AMBP/governance/OWNERSHIP-BOUNDARY.json",
+        "AMBP/governance/capability-placement.json",
+        "src/aes/governance_v1.py",
+        "v1/tests/test_req_144_positive.py",
+        "v1/tests/test_req_144_negative.py",
+        "v1/tests/test_req_144_audit.py"
+      ],
+      "depends_on": [
+        "CU-11"
+      ],
+      "changes": [
+        "Formalize AES as owner of generic CEE descriptive ledger, JIT applicability/routing harness, and prefab lifecycle boundary in ADR/matrix and OWNERSHIP-BOUNDARY.json.",
+        "Record six canonical child capabilities (knowledge_v1, oirp_v1, compiler_v1, sbb_v1, fde_v1, delivery_v1) with owner, canonical path, SHA-256 and thin AES facade in capability-placement.json.",
+        "Declare CKRS/PA as owners of their own JIT/prefab evaluation inputs/outputs; they communicate through JSON receipts and never import AES.",
+        "Add boundary tests forbidding AES copies of child domain implementations and child imports of AES."
+      ],
+      "acceptance": [
+        "OWNERSHIP-BOUNDARY.json / OWNERSHIP-MATRIX-R15.tsv / ADR-R15-SHARED-OWNER.md / capability-placement.json name owner, decision, canonical path, consumer, SHA-256 and forbidden duplication for CEE/JIT/prefab and six child capabilities.",
+        "Boundary tests pass on baseline modules after imports/claim ceilings are documented.",
+        "No new runtime/plugin/scheduler is added."
+      ],
+      "negative_tests": [
+        "Insert KnowledgeStore token into AES jit_v1/prefab_v1 -> boundary test fails.",
+        "Insert import aes into CKRS/PA runtime module -> child isolation/boundary scan fails.",
+        "Have shared prefab/cee receipt set mission terminal or semantic_pass=true -> forbidden claim test fails."
+      ],
+      "rollback": "Remove boundary register/tests and restore touched AES modules from baseline; ownership reverts to prior ambiguous state without touching children.",
+      "risk": "Medium: boundary decisions are policy-like; keep additive and explicit so future CR can supersede without editing history.",
+      "related_reqs": [
+        "REQ-AES-144"
+      ]
+    },
+    {
+      "id": "CU-15",
+      "repo": "AES",
+      "priority": "P0",
+      "files": [
+        "scripts/verify_release_readback.py",
+        "evidence/r15/release-grant.json",
+        "evidence/r15/remote/publication.json",
+        "evidence/r15/remote/readback-ls-remote.txt",
+        "evidence/r15/remote/asset-digests.json",
+        "evidence/v1/delivery/remote-readback.json"
+      ],
+      "depends_on": [
+        "CU-01",
+        "CU-02",
+        "CU-03",
+        "CU-05",
+        "CU-06",
+        "CU-09",
+        "CU-10"
+      ],
+      "changes": [
+        "Before push, run actual git ls-remote and fail HOLD if any target ref already exists at a different object.",
+        "Push child branches/tags to shw097-team/AES namespaced refs only after a valid release grant: aes-series/aes-ckrs/main, aes-ckrs/v0.8.0, aes-series/aes-pa-ases/main, aes-pa-ases/blueprint-compiler-v0.6.0, aes-pa-ases/fde-stack-v0.5.0.",
+        "Capture actual ls-remote output including peeled tag commits; compare to local git rev-parse HEAD/tags; read actual GitHub release asset bytes (or fixture store in self-test) to compute SHA-256, never trust local JSON booleans.",
+        "Without a grant, write only sealed HOLD_NO_RELEASE readback (claimed_published=false, assets=[], no remote hashes); any publication claim without grant fails."
+      ],
+      "acceptance": [
+        "Each remote branch/tag resolves to exact expected commit; tag peeled commits match child commits.",
+        "Remote asset hashes (or explicit UNKNOWN) are recorded with command raw refs and TEST_ENV_ONLY boundary.",
+        "No force push, tag rewrite, or deletion of historical refs occurs."
+      ],
+      "negative_tests": [
+        "Simulate pre-existing conflicting remote tag -> operation HOLDs before push.",
+        "Tamper remote asset store or readback commit vs actual ls-remote/asset bytes -> readback verifier fails.",
+        "Hand-author JSON with matching booleans but wrong remote ref/asset -> observed-ref/asset verifier fails.",
+        "Remove grant while leaving PUBLISHED readback -> R-14/R-15 fail; explicit HOLD receipt with no grant passes conditional 25/25."
+      ],
+      "rollback": "Do not delete or rewrite published target refs. Before push, discard only staging plan and write sealed HOLD receipt. After an Owner-approved mistaken push, publish a new version and move pins back to LKG; preserve historical tags/receipts and never force-push.",
+      "risk": "High: external irreversible side effect and credential handling; requires explicit Owner authority and readback.",
+      "related_reqs": [
+        "REQ-AES-141"
+      ]
+    },
+    {
+      "id": "CU-16",
+      "repo": "AES",
+      "priority": "P0",
+      "files": [
+        "scripts/verify_release_readback.py",
+        "evidence/v1/delivery/install-readback.json",
+        "evidence/v1/delivery/rollback-receipt.json",
+        "evidence/v1/delivery/lkg.json",
+        "evidence/v1/delivery/reinstall-readback.json",
+        "evidence/remediation/subject/subject.json",
+        "evidence/remediation/receipt.json"
+      ],
+      "depends_on": [
+        "CU-03",
+        "CU-09",
+        "CU-10",
+        "CU-13"
+      ],
+      "changes": [
+        "Add isolated install -> verify -> rollback -> verify LKG -> reinstall verification drill using actual release/config paths, never fake install markers.",
+        "Record LKG pins for AES 1.0.0/6d38d96, CKRS 0.7.0/7104d26, Compiler 0.5.0/6333584, FDE 0.4.0/6333584 and their archive SHA-256 values.",
+        "Produce AES/evidence/remediation/subject/subject.json independently and call unmodified PA pa_ases.assure.run_exact_set with subject_dir=AES/evidence/remediation/subject, out_dir=AES/evidence/remediation, raw_dir=AES/evidence/remediation/raw, scope=remediation-post, subject_label=aes-r15-remediation; copy receipt to AES/evidence/remediation/receipt.json.",
+        "Verify installed cache trees and CLI version/readback for target and LKG; ensure all receipts carry TEST_ENV_ONLY and host_authenticity_verified=false."
+      ],
+      "acceptance": [
+        "Target install readback matches ZIP/module tree hashes.",
+        "Rollback restores baseline LKG version, files, CLI entrypoint, and readback; rollback receipt digest valid.",
+        "Reinstall target after rollback again matches target hashes.",
+        "LKG script fails if any baseline archive/receipt missing."
+      ],
+      "negative_tests": [
+        "Corrupt one installed file before verify -> READBACK_MISMATCH.",
+        "Remove installed.lkg before rollback -> LKG_MISSING.",
+        "Replace LKG ZIP with different bytes -> rollback verification SHA/tree mismatch.",
+        "Claim rollback success with wrong version -> ENTRYPOINT_VERSION_MISMATCH."
+      ],
+      "rollback": "This CU is itself a drill; on failure restore isolated test root from scratch, and for real install use preserved LKG directory/verified baseline ZIP. Never touch workspace WIP or historical tags.",
+      "risk": "High: rollback reliability is last line of defense; must use real files and hashes, not mocked state.",
+      "related_reqs": [
+        "REQ-AES-139",
+        "REQ-AES-145"
+      ]
+    }
+  ],
+  "execution_phases": [
+    {
+      "phase": 0,
+      "name": "OWNER_AUTH_AND_CLEAN_BASELINE_PIN",
+      "tasks": [
+        "T209"
+      ],
+      "exit": "Owner auth recorded; clean worktree at an explicitly pinned baseline; preflight exit 0"
+    },
+    {
+      "phase": 1,
+      "name": "CHILD_OWNER_RUNTIME_AND_PACKAGE",
+      "tasks": [
+        "T210",
+        "T211",
+        "T212",
+        "T213",
+        "T214"
+      ],
+      "exit": "PA runtime packaged, CKRS/PA CLI consume v1, deterministic child packages/receipts"
+    },
+    {
+      "phase": 2,
+      "name": "AES_RESOLVER_BINDING_AND_GOVERNANCE",
+      "tasks": [
+        "T216",
+        "T217",
+        "T218",
+        "T219",
+        "T220"
+      ],
+      "exit": "pinned resolver/binding, exclusive scopes, CR/mirror/shared ownership fixed"
+    },
+    {
+      "phase": 3,
+      "name": "GATES_AND_INSTALLED_E2E",
+      "tasks": [
+        "T215",
+        "T221",
+        "T222",
+        "T223",
+        "T224"
+      ],
+      "exit": "installed-only E2E + anti-regression + release gate + docs/remote readback"
+    },
+    {
+      "phase": 4,
+      "name": "FINAL_ACCEPTANCE_AND_RELEASE",
+      "tasks": [
+        "T225"
+      ],
+      "exit": "fresh review ACCEPT, exact-set receipts, rollback/LKG, final release grant only"
+    }
+  ],
+  "stop_conditions": [
+    "dirty worktree or HEAD not pinned",
+    "required Owner authorization missing/unpinned",
+    "oracle/exact-set hash mismatch",
+    "any required R-01..R-25 fail or skipped",
+    "release grant missing for child remote push",
+    "3 rounds / 2 strategies same root cause exhausted"
+  ]
+}

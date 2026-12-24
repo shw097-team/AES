@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "kind": "AES_INNER_CHAIN_REMEDIATION_FRESH_REVIEW_R2",
+  "reviewer_role": "fresh adversarial reviewer (round 2)",
+  "reviewed_utc": "2026-12-24T04:57:36.985097+00:00",
+  "root": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-remediation-plan-2026-12-24",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "verdict": "REJECT",
+  "blocking_count": 8,
+  "b01_b07": {
+    "B01": {
+      "status": "RESOLVED",
+      "evidence": [
+        "handoff/RUNBOOK.md:28-51,62-83",
+        "handoff/validation/scripts/refresh_baseline_lock.py:55-59"
+      ]
+    },
+    "B02": {
+      "status": "RESOLVED",
+      "evidence": [
+        "handoff/ambp-r15/OWNER-AUTHORIZATION-DRAFT.md:3,7-14",
+        "handoff/validation/scripts/refresh_baseline_lock.py:65-70",
+        "handoff/validation/scripts/preflight.py:189-202"
+      ]
+    },
+    "B03": {
+      "status": "NOT RESOLVED",
+      "evidence": [
+        "handoff/ambp-r15/dag-additive.tsv:6",
+        "handoff/ambp-r15/acceptance-additive.tsv:8",
+        "handoff/ambp-r15/bundle/packs/04-implementation-verification.md:219,469"
+      ]
+    },
+    "B04": {
+      "status": "NOT RESOLVED",
+      "evidence": [
+        "handoff/validation/scripts/verify_remediation.py:664,1127",
+        "handoff/ambp-r15/dag-additive.tsv:3",
+        "handoff/implementation/change-units.json:85-93",
+        "51 orphan CU file mappings"
+      ]
+    },
+    "B05": {
+      "status": "NOT RESOLVED",
+      "evidence": [
+        "handoff/validation/scripts/verify_remediation.py:1354-1366,1392-1428",
+        "pinned AMBP/r14 has 31 files; only 17 checked",
+        "injected undeclared root/r15 mismatch -> R-12 PASS"
+      ]
+    },
+    "B06": {
+      "status": "NOT RESOLVED",
+      "evidence": [
+        "handoff/validation/scripts/verify_remediation.py:153-179,2111-2145,2226-2269",
+        "AES-PA-ASES@6333584:src/pa_ases/assure.py:59-62,97,141-158",
+        "real PA producer cannot emit composite subject digest or R-21 extra fields"
+      ]
+    },
+    "B07": {
+      "status": "RESOLVED",
+      "evidence": [
+        "handoff/validation/scripts/verify_remediation.py:1675-1684,1771-1786",
+        "handoff/validation/raw/selftest-mutants.json"
+      ]
+    }
+  },
+  "new_blocking": [
+    {
+      "id": "N-01",
+      "title": "Oracle vs blueprint/CU/patch PA packaging contract mismatch (runtime_digest vs runtime_tree_sha256; unversioned vs versioned ZIP)",
+      "evidence": [
+        "verify_remediation.py:639-642,664,756-758,1127",
+        "patch-outline.diff:53-72",
+        "implementation-blueprint.md:43,50,262-263",
+        "additive-requirements.tsv:2"
+      ]
+    },
+    {
+      "id": "N-02",
+      "title": "Release receipt path and schema mismatch for PA/CKRS",
+      "evidence": [
+        "verify_remediation.py:1634,1569,1595-1607,1156,1595",
+        "change-units.json:85-93",
+        "patch-outline.diff:110-151,473-489"
+      ]
+    },
+    {
+      "id": "N-03",
+      "title": "R-19/R-21 actual receipt only fabricated by fixture; real PA run_exact_set incompatible",
+      "evidence": [
+        "verify_remediation.py:153-179,2111-2145,2226-2269",
+        "AES-PA-ASES@6333584:src/pa_ases/assure.py:13-20,59-62,97,141-158",
+        "fixture_builder.py:998-1036"
+      ]
+    },
+    {
+      "id": "N-04",
+      "title": "No-grant HOLD passes while stale remote publication.json still claims PUBLISHED_AND_READBACK",
+      "evidence": [
+        "fixture_builder.py:1080-1083",
+        "run_selftest.py:301-320",
+        "verify_remediation.py:1675-1684,1771-1785",
+        "temp HOLD fixture retained publication.json but R-14/R-15 PASS"
+      ]
+    }
+  ],
+  "nonblocking": [
+    "deliverable:128 still says CU-11 E01-E12 60 tasks while canonical T209-T225",
+    "implementation-blueprint:98-176 retains obsolete E01-E12 tables and old file names",
+    "baseline-lock.json default owner_authorization pins r14 construction auth instead of r15 auth",
+    "R-16 keyword-only checks; R-17 category discovery by test-name regex and fixture tests are assert True"
+  ],
+  "independent_checks": {
+    "temp_selftest": {
+      "exit": 0,
+      "positive": "25/25 PASS",
+      "hold_no_release": "25/25 PASS",
+      "preflight": "READY",
+      "mutants": "12/12 expected FAIL"
+    },
+    "r12_undeclared_mismatch": "PASS errors=[] active_pairs=19 after injecting mismatched AMBP/EXTRA.md vs AMBP/r15/EXTRA.md",
+    "pinned_amBP_r14_file_count": 31,
+    "r14_files_checked_by_R12": 17,
+    "active_pairs_checked_by_R12": 19,
+    "orphan_cu_file_mappings": 51,
+    "orphan_cu_unique_paths": 49
+  },
+  "limitations": [
+    "No product repo, deliverable, handoff, or original raw modified",
+    "No live GitHub remote/asset/token verification",
+    "No real fixed workspace post acceptance exists",
+    "Static code evidence for B04/N-01/N-02/N-03; temporary selftest used only for B05/N-04/harness behavior"
+  ]
+}

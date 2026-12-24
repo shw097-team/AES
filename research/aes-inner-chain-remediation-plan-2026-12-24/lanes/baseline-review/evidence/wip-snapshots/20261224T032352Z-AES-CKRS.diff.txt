@@ -1,0 +1,77 @@
+diff --git a/plugin-dist/ckrs/plugin.json b/plugin-dist/ckrs/plugin.json
+index 9a277ae..2bf61e2 100644
+--- a/plugin-dist/ckrs/plugin.json
++++ b/plugin-dist/ckrs/plugin.json
+@@ -2,6 +2,7 @@
+   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+   "name": "ckrs",
+   "version": "0.7.0",
++  "buildRevision": "loop1-20261224",
+   "description": "Composable Knowledge & Research Stack: authorized multi-source research, single-source RAW/STRUCTURE/SEMANTICS/JIT knowledge, ACL/EvidenceSpan, evidence synthesis, technical investigation and RCA.",
+   "author": {
+     "name": "CKRS Owner"
+diff --git a/plugin-dist/ckrs/scripts/ckrs_runtime/builtin.py b/plugin-dist/ckrs/scripts/ckrs_runtime/builtin.py
+index 7ce4d2f..f74d746 100644
+--- a/plugin-dist/ckrs/scripts/ckrs_runtime/builtin.py
++++ b/plugin-dist/ckrs/scripts/ckrs_runtime/builtin.py
+@@ -184,6 +184,8 @@ def cmd_capabilities(args: list[str], ctx: dict) -> dict:
+          "basis": "local executable O0-O8 state contract; native host executes retrieval/subagents and Main remains the single canonical writer"},
+         {"capability": "portable_delivery_manifest", "status": "AVAILABLE",
+          "basis": "manifest-build/manifest-verify with relative paths, SHA-256 and drift/omission checks"},
++        {"capability": "knowledge_v1_single_source_store", "status": "AVAILABLE",
++         "basis": "knowledge-v1 CLI consumes canonical KnowledgeStore RAW/STRUCTURE/ACL/EvidenceSpan/invalidation/retrieval runtime"},
+         {"capability": "report_coverage_audit", "status": "AVAILABLE",
+          "basis": "report-audit checks requested dimensions, locator counts, source inventory coverage and explicit file:line bounds"},
+         {"capability": "aikd_runtime",
+@@ -445,8 +447,9 @@ def register(api, context: dict) -> None:
+     api.command("bootstrap-research", cmd_bootstrap_research,
+                 "C01 小型授權來源研究（非完整產品）")
+     api.command("budget", cmd_budget, "六類 budget ledger 讀回與累計限制")
+-    from . import aikd, artifacts, audit, jit
++    from . import aikd, artifacts, audit, jit, knowledge_cli
+     aikd.register(api)
+     jit.register(api)
+     artifacts.register(api)
+     audit.register(api)
++    knowledge_cli.register(api)
+diff --git a/scripts/build_release.py b/scripts/build_release.py
+index b96e932..d36e85f 100644
+--- a/scripts/build_release.py
++++ b/scripts/build_release.py
+@@ -50,8 +50,10 @@ def _tree_digest() -> str:
+ def main() -> int:
+     manifest = json.loads((PLUGIN / "plugin.json").read_text(encoding="utf-8-sig"))
+     version = str(manifest["version"])
++    build_revision = str(manifest.get("buildRevision") or "loop1-20261224")
++    release_stem = f"ckrs-{version}-{build_revision}"
+     RELEASES.mkdir(parents=True, exist_ok=True)
+-    archive = RELEASES / f"ckrs-{version}-skills-plugin.zip"
++    archive = RELEASES / f"{release_stem}-skills-plugin.zip"
+     members = sorted(
+         (p for p in PLUGIN.rglob("*") if _included(p)),
+         key=lambda p: p.relative_to(PLUGIN).as_posix().lower(),
+@@ -89,13 +91,14 @@ def main() -> int:
+             (PLUGIN / "plugin.json").read_bytes()).hexdigest(),
+         "claim_ceiling": "TEST_ENV_ONLY",
+     }
+-    (RELEASES / f"ckrs-{version}-package-manifest.json").write_text(
++    (RELEASES / f"{release_stem}-package-manifest.json").write_text(
+         json.dumps(package_manifest, ensure_ascii=False, indent=2) + "\n",
+         encoding="utf-8", newline="\n")
+     report = {
+         "schema_version": 1,
+         "kind": "CKRSReleasePackageReport",
+         "version": version,
++        "build_revision": build_revision,
+         "archive": package_manifest["archive"],
+         "archive_sha256": package_manifest["archive_sha256"],
+         "archive_bytes": package_manifest["archive_bytes"],
+@@ -109,7 +112,7 @@ def main() -> int:
+         "deterministic": True,
+         "claim_ceiling": "TEST_ENV_ONLY",
+     }
+-    (RELEASES / f"ckrs-{version}-package-report.json").write_text(
++    (RELEASES / f"{release_stem}-package-report.json").write_text(
+         json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+         encoding="utf-8", newline="\n")
+     print(json.dumps(report, ensure_ascii=False, indent=2))

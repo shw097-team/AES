@@ -1,0 +1,413 @@
+diff --git a/plugin-dist/pa-ases-blueprint-compiler/plugin.json b/plugin-dist/pa-ases-blueprint-compiler/plugin.json
+index 0a25959..8d9cc85 100644
+--- a/plugin-dist/pa-ases-blueprint-compiler/plugin.json
++++ b/plugin-dist/pa-ases-blueprint-compiler/plugin.json
+@@ -2,6 +2,7 @@
+   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+   "name": "pa-ases-blueprint-compiler",
+   "version": "0.5.0",
++  "buildRevision": "loop1-20261224",
+   "description": "Turns an Owner's multi-turn chat, attachments and decisions into four PACK documents, a digest-bound bundle and a DAG, with explicit DISCOVERY / COMPILE / REVISE modes.",
+   "author": {
+     "name": "PA-ASES Owner"
+diff --git a/plugin-dist/pa-ases-fde-stack/plugin.json b/plugin-dist/pa-ases-fde-stack/plugin.json
+index 3e2df7d..4b48b71 100644
+--- a/plugin-dist/pa-ases-fde-stack/plugin.json
++++ b/plugin-dist/pa-ases-fde-stack/plugin.json
+@@ -2,6 +2,7 @@
+   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+   "name": "pa-ases-fde-stack",
+   "version": "0.4.0",
++  "buildRevision": "loop1-20261224",
+   "description": "Runs the PA-ASES builder loop on the host's native Goal/Plan: real implementation and runs, project-native tests plus fresh review, exact-set evidence when required, and private delivery with LKG rollback.",
+   "author": {
+     "name": "PA-ASES Owner"
+diff --git a/scripts/build-plugins.py b/scripts/build-plugins.py
+index 6243a38..0ff5262 100644
+--- a/scripts/build-plugins.py
++++ b/scripts/build-plugins.py
+@@ -1,8 +1,15 @@
+-"""Build the two private skills-only plugins in Agent Plugins 1.0 format."""
++"""Build the two private plugins in Agent Plugins 1.0 format.
++
++Each plugin carries both its skills/references and the canonical ``pa_ases``
++Python runtime needed by the installed AES thin adapters. Historical ZIPs in
++``plugin-dist`` are never deleted or overwritten; each build writes a
++build-revision-qualified archive.
++"""
+ 
+ from __future__ import annotations
+ 
+ import json
++import hashlib
+ import shutil
+ import sys
+ import zipfile
+@@ -15,6 +22,7 @@ OUT = ROOT / "plugin-dist"
+ # of identical sources produce different bytes, which breaks the "same version,
+ # same bytes" requirement (B6/BX09).  Pin every member to one fixed stamp.
+ FIXED_ZIP_TIME = (1980, 1, 1, 0, 0, 0)
++BUILD_REVISION = "loop1-20261224"
+ 
+ PLUGINS = {
+     "pa-ases-blueprint-compiler": {
+@@ -26,6 +34,7 @@ PLUGINS = {
+         "category": "Developer Tools",
+         "defaultPrompt": "Compile my requirements into a PA-ASES blueprint bundle.",
+         "version": "0.5.0",
++        "buildRevision": BUILD_REVISION,
+         "skills": [("blueprint-compile", "core/skills/blueprint-compile/SKILL.md"), ("owner-intent-reconstruct", "core/skills/owner-intent-reconstruct/SKILL.md"), ("comparative-evaluation", "core/skills/comparative-evaluation/SKILL.md")],
+         "refs": ["core/policies/authority.md", "core/policies/qualification.md", "core/manifest.json"],
+     },
+@@ -39,6 +48,7 @@ PLUGINS = {
+         "category": "Developer Tools",
+         "defaultPrompt": "Run fde-execute on the imported bundle and report the next READY slice.",
+         "version": "0.4.0",
++        "buildRevision": BUILD_REVISION,
+         "skills": [
+             ("fde-execute", "core/skills/fde-execute/SKILL.md"),
+             ("fde-assure", "core/skills/fde-assure/SKILL.md"),
+@@ -86,18 +96,34 @@ def write_zip(archive: Path, root: Path, base: str) -> None:
+                         compresslevel=9)
+ 
+ 
++def runtime_digest(pkg_dir: Path) -> str:
++    rows = []
++    for path in sorted(pkg_dir.rglob("*.py")):
++        rel = path.relative_to(pkg_dir)
++        if any(part in {"__pycache__", ".pytest_cache"} for part in rel.parts):
++            continue
++        rows.append(rel.as_posix() + "\0"
++                    + hashlib.sha256(path.read_bytes()).hexdigest() + "\n")
++    return hashlib.sha256("".join(rows).encode("utf-8")).hexdigest()
++
++
++def archive_name(name: str, spec: dict) -> str:
++    return f"{name}-{spec['version']}-{BUILD_REVISION}.zip"
++
++
+ def main() -> int:
+-    if OUT.exists():
+-        shutil.rmtree(OUT)
+-    OUT.mkdir(parents=True)
++    OUT.mkdir(parents=True, exist_ok=True)
+     for name, spec in PLUGINS.items():
+         pdir = OUT / name
++        if pdir.exists():
++            shutil.rmtree(pdir)
+         (pdir / "skills").mkdir(parents=True)
+         (pdir / "references").mkdir()
+         manifest = {
+             "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+             "name": name,
+             "version": spec.get("version", "0.1.0"),
++            "buildRevision": spec.get("buildRevision", BUILD_REVISION),
+             "description": spec["longDescription"],
+             "author": {"name": "PA-ASES Owner"},
+             "extensions": {
+@@ -132,10 +158,29 @@ def main() -> int:
+             src = ROOT / rel
+             dst = pdir / "references" / Path(rel).name
+             write_lf(dst, src.read_bytes())
++        src_pkg = ROOT / "src" / "pa_ases"
++        dst_pkg = pdir / "src" / "pa_ases"
++        shutil.copytree(
++            src_pkg, dst_pkg,
++            ignore=shutil.ignore_patterns(
++                "__pycache__", "*.pyc", "*.pyo", ".pytest_cache"
++            ),
++        )
++        runtime_meta = {
++            "schema_version": 1,
++            "kind": "PA_ASES_PLUGIN_RUNTIME",
++            "plugin": name,
++            "plugin_version": spec.get("version", "0.1.0"),
++            "build_revision": BUILD_REVISION,
++            "runtime_root": "src/pa_ases",
++            "runtime_digest": runtime_digest(dst_pkg),
++        }
++        write_lf(pdir / "runtime.json",
++                 json.dumps(runtime_meta, ensure_ascii=False, indent=2) + "\n")
+         for path in pdir.rglob("*"):
+             if path.is_file() and path.suffix.lower() in {".md", ".yaml", ".yml", ".json", ".txt"}:
+                 write_lf(path, path.read_bytes())
+-        archive = OUT / f"{name}.zip"
++        archive = OUT / archive_name(name, spec)
+         write_zip(archive, pdir, name)
+         json.loads((pdir / "plugin.json").read_text(encoding="utf-8"))
+         print(f"built {name}: skills={len(spec['skills'])} files="
+diff --git a/src/pa_ases/cli.py b/src/pa_ases/cli.py
+index 27580e8..716c7bb 100644
+--- a/src/pa_ases/cli.py
++++ b/src/pa_ases/cli.py
+@@ -8,6 +8,8 @@ import sys
+ from pathlib import Path
+ 
+ from . import __version__, cases
++from . import (assure_v1, compiler_v1, delivery_v1, fde_v1, oirp_v1,
++               sbb_v1)
+ from .assure import consume, readiness, run_exact_set
+ from .bundle import import_bundle, validate_bundle
+ from .bundle_info import summary
+@@ -176,6 +178,43 @@ def main(argv=None) -> int:
+     rc.add_argument("--evidence", required=True)
+     rc.add_argument("--note", default="")
+ 
++    ov = sub.add_parser("oirp-v1", help="canonical OIRP v1 ingest and digest")
++    ov.add_argument("--sources", required=True)
++    ov.add_argument("--out")
++
++    cv = sub.add_parser("compiler-v1", help="canonical six-payload bundle and compile-path receipt")
++    cv.add_argument("--bundle", required=True)
++    cv.add_argument("--route", default="CONTRACT_PROJECTION",
++                    choices=list(oirp_v1.ROUTE_PATHS))
++    cv.add_argument("--compile-path", default="CREATE",
++                    choices=list(oirp_v1.COMPILE_PATHS))
++    cv.add_argument("--change")
++    cv.add_argument("--out")
++
++    sv = sub.add_parser("sbb-v1", help="canonical shared SBB decision validation")
++    sv.add_argument("--record", required=True)
++    sv.add_argument("--now")
++
++    fv = sub.add_parser("fde-v1", help="canonical bounded RCA or nine-gate receipt")
++    fv_group = fv.add_mutually_exclusive_group(required=True)
++    fv_group.add_argument("--rca")
++    fv_group.add_argument("--gates")
++    fv.add_argument("--out")
++
++    dv = sub.add_parser("delivery-v1", help="canonical SHA256SUMS/ZIP install/readback/LKG")
++    dv.add_argument("action", choices=["sha256sums", "verify", "install",
++                                       "verify-install", "rollback"])
++    dv.add_argument("--root")
++    dv.add_argument("--sums")
++    dv.add_argument("--archive")
++    dv.add_argument("--dest")
++    dv.add_argument("--expected-version")
++    dv.add_argument("--out")
++
++    av = sub.add_parser("assure-v1", help="canonical A1/A2 pytest summary parser")
++    av.add_argument("--text-file", required=True)
++    av.add_argument("--allowed", action="append", required=True)
++
+     a = ap.parse_args(argv)
+     try:
+         if a.cmd == "compile":
+@@ -380,6 +419,93 @@ def main(argv=None) -> int:
+         elif a.cmd == "reconcile":
+             _print(reconcile(Path(a.root) / "state", a.task, a.outcome,
+                              a.evidence, a.note))
++        elif a.cmd == "oirp-v1":
++            result = oirp_v1.ingest_sources(_load_sources(a.sources))
++            if a.out:
++                write_json(Path(a.out), result)
++            _print(result)
++            if not result.get("ok"):
++                exit_code = 1
++        elif a.cmd == "compiler-v1":
++            change = read_json(Path(a.change)) if a.change else None
++            result = compiler_v1.compile_path_receipt(
++                Path(a.bundle), route=a.route, compile_path=a.compile_path,
++                change=change)
++            if a.out:
++                write_json(Path(a.out), result)
++            _print(result)
++        elif a.cmd == "sbb-v1":
++            errors = sbb_v1.validate_decision(read_json(Path(a.record)), now=a.now)
++            result = {
++                "schema_version": 1,
++                "kind": "AES_V1_SBB_VALIDATION_RECEIPT",
++                "ok": not errors,
++                "errors": errors,
++                "claim_ceiling": "TEST_ENV_ONLY",
++            }
++            _print(result)
++            if errors:
++                exit_code = 1
++        elif a.cmd == "fde-v1":
++            if a.rca:
++                result = fde_v1.validate_rca(read_json(Path(a.rca)))
++            else:
++                result = fde_v1.nine_gate_receipt(read_json(Path(a.gates)))
++            if a.out:
++                write_json(Path(a.out), result)
++            _print(result)
++            if result.get("ok") is not True:
++                exit_code = 1
++        elif a.cmd == "delivery-v1":
++            if a.action == "sha256sums":
++                if not a.root:
++                    raise PaAsesError("MISSING_MEMBER", "sha256sums 需要 --root")
++                text = delivery_v1.build_sha256sums(
++                    Path(a.root), Path(a.sums) if a.sums else None)
++                result = {
++                    "schema_version": 1,
++                    "kind": "AES_V1_SHA256SUMS_BUILD_RECEIPT",
++                    "ok": True,
++                    "files": len([ln for ln in text.splitlines() if ln.strip()]),
++                    "sums_path": a.sums,
++                    "claim_ceiling": "TEST_ENV_ONLY",
++                }
++            elif a.action == "verify":
++                if not a.sums:
++                    raise PaAsesError("MISSING_MEMBER", "verify 需要 --sums")
++                result = delivery_v1.verify_sha256sums(Path(a.sums))
++            elif a.action == "install":
++                if not a.archive or not a.dest:
++                    raise PaAsesError("MISSING_MEMBER", "install 需要 --archive 與 --dest")
++                result = delivery_v1.install_plugin(
++                    Path(a.archive), Path(a.dest),
++                    expected_version=a.expected_version)
++            elif a.action == "verify-install":
++                if not a.dest:
++                    raise PaAsesError("MISSING_MEMBER", "verify-install 需要 --dest")
++                result = delivery_v1.verify_install(
++                    Path(a.dest), expected_version=a.expected_version)
++            else:
++                if not a.dest:
++                    raise PaAsesError("MISSING_MEMBER", "rollback 需要 --dest")
++                result = delivery_v1.rollback_install(Path(a.dest))
++            if a.out:
++                write_json(Path(a.out), result)
++            _print(result)
++            if result.get("ok") is not True:
++                exit_code = 1
++        elif a.cmd == "assure-v1":
++            text = Path(a.text_file).read_text(encoding="utf-8", errors="replace")
++            result = {
++                "schema_version": 1,
++                "kind": "AES_V1_ASSURE_PARSER_RECEIPT",
++                "ok": assure_v1.pytest_summary_allowed(text, a.allowed),
++                "allowed": a.allowed,
++                "claim_ceiling": "TEST_ENV_ONLY",
++            }
++            _print(result)
++            if not result["ok"]:
++                exit_code = 1
+         return exit_code
+     except PaAsesError as exc:
+         print(json.dumps(exc.as_dict(), ensure_ascii=False), file=sys.stderr)
+diff --git a/src/pa_ases/delivery_v1.py b/src/pa_ases/delivery_v1.py
+index 51066f6..6dad8b2 100644
+--- a/src/pa_ases/delivery_v1.py
++++ b/src/pa_ases/delivery_v1.py
+@@ -99,16 +99,19 @@ def verify_sha256sums(sums_path: str | Path) -> dict:
+ 
+ def _extract_archive(archive: Path, target: Path) -> list[dict]:
+     files = []
+-    with zipfile.ZipFile(archive) as zf:
+-        names = [n for n in zf.namelist() if not n.endswith("/")]
+-        for name in names:
+-            rel = _safe_member(name)
+-            dest = target / rel
+-            dest.parent.mkdir(parents=True, exist_ok=True)
+-            data = zf.read(name)
+-            dest.write_bytes(data)
+-            files.append({"path": rel, "bytes": len(data),
+-                          "sha256": hashlib.sha256(data).hexdigest()})
++    try:
++        with zipfile.ZipFile(archive) as zf:
++            names = [n for n in zf.namelist() if not n.endswith("/")]
++            for name in names:
++                rel = _safe_member(name)
++                dest = target / rel
++                dest.parent.mkdir(parents=True, exist_ok=True)
++                data = zf.read(name)
++                dest.write_bytes(data)
++                files.append({"path": rel, "bytes": len(data),
++                              "sha256": hashlib.sha256(data).hexdigest()})
++    except zipfile.BadZipFile as exc:
++        raise DeliveryError("ARCHIVE_INVALID", f"ZIP 損壞：{archive}") from exc
+     return sorted(files, key=lambda x: x["path"])
+ 
+ 
+@@ -135,6 +138,7 @@ def install_plugin(archive: str | Path, dest_root: str | Path,
+     if installed.is_dir() and prev_sha == archive_sha and (
+         expected_version is None or prev_version == expected_version
+     ):
++        verify = verify_install(root, expected_version=prev_version)
+         return {
+             "schema_version": 1,
+             "kind": "AES_V1_INSTALL_RECEIPT",
+@@ -143,6 +147,7 @@ def install_plugin(archive: str | Path, dest_root: str | Path,
+             "version": prev_version,
+             "archive_sha256": archive_sha,
+             "install_dir": str(installed),
++            "reuse_readback": verify,
+             "claim_ceiling": CLAIM_CEILING,
+         }
+     with tempfile.TemporaryDirectory(prefix="aes-v1-install-", dir=str(root)) as td:
+diff --git a/tests/test_plugin_reproducibility.py b/tests/test_plugin_reproducibility.py
+index 8a142a9..2942f39 100644
+--- a/tests/test_plugin_reproducibility.py
++++ b/tests/test_plugin_reproducibility.py
+@@ -28,9 +28,10 @@ def test_two_builds_produce_identical_archives(tmp_path):
+     assert builder.main() == 0
+     builder.OUT = second
+     assert builder.main() == 0
+-    for name in builder.PLUGINS:
+-        a = first / f"{name}.zip"
+-        b = second / f"{name}.zip"
++    for name, spec in builder.PLUGINS.items():
++        filename = builder.archive_name(name, spec)
++        a = first / filename
++        b = second / filename
+         assert a.is_file() and b.is_file()
+         assert digest(a) == digest(b), name
+ 
+@@ -40,8 +41,9 @@ def test_archive_members_are_lf_text_and_sorted(tmp_path):
+     builder = load_builder()
+     builder.OUT = tmp_path / "out"
+     assert builder.main() == 0
+-    for name in builder.PLUGINS:
+-        with zipfile.ZipFile(tmp_path / "out" / f"{name}.zip") as zf:
++    for name, spec in builder.PLUGINS.items():
++        archive = tmp_path / "out" / builder.archive_name(name, spec)
++        with zipfile.ZipFile(archive) as zf:
+             names = zf.namelist()
+             # Members are ordered case-insensitively so the result does not
+             # depend on a host's case-sensitive sort.
+diff --git a/tests/test_plugins.py b/tests/test_plugins.py
+index 3f4255a..74109d1 100644
+--- a/tests/test_plugins.py
++++ b/tests/test_plugins.py
+@@ -10,7 +10,16 @@ EXPECTED_SKILLS = {"blueprint-compile", "owner-intent-reconstruct", "comparative
+ 
+ 
+ def test_plugin_dist_is_two_plugins_with_four_skills():
+-    zips = sorted((ROOT / "plugin-dist").glob("*.zip"))
++    zips = []
++    for pdir in (ROOT / "plugin-dist").iterdir():
++        if not pdir.is_dir() or not (pdir / "plugin.json").is_file():
++            continue
++        meta = json.loads((pdir / "plugin.json").read_text(encoding="utf-8"))
++        rev = meta.get("buildRevision") or "loop1-20261224"
++        matches = sorted((ROOT / "plugin-dist").glob(
++            f"{pdir.name}-{meta['version']}-{rev}.zip"))
++        assert len(matches) == 1, (pdir.name, matches)
++        zips.extend(matches)
+     assert len(zips) == 2
+     core = json.loads((ROOT / "core/manifest.json").read_text(encoding="utf-8"))
+     assert core["baseline"]["revision"] == "2026.12.12-local.8-engineering-r4"
+@@ -24,6 +33,7 @@ def test_plugin_dist_is_two_plugins_with_four_skills():
+             assert len(plugin_files) == 1, archive
+             meta = json.loads(zf.read(plugin_files[0]))
+             assert meta["name"] in ("pa-ases-blueprint-compiler", "pa-ases-fde-stack")
++            assert meta.get("buildRevision")
+             refs = [n for n in names if n.endswith("/references/manifest.json")]
+             assert len(refs) == 1, archive
+             embedded = json.loads(zf.read(refs[0]))
+@@ -33,6 +43,13 @@ def test_plugin_dist_is_two_plugins_with_four_skills():
+                     text = zf.read(name).decode("utf-8")
+                     assert text.startswith("---"), name
+                     skills.add(name.split("/skills/", 1)[1].split("/", 1)[0])
++            runtime = json.loads(zf.read(
++                f"{meta['name']}/runtime.json"))
++            assert runtime["kind"] == "PA_ASES_PLUGIN_RUNTIME"
++            assert any(n.endswith("/src/pa_ases/compiler_v1.py")
++                       for n in names), archive
++            assert any(n.endswith("/src/pa_ases/assure_v1.py")
++                       for n in names), archive
+     assert skills == EXPECTED_SKILLS
+ 
+ 

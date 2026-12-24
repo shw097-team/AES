@@ -2,98 +2,92 @@
   "schema_version": 1,
   "kind": "AES_V1_REVIEWER_OUTPUT",
   "profile": "FSAR",
-  "reviewer_context_id": "fresh-fsar-loop1-round4-2026-12-24",
+  "reviewer_context_id": "fresh-fsar-loop1-round5-2026-12-24",
   "maker_context_id": "main-aes-v1",
   "verdict": "ACCEPT",
   "blocking_findings": [],
   "advisory_findings": [
     {
-      "id": "FSAR-R4-A01",
-      "title": "Unicode decimal-digit task IDs are accepted and evade string-based duplicate detection",
-      "locator": "AES/src/aes/v1_audit.py:399-404",
-      "detail": "re.fullmatch(r\"T\\d+\", tid) accepts Unicode decimal digits; T١٥٠ parses as task 150. Direct validation returned zero errors and an end-to-end temp-root insertion alongside T150 in all DAG mirrors and sources.json#dag returned audit_single_owner PASS. The same ID with a broad AES-CKRS;v1/tests scope is still rejected by 6 scope errors, so no broad or unvalidated scope is authorized. Suggested hardening: ASCII [0-9]/re.ASCII and numeric duplicate detection."
+      "id": "FSAR-R5-A01",
+      "title": "Local primary plugin folders and GitHub loop1 release still pending final promotion/readback",
+      "locator": "AES/README.md:15,33-34; codex-local-plugins/current-v100-20261224; codex-local-plugins/fullstack-v100",
+      "detail": "Both local primary folders currently hold previous accepted v1.0.0 release bytes (AES plugin 148 files, bundle 3bfb9bf05124b225904afa37799c16b7329733fbdec2563c053c5d0099d4dde4, lock status PACKAGED_AND_INSTALL_VERIFIED_LOCAL_NOT_TAGGED, README sha a25ed99b188762f8a96de1c678810d1c74df8234a9142f77b7b2c2302a733ba9), not the rebuilt loop1 ZIP (151 files, aad9f618...). Expected pre-finalization ordering; after ACCEPT run promotion from accepted loop1 ZIPs and publish/readback loop1 Release assets so README statements become true."
     },
     {
-      "id": "FSAR-R4-A02",
-      "title": "Windows case-variant child path tokens bypass the dual-child scope rule",
-      "locator": "AES/src/aes/v1_audit.py:451-454",
-      "detail": "has_ckrs/has_pa checks are case-sensitive while Windows path resolution is case-insensitive. T150 scope plus lowercase aes-pa-ases/src/pa_ases/compiler_v1.py and T162 scope plus lowercase aes-ckrs/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py returned zero errors; the canonical uppercase tokens correctly produced OWNERSHIP_DUAL_CHILD_SCOPE. Every token still resolves to an existing exact file; no directory/broad scope was found. Suggested hardening: casefold-aware path comparisons for the cross-child rule."
+      "id": "FSAR-R5-A02",
+      "title": "Minor documentation wording precision in README/AGENTS",
+      "locator": "AES/README.md:54,67; AES/AGENTS.md:27",
+      "detail": "README §3 says plan revision moves in-flight ticket/grant to REISSUE_REQUIRED; implementation also REVOKEs affected-task ticket/grant while unaffected active ones become REISSUE_REQUIRED and active leases are released. 'DAG views 一致' compares signature columns (task_id,depends_on,write_scope), not expected. AGENTS §2 item 10 says '六 payload（bundle.json＋四 PACK＋dag.tsv＋discovery.json）'; the six verified payload members are four PACK + dag.tsv + discovery.json, with bundle.json as manifest envelope. No behavioral inconsistency; wording clarification only."
     },
     {
-      "id": "FSAR-R4-A03",
-      "title": "_dag_signature ignores the expected column and drops non-dict rows in sources.dag",
-      "locator": "AES/src/aes/v1_audit.py:373-379",
-      "detail": "Mirror/sources comparison covers only (task_id, depends_on, write_scope) and skips non-dict entries. A temp-root tamper of T150 expected in AMBP/bundle/dag.tsv only returned audit_single_owner PASS, whereas a write_scope change in the same file was rejected as OWNERSHIP_DAG_COPY_DRIFT. Current root/bundle/r14/sources data matches on all four columns. Suggested hardening: compare all DAG columns and reject non-dict sources.dag rows."
-    },
-    {
-      "id": "FSAR-R4-A04",
-      "title": "Ownership map schema is enforced but declared semantic values are not constrained",
-      "locator": "AES/src/aes/v1_audit.py:533-596",
-      "detail": "validate_ownership_map fails closed on missing/empty mandatory sections and checks referenced paths exist, closing FSAR-R3-B02. It does not pin semantic values: capability_owners mapping knowledge_v1 or all capabilities to AES, arbitrary non-empty allowed_prefixes, a child canonical_modules entry pointing at another existing file, and redefined adapter forbidden_tokens all returned zero validator errors in direct probes. The checked-in map has correct values and structural fail-closed behavior holds; this is content-pinning hardening, not a section-omission bypass."
+      "id": "FSAR-R5-A03",
+      "title": "Prior Round 4 code hardening advisories remain unchanged",
+      "locator": "AES/src/aes/v1_audit.py:373-379,399-404,451-454,533-596",
+      "detail": "R4-A01 independently reproduced: T150 duplicated with Unicode-digit ID T١٥٠ yields 0 validator errors, no broad/missing scope bypass. R4-A02/A03/A04 code paths unchanged: case-variant dual-child rule, _dag_signature ignoring expected column/non-dict rows, ownership map semantic values not content-pinned. Current subject data clean; non-blocking hardening items."
     }
   ],
-  "subject_digest": "7ce756db9f3536f185a4abf63b25484f6393fdfc5ca96ca2f1401ba8165c8ad3",
+  "subject_digest": "75ab1f25704f127890a7b9c5e9ea8e6b8549633d2c95e3571c5b2fedb71f7c72",
   "plan_digest": "4b83a34362baf38dac7821acf67ef2e6b781b67217ec31e846b335ea569c98d1",
   "oracle_digest": "5acaa1a93787f78c93d34a5df54ff975435b28bef2ada63abef4a5ad1000afd9",
   "raw_ref": "evidence/v1/review/fsar-raw.md",
-  "raw_sha256": "dc3169466fa7bab37b4b20df9cef929f36544c746e4a11c51e02a509b93c8918",
+  "raw_sha256": "89d21d6fa654d0d508174f0ea5dc0e0654df1fc9b65913e3b62f06b463750da7",
   "claim_ceiling": "TEST_ENV_ONLY",
   "host_authenticity_verified": false,
   "axes": [
     {
       "axis": "identity_and_digests",
       "status": "PASS",
-      "note": "Independent os.walk and full_scope._subject_from_root both returned subject 7ce756db... with 338 files. Plan 4b83a343..., scope d899f2b8..., oracle 5acaa1a9..., AMBP bundle 4e0ae298... / content 97ba39a8..., and AES ZIP 9ad45293... / 835396 bytes / 151 members matched; 151/151 payloads identical to plugin-dist/aes; GPT SHA256SUMS 5/5. Zero __pycache__/.pyc under AES."
+      "note": "Independent subject recomputation returned 75ab1f... with 338 files; plan 4b83a343..., scope d899f2b8..., oracle 5acaa1a9..., AMBP bundle 4e0ae298.../content 97ba39a8... matched; AES loop1 ZIP aad9f618... 837187 bytes 151/151 identical to plugin-dist/aes; zero __pycache__/.pyc under AES."
+    },
+    {
+      "axis": "readme_agents_accuracy_and_completeness",
+      "status": "PASS",
+      "note": "README.md and AGENTS.md fully read; all version, artifact name/path/hash/size/structure, architecture/ownership, child CLI, loop1 state-machine/security/AMBP claims checked against live files/code/data; forbidden active tokens CANDIDATE/UNVERIFIED/PLANNED/HOLD absent (only substring 'placeholder'); evidence map/paths exist; claim ceiling consistent and no J5/host/external overclaim. Wording advisories R5-A01/A02 non-blocking."
     },
     {
       "axis": "pre_finalization_ordering",
       "status": "PASS",
-      "note": "Old review, full-scope ledger/binding/acceptance/fsar-review, final-gate, DELIVERY-MANIFEST, manifest-verify, and workspace trust-store anchor remain bound to old subject 7c9d74d5... and were treated as stale by ordering. Live final_gate failed closed only on stale review bindings; loop status failed closed on the stale anchor. Current 13/13 audits, summary, checker-negative 8 cases, secret scan, and install/LKG receipts are current."
+      "note": "Stale review/full-scope ledger/binding/acceptance/fsar-review, final-gate, DELIVERY-MANIFEST, manifest-verify, remote-readback and workspace trust anchor remain bound to prior accepted subject 7ce756db...; treated as stale by expected ordering. Current 13/13 audits, summary, checker-negative 8 cases bind 75ab1f...; secret scan refreshed 0 findings; live final_gate fails closed only on stale review subject; loop status fails closed on stale anchor; verify-manifest shows 31 expected mismatches matching 31 modified files."
     },
     {
-      "axis": "round3_blocker_retests",
+      "axis": "prior_loop1_fixes",
       "status": "PASS",
-      "note": "R3-B01 fixed: duplicate broad row rejected directly (7 errors) and end-to-end (7 blockers); identical duplicate, malformed IDs T15x/X150/150/T-150 and mirror/sources write_scope drift all fail closed. R3-B02 fixed: empty map, omitted/empty mandatory sections, owner fields, adapters, capability owners, child CRs, non-object/malformed JSON, and tampered adapter under empty/omitted sections all fail closed. R3-A01 fixed: trailing-dot probes return NON_CANONICAL."
+      "note": "R1-B01 reaper/merge/MISSION cleanup present; R1-B02 archive pin test passed; R1-B03 DAG scopes valid; R2/R3 fixes re-probed: duplicate broad row 4 errors, trailing-dot NON_CANONICAL, empty ownership map 42 errors, partial map 36 errors, valid map 0; in-memory audit_single_owner PASS; R4-A01 unicode duplicate residual reproduced as advisory, no scope bypass."
     },
     {
-      "axis": "prior_b01_b02_b03_and_advisories",
+      "axis": "state_machine_and_fail_closed_behavior",
       "status": "PASS",
-      "note": "B01 intermediate window reissued with old ticket/grant/lease EXPIRED/EXPIRED/RELEASED and new grant ALLOW; merge-after-expiry MERGED/CONSUMED/RELEASED and late-result negative rejected ACTIVE_GRANT_REQUIRED. Archive pin live errors=[]; tampered ZIP produced SHA256/BYTES mismatches; missing/bool byte pin LOCK_MISSING. Scanner hardening 4 tests pass; full_scope_spec source hash 4b83a343... and revision 13 in both copies; current DAG validate []; 71 v1 tasks/659 tokens all resolve."
+      "note": "PA read_dag topo/cycle/unknown/empty; orchestrator expiry reaper and merge-after-expiry; plan_registry normalized scope set and revise revoke/REISSUE/lease release; effects_v2 casefold/grant/attempt/round/UNKNOWN; v1_audit final_gate sealed receipt check; bundle gate exact six members/OPEN/content digest; RoundGuard legacy ACCEPTED rejection all verified in code and permitted tests."
     },
     {
-      "axis": "state_machine_and_fail_closed_gates",
+      "axis": "inner_chain_and_child_runtime",
       "status": "PASS",
-      "note": "Permitted AES 68, PA 10, CKRS 3 tests passed (81 total). PA read_dag topological ordering/cycle/unknown/empty rejection, expiry reaper, merge-after-expiry, plan scope set canonicalization and revise revocation/carry-forward, effect scope/attempt/round binding, MISSION acceptance cleanup, sealed final_gate negatives, bundle gate HOLD/payload factors, RoundGuard, and fail-closed loop status on stale anchor all verified."
-    },
-    {
-      "axis": "child_runtime_and_inner_chain",
-      "status": "PASS",
-      "note": "Six AES adapters are 14-line 521-527 byte loaders. Installed-only extraction into a scratch cache resolved CKRS 0.7.0 and PA 0.5.0 from the cache, loaded all six implementations from cache paths, and loaded zero modules from the original subject directories. Invalid explicit env failed closed. Adapter/runtime tests passed."
+      "note": "Six AES adapters are thin loaders; child_runtime pinned version/tree/digest validation and fail-closed env/site-packages/old-version rejection verified; PA ZIPs contain canonical src/pa_ases + runtime.json digest 72b36cf5...; CKRS ZIP contains knowledge_cli/knowledge_v1 with knowledge-v1 CLI; install cache pinned tests passed."
     },
     {
       "axis": "ambp_governance_and_evidence",
       "status": "PASS",
-      "note": "AES and PA bundle verifiers PASS with 6 members and scope_state OPEN. Sources 130 requirements / 208 DAG / 228 AC / 130 trace rows; all root/bundle/r14/sources DAG columns agree; root/r14 33 common files byte-identical; ownership copies byte-identical; 89/89 workstream evidence rows valid with resolvable test functions; 20 CRs closed with 95 existing evidence paths and child canonical citations; current 13 audit receipts/summary/digests bind current identity."
-    },
-    {
-      "axis": "security_and_secret_hygiene",
-      "status": "PASS",
-      "note": "Independent security_v1 scans: AES 1718 files + 1463 ZIP members, CKRS 1774 + 532, PA 514 + 162, loop top 5 files; 0 findings. Stored secret-scan receipt ok=true findings_count=0 exact_token_check=CHECKED. No credential file was opened or printed; push-time secret_scan.py was not executed."
+      "note": "AMBP bundle verifies ok with 6 exact members/OPEN; sources 130 REQ/208 DAG/228 AC/130 trace; 51 v1 acceptance nodes exact and all resolvable; WORKSTREAMS-EVIDENCE 89/89 valid fields/nodes/evidence; 20/20 CR CLOSED_V1_LOCAL_TESTED with 95 existing evidence paths and child canonical citations; ownership map mandatory sections and Owner->Main->child mapping valid; root/r14 33 common files byte-identical."
     },
     {
       "axis": "release_packaging_and_child_identities",
       "status": "PASS",
-      "note": "CKRS HEAD 426ca61a..., tree f96736a0..., tag v0.7.0-loop1-20261224, plugin tree 266f35a8..., LF tree 4d208cb9..., ZIP bad94f3e... 267144 B 58 members 58/58 match; PA HEAD da459e56..., tree c9cb77c2..., both tags, compiler ZIP dbd3ae6d... 53/53, FDE ZIP 900a0788... 55/55, runtime digest 72b36cf5... in source and both packages; both child worktrees clean. Installed tree 151/151 loop1 and LKG 83/83 0.11.0."
+      "note": "AES ZIP aad9f618... 837187 B 151 members matches plugin-dist/aes 151/151 and release-pin/SHA256SUMS; CKRS HEAD 426ca61a..., tree f96736a0..., tag v0.7.0-loop1-20261224, plugin tree 266f35a8..., LF 4d208cb9..., manifest a81978bf..., ZIP bad94f3e... 267144 B 58 members structure verified; PA HEAD da459e56..., tree c9cb77c2..., tags compiler/FDE loop1, compiler ZIP dbd3ae6d... 53/53, FDE ZIP 900a0788... 55/55, runtime digest 72b36cf5...; child worktrees clean."
     },
     {
-      "axis": "docs_and_claim_ceiling",
+      "axis": "permitted_read_only_tests",
       "status": "PASS",
-      "note": "README, AGENTS, HANDOFF, CLOSEOUT, RELEASE-v1.0.0, AMBP, and packaged docs consistently state TEST_ENV_ONLY, host_authenticity_verified=false, LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED, CEE DESCRIPTIVE_ONLY, and non-blocking J5/external evaluation/license. No host-attestation or external-qualification PASS overclaim found. Claim ceiling for this review remains TEST_ENV_ONLY with host_authenticity_verified=false."
+      "note": "AES permitted 68 passed, PA 10 passed, CKRS 3 passed = 81 passed, 0 failed; forbidden test_req_130_positive.py not run; first AES attempt failed only on long sandbox TEMP path Windows WinError 206, rerun with short basetemp passed all 68; no subject writes or pycache created."
+    },
+    {
+      "axis": "security_and_claim_ceiling",
+      "status": "PASS",
+      "note": "Independent security_v1 scans: AES 1811 files+1463 ZIP members 0 findings; CKRS 1774+532 0; PA 514+162 0. Stored secret-scan ok true findings_count 0 exact_token_check CHECKED. No credential file opened/printed; secret_scan.py not executed. Claim ceiling TEST_ENV_ONLY/host false/LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED/CEE DESCRIPTIVE_ONLY maintained."
     },
     {
       "axis": "advisory_only_residuals",
       "status": "PASS_WITH_ADVISORIES",
-      "note": "Four non-blocking advisories recorded: Unicode-digit task ID acceptance (R4-A01), case-variant dual-child alias (R4-A02), _dag_signature column coverage (R4-A03), ownership map semantic values (R4-A04). None enables broad, directory, missing, or unvalidated write scopes and current subject data is clean."
+      "note": "Three non-blocking advisories: pending local plugin promotion/GitHub loop1 release readback (R5-A01), minor README/AGENTS wording precision (R5-A02), unchanged Round4 code hardening residuals with R4-A01 reproduced (R5-A03). None blocks acceptance."
     }
   ]
 }

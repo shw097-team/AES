@@ -41,8 +41,8 @@
 ## 工程衛生（T09）
 
 - 刪除 session 暫存 `tmp/r16-pytest/`（2 files / 10,193 bytes）。
-- 移除 session 建立的 detached 唯讀 snapshot worktree：`workstreams/r16ws/AES-CKRS`（1,785 entries / 39,367,989 bytes）與 `workstreams/r16ws/AES-PA-ASES`（523 entries / 3,975,426 bytes）；canonical `AES-CKRS`、`AES-PA-ASES` main repos 未改。
-- 複製最終 package 至本地 canonical deliverable 後，移除 session branch worktree `workstreams/r16ws/AES`；branch `ambp-r16-20261224` 仍存在於 AES repo 與 origin；必要時可 `git -C AES worktree add workstreams\r16ws\AES ambp-r16-20261224` 重建。
+- 保留 session 驗證用 worktrees（皆 clean、 pinned）：`workstreams/r16ws/AES`（branch `ambp-r16-20261224`，branch head）、`workstreams/r16ws/AES-CKRS`（detached `426ca61`）與 `workstreams/r16ws/AES-PA-ASES`（detached `da459e5`）。兩個 child snapshot worktrees 是 `aes.v1_audit.validate_v1_write_scopes` 解析 sibling canonical paths 的必要 fixture：T09 曾嘗試移除，validator 立即 FAIL_CLOSED 161 errors，遂原位還原並保留；canonical child main repos 未改。
+- 本地 canonical deliverable 已由最終 branch commit 精確複製；`workstreams/r16ws/AES` 保留為 branch checkout 與重驗環境（不是候選／可棄層）。若未來移除，必要時可重建：`git -C AES worktree add workstreams\r16ws\AES ambp-r16-20261224`，並以 pinned commits 重建兩個 child snapshot worktrees 後再跑 validator。
 - 未發現 r16 路徑有 `__pycache__`、`.pytest_cache`、`.pyc` 殘留；未刪任何 reviewed evidence、history 或 LKG。
 - 完整清單：workspace root `CLEANUP-MANIFEST-2026-12-24-r16.json`、`PROMOTION-AUDIT-2026-12-24-r16.json`。
 

@@ -28,14 +28,19 @@
 - **不可違反:** r14 130/208/228、r12 lineage、歷史 tags/ZIP bytes 不改；不新增第四 runtime/plugin/scheduler/daemon/planner 或第二 intent ledger；PA OIRP/Compiler 為唯一 intent ledger owner，AES 只綁 receipt/gate，CKRS 只消費 JSON 契約；單一 Owner／Main 是唯一 canonical writer。
 - **N2 residual:** 描述文字仍寫「12 negative mutants」（實際 21）；下次 rebuild 改為 21，不影響 gates。
 
-## 4. 如何恢復施工環境與重驗
+## 4. 如何驗證／恢復施工環境
 
-本 T09 已把 session worktree 清掉以保持工程衛生；branch 仍在 AES repo：
+Session 的三個 worktrees 已保留且 clean（皆為 pinned，可重現）：
+- `workstreams\r16ws\AES`：branch `ambp-r16-20261224`（branch head；core commit `4ddb4dd` + evidence follow-up）
+- `workstreams\r16ws\AES-CKRS`：detached `426ca61ab1258d45b0c65bbc0167d47887e9972b`
+- `workstreams\r16ws\AES-PA-ASES`：detached `da459e56521005cfeb932fa2b881402e6799a4a2`
 
+**注意：** 兩個 child snapshot worktrees 是 r16 validator 的 sibling-scope fixture（`aes.v1_audit.validate_v1_write_scopes` 會相對於 repo parent 找 `AES-CKRS` / `AES-PA-ASES`）；本次 T09 曾移除，validator 立即回報 161 個 `OWNERSHIP_WRITE_SCOPE_PATH_MISSING`，所以已原位還原並保留，不可誤刪。若未來 worktree 遺失，重建方式：
 ```powershell
 $ws='C:\Projects\Agent_Workspace\AES_Workspace'
 git -C "$ws\AES" worktree add "$ws\workstreams\r16ws\AES" ambp-r16-20261224
-# 或直接 git -C "$ws\AES" switch ambp-r16-20261224（若 main worktree 可切換）
+git -C "$ws\AES-CKRS" worktree add --detach "$ws\workstreams\r16ws\AES-CKRS" 426ca61ab1258d45b0c65bbc0167d47887e9972b
+git -C "$ws\AES-PA-ASES" worktree add --detach "$ws\workstreams\r16ws\AES-PA-ASES" da459e56521005cfeb932fa2b881402e6799a4a2
 Set-Location "$ws\workstreams\r16ws\AES"
 $env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONUTF8='1'; $env:PYTHONPATH="$PWD\src"
 python -B AMBP/r16/validation/validate_r16.py --root .
@@ -43,7 +48,7 @@ python -B AMBP/r16/validation/validate_r16.py --root . --negative-tests
 python -B -m pytest -q -p no:cacheprovider v1/tests/test_ambp_r16_upgrade.py
 ```
 
-期望：self-check PASS 0 errors；negative 21/21 rejected；pytest 3 passed。若重建 worktree 前只想唯讀查看，直接讀 `research\aes-ambp-r16-upgrade-2026-12-24\deliverable\AMBP\r16\`。若重新 push，憑證只可記憶體／子程序 env，不進 argv/log/artifact；不得 force push、覆寫歷史 tags/ZIP 或改 ruleset。
+期望：self-check PASS 0 errors；negative 21/21 rejected；pytest 3 passed。只想唯讀查看可直接讀 `research\aes-ambp-r16-upgrade-2026-12-24\deliverable\AMBP\r16\`。若重新 push，憑證只可記憶體／子程序 env，不進 argv/log/artifact；不得 force push、覆寫歷史 tags/ZIP 或改 ruleset。
 
 ## 5. 邊界：為什麼未併入 main／未改主 DELIVERY-MANIFEST
 

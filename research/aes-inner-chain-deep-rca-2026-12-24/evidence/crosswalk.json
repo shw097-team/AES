@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "kind": "AES_INNER_CHAIN_DEEP_RCA_CROSSWALK",
+  "snapshot": {
+    "captured_at_utc": "2026-12-24T02:18:28Z",
+    "s0_initial_delivery": "AES branch commit 328e0e7; child dirty/version-label WIP before 01:26Z remediation",
+    "s1_current_release": "AES tag v1.0.0 -> a02ddca, main 6d38d96; CKRS tag v0.7.0 -> 7104d26; PA tags 0.5.0/0.4.0 -> 6333584",
+    "previous_round": "research/aes-ckrs-loop-rca-2026-12-24; remote branch research/aes-ckrs-loop-rca-2026-12-24 at 7a4bd16"
+  },
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "verdict": {
+    "disposition": "QUALIFIED_YES",
+    "one_line_zh": "不是所有版本都只改版號：CKRS v0.5/v0.6 與 Compiler/FDE v0.4.0/v0.2.0 有真實 wired runtime 升級；但 v0.8–v0.11 child 零變更，v1.0 初始交付更把 6 個 HIGH-confidence domain 共 2,488 LOC 全部實作於 AES（child static import=0）。事後 S1 已把 2,544 LOC 幾乎原樣搬回 child 並加 tag/receipt，屬於真實 ownership relocation，但整合、封裝、canonical governance 與 child CLI 消費仍未閉環，不能當成獨立新能力完成或根因全清。",
+    "confidence": "HIGH"
+  },
+  "version_substance_matrix": [
+    {
+      "version": "CKRS v0.5.0",
+      "commit": "fb8659fc06",
+      "classification": "substantive_wired_runtime",
+      "quant": "runtime Python 9 files +2,229/-109; adds artifacts/audit/jit and registers via builtin; 104 passed receipt",
+      "verdict": "真實但 pilot 仍 COST_FAIL，不可推論全面優於 Native"
+    },
+    {
+      "version": "CKRS v0.5.1",
+      "commit": "32032561ff",
+      "classification": "narrow_compatibility_fix",
+      "quant": "product runtime 5 Python files +320/-4 (read-only aes-handoff extension/strict guard); raw tag diff 883 files mostly carried research/docs",
+      "verdict": "真實窄加法相容修補，不是大型 runtime 重寫"
+    },
+    {
+      "version": "CKRS v0.5.2",
+      "commit": "cc6cb2c6aa",
+      "classification": "metadata_version_only",
+      "quant": "runtime 2 Python files +4/-4: version + handoff allowlist only",
+      "verdict": "版號／allowlist only，無新能力"
+    },
+    {
+      "version": "CKRS v0.6.0",
+      "commit": "1323841667",
+      "classification": "substantive_global_runtime_remediation",
+      "quant": "runtime 8 files +2,692/-309; adds/aikd 1,137 lines + strict guard/tree pin wiring; 122 passed",
+      "verdict": "真實 wired runtime 實質升級；屬跨棧 R2-P8 remediation"
+    },
+    {
+      "version": "CKRS v0.6.1/v0.6.2",
+      "commit": "94fd2956e3 / 462430d102",
+      "classification": "deprecated_counterexample",
+      "quant": "real experimental runtime code exists but held-out/evaluation failed",
+      "verdict": "只保留負面證據，不可作有效升級基線"
+    },
+    {
+      "version": "CKRS v0.7.0",
+      "commit": "7104d26814",
+      "classification": "substantive_unwired_library_relocation",
+      "quant": "adds knowledge_v1.py 1,284 total lines /1,191 LOC +2 tests; 124 passed receipt; CLI/importers of knowledge_v1=0; 69 commands/18 capabilities unchanged",
+      "verdict": "有真實 library code 和 receipt，但未接 child CLI/capability；與 AES S0 knowledge_v1 近乎逐字相同（只差 docstring 1 行）；ZIP extract tree da49≠source tree 0b37；old cache 25df"
+    },
+    {
+      "version": "Compiler/FDE 0.3.5/0.1.1",
+      "commit": "5b8d819",
+      "classification": "FDE_substantive_runtime__Compiler_skills_only",
+      "quant": "FDE +436/-18 LOC (gate/execution/assure/deliver/cli/recovery; +35 test lines); Compiler skills text + version re-tag, 0 runtime delta",
+      "verdict": "FDE 真升級；Compiler 此步只有 skills/版本"
+    },
+    {
+      "version": "Compiler/FDE 0.4.0/0.2.0",
+      "commit": "cca5fbe",
+      "classification": "both_substantive_wired_runtime",
+      "quant": "45 files +3,756/-120; Compiler oirp.py +764 etc; FDE rca.py +551/gate +297 etc; tests +1,170",
+      "verdict": "兩者皆有真實 runtime 升級，是『全部只有版號』最強反證"
+    },
+    {
+      "version": "Compiler/FDE 0.5.0/0.4.0 S1",
+      "commit": "6333584",
+      "classification": "ownership_relocation_not_new_independent_capability",
+      "quant": "7 v1 modules 1,539 lines + compiler 6 + assure 10 + test 103; compared with AES S0: sbb byte-identical, 4 files differ 2 lines, assure/parser extracted; child tests 6 funcs/103 lines; default CLI still uses old modules",
+      "verdict": "把 AES S0 實作搬到 child 並加 tag/receipt，位置修正為真；但不是新獨立研發、child CLI 未接 v1 模組、ZIP 無 runtime"
+    }
+  ],
+  "aes_ownership_quant": {
+    "s0": {
+      "aes_src": "43 files / 18,694 LOC / 555 total funcs",
+      "six_high_domain_modules": "2,488 LOC / 67 top-level funcs / 81 total funcs / 5 classes; child static imports=0",
+      "18_v1_named_modules": "7,929 LOC / 243 top funcs",
+      "shared_harness": "jit_v1+prefab_v1 1,315 LOC (owner unassigned)",
+      "control_plane": "10 modules 4,126 LOC"
+    },
+    "s1": {
+      "aes_src": "44 files / 16,427 LOC (-2,267, -12.13%) / 482 total funcs",
+      "six_high_domain_facades": "6 x 11 LOC = 66 LOC / 0 funcs / 0 classes (-97.35% LOC)",
+      "child_added_runtime": "2,544 LOC: CKRS knowledge_v1 1,191; PA v1 modules 1,297 + assure_v1 51 + v1_common 5",
+      "relocation_fidelity": "LOC = nonblank/noncomment lines; PA 7 v1 modules are 1,539 total physical lines (1,353 LOC); child added 2,544 LOC excludes 16 LOC glue in compiler.py+assure.py. knowledge_v1 differs 1 docstring line; sbb_v1 byte-identical; oirp/compiler/fde/delivery differ 2 lines; only v1_common 5 LOC/assure extraction are new glue",
+      "tests": "AES ownership 3 passed; PA 6 passed; CKRS 2 passed (lane copies); full receipts cited: AES 277/2, CKRS 124, PA 756/1 not rerun by this RCA"
+    },
+    "residual_after_s1": [
+      {"id": "P0-PA-RUNTIME-NOT-PACKAGED", "detail": "Compiler 0.5.0 and FDE 0.4.0 plugin ZIPs/cache contain 8/10 skill/reference files, no src/pa_ases. From installed AES cache outside workspace: aes.oirp_v1 and aes.trust_anchors fail CHILD_RUNTIME_MISSING:AES-PA-ASES."},
+      {"id": "P0-STALE-CACHE-PRECEDENCE", "detail": "child_runtime sorted(reverse=True) resolves cache/ckrs-local/ckrs/0.6.0 before new cache; outside workspace cwd aes.knowledge_v1 fails CHILD_RUNTIME_LOAD_FAILED:AES-CKRS. Old S0 AES addon cache remains enabled."},
+      {"id": "P1-CHILD-CLI-TWO-MODELS", "detail": "PA CLI/old chain still consumes old oirp.py/compiler.py/sbb.py/rca.py/gate.py/deliver.py; except assure.py production re-export, v1 modules are consumed only by AES facades/tests. CKRS builtin still uses old aikd/artifacts/audit/jit. Moving files did not integrate them."},
+      {"id": "P1-GOVERNANCE-NOT-UPDATED", "detail": "AMBP dag.tsv wide scopes, missing v1/tests scope, CR closure still cites src/aes/*_v1.py, r14 mirror contradiction, single-owner audit doesn't check capability placement; unchanged S1."},
+      {"id": "P1-BINDING-CHECKS-WRONG-SURFACES", "detail": "binding_v1 still hardcodes nonexistent legacy cache paths and checks old child files rather than v1 runtime consumed by AES."},
+      {"id": "P1-METADATA-CAVEATS", "detail": "CKRS 0.7.0 plugin.json says 0.7.0 but ckrs_runtime.__version__ remains 0.6.0. PA raw receipt hashes match Windows CRLF working files, while committed git blobs are LF; runtime/ZIP/manifest hashes still match."},
+      {"id": "P1-UNRESOLVED_BOUNDARIES", "detail": "cee_v1 is 917 LOC / 992 total lines retained in AES versus historical CEE-as-Compiler proposal; jit_v1/prefab_v1 1,315 LOC shared harness has no single child owner; other duplicate overlaps not adjudicated."},
+      {"id": "P1-CHILD-REMOTE-UNVERIFIED", "detail": "Child repos have no configured remote; post-cutoff sessions show no child git push. Release asset upload is not equivalent to child git refs/tags available remotely."},
+      {"id": "BOUNDARY-CACHE-SNAPSHOT", "detail": "current-plugin-mount.json captured at 02:19:50Z is Main's post-cutoff official-CLI install filesystem snapshot, not a live loader probe and not evidence of the S1 release session at 02:15Z."}
+    ]
+  },
+  "rca": {
+    "root_causes": [
+      "R1 Executable-governance hole: AMBP declared child owners, but wide E01-E12/CORE write scopes and CR closure citations to src/aes/*_v1.py allowed AES to become the de facto implementation owner.",
+      "R2 Verification/release proxy: AES-only tests, version labels, shallow binding/cache checks and green aggregate receipts did not require child commits, child runtime consumption, plugin packaging, or capability-placement evidence.",
+      "R3 Integration/closure boundary: S1 corrected location via verbatim relocation, but did not update canonical AMBP scopes/CR/mirror/audit, PA packaging/mount resolution, child CLI wiring, or push child refs; root cause therefore only partially closed."
+    ],
+    "not_claimed": [
+      "不宣稱全部歷史版本只有版號。",
+      "不宣稱 child 從未有實質升級。",
+      "不宣稱未同號 1.0.0 本身即缺陷。",
+      "不宣稱 S1 relocation 為假；它是真實位置修正，但非新獨立能力且未完整閉環。",
+      "不宣稱外部獨立評測／J5／宿主簽章。"
+    ]
+  }
+}

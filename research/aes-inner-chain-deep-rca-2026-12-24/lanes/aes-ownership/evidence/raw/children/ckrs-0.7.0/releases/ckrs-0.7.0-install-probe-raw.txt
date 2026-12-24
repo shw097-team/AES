@@ -1,0 +1,82 @@
+$ CODEX_HOME=<probe-home> codex plugin marketplace add <AES-CKRS repo> --json
+{
+  "marketplaceName": "ckrs-local",
+  "installedRoot": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-CKRS",
+  "alreadyAdded": false
+}
+$ CODEX_HOME=<probe-home> codex plugin add ckrs@ckrs-local --json
+{
+  "pluginId": "ckrs@ckrs-local",
+  "name": "ckrs",
+  "marketplaceName": "ckrs-local",
+  "version": "0.7.0",
+  "installedPath": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-v1.0.0-release-2026-12-24\\delivery-evidence\\ckrs-probe-home\\plugins\\cache\\ckrs-local\\ckrs\\0.7.0",
+  "authPolicy": "ON_INSTALL"
+}
+$ CODEX_HOME=<probe-home> codex plugin list --marketplace ckrs-local --json
+{
+  "installed": [
+    {
+      "pluginId": "ckrs@ckrs-local",
+      "name": "ckrs",
+      "marketplaceName": "ckrs-local",
+      "version": "0.7.0",
+      "installed": true,
+      "enabled": true,
+      "source": {
+        "source": "local",
+        "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-CKRS\\plugin-dist\\ckrs"
+      },
+      "marketplaceSource": {
+        "sourceType": "local",
+        "source": "\\\\?\\C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-CKRS"
+      },
+      "installPolicy": "AVAILABLE",
+      "authPolicy": "ON_INSTALL"
+    }
+  ],
+  "available": []
+}
+# LKG rollback drill: v0.6.0 archive in isolated marketplace
+{
+  "marketplaceName": "ckrs-lkg",
+  "installedRoot": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-v1.0.0-release-2026-12-24\\delivery-evidence\\ckrs-lkg-0.6.0-market",
+  "alreadyAdded": false
+}
+{
+  "pluginId": "ckrs@ckrs-lkg",
+  "name": "ckrs",
+  "marketplaceName": "ckrs-lkg",
+  "version": "0.6.0",
+  "installedPath": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-v1.0.0-release-2026-12-24\\delivery-evidence\\ckrs-lkg-home\\plugins\\cache\\ckrs-lkg\\ckrs\\0.6.0",
+  "authPolicy": "ON_INSTALL"
+}
+{
+  "installed": [
+    {
+      "pluginId": "ckrs@ckrs-lkg",
+      "name": "ckrs",
+      "marketplaceName": "ckrs-lkg",
+      "version": "0.6.0",
+      "installed": true,
+      "enabled": true,
+      "source": {
+        "source": "local",
+        "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-v1.0.0-release-2026-12-24\\delivery-evidence\\ckrs-lkg-0.6.0-market\\plugin-dist\\ckrs"
+      },
+      "marketplaceSource": {
+        "sourceType": "local",
+        "source": "\\\\?\\C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-v1.0.0-release-2026-12-24\\delivery-evidence\\ckrs-lkg-0.6.0-market"
+      },
+      "installPolicy": "AVAILABLE",
+      "authPolicy": "ON_INSTALL"
+    }
+  ],
+  "available": []
+}
+installed version: 0.7.0
+installed tree digest: 0b37a6eedb6fdf697f80bc5369d35e63719f40d1fb9f109c85b3e81466f32f7c
+expected source plugin tree digest: 0b37a6eedb6fdf697f80bc5369d35e63719f40d1fb9f109c85b3e81466f32f7c
+tree match: True
+lkg installed version: 0.6.0; tree digest: 6ec12a4d597fd94036e0cf58139ed9dc91a576c0213f9258e245f31ca956ded1
+claim ceiling: TEST_ENV_ONLY; host_authenticity_verified=false

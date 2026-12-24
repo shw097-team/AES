@@ -1,0 +1,202 @@
+$ worktree_capabilities
+exit_code=0
+--- stdout ---
+{
+  "ok": true,
+  "schema_version": 1,
+  "name": "ckrs",
+  "version": "0.7.0",
+  "overall_status": "PARTIAL_BLOCKED_CAPABILITIES",
+  "dependency_metadata_source": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-CKRS\\plugin-dist\\ckrs\\dependencies.json",
+  "capabilities": [
+    {
+      "capability": "authorized_local_search",
+      "status": "AVAILABLE",
+      "basis": "rg exact search with path/reparse/scope checks; lexical fallback is not semantic"
+    },
+    {
+      "capability": "advanced_parser_mature_equivalent",
+      "status": "AVAILABLE_CONFIGURED",
+      "basis": "parse-mature via existing pdfplumber/pypdfium2/python-docx/openpyxl/python-pptx runtime; Docling itself not claimed"
+    },
+    {
+      "capability": "hybrid_semantic_qmd",
+      "status": "AVAILABLE_CONFIGURED",
+      "basis": "QMD 2.9.0 wiring via CKRS_QMD_BIN/CKRS_QMD_NODE; run qmd-doctor for node/version/model-cache probe; BM25/char-vector remains named fallback"
+    },
+    {
+      "capability": "kb_fixture_contract",
+      "status": "CONTRACT_TEST_ONLY",
+      "basis": "local HTTP fixture ACL trusts caller-supplied account header; not real auth"
+    },
+    {
+      "capability": "kb_production_connectors",
+      "status": "WIRING_AVAILABLE_ENDPOINT_REQUIRED",
+      "basis": "read-only bearer-token-file identity + server ACL wiring available; production endpoint must be explicitly configured; header fixture remains contract-only"
+    },
+    {
+      "capability": "native_subagent_orchestration",
+      "status": "HOST_RECEIPT_REQUIRED",
+      "basis": "Python fanout is an explicit helper fixture, never claimed as Native subagents"
+    },
+    {
+      "capability": "conditional_rlm",
+      "status": "NATIVE_RECEIPT_PROVIDER_SUPPORTED_DEFAULT_HOLD",
+      "basis": "rlm accepts a validated NativeRLMReceipt from real host-model recursive subagent sessions; default without receipt fails closed; deterministic helper unqualified"
+    },
+    {
+      "capability": "background_research",
+      "status": "LOCAL_RUNNER_AVAILABLE",
+      "basis": "python bounded local runner executes real plan tasks; native_background=false"
+    },
+    {
+      "capability": "evidence_challenge",
+      "status": "RAW_DERIVED_AVAILABLE",
+      "basis": "rejects prefilled conclusion/observed; derives from counterexample and executed stdout; material VERIFIED requires declared quote-bound semantic alignment, >=2 independent origins (mirror collapse) and non-vacuous executed challenge when required"
+    },
+    {
+      "capability": "specialist_deep_positive",
+      "status": "U1_DEPENDENT",
+      "basis": "COMPLETE requires all U1 branches HIT; LIMITED is never positive PASS"
+    },
+    {
+      "capability": "outcome_driven_jit_dag",
+      "status": "AVAILABLE",
+      "basis": "local executable O0-O8 state contract; native host executes retrieval/subagents and Main remains the single canonical writer"
+    },
+    {
+      "capability": "portable_delivery_manifest",
+      "status": "AVAILABLE",
+      "basis": "manifest-build/manifest-verify with relative paths, SHA-256 and drift/omission checks"
+    },
+    {
+      "capability": "report_coverage_audit",
+      "status": "AVAILABLE",
+      "basis": "report-audit checks requested dimensions, locator counts, source inventory coverage and explicit file:line bounds"
+    },
+    {
+      "capability": "aikd_runtime",
+      "status": "AVAILABLE_CANDIDATE_PARTIAL_PREVIEW",
+      "basis": "deterministic DOC-00/EEE boundary/five-route/12-slot/source-semantic-body denominators/capsule+prose runtime; replacement only when structural gates and signed external NRTV threshold are met; not formal qualification; never fabricates model scores"
+    },
+    {
+      "capability": "aikd_nrtv_external_verdict",
+      "status": "INTERFACE_AVAILABLE_EXTERNAL_SIGNATURE_REQUIRED",
+      "basis": "caller-supplied verdict/signature binding only; unsigned NRTV is explicitly local unverified and cannot support replacement; cryptographic verification is NOT_PERFORMED_LOCAL_NO_TRUST_ROOT and no external signature is claimed"
+    },
+    {
+      "capability": "evidence_semantic_challenge_gate",
+      "status": "AVAILABLE_STRUCTURAL_QUOTE_BOUND",
+      "basis": "material VERIFIED requires declared quote-bound semantic_alignment, >=2 independent origins (mirror/reuse collapse) and required challenge actually ran non-vacuous; structural ceiling only, not semantic truth"
+    },
+    {
+      "capability": "strict_handoff_guard",
+      "status": "AVAILABLE_FAIL_CLOSED",
+      "basis": "aes-handoff wired through strict guard: pre-resolve symlink/reparse/hardlink rejection, exact ledger rows, duplicate JSON rejection, manifest membership/hash/extension allowlist, snapshot TOCTOU equality and optional strict binding fields"
+    },
+    {
+      "capability": "tree_pin_verification",
+      "status": "AVAILABLE_LOCAL_PIN_RECORDS",
+      "basis": "tree-pin-verify checks local plugin tree sha256 against recorded full/prefix pins (1ba016ff, 6fbabda, dd09fa97, 0972acb, b5a4a6a) or caller full pin; local structural comparison only, not external attestation"
+    }
+  ],
+  "blocked_or_hold": [
+    "native_subagent_orchestration"
+  ],
+  "dependency_inventory": [
+    {
+      "role": "host",
+      "name": "codex-cli",
+      "state": "local observed; per-slice verdict belongs to bound receipts",
+      "wiring": "Native plugin loader, Skills, Session, Subagents and shell/file tools",
+      "fallback": "None; Native Codex is the required host"
+    },
+    {
+      "role": "runtime",
+      "name": "python",
+      "state": "C01 contract implemented; receipt-bound verdict outside subject",
+      "wiring": "plugin-dist/ckrs/scripts/ckrs.py and project-owned verifier",
+      "fallback": "None for CLI execution"
+    },
+    {
+      "role": "runtime",
+      "name": "CKRS Python stdlib",
+      "state": "C01 contract implemented; receipt-bound verdict outside subject",
+      "wiring": "core Brief, BudgetLedger, safe paths, JSON raw artifacts",
+      "fallback": "None"
+    },
+    {
+      "role": "development-test",
+      "name": "pytest",
+      "state": "local observed; not required at research runtime",
+      "wiring": "Project-native tests and slice verification",
+      "fallback": "unittest for minimal environments"
+    },
+    {
+      "role": "retrieval",
+      "name": "ripgrep",
+      "state": "available; wired and regression-tested",
+      "wiring": "C02 exact local search on explicitly authorized roots",
+      "fallback": "Python safe walker + literal scan"
+    },
+    {
+      "role": "retrieval-http",
+      "name": "httpx",
+      "state": "available; wired and regression-tested",
+      "wiring": "C04 U1 GET-only transport; policy enforced outside client defaults",
+      "fallback": "No public-web fallback without equivalent enforcement"
+    },
+    {
+      "role": "hybrid-local",
+      "name": "qmd",
+      "state": "WIRED v2.9.0 with section provenance and read-only doctor; runtime requires configured binary/node/models; receipt required",
+      "wiring": "ckrs qmd-doctor/qmd-init/qmd-sectionize/qmd-index/qmd-update/qmd-search via CKRS_QMD_BIN + CKRS_QMD_NODE isolated config/cache; section manifest maps canonical source locator; scoped collection enforced",
+      "fallback": "Exact/local lexical modes with honest LIMITED coverage; never relabel fallback as QMD hybrid"
+    },
+    {
+      "role": "document-parser",
+      "name": "mature-parser (docling candidate not installed)",
+      "state": "MATURE EQUIVALENT WIRED; receipt required; Docling itself NOT_INSTALLED",
+      "wiring": "ckrs parse-mature invokes mature libraries in configured official runtime (CKRS_MATURE_PYTHON or discovered primary runtime); preserves page/cell/sheet/slide locators and Windows OCR",
+      "fallback": "Basic parser remains explicit LIMITED fallback; never claim Docling installed"
+    },
+    {
+      "role": "deep-research",
+      "name": "hyperresearch",
+      "state": "ISOLATED SCOPED POC CONFIGURED v0.13.3; receipt required; full Hyperresearch pipeline not run; native bounded fallback not a Hyperresearch claim",
+      "wiring": "Isolated scoped install --target codex; vault/run init-status-resume; no global hooks; scoped removal is receipt-bound",
+      "fallback": "Native bounded research workflow; no global hooks"
+    },
+    {
+      "role": "recursive-context",
+      "name": "qualified-rlm-provider",
+      "state": "NATIVE RECEIPT PROVIDER WIRED; verdict requires a bound receipt; default without receipt fails closed; deterministic helper explicitly unqualified",
+      "wiring": "CKRS rlm --native-receipt validates real host-model recursive subagent trace/corpus/locators/rollout token usage/cap",
+      "fallback": "deterministic recursive-retrieval helper only; qualified=false and answer=null, never RLM PASS"
+    },
+    {
+      "role": "external-specialists",
+      "name": "last30days / ARIS selected / PaperQA2 / Context7 / Firecrawl",
+      "state": "U1/mature equivalents wired (bound receipt required); ARIS selected methods adapted (runtime NOT_INSTALLED); hosted auth/POST items not adopted",
+      "wiring": "Approved U1 GET-only branches + selected ARIS prompt-only methods adapted; auth/POST/write hosted channels skipped",
+      "fallback": "Approved U1 GET-only adapters where genuinely equivalent; otherwise LIMITED/HOLD"
+    },
+    {
+      "role": "host-orchestration",
+      "name": "native-codex-subagents",
+      "state": "NATIVE RECEIPTS REQUIRED for three split shapes and clean first-layer three-skill E2E; Python worker still labeled fixture",
+      "wiring": "Native File/Skill/Session/Subagent tools; CKRS Python fanout is a helper fixture only",
+      "fallback": "bounded Python worker fixture for contract tests; native_subagents=false"
+    },
+    {
+      "role": "background-runner",
+      "name": "ckrs-local-background-runner",
+      "state": "LOCAL_RUNNER_AVAILABLE; native_background=false; Native session background requires a bound receipt",
+      "wiring": "research-start --plan executes read-only worker per task and verifies stdout/stderr digests",
+      "fallback": "no sleep/completed marker; requires verified worker raw and exit 0"
+    }
+  ]
+}
+
+--- stderr ---
+

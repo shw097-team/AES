@@ -1,0 +1,203 @@
+# Direct read-only current-state verification (T05; no writes to repos)
+
+## AES
+$ git -C AES status --short --branch (rc=0)
+## main...origin/main
+$ git -C AES log -3 --oneline --decorate (rc=0)
+6d38d96 (HEAD -> main, origin/main) evidence: record verified remote readback for v1.0.0 release
+a02ddca (tag: v1.0.0, origin/research/aes-v1.0.0-fullstack-2026-12-23, research/aes-v1.0.0-fullstack-2026-12-23) fix(aes): delegate v1 domain runtime to inner-chain owners
+328e0e7 chore(aes): record verified remote readback for v1.0.0 delivery commit
+$ git -C AES tag --list (rc=0)
+v0.10.0
+v0.11.0
+v0.5.0
+v0.6.0
+v0.6.1
+v0.7.0
+v0.8.0
+v0.9.0
+v1.0.0
+$ git -C AES remote -v (rc=0)
+origin	https://github.com/shw097-team/AES.git (fetch)
+origin	https://github.com/shw097-team/AES.git (push)
+
+## AES-CKRS
+$ git -C AES-CKRS status --short --branch (rc=0)
+## main
+$ git -C AES-CKRS log -3 --oneline --decorate (rc=0)
+7104d26 (HEAD -> main, tag: v0.7.0) release: CKRS 0.7.0 v1 ownership runtime
+1323841 (tag: v0.6.0) release: CKRS v0.6.0 R2-P8 AIKD/evidence/strict handoff runtime
+cc6cb2c (tag: v0.5.2, aes-series/aes-ckrs/candidate-aes-fullstack-loop-2026-12-21) release: promote CKRS v0.5.2 metadata/packaging patch with artifacts and evidence
+$ git -C AES-CKRS tag --list (rc=0)
+ambp-2026.12.14-r1
+ambp-2026.12.14-r2
+ambp-2026.12.16-r4
+baseline-aes-ckrs-2ec7090
+v0.2.1
+v0.3.0
+v0.5.0
+v0.5.1
+v0.5.2
+v0.6.0
+v0.6.1
+v0.6.2
+v0.7.0
+web-muse-2026.12.16-r1
+web-muse-2026.12.16-r2
+web-muse-2026.12.17-r3
+web-muse-2026.12.19-r5-thin
+$ git -C AES-CKRS remote -v (rc=0)
+
+
+## AES-PA-ASES
+$ git -C AES-PA-ASES status --short --branch (rc=0)
+## main
+$ git -C AES-PA-ASES log -3 --oneline --decorate (rc=0)
+6333584 (HEAD -> main, tag: pa-ases-fde-stack-v0.4.0, tag: pa-ases-blueprint-compiler-v0.5.0) release: PA-ASES v1 ownership runtime 0.5.0/0.4.0
+cca5fbe (tag: pa-ases-fde-stack-v0.2.0, tag: pa-ases-blueprint-compiler-v0.4.0) release: PA-ASES plugins 0.4.0/0.2.0 R2-P8 OIRP/SBB/RCA runtime
+b891ff4 (tag: aes-pa-ases-main-2026-12-21, aes-series/aes-pa-ases/candidate-aes-fullstack-loop-2026-12-21) promote: record PA-ASES test-only main promotion 2026-12-21
+$ git -C AES-PA-ASES tag --list (rc=0)
+aes-pa-ases-main-2026-12-21
+archive/2026-12-12/candidate-probe
+archive/2026-12-12/candidate-r25-aligned
+archive/2026-12-12/candidate-r25-flat
+archive/2026-12-12/candidate-r25-mainline
+archive/2026-12-12/candidate-r25-taskref
+archive/2026-12-12/candidate-r25-vnext
+archive/2026-12-12/candidate-r25c
+archive/2026-12-12/candidate-r312
+archive/2026-12-12/candidate-r312-loopfix
+archive/2026-12-12/candidate-v34-flat
+archive/2026-12-12/candidate-v34b-flat
+archive/2026-12-12/delivery-mainline
+archive/2026-12-12/diag/r312-root-cause-2026-12-10
+archive/2026-12-12/freeze-auto
+archive/2026-12-12/freeze-exec
+archive/2026-12-12/freeze-trust-root
+archive/2026-12-12/protected-update3
+archive/2026-12-12/qualify-trigger
+archive/2026-12-12/session-2026-12-07-flat
+archive/2026-12-12/session-2026-12-07-flat-v10
+archive/2026-12-12/session-2026-12-07-flat-v11
+archive/2026-12-12/session-2026-12-07-flat-v12
+archive/2026-12-12/session-2026-12-07-flat-v13
+archive/2026-12-12/session-2026-12-07-flat-v14
+archive/2026-12-12/session-2026-12-07-flat-v15
+archive/2026-12-12/session-2026-12-07-flat-v16
+archive/2026-12-12/session-2026-12-07-flat-v17
+archive/2026-12-12/session-2026-12-07-flat-v18
+archive/2026-12-12/session-2026-12-07-flat-v19
+archive/2026-12-12/session-2026-12-07-flat-v2
+archive/2026-12-12/session-2026-12-07-flat-v20
+archive/2026-12-12/session-2026-12-07-flat-v21
+archive/2026-12-12/session-2026-12-07-flat-v22
+archive/2026-12-12/session-2026-12-07-flat-v23
+archive/2026-12-12/session-2026-12-07-flat-v24
+archive/2026-12-12/session-2026-12-07-flat-v25
+archive/2026-12-12/session-2026-12-07-flat-v26
+archive/2026-12-12/session-2026-12-07-flat-v27
+archive/2026-12-12/session-2026-12-07-flat-v28
+archive/2026-12-12/session-2026-12-07-flat-v29
+archive/2026-12-12/session-2026-12-07-flat-v3
+archive/2026-12-12/session-2026-12-07-flat-v30
+archive/2026-12-12/session-2026-12-07-flat-v31
+archive/2026-12-12/session-2026-12-07-flat-v32
+archive/2026-12-12/session-2026-12-07-flat-v33
+archive/2026-12-12/session-2026-12-07-flat-v4
+archive/2026-12-12/session-2026-12-07-flat-v5
+archive/2026-12-12/session-2026-12-07-flat-v6
+archive/2026-12-12/session-2026-12-07-flat-v7
+archive/2026-12-12/session-2026-12-07-flat-v8
+archive/2026-12-12/session-2026-12-07-flat-v9
+archive/2026-12-12/session-2026-12-07-product
+archive/2026-12-12/step0a/repair-2026-12-08
+archive/2026-12-12/tasks-sync
+archive/2026-12-12/tr-product-subject
+archive/2026-12-12/tr-product-subject-b4
+archive/2026-12-12/tr-product-subject-b5
+archive/202
+$ git -C AES-PA-ASES remote -v (rc=0)
+
+AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py: bytes=54370 lines=1284 sha256=8fed28d0926df6cf
+AES-PA-ASES/src/pa_ases/oirp_v1.py: bytes=10305 lines=237 sha256=b579ed92c0154805
+AES-PA-ASES/src/pa_ases/compiler_v1.py: bytes=10753 lines=244 sha256=e15ae18722c2d88f
+AES-PA-ASES/src/pa_ases/sbb_v1.py: bytes=26460 lines=630 sha256=3e0f5549fc098a09
+AES-PA-ASES/src/pa_ases/fde_v1.py: bytes=2819 lines=78 sha256=b7f696a569e6decb
+AES-PA-ASES/src/pa_ases/delivery_v1.py: bytes=10945 lines=282 sha256=86be3882052e02d6
+AES-PA-ASES/src/pa_ases/assure_v1.py: bytes=2144 lines=60 sha256=ec76bbf82cc017e7
+AES/src/aes/knowledge_v1.py: bytes=527 lines=14 sha256=e4df54d6cfe03f10
+AES/src/aes/oirp_v1.py: bytes=522 lines=14 sha256=58db87526eeaf89c
+AES/src/aes/compiler_v1.py: bytes=526 lines=14 sha256=c0213b49d202619c
+AES/src/aes/sbb_v1.py: bytes=521 lines=14 sha256=8119f422c903571d
+AES/src/aes/fde_v1.py: bytes=521 lines=14 sha256=a4b2d0b8fd288704
+AES/src/aes/delivery_v1.py: bytes=526 lines=14 sha256=da8b7aa6d336776d
+AES/src/aes/child_runtime.py: bytes=5234 lines=159 sha256=ecef409e259fb899
+
+## AES-CKRS/releases/ckrs-0.7.0-release-receipt.json
+{
+  "version": "0.7.0",
+  "release_status": "FORMAL_RELEASED_PRIMARY",
+  "release_tag": "v0.7.0",
+  "plugin_tree_sha256": "0b37a6eedb6fdf697f80bc5369d35e63719f40d1fb9f109c85b3e81466f32f7c",
+  "plugin_manifest_sha256": "df8c3cb9807cb848250dba3309942f4fd126609a3aa7f7f661a66c171990cf73"
+}
+
+## AES-CKRS/releases/ckrs-0.7.0-package-report.json
+{
+  "version": "0.7.0",
+  "archive_sha256": "ad804c388bfa6670fb051702078d80401e51269b54932dd2e3c525e66a8cfcea",
+  "plugin_tree_sha256": "0b37a6eedb6fdf697f80bc5369d35e63719f40d1fb9f109c85b3e81466f32f7c",
+  "plugin_manifest_sha256": "df8c3cb9807cb848250dba3309942f4fd126609a3aa7f7f661a66c171990cf73",
+  "claim_ceiling": "TEST_ENV_ONLY"
+}
+
+## AES-CKRS/releases/ckrs-0.7.0-install-probe.json
+{
+  "version": "0.7.0",
+  "tree_match": true,
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false
+}
+
+## AES-PA-ASES/delivery/evidence/v1-owner-runtime-2026-12-24/release-receipt.json
+{
+  "version": "2026-12-24-v1",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false
+}
+
+## AES/evidence/v1/delivery/remote-readback.json
+{
+  "tag": "v1.0.0",
+  "remote_main_sha": "a02ddca31b84f4d6451a0c0fa1b5911e434773bc",
+  "github_release_url": "https://github.com/shw097-team/AES/releases/tag/v1.0.0",
+  "assets": [
+    "aes-1.0.0-plugin.zip",
+    "ckrs-0.7.0-skills-plugin.zip",
+    "pa-ases-blueprint-compiler-0.5.0.zip",
+    "pa-ases-fde-stack-0.4.0.zip",
+    "SHA256SUMS.txt",
+    "README.md",
+    "DELIVERY-MANIFEST.json",
+    "review.json",
+    "fsar-raw.md",
+    "acceptance-result.json",
+    "fsar-review.json",
+    "summary.json",
+    "secret-scan.json",
+    "aes-pytest-v100.txt",
+    "ckrs-0.7.0-pytest.txt",
+    "ckrs-0.7.0-release-receipt.json",
+    "release-receipt.json",
+    "RCA-OWNERSHIP.md"
+  ],
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "main_matches": true
+}
+
+## Scan-time cache note
+C:/Users/user/.codex/plugins/cache/aes-current-v100-20261224 mtime=02:19:20Z (after session cutoff 02:18:00Z); versions AES 1.0.0 / CKRS 0.7.0 / Compiler 0.5.0 / FDE 0.4.0; cache CKRS readback tree=0b37a6ee... matches S1 receipt. This is host filesystem evidence, not a session-recorded install command.
+
+## Remote child refs observed at 02:10:56Z (`01a2a379#o7140`)
+aes-series/aes-ckrs/main=1323841667cacc78aa30caf397e5c3415c32b1af (old CKRS 0.6.0); aes-series/aes-pa-ases/main=cca5fbe2df2130d5de97e0afd8ecfcdbbe5ba0e7 (old PA 0.4.0/0.2.0). No post-cutoff child push command observed; launch push at #o7156 pushed only AES main/tag/research branch.

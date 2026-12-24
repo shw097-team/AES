@@ -1,0 +1,29 @@
+{
+  "case_id": "similar-issue-negative",
+  "project_name": "independent-project",
+  "version": "v0.1.0",
+  "project_path": "independent-project",
+  "repro": ["python", "repro.py"],
+  "expected_failure_signature": "BUG_REPRODUCED",
+  "external_sources": [
+    {
+      "kind": "github_issue",
+      "url": "https://github.com/example/other/issues/42",
+      "text": "A similar project also saw an unrelated limit parsing issue.",
+      "causal_evidence": false
+    }
+  ],
+  "hypotheses": [
+    {
+      "id": "H2",
+      "statement": "changing only max clamp fixes negative input",
+      "mutations": [
+        {
+          "file": "src/parser.py",
+          "old": "        return max_limit",
+          "new": "        return max_limit + 0"
+        }
+      ]
+    }
+  ]
+}

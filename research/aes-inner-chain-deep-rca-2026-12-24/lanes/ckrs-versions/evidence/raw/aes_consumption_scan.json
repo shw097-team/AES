@@ -1,0 +1,23 @@
+{
+  "head": "6d38d9628b62ee467151f026543fb2bc81f6372f",
+  "production_src_scan": {
+    "prefix": "src/aes",
+    "python_files_scanned": 44,
+    "paths_containing_knowledge_v1": [
+      "src/aes/knowledge_v1.py"
+    ],
+    "importers": []
+  },
+  "production_packaged_runtime_scan": {
+    "prefix": "plugin-dist/aes/runtime/src/aes",
+    "python_files_scanned": 44,
+    "paths_containing_knowledge_v1": [
+      "plugin-dist/aes/runtime/src/aes/knowledge_v1.py"
+    ],
+    "importers": []
+  },
+  "shim_source": "\"\"\"AES v1 adapter — implementation lives in the AES-CKRS plugin runtime owner runtime.\n\nControl-plane callers keep a stable import path, while the canonical domain\nimplementation is owned by the inner-chain plugin.  This file contains no\ncopy of that implementation.\n\"\"\"\nfrom __future__ import annotations\n\nfrom .child_runtime import load_ckrs_module as _load_owner_module\n\n_impl = _load_owner_module(\"knowledge_v1\")\nfor _name in dir(_impl):\n    if not _name.startswith(\"_\"):\n        globals()[_name] = getattr(_impl, _name)\n",
+  "child_runtime_loader_evidence": "HEAD:src/aes/child_runtime.py:144:def load_ckrs_module(name: str) -> object:\n",
+  "ckrs_pin_grep": "HEAD:core/AES.lock.json:75:      \"plugin_tree_sha256\": \"0b37a6eedb6fdf697f80bc5369d35e63719f40d1fb9f109c85b3e81466f32f7c\",\nHEAD:core/AES.lock.json:87:      \"mounted_plugin_tree_sha256\": \"0b37a6eedb6fdf697f80bc5369d35e63719f40d1fb9f109c85b3e81466f32f7c\"\nHEAD:core/profiles/aes-joint.json:16:  \"ckrs_plugin_tree_sha256\": \"0b37a6eedb6fdf697f80bc5369d35e63719f40d1fb9f109c85b3e81466f32f7c\",\nHEAD:core/profiles/aes-joint.json:215:    \"tree_sha256\": \"0b37a6eedb6fdf697f80bc5369d35e63719f40d1fb9f109c85b3e81466f32f7c\"\nHEAD:core/profiles/aes-joint.json:217:  \"ckrs_mounted_plugin_tree_sha256\": \"0b37a6eedb6fdf697f80bc5369d35e63719f40d1fb9f109c85b3e81466f32f7c\",\n",
+  "dynamic_import_scan": "HEAD:src/aes/child_runtime.py:129:            return importlib.import_module(module_name)\nHEAD:src/aes/child_runtime.py:136:        return importlib.import_module(module_name)\nHEAD:src/aes/child_runtime.py:144:def load_ckrs_module(name: str) -> object:\nHEAD:src/aes/child_runtime.py:151:def load_pa_module(name: str) -> object:\nHEAD:src/aes/compiler_v1.py:9:from .child_runtime import load_pa_module as _load_owner_module\nHEAD:src/aes/delivery_v1.py:9:from .child_runtime import load_pa_module as _load_owner_module\nHEAD:src/aes/fde_v1.py:9:from .child_runtime import load_pa_module as _load_owner_module\nHEAD:src/aes/knowledge_v1.py:9:from .child_runtime import load_ckrs_module as _load_owner_module\nHEAD:src/aes/oirp_v1.py:9:from .child_runtime import load_pa_module as _load_owner_module\nHEAD:src/aes/sbb_v1.py:9:from .child_runtime import load_pa_module as _load_owner_module\nHEAD:src/aes/trust_anchors.py:18:from .child_runtime import load_pa_module as _load_pa_module\nHEAD:src/aes/trust_anchors.py:22:_assure_v1 = _load_pa_module(\"assure_v1\")\n"
+}

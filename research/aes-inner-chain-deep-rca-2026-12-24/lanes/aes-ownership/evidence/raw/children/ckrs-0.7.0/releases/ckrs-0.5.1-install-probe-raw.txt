@@ -1,0 +1,13 @@
+# CKRS v0.5.1 official isolated install probe (recorded 2026-12-21)
+$ CODEX_HOME=<isolated probe home> codex plugin marketplace add <AES-CKRS repo> --json
+{"marketplaceName":"ckrs-local","alreadyAdded":false}
+$ CODEX_HOME=<isolated probe home> codex plugin add ckrs@ckrs-local --json
+{"name":"ckrs","marketplaceName":"ckrs-local","version":"0.5.1","installedPath":"<probe-home>/plugins/cache/ckrs-local/ckrs/0.5.1","authPolicy":"ON_INSTALL"}
+$ CODEX_HOME=<isolated probe home> codex plugin list --marketplace ckrs-local --json
+installed: ckrs@ckrs-local version 0.5.1, installed true, enabled true
+installed tree digest: dd09fa9781ac95799029e62146067bb0e8102e2dee8d8f1c565732ac5446c204 (equals source plugin tree digest)
+
+# LKG rollback drill (separate isolated CODEX_HOME)
+extracted releases/ckrs-0.5.0-skills-plugin.zip (sha256 9a33989e4fa95338c35260764a46b2da8059cc84e79f89c9a216230ddf3cae37) as local marketplace ckrs-lkg
+$ codex plugin add ckrs@ckrs-lkg --json -> version 0.5.0 installed
+restored active 0.5.1 probe home list -> version 0.5.1 installed true enabled true

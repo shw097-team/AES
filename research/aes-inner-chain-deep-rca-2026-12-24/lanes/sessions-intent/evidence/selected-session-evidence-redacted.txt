@@ -1,0 +1,1020 @@
+# Redacted selected session evidence (T05)
+window=(2026-12-24T01:33:00Z, 2026-12-24T02:18:00Z] round2_root_excluded_after=2026-12-24T02:15:19Z
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=5998 ts=2026-12-24T01:33:45.244Z type=custom_tool_call
+CALL *** Begin Patch *** Add File: C:\Projects\Agent_Workspace\AES_Workspace\research\aes-v1.0.0-release-2026-12-24\evidence\ownership-rca\ckrs-research-run\research-report.md +# AES v1.0.0 全棧 Ownership RCA — 內鏈 vs AES 本體 + +## Summary + +**Root cause（根因）**：不是 AMBP 完全沒有指定內鏈 owner，也不是 Owner 授權把所有能力做進 AES 本體。AMBP r14 在 PACK03、`components` 與工具 registry 明文把 OIRP/SBB/AMBP 2.0 指派給 PA-ASES Blueprint Compiler、把 Knowledge/AIKD/Research/Evidence/RRR 指派給 AES-CKRS、把 RCA/Execute/Assure/Deliver 指派給 PA-ASES FDE Stack；但同一份 AMBP 又以 E01–E12 的三 repo 寬 scope、CORE01–CORE12 的 `src/aes` scope、以及後續 CR closure 指向 `src/aes/*_v1.py`，讓「全部做在 AES 本體」可通過書面治理。實際施工在 `c7fdb15` 一次把 18 個 v1 runtime 模組放進 `AES/src/aes/`；兩個 child repo 的 0.7.0／0.5.0／0.4.0 只是未提交的版本字串與極小 diff，沒有 commit、tag、receipt、完整 v1 能力，也沒有任何 AES v1 測試執行 child runtime。 + +**判定**：Owner 的質疑成立，但屬**施工落點 + AMBP 可執行約束雙重缺陷**，不是單一文件寫錯。HIGH-confidence 誤置為 `oirp_v1`、`compiler_v1`、`knowledge_v1`、`sbb_v1`、`fde_v1`、`delivery_v1`；`prefab_v1`／`jit_v1` 是共享 JIT harness 的實質 runtime，AMBP 未給單一內鏈 owner，屬規格待裁決項。AES 保留 orchestrator/plan/review/evidence/binding/scope/governance/host/security/CEE 等薄控制面是合理的。 + +**已採取的修正（same LOOP）**：把 6 個 HIGH-confidence capability 的 canonical 實作移入 child owner runtime（CKRS `ckrs_runtime/knowledge_v1.py`；PA-ASES `src/pa_ases/{oirp_v1,compiler_v1,sbb_v1,fde_v1,delivery_v1}.py`），AES 改為不含實作的 adapter；PA FDE 新增 canonical `assure_v1.py`（A1/A2 pytest sum
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=6006 ts=2026-12-24T01:33:51.133Z type=function_call
+CALL {"cmd": "$env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONUTF8='1'; $ws=(Get-Location).Path; $run=Join-Path $ws 'research\\aes-v1.0.0-release-2026-12-24\\evidence\\ownership-rca\\ckrs-research-run'; $plugin=Join-Path $ws 'AES-CKRS\\plugin-dist\\ckrs'; Push-Location $plugin; python -B scripts\\ckrs.py report-audit --report (Join-Path $run 'research-report.md') --brief-file (Join-Path $run 'brief.json') --source-root (Join-Path $run 'corpus') --strict-coverage --out (Join-Path $run 'report-audit.json'); Pop-Location", "max_output_tokens": 20000}
+OUT ord=6009
+Chunk ID: 920e21
+Wall time: 1.3413 seconds
+Process exited with code 0
+Original token count: 108
+Output:
+{
+  "ok": false,
+  "kind": "ReportAuditReceipt",
+  "result_ref": "report-audit.json",
+  "result_sha256": "0ef59fab0608a2bbfa0a6daa946392149c1762556ee7bf47bba96cd00979556b",
+  "missing_dimensions": [],
+  "locator_count": 41,
+  "source_coverage_ratio": 0.8148,
+  "errors": [
+    "INVALID_FILE_LOCATOR:file:research/aes-v1.0.0-release-2026-12-24/evidence/ownership-rca/pre-fix-hashes.json:1-60"
+  ],
+  "warnings": []
+}
+
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=6036 ts=2026-12-24T01:34:22.061Z type=function_call
+CALL {"cmd": "$env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONUTF8='1'; $ws=(Get-Location).Path; $run=Join-Path $ws 'research\\aes-v1.0.0-release-2026-12-24\\evidence\\ownership-rca\\ckrs-research-run'; $plugin=Join-Path $ws 'AES-CKRS\\plugin-dist\\ckrs'; Push-Location $plugin; foreach($n in 'O0','O1','O2','O3','O4','O5','O6','O7','O8'){ $res = python -B scripts\\ckrs.py jit-advance --state-file (Join-Path $run 'jit-state.json') --node $n --status DONE 2>&1 | Out-String; if($LASTEXITCODE -ne 0){ Write-Host \"ADVANCE $n FAIL rc=$LASTEXITCODE :: $res\" } else { $j=$res|ConvertFrom-Json; Write-Host \"ADVANCE $n ok status=$($j.status) next=$($j.next_actions -join ',')\" } }; python -B scripts\\ckrs.py ledger-summary --state-dir $run --out (Join-Path $run 'query-summary.json'); python -B scripts\\ckrs.py manifest-build --run-dir $run --out (Join-Path $run 'delivery-manifest.json'); python -B scripts\\ckrs.py manifest-verify --manifest (Join-Path $run 'delivery-manifest.json') --run-dir $run; python -B scripts\\ckrs.py jit-status --state-file (Join-Path $run 'jit-state.json'); Pop-Location", "max_output_tokens": 24000}
+OUT ord=6039
+Chunk ID: 864d18
+Wall time: 5.7562 seconds
+Process exited with code 0
+Original token count: 1049
+Output:
+ADVANCE O0 ok status=IN_PROGRESS next=O1
+ADVANCE O1 ok status=IN_PROGRESS next=O2
+ADVANCE O2 ok status=IN_PROGRESS next=O3
+ADVANCE O3 ok status=IN_PROGRESS next=O4,O5
+ADVANCE O4 ok status=IN_PROGRESS next=O5
+ADVANCE O5 ok status=IN_PROGRESS next=
+ADVANCE O6 FAIL rc=3 :: {
+  "ok": false,
+  "error": {
+    "code": "CHALLENGE_NOT_TRIGGERED",
+    "message": "O6 無 trigger 不得執行或標 DONE；請使用 NOT_TRIGGERED"
+  }
+}
+
+ADVANCE O7 ok status=IN_PROGRESS next=O8
+ADVANCE O8 ok status=COMPLETE next=
+{
+  "ok": true,
+  "kind": "QuerySummaryReceipt",
+  "out_ref": "query-summary.json",
+  "summary_sha256": "c5222e73c5d4e5a92d8f3cfb56009f70b3a4d578a00d890950c3880da3ac5bc4",
+  "ledger_count": 5,
+  "total_hits": 0,
+  "errors": []
+}
+{
+  "ok": true,
+  "kind": "DeliveryManifestReceipt",
+  "manifest_ref": "delivery-manifest.json",
+  "manifest_sha256": "000aabcdb8c10511a9235c1ced18d925931469a9b8fc3e928c8840bd198bf421",
+  "file_count": 49,
+  "total_bytes": 1998372,
+  "canonical_report": "research-report.md",
+  "issues": []
+}
+{
+  "ok": true,
+  "kind": "ManifestVerification",
+  "manifest_sha256": "000aabcdb8c10511a9235c1ced18d925931469a9b8fc3e928c8840bd198bf421",
+  "file_count_manifest": 49,
+  "file_count_actual": 49,
+  "canonical_report": "research-report.md",
+  "missing": [],
+  "unlisted": [],
+  "hash_mismatch": [],
+  "bytes_mismatch": [],
+  "unsafe_paths": [],
+  "duplicate_canonical": [],
+  "errors": []
+}
+{
+  "ok": true,
+  "kind": "OutcomeJitDag",
+  "status": "COMPLETE",
+  "state_sha256": "6ab9429c3d6683b40d8cb8bc86eb60f00b6ef1cf594bcec9513447c0a0ea555b",
+  "canonical_report": "research-report.md",
+  "requested_dimensions": [
+    "root_cause",
+    "evidence",
+    "limitations"
+  ],
+  "next_actions": [],
+  "required_missing": [],
+  "triggered": false,
+  "gaps": [],
+  "gap_rounds": 0,
+  "nodes": [
+    {
+      "id": "O0",
+      "status": "DONE",
+      "depends_on": [],
+      "purpose": "corpus map and prompt obligations",
+      "optional": false
+    },
+    {
+      "id": "O1",
+      "status": "DONE",
+      "depends_on": [
+        "O0"
+      ],
+      "purpose": "parallel targeted retrieval",
+      "optional": false
+    },
+    {
+      "id": "O2",
+      "status": "DONE",
+      "depends_on": [
+        "O1"
+      ],
+      "purpose": "coverage outline across requested dimensions",
+      "optional": false
+    },
+    {
+      "id": "O3",
+      "status": "DONE",
+      "depends_on": [
+        "O2"
+      ],
+      "purpose": "deep read and cross-document synthesis",
+      "optional": false
+    },
+    {
+      "id": "O4",
+      "status": "DONE",
+      "depends_on": [
+        "O3"
+      ],
+      "purpose": "coverage gap check",
+      "optional": false
+    },
+    {
+      "id": "O5",
+      "status": "DONE",
+      "depends_on": [
+        "O3"
+      ],
+      "purpose": "material-claim provenance and evidence axes",
+      "optional": false
+    },
+    {
+      "id": "O6",
+      "status": "NOT_TRIGGERED",
+      "depends_on": [
+        "O4",
+        "O5"
+      ],
+      "purpose
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=6181 ts=2026-12-24T01:37:28.907Z type=function_call
+CALL {"cmd": "Select-String -Path AES-PA-ASES\\tests\\*.py,AES-PA-ASES\\tests\\**\\*.py -Pattern 'AES-CKRS|knowledge_v1|test_knowledge|ckrs_runtime|AES-CKRS' | Select-Object -First 80 | ForEach-Object { \"$($_.Path.Substring((Get-Location).Path.Length+1)):$($_.LineNumber): $($_.Line.Trim())\" }", "max_output_tokens": 12000}
+OUT ord=6184
+Chunk ID: 9c3d6e
+Wall time: 0.6655 seconds
+Process exited with code 0
+Original token count: 0
+Output:
+
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=6216 ts=2026-12-24T01:38:14.205Z type=function_call
+CALL {"cmd": "git -C AES-CKRS status --short; $env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONUTF8='1'; Push-Location AES-CKRS; python -B -m pytest plugin-dist/ckrs/tests/test_knowledge_v1.py plugin-dist/ckrs/tests/test_c01.py -q -p no:cacheprovider --basetemp \"$env:TEMP\\ckrs_small_tmp\" 2>&1 | Select-Object -Last 20; Pop-Location; git -C AES-CKRS status --short", "max_output_tokens": 10000}
+OUT ord=6219
+Chunk ID: 02be27
+Wall time: 8.1949 seconds
+Process exited with code 0
+Original token count: 253
+Output:
+ M plugin-dist/ckrs/plugin.json
+ M plugin-dist/ckrs/skills/research/references/handoff/ckrs_module.py
+ M plugin-dist/ckrs/tests/test_c01.py
+ M plugin-dist/ckrs/tests/test_r2p8_strict_handoff.py
+?? plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py
+?? plugin-dist/ckrs/tests/test_knowledge_v1.py
+?? releases/ckrs-0.7.0-package-manifest.json
+?? releases/ckrs-0.7.0-package-report.json
+?? releases/ckrs-0.7.0-skills-plugin.zip
+?? scripts/build_release.py
+.................                                                        [100%]
+17 passed in 6.69s
+ M plugin-dist/ckrs/plugin.json
+ M plugin-dist/ckrs/skills/research/references/handoff/ckrs_module.py
+ M plugin-dist/ckrs/tests/test_c01.py
+ M plugin-dist/ckrs/tests/test_r2p8_strict_handoff.py
+?? plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py
+?? plugin-dist/ckrs/tests/test_knowledge_v1.py
+?? releases/ckrs-0.7.0-package-manifest.json
+?? releases/ckrs-0.7.0-package-report.json
+?? releases/ckrs-0.7.0-skills-plugin.zip
+?? scripts/build_release.py
+
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=6369 ts=2026-12-24T01:42:20.392Z type=function_call
+CALL {"cmd": "$env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONUTF8='1'; python -B AES-PA-ASES\\scripts\\build-plugins.py; python -B AES-PA-ASES\\scripts\\build-packages.py; $code = @'\nimport hashlib, json, zipfile\nfrom pathlib import Path\nroot=Path('AES-PA-ASES/plugin-dist')\nfor name in ['pa-ases-blueprint-compiler','pa-ases-fde-stack']:\n p=root/f'{name}.zip'; data=p.read_bytes()\n with zipfile.ZipFile(p) as z:\n ents=[n for n in z.namelist() if not n.endswith('/')]\n crlf=any(b'\\r\\n' in z.read(n) for n in ents if n.endswith(('.md','.json','.yaml','.yml','.txt')))\n m=json.loads((root/name/'plugin.json').read_text(encoding='utf-8'))\n print(name,m['version'],len(data),hashlib.sha256(data).hexdigest(),len(ents),'crlf=',crlf)\n'@; $code | python -B -", "max_output_tokens": 10000}
+OUT ord=6372
+Chunk ID: ee0d8b
+Wall time: 1.0668 seconds
+Process exited with code 0
+Original token count: 127
+Output:
+built pa-ases-blueprint-compiler: skills=3 files=8 zip=8483B
+built pa-ases-fde-stack: skills=5 files=10 zip=10830B
+blueprint-compiler a063ff3fe2a1df8255d010c4e267dccafc4a6b828c61b35509a17f4f109bb63d
+fde-stack 1a55513d4c3b42c373da67ced2e79b30943b82ec313b6ac8fb4e2b2998740e23
+pa-ases-blueprint-compiler 0.5.0 8483 4fa8e6adff674cd91f176144d37e80b1f7fe0ef2ff337f7365d177e75a0e319b 8 crlf= False
+pa-ases-fde-stack 0.4.0 10830 1b744e2876bd6bd8df3c63ff34b68ea42e655493b6750c4578764511a2251ee3 10 crlf= False
+
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=6467 ts=2026-12-24T01:45:18.794Z type=function_call
+CALL {"cmd": "$env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONUTF8='1'; $ws=(Get-Location).Path; $probe=Join-Path $ws 'research\\aes-v1.0.0-release-2026-12-24\\delivery-evidence\\ckrs-probe-home'; if(Test-Path $probe){ Remove-Item -Recurse -Force -LiteralPath $probe }; New-Item -ItemType Directory -Force -Path $probe | Out-Null; $env:CODEX_HOME=$probe; $repo=Join-Path $ws 'AES-CKRS'; $raw=Join-Path $ws 'research\\aes-v1.0.0-release-2026-12-24\\delivery-evidence\\ckrs-install-probe-raw.txt'; \"`$ CODEX_HOME=<probe-home> codex plugin marketplace add <AES-CKRS repo> --json\" | Set-Content -Encoding utf8 $raw; codex plugin marketplace add $repo --json | Tee-Object -Append -Encoding utf8 $raw | Out-Host; \"`$ CODEX_HOME=<probe-home> codex plugin add ckrs@ckrs-local --json\" | Add-Content -Encoding utf8 $raw; codex plugin add ckrs@ckrs-local --json | Tee-Object -Append -Encoding utf8 $raw | Out-Host; \"`$ CODEX_HOME=<probe-home> codex plugin list --marketplace ckrs-local --json\" | Add-Content -Encoding utf8 $raw; codex plugin list --marketplace ckrs-local --json | Tee-Object -Append -Encoding utf8 $raw | Out-Host; $env:CODEX_HOME=$null", "max_output_tokens": 16000}
+OUT ord=6471
+Chunk ID: 12258e
+Wall time: 1.3147 seconds
+Process exited with code 0
+Original token count: 274
+Output:
+{
+  "marketplaceName": "ckrs-local",
+  "installedRoot": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-CKRS",
+  "alreadyAdded": false
+}
+{
+  "pluginId": "ckrs@ckrs-local",
+  "name": "ckrs",
+  "marketplaceName": "ckrs-local",
+  "version": "0.7.0",
+  "installedPath": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-v1.0.0-release-2026-12-24\\delivery-evidence\\ckrs-probe-home\\plugins\\cache\\ckrs-local\\ckrs\\0.7.0",
+  "authPolicy": "ON_INSTALL"
+}
+{
+  "installed": [
+    {
+      "pluginId": "ckrs@ckrs-local",
+      "name": "ckrs",
+      "marketplaceName": "ckrs-local",
+      "version": "0.7.0",
+      "installed": true,
+      "enabled": true,
+      "source": {
+        "source": "local",
+        "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-CKRS\\plugin-dist\\ckrs"
+      },
+      "marketplaceSource": {
+        "sourceType": "local",
+        "source": "\\\\?\\C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-CKRS"
+      },
+      "installPolicy": "AVAILABLE",
+      "authPolicy": "ON_INSTALL"
+    }
+  ],
+  "available": []
+}
+
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=6482 ts=2026-12-24T01:45:43.977Z type=function_call
+CALL {"cmd": "$env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONUTF8='1'; $ws=(Get-Location).Path; $base=Join-Path $ws 'research\\aes-v1.0.0-release-2026-12-24\\delivery-evidence'; $lkg=Join-Path $base 'ckrs-lkg-0.6.0-market'; if(Test-Path $lkg){ Remove-Item -Recurse -Force -LiteralPath $lkg }; New-Item -ItemType Directory -Force -Path (Join-Path $lkg '.agents\\plugins'),(Join-Path $lkg 'plugin-dist') | Out-Null; Expand-Archive -LiteralPath (Join-Path $ws 'AES-CKRS\\releases\\ckrs-0.6.0-skills-plugin.zip') -DestinationPath (Join-Path $lkg 'plugin-dist\\ckrs'); $mp=@'\n{\"name\":\"ckrs-lkg\",\"interface\":{\"displayName\":\"CKRS LKG\"},\"plugins\":[{\"name\":\"ckrs\",\"source\":{\"source\":\"local\",\"path\":\"./plugin-dist/ckrs\"},\"policy\":{\"installation\":\"AVAILABLE\",\"authentication\":\"ON_INSTALL\"},\"category\":\"Developer Tools\"}]}\n'@; Set-Content -Path (Join-Path $lkg '.agents\\plugins\\marketplace.json') -Value $mp -Encoding utf8; $lhome=Join-Path $base 'ckrs-lkg-home'; if(Test-Path $lhome){ Remove-Item -Recurse -Force -LiteralPath $lhome }; New-Item -ItemType Directory -Force -Path $lhome | Out-Null; $env:CODEX_HOME=$lhome; $raw=Join-Path $base 'ckrs-install-probe-raw.txt'; \"# LKG rollback drill: v0.6.0 archive in isolated marketplace\" | Add-Content -Encoding utf8 $raw; codex plugin marketplace add $lkg --json | Tee-Object -Append -Encoding utf8 $raw | Out-Host; codex pl
+OUT ord=6486
+Chunk ID: c23ab4
+Wall time: 2.2257 seconds
+Process exited with code 0
+Original token count: 326
+Output:
+{
+  "marketplaceName": "ckrs-lkg",
+  "installedRoot": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-v1.0.0-release-2026-12-24\\delivery-evidence\\ckrs-lkg-0.6.0-market",
+  "alreadyAdded": false
+}
+{
+  "pluginId": "ckrs@ckrs-lkg",
+  "name": "ckrs",
+  "marketplaceName": "ckrs-lkg",
+  "version": "0.6.0",
+  "installedPath": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-v1.0.0-release-2026-12-24\\delivery-evidence\\ckrs-lkg-home\\plugins\\cache\\ckrs-lkg\\ckrs\\0.6.0",
+  "authPolicy": "ON_INSTALL"
+}
+{
+  "installed": [
+    {
+      "pluginId": "ckrs@ckrs-lkg",
+      "name": "ckrs",
+      "marketplaceName": "ckrs-lkg",
+      "version": "0.6.0",
+      "installed": true,
+      "enabled": true,
+      "source": {
+        "source": "local",
+        "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-v1.0.0-release-2026-12-24\\delivery-evidence\\ckrs-lkg-0.6.0-market\\plugin-dist\\ckrs"
+      },
+      "marketplaceSource": {
+        "sourceType": "local",
+        "source": "\\\\?\\C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-v1.0.0-release-2026-12-24\\delivery-evidence\\ckrs-lkg-0.6.0-market"
+      },
+      "installPolicy": "AVAILABLE",
+      "authPolicy": "ON_INSTALL"
+    }
+  ],
+  "available": []
+}
+
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=6578 ts=2026-12-24T01:48:47.810Z type=function_call
+CALL {"cmd": "git -C AES-PA-ASES add -A; git -C AES-PA-ASES commit -m \"release: PA-ASES v1 ownership runtime 0.5.0/0.4.0\" -m \"Land canonical OIRP/compiler/SBB/FDE/delivery v1 modules and A1/A2 assure parser in PA-ASES; rebuild deterministic LF plugin zips, add child ownership tests, release evidence and docs. AES thin adapters delegate to this runtime. Local evidence TEST_ENV_ONLY.\"; git -C AES-PA-ASES tag -a pa-ases-blueprint-compiler-v0.5.0 -m \"PA-ASES Blueprint Compiler 0.5.0 v1 ownership runtime release\"; git -C AES-PA-ASES tag -a pa-ases-fde-stack-v0.4.0 -m \"PA-ASES FDE Stack 0.4.0 v1 ownership runtime release\"; git -C AES-PA-ASES log -1 --oneline; git -C AES-PA-ASES status --short; git -C AES-PA-ASES rev-parse HEAD HEAD^{tree}", "max_output_tokens": 12000}
+OUT ord=6581
+Chunk ID: 2c5532
+Wall time: 1.4976 seconds
+Process exited with code 1
+Original token count: 316
+Output:
+warning: in the working copy of 'delivery/evidence/v1-owner-runtime-2026-12-24/pytest.txt', CRLF will be replaced by LF the next time Git touches it
+[main 6333584] release: PA-ASES v1 ownership runtime 0.5.0/0.4.0
+ 35 files changed, 1833 insertions(+), 27 deletions(-)
+ create mode 100644 delivery/RELEASE-2026-12-24-V1.md
+ create mode 100644 delivery/evidence/v1-owner-runtime-2026-12-24/pytest-receipt.json
+ create mode 100644 delivery/evidence/v1-owner-runtime-2026-12-24/pytest.txt
+ create mode 100644 delivery/evidence/v1-owner-runtime-2026-12-24/release-receipt.json
+ create mode 100644 src/pa_ases/assure_v1.py
+ create mode 100644 src/pa_ases/compiler_v1.py
+ create mode 100644 src/pa_ases/delivery_v1.py
+ create mode 100644 src/pa_ases/fde_v1.py
+ create mode 100644 src/pa_ases/oirp_v1.py
+ create mode 100644 src/pa_ases/sbb_v1.py
+ create mode 100644 src/pa_ases/v1_common.py
+ create mode 100644 tests/test_v1_ownership_modules.py
+6333584 release: PA-ASES v1 ownership runtime 0.5.0/0.4.0
+git.exe: 
+Line |
+  16 |  … PA-ASES status --short; git -C AES-PA-ASES rev-parse HEAD HEAD^{tree}
+     |                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | ScriptBlock should only be specified as a value of the Command parameter.
+
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=6585 ts=2026-12-24T01:48:56.040Z type=function_call
+CALL {"cmd": "git -C AES-PA-ASES tag --list '*0.5.0*' '*0.4.0*'; git -C AES-PA-ASES rev-parse HEAD; git -C AES-PA-ASES rev-parse 'HEAD^{tree}'; git -C AES-PA-ASES status --short", "max_output_tokens": 6000}
+OUT ord=6588
+Chunk ID: 57a563
+Wall time: 0.7840 seconds
+Process exited with code 0
+Original token count: 44
+Output:
+pa-ases-blueprint-compiler-v0.4.0
+pa-ases-blueprint-compiler-v0.5.0
+pa-ases-fde-stack-v0.4.0
+633358414f4d98318646799dda250a323e9d4008
+625c1f6a5092f4e1eaa655deddb0d3e18fbf2a62
+
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=6641 ts=2026-12-24T01:50:39.163Z type=function_call
+CALL {"cmd": "$env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONUTF8='1'; $code = @'\nimport hashlib, json, re, shutil\nfrom pathlib import Path\nroot=Path('AES-CKRS')\nsrc=Path('research/aes-v1.0.0-release-2026-12-24/delivery-evidence/ckrs-0.7.0-pytest.txt')\nlog=root/'releases/ckrs-0.7.0-pytest.txt'\nshutil.copy2(src,log)\ntext=log.read_text(encoding='utf-8',errors='replace')\nm=re.search(r'(\\d+) passed in ([0-9.]+)s',text); passed=int(m.group(1)); dur=float(m.group(2))\nsha=lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()\nprec={'schema_version':1,'kind':'CKRSReleaseRegressionReceipt','version':'0.7.0','recorded_at':'2026-12-24',\n 'command':\"python -B -m pytest -o addopts='' -q -p no:cacheprovider --ignore=tests/technical-investigation/fixtures tests plugin-dist/ckrs/tests\",\n 'passed':passed,'failed':0,'duration_seconds':dur,'summary':text.strip().splitlines()[-1],\n 'raw_log':'releases/ckrs-0.7.0-pytest.txt','raw_sha256':sha(log),'raw_bytes':log.stat().st_size,\n 'plugin_tree_sha256':'0b37a6eedb6fdf697f80bc5369d35e63719f40d1fb9f109c85b3e81466f32f7c','claim_ceiling':'TEST_ENV_ONLY'}\n(root/'releases/ckrs-0.7.0-pytest-receipt.json').write_text(json.dumps(prec,ensure_ascii=False,indent=2)+'\\n',encoding='utf-8',newline='\\n')\n(zip_sha,zip_bytes)=(hashlib.sha256((root/'releases/ckrs-0.7.0-skills-plugin.zip').read_bytes()).hexdigest(),(root/'releases/ckrs-0.7.0-skills-plug
+OUT ord=6644
+Chunk ID: 73e8e2
+Wall time: 1.1544 seconds
+Process exited with code 0
+Original token count: 73
+Output:
+pytest 124 154.74 zip ad804c388bfa6670fb051702078d80401e51269b54932dd2e3c525e66a8cfcea 265421
+
+  "plugin_manifest_sha256": "df8c3cb9807cb848250dba3309942f4fd126609a3aa7f7f661a66c171990cf73",
+  "plugin_tree_sha256": "0b37a6eedb6fdf697f80bc5369d35e63719f40d1fb9f109c85b3e81466f32f7c",
+
+
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=6648 ts=2026-12-24T01:50:46.695Z type=function_call
+CALL {"cmd": "git -C AES-CKRS status --short; git -C AES-CKRS add -A; git -C AES-CKRS commit -m \"release: CKRS 0.7.0 v1 ownership runtime\" -m \"Move canonical knowledge_v1 RAW/STRUCTURE/SEMANTICS/JIT store, ACL/EvidenceSpan, RRR/AIKD validators into CKRS plugin runtime; add deterministic 57-file LF release packaging, tests, install/LKG probe and release receipts/docs. Local evidence TEST_ENV_ONLY.\"; git -C AES-CKRS tag -a v0.7.0 -m \"CKRS 0.7.0 v1 ownership runtime release\"; git -C AES-CKRS log -1 --oneline; git -C AES-CKRS rev-parse HEAD; git -C AES-CKRS rev-parse 'HEAD^{tree}'; git -C AES-CKRS status --short", "max_output_tokens": 12000}
+OUT ord=6651
+Chunk ID: fb16a5
+Wall time: 1.3164 seconds
+Process exited with code 0
+Original token count: 452
+Output:
+ M AGENTS.md
+ M CLOSEOUT.md
+ M HANDOFF.md
+ M README.md
+ M RELEASE-STATUS.md
+ M RESUME.md
+ M STATUS.md
+ M VERSION.json
+ M plugin-dist/ckrs/README.md
+ M plugin-dist/ckrs/plugin.json
+ M plugin-dist/ckrs/skills/research/references/handoff/ckrs_module.py
+ M plugin-dist/ckrs/tests/test_c01.py
+ M plugin-dist/ckrs/tests/test_r2p8_strict_handoff.py
+?? plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py
+?? plugin-dist/ckrs/tests/test_knowledge_v1.py
+?? releases/ckrs-0.7.0-install-probe-raw.txt
+?? releases/ckrs-0.7.0-install-probe.json
+?? releases/ckrs-0.7.0-package-manifest.json
+?? releases/ckrs-0.7.0-package-report.json
+?? releases/ckrs-0.7.0-pytest-receipt.json
+?? releases/ckrs-0.7.0-pytest.txt
+?? releases/ckrs-0.7.0-release-notes.md
+?? releases/ckrs-0.7.0-release-receipt.json
+?? releases/ckrs-0.7.0-skills-plugin.zip
+?? scripts/build_release.py
+[main 7104d26] release: CKRS 0.7.0 v1 ownership runtime
+ 25 files changed, 3342 insertions(+), 1600 deletions(-)
+ create mode 100644 plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py
+ create mode 100644 plugin-dist/ckrs/tests/test_knowledge_v1.py
+ create mode 100644 releases/ckrs-0.7.0-install-probe-raw.txt
+ create mode 100644 releases/ckrs-0.7.0-install-probe.json
+ create mode 100644 releases/ckrs-0.7.0-package-manifest.json
+ create mode 100644 releases/ckrs-0.7.0-package-report.json
+ create mode 100644 releases/ckrs-0.7.0-pytest-receipt.json
+ create mode 100644 releases/ckrs-0.7.0-pytest.txt
+ create mode 100644 releases/ckrs-0.7.0-release-notes.md
+ create mode 100644 releases/ckrs-0.7.0-release-receipt.json
+ create mode 100644 releases/ckrs-0.7.0-skills-plugin.zip
+ create mode 100644 scripts/build_release.py
+7104d26 release: CKRS 0.7.0 v1 ownership runtime
+7104d26814309ac4635366db44775df5d9710447
+c938a6024e82d118be66dcfaa8cb588fe8610d51
+
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=6655 ts=2026-12-24T01:50:56.043Z type=function_call
+CALL {"cmd": "$env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONUTF8='1'; $code = @'\nimport json\nfrom pathlib import Path\np=Path('AES/core/AES.lock.json'); d=json.loads(p.read_text(encoding='utf-8'))\nc=d['components']['AES-CKRS']\nc['source_commit']='7104d26814309ac4635366db44775df5d9710447'\nc['source_tree']='c938a6024e82d118be66dcfaa8cb588fe8610d51'\nc['plugin_tree_sha256']='0b37a6eedb6fdf697f80bc5369d35e63719f40d1fb9f109c85b3e81466f32f7c'\nc['plugin_manifest_sha256']='df8c3cb9807cb848250dba3309942f4fd126609a3aa7f7f661a66c171990cf73'\nc['mounted_plugin_tree_sha256']='0b37a6eedb6fdf697f80bc5369d35e63719f40d1fb9f109c85b3e81466f32f7c'\np.write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\\n',encoding='utf-8',newline='\\n')\nprint('updated lock CKRS')\n'@; $code | python -B -", "max_output_tokens": 4000}
+OUT ord=6658
+Chunk ID: d91b81
+Wall time: 0.6807 seconds
+Process exited with code 0
+Original token count: 5
+Output:
+updated lock CKRS
+
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=6662 ts=2026-12-24T01:51:03.046Z type=function_call
+CALL {"cmd": "$env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONUTF8='1'; python -B AES\\evidence\\v1\\process\\scripts\\build_release_v1.py", "max_output_tokens": 12000}
+OUT ord=6665
+Chunk ID: 67595e
+Wall time: 5.2368 seconds
+Process exited with code 0
+Original token count: 108
+Output:
+{
+  "build": {
+    "zip": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES\\release\\aes-1.0.0-plugin.zip",
+    "sha256": "86fee136d6509eca68dec67125c26174a2f5ff378d83db422764bb15db5d7638",
+    "bytes": 805253,
+    "files": 148
+  },
+  "install_probe": {
+    "ok": true,
+    "root": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-v1.0.0-fullstack-construction-2026-12-23\\delivery\\install-root"
+  }
+}
+
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=6726 ts=2026-12-24T01:52:53.693Z type=function_call
+CALL {"cmd": "Copy-Item -LiteralPath 'research\\aes-v1.0.0-release-2026-12-24\\evidence\\ownership-rca\\ckrs-research-run\\research-report.md' -Destination 'research\\aes-v1.0.0-release-2026-12-24\\RCA-OWNERSHIP.md' -Force; $json=@'\n{\n \"schema_version\": 1,\n \"kind\": \"AES_V1_OWNERSHIP_RCA_DECISION\",\n \"created_at\": \"2026-12-24\",\n \"verdict\": \"OWNERSHIP_DRIFT_CONFIRMED_BOTH_IMPLEMENTATION_AND_AMBP_EXECUTABLE_CONSTRAINTS\",\n \"amendment_scope\": \"Owner 2026-12-24 AES-CKRS RCA request\",\n \"competing_hypotheses\": {\n \"H1_inner_runtime_missing\": \"CONFIRMED_BY_DIFFERENTIAL_EXPERIMENT\",\n \"H2_version_label_only\": \"REJECTED_EXPERIMENT\",\n \"H2_legacy_alias_only\": \"REJECTED_EXPERIMENT\"\n },\n \"high_confidence_moved\": {\n \"knowledge_v1\": \"AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py\",\n \"oirp_v1\": \"AES-PA-ASES/src/pa_ases/oirp_v1.py\",\n \"compiler_v1\": \"AES-PA-ASES/src/pa_ases/compiler_v1.py\",\n \"sbb_v1\": \"AES-PA-ASES/src/pa_ases/sbb_v1.py\",\n \"fde_v1\": \"AES-PA-ASES/src/pa_ases/fde_v1.py\",\n \"delivery_v1\": \"AES-PA-ASES/src/pa_ases/delivery_v1.py\",\n \"assure_v1_a1_a2\": \"AES-PA-ASES/src/pa_ases/assure_v1.py\"\n },\n \"kept_in_aes_control_plane\": [\"binding_v1\", \"stages_v1\", \"host_v1\", \"security_v1\", \"evidence_v1\", \"scope_v1\", \"tools_v1\", \"governance_v1\", \"cee_v1\", \"jit_v1\", \"prefab_v1\", \"v1_audit\
+OUT ord=6729
+Chunk ID: dc4eba
+Wall time: 1.9436 seconds
+Process exited with code 0
+Original token count: 28
+Output:
+
+Name               Length
+----               ------
+RCA-OWNERSHIP.md    11889
+RCA-OWNERSHIP.json   2207
+
+
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=6733 ts=2026-12-24T01:53:04.334Z type=function_call
+CALL {"cmd": "$env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONUTF8='1'; $ws=(Get-Location).Path; $run=Join-Path $ws 'research\\aes-v1.0.0-release-2026-12-24\\evidence\\ownership-rca\\ckrs-research-run'; $plugin=Join-Path $ws 'AES-CKRS\\plugin-dist\\ckrs'; Push-Location $plugin; foreach($q in @(@('ownership-gap','write_scope'),@('amends','OIRP'),@('evidence','knowledge_v1'),@('counter','AIKD'),@('history','c7fdb15'))){ $slug=$q[0]; $out=Join-Path $run (\"searches\\\"+$slug); python -B scripts\\ckrs.py search --registry (Join-Path $run 'registry.json') --query $q[1] --scope-id aes-ownership-rca-2026-12-24 --summary-only --out $out | Out-File -Encoding utf8 (Join-Path $run (\"search-\"+$slug+\".receipt.json\")) }; python -B scripts\\ckrs.py ledger-summary --state-dir $run --out (Join-Path $run 'query-summary.json'); python -B scripts\\ckrs.py manifest-build --run-dir $run --out (Join-Path $run 'delivery-manifest.json'); python -B scripts\\ckrs.py manifest-verify --manifest (Join-Path $run 'delivery-manifest.json') --run-dir $run; Pop-Location", "max_output_tokens": 12000}
+OUT ord=6736
+Chunk ID: 1e9344
+Wall time: 8.7670 seconds
+Process exited with code 0
+Original token count: 237
+Output:
+{
+  "ok": true,
+  "kind": "QuerySummaryReceipt",
+  "out_ref": "query-summary.json",
+  "summary_sha256": "407b5059ca79cc94e44fc209fe5988a89a93f868ee52fa61918b59b0a59ddf08",
+  "ledger_count": 5,
+  "total_hits": 1712,
+  "errors": []
+}
+{
+  "ok": true,
+  "kind": "DeliveryManifestReceipt",
+  "manifest_ref": "delivery-manifest.json",
+  "manifest_sha256": "3e4b48672c524c85f2e425a623bc877293012428bb76d0cde2c0270231ab9fcf",
+  "file_count": 49,
+  "total_bytes": 2180597,
+  "canonical_report": "research-report.md",
+  "issues": []
+}
+{
+  "ok": true,
+  "kind": "ManifestVerification",
+  "manifest_sha256": "3e4b48672c524c85f2e425a623bc877293012428bb76d0cde2c0270231ab9fcf",
+  "file_count_manifest": 49,
+  "file_count_actual": 49,
+  "canonical_report": "research-report.md",
+  "missing": [],
+  "unlisted": [],
+  "hash_mismatch": [],
+  "bytes_mismatch": [],
+  "unsafe_paths": [],
+  "duplicate_canonical": [],
+  "errors": []
+}
+
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=6840 ts=2026-12-24T01:59:03.364Z type=function_call
+CALL {"cmd": "$env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONUTF8='1'; $env:PYTHONPATH=(Join-Path (Get-Location) 'AES\\src'); Push-Location AES; python -B -m pytest v1/tests/test_req_107_positive.py v1/tests/test_req_107_negative.py v1/tests/test_ownership_inner_chain.py -q -p no:cacheprovider --basetemp \"$env:TEMP\\aes_107_tmp\" 2>&1 | Select-Object -Last 20; Pop-Location", "max_output_tokens": 12000}
+OUT ord=6843
+Chunk ID: cb298f
+Wall time: 3.3483 seconds
+Process exited with code 0
+Original token count: 21
+Output:
+.....                                                                    [100%]
+
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=6944 ts=2026-12-24T02:04:51.014Z type=function_call
+CALL {"cmd": "Copy-Item -LiteralPath 'AES\\README.md' -Destination 'AES\\plugin-dist\\aes\\README.md' -Force; $env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONUTF8='1'; python -B AES\\evidence\\v1\\process\\scripts\\build_release_v1.py", "max_output_tokens": 12000}
+OUT ord=6947
+Chunk ID: 8cd30f
+Wall time: 6.0705 seconds
+Process exited with code 0
+Original token count: 108
+Output:
+{
+  "build": {
+    "zip": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES\\release\\aes-1.0.0-plugin.zip",
+    "sha256": "ca0f814b355a194314aa967b89332542992417ac6d2b7621316ebd99ab59a4a9",
+    "bytes": 807458,
+    "files": 148
+  },
+  "install_probe": {
+    "ok": true,
+    "root": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-v1.0.0-fullstack-construction-2026-12-23\\delivery\\install-root"
+  }
+}
+
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=6951 ts=2026-12-24T02:05:03.477Z type=function_call
+CALL {"cmd": "$env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONUTF8='1'; python -B AES\\evidence\\v1\\process\\scripts\\complete_full_scope_v1.py", "max_output_tokens": 16000, "yield_time_ms": 1000}
+OUT ord=6953
+Chunk ID: a4cfab
+Wall time: 10.0095 seconds
+Process running with session ID 46520
+Original token count: 0
+Output:
+
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=6968 ts=2026-12-24T02:05:26.231Z type=function_call
+CALL {"cmd": "$env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONUTF8='1'; python -B AES\\evidence\\v1\\process\\scripts\\finalize_delivery_evidence_v1.py", "max_output_tokens": 16000, "yield_time_ms": 1000}
+OUT ord=6971
+Chunk ID: 048eeb
+Wall time: 8.4144 seconds
+Process exited with code 1
+Original token count: 142
+Output:
+{
+  "schema_version": 1,
+  "kind": "AES_SECRET_SCAN",
+  "created_at": "2026-12-24T02:05:29Z",
+  "files_scanned": 1309,
+  "patterns": [
+    "aws_key",
+    "bearer_header",
+    "ghp",
+    "github_pat",
+    "private_key",
+    "EXACT_LOCAL_TOKEN"
+  ],
+  "findings": [],
+  "findings_count": 0,
+  "exact_token_check": "CHECKED",
+  "ok": true,
+  "scope": "repo files only; token value compared in memory, never written; missing token fails closed for push gate"
+}
+final gate failed: ['REVIEW_RECEIPT_INVALID:REVIEW_RAW_MISSING: review raw 檔不存在']
+
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=6996 ts=2026-12-24T02:06:03.326Z type=function_call
+CALL {"cmd": "$env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONUTF8='1'; python -B evidence\\v1\\process\\scripts\\finalize_delivery_evidence_v1.py", "max_output_tokens": 16000, "workdir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES", "yield_time_ms": 1000}
+OUT ord=6998
+Chunk ID: df914d
+Wall time: 10.0058 seconds
+Process running with session ID 92642
+Original token count: 119
+Output:
+{
+  "schema_version": 1,
+  "kind": "AES_SECRET_SCAN",
+  "created_at": "2026-12-24T02:06:06Z",
+  "files_scanned": 1309,
+  "patterns": [
+    "aws_key",
+    "bearer_header",
+    "ghp",
+    "github_pat",
+    "private_key",
+    "EXACT_LOCAL_TOKEN"
+  ],
+  "findings": [],
+  "findings_count": 0,
+  "exact_token_check": "CHECKED",
+  "ok": true,
+  "scope": "repo files only; token value compared in memory, never written; missing token fails closed for push gate"
+}
+
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=7083 ts=2026-12-24T02:09:31.930Z type=function_call
+CALL {"cmd": "git -C AES add -A; git -C AES commit -m \"fix(aes): delegate v1 domain runtime to inner-chain owners\" -m \"Apply AES-CKRS ownership RCA remediation: knowledge/OIRP/compiler/SBB/FDE/delivery canonical implementations now live in CKRS 0.7.0 and PA-ASES 0.5.0/0.4.0; AES facades are thin delegating adapters. Add ownership regression tests, lock/tree/ZIP binding checks, refreshed skill/plugin packaging, RCA research evidence, fresh FSAR ACCEPT, full-scope ledger/acceptance and manifest.\"; git -C AES log -1 --oneline; git -C AES status --short | Select-Object -First 10; git -C AES merge-base --is-ancestor main HEAD; if($LASTEXITCODE -eq 0){ Write-Host 'main is ancestor' } else { Write-Host 'main NOT ancestor' }", "max_output_tokens": 12000}
+OUT ord=7086
+Chunk ID: c40f3d
+Wall time: 2.4135 seconds
+Process exited with code 0
+Original token count: 107
+Output:
+[research/aes-v1.0.0-fullstack-2026-12-23 a02ddca] fix(aes): delegate v1 domain runtime to inner-chain owners
+ 133 files changed, 8009 insertions(+), 13173 deletions(-)
+ create mode 100644 plugin-dist/aes/runtime/src/aes/child_runtime.py
+ create mode 100644 src/aes/child_runtime.py
+ create mode 100644 v1/tests/test_ownership_inner_chain.py
+a02ddca fix(aes): delegate v1 domain runtime to inner-chain owners
+main is ancestor
+
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=7111 ts=2026-12-24T02:10:09.020Z type=function_call
+CALL {"cmd": "git -C AES tag -a v1.0.0 -m \"AES v1.0.0 / AMBP 2026.12.23-r14 v1 ownership remediation release\" a02ddca; git -C AES checkout main; git -C AES merge --ff-only research/aes-v1.0.0-fullstack-2026-12-23; git -C AES log -1 --oneline; git -C AES tag --list v1.0.0; git -C AES status --short", "max_output_tokens": 12000}
+OUT ord=7114
+Chunk ID: cdb2de
+Wall time: 2.6947 seconds
+Process exited with code 0
+Original token count: 15380
+Output:
+Warning: truncated output (original token count: 15380)
+Total output lines: 976
+
+Switched to branch 'main'
+Your branch is up to date with 'origin/main'.
+Updating 6a11fa9..a02ddca
+Fast-forward
+ AGENTS.md                                          |   164 +-
+ AMBP/GOAL.md                                       |    17 +-
+ AMBP/IMPLEMENTATION-ENTRY.md                       |    12 +
+ AMBP/MASTER-BLUEPRINT.md                           |   217 +-
+ ...ER-AUTHORIZATION-2026-12-23-r14-construction.md |    25 +
+ AMBP/OWNER-AUTHORIZATION-2026-12-23-r14.md         |    12 +
+ AMBP/OWNER-AUTHORIZATION-2026-12-23-v1-loop.md     |    17 +
+ AMBP/README.md                                     |    34 +-
+ AMBP/TOOL-COVERAGE.md                              |   254 +
+ AMBP/TOOLCHAIN-REGISTRY.json                       |  6452 ++++++++++
+ AMBP/TRACEABILITY.md                               |     7 +
+ AMBP/TRACEABILITY.tsv                              |   131 +
+ AMBP/WORKSTREAMS.tsv                               |    90 +
+ AMBP/acceptance/cases.tsv                          |    91 +-
+ AMBP/blueprint/01-intent-outcomes.md               |    88 +-
+ AMBP/blueprint/02-domain-requirements.md           |   646 +-
+ AMBP/blueprint/03-architecture-contracts.md        |   390 +-
+ AMBP/blueprint/04-implementation-verification.md   |   577 +-
+ AMBP/bundle/bundle.json                            |    34 +-
+ AMBP/bundle/dag.tsv                                |    89 +
+ AMBP/bundle/discovery.json                         |    14 +
+ AMBP/bundle/packs/01-intent-outcomes.md            |     6 +
+ AMBP/bundle/packs/02-domain-requirements.md        |    29 +
+ AMBP/bundle/packs/03-architecture-contracts.md     |   160 +-
+ .../bundle/packs/04-implementation-verification.md |   151 +-
+ AMBP/dag.tsv                                       |   209 +
+ AMBP/full_scope/oracle-lock.json                   |   385 +-
+ AMBP/full_scope/scope.json                         |  1418 ++-
+ AMBP/full_scope_spec.json                          |  4975 +++++---
+ AMBP/governance/CR-REGISTER.md                     |   257 +-
+ AMBP/governance/CR-REGISTER.tsv                    |    21 +
+ AMBP/openspec/changes/build-aes/design.md          |    84 +-
+ AMBP/openspec/changes/build-aes/proposal.md        |    82 +-
+ AMBP/openspec/changes/build-aes/specs/aes/spec.md  |  1343 +--
+ AMBP/openspec/changes/build-aes/tasks.md           |   326 +-
+ AMBP/r12/history/MASTER-BLUEPRINT.md               |    13 +
+ AMBP/r12/history/README.md                         |     7 +
+ AMBP/r12/history/acceptance/cases.tsv              |   178 +
+ AMBP/r12/history/blueprint/01-intent-outcomes.md   |    72 +
+ .../history/blueprint/02-domain-requirements.md    |   419 +
+ .../history/blueprint/03-architecture-contracts.md |   192 +
+ .../blueprint/04-implementation-verification.md    |   134 +
+ AMBP/r12/history/bundle/bundle.json                |   167 +
+ AMBP/r12/history/bundle/dag.tsv                    |   120 +
+ AMBP/r12/history/bundle/discovery.json             |   235 +
+ .../r12/history/bundle/packs/01-intent-outcomes.md |   161 +
+ .../history/
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=7140 ts=2026-12-24T02:10:56.489Z type=function_call
+CALL {"cmd": "$env:AES_GH_CRED_FILE='C:\\Projects\\Agent_Workspace\\API KEY\\GITHUB-REPO_SHW097-4.txt'; $env:GIT_ASKPASS=(Join-Path (Get-Location).Path 'research\\aes-ckrs-loop-rca-2026-12-24\\scripts\\git_askpass.cmd'); $env:GIT_TERMINAL_PROMPT='0'; Write-Host \"askpass=$env:GIT_ASKPASS exists=$(Test-Path $env:GIT_ASKPASS) cred=$($env:AES_GH_CRED_FILE.Length)\"; git -C AES -c credential.helper= -c core.askPass=\"$env:GIT_ASKPASS\" ls-remote --heads origin", "justification": "允許診斷 git askpass 環境以完成已授權的遠端推送（不輸出憑證）？", "max_output_tokens": 6000, "sandbox_permissions": "require_escalated"}
+OUT ord=7144
+Chunk ID: 4ac792
+Wall time: 1.3233 seconds
+Process exited with code 0
+Original token count: 497
+Output:
+askpass=C:\Projects\Agent_Workspace\AES_Workspace\research\aes-ckrs-loop-rca-2026-12-24\scripts\git_askpass.cmd exists=True cred=60
+2ec70906a67aa7e7bd7c2b88079cc08d6fad53de	refs/heads/aes-series/aes-ckrs/baseline
+cc6cb2c6aaac96fdd0392512243683291590d2fe	refs/heads/aes-series/aes-ckrs/candidate-aes-fullstack-loop-2026-12-21
+98d1e688540208b4d6c556cc737c95b1f78c614a	refs/heads/aes-series/aes-ckrs/candidate-aes-v050-handoff
+1323841667cacc78aa30caf397e5c3415c32b1af	refs/heads/aes-series/aes-ckrs/main
+8a9493e3491a76996825a6f9940ac4b7a7eb4cb8	refs/heads/aes-series/aes-pa-ases/baseline
+b891ff4255aee237bdd6007051c87bd491f2d87b	refs/heads/aes-series/aes-pa-ases/candidate-aes-fullstack-loop-2026-12-21
+97840fddb315f8ad11984fe75c35b64d5b3909b1	refs/heads/aes-series/aes-pa-ases/candidate-aes-v050-strict-gate
+cca5fbe2df2130d5de97e0afd8ecfcdbbe5ba0e7	refs/heads/aes-series/aes-pa-ases/main
+dd71b856b4cb03c4c0fd9d8b0c5cc0e9aa0eac18	refs/heads/candidate/aes-fullstack-loop-2026-12-21
+6a11fa9870a674c336712f65616215bf11c6e196	refs/heads/main
+7c1e69ca342a3eb9b8fee30b3fa7c940d3e751f0	refs/heads/research/aes-ai-tutorials-extract-v1.0.0-r0-2026-12-23
+7a4bd16664a4f247e7d47c72d7e3ad1a91dd03b6	refs/heads/research/aes-ckrs-loop-rca-2026-12-24
+c565461d7369b241ea5994671217bde03bd105c1	refs/heads/research/aes-ckrs-v1.0.0-r0-2026-12-23
+ed90b81938af7e212688af1bf2a5da85157347dc	refs/heads/research/aes-command-plan-lanes-v1.0.0-r0-2026-12-23
+daaf973a926582003b607ad3876861d547c20430	refs/heads/research/aes-paases-bc-v1.0.0-r0-2026-12-23
+e09a38fd2883b8687ad6555b1ab5b63ffe39422e	refs/heads/research/aes-paases-fde-v1.0.0-r0-2026-12-23
+796967104bc385f7c9bbf520b0e841639f0e80c4	refs/heads/research/aes-v1.0.0-ambp-r13-2026-12-23
+b22b65ff449e011dfccbb02dd3c8081f02179ce3	refs/heads/research/aes-v1.0.0-ambp-r14-2026-12-23
+328e0e740a8ac20703828b97663ed23c6776b180	refs/heads/research/aes-v1.0.0-fullstack-2026-12-23
+64cebf697913a4e0ebf24c354d015a53b282fc79	refs/heads/research/aes-v1.0.0-r0-2026-12-23
+
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=7156 ts=2026-12-24T02:11:25.872Z type=function_call
+CALL {"cmd": "$tok=(Get-Content -Raw -LiteralPath 'C:\\Projects\\Agent_Workspace\\API KEY\\GITHUB-REPO_SHW097-4.txt').Trim(); $b=[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes(\"x-access-token:[REDACTED]")); $env:GIT_CONFIG_COUNT='1'; $env:GIT_CONFIG_KEY_0='http.https://github.com/.extraheader'; $env:GIT_CONFIG_VALUE_0=\"Authorization: Basic $b\"; $env:GIT_TERMINAL_PROMPT='0'; git -C AES push origin main; if($LASTEXITCODE -ne 0){ exit $LASTEXITCODE }; git -C AES push origin refs/tags/v1.0.0; if($LASTEXITCODE -ne 0){ exit $LASTEXITCODE }; git -C AES push origin research/aes-v1.0.0-fullstack-2026-12-23; exit $LASTEXITCODE", "justification": "允許以記憶體 GitHub 憑證 header（不進 argv/檔案/log）推送已驗收 AES v1.0.0 main/tag/研究分支？", "max_output_tokens": 12000, "sandbox_permissions": "require_escalated"}
+OUT ord=7160
+Chunk ID: 9c2aa4
+Wall time: 6.0694 seconds
+Process exited with code 0
+Original token count: 76
+Output:
+To https://github.com/shw097-team/AES.git
+   6a11fa9..a02ddca  main -> main
+To https://github.com/shw097-team/AES.git
+ * [new tag]         v1.0.0 -> v1.0.0
+To https://github.com/shw097-team/AES.git
+   328e0e7..a02ddca  research/aes-v1.0.0-fullstack-2026-12-23 -> research/aes-v1.0.0-fullstack-2026-12-23
+
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=7178 ts=2026-12-24T02:12:11.980Z type=function_call
+CALL {"cmd": "$env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONUTF8='1'; python -B research\\aes-v1.0.0-release-2026-12-24\\scripts\\publish_release.py", "justification": "允許建立 AES v1.0.0 GitHub Release 並上傳 ZIP、測試證據與 RCA 產物，然後讀回遠端 commit/tag/release？", "max_output_tokens": 12000, "sandbox_permissions": "require_escalated"}
+OUT ord=7181
+Chunk ID: 6ab107
+Wall time: 10.0075 seconds
+Process running with session ID 21064
+Original token count: 0
+Output:
+
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=7187 ts=2026-12-24T02:12:33.815Z type=function_call
+CALL {"chars": "", "max_output_tokens": 12000, "session_id": 21064, "yield_time_ms": 30000}
+OUT ord=7190
+Chunk ID: 029684
+Wall time: 8.5501 seconds
+Process exited with code 0
+Original token count: 189
+Output:
+uploaded aes-1.0.0-plugin.zip 807458
+uploaded ckrs-0.7.0-skills-plugin.zip 265421
+uploaded pa-ases-blueprint-compiler-0.5.0.zip 8483
+uploaded pa-ases-fde-stack-0.4.0.zip 10830
+uploaded SHA256SUMS.txt 460
+uploaded README.md 317
+uploaded DELIVERY-MANIFEST.json 243327
+uploaded review.json 8669
+uploaded fsar-raw.md 16514
+uploaded acceptance-result.json 2379
+uploaded fsar-review.json 4924
+uploaded summary.json 1856
+uploaded secret-scan.json 476
+uploaded aes-pytest-v100.txt 368
+uploaded ckrs-0.7.0-pytest.txt 195
+uploaded ckrs-0.7.0-release-receipt.json 1693
+uploaded release-receipt.json 2291
+uploaded RCA-OWNERSHIP.md 11889
+readback a02ddca31b84f4d6451a0c0fa1b5911e434773bc True https://github.com/shw097-team/AES/releases/tag/v1.0.0
+
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=7217 ts=2026-12-24T02:13:19.461Z type=function_call
+CALL {"cmd": "$env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONUTF8='1'; $code = @'\nimport json\nfrom pathlib import Path\np=Path('AES/evidence/v1/delivery/remote-readback.json')\nd=json.loads(p.read_text(encoding='utf-8'))\nd.update({'repo':'https://github.com/shw097-team/AES','branch':'main','commit':'a02ddca31b84f4d6451a0c0fa1b5911e434773bc','remote_branch_sha':'a02ddca31b84f4d6451a0c0fa1b5911e434773bc','force_push':False,'ruleset_changed':False,'main_matches':True,'main_matches_local_head':True})\np.write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\\n',encoding='utf-8',newline='\\n')\nprint('recorded release readback for',d['commit'])\n'@; $code | python -B -; git -C AES add evidence/v1/delivery/remote-readback.json; git -C AES commit -m \"evidence: record verified remote readback for v1.0.0 release\"; git -C AES log -2 --oneline", "max_output_tokens": 8000}
+OUT ord=7220
+Chunk ID: d048b0
+Wall time: 1.1247 seconds
+Process exited with code 0
+Original token count: 84
+Output:
+recorded release readback for a02ddca31b84f4d6451a0c0fa1b5911e434773bc
+[main 6d38d96] evidence: record verified remote readback for v1.0.0 release
+ 1 file changed, 134 insertions(+), 13 deletions(-)
+6d38d96 evidence: record verified remote readback for v1.0.0 release
+a02ddca fix(aes): delegate v1 domain runtime to inner-chain owners
+
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=7224 ts=2026-12-24T02:13:27.788Z type=function_call
+CALL {"cmd": "$tok=(Get-Content -Raw -LiteralPath 'C:\\Projects\\Agent_Workspace\\API KEY\\GITHUB-REPO_SHW097-4.txt').Trim(); $b=[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes(\"x-access-token:[REDACTED]")); $env:GIT_CONFIG_COUNT='1'; $env:GIT_CONFIG_KEY_0='http.https://github.com/.extraheader'; $env:GIT_CONFIG_VALUE_0=\"Authorization: Basic $b\"; $env:GIT_TERMINAL_PROMPT='0'; git -C AES push origin main; exit $LASTEXITCODE", "justification": "允許推送僅含 remote-readback 證據的 follow-up main commit（不變更 subject/tag/bytes）？", "max_output_tokens": 8000, "sandbox_permissions": "require_escalated"}
+OUT ord=7228
+Chunk ID: 90cf7b
+Wall time: 2.1244 seconds
+Process exited with code 0
+Original token count: 19
+Output:
+To https://github.com/shw097-team/AES.git
+   a02ddca..6d38d96  main -> main
+
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=7239 ts=2026-12-24T02:13:53.311Z type=function_call
+CALL {"cmd": "$env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONUTF8='1'; $code = @'\nimport json, shutil, zipfile\nfrom pathlib import Path\nws=Path('.').resolve(); base=(ws/'codex-local-plugins/fullstack-v100').resolve()\nassert base.is_relative_to(ws)\ntargets={\n 'aes': ws/'AES/release/aes-1.0.0-plugin.zip',\n 'ckrs': ws/'AES-CKRS/releases/ckrs-0.7.0-skills-plugin.zip',\n 'pa-ases-blueprint-compiler': ws/'AES-PA-ASES/plugin-dist/pa-ases-blueprint-compiler.zip',\n 'pa-ases-fde-stack': ws/'AES-PA-ASES/plugin-dist/pa-ases-fde-stack.zip',\n}\nfor name,z in targets.items():\n dest=base/name\n if dest.exists(): shutil.rmtree(dest)\n dest.mkdir(parents=True)\n with zipfile.ZipFile(z) as zf:\n names=zf.namelist()\n prefix=(name+'/') if any(n.startswith(name+'/') for n in names) else ''\n for info in zf.infolist():\n if info.is_dir(): continue\n rel=info.filename\n if prefix and rel.startswith(prefix): rel=rel[len(prefix):]\n out=(dest/rel).resolve()\n if not out.is_relative_to(dest.resolve()): raise SystemExit('unsafe zip path')\n out.parent.mkdir(parents=True,exist_ok=True); out.write_bytes(zf.read(info.filename))\n print(name, json.loads((dest/'plugin.json').read_text(encoding='utf-8'))['version'])\nprint('updated',base)\n'@; $code | python -B -", "max_output_tokens": 8000}
+OUT ord=7242
+Chunk ID: 7309ee
+Wall time: 1.2335 seconds
+Process exited with code 0
+Original token count: 42
+Output:
+aes 1.0.0
+ckrs 0.7.0
+pa-ases-blueprint-compiler 0.5.0
+pa-ases-fde-stack 0.4.0
+updated C:\Projects\Agent_Workspace\AES_Workspace\codex-local-plugins\fullstack-v100
+
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=7246 ts=2026-12-24T02:14:01.029Z type=function_call
+CALL {"cmd": "codex plugin list --json 2>&1 | Select-Object -First 80", "max_output_tokens": 12000}
+OUT ord=7249
+Chunk ID: a5d3c0
+Wall time: 1.4528 seconds
+Process exited with code 1
+Original token count: 191
+Output:
+WARNING: failed to clean up stale arg0 temp dirs: 存取被拒。 (os error 5)
+WARNING: proceeding, even though we could not create PATH aliases: 存取被拒。 (os error 5) at path "C:\\Users\\user\\.codex\\tmp\\arg0-windows\\codex-arg0whQbu7"
+Warning: failed to list remote marketplace plugins: failed to send remote plugin catalog request to https://chatgpt.com/backend-api/ps/plugins/list?scope=GLOBAL&limit=200: error sending request for url (https://chatgpt.com/backend-api/ps/plugins/list?scope=GLOBAL&limit=200)
+Error: failed to load configured marketplace snapshot(s):
+- `pi-oaea-local` at \\?\C:\Users\user\Documents\Codex\2026-12-03\pi-oaea-codex-main-agent-c\work\PI-OAEA_Workspace\PI-OAEA: marketplace root does not contain a supported manifest
+
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=7253 ts=2026-12-24T02:14:13.962Z type=function_call
+CALL {"cmd": "$env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONUTF8='1'; $code = @'\nimport json, shutil\nfrom pathlib import Path\nws=Path('.').resolve()\ntargets=[\n ws/'research/aes-v1.0.0-release-2026-12-24/delivery-evidence/ckrs-probe-home',\n ws/'research/aes-v1.0.0-release-2026-12-24/delivery-evidence/ckrs-lkg-home',\n ws/'research/aes-v1.0.0-release-2026-12-24/delivery-evidence/ckrs-lkg-0.6.0-market',\n ws/'research/aes-v1.0.0-fullstack-construction-2026-12-23/delivery/install-root',\n]\nremoved=[]\nfor t in targets:\n if t.exists():\n assert t.resolve().is_relative_to(ws) and t.name not in {'AES','AES-CKRS','AES-PA-ASES','research','delivery-evidence'}\n shutil.rmtree(t)\n removed.append({'path':t.relative_to(ws).as_posix(),'action':'removed_temp_probe_tree'})\npyc=[]\nfor repo in ['AES','AES-CKRS','AES-PA-ASES']:\n root=ws/repo\n for p in sorted(root.rglob('__pycache__')):\n if '.git' in p.parts: continue\n if p.is_dir():\n shutil.rmtree(p); pyc.append(p.relative_to(ws).as_posix())\nmanifest={'schema_version':1,'kind':'AES_WORKSPACE_CLEANUP_MANIFEST','created_at':'2026-12-24T00:00:00Z','removed_temp_trees':removed,'removed_pycache':pyc,'retained_evidence':['research/aes-v1.0.0-release-2026-12-24/','AES/evidence/v1/','AES/evidence/r14/full-scope/'],'claim_ceiling':'TEST_ENV_ONLY'}\np=ws/'research/aes-v1.0.0-release-2026-12-24/CLEANUP-MANIFEST-2026-12-24-v100.json'\np.write_text
+OUT ord=7256
+Chunk ID: ce609c
+Wall time: 1.6771 seconds
+Process exited with code 0
+Original token count: 8
+Output:
+removed temp 4 pycache dirs 2
+
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=7281 ts=2026-12-24T02:15:00.830Z type=function_call
+CALL {"cmd": "$p='research\\aes-v1.0.0-release-2026-12-24\\TASKS.md'; (Get-Content -Raw $p).Replace('| PENDING |','| DONE |').Replace('| IN_PROGRESS |','| DONE |') | Set-Content -Encoding utf8 $p; Get-Content $p | Select-Object -First 8; \"`n---remote---\"; git -C AES ls-remote origin refs/heads/main refs/tags/v1.0.0; \"`n---local clean---\"; git -C AES status --short; git -C AES-CKRS status --short; git -C AES-PA-ASES status --short", "max_output_tokens": 8000}
+OUT ord=7284
+Chunk ID: cdadaa
+Wall time: 1.0991 seconds
+Process exited with code 0
+Original token count: 182
+Output:
+# TASKS — AES v1.0.0 內鏈版本治理 RCA＋升格發布
+
+| ID | 依賴 | 任務 | 狀態 | 證據 |
+|---|---|---|---|---|
+| T00 | — | 建立 Goal/PLAN/TASKS 與任務邊界 | DONE | GOAL.md/PLAN.md/TASKS.md |
+| T01 | T00 | 還原 pre-RCA 未決試改，確立乾淨基線 | DONE | git status snapshot |
+| T02 | T01 | 用最新 AES v1.0.0 runtime 捕捉基線（version/doctor/binding/loop/full-scope） | DONE | evidence/rca-baseline.json |
+| T03 | T01 | 子代理 Lane A：研讀全部 microrefactor 研究報告/藍圖/討論 | DONE | evidence/research-lanes/lane-a.md |
+
+---remote---
+fatal: unable to access 'https://github.com/shw097-team/AES.git/': Could not resolve host: github.com
+
+---local clean---
+
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=7288 ts=2026-12-24T02:15:08.727Z type=function_call
+CALL {"cmd": "$env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONUTF8='1'; $env:PYTHONPATH=(Join-Path (Get-Location) 'AES\\src'); Push-Location AES; python -B -m pytest v1/tests/test_ambp_v1_final_audit.py v1/tests/test_req_129_positive.py -q -p no:cacheprovider --basetemp \"$env:TEMP\\aes_recheck_tmp\" 2>&1 | Select-Object -Last 20; Pop-Location", "max_output_tokens": 8000}
+OUT ord=7291
+Chunk ID: 24420c
+Wall time: 1.9946 seconds
+Process exited with code 0
+Original token count: 21
+Output:
+....                                                                     [100%]
+
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=7295 ts=2026-12-24T02:15:18.484Z type=function_call
+CALL {"cmd": "$env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONUTF8='1'; $env:PYTHONPATH=(Join-Path (Get-Location) 'AES\\src'); Push-Location AES; python -B -m aes verify-manifest --manifest DELIVERY-MANIFEST.json --run-dir . | Select-Object -First 12; python -B -m aes doctor --ckrs-root ..\\AES-CKRS\\plugin-dist\\ckrs | Select-String '\"ok\"|v1_live_bindings|matrix_digest|status'; Pop-Location; git -C AES status --short; git -C AES-CKRS status --short; git -C AES-PA-ASES status --short", "max_output_tokens": 8000}
+OUT ord=7298
+Chunk ID: 8d7970
+Wall time: 5.6832 seconds
+Process exited with code 0
+Original token count: 131
+Output:
+{
+  "ok": true,
+  "file_count_manifest": 1336,
+  "files_verified": 1336,
+  "missing": [],
+  "unlisted": [],
+  "hash_mismatch": [],
+  "bytes_mismatch": [],
+  "unsafe_paths": [],
+  "duplicates": [],
+  "errors": []
+}
+
+  "ok": true,
+      "ok": true,
+      "ok": true,
+      "ok": true,
+      "status": "VERIFIED_READBACK",
+    "v1_live_bindings": {
+      "ok": true,
+      "status": "PASS",
+      "matrix_digest": "791149f884086b6547c5abdd7941d078b0eac3ec66b7b33dddb6bf6e6c2c58fa"
+      "ok": true,
+
+
+
+## 01a2a379-81fe-78e3-a254-c21002732e9f#ordinal=7309 ts=2026-12-24T02:15:47.108Z type=message
+## 結案結果：完成（ACCEPT，0 blocking）
+
+已用 **AES-CKRS** 正式完成 ownership RCA，並依 RCA 結果完成修正、發布、升格、工程衛生與結案。完整報告在 [RCA-OWNERSHIP.md](C:\Projects\Agent_Workspace\AES_Workspace\research\aes-v1.0.0-release-2026-12-24\RCA-OWNERSHIP.md)。
+
+### RCA 結論
+- **AMBP 不是完全沒指定內鏈 owner**：PACK03／components／tool registry 明指 OIRP/SBB/Compiler 給 PA-ASES Blueprint Compiler、Knowledge/AIKD/Evidence/RRR 給 AES-CKRS、RCA/Execute/Assure/Deliver 給 FDE Stack，K/BC/FDE DAG 也各有內鏈 write_scope。
+- **但施工與 AMBP 可執行約束都把能力窄化到 AES 本體**：
+  - 施工在 `c7fdb15` 一次把 18 個 v1 模組放進 `AES/src/aes/`；child 0.7.0／0.5.0／0.4.0 只是未提交的版本字串與極小 diff。
+  - AMBP E01–E12 給三 repo 寬 scope、CORE 全落 `src/aes`、v1 tests 無 write_scope、CR-V1-07/08/10/11/12/15 等 closure 指向 `src/aes/*_v1.py`，且 root 與 `r14/` mirror 狀態矛盾。
+- AES-CKRS 差分實驗：3 個 `rca-investigate` 全部 `CONFIRMED_BY_DIFFERENTIAL_EXPERIMENT`（H1「capability 只在 AES」修好通過；H2「只改版本／legacy alias」仍失敗），`rca-verify-fix` 全部 oracle exit 0、`original_unchanged=true`。
+
+### 已落地修正
+- Canonical 實作已移入內鏈：
+  - CKRS：`plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py`
+  - PA-ASES：`src/pa_ases/{oirp_v1,compiler_v1,sbb_v1,fde_v1,delivery_v1,assure_v1}.py`
+- AES 的 6 個 `*_v1.py` 改為 **thin adapter**，透過 `child_runtime.py` 解析 owner runtime，缺失 fail-closed；`trust_anchors.py` A1/A2 委派 `pa_ases.assure_v1`。
+- AES 保留合理薄控制面：binding、stages、host、security、evidence、scope、tools、governance、CEE、共享 JIT/prefab harness、v1_audit、orchestrator、full_scope。
+- 新增 ownership 邊界測試與 child canonical tests；`binding_v1` 新增 lock manifest/ZIP/commit/tree/dirty/tag 一致性檢查與 matrix digest 驗證。
+
+### 版本與發布
+- **AES**：`1.0.0` / AMBP `2026.12.23-r14`；已併入 `main`、annotated tag **`v1.0.0`**；release commit `a02ddca`，readback evidence follow-up `6d38d96`。
+- **CKRS `0.7.0`**：commit `7104d26`、tag `v0.7.0`、tree `0b37a6ee…`、57-file ZIP `ad804c38…`（265,421 B）。
+- **PA Blueprint Compiler `0.5.0` / FDE Stack `0.4.0`**：commit `6333584`、tags `pa-ases-blueprint-compiler-v0.5.0`／`pa-ases-fde-stack-v0.4.0`；ZIP `4fa8e6ad…`／`1b744e28…`。
+- GitHub Release：`https://github.com/shw097-team/AES/releases/tag/v1.0.0`，已上傳 AES/CKRS/PA ZIP、manifest、review、測試 log、RCA 報告等 18 個 assets；remote readback 已入 [remote-readback.json](C:\Projects\Agent_Workspace\AES_Workspace\AES\evidence\v1\delivery\remote-readback.json)。
+- 本地指定資料夾 `codex-local-plugins/fullstack-v100` 已更新為 AES 1.0.0、CKRS 0.7.0、Compiler 0.5.0、FDE 0.4.0 新資產。
+
+### 驗證與獨立審查
+- AES：**277 passed, 2 skipped**
+- CKRS：**124 passed**；official isolated install probe tree match；LKG v0.6.0 drill passed
+- PA-ASES：**756 passed, 1 skipped**
+- Fresh independent FSAR：**ACCEPT，0 blocking，6 advisory**
+- Full-scope：13 audits PASS、51/51 exact cases、`FULL_SCOPE_ACCEPTED`、Mission E2E `ACCEPTED`＋idempotent reuse
+- Secret scan：0 findings；`DELIVERY-MANIFEST.json`：1336 files verified
+- AES-CKRS research run：JIT `COMPLETE`、`report-audit ok=true`、manifest verified
+
+### 文件與結案
+- 已重構 [AES README](C:\Projects\Agent_Workspace\AES_Workspace\AES\README.md)、[AES AGENTS](C:\Projects\Agent_Workspace\AES_Workspace\AES\AGENTS.md)，以及 CKRS 的 README/AGENTS。
+- 已產出 [CLOSEOUT.md](C:\Projects\Agent_Workspace\AES_Workspace\CLOSEOUT.md)、[HANDOFF.md](C:\Projects\Agent_Workspace\AES_Workspace\HANDOFF.md)、[RCA-OWNERSHIP.json](C:\Projects\Agent_Workspace\AES_Workspace\research\aes-v1.0.0-release-2026-12-24\RCA-OWNERSHIP.json) 與 [CLEANUP-MANIFEST](C:\Projects\Agent_Workspace\AES_Workspace\research\aes-v1.0.0-release-2026-12-24\CLEANUP-MANIFEST-2026-12-24-v100.json)。
+- 所有 repos 工作樹乾淨；暫存 probe/install 樹與 `__pycache__` 已清理，證據保留。
+- 邊界維持 `TEST_ENV_ONLY`、`host_authenticity_verified=false`、`LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED`、CEE `DESCRIPTIVE_ONLY`；外部評測／J5／作品授權維持非阻斷可選。
+
+Goal 統計：tokens `5,150,224`；耗時約 `1 小時 35 分 31 秒`。
+
+## 01a2a5c2-6af7-7510-8785-9c9af83a1268#ordinal=380 ts=2026-12-24T02:03:26.257Z type=message
+## 審查結論：**ACCEPT**（0 blocking，6 advisory）
+
+### 輸出檔案
+- `C:\Projects\Agent_Workspace\AES_Workspace\AES\evidence\v1\review\fsar-raw.md`
+- `C:\Projects\Agent_Workspace\AES_Workspace\AES\evidence\v1\review\reviewer-output.json`
+
+### 身份
+- `subject_digest`: `7c9d74d58b478b8398c0253497097ede49529458dd4e260958822a2cc0ecac70`（326 files）
+- `plan_digest`: `4c43ee634f0f9babfef81de5518892c8ca9f230bc42274365c6e3a7a5c328b96`
+- `oracle_digest`: `45ddf0b75f57eada7da5201ee2daeff3bef3e4e6ba48739cbe23861a7f57ad3f`
+- `reviewer_context_id`: `fresh-fsar-ownership-2026-12-24`
+- `maker_context_id`: `main-aes-v1`
+- `raw_sha256`: `f94094061d80e1c8555a31a721c364ed1438c7bee290f0564ccf159f0386d963`
+
+### 核心驗證結果
+- **Ownership 修正已落地**：AES 6 個 `*_v1.py` 均為 521–527 bytes thin adapter，經 `child_runtime.py` 載入 CKRS／PA-ASES canonical runtime；`trust_anchors.py` 的 A1/A2 parser 委派 `pa_ases.assure_v1`。
+- **Child repos 已 commit/tag 且 clean**：CKRS `7104d26`／`v0.7.0`；PA `6333584`／`pa-ases-blueprint-compiler-v0.5.0`、`pa-ases-fde-stack-v0.4.0`，tags 均指向 HEAD。
+- **版本／ZIP／tree／receipt／probe 一致**：doctor `ok=true`、`v1_live_bindings PASS`（matrix `7518a776...`）、`check_live_bindings(require_release_zip=True) PASS []`；AES zip 148 members 與 plugin-dist 148 files 逐一相符，release-pin／GPT SHA256SUMS／PA、CKRS release receipts／install probe 全對齊。
+- **測試（抽查）**：AES ownership regression `3 passed`；PA `test_v1_ownership_modules.py` `6 passed`；CKRS `test_knowledge_v1.py` `2 passed`。未跑全量 pytest（如實記錄）。
+- **RCA 證據完整**：4 lanes、pre-fix hashes、5 個 engineering-research receipts `ok=true`、3 個 `rca-investigate` H1 confirmed／H2 rejected + `rca-verify-fix` exit 0／`original_unchanged=true`、JIT research run `report-audit ok=true` 且 dimensions 全覆蓋。
+- **README/AGENTS 重構完整**，無 PLANNED／stale／誤列阻斷；claim ceiling 維持 `TEST_ENV_ONLY`、`host_authenticity_verified=false`、`LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED`。
+
+### Advisory（非阻斷）
+1. **AF-01**：`plugin-dist/aes/README.md` 仍為 v0.11.0／r12 舊文案（隨 zip 出貨）；頂層 `README.md` 已更新。
+2. **AF-02**：`DELIVERY-MANIFEST.json` 尚未針對本次修正重建（3 unlisted files + 多筆 hash mismatch）。
+3. **AF-03**：`evidence/r14/full-scope/*`、`evidence/v1/audits/summary.json`、`evidence/v1/review/review.json` 仍綁舊 subject（pre-finalization）。
+4. **AF-04**：`AES.lock.json` 的 PA `previous_main_commit` 仍為 `b891ff4`（非 direct parent `cca5fbe`），不影響 binding PASS。
+5. **AF-05**：`CR-REGISTER.tsv` closure evidence 與 AMBP r14 mirror 仍有舊 `src/aes`／狀態矛盾，RCA limitations 已明列。
+6. **AF-06**：未跑全量與 2 個 post-finalization tests（`test_req_130_positive.py` 會寫 tracked audits，已避免）。
+
+## 01a2a5b8-3eb4-7e33-bb3c-97db0f62f47c#ordinal=401 ts=2026-12-24T01:52:42.338Z type=message
+已完成，僅寫入：
+
+- `research\aes-ckrs-loop-rca-2026-12-24\lanes\reviewer\review.md`
+- `research\aes-ckrs-loop-rca-2026-12-24\lanes\reviewer\review.json`
+
+**Verdict：ACCEPT**（附非阻斷修正；JSON 已驗證可解析）  
+**Blocking：0**；**Nonblocking：7**；**Verified：12**；**Checked locators：27**
+
+主要問題：
+
+1. **NB-01（高，非阻斷）快照混用。** T01 基線是 01:17Z，但 T04/T05 矩陣在 01:28–01:29Z 並行補救開始後彙整；T04 raw status 已含 untracked `knowledge_v1.py`，卻未列入 `untracked` 欄位；T05 final status 亦已出現補救檔案。主結論仍成立（全部未提交、無 child commit/tag/release），但必須把「原始 v1.0.0 打包快照」與「01:28–01:33 live worktree」分開標示。
+2. **NB-02：** AES `328e0e7` 是 **17 個 `*_v1.py` + `v1_audit.py`**，不是 18 個 `*_v1.py`。
+3. **NB-03：** T03 報告的索引 719 行／SQLite 2702 threads 與 corpus 的 696／2706 不一致；不影響 `783/763/180/583` 主計數。
+4. **NB-04：** crosswalk C01 把 derived 的 `H043` 誤列為 Owner prompt；應為 `H041/H042`（`S03:4274`）。
+5. **NB-05：** `REQ-AES-018` 必須指明是歷史 AMBP r6（S16:2654/2662），非現行 r14 同號條文。
+6. **NB-06：** `332 passed/2 skipped`、`51/51` 與 raw session 4451/4190 一致，但屬 session-reported receipt，並非 T03/T07 重跑。
+7. **NB-07：** T04 報告的 `artifact-analysis.json` 路徑錯置；`TASKS.md`、`DAG.tsv` 狀態仍停留 TODO。
+
+已核對並一致的主要數字／hash 包括：`783→763`、`180+583=763`、`19/19`、`2,617,438 bytes`、`40,847 lines`、`262 claims`、`41/115/106`、`42 pass / 1 fail`、`3 failed`、`6 pass`、`332/2`、`51/51`、AES `328e0e7`、CKRS `1323841`、PA `cca5fbe`、CKRS tree `25df2984...` 與 ZIP `0c52b331...`。

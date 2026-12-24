@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "kind": "AES_INNER_CHAIN_DEEP_RCA_T07_FRESH_ADVERSARIAL_REVIEW",
+  "reviewer": "T07-fresh-adversarial-reviewer",
+  "snapshot": {
+    "deliverable_snapshot_approx_utc": "2026-12-24T02:18Z",
+    "claim_ceiling": "TEST_ENV_ONLY",
+    "host_authenticity_verified": false
+  },
+  "verdict": {
+    "disposition": "ACCEPT",
+    "blocking_count": 0,
+    "nonblocking_count": 6,
+    "summary": "主裁決 QUALIFIED_YES 獲支持：歷史 child 有真 runtime 升級；S0 v1 把 6 個 HIGH domain 2,488 LOC 窄化至 AES（child static import=0）；S1 僅完成近乎逐字的 ownership relocation 與局部 facade，未完成 child CLI consumption、PA runtime packaging、cache precedence、canonical governance 或 child remote publication。沒有 blocking 事實錯誤；有 6 項精確性與證據邊界修正。"
+  },
+  "blocking": [],
+  "nonblocking_corrections": [
+    {
+      "id": "NB-01",
+      "severity": "nonblocking",
+      "location": "deliverable/AES_INNER_CHAIN_DEEP_RCA.md §1.2, §3.2 P1-4",
+      "issue": "cee_v1.py 被寫成 992 LOC；實為 917 LOC / 992 total lines。",
+      "required_correction": "兩處改為 917 LOC（992 lines）。裁決不變。"
+    },
+    {
+      "id": "NB-02",
+      "severity": "nonblocking",
+      "location": "deliverable/AES_INNER_CHAIN_DEEP_RCA.md §1.2",
+      "issue": "「PA v1 模組只被 tests/AES facade 消費」漏列 src/pa_ases/assure.py:429 對 assure_v1 的 production re-export；P1-1 已有例外註記。",
+      "required_correction": "統一表述為「除 assure.py re-export 外，其餘 v1 modules 只由 tests/AES facade import，舊 CLI/chain 仍使用舊模組」。"
+    },
+    {
+      "id": "NB-03",
+      "severity": "nonblocking",
+      "location": "deliverable/AES_INNER_CHAIN_DEEP_RCA.md metadata table / §3",
+      "issue": "current-plugin-mount.json captured_at=02:19:50Z，晚於 02:18 snapshot/session cutoff，且只是 cache/filesystem snapshot，不是官方 Codex live loader mount 證據。",
+      "required_correction": "標示為 post-cutoff host cache filesystem snapshot；不可倒算為 02:15 session 成果，也不把「mounted」當官方 loader readback。"
+    },
+    {
+      "id": "NB-04",
+      "severity": "nonblocking",
+      "location": "deliverable/AES_INNER_CHAIN_DEEP_RCA.md §3.2 P1-3/P2",
+      "issue": "漏記 CKRS v0.7.0 plugin.json=0.7.0 但 scripts/ckrs_runtime/__init__.py __version__ 仍為 0.6.0 的 metadata 漂移。",
+      "required_correction": "補入 S1 metadata consistency residual；不影響 0.7.0 tag/runtime/receipt 判定。"
+    },
+    {
+      "id": "NB-05",
+      "severity": "nonblocking",
+      "location": "deliverable/AES_INNER_CHAIN_DEEP_RCA.md §7 limitations or P2",
+      "issue": "PA receipt 的 raw_sha256/raw_bytes 對應 Windows CRLF 工作檔，committed LF blob hash/bytes 不同；需 EOL 正規化才可直接驗證。",
+      "required_correction": "註記 CRLF/LF 驗證 caveat；runtime/ZIP/manifest hashes 仍一致，非 falsification。"
+    },
+    {
+      "id": "NB-06",
+      "severity": "nonblocking",
+      "location": "deliverable/AES_INNER_CHAIN_DEEP_RCA.md §2.2-§2.3",
+      "issue": "部分表格同時使用 LOC 與 total lines，跨表引用易把 1,539 lines 誤當 1,539 LOC。",
+      "required_correction": "表下補統一 LABEL：LOC 為非空非註解行；PA 七個 v1 檔 total lines 1,539、LOC 1,353；child 增量 runtime LOC 2,544 為 1,191+1,297+51+5，另 compiler.py +6 / assure.py +10 glue 不計入該五項合計。"
+    }
+  ],
+  "verified_quantities": {
+    "aes_s0": {"files": 43, "loc": 18694, "functions_total": 555, "classes": 14},
+    "aes_s1": {"files": 44, "loc": 16427, "functions_total": 482, "classes": 10, "loc_delta": -2267, "loc_delta_pct": -12.13},
+    "six_high_domain_s0": {"loc": 2488, "functions_top": 67, "functions_total": 81, "classes": 5, "child_static_imports": 0},
+    "six_high_domain_s1_facades": {"modules": 6, "loc_each": 11, "loc_total": 66, "functions": 0, "classes": 0, "loc_delta": -2422, "loc_delta_pct": -97.35},
+    "child_added_runtime_loc_s1": {"total": 2544, "ckrs_knowledge_v1": 1191, "pa_v1_domain_modules": 1297, "pa_assure_v1": 51, "pa_v1_common": 5},
+    "relocation_fidelity": {
+      "knowledge_v1_diff_lines": [1],
+      "sbb_v1_identical": true,
+      "other_four_domain_diff_lines_each": 2
+    },
+    "key_commits": {
+      "aes_s0": "328e0e740a8ac20703828b97663ed23c6776b180",
+      "aes_s1_tag_v1_0_0": "a02ddca31b84f4d6451a0c0fa1b5911e434773bc",
+      "aes_main": "6d38d9628b62ee467151f026543fb2bc81f6372f",
+      "ckrs_v0_7_0": "7104d26814309ac4635366db44775df5d9710447",
+      "pa_v0_5_0_v0_4_0": "633358414f4d98318646799dda250a323e9d4008"
+    },
+    "historical_runtime_deltas": {
+      "ckrs_0_5_0": {"files": 9, "plus": 2229, "minus": 109, "classification": "substantive_wired_runtime"},
+      "ckrs_0_5_1": {"files": 5, "plus": 320, "minus": 4, "classification": "narrow_compatibility_fix"},
+      "ckrs_0_5_2": {"files": 2, "plus": 4, "minus": 4, "classification": "metadata_version_only"},
+      "ckrs_0_6_0": {"files": 8, "plus": 2692, "minus": 309, "classification": "substantive_global_runtime_remediation"},
+      "ckrs_0_7_0": {"files": 25, "plus": 3342, "minus": 1600, "runtime_importers": 0, "classification": "unwired_ownership_relocation"},
+      "compiler_0_3_5": {"runtime_delta": 0, "classification": "skills_version_only"},
+      "fde_0_1_1": {"plus": 436, "minus": 18, "classification": "substantive_wired_runtime"},
+      "compiler_0_4_0_fde_0_2_0": {"files": 45, "plus": 3756, "minus": 120, "classification": "both_substantive_wired_runtime"},
+      "pa_0_5_0_0_4_0": {"files": 35, "plus": 1833, "minus": 27, "classification": "ownership_relocation_not_new_independent_capability"}
+    }
+  },
+  "residual_evidence_audit": [
+    {
+      "id": "P0-1-PA-RUNTIME-PACKAGING",
+      "evidence_status": "VERIFIED",
+      "basis": "Compiler ZIP 8/10 files and FDE ZIP 10 files contain 0 .py; new cache PA plugin dirs likewise 8/10 files 0 .py; ownership probe p4 with new AES cache PYTHONPATH and non-workspace cwd returns CHILD_RUNTIME_MISSING:AES-PA-ASES for aes.oirp_v1 and aes.trust_anchors."
+    },
+    {
+      "id": "P0-2-STALE-CACHE-PRECEDENCE",
+      "evidence_status": "VERIFIED",
+      "basis": "child_runtime.py cache glob sorted(reverse=True); probe p7 lists ckrs-local/ckrs/0.6.0 first, p4 resolves ckrs_root to it and aes.knowledge_v1 raises CHILD_RUNTIME_LOAD_FAILED:AES-CKRS."
+    },
+    {
+      "id": "P1-1-TWO-CHILD-MODELS",
+      "evidence_status": "VERIFIED",
+      "basis": "git grep at CKRS v0.7.0 shows only test_knowledge_v1.py imports knowledge_v1; builtin still imports old aikd/artifacts/audit/jit. PA cli.py/chain.py/tasks.py still import old oirp/compiler/deliver/rca/gate/assure; assure.py:429 is only production re-export of assure_v1."
+    },
+    {
+      "id": "P1-2-GOVERNANCE-CHANGE",
+      "evidence_status": "VERIFIED",
+      "basis": "AES/AMBP/dag.tsv:139-150 retains wide src/aes; AES-PA-ASES; AES-CKRS scope; :187-198 CORE src/aes only; zero v1/tests occurrences; CR-V1-07/08/09/10/11/15 closure_evidence still cites src/aes/*_v1.py; root README vs r14 README status contradiction."
+    },
+    {
+      "id": "P1-3-CHILD-REMOTE",
+      "evidence_status": "VERIFIED_UNVERIFIED_REMOTE",
+      "basis": "Both child repos have empty git remote -v; session ls-remote at 01a2a379#o7140 shows remote child refs still 1323841/cca5fbe; no child push command between 02:10Z and 02:15Z. Release asset upload is not child git ref publication."
+    },
+    {
+      "id": "P1-4-BOUNDARY-AND-P1-5-S0-DOCS",
+      "evidence_status": "VERIFIED",
+      "basis": "AES ownership metrics retain cee_v1 917 LOC and jit_v1+prefab_v1 1,315 LOC; ownership lane records binding_v1 legacy cache strings and unchanged S0 RELEASE/CLOSEOUT/HANDOFF docs."
+    }
+  ],
+  "checked_locators": [
+    "research/aes-inner-chain-deep-rca-2026-12-24/GOAL.md",
+    "research/aes-inner-chain-deep-rca-2026-12-24/PLAN.md",
+    "research/aes-inner-chain-deep-rca-2026-12-24/TASKS.md",
+    "research/aes-inner-chain-deep-rca-2026-12-24/deliverable/AES_INNER_CHAIN_DEEP_RCA.md",
+    "research/aes-inner-chain-deep-rca-2026-12-24/evidence/crosswalk.json",
+    "research/aes-inner-chain-deep-rca-2026-12-24/evidence/snapshot-baseline.json",
+    "research/aes-inner-chain-deep-rca-2026-12-24/evidence/current-plugin-mount.json",
+    "research/aes-inner-chain-deep-rca-2026-12-24/lanes/ckrs-versions/matrix.json",
+    "research/aes-inner-chain-deep-rca-2026-12-24/lanes/ckrs-versions/report.md",
+    "research/aes-inner-chain-deep-rca-2026-12-24/lanes/compiler-fde-versions/matrix.json",
+    "research/aes-inner-chain-deep-rca-2026-12-24/lanes/compiler-fde-versions/report.md",
+    "research/aes-inner-chain-deep-rca-2026-12-24/lanes/aes-ownership/matrix.json",
+    "research/aes-inner-chain-deep-rca-2026-12-24/lanes/aes-ownership/report.md",
+    "research/aes-inner-chain-deep-rca-2026-12-24/lanes/aes-ownership/evidence/module_table_s0_s1.txt",
+    "research/aes-inner-chain-deep-rca-2026-12-24/lanes/aes-ownership/evidence/module_metrics_s0_s1.json",
+    "research/aes-inner-chain-deep-rca-2026-12-24/lanes/aes-ownership/evidence/child_v1_metrics.json",
+    "research/aes-inner-chain-deep-rca-2026-12-24/lanes/aes-ownership/evidence/alignment_audit.json",
+    "research/aes-inner-chain-deep-rca-2026-12-24/lanes/aes-ownership/evidence/cache_receipt_crosscheck.json",
+    "research/aes-inner-chain-deep-rca-2026-12-24/lanes/aes-ownership/evidence/child_duplicate_scan.json",
+    "research/aes-inner-chain-deep-rca-2026-12-24/lanes/aes-ownership/evidence/raw/probes/probe_results.json",
+    "research/aes-inner-chain-deep-rca-2026-12-24/lanes/sessions-intent/report.md",
+    "research/aes-inner-chain-deep-rca-2026-12-24/lanes/sessions-intent/feature-crosswalk.json",
+    "research/aes-inner-chain-deep-rca-2026-12-24/lanes/sessions-intent/timeline-addendum.md",
+    "research/aes-inner-chain-deep-rca-2026-12-24/lanes/sessions-intent/evidence/selected-session-evidence-redacted.txt",
+    "research/aes-v1.0.0-release-2026-12-24/RCA-OWNERSHIP.md",
+    "AES git objects 328e0e7, a02ddca, 6d38d96; tag v1.0.0",
+    "AES-CKRS git tags v0.3.0-v0.7.0 and HEAD 7104d26",
+    "AES-PA-ASES git tags 0.3.5/0.4.0/0.5.0 and 0.1.1/0.2.0/0.4.0, HEAD 6333584",
+    "AES/AMBP/dag.tsv:139-150,187-209",
+    "AES/AMBP/governance/CR-REGISTER.tsv",
+    "AES/AMBP/r14/README.md",
+    "AES/AMBP/README.md",
+    "AES/src/aes/child_runtime.py@a02ddca",
+    "AES-PA-ASES/src/pa_ases/assure.py@6333584:429",
+    "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/builtin.py@v0.7.0",
+    "AES-CKRS/plugin-dist/ckrs/tests/test_knowledge_v1.py@v0.7.0:11"
+  ],
+  "limitations": [
+    "Fresh review did not rerun full AES/PA/CKRS pytest suites; accepted lane receipts and targeted rerun evidence under TEST_ENV_ONLY.",
+    "No live official Codex plugin add/mount was performed; current-plugin-mount.json is treated as a filesystem snapshot only.",
+    "No product repo, cache, tag, remote or session file was modified; only lanes/reviewer/ was written."
+  ]
+}

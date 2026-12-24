@@ -1,0 +1,94 @@
+{
+  "p1_facade_delegation_sandbox": {
+    "argv": [
+      "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+      "-B",
+      "-c",
+      "\nimport json\nfrom aes import (oirp_v1, compiler_v1, knowledge_v1, sbb_v1, fde_v1,\n                 delivery_v1, trust_anchors)\nout = {}\nfor name, mod in ((\"oirp_v1\", oirp_v1), (\"compiler_v1\", compiler_v1),\n                  (\"knowledge_v1\", knowledge_v1), (\"sbb_v1\", sbb_v1),\n                  (\"fde_v1\", fde_v1), (\"delivery_v1\", delivery_v1)):\n    impl = getattr(mod, \"_impl\", None)\n    out[name] = {\"impl_file\": getattr(impl, \"__file__\", None),\n                 \"impl_name\": getattr(impl, \"__name__\", None),\n                 \"sample_symbol_module\": None}\nout[\"oirp_v1\"][\"sample_symbol_module\"] = oirp_v1.route_request.__module__\nout[\"fde_v1\"][\"sample_symbol_module\"] = fde_v1.validate_rca.__module__\nout[\"delivery_v1\"][\"sample_symbol_module\"] = delivery_v1.build_sha256sums.__module__\nout[\"trust_anchors\"] = {\n    \"sample_symbol_module\": trust_anchors.pytest_summary_allowed.__module__,\n    \"impl_file\": getattr(getattr(trust_anchors, \"_assure_v1\", None), \"__file__\", None),\n}\nout[\"calls\"] = {\n    \"oirp_route\": oirp_v1.route_request(\"NATIVE_DIRECT\", \"CREATE\"),\n    \"fde_validate_rca_ok\": fde_v1.validate_rca({\n        \"depth\": \"R2\", \"classification\": \"CODE\", \"evidence_refs\": [\"r1\"],\n        \"counterevidence\": [\"c1\"], \"hypotheses\": [\"h1\"]})[\"ok\"],\n    \"trust_parser_ok\": trust_anchors.pytest_summary_allowed(\n        \"2 passed, 1 skipped in 0.20s\\n\", [\"2 passed, 1 skipped\"]),\n}\nprint(json.dumps(out, ensure_ascii=False, indent=2))\n"
+    ],
+    "cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-deep-rca-2026-12-24\\lanes\\aes-ownership\\evidence\\raw\\probes\\sandbox_ws\\AES",
+    "returncode": 0,
+    "stdout": "{\n  \"oirp_v1\": {\n    \"impl_file\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\research\\\\aes-inner-chain-deep-rca-2026-12-24\\\\lanes\\\\aes-ownership\\\\evidence\\\\raw\\\\probes\\\\sandbox_ws\\\\AES-PA-ASES\\\\src\\\\pa_ases\\\\oirp_v1.py\",\n    \"impl_name\": \"pa_ases.oirp_v1\",\n    \"sample_symbol_module\": \"pa_ases.oirp_v1\"\n  },\n  \"compiler_v1\": {\n    \"impl_file\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\research\\\\aes-inner-chain-deep-rca-2026-12-24\\\\lanes\\\\aes-ownership\\\\evidence\\\\raw\\\\probes\\\\sandbox_ws\\\\AES-PA-ASES\\\\src\\\\pa_ases\\\\compiler_v1.py\",\n    \"impl_name\": \"pa_ases.compiler_v1\",\n    \"sample_symbol_module\": null\n  },\n  \"knowledge_v1\": {\n    \"impl_file\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\research\\\\aes-inner-chain-deep-rca-2026-12-24\\\\lanes\\\\aes-ownership\\\\evidence\\\\raw\\\\probes\\\\sandbox_ws\\\\AES-CKRS\\\\plugin-dist\\\\ckrs\\\\scripts\\\\ckrs_runtime\\\\knowledge_v1.py\",\n    \"impl_name\": \"ckrs_runtime.knowledge_v1\",\n    \"sample_symbol_module\": null\n  },\n  \"sbb_v1\": {\n    \"impl_file\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\research\\\\aes-inner-chain-deep-rca-2026-12-24\\\\lanes\\\\aes-ownership\\\\evidence\\\\raw\\\\probes\\\\sandbox_ws\\\\AES-PA-ASES\\\\src\\\\pa_ases\\\\sbb_v1.py\",\n    \"impl_name\": \"pa_ases.sbb_v1\",\n    \"sample_symbol_module\": null\n  },\n  \"fde_v1\": {\n    \"impl_file\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\research\\\\aes-inner-chain-deep-rca-2026-12-24\\\\lanes\\\\aes-ownership\\\\evidence\\\\raw\\\\probes\\\\sandbox_ws\\\\AES-PA-ASES\\\\src\\\\pa_ases\\\\fde_v1.py\",\n    \"impl_name\": \"pa_ases.fde_v1\",\n    \"sample_symbol_module\": \"pa_ases.fde_v1\"\n  },\n  \"delivery_v1\": {\n    \"impl_file\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\research\\\\aes-inner-chain-deep-rca-2026-12-24\\\\lanes\\\\aes-ownership\\\\evidence\\\\raw\\\\probes\\\\sandbox_ws\\\\AES-PA-ASES\\\\src\\\\pa_ases\\\\delivery_v1.py\",\n    \"impl_name\": \"pa_ases.delivery_v1\",\n    \"sample_symbol_module\": \"pa_ases.delivery_v1\"\n  },\n  \"trust_anchors\": {\n    \"sample_symbol_module\": \"pa_ases.assure_v1\",\n    \"impl_file\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\research\\\\aes-inner-chain-deep-rca-2026-12-24\\\\lanes\\\\aes-ownership\\\\evidence\\\\raw\\\\probes\\\\sandbox_ws\\\\AES-PA-ASES\\\\src\\\\pa_ases\\\\assure_v1.py\"\n  },\n  \"calls\": {\n    \"oirp_route\": {\n      \"schema_version\": 1,\n      \"kind\": \"AES_V1_OIRP_ROUTE\",\n      \"route\": \"NATIVE_DIRECT\",\n      \"compile_path\": \"CREATE\",\n      \"native_host_authority\": true,\n      \"second_runtime\": false,\n      \"claim_ceiling\": \"TEST_ENV_ONLY\"\n    },\n    \"fde_validate_rca_ok\": true,\n    \"trust_parser_ok\": true\n  }\n}\n",
+    "stderr": ""
+  },
+  "p1b_ownership_test_sandbox": {
+    "argv": [
+      "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+      "-B",
+      "-m",
+      "pytest",
+      "-o",
+      "addopts=",
+      "-q",
+      "-p",
+      "no:cacheprovider",
+      "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-deep-rca-2026-12-24\\lanes\\aes-ownership\\evidence\\raw\\probes\\sandbox_ws\\AES\\v1\\tests\\test_ownership_inner_chain.py"
+    ],
+    "cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-deep-rca-2026-12-24\\lanes\\aes-ownership\\evidence\\raw\\probes\\sandbox_ws\\AES",
+    "returncode": 0,
+    "stdout": "...                                                                      [100%]\n3 passed in 0.15s\n",
+    "stderr": ""
+  },
+  "p2_fail_closed_simulated_empty_host": {
+    "argv": [
+      "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+      "-B",
+      "-c",
+      "\nimport importlib\nimport json\nimport aes.child_runtime as cr\ncr._ancestors = lambda: []\nout = {\"resolve_ckrs_root\": cr.resolve_ckrs_root(),\n       \"resolve_pa_root\": cr.resolve_pa_root()}\ntry:\n    cr.load_ckrs_module(\"knowledge_v1\")\n    out[\"load_ckrs\"] = \"NO_ERROR\"\nexcept Exception as exc:\n    out[\"load_ckrs\"] = {\"type\": type(exc).__name__,\n                        \"code\": getattr(exc, \"code\", None),\n                        \"message\": str(exc)}\ntry:\n    cr.load_pa_module(\"oirp_v1\")\n    out[\"load_pa\"] = \"NO_ERROR\"\nexcept Exception as exc:\n    out[\"load_pa\"] = {\"type\": type(exc).__name__,\n                      \"code\": getattr(exc, \"code\", None),\n                      \"message\": str(exc)}\nimport importlib as _il\ntry:\n    _il.import_module(\"aes.knowledge_v1\")\n    out[\"import_aes_knowledge_v1\"] = \"NO_ERROR\"\nexcept Exception as exc:\n    out[\"import_aes_knowledge_v1\"] = {\"type\": type(exc).__name__,\n                                     \"code\": getattr(exc, \"code\", None),\n                                     \"message\": str(exc)}\ntry:\n    _il.import_module(\"aes.oirp_v1\")\n    out[\"import_aes_oirp_v1\"] = \"NO_ERROR\"\nexcept Exception as exc:\n    out[\"import_aes_oirp_v1\"] = {\"type\": type(exc).__name__,\n                                 \"code\": getattr(exc, \"code\", None),\n                                 \"message\": str(exc)}\nprint(json.dumps(out, ensure_ascii=False, indent=2))\n"
+    ],
+    "cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-inner-chain-deep-rca-2026-12-24\\lanes\\aes-ownership\\evidence\\raw\\probes\\sandbox_ws\\AES",
+    "returncode": 0,
+    "stdout": "{\n  \"resolve_ckrs_root\": null,\n  \"resolve_pa_root\": null,\n  \"load_ckrs\": {\n    \"type\": \"ChildRuntimeError\",\n    \"code\": \"CHILD_RUNTIME_MISSING:AES-CKRS\",\n    \"message\": \"找不到 AES-CKRS owner runtime（scripts/ckrs_runtime）以載入 ckrs_runtime.knowledge_v1\"\n  },\n  \"load_pa\": {\n    \"type\": \"ChildRuntimeError\",\n    \"code\": \"CHILD_RUNTIME_MISSING:AES-PA-ASES\",\n    \"message\": \"找不到 AES-PA-ASES owner runtime（src/pa_ases）以載入 pa_ases.oirp_v1\"\n  },\n  \"import_aes_knowledge_v1\": {\n    \"type\": \"ChildRuntimeError\",\n    \"code\": \"CHILD_RUNTIME_MISSING:AES-CKRS\",\n    \"message\": \"找不到 AES-CKRS owner runtime（scripts/ckrs_runtime）以載入 ckrs_runtime.knowledge_v1\"\n  },\n  \"import_aes_oirp_v1\": {\n    \"type\": \"ChildRuntimeError\",\n    \"code\": \"CHILD_RUNTIME_MISSING:AES-PA-ASES\",\n    \"message\": \"找不到 AES-PA-ASES owner runtime（src/pa_ases）以載入 pa_ases.oirp_v1\"\n  }\n}\n",
+    "stderr": ""
+  },
+  "p4_new_cache_nonworkspace_cwd": {
+    "argv": [
+      "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+      "-B",
+      "-c",
+      "\nimport importlib\nimport json\nimport aes.child_runtime as cr\nout = {\"status\": cr.owner_runtime_status()}\nfor modname in (\"aes.knowledge_v1\", \"aes.oirp_v1\", \"aes.trust_anchors\"):\n    try:\n        m = importlib.import_module(modname)\n        out[modname] = {\"ok\": True,\n                        \"file\": getattr(m, \"__file__\", None),\n                        \"impl\": getattr(getattr(m, \"_impl\", None), \"__file__\", None)}\n    except Exception as exc:\n        out[modname] = {\"ok\": False, \"type\": type(exc).__name__,\n                        \"code\": getattr(exc, \"code\", None), \"message\": str(exc)}\nprint(json.dumps(out, ensure_ascii=False, indent=2))\n"
+    ],
+    "cwd": "C:\\Users\\user",
+    "returncode": 0,
+    "stdout": "{\n  \"status\": {\n    \"ckrs_root\": \"C:\\\\Users\\\\user\\\\.codex\\\\plugins\\\\cache\\\\ckrs-local\\\\ckrs\\\\0.6.0\",\n    \"pa_ases_src_root\": null\n  },\n  \"aes.knowledge_v1\": {\n    \"ok\": false,\n    \"type\": \"ChildRuntimeError\",\n    \"code\": \"CHILD_RUNTIME_LOAD_FAILED:AES-CKRS\",\n    \"message\": \"無法載入 AES-CKRS canonical runtime ckrs_runtime.knowledge_v1: ModuleNotFoundError: No module named 'ckrs_runtime.knowledge_v1'\"\n  },\n  \"aes.oirp_v1\": {\n    \"ok\": false,\n    \"type\": \"ChildRuntimeError\",\n    \"code\": \"CHILD_RUNTIME_MISSING:AES-PA-ASES\",\n    \"message\": \"找不到 AES-PA-ASES owner runtime（src/pa_ases）以載入 pa_ases.oirp_v1\"\n  },\n  \"aes.trust_anchors\": {\n    \"ok\": false,\n    \"type\": \"ChildRuntimeError\",\n    \"code\": \"CHILD_RUNTIME_MISSING:AES-PA-ASES\",\n    \"message\": \"找不到 AES-PA-ASES owner runtime（src/pa_ases）以載入 pa_ases.assure_v1\"\n  }\n}\n",
+    "stderr": ""
+  },
+  "p5_old_cache_runtime": {
+    "argv": [
+      "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+      "-B",
+      "-c",
+      "\nimport json, sys\nimport aes\nout = {\"aes_init_file\": aes.__file__, \"version\": aes.__version__}\nimport aes.knowledge_v1 as kv\nout[\"knowledge_v1_file\"] = kv.__file__\nout[\"has_internal_KnowledgeStore\"] = hasattr(kv, \"KnowledgeStore\")\nout[\"has_child_runtime_attr\"] = hasattr(kv, \"_impl\")\nprint(json.dumps(out, ensure_ascii=False, indent=2))\n"
+    ],
+    "cwd": "C:\\Users\\user",
+    "returncode": 0,
+    "stdout": "{\n  \"aes_init_file\": \"C:\\\\Users\\\\user\\\\.codex\\\\plugins\\\\cache\\\\aes-fullstack-v100\\\\aes\\\\1.0.0\\\\runtime\\\\src\\\\aes\\\\__init__.py\",\n  \"version\": \"1.0.0\",\n  \"knowledge_v1_file\": \"C:\\\\Users\\\\user\\\\.codex\\\\plugins\\\\cache\\\\aes-fullstack-v100\\\\aes\\\\1.0.0\\\\runtime\\\\src\\\\aes\\\\knowledge_v1.py\",\n  \"has_internal_KnowledgeStore\": true,\n  \"has_child_runtime_attr\": false\n}\n",
+    "stderr": ""
+  },
+  "p6_current_marketplace_nonworkspace_cwd": {
+    "argv": [
+      "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+      "-B",
+      "-c",
+      "\nimport importlib\nimport json\nimport aes.child_runtime as cr\nout = {\"status\": cr.owner_runtime_status()}\nfor modname in (\"aes.knowledge_v1\", \"aes.oirp_v1\", \"aes.trust_anchors\"):\n    try:\n        m = importlib.import_module(modname)\n        out[modname] = {\"ok\": True,\n                        \"file\": getattr(m, \"__file__\", None),\n                        \"impl\": getattr(getattr(m, \"_impl\", None), \"__file__\", None)}\n    except Exception as exc:\n        out[modname] = {\"ok\": False, \"type\": type(exc).__name__,\n                        \"code\": getattr(exc, \"code\", None), \"message\": str(exc)}\nprint(json.dumps(out, ensure_ascii=False, indent=2))\n"
+    ],
+    "cwd": "C:\\Users\\user",
+    "returncode": 0,
+    "stdout": "{\n  \"status\": {\n    \"ckrs_root\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\codex-local-plugins\\\\current-v100-20261224\\\\ckrs\",\n    \"pa_ases_src_root\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\AES-PA-ASES\\\\src\"\n  },\n  \"aes.knowledge_v1\": {\n    \"ok\": true,\n    \"file\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\codex-local-plugins\\\\current-v100-20261224\\\\aes\\\\runtime\\\\src\\\\aes\\\\knowledge_v1.py\",\n    \"impl\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\codex-local-plugins\\\\current-v100-20261224\\\\ckrs\\\\scripts\\\\ckrs_runtime\\\\knowledge_v1.py\"\n  },\n  \"aes.oirp_v1\": {\n    \"ok\": true,\n    \"file\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\codex-local-plugins\\\\current-v100-20261224\\\\aes\\\\runtime\\\\src\\\\aes\\\\oirp_v1.py\",\n    \"impl\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\AES-PA-ASES\\\\src\\\\pa_ases\\\\oirp_v1.py\"\n  },\n  \"aes.trust_anchors\": {\n    \"ok\": true,\n    \"file\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\codex-local-plugins\\\\current-v100-20261224\\\\aes\\\\runtime\\\\src\\\\aes\\\\trust_anchors.py\",\n    \"impl\": null\n  }\n}\n",
+    "stderr": ""
+  },
+  "p7_cache_ckrs_candidate_dirs_sorted_desc": [
+    {
+      "path": "C:\\Users\\user\\.codex\\plugins\\cache\\ckrs-local\\ckrs\\0.6.0",
+      "has_runtime_init": true
+    },
+    {
+      "path": "C:\\Users\\user\\.codex\\plugins\\cache\\aes-fullstack-v100\\ckrs\\0.7.0",
+      "has_runtime_init": true
+    },
+    {
+      "path": "C:\\Users\\user\\.codex\\plugins\\cache\\aes-current-v100-20261224\\ckrs\\0.7.0",
+      "has_runtime_init": true
+    }
+  ]
+}

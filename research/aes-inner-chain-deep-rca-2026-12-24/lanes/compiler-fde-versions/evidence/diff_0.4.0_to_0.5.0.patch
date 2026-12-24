@@ -1,0 +1,2624 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index bababeb..ed9d3ab 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -33,7 +33,7 @@
+ 
+ - 產品：`0.1.0`；core：`core/2026.12.07-r1`。
+ - 這是凍結 226 observed 所要求的身分；不要為綠燈任意改版號或 expected。
+-- plugin：`pa-ases-fde-stack 0.2.0`、`pa-ases-blueprint-compiler 0.4.0`（2026-12-21 R2-P8 Owner 授權版本化升級）。
++- plugin：`pa-ases-fde-stack 0.4.0`、`pa-ases-blueprint-compiler 0.5.0`（2026-12-24 AES v1.0.0 升級；canonical v1 runtime 位於 `src/pa_ases/{oirp_v1,compiler_v1,sbb_v1,fde_v1,assure_v1,delivery_v1}.py`）。
+ - 變更版本／驗收語義必須走 CR + 批准，並保留舊 bytes。舊 plugin bytes 保留於 `archive/plugin-zips-v0.1.0-v0.3.4/`。
+ - 產品 `0.1.0`／core `core/2026.12.07-r1` 不變；J5／作品授權／外部評測為可選待辦，不阻斷本地全功能使用。
+ 
+@@ -58,7 +58,7 @@ python -m pa_ases doctor --ambp <AMBP> --repo . --private <install> \
+ python -m pa_ases deliver verify --dest <install>
+ ```
+ 
+-- 目前基準：675 passed／1 skipped。
++- 目前基準：見 `delivery/evidence/v1-owner-runtime-2026-12-24/` 的 pytest receipt（v1 升級後全量回歸）。
+ - 受保護 226：run `48927996759` PASS（226/226、7/7、J1–J4、J5 pending）。
+ - 不得把本地 `TEST_ENV_ONLY` 或 226 當成 J5／promotion。
+ 
+diff --git a/README.md b/README.md
+index 41b521e..a1eea9c 100644
+--- a/README.md
++++ b/README.md
+@@ -4,7 +4,7 @@ PA-ASES 是給單一 Owner、私人使用、以自然語言驅動的自主工程
+ 以現有 Codex（ES）為永久基座，提供兩個私人 Plugin、四個薄 Skills，
+ 把「原意 → 藍圖 → 真實作 → 驗收 → 私人交付／回復」串成可讀回的閉環。
+ 
+-## 現況（2026-12-12）
++## 現況（2026-12-24，AES v1.0.0 升級）
+ 
+ | 項目 | 狀態 |
+ |---|---|
+@@ -13,7 +13,7 @@ PA-ASES 是給單一 Owner、私人使用、以自然語言驅動的自主工程
+ | 開發分支 | `engineering-main`（R57–R60 工程線） |
+ | 受保護 226 | **PASS**：run `48927996759`、226/226、7/7 checks、J1–J4 true |
+ | J5 | 可選待辦（不阻斷本地全功能使用） |
+-| 本機測試 | R2-P8 runtime 全量回歸（見 delivery/evidence） |
++| 本機測試 | v1.0.0 ownership 升級後全量回歸（見 `delivery/evidence/v1-owner-runtime-2026-12-24/`） |
+ | 私人安裝 | `PA-ASES_PRIVATE` 0.1.0、211 檔、verify ok |
+ | 產品聲明 | 本地全功能 runtime 可用；作品授權、外部獨立評測、J5／宿主簽章列可選待辦 |
+ | 宿主範圍 | Native Codex 為唯一正式施工／驗收宿主；Chat／Work 保留定位，未測 |
+@@ -22,12 +22,12 @@ PA-ASES 是給單一 Owner、私人使用、以自然語言驅動的自主工程
+ > `protected_context=false`。226 PASS 是 226 案 product-subject 的真實結果，
+ > 不是 J5、不是正式 promotion，也不是 Chat／Work 已驗收。
+ 
+-## 兩個私人 Plugin、八個 Skills（2026-12-21 R2-P8 版本化升級）
++## 兩個私人 Plugin、八個 Skills（2026-12-24 v1 升級）
+ 
+ | Plugin | 版本 | Skills |
+ |---|---|---|
+-| `pa-ases-fde-stack` | `0.2.0` | `fde-execute`、`fde-assure`、`fde-deliver`、`fde-sbb`、`fde-rca` |
+-| `pa-ases-blueprint-compiler` | `0.4.0` | `blueprint-compile`、`owner-intent-reconstruct`、`comparative-evaluation` |
++| `pa-ases-fde-stack` | `0.4.0` | `fde-execute`、`fde-assure`、`fde-deliver`、`fde-sbb`、`fde-rca` |
++| `pa-ases-blueprint-compiler` | `0.5.0` | `blueprint-compile`、`owner-intent-reconstruct`、`comparative-evaluation` |
+ 
+ 主要行為：
+ 
+@@ -36,6 +36,13 @@ PA-ASES 是給單一 Owner、私人使用、以自然語言驅動的自主工程
+ - `fde-assure`：專案原生測試＋fresh 反查；exact-set 按需；本地 `TEST_ENV_ONLY`。
+ - `fde-deliver`：digest 綁定建置、私裝、繁中入口、LKG／rollback。
+ 
++v1.0.0 起，以下 canonical 能力由 PA-ASES runtime 擁有，AES 只留薄介面：
++
++- `src/pa_ases/oirp_v1.py`：OIRP v1 ledger、三增量路徑、五編譯路徑、delta impact。
++- `src/pa_ases/compiler_v1.py`：AMBP 2.0 六 payload 驗證、legacy reader/migration。
++- `src/pa_ases/sbb_v1.py`：Compiler/FDE 共享 SBB decision registry 與雙消費 receipt。
++- `src/pa_ases/fde_v1.py`、`assure_v1.py`、`delivery_v1.py`：bounded RCA/九閘、A1/A2 pytest summary、SHA256SUMS/ZIP install/readback/LKG。
++
+ ## 快速開始
+ 
+ 需求：Python 3.11+、支援 Plugin 的 Codex、Git。
+@@ -59,8 +66,8 @@ python -m pytest
+ `codex plugin list` 應顯示：
+ 
+ ```text
+-pa-ases-fde-stack@pa-ases-local           installed, enabled  0.2.0
+-pa-ases-blueprint-compiler@pa-ases-local  installed, enabled  0.4.0
++pa-ases-fde-stack@pa-ases-local           installed, enabled  0.4.0
++pa-ases-blueprint-compiler@pa-ases-local  installed, enabled  0.5.0
+ ```
+ 
+ ## 私人建置、安裝與回復
+diff --git a/core/skills/blueprint-compile/SKILL.md b/core/skills/blueprint-compile/SKILL.md
+index ca7883f..301f497 100644
+--- a/core/skills/blueprint-compile/SKILL.md
++++ b/core/skills/blueprint-compile/SKILL.md
+@@ -82,3 +82,9 @@ T02	T01
+ - `references/manifest.json` 不在時是可記錄的缺口，不得因此拒絕整份 COMPILE。
+ - 無權讀取或未經核准的附件：不讀、不猜。
+ - 不得自行施工、不得冒充 Builder 收據、不得標示產品合格。
++
++## v1 Blueprint Compiler runtime（canonical owner）
++
++`pa_ases.oirp_v1` 提供 Owner/assistant role 防升級、來源 ledger、三條增量路徑、五種
++編譯邏輯路徑與 delta impact；`pa_ases.compiler_v1` 提供六 payload bundle 驗證、
++legacy reader projection 與非破壞性 migration。AES 只保留薄 adapter 與控制面 gate。
+diff --git a/core/skills/fde-assure/SKILL.md b/core/skills/fde-assure/SKILL.md
+index c9367fc..f3b73dc 100644
+--- a/core/skills/fde-assure/SKILL.md
++++ b/core/skills/fde-assure/SKILL.md
+@@ -34,3 +34,5 @@ python -m pa_ases assure-consume --receipt <receipt.json> --exact <ids> --subjec
+   不自建替代權威、不把簽章當成內容真實。
+ - 失敗 raw 與未解 finding 原樣保留；不得用新 PASS 掩蓋。
+ - 證據不跨宿主、不跨版本借用；Work 未證不得借 Codex 的結果。
++- v1 A1/A2 pytest summary 規則（尾隨非摘要行拒絕、decorated/ANSI summary 正規化）由
++  `pa_ases.assure_v1` 擁有；九閘聚合 receipt 由 `pa_ases.fde_v1.nine_gate_receipt` 擁有。
+diff --git a/core/skills/fde-deliver/SKILL.md b/core/skills/fde-deliver/SKILL.md
+index 4606398..75133c4 100644
+--- a/core/skills/fde-deliver/SKILL.md
++++ b/core/skills/fde-deliver/SKILL.md
+@@ -45,3 +45,5 @@ python -m pa_ases doctor --ambp <AMBP> --repo <checkout> --private <install> \
+ - digest 不同、無適用證據、無安裝權限、回復失敗 → `HOLD`，不得用舊收據沿用。
+ - 不得把未驗 scope 寫成完整交付；不得在交付包放入憑證、私料或未核准資料。
+ - 作品授權、外部獨立評測、J5／宿主簽章屬可選待辦，不阻斷本地全功能使用；正式 promotion 由 Owner 裁決。
++- v1 `pa_ases.delivery_v1` 是 SHA256SUMS、版本化 plugin ZIP 安全解壓/install/readback
++  與 LKG rollback 的 canonical FDE 實作；AES release 以薄 adapter 呼叫，不另存平行副本。
+diff --git a/core/skills/fde-rca/SKILL.md b/core/skills/fde-rca/SKILL.md
+index 7cfa743..0fbb353 100644
+--- a/core/skills/fde-rca/SKILL.md
++++ b/core/skills/fde-rca/SKILL.md
+@@ -18,3 +18,6 @@ description: RCA Specialist runtime：R0–R3 根因分診、重現、競爭假
+ ## 邊界
+ - 原 Oracle／expected／holdout 不動；原工程 hash 保持不變；修補由 Main 在 candidate branch 實作並跑同 oracle 回歸。
+ - runtime 已實作於 `pa_ases.rca` 與 `.codex/agents/rca_investigator.toml`；CLI：`python -m pa_ases rca-record --input <case.json>`、`python -m pa_ases rca-handoff --record <record.json> --fix <fix.json>`；證據不足維持 `UNVERIFIED`。
++- v1 邊界契約由 `pa_ases.fde_v1` 擁有：R0–R3/classification、UNKNOWN 需 reversible
++  single change、evidence/counterevidence/hypotheses/rounds 上限與九閘聚合 receipt；
++  AES 只保留介面，不再在 control plane 重寫 FDE 規則。
+diff --git a/core/skills/fde-sbb/SKILL.md b/core/skills/fde-sbb/SKILL.md
+index 08dcb8a..8e399a9 100644
+--- a/core/skills/fde-sbb/SKILL.md
++++ b/core/skills/fde-sbb/SKILL.md
+@@ -20,3 +20,7 @@ description: SBB（Search Before Build）runtime：以 Named→Selected→Qualif
+ ## Runtime API
+ 
+ `pa_ases.sbb` 提供 `new_ledger`、`discover`、`select`、`qualify`、`activate`、`reassess`、`reevaluate`、`rollback`、`write_decisions`；嚴格拒絕跳階、缺 pin/license/smoke/exit/grant 與任何自動安裝副作用。
++
++v1 shared SBB 決策 registry 與 Compiler/FDE 同 digest 雙消費契約由 `pa_ases.sbb_v1`
++擁有（`validate_decision`、`validate_registry_collection`、`verify_dual_consumption`、
++`validate_trc_install`）；AES 只保留介面與 release gate。
+diff --git a/core/skills/owner-intent-reconstruct/SKILL.md b/core/skills/owner-intent-reconstruct/SKILL.md
+index 945ea22..6df11e2 100644
+--- a/core/skills/owner-intent-reconstruct/SKILL.md
++++ b/core/skills/owner-intent-reconstruct/SKILL.md
+@@ -20,3 +20,8 @@ description: OIRP（Owner Intent Reconstruction & Preservation）runtime：在 D
+ 
+ ## 輸出
+ - `OIRP-ATOMS.jsonl`、`OIRP-COVERAGE.json`（source/semantic/body 分母分開）、`OIRP-CR-OPEN.md`；交回 `blueprint-compile` 與 CKRS AIKD handoff。
++
++## v1 runtime
++- `pa_ases.oirp_v1.ingest_sources` 保存逐條 role/supersedes/sha256，AI 建議不得升為 explicit；
++  `route_request` 與 `delta_impact` 服務 Native Direct／Contract Projection／Delta Revision
++  及五種編譯路徑；`pa_ases.compiler_v1` 負責 CANONICAL bundle 驗證與 legacy migration。
+diff --git a/delivery/RELEASE-2026-12-24-V1.md b/delivery/RELEASE-2026-12-24-V1.md
+new file mode 100644
+index 0000000..b4607c4
+--- /dev/null
++++ b/delivery/RELEASE-2026-12-24-V1.md
+@@ -0,0 +1,12 @@
++# PA-ASES v1 Ownership Runtime Release (2026-12-24)
++
++- Plugins promoted on `main`: `pa-ases-blueprint-compiler 0.5.0`, `pa-ases-fde-stack 0.4.0`.
++- Blueprint compiler ZIP: `plugin-dist/pa-ases-blueprint-compiler.zip` — 8,483 B, 8 files, SHA-256 `4fa8e6adff674cd91f176144d37e80b1f7fe0ef2ff337f7365d177e75a0e319b`.
++- FDE stack ZIP: `plugin-dist/pa-ases-fde-stack.zip` — 10,830 B, 10 files, SHA-256 `1b744e2876bd6bd8df3c63ff34b68ea42e655493b6750c4578764511a2251ee3`.
++- Zips are LF-normalized, fixed-timestamp and reproducible via `scripts/build-plugins.py`.
++- Canonical v1 runtime now owned by PA-ASES `src/pa_ases/`: `oirp_v1.py`, `compiler_v1.py`, `sbb_v1.py`, `fde_v1.py`, `assure_v1.py`, `delivery_v1.py`.
++- AES keeps stable thin adapters and delegates to these modules.
++- Regression: **756 passed, 1 skipped in 110.73s (0:01:50)** (`delivery/evidence/v1-owner-runtime-2026-12-24/pytest.txt`).
++- Local evidence is `TEST_ENV_ONLY`; `host_authenticity_verified=false`.
++- Rollback LKG: Blueprint Compiler `0.4.0`, FDE Stack `0.2.0` (historical tag/ZIP bytes preserved).
++- External evaluation, J5/host signature and license selection remain optional non-blocking.
+diff --git a/delivery/evidence/v1-owner-runtime-2026-12-24/pytest-receipt.json b/delivery/evidence/v1-owner-runtime-2026-12-24/pytest-receipt.json
+new file mode 100644
+index 0000000..c740e0e
+--- /dev/null
++++ b/delivery/evidence/v1-owner-runtime-2026-12-24/pytest-receipt.json
+@@ -0,0 +1,19 @@
++{
++  "schema_version": 1,
++  "kind": "PAASESReleaseRegressionReceipt",
++  "version": {
++    "pa-ases-blueprint-compiler": "0.5.0",
++    "pa-ases-fde-stack": "0.4.0"
++  },
++  "recorded_at": "2026-12-24",
++  "command": "python -B -m pytest -o addopts='' -q -p no:cacheprovider",
++  "passed": 756,
++  "failed": 0,
++  "skipped": 1,
++  "duration_seconds": 110.73,
++  "summary": "756 passed, 1 skipped in 110.73s (0:01:50)",
++  "raw_log": "delivery/evidence/v1-owner-runtime-2026-12-24/pytest.txt",
++  "raw_sha256": "89656817a51278ae98584299f5e36c7847bd6fdd9c8e53949bad0d035aee1cdb",
++  "raw_bytes": 935,
++  "claim_ceiling": "TEST_ENV_ONLY"
++}
+diff --git a/delivery/evidence/v1-owner-runtime-2026-12-24/pytest.txt b/delivery/evidence/v1-owner-runtime-2026-12-24/pytest.txt
+new file mode 100644
+index 0000000..e019792
+--- /dev/null
++++ b/delivery/evidence/v1-owner-runtime-2026-12-24/pytest.txt
+@@ -0,0 +1,12 @@
++.................................................................s...... [  9%]
++........................................................................ [ 19%]
++........................................................................ [ 28%]
++........................................................................ [ 38%]
++........................................................................ [ 47%]
++........................................................................ [ 57%]
++........................................................................ [ 66%]
++........................................................................ [ 76%]
++........................................................................ [ 85%]
++........................................................................ [ 95%]
++.....................................                                    [100%]
++756 passed, 1 skipped in 110.73s (0:01:50)
+diff --git a/delivery/evidence/v1-owner-runtime-2026-12-24/release-receipt.json b/delivery/evidence/v1-owner-runtime-2026-12-24/release-receipt.json
+new file mode 100644
+index 0000000..2410fff
+--- /dev/null
++++ b/delivery/evidence/v1-owner-runtime-2026-12-24/release-receipt.json
+@@ -0,0 +1,54 @@
++{
++  "schema_version": 1,
++  "kind": "PAASESV1OwnerRuntimeReleaseReceipt",
++  "version": "2026-12-24-v1",
++  "created_at": "2026-12-24T00:00:00+00:00",
++  "owner_authorization": "AES v1.0.0 ownership RCA remediation: canonical v1 compiler/FDE capabilities landed in PA-ASES child runtime; AES thin adapters only",
++  "canonical_branch": "main",
++  "plugins": {
++    "pa-ases-blueprint-compiler": {
++      "version": "0.5.0",
++      "zip_sha256": "4fa8e6adff674cd91f176144d37e80b1f7fe0ef2ff337f7365d177e75a0e319b",
++      "zip_bytes": 8483,
++      "manifest_sha256": "004213039a1a68df797b56ccf9c3e4cd1c171dad7f45b6ce7f3c8a53a71bda16",
++      "files": 8,
++      "crlf": false,
++      "runtime_under": "src/pa_ases"
++    },
++    "pa-ases-fde-stack": {
++      "version": "0.4.0",
++      "zip_sha256": "1b744e2876bd6bd8df3c63ff34b68ea42e655493b6750c4578764511a2251ee3",
++      "zip_bytes": 10830,
++      "manifest_sha256": "bcd9bfcb7e5384cdceb3b2f6f61e1c953062449170e792c77e6c313a35f0ad95",
++      "files": 10,
++      "crlf": false,
++      "runtime_under": "src/pa_ases"
++    }
++  },
++  "runtime_sha256": {
++    "oirp_v1.py": "b579ed92c01548054b1fc57213838c1298892f6012aa3dcb3aae71cffb18ca45",
++    "compiler_v1.py": "e15ae18722c2d88f962393b7f124382adebb297c01a8bd1db8d584dba32c3ac2",
++    "sbb_v1.py": "3e0f5549fc098a090d2a265a7186669dd7afe986d1670dc8fa940035c022d368",
++    "fde_v1.py": "b7f696a569e6decb03bb88ff7f15c3b84181d8b11f1c37971b5cd2828b61ac1b",
++    "assure_v1.py": "ec76bbf82cc017e711f2bf063a8bf37f03e446031db597cbe9c229455c6a2776",
++    "delivery_v1.py": "86be3882052e02d643103bf3644b638ebc1160baf24954ea457bc7f4b59613a4",
++    "v1_common.py": "6901a2451aee8ea0720f7906b0a3555aab67292928fd1b7aedf2d446cefc68c2"
++  },
++  "release_class": "formal_release_primary_local",
++  "rollback_lkg": {
++    "pa-ases-blueprint-compiler": "0.4.0",
++    "pa-ases-fde-stack": "0.2.0"
++  },
++  "verification": {
++    "pytest": "756 passed, 1 skipped in 110.73s (0:01:50)",
++    "pytest_receipt": "delivery/evidence/v1-owner-runtime-2026-12-24/pytest-receipt.json",
++    "raw_log": "delivery/evidence/v1-owner-runtime-2026-12-24/pytest.txt"
++  },
++  "claim_ceiling": "TEST_ENV_ONLY",
++  "host_authenticity_verified": false,
++  "optional_non_blocking": [
++    "external independent evaluation",
++    "J5/host signature",
++    "license selection"
++  ]
++}
+diff --git a/packages/blueprint-compiler/manifest.json b/packages/blueprint-compiler/manifest.json
+index 34bfb57..ba7de54 100644
+--- a/packages/blueprint-compiler/manifest.json
++++ b/packages/blueprint-compiler/manifest.json
+@@ -26,8 +26,8 @@
+     },
+     {
+       "path": "core/skills/blueprint-compile/SKILL.md",
+-      "sha256": "78c50119198ef77fa9420a773fc73f773c0c875d5bcba050c7ac5f9ea7c1651f",
+-      "bytes": 4802
++      "sha256": "b8d0b57e1f5001a956b5b73bce05058c046ee825515a8f95ceeda2b213f17134",
++      "bytes": 5153
+     },
+     {
+       "path": "core/skills/comparative-evaluation/SKILL.md",
+@@ -36,8 +36,8 @@
+     },
+     {
+       "path": "core/skills/owner-intent-reconstruct/SKILL.md",
+-      "sha256": "26da63499bf849cfefd508bce2a90b7bb1033b5082d0269c6ee3f11e640e022f",
+-      "bytes": 1877
++      "sha256": "a6b5e2bac92ce14e075b463c0e6149f8bebc09c126bbdd9c9428e6fd65cbdb6e",
++      "bytes": 2198
+     },
+     {
+       "path": "packages/blueprint-compiler/SKILL.md",
+@@ -46,5 +46,5 @@
+     }
+   ],
+   "file_count": 7,
+-  "package_digest": "40a358231c8cc19e1f10a3e7333996e8f4e536d4185dc8aec4320f0e246c2153"
++  "package_digest": "a063ff3fe2a1df8255d010c4e267dccafc4a6b828c61b35509a17f4f109bb63d"
+ }
+diff --git a/packages/fde-stack/manifest.json b/packages/fde-stack/manifest.json
+index bbd6f86..ddbee5f 100644
+--- a/packages/fde-stack/manifest.json
++++ b/packages/fde-stack/manifest.json
+@@ -33,13 +33,13 @@
+     },
+     {
+       "path": "core/skills/fde-assure/SKILL.md",
+-      "sha256": "a08825f1b426c1da7e6dc3664caa1bc316793f305377ce4b35da524694fedc5d",
+-      "bytes": 1794
++      "sha256": "45a0490564e4810a75ccb5bc85e1249d4674e2540130637c1f765d70cccdd1f6",
++      "bytes": 1996
+     },
+     {
+       "path": "core/skills/fde-deliver/SKILL.md",
+-      "sha256": "b4a56a9e8b5d1f2ee40108364be635ccc1f50d237ca80dfe8df9856ba8c91318",
+-      "bytes": 2391
++      "sha256": "223cd1302ddb2370ecfa5fab91fac90abd505043a0b41cbd7ca471d08e30e10f",
++      "bytes": 2593
+     },
+     {
+       "path": "core/skills/fde-execute/SKILL.md",
+@@ -48,13 +48,13 @@
+     },
+     {
+       "path": "core/skills/fde-rca/SKILL.md",
+-      "sha256": "756fe101c3181994216d862830b8fb69069f27ac77a070a431e0620fe2d37a9e",
+-      "bytes": 1794
++      "sha256": "5aa436253fbdf9b360194670257ec9049b6be27ee538a6470eb34f46ea215405",
++      "bytes": 2052
+     },
+     {
+       "path": "core/skills/fde-sbb/SKILL.md",
+-      "sha256": "cede7699834542435da25c796dc63ef9f6fee1d32f43416ac2ec811ea93ef616",
+-      "bytes": 1717
++      "sha256": "c2fe636d47eadbc4e12f71613ee239a9b8dd6853092b643bb9f5eeddee5ed3ba",
++      "bytes": 1972
+     },
+     {
+       "path": "packages/fde-stack/SKILL.md",
+@@ -63,5 +63,5 @@
+     }
+   ],
+   "file_count": 10,
+-  "package_digest": "86d3afb79f119bc59b27a833425977cf03bcf89e87e620f1e6a1a1451c2b3932"
++  "package_digest": "1a55513d4c3b42c373da67ced2e79b30943b82ec313b6ac8fb4e2b2998740e23"
+ }
+diff --git a/plugin-dist/pa-ases-blueprint-compiler.zip b/plugin-dist/pa-ases-blueprint-compiler.zip
+index dbba62e59c8bf7d88f0674b7a1b01454618ca7a8..0d8e26b241aa16f221d88e969960a5b93e1777d6 100644
+GIT binary patch
+delta 4898
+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
+U005)`4j7X`A5{j{9RL6T00uL8LjV8(
+
+delta 4531
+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
+RP8cDR4IvN)PaFUM002Eq-7WwC
+
+diff --git a/plugin-dist/pa-ases-blueprint-compiler/plugin.json b/plugin-dist/pa-ases-blueprint-compiler/plugin.json
+index 2ea86f1..0a25959 100644
+--- a/plugin-dist/pa-ases-blueprint-compiler/plugin.json
++++ b/plugin-dist/pa-ases-blueprint-compiler/plugin.json
+@@ -1,7 +1,7 @@
+ {
+   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+   "name": "pa-ases-blueprint-compiler",
+-  "version": "0.4.0",
++  "version": "0.5.0",
+   "description": "Turns an Owner's multi-turn chat, attachments and decisions into four PACK documents, a digest-bound bundle and a DAG, with explicit DISCOVERY / COMPILE / REVISE modes.",
+   "author": {
+     "name": "PA-ASES Owner"
+diff --git a/plugin-dist/pa-ases-blueprint-compiler/skills/blueprint-compile/SKILL.md b/plugin-dist/pa-ases-blueprint-compiler/skills/blueprint-compile/SKILL.md
+index ca7883f..301f497 100644
+--- a/plugin-dist/pa-ases-blueprint-compiler/skills/blueprint-compile/SKILL.md
++++ b/plugin-dist/pa-ases-blueprint-compiler/skills/blueprint-compile/SKILL.md
+@@ -82,3 +82,9 @@ T02	T01
+ - `references/manifest.json` 不在時是可記錄的缺口，不得因此拒絕整份 COMPILE。
+ - 無權讀取或未經核准的附件：不讀、不猜。
+ - 不得自行施工、不得冒充 Builder 收據、不得標示產品合格。
++
++## v1 Blueprint Compiler runtime（canonical owner）
++
++`pa_ases.oirp_v1` 提供 Owner/assistant role 防升級、來源 ledger、三條增量路徑、五種
++編譯邏輯路徑與 delta impact；`pa_ases.compiler_v1` 提供六 payload bundle 驗證、
++legacy reader projection 與非破壞性 migration。AES 只保留薄 adapter 與控制面 gate。
+diff --git a/plugin-dist/pa-ases-blueprint-compiler/skills/owner-intent-reconstruct/SKILL.md b/plugin-dist/pa-ases-blueprint-compiler/skills/owner-intent-reconstruct/SKILL.md
+index 945ea22..6df11e2 100644
+--- a/plugin-dist/pa-ases-blueprint-compiler/skills/owner-intent-reconstruct/SKILL.md
++++ b/plugin-dist/pa-ases-blueprint-compiler/skills/owner-intent-reconstruct/SKILL.md
+@@ -20,3 +20,8 @@ description: OIRP（Owner Intent Reconstruction & Preservation）runtime：在 D
+ 
+ ## 輸出
+ - `OIRP-ATOMS.jsonl`、`OIRP-COVERAGE.json`（source/semantic/body 分母分開）、`OIRP-CR-OPEN.md`；交回 `blueprint-compile` 與 CKRS AIKD handoff。
++
++## v1 runtime
++- `pa_ases.oirp_v1.ingest_sources` 保存逐條 role/supersedes/sha256，AI 建議不得升為 explicit；
++  `route_request` 與 `delta_impact` 服務 Native Direct／Contract Projection／Delta Revision
++  及五種編譯路徑；`pa_ases.compiler_v1` 負責 CANONICAL bundle 驗證與 legacy migration。
+diff --git a/plugin-dist/pa-ases-fde-stack.zip b/plugin-dist/pa-ases-fde-stack.zip
+index d49b14bdeca5b0f7356d35e1895ebb325efefcf9..f3c2069368705e3293c62989c14c2d14c1d8c4d0 100644
+GIT binary patch
+delta 6227
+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
+
+delta 5668
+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
+LqBpYq)8fAX<vXHq
+
+diff --git a/plugin-dist/pa-ases-fde-stack/plugin.json b/plugin-dist/pa-ases-fde-stack/plugin.json
+index e6ca051..3e2df7d 100644
+--- a/plugin-dist/pa-ases-fde-stack/plugin.json
++++ b/plugin-dist/pa-ases-fde-stack/plugin.json
+@@ -1,7 +1,7 @@
+ {
+   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+   "name": "pa-ases-fde-stack",
+-  "version": "0.2.0",
++  "version": "0.4.0",
+   "description": "Runs the PA-ASES builder loop on the host's native Goal/Plan: real implementation and runs, project-native tests plus fresh review, exact-set evidence when required, and private delivery with LKG rollback.",
+   "author": {
+     "name": "PA-ASES Owner"
+diff --git a/plugin-dist/pa-ases-fde-stack/skills/fde-assure/SKILL.md b/plugin-dist/pa-ases-fde-stack/skills/fde-assure/SKILL.md
+index c9367fc..f3b73dc 100644
+--- a/plugin-dist/pa-ases-fde-stack/skills/fde-assure/SKILL.md
++++ b/plugin-dist/pa-ases-fde-stack/skills/fde-assure/SKILL.md
+@@ -34,3 +34,5 @@ python -m pa_ases assure-consume --receipt <receipt.json> --exact <ids> --subjec
+   不自建替代權威、不把簽章當成內容真實。
+ - 失敗 raw 與未解 finding 原樣保留；不得用新 PASS 掩蓋。
+ - 證據不跨宿主、不跨版本借用；Work 未證不得借 Codex 的結果。
++- v1 A1/A2 pytest summary 規則（尾隨非摘要行拒絕、decorated/ANSI summary 正規化）由
++  `pa_ases.assure_v1` 擁有；九閘聚合 receipt 由 `pa_ases.fde_v1.nine_gate_receipt` 擁有。
+diff --git a/plugin-dist/pa-ases-fde-stack/skills/fde-deliver/SKILL.md b/plugin-dist/pa-ases-fde-stack/skills/fde-deliver/SKILL.md
+index 4606398..75133c4 100644
+--- a/plugin-dist/pa-ases-fde-stack/skills/fde-deliver/SKILL.md
++++ b/plugin-dist/pa-ases-fde-stack/skills/fde-deliver/SKILL.md
+@@ -45,3 +45,5 @@ python -m pa_ases doctor --ambp <AMBP> --repo <checkout> --private <install> \
+ - digest 不同、無適用證據、無安裝權限、回復失敗 → `HOLD`，不得用舊收據沿用。
+ - 不得把未驗 scope 寫成完整交付；不得在交付包放入憑證、私料或未核准資料。
+ - 作品授權、外部獨立評測、J5／宿主簽章屬可選待辦，不阻斷本地全功能使用；正式 promotion 由 Owner 裁決。
++- v1 `pa_ases.delivery_v1` 是 SHA256SUMS、版本化 plugin ZIP 安全解壓/install/readback
++  與 LKG rollback 的 canonical FDE 實作；AES release 以薄 adapter 呼叫，不另存平行副本。
+diff --git a/plugin-dist/pa-ases-fde-stack/skills/fde-rca/SKILL.md b/plugin-dist/pa-ases-fde-stack/skills/fde-rca/SKILL.md
+index 7cfa743..0fbb353 100644
+--- a/plugin-dist/pa-ases-fde-stack/skills/fde-rca/SKILL.md
++++ b/plugin-dist/pa-ases-fde-stack/skills/fde-rca/SKILL.md
+@@ -18,3 +18,6 @@ description: RCA Specialist runtime：R0–R3 根因分診、重現、競爭假
+ ## 邊界
+ - 原 Oracle／expected／holdout 不動；原工程 hash 保持不變；修補由 Main 在 candidate branch 實作並跑同 oracle 回歸。
+ - runtime 已實作於 `pa_ases.rca` 與 `.codex/agents/rca_investigator.toml`；CLI：`python -m pa_ases rca-record --input <case.json>`、`python -m pa_ases rca-handoff --record <record.json> --fix <fix.json>`；證據不足維持 `UNVERIFIED`。
++- v1 邊界契約由 `pa_ases.fde_v1` 擁有：R0–R3/classification、UNKNOWN 需 reversible
++  single change、evidence/counterevidence/hypotheses/rounds 上限與九閘聚合 receipt；
++  AES 只保留介面，不再在 control plane 重寫 FDE 規則。
+diff --git a/plugin-dist/pa-ases-fde-stack/skills/fde-sbb/SKILL.md b/plugin-dist/pa-ases-fde-stack/skills/fde-sbb/SKILL.md
+index 08dcb8a..8e399a9 100644
+--- a/plugin-dist/pa-ases-fde-stack/skills/fde-sbb/SKILL.md
++++ b/plugin-dist/pa-ases-fde-stack/skills/fde-sbb/SKILL.md
+@@ -20,3 +20,7 @@ description: SBB（Search Before Build）runtime：以 Named→Selected→Qualif
+ ## Runtime API
+ 
+ `pa_ases.sbb` 提供 `new_ledger`、`discover`、`select`、`qualify`、`activate`、`reassess`、`reevaluate`、`rollback`、`write_decisions`；嚴格拒絕跳階、缺 pin/license/smoke/exit/grant 與任何自動安裝副作用。
++
++v1 shared SBB 決策 registry 與 Compiler/FDE 同 digest 雙消費契約由 `pa_ases.sbb_v1`
++擁有（`validate_decision`、`validate_registry_collection`、`verify_dual_consumption`、
++`validate_trc_install`）；AES 只保留介面與 release gate。
+diff --git a/scripts/build-plugins.py b/scripts/build-plugins.py
+index 56af0f3..6243a38 100644
+--- a/scripts/build-plugins.py
++++ b/scripts/build-plugins.py
+@@ -25,7 +25,7 @@ PLUGINS = {
+                             "DISCOVERY / COMPILE / REVISE modes."),
+         "category": "Developer Tools",
+         "defaultPrompt": "Compile my requirements into a PA-ASES blueprint bundle.",
+-        "version": "0.4.0",
++        "version": "0.5.0",
+         "skills": [("blueprint-compile", "core/skills/blueprint-compile/SKILL.md"), ("owner-intent-reconstruct", "core/skills/owner-intent-reconstruct/SKILL.md"), ("comparative-evaluation", "core/skills/comparative-evaluation/SKILL.md")],
+         "refs": ["core/policies/authority.md", "core/policies/qualification.md", "core/manifest.json"],
+     },
+@@ -38,7 +38,7 @@ PLUGINS = {
+                             "with LKG rollback."),
+         "category": "Developer Tools",
+         "defaultPrompt": "Run fde-execute on the imported bundle and report the next READY slice.",
+-        "version": "0.2.0",
++        "version": "0.4.0",
+         "skills": [
+             ("fde-execute", "core/skills/fde-execute/SKILL.md"),
+             ("fde-assure", "core/skills/fde-assure/SKILL.md"),
+diff --git a/src/pa_ases/assure.py b/src/pa_ases/assure.py
+index 66151e2..9b5e851 100644
+--- a/src/pa_ases/assure.py
++++ b/src/pa_ases/assure.py
+@@ -423,3 +423,13 @@ def verify_producer(receipt: dict, *, expected_producer: str, expected_subject:
+         problems.append("SELF_CLAIM_PRESENT")
+     return {"ok": not problems, "problems": problems,
+             "producer": prod.get("tool"), "enforcement": prod.get("enforcement")}
++
++
++# Canonical v1 A1/A2 pytest-summary hardening owned by FDE Assure.
++from .assure_v1 import (  # noqa: E402,F401
++    ANSI_RE,
++    SUMMARYISH_RE,
++    SUMMARY_RE,
++    _undecorate,
++    pytest_summary_allowed,
++)
+diff --git a/src/pa_ases/assure_v1.py b/src/pa_ases/assure_v1.py
+new file mode 100644
+index 0000000..b38f8ca
+--- /dev/null
++++ b/src/pa_ases/assure_v1.py
+@@ -0,0 +1,60 @@
++"""PA-ASES FDE canonical pytest-summary hardening (A1/A2) for Assure.
++
++A1: the final summary must be the last non-empty, undecorated line.
++A2: pytest's ``==== ... ====`` framing and ANSI colour codes are accepted.
++"""
++from __future__ import annotations
++
++import re
++
++
++SUMMARY_RE = re.compile(
++    r"^(\d+) passed(?:, (\d+) skipped)?(?:, (\d+) failed)?(?:, (\d+) errors?)?"
++    r"(?:, (\d+) warnings?)?(?:, (\d+) xfailed)?(?:, (\d+) xpassed)?"
++    r" in [0-9.]+s(?: \([0-9:]+\))?$")
++ANSI_RE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
++SUMMARYISH_RE = re.compile(
++    r"^(?=[^\n]*\bin [0-9.]+s(?: \([0-9:]+\))?$)"
++    r"[^\n]*\b\d+ (?:passed|failed|errors?|skipped|deselected|xfailed|xpassed|warnings?|reruns?)\b"
++    r"[^\n]*$")
++
++
++def _undecorate(line: str) -> str:
++    """Normalize pytest's optional '==== ... ====' framing (A2)."""
++    text = line.strip()
++    if text.startswith("="):
++        text = text.lstrip("=").strip()
++    if text.endswith("="):
++        text = text.rstrip("=").strip()
++    return text
++
++
++def pytest_summary_allowed(text: str, allowed_summaries) -> bool:
++    """Strictly validate a pytest log summary against allowed passed/skipped."""
++    lines = [ANSI_RE.sub("", ln).strip() for ln in text.splitlines() if ln.strip()]
++    for ln in lines:
++        if re.match(r"^(?:=+\s*)?(?:FAILED|ERROR)\b", ln):
++            return False
++        if "short test summary info" in ln:
++            return False
++    undecorated = [_undecorate(ln) for ln in lines]
++    summary_like = [
++        (i, ln) for i, ln in enumerate(undecorated)
++        if SUMMARYISH_RE.match(ln)
++    ]
++    if len(summary_like) != 1:
++        return False
++    summary_index, summary_line = summary_like[0]
++    # A1: the summary must be the final non-empty line.
++    if summary_index != len(lines) - 1:
++        return False
++    match = SUMMARY_RE.match(summary_line)
++    if not match:
++        return False
++    not_passed = sum(int(match.group(i) or 0) for i in (3, 4, 6, 7))
++    if not_passed:
++        return False
++    candidate = f"{match.group(1)} passed"
++    if match.group(2):
++        candidate += f", {match.group(2)} skipped"
++    return candidate in allowed_summaries
+diff --git a/src/pa_ases/compiler.py b/src/pa_ases/compiler.py
+index 3711946..051a631 100644
+--- a/src/pa_ases/compiler.py
++++ b/src/pa_ases/compiler.py
+@@ -115,6 +115,12 @@ def _pack04(mission: str, sources: dict, dag_rows: list[dict]) -> str:
+     lines += ["", "## 驗收", ""]
+     for case in sources.get("acceptance_cases", []):
+         lines.append(f"- `{case['id']}`：{case['expected']}")
++    sbb = [c for c in sources.get("contracts", [])
++           if str(c.get("name", "")).startswith("SBB_DECISION:")]
++    if sbb:
++        lines += ["", "## SBB decision consumption（PACK03→PACK04 投影）", ""]
++        for c in sbb:
++            lines.append(f"- `{c['name']}`：{c['rule']}")
+     return "\n".join(lines) + "\n"
+ 
+ 
+diff --git a/src/pa_ases/compiler_v1.py b/src/pa_ases/compiler_v1.py
+new file mode 100644
+index 0000000..1a65ae5
+--- /dev/null
++++ b/src/pa_ases/compiler_v1.py
+@@ -0,0 +1,244 @@
++"""PA-ASES Blueprint Compiler canonical AMBP 2.0 bundle/compiler v1 contract implementation."""
++from __future__ import annotations
++
++import hashlib
++import json
++import re
++import shutil
++import tempfile
++from pathlib import Path
++
++from .v1_common import canonical_digest
++from .oirp_v1 import COMPILE_PATHS, delta_impact, route_request
++
++REQUIRED_ROLES = {
++    "pack01": "packs/01-intent-outcomes.md",
++    "pack02": "packs/02-domain-requirements.md",
++    "pack03": "packs/03-architecture-contracts.md",
++    "pack04": "packs/04-implementation-verification.md",
++    "dag": "dag.tsv",
++    "discovery": "discovery.json",
++}
++CLAIM_CEILING = "TEST_ENV_ONLY"
++
++
++class CompilerV1Error(Exception):
++    def __init__(self, code: str, message: str):
++        super().__init__(message)
++        self.code = code
++        self.message = message
++
++
++def _sha(path: Path) -> str:
++    return hashlib.sha256(path.read_bytes()).hexdigest()
++
++
++def _content_digest(bundle: dict) -> str:
++    obj = {k: v for k, v in bundle.items() if k not in ("bundle_digest", "content_digest", "created_at")}
++    return canonical_digest(obj)
++
++
++def _bundle_digest(bundle: dict) -> str:
++    obj = {k: v for k, v in bundle.items() if k != "bundle_digest"}
++    return canonical_digest(obj)
++
++
++def _split_deps(value: str) -> list[str]:
++    return [x.strip() for x in re.split(r"[,;]", value or "") if x.strip()]
++
++
++def validate_bundle_v1(bundle_dir: str | Path, *, require_exact_six: bool = True,
++                       require_open: bool = False) -> dict:
++    """Fail-closed validation of the six-payload AMBP bundle."""
++    root = Path(bundle_dir).resolve()
++    bundle_path = root / "bundle.json"
++    if not bundle_path.is_file():
++        raise CompilerV1Error("MISSING_MEMBER", "bundle.json 不存在")
++    try:
++        bundle = json.loads(bundle_path.read_text(encoding="utf-8-sig"))
++    except Exception as exc:  # noqa: BLE001
++        raise CompilerV1Error("SCHEMA_UNSUPPORTED", f"bundle.json 無效：{exc}") from exc
++    if not isinstance(bundle, dict) or bundle.get("schema_version") != 1:
++        raise CompilerV1Error("SCHEMA_UNSUPPORTED", "bundle schema_version 必須是 1")
++    for key in ("mission_id", "revision", "base_ref", "target_ref", "acceptance_ref",
++                "scope_ref", "scope_state", "files", "bundle_digest", "content_digest"):
++        if not bundle.get(key):
++            raise CompilerV1Error("SCHEMA_UNSUPPORTED", f"bundle 缺少必要欄位：{key}")
++    if bundle["scope_state"] not in ("OPEN", "HOLD"):
++        raise CompilerV1Error("SCHEMA_UNSUPPORTED", "scope_state 必須是 OPEN 或 HOLD")
++    if require_open and bundle["scope_state"] != "OPEN":
++        raise CompilerV1Error("SCOPE_HOLD", "scope_state=HOLD 不可施工")
++    files = bundle.get("files")
++    if not isinstance(files, list) or not files:
++        raise CompilerV1Error("MISSING_MEMBER", "files 不可為空")
++    seen: set[str] = set()
++    roles: dict[str, str] = {}
++    for item in files:
++        if not isinstance(item, dict):
++            raise CompilerV1Error("SCHEMA_UNSUPPORTED", "files 成員必須是物件")
++        rel = item.get("path")
++        role = item.get("role")
++        sha = item.get("sha256")
++        if not isinstance(rel, str) or not rel or rel.startswith("/") or ".." in Path(rel).parts:
++            raise CompilerV1Error("UNSAFE_MEMBER_PATH", f"不安全成員路徑：{rel!r}")
++        if rel in seen:
++            raise CompilerV1Error("DUPLICATE_MEMBER", f"重複成員：{rel}")
++        seen.add(rel)
++        if not isinstance(role, str) or not role:
++            raise CompilerV1Error("MISSING_MEMBER_ROLE", f"{rel} 缺 role")
++        if not isinstance(sha, str) or len(sha) != 64:
++            raise CompilerV1Error("DIGEST_MISMATCH", f"{rel} sha256 無效")
++        p = root / rel
++        if not p.is_file():
++            raise CompilerV1Error("MISSING_MEMBER", f"缺少成員：{rel}")
++        actual = _sha(p)
++        if actual != sha:
++            raise CompilerV1Error("DIGEST_MISMATCH", f"{rel} sha 不符")
++        roles[role] = rel
++    for role, expected_rel in REQUIRED_ROLES.items():
++        if role not in roles or roles[role] != expected_rel:
++            raise CompilerV1Error("MISSING_MEMBER", f"缺少或錯置必須成員：{role} -> {expected_rel}")
++    actual_files = sorted(
++        p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()
++    )
++    expected_files = sorted(list(seen) + ["bundle.json"])
++    if require_exact_six:
++        if len(files) != 6:
++            raise CompilerV1Error("UNEXPECTED_MEMBER", "v1 bundle 必須恰有六個成員")
++        if sorted(roles.values()) != sorted(REQUIRED_ROLES.values()):
++            raise CompilerV1Error("UNEXPECTED_MEMBER", "v1 bundle 成員角色不符")
++        extra = [x for x in actual_files if x not in expected_files]
++        if extra:
++            raise CompilerV1Error("UNEXPECTED_MEMBER", f"bundle 目錄有多餘檔案：{extra}")
++        missing = [x for x in expected_files if x not in actual_files]
++        if missing:
++            raise CompilerV1Error("MISSING_MEMBER", f"bundle 目錄缺檔案：{missing}")
++    if _content_digest(bundle) != bundle["content_digest"]:
++        raise CompilerV1Error("DIGEST_MISMATCH", "content_digest 不符")
++    if _bundle_digest(bundle) != bundle["bundle_digest"]:
++        raise CompilerV1Error("DIGEST_MISMATCH", "bundle_digest 不符")
++    dag_path = root / "dag.tsv"
++    lines = [ln for ln in dag_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
++    if not lines or lines[0].split("\t")[:2] != ["task_id", "depends_on"]:
++        raise CompilerV1Error("SCHEMA_UNSUPPORTED", "dag.tsv 表頭不符")
++    task_ids = []
++    for ln in lines[1:]:
++        cols = ln.split("\t")
++        if len(cols) < 2 or not cols[0].strip():
++            raise CompilerV1Error("SCHEMA_UNSUPPORTED", "dag.tsv 列格式不符")
++        task_ids.append(cols[0].strip())
++    if len(task_ids) != len(set(task_ids)):
++        raise CompilerV1Error("DAG_DUPLICATE", "dag.tsv task_id 重複")
++    known = set(task_ids)
++    for ln in lines[1:]:
++        cols = ln.split("\t")
++        deps = _split_deps(cols[1])
++        if any(d not in known for d in deps):
++            raise CompilerV1Error("DAG_UNKNOWN_DEPENDENCY", f"未知依賴：{cols[0]}")
++    # cycle check
++    graph = {ln.split("\t")[0].strip(): _split_deps(ln.split("\t")[1])
++             for ln in lines[1:]}
++    visiting, visited = set(), set()
++    def dfs(node: str) -> None:
++        if node in visiting:
++            raise CompilerV1Error("DAG_CYCLE", "dag.tsv 有 cycle")
++        if node in visited:
++            return
++        visiting.add(node)
++        for dep in graph.get(node, []):
++            dfs(dep)
++        visiting.remove(node)
++        visited.add(node)
++    for node in graph:
++        dfs(node)
++    return {
++        "schema_version": 1,
++        "kind": "AES_V1_COMPILER_BUNDLE_RECEIPT",
++        "ok": True,
++        "bundle_digest": bundle["bundle_digest"],
++        "content_digest": bundle["content_digest"],
++        "revision": bundle["revision"],
++        "scope_state": bundle["scope_state"],
++        "member_count": len(files),
++        "dag_tasks": len(task_ids),
++        "roles": roles,
++        "claim_ceiling": CLAIM_CEILING,
++    }
++
++
++def legacy_reader_projection(bundle_dir: str | Path) -> dict:
++    """Read a v1 bundle with a legacy five-member reader projection."""
++    root = Path(bundle_dir)
++    receipt = validate_bundle_v1(root, require_exact_six=False)
++    bundle = json.loads((root / "bundle.json").read_text(encoding="utf-8-sig"))
++    allowed = {"pack01", "pack02", "pack03", "pack04", "dag"}
++    files = [x for x in bundle["files"] if x.get("role") in allowed]
++    if {x["role"] for x in files} != allowed:
++        raise CompilerV1Error("LEGACY_READER_INCOMPATIBLE", "舊 reader 無法投影五個基本成員")
++    return {
++        "schema_version": 1,
++        "kind": "AES_V1_LEGACY_READER_PROJECTION",
++        "revision": bundle["revision"],
++        "members": {x["role"]: x["path"] for x in files},
++        "unknown_fields_ignored": True,
++        "sixth_payload_ignored_only_by_legacy_reader": True,
++        "source_bundle_digest": receipt["bundle_digest"],
++        "claim_ceiling": CLAIM_CEILING,
++    }
++
++
++def compile_path_receipt(bundle_dir: str | Path, *, route: str, compile_path: str,
++                         change: dict | None = None) -> dict:
++    """Exercise one of the five compiler logic paths on a canonical bundle."""
++    if compile_path not in COMPILE_PATHS:
++        raise CompilerV1Error("COMPILE_PATH_INVALID", f"未知編譯路徑：{compile_path}")
++    routed = route_request(route, compile_path)
++    base_receipt = validate_bundle_v1(bundle_dir)
++    base = json.loads((Path(bundle_dir) / "bundle.json").read_text(encoding="utf-8-sig"))
++    affected = None
++    if compile_path in ("REVISE", "DELTA", "RCA_REBUILD"):
++        change = change or {"requirement_ids": [], "change_reason": compile_path}
++        sources_path = Path(bundle_dir).parent / "sources.json"
++        if sources_path.is_file():
++            sources = json.loads(sources_path.read_text(encoding="utf-8-sig"))
++        else:
++            sources = base
++        affected = delta_impact(sources, change)
++    return {
++        "schema_version": 1,
++        "kind": "AES_V1_COMPILER_PATH_RECEIPT",
++        "ok": True,
++        "route": routed["route"],
++        "compile_path": compile_path,
++        "bundle_digest": base_receipt["bundle_digest"],
++        "revision": base_receipt["revision"],
++        "delta_impact": affected,
++        "claim_ceiling": CLAIM_CEILING,
++    }
++
++
++def migrate_legacy_bundle(legacy_dir: str | Path, out_dir: str | Path) -> dict:
++    """Copy a legacy bundle into a fresh v1 directory without mutating input."""
++    src = Path(legacy_dir).resolve()
++    dst = Path(out_dir).resolve()
++    if src == dst:
++        raise CompilerV1Error("SAME_PATH", "migration 不得原地覆寫舊 bundle")
++    if dst.exists():
++        raise CompilerV1Error("OUT_EXISTS", f"輸出路徑已存在：{dst}")
++    shutil.copytree(src, dst)
++    bundle_path = dst / "bundle.json"
++    bundle = json.loads(bundle_path.read_text(encoding="utf-8-sig"))
++    # Legacy bundle may contain only four packs + dag.  Keep bytes intact and
++    # write a migration receipt rather than inventing missing discovery.
++    roles = {x.get("role") for x in bundle.get("files", [])}
++    if "discovery" not in roles:
++        receipt = {
++            "schema_version": 1,
++            "kind": "AES_V1_LEGACY_BUNDLE_MIGRATION",
++            "status": "LEGACY_READABLE_NEEDS_DISCOVERY",
++            "source_bundle_digest": bundle.get("bundle_digest"),
++            "missing_role": "discovery",
++            "claim_ceiling": CLAIM_CEILING,
++        }
++        return receipt
++    return validate_bundle_v1(dst, require_exact_six=False)
+diff --git a/src/pa_ases/delivery_v1.py b/src/pa_ases/delivery_v1.py
+new file mode 100644
+index 0000000..51066f6
+--- /dev/null
++++ b/src/pa_ases/delivery_v1.py
+@@ -0,0 +1,282 @@
++"""PA-ASES FDE Stack canonical versioned delivery/SHA256SUMS/LKG implementation."""
++from __future__ import annotations
++
++import hashlib
++import json
++import os
++import shutil
++import subprocess
++import tempfile
++import zipfile
++from datetime import datetime, timezone
++from pathlib import Path, PurePosixPath
++
++from .v1_common import canonical_digest
++
++CLAIM_CEILING = "TEST_ENV_ONLY"
++
++
++class DeliveryError(Exception):
++    def __init__(self, code: str, message: str):
++        super().__init__(message)
++        self.code = code
++        self.message = message
++
++
++def _now() -> str:
++    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
++
++
++def sha256_file(path: str | Path) -> str:
++    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
++
++
++def _safe_member(name: str) -> str:
++    if not isinstance(name, str) or not name:
++        raise DeliveryError("UNSAFE_ARCHIVE_PATH", "空的 archive member")
++    norm = name.replace("\\", "/")
++    if norm.startswith("/") or (len(norm) > 1 and norm[1] == ":"):
++        raise DeliveryError("UNSAFE_ARCHIVE_PATH", f"archive 絕對路徑：{name}")
++    parts = PurePosixPath(norm).parts
++    if any(p in ("..", "") for p in parts):
++        raise DeliveryError("UNSAFE_ARCHIVE_PATH", f"archive 路徑跳脫：{name}")
++    return "/".join(p for p in parts if p != ".")
++
++
++def build_sha256sums(root: str | Path, out: str | Path | None = None,
++                     *, exclude: tuple[str, ...] = ("SHA256SUMS.txt",)) -> str:
++    base = Path(root).resolve()
++    lines = []
++    for path in sorted(base.rglob("*")):
++        if not path.is_file() or "__pycache__" in path.parts or path.suffix == ".pyc":
++            continue
++        rel = path.relative_to(base).as_posix()
++        if rel in exclude:
++            continue
++        lines.append(f"{sha256_file(path)}  {rel}")
++    text = "\n".join(lines) + ("\n" if lines else "")
++    if out is not None:
++        Path(out).write_text(text, encoding="utf-8")
++    return text
++
++
++def verify_sha256sums(sums_path: str | Path) -> dict:
++    path = Path(sums_path).resolve()
++    root = path.parent
++    errors = []
++    count = 0
++    if not path.is_file():
++        raise DeliveryError("SUMS_MISSING", f"缺少 SHA256SUMS：{path}")
++    for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
++        if not line.strip():
++            continue
++        parts = line.split("  ", 1)
++        if len(parts) != 2 or len(parts[0]) != 64:
++            errors.append(f"BAD_LINE:{lineno}")
++            continue
++        want, rel = parts
++        try:
++            _safe_member(rel)
++        except DeliveryError:
++            errors.append(f"UNSAFE_PATH:{rel}")
++            continue
++        p = root / rel
++        if not p.is_file():
++            errors.append(f"MISSING:{rel}")
++            continue
++        if sha256_file(p) != want:
++            errors.append(f"MISMATCH:{rel}")
++        count += 1
++    return {
++        "schema_version": 1,
++        "kind": "AES_V1_SHA256SUMS_VERIFICATION",
++        "ok": not errors,
++        "files_verified": count,
++        "errors": errors,
++        "claim_ceiling": CLAIM_CEILING,
++    }
++
++
++def _extract_archive(archive: Path, target: Path) -> list[dict]:
++    files = []
++    with zipfile.ZipFile(archive) as zf:
++        names = [n for n in zf.namelist() if not n.endswith("/")]
++        for name in names:
++            rel = _safe_member(name)
++            dest = target / rel
++            dest.parent.mkdir(parents=True, exist_ok=True)
++            data = zf.read(name)
++            dest.write_bytes(data)
++            files.append({"path": rel, "bytes": len(data),
++                          "sha256": hashlib.sha256(data).hexdigest()})
++    return sorted(files, key=lambda x: x["path"])
++
++
++def install_plugin(archive: str | Path, dest_root: str | Path,
++                   *, expected_version: str | None = None) -> dict:
++    archive = Path(archive).resolve()
++    root = Path(dest_root).resolve()
++    if not archive.is_file():
++        raise DeliveryError("ARCHIVE_MISSING", f"找不到 archive：{archive}")
++    root.mkdir(parents=True, exist_ok=True)
++    installed = root / "installed"
++    lkg = root / "installed.lkg"
++    archive_sha = sha256_file(archive)
++    prev_receipt_path = installed / "install-receipt.json"
++    prev_version = None
++    prev_sha = None
++    if prev_receipt_path.is_file():
++        try:
++            prev = json.loads(prev_receipt_path.read_text(encoding="utf-8-sig"))
++            prev_version = prev.get("version")
++            prev_sha = prev.get("archive_sha256")
++        except Exception:  # noqa: BLE001
++            prev = {}
++    if installed.is_dir() and prev_sha == archive_sha and (
++        expected_version is None or prev_version == expected_version
++    ):
++        return {
++            "schema_version": 1,
++            "kind": "AES_V1_INSTALL_RECEIPT",
++            "ok": True,
++            "reused": True,
++            "version": prev_version,
++            "archive_sha256": archive_sha,
++            "install_dir": str(installed),
++            "claim_ceiling": CLAIM_CEILING,
++        }
++    with tempfile.TemporaryDirectory(prefix="aes-v1-install-", dir=str(root)) as td:
++        extract_dir = Path(td) / "new"
++        extract_dir.mkdir()
++        files = _extract_archive(archive, extract_dir)
++        manifest_path = extract_dir / "plugin.json"
++        if not manifest_path.is_file():
++            # AES release archive root is aes/plugin.json
++            candidates = list(extract_dir.glob("*/plugin.json"))
++            if len(candidates) == 1:
++                manifest_path = candidates[0]
++        if not manifest_path.is_file():
++            raise DeliveryError("PLUGIN_MANIFEST_MISSING", "archive 缺少 plugin.json")
++        manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
++        version = str(manifest.get("version") or "")
++        if expected_version is not None and version != expected_version:
++            raise DeliveryError(
++                "VERSION_MISMATCH",
++                f"archive version={version} expected={expected_version}",
++            )
++        if installed.is_dir():
++            if lkg.exists():
++                shutil.rmtree(lkg)
++            shutil.move(str(installed), str(lkg))
++        shutil.move(str(extract_dir), str(installed))
++    readback = []
++    for item in files:
++        p = installed / item["path"]
++        if not p.is_file():
++            raise DeliveryError("READBACK_MISSING", f"安裝後缺檔：{item['path']}")
++        actual = sha256_file(p)
++        if actual != item["sha256"]:
++            raise DeliveryError("READBACK_MISMATCH", f"安裝後 hash 不符：{item['path']}")
++        readback.append({"path": item["path"], "sha256": actual, "ok": True})
++    receipt = {
++        "schema_version": 1,
++        "kind": "AES_V1_INSTALL_RECEIPT",
++        "ok": True,
++        "version": version,
++        "archive": str(archive),
++        "archive_sha256": archive_sha,
++        "archive_bytes": archive.stat().st_size,
++        "install_dir": str(installed),
++        "files": len(readback),
++        "readback": readback,
++        "readback_digest": canonical_digest(readback),
++        "previous_version": prev_version,
++        "lkg_dir": str(lkg) if lkg.is_dir() else None,
++        "installed_at": _now(),
++        "claim_ceiling": CLAIM_CEILING,
++        "host_authenticity_verified": False,
++    }
++    receipt["receipt_digest"] = canonical_digest(receipt)
++    (installed / "install-receipt.json").write_text(
++        json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
++    )
++    return receipt
++
++
++def verify_install(dest_root: str | Path, *, expected_version: str | None = None,
++                   run_entrypoint: bool = True) -> dict:
++    root = Path(dest_root).resolve()
++    installed = root / "installed"
++    receipt_path = installed / "install-receipt.json"
++    if not receipt_path.is_file():
++        raise DeliveryError("INSTALL_RECEIPT_MISSING", "install-receipt.json 不存在")
++    receipt = json.loads(receipt_path.read_text(encoding="utf-8-sig"))
++    if receipt.get("kind") != "AES_V1_INSTALL_RECEIPT" or receipt.get("ok") is not True:
++        raise DeliveryError("INSTALL_RECEIPT_INVALID", "install receipt 無效")
++    body = {k: v for k, v in receipt.items() if k != "receipt_digest"}
++    if receipt.get("receipt_digest") != canonical_digest(body):
++        raise DeliveryError("INSTALL_RECEIPT_INVALID", "install receipt digest 不符")
++    if expected_version is not None and receipt.get("version") != expected_version:
++        raise DeliveryError("VERSION_MISMATCH", "安裝版本不符")
++    checked = 0
++    for item in receipt.get("readback") or []:
++        p = installed / _safe_member(item["path"])
++        if not p.is_file() or sha256_file(p) != item["sha256"]:
++            raise DeliveryError("READBACK_MISMATCH", f"readback 不符：{item['path']}")
++        checked += 1
++    cli_candidates = (
++        installed / "aes/scripts/aes_cli.py",
++        installed / "scripts/aes_cli.py",
++        installed / "runtime/scripts/aes_cli.py",
++    )
++    cli = next((p for p in cli_candidates if p.is_file()), cli_candidates[0])
++    cli_output = None
++    if run_entrypoint and cli.is_file():
++        cp = subprocess.run(
++            [os.sys.executable, "-B", str(cli), "version"],
++            capture_output=True, text=True, timeout=30,
++        )
++        if cp.returncode != 0:
++            raise DeliveryError("ENTRYPOINT_FAILED", cp.stderr or cp.stdout)
++        cli_output = json.loads(cp.stdout)
++        if cli_output.get("version") != receipt.get("version"):
++            raise DeliveryError("ENTRYPOINT_VERSION_MISMATCH", str(cli_output))
++    return {
++        "schema_version": 1,
++        "kind": "AES_V1_INSTALL_READBACK",
++        "ok": True,
++        "version": receipt.get("version"),
++        "files_verified": checked,
++        "entrypoint": cli_output,
++        "claim_ceiling": CLAIM_CEILING,
++    }
++
++
++def rollback_install(dest_root: str | Path) -> dict:
++    root = Path(dest_root).resolve()
++    installed = root / "installed"
++    lkg = root / "installed.lkg"
++    if not lkg.is_dir():
++        raise DeliveryError("LKG_MISSING", "沒有 installed.lkg 可回滾")
++    failed = root / "rolled-back"
++    if failed.exists():
++        shutil.rmtree(failed)
++    if installed.exists():
++        shutil.move(str(installed), str(failed))
++    shutil.move(str(lkg), str(installed))
++    receipt = json.loads((installed / "install-receipt.json").read_text(encoding="utf-8-sig"))
++    verification = verify_install(root, expected_version=receipt.get("version"), run_entrypoint=True)
++    out = {
++        "schema_version": 1,
++        "kind": "AES_V1_ROLLBACK_RECEIPT",
++        "ok": True,
++        "rolled_back_to_version": receipt.get("version"),
++        "readback": verification,
++        "rolled_back_from": str(failed),
++        "rolled_back_at": _now(),
++        "claim_ceiling": CLAIM_CEILING,
++    }
++    (root / "rollback-receipt.json").write_text(
++        json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
++    )
++    return out
+diff --git a/src/pa_ases/fde_v1.py b/src/pa_ases/fde_v1.py
+new file mode 100644
+index 0000000..209a2b8
+--- /dev/null
++++ b/src/pa_ases/fde_v1.py
+@@ -0,0 +1,78 @@
++"""PA-ASES FDE Stack canonical bounded RCA and nine-gate contract implementation."""
++from __future__ import annotations
++
++from .v1_common import canonical_digest
++
++CLAIM_CEILING = "TEST_ENV_ONLY"
++RCA_DEPTH_LEVELS = ("R0", "R1", "R2", "R3")
++RCA_CLASSES = ("SPEC", "CODE", "TOOL", "INTENT", "DATA", "HOST", "UNKNOWN")
++NINE_GATES = (
++    "oracle_lock",
++    "exact_case_set",
++    "subject_digest",
++    "raw_exit_zero",
++    "no_skip_or_tamper",
++    "a1_a2_parser",
++    "fresh_review",
++    "claim_ceiling",
++    "final_gate",
++)
++
++
++def validate_rca(record: dict) -> dict:
++    errors: list[str] = []
++    if not isinstance(record, dict):
++        return {"ok": False, "errors": ["RCA_NOT_OBJECT"]}
++    depth = record.get("depth")
++    if depth not in RCA_DEPTH_LEVELS:
++        errors.append("RCA_DEPTH_INVALID")
++    cls = record.get("classification")
++    if cls not in RCA_CLASSES:
++        errors.append("RCA_CLASS_INVALID")
++    if cls == "UNKNOWN" and record.get("reversible") is not True:
++        errors.append("RCA_UNKNOWN_REQUIRES_REVERSIBLE_SINGLE_CHANGE")
++    if not record.get("evidence_refs"):
++        errors.append("RCA_EVIDENCE_REQUIRED")
++    if not isinstance(record.get("counterevidence"), list) or not record.get("counterevidence"):
++        errors.append("RCA_COUNTEREVIDENCE_REQUIRED")
++    if not isinstance(record.get("hypotheses"), list) or not record.get("hypotheses"):
++        errors.append("RCA_HYPOTHESES_REQUIRED")
++    if record.get("cross_role_violation") is True:
++        errors.append("RCA_ROLE_VIOLATION")
++    for key in ("evidence_refs", "counterevidence"):
++        if len(record.get(key) or []) > 20:
++            errors.append(f"RCA_UNBOUNDED:{key}")
++    if record.get("rounds_used") is not None and int(record["rounds_used"]) > 3:
++        errors.append("RCA_ROUNDS_EXCEEDED")
++    return {
++        "ok": not errors,
++        "errors": sorted(set(errors)),
++        "classification": cls,
++        "depth": depth,
++        "claim_ceiling": CLAIM_CEILING,
++        "host_authenticity_verified": False,
++    }
++
++
++def nine_gate_receipt(gates: dict) -> dict:
++    errors = []
++    if not isinstance(gates, dict):
++        return {"ok": False, "errors": ["GATES_NOT_OBJECT"]}
++    for name in NINE_GATES:
++        if gates.get(name) is not True:
++            errors.append(f"GATE_NOT_PASSED:{name}")
++    for name in gates:
++        if name not in NINE_GATES:
++            errors.append(f"UNKNOWN_GATE:{name}")
++    out = {
++        "schema_version": 1,
++        "kind": "AES_V1_FDE_NINE_GATE_RECEIPT",
++        "ok": not errors,
++        "status": "PASS_TESTED" if not errors else "FAIL_CLOSED",
++        "gates_checked": len(NINE_GATES),
++        "errors": sorted(set(errors)),
++        "claim_ceiling": CLAIM_CEILING,
++        "host_authenticity_verified": False,
++    }
++    out["receipt_digest"] = canonical_digest(out)
++    return out
+diff --git a/src/pa_ases/oirp_v1.py b/src/pa_ases/oirp_v1.py
+new file mode 100644
+index 0000000..3440d6d
+--- /dev/null
++++ b/src/pa_ases/oirp_v1.py
+@@ -0,0 +1,237 @@
++"""PA-ASES Blueprint Compiler canonical OIRP v1.0 contract implementation."""
++from __future__ import annotations
++
++import hashlib
++import json
++import re
++from pathlib import Path
++
++from .v1_common import canonical_digest
++
++ROLES = ("explicit", "inferred", "missing", "conflict", "rejected", "delegation")
++ROUTE_PATHS = ("NATIVE_DIRECT", "CONTRACT_PROJECTION", "DELTA_REVISION")
++COMPILE_PATHS = ("CREATE", "COMPILE", "REVISE", "DELTA", "RCA_REBUILD")
++CLAIM_CEILING = "TEST_ENV_ONLY"
++
++
++class OirpError(Exception):
++    def __init__(self, code: str, message: str):
++        super().__init__(message)
++        self.code = code
++        self.message = message
++
++
++def _sha_text(text: str) -> str:
++    return hashlib.sha256(text.encode("utf-8")).hexdigest()
++
++
++def _is_owner_speaker(speaker: str | None) -> bool:
++    if not speaker:
++        return False
++    s = speaker.strip().lower()
++    return s in {"owner", "user", "人類", "使用者"} or s.startswith("owner:")
++
++
++def ingest_sources(sources: dict, *, source_root: str | Path | None = None) -> dict:
++    """Build an append-only OIRP ledger.
++
++    Model/assistant prose is never promoted to an Owner explicit turn.  Missing
++    attachment bytes or hashes are retained as explicit missing items and make
++    the ledger blocked instead of being silently filled.
++    """
++    if not isinstance(sources, dict):
++        raise OirpError("OIRP_SOURCES_INVALID", "sources 必須是 JSON object")
++    root = Path(source_root).resolve() if source_root else None
++    turns = sources.get("turns") or []
++    attachments = sources.get("attachments") or []
++    if not turns:
++        raise OirpError("MISSING_MEMBER", "沒有 Owner 對話來源")
++    ledger_items: list[dict] = []
++    errors: list[str] = []
++    seen_ids: set[str] = set()
++    for idx, turn in enumerate(turns, 1):
++        if not isinstance(turn, dict):
++            raise OirpError("OIRP_TURN_INVALID", f"turn #{idx} 必須是物件")
++        tid = str(turn.get("id") or f"U{idx:02d}")
++        if tid in seen_ids:
++            raise OirpError("OIRP_TURN_DUPLICATE", f"重複 turn id: {tid}")
++        seen_ids.add(tid)
++        role = turn.get("role")
++        if role not in ROLES:
++            # Compatibility with existing sources: owner/assistant speaker
++            # without an explicit role is inferred, never explicit.
++            role = "explicit" if _is_owner_speaker(turn.get("speaker")) and turn.get("speaker_role") == "owner" else "inferred"
++        speaker = str(turn.get("speaker") or "")
++        text = str(turn.get("text") or "")
++        if role == "explicit" and speaker and not _is_owner_speaker(speaker) and speaker.lower() not in {"", "human"}:
++            # An assistant/model suggestion cannot be promoted to explicit.
++            role = "inferred"
++            errors.append(f"AI_SUGGESTION_NOT_OWNER_EXPLICIT:{tid}")
++        if role == "explicit" and not text.strip():
++            errors.append(f"OWNER_TURN_TEXT_EMPTY:{tid}")
++        digest = turn.get("sha256") or _sha_text(text)
++        if not isinstance(digest, str) or len(digest) != 64:
++            errors.append(f"TURN_SHA256_INVALID:{tid}")
++        locator = turn.get("locator") or turn.get("source_locator") or f"turn:{tid}"
++        supersedes = turn.get("supersedes") or []
++        if isinstance(supersedes, str):
++            supersedes = [supersedes]
++        if role == "conflict" and not supersedes:
++            errors.append(f"CONFLICT_SUPERSEDES_MISSING:{tid}")
++        ledger_items.append({
++            "kind": "turn",
++            "id": tid,
++            "speaker": speaker,
++            "role": role,
++            "supersedes": list(supersedes),
++            "sha256": digest,
++            "locator": locator,
++            "text": text,
++        })
++    ledger_attachments: list[dict] = []
++    for idx, att in enumerate(attachments, 1):
++        if not isinstance(att, dict):
++            raise OirpError("OIRP_ATTACHMENT_INVALID", f"attachment #{idx} 必須是物件")
++        aid = str(att.get("id") or f"ATT-{idx}")
++        locator = att.get("locator") or att.get("path") or att.get("name")
++        sha = att.get("sha256")
++        nbytes = att.get("bytes")
++        missing = not (isinstance(sha, str) and len(sha) == 64 and isinstance(nbytes, int) and nbytes >= 0)
++        if not missing and root is not None and isinstance(locator, str):
++            candidate = (root / locator).resolve()
++            if candidate.is_file():
++                actual = hashlib.sha256(candidate.read_bytes()).hexdigest()
++                if actual != sha or candidate.stat().st_size != nbytes:
++                    errors.append(f"ATTACHMENT_BYTES_MISMATCH:{aid}")
++                    missing = True
++        if missing:
++            ledger_attachments.append({
++                "kind": "attachment", "id": aid, "role": "missing",
++                "sha256": None, "bytes": None, "locator": locator,
++                "text": f"附件缺少 bytes/hash：{att.get('name') or att.get('path')}",
++            })
++            errors.append(f"MISSING_MEMBER:attachment:{aid}")
++        else:
++            ledger_attachments.append({
++                "kind": "attachment", "id": aid, "role": "explicit",
++                "sha256": sha, "bytes": nbytes, "locator": locator,
++                "name": att.get("name"),
++            })
++    ledger = {
++        "schema_version": 1,
++        "kind": "AES_V1_OIRP_LEDGER",
++        "mission_id": sources.get("mission_id"),
++        "revision": sources.get("revision"),
++        "turns": ledger_items,
++        "attachments": ledger_attachments,
++        "owner_explicit_count": sum(1 for x in ledger_items if x["role"] == "explicit"),
++        "inferred_count": sum(1 for x in ledger_items if x["role"] == "inferred"),
++        "missing_count": sum(1 for x in ledger_items + ledger_attachments if x["role"] == "missing"),
++        "errors": sorted(set(errors)),
++        "ok": not errors,
++        "claim_ceiling": CLAIM_CEILING,
++        "host_authenticity_verified": False,
++    }
++    ledger["ledger_digest"] = canonical_digest(ledger)
++    return ledger
++
++
++def route_request(route: str, compile_path: str) -> dict:
++    if route not in ROUTE_PATHS:
++        raise OirpError("OIRP_ROUTE_INVALID", f"未知增量路徑：{route}")
++    if compile_path not in COMPILE_PATHS:
++        raise OirpError("OIRP_COMPILE_PATH_INVALID", f"未知編譯邏輯路徑：{compile_path}")
++    return {
++        "schema_version": 1,
++        "kind": "AES_V1_OIRP_ROUTE",
++        "route": route,
++        "compile_path": compile_path,
++        "native_host_authority": True,
++        "second_runtime": False,
++        "claim_ceiling": CLAIM_CEILING,
++    }
++
++
++def _id_list(value) -> list[str]:
++    """Normalize a string/list field of comma/semicolon/newline separated IDs."""
++    if value is None:
++        return []
++    if isinstance(value, str):
++        items = re.split(r"[;,\r\n]+", value)
++    elif isinstance(value, (list, tuple, set)):
++        items = []
++        for item in value:
++            if isinstance(item, str):
++                items.extend(re.split(r"[;,\r\n]+", item))
++    else:
++        return []
++    return [item.strip() for item in items if isinstance(item, str) and item.strip()]
++
++
++def delta_impact(base: dict, change: dict) -> dict:
++    """Compute affected requirements/tasks/cases for a Delta Revision."""
++    if not isinstance(base, dict) or not isinstance(change, dict):
++        raise OirpError("OIRP_DELTA_INVALID", "base/change 必須是物件")
++    changed_ids = set(_id_list(change.get("requirement_ids")))
++    added_ids = set(_id_list(change.get("added_requirements")))
++    removed_ids = set(_id_list(change.get("removed_requirements")))
++    changed_ids.update(added_ids)
++    changed_ids.update(removed_ids)
++    affected_reqs: set[str] = set()
++    reqs = {r.get("id"): r for r in (base.get("requirements") or []) if isinstance(r, dict)}
++    for rid in changed_ids:
++        if isinstance(rid, str) and rid.strip():
++            # Additive requirements do not exist in the base yet, but they are
++            # still an affected requirement and MUST force recompilation.
++            affected_reqs.add(rid)
++    unmapped_added = sorted(rid for rid in added_ids if rid not in reqs)
++    # reverse trace: tasks/ACs directly referencing changed requirements
++    affected_tasks: set[str] = set()
++    affected_cases: set[str] = set()
++    trace = base.get("requirement_traceability") or []
++    for row in trace:
++        if not isinstance(row, dict):
++            continue
++        if row.get("requirement_id") in affected_reqs or row.get("requirement") in affected_reqs:
++            affected_tasks.update(
++                _id_list(row.get("tasks")) or _id_list(row.get("task_ids"))
++            )
++            affected_cases.update(
++                _id_list(row.get("acceptance_cases")) or _id_list(row.get("cases"))
++            )
++    for task in base.get("dag") or []:
++        if not isinstance(task, dict):
++            continue
++        if set(_id_list(task.get("requirement_ids"))) & affected_reqs:
++            tid = task.get("task_id") or task.get("id")
++            if isinstance(tid, str) and tid.strip():
++                affected_tasks.add(tid.strip())
++    # propagate dependencies in DAG
++    children: dict[str, set[str]] = {}
++    for task in base.get("dag") or []:
++        if not isinstance(task, dict):
++            continue
++        tid = task.get("task_id") or task.get("id")
++        if not isinstance(tid, str) or not tid.strip():
++            continue
++        for dep in _id_list(task.get("depends_on")):
++            children.setdefault(dep, set()).add(tid.strip())
++    stack = [t for t in affected_tasks if t]
++    while stack:
++        cur = stack.pop()
++        for child in children.get(cur, set()):
++            if child not in affected_tasks:
++                affected_tasks.add(child)
++                stack.append(child)
++    return {
++        "schema_version": 1,
++        "kind": "AES_V1_DELTA_IMPACT",
++        "changed_requirements": sorted(changed_ids),
++        "unmapped_added_requirements": unmapped_added,
++        "affected_requirements": sorted(affected_reqs),
++        "affected_tasks": sorted(affected_tasks),
++        "affected_cases": sorted(affected_cases),
++        "unaffected_preserved": True,
++        "requires_recompile": bool(affected_reqs or affected_tasks or affected_cases or added_ids or removed_ids),
++        "claim_ceiling": CLAIM_CEILING,
++    }
+diff --git a/src/pa_ases/sbb_v1.py b/src/pa_ases/sbb_v1.py
+new file mode 100644
+index 0000000..788ef23
+--- /dev/null
++++ b/src/pa_ases/sbb_v1.py
+@@ -0,0 +1,630 @@
++"""AES v1.0.0 — ONE shared SBB decision-record registry (REQ-AES-111).
++
++One immutable decision record (same ``decision_id`` / ``output_digest``) must
++be consumed by:
++
++* Blueprint Compiler design — PACK03 and PACK04, and
++* FDE Execute / TRC tool realization.
++
++The module is pure stdlib and side-effect free: SBB never installs a tool.
++TRC installation/enablement requires an explicit grant; consumer receipts are
++verified against the exact decision id and digest.  Synthetic local receipts
++are clearly marked ``TEST_ENV_ONLY`` and never claim host authenticity.
++"""
++from __future__ import annotations
++
++import copy
++import hashlib
++import json
++import re
++from datetime import datetime, timedelta, timezone
++from pathlib import Path
++
++SCHEMA_VERSION = 1
++REGISTRY_KIND = "AES_SBB_DECISION_REGISTRY"
++REGISTRY_ID = "SBB-V1-SHARED"
++DECISION_KIND = "SBB_DECISION_RECORD"
++RECEIPT_KIND = "AES_SBB_CONSUMER_RECEIPT"
++GRANT_KIND = "AES_TRC_CONSUMER_GRANT"
++
++# Compatible with the legacy full_scope.validate_sbb_decision DECISIONS tuple.
++DECISIONS = (
++    "REUSE_AS_IS",
++    "REUSE_WITH_ADAPTER",
++    "REUSE_WITH_EXIT",
++    "BUILD_MINIMUM",
++    "DEFER_NOT_REQUIRED",
++    "BLOCKED",
++)
++CANDIDATE_DISPOSITIONS = DECISIONS + ("ADOPT", "DEFER", "REJECT")
++NON_SELECTED_DECISIONS = ("DEFER_NOT_REQUIRED", "BLOCKED", "DEFER", "REJECT")
++
++STAGES = ("NAMED", "SELECTED", "QUALIFIED", "ACTIVE", "CONSUMED")
++REQUIRED_CONSUMERS = ("PACK03", "PACK04", "FDE_TRC")
++CONSUMER_STAGE = {
++    "PACK03": "DESIGN_COMPILE",
++    "PACK04": "DESIGN_COMPILE",
++    "FDE_TRC": "EXECUTE_TRC",
++}
++CLAIM_CEILING = "TEST_ENV_ONLY"
++
++_HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
++_PENDING_MARKERS = ("PENDING", "NOT_RUN", "TODO", "TBD")
++
++
++def canonical_json(obj) -> str:
++    return json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
++
++
++def canonical_digest(obj) -> str:
++    return hashlib.sha256(canonical_json(obj).encode("utf-8")).hexdigest()
++
++
++def digest_without(obj: dict, key: str) -> str:
++    return canonical_digest({k: v for k, v in obj.items() if k != key})
++
++
++def seal_record(record: dict) -> dict:
++    """Return a copy with ``output_digest`` recomputed over all other fields."""
++    sealed = copy.deepcopy(record)
++    sealed["output_digest"] = digest_without(sealed, "output_digest")
++    return sealed
++
++
++def _text(value) -> bool:
++    return isinstance(value, str) and bool(value.strip())
++
++
++def _nonempty_list(value) -> bool:
++    return isinstance(value, list) and bool(value) and all(_text(v) for v in value)
++
++
++def _is_hex64(value) -> bool:
++    return isinstance(value, str) and bool(_HEX64_RE.match(value))
++
++
++def _is_pending_str(value) -> bool:
++    return isinstance(value, str) and any(m in value.upper() for m in _PENDING_MARKERS)
++
++
++def parse_dt(value):
++    """Parse ISO-8601 UTC timestamps used by evidence artifacts."""
++    if not isinstance(value, str) or not value.strip():
++        return None
++    text = value.strip()
++    if text.endswith("Z"):
++        text = text[:-1] + "+00:00"
++    try:
++        dt = datetime.fromisoformat(text)
++    except ValueError:
++        return None
++    if dt.tzinfo is None:
++        dt = dt.replace(tzinfo=timezone.utc)
++    return dt.astimezone(timezone.utc)
++
++
++def _now_dt(now) -> datetime | None:
++    if now is None:
++        return None
++    if isinstance(now, datetime):
++        return now if now.tzinfo is not None else now.replace(tzinfo=timezone.utc)
++    return parse_dt(now)
++
++
++def source_fingerprint(record: dict) -> str:
++    """Deterministic fingerprint of the bound source refs + sha256 map."""
++    return canonical_digest({
++        "source_refs": record.get("source_refs", []),
++        "source_sha256": record.get("source_sha256", {}),
++    })
++
++
++def _sha256_file(path: Path) -> str:
++    return hashlib.sha256(path.read_bytes()).hexdigest()
++
++
++def load_json(path: str | Path):
++    return json.loads(Path(path).read_text(encoding="utf-8"))
++
++
++def load_registry(path: str | Path) -> dict:
++    return load_json(path)
++
++
++def dump_json(obj) -> str:
++    return json.dumps(obj, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
++
++
++def validate_decision(record: dict, *, now=None, root: str | Path | None = None,
++                      registry: dict | None = None) -> list[str]:
++    """Validate one shared SBB decision record.
++
++    Checks decision_id, output_digest integrity, reuse validity, freshness,
++    expiry, selection ladder, candidate fit-gap / why-reject, owner/consumer
++    binding and rollback.
++    """
++    if not isinstance(record, dict):
++        return ["SBB_DECISION_NOT_OBJECT"]
++    errors: set[str] = set()
++    if record.get("kind") != DECISION_KIND or record.get("schema_version") != SCHEMA_VERSION:
++        errors.add("SBB_DECISION_SCHEMA_INVALID")
++
++    for key in ("decision_id", "outcome_id", "trigger_basis", "decision",
++                "fit_gap", "evidence_kind", "pin", "authority",
++                "consumer_phase", "consumer_task_id", "expires_at"):
++        if not _text(record.get(key)):
++            errors.add(f"SBB_FIELD_MISSING:{key}")
++    if not _text(record.get("owner")):
++        errors.add("SBB_OWNER_MISSING")
++    if not _text(record.get("rollback")):
++        errors.add("SBB_ROLLBACK_MISSING")
++
++    decision = record.get("decision")
++    if decision not in DECISIONS:
++        errors.add("SBB_DECISION_INVALID")
++
++    # Digest integrity.
++    out_digest = record.get("output_digest")
++    if not _is_hex64(out_digest):
++        errors.add("SBB_OUTPUT_DIGEST_MISSING")
++    elif out_digest != digest_without(record, "output_digest"):
++        errors.add("SBB_DIGEST_MISMATCH")
++
++    # Source refs + pinned sha256.
++    refs = record.get("source_refs")
++    source_sha = record.get("source_sha256")
++    if not isinstance(refs, list) or not refs:
++        errors.add("SBB_FIELD_MISSING:source_refs")
++        refs = []
++    if not isinstance(source_sha, dict):
++        errors.add("SBB_SOURCE_SHA_MISSING")
++        source_sha = {}
++    base_root = Path(root) if root is not None else None
++    for ref in refs:
++        if not _text(ref):
++            errors.add("SBB_SOURCE_REF_INVALID")
++            continue
++        rel = ref.split("#", 1)[0]
++        if rel.startswith(("owner:", "turn:")):
++            continue
++        if not Path(rel).suffix:
++            errors.add(f"SBB_SOURCE_REF_INVALID:{ref}")
++            continue
++        bound = source_sha.get(ref)
++        if not _is_hex64(bound):
++            errors.add(f"SBB_SOURCE_SHA_MISSING:{ref}")
++            continue
++        if base_root is not None:
++            target = base_root / rel
++            if not target.is_file():
++                errors.add(f"SBB_SOURCE_MISSING:{ref}")
++            elif _sha256_file(target) != bound:
++                errors.add(f"SBB_SOURCE_SHA_MISMATCH:{ref}")
++
++    # Candidate fit-gap / why-reject evaluation.
++    candidates = record.get("candidates")
++    if not isinstance(candidates, list) or len(candidates) < 2:
++        errors.add("SBB_CANDIDATE_COUNT_INSUFFICIENT")
++        candidates = candidates if isinstance(candidates, list) else []
++    cand_disps: list[str] = []
++    for idx, cand in enumerate(candidates):
++        if not isinstance(cand, dict):
++            errors.add(f"SBB_CANDIDATE_NOT_OBJECT:{idx}")
++            continue
++        for field in ("name", "disposition", "fit_gap", "why_or_reject"):
++            if not _text(cand.get(field)):
++                if field == "fit_gap":
++                    errors.add(f"SBB_CANDIDATE_FIT_GAP_MISSING:{idx}")
++                elif field == "why_or_reject":
++                    errors.add(f"SBB_CANDIDATE_WHY_REJECT_MISSING:{idx}")
++                else:
++                    errors.add(f"SBB_CANDIDATE_FIELD_MISSING:{idx}:{field}")
++        disp = cand.get("disposition")
++        if _text(disp):
++            cand_disps.append(disp)
++            if disp not in CANDIDATE_DISPOSITIONS:
++                errors.add(f"SBB_CANDIDATE_DISPOSITION_INVALID:{idx}:{disp}")
++    if decision not in NON_SELECTED_DECISIONS and decision in CANDIDATE_DISPOSITIONS:
++        if decision not in cand_disps:
++            errors.add("SBB_DECISION_CANDIDATE_MISMATCH")
++        elif not any(d not in ("REJECT", "DEFER") for d in cand_disps):
++            errors.add("SBB_NO_VIABLE_CANDIDATE")
++
++    # Owner / consumer binding.
++    consumers = record.get("consumers")
++    if not isinstance(consumers, list):
++        errors.add("SBB_CONSUMERS_MISSING")
++        consumers = []
++    if len(set(consumers)) != len(consumers):
++        errors.add("SBB_CONSUMER_DUPLICATE")
++    for required in REQUIRED_CONSUMERS:
++        if required not in consumers:
++            errors.add(f"SBB_CONSUMER_MISSING:{required}")
++    if record.get("consumer_phase") != "DESIGN_COMPILE":
++        errors.add("SBB_CONSUMER_PHASE_INVALID")
++
++    # Selection ladder.
++    ladder = record.get("selection_ladder")
++    current_stage = record.get("current_stage")
++    if not isinstance(ladder, list) or not ladder:
++        errors.add("SBB_SELECTION_LADDER_MISSING")
++    else:
++        idxs: list[int] = []
++        for stage in ladder:
++            if stage not in STAGES:
++                errors.add(f"SBB_LADDER_STAGE_INVALID:{stage}")
++                continue
++            idxs.append(STAGES.index(stage))
++        if len(set(ladder)) != len(ladder):
++            errors.add("SBB_LADDER_DUPLICATE")
++        if idxs != sorted(idxs):
++            errors.add("SBB_LADDER_ORDER_INVALID")
++        if not ladder or ladder[0] != "NAMED":
++            errors.add("SBB_LADDER_START_INVALID")
++        if "SELECTED" not in ladder:
++            errors.add("SBB_LADDER_SELECTION_MISSING")
++        if current_stage not in ladder:
++            errors.add("SBB_CURRENT_STAGE_NOT_IN_LADDER")
++    if current_stage not in STAGES:
++        errors.add("SBB_CURRENT_STAGE_INVALID")
++
++    # Reuse validity / freshness / expiry.
++    reuse = record.get("reuse_validity")
++    validity_from = None
++    validity_until = None
++    if not isinstance(reuse, dict):
++        errors.add("SBB_REUSE_VALIDITY_MISSING")
++        reuse = {}
++    if not isinstance(reuse.get("reusable"), bool):
++        errors.add("SBB_REUSE_VALIDITY_INVALID:reusable")
++    if not _nonempty_list(reuse.get("scope")):
++        errors.add("SBB_REUSE_VALIDITY_INVALID:scope")
++    if not _text(reuse.get("source_version")):
++        errors.add("SBB_REUSE_VALIDITY_INVALID:source_version")
++    if not _nonempty_list(reuse.get("revalidate_on")):
++        errors.add("SBB_REUSE_VALIDITY_INVALID:revalidate_on")
++    validity_from = parse_dt(reuse.get("valid_from"))
++    validity_until = parse_dt(reuse.get("expires_at"))
++    if validity_from is None:
++        errors.add("SBB_REUSE_VALIDITY_INVALID:valid_from")
++    if validity_until is None:
++        errors.add("SBB_REUSE_VALIDITY_INVALID:expires_at")
++    if validity_from is not None and validity_until is not None and validity_until <= validity_from:
++        errors.add("SBB_REUSE_VALIDITY_INVALID:window")
++
++    top_expiry = parse_dt(record.get("expires_at"))
++    if top_expiry is None:
++        errors.add("SBB_EXPIRY_INVALID")
++    elif validity_until is not None and top_expiry != validity_until:
++        errors.add("SBB_EXPIRY_MISMATCH")
++
++    freshness = record.get("freshness")
++    evaluated_at = None
++    max_age_days = None
++    if not isinstance(freshness, dict):
++        errors.add("SBB_FRESHNESS_MISSING")
++        freshness = {}
++    evaluated_at = parse_dt(freshness.get("evaluated_at"))
++    if evaluated_at is None:
++        errors.add("SBB_FRESHNESS_INVALID:evaluated_at")
++    if not _is_hex64(freshness.get("source_digest")):
++        errors.add("SBB_FRESHNESS_INVALID:source_digest")
++    elif freshness.get("source_digest") != source_fingerprint(record):
++        errors.add("SBB_FRESHNESS_SOURCE_MISMATCH")
++    max_age = freshness.get("max_age_days")
++    if isinstance(max_age, int) and not isinstance(max_age, bool) and max_age > 0:
++        max_age_days = max_age
++    else:
++        errors.add("SBB_FRESHNESS_INVALID:max_age_days")
++
++    now_dt = _now_dt(now)
++    if now_dt is not None:
++        if validity_from is not None and now_dt < validity_from:
++            errors.add("SBB_DECISION_NOT_YET_VALID")
++        if validity_until is not None and now_dt >= validity_until:
++            errors.add("SBB_STALE_DECISION:EXPIRED")
++        if top_expiry is not None and now_dt >= top_expiry:
++            errors.add("SBB_STALE_DECISION:EXPIRED")
++        if evaluated_at is not None and now_dt < evaluated_at:
++            errors.add("SBB_FRESHNESS_INVALID:future")
++        if (evaluated_at is not None and max_age_days is not None
++                and now_dt - evaluated_at > timedelta(days=max_age_days)):
++            errors.add("SBB_STALE_DECISION:FRESHNESS_MAX_AGE")
++
++    # SBB is design-only and must never self-authorize installation.
++    if record.get("install_authorized") not in (False, None):
++        errors.add("SBB_DESIGN_RECORD_CLAIMS_INSTALL")
++
++    if registry is not None:
++        decisions = registry.get("decisions", []) if isinstance(registry, dict) else []
++        found = next((d for d in decisions
++                      if isinstance(d, dict)
++                      and d.get("decision_id") == record.get("decision_id")), None)
++        if found is None:
++            errors.add("SBB_DECISION_NOT_IN_REGISTRY")
++        elif (found.get("output_digest") != record.get("output_digest")
++              or found.get("decision") != record.get("decision")):
++            errors.add("SBB_REGISTRY_RECORD_MISMATCH")
++
++    return sorted(errors)
++
++
++def validate_registry(registry: dict, *, now=None,
++                      root: str | Path | None = None) -> list[str]:
++    """Validate the single shared SBB decision registry."""
++    if not isinstance(registry, dict):
++        return ["SBB_REGISTRY_NOT_OBJECT"]
++    errors: set[str] = set()
++    if registry.get("schema_version") != SCHEMA_VERSION:
++        errors.add("SBB_REGISTRY_SCHEMA_INVALID")
++    if registry.get("kind") != REGISTRY_KIND:
++        errors.add("SBB_REGISTRY_KIND_INVALID")
++    if registry.get("registry_id") != REGISTRY_ID:
++        errors.add("SBB_REGISTRY_IDENTITY_INVALID")
++    if not _text(registry.get("claim_ceiling")):
++        errors.add("SBB_CLAIM_CEILING_MISSING")
++    decisions = registry.get("decisions")
++    if not isinstance(decisions, list) or not decisions:
++        return sorted(errors | {"SBB_REGISTRY_DECISIONS_MISSING"})
++
++    seen_ids: set[str] = set()
++    seen_concepts: dict[str, tuple] = {}
++    for idx, record in enumerate(decisions):
++        if not isinstance(record, dict):
++            errors.add(f"SBB_DECISION_NOT_OBJECT:{idx}")
++            continue
++        did = record.get("decision_id")
++        if _text(did):
++            if did in seen_ids:
++                errors.add(f"SBB_DECISION_ID_DUPLICATE:{did}")
++            seen_ids.add(did)
++        rec_errors = validate_decision(record, now=now, root=root)
++        errors.update(rec_errors)
++        # One concept/outcome may have only one digest/selection.
++        concept = record.get("outcome_id") or record.get("selected_tool_id") or did
++        if _text(concept):
++            sig = (record.get("decision"), record.get("output_digest"))
++            if concept in seen_concepts and seen_concepts[concept] != sig:
++                errors.add(f"SBB_CONCEPT_CONFLICT:{concept}")
++            seen_concepts[concept] = sig
++    return sorted(errors)
++
++
++def validate_registry_collection(registries) -> list[str]:
++    """Reject a second SBB registry (single registry is an invariant)."""
++    if not isinstance(registries, (list, tuple)):
++        return ["SBB_REGISTRY_COLLECTION_INVALID"]
++    if len(registries) == 0:
++        return ["SBB_REGISTRY_MISSING"]
++    if len(registries) > 1:
++        return ["SBB_SECOND_REGISTRY"]
++    only = registries[0]
++    if not isinstance(only, dict):
++        return ["SBB_REGISTRY_NOT_OBJECT"]
++    errors: set[str] = set()
++    if only.get("kind") != REGISTRY_KIND:
++        errors.add("SBB_REGISTRY_KIND_INVALID")
++    if only.get("registry_id") != REGISTRY_ID:
++        errors.add("SBB_REGISTRY_IDENTITY_INVALID")
++    return sorted(errors)
++
++
++def discover_registry_files(root: str | Path) -> list[Path]:
++    """Find every JSON file under ``root`` claiming to be an SBB registry."""
++    base = Path(root)
++    found: list[Path] = []
++    if not base.exists():
++        return found
++    for path in sorted(base.rglob("*.json")):
++        try:
++            data = json.loads(path.read_text(encoding="utf-8"))
++        except Exception:
++            continue
++        if isinstance(data, dict) and data.get("kind") == REGISTRY_KIND:
++            found.append(path)
++    return found
++
++
++def validate_registry_directory(root: str | Path, *, now=None,
++                                require_decision: bool = True) -> list[str]:
++    """Validate that a directory tree contains exactly ONE SBB registry."""
++    files = discover_registry_files(root)
++    if len(files) == 0:
++        return ["SBB_REGISTRY_MISSING"]
++    if len(files) > 1:
++        return ["SBB_SECOND_REGISTRY"]
++    registry = load_json(files[0])
++    errors = validate_registry_collection([registry])
++    errors.extend(validate_registry(registry, now=now))
++    return sorted(set(errors))
++
++
++def validate_consumer_receipt(receipt: dict, record: dict, *, now=None) -> list[str]:
++    """Validate one consumer receipt against the exact shared decision record."""
++    if not isinstance(receipt, dict):
++        return ["SBB_CONSUMER_RECEIPT_MISSING"]
++    errors: set[str] = set()
++    if receipt.get("kind") != RECEIPT_KIND:
++        errors.add("SBB_CONSUMER_RECEIPT_KIND_INVALID")
++    consumer = receipt.get("consumer")
++    if consumer not in REQUIRED_CONSUMERS:
++        errors.add(f"SBB_CONSUMER_UNKNOWN:{consumer}")
++        return sorted(errors)
++
++    for key in ("receipt_id", "decision_id", "output_digest", "registry_ref",
++                "consumed_at", "effect", "claim_ceiling", "consumer_stage"):
++        if not _text(receipt.get(key)):
++            errors.add(f"SBB_CONSUMER_RECEIPT_FIELD_MISSING:{consumer}:{key}")
++    if consumer == "FDE_TRC":
++        if receipt.get("consumer_stage") != "EXECUTE_TRC":
++            errors.add(f"SBB_CONSUMER_STAGE_MISMATCH:{consumer}")
++    elif receipt.get("consumer_stage") != "DESIGN_COMPILE":
++        errors.add(f"SBB_CONSUMER_STAGE_MISMATCH:{consumer}")
++
++    decision_id = record.get("decision_id") if isinstance(record, dict) else None
++    out_digest = record.get("output_digest") if isinstance(record, dict) else None
++    if receipt.get("decision_id") != decision_id:
++        errors.add(f"SBB_CONSUMER_DECISION_MISMATCH:{consumer}")
++    if receipt.get("output_digest") != out_digest or not _is_hex64(receipt.get("output_digest")):
++        errors.add(f"SBB_CONSUMER_DIGEST_MISMATCH:{consumer}")
++
++    # Pending/incomplete consumer receipt is not an actual receipt.
++    if receipt.get("pending") is True:
++        errors.add(f"SBB_CONSUMER_RECEIPT_PENDING:{consumer}")
++    for key in ("receipt_id", "effect", "registry_ref", "consumed_at"):
++        if _is_pending_str(receipt.get(key)):
++            errors.add(f"SBB_CONSUMER_RECEIPT_PENDING:{consumer}")
++
++    consumed_at = parse_dt(receipt.get("consumed_at"))
++    if consumed_at is None:
++        errors.add(f"SBB_CONSUMER_RECEIPT_FIELD_MISSING:{consumer}:consumed_at")
++    now_dt = _now_dt(now)
++    reuse = record.get("reuse_validity", {}) if isinstance(record, dict) else {}
++    valid_from = parse_dt(reuse.get("valid_from")) if isinstance(reuse, dict) else None
++    valid_until = parse_dt(reuse.get("expires_at")) if isinstance(reuse, dict) else None
++    if consumed_at is not None:
++        if now_dt is not None and consumed_at > now_dt:
++            errors.add(f"SBB_CONSUMER_RECEIPT_FUTURE:{consumer}")
++        if valid_from is not None and consumed_at < valid_from:
++            errors.add(f"SBB_CONSUMER_RECEIPT_BEFORE_VALIDITY:{consumer}")
++        if valid_until is not None and consumed_at >= valid_until:
++            errors.add(f"SBB_CONSUMER_RECEIPT_AFTER_EXPIRY:{consumer}")
++
++    # Honest claim boundary.
++    if receipt.get("claim_ceiling") != CLAIM_CEILING:
++        errors.add(f"SBB_CLAIM_CEILING_INVALID:{consumer}")
++    if receipt.get("host_authenticity_verified") is True:
++        errors.add(f"SBB_HOST_AUTHENTICITY_OVERCLAIM:{consumer}")
++    if receipt.get("synthetic") is True:
++        if not _text(receipt.get("receipt_origin")):
++            errors.add(f"SBB_SYNTHETIC_RECEIPT_ORIGIN_MISSING:{consumer}")
++        if receipt.get("claim_ceiling") != CLAIM_CEILING:
++            errors.add(f"SBB_SYNTHETIC_RECEIPT_OVERCLAIM:{consumer}")
++
++    # An install claim without even a grant reference is rejected here.
++    if (receipt.get("installed") is True or receipt.get("install_attempted") is True) \
++            and not _text(receipt.get("grant_id")):
++        errors.add("SBB_INSTALL_WITHOUT_GRANT:FDE_TRC")
++    return sorted(errors)
++
++
++def verify_dual_consumption(record: dict, receipts, *, now=None,
++                            root: str | Path | None = None) -> list[str]:
++    """Require the SAME decision_id/output_digest in Compiler PACK03/PACK04
++    AND the FDE TRC consumer receipt.
++    """
++    if not isinstance(receipts, list):
++        return ["SBB_CONSUMER_RECEIPT_MISSING"]
++    errors: list[str] = list(validate_decision(record, now=now, root=root))
++    reuse = record.get("reuse_validity", {}) if isinstance(record, dict) else {}
++    if isinstance(reuse, dict) and reuse.get("reusable") is not True:
++        errors.append("SBB_DECISION_NOT_REUSABLE")
++
++    by_consumer: dict[str, list[dict]] = {c: [] for c in REQUIRED_CONSUMERS}
++    for receipt in receipts:
++        if isinstance(receipt, dict) and receipt.get("consumer") in by_consumer:
++            by_consumer[receipt["consumer"]].append(receipt)
++
++    digests: set = set()
++    decision_ids: set = set()
++    for consumer in REQUIRED_CONSUMERS:
++        entries = by_consumer[consumer]
++        if not entries:
++            errors.append(f"SBB_CONSUMER_RECEIPT_MISSING:{consumer}")
++            continue
++        for receipt in entries:
++            errors.extend(validate_consumer_receipt(receipt, record, now=now))
++            digests.add(receipt.get("output_digest"))
++            decision_ids.add(receipt.get("decision_id"))
++
++    record_digest = record.get("output_digest") if isinstance(record, dict) else None
++    record_id = record.get("decision_id") if isinstance(record, dict) else None
++    if digests and (len(digests) > 1 or record_digest not in digests):
++        errors.append("SBB_DUAL_CONSUMER_DIGEST_MISMATCH")
++    if decision_ids and (len(decision_ids) > 1 or record_id not in decision_ids):
++        errors.append("SBB_DUAL_CONSUMER_DECISION_MISMATCH")
++    return sorted(set(errors))
++
++
++def validate_install_grant(record: dict, grant: dict, *, now=None) -> list[str]:
++    """Validate a TRC consumer/install grant bound to the exact decision record."""
++    if not isinstance(grant, dict) or not grant:
++        return ["SBB_INSTALL_WITHOUT_GRANT"]
++    errors: set[str] = set()
++    if grant.get("kind") != GRANT_KIND:
++        errors.add("SBB_GRANT_KIND_INVALID")
++    for key in ("grant_id", "decision_id", "output_digest", "tool_id",
++                "owner", "scope", "issued_at", "expires_at", "status"):
++        if not _text(grant.get(key)):
++            errors.add(f"SBB_GRANT_FIELD_MISSING:{key}")
++    if grant.get("decision_id") != record.get("decision_id"):
++        errors.add("SBB_GRANT_DECISION_MISMATCH")
++    if grant.get("output_digest") != record.get("output_digest"):
++        errors.add("SBB_GRANT_DIGEST_MISMATCH")
++    selected = record.get("selected_tool_id")
++    if _text(selected) and grant.get("tool_id") != selected:
++        errors.add("SBB_GRANT_TOOL_MISMATCH")
++    if grant.get("status") not in ("ACTIVE", "GRANTED"):
++        errors.add(f"SBB_GRANT_NOT_ACTIVE:{grant.get('status')}")
++    actions = grant.get("authorized_actions")
++    if not isinstance(actions, list) or not actions:
++        errors.add("SBB_GRANT_ACTIONS_MISSING")
++    elif "CONSUME_DECISION" not in actions:
++        errors.add("SBB_GRANT_ACTION_MISSING:CONSUME_DECISION")
++    issued = parse_dt(grant.get("issued_at"))
++    expires = parse_dt(grant.get("expires_at"))
++    if issued is None:
++        errors.add("SBB_GRANT_FIELD_INVALID:issued_at")
++    if expires is None:
++        errors.add("SBB_GRANT_FIELD_INVALID:expires_at")
++    if issued is not None and expires is not None and expires <= issued:
++        errors.add("SBB_GRANT_FIELD_INVALID:window")
++    reuse_until = parse_dt(record.get("expires_at")) if isinstance(record, dict) else None
++    if expires is not None and reuse_until is not None and expires > reuse_until:
++        errors.add("SBB_GRANT_OUTLIVES_DECISION")
++    now_dt = _now_dt(now)
++    if now_dt is not None:
++        if issued is not None and now_dt < issued:
++            errors.add("SBB_GRANT_NOT_YET_VALID")
++        if expires is not None and now_dt >= expires:
++            errors.add("SBB_GRANT_EXPIRED")
++    return sorted(errors)
++
++
++def validate_trc_install(record: dict, *, grant=None, receipt=None,
++                         now=None, root: str | Path | None = None) -> list[str]:
++    """FDE TRC realization gate: no install/activation without a valid grant,
++    and the actual consumer receipt must bind the same decision id/digest.
++    """
++    errors: list[str] = list(validate_decision(record, now=now, root=root))
++    if not isinstance(grant, dict) or not grant:
++        errors.append("SBB_INSTALL_WITHOUT_GRANT")
++        grant_ok = False
++    else:
++        grant_errors = validate_install_grant(record, grant, now=now)
++        errors.extend(grant_errors)
++        grant_ok = not grant_errors
++
++    if receipt is None:
++        errors.append("SBB_CONSUMER_RECEIPT_MISSING:FDE_TRC")
++        return sorted(set(errors))
++    errors.extend(validate_consumer_receipt(receipt, record, now=now))
++    if receipt.get("consumer") != "FDE_TRC":
++        errors.append("SBB_TRC_RECEIPT_CONSUMER_INVALID")
++
++    wants_install = (
++        receipt.get("installed") is True
++        or receipt.get("install_attempted") is True
++        or receipt.get("install_state") in ("INSTALLED", "ACTIVE")
++    )
++    if wants_install:
++        actions = grant.get("authorized_actions") if isinstance(grant, dict) else None
++        if not grant_ok or not isinstance(actions, list) or "INSTALL" not in actions:
++            errors.append("SBB_INSTALL_WITHOUT_GRANT:ACTION_NOT_GRANTED")
++    if (isinstance(grant, dict) and grant
++            and _text(receipt.get("grant_id"))
++            and receipt.get("grant_id") != grant.get("grant_id")):
++        errors.append("SBB_INSTALL_GRANT_REF_MISMATCH")
++    if wants_install and not _text(receipt.get("grant_id")):
++        errors.append("SBB_INSTALL_WITHOUT_GRANT:GRANT_REF_MISSING")
++    return sorted(set(errors))
+diff --git a/src/pa_ases/v1_common.py b/src/pa_ases/v1_common.py
+new file mode 100644
+index 0000000..3fe84f3
+--- /dev/null
++++ b/src/pa_ases/v1_common.py
+@@ -0,0 +1,8 @@
++"""Shared canonical-JSON digest helper for PA-ASES v1 owner modules."""
++from __future__ import annotations
++
++from .util import canonical_json, sha256_bytes
++
++
++def canonical_digest(obj) -> str:
++    return sha256_bytes(canonical_json(obj).encode("utf-8"))
+diff --git a/tests/test_v1_ownership_modules.py b/tests/test_v1_ownership_modules.py
+new file mode 100644
+index 0000000..7a67a14
+--- /dev/null
++++ b/tests/test_v1_ownership_modules.py
+@@ -0,0 +1,103 @@
++"""PA-ASES canonical ownership tests for v1 compiler/FDE modules."""
++from __future__ import annotations
++
++import json
++from pathlib import Path
++
++from pa_ases import (
++    assure_v1, compiler_v1, delivery_v1, fde_v1, oirp_v1, sbb_v1,
++)
++
++
++def test_oirp_route_and_delta_contracts():
++    routed = oirp_v1.route_request("NATIVE_DIRECT", "CREATE")
++    assert routed["route"] == "NATIVE_DIRECT"
++    assert routed["compile_path"] == "CREATE"
++    ledger = oirp_v1.ingest_sources({"turns": [{
++        "id": "U1", "role": "explicit", "speaker": "Owner",
++        "speaker_role": "owner", "text": "build it",
++    }]})
++    assert ledger["kind"] == "AES_V1_OIRP_LEDGER"
++    assert ledger["ledger_digest"]
++
++
++def test_shared_sbb_single_registry_and_dual_consumer_contract():
++    assert sbb_v1.validate_registry_collection([]) == ["SBB_REGISTRY_MISSING"]
++    assert "SBB_SECOND_REGISTRY" in sbb_v1.validate_registry_collection([{}, {}])
++    assert sbb_v1.canonical_digest({"a": 1}) == sbb_v1.canonical_digest({"a": 1})
++
++
++def test_fde_bounded_rca_and_nine_gates():
++    bad = fde_v1.validate_rca({"depth": "R9"})
++    assert bad["ok"] is False and "RCA_DEPTH_INVALID" in bad["errors"]
++    good = fde_v1.validate_rca({
++        "depth": "R2", "classification": "CODE",
++        "evidence_refs": ["raw-1"], "counterevidence": ["alt-1"],
++        "hypotheses": ["h1"],
++    })
++    assert good["ok"] is True
++    gates = {name: True for name in fde_v1.NINE_GATES}
++    receipt = fde_v1.nine_gate_receipt(gates)
++    assert receipt["ok"] is True
++    assert receipt["claim_ceiling"] == "TEST_ENV_ONLY"
++    gates["oracle_lock"] = False
++    assert fde_v1.nine_gate_receipt(gates)["ok"] is False
++
++
++def test_assure_a1_a2_pytest_summary_parser():
++    allowed = ["2 passed, 1 skipped"]
++    assert assure_v1.pytest_summary_allowed("2 passed, 1 skipped in 0.20s\n", allowed)
++    assert assure_v1.pytest_summary_allowed("==== 2 passed, 1 skipped in 0.20s ====\n", allowed)
++    assert not assure_v1.pytest_summary_allowed("2 passed, 1 skipped in 0.20s\ntrailing\n", allowed)
++    assert not assure_v1.pytest_summary_allowed("1 failed, 2 passed in 0.20s\n", allowed)
++
++
++def test_compiler_v1_new_and_legacy_projection(tmp_path: Path):
++    # Build a minimal six-member v1 bundle accepted by the owner compiler.
++    bundle_dir = tmp_path / "bundle"
++    (bundle_dir / "packs").mkdir(parents=True)
++    for rel in ("packs/01-intent-outcomes.md", "packs/02-domain-requirements.md",
++                "packs/03-architecture-contracts.md", "packs/04-implementation-verification.md"):
++        (bundle_dir / rel).write_text("# pack\n", encoding="utf-8")
++    (bundle_dir / "dag.tsv").write_text("task_id\tdepends_on\nT01\t\n", encoding="utf-8")
++    (bundle_dir / "discovery.json").write_text('{"turns":[]}\n', encoding="utf-8")
++    files = []
++    import hashlib
++    roles = {
++        "packs/01-intent-outcomes.md": "pack01",
++        "packs/02-domain-requirements.md": "pack02",
++        "packs/03-architecture-contracts.md": "pack03",
++        "packs/04-implementation-verification.md": "pack04",
++        "dag.tsv": "dag",
++        "discovery.json": "discovery",
++    }
++    for rel, role in roles.items():
++        data = (bundle_dir / rel).read_bytes()
++        files.append({"path": rel, "role": role,
++                      "sha256": hashlib.sha256(data).hexdigest()})
++    bundle = {
++        "schema_version": 1, "mission_id": "m", "revision": "r1",
++        "base_ref": "none", "target_ref": "refs/heads/main",
++        "acceptance_ref": "acceptance", "scope_ref": "scope",
++        "scope_state": "OPEN", "files": files,
++    }
++    bundle["content_digest"] = compiler_v1._content_digest(bundle)
++    bundle["bundle_digest"] = compiler_v1._bundle_digest(bundle)
++    (bundle_dir / "bundle.json").write_text(
++        json.dumps(bundle, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
++    receipt = compiler_v1.validate_bundle_v1(bundle_dir)
++    assert receipt["ok"] is True
++    routed = compiler_v1.compile_path_receipt(
++        bundle_dir, route="CONTRACT_PROJECTION", compile_path="CREATE")
++    assert routed["kind"] == "AES_V1_COMPILER_PATH_RECEIPT"
++
++
++def test_delivery_sha256sums_and_lkg_rollback(tmp_path: Path):
++    root = tmp_path / "plugin"
++    (root / "skills").mkdir(parents=True)
++    (root / "plugin.json").write_text(
++        '{"name":"demo","version":"1.0.0"}\n', encoding="utf-8")
++    (root / "skills" / "SKILL.md").write_text("# demo\n", encoding="utf-8")
++    sums = root / "SHA256SUMS.txt"
++    delivery_v1.build_sha256sums(root, sums)
++    assert delivery_v1.verify_sha256sums(sums)["ok"] is True

@@ -1,0 +1,1056 @@
+.................................................................s...... [  9%]
+...................................................................F.F.. [ 19%]
+........................................................................ [ 28%]
+.................FFFFFFFFF.............................................. [ 38%]
+........................................................................ [ 47%]
+.......................................F................................ [ 57%]
+........................................................................ [ 66%]
+........................................................................ [ 76%]
+........................................................................ [ 85%]
+........................................................................ [ 95%]
+.....................................                                    [100%]
+================================== FAILURES ===================================
+_______________ test_gate_rejects_unapproved_state_db_and_root ________________
+
+tmp_path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/research/aes-inner-chain-deep-rca-2026-12-24/lanes/compiler-fde-versions/evidence/tmp/pytest-basetemp/test_gate_rejects_unapproved_s0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000018E77789550>
+
+    def test_gate_rejects_unapproved_state_db_and_root(tmp_path, monkeypatch):
+        root = _fake_root(tmp_path)
+        state_db = tmp_path / "state.db"
+        state_db.write_text("state", encoding="utf-8")
+        other_db = tmp_path / "other.db"
+        other_db.write_text("state", encoding="utf-8")
+        gf = _grant(tmp_path, state_db)
+    
+>       gate = AesGrantGate(aes_root=root, grant_file=gf, state_dir=tmp_path / "gate",
+                            approved_state_db=other_db,
+                            approved_aes_root=root)
+
+tests\test_gate_trust_root.py:34: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\pa_ases\gate.py:290: in __init__
+    _check_approved_acl(
+src\pa_ases\gate.py:236: in _check_approved_acl
+    _windows_acl_check(path, what=what)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/research/aes-inner-chain-deep-rca-2026-12-24/lanes/compiler-fde-versions/evidence/tmp/pytest-basetemp/test_gate_rejects_unapproved_s0/fake-aes')
+what = 'approved AES root'
+
+    def _windows_acl_check(path: Path, *, what: str) -> None:
+        owner = _windows_owner_sid(path)
+        current_sid = _current_windows_user_sid()
+        if not owner or not current_sid or owner.upper() != current_sid.upper():
+            raise PaAsesError(
+                "AES_VERIFY_GRANT_UNTRUSTED",
+                f"{what} ownership 不是目前使用者（owner={owner!r} current={current_sid!r}）",
+            )
+        try:
+            proc = subprocess.run(
+                ["icacls", native_path(path)],
+                capture_output=True, text=True, timeout=15,
+                encoding="utf-8", errors="replace",
+            )
+        except OSError as exc:
+            raise PaAsesError("AES_VERIFY_GRANT_UNTRUSTED",
+                              f"{what} 無法執行 icacls：{exc}") from exc
+        if proc.returncode != 0:
+            raise PaAsesError(
+                "AES_VERIFY_GRANT_UNTRUSTED",
+                f"{what} icacls 失敗 rc={proc.returncode}：{proc.stderr[-200:]}",
+            )
+        current_name = (
+            f"{os.environ.get('USERDOMAIN', '')}\\{os.environ.get('USERNAME', '')}"
+        ).strip("\\").lower()
+        username = (os.environ.get("USERNAME") or "").lower()
+        path_text = str(path)
+        found_ace = False
+        for raw_line in proc.stdout.splitlines():
+            line = raw_line.rstrip()
+            match = re.search(r":((?:\([^)]*\))+)\s*$", line)
+            if not match:
+                continue
+            prefix = line[:match.start()].strip()
+            if prefix.startswith(path_text):
+                prefix = prefix[len(path_text):].strip()
+            elif prefix.endswith(path_text):
+                prefix = prefix[:-len(path_text)].strip()
+            principal = prefix.strip().lower()
+            if not principal:
+                continue
+            tokens = re.findall(r"\(([^)]*)\)", match.group(1))
+            if not _is_write_ace(tokens):
+                continue
+            found_ace = True
+            if any(bad in principal for bad in FORBIDDEN_WINDOWS_PRINCIPALS):
+                raise PaAsesError(
+                    "AES_VERIFY_GRANT_UNTRUSTED",
+                    f"{what} 允許 group/world 寫入：{prefix}",
+                )
+            allowed = (
+                principal in {
+                    current_name, username, f"{username}@{current_name}",
+                }
+                or any(good in principal for good in ALLOWED_WINDOWS_SYSTEM_PRINCIPALS)
+                or principal.startswith("s-1-15-2-")
+            )
+            if not allowed:
+>               raise PaAsesError(
+                    "AES_VERIFY_GRANT_UNTRUSTED",
+                    f"{what} 有不被信任的主體具寫入權限：{prefix}",
+                )
+E               pa_ases.util.PaAsesError: AES_VERIFY_GRANT_UNTRUSTED: approved AES root 有不被信任的主體具寫入權限：DESKTOP-57EO414\CodexSandboxUsers
+
+src\pa_ases\gate.py:214: PaAsesError
+_______________ test_gate_accepts_explicit_environment_anchors ________________
+
+tmp_path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/research/aes-inner-chain-deep-rca-2026-12-24/lanes/compiler-fde-versions/evidence/tmp/pytest-basetemp/test_gate_accepts_explicit_env0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000018E7773C850>
+
+    def test_gate_accepts_explicit_environment_anchors(tmp_path, monkeypatch):
+        """Environment is allowed only when both anchors are actually present."""
+        root = _fake_root(tmp_path)
+        state_db = tmp_path / "state.db"
+        state_db.write_text("state", encoding="utf-8")
+        gf = _grant(tmp_path, state_db)
+        monkeypatch.setenv("AES_APPROVED_ROOT", str(root))
+        monkeypatch.setenv("AES_APPROVED_STATE_DB", str(state_db))
+        # The gate constructs; verify_startup fails later because the fake root
+        # has no AES CLI, proving it reached the explicit invocation path.
+>       gate = AesGrantGate(aes_root=root, grant_file=gf, state_dir=tmp_path / "gate")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_gate_trust_root.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\pa_ases\gate.py:290: in __init__
+    _check_approved_acl(
+src\pa_ases\gate.py:236: in _check_approved_acl
+    _windows_acl_check(path, what=what)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/research/aes-inner-chain-deep-rca-2026-12-24/lanes/compiler-fde-versions/evidence/tmp/pytest-basetemp/test_gate_accepts_explicit_env0/fake-aes')
+what = 'approved AES root'
+
+    def _windows_acl_check(path: Path, *, what: str) -> None:
+        owner = _windows_owner_sid(path)
+        current_sid = _current_windows_user_sid()
+        if not owner or not current_sid or owner.upper() != current_sid.upper():
+            raise PaAsesError(
+                "AES_VERIFY_GRANT_UNTRUSTED",
+                f"{what} ownership 不是目前使用者（owner={owner!r} current={current_sid!r}）",
+            )
+        try:
+            proc = subprocess.run(
+                ["icacls", native_path(path)],
+                capture_output=True, text=True, timeout=15,
+                encoding="utf-8", errors="replace",
+            )
+        except OSError as exc:
+            raise PaAsesError("AES_VERIFY_GRANT_UNTRUSTED",
+                              f"{what} 無法執行 icacls：{exc}") from exc
+        if proc.returncode != 0:
+            raise PaAsesError(
+                "AES_VERIFY_GRANT_UNTRUSTED",
+                f"{what} icacls 失敗 rc={proc.returncode}：{proc.stderr[-200:]}",
+            )
+        current_name = (
+            f"{os.environ.get('USERDOMAIN', '')}\\{os.environ.get('USERNAME', '')}"
+        ).strip("\\").lower()
+        username = (os.environ.get("USERNAME") or "").lower()
+        path_text = str(path)
+        found_ace = False
+        for raw_line in proc.stdout.splitlines():
+            line = raw_line.rstrip()
+            match = re.search(r":((?:\([^)]*\))+)\s*$", line)
+            if not match:
+                continue
+            prefix = line[:match.start()].strip()
+            if prefix.startswith(path_text):
+                prefix = prefix[len(path_text):].strip()
+            elif prefix.endswith(path_text):
+                prefix = prefix[:-len(path_text)].strip()
+            principal = prefix.strip().lower()
+            if not principal:
+                continue
+            tokens = re.findall(r"\(([^)]*)\)", match.group(1))
+            if not _is_write_ace(tokens):
+                continue
+            found_ace = True
+            if any(bad in principal for bad in FORBIDDEN_WINDOWS_PRINCIPALS):
+                raise PaAsesError(
+                    "AES_VERIFY_GRANT_UNTRUSTED",
+                    f"{what} 允許 group/world 寫入：{prefix}",
+                )
+            allowed = (
+                principal in {
+                    current_name, username, f"{username}@{current_name}",
+                }
+                or any(good in principal for good in ALLOWED_WINDOWS_SYSTEM_PRINCIPALS)
+                or principal.startswith("s-1-15-2-")
+            )
+            if not allowed:
+>               raise PaAsesError(
+                    "AES_VERIFY_GRANT_UNTRUSTED",
+                    f"{what} 有不被信任的主體具寫入權限：{prefix}",
+                )
+E               pa_ases.util.PaAsesError: AES_VERIFY_GRANT_UNTRUSTED: approved AES root 有不被信任的主體具寫入權限：DESKTOP-57EO414\CodexSandboxUsers
+
+src\pa_ases\gate.py:214: PaAsesError
+________ test_gate_calls_verify_grant_for_every_phase_and_binds_fields ________
+
+tmp_path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/research/aes-inner-chain-deep-rca-2026-12-24/lanes/compiler-fde-versions/evidence/tmp/pytest-basetemp/test_gate_calls_verify_grant_f0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000018E777BFC90>
+
+    def test_gate_calls_verify_grant_for_every_phase_and_binds_fields(tmp_path, monkeypatch):
+>       gate, log = make_gate(tmp_path, monkeypatch)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_r2_p8_strict_gate_assure_deliver.py:129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_r2_p8_strict_gate_assure_deliver.py:121: in make_gate
+    gate = AesGrantGate(
+src\pa_ases\gate.py:290: in __init__
+    _check_approved_acl(
+src\pa_ases\gate.py:236: in _check_approved_acl
+    _windows_acl_check(path, what=what)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/research/aes-inner-chain-deep-rca-2026-12-24/lanes/compiler-fde-versions/evidence/tmp/pytest-basetemp/test_gate_calls_verify_grant_f0/fake-aes')
+what = 'approved AES root'
+
+    def _windows_acl_check(path: Path, *, what: str) -> None:
+        owner = _windows_owner_sid(path)
+        current_sid = _current_windows_user_sid()
+        if not owner or not current_sid or owner.upper() != current_sid.upper():
+            raise PaAsesError(
+                "AES_VERIFY_GRANT_UNTRUSTED",
+                f"{what} ownership 不是目前使用者（owner={owner!r} current={current_sid!r}）",
+            )
+        try:
+            proc = subprocess.run(
+                ["icacls", native_path(path)],
+                capture_output=True, text=True, timeout=15,
+                encoding="utf-8", errors="replace",
+            )
+        except OSError as exc:
+            raise PaAsesError("AES_VERIFY_GRANT_UNTRUSTED",
+                              f"{what} 無法執行 icacls：{exc}") from exc
+        if proc.returncode != 0:
+            raise PaAsesError(
+                "AES_VERIFY_GRANT_UNTRUSTED",
+                f"{what} icacls 失敗 rc={proc.returncode}：{proc.stderr[-200:]}",
+            )
+        current_name = (
+            f"{os.environ.get('USERDOMAIN', '')}\\{os.environ.get('USERNAME', '')}"
+        ).strip("\\").lower()
+        username = (os.environ.get("USERNAME") or "").lower()
+        path_text = str(path)
+        found_ace = False
+        for raw_line in proc.stdout.splitlines():
+            line = raw_line.rstrip()
+            match = re.search(r":((?:\([^)]*\))+)\s*$", line)
+            if not match:
+                continue
+            prefix = line[:match.start()].strip()
+            if prefix.startswith(path_text):
+                prefix = prefix[len(path_text):].strip()
+            elif prefix.endswith(path_text):
+                prefix = prefix[:-len(path_text)].strip()
+            principal = prefix.strip().lower()
+            if not principal:
+                continue
+            tokens = re.findall(r"\(([^)]*)\)", match.group(1))
+            if not _is_write_ace(tokens):
+                continue
+            found_ace = True
+            if any(bad in principal for bad in FORBIDDEN_WINDOWS_PRINCIPALS):
+                raise PaAsesError(
+                    "AES_VERIFY_GRANT_UNTRUSTED",
+                    f"{what} 允許 group/world 寫入：{prefix}",
+                )
+            allowed = (
+                principal in {
+                    current_name, username, f"{username}@{current_name}",
+                }
+                or any(good in principal for good in ALLOWED_WINDOWS_SYSTEM_PRINCIPALS)
+                or principal.startswith("s-1-15-2-")
+            )
+            if not allowed:
+>               raise PaAsesError(
+                    "AES_VERIFY_GRANT_UNTRUSTED",
+                    f"{what} 有不被信任的主體具寫入權限：{prefix}",
+                )
+E               pa_ases.util.PaAsesError: AES_VERIFY_GRANT_UNTRUSTED: approved AES root 有不被信任的主體具寫入權限：DESKTOP-57EO414\CodexSandboxUsers
+
+src\pa_ases\gate.py:214: PaAsesError
+_____ test_gate_rejects_missing_or_mismatched_receipt_binding[omit_lease] _____
+
+tmp_path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/research/aes-inner-chain-deep-rca-2026-12-24/lanes/compiler-fde-versions/evidence/tmp/pytest-basetemp/test_gate_rejects_missing_or_m0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000018E773E5E10>
+mode = 'omit_lease'
+
+    @pytest.mark.parametrize("mode", ["omit_lease", "omit_attempt", "omit_fencing",
+                                      "wrong_scope", "wrong_fencing", "bad_digest",
+                                      "deny"])
+    def test_gate_rejects_missing_or_mismatched_receipt_binding(tmp_path, monkeypatch, mode):
+>       gate, _ = make_gate(tmp_path, monkeypatch, mode=mode)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_r2_p8_strict_gate_assure_deliver.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_r2_p8_strict_gate_assure_deliver.py:121: in make_gate
+    gate = AesGrantGate(
+src\pa_ases\gate.py:290: in __init__
+    _check_approved_acl(
+src\pa_ases\gate.py:236: in _check_approved_acl
+    _windows_acl_check(path, what=what)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/research/aes-inner-chain-deep-rca-2026-12-24/lanes/compiler-fde-versions/evidence/tmp/pytest-basetemp/test_gate_rejects_missing_or_m0/fake-aes')
+what = 'approved AES root'
+
+    def _windows_acl_check(path: Path, *, what: str) -> None:
+        owner = _windows_owner_sid(path)
+        current_sid = _current_windows_user_sid()
+        if not owner or not current_sid or owner.upper() != current_sid.upper():
+            raise PaAsesError(
+                "AES_VERIFY_GRANT_UNTRUSTED",
+                f"{what} ownership 不是目前使用者（owner={owner!r} current={current_sid!r}）",
+            )
+        try:
+            proc = subprocess.run(
+                ["icacls", native_path(path)],
+                capture_output=True, text=True, timeout=15,
+                encoding="utf-8", errors="replace",
+            )
+        except OSError as exc:
+            raise PaAsesError("AES_VERIFY_GRANT_UNTRUSTED",
+                              f"{what} 無法執行 icacls：{exc}") from exc
+        if proc.returncode != 0:
+            raise PaAsesError(
+                "AES_VERIFY_GRANT_UNTRUSTED",
+                f"{what} icacls 失敗 rc={proc.returncode}：{proc.stderr[-200:]}",
+            )
+        current_name = (
+            f"{os.environ.get('USERDOMAIN', '')}\\{os.environ.get('USERNAME', '')}"
+        ).strip("\\").lower()
+        username = (os.environ.get("USERNAME") or "").lower()
+        path_text = str(path)
+        found_ace = False
+        for raw_line in proc.stdout.splitlines():
+            line = raw_line.rstrip()
+            match = re.search(r":((?:\([^)]*\))+)\s*$", line)
+            if not match:
+                continue
+            prefix = line[:match.start()].strip()
+            if prefix.startswith(path_text):
+                prefix = prefix[len(path_text):].strip()
+            elif prefix.endswith(path_text):
+                prefix = prefix[:-len(path_text)].strip()
+            principal = prefix.strip().lower()
+            if not principal:
+                continue
+            tokens = re.findall(r"\(([^)]*)\)", match.group(1))
+            if not _is_write_ace(tokens):
+                continue
+            found_ace = True
+            if any(bad in principal for bad in FORBIDDEN_WINDOWS_PRINCIPALS):
+                raise PaAsesError(
+                    "AES_VERIFY_GRANT_UNTRUSTED",
+                    f"{what} 允許 group/world 寫入：{prefix}",
+                )
+            allowed = (
+                principal in {
+                    current_name, username, f"{username}@{current_name}",
+                }
+                or any(good in principal for good in ALLOWED_WINDOWS_SYSTEM_PRINCIPALS)
+                or principal.startswith("s-1-15-2-")
+            )
+            if not allowed:
+>               raise PaAsesError(
+                    "AES_VERIFY_GRANT_UNTRUSTED",
+                    f"{what} 有不被信任的主體具寫入權限：{prefix}",
+                )
+E               pa_ases.util.PaAsesError: AES_VERIFY_GRANT_UNTRUSTED: approved AES root 有不被信任的主體具寫入權限：DESKTOP-57EO414\CodexSandboxUsers
+
+src\pa_ases\gate.py:214: PaAsesError
+____ test_gate_rejects_missing_or_mismatched_receipt_binding[omit_attempt] ____
+
+tmp_path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/research/aes-inner-chain-deep-rca-2026-12-24/lanes/compiler-fde-versions/evidence/tmp/pytest-basetemp/test_gate_rejects_missing_or_m1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000018E772A9ED0>
+mode = 'omit_attempt'
+
+    @pytest.mark.parametrize("mode", ["omit_lease", "omit_attempt", "omit_fencing",
+                                      "wrong_scope", "wrong_fencing", "bad_digest",
+                                      "deny"])
+    def test_gate_rejects_missing_or_mismatched_receipt_binding(tmp_path, monkeypatch, mode):
+>       gate, _ = make_gate(tmp_path, monkeypatch, mode=mode)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_r2_p8_strict_gate_assure_deliver.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_r2_p8_strict_gate_assure_deliver.py:121: in make_gate
+    gate = AesGrantGate(
+src\pa_ases\gate.py:290: in __init__
+    _check_approved_acl(
+src\pa_ases\gate.py:236: in _check_approved_acl
+    _windows_acl_check(path, what=what)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/research/aes-inner-chain-deep-rca-2026-12-24/lanes/compiler-fde-versions/evidence/tmp/pytest-basetemp/test_gate_rejects_missing_or_m1/fake-aes')
+what = 'approved AES root'
+
+    def _windows_acl_check(path: Path, *, what: str) -> None:
+        owner = _windows_owner_sid(path)
+        current_sid = _current_windows_user_sid()
+        if not owner or not current_sid or owner.upper() != current_sid.upper():
+            raise PaAsesError(
+                "AES_VERIFY_GRANT_UNTRUSTED",
+                f"{what} ownership 不是目前使用者（owner={owner!r} current={current_sid!r}）",
+            )
+        try:
+            proc = subprocess.run(
+                ["icacls", native_path(path)],
+                capture_output=True, text=True, timeout=15,
+                encoding="utf-8", errors="replace",
+            )
+        except OSError as exc:
+            raise PaAsesError("AES_VERIFY_GRANT_UNTRUSTED",
+                              f"{what} 無法執行 icacls：{exc}") from exc
+        if proc.returncode != 0:
+            raise PaAsesError(
+                "AES_VERIFY_GRANT_UNTRUSTED",
+                f"{what} icacls 失敗 rc={proc.returncode}：{proc.stderr[-200:]}",
+            )
+        current_name = (
+            f"{os.environ.get('USERDOMAIN', '')}\\{os.environ.get('USERNAME', '')}"
+        ).strip("\\").lower()
+        username = (os.environ.get("USERNAME") or "").lower()
+        path_text = str(path)
+        found_ace = False
+        for raw_line in proc.stdout.splitlines():
+            line = raw_line.rstrip()
+            match = re.search(r":((?:\([^)]*\))+)\s*$", line)
+            if not match:
+                continue
+            prefix = line[:match.start()].strip()
+            if prefix.startswith(path_text):
+                prefix = prefix[len(path_text):].strip()
+            elif prefix.endswith(path_text):
+                prefix = prefix[:-len(path_text)].strip()
+            principal = prefix.strip().lower()
+            if not principal:
+                continue
+            tokens = re.findall(r"\(([^)]*)\)", match.group(1))
+            if not _is_write_ace(tokens):
+                continue
+            found_ace = True
+            if any(bad in principal for bad in FORBIDDEN_WINDOWS_PRINCIPALS):
+                raise PaAsesError(
+                    "AES_VERIFY_GRANT_UNTRUSTED",
+                    f"{what} 允許 group/world 寫入：{prefix}",
+                )
+            allowed = (
+                principal in {
+                    current_name, username, f"{username}@{current_name}",
+                }
+                or any(good in principal for good in ALLOWED_WINDOWS_SYSTEM_PRINCIPALS)
+                or principal.startswith("s-1-15-2-")
+            )
+            if not allowed:
+>               raise PaAsesError(
+                    "AES_VERIFY_GRANT_UNTRUSTED",
+                    f"{what} 有不被信任的主體具寫入權限：{prefix}",
+                )
+E               pa_ases.util.PaAsesError: AES_VERIFY_GRANT_UNTRUSTED: approved AES root 有不被信任的主體具寫入權限：DESKTOP-57EO414\CodexSandboxUsers
+
+src\pa_ases\gate.py:214: PaAsesError
+____ test_gate_rejects_missing_or_mismatched_receipt_binding[omit_fencing] ____
+
+tmp_path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/research/aes-inner-chain-deep-rca-2026-12-24/lanes/compiler-fde-versions/evidence/tmp/pytest-basetemp/test_gate_rejects_missing_or_m2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000018E7731CE10>
+mode = 'omit_fencing'
+
+    @pytest.mark.parametrize("mode", ["omit_lease", "omit_attempt", "omit_fencing",
+                                      "wrong_scope", "wrong_fencing", "bad_digest",
+                                      "deny"])
+    def test_gate_rejects_missing_or_mismatched_receipt_binding(tmp_path, monkeypatch, mode):
+>       gate, _ = make_gate(tmp_path, monkeypatch, mode=mode)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_r2_p8_strict_gate_assure_deliver.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_r2_p8_strict_gate_assure_deliver.py:121: in make_gate
+    gate = AesGrantGate(
+src\pa_ases\gate.py:290: in __init__
+    _check_approved_acl(
+src\pa_ases\gate.py:236: in _check_approved_acl
+    _windows_acl_check(path, what=what)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/research/aes-inner-chain-deep-rca-2026-12-24/lanes/compiler-fde-versions/evidence/tmp/pytest-basetemp/test_gate_rejects_missing_or_m2/fake-aes')
+what = 'approved AES root'
+
+    def _windows_acl_check(path: Path, *, what: str) -> None:
+        owner = _windows_owner_sid(path)
+        current_sid = _current_windows_user_sid()
+        if not owner or not current_sid or owner.upper() != current_sid.upper():
+            raise PaAsesError(
+                "AES_VERIFY_GRANT_UNTRUSTED",
+                f"{what} ownership 不是目前使用者（owner={owner!r} current={current_sid!r}）",
+            )
+        try:
+            proc = subprocess.run(
+                ["icacls", native_path(path)],
+                capture_output=True, text=True, timeout=15,
+                encoding="utf-8", errors="replace",
+            )
+        except OSError as exc:
+            raise PaAsesError("AES_VERIFY_GRANT_UNTRUSTED",
+                              f"{what} 無法執行 icacls：{exc}") from exc
+        if proc.returncode != 0:
+            raise PaAsesError(
+                "AES_VERIFY_GRANT_UNTRUSTED",
+                f"{what} icacls 失敗 rc={proc.returncode}：{proc.stderr[-200:]}",
+            )
+        current_name = (
+            f"{os.environ.get('USERDOMAIN', '')}\\{os.environ.get('USERNAME', '')}"
+        ).strip("\\").lower()
+        username = (os.environ.get("USERNAME") or "").lower()
+        path_text = str(path)
+        found_ace = False
+        for raw_line in proc.stdout.splitlines():
+            line = raw_line.rstrip()
+            match = re.search(r":((?:\([^)]*\))+)\s*$", line)
+            if not match:
+                continue
+            prefix = line[:match.start()].strip()
+            if prefix.startswith(path_text):
+                prefix = prefix[len(path_text):].strip()
+            elif prefix.endswith(path_text):
+                prefix = prefix[:-len(path_text)].strip()
+            principal = prefix.strip().lower()
+            if not principal:
+                continue
+            tokens = re.findall(r"\(([^)]*)\)", match.group(1))
+            if not _is_write_ace(tokens):
+                continue
+            found_ace = True
+            if any(bad in principal for bad in FORBIDDEN_WINDOWS_PRINCIPALS):
+                raise PaAsesError(
+                    "AES_VERIFY_GRANT_UNTRUSTED",
+                    f"{what} 允許 group/world 寫入：{prefix}",
+                )
+            allowed = (
+                principal in {
+                    current_name, username, f"{username}@{current_name}",
+                }
+                or any(good in principal for good in ALLOWED_WINDOWS_SYSTEM_PRINCIPALS)
+                or principal.startswith("s-1-15-2-")
+            )
+            if not allowed:
+>               raise PaAsesError(
+                    "AES_VERIFY_GRANT_UNTRUSTED",
+                    f"{what} 有不被信任的主體具寫入權限：{prefix}",
+                )
+E               pa_ases.util.PaAsesError: AES_VERIFY_GRANT_UNTRUSTED: approved AES root 有不被信任的主體具寫入權限：DESKTOP-57EO414\CodexSandboxUsers
+
+src\pa_ases\gate.py:214: PaAsesError
+____ test_gate_rejects_missing_or_mismatched_receipt_binding[wrong_scope] _____
+
+tmp_path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/research/aes-inner-chain-deep-rca-2026-12-24/lanes/compiler-fde-versions/evidence/tmp/pytest-basetemp/test_gate_rejects_missing_or_m3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000018E774E9810>
+mode = 'wrong_scope'
+
+    @pytest.mark.parametrize("mode", ["omit_lease", "omit_attempt", "omit_fencing",
+                                      "wrong_scope", "wrong_fencing", "bad_digest",
+                                      "deny"])
+    def test_gate_rejects_missing_or_mismatched_receipt_binding(tmp_path, monkeypatch, mode):
+>       gate, _ = make_gate(tmp_path, monkeypatch, mode=mode)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_r2_p8_strict_gate_assure_deliver.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_r2_p8_strict_gate_assure_deliver.py:121: in make_gate
+    gate = AesGrantGate(
+src\pa_ases\gate.py:290: in __init__
+    _check_approved_acl(
+src\pa_ases\gate.py:236: in _check_approved_acl
+    _windows_acl_check(path, what=what)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/research/aes-inner-chain-deep-rca-2026-12-24/lanes/compiler-fde-versions/evidence/tmp/pytest-basetemp/test_gate_rejects_missing_or_m3/fake-aes')
+what = 'approved AES root'
+
+    def _windows_acl_check(path: Path, *, what: str) -> None:
+        owner = _windows_owner_sid(path)
+        current_sid = _current_windows_user_sid()
+        if not owner or not current_sid or owner.upper() != current_sid.upper():
+            raise PaAsesError(
+                "AES_VERIFY_GRANT_UNTRUSTED",
+                f"{what} ownership 不是目前使用者（owner={owner!r} current={current_sid!r}）",
+            )
+        try:
+            proc = subprocess.run(
+                ["icacls", native_path(path)],
+                capture_output=True, text=True, timeout=15,
+                encoding="utf-8", errors="replace",
+            )
+        except OSError as exc:
+            raise PaAsesError("AES_VERIFY_GRANT_UNTRUSTED",
+                              f"{what} 無法執行 icacls：{exc}") from exc
+        if proc.returncode != 0:
+            raise PaAsesError(
+                "AES_VERIFY_GRANT_UNTRUSTED",
+                f"{what} icacls 失敗 rc={proc.returncode}：{proc.stderr[-200:]}",
+            )
+        current_name = (
+            f"{os.environ.get('USERDOMAIN', '')}\\{os.environ.get('USERNAME', '')}"
+        ).strip("\\").lower()
+        username = (os.environ.get("USERNAME") or "").lower()
+        path_text = str(path)
+        found_ace = False
+        for raw_line in proc.stdout.splitlines():
+            line = raw_line.rstrip()
+            match = re.search(r":((?:\([^)]*\))+)\s*$", line)
+            if not match:
+                continue
+            prefix = line[:match.start()].strip()
+            if prefix.startswith(path_text):
+                prefix = prefix[len(path_text):].strip()
+            elif prefix.endswith(path_text):
+                prefix = prefix[:-len(path_text)].strip()
+            principal = prefix.strip().lower()
+            if not principal:
+                continue
+            tokens = re.findall(r"\(([^)]*)\)", match.group(1))
+            if not _is_write_ace(tokens):
+                continue
+            found_ace = True
+            if any(bad in principal for bad in FORBIDDEN_WINDOWS_PRINCIPALS):
+                raise PaAsesError(
+                    "AES_VERIFY_GRANT_UNTRUSTED",
+                    f"{what} 允許 group/world 寫入：{prefix}",
+                )
+            allowed = (
+                principal in {
+                    current_name, username, f"{username}@{current_name}",
+                }
+                or any(good in principal for good in ALLOWED_WINDOWS_SYSTEM_PRINCIPALS)
+                or principal.startswith("s-1-15-2-")
+            )
+            if not allowed:
+>               raise PaAsesError(
+                    "AES_VERIFY_GRANT_UNTRUSTED",
+                    f"{what} 有不被信任的主體具寫入權限：{prefix}",
+                )
+E               pa_ases.util.PaAsesError: AES_VERIFY_GRANT_UNTRUSTED: approved AES root 有不被信任的主體具寫入權限：DESKTOP-57EO414\CodexSandboxUsers
+
+src\pa_ases\gate.py:214: PaAsesError
+___ test_gate_rejects_missing_or_mismatched_receipt_binding[wrong_fencing] ____
+
+tmp_path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/research/aes-inner-chain-deep-rca-2026-12-24/lanes/compiler-fde-versions/evidence/tmp/pytest-basetemp/test_gate_rejects_missing_or_m4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000018E77708810>
+mode = 'wrong_fencing'
+
+    @pytest.mark.parametrize("mode", ["omit_lease", "omit_attempt", "omit_fencing",
+                                      "wrong_scope", "wrong_fencing", "bad_digest",
+                                      "deny"])
+    def test_gate_rejects_missing_or_mismatched_receipt_binding(tmp_path, monkeypatch, mode):
+>       gate, _ = make_gate(tmp_path, monkeypatch, mode=mode)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_r2_p8_strict_gate_assure_deliver.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_r2_p8_strict_gate_assure_deliver.py:121: in make_gate
+    gate = AesGrantGate(
+src\pa_ases\gate.py:290: in __init__
+    _check_approved_acl(
+src\pa_ases\gate.py:236: in _check_approved_acl
+    _windows_acl_check(path, what=what)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/research/aes-inner-chain-deep-rca-2026-12-24/lanes/compiler-fde-versions/evidence/tmp/pytest-basetemp/test_gate_rejects_missing_or_m4/fake-aes')
+what = 'approved AES root'
+
+    def _windows_acl_check(path: Path, *, what: str) -> None:
+        owner = _windows_owner_sid(path)
+        current_sid = _current_windows_user_sid()
+        if not owner or not current_sid or owner.upper() != current_sid.upper():
+            raise PaAsesError(
+                "AES_VERIFY_GRANT_UNTRUSTED",
+                f"{what} ownership 不是目前使用者（owner={owner!r} current={current_sid!r}）",
+            )
+        try:
+            proc = subprocess.run(
+                ["icacls", native_path(path)],
+                capture_output=True, text=True, timeout=15,
+                encoding="utf-8", errors="replace",
+            )
+        except OSError as exc:
+            raise PaAsesError("AES_VERIFY_GRANT_UNTRUSTED",
+                              f"{what} 無法執行 icacls：{exc}") from exc
+        if proc.returncode != 0:
+            raise PaAsesError(
+                "AES_VERIFY_GRANT_UNTRUSTED",
+                f"{what} icacls 失敗 rc={proc.returncode}：{proc.stderr[-200:]}",
+            )
+        current_name = (
+            f"{os.environ.get('USERDOMAIN', '')}\\{os.environ.get('USERNAME', '')}"
+        ).strip("\\").lower()
+        username = (os.environ.get("USERNAME") or "").lower()
+        path_text = str(path)
+        found_ace = False
+        for raw_line in proc.stdout.splitlines():
+            line = raw_line.rstrip()
+            match = re.search(r":((?:\([^)]*\))+)\s*$", line)
+            if not match:
+                continue
+            prefix = line[:match.start()].strip()
+            if prefix.startswith(path_text):
+                prefix = prefix[len(path_text):].strip()
+            elif prefix.endswith(path_text):
+                prefix = prefix[:-len(path_text)].strip()
+            principal = prefix.strip().lower()
+            if not principal:
+                continue
+            tokens = re.findall(r"\(([^)]*)\)", match.group(1))
+            if not _is_write_ace(tokens):
+                continue
+            found_ace = True
+            if any(bad in principal for bad in FORBIDDEN_WINDOWS_PRINCIPALS):
+                raise PaAsesError(
+                    "AES_VERIFY_GRANT_UNTRUSTED",
+                    f"{what} 允許 group/world 寫入：{prefix}",
+                )
+            allowed = (
+                principal in {
+                    current_name, username, f"{username}@{current_name}",
+                }
+                or any(good in principal for good in ALLOWED_WINDOWS_SYSTEM_PRINCIPALS)
+                or principal.startswith("s-1-15-2-")
+            )
+            if not allowed:
+>               raise PaAsesError(
+                    "AES_VERIFY_GRANT_UNTRUSTED",
+                    f"{what} 有不被信任的主體具寫入權限：{prefix}",
+                )
+E               pa_ases.util.PaAsesError: AES_VERIFY_GRANT_UNTRUSTED: approved AES root 有不被信任的主體具寫入權限：DESKTOP-57EO414\CodexSandboxUsers
+
+src\pa_ases\gate.py:214: PaAsesError
+_____ test_gate_rejects_missing_or_mismatched_receipt_binding[bad_digest] _____
+
+tmp_path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/research/aes-inner-chain-deep-rca-2026-12-24/lanes/compiler-fde-versions/evidence/tmp/pytest-basetemp/test_gate_rejects_missing_or_m5')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000018E7763F610>
+mode = 'bad_digest'
+
+    @pytest.mark.parametrize("mode", ["omit_lease", "omit_attempt", "omit_fencing",
+                                      "wrong_scope", "wrong_fencing", "bad_digest",
+                                      "deny"])
+    def test_gate_rejects_missing_or_mismatched_receipt_binding(tmp_path, monkeypatch, mode):
+>       gate, _ = make_gate(tmp_path, monkeypatch, mode=mode)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_r2_p8_strict_gate_assure_deliver.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_r2_p8_strict_gate_assure_deliver.py:121: in make_gate
+    gate = AesGrantGate(
+src\pa_ases\gate.py:290: in __init__
+    _check_approved_acl(
+src\pa_ases\gate.py:236: in _check_approved_acl
+    _windows_acl_check(path, what=what)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/research/aes-inner-chain-deep-rca-2026-12-24/lanes/compiler-fde-versions/evidence/tmp/pytest-basetemp/test_gate_rejects_missing_or_m5/fake-aes')
+what = 'approved AES root'
+
+    def _windows_acl_check(path: Path, *, what: str) -> None:
+        owner = _windows_owner_sid(path)
+        current_sid = _current_windows_user_sid()
+        if not owner or not current_sid or owner.upper() != current_sid.upper():
+            raise PaAsesError(
+                "AES_VERIFY_GRANT_UNTRUSTED",
+                f"{what} ownership 不是目前使用者（owner={owner!r} current={current_sid!r}）",
+            )
+        try:
+            proc = subprocess.run(
+                ["icacls", native_path(path)],
+                capture_output=True, text=True, timeout=15,
+                encoding="utf-8", errors="replace",
+            )
+        except OSError as exc:
+            raise PaAsesError("AES_VERIFY_GRANT_UNTRUSTED",
+                              f"{what} 無法執行 icacls：{exc}") from exc
+        if proc.returncode != 0:
+            raise PaAsesError(
+                "AES_VERIFY_GRANT_UNTRUSTED",
+                f"{what} icacls 失敗 rc={proc.returncode}：{proc.stderr[-200:]}",
+            )
+        current_name = (
+            f"{os.environ.get('USERDOMAIN', '')}\\{os.environ.get('USERNAME', '')}"
+        ).strip("\\").lower()
+        username = (os.environ.get("USERNAME") or "").lower()
+        path_text = str(path)
+        found_ace = False
+        for raw_line in proc.stdout.splitlines():
+            line = raw_line.rstrip()
+            match = re.search(r":((?:\([^)]*\))+)\s*$", line)
+            if not match:
+                continue
+            prefix = line[:match.start()].strip()
+            if prefix.startswith(path_text):
+                prefix = prefix[len(path_text):].strip()
+            elif prefix.endswith(path_text):
+                prefix = prefix[:-len(path_text)].strip()
+            principal = prefix.strip().lower()
+            if not principal:
+                continue
+            tokens = re.findall(r"\(([^)]*)\)", match.group(1))
+            if not _is_write_ace(tokens):
+                continue
+            found_ace = True
+            if any(bad in principal for bad in FORBIDDEN_WINDOWS_PRINCIPALS):
+                raise PaAsesError(
+                    "AES_VERIFY_GRANT_UNTRUSTED",
+                    f"{what} 允許 group/world 寫入：{prefix}",
+                )
+            allowed = (
+                principal in {
+                    current_name, username, f"{username}@{current_name}",
+                }
+                or any(good in principal for good in ALLOWED_WINDOWS_SYSTEM_PRINCIPALS)
+                or principal.startswith("s-1-15-2-")
+            )
+            if not allowed:
+>               raise PaAsesError(
+                    "AES_VERIFY_GRANT_UNTRUSTED",
+                    f"{what} 有不被信任的主體具寫入權限：{prefix}",
+                )
+E               pa_ases.util.PaAsesError: AES_VERIFY_GRANT_UNTRUSTED: approved AES root 有不被信任的主體具寫入權限：DESKTOP-57EO414\CodexSandboxUsers
+
+src\pa_ases\gate.py:214: PaAsesError
+________ test_gate_rejects_missing_or_mismatched_receipt_binding[deny] ________
+
+tmp_path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/research/aes-inner-chain-deep-rca-2026-12-24/lanes/compiler-fde-versions/evidence/tmp/pytest-basetemp/test_gate_rejects_missing_or_m6')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000018E778E6B10>
+mode = 'deny'
+
+    @pytest.mark.parametrize("mode", ["omit_lease", "omit_attempt", "omit_fencing",
+                                      "wrong_scope", "wrong_fencing", "bad_digest",
+                                      "deny"])
+    def test_gate_rejects_missing_or_mismatched_receipt_binding(tmp_path, monkeypatch, mode):
+>       gate, _ = make_gate(tmp_path, monkeypatch, mode=mode)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_r2_p8_strict_gate_assure_deliver.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_r2_p8_strict_gate_assure_deliver.py:121: in make_gate
+    gate = AesGrantGate(
+src\pa_ases\gate.py:290: in __init__
+    _check_approved_acl(
+src\pa_ases\gate.py:236: in _check_approved_acl
+    _windows_acl_check(path, what=what)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/research/aes-inner-chain-deep-rca-2026-12-24/lanes/compiler-fde-versions/evidence/tmp/pytest-basetemp/test_gate_rejects_missing_or_m6/fake-aes')
+what = 'approved AES root'
+
+    def _windows_acl_check(path: Path, *, what: str) -> None:
+        owner = _windows_owner_sid(path)
+        current_sid = _current_windows_user_sid()
+        if not owner or not current_sid or owner.upper() != current_sid.upper():
+            raise PaAsesError(
+                "AES_VERIFY_GRANT_UNTRUSTED",
+                f"{what} ownership 不是目前使用者（owner={owner!r} current={current_sid!r}）",
+            )
+        try:
+            proc = subprocess.run(
+                ["icacls", native_path(path)],
+                capture_output=True, text=True, timeout=15,
+                encoding="utf-8", errors="replace",
+            )
+        except OSError as exc:
+            raise PaAsesError("AES_VERIFY_GRANT_UNTRUSTED",
+                              f"{what} 無法執行 icacls：{exc}") from exc
+        if proc.returncode != 0:
+            raise PaAsesError(
+                "AES_VERIFY_GRANT_UNTRUSTED",
+                f"{what} icacls 失敗 rc={proc.returncode}：{proc.stderr[-200:]}",
+            )
+        current_name = (
+            f"{os.environ.get('USERDOMAIN', '')}\\{os.environ.get('USERNAME', '')}"
+        ).strip("\\").lower()
+        username = (os.environ.get("USERNAME") or "").lower()
+        path_text = str(path)
+        found_ace = False
+        for raw_line in proc.stdout.splitlines():
+            line = raw_line.rstrip()
+            match = re.search(r":((?:\([^)]*\))+)\s*$", line)
+            if not match:
+                continue
+            prefix = line[:match.start()].strip()
+            if prefix.startswith(path_text):
+                prefix = prefix[len(path_text):].strip()
+            elif prefix.endswith(path_text):
+                prefix = prefix[:-len(path_text)].strip()
+            principal = prefix.strip().lower()
+            if not principal:
+                continue
+            tokens = re.findall(r"\(([^)]*)\)", match.group(1))
+            if not _is_write_ace(tokens):
+                continue
+            found_ace = True
+            if any(bad in principal for bad in FORBIDDEN_WINDOWS_PRINCIPALS):
+                raise PaAsesError(
+                    "AES_VERIFY_GRANT_UNTRUSTED",
+                    f"{what} 允許 group/world 寫入：{prefix}",
+                )
+            allowed = (
+                principal in {
+                    current_name, username, f"{username}@{current_name}",
+                }
+                or any(good in principal for good in ALLOWED_WINDOWS_SYSTEM_PRINCIPALS)
+                or principal.startswith("s-1-15-2-")
+            )
+            if not allowed:
+>               raise PaAsesError(
+                    "AES_VERIFY_GRANT_UNTRUSTED",
+                    f"{what} 有不被信任的主體具寫入權限：{prefix}",
+                )
+E               pa_ases.util.PaAsesError: AES_VERIFY_GRANT_UNTRUSTED: approved AES root 有不被信任的主體具寫入權限：DESKTOP-57EO414\CodexSandboxUsers
+
+src\pa_ases\gate.py:214: PaAsesError
+____________________ test_gate_rejects_row_scope_mismatch _____________________
+
+tmp_path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/research/aes-inner-chain-deep-rca-2026-12-24/lanes/compiler-fde-versions/evidence/tmp/pytest-basetemp/test_gate_rejects_row_scope_mi0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000018E7726A6D0>
+
+    def test_gate_rejects_row_scope_mismatch(tmp_path, monkeypatch):
+>       gate, log = make_gate(tmp_path, monkeypatch)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_r2_p8_strict_gate_assure_deliver.py:154: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_r2_p8_strict_gate_assure_deliver.py:121: in make_gate
+    gate = AesGrantGate(
+src\pa_ases\gate.py:290: in __init__
+    _check_approved_acl(
+src\pa_ases\gate.py:236: in _check_approved_acl
+    _windows_acl_check(path, what=what)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/research/aes-inner-chain-deep-rca-2026-12-24/lanes/compiler-fde-versions/evidence/tmp/pytest-basetemp/test_gate_rejects_row_scope_mi0/fake-aes')
+what = 'approved AES root'
+
+    def _windows_acl_check(path: Path, *, what: str) -> None:
+        owner = _windows_owner_sid(path)
+        current_sid = _current_windows_user_sid()
+        if not owner or not current_sid or owner.upper() != current_sid.upper():
+            raise PaAsesError(
+                "AES_VERIFY_GRANT_UNTRUSTED",
+                f"{what} ownership 不是目前使用者（owner={owner!r} current={current_sid!r}）",
+            )
+        try:
+            proc = subprocess.run(
+                ["icacls", native_path(path)],
+                capture_output=True, text=True, timeout=15,
+                encoding="utf-8", errors="replace",
+            )
+        except OSError as exc:
+            raise PaAsesError("AES_VERIFY_GRANT_UNTRUSTED",
+                              f"{what} 無法執行 icacls：{exc}") from exc
+        if proc.returncode != 0:
+            raise PaAsesError(
+                "AES_VERIFY_GRANT_UNTRUSTED",
+                f"{what} icacls 失敗 rc={proc.returncode}：{proc.stderr[-200:]}",
+            )
+        current_name = (
+            f"{os.environ.get('USERDOMAIN', '')}\\{os.environ.get('USERNAME', '')}"
+        ).strip("\\").lower()
+        username = (os.environ.get("USERNAME") or "").lower()
+        path_text = str(path)
+        found_ace = False
+        for raw_line in proc.stdout.splitlines():
+            line = raw_line.rstrip()
+            match = re.search(r":((?:\([^)]*\))+)\s*$", line)
+            if not match:
+                continue
+            prefix = line[:match.start()].strip()
+            if prefix.startswith(path_text):
+                prefix = prefix[len(path_text):].strip()
+            elif prefix.endswith(path_text):
+                prefix = prefix[:-len(path_text)].strip()
+            principal = prefix.strip().lower()
+            if not principal:
+                continue
+            tokens = re.findall(r"\(([^)]*)\)", match.group(1))
+            if not _is_write_ace(tokens):
+                continue
+            found_ace = True
+            if any(bad in principal for bad in FORBIDDEN_WINDOWS_PRINCIPALS):
+                raise PaAsesError(
+                    "AES_VERIFY_GRANT_UNTRUSTED",
+                    f"{what} 允許 group/world 寫入：{prefix}",
+                )
+            allowed = (
+                principal in {
+                    current_name, username, f"{username}@{current_name}",
+                }
+                or any(good in principal for good in ALLOWED_WINDOWS_SYSTEM_PRINCIPALS)
+                or principal.startswith("s-1-15-2-")
+            )
+            if not allowed:
+>               raise PaAsesError(
+                    "AES_VERIFY_GRANT_UNTRUSTED",
+                    f"{what} 有不被信任的主體具寫入權限：{prefix}",
+                )
+E               pa_ases.util.PaAsesError: AES_VERIFY_GRANT_UNTRUSTED: approved AES root 有不被信任的主體具寫入權限：DESKTOP-57EO414\CodexSandboxUsers
+
+src\pa_ases\gate.py:214: PaAsesError
+________________ test_authority_probe_hashes_every_listed_file ________________
+
+    def test_authority_probe_hashes_every_listed_file():
+>       checks, complete, external = cp.PROBES["CTRL01:PB-G01"](Path("."))
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+delivery\tools\tests\test_case_probe.py:48: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+delivery\tools\case_probe.py:236: in probe_pb_g01
+    target = json.loads((AMBP_ROOT / "ACTIVE-TARGET.json").read_text(encoding="utf-8"))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Projects/Agent_Workspace/PA-ASES_Workspace/PA-ASES_AMBP/ACTIVE-TARGET.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Projects\\Agent_Workspace\\PA-ASES_Workspace\\PA-ASES_AMBP\\ACTIVE-TARGET.json'
+
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+=========================== short test summary info ===========================
+FAILED tests/test_gate_trust_root.py::test_gate_rejects_unapproved_state_db_and_root
+FAILED tests/test_gate_trust_root.py::test_gate_accepts_explicit_environment_anchors
+FAILED tests/test_r2_p8_strict_gate_assure_deliver.py::test_gate_calls_verify_grant_for_every_phase_and_binds_fields
+FAILED tests/test_r2_p8_strict_gate_assure_deliver.py::test_gate_rejects_missing_or_mismatched_receipt_binding[omit_lease]
+FAILED tests/test_r2_p8_strict_gate_assure_deliver.py::test_gate_rejects_missing_or_mismatched_receipt_binding[omit_attempt]
+FAILED tests/test_r2_p8_strict_gate_assure_deliver.py::test_gate_rejects_missing_or_mismatched_receipt_binding[omit_fencing]
+FAILED tests/test_r2_p8_strict_gate_assure_deliver.py::test_gate_rejects_missing_or_mismatched_receipt_binding[wrong_scope]
+FAILED tests/test_r2_p8_strict_gate_assure_deliver.py::test_gate_rejects_missing_or_mismatched_receipt_binding[wrong_fencing]
+FAILED tests/test_r2_p8_strict_gate_assure_deliver.py::test_gate_rejects_missing_or_mismatched_receipt_binding[bad_digest]
+FAILED tests/test_r2_p8_strict_gate_assure_deliver.py::test_gate_rejects_missing_or_mismatched_receipt_binding[deny]
+FAILED tests/test_r2_p8_strict_gate_assure_deliver.py::test_gate_rejects_row_scope_mismatch
+FAILED delivery/tools/tests/test_case_probe.py::test_authority_probe_hashes_every_listed_file
+12 failed, 744 passed, 1 skipped in 123.73s (0:02:03)

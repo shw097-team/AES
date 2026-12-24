@@ -181,8 +181,11 @@ def _is_governance_ref(ref: str) -> bool:
         "AMBP/OWNER-AUTHORIZATION-2026-12-22-r14.md",
         "AMBP/OWNER-AUTHORIZATION-2026-12-23-r14.md",
         "AMBP/OWNER-AUTHORIZATION-2026-12-23-r14-construction.md",
+        "AMBP/r16/OWNER-AUTHORIZATION-2026-12-24-r16.md",
         "AMBP/governance/CR-REGISTER.md",
         "AMBP/governance/CR-REGISTER.tsv",
+        "AMBP/r16/governance/CR-REGISTER.md",
+        "AMBP/r16/governance/CR-REGISTER.tsv",
     )
 
 

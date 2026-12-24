@@ -1,0 +1,242 @@
+{
+  "schema_version": 1,
+  "kind": "AES_AMBP_R16_INDEPENDENT_REVIEW",
+  "round": 2,
+  "reviewer": "fresh-adversarial-independent-reviewer-r2",
+  "verdict": "ACCEPT",
+  "subject": {
+    "worktree": "workstreams/r16ws/AES",
+    "branch": "ambp-r16-20261224",
+    "head": "1d64a46b44dab13e8d39b055da4b687a591efa10",
+    "expected_git_status": [
+      " M src/aes/full_scope.py",
+      "?? AMBP/r16/",
+      "?? v1/tests/test_ambp_r16_upgrade.py"
+    ]
+  },
+  "blocking_findings": [],
+  "nonblocking_findings": [
+    {
+      "id": "N2",
+      "severity": "non-blocking",
+      "title": "Descriptive docs still say 12 negative mutants after remediation expanded harness to 21",
+      "file_lines": [
+        "workstreams/r16ws/AES/AMBP/r16/GOAL.md:6",
+        "workstreams/r16ws/AES/AMBP/r16/README.md:25",
+        "workstreams/r16ws/AES/AMBP/r16/sources.json:2293",
+        "workstreams/r16ws/AES/AMBP/r16/blueprint/03-architecture-contracts.md:19",
+        "workstreams/r16ws/AES/AMBP/r16/bundle/packs/03-architecture-contracts.md:19"
+      ],
+      "evidence": "GOAL.md:6 says '12 negative mutants', README.md:25 says '自檢與 12 類 negative mutants', and the r16-appended component role at sources.json:2293 (mirrored into blueprint 03 and bundle pack 03) says '12 類負測'; the actual harness has mutant_count=21 and NEGATIVE_TESTS.json reports 21 cases. This is stale descriptive metadata from the pre-remediation 12-mutant harness, not a gate/status/count/lineage claim; it does not alter 156/235/306 counts, PLANNED status, or any digest.",
+      "minimal_fix": "Update the descriptive string to 21 mutants/negative tests in GOAL.md, README.md, sources.json component role, and regenerate blueprint 03/bundle pack 03 plus bundle/scope/source receipts at the next rebuild; documentation-only, non-blocking."
+    }
+  ],
+  "commands": [
+    {
+      "cwd": "workstreams/r16ws/AES",
+      "command": "python -B AMBP/r16/validation/validate_r16.py --root .",
+      "exit_code": 0,
+      "summary": "status=PASS, ok=true, error_count=0, errors=[]",
+      "receipt_digest": "65f015f362903f1fd18ddc67baa4f40b6791780c14ba9203805416fd254be024"
+    },
+    {
+      "cwd": "workstreams/r16ws/AES",
+      "command": "python -B AMBP/r16/validation/validate_r16.py --root . --negative-tests",
+      "exit_code": 0,
+      "summary": "status=PASS, ok=true, error_count=0, mutant_count=21, all_rejected=true, 21/21 rejected",
+      "receipt_digest": "899c6f42212f09d1ceeaa1f5f8d66562961db30c13ec8300cb9dd5b5a37ed885"
+    },
+    {
+      "cwd": "workstreams/r16ws/AES",
+      "command": "python -B -m pytest -q -p no:cacheprovider v1/tests/test_ambp_r16_upgrade.py",
+      "exit_code": 0,
+      "summary": "3 tests passed (verbose confirmation: 3 passed in 17.25s, 0 failed, 0 skipped)"
+    },
+    {
+      "cwd": "workstreams/r16ws/AES",
+      "command": "git status --short; git rev-parse HEAD; git diff --stat",
+      "exit_code": 0,
+      "summary": "HEAD 1d64a46b44dab13e8d39b055da4b687a591efa10; only ' M src/aes/full_scope.py' (+3 lines), '?? AMBP/r16/', '?? v1/tests/test_ambp_r16_upgrade.py'"
+    },
+    {
+      "cwd": "workstreams/r16ws/AES",
+      "command": "independent read-only Python stdin audit: B1 owner/owner_repo/scope/root-bundle-source parity and CR owners",
+      "exit_code": 0,
+      "summary": "27/27 T209-T235 rows single valid owner, valid owner_repo, repo::path qualified scope matching owner_repo, no duplicate repo prefix, no mixed child/AES; 0 root-vs-source mismatches; 0 bundle-vs-source mismatches on all 235 rows; 26/26 CR owners single and equal to requirement owners"
+    },
+    {
+      "cwd": "workstreams/r16ws/AES",
+      "command": "independent read-only Python stdin audit: B2 validator code inspection + 14 novel temp-copy mutations",
+      "exit_code": 0,
+      "summary": "fail-closed checks present at validate_r16.py:397,399,410,419,445,454,485,488,785,787; 14/14 novel mutations rejected (root/bundle drift, traversal, semicolon/amp owner composites, CR missing/slash owner, novel orphan planned path, cross-child scope, broad dir, backslash, duplicate prefix, etc.)"
+    },
+    {
+      "cwd": "workstreams/r16ws/AES",
+      "command": "independent read-only Python stdin audit: B3 planned test path ownership + scope overlap/reachability",
+      "exit_code": 0,
+      "summary": "53 distinct planned paths from 78 new AC: 0 orphan, 0 multi-owner, 53/53 exactly one AES task; 32 r15 pos/neg covered by T216(1), T217(2), T220(2), T221(2), T222(2), T223(23); final audit owned only by T235; 0 r15 pairwise overlaps; 6 new-new + 85 late-prior + 288 r15-early + 59 late-earliest overlaps all DAG-ordered, 0 unordered; 0 cycles/missing deps"
+    },
+    {
+      "cwd": "workstreams/r16ws/AES",
+      "command": "independent read-only Python stdin audit: bundle/source/r14/full_scope/tool/workstream/receipt recomputation",
+      "exit_code": 0,
+      "summary": "bundle 6 member hashes, bundle_digest b4a59d9a..., content_digest 9b52043b... recomputed OK; PA compiler_v1.validate_bundle_v1 require_exact_six=True/require_open=True PASS with same digests; r14 34/34 manifest OK; prefixes 130/208/228/130/32 preserved; counts 156/235/306; 78 new AC PLANNED_FOR_CONSTRUCTION, 228 legacy unchanged; planned files absent; full_scope validate contract/oracle [] with scope_digest 39bd0ee8... and oracle_digest 804980a4...; 229 tools/30 ADR/8 mandatory/89 workstreams/20+26 CR; stored receipt digests recompute match"
+    },
+    {
+      "cwd": "workstreams/r16ws/AES",
+      "command": "independent read-only Python stdin audit: 9 Owner anchors re-verified against raw rollout JSONL lines",
+      "exit_code": 0,
+      "summary": "9/9 anchors verified for line sha, raw/redacted text sha, raw bytes, timestamp, ordinal, role/speaker, locator; sources 41 turns = 32 legacy + 9 anchors exact; O-R15 absent; r15 synthetic marker check false; current-session rollout has grown past its recorded snapshot but all anchor line hashes still match"
+    },
+    {
+      "cwd": "workstreams/r16ws/AES",
+      "command": "independent read-only Python stdin audit: r15-handoff additive inheritance and research N1 progress metadata",
+      "exit_code": 0,
+      "summary": "r15 16 additive REQ (131-146), 17 tasks (T209-T225), 48 AC (229-276) retained with intended owner/scope normalization and r15->r16 final-audit path remap; research TASKS.md T01-T05 [x], T06 IN_PROGRESS, T07-T08 PENDING; research DAG.tsv T01-T05 DONE, T06 IN_PROGRESS, T07-T08 PENDING"
+    }
+  ],
+  "closure": {
+    "B1": {
+      "status": "RESOLVED",
+      "evidence": "All 27 rows T209-T235 in sources.json and root dag.tsv carry one owner from {Main, AES Owner, PA-ASES Owner, CKRS Owner} and explicit owner_repo in {AES, AES-PA-ASES, AES-CKRS}. Every write_scope token is repo::path with token repo == owner_repo, path repo-relative, no duplicated repo prefix, no mixing of AES with child repo. Root/source agree on owner, owner_repo, write_scope, depends_on, expected (0 mismatches); bundle/dag.tsv agrees with source on depends_on, write_scope, expected for all 235 rows (bundle keeps the r14/PA-canonical 4-column schema; repo is unambiguous from every qualified scope token). R16-CHANGE-REQUESTS.tsv has 26 single owners matching requirement owners, 0 composite. No stale composite owners or prefixed child scopes remain in dag/governance artifacts."
+    },
+    "B2": {
+      "status": "RESOLVED",
+      "evidence": "validate_r16.py now fails closed on composite/invalid owner (:397), missing/invalid owner_repo (:399), unqualified scope (:410), duplicate repo prefix (:419), root owner/source drift (:445), bundle scope drift (:454), orphan planned path (:485), multi-owner planned path (:488), CR non-single owner (:785), CR owner vs requirement mismatch (:787). Negative harness contains 21 named mutants including composite_owner, missing_owner_repo, prefixed_child_path, unqualified_scope, duplicate_repo_prefix, orphan_planned_test, multi_owner_planned_test, cr_composite_owner, cr_owner_req_mismatch (definitions :1018-1083, registry :1087). Fresh run rejects 21/21 with the intended named error codes; 14 independent novel mutations in temp copies were also all rejected."
+    },
+    "B3": {
+      "status": "RESOLVED",
+      "evidence": "53 distinct planned: test paths collected from AC-AES-229..306; 0 orphan, 0 multi-owner, 53/53 covered by exactly one AES task. All 32 r15 positive/negative paths test_req_131..146 are claimed by AES tasks T216(1), T217(2), T220(2), T221(2), T222(2), T223(23); final audit test_ambp_r16_final_audit.py is claimed only by T235. T223 owns 23 paths plus the r16 anti-regression/baseline-red files; all owners are AES/AES Owner. r15 T209-T225 pairwise scope overlaps = 0; all overlaps involving T226-T235 are DAG-ordered (reachability) with 0 unordered overlaps."
+    },
+    "N1": {
+      "status": "RESOLVED",
+      "evidence": "research/aes-ambp-r16-upgrade-2026-12-24/TASKS.md marks T01-T05 [x], T06 IN_PROGRESS unchecked, T07/T08 PENDING unchecked; DAG.tsv shows T01-T05 DONE, T06 IN_PROGRESS, T07/T08 PENDING."
+    }
+  },
+  "independently_verified": {
+    "counts_and_lineage": {
+      "requirements": 156,
+      "dag_tasks": 235,
+      "acceptance_cases": 306,
+      "trace_rows": 156,
+      "turns": 41,
+      "r14_prefix_equal": {
+        "requirements": 130,
+        "dag": 208,
+        "acceptance_cases": 228,
+        "trace": 130,
+        "turns": 32,
+        "non_goals": 15,
+        "contracts": 10,
+        "domain_terms": 78,
+        "components": 7,
+        "hosts": 1,
+        "attachments": 21
+      },
+      "r14_manifest_files_verified": "34/34",
+      "root_ambp_still_r14": true,
+      "root_ambp_equals_r14_files": true,
+      "r15_additive_inherited": {
+        "requirements": 16,
+        "tasks": 17,
+        "acceptance_cases": 48
+      }
+    },
+    "status_honesty": {
+      "new_acceptance_cases": 78,
+      "all_new_status": "PLANNED_FOR_CONSTRUCTION",
+      "legacy_cases_status": "PASS_TESTED",
+      "new_ac_ids": "AC-AES-229..306",
+      "new_req_ac_triplets": "26 reqs x {positive, negative, audit}",
+      "planned_paths_existing_on_disk": 0
+    },
+    "bundle_and_digests": {
+      "bundle_members": 6,
+      "member_hashes_match": "6/6",
+      "bundle_digest": "b4a59d9a30fbee5350e31cd1520eb36202068e0f693c3e6b8582017bd5a55235",
+      "content_digest": "9b52043b4eb376b143cc1b38de8412970cb0aaf1f38852877c994299e187fb72",
+      "bundle_digest_recomputed": true,
+      "content_digest_recomputed": true,
+      "pa_compiler_validate_bundle_v1": "PASS (exact six, OPEN, dag_tasks=235)",
+      "source_manifest_hashes": "7/7",
+      "self_check_receipt_digest_recomputed": true,
+      "negative_tests_receipt_digest_recomputed": true
+    },
+    "full_scope": {
+      "validate_scope_contract_errors": [],
+      "validate_oracle_lock_errors": [],
+      "scope_digest": "39bd0ee8f1169251ab8c1bbee0d49d84b9bdf39fee8959aa05b6f3425b3a33fe",
+      "oracle_digest": "804980a41ca6b304abf8b0568aa1f77bb9aca4999716c9656022863e79da8de9",
+      "outcomes_new": 26,
+      "outcomes_inherited": 130,
+      "committed_outcome_count": 156,
+      "oracle_cases": 78,
+      "owner_authority_sha256_match": true,
+      "source_manifest_sha256_match": true,
+      "parent_scope_digest_match": true
+    },
+    "intent_fidelity": {
+      "anchors_verified": "9/9 (line sha, raw sha/bytes, redacted sha/text, timestamp, ordinal, role/speaker, locator)",
+      "previous_session_rollout_file_sha_match": true,
+      "current_session_snapshot_sha_note": "Active current-session rollout grew after the recorded snapshot (current 8174537 bytes / 2818 lines vs recorded snapshot 5475354 bytes / 1713 lines); all 9 anchor line hashes still verify against the raw lines, so anchor integrity holds.",
+      "o_r15_absent_from_anchors_and_sources_turns": true,
+      "sources_turns_vs_anchors_mismatches": 0
+    },
+    "scope_ownership": {
+      "b1_rows_checked": 27,
+      "b1_problem_rows": 0,
+      "root_vs_source_mismatches": 0,
+      "bundle_vs_source_mismatches_all_235": 0,
+      "cr_rows": 26,
+      "cr_composite_or_invalid_owners": 0,
+      "cr_owner_matches_requirement_owner": "26/26",
+      "planned_test_paths": 53,
+      "planned_paths_orphan": 0,
+      "planned_paths_multi_owner": 0,
+      "planned_paths_exactly_one_owner": 53,
+      "r15_pos_neg_paths_covered": 32,
+      "final_audit_path_owner": [
+        "T235"
+      ],
+      "r15_pairwise_overlaps": 0,
+      "unordered_overlaps": 0,
+      "dag_cycles": 0,
+      "dag_missing_dependencies": 0
+    },
+    "tools_governance": {
+      "tool_count": 229,
+      "distinct_tool_ids": 229,
+      "adr_definitions": 30,
+      "mandatory_qualified_consumed": 8,
+      "r12_rejected_preserved": true,
+      "tools_missing_adr": 0,
+      "alias_collisions": 0,
+      "workstream_rows": 89,
+      "workstream_evidence_rows": 89,
+      "workstream_evidence_status": "IMPLEMENTED_LOCAL_TESTED",
+      "legacy_cr_rows": 20,
+      "legacy_cr_status": "CLOSED_V1_LOCAL_TESTED",
+      "r16_cr_rows": 26,
+      "r16_cr_status": "OPEN_FOR_CONSTRUCTION",
+      "ownership_map_validation_errors": [],
+      "governance_overhead_ratio": 2.333,
+      "governance_overhead_threshold": 3.0,
+      "new_scheduler_daemon_planner": 0,
+      "native_e2e_ok": true,
+      "unattended_ok": true,
+      "thin_control_plane_ok": true
+    },
+    "reviewer_workspace_hygiene": {
+      "git_status_after_review": [
+        " M src/aes/full_scope.py",
+        "?? AMBP/r16/",
+        "?? v1/tests/test_ambp_r16_upgrade.py"
+      ],
+      "evidence_files_modified_by_review": false,
+      "pycache_created_in_r16": false,
+      "research_validator_copy_matches_product": true
+    }
+  },
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false
+}

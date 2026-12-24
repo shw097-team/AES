@@ -224,6 +224,57 @@ def build_version_matrix(repo_root: str | Path, workspace_root: str | Path | Non
             cache_dir=Path.home() / ".codex/plugins/cache/ckrs-local/ckrs/0.7.0",
         ),
     }
+    # Lock metadata is part of the live binding, never a decorative copy:
+    # manifest/ZIP hashes and child commit/tree/dirty state must agree.
+    lock_components = lock.get("components") or {}
+    ckrs_lock = lock_components.get("AES-CKRS") or {}
+    locked_ckrs_manifest = str(ckrs_lock.get("plugin_manifest_sha256") or "")
+    actual_ckrs_manifest = sha256_file(ckrs_root / "plugin-dist/ckrs/plugin.json")
+    if locked_ckrs_manifest and locked_ckrs_manifest != actual_ckrs_manifest:
+        plugins["ckrs"]["errors"].append("LOCK_MISMATCH:CKRS_MANIFEST_SHA256")
+    pa_lock = lock_components.get("AES-PA-ASES") or {}
+    locked_pa_zips = pa_lock.get("plugin_zip_sha256") or {}
+    for pid in ("pa-ases-blueprint-compiler", "pa-ases-fde-stack"):
+        locked_zip_sha = str(locked_pa_zips.get(f"{pid}.zip") or "")
+        actual_zip = pa_root / "plugin-dist" / f"{pid}.zip"
+        if locked_zip_sha and (not actual_zip.is_file()
+                               or locked_zip_sha != sha256_file(actual_zip)):
+            plugins[pid]["errors"].append("LOCK_MISMATCH:PLUGIN_ZIP_SHA256")
+    for pid, child_root, child_lock in (
+        ("ckrs", ckrs_root, ckrs_lock),
+        ("pa-ases-blueprint-compiler", pa_root, pa_lock),
+        ("pa-ases-fde-stack", pa_root, pa_lock),
+    ):
+        if not (child_root / ".git").exists():
+            continue
+        actual_commit = _git(child_root, "rev-parse", "HEAD")
+        actual_tree = _git(child_root, "rev-parse", "HEAD^{tree}")
+        lock_prefix = "AES-CKRS" if pid == "ckrs" else "AES-PA-ASES"
+        plugin_name = "ckrs" if pid == "ckrs" else pid
+        # Both PA plugins share one repo commit; record the key per plugin if
+        # present, otherwise use the repo-level source_commit/source_tree.
+        expected_commit = str(
+            child_lock.get(f"{plugin_name}_commit")
+            or child_lock.get("source_commit") or "")
+        expected_tree = str(
+            child_lock.get(f"{plugin_name}_tree")
+            or child_lock.get("source_tree") or "")
+        if expected_commit and actual_commit != expected_commit:
+            plugins[pid]["errors"].append(
+                f"LOCK_MISMATCH:SOURCE_COMMIT:{lock_prefix}")
+        if expected_tree and actual_tree != expected_tree:
+            plugins[pid]["errors"].append(
+                f"LOCK_MISMATCH:SOURCE_TREE:{lock_prefix}")
+        plugins[pid]["source_commit"] = actual_commit
+        plugins[pid]["source_tree"] = actual_tree
+        dirty = _git(child_root, "status", "--porcelain")
+        plugins[pid]["source_dirty"] = bool(dirty)
+        if dirty:
+            plugins[pid]["errors"].append(f"CHILD_REPO_DIRTY:{lock_prefix}")
+        release_tag = str(child_lock.get("release_tag") or "")
+        if release_tag and not _git(child_root, "tag", "--list", release_tag):
+            plugins[pid]["errors"].append(
+                f"LOCK_MISMATCH:RELEASE_TAG_MISSING:{release_tag}")
     matrix = {
         "schema_version": 1,
         "kind": "AES_V1_VERSION_MATRIX",
@@ -251,6 +302,13 @@ def verify_version_matrix(matrix: dict, *, require_release_zip: bool = False) ->
     errors: list[str] = []
     if not isinstance(matrix, dict) or matrix.get("kind") != "AES_V1_VERSION_MATRIX":
         return ["MATRIX_INVALID"]
+    stable = json.loads(json.dumps(matrix, ensure_ascii=False))
+    provided_digest = stable.pop("matrix_digest", None)
+    aes_stable = stable.get("aes") if isinstance(stable.get("aes"), dict) else {}
+    aes_stable.pop("commit", None)
+    aes_stable.pop("tree", None)
+    if provided_digest != canonical_digest(stable):
+        errors.append("MATRIX_DIGEST_MISMATCH")
     aes = matrix.get("aes") or {}
     if aes.get("version") != aes.get("profile_version"):
         errors.append("BINDING_MISMATCH:AES_VERSION_PROFILE")

@@ -164,7 +164,7 @@ def test_r8_bundle_lock_and_runtime_sync():
 def test_r8_tree_pin_reconciliation(ckrs_series_root):
     prof = load_profile(ROOT)
     assert prof["ckrs_plugin_tree_sha256"] == (
-        "25df2984125a6f44b1acd0c569fd29b9d84ce276bb901ff2dc119f47c79e8a7a"
+        "0b37a6eedb6fdf697f80bc5369d35e63719f40d1fb9f109c85b3e81466f32f7c"
     )
     tool = _text(AMBP / "r8" / "TOOLCHAIN-COVERAGE.tsv")
     for token in ("6fbabda2", "0972acb7", "b5a4a6a7", "1ba016ff", "6ec12a4d"):

@@ -1,8 +1,49 @@
-# AES v0.11.0 Plugin Package
+# AES — Agentic Engineering Stack（v1.0.0 / AMBP r14）
 
-AES — Agentic Engineering Stack — thin native-first control plane.
+**版本**：AES `1.0.0`｜AMBP `2026.12.23-r14`｜profile `aes-joint`  
+**內鏈版本**：CKRS `0.7.0`｜PA-ASES Blueprint Compiler `0.5.0`｜PA-ASES FDE Stack `0.4.0`  
+**Toolchain**：8/8 `QUALIFIED_ACTIVE_CONSUMED`（`core/toolchains/r14-toolchain.json`）  
+**證據邊界**：本地全部 `TEST_ENV_ONLY`、`host_authenticity_verified=false`、FSAR `LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED`、CEE `DESCRIPTIVE_ONLY`；外部評測／J5／宿主簽章／作品授權為非阻斷可選。
 
-- skill: `skills/aes-workflow/SKILL.md`
-- CLI: `scripts/aes_cli.py` / `runtime/src/aes`
-- AMBP r12: FSOC + Oracle Lock + FSAR + Mission Gate + SBB-LI + strict TRC/JIT consumption.
-- Local evidence is TEST_ENV_ONLY; host_authenticity_verified=false.
+## 1. 架構與 ownership
+
+AES 是唯一 Native Codex 引擎下的 **thin control plane**，只擁有 mission／activation／grant／lease／effect／terminal、版本綁定、scope、review/evidence、governance、host matrix、security、CEE 與稽核。內鏈 capability 由各自 owner plugin/runtime 實作，AES 以薄 adapter 委派，不另存實作副本。
+
+| Owner | 版本 | Canonical v1 能力 |
+|---|---|---|
+| AES 控制面 | 1.0.0 | orchestrator/plan_registry/round_guard、binding、stages、host、security、evidence、scope、tools、governance、jit/prefab harness、cee、v1_audit |
+| AES-CKRS | 0.7.0 | `ckrs_runtime/knowledge_v1.py`：RAW/STRUCTURE/SEMANTICS/JIT、ACL/EvidenceSpan、invalidation、RRR/AIKD validators；既有的 AIKD/evidence/research/JIT/handoff |
+| PA-ASES Blueprint Compiler | 0.5.0 | `pa_ases.oirp_v1`、`compiler_v1`：OIRP、增量/編譯路徑、六 payload bundle、legacy migration |
+| PA-ASES FDE Stack | 0.4.0 | `pa_ases.fde_v1`、`assure_v1`、`delivery_v1`、`sbb_v1`：bounded RCA/九閘、A1/A2 summary parser、SHA256SUMS/ZIP install/LKG、共享 SBB |
+
+AES 的 `src/aes/{knowledge_v1,oirp_v1,compiler_v1,sbb_v1,fde_v1,delivery_v1}.py` 已改為不含實作的 adapter，透過 `child_runtime.py` 解析已安裝或 workspace sibling 的 owner runtime；缺失即 fail-closed。`trust_anchors.py` 的 A1/A2 parser 亦委派 PA-ASES `assure_v1.py`。共享 JIT harness／prefab lifecycle 留在 AES，並明確不冒充 child 執行證據。
+
+## 2. 本輪 RCA 與修正
+
+Owner 指出的 ownership 問題已用 AES-CKRS 正式 RCA：4 個唯讀 lane（AMBP 規格、AES 實作落點、child 能力、git 歷史）、`engineering-research`、3 個 `rca-investigate` 差分實驗、`rca-verify-fix` 與 `research` JIT run。證據在 workspace：
+
+- `research/aes-v1.0.0-release-2026-12-24/evidence/ownership-rca/`
+- `research/aes-v1.0.0-release-2026-12-24/RCA-OWNERSHIP.md`
+
+結論：AMBP 有宣告式內鏈 ownership，但 E/CORE scope 與 CR closure 允許 AES 本體化；施工把 18 個 v1 模組放在 AES，child 只是未提交版本字串與 6 行 diff。修正已把 6 個 HIGH-confidence capability 移入 child runtime，新增 delegate 邊界測試，並修正 child plugin ZIP/receipt/版本治理。AMBP 規格層的寬 scope／mirror 狀態矛盾仍如實列在 RCA limitations，需以 additive 治理與 fresh review 收斂。
+
+## 3. 快速驗證
+
+```powershell
+$env:PYTHONDONTWRITEBYTECODE = "1"; $env:PYTHONUTF8 = "1"
+$env:PYTHONPATH = "C:\Projects\Agent_Workspace\AES_Workspace\AES\src"
+Set-Location C:\Projects\Agent_Workspace\AES_Workspace\AES
+python -B -m aes version
+python -B -m aes doctor --ckrs-root ..\AES-CKRS\plugin-dist\ckrs
+python -B -m pytest -o addopts='' -q -p no:cacheprovider
+```
+
+AMBP r14 仍為 130 REQ／208 DAG／228 AC／78 named workstreams＋11 gates／229 tools／30 ADR／20 CR；bundle `3bfb9bf05124b225904afa37799c16b7329733fbdec2563c053c5d0099d4dde4`。`release/aes-1.0.0-plugin.zip`、`gpt-upgrade-2026-12-23-v100/`、`DELIVERY-MANIFEST.json` 與 `evidence/` 由 release 流程重建並綁定。
+
+## 4. 證據入口
+
+- `AMBP/`（canonical r14）與歷史 `AMBP/r12/`。
+- `evidence/v1/`：knowledge/tools/sbb/governance/jit/prefab/cee/delivery/audits/review。
+- `evidence/r14/full-scope/`：FSOC/Oracle/ledger/FSAR/acceptance/E2E。
+- workspace `research/aes-v1.0.0-release-2026-12-24/`：本次 RCA、release 與 closeout/handoff。
+- 邊界維持：`TEST_ENV_ONLY`、`host_authenticity_verified=false`、`LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED`、CEE `DESCRIPTIVE_ONLY`。外部獨立評測／J5／作品授權不列阻斷。

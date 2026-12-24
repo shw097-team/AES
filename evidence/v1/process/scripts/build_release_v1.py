@@ -110,18 +110,13 @@ if __name__ == "__main__":
                  gpt / "pa-ases-blueprint-compiler-0.5.0.zip")
     shutil.copy2(WS / "AES-PA-ASES/plugin-dist/pa-ases-fde-stack.zip",
                  gpt / "pa-ases-fde-stack-0.4.0.zip")
-    # Rebuild the CKRS 0.7.0 archive from the current live tree so its bytes
-    # match the patched CKRS 0.7 handoff handler and tree pin.
-    ckrs_src = WS / "AES-CKRS/plugin-dist/ckrs"
+    # The CKRS 0.7.0 release archive is owned by the CKRS repo's deterministic
+    # build_release.py (57 files, tests excluded, LF, fixed timestamps).  Never
+    # rebuild it ad hoc inside AES: copy the child-owned release artifact.
     ckrs_zip = WS / "AES-CKRS/releases/ckrs-0.7.0-skills-plugin.zip"
-    ckrs_tmp = ckrs_zip.with_suffix(".tmp")
-    with zipfile.ZipFile(ckrs_tmp, "w", zipfile.ZIP_DEFLATED) as zf:
-        for f in sorted(p for p in ckrs_src.rglob("*") if p.is_file()
-                        and "__pycache__" not in p.parts and p.suffix != ".pyc"):
-            zf.write(f, f.relative_to(ckrs_src).as_posix())
-    ckrs_tmp.replace(ckrs_zip)
-    shutil.copy2(ckrs_zip,
-                 gpt / "ckrs-0.7.0-skills-plugin.zip")
+    if not ckrs_zip.is_file():
+        raise SystemExit("CKRS 0.7.0 release archive missing; run CKRS build_release.py")
+    shutil.copy2(ckrs_zip, gpt / "ckrs-0.7.0-skills-plugin.zip")
     (gpt / "README.md").write_text(
         "# AES v1.0.0 GPT / Codex plugin upgrade package\n\n"
         "- AES 1.0.0 (AMBP 2026.12.23-r14): `aes-1.0.0-plugin.zip`\n"

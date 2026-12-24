@@ -12,8 +12,8 @@ from aes import knowledge_v1 as kv
 AES_DIR = Path(__file__).resolve().parents[2]
 WORKSPACE = AES_DIR.parent
 EVIDENCE_DIR = AES_DIR / "evidence" / "v1" / "knowledge"
-SOURCE_TUTORIAL_DIR = WORKSPACE / "source" / "AI教程_1208"
-AIKD_DIR = WORKSPACE / "source" / "歷史原始意圖／原意／討論／方案／報告／藍圖" / "AIKD"
+SOURCE_TUTORIAL_DIR = WORKSPACE / "source" / "資料庫" / "AI教程_1208"
+AIKD_DIR = WORKSPACE / "source" / "資料庫" / "AIKD"
 
 
 def _load(name: str) -> dict:

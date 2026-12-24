@@ -12,71 +12,19 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-import re
 from pathlib import Path
 
 from .control_ledger import canonical_digest
+from .child_runtime import load_pa_module as _load_pa_module
 
 ANCHOR_ENV = "AES_TRUST_ANCHOR"
 DEFAULT_ANCHOR = r"C:\Projects\Agent_Workspace\AES_Workspace\trust-store\r14-anchor.json"
-# Strict full-line pytest final-summary form.  Anything trailing (e.g.
-# ", 1 error") or an earlier forged summary line makes the pin fail.
-SUMMARY_RE = re.compile(
-    r"^(\d+) passed(?:, (\d+) skipped)?(?:, (\d+) failed)?(?:, (\d+) errors?)?"
-    r"(?:, (\d+) warnings?)?(?:, (\d+) xfailed)?(?:, (\d+) xpassed)?"
-    r" in [0-9.]+s(?: \([0-9:]+\))?$")
-# ANSI colour/reset escape sequences are stripped before matching.
-ANSI_RE = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
-# Broader detector for ANY pytest final-summary-shaped line regardless of token
-# order or extra token kinds (e.g. "1 failed, 274 passed, 2 skipped, 2 deselected
-# in 0.60s", "1 error in 0.01s", "1 rerun, ...").  A file must contain exactly
-# one such line and it must match SUMMARY_RE with zero failed/error/xfailed/
-# xpassed counts.
-SUMMARYISH_RE = re.compile(
-    r"^(?=[^\n]*\bin [0-9.]+s(?: \([0-9:]+\))?$)"
-    r"[^\n]*\b\d+ (?:passed|failed|errors?|skipped|deselected|xfailed|xpassed|warnings?|reruns?)\b"
-    r"[^\n]*$")
-
-
-def _undecorate(line: str) -> str:
-    """Normalize pytest's optional '==== ... ====' framing (A2)."""
-    text = line.strip()
-    if text.startswith("="):
-        text = text.lstrip("=").strip()
-    if text.endswith("="):
-        text = text.rstrip("=").strip()
-    return text
-
-
-def pytest_summary_allowed(text: str, allowed_summaries) -> bool:
-    """Strictly validate a pytest log summary against allowed passed/skipped."""
-    lines = [ANSI_RE.sub("", ln).strip() for ln in text.splitlines() if ln.strip()]
-    # Any failure/short-summary marker anywhere in the log rejects the pin.
-    for ln in lines:
-        if re.match(r"^(?:=+\s*)?(?:FAILED|ERROR)\b", ln):
-            return False
-        if "short test summary info" in ln:
-            return False
-    undecorated = [_undecorate(ln) for ln in lines]
-    summary_like = [(i, ln) for i, ln in enumerate(undecorated) if SUMMARYISH_RE.match(ln)]
-    if len(summary_like) != 1:
-        return False
-    summary_index, summary_line = summary_like[0]
-    # A1: the summary must be the final non-empty line.  Accepting arbitrary
-    # trailing prose after the summary allowed a forged PASS line to hide
-    # later failure/error output.
-    if summary_index != len(lines) - 1:
-        return False
-    m = SUMMARY_RE.match(summary_line)
-    if not m:
-        return False
-    not_passed = sum(int(m.group(i) or 0) for i in (3, 4, 6, 7))
-    if not_passed:
-        return False
-    cand = f"{m.group(1)} passed"
-    if m.group(2):
-        cand += f", {m.group(2)} skipped"
-    return cand in allowed_summaries
+_assure_v1 = _load_pa_module("assure_v1")
+SUMMARY_RE = _assure_v1.SUMMARY_RE
+ANSI_RE = _assure_v1.ANSI_RE
+SUMMARYISH_RE = _assure_v1.SUMMARYISH_RE
+_undecorate = _assure_v1._undecorate
+pytest_summary_allowed = _assure_v1.pytest_summary_allowed
 
 
 def anchor_path() -> Path:

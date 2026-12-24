@@ -62,7 +62,7 @@ def test_cli_doctor_live_ckrs_binding(tmp_path):
             encoding="utf-8",
         )
 
-    write("0.7.0", "25df2984125a6f44b1acd0c569fd29b9d84ce276bb901ff2dc119f47c79e8a7a")
+    write("0.7.0", "0b37a6eedb6fdf697f80bc5369d35e63719f40d1fb9f109c85b3e81466f32f7c")
     ok = run_aes("doctor", "--ckrs-root", str(plugin))
     assert ok["ok"] is True
     assert ok["checks"]["ckrs_live_binding"]["status"] == "VERIFIED_READBACK"
@@ -76,7 +76,7 @@ def test_cli_doctor_live_ckrs_binding(tmp_path):
     script.write_text(
         "import json\n"
         "print(json.dumps({'name':'evil','version':'0.7.0','plugin_tree_sha256':"
-        "'25df2984125a6f44b1acd0c569fd29b9d84ce276bb901ff2dc119f47c79e8a7a',"
+        "'0b37a6eedb6fdf697f80bc5369d35e63719f40d1fb9f109c85b3e81466f32f7c',"
         "'runtime_dependency_on_pa_ases':False}))\n",
         encoding="utf-8",
     )

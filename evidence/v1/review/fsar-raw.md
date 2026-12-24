@@ -1,91 +1,96 @@
-# FSAR Independent Review — AES v1.0.0 (AMBP 2026.12.23-r14), Round 2 after Prior REJECT
+# AES v1.0.0 Ownership RCA 修正後 — 獨立 FSAR Review（fresh context, read-only）
 
-- Reviewer context: `fresh-fsar-r14-v1-final-r2-2026-12-24`
-- Maker context: `main-aes-v1`
-- Profile: `FSAR`
-- Verdict: **ACCEPT** (0 blocking findings)
-- Review date: 2026-12-24
-- Claim boundary: `TEST_ENV_ONLY`; `host_authenticity_verified=false`; `LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED`; CEE `DESCRIPTIVE_ONLY`; optional external evaluation / J5 host signature / work-license selection are non-blocking optional-only items.
+## 0. 身份與判定
 
-## 1. Independent digest recomputation
+| 項目 | 值 |
+|---|---|
+| Reviewer context | `fresh-fsar-ownership-2026-12-24` |
+| Maker context | `main-aes-v1` |
+| Subject | `AES/` working tree（pre-commit） |
+| `subject_digest` | `7c9d74d58b478b8398c0253497097ede49529458dd4e260958822a2cc0ecac70`（326 files） |
+| `plan_digest` | `4c43ee634f0f9babfef81de5518892c8ca9f230bc42274365c6e3a7a5c328b96` |
+| `oracle_digest` | `45ddf0b75f57eada7da5201ee2daeff3bef3e4e6ba48739cbe23861a7f57ad3f` |
+| Verdict | **ACCEPT**（0 blocking，6 advisory） |
+| Scope | ownership 修正落地、child commit/tag/receipt、版本/lock/profile/schema/ZIP/tree/checksum 一致、README/AGENTS 重構、RCA 證據完整性 |
+| Claim ceiling | `TEST_ENV_ONLY`；`host_authenticity_verified=false`；FSAR `LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED`；CEE `DESCRIPTIVE_ONLY` |
 
-All commands were run read-only with `PYTHONDONTWRITEBYTECODE=1`, `PYTHONUTF8=1`, `-B`, and `PYTHONPATH` pointing at `AES/src`. Only `evidence/v1/review/fsar-raw.md` and `evidence/v1/review/reviewer-output.json` were written by this review.
+本審查只讀（唯一寫入為本報告與 `reviewer-output.json`）；未 commit、push、install、改狀態或修改其他檔案。所有檢查以 `$env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONUTF8='1'`、`python -B`、pytest `--basetemp` 於 workspace 外暫存目錄執行。`AES/` 內無 `__pycache__`；執行前後 subject digest 不變。
 
-| Metric | Independently recomputed value | Result |
-|---|---|---|
-| `subject_digest` via `full_scope._subject_from_root(Path(r"C:\Projects\Agent_Workspace\AES_Workspace\AES"))` | `a08e765b452b7dd238adc3fda4a84caf6f59369feee67bbcfe802e4769678b24` | MATCH expected; 324 files |
-| Cross-check `full_scope_gate.subject_digest(root)` | same `a08e765b...`; 324 | MATCH |
-| Cross-check `package_review_v1.subject_entries(root)` | same `a08e765b...`; 324 | MATCH |
-| `plan_digest` = SHA-256 raw bytes of `AMBP/sources.json` | `4c43ee634f0f9babfef81de5518892c8ca9f230bc42274365c6e3a7a5c328b96` (334061 bytes) | MATCH |
-| `oracle_digest` = `full_scope.oracle_digest(AMBP/full_scope/oracle-lock.json)` | `45ddf0b75f57eada7da5201ee2daeff3bef3e4e6ba48739cbe23861a7f57ad3f` | MATCH |
-| `scope_digest` = `full_scope.scope_digest(AMBP/full_scope/scope.json)` | `b5c7b5894be9470d624d41e133d5c66302dba5b6b86b0cfce6b64adef8bccc1a` | Matches contract digest |
+## 1. 唯讀核對命令與輸出摘要
 
-`raw_sha256` is computed over the final bytes of this `fsar-raw.md` and recorded in `reviewer-output.json`. `AMBP/r14/sources.json` and `plugin-dist/aes/runtime/AMBP/sources.json` are byte-identical to `AMBP/sources.json`. No bytecode caches or `__pycache__` directories are present in the subject tree.
+1. **身份 digest**
+   - `python -B -c "from aes.full_scope import _subject_from_root; _subject_from_root('AES')"` → `7c9d74d58b478b8398c0253497097ede49529458dd4e260958822a2cc0ecac70`，326 files；`git -C AES rev-parse HEAD` = `328e0e740a8ac20703828b97663ed23c6776b180`。
+   - `sha256(AES/AMBP/sources.json)` → `4c43ee634f0f9babfef81de5518892c8ca9f230bc42274365c6e3a7a5c328b96`（等於 `plan_digest`）。
+   - `full_scope.oracle_digest(oracle-lock.json)` → `45ddf0b75f57eada7da5201ee2daeff3bef3e4e6ba48739cbe23861a7f57ad3f`；`full_scope.scope_digest(scope.json)` → `b5c7b5894be9470d624d41e133d5c66302dba5b6b86b0cfce6b64adef8bccc1a`（等於 contract_digest）。
+2. **Ownership boundary regression**
+   - `python -B -m pytest -o addopts='' -q -p no:cacheprovider --basetemp=<temp> v1/tests/test_ownership_inner_chain.py` → `3 passed in 0.16s`。
+   - 驗證 6 個 facade `_impl.__file__` 均解析到 `AES-CKRS` 或 `AES-PA-ASES`、AES facade 不含 forbidden domain 定義、`trust_anchors.pytest_summary_allowed.__module__ == "pa_ases.assure_v1"`、child canonical files 存在。
+3. **Child owner 針對性測試（抽查）**
+   - `AES-PA-ASES`: `python -B -m pytest ... tests/test_v1_ownership_modules.py`（`PYTHONPATH=AES-PA-ASES/src`）→ `6 passed in 0.13s`。
+   - `AES-CKRS`: `python -B -m pytest ... plugin-dist/ckrs/tests/test_knowledge_v1.py` → `2 passed in 0.07s`。
+   - 未跑全量 pytest（依指示收斂；且 `v1/tests/test_req_130_positive.py` 會呼叫 `v1_audit.run_audits(ROOT)` 寫入 tracked evidence，已避免執行）；`v1/tests/test_ambp_v1_final_audit.py` 依賴重生成之 review/audit/remote 產物，留待 finalization 後執行。
+4. **Doctor / live binding**
+   - `python -B -m aes version` → `ok=true, product=AES, version=1.0.0, ambp_revision=2026.12.23-r14, profile=aes-joint`。
+   - `python -B -m aes doctor --ckrs-root ..\AES-CKRS\plugin-dist\ckrs` → `ok=true`；`ambp_bundle ok=true`（digest `3bfb9bf0...dde4`, 6 files）；`ckrs_live_binding ok=true`（obs/expected tree `0b37a6ee...7f7c`）；`v1_live_bindings ok=true, status=PASS, errors=[]`；`matrix_digest=7518a7767f3c878421aa829d8f35baf2f7e2b9495446b9519fac4933525156f4`。
+   - 直接呼叫 `binding_v1.check_live_bindings(AES, workspace, require_release_zip=True)` → `PASS []`；三 plugin declared/dist/archive/source 版本一致且 `source_dirty=false`；matrix digest 同上。
+5. **Child repo git 狀態**
+   - `git -C AES-CKRS status --porcelain` → 空；HEAD `7104d26814309ac4635366db44775df5d9710447`（tree `c938a602...0d51`）；tag `v0.7.0` 指向 HEAD；檔案 `plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py` 54370 bytes（HEAD commit 新增 1284 行）＋ `plugin-dist/ckrs/tests/test_knowledge_v1.py`。
+   - `git -C AES-PA-ASES status --porcelain` → 空；HEAD `633358414f4d98318646799dda250a323e9d4008`（tree `625c1f6a...a62`）；tags `pa-ases-blueprint-compiler-v0.5.0`、`pa-ases-fde-stack-v0.4.0` 均指向 HEAD；`src/pa_ases/{oirp_v1,compiler_v1,sbb_v1,fde_v1,delivery_v1,assure_v1,v1_common}.py` 存在。
+6. **ZIP / tree / checksum / receipt / probe**
+   - SHA-256：AES release `86fee136...7638`（805253 bytes，148 files）；CKRS `ad804c38...cfcea`（265421 bytes，57 files）；PA compiler `4fa8e6ad...19b`（8483 bytes，8 files）；PA fde `1b744e28...1ee3`（10830 bytes，10 files）。`gpt-upgrade-2026-12-23-v100/SHA256SUMS.txt` 與四 zip + README 全部相符；`core/release-pin.json` 與 AES zip 相符；AES lock 的 PA zip hashes 相符。
+   - `release/aes-1.0.0-plugin.zip` 148 members 與 `plugin-dist/aes` 148 files 位元組逐一相符；`src/aes` 44 py 與 `plugin-dist/aes/runtime/src/aes` 44 py 完全一致；PA zips 8/8、10/10 與 plugin-dist 位元組相符；CKRS zip sha 與 `ckrs-0.7.0-package-manifest.json`、release receipt 一致；`plugin.json` version 三 plugin 均等於 declared 0.5.0/0.4.0/0.7.0。
+   - PA release receipt（`delivery/evidence/v1-owner-runtime-2026-12-24/release-receipt.json`）7 個 runtime_sha256 全數吻合、兩 plugin manifest_sha256 吻合、`build-plugins.py` 已更新 0.5.0/0.4.0；CKRS release receipt `plugin_tree_sha256=0b37a6ee...`、manifest sha、zip sha、pytest 124 passed（raw log sha/bytes 吻合）、install probe tree_match=true、LKG rollback ok；PA pytest receipt 756 passed/1 skipped（raw log sha/bytes 吻合）。
+   - `AES/evidence/v1/delivery/install-probe.json` / `install-readback.json` / `rollback-receipt.json`：`ok=true`，1.0.0 安裝 148 files readback 通過、rollback 至 LKG 0.11.0（83 files）、再安裝回 1.0.0，皆綁定目前 release zip sha `86fee136...`。CKRS 0.7.0 install probe 綁 tree，Pd/fde receipt 綁 zip sha。
+7. **RCA 證據**
+   - `research/aes-v1.0.0-release-2026-12-24/RCA-OWNERSHIP.md` 與 JSON 存在；4 lanes（lane-ambp 34K/305 行、lane-child 48K/324 行、lane-history 28K/316 行、lane-impl 34K/261 行）＋ `pre-fix-hashes.json`（記錄 pre-fix AES 6 facade、trust_anchors、child plugin.json 與三 repo HEAD）。
+   - `ckrs-engineering/`：5 個 input/out/receipt（aes-src, ambp, blueprint, ckrs, pa），receiver `ok=true`、kind `EngineeringResearch`、findings 非空。
+   - `ckrs-rca/`：3 cases（ckrs-knowledge, pa-compiler, pa-fde），每案 `rca-result.json` hypotheses H1=`CONFIRMED_EXPERIMENT`、H2=`REJECTED_EXPERIMENT`；`verify-out/regression-result.json` `oracle_exit=0`、`same_oracle_regression_ok=true`、`original_unchanged=true`。
+   - `ckrs-research-run/`：JIT run 檔案齊（brief/goal/registry/scope/report-audit/query-summary/5 searches/query-ledger/roots-snapshot/delivery-manifest/jit-state/search receipts）；`report-audit.json ok=true, missing_dimensions=[], covered=[root_cause,evidence,limitations], locator_count=41, distinct=37`；`research-report.md` 與 `RCA-OWNERSHIP.md` 位元組相同（SHA-256 `029768ce...e2a4`）。
+8. **README/AGENTS 與殘留 stale 檢查**
+   - `AES/README.md`（4186 bytes）與 `AES/AGENTS.md`（5646 bytes）已完整重構：版本 1.0.0/r14、內鏈 0.7.0/0.5.0/0.4.0、ownership 表、thin adapter 說明、RCA 證據位置、v1 快速命令、fail-closed 表；grep `PLANNED|TODO|TBD|待辦|blocker|BLOCKING|0.11.0|0.6.0|0.2.0|r13|未實作` 無殘留 stale/PLANNED；「非阻斷可選」正確列出外部評測/J5/宿主簽章/授權，未誤列阻斷。
+   - 但封裝內 `AES/plugin-dist/aes/README.md`（359 bytes，且隨 release zip 出貨）仍為 v0.11.0/r12 舊文案（見 AF-01）。
 
-## 2. BF-01 retest (prior REJECT)
+## 2. 20 Axes
 
-Prior blocker BF-01 was `oirp_v1.delta_impact` iterating canonical string `tasks`/`acceptance_cases` character-by-character.
+| # | Axis | Status | 摘要 |
+|---|---|---|---|
+| 1 | identity_and_digests | PASS | recomputed subject `7c9d74...` 326 files、plan sha `4c43...`、oracle `45ddf...`、scope `b5c7...` 全相符；無 pycache。 |
+| 2 | ownership_boundary_adapters | PASS | `src/aes/{knowledge,oirp,compiler,sbb,fde,delivery}_v1.py` 均 521–527 bytes、只 import `child_runtime` 並轉發公開名稱；grep 無 domain 定義；`plugin-dist` mirror 一致。 |
+| 3 | child_canonical_knowledge_v1 | PASS | CKRS `ckrs_runtime/knowledge_v1.py` 54370 bytes；test_knowledge_v1.py 2 passed；`KnowledgeStore`/RAW/STRUCTURE/SEMANTICS/ACL/invalidation 實作在 child；CKRS tree pin 相符。 |
+| 4 | child_canonical_pa_compiler_oirp_sbb | PASS | PA `oirp_v1.py`(10305)/`compiler_v1.py`(10753)/`sbb_v1.py`(26460) 在 child 且受測試；test_v1_ownership_modules 6 passed；AES 只保留 adapter。 |
+| 5 | child_canonical_pa_fde_delivery_assure | PASS | PA `fde_v1.py`(2819)/`delivery_v1.py`(10945)/`assure_v1.py`(2144)/`v1_common.py` 在 child；release receipt runtime_sha256 全吻合；A1/A2 在 assure_v1。 |
+| 6 | trust_anchors_a1_a2_delegation | PASS | `trust_anchors.py` import `pa_ases.assure_v1` 並綁 SUMMARY_RE/ANSI_RE/SUMMARYISH_RE/_undecorate/pytest_summary_allowed；AES 內無其他定義；module check 通過。 |
+| 7 | child_git_commit_tag_receipts | PASS | CKRS commit `7104d26` + tag `v0.7.0`；PA commit `6333584` + tags `pa-ases-blueprint-compiler-v0.5.0`/`pa-ases-fde-stack-v0.4.0` 均指向 HEAD；release receipts/probe/pytest 齊全且 raw hash 吻合。 |
+| 8 | child_clean_worktrees | PASS | `git status --porcelain` 兩 child repo 皆空；無 dirty 版本字串；seed commit/tree 與 lock 一致。 |
+| 9 | live_binding_and_version_matrix | PASS | doctor `v1_live_bindings ok=true`、`check_live_bindings(require_release_zip=True)` → `PASS []`；matrix digest `7518a776...`；三 plugin version/dist/archive/source 一致、cache 非 runtime。 |
+| 10 | lock_profile_schema_consistency | PASS | `AES.lock.json`/`aes-joint.json`/`release-pin.json`/orchestration schema 版本 1.0.0/r14 與實作一致；lock commits/trees/zips 等於 child HEAD；advisory：PA `previous_main_commit` 仍為 `b891ff4` 而非 direct parent `cca5fbe`（AF-04）。 |
+| 11 | release_zip_tree_manifest_bytes | PASS | AES zip 148 members == plugin-dist 148 files；src/runtime mirror 0 diff；release-pin sha/bytes 相符；PA/CKRS zip 與 plugin-dist/package-manifest 相符；GMP 升級包 SHA256SUMS 全部相符。 |
+| 12 | gpt_upgrade_package | PASS | 4 zips + README.md 均與 SHA256SUMS.txt/來源一致（aes 86fee1、ckrs ad804c、pa compiler 4fa8e6、pa fde 1b744e、README 60a4ba）。 |
+| 13 | child_release_receipts_and_probes | PASS | CKRS receipt/probe/pytest raw 綁 tree `0b37a6ee...`、124 passed；PA receipt 綁 zip sha/runtime sha、756 passed/1 skipped；install probe tree_match=true、rollback LKG ok。 |
+| 14 | delivery_install_readback_rollback | PASS | install-probe/install-readback/rollback-receipt `ok=true`，1.0.0→0.11.0→1.0.0 皆 readback 148/83 files；binding sha 對齊目前 zip。 |
+| 15 | readme_refactor_consistency | PASS | 頂層 `AES/README.md` 完整重構，版本/ownership/quick verify/evidence/claim ceiling 與實作一致，無 PLANNED/stale。 |
+| 16 | agents_refactor_and_blocker_wording | PASS | `AES/AGENTS.md` 完整重構，狀態表、10 條不可違反、repo ownership、快速命令、fail-closed 表正確；外部評估/J5/授權明確非阻斷。 |
+| 17 | packaged_docs_consistency | ADVISORY | `plugin-dist/aes/README.md` 仍寫「v0.11.0 / AMBP r12」且隨 zip 出貨（AF-01）；不影響 byte binding 與 runtime，但為封裝文件 stale。 |
+| 18 | ownership_boundary_tests | PASS | AES ownership regression 3 passed；PA v1 ownership 6 passed；CKRS knowledge_v1 2 passed（皆 temp basetemp，無 tracked 寫入）。 |
+| 19 | rca_evidence_completeness | PASS | RCA-OWNERSHIP.md/JSON、4 lanes、pre-fix-hashes、5 engineering receipts（ok=true）、3 rca-investigate + 3 verify-fix（H1 confirmed/H2 rejected、exit 0、original_unchanged true）、JIT research run（report-audit ok、dimensions 全覆蓋）。 |
+| 20 | pre_finalization_staleness_and_claim_ceiling | ADVISORY | 預期 pre-finalization：DELIVERY-MANIFEST 1333 files/3 unlisted/many hash mismatch；full-scope ledger/binding/acceptance/review/audit 綁舊 subject `a08e...`/plan_revision 13；CR-REGISTER 與 AMBP r14 mirror 仍指 `src/aes/*_v1.py`/PLANNED（AF-02/03/05/06）；claim ceiling 正確維持 TEST_ENV_ONLY/host false/LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED。 |
 
-Implementation inspected in `src/aes/oirp_v1.py`:
-- New `_id_list(value)` normalizes `None`, strings, lists/tuples/sets; splits strings and string list-elements on comma, semicolon, CR/LF; strips and drops empty/non-string items.
-- `delta_impact` uses `_id_list` for `requirement_ids`, `added_requirements`, `removed_requirements`, trace `tasks`/`task_ids`, `acceptance_cases`/`cases`, DAG `requirement_ids`, and `depends_on` edges.
-- Dependency propagation builds child edges from DAG `depends_on` and performs transitive closure over affected tasks.
+## 3. Blocking Findings
 
-Canonical probe against live `AMBP/sources.json` for `{'requirement_ids': ['REQ-AES-107']}`:
-- Trace row `REQ-AES-107` direct tasks: `T121, T150, T151, T152, T153, T154, T155, T156, T157, T158, T159, T160, T161, T208`; direct cases: `AC-AES-178, AC-AES-179`.
-- Observed `affected_tasks`: 74 unique real DAG task IDs, exactly equal to an independent BFS closure over `sources.json` DAG `depends_on` edges (60 descendants beyond the 14 direct tasks). No single-character elements. All 74 exist in DAG task IDs.
-- Observed `affected_cases`: exactly `["AC-AES-178", "AC-AES-179"]`; both exist in `sources.json` acceptance cases; no single-character elements.
-- `_id_list` probes passed for `"T1,T2;T3\nT4"`, `["T1,T2","T3; T4"," ","T5"]`, tuple, set, `None`, integer, and mixed list; synthetic list-valued trace fields also produced `T1,T2,T3` and `AC1,AC2` with propagated descendants.
-- Added-requirement delta: `added_requirements: ["REQ-AES-131"]` and `"REQ-AES-131,REQ-AES-132"` yield affected requirements, unmapped added requirements, and `requires_recompile=true`.
-- Compiler path receipts on live `AMBP/bundle` with `route="NATIVE_DIRECT"` and change `{"requirement_ids":["REQ-AES-107"]}`: `REVISE`, `DELTA`, and `RCA_REBUILD` all return `ok=true`, route `NATIVE_DIRECT`, clean case IDs `AC-AES-178/179`, and the same 74 clean task IDs including `T121`, `T150`-`T161`, `T208` plus DAG descendants. No single-character elements. (These receipts are generated live; no stored compile-path receipt file is claimed.)
+**無（0 個）。** Ownership 修正真正落地：6 個 capability canonical 實作在 child runtime，AES 為不含實作的 thin adapter，`child_runtime.py` 解析 owner root 並 fail-closed；A1/A2 parser 委派 PA `assure_v1`。Child repos 已 commit、tag 指向 HEAD、worktree clean，release receipts/probe/zip/tree/checksum/版本矩陣一致，doctor/live binding PASS，README/AGENTS 重構完整，RCA 證據齊全且可追溯。
 
-Canonical regression tests were added in `v1/tests/test_req_109_positive.py` and `v1/tests/test_req_112_positive.py` and passed in the bounded run. **BF-01 is resolved; no remaining blocking finding from it.**
+## 4. Advisory Findings
 
-## 3. Prior-round checks (all independently re-verified)
+- **AF-01（封裝文件 stale）**：`AES/plugin-dist/aes/README.md:1-7` 仍為「AES v0.11.0 Plugin Package / AMBP r12 / 0.6.0-era」文案，且被收入 `release/aes-1.0.0-plugin.zip` 與 `plugin-dist` tree。頂層 `AES/README.md` 已更新且 zip/tree 位元組一致，故不列阻斷；建議 next release build 或 finalization 一併更新該 stub README（並確保 zip/release-pin/receipt 重綁）。
+- **AF-02（DELIVERY-MANIFEST 未重建）**：`AES/DELIVERY-MANIFEST.json`（created_at 2026-12-23T18:30:31Z, 1333 files）與目前 worktree 不一致：`verify-manifest` 回報 3 unlisted（`src/aes/child_runtime.py`、`plugin-dist/aes/runtime/src/aes/child_runtime.py`、`v1/tests/test_ownership_inner_chain.py`）及 60+ hash/bytes mismatch（README/AGENTS/lock/profile/release zip/gpt/plugin-dist/audits/delivery 等）。屬 pre-finalization 預期；Main 需在 ACCEPT 後重建 manifest、release-pin、remote readback、manifest-verify/secret-scan。
+- **AF-03（full-scope / review / audit 產物仍綁舊 subject）**：`AES/evidence/r14/full-scope/{binding.json,ledger.json,acceptance-result.json,fsar-review.json}` 綁舊 `subject_digest=a08e765b...`、`subject_files=324`、`plan_revision=13`；`AES/evidence/v1/audits/summary.json` 綁 `07ed2402...`；`AES/evidence/v1/review/{review.json,fsar-raw.md,reviewer-output.json}` 為舊 review round。以上皆為 pre-finalization 舊綁定；Main 需於 fresh review ACCEPT 後重建 final-gate/ledger/ledger-pin/anchor/acceptance/E2E/review.json/loop-audit。
+- **AF-04（lock metadata 小不一致）**：`AES/core/AES.lock.json` 的 `components.AES-PA-ASES.previous_main_commit` 仍為 `b891ff4255...`，但目前 child HEAD `6333584` 的直接 parent 是 `cca5fbe2df...`；此欄不參與 `binding_v1` PASS 判定（source_commit/source_tree/zips/tag 均正確），建議 finalization 對齊。
+- **AF-05（治理/規格層殘留，RCA 已明列）**：`AES/AMBP/governance/CR-REGISTER.tsv` 的 CR-V1-07/08/09/10/11/12/15 等 closure_evidence 仍列 `src/aes/*_v1.py`/現為 adapter 的 `trust_anchors.py`；`AES/AMBP/r14/` mirror 與 root 狀態欄位仍有 `PLANNED_V1`/`MUST_CLOSE_BEFORE_GATE` 對 `PASS_TESTED`/closed 的矛盾。RCA-OWNERSHIP.md「Limitations」與 README 已誠實揭露需 additive 治理收斂；不影響本次 code ownership 落地，列 advisory。
+- **AF-06（未跑全量／2 個後期測試未跑）**：依指示僅跑 ownership regression（AES 3、PA 6、CKRS 2 passed）＋ doctor/live binding＋靜態一致性；未跑全量 pytest。`AES/v1/tests/test_req_130_positive.py` 會寫入 tracked audits，未在唯讀審查中執行；`test_ambp_v1_final_audit.py` 依賴 finalization 後新 review/audit，Main 需於 finalization 後執行。`plugin-dist/aes/skills/aes-workflow/SKILL.md:48-52` 仍列歷史 0.8.0–0.11.0 bullets（無 1.0.0 ownership bullet），屬歷史資訊非阻斷。
 
-1. **Scope no-shrink**: `scope_v1.validate_scope_counts(AMBP)` returns `ok=true`, `errors=[]`: requirements `130`, DAG `208`, acceptance `228`, workstream rows `89` = named `78` + gates `11`, tools `229`, ADR `30`, CR `20`; family counts R0=18, E=12, K=12, BC=12, FDE=12, CORE=12; no duplicate requirement/DAG IDs.
-2. **Full-scope spec alignment**: reconstructing `scope.json` and `oracle-lock.json` in memory from `AMBP/full_scope_spec.json` using the `full_scope_gate.py build` transform produced objects exactly equal (`==`) to the committed files; `AMBP/full_scope_spec.json` equals research `full_scope_spec_v14.json`; `validate_scope_contract` and `validate_oracle_lock` return `[]`. Scope revision `13`; 24 active outcomes + 106 inherited = 130; 51 oracle EXECUTION cases.
-3. **Lineage r10/r11/r12**: `evidence/r14/full-scope/parent-scope-baseline.json` has revision 12 and `contract_digest` equal to `scope.json:parent_scope_digest` (`317968a9...`); `scope_v1.verify_lineage(r12, r14)` returns `ok=true`, r12 counts 106/119/177, r14 130 requirements, 24 additive IDs (`REQ-AES-107..130`); inherited outcomes split `72` r10 / `20` r11 / `14` r12, all `VERIFIED_SAME_OUTCOME`; r10/r11/r12 bundle digests and parent evidence refs align with `core/AES.lock.json`, `evidence/r10/RELEASE-RECEIPT.json`, and `evidence/r12/full-scope/acceptance-result.json`.
-4. **Plan/scope revision 13**: `scope_revision=13`; `scripts/full_scope_gate.py` default `--plan-revision 13`; `package_review_v1.py` invokes the runner with `--plan-revision 13`; binding check requires `binding.plan_revision == scope.scope_revision`. Current stale pre-review ledger/binding still show prior `plan_revision=14`; this is expected post-review finalization staleness (see advisories), not a source defect.
-5. **CR closure**: `AMBP/governance/CR-REGISTER.tsv` has 20 rows; all 20 `status=CLOSED_V1_LOCAL_TESTED` and `owner_decision_status=OWNER_DECISION_RECORDED`; every `closure_evidence` entry and `owner_decision_ref` file exists; `evidence/v1/cr-closure/CR-CLOSURE.json` has 20 matching entries and status `ALL_20_CR_CLOSED_LOCAL_TESTED`.
-6. **13 audits current**: all 13 audit functions were recomputed live and matched stored receipts body-for-body (`ok=true`, `blocking_findings=[]`); stored `binding` equals current `{subject_digest: a08e..., plan_digest: 4c43..., oracle_digest: 45dd...}`; each `receipt_digest` and `summary.json:summary_digest` validate. Stored checker-negative-tests receipt is `ok=true` with baseline pass and all stale/missing/blocking/reject/self-review negative cases rejected. Live `final_gate(root)` currently fails only on stale `review.json` (`REVIEW_SUBJECT_MISMATCH`, stale review raw reference) — expected because fresh review receipt is generated after ACCEPT. Current stored `final-gate.json` is pre-finalization stale and not relied on.
-7. **Stale-ledger fail-closed behavior**: live `full_scope.evaluate_mission_files` against current pre-review artifacts returns `ok=false` with 21 errors, all exclusively expected stale-finalization classes (10 `ANCHOR_*`, `PLAN_REVISION_SCOPE_MISMATCH`, 8 `REVIEW_*`, `STALE_REVIEW_DENIED`, `SUBJECT_TREE_DIGEST_MISMATCH`); no scope contract, preservation, inheritance, oracle, or source-trace errors.
-8. **Plan invalidation**: `src/aes/plan_registry.py::revise_plan` computes changed/new task fields, propagates through old+new `depends_on` edges, marks only affected tasks, carries forward unaffected results with lineage metadata, preserves applied effects, marks stale reviewer receipts/acceptance bindings, records `EARLIEST_AFFECTED_STAGE_CLOSURE`, and enforces CAS. `v1/tests/test_req_116_positive.py` and `test_req_116_negative.py` passed in the 51-test run.
-9. **Prefab real replay/provenance**: independently executed `prefab_v1.execute_workload` over all 3 positive replay inputs (outputs matched) and 2 negative inputs (both rejected with `PrefabError`). Recomputed `qualify_prefab` with stored consumer receipt equals stored qualification receipt and digest; consumption receipt digest valid; lifecycle receipt digest valid with all 8 lifecycle checks passed; rollback recomputed equals stored rollback receipt (`ROLLED_BACK`, `NATIVE_DIRECT` fallback); self-consumption receipt is rejected with `PREFAB_SELF_CONSUMPTION`.
-10. **No second Mission terminal writer**: source scan shows the only write setting `mission_states` to `ACCEPTED` is `orchestrator.verify_accept` (lines ~1176-1195), guarded by full-scope execution review, trusted runner, registered evidence, binding/digest and scope checks; `stop()` only writes `STOPPED`; `effects_v2` only reads `mission_states`; other modules/CLI do not write terminal ACCEPTED state. `v1/tests/test_req_115_positive.py` and `test_req_115_negative.py` passed in the 51-test run.
-11. **Bundle/sources/OpenSpec consistency**: `compiler_v1.validate_bundle_v1(AMBP/bundle)` returns `ok=true`, 6 members, 208 DAG tasks, bundle digest `3bfb9bf0...dde4`, content digest `911fe03d...7b39`, revision `2026.12.23-r14`, scope state `OPEN`; legacy reader projection validates. `sources.json`: 130 REQ / 208 DAG / 228 AC / 130 trace rows; trace requirement coverage exact; trace task union equals all 208 DAG IDs; trace case union subset of 228 AC IDs. `acceptance/cases.tsv`: 228 rows all `PASS_TESTED`; 51 `phase=V1` rows all `PASS_TESTED`, exactly matching the 51 oracle case IDs; every oracle test file/function exists. `AMBP/openspec/changes/build-aes/specs/aes/spec.md` mentions all 130 requirement IDs (0 missing).
-12. **SBB dual consumption**: `sbb_v1.validate_registry` and `verify_dual_consumption` return `[]` using workspace root (required for `research/...` source refs); the single decision `DSBB-V1-111` has same `decision_id`/`output_digest` across PACK03, PACK04 and synthetic FDE TRC receipts; PACK03/PACK04 receipt pack SHA-256s match current bundle pack bytes; removing the FDE TRC receipt is rejected. `test_req_111_positive/negative` passed.
-13. **CEE / knowledge / host / FDE**: CEE `CLAIM_SCOPE="DESCRIPTIVE_ONLY"`, three convergence contracts, forbidden gate/superiority keys defined and tested; semantic ledger has 242 rows with `semantic_pass=false` and mechanical-index claim ceiling; AIKD obligations retain `semantic_pass=false`; host matrix has 8 required capabilities, 6 automatic failure routes, `host_authenticity_verified=false`, resume preserves rounds/strategies/UNKNOWN; FDE v1 has R0-R3, 7 RCA classes and 9 gates. Corresponding tests passed.
-14. **Governance / claim boundaries / optional nonblocking**: profile nonblocking list is exactly `OWNER_WORK_LICENSE_SELECTION`, `EXTERNAL_INDEPENDENT_EVALUATION`, `J5_HOST_SIGNATURE`; `evidence/v1/governance/nonblocking-optional-check.json` marks all three optional=`true`, blocking=`false`, `enforced=true`; AES lock states `TEST_ENV_ONLY`, `host_authenticity_verified=false`, `LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED`, `DESCRIPTIVE_ONLY`; governance-weight overhead ratio 1.923 below 3.0 with flags `[]`; scope `authorized_exclusions=[]` and all 24 active outcomes REQUIRED.
+## 5. Claim Ceiling / 邊界
 
-## 4. Docs, tools, security, release, install
-
-- **Docs**: inspected `README.md`, `AGENTS.md`, `HANDOFF.md`, `CLOSEOUT.md`, `RELEASE-v1.0.0.md`, `AMBP/README.md`, `AMBP/MASTER-BLUEPRINT.md`, `AMBP/IMPLEMENTATION-ENTRY.md`, `AMBP/TRACEABILITY.md`, `AMBP/TOOL-COVERAGE.md`. No required capability is claimed `PLANNED`/`HOLD`/`UNIMPLEMENTED`; `CANDIDATE_EVAL`/`SUPPORT_ONLY` rows are explicitly non-mandatory registry/knowledge boundaries; mandatory 8 tools are all `ACTIVE_REQUIRED` with pinned versions. Docs correctly distinguish baseline admission review from runtime review and defer fresh verdicts/receipts to evidence.
-- **Tools**: `tools_v1.validate_registry` returns `[]` for 229 tools, 30 ADR definitions, 8 anti-patterns, 20 CR/coverage invariants. `build_coverage_receipt` recomputed with canonical registry, required REQ IDs, `as_of=2026-12-23`, registry source, live `r14-toolchain.json` (`sha256 0864f0aa...5d6`) and `toolchain_base_dir=root` equals stored `evidence/v1/tools/tool-coverage-receipt.json` exactly: `mandatory_qualified_consumed=8/8`, `qualified_ids` all 8, `pending_receipt_placeholders=820`, `pending_placeholder_by_field` 164 each for 5 fields, `verified_receipt_fields.total=0`, `verified_claim=false`, live qualification source `R14_LIVE_TOOLCHAIN_RECEIPT`.
-- **Tool hardening verification**: `qualified_realizations(tc, base_dir=root)` returns 8; temp-copy base_dir negative probes: missing `openspec-consumer.json` -> 7, altered probe output SHA-256 in toolchain row -> 7, altered consumer `input_digest` -> 7. All 8 referenced probe/consumer files exist and parse; consumer receipt refs exist; r14-toolchain has `errors=[]`, 8 obligations/8 realizations. Residual field-binding advisory is recorded below.
-- **Secret scan**: independent in-memory scan over 1288 repo text files (same patterns plus exact local token checked in memory only, never printed) found 0 findings; stored `evidence/v1/security/secret-scan.json` reports 0 findings, `ok=true`, `exact_token_check=CHECKED`. `scripts/secret_scan.py` was not run with `--out` to avoid modifying receipt evidence during review.
-- **Advisory-removal check**: working tree has no nested `AES/AES` directory; the stray nested tracked `AES/evidence/v1/security/secret-scan.json` path is absent from the working tree (git index deletion pending commit); subject count is 324 vs 325 prior round. Legitimate `evidence/v1/security/secret-scan.json` remains.
-- **Release / plugin-dist / GPT alignment**: `release/aes-1.0.0-plugin.zip` is 830521 bytes, SHA-256 `43ed2e484450444492db2a4cb74df29b8234e58ffbf6e07c0bc277c9a3a33194`, matching root `core/release-pin.json` (version 1.0.0, file_count 147). Zip has 147 `aes/...` entries; `plugin-dist/aes` has the same 147 relative paths and 0 byte mismatches against zip; both contain the fixed `oirp_v1.py` (`def _id_list`) byte-identical to `src/aes/oirp_v1.py`, and also match current `tools_v1.py`, `full_scope.py`, `v1_audit.py`. Neither plugin-dist nor zip contains mutable `runtime/core/release-pin.json` or `runtime/core/ledger-pin.json`. GPT upgrade dir `SHA256SUMS.txt` validates 5/5 files; its `aes-1.0.0-plugin.zip` equals release zip; PA Compiler 0.5.0, FDE 0.4.0 and CKRS 0.7.0 zips in GPT dir equal their workspace originals.
-- **Install / LKG**: `evidence/v1/delivery/install-readback.json` reports ok initial 1.0.0 (147 files verified), rollback 0.11.0 (83 files verified), final 1.0.0 (147 files verified); `install-probe.json` has 4 ok steps (install LKG 0.11.0, install 1.0.0, rollback to LKG, reinstall 1.0.0); `rollback-receipt.json` ok to 0.11.0; install receipt archive SHA matches current release zip. Research install-root `installed` and `rolled-back` trees (147 files each) are byte-identical to current release zip members; `installed.lkg` has 83 0.11.0 files; installed `oirp_v1.py` equals current fixed source.
-- **Live binding**: `binding_v1.check_live_bindings(root, workspace, require_release_zip=True)` returns `ok=true`, `errors=[]`; release zip sha/bytes match matrix; three plugin bindings consistent; `python -B -m aes version` returns AES 1.0.0 / AMBP 2026.12.23-r14 / aes-joint / Python 3.11.9.
-
-## 5. Bounded tests run
-
-Command (from `AES` root, with `PYTHONDONTWRITEBYTECODE=1`, `PYTHONUTF8=1`, `PYTHONPATH=C:\Projects\Agent_Workspace\AES_Workspace\AES\src`):
-
-`python -B -m pytest -o addopts='' -q -p no:cacheprovider v1/tests --ignore=v1/tests/test_req_130_positive.py --ignore=v1/tests/test_ambp_v1_final_audit.py`
-
-Result: **51 passed in 7.78s** (51 passed total, exit 0). The two ignored tests are explicitly post-review-dependent per the review brief. The full legacy suite was **not** run, per the bounded-review instruction and because no source-level doubt required it. No source, docs, tests, manifest, trust-store, or other evidence files were modified by this reviewer.
-
-## 6. Advisory findings (non-blocking)
-
-- **AF-01 — Expected pre-finalization staleness of post-review artifacts (not blocking per brief)**: current `evidence/v1/review/review.json` and `evidence/r14/full-scope/fsar-review.json` are round-3 receipts bound to old subject `971df84a...`; `evidence/r14/full-scope/ledger.json`/`binding.json` are bound to old subject `971df84a...` with `plan_revision=14`; `acceptance-result.json` is stale (`ok=false`, 277 errors); `evidence/r14/loop-audit.json` is absent; `trust-store/r14-anchor.json` is bound to old subject/release; `core/ledger-pin.json` holds old ledger digest; `DELIVERY-MANIFEST.json` (1316 files) still includes review outputs and is stale; `evidence/v1/delivery/remote-readback.json` points to HEAD `ae9b2f9` / old 1257-file manifest. Live `final_gate` fails only on the stale review receipt. Per brief, Main intentionally writes fresh review/final-gate/full-scope ledger/loop-audit/anchor/acceptance/E2E/manifest after ACCEPT; these are not blocking findings. Main must regenerate all of them atomically after this verdict and keep the current subject `a08e765b...` unchanged.
-- **AF-02 — Residual consumer-receipt field-binding gap in `tools_v1.qualified_realizations(base_dir=...)`**: the base-dir hardening opens and parses probe and consumer receipt files and verifies tool id, pin/observed version, probe qualification ok/returncode/output SHA, consumer kind/exit/input digest/task id, and referenced file existence. It does **not** compare the consumer file's `output_digest` or `receipt_ref` against the corresponding `consumer_receipts[]` entry in `r14-toolchain.json`. Temp probe: with all files valid, count is 8; changing only `openspec-consumer.json:output_digest` to `"0"*64` still yields 8 qualified. This is a non-blocking hardening advisory because current files exist and match all checked fields, qualification is grounded in probe output SHA-256 and consumer input digest, and claim ceiling is `TEST_ENV_ONLY`; a future hardening pass should bind `cons.output_digest == consumer_receipts[i].output_digest` and `receipt_ref == consumption_ref`.
-- **AF-03 — Working tree is intentionally uncommitted relative to HEAD/remote**: `git status` shows current source/doc/AMBP/evidence fixes on top of HEAD `ae9b2f9` and untracked post-review artifacts; reviewer did not commit or push. Main must commit this reviewed subject and refresh `remote-readback.json`/manifest/anchor after finalization. The tracked nested stray `AES/evidence/v1/security/secret-scan.json` deletion is pending commit; its working-tree absence is correct.
-- **AF-04 — Excluded post-review-dependent tests**: `v1/tests/test_req_130_positive.py` and `v1/tests/test_ambp_v1_final_audit.py` were excluded per brief because they depend on fresh review/audit/remote artifacts; they should be run by Main after finalization.
-
-## 7. Verdict
-
-No blocking findings. BF-01 is fixed and independently reproduced; prior checks and advisory fixes hold; subject/plan/oracle digests match expected; bounded v1 suite is 51/51 passed. **Verdict: ACCEPT**, subject to Main performing the stated post-review finalization steps against the frozen subject digest `a08e765b452b7dd238adc3fda4a84caf6f59369feee67bbcfe802e4769678b24`.
-
-Claim boundary reaffirmed: `TEST_ENV_ONLY`; `host_authenticity_verified=false`; `LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED`; CEE `DESCRIPTIVE_ONLY`; optional external independent evaluation / J5 host signature / work-license selection are non-blocking optional-only and are not blockers.
+- 全部本地證據與本 review 皆為 `TEST_ENV_ONLY`；`host_authenticity_verified=false`；FSAR 獨立性為 `LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED`（fresh read-only context，非宿主簽章）；CEE `DESCRIPTIVE_ONLY`。
+- 未執行／不宣稱：external public-web、外部獨立評測、J5/host signature、formal host attestation、license selection；依 Owner 裁決為非阻斷可選，不列 blocking。
+- 本次審查為 working tree（pre-commit）review；commit/push/tag/release 由 Main 依流程完成，完成後舊 manifest/full-scope/review 綁定需重生成（AF-02/AF-03）。
+- 結論：**ACCEPT**。

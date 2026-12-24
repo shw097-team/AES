@@ -5,7 +5,7 @@
 ## 1. 狀態
 | 項目 | 值 |
 |---|---|
-| Product | AES `1.0.0`；AMBP `2026.12.23-r14`；build `loop1-20261224` |
+| Product | AES `1.0.0`；AMBP `2026.12.23-r14`；build `loop1-20261224`；split-LF additive release 規劃 tag `v1.0.0-loop1-20261224-r2`（發布狀態以 remote-readback 收據為準） |
 | Runtime | `V100_FULLSTACK_R14_IMPLEMENTED_LOCAL_TESTED`；release status 以 lock／release-pin／readback 收據為準 |
 | Scope | 130 REQ / 208 DAG / 228 AC / 78 named workstreams + 11 gates / 229 tools / 30 ADR / 20 CR / 89 workstream-evidence rows |
 | Bundle | `4e0ae29859211e2defa45867e18bfd9ad203f78dac995849845e756d6dfbac9b`（content `97ba39a8…`） |
@@ -13,6 +13,8 @@
 | Toolchain | 8/8 `QUALIFIED_ACTIVE_CONSUMED`（`core/toolchains/r14-toolchain.json`） |
 | Evidence / FSAR | `TEST_ENV_ONLY`；`host_authenticity_verified=false`；FSAR `LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED`；CEE `DESCRIPTIVE_ONLY`；唯一有效 review 以 current subject 的 `evidence/v1/review/review.json` 為準 |
 | 主用本地展開 | `codex-local-plugins/current-v100-20261224/`、`codex-local-plugins/fullstack-v100/`；舊版資料夾僅 LKG |
+
+Split-workspace LF 修補：`binding_v1` 同時 pin CKRS 原始 CRLF 與官方 LF manifest/tree 雙變體；`trust_anchors` 的 TCB 與 plugin-dist tree pins 由出貨 ZIP bytes 重算並支援 exact LF whole-tree 變體，`anchor_digest` 與 TCB pins 對照 ZIP 重算值驗證。官方 ZIP 於非作者 split workspace 的 doctor/loop 驗收條件為 ok；混合／未知樹與竄改必 FAIL_CLOSED。回歸測試為 `tests/test_binding_ckrs_archive_pin.py`、`tests/test_anchor_shipped_bytes_lf.py`。
 
 ## 2. 不可違反
 1. 單一 Owner／Main 唯一 canonical state writer；子代理只在互斥 write scope 或唯讀 lane 工作。
@@ -35,7 +37,9 @@
 - `tests/` 與 `v1/tests/`：legacy 回歸、v1 正反 exact nodes（含狀態機、ownership、archive pin、DAG scope audit）。
 - `plugin-dist/aes/`、`release/aes-1.0.0-loop1-20261224-plugin.zip`、`gpt-upgrade-2026-12-24-v100-loop1/`：loop1 封裝。
 - `evidence/v1/`、`evidence/r14/full-scope/`、`evidence/loop1-2026-12-24/process/`：current 證據與本輪過程。
+- `evidence/loop1-lf-fix-2026-12-24/process/`：split-workspace LF／出貨 bytes anchor 修補完整過程與實測證據。
 - workspace `research/aes-fullstack-1.0.0-operational-loop-2026-12-24/`：本次 LOOP 完整工作副本（含 reviewer-round1..4 歷史）。
+- workspace `research/aes-fullstack-1.0.0-split-lf-loop-2026-12-24/`：split-LF 修補工作副本與最終 reviewer lane。
 
 ## 4. 快速命令
 ```powershell
@@ -60,6 +64,7 @@ python -B -m pytest -q -p no:cacheprovider --basetemp="$ws\tmp\pt_check" v1/test
 6. **任何 in-subject 變更**（含 README/AGENTS/code/tests/AMBP）必須重算 subject digest，重建 snapshot、fresh independent FSAR review、sealed full-scope ledger／binding／ledger-pin、final gate、acceptance、Mission E2E、DELIVERY-MANIFEST、anchor；未完成不得宣稱 current。
 7. push 前確認 secret scan 0、manifest verified、loop status ok；使用憑證只留在記憶體／暫存 helper，不改 ruleset；push 後寫 remote-readback 並重建 anchor（anchor pin readback），再 commit/push readback。
 8. 本地主用資料夾與 GPT upgrade ZIP 只能從已驗收 ZIP 展開；舊版留在 LKG，候選/暫存不得混入主用。
+9. Split-LF 修補後重建 release/evidence/anchor 時，anchor 的 TCB 與 plugin-dist raw/LF pins 必須由出貨 ZIP bytes 計算，不得改回作者本地樹指紋；歷史 `v1.0.0-loop1-20261224` tag/Release assets 保留，修補規劃以 additive `v1.0.0-loop1-20261224-r2` 交付，最終發布／readback 狀態以收據為準。
 
 ## 6. 常見失敗與處置
 | 症狀 | 先查 | 處置 |

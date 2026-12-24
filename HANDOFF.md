@@ -8,6 +8,7 @@
 - 驗證入口：`v1/tests/`（51 AC）、`evidence/v1/audits/`（13 類 + summary + final-gate）、`evidence/v1/review/review.json`（fresh independent review 收據，verdict 以 current digest 收據為準）、`evidence/r14/full-scope/`（FSOC／Oracle／ledger／binding／FSAR／acceptance／E2E）、`trust-store/r14-anchor.json`。
 - 封裝交付：`release/aes-1.0.0-loop1-20261224-plugin.zip`；`gpt-upgrade-2026-12-24-v100-loop1/`；`evidence/v1/delivery/`（install／readback／LKG rollback）；`evidence/v1/security/secret-scan.json`；`DELIVERY-MANIFEST.json`；remote readback 以 `evidence/v1/delivery/remote-readback.json` 為準。
 - 過程資料：workspace `research/aes-fullstack-1.0.0-operational-loop-2026-12-24/`（GOAL／PLAN／TASKS／DAG、lane 報告、重建腳本與 evidence）。
+- Split-LF 修補交付：`binding_v1.py` 的 CKRS raw/LF manifest+tree 雙 pin 檢查、`trust_anchors.py` 的出貨 ZIP TCB/plugin-dist raw+LF pins、`anchor_digest` 與對照 ZIP 的 TCB pin 驗證及 whole-tree 驗證；證據在 `evidence/loop1-lf-fix-2026-12-24/`、workspace `research/aes-fullstack-1.0.0-split-lf-loop-2026-12-24/`；additive release 規劃 tag `v1.0.0-loop1-20261224-r2` 與新 Release（發布狀態以 remote-readback 收據為準），不改舊 loop1 tag/Release bytes。
 
 ## 新 SESSION 先讀
 1. `README.md` → `AGENTS.md` → `HANDOFF.md` → `RELEASE-v1.0.0.md`

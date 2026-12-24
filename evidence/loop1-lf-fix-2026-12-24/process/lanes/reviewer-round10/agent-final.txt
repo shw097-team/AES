@@ -1,0 +1,170 @@
+===FSAR_RAW_BEGIN===
+# Independent FSAR Review — Split-Workspace LF Fix, Round 10
+
+## 0. Review posture
+
+- Reviewer context: `fresh-fsar-split-lf-round10-2026-12-24`
+- Maker context: `main-aes-v1`
+- Review mode: frozen evidence bundle only. No tools or shell commands were used, as required by the review instruction.
+- Consequently, hashes, file counts, ZIP membership, and working-tree cleanliness below were checked for consistency across the supplied facts, request, diffs, tests, and doctor outputs. They were not independently recomputed by this reviewer. This limitation is reported explicitly and is not treated as a subject defect.
+
+## 1. Identity and digest consistency
+
+The supplied finalization facts agree with the frozen identity stated in the review request:
+
+| Item | Frozen value | Consistency |
+|---|---|---|
+| Subject digest | `ae4665ae6dc6e17ef2d6e47dfd0fffd86bdcb5fd8affb3e5257ae236b9e332fe` | Matches facts and request |
+| Subject file count | `339` | Stated in facts/request; not recomputable without tools |
+| Plan digest | `4b83a34362baf38dac7821acf67ef2e6b781b67217ec31e846b335ea569c98d1` | Matches facts and request |
+| Scope digest | `d899f2b86177e85d3ae3f9f3bd8113bab0b1494598321c819f1679e3cebe4759` | Frozen facts only |
+| Oracle digest | `5acaa1a93787f78c93d34a5df54ff975435b28bef2ada63abef4a5ad1000afd9` | Matches facts and request |
+| AES ZIP | `release/aes-1.0.0-loop1-20261224-plugin.zip` | Path consistent |
+| AES ZIP SHA-256 | `3c8f7f033071a0051f7b1e42c47c9276ce82bb3f98cd25d1d73e7ad32af89a92` | Matches facts and request |
+| AES ZIP size | `839427` bytes | Matches facts and request; request states 151 files |
+| CKRS ZIP | SHA-256 `bad94f3e4a4dabe1a15c8c140c6f8c0a318356b8692fbc7b1b1f0a633ae31062`, 267144 bytes, 58 files | Frozen request identity |
+
+The `git status --short` output shows the expected pre-finalization working-tree changes: source, packaged copies, lock, tests, documentation, release ZIP, and prior evidence/receipts are modified, and the new test is untracked. This is not evidence of a clean committed release; it is consistent with the declared pre-commit, pre-finalization review point. No claim of zero `__pycache__`/`.pyc` can be independently established from this bundle because directory enumeration was unavailable.
+
+## 2. Code review
+
+### 2.1 `binding_v1._ckrs_dist_lock_errors`
+
+The reviewed implementation has the intended core properties:
+
+- It requires both `plugin_manifest_sha256` and `plugin_manifest_lf_sha256`.
+- It requires both `plugin_tree_sha256` and `plugin_tree_lf_sha256`.
+- It rejects a missing pin with an explicit `LOCK_MISSING` error.
+- It accepts an observed manifest hash only when it equals one of the two pinned hashes.
+- It accepts an observed CKRS tree only when its `ckrs_tree_digest` equals the pinned raw or pinned LF tree.
+- Missing pins produce errors even if another pin would otherwise match.
+- Content tampering, a root-level unknown file, and a mixed-ending tree change the CKRS tree digest and are rejected by the supplied test fixture.
+
+The caller invokes this check unconditionally for the CKRS distribution before the existing archive pin check. The archive SHA-256 and byte size remain checked by `_verify_ckrs_archive_lock`.
+
+Advisory limitation: `ckrs_tree_digest` intentionally skips path components `tests`, `__pycache__`, `.pytest_cache`, and `.git`. Therefore an added file under one of those excluded locations is not an “unknown extra file” to this digest. The root-level negative test does not invalidate the implementation, but the documentation’s unconditional claim that every extra file fails closed is broader than the digest definition.
+
+### 2.2 `trust_anchors.verify`
+
+#### Anchor self-digest
+
+`verify()` removes only `anchor_digest`, canonicalizes the remaining object, and requires equality with the stored string. Absent, non-string, or mismatched values produce `ANCHOR_DIGEST_MISMATCH`. This is an integrity check against accidental or unsanctioned anchor edits, not host authentication or a signature; the claim ceiling correctly remains `TEST_ENV_ONLY`.
+
+#### TCB raw/LF pins and ZIP cross-check
+
+- `zip_tcb_pins` reads each TCB member directly from the release ZIP and returns raw-byte and LF-normalized SHA-256 maps.
+- `build_anchor_v1.py` calls `zip_tcb_pins` on the release ZIP resolved by `release_zip_path`; it does not hash the author working tree to populate those pins.
+- `verify()` requires `tcb_sha256_lf` to be a dictionary with the same key set as `tcb_sha256`.
+- When the pinned release ZIP exists, `verify()` recomputes both ZIP pin maps and compares every raw and LF TCB pin against the ZIP result. A mismatch produces `ANCHOR_TCB_MISMATCH`, even where the candidate files would otherwise match the anchor.
+- Candidate TCB files pass only by exact raw pin equality or exact LF-normalized pin equality. Mixed content is not a third accepted TCB variant: a content change still differs after normalization.
+- ZIP recomputation failure yields an error; absence of the release ZIP is also caught by the later release check (`ANCHOR_RELEASE_MISSING`).
+
+#### Plugin-dist whole-tree raw/LF handling
+
+- Both plugin-dist pins are computed from ZIP bytes by `zip_plugin_dist_pins`.
+- `_entries_digest` orders by path and is shared by `_tree_digest` and ZIP-derived pin construction, avoiding the prior Windows case-insensitive `Path` ordering mismatch.
+- `verify()` compares the candidate tree digest with the pinned raw or pinned LF digest. Failure to match either is rejected and sets `variant = None`.
+- The ZIP cross-check excludes directory entries, compares member counts, requires each candidate file to have a corresponding `aes/` ZIP member, and compares raw bytes for the raw variant or normalized member bytes for the LF variant. A mixed, extra, missing, or tampered file produces `ANCHOR_PLUGIN_TREE_MISMATCH` and/or `ANCHOR_ZIP_TREE_MISMATCH`.
+- Error cases cannot become a pass merely because a candidate digest happened to match some unrelated pin: with `variant = None`, the ZIP branch still appends `ANCHOR_ZIP_TREE_MISMATCH`.
+
+Advisory hardening: `verify()` does not call `zip_plugin_dist_pins` and compare both stored plugin-dist pins directly against the ZIP. The security-relevant selected pin is indirectly bound through candidate-tree equality and whole-tree ZIP equality, so this is not a demonstrated acceptance bypass in the current construction. Direct comparison of both pins would nevertheless make the invariant explicit and symmetric with the TCB check.
+
+### 2.3 `build_anchor_v1.py`
+
+The reviewed builder obtains the release ZIP via `trust_anchors.release_zip_path(AES)` and fails if it is absent. It then:
+
+- derives `tcb_sha256` and `tcb_sha256_lf` with `zip_tcb_pins`;
+- derives `plugin_dist_tree_digest` and `plugin_dist_tree_lf_digest` with `zip_plugin_dist_pins`;
+- writes those derived values into the detached external anchor;
+- computes `anchor_digest` last over the anchor before inserting that field.
+
+This satisfies the requirement that trust-anchor TCB and plugin-dist pins come from shipped ZIP bytes rather than author working-tree fingerprints. Contract, candidate, evidence, snapshot, and review pins still reflect the finalized inputs at the time Main actually runs the builder; that post-ACCEPT step is not represented as already complete in this review.
+
+## 3. Fail-closed analysis
+
+The reviewed paths fail closed for the tested and inspected cases:
+
+- Missing raw or LF CKRS metadata pins produce errors.
+- Missing SHA-256 pin, wrong size, or absent archive produce CKRS archive errors.
+- A mixed-ending CKRS tree is neither pinned variant.
+- Root-level unknown CKRS files and content tampering change the pinned tree.
+- Anchor field modification without updating `anchor_digest` produces `ANCHOR_DIGEST_MISMATCH`.
+- Re-sealed but wrong raw or LF TCB pins are caught against the shipped ZIP.
+- Missing `tcb_sha256_lf`, wrong LF key set, or a wrong LF TCB value produces errors.
+- Plugin-dist files mixed between raw and LF produce a tree digest matching neither pin.
+- Extra plugin-dist files cause both tree-digest and ZIP-member-count failures.
+- ZIP byte tampering triggers `ANCHOR_RELEASE_MISMATCH`; member mismatches trigger the ZIP tree error.
+- There is no fallback to author-tree pins in the new builder.
+
+Two non-blocking limitations are recorded above: CKRS’s tree identity excludes `tests` and cache/VCS directories, and both plugin-dist anchor pins are not each directly recomputed by `verify()`.
+
+## 4. Tests and doctor evidence
+
+### Supplied targeted test result
+
+The frozen round-10 output reports:
+
+`76 passed in 24.78s`
+
+It covers the requested binding, shipped-bytes anchor, CLI/isolation, profile, runtime, DAG scope, security, bundle gate, round guard, inner-chain runtime resolution, and state-machine/lease/deadlock suites. The new anchor tests exercise raw and LF positive cases, mixed tree, unknown extra file, TCB/plugin-dist/release ZIP tampering, absent LF pins, anchor-field tampering, anchor digest tampering, and re-sealed bad raw/LF TCB pins.
+
+The tests are targeted rather than a current full-scope finalization run. That is appropriate for the declared pre-finalization ordering, but it is not evidence that all post-finalization gates already pass.
+
+### Supplied doctor results
+
+Both supplied split-workspace doctor outputs report outer `ok: true`:
+
+- `r10-doctor-raw`: CKRS tree variant `LF_NORMALIZED_OFFICIAL_ZIP`; observed CKRS tree `4d208cb9...`; raw expected `266f35a8...`; LF expected `4d208cb9...`; `v1_live_bindings.ok = true`, `status = PASS`, matrix digest `66818ec6...`.
+- `r10-doctor-lf`: the same CKRS LF readback; `v1_live_bindings.ok = true`, `status = PASS`, matrix digest `b830da37...`.
+
+These support the claim that doctor accepts the official LF CKRS distribution and both AES plugin-dist layouts. No current `loop status` receipt is included. Under the declared ordering it may be stale until Main rebuilds full-scope artifacts and the anchor.
+
+## 5. Documentation and claim-ceiling review
+
+The attestation boundary remains correct: the changed documents continue to state `TEST_ENV_ONLY`, `host_authenticity_verified=false`, and local-independence limits.
+
+However, there is a blocking documentation overclaim:
+
+1. `README.md` states that the repair “另以 additive tag `v1.0.0-loop1-20261224-r2` 發布” and that raw/LF split workspaces have `doctor` and `loop status` passing.
+2. `CLOSEOUT.md` states that `doctor`/`loop status` are both `ok=true` and that the additive tag has been published.
+3. The frozen review point is explicitly pre-finalization. No tag/release readback is present, and only doctor outputs are supplied. The request itself describes this as a release plan and warns that loop status may remain stale before finalization.
+
+Those are present-tense assertions of completed publication and completed loop verification without current receipts. They must not be committed as current facts before the tag exists and the rebuilt anchor/ledger/binding have been verified. Other changed documentation should likewise make clear which statements are implementation requirements or pending release steps. Because documentation is inside the reviewed subject, correcting it changes the subject identity and requires a fresh digest/review.
+
+## 6. Findings
+
+### Blocking
+
+- **R10-B1 — Pre-finalization documentation asserts completed release and loop verification.** README/CLOSEOUT claim the additive tag is published and loop status passes, while the evidence is pre-finalization and provides only doctor outputs. This violates the documentation truthfulness and release-overclaim requirement. Reword to planned/pending status, cite only the observed doctor results, and defer loop/release claims until post-finalization receipts exist; then regenerate the subject digest and re-review.
+
+### Advisory
+
+- **R10-A1 — CKRS “extra file” wording exceeds digest scope.** `ckrs_tree_digest` skips `tests`, `__pycache__`, `.pytest_cache`, and `.git`; files added only beneath excluded locations are not detected by that lock. This matches the CKRS identity definition and is not shown to undermine runtime integrity, but the documentation should avoid an unqualified whole-tree claim.
+- **R10-A2 — Directly cross-check both plugin-dist anchor pins.** The current candidate/ZIP checks bind whichever pinned variant is selected. Adding a direct comparison of both stored pins with `zip_plugin_dist_pins` would make the “both pins come from shipped ZIP bytes” invariant explicit and symmetric with TCB verification.
+
+## 7. Pre-finalization ordering
+
+Stale full-scope ledger, binding, review, final-gate, manifest, acceptance, and anchor artifacts were not treated as current. Code and tests can be accepted against the stated scope, but the documentation defect above requires correction before a subject digest can be finalized. After any documentation correction and re-review, Main must rebuild the snapshot, ledger, binding, independent review receipt, final gate, acceptance, Mission E2E, manifest, release artifacts, and detached anchor in the required order and then run final verification.
+
+## 8. Axes
+
+- `identity_and_digests`: **PASS** — all supplied identity values agree; recomputation was not possible in frozen-only mode.
+- `binding_v1_code_review`: **PASS** — raw/LF CKRS pins and negative handling are present; advisory scope limitation noted.
+- `trust_anchors_code_review`: **PASS** — anchor digest, TCB ZIP cross-check, raw/LF file checks, and whole-tree ZIP checks are present; hardening advisories noted.
+- `anchor_builder_code_review`: **PASS** — TCB and plugin-dist pins are derived from the current shipped release ZIP.
+- `fail_closed_behavior`: **PASS** — inspected errors are fail-closed for the specified cases.
+- `tests_and_doctor`: **PASS** — supplied targeted result is 76 passed and both supplied doctor receipts are `ok: true`; no current loop receipt was supplied.
+- `documentation_and_claim_ceiling`: **FAIL** — attestation boundary is correct, but pending release and loop verification are stated as already completed.
+- `pre_finalization_ordering`: **PASS** — stale full-scope artifacts were not credited as current; documentation overclaim is handled separately.
+
+## 9. Verdict
+
+**REJECT** due to blocking documentation overclaim **R10-B1**. The reviewed code changes and supplied doctor/test evidence otherwise support the intended split-LF repair, subject to correcting the documentation and completing the declared post-ACCEPT rebuilding and verification sequence.
+
+## 10. Claim ceiling
+
+`TEST_ENV_ONLY`; `host_authenticity_verified=false`; independence is local reviewer isolation and not host-attested. This report makes no claim that finalization, publication, remote readback, or post-finalization loop verification has occurred.
+===FSAR_RAW_END===
+===REVIEWER_OUTPUT_BEGIN===
+{"schema_version":1,"kind":"AES_V1_REVIEWER_OUTPUT","profile":"FSAR","reviewer_context_id":"fresh-fsar-split-lf-round10-2026-12-24","maker_context_id":"main-aes-v1","verdict":"REJECT","blocking_findings":[{"id":"R10-B1","severity":"blocking","axis":"documentation_claim_ceiling","title":"Pre-finalization documentation asserts completed release and loop verification","detail":"README.md and CLOSEOUT.md state that additive tag v1.0.0-loop1-20261224-r2 is published and that split-workspace doctor and loop status both pass. This bundle is explicitly pre-finalization, contains only doctor outputs and targeted tests, and supplies no current loop-status or release/tag readback receipt. Reword these statements as planned/pending, cite only the supplied doctor evidence, and defer release and loop claims until post-finalization receipts exist. Because documentation is in-subject, correction requires a new subject digest and review.","evidence":["README.md: 另以 additive tag ... 發布; raw/LF doctor and loop status 均通過","CLOSEOUT.md: doctor/loop status 均 ok=true; additive tag ... 發布","Frozen request: pre-finalization; loop status may remain stale; release is a plan"]}],"advisory_findings":[{"id":"R10-A1","severity":"advisory","axis":"fail_closed_scope","title":"CKRS unknown-extra-file wording exceeds digest scope","detail":"ckrs_tree_digest skips tests, __pycache__, .pytest_cache, and .git. A file added only beneath an excluded location is not detected by the lock. This matches CKRS's own tree identity and is not shown to undermine runtime integrity, but the documentation should not claim unconditional whole-tree detection."},{"id":"R10-A2","severity":"advisory","axis":"trust_anchor_hardening","title":"Directly cross-check both plugin-dist pins against ZIP bytes","detail":"verify() indirectly binds the selected plugin-dist pin through candidate-tree and whole-tree ZIP equality, but does not directly recompute and compare both stored plugin-dist pins with zip_plugin_dist_pins as it does for TCB pins. Direct comparison would make the invariant explicit without changing the current accepted variants."}],"subject_digest":"ae4665ae6dc6e17ef2d6e47dfd0fffd86bdcb5fd8affb3e5257ae236b9e332fe","plan_digest":"4b83a34362baf38dac7821acf67ef2e6b781b67217ec31e846b335ea569c98d1","oracle_digest":"5acaa1a93787f78c93d34a5df54ff975435b28bef2ada63abef4a5ad1000afd9","raw_ref":"evidence/v1/review/fsar-raw.md","raw_sha256":"BIND_AFTER_WRITE_PLACEHOLDER","claim_ceiling":"TEST_ENV_ONLY","host_authenticity_verified":false,"axes":[{"axis":"identity_and_digests","status":"PASS","note":"Frozen facts and request agree on subject, plan, scope, oracle, and release ZIP identity. Independent recomputation was unavailable because tools were disabled."},{"axis":"binding_v1_code_review","status":"PASS","note":"Requires raw and LF CKRS manifest/tree pins and rejects missing, mixed, extra root-level, and tampered cases. Advisory: CKRS tree identity skips tests/cache/VCS paths."},{"axis":"trust_anchors_code_review","status":"PASS","note":"Implements anchor self-digest, ZIP-derived TCB raw/LF cross-checks, exact raw/LF candidate TCB checks, and whole-tree plugin-dist/ZIP equality. Advisory: directly cross-check both plugin-dist pins."},{"axis":"anchor_builder_code_review","status":"PASS","note":"TCB and plugin-dist pins are derived from the shipped release ZIP via trust_anchors helpers rather than author working-tree hashes."},{"axis":"fail_closed_behavior","status":"PASS","note":"Inspected failure paths consistently append blocking errors, including missing pins, mixed trees, unknown root-level files, ZIP mismatch, and re-sealed bad TCB pins."},{"axis":"tests_and_doctor","status":"PASS","note":"Supplied targeted run reports 76 passed in 24.78s; both supplied split-workspace doctor outputs report ok=true. No current loop-status receipt was supplied."},{"axis":"documentation_claim_ceiling","status":"FAIL","note":"Attestation limits remain correct, but README and CLOSEOUT assert completed additive release and loop verification despite the pre-finalization review point and absence of corresponding receipts."},{"axis":"pre_finalization_ordering","status":"PASS","note":"Stale full-scope artifacts were not credited as current; post-finalization rebuilding remains required."}]}
+===REVIEWER_OUTPUT_END===

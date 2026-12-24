@@ -1,0 +1,231 @@
+{
+  "schema_version": 1,
+  "kind": "AES_SPLIT_LF_FINAL_MATRIX",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "all_assertions_ok": true,
+  "case_count": 23,
+  "results": {
+    "main-doctor": {
+      "kind": "doctor",
+      "rc": 0,
+      "ok": true,
+      "status": null,
+      "errors": [],
+      "assert_ok": true
+    },
+    "main-loop-status": {
+      "kind": "loop",
+      "rc": 0,
+      "ok": true,
+      "status": "STRUCTURAL_PASS_ONLY",
+      "errors": null,
+      "assert_ok": true
+    },
+    "main-manifest-verify": {
+      "kind": "manifest",
+      "rc": 0,
+      "ok": true,
+      "status": null,
+      "errors": null,
+      "assert_ok": true
+    },
+    "pos-raw-doctor": {
+      "kind": "doctor",
+      "rc": 0,
+      "ok": true,
+      "status": null,
+      "errors": [],
+      "assert_ok": true
+    },
+    "pos-raw-loop": {
+      "kind": "loop",
+      "rc": 0,
+      "ok": true,
+      "status": "STRUCTURAL_PASS_ONLY",
+      "errors": null,
+      "assert_ok": true
+    },
+    "pos-lf-doctor": {
+      "kind": "doctor",
+      "rc": 0,
+      "ok": true,
+      "status": null,
+      "errors": [],
+      "assert_ok": true
+    },
+    "pos-lf-loop": {
+      "kind": "loop",
+      "rc": 0,
+      "ok": true,
+      "status": "STRUCTURAL_PASS_ONLY",
+      "errors": null,
+      "assert_ok": true
+    },
+    "neg-raw-ckrs-tamper-doctor": {
+      "kind": "doctor",
+      "rc": 1,
+      "ok": false,
+      "status": null,
+      "errors": [
+        "LOCK_MISMATCH:CKRS_PLUGIN_TREE"
+      ],
+      "assert_ok": true
+    },
+    "neg-raw-ckrs-unknown-doctor": {
+      "kind": "doctor",
+      "rc": 1,
+      "ok": false,
+      "status": null,
+      "errors": [
+        "LOCK_MISMATCH:CKRS_PLUGIN_TREE"
+      ],
+      "assert_ok": true
+    },
+    "neg-raw-ckrs-manifest-doctor": {
+      "kind": "doctor",
+      "rc": 1,
+      "ok": false,
+      "status": null,
+      "errors": [
+        "LOCK_MISMATCH:CKRS_MANIFEST_SHA256",
+        "LOCK_MISMATCH:CKRS_PLUGIN_TREE"
+      ],
+      "assert_ok": true
+    },
+    "neg-raw-ckrs-missing-manifest-doctor": {
+      "kind": "doctor",
+      "rc": 1,
+      "ok": false,
+      "status": null,
+      "errors": [
+        "ARCHIVE_MISSING:ckrs",
+        "BINDING_MISMATCH:ARCHIVE_BYTES:ckrs",
+        "BINDING_MISMATCH:RUNTIME_FILES:ckrs",
+        "BINDING_MISMATCH:VERSION:ckrs",
+        "LABEL_MISMATCH:ckrs:declared=0.7.0:dist=",
+        "LOCK_MISMATCH:CKRS_MANIFEST_SHA256",
+        "LOCK_MISMATCH:CKRS_PLUGIN_TREE"
+      ],
+      "assert_ok": true
+    },
+    "neg-raw-aes-dist-tamper-loop": {
+      "kind": "loop",
+      "rc": 1,
+      "ok": false,
+      "status": "FAIL_CLOSED",
+      "errors": [
+        "FSOC:ANCHOR:ANCHOR_PLUGIN_TREE_MISMATCH",
+        "FSOC:ANCHOR:ANCHOR_ZIP_TREE_MISMATCH"
+      ],
+      "assert_ok": true
+    },
+    "neg-raw-release-zip-tamper-loop": {
+      "kind": "loop",
+      "rc": 1,
+      "ok": false,
+      "status": "FAIL_CLOSED",
+      "errors": [
+        "FSOC:ANCHOR:ANCHOR_RELEASE_MISMATCH"
+      ],
+      "assert_ok": true
+    },
+    "neg-lf-mixed-tree-loop": {
+      "kind": "loop",
+      "rc": 1,
+      "ok": false,
+      "status": "FAIL_CLOSED",
+      "errors": [
+        "FSOC:ANCHOR:ANCHOR_PLUGIN_TREE_MISMATCH",
+        "FSOC:ANCHOR:ANCHOR_ZIP_TREE_MISMATCH"
+      ],
+      "assert_ok": true
+    },
+    "neg-lf-unknown-file-loop": {
+      "kind": "loop",
+      "rc": 1,
+      "ok": false,
+      "status": "FAIL_CLOSED",
+      "errors": [
+        "FSOC:ANCHOR:ANCHOR_PLUGIN_TREE_MISMATCH",
+        "FSOC:ANCHOR:ANCHOR_ZIP_TREE_MISMATCH"
+      ],
+      "assert_ok": true
+    },
+    "neg-lf-tcb-tamper-loop": {
+      "kind": "loop",
+      "rc": 1,
+      "ok": false,
+      "status": "FAIL_CLOSED",
+      "errors": [
+        "FSOC:ANCHOR:ANCHOR_CANDIDATE_MISMATCH",
+        "FSOC:ANCHOR:ANCHOR_TCB_MISMATCH:src/aes/binding_v1.py",
+        "FSOC:SUBJECT_TREE_DIGEST_MISMATCH"
+      ],
+      "assert_ok": true
+    },
+    "neg-lf-anchor-digest-tamper-loop": {
+      "kind": "loop",
+      "rc": 1,
+      "ok": false,
+      "status": "FAIL_CLOSED",
+      "errors": [
+        "FSOC:ANCHOR:ANCHOR_DIGEST_MISMATCH",
+        "FSOC:ANCHOR:ANCHOR_PLUGIN_TREE_MISMATCH"
+      ],
+      "assert_ok": true
+    },
+    "neg-lf-resealed-plugin-pin-tamper-loop": {
+      "kind": "loop",
+      "rc": 1,
+      "ok": false,
+      "status": "FAIL_CLOSED",
+      "errors": [
+        "FSOC:ANCHOR:ANCHOR_PLUGIN_TREE_MISMATCH"
+      ],
+      "assert_ok": true
+    },
+    "neg-lf-resealed-tcb-pin-tamper-loop": {
+      "kind": "loop",
+      "rc": 1,
+      "ok": false,
+      "status": "FAIL_CLOSED",
+      "errors": [
+        "FSOC:ANCHOR:ANCHOR_TCB_MISMATCH:src/aes/binding_v1.py"
+      ],
+      "assert_ok": true
+    },
+    "restore-raw-doctor": {
+      "kind": "doctor",
+      "rc": 0,
+      "ok": true,
+      "status": null,
+      "errors": [],
+      "assert_ok": true
+    },
+    "restore-raw-loop": {
+      "kind": "loop",
+      "rc": 0,
+      "ok": true,
+      "status": "STRUCTURAL_PASS_ONLY",
+      "errors": null,
+      "assert_ok": true
+    },
+    "restore-lf-doctor": {
+      "kind": "doctor",
+      "rc": 0,
+      "ok": true,
+      "status": null,
+      "errors": [],
+      "assert_ok": true
+    },
+    "restore-lf-loop": {
+      "kind": "loop",
+      "rc": 0,
+      "ok": true,
+      "status": "STRUCTURAL_PASS_ONLY",
+      "errors": null,
+      "assert_ok": true
+    }
+  }
+}

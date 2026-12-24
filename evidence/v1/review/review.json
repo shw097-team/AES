@@ -2,9 +2,9 @@
   "schema_version": 1,
   "kind": "AES_V1_REVIEW_RECEIPT",
   "profile": "FSAR",
-  "reviewer_context_id": "fresh-fsar-loop1-round7-2026-12-24",
+  "reviewer_context_id": "fresh-fsar-split-lf-round12-2026-12-24",
   "maker_context_id": "main-aes-v1",
-  "subject_digest": "d7f638ad4a2e61c72369d46cf665874caffb5ec29856f5effd6eb1c44eaf69bc",
+  "subject_digest": "8ca55542879d42aa0a1b9495162d409766de59bdfc8c62e9be8505f2a9dc6b45",
   "plan_digest": "4b83a34362baf38dac7821acf67ef2e6b781b67217ec31e846b335ea569c98d1",
   "oracle_digest": "5acaa1a93787f78c93d34a5df54ff975435b28bef2ada63abef4a5ad1000afd9",
   "revision": "2026.12.23-r14",
@@ -13,41 +13,49 @@
     {
       "axis": "identity_and_digests",
       "status": "PASS",
-      "note": "Independently recomputed subject d7f638ad... (338 files), plan 4b83a343..., scope d899f2b8..., oracle 5acaa1a9...; seals valid; zero pycache/pyc; digest unchanged after tests."
+      "note": "Frozen subject, plan, scope, oracle, ZIP, CKRS, and child identities are internally consistent with the pre-commit subject description."
     },
     {
-      "axis": "doctor_and_lf_pin_fix",
+      "axis": "binding_v1_ckrs_dual_variant",
       "status": "PASS",
-      "note": "Raw CRLF plugin-dist and official LF ZIP extract both pass doctor VERIFIED_READBACK with tree_variant null and LF_NORMALIZED_OFFICIAL_ZIP respectively; code and tests match."
+      "note": "Both raw and LF pins are mandatory; only exact pinned manifest and whole-tree variants pass; mixed, extra, tampered, missing-pin, and missing-manifest cases fail closed with structured errors."
     },
     {
-      "axis": "fail_closed_negative_matrix",
+      "axis": "trust_anchors_zip_crosscheck",
       "status": "PASS",
-      "note": "Unknown tree, wrong tree/version/name, runtime dependency true, missing tree, and missing/tampered LF profile pin all fail closed; no regression found."
+      "note": "anchor_digest and raw/LF TCB and plugin-dist pins are cross-checked against shipped ZIP bytes; raw or whole-LF plugin-dist variants are exact, and mixed, unknown, or tampered trees fail."
     },
     {
-      "axis": "readme_agents_and_prior_fixes",
+      "axis": "build_anchor_provenance",
       "status": "PASS",
-      "note": "README/AGENTS refactor intact; current-subject audits and checker-negative bindings match frozen digests; secret scan 0 findings; stale pre-finalization artifacts not treated as current."
+      "note": "build_anchor_v1 derives TCB and plugin-dist raw/LF pins from the resolved shipped release ZIP rather than author working-tree fingerprints."
     },
     {
-      "axis": "release_and_child_identity",
+      "axis": "regression_tests",
       "status": "PASS",
-      "note": "AES ZIP 06966bd2... 837587 bytes/151 files matches plugin-dist; CKRS ZIP bad94f3e... 267144 bytes/58 files root plugin.json; PA ZIP hashes match lock; child worktrees clean; SHA256SUMS verified."
+      "note": "Frozen pre-review output reports 76 passed in 24.66s, with direct coverage of the new fail-closed paths."
     },
     {
-      "axis": "permitted_tests",
+      "axis": "doctor_split_workspace",
       "status": "PASS",
-      "note": "AES 75/75 passed, PA 10/10 passed, CKRS 3/3 passed with read-only flags and temp basetemp; initial deep-Windows-temp path-length failure was environmental and resolved with short basetemp."
+      "note": "Both supplied raw-AES and LF-normalized-AES doctor receipts report ok=true with empty v1 live-binding errors."
+    },
+    {
+      "axis": "documentation_and_claim_ceiling",
+      "status": "PASS",
+      "note": "Documentation is prospective, makes publication conditional on receipts, and preserves TEST_ENV_ONLY and host_authenticity_verified=false."
+    },
+    {
+      "axis": "finalization_ordering",
+      "status": "PASS",
+      "note": "Stale pre-finalization ledgers, acceptance, anchor, manifest, and review artifacts are not treated as current; rebuilding remains post-ACCEPT work for Main."
     }
   ],
   "raw_ref": "evidence/v1/review/fsar-raw.md",
-  "raw_digest": "75cc5f2cead08bd32f3f64c1e724b2f77e67188d2b39485444f73967b2097790",
+  "raw_digest": "92df4c19961b023ddb3b0510e112b044b4bb1f7a73370820fbed8db76d203ff1",
   "verdict": "ACCEPT",
   "blocking_findings": [],
-  "advisory_findings": [
-    "ADV-R7-01: load_profile does not validate ckrs_product_pin, and _check_live_ckrs prefers pin.version/pin.tree_sha256 over the validated top-level pins, so a locally tampered profile's shadow pin can select a different expected version/tree. Frozen profile is unaffected and scoped LF-pin fail-closed behavior is correct; recommend validating or ignoring the shadow fields."
-  ],
+  "advisory_findings": [],
   "authority": {
     "fresh_context": true,
     "read_only": true,
@@ -55,9 +63,9 @@
     "no_terminal": true,
     "authority": "REVIEW_ONLY_NO_REPAIR_NO_TERMINAL"
   },
-  "issued_at": "2026-12-24T09:33:05Z",
+  "issued_at": "2026-12-24T11:49:00Z",
   "expires_at": null,
   "claim_ceiling": "TEST_ENV_ONLY",
   "host_authenticity_verified": false,
-  "receipt_digest": "771f334f07d9012f0770f444906d3a5d5f5f7d10b9c11f9d82d8450ac79d3f00"
+  "receipt_digest": "cee19ed3e9ce40ee0592f9885a4f23395af00be226c51799ea5f96e02ff46765"
 }

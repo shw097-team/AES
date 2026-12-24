@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "kind": "AES_V1_REVIEWER_OUTPUT",
+  "profile": "FSAR",
+  "reviewer_context_id": "fresh-fsar-split-lf-round11-2026-12-24",
+  "maker_context_id": "main-aes-v1",
+  "verdict": "ACCEPT",
+  "blocking_findings": [],
+  "advisory_findings": [
+    "R11-A1 (ordering): After ACCEPT, Main must rebuild and verify the production anchor, real ZIP TCB mapping (including scripts/*), loop status, full-scope final gate, acceptance, Mission E2E, manifest, and remote readback before claiming current or released state.",
+    "R11-A2 (hardening): _ckrs_dist_lock_errors can propagate FileNotFoundError when ckrs_dist/plugin.json is missing instead of returning a structured lock error; this is fail-closed but would be more robust as a structured mismatch."
+  ],
+  "subject_digest": "3333c0fad60f1404d03e4846e093ff8aaa33e2857ed9e42d6ac4e43c1cc74d51",
+  "plan_digest": "4b83a34362baf38dac7821acf67ef2e6b781b67217ec31e846b335ea569c98d1",
+  "oracle_digest": "5acaa1a93787f78c93d34a5df54ff975435b28bef2ada63abef4a5ad1000afd9",
+  "raw_ref": "evidence/v1/review/fsar-raw.md",
+  "raw_sha256": "58053d7c95ed382760623846231007ed4a1186badc374b842805d3964ba99139",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "axes": [
+    {
+      "axis": "identity_and_digests",
+      "status": "PASS",
+      "note": "Frozen subject, plan, scope, oracle, file count, and AES ZIP identity are internally consistent; live recomputation was not performed because the runtime was disabled."
+    },
+    {
+      "axis": "binding_v1_dual_variant_lock",
+      "status": "PASS",
+      "note": "Requires raw and LF manifest/tree pins and accepts only exact pinned whole-tree identities; missing pins, mixed trees, extra files, and tampering fail closed."
+    },
+    {
+      "axis": "trust_anchors_and_zip_cross_checks",
+      "status": "PASS",
+      "note": "anchor_digest, TCB raw/LF pins, and plugin-dist raw/LF pins are checked against shipped ZIP bytes; candidate whole-tree raw or LF variants are exact and unknown or mixed trees fail."
+    },
+    {
+      "axis": "build_anchor_shipped_bytes",
+      "status": "PASS",
+      "note": "build_anchor_v1 derives TCB and plugin-dist pins with zip_tcb_pins and zip_plugin_dist_pins from the release ZIP and no longer uses author-tree tree_digest."
+    },
+    {
+      "axis": "documentation_prospective_wording",
+      "status": "PASS",
+      "note": "Additive release and post-finalization receipts are consistently described as planned or conditional; no final loop, release, or attestation claim is made."
+    },
+    {
+      "axis": "targeted_tests_and_doctor",
+      "status": "PASS",
+      "note": "Supplied targeted run reports 76 passed; raw and LF doctor readbacks both report ok=true and v1_live_bindings PASS with no errors."
+    },
+    {
+      "axis": "pre_finalization_currentness",
+      "status": "PASS",
+      "note": "Stale full-scope and release receipts are treated as non-current by design; post-ACCEPT rebuild and verification remain mandatory before any current-release claim."
+    },
+    {
+      "axis": "fail_closed_and_claim_ceiling",
+      "status": "PASS",
+      "note": "No fail-open path found for missing pins, mixed or unknown trees, digest or pin tampering, or ZIP mismatch; TEST_ENV_ONLY and host_authenticity_verified=false are preserved."
+    }
+  ]
+}

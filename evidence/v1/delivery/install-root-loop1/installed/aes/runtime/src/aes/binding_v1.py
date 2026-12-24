@@ -184,6 +184,34 @@ def _verify_ckrs_archive_lock(ckrs_lock: dict, archive: Path | None) -> list[str
     return errors
 
 
+def _ckrs_dist_lock_errors(ckrs_dist: Path, ckrs_lock: dict) -> list[str]:
+    """Accept only exact pinned CRLF-checkout or LF-official-CKRS ZIP bytes.
+
+    The official CKRS GPT Chat ZIP is LF-normalized while the author checkout
+    has a small set of CRLF files.  Both exact identities are pinned in
+    AES.lock.json; mixed/unpinned variants still fail closed.
+    """
+    errors: list[str] = []
+    raw_manifest = str((ckrs_lock or {}).get("plugin_manifest_sha256") or "")
+    lf_manifest = str((ckrs_lock or {}).get("plugin_manifest_lf_sha256") or "")
+    if not raw_manifest:
+        errors.append("LOCK_MISSING:CKRS_MANIFEST_SHA256")
+    elif not lf_manifest:
+        errors.append("LOCK_MISSING:CKRS_MANIFEST_LF_SHA256")
+    elif not (ckrs_dist / "plugin.json").is_file() \
+            or sha256_file(ckrs_dist / "plugin.json") not in (raw_manifest, lf_manifest):
+        errors.append("LOCK_MISMATCH:CKRS_MANIFEST_SHA256")
+    raw_tree = str((ckrs_lock or {}).get("plugin_tree_sha256") or "")
+    lf_tree = str((ckrs_lock or {}).get("plugin_tree_lf_sha256") or "")
+    if not raw_tree:
+        errors.append("LOCK_MISSING:CKRS_PLUGIN_TREE")
+    elif not lf_tree:
+        errors.append("LOCK_MISSING:CKRS_PLUGIN_TREE_LF")
+    elif ckrs_tree_digest(ckrs_dist) not in (raw_tree, lf_tree):
+        errors.append("LOCK_MISMATCH:CKRS_PLUGIN_TREE")
+    return errors
+
+
 def _plugin_entry(
     plugin_id: str,
     declared: str,
@@ -382,18 +410,11 @@ def build_version_matrix(repo_root: str | Path, workspace_root: str | Path | Non
     }
     # Lock metadata is part of the live binding, never a decorative copy:
     # manifest/ZIP hashes and child commit/tree/dirty state must agree.
-    locked_ckrs_manifest = str(ckrs_lock.get("plugin_manifest_sha256") or "")
-    actual_ckrs_manifest = sha256_file(ckrs_root / "plugin-dist/ckrs/plugin.json")
-    if locked_ckrs_manifest and locked_ckrs_manifest != actual_ckrs_manifest:
-        plugins["ckrs"]["errors"].append("LOCK_MISMATCH:CKRS_MANIFEST_SHA256")
+    plugins["ckrs"]["errors"].extend(
+        _ckrs_dist_lock_errors(ckrs_dist, ckrs_lock))
     ckrs_archive = Path(str(plugins["ckrs"].get("archive_path") or ""))
     plugins["ckrs"]["errors"].extend(
         _verify_ckrs_archive_lock(ckrs_lock, ckrs_archive))
-    locked_ckrs_tree = str(ckrs_lock.get("plugin_tree_sha256") or "")
-    if not locked_ckrs_tree:
-        plugins["ckrs"]["errors"].append("LOCK_MISSING:CKRS_PLUGIN_TREE")
-    elif ckrs_tree_digest(ckrs_dist) != locked_ckrs_tree:
-        plugins["ckrs"]["errors"].append("LOCK_MISMATCH:CKRS_PLUGIN_TREE")
     locked_pa_zips = pa_lock.get("plugin_zip_sha256") or {}
     for pid in ("pa-ases-blueprint-compiler", "pa-ases-fde-stack"):
         actual_zip = Path(str(plugins[pid].get("archive_path") or ""))

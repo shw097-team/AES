@@ -12,6 +12,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import zipfile
 from pathlib import Path
 
 from .control_ledger import canonical_digest
@@ -36,13 +37,72 @@ def _sha(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
+_TEXT_SUFFIXES = {
+    ".md", ".json", ".py", ".txt", ".tsv", ".yaml", ".yml", ".ps1", ".toml",
+}
+
+
+def _lf_normalize(data: bytes, suffix: str) -> bytes:
+    if suffix.lower() in _TEXT_SUFFIXES:
+        return data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    return data
+
+
+def _entries_digest(entries: list[dict]) -> str:
+    ordered = sorted(entries, key=lambda e: e["path"])
+    return hashlib.sha256(
+        json.dumps(ordered, ensure_ascii=False, sort_keys=True,
+                   separators=(",", ":")).encode()
+    ).hexdigest()
+
+
+def zip_plugin_dist_pins(zip_path: str | Path) -> dict:
+    """Compute raw and LF-normalized plugin-dist tree pins from shipped ZIP bytes."""
+    zp = Path(zip_path)
+    raw_entries: list[dict] = []
+    lf_entries: list[dict] = []
+    with zipfile.ZipFile(zp) as zf:
+        names = sorted(n for n in zf.namelist() if not n.endswith("/"))
+        for name in names:
+            if not name.startswith("aes/"):
+                raise ValueError(f"unexpected release member: {name}")
+            rel = name[len("aes/"):]
+            data = zf.read(name)
+            raw_entries.append({"path": rel,
+                                "sha256": hashlib.sha256(data).hexdigest()})
+            lf = _lf_normalize(data, Path(rel).suffix)
+            lf_entries.append({"path": rel,
+                               "sha256": hashlib.sha256(lf).hexdigest()})
+    return {
+        "plugin_dist_tree_digest": _entries_digest(raw_entries),
+        "plugin_dist_tree_lf_digest": _entries_digest(lf_entries),
+        "file_count": len(raw_entries),
+    }
+
+
+def zip_tcb_pins(zip_path: str | Path, rels: list[str]) -> tuple[dict, dict]:
+    """Compute raw and LF-normalized TCB hashes from shipped AES ZIP bytes."""
+    raw: dict[str, str] = {}
+    lf: dict[str, str] = {}
+    with zipfile.ZipFile(zip_path) as zf:
+        names = set(zf.namelist())
+        for rel in rels:
+            member = ("aes/runtime/" + rel) if rel.startswith(("src/", "core/")) \
+                else ("aes/" + rel)
+            if member not in names:
+                raise KeyError(f"TCB member missing from release ZIP: {member}")
+            data = zf.read(member)
+            raw[rel] = hashlib.sha256(data).hexdigest()
+            lf[rel] = hashlib.sha256(_lf_normalize(data, Path(rel).suffix)).hexdigest()
+    return raw, lf
+
+
 def _tree_digest(base: Path) -> str:
     entries = []
-    for p in sorted(base.rglob("*")):
+    for p in base.rglob("*"):
         if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc":
             entries.append({"path": p.relative_to(base).as_posix(), "sha256": _sha(p)})
-    return hashlib.sha256(json.dumps(entries, ensure_ascii=False, sort_keys=True,
-                                     separators=(",", ":")).encode()).hexdigest()
+    return _entries_digest(entries)
 
 
 def release_zip_path(root: str | Path) -> Path:
@@ -85,6 +145,11 @@ def verify(anchor: dict, root: str | Path, *, scope_digest: str, oracle_digest: 
         pass
     if anchor.get("kind") != "AES_EXTERNAL_TRUST_ANCHOR" or anchor.get("schema_version") != 1:
         return ["ANCHOR_SCHEMA_INVALID"]
+    anchor_digest = anchor.get("anchor_digest")
+    if not isinstance(anchor_digest, str) or canonical_digest(
+            {k: v for k, v in anchor.items() if k != "anchor_digest"}
+    ) != anchor_digest:
+        errors.append("ANCHOR_DIGEST_MISMATCH")
     # 0) reject bytecode caches and symlinked/junction directories anywhere in
     #    the candidate root: Python can load unchecked-hash .pyc even under -B,
     #    and pathlib.rglob does not descend symlink directories.
@@ -113,12 +178,33 @@ def verify(anchor: dict, root: str | Path, *, scope_digest: str, oracle_digest: 
         errors.append("ANCHOR_ROOT_UNREADABLE")
     # 1) TCB code hashes
     tcb = anchor.get("tcb_sha256")
+    tcb_lf = anchor.get("tcb_sha256_lf")
     if not isinstance(tcb, dict) or not tcb:
         errors.append("ANCHOR_TCB_MISSING")
     else:
+        if not isinstance(tcb_lf, dict) or set(tcb_lf) != set(tcb):
+            errors.append("ANCHOR_TCB_MISMATCH:tcb_lf_pin_set")
+        zp_for_tcb = release_zip_path(rootp)
+        if zp_for_tcb.is_file():
+            try:
+                zip_raw, zip_lf = zip_tcb_pins(zp_for_tcb, list(tcb))
+            except Exception:  # noqa: BLE001
+                errors.append("ANCHOR_TCB_MISMATCH:zip_pin")
+            else:
+                for rel in tcb:
+                    if tcb.get(rel) != zip_raw.get(rel) or not isinstance(tcb_lf, dict) \
+                            or tcb_lf.get(rel) != zip_lf.get(rel):
+                        errors.append("ANCHOR_TCB_MISMATCH:" + str(rel))
         for rel, want in tcb.items():
             p = rootp / rel
-            if not p.is_file() or _sha(p) != want:
+            raw_ok = p.is_file() and _sha(p) == want
+            lf_ok = False
+            if not raw_ok and p.is_file() and isinstance(tcb_lf, dict) \
+                    and isinstance(tcb_lf.get(rel), str):
+                lf_ok = hashlib.sha256(
+                    _lf_normalize(p.read_bytes(), p.suffix)
+                ).hexdigest() == tcb_lf[rel]
+            if not raw_ok and not lf_ok:
                 errors.append("ANCHOR_TCB_MISMATCH:" + str(rel))
     # 2) contract pins
     con = anchor.get("contract") or {}
@@ -146,20 +232,44 @@ def verify(anchor: dict, root: str | Path, *, scope_digest: str, oracle_digest: 
         if not isinstance(rel_a, dict) or rel_a.get("sha256") != _sha(zp) \
                 or rel_a.get("bytes") != zp.stat().st_size:
             errors.append("ANCHOR_RELEASE_MISMATCH")
-        if rel_a.get("plugin_dist_tree_digest") != _tree_digest(pd):
-            errors.append("ANCHOR_PLUGIN_TREE_MISMATCH")
         try:
-            import zipfile
+            zip_pd_pins = zip_plugin_dist_pins(zp)
+        except Exception:  # noqa: BLE001
+            errors.append("ANCHOR_PLUGIN_TREE_MISMATCH")
+        else:
+            if not isinstance(rel_a, dict) \
+                    or rel_a.get("plugin_dist_tree_digest") != zip_pd_pins["plugin_dist_tree_digest"] \
+                    or rel_a.get("plugin_dist_tree_lf_digest") != zip_pd_pins["plugin_dist_tree_lf_digest"]:
+                errors.append("ANCHOR_PLUGIN_TREE_MISMATCH")
+        pin_raw = rel_a.get("plugin_dist_tree_digest") if isinstance(rel_a, dict) else None
+        pin_lf = rel_a.get("plugin_dist_tree_lf_digest") if isinstance(rel_a, dict) else None
+        pd_raw = _tree_digest(pd)
+        if not isinstance(pin_raw, str) or (
+                pd_raw != pin_raw
+                and not (isinstance(pin_lf, str) and pd_raw == pin_lf)):
+            errors.append("ANCHOR_PLUGIN_TREE_MISMATCH")
+            variant = None
+        else:
+            variant = "raw" if pd_raw == pin_raw else "lf"
+        try:
             with zipfile.ZipFile(zp) as zf:
-                names = set(zf.namelist())
+                names = {n for n in zf.namelist() if not n.endswith("/")}
                 files = [p for p in pd.rglob("*") if p.is_file()
                          and "__pycache__" not in p.parts and p.suffix != ".pyc"]
                 if len(names) != len(files):
                     errors.append("ANCHOR_ZIP_TREE_MISMATCH")
+                elif variant is None:
+                    errors.append("ANCHOR_ZIP_TREE_MISMATCH")
                 else:
                     for p in files:
                         rel = "aes/" + p.relative_to(pd).as_posix()
-                        if rel not in names or zf.read(rel) != p.read_bytes():
+                        if rel not in names:
+                            errors.append("ANCHOR_ZIP_TREE_MISMATCH")
+                            break
+                        expected = zf.read(rel)
+                        if variant == "lf":
+                            expected = _lf_normalize(expected, p.suffix)
+                        if expected != p.read_bytes():
                             errors.append("ANCHOR_ZIP_TREE_MISMATCH")
                             break
         except Exception:  # noqa: BLE001

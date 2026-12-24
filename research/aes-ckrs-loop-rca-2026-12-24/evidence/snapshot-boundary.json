@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "kind": "AES_CKRS_LOOP_RCA_SNAPSHOT_BOUNDARY",
+  "captured_at_utc": "2026-12-24T01:42:55.596742+00:00",
+  "delivery_snapshot": "T01 mount-and-baseline.json, 2026-12-24 around 01:15Z",
+  "session_corpus_cutoff_utc": "2026-12-24T01:33:00Z",
+  "note": "A separate active Codex session 01a2a379-81fe-78e3-a254-c21002732e9f continued modifying AES/AES-CKRS/AES-PA-ASES after the T01 delivery snapshot. Those changes are in-flight remediation, not evidence that the original v1.0.0 delivery had already completed independent child upgrades. This RCA freezes product truth at T01 + T03 cutoff and does not commit product changes.",
+  "repos": {
+    "AES": {
+      "status": {
+        "argv": [
+          "git",
+          "-C",
+          "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES",
+          "status",
+          "--short",
+          "--untracked-files=all"
+        ],
+        "returncode": 0,
+        "stdout": " M core/AES.lock.json\n M core/contracts/aes-orchestration.schema.json\n M core/profiles/aes-joint.json\n M evidence/v1/audits/blocker-linkage.json\n M evidence/v1/audits/destructive-gap-tests.json\n M evidence/v1/audits/drift.json\n M evidence/v1/audits/feasibility.json\n M evidence/v1/audits/governance-weight.json\n M evidence/v1/audits/integration-regression.json\n M evidence/v1/audits/internal-conflict.json\n M evidence/v1/audits/native-e2e-autonomy.json\n M evidence/v1/audits/requirements-coverage.json\n M evidence/v1/audits/single-owner.json\n M evidence/v1/audits/source-reverse.json\n M evidence/v1/audits/summary.json\n M evidence/v1/audits/tool-coverage-anti-degradation.json\n M evidence/v1/audits/unattended-resume.json\n M plugin-dist/aes/runtime/core/AES.lock.json\n M plugin-dist/aes/runtime/core/profiles/aes-joint.json\n M plugin-dist/aes/runtime/src/aes/ckrs_v050_bridge.py\n M plugin-dist/aes/runtime/src/aes/orchestration.py\n M plugin-dist/aes/runtime/src/aes/research_adapter.py\n M src/aes/ckrs_v050_bridge.py\n M src/aes/compiler_v1.py\n M src/aes/delivery_v1.py\n M src/aes/fde_v1.py\n M src/aes/knowledge_v1.py\n M src/aes/oirp_v1.py\n M src/aes/orchestration.py\n M src/aes/research_adapter.py\n M src/aes/sbb_v1.py\n M src/aes/trust_anchors.py\n M tests/test_ambp_r8_upgrade.py\n M tests/test_cli_and_isolation.py\n M tests/test_orchestration.py\n M v1/tests/test_req_110_positive.py\n?? src/aes/child_runtime.py\n?? v1/tests/test_ownership_inner_chain.py\n",
+        "stderr": ""
+      },
+      "head": {
+        "argv": [
+          "git",
+          "-C",
+          "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES",
+          "rev-parse",
+          "HEAD"
+        ],
+        "returncode": 0,
+        "stdout": "328e0e740a8ac20703828b97663ed23c6776b180\n",
+        "stderr": ""
+      }
+    },
+    "AES-CKRS": {
+      "status": {
+        "argv": [
+          "git",
+          "-C",
+          "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-CKRS",
+          "status",
+          "--short",
+          "--untracked-files=all"
+        ],
+        "returncode": 0,
+        "stdout": " M plugin-dist/ckrs/README.md\n M plugin-dist/ckrs/plugin.json\n M plugin-dist/ckrs/skills/research/references/handoff/ckrs_module.py\n M plugin-dist/ckrs/tests/test_c01.py\n M plugin-dist/ckrs/tests/test_r2p8_strict_handoff.py\n?? plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py\n?? plugin-dist/ckrs/tests/test_knowledge_v1.py\n?? releases/ckrs-0.7.0-package-manifest.json\n?? releases/ckrs-0.7.0-package-report.json\n?? releases/ckrs-0.7.0-skills-plugin.zip\n?? scripts/build_release.py\n",
+        "stderr": ""
+      },
+      "head": {
+        "argv": [
+          "git",
+          "-C",
+          "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-CKRS",
+          "rev-parse",
+          "HEAD"
+        ],
+        "returncode": 0,
+        "stdout": "1323841667cacc78aa30caf397e5c3415c32b1af\n",
+        "stderr": ""
+      }
+    },
+    "AES-PA-ASES": {
+      "status": {
+        "argv": [
+          "git",
+          "-C",
+          "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-PA-ASES",
+          "status",
+          "--short",
+          "--untracked-files=all"
+        ],
+        "returncode": 0,
+        "stdout": " M AGENTS.md\n M README.md\n M core/skills/blueprint-compile/SKILL.md\n M core/skills/fde-assure/SKILL.md\n M core/skills/fde-deliver/SKILL.md\n M core/skills/fde-rca/SKILL.md\n M core/skills/fde-sbb/SKILL.md\n M core/skills/owner-intent-reconstruct/SKILL.md\n M packages/blueprint-compiler/manifest.json\n M packages/fde-stack/manifest.json\n M plugin-dist/pa-ases-blueprint-compiler.zip\n M plugin-dist/pa-ases-blueprint-compiler/plugin.json\n M plugin-dist/pa-ases-blueprint-compiler/skills/blueprint-compile/SKILL.md\n M plugin-dist/pa-ases-blueprint-compiler/skills/owner-intent-reconstruct/SKILL.md\n M plugin-dist/pa-ases-fde-stack.zip\n M plugin-dist/pa-ases-fde-stack/plugin.json\n M plugin-dist/pa-ases-fde-stack/skills/fde-assure/SKILL.md\n M plugin-dist/pa-ases-fde-stack/skills/fde-deliver/SKILL.md\n M plugin-dist/pa-ases-fde-stack/skills/fde-rca/SKILL.md\n M plugin-dist/pa-ases-fde-stack/skills/fde-sbb/SKILL.md\n M scripts/build-plugins.py\n M src/pa_ases/assure.py\n M src/pa_ases/compiler.py\n?? src/pa_ases/assure_v1.py\n?? src/pa_ases/compiler_v1.py\n?? src/pa_ases/delivery_v1.py\n?? src/pa_ases/fde_v1.py\n?? src/pa_ases/oirp_v1.py\n?? src/pa_ases/sbb_v1.py\n?? src/pa_ases/v1_common.py\n?? tests/test_v1_ownership_modules.py\n",
+        "stderr": ""
+      },
+      "head": {
+        "argv": [
+          "git",
+          "-C",
+          "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-PA-ASES",
+          "rev-parse",
+          "HEAD"
+        ],
+        "returncode": 0,
+        "stdout": "cca5fbe2df2130d5de97e0afd8ecfcdbbe5ba0e7\n",
+        "stderr": ""
+      }
+    }
+  },
+  "claim_ceiling": "TEST_ENV_ONLY"
+}

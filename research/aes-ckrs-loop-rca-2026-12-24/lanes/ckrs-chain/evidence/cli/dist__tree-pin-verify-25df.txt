@@ -1,0 +1,37 @@
+CWD: C:\Projects\Agent_Workspace\AES_Workspace\research\aes-ckrs-loop-rca-2026-12-24\lanes\ckrs-chain
+ENV: PYTHONDONTWRITEBYTECODE=1; PYTHONUTF8=1; TEMP=TMP=C:\Projects\Agent_Workspace\AES_Workspace\research\aes-ckrs-loop-rca-2026-12-24\lanes\ckrs-chain\tmp; PYTHONPATH=""
+COMMAND: python -B "C:\Projects\Agent_Workspace\AES_Workspace\AES-CKRS\plugin-dist\ckrs\scripts\ckrs.py" tree-pin-verify --expected 25df2984125a6f44b1acd0c569fd29b9d84ce276bb901ff2dc119f47c79e8a7a
+EXIT: 0
+--- OUTPUT ---
+{
+  "ok": true,
+  "kind": "TreePinVerificationReceipt",
+  "result": {
+    "schema_version": 1,
+    "kind": "TreePinVerification",
+    "ok": true,
+    "matches": true,
+    "root_abs": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-CKRS\\plugin-dist\\ckrs",
+    "actual_tree_sha256": "25df2984125a6f44b1acd0c569fd29b9d84ce276bb901ff2dc119f47c79e8a7a",
+    "expected_input": "25df2984125a6f44b1acd0c569fd29b9d84ce276bb901ff2dc119f47c79e8a7a",
+    "prefix_input": false,
+    "resolved_pin_sha256": "25df2984125a6f44b1acd0c569fd29b9d84ce276bb901ff2dc119f47c79e8a7a",
+    "registry_known": false,
+    "resolved_entry": {
+      "id": "caller_supplied_full_pin",
+      "version": null,
+      "role": "caller_supplied_expected_pin",
+      "pin": "25df2984125a6f44b1acd0c569fd29b9d84ce276bb901ff2dc119f47c79e8a7a",
+      "aliases": [],
+      "source": "caller argument",
+      "limitations": "Caller-supplied full digest is compared only; it is not a repository-registered pin.",
+      "registry_known": false
+    },
+    "verification_basis": "LOCAL_CONTENT_TREE_SHA256_MATCH_ONLY",
+    "limitations": [
+      "Local content-tree comparison only; does not prove archive provenance, external attestation, or release authorization.",
+      "A modified working tree is expected to differ from historical release pins until a new candidate pin is recorded by Main."
+    ]
+  }
+}
+

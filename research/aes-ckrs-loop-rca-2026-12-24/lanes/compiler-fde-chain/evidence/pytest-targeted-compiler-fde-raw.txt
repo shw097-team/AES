@@ -1,0 +1,28 @@
+COMMAND: python -B -m pytest -o addopts= -q -p no:cacheprovider --basetemp C:\Projects\Agent_Workspace\AES_Workspace\research\aes-ckrs-loop-rca-2026-12-24\lanes\compiler-fde-chain\evidence\tmp\pytest-basetemp tests/test_plugins.py tests/test_plugin_reproducibility.py tests/test_sbb.py tests/test_rca.py tests/test_core.py::test_compile_creates_four_packs_and_valid_bundle
+CWD: C:\Projects\Agent_Workspace\AES_Workspace\AES-PA-ASES
+ENV: PYTHONDONTWRITEBYTECODE=1 PYTHONUTF8=1 PYTHONPATH=C:\Projects\Agent_Workspace\AES_Workspace\AES-PA-ASES\src TEMP=C:\Projects\Agent_Workspace\AES_Workspace\research\aes-ckrs-loop-rca-2026-12-24\lanes\compiler-fde-chain\evidence\tmp TMP=C:\Projects\Agent_Workspace\AES_Workspace\research\aes-ckrs-loop-rca-2026-12-24\lanes\compiler-fde-chain\evidence\tmp
+EXIT: 1
+---
+..F........................................                              [100%]
+================================== FAILURES ===================================
+____________________ test_plugin_payload_is_lf_normalized _____________________
+
+    def test_plugin_payload_is_lf_normalized():
+        for path in (ROOT / "plugin-dist").rglob("*"):
+            if path.is_file() and path.suffix.lower() in {".md", ".json", ".yaml", ".yml"}:
+                assert b"\r" not in path.read_bytes(), path
+        for archive in (ROOT / "plugin-dist").glob("*.zip"):
+            with zipfile.ZipFile(archive) as zf:
+                for name in zf.namelist():
+                    if name.endswith((".md", ".json", ".yaml", ".yml")):
+>                       assert b"\r" not in zf.read(name), (archive.name, name)
+E                       AssertionError: ('pa-ases-blueprint-compiler.zip', 'pa-ases-blueprint-compiler/plugin.json')
+E                       assert b'\r' not in b'{\r\n  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",\r\n  "name": "pa-ases-blueprint-comp...       "defaultPrompt": "Compile my requirements into a PA-ASES blueprint bundle."\r\n      }\r\n    }\r\n  }\r\n}\r\n'
+E                        +  where b'{\r\n  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",\r\n  "name": "pa-ases-blueprint-comp...       "defaultPrompt": "Compile my requirements into a PA-ASES blueprint bundle."\r\n      }\r\n    }\r\n  }\r\n}\r\n' = read('pa-ases-blueprint-compiler/plugin.json')
+E                        +    where read = <zipfile.ZipFile filename='C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-PA-ASES\\plugin-dist\\pa-ases-blueprint-compiler.zip' mode='r'>.read
+
+tests\test_plugins.py:53: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_plugins.py::test_plugin_payload_is_lf_normalized - Assertio...
+1 failed, 42 passed in 1.14s
+

@@ -1,0 +1,312 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-24T01:17:10.110336+00:00",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "python": "3.11.9",
+  "mount": {
+    "marketplace": "aes-fullstack-v100",
+    "source_root": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\codex-local-plugins\\fullstack-v100",
+    "official_install_root": "C:\\Users\\user\\.codex\\plugins\\cache\\aes-fullstack-v100",
+    "installed": [
+      {
+        "name": "aes",
+        "version": "1.0.0",
+        "manifest": "C:\\Users\\user\\.codex\\plugins\\cache\\aes-fullstack-v100\\aes\\1.0.0\\plugin.json",
+        "manifest_sha256": "9b6c4cf6d6c3d312298f6af8f7acca7bf0877d068393e90c7427ef9c5fc4edba",
+        "dir": "C:\\Users\\user\\.codex\\plugins\\cache\\aes-fullstack-v100\\aes\\1.0.0",
+        "file_count": 147
+      },
+      {
+        "name": "ckrs",
+        "version": "0.7.0",
+        "manifest": "C:\\Users\\user\\.codex\\plugins\\cache\\aes-fullstack-v100\\ckrs\\0.7.0\\plugin.json",
+        "manifest_sha256": "d9a9b9ace8bd2938b7a800a2fb4ada1e3f14417bb62d8cd778a89a3bd79cf06a",
+        "dir": "C:\\Users\\user\\.codex\\plugins\\cache\\aes-fullstack-v100\\ckrs\\0.7.0",
+        "file_count": 63
+      },
+      {
+        "name": "pa-ases-blueprint-compiler",
+        "version": "0.5.0",
+        "manifest": "C:\\Users\\user\\.codex\\plugins\\cache\\aes-fullstack-v100\\pa-ases-blueprint-compiler\\0.5.0\\plugin.json",
+        "manifest_sha256": "2b1924adc40a8bd34e3ff05cf0723f1ee062f4fe102c264cd85d4f1ecc6c0fd6",
+        "dir": "C:\\Users\\user\\.codex\\plugins\\cache\\aes-fullstack-v100\\pa-ases-blueprint-compiler\\0.5.0",
+        "file_count": 8
+      },
+      {
+        "name": "pa-ases-fde-stack",
+        "version": "0.4.0",
+        "manifest": "C:\\Users\\user\\.codex\\plugins\\cache\\aes-fullstack-v100\\pa-ases-fde-stack\\0.4.0\\plugin.json",
+        "manifest_sha256": "a34b80b0bb6d630a18b47a70f0ace8e8f92f6b84faa7e68e3585484a1dcfa84a",
+        "dir": "C:\\Users\\user\\.codex\\plugins\\cache\\aes-fullstack-v100\\pa-ases-fde-stack\\0.4.0",
+        "file_count": 10
+      }
+    ],
+    "config_keys_present": [
+      "[marketplaces.aes-fullstack-v100]",
+      "[plugins.\"aes@aes-fullstack-v100\"]",
+      "[plugins.\"ckrs@aes-fullstack-v100\"]",
+      "[plugins.\"pa-ases-blueprint-compiler@aes-fullstack-v100\"]",
+      "[plugins.\"pa-ases-fde-stack@aes-fullstack-v100\"]"
+    ],
+    "legacy_hardcoded_cache_paths": {
+      "pa-ases-blueprint-compiler": {
+        "path": "C:\\Users\\user\\.codex\\plugins\\cache\\created-by-me-remote\\pa-ases-blueprint-compiler\\0.5.0",
+        "exists": false,
+        "note": "Hard-coded in AES binding_v1.build_version_matrix; not the official v100 install path."
+      },
+      "pa-ases-fde-stack": {
+        "path": "C:\\Users\\user\\.codex\\plugins\\cache\\created-by-me-remote\\pa-ases-fde-stack\\0.4.0",
+        "exists": false,
+        "note": "Hard-coded in AES binding_v1.build_version_matrix; not the official v100 install path."
+      },
+      "ckrs": {
+        "path": "C:\\Users\\user\\.codex\\plugins\\cache\\ckrs-local\\ckrs\\0.7.0",
+        "exists": false,
+        "note": "Hard-coded in AES binding_v1.build_version_matrix; not the official v100 install path."
+      }
+    }
+  },
+  "commands": {
+    "aes_version": {
+      "argv": [
+        "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-B",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES\\scripts\\aes_cli.py",
+        "version"
+      ],
+      "cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace",
+      "returncode": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"product\": \"AES\",\n  \"version\": \"1.0.0\",\n  \"ambp_revision\": \"2026.12.23-r14\",\n  \"profile\": \"aes-joint\",\n  \"python\": \"3.11.9\"\n}\n",
+      "stderr": ""
+    },
+    "aes_doctor_v1": {
+      "argv": [
+        "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-B",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES\\scripts\\aes_cli.py",
+        "doctor",
+        "--root",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES\\plugin-dist\\aes\\runtime",
+        "--ckrs-root",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-CKRS\\plugin-dist\\ckrs"
+      ],
+      "cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace",
+      "returncode": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"checks\": {\n    \"profile\": {\n      \"ok\": true,\n      \"profile\": \"aes-joint\",\n      \"version\": \"1.0.0\"\n    },\n    \"ambp_bundle\": {\n      \"ok\": true,\n      \"bundle_digest\": \"3bfb9bf05124b225904afa37799c16b7329733fbdec2563c053c5d0099d4dde4\",\n      \"revision\": \"2026.12.23-r14\",\n      \"files_verified\": 6\n    },\n    \"ckrs_live_binding\": {\n      \"ok\": true,\n      \"status\": \"VERIFIED_READBACK\",\n      \"tree_variant\": null,\n      \"obs_version\": \"0.7.0\",\n      \"obs_plugin_tree_sha256\": \"25df2984125a6f44b1acd0c569fd29b9d84ce276bb901ff2dc119f47c79e8a7a\",\n      \"expected_version\": \"0.7.0\",\n      \"expected_plugin_tree_sha256\": \"25df2984125a6f44b1acd0c569fd29b9d84ce276bb901ff2dc119f47c79e8a7a\",\n      \"runtime_dependency_on_pa_ases\": false,\n      \"basis\": \"CLI_VERSION_AND_TREE_READBACK_NOT_ATTESTATION\"\n    },\n    \"v1_live_bindings\": {\n      \"ok\": null,\n      \"checked\": false,\n      \"status\": \"NOT_IN_SPLIT_WORKSPACE\",\n      \"note\": \"live plugin bindings are checked from the AES workspace root\"\n    },\n    \"version\": {\n      \"ok\": true,\n      \"version\": \"1.0.0\",\n      \"ambp_revision\": \"2026.12.23-r14\"\n    }\n  },\n  \"limitations\": [\n    \"doctor is read-only and structural; no host attestation or formal qualification\"\n  ]\n}\n",
+      "stderr": ""
+    },
+    "aes_loop_status": {
+      "argv": [
+        "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-B",
+        "-m",
+        "aes",
+        "loop",
+        "status"
+      ],
+      "cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES",
+      "returncode": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"status\": \"STRUCTURAL_PASS_ONLY\",\n  \"kind\": \"AES_LOOP_AUDIT_RECEIPT\",\n  \"checks\": {\n    \"dop\": true,\n    \"rcc\": true,\n    \"trc\": true,\n    \"jit\": true,\n    \"edl\": true,\n    \"fsoc\": true\n  },\n  \"errors\": [],\n  \"purpose\": \"PERSONAL_PRIVATE_COMMUNITY\",\n  \"owner_decision_required\": []\n}\n",
+      "stderr": ""
+    },
+    "ckrs_version": {
+      "argv": [
+        "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-B",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-CKRS\\plugin-dist\\ckrs\\scripts\\ckrs.py",
+        "version"
+      ],
+      "cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace",
+      "returncode": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"schema_version\": 1,\n  \"name\": \"ckrs\",\n  \"version\": \"0.7.0\",\n  \"plugin_root\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\AES-CKRS\\\\plugin-dist\\\\ckrs\",\n  \"plugin_manifest_sha256\": \"d9a9b9ace8bd2938b7a800a2fb4ada1e3f14417bb62d8cd778a89a3bd79cf06a\",\n  \"plugin_tree_sha256\": \"25df2984125a6f44b1acd0c569fd29b9d84ce276bb901ff2dc119f47c79e8a7a\",\n  \"plugin_identity\": {\n    \"name\": \"ckrs\",\n    \"version\": \"0.7.0\",\n    \"tree_sha256\": \"25df2984125a6f44b1acd0c569fd29b9d84ce276bb901ff2dc119f47c79e8a7a\",\n    \"identity_basis\": \"VERSION_AND_CONTENT_TREE_NOT_CACHE_PATH\"\n  },\n  \"schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"entries\": [\n    \"research\",\n    \"knowledge-search\",\n    \"technical-investigation\"\n  ],\n  \"runtime_dependency_on_pa_ases\": false,\n  \"dependency_metadata_source\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\AES-CKRS\\\\plugin-dist\\\\ckrs\\\\dependencies.json\",\n  \"release_class\": \"formal_release\",\n  \"foundation_level\": \"PRIMARY_RELEASED_OUTCOME_DRIVEN_CLOSURE\"\n}\n",
+      "stderr": ""
+    }
+  },
+  "version_matrix": {
+    "schema_version": 1,
+    "kind": "AES_V1_VERSION_MATRIX",
+    "workspace_root": "C:\\Projects\\Agent_Workspace\\AES_Workspace",
+    "repo_root": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES",
+    "aes": {
+      "version": "1.0.0",
+      "ambp_revision": "2026.12.23-r14",
+      "profile_version": "1.0.0",
+      "profile_ambp_revision": "2026.12.23-r14",
+      "lock_version": "1.0.0",
+      "commit": "328e0e740a8ac20703828b97663ed23c6776b180",
+      "tree": "5810d563f548fd02e2c089f499f4747a1d496886",
+      "release_zip": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES\\release\\aes-1.0.0-plugin.zip",
+      "release_zip_sha256": "43ed2e484450444492db2a4cb74df29b8234e58ffbf6e07c0bc277c9a3a33194",
+      "release_zip_bytes": 830521,
+      "plugin_dist_tree_sha256": "1d93fd9fb6abb8914ff1e23edcf8c2a5d9b7befed487633238aa452da846449c"
+    },
+    "plugins": {
+      "pa-ases-blueprint-compiler": {
+        "plugin_id": "pa-ases-blueprint-compiler",
+        "declared_version": "0.5.0",
+        "dist_version": "0.5.0",
+        "archive_version": "0.5.0",
+        "source_version": "0.1.0",
+        "cache_version": "",
+        "cache_is_metadata_only": false,
+        "artifact_kind": "LIVE_RUNTIME_SOURCE",
+        "dist_dir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-PA-ASES\\plugin-dist\\pa-ases-blueprint-compiler",
+        "dist_tree_sha256": "01f7b805e5c5b6137f1abfe98766ce66647ad33cb65488713a812669747a3fde",
+        "archive_path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-PA-ASES\\plugin-dist\\pa-ases-blueprint-compiler.zip",
+        "archive_sha256": "44b57950f7ec9c6700c88c93bd1208c586a547366ceaf128034ab7117e239f8f",
+        "archive_bytes": 8095,
+        "runtime_source": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-PA-ASES\\src\\pa_ases\\compiler.py",
+        "runtime_source_sha256": "a17f95533032ca952458cebed045ff9a1fd600e628a3d7c223313fcc7b632ea8",
+        "cache_dir": "C:\\Users\\user\\.codex\\plugins\\cache\\created-by-me-remote\\pa-ases-blueprint-compiler\\0.5.0",
+        "cache_tree_sha256": "",
+        "errors": []
+      },
+      "pa-ases-fde-stack": {
+        "plugin_id": "pa-ases-fde-stack",
+        "declared_version": "0.4.0",
+        "dist_version": "0.4.0",
+        "archive_version": "0.4.0",
+        "source_version": "0.1.0",
+        "cache_version": "",
+        "cache_is_metadata_only": false,
+        "artifact_kind": "LIVE_RUNTIME_SOURCE",
+        "dist_dir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-PA-ASES\\plugin-dist\\pa-ases-fde-stack",
+        "dist_tree_sha256": "6b0ec337beb369376956aa8ad0e47c586c7720d5895e6596d1e9e05d9206f66b",
+        "archive_path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-PA-ASES\\plugin-dist\\pa-ases-fde-stack.zip",
+        "archive_sha256": "a51a2566f6e1ea027c501891e4402956ca4aba16b6e0e7f42ed40ae18a06b704",
+        "archive_bytes": 10294,
+        "runtime_source": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-PA-ASES\\src\\pa_ases\\deliver.py",
+        "runtime_source_sha256": "16ca1d5694d3ad618b6dcd75a75f5d510a0f34d71961bf9128be7f5c59cd1c02",
+        "cache_dir": "C:\\Users\\user\\.codex\\plugins\\cache\\created-by-me-remote\\pa-ases-fde-stack\\0.4.0",
+        "cache_tree_sha256": "",
+        "errors": []
+      },
+      "ckrs": {
+        "plugin_id": "ckrs",
+        "declared_version": "0.7.0",
+        "dist_version": "0.7.0",
+        "archive_version": "0.7.0",
+        "source_version": "0.7.0",
+        "cache_version": "",
+        "cache_is_metadata_only": false,
+        "artifact_kind": "LIVE_RUNTIME_SOURCE",
+        "dist_dir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-CKRS\\plugin-dist\\ckrs",
+        "dist_tree_sha256": "720c6736f30250cfd2b0584b3a3d0fe36da3c4f5e39a11696af50352240d51b7",
+        "archive_path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-CKRS\\releases\\ckrs-0.7.0-skills-plugin.zip",
+        "archive_sha256": "0c52b3312022dfd8a12c04194352534a7bea8afb93710d1786439daa636b234c",
+        "archive_bytes": 282367,
+        "runtime_source": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-CKRS\\plugin-dist\\ckrs\\scripts\\ckrs_runtime\\__init__.py",
+        "runtime_source_sha256": "284e777316aa412377bc4ced2e591923687629c6007e0f3ddd6eedee5d101bbe",
+        "cache_dir": "C:\\Users\\user\\.codex\\plugins\\cache\\ckrs-local\\ckrs\\0.7.0",
+        "cache_tree_sha256": "",
+        "errors": []
+      }
+    },
+    "claim_ceiling": "TEST_ENV_ONLY",
+    "host_authenticity_verified": false,
+    "matrix_digest": "ec9c376625ae4b70b7490c7e07328ae5c2225245eedcbdaec4b06b8a30530332"
+  },
+  "live_bindings": {
+    "schema_version": 1,
+    "kind": "AES_V1_LIVE_BINDING_RECEIPT",
+    "ok": true,
+    "status": "PASS",
+    "errors": [],
+    "matrix": {
+      "schema_version": 1,
+      "kind": "AES_V1_VERSION_MATRIX",
+      "workspace_root": "C:\\Projects\\Agent_Workspace\\AES_Workspace",
+      "repo_root": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES",
+      "aes": {
+        "version": "1.0.0",
+        "ambp_revision": "2026.12.23-r14",
+        "profile_version": "1.0.0",
+        "profile_ambp_revision": "2026.12.23-r14",
+        "lock_version": "1.0.0",
+        "commit": "328e0e740a8ac20703828b97663ed23c6776b180",
+        "tree": "5810d563f548fd02e2c089f499f4747a1d496886",
+        "release_zip": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES\\release\\aes-1.0.0-plugin.zip",
+        "release_zip_sha256": "43ed2e484450444492db2a4cb74df29b8234e58ffbf6e07c0bc277c9a3a33194",
+        "release_zip_bytes": 830521,
+        "plugin_dist_tree_sha256": "1d93fd9fb6abb8914ff1e23edcf8c2a5d9b7befed487633238aa452da846449c"
+      },
+      "plugins": {
+        "pa-ases-blueprint-compiler": {
+          "plugin_id": "pa-ases-blueprint-compiler",
+          "declared_version": "0.5.0",
+          "dist_version": "0.5.0",
+          "archive_version": "0.5.0",
+          "source_version": "0.1.0",
+          "cache_version": "",
+          "cache_is_metadata_only": false,
+          "artifact_kind": "LIVE_RUNTIME_SOURCE",
+          "dist_dir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-PA-ASES\\plugin-dist\\pa-ases-blueprint-compiler",
+          "dist_tree_sha256": "01f7b805e5c5b6137f1abfe98766ce66647ad33cb65488713a812669747a3fde",
+          "archive_path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-PA-ASES\\plugin-dist\\pa-ases-blueprint-compiler.zip",
+          "archive_sha256": "44b57950f7ec9c6700c88c93bd1208c586a547366ceaf128034ab7117e239f8f",
+          "archive_bytes": 8095,
+          "runtime_source": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-PA-ASES\\src\\pa_ases\\compiler.py",
+          "runtime_source_sha256": "a17f95533032ca952458cebed045ff9a1fd600e628a3d7c223313fcc7b632ea8",
+          "cache_dir": "C:\\Users\\user\\.codex\\plugins\\cache\\created-by-me-remote\\pa-ases-blueprint-compiler\\0.5.0",
+          "cache_tree_sha256": "",
+          "errors": []
+        },
+        "pa-ases-fde-stack": {
+          "plugin_id": "pa-ases-fde-stack",
+          "declared_version": "0.4.0",
+          "dist_version": "0.4.0",
+          "archive_version": "0.4.0",
+          "source_version": "0.1.0",
+          "cache_version": "",
+          "cache_is_metadata_only": false,
+          "artifact_kind": "LIVE_RUNTIME_SOURCE",
+          "dist_dir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-PA-ASES\\plugin-dist\\pa-ases-fde-stack",
+          "dist_tree_sha256": "6b0ec337beb369376956aa8ad0e47c586c7720d5895e6596d1e9e05d9206f66b",
+          "archive_path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-PA-ASES\\plugin-dist\\pa-ases-fde-stack.zip",
+          "archive_sha256": "a51a2566f6e1ea027c501891e4402956ca4aba16b6e0e7f42ed40ae18a06b704",
+          "archive_bytes": 10294,
+          "runtime_source": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-PA-ASES\\src\\pa_ases\\deliver.py",
+          "runtime_source_sha256": "16ca1d5694d3ad618b6dcd75a75f5d510a0f34d71961bf9128be7f5c59cd1c02",
+          "cache_dir": "C:\\Users\\user\\.codex\\plugins\\cache\\created-by-me-remote\\pa-ases-fde-stack\\0.4.0",
+          "cache_tree_sha256": "",
+          "errors": []
+        },
+        "ckrs": {
+          "plugin_id": "ckrs",
+          "declared_version": "0.7.0",
+          "dist_version": "0.7.0",
+          "archive_version": "0.7.0",
+          "source_version": "0.7.0",
+          "cache_version": "",
+          "cache_is_metadata_only": false,
+          "artifact_kind": "LIVE_RUNTIME_SOURCE",
+          "dist_dir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-CKRS\\plugin-dist\\ckrs",
+          "dist_tree_sha256": "720c6736f30250cfd2b0584b3a3d0fe36da3c4f5e39a11696af50352240d51b7",
+          "archive_path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-CKRS\\releases\\ckrs-0.7.0-skills-plugin.zip",
+          "archive_sha256": "0c52b3312022dfd8a12c04194352534a7bea8afb93710d1786439daa636b234c",
+          "archive_bytes": 282367,
+          "runtime_source": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-CKRS\\plugin-dist\\ckrs\\scripts\\ckrs_runtime\\__init__.py",
+          "runtime_source_sha256": "284e777316aa412377bc4ced2e591923687629c6007e0f3ddd6eedee5d101bbe",
+          "cache_dir": "C:\\Users\\user\\.codex\\plugins\\cache\\ckrs-local\\ckrs\\0.7.0",
+          "cache_tree_sha256": "",
+          "errors": []
+        }
+      },
+      "claim_ceiling": "TEST_ENV_ONLY",
+      "host_authenticity_verified": false,
+      "matrix_digest": "ec9c376625ae4b70b7490c7e07328ae5c2225245eedcbdaec4b06b8a30530332"
+    },
+    "claim_ceiling": "TEST_ENV_ONLY",
+    "host_authenticity_verified": false
+  },
+  "git_readback": {
+    "AES": "## research/aes-v1.0.0-fullstack-2026-12-23...origin/research/aes-v1.0.0-fullstack-2026-12-23\n",
+    "AES-CKRS": "## main\n M plugin-dist/ckrs/plugin.json\n M plugin-dist/ckrs/skills/research/references/handoff/ckrs_module.py\n?? releases/ckrs-0.7.0-skills-plugin.zip\n",
+    "AES-PA-ASES": "## main\n M plugin-dist/pa-ases-blueprint-compiler.zip\n M plugin-dist/pa-ases-blueprint-compiler/plugin.json\n M plugin-dist/pa-ases-fde-stack.zip\n M plugin-dist/pa-ases-fde-stack/plugin.json\n M src/pa_ases/compiler.py\n"
+  },
+  "research_tool": {
+    "aes_plugin_version_source": "C:\\Users\\user\\.codex\\plugins\\cache\\aes-fullstack-v100\\aes\\1.0.0\\plugin.json",
+    "ckrs_plugin_version_source": "C:\\Users\\user\\.codex\\plugins\\cache\\aes-fullstack-v100\\ckrs\\0.7.0\\plugin.json"
+  }
+}

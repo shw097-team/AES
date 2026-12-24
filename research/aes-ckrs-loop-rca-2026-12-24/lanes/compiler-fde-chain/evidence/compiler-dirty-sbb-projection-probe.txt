@@ -1,0 +1,38 @@
+COMMAND: python -B -c <_pack04 SBB_DECISION probe>
+ENV: PYTHONDONTWRITEBYTECODE=1 PYTHONUTF8=1 PYTHONPATH=C:\Projects\Agent_Workspace\AES_Workspace\AES-PA-ASES\src
+EXIT: 0
+---
+--- PACK03 ---
+# PACK03 · 架構、契約與宿主（probe）
+
+## 組件
+
+
+## 契約
+
+- `SBB_DECISION:tool-alpha`：state=Selected; tool=alpha; version=1.2.3; digest=deadbeef
+- `OTHER_CONTRACT`：not sbb
+
+## 宿主角色
+
+
+--- PACK04 ---
+# PACK04 · 施工、驗收與交付（probe）
+
+## 切片 DAG（投影原生 tasks.md，不另立清單）
+
+| 任務 | 依賴 | 退出 |
+|---|---|---|
+
+## 驗收
+
+- `AC-1`：works
+
+## SBB decision consumption（PACK03→PACK04 投影）
+
+- `SBB_DECISION:tool-alpha`：state=Selected; tool=alpha; version=1.2.3; digest=deadbeef
+
+PACK04_contains_sbb_heading: True
+PACK04_contains_SBB_DECISION_name: True
+PACK04_contains_other_contract: False
+

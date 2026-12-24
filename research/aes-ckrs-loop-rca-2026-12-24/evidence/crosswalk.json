@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "kind": "AES_CKRS_LOOP_RCA_CROSSWALK",
+  "delivery_snapshot": "2026-12-24T01:15Z (T01 baseline; AES v1.0.0 branch head 328e0e7; child worktrees as read before later concurrent remediation)",
+  "session_corpus_cutoff": "2026-12-24T01:33:00Z",
+  "snapshot_note": "Original packaged/baseline statements (CKRS tracked 2-file/3-line diff; Compiler +6-line projection; FDE relabel/repack) describe the T01 baseline and packaged artifacts. T04/T05 aggregation overlaps the concurrent 01a2a379 remediation starting 01:26Z; later untracked worktree files are uncommitted and do not change the original-delivery verdict.",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "overall_verdict": {
+    "disposition": "QUALIFIED_YES",
+    "short_zh": "全程只升 AES 不成立；但 v1.0.0/r14 交付確實把 CKRS、Compiler、FDE 的核心升級需求大量吸收進 AES 主體，三個內鏈套件僅有未提交的版本重標、窄修補或重封 ZIP，未形成獨立升級／發布。",
+    "confidence": "HIGH",
+    "scope": "v1.0.0/r14 delivered snapshot and the 2026-12-17..2026-12-24 history; later concurrent remediation is boundary evidence only"
+  },
+  "rows": [
+    {
+      "id": "C01",
+      "question": "AES 全棧的原始範圍是否包含 CKRS、Compiler、FDE？",
+      "disposition": "VERIFIED",
+      "evidence": [
+        "history-intent/claims.jsonl H041/H042: Owner 2026-12-21 Prompt 明列 AES、AES-CKRS、Blueprint Compiler、FDE Stack 為全棧；H023/S03:21 為全棧能力清單",
+        "history: S03:21,4274",
+        "history: S09:729 SBB 要在 AMBP 前使用；S06:10 CEE 為 Compiler 升級；S07:17-19 RCA→Compiler→AMBP；S04:17 聯合升級 PA-ASES 與 CKRS"
+      ],
+      "conclusion": "歷史範圍明確不是只有 AES 控制面；三個內鏈承擔原始研究方向、設計准入與施工／驗收能力。"
+    },
+    {
+      "id": "C02",
+      "question": "Owner 是否明令三個 child 必須同時升成同一 SemVer 1.0.0？",
+      "disposition": "NOT_ESTABLISHED",
+      "evidence": [
+        "history: T02 §1 finding 3: 獨立版本線主要由 AI 提出（S04:1651-1658）；Owner 多以聯合升級提問（S04:17）",
+        "session: 01a2a379#o4455/o4487/o4558 曾把 child manifest 試改 1.0.0，00:40 又還原；AMBP r14 無同號 1.0.0 要求",
+        "AMBP/blueprint/02-domain-requirements.md:110 REQ-AES-107 要版本矩陣／實體一致而非同號"
+      ],
+      "conclusion": "違規點不能簡化成『沒升成 1.0.0 同號』；真正要求是分軸版本、相容綁定、真實 child 內容／commit／release／mount 與可追溯性。"
+    },
+    {
+      "id": "C03",
+      "question": "所有歷史 AES 全棧 session 是否從未升級內鏈？",
+      "disposition": "CONTRADICTED",
+      "evidence": [
+        "session: 01a29639#o3951/o3974/o3984 v0.6 CKRS 3203256(0.5.1)、PA 5b8d819(0.3.5/0.1.1) commit/tag/push/Releases/tests",
+        "session: 01a2976a#o4377/o4384/o4399/o4414/o4659 v0.7 CKRS 1323841(0.6.0)、PA cca5fbe(0.4.0/0.2.0) commit/tag/push/Releases/plugin-add/list/tests",
+        "session: 01a28f3c#o8758/o9436 v0.5 child candidate commits 667b672/10135b6 pushed to aes-series refs"
+      ],
+      "conclusion": "v0.5–v0.7 有真實 nested child candidate 或正式版本升級；全期『從未升內鏈』的反例充分。"
+    },
+    {
+      "id": "C04",
+      "question": "v0.8–v0.11 是否主要由 AES 本體升版，child 停滯？",
+      "disposition": "VERIFIED",
+      "evidence": [
+        "session T03 §3 table: v0.8/v0.9/v0.10/v0.11 child stays CKRS 0.6.0 / Compiler 0.4.0 / FDE 0.2.0",
+        "session: 01a2a379#o4276 官方 plugin list reads AES 0.11.0 + child 0.6.0/0.4.0/0.2.0",
+        "session: 01a29b21#o6790 PA compiler.py 6-line uncommitted edit carried forward"
+      ],
+      "conclusion": "跨版本漂移確實在 v0.8–v0.11 成形；但這是階段性，不可外推全期。"
+    },
+    {
+      "id": "C05",
+      "question": "v1.0.0/r14 的 AES 主體是否吸收了大量內鏈責任？",
+      "disposition": "VERIFIED",
+      "evidence": [
+        "AES/README.md §2: v1 runtime 包含 oirp_v1/compiler_v1/knowledge_v1/sbb_v1/fde_v1/delivery_v1 等在內的 17 個 *_v1.py 加 v1_audit.py",
+        "T03 §5: ownership RCA 判定 oirp_v1/compiler_v1→Compiler、knowledge_v1→CKRS、sbb_v1/fde_v1/delivery_v1→FDE 多為 HIGH confidence 錯置",
+        "session: 01a2a379#o5538；T05 matrix: AES compiler_v1/fde_v1 只 import aes.*，未 import pa_ases，也不在 child ZIP"
+      ],
+      "conclusion": "v1.0.0 的能力落地位置集中在 AES repo；child 不再是實際施工承載者。"
+    },
+    {
+      "id": "C06",
+      "question": "CKRS 0.7.0 是否已完成獨立實質升級？",
+      "disposition": "CONTRADICTED",
+      "evidence": [
+        "T04 matrix: AES-CKRS HEAD 1323841 = tag v0.6.0; commits after v0.6.0 = 0; no v0.7.0 tag; repo dirty",
+        "T04: diff only plugin.json version + handoff allowlist/error string = 2 files, 3+/3-; runtime __version__ still 0.6.0",
+        "T04: capabilities 18 identical except version; commands 69 unchanged; extracted ZIP 3 direct tests failed",
+        "T04: AES build_release_v1.py:113-124 rebuilds CKRS 0.7 ZIP from live tree; no CKRS release receipt",
+        "T04: AES.lock CKRS release_tag v0.7.0 absent; plugin_manifest_sha256 is old 0.6.0 value"
+      ],
+      "conclusion": "可證 bytes/version/tree 25df 對齊；不可證獨立實質升級、commit、release 或同樹測試。"
+    },
+    {
+      "id": "C07",
+      "question": "Compiler 0.5.0 是否已完成獨立實質升級？",
+      "disposition": "CONTRADICTED",
+      "evidence": [
+        "T05 matrix Compiler: PA HEAD cca5fbe/tags 0.4.0 & 0.2.0; no commits/tags after; worktree dirty",
+        "T05: compiler.py:118-123 +6 lines only; dirty text projection of SBB_DECISION name/rule into PACK04; no digest/state/consumer/TRC validation/test",
+        "T05: ZIP 0.5.0 has 8 skill/reference files; skills/references same as old 0.4.0; only plugin.json version changed; no runtime",
+        "T05: scripts/build-plugins.py still hardcodes 0.4.0/0.2.0 and 1980 time; current ZIP CRLF causes 1 failed, 42 passed"
+      ],
+      "conclusion": "有一個未提交且很窄的 SBB 文字投影，但不是完整的 OIRP/SBB/CEE/RCA-to-AMBP 0.5.0 升級。"
+    },
+    {
+      "id": "C08",
+      "question": "FDE 0.4.0 是否已完成獨立實質升級？",
+      "disposition": "CONTRADICTED",
+      "evidence": [
+        "T05 matrix FDE: HEAD cca5fbe/tag 0.2.0; worktree delta plugin.json 0.2.0→0.4.0 + ZIP repack only",
+        "T05: new cache 0.4.0 has 10 files; all five skills/four references byte-identical to old 0.2.0; no src/scripts/runtime/tests",
+        "T05: default Python cannot import pa_ases; runtime requires manual PYTHONPATH=AES-PA-ASES/src; package code is still product 0.1.0",
+        "T05: AES fde_v1.py is AES-side helper, not in FDE plugin ZIP"
+      ],
+      "conclusion": "原始封裝／已追蹤基線的 FDE 0.4.0 是純版本重標／重封，沒有可追溯的 FDE 功能提升；後續並行補救未提交，不計入原始交付。"
+    },
+    {
+      "id": "C09",
+      "question": "AES doctor／binding_v1 的 PASS 是否證明內鏈已實體升級並正確掛載？",
+      "disposition": "CONTRADICTED",
+      "evidence": [
+        "AES/src/aes/binding_v1.py:206,215,224 hardcode nonexistent created-by-me-remote/ckrs-local 0.5/0.4/0.7 cache paths",
+        "mount-and-baseline.json: legacy paths exist=false; matrix cache_version='' while live ok=true",
+        "discriminating-binding-empty-home.json: with HOME/USERPROFILE redirected to empty temp dir and identical repo, ok=true/errors=[]",
+        "T05: dist plugin.json LF bytes differ from ZIP/cache CRLF bytes, still PASS; in-memory hash/source_version/cache_version mutations still PASS",
+        "T04: verify_version_matrix never compares CKRS dist_tree_sha256 to profile pin; source_version hardcoded 0.7.0"
+      ],
+      "conclusion": "PASS 只證明有限版本字串／選定檔案存在性與 AES 自算值；不是 live host mount、獨立 commit/release 或 child 功能驗收。"
+    },
+    {
+      "id": "C10",
+      "question": "新掛載的 Compiler／FDE 外掛是否帶有可執行 child runtime？",
+      "disposition": "CONTRADICTED",
+      "evidence": [
+        "T05: aes-fullstack-v100 Compiler cache 8 files / FDE 10 files; no src/scripts/tests/runtime",
+        "T05: both contain only plugin.json + skills/references; Python module import fails without manual source PYTHONPATH",
+        "T04: CKRS cache 63 files includes runnable scripts, but substantive behavior equals 0.6.0 except allowlist"
+      ],
+      "conclusion": "新掛載正確安裝了 skill/reference 與 CKRS runtime；但 Compiler/FDE 的 0.5/0.4 只是 metadata-only skills，不能宣稱完整內鏈 runtime 升級。"
+    },
+    {
+      "id": "C11",
+      "question": "根因是否為 Owner 明令禁止升級內鏈？",
+      "disposition": "NOT_ESTABLISHED",
+      "evidence": [
+        "history T02: Owner 12/20 centralized construction into AES copies but U12 preserved original intents/needs; historical AMBP r6 REQ-AES-018 (S16:2654/2662) allowed candidate branch/version; this is not current r14 REQ-AES-018",
+        "history: later docs narrow CKRS to reuse/conditional defect fix and Compiler/FDE to candidate/reference/separate CR",
+        "session: v0.6/v0.7 child upgrades prove the umbrella did not prohibit child work"
+      ],
+      "conclusion": "更可信的是施工位置集中化後，所有權、驗收指標與時間預算共同把內鏈降成子工作；不是 Owner 明文取消內鏈升級。"
+    },
+    {
+      "id": "C12",
+      "question": "截止後 01a2a379 的 child 補做是否已算完成？",
+      "disposition": "UNVERIFIED",
+      "evidence": [
+        "session T03: 01:26–01:33 copied knowledge_v1, added AES facade/child_runtime, changed PA build-plugins/rebuild ZIP, some tests still fail; no child commit/push/tag/release by cutoff",
+        "T03 §6: moving target; post-cutoff changes UNVERIFIED",
+        "final readback shows substantially more uncommitted changes in all three repos from concurrent session"
+      ],
+      "conclusion": "屬在途補救，不可回寫成原始 v1.0.0 已完成；只能另案 QA／release。"
+    }
+  ],
+  "rca": {
+    "phenomenon": "AES v1.0.0 的 session-reported 最終收據自述全棧微重構完成、332 tests green、full-scope 51/51（未由本 RCA 重跑），但原始 packaged child artifacts 沒有獨立 clean commit/tag/release/tests（CKRS），或只是重標（FDE）／窄文字投影（Compiler）。",
+    "direct_causes": [
+      "v1.0.0 的 17 個 *_v1.py 加 v1_audit.py 直接實作 OIRP、Compiler、Knowledge、SBB、FDE、Delivery 等內鏈責任在 AES/src/aes，未委派 child runtime。",
+      "原始 packaged child 版本改動集中為未提交 WIP：CKRS version label + allowlist（3 行）、Compiler +6 行 SBB 文字投影與重標、FDE 純重標；ZIP 由 AES release script 或非正式腳本重封。01:26 後並行補救另增未提交檔，但截至 cutoff 仍無 child commit/tag/release。",
+      "驗收以 AES self-contained tests、版本字串、plugin archive 內 plugin.json 版本為主；未要求 child commit/tag/release receipt、同樹回歸、dist-vs-ZIP 位元一致、實際 runtime consumption。",
+      "binding_v1 硬編不存在的 legacy cache 路徑，且在 cache 完全不存在／空 HOME 時仍 PASS；實際 0.5/0.4 cache 是 metadata-only，未被當成 runtime 驗證。",
+      "AMBP v1 的 write scope／ownership 與實際 ownership 漂移：E01–E12 跨三個 repo 廣 scope，內鏈 family 粗粒度，AES v1 自寫能力未由 child owner 交付。"
+    ],
+    "contributing_factors": [
+      "12/20 Owner 集中化施工到 AES repo 系列副本，降低跨 repo 協調成本，也讓『集中施工位置』逐步等同『集中實作與發布所有權』。",
+      "後期文件將 CKRS 降為 reuse/true-defect-only、Compiler/FDE 降為 candidate/reference/separate CR，與早期聯合升級要求產生語意張力。",
+      "AES 主體 mini-framework 與 `_v1` 模組可在單一 repo 快速形成綠燈，路徑依賴使 child 獨立升級成本相對上升。",
+      "全棧 LOOP 目標強調完整交付與綠燈，但『完整』的客體單位變成 AES repo 的 AMBP/模組，不是四個元件的 release train。"
+    ],
+    "root_causes": [
+      "R1 責任／範圍語意漂移（高信心因果推論）：把『以 AES 作統一規劃與交付入口』逐步滑移成『能力實作與版本責任可以由 AES 主體吸收』，使三個內鏈由共同升級對象降為版本標籤／供應項。",
+      "R2 驗證代理與發布閘門錯位：以 AES 自寫測試、版本字串、archive 版本欄位及硬編 old cache 的結構檢查代理 child 的 commit/tag/release/test/mount/runtime 真相，沒有 child-owner 上台階與 fail-closed provenance gate。"
+    ],
+    "severity": "P0 for v1.0.0 scope/release-integrity claims; runtime crash or total loss of prior child functionality not established",
+    "not_claimed": [
+      "不宣稱內鏈從未升級。",
+      "不宣稱三個 child 必須同號 1.0.0。",
+      "不宣稱 v0.6/v0.7 Release 不存在。",
+      "不把後續並行修補成果計入原始 v1.0.0 已完成。",
+      "不宣稱遠端 child 不存在其他 0.7/0.5/0.4 發布（本地 child repos 無 remote 可反查）。"
+    ]
+  }
+}

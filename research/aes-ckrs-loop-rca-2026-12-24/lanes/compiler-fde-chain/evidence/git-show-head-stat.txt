@@ -1,0 +1,68 @@
+COMMAND: git -c core.quotepath=false -C C:\Projects\Agent_Workspace\AES_Workspace\AES-PA-ASES show --stat --summary --format=fuller HEAD
+EXIT: 0
+---
+commit cca5fbe2df2130d5de97e0afd8ecfcdbbe5ba0e7
+Author:     shw097 <shw097@users.noreply.github.com>
+AuthorDate: Mon Dec 21 19:39:01 2026 +0800
+Commit:     shw097 <shw097@users.noreply.github.com>
+CommitDate: Mon Dec 21 19:39:01 2026 +0800
+
+    release: PA-ASES plugins 0.4.0/0.2.0 R2-P8 OIRP/SBB/RCA runtime
+
+ .codex/agents/rca_investigator.toml                |  23 +
+ AGENTS.md                                          |   8 +-
+ README.md                                          |  16 +-
+ .../pa-ases-blueprint-compiler.zip                 | Bin 0 -> 8080 bytes
+ .../pa-ases-fde-stack.zip                          | Bin 0 -> 10074 bytes
+ core/skills/comparative-evaluation/SKILL.md        |   4 +-
+ core/skills/fde-deliver/SKILL.md                   |   2 +-
+ core/skills/fde-rca/SKILL.md                       |   6 +-
+ core/skills/fde-sbb/SKILL.md                       |   8 +-
+ core/skills/owner-intent-reconstruct/SKILL.md      |   6 +-
+ delivery/CR-2026-12-21-R2P8-RUNTIME-UPGRADE.md     |  16 +
+ delivery/RELEASE-2026-12-21-R2P8.md                |   9 +
+ .../evidence/pa-install-probe-r2p8-2026-12-21.txt  |  66 ++
+ .../pytest-r2p8-0.4.0-0.2.0-2026-12-21.txt         |  12 +
+ .../r2p8-remediation-receipt-2026-12-21.json       |  38 +
+ packages/blueprint-compiler/manifest.json          |  10 +-
+ packages/fde-stack/manifest.json                   |  14 +-
+ plugin-dist/pa-ases-blueprint-compiler.zip         | Bin 8080 -> 8092 bytes
+ plugin-dist/pa-ases-blueprint-compiler/plugin.json |   2 +-
+ .../skills/comparative-evaluation/SKILL.md         |   4 +-
+ .../skills/owner-intent-reconstruct/SKILL.md       |   6 +-
+ plugin-dist/pa-ases-fde-stack.zip                  | Bin 10074 -> 10290 bytes
+ plugin-dist/pa-ases-fde-stack/plugin.json          |   2 +-
+ .../pa-ases-fde-stack/skills/fde-deliver/SKILL.md  |   2 +-
+ .../pa-ases-fde-stack/skills/fde-rca/SKILL.md      |   6 +-
+ .../pa-ases-fde-stack/skills/fde-sbb/SKILL.md      |   8 +-
+ scripts/build-plugins.py                           |   4 +-
+ src/pa_ases/assure.py                              |  90 ++-
+ src/pa_ases/cli.py                                 |  63 +-
+ src/pa_ases/compiler.py                            |  11 +-
+ src/pa_ases/deliver.py                             | 101 ++-
+ src/pa_ases/gate.py                                | 321 ++++++++-
+ src/pa_ases/oirp.py                                | 764 +++++++++++++++++++++
+ src/pa_ases/rca.py                                 | 551 +++++++++++++++
+ src/pa_ases/sbb.py                                 | 442 ++++++++++++
+ tests/test_gate_trust_root.py                      |  60 +-
+ tests/test_oirp.py                                 | 193 ++++++
+ tests/test_r2_p8_strict_gate_assure_deliver.py     | 370 ++++++++++
+ tests/test_rca.py                                  | 330 +++++++++
+ tests/test_sbb.py                                  | 211 ++++++
+ 40 files changed, 3666 insertions(+), 113 deletions(-)
+ create mode 100644 .codex/agents/rca_investigator.toml
+ create mode 100644 archive/plugin-zips-v0.3.5-v0.1.1/pa-ases-blueprint-compiler.zip
+ create mode 100644 archive/plugin-zips-v0.3.5-v0.1.1/pa-ases-fde-stack.zip
+ create mode 100644 delivery/CR-2026-12-21-R2P8-RUNTIME-UPGRADE.md
+ create mode 100644 delivery/RELEASE-2026-12-21-R2P8.md
+ create mode 100644 delivery/evidence/pa-install-probe-r2p8-2026-12-21.txt
+ create mode 100644 delivery/evidence/pytest-r2p8-0.4.0-0.2.0-2026-12-21.txt
+ create mode 100644 delivery/evidence/r2p8-remediation-receipt-2026-12-21.json
+ create mode 100644 src/pa_ases/oirp.py
+ create mode 100644 src/pa_ases/rca.py
+ create mode 100644 src/pa_ases/sbb.py
+ create mode 100644 tests/test_oirp.py
+ create mode 100644 tests/test_r2_p8_strict_gate_assure_deliver.py
+ create mode 100644 tests/test_rca.py
+ create mode 100644 tests/test_sbb.py
+

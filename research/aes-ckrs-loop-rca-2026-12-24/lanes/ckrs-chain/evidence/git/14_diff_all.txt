@@ -1,0 +1,48 @@
+COMMAND: git --no-optional-locks --no-pager -c core.fsmonitor=false -c core.quotePath=false -C "C:\Projects\Agent_Workspace\AES_Workspace\AES-CKRS" diff --no-ext-diff --no-textconv --find-renames --full-index -U8
+EXIT: 0
+--- OUTPUT ---
+diff --git a/plugin-dist/ckrs/plugin.json b/plugin-dist/ckrs/plugin.json
+index c2c296c74dad3fcebd3e6e0d02f419d9bfa43ec7..102c2b641d18dc89eee308775deebc5bdd8e9f3b 100644
+--- a/plugin-dist/ckrs/plugin.json
++++ b/plugin-dist/ckrs/plugin.json
+@@ -1,12 +1,12 @@
+ {
+   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+   "name": "ckrs",
+-  "version": "0.6.0",
++  "version": "0.7.0",
+   "description": "Composable Knowledge & Research Stack: authorized multi-source research, knowledge retrieval, evidence synthesis, technical investigation and RCA.",
+   "author": {
+     "name": "CKRS Owner"
+   },
+   "extensions": {
+     "com.openai": {
+       "interface": {
+         "displayName": "CKRS",
+diff --git a/plugin-dist/ckrs/skills/research/references/handoff/ckrs_module.py b/plugin-dist/ckrs/skills/research/references/handoff/ckrs_module.py
+index 01b308ec2624148bd929a5b3a04d5bf48aa87e88..4ca573532b628ce62270acd2f4ef8677f2ca1f97 100644
+--- a/plugin-dist/ckrs/skills/research/references/handoff/ckrs_module.py
++++ b/plugin-dist/ckrs/skills/research/references/handoff/ckrs_module.py
+@@ -212,19 +212,19 @@ def cmd_aes_handoff(argv, context):
+     legacy = _legacy_present(before)
+     if legacy:
+         raise CliError("CKRS_LEGACY_0_6_REJECTED",
+                        f"偵測到 legacy 0.6.x artifacts：{legacy[:5]}", 2)
+ 
+     plugin_root = Path(context["plugin_root"])
+     meta = _plugin_meta(plugin_root)
+     deps, _ = _dependency_metadata(plugin_root)
+-    if (meta.get("name") != "ckrs" or meta.get("version") not in ("0.5.2", "0.6.0")
++    if (meta.get("name") != "ckrs" or meta.get("version") not in ("0.5.2", "0.6.0", "0.7.0")
+             or deps.get("runtime_dependency_on_pa_ases") is not False):
+-        raise CliError("CKRS_VERSION_UNSUPPORTED", "只支援獨立 ckrs@0.5.2/0.6.0", 2)
++        raise CliError("CKRS_VERSION_UNSUPPORTED", "只支援獨立 ckrs@0.5.2/0.6.0/0.7.0", 2)
+     tree = _plugin_tree_sha256(plugin_root)
+ 
+     manifest = _read_run_json(root, "delivery-manifest.json")
+     manifest_check = _guard_call(
+         _GUARD.verify_delivery_manifest, root, manifest,
+         required=REQUIRED, manifest_name="delivery-manifest.json",
+         snapshot_files=before)
+     declared = {row["path"]: row for row in manifest.get("files") or []}
+

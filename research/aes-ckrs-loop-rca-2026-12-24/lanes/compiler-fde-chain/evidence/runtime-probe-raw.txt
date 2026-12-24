@@ -1,0 +1,98 @@
+===== default-import-probe =====
+COMMAND: python -B -c import importlib.util, importlib.metadata as m, sys; print("cwd/import path:", sys.path); print("pa_ases_spec:", importlib.util.find_spec("pa_ases")); print("aes_spec:", importlib.util.find_spec("aes")); print("ckrs_spec:", importlib.util.find_spec("ckrs")); [print("dist", d, "version", m.version(d)) for d in ("pa-ases","aes","ckrs","pa-ases-blueprint-compiler","pa-ases-fde-stack") if (lambda: True)()]
+EXIT: 1
+Traceback (most recent call last):
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\importlib\metadata\__init__.py", line 563, in from_name
+    return next(cls.discover(name=name))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+StopIteration
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <listcomp>
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\importlib\metadata\__init__.py", line 1009, in version
+    return distribution(distribution_name).version
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\importlib\metadata\__init__.py", line 982, in distribution
+    return Distribution.from_name(distribution_name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\importlib\metadata\__init__.py", line 565, in from_name
+    raise PackageNotFoundError(name)
+importlib.metadata.PackageNotFoundError: No package metadata was found for pa-ases
+cwd/import path: ['', 'C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python311.zip', 'C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\DLLs', 'C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\Lib', 'C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311', 'C:\\Users\\user\\AppData\\Roaming\\Python\\Python311\\site-packages', 'C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\Lib\\site-packages']
+pa_ases_spec: None
+aes_spec: None
+ckrs_spec: None
+
+===== default-pa-ases-module =====
+COMMAND: python -B -m pa_ases --version
+EXIT: 1
+C:\Users\user\AppData\Local\Programs\Python\Python311\python.exe: No module named pa_ases
+
+===== default-aes-module =====
+COMMAND: python -B -m aes version
+EXIT: 1
+C:\Users\user\AppData\Local\Programs\Python\Python311\python.exe: No module named aes
+
+===== source-import-probe =====
+COMMAND: python -B -c import pa_ases, pa_ases.compiler, pa_ases.rca, pa_ases.sbb, pa_ases.oirp; print("pa_ases.__file__:", pa_ases.__file__); print("pa_ases.__version__:", pa_ases.__version__); print("compiler.__file__:", pa_ases.compiler.__file__); print("rca.__file__:", pa_ases.rca.__file__); print("sbb.__file__:", pa_ases.sbb.__file__); print("oirp.__file__:", pa_ases.oirp.__file__)
+ENV_OVERRIDE: PYTHONPATH=C:\Projects\Agent_Workspace\AES_Workspace\AES-PA-ASES\src
+
+EXIT: 0
+pa_ases.__file__: C:\Projects\Agent_Workspace\AES_Workspace\AES-PA-ASES\src\pa_ases\__init__.py
+pa_ases.__version__: 0.1.0
+compiler.__file__: C:\Projects\Agent_Workspace\AES_Workspace\AES-PA-ASES\src\pa_ases\compiler.py
+rca.__file__: C:\Projects\Agent_Workspace\AES_Workspace\AES-PA-ASES\src\pa_ases\rca.py
+sbb.__file__: C:\Projects\Agent_Workspace\AES_Workspace\AES-PA-ASES\src\pa_ases\sbb.py
+oirp.__file__: C:\Projects\Agent_Workspace\AES_Workspace\AES-PA-ASES\src\pa_ases\oirp.py
+
+===== source-cli-version =====
+COMMAND: python -B -m pa_ases --version
+ENV_OVERRIDE: PYTHONPATH=C:\Projects\Agent_Workspace\AES_Workspace\AES-PA-ASES\src
+
+EXIT: 0
+pa-ases 0.1.0
+
+===== source-cli-help =====
+COMMAND: python -B -m pa_ases --help
+ENV_OVERRIDE: PYTHONPATH=C:\Projects\Agent_Workspace\AES_Workspace\AES-PA-ASES\src
+
+EXIT: 0
+usage: pa-ases [-h] [--version]
+               {compile,revise,import,execute,status,bundle-info,assure-readiness,assure-run,assure-consume,poc0-accept,poc0,deliver,chain,case,adapter,doctor,oirp-discover,oirp-check,rca-record,rca-handoff,reconcile}
+               ...
+
+PA-ASES GPT 首版私人工具
+
+positional arguments:
+  {compile,revise,import,execute,status,bundle-info,assure-readiness,assure-run,assure-consume,poc0-accept,poc0,deliver,chain,case,adapter,doctor,oirp-discover,oirp-check,rca-record,rca-handoff,reconcile}
+    compile             DISCOVERY + COMPILE 產生四 PACK 與 bundle
+    revise              以 vN 產生 vN+1 候選
+    import              驗證並匯入 bundle
+    execute             執行原生 DAG 切片
+    status              讀回 checkpoints
+    bundle-info         讀回 bundle 摘要
+    assure-readiness    切片開工前的 readiness 檢查
+    assure-run          在本地執行 thin exact set（TEST_ENV_ONLY）
+    assure-consume      消費者獨立重判 receipt
+    poc0-accept         跑 PoC0 P0-01..50 全部案例（本機）
+    poc0                PoC0 文件庫
+    deliver             私人發行、安裝與回復
+    chain               跑最薄 B3 真鏈
+    case                執行單一 thin case
+    adapter             宿主能力探針
+    doctor              唯讀檢查 handoff 狀態
+    oirp-discover       OIRP DISCOVERY preview（嚴格 role、可 partial）
+    oirp-check          OIRP 反向閉合與 admission 檢查
+    rca-record          記錄 RCA failure evidence 與分診
+    rca-handoff         產生最小 RCA fix handoff（不改 oracle）
+    reconcile           對帳 UNKNOWN 任務並記錄依據
+
+options:
+  -h, --help            show this help message and exit
+  --version             show program's version number and exit
+
+===== executable-resolution =====
+

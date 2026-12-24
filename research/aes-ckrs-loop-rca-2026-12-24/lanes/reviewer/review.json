@@ -1,0 +1,355 @@
+{
+  "schema_version": 1,
+  "task": "T07",
+  "reviewer_mode": "fresh-context adversarial review",
+  "reviewed_date": "2026-12-24",
+  "verdict": "ACCEPT",
+  "recommendation": "ACCEPT with nonblocking corrections before final delivery",
+  "claim_ceiling": "TEST_ENV_ONLY; host_authenticity_verified=false",
+  "summary": "The main layered conclusion is robust: the all-history claim that only AES was upgraded is contradicted by v0.5-v0.7 child work, while the original v1.0.0/r14 delivered snapshot shows AES-side implementation and no independently committed/tagged/released/tested child upgrade. No blocking finding reverses the verdict. Snapshot-label mixing around the concurrent 01a2a379 remediation and several count/citation corrections must be documented.",
+  "blocking": [],
+  "nonblocking": [
+    {
+      "id": "NB-01",
+      "severity": "high",
+      "title": "Separate pre-remediation packaged snapshot from mid-remediation live worktrees",
+      "finding": "T01 baseline is 01:17:10Z, T04 matrix is 01:28:16Z, T05 matrix is 01:29:48Z, and T03 cutoff is 01:33:00Z. Raw session 01a2a379 wrote child remediation files at 01:26:01Z (o5683), 01:26:57Z (o5718), and 01:29:47-53Z (o5854/o5861). T04 matrix raw status line 35 includes untracked knowledge_v1.py, but its untracked array lines 42-44 omits it and the report says only two modified files plus one ZIP. T05 matrix uses pre-remediation 01:16:58Z status while final-repo-status-and-scan.txt at 01:29:59Z already shows build-plugins.py plus untracked PA *_v1.py files.",
+      "evidence": [
+        "evidence/mount-and-baseline.json:3 (01:17:10Z)",
+        "lanes/ckrs-chain/matrix.json:5,30-44,63",
+        "lanes/ckrs-chain/evidence/git/32_final_status.txt",
+        "lanes/compiler-fde-chain/matrix.json:20-26",
+        "lanes/compiler-fde-chain/evidence/final-repo-status-and-scan.txt",
+        "lanes/codex-sessions/sessions.jsonl 01a2a379 ordinals 5683,5718,5854,5861"
+      ],
+      "required_correction": "Add a per-read timestamp table and split statements into (a) original packaged/committed v1.0.0 snapshot (328e0e7; CKRS 25df/0c52; PA 44b579/a51a25) and (b) live worktree 01:28-01:33 including untracked remediation. Scope 'CKRS two files/three lines' and 'FDE relabel only' to the original artifact/baseline; preserve that all remediation remained uncommitted with no child commit/tag/release by cutoff."
+    },
+    {
+      "id": "NB-02",
+      "severity": "medium",
+      "title": "Correct 18 *_v1.py to 17 *_v1.py plus v1_audit.py",
+      "finding": "At commit 328e0e7, src/aes contains 17 files ending _v1.py and one v1_audit.py, not 18 *_v1.py files.",
+      "evidence": [
+        "git ls-tree -r --name-only 328e0e7 src/aes",
+        "deliverable/AES_CKRS_LOOP_RCA.md:26,38,121,168",
+        "evidence/crosswalk.json:64,157",
+        "lanes/codex-sessions/report.md:104"
+      ],
+      "required_correction": "Use '17 個 *_v1.py + v1_audit.py (18 個 v1 命名模組)' or simply state 17 *_v1.py modules."
+    },
+    {
+      "id": "NB-03",
+      "severity": "medium",
+      "title": "Reconcile T03 report metadata counts with session-corpus.json",
+      "finding": "lanes/codex-sessions/report.md:6 says 719 session-index lines and 2702 SQLite threads; session-corpus.json records 696 and 2706. The reported corpus totals 783/763/180/583 remain internally consistent.",
+      "evidence": [
+        "lanes/codex-sessions/report.md:6",
+        "lanes/codex-sessions/session-corpus.json:10-11"
+      ],
+      "required_correction": "Use the values captured in session-corpus.json or label the live metadata counts with their observation time; do not imply they came from the same snapshot."
+    },
+    {
+      "id": "NB-04",
+      "severity": "low",
+      "title": "Fix Owner-explicit claim IDs in crosswalk C01",
+      "finding": "Crosswalk C01 cites H023/H043 as the Owner prompt listing four components. H043 is a derived assistant claim at S03:4499; the Owner-explicit four-component claims are H041/H042 at S03:4274 (H023 at S03:21 covers the capability list).",
+      "evidence": [
+        "evidence/crosswalk.json C01",
+        "lanes/history-intent/claims.jsonl:41-43",
+        "S03:21,4274,4499"
+      ],
+      "required_correction": "Replace H043 with H041/H042 and retain S03:4274 as the primary Owner-explicit locator."
+    },
+    {
+      "id": "NB-05",
+      "severity": "low",
+      "title": "Disambiguate historical REQ-AES-018 from current r14 REQ-AES-018",
+      "finding": "The candidate-branch/version allowance is in historical AMBP r6 S16:2654 and S16:2662, not in the current r14 file line 21. Also deliverable line 52 pairs REQ-AES-114 (Native PLAN LANE) with child versioning requirements.",
+      "evidence": [
+        "AES/AMBP/blueprint/02-domain-requirements.md:21,110,117,121",
+        "lanes/history-intent source S16:2654,2662",
+        "deliverable/AES_CKRS_LOOP_RCA.md:52,57"
+      ],
+      "required_correction": "Cite the historical AMBP revision/path for REQ-AES-018; use REQ-AES-107/126/129 for version/provenance/acceptance and remove or qualify the unrelated REQ-AES-114 citation."
+    },
+    {
+      "id": "NB-06",
+      "severity": "low",
+      "title": "Label 332/51 as session-reported receipts, not RCA re-execution",
+      "finding": "Raw 01a2a379 ordinals 4151 and 4190 contain the exact 332 passed/2 skipped and 51/51 claims, but the copied T03/RCA evidence does not contain the underlying pytest/full-scope raw files.",
+      "evidence": [
+        "raw session 01a2a379 ordinals 4151,4190",
+        "lanes/codex-sessions/report.md:97",
+        "deliverable/AES_CKRS_LOOP_RCA.md:38,125,164,226"
+      ],
+      "required_correction": "Mark them as session-reported final receipts or attach the direct raw pytest/full-scope outputs; keep TEST_ENV_ONLY."
+    },
+    {
+      "id": "NB-07",
+      "severity": "low",
+      "title": "Fix locator/bookkeeping drift",
+      "finding": "T04 report points to evidence/files/artifact-analysis.json but the actual file is lanes/ckrs-chain/evidence/artifact-analysis.json. TASKS.md and DAG.tsv still show T02-T06 as unchecked/TODO, and T01's mount-readback subitem is unchecked despite the output existing.",
+      "evidence": [
+        "lanes/ckrs-chain/report.md evidence index",
+        "lanes/ckrs-chain/evidence/artifact-analysis.json",
+        "TASKS.md:3-15",
+        "DAG.tsv:1-9"
+      ],
+      "required_correction": "Correct the path and update TASKS/DAG statuses before T08."
+    }
+  ],
+  "cannot_establish": [
+    "No remote child 0.7.0/0.5.0/0.4.0 release exists elsewhere: AES-CKRS and AES-PA-ASES have no configured remotes, so only local artifacts can be judged.",
+    "Post-01:33Z remediation is complete or released: it remains UNVERIFIED and cannot be counted toward the original v1.0.0 delivery.",
+    "R1 was an intentional ownership decision: R1 is a high-confidence causal inference from timeline and document language; R2 validation-proxy mismatch is directly evidenced.",
+    "A runtime crash or full regression exists: not claimed and not established; tests are targeted.",
+    "332 passed/2 skipped and 51/51 were independently re-executed by T03/T07: they were confirmed in raw session messages, not rerun in this review."
+  ],
+  "verified": [
+    {
+      "id": "V01",
+      "claim": "Historical corpus statistics and claim authority counts are correct.",
+      "basis": [
+        "19 source files hash/bytes/lines match source-index.json",
+        "total 2,617,438 bytes, 40,847 lines, 262 unique claims",
+        "all 262 quotes match cited spans; authority 41 owner-explicit / 115 agent-proposal / 106 derived"
+      ]
+    },
+    {
+      "id": "V02",
+      "claim": "Owner-explicit scope includes all four components and joint PA-ASES/CKRS upgrade; independent version lines are mainly AI proposals.",
+      "basis": [
+        "S03:4274 H041/H042",
+        "S03:21 H023",
+        "S04:17 H044",
+        "S04:1651-1658"
+      ]
+    },
+    {
+      "id": "V03",
+      "claim": "v0.5-v0.7 child activity is a real counterexample to 'never upgraded inner chain'.",
+      "basis": [
+        "v0.5 candidate commits 667b672/10135b6 pushed to AES series refs",
+        "v0.6 CKRS 3203256 and PA 5b8d819, tags, push, 4 releases",
+        "v0.7 CKRS 1323841 and PA cca5fbe, tags, push, 4 releases, tests, plugin install/list"
+      ]
+    },
+    {
+      "id": "V04",
+      "claim": "Owner did not establish an all-children-must-be-1.0.0 rule.",
+      "basis": [
+        "01a2a379 o4450 Owner asks whether children are also 1.0.0; o4455 assistant proposes alignment; o4487 trial edits; o4558 restore",
+        "AES/AMBP/blueprint/02-domain-requirements.md:110 REQ-AES-107 requires matrix/CR/entity evidence, not same-number version"
+      ]
+    },
+    {
+      "id": "V05",
+      "claim": "Session corpus counts are internally consistent.",
+      "basis": [
+        "783 physical JSONL files -> 763 logical threads; 20 extra segments across 11 multi-file threads",
+        "180 included = 10 user/main + 170 subagent; 583 excluded; sum 763",
+        "root group sum 180; excluded reason sum 583; no included updated_at exceeds cutoff"
+      ]
+    },
+    {
+      "id": "V06",
+      "claim": "AES v1.0.0 delivered commit is 328e0e740a8ac20703828b97663ed23c6776b180 with tree 5810d563f548fd02e2c089f499f4747a1d496886 and AES-side v1 modules.",
+      "basis": [
+        "AES git rev-parse/tree",
+        "src/aes has 17 *_v1.py plus v1_audit.py",
+        "audited modules do not import/execute pa_ases or ckrs_runtime"
+      ]
+    },
+    {
+      "id": "V07",
+      "claim": "CKRS 0.7.0 is a packaged byte/tree alignment but not an independent commit/tag/release/tested upgrade.",
+      "basis": [
+        "AES-CKRS HEAD 1323841667cacc78aa30caf397e5c3415c32b1af = v0.6.0; 0 commits after; no v0.7.0 tag; 0 remotes",
+        "tracked diff 2 files, 3+/3-; runtime __version__=0.6.0; 18 capabilities differ only in version; 69 commands/9 extensions unchanged",
+        "ZIP 0c52b331... 282367 bytes, 63 files, tree 25df2984...",
+        "AES build_release_v1.py:113-124 rebuilds ZIP from live tree; extracted ZIP 3 direct tests fail"
+      ]
+    },
+    {
+      "id": "V08",
+      "claim": "Compiler 0.5.0 is only narrow uncommitted WIP plus relabel/repack at baseline.",
+      "basis": [
+        "AES-PA-ASES HEAD cca5fbe2df2130d5de97e0afd8ecfcdbbe5ba0e7; tags compiler 0.4.0 / FDE 0.2.0",
+        "compiler.py:118-123 adds 6 lines for SBB_DECISION text projection only",
+        "ZIP 44b57950... 8095 bytes/8 members; plugin.json CRLF; targeted PA tests 1 failed 42 passed"
+      ]
+    },
+    {
+      "id": "V09",
+      "claim": "FDE 0.4.0 baseline worktree is a version relabel/repack with no FDE runtime delta.",
+      "basis": [
+        "baseline PA worktree delta is plugin.json 0.2.0->0.4.0 and ZIP a51a2566... 10294 bytes/10 members",
+        "new cache 10 files differs from old only in plugin.json; no packaged runtime; default Python cannot import pa_ases; package version 0.1.0"
+      ]
+    },
+    {
+      "id": "V10",
+      "claim": "AES binding PASS is not a live host/child provenance proof.",
+      "basis": [
+        "binding_v1.py at 328e0e7 lines 206,215,224 hardcode nonexistent caches",
+        "empty-HOME probe returns ok=true, errors=[], cache_version=''",
+        "negative probe corrupts tree/archive/runtime SHA, runtime path, source/cache version and still returns no error; only version mismatch rejected"
+      ]
+    },
+    {
+      "id": "V11",
+      "claim": "Reported test counts are consistent across artifacts.",
+      "basis": [
+        "332 passed, 2 skipped and 51/51 in raw session 01a2a379 ordinals 4151/4190 (session-reported)",
+        "42 passed/1 failed in T05 raw",
+        "3 failed CKRS direct tests in T04 raw layout run",
+        "6 passed AES targeted tests in T05 raw"
+      ]
+    },
+    {
+      "id": "V12",
+      "claim": "The deliverable covers all seven required dimensions and a minimal RCA/repair path.",
+      "basis": [
+        "deliverable sections 2, 7, 8 and claim-ceiling/limitations sections",
+        "direct causes/contributing factors/root causes/counterevidence/P0-P1 repair present"
+      ]
+    }
+  ],
+  "checked_locators": [
+    {
+      "path": "research/aes-ckrs-loop-rca-2026-12-24/GOAL.md",
+      "locator": "lines 1-50",
+      "fact": "Required dimensions, boundaries, completion conditions and TEST_ENV_ONLY ceiling."
+    },
+    {
+      "path": "research/aes-ckrs-loop-rca-2026-12-24/PLAN.md",
+      "locator": "lines 1-41",
+      "fact": "T01-T08 lane ownership, T06 dynamic gaps, T07 review position."
+    },
+    {
+      "path": "research/aes-ckrs-loop-rca-2026-12-24/TASKS.md",
+      "locator": "lines 1-20; DAG.tsv lines 1-9",
+      "fact": "Outputs exist but task/DAG statuses remain stale for T02-T06; T01 mount subitem unchecked."
+    },
+    {
+      "path": "research/aes-ckrs-loop-rca-2026-12-24/deliverable/AES_CKRS_LOOP_RCA.md",
+      "locator": "lines 8-9,26-38,57,66-69,95-126,132-156,164-197,220-227",
+      "fact": "Layered verdict, seven dimensions, child facts, evidence boundary, RCA and repair route; NB-01/02/05/06 spots."
+    },
+    {
+      "path": "research/aes-ckrs-loop-rca-2026-12-24/evidence/crosswalk.json",
+      "locator": "rows C01-C12, especially C01, C02, C05, C09, C11, C12",
+      "fact": "Main verdict rows support layered conclusion; C01 has H043 mis-citation (NB-04)."
+    },
+    {
+      "path": "research/aes-ckrs-loop-rca-2026-12-24/evidence/mount-and-baseline.json",
+      "locator": "generated_at line 3; mount, version_matrix, live_bindings, git_readback",
+      "fact": "Generated 01:17:10Z; baseline AES 328e0e7; baseline child statuses; matrix digest."
+    },
+    {
+      "path": "research/aes-ckrs-loop-rca-2026-12-24/evidence/discriminating-binding-empty-home.json",
+      "locator": "lines 1-15",
+      "fact": "Empty HOME/USERPROFILE with unchanged workspace returns ok=true and errors=[]."
+    },
+    {
+      "path": "research/aes-ckrs-loop-rca-2026-12-24/evidence/snapshot-boundary.json",
+      "locator": "captured_at_utc and repos.*.status/head",
+      "fact": "Captured 01:42:55Z; substantial post-baseline concurrent changes; HEADs still 328e0e7/1323841/cca5fbe."
+    },
+    {
+      "path": "research/aes-ckrs-loop-rca-2026-12-24/lanes/history-intent/report.md",
+      "locator": "lines 6-12,27-31,35,220-230",
+      "fact": "Owner/AI separation, scope evidence, freeze/candidate interpretation, source/claim statistics."
+    },
+    {
+      "path": "research/aes-ckrs-loop-rca-2026-12-24/lanes/history-intent/claims.jsonl",
+      "locator": "lines 23,41-43; all 262 JSONL rows",
+      "fact": "H023/H041/H042 are Owner-explicit stack evidence; H043 derived; all quotes match sources."
+    },
+    {
+      "path": "research/aes-ckrs-loop-rca-2026-12-24/lanes/history-intent/source-index.json",
+      "locator": "file_count, total_bytes, total_lines and all 19 files",
+      "fact": "19 files, 2,617,438 bytes, 40,847 lines; every hash/byte/line count matches actual source."
+    },
+    {
+      "path": "research/aes-ckrs-loop-rca-2026-12-24/lanes/codex-sessions/report.md",
+      "locator": "lines 6-9,22,45,82,92-104",
+      "fact": "Session summary and v0.5-v1 evidence; line 6 metadata counts mismatch corpus (NB-03)."
+    },
+    {
+      "path": "research/aes-ckrs-loop-rca-2026-12-24/lanes/codex-sessions/session-corpus.json",
+      "locator": "lines 10-20; included_session_metadata; excluded_sessions; excluded_boundary_summary",
+      "fact": "696/2706 metadata fields; 783/763/180/583 corpus totals and breakdowns reconcile."
+    },
+    {
+      "path": "research/aes-ckrs-loop-rca-2026-12-24/lanes/codex-sessions/sessions.jsonl",
+      "locator": "01a2a379 root row; key turns 4151/4190/4450/4455/4487/4558/5683/5718/5854/5861/5896/5910",
+      "fact": "332/51, 1.0.0 trial/revert, and child remediation timeline."
+    },
+    {
+      "path": "C:/Users/user/.codex/sessions/2026/12/23/rollout-2026-12-23T23-16-19-01a2a379-81fe-78e3-a254-c21002732e9f.jsonl",
+      "locator": "raw ordinals 4151,4190,4450,4455,4487,4558,5683,5718,5854,5861,5896,5910",
+      "fact": "Raw role/timestamp/content checks confirm session-reported tests and mid-remediation edits."
+    },
+    {
+      "path": "research/aes-ckrs-loop-rca-2026-12-24/lanes/ckrs-chain/matrix.json",
+      "locator": "lines 5,23-44,63; repo/artifacts/tests/binding sections",
+      "fact": "Generated 01:28:16Z; raw status includes knowledge_v1.py; child upgrade verdicts; hash/test facts."
+    },
+    {
+      "path": "research/aes-ckrs-loop-rca-2026-12-24/lanes/ckrs-chain/evidence/git/32_final_status.txt",
+      "locator": "whole file",
+      "fact": "01:28:30Z final status confirms untracked knowledge_v1.py and CKRS ZIP."
+    },
+    {
+      "path": "research/aes-ckrs-loop-rca-2026-12-24/lanes/compiler-fde-chain/matrix.json",
+      "locator": "lines 14-34,133-139,602,1369; Compiler/FDE sections",
+      "fact": "PA baseline status, 6-line compiler delta, ZIP/mount/runtime facts, negative probe result."
+    },
+    {
+      "path": "research/aes-ckrs-loop-rca-2026-12-24/lanes/compiler-fde-chain/evidence/final-repo-status-and-scan.txt",
+      "locator": "whole file",
+      "fact": "01:29:59Z shows baseline plus post-remediation build-plugins and untracked PA *_v1.py."
+    },
+    {
+      "path": "research/aes-ckrs-loop-rca-2026-12-24/lanes/ckrs-chain/evidence/tests/zip-070-c01-layout-tests.txt",
+      "locator": "tail; 2 failed in layout run",
+      "fact": "test_c01.py:34,120 assert 0.6.0 and fail on 0.7.0."
+    },
+    {
+      "path": "research/aes-ckrs-loop-rca-2026-12-24/lanes/ckrs-chain/evidence/tests/zip-070-stale-tests.txt",
+      "locator": "tail; 3 failed in standalone run",
+      "fact": "Handoff test also asserts 0.6.0 at line 259; supports 3 direct failures."
+    },
+    {
+      "path": "research/aes-ckrs-loop-rca-2026-12-24/lanes/compiler-fde-chain/evidence/pytest-targeted-compiler-fde-raw.txt",
+      "locator": "tail",
+      "fact": "1 failed, 42 passed in 1.14s due CRLF plugin.json in Compiler ZIP."
+    },
+    {
+      "path": "research/aes-ckrs-loop-rca-2026-12-24/lanes/compiler-fde-chain/evidence/pytest-aes-binding-compiler-fde-targeted-raw.txt",
+      "locator": "tail",
+      "fact": "6 passed in 1.17s for targeted AES binding/compiler/FDE tests."
+    },
+    {
+      "path": "AES/AMBP/blueprint/02-domain-requirements.md",
+      "locator": "lines 21,110,117,121",
+      "fact": "Current REQ-AES-018/107/114/118 texts; REQ-AES-107 supports matrix/entity consistency without all-same version."
+    },
+    {
+      "path": "source/歷史原始意圖／原意／討論／方案／報告／藍圖/方案／藍圖/AES_全域藍圖.md",
+      "locator": "S16 lines 2654,2662,2669,2672",
+      "fact": "Historical REQ-AES-018/026 explicitly allow candidate branch/version while preserving baseline."
+    },
+    {
+      "path": "AES/evidence/v1/process/scripts/build_release_v1.py",
+      "locator": "at commit 328e0e7, lines 113-124",
+      "fact": "AES script rebuilds CKRS 0.7.0 ZIP from live CKRS tree and copies it into AES GOP package."
+    },
+    {
+      "path": "AES/README.md",
+      "locator": "at commit 328e0e7, lines 13-32",
+      "fact": "Lists AES v1 capability modules; confirms v1 runtime allocation on AES side."
+    }
+  ]
+}

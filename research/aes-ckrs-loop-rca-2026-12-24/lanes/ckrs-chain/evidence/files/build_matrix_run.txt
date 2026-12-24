@@ -1,0 +1,54 @@
+CWD: C:\Projects\Agent_Workspace\AES_Workspace\research\aes-ckrs-loop-rca-2026-12-24\lanes\ckrs-chain
+ENV: PYTHONDONTWRITEBYTECODE=1; PYTHONUTF8=1; TEMP=TMP=C:\Projects\Agent_Workspace\AES_Workspace\research\aes-ckrs-loop-rca-2026-12-24\lanes\ckrs-chain\tmp; GIT_OPTIONAL_LOCKS=0; GIT_TERMINAL_PROMPT=0
+COMMAND: python -B "C:\Projects\Agent_Workspace\AES_Workspace\research\aes-ckrs-loop-rca-2026-12-24\lanes\ckrs-chain\evidence\build_matrix.py"
+EXIT: 0
+--- OUTPUT ---
+{
+  "matrix": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-ckrs-loop-rca-2026-12-24\\lanes\\ckrs-chain\\matrix.json",
+  "overall": {
+    "verdict": "PARTIAL",
+    "artifact_version_tree_mount_alignment": "VERIFIED",
+    "substantive_independent_ckrs_upgrade": "CONTRADICTED",
+    "rationale": "0.7.0 版本字串、tree 25df、ZIP 與當下掛載 cache 的 bytes 確實一致；但不是來自已提交/已獨立發布的 CKRS 0.7.0。它是一個兩檔三行替換的未提交 WIP（版本字串＋handoff 版本白名單），由 AES release build 腳本直接重打包，且未更新測試、release receipt、tag 或 repo 狀態。",
+    "final_authority": "Main T06 alone performs cross-lane global verdict; this lane does not decide overall AES-CKRS loop RCA."
+  },
+  "verdicts": [
+    {
+      "claim": "本地 dist、0.7.0 ZIP、新 mounted cache 均報 0.7.0 且 tree=25df…，bytes 對齊",
+      "verdict": "VERIFIED",
+      "scope": "local file/readback only"
+    },
+    {
+      "claim": "CKRS repo 已完成 0.7.0 commit/獨立版本化",
+      "verdict": "CONTRADICTED",
+      "scope": "HEAD/tag/status/log/refs"
+    },
+    {
+      "claim": "0.7.0 是超越版本字串/相容白名單的實質功能升級",
+      "verdict": "CONTRADICTED",
+      "scope": "git diff vs v0.6.0; CLI capabilities/commands normalized comparison"
+    },
+    {
+      "claim": "CKRS 0.7.0 已獨立 release 與通過對應測試",
+      "verdict": "CONTRADICTED",
+      "scope": "release artifacts/receipts; targeted extracted-ZIP tests"
+    },
+    {
+      "claim": "CKRS 0.7.0 已由獨立 CKRS 流程掛載",
+      "verdict": "PARTIAL",
+      "scope": "cache exists + bytes match, but fullstack marketplace/cache created during T01; no independent CKRS release origin"
+    },
+    {
+      "claim": "AES profile/doctor/binding_v1 的 PASS 足以證明 CKRS 發布血緣與實質升級",
+      "verdict": "CONTRADICTED",
+      "scope": "binding_v1 code/probes; self-reported CLI tree; lock fields and registry gaps"
+    },
+    {
+      "claim": "AES profile 0.7.0/tree 25df 與目前 dist/ZIP/cache 對齊",
+      "verdict": "VERIFIED",
+      "scope": "profile, CLI version, ZIP extraction, mounted cache, doctor --ckrs-root"
+    }
+  ],
+  "raw_evidence_count": 61
+}
+

@@ -1,0 +1,87 @@
+===== tags-at-head =====
+COMMAND: git -C C:\Projects\Agent_Workspace\AES_Workspace\AES-PA-ASES tag --points-at HEAD
+EXIT: 0
+pa-ases-blueprint-compiler-v0.4.0
+pa-ases-fde-stack-v0.2.0
+
+===== tag-types/refs =====
+COMMAND: git -C C:\Projects\Agent_Workspace\AES_Workspace\AES-PA-ASES for-each-ref --format=%(refname) %(objecttype) %(objectname) %(creatordate:iso-strict) refs/tags/pa-ases-blueprint-compiler-v0.4.0 refs/tags/pa-ases-fde-stack-v0.2.0 refs/tags/pa-ases-blueprint-compiler-v0.3.5 refs/tags/pa-ases-fde-stack-v0.1.1
+EXIT: 0
+refs/tags/pa-ases-blueprint-compiler-v0.3.5 tag c04ab3ff693bdc573e9efedf6d86a64a0bebdb04 2026-12-21T14:01:06+08:00
+refs/tags/pa-ases-blueprint-compiler-v0.4.0 tag f5a793f2fac971d2374d59b44f4ca2163a36e127 2026-12-21T19:39:08+08:00
+refs/tags/pa-ases-fde-stack-v0.1.1 tag 4e156f9dbc1303b0647eb76447490f9cf092edeb 2026-12-21T14:01:06+08:00
+refs/tags/pa-ases-fde-stack-v0.2.0 tag 578b7be440c20b048ccede1eb4324d7f1b82a06c 2026-12-21T19:39:09+08:00
+
+===== commits-not-reachable-from-HEAD =====
+COMMAND: git -C C:\Projects\Agent_Workspace\AES_Workspace\AES-PA-ASES rev-list --all --not HEAD --count
+EXIT: 0
+421
+
+===== log-grep-050 =====
+COMMAND: git -C C:\Projects\Agent_Workspace\AES_Workspace\AES-PA-ASES log --all --oneline --grep=0\\.5\\.0
+EXIT: 0
+
+===== log-grep-040 =====
+COMMAND: git -C C:\Projects\Agent_Workspace\AES_Workspace\AES-PA-ASES log --all --oneline --grep=0\\.4\\.0
+EXIT: 0
+
+===== log-grep-020 =====
+COMMAND: git -C C:\Projects\Agent_Workspace\AES_Workspace\AES-PA-ASES log --all --oneline --grep=0\\.2\\.0
+EXIT: 0
+
+===== commits-after-head-date =====
+COMMAND: git -C C:\Projects\Agent_Workspace\AES_Workspace\AES-PA-ASES log --all --since=2026-12-21T19:39:02+08:00 --format=%H %ad %s --date=iso-strict
+EXIT: 0
+
+===== stash-list =====
+COMMAND: git -C C:\Projects\Agent_Workspace\AES_Workspace\AES-PA-ASES stash list
+EXIT: 0
+
+===== tag-blueprint040-commit =====
+COMMAND: git -C C:\Projects\Agent_Workspace\AES_Workspace\AES-PA-ASES rev-parse pa-ases-blueprint-compiler-v0.4.0^{commit}
+EXIT: 0
+cca5fbe2df2130d5de97e0afd8ecfcdbbe5ba0e7
+
+===== tag-fde020-commit =====
+COMMAND: git -C C:\Projects\Agent_Workspace\AES_Workspace\AES-PA-ASES rev-parse pa-ases-fde-stack-v0.2.0^{commit}
+EXIT: 0
+cca5fbe2df2130d5de97e0afd8ecfcdbbe5ba0e7
+
+===== baseline-source-commit-tree =====
+COMMAND: git -C C:\Projects\Agent_Workspace\AES_Workspace\AES-PA-ASES rev-parse 8a9493e3491a76996825a6f9940ac4b7a7eb4cb8^{tree}
+EXIT: 0
+54b886d660e1b492dedab09e69aae42ee5c0755f
+
+===== actual-head-tree =====
+COMMAND: git -C C:\Projects\Agent_Workspace\AES_Workspace\AES-PA-ASES rev-parse HEAD^{tree}
+EXIT: 0
+d33b8ba5b28b947fdf6693e4c3676ef367776d10
+
+===== archived-zips =====
+COMMAND: git -C C:\Projects\Agent_Workspace\AES_Workspace\AES-PA-ASES ls-tree -r --name-only HEAD archive plugin-dist
+EXIT: 0
+archive/plugin-zips-v0.1.0-v0.3.4/pa-ases-blueprint-compiler.zip
+archive/plugin-zips-v0.1.0-v0.3.4/pa-ases-fde-stack.zip
+archive/plugin-zips-v0.3.5-v0.1.1/pa-ases-blueprint-compiler.zip
+archive/plugin-zips-v0.3.5-v0.1.1/pa-ases-fde-stack.zip
+plugin-dist/pa-ases-blueprint-compiler.zip
+plugin-dist/pa-ases-blueprint-compiler/plugin.json
+plugin-dist/pa-ases-blueprint-compiler/references/authority.md
+plugin-dist/pa-ases-blueprint-compiler/references/manifest.json
+plugin-dist/pa-ases-blueprint-compiler/references/qualification.md
+plugin-dist/pa-ases-blueprint-compiler/skills/blueprint-compile/SKILL.md
+plugin-dist/pa-ases-blueprint-compiler/skills/blueprint-compile/agents/openai.yaml
+plugin-dist/pa-ases-blueprint-compiler/skills/comparative-evaluation/SKILL.md
+plugin-dist/pa-ases-blueprint-compiler/skills/owner-intent-reconstruct/SKILL.md
+plugin-dist/pa-ases-fde-stack.zip
+plugin-dist/pa-ases-fde-stack/plugin.json
+plugin-dist/pa-ases-fde-stack/references/authority.md
+plugin-dist/pa-ases-fde-stack/references/effects.md
+plugin-dist/pa-ases-fde-stack/references/manifest.json
+plugin-dist/pa-ases-fde-stack/references/qualification.md
+plugin-dist/pa-ases-fde-stack/skills/fde-assure/SKILL.md
+plugin-dist/pa-ases-fde-stack/skills/fde-deliver/SKILL.md
+plugin-dist/pa-ases-fde-stack/skills/fde-execute/SKILL.md
+plugin-dist/pa-ases-fde-stack/skills/fde-rca/SKILL.md
+plugin-dist/pa-ases-fde-stack/skills/fde-sbb/SKILL.md
+

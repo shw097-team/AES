@@ -1,0 +1,44 @@
+CWD: C:\Projects\Agent_Workspace\AES_Workspace\research\aes-ckrs-loop-rca-2026-12-24\lanes\ckrs-chain\evidence\extracted\v070-repo-layout
+ENV: PYTHONDONTWRITEBYTECODE=1; PYTHONUTF8=1; TEMP=TMP=C:\Projects\Agent_Workspace\AES_Workspace\research\aes-ckrs-loop-rca-2026-12-24\lanes\ckrs-chain\tmp; PYTHONPATH=""
+COMMAND: python -B -m pytest -q -p no:cacheprovider plugin-dist/ckrs/tests/test_c01.py::test_single_portable_manifest_and_marketplace plugin-dist/ckrs/tests/test_c01.py::test_cli_version_is_real_entrypoint
+EXIT: 1
+--- STDOUT/STDERR ---
+FF                                                                       [100%]
+================================== FAILURES ===================================
+________________ test_single_portable_manifest_and_marketplace ________________
+
+    def test_single_portable_manifest_and_marketplace():
+        plugin = json.loads((PLUGIN / "plugin.json").read_text(encoding="utf-8"))
+        assert plugin["$schema"] == "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
+        assert plugin["name"] == "ckrs"
+        assert re.fullmatch(r"\d+\.\d+\.\d+", plugin["version"])
+>       assert plugin["version"] == "0.6.0"
+E       AssertionError: assert '0.7.0' == '0.6.0'
+E         
+E         - 0.6.0
+E         ?   ^
+E         + 0.7.0
+E         ?   ^
+
+plugin-dist\ckrs\tests\test_c01.py:34: AssertionError
+_____________________ test_cli_version_is_real_entrypoint _____________________
+
+    def test_cli_version_is_real_entrypoint():
+        proc, body = run_cli("version")
+        assert proc.returncode == 0, proc.stderr
+        assert body["ok"] is True
+        assert body["name"] == "ckrs"
+>       assert body["version"] == "0.6.0"
+E       AssertionError: assert '0.7.0' == '0.6.0'
+E         
+E         - 0.6.0
+E         ?   ^
+E         + 0.7.0
+E         ?   ^
+
+plugin-dist\ckrs\tests\test_c01.py:120: AssertionError
+=========================== short test summary info ===========================
+FAILED plugin-dist/ckrs/tests/test_c01.py::test_single_portable_manifest_and_marketplace
+FAILED plugin-dist/ckrs/tests/test_c01.py::test_cli_version_is_real_entrypoint
+2 failed in 0.83s
+

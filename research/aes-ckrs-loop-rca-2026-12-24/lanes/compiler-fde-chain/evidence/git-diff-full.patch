@@ -1,0 +1,53 @@
+COMMAND: git -c core.quotepath=false -C C:\Projects\Agent_Workspace\AES_Workspace\AES-PA-ASES diff --no-ext-diff --no-color --src-prefix=a/ --dst-prefix=b/
+EXIT: 0
+---
+diff --git a/plugin-dist/pa-ases-blueprint-compiler.zip b/plugin-dist/pa-ases-blueprint-compiler.zip
+index dbba62e..cb8979f 100644
+Binary files a/plugin-dist/pa-ases-blueprint-compiler.zip and b/plugin-dist/pa-ases-blueprint-compiler.zip differ
+diff --git a/plugin-dist/pa-ases-blueprint-compiler/plugin.json b/plugin-dist/pa-ases-blueprint-compiler/plugin.json
+index 2ea86f1..0a25959 100644
+--- a/plugin-dist/pa-ases-blueprint-compiler/plugin.json
++++ b/plugin-dist/pa-ases-blueprint-compiler/plugin.json
+@@ -1,7 +1,7 @@
+ {
+   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+   "name": "pa-ases-blueprint-compiler",
+-  "version": "0.4.0",
++  "version": "0.5.0",
+   "description": "Turns an Owner's multi-turn chat, attachments and decisions into four PACK documents, a digest-bound bundle and a DAG, with explicit DISCOVERY / COMPILE / REVISE modes.",
+   "author": {
+     "name": "PA-ASES Owner"
+diff --git a/plugin-dist/pa-ases-fde-stack.zip b/plugin-dist/pa-ases-fde-stack.zip
+index d49b14b..4931d4b 100644
+Binary files a/plugin-dist/pa-ases-fde-stack.zip and b/plugin-dist/pa-ases-fde-stack.zip differ
+diff --git a/plugin-dist/pa-ases-fde-stack/plugin.json b/plugin-dist/pa-ases-fde-stack/plugin.json
+index e6ca051..3e2df7d 100644
+--- a/plugin-dist/pa-ases-fde-stack/plugin.json
++++ b/plugin-dist/pa-ases-fde-stack/plugin.json
+@@ -1,7 +1,7 @@
+ {
+   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+   "name": "pa-ases-fde-stack",
+-  "version": "0.2.0",
++  "version": "0.4.0",
+   "description": "Runs the PA-ASES builder loop on the host's native Goal/Plan: real implementation and runs, project-native tests plus fresh review, exact-set evidence when required, and private delivery with LKG rollback.",
+   "author": {
+     "name": "PA-ASES Owner"
+diff --git a/src/pa_ases/compiler.py b/src/pa_ases/compiler.py
+index 3711946..051a631 100644
+--- a/src/pa_ases/compiler.py
++++ b/src/pa_ases/compiler.py
+@@ -115,6 +115,12 @@ def _pack04(mission: str, sources: dict, dag_rows: list[dict]) -> str:
+     lines += ["", "## 驗收", ""]
+     for case in sources.get("acceptance_cases", []):
+         lines.append(f"- `{case['id']}`：{case['expected']}")
++    sbb = [c for c in sources.get("contracts", [])
++           if str(c.get("name", "")).startswith("SBB_DECISION:")]
++    if sbb:
++        lines += ["", "## SBB decision consumption（PACK03→PACK04 投影）", ""]
++        for c in sbb:
++            lines.append(f"- `{c['name']}`：{c['rule']}")
+     return "\n".join(lines) + "\n"
+ 
+ 
+

@@ -1,0 +1,112 @@
+CWD: C:\Projects\Agent_Workspace\AES_Workspace\research\aes-ckrs-loop-rca-2026-12-24\lanes\ckrs-chain
+ENV: PYTHONDONTWRITEBYTECODE=1; PYTHONUTF8=1; TEMP=TMP=C:\Projects\Agent_Workspace\AES_Workspace\research\aes-ckrs-loop-rca-2026-12-24\lanes\ckrs-chain\tmp; GIT_OPTIONAL_LOCKS=0; GIT_TERMINAL_PROMPT=0
+COMMAND: python -B -c "<AES.lock/profile vs CKRS git/artifact crosscheck>"
+EXIT: 0
+--- OUTPUT ---
+{
+  "lock_ckrs_entry": {
+    "source_commit": "2ec70906a67aa7e7bd7c2b88079cc08d6fad53de",
+    "source_tree": "b48c57040af58b5ceaa9c2d0fba0f64e9c979052",
+    "previous_main_commit": "cc6cb2c6aaac96fdd0392512243683291590d2fe",
+    "product_version": "0.7.0",
+    "plugin_id": "ckrs",
+    "plugin_tree_sha256": "25df2984125a6f44b1acd0c569fd29b9d84ce276bb901ff2dc119f47c79e8a7a",
+    "plugin_manifest_sha256": "690efbdc68d0843956a428adc2229af239dd1b11dd10b81d3a355efd1c35c50d",
+    "release_tag": "v0.7.0",
+    "baseline_tag": "baseline-aes-ckrs-2ec7090",
+    "upstream_remote": "removed",
+    "deprecated_counterexamples": [
+      "0.6.1",
+      "0.6.2"
+    ],
+    "license": "PENDING_ALL_RIGHTS_RESERVED",
+    "r2_p8_runtime": "AIKD/evidence/strict handoff/tree pin implemented local tested",
+    "mounted_plugin_version": "0.7.0",
+    "mounted_plugin_tree_sha256": "25df2984125a6f44b1acd0c569fd29b9d84ce276bb901ff2dc119f47c79e8a7a"
+  },
+  "profile": {
+    "plugin_bindings_ckrs": "0.7.0",
+    "ckrs_plugin_tree_sha256": "25df2984125a6f44b1acd0c569fd29b9d84ce276bb901ff2dc119f47c79e8a7a",
+    "ckrs_product_pin": {
+      "version": "0.7.0",
+      "tree_sha256": "25df2984125a6f44b1acd0c569fd29b9d84ce276bb901ff2dc119f47c79e8a7a"
+    },
+    "ckrs_mounted_plugin_tree_sha256": "25df2984125a6f44b1acd0c569fd29b9d84ce276bb901ff2dc119f47c79e8a7a"
+  },
+  "actual": {
+    "head": "1323841667cacc78aa30caf397e5c3415c32b1af",
+    "head_parent": "cc6cb2c6aaac96fdd0392512243683291590d2fe",
+    "tag_v060_commit": "1323841667cacc78aa30caf397e5c3415c32b1af",
+    "dist_manifest_sha256": "d9a9b9ace8bd2938b7a800a2fb4ada1e3f14417bb62d8cd778a89a3bd79cf06a",
+    "zip_sha256": "0c52b3312022dfd8a12c04194352534a7bea8afb93710d1786439daa636b234c",
+    "dist_version": "0.7.0",
+    "runtime_init_version": "0.6.0"
+  },
+  "checks": {
+    "release_tag_v070_exists": false,
+    "tag_v060_equals_head": true,
+    "head_has_commits_after_v060": false,
+    "lock_source_commit_equals_head": false,
+    "lock_source_commit_equals_baseline_tag": true,
+    "lock_source_tree_resolves": [
+      "2ec70906a67aa7e7bd7c2b88079cc08d6fad53de",
+      "b48c57040af58b5ceaa9c2d0fba0f64e9c979052"
+    ],
+    "lock_previous_main_equals_head_parent": true,
+    "lock_manifest_sha_matches_actual_070": false,
+    "lock_manifest_sha_is_v060_manifest": true,
+    "profile_version_equals_dist": true,
+    "profile_tree_equals_lock": true
+  },
+  "git_readbacks": {
+    "source": {
+      "args": [
+        "rev-parse",
+        "2ec70906a67aa7e7bd7c2b88079cc08d6fad53de^{commit}",
+        "2ec70906a67aa7e7bd7c2b88079cc08d6fad53de^{tree}"
+      ],
+      "exit": 0,
+      "stdout": "2ec70906a67aa7e7bd7c2b88079cc08d6fad53de\nb48c57040af58b5ceaa9c2d0fba0f64e9c979052",
+      "stderr": ""
+    },
+    "baseline_tag": {
+      "args": [
+        "rev-parse",
+        "baseline-aes-ckrs-2ec7090^{commit}"
+      ],
+      "exit": 0,
+      "stdout": "2ec70906a67aa7e7bd7c2b88079cc08d6fad53de",
+      "stderr": ""
+    },
+    "head": {
+      "args": [
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit": 0,
+      "stdout": "1323841667cacc78aa30caf397e5c3415c32b1af",
+      "stderr": ""
+    },
+    "tag060": {
+      "args": [
+        "rev-parse",
+        "--verify",
+        "v0.6.0^{commit}"
+      ],
+      "exit": 0,
+      "stdout": "1323841667cacc78aa30caf397e5c3415c32b1af",
+      "stderr": ""
+    },
+    "tag070": {
+      "args": [
+        "rev-parse",
+        "--verify",
+        "v0.7.0^{commit}"
+      ],
+      "exit": 128,
+      "stdout": "",
+      "stderr": "fatal: Needed a single revision"
+    }
+  }
+}
+

@@ -1,0 +1,75 @@
+CWD: C:\Projects\Agent_Workspace\AES_Workspace\research\aes-ckrs-loop-rca-2026-12-24\lanes\ckrs-chain\evidence\extracted\zip-0.7.0
+ENV: PYTHONDONTWRITEBYTECODE=1; PYTHONUTF8=1; TEMP=TMP=C:\Projects\Agent_Workspace\AES_Workspace\research\aes-ckrs-loop-rca-2026-12-24\lanes\ckrs-chain\tmp; PYTHONPATH=""
+COMMAND: python -B -m pytest -q -p no:cacheprovider tests/test_c01.py::test_single_portable_manifest_and_marketplace tests/test_c01.py::test_cli_version_is_real_entrypoint tests/test_r2p8_strict_handoff.py::test_aes_handoff_valid_run_and_binding_backward_compatible
+EXIT: 1
+--- STDOUT/STDERR ---
+FFF                                                                      [100%]
+================================== FAILURES ===================================
+________________ test_single_portable_manifest_and_marketplace ________________
+
+    def test_single_portable_manifest_and_marketplace():
+>       plugin = json.loads((PLUGIN / "plugin.json").read_text(encoding="utf-8"))
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_c01.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/research/aes-ckrs-loop-rca-2026-12-24/lanes/ckrs-chain/evidence/plugin-dist/ckrs/plugin.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-ckrs-loop-rca-2026-12-24\\lanes\\ckrs-chain\\evidence\\plugin-dist\\ckrs\\plugin.json'
+
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_____________________ test_cli_version_is_real_entrypoint _____________________
+
+    def test_cli_version_is_real_entrypoint():
+        proc, body = run_cli("version")
+>       assert proc.returncode == 0, proc.stderr
+E       AssertionError: C:\Users\user\AppData\Local\Programs\Python\Python311\python.exe: can't open file 'C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-ckrs-loop-rca-2026-12-24\\lanes\\ckrs-chain\\evidence\\plugin-dist\\ckrs\\scripts\\ckrs.py': [Errno 2] No such file or directory
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe', 'C:\\Projects\\Agen...\lanes\\\\ckrs-chain\\\\evidence\\\\plugin-dist\\\\ckrs\\\\scripts\\\\ckrs.py': [Errno 2] No such file or directory\n").returncode
+
+tests\test_c01.py:117: AssertionError
+_________ test_aes_handoff_valid_run_and_binding_backward_compatible __________
+
+tmp_path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/research/aes-ckrs-loop-rca-2026-12-24/lanes/ckrs-chain/tmp/pytest-of-user/pytest-0/test_aes_handoff_valid_run_and0')
+
+    def test_aes_handoff_valid_run_and_binding_backward_compatible(tmp_path):
+        run = build_run(tmp_path)
+        proc, body = run_cli("aes-handoff", "--run-dir", str(run))
+        assert proc.returncode == 0, (proc.stdout, proc.stderr)
+        assert body["ok"] is True
+        assert body["kind"] == "AES_CKRS_V050_HANDOFF"
+        assert body["schema_version"] == 1
+        assert body["contract_family"] == "ckrs-v0.5.0"
+        assert body["plugin_binding"]["id"] == "ckrs"
+>       assert body["plugin_binding"]["version"] == "0.6.0"
+E       AssertionError: assert '0.7.0' == '0.6.0'
+E         
+E         - 0.6.0
+E         ?   ^
+E         + 0.7.0
+E         ?   ^
+
+tests\test_r2p8_strict_handoff.py:259: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_c01.py::test_single_portable_manifest_and_marketplace - Fil...
+FAILED tests/test_c01.py::test_cli_version_is_real_entrypoint - AssertionErro...
+FAILED tests/test_r2p8_strict_handoff.py::test_aes_handoff_valid_run_and_binding_backward_compatible
+3 failed in 1.17s
+

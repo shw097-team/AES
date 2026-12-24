@@ -28,6 +28,7 @@ ALLOWED_LANE_ROLES = ("researcher", "implementer", "reviewer", "verifier_readonl
 ALLOWED_MODES = ("M0", "M1", "M2", "M3", "M4")
 SHA64 = re.compile(r"^[0-9a-f]{64}$")
 CKRS_V050_PLUGIN_TREE = "266f35a8d579ba48bb667f7e7101d6f627ef1852d0e895259edb031995924f7b"
+CKRS_V050_PLUGIN_TREE_LF = "4d208cb9c9727dde6f000047b45cd070e6734855ac3a8ed510937aa536aaa2bb"
 _HEX_COMMIT = re.compile(r"^[0-9a-fA-F]{7,64}$")
 _DRIVE_RE = re.compile(r"^[a-zA-Z]:")
 
@@ -284,6 +285,8 @@ def load_profile(root: str | Path) -> dict:
         _bad_profile("plugin_bindings 必須等於預期版本 " + json.dumps(expected_bindings, ensure_ascii=False))
     if profile.get("ckrs_plugin_tree_sha256") != CKRS_V050_PLUGIN_TREE:
         _bad_profile("ckrs_plugin_tree_sha256 必須等於 CKRS v0.7.0 plugin tree")
+    if profile.get("ckrs_plugin_tree_lf_sha256") != CKRS_V050_PLUGIN_TREE_LF:
+        _bad_profile("ckrs_plugin_tree_lf_sha256 必須等於 CKRS v0.7.0 LF-normalized plugin tree")
     if profile["max_delivery_rounds"] != 3 or isinstance(profile["max_delivery_rounds"], bool):
         _bad_profile("max_delivery_rounds 必須為 3")
     if profile["early_stop_on_acceptance"] is not True:

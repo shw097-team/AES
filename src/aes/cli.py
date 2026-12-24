@@ -116,14 +116,17 @@ def _check_live_ckrs(plugin_root: str | Path, profile: dict) -> dict:
     pin = profile.get("ckrs_product_pin") if isinstance(profile.get("ckrs_product_pin"), dict) else {}
     expected_version = pin.get("version") or (profile.get("plugin_bindings") or {}).get("ckrs")
     expected_tree = pin.get("tree_sha256") or profile.get("ckrs_plugin_tree_sha256")
+    expected_lf_tree = (profile.get("ckrs_plugin_tree_lf_sha256")
+                        or pin.get("lf_tree_sha256"))
     obs_tree = observed.get("plugin_tree_sha256")
-    verified = (
-        expected_tree is not None
-        and observed.get("name") == "ckrs"
+    same_identity = (
+        observed.get("name") == "ckrs"
         and observed.get("version") == expected_version
-        and obs_tree == expected_tree
         and observed.get("runtime_dependency_on_pa_ases") is False
     )
+    exact_tree = expected_tree is not None and obs_tree == expected_tree
+    lf_tree = expected_lf_tree is not None and obs_tree == expected_lf_tree
+    verified = bool(same_identity and (exact_tree or lf_tree))
     compatible = (not verified and expected_tree is not None
                   and observed.get("name") == "ckrs"
                   and observed.get("version") == expected_version
@@ -133,12 +136,14 @@ def _check_live_ckrs(plugin_root: str | Path, profile: dict) -> dict:
         "ok": bool(verified or compatible),
         "status": ("VERIFIED_READBACK" if verified else
                    "VERIFIED_READBACK_COMPATIBLE_TREE" if compatible else "BINDING_MISMATCH"),
-        "tree_variant": (None if verified else
+        "tree_variant": (None if verified and exact_tree else
+                         "LF_NORMALIZED_OFFICIAL_ZIP" if verified and lf_tree else
                          "KNOWN_COMPATIBLE_0_5_0_BUILD" if compatible else "UNKNOWN"),
         "obs_version": observed.get("version"),
         "obs_plugin_tree_sha256": observed.get("plugin_tree_sha256"),
         "expected_version": expected_version,
         "expected_plugin_tree_sha256": expected_tree,
+        "expected_plugin_tree_lf_sha256": expected_lf_tree,
         "runtime_dependency_on_pa_ases": observed.get("runtime_dependency_on_pa_ases"),
         "basis": "CLI_VERSION_AND_TREE_READBACK_NOT_ATTESTATION",
     }

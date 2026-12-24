@@ -336,7 +336,11 @@ def resolve_ckrs_root() -> Path | None:
                 candidates.append(found)
         chosen = _pick_unique(
             candidates, "AES-CKRS",
-            lambda p: _runtime_digest(p / "scripts" / "ckrs_runtime"),
+            # Candidate validity already enforces the pinned CKRS tree. Use
+            # the LF-normalized tree digest here so a ZIP-extracted local copy
+            # (LF) and a CRLF checkout of the same tree are one runtime, not
+            # an ambiguous duplicate.
+            _ckrs_tree_digest,
         )
         if chosen is not None:
             return chosen
@@ -348,7 +352,7 @@ def resolve_ckrs_root() -> Path | None:
             cache_candidates.append(found)
     return _pick_unique(
         cache_candidates, "AES-CKRS",
-        lambda p: _runtime_digest(p / "scripts" / "ckrs_runtime"),
+        _ckrs_tree_digest,
     )
 
 

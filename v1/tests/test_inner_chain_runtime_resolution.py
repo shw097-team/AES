@@ -186,3 +186,20 @@ def test_ancestor_cache_root_resolves_sibling_plugins(tmp_path, monkeypatch):
     monkeypatch.setattr(cr, "_ancestors", lambda: [cache_root])
     assert cr.resolve_ckrs_root() == ckrs.resolve()
     assert cr.resolve_pa_root() == (pa / "src").resolve()
+
+
+def test_ckrs_lf_and_crlf_equivalent_trees_are_not_ambiguous(tmp_path, monkeypatch):
+    versions = _lock_versions()
+    home = _pin_home(tmp_path, monkeypatch)
+    cache = home / ".codex" / "plugins" / "cache"
+    lf = _make_ckrs(
+        cache / "a" / "ckrs" / versions["ckrs"], versions["ckrs"], marker="same")
+    crlf = _make_ckrs(
+        cache / "b" / "ckrs" / versions["ckrs"], versions["ckrs"], marker="same")
+    for p in crlf.rglob("*"):
+        if p.is_file():
+            p.write_bytes(p.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+    assert cr._ckrs_tree_digest(lf) == cr._ckrs_tree_digest(crlf)
+    # Equivalent pinned trees differing only in line endings must resolve to
+    # one candidate rather than raising CHILD_RUNTIME_AMBIGUOUS.
+    assert cr.resolve_ckrs_root() in (lf.resolve(), crlf.resolve())

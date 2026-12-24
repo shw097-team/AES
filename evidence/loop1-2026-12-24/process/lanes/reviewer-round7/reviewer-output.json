@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "kind": "AES_V1_REVIEWER_OUTPUT",
+  "profile": "FSAR",
+  "reviewer_context_id": "fresh-fsar-loop1-round7-2026-12-24",
+  "maker_context_id": "main-aes-v1",
+  "verdict": "ACCEPT",
+  "blocking_findings": [],
+  "advisory_findings": [
+    "ADV-R7-01: load_profile does not validate ckrs_product_pin, and _check_live_ckrs prefers pin.version/pin.tree_sha256 over the validated top-level pins, so a locally tampered profile's shadow pin can select a different expected version/tree. Frozen profile is unaffected and scoped LF-pin fail-closed behavior is correct; recommend validating or ignoring the shadow fields."
+  ],
+  "subject_digest": "d7f638ad4a2e61c72369d46cf665874caffb5ec29856f5effd6eb1c44eaf69bc",
+  "plan_digest": "4b83a34362baf38dac7821acf67ef2e6b781b67217ec31e846b335ea569c98d1",
+  "oracle_digest": "5acaa1a93787f78c93d34a5df54ff975435b28bef2ada63abef4a5ad1000afd9",
+  "raw_ref": "evidence/v1/review/fsar-raw.md",
+  "raw_sha256": "75cc5f2cead08bd32f3f64c1e724b2f77e67188d2b39485444f73967b2097790",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "axes": [
+    {
+      "axis": "identity_and_digests",
+      "status": "PASS",
+      "note": "Independently recomputed subject d7f638ad... (338 files), plan 4b83a343..., scope d899f2b8..., oracle 5acaa1a9...; seals valid; zero pycache/pyc; digest unchanged after tests."
+    },
+    {
+      "axis": "doctor_and_lf_pin_fix",
+      "status": "PASS",
+      "note": "Raw CRLF plugin-dist and official LF ZIP extract both pass doctor VERIFIED_READBACK with tree_variant null and LF_NORMALIZED_OFFICIAL_ZIP respectively; code and tests match."
+    },
+    {
+      "axis": "fail_closed_negative_matrix",
+      "status": "PASS",
+      "note": "Unknown tree, wrong tree/version/name, runtime dependency true, missing tree, and missing/tampered LF profile pin all fail closed; no regression found."
+    },
+    {
+      "axis": "readme_agents_and_prior_fixes",
+      "status": "PASS",
+      "note": "README/AGENTS refactor intact; current-subject audits and checker-negative bindings match frozen digests; secret scan 0 findings; stale pre-finalization artifacts not treated as current."
+    },
+    {
+      "axis": "release_and_child_identity",
+      "status": "PASS",
+      "note": "AES ZIP 06966bd2... 837587 bytes/151 files matches plugin-dist; CKRS ZIP bad94f3e... 267144 bytes/58 files root plugin.json; PA ZIP hashes match lock; child worktrees clean; SHA256SUMS verified."
+    },
+    {
+      "axis": "permitted_tests",
+      "status": "PASS",
+      "note": "AES 75/75 passed, PA 10/10 passed, CKRS 3/3 passed with read-only flags and temp basetemp; initial deep-Windows-temp path-length failure was environmental and resolved with short basetemp."
+    }
+  ]
+}

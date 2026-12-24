@@ -66,6 +66,15 @@ def test_cli_doctor_live_ckrs_binding(tmp_path):
     ok = run_aes("doctor", "--ckrs-root", str(plugin))
     assert ok["ok"] is True
     assert ok["checks"]["ckrs_live_binding"]["status"] == "VERIFIED_READBACK"
+    assert ok["checks"]["ckrs_live_binding"]["tree_variant"] is None
+
+    # An official ZIP extracts as LF, so CKRS's own version CLI reports the
+    # LF-normalized pinned tree. Doctor must accept that exact pinned variant.
+    write("0.7.0", "4d208cb9c9727dde6f000047b45cd070e6734855ac3a8ed510937aa536aaa2bb")
+    lf_ok = run_aes("doctor", "--ckrs-root", str(plugin))
+    assert lf_ok["ok"] is True
+    assert lf_ok["checks"]["ckrs_live_binding"]["status"] == "VERIFIED_READBACK"
+    assert lf_ok["checks"]["ckrs_live_binding"]["tree_variant"] == "LF_NORMALIZED_OFFICIAL_ZIP"
 
     write("0.5.2", "c" * 64)
     bad = run_aes("doctor", "--ckrs-root", str(plugin), expect=1)

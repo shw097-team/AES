@@ -86,6 +86,8 @@ def test_load_profile_rejects_tampered_contract_fields(tmp_path):
     bad(lambda d: d["plugin_bindings"].__setitem__("ckrs", "9.9.9"), "ckrsver")
     bad(lambda d: d.pop("ckrs_plugin_tree_sha256"), "ckrstree")
     bad(lambda d: d.__setitem__("ckrs_plugin_tree_sha256", "0" * 64), "ckrstreeval")
+    bad(lambda d: d.pop("ckrs_plugin_tree_lf_sha256"), "ckrslf")
+    bad(lambda d: d.__setitem__("ckrs_plugin_tree_lf_sha256", "0" * 64), "ckrslfval")
     bad(lambda d: d["plugin_bindings"].__setitem__("pa-ases-fde-stack", "9.9.9"), "fdever")
 
 

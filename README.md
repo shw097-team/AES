@@ -52,7 +52,7 @@ Expected local boundary: `TEST_ENV_ONLY`, `host_authenticity_verified=false`; fu
 - Closure receipts: `AMBP/r18/evidence/R18-CLOSURE-RECEIPT.json`, `CR-CLOSURE-RECEIPTS.json`, `AMBP/r18/governance/CR-CLOSURE-AMENDMENT-R16.tsv`.
 - Mirror/immutability: `AMBP/MIRROR-SYNC.json`, `AMBP/r18/MIRROR-SYNC.json`; r14/r16/r17 tree digests pinned by `AMBP/r17/validation/validate_r17.py`.
 - Sealed verification: `evidence/v1/review/review.json` + `fsar-raw.md`, `evidence/v1/audits/*.json`, `evidence/v1/audits/final-gate.json`, `evidence/v1/delivery/manifest-verify.json`, `evidence/r14/full-scope/ledger.json,acceptance-result.json,fsar-review.json`, `evidence/r18/final-acceptance/summary.json`, `evidence/r18/remote/readback.json`.
-- Delivery manifest: `DELIVERY-MANIFEST.json` (verified 2,671 files at release seal).
+- Delivery manifest: `DELIVERY-MANIFEST.json` (verified 2,781 files at release seal).
 
 ## 5. Boundaries & historical preservation
 

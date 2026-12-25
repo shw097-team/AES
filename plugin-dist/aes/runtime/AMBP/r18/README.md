@@ -20,4 +20,17 @@
 - `bundle/` (six payload bundle, revision-bound to r18), `blueprint/01..04`, `openspec/`
 - `governance/CR-CLOSURE-AMENDMENT-R16.tsv`, `R16/R17-CHANGE-REQUESTS.tsv`, `OWNERSHIP-ENFORCEMENT.json`
 - `full_scope/scope.json`, `full_scope/oracle-lock.json`, `MIRROR-SYNC.json`
-- `validation/validate_r17.py`, `evidence/R18-CLOSURE-RECEIPT.json`, `evidence/CR-CLOSURE-RECEIPTS.json`
+- `evidence/R18-CLOSURE-RECEIPT.json`, `evidence/CR-CLOSURE-RECEIPTS.json`; inherited r17 full-scope pins are documented below
+
+
+## Inherited r17 full-scope universe (intentional)
+
+- `full_scope/scope.json`, `full_scope/oracle-lock.json`, `validation/validate_r17.py` and
+  `bundle/discovery.json` are intentionally inherited copies from `AMBP/r17`: r18 does not
+  change the pinned 51-case full-scope universe or the r17 bundle discovery payload.
+- `validation/validate_r17.py` validates the immutable r17 baseline; invoked against r18 it
+  reports the 78 historical `PLANNED_FOR_CONSTRUCTION` r16/r17 product ACs as
+  `PLANNED_TEST_ALREADY_EXISTS` (expected historical-baseline behavior, not an r18 failure).
+- r18 closure verification: `python -B -m pytest v1/tests tests -q`,
+  `python -B scripts/release_gate_r16.py`, `intent_audit_v1.run_final_audit(ROOT)`,
+  `paases_bridge.verify_bundle(AMBP/r18/bundle)` and `validate_mirror_sync(ROOT)`.

@@ -7,15 +7,35 @@ from aes import oirp_v1
 def test_req_109_positive(tmp_path):
     att = tmp_path / "owner_note.md"; att.write_text("Owner attached intent", encoding="utf-8")
     sha = hashlib.sha256(att.read_bytes()).hexdigest()
+    # r18 verified-owner-turn contract (REQ-AES-147): explicit turns must carry
+    # verbatim raw evidence that hits a host-provided trusted pin, not just a
+    # caller-supplied locator string.
+    raw_dir = tmp_path / "raw"; raw_dir.mkdir()
+    owner_text = "full scope"
+    raw_text = "Owner U01: full scope\n"
+    raw_file = raw_dir / "U01.txt"
+    raw_file.write_text(raw_text, encoding="utf-8", newline="\n")
+    raw_sha = hashlib.sha256(raw_file.read_bytes()).hexdigest()
+    text_sha = hashlib.sha256(owner_text.encode("utf-8")).hexdigest()
+    evidence = {"path": "U01.txt", "sha256": raw_sha,
+                "locator": "turn:U01", "session_id": "S-109", "turn_index": 1}
+    pins = {"turn:U01": {"text_sha256": text_sha, "evidence_sha256": raw_sha,
+                         "session_id": "S-109", "turn_index": 1}}
     sources = {
         "mission_id": "m", "revision": "v1",
         "turns": [
-            {"id": "U01", "speaker": "Owner", "role": "explicit", "text": "full scope", "locator": "turn:U01"},
+            {"id": "U01", "speaker": "Owner", "role": "explicit", "text": owner_text,
+             "verbatim_text": owner_text, "verbatim_sha256": text_sha,
+             "text_sha256": text_sha, "locator": "turn:U01",
+             "authority": "OWNER_EXPLICIT", "source_kind": "VERIFIED_OWNER_TURN",
+             "session_id": "S-109", "turn_index": 1,
+             "timestamp_utc": "2026-12-24T00:00:00Z", "evidence": evidence},
             {"id": "C01", "speaker": "Owner", "role": "conflict", "text": "supersede old", "supersedes": ["U00"]},
         ],
         "attachments": [{"id": "A1", "path": "owner_note.md", "sha256": sha, "bytes": att.stat().st_size, "name": "note"}],
     }
-    ledger = oirp_v1.ingest_sources(sources, source_root=tmp_path)
+    ledger = oirp_v1.ingest_sources(sources, source_root=tmp_path,
+                                    trusted_evidence=pins, evidence_root=raw_dir)
     assert ledger["ok"] is True
     assert ledger["owner_explicit_count"] == 1 and ledger["missing_count"] == 0
     assert all(len(x["sha256"]) == 64 and x["locator"] for x in ledger["turns"])

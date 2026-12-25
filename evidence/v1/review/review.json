@@ -2,9 +2,9 @@
   "schema_version": 1,
   "kind": "AES_V1_REVIEW_RECEIPT",
   "profile": "FSAR",
-  "reviewer_context_id": "fresh-fsar-reviewer-r18-09",
+  "reviewer_context_id": "fresh-fsar-reviewer-r18-10",
   "maker_context_id": "main-aes-v1",
-  "subject_digest": "d15bf2b3a6d85589541d4a96d058d3d9f23f477dcd781d6308869e58059b3d94",
+  "subject_digest": "706717c15af13bae6c9be3c3da76b5c20b552f92b8907f8e00ab15397980c01c",
   "plan_digest": "4b83a34362baf38dac7821acf67ef2e6b781b67217ec31e846b335ea569c98d1",
   "oracle_digest": "5acaa1a93787f78c93d34a5df54ff975435b28bef2ada63abef4a5ad1000afd9",
   "revision": "2026.12.25-r18-fullstack-construction-closure",
@@ -36,12 +36,12 @@
     }
   ],
   "raw_ref": "evidence/v1/review/fsar-raw.md",
-  "raw_digest": "164229e408010b37bab0ba0e51bdc2ecb308182c7ccf59b3545cfe56ee2bb56c",
+  "raw_digest": "e623f5a6e78fe123f557a0f2c2641c5f9bcf61d9699b978894639170ab58b2ca",
   "verdict": "ACCEPT",
   "blocking_findings": [],
   "advisory_findings": [
-    "A-01: Pre-reseal evidence remains stale by design until post-ACCEPT reseal/publication: DELIVERY-MANIFEST.json has 118/2,671 hash/byte mismatches against the current tree; evidence/r18/final-acceptance/summary.json and evidence/r14/full-scope/binding.json bind the older d1c4 subject; delivery lkg/reinstall/release-gate receipts retain old candidate ZIP SHA 78d8... and HOLD_NO_RELEASE; remote readback is the pre-publication/pre-grant capture at 2c22de06... with published=false. Rebuild/seal evidence-only receipts, manifest, full-scope ledger/anchor/review, and remote readback after ACCEPT/publication; subject digest is unchanged by evidence updates.",
-    "A-02: README.md, RELEASE-v1.1.0.md, and CLOSEOUT.md describe the intended post-reseal state (fresh reviewer ACCEPT, final green counts excluding known Windows ACL limitations, verified manifest/receipts) while sealed review.json still identifies the prior subject/review and pre-reseal suites show the declared expected failures. Synchronize sealed evidence and documentation claims after reseal before final publication."
+    "A-01: Refresh pre-reseal evidence after ACCEPT and before final publication: evidence/v1/review, evidence/v1/audits, full-scope ledger/binding/anchor/review, DELIVERY-MANIFEST.json (currently 4 hash/byte mismatches for README.md, AGENTS.md, HANDOFF.md, CLOSEOUT.md) and manifest-verify.json, evidence/r18/final-acceptance/summary.json (old subject d15bf2b3.../HOLD_NO_RELEASE status), evidence/r18/delivery/release-gate.json (stale installed-e2e SHA and receipt digest), and merged/main remote readback. These are evidence-only updates and do not change subject 706717c1....",
+    "A-02: README.md, RELEASE-v1.1.0.md, and CLOSEOUT.md state the intended post-reseal final counts (250 passed v1; 296 passed/2 skipped tests with only 2 Windows ACL failures) while pre-reseal runs show the declared 2 v1 + 10 tests failures; synchronize docs/evidence after reseal and do not present pre-publication readback as already published."
   ],
   "authority": {
     "fresh_context": true,
@@ -50,9 +50,9 @@
     "no_terminal": true,
     "authority": "REVIEW_ONLY_NO_REPAIR_NO_TERMINAL"
   },
-  "issued_at": "2026-12-25T20:28:17Z",
+  "issued_at": "2026-12-25T20:52:45Z",
   "expires_at": null,
   "claim_ceiling": "TEST_ENV_ONLY",
   "host_authenticity_verified": false,
-  "receipt_digest": "600dfe87dd9f653be413e63a7b436226250d8190cd8975b923aa592b7d4d1df0"
+  "receipt_digest": "4f8c1818c6a061356772843c77436f77d4fed200b006f48d70ad4f5fa04cde48"
 }

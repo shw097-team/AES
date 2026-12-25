@@ -37,7 +37,7 @@ Local canonical main worktree: `C:\Projects\Agent_Workspace\AES_Workspace\AES`
 
 ```powershell
 Set-Location C:\Projects\Agent_Workspace\AES_Workspace\AES
-$env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONUTF8='1'
+$env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONUTF8='1'; $env:PYTHONPATH="$PWD\src"
 python -B -m aes version
 python -B -m aes doctor --ckrs-root ..\AES-CKRS\plugin-dist\ckrs
 python -B -m pytest -q -p no:cacheprovider v1/tests tests

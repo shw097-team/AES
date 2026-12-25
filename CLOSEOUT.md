@@ -19,7 +19,7 @@
 - Independent FSAR review：`evidence/v1/review/review.json` + `fsar-raw.md`（fresh reviewer ACCEPT，0 blocking）
 - Full-scope：`FULL_SCOPE_ACCEPTED`（`evidence/r14/full-scope/acceptance-result.json`、ledger/binding/raw/snapshot）
 - Audits & final gate：13 類 v1 audits PASS、`evidence/v1/audits/final-gate.json`、manifest verification、secret scan 0 findings
-- Delivery：`evidence/r18/delivery/{lkg,reinstall-readback,release-gate}.json`、`evidence/r18/final-acceptance/summary.json`、`evidence/r18/installed-e2e/summary.json`
+- Delivery：`evidence/r18/delivery/lkg.json`, `reinstall-readback.json`, `release-gate.json`、`evidence/r18/final-acceptance/summary.json`、`evidence/r18/installed-e2e/summary.json`
 - Remote：`evidence/r18/remote/readback.json`（當前狀態）、`tree-verify.json`、`ls-remote.txt`
 - Manifest：`DELIVERY-MANIFEST.json`（含全部 evidence 與 release artifacts）
 

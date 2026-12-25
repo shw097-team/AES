@@ -35,7 +35,7 @@
 ## Build / verification / release
 ```powershell
 Set-Location C:\Projects\Agent_Workspace\AES_Workspace\AES
-$env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONUTF8='1'
+$env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONUTF8='1'; $env:PYTHONPATH="$PWD\src"
 python -B -m pytest -q -p no:cacheprovider v1/tests tests
 python -B scripts\release_gate_r16.py --root . --release-grant evidence\r18\release-grant.json --claim-release
 python -B scripts\verify_release_readback.py --root . --readback evidence\r18\remote\readback.json

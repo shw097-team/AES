@@ -22,7 +22,7 @@
 
 ## Verification
 - AES `v1/tests`: 250 passed (final seal)
-- AES `tests`: 292 passed, 2 skipped; only 2 Windows sandbox ACL failures (`AES_VERIFY_GRANT_UNTRUSTED` in `test_vnext_pa_integration.py`)
+- AES `tests`: 296 passed, 2 skipped; only 2 Windows sandbox ACL failures (`AES_VERIFY_GRANT_UNTRUSTED` in `test_vnext_pa_integration.py`)
 - PA targeted tests 25 passed; CKRS plugin 72 passed + release identity 3 passed; r16/r17 validator negative-tests PASS
 - Installed-only E2E: four release ZIPs extracted to clean temp root, all loaded modules under installed root, no path escape
 - Release gate with Owner grant: `RELEASE_GRANTED_LOCAL_TEST_ENV_ONLY`; published/main merged

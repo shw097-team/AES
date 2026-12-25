@@ -25,7 +25,7 @@
 
 ## 驗證摘要（最終候選／發布前）
 - AES `v1/tests`：250 passed（reseed 後全綠）
-- AES `tests`：292 passed, 2 skipped；僅 2 個環境限制失敗（Windows sandbox `CodexSandboxUsers` ACE 造成 `AES_VERIFY_GRANT_UNTRUSTED`，fail-closed trust 檢查正常）
+- AES `tests`：296 passed, 2 skipped；僅 2 個環境限制失敗（Windows sandbox `CodexSandboxUsers` ACE 造成 `AES_VERIFY_GRANT_UNTRUSTED`，fail-closed trust 檢查正常）
 - PA targeted：25 passed；全量僅 11 個同類 sandbox ACL 環境失敗
 - CKRS：plugin-dist 72 passed；release-identity 3 passed；全量 151 passed，1 個 Windows junction `WinError 1314` 環境失敗
 - Validators：r17/r16 `--negative-tests` PASS；release gate with Owner grant → `RELEASE_GRANTED_LOCAL_TEST_ENV_ONLY`

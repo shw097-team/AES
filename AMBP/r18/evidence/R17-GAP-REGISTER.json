@@ -1,0 +1,715 @@
+{
+  "baseline": {
+    "r14_tree_digest": "4810d96279cd1f74201db01e38ba4cb9622ac0ba68668bf7a33040340be5867f",
+    "r16_revision": "2026.12.24-r16-fullstack-intent-fidelity-construction",
+    "r16_tree_digest": "17e7077e768fa0b9c474cbd24cfc5617e998474af0d9100c1b0e06a2962c1ba1"
+  },
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "findings": [
+    {
+      "id": "B01",
+      "mapped_ac": [
+        "AC-AES-310",
+        "AC-AES-311"
+      ],
+      "mapped_req": "REQ-AES-157",
+      "mapped_task": "T237",
+      "severity": "P0",
+      "status": "FIXED_IN_R17_VALIDATOR",
+      "title": "R17 source manifest and evidence bytes were not rehashed by r16 validator"
+    },
+    {
+      "id": "B02",
+      "mapped_ac": [
+        "AC-AES-310",
+        "AC-AES-311"
+      ],
+      "mapped_req": "REQ-AES-157",
+      "mapped_task": "T237",
+      "severity": "P0",
+      "status": "FIXED_IN_R17_VALIDATOR",
+      "title": "Owner anchor provenance was shape-checked but not trusted-pinned/recomputed"
+    },
+    {
+      "id": "B03",
+      "mapped_ac": [
+        "AC-AES-310",
+        "AC-AES-311"
+      ],
+      "mapped_req": "REQ-AES-157",
+      "mapped_task": "T237",
+      "severity": "P0",
+      "status": "FIXED_IN_R17_VALIDATOR",
+      "title": "Resealed bundle metadata injection passed r16 validator"
+    },
+    {
+      "id": "B04",
+      "mapped_ac": [
+        "AC-AES-310",
+        "AC-AES-311"
+      ],
+      "mapped_req": "REQ-AES-157",
+      "mapped_task": "T237",
+      "severity": "P0",
+      "status": "FIXED_IN_R17_VALIDATOR",
+      "title": "Oracle test_node/assertion tamper with resealed digest passed r16 validator"
+    },
+    {
+      "id": "B05",
+      "mapped_ac": [
+        "AC-AES-307",
+        "AC-AES-311"
+      ],
+      "mapped_req": "REQ-AES-157",
+      "mapped_task": "T236",
+      "severity": "P0",
+      "status": "FIXED_IN_R17_VALIDATOR",
+      "title": "r14/r16 immutability trusted a regenerable manifest rather than an embedded tree pin"
+    },
+    {
+      "id": "B06",
+      "mapped_ac": [
+        "AC-AES-310",
+        "AC-AES-311"
+      ],
+      "mapped_req": "REQ-AES-157",
+      "mapped_task": "T237",
+      "severity": "P0",
+      "status": "FIXED_IN_R17_VALIDATOR",
+      "title": "Inherited r14 trace case swap passed r16 validator"
+    },
+    {
+      "id": "B07",
+      "mapped_ac": [
+        "AC-AES-307",
+        "AC-AES-308"
+      ],
+      "mapped_req": "REQ-AES-158",
+      "mapped_task": "T236",
+      "severity": "P1",
+      "status": "FIXED_IN_R17_SCOPE_REVISION_17",
+      "title": "r16 full-scope revision remained 14 while claiming r16 construction baseline"
+    },
+    {
+      "id": "B08",
+      "mapped_ac": [
+        "AC-AES-307",
+        "AC-AES-308"
+      ],
+      "mapped_req": "REQ-AES-158",
+      "mapped_task": "T236",
+      "severity": "P1",
+      "status": "FIXED_IN_R17_ONLY",
+      "title": "Stale negative-mutant count text in r16 metadata (product fixed only in r17; r16 bytes unchanged)"
+    },
+    {
+      "id": "B09",
+      "mapped_ac": [
+        "AC-AES-313",
+        "AC-AES-314",
+        "AC-AES-315"
+      ],
+      "mapped_req": "REQ-AES-159",
+      "mapped_task": "T238",
+      "severity": "P1",
+      "status": "PLANNED_AND_REVIEW_GATED",
+      "title": "r17 additive baseline requires fresh independent review, closed delivery receipt and remote readback"
+    }
+  ],
+  "host_authenticity_verified": false,
+  "independent_audit_summaries": [
+    {
+      "counts": {
+        "blocking": 15,
+        "findings": 20,
+        "major": null,
+        "minor": null,
+        "non_blocking": 5
+      },
+      "disposition": "integrated_into_r17_gap_register_and_construction_obligations",
+      "findings": [
+        {
+          "disposition": "closed_or_addressed_in_r17_audit",
+          "id": "R16-AUD-01",
+          "severity": "blocking",
+          "title": "bundle 身分／參照欄位未與 sources 綁定；注入 target_ref/scope_ref/mission_id/base_ref/acceptance_ref 後重算 digest 仍 PASS"
+        },
+        {
+          "disposition": "closed_or_addressed_in_r17_audit",
+          "id": "R16-AUD-02",
+          "severity": "blocking",
+          "title": "bundle 六 payload 只驗自報 SHA；替換 pack01 內容並重算 member SHA 與 bundle digest 仍 PASS"
+        },
+        {
+          "disposition": "closed_or_addressed_in_r17_audit",
+          "id": "R16-AUD-03",
+          "severity": "blocking",
+          "title": "R16-SOURCE-MANIFEST 條目與 listed evidence 未被驗證；改 evidence 內容 PASS，設法重封 manifest/scope/oracle 後改條目 SHA 亦 PASS"
+        },
+        {
+          "disposition": "closed_or_addressed_in_r17_audit",
+          "id": "R16-AUD-04",
+          "severity": "blocking",
+          "title": "Owner intent anchor 可內部自洽偽造：改 quote／provenance／source turn 並同步 ledger SHA 仍 PASS；required_locators 未比對"
+        },
+        {
+          "disposition": "closed_or_addressed_in_r17_audit",
+          "id": "R16-AUD-05",
+          "severity": "blocking",
+          "title": "sources.attachments 的 sha256/bytes 完全未檢查；改為零 SHA／1 byte 仍 PASS"
+        },
+        {
+          "disposition": "closed_or_addressed_in_r17_audit",
+          "id": "R16-AUD-06",
+          "severity": "blocking",
+          "title": "oracle-lock 的 test_node 未驗證；改成 forged 路徑並重算 contract_digest 仍 PASS"
+        },
+        {
+          "disposition": "closed_or_addressed_in_r17_audit",
+          "id": "R16-AUD-07",
+          "severity": "blocking",
+          "title": "scope outcome ↔ oracle case 的對應未對照 source traceability；把 AC-AES-229/232 對調並重封仍 PASS"
+        },
+        {
+          "disposition": "closed_or_addressed_in_r17_audit",
+          "id": "R16-AUD-08",
+          "severity": "blocking",
+          "title": "TRACEABILITY.tsv 只驗列數；tasks/workstreams/AC/source_refs 全改 forged 仍 PASS"
+        },
+        {
+          "disposition": "closed_or_addressed_in_r17_audit",
+          "id": "R16-AUD-09",
+          "severity": "blocking",
+          "title": "acceptance contract 三處未閉合：TSV expected/verification 可漂移，sources acceptance expected/verification 可改成非 planned 仍 PASS"
+        },
+        {
+          "disposition": "closed_or_addressed_in_r17_audit",
+          "id": "R16-AUD-10",
+          "severity": "blocking",
+          "title": "source_refs 驗證 fail-open：anchor fragment 不解析、目錄／絕對路徑可過、legacy 可清空 source_refs；additive 只查子字串"
+        },
+        {
+          "disposition": "closed_or_addressed_in_r17_audit",
+          "id": "R16-AUD-11",
+          "severity": "blocking",
+          "title": "status honesty 未檢查 additive requirements.status；REQ-AES-131 改成 PASS_TESTED 仍 PASS"
+        },
+        {
+          "disposition": "closed_or_addressed_in_r17_audit",
+          "id": "R16-AUD-12",
+          "severity": "blocking",
+          "title": "legacy r14 immutability 只信共模 manifest；改 r14 檔＋同步 manifest SHA 仍 PASS，且 manifest bytes 欄位被忽略"
+        },
+        {
+          "disposition": "closed_or_addressed_in_r17_audit",
+          "id": "R16-AUD-13",
+          "severity": "blocking",
+          "title": "conflict 軸缺檢：刪除 sources.turns 的 conflict C01（含 supersedes）仍 PASS"
+        },
+        {
+          "disposition": "closed_or_addressed_in_r17_audit",
+          "id": "R16-AUD-14",
+          "severity": "blocking",
+          "title": "blocker 軸缺檢：legacy CR linked_reqs 改為未知 9999 仍 PASS（validate_cr_register 未傳 known_req_ids，且未呼叫 audit_blocker_linkage）"
+        },
+        {
+          "disposition": "closed_or_addressed_in_r17_audit",
+          "id": "R16-AUD-15",
+          "severity": "blocking",
+          "title": "workstreams 覆蓋未驗：WORKSTREAMS.tsv 截成 0 列仍 PASS；WORKSTREAMS-EVIDENCE owner_refs/test_node/evidence_ref 改 forged 仍 PASS"
+        },
+        {
+          "disposition": "closed_or_addressed_in_r17_audit",
+          "id": "R16-AUD-N01",
+          "severity": "non-blocking",
+          "title": "full_scope_spec.json 內容未驗：只查 scope_revision 與 cases 長度；改 outcome statement/test_node 仍 PASS"
+        },
+        {
+          "disposition": "closed_or_addressed_in_r17_audit",
+          "id": "R16-AUD-N02",
+          "severity": "non-blocking",
+          "title": "root dag.tsv acceptance/rollback 欄位漂移未被 parity 檢查；T226 acceptance=AC-AES-999／rollback 篡改仍 PASS"
+        },
+        {
+          "disposition": "closed_or_addressed_in_r17_audit",
+          "id": "R16-AUD-N03",
+          "severity": "non-blocking",
+          "title": "self-check 與 15 類 receipt 不完整；validate_r16 只輸出 8 個 checks，未直接呼叫 conflict/blocker/feasibility/單一 owner 等 audit；README 稱 12 negative 與碼內 21 不一致"
+        },
+        {
+          "disposition": "closed_or_addressed_in_r17_audit",
+          "id": "R16-AUD-N04",
+          "severity": "non-blocking",
+          "title": "--r16-dir 驗證副本時，scope authority 仍以 --root repo 解析，負測 authority 類突變可能看不到 mutated r16 檔"
+        },
+        {
+          "disposition": "closed_or_addressed_in_r17_audit",
+          "id": "R16-AUD-N05",
+          "severity": "non-blocking",
+          "title": "baseline attachment 名稱漂移：31 筆中 10 筆 AI 教程 literal path 少『資料庫/』前綴；實際檔案存在且 bytes/SHA 相符"
+        }
+      ],
+      "lane": "audit-integrity",
+      "verdict": "REJECT_WITH_BLOCKERS"
+    },
+    {
+      "counts": {
+        "blocking": 6,
+        "findings": 21,
+        "major": 12,
+        "minor": 3,
+        "non_blocking": null
+      },
+      "disposition": "integrated_into_r17_gap_register_and_construction_obligations",
+      "findings": [
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AUD-B01",
+          "severity": "BLOCKING",
+          "title": "REQ-137/135 mirror 與 legacy-closure 所需檔案超出授權 write_scope；T218 path token 不存在"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AUD-B02",
+          "severity": "BLOCKING",
+          "title": "DAG 缺邊：T235 缺 11 個 r15 前置、T225 與 T235 兩個終點互不等待、T219/T221 缺 child/receipt 前置"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AUD-B03",
+          "severity": "BLOCKING",
+          "title": "Child-owned REQ 的 24 個 AC 驗證全落 AES v1/tests；child repo 0 個 AC 測試路徑；36 個 test scope 未對應任何 AC"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AUD-B04",
+          "severity": "BLOCKING",
+          "title": "r15 baseline RED 證據對應舊 commits 6d38d96/7104d26/6333584，r16 pin 為 1d64a46/426ca61/da459e5，無 refresh baseline lock 或重測 RED"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AUD-B05",
+          "severity": "BLOCKING",
+          "title": "RCA gap G-17 未映射到任何 r16 requirement/task/AC，且與 legacy AC-AES-13 的舊隔離測試要求衝突"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AUD-B06",
+          "severity": "BLOCKING",
+          "title": "版本/SemVer 內部衝突：DR-R16-004 PROPOSED 未固定，但 AC-235/T214/T225 硬編碼 0.8.0/0.6.0/0.5.0/1.1.0"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AUD-M01",
+          "severity": "MAJOR",
+          "title": "WORKSTREAMS.tsv 與 WORKSTREAMS-EVIDENCE.tsv 全量沿用 r14；new REQs 掛 legacy workstreams 但 required_reqs 不含任何新 req"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AUD-M02",
+          "severity": "MAJOR",
+          "title": "trace/CR task 清單與 task expected [REQ] 不一致（T218 漏 REQ-137；T219 漏 REQ-142）"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AUD-M03",
+          "severity": "MAJOR",
+          "title": "目錄級與重複 write_scope：T211 src/pa_ases 與 4 個 r16 PA tasks 重疊；T213×T230、T217×T231 同檔重複"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AUD-M04",
+          "severity": "MAJOR",
+          "title": "F-02 quote-bound lineage 僅覆蓋 10 個 r16 新 REQ；r15 131–146 與 r14 130 仍為 id/text 類結構"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AUD-M05",
+          "severity": "MAJOR",
+          "title": "G-18 PA receipt raw hash CRLF/LF normalization 與 raw byte policy 未明列於 REQ-140/AC/tasks"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AUD-M06",
+          "severity": "MAJOR",
+          "title": "MASTER-BLUEPRINT 宣稱 15 類自檢全部由 validate_r16.py 與 negative harness 驗證，但 self-check 僅 8 個 check groups"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AUD-M07",
+          "severity": "MAJOR",
+          "title": "Orphan test files 與 audit test 命名不一致（24 新 unreferenced test-like paths）"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AUD-M08",
+          "severity": "MAJOR",
+          "title": "Ownership map 3 個新 capability label 無對應 planned canonical module/test"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AUD-M09",
+          "severity": "MAJOR",
+          "title": "T212 覆寫已存在的 PA 歷史 release-receipt 路徑，與 REQ-142/歷史 bytes 不改寫衝突"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AUD-M10",
+          "severity": "MAJOR",
+          "title": "T218/T225/T212/T214 rollback 未覆蓋其 write_scope 內既有/root 檔案"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AUD-M11",
+          "severity": "MAJOR",
+          "title": "治理過重：26 CR 為 26 REQ 機械樣板複製，欄位/closure gate/evidence/status 全部相同"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AUD-M12",
+          "severity": "MAJOR",
+          "title": "write_scope token 指向不存在/疑似 typo path（AMBP/traceability、AMBP/r16/baseline、evidence/remediation/subject、legacy-closure）"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AUD-N01",
+          "severity": "MINOR",
+          "title": "12 v.s. 21 negative mutants stale 描述（可修，非阻斷）"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AUD-N02",
+          "severity": "MINOR",
+          "title": "baseline/review commit metadata drift：r17 GOAL 4ddb4dd vs HEAD 60b2c77；reviewer-r2 subject 1d64a46 working tree vs delivered 4ddb4dd/60b2c77"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AUD-N03",
+          "severity": "MINOR",
+          "title": "R16-ADDITIVE-DESIGN tasks depends_on 與 built sources/dag 不一致（8 tasks）"
+        }
+      ],
+      "lane": "audit-feasibility",
+      "verdict": "HOLD_FOR_R17_REMEDIATION"
+    },
+    {
+      "counts": {
+        "blocking": 5,
+        "findings": 21,
+        "major": null,
+        "minor": null,
+        "non_blocking": null
+      },
+      "disposition": "integrated_into_r17_gap_register_and_construction_obligations",
+      "findings": [
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AIT-B01",
+          "severity": "blocking",
+          "title": "Owner anchor 集少 2 則現行 Owner prompts；r16 validator 不讀 raw rollout，抓不到 current-owner prompt 缺漏"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AIT-B02",
+          "severity": "blocking",
+          "title": "28 筆 legacy U* 仍以 [explicit] / role=explicit 印入 r16 sources 與 PACK01，與 legacy_turn_policy 的 UNVERIFIED_LEGACY 相反"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AIT-B03",
+          "severity": "blocking",
+          "title": "15 類／Native E2E／無人值守 self-check overclaim：8 check buckets 的兩個 true 來自靜態 helper，沒有執行 E2E 或中斷復原"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AIT-B04",
+          "severity": "blocking",
+          "title": "r16 TOOLCHAIN-REGISTRY/TOOL-COVERAGE 與 r14 byte-identical，REQ 131–156 零映射；CEE/JIT/prefab 正式 boundary 尚未實作"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AIT-B05",
+          "severity": "blocking",
+          "title": "R16-DECISION-RECORDS 5 筆中 4 筆無 Owner anchor/decision_ref，DR-002/003/005 卻標 OWNER_APPROVED/by Owner"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AIT-N01",
+          "severity": "non_blocking",
+          "title": "208/235 DAG rows 的 owner/owner_repo/acceptance/rollback 空白、44 rows 跨 repo scope；enforcement 文字超過實際檢查範圍"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AIT-N02",
+          "severity": "non_blocking",
+          "title": "治理負擔只以 (REQ+CR)/78 的 2.333 heuristic 表示；26 份新 CR 是 1:1 同模板重複"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AIT-N03",
+          "severity": "non_blocking",
+          "title": "W-JITOrch 與 W-Reviewer 的 registry 條目過度空泛"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AIT-N04",
+          "severity": "non_blocking",
+          "title": "rollout_file_sha256 是快照值，live JSONL 已 append 而 hash 不同；重驗須依 snapshot/prefix 規則"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AIT-N05",
+          "severity": "non_blocking",
+          "title": "legacy PACK01/U06 仍含 credential-file 絕對路徑，與新 anchor redaction policy 不一致"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AIT-P01",
+          "severity": "positive",
+          "title": "既有 9 anchors 的 raw/redacted/line/ordinal/locator 全部可獨立重算"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AIT-P02",
+          "severity": "positive",
+          "title": "O-R15 沒有被升格進 r16 anchors/sources turns"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AIT-P03",
+          "severity": "positive",
+          "title": "Digest 鏈、bundle/PA receipt 與 validator/negative 重跑可重現"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AIT-P04",
+          "severity": "positive",
+          "title": "r16 新增 26 REQ/78 AC 全 PLANNED、26 CR 全 OPEN_FOR_CONSTRUCTION；README 明示 runtime 仍 r14"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AIT-P05",
+          "severity": "positive",
+          "title": "r14-scope registry 結構完整：229 具名、30 ADR 全定義、alias 0、8/8 mandatory 有真實 r14 receipts、placeholders 不計 receipt"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AIT-P06",
+          "severity": "positive",
+          "title": "CEE/JIT/prefab 目前單一 AES owner、CEE DESCRIPTIVE_ONLY、child 無複本亦無 import AES"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AIT-P07",
+          "severity": "positive",
+          "title": "T209–T235 新 tasks 單一 owner/repo、無 scope overlap；26 CR 與 REQ/task/AC 結構連結完整；AI 版本提案保持 PROPOSED"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AIT-L01",
+          "severity": "limitation",
+          "title": "審查期間 r17 建置中，r17 最終品質未評估"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AIT-L02",
+          "severity": "limitation",
+          "title": "全部結果為本機 TEST_ENV_ONLY，未重 probe 外部工具、未跑真 host/provider E2E、未 push"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AIT-L03",
+          "severity": "limitation",
+          "title": "O-R15 的 origin_evidence 只列代表性 spawn_agent 行，非逐字 provenance"
+        },
+        {
+          "disposition": "inherited_construction_obligation_not_product_pass",
+          "id": "AIT-L04",
+          "severity": "limitation",
+          "title": "r16 尚無 quote-bound atoms/projections/semantic_delta，現況只有檔案級 source_refs"
+        }
+      ],
+      "lane": "audit-intent-tools",
+      "verdict": null
+    }
+  ],
+  "kind": "AES_R17_GAP_REGISTER",
+  "r16_construction_obligations_not_promoted": [
+    "AUD-B01..B06 feasibility blockers remain obligations on the inherited r16 product-construction plan; r17 adds DAG dependency amendments for T219/T221/T225/T235 and anchor/reclassification/validator closure but does not claim those product construction ACs pass.",
+    "Child-owned planned test paths, baseline-190 refresh, G-17 mapping, version-decision normalization and workstream/tool mapping remain to be closed by the existing r16 owner tasks before any product release; release stays HOLD_NO_RELEASE."
+  ],
+  "r16_rca_findings_integrated": [
+    {
+      "id": "F-01",
+      "integration_status": "PLANNED_IN_R16_PRODUCT_CONSTRUCTION_NOT_PROMOTED",
+      "mapped_ac": [
+        "AC-AES-277",
+        "AC-AES-278",
+        "AC-AES-279"
+      ],
+      "mapped_req": "REQ-AES-147",
+      "mapped_task": "T226",
+      "severity": "P0",
+      "source_evidence": [
+        "AES-PA-ASES/src/pa_ases/oirp_v1.py:35-136",
+        "AES-PA-ASES/src/pa_ases/oirp.py:57-88",
+        "research/aes-inner-chain-remediation-plan-2026-12-24/handoff/ambp-r15/sources.json:206-221",
+        "evidence/intent-fidelity-harness-result.json#B02,B05"
+      ],
+      "source_status": "VERIFIED_CODE_AND_PROBE",
+      "title": "Owner explicit authority 不可外部驗證；synthesized prompt 可升格 Owner explicit"
+    },
+    {
+      "id": "F-02",
+      "integration_status": "PLANNED_IN_R16_PRODUCT_CONSTRUCTION_NOT_PROMOTED",
+      "mapped_ac": [
+        "AC-AES-280",
+        "AC-AES-281",
+        "AC-AES-282"
+      ],
+      "mapped_req": "REQ-AES-148",
+      "mapped_task": "T227",
+      "severity": "P0",
+      "source_evidence": [
+        "AES-PA-ASES/src/pa_ases/compiler.py:65-92",
+        "AES-PA-ASES/src/pa_ases/oirp_v1.py:171-236",
+        "research/aes-inner-chain-remediation-plan-2026-12-24/handoff/ambp-r15/traceability-additive.tsv:1-17",
+        "evidence/intent-fidelity-harness-result.json#B06"
+      ],
+      "source_status": "VERIFIED_CODE_AND_FILE",
+      "title": "需求無 quote-bound intent lineage；REQ 僅 id/text，traceability source_refs 為自由文字"
+    },
+    {
+      "id": "F-03",
+      "integration_status": "PLANNED_IN_R16_PRODUCT_CONSTRUCTION_NOT_PROMOTED",
+      "mapped_ac": [
+        "AC-AES-286",
+        "AC-AES-287",
+        "AC-AES-288"
+      ],
+      "mapped_req": "REQ-AES-150",
+      "mapped_task": "T229",
+      "severity": "P0",
+      "source_evidence": [
+        "AES/src/aes/orchestration.py:438-450",
+        "AES/src/aes/plan_registry.py:119-149",
+        "evidence/intent-fidelity-harness-result.json#B01"
+      ],
+      "source_status": "VERIFIED_CODE_AND_PROBE",
+      "title": "GoalCard/GoalBinding 只證 digest 完整性；矛盾 objective 仍取得合法 digest"
+    },
+    {
+      "id": "F-04",
+      "integration_status": "PLANNED_IN_R16_PRODUCT_CONSTRUCTION_NOT_PROMOTED",
+      "mapped_ac": [
+        "AC-AES-283",
+        "AC-AES-284",
+        "AC-AES-285"
+      ],
+      "mapped_req": "REQ-AES-149",
+      "mapped_task": "T228",
+      "severity": "P1",
+      "source_evidence": [
+        "AES-PA-ASES/src/pa_ases/oirp_v1.py:171-236",
+        "AES-PA-ASES/src/pa_ases/compiler_v1.py:190-217",
+        "evidence/intent-fidelity-harness-result.json#B03"
+      ],
+      "source_status": "VERIFIED_CODE_AND_PROBE",
+      "title": "ID-only semantic delta/REVISE 漏掉同 ID 語意反轉"
+    },
+    {
+      "id": "F-05",
+      "integration_status": "PLANNED_IN_R16_PRODUCT_CONSTRUCTION_NOT_PROMOTED",
+      "mapped_ac": [
+        "AC-AES-280",
+        "AC-AES-281",
+        "AC-AES-282"
+      ],
+      "mapped_req": "REQ-AES-148",
+      "mapped_task": "T228",
+      "severity": "P1",
+      "source_evidence": [
+        "AES-PA-ASES/src/pa_ases/compiler_v1.py:50-166",
+        "evidence/intent-fidelity-harness-result.json#B04"
+      ],
+      "source_status": "VERIFIED_CODE_AND_PROBE",
+      "title": "Bundle validation 只證完整性；重封語意注入仍 PASS"
+    },
+    {
+      "id": "F-06",
+      "integration_status": "PLANNED_IN_R16_PRODUCT_CONSTRUCTION_NOT_PROMOTED",
+      "mapped_ac": [
+        "AC-AES-289",
+        "AC-AES-290",
+        "AC-AES-291"
+      ],
+      "mapped_req": "REQ-AES-151",
+      "mapped_task": "T231",
+      "severity": "P1",
+      "source_evidence": [
+        "AES/src/aes/full_scope.py:729-875",
+        "AES/src/aes/full_scope.py:1160-1227",
+        "AES/src/aes/stages_v1.py:97-108",
+        "AES/src/aes/jit_v1.py:305-362"
+      ],
+      "source_status": "VERIFIED_CODE",
+      "title": "驗收/review 主要是結構、exact case、raw digest、self-declared flags；非意圖語義對齊"
+    },
+    {
+      "id": "F-07",
+      "integration_status": "PLANNED_IN_R16_PRODUCT_CONSTRUCTION_NOT_PROMOTED",
+      "mapped_ac": [
+        "AC-AES-292",
+        "AC-AES-293",
+        "AC-AES-294"
+      ],
+      "mapped_req": "REQ-AES-152",
+      "mapped_task": "T230",
+      "severity": "P1",
+      "source_evidence": [
+        "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py:198-290",
+        "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py:1035-1165",
+        "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/r5_contracts.py:577-634"
+      ],
+      "source_status": "VERIFIED_CODE_AND_PROBE",
+      "title": "CKRS 有可重用 EvidenceSpan/semantic alignment，但 store 非持久/可覆寫、ledger validator 只結構自洽"
+    },
+    {
+      "id": "F-08",
+      "integration_status": "PLANNED_IN_R16_PRODUCT_CONSTRUCTION_NOT_PROMOTED",
+      "mapped_ac": [
+        "AC-AES-289",
+        "AC-AES-290",
+        "AC-AES-291"
+      ],
+      "mapped_req": "REQ-AES-151",
+      "mapped_task": "T231",
+      "severity": "P1",
+      "source_evidence": [
+        "research/aes-inner-chain-remediation-plan-2026-12-24/handoff/NEW-SESSION-PROMPT.md:4-18",
+        "research/aes-inner-chain-remediation-plan-2026-12-24/HANDOFF.md:3-9",
+        "AES/src/aes/research_adapter.py:77-340",
+        "AES/src/aes/orchestration.py:619-685"
+      ],
+      "source_status": "VERIFIED_CODE_AND_FILE",
+      "title": "Handoff/lifecycle 與並行治理以連結、摘要與 caller flags 分類，缺自足 intent capsule 與真正 actor 邊界"
+    }
+  ],
+  "r17_release_policy": {
+    "claim_ceiling": "TEST_ENV_ONLY",
+    "decision": "HOLD_NO_RELEASE",
+    "host_authenticity_verified": false,
+    "release_grant": "ABSENT"
+  },
+  "schema_version": 1,
+  "status": "CLOSED_BY_R17_AUDIT",
+  "summary": {
+    "product_planned_acceptance_preserved": 78,
+    "r16_open_crs_preserved": 26,
+    "r16_rca_findings_integrated": 8,
+    "r17_blocking_fixed": 6,
+    "r17_drift_fixed": 2,
+    "r17_review_gated": 1,
+    "rule": "R17 audit fixes do not promote r15/r16 planned product construction ACs."
+  }
+}

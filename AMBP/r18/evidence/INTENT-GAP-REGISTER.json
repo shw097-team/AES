@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "kind": "AES_INTENT_PRESERVATION_RCA_GAP_REGISTER",
+  "session_date": "2026-12-24",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "baseline": {
+    "AES": "1.0.0@1d64a46b44dab13e8d39b055da4b687a591efa10",
+    "AES-CKRS": "0.7.0@426ca61ab1258d45b0c65bbc0167d47887e9972b",
+    "AES-PA-ASES": "da459e56521005cfeb932fa2b881402e6799a4a2",
+    "remediation_candidate_bundle_digest": "fac3badc26d912d6540c8b7bfd6351cddda8c28e9f359001628bae5c77bfdf43"
+  },
+  "findings": [
+    {
+      "id": "F-01",
+      "severity": "P0",
+      "title": "Owner explicit authority 不可外部驗證；synthesized prompt 可升格 Owner explicit",
+      "status": "VERIFIED_CODE_AND_PROBE",
+      "evidence": [
+        "AES-PA-ASES/src/pa_ases/oirp_v1.py:35-136",
+        "AES-PA-ASES/src/pa_ases/oirp.py:57-88",
+        "research/aes-inner-chain-remediation-plan-2026-12-24/handoff/ambp-r15/sources.json:206-221",
+        "evidence/intent-fidelity-harness-result.json#B02,B05"
+      ],
+      "linked_remediation_gaps": ["G-05", "G-15"],
+      "recommended_cu": "IC-01"
+    },
+    {
+      "id": "F-02",
+      "severity": "P0",
+      "title": "需求無 quote-bound intent lineage；REQ 僅 id/text，traceability source_refs 為自由文字",
+      "status": "VERIFIED_CODE_AND_FILE",
+      "evidence": [
+        "AES-PA-ASES/src/pa_ases/compiler.py:65-92",
+        "AES-PA-ASES/src/pa_ases/oirp_v1.py:171-236",
+        "research/aes-inner-chain-remediation-plan-2026-12-24/handoff/ambp-r15/traceability-additive.tsv:1-17",
+        "evidence/intent-fidelity-harness-result.json#B06"
+      ],
+      "linked_remediation_gaps": ["G-05", "G-06", "G-07", "G-12", "G-15"],
+      "recommended_cu": "IC-02"
+    },
+    {
+      "id": "F-03",
+      "severity": "P0",
+      "title": "GoalCard/GoalBinding 只證 digest 完整性；矛盾 objective 仍取得合法 digest",
+      "status": "VERIFIED_CODE_AND_PROBE",
+      "evidence": [
+        "AES/src/aes/orchestration.py:438-450",
+        "AES/src/aes/plan_registry.py:119-149",
+        "evidence/intent-fidelity-harness-result.json#B01"
+      ],
+      "linked_remediation_gaps": ["G-05", "G-15", "G-16"],
+      "recommended_cu": "IC-04"
+    },
+    {
+      "id": "F-04",
+      "severity": "P1",
+      "title": "ID-only semantic delta/REVISE 漏掉同 ID 語意反轉",
+      "status": "VERIFIED_CODE_AND_PROBE",
+      "evidence": [
+        "AES-PA-ASES/src/pa_ases/oirp_v1.py:171-236",
+        "AES-PA-ASES/src/pa_ases/compiler_v1.py:190-217",
+        "evidence/intent-fidelity-harness-result.json#B03"
+      ],
+      "linked_remediation_gaps": ["G-05", "G-13"],
+      "recommended_cu": "IC-03"
+    },
+    {
+      "id": "F-05",
+      "severity": "P1",
+      "title": "Bundle validation 只證完整性；重封語意注入仍 PASS",
+      "status": "VERIFIED_CODE_AND_PROBE",
+      "evidence": [
+        "AES-PA-ASES/src/pa_ases/compiler_v1.py:50-166",
+        "evidence/intent-fidelity-harness-result.json#B04"
+      ],
+      "linked_remediation_gaps": ["G-13", "G-15"],
+      "recommended_cu": "IC-02,IC-05"
+    },
+    {
+      "id": "F-06",
+      "severity": "P1",
+      "title": "驗收/review 主要是結構、exact case、raw digest、self-declared flags；非意圖語義對齊",
+      "status": "VERIFIED_CODE",
+      "evidence": [
+        "AES/src/aes/full_scope.py:729-875",
+        "AES/src/aes/full_scope.py:1160-1227",
+        "AES/src/aes/stages_v1.py:97-108",
+        "AES/src/aes/jit_v1.py:305-362"
+      ],
+      "linked_remediation_gaps": ["G-13", "G-15"],
+      "recommended_cu": "IC-05,IC-06,IC-07"
+    },
+    {
+      "id": "F-07",
+      "severity": "P1",
+      "title": "CKRS 有可重用 EvidenceSpan/semantic alignment，但 store 非持久/可覆寫、ledger validator 只結構自洽",
+      "status": "VERIFIED_CODE_AND_PROBE",
+      "evidence": [
+        "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py:198-290",
+        "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py:1035-1165",
+        "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/r5_contracts.py:577-634"
+      ],
+      "linked_remediation_gaps": ["G-03", "G-14"],
+      "recommended_cu": "IC-06"
+    },
+    {
+      "id": "F-08",
+      "severity": "P1",
+      "title": "Handoff/lifecycle 與並行治理以連結、摘要與 caller flags 分類，缺自足 intent capsule 與真正 actor 邊界",
+      "status": "VERIFIED_CODE_AND_FILE",
+      "evidence": [
+        "research/aes-inner-chain-remediation-plan-2026-12-24/handoff/NEW-SESSION-PROMPT.md:4-18",
+        "research/aes-inner-chain-remediation-plan-2026-12-24/HANDOFF.md:3-9",
+        "AES/src/aes/research_adapter.py:77-340",
+        "AES/src/aes/orchestration.py:619-685"
+      ],
+      "linked_remediation_gaps": ["G-12", "G-16"],
+      "recommended_cu": "IC-05,IC-08"
+    }
+  ],
+  "gap_attribution": {
+    "direct_enabling": ["G-05", "G-06", "G-07", "G-12", "G-15"],
+    "contributing_indirect": ["G-01", "G-02", "G-03", "G-04", "G-08", "G-09", "G-13", "G-14", "G-16"],
+    "independent_technical": ["G-10", "G-11", "G-17", "G-18"]
+  },
+  "harness": {
+    "baseline": "RED_FALSE_GREEN_REPRODUCED_6_OF_6",
+    "candidate": "GREEN_FAIL_CLOSED_CANDIDATE_FUNCTION_LEVEL_POSITIVE_PLUS_19_OF_19_MUTANTS",
+    "result_ref": "evidence/intent-fidelity-harness-result.json",
+    "result_sha256": "a03122618645966cb1a2d2eb6df500c2d359b6fe9067d73cdab36badf6c9afde",
+    "not_product_installation": true
+  }
+}

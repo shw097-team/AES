@@ -56,7 +56,7 @@ def normalize_task_spec(task: dict) -> dict:
     rollback_ref = require_str(task.get("rollback_ref"), "TASK_SPEC_INVALID", f"{tid}.rollback_ref")
     expected = require_str(task.get("expected"), "TASK_SPEC_INVALID", f"{tid}.expected")
     scope = _normalize_scope_list(task.get("write_scope", task.get("write_scopes")), tid)
-    return {
+    spec = {
         "task_id": tid,
         "depends_on": [d.strip() for d in dep_raw],
         "lane_id": lane_id,
@@ -66,6 +66,11 @@ def normalize_task_spec(task: dict) -> dict:
         "acceptance_ref": acceptance_ref,
         "rollback_ref": rollback_ref,
     }
+    for key in ("intent_ledger_digest", "intent_projection_id",
+                "intent_delta_digest", "intent_legacy"):
+        if key in task and task[key] is not None:
+            spec[key] = task[key]
+    return spec
 
 
 def _normalize_plan(plan_doc: dict, mission_id: str, goal_id: str, actor: str,
@@ -108,6 +113,16 @@ def _normalize_plan(plan_doc: dict, mission_id: str, goal_id: str, actor: str,
         "actor": actor,
         "created_at": utcnow(),
     }
+    for key in ("intent_ledger_digest", "intent_projection_id",
+                "intent_delta_digest", "intent_fidelity", "intent_binding"):
+        if key in plan_doc and plan_doc[key] is not None:
+            rev[key] = plan_doc[key]
+    if isinstance(plan_doc.get("semantic_delta"), dict) and \
+            "intent_delta_digest" not in rev:
+        rev["intent_delta_digest"] = canonical_digest(plan_doc["semantic_delta"])
+    if "intent_delta_digest" in rev and not is_hex64(rev["intent_delta_digest"]):
+        raise AESError("INTENT_DELTA_DIGEST_INVALID",
+                       "intent_delta_digest 必須是 64 hex")
     rev["digest"] = _revision_digest(rev)
     return rev
 

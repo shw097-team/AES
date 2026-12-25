@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "kind": "AES_AMBP_R16_FRESH_INDEPENDENT_REVIEW",
+  "reviewer": "fresh-adversarial-independent-reviewer",
+  "verdict": "REJECT",
+  "blocking": [
+    {
+      "id": "B1",
+      "severity": "blocking",
+      "title": "Required scope/owner normalization was not applied; construction DAG is not directly executable under a single unambiguous owner/path contract",
+      "file_lines": [
+        "workstreams/r16ws/AES/AMBP/r16/dag.tsv:1",
+        "workstreams/r16ws/AES/AMBP/r16/dag.tsv:211",
+        "workstreams/r16ws/AES/AMBP/r16/dag.tsv:219",
+        "workstreams/r16ws/AES/AMBP/r16/dag.tsv:223-227",
+        "workstreams/r16ws/AES/AMBP/r16/bundle/dag.tsv:1",
+        "workstreams/r16ws/AES/AMBP/r16/evidence/R16-DESIGN-LANE-REPORT.md:42",
+        "workstreams/r16ws/AES/AMBP/r16/evidence/R16-DESIGN-LANE-REPORT.md:50",
+        "workstreams/r16ws/AES/AMBP/r16/evidence/R16-ADDITIVE-DESIGN.json:372",
+        "workstreams/r16ws/AES/AMBP/r16/evidence/R16-ADDITIVE-DESIGN.json:377"
+      ],
+      "evidence": "Design lane marks MN-02 and MN-07 REQUIRED and says T209-T235 are single-owner and repo-relative, but actual rows retain composite owners such as PA-ASES Owner+Main, Main+Governance, Validation+Main, Main+Reviewer, and workspace-prefixed scopes such as AES-PA-ASES/..., AES-CKRS/..., AES/.... Root dag.tsv omits owner_repo and bundle dag.tsv has only four columns; T226 combines owner_repo=AES-PA-ASES with a scope that already starts with AES-PA-ASES/, so repo-relative resolution double-prefixes while workspace-cwd resolution is ambiguous.",
+      "minimal_fix": "Rebuild T209-T235 with exactly one accountable owner, explicit owner_repo, and clean repo-relative write_scope tokens; carry owner_repo into canonical root/bundle DAG views or publish and enforce an unambiguous resolution rule; update CR/ownership rows and regenerate bundle/scope receipts."
+    },
+    {
+      "id": "B2",
+      "severity": "blocking",
+      "title": "Validator misses the owner/scope defect and overstates scope_and_ownership PASS",
+      "file_lines": [
+        "workstreams/r16ws/AES/AMBP/r16/validation/validate_r16.py:363-447",
+        "workstreams/r16ws/AES/AMBP/r16/validation/validate_r16.py:379-402",
+        "workstreams/r16ws/AES/AMBP/r16/validation/validate_r16.py:408-413",
+        "workstreams/r16ws/AES/AMBP/r16/evidence/R16-SELF-CHECK.json:checks.scope_and_ownership"
+      ],
+      "evidence": "_scope_check only checks that owner is non-empty and that scopes use known prefixes; it does not reject '+' composite owners, enforce owner_repo, reject outer repo-prefixed child paths, or require repo-relative canonical tokens. The overlap normalizer strips only AES/. Fresh self-check still reports scope_and_ownership.ok=true with no errors, and the 12-mutant harness lacks owner-composition and path-semantic mutants.",
+      "minimal_fix": "Add fail-closed checks for single-token owner, mandatory owner_repo, repo-relative canonical paths, no duplicate repo prefix, and parity across root/bundle/source DAG views; add negative mutants for composite owner, missing owner_repo, prefixed child path, and ambiguous cwd-relative path; regenerate receipts."
+    },
+    {
+      "id": "B3",
+      "severity": "blocking",
+      "title": "Inherited r15 positive/negative planned test paths remain orphaned from task write scopes",
+      "file_lines": [
+        "workstreams/r16ws/AES/AMBP/r16/evidence/R16-ADDITIVE-DESIGN.json:375",
+        "workstreams/r16ws/AES/AMBP/r16/dag.tsv:224",
+        "workstreams/r16ws/AES/AMBP/r16/acceptance/cases.tsv:AC-AES-229..276"
+      ],
+      "evidence": "MN-05 marks the r15 test-ownership gap REQUIRED and identifies 33 files (32 positive/negative test_req_131..146 paths plus final audit). T235 now owns test_ambp_r16_final_audit.py, but T223 scope at dag.tsv:224 lists only r16-specific files and no task write_scope contains the 32 planned v1/tests/test_req_131..146_positive.py or _negative.py paths. Validator checks planned-node format/non-existence but not planned-path ownership coverage.",
+      "minimal_fix": "Assign all 32 r15 positive/negative planned test files (and required helpers) explicitly to T223 or a dedicated AES validation task with matching owner_repo and dependency ordering; enforce in validator that every planned test path is covered by exactly one compatible task scope; rerun positive and negative validation."
+    }
+  ],
+  "nonblocking": [
+    {
+      "id": "N1",
+      "severity": "non-blocking",
+      "title": "Research-run progress metadata is stale relative to produced artifacts",
+      "file_lines": [
+        "research/aes-ambp-r16-upgrade-2026-12-24/TASKS.md:3-10",
+        "research/aes-ambp-r16-upgrade-2026-12-24/DAG.tsv:2-9"
+      ],
+      "evidence": "All T01-T08 checkboxes remain unchecked; DAG.tsv shows T01 IN_PROGRESS and T02-T08 PENDING even though T02-T05 artifacts and receipts exist and T06 review is in progress.",
+      "minimal_fix": "Update TASKS.md and DAG.tsv statuses at each completed loop gate; leave T06/T07/T08 pending until review and push/readback actually finish."
+    }
+  ],
+  "checked_files": [
+    "workstreams/r16ws/AES/src/aes/full_scope.py (uncommitted diff)",
+    "workstreams/r16ws/AES/v1/tests/test_ambp_r16_upgrade.py",
+    "workstreams/r16ws/AES/AMBP/r16/README.md",
+    "workstreams/r16ws/AES/AMBP/r16/GOAL.md",
+    "workstreams/r16ws/AES/AMBP/r16/IMPLEMENTATION-ENTRY.md",
+    "workstreams/r16ws/AES/AMBP/r16/MASTER-BLUEPRINT.md",
+    "workstreams/r16ws/AES/AMBP/r16/sources.json",
+    "workstreams/r16ws/AES/AMBP/r16/dag.tsv",
+    "workstreams/r16ws/AES/AMBP/r16/acceptance/cases.tsv",
+    "workstreams/r16ws/AES/AMBP/r16/TRACEABILITY.tsv",
+    "workstreams/r16ws/AES/AMBP/r16/blueprint/01-intent-outcomes.md",
+    "workstreams/r16ws/AES/AMBP/r16/blueprint/02-domain-requirements.md",
+    "workstreams/r16ws/AES/AMBP/r16/blueprint/03-architecture-contracts.md",
+    "workstreams/r16ws/AES/AMBP/r16/blueprint/04-implementation-verification.md",
+    "workstreams/r16ws/AES/AMBP/r16/bundle/bundle.json",
+    "workstreams/r16ws/AES/AMBP/r16/bundle/dag.tsv",
+    "workstreams/r16ws/AES/AMBP/r16/bundle/packs/01-intent-outcomes.md",
+    "workstreams/r16ws/AES/AMBP/r16/bundle/packs/02-domain-requirements.md",
+    "workstreams/r16ws/AES/AMBP/r16/bundle/packs/03-architecture-contracts.md",
+    "workstreams/r16ws/AES/AMBP/r16/bundle/packs/04-implementation-verification.md",
+    "workstreams/r16ws/AES/AMBP/r16/full_scope_spec.json",
+    "workstreams/r16ws/AES/AMBP/r16/full_scope/scope.json",
+    "workstreams/r16ws/AES/AMBP/r16/full_scope/oracle-lock.json",
+    "workstreams/r16ws/AES/AMBP/r16/governance/CR-REGISTER.md",
+    "workstreams/r16ws/AES/AMBP/r16/governance/CR-REGISTER.tsv",
+    "workstreams/r16ws/AES/AMBP/r16/governance/OWNERSHIP-ENFORCEMENT.json",
+    "workstreams/r16ws/AES/AMBP/r16/governance/OWNERSHIP-ENFORCEMENT.md",
+    "workstreams/r16ws/AES/AMBP/r16/governance/R16-CHANGE-REQUESTS.tsv",
+    "workstreams/r16ws/AES/AMBP/r16/governance/R16-DECISION-RECORDS.json",
+    "workstreams/r16ws/AES/AMBP/r16/evidence/OWNER-INTENT-ANCHORS.json",
+    "workstreams/r16ws/AES/AMBP/r16/evidence/R14-BASELINE-MANIFEST.json",
+    "workstreams/r16ws/AES/AMBP/r16/evidence/R16-SOURCE-MANIFEST.json",
+    "workstreams/r16ws/AES/AMBP/r16/evidence/R16-SELF-CHECK.json",
+    "workstreams/r16ws/AES/AMBP/r16/evidence/R16-NEGATIVE-TESTS.json",
+    "workstreams/r16ws/AES/AMBP/r16/evidence/R16-PA-COMPILE-RECEIPT.json",
+    "workstreams/r16ws/AES/AMBP/r16/evidence/R16-PA-BUNDLE-VALIDATION.json",
+    "workstreams/r16ws/AES/AMBP/r16/evidence/R16-FULL-SCOPE-BUILD.json",
+    "workstreams/r16ws/AES/AMBP/r16/evidence/R16-ADDITIVE-DESIGN.json",
+    "workstreams/r16ws/AES/AMBP/r16/evidence/R16-DESIGN-LANE-REPORT.md",
+    "workstreams/r16ws/AES/AMBP/r16/validation/validate_r16.py",
+    "workstreams/r16ws/AES/AMBP/r14/sources.json",
+    "workstreams/r16ws/AES/AMBP/r14/acceptance/cases.tsv",
+    "workstreams/r16ws/AES/AMBP/r14/dag.tsv",
+    "workstreams/r16ws/AES/AMBP/r14/TRACEABILITY.tsv",
+    "workstreams/r16ws/AES/AMBP/r14/TOOLCHAIN-REGISTRY.json",
+    "workstreams/r16ws/AES/AMBP/r16/WORKSTREAMS.tsv",
+    "workstreams/r16ws/AES/AMBP/r16/WORKSTREAMS-EVIDENCE.tsv",
+    "research/aes-ambp-r16-upgrade-2026-12-24/GOAL.md",
+    "research/aes-ambp-r16-upgrade-2026-12-24/PLAN.md",
+    "research/aes-ambp-r16-upgrade-2026-12-24/TASKS.md",
+    "research/aes-ambp-r16-upgrade-2026-12-24/DAG.tsv",
+    "research/aes-ambp-r16-upgrade-2026-12-24/lanes/intent/report.md",
+    "research/aes-ambp-r16-upgrade-2026-12-24/lanes/intent/extract_owner_intent.py",
+    "research/aes-ambp-r16-upgrade-2026-12-24/lanes/intent/owner_intent_anchors.json",
+    "research/aes-ambp-r16-upgrade-2026-12-24/lanes/design/report.md",
+    "research/aes-ambp-r16-upgrade-2026-12-24/lanes/design/r16-additive-design.json",
+    "research/aes-ambp-r16-upgrade-2026-12-24/scripts/build_r16.py",
+    "research/aes-ambp-r16-upgrade-2026-12-24/scripts/validate_r16.py"
+  ],
+  "commands_run": [
+    {
+      "cwd": "workstreams/r16ws/AES",
+      "command": "python -B AMBP/r16/validation/validate_r16.py --root .",
+      "exit_code": 0,
+      "result": "PASS; error_count=0; receipt_digest=82f67ce685073ef4766ed2dc4efffcd7ecb4f53f82b561bc0b3dc45866bae5c9"
+    },
+    {
+      "cwd": "workstreams/r16ws/AES",
+      "command": "python -B AMBP/r16/validation/validate_r16.py --root . --negative-tests",
+      "exit_code": 0,
+      "result": "PASS; error_count=0; 12/12 mutants rejected; receipt_digest=e86246ddf13541859d9221a6615180eae8ab95eaa34aa4bcd761cb94e241f80c"
+    },
+    {
+      "cwd": "workstreams/r16ws/AES",
+      "command": "PYTHONDONTWRITEBYTECODE=1 python -B -m pytest -p no:cacheprovider v1/tests/test_ambp_r16_upgrade.py -q",
+      "exit_code": 0,
+      "result": "3 passed"
+    },
+    {
+      "cwd": "AES_Workspace",
+      "command": "read-only Python stdin audits: r14 manifest/prefix comparison; r15 inheritance comparison; bundle/scope/oracle/source-manifest hash recomputation; planned-status and scope coverage checks; CR/workstream checks",
+      "exit_code": 0,
+      "result": "r14 34/34 manifest valid; r14 130/208/228 preserved; r15 16/17/48 preserved with intended redirects; bundle/scope/oracle/source hashes consistent; scope/planned-test ownership blockers found (B1-B3)"
+    },
+    {
+      "cwd": "AES_Workspace",
+      "command": "read-only Python stdin audit: re-read both raw rollout JSONL files and verify all 9 Owner anchors plus O-R15 exclusion",
+      "exit_code": 0,
+      "result": "9/9 anchors verified for line hash, raw/redacted hash, bytes, timestamp, ordinal, role; O-R15 not present as Owner anchors"
+    }
+  ],
+  "claim_ceiling": "TEST_ENV_ONLY; read-only independent review; PA compiler CLI not re-run in this interrupted turn; host_authenticity_verified=false"
+}

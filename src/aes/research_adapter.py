@@ -16,9 +16,9 @@ from .control_ledger import (bump_revision, canonical_digest, is_hex64,
 from .orchestration import AESError
 from .host_adapter import CLAIM_CEILING
 
-CKRS_VERSION = "0.7.0"
-CKRS_BASELINE_TREE = "266f35a8d579ba48bb667f7e7101d6f627ef1852d0e895259edb031995924f7b"
-CKRS_CANDIDATE_TREE = "266f35a8d579ba48bb667f7e7101d6f627ef1852d0e895259edb031995924f7b"
+CKRS_VERSION = "0.8.0"
+CKRS_BASELINE_TREE = "d793fa13f4194564b182e7b8cc41d26418d9a31d992ab5e80ac2aaa94347fa52"
+CKRS_CANDIDATE_TREE = "d793fa13f4194564b182e7b8cc41d26418d9a31d992ab5e80ac2aaa94347fa52"
 LEGACY_NAMES = (
     "research-gate.json", "goal-card.json", "execplan.json",
     "host-activation.json", "host-activation-probe.json", "host-completion.json",
@@ -52,7 +52,7 @@ def ckrs_identity(ckrs_root: str | Path | None = None, *,
         raise AESError("CKRS_IDENTITY_INVALID", f"CKRS version JSON 無效：{exc}") from exc
     if (data.get("name") != "ckrs" or data.get("version") != CKRS_VERSION
             or data.get("runtime_dependency_on_pa_ases") is not False):
-        raise AESError("CKRS_IDENTITY_INVALID", "CKRS 不是 v0.7.0 或依賴 PA-ASES")
+        raise AESError("CKRS_IDENTITY_INVALID", "CKRS 不是 v0.8.0 或依賴 PA-ASES")
     tree = data.get("plugin_tree_sha256")
     if not is_hex64(tree):
         raise AESError("CKRS_IDENTITY_INVALID", "plugin_tree_sha256 無效")
@@ -76,7 +76,11 @@ def _file_sha(p: Path) -> str:
 
 def create_request(out_dir: str | Path, question: str, scope_json: str | Path | dict | None = None,
                    *, mission_id: str | None = None, request_id: str | None = None,
-                   ckrs_root: str | Path | None = None, state_path: str | Path | None = None) -> dict:
+                   ckrs_root: str | Path | None = None, state_path: str | Path | None = None,
+                   intent_ledger: dict | None = None,
+                   intent_projection_id: str | None = None,
+                   intent_derived_from: dict | None = None,
+                   intent_binding_required: bool = False) -> dict:
     question = require_str(question, "RESEARCH_REQUEST_INVALID", "question")
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -128,6 +132,21 @@ def create_request(out_dir: str | Path, question: str, scope_json: str | Path | 
         "brief_digest": brief_digest,
         "policy_binding": identity,
     }
+    if intent_ledger is not None or intent_binding_required or \
+            intent_projection_id or intent_derived_from:
+        if intent_ledger is None:
+            raise AESError("INTENT_LEDGER_MISSING",
+                           "intent-bound ResearchRequest 需要 PA intent ledger")
+        from .intent_binding_v1 import validate_intent_ledger
+        validation = validate_intent_ledger(intent_ledger)
+        body["intent_ledger_digest"] = validation["ledger_digest"]
+        if intent_projection_id is not None:
+            body["intent_projection_id"] = intent_projection_id
+        if intent_derived_from is not None:
+            body["derived_from"] = intent_derived_from
+        from .intent_binding_v1 import validate_research_request_intent
+        binding = validate_research_request_intent(body, intent_ledger, strict=True)
+        body["intent_binding_digest"] = binding["binding_digest"]
     body["request_digest"] = canonical_digest(body)
     body["created_at"] = utcnow()
     if state_path is not None:
@@ -346,7 +365,12 @@ def collect_handoff(state_path: str | Path | None, run_dir: str | Path, *,
                     lane_id: str = "research-lane", task_id: str | None = None,
                     task_input_digest: str | None = None,
                     task_expected_digest: str | None = None,
-                    evidence_ref: str | None = None) -> dict:
+                    evidence_ref: str | None = None,
+                    intent_ledger: dict | None = None,
+                    intent_projection_id: str | None = None,
+                    freeze_markers: list[str] | None = None,
+                    decision_pending: list[str] | None = None,
+                    intent_binding_required: bool = False) -> dict:
     request_id = require_str(request_id, "HANDOFF_INVALID", "request_id")
     mission_id = require_str(mission_id, "HANDOFF_INVALID", "mission_id")
     require_hex64(goal_digest, "HANDOFF_INVALID", "goal_digest")
@@ -445,6 +469,18 @@ def collect_handoff(state_path: str | Path | None, run_dir: str | Path, *,
         "host_authenticity_verified": False,
         "created_at": utcnow(),
     }
+    if intent_ledger is not None or intent_binding_required:
+        if intent_ledger is None:
+            raise AESError("INTENT_LEDGER_MISSING",
+                           "intent-bound handoff 需要 PA intent ledger")
+        from .intent_handoff_v1 import create_handoff_capsule, attach_capsule_to_handoff
+        capsule = create_handoff_capsule(
+            intent_ledger, projection_id=intent_projection_id,
+            freeze_markers=freeze_markers, decision_pending=decision_pending,
+        )
+        handoff = attach_capsule_to_handoff(handoff, capsule)
+    else:
+        handoff["intent_fidelity"] = "UNVERIFIED_LEGACY"
     handoff["handoff_id"] = "res-" + canonical_digest({
         k: handoff[k] for k in ("request_id", "mission_id", "plan_id", "plan_revision",
                                  "plan_digest", "lane_id", "brief_digest", "manifest_digest")
@@ -470,7 +506,9 @@ def collect_handoff(state_path: str | Path | None, run_dir: str | Path, *,
 
 
 def verify_handoff(handoff: dict, *, state_path: str | Path | None = None,
-                   run_dir: str | Path | None = None) -> dict:
+                   run_dir: str | Path | None = None,
+                   intent_ledger: dict | None = None,
+                   intent_binding_required: bool = False) -> dict:
     if not isinstance(handoff, dict) or handoff.get("kind") != "CKRSResearchHandoff":
         raise AESError("HANDOFF_INVALID", "需要 CKRSResearchHandoff")
     if handoff.get("schema_version") != 1 or handoff.get("ok") is not True:
@@ -555,6 +593,11 @@ def verify_handoff(handoff: dict, *, state_path: str | Path | None = None,
         raise AESError("HANDOFF_INVALID", "手動研究 handoff 不得宣稱語義品質 PASS")
     if handoff.get("jit_status") != "COMPLETE":
         raise AESError("HANDOFF_INVALID", "jit_status 必須 COMPLETE")
+    if handoff.get("handoff_intent_capsule") is not None or intent_binding_required:
+        from .intent_handoff_v1 import validate_handoff_intent
+        validate_handoff_intent(handoff, ledger=intent_ledger, strict=True)
+    elif handoff.get("intent_fidelity") not in (None, "UNVERIFIED_LEGACY"):
+        raise AESError("HANDOFF_INVALID", "legacy handoff 不得標稱 bound/verified")
     if state_path is not None:
         state_file, con = _open_state(state_path)
         try:

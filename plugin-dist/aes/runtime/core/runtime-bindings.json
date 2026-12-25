@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "kind": "AES_CHILD_RUNTIME_BINDINGS",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "owners": {
+    "AES-CKRS": {
+      "runtime_root": "scripts/ckrs_runtime",
+      "required_modules": ["__init__.py", "knowledge_v1.py", "knowledge_cli.py", "builtin.py"]
+    },
+    "AES-PA-ASES": {
+      "runtime_root": "src/pa_ases",
+      "required_modules": ["v1_common.py", "oirp_v1.py", "compiler_v1.py", "sbb_v1.py", "fde_v1.py", "delivery_v1.py", "assure_v1.py"]
+    }
+  },
+  "source_of_truth": "core/AES.lock.json + owner plugin.json/runtime.json"
+}

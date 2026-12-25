@@ -24,23 +24,23 @@ def _rows() -> dict[str, list[str]]:
 
 
 def test_r8_identity_and_authorization():
-    assert __version__ == "1.0.0"
-    assert AMBP_REVISION == "2026.12.23-r14"
+    assert __version__ == "1.1.0"
+    assert AMBP_REVISION == "2026.12.25-r18-fullstack-construction-closure"
     prof = load_profile(ROOT)
-    assert prof["product_version"] == "1.0.0"
-    assert prof["ambp_revision"] == "2026.12.23-r14"
+    assert prof["product_version"] == "1.1.0"
+    assert prof["ambp_revision"] == "2026.12.25-r18-fullstack-construction-closure"
     assert prof["r2_p8_status"] == "IMPLEMENTED_LOCAL_TESTED"
     assert prof["plugin_bindings"] == {
-        "pa-ases-blueprint-compiler": "0.5.0",
-        "pa-ases-fde-stack": "0.4.0",
-        "ckrs": "0.7.0",
+        "pa-ases-blueprint-compiler": "0.6.0",
+        "pa-ases-fde-stack": "0.5.0",
+        "ckrs": "0.8.0",
     }
     lock = json.loads(_text(ROOT / "core" / "AES.lock.json"))
     a = lock["components"]["AES"]
-    assert lock["status"] == "RELEASED_V1_0_0_LOOP1_LOCAL_TEST_ENV_ONLY"
-    assert a["version"] == "1.0.0" and a["ambp_revision"] == "2026.12.23-r14"
-    assert a["release_status"] == "RELEASED_V1_0_0_LOOP1_LOCAL_TEST_ENV_ONLY"
-    assert a["release_tag"] == "v1.0.0"
+    assert lock["status"] == "HOLD_NO_RELEASE_AMBP_R18_CANDIDATE"
+    assert a["version"] == "1.1.0" and a["ambp_revision"] == "2026.12.25-r18-fullstack-construction-closure"
+    assert a["release_status"] == "HOLD_NO_RELEASE"
+    assert a["release_tag"] == "v1.1.0"
     assert a["r2_p8_status"] == "IMPLEMENTED_LOCAL_TESTED"
     assert "R2_P8_IMPLEMENTED_LOCAL_TESTED" in a["r2_target_status"]
     assert (AMBP / "OWNER-AUTHORIZATION-2026-12-21-r10.md").is_file()
@@ -158,13 +158,13 @@ def test_r8_bundle_lock_and_runtime_sync():
                  "closure.py", "tool_realization.py", "capability_routing.py", "purpose.py"):
         assert (rt / "src" / "aes" / name).read_bytes() == (ROOT / "src" / "aes" / name).read_bytes()
     manifest = json.loads(_text(PLUGIN / "plugin.json"))
-    assert manifest["version"] == "1.0.0"
+    assert manifest["version"] == "1.1.0"
 
 
 def test_r8_tree_pin_reconciliation(ckrs_series_root):
     prof = load_profile(ROOT)
     assert prof["ckrs_plugin_tree_sha256"] == (
-        "266f35a8d579ba48bb667f7e7101d6f627ef1852d0e895259edb031995924f7b"
+        "d793fa13f4194564b182e7b8cc41d26418d9a31d992ab5e80ac2aaa94347fa52"
     )
     tool = _text(AMBP / "r8" / "TOOLCHAIN-COVERAGE.tsv")
     for token in ("6fbabda2", "0972acb7", "b5a4a6a7", "1ba016ff", "6ec12a4d"):

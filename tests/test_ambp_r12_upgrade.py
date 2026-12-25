@@ -943,7 +943,7 @@ def test_r12_external_trust_anchor_rejects_reseal_tamper():
 
 
 def test_r12_release_version_manifest_evidence_and_history():
-    assert __version__ == "1.0.0" and AMBP_REVISION == "2026.12.23-r14"
+    assert __version__ == "1.1.0" and AMBP_REVISION == "2026.12.25-r18-fullstack-construction-closure"
     prof = json.loads((ROOT / "core/profiles/aes-joint.json").read_text(encoding="utf-8"))
     assert prof["product_version"] == __version__ and prof["ambp_revision"] == AMBP_REVISION
     lock = json.loads((ROOT / "core/AES.lock.json").read_text(encoding="utf-8"))

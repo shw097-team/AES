@@ -30,9 +30,28 @@ def _errors(rec) -> list[str]:
     return list(rec.get("errors") or [])
 
 
+def _assert_r17_historical_superseded(rec):
+    """r17's immutable baseline stays PLANNED; r18 closes the 78 ACs.
+
+    Once the owner-repo tests exist, the historical r17 validator is expected
+    to report exactly the 78 PLANNED_TEST_ALREADY_EXISTS items.  All other
+    r17 checks and the additive r18 closure receipt must still be green.
+    """
+    errs = _errors(rec)
+    assert rec["ok"] is False and len(errs) == 78
+    assert all(e.startswith("status_honesty:PLANNED_TEST_ALREADY_EXISTS:") for e in errs)
+    for name, check in rec["checks"].items():
+        if name == "status_honesty":
+            continue
+        assert check["ok"] is True, (name, check.get("errors"))
+    closure = json.loads((REPO / "AMBP/r18/evidence/R18-CLOSURE-RECEIPT.json").read_text(encoding="utf-8"))
+    assert closure["ok"] is True and closure["closed_product_acceptance"] == 78
+    assert closure["closed_construction_crs"] == 26
+
+
 def test_req_157_positive():
     rec = _module().validate(root=REPO)
-    assert rec["ok"] is True, rec["errors"][:20]
+    _assert_r17_historical_superseded(rec)
     assert rec["revision"] == "2026.12.25-r17-fullstack-audit-remediated-construction"
     chk = rec["checks"]
     assert chk["lineage_and_counts"]["counts"] == {
@@ -135,7 +154,7 @@ def test_req_158_negative():
 def test_req_158_audit():
     mod = _module()
     rec = mod.validate(root=REPO)
-    assert rec["ok"] is True
+    _assert_r17_historical_superseded(rec)
     mirror = mod.read_json(REPO / "AMBP/r17/R17-MIRROR-SYNC.json")
     assert mirror["immutable"]["r16_tree_digest"] == mod.R16_TREE_DIGEST
     assert len(mirror["pairs"]) == 4 and all(p["equal"] for p in mirror["pairs"])
@@ -150,7 +169,7 @@ def test_req_158_audit():
 def test_req_159_positive():
     mod = _module()
     rec = mod.validate(root=REPO)
-    assert rec["ok"] is True
+    _assert_r17_historical_superseded(rec)
     rows = mod.read_tsv(REPO / "AMBP/r17/acceptance/cases.tsv")
     assert len(rows) == 315
     assert [r["case_id"] for r in rows[228:306]] == [f"AC-AES-{i}" for i in range(229, 307)]
@@ -193,7 +212,7 @@ def test_req_159_negative():
 def test_req_159_audit():
     mod = _module()
     rec = mod.validate(root=REPO)
-    assert rec["ok"] is True
+    _assert_r17_historical_superseded(rec)
     gap = mod.read_json(REPO / "AMBP/r17/evidence/R17-GAP-REGISTER.json")
     req_ids = {r["id"] for r in mod.read_json(REPO / "AMBP/r17/sources.json")["requirements"]}
     assert gap["status"] == "CLOSED_BY_R17_AUDIT"

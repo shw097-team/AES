@@ -165,6 +165,20 @@ def build_parser() -> argparse.ArgumentParser:
     pd.add_argument("--root", default=None)
     pd.add_argument("--ckrs-root", default=None,
                     help="可選：CKRS plugin 根目錄；唯讀跑 version 核對 0.6.0/tree")
+    pd.add_argument("--intent-ledger", default=None,
+                    help="可選：PA intent ledger JSON；驗證 intent_fidelity")
+
+    iv = sub.add_parser("intent-verify", help="驗證 PA intent ledger 與 Goal/Plan/Request 綁定")
+    iv.add_argument("--ledger", required=True)
+    iv.add_argument("--goal-card", default=None)
+    iv.add_argument("--plan", default=None)
+    iv.add_argument("--request", default=None)
+    iv.add_argument("--out", default=None)
+
+    hv = sub.add_parser("handoff-verify", help="驗證自足 HandoffIntentCapsule")
+    hv.add_argument("--handoff", required=True)
+    hv.add_argument("--ledger", default=None)
+    hv.add_argument("--out", default=None)
 
     hp = sub.add_parser("host-probe", help="以工具清單探測宿主能力（非 host 認證）")
     src = hp.add_mutually_exclusive_group(required=True)
@@ -614,7 +628,7 @@ def _dispatch(args) -> dict:
         else:
             checks["ckrs_live_binding"] = {
                 "ok": None, "checked": False, "status": "NOT_PROVIDED",
-                "note": "pass --ckrs-root to verify live ckrs@0.7.0 version/tree",
+                "note": "pass --ckrs-root to verify live ckrs@0.8.0 version/tree",
             }
         workspace = root.parent
         if (workspace / "AES-PA-ASES").is_dir() and (workspace / "AES-CKRS").is_dir():
@@ -639,8 +653,49 @@ def _dispatch(args) -> dict:
                 "note": "live plugin bindings are checked from the AES workspace root",
             }
         checks["version"] = {"ok": True, "version": __version__, "ambp_revision": AMBP_REVISION}
+        if getattr(args, "intent_ledger", None):
+            try:
+                from .intent_binding_v1 import load_intent_ledger, validate_intent_ledger
+                ledger_doc = load_intent_ledger(args.intent_ledger)
+                iv = validate_intent_ledger(ledger_doc)
+                checks["intent_fidelity"] = {
+                    "ok": True, "status": "VALID",
+                    "ledger_digest": iv["ledger_digest"],
+                    "active_atom_count": iv["active_atom_count"],
+                }
+            except AESError as exc:
+                checks["intent_fidelity"] = {
+                    "ok": False, "status": "FAIL", "error": exc.code,
+                    "message": exc.message,
+                }
+                ok = False
+        else:
+            checks["intent_fidelity"] = {
+                "ok": None, "status": "UNVERIFIED_LEGACY",
+                "note": "no --intent-ledger supplied; legacy artifacts remain read-only",
+            }
         return {"ok": ok, "checks": checks,
                 "limitations": ["doctor is read-only and structural; no host attestation or formal qualification"]}
+    if cmd == "intent-verify":
+        from .intent_binding_v1 import (load_intent_ledger, trace_intent_chain,
+                                        validate_goal_card_intent,
+                                        validate_plan_intent,
+                                        validate_research_request_intent)
+        ledger_doc = load_intent_ledger(args.ledger)
+        goal = _read_json(args.goal_card) if args.goal_card else None
+        plan = _read_json(args.plan) if args.plan else None
+        req = _read_json(args.request) if args.request else None
+        result = trace_intent_chain(goal, plan, req, ledger_doc)
+        _write_out(result, args.out)
+        return result
+    if cmd == "handoff-verify":
+        from .intent_handoff_v1 import validate_handoff_intent
+        from .intent_binding_v1 import load_intent_ledger
+        handoff_doc = _read_json(args.handoff)
+        ledger_doc = load_intent_ledger(args.ledger) if args.ledger else None
+        result = validate_handoff_intent(handoff_doc, ledger=ledger_doc, strict=True)
+        _write_out(result, args.out)
+        return result
     if cmd == "host-probe":
         raw = Path(args.tools_file).read_text(encoding="utf-8-sig") if args.tools_file else args.tools_json
         try:

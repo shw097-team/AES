@@ -78,7 +78,7 @@ def _full_ledger(contract, subject="a" * 64, oracle="b" * 64):
 
 # AC-AES-98 / AC-AES-99
 def test_r10_toolchain_registry_real():
-    assert __version__ == "1.0.0" and AMBP_REVISION == "2026.12.23-r14"
+    assert __version__ == "1.1.0" and AMBP_REVISION == "2026.12.25-r18-fullstack-construction-closure"
     reg = json.loads(_text(ROOT / "core" / "toolchains" / "r14-toolchain.json"))
     assert reg["kind"] == "AES_TOOLCHAIN_REALIZATION"
     assert reg["ambp_revision"] == "2026.12.23-r14" and reg["version"] == "1.0.0"
@@ -498,7 +498,7 @@ def test_r10_release_sync_and_evidence():
     plugin = ROOT / "plugin-dist" / "aes"
     man = json.loads(_text(plugin / "plugin.json"))
     overlay = json.loads(_text(plugin / ".codex-plugin" / "plugin.json"))
-    assert man["version"] == "1.0.0" and overlay["version"] == "1.0.0"
+    assert man["version"] == "1.1.0" and overlay["version"] == "1.1.0"
     rt = plugin / "runtime"
     assert "1.0.0" in _text(rt / "src" / "aes" / "__init__.py")
     assert "2026.12.23-r14" in _text(rt / "src" / "aes" / "__init__.py")
@@ -521,10 +521,10 @@ def test_r10_release_sync_and_evidence():
     lock = json.loads(_text(ROOT / "core" / "AES.lock.json"))
     bundle = json.loads(_text(AMBP / "bundle" / "bundle.json"))
     a = lock["components"]["AES"]
-    assert a["version"] == "1.0.0" and a["ambp_revision"] == "2026.12.23-r14"
+    assert a["version"] == "1.1.0" and a["ambp_revision"] == "2026.12.25-r18-fullstack-construction-closure"
     assert a["ambp_bundle_digest"] == bundle["bundle_digest"]
     assert a["ambp_bundle_content_digest"] == bundle["content_digest"]
-    assert lock["ambp_upgrade"]["revision"] == "2026.12.23-r14"
+    assert lock["ambp_upgrade"]["revision"] == "2026.12.25-r18-fullstack-construction-closure"
     assert "CR-V1-01..20" in lock["ambp_upgrade"]["cr"] or "CR-AES-029" in lock["ambp_upgrade"]["cr"]
     archive = ROOT / "release" / "aes-1.0.0-plugin.zip"
     assert archive.is_file()

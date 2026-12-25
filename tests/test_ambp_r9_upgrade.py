@@ -66,11 +66,11 @@ def _full_ledger(contract):
 
 # AC-AES-78
 def test_r9_identity_profile_and_purpose(tmp_path):
-    assert __version__ == "1.0.0" and AMBP_REVISION == "2026.12.23-r14"
+    assert __version__ == "1.1.0" and AMBP_REVISION == "2026.12.25-r18-fullstack-construction-closure"
     prof = load_profile(ROOT)
-    assert prof["product_version"] == "1.0.0"
-    assert prof["ambp_revision"] == "2026.12.23-r14"
-    assert prof["runtime"] == "V100_FULLSTACK_R14_IMPLEMENTED_LOCAL_TESTED"
+    assert prof["product_version"] == "1.1.0"
+    assert prof["ambp_revision"] == "2026.12.25-r18-fullstack-construction-closure"
+    assert prof["runtime"] == "V110_FULLSTACK_R18_IMPLEMENTED_LOCAL_TESTED"
     assert prof["purpose"]["id"] == "PERSONAL_PRIVATE_COMMUNITY"
     assert prof["nonblocking"] == ["OWNER_WORK_LICENSE_SELECTION",
                                    "EXTERNAL_INDEPENDENT_EVALUATION", "J5_HOST_SIGNATURE"]
@@ -78,7 +78,7 @@ def test_r9_identity_profile_and_purpose(tmp_path):
     assert prof["capability_routing"]["statuses"] == list(capability_routing.STATUSES)
     assert len(prof["tool_realization"]["policies"]) == 7
     assert prof["closure"]["contract"] == "AES_RCC_CLOSURE_CONTRACT"
-    assert prof["claim_status"]["formal_release"] == "RELEASED_V1_0_0_LOOP1_LOCAL_TEST_ENV_ONLY"
+    assert prof["claim_status"]["formal_release"] == "HOLD_NO_RELEASE_AMBP_R18_CANDIDATE"
     base = json.loads(_text(ROOT / "core" / "profiles" / "aes-joint.json"))
     for name, mutate in (
         ("bad-purpose", lambda d: d["purpose"].__setitem__("id", "ENTERPRISE")),
@@ -675,7 +675,7 @@ def test_r9_plugin_dist_lock_release_sync():
     plugin = ROOT / "plugin-dist" / "aes"
     man = json.loads(_text(plugin / "plugin.json"))
     overlay = json.loads(_text(plugin / ".codex-plugin" / "plugin.json"))
-    assert man["version"] == "1.0.0" and overlay["version"] == "1.0.0"
+    assert man["version"] == "1.1.0" and overlay["version"] == "1.1.0"
     rt = plugin / "runtime"
     assert "1.0.0" in _text(rt / "src" / "aes" / "__init__.py")
     assert "2026.12.23-r14" in _text(rt / "src" / "aes" / "__init__.py")
@@ -693,12 +693,12 @@ def test_r9_plugin_dist_lock_release_sync():
     lock = json.loads(_text(ROOT / "core" / "AES.lock.json"))
     bundle = json.loads(_text(AMBP / "bundle" / "bundle.json"))
     a = lock["components"]["AES"]
-    assert a["version"] == "1.0.0" and a["ambp_revision"] == "2026.12.23-r14"
+    assert a["version"] == "1.1.0" and a["ambp_revision"] == "2026.12.25-r18-fullstack-construction-closure"
     assert a["ambp_bundle_digest"] == bundle["bundle_digest"]
     assert a["ambp_bundle_content_digest"] == bundle["content_digest"]
-    assert lock["ambp_upgrade"]["revision"] == "2026.12.23-r14"
+    assert lock["ambp_upgrade"]["revision"] == "2026.12.25-r18-fullstack-construction-closure"
     assert "CR-V1-01..20" in lock["ambp_upgrade"]["cr"] or "CR-AES-029" in lock["ambp_upgrade"]["cr"]
-    archive = ROOT / "release" / "aes-1.0.0-plugin.zip"
+    archive = ROOT / "release" / "aes-1.1.0-plugin.zip"
     assert archive.is_file()
     with zipfile.ZipFile(archive) as zf:
         names = set(zf.namelist())
@@ -709,7 +709,7 @@ def test_r9_plugin_dist_lock_release_sync():
         assert "aes/runtime/AMBP/bundle/bundle.json" in names
         assert all(n == "aes/" or n.startswith("aes/") for n in names)
         assert not any("__pycache__" in n or n.endswith(".pyc") for n in names)
-        assert json.loads(zf.read("aes/plugin.json"))["version"] == "1.0.0"
+        assert json.loads(zf.read("aes/plugin.json"))["version"] == "1.1.0"
     # historical release ZIP bytes preserved
     old = ROOT / "release" / "aes-0.7.0-plugin.zip"
     assert old.is_file() and old.stat().st_size == 168787

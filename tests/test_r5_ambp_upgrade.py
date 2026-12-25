@@ -23,32 +23,32 @@ def _bundle_text() -> str:
 def test_version_profile_lock_and_status_separation():
     from importlib.metadata import PackageNotFoundError, version
 
-    assert __version__ == "1.0.0"
-    assert AMBP_REVISION == "2026.12.23-r14"
+    assert __version__ == "1.1.0"
+    assert AMBP_REVISION == "2026.12.25-r18-fullstack-construction-closure"
     p = load_profile(ROOT)
-    assert p["product_version"] == "1.0.0"
-    assert p["ambp_revision"] == "2026.12.23-r14"
+    assert p["product_version"] == "1.1.0"
+    assert p["ambp_revision"] == "2026.12.25-r18-fullstack-construction-closure"
     assert p["claim_status"] == {
         "native_plan_e2e": "LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION",
-        "formal_release": "RELEASED_V1_0_0_LOOP1_LOCAL_TEST_ENV_ONLY",
+        "formal_release": "HOLD_NO_RELEASE_AMBP_R18_CANDIDATE",
     }
     try:
         dist = version("aes-stack")
     except PackageNotFoundError:
         dist = None
     if dist is not None:
-        assert dist == "1.0.0"
-    assert 'version = "1.0.0"' in _text(ROOT / "pyproject.toml")
+        assert dist == "1.1.0"
+    assert 'version = "1.1.0"' in _text(ROOT / "pyproject.toml")
     lock = json.loads(_text(ROOT / "core" / "AES.lock.json"))
     bundle = json.loads(_text(AMBP / "bundle" / "bundle.json"))
     a = lock["components"]["AES"]
-    assert a["version"] == "1.0.0"
-    assert a["ambp_revision"] == "2026.12.23-r14"
+    assert a["version"] == "1.1.0"
+    assert a["ambp_revision"] == "2026.12.25-r18-fullstack-construction-closure"
     assert a["ambp_bundle_digest"] == bundle["bundle_digest"]
     assert a["ambp_bundle_content_digest"] == bundle["content_digest"]
     assert a["governance_status"] == "AMBP_AUTHORIZED_FOR_CONSTRUCTION"
-    assert a["release_status"] == "RELEASED_V1_0_0_LOOP1_LOCAL_TEST_ENV_ONLY"
-    assert a["runtime_status"] == "V100_FULLSTACK_R14_IMPLEMENTED_LOCAL_TESTED"
+    assert a["release_status"] == "HOLD_NO_RELEASE"
+    assert a["runtime_status"] == "V110_FULLSTACK_R18_IMPLEMENTED_LOCAL_TESTED"
     assert "R2_P0_TO_P8_IMPLEMENTED_LOCAL_TESTED" in a["r2_target_status"]
     assert "R2_P7_PG_OWNER_PROMOTED_RELEASED" in a["r2_target_status"]
     assert "R2_P8_IMPLEMENTED_LOCAL_TESTED" in a["r2_target_status"]

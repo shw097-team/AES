@@ -28,7 +28,7 @@ def test_ckrs_candidate_aes_handoff_read_only_and_legacy_rejection(tmp_path):
     out = json.loads(p.stdout)
     assert out["kind"] == "AES_CKRS_V050_HANDOFF"
     assert out["ok"] is True and out["contract_family"] == "ckrs-v0.5.0"
-    assert out["plugin_binding"]["version"] == "0.7.0"
+    assert out["plugin_binding"]["version"] == "0.8.0"
     assert out["plugin_binding"]["runtime_dependency_on_pa_ases"] is False
     assert out["checks"]["no_legacy_0_6_artifacts"] is True
     assert out["digests"]["brief"]

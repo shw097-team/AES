@@ -1,24 +1,24 @@
 {
   "schema_version": 1,
   "kind": "AES_INTEGRATION_LOCK",
-  "status": "RELEASED_V1_0_0_LOOP1_LOCAL_TEST_ENV_ONLY",
-  "as_of": "2026-12-23",
-  "owner_decision": "Owner 2026-12-23 v1.0.0 LOOP: AES 0.11.0 -> 1.0.0; AMBP r12 -> r14; full AES full-stack microrefactor landing; CR-V1-01..20; TEST_ENV_ONLY; host_authenticity_verified=false; CEE DESCRIPTIVE_ONLY; optional external items nonblocking; history immutable.",
+  "status": "HOLD_NO_RELEASE_AMBP_R18_CANDIDATE",
+  "as_of": "2026-12-25",
+  "owner_decision": "Owner authorized full AMBP r17/r18 construction closure; local TEST_ENV_ONLY; no release grant; HOLD_NO_RELEASE; historical bytes immutable.",
   "components": {
     "AES": {
-      "version": "1.0.0",
-      "ambp_revision": "2026.12.23-r14",
+      "version": "1.1.0",
+      "ambp_revision": "2026.12.25-r18-fullstack-construction-closure",
       "ambp_bundle_digest": "4e0ae29859211e2defa45867e18bfd9ad203f78dac995849845e756d6dfbac9b",
       "ambp_bundle_content_digest": "97ba39a8522bbbd99a2ac5f449518a1df80bdf99fc28ef55f746e3e36e8ad93c",
       "parent_baseline_commit": "ac2994816846746378360077c1d4344172d4bd86",
       "parent_baseline_tree": "f0339f91bfc55c546da19283413d9e5d856cae4e",
       "license": "PENDING_ALL_RIGHTS_RESERVED",
       "governance_status": "AMBP_AUTHORIZED_FOR_CONSTRUCTION",
-      "runtime_status": "V100_FULLSTACK_R14_IMPLEMENTED_LOCAL_TESTED",
+      "runtime_status": "V110_FULLSTACK_R18_IMPLEMENTED_LOCAL_TESTED",
       "r2_target_status": "R2_P0_TO_P8_IMPLEMENTED_LOCAL_TESTED; R2_P7_PG_OWNER_PROMOTED_RELEASED; R2_P8_IMPLEMENTED_LOCAL_TESTED",
       "vnext_contract_schema": "core/contracts/aes-vnext.schema.json",
-      "release_status": "RELEASED_V1_0_0_LOOP1_LOCAL_TEST_ENV_ONLY",
-      "release_tag": "v1.0.0",
+      "release_status": "HOLD_NO_RELEASE",
+      "release_tag": "v1.1.0",
       "ambp_status": "AMBP_AUTHORIZED_FOR_CONSTRUCTION",
       "r2_p8_status": "IMPLEMENTED_LOCAL_TESTED",
       "release_notes": "RELEASE-v1.0.0.md",
@@ -45,42 +45,44 @@
       "r12_dag": "T106..T119",
       "r14_requirements": "REQ-AES-107..130",
       "r14_acceptance": "AC-AES-178..228",
-      "r14_dag": "T120..T208"
+      "r14_dag": "T120..T208",
+      "build_revision": "r17-20261225",
+      "r18_closure": "78 product ACs + 26 CRs closed by owner repo tests/receipts; historical bytes preserved"
     },
     "AES-PA-ASES": {
-      "source_commit": "da459e56521005cfeb932fa2b881402e6799a4a2",
-      "source_tree": "c9cb77c281519719f88f60124200d8d8df161c64",
+      "source_commit": "4bfc2cac965830010f56ede99f53f97293abc6b6",
+      "source_tree": "ff966071cc996f0a9d152df72f0726fcecc7948c",
       "previous_main_commit": "e8c2fa36b72c822629944227ff3c1b12c5a6bc1b",
       "product_version": "0.1.0",
       "core_version": "core/2026.12.07-r1",
       "plugins": {
-        "pa-ases-blueprint-compiler": "0.5.0",
-        "pa-ases-fde-stack": "0.4.0"
+        "pa-ases-blueprint-compiler": "0.6.0",
+        "pa-ases-fde-stack": "0.5.0"
       },
       "plugin_zip_sha256": {
-        "pa-ases-blueprint-compiler-0.5.0-loop1-20261224.zip": "dbd3ae6dc02b7b6d8f36c79f5eab37890e53fa57657a93b96db6b8d2bb6edb89",
-        "pa-ases-fde-stack-0.4.0-loop1-20261224.zip": "900a0788f1ac8b72cce87dab5f2421b544cc18e42dce0fd0fab19c612481dd3c"
+        "pa-ases-blueprint-compiler-0.6.0-r17-20261225.zip": "5c9480531d9c8e32c2dbd423225f2d0573b9f61a35d74be2912eb0adc084ca9f",
+        "pa-ases-fde-stack-0.5.0-r17-20261225.zip": "ff955597cf3e5e78cc2334c4194d4daec826ede3fe3076ba541324a106cd2817"
       },
       "baseline_tag": "baseline-aes-pa-ases-8a9493e",
       "upstream_remote": "removed",
-      "status": "LOCAL_FULLSTACK_V1_IMPLEMENTED_LOCAL_TESTED",
+      "status": "LOCAL_FULLSTACK_R18_IMPLEMENTED_LOCAL_TESTED",
       "license": "PRIVATE_USE_ALL_RIGHTS_RESERVED",
-      "runtime_payload_sha256": "72b36cf54d988930f648d4498b486cf12605280e2b77282b4d87109bf2fcc35c",
-      "build_revision": "loop1-20261224",
+      "runtime_payload_sha256": "ed3b9e1391ce1c1fc05c528d3a23c75e06bae748f8050aa36f289a7ec33ca0f4",
+      "build_revision": "r17-20261225",
       "plugin_archives": {
-        "pa-ases-blueprint-compiler": "plugin-dist/pa-ases-blueprint-compiler-0.5.0-loop1-20261224.zip",
-        "pa-ases-fde-stack": "plugin-dist/pa-ases-fde-stack-0.4.0-loop1-20261224.zip"
+        "pa-ases-blueprint-compiler": "plugin-dist/pa-ases-blueprint-compiler-0.6.0-r17-20261225.zip",
+        "pa-ases-fde-stack": "plugin-dist/pa-ases-fde-stack-0.5.0-r17-20261225.zip"
       }
     },
     "AES-CKRS": {
-      "source_commit": "426ca61ab1258d45b0c65bbc0167d47887e9972b",
-      "source_tree": "f96736a019701df39037f569ab0902a97f342eec",
+      "source_commit": "d67f21476e5c14e0ef04847e1c6074e135581f5e",
+      "source_tree": "93e6d1614cd1491251500d87b991dd847d09a58c",
       "previous_main_commit": "7104d26814309ac4635366db44775df5d9710447",
-      "product_version": "0.7.0",
+      "product_version": "0.8.0",
       "plugin_id": "ckrs",
-      "plugin_tree_sha256": "266f35a8d579ba48bb667f7e7101d6f627ef1852d0e895259edb031995924f7b",
-      "plugin_manifest_sha256": "a81978bf378d5f172d8b3e123686ba17f259914d7980425f51dc3619bcb1b596",
-      "release_tag": "v0.7.0-loop1-20261224",
+      "plugin_tree_sha256": "d793fa13f4194564b182e7b8cc41d26418d9a31d992ab5e80ac2aaa94347fa52",
+      "plugin_manifest_sha256": "26f73ba28ed8c18f7956bd2fde4343faba818b825b7f853c4a700df8d7f992b7",
+      "release_tag": "",
       "baseline_tag": "baseline-aes-ckrs-2ec7090",
       "upstream_remote": "removed",
       "deprecated_counterexamples": [
@@ -89,13 +91,17 @@
       ],
       "license": "PENDING_ALL_RIGHTS_RESERVED",
       "r2_p8_runtime": "AIKD/evidence/strict handoff/tree pin implemented local tested",
-      "mounted_plugin_version": "0.7.0",
-      "mounted_plugin_tree_sha256": "266f35a8d579ba48bb667f7e7101d6f627ef1852d0e895259edb031995924f7b",
-      "build_revision": "loop1-20261224",
-      "plugin_archive": "releases/ckrs-0.7.0-loop1-20261224-skills-plugin.zip",
-      "plugin_archive_sha256": "bad94f3e4a4dabe1a15c8c140c6f8c0a318356b8692fbc7b1b1f0a633ae31062",
-      "plugin_archive_bytes": 267144,
-      "plugin_tree_lf_sha256": "4d208cb9c9727dde6f000047b45cd070e6734855ac3a8ed510937aa536aaa2bb"
+      "mounted_plugin_version": "0.8.0",
+      "mounted_plugin_tree_sha256": "d793fa13f4194564b182e7b8cc41d26418d9a31d992ab5e80ac2aaa94347fa52",
+      "build_revision": "r17-20261225",
+      "plugin_archive": "releases/ckrs-0.8.0-skills-plugin.zip",
+      "plugin_archive_sha256": "fcbd38f168e0c1eb2ea8f979581555b19f93ffa16079231b47917775c6f11216",
+      "plugin_archive_bytes": 280814,
+      "plugin_tree_lf_sha256": "d793fa13f4194564b182e7b8cc41d26418d9a31d992ab5e80ac2aaa94347fa52",
+      "status": "LOCAL_FULLSTACK_R18_IMPLEMENTED_LOCAL_TESTED",
+      "plugin_archives": {
+        "ckrs": "releases/ckrs-0.8.0-skills-plugin.zip"
+      }
     }
   },
   "canonical_writer": "Main",
@@ -122,7 +128,7 @@
     "J5/host authenticity signature"
   ],
   "ambp_upgrade": {
-    "revision": "2026.12.23-r14",
+    "revision": "2026.12.25-r18-fullstack-construction-closure",
     "previous_revision": "2026.12.22-r12",
     "previous_bundle_digest": "532f425b870fd474fb3af29e3d22c66d1c5b4f029209f5f7bd2b59555366dc9c",
     "previous_bundle_content_digest": "91ad99e4996aaa9e155807946c1030ebf719879b276cd9ef16f712a9f560541f",

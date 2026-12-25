@@ -1,0 +1,10 @@
+task_id	depends_on	owner	write_scope	status
+T01		Main	research/aes-ambp-r16-upgrade-2026-12-24/	DONE
+T02	T01	intent-lane	research/aes-ambp-r16-upgrade-2026-12-24/lanes/intent/	DONE
+T03	T01	design-lane	research/aes-ambp-r16-upgrade-2026-12-24/lanes/design/	DONE
+T04	T02,T03	Main	workstreams/r16ws/AES/AMBP/r16/ + research/aes-ambp-r16-upgrade-2026-12-24/	DONE
+T05	T04	audit-lane+Main	workstreams/r16ws/AES/AMBP/r16/validation + evidence/ + research/aes-ambp-r16-upgrade-2026-12-24/scripts/	DONE
+T06	T05	reviewer-lane	research/aes-ambp-r16-upgrade-2026-12-24/lanes/reviewer*/	DONE
+T07	T06	Main	workstreams/r16ws/AES git commit/push + remote readback	DONE
+T08	T07	Main	research/aes-ambp-r16-upgrade-2026-12-24/{CLOSEOUT.md,HANDOFF.md,SESSION-STATUS.json,delivery-manifest.json}	DONE
+T09	T08	Main	research/aes-ambp-r16-upgrade-2026-12-24/ + delivery/ + top-level closeout	DONE

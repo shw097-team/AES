@@ -825,3 +825,176 @@ def compute_governance_overhead(
         "claim_ceiling": "TEST_ENV_ONLY",
         "boundary": "TEST_ENV_ONLY; metrics computed from registry/workstreams; heuristic threshold documented",
     }
+
+
+# ---------------------------------------------------------------------------
+# Shared-owner matrix / capability placement (REQ-AES-144)
+# ---------------------------------------------------------------------------
+
+SHARED_CAPABILITIES = ("cee_v1", "jit_v1", "prefab_v1")
+CHILD_CAPABILITIES = (
+    "oirp_v1", "compiler_v1", "sbb_v1", "fde_v1", "assure_v1", "delivery_v1",
+    "knowledge_v1",
+)
+ALLOWED_SHARED_OWNERS = ("AES", "Main", "AES Owner")
+
+
+def validate_ownership_matrix(matrix, *, root=None) -> list[str]:
+    """Validate single-owner / consumer / import boundaries for shared caps."""
+    errors: list[str] = []
+    if not isinstance(matrix, dict):
+        return ["OWNERSHIP_MATRIX_NOT_OBJECT"]
+    caps = matrix.get("capabilities")
+    if not isinstance(caps, list) or not caps:
+        errors.append("OWNERSHIP_CAPABILITIES_MISSING")
+        caps = []
+    seen: dict[str, str] = {}
+    required = set(SHARED_CAPABILITIES) | set(CHILD_CAPABILITIES)
+    found: set[str] = set()
+    for entry in caps:
+        if not isinstance(entry, dict):
+            errors.append("OWNERSHIP_ENTRY_INVALID")
+            continue
+        cid = entry.get("capability") or entry.get("id")
+        if not _text(cid):
+            errors.append("OWNERSHIP_CAPABILITY_ID_MISSING")
+            continue
+        found.add(cid)
+        if cid in seen:
+            errors.append(f"OWNERSHIP_DUPLICATE_CAPABILITY:{cid}")
+        owner = entry.get("owner")
+        owner_repo = entry.get("owner_repo")
+        if not _text(owner) or not _text(owner_repo):
+            errors.append(f"OWNERSHIP_OWNER_MISSING:{cid}")
+            continue
+        elif cid in SHARED_CAPABILITIES and owner not in ALLOWED_SHARED_OWNERS:
+            # CEE/JIT/prefab are shared AES control-plane harness unless an
+            # explicit single CR migration is recorded.
+            if entry.get("migration_cr") not in ("CR-V1-01", "CR-AES-MIGRATION"):
+                errors.append(f"OWNERSHIP_SHARED_OWNER_INVALID:{cid}:{owner}")
+        elif cid in CHILD_CAPABILITIES and owner not in (
+                "AES-PA-ASES", "PA-ASES Owner", "AES-CKRS", "CKRS Owner"):
+            errors.append(f"OWNERSHIP_CHILD_OWNER_INVALID:{cid}:{owner}")
+        seen[cid] = str(owner)
+        consumers = entry.get("consumers")
+        if not isinstance(consumers, list) or not consumers:
+            errors.append(f"OWNERSHIP_CONSUMERS_MISSING:{cid}")
+        elif len(set(map(str, consumers))) != len(consumers):
+            errors.append(f"OWNERSHIP_CONSUMERS_DUPLICATE:{cid}")
+        canonical = entry.get("canonical_path")
+        if not _text(canonical):
+            errors.append(f"OWNERSHIP_CANONICAL_PATH_MISSING:{cid}")
+        elif root is not None and not (Path(root) / canonical).exists() and not Path(canonical).exists():
+            errors.append(f"OWNERSHIP_CANONICAL_PATH_MISSING_FILE:{cid}:{canonical}")
+        if cid in CHILD_CAPABILITIES:
+            boundary = entry.get("import_boundary")
+            if not isinstance(boundary, dict):
+                errors.append(f"OWNERSHIP_IMPORT_BOUNDARY_MISSING:{cid}")
+            elif boundary.get("child_may_import_aes") is True or \
+                    boundary.get("child_may_copy_aes") is True:
+                errors.append(f"OWNERSHIP_CHILD_IMPORT_BOUNDARY_INVALID:{cid}")
+        if cid in ("knowledge_v1",) and entry.get("owner") in ("AES", "Main"):
+            errors.append(f"OWNERSHIP_CHILD_COPY_OWNER_INVALID:{cid}")
+    missing = sorted(required - found)
+    for cid in missing:
+        errors.append(f"OWNERSHIP_CAPABILITY_MISSING:{cid}")
+    return sorted(set(errors))
+
+
+def validate_capability_placement(placement, *, root=None) -> list[str]:
+    """Validate CEE/JIT/prefab placement exactly once in shared AES harness."""
+    errors: list[str] = []
+    if not isinstance(placement, dict):
+        return ["CAPABILITY_PLACEMENT_NOT_OBJECT"]
+    entries = placement.get("placements") or placement.get("capabilities")
+    if not isinstance(entries, list) or not entries:
+        return ["CAPABILITY_PLACEMENT_EMPTY"]
+    seen: set[str] = set()
+    for entry in entries:
+        if not isinstance(entry, dict):
+            errors.append("CAPABILITY_PLACEMENT_ENTRY_INVALID")
+            continue
+        cid = entry.get("capability") or entry.get("id")
+        if not _text(cid):
+            errors.append("CAPABILITY_PLACEMENT_ID_MISSING")
+            continue
+        if cid in seen:
+            errors.append(f"CAPABILITY_PLACEMENT_DUPLICATE:{cid}")
+        seen.add(cid)
+        owner = entry.get("owner") or entry.get("owner_repo")
+        if cid in SHARED_CAPABILITIES:
+            if owner not in ALLOWED_SHARED_OWNERS:
+                errors.append(f"CAPABILITY_PLACEMENT_OWNER_INVALID:{cid}:{owner}")
+            if entry.get("single_owner") is not True:
+                errors.append(f"CAPABILITY_PLACEMENT_NOT_SINGLE_OWNER:{cid}")
+            if entry.get("child_replication") not in (False, None):
+                errors.append(f"CAPABILITY_PLACEMENT_CHILD_REPLICATION:{cid}")
+            if cid == "cee_v1" and entry.get("claim_mode") not in (None, "DESCRIPTIVE_ONLY"):
+                errors.append("CAPABILITY_PLACEMENT_CEE_MODE_INVALID")
+    for cid in SHARED_CAPABILITIES:
+        if cid not in seen:
+            errors.append(f"CAPABILITY_PLACEMENT_MISSING:{cid}")
+    return sorted(set(errors))
+
+
+def validate_write_scope_exclusivity(rows, *, root, workspace_root=None,
+                                     start=209, end=235) -> list[str]:
+    """Fail-closed r15/r16 DAG scope exclusivity in one repo, no overlap."""
+    import posixpath
+    errors: list[str] = []
+    root = Path(root).resolve()
+    ws = Path(workspace_root).resolve() if workspace_root else root.parent
+    repos = {
+        "AES": root,
+        "AES-PA-ASES": ws / "AES-PA-ASES",
+        "AES-CKRS": ws / "AES-CKRS",
+    }
+    broad = {"src/pa_ases", "src/aes", "v1/tests", "tests", "AMBP", "*"}
+    parsed: dict[str, list[tuple[str, str]]] = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            errors.append("DAG_ROW_INVALID")
+            continue
+        tid = row.get("task_id") or ""
+        if not (isinstance(tid, str) and tid.startswith("T") and tid[1:].isdigit()):
+            continue
+        if not (start <= int(tid[1:]) <= end):
+            continue
+        owner_repo = str(row.get("owner_repo") or "")
+        if owner_repo not in repos:
+            errors.append(f"DAG_OWNER_REPO_INVALID:{tid}:{owner_repo}")
+            continue
+        tokens = []
+        raw_tokens = [x.strip() for x in str(row.get("write_scope") or "").split(";") if x.strip()]
+        if not raw_tokens:
+            errors.append(f"DAG_SCOPE_EMPTY:{tid}")
+        if len(raw_tokens) != len(set(raw_tokens)):
+            errors.append(f"DAG_SCOPE_DUPLICATE:{tid}")
+        for raw in raw_tokens:
+            if "::" in raw:
+                repo, path = raw.split("::", 1)
+            else:
+                repo, path = owner_repo, raw
+            path = posixpath.normpath(path.replace("\\", "/"))
+            if repo not in repos:
+                errors.append(f"DAG_SCOPE_REPO_INVALID:{tid}:{repo}")
+                continue
+            if repo != owner_repo:
+                errors.append(f"DAG_SCOPE_CROSS_REPO:{tid}:{repo}:{path}")
+            if path in broad or path.startswith(("/", "../")) or ":" in path.split("/")[0]:
+                errors.append(f"DAG_SCOPE_BROAD_OR_UNSAFE:{tid}:{path}")
+            base = repos[repo]
+            if not (base / path).exists():
+                errors.append(f"DAG_SCOPE_PATH_MISSING:{tid}:{repo}:{path}")
+            tokens.append((repo, path))
+        parsed[tid] = tokens
+    ids = sorted(parsed)
+    for i in range(len(ids)):
+        for j in range(i + 1, len(ids)):
+            a, b = ids[i], ids[j]
+            for ra, pa in parsed[a]:
+                for rb, pb in parsed[b]:
+                    if ra == rb and (pa == pb or pa.startswith(pb + "/")
+                                     or pb.startswith(pa + "/")):
+                        errors.append(f"DAG_SCOPE_OVERLAP:{a}:{b}:{pa}:{pb}")
+    return sorted(set(errors))

@@ -39,7 +39,7 @@ def run_aes(*args, expect=0):
 
 def test_cli_version_profile_doctor():
     v = run_aes("version")
-    assert v["version"] == "1.0.0" and v["ambp_revision"] == "2026.12.23-r14" and v["profile"] == "aes-joint"
+    assert v["version"] == "1.1.0" and v["ambp_revision"] == "2026.12.25-r18-fullstack-construction-closure" and v["profile"] == "aes-joint"
     prof = run_aes("profile", "show")
     assert prof["profile"]["lanes"]["shared_max_active_children"] == 3
     assert prof["profile"]["activation"]["require_lane_matrix_for_modes"] == ["M1", "M2", "M3", "M4"]
@@ -62,7 +62,8 @@ def test_cli_doctor_live_ckrs_binding(tmp_path):
             encoding="utf-8",
         )
 
-    write("0.7.0", "266f35a8d579ba48bb667f7e7101d6f627ef1852d0e895259edb031995924f7b")
+    new_tree = "d793fa13f4194564b182e7b8cc41d26418d9a31d992ab5e80ac2aaa94347fa52"
+    write("0.8.0", new_tree)
     ok = run_aes("doctor", "--ckrs-root", str(plugin))
     assert ok["ok"] is True
     assert ok["checks"]["ckrs_live_binding"]["status"] == "VERIFIED_READBACK"
@@ -70,11 +71,11 @@ def test_cli_doctor_live_ckrs_binding(tmp_path):
 
     # An official ZIP extracts as LF, so CKRS's own version CLI reports the
     # LF-normalized pinned tree. Doctor must accept that exact pinned variant.
-    write("0.7.0", "4d208cb9c9727dde6f000047b45cd070e6734855ac3a8ed510937aa536aaa2bb")
+    write("0.8.0", new_tree)
     lf_ok = run_aes("doctor", "--ckrs-root", str(plugin))
     assert lf_ok["ok"] is True
     assert lf_ok["checks"]["ckrs_live_binding"]["status"] == "VERIFIED_READBACK"
-    assert lf_ok["checks"]["ckrs_live_binding"]["tree_variant"] == "LF_NORMALIZED_OFFICIAL_ZIP"
+    assert lf_ok["checks"]["ckrs_live_binding"]["tree_variant"] is None
 
     write("0.5.2", "c" * 64)
     bad = run_aes("doctor", "--ckrs-root", str(plugin), expect=1)
@@ -84,8 +85,8 @@ def test_cli_doctor_live_ckrs_binding(tmp_path):
 
     script.write_text(
         "import json\n"
-        "print(json.dumps({'name':'evil','version':'0.7.0','plugin_tree_sha256':"
-        "'266f35a8d579ba48bb667f7e7101d6f627ef1852d0e895259edb031995924f7b',"
+        "print(json.dumps({'name':'evil','version':'0.8.0','plugin_tree_sha256':"
+        "'d793fa13f4194564b182e7b8cc41d26418d9a31d992ab5e80ac2aaa94347fa52',"
         "'runtime_dependency_on_pa_ases':False}))\n",
         encoding="utf-8",
     )

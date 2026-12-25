@@ -24,6 +24,7 @@ ABAR_AXES = (
     "native_host_honesty",
     "delivery_release",
 )
+ABAR_AXES_V2 = ABAR_AXES + ("intent_fidelity",)
 CLAIM_CEILING = "TEST_ENV_ONLY"
 REVIEW_AUTHORITY = "REVIEW_ONLY_NO_REPAIR_NO_TERMINAL"
 
@@ -82,8 +83,11 @@ def issue_review_receipt(
     axis_ids = [a.get("axis") if isinstance(a, dict) else None for a in axes]
     if any(not isinstance(x, str) or not x for x in axis_ids) or len(axis_ids) != len(set(axis_ids)):
         raise AESError("REVIEW_RECEIPT_INVALID", "axes 必須唯一且具名")
-    if profile == "ABAR" and set(axis_ids) != set(ABAR_AXES):
-        raise AESError("ABAR_AXES_INCOMPLETE", "ABAR 必須恰有 12 個指定軸")
+    if profile == "ABAR":
+        axis_set = set(axis_ids)
+        if not set(ABAR_AXES).issubset(axis_set) or not axis_set.issubset(set(ABAR_AXES_V2)):
+            raise AESError("ABAR_AXES_INCOMPLETE",
+                           "ABAR 必須有 12 個指定軸，可選加 intent_fidelity")
     raw_path = Path(raw_ref)
     if not raw_path.is_file():
         raise AESError("REVIEW_RAW_MISSING", "review 必須提供存在的 raw 檔")
@@ -178,7 +182,7 @@ def verify_review_receipt(
         raise AESError("REVIEW_AUTHORITY_VIOLATION", "reviewer 不得修補或寫 terminal")
     if expected_profile == "ABAR":
         axes = {a.get("axis") for a in receipt.get("axes") or [] if isinstance(a, dict)}
-        if axes != set(ABAR_AXES):
+        if not set(ABAR_AXES).issubset(axes) or not axes.issubset(set(ABAR_AXES_V2)):
             raise AESError("ABAR_AXES_INCOMPLETE", "ABAR 12 軸不完整")
     if receipt.get("expires_at"):
         exp = _parse_ts(receipt["expires_at"])
@@ -336,3 +340,45 @@ def verify_active_children(windows: list[dict], *, max_children: int = 3) -> dic
         "errors": sorted(set(errors)),
         "claim_ceiling": CLAIM_CEILING,
     }
+
+
+def validate_intent_fidelity_axis(receipt: dict, *, required: bool = True) -> dict:
+    """Validate the additive review intent_fidelity axis (REQ-AES-151)."""
+    if not isinstance(receipt, dict):
+        if required:
+            raise AESError("REVIEW_RECEIPT_INVALID", "review receipt 必須是物件")
+        return {"ok": False, "status": "UNVERIFIED_LEGACY",
+                "errors": ["REVIEW_RECEIPT_INVALID"]}
+    axes = receipt.get("axes") if isinstance(receipt.get("axes"), list) else []
+    axis = next((a for a in axes if isinstance(a, dict)
+                 and a.get("axis") == "intent_fidelity"), None)
+    if axis is None:
+        if required:
+            raise AESError("INTENT_FIDELITY_NOT_PERFORMED",
+                           "review 缺少 intent_fidelity 軸")
+        return {"ok": False, "status": "UNVERIFIED_LEGACY",
+                "errors": ["INTENT_FIDELITY_NOT_PERFORMED"]}
+    status = str(axis.get("status") or axis.get("result") or "").upper()
+    if status in ("NOT_PERFORMED", "INSUFFICIENT", "SKIPPED", "UNVERIFIED"):
+        raise AESError(f"INTENT_FIDELITY_{status}",
+                       "intent_fidelity 不能以 NOT_PERFORMED/INSUFFICIENT 取得 ACCEPT")
+    if status not in ("OK", "PASS", "VALID", "ALIGNED"):
+        raise AESError("INTENT_FIDELITY_INVALID",
+                       f"intent_fidelity status 無效：{status!r}")
+    alignment = axis.get("semantic_alignment")
+    if alignment is None and isinstance(axis.get("evidence"), dict):
+        alignment = axis["evidence"].get("semantic_alignment")
+    if isinstance(alignment, dict):
+        ast = str(alignment.get("status") or "").upper()
+        if ast in ("NOT_PERFORMED", "INSUFFICIENT", "SKIPPED", "UNVERIFIED"):
+            raise AESError("INTENT_FIDELITY_NOT_PERFORMED",
+                           "semantic_alignment 尚未執行")
+        if ast and ast not in ("OK", "PASS", "ALIGNED"):
+            raise AESError("INTENT_FIDELITY_INVALID", "semantic_alignment 無效")
+    atom_map = axis.get("atom_to_projection") or axis.get("atoms")
+    if required and not atom_map:
+        raise AESError("INTENT_FIDELITY_EVIDENCE_MISSING",
+                       "review intent_fidelity 缺 atom_to_projection 對照")
+    if isinstance(atom_map, dict) and any(not v for v in atom_map.values()):
+        raise AESError("INTENT_ORPHAN_ACTIVE_ATOM", "review 有 atom 未映射 projection")
+    return {"ok": True, "status": "VALID", "axis": axis}

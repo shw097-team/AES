@@ -494,7 +494,7 @@ def test_ckrs_bridge_expected_values_and_material_claim_failures(tmp_path):
     receipt = ckrs_v050_bridge.verify_and_bind(
         run, "m-p8", "a" * 64, "b" * 64, **expected)
     assert receipt["ok"] is True
-    assert receipt["plugin_binding"]["version"] == "0.7.0"
+    assert receipt["plugin_binding"]["version"] == "0.8.0"
     assert receipt["plugin_binding"]["plugin_tree_sha256"] == ckrs_v050_bridge.CKRS_PLUGIN_TREE
 
     for key, bad in (

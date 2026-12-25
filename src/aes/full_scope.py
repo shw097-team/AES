@@ -391,6 +391,16 @@ def validate_scope_contract(scope: dict, *, root: str | Path | None = None) -> l
     if isinstance(scope.get("scope_revision"), bool) or not isinstance(scope.get("scope_revision"), int) \
             or scope.get("scope_revision", 0) < 1:
         errors.append("SCOPE_REVISION_INVALID")
+    if scope.get("intent_binding_required") is True or scope.get("intent_ledger_digest"):
+        if not HEX64.match(str(scope.get("intent_ledger_digest") or "")):
+            errors.append("INTENT_SCOPE_LEDGER_DIGEST_INVALID")
+        if not _text(scope.get("intent_projection_id")):
+            errors.append("INTENT_SCOPE_PROJECTION_ID_MISSING")
+        if not _text(scope.get("intent_projection_text")):
+            errors.append("INTENT_SCOPE_PROJECTION_TEXT_MISSING")
+        atoms = scope.get("intent_active_atoms")
+        if not _nonempty_list(atoms):
+            errors.append("INTENT_SCOPE_ACTIVE_ATOMS_MISSING")
     outcomes = scope.get("outcomes")
     if not isinstance(outcomes, list) or not outcomes:
         return sorted(set(errors + ["EMPTY_OUTCOME_UNIVERSE"]))
@@ -734,13 +744,54 @@ def _safe_raw(root: Path, ref: str, expected_sha: str) -> list[str]:
 
 def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
                        binding: dict, *, root: str | Path | None = None,
-                       require_review: bool = True) -> dict:
+                       require_review: bool = True,
+                       intent_ledger: dict | None = None) -> dict:
     """Validate actual evidence + full-scope review against frozen identities."""
     from .closure import validate_contract  # local import avoids cycle
 
     errors: list[str] = []
     errors.extend(validate_scope_contract(scope, root=root))
     errors.extend(validate_oracle_lock(oracle, scope))
+    intent_required = bool(
+        isinstance(scope, dict)
+        and (scope.get("intent_binding_required") is True
+             or scope.get("intent_ledger_digest"))
+    )
+    intent_validation = None
+    if intent_required:
+        if not isinstance(intent_ledger, dict):
+            errors.append("INTENT_LEDGER_MISSING")
+        else:
+            try:
+                from .intent_binding_v1 import validate_intent_ledger
+                intent_validation = validate_intent_ledger(intent_ledger)
+                if intent_validation["ledger_digest"] != str(
+                        scope.get("intent_ledger_digest") or "").lower():
+                    errors.append("INTENT_LEDGER_DIGEST_MISMATCH")
+                projections = (intent_ledger.get("projections")
+                               or intent_ledger.get("intent_projections") or [])
+                pid = scope.get("intent_projection_id")
+                proj = next((p for p in projections if isinstance(p, dict)
+                             and (p.get("projection_id") or p.get("id")) == pid), None)
+                if proj is None:
+                    errors.append("INTENT_SCOPE_PROJECTION_UNKNOWN")
+                else:
+                    if proj.get("text") != scope.get("intent_projection_text"):
+                        errors.append("INTENT_SCOPE_PROJECTION_TEXT_MISMATCH")
+                all_covered = {
+                    sid for p in projections if isinstance(p, dict)
+                    for sid in (p.get("source_atom_ids") or [])
+                }
+                required_atoms = set(scope.get("intent_active_atoms") or [])
+                if not required_atoms.issubset(all_covered):
+                    errors.append("INTENT_ORPHAN_ACTIVE_ATOM")
+                scope_atoms = set(scope.get("intent_active_atoms") or [])
+                ledger_atoms = set(intent_validation.get("active_atom_ids") or [])
+                if scope_atoms != ledger_atoms:
+                    errors.append("INTENT_ACTIVE_ATOM_SET_MISMATCH")
+            except Exception as exc:  # noqa: BLE001
+                code = getattr(exc, "code", None) or type(exc).__name__
+                errors.append(str(code))
     aes_ctx = (scope.get("mission_id") == "AES") or (
         root is not None and (Path(root) / "AMBP").is_dir())
     if aes_ctx:
@@ -1214,6 +1265,14 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
                 errors.append("FSAR_UNSUPPORTED_ACCEPTANCES")
             if review.get("blocking_findings"):
                 errors.append("FSAR_BLOCKING_FINDINGS")
+            if intent_required:
+                try:
+                    from .stages_v1 import validate_intent_fidelity_axis
+                    validate_intent_fidelity_axis(review, required=True)
+                except Exception as exc:  # noqa: BLE001
+                    errors.append(getattr(exc, "code", None) or "INTENT_FIDELITY_INVALID")
+                if review.get("intent_ledger_digest") != scope.get("intent_ledger_digest"):
+                    errors.append("REVIEW_INTENT_LEDGER_MISMATCH")
             ctx, maker = review.get("reviewer_context_id"), binding.get("maker_context_id")
             if review.get("independent_context") is not True or not _text(maker) or ctx == maker:
                 errors.append("REVIEWER_CONTEXT_NOT_INDEPENDENT")

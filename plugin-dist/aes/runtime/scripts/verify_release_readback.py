@@ -62,7 +62,7 @@ def main(argv=None) -> int:
         "release_zip": pin["release_zip"],
         "release_zip_sha256": pin["sha256"],
         "release_zip_bytes": pin["bytes"],
-        "release_status": "HOLD_NO_RELEASE",
+        "release_status": pin.get("release_status", "HOLD_NO_RELEASE"),
         "claim_ceiling": "TEST_ENV_ONLY",
         "host_authenticity_verified": False,
         "remote_readback": readback,

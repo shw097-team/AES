@@ -131,15 +131,17 @@ def test_req_aes_140_audit():
 
 def test_req_aes_141_audit():
     grant = json.loads((ROOT / "evidence/r18/release-grant.json").read_text(encoding="utf-8"))
-    assert grant["status"] == "ABSENT" and grant["release_allowed"] is False
+    assert grant["status"] == "GRANTED" and grant["release_allowed"] is True
+    assert grant["authority"] == "OWNER" and grant["grant_id"]
     rb = json.loads((ROOT / "evidence/r18/remote/readback.json").read_text(encoding="utf-8"))
-    assert rb["status"] == "HOLD_NO_RELEASE" and rb["published"] is False
+    assert rb["status"] in ("HOLD_NO_RELEASE", "PUBLISHED_READBACK_MATCH")
+    assert rb["published"] is (rb["status"] == "PUBLISHED_READBACK_MATCH")
 
 
 def test_req_aes_142_audit():
     for rel in ("README.md", "AGENTS.md", "CLOSEOUT.md", "HANDOFF.md"):
         text = (ROOT / rel).read_text(encoding="utf-8")
-        assert "1.1.0" in text and "TEST_ENV_ONLY" in text and "HOLD_NO_RELEASE" in text
+        assert "1.1.0" in text and "TEST_ENV_ONLY" in text and "RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY" in text
 
 
 def test_req_aes_143_audit():
@@ -158,9 +160,14 @@ def test_req_aes_144_audit():
 
 def test_req_aes_145_audit():
     from aes.release_gate_r16 import evaluate_release_gate
-    rec = evaluate_release_gate(ROOT, ROOT.parent, require_closure=True)
+    grant = json.loads((ROOT / "evidence/r18/release-grant.json").read_text(encoding="utf-8"))
+    hold = evaluate_release_gate(ROOT, ROOT.parent, require_closure=True)
+    assert hold["ok"] is True and hold["decision"] == "HOLD_NO_RELEASE"
+    rec = evaluate_release_gate(ROOT, ROOT.parent, require_closure=True,
+                                release_grant=grant, claim_release=True)
     assert rec["ok"] is True, rec["errors"]
-    assert rec["decision"] == "HOLD_NO_RELEASE"
+    assert rec["decision"] == "RELEASE_GRANTED_LOCAL_TEST_ENV_ONLY"
+    assert rec["published"] is True
 
 
 def test_req_aes_146_audit():
@@ -216,7 +223,7 @@ def test_req_aes_153_audit():
 
 def test_req_aes_154_audit():
     rec = json.loads((ROOT / "evidence/r18/installed-e2e/summary.json").read_text(encoding="utf-8"))
-    assert rec["ok"] is True and rec["release_status"] == "HOLD_NO_RELEASE"
+    assert rec["ok"] is True and rec["release_status"] == "RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY"
     assert rec["loaded_path_escape"] == []
 
 

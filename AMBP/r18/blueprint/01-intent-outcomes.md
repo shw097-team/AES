@@ -387,10 +387,10 @@ Distinguish instructions in attached documents from the user's request.
 - r16 不改寫 AMBP/r14、歷史 tags/ZIP bytes、舊 receipts 或其他 active session WIP；只新增 AMBP/r16 additive construction baseline。
 - r16 不新增第四 runtime/plugin/scheduler/daemon/第二 canonical intent ledger；PA OIRP 唯一 owner，AES 控制面只綁 receipt/gate，CKRS 只消費 JSON 契約不跨 runtime import。
 - r17 不覆寫 r16 原檔；12→21 修正只在 r17 產物與 validator/metadata 生效。
-- r17 基線不把 r15/r16 78 個 planned 產品 AC 改為 PASS，也不宣稱已發布 runtime；r18 另以 owner-repo 實作、測試與 receipts 關閉 78 AC（見 `AMBP/r18/evidence/R18-CLOSURE-RECEIPT.json`），仍維持 TEST_ENV_ONLY / HOLD_NO_RELEASE。
+- r17 基線不把 r15/r16 78 個 planned 產品 AC 改為 PASS，也不宣稱已發布 runtime；r18 另以 owner-repo 實作、測試與 receipts 關閉 78 AC（見 `AMBP/r18/evidence/R18-CLOSURE-RECEIPT.json`），已由 Owner 2026-12-25 授權升格為主用並發布 v1.1.0（claim ceiling TEST_ENV_ONLY、host_authenticity_verified=false）。
 - r17 不新增第四 runtime/plugin/scheduler/daemon/第二 intent ledger。
 
 
 ---
 
-r18 closure note (`2026.12.25-r18-fullstack-construction-closure`): the 78 product ACs and 26 construction CRs are closed with owner-repo tests/receipts; claim ceiling `TEST_ENV_ONLY`; `HOLD_NO_RELEASE`. See `AMBP/r18/evidence/R18-CLOSURE-RECEIPT.json`.
+r18 closure note (`2026.12.25-r18-fullstack-construction-closure`): the 78 product ACs and 26 construction CRs are closed with owner-repo tests/receipts; claim ceiling `TEST_ENV_ONLY`; Owner release grant 2026-12-25 promotes to main-use and `v1.1.0` (`RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY`). See `AMBP/r18/evidence/R18-CLOSURE-RECEIPT.json`.

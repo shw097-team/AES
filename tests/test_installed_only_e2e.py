@@ -19,7 +19,7 @@ def test_installed_only_e2e_script(tmp_path):
     assert rec["ok"] is True, rec
     assert rec["claim_ceiling"] == "TEST_ENV_ONLY"
     assert rec["host_authenticity_verified"] is False
-    assert rec["release_status"] == "HOLD_NO_RELEASE"
+    assert rec["release_status"] == __import__("json").loads((ROOT / "core/release-pin.json").read_text(encoding="utf-8"))["release_status"]
     assert rec["loaded_modules"]
     assert rec["loaded_path_escape"] == []
     assert [c["exit"] for c in rec["commands"]] == [0, 0, 0]

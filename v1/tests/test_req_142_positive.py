@@ -11,7 +11,7 @@ WORKSPACE = ROOT.parent
 def test_req_142_positive_docs_and_status_sync():
     required = (
         "1.1.0", "r18", "0.8.0", "0.6.0", "0.5.0",
-        "TEST_ENV_ONLY", "HOLD_NO_RELEASE", "host_authenticity_verified=false",
+        "TEST_ENV_ONLY", "RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY", "host_authenticity_verified=false",
     )
     for rel in ("README.md", "AGENTS.md", "CLOSEOUT.md", "HANDOFF.md"):
         text = (ROOT / rel).read_text(encoding="utf-8")

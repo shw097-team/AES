@@ -13,17 +13,17 @@ def test_v070_release_metadata_and_historical_bytes_preserved():
     assert __version__ == "1.1.0"
     assert AMBP_REVISION == "2026.12.25-r18-fullstack-construction-closure"
     profile = load_profile(ROOT)
-    assert profile["release_status"] == "HOLD_NO_RELEASE_AMBP_R18_CANDIDATE"
+    assert profile["release_status"] == "RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY"
     assert profile["release_tag"] == "v1.1.0"
-    assert profile["claim_status"]["formal_release"] == "HOLD_NO_RELEASE_AMBP_R18_CANDIDATE"
+    assert profile["claim_status"]["formal_release"] == "RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY"
     assert profile["r2_p8_status"] == "IMPLEMENTED_LOCAL_TESTED"
     lock = json.loads((ROOT / "core" / "AES.lock.json").read_text(encoding="utf-8"))
-    assert lock["status"] == "HOLD_NO_RELEASE_AMBP_R18_CANDIDATE"
+    assert lock["status"] == "RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY"
     aes = lock["components"]["AES"]
     assert aes["governance_status"] == "AMBP_AUTHORIZED_FOR_CONSTRUCTION"
-    assert aes["release_status"] == "HOLD_NO_RELEASE"
+    assert aes["release_status"] == "RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY"
     assert aes["release_tag"] == "v1.1.0"
-    assert lock["claim_boundaries"]["formal_release"] == "RELEASED_V1_0_0_LOOP1_LOCAL_TEST_ENV_ONLY"
+    assert lock["claim_boundaries"]["formal_release"] == "RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY"
     assert (ROOT / "AMBP" / "OWNER-AUTHORIZATION-2026-12-21-r10.md").is_file()
     cr = (ROOT / "AMBP" / "governance" / "CR-REGISTER.md").read_text(encoding="utf-8")
     assert "CR-AES-025" in cr and "R2-P8" in cr

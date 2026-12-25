@@ -37,9 +37,9 @@ def test_r8_identity_and_authorization():
     }
     lock = json.loads(_text(ROOT / "core" / "AES.lock.json"))
     a = lock["components"]["AES"]
-    assert lock["status"] == "HOLD_NO_RELEASE_AMBP_R18_CANDIDATE"
+    assert lock["status"] == "RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY"
     assert a["version"] == "1.1.0" and a["ambp_revision"] == "2026.12.25-r18-fullstack-construction-closure"
-    assert a["release_status"] == "HOLD_NO_RELEASE"
+    assert a["release_status"] == "RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY"
     assert a["release_tag"] == "v1.1.0"
     assert a["r2_p8_status"] == "IMPLEMENTED_LOCAL_TESTED"
     assert "R2_P8_IMPLEMENTED_LOCAL_TESTED" in a["r2_target_status"]
@@ -117,7 +117,7 @@ def test_r8_anti_downgrade_and_status_discipline():
     lock = json.loads(_text(ROOT / "core" / "AES.lock.json"))
     assert lock["new_schedulers"] == 0 and lock["new_runtimes"] == 0
     assert lock["claim_boundaries"]["host_authenticity_verified"] is False
-    assert lock["claim_boundaries"]["formal_release"] == "RELEASED_V1_0_0_LOOP1_LOCAL_TEST_ENV_ONLY"
+    assert lock["claim_boundaries"]["formal_release"] == "RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY"
     current_docs = [
         ROOT / "README.md", ROOT / "AGENTS.md", AMBP / "README.md", AMBP / "GOAL.md",
         AMBP / "MASTER-BLUEPRINT.md", AMBP / "blueprint" / "01-intent-outcomes.md",
@@ -132,7 +132,7 @@ def test_r8_anti_downgrade_and_status_discipline():
         assert "AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED" not in t, p
     combined = "\n".join(_text(p) for p in current_docs)
     assert "DESCRIPTIVE_ONLY" in combined
-    assert "IMPLEMENTED_LOCAL_TESTED" in combined and "RELEASED_V1_0_0_LOOP1_LOCAL_TEST_ENV_ONLY" in combined
+    assert "IMPLEMENTED_LOCAL_TESTED" in combined and "RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY" in combined
     assert "1.0.0" in _text(ROOT / "README.md")
     assert "1.0.0" in _text(ROOT / "AGENTS.md")
 

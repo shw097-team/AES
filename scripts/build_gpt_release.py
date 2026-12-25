@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Build deterministic AES 1.1.0 / AMBP r18 local candidate bundle.
 
-No release grant exists: outputs are TEST_ENV_ONLY / HOLD_NO_RELEASE and no
-historical tag/ZIP bytes are overwritten.
+Owner release grant granted for AES 1.1.0/AMBP r18 main-use promotion:
+outputs are TEST_ENV_ONLY local-test-env release; no historical tag/ZIP bytes
+are overwritten.
 """
 from __future__ import annotations
 
@@ -67,7 +68,7 @@ def sync_plugin_dist() -> Path:
     interface["longDescription"] = (
         "AES 1.1.0 orchestrates PA-ASES and CKRS canonical runtimes with "
         "intent-binding, evidence, release gates and fail-closed audits. "
-        "Local evidence is TEST_ENV_ONLY / HOLD_NO_RELEASE."
+        "Local evidence is TEST_ENV_ONLY; Owner release status RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY."
     )
     _write(plugin / "plugin.json", json.dumps(meta, ensure_ascii=False, indent=2) + "\n")
     dot_meta = {
@@ -120,7 +121,7 @@ def build_zip() -> dict:
         "bytes": ZIP_PATH.stat().st_size,
         "file_count": sum(1 for info in zipfile.ZipFile(ZIP_PATH).infolist() if not info.is_dir()),
         "claim_ceiling": CLAIM,
-        "release_status": "HOLD_NO_RELEASE",
+        "release_status": "RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY",
     }
 
 
@@ -154,7 +155,7 @@ def stage_upgrade_dir() -> dict:
            "# AES full-stack local upgrade bundle (AMBP r18)\n\n"
            "- AES `1.1.0` / CKRS `0.8.0` / PA Compiler `0.6.0` / FDE `0.5.0`\n"
            "- Claim ceiling: `TEST_ENV_ONLY`; `host_authenticity_verified=false`\n"
-           "- Release status: `HOLD_NO_RELEASE` (no Owner release grant)\n"
+           "- Release status: `RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY` (Owner grant 2026-12-25)\n"
            "- Historical ZIP/tag bytes are preserved; this directory is additive.\n")
     return {"upgrade_dir": UPGRADE_DIR.relative_to(ROOT).as_posix(),
             "assets": sums}
@@ -173,7 +174,7 @@ def main(argv=None) -> int:
     staged = stage_upgrade_dir()
     result = {"ok": True, "pin": pin, "staged": staged,
               "claim_ceiling": CLAIM, "host_authenticity_verified": False,
-              "release_status": "HOLD_NO_RELEASE"}
+              "release_status": "RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY"}
     print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
     return 0
 

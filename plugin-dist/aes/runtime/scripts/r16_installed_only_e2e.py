@@ -151,6 +151,11 @@ def run_e2e(workspace: Path | None = None, out: Path | None = None,
         provenance = {"ok": False, "paths": [], "escape": ["PROBE_PARSE_FAILED"],
                       "stdout": p4.stdout[-2000:], "stderr": p4.stderr[-2000:]}
     ok = all(c["exit"] == 0 for c in commands) and bool(provenance.get("ok"))
+    try:
+        release_status = json.loads((ROOT / "core/release-pin.json").read_text(encoding="utf-8")).get(
+            "release_status", "HOLD_NO_RELEASE")
+    except Exception:  # noqa: BLE001
+        release_status = "HOLD_NO_RELEASE"
     receipt = {
         "schema_version": 1,
         "kind": "AES_R16_INSTALLED_ONLY_E2E",
@@ -165,7 +170,7 @@ def run_e2e(workspace: Path | None = None, out: Path | None = None,
         "artifacts": artifact_meta,
         "claim_ceiling": "TEST_ENV_ONLY",
         "host_authenticity_verified": False,
-        "release_status": "HOLD_NO_RELEASE",
+        "release_status": release_status,
     }
     receipt["receipt_digest"] = hashlib.sha256(
         json.dumps({k: v for k, v in receipt.items() if k != "receipt_digest"},

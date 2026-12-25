@@ -377,8 +377,8 @@ def load_profile(root: str | Path) -> dict:
             _bad_profile(f"claim_status.{key} 必須是非空字串")
     if claim["native_plan_e2e"] != "LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION":
         _bad_profile("native_plan_e2e 必須維持 LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION")
-    if claim["formal_release"] != "HOLD_NO_RELEASE_AMBP_R18_CANDIDATE":
-        _bad_profile("formal_release 必須等於 HOLD_NO_RELEASE_AMBP_R18_CANDIDATE")
+    if claim["formal_release"] != "RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY":
+        _bad_profile("formal_release 必須等於 RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY")
     purpose = profile["purpose"]
     if not isinstance(purpose, dict) or purpose.get("id") != "PERSONAL_PRIVATE_COMMUNITY":
         _bad_profile("purpose.id 必須是 PERSONAL_PRIVATE_COMMUNITY")

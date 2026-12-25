@@ -18,8 +18,11 @@ def test_req_137_positive_mirror_sync_and_r14_immutable():
     assert mirror["r14_tree_digest"] == rec["actual"]["r14_tree_digest"]
     assert mirror["r16_tree_digest"] == rec["actual"]["r16_tree_digest"]
     assert mirror["r17_tree_digest"] == rec["actual"]["r17_tree_digest"]
+    assert mirror["r18_tree_digest"] == rec["actual"]["r18_tree_digest"]
     r18 = json.loads((ROOT / "AMBP/r18/MIRROR-SYNC.json").read_text(encoding="utf-8"))
     assert r18["r14_tree_digest"] == mirror["r14_tree_digest"]
+    assert "r18_tree_digest" not in r18
+    assert r18["r18_tree_digest_ref"] == "AMBP/MIRROR-SYNC.json"
 
 
 def test_req_137_positive():

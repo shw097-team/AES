@@ -1,8 +1,11 @@
 # AMBP r17 — Canonical Behaviour Specification
 
+> **r18 closure supersession:** `AMBP/r18` closes the 78 product ACs (AC-AES-229..306) and 26 construction CRs as `PASS_TESTED` / `CLOSED_R18_CONSTRUCTION_TESTED` using owner-repo code, tests and receipts (see `AMBP/r18/evidence/R18-CLOSURE-RECEIPT.json`). Statements below describing r15/r16/r17 planned statuses are historical baseline records.
+
+
 Revision: `2026.12.25-r17-fullstack-audit-remediated-construction`
 
-r14 130 + r15 16 + r16 10 = 156 prior requirements are preserved; r17 adds REQ-AES-157..159. r15/r16 product AC remain PLANNED_FOR_CONSTRUCTION; only 9 r17 audit AC are blueprint-tested.
+r14 130 + r15 16 + r16 10 = 156 prior requirements are preserved; r17 adds REQ-AES-157..159; r18 is the additive closure of AMBP/r17. In r18 the 78 r15/r16 product ACs are PASS_TESTED via owner-repo implementation, tests and receipts (AMBP/r18/evidence/R18-CLOSURE-RECEIPT.json); the 9 r17 audit ACs remain r17-baseline blueprint-tested.
 
 ## REQ-AES-001
 

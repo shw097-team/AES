@@ -21,21 +21,20 @@ def test_req_136_positive_cr_closure_amendment():
         assert row["status"] == "CLOSED_R18_CONSTRUCTION_TESTED"
         assert row["receipt_ref"] == "AMBP/r18/evidence/CR-CLOSURE-RECEIPTS.json"
         assert row["canonical_module"], row
+        owner_bases = {"AES": ROOT, "AES-PA-ASES": WORKSPACE / "AES-PA-ASES",
+                       "AES-CKRS": WORKSPACE / "AES-CKRS"}
+        owner = row.get("owner_repo")
+        assert owner in owner_bases, (row["cr_id"], owner)
+        owner_base = owner_bases[owner]
         for mod in row["canonical_module"].split(";"):
             if not mod:
                 continue
-            candidates = [
-                ROOT / mod,
-                WORKSPACE / "AES-PA-ASES" / mod,
-                WORKSPACE / "AES-CKRS" / mod,
-                WORKSPACE / row.get("owner_repo", "") / mod,
-            ]
-            assert any(c.is_file() for c in candidates), (row["cr_id"], mod)
+            assert (owner_base / mod).is_file(), (row["cr_id"], owner, mod)
+            if owner != "AES":
+                assert not mod.startswith("src/aes/"), (row["cr_id"], owner, mod)
         test_node = row.get("test_node", "")
-        if test_node:
-            assert any((base / test_node).is_file() for base in (
-                ROOT, WORKSPACE / "AES-PA-ASES", WORKSPACE / "AES-CKRS")), (
-                row["cr_id"], test_node)
+        assert test_node and (owner_base / test_node).is_file(), (
+            row["cr_id"], owner, test_node)
     assert (ROOT / "AMBP/governance/CR-INNER-CHAIN-CLOSURE-01.md").is_file()
     assert (ROOT / "AMBP/governance/CR-CLOSURE-AMENDMENT-R16.tsv").is_file()
     assert (ROOT / "AMBP/r18/governance/CR-REGISTER.tsv").is_file()

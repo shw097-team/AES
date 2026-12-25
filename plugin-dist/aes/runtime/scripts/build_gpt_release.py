@@ -48,6 +48,12 @@ def sync_plugin_dist() -> Path:
     runtime.mkdir(parents=True, exist_ok=True)
     _copy_clean(ROOT / "src/aes", runtime / "src/aes")
     _copy_clean(ROOT / "core", runtime / "core")
+    # Self-referential / host-only pins are never embedded in the archive:
+    # their hashes cannot be recomputed from inside the archive they describe.
+    for rel in ("release-pin.json", "ledger-pin.json"):
+        pin_file = runtime / "core" / rel
+        if pin_file.is_file():
+            pin_file.unlink()
     _copy_clean(ROOT / "AMBP", runtime / "AMBP")
     _copy_clean(ROOT / "scripts", runtime / "scripts")
     shutil.copyfile(ROOT / "README.md", plugin / "README.md")

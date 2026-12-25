@@ -254,8 +254,8 @@ def test_r10_loop_audit_integrated():
     audit = json.loads(_text(r14_ev / "loop-audit.json"))
     assert audit["kind"] == "AES_LOOP_AUDIT_RECEIPT"
     assert audit["ok"] is True and audit["status"] == "STRUCTURAL_PASS_ONLY"
-    assert audit["errors"] == [] and audit["revision"] == "2026.12.23-r14"
-    assert audit["version"] == "1.0.0"
+    assert audit["errors"] == [] and audit["revision"] == AMBP_REVISION
+    assert audit["version"] == __version__
     assert set(audit["checks"]) == {"dop", "rcc", "trc", "jit", "edl", "fsoc"}
     assert all(v["ok"] is True for v in audit["checks"].values())
     assert audit["purpose"] == "PERSONAL_PRIVATE_COMMUNITY"

@@ -15,35 +15,71 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKSPACE = ROOT.parent
 
 
-def _copy(src: Path, dst: Path) -> None:
-    if dst.exists():
-        shutil.rmtree(dst)
-    def ignore(_d, names):
-        return [n for n in names if n in ("__pycache__", ".pytest_cache")
-                or n.endswith((".pyc", ".pyo"))]
-    shutil.copytree(src, dst, ignore=ignore, dirs_exist_ok=True)
+def _safe_extract(zip_path: Path, dest: Path) -> dict:
+    dest.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(zip_path) as zf:
+        members = [info for info in zf.infolist() if not info.is_dir()]
+        for info in members:
+            rel = Path(info.filename)
+            if rel.is_absolute() or ".." in rel.parts:
+                raise ValueError(f"unsafe zip member: {info.filename}")
+            target = (dest / rel).resolve()
+            try:
+                target.relative_to(dest.resolve())
+            except ValueError as exc:
+                raise ValueError(f"zip member escapes install root: {info.filename}") from exc
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(zf.read(info))
+    return {"name": zip_path.name, "sha256": hashlib.sha256(zip_path.read_bytes()).hexdigest(),
+            "bytes": zip_path.stat().st_size, "files": len(members)}
 
 
-def install_artifacts(temp_root: Path) -> Path:
-    installed = temp_root / "installed"
-    # AES plugin runtime
-    aes_dist = ROOT / "plugin-dist" / "aes" / "runtime" / "src" / "aes"
-    _copy(aes_dist, installed / "aes" / "runtime" / "src" / "aes")
-    # Keep runtime copies current for the E2E build if plugin-dist lags src.
-    _copy(ROOT / "src" / "aes", installed / "aes" / "runtime" / "src" / "aes")
-    # PA artifacts (two plugins each with bundled runtime)
-    pa = WORKSPACE / "AES-PA-ASES"
+def artifact_zips(workspace: Path) -> dict:
+    pin = json.loads((ROOT / "core/release-pin.json").read_text(encoding="utf-8"))
+    out = {"aes": (ROOT / pin["release_zip"]).resolve()}
+    pa_root = workspace / "AES-PA-ASES" / "plugin-dist"
     for plugin in ("pa-ases-blueprint-compiler", "pa-ases-fde-stack"):
-        _copy(pa / "plugin-dist" / plugin, installed / plugin)
-    # CKRS artifact
-    ckrs = WORKSPACE / "AES-CKRS" / "plugin-dist" / "ckrs"
-    _copy(ckrs, installed / "ckrs")
+        meta = json.loads((pa_root / plugin / "plugin.json").read_text(encoding="utf-8"))
+        out[plugin] = pa_root / f"{plugin}-{meta['version']}-{meta.get('buildRevision', 'r17-20261225')}.zip"
+    ckrs_root = workspace / "AES-CKRS"
+    ck_meta = json.loads((ckrs_root / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))
+    out["ckrs"] = ckrs_root / "releases" / f"ckrs-{ck_meta['version']}-skills-plugin.zip"
+    for name, path in out.items():
+        if not path.is_file():
+            raise FileNotFoundError(f"release artifact missing: {name}: {path}")
+    return out
+
+
+def install_artifacts(temp_root: Path, workspace: Path | None = None) -> Path:
+    """Install the four release ZIP artifacts (no live src/ overlay)."""
+    ws = Path(workspace).resolve() if workspace else WORKSPACE
+    installed = temp_root / "installed"
+    if installed.exists():
+        shutil.rmtree(installed)
+    installed.mkdir(parents=True, exist_ok=True)
+    zips = artifact_zips(ws)
+    _safe_extract(zips["aes"], installed)
+    _safe_extract(zips["pa-ases-blueprint-compiler"], installed)
+    _safe_extract(zips["pa-ases-fde-stack"], installed)
+    _safe_extract(zips["ckrs"], installed / "ckrs")
+    required = [
+        installed / "aes" / "runtime" / "src" / "aes" / "cli.py",
+        installed / "aes" / "runtime" / "src" / "aes" / "intent_binding_v1.py",
+        installed / "pa-ases-blueprint-compiler" / "src" / "pa_ases" / "compiler_v1.py",
+        installed / "pa-ases-fde-stack" / "src" / "pa_ases" / "cli.py",
+        installed / "ckrs" / "scripts" / "ckrs.py",
+        installed / "ckrs" / "scripts" / "ckrs_runtime" / "knowledge_v1.py",
+    ]
+    for p in required:
+        if not p.is_file():
+            raise FileNotFoundError(f"installed artifact missing required file: {p}")
     return installed
 
 
@@ -67,11 +103,16 @@ def _env(installed: Path, temp_root: Path) -> dict:
 
 def run_e2e(workspace: Path | None = None, out: Path | None = None,
             temp_root: Path | None = None) -> dict:
-    del workspace
+    ws = Path(workspace).resolve() if workspace else WORKSPACE
     if temp_root is None:
         temp_root = Path(tempfile.mkdtemp(prefix="aes-r16-installed-e2e-"))
     temp_root = Path(temp_root).resolve()
-    installed = install_artifacts(temp_root)
+    installed = install_artifacts(temp_root, ws)
+    artifact_meta = []
+    for name, zp in artifact_zips(ws).items():
+        artifact_meta.append({"name": name, "file": zp.name,
+                              "sha256": hashlib.sha256(zp.read_bytes()).hexdigest(),
+                              "bytes": zp.stat().st_size})
     env = _env(installed, temp_root)
     cwd = temp_root / "non-workspace-cwd"
     cwd.mkdir(parents=True, exist_ok=True)
@@ -121,6 +162,7 @@ def run_e2e(workspace: Path | None = None, out: Path | None = None,
         "commands": commands,
         "loaded_modules": provenance.get("paths") or [],
         "loaded_path_escape": provenance.get("escape") or [],
+        "artifacts": artifact_meta,
         "claim_ceiling": "TEST_ENV_ONLY",
         "host_authenticity_verified": False,
         "release_status": "HOLD_NO_RELEASE",

@@ -1,51 +1,35 @@
 {
-  "schema_version": 1,
   "kind": "AES_V1_REVIEWER_OUTPUT",
-  "profile": "FSAR",
-  "reviewer_context_id": "fresh-fsar-loop1-round7-2026-12-24",
-  "maker_context_id": "main-aes-v1",
-  "verdict": "ACCEPT",
-  "blocking_findings": [],
-  "advisory_findings": [
-    "ADV-R7-01: load_profile does not validate ckrs_product_pin, and _check_live_ckrs prefers pin.version/pin.tree_sha256 over the validated top-level pins, so a locally tampered profile's shadow pin can select a different expected version/tree. Frozen profile is unaffected and scoped LF-pin fail-closed behavior is correct; recommend validating or ignoring the shadow fields."
-  ],
-  "subject_digest": "d7f638ad4a2e61c72369d46cf665874caffb5ec29856f5effd6eb1c44eaf69bc",
+  "verdict": "REJECT",
+  "subject_digest": "dd38569506c8c64e892f45d37d075b64bc6bc14d3a223befc9b7bb0517683a39",
   "plan_digest": "4b83a34362baf38dac7821acf67ef2e6b781b67217ec31e846b335ea569c98d1",
   "oracle_digest": "5acaa1a93787f78c93d34a5df54ff975435b28bef2ada63abef4a5ad1000afd9",
-  "raw_ref": "evidence/v1/review/fsar-raw.md",
-  "raw_sha256": "75cc5f2cead08bd32f3f64c1e724b2f77e67188d2b39485444f73967b2097790",
-  "claim_ceiling": "TEST_ENV_ONLY",
-  "host_authenticity_verified": false,
+  "subject_file_count": 721,
+  "raw_sha256": "d8ea26ae7123fb5ebe7db095a844e571bcda0ea8f668ff4c337dc5114b68dccd",
+  "reviewer_context_id": "fresh-fsar-reviewer-r18-01",
+  "maker_context_id": "main-aes-v1",
   "axes": [
-    {
-      "axis": "identity_and_digests",
-      "status": "PASS",
-      "note": "Independently recomputed subject d7f638ad... (338 files), plan 4b83a343..., scope d899f2b8..., oracle 5acaa1a9...; seals valid; zero pycache/pyc; digest unchanged after tests."
-    },
-    {
-      "axis": "doctor_and_lf_pin_fix",
-      "status": "PASS",
-      "note": "Raw CRLF plugin-dist and official LF ZIP extract both pass doctor VERIFIED_READBACK with tree_variant null and LF_NORMALIZED_OFFICIAL_ZIP respectively; code and tests match."
-    },
-    {
-      "axis": "fail_closed_negative_matrix",
-      "status": "PASS",
-      "note": "Unknown tree, wrong tree/version/name, runtime dependency true, missing tree, and missing/tampered LF profile pin all fail closed; no regression found."
-    },
-    {
-      "axis": "readme_agents_and_prior_fixes",
-      "status": "PASS",
-      "note": "README/AGENTS refactor intact; current-subject audits and checker-negative bindings match frozen digests; secret scan 0 findings; stale pre-finalization artifacts not treated as current."
-    },
-    {
-      "axis": "release_and_child_identity",
-      "status": "PASS",
-      "note": "AES ZIP 06966bd2... 837587 bytes/151 files matches plugin-dist; CKRS ZIP bad94f3e... 267144 bytes/58 files root plugin.json; PA ZIP hashes match lock; child worktrees clean; SHA256SUMS verified."
-    },
-    {
-      "axis": "permitted_tests",
-      "status": "PASS",
-      "note": "AES 75/75 passed, PA 10/10 passed, CKRS 3/3 passed with read-only flags and temp basetemp; initial deep-Windows-temp path-length failure was environmental and resolved with short basetemp."
-    }
+    {"axis": "identity_and_digests", "status": "FAIL"},
+    {"axis": "full_scope", "status": "PASS"},
+    {"axis": "intent_fidelity", "status": "FAIL"},
+    {"axis": "owner_boundaries", "status": "FAIL"},
+    {"axis": "tests_and_evidence", "status": "FAIL"},
+    {"axis": "status_honesty", "status": "FAIL"}
+  ],
+  "blocking_findings": [
+    "B-01: AMBP/r18/MIRROR-SYNC.json and AMBP/MIRROR-SYNC.json pin r18_tree_digest 14fa372f... but actual validate_r17._tree_digest(AMBP/r18) is 9c782682... over 109 files; r18 self-pin is stale/false (r14/r16/r17 pins match).",
+    "B-02: AMBP/r18/sources.json and bundle/bundle.json metadata drift: target_ref refs/heads/ambp-r17-20261225 vs refs/heads/ambp-r17-impl-20261225, and scope_ref scope:aes-fullstack-r17-audit-remediated-construction vs scope:aes-fullstack-r18-construction-closure.",
+    "B-03: 18/26 CR-R16 amendment rows cite canonical_module paths absent from declared owner_repo, and 8/26 rows declare child owner_repo while test_node is an AES-only v1/tests path; multiple mappings are semantically wrong and masked by test_req_136 searching all repos.",
+    "B-04: Installed-only E2E (AC-AES-253..255/298..300) copies live workspace src/plugin-dist into temp (intent_fidelity_e2e_support.py; r16_installed_only_e2e.py overlays live src/aes) rather than installing the four release ZIP artifacts; evidence is simulated.",
+    "B-05: evidence/r18 delivery receipts are stale/contradictory: release-gate.json says BLOCK/ok=false DIRTY_WIP; final-acceptance/summary.json ok=false pending final commit; lkg/reinstall pin stale candidate b9157ace.../4400475 vs actual ZIP 6d106ba.../4403876; embedded plugin-dist/aes/runtime/core/release-pin.json pins ecec507c.../4400991.",
+    "B-06: Current AMBP/r18 openspec/spec.md:5, blueprint/03-architecture-contracts.md:53 and bundle pack 03 still state 78 product ACs remain PLANNED_FOR_CONSTRUCTION, contradicting r18 acceptance/cases.tsv PASS_TESTED and closure claims.",
+    "B-07: PA intent_anchor_v1.validate_anchor accepts trusted_pins=None and oirp_v1.ingest_sources accepted a fabricated OWNER_EXPLICIT anchor without trusted pin/source_kind/timestamp_utc/external evidence (ok=true, owner_explicit_count=1); no append-only PA ledger persistence is implemented, violating REQ-AES-147/AC-AES-277..278."
+  ],
+  "advisory_findings": [
+    "A-01: r18 IMPLEMENTATION-ENTRY/README reference AMBP/r17/validation/validate_r17.py --root ., which now exits 1 with 78 expected historical PLANNED_TEST_ALREADY_EXISTS errors; AMBP/r18/validation/validate_r17.py is an unchanged r17 copy and does not validate r18 metadata.",
+    "A-02: AMBP/r18/full_scope/scope.json and oracle-lock.json remain r17 scope (scope_revision 17, R17-SOURCE-MANIFEST); document explicitly that r18 inherits the pinned r17 universe or update the binding.",
+    "A-03: core/AES.lock.json ambp_revision is r18 but ambp_bundle_digest is r14 baseline 4e0ae298...; AMBP/r18/sources.json base_ref/lineage still point to r16 rather than r17 despite closure_of AMBP/r17.",
+    "A-04: CKRS full-suite run had test-order __pycache__ side effect (isolated c09 then passed 4/4) and Windows junction privilege failure in test_c02 (environment); PA full suite had one hardcoded PA-ASES_Workspace path failure; AES failures were expected stale-anchor/temp-path issues.",
+    "A-05: Several AC audit nodes in test_ambp_r16_final_audit.py are existence/readback only and would not detect the CR mapping, simulated E2E, or PA trust/persistence gaps."
   ]
 }

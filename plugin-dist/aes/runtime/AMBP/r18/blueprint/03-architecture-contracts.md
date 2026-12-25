@@ -1,5 +1,8 @@
 # PACK03 · 架構、契約與宿主（AES）
 
+> **r18 closure supersession:** `AMBP/r18` closes the 78 product ACs (AC-AES-229..306) and 26 construction CRs as `PASS_TESTED` / `CLOSED_R18_CONSTRUCTION_TESTED` using owner-repo code, tests and receipts (see `AMBP/r18/evidence/R18-CLOSURE-RECEIPT.json`). Statements below describing r15/r16/r17 planned statuses are historical baseline records.
+
+
 ## 組件
 
 - **AES v1.0.0 thin control plane**：唯一 Native 宿主控制面；單一 Owner/Main canonical writer；不新增 runtime
@@ -50,7 +53,7 @@
 - `r16-intent-review-handoff`：full_scope/doctor/review 必驗 intent ledger coverage 與 intent_fidelity axis；handoff 必須有自足 HandoffIntentCapsule；link-only fail。
 - `r16-ckrs-evidence-boundary`：CKRS store 必須 content-addressed/append-only；EvidenceSpan 對 raw archive 驗證；semantic_pass 不得由 structure/caller 強制 true；NOT_PERFORMED/INSUFFICIENT 保留。
 - `r16-legacy-ceiling`：缺 trusted evidence 的 legacy 只可 UNVERIFIED_LEGACY；migration additive 且只候選；r14/history bytes 不得改。
-- `r16-planned-status-honesty`：r15/r16 新 78 AC 全 PLANNED_FOR_CONSTRUCTION；唯有實作、正反測試、raw receipt、fresh review 後可升格；不得以文件/版本/摘要冒充。
+- `r16-planned-status-honesty`（r18 現況）：r15/r16 78 個產品 AC 在 r16 基線曾是 PLANNED_FOR_CONSTRUCTION；r18 已以 owner-repo 實作、正反測試、raw receipt、獨立 review 關閉為 PASS_TESTED（見 `AMBP/r18/evidence/R18-CLOSURE-RECEIPT.json`）；不得以文件/版本/摘要冒充。
 - `r16-no-proposal-elevation`：AI 提案 SemVer/版本列車/gate/配額/baseline 必進 DecisionRecord 為 PROPOSED；無 Owner 核准不得進入 mandatory expected/Oracle。
 - `r16-self-check-negative`：required 自檢與負測涵蓋 bundle/digest、r14/r15 immutability、全量、source reverse、scope/ownership、planned status、trusted anchor、CR linkage、tool/coverage、governance；任一 negative 未拒即 FAIL_CLOSED。
 - `r17-immutable-baseline-pin`：r14/r16 必須匹配 validator 內嵌 tree digest；manifest 單獨重算不可繞過。

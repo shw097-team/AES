@@ -1,5 +1,8 @@
 # PACK02 · 領域與需求索引（AES）
 
+> **r18 closure supersession:** `AMBP/r18` closes the 78 product ACs (AC-AES-229..306) and 26 construction CRs as `PASS_TESTED` / `CLOSED_R18_CONSTRUCTION_TESTED` using owner-repo code, tests and receipts (see `AMBP/r18/evidence/R18-CLOSURE-RECEIPT.json`). Statements below describing r15/r16/r17 planned statuses are historical baseline records.
+
+
 本檔只索引唯一 OpenSpec delta；不另立行為規格。
 
 - REQ-AES-001 — Profile 與主權邊界：3 既有 plugin（blueprint-compiler 0.4.0、fde-stack 0.2.0、CKRS 0.6.0）＋單一 aes-joint profile family＋python -m aes；VERSION=0.7.0、AMBP_REVISION=2026.12.21-r8；無第 4 plugin/runtime/scheduler/第二 canonical writer；Main 唯一 merge/state writer；CKRS runtime 不依賴 PA-ASES；AES 目標是 thin execution control plane，不是 passive validator。
@@ -257,7 +260,7 @@
 - **SemanticDelta**：以 base/new_sources 自動比對 requirement text/AC expected/turns/non_goals/atoms/projections 的語意變更；受影響 task/AC 必須 stale/recompile。
 - **UNVERIFIED_LEGACY**：缺 trusted anchor 或 raw evidence 的舊 artifact 唯一允許狀態；可讀但不可產生新 ACCEPTED/VERIFIED。
 - **HandoffIntentCapsule**：自足交接膠囊：verified anchors、active MUST/MUST_NOT、freeze/pending decisions、ledger/projection digest；link-only handoff 不合格。
-- **PLANNED_FOR_CONSTRUCTION**：r15/r16 additive AC 在尚未實作前的唯一允許狀態；不得當 PASS_TESTED 或 released。
+- **PLANNED_FOR_CONSTRUCTION**：r15/r16 基線的歷史狀態（保留於不可變 r16 目錄）；r18 現行 78 個產品 AC 為 PASS_TESTED，須有 owner-repo 實作/測試/receipt；未實作項目不得標成 PASS_TESTED 或 released。
 - **DecisionRecord**：Owner explicit/delegated/historical 與 AI proposal 的決策記錄；AI 建議不得未經 Owner 核准進入 mandatory expected/Oracle。
 - **r17 tree pin**：validator 內嵌的 r14/r16 整樹 digest；不信任可由同分支重算的 manifest 單獨證明不可變。
 - **R17 blueprint-verified**：r17 新增 AMBP-level 審查/驗證器 AC 的實際測試收據；不等於 r15/r16 產品施工 AC 或 release。

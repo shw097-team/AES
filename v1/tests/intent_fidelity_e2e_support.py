@@ -13,40 +13,89 @@ WORKSPACE = ROOT.parent
 CLAIM_CEILING = "TEST_ENV_ONLY"
 
 
-def _copy(src: Path, dst: Path) -> None:
-    if dst.exists():
-        shutil.rmtree(dst)
-    def _ignore(_dir, names):
-        return [n for n in names if n in ("__pycache__", ".pytest_cache")
-                or n.endswith((".pyc", ".pyo"))]
-    shutil.copytree(src, dst, dirs_exist_ok=True, ignore=_ignore)
+def _safe_extract(zip_path: Path, dest: Path) -> dict:
+    """Extract one artifact ZIP into dest, rejecting path escapes."""
+    import hashlib
+    import zipfile
+    dest.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(zip_path) as zf:
+        members = [info for info in zf.infolist() if not info.is_dir()]
+        for info in members:
+            rel = Path(info.filename)
+            if rel.is_absolute() or ".." in rel.parts:
+                raise ValueError(f"unsafe zip member: {info.filename}")
+            target = (dest / rel).resolve()
+            try:
+                target.relative_to(dest.resolve())
+            except ValueError as exc:
+                raise ValueError(f"zip member escapes install root: {info.filename}") from exc
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(zf.read(info))
+    return {"path": str(zip_path), "name": zip_path.name,
+            "sha256": hashlib.sha256(zip_path.read_bytes()).hexdigest(),
+            "bytes": zip_path.stat().st_size, "files": len(members)}
 
 
-def prepare_installed_root(tmp_path: Path) -> Path:
-    """Install four artifacts into a clean temp root (no workspace writes)."""
+def _artifact_zips(workspace: Path) -> dict:
+    import json
+    aes_pin = json.loads((ROOT / "core/release-pin.json").read_text(encoding="utf-8"))
+    aes_zip = (ROOT / aes_pin["release_zip"]).resolve()
+    pa_root = workspace / "AES-PA-ASES" / "plugin-dist"
+    out = {"aes": aes_zip}
+    for plugin in ("pa-ases-blueprint-compiler", "pa-ases-fde-stack"):
+        meta = json.loads((pa_root / plugin / "plugin.json").read_text(encoding="utf-8"))
+        out[plugin] = pa_root / f"{plugin}-{meta['version']}-{meta.get('buildRevision', 'r17-20261225')}.zip"
+    ckrs_root = workspace / "AES-CKRS"
+    ckrs_meta = json.loads((ckrs_root / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))
+    out["ckrs"] = ckrs_root / "releases" / f"ckrs-{ckrs_meta['version']}-skills-plugin.zip"
+    for name, path in out.items():
+        if not path.is_file():
+            raise FileNotFoundError(f"release artifact missing: {name}: {path}")
+    return out
+
+
+def prepare_installed_root(tmp_path: Path, *, workspace: Path | None = None) -> Path:
+    """Install the four release ZIP artifacts into a clean temp root.
+
+    Nothing is copied from live src/ or plugin-dist/; only the built artifacts
+    are extracted, then provenance checks confirm loaded modules come from the
+    installed root.
+    """
+    workspace = Path(workspace).resolve() if workspace else WORKSPACE
     installed = Path(tmp_path) / "installed"
+    if installed.exists():
+        shutil.rmtree(installed)
     installed.mkdir(parents=True, exist_ok=True)
-    # AES facade/runtime: copy the plugin-dist runtime skeleton then overlay
-    # the current canonical AES source (simulating a freshly built artifact).
-    aes_src = ROOT / "src" / "aes"
-    _copy(aes_src, installed / "aes" / "runtime" / "src" / "aes")
-    # Two PA artifacts with bundled runtime.
-    pa_src = WORKSPACE / "AES-PA-ASES" / "src" / "pa_ases"
-    for name in ("pa-ases-blueprint-compiler", "pa-ases-fde-stack"):
-        _copy(pa_src, installed / name / "src" / "pa_ases")
-    # CKRS artifact (script + runtime package only; avoid copying unrelated
-    # reference trees while concurrently edited).
-    ckrs_src = WORKSPACE / "AES-CKRS" / "plugin-dist" / "ckrs"
-    ckrs_dst = installed / "ckrs"
-    for rel in ("plugin.json", "scripts/ckrs.py", "scripts/ckrs_runtime"):
-        src = ckrs_src / rel
-        dst = ckrs_dst / rel
-        if src.is_dir():
-            _copy(src, dst)
-        elif src.is_file():
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(src, dst)
+    zips = _artifact_zips(workspace)
+    aes_meta = _safe_extract(zips["aes"], installed)
+    bc_meta = _safe_extract(zips["pa-ases-blueprint-compiler"], installed)
+    fde_meta = _safe_extract(zips["pa-ases-fde-stack"], installed)
+    ckrs_meta = _safe_extract(zips["ckrs"], installed / "ckrs")
+    required = [
+        installed / "aes" / "runtime" / "src" / "aes" / "cli.py",
+        installed / "pa-ases-blueprint-compiler" / "src" / "pa_ases" / "compiler_v1.py",
+        installed / "pa-ases-fde-stack" / "src" / "pa_ases" / "cli.py",
+        installed / "ckrs" / "scripts" / "ckrs.py",
+        installed / "ckrs" / "scripts" / "ckrs_runtime" / "knowledge_v1.py",
+    ]
+    for p in required:
+        if not p.is_file():
+            raise FileNotFoundError(f"installed artifact missing required file: {p}")
     return installed
+
+
+def installed_artifacts(installed: Path) -> list[dict]:
+    """Read the four plugin manifests that were extracted into installed root."""
+    import json
+    out = []
+    for rel in ("aes/plugin.json", "pa-ases-blueprint-compiler/plugin.json",
+                "pa-ases-fde-stack/plugin.json", "ckrs/plugin.json"):
+        p = Path(installed) / rel
+        meta = json.loads(p.read_text(encoding="utf-8"))
+        out.append({"manifest": rel, "name": meta.get("name"),
+                    "version": meta.get("version"),
+                    "buildRevision": meta.get("buildRevision")})
+    return out
 
 
 def _clean_env(installed: Path, tmp_path: Path) -> dict:
@@ -155,6 +204,7 @@ def run_installed_e2e(tmp_path: Path, *, override_root: Path | None = None) -> d
     return {
         "ok": bool(receipt.get("ok") and provenance.get("ok")),
         "installed_root": str(installed),
+        "artifacts": installed_artifacts(installed),
         "loaded_paths": provenance["paths"],
         "capsule_digest": provenance["capsule_digest"],
         "intent_trace": receipt,

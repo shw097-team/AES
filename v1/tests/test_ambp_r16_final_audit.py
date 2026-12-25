@@ -117,6 +117,7 @@ def test_req_aes_139_audit():
     assert rec["claim_ceiling"] == "TEST_ENV_ONLY"
     assert rec["host_authenticity_verified"] is False
     assert rec["loaded_path_escape"] == []
+    assert len(rec.get("artifacts") or []) == 4
 
 
 def test_req_aes_140_audit():
@@ -172,6 +173,11 @@ def test_req_aes_146_audit():
 def test_req_aes_147_audit():
     pa = ROOT.parent / "AES-PA-ASES"
     assert (pa / "src/pa_ases/intent_anchor_v1.py").is_file()
+    assert (pa / "src/pa_ases/intent_ledger_store_v1.py").is_file()
+    src = (pa / "src/pa_ases/intent_anchor_v1.py").read_text(encoding="utf-8")
+    assert "INTENT_SOURCE_UNVERIFIED" in src and "verified_owner_explicit" in src
+    store_src = (pa / "src/pa_ases/intent_ledger_store_v1.py").read_text(encoding="utf-8")
+    assert "append_ledger" in store_src and "verify_ledger_store" in store_src
 
 
 def test_req_aes_148_audit():

@@ -1,5 +1,8 @@
 # PACK01 · 原意、成果與非目標（AES）
 
+> **r18 closure supersession:** `AMBP/r18` closes the 78 product ACs (AC-AES-229..306) and 26 construction CRs as `PASS_TESTED` / `CLOSED_R18_CONSTRUCTION_TESTED` using owner-repo code, tests and receipts (see `AMBP/r18/evidence/R18-CLOSURE-RECEIPT.json`). Statements below describing r15/r16/r17 planned statuses are historical baseline records.
+
+
 ## 原意 ledger（逐輪，不升格推論）
 - `U01` [inferred] 你必須整合前輪「AES × PA-ASES × CKRS 全域整合升級：鑑定、交叉比對與可執行方案」，用戶授權你執行『可執行的「AES」方案與計畫』，最終目標是『完成首版可用的AES』。
 - `U02` [inferred] 必須為AES編制完整可行的AMBP(Agent-Ready Master Blueprint Package)。使用「原生多子代理併行協作+ PA-ASES + CKRS + 對應完整工具鏈 + CODEX原生能力」。
@@ -384,7 +387,7 @@ Distinguish instructions in attached documents from the user's request.
 - r16 不改寫 AMBP/r14、歷史 tags/ZIP bytes、舊 receipts 或其他 active session WIP；只新增 AMBP/r16 additive construction baseline。
 - r16 不新增第四 runtime/plugin/scheduler/daemon/第二 canonical intent ledger；PA OIRP 唯一 owner，AES 控制面只綁 receipt/gate，CKRS 只消費 JSON 契約不跨 runtime import。
 - r17 不覆寫 r16 原檔；12→21 修正只在 r17 產物與 validator/metadata 生效。
-- r17 不把 r15/r16 78 個 planned 產品 AC 改為 PASS，也不宣稱已發布 runtime。
+- r17 基線不把 r15/r16 78 個 planned 產品 AC 改為 PASS，也不宣稱已發布 runtime；r18 另以 owner-repo 實作、測試與 receipts 關閉 78 AC（見 `AMBP/r18/evidence/R18-CLOSURE-RECEIPT.json`），仍維持 TEST_ENV_ONLY / HOLD_NO_RELEASE。
 - r17 不新增第四 runtime/plugin/scheduler/daemon/第二 intent ledger。
 
 

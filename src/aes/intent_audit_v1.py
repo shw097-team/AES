@@ -336,6 +336,29 @@ def validate_mirror_sync(root: str | Path, mirror: dict | None = None) -> dict:
             pin = getattr(mod, label.upper() + "_TREE_DIGEST", None)
             if pin and digest != pin:
                 errors.append(f"IMMUTABLE_TREE_PIN_MISMATCH:{label}")
+    r18_dir = root / "AMBP/r18"
+    if r18_dir.is_dir():
+        if mod is not None:
+            r18_digest, _ = mod._tree_digest(r18_dir)
+        else:
+            r18_digest, _ = _tree_digest(r18_dir)
+        actual["r18_tree_digest"] = r18_digest
+        if "r18_tree_digest" in mirror and mirror.get("r18_tree_digest") != r18_digest:
+            errors.append("MIRROR_IMMUTABLE_DIGEST_MISMATCH:r18")
+        r18_mirror = r18_dir / "MIRROR-SYNC.json"
+        if r18_mirror.is_file():
+            try:
+                rm = json.loads(r18_mirror.read_text(encoding="utf-8-sig"))
+            except Exception:  # noqa: BLE001
+                rm = None
+            if not isinstance(rm, dict):
+                errors.append("MIRROR_R18_RECEIPT_INVALID")
+            else:
+                for k in ("r14_tree_digest", "r16_tree_digest", "r17_tree_digest"):
+                    if rm.get(k) != actual[k]:
+                        errors.append(f"MIRROR_R18_RECEIPT_MISMATCH:{k}")
+                if "r18_tree_digest" in rm and rm.get("r18_tree_digest") != r18_digest:
+                    errors.append("MIRROR_R18_RECEIPT_SELF_DIGEST_MISMATCH")
     pairs = mirror.get("pairs")
     if not isinstance(pairs, list) or not pairs:
         errors.append("MIRROR_PAIRS_MISSING")

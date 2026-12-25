@@ -20,6 +20,10 @@ def test_req_137_negative_mirror_mutations_rejected():
     assert any("MIRROR_IMMUTABLE_DIGEST_MISMATCH" in e or
                "IMMUTABLE_TREE_PIN_MISMATCH" in e
                for e in intent_audit_v1.validate_mirror_sync(ROOT, bad2)["errors"])
+    bad4 = copy.deepcopy(mirror)
+    bad4["r18_tree_digest"] = "0" * 64
+    assert any("MIRROR_IMMUTABLE_DIGEST_MISMATCH:r18" in e
+               for e in intent_audit_v1.validate_mirror_sync(ROOT, bad4)["errors"])
     bad3 = copy.deepcopy(mirror)
     bad3["pairs"][0]["mirror_path"] = "AMBP/r14/DOES_NOT_EXIST"
     assert any("MIRROR_PAIR_FILE_MISSING" in e

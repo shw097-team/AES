@@ -6,6 +6,7 @@
 **證據邊界**：所有本地證據為 `TEST_ENV_ONLY`、`host_authenticity_verified=false`、FSAR `LOCAL_INDEPENDENCE_NOT_HOST_ATTESTED`、CEE `DESCRIPTIVE_ONLY`。外部獨立評測／J5／宿主簽章／作品授權是非阻斷可選。
 
 > 版本／摘要的最終有效值一律以 current subject 對應的 `core/AES.lock.json`、`core/release-pin.json`、`DELIVERY-MANIFEST.json`、`evidence/v1/audits/final-gate.json`、`evidence/v1/review/review.json`、`evidence/r14/full-scope/fsar-review.json` 與 `evidence/v1/delivery/remote-readback.json` 為準。歷史 tags、已發布 ZIP bytes、`release/aes-1.0.0-plugin.zip` 與 r12 以前 evidence 保留唯讀。
+> Split-workspace LF 修補規劃以 additive tag `v1.0.0-loop1-20261224-r2` 另建 Release；最終發布／readback 狀態以 `evidence/v1/delivery/remote-readback.json` 收據為準，歷史 `v1.0.0-loop1-20261224` Release bytes 保留不覆寫。
 
 ## 1. 快速使用
 
@@ -66,6 +67,10 @@ Get-FileHash AES-CKRS\releases\ckrs-0.7.0-loop1-20261224-skills-plugin.zip -Algo
    - `AMBP/WORKSTREAMS-EVIDENCE.tsv` 89 rows 逐 row 綁 owner／implementation／test node／evidence。
    - `AMBP/governance/OWNERSHIP-ENFORCEMENT.json` 定義 Owner→Main→child canonical/adapters；`audit_single_owner` 驗證 mandatory schema、child canonical paths、adapter forbidden tokens、CR child closure、strict DAG write scope（canonical path、無 placeholder/alias、duplicate/malformed row 拒收、DAG views 一致）。
    - `AMBP/governance/CR-REGISTER.tsv` 20/20 `CLOSED_V1_LOCAL_TESTED`，child-domain CR 指向 child canonical 檔與 tests；r12 CR-AES lineage 保留於 MD register。
+5. **Split-workspace LF 雙變體與出貨 bytes anchor 修補**
+   - `binding_v1._ckrs_dist_lock_errors` 同時鎖定 CKRS 原始 CRLF checkout manifest/tree 與官方 LF ZIP manifest/tree 的 exact pins；只接受兩種 pinned 變體，混合行尾、非排除範圍內的額外檔案、缺 pin 或內容竄改均 fail-closed。
+   - `trust_anchors` 的 TCB 與 `plugin-dist` metadata tree pins 改由出貨 AES ZIP bytes 直接重算（raw 與 LF-normalized 雙 digest）；`verify()` 驗證 `anchor_digest`、TCB raw/LF pins 與 `plugin-dist` raw/LF pins 皆和出貨 ZIP 重算值一致，對 TCB 接受 raw 或 LF-normalized exact 檔，對 `plugin-dist` 僅接受 whole-tree raw 或 whole-tree LF exact 樹與 ZIP bytes 一致，混合／未知樹與 anchor 欄位竄改仍 FAIL_CLOSED。
+   - 修補驗收條件為官方 CKRS/AES ZIP 解壓到非作者 split workspace 後，raw 與 LF-normalized AES dist 的 `aes doctor` 及 `aes loop status` 均 `ok=true`；對 CKRS dist／tree、AES plugin-dist、TCB、anchor pins 的竄改負例仍 FAIL_CLOSED。最終 current split/loop 收據由當輪 final evidence 與 current subject 的 loop/anchor 收據提供；回歸測試見 `tests/test_binding_ckrs_archive_pin.py`、`tests/test_anchor_shipped_bytes_lf.py`。
 
 ## 4. 快速驗證
 
@@ -90,7 +95,9 @@ python -B -m pytest -q -p no:cacheprovider --basetemp="$ws\tmp\pt_check" v1/test
 - `evidence/v1/`：audits（13 類＋summary）、review、security、knowledge、tools、sbb、governance、jit、prefab、cee、delivery、cr-closure
 - `evidence/r14/full-scope/`：ledger、binding、FSAR review、snapshot、acceptance-result、mission-acceptance-e2e
 - `evidence/loop1-2026-12-24/process/`：本輪 GOAL／PLAN／TASKS／DAG、lane 報告、四輪 FSAR 歷史、重建腳本與 raw 證據
+- `evidence/loop1-lf-fix-2026-12-24/process/`：split-workspace LF 雙變體／出貨 bytes anchor 修補之 GOAL、PLAN、TASKS、reviewer lane、split 正反實測與最終收據
 - workspace `research/aes-fullstack-1.0.0-operational-loop-2026-12-24/`：完整過程副本；`research/aes-v1.0.0-release-2026-12-24/` 為前輪 ownership RCA 歷史
+- workspace `research/aes-fullstack-1.0.0-split-lf-loop-2026-12-24/`：本次 split-workspace LF／anchor 修補完整過程副本
 
 ## 6. 歷史與非阻斷邊界
 

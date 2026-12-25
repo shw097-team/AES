@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "kind": "AES_V1_REVIEWER_OUTPUT",
+  "profile": "FSAR",
+  "reviewer_context_id": "fresh-fsar-split-lf-round9-2026-12-24",
+  "maker_context_id": "main-aes-v1",
+  "verdict": "ACCEPT",
+  "blocking_findings": [],
+  "advisory_findings": [
+    "NON_BLOCKING: Split-workspace loop-status success and additive r2 publication statements remain forward-looking until Main rebuilds and verifies the post-ACCEPT receipts; currently modified full-scope artifacts are stale and must not be cited as current evidence."
+  ],
+  "subject_digest": "5de22c6c82d4a926597e34700053168319246f030937346d56fa18213e623068",
+  "plan_digest": "4b83a34362baf38dac7821acf67ef2e6b781b67217ec31e846b335ea569c98d1",
+  "oracle_digest": "5acaa1a93787f78c93d34a5df54ff975435b28bef2ada63abef4a5ad1000afd9",
+  "raw_ref": "evidence/v1/review/fsar-raw.md",
+  "raw_sha256": "65fb6981ebeff4bb97f9c6c165f41c3868ba92e93b9c3aeecd8f2edaba0a9c1b",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "axes": [
+    {
+      "axis": "identity_and_digest_consistency",
+      "status": "PASS",
+      "note": "Subject, plan, scope, oracle, release ZIP digest, and byte count agree across the frozen facts, request, and output schema. No local recomputation was available by design."
+    },
+    {
+      "axis": "binding_v1_ckrs_dual_variant",
+      "status": "PASS",
+      "note": "Raw and LF CKRS manifest and whole-tree pins are both mandatory; exact raw or exact LF trees are accepted, while mixed, extra, missing-pin, and tampered inputs fail closed."
+    },
+    {
+      "axis": "trust_anchors_shipped_bytes_and_integrity",
+      "status": "PASS",
+      "note": "TCB and plugin-dist raw/LF pins derive from ZIP bytes; verify enforces release integrity, whole-tree variant matching, ZIP member agreement, and anchor_digest self-consistency without author-tree fallback."
+    },
+    {
+      "axis": "build_anchor_provenance",
+      "status": "PASS",
+      "note": "build_anchor_v1.py obtains TCB and plugin-dist raw/LF fingerprints from the resolved shipped release ZIP and seals the resulting anchor."
+    },
+    {
+      "axis": "supplied_targeted_tests",
+      "status": "PASS",
+      "note": "Frozen pre-review output reports 76 passed in 25.19 seconds, covering raw/LF positive paths and mixed-tree, extra-file, tamper, and missing-pin negatives."
+    },
+    {
+      "axis": "supplied_split_workspace_doctor",
+      "status": "PASS",
+      "note": "Both raw and LF-normalized AES split-workspace doctor receipts report ok=true with v1 bindings PASS; CKRS tamper and unknown-tree receipts report BINDING_MISMATCH."
+    },
+    {
+      "axis": "fail_closed_negative_paths",
+      "status": "PASS",
+      "note": "Code and supplied negative receipts reject mixed endings, unknown or extra files, missing required pins, content tamper, ZIP tamper, and anchor-field changes."
+    },
+    {
+      "axis": "documentation_and_claim_boundary",
+      "status": "PASS",
+      "note": "TEST_ENV_ONLY and host_authenticity_verified=false are preserved. Loop-status and additive r2 publication wording requires post-ACCEPT receipts before being treated as current evidence."
+    },
+    {
+      "axis": "prefinalization_ordering",
+      "status": "PASS",
+      "note": "Stale full-scope artifacts are not credited as current. Main must rebuild snapshot, ledger, binding, review, final gate, acceptance, Mission E2E, manifests, additive release, and anchor after ACCEPT."
+    }
+  ]
+}

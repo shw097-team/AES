@@ -1,0 +1,91 @@
+......................................................................F. [ 19%]
+........................................................................ [ 38%]
+.......................................s................................ [ 58%]
+..............s....................................................FF... [ 77%]
+........................................................................ [ 96%]
+............                                                             [100%]
+================================== FAILURES ===================================
+____________ test_r12_external_trust_anchor_rejects_reseal_tamper _____________
+
+    def test_r12_external_trust_anchor_rejects_reseal_tamper():
+        from aes import trust_anchors
+        ap = trust_anchors.anchor_path()
+        if not ap.is_file():
+            pytest.skip("external trust anchor is provisioned after the oracle run")
+        anchor = json.loads(ap.read_text(encoding="utf-8"))
+        scope = json.loads((ROOT / "AMBP/full_scope/scope.json").read_text(encoding="utf-8"))
+        oracle = json.loads((ROOT / "AMBP/full_scope/oracle-lock.json").read_text(encoding="utf-8"))
+        ledger = json.loads((ROOT / "evidence/r14/full-scope/ledger.json").read_text(encoding="utf-8"))
+        binding = json.loads((ROOT / "evidence/r14/full-scope/binding.json").read_text(encoding="utf-8"))
+        kw = dict(scope_digest=full_scope.scope_digest(scope),
+                  oracle_digest=full_scope.oracle_digest(oracle), ledger=ledger,
+                  ledger_digest_val=full_scope.ledger_digest(ledger), binding=binding,
+                  review=None, require_review=False,
+                  subject_digest=binding["subject_digest"],
+                  cases_sha256=_sha(ROOT / "AMBP/acceptance/cases.tsv"),
+                  sources_sha256=scope["source_manifest_sha256"])
+        assert trust_anchors.verify(anchor, ROOT, **kw) == []
+        bad = copy.deepcopy(anchor); bad["release"]["sha256"] = "0" * 64
+        assert any("ANCHOR_RELEASE_MISMATCH" in e for e in trust_anchors.verify(bad, ROOT, **kw))
+        bad2 = copy.deepcopy(anchor); bad2["ledger"]["raw"]["AC-AES-178.json"] = "0" * 64
+        assert any("ANCHOR_RAW_SET_MISMATCH" in e for e in trust_anchors.verify(bad2, ROOT, **kw))
+        bad3 = copy.deepcopy(anchor)
+        bad3["evidence"]["evidence/r12/pytest-aes.txt"] = "0" * 64
+        assert any("ANCHOR_EVIDENCE_MISMATCH" in e for e in trust_anchors.verify(bad3, ROOT, **kw))
+        bad4 = copy.deepcopy(anchor); bad4["tcb_sha256"]["src/aes/full_scope.py"] = "1" * 64
+>       assert any("ANCHOR_TCB_MISMATCH" in e for e in trust_anchors.verify(bad4, ROOT, **kw))
+E       assert False
+E        +  where False = any(<generator object test_r12_external_trust_anchor_rejects_reseal_tamper.<locals>.<genexpr> at 0x0000016F070EE4D0>)
+
+tests\test_ambp_r12_upgrade.py:927: AssertionError
+_ test_pa_strict_execute_calls_aes_gate_per_task_and_writes_subordinate_checkpoint _
+
+tmp_path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/tmp/pt_full/test_pa_strict_execute_calls_a0')
+
+    def test_pa_strict_execute_calls_aes_gate_per_task_and_writes_subordinate_checkpoint(tmp_path):
+        if not (PA_ROOT / "src" / "pa_ases").is_dir():
+            import pytest
+            pytest.skip("AES-PA-ASES sibling absent")
+        state, grants = setup_aes(tmp_path)
+        trusted = trusted_aes_root(tmp_path)
+        pa_root, reg, ran = make_pa_root(tmp_path)
+        grant_file = write_json(tmp_path / "grants.json", {"grants": grants})
+        p = run_pa("execute", "--root", pa_root, "--sources", pa_root / "sources.json",
+                   "--registry", reg, "--aes-root", trusted, "--grant", grant_file,
+                   "--approved-state-db", state, "--approved-aes-root", trusted)
+>       assert p.returncode == 0, f"stdout={p.stdout} stderr={p.stderr}"
+E       AssertionError: stdout= stderr={"code": "AES_VERIFY_GRANT_UNTRUSTED", "message_zh": "approved AES root 有不被信任的主體具寫入權限：DESKTOP-57EO414\\CodexSandboxUsers"}
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe', '-B', '-m', 'pa_ase..."AES_VERIFY_GRANT_UNTRUSTED", "message_zh": "approved AES root 有不被信任的主體具寫入權限：DESKTOP-57EO414\\\\CodexSandboxUsers"}\n').returncode
+
+tests\test_vnext_pa_integration.py:136: AssertionError
+____________ test_pa_strict_gate_deny_has_zero_effect_and_no_state ____________
+
+tmp_path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/tmp/pt_full/test_pa_strict_gate_deny_has_z0')
+
+    def test_pa_strict_gate_deny_has_zero_effect_and_no_state(tmp_path):
+        if not (PA_ROOT / "src" / "pa_ases").is_dir():
+            import pytest
+            pytest.skip("AES-PA-ASES sibling absent")
+        state, grants = setup_aes(tmp_path, mission="m-pa-deny")
+        trusted = trusted_aes_root(tmp_path)
+        # stop revokes all grants -> startup verify must DENY
+        orchestrator.stop(state, "m-pa-deny", "test deny")
+        pa_root, reg, ran = make_pa_root(tmp_path, name="pa-root-deny")
+        grant_file = write_json(tmp_path / "grants-deny.json", {"grants": grants})
+        p = run_pa("execute", "--root", pa_root, "--sources", pa_root / "sources.json",
+                   "--registry", reg, "--aes-root", trusted, "--grant", grant_file,
+                   "--approved-state-db", state, "--approved-aes-root", trusted)
+        assert p.returncode == 2, f"stdout={p.stdout} stderr={p.stderr}"
+>       assert "AES_VERIFY_GRANT_DENIED" in (p.stdout + p.stderr)
+E       assert 'AES_VERIFY_GRANT_DENIED' in ('' + '{"code": "AES_VERIFY_GRANT_UNTRUSTED", "message_zh": "approved AES root 有不被信任的主體具寫入權限：DESKTOP-57EO414\\\\CodexSandboxUsers"}\n')
+E        +  where '' = CompletedProcess(args=['C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe', '-B', '-m', 'pa_ase..."AES_VERIFY_GRANT_UNTRUSTED", "message_zh": "approved AES root 有不被信任的主體具寫入權限：DESKTOP-57EO414\\\\CodexSandboxUsers"}\n').stdout
+E        +  and   '{"code": "AES_VERIFY_GRANT_UNTRUSTED", "message_zh": "approved AES root 有不被信任的主體具寫入權限：DESKTOP-57EO414\\\\CodexSandboxUsers"}\n' = CompletedProcess(args=['C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe', '-B', '-m', 'pa_ase..."AES_VERIFY_GRANT_UNTRUSTED", "message_zh": "approved AES root 有不被信任的主體具寫入權限：DESKTOP-57EO414\\\\CodexSandboxUsers"}\n').stderr
+
+tests\test_vnext_pa_integration.py:175: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_ambp_r12_upgrade.py::test_r12_external_trust_anchor_rejects_reseal_tamper
+FAILED tests/test_vnext_pa_integration.py::test_pa_strict_execute_calls_aes_gate_per_task_and_writes_subordinate_checkpoint
+FAILED tests/test_vnext_pa_integration.py::test_pa_strict_gate_deny_has_zero_effect_and_no_state
+3 failed, 367 passed, 2 skipped in 135.20s (0:02:15)

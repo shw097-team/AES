@@ -19,16 +19,6 @@ def sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def tree_digest(root: Path) -> str:
-    entries = []
-    for p in sorted(root.rglob("*")):
-        if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc":
-            entries.append({"path": p.relative_to(root).as_posix(), "sha256": sha(p)})
-    return hashlib.sha256(
-        json.dumps(entries, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
-    ).hexdigest()
-
-
 def main() -> int:
     fs = AES / "evidence/r14/full-scope"
     scope = json.loads((AES / "AMBP/full_scope/scope.json").read_text(encoding="utf-8"))
@@ -38,9 +28,15 @@ def main() -> int:
     review = json.loads((fs / "fsar-review.json").read_text(encoding="utf-8"))
     snap = json.loads((fs / "snapshot-MANIFEST.json").read_text(encoding="utf-8"))
     subj, _ = full_scope._subject_from_root(AES)
+    zp = trust_anchors.release_zip_path(AES)
+    if not zp.is_file():
+        raise SystemExit(f"current release ZIP missing: {zp}")
     tcb_files = [f"src/aes/{p.name}" for p in sorted((AES / "src/aes").glob("*.py"))]
     tcb_files += ["scripts/full_scope_gate.py", "scripts/secret_scan.py"]
-    tcb = {rel: sha(AES / rel) for rel in tcb_files if (AES / rel).is_file()}
+    # Derive TCB and plugin-dist pins from the shipped release ZIP bytes,
+    # never from the author's Windows working tree.
+    tcb, tcb_lf = trust_anchors.zip_tcb_pins(zp, tcb_files)
+    release_pins = trust_anchors.zip_plugin_dist_pins(zp)
     raw = {p.name: sha(p) for p in sorted((fs / "raw").glob("*.json"))}
     evidence_pins = {}
     for rel in (
@@ -76,9 +72,6 @@ def main() -> int:
             for p in sorted(d.rglob("*")):
                 if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc":
                     evidence_pins[p.relative_to(AES).as_posix()] = sha(p)
-    zp = trust_anchors.release_zip_path(AES)
-    if not zp.is_file():
-        raise SystemExit(f"current release ZIP missing: {zp}")
     anchor = {
         "schema_version": 1,
         "kind": "AES_EXTERNAL_TRUST_ANCHOR",
@@ -86,6 +79,7 @@ def main() -> int:
         "revision": "2026.12.23-r14",
         "product_version": "1.0.0",
         "tcb_sha256": tcb,
+        "tcb_sha256_lf": tcb_lf,
         "contract": {
             "sources_sha256": scope["source_manifest_sha256"],
             "scope_digest": full_scope.scope_digest(scope),
@@ -100,7 +94,8 @@ def main() -> int:
         "release": {
             "sha256": sha(zp),
             "bytes": zp.stat().st_size,
-            "plugin_dist_tree_digest": tree_digest(AES / "plugin-dist/aes"),
+            "plugin_dist_tree_digest": release_pins["plugin_dist_tree_digest"],
+            "plugin_dist_tree_lf_digest": release_pins["plugin_dist_tree_lf_digest"],
         },
         "ledger": {
             "ledger_digest": full_scope.ledger_digest(ledger),

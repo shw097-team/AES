@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "kind": "AES_V1_REVIEWER_OUTPUT",
+  "profile": "FSAR",
+  "reviewer_context_id": "fresh-fsar-split-lf-round12-2026-12-24",
+  "maker_context_id": "main-aes-v1",
+  "verdict": "ACCEPT",
+  "blocking_findings": [],
+  "advisory_findings": [],
+  "subject_digest": "8ca55542879d42aa0a1b9495162d409766de59bdfc8c62e9be8505f2a9dc6b45",
+  "plan_digest": "4b83a34362baf38dac7821acf67ef2e6b781b67217ec31e846b335ea569c98d1",
+  "oracle_digest": "5acaa1a93787f78c93d34a5df54ff975435b28bef2ada63abef4a5ad1000afd9",
+  "raw_ref": "evidence/v1/review/fsar-raw.md",
+  "raw_sha256": "92df4c19961b023ddb3b0510e112b044b4bb1f7a73370820fbed8db76d203ff1",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "axes": [
+    {
+      "axis": "identity_and_digests",
+      "status": "PASS",
+      "note": "Frozen subject, plan, scope, oracle, ZIP, CKRS, and child identities are internally consistent with the pre-commit subject description."
+    },
+    {
+      "axis": "binding_v1_ckrs_dual_variant",
+      "status": "PASS",
+      "note": "Both raw and LF pins are mandatory; only exact pinned manifest and whole-tree variants pass; mixed, extra, tampered, missing-pin, and missing-manifest cases fail closed with structured errors."
+    },
+    {
+      "axis": "trust_anchors_zip_crosscheck",
+      "status": "PASS",
+      "note": "anchor_digest and raw/LF TCB and plugin-dist pins are cross-checked against shipped ZIP bytes; raw or whole-LF plugin-dist variants are exact, and mixed, unknown, or tampered trees fail."
+    },
+    {
+      "axis": "build_anchor_provenance",
+      "status": "PASS",
+      "note": "build_anchor_v1 derives TCB and plugin-dist raw/LF pins from the resolved shipped release ZIP rather than author working-tree fingerprints."
+    },
+    {
+      "axis": "regression_tests",
+      "status": "PASS",
+      "note": "Frozen pre-review output reports 76 passed in 24.66s, with direct coverage of the new fail-closed paths."
+    },
+    {
+      "axis": "doctor_split_workspace",
+      "status": "PASS",
+      "note": "Both supplied raw-AES and LF-normalized-AES doctor receipts report ok=true with empty v1 live-binding errors."
+    },
+    {
+      "axis": "documentation_and_claim_ceiling",
+      "status": "PASS",
+      "note": "Documentation is prospective, makes publication conditional on receipts, and preserves TEST_ENV_ONLY and host_authenticity_verified=false."
+    },
+    {
+      "axis": "finalization_ordering",
+      "status": "PASS",
+      "note": "Stale pre-finalization ledgers, acceptance, anchor, manifest, and review artifacts are not treated as current; rebuilding remains post-ACCEPT work for Main."
+    }
+  ]
+}

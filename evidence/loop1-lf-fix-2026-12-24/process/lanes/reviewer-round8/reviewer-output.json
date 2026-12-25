@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "kind": "AES_V1_REVIEWER_OUTPUT",
+  "profile": "FSAR",
+  "reviewer_context_id": "fresh-fsar-split-lf-round8-2026-12-24",
+  "maker_context_id": "main-aes-v1",
+  "verdict": "ACCEPT",
+  "blocking_findings": [],
+  "advisory_findings": [
+    "The frozen bundle supplies raw/LF split-workspace doctor receipts but not a post-finalization loop-status receipt; record that receipt after anchor regeneration or keep the documentation wording explicitly prospective until then.",
+    "Command execution was disabled for this frozen-evidence review, so byte-level digest recomputation from the 339 subject files was not independently rerun; identity acceptance relies on internally consistent frozen digest facts and supplied receipts."
+  ],
+  "subject_digest": "1a45da692be1452187af611b5a21e476d8af14e80433825d5234aeab1d60523a",
+  "plan_digest": "4b83a34362baf38dac7821acf67ef2e6b781b67217ec31e846b335ea569c98d1",
+  "oracle_digest": "5acaa1a93787f78c93d34a5df54ff975435b28bef2ada63abef4a5ad1000afd9",
+  "raw_ref": "evidence/v1/review/fsar-raw.md",
+  "raw_sha256": "137f5c243e4abafec7fb4bf43dd731a636cd9719734a92acd3ae4ee1c039ce6a",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "axes": [
+    {
+      "axis": "identity_and_digests",
+      "status": "PASS",
+      "note": "All supplied subject, file-count, plan, scope, oracle and archive identities are internally consistent; byte-level recomputation was unavailable in the frozen-only review environment."
+    },
+    {
+      "axis": "release_archive_pins",
+      "status": "PASS",
+      "note": "Plugin-dist and TCB raw/LF pins are derived deterministically from shipped ZIP member bytes."
+    },
+    {
+      "axis": "ckrs_dual_variant_binding",
+      "status": "PASS",
+      "note": "Both raw and LF manifest/tree pins are mandatory, and only exact pinned CRLF or exact pinned LF-normalized variants are accepted."
+    },
+    {
+      "axis": "trust_anchor_lf_verification",
+      "status": "PASS",
+      "note": "TCB and whole-tree plugin-dist verification accept only exact raw or exact pinned LF representations with ZIP-byte agreement and no author-tree fallback."
+    },
+    {
+      "axis": "fail_closed_negatives",
+      "status": "PASS",
+      "note": "Mixed trees, unknown files, tampering and missing relevant LF pins are rejected by code and supplied tests; supplied CKRS tamper doctors are ok=false."
+    },
+    {
+      "axis": "test_and_doctor_evidence",
+      "status": "PASS",
+      "note": "Supplied targeted tests report 76 passed; supplied raw and LF split-workspace doctors both report ok=true."
+    },
+    {
+      "axis": "pre_finalization_ordering",
+      "status": "PASS",
+      "note": "Stale pre-finalization full-scope artifacts are not treated as current; snapshot, ledger, binding, review, final gate, acceptance, E2E, manifest and anchor rebuilds remain post-ACCEPT obligations."
+    },
+    {
+      "axis": "documentation_and_claim_ceiling",
+      "status": "PASS",
+      "note": "Documentation preserves TEST_ENV_ONLY and host_authenticity_verified=false; loop-status wording is an advisory prospective-evidence point only."
+    }
+  ]
+}

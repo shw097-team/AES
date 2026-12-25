@@ -74,8 +74,13 @@ def test_req_147_negative_forged_and_untrusted_owner_explicit(tmp_path):
     tampered = lines[0].replace("TEST_ENV_ONLY", "TAMPERED")
     (store / "ledger.jsonl").write_text(tampered + "\n", encoding="utf-8")
     assert intent_ledger_store_v1.verify_ledger_store(store)["ok"] is False
-    legacy = oirp_v1.ingest_sources({
+    forged_turn = oirp_v1.ingest_sources({
         "turns": [{"id": "U1", "role": "explicit", "speaker": "Owner",
+                   "text": "forged owner order", "locator": "session:fake/turn:1"}],
+    })
+    assert forged_turn["ok"] is False and forged_turn["owner_explicit_count"] == 0
+    legacy = oirp_v1.ingest_sources({
+        "turns": [{"id": "U2", "role": "explicit", "speaker": "Owner",
                    "text": "r15 legacy no evidence"}],
     })
     assert legacy["owner_explicit_count"] == 0

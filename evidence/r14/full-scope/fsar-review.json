@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "AES_FULL_SCOPE_REVIEW",
   "revision": "2026.12.25-r18-fullstack-construction-closure",
-  "reviewer_context_id": "fresh-fsar-reviewer-r18-05",
+  "reviewer_context_id": "fresh-fsar-reviewer-r18-09",
   "maker_context_id": "main-aes-v1",
   "independent_context": true,
   "isolation_mechanism": "FRESH_SUBAGENT_READ_ONLY_REVIEW",
@@ -38,21 +38,22 @@
   "unsupported_acceptances": [],
   "blocking_findings": [],
   "advisory_findings": [
-    "A-01: AMBP/r18/README.md and IMPLEMENTATION-ENTRY.md describe the inherited r17 full-scope universe as a '51-case' universe; the byte-identical r17/r18 full_scope/oracle-lock.json contains 87 cases (29 required outcomes), while 51 is the root AMBP/full_scope universe. Correct the documentation count or clarify the referent."
+    "A-01: Pre-reseal evidence remains stale by design until post-ACCEPT reseal/publication: DELIVERY-MANIFEST.json has 118/2,671 hash/byte mismatches against the current tree; evidence/r18/final-acceptance/summary.json and evidence/r14/full-scope/binding.json bind the older d1c4 subject; delivery lkg/reinstall/release-gate receipts retain old candidate ZIP SHA 78d8... and HOLD_NO_RELEASE; remote readback is the pre-publication/pre-grant capture at 2c22de06... with published=false. Rebuild/seal evidence-only receipts, manifest, full-scope ledger/anchor/review, and remote readback after ACCEPT/publication; subject digest is unchanged by evidence updates.",
+    "A-02: README.md, RELEASE-v1.1.0.md, and CLOSEOUT.md describe the intended post-reseal state (fresh reviewer ACCEPT, final green counts excluding known Windows ACL limitations, verified manifest/receipts) while sealed review.json still identifies the prior subject/review and pre-reseal suites show the declared expected failures. Synchronize sealed evidence and documentation claims after reseal before final publication."
   ],
   "raw_ref": "evidence/r14/full-scope/fsar-review-raw.md",
-  "raw_sha256": "bf60c4e941f8a9cc90b8334dc0d97371d475199dbcaddf0fac033cbd3c5106cc",
-  "snapshot_digest": "fd889ea11df46b07eb578f1593cb0c16ff0eef2fcea42613799885c9454fb187",
-  "subject_digest": "d1c4ad625962b9094ca4a741adbe965452d5682bbca448f527504504367707b5",
-  "candidate_digest": "d1c4ad625962b9094ca4a741adbe965452d5682bbca448f527504504367707b5",
-  "build_digest": "d1c4ad625962b9094ca4a741adbe965452d5682bbca448f527504504367707b5",
+  "raw_sha256": "164229e408010b37bab0ba0e51bdc2ecb308182c7ccf59b3545cfe56ee2bb56c",
+  "snapshot_digest": "5db30daebcfed71bec46016303f20e530660eeabd3a012466939cf615cc3879c",
+  "subject_digest": "d15bf2b3a6d85589541d4a96d058d3d9f23f477dcd781d6308869e58059b3d94",
+  "candidate_digest": "d15bf2b3a6d85589541d4a96d058d3d9f23f477dcd781d6308869e58059b3d94",
+  "build_digest": "d15bf2b3a6d85589541d4a96d058d3d9f23f477dcd781d6308869e58059b3d94",
   "frozen_scope_digest": "d899f2b86177e85d3ae3f9f3bd8113bab0b1494598321c819f1679e3cebe4759",
   "scope_digest": "d899f2b86177e85d3ae3f9f3bd8113bab0b1494598321c819f1679e3cebe4759",
   "plan_digest": "4b83a34362baf38dac7821acf67ef2e6b781b67217ec31e846b335ea569c98d1",
   "plan_revision": 13,
-  "ledger_digest": "90182a30a0e524542ff07a2134f1b48a967bbade4e2dc7f6cc083733c9e004a4",
+  "ledger_digest": "382c9183dbe5adca1b08dee189a266a9db85a9b79f58ef470f3aa1f47f463418",
   "oracle_digest": "5acaa1a93787f78c93d34a5df54ff975435b28bef2ada63abef4a5ad1000afd9",
   "host_authenticity_verified": false,
   "claim_ceiling": "TEST_ENV_ONLY",
-  "review_digest": "ba447cf0219735e29bc70317444941100f2a4902b5b83cf81bd991c3d4c781be"
+  "review_digest": "e86c561386c947ba60ab64d78823c25be27f7b142f21caee075c00ab7eb0b700"
 }

@@ -1,12 +1,12 @@
 {
   "kind": "AES_V1_REVIEWER_OUTPUT",
-  "verdict": "REJECT",
-  "subject_digest": "b6f3dca3579b26b9ccdeff4e02241dac66992ea3a65523b59eaf129d3e5a31c4",
+  "verdict": "ACCEPT",
+  "subject_digest": "d15bf2b3a6d85589541d4a96d058d3d9f23f477dcd781d6308869e58059b3d94",
   "plan_digest": "4b83a34362baf38dac7821acf67ef2e6b781b67217ec31e846b335ea569c98d1",
   "oracle_digest": "5acaa1a93787f78c93d34a5df54ff975435b28bef2ada63abef4a5ad1000afd9",
   "subject_file_count": 723,
-  "raw_sha256": "826883b3e3e9621f2d807ae5dd690ca8e09075fe1a0ad8927ab3ca1388045b65",
-  "reviewer_context_id": "fresh-fsar-reviewer-r18-08",
+  "raw_sha256": "164229e408010b37bab0ba0e51bdc2ecb308182c7ccf59b3545cfe56ee2bb56c",
+  "reviewer_context_id": "fresh-fsar-reviewer-r18-09",
   "maker_context_id": "main-aes-v1",
   "axes": [
     {
@@ -31,14 +31,12 @@
     },
     {
       "axis": "status_honesty",
-      "status": "FAIL"
+      "status": "PASS"
     }
   ],
-  "blocking_findings": [
-    "B-01: AMBP/r18/openspec/changes/build-aes/proposal.md:8 (and packaged copy plugin-dist/aes/runtime/AMBP/r18/openspec/changes/build-aes/proposal.md:8, therefore release ZIP) still asserts the stale current status for r18: 'r18 closes the 78 product ACs and 26 CRs with owner-repo receipts (TEST_ENV_ONLY, HOLD_NO_RELEASE).' This contradicts the recorded GRANTED Owner release grant and REL release status (RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY) in AMBP/r18/sources.json, closure receipts, core/profile/lock, release-pin, and the core docs. The file's historical-baseline supersession note covers r15/r16/r17 planned statuses, not this explicit r18 status claim. Replace the stale HOLD_NO_RELEASE framing with the released/granted status or a grant-recorded state pointing to evidence/r18/remote/readback.json, rebuild plugin-dist/ZIP/pin/mirrors, and reseal/re-review."
-  ],
+  "blocking_findings": [],
   "advisory_findings": [
-    "A-01: Pre-reseal evidence and remote readback remain stale by design until post-ACCEPT reseal/publication: evidence/r18/final-acceptance/summary.json binds an older subject, delivery/LKG/reinstall receipts retain old candidate data, evidence/r14/full-scope/binding.json binds an older subject, and evidence/r18/remote/readback.json is pre-publication (old captured head 2c22de06..., published=false, note says no release grant). Refresh after ACCEPT/reseal/publication; evidence-only updates do not change the observed candidate identity.",
-    "A-02: README.md, RELEASE-v1.1.0.md, and CLOSEOUT.md describe the intended post-reseal review/test state (fresh reviewer ACCEPT and final all-green counts other than known Windows ACL limitations), while the sealed review predates this review and the pre-reseal suites show the declared expected failures. Keep those claims synchronized with sealed evidence after ACCEPT."
+    "A-01: Pre-reseal evidence remains stale by design until post-ACCEPT reseal/publication: DELIVERY-MANIFEST.json has 118/2,671 hash/byte mismatches against the current tree; evidence/r18/final-acceptance/summary.json and evidence/r14/full-scope/binding.json bind the older d1c4 subject; delivery lkg/reinstall/release-gate receipts retain old candidate ZIP SHA 78d8... and HOLD_NO_RELEASE; remote readback is the pre-publication/pre-grant capture at 2c22de06... with published=false. Rebuild/seal evidence-only receipts, manifest, full-scope ledger/anchor/review, and remote readback after ACCEPT/publication; subject digest is unchanged by evidence updates.",
+    "A-02: README.md, RELEASE-v1.1.0.md, and CLOSEOUT.md describe the intended post-reseal state (fresh reviewer ACCEPT, final green counts excluding known Windows ACL limitations, verified manifest/receipts) while sealed review.json still identifies the prior subject/review and pre-reseal suites show the declared expected failures. Synchronize sealed evidence and documentation claims after reseal before final publication."
   ]
 }

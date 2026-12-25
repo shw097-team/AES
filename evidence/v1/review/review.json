@@ -2,51 +2,45 @@
   "schema_version": 1,
   "kind": "AES_V1_REVIEW_RECEIPT",
   "profile": "FSAR",
-  "reviewer_context_id": "fresh-fsar-loop1-round7-2026-12-24",
+  "reviewer_context_id": "fresh-fsar-reviewer-r18-04",
   "maker_context_id": "main-aes-v1",
-  "subject_digest": "d7f638ad4a2e61c72369d46cf665874caffb5ec29856f5effd6eb1c44eaf69bc",
+  "subject_digest": "47027fa4b17b92a6694c748c6e5c4b903589bd78a0b98dcc1cdc46aaefaa6a67",
   "plan_digest": "4b83a34362baf38dac7821acf67ef2e6b781b67217ec31e846b335ea569c98d1",
   "oracle_digest": "5acaa1a93787f78c93d34a5df54ff975435b28bef2ada63abef4a5ad1000afd9",
-  "revision": "2026.12.23-r14",
+  "revision": "2026.12.25-r18-fullstack-construction-closure",
   "snapshot_digest": null,
   "axes": [
     {
       "axis": "identity_and_digests",
-      "status": "PASS",
-      "note": "Independently recomputed subject d7f638ad... (338 files), plan 4b83a343..., scope d899f2b8..., oracle 5acaa1a9...; seals valid; zero pycache/pyc; digest unchanged after tests."
+      "status": "PASS"
     },
     {
-      "axis": "doctor_and_lf_pin_fix",
-      "status": "PASS",
-      "note": "Raw CRLF plugin-dist and official LF ZIP extract both pass doctor VERIFIED_READBACK with tree_variant null and LF_NORMALIZED_OFFICIAL_ZIP respectively; code and tests match."
+      "axis": "full_scope",
+      "status": "PASS"
     },
     {
-      "axis": "fail_closed_negative_matrix",
-      "status": "PASS",
-      "note": "Unknown tree, wrong tree/version/name, runtime dependency true, missing tree, and missing/tampered LF profile pin all fail closed; no regression found."
+      "axis": "intent_fidelity",
+      "status": "PASS"
     },
     {
-      "axis": "readme_agents_and_prior_fixes",
-      "status": "PASS",
-      "note": "README/AGENTS refactor intact; current-subject audits and checker-negative bindings match frozen digests; secret scan 0 findings; stale pre-finalization artifacts not treated as current."
+      "axis": "owner_boundaries",
+      "status": "PASS"
     },
     {
-      "axis": "release_and_child_identity",
-      "status": "PASS",
-      "note": "AES ZIP 06966bd2... 837587 bytes/151 files matches plugin-dist; CKRS ZIP bad94f3e... 267144 bytes/58 files root plugin.json; PA ZIP hashes match lock; child worktrees clean; SHA256SUMS verified."
+      "axis": "tests_and_evidence",
+      "status": "PASS"
     },
     {
-      "axis": "permitted_tests",
-      "status": "PASS",
-      "note": "AES 75/75 passed, PA 10/10 passed, CKRS 3/3 passed with read-only flags and temp basetemp; initial deep-Windows-temp path-length failure was environmental and resolved with short basetemp."
+      "axis": "status_honesty",
+      "status": "PASS"
     }
   ],
   "raw_ref": "evidence/v1/review/fsar-raw.md",
-  "raw_digest": "75cc5f2cead08bd32f3f64c1e724b2f77e67188d2b39485444f73967b2097790",
+  "raw_digest": "f544eecc3a9587f345d1fe2bee7be9e78a38805b5fe3788667d06f9783567ef0",
   "verdict": "ACCEPT",
   "blocking_findings": [],
   "advisory_findings": [
-    "ADV-R7-01: load_profile does not validate ckrs_product_pin, and _check_live_ckrs prefers pin.version/pin.tree_sha256 over the validated top-level pins, so a locally tampered profile's shadow pin can select a different expected version/tree. Frozen profile is unaffected and scoped LF-pin fail-closed behavior is correct; recommend validating or ignoring the shadow fields."
+    "A-01: AMBP/r18/README.md and IMPLEMENTATION-ENTRY.md describe the inherited r17 full-scope universe as a '51-case' universe; the byte-identical r17/r18 full_scope/oracle-lock.json contains 87 cases (29 required outcomes), while 51 is the root AMBP/full_scope universe. Correct the documentation count or clarify the referent."
   ],
   "authority": {
     "fresh_context": true,
@@ -55,9 +49,9 @@
     "no_terminal": true,
     "authority": "REVIEW_ONLY_NO_REPAIR_NO_TERMINAL"
   },
-  "issued_at": "2026-12-24T09:33:05Z",
+  "issued_at": "2026-12-25T18:02:21Z",
   "expires_at": null,
   "claim_ceiling": "TEST_ENV_ONLY",
   "host_authenticity_verified": false,
-  "receipt_digest": "771f334f07d9012f0770f444906d3a5d5f5f7d10b9c11f9d82d8450ac79d3f00"
+  "receipt_digest": "0df063e3c87d172c1553373b4cddd8b127db6eba8494e7cb6adba85611db5eee"
 }

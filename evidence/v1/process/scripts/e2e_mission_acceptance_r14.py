@@ -87,6 +87,7 @@ def main() -> int:
                 "exact_cases": sorted(cases), "oracle_digest": binding["oracle_digest"],
                 "test_raw_ref": raw_src.relative_to(ROOT).as_posix(),
                 "fresh_review_ref": raw_src.relative_to(ROOT).as_posix(),
+                "test_raw_sha256": rs,
                 "round_no": 1, "verdict": "ACCEPTED",
                 "maker_context_id": binding["maker_context_id"],
                 "reviewer_receipt": rr, "acceptance_scope": "MISSION",

@@ -1,33 +1,35 @@
 {
-  "after_manifest_ref": "evidence/r12/dogfood/after-manifest.json",
-  "ambp_revision": "2026.12.23-r14",
-  "before_manifest_ref": "evidence/r12/dogfood/before-manifest.json",
-  "claim_ceiling": "TEST_ENV_ONLY",
-  "created_at": "2026-12-22T09:57:35Z",
-  "defects": [
-    "D5",
-    "D6"
-  ],
-  "host_authenticity_verified": false,
-  "kind": "AES_EDL_R14_REAL_REPORT",
-  "metrics": {
-    "actual_defects": 2,
-    "cost": "NOT_MEASURED",
-    "owner_interventions": "NOT_MEASURED",
-    "regression_failures": 0,
-    "repaired_defects": 2,
-    "tokens": "NOT_MEASURED",
-    "wall_seconds": 1.0014
-  },
-  "regression": {
-    "exit": 0,
-    "stderr_tail": "",
-    "stdout_tail": ".                                                                        [100%]\n"
-  },
-  "same_oracle": true,
-  "same_oracle_basis": "before_after_run_manifest_oracle_digest_equal",
   "schema_version": 1,
+  "kind": "AES_EDL_DOGFOOD_REPORT",
+  "tier": "B_REAL_TASK_FIXTURE",
+  "version": "1.1.0",
+  "ambp_revision": "2026.12.25-r18-fullstack-construction-closure",
+  "subject": "scripts/edl_dogfood.py",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
   "status": "IMPROVED",
-  "version": "1.0.0",
-  "scope": "CARRIED_FORWARD_REAL_DEFECTS_FROM_R12_SAME_ORACLE"
+  "before": {
+    "returncode": 1,
+    "raw_ref": "before-raw.txt",
+    "raw_sha256": "32aab5efe812b473c9e7f1be1158fac33d7837109d35796ce96a1ae1282bd863",
+    "tail": "dout _______________________________\n\n    def test_add_holdout():\n>       assert add(10, 20) == 30\nE       assert -10 == 30\nE        +  where -10 = add(10, 20)\n\ntest_holdout.py:5: AssertionError\n=========================== short test summary info ===========================\nFAILED test_calc.py::test_add - assert -1 == 5\nFAILED test_holdout.py::test_add_holdout - assert -10 == 30\n2 failed in 0.15s\n"
+  },
+  "after": {
+    "returncode": 0,
+    "raw_ref": "after-raw.txt",
+    "raw_sha256": "fcd476841e8af121ff907e81a92a59579b64c007b70cb79f9d096806f703fc7e",
+    "tail": "..                                                                       [100%]\n2 passed in 0.01s\n"
+  },
+  "oracle_digest": "50ac3100729db17686b83c8e174fd57054ebec35c306da698bd9f07543881d20",
+  "oracle_digest_after": "50ac3100729db17686b83c8e174fd57054ebec35c306da698bd9f07543881d20",
+  "same_oracle": true,
+  "metrics": {
+    "repaired_defects": 1,
+    "actual_defects": 1,
+    "regression_failures": 0,
+    "wall_seconds": 1.39,
+    "tokens": "NOT_MEASURED",
+    "cost": "NOT_MEASURED"
+  },
+  "rollback": "discard temp workdir; baseline code not modified"
 }

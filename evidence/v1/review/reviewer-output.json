@@ -1,35 +1,41 @@
 {
   "kind": "AES_V1_REVIEWER_OUTPUT",
-  "verdict": "REJECT",
-  "subject_digest": "dd38569506c8c64e892f45d37d075b64bc6bc14d3a223befc9b7bb0517683a39",
+  "verdict": "ACCEPT",
+  "subject_digest": "47027fa4b17b92a6694c748c6e5c4b903589bd78a0b98dcc1cdc46aaefaa6a67",
   "plan_digest": "4b83a34362baf38dac7821acf67ef2e6b781b67217ec31e846b335ea569c98d1",
   "oracle_digest": "5acaa1a93787f78c93d34a5df54ff975435b28bef2ada63abef4a5ad1000afd9",
   "subject_file_count": 721,
-  "raw_sha256": "d8ea26ae7123fb5ebe7db095a844e571bcda0ea8f668ff4c337dc5114b68dccd",
-  "reviewer_context_id": "fresh-fsar-reviewer-r18-01",
+  "raw_sha256": "f544eecc3a9587f345d1fe2bee7be9e78a38805b5fe3788667d06f9783567ef0",
+  "reviewer_context_id": "fresh-fsar-reviewer-r18-04",
   "maker_context_id": "main-aes-v1",
   "axes": [
-    {"axis": "identity_and_digests", "status": "FAIL"},
-    {"axis": "full_scope", "status": "PASS"},
-    {"axis": "intent_fidelity", "status": "FAIL"},
-    {"axis": "owner_boundaries", "status": "FAIL"},
-    {"axis": "tests_and_evidence", "status": "FAIL"},
-    {"axis": "status_honesty", "status": "FAIL"}
+    {
+      "axis": "identity_and_digests",
+      "status": "PASS"
+    },
+    {
+      "axis": "full_scope",
+      "status": "PASS"
+    },
+    {
+      "axis": "intent_fidelity",
+      "status": "PASS"
+    },
+    {
+      "axis": "owner_boundaries",
+      "status": "PASS"
+    },
+    {
+      "axis": "tests_and_evidence",
+      "status": "PASS"
+    },
+    {
+      "axis": "status_honesty",
+      "status": "PASS"
+    }
   ],
-  "blocking_findings": [
-    "B-01: AMBP/r18/MIRROR-SYNC.json and AMBP/MIRROR-SYNC.json pin r18_tree_digest 14fa372f... but actual validate_r17._tree_digest(AMBP/r18) is 9c782682... over 109 files; r18 self-pin is stale/false (r14/r16/r17 pins match).",
-    "B-02: AMBP/r18/sources.json and bundle/bundle.json metadata drift: target_ref refs/heads/ambp-r17-20261225 vs refs/heads/ambp-r17-impl-20261225, and scope_ref scope:aes-fullstack-r17-audit-remediated-construction vs scope:aes-fullstack-r18-construction-closure.",
-    "B-03: 18/26 CR-R16 amendment rows cite canonical_module paths absent from declared owner_repo, and 8/26 rows declare child owner_repo while test_node is an AES-only v1/tests path; multiple mappings are semantically wrong and masked by test_req_136 searching all repos.",
-    "B-04: Installed-only E2E (AC-AES-253..255/298..300) copies live workspace src/plugin-dist into temp (intent_fidelity_e2e_support.py; r16_installed_only_e2e.py overlays live src/aes) rather than installing the four release ZIP artifacts; evidence is simulated.",
-    "B-05: evidence/r18 delivery receipts are stale/contradictory: release-gate.json says BLOCK/ok=false DIRTY_WIP; final-acceptance/summary.json ok=false pending final commit; lkg/reinstall pin stale candidate b9157ace.../4400475 vs actual ZIP 6d106ba.../4403876; embedded plugin-dist/aes/runtime/core/release-pin.json pins ecec507c.../4400991.",
-    "B-06: Current AMBP/r18 openspec/spec.md:5, blueprint/03-architecture-contracts.md:53 and bundle pack 03 still state 78 product ACs remain PLANNED_FOR_CONSTRUCTION, contradicting r18 acceptance/cases.tsv PASS_TESTED and closure claims.",
-    "B-07: PA intent_anchor_v1.validate_anchor accepts trusted_pins=None and oirp_v1.ingest_sources accepted a fabricated OWNER_EXPLICIT anchor without trusted pin/source_kind/timestamp_utc/external evidence (ok=true, owner_explicit_count=1); no append-only PA ledger persistence is implemented, violating REQ-AES-147/AC-AES-277..278."
-  ],
+  "blocking_findings": [],
   "advisory_findings": [
-    "A-01: r18 IMPLEMENTATION-ENTRY/README reference AMBP/r17/validation/validate_r17.py --root ., which now exits 1 with 78 expected historical PLANNED_TEST_ALREADY_EXISTS errors; AMBP/r18/validation/validate_r17.py is an unchanged r17 copy and does not validate r18 metadata.",
-    "A-02: AMBP/r18/full_scope/scope.json and oracle-lock.json remain r17 scope (scope_revision 17, R17-SOURCE-MANIFEST); document explicitly that r18 inherits the pinned r17 universe or update the binding.",
-    "A-03: core/AES.lock.json ambp_revision is r18 but ambp_bundle_digest is r14 baseline 4e0ae298...; AMBP/r18/sources.json base_ref/lineage still point to r16 rather than r17 despite closure_of AMBP/r17.",
-    "A-04: CKRS full-suite run had test-order __pycache__ side effect (isolated c09 then passed 4/4) and Windows junction privilege failure in test_c02 (environment); PA full suite had one hardcoded PA-ASES_Workspace path failure; AES failures were expected stale-anchor/temp-path issues.",
-    "A-05: Several AC audit nodes in test_ambp_r16_final_audit.py are existence/readback only and would not detect the CR mapping, simulated E2E, or PA trust/persistence gaps."
+    "A-01: AMBP/r18/README.md and IMPLEMENTATION-ENTRY.md describe the inherited r17 full-scope universe as a '51-case' universe; the byte-identical r17/r18 full_scope/oracle-lock.json contains 87 cases (29 required outcomes), while 51 is the root AMBP/full_scope universe. Correct the documentation count or clarify the referent."
   ]
 }

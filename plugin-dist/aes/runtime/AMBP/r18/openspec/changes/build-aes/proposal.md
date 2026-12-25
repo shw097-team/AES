@@ -5,4 +5,4 @@
 
 - Additive from r16; r14/r16 immutable.
 - Adds REQ-AES-157..159 / T236..T238 / AC-AES-307..315 to close reproduced r16 validator false-greens and metadata drift.
-- Preserves 156/235/306 baseline counts; r18 closes the 78 product ACs and 26 CRs with owner-repo receipts (TEST_ENV_ONLY, HOLD_NO_RELEASE).
+- Preserves 156/235/306 baseline counts; r18 closes the 78 product ACs and 26 CRs with owner-repo receipts; Owner release grant 2026-12-25 is recorded for main-use / v1.1.0 publication (TEST_ENV_ONLY; readback in `evidence/r18/remote/readback.json`).

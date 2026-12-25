@@ -1,9 +1,9 @@
 # HANDOFF — AES v1.1.0 / AMBP r18（供全新 SESSION 接續）
 
 ## 目前狀態（已結案、可接續）
-- **Release:** AES `1.1.0` / AMBP `2026.12.25-r18-fullstack-construction-closure` / `RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY`；tag `v1.1.0`；已併入 main、推送並遠端讀回。
-- **Local canonical main folder:** `C:\Projects\Agent_Workspace\AES_Workspace\AES`（已 fast-forward 到 main 最終 commit，clean）。
-- **Working branch:** `ambp-r17-impl-20261225`（已推送；與 main 同步或為 main 祖先，依最終發布紀錄為準）。
+- **Release:** AES `1.1.0` / AMBP `2026.12.25-r18-fullstack-construction-closure` / `RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY`；tag `v1.1.0`；Owner grant 2026-12-25；main/publication readback 狀態見 `evidence/r18/remote/readback.json`。
+- **Local canonical main folder:** `C:\Projects\Agent_Workspace\AES_Workspace\AES`（main worktree；同步狀態見 workspace `FINAL-REMOTE-READBACK-2026-12-25-r18.json`）。
+- **Working branch:** `ambp-r17-impl-20261225`（與 main 的整合/推送狀態依最終發布紀錄與 readback 為準）。
 - **Child repos (local only):** `C:\Projects\Agent_Workspace\AES_Workspace\workstreams\r17impl\AES-PA-ASES`（PA 0.6.0/0.5.0，head 690cf85）、`...\AES-CKRS`（0.8.0，head d67f214）。
 - **Claim boundary:** 所有本地證據 `TEST_ENV_ONLY`、`host_authenticity_verified=false`；不得宣稱 J5/host signature/外部認證。
 
@@ -17,7 +17,7 @@ $env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONUTF8='1'
 python -B -m aes version
 python -B -m aes doctor --ckrs-root ..\AES-CKRS\plugin-dist\ckrs
 python -B -m pytest -q -p no:cacheprovider v1/tests tests
-python -B scripts\release_gate_r16.py --root . --release-grant evidence\r18\release-grant.json
+python -B scripts\release_gate_r16.py --root . --release-grant evidence\r18\release-grant.json --claim-release
 python -B scripts\verify_release_readback.py --root . --readback evidence\r18\remote\readback.json
 ```
 

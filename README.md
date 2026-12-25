@@ -1,7 +1,7 @@
-# AES — Agentic Engineering Stack（v1.1.0 / AMBP r18，main-use 已發布）
+# AES — Agentic Engineering Stack（v1.1.0 / AMBP r18，main-use release grant 2026-12-25）
 
 **Current release:** AES `1.1.0` · AMBP `2026.12.25-r18-fullstack-construction-closure` · build `r17-20261225` · profile `aes-joint` · tag `v1.1.0`
-**Release status:** `RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY`（Owner release grant 2026-12-25；main merged/published）
+**Release status:** `RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY`（Owner release grant 2026-12-25 recorded；main-use promotion/publication readback in `evidence/r18/remote/readback.json`）
 **Inner chain:** CKRS `0.8.0` (tree `d793fa13f4194564b182e7b8cc41d26418d9a31d992ab5e80ac2aaa94347fa52`) · PA-ASES Blueprint Compiler `0.6.0` · PA-ASES FDE Stack `0.5.0`
 **Claims:** `TEST_ENV_ONLY` · `host_authenticity_verified=false` · CEE `DESCRIPTIVE_ONLY` · no J5/host-signature/formal-qualification claim.
 **Scope:** 159 REQ / 238 DAG / 315 AC. r15/r16 78 product ACs and 26 construction CRs (plus 3 r17 CRs) are closed in `AMBP/r18` with owner-repo implementation/tests/receipts. r14/r16/r17 historical bytes remain immutable and pinned.
@@ -41,7 +41,7 @@ $env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONUTF8='1'
 python -B -m aes version
 python -B -m aes doctor --ckrs-root ..\AES-CKRS\plugin-dist\ckrs
 python -B -m pytest -q -p no:cacheprovider v1/tests tests
-python -B scripts\release_gate_r16.py --root . --release-grant evidence\r18\release-grant.json
+python -B scripts\release_gate_r16.py --root . --release-grant evidence\r18\release-grant.json --claim-release
 python -B scripts\verify_release_readback.py --root . --readback evidence\r18\remote\readback.json
 ```
 

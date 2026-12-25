@@ -1,12 +1,12 @@
 {
   "kind": "AES_V1_REVIEWER_OUTPUT",
-  "verdict": "ACCEPT",
-  "subject_digest": "d1c4ad625962b9094ca4a741adbe965452d5682bbca448f527504504367707b5",
+  "verdict": "REJECT",
+  "subject_digest": "d42c51bc343b0e1d900ad1e9475776f003b8d51d444afe626703b9eb462e6f1a",
   "plan_digest": "4b83a34362baf38dac7821acf67ef2e6b781b67217ec31e846b335ea569c98d1",
-  "oracle_digest": "5acaa1a93787f78c93d34a5df54ff975435b28bef2ada63abef4a5ad1000afd9",
-  "subject_file_count": 721,
-  "raw_sha256": "bf60c4e941f8a9cc90b8334dc0d97371d475199dbcaddf0fac033cbd3c5106cc",
-  "reviewer_context_id": "fresh-fsar-reviewer-r18-05",
+  "oracle_digest": "5acaa1a93787f78c93d34a5df54ff975435b28bef2ada63abaf4a5ad1000afd9",
+  "subject_file_count": 723,
+  "raw_sha256": "dafb9b9b3b166a03fd834977cf3d45fbd14fbda39ff101cc0484ff761c32ed02",
+  "reviewer_context_id": "fresh-fsar-reviewer-r18-06",
   "maker_context_id": "main-aes-v1",
   "axes": [
     {
@@ -27,15 +27,21 @@
     },
     {
       "axis": "tests_and_evidence",
-      "status": "PASS"
+      "status": "FAIL"
     },
     {
       "axis": "status_honesty",
-      "status": "PASS"
+      "status": "FAIL"
     }
   ],
-  "blocking_findings": [],
+  "blocking_findings": [
+    "B-01: Current docs falsely claim v1.1.0 is already published/main-merged/pushed and remote-read-back (README.md lines 1/4; AGENTS.md line 9; CLOSEOUT.md lines 8-9; HANDOFF.md lines 4/6; RELEASE-v1.1.0.md line 28; AMBP/r18/MASTER-BLUEPRINT.md line 4 and GOAL.md), while evidence/r18/remote/readback.json and tree-verify.json show status HOLD_NO_RELEASE, published=false, release_published=false, main_untouched=true, remote main e1b0f56, remote branch 2c22de0, and local HEAD fc221bc.",
+    "B-02: Current authoritative state still contains stale current HOLD_NO_RELEASE values: core/AES.lock.json owner_decision says 'no release grant; HOLD_NO_RELEASE', and AMBP/r18/sources.json r18_closure.release_status is HOLD_NO_RELEASE while r18_construction_policy.release_status is RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY.",
+    "B-03: tests/test_ambp_r10_upgrade.py::test_r10_dop_and_no_hold fails deterministically because AGENTS.md line 22 contains the literal word HOLD in the generic rule 'Unresolved conflicts/unknown owners -> fail-closed BLOCK/HOLD'. This is not a pre-reseal evidence failure and is outside the declared expected-RED set.",
+    "B-04: The documented release-gate command in README/AGENTS/HANDOFF omits --claim-release; running 'python -B scripts/release_gate_r16.py --root . --release-grant evidence/r18/release-grant.json' exits 1 with decision=BLOCK and errors=[], not the documented RELEASE_GRANTED_LOCAL_TEST_ENV_ONLY."
+  ],
   "advisory_findings": [
-    "A-01: AMBP/r18/README.md and IMPLEMENTATION-ENTRY.md describe the inherited r17 full-scope universe as a '51-case' universe; the byte-identical r17/r18 full_scope/oracle-lock.json contains 87 cases (29 required outcomes), while 51 is the root AMBP/full_scope universe. Correct the documentation count or clarify the referent."
+    "A-01: Pre-reseal evidence is stale pending ACCEPT/reseal/publication: evidence/r18/final-acceptance/summary.json binds old subject d1c4ad62... (721 files) with release_grant=ABSENT and HOLD_NO_RELEASE; evidence/r18/delivery/release-gate.json says HOLD_NO_RELEASE; remote readback branch 2c22de0 is behind local HEAD fc221bc. Refresh all after reseal/publication.",
+    "A-02: core/AES.lock.json components.AES.release_notes still points to RELEASE-v1.0.0.md rather than RELEASE-v1.1.0.md."
   ]
 }

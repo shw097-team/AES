@@ -1,12 +1,12 @@
 # CLOSEOUT — AES v1.1.0 / AMBP r18 全棧主用升級與發布（2026-12-25）
 
 ## 結案狀態
-- **狀態:** `RELEASED_MAIN_USE` — `RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY`
+- **狀態:** `RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY`（Owner release grant 2026-12-25；publication readback 見 `evidence/r18/remote/readback.json`）
 - **版本:** AES `1.1.0` / AMBP `2026.12.25-r18-fullstack-construction-closure` / PA Compiler `0.6.0` / PA FDE Stack `0.5.0` / CKRS `0.8.0`
 - **Claim ceiling:** `TEST_ENV_ONLY`；`host_authenticity_verified=false`
 - **Owner release grant:** `AMBP/r18/governance/OWNER-RELEASE-GRANT-2026-12-25.md` / `evidence/r18/release-grant.json`（`GRANTED`，grant id `OWNER-R18-RELEASE-2026-12-25`）
-- **Tag/Release:** `v1.1.0` — GitHub release `AES v1.1.0 — AMBP r18 full-stack main promotion (2026-12-25)`，main 與 release branch 已推送並讀回
-- **Main merge:** `main` fast-forward 合併 r18 全部 commits（保留 origin/main 的 split-LF r2 修補與新增測試），無 force push、無 ruleset 變更
+- **Tag/Release:** `v1.1.0` — release publication/main merge 與遠端讀回以 `evidence/r18/remote/readback.json` 與 workspace `FINAL-REMOTE-READBACK-2026-12-25-r18.json` 為準（Owner grant 2026-12-25 已記錄）
+- **Main merge 整合:** r18 branch 已整合 `origin/main` split-LF r2 修補與新增測試（無 force push、無 ruleset 變更）；最終 main/publication readback 見 `evidence/r18/remote/readback.json`
 
 ## 交付與範圍
 - 關閉 **78 個產品 AC**（`AC-AES-229..306` → `PASS_TESTED`）與 **26 條建置 CR + 3 條 r17 CR**（`CLOSED_R18_CONSTRUCTION_TESTED`），皆具 owner-repo 路徑、測試與 receipts。
@@ -20,7 +20,7 @@
 - Full-scope：`FULL_SCOPE_ACCEPTED`（`evidence/r14/full-scope/acceptance-result.json`、ledger/binding/raw/snapshot）
 - Audits & final gate：13 類 v1 audits PASS、`evidence/v1/audits/final-gate.json`、manifest verification、secret scan 0 findings
 - Delivery：`evidence/r18/delivery/{lkg,reinstall-readback,release-gate}.json`、`evidence/r18/final-acceptance/summary.json`、`evidence/r18/installed-e2e/summary.json`
-- Remote：`evidence/r18/remote/{readback.json,tree-verify.json,ls-remote.txt}`；release/main/tag readback 已記錄
+- Remote：`evidence/r18/remote/readback.json`（當前狀態）、`tree-verify.json`、`ls-remote.txt`
 - Manifest：`DELIVERY-MANIFEST.json`（含全部 evidence 與 release artifacts）
 
 ## 驗證摘要（最終候選／發布前）

@@ -25,7 +25,7 @@
 - AES `tests`: 296 passed, 2 skipped; only 2 Windows sandbox ACL failures (`AES_VERIFY_GRANT_UNTRUSTED` in `test_vnext_pa_integration.py`)
 - PA targeted tests 25 passed; CKRS plugin 72 passed + release identity 3 passed; r16/r17 validator negative-tests PASS
 - Installed-only E2E: four release ZIPs extracted to clean temp root, all loaded modules under installed root, no path escape
-- Release gate with Owner grant: `RELEASE_GRANTED_LOCAL_TEST_ENV_ONLY`; published/main merged
+- Release gate with Owner grant: `RELEASE_GRANTED_LOCAL_TEST_ENV_ONLY` (claim ceiling TEST_ENV_ONLY); main/publication readback in `evidence/r18/remote/readback.json`
 
 ## Upgrade / rollback
 - Preserve historical r14/r16/r17 bytes and prior release ZIP/tag; deploy additive `release/aes-1.1.0-plugin.zip` or the upgrade bundle. Rollback target remains AES `1.0.0` LKG (`release/aes-1.0.0-loop1-20261224-plugin.zip`) per `evidence/r18/delivery/lkg.json`.

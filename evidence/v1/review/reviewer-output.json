@@ -1,12 +1,12 @@
 {
   "kind": "AES_V1_REVIEWER_OUTPUT",
   "verdict": "REJECT",
-  "subject_digest": "d42c51bc343b0e1d900ad1e9475776f003b8d51d444afe626703b9eb462e6f1a",
+  "subject_digest": "ac9506a58f364daeb55ba58369608815a89e128c844c2ae52454368e5e5b1f62",
   "plan_digest": "4b83a34362baf38dac7821acf67ef2e6b781b67217ec31e846b335ea569c98d1",
-  "oracle_digest": "5acaa1a93787f78c93d34a5df54ff975435b28bef2ada63abaf4a5ad1000afd9",
+  "oracle_digest": "5acaa1a93787f78c93d34a5df54ff975435b28bef2ada63abef4a5ad1000afd9",
   "subject_file_count": 723,
-  "raw_sha256": "dafb9b9b3b166a03fd834977cf3d45fbd14fbda39ff101cc0484ff761c32ed02",
-  "reviewer_context_id": "fresh-fsar-reviewer-r18-06",
+  "raw_sha256": "c7d5103f95294c567b22d6878b2e582429b613cfec611da33358e1d13e5c5421",
+  "reviewer_context_id": "fresh-fsar-reviewer-r18-07",
   "maker_context_id": "main-aes-v1",
   "axes": [
     {
@@ -27,7 +27,7 @@
     },
     {
       "axis": "tests_and_evidence",
-      "status": "FAIL"
+      "status": "PASS"
     },
     {
       "axis": "status_honesty",
@@ -35,13 +35,10 @@
     }
   ],
   "blocking_findings": [
-    "B-01: Current docs falsely claim v1.1.0 is already published/main-merged/pushed and remote-read-back (README.md lines 1/4; AGENTS.md line 9; CLOSEOUT.md lines 8-9; HANDOFF.md lines 4/6; RELEASE-v1.1.0.md line 28; AMBP/r18/MASTER-BLUEPRINT.md line 4 and GOAL.md), while evidence/r18/remote/readback.json and tree-verify.json show status HOLD_NO_RELEASE, published=false, release_published=false, main_untouched=true, remote main e1b0f56, remote branch 2c22de0, and local HEAD fc221bc.",
-    "B-02: Current authoritative state still contains stale current HOLD_NO_RELEASE values: core/AES.lock.json owner_decision says 'no release grant; HOLD_NO_RELEASE', and AMBP/r18/sources.json r18_closure.release_status is HOLD_NO_RELEASE while r18_construction_policy.release_status is RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY.",
-    "B-03: tests/test_ambp_r10_upgrade.py::test_r10_dop_and_no_hold fails deterministically because AGENTS.md line 22 contains the literal word HOLD in the generic rule 'Unresolved conflicts/unknown owners -> fail-closed BLOCK/HOLD'. This is not a pre-reseal evidence failure and is outside the declared expected-RED set.",
-    "B-04: The documented release-gate command in README/AGENTS/HANDOFF omits --claim-release; running 'python -B scripts/release_gate_r16.py --root . --release-grant evidence/r18/release-grant.json' exits 1 with decision=BLOCK and errors=[], not the documented RELEASE_GRANTED_LOCAL_TEST_ENV_ONLY."
+    "B-01: AMBP/r18/MASTER-BLUEPRINT.md:4 still states that the Owner release grant 'promotes it to main-use and publishes AES 1.1.0 / v1.1.0', an active present-tense publication claim in a subject document. Current evidence/r18/remote/readback.json and tree-verify.json record published=false, release_published=false, status=HOLD_NO_RELEASE, and main_untouched=true. This wording was cited in the prior rejected review and remains unchanged; reword it to record/authorize promotion and publication with current state referenced to evidence/r18/remote/readback.json."
   ],
   "advisory_findings": [
-    "A-01: Pre-reseal evidence is stale pending ACCEPT/reseal/publication: evidence/r18/final-acceptance/summary.json binds old subject d1c4ad62... (721 files) with release_grant=ABSENT and HOLD_NO_RELEASE; evidence/r18/delivery/release-gate.json says HOLD_NO_RELEASE; remote readback branch 2c22de0 is behind local HEAD fc221bc. Refresh all after reseal/publication.",
-    "A-02: core/AES.lock.json components.AES.release_notes still points to RELEASE-v1.0.0.md rather than RELEASE-v1.1.0.md."
+    "A-01: Pre-reseal evidence is stale by design and must be refreshed after ACCEPT/reseal/publication: evidence/r18/final-acceptance/summary.json binds old subject d1c4ad62... (721 files) with release_grant=ABSENT; delivery lkg/reinstall-readback retain old candidate SHA 78d8fa55... and HOLD_NO_RELEASE; delivery/release-gate.json records HOLD_NO_RELEASE/published=false; evidence/r14/full-scope/binding.json binds d1c4ad62...; remote readback branch 2c22de06... trails current HEAD 460170b5....",
+    "A-02: Align AMBP/r18/GOAL.md:6 with the five core docs by describing the recorded grant as authorizing promotion/publication and pointing to evidence/r18/remote/readback.json, avoiding active publication-verb wording pre-publication."
   ]
 }

@@ -1,6 +1,6 @@
 # IMPLEMENTATION-ENTRY — AMBP r18
 
-- **Status:** `CLOSURE_RELEASED_MAIN_USE` (Owner release grant 2026-12-25; main-use).
+- **Status:** `CLOSURE_RELEASE_GRANTED_MAIN_USE` (Owner release grant 2026-12-25; main-use).
 - **Revision:** `2026.12.25-r18-fullstack-construction-closure` (additive closure of `AMBP/r17`).
 - **Release:** AES `1.1.0` tag `v1.1.0` — `RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY`.
 - **Admitted scope:** 159 REQ / 238 DAG / 315 AC. The 78 r15/r16 product ACs are `PASS_TESTED` with owner-repo canonical code/tests/receipts in `AMBP/r18/evidence/CR-CLOSURE-RECEIPTS.json` and `R18-CLOSURE-RECEIPT.json`.

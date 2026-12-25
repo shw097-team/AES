@@ -268,4 +268,4 @@
 
 ---
 
-r18 closure note (`2026.12.25-r18-fullstack-construction-closure`): the 78 product ACs and 26 construction CRs are closed with owner-repo tests/receipts; claim ceiling `TEST_ENV_ONLY`; Owner release grant 2026-12-25 promotes to main-use and `v1.1.0` (`RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY`). See `AMBP/r18/evidence/R18-CLOSURE-RECEIPT.json`.
+r18 closure note (`2026.12.25-r18-fullstack-construction-closure`): the 78 product ACs and 26 construction CRs are closed with owner-repo tests/receipts; claim ceiling `TEST_ENV_ONLY`; Owner release grant 2026-12-25 is recorded for main-use promotion / `v1.1.0` (`RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY`); current main/publication readback state is in `evidence/r18/remote/readback.json`. See `AMBP/r18/evidence/R18-CLOSURE-RECEIPT.json`.

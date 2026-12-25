@@ -1,7 +1,7 @@
 # AES AMBP r18 — Full-Stack Construction Closure (main-use release baseline)
 
 - **Revision:** `2026.12.25-r18-fullstack-construction-closure` (additive closure of `AMBP/r17`)
-- **Status:** `CLOSURE_RELEASED_MAIN_USE` — Owner release grant 2026-12-25
+- **Status:** `CLOSURE_RELEASE_GRANTED_MAIN_USE` — Owner release grant 2026-12-25
 - **Release:** AES `1.1.0` · tag `v1.1.0` · `RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY`
 - **Totals:** **159 REQ / 238 DAG / 315 AC** = immutable r16 156/235/306 + r17 audit closure 3/3/9
 - **Closure:** 78 product ACs `PASS_TESTED` (owner-repo code/tests/receipts); 26 construction CRs + 3 r17 CRs `CLOSED_R18_CONSTRUCTION_TESTED`

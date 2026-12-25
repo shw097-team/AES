@@ -1193,14 +1193,17 @@ def test_r12_shipped_docs_sanity_and_acceptance_state_consistency():
         assert "fsar-r12-round18" not in raw, p.name
     gpt_readme = (ROOT / "gpt-upgrade-2026-12-22-v0110" / "README.md").read_text(encoding="utf-8")
     assert ".\\aes\\scripts\\aes_cli.py version" in gpt_readme
-    acc = json.loads((ROOT / "AMBP/r14/FULL-SCOPE-ACCEPTANCE.json").read_text(encoding="utf-8"))
+    # AMBP/r14/FULL-SCOPE-ACCEPTANCE.json is the immutable historical r14
+    # baseline receipt (its ledger digest refers to the historical r14 ledger).
+    # The current re-sealed acceptance lives in evidence/r14/full-scope.
+    hist_acc = json.loads((ROOT / "AMBP/r14/FULL-SCOPE-ACCEPTANCE.json").read_text(encoding="utf-8"))
+    assert hist_acc.get("status") in ("FULL_SCOPE_ACCEPTED", "PENDING_FSAR_FINALIZATION")
+    acc = json.loads((ROOT / "evidence/r14/full-scope/acceptance-result.json").read_text(encoding="utf-8"))
     ledger = json.loads((ROOT / "evidence/r14/full-scope/ledger.json").read_text(encoding="utf-8"))
     fsar_p = ROOT / "evidence/r14/full-scope/fsar-review.json"
-    if acc.get("status") == "FULL_SCOPE_ACCEPTED":
-        assert fsar_p.is_file()
-        rv = json.loads(fsar_p.read_text(encoding="utf-8"))
-        assert rv.get("verdict") in ("ACCEPT", "ACCEPTED", "PASS")
-        assert rv.get("ledger_digest") == ledger["ledger_digest"]
-        assert acc.get("ledger_digest") == ledger["ledger_digest"]
-    else:
-        assert acc.get("status") == "PENDING_FSAR_FINALIZATION"
+    assert acc.get("status") == "FULL_SCOPE_ACCEPTED"
+    assert fsar_p.is_file()
+    rv = json.loads(fsar_p.read_text(encoding="utf-8"))
+    assert rv.get("verdict") in ("ACCEPT", "ACCEPTED", "PASS")
+    assert rv.get("ledger_digest") == ledger["ledger_digest"]
+    assert acc.get("ledger_digest") == ledger["ledger_digest"]

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "kind": "AES_FULL_SCOPE_REVIEW",
   "revision": "2026.12.25-r18-fullstack-construction-closure",
-  "reviewer_context_id": "fresh-fsar-reviewer-r18-10",
+  "reviewer_context_id": "fresh-fsar-reviewer-r18-11",
   "maker_context_id": "main-aes-v1",
   "independent_context": true,
   "isolation_mechanism": "FRESH_SUBAGENT_READ_ONLY_REVIEW",
@@ -38,22 +38,23 @@
   "unsupported_acceptances": [],
   "blocking_findings": [],
   "advisory_findings": [
-    "A-01: Refresh pre-reseal evidence after ACCEPT and before final publication: evidence/v1/review, evidence/v1/audits, full-scope ledger/binding/anchor/review, DELIVERY-MANIFEST.json (currently 4 hash/byte mismatches for README.md, AGENTS.md, HANDOFF.md, CLOSEOUT.md) and manifest-verify.json, evidence/r18/final-acceptance/summary.json (old subject d15bf2b3.../HOLD_NO_RELEASE status), evidence/r18/delivery/release-gate.json (stale installed-e2e SHA and receipt digest), and merged/main remote readback. These are evidence-only updates and do not change subject 706717c1....",
-    "A-02: README.md, RELEASE-v1.1.0.md, and CLOSEOUT.md state the intended post-reseal final counts (250 passed v1; 296 passed/2 skipped tests with only 2 Windows ACL failures) while pre-reseal runs show the declared 2 v1 + 10 tests failures; synchronize docs/evidence after reseal and do not present pre-publication readback as already published."
+    "A-01: Post-ACCEPT evidence reseal required: review/audits/full-scope/final-acceptance evidence still binds prior subject 706717c1... or pre-reseal summary bytes, and writing the two review artifacts changes two manifest-covered bytes. Reseal review/audits/full-scope/anchor/manifest/delivery evidence and rerun suites to confirm green; these are evidence-only updates and do not change subject 20adc855....",
+    "A-02: Stored evidence/r18/delivery/release-gate.json records installed-e2e summary SHA d59ac320... while the current committed summary is 552b406f..., so a fresh gate receipt digest is 0bb3962a... rather than stored 7476ccdd... (ok/decision/published match). Refresh this stored receipt during post-ACCEPT reseal.",
+    "A-03: Frozen/historical pre-grant wording remains in plugin-dist/aes/README.md and the pinned release ZIP README (verified 2,671 files vs root README/manifest 2,781) and in AMBP/governance/CR-INNER-CHAIN-CLOSURE-01.md plus its r18 mirror (HOLD_NO_RELEASE) while current release status is RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY; preserve frozen bytes and correct only in a future additive subject if desired."
   ],
   "raw_ref": "evidence/r14/full-scope/fsar-review-raw.md",
-  "raw_sha256": "e623f5a6e78fe123f557a0f2c2641c5f9bcf61d9699b978894639170ab58b2ca",
-  "snapshot_digest": "c204dad7aa89139ffa2c818371ea59dfa5fc76da46ae836ede849f52bbd359bd",
-  "subject_digest": "706717c15af13bae6c9be3c3da76b5c20b552f92b8907f8e00ab15397980c01c",
-  "candidate_digest": "706717c15af13bae6c9be3c3da76b5c20b552f92b8907f8e00ab15397980c01c",
-  "build_digest": "706717c15af13bae6c9be3c3da76b5c20b552f92b8907f8e00ab15397980c01c",
+  "raw_sha256": "0e468bc079aca706c8dee5164b8e1cd5cf1ed66dd2e4523d4fcb5b6052b29f1f",
+  "snapshot_digest": "e37e3bc8d18941f7d703a0cf41378d714764dbdbd089b52c01f72229810e591a",
+  "subject_digest": "20adc8551d2ae978859dfb8c28f02ba5e33dd34dd5c727b2da772b00d6413c02",
+  "candidate_digest": "20adc8551d2ae978859dfb8c28f02ba5e33dd34dd5c727b2da772b00d6413c02",
+  "build_digest": "20adc8551d2ae978859dfb8c28f02ba5e33dd34dd5c727b2da772b00d6413c02",
   "frozen_scope_digest": "d899f2b86177e85d3ae3f9f3bd8113bab0b1494598321c819f1679e3cebe4759",
   "scope_digest": "d899f2b86177e85d3ae3f9f3bd8113bab0b1494598321c819f1679e3cebe4759",
   "plan_digest": "4b83a34362baf38dac7821acf67ef2e6b781b67217ec31e846b335ea569c98d1",
   "plan_revision": 13,
-  "ledger_digest": "d44db89068f81be7a1274a65db092de5e86654126f32f2080c9ccf3c0376f8a8",
+  "ledger_digest": "806348c7796f0a574a8442b431b3579bf2ba650e90790fd86d279e55b614b042",
   "oracle_digest": "5acaa1a93787f78c93d34a5df54ff975435b28bef2ada63abef4a5ad1000afd9",
   "host_authenticity_verified": false,
   "claim_ceiling": "TEST_ENV_ONLY",
-  "review_digest": "109f292f7be03e3aea72c41b6e0790a80509dfc074476644c78c405840336299"
+  "review_digest": "ebd505180392cf20a22656257e3580a53dc0f15e4d908720ec2b53c6df38b6a5"
 }

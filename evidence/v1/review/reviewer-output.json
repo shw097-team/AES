@@ -1,12 +1,12 @@
 {
   "kind": "AES_V1_REVIEWER_OUTPUT",
   "verdict": "ACCEPT",
-  "subject_digest": "706717c15af13bae6c9be3c3da76b5c20b552f92b8907f8e00ab15397980c01c",
+  "subject_digest": "20adc8551d2ae978859dfb8c28f02ba5e33dd34dd5c727b2da772b00d6413c02",
   "plan_digest": "4b83a34362baf38dac7821acf67ef2e6b781b67217ec31e846b335ea569c98d1",
   "oracle_digest": "5acaa1a93787f78c93d34a5df54ff975435b28bef2ada63abef4a5ad1000afd9",
   "subject_file_count": 723,
-  "raw_sha256": "e623f5a6e78fe123f557a0f2c2641c5f9bcf61d9699b978894639170ab58b2ca",
-  "reviewer_context_id": "fresh-fsar-reviewer-r18-10",
+  "raw_sha256": "0e468bc079aca706c8dee5164b8e1cd5cf1ed66dd2e4523d4fcb5b6052b29f1f",
+  "reviewer_context_id": "fresh-fsar-reviewer-r18-11",
   "maker_context_id": "main-aes-v1",
   "axes": [
     {
@@ -36,7 +36,8 @@
   ],
   "blocking_findings": [],
   "advisory_findings": [
-    "A-01: Refresh pre-reseal evidence after ACCEPT and before final publication: evidence/v1/review, evidence/v1/audits, full-scope ledger/binding/anchor/review, DELIVERY-MANIFEST.json (currently 4 hash/byte mismatches for README.md, AGENTS.md, HANDOFF.md, CLOSEOUT.md) and manifest-verify.json, evidence/r18/final-acceptance/summary.json (old subject d15bf2b3.../HOLD_NO_RELEASE status), evidence/r18/delivery/release-gate.json (stale installed-e2e SHA and receipt digest), and merged/main remote readback. These are evidence-only updates and do not change subject 706717c1....",
-    "A-02: README.md, RELEASE-v1.1.0.md, and CLOSEOUT.md state the intended post-reseal final counts (250 passed v1; 296 passed/2 skipped tests with only 2 Windows ACL failures) while pre-reseal runs show the declared 2 v1 + 10 tests failures; synchronize docs/evidence after reseal and do not present pre-publication readback as already published."
+    "A-01: Post-ACCEPT evidence reseal required: review/audits/full-scope/final-acceptance evidence still binds prior subject 706717c1... or pre-reseal summary bytes, and writing the two review artifacts changes two manifest-covered bytes. Reseal review/audits/full-scope/anchor/manifest/delivery evidence and rerun suites to confirm green; these are evidence-only updates and do not change subject 20adc855....",
+    "A-02: Stored evidence/r18/delivery/release-gate.json records installed-e2e summary SHA d59ac320... while the current committed summary is 552b406f..., so a fresh gate receipt digest is 0bb3962a... rather than stored 7476ccdd... (ok/decision/published match). Refresh this stored receipt during post-ACCEPT reseal.",
+    "A-03: Frozen/historical pre-grant wording remains in plugin-dist/aes/README.md and the pinned release ZIP README (verified 2,671 files vs root README/manifest 2,781) and in AMBP/governance/CR-INNER-CHAIN-CLOSURE-01.md plus its r18 mirror (HOLD_NO_RELEASE) while current release status is RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY; preserve frozen bytes and correct only in a future additive subject if desired."
   ]
 }

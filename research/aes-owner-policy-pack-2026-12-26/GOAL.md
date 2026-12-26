@@ -8,7 +8,7 @@
 - **研究主視角**：`source/AES_Owner政策包_研究與規劃_CKRS鑑定_2026-12-26.md`
 - **被鑑輸入**：上列政策包鑑定文件、`deliverables/aes-convergence-link-optimization-2026-12-26/**`（AES 工程收斂研究 SESSION，含 `HANDOFF.md`）、AES `1.1.2` / AMBP r20 / CKRS `0.9.0` / PA Compiler `0.6.1` / FDE `0.5.1` 最新全棧、`research/aes-convergence-ambp-r21-promotion-2026-12-26/candidate/r21-not-admitted/`、2026-12-01 後外界研究與標準。
 - **Claim ceiling**：`RESEARCH_AND_PLANNING_ONLY`；本地證據 `TEST_ENV_ONLY`；`host_authenticity_verified=false`；`production_release=false`。
-- **State**：`ACTIVE`
+- **State**：`COMPLETE`（`SESSION_CLOSED_RESEARCH_AND_PLANNING_ONLY`）
 
 ## 成功條件（全部完成才算 Goal 完成）
 

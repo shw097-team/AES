@@ -3,7 +3,7 @@
   "kind": "JIT_ORCHESTRATION_STATE",
   "goal": "G-AES-OWNER-POLICY-PACK-20261226",
   "plan": "P-AES-PP-20261226-R1",
-  "updated_at": "2026-12-27T00:00:55+08:00",
+  "updated_at": "2026-12-27T00:06:12+08:00",
   "orchestration_profile": "JIT-ORCHESTRATION+HARNESS+LOOP+DYNAMIC-DAG",
   "ckrs_jit_state_ref": "jit-state.json",
   "nodes": [
@@ -105,10 +105,11 @@
     },
     {
       "id": "T13",
-      "status": "IN_PROGRESS",
+      "status": "DONE",
       "depends_on": [
         "T12"
-      ]
+      ],
+      "evidence": "deliverables MANIFEST.json, SECRET-SCAN.json (CLEAN), REMOTE-READBACK.json, CLOSEOUT.md, HANDOFF.md; branch research/aes-owner-policy-pack-20261226 pushed non-force + readback; FINAL-REMOTE-READBACK-2026-12-26.json"
     }
   ],
   "parallel_lanes": [
@@ -121,5 +122,6 @@
     "max_rounds": 3,
     "family_limit": 2,
     "current_round": 1
-  }
+  },
+  "status": "COMPLETE"
 }

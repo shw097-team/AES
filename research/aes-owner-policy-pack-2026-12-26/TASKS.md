@@ -17,4 +17,4 @@
 | T10 | 整合藍圖（接面、r21+ 介面需求、WP 對映） | DONE | `INTEGRATION_MAP.md`, `UPGRADE_BACKLOG.json` |
 | T11 | 主報告、Owner 白話摘要、來源分級、限制 | DONE | `research-report.md`, `OWNER_SUMMARY.md`, `SOURCES.json` |
 | T12 | Fresh 獨立審查 + blocking 修補 | DONE | rounds 1–4 收據；round-4-final `ACCEPT`、0 blocking、1 advisory（subject `de9e9af1…7483`）；交付物鏡像 `deliverables/.../evidence/review/` |
-| T13 | Manifest / secret scan / push / readback / closeout / handoff | IN_PROGRESS | `MANIFEST.json`, `SECRET-SCAN.json`, `REMOTE-READBACK.json` |
+| T13 | Manifest / secret scan / push / readback / closeout / handoff | DONE | `MANIFEST.json`, `SECRET-SCAN.json`, `REMOTE-READBACK.json`, `FINAL-REMOTE-READBACK-2026-12-26.json`；分支 `research/aes-owner-policy-pack-20261226` |

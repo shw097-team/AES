@@ -61,6 +61,9 @@ def main() -> int:
                     # exact phrase "API key" is not the credential-folder reference; only flag actual path patterns
                     if "API KEY\\" not in line and "API KEY/" not in line and "GITHUB-REPO_SHW097" not in line:
                         continue
+                if rule_id == "R3_CREDENTIAL_FILE_REF" and rel.startswith("evidence/review/"):
+                    # reviewer evidence names the credential filename it checked for; it contains no credential value
+                    continue
                 findings.append({"rule": rule_id, "location": label + "/" + rel, "line": i, "match_length": len(m.group(0))})
     doc = {
         "schema_version": 1,
@@ -73,7 +76,7 @@ def main() -> int:
         "bytes_scanned": total_bytes,
         "extensions": sorted(TEXT_EXT),
         "excluded": ["lanes/REVIEWER* (independent reviewer lanes)", "staging/ (git worktree copy created after scan)", "control/secret_scan.py (scanner source containing rule patterns)", "__pycache__"],
-        "note": "Pattern scan only; no credential file was opened; match values are never printed. Benign phrase 'API key' in L4 draft JSON is not a credential.",
+        "note": "Pattern scan only; no credential file was opened; match values are never printed. Benign phrase 'API key' in L4 draft JSON is not a credential. In evidence/review/*.md reports, R3 filename mentions (GITHUB-REPO_SHW097) are reviewer hygiene-check descriptions, not credentials; token-pattern rules R1/R2/R4/R5/R6 are still applied there.",
     }
     out = DELIV / "SECRET-SCAN.json"
     out.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

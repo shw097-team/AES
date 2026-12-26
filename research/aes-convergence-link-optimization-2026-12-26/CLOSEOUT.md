@@ -21,7 +21,7 @@
 | 檢查 | 結果 | 收據 |
 |---|---|---|
 | AES/CKRS/PA toolchain | AES version/doctor ok（CKRS live binding VERIFIED_READBACK）；loop audit STRUCTURAL_PASS_ONLY/can_accept_mission=false | `evidence/toolchain/toolchain-and-snapshot.json`, `evidence/toolchain/loop-audit.json` |
-| CKRS strict report audit | `ok=true`、missing_dimensions=[]、locator_count=58、source_coverage=0.6264、errors/warnings=[] | `report-audit.json` |
+| CKRS strict report audit | `ok=true`、missing_dimensions=[]、locator_count=47（distinct=25）、source_coverage=0.8958、errors/warnings=[] | `report-audit.json` |
 | 自檢 | 42 個 JSON/required 檢查、secret findings=0；JSON parse OK；WP DAG acyclic；critical path 全為實際 edges；sequence 拓撲合法；JIT G mapping 合法；owner WPs 全映射 | `evidence/verification/self-check.json` |
 | Harness | 17 tests、exit 0、OK；LIGHT 仍含 fresh FSAR；raw cache key + 完整 closure digests；semantic 僅非權威 | `evidence/harness/{receipt.json,unittest.log}` |
 | 第一輪 fresh review | REJECT（4 blocking：WP-00C 歷史邊界、LIGHT/FSAR、cache key closure、DAG 一致性） | `evidence/review/reviewer-verdict.json` |

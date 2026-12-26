@@ -3,7 +3,7 @@ name: aes-workflow
 description: Use AES to coordinate PA-ASES and CKRS work through native Codex Goal/Plan, subagent, and worktree capabilities with fail-closed bindings, intent fidelity, and local evidence receipts.
 ---
 
-# AES Workflow (v1.1.1 / AMBP r19)
+# AES Workflow (v1.1.2 / AMBP r20)
 
 AES is a thin control plane. It does not replace native Codex Goal/Plan,
 subagents, worktrees, or resume. It binds those capabilities through explicit
@@ -38,8 +38,8 @@ children fail closed.
 3. Keep one Owner/Main canonical writer per repository. Parallel lanes must be
    read-only or have disjoint write scopes.
 4. Use the current toolchain versions (`aes-joint` profile):
-   - AES `1.1.1` / AMBP `2026.12.26-r19-fullstack-audit-remediation`
-   - CKRS `0.8.1`
+   - AES `1.1.2` / AMBP `2026.12.26-r20-ckrs-0.9.0-fullstack-promotion`
+   - CKRS `0.9.0`
    - PA Blueprint Compiler `0.6.1`
    - PA FDE Stack `0.5.1`
 
@@ -90,5 +90,5 @@ For compilation and delivery, PA owns:
 - Local evidence is `TEST_ENV_ONLY`; `host_authenticity_verified=false`.
 - CEE remains `DESCRIPTIVE_ONLY`; J5/host signature and external formal
   qualification are separate optional Owner decisions.
-- Historical AMBP r14/r16/r17/r18 bytes, tags, ZIPs, and sealed evidence are
-  immutable. New remediation is additive (`AMBP/r19`, AES `1.1.1`).
+- Historical AMBP r14/r16/r17/r18/r19 bytes, tags, ZIPs, and sealed evidence
+  are immutable. The current additive promotion is `AMBP/r20`, AES `1.1.2`.

@@ -81,8 +81,10 @@ def resolve_cr_register_path(repo_root: str | Path | None = None) -> Path:
     root = Path(repo_root)
     candidates = (
         root / "AES" / "AMBP" / "governance" / "CR-REGISTER.tsv",
+        root / "AMBP" / "r20" / "governance" / "CR-REGISTER.tsv",
         root / "AMBP" / "r19" / "governance" / "CR-REGISTER.tsv",
         root / "AMBP" / "governance" / "CR-REGISTER.tsv",
+        root / "runtime" / "AMBP" / "r20" / "governance" / "CR-REGISTER.tsv",
         root / "runtime" / "AMBP" / "r19" / "governance" / "CR-REGISTER.tsv",
         root / R14_RESEARCH_REL / "governance" / "CR-REGISTER.tsv",
     )

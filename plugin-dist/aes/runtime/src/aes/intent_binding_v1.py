@@ -133,7 +133,8 @@ def resolve_intent_trust_context(*, trusted_pins=None, evidence_root=None,
             ev_root = Path(env_root)
     if pins is None and root is not None:
         # Current additive baseline first; legacy r14 is the fallback.
-        for rel in ("AMBP/r19/evidence/TRUSTED-PINS.json",
+        for rel in ("AMBP/r20/evidence/TRUSTED-PINS.json",
+                    "AMBP/r19/evidence/TRUSTED-PINS.json",
                     "AMBP/r18/evidence/TRUSTED-PINS.json",
                     "AMBP/evidence/TRUSTED-PINS.json"):
             p = Path(root) / rel

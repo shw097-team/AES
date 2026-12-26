@@ -19,7 +19,7 @@ def test_req_154_positive_installed_only_roundtrip(tmp_path):
         assert installed in Path(p).resolve().parents
     assert rec["claim_ceiling"] == "TEST_ENV_ONLY"
     assert rec["host_authenticity_verified"] is False
-    assert rec["release_status"] == "HOLD_NO_RELEASE"
+    assert rec["release_status"] == "RELEASED_V1_1_2_AMBP_R20_MAIN_LOCAL_TEST_ENV_ONLY"
     assert rec["intent_trace"]["ok"] is True
     assert len(rec["capsule_digest"]) == 64
     assert len(rec["intent_trace"]["nodes"]["ledger"]) == 64

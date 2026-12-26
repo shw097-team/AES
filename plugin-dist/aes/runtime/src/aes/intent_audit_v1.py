@@ -10,6 +10,7 @@ import csv
 import hashlib
 import importlib.util
 import json
+import re
 from pathlib import Path
 
 from .orchestration import canonical_digest
@@ -132,7 +133,9 @@ def audit_requirement_mapping(root: str | Path, req_ids: tuple[str, ...] = INTEN
 def audit_status_honesty(root: str | Path, *, closure_receipt: dict | None = None) -> dict:
     root = Path(root)
     cases_path = root / "AMBP/r17/acceptance/cases.tsv"
-    if closure_receipt is not None and (root / "AMBP/r19/acceptance/cases.tsv").is_file():
+    if (root / "AMBP/r20/acceptance/cases.tsv").is_file():
+        cases_path = root / "AMBP/r20/acceptance/cases.tsv"
+    elif closure_receipt is not None and (root / "AMBP/r19/acceptance/cases.tsv").is_file():
         cases_path = root / "AMBP/r19/acceptance/cases.tsv"
     rows = _read_tsv(cases_path)
     planned = [r for r in rows if r.get("status") == "PLANNED_FOR_CONSTRUCTION"]
@@ -155,7 +158,8 @@ def audit_status_honesty(root: str | Path, *, closure_receipt: dict | None = Non
         if len(closed_ids) != 78 and not (
                 isinstance(closure_receipt, dict)
                 and closure_receipt.get("closed_product_acceptance") == 78
-                and str(closure_receipt.get("revision") or "").find("-r19-") >= 0):
+                and any(tag in str(closure_receipt.get("revision") or "")
+                        for tag in ("-r19-", "-r20-"))):
             errors.append(f"CLOSURE_CASE_COUNT_INVALID:{len(closed_ids)}")
         if closure_receipt and closure_receipt.get("claim_ceiling") != CLAIM_CEILING:
             errors.append("CLOSURE_CLAIM_CEILING_INVALID")
@@ -165,7 +169,13 @@ def audit_status_honesty(root: str | Path, *, closure_receipt: dict | None = Non
                 if cid in closed_ids and row.get("status") != "PASS_TESTED":
                     errors.append(f"CLOSED_CASE_NOT_PASS_TESTED:{cid}")
         else:
-            closed_range = [r for r in rows if "AC-AES-229" <= str(r.get("case_id")) <= "AC-AES-306"]
+            def _case_number(value) -> int:
+                m = re.search(r"(\d+)$", str(value or ""))
+                return int(m.group(1)) if m else -1
+            closed_range = [
+                r for r in rows
+                if 229 <= _case_number(r.get("case_id") or r.get("id")) <= 306
+            ]
             if len(closed_range) != 78 or any(r.get("status") != "PASS_TESTED" for r in closed_range):
                 errors.append("CLOSURE_RANGE_NOT_PASS_TESTED")
     return {
@@ -251,8 +261,10 @@ def _audit_evidence_errors(root: Path, kind: str, rels: tuple[str, ...]) -> list
         if len(rows) < 159:
             errors.append(f"TRACE_ROWS_TOO_SMALL:{len(rows)}")
     elif kind == "intent_fidelity":
-        # Validate the current r19 intent ledger and bundle when present.
-        ledger_p = root / "AMBP/r19/evidence/INTENT-LEDGER.json"
+        # Validate the current additive intent ledger and bundle when present.
+        additive = ("r20" if (root / "AMBP/r20/evidence/INTENT-LEDGER.json").is_file()
+                    else "r19")
+        ledger_p = root / f"AMBP/{additive}/evidence/INTENT-LEDGER.json"
         if ledger_p.is_file():
             try:
                 from .intent_binding_v1 import (resolve_intent_trust_context,
@@ -262,7 +274,7 @@ def _audit_evidence_errors(root: Path, kind: str, rels: tuple[str, ...]) -> list
                     ledger_path=ledger_p, root=root)
                 validate_intent_ledger(ledger, trusted_pins=pins,
                                        evidence_root=ev_root)
-                bundle = root / "AMBP/r19/bundle"
+                bundle = root / f"AMBP/{additive}/bundle"
                 if bundle.is_dir():
                     from .paases_bridge import verify_bundle
                     verify_bundle(bundle)
@@ -309,6 +321,13 @@ def run_final_audit(root: str | Path, *, out_dir: str | Path | None = None,
     ev = Path(evidence_root) if evidence_root else root / "evidence/r17/final-audit"
     errors: list[str] = []
     checks: dict[str, dict] = {}
+    if closure_receipt is None:
+        closure_p = root / "AMBP/r20/evidence/R20-CLOSURE-RECEIPT.json"
+        if closure_p.is_file():
+            try:
+                closure_receipt = json.loads(closure_p.read_text(encoding="utf-8-sig"))
+            except Exception:  # noqa: BLE001
+                closure_receipt = None
 
     trace = audit_requirement_mapping(root)
     immut = audit_immutability(root)
@@ -316,22 +335,27 @@ def run_final_audit(root: str | Path, *, out_dir: str | Path | None = None,
 
     # Evidence-backed classes.  Missing evidence is fail-closed, never reported
     # as PASS merely because the code/test exists.
-    use_r19 = (root / "AMBP/r19").is_dir()
-    ev_dir = root / ("AMBP/r19/evidence" if use_r19 else "AMBP/r17/evidence")
-    rnd = "r19" if use_r19 else "r17"
+    additive = ("r20" if (root / "AMBP/r20").is_dir()
+                else "r19" if (root / "AMBP/r19").is_dir() else None)
+    rnd = additive or "r17"
+    ev_prefix = ("R" + rnd[1:]) if additive else "R17"
+    ev_dir = root / f"AMBP/{rnd if additive else 'r17'}/evidence"
+    mirror_name = "MIRROR-SYNC.json" if additive else "R17-MIRROR-SYNC.json"
+    self_name = f"{ev_prefix}-SELF-CHECK.json" if additive else "R17-GAP-REGISTER.json"
+    intent_name = f"{ev_prefix}-AUDIT-REPORT.md" if additive else "R17-AUDIT-REPORT.md"
     class_evidence = {
-        "destructive_gap": (str((ev_dir / ("R19-GAP-REGISTER.json" if use_r19 else "R17-GAP-REGISTER.json")).relative_to(root)),),
-        "source_reverse": (str((ev_dir / ("R19-SOURCE-MANIFEST.json" if use_r19 else "R17-SOURCE-MANIFEST.json")).relative_to(root)),),
-        "integration_regression": (str((ev_dir / ("R19-NEGATIVE-TESTS.json" if use_r19 else "R17-NEGATIVE-TESTS.json")).relative_to(root)),),
-        "drift": (f"AMBP/{rnd}/{'MIRROR-SYNC.json' if use_r19 else 'R17-MIRROR-SYNC.json'}",),
+        "destructive_gap": (str((ev_dir / f"{ev_prefix}-GAP-REGISTER.json").relative_to(root)),),
+        "source_reverse": (str((ev_dir / f"{ev_prefix}-SOURCE-MANIFEST.json").relative_to(root)),),
+        "integration_regression": (str((ev_dir / f"{ev_prefix}-NEGATIVE-TESTS.json").relative_to(root)),),
+        "drift": (f"AMBP/{rnd}/{mirror_name}",),
         "requirements_coverage": (f"AMBP/{rnd}/TRACEABILITY.tsv",),
-        "intent_fidelity": (str((ev_dir / ("R19-AUDIT-REPORT.md" if use_r19 else "R17-AUDIT-REPORT.md")).relative_to(root)),),
+        "intent_fidelity": (str((ev_dir / intent_name).relative_to(root)),),
         "tool_coverage_anti_degradation": (f"AMBP/{rnd}/TOOL-COVERAGE.md", f"AMBP/{rnd}/TOOLCHAIN-REGISTRY.json"),
-        "feasibility": (str((ev_dir / ("R19-SELF-CHECK.json" if use_r19 else "R17-GAP-REGISTER.json")).relative_to(root)),),
+        "feasibility": (str((ev_dir / self_name).relative_to(root)),),
         "single_owner": (f"AMBP/{rnd}/governance/OWNERSHIP-ENFORCEMENT.json",),
-        "native_e2e_autonomy": (str((ev_dir / ("R19-AUDIT-REPORT.md" if use_r19 else "R17-AUDIT-REPORT.md")).relative_to(root)),),
-        "unattended_resume": (str((ev_dir / ("R19-AUDIT-REPORT.md" if use_r19 else "R17-AUDIT-REPORT.md")).relative_to(root)),),
-        "internal_conflict": (str((ev_dir / ("R19-SELF-CHECK.json" if use_r19 else "R17-SELF-CHECK.json")).relative_to(root)),),
+        "native_e2e_autonomy": (str((ev_dir / intent_name).relative_to(root)),),
+        "unattended_resume": (str((ev_dir / intent_name).relative_to(root)),),
+        "internal_conflict": (str((ev_dir / (f"{ev_prefix}-SELF-CHECK.json" if additive else "R17-SELF-CHECK.json")).relative_to(root)),),
         "blocker_linkage": (f"AMBP/{rnd}/governance/OWNERSHIP-ENFORCEMENT.json",),
         "governance_weight": (f"AMBP/{rnd}/governance/R17-CHANGE-REQUESTS.tsv",),
         "full_scope_no_shrink": (f"AMBP/{rnd}/full_scope/scope.json", f"AMBP/{rnd}/full_scope/oracle-lock.json"),

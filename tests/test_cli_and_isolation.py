@@ -39,7 +39,7 @@ def run_aes(*args, expect=0):
 
 def test_cli_version_profile_doctor():
     v = run_aes("version")
-    assert v["version"] == "1.1.1" and v["ambp_revision"] == "2026.12.26-r19-fullstack-audit-remediation" and v["profile"] == "aes-joint"
+    assert v["version"] == "1.1.2" and v["ambp_revision"] == "2026.12.26-r20-ckrs-0.9.0-fullstack-promotion" and v["profile"] == "aes-joint"
     prof = run_aes("profile", "show")
     assert prof["profile"]["lanes"]["shared_max_active_children"] == 3
     assert prof["profile"]["activation"]["require_lane_matrix_for_modes"] == ["M1", "M2", "M3", "M4"]
@@ -62,8 +62,8 @@ def test_cli_doctor_live_ckrs_binding(tmp_path):
             encoding="utf-8",
         )
 
-    new_tree = "cd1d4a52d7493ac8b0e4ebe34bcddcb49e9fcfa37df15fb7f30358a8f558aca1"
-    write("0.8.1", new_tree)
+    new_tree = "7ed12f868107d82673d44a333c0cb4d9a499a3e1efd0271f8bdeaf365e2236aa"
+    write("0.9.0", new_tree)
     ok = run_aes("doctor", "--ckrs-root", str(plugin))
     assert ok["ok"] is True
     assert ok["checks"]["ckrs_live_binding"]["status"] == "VERIFIED_READBACK"
@@ -71,7 +71,7 @@ def test_cli_doctor_live_ckrs_binding(tmp_path):
 
     # An official ZIP extracts as LF, so CKRS's own version CLI reports the
     # LF-normalized pinned tree. Doctor must accept that exact pinned variant.
-    write("0.8.1", new_tree)
+    write("0.9.0", new_tree)
     lf_ok = run_aes("doctor", "--ckrs-root", str(plugin))
     assert lf_ok["ok"] is True
     assert lf_ok["checks"]["ckrs_live_binding"]["status"] == "VERIFIED_READBACK"
@@ -85,7 +85,7 @@ def test_cli_doctor_live_ckrs_binding(tmp_path):
 
     script.write_text(
         "import json\n"
-        "print(json.dumps({'name':'evil','version':'0.8.1','plugin_tree_sha256':"
+        "print(json.dumps({'name':'evil','version':'0.9.0','plugin_tree_sha256':"
         "'d793fa13f4194564b182e7b8cc41d26418d9a31d992ab5e80ac2aaa94347fa52',"
         "'runtime_dependency_on_pa_ases':False}))\n",
         encoding="utf-8",

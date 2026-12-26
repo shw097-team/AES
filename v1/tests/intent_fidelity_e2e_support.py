@@ -192,8 +192,8 @@ def run_installed_e2e(tmp_path: Path, *, override_root: Path | None = None) -> d
     # installed lock/bundle/CKRS identity and intent, AES closure projects the
     # installed r19 sources/cases.
     installed_runtime = installed / "aes" / "runtime"
-    installed_ledger = installed_runtime / "AMBP/r19/evidence/INTENT-LEDGER.json"
-    installed_bundle = installed_runtime / "AMBP/r19/bundle"
+    installed_ledger = installed_runtime / "AMBP/r20/evidence/INTENT-LEDGER.json"
+    installed_bundle = installed_runtime / "AMBP/r20/bundle"
     summary_file = tmp_path / "assure-summary.txt"
     summary_file.write_text("7 passed, 1 skipped in 0.12s\n", encoding="utf-8")
     delivery_dest = tmp_path / "pa-delivery-dest"
@@ -204,10 +204,10 @@ def run_installed_e2e(tmp_path: Path, *, override_root: Path | None = None) -> d
             "--root", str(installed_runtime),
             "--ckrs-root", str(installed / "ckrs"),
             "--intent-ledger", str(installed_ledger)]),
-        ("aes-closure-r19", [
+        ("aes-closure-r20", [
             sys.executable, "-B", str(aes_cli), "closure", "project",
-            "--sources", str(installed_runtime / "AMBP/r19/sources.json"),
-            "--cases", str(installed_runtime / "AMBP/r19/acceptance/cases.tsv")]),
+            "--sources", str(installed_runtime / "AMBP/r20/sources.json"),
+            "--cases", str(installed_runtime / "AMBP/r20/acceptance/cases.tsv")]),
         ("pa-compiler-v1-installed", [
             sys.executable, "-B", str(pa_cli),
             "compiler-v1", "--bundle", str(installed_bundle)]),
@@ -218,10 +218,10 @@ def run_installed_e2e(tmp_path: Path, *, override_root: Path | None = None) -> d
         ("pa-delivery-v1-install", [
             sys.executable, "-B", str(pa_cli), "delivery-v1", "install",
             "--archive", str(aes_zip), "--dest", str(delivery_dest),
-            "--expected-version", "1.1.1"]),
+            "--expected-version", "1.1.2"]),
         ("pa-delivery-v1-verify-install", [
             sys.executable, "-B", str(pa_cli), "delivery-v1", "verify-install",
-            "--dest", str(delivery_dest), "--expected-version", "1.1.1"]),
+            "--dest", str(delivery_dest), "--expected-version", "1.1.2"]),
     ]
     chain_results = []
     for label, argv in chain_commands:
@@ -283,7 +283,7 @@ def run_installed_e2e(tmp_path: Path, *, override_root: Path | None = None) -> d
          str(fixture["dir"] / "TRUSTED-PINS.json"),
          str(fixture["dir"]),
          str(installed_ledger),
-         str(installed_runtime / "AMBP/r19/evidence")],
+         str(installed_runtime / "AMBP/r20/evidence")],
         cwd=str(cwd), env=env, capture_output=True, text=True,
         encoding="utf-8", errors="replace", timeout=120)
     if probe_proc.returncode != 0:
@@ -306,6 +306,6 @@ def run_installed_e2e(tmp_path: Path, *, override_root: Path | None = None) -> d
         "sys_path_bootstrap": "installed artifact roots inserted by probe/wrappers only; PYTHONPATH env is unset",
         "claim_ceiling": CLAIM_CEILING,
         "host_authenticity_verified": False,
-        "release_status": "HOLD_NO_RELEASE",
+        "release_status": "RELEASED_V1_1_2_AMBP_R20_MAIN_LOCAL_TEST_ENV_ONLY",
         "release_grant": None,
     }

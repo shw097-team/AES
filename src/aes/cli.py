@@ -629,7 +629,7 @@ def _dispatch(args) -> dict:
         else:
             checks["ckrs_live_binding"] = {
                 "ok": None, "checked": False, "status": "NOT_PROVIDED",
-                "note": "pass --ckrs-root to verify live ckrs@0.8.1 version/tree",
+                "note": "pass --ckrs-root to verify live ckrs@0.9.0 version/tree",
             }
         workspace = root.parent
         if (workspace / "AES-PA-ASES").is_dir() and (workspace / "AES-CKRS").is_dir():

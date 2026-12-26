@@ -146,8 +146,8 @@ def run_e2e(workspace: Path | None = None, out: Path | None = None,
     p3 = run("ckrs-version", [sys.executable, "-B",
                              str(installed / "ckrs" / "scripts" / "ckrs.py"), "version"])
     runtime = installed / "aes" / "runtime"
-    installed_ledger = runtime / "AMBP/r19/evidence/INTENT-LEDGER.json"
-    installed_bundle = runtime / "AMBP/r19/bundle"
+    installed_ledger = runtime / "AMBP/r20/evidence/INTENT-LEDGER.json"
+    installed_bundle = runtime / "AMBP/r20/bundle"
     summary_file = temp_root / "assure-summary.txt"
     summary_file.write_text("7 passed, 1 skipped in 0.12s\n", encoding="utf-8")
     delivery_dest = temp_root / "pa-delivery-dest"
@@ -156,10 +156,10 @@ def run_e2e(workspace: Path | None = None, out: Path | None = None,
             sys.executable, "-B", str(aes_cli), "doctor", "--root", str(runtime),
             "--ckrs-root", str(installed / "ckrs"),
             "--intent-ledger", str(installed_ledger)]),
-        ("aes-closure-r19", [
+        ("aes-closure-r20", [
             sys.executable, "-B", str(aes_cli), "closure", "project",
-            "--sources", str(runtime / "AMBP/r19/sources.json"),
-            "--cases", str(runtime / "AMBP/r19/acceptance/cases.tsv")]),
+            "--sources", str(runtime / "AMBP/r20/sources.json"),
+            "--cases", str(runtime / "AMBP/r20/acceptance/cases.tsv")]),
         ("pa-compiler-v1-installed", [
             sys.executable, "-B", str(pa_cli),
             "compiler-v1", "--bundle", str(installed_bundle)]),
@@ -170,10 +170,10 @@ def run_e2e(workspace: Path | None = None, out: Path | None = None,
         ("pa-delivery-v1-install", [
             sys.executable, "-B", str(pa_cli), "delivery-v1", "install",
             "--archive", str(zips["aes"]), "--dest", str(delivery_dest),
-            "--expected-version", "1.1.1"]),
+            "--expected-version", "1.1.2"]),
         ("pa-delivery-v1-verify-install", [
             sys.executable, "-B", str(pa_cli), "delivery-v1", "verify-install",
-            "--dest", str(delivery_dest), "--expected-version", "1.1.1"]),
+            "--dest", str(delivery_dest), "--expected-version", "1.1.2"]),
     ]
     chain_procs = []
     for label, argv in chain:

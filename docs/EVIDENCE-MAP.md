@@ -1,4 +1,14 @@
-# AES v0.5.0 Evidence Map
+# AES Evidence Map — current entry (v1.1.2 / AMBP r20)
+
+Current release evidence lives under `AMBP/r20/`, `evidence/r20/`,
+`release/aes-1.1.2-plugin.zip`, `gpt-upgrade-2026-12-26-v112/` and
+`DELIVERY-MANIFEST.json`; r14/r16/r17/r18/r19 directories and released ZIPs
+are immutable historical records. Claim ceiling: `TEST_ENV_ONLY`;
+`host_authenticity_verified=false`.
+
+The remainder of this file is the preserved historical v0.5.0/r7 record.
+
+## Historical record — AES v0.5.0 Evidence Map
 
 對應 AES `0.5.0`／AMBP `2026.12.21-r7`。所有本地證據為 `TEST_ENV_ONLY`；`host_authenticity_verified=false`。v0.1–v0.5 歷史路徑保留為歷史，不覆寫。
 

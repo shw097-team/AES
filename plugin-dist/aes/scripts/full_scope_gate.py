@@ -12,6 +12,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -116,7 +117,8 @@ def cmd_build(args) -> int:
 def cmd_run(args) -> int:
     root = Path(args.root or ROOT).resolve()
     fs_dir = Path(args.fs_dir or (root / "AMBP" / "full_scope")).resolve()
-    rev_tag = AMBP_REVISION.rsplit("-", 1)[-1]
+    match = re.search(r"-(r\d+)-", AMBP_REVISION)
+    rev_tag = match.group(1) if match else AMBP_REVISION.rsplit("-", 1)[-1]
     evidence = Path(args.evidence_dir or (root / "evidence" / rev_tag / "full-scope")).resolve()
     scope = _read(fs_dir / "scope.json")
     oracle = _read(fs_dir / "oracle-lock.json")
@@ -225,7 +227,8 @@ def cmd_run(args) -> int:
 
 def cmd_finalize(args) -> int:
     root = Path(args.root or ROOT).resolve()
-    rev_tag = AMBP_REVISION.rsplit("-", 1)[-1]
+    match = re.search(r"-(r\d+)-", AMBP_REVISION)
+    rev_tag = match.group(1) if match else AMBP_REVISION.rsplit("-", 1)[-1]
     evidence = Path(args.evidence_dir or (root / "evidence" / rev_tag / "full-scope")).resolve()
     fs_dir = Path(args.fs_dir or (root / "AMBP" / "full_scope")).resolve()
     review = _read(Path(args.review)) if args.review else {}

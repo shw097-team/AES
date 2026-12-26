@@ -78,7 +78,7 @@ def _full_ledger(contract, subject="a" * 64, oracle="b" * 64):
 
 # AC-AES-98 / AC-AES-99
 def test_r10_toolchain_registry_real():
-    assert __version__ == "1.1.1" and AMBP_REVISION == "2026.12.26-r19-fullstack-audit-remediation"
+    assert __version__ == "1.1.2" and AMBP_REVISION == "2026.12.26-r20-ckrs-0.9.0-fullstack-promotion"
     reg = json.loads(_text(ROOT / "core" / "toolchains" / "r14-toolchain.json"))
     assert reg["kind"] == "AES_TOOLCHAIN_REALIZATION"
     assert reg["ambp_revision"] == "2026.12.23-r14" and reg["version"] == "1.0.0"
@@ -250,7 +250,7 @@ def test_r10_tools_project_sources_dag(tmp_path):
 def test_r10_loop_audit_integrated():
     if not _has_external_anchor():
         pytest.skip("external detached trust anchor is not provisioned in this environment")
-    r14_ev = ROOT / "evidence" / "r19"
+    r14_ev = ROOT / "evidence" / "r20"
     audit = json.loads(_text(r14_ev / "loop-audit.json"))
     assert audit["kind"] == "AES_LOOP_AUDIT_RECEIPT"
     assert audit["ok"] is True and audit["status"] == "STRUCTURAL_PASS_ONLY"
@@ -428,7 +428,7 @@ def test_r10_toolchain_matrix_and_anti_downgrade():
     lock = json.loads(_text(ROOT / "core" / "AES.lock.json"))
     assert lock["new_schedulers"] == 0 and lock["new_runtimes"] == 0
     assert lock["claim_boundaries"]["host_authenticity_verified"] is False
-    assert lock["claim_boundaries"]["formal_release"] == "RELEASED_V1_1_1_AMBP_R19_MAIN_LOCAL_TEST_ENV_ONLY"
+    assert lock["claim_boundaries"]["formal_release"] == "RELEASED_V1_1_2_AMBP_R20_MAIN_LOCAL_TEST_ENV_ONLY"
     docs = [ROOT / "README.md", ROOT / "AGENTS.md", AMBP / "README.md", AMBP / "GOAL.md",
             AMBP / "MASTER-BLUEPRINT.md", AMBP / "blueprint" / "01-intent-outcomes.md",
             AMBP / "blueprint" / "02-domain-requirements.md",
@@ -498,7 +498,7 @@ def test_r10_release_sync_and_evidence():
     plugin = ROOT / "plugin-dist" / "aes"
     man = json.loads(_text(plugin / "plugin.json"))
     overlay = json.loads(_text(plugin / ".codex-plugin" / "plugin.json"))
-    assert man["version"] == "1.1.1" and overlay["version"] == "1.1.1"
+    assert man["version"] == "1.1.2" and overlay["version"] == "1.1.2"
     rt = plugin / "runtime"
     assert "1.0.0" in _text(rt / "src" / "aes" / "__init__.py")
     assert "2026.12.23-r14" in _text(rt / "src" / "aes" / "__init__.py")
@@ -519,12 +519,12 @@ def test_r10_release_sync_and_evidence():
     for name in ("closure_preflight.py", "edl_dogfood.py", "edl_r10_report.py", "qualify_toolchain_r10.py"):
         assert (plugin / "scripts" / name).read_bytes() == (ROOT / "scripts" / name).read_bytes(), name
     lock = json.loads(_text(ROOT / "core" / "AES.lock.json"))
-    bundle = json.loads(_text(AMBP / "r19" / "bundle" / "bundle.json"))
+    bundle = json.loads(_text(AMBP / "r20" / "bundle" / "bundle.json"))
     a = lock["components"]["AES"]
-    assert a["version"] == "1.1.1" and a["ambp_revision"] == "2026.12.26-r19-fullstack-audit-remediation"
+    assert a["version"] == "1.1.2" and a["ambp_revision"] == "2026.12.26-r20-ckrs-0.9.0-fullstack-promotion"
     assert a["ambp_bundle_digest"] == bundle["bundle_digest"]
     assert a["ambp_bundle_content_digest"] == bundle["content_digest"]
-    assert lock["ambp_upgrade"]["revision"] == "2026.12.26-r19-fullstack-audit-remediation"
+    assert lock["ambp_upgrade"]["revision"] == "2026.12.26-r20-ckrs-0.9.0-fullstack-promotion"
     assert "CR-V1-01..20" in lock["ambp_upgrade"]["cr"] or "CR-AES-029" in lock["ambp_upgrade"]["cr"]
     archive = ROOT / "release" / "aes-1.0.0-plugin.zip"
     assert archive.is_file()
@@ -552,7 +552,8 @@ def test_r10_release_sync_and_evidence():
 # AC-AES-117
 def test_r10_ci_contract():
     v = _text(ROOT / ".github" / "workflows" / "validate.yml")
-    for token in ("1323841667cacc78aa30caf397e5c3415c32b1af", ".deps/AES-CKRS",
+    for token in ("72b71c89099efd509ce9dae0b5df08479fba44d8a6d09b00c1661059a1a77692",
+                  "ckrs-0.9.0-skills-plugin.zip", ".deps/AES-CKRS",
                   "AES_CKRS_TEST_ROOT", "--require-hashes", "requirements-aes-ci.lock",
                   "doctor --ckrs-root", "verify-manifest", "persist-credentials: false"):
         assert token in v, token

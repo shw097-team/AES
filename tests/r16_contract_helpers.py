@@ -45,8 +45,8 @@ def _git_init_commit(repo: Path) -> None:
     subprocess.run(["git", "commit", "-q", "-m", "fixture"], cwd=repo, check=True)
 
 
-def make_release_workspace(tmp_path: Path, *, aes_version: str = "1.1.1",
-                           ckrs_version: str = "0.8.1",
+def make_release_workspace(tmp_path: Path, *, aes_version: str = "1.1.2",
+                           ckrs_version: str = "0.9.0",
                            pa_bc_version: str = "0.6.1",
                            pa_fde_version: str = "0.5.1") -> dict:
     """Create a clean four-component workspace fixture for release-gate tests."""
@@ -60,7 +60,7 @@ def make_release_workspace(tmp_path: Path, *, aes_version: str = "1.1.1",
     # AES plugin distribution
     aes_plugin = aes / "plugin-dist/aes"
     write_json(aes_plugin / "plugin.json", {
-        "name": "aes", "version": aes_version, "buildRevision": "r19-20261226",
+        "name": "aes", "version": aes_version, "buildRevision": "r20-20261226",
     })
     write(aes_plugin / "runtime/src/aes/__init__.py", f'__version__ = "{aes_version}"\n')
     write(aes_plugin / "runtime/src/aes/orchestration.py", "# fixture\n")
@@ -71,7 +71,7 @@ def make_release_workspace(tmp_path: Path, *, aes_version: str = "1.1.1",
                             ("pa-ases-fde-stack", pa_fde_version)):
         p = pa / "plugin-dist" / plugin
         write_json(p / "plugin.json", {
-            "name": plugin, "version": version, "buildRevision": "r19-20261226",
+            "name": plugin, "version": version, "buildRevision": "r20-20261226",
         })
         pkg = p / "src/pa_ases"
         write(pkg / "__init__.py", "# fixture\n")
@@ -85,7 +85,7 @@ def make_release_workspace(tmp_path: Path, *, aes_version: str = "1.1.1",
     # CKRS plugin
     ck = ckrs / "plugin-dist/ckrs"
     write_json(ck / "plugin.json", {
-        "name": "ckrs", "version": ckrs_version, "buildRevision": "r19-20261226",
+        "name": "ckrs", "version": ckrs_version, "buildRevision": "r20-20261226",
     })
     rt = ck / "scripts/ckrs_runtime"
     write(rt / "__init__.py", f'__version__ = "{ckrs_version}"\n')

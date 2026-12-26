@@ -18,7 +18,7 @@ def test_req_139_positive_installed_only_four_artifacts(tmp_path):
     assert all(installed in Path(p).resolve().parents for p in rec["loaded_paths"])
     assert rec["intent_trace"]["ok"] is True
     assert rec["claim_ceiling"] == "TEST_ENV_ONLY"
-    assert rec["release_status"] == "HOLD_NO_RELEASE"
+    assert rec["release_status"] == "RELEASED_V1_1_2_AMBP_R20_MAIN_LOCAL_TEST_ENV_ONLY"
 
 
 def test_req_139_positive(tmp_path):

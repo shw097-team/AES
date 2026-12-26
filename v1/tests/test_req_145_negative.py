@@ -21,7 +21,7 @@ def test_req_145_negative_forged_self_report_and_version_only_block(tmp_path):
     assert "RELEASE_GRANT_MISSING" in rec["errors"]
     # Tamper only the manifest version (version-only claim).
     p = fx["ckrs"] / "plugin-dist/ckrs/plugin.json"
-    p.write_text(p.read_text(encoding="utf-8").replace('"0.8.1"', '"9.9.9"'),
+    p.write_text(p.read_text(encoding="utf-8").replace('"0.9.0"', '"9.9.9"'),
                  encoding="utf-8")
     rec2 = evaluate_release_gate(fx["aes"], fx["workspace"], require_closure=False)
     assert rec2["ok"] is False and any("CKRS_RUNTIME_VERSION_MISMATCH" in e

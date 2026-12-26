@@ -1,4 +1,4 @@
-"""AMBP r9 / AES 0.8.1 FSC-2026.12.21-r1 upgrade tests (AMBP REQ-AES-049..060)."""
+"""AMBP r9 / AES 0.9.0 FSC-2026.12.21-r1 upgrade tests (AMBP REQ-AES-049..060)."""
 from __future__ import annotations
 
 import copy
@@ -66,11 +66,11 @@ def _full_ledger(contract):
 
 # AC-AES-78
 def test_r9_identity_profile_and_purpose(tmp_path):
-    assert __version__ == "1.1.1" and AMBP_REVISION == "2026.12.26-r19-fullstack-audit-remediation"
+    assert __version__ == "1.1.2" and AMBP_REVISION == "2026.12.26-r20-ckrs-0.9.0-fullstack-promotion"
     prof = load_profile(ROOT)
-    assert prof["product_version"] == "1.1.1"
-    assert prof["ambp_revision"] == "2026.12.26-r19-fullstack-audit-remediation"
-    assert prof["runtime"] == "V111_FULLSTACK_R19_AUDIT_REMEDIATION_LOCAL_TESTED"
+    assert prof["product_version"] == "1.1.2"
+    assert prof["ambp_revision"] == "2026.12.26-r20-ckrs-0.9.0-fullstack-promotion"
+    assert prof["runtime"] == "V112_FULLSTACK_R20_CKRS_0_9_0_PROMOTION_LOCAL_TESTED"
     assert prof["purpose"]["id"] == "PERSONAL_PRIVATE_COMMUNITY"
     assert prof["nonblocking"] == ["OWNER_WORK_LICENSE_SELECTION",
                                    "EXTERNAL_INDEPENDENT_EVALUATION", "J5_HOST_SIGNATURE"]
@@ -78,7 +78,7 @@ def test_r9_identity_profile_and_purpose(tmp_path):
     assert prof["capability_routing"]["statuses"] == list(capability_routing.STATUSES)
     assert len(prof["tool_realization"]["policies"]) == 7
     assert prof["closure"]["contract"] == "AES_RCC_CLOSURE_CONTRACT"
-    assert prof["claim_status"]["formal_release"] == "RELEASED_V1_1_1_AMBP_R19_MAIN_LOCAL_TEST_ENV_ONLY"
+    assert prof["claim_status"]["formal_release"] == "RELEASED_V1_1_2_AMBP_R20_MAIN_LOCAL_TEST_ENV_ONLY"
     base = json.loads(_text(ROOT / "core" / "profiles" / "aes-joint.json"))
     for name, mutate in (
         ("bad-purpose", lambda d: d["purpose"].__setitem__("id", "ENTERPRISE")),
@@ -439,14 +439,16 @@ def test_r9_edl_dogfood_improves_and_rejects(tmp_path):
 # AC-AES-88 / AC-AES-89
 def test_r9_ci_workflows_and_test_root_harness(ckrs_series_root):
     v = _text(ROOT / ".github" / "workflows" / "validate.yml")
-    for token in ("1323841667cacc78aa30caf397e5c3415c32b1af", ".deps/AES-CKRS",
+    for token in ("72b71c89099efd509ce9dae0b5df08479fba44d8a6d09b00c1661059a1a77692",
+                  "ckrs-0.9.0-skills-plugin.zip", ".deps/AES-CKRS",
                   "AES_CKRS_TEST_ROOT", "--require-hashes", "requirements-aes-ci.lock",
                   "doctor --ckrs-root", "verify-manifest", "persist-credentials: false",
                   "python -B -m pytest", "python -B -m aes version"):
         assert token in v, token
     assert "pull_request_target" not in v
     c = _text(ROOT / ".github" / "workflows" / "aes-global-p8-candidate.yml")
-    for token in ("1323841667cacc78aa30caf397e5c3415c32b1af", ".deps/AES-CKRS",
+    for token in ("72b71c89099efd509ce9dae0b5df08479fba44d8a6d09b00c1661059a1a77692",
+                  "ckrs-0.9.0-skills-plugin.zip", ".deps/AES-CKRS",
                   "AES_CKRS_TEST_ROOT", "--require-hashes", "p8-candidate",
                   "non-required"):
         assert token in c, token
@@ -595,7 +597,7 @@ def test_r9_toolchain_matrix_anti_downgrade():
     assert lock["new_schedulers"] == 0 and lock["new_runtimes"] == 0
     assert lock["claim_boundaries"]["host_authenticity_verified"] is False
     assert lock["claim_boundaries"]["native_plan_e2e"] == "LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION"
-    assert lock["claim_boundaries"]["formal_release"] == "RELEASED_V1_1_1_AMBP_R19_MAIN_LOCAL_TEST_ENV_ONLY"
+    assert lock["claim_boundaries"]["formal_release"] == "RELEASED_V1_1_2_AMBP_R20_MAIN_LOCAL_TEST_ENV_ONLY"
     docs = [ROOT / "README.md", ROOT / "AGENTS.md", AMBP / "README.md", AMBP / "GOAL.md",
             AMBP / "MASTER-BLUEPRINT.md", AMBP / "blueprint" / "01-intent-outcomes.md",
             AMBP / "blueprint" / "02-domain-requirements.md",
@@ -675,7 +677,7 @@ def test_r9_plugin_dist_lock_release_sync():
     plugin = ROOT / "plugin-dist" / "aes"
     man = json.loads(_text(plugin / "plugin.json"))
     overlay = json.loads(_text(plugin / ".codex-plugin" / "plugin.json"))
-    assert man["version"] == "1.1.1" and overlay["version"] == "1.1.1"
+    assert man["version"] == "1.1.2" and overlay["version"] == "1.1.2"
     rt = plugin / "runtime"
     assert "1.0.0" in _text(rt / "src" / "aes" / "__init__.py")
     assert "2026.12.23-r14" in _text(rt / "src" / "aes" / "__init__.py")
@@ -691,14 +693,14 @@ def test_r9_plugin_dist_lock_release_sync():
         assert (rt / "AMBP" / "bundle" / rel).read_bytes() == (AMBP / "bundle" / rel).read_bytes(), rel
     assert (rt / "AMBP" / "acceptance" / "cases.tsv").read_bytes() == (AMBP / "acceptance" / "cases.tsv").read_bytes()
     lock = json.loads(_text(ROOT / "core" / "AES.lock.json"))
-    bundle = json.loads(_text(AMBP / "r19" / "bundle" / "bundle.json"))
+    bundle = json.loads(_text(AMBP / "r20" / "bundle" / "bundle.json"))
     a = lock["components"]["AES"]
-    assert a["version"] == "1.1.1" and a["ambp_revision"] == "2026.12.26-r19-fullstack-audit-remediation"
+    assert a["version"] == "1.1.2" and a["ambp_revision"] == "2026.12.26-r20-ckrs-0.9.0-fullstack-promotion"
     assert a["ambp_bundle_digest"] == bundle["bundle_digest"]
     assert a["ambp_bundle_content_digest"] == bundle["content_digest"]
-    assert lock["ambp_upgrade"]["revision"] == "2026.12.26-r19-fullstack-audit-remediation"
+    assert lock["ambp_upgrade"]["revision"] == "2026.12.26-r20-ckrs-0.9.0-fullstack-promotion"
     assert "CR-V1-01..20" in lock["ambp_upgrade"]["cr"] or "CR-AES-029" in lock["ambp_upgrade"]["cr"]
-    archive = ROOT / "release" / "aes-1.1.1-plugin.zip"
+    archive = ROOT / "release" / "aes-1.1.2-plugin.zip"
     assert archive.is_file()
     with zipfile.ZipFile(archive) as zf:
         names = set(zf.namelist())
@@ -709,7 +711,7 @@ def test_r9_plugin_dist_lock_release_sync():
         assert "aes/runtime/AMBP/bundle/bundle.json" in names
         assert all(n == "aes/" or n.startswith("aes/") for n in names)
         assert not any("__pycache__" in n or n.endswith(".pyc") for n in names)
-        assert json.loads(zf.read("aes/plugin.json"))["version"] == "1.1.1"
+        assert json.loads(zf.read("aes/plugin.json"))["version"] == "1.1.2"
     # historical release ZIP bytes preserved
     old = ROOT / "release" / "aes-0.7.0-plugin.zip"
     assert old.is_file() and old.stat().st_size == 168787

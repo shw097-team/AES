@@ -219,9 +219,11 @@ def _validate_cr_and_acceptance(repo: Path, require_closure: bool) -> list[str]:
     }
     if require_closure:
         for name, expected in cr_expect.items():
-            p = repo / "AMBP/r18/governance" / name
+            p = repo / "AMBP/r20/governance" / name
             if not p.is_file():
                 p = repo / "AMBP/r19/governance" / name
+            if not p.is_file():
+                p = repo / "AMBP/r18/governance" / name
             if not p.is_file():
                 p = repo / "AMBP/r17/governance" / name
             if not p.is_file():
@@ -234,7 +236,7 @@ def _validate_cr_and_acceptance(repo: Path, require_closure: bool) -> list[str]:
             if any(str(r.get("status") or "") not in CLOSED_CR_STATUSES for r in rows):
                 errors.append(f"CR_REGISTER_NOT_CLOSED:{name}")
     # Validate latest additive acceptance baseline when present.
-    for rnd in ("r19", "r18"):
+    for rnd in ("r20", "r19", "r18"):
         cases = repo / f"AMBP/{rnd}/acceptance/cases.tsv"
         src = repo / f"AMBP/{rnd}/sources.json"
         if not cases.is_file() or not src.is_file():
@@ -257,7 +259,7 @@ def _validate_cr_and_acceptance(repo: Path, require_closure: bool) -> list[str]:
 
 def _validate_closure_receipt(repo: Path) -> list[str]:
     errors: list[str] = []
-    for rnd in ("r19", "r18"):
+    for rnd in ("r20", "r19", "r18"):
         p = repo / f"AMBP/{rnd}/evidence/R{rnd[1:]}-CLOSURE-RECEIPT.json"
         if not p.is_file():
             continue
@@ -270,10 +272,11 @@ def _validate_closure_receipt(repo: Path) -> list[str]:
             errors.append(f"CLOSURE_RECEIPT_PRODUCT_COUNT_INVALID:{rnd}")
         if int(doc.get("closed_construction_crs") or 0) < 26:
             errors.append(f"CLOSURE_RECEIPT_CR_COUNT_INVALID:{rnd}")
-        if src.is_file() and doc.get("r18_sources_sha256") and _sha(src) != doc["r18_sources_sha256"]:
-            errors.append(f"CLOSURE_RECEIPT_SOURCES_SHA_MISMATCH:{rnd}")
-        if src.is_file() and doc.get("r19_sources_sha256") and _sha(src) != doc["r19_sources_sha256"]:
-            errors.append(f"CLOSURE_RECEIPT_SOURCES_SHA_MISMATCH:{rnd}")
+        if src.is_file():
+            for key in ("r18_sources_sha256", "r19_sources_sha256",
+                        "r20_sources_sha256"):
+                if doc.get(key) and _sha(src) != doc[key]:
+                    errors.append(f"CLOSURE_RECEIPT_SOURCES_SHA_MISMATCH:{rnd}")
         break
     return errors
 
@@ -396,7 +399,8 @@ def evaluate_release_gate(root: str | Path, workspace_root: str | Path | None = 
     errors.extend(_validate_closure_receipt(repo))
 
     installed_receipt = None
-    for rel in ("evidence/r19/installed-e2e/summary.json",
+    for rel in ("evidence/r20/installed-e2e/summary.json",
+                "evidence/r19/installed-e2e/summary.json",
                 "evidence/r18/installed-e2e/summary.json",
                 "evidence/r16/installed-e2e/summary.json"):
         candidate = repo / rel

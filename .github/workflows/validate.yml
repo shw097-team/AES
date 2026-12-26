@@ -24,18 +24,15 @@ jobs:
         env:
           PYTHONPATH: src
         run: python -B -m aes verify-manifest --manifest DELIVERY-MANIFEST.json --run-dir .
-      - name: Checkout pinned AES-CKRS dependency (read-only sibling)
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: shw097-team/AES
-          ref: "1323841667cacc78aa30caf397e5c3415c32b1af"
-          path: .deps/AES-CKRS
-          persist-credentials: false
-      - name: Verify CKRS pin
+      - name: Checkout pinned AES-CKRS dependency (read-only sibling from v1.1.2 release asset)
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git -C .deps/AES-CKRS rev-parse HEAD)" = 1323841667cacc78aa30caf397e5c3415c32b1af
+          mkdir -p .deps/AES-CKRS/plugin-dist/ckrs
+          curl -fsSL -o .deps/ckrs-0.9.0-skills-plugin.zip \
+            https://github.com/shw097-team/AES/releases/download/v1.1.2/ckrs-0.9.0-skills-plugin.zip
+          echo "72b71c89099efd509ce9dae0b5df08479fba44d8a6d09b00c1661059a1a77692  .deps/ckrs-0.9.0-skills-plugin.zip" | sha256sum -c -
+          unzip -q -o .deps/ckrs-0.9.0-skills-plugin.zip -d .deps/AES-CKRS/plugin-dist/ckrs
       - name: Install hash-locked test runner
         run: python -m pip install --require-hashes -r requirements-aes-ci.lock
       - name: AES contract tests, doctor and manifest

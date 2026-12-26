@@ -50,8 +50,8 @@ def kcrs_receipt(gc, plan_doc, mission="AES"):
         "kind": "AES_CKRS_V050_BINDING_RECEIPT", "ok": True, "mission_id": mission,
             "contract_family": "ckrs-v0.5.0",
         "plugin_binding": {
-            "id": "ckrs", "version": "0.8.1",
-            "plugin_tree_sha256": "cd1d4a52d7493ac8b0e4ebe34bcddcb49e9fcfa37df15fb7f30358a8f558aca1",
+            "id": "ckrs", "version": "0.9.0",
+            "plugin_tree_sha256": "7ed12f868107d82673d44a333c0cb4d9a499a3e1efd0271f8bdeaf365e2236aa",
         },
         "parent": {"goal_digest": validate_goal_card(gc)["canonical_digest"],
                    "plan_digest": canonical_digest(plan_doc)},
@@ -112,9 +112,9 @@ def test_probe_host_token_boundary_no_substring_false_positive():
 
 def test_profile_loads_and_contract_values():
     p = load_profile(ROOT)
-    assert p["profile"] == "aes-joint" and p["product_version"] == "1.1.1"
-    assert p["ambp_revision"] == "2026.12.26-r19-fullstack-audit-remediation"
-    assert p["plugin_bindings"]["ckrs"] == "0.8.1"
+    assert p["profile"] == "aes-joint" and p["product_version"] == "1.1.2"
+    assert p["ambp_revision"] == "2026.12.26-r20-ckrs-0.9.0-fullstack-promotion"
+    assert p["plugin_bindings"]["ckrs"] == "0.9.0"
     assert p["max_delivery_rounds"] == 3
     assert p["lanes"]["shared_max_active_children"] == 3
     assert p["lanes"]["ckrs_full_min_readonly_lanes"] == 2

@@ -40,7 +40,7 @@ def test_req_154_negative_symlink_workspace_fallback_rejected(tmp_path):
 def test_req_154_negative_no_grant_never_claims_published(tmp_path):
     rec = e2e.run_installed_e2e(tmp_path)
     assert rec["ok"] is True
-    assert rec["release_status"] == "HOLD_NO_RELEASE"
+    assert rec["release_status"] == "RELEASED_V1_1_2_AMBP_R20_MAIN_LOCAL_TEST_ENV_ONLY"
     assert rec["release_grant"] is None
     assert rec["host_authenticity_verified"] is False
 

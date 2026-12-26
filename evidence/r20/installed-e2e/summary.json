@@ -1,0 +1,220 @@
+{
+  "artifacts": [
+    {
+      "bytes": 6064392,
+      "file": "aes-1.1.2-plugin.zip",
+      "name": "aes",
+      "sha256": "6961af1ff6d0babb8630a1d8bb09758768236dbeecd159888fada42dbdc49ae5"
+    },
+    {
+      "bytes": 170073,
+      "file": "pa-ases-blueprint-compiler-0.6.1-r19-20261226.zip",
+      "name": "pa-ases-blueprint-compiler",
+      "sha256": "23e808fccfa84e38dcce9b092a6f86fb4adff9b6d29c7b6b033403a8d776fb5f"
+    },
+    {
+      "bytes": 171477,
+      "file": "pa-ases-fde-stack-0.5.1-r19-20261226.zip",
+      "name": "pa-ases-fde-stack",
+      "sha256": "4a42a18adde7b6c401cfcc09d63e79f52eba0eec474df7132c0f2f46efdf8b0d"
+    },
+    {
+      "bytes": 281104,
+      "file": "ckrs-0.9.0-skills-plugin.zip",
+      "name": "ckrs",
+      "sha256": "72b71c89099efd509ce9dae0b5df08479fba44d8a6d09b00c1661059a1a77692"
+    }
+  ],
+  "chain_results": [
+    {
+      "label": "aes-doctor-installed",
+      "ok": true
+    },
+    {
+      "label": "aes-closure-r20",
+      "ok": true
+    },
+    {
+      "label": "pa-compiler-v1-installed",
+      "ok": true
+    },
+    {
+      "label": "pa-assure-v1-installed",
+      "ok": true
+    },
+    {
+      "label": "pa-delivery-v1-install",
+      "ok": true
+    },
+    {
+      "label": "pa-delivery-v1-verify-install",
+      "ok": true
+    }
+  ],
+  "ckrs_intent_ok": true,
+  "ckrs_semantic_pass": false,
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "commands": [
+    {
+      "argv": [
+        "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-B",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\e2e-r20-final2\\installed\\aes\\scripts\\aes_cli.py",
+        "version"
+      ],
+      "exit": 0,
+      "label": "aes-version",
+      "stderr": "",
+      "stdout": "{\n  \"ok\": true,\n  \"product\": \"AES\",\n  \"version\": \"1.1.2\",\n  \"ambp_revision\": \"2026.12.26-r20-ckrs-0.9.0-fullstack-promotion\",\n  \"profile\": \"aes-joint\",\n  \"python\": \"3.11.9\"\n}\n"
+    },
+    {
+      "argv": [
+        "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-B",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\e2e-r20-final2\\installed\\pa-ases-fde-stack\\scripts\\pa_ases_cli.py",
+        "--help"
+      ],
+      "exit": 0,
+      "label": "pa-help",
+      "stderr": "",
+      "stdout": "usage: pa-ases [-h] [--version]\n               {compile,revise,import,execute,status,bundle-info,assure-readiness,assure-run,assure-consume,poc0-accept,poc0,deliver,chain,case,adapter,doctor,oirp-discover,oirp-check,rca-record,rca-handoff,reconcile,oirp-v1,compiler-v1,sbb-v1,fde-v1,delivery-v1,assure-v1}\n               ...\n\nPA-ASES GPT 首版私人工具\n\npositional arguments:\n  {compile,revise,import,execute,status,bundle-info,assure-readiness,assure-run,assure-consume,poc0-accept,poc0,deliver,chain,case,adapter,doctor,oirp-discover,oirp-check,rca-record,rca-handoff,reconcile,oirp-v1,compiler-v1,sbb-v1,fde-v1,delivery-v1,assure-v1}\n    compile             DISCOVERY + COMPILE 產生四 PACK 與 bundle\n    revise              以 vN 產生 vN+1 候選\n    import              驗證並匯入 bundle\n    execute             執行原生 DAG 切片\n    status              讀回 checkpoints\n    bundle-info         讀回 bundle 摘要\n    assure-readiness    切片開工前的 readiness 檢查\n    assure-run          在本地執行 thin exact set（TEST_ENV_ONLY）\n    assure-consume      消費者獨立重判 receipt\n    poc0-accept         跑 PoC0 P0-01..50 全部案例（本機）\n    poc0                PoC0 文件庫\n    deliver             私人發行、安裝與回復\n    chain               跑最薄 B3 真鏈\n    case                執行單一 thin case\n    adapter             宿主能力探針\n    doctor              唯讀檢查 handoff 狀態\n    oirp-discover       OIRP DISCOVERY preview（嚴格 role、可 partial）\n    oirp-check          OIRP 反向閉合與 admission 檢查\n    rca-record          記錄 RCA failure evidence 與分診\n    rca-handoff         產生最小 RCA fix handoff（不改 oracle）\n    reconcile           對帳 UNKNOWN 任務並記錄依據\n    oirp-v1             canonical OIRP v1 ingest and digest\n    compiler-v1         canonical six-payload bundle and compile-path receipt\n    sbb-v1              canonical shared SBB decision validation\n    fde-v1              canonical bounded RCA or nine-gate receipt\n    delivery-v1         canonical SHA256SUMS/ZIP install/readback/LKG\n    assure-v1           canonical A1/A2 pytest summary parser\n\noptions:\n  -h, --help            show this help message and exit\n  --version             show program's version number and exit\n"
+    },
+    {
+      "argv": [
+        "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-B",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\e2e-r20-final2\\installed\\ckrs\\scripts\\ckrs.py",
+        "version"
+      ],
+      "exit": 0,
+      "label": "ckrs-version",
+      "stderr": "",
+      "stdout": "{\n  \"ok\": true,\n  \"schema_version\": 1,\n  \"name\": \"ckrs\",\n  \"version\": \"0.9.0\",\n  \"runtime_version\": \"0.9.0\",\n  \"manifest_version\": \"0.9.0\",\n  \"runtime_module_version\": \"0.9.0\",\n  \"runtime_module_sha256\": \"c9cb109121e72a29bab909f0048716bd79a0ca2d2ba6fe405480ce66c74b2311\",\n  \"plugin_root\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\tmp\\\\e2e-r20-final2\\\\installed\\\\ckrs\",\n  \"plugin_manifest_sha256\": \"c49a420bf1dea7be51af47d6e385ce03a9bd01b07db15de37ed672904573b858\",\n  \"plugin_tree_sha256\": \"7ed12f868107d82673d44a333c0cb4d9a499a3e1efd0271f8bdeaf365e2236aa\",\n  \"plugin_identity\": {\n    \"name\": \"ckrs\",\n    \"version\": \"0.9.0\",\n    \"tree_sha256\": \"7ed12f868107d82673d44a333c0cb4d9a499a3e1efd0271f8bdeaf365e2236aa\",\n    \"identity_basis\": \"VERSION_AND_CONTENT_TREE_NOT_CACHE_PATH\"\n  },\n  \"schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"entries\": [\n    \"research\",\n    \"knowledge-search\",\n    \"technical-investigation\"\n  ],\n  \"runtime_dependency_on_pa_ases\": false,\n  \"dependency_metadata_source\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\tmp\\\\e2e-r20-final2\\\\installed\\\\ckrs\\\\dependencies.json\",\n  \"release_class\": \"formal_release\",\n  \"foundation_level\": \"PRIMARY_RELEASED_GPT_UPGRADE\",\n  \"release_status\": \"RELEASED_CKRS_0_9_0_MAIN_LOCAL_TEST_ENV_ONLY\",\n  \"claim_ceiling\": \"TEST_ENV_ONLY\",\n  \"host_authenticity_verified\": false\n}\n"
+    },
+    {
+      "argv": [
+        "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-B",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\e2e-r20-final2\\installed\\aes\\scripts\\aes_cli.py",
+        "doctor",
+        "--root",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\e2e-r20-final2\\installed\\aes\\runtime",
+        "--ckrs-root",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\e2e-r20-final2\\installed\\ckrs",
+        "--intent-ledger",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\e2e-r20-final2\\installed\\aes\\runtime\\AMBP\\r20\\evidence\\INTENT-LEDGER.json"
+      ],
+      "exit": 0,
+      "label": "aes-doctor-installed",
+      "stderr": "",
+      "stdout": "{\n  \"ok\": true,\n  \"checks\": {\n    \"profile\": {\n      \"ok\": true,\n      \"profile\": \"aes-joint\",\n      \"version\": \"1.1.2\"\n    },\n    \"ambp_bundle\": {\n      \"ok\": true,\n      \"bundle_digest\": \"c9447bcb4943ce7139f943f8ab351e102b9de14b12c1f692ab04662f2a8b2f30\",\n      \"revision\": \"2026.12.26-r20-ckrs-0.9.0-fullstack-promotion\",\n      \"files_verified\": 6\n    },\n    \"ckrs_live_binding\": {\n      \"ok\": true,\n      \"status\": \"VERIFIED_READBACK\",\n      \"tree_variant\": null,\n      \"obs_version\": \"0.9.0\",\n      \"obs_plugin_tree_sha256\": \"7ed12f868107d82673d44a333c0cb4d9a499a3e1efd0271f8bdeaf365e2236aa\",\n      \"expected_version\": \"0.9.0\",\n      \"expected_plugin_tree_sha256\": \"7ed12f868107d82673d44a333c0cb4d9a499a3e1efd0271f8bdeaf365e2236aa\",\n      \"expected_plugin_tree_lf_sha256\": \"7ed12f868107d82673d44a333c0cb4d9a499a3e1efd0271f8bdeaf365e2236aa\",\n      \"runtime_dependency_on_pa_ases\": false,\n      \"basis\": \"CLI_VERSION_AND_TREE_READBACK_NOT_ATTESTATION\"\n    },\n    \"v1_live_bindings\": {\n      \"ok\": true,\n      \"checked\": true,\n      \"status\": \"INSTALLED_CACHE_RESOLVED\",\n      \"ckrs_root\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\tmp\\\\e2e-r20-final2\\\\installed\\\\ckrs\",\n      \"pa_root\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\tmp\\\\e2e-r20-final2\\\\installed\\\\pa-ases-blueprint-compiler\\\\src\"\n    },\n    \"version\": {\n      \"ok\": true,\n      \"version\": \"1.1.2\",\n      \"ambp_revision\": \"2026.12.26-r20-ckrs-0.9.0-fullstack-promotion\"\n    },\n    \"intent_fidelity\": {\n      \"ok\": true,\n      \"status\": \"VALID\",\n      \"ledger_digest\": \"76e725bdbcbfebc7dd74c14f3380e95918eebc7572d5ff98cb1431d90ff97f92\",\n      \"active_atom_count\": 1\n    }\n  },\n  \"limitations\": [\n    \"doctor is read-only and structural; no host attestation or formal qualification\"\n  ]\n}\n"
+    },
+    {
+      "argv": [
+        "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-B",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\e2e-r20-final2\\installed\\aes\\scripts\\aes_cli.py",
+        "closure",
+        "project",
+        "--sources",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\e2e-r20-final2\\installed\\aes\\runtime\\AMBP\\r20\\sources.json",
+        "--cases",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\e2e-r20-final2\\installed\\aes\\runtime\\AMBP\\r20\\acceptance\\cases.tsv"
+      ],
+      "exit": 0,
+      "label": "aes-closure-r20",
+      "stderr": "",
+      "stdout": "audit.py::test_req_aes_156_audit\",\n      \"expected\": \"獨立 final audit 重算 10/10 REQ→task→workstream（限 78 IDs）→3 AC→source_refs，無 orphan、broad、跨 repo 或互相重疊 scope；15 類自檢收據齊全；Owner anchor placeholder 與 verified 分離且無虛構引文；r14/r15 immutable、新 AC planned、無 overclaim。\"\n    },\n    \"AC-AES-307\": {\n      \"requirements\": [\n        \"REQ-AES-158\"\n      ],\n      \"status\": \"PASS_TESTED\",\n      \"verification\": \"v1/tests/test_ambp_r17_validation.py::test_req_158_positive\",\n      \"expected\": \"r17 sources/build 為 159 REQ/238 DAG/315 AC；r14 34 files、r16 84 files tree digest 不變；r16 156/235/306 全文前綴保留；r17 revision/refs/10 anchors/evidence 完整；r17 文件只使用 21 negative mutants，r16 仍 byte-exact。\"\n    },\n    \"AC-AES-308\": {\n      \"requirements\": [\n        \"REQ-AES-158\"\n      ],\n      \"status\": \"PASS_TESTED\",\n      \"verification\": \"v1/tests/test_ambp_r17_validation.py::test_req_158_negative\",\n      \"expected\": \"r14/r16 tree、r16 ancestor requirement/task/AC、12→21 drift、scope_revision、r17 refs、anchor O-R17-01、O-R15 fake owner、r16 immutable 任一漂移均 named fail。\"\n    },\n    \"AC-AES-309\": {\n      \"requirements\": [\n        \"REQ-AES-158\"\n      ],\n      \"status\": \"PASS_TESTED\",\n      \"verification\": \"v1/tests/test_ambp_r17_validation.py::test_req_158_audit\",\n      \"expected\": \"R17-MIRROR-SYNC/source manifest/attachments/evidence/CR map 與 3 個 r17 CR 可重算；r17 bundle/blueprint/mirror parity；舊 26 CR、78 planned AC、53 planned paths、229 tools/30 ADR/89 workstreams 未縮水。\"\n    },\n    \"AC-AES-310\": {\n      \"requirements\": [\n        \"REQ-AES-157\"\n      ],\n      \"status\": \"PASS_TESTED\",\n      \"verification\": \"v1/tests/test_ambp_r17_validation.py::test_req_157_positive\",\n      \"expected\": \"validate_r17 self-check PASS；bundle metadata exact parity；anchor redacted sha/10 anchors/trusted pin 驗證；R17 source manifest/attachments hashes、oracle exact parity、all-trace authority parity 全 PASS。\"\n    },\n    \"AC-AES-311\": {\n      \"requirements\": [\n        \"REQ-AES-157\"\n      ],\n      \"status\": \"PASS_TESTED\",\n      \"verification\": \"v1/tests/test_ambp_r17_validation.py::test_req_157_negative\",\n      \"expected\": \"以 temp copy 重算 digest 的 bundle 注入、evidence/source manifest/attachments 改 bytes、anchor provenance 同步改、oracle test_node 注入、r14/r16 tree+manifest 同步改、r14 trace swap 全部被 validate_r17 拒絕。\"\n    },\n    \"AC-AES-312\": {\n      \"requirements\": [\n        \"REQ-AES-157\"\n      ],\n      \"status\": \"PASS_TESTED\",\n      \"verification\": \"v1/tests/test_ambp_r17_validation.py::test_req_157_audit\",\n      \"expected\": \"negative harness 至少 31 mutants 全拒；R17-SELF-CHECK/R17-NEGATIVE-TESTS receipt digest 可重算；baseline r16 對 6 probes 為 false-green、r17 全 fail-closed 的 RED→GREEN 記錄一致。\"\n    },\n    \"AC-AES-313\": {\n      \"requirements\": [\n        \"REQ-AES-159\"\n      ],\n      \"status\": \"PASS_TESTED\",\n      \"verification\": \"v1/tests/test_ambp_r17_validation.py::test_req_159_positive\",\n      \"expected\": \"targeted pytest 9 個 r17 AC 函式全 PASS；r17 self-check/negative 全 PASS；r14 legacy 228 不變、r15/r16 78 AC 仍 planned、r17 9 AC 為 PASS_TESTED。\"\n    },\n    \"AC-AES-314\": {\n      \"requirements\": [\n        \"REQ-AES-159\"\n      ],\n      \"status\": \"PASS_TESTED\",\n      \"verification\": \"v1/tests/test_ambp_r17_validation.py::test_req_159_negative\",\n      \"expected\": \"任何把 78 planned AC 改 PASS、刪除 planned path、把 O-R15 當 Owner、宣稱 release/PASS beyond evidence、或 r17 9 AC 未通過仍標 PASS 均 fail-closed。\"\n    },\n    \"AC-AES-315\": {\n      \"requirements\": [\n        \"REQ-AES-159\"\n      ],\n      \"status\": \"PASS_TESTED\",\n      \"verification\": \"v1/tests/test_ambp_r17_validation.py::test_req_159_audit\",\n      \"expected\": \"final audit 驗 159 REQ/238 DAG/315 AC/159 traces、15 類檢查、完整保留 26 CR+78 planned AC、governance 無重複權威/衝突、單一 owner/無第四 runtime；交付 receipt 固定 TEST_ENV_ONLY 與 HOLD_NO_RELEASE。\"\n    }\n  },\n  \"errors\": [],\n  \"status\": \"STRUCTURAL_PASS_ONLY\",\n  \"claim_ceiling\": \"TEST_ENV_ONLY\",\n  \"source_digest\": \"2cba42baae6034b10ed6c1d4b30266b963f9ba7d6bcba6a7fd1d784ea1d10e2a\",\n  \"cases_digest\": \"0839c364c8f23d229f52d3f1198274bd4c28463a2f6c01c88fd5d9f1afef8ed3\",\n  \"ok\": true\n}\n"
+    },
+    {
+      "argv": [
+        "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-B",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\e2e-r20-final2\\installed\\pa-ases-fde-stack\\scripts\\pa_ases_cli.py",
+        "compiler-v1",
+        "--bundle",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\e2e-r20-final2\\installed\\aes\\runtime\\AMBP\\r20\\bundle"
+      ],
+      "exit": 0,
+      "label": "pa-compiler-v1-installed",
+      "stderr": "",
+      "stdout": "{\n  \"schema_version\": 1,\n  \"kind\": \"AES_V1_COMPILER_PATH_RECEIPT\",\n  \"ok\": true,\n  \"route\": \"CONTRACT_PROJECTION\",\n  \"compile_path\": \"CREATE\",\n  \"bundle_digest\": \"c9447bcb4943ce7139f943f8ab351e102b9de14b12c1f692ab04662f2a8b2f30\",\n  \"revision\": \"2026.12.26-r20-ckrs-0.9.0-fullstack-promotion\",\n  \"delta_impact\": null,\n  \"semantic_delta\": null,\n  \"semantic_status\": \"NOT_APPLICABLE\",\n  \"requires_recompile\": false,\n  \"intent_status\": \"VERIFIED_INTENT_BOUND\",\n  \"intent_binding\": {\n    \"ledger_digest\": \"76e725bdbcbfebc7dd74c14f3380e95918eebc7572d5ff98cb1431d90ff97f92\",\n    \"active_atom_ids\": [\n      \"A-R20-1\"\n    ],\n    \"projection_count\": 1,\n    \"pack01_pack02_bound\": true\n  },\n  \"claim_ceiling\": \"TEST_ENV_ONLY\"\n}\n"
+    },
+    {
+      "argv": [
+        "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-B",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\e2e-r20-final2\\installed\\pa-ases-fde-stack\\scripts\\pa_ases_cli.py",
+        "assure-v1",
+        "--text-file",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\e2e-r20-final2\\assure-summary.txt",
+        "--allowed",
+        "7 passed, 1 skipped"
+      ],
+      "exit": 0,
+      "label": "pa-assure-v1-installed",
+      "stderr": "",
+      "stdout": "{\n  \"schema_version\": 1,\n  \"kind\": \"AES_V1_ASSURE_PARSER_RECEIPT\",\n  \"ok\": true,\n  \"allowed\": [\n    \"7 passed, 1 skipped\"\n  ],\n  \"claim_ceiling\": \"TEST_ENV_ONLY\"\n}\n"
+    },
+    {
+      "argv": [
+        "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-B",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\e2e-r20-final2\\installed\\pa-ases-fde-stack\\scripts\\pa_ases_cli.py",
+        "delivery-v1",
+        "install",
+        "--archive",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES\\release\\aes-1.1.2-plugin.zip",
+        "--dest",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\e2e-r20-final2\\pa-delivery-dest",
+        "--expected-version",
+        "1.1.2"
+      ],
+      "exit": 0,
+      "label": "pa-delivery-v1-install",
+      "stderr": "",
+      "stdout": "  {\n      \"path\": \"aes/scripts/dogfood_fixtures/corpus/beta.txt\",\n      \"sha256\": \"acc358367183523c1cf1eca523b32c1814c5f31768207551592cdb55feecf8ae\",\n      \"ok\": true\n    },\n    {\n      \"path\": \"aes/scripts/dogfood_fixtures/corpus/delta.md\",\n      \"sha256\": \"a47c9b39892aa1d67d3f533bc8df5d06306d4a56e86c7f9198805e283d1ca3f9\",\n      \"ok\": true\n    },\n    {\n      \"path\": \"aes/scripts/dogfood_fixtures/corpus/gamma.json\",\n      \"sha256\": \"e277b263c74c1134119049b50a4e4e0c76252b981ffa4fe738cf4ea7543a2f57\",\n      \"ok\": true\n    },\n    {\n      \"path\": \"aes/scripts/dogfood_fixtures/doc/guide.md\",\n      \"sha256\": \"f722b781a889d5026e4ef6e1c4fdca1119ba88fd45d7ab144bcc6d41ed02587a\",\n      \"ok\": true\n    },\n    {\n      \"path\": \"aes/scripts/dogfood_p8.py\",\n      \"sha256\": \"68e8289d4c5331f883472d09aa2ba340f757455aae0113f7dc6321dd18c67d50\",\n      \"ok\": true\n    },\n    {\n      \"path\": \"aes/scripts/e2e_demo.py\",\n      \"sha256\": \"b0bebdf937b31754edd05e71b39aa5d68ecc8b2bc658d1457fa716af4f20e652\",\n      \"ok\": true\n    },\n    {\n      \"path\": \"aes/scripts/e2e_mission_acceptance.py\",\n      \"sha256\": \"5d379153e43e78676ce634fc3aa89fa57d00b40902988e199af4ea58fe8764e9\",\n      \"ok\": true\n    },\n    {\n      \"path\": \"aes/scripts/e2e_mission_acceptance_r12.py\",\n      \"sha256\": \"8c3c5d6c01a0dcbfe666fec6a837dcd9983cd0262ea82164e1069fa56ce9f323\",\n      \"ok\": true\n    },\n    {\n      \"path\": \"aes/scripts/edl_dogfood.py\",\n      \"sha256\": \"9964935b580662b8692857cfd02a1e3f15e11ce27d1d01d035527722b917438a\",\n      \"ok\": true\n    },\n    {\n      \"path\": \"aes/scripts/edl_r10_report.py\",\n      \"sha256\": \"6b6a8c3fb31a757759b76397d29e4d99d2f5da6fa0e82d7aefc6136dc936a569\",\n      \"ok\": true\n    },\n    {\n      \"path\": \"aes/scripts/edl_r11_report.py\",\n      \"sha256\": \"f4733676351e55996359615c71552638e536edafd251871b967a4938a4d3f4ca\",\n      \"ok\": true\n    },\n    {\n      \"path\": \"aes/scripts/edl_r12_runner.py\",\n      \"sha256\": \"1fe95706dadb70e5a268aa94b0dfc316a8815e1aaeeb53c35944886932dac6fd\",\n      \"ok\": true\n    },\n    {\n      \"path\": \"aes/scripts/full_scope_gate.py\",\n      \"sha256\": \"192147146a6a44ba7533ea0b2dc39869ecef890f3a8bb549553363f27bdee254\",\n      \"ok\": true\n    },\n    {\n      \"path\": \"aes/scripts/qualify_toolchain_r10.py\",\n      \"sha256\": \"7a1e94d822bb1e3908bc9996c12daecbfeb9b16dc9c1f945ce6a2c65fae03c88\",\n      \"ok\": true\n    },\n    {\n      \"path\": \"aes/scripts/qualify_toolchain_r11.py\",\n      \"sha256\": \"90b7bdef10324f4e1944fdb80c8833369c6ace76f37e34821fcabf0b106351f3\",\n      \"ok\": true\n    },\n    {\n      \"path\": \"aes/scripts/qualify_toolchain_r12.py\",\n      \"sha256\": \"aaf11ff5445d2e26e27426c1c502ce86979676983e076e8d1ad2f8ce3be45d81\",\n      \"ok\": true\n    },\n    {\n      \"path\": \"aes/scripts/qualify_toolchain_r14.py\",\n      \"sha256\": \"f779058766843f748c6978a297d7f48135e83075c481be604dcf3926fccf3330\",\n      \"ok\": true\n    },\n    {\n      \"path\": \"aes/scripts/r16_installed_only_e2e.py\",\n      \"sha256\": \"1e1f7656ee867e494555ae88b746aa7c6d8151220f49566a6add776739853c34\",\n      \"ok\": true\n    },\n    {\n      \"path\": \"aes/scripts/release_gate_r16.py\",\n      \"sha256\": \"c5f5d8044f895099d7a71f749e312a86920b86ebf0a43f9f4e587d7aabe2b752\",\n      \"ok\": true\n    },\n    {\n      \"path\": \"aes/scripts/secret_scan.py\",\n      \"sha256\": \"68b9494c9d7e0fe34dd09cbfb4fb8ce9b8efcef869f3e3ea4afcb21f6758ce73\",\n      \"ok\": true\n    },\n    {\n      \"path\": \"aes/scripts/verify_release_readback.py\",\n      \"sha256\": \"e44a3af9150561e1a16b6df3146bb07531af1b77a6cc9c95cd19e16f5fd456e4\",\n      \"ok\": true\n    },\n    {\n      \"path\": \"aes/skills/aes-workflow/SKILL.md\",\n      \"sha256\": \"25d65133a2ec5e53f446960a8fc1ccfe41568d09943a4ecfdbdee82a8fc7bd61\",\n      \"ok\": true\n    }\n  ],\n  \"readback_digest\": \"beb8ab22ab40aa192051d7dfa3e650b46cb52f87d2e19c84db69550bfd6c440b\",\n  \"previous_version\": null,\n  \"lkg_dir\": null,\n  \"installed_at\": \"2026-12-26T10:54:43Z\",\n  \"claim_ceiling\": \"TEST_ENV_ONLY\",\n  \"host_authenticity_verified\": false,\n  \"receipt_digest\": \"79c79e32712020ffebcafa9d46cbd45ada559bc6625d3887314e0c9d0a9d5bd7\"\n}\n"
+    },
+    {
+      "argv": [
+        "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-B",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\e2e-r20-final2\\installed\\pa-ases-fde-stack\\scripts\\pa_ases_cli.py",
+        "delivery-v1",
+        "verify-install",
+        "--dest",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\e2e-r20-final2\\pa-delivery-dest",
+        "--expected-version",
+        "1.1.2"
+      ],
+      "exit": 0,
+      "label": "pa-delivery-v1-verify-install",
+      "stderr": "",
+      "stdout": "{\n  \"schema_version\": 1,\n  \"kind\": \"AES_V1_INSTALL_READBACK\",\n  \"ok\": true,\n  \"version\": \"1.1.2\",\n  \"files_verified\": 766,\n  \"entrypoint\": {\n    \"ok\": true,\n    \"product\": \"AES\",\n    \"version\": \"1.1.2\",\n    \"ambp_revision\": \"2026.12.26-r20-ckrs-0.9.0-fullstack-promotion\",\n    \"profile\": \"aes-joint\",\n    \"python\": \"3.11.9\"\n  },\n  \"claim_ceiling\": \"TEST_ENV_ONLY\"\n}\n"
+    }
+  ],
+  "host_authenticity_verified": false,
+  "installed_root": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\e2e-r20-final2\\installed",
+  "kind": "AES_R16_INSTALLED_ONLY_E2E",
+  "loaded_modules": [
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\e2e-r20-final2\\installed\\aes\\runtime\\src\\aes\\__init__.py",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\e2e-r20-final2\\installed\\pa-ases-fde-stack\\src\\pa_ases\\__init__.py",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\e2e-r20-final2\\installed\\ckrs\\scripts\\ckrs_runtime\\__init__.py",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\e2e-r20-final2\\installed\\aes\\runtime\\src\\aes\\cli.py",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\e2e-r20-final2\\installed\\aes\\runtime\\src\\aes\\intent_binding_v1.py",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\e2e-r20-final2\\installed\\aes\\runtime\\src\\aes\\intent_handoff_v1.py",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\e2e-r20-final2\\installed\\pa-ases-fde-stack\\src\\pa_ases\\oirp_v1.py",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\e2e-r20-final2\\installed\\pa-ases-fde-stack\\src\\pa_ases\\compiler_v1.py",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\e2e-r20-final2\\installed\\ckrs\\scripts\\ckrs_runtime\\knowledge_v1.py"
+  ],
+  "loaded_path_escape": [],
+  "non_workspace_cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\e2e-r20-final2\\non-workspace-cwd",
+  "ok": true,
+  "pythonpath": null,
+  "pythonpath_unset": true,
+  "receipt_digest": "0773fc2e7915d29ada025bac0ca91ef4d0f18e15a6c86230aa11495123b7274b",
+  "release_status": "RELEASED_V1_1_2_AMBP_R20_MAIN_LOCAL_TEST_ENV_ONLY",
+  "schema_version": 1,
+  "sys_path_bootstrap": "installed artifact roots inserted by the probe only; PYTHONPATH env is unset",
+  "temp_home": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\e2e-r20-final2\\home"
+}

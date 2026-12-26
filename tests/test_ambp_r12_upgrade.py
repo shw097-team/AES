@@ -908,12 +908,14 @@ def test_r12_external_trust_anchor_rejects_reseal_tamper():
     anchor = json.loads(ap.read_text(encoding="utf-8"))
     if anchor.get("revision") != AMBP_REVISION or anchor.get("product_version") != __version__:
         pytest.skip("historical sealed anchor is preserved; current r19 anchor is covered by r19 evidence")
-    r19_anchor = "-r19-" in str(anchor.get("revision") or "")
-    scope = json.loads((ROOT / ("AMBP/r19/full_scope/scope.json" if r19_anchor
-                                else "AMBP/full_scope/scope.json")).read_text(encoding="utf-8"))
-    oracle = json.loads((ROOT / ("AMBP/r19/full_scope/oracle-lock.json" if r19_anchor
-                                 else "AMBP/full_scope/oracle-lock.json")).read_text(encoding="utf-8"))
-    ev_round = "r19" if r19_anchor else "r14"
+    anchor_rev = str(anchor.get("revision") or "")
+    additive_round = ("r20" if "-r20-" in anchor_rev else
+                      "r19" if "-r19-" in anchor_rev else None)
+    scope = json.loads((ROOT / (f"AMBP/{additive_round}/full_scope/scope.json"
+                                if additive_round else "AMBP/full_scope/scope.json")).read_text(encoding="utf-8"))
+    oracle = json.loads((ROOT / (f"AMBP/{additive_round}/full_scope/oracle-lock.json"
+                                 if additive_round else "AMBP/full_scope/oracle-lock.json")).read_text(encoding="utf-8"))
+    ev_round = additive_round or "r14"
     ledger = json.loads((ROOT / f"evidence/{ev_round}/full-scope/ledger.json").read_text(encoding="utf-8"))
     binding = json.loads((ROOT / f"evidence/{ev_round}/full-scope/binding.json").read_text(encoding="utf-8"))
     kw = dict(scope_digest=full_scope.scope_digest(scope),
@@ -921,8 +923,8 @@ def test_r12_external_trust_anchor_rejects_reseal_tamper():
               ledger_digest_val=full_scope.ledger_digest(ledger), binding=binding,
               review=None, require_review=False,
               subject_digest=binding["subject_digest"],
-              cases_sha256=_sha(ROOT / ("AMBP/r19/acceptance/cases.tsv" if r19_anchor
-                                        else "AMBP/acceptance/cases.tsv")),
+              cases_sha256=_sha(ROOT / (f"AMBP/{additive_round}/acceptance/cases.tsv"
+                                        if additive_round else "AMBP/acceptance/cases.tsv")),
               sources_sha256=scope["source_manifest_sha256"])
     assert trust_anchors.verify(anchor, ROOT, **kw) == []
     bad = copy.deepcopy(anchor); bad["release"]["sha256"] = "0" * 64
@@ -939,8 +941,8 @@ def test_r12_external_trust_anchor_rejects_reseal_tamper():
     lg_bad = copy.deepcopy(ledger)
     lg_bad["cases"][0]["argv"] = ["python", "-c", "print(1)"]
     lg_bad.pop("ledger_digest"); lg_bad = full_scope.seal(lg_bad, "ledger_digest")
-    il = (json.loads((ROOT / "AMBP/r19/evidence/INTENT-LEDGER.json").read_text(encoding="utf-8"))
-          if r19_anchor else None)
+    il = (json.loads((ROOT / f"AMBP/{additive_round}/evidence/INTENT-LEDGER.json").read_text(encoding="utf-8"))
+          if additive_round else None)
     rarg = full_scope.evaluate_execution(scope, oracle, lg_bad, None, binding,
                                          root=ROOT, require_review=False,
                                          intent_ledger=il)
@@ -958,7 +960,7 @@ def test_r12_external_trust_anchor_rejects_reseal_tamper():
 
 
 def test_r12_release_version_manifest_evidence_and_history():
-    assert __version__ == "1.1.1" and AMBP_REVISION == "2026.12.26-r19-fullstack-audit-remediation"
+    assert __version__ == "1.1.2" and AMBP_REVISION == "2026.12.26-r20-ckrs-0.9.0-fullstack-promotion"
     prof = json.loads((ROOT / "core/profiles/aes-joint.json").read_text(encoding="utf-8"))
     assert prof["product_version"] == __version__ and prof["ambp_revision"] == AMBP_REVISION
     lock = json.loads((ROOT / "core/AES.lock.json").read_text(encoding="utf-8"))
@@ -1010,15 +1012,17 @@ def test_r12_anchor_root_mode_explicit_and_no_marker_fallback(tamper_copy):
     anchor = json.loads(ap.read_text(encoding="utf-8"))
     if anchor.get("revision") != AMBP_REVISION or anchor.get("product_version") != __version__:
         pytest.skip("historical sealed anchor is preserved; current r19 anchor is covered by r19 evidence")
-    r19_anchor = "-r19-" in str(anchor.get("revision") or "")
+    anchor_rev = str(anchor.get("revision") or "")
+    additive_round = ("r20" if "-r20-" in anchor_rev else
+                      "r19" if "-r19-" in anchor_rev else None)
     mode = anchor.get("root_mode")
     assert mode in ("snapshot", "repo")
     dst = tamper_copy
-    scope = json.loads((ROOT / ("AMBP/r19/full_scope/scope.json" if r19_anchor
-                                else "AMBP/full_scope/scope.json")).read_text(encoding="utf-8"))
-    oracle = json.loads((ROOT / ("AMBP/r19/full_scope/oracle-lock.json" if r19_anchor
-                                 else "AMBP/full_scope/oracle-lock.json")).read_text(encoding="utf-8"))
-    ev_round = "r19" if r19_anchor else "r14"
+    scope = json.loads((ROOT / (f"AMBP/{additive_round}/full_scope/scope.json"
+                                if additive_round else "AMBP/full_scope/scope.json")).read_text(encoding="utf-8"))
+    oracle = json.loads((ROOT / (f"AMBP/{additive_round}/full_scope/oracle-lock.json"
+                                 if additive_round else "AMBP/full_scope/oracle-lock.json")).read_text(encoding="utf-8"))
+    ev_round = additive_round or "r14"
     ledger = json.loads((ROOT / f"evidence/{ev_round}/full-scope/ledger.json").read_text(encoding="utf-8"))
     binding = json.loads((ROOT / f"evidence/{ev_round}/full-scope/binding.json").read_text(encoding="utf-8"))
     scope_d = full_scope.scope_digest(scope)
@@ -1074,8 +1078,8 @@ def test_r12_anchor_root_mode_explicit_and_no_marker_fallback(tamper_copy):
         # harness files so the repo cannot impersonate a frozen snapshot.
         (dst / ".git").mkdir()
         intent_ledger = None
-        if r19_anchor:
-            intent_ledger = json.loads((ROOT / "AMBP/r19/evidence/INTENT-LEDGER.json").read_text(encoding="utf-8"))
+        if additive_round:
+            intent_ledger = json.loads((ROOT / f"AMBP/{additive_round}/evidence/INTENT-LEDGER.json").read_text(encoding="utf-8"))
         base = full_scope.evaluate_execution(scope, oracle, ledger, None, binding,
                                              root=dst, require_review=False,
                                              intent_ledger=intent_ledger)

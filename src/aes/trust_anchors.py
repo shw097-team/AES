@@ -12,6 +12,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import zipfile
 from pathlib import Path
 
@@ -38,12 +39,14 @@ def anchor_path(revision: str | None = None) -> Path:
     env = os.environ.get(ANCHOR_ENV)
     if env:
         return Path(env)
-    if revision == "r19":
+    if revision == "r20":
+        names = ("r20-anchor.json",)
+    elif revision == "r19":
         names = ("r19-anchor.json",)
     elif revision == "r14":
         names = ("r14-anchor.json",)
     else:
-        names = ("r19-anchor.json", "r14-anchor.json")
+        names = ("r20-anchor.json", "r19-anchor.json", "r14-anchor.json")
     here = Path(__file__).resolve()
     for base in here.parents:
         for name in names:
@@ -161,7 +164,8 @@ def verify(anchor: dict, root: str | Path, *, scope_digest: str, oracle_digest: 
     errors: list[str] = []
     rootp = Path(root).resolve()
     anchor_rev = str(anchor.get("revision") or "")
-    round_tag = "r19" if "-r19-" in anchor_rev else "r14"
+    match = re.search(r"-(r\d+)-", anchor_rev)
+    round_tag = match.group(1) if match and int(match.group(1)[1:]) >= 19 else "r14"
     try:
         anchor_path().resolve().relative_to(rootp)
         errors.append("ANCHOR_INSIDE_ROOT")

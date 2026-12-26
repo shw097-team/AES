@@ -1,0 +1,149 @@
+{
+  "advisory_findings": [
+    {
+      "evidence_ref": "AES/AMBP/r20/validation/validate_r20_negative.py; AES/AMBP/r20/evidence/R20-NEGATIVE-TESTS.json; AES/plugin-dist/aes/runtime/AMBP/r20/evidence/R20-NEGATIVE-TESTS.json; AES/evidence/r20/full-scope/snapshot-MANIFEST.json",
+      "id": "ADV-1",
+      "severity": "ADVISORY",
+      "summary": "AMBP/r20/validation/validate_r20_negative.py writes its receipt to the sealed repo path AMBP/r20/evidence/R20-NEGATIVE-TESTS.json and is not byte-reproducible (temp path embedded in detail); running the documented verification overwrites the sealed 6947-byte receipt (sha256 adb42657...) with a different 6819-byte receipt. Result is still ok=true with 34/34 mutants rejected. Reviewer restored the exact sealed bytes from the identical pinned mirror copy (also equal to the ZIP member) and re-verified snapshot 911/911, subject_digest 220d2ac..., anchor evidence 6/6, and validate_r20 PASS. Harness should write to a temp/out path instead of mutating sealed evidence."
+    },
+    {
+      "evidence_ref": "AES/DELIVERY-MANIFEST.json; AES/tests/test_ambp_r11_upgrade.py:735; research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/logs/aes-full-r20-2.log",
+      "id": "ADV-2",
+      "severity": "ADVISORY",
+      "summary": "DELIVERY-MANIFEST.json (created 2026-12-26T06:57:12Z, 3326 files) is stale relative to final r20 edits; tests/test_ambp_r11_upgrade.py::test_ci_workflow_and_readback_contract fails on .github/workflows/aes-global-p8-candidate.yml (manifest 5af40052... vs on-disk 4c886dd2...). Expected pre-release state; regenerate DELIVERY-MANIFEST and related evidence after ACCEPT/final edits so the test is green."
+    },
+    {
+      "evidence_ref": "AES/README.md; AES/RELEASE-v1.1.2.md; AES/CLOSEOUT.md; AES/HANDOFF.md; AES-CKRS/README.md; AES/evidence/r20/; AES/core/AES.lock.json",
+      "id": "ADV-3",
+      "severity": "ADVISORY",
+      "summary": "Pre-publication/final-seal artifacts referenced by docs are not yet present: evidence/r20/full-scope/{acceptance-result.json,fsar-review.json}, evidence/r20/delivery/release-gate.json, evidence/r20/security/secret-scan.json, evidence/r20/remote/readback.json; local main still at 7b54508..., tag v1.1.2 absent, remote push/GitHub release/readback pending. Docs use forward-looking wording ('GitHub release', 'remote readback', 'tag v1.1.2') while release status is consistently RELEASED_V1_1_2_AMBP_R20_MAIN_LOCAL_TEST_ENV_ONLY with TEST_ENV_ONLY and host_authenticity_verified=false. Keep MAIN_LOCAL status authoritative; produce these artifacts and complete publication only after ACCEPT, then regenerate DELIVERY-MANIFEST and rerun secret scan/release gate."
+    },
+    {
+      "evidence_ref": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/logs/aes-full-r20-1.log; research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/logs/aes-full-r20-2.log; AES/AGENTS.md",
+      "id": "ADV-4",
+      "severity": "ADVISORY",
+      "summary": "No final full-suite receipt is stored under evidence/r20; earlier logs/aes-full-r20-1.log had 4 stale-pin test failures (r8/r9/r10 now pass after test updates; r11 pending manifest regeneration per ADV-2) and 2 environment-only AES_VERIFY_GRANT_UNTRUSTED failures from the CodexSandboxUsers ACE in tests/test_vnext_pa_integration.py (documented honestly in AGENTS.md). A later full run observed during review (logs/aes-full-r20-2.log) shows only the ADV-2 manifest failure. Record the final green log/receipt after manifest regeneration."
+    },
+    {
+      "evidence_ref": "AES/AMBP/r20/bundle/bundle.json",
+      "id": "ADV-5",
+      "severity": "ADVISORY",
+      "summary": "AMBP/r20/bundle/bundle.json inherits stale target_ref refs/heads/ambp-r17-impl-20261225 from r19/r17 (digest-bound, no functional effect); consider updating for the r20 release train."
+    },
+    {
+      "evidence_ref": "AES-CKRS/releases/ckrs-0.9.0-release-receipt.json; git -C AES-CKRS rev-parse HEAD HEAD^{tree} v0.9.0^{commit}",
+      "id": "ADV-6",
+      "severity": "ADVISORY",
+      "summary": "AES-CKRS/releases/ckrs-0.9.0-release-receipt.json records source_commit 6a468f96.../source_tree 571a38fc... (pre-release prepare commit) rather than final release commit b6f53da9.../tree a0cd7922... because the receipt is committed inside the release commit; authoritative plugin tree 7ed12f86..., manifest c49a420b..., HEAD and tag v0.9.0 all match. Consumers should use the tree pin."
+    }
+  ],
+  "axes": [
+    {
+      "atom_to_projection": {
+        "A-R20-1": "P-R20-GOAL"
+      },
+      "axis": "intent_fidelity",
+      "semantic_alignment": {
+        "basis": "Owner raw turn RAW-OWNER-TURN-2026-12-26.txt (sha256 01749f3c...) is ingested as anchor O-R20-01 with PA trusted-pin verification (validate_r20 intent ledger PASS); atom A-R20-1 ACTIVE maps to PRESERVED projection P-R20-GOAL whose text equals the verbatim quote and atom quote; scope/bundle/closure bind ledger digest 76e725bd.... Substance on disk fulfills the three Owner clauses: deterministic 58-file CKRS 0.9.0 GPT upgrade ZIP, additive AES 1.1.2/r20 full-stack promotion artifacts + verification evidence, and rebuilt AES/CKRS README/AGENTS; publication steps are pending as disclosed pre-release state.",
+        "evidence_ref": "AES/AMBP/r20/evidence/INTENT-LEDGER.json; AES/AMBP/r20/evidence/RAW-OWNER-TURN-2026-12-26.txt; AES/AMBP/r20/evidence/TRUSTED-PINS.json; AES/evidence/r20/full-scope/ledger.json",
+        "status": "OK"
+      },
+      "status": "OK"
+    },
+    {
+      "axis": "requirements_coverage",
+      "basis": "All 29 REQUIRED outcomes OUT-REQ-AES-131..159 present in scope.json with 3 cases each (87 cases AC-AES-229..315); 87/87 raw results exit 0 against subject 220d2ac...; 315/315 cases PASS_TESTED; 159 REQ / 238 DAG / 315 AC / 159 traces validated by validate_r20 PASS; all 87 oracle test nodes exist; this review re-ran all 29 audit nodes plus 16 selected pos/neg files green.",
+      "evidence_ref": "AES/AMBP/r20/full_scope/scope.json; AES/AMBP/r20/full_scope/oracle-lock.json; AES/AMBP/r20/acceptance/cases.tsv; AES/evidence/r20/full-scope/ledger.json",
+      "status": "OK"
+    },
+    {
+      "axis": "substance_vs_version_only",
+      "basis": "CKRS 0.9.0 substantively fixes the cache 0.9.0 identity inconsistency (runtime/manifest/CLI 0.9.0, displayName CKRS) and packages deterministic 58-file archive + install probe + 153-test receipt (73-test subset re-run passed); AES r20 makes full-scope/trust-anchor/loop/intent/release gates round-aware, pins CKRS 0.9.0 archive/tree/manifest in lock/profile/validator, adds fresh intent ledger/scope/oracle and 34-mutant negative harness; installed-only E2E 6/6 ok with PYTHONPATH unset.",
+      "evidence_ref": "AES/src/aes/full_scope.py; AES/src/aes/trust_anchors.py; AES/src/aes/release_gate_r16.py; AES/core/AES.lock.json; AES/evidence/r20/installed-e2e/summary.json; AES/AMBP/r20/validation/validate_r20.py",
+      "status": "OK"
+    },
+    {
+      "axis": "evidence_integrity",
+      "basis": "Recomputed and matched subject_digest 220d2ac... (911 files), snapshot_digest f57edd5b... with 911/911 file hashes matching, scope c8507af1..., oracle 0bd4e126..., ledger 7f615fb7..., binding c3b3ddd1..., plan 2cba42ba..., anchor da433614..., bundle c9447bcb..., intent 76e725bd...; ledger 87/87 raw hashes/fields/digests align; anchor evidence 6/6 and tcb 66/66 match; AES ZIP sha 6961af.../766 files and CKRS ZIP sha 72b71c.../58 files verified; snapshot/anchor state consistent after restoring the negative receipt touched by ADV-1.",
+      "evidence_ref": "AES/evidence/r20/full-scope/snapshot-MANIFEST.json; AES/evidence/r20/full-scope/binding.json; AES/evidence/r20/full-scope/ledger.json; trust-store/r20-anchor.json; AES/release/aes-1.1.2-plugin.zip; AES-CKRS/releases/ckrs-0.9.0-skills-plugin.zip",
+      "status": "OK"
+    },
+    {
+      "axis": "toolchain_coverage_anti_degradation",
+      "basis": "Toolchain registry 229 tools, 8/8 mandatory qualified/consumed, 30 anti-degradation rules, 30 ADR; TOOL-COVERAGE documents coverage; no new scheduler/runtime (new_schedulers 0, new_runtimes 0); single CKRS-owned knowledge_v1; historical r14..r19 trees pinned unchanged (r19 a0dc2d07..., validate_r19 PASS, validate_r17 honest 78 historical planned errors documented in AGENTS.md); counts non-shrinking 159/238/315; 34 mutants rejected.",
+      "evidence_ref": "AES/AMBP/r20/TOOLCHAIN-REGISTRY.json; AES/AMBP/r20/TOOL-COVERAGE.md; AES/AMBP/r20/MIRROR-SYNC.json; AES/AMBP/r20/validation/validate_r20.py; AES/AGENTS.md",
+      "status": "OK"
+    },
+    {
+      "axis": "single_owner_and_conflict",
+      "basis": "Single Owner authority (OWNER-AUTHORIZATION-2026-12-26.md, OWNER-RELEASE-GRANT-2026-12-26.md, evidence/r20/release-grant.json), single canonical writer Main (owner_count 1); lane A/B/C findings (37) all REMEDIATED_OR_DISPOSITIONED_R20 in GAP-REGISTER; 26 r16 CRs and 29 r17 CRs all CLOSED; single intent ledger; stale main/published state is expected pre-release advisory state.",
+      "evidence_ref": "AES/AMBP/r20/governance/OWNER-RELEASE-GRANT-2026-12-26.md; AES/evidence/r20/release-grant.json; AES/AMBP/r20/evidence/R20-GAP-REGISTER.json; AES/AMBP/r20/governance/OWNERSHIP-ENFORCEMENT.json; AES/core/AES.lock.json",
+      "status": "OK"
+    },
+    {
+      "axis": "feasibility_and_residuals",
+      "basis": "All local gates are executable and pass: validate_r20 PASS, 34-mutant harness ok, validate_r19 PASS, validate_r17 error_count=78 expected, full-scope 87/87, installed-only E2E 6/6, targeted AES tests green except the stale-manifest assertion (ADV-2), CKRS subset 73 passed and 153-pass receipt. Remaining steps (manifest regen, secret scan, release gate, local main fast-forward, tag v1.1.2, push, GitHub release/readback, cleanup) are procedural pre-release actions; license/external evaluation/J5 remain optional non-blocking Owner decisions.",
+      "evidence_ref": "AES/evidence/r20/full-scope/run-summary.json; AES/evidence/r20/installed-e2e/summary.json; AES/CLOSEOUT.md; AES/HANDOFF.md; AES/AGENTS.md",
+      "status": "OK"
+    }
+  ],
+  "blocking_findings": [],
+  "build_digest": "220d2ac4f631478488c5b3706279e238dd344ea15cdda885571d4d9791d91549",
+  "candidate_digest": "220d2ac4f631478488c5b3706279e238dd344ea15cdda885571d4d9791d91549",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "covered_outcomes": [
+    "OUT-REQ-AES-131",
+    "OUT-REQ-AES-132",
+    "OUT-REQ-AES-133",
+    "OUT-REQ-AES-134",
+    "OUT-REQ-AES-135",
+    "OUT-REQ-AES-136",
+    "OUT-REQ-AES-137",
+    "OUT-REQ-AES-138",
+    "OUT-REQ-AES-139",
+    "OUT-REQ-AES-140",
+    "OUT-REQ-AES-141",
+    "OUT-REQ-AES-142",
+    "OUT-REQ-AES-143",
+    "OUT-REQ-AES-144",
+    "OUT-REQ-AES-145",
+    "OUT-REQ-AES-146",
+    "OUT-REQ-AES-147",
+    "OUT-REQ-AES-148",
+    "OUT-REQ-AES-149",
+    "OUT-REQ-AES-150",
+    "OUT-REQ-AES-151",
+    "OUT-REQ-AES-152",
+    "OUT-REQ-AES-153",
+    "OUT-REQ-AES-154",
+    "OUT-REQ-AES-155",
+    "OUT-REQ-AES-156",
+    "OUT-REQ-AES-157",
+    "OUT-REQ-AES-158",
+    "OUT-REQ-AES-159"
+  ],
+  "frozen_scope_digest": "c8507af1d6b7c14a52ae51612c1bb2c3b615334932589f7da54e83b0c396687c",
+  "full_scope": true,
+  "host_authenticity_verified": false,
+  "independent_context": true,
+  "intent_ledger_digest": "76e725bdbcbfebc7dd74c14f3380e95918eebc7572d5ff98cb1431d90ff97f92",
+  "isolation_mechanism": "FRESH_SUBAGENT_READ_ONLY_REVIEW",
+  "kind": "AES_FULL_SCOPE_REVIEW",
+  "ledger_digest": "7f615fb7dde71c274cbed916350b9bd25ed4f00acb4ee1808c5278b264bf8c1c",
+  "maker_context_id": "main-aes-v1",
+  "missing_outcomes": [],
+  "oracle_digest": "0bd4e126585503d1500ac77f0a43cb5d07928ba3244daef8c045e1f5205a9585",
+  "plan_digest": "2cba42baae6034b10ed6c1d4b30266b963f9ba7d6bcba6a7fd1d784ea1d10e2a",
+  "plan_revision": 20,
+  "raw_ref": "evidence/r20/full-scope/fsar-review-raw.md",
+  "raw_sha256": "f5f7fc5feb3c88c4e7d791ab06d1e53705b69e57027d734d2d3093fe7dc024da",
+  "review_digest": "bff78b603390143a755d6cdb26d839ad8a009db2cc6551affba7e870e00e4d8f",
+  "reviewer_context_id": "fresh-fsar-r20-promotion-20261226-03",
+  "revision": "2026.12.26-r20-ckrs-0.9.0-fullstack-promotion",
+  "schema_version": 1,
+  "scope_digest": "c8507af1d6b7c14a52ae51612c1bb2c3b615334932589f7da54e83b0c396687c",
+  "snapshot_digest": "f57edd5bab8bf539c3d1e652854ad8b6388466cb16fd2780f1b271f5e3f89eda",
+  "subject_digest": "220d2ac4f631478488c5b3706279e238dd344ea15cdda885571d4d9791d91549",
+  "unsupported_acceptances": [],
+  "verdict": "ACCEPT"
+}

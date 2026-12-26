@@ -119,8 +119,8 @@ def main() -> int:
 | M07 | 自檢、113 類負向破壞（113/113 rejected）、r20 baseline 554 passed/3 skipped（raw verbose）、來源反查、工具反降級 | DONE | `evidence/pytest-*.txt`, `R21-SELF-CHECK.json`, `R21-NEGATIVE-TESTS.json` |
 | M08 | 初輪與第二輪 fresh review R1/R2 REJECT findings 的 RCA、修補與回歸（round0/round1 rejected 證據保留） | DONE | `review/round0-rejected/`, `review/round1-rejected/`, `evidence/` |
 | M09 | 最終 fresh review R1（結構）與 R2（對抗）皆 ACCEPT、0 blocking | DONE | `review/R1-final-structural/`, `review/R2-final-adversarial/` |
-| M10 | Secret scan、manifest、push、readback | IN_PROGRESS | `delivery/` |
-| M11 | Canonical deliverable、closeout、handoff、hygiene | IN_PROGRESS | `CLOSEOUT.md`, `HANDOFF.md` |
+| M10 | Secret scan（0 findings）、manifest、non-force push、remote readback（head_match=true） | DONE | `delivery/`, `delivery/remote-readback.json` |
+| M11 | Canonical deliverable、closeout、handoff、hygiene | DONE | `CLOSEOUT.md`, `HANDOFF.md`, `deliverable/` |
 """)
     # Mirror the full run directory into repo evidence (excluded from r20 subject hash).
     MIRROR.mkdir(parents=True, exist_ok=True)

@@ -857,7 +857,7 @@ def run_audits(root: str | Path, out_dir: str | Path | None = None) -> dict:
     return summary
 
 
-def checker_negative_tests(root: str | Path) -> dict:
+def checker_negative_tests(root: str | Path, out_path: str | Path | None = None) -> dict:
     """Mutate gate inputs in memory/temp and prove final_gate fails closed."""
     rootp = Path(root).resolve()
     cases = {}
@@ -981,12 +981,15 @@ def checker_negative_tests(root: str | Path) -> dict:
     body["binding"] = binding
     body.pop("receipt_digest", None)
     body["receipt_digest"] = canonical_digest(body)
-    _write(rootp / "evidence/v1/checker-negative-tests.json", body)
+    out = Path(out_path).resolve() if out_path is not None \
+        else rootp / "evidence/v1/checker-negative-tests.json"
+    _write(out, body)
     return body
 
 
 def final_gate(root: str | Path, *, audits_dir: str | Path | None = None,
                review_path: str | Path | None = None,
+               checker_negative_path: str | Path | None = None,
                subject_digest: str | None = None,
                plan_digest: str | None = None,
                oracle_digest: str | None = None) -> dict:
@@ -1026,7 +1029,8 @@ def final_gate(root: str | Path, *, audits_dir: str | Path | None = None,
             errors.append(f"AUDIT_RECEIPT_DIGEST_INVALID:{name}")
         if rec.get("binding") != expected_binding:
             errors.append(f"AUDIT_STALE_BINDING:{name}")
-    neg_p = rootp / "evidence/v1/checker-negative-tests.json"
+    neg_p = Path(checker_negative_path).resolve() if checker_negative_path is not None \
+        else rootp / "evidence/v1/checker-negative-tests.json"
     if not neg_p.is_file():
         errors.append("CHECKER_NEGATIVE_MISSING")
     else:

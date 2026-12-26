@@ -31,8 +31,8 @@ def _base_env(tmp_path, monkeypatch):
         monkeypatch.delenv(key, raising=False)
     monkeypatch.setattr(cr, "_ancestors", lambda: [])
     monkeypatch.setattr(cr, "expected_bindings", lambda: {
-        "ckrs_version": "0.8.0", "ckrs_tree": None,
-        "pa_versions": ("0.6.0",), "pa_runtime_digest": None,
+        "ckrs_version": "0.8.1", "ckrs_tree": None,
+        "pa_versions": ("0.6.1",), "pa_runtime_digest": None,
     })
     return home
 
@@ -42,8 +42,8 @@ def test_req_132_negative_stale_metadata_and_invalid_env(tmp_path, monkeypatch):
     cache = home / ".codex/plugins/cache"
     _ckrs(cache / "old/ckrs/0.6.0", "0.6.0")
     assert cr.resolve_ckrs_root() is None
-    meta = cache / "meta/ckrs/0.8.0"
-    _write(meta / "plugin.json", '{"name":"ckrs","version":"0.8.0"}')
+    meta = cache / "meta/ckrs/0.8.1"
+    _write(meta / "plugin.json", '{"name":"ckrs","version":"0.8.1"}')
     assert cr.resolve_ckrs_root() is None
     bad = tmp_path / "bad-root"
     bad.mkdir()
@@ -56,8 +56,8 @@ def test_req_132_negative_stale_metadata_and_invalid_env(tmp_path, monkeypatch):
 def test_req_132_negative_ambiguous_and_ambient_fallback(tmp_path, monkeypatch):
     home = _base_env(tmp_path, monkeypatch)
     cache = home / ".codex/plugins/cache"
-    _ckrs(cache / "a/ckrs/0.8.0", "0.8.0", marker="different-a")
-    _ckrs(cache / "b/ckrs/0.8.0", "0.8.0", marker="different-b")
+    _ckrs(cache / "a/ckrs/0.8.1", "0.8.1", marker="different-a")
+    _ckrs(cache / "b/ckrs/0.8.1", "0.8.1", marker="different-b")
     with pytest.raises(cr.ChildRuntimeError) as exc:
         cr.resolve_ckrs_root()
     assert exc.value.code.startswith("CHILD_RUNTIME_AMBIGUOUS:AES-CKRS")
@@ -65,7 +65,7 @@ def test_req_132_negative_ambiguous_and_ambient_fallback(tmp_path, monkeypatch):
     ambient = tmp_path / "ambient"
     (ambient / "pa_ases").mkdir(parents=True)
     (ambient / "pa_ases/__init__.py").write_text("# ambient\n", encoding="utf-8")
-    assert cr._valid_pa_dir(ambient, {"pa_versions": ("0.6.0",),
+    assert cr._valid_pa_dir(ambient, {"pa_versions": ("0.6.1",),
                                       "pa_runtime_digest": None}) is None
 
 

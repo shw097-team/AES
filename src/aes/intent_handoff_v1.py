@@ -25,9 +25,11 @@ def _body(capsule: dict) -> dict:
 def create_handoff_capsule(ledger: dict, *, projection_id: str | None = None,
                            objective: str | None = None,
                            freeze_markers: list[str] | None = None,
-                           decision_pending: list[str] | None = None) -> dict:
+                           decision_pending: list[str] | None = None,
+                           trusted_pins=None, evidence_root=None) -> dict:
     """Build a deterministic self-contained capsule from a validated ledger."""
-    validation = validate_intent_ledger(ledger)
+    validation = validate_intent_ledger(ledger, trusted_pins=trusted_pins,
+                                        evidence_root=evidence_root)
     projections = _projections(ledger)
     if projection_id is None:
         if not projections:
@@ -83,10 +85,20 @@ def create_handoff_capsule(ledger: dict, *, projection_id: str | None = None,
             "anchor_id": _anchor_id(a),
             "role": a.get("role"),
             "speaker": a.get("speaker"),
+            "authority": a.get("authority"),
+            "source_kind": a.get("source_kind"),
+            "verified_owner_explicit": a.get("verified_owner_explicit") is True,
+            "session_id": a.get("session_id") or a.get("session"),
+            "turn_index": a.get("turn_index"),
+            "timestamp_utc": a.get("timestamp_utc") or a.get("timestamp"),
+            "evidence": a.get("evidence") if isinstance(a.get("evidence"), dict) else a.get("external_evidence"),
             "verbatim_text": text,
             "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
             "locator": a.get("locator") or a.get("source_locator"),
         })
+    freeze_default = ledger.get("freeze_markers") if isinstance(ledger.get("freeze_markers"), list) else []
+    pending_default = (ledger.get("pending_owner_decisions")
+                       if isinstance(ledger.get("pending_owner_decisions"), list) else [])
     capsule = {
         "schema_version": 1,
         "kind": "AES_HANDOFF_INTENT_CAPSULE",
@@ -99,8 +111,8 @@ def create_handoff_capsule(ledger: dict, *, projection_id: str | None = None,
                        if a.get("status") == "ACTIVE" and a.get("modality") == "MUST"],
         "must_not_atoms": [a["atom_id"] for a in capsule_atoms
                            if a.get("status") == "ACTIVE" and a.get("modality") == "MUST_NOT"],
-        "freeze_markers": list(freeze_markers or []),
-        "decision_pending": list(decision_pending or []),
+        "freeze_markers": list(freeze_markers if freeze_markers is not None else freeze_default),
+        "decision_pending": list(decision_pending if decision_pending is not None else pending_default),
         "claim_ceiling": CLAIM_CEILING,
         "host_authenticity_verified": False,
     }
@@ -109,7 +121,8 @@ def create_handoff_capsule(ledger: dict, *, projection_id: str | None = None,
 
 
 def verify_handoff_capsule(capsule: dict, *, ledger: dict | None = None,
-                           expected_ledger_digest: str | None = None) -> dict:
+                           expected_ledger_digest: str | None = None,
+                           trusted_pins=None, evidence_root=None) -> dict:
     if not isinstance(capsule, dict) or capsule.get("kind") != "AES_HANDOFF_INTENT_CAPSULE":
         raise AESError("HANDOFF_INTENT_CAPSULE_MISSING",
                        "handoff 缺少自足 HandoffIntentCapsule")
@@ -125,6 +138,9 @@ def verify_handoff_capsule(capsule: dict, *, ledger: dict | None = None,
     if expected_ledger_digest is not None and ld != expected_ledger_digest.lower():
         raise AESError("HANDOFF_INTENT_CAPSULE_MISMATCH",
                        "capsule ledger_digest stale")
+    if ledger is None:
+        raise AESError("HANDOFF_INTENT_CAPSULE_UNVERIFIED",
+                       "capsule 需要 PA-verified ledger 才能驗證 provenance")
     if capsule.get("claim_ceiling") != CLAIM_CEILING or \
             capsule.get("host_authenticity_verified") is not False:
         raise AESError("HANDOFF_INTENT_CAPSULE_OVERCLAIM", "capsule ceiling 不誠實")
@@ -138,6 +154,10 @@ def verify_handoff_capsule(capsule: dict, *, ledger: dict | None = None,
                        "capsule 缺 verbatim_anchors")
     if not isinstance(capsule.get("active_atoms"), list):
         raise AESError("HANDOFF_INTENT_CAPSULE_INVALID", "capsule active_atoms 無效")
+    if not isinstance(capsule.get("freeze_markers"), list) or \
+            not isinstance(capsule.get("decision_pending"), list):
+        raise AESError("HANDOFF_INTENT_CAPSULE_INVALID",
+                       "capsule freeze_markers/decision_pending 必須是陣列")
     for anchor in capsule["verbatim_anchors"]:
         if not isinstance(anchor, dict) or not _nonempty_str(anchor.get("anchor_id")) \
                 or not isinstance(anchor.get("verbatim_text"), str):
@@ -145,6 +165,12 @@ def verify_handoff_capsule(capsule: dict, *, ledger: dict | None = None,
         actual = hashlib.sha256(anchor["verbatim_text"].encode("utf-8")).hexdigest()
         if actual != anchor.get("sha256"):
             raise AESError("HANDOFF_INTENT_CAPSULE_MISMATCH", "capsule anchor sha 不符")
+        if (anchor.get("verified_owner_explicit") is not True
+                or anchor.get("source_kind") != "VERIFIED_OWNER_TURN"
+                or anchor.get("authority") != "OWNER_EXPLICIT"
+                or not isinstance(anchor.get("evidence"), dict)):
+            raise AESError("HANDOFF_INTENT_CAPSULE_UNVERIFIED",
+                           "capsule anchor 缺少 verified Owner provenance")
     anchor_map = {a["anchor_id"]: a for a in capsule["verbatim_anchors"]}
     atom_ids = set()
     for atom in capsule["active_atoms"]:
@@ -167,7 +193,8 @@ def verify_handoff_capsule(capsule: dict, *, ledger: dict | None = None,
     if set(capsule.get("must_not_atoms") or []) != active_must_not:
         raise AESError("HANDOFF_INTENT_CAPSULE_MISMATCH", "must_not_atoms 清單不符")
     if ledger is not None:
-        ledger_val = validate_intent_ledger(ledger)
+        ledger_val = validate_intent_ledger(ledger, trusted_pins=trusted_pins,
+                                            evidence_root=evidence_root)
         if ledger_val["ledger_digest"] != ld:
             raise AESError("HANDOFF_INTENT_CAPSULE_MISMATCH",
                            "capsule 與 ledger digest 不符")
@@ -210,7 +237,8 @@ def attach_capsule_to_handoff(handoff: dict, capsule: dict) -> dict:
 
 
 def validate_handoff_intent(handoff: dict, *, ledger: dict | None = None,
-                            strict: bool = True) -> dict:
+                            strict: bool = True, trusted_pins=None,
+                            evidence_root=None) -> dict:
     """Fail-closed handoff intent check; link-only handoffs are rejected."""
     if not isinstance(handoff, dict):
         raise AESError("HANDOFF_INVALID", "handoff 必須是物件")
@@ -224,6 +252,7 @@ def validate_handoff_intent(handoff: dict, *, ledger: dict | None = None,
     return verify_handoff_capsule(
         capsule, ledger=ledger,
         expected_ledger_digest=handoff.get("intent_ledger_digest"),
+        trusted_pins=trusted_pins, evidence_root=evidence_root,
     )
 
 

@@ -43,9 +43,9 @@ def _check_archive(plugin_dir: Path, archive: Path, manifest: dict, receipt: dic
 
 def test_req_140_negative_tamper_and_wrong_extract_tree(tmp_path):
     plugin = CKRS / "plugin-dist/ckrs"
-    archive = CKRS / "releases/ckrs-0.8.0-skills-plugin.zip"
-    manifest = json.loads((CKRS / "releases/ckrs-0.8.0-package-manifest.json").read_text(encoding="utf-8"))
-    receipt = json.loads((CKRS / "releases/ckrs-0.8.0-release-receipt.json").read_text(encoding="utf-8"))
+    archive = CKRS / "releases/ckrs-0.8.1-skills-plugin.zip"
+    manifest = json.loads((CKRS / "releases/ckrs-0.8.1-package-manifest.json").read_text(encoding="utf-8"))
+    receipt = json.loads((CKRS / "releases/ckrs-0.8.1-release-receipt.json").read_text(encoding="utf-8"))
     assert _check_archive(plugin, archive, manifest, receipt) == []
     badzip = tmp_path / "bad.zip"
     data = bytearray(archive.read_bytes())
@@ -57,7 +57,7 @@ def test_req_140_negative_tamper_and_wrong_extract_tree(tmp_path):
     bad_tree = tmp_path / "ckrs"
     shutil.copytree(plugin, bad_tree)
     (bad_tree / "plugin.json").write_text(
-        (bad_tree / "plugin.json").read_text(encoding="utf-8").replace('"0.8.0"', '"0.7.0"'),
+        (bad_tree / "plugin.json").read_text(encoding="utf-8").replace('"0.8.1"', '"0.7.0"'),
         encoding="utf-8")
     errs2 = _check_archive(bad_tree, archive, manifest, receipt)
     assert any("MISMATCH" in e or "MISSING" in e for e in errs2)

@@ -27,8 +27,8 @@ ALLOWED_PLAN_STATUSES = ("DRAFT", "ACTIVE", "SUPERSEDED")
 ALLOWED_LANE_ROLES = ("researcher", "implementer", "reviewer", "verifier_readonly")
 ALLOWED_MODES = ("M0", "M1", "M2", "M3", "M4")
 SHA64 = re.compile(r"^[0-9a-f]{64}$")
-CKRS_V050_PLUGIN_TREE = "d793fa13f4194564b182e7b8cc41d26418d9a31d992ab5e80ac2aaa94347fa52"
-CKRS_V050_PLUGIN_TREE_LF = "d793fa13f4194564b182e7b8cc41d26418d9a31d992ab5e80ac2aaa94347fa52"
+CKRS_V050_PLUGIN_TREE = "cd1d4a52d7493ac8b0e4ebe34bcddcb49e9fcfa37df15fb7f30358a8f558aca1"
+CKRS_V050_PLUGIN_TREE_LF = "cd1d4a52d7493ac8b0e4ebe34bcddcb49e9fcfa37df15fb7f30358a8f558aca1"
 _HEX_COMMIT = re.compile(r"^[0-9a-fA-F]{7,64}$")
 _DRIVE_RE = re.compile(r"^[a-zA-Z]:")
 
@@ -284,9 +284,9 @@ def load_profile(root: str | Path) -> dict:
     if bindings != expected_bindings:
         _bad_profile("plugin_bindings 必須等於預期版本 " + json.dumps(expected_bindings, ensure_ascii=False))
     if profile.get("ckrs_plugin_tree_sha256") != CKRS_V050_PLUGIN_TREE:
-        _bad_profile("ckrs_plugin_tree_sha256 必須等於 CKRS v0.8.0 plugin tree")
+        _bad_profile("ckrs_plugin_tree_sha256 必須等於 CKRS v0.8.1 plugin tree")
     if profile.get("ckrs_plugin_tree_lf_sha256") != CKRS_V050_PLUGIN_TREE_LF:
-        _bad_profile("ckrs_plugin_tree_lf_sha256 必須等於 CKRS v0.8.0 LF-normalized plugin tree")
+        _bad_profile("ckrs_plugin_tree_lf_sha256 必須等於 CKRS v0.8.1 LF-normalized plugin tree")
     ckrs_pin = profile.get("ckrs_product_pin")
     if (not isinstance(ckrs_pin, dict)
             or ckrs_pin.get("version") != expected_bindings.get("ckrs")
@@ -377,8 +377,8 @@ def load_profile(root: str | Path) -> dict:
             _bad_profile(f"claim_status.{key} 必須是非空字串")
     if claim["native_plan_e2e"] != "LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION":
         _bad_profile("native_plan_e2e 必須維持 LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION")
-    if claim["formal_release"] != "RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY":
-        _bad_profile("formal_release 必須等於 RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY")
+    if claim["formal_release"] != "RELEASED_V1_1_1_AMBP_R19_MAIN_LOCAL_TEST_ENV_ONLY":
+        _bad_profile("formal_release 必須等於 RELEASED_V1_1_1_AMBP_R19_MAIN_LOCAL_TEST_ENV_ONLY")
     purpose = profile["purpose"]
     if not isinstance(purpose, dict) or purpose.get("id") != "PERSONAL_PRIVATE_COMMUNITY":
         _bad_profile("purpose.id 必須是 PERSONAL_PRIVATE_COMMUNITY")
@@ -442,7 +442,8 @@ def lane_cfg_int(lanes: dict, key: str) -> int:
     return value
 
 
-def validate_goal_card(card: dict, *, intent_ledger: dict | None = None) -> dict:
+def validate_goal_card(card: dict, *, intent_ledger: dict | None = None,
+                       trusted_pins=None, evidence_root=None) -> dict:
     if not isinstance(card, dict):
         raise AESError("GOAL_CARD_INVALID", "GoalCard 必須是物件")
     for key in ("goal_id", "mission_id", "objective", "acceptance_ref", "scope_ref"):
@@ -463,9 +464,17 @@ def validate_goal_card(card: dict, *, intent_ledger: dict | None = None) -> dict
             raise AESError("INTENT_LEDGER_MISSING",
                            "GoalCard 需要 PA intent ledger JSON receipt")
         from .intent_binding_v1 import validate_goal_card_intent
-        validate_goal_card_intent(card, intent_ledger, strict=True)
+        validate_goal_card_intent(card, intent_ledger, strict=True,
+                                  trusted_pins=trusted_pins,
+                                  evidence_root=evidence_root)
     out = dict(card)
-    out["canonical_digest"] = canonical_digest({k: v for k, v in card.items() if k != "canonical_digest"})
+    out["intent_status"] = (
+        "VERIFIED_INTENT_BOUND" if intent_required else "UNVERIFIED_LEGACY")
+    out["claim_ceiling"] = "TEST_ENV_ONLY" if intent_required else "UNVERIFIED_LEGACY"
+    out["canonical_digest"] = canonical_digest({
+        k: v for k, v in card.items()
+        if k not in ("canonical_digest", "intent_status", "claim_ceiling")
+    })
     return out
 
 
@@ -517,7 +526,8 @@ def _scope_overlap(a: str, b: str) -> bool:
 
 
 def validate_plan(plan: dict, goal_card: dict | None = None, profile: dict | None = None,
-                  strict: bool = True, *, intent_ledger: dict | None = None) -> dict:
+                    strict: bool = True, *, intent_ledger: dict | None = None,
+                    trusted_pins=None, evidence_root=None) -> dict:
     if not isinstance(plan, dict):
         raise AESError("PLAN_INVALID", "ExecPlan 必須是物件")
     for key in ("plan_id", "goal_id", "change_reason"):
@@ -530,7 +540,9 @@ def validate_plan(plan: dict, goal_card: dict | None = None, profile: dict | Non
         if not isinstance(plan["base_digest"], str) or not SHA64.match(plan["base_digest"]):
             raise AESError("PLAN_INVALID", "base_digest 必須是 64 hex")
     if goal_card is not None:
-        gc = validate_goal_card(goal_card, intent_ledger=intent_ledger)
+        gc = validate_goal_card(goal_card, intent_ledger=intent_ledger,
+                                trusted_pins=trusted_pins,
+                                evidence_root=evidence_root)
         if gc["goal_id"] != plan["goal_id"]:
             raise AESError("GOAL_PLAN_MISMATCH", "plan.goal_id 與 goal_card.goal_id 不符")
     intent_required = bool(
@@ -548,7 +560,9 @@ def validate_plan(plan: dict, goal_card: dict | None = None, profile: dict | Non
             raise AESError("INTENT_LEDGER_MISSING",
                            "intent-bound plan 需要 goal_card 與 PA intent ledger")
         from .intent_binding_v1 import validate_plan_intent
-        validate_plan_intent(plan, goal_card, intent_ledger, strict=True)
+        validate_plan_intent(plan, goal_card, intent_ledger, strict=True,
+                             trusted_pins=trusted_pins,
+                             evidence_root=evidence_root)
     tasks = plan.get("tasks")
     if not isinstance(tasks, list) or not tasks:
         raise AESError("PLAN_INVALID", "tasks 必須是非空陣列")
@@ -781,9 +795,9 @@ def _validate_ckrs_binding(ckrs_binding: dict, goal_card: dict | None, plan: dic
             or cb.get("contract_family") != "ckrs-v0.5.0"):
         raise AESError("CKRS_BINDING_INVALID", "ckrs_binding 必要欄位不合法")
     pb = cb.get("plugin_binding")
-    if (not isinstance(pb, dict) or pb.get("id") != "ckrs" or pb.get("version") != "0.8.0"
+    if (not isinstance(pb, dict) or pb.get("id") != "ckrs" or pb.get("version") != "0.8.1"
             or pb.get("plugin_tree_sha256") != CKRS_V050_PLUGIN_TREE):
-        raise AESError("CKRS_BINDING_INVALID", "ckrs_binding plugin_binding 必須綁 ckrs@0.8.0 與預期 tree")
+        raise AESError("CKRS_BINDING_INVALID", "ckrs_binding plugin_binding 必須綁 ckrs@0.8.1 與預期 tree")
     if not isinstance(cb.get("mission_id"), str) or not cb["mission_id"].strip():
         raise AESError("CKRS_BINDING_INVALID", "ckrs_binding.mission_id 必須非空")
     if mission and cb["mission_id"] != mission:

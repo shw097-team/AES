@@ -32,11 +32,11 @@ def test_req_140_positive_deterministic_pa_zip_and_ckrs_manifest(tmp_path):
     for name, spec in builder.PLUGINS.items():
         fname = builder.archive_name(name, spec)
         assert (out1 / fname).read_bytes() == (out2 / fname).read_bytes()
-    manifest = json.loads((CKRS / "releases/ckrs-0.8.0-package-manifest.json").read_text(encoding="utf-8"))
-    receipt = json.loads((CKRS / "releases/ckrs-0.8.0-release-receipt.json").read_text(encoding="utf-8"))
-    archive = CKRS / "releases/ckrs-0.8.0-skills-plugin.zip"
-    assert manifest["version"] == "0.8.0"
-    assert receipt["version"] == "0.8.0"
+    manifest = json.loads((CKRS / "releases/ckrs-0.8.1-package-manifest.json").read_text(encoding="utf-8"))
+    receipt = json.loads((CKRS / "releases/ckrs-0.8.1-release-receipt.json").read_text(encoding="utf-8"))
+    archive = CKRS / "releases/ckrs-0.8.1-skills-plugin.zip"
+    assert manifest["version"] == "0.8.1"
+    assert receipt["version"] == "0.8.1"
     assert receipt["release_status"] == "HOLD_NO_RELEASE"
     assert receipt["source_commit"] and len(receipt["source_commit"]) == 40
     assert receipt["release_artifact"]["sha256"] == hashlib.sha256(

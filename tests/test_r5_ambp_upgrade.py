@@ -23,39 +23,39 @@ def _bundle_text() -> str:
 def test_version_profile_lock_and_status_separation():
     from importlib.metadata import PackageNotFoundError, version
 
-    assert __version__ == "1.1.0"
-    assert AMBP_REVISION == "2026.12.25-r18-fullstack-construction-closure"
+    assert __version__ == "1.1.1"
+    assert AMBP_REVISION == "2026.12.26-r19-fullstack-audit-remediation"
     p = load_profile(ROOT)
-    assert p["product_version"] == "1.1.0"
-    assert p["ambp_revision"] == "2026.12.25-r18-fullstack-construction-closure"
+    assert p["product_version"] == "1.1.1"
+    assert p["ambp_revision"] == "2026.12.26-r19-fullstack-audit-remediation"
     assert p["claim_status"] == {
         "native_plan_e2e": "LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION",
-        "formal_release": "RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY",
+        "formal_release": "RELEASED_V1_1_1_AMBP_R19_MAIN_LOCAL_TEST_ENV_ONLY",
     }
     try:
         dist = version("aes-stack")
     except PackageNotFoundError:
         dist = None
     if dist is not None:
-        assert dist == "1.1.0"
-    assert 'version = "1.1.0"' in _text(ROOT / "pyproject.toml")
+        assert dist == "1.1.1"
+    assert 'version = "1.1.1"' in _text(ROOT / "pyproject.toml")
     lock = json.loads(_text(ROOT / "core" / "AES.lock.json"))
-    bundle = json.loads(_text(AMBP / "bundle" / "bundle.json"))
+    bundle = json.loads(_text(AMBP / "r19" / "bundle" / "bundle.json"))
     a = lock["components"]["AES"]
-    assert a["version"] == "1.1.0"
-    assert a["ambp_revision"] == "2026.12.25-r18-fullstack-construction-closure"
+    assert a["version"] == "1.1.1"
+    assert a["ambp_revision"] == "2026.12.26-r19-fullstack-audit-remediation"
     assert a["ambp_bundle_digest"] == bundle["bundle_digest"]
     assert a["ambp_bundle_content_digest"] == bundle["content_digest"]
-    assert a["governance_status"] == "AMBP_AUTHORIZED_FOR_CONSTRUCTION"
-    assert a["release_status"] == "RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY"
-    assert a["runtime_status"] == "V110_FULLSTACK_R18_IMPLEMENTED_LOCAL_TESTED"
+    assert a["governance_status"] == "AMBP_R19_OWNER_AUTHORIZED"
+    assert a["release_status"] == "RELEASED_V1_1_1_AMBP_R19_MAIN_LOCAL_TEST_ENV_ONLY"
+    assert a["runtime_status"] == "V111_FULLSTACK_R19_AUDIT_REMEDIATION_LOCAL_TESTED"
     assert "R2_P0_TO_P8_IMPLEMENTED_LOCAL_TESTED" in a["r2_target_status"]
     assert "R2_P7_PG_OWNER_PROMOTED_RELEASED" in a["r2_target_status"]
     assert "R2_P8_IMPLEMENTED_LOCAL_TESTED" in a["r2_target_status"]
     assert a["r2_p8_status"] == "IMPLEMENTED_LOCAL_TESTED"
     assert lock["claim_boundaries"]["host_authenticity_verified"] is False
     assert lock["claim_boundaries"]["native_plan_e2e"] == "LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION"
-    assert lock["claim_boundaries"]["formal_release"] == "RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY"
+    assert lock["claim_boundaries"]["formal_release"] == "RELEASED_V1_1_1_AMBP_R19_MAIN_LOCAL_TEST_ENV_ONLY"
     assert lock["new_schedulers"] == 0 and lock["new_runtimes"] == 0
 
 

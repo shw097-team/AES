@@ -74,10 +74,16 @@ def dump_json(obj) -> str:
 def resolve_cr_register_path(repo_root: str | Path | None = None) -> Path:
     """Canonical AMBP CR register first, r14 research deliverable fallback."""
     if repo_root is None:
-        repo_root = Path(__file__).resolve().parents[3]
+        here = Path(__file__).resolve()
+        repo_root = next((p for p in here.parents
+                          if (p / "AMBP").is_dir() or (p / "AES" / "AMBP").is_dir()),
+                         here.parents[3])
     root = Path(repo_root)
     candidates = (
         root / "AES" / "AMBP" / "governance" / "CR-REGISTER.tsv",
+        root / "AMBP" / "r19" / "governance" / "CR-REGISTER.tsv",
+        root / "AMBP" / "governance" / "CR-REGISTER.tsv",
+        root / "runtime" / "AMBP" / "r19" / "governance" / "CR-REGISTER.tsv",
         root / R14_RESEARCH_REL / "governance" / "CR-REGISTER.tsv",
     )
     for cand in candidates:
@@ -938,7 +944,7 @@ def validate_capability_placement(placement, *, root=None) -> list[str]:
 
 
 def validate_write_scope_exclusivity(rows, *, root, workspace_root=None,
-                                     start=209, end=235) -> list[str]:
+                                     start=209, end=None) -> list[str]:
     """Fail-closed r15/r16 DAG scope exclusivity in one repo, no overlap."""
     import posixpath
     errors: list[str] = []
@@ -950,6 +956,11 @@ def validate_write_scope_exclusivity(rows, *, root, workspace_root=None,
         "AES-CKRS": ws / "AES-CKRS",
     }
     broad = {"src/pa_ases", "src/aes", "v1/tests", "tests", "AMBP", "*"}
+    if end is None:
+        nums = [int(str(r.get("task_id"))[1:]) for r in rows
+                if isinstance(r, dict) and str(r.get("task_id") or "").startswith("T")
+                and str(r.get("task_id"))[1:].isdigit()]
+        end = max(nums) if nums else start
     parsed: dict[str, list[tuple[str, str]]] = {}
     for row in rows:
         if not isinstance(row, dict):

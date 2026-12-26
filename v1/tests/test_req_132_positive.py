@@ -44,15 +44,15 @@ def test_req_132_positive_pinned_cache_and_explicit_env(tmp_path, monkeypatch):
         monkeypatch.delenv(key, raising=False)
     monkeypatch.setattr(cr, "_ancestors", lambda: [])
     monkeypatch.setattr(cr, "expected_bindings", lambda: {
-        "ckrs_version": "0.8.0", "ckrs_tree": None,
-        "pa_versions": ("0.5.0", "0.6.0"), "pa_runtime_digest": None,
+        "ckrs_version": "0.8.1", "ckrs_tree": None,
+        "pa_versions": ("0.5.1", "0.6.1"), "pa_runtime_digest": None,
     })
     cache = home / ".codex/plugins/cache"
-    old = _ckrs(cache / "old/ckrs/0.6.0", "0.6.0")
-    pinned = _ckrs(cache / "cur/ckrs/0.8.0", "0.8.0")
+    old = _ckrs(cache / "old/ckrs/0.6.1", "0.6.1")
+    pinned = _ckrs(cache / "cur/ckrs/0.8.1", "0.8.1")
     assert cr.resolve_ckrs_root() == pinned.resolve()
     assert cr.resolve_ckrs_root() != old.resolve()
-    pa = _pa(cache / "cur/pa-ases-fde-stack/0.5.0", "0.5.0")
+    pa = _pa(cache / "cur/pa-ases-fde-stack/0.5.1", "0.5.1")
     assert cr.resolve_pa_root() == (pa / "src").resolve()
     loaded = cr.load_ckrs_module("knowledge_v1")
     assert Path(loaded.__file__).resolve().is_relative_to(pinned.resolve())
@@ -67,12 +67,12 @@ def test_req_132_positive_same_content_multiple_copies_not_ambiguous(tmp_path, m
     monkeypatch.setenv("HOME", str(home)); monkeypatch.setenv("USERPROFILE", str(home))
     monkeypatch.setattr(cr, "_ancestors", lambda: [])
     monkeypatch.setattr(cr, "expected_bindings", lambda: {
-        "ckrs_version": "0.8.0", "ckrs_tree": None,
+        "ckrs_version": "0.8.1", "ckrs_tree": None,
         "pa_versions": (), "pa_runtime_digest": None,
     })
     cache = home / ".codex/plugins/cache"
-    a = _ckrs(cache / "a/ckrs/0.8.0", "0.8.0", marker="same")
-    b = _ckrs(cache / "b/ckrs/0.8.0", "0.8.0", marker="same")
+    a = _ckrs(cache / "a/ckrs/0.8.1", "0.8.1", marker="same")
+    b = _ckrs(cache / "b/ckrs/0.8.1", "0.8.1", marker="same")
     assert cr.resolve_ckrs_root() in (a.resolve(), b.resolve())
 
 

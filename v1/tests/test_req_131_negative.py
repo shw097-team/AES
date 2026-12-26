@@ -38,7 +38,7 @@ def test_req_131_negative_metadata_only_and_wrong_version(tmp_path):
     ck = tmp_path / "ckrs"
     shutil.copytree(ckrs, ck)
     (ck / "plugin.json").write_text(
-        (ck / "plugin.json").read_text(encoding="utf-8").replace('"0.8.0"', '"0.6.0"'),
+        (ck / "plugin.json").read_text(encoding="utf-8").replace('"0.8.1"', '"0.6.0"'),
         encoding="utf-8")
     ckrec = rd.inspect_ckrs_plugin(ck)
     assert ckrec["ok"] is False and "CKRS_RUNTIME_VERSION_MISMATCH" in ckrec["errors"]

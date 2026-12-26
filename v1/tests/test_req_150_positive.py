@@ -49,7 +49,11 @@ def test_req_150_positive_derived_research_request_with_authority():
         derived_from={
             "projection_id": "P-GOAL",
             "ledger_digest": ledger["ledger_digest"],
-            "loss_descriptor": {"rationale": "question narrows context"},
+                "loss_descriptor": {
+                    "rationale": "question narrows context",
+                    "drift_codes": ["SCOPE_NARROWED"],
+                    "semantic_review_ref": "review:derived-1",
+                },
             "owner_authority_ref": "O-CUR-01",
         },
     )

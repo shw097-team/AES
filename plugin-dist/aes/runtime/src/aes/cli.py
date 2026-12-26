@@ -164,7 +164,7 @@ def build_parser() -> argparse.ArgumentParser:
     pd = sub.add_parser("doctor", help="唯讀自檢（profile、AMBP bundle）")
     pd.add_argument("--root", default=None)
     pd.add_argument("--ckrs-root", default=None,
-                    help="可選：CKRS plugin 根目錄；唯讀跑 version 核對 0.6.0/tree")
+                    help="可選：CKRS plugin 根目錄；唯讀跑 version 核對 lock-pinned version/tree")
     pd.add_argument("--intent-ledger", default=None,
                     help="可選：PA intent ledger JSON；驗證 intent_fidelity")
 
@@ -605,8 +605,9 @@ def _dispatch(args) -> dict:
         except AESError as exc:
             checks["profile"] = {"ok": False, "error": exc.code, "message": exc.message}
             ok = False
-        bundle_dir = root / "AMBP" / "bundle"
-        if bundle_dir.is_dir():
+        from .doctor import current_ambp_bundle_dir
+        bundle_dir = current_ambp_bundle_dir(root)
+        if bundle_dir is not None and bundle_dir.is_dir():
             try:
                 b = paases_bridge.verify_bundle(bundle_dir)
                 checks["ambp_bundle"] = {"ok": True, "bundle_digest": b["bundle_digest"],
@@ -628,7 +629,7 @@ def _dispatch(args) -> dict:
         else:
             checks["ckrs_live_binding"] = {
                 "ok": None, "checked": False, "status": "NOT_PROVIDED",
-                "note": "pass --ckrs-root to verify live ckrs@0.8.0 version/tree",
+                "note": "pass --ckrs-root to verify live ckrs@0.8.1 version/tree",
             }
         workspace = root.parent
         if (workspace / "AES-PA-ASES").is_dir() and (workspace / "AES-CKRS").is_dir():
@@ -648,16 +649,40 @@ def _dispatch(args) -> dict:
                                               "error": str(exc)}
                 ok = False
         else:
-            checks["v1_live_bindings"] = {
-                "ok": None, "checked": False, "status": "NOT_IN_SPLIT_WORKSPACE",
-                "note": "live plugin bindings are checked from the AES workspace root",
-            }
+            # Installed-cache mode: resolve the pinned child runtimes by exact
+            # version/content hash rather than claiming an unchecked green.
+            try:
+                from . import child_runtime as _cr
+                ck = _cr.resolve_ckrs_root()
+                pa = _cr.resolve_pa_root()
+                child_ok = bool(ck is not None and pa is not None)
+                checks["v1_live_bindings"] = {
+                    "ok": child_ok,
+                    "checked": True,
+                    "status": "INSTALLED_CACHE_RESOLVED" if child_ok else "CHILD_RUNTIME_MISSING",
+                    "ckrs_root": str(ck) if ck else None,
+                    "pa_root": str(pa) if pa else None,
+                }
+                if not child_ok:
+                    ok = False
+            except Exception as exc:  # noqa: BLE001
+                checks["v1_live_bindings"] = {
+                    "ok": False, "checked": True, "status": "CHILD_RUNTIME_RESOLUTION_ERROR",
+                    "error": str(exc),
+                }
+                ok = False
         checks["version"] = {"ok": True, "version": __version__, "ambp_revision": AMBP_REVISION}
         if getattr(args, "intent_ledger", None):
             try:
-                from .intent_binding_v1 import load_intent_ledger, validate_intent_ledger
-                ledger_doc = load_intent_ledger(args.intent_ledger)
-                iv = validate_intent_ledger(ledger_doc)
+                from .intent_binding_v1 import (load_intent_ledger,
+                                                resolve_intent_trust_context,
+                                                validate_intent_ledger)
+                lp = Path(args.intent_ledger)
+                ledger_doc = load_intent_ledger(lp)
+                pins, ev_root = resolve_intent_trust_context(
+                    ledger_path=lp, root=root)
+                iv = validate_intent_ledger(ledger_doc, trusted_pins=pins,
+                                            evidence_root=ev_root)
                 checks["intent_fidelity"] = {
                     "ok": True, "status": "VALID",
                     "ledger_digest": iv["ledger_digest"],
@@ -677,23 +702,32 @@ def _dispatch(args) -> dict:
         return {"ok": ok, "checks": checks,
                 "limitations": ["doctor is read-only and structural; no host attestation or formal qualification"]}
     if cmd == "intent-verify":
-        from .intent_binding_v1 import (load_intent_ledger, trace_intent_chain,
+        from .intent_binding_v1 import (load_intent_ledger,
+                                        resolve_intent_trust_context,
+                                        trace_intent_chain,
                                         validate_goal_card_intent,
                                         validate_plan_intent,
                                         validate_research_request_intent)
-        ledger_doc = load_intent_ledger(args.ledger)
+        lp = Path(args.ledger)
+        ledger_doc = load_intent_ledger(lp)
+        pins, ev_root = resolve_intent_trust_context(ledger_path=lp)
         goal = _read_json(args.goal_card) if args.goal_card else None
         plan = _read_json(args.plan) if args.plan else None
         req = _read_json(args.request) if args.request else None
-        result = trace_intent_chain(goal, plan, req, ledger_doc)
+        result = trace_intent_chain(goal, plan, req, ledger_doc,
+                                    trusted_pins=pins, evidence_root=ev_root)
         _write_out(result, args.out)
         return result
     if cmd == "handoff-verify":
         from .intent_handoff_v1 import validate_handoff_intent
-        from .intent_binding_v1 import load_intent_ledger
+        from .intent_binding_v1 import load_intent_ledger, resolve_intent_trust_context
         handoff_doc = _read_json(args.handoff)
         ledger_doc = load_intent_ledger(args.ledger) if args.ledger else None
-        result = validate_handoff_intent(handoff_doc, ledger=ledger_doc, strict=True)
+        pins, ev_root = (resolve_intent_trust_context(ledger_path=Path(args.ledger))
+                         if args.ledger else (None, None))
+        result = validate_handoff_intent(handoff_doc, ledger=ledger_doc,
+                                         strict=True, trusted_pins=pins,
+                                         evidence_root=ev_root)
         _write_out(result, args.out)
         return result
     if cmd == "host-probe":

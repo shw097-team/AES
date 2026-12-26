@@ -87,12 +87,14 @@ def audit_loop(root: str | Path, *, toolchain_path: str | None = None,
 
     # ---- RCC closure -------------------------------------------------------
     try:
-        sources_p = root / "AMBP" / "sources.json"
-        cases_p = root / "AMBP" / "acceptance" / "cases.tsv"
+        use_r19 = (root / "AMBP" / "r19").is_dir()
+        rnd = root / "AMBP" / ("r19" if use_r19 else "") if use_r19 else root / "AMBP"
+        sources_p = rnd / "sources.json"
+        cases_p = rnd / "acceptance" / "cases.tsv"
         from . import paases_bridge
         bundle_ok = False
         try:
-            bres = paases_bridge.verify_bundle(root / "AMBP" / "bundle")
+            bres = paases_bridge.verify_bundle(rnd / "bundle")
             bundle_ok = bres.get("ok") is True
         except AESError as exc:
             cerrs_extra = [f"BUNDLE:{exc.code}"]
@@ -102,7 +104,7 @@ def audit_loop(root: str | Path, *, toolchain_path: str | None = None,
         rows, cdig = closure.read_cases(cases_p)
         contract = closure.project_universe(sources, rows)
         cerrs = closure.validate_contract(contract) + cerrs_extra
-        if hashlib.sha256(cases_p.read_bytes()).hexdigest() != full_scope.R12_CASES_TSV_SHA256:
+        if not use_r19 and hashlib.sha256(cases_p.read_bytes()).hexdigest() != full_scope.R12_CASES_TSV_SHA256:
             cerrs.append("CASES_TSV_PIN_MISMATCH")
         contract["source_digest"] = sdig
         contract["cases_digest"] = cdig
@@ -177,7 +179,10 @@ def audit_loop(root: str | Path, *, toolchain_path: str | None = None,
         errors.append(f"TRC_ERROR:{exc.code}")
 
     # ---- JIT capability routing decisions ---------------------------------
-    dec_path = Path(decisions_path) if decisions_path else (root / "evidence" / "r14" / "capability-routing-decisions.json")
+    default_dec = (root / "evidence" / "r19" / "capability-routing-decisions.json"
+                   if (root / "evidence" / "r19" / "capability-routing-decisions.json").is_file()
+                   else root / "evidence" / "r14" / "capability-routing-decisions.json")
+    dec_path = Path(decisions_path) if decisions_path else default_dec
     try:
         payload = _read(dec_path, "JIT_DECISIONS_MISSING")
         if isinstance(payload, dict) and isinstance(payload.get("tasks"), dict):
@@ -202,7 +207,10 @@ def audit_loop(root: str | Path, *, toolchain_path: str | None = None,
         errors.append(f"JIT_ERROR:{exc.code}")
 
     # ---- EDL real-defect report -------------------------------------------
-    edl_p = Path(edl_path) if edl_path else (root / "evidence" / "r14" / "dogfood" / "edl-r14-report.json")
+    default_edl = (root / "evidence" / "r19" / "dogfood" / "edl-r19-report.json"
+                   if (root / "evidence" / "r19" / "dogfood" / "edl-r19-report.json").is_file()
+                   else root / "evidence" / "r14" / "dogfood" / "edl-r14-report.json")
+    edl_p = Path(edl_path) if edl_path else default_edl
     try:
         edl = _read(edl_p, "EDL_REPORT_MISSING")
         met = edl.get("metrics", {}) if isinstance(edl, dict) else {}
@@ -220,26 +228,33 @@ def audit_loop(root: str | Path, *, toolchain_path: str | None = None,
 
     # ---- FSOC / Oracle Lock structural presence (never mission acceptance) --
     try:
-        scope = _read(root / "AMBP" / "full_scope" / "scope.json", "FSOC_SCOPE_MISSING")
-        oracle = _read(root / "AMBP" / "full_scope" / "oracle-lock.json", "FSOC_ORACLE_MISSING")
+        use_r19 = (root / "AMBP" / "r19" / "full_scope" / "scope.json").is_file()
+        fs_dir = (root / "AMBP" / "r19" / "full_scope") if use_r19 else (root / "AMBP" / "full_scope")
+        scope = _read(fs_dir / "scope.json", "FSOC_SCOPE_MISSING")
+        oracle = _read(fs_dir / "oracle-lock.json", "FSOC_ORACLE_MISSING")
         serrs = full_scope.validate_scope_contract(scope, root=root)
         oerrs = full_scope.validate_oracle_lock(oracle, scope)
         if not isinstance(scope, dict) or scope.get("mission_id") != "AES" \
                 or scope.get("schema_version") != 2:
             serrs.append("FSOC_SCHEMA_OR_MISSION_INVALID")
-        if isinstance(scope, dict) and full_scope.scope_digest(scope) != full_scope.R12_SCOPE_DIGEST:
+        if not use_r19 and isinstance(scope, dict) and full_scope.scope_digest(scope) != full_scope.R12_SCOPE_DIGEST:
             serrs.append("FSOC_SCOPE_PIN_MISMATCH")
-        if isinstance(oracle, dict) and full_scope.oracle_digest(oracle) != full_scope.R12_ORACLE_DIGEST:
+        if not use_r19 and isinstance(oracle, dict) and full_scope.oracle_digest(oracle) != full_scope.R12_ORACLE_DIGEST:
             oerrs.append("FSOC_ORACLE_PIN_MISMATCH")
         try:
             from . import trust_anchors as _ta
-            a_p = _ta.anchor_path()
+            # r19 requires its own external anchor.  Never fall back to the
+            # historical r14/r18 anchor: it pins different bytes and would
+            # produce misleading historical failures (or, worse, invite a
+            # cross-revision trust shortcut).
+            a_p = _ta.anchor_path("r19" if use_r19 else "r14")
             if not a_p.is_file():
                 serrs.append("TRUST_ANCHOR_MISSING")
             else:
                 a_doc = json.loads(a_p.read_text(encoding="utf-8-sig"))
-                led_p = root / "evidence/r14/full-scope/ledger.json"
-                bnd_p = root / "evidence/r14/full-scope/binding.json"
+                ev_dir = root / ("evidence/r19/full-scope" if use_r19 else "evidence/r14/full-scope")
+                led_p = ev_dir / "ledger.json"
+                bnd_p = ev_dir / "binding.json"
                 led_d = json.loads(led_p.read_text(encoding="utf-8")) if led_p.is_file() else {}
                 bnd_d = json.loads(bnd_p.read_text(encoding="utf-8")) if bnd_p.is_file() else {}
                 if not led_d or not bnd_d:
@@ -265,7 +280,8 @@ def audit_loop(root: str | Path, *, toolchain_path: str | None = None,
                     # snapshot mode.
                     if a_doc.get("root_mode") == "snapshot":
                         serrs.extend(full_scope.validate_snapshot_manifest(root))
-                    cases_p2 = root / "AMBP/acceptance/cases.tsv"
+                    cases_p2 = (root / "AMBP/r19/acceptance/cases.tsv") if use_r19 \
+                        else (root / "AMBP/acceptance/cases.tsv")
                     a_errs = _ta.verify(
                         a_doc, root,
                         scope_digest=full_scope.scope_digest(scope),

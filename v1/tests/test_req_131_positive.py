@@ -18,9 +18,9 @@ def test_req_131_positive_all_four_artifacts_packaged():
     pa = receipt["artifacts"]["pa-ases-blueprint-compiler"]
     fde = receipt["artifacts"]["pa-ases-fde-stack"]
     assert pa["runtime_digest"] == fde["runtime_digest"]
-    assert pa["version"] == "0.6.0"
-    assert fde["version"] == "0.5.0"
-    assert receipt["artifacts"]["ckrs"]["version"] == "0.8.0"
+    assert pa["version"] == "0.6.1"
+    assert fde["version"] == "0.5.1"
+    assert receipt["artifacts"]["ckrs"]["version"] == "0.8.1"
     assert receipt["claim_ceiling"] == "TEST_ENV_ONLY"
     assert receipt["host_authenticity_verified"] is False
 

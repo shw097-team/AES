@@ -6,7 +6,7 @@ from aes import stages_v1
 
 def test_req_113_positive(tmp_path):
     raw = tmp_path / "raw.md"; raw.write_text("full independent review text\n", encoding="utf-8")
-    axes = [{"axis": a, "status": "PASS"} for a in stages_v1.ABAR_AXES]
+    axes = [{"axis": a, "status": "PASS"} for a in stages_v1.ABAR_AXES_REQUIRED]
     receipts = {}
     for profile in stages_v1.PROFILES:
         r = stages_v1.issue_review_receipt(

@@ -24,7 +24,8 @@ ABAR_AXES = (
     "native_host_honesty",
     "delivery_release",
 )
-ABAR_AXES_V2 = ABAR_AXES + ("intent_fidelity",)
+ABAR_AXES_REQUIRED = ABAR_AXES + ("intent_fidelity",)
+ABAR_AXES_V2 = ABAR_AXES_REQUIRED
 CLAIM_CEILING = "TEST_ENV_ONLY"
 REVIEW_AUTHORITY = "REVIEW_ONLY_NO_REPAIR_NO_TERMINAL"
 
@@ -85,9 +86,9 @@ def issue_review_receipt(
         raise AESError("REVIEW_RECEIPT_INVALID", "axes 必須唯一且具名")
     if profile == "ABAR":
         axis_set = set(axis_ids)
-        if not set(ABAR_AXES).issubset(axis_set) or not axis_set.issubset(set(ABAR_AXES_V2)):
+        if not set(ABAR_AXES_REQUIRED).issubset(axis_set) or not axis_set.issubset(set(ABAR_AXES_V2)):
             raise AESError("ABAR_AXES_INCOMPLETE",
-                           "ABAR 必須有 12 個指定軸，可選加 intent_fidelity")
+                           "ABAR 必須有 13 個指定軸（含 intent_fidelity）")
     raw_path = Path(raw_ref)
     if not raw_path.is_file():
         raise AESError("REVIEW_RAW_MISSING", "review 必須提供存在的 raw 檔")
@@ -182,8 +183,8 @@ def verify_review_receipt(
         raise AESError("REVIEW_AUTHORITY_VIOLATION", "reviewer 不得修補或寫 terminal")
     if expected_profile == "ABAR":
         axes = {a.get("axis") for a in receipt.get("axes") or [] if isinstance(a, dict)}
-        if not set(ABAR_AXES).issubset(axes) or not axes.issubset(set(ABAR_AXES_V2)):
-            raise AESError("ABAR_AXES_INCOMPLETE", "ABAR 12 軸不完整")
+        if not set(ABAR_AXES_REQUIRED).issubset(axes) or not axes.issubset(set(ABAR_AXES_V2)):
+            raise AESError("ABAR_AXES_INCOMPLETE", "ABAR 13 軸不完整")
     if receipt.get("expires_at"):
         exp = _parse_ts(receipt["expires_at"])
         if exp is not None and (now if now is not None else time.time()) >= exp:
@@ -342,7 +343,8 @@ def verify_active_children(windows: list[dict], *, max_children: int = 3) -> dic
     }
 
 
-def validate_intent_fidelity_axis(receipt: dict, *, required: bool = True) -> dict:
+def validate_intent_fidelity_axis(receipt: dict, *, required: bool = True,
+                                  ledger: dict | None = None) -> dict:
     """Validate the additive review intent_fidelity axis (REQ-AES-151)."""
     if not isinstance(receipt, dict):
         if required:
@@ -368,17 +370,38 @@ def validate_intent_fidelity_axis(receipt: dict, *, required: bool = True) -> di
     alignment = axis.get("semantic_alignment")
     if alignment is None and isinstance(axis.get("evidence"), dict):
         alignment = axis["evidence"].get("semantic_alignment")
-    if isinstance(alignment, dict):
-        ast = str(alignment.get("status") or "").upper()
-        if ast in ("NOT_PERFORMED", "INSUFFICIENT", "SKIPPED", "UNVERIFIED"):
-            raise AESError("INTENT_FIDELITY_NOT_PERFORMED",
-                           "semantic_alignment 尚未執行")
-        if ast and ast not in ("OK", "PASS", "ALIGNED"):
-            raise AESError("INTENT_FIDELITY_INVALID", "semantic_alignment 無效")
-    atom_map = axis.get("atom_to_projection") or axis.get("atoms")
-    if required and not atom_map:
+    if not isinstance(alignment, dict):
+        raise AESError("INTENT_FIDELITY_NOT_PERFORMED",
+                       "semantic_alignment 必須是具名已執行結果")
+    ast = str(alignment.get("status") or "").upper()
+    if ast in ("NOT_PERFORMED", "INSUFFICIENT", "SKIPPED", "UNVERIFIED", ""):
+        raise AESError("INTENT_FIDELITY_NOT_PERFORMED",
+                       "semantic_alignment 尚未執行")
+    if ast not in ("OK", "PASS", "ALIGNED"):
+        raise AESError("INTENT_FIDELITY_INVALID", "semantic_alignment 無效")
+    if required and not (str(alignment.get("basis") or "").strip()
+                         or str(alignment.get("evidence_ref") or "").strip()):
         raise AESError("INTENT_FIDELITY_EVIDENCE_MISSING",
-                       "review intent_fidelity 缺 atom_to_projection 對照")
-    if isinstance(atom_map, dict) and any(not v for v in atom_map.values()):
+                       "semantic_alignment 缺 basis/evidence_ref")
+    atom_map = axis.get("atom_to_projection") or axis.get("atoms")
+    if required and not isinstance(atom_map, dict):
+        raise AESError("INTENT_FIDELITY_EVIDENCE_MISSING",
+                       "review intent_fidelity 缺 atom_to_projection 物件對照")
+    if isinstance(atom_map, dict) and any(
+            not isinstance(k, str) or not k.strip()
+            or not isinstance(v, str) or not v.strip()
+            for k, v in atom_map.items()):
         raise AESError("INTENT_ORPHAN_ACTIVE_ATOM", "review 有 atom 未映射 projection")
+    if isinstance(atom_map, dict) and ledger is not None:
+        from .intent_binding_v1 import validate_intent_ledger, _atoms, _projections, _atom_id, _projection_id
+        validate_intent_ledger(ledger)
+        active = {_atom_id(a) for a in _atoms(ledger)
+                  if a.get("status", "ACTIVE") == "ACTIVE"}
+        projections = {_projection_id(p) for p in _projections(ledger)}
+        if not active.issubset(set(atom_map)):
+            raise AESError("INTENT_FIDELITY_EVIDENCE_MISSING",
+                           "atom_to_projection 未覆蓋全部 active atoms")
+        if set(atom_map) - active or any(v not in projections for v in atom_map.values()):
+            raise AESError("INTENT_FIDELITY_INVALID",
+                           "atom_to_projection 指向未知 atom/projection")
     return {"ok": True, "status": "VALID", "axis": axis}

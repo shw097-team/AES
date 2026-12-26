@@ -16,9 +16,9 @@ from .control_ledger import (bump_revision, canonical_digest, is_hex64,
 from .orchestration import AESError
 from .host_adapter import CLAIM_CEILING
 
-CKRS_VERSION = "0.8.0"
-CKRS_BASELINE_TREE = "d793fa13f4194564b182e7b8cc41d26418d9a31d992ab5e80ac2aaa94347fa52"
-CKRS_CANDIDATE_TREE = "d793fa13f4194564b182e7b8cc41d26418d9a31d992ab5e80ac2aaa94347fa52"
+CKRS_VERSION = "0.8.1"
+CKRS_BASELINE_TREE = "cd1d4a52d7493ac8b0e4ebe34bcddcb49e9fcfa37df15fb7f30358a8f558aca1"
+CKRS_CANDIDATE_TREE = "cd1d4a52d7493ac8b0e4ebe34bcddcb49e9fcfa37df15fb7f30358a8f558aca1"
 LEGACY_NAMES = (
     "research-gate.json", "goal-card.json", "execplan.json",
     "host-activation.json", "host-activation-probe.json", "host-completion.json",
@@ -52,7 +52,7 @@ def ckrs_identity(ckrs_root: str | Path | None = None, *,
         raise AESError("CKRS_IDENTITY_INVALID", f"CKRS version JSON 無效：{exc}") from exc
     if (data.get("name") != "ckrs" or data.get("version") != CKRS_VERSION
             or data.get("runtime_dependency_on_pa_ases") is not False):
-        raise AESError("CKRS_IDENTITY_INVALID", "CKRS 不是 v0.8.0 或依賴 PA-ASES")
+        raise AESError("CKRS_IDENTITY_INVALID", "CKRS 不是 v0.8.1 或依賴 PA-ASES")
     tree = data.get("plugin_tree_sha256")
     if not is_hex64(tree):
         raise AESError("CKRS_IDENTITY_INVALID", "plugin_tree_sha256 無效")

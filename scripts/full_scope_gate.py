@@ -125,8 +125,23 @@ def cmd_run(args) -> int:
         print(json.dumps({"ok": False, "errors": errors}, ensure_ascii=False, indent=2))
         return 1
     subj, nfiles = subject_digest(root)
-    plan_digest = hashlib.sha256((root / "AMBP" / "sources.json").read_bytes()).hexdigest()
-    plan_revision = args.plan_revision
+    plan_ref = scope.get("source_manifest_ref") or "AMBP/sources.json"
+    plan_path = (root / plan_ref).resolve()
+    try:
+        plan_path.relative_to(root.resolve())
+    except ValueError:
+        print(json.dumps({"ok": False, "errors": ["PLAN_SOURCE_PATH_UNSAFE"]}, ensure_ascii=False))
+        return 1
+    if not plan_path.is_file():
+        print(json.dumps({"ok": False, "errors": ["PLAN_SOURCE_MISSING"]}, ensure_ascii=False))
+        return 1
+    plan_digest = hashlib.sha256(plan_path.read_bytes()).hexdigest()
+    plan_revision = (args.plan_revision if args.plan_revision is not None
+                     else int(scope.get("scope_revision", 0) or 0))
+    if plan_revision != int(scope.get("scope_revision", 0) or 0):
+        print(json.dumps({"ok": False, "errors": ["PLAN_REVISION_SCOPE_MISMATCH"]},
+                         ensure_ascii=False))
+        return 1
     sd, od = full_scope.scope_digest(scope), full_scope.oracle_digest(oracle)
     raw_dir = evidence / "raw"
     raw_dir.mkdir(parents=True, exist_ok=True)
@@ -247,7 +262,8 @@ def main() -> int:
     r.add_argument("--root", default=None)
     r.add_argument("--fs-dir", default=None)
     r.add_argument("--evidence-dir", default=None)
-    r.add_argument("--plan-revision", type=int, default=13)
+    r.add_argument("--plan-revision", type=int, default=None,
+                   help="Plan revision (defaults to scope.scope_revision)")
     r.add_argument("--maker-context-id", default="main-aes-v1")
     r.add_argument("--timeout", type=int, default=240)
     f = sub.add_parser("finalize")

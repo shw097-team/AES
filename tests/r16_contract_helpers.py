@@ -45,10 +45,10 @@ def _git_init_commit(repo: Path) -> None:
     subprocess.run(["git", "commit", "-q", "-m", "fixture"], cwd=repo, check=True)
 
 
-def make_release_workspace(tmp_path: Path, *, aes_version: str = "1.1.0",
-                           ckrs_version: str = "0.8.0",
-                           pa_bc_version: str = "0.6.0",
-                           pa_fde_version: str = "0.5.0") -> dict:
+def make_release_workspace(tmp_path: Path, *, aes_version: str = "1.1.1",
+                           ckrs_version: str = "0.8.1",
+                           pa_bc_version: str = "0.6.1",
+                           pa_fde_version: str = "0.5.1") -> dict:
     """Create a clean four-component workspace fixture for release-gate tests."""
     # Keep the fixture path short on Windows (the nested plugin paths would
     # otherwise exceed MAX_PATH inside the managed temp directory).
@@ -60,7 +60,7 @@ def make_release_workspace(tmp_path: Path, *, aes_version: str = "1.1.0",
     # AES plugin distribution
     aes_plugin = aes / "plugin-dist/aes"
     write_json(aes_plugin / "plugin.json", {
-        "name": "aes", "version": aes_version, "buildRevision": "r17-20261225",
+        "name": "aes", "version": aes_version, "buildRevision": "r19-20261226",
     })
     write(aes_plugin / "runtime/src/aes/__init__.py", f'__version__ = "{aes_version}"\n')
     write(aes_plugin / "runtime/src/aes/orchestration.py", "# fixture\n")
@@ -71,7 +71,7 @@ def make_release_workspace(tmp_path: Path, *, aes_version: str = "1.1.0",
                             ("pa-ases-fde-stack", pa_fde_version)):
         p = pa / "plugin-dist" / plugin
         write_json(p / "plugin.json", {
-            "name": plugin, "version": version, "buildRevision": "r17-20261225",
+            "name": plugin, "version": version, "buildRevision": "r19-20261226",
         })
         pkg = p / "src/pa_ases"
         write(pkg / "__init__.py", "# fixture\n")
@@ -85,23 +85,49 @@ def make_release_workspace(tmp_path: Path, *, aes_version: str = "1.1.0",
     # CKRS plugin
     ck = ckrs / "plugin-dist/ckrs"
     write_json(ck / "plugin.json", {
-        "name": "ckrs", "version": ckrs_version, "buildRevision": "r17-20261225",
+        "name": "ckrs", "version": ckrs_version, "buildRevision": "r19-20261226",
     })
     rt = ck / "scripts/ckrs_runtime"
     write(rt / "__init__.py", f'__version__ = "{ckrs_version}"\n')
     for f in ("knowledge_v1.py", "knowledge_cli.py", "builtin.py"):
         write(rt / f, f"# fixture {f}\n")
-    # AES evidence required by gate
-    write_json(aes / "AMBP/r17/evidence/R17-SELF-CHECK.json", {"ok": True})
-    write_json(aes / "AMBP/r17/evidence/R17-NEGATIVE-TESTS.json", {"ok": True})
-    write(aes / "AMBP/r17/evidence/R17-AUDIT-REPORT.md", "# audit\n")
-    # CR registers all closed so closure gate passes
-    cr_header = "cr_id\tseverity\tsummary\tlinked_reqs\tclosure_gate\tclosure_required\towner\tstatus\n"
+    # AES evidence required by gate (schema-checked, not merely {"ok": true}).
+    write_json(aes / "AMBP/r17/evidence/R17-SELF-CHECK.json", {
+        "kind": "AES_AMBP_R17_SELF_CHECK", "ok": True,
+        "status": "PASS", "errors": [], "error_count": 0,
+    })
+    write_json(aes / "AMBP/r17/evidence/R17-NEGATIVE-TESTS.json", {
+        "kind": "AES_AMBP_R17_NEGATIVE_TESTS", "ok": True,
+        "status": "PASS", "mutant_count": 31, "all_rejected": True,
+    })
+    axes = ("destructive gap, source reverse, integration regression, drift, "
+            "requirements coverage, intent fidelity, tool coverage, feasibility, "
+            "single owner, native E2E, unattended, internal conflict, blocker linkage, "
+            "governance weight, full-scope")
+    write(aes / "AMBP/r17/evidence/R17-AUDIT-REPORT.md", f"# audit\n\n{axes}\n")
+    # CR registers all closed so closure gate passes (exact historical counts).
+    cr_header = ("cr_id\tseverity\tsummary\tlinked_reqs\tclosure_gate\t"
+                 "closure_required\towner\tstatus\n")
     write(aes / "AMBP/r17/governance/R17-CHANGE-REQUESTS.tsv",
-          cr_header + "CR-R17-01\tP0\tfixture\t1\tG0\tx\tMain\tCLOSED\n")
+          cr_header + "".join(
+              f"CR-R17-{i:02d}\tP1\tfixture\t1\tG0\tx\tMain\tCLOSED_R19_CONSTRUCTION_TESTED\n"
+              for i in range(1, 30)))
     write(aes / "AMBP/r17/governance/R16-CHANGE-REQUESTS.tsv",
-          cr_header + "CR-R16-01\tP0\tfixture\t1\tG0\tx\tMain\tCLOSED\n")
-    write_json(aes / "evidence/r16/installed-e2e/summary.json", {"ok": True})
+          cr_header + "".join(
+              f"CR-R16-{i:02d}\tP1\tfixture\t1\tG0\tx\tMain\tCLOSED_R19_CONSTRUCTION_TESTED\n"
+              for i in range(1, 27)))
+    write_json(aes / "evidence/r16/installed-e2e/summary.json", {
+        "kind": "AES_R16_INSTALLED_ONLY_E2E", "ok": True,
+        "claim_ceiling": "TEST_ENV_ONLY", "host_authenticity_verified": False,
+        "loaded_path_escape": [],
+        "artifacts": [{"name": n, "file": f"{n}.zip", "sha256": "a" * 64}
+                      for n in ("aes", "ckrs", "pa-ases-blueprint-compiler", "pa-ases-fde-stack")],
+        "commands": [{"label": "aes-version", "exit": 0}],
+        "chain_results": [{"label": f"fixture-{i}", "ok": True} for i in range(6)],
+        "ckrs_intent_ok": True,
+        "pythonpath": None,
+        "pythonpath_unset": True,
+    })
     for repo in (aes, pa, ckrs):
         _git_init_commit(repo)
     return {"workspace": ws, "aes": aes, "pa": pa, "ckrs": ckrs}

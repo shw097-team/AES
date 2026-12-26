@@ -1,4 +1,4 @@
-"""AC-AES-235 positive: CKRS production CLI consumes knowledge_v1/0.8.0."""
+"""AC-AES-235 positive: CKRS production CLI consumes knowledge_v1/0.8.1."""
 from __future__ import annotations
 
 import json
@@ -24,10 +24,10 @@ def test_req_133_positive_version_cli_and_production_consumer():
     manifest = json.loads((CKRS / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))
     ver = _run("version")
     caps = _run("capabilities")
-    assert manifest["version"] == "0.8.0"
-    assert ver["name"] == "ckrs" and ver["version"] == "0.8.0"
-    assert ver["runtime_version"] == "0.8.0"
-    assert ver["manifest_version"] == "0.8.0"
+    assert manifest["version"] == "0.8.1"
+    assert ver["name"] == "ckrs" and ver["version"] == "0.8.1"
+    assert ver["runtime_version"] == "0.8.1"
+    assert ver["manifest_version"] == "0.8.1"
     assert ver["runtime_dependency_on_pa_ases"] is False
     assert ver["release_status"] == "HOLD_NO_RELEASE"
     assert ver["claim_ceiling"] == "TEST_ENV_ONLY"

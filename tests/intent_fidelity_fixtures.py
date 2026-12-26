@@ -4,6 +4,8 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import os
+import tempfile
 from pathlib import Path
 
 from aes.orchestration import canonical_digest
@@ -13,28 +15,103 @@ def sha_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def materialize_intent_evidence(anchors: list[dict], root: Path | None = None):
+    """Write real raw evidence and trusted pins for hand-built test anchors."""
+    root = Path(root) if root is not None else (
+        Path(tempfile.gettempdir()) / "aes-intent-handbuilt-fixture-evidence")
+    root.mkdir(parents=True, exist_ok=True)
+    pins = {}
+    for a in anchors:
+        text = str(a.get("verbatim_text") or "")
+        ev = a.setdefault("evidence", {})
+        rel = str(ev.get("path") or "raw.txt")
+        p = root / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        data = (text + "\n").encode("utf-8")
+        p.write_bytes(data)
+        ev["sha256"] = hashlib.sha256(data).hexdigest()
+        pins[ev.get("locator") or a.get("locator") or a.get("source_locator")] = {
+            "text_sha256": sha_text(text),
+            "evidence_sha256": ev["sha256"],
+            "session_id": ev.get("session_id") or a.get("session_id"),
+            "turn_index": ev.get("turn_index", a.get("turn_index")),
+        }
+    pins_p = root / "TRUSTED-PINS.json"
+    pins_p.write_text(json.dumps(pins, ensure_ascii=False, indent=2) + "\n",
+                      encoding="utf-8")
+    os.environ["AES_INTENT_EVIDENCE_ROOT"] = str(root)
+    os.environ["AES_INTENT_TRUSTED_PINS"] = str(pins_p)
+    return root, pins
+
+
 def make_ledger(*, owner_role: str = "explicit", include_required: bool = True,
-                ledger_digest: str | None = None) -> dict:
+                ledger_digest: str | None = None,
+                evidence_root: Path | None = None) -> dict:
     anchor_text = (
         "Owner MUST preserve exact intent and MUST NOT silently narrow scope."
     )
+    anchor2_text = "Owner MUST keep legacy history immutable."
+    owner1_text = anchor_text + " Owner authorizes lossy-approved narrowing."
+    root = Path(evidence_root) if evidence_root is not None else (
+        Path(tempfile.gettempdir()) / "aes-intent-fixture-evidence")
+    (root / "raw").mkdir(parents=True, exist_ok=True)
+    raw1 = (owner1_text + "\n").encode("utf-8")
+    raw2 = (anchor2_text + "\n").encode("utf-8")
+    (root / "raw/S-FIXTURE-turn-1.txt").write_bytes(raw1)
+    (root / "raw/S-FIXTURE-turn-2.txt").write_bytes(raw2)
+    raw1_sha = hashlib.sha256(raw1).hexdigest()
+    raw2_sha = hashlib.sha256(raw2).hexdigest()
+    pins = {
+        "session:S-FIXTURE/turn:1": {
+            "text_sha256": sha_text(owner1_text),
+            "evidence_sha256": raw1_sha,
+            "session_id": "S-FIXTURE", "turn_index": 1,
+        },
+        "session:S-FIXTURE/turn:2": {
+            "text_sha256": sha_text(anchor2_text),
+            "evidence_sha256": raw2_sha,
+            "session_id": "S-FIXTURE", "turn_index": 2,
+        },
+    }
+    pins_path = root / "TRUSTED-PINS.json"
+    pins_path.write_text(json.dumps(pins, ensure_ascii=False, indent=2) + "\n",
+                         encoding="utf-8")
+    os.environ["AES_INTENT_EVIDENCE_ROOT"] = str(root)
+    os.environ["AES_INTENT_TRUSTED_PINS"] = str(pins_path)
+    verified = owner_role == "explicit"
     anchor = {
         "anchor_id": "O-CUR-01",
         "role": owner_role,
         "speaker": "Owner",
-        "authority": "OWNER",
-        "locator": "turn:U01",
-        "verbatim_text": anchor_text,
-        "verbatim_sha256": sha_text(anchor_text),
+        "authority": "OWNER_EXPLICIT" if verified else "UNVERIFIED_LEGACY",
+        "source_kind": "VERIFIED_OWNER_TURN" if verified else "LEGACY_UNVERIFIED",
+        "verified_owner_explicit": verified,
+        "session_id": "S-FIXTURE", "turn_index": 1,
+        "timestamp_utc": "2026-12-24T00:00:01Z",
+        "locator": "session:S-FIXTURE/turn:1",
+        "verbatim_text": owner1_text,
+        "verbatim_sha256": sha_text(owner1_text),
+        "text_sha256": sha_text(owner1_text),
+        "evidence": {"path": "raw/S-FIXTURE-turn-1.txt", "sha256": raw1_sha,
+                     "locator": "session:S-FIXTURE/turn:1",
+                     "session_id": "S-FIXTURE", "turn_index": 1},
     }
     anchor2 = {
         "anchor_id": "O-CUR-02",
         "role": owner_role,
         "speaker": "Owner",
-        "authority": "OWNER",
-        "locator": "turn:U02",
+        "authority": "OWNER_EXPLICIT" if verified else "UNVERIFIED_LEGACY",
+        "source_kind": "VERIFIED_OWNER_TURN" if verified else "LEGACY_UNVERIFIED",
+        "verified_owner_explicit": verified,
+        "session_id": "S-FIXTURE", "turn_index": 2,
+        "timestamp_utc": "2026-12-24T00:00:02Z",
+        "locator": "session:S-FIXTURE/turn:2",
         "verbatim_text": "Owner MUST keep legacy history immutable.",
         "verbatim_sha256": sha_text("Owner MUST keep legacy history immutable."),
+        "text_sha256": sha_text("Owner MUST keep legacy history immutable."),
+        "evidence": {"path": "raw/S-FIXTURE-turn-2.txt", "sha256": raw2_sha,
+                     "locator": "session:S-FIXTURE/turn:2",
+                     "session_id": "S-FIXTURE", "turn_index": 2},
     }
     atoms = [
         {
@@ -81,7 +158,9 @@ def make_ledger(*, owner_role: str = "explicit", include_required: bool = True,
         "owner_intent_anchors": [anchor, anchor2],
         "atoms": atoms,
         "projections": projections,
-        "required_locators": ["turn:U01", "turn:U02"] if include_required else [],
+        "required_locators": (
+            ["session:S-FIXTURE/turn:1", "session:S-FIXTURE/turn:2"]
+            if include_required and verified else []),
         "claim_ceiling": "TEST_ENV_ONLY",
         "host_authenticity_verified": False,
     }
@@ -185,7 +264,7 @@ def make_mutants(ledger: dict) -> list[tuple[str, callable, str]]:
 
     def unverified_anchor():
         bad = copy.deepcopy(ledger)
-        bad["owner_intent_anchors"][0].pop("locator", None)
+        bad["owner_intent_anchors"][0].pop("verified_owner_explicit", None)
         return lambda: intent_binding_v1.validate_intent_ledger(redigest(bad))
 
     def non_verbatim_quote():
@@ -343,4 +422,14 @@ def make_lossy_positive_ledger() -> dict:
             "semantic_review_ref": "review:owner-lossy-1",
         },
     }
-    return redigest(ledger)
+    ledger = redigest(ledger)
+    ev_root = os.environ.get("AES_INTENT_EVIDENCE_ROOT")
+    if ev_root:
+        reviews = Path(ev_root) / "reviews"
+        reviews.mkdir(parents=True, exist_ok=True)
+        (reviews / "owner-lossy-1.json").write_text(
+            json.dumps({"ok": True, "projection_id": "P-GOAL",
+                        "ledger_digest": ledger["ledger_digest"],
+                        "verdict": "PASS"}, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8")
+    return ledger

@@ -471,16 +471,48 @@ def build_version_matrix(repo_root: str | Path, workspace_root: str | Path | Non
         "claim_ceiling": CLAIM_CEILING,
         "host_authenticity_verified": False,
     }
-    # Git commit/tree metadata changes on every delivery commit while the
-    # artifact bytes and live bindings stay identical.  Exclude those volatile
-    # fields from the stable matrix digest so audit receipts remain bound to
-    # the current artifact state across commits; the commit/tree fields remain
-    # visible in the matrix for provenance.
-    stable = json.loads(json.dumps(matrix, ensure_ascii=False))
-    stable["aes"].pop("commit", None)
-    stable["aes"].pop("tree", None)
-    matrix["matrix_digest"] = canonical_digest(stable)
+    matrix["matrix_digest"] = canonical_digest(_stable_matrix(matrix))
     return matrix
+
+
+def _stable_matrix(matrix: dict) -> dict:
+    """Path/commit/cache-independent identity projection for deterministic digests.
+
+    Audit receipts must reproduce bit-for-bit from the canonical repo, a clean
+    worktree, or an installed cache.  Provenance paths and mutable observation
+    fields stay visible in the full matrix but never define its identity.
+    """
+    aes = matrix.get("aes") if isinstance(matrix.get("aes"), dict) else {}
+    aes_keys = (
+        "version", "ambp_revision", "profile_version", "profile_ambp_revision",
+        "lock_version", "release_zip_sha256", "release_zip_bytes",
+        "plugin_dist_tree_sha256",
+    )
+    plugin_keys = (
+        "plugin_id", "declared_version", "dist_version", "archive_version",
+        "source_version", "cache_version", "cache_is_metadata_only",
+        "artifact_kind", "dist_tree_sha256", "archive_sha256", "archive_bytes",
+        "required_runtime_paths", "runtime_files_verified",
+        "runtime_source_sha256", "cache_tree_sha256",
+    )
+    plugins = {}
+    for pid, entry in (matrix.get("plugins") or {}).items():
+        if isinstance(entry, dict):
+            keep = {k: entry.get(k) for k in plugin_keys}
+            # The local PA cache observation (presence/version) can vary by
+            # host while the artifact identity stays the same.  Keep only
+            # content hashes/versions that identify the artifact itself.
+            keep["cache_version"] = None
+            keep["cache_tree_sha256"] = None
+            plugins[pid] = keep
+    return {
+        "schema_version": matrix.get("schema_version"),
+        "kind": matrix.get("kind"),
+        "aes": {k: aes.get(k) for k in aes_keys},
+        "plugins": plugins,
+        "claim_ceiling": matrix.get("claim_ceiling"),
+        "host_authenticity_verified": matrix.get("host_authenticity_verified"),
+    }
 
 
 def verify_version_matrix(matrix: dict, *, require_release_zip: bool = False) -> list[str]:
@@ -488,12 +520,8 @@ def verify_version_matrix(matrix: dict, *, require_release_zip: bool = False) ->
     errors: list[str] = []
     if not isinstance(matrix, dict) or matrix.get("kind") != "AES_V1_VERSION_MATRIX":
         return ["MATRIX_INVALID"]
-    stable = json.loads(json.dumps(matrix, ensure_ascii=False))
-    provided_digest = stable.pop("matrix_digest", None)
-    aes_stable = stable.get("aes") if isinstance(stable.get("aes"), dict) else {}
-    aes_stable.pop("commit", None)
-    aes_stable.pop("tree", None)
-    if provided_digest != canonical_digest(stable):
+    provided_digest = matrix.get("matrix_digest")
+    if provided_digest != canonical_digest(_stable_matrix(matrix)):
         errors.append("MATRIX_DIGEST_MISMATCH")
     aes = matrix.get("aes") or {}
     if aes.get("version") != aes.get("profile_version"):

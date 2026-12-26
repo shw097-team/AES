@@ -19,7 +19,6 @@ from .control_ledger import canonical_digest
 from .child_runtime import load_pa_module as _load_pa_module
 
 ANCHOR_ENV = "AES_TRUST_ANCHOR"
-DEFAULT_ANCHOR = r"C:\Projects\Agent_Workspace\AES_Workspace\trust-store\r14-anchor.json"
 _assure_v1 = _load_pa_module("assure_v1")
 SUMMARY_RE = _assure_v1.SUMMARY_RE
 ANSI_RE = _assure_v1.ANSI_RE
@@ -28,9 +27,32 @@ _undecorate = _assure_v1._undecorate
 pytest_summary_allowed = _assure_v1.pytest_summary_allowed
 
 
-def anchor_path() -> Path:
+def anchor_path(revision: str | None = None) -> Path:
+    """Resolve the detached trust anchor for the requested revision.
+
+    ``revision`` may be ``"r19"``/``"r14"`` or omitted.  When omitted, a
+    provisioned r19 anchor takes precedence over the historical r14/r18
+    anchor; callers handling historical evidence should pass ``"r14"``
+    explicitly so a newer anchor can never silently replace it.
+    """
     env = os.environ.get(ANCHOR_ENV)
-    return Path(env) if env else Path(DEFAULT_ANCHOR)
+    if env:
+        return Path(env)
+    if revision == "r19":
+        names = ("r19-anchor.json",)
+    elif revision == "r14":
+        names = ("r14-anchor.json",)
+    else:
+        names = ("r19-anchor.json", "r14-anchor.json")
+    here = Path(__file__).resolve()
+    for base in here.parents:
+        for name in names:
+            candidate = base / "trust-store" / name
+            if candidate.is_file():
+                return candidate
+    # Deterministic missing path relative to the package/workspace, never a
+    # hard-coded developer directory.
+    return here.parents[2] / "trust-store" / names[0]
 
 
 def _sha(p: Path) -> str:
@@ -138,6 +160,8 @@ def verify(anchor: dict, root: str | Path, *, scope_digest: str, oracle_digest: 
            sources_sha256: str) -> list[str]:
     errors: list[str] = []
     rootp = Path(root).resolve()
+    anchor_rev = str(anchor.get("revision") or "")
+    round_tag = "r19" if "-r19-" in anchor_rev else "r14"
     try:
         anchor_path().resolve().relative_to(rootp)
         errors.append("ANCHOR_INSIDE_ROOT")
@@ -280,7 +304,7 @@ def verify(anchor: dict, root: str | Path, *, scope_digest: str, oracle_digest: 
             or led_a.get("ledger_digest") != ledger_digest_val \
             or led_a.get("binding_digest") != binding.get("binding_digest"):
         errors.append("ANCHOR_LEDGER_MISMATCH")
-    raw_dir = rootp / "evidence/r14/full-scope/raw"
+    raw_dir = rootp / f"evidence/{round_tag}/full-scope/raw"
     raw_actual = {}
     if raw_dir.is_dir():
         for p in sorted(raw_dir.glob("*.json")):
@@ -354,7 +378,7 @@ def verify(anchor: dict, root: str | Path, *, scope_digest: str, oracle_digest: 
         for rel in ("MANIFEST.json", "snapshot-MANIFEST.json", "REVIEW-BRIEF.json"):
             if (rootp / rel).exists():
                 errors.append("ANCHOR_ROOT_MODE_VIOLATION:repo_has_root_harness:" + rel)
-        sm = rootp / "evidence/r14/full-scope/snapshot-MANIFEST.json"
+        sm = rootp / f"evidence/{round_tag}/full-scope/snapshot-MANIFEST.json"
         if not sm.is_file():
             errors.append("ANCHOR_SNAPSHOT_MANIFEST_MISSING")
         else:

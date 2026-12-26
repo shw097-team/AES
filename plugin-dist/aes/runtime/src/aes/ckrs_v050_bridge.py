@@ -18,7 +18,7 @@ from pathlib import Path
 from .orchestration import AESError, SHA64, canonical_digest, utcnow
 
 
-CKRS_VERSION = "0.8.0"
+CKRS_VERSION = "0.8.1"
 CKRS_PLUGIN_TREE = "d793fa13f4194564b182e7b8cc41d26418d9a31d992ab5e80ac2aaa94347fa52"
 REQUIRED_DONE_NODES = ("O0", "O1", "O2", "O3", "O4", "O5", "O7", "O8")
 

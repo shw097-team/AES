@@ -70,7 +70,11 @@ def _owner_anchor_problem(anchor_id, anchors: dict[str, dict]) -> str | None:
     row = anchors.get(anchor_id)
     if row is None:
         return f"OWNER_DECISION_ANCHOR_UNKNOWN:{anchor_id}"
-    if row.get("role") not in ("explicit", "OWNER_EXPLICIT"):
+    if row.get("verified_owner_explicit") is not True:
+        return f"OWNER_DECISION_ANCHOR_UNVERIFIED:{anchor_id}"
+    if row.get("role") not in ("explicit", "OWNER_EXPLICIT") \
+            or row.get("authority") != "OWNER_EXPLICIT" \
+            or row.get("source_kind") != "VERIFIED_OWNER_TURN":
         return f"OWNER_DECISION_ANCHOR_NOT_EXPLICIT:{anchor_id}"
     if row.get("authority") in ("AI_PROPOSAL", "REVIEW_INFERENCE", "INFERRED"):
         return f"OWNER_DECISION_AUTHORITY_LAUNDERED:{anchor_id}"
@@ -111,13 +115,13 @@ def validate_decision_record(record: dict, anchors: dict | list | None = None,
         if change_kind in SENSITIVE_CHANGES and not _text(anchor_id):
             errors.append(f"INTENT_DECISION_ANCHOR_MISSING:{rid}")
         if _text(anchor_id):
-            if anchors_map:
+            if not anchors_map:
+                errors.append(f"OWNER_DECISION_ANCHOR_UNVERIFIED:{rid}")
+            else:
                 prob = _owner_anchor_problem(anchor_id, anchors_map)
                 if prob:
                     errors.append(f"{prob}:{rid}")
-            elif record.get("owner_anchor_verified") is not True:
-                errors.append(f"OWNER_DECISION_ANCHOR_UNVERIFIED:{rid}")
-        elif record.get("owner_anchor_verified") is not True:
+        else:
             errors.append(f"OWNER_DECISION_ANCHOR_UNVERIFIED:{rid}")
     owner_repo = record.get("owner_repo") or record.get("owner")
     if owner_repo is not None and owner_repo not in KNOWN_OWNER_REPOS:

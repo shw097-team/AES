@@ -11,17 +11,27 @@ ROOT = Path(__file__).resolve().parents[2]
 PA = ROOT.parent / "AES-PA-ASES"
 if str(PA / "src") not in sys.path:
     sys.path.insert(0, str(PA / "src"))
+if str(ROOT / "tests") not in sys.path:
+    sys.path.insert(0, str(ROOT / "tests"))
 
 from pa_ases import intent_projection_v1 as ip
+from pa_ases.v1_common import canonical_digest
+from intent_fidelity_fixtures import materialize_intent_evidence
 
 
 def _base():
     text = "Owner MUST preserve exact intent and MUST NOT narrow scope."
-    return {
+    led = {
         "owner_intent_anchors": [{
             "anchor_id": "O-1", "role": "explicit", "speaker": "Owner",
-            "locator": "turn:1", "verbatim_text": text,
+            "authority": "OWNER_EXPLICIT", "source_kind": "VERIFIED_OWNER_TURN",
+            "verified_owner_explicit": True, "session_id": "S1", "turn_index": 1,
+            "timestamp_utc": "2026-12-24T00:00:00Z",
+            "locator": "session:S1/turn:1", "verbatim_text": text,
             "verbatim_sha256": hashlib.sha256(text.encode()).hexdigest(),
+            "evidence": {"path": "S1.txt", "sha256": "a" * 64,
+                         "locator": "session:S1/turn:1", "session_id": "S1",
+                         "turn_index": 1},
         }],
         "atoms": [
             {"atom_id": "A1", "anchor_id": "O-1",
@@ -36,6 +46,9 @@ def _base():
             "source_atom_ids": ["A1", "A2"], "disposition": "PRESERVED",
         }],
     }
+    materialize_intent_evidence(led["owner_intent_anchors"])
+    led["ledger_digest"] = canonical_digest(led)
+    return led
 
 
 def test_req_148_negative_mutation_matrix():
@@ -73,6 +86,8 @@ def test_req_148_negative_mutation_matrix():
                             "rationale": "x", "semantic_review_ref": "r"}}
     cases.append((led, "INTENT_LOSSY_PROJECTION_UNAUTHORIZED"))
     for ledger, expected in cases:
+        ledger.pop("ledger_digest", None)
+        ledger["ledger_digest"] = canonical_digest(ledger)
         with pytest.raises(ip.IntentProjectionError) as exc:
             ip.validate_intent_ledger(ledger)
         assert exc.value.code == expected or exc.value.code.startswith(expected + ":")

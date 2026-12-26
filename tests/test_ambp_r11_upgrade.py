@@ -663,7 +663,8 @@ def test_ambp_r11_sources_bundle_and_blueprints():
     bundle = json.loads((ROOT / "AMBP/bundle/bundle.json").read_text(encoding="utf-8"))
     lock = json.loads((ROOT / "core/AES.lock.json").read_text(encoding="utf-8"))
     assert bundle["revision"] == "2026.12.23-r14"
-    assert lock["components"]["AES"]["ambp_bundle_digest"] == bundle["bundle_digest"]
+    live_bundle = json.loads((ROOT / "AMBP/r19/bundle/bundle.json").read_text(encoding="utf-8"))
+    assert lock["components"]["AES"]["ambp_bundle_digest"] == live_bundle["bundle_digest"]
     for n in ("01-intent-outcomes.md", "02-domain-requirements.md",
               "03-architecture-contracts.md", "04-implementation-verification.md"):
         assert (ROOT / "AMBP/blueprint" / n).is_file()
@@ -674,12 +675,12 @@ def test_ambp_r11_sources_bundle_and_blueprints():
 
 
 def test_release_version_profile_lock_and_manifest():
-    assert __version__ == "1.1.0" and AMBP_REVISION == "2026.12.25-r18-fullstack-construction-closure"
+    assert __version__ == "1.1.1" and AMBP_REVISION == "2026.12.26-r19-fullstack-audit-remediation"
     prof = json.loads((ROOT / "core/profiles/aes-joint.json").read_text(encoding="utf-8"))
     assert prof["product_version"] == __version__ and prof["ambp_revision"] == AMBP_REVISION
-    assert prof["plugin_bindings"]["pa-ases-blueprint-compiler"] == "0.6.0"
-    assert prof["plugin_bindings"]["ckrs"] == "0.8.0"
-    assert prof["ckrs_product_pin"]["version"] == "0.8.0"
+    assert prof["plugin_bindings"]["pa-ases-blueprint-compiler"] == "0.6.1"
+    assert prof["plugin_bindings"]["ckrs"] == "0.8.1"
+    assert prof["ckrs_product_pin"]["version"] == "0.8.1"
     lock = json.loads((ROOT / "core/AES.lock.json").read_text(encoding="utf-8"))
     assert lock["components"]["AES"]["version"] == __version__
     assert lock["components"]["AES"]["ambp_revision"] == AMBP_REVISION

@@ -22,8 +22,9 @@ def test_e2e_summary_and_bindings():
     assert summary["steps"]["ambp_bundle"]["content_digest"] == bundle["content_digest"]
     assert verify_receipt["bundle_digest"] == bundle["bundle_digest"]
     assert verify_receipt["content_digest"] == bundle["content_digest"]
-    assert lock["components"]["AES"]["ambp_bundle_digest"] == bundle["bundle_digest"]
-    assert lock["components"]["AES"]["ambp_bundle_content_digest"] == bundle["content_digest"]
+    live_bundle = json.loads((ROOT / "AMBP" / "r19" / "bundle" / "bundle.json").read_text(encoding="utf-8"))
+    assert lock["components"]["AES"]["ambp_bundle_digest"] == live_bundle["bundle_digest"]
+    assert lock["components"]["AES"]["ambp_bundle_content_digest"] == live_bundle["content_digest"]
     assert summary["steps"]["host_probe"]["plan_available"] is False
     assert summary["steps"]["host_probe"]["plan_mode"] == "portable_execplan_fallback"
     assert summary["steps"]["activation_gate"]["ok"] is True

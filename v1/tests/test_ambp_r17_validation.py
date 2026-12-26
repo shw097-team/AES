@@ -9,7 +9,7 @@ import tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-VAL = REPO / "AMBP/r17/validation/validate_r17.py"
+VAL = REPO / "AMBP/r19/validation/validate_r17.py"
 
 
 def _module():

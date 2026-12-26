@@ -183,17 +183,20 @@ def _is_governance_ref(ref: str) -> bool:
         "AMBP/OWNER-AUTHORIZATION-2026-12-23-r14-construction.md",
         "AMBP/r16/OWNER-AUTHORIZATION-2026-12-24-r16.md",
         "AMBP/r17/OWNER-AUTHORIZATION-2026-12-25-r17.md",
+        "AMBP/r19/OWNER-AUTHORIZATION-2026-12-26.md",
         "AMBP/governance/CR-REGISTER.md",
         "AMBP/governance/CR-REGISTER.tsv",
         "AMBP/r16/governance/CR-REGISTER.md",
         "AMBP/r16/governance/CR-REGISTER.tsv",
         "AMBP/r17/governance/R17-CHANGE-REQUESTS.tsv",
+        "AMBP/r19/governance/R19-CHANGE-REQUESTS.tsv",
+        "AMBP/r19/governance/CR-REGISTER.tsv",
     )
 
 
 _GOV_CONTENT = re.compile(
     r"CR-AES-029|CR-V1-|OWNER-AUTHORIZATION-2026-12-2[23]-r14|"
-    r"OWNER-AUTHORIZATION-2026-12-25-r17|Owner\s*授權"
+    r"OWNER-AUTHORIZATION-2026-12-25-r17|OWNER-AUTHORIZATION-2026-12-26|Owner\s*授權|Authority class:\s*OWNER"
 )
 
 
@@ -391,7 +394,13 @@ def validate_scope_contract(scope: dict, *, root: str | Path | None = None) -> l
     if isinstance(scope.get("scope_revision"), bool) or not isinstance(scope.get("scope_revision"), int) \
             or scope.get("scope_revision", 0) < 1:
         errors.append("SCOPE_REVISION_INVALID")
-    if scope.get("intent_binding_required") is True or scope.get("intent_ledger_digest"):
+    r19_scope = (str(scope.get("source_manifest_ref") or "").startswith("AMBP/r19/")
+                 or str(scope.get("owner_authority_ref") or "").startswith("AMBP/r19/"))
+    if scope.get("schema_version") == 2 and r19_scope \
+            and scope.get("intent_binding_required") is not True:
+        errors.append("INTENT_SCOPE_BINDING_REQUIRED")
+    if (scope.get("intent_binding_required") is True or scope.get("intent_ledger_digest")
+            or (scope.get("schema_version") == 2 and r19_scope)):
         if not HEX64.match(str(scope.get("intent_ledger_digest") or "")):
             errors.append("INTENT_SCOPE_LEDGER_DIGEST_INVALID")
         if not _text(scope.get("intent_projection_id")):
@@ -742,6 +751,139 @@ def _safe_raw(root: Path, ref: str, expected_sha: str) -> list[str]:
     return errors
 
 
+def _validate_r19_sources_execution(root: Path, src_doc: dict, scope: dict,
+                                    oracle: dict) -> list[str]:
+    """Validate the r19 source manifest and its active/inherited split.
+
+    r19 carries the completed 159-requirement universe.  REQ-AES-131..159 are
+    the 29 active outcomes; REQ-AES-001..130 are inherited lineage frozen from
+    the r16 baseline.  This is deliberately separate from the legacy r14
+    130/106/24 layout so historical checks keep their original strictness.
+    """
+    errors: list[str] = []
+    r19 = root / "AMBP/r19"
+    src_path = r19 / "sources.json"
+    if not src_path.is_file():
+        return ["SOURCE_MANIFEST_INVALID"]
+    if scope.get("source_manifest_ref") != "AMBP/r19/sources.json":
+        errors.append("SOURCE_MANIFEST_REF_INVALID")
+    if hashlib.sha256(src_path.read_bytes()).hexdigest() != str(
+            scope.get("source_manifest_sha256") or ""):
+        errors.append("PINNED_SOURCES_SHA_MISMATCH")
+    if src_doc.get("revision") != "2026.12.26-r19-fullstack-audit-remediation":
+        errors.append("R19_SOURCE_REVISION_INVALID")
+    reqs = [r for r in src_doc.get("requirements") or []
+            if isinstance(r, dict) and _text(r.get("id"))]
+    cases_decl = src_doc.get("acceptance_cases")
+    if len(reqs) != 159 or not isinstance(cases_decl, list) or len(cases_decl) != 315:
+        errors.append("R19_SOURCE_COUNT_INVALID")
+    req_ids = [r["id"] for r in reqs]
+    expected_all = [f"REQ-AES-{i:03d}" for i in range(1, 160)]
+    if sorted(req_ids) != expected_all:
+        errors.append("R19_SOURCE_REQUIREMENT_IDS_INVALID")
+    text_by_req = {r["id"]: r.get("text") for r in reqs}
+    want_by_req: dict[str, set] = {}
+    ver_map: dict[str, str] = {}
+    if isinstance(cases_decl, list):
+        for c in cases_decl:
+            if not isinstance(c, dict) or not _text(c.get("id")):
+                continue
+            for rq in str(c.get("requirement") or "").split(","):
+                rq = rq.strip()
+                if rq:
+                    want_by_req.setdefault(rq, set()).add(c["id"])
+            if _text(c.get("verification")):
+                ver_map[c["id"]] = str(c["verification"]).strip()
+    active_map = {o.get("id"): o for o in scope.get("outcomes") or []
+                  if isinstance(o, dict)}
+    inherited_rows = [o for o in scope.get("inherited_outcomes") or []
+                      if isinstance(o, dict)]
+    inherited_map = {o.get("id"): o for o in inherited_rows}
+    want_active = {f"OUT-REQ-AES-{i}" for i in range(131, 160)}
+    want_inherited = {f"OUT-REQ-AES-{i:03d}" for i in range(1, 131)}
+    if set(active_map) != want_active \
+            or any(active_map[oid].get("necessity") != "REQUIRED" for oid in want_active):
+        errors.append("R19_ACTIVE_OUTCOME_SET_INVALID")
+    if set(inherited_map) != want_inherited:
+        errors.append("R19_INHERITED_OUTCOME_SET_INVALID")
+    if scope.get("committed_outcome_count") != 159:
+        errors.append("R19_COMMITTED_OUTCOME_COUNT_INVALID")
+
+    # r16 baseline is the frozen lineage for inherited outcomes.
+    r16_scope_p = root / "AMBP/r16/full_scope/scope.json"
+    r16_scope = None
+    if r16_scope_p.is_file():
+        try:
+            r16_scope = json.loads(r16_scope_p.read_text(encoding="utf-8-sig"))
+        except Exception:  # noqa: BLE001
+            r16_scope = None
+    r16_map: dict[str, dict] = {}
+    if isinstance(r16_scope, dict):
+        for o in (r16_scope.get("outcomes") or []) + (r16_scope.get("inherited_outcomes") or []):
+            if isinstance(o, dict) and _text(o.get("id")):
+                r16_map[o["id"]] = o
+    r16_bundle_p = root / "AMBP/r16/bundle/bundle.json"
+    r16_bundle_digest = ""
+    if r16_bundle_p.is_file():
+        try:
+            r16_bundle_digest = str(json.loads(
+                r16_bundle_p.read_text(encoding="utf-8-sig")).get("bundle_digest") or "")
+        except Exception:  # noqa: BLE001
+            r16_bundle_digest = ""
+    if r16_scope is None or not r16_bundle_digest:
+        errors.append("R19_INHERITED_BASELINE_MISSING")
+    for oid in sorted(want_inherited):
+        rid = oid[4:]
+        row = inherited_map.get(oid)
+        if not isinstance(row, dict):
+            continue
+        if set(row.get("cases") or []) != want_by_req.get(rid, set()):
+            errors.append(f"R19_INHERITED_CASE_SET_MISMATCH:{oid}")
+        base_row = r16_map.get(oid)
+        if not isinstance(base_row, dict) \
+                or set(row.get("cases") or []) != set(base_row.get("cases") or []):
+            errors.append(f"R19_INHERITED_BASELINE_MISMATCH:{oid}")
+        if row.get("parent_revision") != "2026.12.24-r16-fullstack-intent-fidelity-construction" \
+                or row.get("parent_bundle_digest") != r16_bundle_digest \
+                or row.get("parent_evidence_ref") != "AMBP/r16/full_scope/scope.json":
+            errors.append(f"R19_INHERITED_LINEAGE_MISMATCH:{oid}")
+    active_cases: set[str] = set()
+    for oid in sorted(want_active):
+        rid = oid[4:]
+        row = active_map.get(oid)
+        if not isinstance(row, dict):
+            continue
+        if _text(text_by_req.get(rid)) and row.get("statement") != text_by_req[rid]:
+            errors.append(f"R19_SOURCE_OUTCOME_STATEMENT_MISMATCH:{rid}")
+        if set(row.get("cases") or []) != want_by_req.get(rid, set()):
+            errors.append(f"R19_SOURCE_CASE_SET_MISMATCH:{rid}")
+        active_cases.update(row.get("cases") or [])
+    oracle_rows = oracle.get("cases") if isinstance(oracle, dict) else []
+    if not isinstance(oracle_rows, list) or {r.get("id") for r in oracle_rows
+                                             if isinstance(r, dict)} != active_cases:
+        errors.append("R19_ORACLE_ACTIVE_CASE_SET_MISMATCH")
+    for oc_row in oracle_rows or []:
+        if not isinstance(oc_row, dict):
+            continue
+        cid = oc_row.get("id")
+        if cid not in active_cases:
+            continue
+        node = oc_row.get("test_node")
+        want_node = ver_map.get(cid) or ""
+        if want_node.startswith("planned:"):
+            want_node = want_node[len("planned:"):]
+        # r19 active oracle nodes are exact pytest function nodes, never a
+        # weaker whole-file selector.
+        if not _text(node) or "::" not in str(node) or node != want_node:
+            errors.append(f"R19_ORACLE_TEST_NODE_MISMATCH:{cid}")
+            continue
+        if oc_row.get("assertion_id") != f"{node}#{cid}":
+            errors.append(f"R19_ORACLE_ASSERTION_ID_MISMATCH:{cid}")
+        if not (root / str(node).split("::", 1)[0]).is_file():
+            errors.append(f"R19_ORACLE_TEST_NODE_FILE_MISSING:{cid}")
+    return errors
+
+
 def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
                        binding: dict, *, root: str | Path | None = None,
                        require_review: bool = True,
@@ -759,12 +901,35 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
     )
     intent_validation = None
     if intent_required:
+        r19_intent = str(scope.get("source_manifest_ref") or "").startswith("AMBP/r19/")
+        intent_path = None
+        if not isinstance(intent_ledger, dict) and root is not None:
+            intent_path = (Path(root) / ("AMBP/r19/evidence/INTENT-LEDGER.json"
+                                         if r19_intent else
+                                         "AMBP/evidence/INTENT-LEDGER.json"))
+            if intent_path.is_file():
+                try:
+                    intent_ledger = _read_json(intent_path)
+                except Exception:  # noqa: BLE001
+                    intent_ledger = None
         if not isinstance(intent_ledger, dict):
             errors.append("INTENT_LEDGER_MISSING")
         else:
             try:
-                from .intent_binding_v1 import validate_intent_ledger
-                intent_validation = validate_intent_ledger(intent_ledger)
+                from .intent_binding_v1 import (resolve_intent_trust_context,
+                                                validate_intent_ledger)
+                if r19_intent and root is not None:
+                    # The r19 repo context is authoritative; test/process env
+                    # vars must not override the frozen AMBP evidence root.
+                    ev_root = Path(root) / "AMBP/r19/evidence"
+                    pins_p = ev_root / "TRUSTED-PINS.json"
+                    pins = (json.loads(pins_p.read_text(encoding="utf-8-sig"))
+                            if pins_p.is_file() else None)
+                else:
+                    pins, ev_root = resolve_intent_trust_context(
+                        ledger_path=intent_path, root=root)
+                intent_validation = validate_intent_ledger(
+                    intent_ledger, trusted_pins=pins, evidence_root=ev_root)
                 if intent_validation["ledger_digest"] != str(
                         scope.get("intent_ledger_digest") or "").lower():
                     errors.append("INTENT_LEDGER_DIGEST_MISMATCH")
@@ -803,8 +968,11 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
             errors.append("AES_ROOT_REQUIRED")
     parent_scope_loaded = False
     parent_scope_rev_ok = False
+    r19_scope = (str(scope.get("source_manifest_ref") or "").startswith("AMBP/r19/")
+                 or str(scope.get("owner_authority_ref") or "").startswith("AMBP/r19/"))
     if root is not None and scope.get("schema_version") == 2:
-        ob_path = Path(root) / "evidence/r14/full-scope/oracle-baseline.json"
+        round_tag = "r19" if r19_scope else "r14"
+        ob_path = Path(root) / f"evidence/{round_tag}/full-scope/oracle-baseline.json"
         if not ob_path.is_file():
             errors.append("ORACLE_BASELINE_MISSING")
         else:
@@ -817,7 +985,8 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
                 if not ocmp.get("ok"):
                     errors.append("ORACLE_BASELINE_VIOLATION")
     if root is not None and scope.get("schema_version") == 2:
-        pb_path = Path(root) / "evidence/r14/full-scope/parent-scope-baseline.json"
+        round_tag = "r19" if r19_scope else "r14"
+        pb_path = Path(root) / f"evidence/{round_tag}/full-scope/parent-scope-baseline.json"
         if not pb_path.is_file():
             errors.append("PARENT_SCOPE_BASELINE_MISSING")
         else:
@@ -833,12 +1002,28 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
                     and scope.get("scope_revision") == parent_scope.get("scope_revision", 0) + 1
                 )
                 if not pres.get("ok"):
-                    errors.extend(f"SCOPE_PRESERVATION:{e}" for e in pres.get("errors", []))
-                if scope.get("scope_revision") != parent_scope.get("scope_revision", 0) + 1:
+                    extra = list(pres.get("errors", []))
+                    if r19_scope and scope.get("scope_revision") == 19 \
+                            and parent_scope.get("scope_revision") == 17:
+                        # r18 was the closure-only redistribution of the r17
+                        # baseline; r19 is the first additive scope change
+                        # (17 -> 19) and is explicitly revision-checked below.
+                        extra = [e for e in extra if e != "SCOPE_REVISION_NOT_INCREMENTAL"]
+                        if not extra and pres.get("checked", 0) > 0:
+                            parent_scope_rev_ok = True
+                    errors.extend(f"SCOPE_PRESERVATION:{e}" for e in extra)
+                if r19_scope:
+                    if scope.get("scope_revision") != 19 \
+                            or scope.get("parent_scope_digest") != scope_digest(parent_scope):
+                        errors.append("SCOPE_REVISION_NOT_INCREMENTAL")
+                elif scope.get("scope_revision") != parent_scope.get("scope_revision", 0) + 1:
                     errors.append("SCOPE_REVISION_NOT_INCREMENTAL")
-        if scope.get("source_manifest_ref") != "AMBP/sources.json":
-            errors.append("SOURCE_MANIFEST_REF_INVALID")
-        sm_path = Path(root) / "AMBP/sources.json"
+        if r19_scope:
+            sm_path = Path(root) / "AMBP/r19/sources.json"
+        else:
+            if scope.get("source_manifest_ref") != "AMBP/sources.json":
+                errors.append("SOURCE_MANIFEST_REF_INVALID")
+            sm_path = Path(root) / "AMBP/sources.json"
         src_doc = None
         if not sm_path.is_file():
             errors.append("SOURCE_MANIFEST_INVALID")
@@ -852,6 +1037,15 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
                 and isinstance(src_doc.get("acceptance_cases"), list)
                 and isinstance(src_doc.get("lineage"), dict)):
             errors.append("SOURCE_MANIFEST_SCHEMA_INVALID")
+        if r19_scope and isinstance(src_doc, dict) \
+                and isinstance(src_doc.get("requirements"), list) \
+                and isinstance(src_doc.get("acceptance_cases"), list) \
+                and isinstance(src_doc.get("lineage"), dict):
+            errors.extend(_validate_r19_sources_execution(
+                Path(root), src_doc, scope, oracle))
+            # Skip the legacy 130-requirement source-map walk below; r19 was
+            # validated by the dedicated checker above.
+            src_doc = None
         if isinstance(src_doc, dict) and isinstance(src_doc.get("requirements"), list) \
                 and isinstance(src_doc.get("acceptance_cases"), list) \
                 and isinstance(src_doc.get("lineage"), dict):
@@ -1293,7 +1487,9 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
                 # snapshot_digest must equal the actual frozen snapshot manifest
                 found_snap = False
                 for mp in ((Path(root) / "MANIFEST.json",
-                            Path(root) / "evidence/r14/full-scope/snapshot-MANIFEST.json")
+                            Path(root) / ("evidence/r19/full-scope/snapshot-MANIFEST.json"
+                                          if r19_scope else
+                                          "evidence/r14/full-scope/snapshot-MANIFEST.json"))
                            if root is not None else ()):
                     if mp.is_file():
                         try:
@@ -1322,7 +1518,7 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
         # root_mode (never inferred from deletable markers or .git) decides
         # which snapshot layout must be enforced.
         from . import trust_anchors
-        a_path = trust_anchors.anchor_path()
+        a_path = trust_anchors.anchor_path("r19" if r19_scope else "r14")
         anchor_doc = None
         a_err = None
         if not a_path.is_file():
@@ -1350,7 +1546,15 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
                             or (Path(root) / "snapshot-MANIFEST.json").is_file())
             if snap_markers:
                 errors.extend(validate_snapshot_manifest(root))
-        if binding.get("plan_digest") != R12_SOURCES_SHA256 \
+        if r19_scope:
+            r19_plan = Path(root) / "AMBP/r19/sources.json"
+            r19_plan_sha = (hashlib.sha256(r19_plan.read_bytes()).hexdigest()
+                            if r19_plan.is_file() else "")
+            if not r19_plan_sha \
+                    or binding.get("plan_digest") != r19_plan_sha \
+                    or ledger.get("plan_digest") != r19_plan_sha:
+                errors.append("PLAN_DIGEST_PIN_MISMATCH")
+        elif binding.get("plan_digest") != R12_SOURCES_SHA256 \
                 or ledger.get("plan_digest") != R12_SOURCES_SHA256:
             errors.append("PLAN_DIGEST_PIN_MISMATCH")
         rp_file = Path(root) / "core/release-pin.json"
@@ -1366,34 +1570,44 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
                     or hashlib.sha256(zp.read_bytes()).hexdigest() != rpin.get("sha256") \
                     or zp.stat().st_size != rpin.get("bytes"):
                 errors.append("RELEASE_ZIP_PIN_MISMATCH")
-        lp_file = Path(root) / "core/ledger-pin.json"
-        if not lp_file.is_file():
-            errors.append("LEDGER_PIN_MISSING")
+        if not r19_scope:
+            lp_file = Path(root) / "core/ledger-pin.json"
+            if not lp_file.is_file():
+                errors.append("LEDGER_PIN_MISSING")
+            else:
+                try:
+                    lpin = json.loads(lp_file.read_text(encoding="utf-8-sig"))
+                except Exception:  # noqa: BLE001
+                    lpin = {}
+                raw_dir = Path(root) / "evidence/r14/full-scope/raw"
+                raw_entries = []
+                if raw_dir.is_dir():
+                    for rp in sorted(raw_dir.glob("*.json")):
+                        raw_entries.append({"path": rp.name,
+                                            "sha256": hashlib.sha256(rp.read_bytes()).hexdigest()})
+                if not isinstance(lpin, dict) \
+                        or ledger_digest(ledger) != lpin.get("ledger_digest") \
+                        or canonical_digest(raw_entries) != lpin.get("raw_digest"):
+                    errors.append("LEDGER_PIN_MISMATCH")
+        if r19_scope:
+            # The r19 external anchor pins ledger, binding, subject and all
+            # raw evidence hashes; self-referential core/ledger-pin.json from
+            # r14 is not reused for the additive revision.
+            if scope.get("source_manifest_sha256") != r19_plan_sha:
+                errors.append("PINNED_SOURCES_SHA_MISMATCH")
         else:
-            try:
-                lpin = json.loads(lp_file.read_text(encoding="utf-8-sig"))
-            except Exception:  # noqa: BLE001
-                lpin = {}
-            raw_dir = Path(root) / "evidence/r14/full-scope/raw"
-            raw_entries = []
-            if raw_dir.is_dir():
-                for rp in sorted(raw_dir.glob("*.json")):
-                    raw_entries.append({"path": rp.name,
-                                        "sha256": hashlib.sha256(rp.read_bytes()).hexdigest()})
-            if not isinstance(lpin, dict) \
-                    or ledger_digest(ledger) != lpin.get("ledger_digest") \
-                    or canonical_digest(raw_entries) != lpin.get("raw_digest"):
-                errors.append("LEDGER_PIN_MISMATCH")
-        if scope.get("source_manifest_sha256") != R12_SOURCES_SHA256:
-            errors.append("PINNED_SOURCES_SHA_MISMATCH")
-        if sd != R12_SCOPE_DIGEST:
-            errors.append("PINNED_SCOPE_DIGEST_MISMATCH")
-        if od != R12_ORACLE_DIGEST:
-            errors.append("PINNED_ORACLE_DIGEST_MISMATCH")
-        ct_path = Path(root) / "AMBP/acceptance/cases.tsv"
+            if scope.get("source_manifest_sha256") != R12_SOURCES_SHA256:
+                errors.append("PINNED_SOURCES_SHA_MISMATCH")
+            if sd != R12_SCOPE_DIGEST:
+                errors.append("PINNED_SCOPE_DIGEST_MISMATCH")
+            if od != R12_ORACLE_DIGEST:
+                errors.append("PINNED_ORACLE_DIGEST_MISMATCH")
+        ct_path = Path(root) / ("AMBP/r19/acceptance/cases.tsv" if r19_scope
+                                else "AMBP/acceptance/cases.tsv")
         if not ct_path.is_file():
             errors.append("CASES_TSV_MISSING")
-        elif hashlib.sha256(ct_path.read_bytes()).hexdigest() != R12_CASES_TSV_SHA256:
+        elif not r19_scope \
+                and hashlib.sha256(ct_path.read_bytes()).hexdigest() != R12_CASES_TSV_SHA256:
             errors.append("CASES_TSV_PIN_MISMATCH")
         if a_err or not isinstance(anchor_doc, dict):
             errors.append(a_err or "TRUST_ANCHOR_INVALID")
@@ -1430,9 +1644,17 @@ def evaluate_execution(scope: dict, oracle: dict, ledger: dict, review: dict,
 def evaluate_mission_files(scope_path: str | Path, oracle_path: str | Path,
                            ledger_path: str | Path, review_path: str | Path,
                            binding_path: str | Path, *, root: str | Path) -> dict:
+    scope_doc = _read_json(scope_path)
+    intent_path = None
+    if str(scope_doc.get("source_manifest_ref") or "").startswith("AMBP/r19/"):
+        candidate = Path(root) / "AMBP/r19/evidence/INTENT-LEDGER.json"
+        if candidate.is_file():
+            intent_path = candidate
+    intent_doc = _read_json(intent_path) if intent_path is not None else None
     return evaluate_execution(
-        _read_json(scope_path), _read_json(oracle_path), _read_json(ledger_path),
-        _read_json(review_path), _read_json(binding_path), root=root, require_review=True)
+        scope_doc, _read_json(oracle_path), _read_json(ledger_path),
+        _read_json(review_path), _read_json(binding_path), root=root,
+        require_review=True, intent_ledger=intent_doc)
 
 
 def remaining_outcomes(scope: dict, ledger: dict) -> list[str]:

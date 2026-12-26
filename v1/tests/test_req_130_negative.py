@@ -7,7 +7,12 @@ from aes.control_ledger import canonical_digest
 
 def test_req_130_negative(tmp_path):
     assert len(v1_audit.REQUIRED_AUDITS) == 13
-    audits = tmp_path / "audits"; shutil.copytree(ROOT / "evidence/v1/audits", audits)
+    # Generate the receipts for the current candidate subject in an isolated
+    # directory.  Copying historical evidence/v1 audits would bind old
+    # subjects and cannot exercise the current gate positively.
+    audits = tmp_path / "audits"
+    summary = v1_audit.run_audits(ROOT, out_dir=audits)
+    assert summary["ok"] is True, summary["blocking_findings"]
     (tmp_path / "evidence/v1").mkdir(parents=True)
     binding = v1_audit.audit_subject_binding(ROOT)
     checker = {"schema_version": 1, "kind": "AES_V1_CHECKER_NEGATIVE_TESTS",

@@ -183,6 +183,9 @@ def resolve_registry_path(repo_root: str | Path | None = None) -> Path:
     root = Path(repo_root) if repo_root is not None else repo_root_default()
     candidates = (
         root / "AES" / "AMBP" / "TOOLCHAIN-REGISTRY.json",
+        root / "AMBP" / "r19" / "TOOLCHAIN-REGISTRY.json",
+        root / "AMBP" / "TOOLCHAIN-REGISTRY.json",
+        root / "runtime" / "AMBP" / "r19" / "TOOLCHAIN-REGISTRY.json",
         root / R14_RESEARCH_REL / "TOOLCHAIN-REGISTRY.json",
     )
     for cand in candidates:
@@ -195,6 +198,9 @@ def resolve_sources_path(repo_root: str | Path | None = None) -> Path:
     root = Path(repo_root) if repo_root is not None else repo_root_default()
     candidates = (
         root / "AES" / "AMBP" / "sources.json",
+        root / "AMBP" / "r19" / "sources.json",
+        root / "AMBP" / "sources.json",
+        root / "runtime" / "AMBP" / "r19" / "sources.json",
         root / R14_RESEARCH_REL / "sources.json",
     )
     for cand in candidates:

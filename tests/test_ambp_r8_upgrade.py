@@ -24,23 +24,23 @@ def _rows() -> dict[str, list[str]]:
 
 
 def test_r8_identity_and_authorization():
-    assert __version__ == "1.1.0"
-    assert AMBP_REVISION == "2026.12.25-r18-fullstack-construction-closure"
+    assert __version__ == "1.1.1"
+    assert AMBP_REVISION == "2026.12.26-r19-fullstack-audit-remediation"
     prof = load_profile(ROOT)
-    assert prof["product_version"] == "1.1.0"
-    assert prof["ambp_revision"] == "2026.12.25-r18-fullstack-construction-closure"
+    assert prof["product_version"] == "1.1.1"
+    assert prof["ambp_revision"] == "2026.12.26-r19-fullstack-audit-remediation"
     assert prof["r2_p8_status"] == "IMPLEMENTED_LOCAL_TESTED"
     assert prof["plugin_bindings"] == {
-        "pa-ases-blueprint-compiler": "0.6.0",
-        "pa-ases-fde-stack": "0.5.0",
-        "ckrs": "0.8.0",
+        "pa-ases-blueprint-compiler": "0.6.1",
+        "pa-ases-fde-stack": "0.5.1",
+        "ckrs": "0.8.1",
     }
     lock = json.loads(_text(ROOT / "core" / "AES.lock.json"))
     a = lock["components"]["AES"]
-    assert lock["status"] == "RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY"
-    assert a["version"] == "1.1.0" and a["ambp_revision"] == "2026.12.25-r18-fullstack-construction-closure"
-    assert a["release_status"] == "RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY"
-    assert a["release_tag"] == "v1.1.0"
+    assert lock["status"] == "RELEASED_V1_1_1_AMBP_R19_MAIN_LOCAL_TEST_ENV_ONLY"
+    assert a["version"] == "1.1.1" and a["ambp_revision"] == "2026.12.26-r19-fullstack-audit-remediation"
+    assert a["release_status"] == "RELEASED_V1_1_1_AMBP_R19_MAIN_LOCAL_TEST_ENV_ONLY"
+    assert a["release_tag"] == "v1.1.1"
     assert a["r2_p8_status"] == "IMPLEMENTED_LOCAL_TESTED"
     assert "R2_P8_IMPLEMENTED_LOCAL_TESTED" in a["r2_target_status"]
     assert (AMBP / "OWNER-AUTHORIZATION-2026-12-21-r10.md").is_file()
@@ -117,7 +117,7 @@ def test_r8_anti_downgrade_and_status_discipline():
     lock = json.loads(_text(ROOT / "core" / "AES.lock.json"))
     assert lock["new_schedulers"] == 0 and lock["new_runtimes"] == 0
     assert lock["claim_boundaries"]["host_authenticity_verified"] is False
-    assert lock["claim_boundaries"]["formal_release"] == "RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY"
+    assert lock["claim_boundaries"]["formal_release"] == "RELEASED_V1_1_1_AMBP_R19_MAIN_LOCAL_TEST_ENV_ONLY"
     current_docs = [
         ROOT / "README.md", ROOT / "AGENTS.md", AMBP / "README.md", AMBP / "GOAL.md",
         AMBP / "MASTER-BLUEPRINT.md", AMBP / "blueprint" / "01-intent-outcomes.md",
@@ -132,7 +132,7 @@ def test_r8_anti_downgrade_and_status_discipline():
         assert "AUTHORIZED_FOR_CANDIDATE_CONSTRUCTION_PLANNED" not in t, p
     combined = "\n".join(_text(p) for p in current_docs)
     assert "DESCRIPTIVE_ONLY" in combined
-    assert "IMPLEMENTED_LOCAL_TESTED" in combined and "RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY" in combined
+    assert "IMPLEMENTED_LOCAL_TESTED" in combined and "RELEASED_V1_1_1_AMBP_R19_MAIN_LOCAL_TEST_ENV_ONLY" in combined
     assert "1.0.0" in _text(ROOT / "README.md")
     assert "1.0.0" in _text(ROOT / "AGENTS.md")
 
@@ -141,7 +141,7 @@ def test_r8_bundle_lock_and_runtime_sync():
     bundle = ROOT / "AMBP" / "bundle"
     res = verify_bundle(bundle)
     assert res["ok"] is True and res["revision"] == "2026.12.23-r14"
-    b = json.loads(_text(bundle / "bundle.json"))
+    b = json.loads(_text(ROOT / "AMBP" / "r19" / "bundle" / "bundle.json"))
     lock = json.loads(_text(ROOT / "core" / "AES.lock.json"))
     a = lock["components"]["AES"]
     assert a["ambp_bundle_digest"] == b["bundle_digest"]
@@ -151,20 +151,21 @@ def test_r8_bundle_lock_and_runtime_sync():
     assert "2026.12.23-r14" in _text(rt / "src" / "aes" / "__init__.py")
     assert "2026.12.23-r14" in _text(rt / "core" / "profiles" / "aes-joint.json")
     assert json.loads(_text(rt / "core" / "AES.lock.json"))["components"]["AES"]["ambp_bundle_digest"] == b["bundle_digest"]
-    assert (rt / "AMBP" / "bundle" / "bundle.json").read_bytes() == (bundle / "bundle.json").read_bytes()
+    assert (rt / "AMBP" / "r19" / "bundle" / "bundle.json").read_bytes() == (
+        ROOT / "AMBP" / "r19" / "bundle" / "bundle.json").read_bytes()
     assert (rt / "AMBP" / "acceptance" / "cases.tsv").read_bytes() == (AMBP / "acceptance" / "cases.tsv").read_bytes()
     for name in ("paases_evidence.py", "paases_bridge.py", "research_adapter.py",
                  "ckrs_v050_bridge.py", "host_adapter.py", "orchestration.py",
                  "closure.py", "tool_realization.py", "capability_routing.py", "purpose.py"):
         assert (rt / "src" / "aes" / name).read_bytes() == (ROOT / "src" / "aes" / name).read_bytes()
     manifest = json.loads(_text(PLUGIN / "plugin.json"))
-    assert manifest["version"] == "1.1.0"
+    assert manifest["version"] == "1.1.1"
 
 
 def test_r8_tree_pin_reconciliation(ckrs_series_root):
     prof = load_profile(ROOT)
     assert prof["ckrs_plugin_tree_sha256"] == (
-        "d793fa13f4194564b182e7b8cc41d26418d9a31d992ab5e80ac2aaa94347fa52"
+        "cd1d4a52d7493ac8b0e4ebe34bcddcb49e9fcfa37df15fb7f30358a8f558aca1"
     )
     tool = _text(AMBP / "r8" / "TOOLCHAIN-COVERAGE.tsv")
     for token in ("6fbabda2", "0972acb7", "b5a4a6a7", "1ba016ff", "6ec12a4d"):

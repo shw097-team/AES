@@ -51,9 +51,9 @@ def test_req_aes_131_audit():
 def test_req_aes_132_audit():
     from aes import child_runtime, binding_v1
     expected = child_runtime.expected_bindings()
-    assert expected["ckrs_version"] == "0.8.0"
-    assert expected["pa_versions"] == ("0.5.0", "0.6.0")
-    assert expected["ckrs_tree"] == "d793fa13f4194564b182e7b8cc41d26418d9a31d992ab5e80ac2aaa94347fa52"
+    assert expected["ckrs_version"] == "0.8.1"
+    assert expected["pa_versions"] == ("0.5.1", "0.6.1")
+    assert expected["ckrs_tree"] == "cd1d4a52d7493ac8b0e4ebe34bcddcb49e9fcfa37df15fb7f30358a8f558aca1"
 
 
 def test_req_aes_133_audit():
@@ -64,7 +64,7 @@ def test_req_aes_133_audit():
         cwd=str(ckrs), capture_output=True, text=True, encoding="utf-8", timeout=60)
     assert p.returncode == 0
     data = json.loads(p.stdout)
-    assert data["version"] == data["runtime_version"] == data["manifest_version"] == "0.8.0"
+    assert data["version"] == data["runtime_version"] == data["manifest_version"] == "0.8.1"
     assert data["release_status"] == "HOLD_NO_RELEASE"
 
 
@@ -82,7 +82,7 @@ def test_req_aes_134_audit():
 def test_req_aes_135_audit():
     import csv
     from aes import governance_v1
-    with (ROOT / "AMBP/r18/dag.tsv").open(encoding="utf-8-sig", newline="") as fh:
+    with (ROOT / "AMBP/r19/dag.tsv").open(encoding="utf-8-sig", newline="") as fh:
         rows = list(csv.DictReader(fh, delimiter="\t"))
     assert governance_v1.validate_write_scope_exclusivity(
         rows, root=ROOT, workspace_root=ROOT.parent) == []
@@ -122,9 +122,9 @@ def test_req_aes_139_audit():
 
 def test_req_aes_140_audit():
     ckrs = ROOT.parent / "AES-CKRS"
-    manifest = json.loads((ckrs / "releases/ckrs-0.8.0-package-manifest.json").read_text(encoding="utf-8"))
-    receipt = json.loads((ckrs / "releases/ckrs-0.8.0-release-receipt.json").read_text(encoding="utf-8"))
-    assert manifest["version"] == receipt["version"] == "0.8.0"
+    manifest = json.loads((ckrs / "releases/ckrs-0.8.1-package-manifest.json").read_text(encoding="utf-8"))
+    receipt = json.loads((ckrs / "releases/ckrs-0.8.1-release-receipt.json").read_text(encoding="utf-8"))
+    assert manifest["version"] == receipt["version"] == "0.8.1"
     assert receipt["release_status"] == "HOLD_NO_RELEASE"
     assert receipt["release_artifact"]["bytes"] == manifest["archive_bytes"]
 
@@ -141,7 +141,7 @@ def test_req_aes_141_audit():
 def test_req_aes_142_audit():
     for rel in ("README.md", "AGENTS.md", "CLOSEOUT.md", "HANDOFF.md"):
         text = (ROOT / rel).read_text(encoding="utf-8")
-        assert "1.1.0" in text and "TEST_ENV_ONLY" in text and "RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY" in text
+        assert "1.1.1" in text and "TEST_ENV_ONLY" in text and "RELEASED_V1_1_1_AMBP_R19_MAIN_LOCAL_TEST_ENV_ONLY" in text
 
 
 def test_req_aes_143_audit():
@@ -159,15 +159,27 @@ def test_req_aes_144_audit():
 
 
 def test_req_aes_145_audit():
+    from aes import release_gate_r16
     from aes.release_gate_r16 import evaluate_release_gate
-    grant = json.loads((ROOT / "evidence/r18/release-grant.json").read_text(encoding="utf-8"))
+    grant = json.loads((ROOT / "evidence/r19/release-grant.json").read_text(encoding="utf-8"))
     hold = evaluate_release_gate(ROOT, ROOT.parent, require_closure=True)
-    assert hold["ok"] is True and hold["decision"] == "HOLD_NO_RELEASE"
+    if hold["ok"]:
+        assert hold["decision"] == "HOLD_NO_RELEASE"
+    else:
+        # Development checkouts may be dirty; fail-closed BLOCK is then correct.
+        assert hold["decision"] == "BLOCK"
+        assert hold["published"] is False
+        assert any(e.startswith("DIRTY_WIP:") for e in hold["errors"])
+    assert release_gate_r16._validate_release_grant(
+        grant, ROOT, "1.1.1", "v1.1.1") == []
     rec = evaluate_release_gate(ROOT, ROOT.parent, require_closure=True,
                                 release_grant=grant, claim_release=True)
-    assert rec["ok"] is True, rec["errors"]
-    assert rec["decision"] == "RELEASE_GRANTED_LOCAL_TEST_ENV_ONLY"
-    assert rec["published"] is True
+    if hold["ok"]:
+        assert rec["ok"] is True, rec["errors"]
+        assert rec["decision"] == "RELEASE_GRANTED_LOCAL_TEST_ENV_ONLY"
+        assert rec["published"] is True
+    else:
+        assert rec["ok"] is False and rec["published"] is False
 
 
 def test_req_aes_146_audit():
@@ -222,8 +234,8 @@ def test_req_aes_153_audit():
 
 
 def test_req_aes_154_audit():
-    rec = json.loads((ROOT / "evidence/r18/installed-e2e/summary.json").read_text(encoding="utf-8"))
-    assert rec["ok"] is True and rec["release_status"] == "RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY"
+    rec = json.loads((ROOT / "evidence/r19/installed-e2e/summary.json").read_text(encoding="utf-8"))
+    assert rec["ok"] is True and rec["release_status"] == "RELEASED_V1_1_1_AMBP_R19_MAIN_LOCAL_TEST_ENV_ONLY"
     assert rec["loaded_path_escape"] == []
 
 

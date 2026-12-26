@@ -132,8 +132,9 @@ def _public_binding(binding: dict) -> dict:
 
 
 def bind_goal(state_path: str | Path, goal_card: dict, *, host_binding: dict | None = None,
-              goal_key: str | None = None, actor: str = "main") -> dict:
-    gc = validate_goal_card(goal_card)
+              goal_key: str | None = None, actor: str = "main",
+              intent_ledger: dict | None = None) -> dict:
+    gc = validate_goal_card(goal_card, intent_ledger=intent_ledger)
     mission_id = require_str(gc["mission_id"], "GOAL_BINDING_INVALID", "mission_id")
     goal_digest = gc["canonical_digest"]
     goal_key = goal_key or goal_digest
@@ -160,6 +161,10 @@ def bind_goal(state_path: str | Path, goal_card: dict, *, host_binding: dict | N
         "bound_at": utcnow(),
         "host_receipt_id": host_receipt_id,
         "host_authenticity_verified": False,
+        "intent_status": gc.get("intent_status") or "UNVERIFIED_LEGACY",
+        "claim_ceiling": gc.get("claim_ceiling") or "UNVERIFIED_LEGACY",
+        "intent_ledger_digest": gc.get("intent_ledger_digest") if intent_ledger is not None else None,
+        "intent_projection_id": gc.get("intent_projection_id") if intent_ledger is not None else None,
     }
     binding["digest"] = canonical_digest(binding)
     with tx(state_path) as con:

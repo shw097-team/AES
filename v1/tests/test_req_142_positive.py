@@ -10,8 +10,8 @@ WORKSPACE = ROOT.parent
 
 def test_req_142_positive_docs_and_status_sync():
     required = (
-        "1.1.0", "r18", "0.8.0", "0.6.0", "0.5.0",
-        "TEST_ENV_ONLY", "RELEASED_V1_1_0_AMBP_R18_MAIN_LOCAL_TEST_ENV_ONLY", "host_authenticity_verified=false",
+        "1.1.1", "r19", "0.8.1", "0.6.1", "0.5.1",
+        "TEST_ENV_ONLY", "RELEASED_V1_1_1_AMBP_R19_MAIN_LOCAL_TEST_ENV_ONLY", "host_authenticity_verified=false",
     )
     for rel in ("README.md", "AGENTS.md", "CLOSEOUT.md", "HANDOFF.md"):
         text = (ROOT / rel).read_text(encoding="utf-8")
@@ -19,15 +19,15 @@ def test_req_142_positive_docs_and_status_sync():
             assert token in text, (rel, token)
         assert "intent_fidelity" in text or "intent" in text.lower()
     pa_readme = (WORKSPACE / "AES-PA-ASES/README.md").read_text(encoding="utf-8")
-    for token in ("0.6.0", "0.5.0", "r17-20261225", "TEST_ENV_ONLY", "HOLD_NO_RELEASE"):
+    for token in ("0.6.1", "0.5.1", "r19-20261226", "TEST_ENV_ONLY", "HOLD_NO_RELEASE"):
         assert token in pa_readme
     ckrs_readme = (WORKSPACE / "AES-CKRS/README.md").read_text(encoding="utf-8")
-    for token in ("0.8.0", "r17-20261225", "TEST_ENV_ONLY", "HOLD_NO_RELEASE"):
+    for token in ("0.8.1", "r19-20261226", "TEST_ENV_ONLY", "HOLD_NO_RELEASE"):
         assert token in ckrs_readme
     ckrs_status = (WORKSPACE / "AES-CKRS/RELEASE-STATUS.md").read_text(encoding="utf-8")
-    assert "0.8.0" in ckrs_status and "HOLD_NO_RELEASE" in ckrs_status
+    assert "0.8.1" in ckrs_status and "HOLD_NO_RELEASE" in ckrs_status
     version = json.loads((WORKSPACE / "AES-CKRS/VERSION.json").read_text(encoding="utf-8"))
-    assert version["plugin_version"] == "0.8.0"
+    assert version["plugin_version"] == "0.8.1"
 
 
 def test_req_142_positive():

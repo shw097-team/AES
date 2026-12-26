@@ -1,0 +1,285 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-12-26T20:40:00+08:00",
+  "lane": "L3-audit-recheck",
+  "scope": "AES engineering convergence & link optimization rework candidates derived from independent read-only recheck",
+  "source_report": "source/AUDIT/AES工程收斂與鏈路優化_CKRS鑑定_2026-12-26.md",
+  "claim_audit": "claim_audit.json",
+  "candidates": [
+    {
+      "id": "RWC-01",
+      "priority": "P0",
+      "title": "先出 report errata 與統一 baseline 口徑",
+      "target": "source/AUDIT/AES工程收斂與鏈路優化_CKRS鑑定_2026-12-26.md",
+      "related_claim_ids": [
+        "HDR-14",
+        "HDR-15",
+        "HDR-17",
+        "HDR-18",
+        "HDR-22",
+        "HDR-23",
+        "P04",
+        "P06",
+        "P10b",
+        "P11",
+        "G03",
+        "G05",
+        "G07",
+        "SRC-01",
+        "SRC-05"
+      ],
+      "severity": "HIGH",
+      "proposed_change": "修正 +346→+566、subject 910→911、finding 53/9→55/8、workstreams 4 full copies→4 dirs/3 non-empty、research 66 dirs→66 entries、R14/7-rounds→v18 existed at snapshot & v20 now REJECT、fuzz/property zero→current harness has property_fuzz test。將主觀四項分數移除或改為 narrative；未知的 41m/6h16/44萬/R1-R4 成本改列 INSUFFICIENT 並給重算定義。",
+      "acceptance": "claim_audit.json 所有 CONTRADICTED 行有對應修文或明確降級；每個量測附 cut 時間、計數定義、可重讀 locator。",
+      "risks_or_guardrails": "不可用新推論覆蓋原快照；19:47 與 20:2x live 數字分開列。來源 lane-A/B/C/D 補存 AES_Workspace 並加 SHA-256。"
+    },
+    {
+      "id": "RWC-02",
+      "priority": "P0",
+      "title": "補上 full-scope/FSAR/anchor 到 release gate，或明示僅為 handoff policy",
+      "target": "AES/src/aes/release_gate_r16.py + AES/AGENTS.md + HANDOFF + CI",
+      "related_claim_ids": [
+        "HDR-20",
+        "P01b",
+        "W1-3",
+        "L03"
+      ],
+      "severity": "HIGH",
+      "proposed_change": "選 A：release_gate 於 claim_release 時驗 current subject_digest==r21 full-scope binding/review、FSAR ACCEPT 0 blocking、anchor/secret-scan receipt；否則 FAIL_CLOSED。選 B：若維持人工 gate，於 AGENTS/HANDOFF/CLI 輸出明確標示「full-scope 未由 release_gate 強制」，不得寫成硬 gate。同步新增負例：改 README/contract 後舊 full-scope receipt 必須使 release claim FAIL。",
+      "acceptance": "負例測試證明改一檔 subject 後舊 r20 full-scope/anchor 會阻擋 release claim；正例 r20 或 r21 收據仍 PASS；CI 與 handoff 文案一致。",
+      "risks_or_guardrails": "不可改寫 r19/r20 封存 evidence；只能在新的 additive revision 新增 gate/hash。"
+    },
+    {
+      "id": "RWC-03",
+      "priority": "P0",
+      "title": "Wave 0 改為 active-writer-aware cutover，不立即搬頂層",
+      "target": "root workspace / GOAL.md / PLAN.md / TASKS.md /archive pointer",
+      "related_claim_ids": [
+        "HDR-14",
+        "W0-1",
+        "L01",
+        "N02"
+      ],
+      "severity": "HIGH",
+      "proposed_change": "先輸出 frozen candidate list + reference graph；把 root GOAL/PLAN/TASKS 與 active research roots 列 protected；取得 active writer 停寫/lease 或 Owner grant 後，才 copy→hash→redirect→move 非 shipped/untracked 舊檔。README 改 redirect pointer（非在 shipped plugin README 直接改），並做新 session 入口 smoke test。",
+      "acceptance": "cutover 前後所有 active plan/task 路徑可解析；無 session 因搬移產生 FileNotFound；新 session 從 root 第一入口讀到 r20/r21 現行版本；archive 舊檔 hash 保留。",
+      "risks_or_guardrails": "不可把 active GOAL/PLAN/TASKS、_r21*、research run dir、pinned workstreams 混入 archive；不可把 shipped AES README 當純指標頁修改。"
+    },
+    {
+      "id": "RWC-04",
+      "priority": "P0",
+      "title": "negative validator 改 out-of-repo temp/--out，加入 sealed-byte 不變測試",
+      "target": "AES/AMBP/r20/validation/validate_r20_negative.py；r21 successor",
+      "related_claim_ids": [
+        "P12b",
+        "W0-3",
+        "RWC-02"
+      ],
+      "severity": "MEDIUM",
+      "proposed_change": "把 OUT 改為 required --out 或 default temp file；stdout 回報 path/digest；整理 detail 去除不確定絕對 temp 路徑；新增測試：執行前後 R20-NEGATIVE-TESTS.json/locked tree hash 不變，重跑 receipt semantic-normalized 一致。validate_r20/r19 保持 stdout default，僅 --out 顯式寫檔。",
+      "acceptance": "在 sealed r20 tree 上跑 successor harness 後，git status/封存檔 SHA 0 變動；negative receipt 仍 34/34；新增前後 hash 測試 PASS。",
+      "risks_or_guardrails": "r20 本體不可改；修補走 additive r21 或 successor validator。"
+    },
+    {
+      "id": "RWC-05",
+      "priority": "P1",
+      "title": "affected-only 採 additive r21 + shadow/full calibration，不取代 87-oracle 歷史收據",
+      "target": "AES/full-scope + r21 contract/oracle/evidence",
+      "related_claim_ids": [
+        "W1-1",
+        "W1-4",
+        "L03",
+        "G04"
+      ],
+      "severity": "HIGH",
+      "proposed_change": "新增 r21 selector manifest（source→oracle 依賴、change class、unknown→full fallback）；所有執行寫到新 evidence/r21 子目錄；保留原 87 oracle 作為 baseline。先 shadow 跑 selector 與 full，比對 miss/extra/recall；重大 contract/schema/打包/secret changes 一律 full；每 N 個變更或每個 release train 做一次 periodic full calibration。",
+      "acceptance": "shadow 在歷史洞回放與新變更上 false-negative=0；重封工時/次數下降且 correlation；r20 validate_r20/r19/r17 expected replay 仍 PASS；任何 stale subject receipt FAIL。",
+      "risks_or_guardrails": "不得覆寫 r19/r20 ledger/acceptance/receipt；selector 自身改動視為 full；先量 87 子程序啟動成本。"
+    },
+    {
+      "id": "RWC-06",
+      "priority": "P1",
+      "title": "content-addressed receipt 正規化與 key 設計（raw/語意分離）",
+      "target": "AES receipt schema/cache + binding_v1",
+      "related_claim_ids": [
+        "W1-2",
+        "P02b",
+        "L03"
+      ],
+      "severity": "HIGH",
+      "proposed_change": "receipt key = raw_subject_digest + scope/oracle/runner/toolchain/python/platform/env flags + cache schema version；另存 canonical_semantic_digest（去 timestamp/temp path/duration）；LF/CRLF canonicalization 只用於 semantic key，raw pin 仍採現有 raw+LF exact dual-variant，mixed/unpinned fail closed。新增負例：mixed EOL、unknown variant、stale toolchain、stale oracle、temp-path 改寫、receipt 缺欄。",
+      "acceptance": "同輸入不同 temp path 命中；不同 toolchain/platform/version 不命中；mixed/unknown EOL 必 FAIL；binding_v1/shipped-bytes anchor 舊測試仍 PASS。",
+      "risks_or_guardrails": "不要為 cache 方便放寬 raw byte pin；不要把 user-provided receipt 當 trusted cache。"
+    },
+    {
+      "id": "RWC-07",
+      "priority": "P1",
+      "title": "兩段式 change-class gate＋shipped docs 例外清單",
+      "target": "AES/AGENTS.md + CI + release_gate + contract",
+      "related_claim_ids": [
+        "HDR-20",
+        "W0-1",
+        "W1-3",
+        "W3-1",
+        "L05"
+      ],
+      "severity": "MEDIUM",
+      "proposed_change": "定義 change class：(1) non-shipped workspace docs/plan notes→metadata+consistency light gate；(2) shipped plugin docs/README/RELEASE/plugin.json→release rebuild+manifest+readback full；(3) code/contract/schema/tests/security→full scope+FSAR。CI 檢查 class 與對應 receipt；不靠施工方自行宣告。",
+      "acceptance": "非 shipped README typo 走輕 gate 且不改 release-pin；shipped README 一行變更必改變 release ZIP/tree hash 並觸發 release path；程式變更觸發 full。",
+      "risks_or_guardrails": "需先實作 RWC-02 enforcement；不可讓 docs 變更改 r20 封存檔。"
+    },
+    {
+      "id": "RWC-08",
+      "priority": "P1",
+      "title": "打地鼠四件套的最小契約化：family、cap、severity白名單、property/fuzz",
+      "target": "E12/SUNF active harness / future AMBP contract",
+      "related_claim_ids": [
+        "HDR-22",
+        "P03a",
+        "P03b",
+        "W2-2",
+        "W2-3",
+        "W2-4",
+        "W2-5"
+      ],
+      "severity": "HIGH",
+      "proposed_change": "先把 C-01..C-12 clause + failure signature 定為 family ID；同 family 第2次重現即觸發 RCA/contract層修補而非第3次逐例；severity floor 只處理明列 low-risk advisory，C-01..C-12 fail-closed/安全/偽造/scope bypass 永不自動降；property/fuzz 採既有 test_ambp_gate.py:623 為基礎，加入 reproducible seed shrink→deterministic regression；review cap 與 contract R12–R21 對齊。",
+      "acceptance": "20-round歷史可重標 family；v20 3 blocking 對應 family/severity；新 fuzz failure必有 repro→test；contract cap 與 stop condition 不自相矛盾。",
+      "risks_or_guardrails": "不可把 blocking count 當唯一 KPI；不可自動降 C-08/C-09/C-12；不可覆寫既有 v1..v20 review bytes。"
+    },
+    {
+      "id": "RWC-09",
+      "priority": "P1",
+      "title": "模型鏈路先重取 catalog 真實 row，再跑 B 線 A/B",
+      "target": "model profile / opencodex-catalog / B-line evidence",
+      "related_claim_ids": [
+        "P08",
+        "G05",
+        "C1",
+        "L06"
+      ],
+      "severity": "MEDIUM",
+      "proposed_change": "捕捉實際模型 row、catalog 檔/hash、config.toml provider、router 版本；確認 supports_parallel_tool_calls/modalities/code_mode 三欄的實際值與 host 有效能力交集；在隔離 profile 做 direct vs router 的同任務 A/B（回合/時間/token/成功率），再裁決 primary/fallback。",
+      "acceptance": "可重讀 catalog snapshot+A/B receipt；任何 capability claim 都有欄位原文；未通過前不宣布官方直連 primary。",
+      "risks_or_guardrails": "不可把 GPT catalog 的欄位推論到其他 provider；credential 不落檔；保留 router fallback。"
+    },
+    {
+      "id": "RWC-10",
+      "priority": "P1",
+      "title": "舊缺陷尾巴建統一回歸矩陣（6項→test node/receipt/結果）",
+      "target": "AES tests/v1 tests/r21 validation evidence",
+      "related_claim_ids": [
+        "P11",
+        "C6",
+        "W2-5"
+      ],
+      "severity": "MEDIUM",
+      "proposed_change": "為 scope case、route M1/M2、bind-goal/import-native、binding_v1 LF、anchor shipped bytes、task_id binding 六項各建一列：invariant、test node、最近執行時間、result、是否 skipped、receipt。對既有 tests/test_anchor_shipped_bytes_lf.py、test_vnext_control_seams.py、test_state_machine_scope_lease_deadlock.py 等直接綁門；缺口才新增測試，不要重複造。",
+      "acceptance": "每列都有可跑 node 且在 r21 gate 執行/收據記錄；6列結果不是單一 554 summary；VM Muse 升級時沿用同一矩陣。",
+      "risks_or_guardrails": "若無專用 receipt 就標 INSUFFICIENT，不可寫從未複測；不得改 r20 舊測試結果檔。"
+    },
+    {
+      "id": "RWC-11",
+      "priority": "P2",
+      "title": "VM Muse 升級先做 readiness gate，再談 P0",
+      "target": "VM Muse host / MUSE-EDITION / upgrade checklist",
+      "related_claim_ids": [
+        "HDR-06",
+        "HDR-08",
+        "C6",
+        "L02"
+      ],
+      "severity": "MEDIUM",
+      "proposed_change": "先收集 VM 連線、目前 plugin version、LKG/備份、回滾演練、1.1.2 安裝來源 SHA；把三/五/六件事統一成矩陣（scope/route/bind-goal-import/binding LF/anchor/task_id）；驗證無 codex/host 差異後再 install。",
+      "acceptance": "Muse preflight receipt、install+回滾演練各一份；逐項 regression result；三地/四端版本表單一真相。",
+      "risks_or_guardrails": "目前 MEMORY 不可引用；不可把 local 1.1.1 zip 存在等同 VM rollback LKG 可在。"
+    },
+    {
+      "id": "RWC-12",
+      "priority": "P2",
+      "title": "宣稱/登記冊 gate：receipt-driven status + set reconciliation",
+      "target": "release_gate/CI/closeout docs/finding register",
+      "related_claim_ids": [
+        "P05",
+        "P06",
+        "W3-2",
+        "N01"
+      ],
+      "severity": "MEDIUM",
+      "proposed_change": "gate 產生不可變 status receipt（含 subject digest、verdict、ID list digest）；README/CLOSEOUT 由 CI 驗證引用 digest，不直接由 gate 改文件避免自指 digest；register 對帳比對 finding ID set/status/disposition/evidence_ref，缺 ID或狀態不一致即 FAIL。",
+      "acceptance": "負例：手寫 RELEASED 無 receipt、register 刪一筆、改 status→gate FAIL；r19 8 missing IDs 歷史案例可重現 FAIL 再修補 PASS。",
+      "risks_or_guardrails": "保留歷史 reject/accept bytes；不可只比 count。"
+    },
+    {
+      "id": "RWC-13",
+      "priority": "P2",
+      "title": "P3 衛生改成「只處理非tracked可重生副本」",
+      "target": "workspace/archive/workstreams/zip",
+      "related_claim_ids": [
+        "HDR-16",
+        "HDR-17",
+        "P10a",
+        "P10b",
+        "L09",
+        "N04"
+      ],
+      "severity": "HIGH",
+      "proposed_change": "封鎖「372 zip 內容定址去重」原案；先分類 tracked release assets（66 paths）、historical snapshots、active pinned worktrees（r17ws/r16ws/r17impl）、empty loop-r3、untracked regenerable copies；只可對最後一類做 owner-approved dedupe/delete；workstreams 保留 pinned fixtures，loop-r3 空目錄另案；外來專案遷出先跑 sibling path 引用測試。",
+      "acceptance": "AES/CKRS/PA git status clean；所有 release-pin/manifest/anchor 驗證不變；pinned worktree path 引用測試 PASS；archive pointer 可解析；無歷史 ZIP hash 改動。",
+      "risks_or_guardrails": "不可碰歷史 tags/ZIP/evidence；不可把 ZIP 去重與 clean tree 混淆。"
+    },
+    {
+      "id": "RWC-14",
+      "priority": "P2",
+      "title": "補 2026-12-01 後外部資料＋修正 Meta/PTS 歸因",
+      "target": "report sources/evidence",
+      "related_claim_ids": [
+        "SRC-05",
+        "SRC-06",
+        "SRC-08",
+        "SRC-09",
+        "SRC-10",
+        "W1-1",
+        "W5-1",
+        "W5-2"
+      ],
+      "severity": "MEDIUM",
+      "proposed_change": "新增 12-01 後的 GitHub/arXiv/技術社群與 CI 研究原文，保存 query/URL/retrieved_at/摘要；引用 Meta 時明確寫 ML predictive selection＋dependency set，不寫純依賴圖；Anthropic 20–50 若無法取得 primary URL 就刪具體數字；Nx/DORA 只作方向，不承諾 AES 倍率。",
+      "acceptance": "每筆外部 claim 有 primary URL、日期≥2026-12-01（或明標 historical anchor）、證據等級；報告不再把 ML 結果當 deterministic selector 保證。",
+      "risks_or_guardrails": "不可捏造12月文獻；搜尋失敗記 NOT_VERIFIED。"
+    },
+    {
+      "id": "RWC-15",
+      "priority": "P2",
+      "title": "Convergence baseline 放 EDL/convergence receipt，不混 CEE claim ceiling",
+      "target": "AES/EDL/loop-audit/CEE",
+      "related_claim_ids": [
+        "HDR-25",
+        "W0-2",
+        "P02a",
+        "P02b",
+        "G07"
+      ],
+      "severity": "MEDIUM",
+      "proposed_change": "在 EDL/loop-audit/convergence receipt 新增 wall_seconds、tool_calls、blocking_severity_distribution、reseal_cycles/time、cached/total tokens、selection/cache hit 欄位；CEE 保持 DESCRIPTIVE_ONLY 與既有 claim policy，不改其語意來塞 metrics。先 fix baseline instrumentation 再定 ≥50% gate。",
+      "acceptance": "新 receipt 有非-NOT_MEASURED 數值與計算定義；r20 loop audit 不被改寫；baseline 可跨 gate/版本比較。",
+      "risks_or_guardrails": "不可讓 EDL/CEE 的 claim ceiling 被 metrics 欄位意外升格。"
+    },
+    {
+      "id": "RWC-16",
+      "priority": "P3",
+      "title": "價值量測與 semantic mutants 採 pre-registration",
+      "target": "eval/mutation harness",
+      "related_claim_ids": [
+        "W5-1",
+        "W5-3",
+        "HDR-01",
+        "G07"
+      ],
+      "severity": "LOW_TO_MEDIUM",
+      "proposed_change": "先蒐 20–50 真實失敗任務的候選池、隱私/成本同意與 holdout；pre-register pass^k、false-completion、token/time；semantic mutant 先凍結 critical set，再回報 kill/survive；不以單一自評分數當 baseline。",
+      "acceptance": "冷啟動前有 protocol/dataset hash；baseline/control 盲評或可重算；false-completion 率與成本一起報。",
+      "risks_or_guardrails": "不可事後改 threshold；不可用未公開/二手數字當 primary。"
+    }
+  ]
+}

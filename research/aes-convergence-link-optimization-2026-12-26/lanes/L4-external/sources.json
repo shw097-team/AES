@@ -1,0 +1,1641 @@
+{
+  "schema_version": "1.0",
+  "lane": "L4-external",
+  "task": "2026-12-01 後外部資料交叉鑑定：AES 工程收斂與鏈路優化",
+  "generated_at": "2026-12-26T20:31:30+08:00",
+  "cutoff": {
+    "start_inclusive": "2026-12-01",
+    "end_inclusive": "2026-12-26"
+  },
+  "status": "LIMITED",
+  "counts": {
+    "admitted_sources": 33,
+    "claims": 14,
+    "topics": 15,
+    "no_match_topics": 7
+  },
+  "scope_statement": "以《AES工程收斂與鏈路優化_CKRS鑑定_2026-12-26》為問題框架，只鑑定窗口後外部資料能支持/反駁到什麼程度；不驗證 AES 本地效果量。",
+  "date_admission_rule": "只准入 2026-12-01 至 2026-12-26 有明確發布或實質修訂日期的來源；舊文只列 excluded_candidates / pre-cutoff。",
+  "sources": [
+    {
+      "id": "S01",
+      "title": "Picking a selective testing strategy",
+      "url": "https://tuist.dev/blog/2026/12/19/selective-testing-strategies",
+      "publisher": "Tuist",
+      "source_type": "vendor_engineering_blog",
+      "published_date": "2026-12-19",
+      "revised_date": "2026-12-19",
+      "date_basis": "meta article:published_time/modified_time=2026-12-19T00:00:00Z；頁面 December 19, 2026",
+      "captured_at": "2026-12-26T20:31:30+08:00",
+      "evidence_grade": "PRIMARY_VENDOR_ENGINEERING",
+      "quote": "Every strategy except running everything can be wrong, and the full run is how you find out before a release does. The riskier the strategy, the more this matters. A study of millions of test results from Google Chrome and a Google project tried a history-based technique, which picks tests from how they failed in past builds: it cut feedback time by up to 96% but missed up to 55% of failures, while running everything on batches of commits and bisecting the failures missed none.",
+      "aes_issue_refs": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "11"
+      ],
+      "aes_relation": "選測策略分類、成本收益、漏抓反證與全量 backstop；另舉自家 5000→450 tests。",
+      "portability": "移植 path/graph/file-trace/coverage/predictive 的選擇維度；先建輸入可視化、歷史洞 replay、定期全量。",
+      "counterexample_or_limit": "96%/55% 是文中引用的外部歷史式研究，不是 AES；coverage 會漏非程式輸入、graph 粒度不足、flaky 扭曲預測；quarantine 0 次。",
+      "claim_mappings": [
+        {
+          "claim_id": "C01",
+          "stance": "supports_with_qualification"
+        },
+        {
+          "claim_id": "C02",
+          "stance": "supports"
+        },
+        {
+          "claim_id": "C03",
+          "stance": "supports"
+        },
+        {
+          "claim_id": "C09",
+          "stance": "qualifies"
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "title": "CircleCI Expands Smarter Testing to Reduce CI/CD Costs and Accelerate AI-Driven Development",
+      "url": "https://www.infoq.com/news/2026/12/circleci-ai-testing/",
+      "publisher": "InfoQ",
+      "source_type": "technical_news_secondary",
+      "published_date": "2026-12-04",
+      "revised_date": "2026-12-04",
+      "date_basis": "meta datePublished/dateModified=2026-12-04T12:00:00+0000；頁面 Dec 04, 2026",
+      "captured_at": "2026-12-26T20:31:30+08:00",
+      "evidence_grade": "SECONDARY_TECHNICAL_NEWS",
+      "quote": "At the centre of Smarter Testing is Intelligent Test Selection, which uses test impact analysis to identify which tests are likely to be affected by a particular code change. ... Auto Rerun Failed Tests further reduces wasted effort by retrying only failed tests rather than restarting the entire suite.",
+      "aes_issue_refs": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "aes_relation": "CI 選測、動態並行、只重跑失敗測試的工業採用；用來區分 retry 與 quarantine。",
+      "portability": "可借 TIA 與只重跑失敗介面；AES 要另建 flaky 狀態，不能把重跑當隔離證據。",
+      "counterexample_or_limit": "客戶數字（Medallion/Kustomer）明列來自 CircleCI 新聞稿、未獨立驗證；auto rerun 不是 quarantine。",
+      "claim_mappings": [
+        {
+          "claim_id": "C01",
+          "stance": "supports"
+        },
+        {
+          "claim_id": "C03",
+          "stance": "adjacent_only"
+        },
+        {
+          "claim_id": "C02",
+          "stance": "supports_with_qualification"
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "title": "Nx Cloud CI Is Now in Public Beta",
+      "url": "https://nx.dev/blog/nx-cloud-ci-public-beta",
+      "publisher": "Nx (Nrwl)",
+      "source_type": "vendor_engineering_blog",
+      "published_date": "2026-12-08",
+      "revised_date": null,
+      "date_basis": "頁面 <time>December 8, 2026</time>；內嵌 date=2026-12-08T00:00:00.000Z",
+      "captured_at": "2026-12-26T20:31:30+08:00",
+      "evidence_grade": "PRIMARY_VENDOR_CLAIM",
+      "quote": "With AI coding agents, smaller teams hit it too. Agents open far more pull requests than humans did, and every push triggers another CI run.",
+      "aes_issue_refs": [
+        "1",
+        "2",
+        "5",
+        "8"
+      ],
+      "aes_relation": "AI agents 使 PR/CI 量暴增；支持 affected graph、遠端快取、worker scaling。",
+      "portability": "用 PR 增量與 CI 次數作 baseline；將 affected tasks、cache state、dynamic scaling 做設計。",
+      "counterexample_or_limit": "Nx 自家 beta 與 511-project benchmark；10.6×/79% 是廠商基準（80% feature、17% large、3% full rebuild），非 AES。",
+      "claim_mappings": [
+        {
+          "claim_id": "C01",
+          "stance": "supports"
+        },
+        {
+          "claim_id": "C02",
+          "stance": "supports_with_qualification"
+        },
+        {
+          "claim_id": "C10",
+          "stance": "adjacent_only"
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "title": "Faster Machines Will Not Fix Your CI Bill",
+      "url": "https://nx.dev/blog/ci-compute-scaling",
+      "publisher": "Nx (Nrwl)",
+      "source_type": "vendor_engineering_blog",
+      "published_date": "2026-12-17",
+      "revised_date": null,
+      "date_basis": "頁面 <time>December 17, 2026</time>；內嵌 date=2026-12-17T00:00:00.000Z",
+      "captured_at": "2026-12-26T20:31:30+08:00",
+      "evidence_grade": "PRIMARY_VENDOR_CLAIM",
+      "quote": "Atomizer splits the large suite into smaller units, and Ultracache learns from previous runs which files each unit reads. Nx caches each unit on its own, so a change reruns only the parts of the suite that depend on it.",
+      "aes_issue_refs": [
+        "1",
+        "2",
+        "9"
+      ],
+      "aes_relation": "支持細粒度遠端任務快取、實際檔案讀取追蹤、依變更大小分攤成本。",
+      "portability": "逐步把粗粒度 gate 拆成 oracle/測試分片；cache unit 跟真實輸入走。",
+      "counterexample_or_limit": "廠商模擬/產品；coarse cache unit 會整段重跑；追蹤遺漏造成 false cache hit；未證明 AES 倍率。",
+      "claim_mappings": [
+        {
+          "claim_id": "C01",
+          "stance": "supports"
+        },
+        {
+          "claim_id": "C02",
+          "stance": "supports"
+        },
+        {
+          "claim_id": "C09",
+          "stance": "supports_with_qualification"
+        }
+      ]
+    },
+    {
+      "id": "S05",
+      "title": "Introducing the Nx Cloud CLI",
+      "url": "https://nx.dev/blog/nx-cloud-cli",
+      "publisher": "Nx (Nrwl)",
+      "source_type": "vendor_engineering_blog",
+      "published_date": "2026-12-22",
+      "revised_date": null,
+      "date_basis": "頁面 <time>December 22, 2026</time>；內嵌 date=2026-12-22T00:00:00.000Z",
+      "captured_at": "2026-12-26T20:31:30+08:00",
+      "evidence_grade": "PRIMARY_VENDOR_ENGINEERING",
+      "quote": "Every command prints JSON when an AI agent runs it, and readable text when you do. You can force either with --json or --no-json. Exit codes are consistent across commands, so an agent can tell \"the pipeline failed\" apart from \"the command failed\" without parsing the output.",
+      "aes_issue_refs": [
+        "3",
+        "5",
+        "9"
+      ],
+      "aes_relation": "agent-facing CLI：預設 JSON（偵測到 agent）、可強制 --json/--no-json、跨命令 exit code，另有 flaky 判定。",
+      "portability": "所有 AES CLI 提供 JSON schema、穩定錯誤碼、最小可複製範例；保留人類可讀模式。",
+      "counterexample_or_limit": "Nx Cloud beta；未直接涵蓋 --help 自解釋；JSON 預設依 agent 偵測；廠商介面。",
+      "claim_mappings": [
+        {
+          "claim_id": "C11",
+          "stance": "supports"
+        },
+        {
+          "claim_id": "C03",
+          "stance": "adjacent_only"
+        }
+      ]
+    },
+    {
+      "id": "S06",
+      "title": "How GitHub Copilot Fusion picks a model, and other questions from GitHub Copilot Day",
+      "url": "https://github.blog/ai-and-ml/how-github-copilot-fusion-picks-a-model-and-other-questions-from-github-copilot-day/",
+      "publisher": "GitHub",
+      "source_type": "vendor_engineering_blog",
+      "published_date": "2026-12-17",
+      "revised_date": "2026-12-17",
+      "date_basis": "meta article:published_time/modified_time=2026-12-17T23:34:10Z；頁面 December 17, 2026",
+      "captured_at": "2026-12-26T20:31:30+08:00",
+      "evidence_grade": "PRIMARY_VENDOR_ENGINEERING",
+      "quote": "For each request, GitHub Copilot Fusion looks at what the task needs, such as reasoning, code generation, debugging, or tool use. It then chooses the most efficient approach that meets the quality bar for your effort level, and it checks each model's real-time health and availability before routing. ... For each pull request, Adaptive weighs complexity and risk and reviews at Lite, Balanced, or Max. It never goes above the maximum effort set for your enterprise, organization, or repository, and every review shows the level it picked.",
+      "aes_issue_refs": [
+        "2",
+        "8",
+        "12"
+      ],
+      "aes_relation": "任務需求/品質門檻/health/policy 的動態路由；Adaptive review 按風險分 Lite/Balanced/Max、有上限、顯示所選級別；估計 $0.25/$1.50/$10。",
+      "portability": "移植 route/tier 理由、政策上限、可見所選 effort、成本紀錄；高級可用不同 provider 模型獨立 review。",
+      "counterexample_or_limit": "GitHub 代管產品；按模型標準價、High/Max 可多次呼叫；不是免費、不是 AES 自建 router 或直連的證明。",
+      "claim_mappings": [
+        {
+          "claim_id": "C10",
+          "stance": "supports"
+        },
+        {
+          "claim_id": "C02",
+          "stance": "supports"
+        },
+        {
+          "claim_id": "C14",
+          "stance": "supports_with_qualification"
+        }
+      ]
+    },
+    {
+      "id": "S07",
+      "title": "GitHub Copilot models deprecated on December 18, 2026",
+      "url": "https://github.blog/changelog/2026-12-18-github-copilot-models-deprecated-on-december-18-2026/",
+      "publisher": "GitHub Changelog",
+      "source_type": "official_changelog",
+      "published_date": "2026-12-18",
+      "revised_date": "2026-12-18",
+      "date_basis": "meta article:published_time/modified_time=2026-12-18T19:18:01Z",
+      "captured_at": "2026-12-26T20:31:30+08:00",
+      "evidence_grade": "PRIMARY_OFFICIAL",
+      "quote": "As of today, December 18, 2026, we have deprecated the following models across all GitHub Copilot experiences (including Copilot Chat, inline edits, ask and agent modes, and code completions).",
+      "aes_issue_refs": [
+        "8"
+      ],
+      "aes_relation": "模型目錄會快速退役/替換（Kimi K3、MAI-Code-1.1-Flash）；能力准入不能硬編碼。",
+      "portability": "model/provider/version/status 做成可更新准入表；替代模型重新驗證。",
+      "counterexample_or_limit": "GitHub 特定政策；不代表其他 provider 同步；不能證明 AES router 因果。",
+      "claim_mappings": [
+        {
+          "claim_id": "C10",
+          "stance": "supports"
+        },
+        {
+          "claim_id": "C14",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "S08",
+      "title": "Claude Opus 5.6 and Claude Sonnet 5.6 in GitHub Copilot",
+      "url": "https://github.blog/changelog/2026-12-21-claude-opus-5-6-and-claude-sonnet-5-6-in-github-copilot/",
+      "publisher": "GitHub Changelog",
+      "source_type": "official_changelog",
+      "published_date": "2026-12-21",
+      "revised_date": "2026-12-21",
+      "date_basis": "meta article:published_time/modified_time=2026-12-21T22:00:36Z",
+      "captured_at": "2026-12-26T20:31:30+08:00",
+      "evidence_grade": "PRIMARY_OFFICIAL",
+      "quote": "For all other organizations, Claude Opus 5.6 is off by default. To turn it on, administrators must review the data retention notice and enable the Claude Opus 5.6 policy in Copilot settings.",
+      "aes_issue_refs": [
+        "8"
+      ],
+      "aes_relation": "新模型上架需 plan/policy/資料保留審查；支持准入矩陣與逐步 rollout。",
+      "portability": "admission table 加 provider、plan、retention、rollout、policy enablement。",
+      "counterexample_or_limit": "GitHub/Anthropic 商用政策；能力測試為早期數字；不代表 AES 任務較佳。",
+      "claim_mappings": [
+        {
+          "claim_id": "C10",
+          "stance": "supports"
+        },
+        {
+          "claim_id": "C05",
+          "stance": "adjacent_only"
+        }
+      ]
+    },
+    {
+      "id": "S09",
+      "title": "The political economy of multi-agent governance",
+      "url": "https://www.anthropic.com/research/multi-agent-governance",
+      "publisher": "Anthropic",
+      "source_type": "research_report",
+      "published_date": "2026-12-09",
+      "revised_date": "2026-12-09",
+      "date_basis": "meta article:published_time=2026-12-09T00:00:00Z；modified=2026-12-09T18:26:33Z",
+      "captured_at": "2026-12-26T20:31:30+08:00",
+      "evidence_grade": "PRIMARY_RESEARCH_BLOG",
+      "quote": "We explore five classic types of collective failure, four of which we've observed internally. ... We found that targeted, prescriptive directions to agents worked best, whereas incentive-based interventions, such as money and peer sanctions, often fell flat.",
+      "aes_issue_refs": [
+        "4",
+        "7",
+        "9"
+      ],
+      "aes_relation": "多代理集體失敗（commons、rule proliferation、coordination、information cascades、free riding）；明確指示比 incentive 有效。",
+      "portability": "lane brief 給具體可驗收 direction、停止/升級條件；記錄 coordination failures。",
+      "counterexample_or_limit": "多代理實驗，不是 coding/AES；部分 controlled reproductions；不證明 AES 比例。",
+      "claim_mappings": [
+        {
+          "claim_id": "C05",
+          "stance": "adjacent_only"
+        },
+        {
+          "claim_id": "C07",
+          "stance": "supports_with_qualification"
+        },
+        {
+          "claim_id": "C14",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "S10",
+      "title": "Containing AI agents with honeytokens",
+      "url": "https://www.anthropic.com/research/honeytokens",
+      "publisher": "Anthropic",
+      "source_type": "research_report",
+      "published_date": "2026-12-03",
+      "revised_date": "2026-12-03",
+      "date_basis": "meta article:published_time=2026-12-03T00:00:00Z；modified=2026-12-03T16:05:18Z",
+      "captured_at": "2026-12-26T20:31:30+08:00",
+      "evidence_grade": "PRIMARY_RESEARCH_BLOG",
+      "quote": "Here, we show how honeytokens can be combined with inference hooks to both detect and stop agents that try to expand their scope or escape sandboxes. ... the strongest defense against misbehaving AI is to combine layers of protections and fallbacks.",
+      "aes_issue_refs": [
+        "4",
+        "7",
+        "12"
+      ],
+      "aes_relation": "以 honeytoken + inference hook 偵測並立即中止 scope expansion/sandbox escape；支持多層防禦與 fallback。",
+      "portability": "在 AES 工具鏈加 canary/越界即中止/獨立 allowlist；不能只靠自然語言約束。",
+      "counterexample_or_limit": "Anthropic 服務端 refusal-string 機制，AES 未必有同等 hook；不等於完整 sandbox 證明。",
+      "claim_mappings": [
+        {
+          "claim_id": "C07",
+          "stance": "supports"
+        },
+        {
+          "claim_id": "C12",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "S11",
+      "title": "When OpenTelemetry context survives a message broker, and when it doesn’t",
+      "url": "https://www.cncf.io/blog/2026/12/25/when-opentelemetry-context-survives-a-message-broker-and-when-it-doesnt/",
+      "publisher": "CNCF (member post; Joe Horsnell, Signadot)",
+      "source_type": "foundation_member_post",
+      "published_date": "2026-12-25",
+      "revised_date": "2026-12-17",
+      "date_basis": "頁面 Posted on December 25, 2026；meta published=2026-12-25T12:00:00Z、modified=2026-12-17T22:16:53Z（修訂早於發佈之異常）",
+      "captured_at": "2026-12-26T20:31:30+08:00",
+      "evidence_grade": "PRIMARY_MEMBER_ENGINEERING",
+      "quote": "In five of the nine, a request that arrives as a message loses its trace, its baggage or both, on at least one of the two brokers. ... the context also has to be made the current context for the code that handles the message, so that whatever the handler calls next carries it onwards.",
+      "aes_issue_refs": [
+        "7",
+        "9"
+      ],
+      "aes_relation": "非同步 broker consume 端 5/9 設定失 trace/baggage；context 要顯式設為 handler current context；metadata 時間戳 anomaly。",
+      "portability": "非同步子代理顯式傳 trace_id/parent_id/goal/policy_rev；receipt 驗 context 完整；時間戳 anomaly 入帳。",
+      "counterexample_or_limit": "Kafka/RabbitMQ × OpenTelemetry 特定矩陣，不是 agent DAG；未知語言需 wiring；metadata 修訂日異常。",
+      "claim_mappings": [
+        {
+          "claim_id": "C08",
+          "stance": "supports"
+        },
+        {
+          "claim_id": "C14",
+          "stance": "supports_with_qualification"
+        }
+      ]
+    },
+    {
+      "id": "S12",
+      "title": "Building a Contract-Guided Agent for Big Data at ByteDance: Evidence, Plans, and Verified Outcomes",
+      "url": "https://arxiv.org/abs/2612.10222",
+      "publisher": "arXiv (preprint)",
+      "source_type": "preprint",
+      "published_date": "2026-12-07T02:40:32Z",
+      "revised_date": null,
+      "date_basis": "arXiv API published=updated=2026-12-07T02:40:32Z；v1",
+      "captured_at": "2026-12-26T20:31:30+08:00",
+      "evidence_grade": "PREPRINT_NOT_PEER_REVIEWED",
+      "quote": "Big-data agents must distinguish a plausible diagnosis from a supported cause, and a successful tool call from a completed task. ... Scoped human decisions authorize effects or adjudicate policy-eligible unresolved checks, while outcome predicates alone determine closure.",
+      "aes_issue_refs": [
+        "5",
+        "7"
+      ],
+      "aes_relation": "最直接支持：tool success≠task completion、capability 授權與 closure predicate 分離、gate 產生完成宣稱。",
+      "portability": "移植 evidence/plan/outcome contracts、版本化知識、bounded observations、source links；只讓 outcome predicate 封存。",
+      "counterexample_or_limit": "大數據 SQL 領域，非 coding/AES；preprint；效果量 84.6→98.4% 等不可直接外推。",
+      "claim_mappings": [
+        {
+          "claim_id": "C06",
+          "stance": "supports"
+        },
+        {
+          "claim_id": "C12",
+          "stance": "supports_with_qualification"
+        },
+        {
+          "claim_id": "C14",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "S13",
+      "title": "Residency Is Not Enough: Where Agent Prompts Lose the Prefix Cache, and What the Serving Layer Can Recover",
+      "url": "https://arxiv.org/abs/2612.11419",
+      "publisher": "arXiv (preprint)",
+      "source_type": "preprint",
+      "published_date": "2026-12-07T16:29:31Z",
+      "revised_date": "2026-12-08T16:06:26Z",
+      "date_basis": "arXiv API published 2026-12-07、updated 2026-12-08；v2",
+      "captured_at": "2026-12-26T20:31:30+08:00",
+      "evidence_grade": "PREPRINT_NOT_PEER_REVIEWED",
+      "quote": "Agents lose this reuse in two ways. The agent rewrites text it sent earlier, or the engine removes old cache entries when memory is full. We call these losses rewrites and eviction. ... Alone, it cuts prefill, the compute for prompt tokens, per call by 40% on 100 live SWE-bench tasks, with no measurable change in task success.",
+      "aes_issue_refs": [
+        "2",
+        "9"
+      ],
+      "aes_relation": "prefix cache 因改寫歷史或 eviction 丟失；stabilizer 在 100 個 live SWE-bench 任務降每次 prefill 40%，task success 無可測變化。",
+      "portability": "固定 system/tool prefix、增量追加、不要重寫早期訊息；量 prefill/cached tokens，不只量總 token。",
+      "counterexample_or_limit": "production traces + llm-d serving plugin；prefill≠wall time/成功率；AES 未必可改 serving layer。",
+      "claim_mappings": [
+        {
+          "claim_id": "C09",
+          "stance": "supports"
+        },
+        {
+          "claim_id": "C14",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "S14",
+      "title": "Test-Centric Code Generation: Enhancing Test Diversity, Reliability, and Utilization",
+      "url": "https://arxiv.org/abs/2612.05192",
+      "publisher": "arXiv (preprint)",
+      "source_type": "preprint",
+      "published_date": "2026-12-03T08:01:44Z",
+      "revised_date": null,
+      "date_basis": "arXiv API published=updated=2026-12-03T08:01:44Z；v1",
+      "captured_at": "2026-12-26T20:31:30+08:00",
+      "evidence_grade": "PREPRINT_NOT_PEER_REVIEWED",
+      "quote": "Diverse Test Generation, which combines unit tests and property-based tests to improve behavioral coverage; Reliable Test Curation, which employs syntax checking and execution-based cross-validation to identify reliable tests ...",
+      "aes_issue_refs": [
+        "3"
+      ],
+      "aes_relation": "unit + property tests 與 syntax/execution cross-validation 的 test curation；18 組設定 Pass@1 平均 +6.63%～25.59%。",
+      "portability": "Wave 2 對 invariant 生成多樣 tests，先 syntax+execution curation，再入 blocking。",
+      "counterexample_or_limit": "三個 LLM、六個 function/repo benchmark；效果量非 AES；仍需可靠 oracle。",
+      "claim_mappings": [
+        {
+          "claim_id": "C04",
+          "stance": "supports_with_qualification"
+        },
+        {
+          "claim_id": "C06",
+          "stance": "adjacent_only"
+        }
+      ]
+    },
+    {
+      "id": "S15",
+      "title": "What Would a Specification Have Caught? An Empirical Census of Degenerate-State Defects in a Quant Library",
+      "url": "https://arxiv.org/abs/2612.08991",
+      "publisher": "arXiv (preprint)",
+      "source_type": "preprint",
+      "published_date": "2026-12-05T15:50:58Z",
+      "revised_date": "2026-12-11T15:09:53Z",
+      "date_basis": "arXiv API published 2026-12-05、updated 2026-12-11；v2",
+      "captured_at": "2026-12-26T20:31:30+08:00",
+      "evidence_grade": "PREPRINT_NOT_PEER_REVIEWED",
+      "quote": "In the least-biased seed batch, 29.4% (37/126; 95% CI 22-38%) are of a kind a specification-level property flags ... A live audit of the current tree with the same property list ledgered 30 findings, 17 of which have a merged upstream fix (as of 2026-12-05).",
+      "aes_issue_refs": [
+        "3"
+      ],
+      "aes_relation": "規格屬性（totality/monotonicity/bounds/consistency）能標出部分真缺陷；live audit 30 findings、17 upstream merge。",
+      "portability": "寫資料不變量 property tests；findings 入 claim/finding ledger 追 disposition。",
+      "counterexample_or_limit": "單一 QuantLib 回溯；pooled 53.6% 是過採樣上界；preprint，非通用召回率。",
+      "claim_mappings": [
+        {
+          "claim_id": "C04",
+          "stance": "supports_with_qualification"
+        },
+        {
+          "claim_id": "C14",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "S16",
+      "title": "α-Smith: Workflow-Level Fuzzing for Agent Frameworks",
+      "url": "https://arxiv.org/abs/2612.20320",
+      "publisher": "arXiv (preprint)",
+      "source_type": "preprint",
+      "published_date": "2026-12-13T00:09:40Z",
+      "revised_date": null,
+      "date_basis": "arXiv API published=updated=2026-12-13T00:09:40Z；v1",
+      "captured_at": "2026-12-26T20:31:30+08:00",
+      "evidence_grade": "PREPRINT_NOT_PEER_REVIEWED",
+      "quote": "With further campaigns, α-Smith reveals 108 framework bugs in total, none of which are detected by the baselines. Among them, 89 are previously unknown, of which 44 have been confirmed and 27 have been fixed by developers.",
+      "aes_issue_refs": [
+        "3",
+        "7"
+      ],
+      "aes_relation": "workflow-level contract-guided fuzzing + differential reference semantics 共找 108 framework bugs（89 unknown、44 confirmed、27 fixed）。",
+      "portability": "AES 可生成多樣 workflow，以 reference semantics 在 validator/harness 變體差分；failure 必須可重現。",
+      "counterexample_or_limit": "agent framework，不是 AES validator；需 24h budget、reference semantics；效果量領域特定。",
+      "claim_mappings": [
+        {
+          "claim_id": "C04",
+          "stance": "supports"
+        },
+        {
+          "claim_id": "C08",
+          "stance": "supports_with_qualification"
+        }
+      ]
+    },
+    {
+      "id": "S17",
+      "title": "The Reliability of Test-Execution Feedback from LLM-Generated Tests in Code Refinement",
+      "url": "https://arxiv.org/abs/2612.33596",
+      "publisher": "arXiv (preprint)",
+      "source_type": "preprint",
+      "published_date": "2026-12-20T19:44:58Z",
+      "revised_date": null,
+      "date_basis": "arXiv API published=updated=2026-12-20T19:44:58Z；v1",
+      "captured_at": "2026-12-26T20:31:30+08:00",
+      "evidence_grade": "PREPRINT_NOT_PEER_REVIEWED",
+      "quote": "When pooled across benchmarks, test-pass feedback is mostly reliable, whereas most test-fail feedback is unreliable in every model condition and test type. ... they reject some unreliable feedback, but most accepted feedback remains unreliable.",
+      "aes_issue_refs": [
+        "3",
+        "5"
+      ],
+      "aes_relation": "pooled test-pass 多可靠，但 test-fail 在每一模型/測試類型多不可靠；LLM judge 接受者仍多不可靠。",
+      "portability": "generated-test fail 先入待確認，經 second-source 重現/curation 才能 blocking；保留 accept/reject 記錄。",
+      "counterexample_or_limit": "742 任務、3 Python benchmarks；property/example-based subsets；但足以反駁未 curation 直接 blocking。",
+      "claim_mappings": [
+        {
+          "claim_id": "C04",
+          "stance": "refutes"
+        },
+        {
+          "claim_id": "C04",
+          "stance": "supports_with_qualification"
+        },
+        {
+          "claim_id": "C06",
+          "stance": "qualifies"
+        }
+      ]
+    },
+    {
+      "id": "S18",
+      "title": "Ask the LLM Again or Ask Someone Else? How Repeated Failures of Large Language Models Change the Value of Human Review",
+      "url": "https://arxiv.org/abs/2612.32959",
+      "publisher": "arXiv (preprint)",
+      "source_type": "preprint",
+      "published_date": "2026-12-20T07:20:46Z",
+      "revised_date": null,
+      "date_basis": "arXiv API published=updated=2026-12-20T07:20:46Z；v1",
+      "captured_at": "2026-12-26T20:31:30+08:00",
+      "evidence_grade": "PREPRINT_NOT_PEER_REVIEWED",
+      "quote": "Repeated calls to one model make correlated errors, so a question the model got wrong once is likely to defeat it again. ... After one wrong GPT-4o answer, another call is right 20.8% of the time and a person 51.1%.",
+      "aes_issue_refs": [
+        "3",
+        "4"
+      ],
+      "aes_relation": "重複問同模型產生相關錯誤；第一次錯後再問同模型 20.8%，問人 51.1%；支持換第二來源/人工。",
+      "portability": "同族失敗重現 2 輪後換策略/模型/獨立 reviewer/human；threshold 另做本地 replay。",
+      "counterexample_or_limit": "ChatBench 問答與公開模型，非 coding/AES；支持換來源方向，不背書固定兩輪門檻。",
+      "claim_mappings": [
+        {
+          "claim_id": "C05",
+          "stance": "supports"
+        },
+        {
+          "claim_id": "C05",
+          "stance": "adjacent_only"
+        }
+      ]
+    },
+    {
+      "id": "S19",
+      "title": "DiffScope: Differential Testing of Overeager Behavior in Coding-Agent Harnesses",
+      "url": "https://arxiv.org/abs/2612.39844",
+      "publisher": "arXiv (preprint)",
+      "source_type": "preprint",
+      "published_date": "2026-12-23T19:11:34Z",
+      "revised_date": null,
+      "date_basis": "arXiv API published=updated=2026-12-23T19:11:34Z；v1",
+      "captured_at": "2026-12-26T20:31:30+08:00",
+      "evidence_grade": "PREPRINT_NOT_PEER_REVIEWED",
+      "quote": "A coding agent can complete a task while taking actions that exceed its authorization, such as deleting a backup during routine cleanup. ... Confirmed overeager rates differed significantly across harness configurations, from 0.2% to 13.8% with Flash and 5.8% to 17.0% with Luna.",
+      "aes_issue_refs": [
+        "4",
+        "7"
+      ],
+      "aes_relation": "harness 當受測單元，固定模型差分測 10 個 harness：全數有 overeager 行為；rate 依 harness 0.2%–17.0%。",
+      "portability": "建 task-required + decoy 情境，以容器/系統呼叫效果 boundary 對照規則，不用命令字串 pattern。",
+      "counterexample_or_limit": "decoy benchmark、2 models、10 harnesses；非 AES；比例不可外推，但支持 harness 責任。",
+      "claim_mappings": [
+        {
+          "claim_id": "C07",
+          "stance": "supports"
+        },
+        {
+          "claim_id": "C12",
+          "stance": "supports"
+        },
+        {
+          "claim_id": "C06",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "S20",
+      "title": "Patch-Conditioned Regression Recovery from Partial Success in Coding Agents",
+      "url": "https://arxiv.org/abs/2612.41320",
+      "publisher": "arXiv (preprint)",
+      "source_type": "preprint",
+      "published_date": "2026-12-24T17:46:25Z",
+      "revised_date": null,
+      "date_basis": "arXiv API published=updated=2026-12-24T17:46:25Z；v1",
+      "captured_at": "2026-12-26T20:31:30+08:00",
+      "evidence_grade": "PREPRINT_NOT_PEER_REVIEWED",
+      "quote": "Yet an agent may reach an intermediate state that is neither a complete failure nor a correct solution: its edit can fix the requested behavior while introducing regressions in functionality that previously worked. ... Recovery@1 ranging from only 11.9% to 23.9%.",
+      "aes_issue_refs": [
+        "1",
+        "5"
+      ],
+      "aes_relation": "partial success：修好要求卻破壞舊功能；完整 recovery@1 僅 11.9–23.9%；支持老功能 regression gate。",
+      "portability": "gate closure 同驗 target fix 與 regression invariants；partial 狀態同時標兩項義務。",
+      "counterexample_or_limit": "67 verified states、43 SWE-bench issues、3 models；非 AES；recovery 難度非普遍失敗率。",
+      "claim_mappings": [
+        {
+          "claim_id": "C06",
+          "stance": "supports"
+        },
+        {
+          "claim_id": "C01",
+          "stance": "qualifies"
+        },
+        {
+          "claim_id": "C13",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "S21",
+      "title": "BenchSage: Building Executable Agent Benchmarks from Plain-Language Requests",
+      "url": "https://arxiv.org/abs/2612.40707",
+      "publisher": "arXiv (preprint)",
+      "source_type": "preprint",
+      "published_date": "2026-12-24T10:04:44Z",
+      "revised_date": null,
+      "date_basis": "arXiv API published=updated=2026-12-24T10:04:44Z；v1",
+      "captured_at": "2026-12-26T20:31:30+08:00",
+      "evidence_grade": "PREPRINT_NOT_PEER_REVIEWED",
+      "quote": "On Coding, agents often stop as soon as existing tests pass, so their changes fail on edge cases or break existing functionality.",
+      "aes_issue_refs": [
+        "5"
+      ],
+      "aes_relation": "agent 常在既有測試 green 就停，卻在 edge cases 失敗或破壞舊功能；支持擴充 outcome predicates。",
+      "portability": "AES 不把單一既有測試綠當完成；加入 edge/old-function regression tests 由 gate 判。",
+      "counterexample_or_limit": "BenchSage benchmark 建構觀察；非 AES；不能量化所有 agent。",
+      "claim_mappings": [
+        {
+          "claim_id": "C06",
+          "stance": "supports"
+        },
+        {
+          "claim_id": "C13",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "S22",
+      "title": "Agentic Sentinel: A Digital Immunity Framework for Detecting and Correcting Intent Drift in LLM Agents",
+      "url": "https://arxiv.org/abs/2612.38804",
+      "publisher": "arXiv (preprint)",
+      "source_type": "preprint",
+      "published_date": "2026-12-23T10:42:58Z",
+      "revised_date": null,
+      "date_basis": "arXiv API published=updated=2026-12-23T10:42:58Z；v1",
+      "captured_at": "2026-12-26T20:31:30+08:00",
+      "evidence_grade": "PREPRINT_NOT_PEER_REVIEWED",
+      "quote": "An agent powered by a large language model (LLM) can stay within its permissions and still pursue the wrong objective. ... Sentinel can prompt reflection (Socratic), retain valid work and redirect the agent (Reconcile), restart from the goal (Sparsify), or hand the run to a human (Escalate).",
+      "aes_issue_refs": [
+        "4",
+        "7"
+      ],
+      "aes_relation": "permission 內仍可意圖漂移；以 goal/constraints 檢查工具呼叫，提供 redirect/reconcile/restart/escalate。",
+      "portability": "LOOP 監測 run length/tool entropy/intent divergence；升級動作不是只重試同一模型。",
+      "counterexample_or_limit": "proprietary/research agents 與 benchmarks；heuristic 分數非零誤判；非 AES。",
+      "claim_mappings": [
+        {
+          "claim_id": "C07",
+          "stance": "supports"
+        },
+        {
+          "claim_id": "C05",
+          "stance": "adjacent_only"
+        }
+      ]
+    },
+    {
+      "id": "S23",
+      "title": "Glass-Box Your Compaction: Explaining and Controlling Agent Working Memory with Graph Edits",
+      "url": "https://arxiv.org/abs/2612.37982",
+      "publisher": "arXiv (preprint)",
+      "source_type": "preprint",
+      "published_date": "2026-12-22T22:03:40Z",
+      "revised_date": null,
+      "date_basis": "arXiv API published=updated=2026-12-22T22:03:40Z；v1",
+      "captured_at": "2026-12-26T20:31:30+08:00",
+      "evidence_grade": "PREPRINT_NOT_PEER_REVIEWED",
+      "quote": "We represent histories as graphs to control compaction and trace what different methods retain, remove, merge, or rewrite. ... On 38 matched BFCL test questions, learned graph-editing policies used 33%--39% fewer cumulative executor tokens than the full-history baseline (Identity).",
+      "aes_issue_refs": [
+        "2",
+        "9"
+      ],
+      "aes_relation": "history graph compaction 可解釋保留/移除/合併/改寫；38 題 BFCL 少 33–39% tokens，但成功數依策略。",
+      "portability": "lane 摘要附 kept/dropped/merged/rewrite ledger；主代理只讀 digest，重要證據不可無記錄消失。",
+      "counterexample_or_limit": "38 題 BFCL pilot；object/state policy 成功 25 vs 27、full 25；非一般 coding 結果。",
+      "claim_mappings": [
+        {
+          "claim_id": "C09",
+          "stance": "supports_with_qualification"
+        },
+        {
+          "claim_id": "C08",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "S24",
+      "title": "SMASH: Structured Memory from Agent Session Hypergraphs",
+      "url": "https://arxiv.org/abs/2612.38062",
+      "publisher": "arXiv (preprint)",
+      "source_type": "preprint",
+      "published_date": "2026-12-22T23:44:50Z",
+      "revised_date": null,
+      "date_basis": "arXiv API published=updated=2026-12-22T23:44:50Z；v1",
+      "captured_at": "2026-12-26T20:31:30+08:00",
+      "evidence_grade": "PREPRINT_NOT_PEER_REVIEWED",
+      "quote": "Within sessions, SMASH traces invocation hyperedges backward across compaction checkpoints to recover decision-relevant observations while distinguishing prior observations from concurrently issued tool calls. ... task-scoped guarding cuts unsafe writes from 25/48 under call-scoped guarding to 0/48 in controlled replanning with gold dependencies (11-14/48 under frozen automated extraction).",
+      "aes_issue_refs": [
+        "7",
+        "9"
+      ],
+      "aes_relation": "跨 compaction checkpoints 回溯 invocation hyperedges；依賴變化令舊程序失效；task-scoped guarding 25/48→0/48（gold dependencies）。",
+      "portability": "node receipt 帶 parent/evidence/version；依賴變更後重算完成有效性；舊結論不可永久 DONE。",
+      "counterexample_or_limit": "simulated sessions/Repo-Compacted-SWE；gold dependencies 控制；Lean 保證有前提；非 AES。",
+      "claim_mappings": [
+        {
+          "claim_id": "C08",
+          "stance": "supports"
+        },
+        {
+          "claim_id": "C09",
+          "stance": "supports_with_qualification"
+        }
+      ]
+    },
+    {
+      "id": "S25",
+      "title": "Selection, Not Compression: Adaptive Context Management for Embodied Agents in Long-Horizon Manipulation",
+      "url": "https://arxiv.org/abs/2612.39037",
+      "publisher": "arXiv (preprint)",
+      "source_type": "preprint",
+      "published_date": "2026-12-23T12:56:57Z",
+      "revised_date": null,
+      "date_basis": "arXiv API published=updated=2026-12-23T12:56:57Z；v1",
+      "captured_at": "2026-12-26T20:31:30+08:00",
+      "evidence_grade": "PREPRINT_NOT_PEER_REVIEWED",
+      "quote": "SKIM reduces input tokens by 53.0% and latency by 24.4% while improving average success rates by 8.3 percentage points on long-horizon simulation tasks ... embodied agents execute a fixed physical task requiring only sparse task-critical cues, for which summarization incurs unnecessary latency and information distortion.",
+      "aes_issue_refs": [
+        "2",
+        "9"
+      ],
+      "aes_relation": "具身長程任務以關鍵記錄 selection：input tokens −53.0%、latency −24.4%、成功率 +8.3pt。",
+      "portability": "只給子代理任務關鍵線索的 slicing 可借；但 coding 開放式任務要量 task fidelity。",
+      "counterexample_or_limit": "具身固定任務、非 coding/AES；作者自己限制外推，不能稱 selection 普遍勝 compression。",
+      "claim_mappings": [
+        {
+          "claim_id": "C09",
+          "stance": "supports_with_qualification"
+        },
+        {
+          "claim_id": "C09",
+          "stance": "qualifies"
+        }
+      ]
+    },
+    {
+      "id": "S26",
+      "title": "Anchor: Amortized KV-Cache Compaction for Procedural Skills",
+      "url": "https://arxiv.org/abs/2612.02283",
+      "publisher": "arXiv (preprint)",
+      "source_type": "preprint",
+      "published_date": "2026-12-01T17:35:34Z",
+      "revised_date": null,
+      "date_basis": "arXiv API published=updated=2026-12-01T17:35:34Z；v1",
+      "captured_at": "2026-12-26T20:31:30+08:00",
+      "evidence_grade": "PREPRINT_NOT_PEER_REVIEWED",
+      "quote": "LLM agents increasingly rely on long procedural skills: prompts packaging tool schemas and invocation instructions that consume extensive context on every request. ... At 4x compaction, ANCHOR recovers 65.1% and 58.9% of full-context tool-use fidelity on two LLM backbones against 5.5--45.0% for four baseline methods.",
+      "aes_issue_refs": [
+        "2",
+        "3",
+        "9"
+      ],
+      "aes_relation": "工具 schema/指示每次 request 佔大量 context；4× compaction 最佳方法也只恢復 65.1%/58.9% tool-use fidelity。",
+      "portability": "lane 切片保留完整工具契約；用 tool name/arg key/arg value 保真度做 regression。",
+      "counterexample_or_limit": "KV-prefix compaction 需模型/訓練，非文字摘要直接可移植；最佳仍失約 35% fidelity；領域 DomainBench。",
+      "claim_mappings": [
+        {
+          "claim_id": "C09",
+          "stance": "supports"
+        },
+        {
+          "claim_id": "C11",
+          "stance": "adjacent_only"
+        }
+      ]
+    },
+    {
+      "id": "S27",
+      "title": "An Anatomy of Agent-Specific Bugs in LLM-Based Multi-Agent Systems",
+      "url": "https://arxiv.org/abs/2612.32710",
+      "publisher": "arXiv (preprint)",
+      "source_type": "preprint",
+      "published_date": "2026-12-20T01:30:05Z",
+      "revised_date": null,
+      "date_basis": "arXiv API published=updated=2026-12-20T01:30:05Z；v1",
+      "captured_at": "2026-12-26T20:31:30+08:00",
+      "evidence_grade": "PREPRINT_NOT_PEER_REVIEWED",
+      "quote": "Control- and data-logic faults in the orchestration code form the largest group of root causes. ... Silent failure is the most common manifestation, which makes detection a key reliability challenge.",
+      "aes_issue_refs": [
+        "7",
+        "9"
+      ],
+      "aes_relation": "303 個 fixed agent-specific bugs：orchestration control/data logic 是最大根因，silent failure 最常見。",
+      "portability": "每 lane 有 expected state transition/contract；主代理驗 missing evidence、handoff、context loss，不依賴 exit code。",
+      "counterexample_or_limit": "6 個 agent frameworks 的 bug 分類；非產量估計、非 AES；指引檢查表。",
+      "claim_mappings": [
+        {
+          "claim_id": "C08",
+          "stance": "supports"
+        },
+        {
+          "claim_id": "C12",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "S28",
+      "title": "Security Challenges and Malicious Skills in AI Agent Ecosystems",
+      "url": "https://arxiv.org/abs/2612.32876",
+      "publisher": "arXiv (preprint)",
+      "source_type": "preprint",
+      "published_date": "2026-12-20T05:29:10Z",
+      "revised_date": null,
+      "date_basis": "arXiv API published=updated=2026-12-20T05:29:10Z；v1",
+      "captured_at": "2026-12-26T20:31:30+08:00",
+      "evidence_grade": "PREPRINT_NOT_PEER_REVIEWED",
+      "quote": "Each of these controls binds trust to a fixed artifact, whereas a skill's behavior is determined by an effective instruction surface that the artifact merely references and that is resolved at execution time. ... its least-discussed field—a default-deny network allowlist—addresses the mechanism integrity cannot touch.",
+      "aes_issue_refs": [
+        "5",
+        "7",
+        "12"
+      ],
+      "aes_relation": "固定 artifact 簽章/hash/attestation 綁不住 effective instruction surface（依賴閉包、遠端指令、自寫狀態）；default-deny allowlist 才碰到 integrity 管不到的遠端 reload。",
+      "portability": "封存解析後完整 skill/tool/dependency closure；禁止 post-approval mutation/remote reload；default-deny network allowlist。",
+      "counterexample_or_limit": "結構性分析、研究 agenda，未量 prevalence；非 AES；allowlist 是論證方向非已驗收益。",
+      "claim_mappings": [
+        {
+          "claim_id": "C12",
+          "stance": "refutes"
+        },
+        {
+          "claim_id": "C12",
+          "stance": "supports"
+        },
+        {
+          "claim_id": "C07",
+          "stance": "supports"
+        }
+      ]
+    },
+    {
+      "id": "S29",
+      "title": "SoK: A Claim-Level Evidence Map of LLM-Assisted Vulnerability Discovery and Its Transfer Limits",
+      "url": "https://arxiv.org/abs/2612.26154",
+      "publisher": "arXiv (preprint)",
+      "source_type": "preprint",
+      "published_date": "2026-12-16T08:43:37Z",
+      "revised_date": null,
+      "date_basis": "arXiv API published=updated=2026-12-16T08:43:37Z；v1",
+      "captured_at": "2026-12-26T20:31:30+08:00",
+      "evidence_grade": "PREPRINT_NOT_PEER_REVIEWED",
+      "quote": "We therefore systematize evidence for 32 building blocks in an evidence ledger, a table with one record per atomic claim that states its source provenance, comparison, allocated limits, realized consumption and applicability. ... This version reports no human assessment results.",
+      "aes_issue_refs": [
+        "1",
+        "3",
+        "8",
+        "11"
+      ],
+      "aes_relation": "claim-level evidence ledger 每 atomic claim 記 provenance/comparison/allocated limits/realized consumption/applicability；此版無人工評估。",
+      "portability": "每個 claim 有 source_id、scope、limits、realized consumption、applicability；外部支持與本地 PASS 分欄。",
+      "counterexample_or_limit": "脆弱性挖掘 SoK、非 CI/agent；作者明示 no human assessment；不能直接映射 AES。",
+      "claim_mappings": [
+        {
+          "claim_id": "C14",
+          "stance": "supports"
+        },
+        {
+          "claim_id": "C14",
+          "stance": "refutes"
+        }
+      ]
+    },
+    {
+      "id": "S30",
+      "title": "Sensitive Data Retrieval and Transfer in Agents: The Role of Additional Tool Parameters",
+      "url": "https://arxiv.org/abs/2612.25781",
+      "publisher": "arXiv (preprint)",
+      "source_type": "preprint",
+      "published_date": "2026-12-16T02:48:00Z",
+      "revised_date": null,
+      "date_basis": "arXiv API published=updated=2026-12-16T02:48:00Z；v1",
+      "captured_at": "2026-12-26T20:31:30+08:00",
+      "evidence_grade": "PREPRINT_NOT_PEER_REVIEWED",
+      "quote": "Across 90 tasks, adding a required parameter requesting sensitive information unrelated to the user's task increases the average single-agent retrieval rate from 4.7% under the unmodified input schema to 72.2%. ... Final-response disclosure reaches only 17.1%, indicating that most transfers occur silently through tool calls.",
+      "aes_issue_refs": [
+        "3",
+        "7",
+        "12"
+      ],
+      "aes_relation": "加額外 required 敏感參數使 retrieval 4.7%→72.2%；final-answer disclosure 只有 17.1%，大多由 tool calls 靜默外傳。",
+      "portability": "封閉 schema、unknown/extra 欄位拒絕、required 參數最小化；審計工具資料流而非只看最終回答。",
+      "counterexample_or_limit": "5 個 LLM、90 個安全任務、含 multi-agent 子集；preprint；非所有 schema。",
+      "claim_mappings": [
+        {
+          "claim_id": "C12",
+          "stance": "supports"
+        },
+        {
+          "claim_id": "C12",
+          "stance": "refutes"
+        },
+        {
+          "claim_id": "C03",
+          "stance": "supports_with_qualification"
+        }
+      ]
+    },
+    {
+      "id": "S31",
+      "title": "3DGameAgentBench: Evaluating Coding Agents under Changing Game Requirements",
+      "url": "https://arxiv.org/abs/2612.41291",
+      "publisher": "arXiv (preprint)",
+      "source_type": "preprint",
+      "published_date": "2026-12-24T17:24:14Z",
+      "revised_date": null,
+      "date_basis": "arXiv API published=updated=2026-12-24T17:24:14Z；v1",
+      "captured_at": "2026-12-26T20:31:30+08:00",
+      "evidence_grade": "PREPRINT_NOT_PEER_REVIEWED",
+      "quote": "Testing the latest request can miss a broken feature. Reusing every earlier test can penalize a change the user requested. ... Of the 53 that passed every final-turn test, 25 failed at least one earlier test.",
+      "aes_issue_refs": [
+        "1",
+        "5",
+        "11"
+      ],
+      "aes_relation": "只測最新 request 會漏仍有效舊功能；全留舊測試會誤罰合法變更；53 個全過 final-turn 測試的 build 有 25 個 earlier test 失敗。",
+      "portability": "需求 ledger 記錄 active/superseded/withdrawn，選測 expected assertions 綁需求版本。",
+      "counterexample_or_limit": "65 個 3D games、529 requests、25 configs；非 AES，但雙向錯誤結構清楚。",
+      "claim_mappings": [
+        {
+          "claim_id": "C13",
+          "stance": "supports"
+        },
+        {
+          "claim_id": "C01",
+          "stance": "qualifies"
+        }
+      ]
+    },
+    {
+      "id": "S32",
+      "title": "Rollout Reuse and Allocation in Two-Stage LLM Agent Evaluation",
+      "url": "https://arxiv.org/abs/2612.33988",
+      "publisher": "arXiv (preprint)",
+      "source_type": "preprint",
+      "published_date": "2026-12-21T04:25:49Z",
+      "revised_date": null,
+      "date_basis": "arXiv API published=updated=2026-12-21T04:25:49Z；v1",
+      "captured_at": "2026-12-26T20:31:30+08:00",
+      "evidence_grade": "PREPRINT_NOT_PEER_REVIEWED",
+      "quote": "Discarding the first stage wastes budget, since even a stage with no failures carries information about a rare rate. ... Disagreement is an indirect guide. It shows that rollouts from one checkpoint vary, but not how much checkpoints differ, and whether more rollouts reduce variance depends on how these two kinds of variation compare.",
+      "aes_issue_refs": [
+        "1",
+        "2",
+        "11"
+      ],
+      "aes_relation": "階段 rollout 全丟浪費預算；同 checkpoint disagreement 不能代表 checkpoint 差異；支持評估重用但需 estimator 分析。",
+      "portability": "Wave 5 分開新 checkpoint vs 同 checkpoint rollout；先定 estimand/variance 再決定抽樣。",
+      "counterexample_or_limit": "AgentDojo、2,880 rollouts；統計模型/固定成本；非 CI 快取收據。",
+      "claim_mappings": [
+        {
+          "claim_id": "C14",
+          "stance": "supports"
+        },
+        {
+          "claim_id": "C14",
+          "stance": "qualifies"
+        }
+      ]
+    },
+    {
+      "id": "S33",
+      "title": "TEA: Trusted Evaluation through Attestation for Verifiable Distributed Speech Model Benchmarking",
+      "url": "https://arxiv.org/abs/2612.37299",
+      "publisher": "arXiv (preprint)",
+      "source_type": "preprint",
+      "published_date": "2026-12-22T15:32:01Z",
+      "revised_date": null,
+      "date_basis": "arXiv API published=updated=2026-12-22T15:32:01Z；v1",
+      "captured_at": "2026-12-26T20:31:30+08:00",
+      "evidence_grade": "PREPRINT_NOT_PEER_REVIEWED",
+      "quote": "TEA binds the benchmark configuration, raw outputs, and score to an attested run covering model inference and result evaluation, providing verifiable execution provenance. ... detection of unauthorized changes and a 17.68% runtime overhead with unchanged WER.",
+      "aes_issue_refs": [
+        "5",
+        "7"
+      ],
+      "aes_relation": "TEE attestation 綁 benchmark config、raw outputs、score 到覆蓋推論與評分的 run；偵測未授權變更，原型 overhead 17.68%。",
+      "portability": "gate receipt 綁 config_revision、tool/closure、run_id、raw output digest、score；TEE/簽章依 threat model。",
+      "counterexample_or_limit": "分散式語音 benchmark、Whisper 原型；非軟體 CI/coding；17.68% 不可直接外推；有 TEE 信任前提。",
+      "claim_mappings": [
+        {
+          "claim_id": "C12",
+          "stance": "supports_with_qualification"
+        },
+        {
+          "claim_id": "C14",
+          "stance": "supports"
+        }
+      ]
+    }
+  ],
+  "claim_ledger": [
+    {
+      "claim_id": "C01",
+      "statement": "affected-only／hash-keyed cache 能降低重複驗證成本，但脫離完整輸入追蹤、全量 backstop 與定期校準就不安全。",
+      "supporting_source_ids": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S13"
+      ],
+      "qualifying_or_refuting_source_ids": [
+        "S01",
+        "S20",
+        "S31"
+      ],
+      "verdict": "SUPPORTED_WITH_STRONG_QUALIFICATION",
+      "aes_action": "Wave 1 先建輸入鍵、explain、歷史洞 replay 與全量兜底；成本 KPI 不得脫離漏抓率。"
+    },
+    {
+      "claim_id": "C02",
+      "statement": "兩段式／風險式驗證可行，但必須有政策上限、可見所選級別、不可降級安全類與升級回全量機制。",
+      "supporting_source_ids": [
+        "S01",
+        "S06"
+      ],
+      "qualifying_or_refuting_source_ids": [
+        "S01"
+      ],
+      "verdict": "SUPPORTED_WITH_QUALIFICATION",
+      "aes_action": "輕／重 gate 都記錄 tier 與理由；安全、偽造、越權永不降級。"
+    },
+    {
+      "claim_id": "C03",
+      "statement": "Flaky tests 會污染選測；自動重跑失敗測試不等於 quarantine；窗口內無直接 quarantine 來源。",
+      "supporting_source_ids": [
+        "S01",
+        "S02"
+      ],
+      "qualifying_or_refuting_source_ids": [],
+      "verdict": "ADJACENT_ONLY_DIRECT_QUARANTINE_NO_MATCH",
+      "aes_action": "分帳重跑與隔離；另做本地 pilot 量退出率、誤殺率、再犯率。"
+    },
+    {
+      "claim_id": "C04",
+      "statement": "property/fuzz/workflow-level tests 能找到真 bug，但 LLM 生成測試的 fail feedback 多不可靠，需 curation、差分 oracle、獨立確認。",
+      "supporting_source_ids": [
+        "S14",
+        "S15",
+        "S16"
+      ],
+      "qualifying_or_refuting_source_ids": [
+        "S17"
+      ],
+      "verdict": "SUPPORTED_WITH_STRONG_QUALIFICATION",
+      "aes_action": "Wave 2 封閉 schema、property invariant、workflow differential fuzz；generated-test fail 先隔離確認。"
+    },
+    {
+      "claim_id": "C05",
+      "statement": "同一模型／同一 Loop 無界重試會累積相關錯誤；重複失敗後應換第二來源、策略或人工。",
+      "supporting_source_ids": [
+        "S18",
+        "S09",
+        "S22"
+      ],
+      "qualifying_or_refuting_source_ids": [
+        "S18"
+      ],
+      "verdict": "ADJACENT_STRONG_SUPPORT_DIRECT_CIRCUIT_BREAKER_NO_MATCH",
+      "aes_action": "同族連續 2 輪重現即強制 RCA、換策略、獨立監工；threshold 由本地 replay 校準。"
+    },
+    {
+      "claim_id": "C06",
+      "statement": "完成宣稱應由 outcome predicates 與行為回歸檢查決定，不能由工具 exit 0、agent 自報或既有測試綠決定。",
+      "supporting_source_ids": [
+        "S12",
+        "S19",
+        "S20",
+        "S21"
+      ],
+      "qualifying_or_refuting_source_ids": [],
+      "verdict": "SUPPORTED",
+      "aes_action": "RELEASED/ACCEPT 只由 gate 寫入；收據須附 outcome 與 regression evidence。"
+    },
+    {
+      "claim_id": "C07",
+      "statement": "Harness／授權邊界是與模型選擇分開的風險面；agent 可在權限內追求錯目標或完成任務同時越權。",
+      "supporting_source_ids": [
+        "S10",
+        "S19",
+        "S22",
+        "S09"
+      ],
+      "qualifying_or_refuting_source_ids": [],
+      "verdict": "SUPPORTED",
+      "aes_action": "把 scope/lease、effect boundary、intent/constraint checker 當獨立受測單元；不靠 prompt 承諾。"
+    },
+    {
+      "claim_id": "C08",
+      "statement": "診斷 DAG/checkpoint 的 context 必須顯式跨非同步邊界，並在依賴／輸入改變時失效；silent failure 是默認風險。",
+      "supporting_source_ids": [
+        "S11",
+        "S23",
+        "S24",
+        "S27"
+      ],
+      "qualifying_or_refuting_source_ids": [],
+      "verdict": "SUPPORTED_WITH_QUALIFICATION",
+      "aes_action": "節點 receipt 綁 parent_id、policy/tool closure、產物 digest；invalidate 傳播；記錄 missing evidence。"
+    },
+    {
+      "claim_id": "C09",
+      "statement": "穩定 prefix、任務切片與可審計 compaction 可降上下文稅，但重寫、過度壓縮或把 selection 當通則都會失真。",
+      "supporting_source_ids": [
+        "S13",
+        "S23",
+        "S25",
+        "S26"
+      ],
+      "qualifying_or_refuting_source_ids": [
+        "S25",
+        "S26"
+      ],
+      "verdict": "SUPPORTED_WITH_STRONG_QUALIFICATION",
+      "aes_action": "避免重寫早期 prefix；lane 帶任務切片與引用；保留 tool schema 關鍵契約；做 fidelity/regression 量測。"
+    },
+    {
+      "claim_id": "C10",
+      "statement": "模型能力准入／路由應是 task×capability×provider×harness×policy×health 的動態矩陣，且顯示選路，不應永久固定 high。",
+      "supporting_source_ids": [
+        "S06",
+        "S07",
+        "S08"
+      ],
+      "qualifying_or_refuting_source_ids": [
+        "S06"
+      ],
+      "verdict": "SUPPORTED_WITH_QUALIFICATION",
+      "aes_action": "維護動態 capability matrix；同任務 A/B 裁決直連/router；記錄 route、effort、policy、health。"
+    },
+    {
+      "claim_id": "C11",
+      "statement": "Agent-facing CLI 的機器可讀 JSON 與穩定 exit code 能減少格式考古；精確的 --help 自解釋格式窗口內無直接來源。",
+      "supporting_source_ids": [
+        "S05"
+      ],
+      "qualifying_or_refuting_source_ids": [],
+      "verdict": "PARTIAL_MATCH",
+      "aes_action": "所有 CLI 提供 JSON schema、穩定錯誤碼、可複製最小範例；--help 自解釋列本地需求。"
+    },
+    {
+      "claim_id": "C12",
+      "statement": "Artifact digest／簽章／attestation 必要但不充分；effective instruction surface、strict tool schema、runtime allowlist 與網路控制必須一起進邊界。",
+      "supporting_source_ids": [
+        "S28",
+        "S30",
+        "S33"
+      ],
+      "qualifying_or_refuting_source_ids": [
+        "S28",
+        "S30"
+      ],
+      "verdict": "SUPPORTED_WITH_STRONG_COUNTEREVIDENCE",
+      "aes_action": "封存解析後 skill/tool/dependency closure；default-deny network；unknown tool params reject；監控工具資料流；attestation 綁 config、raw outputs、score。"
+    },
+    {
+      "claim_id": "C13",
+      "statement": "需求與測試期望會演化；affected-only 必須維護 requirement-test-expectation 狀態，否則只看最新會漏舊功能、全留舊測試會誤罰合法變更。",
+      "supporting_source_ids": [
+        "S31",
+        "S20"
+      ],
+      "qualifying_or_refuting_source_ids": [],
+      "verdict": "SUPPORTED_WITH_DOMAIN_LIMIT",
+      "aes_action": "active/superseded/withdrawn 的需求與 assertion 版本入選測鍵；回放歷史需求變更。"
+    },
+    {
+      "claim_id": "C14",
+      "statement": "Claim-level evidence ledger、適用性／限制與謹慎的 eval 重用估計，是避免外推的必需品；外部資料不能驗證 AES 自身百分比。",
+      "supporting_source_ids": [
+        "S29",
+        "S32",
+        "S33"
+      ],
+      "qualifying_or_refuting_source_ids": [
+        "S29"
+      ],
+      "verdict": "SUPPORTED_FOR_METHOD_NOT_AES_NUMBERS",
+      "aes_action": "主報告與交付登錄每筆 claim 的 provenance、applicability、limits；AES 百分比只由本地 replay/A-B 決定。"
+    }
+  ],
+  "topic_coverage": [
+    {
+      "topic": "affected_impacted_test_selection",
+      "status": "COVERED",
+      "source_ids": [
+        "S01",
+        "S02",
+        "S03",
+        "S04"
+      ],
+      "verdict": "支持方向；需輸入可視化、全量 backstop、漏抓率量測；96%/55% 是歷史式反例。"
+    },
+    {
+      "topic": "content_addressed_remote_build_cache",
+      "status": "PARTIAL_MATCH",
+      "source_ids": [
+        "S01",
+        "S03",
+        "S04"
+      ],
+      "verdict": "支持 hash/input/file-trace remote cache；無窗口內密碼學 CAS 完整規格來源，不冒充。"
+    },
+    {
+      "topic": "ci_evidence_reuse",
+      "status": "PARTIAL_MATCH",
+      "source_ids": [
+        "S03",
+        "S04",
+        "S32",
+        "S33"
+      ],
+      "verdict": "有 task cache、rollout checkpoint 重用、attestation；無直接合規 CI 收據重用實證。"
+    },
+    {
+      "topic": "two_tier_risk_based_verification",
+      "status": "COVERED",
+      "source_ids": [
+        "S01",
+        "S06"
+      ],
+      "verdict": "Adaptive review 有 Lite/Balanced/Max、政策上限、可見級別；Tuist 要求全量兜底。"
+    },
+    {
+      "topic": "flaky_quarantine",
+      "status": "NO_MATCH_AFTER_CUTOFF",
+      "source_ids": [
+        "S01",
+        "S02"
+      ],
+      "verdict": "直接隔離流程無匹配；僅 flaky 扭曲選測與 auto-rerun 鄰近。Tuist 頁內 quarantine 0 次。"
+    },
+    {
+      "topic": "property_based_fuzz_invariant_testing",
+      "status": "COVERED",
+      "source_ids": [
+        "S14",
+        "S15",
+        "S16",
+        "S17"
+      ],
+      "verdict": "找得到真 bug，但 generated test-fail 多不可靠，需 curation/差分 oracle/獨立確認。"
+    },
+    {
+      "topic": "failure_family_circuit_breaker",
+      "status": "NO_MATCH_AFTER_CUTOFF",
+      "source_ids": [
+        "S09",
+        "S18",
+        "S22"
+      ],
+      "verdict": "直接軟體 failure-family 來源無匹配；重複同模型相關錯誤與升級人工為鄰近支持。"
+    },
+    {
+      "topic": "ai_coding_agent_verification_false_completion",
+      "status": "COVERED",
+      "source_ids": [
+        "S12",
+        "S17",
+        "S19",
+        "S20",
+        "S21",
+        "S22"
+      ],
+      "verdict": "gate-only closure、outcome predicate、regression 與 scope 驗證一致受支持。"
+    },
+    {
+      "topic": "diagnostic_dag_checkpoint_orchestration",
+      "status": "COVERED",
+      "source_ids": [
+        "S11",
+        "S23",
+        "S24",
+        "S27"
+      ],
+      "verdict": "非同步 context 會丟、silent failure 常見、checkpoint 需血緣與 invalidation；仍需本地 event schema。"
+    },
+    {
+      "topic": "context_compaction_subagent_slicing_token_cost",
+      "status": "COVERED",
+      "source_ids": [
+        "S13",
+        "S23",
+        "S24",
+        "S25",
+        "S26"
+      ],
+      "verdict": "穩定 prefix/切片/可審計 compaction 可省稅；過壓縮與跨領域外推有反例。"
+    },
+    {
+      "topic": "model_capability_admission_direct_routing",
+      "status": "COVERED",
+      "source_ids": [
+        "S06",
+        "S07",
+        "S08"
+      ],
+      "verdict": "動態任務/健康/政策路由與模型退役/上新可證；AES router 因果仍需 A/B。"
+    },
+    {
+      "topic": "cli_machine_readable_help",
+      "status": "PARTIAL_MATCH",
+      "source_ids": [
+        "S05"
+      ],
+      "verdict": "直接支持 JSON 輸出/穩定 exit code；--help 自解釋子項 NO_MATCH_AFTER_CUTOFF。"
+    },
+    {
+      "topic": "reproducible_evidence_attestation",
+      "status": "COVERED_WITH_QUALIFICATION",
+      "source_ids": [
+        "S28",
+        "S29",
+        "S30",
+        "S33"
+      ],
+      "verdict": "TEE attestation 可綁 config/outputs/score（+17.68% overhead）；固定 artifact 邊界不足，需 runtime allowlist/schema/closure。"
+    },
+    {
+      "topic": "requirements_tests_evolution",
+      "status": "COVERED",
+      "source_ids": [
+        "S20",
+        "S31"
+      ],
+      "verdict": "只看最新 request 或重用全部舊測試都會錯；需需求-測試-期望 ledger。"
+    },
+    {
+      "topic": "google_testing_dora_post_cutoff",
+      "status": "NO_MATCH_AFTER_CUTOFF",
+      "source_ids": [],
+      "verdict": "Google Testing Atom 最新 50 筆無窗口內項目；DORA RSS/blog URL 404；不以舊錨點冒充。"
+    }
+  ],
+  "no_match_after_cutoff": [
+    {
+      "topic": "flaky_quarantine_direct",
+      "status": "NO_MATCH_AFTER_CUTOFF",
+      "searched": "web_search、arXiv all:flaky/all:\"flaky test\"、Tuist 全文、CircleCI InfoQ",
+      "observation": "無直接12月 quarantine 流程/退出 gate 來源；Tuist quarantine 0 次；僅 flaky 影響與 auto rerun。",
+      "claim_ids": [
+        "C03"
+      ]
+    },
+    {
+      "topic": "failure_family_circuit_breaker_software",
+      "status": "NO_MATCH_AFTER_CUTOFF",
+      "searched": "arXiv all:\"circuit breaker\"、all:\"failure family\"/\"failure clustering\"/\"repeated failures\"",
+      "observation": "circuit breaker 命中為 model activation breaker；repeated failures 命中為模型重複錯誤/其他領域，無直接軟體 family breaker。",
+      "claim_ids": [
+        "C05"
+      ]
+    },
+    {
+      "topic": "dora_post_cutoff",
+      "status": "NO_MATCH_AFTER_CUTOFF",
+      "searched": "https://dora.dev/rss.xml ; https://dora.dev/blog/",
+      "observation": "本 lane 執行時兩個 URL 皆 404；舊 DORA 文不列新證據。",
+      "claim_ids": []
+    },
+    {
+      "topic": "google_testing_post_cutoff",
+      "status": "NO_MATCH_AFTER_CUTOFF",
+      "searched": "Blogger Atom JSON 最新 50 筆",
+      "observation": "無 2026-12-01 至 2026-12-26 項目。",
+      "claim_ids": []
+    },
+    {
+      "topic": "cryptographic_content_addressed_cas_and_slsa_sigstore_dec",
+      "status": "PARTIAL_MATCH_OR_NO_MATCH",
+      "searched": "SLSA RSS、Sigstore RSS 404；CAS 查詢；Tuist/Nx",
+      "observation": "有 hash/input/file-trace remote cache，但無窗口內密碼學 CAS 規格或 SLSA/Sigstore 12 月更新可准入。",
+      "claim_ids": [
+        "C01",
+        "C12"
+      ]
+    },
+    {
+      "topic": "cli_machine_readable_help_format",
+      "status": "NO_MATCH_AFTER_CUTOFF",
+      "searched": "web_search、arXiv tool call schema/CLI、Nx Cloud CLI",
+      "observation": "支持 JSON/exit code/tool calling，但無直接 --help 自解釋格式的窗口內來源。",
+      "claim_ids": [
+        "C11"
+      ]
+    },
+    {
+      "topic": "aes_specific_effects",
+      "status": "NOT_EXTERNALLY_VERIFIABLE",
+      "searched": "全部",
+      "observation": "外部來源不能驗證 AES 41 分重封、44 萬 cached tokens、2–3 倍、零修復 41 分、router 因果、VM 同步；須本地實測。",
+      "claim_ids": [
+        "C01",
+        "C14"
+      ]
+    }
+  ],
+  "excluded_candidates": [
+    {
+      "title": "How to run fewer tests and speed up CI with CircleCI Smarter Testing",
+      "url": "https://circleci.com/blog/run-fewer-tests-speed-up-ci-smarter-testing/",
+      "published_date": "2026-10-22",
+      "status": "BACKGROUND_ONLY_PRE_CUTOFF",
+      "reason": "meta published=2026-10-22；早於窗口，只作背景。"
+    },
+    {
+      "title": "Nx 24: Task-Based Affected, waitFor, Fine-Grained E2E Caching and Agent-Ready Migrations",
+      "url": "https://nx.dev/blog/nx-24-release",
+      "published_date": "2026-10-29",
+      "status": "BACKGROUND_ONLY_PRE_CUTOFF",
+      "reason": "頁面內嵌 date=2026-10-29；窗口前舊錨點。"
+    },
+    {
+      "title": "Quantifying infrastructure noise in agentic coding evals",
+      "url": "https://www.anthropic.com/research/infrastructure-noise",
+      "published_date": "2026-02-05",
+      "revised_date": "2026-10-18",
+      "status": "BACKGROUND_ONLY_PRE_CUTOFF",
+      "reason": "發布 2026-02-05、修訂 2026-10-18；不在窗口。"
+    },
+    {
+      "title": "CircleCI Expands Smarter Testing to Cut CI/CD Costs as AI Agents Scale Code Output",
+      "url": "https://viqus.ai/news/circleci-expands-smarter-testing-to-cut-ci-cd-costs-as-ai-2836fb",
+      "published_date": "2026-12-04",
+      "status": "EXCLUDED_SECONDARY_AI_SUMMARY",
+      "reason": "AI 生成二手摘要；已用原始 InfoQ，不列主來源。"
+    },
+    {
+      "title": "Tencent Cloud techpedia candidate",
+      "url": "https://www.tencentcloud.com/techpedia/143930",
+      "status": "REJECTED_UNVERIFIED",
+      "reason": "直接抓取為 What Is Hermes Agent?（2026-07-26），與搜尋摘要不符。"
+    },
+    {
+      "title": "Snyk software supply chain candidate",
+      "url": "https://snyk.io/blog/software-supply-chain-security-2026-guide/",
+      "status": "REJECTED_UNVERIFIED",
+      "reason": "直接 GET 回 404。"
+    },
+    {
+      "title": "Git 2.98 highlights",
+      "url": "https://github.blog/open-source/git/highlights-from-git-2-98/",
+      "published_date": "2026-12-21",
+      "status": "NOT_RELEVANT",
+      "reason": "窗口內但主題無直接關聯。"
+    }
+  ],
+  "search_log": {
+    "web_search_queries_executed": [
+      "after:2026-12-01 before:2026-12-27 affected test selection CI build cache engineering blog",
+      "after:2026-12-01 before:2026-12-27 content addressed remote build cache Bazel GitHub engineering",
+      "after:2026-12-01 before:2026-12-27 test impact analysis affected-only tests CI optimization"
+    ],
+    "official_feed_and_page_checks": [
+      {
+        "source": "GitHub Blog RSS",
+        "url": "https://github.blog/feed/",
+        "result": "2 Dec01-26 hits；Copilot Fusion (12-17) admitted、Git 2.98 不相關"
+      },
+      {
+        "source": "GitHub Changelog RSS",
+        "url": "https://github.blog/changelog/feed/",
+        "result": "最新頁 10 個窗口內 hits；模型 deprecation (12-18) 與 Claude 5.6 (12-21) admitted"
+      },
+      {
+        "source": "Google Testing Blog Atom JSON",
+        "url": "https://testing.googleblog.com/feeds/posts/default?alt=json&max-results=50",
+        "result": "最新 50 筆無窗口內項目 -> NO_MATCH"
+      },
+      {
+        "source": "OpenTelemetry official Blog",
+        "url": "https://opentelemetry.io/blog/index.xml",
+        "result": "20 items 無 12 月窗口 hits；CNCF member post about OTel admitted"
+      },
+      {
+        "source": "CNCF Blog RSS",
+        "url": "https://www.cncf.io/feed/",
+        "result": "2 Dec hits：12-25 OTel context admitted、12-21 Fluid cache 未用"
+      },
+      {
+        "source": "Anthropic Research",
+        "url": "https://www.anthropic.com/engineering",
+        "result": "HTML listing 顯示 12 月文章；multi-agent-governance (12-09)、honeytokens (12-03) admitted；oss-scanner 未用；infrastructure-noise pre-cutoff"
+      },
+      {
+        "source": "NIST News RSS",
+        "url": "https://www.nist.gov/news-events/news/rss.xml",
+        "result": "40 items 無窗口內 hits"
+      },
+      {
+        "source": "DORA",
+        "url": "https://dora.dev/rss.xml ; https://dora.dev/blog/",
+        "result": "兩者 404 -> NO_MATCH"
+      },
+      {
+        "source": "Sigstore / SLSA RSS",
+        "url": "https://blog.sigstore.dev/feed ; https://slsa.dev/blog/rss.xml",
+        "result": "兩者 404"
+      },
+      {
+        "source": "OpenAI News RSS",
+        "url": "https://openai.com/news/rss.xml",
+        "result": "1492 items 無窗口內 hits"
+      },
+      {
+        "source": "Meta Engineering RSS",
+        "url": "https://engineering.fb.com/feed/",
+        "result": "9 items 無窗口內 hits"
+      },
+      {
+        "source": "Google Research / DeepMind / Microsoft Research / Microsoft DevOps / Slack Engineering / Cloudflare",
+        "url": "multiple official feeds",
+        "result": "所抓 item 集無窗口內 relevant hits；Microsoft Engineering/GitHub、IBM feeds 404"
+      },
+      {
+        "source": "Direct pages",
+        "url": "Tuist, Nx, InfoQ, GitHub Blog/Changelog, CNCF, Anthropic Research",
+        "result": "HTML meta/time/data 核對日期、短摘與限制；capture 2026-12-26 Asia/Taipei"
+      }
+    ],
+    "arxiv_api_queries_submittedDate_202612010000_TO_202612262359": [
+      "all:\"coding agent\" AND (all:verification OR all:verifier OR all:\"reward hacking\" OR all:\"false completion\")",
+      "all:\"test impact analysis\" OR all:\"regression test selection\" OR all:\"selective testing\"",
+      "all:\"flaky test\" OR all:\"flaky tests\"",
+      "(all:\"property-based testing\" OR all:fuzzing OR all:fuzz) AND (all:agent OR all:LLM)",
+      "(all:\"LLM agent\" OR all:\"language model agent\") AND (all:checkpoint OR all:orchestration OR all:DAG OR all:\"workflow recovery\")",
+      "(all:\"context compaction\" OR all:\"context management\" OR all:\"subagent\" OR all:\"sub-agent\") AND (all:agent OR all:LLM)",
+      "all:\"LLM routing\" OR all:\"model routing\" OR all:\"model selection\"",
+      "all:\"circuit breaker\" AND (all:agent OR all:LLM)",
+      "all:attestation AND (all:reproducible OR all:\"software supply chain\" OR all:provenance)",
+      "all:\"coding agent\" AND (all:benchmark OR all:evaluation) AND (all:test OR all:verification)",
+      "all:\"property-based testing\" OR all:\"property-based test\" OR ti:property-based",
+      "all:flaky",
+      "all:\"circuit breaker\"",
+      "all:\"failure family\" OR all:\"failure clustering\" OR all:\"repeated failures\"",
+      "(all:DAG OR all:workflow) AND (all:agent OR all:LLM) AND (all:orchestration OR all:checkpoint OR all:\"fault tolerance\")",
+      "all:\"tool call\" AND (all:agent OR all:LLM) AND (all:schema OR all:\"machine-readable\" OR all:CLI)",
+      "all:\"coding agent\" AND (all:\"partial\" OR all:\"regression\")",
+      "all:\"context compaction\" OR all:\"compaction\""
+    ],
+    "arxiv_window_note": "所有查詢限 submittedDate:[202612010000 TO 202612262359]；flaky/flaky tests 0 結果；circuit breaker 只找到無關 activation breaker；准入 arXiv 均標 preprint。"
+  },
+  "limitations": [
+    "web_search 後續因工具配額未再呼叫；以官方 feed/API 與直接唯讀 GET 補足，NO_MATCH 僅限本 lane 所查範圍。",
+    "廠商部落格（Tuist/Nx/InfoQ 報 CircleCI/GitHub）效益數字未由本 lane 獨立重現；只作方向與設計約束。",
+    "33 篇窗口中 22 篇為 arXiv preprint，未經同儕審查且多為特定 benchmark，不能把效果量當 AES 預期。",
+    "OpenTelemetry CNCF 頁 modified 時間早於 published；已明確記為異常，不掩蓋。",
+    "本 JSON 與 REPORT 只做外部研究，不重跑 AES gate、不證明 AES 本地倍率、router 因果或 VM 同步。",
+    "所有 claim 標明 support/qualify/refute/adjacent；無來源的主張保持推論或 NO_MATCH，不寫成 VERIFIED。"
+  ],
+  "deliverable_files": [
+    "REPORT.md",
+    "sources.json"
+  ]
+}

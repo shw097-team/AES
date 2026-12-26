@@ -1,0 +1,251 @@
+{
+  "schema": "aes.convergence.fresh_reviewer_verdict.v1",
+  "reviewed_at": "2026-12-26T20:59:01+08:00",
+  "timezone": "Asia/Taipei",
+  "reviewer_mode": "fresh_context_independent_read_only",
+  "verdict": "REJECT",
+  "summary": "核心研究方向、session 實況、r20 收據、33 筆窗口內外部來源與原題覆蓋大致成立；但 WP-00C 原地修改 r20 會破壞歷史 tree pin、LIGHT 條款明文跳過 fresh FSAR 與契約不變量衝突、cache key schema 未閉合 oracle/test/raw-semantic 邊界、EXECUTION_DAG 的 critical path／next sequence／GATE-G0 與實際依賴不一致。依使用者規則，存在真正影響安全邊界或決策可信度的 blocking，故判 REJECT。",
+  "blocking": [
+    {
+      "id": "BLK-01",
+      "severity": "blocking",
+      "area": "historical_immutability",
+      "title": "WP-00C 原地修改 AMBP/r20 negative validator，會破壞 r20 tree digest pin 且未經 Owner",
+      "finding": "契約與 ROADMAP 宣稱 r14–r20 歷史 bytes 只能讀、新能力走 additive r21+、r20 validator/hash 續綠；但 WP-00C 要修改 r20 的 validate_r20_negative.py，且 owner_decision_required=false。validate_r20.py:116-123 的 r20 tree digest 只排除 MIRROR-SYNC.json、R20-SELF-CHECK.json、R20-NEGATIVE-TESTS.json，validate_r20_negative.py 在納入 hash 的樹內；修改後會造成 R20_MIRROR_TREE_DIGEST_MISMATCH，直接破壞 r20 綠燈。",
+      "evidence": [
+        "deliverables/ARCHITECTURE_CONTRACT.md:9",
+        "deliverables/UPGRADE_BACKLOG.json:101-132",
+        "deliverables/ROADMAP.md:10,18,23",
+        "deliverables/OWNER_DECISIONS.md:7",
+        "evidence/report-corpus/AES/AMBP/r20/validation/validate_r20.py:116-123",
+        "evidence/report-corpus/AES/AMBP/r20/validation/validate_r20_negative.py:14-16,228"
+      ],
+      "impact": "第一個 P0 工作包即違反歷史不可變與 pinned tree 邊界，實作後 r20 驗證器將不再通過；且與其『無需 Owner』的分級直接矛盾。",
+      "required_fix": "保持 AMBP/r20/** byte-identical；不得原地修改 validate_r20_negative.py。把唯讀化與 deterministic payload 實作放到新的 additive r21 路徑或 repo 外新工具，新收據寫新路徑，並加入 r20 全樹與 validate_r20.py 仍 PASS 的 pre/post 驗收；同步修正 WP-00C 的路徑、Owner 欄位、rollback 與 ROADMAP 文字。"
+    },
+    {
+      "id": "BLK-02",
+      "severity": "blocking",
+      "area": "fail_closed_independent_review",
+      "title": "LIGHT tier 與 prototype 明文 skip fresh independent FSAR，與契約不變量和 WP-00D 要求衝突",
+      "finding": "契約不變量宣稱獨立 FSAR 不得被分級繞過、subject 變則 fresh FSAR；LIGHT 必要檢查卻只有 docs/invariants 類，不含 FSAR，且 harness 測試把 doc-only 時 fresh_independent_required=false 當成通過。另一方面 WP-01C invariant 又寫 subject 變更時獨立 FSAR 永遠 fresh，WP-00D acceptance 要求 subject mutated without fresh FSAR ⇒ DENY。原型 classify_path 將所有 .md 當 DOC_PROSE，可能讓 root README/HANDOFF/規則文件落入 LIGHT。",
+      "evidence": [
+        "deliverables/ARCHITECTURE_CONTRACT.md:8,12,96-98",
+        "deliverables/UPGRADE_BACKLOG.json:158-161,271-276",
+        "scripts/convergence_harness.py:218-220",
+        "scripts/test_convergence_harness.py:35-39",
+        "evidence/report-corpus/AES/AGENTS.md:25"
+      ],
+      "impact": "同一契約對『任何 subject 變更是否必 fresh FSAR』給出相反答案，fail-closed gate 可被路徑分類繞過，且決策者無法判定 LIGHT 是否已獲授權改變核心治理政策。",
+      "required_fix": "二選一並同步全部契約：最保守方案是 LIGHT 仍要求 fresh FSAR，只節省 heavy oracle/tests；若真要省略 FSAR，必須先明確定義不構成被治理 subject 的 non-shipped scope、取得 Owner 明確 policy 授權、加入 protected path/claim-marker 守衛與負向測試（README、AGENTS、HANDOFF、OWNER/contract 不可進入 LIGHT），並修改 WP-00D acceptance。"
+    },
+    {
+      "id": "BLK-03",
+      "severity": "blocking",
+      "area": "fail_closed_cache_key_raw_semantic_digest",
+      "title": "cache key 規範未綁定 oracle/test/assertion digest，且 raw 與 semantic 的角色未被 prototype 驗證",
+      "finding": "主報告與 WP-01B 敘述 cache key 包含 oracle/scope/platform 等，但 AES_CHECK_SPEC_V1 的具體 schema 沒有 oracle_digest 或 test/assertion/helper digest，cache_key 仍是 SHA256(canonical_json(check_spec))；驗收只列 content/tool/policy tamper，未列 oracle/test/scope/platform tamper。prototype 只對 normalized inputs 計 hash，CRLF/BOM 測試要求 code 的 cache key 相同，未證明 raw pin 分離與拒絕變體。",
+      "evidence": [
+        "deliverables/ARCHITECTURE_CONTRACT.md:48-63",
+        "deliverables/UPGRADE_BACKLOG.json:228,236-239",
+        "research-report.md:141",
+        "scripts/convergence_harness.py:47-49,113-127",
+        "scripts/test_convergence_harness.py:79-84"
+      ],
+      "impact": "變更 oracle 測試斷言、fixture/helper、platform 或 env 而 source 不變時，可能重用舊 PASS，形成 stale false hit；同時違反 raw bytes 與 semantic key 分離的邊界。",
+      "required_fix": "在 AES_CHECK_SPEC_V1 顯式納入 oracle_digest、test/assertion/fixture/helper closure、raw 與 semantic input digests（分開）、scope/policy/toolchain/runner/platform/Python/deps/env flags，並規定哪一種 digest 才可放行 cache（raw 不得被 normalized 取代）。WP-01B 驗收需加入 oracle/test/fixture/scope/toolchain/platform/env 任一變更即 miss，以及 raw pin 拒絕 CRLF/BOM、只有額外 semantic index 可匹配的雙向測試。"
+    },
+    {
+      "id": "BLK-04",
+      "severity": "blocking",
+      "area": "decision_dag_consistency",
+      "title": "EXECUTION_DAG 的 critical path、next_decision_sequence 與 GATE-G0 跟實際 edges 不一致",
+      "finding": "實際 DAG 無 cycle，WP 的 depends_on 與 46 條 edges 一致，但 critical_path 的 11 段 transition 中有 6 段不是 edges（WP-00D→WP-00B、WP-01B→WP-01E、WP-01E→WP-01C、GATE-G1→WP-02A、WP-02C→WP-03B、WP-03B→WP-04E）；其中實際 edge 是 WP-01C→WP-01E，critical path 反向。next_decision_sequence 也把 WP-01E 放在 dependency WP-01C 前。GATE-G0 depends_on=[] 且沒有任何入邊。另 WP-05A 在 ROADMAP 屬 G0、backlog 為 P1 且 depends_on WP-00D，phase 不一致。",
+      "evidence": [
+        "deliverables/EXECUTION_DAG.json:339-345,443-447,639-651",
+        "deliverables/UPGRADE_BACKLOG.json:1027-1037",
+        "deliverables/ROADMAP.md:15-21"
+      ],
+      "impact": "施工順序與 gate readiness 不可信：G0 gate 可在 G0 工作包未完成時即 ready，critical path 承諾不存在的依賴，next sequence 違反 WP-01E 對 WP-01C 的硬依賴，可能造成錯誤排程與錯誤核准。",
+      "required_fix": "以單一 edges 集合程式生成 critical_path、next_decision_sequence 與 gate 入邊；加入自動驗證（critical path 每段必須是 edge、sequence 必須拓撲有序、GATE-G0 必須依賴 G0 WPs）。把 WP-01E 拆成 replay corpus 建置與需要 WP-01C 的 shadow calibration 兩個工作包或明確連邊，並統一 ROADMAP/backlog/DAG 的 phase 與 priority。"
+    }
+  ],
+  "advisory": [
+    {
+      "id": "ADV-01",
+      "area": "numeric_error",
+      "finding": "S0 14:58:35 首次完成後至 19:45:06 的 calls 應為 +564，不是 +566。以 L1 phase 1=1,202、至 19:45=1,766 重數，差額為 564；原始 JSONL 時間戳重數亦為 total 1,819、through 14:58:35=1,202、through 19:45:06=1,766、delta=564。+566 來自把 14:58 前累計寫成 1,200；若以 14:55:57 goal-complete call 為錨，則為 573。",
+      "evidence": [
+        "research-report.md:51,79",
+        "deliverables/RCA_MATRIX.json:76,428",
+        "deliverables/RCA.md:51",
+        "lanes/L3-audit-recheck/claim_audit.json:182,262",
+        "lanes/L1-session/metrics.json"
+      ]
+    },
+    {
+      "id": "ADV-02",
+      "area": "wording_precision",
+      "finding": "『554 dots、3 s』易被讀成 3 秒；pytest-aes-full.txt 只有點與 skip 標記、沒有 elapsed summary，實際是 554 個句點與 3 個 skip marker `s`。建議統一改寫為『554 passed（dots）、3 skipped（3 個 s），receipt exit 0』。",
+      "evidence": [
+        "research-report.md:22,35,219",
+        "deliverables/RCA_MATRIX.json:202,494",
+        "evidence/report-corpus/AES/evidence/r20/tests/pytest-aes-full.txt:1-8"
+      ]
+    },
+    {
+      "id": "ADV-03",
+      "area": "owner_decision_mapping",
+      "finding": "backlog 有 12 個 owner_decision_required=true 的 WP，但 OWNER_DECISIONS.md 的 D1–D5 未逐一明示 WP-02C severity floor、WP-03A change class、WP-04C U1/local-bridge 單一通道、WP-04E governance wrapper、WP-05B HostAdapter、WP-06A eval 等決策；D1 的整體 CR 候選授權是否覆蓋各項應寫清楚，否則會停在 Owner gate。",
+      "evidence": [
+        "deliverables/OWNER_DECISIONS.md:5-11",
+        "deliverables/UPGRADE_BACKLOG.json"
+      ]
+    },
+    {
+      "id": "ADV-04",
+      "area": "locator_resolution",
+      "finding": "report-audit.json 只驗 6 個 explicit file locators，16 個 basename locator（AGENTS.md:25、HANDOFF.md:39、REPORT.md:1 等）為 UNKNOWN_OR_AMBIGUOUS_SOURCE；它是結構覆蓋稽核，不是語意定位證明。主報告 Citation Anchors 應改用可解析相對路徑（如 AES/AGENTS.md:25）。",
+      "evidence": [
+        "report-audit.json:59-128,210-213",
+        "research-report.md:205-229"
+      ]
+    },
+    {
+      "id": "ADV-05",
+      "area": "external_source_provenance",
+      "finding": "部分被引數字不在 sources.json 的 quote 欄位：S03 的 10.6×/79% 只在 limit/note，S06 的 $0.25/$1.50/$10 只在 relation/note，S18 的 7.4%/55.9% 未出現在 ledger；S18 對 C05 重複列出 supports 與 adjacent_only 兩個 stance。主報告未把這些效果量外推 AES，故不阻擋；建議補存原文短摘與單一 stance。",
+      "evidence": [
+        "lanes/L4-external/sources.json",
+        "deliverables/SOURCES.json",
+        "lanes/L4-external/REPORT.md:20,97,100-102"
+      ]
+    },
+    {
+      "id": "ADV-06",
+      "area": "historical_scope_of_dedupe",
+      "finding": "WP-04C 的 acceptance『duplicate body bytes drop while all refs resolve』未明示僅限新的、非歷史、非 pinned body；應寫明 r14–r20 sealed evidence body 不得刪除或去重，以免後續實作違反全域歷史不可變不變量。",
+      "evidence": [
+        "deliverables/UPGRADE_BACKLOG.json: WP-04C",
+        "deliverables/ARCHITECTURE_CONTRACT.md:9,146"
+      ]
+    },
+    {
+      "id": "ADV-07",
+      "area": "roadmap_phase_mapping",
+      "finding": "WP-05A 在 ROADMAP G0 表中作為退出條件，但 backlog priority=P1 且 depends_on WP-00D，DAG phase 為『Wave 0 Wave 4』。應把它正式加入 GATE-G0 入邊，或移出 G0 表以維持四份文件一致。",
+      "evidence": [
+        "deliverables/ROADMAP.md:15-21",
+        "deliverables/UPGRADE_BACKLOG.json",
+        "deliverables/EXECUTION_DAG.json"
+      ]
+    }
+  ],
+  "checked_files": [
+    "research-report.md",
+    "deliverables/RCA_MATRIX.json",
+    "deliverables/RCA.md",
+    "deliverables/TRIANGULATION.md",
+    "deliverables/ARCHITECTURE_CONTRACT.md",
+    "deliverables/UPGRADE_BACKLOG.json",
+    "deliverables/ROADMAP.md",
+    "deliverables/EXECUTION_DAG.json",
+    "deliverables/OWNER_DECISIONS.md",
+    "deliverables/SOURCES.json",
+    "lanes/L1-session/REPORT.md",
+    "lanes/L1-session/metrics.json",
+    "lanes/L2-codebase/REPORT.md",
+    "lanes/L2-codebase/source_map.json",
+    "lanes/L3-audit-recheck/REPORT.md",
+    "lanes/L3-audit-recheck/claim_audit.json",
+    "lanes/L4-external/REPORT.md",
+    "lanes/L4-external/sources.json",
+    "evidence/harness/receipt.json",
+    "evidence/harness/unittest.log",
+    "evidence/toolchain/loop-audit.json",
+    "evidence/toolchain/toolchain-and-snapshot.json",
+    "report-audit.json",
+    "scripts/convergence_harness.py",
+    "scripts/test_convergence_harness.py",
+    "evidence/report-corpus/AES/AGENTS.md",
+    "evidence/report-corpus/AES/HANDOFF.md",
+    "evidence/report-corpus/AES/pyproject.toml",
+    "evidence/report-corpus/AES/.github/workflows/validate.yml",
+    "evidence/report-corpus/AES/scripts/full_scope_gate.py",
+    "evidence/report-corpus/AES/src/aes/release_gate_r16.py",
+    "evidence/report-corpus/AES/AMBP/r20/validation/validate_r20.py",
+    "evidence/report-corpus/AES/AMBP/r20/validation/validate_r20_negative.py",
+    "evidence/report-corpus/AES/evidence/r20/full-scope/acceptance-result.json",
+    "evidence/report-corpus/AES/evidence/r20/full-scope/fsar-review.json",
+    "evidence/report-corpus/AES/evidence/r20/full-scope/snapshot-MANIFEST.json",
+    "evidence/report-corpus/AES/evidence/r20/review/review.json",
+    "evidence/report-corpus/AES/evidence/r20/security/secret-scan.json",
+    "evidence/report-corpus/AES/evidence/r20/tests/pytest-aes-full.txt",
+    "evidence/report-corpus/AES/evidence/r20/tests/pytest-aes-full.receipt.json",
+    "evidence/report-corpus/AES/AMBP/r20/evidence/R20-GAP-REGISTER.json",
+    "evidence/report-corpus/AES-CKRS/releases/ckrs-0.9.0-pytest.txt"
+  ],
+  "commands": [
+    {
+      "mode": "read-only",
+      "purpose": "建立研究目錄檔案清單",
+      "command": "Get-ChildItem -LiteralPath C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-convergence-link-optimization-2026-12-26 -Recurse -File"
+    },
+    {
+      "mode": "read-only",
+      "purpose": "逐檔行號閱讀指定報告、交付物、lanes、receipt 與抽查 report-corpus 原檔",
+      "command": "Get-Content -LiteralPath <各檔案> 並計行輸出"
+    },
+    {
+      "mode": "read-only",
+      "purpose": "解析 9 個 JSON 並核對來源數、source map、WP/DAG、critical path、sequence、GATE-G0、報告 SHA 與 pytest marker",
+      "command": "python -B - <stdlib json/hashlib 檢查腳本>",
+      "result": {
+        "json_parse_ok_files": 9,
+        "sources": 33,
+        "source_map_claims": 42,
+        "source_map_evidence_rows": 171,
+        "work_packages": 25,
+        "dag_nodes": 31,
+        "dag_edges": 46,
+        "dag_acyclic": true,
+        "critical_path_non_edge_transitions": 6,
+        "sequence_dependency_violations": [
+          "WP-01E depends_on WP-01C but appears before WP-01C"
+        ],
+        "gate_g0_incoming_edges": 0,
+        "report_sha_matches_report_audit": true,
+        "l4_sources_sha_matches_sources_json": true,
+        "pytest_dots": 554,
+        "pytest_skip_markers": 3
+      }
+    },
+    {
+      "mode": "read-only",
+      "purpose": "以原始 S0 rollout 重數 14:58:35 與 19:45:06 的 response_item tool calls",
+      "command": "python -B - <讀取 C:\\Users\\user\\.codex\\sessions\\2026\\12\\26\\rollout-2026-12-26T08-39-03-01a2afc9-6dab-70a0-8766-c994fa359d16.jsonl>",
+      "result": {
+        "total": 1819,
+        "through_145835": 1202,
+        "through_194506": 1766,
+        "delta_145835_to_194506": 564
+      }
+    },
+    {
+      "mode": "read-only",
+      "purpose": "核對 harness 收據與 unittest log",
+      "command": "Get-Content evidence/harness/unittest.log; Get-FileHash -Algorithm SHA256 evidence/harness/unittest.log",
+      "result": {
+        "tests": 16,
+        "status": "OK",
+        "log_sha256": "8272c5dec69d33800d42bcfc0ffdcbda10a77a873e71fb818b842070732d0745",
+        "receipt_sha256_match": true
+      }
+    }
+  ],
+  "limitations": [
+    "外部文獻未重新上網抓取，只核對已保存 ledger、日期欄位、quote 與證據等級。",
+    "未重跑 AES full-scope、pytest、負向 validator 或任何會改寫受審 repo 的 gate。",
+    "僅唯讀抽查原始 report-corpus 與 harness 檔案，未宣稱重算所有 3,577 個 manifest leaves 或全部 33 個 URL。"
+  ]
+}

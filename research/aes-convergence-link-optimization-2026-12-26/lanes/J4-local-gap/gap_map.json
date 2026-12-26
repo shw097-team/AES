@@ -1,0 +1,503 @@
+{
+  "schema_version": 1,
+  "lane": "J4-local-gap",
+  "generated_for": "aes-convergence-link-optimization-2026-12-26",
+  "baseline": {
+    "aes_repo": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES",
+    "aes_head": "037a561499bea62a4024773ab6c2d337cf3d64bd",
+    "installed_runtime": "codex-local-plugins/fullstack-v112-20261226",
+    "runtime_identity_check": "SHA-256 of key files: AES repo == RT/aes/runtime, AES-CKRS/plugin-dist/ckrs == RT/ckrs, AES-PA-ASES/plugin-dist == RT/pa-* (all checked SAME; read-only)",
+    "test_note": "tests statically inspected; pytest not rerun; no audited file modified"
+  },
+  "status_legend": {
+    "EXISTS": "executable first-class implementation exists",
+    "PARTIAL": "implementation exists but runtime wiring/coverage has explicit gap",
+    "ABSENT": "no first-class mechanism exists"
+  },
+  "claims": [
+    {
+      "claim_id": "DH-01",
+      "theme": "Dynamic Harness",
+      "claim": "Host probe 以 caller tool 群組＋本地 PATH 實際探測 git/codex/worktree，且不宣稱 host authenticity。",
+      "file_line": "AES/src/aes/orchestration.py:78-236",
+      "symbol": "probe_host/_probe_command/_probe_git_worktree/_observe_local_processes",
+      "status": "EXISTS",
+      "evidence_note": "probe_host 要求 goal/spawn/send/wait/close；observed_available 取決於本地 git/codex/worktree；host_authenticity_verified=false（231）。",
+      "proposed_additive_surface": "保留 probe_host；新增 harness_v1.build_route_binding 將 probe_host receipt digest 納入 activation sidecar。",
+      "missing_negative_test": "caller 宣告齊全但本地 git/codex 缺失仍須阻擋；補 route 整合負測。",
+      "wp": "WP-DH1"
+    },
+    {
+      "claim_id": "DH-02",
+      "theme": "Dynamic Harness",
+      "claim": "host_v1.build_host_matrix 目前不按 observations 推導每個 capability 的 supported/unsupported/unknown。",
+      "file_line": "AES/src/aes/host_v1.py:85-112",
+      "symbol": "build_host_matrix",
+      "status": "PARTIAL",
+      "evidence_note": "每個 REQUIRED_CAPABILITIES 統一填 OBSERVED_LOCAL_NOT_HOST_ATTESTED 或 UNKNOWN（95-100）；raw observations 另存驗證。",
+      "proposed_additive_surface": "新增 host_v1.build_host_matrix_from_evidence(host_receipt, raw_observations, route_request)，回傳 per-capability status/evidence_ref；保留 matrix_digest。",
+      "missing_negative_test": "單一 capability 無證據不得標 supported；caller boolean 不得覆寫；observations 缺失/偽 raw 根需拒。",
+      "wp": "WP-DH1"
+    },
+    {
+      "claim_id": "DH-03",
+      "theme": "Dynamic Harness",
+      "claim": "route_mode 為 pure decision helper，CLI 僅 orchestrate route；orchestrator.activate 直接接受 caller mode，不綁 route digest。",
+      "file_line": "AES/src/aes/orchestration.py:943-993; AES/src/aes/orchestrator.py:111-271",
+      "symbol": "route_mode; orchestrator.activate",
+      "status": "PARTIAL",
+      "evidence_note": "route_mode 完整實作 risk/atomic/full_research/multi_slice/evaluation/host_receipt 導向；activate 只檢查 mode 存在及 host/lane/ckrs 要求。",
+      "proposed_additive_surface": "activate 新增 optional harness_binding 與 additive harness_bindings table；route_mode 決策 digest 供 issue_ticket/issue_grant 回傳。",
+      "missing_negative_test": "M3 無 native plan 或 portable fallback 被 activate 接受需拒；caller mode 高於 route 決策需拒或標 degraded。",
+      "wp": "WP-DH1"
+    },
+    {
+      "claim_id": "DH-04",
+      "theme": "Dynamic Harness",
+      "claim": "aes-joint profile 有嚴格 in-code 驗證，但無 harness policy、allowlist、budget/stop/feedback 的 machine schema。",
+      "file_line": "AES/src/aes/orchestration.py:243-435",
+      "symbol": "load_profile",
+      "status": "PARTIAL",
+      "evidence_note": "load_profile 驗必要欄位、版本 pins、rounds=3、strategies=2、modes M0-M4、budget 型別/sentinel；core/contracts 僅核心 receipts；core/policies 為 md 散文。",
+      "proposed_additive_surface": "新增 core/contracts/harness-policy.schema.json 與 stop-budget.schema.json；profile 新增 optional harness_policy block，保留既有 required 值與 digest 相容。",
+      "missing_negative_test": "未知 policy 欄位、allowlist 型別錯誤、profile tamper、缺少固定契約值須 fail-closed。",
+      "wp": "WP-DH2"
+    },
+    {
+      "claim_id": "DH-05",
+      "theme": "Dynamic Harness",
+      "claim": "14 能力 capability_routing 有 exact-set 與 receipt/artifact 驗證，但未在 orchestrator/activation/grant 消費。",
+      "file_line": "AES/src/aes/capability_routing.py:19-263",
+      "symbol": "evaluate_task_routing/evaluate_routing",
+      "status": "PARTIAL",
+      "evidence_note": "要求每 task 考慮 14 能力；triggered+authorized 必 INVOKED；strict 驗 raw/consumption 且 output artifact hash；loop_audit.py:182-210 只讀決策檔。",
+      "proposed_additive_surface": "在 issue_grant 前以同一 task features 評估，將 routing_digest 與 BLOCKED scopes 存 capability_decisions；verify_grant 回傳 harness_checks。",
+      "missing_negative_test": "triggered+authorized 未 INVOKED 被 grant 放行、orphan output、缺失 raw_ref 或 artifact digest 不符皆需拒。",
+      "wp": "WP-DH2"
+    },
+    {
+      "claim_id": "DH-06",
+      "theme": "Dynamic Harness",
+      "claim": "7 duty jit_v1 exact-set routing 與 prefab/verification 驗證存在，但 runtime CLI/orchestrator 未載入使用。",
+      "file_line": "AES/src/aes/jit_v1.py:30-61,527-844",
+      "symbol": "evaluate_task_routing/evaluate_routing",
+      "status": "PARTIAL",
+      "evidence_note": "7 duties；Harness/Trajectory 必綁 Native Codex；驗證 Context/Skill/ToolRealization/Verification/Evolution；僅見測試與 governance_v1.py:842 列 shared capability。",
+      "proposed_additive_surface": "新增 harness_v1 或 jit_v1 adapter 於 activation/issue_grant 消費；把 Verification duty 的 oracle/result/fresh 映射到 feedback receipt。",
+      "missing_negative_test": "缺 duty、caller trigger_basis 篡改、INVOKED 無 receipt/consumer、Harness/Trajectory 自稱 scheduler owner 需拒。",
+      "wp": "WP-DH2"
+    },
+    {
+      "claim_id": "DH-07",
+      "theme": "Dynamic Harness",
+      "claim": "purpose.governance_route/owner_decisions 為純治理路由，未在 orchestrator runtime 執行。",
+      "file_line": "AES/src/aes/purpose.py:14-59",
+      "symbol": "governance_route/owner_decisions",
+      "status": "PARTIAL",
+      "evidence_note": "區分 ADVISORY、BLOCK_AFFECTED_SCOPE、REPAIR_INTERNAL、DEGRADE_SCOPED_LIMITED、OWNER_DECISION_IF_SCOPE_CHANGES；只用於 CLI/closure/loop_audit。",
+      "proposed_additive_surface": "在 activate/issue_grant 對 affected scope 查 governance_route，將 blocks 寫成 scoped gate sidecar，不阻 unrelated scope。",
+      "missing_negative_test": "nonblocking item 誤阻擋、安全/未授權 effect 未阻 affected scope、owner scope-change 未列 owner_decision_required 需測。",
+      "wp": "WP-DH2"
+    },
+    {
+      "claim_id": "DH-08",
+      "theme": "Dynamic Harness",
+      "claim": "orchestrator 單一 activation/ticket/grant/lease 控制面已實作並新鮮驗證。",
+      "file_line": "AES/src/aes/orchestrator.py:111-271,367-708",
+      "symbol": "activate/issue_ticket/issue_grant/verify_grant/_reap_expired",
+      "status": "EXISTS",
+      "evidence_note": "單一 ACTIVE activation；PlanRevision stale 會撤舊 grants/leases；grant+lease 有 scope/expiry/fencing；active children cap 3；verify_grant 逐次 DENY exit2。",
+      "proposed_additive_surface": "保留核心；新增 optional harness_binding/routing_digest 與 effect ledger bridge，欄位 additive。",
+      "missing_negative_test": "tamper/expired/revoked/wrong-scope grant、雙 ACTIVE activation、第四 active child 需拒。",
+      "wp": "WP-DH1"
+    },
+    {
+      "claim_id": "DH-09",
+      "theme": "Dynamic Harness",
+      "claim": "Runtime 無 tool/skill allowlist；僅 host URL 與 raw source_interface allowlist，skill disclosure 只驗階段順序。",
+      "file_line": "AES/src/aes/host_adapter.py:19-30; AES/src/aes/security_v1.py:129-138; AES/src/aes/jit_v1.py:365-391",
+      "symbol": "ALLOWED_SOURCE_INTERFACES/check_host_allowlist/validate_skill_disclosure",
+      "status": "ABSENT",
+      "evidence_note": "host_adapter 是 raw kind/source interface；security_v1 ALLOWED_TLS_HOSTS 只查 URL；validate_skill_disclosure 只驗 metadata→instructions→reference，不列允許 ID；ticket/grant 無 allowed_tools/skills。",
+      "proposed_additive_surface": "harness policy schema + optional profile harness_policy；ticket 加 harness_policy_digest，verify_grant 檢核並回傳 COOPERATIVE_ENFORCED（真 host hook 需 Owner CR）。",
+      "missing_negative_test": "未列 tool/skill、role/mode 不符、eager load skill、policy digest 不符必須拒；無 policy 時舊流程需保持相容。",
+      "wp": "WP-DH2"
+    },
+    {
+      "claim_id": "DH-10",
+      "theme": "Dynamic Harness",
+      "claim": "CKRS 0.9 binding 以 CLI/receipt 邊界驗證 run；PA strict gate 以 approved AES root/DB 呼叫 verify-grant。",
+      "file_line": "AES/src/aes/ckrs_v050_bridge.py:291-581; codex-local-plugins/fullstack-v112-20261226/pa-ases-fde-stack/src/pa_ases/gate.py:241-473",
+      "symbol": "verify_and_bind/AesGrantGate",
+      "status": "EXISTS",
+      "evidence_note": "AES pin CKRS 0.9 plugin tree，檢 brief/JIT 必要節點/O6/query-summary/report-audit/manifest/evidence-result material claims；PA gate 在 startup/task/effect 前呼叫 AES orchestrate verify-grant；child_runtime 只從 pinned owner root 載入模組。",
+      "proposed_additive_surface": "保留 CLI/receipt 邊界；新增 contract version/pin digest 進 harness binding；不引入跨目錄寫入或第四 runtime。",
+      "missing_negative_test": "CKRS tree/version、legacy artifact、manifest unlisted/hash drift、binding digest 不符皆拒；補 PA/CKRS 版本鎖負測。",
+      "wp": "WP-DH3"
+    },
+    {
+      "claim_id": "DH-11",
+      "theme": "Dynamic Harness",
+      "claim": "PA strict 執行只驗 grant，未同步呼叫 AES effects_v2；PA strict checkpoint 與 AES effect_attempts 可分歧。",
+      "file_line": "codex-local-plugins/fullstack-v112-20261226/pa-ases-fde-stack/src/pa_ases/execution.py:155-215; codex-local-plugins/fullstack-v112-20261226/pa-ases-fde-stack/src/pa_ases/gate.py:464-473; AES/src/aes/effects_v2.py:125-195",
+      "symbol": "Executor._run_strict_task/AesGrantGate.verify_effect/effects_v2.begin_effect",
+      "status": "PARTIAL",
+      "evidence_note": "PA verify_effect 只取 GRANT_VERIFICATION_RECEIPT raw_receipt_ref；PA strict checkpoint 寫在 strict/grant/lease/attempt/task-*.json；AES effect_attempts 需另呼叫 orchestrate effect-*。strict 禁 PA RetryPolicy 與 PA recovery.reconcile。",
+      "proposed_additive_surface": "在 PA verify_effect 後新增 optional effect_begin bridge（AES CLI），task apply/fail/unknown 對應 complete/unknown；AES 新增 effect_sync_receipt 與必要 UNKNOWN；保留無 bridge 相容模式。",
+      "missing_negative_test": "AES grant revoke/lease expired/UNKNOWN existing 時 PA strict 不得執行；PA strict APPLIED/FAILED 無對應 AES effect receipt、兩帳不一致需拒。",
+      "wp": "WP-DH3"
+    },
+    {
+      "claim_id": "FL-01",
+      "theme": "Runtime Feedback Loop",
+      "claim": "orchestrator.record_result 只收非空 raw result 並記 RESULT_RECORDED，不驗 expected_output_schema 或證據。",
+      "file_line": "AES/src/aes/orchestrator.py:831-911",
+      "symbol": "record_result",
+      "status": "PARTIAL",
+      "evidence_note": "ticket 宣告 expected_output_schema=AES_TASK_RESULT_V1（443）但 record_result 未讀；只要求 dict 非空（849-850）、有效 grant/lease、同 ticket digest 衝突；無 validation/feedback receipt。",
+      "proposed_additive_surface": "新增 feedback_v1.validate_task_result 於 record_result 交易內呼叫；新增 task_validations table；預設 OBSERVE，ENFORCE 才改 status/拒；輸出 codes+next_action。",
+      "missing_negative_test": "缺/錯 task_id、ticket_id、input_digest、expected_output_schema、空/偽 artifact digest、unknown status 必須拒；caller 不可自宣告 validated。",
+      "wp": "WP-FL1"
+    },
+    {
+      "claim_id": "FL-02",
+      "theme": "Runtime Feedback Loop",
+      "claim": "無 post-tool immediate validation 或相關 host event/hook。",
+      "file_line": "AES/src/aes/orchestrator.py:33-36,711-828",
+      "symbol": "ALLOWED_EVENT_TYPES/record_event",
+      "status": "ABSENT",
+      "evidence_note": "允許事件只有 GOAL_BOUND/PLAN_BOUND/SPAWNED/STARTED/WORKTREE_READY/RESULT/FINISHED/MERGED；record_event 只驗 envelope/raw payload 一致，RESULT.output_digest 僅選填 hex，不比對 artifact；plugin manifest 無 hooks。",
+      "proposed_additive_surface": "新增 feedback_v1.validate_result_artifact（不新增 scheduler）；record_event optional validation_ref 或 feedback_v1 在 RESULT/record_result 後同步產生 validation receipt；真 host hook 先走 Owner CR，先標 cooperative。",
+      "missing_negative_test": "RESULT output_digest 與 artifact 不符、事件順序缺 grant、grant 過期後 FINISHED、未知 event_type 必須拒；host hook 未批准不得宣稱強制。",
+      "wp": "WP-FL1"
+    },
+    {
+      "claim_id": "FL-03",
+      "theme": "Runtime Feedback Loop",
+      "claim": "verify_accept 有完整 acceptance/fresh review/full scope 檢查，但失敗不落 feedback；TASK/PHASE 不更新 task_results 且 schema 無 task_id/ticket_id。",
+      "file_line": "AES/src/aes/orchestrator.py:1048-1308",
+      "symbol": "verify_accept",
+      "status": "PARTIAL",
+      "evidence_note": "驗 digest/round_no 1..3/exact_cases/known registry/reviewer 非同 context/MISSION full_scope+trusted runner；失敗 raise；TASK/PHASE 只 INSERT DO NOTHING mission_states（1300-1304）；AcceptanceReceipt schema aes-vnext.schema.json:310-331 無 task/ticket/acceptance_scope。",
+      "proposed_additive_surface": "新增 feedback_v1 捕獲 verify_accept 錯誤並寫 feedback_events；AcceptanceReceipt optional task_id/ticket_id/acceptance_scope；TASK/PHASE 通過時只對匹配 task/ticket digest 的 task_results 設 ACCEPTED；MISSION 維持唯一 terminal。",
+      "missing_negative_test": "TASK acceptance 缺 task_id/ticket、與 task_results digest 不符、self/stale review、MISSION accept 時存在 UNKNOWN/IN_FLIGHT effect 必須拒。",
+      "wp": "WP-FL2"
+    },
+    {
+      "claim_id": "FL-04",
+      "theme": "Runtime Feedback Loop",
+      "claim": "RoundGuard/strategy/host route 無自動 feedback 或下一步動作；orchestrator.issue_ticket 只依 task_results/deps 選 task。",
+      "file_line": "AES/src/aes/round_guard.py:339-436; AES/src/aes/orchestrator.py:394-420",
+      "symbol": "RoundGuard.finish/record_strategy/issue_ticket",
+      "status": "PARTIAL",
+      "evidence_note": "finish 回傳 READY/EXHAUSTED/BLOCKED_UNKNOWN/ACCEPTED；record_strategy 手動；host_v1.route_failure 存在但未接；issue_ticket 遇 RESULT_RECORDED skip，無 feedback 消費。",
+      "proposed_additive_surface": "feedback_events + feedback_v1.build_feedback；issue_ticket 在選 task 前讀 current plan 未消費 feedback，附 feedback_ref 或回 blocked；保留手動 revise_plan 作為 ENFORCE fallback。",
+      "missing_negative_test": "validation failed 後不得無聲 waiting；未消費 feedback 重發 ticket 需帶 ref；重複消費/跨 plan revision feedback 需拒。",
+      "wp": "WP-FL1"
+    },
+    {
+      "claim_id": "FL-05",
+      "theme": "Runtime Feedback Loop",
+      "claim": "CKRS jit-advance 有 O4 gap→O1b/O3b 回圈與 --artifact 驗證，但 evidence-ref 只是字串，O8 不驗報告/audit。",
+      "file_line": "codex-local-plugins/fullstack-v112-20261226/ckrs/scripts/ckrs_runtime/jit.py:306-473",
+      "symbol": "cmd_jit_advance",
+      "status": "PARTIAL",
+      "evidence_note": "O4 DONE+gaps 加 O1b/O3b、O4 WAITING_GAP_CLOSURE、gap_rounds+1（366-380）；O3b DONE 令 O4 READY（381-385）；--artifact 驗安全相對路徑/reparse/存在/hash（394-415）；--evidence-ref 僅 append（391-393）；O8 DONE 只驗 budget 有任一 used>0（448-453）。",
+      "proposed_additive_surface": "新增 _validate_node_evidence(run_dir,node,evidence_refs,artifacts) 重用 _safe_relative_ref/reparse/SHA；按節點要求 evidence；O8 DONE 前驗 canonical_report、report-audit ok、manifest 一致，失敗回 FEEDBACK next_action 而不改 state。",
+      "missing_negative_test": "evidence-ref 缺檔/越界/symlink/kind 不符、O1/O3/O4/O5/O8 無 evidence、O8 無 report 或 report-audit missing_dimensions/errors、O4 gap_rounds 超限皆拒。",
+      "wp": "WP-FL2"
+    },
+    {
+      "claim_id": "FL-06",
+      "theme": "Runtime Feedback Loop",
+      "claim": "CKRS r5 evidence 四軸 gate 存在但未接 jit-advance；_claim_triggered 允許 caller jit_triggered=false 覆寫。",
+      "file_line": "codex-local-plugins/fullstack-v112-20261226/ckrs/scripts/ckrs_runtime/r5_contracts.py:551-558,884-1166",
+      "symbol": "_claim_triggered/verify_claim/verify_evidence_case",
+      "status": "PARTIAL",
+      "evidence_note": "verify_claim 驗 provenance/independence/semantic/challenge、contrary/cache/禁止 sentinel；verify_evidence_case gate 需 host telemetry/anchor；但 _claim_triggered 在 claim 明寫 false 時逕回 false，且 jit.py 未呼叫。",
+      "proposed_additive_surface": "jit-advance 在 O5 DONE optional 收 --evidence-case 呼叫 verify_evidence_case；移除 caller false 覆寫或新增需證據的 trigger_override；O6 狀態由 derived trigger 或核准 override 綁 digest。",
+      "missing_negative_test": "numeric/normative/high_risk/risk L2/L3/gate 卻 jit_triggered=false、semantic NOT_PERFORMED 卻標 VERIFIED、缺 challenge、cache 過期仍 VERIFIED 需拒。",
+      "wp": "WP-FL2"
+    },
+    {
+      "claim_id": "FL-07",
+      "theme": "Runtime Feedback Loop",
+      "claim": "prefab qualification 與 verification guidance 存在但只離線/文字，runtime 未消費。",
+      "file_line": "AES/src/aes/prefab_v1.py:415-509; codex-local-plugins/fullstack-v112-20261226/ckrs/skills/research/SKILL.md:69-85; codex-local-plugins/fullstack-v112-20261226/aes/skills/aes-workflow/SKILL.md:66-86",
+      "symbol": "qualify_prefab/SKILL.md guidance",
+      "status": "PARTIAL",
+      "evidence_note": "prefab_v1 重算 replays/rollback/fallback/consumer/expires；jit_v1.py:694-731 只在 routing audit 用；CKRS skill 要求 audit 失敗回 O4/O1b/O3b 再 O8，但 jit.py 未強制；AES skill 列 stop conditions 但未成為可執行 gate。",
+      "proposed_additive_surface": "prefab qualification optional digest 進 verify_accept；feedback_v1 把 Evolution/Verification 失敗轉 REVISE_PLAN/REPAIR_TASK；skill 文字保留 guidance，程式 gate 放在 jit.py/feedback_v1。",
+      "missing_negative_test": "過期/未 replay/無 rollback/無 consumer prefab 被當 qualified；audit 失敗仍 O8 DONE；只有文字指導不得宣稱 enforced。",
+      "wp": "WP-FL2"
+    },
+    {
+      "claim_id": "FL-08",
+      "theme": "Runtime Feedback Loop",
+      "claim": "effects_v2 telemetry/no_progress helper 未被 orchestrator 或 round_guard 呼叫。",
+      "file_line": "AES/src/aes/effects_v2.py:281-312",
+      "symbol": "normalize_telemetry/no_progress_guard",
+      "status": "PARTIAL",
+      "evidence_note": "helper 缺值回 null/UNKNOWN 不補 0；no_progress 連續 3 同 signature 才 stopped；僅 tests/test_vnext_runtime.py:366-374 單測。",
+      "proposed_additive_surface": "stop_policy 呼叫 normalize_telemetry 並持久化 budget_charges；feedback_v1/orchestrator 在 RESULT/accept 前呼叫 no_progress_guard，達門檻回 STOP_NO_PROGRESS + owner escalation。",
+      "missing_negative_test": "telemetry 缺失不得補 0；重複 signature 不同 tool args 不得誤停；same-progress 停時必須保留 partial 且不得再發 grant。",
+      "wp": "WP-SR1"
+    },
+    {
+      "claim_id": "SR-01",
+      "theme": "Stopping Rules",
+      "claim": "RoundGuard max_rounds 1..3、terminal、early stop、resume 不重置已實作並有測試。",
+      "file_line": "AES/src/aes/round_guard.py:213-256,314-420",
+      "symbol": "init/begin/finish",
+      "status": "EXISTS",
+      "evidence_note": "max_rounds 只 1..3；goal_key 綁 mission；terminal 不重開；第3輪 FAILED→EXHAUSTED；UNKNOWN→BLOCKED_UNKNOWN；ACCEPTED 要 acceptance binding 同 digest；resume/init 不重置 rounds_used。",
+      "proposed_additive_surface": "保留；於新 stop_policy 加 family/step/token/cost caps，不改既有 1..3 與 goal_key 契約。",
+      "missing_negative_test": "第4次 begin、alias 換 mission 重置、deadline 在 finish 已過、terminal 後 effect_begin 皆須拒；補 end-boundary。",
+      "wp": "WP-SR1"
+    },
+    {
+      "claim_id": "SR-02",
+      "theme": "Stopping Rules",
+      "claim": "orchestrator 本身不計 round；verify_accept 只驗 round_no 範圍，plan revision 可無上限。",
+      "file_line": "AES/src/aes/orchestrator.py:1048-1308; AES/src/aes/plan_registry.py:342-500",
+      "symbol": "verify_accept/revise_plan",
+      "status": "PARTIAL",
+      "evidence_note": "AcceptanceReceipt round_no 只檢查 1..3（1082-1084）；revise_plan 無 round budget，且 RoundGuard 與 orchestrator 不互叫（只 ACCEPTED 以 binding 相接）。",
+      "proposed_additive_surface": "stop_policy 在 verify_accept + revise_plan/activate 記 iteration round；超過 max_rounds 回 STOP_ROUND_EXHAUSTED；或要求操作者先顯式 RoundGuard 消費再繼續。",
+      "missing_negative_test": "同一 mission 第4次 plan revision/acceptance、RoundGuard rounds_used=3 仍可接受、round_no 與 history 不一致須拒。",
+      "wp": "WP-SR1"
+    },
+    {
+      "claim_id": "SR-03",
+      "theme": "Stopping Rules",
+      "claim": "第一級 stopping families 不存在；strategies 只有 root_cause 與手動 2 策略上限。",
+      "file_line": "AES/src/aes/round_guard.py:139-145,422-436; AES/src/aes/scope_v1.py:22-24",
+      "symbol": "strategies schema/record_strategy; scope_v1.FAMILIES",
+      "status": "ABSENT",
+      "evidence_note": "strategies 主鍵 (mission_id,root_cause,strategy)；第三 distinct 才 STRATEGY_CAP；scope_v1.FAMILIES 是 AMBP workstream 計數，不是 runtime failure family。",
+      "proposed_additive_surface": "strategies 加 additive root_family column（_ensure_columns 模式）；stop_policy.schema 加 max_family_rounds/max_family_strategies；root_cause→family 由本地 enum 或 caller digest 映射。",
+      "missing_negative_test": "同 family 第三策略、缺 root_family、family 超 round 上限、重複/大小寫繞過 family cap 皆拒。",
+      "wp": "WP-SR2"
+    },
+    {
+      "claim_id": "SR-04",
+      "theme": "Stopping Rules",
+      "claim": "strategies cap 2/root cause 與 resume_budget 合併規則已存在。",
+      "file_line": "AES/src/aes/round_guard.py:422-436; AES/src/aes/host_v1.py:128-159",
+      "symbol": "record_strategy/resume_budget",
+      "status": "EXISTS",
+      "evidence_note": "同 mission/root cause 2 distinct；重複冪等；第三拒；resume_budget 合併 rounds/strategies/unknown，rounds>3 或 strategies>2 拒且 reset=false。",
+      "proposed_additive_surface": "保留並讓 family 上限 additive 並存；記錄策略對應失敗 round 與來源。",
+      "missing_negative_test": "第三策略、resume 超額、unknown_effects 非空仍繼續、策略重名不同大小寫/空白需拒。",
+      "wp": "WP-SR2"
+    },
+    {
+      "claim_id": "SR-05",
+      "theme": "Stopping Rules",
+      "claim": "UNKNOWN effect 阻塞與 reconcile 已實作；但 evidence 只非空字串、雙帳分離、驗收不查 UNKNOWN、PA strict 禁止自 reconcile。",
+      "file_line": "AES/src/aes/round_guard.py:447-529; AES/src/aes/effects_v2.py:125-278; codex-local-plugins/fullstack-v112-20261226/pa-ases-fde-stack/src/pa_ases/recovery.py:28-34",
+      "symbol": "effect_unknown/effect_reconcile/mark_unknown/reconcile",
+      "status": "PARTIAL",
+      "evidence_note": "UNKNOWN 後重送回 UNKNOWN_BLOCKS_RECONCILE；reconcile 只審 APPLIED/NOT_APPLIED+非空 evidence；NOT_APPLIED 一次 retry；RoundGuard effects 與 effects_v2 effect_attempts 兩表並存；PA strict 禁 PA reconcile。",
+      "proposed_additive_surface": "統一以 effects_v2 為授權帳、RoundGuard 查詢相容 view；reconcile 新增 evidence_ref/sha256/kind 驗證（保留舊 free-text 欄位相容）；verify_accept 前 assert_no_open_effects；PA strict 只透過 AES effect-reconcile。",
+      "missing_negative_test": "UNKNOWN 缺 evidence、evidence 路徑/hash/kind 不符、第二次 retry、MISSION accept 存在 UNKNOWN/IN_FLIGHT effect、strict PA reconcile 被呼叫皆拒。",
+      "wp": "WP-SR1"
+    },
+    {
+      "claim_id": "SR-06",
+      "theme": "Stopping Rules",
+      "claim": "AES profile 宣告 tasks_max/wall_seconds_max/tokens sentinel，但無 AES runtime budget ledger 或執行。",
+      "file_line": "AES/core/profiles/aes-joint.json:68-74; AES/src/aes/orchestration.py:341-353; AES/src/aes/effects_v2.py:281-297",
+      "symbol": "profile.budget/load_profile/normalize_telemetry",
+      "status": "PARTIAL",
+      "evidence_note": "profile 有 tasks_max=12、wall_seconds_max=3600、tokens=NOT_MEASURED_UNLESS_HOST_RECEIPT、missing_telemetry_value=null、ckrs_hard_caps_scope=CLI_CALL_COUNTERS_ONLY；load_profile 只驗型別/值；normalize_telemetry 只回傳未持久化；orchestrator 無讀 tasks_max/wall_seconds_max。",
+      "proposed_additive_surface": "新增 mission_budgets/budget_charges tables 與 stop_policy.evaluate_pre_action/record_usage；issue_ticket 檢 tasks_max；issue_grant/verify_grant/verify_accept/effects_v2 檢 wall；token/cost 只接受 HOST_TELEMETRY，缺則 null/UNKNOWN。",
+      "missing_negative_test": "超 tasks_max 發 ticket、wall 超限執行 effect/accept、token/cost 無 receipt 被記 0、硬限被 owner extension 繞過皆拒。",
+      "wp": "WP-SR1"
+    },
+    {
+      "claim_id": "SR-07",
+      "theme": "Stopping Rules",
+      "claim": "CKRS BudgetLedger 有六類軟硬限、禁止擴張、cost>0 拒、owner extension provenance/TTL；但只手動 charge，brief 預設 advisory。",
+      "file_line": "codex-local-plugins/fullstack-v112-20261226/ckrs/scripts/ckrs_runtime/core.py:52-71,210-520; codex-local-plugins/fullstack-v112-20261226/ckrs/scripts/ckrs_runtime/jit.py:170-189,416-455; codex-local-plugins/fullstack-v112-20261226/ckrs/scripts/ckrs_runtime/brief.py:312-324,423-436",
+      "symbol": "BudgetLedger.configure/charge/approve_extension; cmd_jit_advance",
+      "status": "EXISTS",
+      "evidence_note": "六類 wall/token/cost/retry/subagent/experiment；configure 禁 limit 擴張；charge 硬限拒、soft 暫停；approve_extension 要 OWNER_APPROVAL+檔案 SHA+TTL+scope；cost>0 直接 PAID_EFFECT_NOT_AUTHORIZED；jit-advance 只在 caller 傳 --charge-* 才 charge；brief enforcement=ADVISORY。",
+      "proposed_additive_surface": "保留 BudgetLedger；新增 optional v2 ledger 或 additive runtime_step 計數（不可破壞舊六類 set 驗證）；stop_policy 在 jit-advance 依節點自動記 LOCAL_CLOCK wall 與 UNKNOWN token/cost，無 host receipt 不補 0。",
+      "missing_negative_test": "hard limit、soft limit 無 extension、extension 過期/缺 provenance/檔案不符、cost 正值未授權、已配置 ledger 卻零用量 O8、caller 漏 charge 假裝有量皆拒。",
+      "wp": "WP-SR1"
+    },
+    {
+      "claim_id": "SR-08",
+      "theme": "Stopping Rules",
+      "claim": "PA Executor Budget 只強制 max_tasks/max_seconds，於 task 邊界檢查；無 token/cost/step。",
+      "file_line": "codex-local-plugins/fullstack-v112-20261226/pa-ases-fde-stack/src/pa_ases/execution.py:12-25,123-136,217-372",
+      "symbol": "Budget/Executor.run",
+      "status": "EXISTS",
+      "evidence_note": "Budget 記 started/used_tasks；budget.json 持久 used/elapsed；remaining_tasks/seconds≤0 回 STOPPED+partial；STOP 檔回 STOP_REQUESTED；strict 模式禁止 PA RetryPolicy（115-118）；無 token/cost/step。",
+      "proposed_additive_surface": "PA 結果附使用量 receipt（tasks/seconds）供 AES stop_policy.record_usage 匯入；PA 不自行改 AES budget/round；strict gate 保留。",
+      "missing_negative_test": "max_tasks/max_seconds 耗盡、STOP 檔存在、strict 傳 RetryPolicy、PA 自判 UNKNOWN retry 皆拒（STOP/Budget 現缺負測）。",
+      "wp": "WP-SR1"
+    },
+    {
+      "claim_id": "SR-09",
+      "theme": "Stopping Rules",
+      "claim": "Timeout/token/step/wall/cost 分散：RoundGuard deadline 只在 begin；orchestrator TTL 在操作入口；PA 在 task 邊界；無背景中斷。",
+      "file_line": "AES/src/aes/round_guard.py:314-337,339-420; AES/src/aes/orchestrator.py:316-364,481-708; codex-local-plugins/fullstack-v112-20261226/pa-ases-fde-stack/src/pa_ases/execution.py:223-244,289-297",
+      "symbol": "RoundGuard.begin/finish; _reap_expired; Executor.run",
+      "status": "PARTIAL",
+      "evidence_note": "RoundGuard deadline 只在 begin 檢查；finish/effects 無重驗；orchestrator ticket/grant expires_at 在 entry/reaper 檢查；PA Budget 在每 task 前檢查；無 daemon/背景中斷；AES 無 step cap；CKRS 六類無 step/tool_calls 類別。",
+      "proposed_additive_surface": "stop_policy 在每次 grant/effect/result/accept/advance 前後檢同一 mission ledger；新增 step 類別於 AES stop-budget schema（CKRS 增 v2 optional category 避免破壞 v1 set 驗證）；in-flight 需 host interrupt 者另走 Owner CR。",
+      "missing_negative_test": "in-flight deadline 過後 finish/effect 仍成功、step 超限仍發 ticket、無 host telemetry 卻有 token/cost enforced 宣稱、背景不存在的假 enforcement 均須測。",
+      "wp": "WP-SR1"
+    },
+    {
+      "claim_id": "SR-10",
+      "theme": "Stopping Rules",
+      "claim": "Human escalation 只有手動 stop、purpose 過濾、failure route 標籤與 CKRS owner extension；無自動 escalation 狀態/receipt/通知。",
+      "file_line": "AES/src/aes/orchestrator.py:1311-1333; AES/src/aes/purpose.py:45-59; AES/src/aes/host_v1.py:15-25,115-125; codex-local-plugins/fullstack-v112-20261226/ckrs/scripts/ckrs_runtime/core.py:325-419,477-493",
+      "symbol": "orchestrator.stop/owner_decisions/FAILURE_ROUTES/approve_extension",
+      "status": "PARTIAL",
+      "evidence_note": "stop 手動 STOPPED 並撤 active grants/leases/tickets/activations；owner_decisions 只列 scope-change；host_v1 route 僅回傳 label；CKRS soft-limit pause 需 caller 提 owner approval；無 ESCALATED state/table。",
+      "proposed_additive_surface": "新增 owner_escalations table 與 AES_HUMAN_ESCALATION_RECEIPT；在 EXHAUSTED/BLOCKED_UNKNOWN/soft pause/host blocked/verify_accept 失敗時創建；只標 affected scope 不代決，透過 purpose governance_route 顯示。",
+      "missing_negative_test": "EXHAUSTED/BLOCKED_UNKNOWN/soft pause/缺 host/UNKNOWN 未產生 escalation、escalation 未帶 evidence/scope、AI 自代 owner decision、advisory 誤阻 unrelated work 需測。",
+      "wp": "WP-SR2"
+    },
+    {
+      "claim_id": "SR-11",
+      "theme": "Stopping Rules",
+      "claim": "loop_audit/EDL/CEE 是離線結構稽核與描述性評估，非 runtime stopping 或 acceptance authority。",
+      "file_line": "AES/src/aes/loop_audit.py:62-331; AES/scripts/edl_dogfood.py:51-100; AES/src/aes/cee_v1.py:71-135,426-499; AES/src/aes/cee.py:132-218",
+      "symbol": "audit_loop/run_edl/evaluate_convergence/Study.preregister",
+      "status": "PARTIAL",
+      "evidence_note": "loop_audit checks DOP/RCC/TRC/JIT/EDL/FSOC，authority=STRUCTURAL_ONLY、can_accept_mission=false；edl_dogfood 只在 before fail→after pass same oracle 回 IMPROVED；CEE v1 caps 僅描述（max_rounds=3, strategies=2），無 superiority gate；cee.py 只要求 stopping_rule 非空字串。",
+      "proposed_additive_surface": "loop_audit 加 optional runtime projection（只讀 mission_budgets/feedback_events/owner_escalations，仍不能 accept）；CEE 新增 additive raw export 供描述性 bounded-repair 統計；不更動 descriptive 契約。",
+      "missing_negative_test": "沒有 runtime receipt 不得把 CEE/loop_audit 當 release/accept gate；缺 telemetry 保持 null；EDL stale/wrong oracle 不得 IMPROVED；audit runtime projection 不得提高 claim ceiling。",
+      "wp": "WP-SR2"
+    },
+    {
+      "claim_id": "SR-12",
+      "theme": "Stopping Rules",
+      "claim": "ACCEPTED 與 UNKNOWN effect 沒有全域不變量：verify_accept/finish 不查 effect_attempts/effects UNKNOWN。",
+      "file_line": "AES/src/aes/orchestrator.py:1143-1304; AES/src/aes/round_guard.py:366-420",
+      "symbol": "orchestrator.verify_accept/RoundGuard.finish",
+      "status": "ABSENT",
+      "evidence_note": "verify_accept 只驗 activation/plan/goal/full_scope/reviewer/bindings，無 SQL 查 UNKNOWN/IN_FLIGHT effect；RoundGuard ACCEPTED 只查 acceptance_bindings，不查 effects。",
+      "proposed_additive_surface": "stop_policy.assert_no_open_effects(mission_id) 在 verify_accept 與 RoundGuard.finish ACCEPTED 前呼叫；有 UNKNOWN/IN_FLIGHT 回 UNKNOWN_EFFECT_BLOCK + escalation receipt；保留 APPLIED 為安全。",
+      "missing_negative_test": "MISSION/TASK ACCEPTED 時仍存在 UNKNOWN/IN_FLIGHT effect 必須拒；reconcile 後才可 accept；跨 mission effect 不得誤擋。",
+      "wp": "WP-SR1"
+    }
+  ],
+  "work_packages": [
+    {
+      "id": "WP-DH1",
+      "title": "Host capability matrix and harness route binding",
+      "claims": [
+        "DH-01",
+        "DH-02",
+        "DH-03",
+        "DH-08"
+      ],
+      "surfaces": [
+        "AES/src/aes/harness_v1.py (new)",
+        "AES/src/aes/orchestrator.py:111-271 activate optional harness_binding",
+        "AES/src/aes/control_ledger.py:50-314 additive harness_bindings table"
+      ]
+    },
+    {
+      "id": "WP-DH2",
+      "title": "Harness policy schema, tool/skill allowlist, purpose-scoped gates, routing consumption",
+      "claims": [
+        "DH-04",
+        "DH-05",
+        "DH-06",
+        "DH-07",
+        "DH-09"
+      ],
+      "surfaces": [
+        "AES/core/contracts/harness-policy.schema.json (new)",
+        "AES/core/profiles/aes-joint.json optional harness_policy",
+        "AES/src/aes/orchestrator.py:481-708 issue_grant/verify_grant"
+      ]
+    },
+    {
+      "id": "WP-DH3",
+      "title": "CKRS/PA effect boundary and contract binding",
+      "claims": [
+        "DH-10",
+        "DH-11"
+      ],
+      "surfaces": [
+        "RT/pa-ases-fde-stack/src/pa_ases/gate.py:464-473 verify_effect optional effect bridge",
+        "RT/pa-ases-fde-stack/src/pa_ases/execution.py:155-215 strict checkpoint sync",
+        "AES/src/aes/ckrs_v050_bridge.py:291-581 optional contract/evidence checks"
+      ]
+    },
+    {
+      "id": "WP-FL1",
+      "title": "Post-result validation and durable feedback-to-next-iteration",
+      "claims": [
+        "FL-01",
+        "FL-02",
+        "FL-04"
+      ],
+      "surfaces": [
+        "AES/src/aes/feedback_v1.py (new)",
+        "AES/src/aes/orchestrator.py:831-911 record_result / :394-420 issue_ticket",
+        "AES/src/aes/control_ledger.py:50-314 additive task_validations + feedback_events tables"
+      ]
+    },
+    {
+      "id": "WP-FL2",
+      "title": "CKRS JIT node evidence/O6/report gate and prefab/verification closure",
+      "claims": [
+        "FL-03",
+        "FL-05",
+        "FL-06",
+        "FL-07"
+      ],
+      "surfaces": [
+        "RT/ckrs/scripts/ckrs_runtime/jit.py:306-473 cmd_jit_advance evidence/report gate",
+        "RT/ckrs/scripts/ckrs_runtime/r5_contracts.py:551-558 _claim_triggered",
+        "AES/src/aes/orchestrator.py:1048-1308 verify_accept feedback wrapper"
+      ]
+    },
+    {
+      "id": "WP-SR1",
+      "title": "Unified stop/budget ledger and in-flight boundary checks",
+      "claims": [
+        "FL-08",
+        "SR-01",
+        "SR-02",
+        "SR-05",
+        "SR-06",
+        "SR-07",
+        "SR-08",
+        "SR-09",
+        "SR-12"
+      ],
+      "surfaces": [
+        "AES/core/contracts/stop-budget.schema.json (new)",
+        "AES/src/aes/stop_policy.py (new)",
+        "AES/src/aes/control_ledger.py:50-314 additive mission_budgets + budget_charges tables",
+        "AES/src/aes/effects_v2.py:281-312 reuse normalize_telemetry/no_progress_guard"
+      ]
+    },
+    {
+      "id": "WP-SR2",
+      "title": "Failure families, owner escalation and runtime audit projection",
+      "claims": [
+        "SR-03",
+        "SR-04",
+        "SR-10",
+        "SR-11"
+      ],
+      "surfaces": [
+        "AES/src/aes/round_guard.py:422-436 additive root_family",
+        "AES/src/aes/purpose.py:14-59 governance route consumption",
+        "AES/src/aes/control_ledger.py:50-314 additive owner_escalations table",
+        "AES/src/aes/loop_audit.py:317-331 optional runtime projection"
+      ]
+    }
+  ]
+}

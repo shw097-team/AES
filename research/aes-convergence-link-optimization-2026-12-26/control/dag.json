@@ -1,0 +1,31 @@
+{
+  "schema": "aes.research_dag.v1",
+  "goal_id": "G-AES-CONVERGENCE-LINK-OPT-20261226",
+  "plan_id": "P-AES-CL-20261226-R1",
+  "revision": 1,
+  "mode": "jit_harness_loop_dynamic_dag",
+  "claim_ceiling": "RESEARCH_AND_PLANNING_ONLY",
+  "nodes": [
+    {"id":"N00","task":"T00-T02","depends_on":[],"status":"in_progress","owner":"main","write_scope":"research/aes-convergence-link-optimization-2026-12-26"},
+    {"id":"N01","task":"T03-T06","depends_on":["N00"],"status":"ready","owner":"lanes","write_scope":"lanes/L1..L4"},
+    {"id":"N02","task":"T07","depends_on":["N00","N01"],"status":"blocked","owner":"main","write_scope":"evidence/verification"},
+    {"id":"N03","task":"T08","depends_on":["N01","N02"],"status":"blocked","owner":"main","write_scope":"deliverables"},
+    {"id":"N04","task":"T09","depends_on":["N01","N02"],"status":"blocked","owner":"main","write_scope":"deliverables"},
+    {"id":"N05","task":"T10","depends_on":["N03","N04"],"status":"blocked","owner":"main","write_scope":"deliverables"},
+    {"id":"N06","task":"T11","depends_on":["N05"],"status":"blocked","owner":"main","write_scope":"deliverables"},
+    {"id":"N07","task":"T12","depends_on":["N05"],"status":"blocked","owner":"main","write_scope":"scripts,evidence/harness"},
+    {"id":"N08","task":"T13","depends_on":["N03","N04","N05","N06","N07"],"status":"blocked","owner":"independent-reviewer","write_scope":"deliverables/INDEPENDENT_REVIEW.md,evidence/review"},
+    {"id":"N09","task":"T14-T16","depends_on":["N08"],"status":"blocked","owner":"main","write_scope":"deliverables,evidence,root docs"}
+  ],
+  "loop_policy": {
+    "max_family_rounds_before_escalation": 2,
+    "max_rework_rounds": 3,
+    "stop_conditions": [
+      "required evidence missing after bounded retry",
+      "external source date or identity cannot be verified",
+      "independent review has unresolved blocking finding",
+      "write-scope conflict with another active session"
+    ]
+  },
+  "revisions": [{"revision":1,"reason":"initial plan after toolchain activation"}]
+}

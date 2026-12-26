@@ -1,0 +1,664 @@
+{
+  "schema_version": 1,
+  "kind": "AES_L2_CODEBASE_SOURCE_MAP",
+  "lane": "L2-codebase",
+  "generated_at": "2026-12-26",
+  "baseline": {
+    "aes_repo": "C:/Projects/Agent_Workspace/AES_Workspace/AES",
+    "aes_head": "037a561499bea62a4024773ab6c2d337cf3d64bd",
+    "aes_version": "1.1.2",
+    "ambp_revision": "2026.12.26-r20-ckrs-0.9.0-fullstack-promotion",
+    "aes_worktree_clean": true,
+    "aes_ckrs_head": "b6f53da",
+    "aes_ckrs_tag": "v0.9.0",
+    "aes_pa_ases_head": "fa3b463",
+    "installed_snapshot": "C:/Projects/Agent_Workspace/AES_Workspace/codex-local-plugins/fullstack-v112-20261226",
+    "installed_snapshot_parity_measurement": {
+      "aes_runtime_vs_repo_src_aes": "51/51 files sha256 equal",
+      "aes_runtime_vs_repo_scripts": "32/32 files sha256 equal",
+      "aes_runtime_vs_repo_AMBP_r20": "62/62 files sha256 equal",
+      "installed_plugin_json": "aes 1.1.2 buildRevision r20-20261226; ckrs 0.9.0 buildRevision r20-20261226"
+    }
+  },
+  "status_legend": {
+    "EXISTS": "對應程式或資料存在於指定檔名行號，可直接讀到",
+    "PARTIAL": "部分存在，或雖有程式但未接進 gate/流程（已有程式 != 已有效落地）",
+    "ABSENT": "本次精確掃描範圍內查無此實作",
+    "INCONCLUSIVE": "唯讀證據不足以判定"
+  },
+  "claims": [
+    {
+      "id": "L2-01",
+      "research_item": "1",
+      "topic": "full-scope gate 位置",
+      "claim": "full-scope gate 有 build/run/finalize 三個子命令，run 對 oracle 全部 EXECUTION case 逐個以 pytest 子行程重跑並整份覆寫 ledger.json/binding.json。",
+      "status": "EXISTS",
+      "code_exists": true,
+      "effectively_landed": "是本輪 r20 收據產生者：evidence/r20/full-scope/acceptance-result.json ok=true mission_accepted=true status=FULL_SCOPE_ACCEPTED；run-summary.json ok=true cases=87 failed=[] subject_files=911。",
+      "evidence": [
+        {"file": "AES/scripts/full_scope_gate.py", "lines": "71-114", "symbol": "cmd_build", "sha256_16": "192147146a6a44ba", "excerpt": "builds scope.json + oracle-lock.json from spec, seals contract_digest"},
+        {"file": "AES/scripts/full_scope_gate.py", "lines": "117-225", "symbol": "cmd_run", "sha256_16": "192147146a6a44ba", "excerpt": "for case in oracle['cases']: ... subprocess.run([python -B -m pytest ... node]); writes ledger.json/binding.json"},
+        {"file": "AES/scripts/full_scope_gate.py", "lines": "163-170", "symbol": "cmd_run", "sha256_16": "192147146a6a44ba", "excerpt": "argv = [sys.executable, '-B', '-m', 'pytest', '-q', '-p', 'no:cacheprovider', node]"},
+        {"file": "AES/scripts/full_scope_gate.py", "lines": "228-254", "symbol": "cmd_finalize", "sha256_16": "192147146a6a44ba", "excerpt": "evaluate_mission_files(...); out = Path(args.out or (evidence / 'acceptance-result.json')); _write(out, result)"},
+        {"file": "AES/src/aes/full_scope.py", "lines": "906-1677", "symbol": "evaluate_execution/evaluate_mission_files", "sha256_16": "4710d8ae7ca21363", "excerpt": "evaluate_execution(... require_review=True ...); evaluate_mission_files loads scope/oracle/ledger/review/binding and optional INTENT-LEDGER.json"},
+        {"file": "AES/AMBP/r20/full_scope/oracle-lock.json", "lines": "whole", "symbol": "cases[87]", "sha256_16": "9c998b0b2ee5d59b", "excerpt": "87 cases, all kind=EXECUTION; test_node files under v1/tests"},
+        {"file": "AES/evidence/r20/full-scope/run-summary.json", "lines": "1-9", "symbol": "run summary", "sha256_16": "474b5da121a0543a", "excerpt": "cases 87, failed [], ok true, subject_digest 220d2ac4..., subject_files 911"}
+      ]
+    },
+    {
+      "id": "L2-02",
+      "research_item": "1",
+      "topic": "full-scope 是否 affected-only / 可跳過",
+      "claim": "full_scope_gate.cmd_run 對全部 oracle case 無 skip/cache/affected-only 分支；subject_digest 覆蓋所有 git-tracked 檔（排除 evidence/release/plugin-dist/gpt-upgrade 與少數名單），任一變更即整包失效。",
+      "status": "ABSENT",
+      "code_exists": true,
+      "effectively_landed": "全有全無失效是既定設計（另見 L2-09 政策）。",
+      "evidence": [
+        {"file": "AES/scripts/full_scope_gate.py", "lines": "46-68", "symbol": "subject_digest", "sha256_16": "192147146a6a44ba", "excerpt": "git ls-files -co --exclude-standard; skip prefixes evidence/ release/ plugin-dist/ gpt-upgrade- ; canonical_digest(entries)"},
+        {"file": "AES/scripts/full_scope_gate.py", "lines": "151-195", "symbol": "cmd_run", "sha256_16": "192147146a6a44ba", "excerpt": "for case in oracle['cases']: ... if case.get('kind') != 'EXECUTION' or not node: ... continue (只有非 EXECUTION 才 NOT_RUN，沒有先前結果重用判斷)"},
+        {"file": "AES/src/aes/full_scope.py", "lines": "1532-1534", "symbol": "evaluate_execution", "sha256_16": "4710d8ae7ca21363", "excerpt": "if subj_calc != binding.get('subject_digest') or ...: errors.append('SUBJECT_TREE_DIGEST_MISMATCH')"},
+        {"file": "AES/src/aes/full_scope.py", "lines": "1459-1469", "symbol": "evaluate_execution", "sha256_16": "4710d8ae7ca21363", "excerpt": "review frozen_scope_digest/candidate_digest/oracle_digest/ledger_digest/plan_revision must equal current binding"}
+      ]
+    },
+    {
+      "id": "L2-03",
+      "research_item": "1",
+      "topic": "manifest-build / verify 位置與全量性",
+      "claim": "delivery manifest 由 evidence.build_manifest 全樹建、verify_manifest 全樹重算 sha256；目前 DELIVERY-MANIFEST.json 列 3577 檔 106,414,275 bytes；另有 evidence-v2 manifest 走 PA 模組。",
+      "status": "EXISTS",
+      "code_exists": true,
+      "effectively_landed": "CI 每次 push/PR 先跑 verify-manifest（validate.yml:26）；release gate claim_release 時再驗一次（release_gate_r16.py:361-372）。",
+      "evidence": [
+        {"file": "AES/src/aes/evidence.py", "lines": "98-136", "symbol": "build_manifest", "sha256_16": "df68ce0f1f1e6e59", "excerpt": "all_files, links = _walk(root); entries.append sha256; manifest includes created_at and files; writes out_path"},
+        {"file": "AES/src/aes/evidence.py", "lines": "139-275", "symbol": "verify_manifest", "sha256_16": "df68ce0f1f1e6e59", "excerpt": "actual_files, links = _walk(root); for rel in actual_files: hash compare/missing/unlisted; ok = not any([errors, missing, unlisted, hash_mismatch, bytes_mismatch, unsafe_paths, duplicates])"},
+        {"file": "AES/src/aes/cli.py", "lines": "523-529,1004-1007", "symbol": "manifest-build/verify-manifest parser+dispatch", "sha256_16": "55839ee299dc7be6", "excerpt": "mb.add_argument --run-dir --out --exclude; mv.add_argument --manifest --run-dir; dispatch to evidence.build_manifest / verify_manifest"},
+        {"file": "AES/DELIVERY-MANIFEST.json", "lines": "whole", "symbol": "AES_DELIVERY_MANIFEST", "sha256_16": "53c5d61f129cab39", "excerpt": "measured file_count=3577 total_bytes=106414275 excluded=[DELIVERY-MANIFEST.json] kind=AES_DELIVERY_MANIFEST"},
+        {"file": "AES/.github/workflows/validate.yml", "lines": "24-26", "symbol": "Verify delivery manifest step", "sha256_16": "404ebe478de14d18", "excerpt": "run: python -B -m aes verify-manifest --manifest DELIVERY-MANIFEST.json --run-dir ."},
+        {"file": "AES/src/aes/cli.py", "lines": "403-421,960-980", "symbol": "evidence-v2 manifest-build/verify", "sha256_16": "55839ee299dc7be6", "excerpt": "evidence-v2 manifest-build/verify dispatch to paases_evidence.build_integration_manifest / verify_integration_manifest"}
+      ]
+    },
+    {
+      "id": "L2-04",
+      "research_item": "1",
+      "topic": "release-gate 位置與覆蓋範圍",
+      "claim": "release gate 為純收據檢查（不跑 pytest、不重讀 r20 full-scope acceptance-result 或 fsar-review），輸出決策 RELEASE_GRANTED_LOCAL_TEST_ENV_ONLY/HOLD_NO_RELEASE/BLOCK；repo 內 r20 收據 decision=RELEASE_GRANTED_LOCAL_TEST_ENV_ONLY errors=[]。",
+      "status": "EXISTS",
+      "code_exists": true,
+      "effectively_landed": "已產出 evidence/r20/delivery/release-gate.json；全檔 grep fsar/full-scope/acceptance-result/ledger.json 僅命中 :208 軸名字串。",
+      "evidence": [
+        {"file": "AES/src/aes/release_gate_r16.py", "lines": "284-445", "symbol": "evaluate_release_gate", "sha256_16": "a1aebe0690f94ccd", "excerpt": "evaluate_release_gate(root, workspace_root, release_grant, claim_release, require_closure)"},
+        {"file": "AES/src/aes/release_gate_r16.py", "lines": "361-372", "symbol": "evaluate_release_gate", "sha256_16": "a1aebe0690f94ccd", "excerpt": "if claim_release: verify_manifest(manifest_path, repo); errors.append DELIVERY_MANIFEST_VERIFY_FAILED"},
+        {"file": "AES/src/aes/release_gate_r16.py", "lines": "178-211", "symbol": "_validate_r17_evidence", "sha256_16": "a1aebe0690f94ccd", "excerpt": "reads AMBP/r17/evidence/R17-SELF-CHECK.json, R17-NEGATIVE-TESTS.json (mutant_count>=30), R17-AUDIT-REPORT.md 15 axes"},
+        {"file": "AES/src/aes/release_gate_r16.py", "lines": "397-424", "symbol": "evaluate_release_gate", "sha256_16": "a1aebe0690f94ccd", "excerpt": "CR/acceptance, closure receipt, installed-e2e summary (evidence/r20|r19|r18|r16 installed-e2e/summary.json), release grant, remote origin"},
+        {"file": "AES/src/aes/release_gate_r16.py", "lines": "431-438", "symbol": "evaluate_release_gate", "sha256_16": "a1aebe0690f94ccd", "excerpt": "decision = RELEASE_GRANTED_LOCAL_TEST_ENV_ONLY if release_allowed else HOLD_NO_RELEASE if hold_ok else BLOCK"},
+        {"file": "AES/scripts/release_gate_r16.py", "lines": "16-37", "symbol": "main", "sha256_16": "c5f5d8044f895099", "excerpt": "argparse --root --workspace-root --release-grant --claim-release --no-require-closure --out; result ok ? 0 : 2"},
+        {"file": "AES/evidence/r20/delivery/release-gate.json", "lines": "1-20", "symbol": "AES_R16_RELEASE_GATE_RECEIPT", "sha256_16": "af8c847cbba7d3ba", "excerpt": "measured decision=RELEASE_GRANTED_LOCAL_TEST_ENV_ONLY errors=[] claim_ceiling=TEST_ENV_ONLY"}
+      ]
+    },
+    {
+      "id": "L2-05",
+      "research_item": "1",
+      "topic": "FSAR 位置與 gate 驗什麼",
+      "claim": "FSAR 是獨立 reviewer 產生的 fsar-review.json（輸入檔），gate 驗 kind/digest 綁定/verdict/covered_outcomes/blocking_findings 真值/intent_fidelity 軸/獨立性欄位/raw_ref digest/snapshot_digest；獨立性欄位為自報值（只排除空字串、PROMPT_ONLY、SELF_DECLARED）。",
+      "status": "EXISTS",
+      "code_exists": true,
+      "effectively_landed": "evidence/r20/full-scope/fsar-review.json verdict=ACCEPT blocking_findings=[] advisory_findings=6 axes=7；raw_ref=evidence/r20/full-scope/fsar-review-raw.md。",
+      "evidence": [
+        {"file": "AES/src/aes/full_scope.py", "lines": "1446-1471", "symbol": "evaluate_execution", "sha256_16": "4710d8ae7ca21363", "excerpt": "if require_review: review.kind == AES_FULL_SCOPE_REVIEW ... verdict in ('ACCEPT','ACCEPTED','PASS') ... FSAR_VERDICT_NOT_ACCEPT"},
+        {"file": "AES/src/aes/full_scope.py", "lines": "1478-1479", "symbol": "evaluate_execution", "sha256_16": "4710d8ae7ca21363", "excerpt": "if review.get('blocking_findings'): errors.append('FSAR_BLOCKING_FINDINGS')"},
+        {"file": "AES/src/aes/full_scope.py", "lines": "1488-1493", "symbol": "evaluate_execution", "sha256_16": "4710d8ae7ca21363", "excerpt": "independent_context is not True or not maker or ctx == maker; mech in ('', 'PROMPT_ONLY', 'SELF_DECLARED') => INDEPENDENCE_UNVERIFIED"},
+        {"file": "AES/src/aes/full_scope.py", "lines": "1498-1526", "symbol": "evaluate_execution", "sha256_16": "4710d8ae7ca21363", "excerpt": "raw_ref/raw_sha256 required; _safe_raw; snapshot-MANIFEST kind AES_FSAR_FROZEN_SNAPSHOT digest compare"},
+        {"file": "AES/evidence/r20/full-scope/fsar-review.json", "lines": "whole", "symbol": "AES_FULL_SCOPE_REVIEW", "sha256_16": "49b669e6cb7a53d0", "excerpt": "verdict ACCEPT; blocking_findings []; advisory_findings 6 (ADV-1..ADV-6); claim_ceiling TEST_ENV_ONLY; isolation_mechanism FRESH_SUBAGENT_READ_ONLY_REVIEW"}
+      ]
+    },
+    {
+      "id": "L2-06",
+      "research_item": "1/7",
+      "topic": "validate_fsar_findings 是否被 gate 呼叫",
+      "claim": "validate_fsar_findings 定義於 full_scope.py:1755-1789（逐 finding 欄位/blocking bool/repair_task_id/raw 存在檢查），但 src/scripts 無任何呼叫者，僅 tests/test_ambp_r11_upgrade.py:628,631 呼叫。",
+      "status": "PARTIAL",
+      "code_exists": true,
+      "effectively_landed": "未接入 evaluate_execution；r20 FSAR 的 advisory_findings 也不經此驗證（full_scope.py 無 advisory_findings 字樣）。",
+      "evidence": [
+        {"file": "AES/src/aes/full_scope.py", "lines": "1755-1789", "symbol": "validate_fsar_findings", "sha256_16": "4710d8ae7ca21363", "excerpt": "for item in findings: ... FSAR_FINDING_FIELD_MISSING / FSAR_FINDING_AFFECTED_OUTCOMES_MISSING / FSAR_FINDING_BLOCKING_FLAG_INVALID / FSAR_FINDING_RAW_MISSING"},
+        {"file": "AES/tests/test_ambp_r11_upgrade.py", "lines": "628,631", "symbol": "validate_fsar_findings usage", "sha256_16": "n/a-not-hashed", "excerpt": "assert full_scope.validate_fsar_findings([good], tasks=tasks, root=ROOT) == [] ; [bad] errors asserted"}
+      ]
+    },
+    {
+      "id": "L2-07",
+      "research_item": "1",
+      "topic": "negative validator 位置與規模",
+      "claim": "validate_r20_negative.py 定義 34 個 hand-listed mutation、複製 r19/r20/core/CKRS 到暫存後逐 mutation 跑 validate_r20.validate；封存收據 R20-NEGATIVE-TESTS.json mutant_count=34 ok=true all_rejected=true。",
+      "status": "EXISTS",
+      "code_exists": true,
+      "effectively_landed": "封存收據存在且與 ADV-1 描述之 sealed 版本相符（6947 bytes, sha256 adb42657...）；本 lane 未執行該檔。",
+      "evidence": [
+        {"file": "AES/AMBP/r20/validation/validate_r20_negative.py", "lines": "55-171", "symbol": "_mutations", "sha256_16": "6790f4670bc65e57", "excerpt": "returns list of 34 (name, fn) pairs from sources_missing ... stale_label"},
+        {"file": "AES/AMBP/r20/validation/validate_r20_negative.py", "lines": "203-231", "symbol": "main", "sha256_16": "6790f4670bc65e57", "excerpt": "rows.append({'mutation': name, 'rejected': rejected, 'detail': detail}); ok = all(...); mutant_count len(rows); receipt_digest sha256 canonical"},
+        {"file": "AES/AMBP/r20/evidence/R20-NEGATIVE-TESTS.json", "lines": "whole", "symbol": "AES_AMBP_R20_NEGATIVE_TESTS", "sha256_16": "adb426579d7c75fe", "excerpt": "measured 6947 bytes; ok true; mutant_count 34"}
+      ]
+    },
+    {
+      "id": "L2-08",
+      "research_item": "1",
+      "topic": "secret scan 位置與全量性",
+      "claim": "secret_scan.py 掃全 repo 文字檔與 .zip 文字成員、含本地 token 確值比對；token 路徑硬編碼 Windows 絕對路徑；r20 收據 files_scanned=9438 zip_members_scanned=6071 findings_count=0 exact_token_check=CHECKED ok=true。",
+      "status": "EXISTS",
+      "code_exists": true,
+      "effectively_landed": "evidence/r20/security/secret-scan.json 存在且 ok=true；但換機器（無該 TOKEN_PATH）會使 exact_token_check=TOKEN_UNAVAILABLE → ok=False（:123 需 exact_token_checked）。",
+      "evidence": [
+        {"file": "AES/scripts/secret_scan.py", "lines": "17-33", "symbol": "DEFAULT_OUT / TOKEN_PATH / PATTERNS", "sha256_16": "68b9494c9d7e0fe3", "excerpt": "TOKEN_PATH = Path(r'C:\\Projects\\Agent_Workspace\\API KEY\\GITHUB-REPO_SHW097-4.txt'); DEFAULT_OUT = ROOT / evidence/security/secret-scan.json"},
+        {"file": "AES/scripts/secret_scan.py", "lines": "76-111", "symbol": "main scan loop", "sha256_16": "68b9494c9d7e0fe3", "excerpt": "for p in sorted(ROOT.rglob('*')): ... .zip members read/scan; text suffixes scanned; skipped list"},
+        {"file": "AES/scripts/secret_scan.py", "lines": "112-129", "symbol": "main result", "sha256_16": "68b9494c9d7e0fe3", "excerpt": "ok = len(findings) == 0 and exact_token_checked; out.write_text; return 0 if ok else 3"},
+        {"file": "AES/evidence/r20/security/secret-scan.json", "lines": "whole", "symbol": "AES_SECRET_SCAN", "sha256_16": "91ee180ecc8b40d2", "excerpt": "measured ok=True findings_count=0 files_scanned=9438 zip_members_scanned=6071 exact_token_check=CHECKED"}
+      ]
+    },
+    {
+      "id": "L2-09",
+      "research_item": "1",
+      "topic": "每小改重跑全套：政策與實構",
+      "claim": "AGENTS.md 與 HANDOFF.md 明文規定任何 subject 變更需重跑 fresh FSAR + full-scope ledger + r20 anchor + manifests + secret scan + readback；程式面無任何 diff 範圍縮減。",
+      "status": "EXISTS",
+      "code_exists": true,
+      "effectively_landed": "政策文字與 gate 全量結構一致（見 L2-01/02/03/08）。",
+      "evidence": [
+        {"file": "AES/AGENTS.md", "lines": "25", "symbol": "Non-negotiable rules #8", "sha256_16": "069bad3802257ab9", "excerpt": "Any subject change invalidates sealed r20 review/audit/release evidence. Re-run fresh independent FSAR review, full-scope ledger, r20 anchor, manifests, secret scan and readback."},
+        {"file": "AES/HANDOFF.md", "lines": "39-41", "symbol": "Next-session rules #3", "sha256_16": "77501ee683dcbfd6", "excerpt": "Any source/test/profile/docs change after r20 seal requires fresh full-scope execution, independent FSAR review, r20 anchor, manifests, secret scan, release gate and remote readback."},
+        {"file": "AES/README.md", "lines": "49-60", "symbol": "Verify block", "sha256_16": "7425afcb19f0ce82", "excerpt": "9-command verify block incl full_scope_gate run / release_gate / verify_release_readback"}
+      ]
+    },
+    {
+      "id": "L2-10",
+      "research_item": "2",
+      "topic": "affected-only / 傳遞依賴選取（驗證面）",
+      "claim": "src/scripts/.github/docs 無以依賴圖或 affected 子圖選取 oracle/測試/manifest 子集的實作；搜尋 affected-only/transitive/incremental/content-address/receipt cache/two-stage 僅命中名義相近但不同用途的符號。",
+      "status": "ABSENT",
+      "code_exists": false,
+      "effectively_landed": "唯一真實傳遞失效在 plan_registry（L2-11），不接驗證選取。",
+      "evidence": [
+        {"file": "AES/scripts/full_scope_gate.py", "lines": "151-195", "symbol": "cmd_run", "sha256_16": "192147146a6a44ba", "excerpt": "no condition selects subset; all EXECUTION cases run"},
+        {"file": "AES/src/aes/full_scope.py", "lines": "633,1029,1036,1038,1279,1283", "symbol": "SCOPE_REVISION_NOT_INCREMENTAL", "sha256_16": "4710d8ae7ca21363", "excerpt": "only scope_revision must be monotonic increment (not affected-only test selection)"},
+        {"file": "AES/src/aes/closure.py", "lines": "458-463", "symbol": "governance_route affected_scope", "sha256_16": "n/a-not-hashed", "excerpt": "affected_scope = route.get('blocks', []) for OWNER_DECISION_IF_SCOPE_CHANGES only"},
+        {"file": "AES/src/aes/purpose.py", "lines": "24,33-41", "symbol": "governance_route/capability route", "sha256_16": "n/a-not-hashed", "excerpt": "affected = item.get('affected_scope') ... BLOCK_AFFECTED_SCOPE / REPAIR_INTERNAL / DEGRADE_SCOPED_LIMITED"}
+      ]
+    },
+    {
+      "id": "L2-11",
+      "research_item": "2",
+      "topic": "計畫修訂的 task 級傳遞失效（唯一相關實作）",
+      "claim": "_invalidated_tasks 以 children 圖 BFS 求所有下游 task；revise_plan 將 affected task_results 失效、把 terminal 且未受影響的結果帶到新 revision（EARLIEST_AFFECTED_STAGE_CLOSURE）。",
+      "status": "EXISTS",
+      "code_exists": true,
+      "effectively_landed": "僅作用於 plan revision 的 task_results 帳本；不影響 full_scope oracle / manifest / secret scan 選取（與 L2-10 互補）。",
+      "evidence": [
+        {"file": "AES/src/aes/plan_registry.py", "lines": "321-339", "symbol": "_invalidated_tasks", "sha256_16": "113294233a071ad0", "excerpt": "children.setdefault(dep, set()).add(task_id); impacted=set(changed); BFS while stack: children -> impacted"},
+        {"file": "AES/src/aes/plan_registry.py", "lines": "388-450", "symbol": "revise_plan", "sha256_16": "113294233a071ad0", "excerpt": "affected_set=set(invalidated); unaffected_rows = [r for r in old_results if task_id not in affected_set]; terminal_results={'APPLIED','MERGED','ACCEPTED','DONE'}"},
+        {"file": "AES/src/aes/plan_registry.py", "lines": "489-497", "symbol": "revise_plan return", "sha256_16": "113294233a071ad0", "excerpt": "unaffected_tasks ... policy EARLIEST_AFFECTED_STAGE_CLOSURE"}
+      ]
+    },
+    {
+      "id": "L2-12",
+      "research_item": "2",
+      "topic": "content-addressed 收據快取",
+      "claim": "無任何驗證執行結果快取（輸入 hash 未變即重用收據/跳過重跑）；所有 reused:True 分支只是同一 digest 的重複寫入請求回傳既有 receipt（activation/delegation/handoff 冪等）。",
+      "status": "ABSENT",
+      "code_exists": false,
+      "effectively_landed": "無 cache index、無 LF/CRLF key 正規化、無跨 revision 收據重用。",
+      "evidence": [
+        {"file": "AES/src/aes/orchestrator.py", "lines": "220-230", "symbol": "activate reused branch", "sha256_16": "eca1c95c80c6fb68", "excerpt": "return {'ok': True, 'activation': json.loads(row['receipt_json']), 'reused': True}"},
+        {"file": "AES/src/aes/orchestrator.py", "lines": "936-945", "symbol": "record_delegation reused branch", "sha256_16": "eca1c95c80c6fb68", "excerpt": "return {'ok': True, 'delegation': json.loads(drow['receipt_json']), 'reused': True}"},
+        {"file": "AES/src/aes/research_adapter.py", "lines": "490-496", "symbol": "collect_handoff reused branch", "sha256_16": "3a46feb08f1fef9a", "excerpt": "if prior['handoff_digest'] == handoff['handoff_digest']: return {'ok': True, 'handoff': ..., 'reused': True}"},
+        {"file": "AES/src/aes/delegation.py", "lines": "131-135", "symbol": "register delegation reused branch", "sha256_16": "n/a-not-hashed", "excerpt": "if existing['digest'] == fields['digest']: return {'ok': True, ..., 'reused': True} else DELEGATION_CONFLICT"}
+      ]
+    },
+    {
+      "id": "L2-13",
+      "research_item": "2",
+      "topic": "兩段式 gate",
+      "claim": "無輕/重兩段式 gate 或 doc-only 輕通道；CI 對所有 push main 與 PR 無 paths 過濾執行同一組 steps（verify-manifest → CKRS checkout → pip install → pytest → version/doctor）。",
+      "status": "ABSENT",
+      "code_exists": false,
+      "effectively_landed": "所有變更走同一全量流程。",
+      "evidence": [
+        {"file": "AES/.github/workflows/validate.yml", "lines": "3-8", "symbol": "on", "sha256_16": "404ebe478de14d18", "excerpt": "on: push: branches [main]; pull_request; workflow_dispatch (no paths filter)"},
+        {"file": "AES/.github/workflows/validate.yml", "lines": "20-45", "symbol": "jobs.validate.steps", "sha256_16": "404ebe478de14d18", "excerpt": "verify-manifest -> checkout CKRS zip (sha256 check) -> pip install --require-hashes -> pytest -> aes version -> aes doctor"},
+        {"file": "AES/.github/workflows/aes-global-p8-candidate.yml", "lines": "1-40", "symbol": "p8-candidate", "sha256_16": "n/a-not-hashed", "excerpt": "candidate-only workflow same steps; not required check"}
+      ]
+    },
+    {
+      "id": "L2-14",
+      "research_item": "2",
+      "topic": "失效傳播粒度",
+      "claim": "驗證面的失效傳播是全有全無：subject_digest 或任何綁定 digest 不同即整份 review/ledger 不接受（SUBJECT_TREE_DIGEST_MISMATCH、STALE_REVIEW_DENIED 等），無部分子圖失效。",
+      "status": "PARTIAL",
+      "code_exists": true,
+      "effectively_landed": "規劃面（plan_registry）有 task 級傳遞；驗證面只有全有全無。",
+      "evidence": [
+        {"file": "AES/src/aes/full_scope.py", "lines": "1532-1534", "symbol": "evaluate_execution", "sha256_16": "4710d8ae7ca21363", "excerpt": "SUBJECT_TREE_DIGEST_MISMATCH"},
+        {"file": "AES/src/aes/full_scope.py", "lines": "1459-1469", "symbol": "evaluate_execution", "sha256_16": "4710d8ae7ca21363", "excerpt": "REVIEW_SUBJECT_BINDING_MISSING / REVIEW_SCOPE_MISMATCH / STALE_REVIEW_DENIED / REVIEW_LEDGER_MISMATCH / REVIEW_PLAN_REVISION_MISMATCH"},
+        {"file": "AES/scripts/full_scope_gate.py", "lines": "46-68", "symbol": "subject_digest", "sha256_16": "192147146a6a44ba", "excerpt": "whole-tree canonical digest"}
+      ]
+    },
+    {
+      "id": "L2-15",
+      "research_item": "2",
+      "topic": "增量 manifest",
+      "claim": "無增量 manifest：build_manifest 每次重建全部 entries 並寫入 created_at；verify_manifest 每次對全樹重算。",
+      "status": "ABSENT",
+      "code_exists": false,
+      "effectively_landed": "每次重跑全量 3577 檔雜湊。",
+      "evidence": [
+        {"file": "AES/src/aes/evidence.py", "lines": "111-133", "symbol": "build_manifest", "sha256_16": "df68ce0f1f1e6e59", "excerpt": "all_files, links = _walk(root); for rel,p in all_files.items(): entries.append(...); manifest includes created_at; write_text full JSON"},
+        {"file": "AES/src/aes/evidence.py", "lines": "235-249", "symbol": "verify_manifest", "sha256_16": "df68ce0f1f1e6e59", "excerpt": "actual_files, links = _walk(root); for rel,p: read_bytes sha256 compare"}
+      ]
+    },
+    {
+      "id": "L2-16",
+      "research_item": "3",
+      "topic": "validate_r20_negative.py 原地覆寫封存 advisory 的具體行",
+      "claim": "OUT 常數指向封存路徑 AMBP/r20/evidence/R20-NEGATIVE-TESTS.json（:16），main 末尾 _write(OUT, doc)（:228）原地覆寫；temp 路徑（:185-187）與例外訊息（:211-216）可能進入 detail 使收據不可重現；R20-SELF-CHECK 的 mirror tree digest 排除此檔（validate_r20.py:118-119）故覆寫不會被 mirror 檢查抓到。",
+      "status": "EXISTS",
+      "code_exists": true,
+      "effectively_landed": "已由 FSAR 記錄為 ADV-1（ADVISORY），reviewer 以 mirror 副本還原封存 bytes；本 lane 只讀量測封存檔 6947 bytes、sha256 前 16 adb426579d7c75fe，未執行該檔。",
+      "evidence": [
+        {"file": "AES/AMBP/r20/validation/validate_r20_negative.py", "lines": "14-16", "symbol": "OUT", "sha256_16": "6790f4670bc65e57", "excerpt": "REPO = Path(__file__).resolve().parents[3]; R20 = REPO / 'AMBP/r20'; OUT = R20 / 'evidence/R20-NEGATIVE-TESTS.json'"},
+        {"file": "AES/AMBP/r20/validation/validate_r20_negative.py", "lines": "31-33", "symbol": "_write", "sha256_16": "6790f4670bc65e57", "excerpt": "p.write_text(json.dumps(obj, ensure_ascii=False, indent=2, sort_keys=True) + '\\n', encoding='utf-8', newline='\\n')"},
+        {"file": "AES/AMBP/r20/validation/validate_r20_negative.py", "lines": "184-187", "symbol": "main", "sha256_16": "6790f4670bc65e57", "excerpt": "validator = _load_validator(); tmp_root = REPO.parent / 'tmp'; base = Path(tempfile.mkdtemp(prefix='r20neg-', dir=str(tmp_root)))"},
+        {"file": "AES/AMBP/r20/validation/validate_r20_negative.py", "lines": "211-216", "symbol": "main detail", "sha256_16": "6790f4670bc65e57", "excerpt": "detail = ','.join(res.get('errors') or [])[:300]; except Exception as exc: detail = f'EXCEPTION:{type(exc).__name__}:{exc}'[:300]"},
+        {"file": "AES/AMBP/r20/validation/validate_r20_negative.py", "lines": "225-228", "symbol": "main write", "sha256_16": "6790f4670bc65e57", "excerpt": "doc['receipt_digest'] = hashlib.sha256(...).hexdigest(); _write(OUT, doc)"},
+        {"file": "AES/AMBP/r20/validation/validate_r20.py", "lines": "116-120", "symbol": "validate mirror tree_digest", "sha256_16": "5525f0edd3ffc73e", "excerpt": "tree, count = _tree_digest(r20, {'MIRROR-SYNC.json', 'R20-SELF-CHECK.json', 'R20-NEGATIVE-TESTS.json'})"},
+        {"file": "AES/evidence/r20/full-scope/fsar-review.json", "lines": "advisory_findings[0]", "symbol": "ADV-1", "sha256_16": "49b669e6cb7a53d0", "excerpt": "validate_r20_negative.py writes its receipt to the sealed repo path ... overwrites the sealed 6947-byte receipt (sha256 adb42657...) with a different 6819-byte receipt ... Harness should write to a temp/out path"},
+        {"file": "AES/AMBP/r20/evidence/R20-NEGATIVE-TESTS.json", "lines": "whole", "symbol": "sealed artifact", "sha256_16": "adb426579d7c75fe", "excerpt": "measured 6947 bytes on disk at HEAD 037a561"}
+      ]
+    },
+    {
+      "id": "L2-17",
+      "research_item": "3",
+      "topic": "validate_r20.py 本身唯讀性與實跑結果",
+      "claim": "validate_r20.py 只在 argparse 提供 --out 且非 None 時才寫檔；不帶 --out 僅 print JSON。本 lane 實跑 validate_r20.py --root . 回傳 exit 0 ok=true status=PASS errors=[]，跑後 git status 乾淨。",
+      "status": "EXISTS",
+      "code_exists": true,
+      "effectively_landed": "validator 唯讀；破壞點只在 negative harness（L2-16）。",
+      "evidence": [
+        {"file": "AES/AMBP/r20/validation/validate_r20.py", "lines": "203-215", "symbol": "main", "sha256_16": "5525f0edd3ffc73e", "excerpt": "ap.add_argument('--out', default=None); res = validate(args.root); if args.out: p.write_text(...); print(json.dumps(res,...)); return 0 if res.get('ok') else 1"},
+        {"file": "AES/AMBP/r20/validation/validate_r20.py", "lines": "50-200", "symbol": "validate", "sha256_16": "5525f0edd3ffc73e", "excerpt": "pure reads + imports (intent_binding_v1, paases_bridge, binding_v1, pa_ases.compiler_v1); no writes"}
+      ]
+    },
+    {
+      "id": "L2-18",
+      "research_item": "4",
+      "topic": "R20-GAP-REGISTER 資料完整性與 lane 對帳（資料面）",
+      "claim": "R20-GAP-REGISTER.json finding_count=37，37 筆 id 集合與三份 lane 來源（10+15+12）完全相同、無缺無多；每筆欄位 id/severity/title/evidence/expected/observed/recommendation/lane/source_report/status，37 筆 status 全為單一字串 REMEDIATED_OR_DISPOSITIONED_R20，無逐筆 remediation 憑證欄位；severity 大小寫混用（critical 2/high 19/medium 11/low 3/INFO 2）。",
+      "status": "EXISTS",
+      "code_exists": true,
+      "effectively_landed": "資料在場且本輪無丟項；但「每筆有處置證據」無法由本檔佐證（只有統一 status 字串）。",
+      "evidence": [
+        {"file": "AES/AMBP/r20/evidence/R20-GAP-REGISTER.json", "lines": "whole", "symbol": "AMBP_R20_GAP_REGISTER", "sha256_16": "e4485778e1b079fd", "excerpt": "finding_count 37; fields id,severity,title,evidence,expected,observed,recommendation,lane,source_report,status; status all REMEDIATED_OR_DISPOSITIONED_R20"},
+        {"file": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_a_ckrs/Lane_A_Findings.json", "lines": "findings[10]", "symbol": "Lane A findings", "sha256_16": "n/a-not-hashed", "excerpt": "ids LA-001..LA-010 (10)"},
+        {"file": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_b_aes/Lane_B_Findings.json", "lines": "findings[15]", "symbol": "Lane B findings", "sha256_16": "n/a-not-hashed", "excerpt": "ids LB-01..LB-15 (15)"},
+        {"file": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_c_hygiene/Lane_C_Findings.json", "lines": "findings[12]", "symbol": "Lane C findings", "sha256_16": "n/a-not-hashed", "excerpt": "ids LC-01..LC-12 (12)"},
+        {"file": "AES/AMBP/r20/evidence/R20-AUDIT-REPORT.md", "lines": "1-25", "symbol": "AMBP r20 Audit Report", "sha256_16": "7e6168a157d2cda8", "excerpt": "Consolidated findings: 37 (lanes A/B/C)."}
+      ]
+    },
+    {
+      "id": "L2-19",
+      "research_item": "4",
+      "topic": "finding 登記冊對帳的 gate 機制",
+      "claim": "無自動對帳：validate_r20.py 不讀 R20-GAP-REGISTER/R20-AUDIT-REPORT/R20-NEGATIVE-TESTS；intent_audit_v1 的 destructive_gap 只做 dict 且有 findings 或 ok 非 None 的形狀檢查；run_final_audit 在 src/scripts 無呼叫者（僅 tests 用），CLI 無入口。",
+      "status": "ABSENT",
+      "code_exists": true,
+      "effectively_landed": "未落地為 gate 不變量；登記冊完整性目前靠人工/獨立 lane。",
+      "evidence": [
+        {"file": "AES/AMBP/r20/validation/validate_r20.py", "lines": "50-200", "symbol": "validate", "sha256_16": "5525f0edd3ffc73e", "excerpt": "no reference to GAP-REGISTER / NEGATIVE-TESTS / AUDIT-REPORT / SOURCE-MANIFEST (whole-file read)"},
+        {"file": "AES/src/aes/intent_audit_v1.py", "lines": "242-245", "symbol": "_audit_evidence_errors destructive_gap", "sha256_16": "0418d0fd4c00ee8d", "excerpt": "doc = load(); if not isinstance(doc, dict) or not (doc.get('findings') or doc.get('ok') is not None): errors.append('DESTRUCTIVE_GAP_EVIDENCE_INVALID')"},
+        {"file": "AES/src/aes/intent_audit_v1.py", "lines": "316-362", "symbol": "run_final_audit", "sha256_16": "0418d0fd4c00ee8d", "excerpt": "class_evidence destructive_gap -> AMBP/r20/evidence/R20-GAP-REGISTER.json; called only from tests"},
+        {"file": "AES/src/aes/cli.py", "lines": "574-586,1077-1080", "symbol": "loop audit CLI", "sha256_16": "55839ee299dc7be6", "excerpt": "only loop_audit.audit_loop is wired; no intent_audit_v1 entrypoint"}
+      ]
+    },
+    {
+      "id": "L2-20",
+      "research_item": "5",
+      "topic": "CKRS jit-advance 產物驗證",
+      "claim": "jit-advance 對 --artifact 驗路徑安全、存在、sha256；--evidence-ref 只記錄不驗存在；DONE 只要求 depends_on 前置完成，允許零 artifact/evidence 標 DONE。",
+      "status": "PARTIAL",
+      "code_exists": true,
+      "effectively_landed": "artifact 驗證可用；evidence-ref 與 DONE 無產物要求。",
+      "evidence": [
+        {"file": "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/jit.py", "lines": "306-322", "symbol": "cmd_jit_advance argparse", "sha256_16": "222589fd24582a02", "excerpt": "--state-file required; --node required; --status required choices READY/DONE/SKIPPED/BLOCKED/NOT_TRIGGERED; --evidence-ref append; --artifact append (both optional)"},
+        {"file": "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/jit.py", "lines": "356-364", "symbol": "cmd_jit_advance DONE gate", "sha256_16": "222589fd24582a02", "excerpt": "if ns.status in TERMINAL: missing = [d for d in node.depends_on if not _dep_satisfied(...)]; if missing: raise CliError('DEPENDENCY_NOT_DONE')"},
+        {"file": "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/jit.py", "lines": "391-393", "symbol": "cmd_jit_advance evidence_refs", "sha256_16": "222589fd24582a02", "excerpt": "refs = list(node.get('evidence_refs') or []); refs.extend(ns.evidence_ref); node['evidence_refs'] = refs (no file check)"},
+        {"file": "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/jit.py", "lines": "396-415", "symbol": "cmd_jit_advance artifact check", "sha256_16": "222589fd24582a02", "excerpt": "if not target.is_file(): raise CliError('ARTIFACT_MISSING'); artifact_rows.append({'path': rel, 'sha256': sha256_bytes(target.read_bytes()), ...})"}
+      ]
+    },
+    {
+      "id": "L2-21",
+      "research_item": "5",
+      "topic": "AES orchestrate 產物/收據驗證",
+      "claim": "verify-grant 回傳 exit_code 2 on DENY；verify-accept 驗 test_raw_ref 存在且 hash 相符；record-result 若傳路徑則驗存在與 sha256，但接受純 JSON object 不要求任何交付物；effects_v2.reconcile_effect 的 evidence_ref 只檢非空字串。",
+      "status": "PARTIAL",
+      "code_exists": true,
+      "effectively_landed": "收據邊界嚴格（ticket/grant 狀態機），但交付物存在性只在 verify-accept 的 test_raw 有。",
+      "evidence": [
+        {"file": "AES/src/aes/orchestrator.py", "lines": "831-911", "symbol": "record_result", "sha256_16": "eca1c95c80c6fb68", "excerpt": "if isinstance(raw_result,(str,Path)): if not p.is_file(): RESULT_FILE_MISSING ... else: obj = raw_result; digest = canonical_digest(obj); requires ticket state GRANTED"},
+        {"file": "AES/src/aes/orchestrator.py", "lines": "1048-1090", "symbol": "verify_accept", "sha256_16": "eca1c95c80c6fb68", "excerpt": "test_raw = _resolve_ref(acc['test_raw_ref'], ...); test_raw_digest = sha256(test_raw.read_bytes()); if acc['test_raw_sha256'] != test_raw_digest: ..."},
+        {"file": "AES/src/aes/orchestrator.py", "lines": "669,708", "symbol": "verify_grant", "sha256_16": "eca1c95c80c6fb68", "excerpt": "decision = 'ALLOW' if not reasons else 'DENY'; return {..., 'ok': decision == 'ALLOW', 'exit_code': 0 if decision == 'ALLOW' else 2}"},
+        {"file": "AES/src/aes/effects_v2.py", "lines": "241-262", "symbol": "reconcile_effect", "sha256_16": "34ea098f39cfdc30", "excerpt": "evidence_ref = require_str(evidence_ref, 'EVIDENCE_REQUIRED', 'evidence_ref'); UPDATE effect_attempts SET state=?, evidence_ref=? (no file check)"},
+        {"file": "AES/src/aes/cli.py", "lines": "859-912,1102-1104", "symbol": "orchestrate dispatch", "sha256_16": "55839ee299dc7be6", "excerpt": "verify-grant -> orchestrator.verify_grant; record-result -> record_result; main returns int(result['exit_code'])"}
+      ]
+    },
+    {
+      "id": "L2-22",
+      "research_item": "5",
+      "topic": "治理命令實際 usage（程式路徑與 r20 證據）",
+      "claim": "AES 程式只以 subprocess 呼叫 CKRS brief 與 jit-init（research_adapter.py:98-113），不呼叫 jit-advance/jit-status；之後 collect_handoff 直接讀檔並要求 CKRS jit-state status=COMPLETE 與必要節點 DONE。evidence/r20 無 sqlite/db 檔，也無 jit-advance/orchestrate grant/verify-grant 字樣。",
+      "status": "INCONCLUSIVE",
+      "code_exists": true,
+      "effectively_landed": "程式面：AES 不驅動 jit-advance（外部代理自行呼叫）。r20 收據面：看不到治理命令使用痕跡；會話層實際 usage 屬 L1-session lane。",
+      "evidence": [
+        {"file": "AES/src/aes/research_adapter.py", "lines": "98-113", "symbol": "create_request", "sha256_16": "3a46feb08f1fef9a", "excerpt": "subprocess [script, 'brief', ...]; subprocess [script, 'jit-init', '--brief-file', brief, '--out', out]"},
+        {"file": "AES/src/aes/ckrs_v050_bridge.py", "lines": "487-494", "symbol": "verify_and_bind", "sha256_16": "45477a016d2a56da", "excerpt": "if jit.kind != 'OutcomeJitDag' or jit.status != 'COMPLETE': raise ...; for node_id in REQUIRED_DONE_NODES: ..."},
+        {"file": "AES/src/aes/research_adapter.py", "lines": "362-392", "symbol": "collect_handoff", "sha256_16": "3a46feb08f1fef9a", "excerpt": "root.is_dir() check; _legacy_artifacts reject; binding = ckrs_v050_bridge.verify_and_bind(root, mission_id, goal_digest, plan_digest)"},
+        {"file": "AES/evidence/r20", "lines": "directory listing", "symbol": "no *.db/*.sqlite/*.sqlite3", "sha256_16": "n/a", "excerpt": "measured: recursive file scan of evidence/r20 returned no sqlite/db files; grep of evidence/r20 json/md for jit-advance|orchestrate grant|verify-grant|jit_advance returned 0 hits"}
+      ]
+    },
+    {
+      "id": "L2-23",
+      "research_item": "5",
+      "topic": "治理命令摩擦（程式面計數）",
+      "claim": "orchestrate 16 個子命令全部要求 --state（無預設 state 路徑）；ticket/grant/acceptance/reviewer/host-receipt/ckrs-binding/raw-result 皆為外部檔案參數需手動串接；activate 需 state/mission/mode/lanes 四必要旗標且 host-receipt 由 profile require_host_receipt_for_modes 強制；effect-begin 11 個必要旗標。",
+      "status": "EXISTS",
+      "code_exists": true,
+      "effectively_landed": "屬介面設計事實；未量測代理實際失敗率（INCONCLUSIVE）。",
+      "evidence": [
+        {"file": "AES/src/aes/cli.py", "lines": "275-367", "symbol": "orchestrate subparsers", "sha256_16": "55839ee299dc7be6", "excerpt": "activate/next/record-event/grant/verify-grant/record-result/record-delegation/merge/verify-accept/stop/route/effect-begin/effect-complete/effect-unknown/effect-reconcile/effect-status; --state required on all 16"},
+        {"file": "AES/src/aes/cli.py", "lines": "277-288", "symbol": "orchestrate activate args", "sha256_16": "55839ee299dc7be6", "excerpt": "--state required --mission required --mode required choices M0..M4 --lanes required --goal-binding default None --host-receipt default None --ckrs-binding default None --ckrs-full flag"},
+        {"file": "AES/src/aes/cli.py", "lines": "301-319", "symbol": "grant / verify-grant / record-result args", "sha256_16": "55839ee299dc7be6", "excerpt": "grant --state --ticket; verify-grant --state --grant --task-id --lane-id --write-scope append required; record-result --state --ticket --raw-result required"},
+        {"file": "AES/src/aes/cli.py", "lines": "343-355", "symbol": "effect-begin args", "sha256_16": "55839ee299dc7be6", "excerpt": "--state --mission --scope --goal-digest --operation --target --semantic-input-digest --plan-revision --round --lane --nonce (11 required)"},
+        {"file": "AES/src/aes/orchestrator.py", "lines": "173-188", "symbol": "activate required receipts", "sha256_16": "eca1c95c80c6fb68", "excerpt": "M3 with plan_available False -> STRICT_NATIVE_PLAN_REQUIRED; req_host and hr is None -> ACTIVATION_REQUIRED; ckrs_full and cb is None -> CKRS_BINDING_REQUIRED"},
+        {"file": "AES/src/aes/cli.py", "lines": "868-874", "symbol": "next writes ticket to --out", "sha256_16": "55839ee299dc7be6", "excerpt": "if res.get('ticket') is not None: _write_out(res['ticket'], args.out)"}
+      ]
+    },
+    {
+      "id": "L2-24",
+      "research_item": "5",
+      "topic": "orchestrate 實際 usage（r20 evidence）",
+      "claim": "evidence/r20 與 AMBP/r20 無 orchestrate state DB 或治理命令收據字樣；無法從 repo 判定會話層實際呼叫次數。",
+      "status": "INCONCLUSIVE",
+      "code_exists": false,
+      "effectively_landed": "交由 L1-session lane 判定；本 lane 只記錄 repo 無痕跡。",
+      "evidence": [
+        {"file": "AES/evidence/r20", "lines": "directory", "symbol": "no sqlite/db", "sha256_16": "n/a", "excerpt": "Get-ChildItem -Recurse -Include *.sqlite,*.db,*.sqlite3 returned empty; grep jit-advance|orchestrate grant|verify-grant|jit_advance in *.json,*.md returned empty"}
+      ]
+    },
+    {
+      "id": "L2-25",
+      "research_item": "6",
+      "topic": "FULL_SCOPE_ACCEPTED 是否 gate 寫入",
+      "claim": "evidence/r20/full-scope/acceptance-result.json 由 full_scope_gate.cmd_finalize 依 evaluate_mission_files 計算結果寫入；status/ok/mission_accepted 由 full_scope.py:1653 決定。",
+      "status": "EXISTS",
+      "code_exists": true,
+      "effectively_landed": "封存收據 ok=true mission_accepted=true status=FULL_SCOPE_ACCEPTED errors=[]。",
+      "evidence": [
+        {"file": "AES/scripts/full_scope_gate.py", "lines": "228-254", "symbol": "cmd_finalize", "sha256_16": "192147146a6a44ba", "excerpt": "result = full_scope.evaluate_mission_files(...); out = Path(args.out or (evidence / 'acceptance-result.json')); _write(out, result)"},
+        {"file": "AES/src/aes/full_scope.py", "lines": "1653", "symbol": "evaluate_execution result", "sha256_16": "4710d8ae7ca21363", "excerpt": "'ok': ok, 'mission_accepted': ok, 'status': 'FULL_SCOPE_ACCEPTED' if ok else 'FAIL_CLOSED'"},
+        {"file": "AES/evidence/r20/full-scope/acceptance-result.json", "lines": "whole", "symbol": "AES_FULL_SCOPE_ACCEPTANCE_RESULT", "sha256_16": "3e24f05439c5392e", "excerpt": "authority EXECUTION; claim_ceiling TEST_ENV_ONLY; errors []; mission_accepted true; ok true; status FULL_SCOPE_ACCEPTED"}
+      ]
+    },
+    {
+      "id": "L2-26",
+      "research_item": "6",
+      "topic": "FSAR ACCEPT verdict 是人工作者或 gate 產生",
+      "claim": "fsar-review.json 的 verdict=ACCEPT 是 reviewer lane 產生的輸入檔；gate 只讀取並驗一致性，不產生 verdict；獨立性欄位自報。",
+      "status": "EXISTS",
+      "code_exists": true,
+      "effectively_landed": "fsar-review.json 封存於 evidence/r20/full-scope/，raw reviewer 原稿 fsar-review-raw.md 亦在。",
+      "evidence": [
+        {"file": "AES/src/aes/full_scope.py", "lines": "1446-1471", "symbol": "evaluate_execution review branch", "sha256_16": "4710d8ae7ca21363", "excerpt": "review comes from fsar-review.json argument; FSAR_VERDICT_NOT_ACCEPT if verdict not in ACCEPT/ACCEPTED/PASS"},
+        {"file": "AES/evidence/r20/full-scope/fsar-review.json", "lines": "whole", "symbol": "verdict/reviewer_context_id/independent_context/isolation_mechanism", "sha256_16": "49b669e6cb7a53d0", "excerpt": "verdict ACCEPT; reviewer_context_id fresh-fsar-r20-promotion-20261226-03; isolation_mechanism FRESH_SUBAGENT_READ_ONLY_REVIEW; independent_context true"}
+      ]
+    },
+    {
+      "id": "L2-27",
+      "research_item": "6",
+      "topic": "RELEASED 字串是否 gate 自動寫入",
+      "claim": "RELEASED_V1_1_2_AMBP_R20_MAIN_LOCAL_TEST_ENV_ONLY 不是任何 gate 計算後寫入：它是 src/aes/__init__.py:16 的常數、build_gpt_release.py 的硬編碼模板與 README/CLOSEOUT/HANDOFF 人工文件、R20-CLOSURE-RECEIPT.json 的輸入欄位（repo 內無產生此 receipt 的程式）；release gate 只輸出自己的決策枚舉到收據 JSON。",
+      "status": "PARTIAL",
+      "code_exists": true,
+      "effectively_landed": "gate 產生的只有 acceptance-result.json 與 release-gate.json 決策；release_status 文件欄位是人工/常數。",
+      "evidence": [
+        {"file": "AES/src/aes/__init__.py", "lines": "16", "symbol": "RELEASE_STATUS", "sha256_16": "23fd40f4e1a0dcfe", "excerpt": "RELEASE_STATUS = 'RELEASED_V1_1_2_AMBP_R20_MAIN_LOCAL_TEST_ENV_ONLY'"},
+        {"file": "AES/scripts/build_gpt_release.py", "lines": "72,125,159,178", "symbol": "hardcoded release_status strings", "sha256_16": "n/a-not-hashed", "excerpt": "release_status: RELEASED_V1_1_2_... in generated upgrade metadata and release notes"},
+        {"file": "AES/src/aes/orchestration.py", "lines": "380-381", "symbol": "load_profile formal_release check", "sha256_16": "84b05080f0ec3253", "excerpt": "if claim['formal_release'] != 'RELEASED_V1_1_2_AMBP_R20_MAIN_LOCAL_TEST_ENV_ONLY': _bad_profile(...)"},
+        {"file": "AES/AMBP/r20/evidence/R20-CLOSURE-RECEIPT.json", "lines": "1-25", "symbol": "release_status", "sha256_16": "8e387954b797fe5e", "excerpt": "release_status RELEASED_V1_1_2_AMBP_R20_MAIN_LOCAL_TEST_ENV_ONLY; ok true; claim_ceiling TEST_ENV_ONLY"},
+        {"file": "AES/src/aes/release_gate_r16.py", "lines": "428-438", "symbol": "decision", "sha256_16": "a1aebe0690f94ccd", "excerpt": "decision = RELEASE_GRANTED_LOCAL_TEST_ENV_ONLY / HOLD_NO_RELEASE / BLOCK; out kind AES_R16_RELEASE_GATE_RECEIPT"},
+        {"file": "AES/scripts/release_gate_r16.py", "lines": "32-37", "symbol": "wrapper output", "sha256_16": "c5f5d8044f895099", "excerpt": "if args.out: Path(args.out).write_text(text); sys.stdout.write(text); return 0 if ok else 2"},
+        {"file": "AES/README.md", "lines": "1-12", "symbol": "Release status", "sha256_16": "7425afcb19f0ce82", "excerpt": "Release status: RELEASED_V1_1_2_AMBP_R20_MAIN_LOCAL_TEST_ENV_ONLY; Claims: TEST_ENV_ONLY"}
+      ]
+    },
+    {
+      "id": "L2-28",
+      "research_item": "7",
+      "topic": "blocking 分級與嚴重度",
+      "claim": "FSAR blocking 分級只有布林真值：review.blocking_findings 非空即 FSAR_BLOCKING_FINDINGS；ledger.blocking_findings 同理；無 severity 欄位讀取、無嚴重度地板、advisory 不會被讀。severity 概念只在 CR 登記冊（governance_v1）與資料檔文字。",
+      "status": "PARTIAL",
+      "code_exists": true,
+      "effectively_landed": "無自動降級或不可降級白名單；唯一分級是 CR severity（P0 等）與 FSAR blocking/advisory 兩清單。",
+      "evidence": [
+        {"file": "AES/src/aes/full_scope.py", "lines": "1350-1351", "symbol": "evaluate_execution ledger blocking", "sha256_16": "4710d8ae7ca21363", "excerpt": "if ledger.get('blocking_findings'): errors.append('BLOCKING_FINDINGS')"},
+        {"file": "AES/src/aes/full_scope.py", "lines": "1478-1479", "symbol": "evaluate_execution review blocking", "sha256_16": "4710d8ae7ca21363", "excerpt": "if review.get('blocking_findings'): errors.append('FSAR_BLOCKING_FINDINGS')"},
+        {"file": "AES/src/aes/governance_v1.py", "lines": "23,26,232-236,452", "symbol": "CR severity", "sha256_16": "n/a-not-hashed", "excerpt": "SEVERITIES = ('P0','P1','P2'); CR_TSV_HEADERS includes severity; CR_SEVERITY_INVALID; cr.get('severity') == 'P0'"},
+        {"file": "AES/evidence/r20/full-scope/fsar-review.json", "lines": "advisory_findings", "symbol": "severity ADVISORY", "sha256_16": "49b669e6cb7a53d0", "excerpt": "6 advisory_findings each with severity ADVISORY; blocking_findings []"}
+      ]
+    },
+    {
+      "id": "L2-29",
+      "research_item": "7",
+      "topic": "同族熔斷",
+      "claim": "無同族(same-family) blocking 連續重現自動升級策略的實作；僅有 round_guard 每 mission 的 max_rounds(1..3) 與每根因策略表上限。",
+      "status": "ABSENT",
+      "code_exists": false,
+      "effectively_landed": "以每 mission 輪數與 strategy 主鍵代替，無 family 聚合或自動改策略。",
+      "evidence": [
+        {"file": "AES/src/aes/round_guard.py", "lines": "139-145,213-227,328-329", "symbol": "RoundGuard.init / strategies table", "sha256_16": "n/a-not-hashed", "excerpt": "CREATE TABLE strategies(... PRIMARY KEY (mission_id, root_cause, strategy)); max_rounds must be 1..3; if row['rounds_used'] >= row['max_rounds']: ..."},
+        {"file": "AES/src/aes", "lines": "grep", "symbol": "no same-family/severity/熔斷", "sha256_16": "n/a", "excerpt": "grep across src/scripts/tests/v1 for fuzz|hypothesis|property[-_ ]based|circuit[-_ ]?break|same[-_]family|severity|熔斷|同族|嚴重度 hit only governance_v1.py severity, v1_audit.py:75, tests r16_contract_helpers.py:109, test_req_121_negative.py:74-75"}
+      ]
+    },
+    {
+      "id": "L2-30",
+      "research_item": "7",
+      "topic": "fuzz / property-based 測試",
+      "claim": "無 fuzz 或 property-based 測試：pyproject dependencies 為空、無 hypothesis 依賴、無隨機變異 harness；僅有枚舉式 34 mutant 與 tools_v1 的決定性記憶體突變負測。",
+      "status": "ABSENT",
+      "code_exists": false,
+      "effectively_landed": "負向測試為枚舉式；cee.py 的 random.Random(seed) 是試驗抽樣非 fuzz。",
+      "evidence": [
+        {"file": "AES/pyproject.toml", "lines": "10", "symbol": "dependencies", "sha256_16": "3220ba97be7b2811", "excerpt": "dependencies = []"},
+        {"file": "AES/AMBP/r20/validation/validate_r20_negative.py", "lines": "55-171", "symbol": "_mutations", "sha256_16": "6790f4670bc65e57", "excerpt": "34 enumerated (name, fn) mutations"},
+        {"file": "AES/src/aes/tools_v1.py", "lines": "788-800", "symbol": "run_anti_degradation_negatives", "sha256_16": "62e8d4f1392db736", "excerpt": "Apply deterministic in-memory mutations and assert fail-closed detection."},
+        {"file": "AES/src/aes/cee.py", "lines": "611", "symbol": "random.Random(prereg seed)", "sha256_16": "n/a-not-hashed", "excerpt": "rng = random.Random(prereg['seed']) (CEE trial sampling, not fuzz)"}
+      ]
+    },
+    {
+      "id": "L2-31",
+      "research_item": "8",
+      "topic": "CKRS 0.9.0 版本釘選",
+      "claim": "CKRS 0.9.0 版本/tree/archive 釘在 lock、validate_r20、ckrs_v050_bridge、orchestration binding 驗證；實際 plugin.json 0.9.0、runtime __version__ 0.9.0、git tag v0.9.0。",
+      "status": "EXISTS",
+      "code_exists": true,
+      "effectively_landed": "已由 validate_r20.py 本次實跑 verify（ok=true）與 release gate 檢查涵蓋。",
+      "evidence": [
+        {"file": "AES/AMBP/r20/validation/validate_r20.py", "lines": "161-170", "symbol": "validate CKRS pins", "sha256_16": "5525f0edd3ffc73e", "excerpt": "lock components AES-CKRS product_version == 0.9.0; plugin_archive sha equals file; binding_v1.ckrs_tree_digest == plugin_tree_sha256"},
+        {"file": "AES/src/aes/ckrs_v050_bridge.py", "lines": "21-23", "symbol": "CKRS_VERSION/CKRS_PLUGIN_TREE/REQUIRED_DONE_NODES", "sha256_16": "45477a016d2a56da", "excerpt": "CKRS_VERSION = '0.9.0'; CKRS_PLUGIN_TREE = '7ed12f86...'; REQUIRED_DONE_NODES = ('O0','O1','O2','O3','O4','O5','O7','O8')"},
+        {"file": "AES/src/aes/orchestration.py", "lines": "798-800", "symbol": "_validate_ckrs_binding", "sha256_16": "84b05080f0ec3253", "excerpt": "plugin_binding id ckrs, version 0.9.0, plugin_tree_sha256 == CKRS_V050_PLUGIN_TREE"},
+        {"file": "AES-CKRS/plugin-dist/ckrs/plugin.json", "lines": "1-6", "symbol": "name/version/buildRevision", "sha256_16": "c49a420bf1dea7be", "excerpt": "name ckrs; version 0.9.0; buildRevision r20-20261226"},
+        {"file": "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/__init__.py", "lines": "3", "symbol": "__version__", "sha256_16": "a59eee8b65f002f0", "excerpt": "__version__ = '0.9.0'"},
+        {"file": "AES/core/AES.lock.json", "lines": "components.AES-CKRS", "symbol": "product_version/plugin_archive_sha256/plugin_tree_sha256", "sha256_16": "7ad5934bb2e96f67", "excerpt": "locked CKRS 0.9.0"}
+      ]
+    },
+    {
+      "id": "L2-32",
+      "research_item": "8",
+      "topic": "CKRS knowledge validate-ledger / evidence-span 在 AES 的接線",
+      "claim": "CKRS 有 knowledge validate-ledger/validate-aikd/evidence-span CLI 與 knowledge_v1.validate_intent_ledger；AES 有 aes.knowledge_v1 shim（load_ckrs_module）但 src/scripts 無執行期呼叫者；AES gate 用自己的 intent_binding_v1.validate_intent_ledger；只有 installed-only E2E 探針直接 import ckrs_runtime.knowledge_v1。",
+      "status": "PARTIAL",
+      "code_exists": true,
+      "effectively_landed": "版本釘選與 shim 在；knowledge ledger 驗證未成為 AES gate 步驟。",
+      "evidence": [
+        {"file": "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_cli.py", "lines": "326-352,432-476", "symbol": "_cmd_validate_ledger / cmd_knowledge / register", "sha256_16": "7fc38c2ca7866e4d", "excerpt": "knowledge subcommands query|inspect|validate-ledger|validate-aikd|evidence-span; BAD_ARGUMENTS if neither --artifact nor --ledger; register api.command knowledge / validate-ledger / evidence-span"},
+        {"file": "AES/src/aes/knowledge_v1.py", "lines": "1-13", "symbol": "shim", "sha256_16": "e4df54d6cfe03f10", "excerpt": "_impl = _load_owner_module('knowledge_v1'); for _name in dir(_impl): globals()[_name] = getattr(_impl, _name)"},
+        {"file": "AES/src/aes/intent_binding_v1.py", "lines": "350", "symbol": "validate_intent_ledger", "sha256_16": "a8767b5337af940a", "excerpt": "def validate_intent_ledger(ledger, *, required_locators=None, ...) — AES-own validator called by validate_r20.py:137"},
+        {"file": "AES/scripts/r16_installed_only_e2e.py", "lines": "193-205", "symbol": "installed-only probe", "sha256_16": "n/a-not-hashed", "excerpt": "embedded probe imports aes, pa_ases, ckrs_runtime ... ck=ckrs_runtime.knowledge_v1.validate_intent_ledger(ledger, ...)"},
+        {"file": "AES/src/aes/research_adapter.py", "lines": "77-113", "symbol": "create_request subprocess", "sha256_16": "3a46feb08f1fef9a", "excerpt": "only CKRS CLI calls are version, brief, jit-init"}
+      ]
+    },
+    {
+      "id": "L2-33",
+      "research_item": "8",
+      "topic": "CKRS 0.9 handoff 接線（檔案收據橋）",
+      "claim": "AES research collect 以 ckrs_v050_bridge.verify_and_bind 驗 CKRS run dir：delivery-manifest 成員 hash、jit-state COMPLETE、REQUIRED_DONE_NODES DONE、report-audit ok 與 canonical report 一致、query-summary 重算、material claim 軸；attach PA intent handoff capsule。CKRS 0.9 的 handoff skill 白名單含 0.9.0。",
+      "status": "EXISTS",
+      "code_exists": true,
+      "effectively_landed": "程式與 pin 均存在；r20 封存 installed-e2e summary ok=true。",
+      "evidence": [
+        {"file": "AES/src/aes/ckrs_v050_bridge.py", "lines": "65-127", "symbol": "_verify_manifest", "sha256_16": "45477a016d2a56da", "excerpt": "manifest kind DeliveryManifest; member list/hash/bytes/paths; safety"},
+        {"file": "AES/src/aes/ckrs_v050_bridge.py", "lines": "402-404,487-494,515-533", "symbol": "verify_and_bind", "sha256_16": "45477a016d2a56da", "excerpt": "paths report-audit.json / query-summary.json / delivery-manifest.json; jit kind OutcomeJitDag + status COMPLETE; REQUIRED_DONE_NODES; report-audit ok; report_ref/hash match manifest canonical_report"},
+        {"file": "AES/src/aes/research_adapter.py", "lines": "362-392,472-483", "symbol": "collect_handoff", "sha256_16": "3a46feb08f1fef9a", "excerpt": "legacy 0.6 reject; verify_and_bind; intent_handoff_v1.create_handoff_capsule / UNVERIFIED_LEGACY"},
+        {"file": "AES-CKRS/plugin-dist/ckrs/skills/research/references/handoff/ckrs_module.py", "lines": "220-225", "symbol": "supported_versions", "sha256_16": "1356af651e56bc03", "excerpt": "supported_versions = ('0.5.2', '0.6.0', '0.7.0', '0.8.0', '0.8.1', '0.9.0')"},
+        {"file": "AES/evidence/r20/installed-e2e/summary.json", "lines": "whole", "symbol": "AES_R16_INSTALLED_ONLY_E2E", "sha256_16": "dd4bcc88230072d7", "excerpt": "measured ok true; ckrs_intent_ok true; pythonpath_unset true; claim_ceiling TEST_ENV_ONLY"}
+      ]
+    },
+    {
+      "id": "L2-34",
+      "research_item": "9",
+      "topic": "host-probe 對 codex 執行檔的硬依賴",
+      "claim": "_observe_local_processes 以 PATH 探測 git 與 codex（codex --version）；probe_host 的 ok 需 observed_available；_validate_host_receipt 要求 command_paths 同時有非空 git 與 codex。無 codex 執行檔的宿主執行 host-probe 必得 BLOCKED_HOST_CAPABILITY，需 host receipt 的 mode 無法啟用。",
+      "status": "EXISTS",
+      "code_exists": true,
+      "effectively_landed": "已融入 activation 前置（require_host_receipt_for_modes）；測試以 fake codex shim 迴避。",
+      "evidence": [
+        {"file": "AES/src/aes/orchestration.py", "lines": "142-168", "symbol": "_observe_local_processes", "sha256_16": "84b05080f0ec3253", "excerpt": "codex = _probe_command('codex', ['--version']); checks = {'git': git, 'codex': codex, 'git_worktree': worktree}; observed_available = not missing"},
+        {"file": "AES/src/aes/orchestration.py", "lines": "171-209", "symbol": "probe_host", "sha256_16": "84b05080f0ec3253", "excerpt": "observed = _observe_local_processes(); ok = caller_tools_complete and observed_available; status = AVAILABLE if ok else BLOCKED_HOST_CAPABILITY"},
+        {"file": "AES/src/aes/orchestration.py", "lines": "760-782", "symbol": "_validate_host_receipt", "sha256_16": "84b05080f0ec3253", "excerpt": "observed evidence_class LOCAL_PROCESS_PROBE; command_paths git and codex must be non-empty str else HOST_RECEIPT_INVALID HostCapabilityReceipt 缺少 git/codex command path"},
+        {"file": "AES/src/aes/orchestrator.py", "lines": "173-181", "symbol": "activate host_receipt", "sha256_16": "eca1c95c80c6fb68", "excerpt": "hr = _validate_host_receipt(hr); M3 with plan_available False -> STRICT_NATIVE_PLAN_REQUIRED; req_host and hr is None -> ACTIVATION_REQUIRED"},
+        {"file": "AES/tests/conftest.py", "lines": "21-49", "symbol": "_deterministic_local_process_probe", "sha256_16": "f964098a5c60007b", "excerpt": "autouse fixture (line 21) defines fake_which (34-36) returning git/codex fixture paths and fake_run (38-45); monkeypatches aes.orchestration.shutil/subprocess (48-49)"}
+      ]
+    },
+    {
+      "id": "L2-35",
+      "research_item": "9",
+      "topic": "host family / native binding / JIT scheduler owner / cache 路徑的 Codex 形狀",
+      "claim": "host_adapter 只接受 host_family=='codex' 的 CODEX_NATIVE_* raw export、預設 host_version local-codex-export-1；jit_v1 契約要求 scheduler_owner=='NATIVE_CODEX'；tools_v1 以 'Native Codex' 列工具；binding_v1 與 child_runtime 尋插件硬走 ~/.codex/plugins/cache；CLI export-raw --host-version 預設 local-codex-export-1。",
+      "status": "EXISTS",
+      "code_exists": true,
+      "effectively_landed": "多點耦合；未見 host 名稱抽象或 alias 契約檔。",
+      "evidence": [
+        {"file": "AES/src/aes/host_adapter.py", "lines": "19-31,104-105,157-158", "symbol": "ALLOWED_RAW_KINDS / parse_raw_export", "sha256_16": "e58299107209c007", "excerpt": "CODEX_NATIVE_GOAL_PLAN_RAW_EXPORT ...; if obj.get('host_family') != 'codex': raise AESError('RAW_EXPORT_INVALID', 'host_family 必須是 codex')"},
+        {"file": "AES/src/aes/host_adapter.py", "lines": "271-290", "symbol": "build_raw_export", "sha256_16": "e58299107209c007", "excerpt": "host_version default 'local-codex-export-1'; source_interface default 'codex.native.goal_plan.export.v1'; host_family 'codex'"},
+        {"file": "AES/src/aes/jit_v1.py", "lines": "9-11,40,630,679", "symbol": "NATIVE_SCHEDULER_OWNER", "sha256_16": "4556e3d1cd168dca", "excerpt": "must bind to NATIVE_CODEX; NATIVE_SCHEDULER_OWNER = 'NATIVE_CODEX'; decision.get('scheduler_owner') != NATIVE_SCHEDULER_OWNER"},
+        {"file": "AES/src/aes/tools_v1.py", "lines": "89", "symbol": "R12_NAMED_UNION", "sha256_16": "62e8d4f1392db736", "excerpt": "'Native Codex': ('codex-native',)"},
+        {"file": "AES/src/aes/binding_v1.py", "lines": "133-148", "symbol": "_find_cache_dir", "sha256_16": "5364d9845a849316", "excerpt": "cache = Path.home() / '.codex' / 'plugins' / 'cache'; iterates market/plugin_id/version"},
+        {"file": "AES/src/aes/child_runtime.py", "lines": "285-300", "symbol": "_cache_plugin_roots", "sha256_16": "a6e25162b5518746", "excerpt": "cache = Path.home() / '.codex' / 'plugins' / 'cache'"},
+        {"file": "AES/src/aes/cli.py", "lines": "250", "symbol": "host export-raw --host-version", "sha256_16": "55839ee299dc7be6", "excerpt": "--host-version default 'local-codex-export-1'"}
+      ]
+    },
+    {
+      "id": "L2-36",
+      "research_item": "10",
+      "topic": "CLI --help 完備性",
+      "claim": "argparse 每層有 --help（實跑 exit 0）；頂層只有 description；288 行 add_argument 僅 3 行有 help= 文字（cli.py:270,409,437）；無 epilog/範例；實跑 orchestrate grant --help 只列 metavar 無說明。",
+      "status": "PARTIAL",
+      "code_exists": true,
+      "effectively_landed": "可發現命令樹；參數語意/可複製範例不足。",
+      "evidence": [
+        {"file": "AES/src/aes/cli.py", "lines": "152-157", "symbol": "build_parser", "sha256_16": "55839ee299dc7be6", "excerpt": "ap = _JsonArgumentParser(prog='aes', description='AES — Agentic Engineering Stack CLI'); sub.add_parser('version', help=...)"},
+        {"file": "AES/src/aes/cli.py", "lines": "270,409,437", "symbol": "only 3 add_argument help= lines", "sha256_16": "55839ee299dc7be6", "excerpt": "--lanes help; --strict help; --activation help"},
+        {"file": "AES/src/aes/cli.py", "lines": "277-288,301-319,343-355", "symbol": "orchestrate arg definitions", "sha256_16": "55839ee299dc7be6", "excerpt": "add_argument calls without help text; measured 3 help= among 288 add_argument( lines"},
+        {"file": "AES/README.md", "lines": "49-60", "symbol": "only documented example block", "sha256_16": "7425afcb19f0ce82", "excerpt": "9-line verify block only"}
+      ]
+    },
+    {
+      "id": "L2-37",
+      "research_item": "10",
+      "topic": "CLI 錯誤碼與 exit code 機制",
+      "claim": "參數錯誤由 _JsonArgumentParser.error 輸出 {ok:false,error:{code:BAD_ARGUMENTS,message}} 並 exit 2；main 對 AESError/GuardError 輸出 exc.code exit 2；result.ok is False exit 1；result.exit_code 覆寫（verify-grant DENY=2）。實跑 orchestrate grant 缺參數與未知命令皆 exit 2 BAD_ARGUMENTS。無錯誤碼對照表 docs。",
+      "status": "PARTIAL",
+      "code_exists": true,
+      "effectively_landed": "機制統一可用；錯誤碼清單無文件化目錄。",
+      "evidence": [
+        {"file": "AES/src/aes/cli.py", "lines": "20-25", "symbol": "_JsonArgumentParser.error", "sha256_16": "55839ee299dc7be6", "excerpt": "self.error emits {'ok': False, 'error': {'code': 'BAD_ARGUMENTS', 'message': message}}; raise SystemExit(2)"},
+        {"file": "AES/src/aes/cli.py", "lines": "1095-1116", "symbol": "main", "sha256_16": "55839ee299dc7be6", "excerpt": "result exit_code -> return int; ok is False -> 1; except (AESError, GuardError) -> print {ok:false,error:{code,message}} return 2; generic Exception -> code type name upper return 2"},
+        {"file": "AES/src/aes/orchestrator.py", "lines": "669,708", "symbol": "verify_grant exit_code", "sha256_16": "eca1c95c80c6fb68", "excerpt": "exit_code: 0 if decision == 'ALLOW' else 2"},
+        {"file": "AES/docs", "lines": "grep", "symbol": "no error-code catalog", "sha256_16": "n/a", "excerpt": "grep of README/AGENTS/docs for 'exit code|exit 2|BAD_ARGUMENTS|error code|錯誤碼' hit only prior research reports and REUSE-DECISIONS; no CLI error-code table"}
+      ]
+    },
+    {
+      "id": "L2-38",
+      "research_item": "11",
+      "topic": "tests 數量（collect-only 實測）",
+      "claim": "AES/tests 35 個 test_*.py 收集 300 項；AES/v1/tests 115 個 test_*.py（＋1 支援檔）收集 257 項；合計 557 項；CKRS plugin-dist tests 收集 73 項。",
+      "status": "EXISTS",
+      "code_exists": true,
+      "effectively_landed": "為收集數非執行結果；未重跑全套。",
+      "evidence": [
+        {"file": "AES/tests", "lines": "directory", "symbol": "35 test_*.py + conftest.py + 2 helper", "sha256_16": "n/a", "excerpt": "collect-only -q sum of per-file counts = 300"},
+        {"file": "AES/v1/tests", "lines": "directory", "symbol": "115 test_*.py + intent_fidelity_e2e_support.py", "sha256_16": "n/a", "excerpt": "collect-only -q sum of per-file counts = 257"},
+        {"file": "AES-CKRS/plugin-dist/ckrs/tests", "lines": "directory", "symbol": "collect-only", "sha256_16": "n/a", "excerpt": "73 tests collected in 0.51s"}
+      ]
+    },
+    {
+      "id": "L2-39",
+      "research_item": "11",
+      "topic": "CI pytest 收集範圍缺口",
+      "claim": "pyproject.toml testpaths=['tests'] 使不帶路徑的 pytest 只收 tests/ 300 項；validate.yml:43 與 p8 candidate workflow 均以不帶路徑的 pytest 執行，因此 v1/tests 257 項（含 87 個 oracle test_node 所在檔）不在 CI 收集範圍。文件跑法 v1/tests tests 才是 557 項。",
+      "status": "EXISTS",
+      "code_exists": true,
+      "effectively_landed": "實跑 bare collect-only 得 300，與 CI 命令相同。",
+      "evidence": [
+        {"file": "AES/pyproject.toml", "lines": "19-21", "symbol": "tool.pytest.ini_options", "sha256_16": "3220ba97be7b2811", "excerpt": "testpaths = ['tests']; pythonpath = ['src']; addopts = '-q -p no:cacheprovider'"},
+        {"file": "AES/.github/workflows/validate.yml", "lines": "42-45", "symbol": "pytest step", "sha256_16": "404ebe478de14d18", "excerpt": "python -B -m pytest -q -p no:cacheprovider ; python -B -m aes version ; python -B -m aes doctor --ckrs-root ..."},
+        {"file": "AES/README.md", "lines": "54", "symbol": "documented run", "sha256_16": "7425afcb19f0ce82", "excerpt": "python -B -m pytest -q -p no:cacheprovider v1/tests tests"},
+        {"file": "AES/AGENTS.md", "lines": "44", "symbol": "documented run", "sha256_16": "069bad3802257ab9", "excerpt": "python -B -m pytest -q -p no:cacheprovider v1/tests tests"},
+        {"file": "AES/HANDOFF.md", "lines": "27", "symbol": "documented run", "sha256_16": "77501ee683dcbfd6", "excerpt": "python -B -m pytest -q -p no:cacheprovider v1/tests tests"}
+      ]
+    },
+    {
+      "id": "L2-40",
+      "research_item": "link",
+      "topic": "跨 repo sibling 路徑硬耦合",
+      "claim": "validate_r20.py 與 validate_r20_negative.py 都把 repo/src 與 repo.parent/'AES-PA-ASES/src' 插入 sys.path 並 import pa_ases.compiler_v1 / pa_ases；單獨 clone 無 sibling 即失敗。",
+      "status": "EXISTS",
+      "code_exists": true,
+      "effectively_landed": "在本機 workspace 佈局可用（已實跑 validate_r20 PASS）。",
+      "evidence": [
+        {"file": "AES/AMBP/r20/validation/validate_r20.py", "lines": "126-130,157-158", "symbol": "sys.path insert", "sha256_16": "5525f0edd3ffc73e", "excerpt": "pa_src = str((repo.parent / 'AES-PA-ASES/src').resolve()); sys.path.insert(0, pa_src); from pa_ases import compiler_v1"},
+        {"file": "AES/AMBP/r20/validation/validate_r20_negative.py", "lines": "175-183", "symbol": "sys.path insert + imports", "sha256_16": "6790f4670bc65e57", "excerpt": "sys.path.insert(0, str(REPO.parent / 'AES-PA-ASES/src')); import aes.paases_bridge; import pa_ases.compiler_v1"}
+      ]
+    },
+    {
+      "id": "L2-41",
+      "research_item": "link",
+      "topic": "secret_scan token 路徑機器綁定",
+      "claim": "secret_scan.py TOKEN_PATH 為本機 Windows 絕對路徑；其他機器 token 不存在→token 為空字串→exact_token_checked=False→ok=False（exit 3），即 'missing token fails closed for push gate'。",
+      "status": "EXISTS",
+      "code_exists": true,
+      "effectively_landed": "本機 r20 執行 OK（exact_token_check=CHECKED）；portable 性不足為設計取捨（檔內 scope 字串自述）。",
+      "evidence": [
+        {"file": "AES/scripts/secret_scan.py", "lines": "19,56-57,123-124", "symbol": "TOKEN_PATH / exact_token_checked", "sha256_16": "68b9494c9d7e0fe3", "excerpt": "TOKEN_PATH = Path(r'C:\\Projects\\Agent_Workspace\\API KEY\\GITHUB-REPO_SHW097-4.txt'); token = TOKEN_PATH.read_text... if is_file() else ''; ok = len(findings)==0 and exact_token_checked; scope ... missing token fails closed for push gate"}
+      ]
+    },
+    {
+      "id": "L2-42",
+      "research_item": "link",
+      "topic": "文件微漂移（歷史驗證器檔名）",
+      "claim": "AGENTS.md:46 寫 python -B AMBP\\r19\\validation\\validate_r17.py，README.md:56 寫 validate_r19.py；兩檔都存在於 AMBP/r19/validation/（validate_r17.py 83673 B、validate_r19.py 9085 B）。",
+      "status": "EXISTS",
+      "code_exists": true,
+      "effectively_landed": "兩個檔都在；但同一 'documented verification' 在兩文件指向不同檔。",
+      "evidence": [
+        {"file": "AES/AGENTS.md", "lines": "46", "symbol": "historical validator command", "sha256_16": "069bad3802257ab9", "excerpt": "python -B AMBP\\r19\\validation\\validate_r17.py --root .   # expected historical error_count=78"},
+        {"file": "AES/README.md", "lines": "56", "symbol": "historical validator command", "sha256_16": "7425afcb19f0ce82", "excerpt": "python -B AMBP\\r19\\validation\\validate_r19.py --root .   # historical r19, unchanged"},
+        {"file": "AES/AMBP/r19/validation", "lines": "directory", "symbol": "files", "sha256_16": "n/a", "excerpt": "validate_r17.py 83673 bytes; validate_r19.py 9085 bytes"}
+      ]
+    }
+  ]
+}

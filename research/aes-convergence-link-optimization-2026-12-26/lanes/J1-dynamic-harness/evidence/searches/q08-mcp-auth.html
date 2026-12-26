@@ -1,0 +1,626 @@
+﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<!--[if IE 6]><html class="ie6" xmlns="http://www.w3.org/1999/xhtml"><![endif]-->
+<!--[if IE 7]><html class="lt-ie8 lt-ie9" xmlns="http://www.w3.org/1999/xhtml"><![endif]-->
+<!--[if IE 8]><html class="lt-ie9" xmlns="http://www.w3.org/1999/xhtml"><![endif]-->
+<!--[if gt IE 8]><!--><html xmlns="http://www.w3.org/1999/xhtml"><!--<![endif]-->
+<head>
+  <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=1" />
+  <meta name="referrer" content="origin" />
+  <meta name="HandheldFriendly" content="true" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Model Context Protocol authorization specification 2026-11-25 scopes least privilege at DuckDuckGo</title>
+  <link title="DuckDuckGo (HTML)" type="application/opensearchdescription+xml" rel="search" href="//duckduckgo.com/opensearch_html_v2.xml" />
+  <link href="//duckduckgo.com/favicon.ico" rel="shortcut icon" />
+  <link rel="icon" href="//duckduckgo.com/favicon.ico" type="image/x-icon" />
+  <link id="icon60" rel="apple-touch-icon" href="//duckduckgo.com/assets/icons/meta/DDG-iOS-icon_60x60.png?v=2"/>
+  <link id="icon76" rel="apple-touch-icon" sizes="76x76" href="//duckduckgo.com/assets/icons/meta/DDG-iOS-icon_76x76.png?v=2"/>
+  <link id="icon120" rel="apple-touch-icon" sizes="120x120" href="//duckduckgo.com/assets/icons/meta/DDG-iOS-icon_120x120.png?v=2"/>
+  <link id="icon152" rel="apple-touch-icon" sizes="152x152" href="//duckduckgo.com/assets/icons/meta/DDG-iOS-icon_152x152.png?v=2"/>
+  <link rel="image_src" href="//duckduckgo.com/assets/icons/meta/DDG-icon_256x256.png">
+  <link rel="stylesheet" media="handheld, all" href="//duckduckgo.com/dist/h.91ceb83a15a783c854a1.css" type="text/css"/>
+</head>
+
+<body class="body--html">
+  <a name="top" id="top"></a>
+
+  <form action="/html/" method="post">
+    <input type="text" name="state_hidden" id="state_hidden" />
+  </form>
+
+  <div>
+    <div class="site-wrapper-border"></div>
+
+    <div id="header" class="header cw header--html">
+      <a title="DuckDuckGo" href="/html/" class="header__logo-wrap"></a>
+
+      <form name="x" class="header__form" action="/html/" method="post">
+        <div class="search search--header">
+          <input name="q" autocomplete="off" class="search__input" id="search_form_input_homepage" type="text" value="Model Context Protocol authorization specification 2026-11-25 scopes least privilege" />
+          <input name="b" id="search_button_homepage" class="search__button search__button--html" value="" title="Search" alt="Search" type="submit" />
+        </div>
+
+        
+        
+        
+        
+
+        <div class="frm__select">
+          <select name="kl">
+            
+              <option value="" >All Regions</option>
+            
+              <option value="ar-es" >Argentina</option>
+            
+              <option value="au-en" >Australia</option>
+            
+              <option value="at-de" >Austria</option>
+            
+              <option value="be-fr" >Belgium (fr)</option>
+            
+              <option value="be-nl" >Belgium (nl)</option>
+            
+              <option value="br-pt" >Brazil</option>
+            
+              <option value="bg-bg" >Bulgaria</option>
+            
+              <option value="ca-en" >Canada (en)</option>
+            
+              <option value="ca-fr" >Canada (fr)</option>
+            
+              <option value="ct-ca" >Catalonia</option>
+            
+              <option value="cl-es" >Chile</option>
+            
+              <option value="cn-zh" >China</option>
+            
+              <option value="co-es" >Colombia</option>
+            
+              <option value="hr-hr" >Croatia</option>
+            
+              <option value="cz-cs" >Czech Republic</option>
+            
+              <option value="dk-da" >Denmark</option>
+            
+              <option value="ee-et" >Estonia</option>
+            
+              <option value="fi-fi" >Finland</option>
+            
+              <option value="fr-fr" >France</option>
+            
+              <option value="de-de" >Germany</option>
+            
+              <option value="gr-el" >Greece</option>
+            
+              <option value="hk-tzh" >Hong Kong</option>
+            
+              <option value="hu-hu" >Hungary</option>
+            
+              <option value="is-is" >Iceland</option>
+            
+              <option value="in-en" >India (en)</option>
+            
+              <option value="id-en" >Indonesia (en)</option>
+            
+              <option value="ie-en" >Ireland</option>
+            
+              <option value="il-en" >Israel (en)</option>
+            
+              <option value="it-it" >Italy</option>
+            
+              <option value="jp-jp" >Japan</option>
+            
+              <option value="kr-kr" >Korea</option>
+            
+              <option value="lv-lv" >Latvia</option>
+            
+              <option value="lt-lt" >Lithuania</option>
+            
+              <option value="my-en" >Malaysia (en)</option>
+            
+              <option value="mx-es" >Mexico</option>
+            
+              <option value="nl-nl" >Netherlands</option>
+            
+              <option value="nz-en" >New Zealand</option>
+            
+              <option value="no-no" >Norway</option>
+            
+              <option value="pk-en" >Pakistan (en)</option>
+            
+              <option value="pe-es" >Peru</option>
+            
+              <option value="ph-en" >Philippines (en)</option>
+            
+              <option value="pl-pl" >Poland</option>
+            
+              <option value="pt-pt" >Portugal</option>
+            
+              <option value="ro-ro" >Romania</option>
+            
+              <option value="ru-ru" >Russia</option>
+            
+              <option value="xa-ar" >Saudi Arabia</option>
+            
+              <option value="sg-en" >Singapore</option>
+            
+              <option value="sk-sk" >Slovakia</option>
+            
+              <option value="sl-sl" >Slovenia</option>
+            
+              <option value="za-en" >South Africa</option>
+            
+              <option value="es-ca" >Spain (ca)</option>
+            
+              <option value="es-es" >Spain (es)</option>
+            
+              <option value="se-sv" >Sweden</option>
+            
+              <option value="ch-de" >Switzerland (de)</option>
+            
+              <option value="ch-fr" >Switzerland (fr)</option>
+            
+              <option value="tw-tzh" >Taiwan</option>
+            
+              <option value="th-en" >Thailand (en)</option>
+            
+              <option value="tr-tr" >Turkey</option>
+            
+              <option value="us-en" >US (English)</option>
+            
+              <option value="us-es" >US (Spanish)</option>
+            
+              <option value="ua-uk" >Ukraine</option>
+            
+              <option value="uk-en" >United Kingdom</option>
+            
+              <option value="vn-en" >Vietnam (en)</option>
+            
+          </select>
+        </div>
+
+        <div class="frm__select frm__select--last">
+          <select class="" name="df">
+            
+              <option value="" selected>Any Time</option>
+            
+              <option value="d" >Past Day</option>
+            
+              <option value="w" >Past Week</option>
+            
+              <option value="m" >Past Month</option>
+            
+              <option value="y" >Past Year</option>
+            
+          </select>
+        </div>
+      </form>
+    </div>
+
+    
+
+    
+      <!-- Web results are present -->
+      <div>
+        <div class="serp__results">
+          <div id="links" class="results">
+            
+
+            
+              
+                <div class="result results_links results_links_deep web-result ">
+                  <div class="links_main links_deep result__body"> <!-- This is the visible part -->
+                    
+                      <h2 class="result__title">
+                        <a rel="nofollow" class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fmodelcontextprotocol.io%2Fspecification%2F2025%2D11%2D25%2Fbasic%2Fauthorization&amp;rut=2862149bc06b1c37e8c36ccb58866934afe6449feea4a8cbabda44d3a40727fc">Authorization - Model Context Protocol</a>
+                      </h2>
+
+                    
+
+                    
+                      <div class="result__extras">
+                        <div class="result__extras__url">
+                          <span class="result__icon">
+                            <a rel="nofollow" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fmodelcontextprotocol.io%2Fspecification%2F2025%2D11%2D25%2Fbasic%2Fauthorization&amp;rut=2862149bc06b1c37e8c36ccb58866934afe6449feea4a8cbabda44d3a40727fc">
+                              <img class="result__icon__img" width="16" height="16" alt="" src="//external-content.duckduckgo.com/ip3/modelcontextprotocol.io.ico" name="i15" />
+                            </a>
+                          </span>
+                          <a class="result__url" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fmodelcontextprotocol.io%2Fspecification%2F2025%2D11%2D25%2Fbasic%2Fauthorization&amp;rut=2862149bc06b1c37e8c36ccb58866934afe6449feea4a8cbabda44d3a40727fc">
+                            modelcontextprotocol.io/specification/2025-11-25/basic/authorization
+                          </a>
+                          
+                        </div>
+                      </div>
+                    
+
+                    
+                      
+                        <a class="result__snippet" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fmodelcontextprotocol.io%2Fspecification%2F2025%2D11%2D25%2Fbasic%2Fauthorization&amp;rut=2862149bc06b1c37e8c36ccb58866934afe6449feea4a8cbabda44d3a40727fc">The <b>Model</b> <b>Context</b> <b>Protocol</b> provides <b>authorization</b> capabilities at the transport level, enabling MCP clients to make requests to restricted MCP servers on behalf of resource owners. This <b>specification</b> defines the <b>authorization</b> flow for HTTP-based transports. <b>Protocol</b> Requirements <b>Authorization</b> is OPTIONAL for MCP implementations. When supported: Implementations using an HTTP-based transport ...</a>
+                      
+                    
+
+                    <div class="clear"></div>
+                  </div>
+                </div>
+              
+            
+              
+                <div class="result results_links results_links_deep web-result ">
+                  <div class="links_main links_deep result__body"> <!-- This is the visible part -->
+                    
+                      <h2 class="result__title">
+                        <a rel="nofollow" class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fmodelcontextprotocol.io%2Fspecification%2F2026%2D07%2D28%2Fbasic%2Fauthorization&amp;rut=869f7baa588a7448f25dbe40720ca2ff72623155624f63c4d526ae42374c3841">Authorization - Model Context Protocol</a>
+                      </h2>
+
+                    
+
+                    
+                      <div class="result__extras">
+                        <div class="result__extras__url">
+                          <span class="result__icon">
+                            <a rel="nofollow" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fmodelcontextprotocol.io%2Fspecification%2F2026%2D07%2D28%2Fbasic%2Fauthorization&amp;rut=869f7baa588a7448f25dbe40720ca2ff72623155624f63c4d526ae42374c3841">
+                              <img class="result__icon__img" width="16" height="16" alt="" src="//external-content.duckduckgo.com/ip3/modelcontextprotocol.io.ico" name="i15" />
+                            </a>
+                          </span>
+                          <a class="result__url" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fmodelcontextprotocol.io%2Fspecification%2F2026%2D07%2D28%2Fbasic%2Fauthorization&amp;rut=869f7baa588a7448f25dbe40720ca2ff72623155624f63c4d526ae42374c3841">
+                            modelcontextprotocol.io/specification/2026-07-28/basic/authorization
+                          </a>
+                          
+                        </div>
+                      </div>
+                    
+
+                    
+                      
+                        <a class="result__snippet" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fmodelcontextprotocol.io%2Fspecification%2F2026%2D07%2D28%2Fbasic%2Fauthorization&amp;rut=869f7baa588a7448f25dbe40720ca2ff72623155624f63c4d526ae42374c3841">When implementing <b>authorization</b> flows, MCP clients SHOULD follow the principle of <b>least</b> <b>privilege</b> by requesting only the <b>scopes</b> necessary for their intended operations. During the initial <b>authorization</b> handshake, MCP clients SHOULD follow this priority order for <b>scope</b> selection: Use <b>scope</b> parameter from the initial WWW-Authenticate header in the 401 response, if provided If <b>scope</b> is not ...</a>
+                      
+                    
+
+                    <div class="clear"></div>
+                  </div>
+                </div>
+              
+            
+              
+                <div class="result results_links results_links_deep web-result ">
+                  <div class="links_main links_deep result__body"> <!-- This is the visible part -->
+                    
+                      <h2 class="result__title">
+                        <a rel="nofollow" class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fgithub.com%2Fmodelcontextprotocol%2Fmodelcontextprotocol%2Fblob%2Fmain%2Fdocs%2Fspecification%2F2025%2D03%2D26%2Fbasic%2Fauthorization.mdx&amp;rut=056fd8fe17b4df346ea704a39729162b3a731f18dff0d382a84dfbd38f47f9ec">modelcontextprotocol/docs/specification/2025-03-26/basic/authorization ...</a>
+                      </h2>
+
+                    
+
+                    
+                      <div class="result__extras">
+                        <div class="result__extras__url">
+                          <span class="result__icon">
+                            <a rel="nofollow" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fgithub.com%2Fmodelcontextprotocol%2Fmodelcontextprotocol%2Fblob%2Fmain%2Fdocs%2Fspecification%2F2025%2D03%2D26%2Fbasic%2Fauthorization.mdx&amp;rut=056fd8fe17b4df346ea704a39729162b3a731f18dff0d382a84dfbd38f47f9ec">
+                              <img class="result__icon__img" width="16" height="16" alt="" src="//external-content.duckduckgo.com/ip3/github.com.ico" name="i15" />
+                            </a>
+                          </span>
+                          <a class="result__url" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fgithub.com%2Fmodelcontextprotocol%2Fmodelcontextprotocol%2Fblob%2Fmain%2Fdocs%2Fspecification%2F2025%2D03%2D26%2Fbasic%2Fauthorization.mdx&amp;rut=056fd8fe17b4df346ea704a39729162b3a731f18dff0d382a84dfbd38f47f9ec">
+                            github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2025-03-26/basic/authorization.mdx
+                          </a>
+                          
+                        </div>
+                      </div>
+                    
+
+                    
+                      
+                        <a class="result__snippet" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fgithub.com%2Fmodelcontextprotocol%2Fmodelcontextprotocol%2Fblob%2Fmain%2Fdocs%2Fspecification%2F2025%2D03%2D26%2Fbasic%2Fauthorization.mdx&amp;rut=056fd8fe17b4df346ea704a39729162b3a731f18dff0d382a84dfbd38f47f9ec">The <b>Model</b> <b>Context</b> <b>Protocol</b> provides <b>authorization</b> capabilities at the transport level, enabling MCP clients to make requests to restricted MCP servers on behalf of resource owners. This <b>specification</b> defines the <b>authorization</b> flow for HTTP-based transports.</a>
+                      
+                    
+
+                    <div class="clear"></div>
+                  </div>
+                </div>
+              
+            
+              
+                <div class="result results_links results_links_deep web-result ">
+                  <div class="links_main links_deep result__body"> <!-- This is the visible part -->
+                    
+                      <h2 class="result__title">
+                        <a rel="nofollow" class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.nsa.gov%2FPortals%2F75%2Fdocuments%2FCybersecurity%2FCSI_MCP_SECURITY.pdf&amp;rut=a8669771bb6fdca84f8cd3806b84addcd4d78573457f611e633292895b31118b"><span class="result__type">PDF</span> Model Context Protocol (MCP): Security Design Considerations for AI ...</a>
+                      </h2>
+
+                    
+
+                    
+                      <div class="result__extras">
+                        <div class="result__extras__url">
+                          <span class="result__icon">
+                            <a rel="nofollow" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.nsa.gov%2FPortals%2F75%2Fdocuments%2FCybersecurity%2FCSI_MCP_SECURITY.pdf&amp;rut=a8669771bb6fdca84f8cd3806b84addcd4d78573457f611e633292895b31118b">
+                              <img class="result__icon__img" width="16" height="16" alt="" src="//external-content.duckduckgo.com/ip3/www.nsa.gov.ico" name="i15" />
+                            </a>
+                          </span>
+                          <a class="result__url" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.nsa.gov%2FPortals%2F75%2Fdocuments%2FCybersecurity%2FCSI_MCP_SECURITY.pdf&amp;rut=a8669771bb6fdca84f8cd3806b84addcd4d78573457f611e633292895b31118b">
+                            www.nsa.gov/Portals/75/documents/Cybersecurity/CSI_MCP_SECURITY.pdf
+                          </a>
+                          
+                        </div>
+                      </div>
+                    
+
+                    
+                      
+                        <a class="result__snippet" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.nsa.gov%2FPortals%2F75%2Fdocuments%2FCybersecurity%2FCSI_MCP_SECURITY.pdf&amp;rut=a8669771bb6fdca84f8cd3806b84addcd4d78573457f611e633292895b31118b"><b>Model</b> <b>Context</b> <b>Protocol</b> (MCP) is an application-level <b>protocol</b> that provides a simple and agreed upon messaging pattern and transport format currently used by many AI-enabled systems for managing interactions between services.</a>
+                      
+                    
+
+                    <div class="clear"></div>
+                  </div>
+                </div>
+              
+            
+              
+                <div class="result results_links results_links_deep web-result ">
+                  <div class="links_main links_deep result__body"> <!-- This is the visible part -->
+                    
+                      <h2 class="result__title">
+                        <a rel="nofollow" class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fgithub.com%2Fmodelcontextprotocol%2Fmodelcontextprotocol%2Fblob%2Fmain%2Fdocs%2Fdocs%2F2026%2D07%2D28%2Ftutorials%2Fsecurity%2Fauthorization.mdx&amp;rut=8ded2b69461b8f44aeeb1c2ee0734fd77b655ed66a8bbfac6282db8f0b1c2dd2">modelcontextprotocol/docs/docs/2026-07-28/tutorials/security ... - GitHub</a>
+                      </h2>
+
+                    
+
+                    
+                      <div class="result__extras">
+                        <div class="result__extras__url">
+                          <span class="result__icon">
+                            <a rel="nofollow" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fgithub.com%2Fmodelcontextprotocol%2Fmodelcontextprotocol%2Fblob%2Fmain%2Fdocs%2Fdocs%2F2026%2D07%2D28%2Ftutorials%2Fsecurity%2Fauthorization.mdx&amp;rut=8ded2b69461b8f44aeeb1c2ee0734fd77b655ed66a8bbfac6282db8f0b1c2dd2">
+                              <img class="result__icon__img" width="16" height="16" alt="" src="//external-content.duckduckgo.com/ip3/github.com.ico" name="i15" />
+                            </a>
+                          </span>
+                          <a class="result__url" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fgithub.com%2Fmodelcontextprotocol%2Fmodelcontextprotocol%2Fblob%2Fmain%2Fdocs%2Fdocs%2F2026%2D07%2D28%2Ftutorials%2Fsecurity%2Fauthorization.mdx&amp;rut=8ded2b69461b8f44aeeb1c2ee0734fd77b655ed66a8bbfac6282db8f0b1c2dd2">
+                            github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/docs/2026-07-28/tutorials/security/authorization.mdx
+                          </a>
+                          
+                        </div>
+                      </div>
+                    
+
+                    
+                      
+                        <a class="result__snippet" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fgithub.com%2Fmodelcontextprotocol%2Fmodelcontextprotocol%2Fblob%2Fmain%2Fdocs%2Fdocs%2F2026%2D07%2D28%2Ftutorials%2Fsecurity%2Fauthorization.mdx&amp;rut=8ded2b69461b8f44aeeb1c2ee0734fd77b655ed66a8bbfac6282db8f0b1c2dd2"><b>Authorization</b> in the <b>Model</b> <b>Context</b> <b>Protocol</b> (MCP) secures access to sensitive resources and operations exposed by MCP servers. If your MCP server handles user data or administrative actions, <b>authorization</b> lets only permitted users reach its endpoints.</a>
+                      
+                    
+
+                    <div class="clear"></div>
+                  </div>
+                </div>
+              
+            
+              
+                <div class="result results_links results_links_deep web-result ">
+                  <div class="links_main links_deep result__body"> <!-- This is the visible part -->
+                    
+                      <h2 class="result__title">
+                        <a rel="nofollow" class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fworkos.com%2Fblog%2Fmcp%2Dauthorization%2Dpatterns%2Dper%2Dtool%2Dscopes&amp;rut=6685efc092cc4ae03d9f252a9971f6db0788dbdf25584739570e5b549f541f9a">MCP authorization patterns: Per-tool scopes, consent, and least privilege</a>
+                      </h2>
+
+                    
+
+                    
+                      <div class="result__extras">
+                        <div class="result__extras__url">
+                          <span class="result__icon">
+                            <a rel="nofollow" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fworkos.com%2Fblog%2Fmcp%2Dauthorization%2Dpatterns%2Dper%2Dtool%2Dscopes&amp;rut=6685efc092cc4ae03d9f252a9971f6db0788dbdf25584739570e5b549f541f9a">
+                              <img class="result__icon__img" width="16" height="16" alt="" src="//external-content.duckduckgo.com/ip3/workos.com.ico" name="i15" />
+                            </a>
+                          </span>
+                          <a class="result__url" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fworkos.com%2Fblog%2Fmcp%2Dauthorization%2Dpatterns%2Dper%2Dtool%2Dscopes&amp;rut=6685efc092cc4ae03d9f252a9971f6db0788dbdf25584739570e5b549f541f9a">
+                            workos.com/blog/mcp-authorization-patterns-per-tool-scopes
+                          </a>
+                          
+                        </div>
+                      </div>
+                    
+
+                    
+                      
+                        <a class="result__snippet" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fworkos.com%2Fblog%2Fmcp%2Dauthorization%2Dpatterns%2Dper%2Dtool%2Dscopes&amp;rut=6685efc092cc4ae03d9f252a9971f6db0788dbdf25584739570e5b549f541f9a">Practical <b>authorization</b> patterns for MCP servers: per-tool <b>scopes</b>, dynamic consent, and <b>least</b> <b>privilege</b> enforcement using WorkOS AuthKit primitives.</a>
+                      
+                    
+
+                    <div class="clear"></div>
+                  </div>
+                </div>
+              
+            
+              
+                <div class="result results_links results_links_deep web-result ">
+                  <div class="links_main links_deep result__body"> <!-- This is the visible part -->
+                    
+                      <h2 class="result__title">
+                        <a rel="nofollow" class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fcheatsheetseries.owasp.org%2Fcheatsheets%2FMCP_Security_Cheat_Sheet.html&amp;rut=16ba14fcb5177c063ae4f688eb4d533d43f9c07e0e2166990871a3338c3553df">MCP Security - OWASP Cheat Sheet Series</a>
+                      </h2>
+
+                    
+
+                    
+                      <div class="result__extras">
+                        <div class="result__extras__url">
+                          <span class="result__icon">
+                            <a rel="nofollow" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fcheatsheetseries.owasp.org%2Fcheatsheets%2FMCP_Security_Cheat_Sheet.html&amp;rut=16ba14fcb5177c063ae4f688eb4d533d43f9c07e0e2166990871a3338c3553df">
+                              <img class="result__icon__img" width="16" height="16" alt="" src="//external-content.duckduckgo.com/ip3/cheatsheetseries.owasp.org.ico" name="i15" />
+                            </a>
+                          </span>
+                          <a class="result__url" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fcheatsheetseries.owasp.org%2Fcheatsheets%2FMCP_Security_Cheat_Sheet.html&amp;rut=16ba14fcb5177c063ae4f688eb4d533d43f9c07e0e2166990871a3338c3553df">
+                            cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html
+                          </a>
+                          
+                        </div>
+                      </div>
+                    
+
+                    
+                      
+                        <a class="result__snippet" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fcheatsheetseries.owasp.org%2Fcheatsheets%2FMCP_Security_Cheat_Sheet.html&amp;rut=16ba14fcb5177c063ae4f688eb4d533d43f9c07e0e2166990871a3338c3553df">MCP (<b>Model</b> <b>Context</b> <b>Protocol</b>) Security Cheat Sheet Introduction The <b>Model</b> <b>Context</b> <b>Protocol</b> (MCP), introduced by Anthropic in November 2024, standardizes how AI applications (LLM clients) connect to external tools, data sources, and services. Think of it as a universal interface layer, a &quot;USB-C port for AI&quot;, replacing fragmented, custom integrations with a single <b>protocol</b>. However, MCP ...</a>
+                      
+                    
+
+                    <div class="clear"></div>
+                  </div>
+                </div>
+              
+            
+              
+                <div class="result results_links results_links_deep web-result ">
+                  <div class="links_main links_deep result__body"> <!-- This is the visible part -->
+                    
+                      <h2 class="result__title">
+                        <a rel="nofollow" class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fmodelcontextprotocol.info%2Fspecification%2Fdraft%2Fbasic%2Fauthorization%2F&amp;rut=50b6264f280d6e39c9bccee43769697c32b284bd606e6f2653ec1b1ba48dd0ba">Authorization - Model Context Protocol （MCP）</a>
+                      </h2>
+
+                    
+
+                    
+                      <div class="result__extras">
+                        <div class="result__extras__url">
+                          <span class="result__icon">
+                            <a rel="nofollow" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fmodelcontextprotocol.info%2Fspecification%2Fdraft%2Fbasic%2Fauthorization%2F&amp;rut=50b6264f280d6e39c9bccee43769697c32b284bd606e6f2653ec1b1ba48dd0ba">
+                              <img class="result__icon__img" width="16" height="16" alt="" src="//external-content.duckduckgo.com/ip3/modelcontextprotocol.info.ico" name="i15" />
+                            </a>
+                          </span>
+                          <a class="result__url" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fmodelcontextprotocol.info%2Fspecification%2Fdraft%2Fbasic%2Fauthorization%2F&amp;rut=50b6264f280d6e39c9bccee43769697c32b284bd606e6f2653ec1b1ba48dd0ba">
+                            modelcontextprotocol.info/specification/draft/basic/authorization/
+                          </a>
+                          
+                        </div>
+                      </div>
+                    
+
+                    
+                      
+                        <a class="result__snippet" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fmodelcontextprotocol.info%2Fspecification%2Fdraft%2Fbasic%2Fauthorization%2F&amp;rut=50b6264f280d6e39c9bccee43769697c32b284bd606e6f2653ec1b1ba48dd0ba"><b>Protocol</b> Revision: draft 1. Introduction <b>1.1</b> Purpose and <b>Scope</b> The <b>Model</b> <b>Context</b> <b>Protocol</b> provides <b>authorization</b> capabilities at the transport level, enabling MCP clients to make requests to restricted MCP servers on behalf of resource owners. This <b>specification</b> defines the <b>authorization</b> flow for HTTP transport.</a>
+                      
+                    
+
+                    <div class="clear"></div>
+                  </div>
+                </div>
+              
+            
+              
+                <div class="result results_links results_links_deep web-result ">
+                  <div class="links_main links_deep result__body"> <!-- This is the visible part -->
+                    
+                      <h2 class="result__title">
+                        <a rel="nofollow" class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.wiz.io%2Facademy%2Fai%2Dsecurity%2Fmodel%2Dcontext%2Dprotocol%2Dsecurity&amp;rut=c941b5e84273e5f25a600237d2842f6c006dc453b521d05d0f53ad7fcd592b54">Model Context Protocol Security: A Practical Guide for 2026</a>
+                      </h2>
+
+                    
+
+                    
+                      <div class="result__extras">
+                        <div class="result__extras__url">
+                          <span class="result__icon">
+                            <a rel="nofollow" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.wiz.io%2Facademy%2Fai%2Dsecurity%2Fmodel%2Dcontext%2Dprotocol%2Dsecurity&amp;rut=c941b5e84273e5f25a600237d2842f6c006dc453b521d05d0f53ad7fcd592b54">
+                              <img class="result__icon__img" width="16" height="16" alt="" src="//external-content.duckduckgo.com/ip3/www.wiz.io.ico" name="i15" />
+                            </a>
+                          </span>
+                          <a class="result__url" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.wiz.io%2Facademy%2Fai%2Dsecurity%2Fmodel%2Dcontext%2Dprotocol%2Dsecurity&amp;rut=c941b5e84273e5f25a600237d2842f6c006dc453b521d05d0f53ad7fcd592b54">
+                            www.wiz.io/academy/ai-security/model-context-protocol-security
+                          </a>
+                          
+                        </div>
+                      </div>
+                    
+
+                    
+                      
+                        <a class="result__snippet" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.wiz.io%2Facademy%2Fai%2Dsecurity%2Fmodel%2Dcontext%2Dprotocol%2Dsecurity&amp;rut=c941b5e84273e5f25a600237d2842f6c006dc453b521d05d0f53ad7fcd592b54">Learn how <b>model</b> <b>context</b> <b>protocol</b> security works after the <b>2026</b>-07-28 spec update, which MCP attack vectors matter most, and the controls that cut exposure.</a>
+                      
+                    
+
+                    <div class="clear"></div>
+                  </div>
+                </div>
+              
+            
+              
+                <div class="result results_links results_links_deep web-result ">
+                  <div class="links_main links_deep result__body"> <!-- This is the visible part -->
+                    
+                      <h2 class="result__title">
+                        <a rel="nofollow" class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fblog.modelcontextprotocol.io%2Fposts%2F2026%2D07%2D28%2F&amp;rut=ceb28c6dff562460e384fbb06e0cf5624c8f2bf071d1236679aad5ea16cd63fd">The 2026-07-28 Specification | Model Context Protocol Blog</a>
+                      </h2>
+
+                    
+
+                    
+                      <div class="result__extras">
+                        <div class="result__extras__url">
+                          <span class="result__icon">
+                            <a rel="nofollow" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fblog.modelcontextprotocol.io%2Fposts%2F2026%2D07%2D28%2F&amp;rut=ceb28c6dff562460e384fbb06e0cf5624c8f2bf071d1236679aad5ea16cd63fd">
+                              <img class="result__icon__img" width="16" height="16" alt="" src="//external-content.duckduckgo.com/ip3/blog.modelcontextprotocol.io.ico" name="i15" />
+                            </a>
+                          </span>
+                          <a class="result__url" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fblog.modelcontextprotocol.io%2Fposts%2F2026%2D07%2D28%2F&amp;rut=ceb28c6dff562460e384fbb06e0cf5624c8f2bf071d1236679aad5ea16cd63fd">
+                            blog.modelcontextprotocol.io/posts/2026-07-28/
+                          </a>
+                          
+                        </div>
+                      </div>
+                    
+
+                    
+                      
+                        <a class="result__snippet" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fblog.modelcontextprotocol.io%2Fposts%2F2026%2D07%2D28%2F&amp;rut=ceb28c6dff562460e384fbb06e0cf5624c8f2bf071d1236679aad5ea16cd63fd">The <b>2026</b>-07-28 <b>Model</b> <b>Context</b> <b>Protocol</b> <b>specification</b> is out, bringing a stateless <b>protocol</b> core, Multi Round-Trip Requests, header-based routing, cacheable list results, <b>authorization</b> hardening, a formal extensions framework, and updated Tier 1 SDKs.</a>
+                      
+                    
+
+                    <div class="clear"></div>
+                  </div>
+                </div>
+              
+            
+
+            
+              
+              
+                <div class="nav-link">
+                  <form action="/html/" method="post">
+                    <input type="submit" class='btn btn--alt' value="Next" />
+                    <input type="hidden" name="q" value="Model Context Protocol authorization specification 2026-11-25 scopes least privilege" />
+                    <input type="hidden" name="s" value="10" />
+                    <input type="hidden" name="nextParams" value="" />
+                    <input type="hidden" name="v" value="l" />
+                    <input type="hidden" name="o" value="json" />
+                    <input type="hidden" name="dc" value="11" />
+                    <input type="hidden" name="api" value="d.js" />
+                    <input type="hidden" name="vqd" value="4-301612050267209745348945974157534666405" />
+
+                    
+                    
+                    
+                      <input name="kl" value="wt-wt" type="hidden" />
+                    
+                    
+                    
+                    
+                  </form>
+                </div>
+              
+            
+
+            <div class="feedback-btn">
+              <a rel="nofollow" href="//duckduckgo.com/feedback.html" target="_new">Feedback</a>
+            </div>
+            <div class="clear"></div>
+          </div>
+        </div>
+      </div> <!-- links wrapper //-->
+    
+  </div>
+
+  <div id="bottom_spacing2"></div>
+
+  
+    <img src="//duckduckgo.com/t/sl_h"/>
+  
+</body>
+</html>

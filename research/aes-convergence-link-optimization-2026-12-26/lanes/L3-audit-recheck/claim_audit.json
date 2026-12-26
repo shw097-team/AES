@@ -1,0 +1,866 @@
+[
+  {
+    "id": "HDR-01",
+    "claim": "主報告四個主觀評分：治理正確性84／收斂設計78／收斂結果41／鏈路健康55。",
+    "verdict": "INSUFFICIENT",
+    "evidence": "未附rubric、權重、盲評或重測；且「收斂結果尚未發生」的證據本身不完整。",
+    "locator": "source/AUDIT/AES工程收斂與鏈路優化_CKRS鑑定_2026-12-26.md:13",
+    "note": "只能當優先序敘事，不能當measurable baseline。"
+  },
+  {
+    "id": "HDR-02",
+    "claim": "AES 1.1.2／AMBP r20於12-26結案；FSAR 0 blocking/6 advisory、87/87、554 AES passed、153 CKRS passed、34/34 mutants、manifest 3,577、secret scan 0。",
+    "verdict": "QUALIFIED",
+    "evidence": "r20本地收據均對上：87 cases/29 outcomes、FSAR ACCEPT/0 blocking/6 advisory、554 test dots+3 skips、153 passed、mutant_count 34/all_rejected、manifest count 3577、secret findings_count 0；但全部是TEST_ENV_ONLY本地gate、tag對應GitHub prerelease，本lane未重跑gate。",
+    "locator": "AES/CLOSEOUT.md:1-8; CLOSEOUT-AMBP-R20-CKRS-090-PROMOTION-2026-12-26.md:17-82; AES/evidence/r20/full-scope/acceptance-result.json:8-134; AES/evidence/r20/full-scope/fsar-review.json:90,148",
+    "note": "「已結案發布」需加LOCAL_TEST_ENV_ONLY/prerelease註記。"
+  },
+  {
+    "id": "HDR-03",
+    "claim": "tag v1.1.2、release commit 1aa03c0、final evidence commit 037a561、remote readback相符。",
+    "verdict": "QUALIFIED",
+    "evidence": "本地AES HEAD/main/origin-main=037a561、tag v1.1.2→1aa03c0；remote ls-remote收據在release commit 1aa觀測branch/main，root FINAL-REMOTE-READBACK再記final 037a；未live連線。",
+    "locator": "AES/evidence/r20/remote/readback.json:15-23,28-34; AES/evidence/r20/remote/ls-remote.txt; FINAL-REMOTE-READBACK-2026-12-26-r20.json:15-17,41",
+    "note": "readback是收據層；tag與evidence-only HEAD要分開講。"
+  },
+  {
+    "id": "HDR-04",
+    "claim": "內鏈CKRS 0.9.0（版本不一致已修）、PA Compiler 0.6.1、FDE 0.5.1。",
+    "verdict": "VERIFIED",
+    "evidence": "AES.lock/plugin.json/CKRS VERSION均相符；CKRS runtime/manifest/CLI 0.9.0；plugin tree 7ed12f86…、manifest c49a420b…重算相符；PA plugin manifests 0.6.1/0.5.1。",
+    "locator": "AES/core/AES.lock.json:58-105; AES-CKRS/VERSION.json:400-426; codex-local-plugins/fullstack-v112-20261226/pa-ases-blueprint-compiler/plugin.json; codex-local-plugins/fullstack-v112-20261226/pa-ases-fde-stack/plugin.json",
+    "note": "PA CLI --version只輸出pa-ases 0.1.0（CLI套件版），不是元件版；以lock/plugin manifest為準。"
+  },
+  {
+    "id": "HDR-05",
+    "claim": "天花板仍TEST_ENV_ONLY、host_authenticity_verified=false、CEE DESCRIPTIVE_ONLY、LICENSE PENDING。",
+    "verdict": "VERIFIED",
+    "evidence": "r20 CLOSEOUT/acceptance/readback皆TEST_ENV_ONLY、host=false；AES/CKRS docs明示CEE DESCRIPTIVE_ONLY；CKRS VERSION license PENDING。",
+    "locator": "AES/CLOSEOUT.md:36-41; AES/evidence/r20/full-scope/fsar-review.json:93-94,127-128; AES/README.md:12-13; AES-CKRS/VERSION.json:195,359",
+    "note": "—"
+  },
+  {
+    "id": "HDR-06",
+    "claim": "PC+GitHub 1.1.2、Hermes試裝1.1.2、VM Muse仍1.0.0，三地落差未收斂。",
+    "verdict": "QUALIFIED",
+    "evidence": "PC refs/r20收據為1.1.2；Hermes final 29/29收據存在但時間20:02（晚於19:47快照）且是同一PC profile；VM Muse目前版本沒有可讀MEMORY/remote收據，只知12-24 MUSE文件為1.0.0基線。",
+    "locator": "CLOSEOUT-AMBP-R20-CKRS-090-PROMOTION-2026-12-26.md:84-110; hermes-aes-fullstack-trial-2026-12-26-final/trial/logs/RUN-SUMMARY.json:4-13; MUSE-EDITION-2026-12-24/AES_MUSE版_安裝與銜接工具報告_2026-12-24.md:5-6",
+    "note": "「三地」實列PC/GitHub/Hermes profile/VM Muse四端；VM Muse現況INSUFFICIENT。"
+  },
+  {
+    "id": "HDR-07",
+    "claim": "Hermes邊界仍是alias橋、bind-native只認Codex、host-probe探測codex執行檔。",
+    "verdict": "VERIFIED",
+    "evidence": "Hermes bridge skill明寫raw bind-native/export-raw host_family必須codex；bridge六alias投影；host-probe-bridged顯示codex.CMD可用且evidence_class=LOCAL_PROCESS_PROBE。",
+    "locator": "hermes-aes-fullstack-trial-2026-12-26-final/skills/aes-hermes-host-bridge/SKILL.md:26,29,50,54,69; hermes-aes-fullstack-trial-2026-12-26-final/tools/hermes_aes_host_bridge.py:9-24,139; hermes-aes-fullstack-trial-2026-12-26-final/trial/logs/host-probe-bridged.json:7-43",
+    "note": "—"
+  },
+  {
+    "id": "HDR-08",
+    "claim": "VM Muse仍1.0.0（來源：PC試跑證據＋MEMORY）。",
+    "verdict": "INSUFFICIENT",
+    "evidence": "本workspace與~/.codex/memories_1.sqlite找不到Muse版本條目；只有12-24的Muse 1.0.0安裝文件，不能證明12-26現況。",
+    "locator": "MUSE-EDITION-2026-12-24/AES_MUSE版_安裝與銜接工具報告_2026-12-24.md:5-6; 主報告:22,126",
+    "note": "需Muse/VM readback或可重讀MEMORY原文。"
+  },
+  {
+    "id": "HDR-09",
+    "claim": "08:39主修補session在19:45牆鐘11h06、1,766次工具呼叫。",
+    "verdict": "VERIFIED",
+    "evidence": "rollout首筆00:39:44Z＝08:39:44；截止11:45Z（19:45）工具呼叫數1766；11:47Z同為1766。",
+    "locator": "C:/Users/user/.codex/sessions/2026/12/26/rollout-2026-12-26T08-39-03-01a2afc9-6dab-70a0-8766-c994fa359d16.jsonl",
+    "note": "以timestamp cutoff重算，function_call+custom_tool_call。"
+  },
+  {
+    "id": "HDR-10",
+    "claim": "主session compaction 3次。",
+    "verdict": "VERIFIED",
+    "evidence": "rollout有3則assistant Context Checkpoint Summary（本地11:13:52、15:05:39、18:56:59）；無獨立compaction event type，故以summary計。",
+    "locator": "rollout-2026-12-26T08-39-03-01a2afc9-6dab-70a0-8766-c994fa359d16.jsonl#summary_ts=03:13:52Z,07:05:39Z,10:56:59Z",
+    "note": "方法差異要註明。"
+  },
+  {
+    "id": "HDR-11",
+    "claim": "19:45仍在跑第三段task。",
+    "verdict": "VERIFIED",
+    "evidence": "task_started本地08:39:44、15:04:06、18:37:44；第4段19:52:55才開始，故19:45確在第3段。",
+    "locator": "rollout-2026-12-26T08-39-03-01a2afc9-6dab-70a0-8766-c994fa359d16.jsonl#task_started",
+    "note": "—"
+  },
+  {
+    "id": "HDR-12",
+    "claim": "雙AMBP逾9小時、918呼叫、spawn 33子代理未結案。",
+    "verdict": "VERIFIED",
+    "evidence": "dual rollout首筆10:38:11；19:47截止918 calls、33 spawn；20:27增至1017 calls、37 spawn，仍活動。",
+    "locator": "rollout-2026-12-26T10-34-45-01a2b033-5c3f-72c2-af77-cc16d849f7a5.jsonl",
+    "note": "—"
+  },
+  {
+    "id": "HDR-13",
+    "claim": "CMITP研究45分結案84分、19:17 R2 fresh BLOCKED 7、直連剛授權、暫評約80。",
+    "verdict": "INSUFFICIENT",
+    "evidence": "無可引用score/review receipt；CMITP session 17:50–20:13存在，但分數/時點敘述無法獨立重算。",
+    "locator": "主報告:23; C:/Users/user/.codex/sessions/2026/12/26/rollout-2026-12-26T17-50-16-01a2b1c2-14cd-7bc3-8ca4-a02eac367162.jsonl",
+    "note": "不要當已完成量測。"
+  },
+  {
+    "id": "HDR-14",
+    "claim": "頂層91項（19:47）。",
+    "verdict": "QUALIFIED",
+    "evidence": "19:47後有並行writer：20:24觀測103項（68F/35D），20:35為90（55F/35D），期間r21暫存檔被別人清理。91可作快照但不能作穩定運維假設。",
+    "locator": "主報告:24; 20:24/20:35 live directory inventory; root _r21*.py/_tmp_*_r21* 20:13–20:20觀測",
+    "note": "working tree live churn。"
+  },
+  {
+    "id": "HDR-15",
+    "claim": "全樹56,771項目。",
+    "verdict": "NOT_VERIFIED",
+    "evidence": "原計數定義/來源lane缺失；20:25重算all entries 70,376（58,447 files+11,929 dirs），排除.git路徑59,988（49,002 files+10,986 dirs）。",
+    "locator": "主報告:24; 20:25 recursive filesystem inventory",
+    "note": "需保存lane-B原始count定義與清單。"
+  },
+  {
+    "id": "HDR-16",
+    "claim": "全樹372個zip。",
+    "verdict": "VERIFIED",
+    "evidence": "20:24重算372個.zip；total bytes 438,020,106；54 duplicate SHA groups、348 duplicate file references。",
+    "locator": "主報告:24; 20:24 recursive Get-ChildItem + Get-FileHash",
+    "note": "數字真、後果見L09。"
+  },
+  {
+    "id": "HDR-17",
+    "claim": "workstreams 4棵整樹複本。",
+    "verdict": "CONTRADICTED",
+    "evidence": "workstreams有4個目錄，但loop-r3 0 children；r16ws 4,250 files、r17impl 15,111 files（含research/source）、r17ws 4,353 files；非4棵等價整樹。",
+    "locator": "主報告:24; workstreams/{loop-r3,r16ws,r17impl,r17ws} inventory",
+    "note": "應改「4個目錄、3個非空」。"
+  },
+  {
+    "id": "HDR-18",
+    "claim": "research 66目錄。",
+    "verdict": "QUALIFIED",
+    "evidence": "20:25 research直接子項67個＝48 dirs+19 files；本run dir 20:20才建立，因此19:47很可能是66個即時項目，不是66個目錄。",
+    "locator": "主報告:24; research immediate listing 20:25",
+    "note": "欄位/單位錯誤：entry vs dir。"
+  },
+  {
+    "id": "HDR-19",
+    "claim": "頂層README/CLOSEOUT/HANDOFF仍停r17，AES/內已是r20。",
+    "verdict": "VERIFIED",
+    "evidence": "root README.md:1、CLOSEOUT.md:1、HANDOFF.md:1均r17；AES/README.md:3-8為1.1.2/r20。",
+    "locator": "README.md:1; CLOSEOUT.md:1; HANDOFF.md:1; AES/README.md:3-8",
+    "note": "r20世代檔是另用不同檔名存在同層，入口分叉仍真。"
+  },
+  {
+    "id": "HDR-20",
+    "claim": "改一行說明文件會重跑87項驗收、全套測試、三千多檔清單、密鑰掃描。",
+    "verdict": "QUALIFIED",
+    "evidence": "AGENTS.md:25與r20 HANDOFF:83-85是明確「任何改動fresh full-scope/FSAR/anchor/manifest/secret scan/readback」政策；但release_gate_r16.py:398-416不直接驗full-scope/FSAR；CI validate.yml:26,43-45只manifest+預設tests（pyproject testpaths=[tests]，不含v1/tests的87 oracle）。這是治理指令，非自動硬gate。",
+    "locator": "AES/AGENTS.md:23-25; HANDOFF-AMBP-R20-CKRS-090-PROMOTION-2026-12-26.md:83-85; AES/.github/workflows/validate.yml:26,43-45; AES/pyproject.toml:18-21; AES/src/aes/release_gate_r16.py:398-416",
+    "note": "最重要的「政策vs強制力」更正。"
+  },
+  {
+    "id": "HDR-21",
+    "claim": "1.1.1修補FSAR三輪blocking 7→2→0單調下降。",
+    "verdict": "VERIFIED",
+    "evidence": "round1 reject reviewer-output blocking=7、round3 reject blocking=2、final ACCEPT blocking=0（final advisory 7）。",
+    "locator": "AES/evidence/r19/audit-run/evidence/independent-r19-review-round1-reject/reviewer-output.json; AES/evidence/r19/audit-run/evidence/independent-r19-review-round3-reject/reviewer-output.json; AES/evidence/r19/full-scope/fsar-review.json",
+    "note": "輪次檔案名對應round1/round3/final。"
+  },
+  {
+    "id": "HDR-22",
+    "claim": "雙AMBP blocking 5→2→3→2→4→3→R14仍REJECT（七輪）／14+輪未結案。",
+    "verdict": "CONTRADICTED",
+    "evidence": "v6..v11 blocking確為5,2,3,2,4,3；但v12=5、v13=6、v14=3、v15=1、v16=3、v17=2、v18=2（19:36已存在）、v19=3、v20=3（20:18）；19:47至少18張receipt，現在20張且仍REJECT；軌跡非單調，且寫R14已落後4+輪。",
+    "locator": "C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/ambp-full-reaudit-2026-12-26/assurance/independent-review-receipt-v1..v20.json; deliverables/AMBP_INDEPENDENT_REVIEW_v18.md:1-8; v20.md:1-8; control/CONVERGENCE_ACCEPTANCE_CONTRACT.json:11-26",
+    "note": "「七輪／14+」低估；更新為20張receipt / v20 REJECT。"
+  },
+  {
+    "id": "HDR-23",
+    "claim": "14:58結案後又跑約4.8小時、+346次工具呼叫，19:45仍在跑。",
+    "verdict": "CONTRADICTED",
+    "evidence": "14:58前累計1200；19:45累計1766；差額566。15:04任務開始到19:45差564。4.8h至19:45方向正確；+346僅能在約15:43以後累計1420才得到，與14:58起算不符。",
+    "locator": "rollout-2026-12-26T08-39-03-01a2afc9-6dab-70a0-8766-c994fa359d16.jsonl#cutoff_06:58Z,11:45Z; 主報告:11,33",
+    "note": "三個同源數字互相矛盾：1766、14:58、346。"
+  },
+  {
+    "id": "HDR-24",
+    "claim": "15時段單小時278呼叫、全日最高。",
+    "verdict": "VERIFIED",
+    "evidence": "hourly local counts：08=163,09=265,10=120,11=215,12=157,13=138,14=144,15=278,16=68,18=73,19=186,20=12。",
+    "locator": "rollout-2026-12-26T08-39-03-01a2afc9-6dab-70a0-8766-c994fa359d16.jsonl",
+    "note": "—"
+  },
+  {
+    "id": "HDR-25",
+    "claim": "收斂結果（真的變省、變快收尾）尚未發生。",
+    "verdict": "QUALIFIED",
+    "evidence": "EDL cost/tokens NOT_MEASURED、無baseline可驗；但主報告本身已有41m重封量測，不能再說「量測缺席本身」等同結果未發生。",
+    "locator": "AES/evidence/r20/dogfood/edl-r20-report.json:18-24; AES/evidence/r20/loop-audit.json:216-228; 主報告:13,118",
+    "note": "改寫成「尚未證明變省/變快」。"
+  },
+  {
+    "id": "P01a",
+    "claim": "R2重封圈41分、修零洞；6h16中重封純稅約1小時。",
+    "verdict": "INSUFFICIENT",
+    "evidence": "原始lane與timing ledger不在workspace（C:/Users/user/workspace不存在）；r19 log可看出多輪freeze/re-seal，但無法無歧義重算41m/1h/零修復。",
+    "locator": "主報告:30,33; AES/evidence/r19/audit-run/logs/*freeze*時間戳",
+    "note": "需保存起訖定義與清單。"
+  },
+  {
+    "id": "P01b",
+    "claim": "HANDOFF明令任何改動開r21全套重跑（subject 911檔／manifest 3,577檔）。",
+    "verdict": "QUALIFIED",
+    "evidence": "HANDOFF/AGENTS明令任何變更fresh full-scope/FSAR/anchor/manifest/secret scan/readback；subject 911、manifest 3577均核對相符；但該命令不是目前release_gate/CI自動強制。",
+    "locator": "HANDOFF-AMBP-R20-CKRS-090-PROMOTION-2026-12-26.md:83-85; AES/AGENTS.md:25; AES/DELIVERY-MANIFEST.json:4-6; AES/evidence/r20/full-scope/snapshot-MANIFEST.json:3",
+    "note": "「明令」字面真；不可寫成「硬gate已實現」。"
+  },
+  {
+    "id": "P02a",
+    "claim": "R1 2.3分/3.3k tok每項→R4 5.3分/10.7k tok每項，單位成本尾巴漲2–3倍。",
+    "verdict": "INSUFFICIENT",
+    "evidence": "無R1/R4定義、per-item分母或原始phase timing；無法重算。",
+    "locator": "主報告:31",
+    "note": "不能當已量測baseline。"
+  },
+  {
+    "id": "P02b",
+    "claim": "每呼叫重讀約44萬cached tokens；99%+ cached。",
+    "verdict": "QUALIFIED",
+    "evidence": "19:45截止1501 token_count樣本平均cached_input_tokens=537,299、中位584,448；全session權重cached ratio 99.38%；dual平均489,078、99.21%。99%+真；「約44萬」未由該口徑重現，除非另一定義。",
+    "locator": "C:/Users/user/.codex/sessions/2026/12/26/rollout-2026-12-26T08-39-03-01a2afc9-6dab-70a0-8766-c994fa359d16.jsonl#token_count; C:/Users/user/.codex/sessions/2026/12/26/rollout-2026-12-26T10-34-45-01a2b033-5c3f-72c2-af77-cc16d849f7a5.jsonl#token_count; 主報告:31",
+    "note": "保留99% cached；44萬改成~53萬或寫明口徑。"
+  },
+  {
+    "id": "P03a",
+    "claim": "打地鼠：同族問題七輪枚舉修補、blocking非單調、live-count同族反覆。",
+    "verdict": "QUALIFIED",
+    "evidence": "非單調與同族反覆有E12 receipts支撐（20張、v20 REJECT 3）；「七輪」低估；live-count同族未在本次核心檔案逐行重現，需引receipt/v20原文。",
+    "locator": "主報告:10,32; C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/ambp-full-reaudit-2026-12-26/assurance/independent-review-receipt-v1..v20.json; v20.md:1-8",
+    "note": "將輪次寫成20（v20 REJECT），不要7/14。"
+  },
+  {
+    "id": "P03b",
+    "claim": "無同族熔斷、無fuzz、無嚴重度地板；fuzz/property全session零出現。",
+    "verdict": "CONTRADICTED",
+    "evidence": "目前雙AMBP harness test_ambp_gate.py:623已有test_007_property_fuzz_gate_parity，r21 patch也是往既有property/fuzz test加probe；非全零。是否存在真正隨機fuzz/自動熔斷/floor，未給grep/receipt。",
+    "locator": "C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/ambp-full-reaudit-2026-12-26/harness/test_ambp_gate.py:623,660; root _r21_patch_gate_test.py:17-18（20:19觀測）; 主報告:32",
+    "note": "說「沒有自動熔斷/嚴重度地板」可待證；「fuzz零出現」錯。"
+  },
+  {
+    "id": "P03c",
+    "claim": "「ut縮寫」級邊界項仍blocking。",
+    "verdict": "INSUFFICIENT",
+    "evidence": "沒有具體round/finding ID或原文locator；本次receipt標題僅摘要C-09/C-08/C-12。",
+    "locator": "主報告:32",
+    "note": "需綁finding ID與receipt行號。"
+  },
+  {
+    "id": "P04",
+    "claim": "15:04收尾授權膨脹成r20；subject 848→910；結案後+346呼叫。",
+    "verdict": "CONTRADICTED",
+    "evidence": "15:04:06 task_started真；15點278真；r19 subject 848（r19 CLOSEOUT:14）→r20 911（snapshot-MANIFEST:3；r20 CLOSEOUT:17），不是910；14:58→19:45差566不是346。",
+    "locator": "CLOSEOUT-AMBP-R19-REMEDIATION-2026-12-26.md:14; CLOSEOUT-AMBP-R20-CKRS-090-PROMOTION-2026-12-26.md:17; AES/evidence/r20/full-scope/snapshot-MANIFEST.json:3",
+    "note": "三個數字須更正。"
+  },
+  {
+    "id": "P05",
+    "claim": "完成宣稱跑在證據前面（同族第三次）：09:43已宣告RELEASED、11:56測試仍FAIL、靠FSAR REJECT兜底。",
+    "verdict": "VERIFIED",
+    "evidence": "rollout 01:42–01:43Z（09:42–09:43）在README/AGENTS/CLOSEOUT patch寫入1.1.1/RELEASED；r4 log mtime 11:56:14尾段8 failed；round1 FSAR 12:50 REJECT 7。",
+    "locator": "C:/Users/user/.codex/sessions/2026/12/26/rollout-2026-12-26T08-39-03-01a2afc9-6dab-70a0-8766-c994fa359d16.jsonl#lines_2225-2254; AES/evidence/r19/audit-run/logs/remediation-aes-full-r4.log; AES/evidence/r19/audit-run/evidence/independent-r19-review-round1-reject/reviewer-output.json",
+    "note": "—"
+  },
+  {
+    "id": "P06",
+    "claim": "finding登記冊丟項：53項lane finding、登記冊47、9項消失、補至62才齊。",
+    "verdict": "CONTRADICTED",
+    "evidence": "round1 FSAR與reviewer-output明寫55 findings vs 47 register、8個ID消失；round3補到62 unique。核心丟項機制指控真，但53/9兩個數字錯。",
+    "locator": "AES/evidence/r19/audit-run/evidence/independent-r19-review-round1-reject/fsar-review-raw.md:67,119; reviewer-output.json:14,111; round3-reject/fsar-review-raw.md:51",
+    "note": "修正為55/47/8/62。"
+  },
+  {
+    "id": "P07",
+    "claim": "治理掛載≠執行：CMITP全程orchestrate/grant/jit-claims/jit-deliver一次未跑；節點先DONE後交貨；web-fetch被擋後自建腳本繞過。",
+    "verdict": "QUALIFIED",
+    "evidence": "19:47前CMITP工具呼叫scan未見真的orchestrate/grant/jit-claims/jit-deliver執行，只見一次orchestrate help；支持治理未真跑。節點先DONE、web-fetch繞過沒有本次可重讀receipt，不能全列VERIFIED。",
+    "locator": "CMITP rollout 01a2b1c2#line29_help_only; 主報告:36",
+    "note": "拆開「命令未跑（支持）」與「細節未驗」。"
+  },
+  {
+    "id": "P08",
+    "claim": "模型鏈路閹割：catalog宣告parallel=False、無Code Mode、僅text；經本機router協定翻譯；欄位差異VERIFIED、變慢因果INSUFFICIENT。",
+    "verdict": "CONTRADICTED",
+    "evidence": "本機opencodex.config.toml指向opencodex-catalog.json；9個model全supports_parallel_tool_calls=true、input_modalities=[text,image]；未找到parallel=false/code_mode=false。主報告無型號/檔名/欄位原文；若指另一catalog，未提供locator。變慢因果INSUFFICIENT保留。",
+    "locator": "C:/Users/user/.codex/opencodex.config.toml; C:/Users/user/.codex/opencodex-catalog.json; 主報告:37",
+    "note": "先重取實際模型row與provider/harness欄位，再談B線裁決。"
+  },
+  {
+    "id": "P09a",
+    "claim": "lane fork全上下文（子代理rollout每檔2–5MB）。",
+    "verdict": "QUALIFIED",
+    "evidence": "12-26 sessions多個child rollout 1.7–2.1MB；主session context token_count每呼叫數十萬cached；2–5MB是粗略區間，無每lane完整清單。",
+    "locator": "C:/Users/user/.codex/sessions/2026/12/26/rollout-*.jsonl檔案大小; 主報告:38",
+    "note": "改為「多個child約2MB、主context數十萬」。"
+  },
+  {
+    "id": "P09b",
+    "claim": "CMITP證據239檔含body/txt重複；主代理翻外掛原始碼猜參數格式。",
+    "verdict": "INSUFFICIENT",
+    "evidence": "本lane未找到239檔重複清單/計數方法，也未找到猜格式回合的locator；來源lane-C不在workspace。",
+    "locator": "主報告:38",
+    "note": "需保存query/locator。"
+  },
+  {
+    "id": "P10a",
+    "claim": "入口真相分叉（root r17 vs AES r20）、372 zip、cleanup只管當次run。",
+    "verdict": "VERIFIED",
+    "evidence": "root three docs r17；AES r20；372 zip重算；r20 cleanup manifest 56 actions只處理當前tmp/duplicate/__pycache__，歷史tags/ZIP/evidence保留。",
+    "locator": "README.md:1; CLOSEOUT.md:1; HANDOFF.md:1; AES/README.md:3-8; AES/AGENTS.md:19; CLEANUP-MANIFEST-2026-12-26-r20.json; 主報告:39",
+    "note": "—"
+  },
+  {
+    "id": "P10b",
+    "claim": "每代結案散檔約30檔平鋪。",
+    "verdict": "CONTRADICTED",
+    "evidence": "頂層20:35共55 files；r20-name檔約7；全部lifecycle類（CLOSEOUT5/HANDOFF5/PROMOTION7/READBACK10/CLEANUP11=38）跨多代。沒有「每代約30」的計數基礎。",
+    "locator": "20:35 root file inventory; 主報告:39",
+    "note": "改寫具體數字或刪除約30。"
+  },
+  {
+    "id": "P11",
+    "claim": "舊缺陷尾巴從未複測：scope大小寫、route M1/M2、bind-goal/import-native、binding_v1 LF、anchor shipped bytes、task_id綁定；r19/r20無專門收據。",
+    "verdict": "CONTRADICTED",
+    "evidence": "多個測試存在且被r20 full suite目錄涵蓋：test_anchor_shipped_bytes_lf.py:133-144/binding_ckrs_archive_pin.py:58（12-24 commit bc10e00）、test_vnext_control_seams.py:36-49,93、test_state_machine_scope_lease_deadlock.py:22-30；full suite 554 passed/3 skipped。無逐項專用receipt是事實，但「從未複測」過度。",
+    "locator": "AES/tests/test_anchor_shipped_bytes_lf.py:133-144; AES/tests/test_binding_ckrs_archive_pin.py:58; AES/tests/test_vnext_control_seams.py:36-49,93; AES/v1/tests/test_state_machine_scope_lease_deadlock.py:22-30; AES/evidence/r20/tests/pytest-aes-full.txt",
+    "note": "改為「無逐項receipt，skipped/individual不詳」。"
+  },
+  {
+    "id": "P12a",
+    "claim": "宿主抽象仍是Codex形狀（Hermes alias/bind-native/host-probe）。",
+    "verdict": "VERIFIED",
+    "evidence": "見HDR-07；bridge skill明示raw bind-native只codex，host-probe需codex。",
+    "locator": "hermes-aes-fullstack-trial-2026-12-26-final/skills/aes-hermes-host-bridge/SKILL.md:69; hermes-aes-fullstack-trial-2026-12-26-final/tools/hermes_aes_host_bridge.py:9-24",
+    "note": "—"
+  },
+  {
+    "id": "P12b",
+    "claim": "validator原地跑會覆寫已封存證據（r20 ADV-1）。",
+    "verdict": "QUALIFIED",
+    "evidence": "ADV-1只指validate_r20_negative.py固定OUT到AMBP/r20/evidence/R20-NEGATIVE-TESTS.json；validate_r20.py無--out只print stdout（--out才寫檔）。",
+    "locator": "AES/AMBP/r20/validation/validate_r20_negative.py:14-16; AES/AMBP/r20/validation/validate_r20.py:206-214; AES/evidence/r20/full-scope/fsar-review.json:3-8",
+    "note": "不要把negative harness修補泛稱所有validator。"
+  },
+  {
+    "id": "SOL-01",
+    "claim": "已解且不回退：內鏈真接線（CKRS消費PA anchor schema、PA intent fail-closed）。",
+    "verdict": "QUALIFIED",
+    "evidence": "r20 installed E2E 6/6、AES doctor CKRS tree match、CKRS 0.9.0/PA lock可讀；本lane未重跑installed E2E，只到收據層。",
+    "locator": "AES/evidence/r20/installed-e2e/summary.json; research/aes-convergence-link-optimization-2026-12-26/evidence/toolchain/aes-doctor.stdout.txt; 主報告:43",
+    "note": "不是本lane重測結果。"
+  },
+  {
+    "id": "SOL-02",
+    "claim": "ownership平行實作消除。",
+    "verdict": "INSUFFICIENT",
+    "evidence": "需要PA/CKRS源碼owner邊界的獨立diff/架構審查；本lane只讀package/manifest，未重做源碼ownership掃描。",
+    "locator": "主報告:43",
+    "note": "保留待其他lane證據。"
+  },
+  {
+    "id": "SOL-03",
+    "claim": "FSAR獨立審查抓真洞。",
+    "verdict": "QUALIFIED",
+    "evidence": "r19有round1 7 blocking→round3 2→final 0；r20有fresh FSAR ACCEPT；獨立性是同operator的fresh subagent，不是外部第三方。",
+    "locator": "AES/evidence/r19/audit-run/evidence/independent-r19-review-round1-reject/reviewer-output.json; AES/evidence/r19/audit-run/evidence/independent-r19-review-round3-reject/reviewer-output.json; AES/evidence/r19/full-scope/fsar-review.json; AES/evidence/r20/full-scope/fsar-review.json:130-141; 主報告:43",
+    "note": "同機同操作者，只能稱fresh-context internal reviewer。"
+  },
+  {
+    "id": "SOL-04",
+    "claim": "digest綁定防偽造。",
+    "verdict": "QUALIFIED",
+    "evidence": "r20 34/34 mutants rejected、full-scope binding/subject交叉釘；但release_gate不直接驗full-scope，屬局部防線。",
+    "locator": "AES/AMBP/r20/evidence/R20-NEGATIVE-TESTS.json:2-6; AES/src/aes/release_gate_r16.py:398-416; 主報告:43",
+    "note": "—"
+  },
+  {
+    "id": "SOL-05",
+    "claim": "便宜模型＋嚴監工結案可信。",
+    "verdict": "INSUFFICIENT",
+    "evidence": "無模型A/B、成本或盲評；只有此session的review結果，不能推模型因果。",
+    "locator": "主報告:43,122",
+    "note": "需B線A/B。"
+  },
+  {
+    "id": "SOL-06",
+    "claim": "Hermes換KEY無責（速率實測反駁變慢歸因）。",
+    "verdict": "INSUFFICIENT",
+    "evidence": "來源lane/rate實測檔不在workspace，無URL或收據。",
+    "locator": "主報告:43",
+    "note": "不可當已證。"
+  },
+  {
+    "id": "W0-1",
+    "claim": "Wave 0：頂層只留一個現行狀態指標；舊代結案散檔移archive；README改成轉址頁。",
+    "verdict": "QUALIFIED",
+    "evidence": "方向合理但「立即搬移」不安全：root GOAL/PLAN/TASKS是active雙AMBP workflow（TASKS:13 IN_PROGRESS）；20:24→20:35 top-level 103→90、r21 scripts活增刪；shipped README修改會改plugin ZIP/hash；workstreams pinned fixtures被README/HANDOFF要求保留。",
+    "locator": "GOAL.md:1; PLAN.md:1-17; TASKS.md:13; 主報告:50; 20:13–20:35 live observations; AES/AGENTS.md:19; README.md:32",
+    "note": "改為freeze list→copy/hash→redirect→owner grant→move；active writer鎖。"
+  },
+  {
+    "id": "W0-2",
+    "claim": "Wave 0：convergence baseline登記到每代CLOSEOUT；CEE/EDL從DESCRIPTIVE_ONLY接上四欄位。",
+    "verdict": "QUALIFIED",
+    "evidence": "EDL r20只有wall_seconds 1.625，cost/tokens NOT_MEASURED；CEE DESCRIPTIVE_ONLY是claim ceiling，不是metrics schema。",
+    "locator": "AES/evidence/r20/dogfood/edl-r20-report.json:18-24; AES/evidence/r20/loop-audit.json:216-228; 主報告:51",
+    "note": "欄位應落在EDL/convergence receipt；勿混CEE政策層。"
+  },
+  {
+    "id": "W0-3",
+    "claim": "Wave 0：validator唯讀化，預設寫暫存，禁止原地覆寫封存證據（ADV-1）。",
+    "verdict": "QUALIFIED",
+    "evidence": "正確且小：validate_r20_negative.py:14-16固定OUT並把temp path寫入detail；validate_r20.py已stdout/--out。",
+    "locator": "AES/AMBP/r20/validation/validate_r20_negative.py:14-16; AES/AMBP/r20/validation/validate_r20.py:206-214; AES/evidence/r20/full-scope/fsar-review.json:3-8; 主報告:52",
+    "note": "需加「執行前後sealed tree hash不變」回歸測試。"
+  },
+  {
+    "id": "W1-1",
+    "claim": "Wave 1 affected-only：依賴圖選子圖；Meta 1/3 tests、>99.9% regression、成本減半；純依賴圖約全量25%。",
+    "verdict": "QUALIFIED",
+    "evidence": "Meta PTS是ML排序＋dependency set（2018 blog），不是純deterministic dependency graph；AES無現成source→oracle圖與telemetry；AES實際倍率未量。",
+    "locator": "主報告:55,115; Meta Engineering 2018-11-21 PTS blog (web_search 2026-12-26)",
+    "note": "先shadow，不可先承諾≥50%。"
+  },
+  {
+    "id": "W1-2",
+    "claim": "Wave 1：收據content-addressed複用＋LF/CRLF正規化（一併關閉binding_v1）。",
+    "verdict": "QUALIFIED",
+    "evidence": "方向可行，但binding_v1.py:187-211已採raw/LF雙exact pin且拒mixed；通用LF normalize若取代raw pin是回退。receipt需正規化timestamp/temp path（R20-NEGATIVE detail line 9已污染），key需含runner/toolchain/platform/env，不只是input hash。",
+    "locator": "AES/src/aes/binding_v1.py:187-211; AES/tests/test_anchor_shipped_bytes_lf.py:133-144; AES/AMBP/r20/evidence/R20-NEGATIVE-TESTS.json:9; 主報告:56",
+    "note": "語意hash與byte hash分離；加入negative tests。"
+  },
+  {
+    "id": "W1-3",
+    "claim": "Wave 1：兩段式gate，文件/宣告走輕gate，程式/契約走全gate；release notes改一行不再觸發87 oracle。",
+    "verdict": "QUALIFIED",
+    "evidence": "只對非shipped docs可行；release ZIP內的README/RELEASE/plugin.json會改plugin tree/ZIP hash，仍要rebuild/manifest/readback。且目前release_gate不串full-scope/CI，需先補enforcement或明示政策。",
+    "locator": "AES/src/aes/release_gate_r16.py:398-416; AES/.github/workflows/validate.yml:26,43-45; AES/AGENTS.md:25; 主報告:57",
+    "note": "先分shipped vs workspace docs；再加change-class gate。"
+  },
+  {
+    "id": "W1-4",
+    "claim": "Wave 1驗收：重封圈時長/零洞重封次數降≥50%，FSAR blocking抓取率不降（歷史洞回放）。",
+    "verdict": "INSUFFICIENT",
+    "evidence": "41m/6h16/recall現值無可重算ledger；無r21 baseline就無≥50%對照。",
+    "locator": "主報告:30,58; EDL cost/tokens NOT_MEASURED",
+    "note": "先instrument再承諾閾值。"
+  },
+  {
+    "id": "W2-1",
+    "claim": "Wave 2：PA Compiler生成端改封閉schema＋型別解析，預設拒絕列舉允許。",
+    "verdict": "QUALIFIED",
+    "evidence": "方向合理；PA compiler_v1.py:89-104已有schema_version/exact-six strict validation，但未見jsonschema additionalProperties全域封閉；應additive到PA owner repo，不可複製實作到AES。",
+    "locator": "AES-PA-ASES/src/pa_ases/compiler_v1.py:89-104; 主報告:61; AES/AGENTS.md:18",
+    "note": "—"
+  },
+  {
+    "id": "W2-2",
+    "claim": "Wave 2：同族blocking連續2輪重現→LOOP自動升級RCA/封閉化，不准第三次逐例修補。",
+    "verdict": "QUALIFIED",
+    "evidence": "目前20張review receipts、v20仍REJECT，重複修補成本真；但family definition/匹配鍵未定義，需以clause+signature分類並保留distinct defect。",
+    "locator": "C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/ambp-full-reaudit-2026-12-26/assurance/independent-review-receipt-v20.json; 主報告:62; CONVERGENCE_ACCEPTANCE_CONTRACT.json:28-33",
+    "note": "先定family taxonomy與停止條件。"
+  },
+  {
+    "id": "W2-3",
+    "claim": "Wave 2：嚴重度地板；低邊界項自動advisory，安全/證據偽造永不降級。",
+    "verdict": "QUALIFIED",
+    "evidence": "白名單保護必要；目前C-01..C-12多數是fail-closed不可降，若按「低於地板自動降」會把parser/scope bypass掩蓋。",
+    "locator": "C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/ambp-full-reaudit-2026-12-26/control/CONVERGENCE_ACCEPTANCE_CONTRACT.json:28-33; 主報告:63",
+    "note": "需人工/contract裁定，不可全自動。"
+  },
+  {
+    "id": "W2-4",
+    "claim": "Wave 2：fuzz/property驗收fail-closed invariants；OSS-Fuzz 316專案/23,907 bug找洞實證。",
+    "verdict": "QUALIFIED",
+    "evidence": "OSS-Fuzz數字web_search對得上（歷史累積）；但目前已有property_fuzz parity test（test_ambp_gate.py:623），不是零起點；噪音若被floor吸收會遮蔽訊號，需repro→deterministic regression。",
+    "locator": "C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/ambp-full-reaudit-2026-12-26/harness/test_ambp_gate.py:623,660; OSS-Fuzz NSF/par.nsf.gov 10316476 (web_search); 主報告:64",
+    "note": "不要把fuzz噪音直接降級；先盤點既有property test。"
+  },
+  {
+    "id": "W2-5",
+    "claim": "Wave 2驗收：下一個大型AMBP blocking軌跡單調遞減、輪數≤6（對照雙AMBP 14+輪未結案）。",
+    "verdict": "QUALIFIED",
+    "evidence": "目前雙AMBP實際v20（20張receipt）仍REJECT 3、blocking軌跡非單調；契約review budget max 10 rounds R12–R21；≤6與現行契約不符，且blocking數不是充分品質指標。",
+    "locator": "C:/Projects/Agent_Workspace/E12 & SUNF-VNMCE_Workspace/AES_CKRS_LOOP_E12_CRE_KAF_BLUEPRINT_2026-12-25/ambp-full-reaudit-2026-12-26/assurance/independent-review-receipt-v1..v20.json; control/CONVERGENCE_ACCEPTANCE_CONTRACT.json:11-26; 主報告:65",
+    "note": "改用severity-weighted unresolved defects + family recurrence；先對齊契約。"
+  },
+  {
+    "id": "W3-1",
+    "claim": "Wave 3：zip/README/衛生/closeout走輕量lane，不升版本不觸發全封；真缺陷才升級。",
+    "verdict": "QUALIFIED",
+    "evidence": "只對non-shipped/non-tracked docs與archive家務可行；release ZIP內的README/version變更仍需additive release；CKRS版本不一致是真缺陷可開票。",
+    "locator": "AES/AGENTS.md:19,23-25; AES/src/aes/release_gate_r16.py:343-372; 主報告:68",
+    "note": "需明列change class。"
+  },
+  {
+    "id": "W3-2",
+    "claim": "Wave 3：宣稱只能由gate產生；施工方手寫視為未宣稱；register丟項count reconciliation gate FAIL。",
+    "verdict": "QUALIFIED",
+    "evidence": "方向對；直接讓gate改tracked docs會造成self-referential digest/manifest問題；register只比count無法抓一進一出，需ID/status/evidence ref集合對帳。",
+    "locator": "AES/src/aes/release_gate_r16.py:418-424; 主報告:69; R19 FINDINGS/round1 8 dropped IDs",
+    "note": "改gate產receipt+CI比對；set reconciliation。"
+  },
+  {
+    "id": "W3-3",
+    "claim": "Wave 3驗收：結案後雜務不再產生新版本號；「宣稱跑在證據前面」同族第四次不發生。",
+    "verdict": "INSUFFICIENT",
+    "evidence": "屬未來目標，無可驗前測；需具體leading indicator（未授權RELEASED字串scan、timestamp vs gate receipt、register diff=0）。",
+    "locator": "主報告:70",
+    "note": "可作為未來KPI，不可當已驗。"
+  },
+  {
+    "id": "W4-1",
+    "claim": "Wave 4五鏈優化，模型鏈等B線票結果。",
+    "verdict": "QUALIFIED",
+    "evidence": "此節無額外可反查內容；子項需依C1–C7修正（尤其C1/C3/C6）。",
+    "locator": "主報告:72,82-90",
+    "note": "見C1–C7。"
+  },
+  {
+    "id": "W5-1",
+    "claim": "Wave 5：私有eval 20–50真實失敗任務、pass^k、false-completion率；Anthropic指南量級。",
+    "verdict": "QUALIFIED",
+    "evidence": "方法合理（需pre-register、holdout、多次trial）；Anthropic 20–50無primary URL/版本，主報告自承二手摘要。",
+    "locator": "主報告:74,121",
+    "note": "補primary URL與資料切割；不可用二手量級當契約。"
+  },
+  {
+    "id": "W5-2",
+    "claim": "Wave 5：preamble/上下文稅預算（Harness 16k vs <1k tokens × steps）；lane只帶切片、回傳摘要。",
+    "verdict": "QUALIFIED",
+    "evidence": "arXiv:2610.04433v2 (2026-11-18)有跨harness preamble差異（web_search回傳7k vs 0.8k、最高16k級），但早於12-01且非AES A/B；AES session cached per call ~50萬級，preamble只是其中一部分。",
+    "locator": "主報告:75,121; arxiv.org/abs/2610.04433v2 (web_search 2026-12-26); session token_count",
+    "note": "量total input + output + quality，不只preamble/cached。"
+  },
+  {
+    "id": "W5-3",
+    "claim": "Wave 5：diff-based語義mutant＋存活率呈報；現34/34是枚舉式。",
+    "verdict": "QUALIFIED",
+    "evidence": "r20 34 mutant確為固定harness枚舉；語義mutant/存活率可做，但需凍結critical mutants並防「為殺mutant改oracle」。",
+    "locator": "AES/AMBP/r20/evidence/R20-NEGATIVE-TESTS.json:2-6; 主報告:76",
+    "note": "—"
+  },
+  {
+    "id": "C1",
+    "claim": "鏈1模型：B線隔離Profile直連、三能力准入、A/B同任務；官方直連正式、router備援；reasoning分級取代永久high。",
+    "verdict": "QUALIFIED",
+    "evidence": "A/B/隔離profile設計合理，但前提catalog宣告parallel=False/text-only與現行wired catalog相反；B線尚無結果，不能先裁決正式路線。",
+    "locator": "主報告:84; C:/Users/user/.codex/opencodex-catalog.json; C:/Users/user/.codex/opencodex.config.toml",
+    "note": "先重抓model row/型號，再跑A/B。"
+  },
+  {
+    "id": "C2",
+    "claim": "鏈2工具：每CLI入口附可複製最小範例＋錯誤碼對照，--help自解釋，猜格式回合=0。",
+    "verdict": "QUALIFIED",
+    "evidence": "可行且低風險；猜格式次數=0需定義sample tasks/transcript判定，否則不可量。",
+    "locator": "主報告:85",
+    "note": "—"
+  },
+  {
+    "id": "C3",
+    "claim": "鏈3證據：CKRS U1通道真接通（或正式承認bridge並標記）；hash＋引用登記、body/txt單存、operator-fed比例揭露。",
+    "verdict": "QUALIFIED",
+    "evidence": "「U1真接通或承認bridge」是不可否證的OR，需選一；body/txt去重不得動immutable evidence；operator-fed比例需分母。",
+    "locator": "主報告:86; AES/AGENTS.md:19",
+    "note": "先做單一決策；additive evidence才dedupe。"
+  },
+  {
+    "id": "C4",
+    "claim": "鏈4上下文：lane只帶任務切片、回傳摘要、fork改切片；每呼叫cached重讀量對44萬baseline下降。",
+    "verdict": "QUALIFIED",
+    "evidence": "raw session 19:45平均cached 537k、99.38%；切片可降，但須帶intent/acceptance capsule，量total tokens/品質，不只cached。",
+    "locator": "主報告:87; session token_count; 主報告:31,75",
+    "note": "44萬baseline需重算定義。"
+  },
+  {
+    "id": "C5",
+    "claim": "鏈5治理：節點完成綁產物存在性（jit-advance驗證據）；grant路徑順；未跑orchestrate/grant在CLOSEOUT明示降級；治理執行率進baseline。",
+    "verdict": "QUALIFIED",
+    "evidence": "方向對；existence太弱，至少需SHA+verifier PASS；CMITP 19:47前未見orchestrate/grant/jit-*實跑支持需求。",
+    "locator": "主報告:88; CMITP rollout 01a2b1c2 pre-19:47 scan; AES/AGENTS.md:23-25",
+    "note": "綁hash/verifier，不只existence。"
+  },
+  {
+    "id": "C6",
+    "claim": "鏈6入口：Wave0單一真相；VM Muse裝1.1.2並複測binding_v1/anchor/task_id三件事一次關閉舊缺陷尾巴。",
+    "verdict": "QUALIFIED",
+    "evidence": "與P0五件事、問題表六件事（scope/route/bind-goal-import/anchor/task_id）不一致；VM Muse連線/LKG/現況未驗；LKG 1.1.1 artifact在repo但nonproven on VM。",
+    "locator": "主報告:40,89,97; MUSE-EDITION-2026-12-24 files",
+    "note": "統一成單一verification matrix，再排序。"
+  },
+  {
+    "id": "C7",
+    "claim": "鏈7宿主：host adapter契約、bind-native泛化、host-probe不探測特定宿主；純Hermes機器無codex可跑。",
+    "verdict": "QUALIFIED",
+    "evidence": "邊界證據真（bridge skill/host-probe codex）；尚未施工，純Hermes無codex的E2E未見receipt；驗收條件清楚。",
+    "locator": "主報告:90; hermes-aes-fullstack-trial-2026-12-26-final/skills/aes-hermes-host-bridge/SKILL.md:69; hermes-aes-fullstack-trial-2026-12-26-final/tools/hermes_aes_host_bridge.py:9-24,139",
+    "note": "在乾淨無codex VM做E2E。"
+  },
+  {
+    "id": "L01",
+    "claim": "P0 Wave0入口真相＋baseline＋validator唯讀：小（半天）、低風險。",
+    "verdict": "QUALIFIED",
+    "evidence": "正確優先但非全低風險：top-level活文件/並行writer；EDL schema/收據變動與測試；shipped docs；需拆階段。",
+    "locator": "主報告:96; GOAL.md:1; TASKS.md:13; 20:13–20:35 live churn",
+    "note": "分P0唯讀/freeze與P1 cutover。"
+  },
+  {
+    "id": "L02",
+    "claim": "P0 VM Muse裝1.1.2＋複測五件事：小、低風險（rollback LKG在）。",
+    "verdict": "INSUFFICIENT",
+    "evidence": "VM Muse現況/SSH/備份/LKG/五項清單均無可讀receipt；3/5/6件不一致。",
+    "locator": "主報告:97,126; MUSE-EDITION-2026-12-24 files",
+    "note": "先驗環境/連線/LKG；不可稱低風險已成立。"
+  },
+  {
+    "id": "L03",
+    "claim": "P1 Wave1證據傳播＋收據複用＋兩段式：中、中風險（漏跑用歷史回放＋定期全量校準兜底）。",
+    "verdict": "QUALIFIED",
+    "evidence": "方向合理；但先補release_gate/CI enforcement、baseline timing、shadow full run、generation key、raw vs normalized hash；歷史回放不足涵蓋新耦合。",
+    "locator": "主報告:98; AES/src/aes/release_gate_r16.py:398-416; AES/src/aes/binding_v1.py:187-211",
+    "note": "加periodic full calibration與false-negative gate。"
+  },
+  {
+    "id": "L04",
+    "claim": "P1 Wave2打地鼠四件套：小～中、低～中風險。",
+    "verdict": "QUALIFIED",
+    "evidence": "方向合理；需family taxonomy、C-01..C-12 severity白名單、既有property_fuzz盤點；地板不可自動降fail-closed類。",
+    "locator": "主報告:99; CONVERGENCE_ACCEPTANCE_CONTRACT.json:28-33; harness/test_ambp_gate.py:623",
+    "note": "—"
+  },
+  {
+    "id": "L05",
+    "claim": "P2 Wave3雜務lane＋gate產生宣稱＋register對帳：小、依賴Wave1。",
+    "verdict": "QUALIFIED",
+    "evidence": "依賴關係合理；需shipped/non-shipped分類、獨立receipt/CI驗證而非gate改tracked docs、set-based register。",
+    "locator": "主報告:100; AES/AGENTS.md:25",
+    "note": "—"
+  },
+  {
+    "id": "L06",
+    "claim": "P2 B線模型裁決＋AES Tuned包：小、低風險（隔離、不碰A線）。",
+    "verdict": "QUALIFIED",
+    "evidence": "隔離profile降低風險；但model catalog前提目前矛盾，B線未出結果，credential/fallback/A-B未驗；不可先宣布直連正式。",
+    "locator": "主報告:101; C:/Users/user/.codex/opencodex-catalog.json",
+    "note": "先做B線，不做先驗裁決。"
+  },
+  {
+    "id": "L07",
+    "claim": "P2工具/證據/上下文三鏈：小～中、低風險。",
+    "verdict": "QUALIFIED",
+    "evidence": "C2低風險；C3 U1 OR未決；C4 slice capsule需設計；整體不全是低風險。",
+    "locator": "主報告:102,85-87",
+    "note": "拆成C2立即、C3決策、C4試點。"
+  },
+  {
+    "id": "L08",
+    "claim": "P3 Wave5 eval＋pass^k＋preamble預算＋語義mutant：中、低風險。",
+    "verdict": "QUALIFIED",
+    "evidence": "方向好；需隱私/成本/人類時間與pretest；Anthropic數字缺primary URL，Harness資料早於12-01。",
+    "locator": "主報告:103,74-76,121",
+    "note": "—"
+  },
+  {
+    "id": "L09",
+    "claim": "P3 workspace衛生：372 zip內容定址去重、workstreams複本封存、外來專案遷出；小、低風險（搬移需Owner授權）。",
+    "verdict": "CONTRADICTED",
+    "evidence": "372 zip含66 tracked paths（AES41+CKRS13+PA12）、54 duplicate groups/348 refs，多在release/workstreams/research snapshots；去重會改歷史bytes/manifest/pin，違反AGENTS:19；workstreams pinned fixtures被README:32/HANDOFF:44指定保留；外來專案遷出會破sibling path fixtures。",
+    "locator": "20:24 zip inventory/hash; AES/AGENTS.md:19; README.md:32; HANDOFF.md:44; 主報告:104",
+    "note": "封鎖原案；只允許非tracked且可重生備份、owner grant、redirect/manifest。"
+  },
+  {
+    "id": "N01",
+    "claim": "明確不做：不砍FSAR/digest/登記冊（防假完成核心）。",
+    "verdict": "QUALIFIED",
+    "evidence": "原則正確且與AGENTS.md:23-25一致；但登記冊ID/status/evidence要真對帳，count-only不足。",
+    "locator": "主報告:106; AES/AGENTS.md:18-25",
+    "note": "—"
+  },
+  {
+    "id": "N02",
+    "claim": "明確不做：不在雙AMBP session內順手升級AES本體（避免範圍漂移/證據失效）。",
+    "verdict": "QUALIFIED",
+    "evidence": "方向正確；但同一個active雙AMBP session仍在使用root GOAL/PLAN/TASKS，Wave0立即搬頂層同樣碰到active workspace，應同列凍結保護。",
+    "locator": "主報告:106; root GOAL.md:1; TASKS.md:13; 20:13–20:35 live churn",
+    "note": "Wave0必須遵守同一active-writer保護。"
+  },
+  {
+    "id": "N03",
+    "claim": "明確不做：不重建自製router（CMITP Reject）。",
+    "verdict": "QUALIFIED",
+    "evidence": "與主報告:106一致；本lane未重審CMITP verdict，不把它當本報告新證。",
+    "locator": "主報告:106",
+    "note": "—"
+  },
+  {
+    "id": "N04",
+    "claim": "明確不做：不把CKRS 0.9.0推公開remote（既定邊界）。",
+    "verdict": "QUALIFIED",
+    "evidence": "AES-CKRS local repo無任何configured remote；AES GitHub release 8 assets收據存在；政策合理。不存在已configured public remote被保留的證據。",
+    "locator": "AES/evidence/r20/remote/github-assets-readback.json; AES-CKRS git remote -v (empty); 主報告:106",
+    "note": "講「無configured remote/歷史公開repo未動」更精確。"
+  },
+  {
+    "id": "N05",
+    "claim": "明確不做：不以token總量扣分（99%+ cached，扣浪費形狀）。",
+    "verdict": "QUALIFIED",
+    "evidence": "主session weighted cached ratio 99.38%、dual 99.21%真；但cached tokens仍造成每次~50萬re-read成本，應量uncached+total+cost形狀，不只ratio。Owner框架修正屬治理偏好，不是客觀可反駁claim。",
+    "locator": "session token_count; 主報告:106",
+    "note": "量成本形狀，不只看cached百分比。"
+  },
+  {
+    "id": "G01",
+    "claim": "grading：1.1.2/r20已結案發布VERIFIED（收據層，gate未重跑）。",
+    "verdict": "VERIFIED",
+    "evidence": "收據與hash均對；grade已正確標收據層。",
+    "locator": "主報告:112; AES/evidence/r20/full-scope/acceptance-result.json; CLOSEOUT-AMBP-R20-CKRS-090-PROMOTION-2026-12-26.md:17-110",
+    "note": "需再補LOCAL_TEST_ENV_ONLY/prerelease。"
+  },
+  {
+    "id": "G02",
+    "claim": "grading：全量失效稅存在且可量化VERIFIED（R2 41分零修復、單位成本2–3倍、HANDOFF全量重跑）。",
+    "verdict": "QUALIFIED",
+    "evidence": "HANDOFF全量政策與部分session呼叫/時間有據；但41m/零修復/2–3倍沒有原始lane可重算，「可量化」過強。",
+    "locator": "主報告:113,30-31; HANDOFF:83-85",
+    "note": "改「可觀察且有部分量測；完整baseline待補」。"
+  },
+  {
+    "id": "G03",
+    "claim": "grading：打地鼠成因＝黑名單生成＋無熔斷/地板/fuzz：缺口存在VERIFIED／歸因比例INSUFFICIENT。",
+    "verdict": "CONTRADICTED",
+    "evidence": "欄位以等號把歸因寫VERIFIED，與同格「歸因比例INSUFFICIENT」矛盾；且fuzz/property零出現被目前test_ambp_gate.py:623的property_fuzz test反證；黑名單與缺熔斷/floor需另證。",
+    "locator": "主報告:114; harness/test_ambp_gate.py:623; E12 receipt sequence",
+    "note": "拆成機制缺口事實vs因果假說兩列。"
+  },
+  {
+    "id": "G04",
+    "claim": "grading：affected-only可省約一半以上驗證成本VERIFIED（外部生產實測）／AES倍率INSUFFICIENT。",
+    "verdict": "QUALIFIED",
+    "evidence": "Meta是ML-based predictive selection＋dependency graph，且結果為faulty changes；不是純依賴圖的>99.9% regression/成本減半；AES無圖/無量測。",
+    "locator": "主報告:115; Meta Engineering 2018-11-21 PTS blog (web_search 2026-12-26)",
+    "note": "外部證據不可直接轉成AES承諾。"
+  },
+  {
+    "id": "G05",
+    "claim": "grading：router閹割宣告拖慢施工——欄位VERIFIED／因果INSUFFICIENT。",
+    "verdict": "CONTRADICTED",
+    "evidence": "現行wired opencodex-catalog 9 models全supports_parallel=true、text+image；未見parallel=false/code_mode=false；主報告未提供實際row/path。因果INSUFFICIENT保留。",
+    "locator": "主報告:116; C:/Users/user/.codex/opencodex-catalog.json; opencodex.config.toml",
+    "note": "欄位要先重新捕捉；否則不能列VERIFIED。"
+  },
+  {
+    "id": "G06",
+    "claim": "grading：治理掛載≠執行（CMITP）VERIFIED（orchestrate/grant/jit-claims全程未跑）。",
+    "verdict": "QUALIFIED",
+    "evidence": "19:47前工具呼叫scan未見真的orchestrate/grant/jit-claims/jit-deliver，支持未跑；CMITP其他節點/繞過細節無receipt。",
+    "locator": "主報告:117; CMITP rollout 01a2b1c2 pre-19:47 scan",
+    "note": "不是所有細節VERIFIED。"
+  },
+  {
+    "id": "G07",
+    "claim": "grading：收斂結果尚未發生（41分）VERIFIED（量測缺席本身）。",
+    "verdict": "QUALIFIED",
+    "evidence": "EDL cost/tokens NOT_MEASURED可證未量到；不能證結果未發生，且41m是既有量測；缺CEE/EDL baseline對照。",
+    "locator": "主報告:118; AES/evidence/r20/dogfood/edl-r20-report.json:18-24; loop-audit.json:216-228",
+    "note": "改「尚未證明」。"
+  },
+  {
+    "id": "G08",
+    "claim": "grading：雙AMBP/修補session最終結案形狀INSUFFICIENT（19:45快照兩者仍在跑）。",
+    "verdict": "VERIFIED",
+    "evidence": "19:45兩者確仍在跑；20:05 main結束、dual 20:27仍活動，最終於本lane寫作時未完成，INSUFFICIENT適切。",
+    "locator": "主報告:119; 兩rollouts最後timestamp",
+    "note": "—"
+  },
+  {
+    "id": "SRC-01",
+    "claim": "來源：本輪四lane產出在~/workspace/aes-convergence-2026-12-26/（lane-A/B/C/D檔）。",
+    "verdict": "CONTRADICTED",
+    "evidence": "C:/Users/user/workspace不存在；搜尋C:/Users/user、.codex無相關目錄；主報告引用的4份lane原檔不在AES_Workspace，也無digest。",
+    "locator": "主報告:133; filesystem checks 2026-12-26",
+    "note": "需保存到run dir（含hash）才能重現41m/44萬/CMITP。"
+  },
+  {
+    "id": "SRC-02",
+    "claim": "披露：本輪PC全程唯讀、未重跑任何gate/doctor/pytest。",
+    "verdict": "INSUFFICIENT",
+    "evidence": "本lane是另一個唯讀程序，無法證明主報告作者當時是否唯讀；主報告的來源lane缺失，無audit transcript。",
+    "locator": "主報告:121",
+    "note": "只能說本lane未重跑。"
+  },
+  {
+    "id": "SRC-03",
+    "claim": "披露：子代理token未加總（主代理數字為下限）；牆鐘17時段兩session零呼叫。",
+    "verdict": "VERIFIED",
+    "evidence": "17點時段main/dual hourly counts均0；本lane未加總子代理token，主代理工具呼叫數只是主session函式呼叫，不是全樹總量。",
+    "locator": "rollout08-39/10-34 hourly counts; 主報告:121",
+    "note": "—"
+  },
+  {
+    "id": "SRC-04",
+    "claim": "披露：Anthropic eval係二手交叉、Harness是preprint、DORA是相關性。",
+    "verdict": "QUALIFIED",
+    "evidence": "主報告自承限制正確；但報告仍列Anthropic 20–50等數字而無primary URL；Harness v2日期為2026-11-18（web_search）；DORA相關性不能當AES因果。",
+    "locator": "主報告:121; web_search arxiv 2610.04433v2 2026-11-18",
+    "note": "把限制保留進決策，不要只寫尾註。"
+  },
+  {
+    "id": "SRC-05",
+    "claim": "外部錨點足以滿足2026-12-01後最新資料交叉要求。",
+    "verdict": "CONTRADICTED",
+    "evidence": "列出URL為Meta 2018-11-21、Google 2016-05、OSS-Fuzz 2021、Google 2016、arXiv v2 2026-11-18；未列任何12-01後新資料或search log/retrieved_at。",
+    "locator": "主報告:133-134; Meta Engineering URL; Google testing blog; par.nsf.gov/purl/10316476; arxiv.org/abs/2610.04433v2 (web_search 2026-12-26)",
+    "note": "需補12月新資料與搜尋記錄。"
+  },
+  {
+    "id": "SRC-06",
+    "claim": "Meta PTS支撐「純依賴圖affected-only」可抓>99.9% regression並減半成本。",
+    "verdict": "QUALIFIED",
+    "evidence": "Meta 2018 blog的PTS是ML model從dependency-selected tests排序；減少到<1/3、抓到>99.9% faulty changes、成本減半。不能推為純dependency graph結果，也不是regression全稱。",
+    "locator": "主報告:55,115; Meta Engineering 2018-11-21 Predictive Test Selection (web_search)",
+    "note": "保留為ML輔助方向，不是AES deterministic選取證據。"
+  },
+  {
+    "id": "SRC-07",
+    "claim": "OSS-Fuzz 316 projects/23,907 bugs實證。",
+    "verdict": "VERIFIED",
+    "evidence": "web_search對得上原始OSS-Fuzz累積資料（2016–2020 historical cohort）；是歷史生殖力證據，不是AES或2026新資料。",
+    "locator": "主報告:64,134; par.nsf.gov/servlets/purl/10316476 (web_search)",
+    "note": "可在動機段引用，不可當ROI預測。"
+  },
+  {
+    "id": "SRC-08",
+    "claim": "Anthropic指南的20–50個真實失敗任務量級。",
+    "verdict": "NOT_VERIFIED",
+    "evidence": "主報告未提供Anthropic原文URL/版本，僅line 121說經第三方摘要交叉；本lane搜尋額度已用盡，未直接取得原文。",
+    "locator": "主報告:74,121",
+    "note": "補primary locator或刪除具體數字。"
+  },
+  {
+    "id": "SRC-09",
+    "claim": "Harness研究：preamble 16k vs <1k tokens × steps，成本差主因。",
+    "verdict": "QUALIFIED",
+    "evidence": "web_search對上arXiv 2610.04433v2（2026-11-18）；文章中位數/範圍約7k vs 0.8k、最高16k級；早於12-01且非AES A/B，不能把AES成本主因直接歸它。",
+    "locator": "主報告:75,134; arxiv.org/abs/2610.04433v2 (web_search 2026-12-26)",
+    "note": "需補12-01後新文獻。"
+  },
+  {
+    "id": "SRC-10",
+    "claim": "Nx affected連結與DORA small-batch引用。",
+    "verdict": "NOT_VERIFIED",
+    "evidence": "DORA/trunk-based是合理相關性來源；Nx 23.nx.dev本lane未成功重開（web_search額度返回空），不能判定有效日期；兩者都不足以取代AES本地量測。",
+    "locator": "主報告:68,134",
+    "note": "不擴張成AES必然收益。"
+  }
+]

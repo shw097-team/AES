@@ -1,0 +1,197 @@
+{
+  "schema": "aes.convergence.second_fresh_reviewer_verdict.v1",
+  "reviewed_at": "2026-12-26T21:33:00+08:00",
+  "timezone": "Asia/Taipei",
+  "reviewer_mode": "fresh_context_independent_read_only_second_round",
+  "verdict": "ACCEPT",
+  "summary": "上一輪 BLK-01～BLK-04 均已實質修復；JIT 三要素證據分級、停止邊界、G0–G4 映射與 D1–D6 owner-gate 覆蓋亦通過。二審唯一 BLK2-01 已解除：重跑後的 evidence/verification/self-check.json 於 2026-12-26T21:32:22+08:00 產生、ok=true、errors=[]，42/42 個登錄檔案的 bytes/SHA-256 均與目前快照一致（含 OWNER_DECISIONS.md 與 JIT_CONVERGENCE_ADDENDUM.md），report-audit.json 亦 ok 且 report hash 相符。目前無 blocking。",
+  "previous_blockers_resolved": [
+    {
+      "id": "BLK-01",
+      "status": "RESOLVED",
+      "finding": "WP-00C 已改為新 additive r21+／repo 外唯讀 wrapper，明示不得修改 AMBP/r20/**；r20 tree digest pin byte-identical、validate_r20.py 續綠列為 pre/post acceptance；owner_decision_required=true 且 D1 明列且要求 r20 不動。"
+    },
+    {
+      "id": "BLK-02",
+      "status": "RESOLVED",
+      "finding": "契約、WP-01C、WP-00D、ROADMAP 與 harness/測試一致：LIGHT 仍必跑 fresh independent FSAR，README/AGENTS/HANDOFF/OWNER/contract 仍屬 governed subject；harness LIGHT 選入 fresh_required=True 的 FSAR，且測試驗證 fresh_independent_required=true、FSAR 不得重用。"
+    },
+    {
+      "id": "BLK-03",
+      "status": "RESOLVED",
+      "finding": "AES_CHECK_SPEC_V1 已含 raw/semantic 分欄及 oracle/test/assertion/fixture/helper/scope/policy/toolchain/runner/platform/Python/dependency/env；語意 digest 僅非權威。原型 key 對 oracle/assertion/fixture/helper/context 等變動失效；CRLF/BOM 測試同時令 raw key 改變、raw pin 失敗、semantic index 相同。註：原型 payload 未用字面 test_digest，而以 assertion_digest 承載整個 test module raw hash，屬非阻擋欄位命名差異。"
+    },
+    {
+      "id": "BLK-04",
+      "status": "RESOLVED",
+      "finding": "DAG 實算 35 nodes/62 edges、acyclic，WP depends_on 與入邊一致；critical_path 7 個 transition 全為實際 edge；next_decision_sequence 無 dependency 反序且與 backlog 相同；GATE-G0 有 WP-00A/00B/00C/00D/05A 五條入邊；WP-05A 在 backlog/DAG/ROADMAP 均為 G0/Wave 0、P0、depends_on WP-00D。"
+    }
+  ],
+  "blocking": [],
+  "resolved_after_rerun": [
+    {
+      "id": "BLK2-01",
+      "previous_severity": "blocking",
+      "status": "RESOLVED",
+      "area": "verification_receipt_integrity",
+      "title": "self-check.json 已重跑，42/42 檔 bytes/SHA-256 與目前最終交付一致",
+      "finding": "evidence/verification/self-check.json 現為 generated_at=2026-12-26T21:32:22+08:00、ok=true、errors=[]、warnings=[]。OWNER_DECISIONS.md 記錄/實際均為 3377 bytes、cd48b54cac7195022a7477d985a022d4e11d692cbf2c745a7a8e3e1651cac4d2；JIT_CONVERGENCE_ADDENDUM.md 記錄/實際均為 29399 bytes、304624141947bdb90baf0b5635ddfcf6b9c7cae59163bf098e425f43d841201b。全量 42/42 檔 0 mismatch；report-audit.json ok=true 且 report SHA 與目前 research-report.md 相符。",
+      "evidence": [
+        "evidence/verification/self-check.json",
+        "deliverables/OWNER_DECISIONS.md",
+        "deliverables/JIT_CONVERGENCE_ADDENDUM.md"
+      ],
+      "resolution": "凍結交付物後已重跑 self-check；目前 42 檔全部一致，原 blocking 解除。"
+    }
+  ],
+  "advisory": [
+    {
+      "id": "ADV-01",
+      "area": "report_work_package_count",
+      "finding": "research-report.md:130 仍寫『25 個工作包』，但 backlog/DAG/self-check 實際為 29 個（WP-01E1/E2 拆分加 3 個 JIT WPs）。不影響 WP 集合與 gate，建議更正為 29。"
+    },
+    {
+      "id": "ADV-02",
+      "area": "prototype_cache_field_naming",
+      "finding": "契約同時定義 test_digest 與 assertion_digest；原型 cache_key payload 沒有字面 test_digest，但 assertion_digest 在 test:: checks 直接取整個 test module 的 raw SHA-256，故 test 變更仍保守失效；建議下一版對齊命名或明示等價關係。"
+    },
+    {
+      "id": "ADV-03",
+      "area": "prototype_shipped_artifact_classifier",
+      "finding": "prototype classify_path 將 plugin-dist/ 預設判 DERIVED；未帶 explicit RELEASE class 時 plugin-dist/aes/plugin.json 會走 EVIDENCE（仍含 fresh FSAR，但非 RELEASE_FULL）。目前 release gate 測試依賴 explicit class override；建議補默認分類負向測試。"
+    },
+    {
+      "id": "ADV-04",
+      "area": "report_audit_locator_residual",
+      "finding": "report-audit.json 仍有 REPORT.md:1 與 sources.json:1 兩個 basename locator 為 UNKNOWN_OR_AMBIGUOUS_SOURCE；主報告 Citation Anchors 已用可解析相對路徑，屬殘留清理項。"
+    }
+  ],
+  "jit_review": {
+    "dynamic_harness": {
+      "assessment": "high-confidence mechanism direction; boundaries and residual uncertainty stated",
+      "scope": "RuntimePolicyEnvelopeV1、HostActionGateV1、EffectiveSurfaceCompilerV1、ActionScopeV1、衰減 delegation、egress default-deny、policy-as-code",
+      "limitations_disclosed": true
+    },
+    "runtime_feedback_loop": {
+      "assessment": "high-confidence deterministic receipt-first loop; judge advisory only; generated test-fail quarantined until curation",
+      "scope": "RuntimeFeedbackEnvelopeV1、RepairTicketV1、ConstraintSpecV1、ResidualReceiptV1、regression ratchet",
+      "limitations_disclosed": true
+    },
+    "stopping_rules": {
+      "assessment": "high-confidence dual-track success/stop; local policy constants explicitly not universal external optima",
+      "scope": "AES_LOOP_POLICY_V1、AES_STOP_DECISION_V1、pre-dispatch budget reservation、family/UNKNOWN/escalation/degrade",
+      "limitations_disclosed": true
+    },
+    "evidence_grading_honest": true,
+    "external_effect_sizes_not_extrapolated_to_aes": true,
+    "no_new_runtime_or_scheduler": true,
+    "stop_after_research_delivery_no_auto_construction": true,
+    "jit_source_rows": 78,
+    "jit_source_counts": {
+      "J1-dynamic-harness": 21,
+      "J2-runtime-feedback": 23,
+      "J3-stopping-rules": 34
+    },
+    "g_mapping": {
+      "WP-JH-01": ["G0", "G2", "G4"],
+      "WP-JF-01": ["G0", "G1", "G2", "G4"],
+      "WP-JS-01": ["G0", "G2", "G3", "G4"]
+    },
+    "g_mapping_consistent_across_report_roadmap_addendum_backlog_dag": true
+  },
+  "owner_gate_mapping": {
+    "owner_gated_wp_count": 17,
+    "mapped_wp_count": 17,
+    "unmapped": [],
+    "extra": [],
+    "by_decision": {
+      "D1": ["WP-00C", "WP-00D", "WP-05A"],
+      "D2": ["WP-00A"],
+      "D3": ["WP-01C", "WP-01E2"],
+      "D4": ["WP-04A", "WP-04E", "WP-05B", "WP-06A"],
+      "D5": ["WP-02C", "WP-03A", "WP-04C", "WP-07A"],
+      "D6": ["WP-JH-01", "WP-JF-01", "WP-JS-01"]
+    }
+  },
+  "structural_checks": {
+    "json_parse_ok": true,
+    "work_packages": 29,
+    "dag_nodes": 35,
+    "dag_edges": 62,
+    "dag_acyclic": true,
+    "critical_path_non_edge_transitions": [],
+    "sequence_dependency_violations": [],
+    "gate_g0_incoming_edges": ["WP-00A", "WP-00B", "WP-00C", "WP-00D", "WP-05A"],
+    "report_sha_matches_report_audit": true,
+    "harness_tests_rerun": 17,
+    "harness_rerun_status": "OK",
+    "harness_receipt_log_sha_match": true,
+    "sources_count": 33,
+    "sources_full_ledger_sha_match": true,
+    "jit_source_rows": 78,
+    "jit_ledger_sha_match": true,
+    "self_check_generated_at": "2026-12-26T21:32:22+08:00",
+    "self_check_ok": true,
+    "self_check_recorded_files": 42,
+    "self_check_matching_files": 42,
+    "self_check_mismatches": []
+  },
+  "checked_files": [
+    "research-report.md",
+    "deliverables/RCA_MATRIX.json",
+    "deliverables/RCA.md",
+    "deliverables/TRIANGULATION.md",
+    "deliverables/ARCHITECTURE_CONTRACT.md",
+    "deliverables/UPGRADE_BACKLOG.json",
+    "deliverables/ROADMAP.md",
+    "deliverables/EXECUTION_DAG.json",
+    "deliverables/OWNER_DECISIONS.md",
+    "deliverables/SOURCES.json",
+    "deliverables/JIT_CONVERGENCE_ADDENDUM.md",
+    "deliverables/JIT_SOURCES.json",
+    "lanes/J1-dynamic-harness/REPORT.md",
+    "lanes/J2-runtime-feedback/REPORT.md",
+    "lanes/J3-stopping-rules/REPORT.md",
+    "lanes/J4-local-gap/REPORT.md",
+    "lanes/J4-local-gap/gap_map.json",
+    "scripts/convergence_harness.py",
+    "scripts/test_convergence_harness.py",
+    "evidence/harness/receipt.json",
+    "evidence/harness/unittest.log",
+    "report-audit.json",
+    "evidence/verification/self-check.json",
+    "evidence/review/reviewer-verdict.json"
+  ],
+  "commands": [
+    {
+      "mode": "read_only",
+      "purpose": "Parse requested JSON and compare report/source/ledger hashes",
+      "result": "all requested JSON parse; report/source/ledger hashes match; self-check 42/42 file hashes match"
+    },
+    {
+      "mode": "read_only",
+      "purpose": "Recompute DAG topology, edges, critical path, decision sequence, GATE-G0 incoming, owner-gate mapping",
+      "result": "35 nodes, 62 edges, acyclic, 0 critical non-edge, 0 sequence violations, GATE-G0 5 incoming, 17/17 mapped"
+    },
+    {
+      "mode": "read_only",
+      "purpose": "Run convergence harness tests with python -B and PYTHONDONTWRITEBYTECODE=1",
+      "result": "Ran 17 tests, OK, exit 0"
+    },
+    {
+      "mode": "read_only",
+      "purpose": "Check prototype routing/cache edge cases and field names",
+      "result": "LIGHT requires fresh FSAR; CRLF/BOM invalidates raw key; plugin-dist default EVIDENCE unless explicit RELEASE; no literal test_digest field"
+    },
+    {
+      "mode": "read_only",
+      "purpose": "Recheck self-check after rerun at final delivery bytes",
+      "result": "self-check ok=true generated_at 2026-12-26T21:32:22+08:00; 42/42 files match including OWNER_DECISIONS.md and JIT_CONVERGENCE_ADDENDUM.md; report-audit hash matches current research-report.md"
+    }
+  ],
+  "limitations": [
+    "未重新上網抓取文獻；只核對已保存的 JIT/L4 ledger、日期、quote/limit、證據等級與文內限制。",
+    "未修改或重跑 AES/CKRS/PA runtime、full-scope 或負向 validator。",
+    "只寫入 second-reviewer-report.md 與 second-reviewer-verdict.json，未改交付物。"
+  ]
+}

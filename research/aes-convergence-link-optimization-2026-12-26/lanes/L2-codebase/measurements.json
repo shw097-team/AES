@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "kind": "AES_L2_CODEBASE_MEASUREMENTS",
+  "lane": "L2-codebase",
+  "measured_at": "2026-12-26",
+  "baseline": {
+    "aes_head": "037a561499bea62a4024773ab6c2d337cf3d64bd",
+    "aes_worktree_clean_after_run": true,
+    "aes_ckrs_head": "b6f53da",
+    "aes_ckrs_tag": "v0.9.0",
+    "aes_pa_ases_head": "fa3b463"
+  },
+  "full_scope": {
+    "oracle_cases_total": 87,
+    "oracle_cases_kind_EXECUTION": 87,
+    "oracle_test_node_files_top": {
+      "v1/tests/test_ambp_r16_final_audit.py": 26,
+      "v1/tests/test_ambp_r17_validation.py": 9,
+      "other_v1_tests_req_13x_14x_15x_each_1": 52
+    },
+    "run_summary_cases": 87,
+    "run_summary_failed": 0,
+    "subject_files": 911,
+    "subject_digest_prefix": "220d2ac4f6314784",
+    "acceptance_result_ok": true,
+    "acceptance_result_status": "FULL_SCOPE_ACCEPTED"
+  },
+  "fsar": {
+    "verdict": "ACCEPT",
+    "blocking_findings": 0,
+    "advisory_findings": 6,
+    "advisory_ids": ["ADV-1", "ADV-2", "ADV-3", "ADV-4", "ADV-5", "ADV-6"],
+    "axes": 7,
+    "isolation_mechanism": "FRESH_SUBAGENT_READ_ONLY_REVIEW",
+    "independent_context": true,
+    "reviewer_context_id": "fresh-fsar-r20-promotion-20261226-03"
+  },
+  "r20_validation": {
+    "manual_run": "python -B AMBP/r20/validation/validate_r20.py --root .",
+    "exit": 0,
+    "ok": true,
+    "status": "PASS",
+    "errors": 0,
+    "counts": {"requirements": 159, "dag": 238, "acceptance": 315, "trace": 159},
+    "r20_tree_file_count": 59,
+    "r20_files_on_disk_excluding_noise": 62,
+    "r20_tree_digest_excludes": ["MIRROR-SYNC.json", "R20-SELF-CHECK.json", "R20-NEGATIVE-TESTS.json"]
+  },
+  "negative_tests": {
+    "mutants": 34,
+    "ok": true,
+    "sealed_file_bytes": 6947,
+    "sealed_file_sha256_prefix": "adb426579d7c75fe",
+    "ran_by_lane": false
+  },
+  "manifest": {
+    "file_count": 3577,
+    "total_bytes": 106414275,
+    "excluded": ["DELIVERY-MANIFEST.json"]
+  },
+  "secret_scan_receipt": {
+    "ok": true,
+    "files_scanned": 9438,
+    "zip_members_scanned": 6071,
+    "findings_count": 0,
+    "exact_token_check": "CHECKED"
+  },
+  "release_gate_receipt": {
+    "decision": "RELEASE_GRANTED_LOCAL_TEST_ENV_ONLY",
+    "errors": 0,
+    "claim_ceiling": "TEST_ENV_ONLY"
+  },
+  "gap_register": {
+    "finding_count": 37,
+    "distinct_ids": 37,
+    "lane_counts": {"lane_a_ckrs": 10, "lane_b_aes": 15, "lane_c_hygiene": 12},
+    "missing_in_register": [],
+    "extra_in_register": [],
+    "status_values": {"REMEDIATED_OR_DISPOSITIONED_R20": 37},
+    "remediation_ref_fields": 0,
+    "severity_counts": {"critical": 2, "high": 19, "medium": 11, "low": 3, "INFO": 2}
+  },
+  "tests": {
+    "aes_tests_dir": {"test_files": 35, "collected": 300},
+    "aes_v1_tests_dir": {"test_files": 115, "support_files": 1, "collected": 257},
+    "aes_combined": {"collected": 557},
+    "aes_bare_no_args_same_as_ci": {"collected": 300},
+    "ckrs_plugin_dist_tests_collected": 73,
+    "full_suite_rerun": false
+  },
+  "cli_observed": {
+    "aes_help_exit": 0,
+    "aes_help_top_level_commands": 26,
+    "orchestrate_grant_help_exit": 0,
+    "orchestrate_grant_missing_args_exit": 2,
+    "orchestrate_grant_missing_args_error_code": "BAD_ARGUMENTS",
+    "unknown_command_exit": 2,
+    "unknown_command_error_code": "BAD_ARGUMENTS",
+    "add_argument_lines": 288,
+    "add_argument_lines_with_help": 3,
+    "add_argument_help_lines": [270, 409, 437]
+  },
+  "host_coupling": {
+    "codex_probe_required_by_host_probe": true,
+    "host_receipt_requires_codex_command_path": true,
+    "host_adapter_only_accepts_host_family_codex": true,
+    "jit_scheduler_owner_constant": "NATIVE_CODEX",
+    "codex_cache_paths": ["AES/src/aes/binding_v1.py:134", "AES/src/aes/child_runtime.py:286"]
+  },
+  "installed_snapshot_parity": {
+    "root": "codex-local-plugins/fullstack-v112-20261226/aes/runtime",
+    "src_aes": "51/51 equal",
+    "scripts": "32/32 equal",
+    "AMBP_r20": "62/62 equal",
+    "tests_dir_present": false
+  }
+}

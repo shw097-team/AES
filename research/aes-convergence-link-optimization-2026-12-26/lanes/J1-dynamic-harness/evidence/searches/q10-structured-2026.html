@@ -1,0 +1,626 @@
+﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<!--[if IE 6]><html class="ie6" xmlns="http://www.w3.org/1999/xhtml"><![endif]-->
+<!--[if IE 7]><html class="lt-ie8 lt-ie9" xmlns="http://www.w3.org/1999/xhtml"><![endif]-->
+<!--[if IE 8]><html class="lt-ie9" xmlns="http://www.w3.org/1999/xhtml"><![endif]-->
+<!--[if gt IE 8]><!--><html xmlns="http://www.w3.org/1999/xhtml"><!--<![endif]-->
+<head>
+  <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=1" />
+  <meta name="referrer" content="origin" />
+  <meta name="HandheldFriendly" content="true" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>OpenAI structured outputs JSON Schema strict enforcement documentation November 2026 at DuckDuckGo</title>
+  <link title="DuckDuckGo (HTML)" type="application/opensearchdescription+xml" rel="search" href="//duckduckgo.com/opensearch_html_v2.xml" />
+  <link href="//duckduckgo.com/favicon.ico" rel="shortcut icon" />
+  <link rel="icon" href="//duckduckgo.com/favicon.ico" type="image/x-icon" />
+  <link id="icon60" rel="apple-touch-icon" href="//duckduckgo.com/assets/icons/meta/DDG-iOS-icon_60x60.png?v=2"/>
+  <link id="icon76" rel="apple-touch-icon" sizes="76x76" href="//duckduckgo.com/assets/icons/meta/DDG-iOS-icon_76x76.png?v=2"/>
+  <link id="icon120" rel="apple-touch-icon" sizes="120x120" href="//duckduckgo.com/assets/icons/meta/DDG-iOS-icon_120x120.png?v=2"/>
+  <link id="icon152" rel="apple-touch-icon" sizes="152x152" href="//duckduckgo.com/assets/icons/meta/DDG-iOS-icon_152x152.png?v=2"/>
+  <link rel="image_src" href="//duckduckgo.com/assets/icons/meta/DDG-icon_256x256.png">
+  <link rel="stylesheet" media="handheld, all" href="//duckduckgo.com/dist/h.91ceb83a15a783c854a1.css" type="text/css"/>
+</head>
+
+<body class="body--html">
+  <a name="top" id="top"></a>
+
+  <form action="/html/" method="post">
+    <input type="text" name="state_hidden" id="state_hidden" />
+  </form>
+
+  <div>
+    <div class="site-wrapper-border"></div>
+
+    <div id="header" class="header cw header--html">
+      <a title="DuckDuckGo" href="/html/" class="header__logo-wrap"></a>
+
+      <form name="x" class="header__form" action="/html/" method="post">
+        <div class="search search--header">
+          <input name="q" autocomplete="off" class="search__input" id="search_form_input_homepage" type="text" value="OpenAI structured outputs JSON Schema strict enforcement documentation November 2026" />
+          <input name="b" id="search_button_homepage" class="search__button search__button--html" value="" title="Search" alt="Search" type="submit" />
+        </div>
+
+        
+        
+        
+        
+
+        <div class="frm__select">
+          <select name="kl">
+            
+              <option value="" >All Regions</option>
+            
+              <option value="ar-es" >Argentina</option>
+            
+              <option value="au-en" >Australia</option>
+            
+              <option value="at-de" >Austria</option>
+            
+              <option value="be-fr" >Belgium (fr)</option>
+            
+              <option value="be-nl" >Belgium (nl)</option>
+            
+              <option value="br-pt" >Brazil</option>
+            
+              <option value="bg-bg" >Bulgaria</option>
+            
+              <option value="ca-en" >Canada (en)</option>
+            
+              <option value="ca-fr" >Canada (fr)</option>
+            
+              <option value="ct-ca" >Catalonia</option>
+            
+              <option value="cl-es" >Chile</option>
+            
+              <option value="cn-zh" >China</option>
+            
+              <option value="co-es" >Colombia</option>
+            
+              <option value="hr-hr" >Croatia</option>
+            
+              <option value="cz-cs" >Czech Republic</option>
+            
+              <option value="dk-da" >Denmark</option>
+            
+              <option value="ee-et" >Estonia</option>
+            
+              <option value="fi-fi" >Finland</option>
+            
+              <option value="fr-fr" >France</option>
+            
+              <option value="de-de" >Germany</option>
+            
+              <option value="gr-el" >Greece</option>
+            
+              <option value="hk-tzh" >Hong Kong</option>
+            
+              <option value="hu-hu" >Hungary</option>
+            
+              <option value="is-is" >Iceland</option>
+            
+              <option value="in-en" >India (en)</option>
+            
+              <option value="id-en" >Indonesia (en)</option>
+            
+              <option value="ie-en" >Ireland</option>
+            
+              <option value="il-en" >Israel (en)</option>
+            
+              <option value="it-it" >Italy</option>
+            
+              <option value="jp-jp" >Japan</option>
+            
+              <option value="kr-kr" >Korea</option>
+            
+              <option value="lv-lv" >Latvia</option>
+            
+              <option value="lt-lt" >Lithuania</option>
+            
+              <option value="my-en" >Malaysia (en)</option>
+            
+              <option value="mx-es" >Mexico</option>
+            
+              <option value="nl-nl" >Netherlands</option>
+            
+              <option value="nz-en" >New Zealand</option>
+            
+              <option value="no-no" >Norway</option>
+            
+              <option value="pk-en" >Pakistan (en)</option>
+            
+              <option value="pe-es" >Peru</option>
+            
+              <option value="ph-en" >Philippines (en)</option>
+            
+              <option value="pl-pl" >Poland</option>
+            
+              <option value="pt-pt" >Portugal</option>
+            
+              <option value="ro-ro" >Romania</option>
+            
+              <option value="ru-ru" >Russia</option>
+            
+              <option value="xa-ar" >Saudi Arabia</option>
+            
+              <option value="sg-en" >Singapore</option>
+            
+              <option value="sk-sk" >Slovakia</option>
+            
+              <option value="sl-sl" >Slovenia</option>
+            
+              <option value="za-en" >South Africa</option>
+            
+              <option value="es-ca" >Spain (ca)</option>
+            
+              <option value="es-es" >Spain (es)</option>
+            
+              <option value="se-sv" >Sweden</option>
+            
+              <option value="ch-de" >Switzerland (de)</option>
+            
+              <option value="ch-fr" >Switzerland (fr)</option>
+            
+              <option value="tw-tzh" >Taiwan</option>
+            
+              <option value="th-en" >Thailand (en)</option>
+            
+              <option value="tr-tr" >Turkey</option>
+            
+              <option value="us-en" >US (English)</option>
+            
+              <option value="us-es" >US (Spanish)</option>
+            
+              <option value="ua-uk" >Ukraine</option>
+            
+              <option value="uk-en" >United Kingdom</option>
+            
+              <option value="vn-en" >Vietnam (en)</option>
+            
+          </select>
+        </div>
+
+        <div class="frm__select frm__select--last">
+          <select class="" name="df">
+            
+              <option value="" selected>Any Time</option>
+            
+              <option value="d" >Past Day</option>
+            
+              <option value="w" >Past Week</option>
+            
+              <option value="m" >Past Month</option>
+            
+              <option value="y" >Past Year</option>
+            
+          </select>
+        </div>
+      </form>
+    </div>
+
+    
+
+    
+      <!-- Web results are present -->
+      <div>
+        <div class="serp__results">
+          <div id="links" class="results">
+            
+
+            
+              
+                <div class="result results_links results_links_deep web-result ">
+                  <div class="links_main links_deep result__body"> <!-- This is the visible part -->
+                    
+                      <h2 class="result__title">
+                        <a rel="nofollow" class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fdevelopers.openai.com%2Fapi%2Fdocs%2Fguides%2Fstructured%2Doutputs%3Fapi%2Dmode%3Dresponses&amp;rut=564928186977ecb7f609c22dc38d7f8538e43e1024dcbd01b5e2afbd61824fb0">Structured model outputs | OpenAI API</a>
+                      </h2>
+
+                    
+
+                    
+                      <div class="result__extras">
+                        <div class="result__extras__url">
+                          <span class="result__icon">
+                            <a rel="nofollow" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fdevelopers.openai.com%2Fapi%2Fdocs%2Fguides%2Fstructured%2Doutputs%3Fapi%2Dmode%3Dresponses&amp;rut=564928186977ecb7f609c22dc38d7f8538e43e1024dcbd01b5e2afbd61824fb0">
+                              <img class="result__icon__img" width="16" height="16" alt="" src="//external-content.duckduckgo.com/ip3/developers.openai.com.ico" name="i15" />
+                            </a>
+                          </span>
+                          <a class="result__url" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fdevelopers.openai.com%2Fapi%2Fdocs%2Fguides%2Fstructured%2Doutputs%3Fapi%2Dmode%3Dresponses&amp;rut=564928186977ecb7f609c22dc38d7f8538e43e1024dcbd01b5e2afbd61824fb0">
+                            developers.openai.com/api/docs/guides/structured-outputs?api-mode=responses
+                          </a>
+                          
+                        </div>
+                      </div>
+                    
+
+                    
+                      
+                        <a class="result__snippet" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fdevelopers.openai.com%2Fapi%2Fdocs%2Fguides%2Fstructured%2Doutputs%3Fapi%2Dmode%3Dresponses&amp;rut=564928186977ecb7f609c22dc38d7f8538e43e1024dcbd01b5e2afbd61824fb0"><b>JSON</b> is one of the most widely used formats in the world for applications to exchange data. <b>Structured</b> <b>Outputs</b> constrains completed, non-refusal model <b>output</b> to your supplied <b>JSON</b> <b>Schema</b>. Your application still needs to handle refusals, incomplete responses, and API errors, and validate any business rules that the <b>schema</b> does not express.</a>
+                      
+                    
+
+                    <div class="clear"></div>
+                  </div>
+                </div>
+              
+            
+              
+                <div class="result results_links results_links_deep web-result ">
+                  <div class="links_main links_deep result__body"> <!-- This is the visible part -->
+                    
+                      <h2 class="result__title">
+                        <a rel="nofollow" class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fopenai.com%2Findex%2Fintroducing%2Dstructured%2Doutputs%2Din%2Dthe%2Dapi%2F&amp;rut=4108a978fdb098a55dd3240ffc214f8a5ecd61f154a8a959b9fa964446cf8933">Introducing Structured Outputs in the API - OpenAI</a>
+                      </h2>
+
+                    
+
+                    
+                      <div class="result__extras">
+                        <div class="result__extras__url">
+                          <span class="result__icon">
+                            <a rel="nofollow" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fopenai.com%2Findex%2Fintroducing%2Dstructured%2Doutputs%2Din%2Dthe%2Dapi%2F&amp;rut=4108a978fdb098a55dd3240ffc214f8a5ecd61f154a8a959b9fa964446cf8933">
+                              <img class="result__icon__img" width="16" height="16" alt="" src="//external-content.duckduckgo.com/ip3/openai.com.ico" name="i15" />
+                            </a>
+                          </span>
+                          <a class="result__url" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fopenai.com%2Findex%2Fintroducing%2Dstructured%2Doutputs%2Din%2Dthe%2Dapi%2F&amp;rut=4108a978fdb098a55dd3240ffc214f8a5ecd61f154a8a959b9fa964446cf8933">
+                            openai.com/index/introducing-structured-outputs-in-the-api/
+                          </a>
+                          
+                        </div>
+                      </div>
+                    
+
+                    
+                      
+                        <a class="result__snippet" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fopenai.com%2Findex%2Fintroducing%2Dstructured%2Doutputs%2Din%2Dthe%2Dapi%2F&amp;rut=4108a978fdb098a55dd3240ffc214f8a5ecd61f154a8a959b9fa964446cf8933"><b>Structured</b> <b>Outputs</b> solves this problem by constraining <b>OpenAI</b> models to match developer-supplied <b>schemas</b> and by training our models to better understand complicated <b>schemas</b>. On our evals of complex <b>JSON</b> <b>schema</b> following, our new model gpt-4o-2024-08-06 with <b>Structured</b> <b>Outputs</b> scores a perfect 100%. In comparison, gpt-4-0613 scores less than 40%.</a>
+                      
+                    
+
+                    <div class="clear"></div>
+                  </div>
+                </div>
+              
+            
+              
+                <div class="result results_links results_links_deep web-result ">
+                  <div class="links_main links_deep result__body"> <!-- This is the visible part -->
+                    
+                      <h2 class="result__title">
+                        <a rel="nofollow" class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fdevelopers.openai.com%2Fapi%2Fdocs%2Fguides%2Fstructured%2Doutputs.md&amp;rut=18af86d4d84d072d985ec22591f0be6f528439b507479850e89dc11b8368e874">developers.openai.com</a>
+                      </h2>
+
+                    
+
+                    
+                      <div class="result__extras">
+                        <div class="result__extras__url">
+                          <span class="result__icon">
+                            <a rel="nofollow" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fdevelopers.openai.com%2Fapi%2Fdocs%2Fguides%2Fstructured%2Doutputs.md&amp;rut=18af86d4d84d072d985ec22591f0be6f528439b507479850e89dc11b8368e874">
+                              <img class="result__icon__img" width="16" height="16" alt="" src="//external-content.duckduckgo.com/ip3/developers.openai.com.ico" name="i15" />
+                            </a>
+                          </span>
+                          <a class="result__url" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fdevelopers.openai.com%2Fapi%2Fdocs%2Fguides%2Fstructured%2Doutputs.md&amp;rut=18af86d4d84d072d985ec22591f0be6f528439b507479850e89dc11b8368e874">
+                            developers.openai.com/api/docs/guides/structured-outputs.md
+                          </a>
+                          
+                        </div>
+                      </div>
+                    
+
+                    
+                      
+                        <a class="result__snippet" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fdevelopers.openai.com%2Fapi%2Fdocs%2Fguides%2Fstructured%2Doutputs.md&amp;rut=18af86d4d84d072d985ec22591f0be6f528439b507479850e89dc11b8368e874"># <b>Structured</b> model <b>outputs</b> &gt; For the complete <b>documentation</b> index, see [llms.txt](/llms.txt). Markdown versions of <b>documentation</b> pages are available by appending `.md ...</a>
+                      
+                    
+
+                    <div class="clear"></div>
+                  </div>
+                </div>
+              
+            
+              
+                <div class="result results_links results_links_deep web-result ">
+                  <div class="links_main links_deep result__body"> <!-- This is the visible part -->
+                    
+                      <h2 class="result__title">
+                        <a rel="nofollow" class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fmartinuke0.github.io%2Fposts%2F2026%2D01%2D11%2Dmastering%2Dstructured%2Doutputs%2Dwith%2Dopenai%2F&amp;rut=f12daf2d31a450892cc96dd793edf553ea6f1fa10eafea3c1ad59db26633055f">Mastering Structured Outputs with OpenAI | martinuke0&#x27;s Blog</a>
+                      </h2>
+
+                    
+
+                    
+                      <div class="result__extras">
+                        <div class="result__extras__url">
+                          <span class="result__icon">
+                            <a rel="nofollow" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fmartinuke0.github.io%2Fposts%2F2026%2D01%2D11%2Dmastering%2Dstructured%2Doutputs%2Dwith%2Dopenai%2F&amp;rut=f12daf2d31a450892cc96dd793edf553ea6f1fa10eafea3c1ad59db26633055f">
+                              <img class="result__icon__img" width="16" height="16" alt="" src="//external-content.duckduckgo.com/ip3/martinuke0.github.io.ico" name="i15" />
+                            </a>
+                          </span>
+                          <a class="result__url" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fmartinuke0.github.io%2Fposts%2F2026%2D01%2D11%2Dmastering%2Dstructured%2Doutputs%2Dwith%2Dopenai%2F&amp;rut=f12daf2d31a450892cc96dd793edf553ea6f1fa10eafea3c1ad59db26633055f">
+                            martinuke0.github.io/posts/2026-01-11-mastering-structured-outputs-with-openai/
+                          </a>
+                          
+                        </div>
+                      </div>
+                    
+
+                    
+                      
+                        <a class="result__snippet" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fmartinuke0.github.io%2Fposts%2F2026%2D01%2D11%2Dmastering%2Dstructured%2Doutputs%2Dwith%2Dopenai%2F&amp;rut=f12daf2d31a450892cc96dd793edf553ea6f1fa10eafea3c1ad59db26633055f">Introduction <b>OpenAI&#x27;s</b> <b>Structured</b> <b>Outputs</b> fundamentally change how developers build reliable applications on top of large language models. Instead of coaxing models with elaborate prompts to &quot;return valid <b>JSON</b>,&quot; you can now guarantee that responses conform to a precise <b>JSON</b> <b>Schema</b> or typed model, drastically reducing parsing errors, retries, and brittle post-processing.[1][2][7] This ...</a>
+                      
+                    
+
+                    <div class="clear"></div>
+                  </div>
+                </div>
+              
+            
+              
+                <div class="result results_links results_links_deep web-result ">
+                  <div class="links_main links_deep result__body"> <!-- This is the visible part -->
+                    
+                      <h2 class="result__title">
+                        <a rel="nofollow" class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fmljourney.com%2Fopenai%2Dstructured%2Doutputs%2Dguide%2Djson%2Dschema%2Dand%2Dpydantic%2F&amp;rut=b89bf35b05456b9d7dc3cb494b96446b6b2ad21e27e154159e7753d02e673865">OpenAI Structured Outputs Guide: JSON Schema and Pydantic</a>
+                      </h2>
+
+                    
+
+                    
+                      <div class="result__extras">
+                        <div class="result__extras__url">
+                          <span class="result__icon">
+                            <a rel="nofollow" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fmljourney.com%2Fopenai%2Dstructured%2Doutputs%2Dguide%2Djson%2Dschema%2Dand%2Dpydantic%2F&amp;rut=b89bf35b05456b9d7dc3cb494b96446b6b2ad21e27e154159e7753d02e673865">
+                              <img class="result__icon__img" width="16" height="16" alt="" src="//external-content.duckduckgo.com/ip3/mljourney.com.ico" name="i15" />
+                            </a>
+                          </span>
+                          <a class="result__url" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fmljourney.com%2Fopenai%2Dstructured%2Doutputs%2Dguide%2Djson%2Dschema%2Dand%2Dpydantic%2F&amp;rut=b89bf35b05456b9d7dc3cb494b96446b6b2ad21e27e154159e7753d02e673865">
+                            mljourney.com/openai-structured-outputs-guide-json-schema-and-pydantic/
+                          </a>
+                          
+                        </div>
+                      </div>
+                    
+
+                    
+                      
+                        <a class="result__snippet" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fmljourney.com%2Fopenai%2Dstructured%2Doutputs%2Dguide%2Djson%2Dschema%2Dand%2Dpydantic%2F&amp;rut=b89bf35b05456b9d7dc3cb494b96446b6b2ad21e27e154159e7753d02e673865">How to use <b>OpenAI</b> <b>structured</b> <b>outputs</b> for guaranteed <b>schema</b>-valid <b>JSON</b>. Covers <b>JSON</b> mode vs <b>structured</b> <b>outputs</b>, defining <b>schemas</b>, Pydantic parse(), refusal handling, and function calling.</a>
+                      
+                    
+
+                    <div class="clear"></div>
+                  </div>
+                </div>
+              
+            
+              
+                <div class="result results_links results_links_deep web-result ">
+                  <div class="links_main links_deep result__body"> <!-- This is the visible part -->
+                    
+                      <h2 class="result__title">
+                        <a rel="nofollow" class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.respan.ai%2Farticles%2Fopenai%2Dstructured%2Doutputs%2Dvs%2Djson%2Dmode&amp;rut=e4ddd16b3a43dde7a8ad79a84fa80e55866673de179a25e823221aee5c0c9f99">OpenAI Structured Outputs vs JSON Mode (2026 Guide) | Respan</a>
+                      </h2>
+
+                    
+
+                    
+                      <div class="result__extras">
+                        <div class="result__extras__url">
+                          <span class="result__icon">
+                            <a rel="nofollow" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.respan.ai%2Farticles%2Fopenai%2Dstructured%2Doutputs%2Dvs%2Djson%2Dmode&amp;rut=e4ddd16b3a43dde7a8ad79a84fa80e55866673de179a25e823221aee5c0c9f99">
+                              <img class="result__icon__img" width="16" height="16" alt="" src="//external-content.duckduckgo.com/ip3/www.respan.ai.ico" name="i15" />
+                            </a>
+                          </span>
+                          <a class="result__url" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.respan.ai%2Farticles%2Fopenai%2Dstructured%2Doutputs%2Dvs%2Djson%2Dmode&amp;rut=e4ddd16b3a43dde7a8ad79a84fa80e55866673de179a25e823221aee5c0c9f99">
+                            www.respan.ai/articles/openai-structured-outputs-vs-json-mode
+                          </a>
+                          
+                        </div>
+                      </div>
+                    
+
+                    
+                      
+                        <a class="result__snippet" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.respan.ai%2Farticles%2Fopenai%2Dstructured%2Doutputs%2Dvs%2Djson%2Dmode&amp;rut=e4ddd16b3a43dde7a8ad79a84fa80e55866673de179a25e823221aee5c0c9f99"><b>OpenAI</b> <b>Structured</b> <b>Outputs</b> (<b>json_schema</b> <b>strict</b>) vs <b>JSON</b> Mode (json_object): <b>schema</b> guarantees, code samples in Python and TypeScript, model support, and when...</a>
+                      
+                    
+
+                    <div class="clear"></div>
+                  </div>
+                </div>
+              
+            
+              
+                <div class="result results_links results_links_deep web-result ">
+                  <div class="links_main links_deep result__body"> <!-- This is the visible part -->
+                    
+                      <h2 class="result__title">
+                        <a rel="nofollow" class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fprompt%2Darchitects.com%2Fblog%2F648%2Dstructured%2Doutputs%2Dand%2Dresponse%2Dformat&amp;rut=1be710253009e1bb6b49ebce4559feb83676614b3ec079846357d8e53ad2ed9e">The Structured Outputs API: response_format, JSON Schema and Strict ...</a>
+                      </h2>
+
+                    
+
+                    
+                      <div class="result__extras">
+                        <div class="result__extras__url">
+                          <span class="result__icon">
+                            <a rel="nofollow" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fprompt%2Darchitects.com%2Fblog%2F648%2Dstructured%2Doutputs%2Dand%2Dresponse%2Dformat&amp;rut=1be710253009e1bb6b49ebce4559feb83676614b3ec079846357d8e53ad2ed9e">
+                              <img class="result__icon__img" width="16" height="16" alt="" src="//external-content.duckduckgo.com/ip3/prompt-architects.com.ico" name="i15" />
+                            </a>
+                          </span>
+                          <a class="result__url" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fprompt%2Darchitects.com%2Fblog%2F648%2Dstructured%2Doutputs%2Dand%2Dresponse%2Dformat&amp;rut=1be710253009e1bb6b49ebce4559feb83676614b3ec079846357d8e53ad2ed9e">
+                            prompt-architects.com/blog/648-structured-outputs-and-response-format
+                          </a>
+                          
+                        </div>
+                      </div>
+                    
+
+                    
+                      
+                        <a class="result__snippet" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fprompt%2Darchitects.com%2Fblog%2F648%2Dstructured%2Doutputs%2Dand%2Dresponse%2Dformat&amp;rut=1be710253009e1bb6b49ebce4559feb83676614b3ec079846357d8e53ad2ed9e">How response_format, text.format and output_config.format actually work on the <b>structured</b> <b>outputs</b> API: <b>schema</b> rules, <b>strict</b> mode, refusals and limits. <b>OpenAI</b>, Anthropic, Google docs, Sept <b>2026</b>.</a>
+                      
+                    
+
+                    <div class="clear"></div>
+                  </div>
+                </div>
+              
+            
+              
+                <div class="result results_links results_links_deep web-result ">
+                  <div class="links_main links_deep result__body"> <!-- This is the visible part -->
+                    
+                      <h2 class="result__title">
+                        <a rel="nofollow" class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fai%2Dtldr.dev%2Flearn%2Fllm%2Dapis%2Ffunction%2Dcalling%2Fopenai%2Djson%2Dschema%2Dmode%2F&amp;rut=6eefc0c5f50d4ede78ddbfd3af8fbe4af7af8a4c942d984de474bbae904166b0">OpenAI Structured Outputs: Strict JSON Schema Mode | AI/TLDR</a>
+                      </h2>
+
+                    
+
+                    
+                      <div class="result__extras">
+                        <div class="result__extras__url">
+                          <span class="result__icon">
+                            <a rel="nofollow" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fai%2Dtldr.dev%2Flearn%2Fllm%2Dapis%2Ffunction%2Dcalling%2Fopenai%2Djson%2Dschema%2Dmode%2F&amp;rut=6eefc0c5f50d4ede78ddbfd3af8fbe4af7af8a4c942d984de474bbae904166b0">
+                              <img class="result__icon__img" width="16" height="16" alt="" src="//external-content.duckduckgo.com/ip3/ai-tldr.dev.ico" name="i15" />
+                            </a>
+                          </span>
+                          <a class="result__url" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fai%2Dtldr.dev%2Flearn%2Fllm%2Dapis%2Ffunction%2Dcalling%2Fopenai%2Djson%2Dschema%2Dmode%2F&amp;rut=6eefc0c5f50d4ede78ddbfd3af8fbe4af7af8a4c942d984de474bbae904166b0">
+                            ai-tldr.dev/learn/llm-apis/function-calling/openai-json-schema-mode/
+                          </a>
+                          
+                        </div>
+                      </div>
+                    
+
+                    
+                      
+                        <a class="result__snippet" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fai%2Dtldr.dev%2Flearn%2Fllm%2Dapis%2Ffunction%2Dcalling%2Fopenai%2Djson%2Dschema%2Dmode%2F&amp;rut=6eefc0c5f50d4ede78ddbfd3af8fbe4af7af8a4c942d984de474bbae904166b0"><b>OpenAI</b> <b>Structured</b> <b>Outputs</b> is the native response_format <b>json_schema</b> feature that constrains a model&#x27;s <b>output</b> to exactly match your <b>schema</b>, removing manual <b>JSON</b>.</a>
+                      
+                    
+
+                    <div class="clear"></div>
+                  </div>
+                </div>
+              
+            
+              
+                <div class="result results_links results_links_deep web-result ">
+                  <div class="links_main links_deep result__body"> <!-- This is the visible part -->
+                    
+                      <h2 class="result__title">
+                        <a rel="nofollow" class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fteachmeidea.com%2Fopenai%2Dstructured%2Doutputs%2F&amp;rut=6a9f6eb19885ace9c8e4a664dca6eef3d2a712429d096ca59749bbc8e5240434">OpenAI Structured Outputs: Strict JSON for AI Apps in 2026 - TeachMeIDEA</a>
+                      </h2>
+
+                    
+
+                    
+                      <div class="result__extras">
+                        <div class="result__extras__url">
+                          <span class="result__icon">
+                            <a rel="nofollow" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fteachmeidea.com%2Fopenai%2Dstructured%2Doutputs%2F&amp;rut=6a9f6eb19885ace9c8e4a664dca6eef3d2a712429d096ca59749bbc8e5240434">
+                              <img class="result__icon__img" width="16" height="16" alt="" src="//external-content.duckduckgo.com/ip3/teachmeidea.com.ico" name="i15" />
+                            </a>
+                          </span>
+                          <a class="result__url" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fteachmeidea.com%2Fopenai%2Dstructured%2Doutputs%2F&amp;rut=6a9f6eb19885ace9c8e4a664dca6eef3d2a712429d096ca59749bbc8e5240434">
+                            teachmeidea.com/openai-structured-outputs/
+                          </a>
+                          
+                        </div>
+                      </div>
+                    
+
+                    
+                      
+                        <a class="result__snippet" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fteachmeidea.com%2Fopenai%2Dstructured%2Doutputs%2F&amp;rut=6a9f6eb19885ace9c8e4a664dca6eef3d2a712429d096ca59749bbc8e5240434"><b>OpenAI</b> <b>structured</b> <b>outputs</b> guarantee <b>strict</b> <b>JSON</b> every time. Learn <b>schemas</b>, refusals, and function calling for production AI apps.</a>
+                      
+                    
+
+                    <div class="clear"></div>
+                  </div>
+                </div>
+              
+            
+              
+                <div class="result results_links results_links_deep web-result ">
+                  <div class="links_main links_deep result__body"> <!-- This is the visible part -->
+                    
+                      <h2 class="result__title">
+                        <a rel="nofollow" class="result__a" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fjsonic.io%2Fguides%2Fopenai%2Dstructured%2Doutputs&amp;rut=47e0869e744e7fc1c17b8acae0e2758fbe2d3853f47a0588f30e4ca79ce3ed00">OpenAI Structured Outputs: JSON Schema Guide — Jsonic</a>
+                      </h2>
+
+                    
+
+                    
+                      <div class="result__extras">
+                        <div class="result__extras__url">
+                          <span class="result__icon">
+                            <a rel="nofollow" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fjsonic.io%2Fguides%2Fopenai%2Dstructured%2Doutputs&amp;rut=47e0869e744e7fc1c17b8acae0e2758fbe2d3853f47a0588f30e4ca79ce3ed00">
+                              <img class="result__icon__img" width="16" height="16" alt="" src="//external-content.duckduckgo.com/ip3/jsonic.io.ico" name="i15" />
+                            </a>
+                          </span>
+                          <a class="result__url" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fjsonic.io%2Fguides%2Fopenai%2Dstructured%2Doutputs&amp;rut=47e0869e744e7fc1c17b8acae0e2758fbe2d3853f47a0588f30e4ca79ce3ed00">
+                            jsonic.io/guides/openai-structured-outputs
+                          </a>
+                          
+                        </div>
+                      </div>
+                    
+
+                    
+                      
+                        <a class="result__snippet" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fjsonic.io%2Fguides%2Fopenai%2Dstructured%2Doutputs&amp;rut=47e0869e744e7fc1c17b8acae0e2758fbe2d3853f47a0588f30e4ca79ce3ed00">A working reference for <b>OpenAI</b> <b>Structured</b> <b>Outputs</b> — response_format <b>json_schema</b>, the <b>strict</b>-mode <b>schema</b> subset, additionalProperties false, the refusal field, Pydantic and Zod helpers, and how it differs from <b>JSON</b> mode.</a>
+                      
+                    
+
+                    <div class="clear"></div>
+                  </div>
+                </div>
+              
+            
+
+            
+              
+              
+                <div class="nav-link">
+                  <form action="/html/" method="post">
+                    <input type="submit" class='btn btn--alt' value="Next" />
+                    <input type="hidden" name="q" value="OpenAI structured outputs JSON Schema strict enforcement documentation November 2026" />
+                    <input type="hidden" name="s" value="10" />
+                    <input type="hidden" name="nextParams" value="" />
+                    <input type="hidden" name="v" value="l" />
+                    <input type="hidden" name="o" value="json" />
+                    <input type="hidden" name="dc" value="11" />
+                    <input type="hidden" name="api" value="d.js" />
+                    <input type="hidden" name="vqd" value="4-132848148611355627120442831737191070502" />
+
+                    
+                    
+                    
+                      <input name="kl" value="wt-wt" type="hidden" />
+                    
+                    
+                    
+                    
+                  </form>
+                </div>
+              
+            
+
+            <div class="feedback-btn">
+              <a rel="nofollow" href="//duckduckgo.com/feedback.html" target="_new">Feedback</a>
+            </div>
+            <div class="clear"></div>
+          </div>
+        </div>
+      </div> <!-- links wrapper //-->
+    
+  </div>
+
+  <div id="bottom_spacing2"></div>
+
+  
+    <img src="//duckduckgo.com/t/sl_h"/>
+  
+</body>
+</html>

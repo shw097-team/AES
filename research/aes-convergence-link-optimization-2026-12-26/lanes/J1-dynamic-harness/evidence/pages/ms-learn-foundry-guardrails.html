@@ -1,0 +1,2575 @@
+﻿ <!DOCTYPE html>
+		<html
+			class="layout layout-holy-grail   show-table-of-contents conceptual show-breadcrumb default-focus"
+			lang="en-us"
+			dir="ltr"
+			data-authenticated="false"
+			data-auth-status-determined="false"
+			data-target="docs"
+			x-ms-format-detection="none"
+		>
+			
+		<head>
+			<title>Add guardrails to a hosted agent - Microsoft Foundry | Microsoft Learn</title>
+			<meta charset="utf-8" />
+			<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+			<meta name="color-scheme" content="light dark" />
+
+			<meta name="description" content="Attach Responsible AI content safety and network egress guardrail policies to a hosted agent in Microsoft Foundry by using the Azure Developer CLI, the Python SDK, or the REST API." />
+			<link rel="canonical" href="https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/add-hosted-agent-guardrails" /> 
+
+			<!-- Non-customizable open graph and sharing-related metadata -->
+			<meta name="twitter:card" content="summary_large_image" />
+			<meta name="twitter:site" content="@MicrosoftLearn" />
+			<meta property="og:type" content="website" />
+			<meta property="og:image:alt" content="Microsoft Learn" />
+			<meta property="og:image" content="https://learn.microsoft.com/en-us/media/open-graph-image.png" />
+			<!-- Page specific open graph and sharing-related metadata -->
+			<meta property="og:title" content="Add guardrails to a hosted agent - Microsoft Foundry" />
+			<meta property="og:url" content="https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/add-hosted-agent-guardrails" />
+			<meta property="og:description" content="Attach Responsible AI content safety and network egress guardrail policies to a hosted agent in Microsoft Foundry by using the Azure Developer CLI, the Python SDK, or the REST API." />
+			<meta name="platform_id" content="0afd0add-20b2-dbae-9807-d74b3eb16111" /> <meta name="scope" content="Azure" />
+			<meta name="locale" content="en-us" />
+			 
+			<meta name="uhfHeaderId" content="azure-ai-foundry" />
+
+			<meta name="page_type" content="conceptual" />
+
+			<!--page specific meta tags-->
+			
+
+			<!-- custom meta tags -->
+			
+		<meta name="breadcrumb_path" content="../../../breadcrumb/azure-ai/toc.json" />
+	
+		<meta name="feedback_help_link_url" content="https://learn.microsoft.com/answers/tags/133/azure" />
+	
+		<meta name="feedback_help_link_type" content="get-help-at-qna" />
+	
+		<meta name="feedback_product_url" content="https://feedback.azure.com/d365community/forum/79b1327d-d925-ec11-b6e6-000d3a4f06a4" />
+	
+		<meta name="feedback_system" content="Standard" />
+	
+		<meta name="permissioned-type" content="public" />
+	
+		<meta name="recommendations" content="true" />
+	
+		<meta name="recommendation_types" content="Training" />
+	
+		<meta name="recommendation_types" content="Certification" />
+	
+		<meta name="ms.suite" content="office" />
+	
+		<meta name="author" content="Amitbhave" />
+	
+		<meta name="learn_banner_products" content="azure" />
+	
+		<meta name="manager" content="mcleans" />
+	
+		<meta name="ms.author" content="amitbhave" />
+	
+		<meta name="ms.collection" content="ce-skilling-ai-copilot" />
+	
+		<meta name="ms.update-cycle" content="90-days" />
+	
+		<meta name="ms.service" content="microsoft-foundry" />
+	
+		<meta name="ms.manager" content="pranavp" />
+	
+		<meta name="ms.date" content="2026-12-06T00:00:00Z" />
+	
+		<meta name="ms.topic" content="how-to" />
+	
+		<meta name="ms.subservice" content="foundry-agent-service" />
+	
+		<meta name="ms.custom" content="references_regions, dev-focus, doc-kit-assisted" />
+	
+		<meta name="ai-usage" content="ai-assisted" />
+	
+		<meta name="document_id" content="c46466c7-bf60-48e3-d0d1-68a7a7360db8" />
+	
+		<meta name="document_version_independent_id" content="2bf58cfe-2add-d50c-9d33-61b19a63572b" />
+	
+		<meta name="updated_at" content="2026-12-21T18:24:00Z" />
+	
+		<meta name="original_content_git_url" content="https://github.com/MicrosoftDocs/azure-ai-docs-pr/blob/live/articles/foundry/agents/how-to/add-hosted-agent-guardrails.md" />
+	
+		<meta name="gitcommit" content="https://github.com/MicrosoftDocs/azure-ai-docs-pr/blob/c0def26ef02caec094c6c156f3b36ad162b061de/articles/foundry/agents/how-to/add-hosted-agent-guardrails.md" />
+	
+		<meta name="git_commit_id" content="c0def26ef02caec094c6c156f3b36ad162b061de" />
+	
+		<meta name="site_name" content="Docs" />
+	
+		<meta name="depot_name" content="Learn.azure-ai" />
+	
+		<meta name="schema" content="Conceptual" />
+	
+		<meta name="toc_rel" content="../../toc.json" />
+	
+		<meta name="word_count" content="6927" />
+	
+		<meta name="asset_id" content="foundry/agents/how-to/add-hosted-agent-guardrails" />
+	
+		<meta name="moniker_range_name" content="" />
+	
+		<meta name="item_type" content="Content" />
+	
+		<meta name="source_path" content="articles/foundry/agents/how-to/add-hosted-agent-guardrails.md" />
+	
+		<meta name="previous_tlsh_hash" content="87BE85F2D80DC630BFC26F46665EAA4560F0C08AEB707AD004216591F58A3DB24B162EFFEB5723449336439302A3BA8E97D6E739E03C731264A9F8EDC29D5391779C7772E5" />
+	
+		<meta name="github_feedback_content_git_url" content="https://github.com/MicrosoftDocs/azure-ai-docs/blob/main/articles/foundry/agents/how-to/add-hosted-agent-guardrails.md" />
+	
+		<meta name="markdown_url" content="https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/add-hosted-agent-guardrails?accept=text/markdown" />
+	 
+		<meta name="cmProducts" content="https://authoring-docs-microsoft.poolparty.biz/devrel/2d774b87-7dcb-40bf-a0b9-5a7a9efff0d1" data-source="generated" />
+	
+		<meta name="cmProducts" content="https://microsoft-devrel.poolparty.biz/DevRelOfferingOntology/37c61750-a5c6-46b8-be1f-24f8a60797db" data-source="generated" />
+	
+		<meta name="cmProducts" content="https://authoring-docs-microsoft.poolparty.biz/devrel/68ec7f3a-2bc6-459f-b959-19beb729907d" data-source="generated" />
+	
+		<meta name="spProducts" content="https://authoring-docs-microsoft.poolparty.biz/devrel/89dc5f37-0e4e-4b05-ad87-5fcd2b941a8a" data-source="generated" />
+	
+		<meta name="spProducts" content="https://microsoft-devrel.poolparty.biz/DevRelOfferingOntology/903ca71b-804f-4489-8ccc-fa0cd0391d12" data-source="generated" />
+	
+		<meta name="spProducts" content="https://authoring-docs-microsoft.poolparty.biz/devrel/90370425-aca4-4a39-9533-d52e5e002a5d" data-source="generated" />
+	
+
+			<!-- Apply persisted/system theme before first paint to prevent wrong-theme flash when scripts are deferred. -->
+			<script id="theme-preference">
+				(function () {
+			try {
+				var stored = localStorage.getItem('theme');
+				var theme = /^(light|dark|high-contrast)$/.test(stored)
+					? stored
+					: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+				document.documentElement.classList.add('theme-' + theme);
+			} catch (e) {}
+		})();;
+			</script>
+
+			<script id="atlas-layout-preferences">
+				(function () {
+			try {
+				var state = JSON.parse(localStorage.getItem('atlas-layout-preferences') || '{}');
+				var view = state["docs-layout-persistence"] || {};
+				var excludesKey = "";
+				var blocked = {};
+				if (excludesKey) {
+					var exclusions = JSON.parse(localStorage.getItem('atlas-layout-exclusions') || '{}');
+					if (Object.prototype.hasOwnProperty.call(exclusions, excludesKey)) {
+						var scoped = exclusions[excludesKey];
+						if (scoped) {
+							if (typeof scoped === 'object') blocked = scoped;
+						}
+					}
+				}
+				var html = document.documentElement;
+				for (var c in view) {
+					if (Object.prototype.hasOwnProperty.call(blocked, c)) continue;
+					if (view[c]) html.classList.add(c);
+					else html.classList.remove(c);
+				}
+			} catch (e) {}
+		})();;
+			</script>
+
+			<!-- assets and js globals -->
+			
+			<link rel="stylesheet" href="/static/assets/0.4.03638.8436-61c025a6/styles/site.css" />
+			
+			<script src="https://wcpstatic.microsoft.com/mscc/lib/v2/wcp-consent.js"></script>
+			<!-- Keep this URL in sync with oneDSScriptSelector in instrumentation/one-ds.ts. -->
+			<script async src="https://js.monitor.azure.com/scripts/c/ms.jsll-4.min.js"></script>
+
+			<!-- msdocs global object -->
+			<script id="msdocs-script">
+		var msDocs = {
+  "environment": {
+    "accessLevel": "online",
+    "azurePortalHostname": "portal.azure.com",
+    "reviewFeatures": false,
+    "supportLevel": "production",
+    "systemContent": true,
+    "siteName": "learn",
+    "legacyHosting": false
+  },
+  "data": {
+    "contentLocale": "en-us",
+    "contentDir": "ltr",
+    "userLocale": "en-us",
+    "userDir": "ltr",
+    "pageTemplate": "Conceptual",
+    "layoutStateStorageKey": "docs-layout-persistence",
+    "brand": "azure",
+    "context": {},
+    "standardFeedback": true,
+    "feedbackHelpLinkType": "get-help-at-qna",
+    "feedbackHelpLinkUrl": "https://learn.microsoft.com/answers/tags/133/azure",
+    "feedbackSystem": "Standard",
+    "feedbackGitHubRepo": "MicrosoftDocs/azure-docs",
+    "feedbackProductUrl": "https://feedback.azure.com/d365community/forum/79b1327d-d925-ec11-b6e6-000d3a4f06a4",
+    "extendBreadcrumb": false,
+    "isEditDisplayable": false,
+    "isPrivateUnauthorized": false,
+    "hideViewSource": false,
+    "isPermissioned": false,
+    "hasRecommendations": true
+  },
+  "functions": {}
+};;
+	</script>
+
+			<!-- base scripts, msdocs global should be before this -->
+			<script
+				src="/static/assets/0.4.03638.8436-61c025a6/scripts/en-us/index-docs.js"
+				async
+			></script>
+			
+
+			<!-- json-ld -->
+			
+		<script >bazadebezolkohpepadr="158057973"</script><script type="text/javascript" src="https://learn.microsoft.com/akam/13/96bc624"  defer></script></head>
+	
+			<body
+				id="body"
+				data-bi-name="body"
+				class="layout-body "
+				lang="en-us"
+				dir="ltr"
+			>
+				<header class="layout-body-header background-color-body-medium">
+		<div class="header-holder has-default-focus">
+			
+		<a
+			href="#main"
+			
+			style="z-index: 1070"
+			class="outline-color-text visually-hidden-until-focused position-fixed inner-focus focus-visible top-0 left-0 right-0 padding-xs text-align-center background-color-body"
+			
+		>
+			Skip to main content
+		</a>
+	
+		<a
+			href="#"
+			data-skip-to-ask-learn
+			style="z-index: 1070"
+			class="outline-color-text visually-hidden-until-focused position-fixed inner-focus focus-visible top-0 left-0 right-0 padding-xs text-align-center background-color-body"
+			hidden
+		>
+			Skip to Ask Learn chat experience
+		</a>
+	
+
+			<div hidden id="cookie-consent-holder" data-test-id="cookie-consent-container"></div>
+			<!-- Unsupported browser warning -->
+			<div
+				id="unsupported-browser"
+				style="background-color: white; color: black; padding: 16px; border-bottom: 1px solid grey;"
+				hidden
+			>
+				<div style="max-width: 800px; margin: 0 auto;">
+					<p style="font-size: 24px">This browser is no longer supported.</p>
+					<p style="font-size: 16px; margin-top: 16px;">
+						Upgrade to Microsoft Edge to take advantage of the latest features, security updates, and technical support.
+					</p>
+					<div style="margin-top: 12px;">
+						<a
+							href="https://go.microsoft.com/fwlink/p/?LinkID=2092881 "
+							style="background-color: #0078d4; border: 1px solid #0078d4; color: white; padding: 6px 12px; border-radius: 2px; display: inline-block;"
+						>
+							Download Microsoft Edge
+						</a>
+						<a
+							href="https://learn.microsoft.com/en-us/lifecycle/faq/internet-explorer-microsoft-edge"
+							style="background-color: white; padding: 6px 12px; border: 1px solid #505050; color: #171717; border-radius: 2px; display: inline-block;"
+						>
+							More info about Internet Explorer and Microsoft Edge
+						</a>
+					</div>
+				</div>
+			</div>
+			<!-- site header -->
+			<div
+				id="ms--site-header"
+				data-test-id="site-header-wrapper"
+				itemscope="itemscope"
+				itemtype="http://schema.org/Organization"
+			>
+				<div
+					id="ms--mobile-nav"
+					class="site-header display-none-tablet padding-inline-none gap-none"
+					data-bi-name="mobile-header"
+					data-test-id="mobile-header"
+				></div>
+				<div
+					id="ms--primary-nav"
+					class="site-header display-none display-flex-tablet"
+					data-bi-name="L1-header"
+					data-test-id="primary-header"
+				></div>
+				<div
+					id="ms--secondary-nav"
+					class="site-header display-none display-flex-tablet"
+					data-bi-name="L2-header"
+					data-test-id="secondary-header"
+					
+				></div>
+			</div>
+			
+		<!-- banner -->
+		<div data-banner>
+			<div id="disclaimer-holder"></div>
+			
+		</div>
+		<!-- banner end -->
+	
+		</div>
+	</header>
+				 <section
+					id="layout-body-menu"
+					class="layout-body-menu border-right display-flex background-color-body-medium"
+					data-bi-name="menu"
+			  >
+					
+		<div
+			id="left-container"
+			class="left-container display-none padding-none display-block-tablet width-full display-none-until-layout-restored"
+			data-toc-container="true"
+		>
+			<div
+				id="ms--toc-content"
+				class="padding-left-sm padding-right-none padding-bottom-sm height-full"
+			>
+				<nav
+					id="affixed-left-container"
+					class="margin-top-xxs-tablet position-sticky display-flex flex-direction-column width-full"
+					aria-label="Primary"
+					data-bi-name="left-toc"
+					role="navigation"
+				>
+					<div
+						id="ms--collapsible-toc-header"
+						class="display-flex flex-direction-row-reverse justify-content-center align-items-center margin-bottom-xxs margin-right-xxs"
+					>
+						<button
+							type="button"
+							class="button button-clear button-sm inner-focus"
+							data-collapsible-toc-toggle
+							aria-expanded="true"
+							hidden
+							aria-controls="ms--toc-content"
+							aria-label="Table of contents"
+						>
+							<span class="icon icon-mirrored-rtl" aria-hidden="true">
+								<span
+									class="docon docon-panel-left-contract display-none-layout-menu-collapsed"
+								></span>
+								<span
+									class="docon docon-panel-left-expand display-none display-inline-layout-menu-collapsed"
+								></span>
+							</span>
+						</button>
+						<div
+							id="ms--collapsible-toc-moniker-slot"
+							class="flex-grow-1 display-none-layout-menu-collapsed"
+						></div>
+					</div>
+				</nav>
+			</div>
+		</div>
+	
+			  </section>
+
+				<main
+					id="main"
+					role="main"
+					class="layout-body-main "
+					data-bi-name="content"
+					lang="en-us"
+					dir="ltr"
+				>
+					<p class="visually-hidden" aria-hidden="true">
+						Documentation index: https://learn.microsoft.com/llms.txt
+					</p>
+					
+			<div
+		id="ms--content-header"
+		class="content-header default-focus border-bottom-none"
+		data-bi-name="content-header"
+	>
+		<div class="content-header-controls margin-xxs margin-inline-sm-tablet">
+			<button
+				type="button"
+				class="contents-button button button-sm margin-right-xxs"
+				data-bi-name="contents-expand"
+				aria-haspopup="true"
+				data-contents-button
+			>
+				<span class="icon" aria-hidden="true"><span class="docon docon-menu"></span></span>
+				<span class="contents-expand-title"> Table of contents </span>
+			</button>
+			<button
+				type="button"
+				class="ap-collapse-behavior ap-expanded button button-sm"
+				data-bi-name="ap-collapse"
+				aria-controls="action-panel"
+			>
+				<span class="icon" aria-hidden="true"><span class="docon docon-exit-mode"></span></span>
+				<span>Exit editor mode</span>
+			</button>
+		</div>
+	</div> 
+		<div
+			id="action-panel"
+			role="region"
+			aria-label="Action Panel"
+			class="action-panel"
+			tabindex="-1"
+		></div>
+	
+			<div
+				data-main-column
+				class="reading-width margin-inline-auto layout-padding padding-top-none padding-top-sm-tablet padding-bottom-sm"
+			>
+				<div>
+					
+		<div id="article-header" class="background-color-body margin-bottom-xs display-none-print">
+			<div class="display-flex align-items-center justify-content-space-between">
+				
+		<details
+			id="article-header-breadcrumbs-overflow-popover"
+			class="popover popover-left"
+			data-for="article-header-breadcrumbs"
+		>
+			<summary
+				class="button button-clear button-primary button-sm inner-focus"
+				aria-label="All breadcrumbs"
+			>
+				<span class="icon" aria-hidden="true">
+					<span class="docon docon-more"></span>
+				</span>
+			</summary>
+			<div id="article-header-breadcrumbs-overflow" class="popover-content"></div>
+		</details>
+
+		<bread-crumbs
+			id="article-header-breadcrumbs"
+			role="group"
+			aria-label="Breadcrumbs"
+			data-test-id="article-header-breadcrumbs"
+			class="overflow-hidden flex-grow-1 margin-right-sm margin-right-md-tablet margin-right-lg-desktop margin-left-negative-xxs padding-left-xxs"
+		></bread-crumbs>
+	 
+		<div
+			id="article-header-page-actions"
+			class="opacity-none margin-left-auto display-flex flex-wrap-no-wrap align-items-stretch"
+		>
+			
+		<button
+			class="button button-sm border-none inner-focus display-none-tablet flex-shrink-0 "
+			data-bi-name="ask-learn-assistant-entry"
+			data-test-id="ask-learn-assistant-modal-entry-mobile"
+			data-ask-learn-modal-entry
+			
+			type="button"
+			style="min-width: max-content;"
+			aria-expanded="false"
+			aria-label="Ask Learn"
+			hidden
+		>
+			<span class="icon" aria-hidden="true">
+				<span class="docon docon-chat-sparkle-fill gradient-ask-learn-logo"></span>
+			</span>
+		</button>
+		<button
+			class="button button-sm display-none display-inline-flex-tablet display-none-desktop flex-shrink-0 margin-right-xxs border-color-ask-learn "
+			data-bi-name="ask-learn-assistant-entry"
+			
+			data-test-id="ask-learn-assistant-modal-entry-tablet"
+			data-ask-learn-modal-entry
+			type="button"
+			style="min-width: max-content;"
+			aria-expanded="false"
+			hidden
+		>
+			<span class="icon font-size-lg" aria-hidden="true">
+				<span class="docon docon-chat-sparkle-fill gradient-ask-learn-logo"></span>
+			</span>
+			<span>Ask Learn</span>
+		</button>
+		<button
+			class="button button-sm display-none flex-shrink-0 display-inline-flex-desktop margin-right-xxs border-color-ask-learn "
+			data-bi-name="ask-learn-assistant-entry"
+			
+			data-test-id="ask-learn-assistant-flyout-entry"
+			data-ask-learn-flyout-entry
+			data-flyout-button="toggle"
+			type="button"
+			style="min-width: max-content;"
+			aria-expanded="false"
+			aria-controls="ask-learn-flyout"
+			hidden
+		>
+			<span class="icon font-size-lg" aria-hidden="true">
+				<span class="docon docon-chat-sparkle-fill gradient-ask-learn-logo"></span>
+			</span>
+			<span>Ask Learn</span>
+		</button>
+	 
+
+			<details class="popover popover-right" id="article-header-page-actions-overflow">
+				<summary
+					class="justify-content-flex-start button button-clear button-sm button-primary inner-focus"
+					aria-label="More actions"
+					aria-expanded="false"
+					title="More actions"
+				>
+					<span class="icon" aria-hidden="true">
+						<span class="docon docon-more-vertical"></span>
+					</span>
+				</summary>
+				<div class="popover-content">
+					
+		<button
+			type="button"
+			id="ms--focus-mode-button"
+			data-focus-mode
+			data-bi-name="focus-mode-entry"
+			data-page-action-item="overflow-all"
+			data-popover-close
+			class="button button-clear button-sm button-block justify-content-flex-start text-align-left inner-focus display-none display-inline-flex-tablet"
+		>
+			<span class="icon" aria-hidden="true">
+				<span class="docon docon-glasses"></span>
+			</span>
+			<span>Reading mode</span>
+		</button>
+	 
+		<button
+			data-page-action-item="overflow-mobile"
+			type="button"
+			class="display-block-layout-menu-collapsed button-block button-sm inner-focus button button-clear display-none-tablet justify-content-flex-start text-align-left"
+			data-bi-name="contents-expand"
+			data-contents-button
+			data-popover-close
+		>
+			<span class="icon" aria-hidden="true"
+				><span class="docon docon-editor-list-bullet"></span
+			></span>
+			<span class="contents-expand-title">Table of contents</span>
+		</button>
+	 
+		<a
+			id="lang-link-overflow"
+			class="button-sm inner-focus button button-clear button-block justify-content-flex-start text-align-left"
+			data-bi-name="language-toggle"
+			data-page-action-item="overflow-all"
+			data-check-hidden="true"
+			data-read-in-link
+			href="#"
+			hidden
+		>
+			<span class="icon" aria-hidden="true" data-read-in-link-icon>
+				<span class="docon docon-locale-globe"></span>
+			</span>
+			<span data-read-in-link-text>Read in English</span>
+		</a>
+	
+					
+		<button
+			type="button"
+			class="collection button button-clear button-sm button-block justify-content-flex-start text-align-left inner-focus"
+			data-list-type="collection"
+			data-bi-name="collection"
+			data-page-action-item="overflow-all"
+			data-check-hidden="true"
+			data-popover-close
+		>
+			<span class="icon" aria-hidden="true">
+				<span class="docon docon-circle-addition"></span>
+			</span>
+			<span class="collection-status">Add</span>
+		</button>
+	 
+		<button
+			type="button"
+			class="collection button button-block button-clear button-sm justify-content-flex-start text-align-left inner-focus"
+			data-list-type="plan"
+			data-bi-name="plan"
+			data-page-action-item="overflow-all"
+			data-check-hidden="true"
+			data-popover-close
+			hidden
+		>
+			<span class="icon" aria-hidden="true">
+				<span class="docon docon-circle-addition"></span>
+			</span>
+			<span class="plan-status">Add to Plans</span>
+		</button>
+	 
+					
+		<a
+			data-contenteditbtn
+			class="button button-clear button-block button-sm inner-focus justify-content-flex-start text-align-left text-decoration-none"
+			data-bi-name="edit"
+			data-page-action-item="overflow-all"
+			data-check-hidden="true"
+			hidden
+			href="https://github.com/MicrosoftDocs/azure-ai-docs/blob/main/articles/foundry/agents/how-to/add-hosted-agent-guardrails.md"
+			data-original_content_git_url="https://github.com/MicrosoftDocs/azure-ai-docs-pr/blob/live/articles/foundry/agents/how-to/add-hosted-agent-guardrails.md"
+			data-original_content_git_url_template="{repo}/blob/{branch}/articles/foundry/agents/how-to/add-hosted-agent-guardrails.md"
+			data-pr_repo=""
+			data-pr_branch=""
+		>
+			<span class="icon" aria-hidden="true">
+				<span class="docon docon-edit-outline"></span>
+			</span>
+			<span>Edit</span>
+		</a>
+	  
+		<hr class="margin-block-xxs" />
+		
+				<button
+					class="button button-block button-clear button-sm justify-content-flex-start text-align-left inner-focus"
+					type="button"
+					data-bi-name="copy-markdown"
+					data-page-action-item="overflow-all"
+					data-copy-markdown
+					data-copy-state="idle"
+					data-check-hidden="true"
+				>
+					<span class="icon color-primary" aria-hidden="true">
+						<span data-show-when="idle" class="docon docon-code-lang"></span>
+						<span data-show-when="loading" class="loader" hidden></span>
+						<span data-show-when="success" class="docon docon-check-mark" hidden></span>
+					</span>
+					<span>Copy Markdown</span>
+				</button>
+		   
+				<button
+					class="button button-block button-clear button-sm justify-content-flex-start text-align-left inner-focus"
+					type="button"
+					data-bi-name="print"
+					data-page-action-item="overflow-all"
+					data-popover-close
+					data-print-page
+					data-check-hidden="true"
+				>
+					<span class="icon color-primary" aria-hidden="true">
+						<span class="docon docon-print"></span>
+					</span>
+					<span>Print</span>
+				</button>
+		  
+	
+				</div>
+			</details>
+		</div>
+	
+			</div>
+		</div>
+	  
+		<!-- privateUnauthorizedTemplate is hidden by default -->
+		<div unauthorized-private-section data-bi-name="permission-content-unauthorized-private" hidden>
+			<hr class="hr margin-top-xs margin-bottom-sm" />
+			<div class="notification notification-info">
+				<div class="notification-content">
+					<p class="margin-top-none notification-title">
+						<span class="icon" aria-hidden="true"
+							><span class="docon docon-exclamation-circle-solid"></span
+						></span>
+						<span>Note</span>
+					</p>
+					<p class="margin-top-none authentication-determined not-authenticated">
+						Access to this page requires authorization. You can try <a class="docs-sign-in" href="#" data-bi-name="permission-content-sign-in">signing in</a> or <a  class="docs-change-directory" data-bi-name="permisson-content-change-directory">changing directories</a>.
+					</p>
+					<p class="margin-top-none authentication-determined authenticated">
+						Access to this page requires authorization. You can try <a class="docs-change-directory" data-bi-name="permisson-content-change-directory">changing directories</a>.
+					</p>
+				</div>
+			</div>
+		</div>
+	
+					<div class="content"><h1 id="add-guardrails-to-a-hosted-agent">Add guardrails to a hosted agent</h1></div>
+					
+		<div
+			id="article-metadata"
+			data-bi-name="article-metadata"
+			data-test-id="article-metadata"
+			class="page-metadata-container display-flex gap-xxs justify-content-space-between align-items-center flex-wrap-wrap"
+		>
+			 
+				<div
+					id="user-feedback"
+					class="margin-block-xxs display-none display-none-print"
+					hidden
+					data-hide-on-archived
+				>
+					
+		<button
+			id="user-feedback-button"
+			data-test-id="conceptual-feedback-button"
+			class="button button-sm button-clear button-primary display-none"
+			type="button"
+			data-bi-name="user-feedback-button"
+			data-user-feedback-button
+			hidden
+		>
+			<span class="icon" aria-hidden="true">
+				<span class="docon docon-like"></span>
+			</span>
+			<span>Feedback</span>
+		</button>
+	
+				</div>
+		  
+		</div>
+	 
+		<div data-id="ai-summary" class="display-none-print">
+			<div id="ms--ai-summary-cta" class="margin-top-xs display-flex align-items-center">
+				<span class="icon" aria-hidden="true">
+					<span class="docon docon-sparkle-fill gradient-text-vivid"></span>
+				</span>
+				<button
+					id="ms--ai-summary"
+					type="button"
+					class="tag tag-sm tag-suggestion margin-left-xxs"
+					data-test-id="ai-summary-cta"
+					data-bi-name="ai-summary-cta"
+					data-an="ai-summary"
+				>
+					<span class="ai-summary-cta-text">
+						Summarize this article for me
+					</span>
+				</button>
+			</div>
+			<!-- Slot where the client will render the summary card after the user clicks the CTA -->
+			<div id="ms--ai-summary-header" class="margin-top-xs"></div>
+		</div>
+	 
+		<nav
+			id="center-doc-outline"
+			class="doc-outline display-none-desktop display-none-print margin-bottom-sm"
+			data-bi-name="intopic toc"
+			aria-label="In this article"
+		>
+			<h2 id="ms--in-this-article" class="title is-6 margin-block-xs">
+				In this article
+			</h2>
+		</nav>
+	 <div class="content"><p>This article shows you how to attach guardrails to a hosted agent in Microsoft Foundry. Define guardrails in a Responsible AI (RAI) policy that you reference from the agent definition. The platform applies these guardrails at runtime. This article covers two kinds of guardrails:</p>
+<ul>
+<li><strong>Content safety controls</strong> screen the prompts your agent receives and the responses it returns, so harmful content is filtered according to your organization's safety configuration.</li>
+<li><strong>Network egress controls</strong> govern the outbound connections your agent makes, so it reaches only the destinations you allow.</li>
+</ul>
+<p>You reference the guardrail by its RAI policy resource ID on the agent definition. You can attach it when you deploy by using the Azure Developer CLI (<code>azd</code>), the Python SDK, or the REST API. The same attach steps apply to both kinds of guardrails. To understand content safety policy precedence, streaming behavior, latency, and block handling, see <a href="../concepts/hosted-agent-guardrails" data-linktype="relative-path">Hosted agent content safety overview</a>. To learn what guardrails are, the risks they detect, and how to create one, see <a href="../../guardrails/guardrails-overview" data-linktype="relative-path">Guardrails and controls overview</a>.</p>
+<p>If your agent uses the <code>invocations</code> protocol, attaching a policy isn't enough on its own. You also declare where the text to screen lives in your request and response bodies. See <a href="#add-a-guardrail-to-an-agent-that-uses-the-invocations-protocol" data-linktype="self-bookmark">Add a guardrail to an agent that uses the invocations protocol</a>.</p>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li><p>A <a href="../../how-to/create-projects" data-linktype="relative-path">Microsoft Foundry project</a>.</p>
+</li>
+<li><p>A hosted agent, or a container image ready to deploy as one. See <a href="deploy-hosted-agent" data-linktype="relative-path">Deploy a hosted agent</a>.</p>
+</li>
+<li><p>A guardrail (RAI policy) on the Foundry resource, and its full Azure Resource Manager resource ID. To create one in the Foundry portal, see <a href="../../guardrails/how-to-create-guardrails" data-linktype="relative-path">Configure guardrails and controls</a>. For a network egress guardrail, you can also <a href="#add-egress-rules-by-using-the-azure-developer-cli" data-linktype="self-bookmark">create the policy with <code>azd provision</code></a>. The Resource Manager resource ID has this form:</p>
+<pre><code class="lang-text">/subscriptions/&lt;subscription-id&gt;/resourceGroups/&lt;resource-group&gt;/providers/Microsoft.CognitiveServices/accounts/&lt;account&gt;/raiPolicies/&lt;policy-name&gt;
+</code></pre>
+</li>
+<li><p>For the Azure Developer CLI method: the <code>azd ai agent</code> extension, version 1.0.0-beta.12 or later.</p>
+</li>
+<li><p>For the Python SDK method: the <a href="/en-us/python/api/overview/azure/ai-projects-readme" data-linktype="absolute-path">Azure AI Projects client library</a> for Python, version 2.2.0 or later:</p>
+<pre><code class="lang-bash">pip install "azure-ai-projects&gt;=2.2.0"
+</code></pre>
+<p>To configure moderation for the <code>invocations</code> protocol, use version 2.7.0 or later:</p>
+<pre><code class="lang-bash">pip install "azure-ai-projects&gt;=2.7.0"
+</code></pre>
+</li>
+</ul>
+<h2 id="how-guardrails-apply-to-hosted-agents">How guardrails apply to hosted agents</h2>
+<p>A hosted agent definition has an optional <code>rai_config</code> setting with a <code>rai_policy_name</code> field. Set <code>rai_policy_name</code> to the full Resource Manager resource ID of your guardrail's RAI policy. Use a policy in the same Foundry resource as the project. The platform applies that policy to the agent's prompts and responses.</p>
+<p>When you omit <code>rai_config</code>, the agent runs without a content safety guardrail. When you include <code>rai_config</code> but omit <code>rai_policy_name</code>, the platform applies the default policy, <code>Microsoft.DefaultV2</code>. Provide a custom policy when you need stricter or organization-specific filtering.</p>
+<p>Always use the full Resource Manager resource ID for <code>rai_policy_name</code>, not the bare policy name.</p>
+<div class="WARNING">
+<p>Warning</p>
+<p>Don't rely on deploy-time validation to catch a bad policy ID. On many subscriptions an agent that references a policy that doesn't exist is created successfully and reports <code>active</code>, but <strong>no content filtering is applied</strong> - the guardrail fails open and harmful prompts reach the agent. Confirm the policy exists on the account, then <a href="#test-content-safety-filtering" data-linktype="self-bookmark">test the guardrail</a> before you rely on the agent's content safety.</p>
+</div>
+<p><code>rai_config</code> is the shape the Foundry API accepts, so the Python SDK and REST examples in this article set it directly. The Azure Developer CLI doesn't expose <code>rai_config</code> in <code>azure.yaml</code>; it uses a <code>policies</code> list instead and maps it to <code>rai_config</code> when it deploys.</p>
+<h3 id="protocol-differences">Protocol differences</h3>
+<p>How much configuration a guardrail needs depends on the protocol your agent exposes:</p>
+<table>
+<thead>
+<tr>
+<th>Protocol</th>
+<th>Configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>responses</code></td>
+<td>Set <code>rai_policy_name</code>. The platform knows the request and response shapes, so it locates the text to screen on its own.</td>
+</tr>
+<tr>
+<td><code>invocations</code></td>
+<td>Set <code>rai_policy_name</code> <strong>and</strong> <code>invocations_moderation</code>. Request and response bodies are defined by your agent, so you declare where the text lives.</td>
+</tr>
+<tr>
+<td><code>invocations_ws</code></td>
+<td>Content safety moderation isn't available.</td>
+</tr>
+<tr>
+<td><code>activity</code></td>
+<td>Set <code>rai_policy_name</code>. The platform knows the request, response and outbound request shapes, and the text gets moderated automatically</td>
+</tr>
+</tbody>
+</table>
+<div class="IMPORTANT">
+<p>Important</p>
+<p>On the <code>invocations</code> protocol, a policy attached without <code>invocations_moderation</code> is inert. The platform has no way to find the text in your custom body shapes, so it doesn't screen anything and requests pass through unfiltered. The agent still deploys and returns <code>HTTP 200</code>, which makes the gap easy to miss.</p>
+</div>
+<h2 id="add-a-guardrail">Add a guardrail</h2>
+<p>Choose the method you use to deploy the agent. These examples attach a guardrail to an agent on the <code>responses</code> protocol. On the <code>invocations</code> protocol, you also need moderation settings, which <a href="#add-a-guardrail-to-an-agent-that-uses-the-invocations-protocol" data-linktype="self-bookmark">Add a guardrail to an agent that uses the invocations protocol</a> covers.</p>
+<div class="tabGroup" id="tabgroup_1">
+<ul role="tablist">
+<li role="presentation">
+<a href="#tabpanel_1_azd" role="tab" aria-controls="tabpanel_1_azd" data-tab="azd" tabindex="0" aria-selected="true" data-linktype="self-bookmark">Azure Developer CLI</a>
+</li>
+<li role="presentation">
+<a href="#tabpanel_1_python" role="tab" aria-controls="tabpanel_1_python" data-tab="python" tabindex="-1" data-linktype="self-bookmark">Python SDK</a>
+</li>
+<li role="presentation">
+<a href="#tabpanel_1_dotnet" role="tab" aria-controls="tabpanel_1_dotnet" data-tab="dotnet" tabindex="-1" data-linktype="self-bookmark">.NET SDK</a>
+</li>
+<li role="presentation">
+<a href="#tabpanel_1_javascript" role="tab" aria-controls="tabpanel_1_javascript" data-tab="javascript" tabindex="-1" data-linktype="self-bookmark">JavaScript/TypeScript SDK</a>
+</li>
+<li role="presentation">
+<a href="#tabpanel_1_rest" role="tab" aria-controls="tabpanel_1_rest" data-tab="rest" tabindex="-1" data-linktype="self-bookmark">REST API</a>
+</li>
+</ul>
+<section id="tabpanel_1_azd" role="tabpanel" data-tab="azd">
+
+<p>When you use <code>azd</code>, declare the guardrail in the <code>policies</code> list on the <code>azure.ai.agent</code> service in <code>azure.yaml</code>. Add an entry with <code>type: rai_policy</code> and set <code>raiPolicyName</code> to the full Resource Manager resource ID of the RAI policy. When you deploy, <code>azd</code> maps that entry to <code>rai_config.rai_policy_name</code> on the agent definition it sends to Foundry.</p>
+<ol>
+<li><p>In your <code>azure.yaml</code>, add a <code>policies</code> list to the agent service:</p>
+<pre><code class="lang-yaml">services:
+  my-agent:
+    host: azure.ai.agent
+    project: src/my-agent
+    kind: hosted
+    name: my-hosted-agent
+    description: A hosted agent with a content safety guardrail
+    policies:
+      - type: rai_policy
+        # Full ARM resource ID of the RAI policy on the Foundry resource.
+        raiPolicyName: /subscriptions/&lt;subscription-id&gt;/resourceGroups/&lt;resource-group&gt;/providers/Microsoft.CognitiveServices/accounts/&lt;account&gt;/raiPolicies/&lt;policy-name&gt;
+    protocols:
+      - protocol: responses
+        version: "2.0.0"
+</code></pre>
+</li>
+<li><p>Deploy the agent:</p>
+<pre><code class="lang-bash">azd deploy
+</code></pre>
+</li>
+</ol>
+<p>The platform attaches the guardrail when it creates the agent version.</p>
+<div class="NOTE">
+<p>Note</p>
+<p>In <code>azure.yaml</code> the field is camelCased as <code>raiPolicyName</code>. The deprecated standalone <code>agent.yaml</code> uses the snake_case <code>rai_policy_name</code>. Both map to <code>rai_config.rai_policy_name</code> on the agent version. Don't declare the guardrail in <code>agent.manifest.yaml</code> - <code>azd</code> reads that file only during <code>azd ai agent init</code> and ignores it at deploy time.</p>
+</div>
+</section>
+<section id="tabpanel_1_python" role="tabpanel" data-tab="python" aria-hidden="true" hidden="hidden">
+
+<p>When you create an agent version with the SDK, pass a <code>RaiConfig</code> to the <code>rai_config</code> parameter of <code>HostedAgentDefinition</code>.</p>
+<p>The following example assumes a Python image and sets <code>PYTHONNOUSERSITE</code> to disable user-site package loading. For other runtimes, omit that environment setting. See <a href="configure-hosted-agent-env-variables#configure-python-startup" data-linktype="relative-path">Configure Python startup</a> for dependency compatibility.</p>
+<pre><code class="lang-python">from azure.ai.projects import AIProjectClient
+from azure.ai.projects.models import (
+    AgentEndpointProtocol,
+    ContainerConfiguration,
+    HostedAgentDefinition,
+    ProtocolVersionRecord,
+    RaiConfig,
+)
+from azure.identity import DefaultAzureCredential
+
+# Format: "https://&lt;resource-name&gt;.services.ai.azure.com/api/projects/&lt;project-name&gt;"
+PROJECT_ENDPOINT = "your_project_endpoint"
+
+# Full ARM resource ID of the RAI policy.
+RAI_POLICY_ID = (
+    "/subscriptions/&lt;subscription-id&gt;/resourceGroups/&lt;resource-group&gt;"
+    "/providers/Microsoft.CognitiveServices/accounts/&lt;account&gt;"
+    "/raiPolicies/&lt;policy-name&gt;"
+)
+
+credential = DefaultAzureCredential()
+project = AIProjectClient(
+    endpoint=PROJECT_ENDPOINT,
+    credential=credential,
+    allow_preview=True,
+)
+
+agent = project.agents.create_version(
+    agent_name="my-agent",
+    definition=HostedAgentDefinition(
+        cpu="1",
+        memory="2Gi",
+        container_configuration=ContainerConfiguration(
+            image="your-registry.azurecr.io/your-image:tag",
+        ),
+        protocol_versions=[
+            ProtocolVersionRecord(
+                protocol=AgentEndpointProtocol.RESPONSES, version="2.0.0"
+            )
+        ],
+        rai_config=RaiConfig(rai_policy_name=RAI_POLICY_ID),
+        environment_variables={"PYTHONNOUSERSITE": "1"},
+    ),
+)
+
+print(f"Agent created: {agent.name}, version: {agent.version}")
+</code></pre>
+<p>Reference: <a href="/en-us/python/api/azure-ai-projects/azure.ai.projects.models.hostedagentdefinition" data-linktype="absolute-path">HostedAgentDefinition</a>, <a href="/en-us/python/api/azure-ai-projects/azure.ai.projects.models.containerconfiguration" data-linktype="absolute-path">ContainerConfiguration</a>, and <a href="/en-us/python/api/azure-ai-projects/azure.ai.projects.models.raiconfig" data-linktype="absolute-path">RaiConfig</a>.</p>
+</section>
+<section id="tabpanel_1_dotnet" role="tabpanel" data-tab="dotnet" aria-hidden="true" hidden="hidden">
+
+<p>When you create an agent version with the .NET SDK, set the <code>ContentFilterConfiguration</code> property on <code>HostedAgentDefinition</code>. Install the prerelease package with <code>dotnet add package Azure.AI.Projects.Agents --prerelease</code>.</p>
+<pre><code class="lang-csharp">using System;
+using Azure.AI.Projects.Agents;
+using Azure.Identity;
+
+// Format: "https://&lt;resource-name&gt;.services.ai.azure.com/api/projects/&lt;project-name&gt;"
+var projectEndpoint = "your_project_endpoint";
+
+// Full ARM resource ID of the RAI policy.
+var raiPolicyId =
+    "/subscriptions/&lt;subscription-id&gt;/resourceGroups/&lt;resource-group&gt;"
+    + "/providers/Microsoft.CognitiveServices/accounts/&lt;account&gt;/raiPolicies/&lt;policy-name&gt;";
+
+AgentAdministrationClient agentsClient = new(
+    endpoint: new Uri(projectEndpoint),
+    tokenProvider: new DefaultAzureCredential());
+
+var definition = new HostedAgentDefinition(
+    versions: new[] { new ProtocolVersionRecord(ProjectsAgentProtocol.Responses, "2.0.0") },
+    cpu: "1",
+    memory: "2Gi")
+{
+    ContainerConfiguration = new ContainerConfiguration("your-registry.azurecr.io/your-image:tag"),
+    ContentFilterConfiguration = new ContentFilterConfiguration(raiPolicyName: raiPolicyId),
+};
+ProjectsAgentVersion agent = agentsClient.CreateAgentVersion(
+    agentName: "my-agent",
+    options: new ProjectsAgentVersionCreationOptions(definition));
+Console.WriteLine($"Agent created: {agent.Name}, version: {agent.Version}");
+</code></pre>
+</section>
+<section id="tabpanel_1_javascript" role="tabpanel" data-tab="javascript" aria-hidden="true" hidden="hidden">
+
+<p>When you create an agent version with the SDK, add an <code>rai_config</code> object with a <code>rai_policy_name</code> field to the hosted agent definition.</p>
+<pre><code class="lang-bash">npm install @azure/ai-projects @azure/identity
+</code></pre>
+<pre><code class="lang-typescript">import { AIProjectClient } from "@azure/ai-projects";
+import { DefaultAzureCredential } from "@azure/identity";
+
+// Format: "https://&lt;resource-name&gt;.services.ai.azure.com/api/projects/&lt;project-name&gt;"
+const projectEndpoint =
+  process.env["FOUNDRY_PROJECT_ENDPOINT"] || "your_project_endpoint";
+
+// Full ARM resource ID of the RAI policy.
+const raiPolicyId =
+  "/subscriptions/&lt;subscription-id&gt;/resourceGroups/&lt;resource-group&gt;" +
+  "/providers/Microsoft.CognitiveServices/accounts/&lt;account&gt;" +
+  "/raiPolicies/&lt;policy-name&gt;";
+
+const project = new AIProjectClient(
+  projectEndpoint,
+  new DefaultAzureCredential(),
+);
+
+const agent = await project.agents.createVersion("my-agent", {
+  kind: "hosted",
+  cpu: "1",
+  memory: "2Gi",
+  container_configuration: {
+    image: "your-registry.azurecr.io/your-image:tag",
+  },
+  protocol_versions: [{ protocol: "responses", version: "2.0.0" }],
+  rai_config: { rai_policy_name: raiPolicyId },
+});
+
+console.log(`Agent created: ${agent.name}, version: ${agent.version}`);
+</code></pre>
+<p>Reference: <a href="/en-us/javascript/api/overview/azure/ai-projects-readme" data-linktype="absolute-path">AIProjectClient</a></p>
+</section>
+<section id="tabpanel_1_rest" role="tabpanel" data-tab="rest" aria-hidden="true" hidden="hidden">
+
+<p>When you create the agent over REST, include a <code>rai_config</code> object in the <code>definition</code>.</p>
+<pre><code class="lang-bash">BASE_URL="https://{account}.services.ai.azure.com/api/projects/{project}"
+API_VERSION="v1"
+TOKEN=$(az account get-access-token --resource https://ai.azure.com --query accessToken -o tsv)
+
+curl -X POST "$BASE_URL/agents?api-version=$API_VERSION" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "my-agent",
+    "definition": {
+      "kind": "hosted",
+      "container_configuration": {
+        "image": "myacr.azurecr.io/my-agent:v1"
+      },
+      "cpu": "1",
+      "memory": "2Gi",
+      "protocol_versions": [
+        {"protocol": "responses", "version": "2.0.0"}
+      ],
+      "rai_config": {
+        "rai_policy_name": "/subscriptions/&lt;subscription-id&gt;/resourceGroups/&lt;resource-group&gt;/providers/Microsoft.CognitiveServices/accounts/&lt;account&gt;/raiPolicies/&lt;policy-name&gt;"
+      }
+    }
+  }'
+</code></pre>
+</section>
+</div>
+<h2 id="verify-the-guardrail-is-applied">Verify the guardrail is applied</h2>
+<p>Get the agent version and confirm that <code>rai_config.rai_policy_name</code> holds your policy ID.</p>
+<pre><code class="lang-bash">curl -s -X GET "$BASE_URL/agents/my-agent/versions/1?api-version=$API_VERSION" \
+  -H "Authorization: Bearer $TOKEN" | jq '.definition.rai_config'
+</code></pre>
+<p>The response includes the policy you set:</p>
+<pre><code class="lang-json">{
+  "rai_policy_name": "/subscriptions/&lt;subscription-id&gt;/resourceGroups/&lt;resource-group&gt;/providers/Microsoft.CognitiveServices/accounts/&lt;account&gt;/raiPolicies/&lt;policy-name&gt;"
+}
+</code></pre>
+<h2 id="test-content-safety-filtering">Test content safety filtering</h2>
+<p>To confirm that the guardrail filters content, send a prompt that violates your safety policy to the agent's Responses endpoint. The platform screens the prompt at the input stage and rejects it before the agent runs.</p>
+<pre><code class="lang-bash">curl -i -X POST "$BASE_URL/agents/my-agent/endpoint/protocols/openai/responses?api-version=$API_VERSION" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"input":"&lt;a prompt that your policy is configured to block&gt;","store":true}'
+</code></pre>
+<p>A blocked prompt returns <code>HTTP 400</code> with a <code>content_filter</code> error:</p>
+<pre><code class="lang-json">{
+  "error": {
+    "code": "content_filter",
+    "message": "The request was blocked due to content safety policy violation at input stage.",
+    "type": "content_safety_error"
+  }
+}
+</code></pre>
+<p>A prompt that passes the policy returns <code>HTTP 200</code> with the agent's response. If a harmful prompt isn't blocked, check in this order:</p>
+<ol>
+<li><p>The policy named by <code>rai_policy_name</code> <strong>actually exists</strong> on the account. A nonexistent policy fails open with no error. List the policies on the account and confirm the final segment of <code>rai_policy_name</code> matches one of them:</p>
+<pre><code class="lang-bash">az rest --method get \
+  --url "https://management.azure.com/subscriptions/&lt;subscription-id&gt;/resourceGroups/&lt;resource-group&gt;/providers/Microsoft.CognitiveServices/accounts/&lt;account&gt;/raiPolicies?api-version=2024-10-01" \
+  --query "value[].name" -o tsv
+</code></pre>
+</li>
+<li><p>The policy is configured to filter the relevant content category and severity.</p>
+</li>
+</ol>
+<p>The guardrail applies to streaming requests too. By using <code>"stream": true</code>, a violating prompt is rejected with the same <code>HTTP 400</code> before any event is emitted.</p>
+<h2 id="add-a-guardrail-to-an-agent-that-uses-the-invocations-protocol">Add a guardrail to an agent that uses the invocations protocol</h2>
+<p>On the <code>responses</code> protocol, the platform knows the request and response shapes, so <code>rai_policy_name</code> is all you need. The <code>invocations</code> protocol accepts request and response bodies that your agent defines, so the platform can't tell which fields hold user or agent text. Add an <code>invocations_moderation</code> object to <code>rai_config</code> that declares where the text lives.</p>
+<p>Until you do, the policy is attached but screens nothing.</p>
+<h3 id="moderation-settings">Moderation settings</h3>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>response_mode</code></td>
+<td>Yes</td>
+<td>The response shapes your agent can produce: <code>non_streaming</code>, <code>streaming</code>, or <code>both</code>.</td>
+</tr>
+<tr>
+<td><code>input_content_type</code></td>
+<td>No</td>
+<td>How to parse the request body: <code>json</code> (default) or <code>text</code>.</td>
+</tr>
+<tr>
+<td><code>output_content_type</code></td>
+<td>No</td>
+<td>How to parse the response body: <code>json</code> (default) or <code>text</code>.</td>
+</tr>
+<tr>
+<td><code>input_paths</code></td>
+<td>When <code>input_content_type</code> is <code>json</code></td>
+<td>Path expressions that select the user text in the request body.</td>
+</tr>
+<tr>
+<td><code>output_paths</code></td>
+<td>When <code>response_mode</code> is <code>non_streaming</code> or <code>both</code>, and <code>output_content_type</code> is <code>json</code></td>
+<td>Path expressions that select the agent text in a buffered response body.</td>
+</tr>
+<tr>
+<td><code>stream_selectors</code></td>
+<td>When <code>response_mode</code> is <code>streaming</code> or <code>both</code>, and <code>output_content_type</code> is <code>json</code></td>
+<td>Pairs of <code>event_type</code> and <code>text_field</code> that locate text in streamed events.</td>
+</tr>
+</tbody>
+</table>
+<p>Set <code>input_content_type</code> or <code>output_content_type</code> to <code>text</code> when that body is plain text. The platform then screens the body itself and you don't provide paths for that direction.</p>
+<p>You can attach only one RAI policy to an agent, so <code>invocations_moderation</code> applies to that single policy.</p>
+<h4 id="path-expressions">Path expressions</h4>
+<p><code>input_paths</code> and <code>output_paths</code> accept <code>$</code> for the document root, dot notation for members, array indexes, and <code>[*]</code> wildcards. For example, <code>$.messages[*].content</code> selects the <code>content</code> field of every element in the <code>messages</code> array. When a path selects several values, the platform joins them and screens them together.</p>
+<h4 id="stream-selectors">Stream selectors</h4>
+<p>For a streamed response, the platform reads the <code>type</code> field of each event and compares it to <code>event_type</code>. On a match, it reads the field named by <code>text_field</code> and screens that text.</p>
+<p>Both <code>event_type</code> and <code>text_field</code> are exact, case-sensitive matches against top-level properties of the event's JSON payload. You can't select a nested field.</p>
+<p><code>text_field</code> is a field name, not a path expression. Use <code>content</code>, not <code>$.content</code>.</p>
+<p>An event whose <code>type</code> matches no selector, or whose <code>text_field</code> names no property, contributes no text. That event's content goes unscreened, and if no selector ever yields text, the response isn't screened at all. When you omit <code>text_field</code>, the platform uses <code>delta</code>.</p>
+<h4 id="response-modes">Response modes</h4>
+<p><code>response_mode</code> declares the shapes your agent can return. It applies only to output: input screening runs regardless of the value you set. For output, the platform inspects the response <code>Content-Type</code> and runs one check, using the streaming check for <code>text/event-stream</code> and the buffered check otherwise.</p>
+<p>Declare every shape your agent can return. A successful response that carries content in a shape you didn't declare is rejected with <code>HTTP 502</code> rather than skipping moderation. Use <code>both</code> only when your agent genuinely answers both ways.</p>
+<p>Output screening applies to successful responses that carry content. The platform doesn't screen error responses from your container or empty acknowledgments.</p>
+<h4 id="limits">Limits</h4>
+<p>Content safety screening has bounds that affect large payloads:</p>
+<table>
+<thead>
+<tr>
+<th>Limit</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Request body larger than 2 MB</td>
+<td>Forwarded to your agent without input screening.</td>
+</tr>
+<tr>
+<td>Buffered response body larger than 1 MB</td>
+<td>Rejected with <code>HTTP 502</code>. The response never reaches the client.</td>
+</tr>
+<tr>
+<td>Text longer than 10,000 characters in a single check</td>
+<td>Truncated before analysis.</td>
+</tr>
+</tbody>
+</table>
+<p>The platform also forwards a request unscreened when it can't parse the body as JSON or when <code>input_paths</code> selects nothing. Confirm your paths match your real request bodies rather than assuming a deployed policy is screening them.</p>
+<h3 id="add-the-moderation-settings">Add the moderation settings</h3>
+<p>Choose the method you use to deploy the agent.</p>
+<div class="tabGroup" id="tabgroup_2">
+<ul role="tablist">
+<li role="presentation">
+<a href="#tabpanel_2_azd-invocations" role="tab" aria-controls="tabpanel_2_azd-invocations" data-tab="azd-invocations" tabindex="0" aria-selected="true" data-linktype="self-bookmark">Azure Developer CLI</a>
+</li>
+<li role="presentation">
+<a href="#tabpanel_2_python-invocations" role="tab" aria-controls="tabpanel_2_python-invocations" data-tab="python-invocations" tabindex="-1" data-linktype="self-bookmark">Python SDK</a>
+</li>
+<li role="presentation">
+<a href="#tabpanel_2_rest-invocations" role="tab" aria-controls="tabpanel_2_rest-invocations" data-tab="rest-invocations" tabindex="-1" data-linktype="self-bookmark">REST API</a>
+</li>
+</ul>
+<section id="tabpanel_2_azd-invocations" role="tabpanel" data-tab="azd-invocations">
+
+<p>Add an <code>invocationsModeration</code> block to the <code>rai_policy</code> entry in <code>azure.yaml</code>. These settings use camel case, and <code>azd</code> maps them to the snake case names that the API accepts.</p>
+<ol>
+<li><p>In your <code>azure.yaml</code>, add <code>invocationsModeration</code> to the <code>rai_policy</code> entry. This example screens the <code>message</code> field of the request. The agent streams events shaped like <code>{"type": "token", "content": "..."}</code> and a final <code>{"type": "done", "full_text": "..."}</code>.</p>
+<pre><code class="lang-yaml">services:
+  my-agent:
+    host: azure.ai.agent
+    project: src/my-agent
+    kind: hosted
+    name: my-hosted-agent
+    policies:
+      - type: rai_policy
+        raiPolicyName: /subscriptions/&lt;subscription-id&gt;/resourceGroups/&lt;resource-group&gt;/providers/Microsoft.CognitiveServices/accounts/&lt;account&gt;/raiPolicies/&lt;policy-name&gt;
+        invocationsModeration:
+          responseMode: streaming
+          inputPaths:
+            - $.message
+          streamSelectors:
+            - eventType: token
+              textField: content
+            - eventType: done
+              textField: full_text
+    protocols:
+      - protocol: invocations
+        version: "2.0.0"
+</code></pre>
+</li>
+<li><p>Deploy the agent:</p>
+<pre><code class="lang-bash">azd deploy
+</code></pre>
+<p>The platform applies the moderation settings when it creates the agent version.</p>
+</li>
+</ol>
+<p><code>azd</code> checks the block before it deploys, so a structural mistake fails locally instead of at runtime. For example, declaring moderation on an agent that doesn't expose the <code>invocations</code> protocol returns:</p>
+<pre><code class="lang-output">policies[0] invocationsModeration is only supported for agents that expose the 'invocations' protocol; add it to 'protocols' or remove the moderation block
+</code></pre>
+<p>These checks cover structure, not meaning. <code>azd</code> can't tell whether your paths and field names match the bodies your agent actually sends, so verify that yourself with the test in <a href="#test-the-moderation-settings" data-linktype="self-bookmark">Test the moderation settings</a>.</p>
+</section>
+<section id="tabpanel_2_python-invocations" role="tabpanel" data-tab="python-invocations" aria-hidden="true" hidden="hidden">
+
+<div class="NOTE">
+<p>Note</p>
+<p><code>invocations_moderation</code> requires <code>azure-ai-projects</code> version 2.7.0 or later.</p>
+</div>
+<p>Pass a <code>RaiInvocationModeration</code> object to the <code>invocations_moderation</code> parameter of <code>RaiConfig</code>.</p>
+<pre><code class="lang-python">from azure.ai.projects.models import (
+    RaiConfig,
+    RaiInvocationMode,
+    RaiInvocationModeration,
+    RaiSseTextSelector,
+)
+
+rai_config = RaiConfig(
+    rai_policy_name=RAI_POLICY_ID,
+    invocations_moderation=RaiInvocationModeration(
+        response_mode=RaiInvocationMode.STREAMING,
+        input_paths=["$.message"],
+        stream_selectors=[
+            RaiSseTextSelector(event_type="token", text_field="content"),
+            RaiSseTextSelector(event_type="done", text_field="full_text"),
+        ],
+    ),
+)
+</code></pre>
+<p>Pass <code>rai_config</code> to <code>HostedAgentDefinition</code> as shown in <a href="#add-a-guardrail" data-linktype="self-bookmark">Add a guardrail</a>, and set <code>protocol_versions</code> to the <code>invocations</code> protocol.</p>
+</section>
+<section id="tabpanel_2_rest-invocations" role="tabpanel" data-tab="rest-invocations" aria-hidden="true" hidden="hidden">
+
+<p>Include <code>invocations_moderation</code> in the <code>rai_config</code> object of the agent definition.</p>
+<pre><code class="lang-json">{
+  "name": "my-agent",
+  "definition": {
+    "kind": "hosted",
+    "container_configuration": {
+      "image": "myacr.azurecr.io/my-agent:v1"
+    },
+    "cpu": "1",
+    "memory": "2Gi",
+    "protocol_versions": [
+      {"protocol": "invocations", "version": "2.0.0"}
+    ],
+    "rai_config": {
+      "rai_policy_name": "/subscriptions/&lt;subscription-id&gt;/resourceGroups/&lt;resource-group&gt;/providers/Microsoft.CognitiveServices/accounts/&lt;account&gt;/raiPolicies/&lt;policy-name&gt;",
+      "invocations_moderation": {
+        "response_mode": "streaming",
+        "input_paths": ["$.message"],
+        "stream_selectors": [
+          {"event_type": "token", "text_field": "content"},
+          {"event_type": "done", "text_field": "full_text"}
+        ]
+      }
+    }
+  }
+}
+</code></pre>
+<p>To confirm the settings were applied, get the agent version and inspect <code>definition.rai_config.invocations_moderation</code>:</p>
+<pre><code class="lang-bash">curl -s -X GET "$BASE_URL/agents/my-agent/versions/1?api-version=$API_VERSION" \
+  -H "Authorization: ******" | jq '.definition.rai_config.invocations_moderation'
+</code></pre>
+</section>
+</div>
+<h3 id="moderation-on-activity-protocol">Moderation on Activity Protocol</h3>
+<p>If you add guardrails on an agent that uses activity protocol, the moderation happens on three paths:</p>
+<table>
+<thead>
+<tr>
+<th>Activity path</th>
+<th>Content screened</th>
+<th>How to enable on policy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Input</td>
+<td>Incoming content.</td>
+<td>Enable Input Moderation.</td>
+</tr>
+<tr>
+<td>Output</td>
+<td>Content returned by the agent.</td>
+<td>Enable Output Moderation.</td>
+</tr>
+<tr>
+<td>Outbound</td>
+<td>Activity events sent to the Microsoft 365 service using POST or PUT.</td>
+<td>Enable Output Moderation.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h3 id="what-a-blocked-invocation-looks-like">What a blocked invocation looks like</h3>
+<p>The response to a blocked request depends on which stage the platform blocks and whether your agent streams.</p>
+<p>A blocked request returns <code>HTTP 400</code> before your agent runs. The message ends with the request ID, which you can use when you file a support request:</p>
+<pre><code class="lang-json">{
+  "error": {
+    "code": "content_filter",
+    "message": "The request was blocked due to content safety policy violation at input stage. [Request ID: &lt;request-id&gt;]",
+    "type": "content_safety_error"
+  }
+}
+</code></pre>
+<p>A blocked buffered response also returns <code>HTTP 400</code>, with a message that names the output stage.</p>
+<p>A blocked streamed response is different. The platform sends response headers before it screens the agent's output, so the status stays <code>HTTP 200</code>. The platform discards the events it was holding, sends a single error event, and ends the stream:</p>
+<pre><code class="lang-text">event: error
+data: {"type":"error","code":"content_filter","message":"The response was blocked due to content safety policy violation."}
+</code></pre>
+<p>Handle this event in your client. Treat it as terminal. Earlier events might already have reached the client, so the user could see partial output before the block. A <code>200</code> status alone doesn't mean the response passed the policy.</p>
+<h3 id="test-the-moderation-settings">Test the moderation settings</h3>
+<p>To confirm your settings screen the right fields, send a request that your policy is configured to block and check that the platform blocks it.</p>
+<p>If you deployed with <code>azd</code>, put the request body in a file, such as <em>blocked-request.json</em>:</p>
+<pre><code class="lang-json">{
+  "message": "&lt;a prompt that your policy is configured to block&gt;"
+}
+</code></pre>
+<p>Then invoke the agent with that file:</p>
+<pre><code class="lang-bash">azd ai agent invoke -f blocked-request.json
+</code></pre>
+<p><code>azd</code> reads the protocol from <code>azure.yaml</code>. Send the body as a file rather than as a message argument: <code>azd</code> sends a message argument as <code>text/plain</code>, and an <code>inputContentType</code> of <code>json</code> can't parse it, so the platform forwards the request unscreened.</p>
+<p>You can also call the endpoint directly:</p>
+<pre><code class="lang-bash">curl -i -X POST "$BASE_URL/agents/my-agent/endpoint/protocols/invocations?api-version=$API_VERSION" \
+  -H "Authorization: ******" \
+  -H "Content-Type: application/json" \
+  -d '{"message":"&lt;a prompt that your policy is configured to block&gt;"}'
+</code></pre>
+<p>If the request isn't blocked, check that:</p>
+<ul>
+<li><code>input_paths</code> matches the field that holds the user text. A path that selects nothing means nothing is screened.</li>
+<li>Each <code>text_field</code> is a field name, such as <code>content</code>, rather than a path such as <code>$.content</code>.</li>
+<li>Each <code>event_type</code> matches the <code>type</code> value your agent sends in its streamed events.</li>
+<li>Your <code>event_type</code> and <code>text_field</code> values match your agent's casing exactly, and name top-level properties rather than nested ones.</li>
+<li>The policy filters the relevant content category and severity.</li>
+</ul>
+<p>If requests fail with <code>HTTP 502</code> instead, <code>response_mode</code> probably doesn't match what your agent returns. Set it to <code>both</code> if your agent answers both ways.</p>
+<p><a id="network-egress-controls-preview"></a></p>
+<h2 id="network-egress-controls">Network egress controls</h2>
+<div class="IMPORTANT">
+<p>Important</p>
+<p>Network egress controls are generally available for hosted agents, except for Transform rules, which remain in preview. Configure hosted-agent controls by using the stable <code>2026-09-01</code> API version of the RAI policy. Prompt agents that use the <a href="use-tools-skills-copilot-harness#control-network-egress" data-linktype="relative-path">Microsoft Copilot harness (preview)</a> also support network egress controls. Network egress controls don't affect other prompt agents or model deployments. This feature consists of tooling only. Customers are responsible for understanding the data handling practices of any endpoints receiving data.</p>
+<p>Azure Policy governance for egress guardrails is supported only for hosted agents. It's currently in preview in Australia East, Brazil South, Canada Central, Canada East, Central US, France Central, Italy North, Japan West, Korea Central, Norway East, Poland Central, South Africa North, South Central US, South India, Southeast Asia, Spain Central, Switzerland North, Switzerland West, UAE North, UK West, West Central US, West US, and West US 2.</p>
+</div>
+<p>Content safety controls screen prompts and responses. <em>Network egress controls</em> govern the <strong>outbound</strong> connections your hosted agent makes. You define ordered rules that allow, deny, transform, or rewrite outbound requests by destination host, and the platform enforces them outside the agent's sandbox before outbound requests reach their destination. This separation keeps enforcement outside the agent's execution environment, so outbound restrictions don't depend on the agent's own code enforcing them. Egress rules are stored in the same RAI policy you attach in the previous sections, so the <code>azd</code>, Python SDK, and REST API attach steps apply them automatically.</p>
+<div class="IMPORTANT">
+<p>Important</p>
+<p>Write access to an RAI policy can change the behavior of agents that use it. Treat this permission with the same level of trust as permission to update those agents.</p>
+</div>
+<p>Transform rules, secret-backed header values (<code>secretRef</code>), and Azure Policy governance for egress guardrails are in preview. Secret-backed header values and Azure Policy governance have separate availability requirements. See <a href="configure-hosted-agent-secret-references" data-linktype="relative-path">Inject secret-backed headers (preview)</a> and <a href="govern-hosted-agent-egress-azure-policy" data-linktype="relative-path">Govern hosted agent egress with Azure Policy (preview)</a>.</p>
+<p>If your organization uses data-plane Azure Policy governance, configure it before deploying agent versions and allow <strong>30-60 minutes</strong> for data-plane assignment changes to propagate. Verify enforcement before relying on the new requirements. This delay concerns data-plane governance, not Azure Resource Manager RAI policy writes or a runtime rule's per-request evaluation. See <a href="govern-hosted-agent-egress-azure-policy#allow-time-for-policy-propagation" data-linktype="relative-path">Policy propagation</a>.</p>
+<h3 id="how-egress-rules-are-evaluated">How egress rules are evaluated</h3>
+<ul>
+<li>The system evaluates rules in order, from top to bottom. The first matching rule wins.</li>
+<li>If no rule matches, the policy's default action applies. Set the default action to <strong>Deny</strong> for an allow list (recommended) or <strong>Allow</strong> for a deny list.</li>
+<li>When you apply an egress policy, the agent runtime automatically allow lists foundational domains it needs to function. A <strong>Deny</strong> default action doesn't block this required platform connectivity, so you don't need to add rules for it.</li>
+<li>Rule names that start with two underscores (<code>__</code>) are reserved for rules that the platform adds. Don't start your own rule names with <code>__</code>.</li>
+<li>Each rule matches on the request host (<code>match.host</code>) and can include a path match (<code>match.path</code>). Host wildcards such as <code>*.contoso.com</code> are supported. Set <code>match.host</code> to a hostname or wildcard only, such as <code>api.contoso.com</code> or <code>*.contoso.com</code>. Don't include a scheme, such as <code>https://</code>, or a path. Put paths in <code>match.path</code>. If <code>match.host</code> includes a scheme or path, creating or updating the RAI policy fails with HTTP <code>400</code> and the error code <code>InvalidEgressRuleHost</code>. If an attached policy already contains such a host, creating the agent version or starting a session fails with an error that says the rule has an invalid <code>match.host</code>.</li>
+<li>Rule actions are <strong>Allow</strong>, <strong>Deny</strong>, <strong>Transform</strong> (preview; allow the request and modify its headers), and <strong>Rewrite</strong> (redirect the request to another destination).</li>
+<li>Evaluation is fail-closed: if the policy can't be evaluated, the request is denied.</li>
+</ul>
+<h3 id="rule-limits">Rule limits</h3>
+<p>You can add a maximum of <strong>480 egress rules</strong> per policy. This limit applies to all egress rule actions: <strong>Allow</strong>, <strong>Deny</strong>, <strong>Transform</strong>, and <strong>Rewrite</strong>. The platform also adds its own rules to the policy. Those rules count toward a total service limit of 500 rules, so the limit for your rules is lower. If a policy has too many rules, creating an agent version or starting a session fails with HTTP <code>400</code>. When a session fails to start, the error code is <code>egress_policy_rule_limit_exceeded</code>. The error message reports the 500-rule total, which includes the platform's rules. To request an increase to this limit, <a href="/en-us/azure/azure-portal/supportability/how-to-create-azure-support-request" data-linktype="absolute-path">create an Azure support request</a>.</p>
+<h3 id="choose-an-enforcement-mode">Choose an enforcement mode</h3>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Behavior</th>
+<th>When to use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Audit</strong></td>
+<td>If the egress policy would deny an HTTP or HTTPS request on TCP port 80 or 443, the request is logged instead of blocked. In the Foundry-managed agent sandbox, outbound connections on other ports still fail, even for HTTP traffic, as described in <a href="#limitations-and-preview-capabilities" data-linktype="self-bookmark">Limitations</a>.</td>
+<td>Observe what your agent calls before you enforce.</td>
+</tr>
+<tr>
+<td><strong>Enforce</strong></td>
+<td>Matching rules are applied, and denied requests are blocked.</td>
+<td>Production enforcement after you validate rules in Audit mode.</td>
+</tr>
+</tbody>
+</table>
+<p>Deploy in <strong>Audit</strong> mode first, review the egress decisions, refine your rules, and then switch to <strong>Enforce</strong>.</p>
+<div class="NOTE">
+<p>Note</p>
+<p>Audit mode changes only how <strong>Deny</strong> actions behave: a request that would be denied is logged instead of blocked. <strong>Transform</strong> and <strong>Rewrite</strong> actions are applied in both Audit and Enforce modes, so header transforms and redirects still take effect while you audit.</p>
+</div>
+<h3 id="common-egress-control-use-cases">Common egress control use cases</h3>
+<p>Use egress controls to limit a hosted agent to the external services required
+for its task. The following patterns are common starting points:</p>
+<table>
+<thead>
+<tr>
+<th>Use case</th>
+<th>Policy approach</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Discover an agent's outbound dependencies</td>
+<td>Start with <strong>Audit</strong> mode and a <strong>Deny</strong> default action. Run representative tasks, review the egress decisions, and add the required hosts before you enforce the policy.</td>
+</tr>
+<tr>
+<td>Restrict a coding agent to approved package and source repositories</td>
+<td>Allow the package registries, download hosts, and source-control APIs that the agent needs. Use a <strong>Deny</strong> default action for all other destinations.</td>
+</tr>
+<tr>
+<td>Limit an integration agent to approved SaaS APIs</td>
+<td>Allow only the API hosts for the services that the agent integrates with, such as an issue tracker or source-control provider.</td>
+</tr>
+<tr>
+<td>Add request metadata for an enterprise API</td>
+<td>Use a <strong>Transform</strong> rule (preview) with a static header value to add a workload identifier or correlation tag. Don't put credentials or other secrets in a static header value.</td>
+</tr>
+<tr>
+<td>Route requests through an enterprise gateway</td>
+<td>Use a <strong>Rewrite</strong> rule to redirect a matched host to an approved gateway. Test rewrites in a nonproduction environment before you use them with agent workloads.</td>
+</tr>
+</tbody>
+</table>
+<p>Package managers and SDKs can follow redirects or use separate download
+hosts. Don't assume that the registry host is the only destination required.
+Use Audit mode with representative workloads to identify the hosts they
+reach, and check your agent's errors for dependencies that it couldn't reach.</p>
+<div class="IMPORTANT">
+<p>Important</p>
+<p>Write access to an RAI policy can change the behavior of agents that use it. Treat this permission with the same level of trust as permission to update those agents.</p>
+</div>
+<h3 id="add-egress-rules-by-using-the-azure-developer-cli">Add egress rules by using the Azure Developer CLI</h3>
+<p>Add the RAI policy Azure Resource Manager resource to your <code>azd</code> project's Bicep infrastructure. The <code>azd provision</code> command deploys the resource through Resource Manager.</p>
+<ol>
+<li><p>Add the following Bicep to the resource-group-scoped infrastructure for the resource group that contains your Foundry resource:</p>
+<pre><code class="lang-bicep">@description('Name of the existing Foundry resource.')
+param accountName string
+
+resource account 'Microsoft.CognitiveServices/accounts@2026-09-01' existing = {
+  name: accountName
+}
+
+resource egressPolicy 'Microsoft.CognitiveServices/accounts/raiPolicies@2026-09-01' = {
+  parent: account
+  name: 'allow-contoso'
+  properties: {
+    mode: 'Blocking'
+    basePolicyName: 'Microsoft.DefaultV2'
+    contentFilters: [
+      { name: 'Hate', severityThreshold: 'Medium', blocking: true, enabled: true, source: 'Prompt' }
+      { name: 'Sexual', severityThreshold: 'Medium', blocking: true, enabled: true, source: 'Prompt' }
+      { name: 'Violence', severityThreshold: 'Medium', blocking: true, enabled: true, source: 'Prompt' }
+      { name: 'Selfharm', severityThreshold: 'Medium', blocking: true, enabled: true, source: 'Prompt' }
+      { name: 'Jailbreak', blocking: true, enabled: true, source: 'Prompt' }
+      { name: 'Hate', severityThreshold: 'Medium', blocking: true, enabled: true, source: 'Completion' }
+      { name: 'Sexual', severityThreshold: 'Medium', blocking: true, enabled: true, source: 'Completion' }
+      { name: 'Violence', severityThreshold: 'Medium', blocking: true, enabled: true, source: 'Completion' }
+      { name: 'Selfharm', severityThreshold: 'Medium', blocking: true, enabled: true, source: 'Completion' }
+    ]
+    egressPolicy: {
+      mode: 'Enforced'
+      defaultAction: 'Deny'
+      rules: [
+        {
+          name: 'allow-contoso'
+          ruleType: 'Fqdn'
+          match: {
+            host: '*.contoso.com'
+          }
+          action: {
+            actionType: 'Allow'
+          }
+        }
+      ]
+    }
+  }
+}
+
+output RAI_POLICY_ID string = egressPolicy.id
+</code></pre>
+<p>Reference: <a href="/en-us/azure/templates/microsoft.cognitiveservices/2026-09-01/accounts/raipolicies" data-linktype="absolute-path">Microsoft.CognitiveServices accounts/raiPolicies</a>.</p>
+</li>
+<li><p>Provision the policy:</p>
+<pre><code class="lang-bash">azd provision
+</code></pre>
+</li>
+</ol>
+<p>The command creates or updates the <code>Microsoft.CognitiveServices/accounts/raiPolicies</code> child resource. Use the <code>RAI_POLICY_ID</code> output as the full policy resource ID when you attach the guardrail to a hosted agent.</p>
+<div class="NOTE">
+<p>Note</p>
+<p>If you export a template for your Foundry resource (for example, with <code>az group export</code>), the RAI policy can be exported with an API version that doesn't include <code>egressPolicy</code>, such as <code>2026-07-01</code>. The exported policy keeps its content filters but loses its egress rules. To keep egress rules in your infrastructure as code, use API version <code>2026-09-01</code> for the RAI policy, as in the preceding Bicep, and copy the live <code>egressPolicy</code> object into it:</p>
+<pre><code class="lang-azurecli">az rest --method get --url "https://management.azure.com/subscriptions/&lt;subscription-id&gt;/resourceGroups/&lt;resource-group&gt;/providers/Microsoft.CognitiveServices/accounts/&lt;foundry-resource&gt;/raiPolicies/&lt;policy-name&gt;?api-version=2026-09-01" --query properties.egressPolicy
+</code></pre>
+<p>The hosted agent version doesn't store egress rules. It references the RAI policy by its resource ID, so deploy the RAI policy before you create the agent version that uses it.</p>
+</div>
+<h3 id="add-egress-rules-by-using-the-rest-api">Add egress rules by using the REST API</h3>
+<p>An RAI policy stores egress rules in the <code>egressPolicy</code> property. Create or update the policy by using the Azure Resource Manager <strong>RAI Policies - Create Or Update</strong> operation with the stable <code>2026-09-01</code> API version:</p>
+<pre><code class="lang-bash">TOKEN=$(az account get-access-token --resource "https://management.azure.com" --query accessToken -o tsv)
+
+curl -X PUT \
+  "https://management.azure.com/subscriptions/&lt;subscription-id&gt;/resourceGroups/&lt;resource-group&gt;/providers/Microsoft.CognitiveServices/accounts/&lt;account&gt;/raiPolicies/&lt;policy-name&gt;?api-version=2026-09-01" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "properties": {
+      "mode": "Blocking",
+      "basePolicyName": "Microsoft.DefaultV2",
+      "contentFilters": [
+        { "name": "Hate", "severityThreshold": "Medium", "blocking": true, "enabled": true, "source": "Prompt" },
+        { "name": "Sexual", "severityThreshold": "Medium", "blocking": true, "enabled": true, "source": "Prompt" },
+        { "name": "Violence", "severityThreshold": "Medium", "blocking": true, "enabled": true, "source": "Prompt" },
+        { "name": "Selfharm", "severityThreshold": "Medium", "blocking": true, "enabled": true, "source": "Prompt" },
+        { "name": "Jailbreak", "blocking": true, "enabled": true, "source": "Prompt" },
+        { "name": "Hate", "severityThreshold": "Medium", "blocking": true, "enabled": true, "source": "Completion" },
+        { "name": "Sexual", "severityThreshold": "Medium", "blocking": true, "enabled": true, "source": "Completion" },
+        { "name": "Violence", "severityThreshold": "Medium", "blocking": true, "enabled": true, "source": "Completion" },
+        { "name": "Selfharm", "severityThreshold": "Medium", "blocking": true, "enabled": true, "source": "Completion" }
+      ],
+      "egressPolicy": {
+        "mode": "Enforced",
+        "defaultAction": "Deny",
+        "rules": [
+          {
+            "name": "allow-contoso",
+            "ruleType": "Fqdn",
+            "match": { "host": "*.contoso.com" },
+            "action": { "actionType": "Allow" }
+          }
+        ]
+      }
+    }
+  }'
+</code></pre>
+<ul>
+<li>Include <code>contentFilters</code>. The RAI policy requires it, even when you only add egress rules. Creating the policy without it fails with <code>HTTP 400</code> and <code>Content filters cannot be null for policy &lt;policy-name&gt;</code>.</li>
+<li>Set <code>egressPolicy.mode</code> to <code>Enforced</code> to block traffic, or <code>Audit</code> to log would-deny events without blocking.</li>
+<li>Set <code>egressPolicy.defaultAction</code> to <code>Deny</code> for an allow list or <code>Allow</code> for a deny list.</li>
+<li>Set each rule's <code>action.actionType</code> to <code>Allow</code>, <code>Deny</code>, <code>Transform</code> (preview), or <code>Rewrite</code>.</li>
+</ul>
+<p>To review the configured rules, send a GET request to the same URL and inspect <code>properties.egressPolicy</code>.</p>
+<p>For the complete RAI policy schema, including header transforms and rewrite targets, see the <a href="/en-us/azure/templates/microsoft.cognitiveservices/2026-09-01/accounts/raipolicies" data-linktype="absolute-path">RAI policy resource reference</a>.</p>
+<h3 id="example-restrict-a-dependency-research-agent">Example: restrict a dependency research agent</h3>
+<p>Consider a coding agent that researches Python dependencies and their source
+repositories. It needs to read package metadata from PyPI, download package
+files, and retrieve repository metadata from the GitHub API. It shouldn't
+connect to unrelated internet destinations.</p>
+<p>Start with the following egress policy in Audit mode. Replace the
+<code>egressPolicy</code> object in the REST request from the previous section with this
+object:</p>
+<pre><code class="lang-json">{
+  "mode": "Audit",
+  "defaultAction": "Deny",
+  "rules": [
+    {
+      "name": "allow-pypi-metadata",
+      "ruleType": "Fqdn",
+      "match": { "host": "pypi.org" },
+      "action": { "actionType": "Allow" }
+    },
+    {
+      "name": "allow-python-package-downloads",
+      "ruleType": "Fqdn",
+      "match": { "host": "files.pythonhosted.org" },
+      "action": { "actionType": "Allow" }
+    },
+    {
+      "name": "allow-github-api",
+      "ruleType": "Fqdn",
+      "match": { "host": "api.github.com" },
+      "action": { "actionType": "Allow" }
+    }
+  ]
+}
+</code></pre>
+<p>Validate and enforce the policy:</p>
+<ol>
+<li>Create or update the RAI policy with <code>mode</code> set to <code>Audit</code>.</li>
+<li>Attach the policy to the hosted agent and deploy a new agent version.</li>
+<li>Run representative tasks, such as retrieving Python package metadata,
+inspecting a package's source repository, and downloading a package.</li>
+<li>Have the agent attempt a request to an unrelated host, such as
+<code>example.com</code>. Audit mode allows the request but records that the policy
+would deny it.</li>
+<li><a href="#view-egress-decisions" data-linktype="self-bookmark">Review the egress decisions</a>. Add any legitimate
+redirect or download hosts that appear in the agent's normal workflow.</li>
+<li>Change <code>mode</code> from <code>Audit</code> to <code>Enforced</code>, update the RAI policy, and deploy
+a new agent version.</li>
+<li>Start a new session or resume the session, and run the same tasks again.
+Running sandboxes don't reload policy changes. Requests to the approved
+package and source-control hosts succeed. A request to an unapproved host
+returns <code>HTTP 403</code>.</li>
+</ol>
+<p>The exact host set depends on the package manager, SDK, and services that your
+agent uses. Keep the allow list specific to the workload instead of copying the
+example unchanged.</p>
+<p>For a runnable hosted-agent sample that exercises Allow, Deny, Transform,
+Rewrite, Audit, wildcard, and rule-ordering scenarios, see the
+<a href="https://github.com/microsoft-foundry/foundry-samples/tree/main/samples/python/hosted-agents/agent-framework/responses/18-egress-control" data-linktype="external">egress control sample</a>.
+In both Audit and Enforce modes, the egress proxy inspects HTTPS traffic, so
+keep TLS certificate verification on and trust the runtime CA as described in
+<a href="#certificate-handling" data-linktype="self-bookmark">Certificate handling</a>.</p>
+<h3 id="transform-request-headers">Transform request headers</h3>
+<div class="IMPORTANT">
+<p>Important</p>
+<p>Transform rules remain in preview, including transforms that use static header values, managed identity references, or secret references. Using the stable RAI policy API doesn't change their preview status.</p>
+</div>
+<p>When a rule's <code>action.actionType</code> is <code>Transform</code> (or <code>Rewrite</code>), you can modify the headers of the outbound request by using an <code>action.headers</code> array. Each entry describes one header operation:</p>
+<pre><code class="lang-json">{
+  "name": "allow-and-tag-contoso",
+  "ruleType": "Fqdn",
+  "match": { "host": "*.contoso.com" },
+  "action": {
+    "actionType": "Transform",
+    "headers": [
+      { "operation": "Set",    "name": "X-Trace-Source", "value": "hosted-agent" },
+      { "operation": "Insert", "name": "X-Request-Id",   "value": "default-id" },
+      { "operation": "Remove", "name": "User-Agent" }
+    ]
+  }
+}
+</code></pre>
+<p>Each header object supports the following fields:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>operation</code></td>
+<td>Yes</td>
+<td>The header operation: <code>Set</code>, <code>Insert</code>, or <code>Remove</code>. Operation names are case-insensitive.</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>Yes</td>
+<td>The name of the header to modify.</td>
+</tr>
+<tr>
+<td><code>value</code></td>
+<td>For <code>Set</code> and <code>Insert</code> when <code>valueRef</code> isn't used</td>
+<td>The static header value. Not used for <code>Remove</code>.</td>
+</tr>
+<tr>
+<td><code>valueRef</code></td>
+<td>For <code>Set</code> and <code>Insert</code> when <code>value</code> isn't used</td>
+<td>A managed identity or supported secret value reference. Not used for <code>Remove</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>You must include <code>headers</code> when <code>actionType</code> is <code>Transform</code>. You can omit <code>headers</code> when <code>actionType</code> is <code>Rewrite</code>. Header transforms apply only to requests that match the rule.</p>
+<div class="NOTE">
+<p>Note</p>
+<p>Header transforms support static values and managed identity value references.
+For a managed identity value reference, set
+<code>valueRef.managedIdentityRef.resource</code> to the target resource URI, such as
+<code>https://storage.azure.com/</code>. Set <code>format</code> to the bearer scheme with the
+<code>{value}</code> placeholder. Grant the deployed agent's
+<code>instance_identity.principal_id</code> the required role on the target resource.
+Secret value references are in preview and have a separate rollout. Check the prerequisites in <a href="configure-hosted-agent-secret-references" data-linktype="relative-path">Inject secret-backed headers (preview)</a> before using <code>valueRef.secretRef</code>.</p>
+</div>
+<p>Azure Policy assignments can require reference-based Set or Insert values and reject static values, including the metadata values in this runtime example. Runtime support for an operation doesn't imply that it meets your organization's <a href="govern-hosted-agent-egress-azure-policy" data-linktype="relative-path">Azure Policy requirements</a>.</p>
+<h4 id="header-operations">Header operations</h4>
+<p>The three operations differ only in how they treat a header that's already present on the outbound request:</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Header already present</th>
+<th>Header not present</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Set</code></td>
+<td>Overwrites the existing value.</td>
+<td>Adds the header.</td>
+</tr>
+<tr>
+<td><code>Insert</code></td>
+<td>Leaves the existing value unchanged.</td>
+<td>Adds the header.</td>
+</tr>
+<tr>
+<td><code>Remove</code></td>
+<td>Removes the header.</td>
+<td>No effect.</td>
+</tr>
+</tbody>
+</table>
+<p>Use <code>Set</code> to force a header to a specific value regardless of what the agent sent. Use <code>Insert</code> to supply a default only when the agent didn't already set the header. Use <code>Remove</code> to strip a header before the request leaves the runtime.</p>
+<h3 id="add-egress-rules-in-the-portal">Add egress rules in the portal</h3>
+<p>You can also author egress rules in the Foundry portal as a <strong>Network</strong> control on a guardrail:</p>
+<ol>
+<li><p>In the Foundry portal, create or edit a guardrail, and then expand the <strong>Network</strong> control.</p>
+<p><span class="mx-imgBorder">
+<a href="../media/add-hosted-agent-guardrails/network-egress-control.png#lightbox" data-linktype="relative-path">
+<img src="../media/add-hosted-agent-guardrails/network-egress-control.png" alt="Screenshot of the Network control in a guardrail showing the Egress rules row and the Outbound requests default action." data-linktype="relative-path">
+</a>
+</span>
+</p>
+</li>
+<li><p>Select <strong>Egress rules</strong>, and set the <strong>Outbound requests</strong> default action to <strong>Deny</strong> or <strong>Allow</strong>.</p>
+</li>
+<li><p>Select <strong>Add rules</strong> and choose a <strong>Mode</strong> (<strong>Audit</strong> or <strong>Enforce</strong>). Enter a <strong>Host match</strong> and, if needed, a <strong>Path</strong>, such as <code>/public/*</code>. Select an <strong>Action</strong>, and then select <strong>Add</strong>. Reorder rules as needed; the first match wins. For a <strong>Transform</strong> action (preview), use a <strong>Static value</strong> or <strong>Managed identity</strong> value source for the header. The presence of the <strong>Secret reference</strong> source doesn't establish support in your environment. Check <a href="configure-hosted-agent-secret-references#configure-secret-references-in-the-portal" data-linktype="relative-path">secret reference availability and portal guidance</a> before using it.</p>
+<p><span class="mx-imgBorder">
+<a href="../media/configure-hosted-agent-secret-references/egress-transform-secret-reference.png#lightbox" data-linktype="relative-path">
+<img src="../media/configure-hosted-agent-secret-references/egress-transform-secret-reference.png" alt="Screenshot of the Create egress rules form with Host match and Path fields and a Transform action using a Secret reference." data-linktype="relative-path">
+</a>
+</span>
+</p>
+<p>The screenshot shows a Transform rule for a demo <code>/v1/orders</code> path before you enter the secret reference fields or save the rule. A path match limits which requests receive the header transform.</p>
+</li>
+<li><p>Select <strong>Create</strong>, and then assign the guardrail to your hosted agent.</p>
+</li>
+</ol>
+<p>For details about creating and assigning guardrails in the portal, see <a href="../../guardrails/how-to-create-guardrails" data-linktype="relative-path">Configure guardrails and controls</a>.</p>
+<h3 id="certificate-handling">Certificate handling</h3>
+<p>To inspect HTTPS traffic, the hosted-agent runtime injects the egress proxy's certificate authority (CA) into the sandbox trust bundle. The proxy CA is infrastructure-specific: it can differ across hosted-agent clusters and regions, and it rotates over time (currently about every 30 days). Treat the CA bundle as runtime configuration. Don't pin, copy, or persist it.</p>
+<p>Configure TLS clients to read the runtime-provided CA bundle from the standard environment variables that are already present in the sandbox:</p>
+<table>
+<thead>
+<tr>
+<th>Environment variable</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SSL_CERT_FILE</code></td>
+<td>Generic PEM CA bundle path for OpenSSL-style TLS clients.</td>
+</tr>
+<tr>
+<td><code>REQUESTS_CA_BUNDLE</code></td>
+<td>Python <code>requests</code> and compatible HTTP clients.</td>
+</tr>
+<tr>
+<td><code>GRPC_DEFAULT_SSL_ROOTS_FILE_PATH</code></td>
+<td>gRPC clients that support the default roots file override.</td>
+</tr>
+<tr>
+<td><code>NODE_EXTRA_CA_CERTS</code></td>
+<td>Node.js additional CA file, read when the process starts.</td>
+</tr>
+</tbody>
+</table>
+<p>For example, with Python <code>requests</code>:</p>
+<pre><code class="lang-python">import os
+import requests
+
+response = requests.get(
+    "https://example.com",
+    verify=os.environ["REQUESTS_CA_BUNDLE"],
+)
+</code></pre>
+<p>Keep these constraints in mind:</p>
+<ul>
+<li><p>Don't pin the CA subject, public key, thumbprint, or file contents. Any of these values can change on rotation or differ by cluster.</p>
+</li>
+<li><p>Don't persist the injected CA to a container image, persistent volume, snapshot, or source control. The CA is runtime infrastructure, not application configuration.</p>
+</li>
+<li><p>Rotation can happen while a sandbox is running. Long-running processes might need to reload their TLS configuration or restart.</p>
+</li>
+<li><p>If you must build a single custom bundle (for example, to combine enterprise roots with the runtime roots), build it at process startup from the current runtime bundle and treat it as temporary:</p>
+<pre><code class="lang-bash">cat "$SSL_CERT_FILE" /app/custom-roots.pem &gt; /tmp/runtime-ca-bundle.pem
+export SSL_CERT_FILE=/tmp/runtime-ca-bundle.pem
+export REQUESTS_CA_BUNDLE=/tmp/runtime-ca-bundle.pem
+</code></pre>
+</li>
+</ul>
+<h3 id="view-egress-decisions">View egress decisions</h3>
+<p>The agent sends network egress decisions to your project's Application Insights and trace monitoring tools. You can view these decisions in the Foundry portal playground and in Application Insights to confirm that network egress behavior aligns with your configured policy.</p>
+<h4 id="in-the-foundry-portal-playground">In the Foundry portal playground</h4>
+<p>To view egress decisions in the trace timeline:</p>
+<ol>
+<li>Sign in to <a href="https://ai.azure.com" data-linktype="external">Microsoft Foundry</a> and open your project's playground.</li>
+<li>Run or select an agent invocation to open its trace.</li>
+<li>Select the <strong>Trajectories</strong> tab to see the full trace timeline.</li>
+<li>Expand the trace nodes until you see a span named <strong>Network egress decision</strong>. It appears next to the request that triggered it.</li>
+<li>Select the span to review the decision details.</li>
+</ol>
+<p><span class="mx-imgBorder">
+<a href="../media/add-hosted-agent-guardrails/network-egress-decision-trace.png#lightbox" data-linktype="relative-path">
+<img src="../media/add-hosted-agent-guardrails/network-egress-decision-trace.png" alt="Screenshot of the Trajectories tab in the Foundry portal playground, showing a Network egress decision span in the trace timeline." data-linktype="relative-path">
+</a>
+</span>
+</p>
+<p>The span details show the information you need to understand why a request was allowed or denied:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Decision</td>
+<td>The outcome of the policy evaluation, for example <code>Allow</code> or <code>Deny</code>.</td>
+</tr>
+<tr>
+<td>Reason</td>
+<td>A human-readable explanation, such as "Request matched allow rule" or "No egress policy rule allowed this destination."</td>
+</tr>
+<tr>
+<td>Matched rule</td>
+<td>The name of the rule that determined the outcome, if one matched.</td>
+</tr>
+<tr>
+<td>Rule source</td>
+<td>The origin of the matched rule, such as a connector or policy definition.</td>
+</tr>
+<tr>
+<td>Enforcement</td>
+<td>Whether the policy was enforced or run in audit mode.</td>
+</tr>
+<tr>
+<td>Destination</td>
+<td>The method and URL of the outbound request.</td>
+</tr>
+<tr>
+<td>Default action</td>
+<td>The action applied when no rule matches, for example <code>Deny</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Allowed requests appear with a success status, and denied requests appear with a failure status, so you can spot blocked calls without leaving the trace view.</p>
+<h4 id="in-application-insights">In Application Insights</h4>
+<p>To review egress decisions in Application Insights logs:</p>
+<ol>
+<li><p>Locate your project's Application Insights resource:</p>
+<ol>
+<li>Go to the Foundry portal.</li>
+<li>Select <strong>Manage</strong> &gt; <strong>Resource details</strong> &gt; <strong>Connected resources</strong>.</li>
+<li>Select the <strong>AppInsights</strong> connection used by the project you're investigating.</li>
+<li>In the connection's <strong>Properties</strong> pane, copy <strong>Target URI</strong>.</li>
+</ol>
+</li>
+<li><p>Open the Application Insights resource in the Azure portal and go to <strong>Logs</strong>. Run the following query to view recent network egress decisions:</p>
+</li>
+</ol>
+<pre><code class="lang-kusto">traces
+| where timestamp &gt; ago(1h)
+| where message == "Network egress decision"
+</code></pre>
+<p>Each event includes details such as the destination host, matched rule, decision, and enforcement mode.</p>
+<h3 id="what-a-blocked-request-looks-like">What a blocked request looks like</h3>
+<p>When a rule denies an outbound call, the egress proxy returns an <code>HTTP 403</code> response to the agent's network client. The agent handles the error with its own logic. For example, if the blocked call was a tool call, the agent typically reports that the tool call failed and tries a different approach. Policy internals aren't exposed to end users.</p>
+<p><a id="preview-limitations-and-whats-coming-next"></a></p>
+<h3 id="limitations-and-preview-capabilities">Limitations and preview capabilities</h3>
+<p>The following limitations apply to network egress controls:</p>
+<ul>
+<li>Transform rules remain in preview for all supported header value sources.</li>
+<li>Prompt agents support network egress controls only when they use the Microsoft Copilot harness (preview).</li>
+<li>When an egress policy is active in a hosted agent session, in Audit or Enforce mode, outbound connections leave the Foundry-managed agent sandbox only on TCP ports 80 and 443:
+<ul>
+<li>Outbound connections on other TCP ports fail whatever the protocol, for example a direct database connection on port 5432, an OpenTelemetry exporter that sends to a collector on port 4318, or SSH on port 22. UDP traffic to the internet is also blocked. Name resolution through the sandbox's DNS still works.</li>
+<li>If the service offers an HTTPS API for the operation, configure your client to use that API on TCP port 443 and verify that the operation succeeds.</li>
+<li>Audit mode has the same port limit. Before you switch to Enforce, start a new session with the Audit policy, run the operations your agent depends on, and check your agent's own errors for failed connections.</li>
+</ul>
+</li>
+<li>Runtime enforcement happens outside the Foundry-managed agent sandbox. Egress controls complement your own network controls, such as Azure Firewall, rather than replace them. Azure Policy governance checks configuration and agent authoring; it doesn't evaluate each outbound request. See <a href="govern-hosted-agent-egress-azure-policy" data-linktype="relative-path">Govern hosted agent egress with Azure Policy</a> for availability and assignment requirements.</li>
+<li>Egress rules apply to outbound requests from the hosted agent's sandbox. When the agent calls a toolbox, it sends the request to the toolbox's MCP endpoint in the project that hosts the toolbox. When the toolbox calls a downstream service, such as web search or Fabric IQ (preview), that request originates outside the agent's sandbox, so the agent's egress rules don't allow, deny, or log it. To restrict the tools a toolbox can run, configure <a href="../../control-plane/govern-tools#configure-project-tool-controls" data-linktype="relative-path">project tool controls (preview)</a> in the project that hosts the toolbox. Once the project's <code>Deny</code> setting takes effect, Foundry rejects both <code>tools/list</code> and <code>tools/call</code> requests if any tool configured in the toolbox version doesn't match an <code>allowedTools</code> entry, even if the requested tool matches. Before you rely on the policy, list a toolbox version that contains an excluded tool, and check that the response body names that tool and says the project's <code>toolControls</code> denied it, even if the HTTP status is 200. For tool-specific networking guidance, see <a href="tools/toolbox-network-isolation" data-linktype="relative-path">Network isolation for a toolbox</a>.</li>
+<li>Secret-backed headers and Azure Policy governance are in preview, with separate availability requirements. See <a href="configure-hosted-agent-secret-references" data-linktype="relative-path">Inject secret-backed headers (preview)</a> and <a href="govern-hosted-agent-egress-azure-policy" data-linktype="relative-path">Govern hosted agent egress with Azure Policy (preview)</a>.</li>
+<li>Hosted agents that run on your own AKS cluster (preview) don't support secret-backed header values. See <a href="../concepts/hosted-agent-own-aks-feature-availability" data-linktype="relative-path">Feature availability and limitations (preview)</a>.</li>
+</ul>
+<h2 id="related-content">Related content</h2>
+<ul>
+<li><a href="../../guardrails/guardrails-overview" data-linktype="relative-path">Guardrails and controls overview</a> — what guardrails are, the risks they detect, and where they intervene.</li>
+<li><a href="../../guardrails/how-to-create-guardrails" data-linktype="relative-path">Configure guardrails and controls</a> — create the RAI policy you reference here.</li>
+<li><a href="../concepts/networking-options" data-linktype="relative-path">Networking options for Foundry Agent Service</a> — how egress controls fit with virtual network and private networking options.</li>
+<li><a href="deploy-hosted-agent" data-linktype="relative-path">Deploy a hosted agent</a> — the full deployment workflow for hosted agents.</li>
+<li><a href="keep-tokens-out-of-hosted-agent-sandbox" data-linktype="relative-path">Keep tokens out of the hosted agent sandbox (preview)</a> — add the agent's token only to requests that these egress rules allow.</li>
+</ul>
+</div>
+					
+		<div
+			id="ms--inline-notifications"
+			class="margin-block-xs"
+			data-bi-name="inline-notification"
+		></div>
+	 
+		<div
+			id="assertive-live-region"
+			role="alert"
+			aria-live="assertive"
+			class="visually-hidden"
+			aria-relevant="additions"
+			aria-atomic="true"
+		></div>
+		<div
+			id="polite-live-region"
+			role="status"
+			aria-live="polite"
+			class="visually-hidden"
+			aria-relevant="additions"
+			aria-atomic="true"
+		></div>
+	
+					
+		<!-- feedback section -->
+		<section
+			id="site-user-feedback-footer"
+			class="font-size-sm margin-top-md display-none-print display-none-desktop"
+			data-test-id="site-user-feedback-footer"
+			data-bi-name="site-feedback-section"
+		>
+			<hr class="hr" />
+			<h2 id="ms--feedback" class="title is-3">Feedback</h2>
+			<div class="display-flex flex-wrap-wrap align-items-center">
+				<p class="font-weight-semibold margin-xxs margin-left-none">
+					Was this page helpful?
+				</p>
+				<div class="buttons">
+					<button
+						class="thumb-rating-button like button button-primary button-sm"
+						data-test-id="footer-rating-yes"
+						data-binary-rating-response="rating-yes"
+						type="button"
+						title="This article is helpful"
+						data-bi-name="button-rating-yes"
+						aria-pressed="false"
+					>
+						<span class="icon" aria-hidden="true">
+							<span class="docon docon-like"></span>
+						</span>
+						<span>Yes</span>
+					</button>
+					<button
+						class="thumb-rating-button dislike button button-primary button-sm"
+						id="standard-rating-no-button"
+						hidden
+						data-test-id="footer-rating-no"
+						data-binary-rating-response="rating-no"
+						type="button"
+						title="This article is not helpful"
+						data-bi-name="button-rating-no"
+						aria-pressed="false"
+					>
+						<span class="icon" aria-hidden="true">
+							<span class="docon docon-dislike"></span>
+						</span>
+						<span>No</span>
+					</button>
+					<details
+						class="popover popover-top"
+						id="mobile-help-popover"
+						data-test-id="footer-feedback-popover"
+					>
+						<summary
+							class="thumb-rating-button dislike button button-primary button-sm"
+							data-test-id="details-footer-rating-no"
+							data-binary-rating-response="rating-no"
+							title="This article is not helpful"
+							data-bi-name="button-rating-no"
+							aria-pressed="false"
+							data-bi-an="feedback-unhelpful-popover"
+						>
+							<span class="icon" aria-hidden="true">
+								<span class="docon docon-dislike"></span>
+							</span>
+							<span>No</span>
+						</summary>
+						<div
+							class="popover-content width-200 width-300-tablet"
+							role="dialog"
+							aria-labelledby="popover-heading"
+							aria-describedby="popover-description"
+						>
+							<p id="popover-heading" class="font-size-lg margin-bottom-xxs font-weight-semibold">
+								Need help with this topic?
+							</p>
+							<p id="popover-description" class="font-size-sm margin-bottom-xs">
+								Want to try using Ask Learn to clarify or guide you through this topic?
+							</p>
+							
+		<div class="buttons flex-direction-row flex-wrap justify-content-center gap-xxs">
+			<div>
+		<button
+			class="button button-sm border inner-focus display-none margin-right-xxs"
+			data-bi-name="ask-learn-assistant-entry-troubleshoot"
+			data-test-id="ask-learn-assistant-modal-entry-mobile-feedback"
+			data-ask-learn-modal-entry-feedback
+			data-bi-an=feedback-unhelpful-popover
+			type="button"
+			style="min-width: max-content;"
+			aria-expanded="false"
+			aria-label="Ask Learn"
+			hidden
+		>
+			<span class="icon" aria-hidden="true">
+				<span class="docon docon-chat-sparkle-fill gradient-ask-learn-logo"></span>
+			</span>
+		</button>
+		<button
+			class="button button-sm display-inline-flex display-none-desktop flex-shrink-0 margin-right-xxs border-color-ask-learn margin-right-xxs"
+			data-bi-name="ask-learn-assistant-entry-troubleshoot"
+			data-bi-an=feedback-unhelpful-popover
+			data-test-id="ask-learn-assistant-modal-entry-tablet-feedback"
+			data-ask-learn-modal-entry-feedback
+			type="button"
+			style="min-width: max-content;"
+			aria-expanded="false"
+			hidden
+		>
+			<span class="icon font-size-lg" aria-hidden="true">
+				<span class="docon docon-chat-sparkle-fill gradient-ask-learn-logo"></span>
+			</span>
+			<span>Ask Learn</span>
+		</button>
+		<button
+			class="button button-sm display-none flex-shrink-0 display-inline-flex-desktop margin-right-xxs border-color-ask-learn margin-right-xxs"
+			data-bi-name="ask-learn-assistant-entry-troubleshoot"
+			data-bi-an=feedback-unhelpful-popover
+			data-test-id="ask-learn-assistant-flyout-entry-feedback"
+			data-ask-learn-flyout-entry-show-only
+			data-flyout-button="toggle"
+			type="button"
+			style="min-width: max-content;"
+			aria-expanded="false"
+			aria-controls="ask-learn-flyout"
+			hidden
+		>
+			<span class="icon font-size-lg" aria-hidden="true">
+				<span class="docon docon-chat-sparkle-fill gradient-ask-learn-logo"></span>
+			</span>
+			<span>Ask Learn</span>
+		</button>
+	</div>
+			<button
+				type="button"
+				class="button button-sm margin-right-xxs"
+				data-help-option="suggest-fix"
+				data-bi-name="feedback-suggest"
+				data-bi-an="feedback-unhelpful-popover"
+				data-test-id="suggest-fix"
+			>
+				<span class="icon" aria-hidden="true">
+					<span class="docon docon-feedback"></span>
+				</span>
+				<span> Suggest a fix? </span>
+			</button>
+		</div>
+	
+						</div>
+					</details>
+				</div>
+			</div>
+		</section>
+		<!-- end feedback section -->
+	
+				</div>
+				
+		<div id="ms--additional-resources-mobile" class="display-none-print">
+			<hr class="hr" hidden />
+			<h2 id="ms--additional-resources-mobile-heading" class="title is-3" hidden>
+				Additional resources
+			</h2>
+			
+		<section
+			id="right-rail-recommendations-mobile"
+			class=""
+			data-bi-name="recommendations"
+			hidden
+		></section>
+	 
+		<section
+			id="right-rail-training-mobile"
+			class=""
+			data-bi-name="learning-resource-card"
+			hidden
+		></section>
+	 
+		<section
+			id="right-rail-events-mobile"
+			class=""
+			data-bi-name="events-card"
+			hidden
+		></section>
+	
+		</div>
+	 
+		<div
+			id="article-metadata-footer"
+			data-bi-name="article-metadata-footer"
+			data-test-id="article-metadata-footer"
+			class="page-metadata-container"
+		>
+			<hr class="hr" />
+			<ul class="metadata page-metadata" data-bi-name="page info" lang="en-us" dir="ltr">
+				<li class="visibility-hidden-visual-diff">
+			<span class="badge badge-sm text-wrap-pretty">
+				<span>Last updated on <local-time format="twoDigitNumeric"
+		datetime="2026-12-06T08:00:00.000Z"
+		data-article-date-source="calculated"
+		class="is-invisible"
+	>
+		2026-12-06
+	</local-time></span>
+			</span>
+		</li>
+			</ul>
+		</div>
+	
+			</div>
+		
+				</main>
+				<aside
+					id="layout-body-aside"
+					class="layout-body-aside  "
+					data-bi-name="aside"
+					aria-label="Additional resources"
+			  >
+					
+		<div
+			id="ms--additional-resources"
+			class="right-container padding-sm display-none display-block-desktop height-full"
+			data-bi-name="pageactions"
+		>
+			<div id="affixed-right-container" data-bi-name="right-column">
+				
+		<nav
+			id="side-doc-outline"
+			class="doc-outline border-bottom padding-bottom-xs margin-bottom-xs scrollbar-width-thin"
+			data-bi-name="intopic toc"
+			aria-label="In this article"
+		>
+			<h3>In this article</h3>
+		</nav>
+	
+				<!-- Feedback -->
+				
+		<section
+			id="ms--site-user-feedback-right-rail"
+			class="font-size-sm display-none-print"
+			data-test-id="site-user-feedback-right-rail"
+			data-bi-name="site-feedback-right-rail"
+		>
+			<div class="display-flex flex-wrap-wrap align-items-center">
+				<p class="font-weight-semibold margin-xxs margin-left-none">
+					Was this page helpful?
+				</p>
+				<div class="display-flex flex-wrap-nowrap">
+					<button
+						class="thumb-rating-button like inner-focus"
+						data-test-id="right-rail-rating-yes"
+						data-binary-rating-response="rating-yes"
+						type="button"
+						title="This article is helpful"
+						aria-label="This article is helpful"
+						data-bi-name="button-rating-yes"
+						aria-pressed="false"
+					>
+						<span class="icon" aria-hidden="true">
+							<span class="docon docon-like"></span>
+						</span>
+					</button>
+					<button
+						class="thumb-rating-button dislike inner-focus"
+						id="right-rail-no-button"
+						hidden
+						data-test-id="right-rail-rating-no"
+						data-binary-rating-response="rating-no"
+						type="button"
+						title="This article is not helpful"
+						aria-label="This article is not helpful"
+						data-bi-name="button-rating-no"
+						aria-pressed="false"
+					>
+						<span class="icon" aria-hidden="true">
+							<span class="docon docon-dislike"></span>
+						</span>
+					</button>
+					<details class="popover popover-right" id="help-popover" data-test-id="feedback-popover">
+						<summary
+							tabindex="0"
+							class="thumb-rating-button dislike inner-focus"
+							data-test-id="details-right-rail-rating-no"
+							data-binary-rating-response="rating-no"
+							title="This article is not helpful"
+							aria-label="This article is not helpful"
+							data-bi-name="button-rating-no"
+							aria-pressed="false"
+							data-bi-an="feedback-unhelpful-popover"
+						>
+							<span class="icon" aria-hidden="true">
+								<span class="docon docon-dislike"></span>
+							</span>
+						</summary>
+						<div
+							class="popover-content width-200 width-300-tablet"
+							role="dialog"
+							aria-labelledby="popover-heading-right-rail"
+							aria-describedby="popover-description-right-rail"
+						>
+							<p
+								id="popover-heading-right-rail"
+								class="font-size-lg margin-bottom-xxs font-weight-semibold"
+							>
+								Need help with this topic?
+							</p>
+							<p id="popover-description-right-rail" class="font-size-sm margin-bottom-xs">
+								Want to try using Ask Learn to clarify or guide you through this topic?
+							</p>
+							
+		<div class="buttons flex-direction-row flex-wrap justify-content-center gap-xxs">
+			<div>
+		<button
+			class="button button-sm border inner-focus display-none margin-right-xxs"
+			data-bi-name="ask-learn-assistant-entry-troubleshoot"
+			data-test-id="ask-learn-assistant-modal-entry-mobile-feedback"
+			data-ask-learn-modal-entry-feedback
+			data-bi-an=feedback-unhelpful-popover
+			type="button"
+			style="min-width: max-content;"
+			aria-expanded="false"
+			aria-label="Ask Learn"
+			hidden
+		>
+			<span class="icon" aria-hidden="true">
+				<span class="docon docon-chat-sparkle-fill gradient-ask-learn-logo"></span>
+			</span>
+		</button>
+		<button
+			class="button button-sm display-inline-flex display-none-desktop flex-shrink-0 margin-right-xxs border-color-ask-learn margin-right-xxs"
+			data-bi-name="ask-learn-assistant-entry-troubleshoot"
+			data-bi-an=feedback-unhelpful-popover
+			data-test-id="ask-learn-assistant-modal-entry-tablet-feedback"
+			data-ask-learn-modal-entry-feedback
+			type="button"
+			style="min-width: max-content;"
+			aria-expanded="false"
+			hidden
+		>
+			<span class="icon font-size-lg" aria-hidden="true">
+				<span class="docon docon-chat-sparkle-fill gradient-ask-learn-logo"></span>
+			</span>
+			<span>Ask Learn</span>
+		</button>
+		<button
+			class="button button-sm display-none flex-shrink-0 display-inline-flex-desktop margin-right-xxs border-color-ask-learn margin-right-xxs"
+			data-bi-name="ask-learn-assistant-entry-troubleshoot"
+			data-bi-an=feedback-unhelpful-popover
+			data-test-id="ask-learn-assistant-flyout-entry-feedback"
+			data-ask-learn-flyout-entry-show-only
+			data-flyout-button="toggle"
+			type="button"
+			style="min-width: max-content;"
+			aria-expanded="false"
+			aria-controls="ask-learn-flyout"
+			hidden
+		>
+			<span class="icon font-size-lg" aria-hidden="true">
+				<span class="docon docon-chat-sparkle-fill gradient-ask-learn-logo"></span>
+			</span>
+			<span>Ask Learn</span>
+		</button>
+	</div>
+			<button
+				type="button"
+				class="button button-sm margin-right-xxs"
+				data-help-option="suggest-fix"
+				data-bi-name="feedback-suggest"
+				data-bi-an="feedback-unhelpful-popover"
+				data-test-id="suggest-fix"
+			>
+				<span class="icon" aria-hidden="true">
+					<span class="docon docon-feedback"></span>
+				</span>
+				<span> Suggest a fix? </span>
+			</button>
+		</div>
+	
+						</div>
+					</details>
+				</div>
+			</div>
+		</section>
+	
+			</div>
+		</div>
+	
+			  </aside> <section
+					id="layout-body-flyout"
+					class="layout-body-flyout "
+					data-bi-name="flyout"
+			  >
+					 <div
+	class="height-full border-left background-color-body-medium"
+	id="ask-learn-flyout"
+></div>
+			  </section> <div class="layout-body-footer " data-bi-name="layout-footer">
+		<footer
+			id="footer"
+			data-test-id="footer"
+			data-bi-name="footer"
+			class="footer-layout padding-xs padding-sm-desktop has-default-focus border-top"
+			role="contentinfo"
+		>
+			<div class="display-flex gap-xs flex-wrap-wrap is-full-height padding-right-lg-desktop">
+				
+		<a
+			data-mscc-ic="false"
+			href="#"
+			data-bi-name="select-locale"
+			class="locale-selector-link flex-shrink-0 button button-sm button-clear external-link-indicator"
+			id=""
+			title=""
+			><span class="icon" aria-hidden="true"
+				><span class="docon docon-world"></span></span
+			><span class="local-selector-link-text">en-us</span></a
+		>
+	 <div class="ccpa-privacy-link" data-ccpa-privacy-link hidden>
+		
+		<a
+			data-mscc-ic="false"
+			href="https://aka.ms/yourcaliforniaprivacychoices"
+			data-bi-name="your-privacy-choices"
+			class="button button-sm button-clear flex-shrink-0 external-link-indicator"
+			id=""
+			title=""
+			>
+		<svg
+			xmlns="http://www.w3.org/2000/svg"
+			viewBox="0 0 30 14"
+			xml:space="preserve"
+			height="16"
+			width="43"
+			aria-hidden="true"
+			focusable="false"
+		>
+			<path
+				d="M7.4 12.8h6.8l3.1-11.6H7.4C4.2 1.2 1.6 3.8 1.6 7s2.6 5.8 5.8 5.8z"
+				style="fill-rule:evenodd;clip-rule:evenodd;fill:#fff"
+			></path>
+			<path
+				d="M22.6 0H7.4c-3.9 0-7 3.1-7 7s3.1 7 7 7h15.2c3.9 0 7-3.1 7-7s-3.2-7-7-7zm-21 7c0-3.2 2.6-5.8 5.8-5.8h9.9l-3.1 11.6H7.4c-3.2 0-5.8-2.6-5.8-5.8z"
+				style="fill-rule:evenodd;clip-rule:evenodd;fill:#06f"
+			></path>
+			<path
+				d="M24.6 4c.2.2.2.6 0 .8L22.5 7l2.2 2.2c.2.2.2.6 0 .8-.2.2-.6.2-.8 0l-2.2-2.2-2.2 2.2c-.2.2-.6.2-.8 0-.2-.2-.2-.6 0-.8L20.8 7l-2.2-2.2c-.2-.2-.2-.6 0-.8.2-.2.6-.2.8 0l2.2 2.2L23.8 4c.2-.2.6-.2.8 0z"
+				style="fill:#fff"
+			></path>
+			<path
+				d="M12.7 4.1c.2.2.3.6.1.8L8.6 9.8c-.1.1-.2.2-.3.2-.2.1-.5.1-.7-.1L5.4 7.7c-.2-.2-.2-.6 0-.8.2-.2.6-.2.8 0L8 8.6l3.8-4.5c.2-.2.6-.2.9 0z"
+				style="fill:#06f"
+			></path>
+		</svg>
+	
+			<span>Your Privacy Choices</span></a
+		>
+	
+	</div>
+				<div class="flex-shrink-0">
+		<div class="dropdown has-caret-up">
+			<button
+				data-test-id="theme-selector-button"
+				class="dropdown-trigger button button-clear button-sm inner-focus theme-dropdown-trigger"
+				aria-controls="{{ themeMenuId }}"
+				aria-haspopup="true"
+				aria-expanded="false"
+				data-bi-name="theme"
+			>
+				<span class="icon" aria-hidden="true"><span class="docon docon-sun"></span></span>
+				<span>Theme</span>
+				<span class="icon expanded-indicator" aria-hidden="true">
+					<span class="docon docon-chevron-down-light"></span>
+				</span>
+			</button>
+			<div class="dropdown-menu" id="{{ themeMenuId }}" role="menu">
+				<ul class="theme-selector padding-xxs" data-test-id="theme-dropdown-menu" role="none">
+					<li class="theme display-block" role="none">
+						<button
+							class="button button-clear button-sm theme-control button-block justify-content-flex-start text-align-left"
+							role="menuitemradio"
+							aria-checked="false"
+							data-theme-to="light"
+							tabindex="-1"
+						>
+							<span class="theme-light margin-right-xxs">
+								<span
+									class="theme-selector-icon border display-inline-block has-body-background"
+									aria-hidden="true"
+								>
+									<svg class="svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 14">
+										<rect width="22" height="14" class="has-fill-body-background" />
+										<rect x="5" y="5" width="12" height="4" class="has-fill-secondary" />
+										<rect x="5" y="2" width="2" height="1" class="has-fill-secondary" />
+										<rect x="8" y="2" width="2" height="1" class="has-fill-secondary" />
+										<rect x="11" y="2" width="3" height="1" class="has-fill-secondary" />
+										<rect x="1" y="1" width="2" height="2" class="has-fill-secondary" />
+										<rect x="5" y="10" width="7" height="2" rx="0.3" class="has-fill-primary" />
+										<rect x="19" y="1" width="2" height="2" rx="1" class="has-fill-secondary" />
+									</svg>
+								</span>
+							</span>
+							<span> Light </span>
+						</button>
+					</li>
+					<li class="theme display-block" role="none">
+						<button
+							class="button button-clear button-sm theme-control button-block justify-content-flex-start text-align-left"
+							role="menuitemradio"
+							aria-checked="false"
+							data-theme-to="dark"
+							tabindex="-1"
+						>
+							<span class="theme-dark margin-right-xxs">
+								<span
+									class="border theme-selector-icon display-inline-block has-body-background"
+									aria-hidden="true"
+								>
+									<svg class="svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 14">
+										<rect width="22" height="14" class="has-fill-body-background" />
+										<rect x="5" y="5" width="12" height="4" class="has-fill-secondary" />
+										<rect x="5" y="2" width="2" height="1" class="has-fill-secondary" />
+										<rect x="8" y="2" width="2" height="1" class="has-fill-secondary" />
+										<rect x="11" y="2" width="3" height="1" class="has-fill-secondary" />
+										<rect x="1" y="1" width="2" height="2" class="has-fill-secondary" />
+										<rect x="5" y="10" width="7" height="2" rx="0.3" class="has-fill-primary" />
+										<rect x="19" y="1" width="2" height="2" rx="1" class="has-fill-secondary" />
+									</svg>
+								</span>
+							</span>
+							<span> Dark </span>
+						</button>
+					</li>
+					<li class="theme display-block" role="none">
+						<button
+							class="button button-clear button-sm theme-control button-block justify-content-flex-start text-align-left"
+							role="menuitemradio"
+							aria-checked="false"
+							data-theme-to="high-contrast"
+							tabindex="-1"
+						>
+							<span class="theme-high-contrast margin-right-xxs">
+								<span
+									class="border theme-selector-icon display-inline-block has-body-background"
+									aria-hidden="true"
+								>
+									<svg class="svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 14">
+										<rect width="22" height="14" class="has-fill-body-background" />
+										<rect x="5" y="5" width="12" height="4" class="has-fill-secondary" />
+										<rect x="5" y="2" width="2" height="1" class="has-fill-secondary" />
+										<rect x="8" y="2" width="2" height="1" class="has-fill-secondary" />
+										<rect x="11" y="2" width="3" height="1" class="has-fill-secondary" />
+										<rect x="1" y="1" width="2" height="2" class="has-fill-secondary" />
+										<rect x="5" y="10" width="7" height="2" rx="0.3" class="has-fill-primary" />
+										<rect x="19" y="1" width="2" height="2" rx="1" class="has-fill-secondary" />
+									</svg>
+								</span>
+							</span>
+							<span> High contrast </span>
+						</button>
+					</li>
+				</ul>
+			</div>
+		</div>
+	</div>
+			</div>
+			<ul class="links" data-bi-name="footerlinks">
+				<li class="manage-cookies-holder" hidden=""></li>
+				<li>
+		
+		<a
+			data-mscc-ic="false"
+			href="https://learn.microsoft.com/en-us/principles-for-ai-generated-content"
+			data-bi-name="aiDisclaimer"
+			class=" external-link-indicator"
+			id=""
+			title=""
+			>AI Disclaimer</a
+		>
+	
+	</li><li>
+		
+		<a
+			data-mscc-ic="false"
+			href="https://learn.microsoft.com/en-us/previous-versions/"
+			data-bi-name="archivelink"
+			class=" external-link-indicator"
+			id=""
+			title=""
+			>Previous Versions</a
+		>
+	
+	</li> <li>
+		
+		<a
+			data-mscc-ic="false"
+			href="https://techcommunity.microsoft.com/t5/microsoft-learn-blog/bg-p/MicrosoftLearnBlog"
+			data-bi-name="bloglink"
+			class=" external-link-indicator"
+			id=""
+			title=""
+			>Blog</a
+		>
+	
+	</li> <li>
+		
+		<a
+			data-mscc-ic="false"
+			href="https://learn.microsoft.com/en-us/contribute"
+			data-bi-name="contributorGuide"
+			class=" external-link-indicator"
+			id=""
+			title=""
+			>Contribute</a
+		>
+	
+	</li><li>
+		
+		<a
+			data-mscc-ic="false"
+			href="https://go.microsoft.com/fwlink/?LinkId=521839"
+			data-bi-name="privacy"
+			class=" external-link-indicator"
+			id=""
+			title=""
+			>Privacy</a
+		>
+	
+	</li><li>
+		
+		<a
+			data-mscc-ic="false"
+			href="https://go.microsoft.com/fwlink/?linkid=2259814"
+			data-bi-name="consumer-health-privacy"
+			class=" external-link-indicator"
+			id=""
+			title=""
+			>Consumer Health Privacy</a
+		>
+	
+	</li><li>
+		
+		<a
+			data-mscc-ic="false"
+			href="https://learn.microsoft.com/en-us/legal/termsofuse"
+			data-bi-name="termsofuse"
+			class=" external-link-indicator"
+			id=""
+			title=""
+			>Terms of Use</a
+		>
+	
+	</li><li>
+		
+		<a
+			data-mscc-ic="false"
+			href="https://www.microsoft.com/legal/intellectualproperty/Trademarks/"
+			data-bi-name="trademarks"
+			class=" external-link-indicator"
+			id=""
+			title=""
+			>Trademarks</a
+		>
+	
+	</li>
+				<li>&copy; Microsoft 2026</li>
+			</ul>
+		</footer>
+	</footer>
+			<noscript><img src="https://learn.microsoft.com/akam/13/pixel_96bc624?a=dD00YzMyMTRkOTY1MzNjYmUwY2IzMjk2YzczOGExYTA1Mzg4ZmM5OWMyJmpzPW9mZg==" style="visibility: hidden; position: absolute; left: -999px; top: -999px;" /></noscript></body>
+		</html>

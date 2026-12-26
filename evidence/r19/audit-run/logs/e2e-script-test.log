@@ -1,0 +1,158 @@
+{
+  "artifacts": [
+    {
+      "bytes": 5432435,
+      "file": "aes-1.1.1-plugin.zip",
+      "name": "aes",
+      "sha256": "5b6de5438a737e77b685f87bb13b57a22ad4e4c8b61036384e6405f3cf87a846"
+    },
+    {
+      "bytes": 169126,
+      "file": "pa-ases-blueprint-compiler-0.6.1-r19-20261226.zip",
+      "name": "pa-ases-blueprint-compiler",
+      "sha256": "8493c6b924c43458f78b84bd17e8dd3a6a0fefc1ac76351fe760b88fd9efddcc"
+    },
+    {
+      "bytes": 170531,
+      "file": "pa-ases-fde-stack-0.5.1-r19-20261226.zip",
+      "name": "pa-ases-fde-stack",
+      "sha256": "5f46b93b1f1e0c2bc94aefa1e4d58f65d8b076d9806162adb5bfe18a0731ae28"
+    },
+    {
+      "bytes": 281009,
+      "file": "ckrs-0.8.1-skills-plugin.zip",
+      "name": "ckrs",
+      "sha256": "566e693e5da2931e2c302888614ba48292cf8cb83d10b8316651379eccc76322"
+    }
+  ],
+  "chain_results": [
+    {
+      "label": "aes-doctor-installed",
+      "ok": true
+    },
+    {
+      "label": "aes-closure-r19",
+      "ok": true
+    },
+    {
+      "label": "pa-compiler-v1-installed",
+      "ok": true
+    }
+  ],
+  "ckrs_intent_ok": true,
+  "ckrs_semantic_pass": false,
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "commands": [
+    {
+      "argv": [
+        "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-B",
+        "-m",
+        "aes",
+        "version"
+      ],
+      "exit": 0,
+      "label": "aes-version",
+      "stderr": "",
+      "stdout": "{\n  \"ok\": true,\n  \"product\": \"AES\",\n  \"version\": \"1.1.1\",\n  \"ambp_revision\": \"2026.12.26-r19-fullstack-audit-remediation\",\n  \"profile\": \"aes-joint\",\n  \"python\": \"3.11.9\"\n}\n"
+    },
+    {
+      "argv": [
+        "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-B",
+        "-m",
+        "pa_ases",
+        "--help"
+      ],
+      "exit": 0,
+      "label": "pa-help",
+      "stderr": "",
+      "stdout": "usage: pa-ases [-h] [--version]\n               {compile,revise,import,execute,status,bundle-info,assure-readiness,assure-run,assure-consume,poc0-accept,poc0,deliver,chain,case,adapter,doctor,oirp-discover,oirp-check,rca-record,rca-handoff,reconcile,oirp-v1,compiler-v1,sbb-v1,fde-v1,delivery-v1,assure-v1}\n               ...\n\nPA-ASES GPT 首版私人工具\n\npositional arguments:\n  {compile,revise,import,execute,status,bundle-info,assure-readiness,assure-run,assure-consume,poc0-accept,poc0,deliver,chain,case,adapter,doctor,oirp-discover,oirp-check,rca-record,rca-handoff,reconcile,oirp-v1,compiler-v1,sbb-v1,fde-v1,delivery-v1,assure-v1}\n    compile             DISCOVERY + COMPILE 產生四 PACK 與 bundle\n    revise              以 vN 產生 vN+1 候選\n    import              驗證並匯入 bundle\n    execute             執行原生 DAG 切片\n    status              讀回 checkpoints\n    bundle-info         讀回 bundle 摘要\n    assure-readiness    切片開工前的 readiness 檢查\n    assure-run          在本地執行 thin exact set（TEST_ENV_ONLY）\n    assure-consume      消費者獨立重判 receipt\n    poc0-accept         跑 PoC0 P0-01..50 全部案例（本機）\n    poc0                PoC0 文件庫\n    deliver             私人發行、安裝與回復\n    chain               跑最薄 B3 真鏈\n    case                執行單一 thin case\n    adapter             宿主能力探針\n    doctor              唯讀檢查 handoff 狀態\n    oirp-discover       OIRP DISCOVERY preview（嚴格 role、可 partial）\n    oirp-check          OIRP 反向閉合與 admission 檢查\n    rca-record          記錄 RCA failure evidence 與分診\n    rca-handoff         產生最小 RCA fix handoff（不改 oracle）\n    reconcile           對帳 UNKNOWN 任務並記錄依據\n    oirp-v1             canonical OIRP v1 ingest and digest\n    compiler-v1         canonical six-payload bundle and compile-path receipt\n    sbb-v1              canonical shared SBB decision validation\n    fde-v1              canonical bounded RCA or nine-gate receipt\n    delivery-v1         canonical SHA256SUMS/ZIP install/readback/LKG\n    assure-v1           canonical A1/A2 pytest summary parser\n\noptions:\n  -h, --help            show this help message and exit\n  --version             show program's version number and exit\n"
+    },
+    {
+      "argv": [
+        "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-B",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\pa-acl-clean3\\aes-r16-installed-e2e-p3unrka_\\installed\\ckrs\\scripts\\ckrs.py",
+        "version"
+      ],
+      "exit": 0,
+      "label": "ckrs-version",
+      "stderr": "",
+      "stdout": "{\n  \"ok\": true,\n  \"schema_version\": 1,\n  \"name\": \"ckrs\",\n  \"version\": \"0.8.1\",\n  \"runtime_version\": \"0.8.1\",\n  \"manifest_version\": \"0.8.1\",\n  \"runtime_module_version\": \"0.8.1\",\n  \"runtime_module_sha256\": \"c9cb109121e72a29bab909f0048716bd79a0ca2d2ba6fe405480ce66c74b2311\",\n  \"plugin_root\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\tmp\\\\pa-acl-clean3\\\\aes-r16-installed-e2e-p3unrka_\\\\installed\\\\ckrs\",\n  \"plugin_manifest_sha256\": \"b6fbc4e89e7ee55b08ed67074fd9a7133d1161848d4657f3d87feab28ecfd0cf\",\n  \"plugin_tree_sha256\": \"cd1d4a52d7493ac8b0e4ebe34bcddcb49e9fcfa37df15fb7f30358a8f558aca1\",\n  \"plugin_identity\": {\n    \"name\": \"ckrs\",\n    \"version\": \"0.8.1\",\n    \"tree_sha256\": \"cd1d4a52d7493ac8b0e4ebe34bcddcb49e9fcfa37df15fb7f30358a8f558aca1\",\n    \"identity_basis\": \"VERSION_AND_CONTENT_TREE_NOT_CACHE_PATH\"\n  },\n  \"schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"entries\": [\n    \"research\",\n    \"knowledge-search\",\n    \"technical-investigation\"\n  ],\n  \"runtime_dependency_on_pa_ases\": false,\n  \"dependency_metadata_source\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\tmp\\\\pa-acl-clean3\\\\aes-r16-installed-e2e-p3unrka_\\\\installed\\\\ckrs\\\\dependencies.json\",\n  \"release_class\": \"local_construction\",\n  \"foundation_level\": \"CONSTRUCTION_VERIFIED_HOLD_NO_RELEASE\",\n  \"release_status\": \"HOLD_NO_RELEASE\",\n  \"claim_ceiling\": \"TEST_ENV_ONLY\",\n  \"host_authenticity_verified\": false\n}\n"
+    },
+    {
+      "argv": [
+        "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-B",
+        "-m",
+        "aes",
+        "doctor",
+        "--root",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\pa-acl-clean3\\aes-r16-installed-e2e-p3unrka_\\installed\\aes\\runtime",
+        "--ckrs-root",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\pa-acl-clean3\\aes-r16-installed-e2e-p3unrka_\\installed\\ckrs",
+        "--intent-ledger",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\pa-acl-clean3\\aes-r16-installed-e2e-p3unrka_\\installed\\aes\\runtime\\AMBP\\r19\\evidence\\INTENT-LEDGER.json"
+      ],
+      "exit": 0,
+      "label": "aes-doctor-installed",
+      "stderr": "",
+      "stdout": "{\n  \"ok\": true,\n  \"checks\": {\n    \"profile\": {\n      \"ok\": true,\n      \"profile\": \"aes-joint\",\n      \"version\": \"1.1.1\"\n    },\n    \"ambp_bundle\": {\n      \"ok\": true,\n      \"bundle_digest\": \"9c24937c550ae90627e84c8474ad7f44231a8d8c47cf370d255ade4368a7c3c4\",\n      \"revision\": \"2026.12.26-r19-fullstack-audit-remediation\",\n      \"files_verified\": 6\n    },\n    \"ckrs_live_binding\": {\n      \"ok\": true,\n      \"status\": \"VERIFIED_READBACK\",\n      \"tree_variant\": null,\n      \"obs_version\": \"0.8.1\",\n      \"obs_plugin_tree_sha256\": \"cd1d4a52d7493ac8b0e4ebe34bcddcb49e9fcfa37df15fb7f30358a8f558aca1\",\n      \"expected_version\": \"0.8.1\",\n      \"expected_plugin_tree_sha256\": \"cd1d4a52d7493ac8b0e4ebe34bcddcb49e9fcfa37df15fb7f30358a8f558aca1\",\n      \"expected_plugin_tree_lf_sha256\": \"cd1d4a52d7493ac8b0e4ebe34bcddcb49e9fcfa37df15fb7f30358a8f558aca1\",\n      \"runtime_dependency_on_pa_ases\": false,\n      \"basis\": \"CLI_VERSION_AND_TREE_READBACK_NOT_ATTESTATION\"\n    },\n    \"v1_live_bindings\": {\n      \"ok\": true,\n      \"checked\": true,\n      \"status\": \"INSTALLED_CACHE_RESOLVED\",\n      \"ckrs_root\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\tmp\\\\pa-acl-clean3\\\\aes-r16-installed-e2e-p3unrka_\\\\installed\\\\ckrs\",\n      \"pa_root\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\tmp\\\\pa-acl-clean3\\\\aes-r16-installed-e2e-p3unrka_\\\\installed\\\\pa-ases-blueprint-compiler\\\\src\"\n    },\n    \"version\": {\n      \"ok\": true,\n      \"version\": \"1.1.1\",\n      \"ambp_revision\": \"2026.12.26-r19-fullstack-audit-remediation\"\n    },\n    \"intent_fidelity\": {\n      \"ok\": true,\n      \"status\": \"VALID\",\n      \"ledger_digest\": \"7adfce34742a2ef29ae5ebdab082e98d95c50a8373bed9d643d40f93f31c8e3e\",\n      \"active_atom_count\": 1\n    }\n  },\n  \"limitations\": [\n    \"doctor is read-only and structural; no host attestation or formal qualification\"\n  ]\n}\n"
+    },
+    {
+      "argv": [
+        "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-B",
+        "-m",
+        "aes",
+        "closure",
+        "project",
+        "--sources",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\pa-acl-clean3\\aes-r16-installed-e2e-p3unrka_\\installed\\aes\\runtime\\AMBP\\r19\\sources.json",
+        "--cases",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\pa-acl-clean3\\aes-r16-installed-e2e-p3unrka_\\installed\\aes\\runtime\\AMBP\\r19\\acceptance\\cases.tsv"
+      ],
+      "exit": 0,
+      "label": "aes-closure-r19",
+      "stderr": "",
+      "stdout": "audit.py::test_req_aes_156_audit\",\n      \"expected\": \"獨立 final audit 重算 10/10 REQ→task→workstream（限 78 IDs）→3 AC→source_refs，無 orphan、broad、跨 repo 或互相重疊 scope；15 類自檢收據齊全；Owner anchor placeholder 與 verified 分離且無虛構引文；r14/r15 immutable、新 AC planned、無 overclaim。\"\n    },\n    \"AC-AES-307\": {\n      \"requirements\": [\n        \"REQ-AES-158\"\n      ],\n      \"status\": \"PASS_TESTED\",\n      \"verification\": \"v1/tests/test_ambp_r17_validation.py::test_req_158_positive\",\n      \"expected\": \"r17 sources/build 為 159 REQ/238 DAG/315 AC；r14 34 files、r16 84 files tree digest 不變；r16 156/235/306 全文前綴保留；r17 revision/refs/10 anchors/evidence 完整；r17 文件只使用 21 negative mutants，r16 仍 byte-exact。\"\n    },\n    \"AC-AES-308\": {\n      \"requirements\": [\n        \"REQ-AES-158\"\n      ],\n      \"status\": \"PASS_TESTED\",\n      \"verification\": \"v1/tests/test_ambp_r17_validation.py::test_req_158_negative\",\n      \"expected\": \"r14/r16 tree、r16 ancestor requirement/task/AC、12→21 drift、scope_revision、r17 refs、anchor O-R17-01、O-R15 fake owner、r16 immutable 任一漂移均 named fail。\"\n    },\n    \"AC-AES-309\": {\n      \"requirements\": [\n        \"REQ-AES-158\"\n      ],\n      \"status\": \"PASS_TESTED\",\n      \"verification\": \"v1/tests/test_ambp_r17_validation.py::test_req_158_audit\",\n      \"expected\": \"R17-MIRROR-SYNC/source manifest/attachments/evidence/CR map 與 3 個 r17 CR 可重算；r17 bundle/blueprint/mirror parity；舊 26 CR、78 planned AC、53 planned paths、229 tools/30 ADR/89 workstreams 未縮水。\"\n    },\n    \"AC-AES-310\": {\n      \"requirements\": [\n        \"REQ-AES-157\"\n      ],\n      \"status\": \"PASS_TESTED\",\n      \"verification\": \"v1/tests/test_ambp_r17_validation.py::test_req_157_positive\",\n      \"expected\": \"validate_r17 self-check PASS；bundle metadata exact parity；anchor redacted sha/10 anchors/trusted pin 驗證；R17 source manifest/attachments hashes、oracle exact parity、all-trace authority parity 全 PASS。\"\n    },\n    \"AC-AES-311\": {\n      \"requirements\": [\n        \"REQ-AES-157\"\n      ],\n      \"status\": \"PASS_TESTED\",\n      \"verification\": \"v1/tests/test_ambp_r17_validation.py::test_req_157_negative\",\n      \"expected\": \"以 temp copy 重算 digest 的 bundle 注入、evidence/source manifest/attachments 改 bytes、anchor provenance 同步改、oracle test_node 注入、r14/r16 tree+manifest 同步改、r14 trace swap 全部被 validate_r17 拒絕。\"\n    },\n    \"AC-AES-312\": {\n      \"requirements\": [\n        \"REQ-AES-157\"\n      ],\n      \"status\": \"PASS_TESTED\",\n      \"verification\": \"v1/tests/test_ambp_r17_validation.py::test_req_157_audit\",\n      \"expected\": \"negative harness 至少 31 mutants 全拒；R17-SELF-CHECK/R17-NEGATIVE-TESTS receipt digest 可重算；baseline r16 對 6 probes 為 false-green、r17 全 fail-closed 的 RED→GREEN 記錄一致。\"\n    },\n    \"AC-AES-313\": {\n      \"requirements\": [\n        \"REQ-AES-159\"\n      ],\n      \"status\": \"PASS_TESTED\",\n      \"verification\": \"v1/tests/test_ambp_r17_validation.py::test_req_159_positive\",\n      \"expected\": \"targeted pytest 9 個 r17 AC 函式全 PASS；r17 self-check/negative 全 PASS；r14 legacy 228 不變、r15/r16 78 AC 仍 planned、r17 9 AC 為 PASS_TESTED。\"\n    },\n    \"AC-AES-314\": {\n      \"requirements\": [\n        \"REQ-AES-159\"\n      ],\n      \"status\": \"PASS_TESTED\",\n      \"verification\": \"v1/tests/test_ambp_r17_validation.py::test_req_159_negative\",\n      \"expected\": \"任何把 78 planned AC 改 PASS、刪除 planned path、把 O-R15 當 Owner、宣稱 release/PASS beyond evidence、或 r17 9 AC 未通過仍標 PASS 均 fail-closed。\"\n    },\n    \"AC-AES-315\": {\n      \"requirements\": [\n        \"REQ-AES-159\"\n      ],\n      \"status\": \"PASS_TESTED\",\n      \"verification\": \"v1/tests/test_ambp_r17_validation.py::test_req_159_audit\",\n      \"expected\": \"final audit 驗 159 REQ/238 DAG/315 AC/159 traces、15 類檢查、完整保留 26 CR+78 planned AC、governance 無重複權威/衝突、單一 owner/無第四 runtime；交付 receipt 固定 TEST_ENV_ONLY 與 HOLD_NO_RELEASE。\"\n    }\n  },\n  \"errors\": [],\n  \"status\": \"STRUCTURAL_PASS_ONLY\",\n  \"claim_ceiling\": \"TEST_ENV_ONLY\",\n  \"source_digest\": \"3e402c89c57aaa606b47a8f4bbb0a59867b7efe59275ce81fa686f68fefdc024\",\n  \"cases_digest\": \"0839c364c8f23d229f52d3f1198274bd4c28463a2f6c01c88fd5d9f1afef8ed3\",\n  \"ok\": true\n}\n"
+    },
+    {
+      "argv": [
+        "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-B",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\pa-acl-clean3\\aes-r16-installed-e2e-p3unrka_\\installed\\pa-ases-fde-stack\\scripts\\pa_ases_cli.py",
+        "compiler-v1",
+        "--bundle",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\pa-acl-clean3\\aes-r16-installed-e2e-p3unrka_\\installed\\aes\\runtime\\AMBP\\r19\\bundle"
+      ],
+      "exit": 0,
+      "label": "pa-compiler-v1-installed",
+      "stderr": "",
+      "stdout": "{\n  \"schema_version\": 1,\n  \"kind\": \"AES_V1_COMPILER_PATH_RECEIPT\",\n  \"ok\": true,\n  \"route\": \"CONTRACT_PROJECTION\",\n  \"compile_path\": \"CREATE\",\n  \"bundle_digest\": \"9c24937c550ae90627e84c8474ad7f44231a8d8c47cf370d255ade4368a7c3c4\",\n  \"revision\": \"2026.12.26-r19-fullstack-audit-remediation\",\n  \"delta_impact\": null,\n  \"semantic_delta\": null,\n  \"semantic_status\": \"NOT_APPLICABLE\",\n  \"requires_recompile\": false,\n  \"claim_ceiling\": \"UNVERIFIED_LEGACY\"\n}\n"
+    }
+  ],
+  "host_authenticity_verified": false,
+  "installed_root": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\pa-acl-clean3\\aes-r16-installed-e2e-p3unrka_\\installed",
+  "kind": "AES_R16_INSTALLED_ONLY_E2E",
+  "loaded_modules": [
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\pa-acl-clean3\\aes-r16-installed-e2e-p3unrka_\\installed\\aes\\runtime\\src\\aes\\__init__.py",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\pa-acl-clean3\\aes-r16-installed-e2e-p3unrka_\\installed\\pa-ases-fde-stack\\src\\pa_ases\\__init__.py",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\pa-acl-clean3\\aes-r16-installed-e2e-p3unrka_\\installed\\ckrs\\scripts\\ckrs_runtime\\__init__.py",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\pa-acl-clean3\\aes-r16-installed-e2e-p3unrka_\\installed\\aes\\runtime\\src\\aes\\cli.py",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\pa-acl-clean3\\aes-r16-installed-e2e-p3unrka_\\installed\\aes\\runtime\\src\\aes\\intent_binding_v1.py",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\pa-acl-clean3\\aes-r16-installed-e2e-p3unrka_\\installed\\aes\\runtime\\src\\aes\\intent_handoff_v1.py",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\pa-acl-clean3\\aes-r16-installed-e2e-p3unrka_\\installed\\pa-ases-fde-stack\\src\\pa_ases\\oirp_v1.py",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\pa-acl-clean3\\aes-r16-installed-e2e-p3unrka_\\installed\\pa-ases-fde-stack\\src\\pa_ases\\compiler_v1.py",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\pa-acl-clean3\\aes-r16-installed-e2e-p3unrka_\\installed\\ckrs\\scripts\\ckrs_runtime\\knowledge_v1.py"
+  ],
+  "loaded_path_escape": [],
+  "non_workspace_cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\pa-acl-clean3\\aes-r16-installed-e2e-p3unrka_\\non-workspace-cwd",
+  "ok": true,
+  "pythonpath": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\pa-acl-clean3\\aes-r16-installed-e2e-p3unrka_\\installed\\aes\\runtime\\src;C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\pa-acl-clean3\\aes-r16-installed-e2e-p3unrka_\\installed\\pa-ases-fde-stack\\src;C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\pa-acl-clean3\\aes-r16-installed-e2e-p3unrka_\\installed\\ckrs\\scripts",
+  "receipt_digest": "98a047c2021abfe85a349ff38f89d53a3543d4bf8deb3a1d73124cfb7f541a3c",
+  "release_status": "RELEASED_V1_1_1_AMBP_R19_MAIN_LOCAL_TEST_ENV_ONLY",
+  "schema_version": 1,
+  "temp_home": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\pa-acl-clean3\\aes-r16-installed-e2e-p3unrka_\\home"
+}

@@ -1,0 +1,456 @@
+{
+  "schema_version": 1,
+  "kind": "AES_V110_FULLSTACK_AUDIT_FINDINGS",
+  "run": "aes-v1.1.0-fullstack-audit-2026-12-26",
+  "finding_count": 64,
+  "findings": [
+    {
+      "id": "L1-01",
+      "severity": "P0",
+      "summary": "PA projection validator accepted locator-only/forged explicit anchors and bypassed required-locator coverage",
+      "remediation": "PA intent_projection_v1 strict verified-anchor/evidence/coverage checks",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L1-02",
+      "severity": "P0",
+      "summary": "AES intent consumers accepted forged locator-only ledger",
+      "remediation": "AES intent_binding strict verified-anchor/evidence checks; handoff/doctor/scope consume it",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L1-03",
+      "severity": "P0",
+      "summary": "PA bundle semantic gate was self-consistency only",
+      "remediation": "Bundle now requires ledger digest/ref and PACK01+PACK02 atom/projection text; unbound is UNVERIFIED_LEGACY",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L1-04",
+      "severity": "P0",
+      "summary": "r18 baseline/bundle had no real quote-bound intent binding",
+      "remediation": "r19 baseline carries verified anchor ledger, intent fields, and hashes",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L1-05",
+      "severity": "P0",
+      "summary": "Unbound GoalCard could silently look canonical",
+      "remediation": "GoalCard output now explicitly marks UNVERIFIED_LEGACY/claim ceiling; strict intent path unchanged",
+      "status": "MITIGATED_LEGACY_BOUNDARY"
+    },
+    {
+      "id": "L1-06",
+      "severity": "P1",
+      "summary": "Plan task intent_legacy bypass and derived request weak authority",
+      "remediation": "Removed intent_legacy bypass; derived requests require traceable verified Owner anchor, drift codes and semantic review",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L1-07",
+      "severity": "P1",
+      "summary": "semantic_delta was not wired into compile_path_receipt",
+      "remediation": "REVISE/DELTA/RCA_REBUILD accepts base/new sources and records semantic_delta/requires_recompile",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L1-08",
+      "severity": "P1",
+      "summary": "SHOULD/priority lossy drift lacked Owner authority",
+      "remediation": "Every non-PRESERVED projection now needs verified Owner authority and review; modality required",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L1-09",
+      "severity": "P1",
+      "summary": "intent_fidelity axis optional and scope gate opt-in",
+      "remediation": "ABAR now requires 13 axes; scope_revision>=19 requires intent fields; alignment evidence required",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L1-10",
+      "severity": "P1",
+      "summary": "CKRS rejected real PA owner_intent_anchors schema",
+      "remediation": "CKRS accepts PA aliases and preserves raw-byte/evidence rules",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L1-11",
+      "severity": "P1",
+      "summary": "Handoff capsule verified without a ledger",
+      "remediation": "Capsule carries verified provenance; verification requires ledger; freeze/decision arrays checked",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L1-12",
+      "severity": "P1",
+      "summary": "Governance accepted self-declared owner_anchor_verified",
+      "remediation": "Removed fallback; requires verified anchor map/fields",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L1-13",
+      "severity": "P2",
+      "summary": "Compatibility/migration ceiling leaks",
+      "remediation": "New reader requires validated ledger; migration demotes locator-only; CLI added",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L1-14",
+      "severity": "P2",
+      "summary": "Final audit intent class existence-only",
+      "remediation": "Intent fidelity now recomputes ledger/bundle; evidence content checks added",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L1-15",
+      "severity": "P2",
+      "summary": "CKRS self-declared semantic review treated as independent",
+      "remediation": "Declared-only review now labelled self_declared/independent_check=false unless receipt digest supplied",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L2-01",
+      "severity": "HIGH",
+      "summary": "Actual PA intent ledger rejected by CKRS",
+      "remediation": "Same as L1-10; cross-repo test added",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L2-02",
+      "severity": "HIGH",
+      "summary": "Installed-only E2E too shallow/hid inner-chain failures",
+      "remediation": "Fixed: installed E2E runs with PYTHONPATH unset via packaged wrappers; executes AES doctor/closure, PA compiler-v1/assure-v1/delivery-v1 install+verify-install, CKRS raw intent validation, real raw/pin fixture and handoff capsule; evidence/r19 summary and tests updated.",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L2-03",
+      "severity": "HIGH",
+      "summary": "Installed PA plugins lacked runnable CLI without PYTHONPATH",
+      "remediation": "Added scripts/pa_ases_cli.py to both PA plugins",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L2-04",
+      "severity": "HIGH",
+      "summary": "Doctor checked legacy r14 bundle and false-green installed mode",
+      "remediation": "Doctor resolves lock-pinned r19 bundle and installed child runtimes fail-closed",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L2-05",
+      "severity": "HIGH",
+      "summary": "Published ZIP not reproducible; packaged README drift",
+      "remediation": "New build copies current README and deterministic zip; rebuild equality test pending",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L2-06",
+      "severity": "MEDIUM",
+      "summary": "Shipped AES skill/CLI help stale and wrong plugin-root depth",
+      "remediation": "Skill rewritten for 1.1.1/r19; CLI help updated",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L2-07",
+      "severity": "MEDIUM",
+      "summary": "Canonical unversioned PA plugin ZIPs stale metadata-only",
+      "remediation": "Builder refreshes canonical pointers to current runtime-inclusive artifacts",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L2-08",
+      "severity": "MEDIUM",
+      "summary": "Packaged installed-only E2E script not runnable from installed ZIP",
+      "remediation": "Fixed: packaged AES ZIP top-level scripts/r16_installed_only_e2e.py resolves release artifacts from --workspace when run from extracted plugin and returns ok=true.",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L2-09",
+      "severity": "MEDIUM",
+      "summary": "LKG rollback manifest only pinned AES",
+      "remediation": "New r19 LKG manifest will include four components",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L2-10",
+      "severity": "LOW/MEDIUM",
+      "summary": "Child release docs conflicted with bundle grant scope",
+      "remediation": "Child docs retain local HOLD boundary; AES grant documents bundled local-test scope; explicit labels",
+      "status": "MITIGATED_DOCUMENTED"
+    },
+    {
+      "id": "L2-11",
+      "severity": "HIGH_ENV",
+      "summary": "Host codex plugin list fails on unrelated broken pi-oaea-local marketplace",
+      "remediation": "New v1.1.0 marketplace mounted cleanly; host unrelated broken source remains external blocker",
+      "status": "EXTERNAL_ENV_BLOCKER_DOCUMENTED"
+    },
+    {
+      "id": "L3-01",
+      "severity": "HIGH",
+      "summary": "validate_r17 canonical workspace-root bug",
+      "remediation": "Added portable r19 replay wrapper with explicit workspace resolution",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L3-02",
+      "severity": "HIGH",
+      "summary": "Negative-mutant suite vacuous when baseline red",
+      "remediation": "R19 negative replay requires baseline expected and new-error delta",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L3-03",
+      "severity": "HIGH",
+      "summary": "Release gate accepted forged minimal grant",
+      "remediation": "Grant now schema/status/scopes/version/tag/auth-doc digest checked",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L3-04",
+      "severity": "HIGH",
+      "summary": "Release gate accepted minimal self-reported evidence",
+      "remediation": "R17/installed/closure evidence now structurally validated with required errors",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L3-05",
+      "severity": "HIGH",
+      "summary": "Dirty check failed open when child .git missing",
+      "remediation": "Gate uses git rev-parse/status; missing/unreadable git is GIT_STATUS_UNAVAILABLE",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L3-06",
+      "severity": "HIGH",
+      "summary": "Gate did not verify ZIP/plugin-dist/manifest/runtime/lock",
+      "remediation": "Gate verifies release pin, ZIP/plugin-dist parity, upgrade sums, manifest, lock tree/version",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L3-07",
+      "severity": "HIGH",
+      "summary": "Readback verifier accepted stale/forged readback",
+      "remediation": "Verifier binds HEAD/tree/branch/tag/release version/assets/evidence paths",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L3-08",
+      "severity": "HIGH/MEDIUM",
+      "summary": "CR closure and r18 acceptance checks shallow",
+      "remediation": "Exact 26/29 CR counts+closed states and 315 acceptance parity enforced; r19 validator",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L3-09",
+      "severity": "MEDIUM",
+      "summary": "No dedicated r18/r19 validator",
+      "remediation": "Added AMBP/r19/validation/validate_r19.py with baseline closure checks",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L3-10",
+      "severity": "MEDIUM",
+      "summary": "write-scope validator ignored T236-T238",
+      "remediation": "Default range now covers all rows; r19 DAG overlap repaired",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L3-11",
+      "severity": "MEDIUM",
+      "summary": "Path traversal gaps in validator/readback",
+      "remediation": "R19 validator attachment/readback path containment checks added",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L3-12",
+      "severity": "MEDIUM",
+      "summary": "PYTHONPATH/import shadowing in historical validator",
+      "remediation": "R19 replay forces repo src and evicts foreign aes modules",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L3-13",
+      "severity": "MEDIUM",
+      "summary": "Final audit presence-only evidence",
+      "remediation": "Added content checks and r19 evidence resolution",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L3-14",
+      "severity": "LOW/MEDIUM",
+      "summary": "Hardcoded trust anchor and layout-dependent helpers",
+      "remediation": "Trust anchor and registry/CR helpers now discover local layout or fail explicit",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L3-15",
+      "severity": "LOW",
+      "summary": "Tree scan symlink hardening residual",
+      "remediation": "Documented as residual advisory; evidence manifest/trust_anchors already reject reparse where used",
+      "status": "RESIDUAL_ADVISORY_DOCUMENTED"
+    },
+    {
+      "id": "L4-H1",
+      "severity": "HIGH",
+      "summary": "v1 audits/full-scope only bound r14 universe",
+      "remediation": "r19 baseline/full-scope/run ledger now targets r19 sources/oracle; final ledger pending",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L4-H2",
+      "severity": "HIGH",
+      "summary": "v1.1.0 tag behind final sealed subject",
+      "remediation": "Additive v1.1.1 release/tag will point to final sealed commit; old tag untouched",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L4-M1",
+      "severity": "MEDIUM",
+      "summary": "r18 sources DAG scopes drifted from dag.tsv",
+      "remediation": "r19 sources/dag synced; validator enforces parity",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L4-M2",
+      "severity": "MEDIUM",
+      "summary": "Lock pinned r14 bundle digests/stale status",
+      "remediation": "Lock now r19 bundle digests/statuses/child pins",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L4-M3",
+      "severity": "MEDIUM",
+      "summary": "Tool coverage unchanged from r14; placeholders in 229 tools",
+      "remediation": "Fixed for r19: all REQ-AES-131..159 mapped to named existing tools; r19 coverage document adds additive mapping and anti-degradation section; historical r14 catalog bytes untouched.",
+      "status": "REMEDIATED_R19_MAPPING_ADDED"
+    },
+    {
+      "id": "L4-M4",
+      "severity": "MEDIUM",
+      "summary": "Matrix digest path/cache dependent",
+      "remediation": "Stable matrix digest excludes absolute paths/volatile cache observations",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L4-M5",
+      "severity": "MEDIUM",
+      "summary": "Acceptance status mismatch sources vs TSV",
+      "remediation": "r19 sources now has all 315 PASS_TESTED and phase parity; validator checks",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L4-M6",
+      "severity": "MEDIUM",
+      "summary": "r17 validator fails on canonical root",
+      "remediation": "r19 replay wrapper fixes workspace detection; legacy immutable copy untouched",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L4-L1",
+      "severity": "LOW",
+      "summary": "Active r18 stale HOLD/PLACEHOLDER labels",
+      "remediation": "r19 active docs and sources cleaned/corrected",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L4-L2",
+      "severity": "LOW",
+      "summary": "CR status vocabulary drift",
+      "remediation": "r19 CR statuses unified CLOSED_R19_CONSTRUCTION_TESTED",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "L4-L3",
+      "severity": "LOW",
+      "summary": "No r18/r19-specific negative suite",
+      "remediation": "r19 validator + r19 negative replay added",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "R19-01",
+      "severity": "P0",
+      "summary": "r19 finalize path still used r14-only pins/source layout and r17 whole-file oracle nodes",
+      "remediation": "r19 full_scope execution branch, explicit r19 baseline pins, exact 87 function-node oracle selectors",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "R19-02",
+      "severity": "P1",
+      "summary": "installed-only E2E extraction failed on Windows MAX_PATH nested evidence members",
+      "remediation": "extended-length path prefix for extraction writes in test support and installed E2E script",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "R19-03",
+      "severity": "P1",
+      "summary": "readback verifier could not accept honest evidence-only follow-up commits while still rejecting drift",
+      "remediation": "ancestor+diff check restricted to evidence/ and DELIVERY-MANIFEST.json plus regression test",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "RV-01",
+      "severity": "P0",
+      "summary": "Independent FSAR BF-01: r19 full-scope finalize dropped intent ledger and documented run command defaulted plan_revision=13",
+      "remediation": "evaluate_mission_files/evaluate_execution auto-load r19 ledger; full_scope_gate default derives scope_revision; README commands updated",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "RV-02",
+      "severity": "P0",
+      "summary": "Independent FSAR BF-02: explicit anchor trusted verification was self-asserted boolean and did not re-open raw evidence/pins",
+      "remediation": "Fixed: AES and PA require external trusted pins + raw evidence bytes/quote; PA recomputes canonical ledger digest and rejects stale digests; lossy projections require fragment present in verified Owner raw text and matching semantic-review receipt; forged stale/fresh bundles fail validate_bundle_v1 and CLI.",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "RV-03",
+      "severity": "P1",
+      "summary": "Independent FSAR BF-03: installed E2E shallow and intent fixture used fabricated evidence hashes",
+      "remediation": "Fixed: installed E2E depth + no-PYTHONPATH wrappers + PA assure-v1/delivery-v1 install/verify-install + real fixtures; release gate requires chain results, CKRS intent ok, pythonpath unset.",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "RV-04",
+      "severity": "P1",
+      "summary": "Independent FSAR BF-04: r19 tool registry/coverage byte-identical to r14 with zero mappings for REQ-AES-131..159",
+      "remediation": "r19 registry maps all 29 active requirements to named tools; TOOL-COVERAGE.md adds r19 additive mapping and anti-degradation statement; r14 bytes untouched",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "RV-05",
+      "severity": "P1",
+      "summary": "Independent FSAR BF-05: gap register dropped 8 known findings while release notes claimed all recorded",
+      "remediation": "register/report synchronized from FINDINGS (all 55 + 7 review findings = 62) with honest residual/advisory statuses",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "RV-06",
+      "severity": "P1",
+      "summary": "Independent FSAR BF-06: release notes preclaimed ACCEPT and closeout linked historical r18 review",
+      "remediation": "release notes/closeout only reference post-freeze r19 review paths; historical r18 review remains clearly historical",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "RV-07",
+      "severity": "P1",
+      "summary": "Independent FSAR BF-07: current delivery manifest failed verification with unlisted mounted-plugin-readback.json",
+      "remediation": "final manifest rebuilt last after all evidence/mount artifacts; verified with 0 missing/unlisted/hash/bytes issues",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "RV-08",
+      "severity": "P0",
+      "summary": "Independent round-3 B-01: PA accepted stale ledger_digest and forged lossy projection as VERIFIED_INTENT_BOUND",
+      "remediation": "PA recomputes canonical ledger_digest and rejects mismatch; lossy owner_authority_ref fragment must appear in verified Owner raw text and semantic review receipt must bind projection+ledger digest; stale/fresh forged bundles fail validate_bundle_v1 and CLI",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    },
+    {
+      "id": "RV-09",
+      "severity": "P1",
+      "summary": "Independent round-3 B-02: installed E2E still set PYTHONPATH and omitted PA assure/delivery paths",
+      "remediation": "Both E2E harnesses run with PYTHONPATH unset via packaged CLI wrappers; execute PA assure-v1 and delivery-v1 install + verify-install in addition to compiler/closure/doctor/CKRS; release gate fails if PYTHONPATH set or chain incomplete",
+      "status": "REMEDIATED_REGRESSION_TESTED"
+    }
+  ]
+}

@@ -1,0 +1,203 @@
+..............................FF..................................F..... [ 47%]
+..........F..............................................FF............. [ 94%]
+........                                                                 [100%]
+================================== FAILURES ===================================
+____________ test_committed_release_artifacts_extract_and_identity ____________
+
+tmp_path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/tmp/pt-temp/pytest-of-user/pytest-6/test_committed_release_artifac0')
+
+    def test_committed_release_artifacts_extract_and_identity(tmp_path):
+        builder = load_builder()
+        for path in (ZIP_PATH, MANIFEST_PATH, REPORT_PATH, RECEIPT_PATH,
+                     PYTEST_RAW_PATH, PYTEST_RECEIPT_PATH, PROBE_PATH):
+>           assert path.is_file(), path
+E           AssertionError: WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/AES-CKRS/releases/ckrs-0.8.1-pytest.txt')
+E           assert False
+E            +  where False = is_file()
+E            +    where is_file = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/AES-CKRS/releases/ckrs-0.8.1-pytest.txt').is_file
+
+tests\integration\test_release_identity.py:84: AssertionError
+_____________ test_rebuild_is_deterministic_and_matches_committed _____________
+
+tmp_path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/tmp/pt-temp/pytest-of-user/pytest-6/test_rebuild_is_deterministic_0')
+
+    def test_rebuild_is_deterministic_and_matches_committed(tmp_path):
+        builder = load_builder()
+        receipt = load_json(RECEIPT_PATH)
+>       pytest_receipt = load_json(PYTEST_RECEIPT_PATH)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\test_release_identity.py:215: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\integration\test_release_identity.py:56: in load_json
+    return json.loads(path.read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/AES-CKRS/releases/ckrs-0.8.1-pytest-receipt.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-CKRS\\releases\\ckrs-0.8.1-pytest-receipt.json'
+
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+__________ test_unauthorized_root_traversal_and_reparse_are_rejected __________
+
+tmp_path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/tmp/pt-temp/pytest-of-user/pytest-6/test_unauthorized_root_travers0')
+
+    def test_unauthorized_root_traversal_and_reparse_are_rejected(tmp_path):
+        allowed = tmp_path / "allowed"
+        outside = tmp_path / "outside"
+        allowed.mkdir()
+        outside.mkdir()
+        (outside / "secret.md").write_text(
+            "ORCHID-404 value=TRAVERSAL-SECRET\n", encoding="utf-8")
+    
+        def run_custom(root_path: str, name: str, base: Path | None = None):
+            registry = tmp_path / f"{name}.json"
+            registry.write_text(json.dumps({
+                "schema_version": 1, "scope_id": name,
+                "allowed_base": str(base or allowed),
+                "roots": [{
+                    "root_id": "evil", "family": "knowledge", "owner": "x",
+                    "scope": "x", "enabled": True, "authorized": True,
+                    "evidence_ref": "E", "kind": "project_files",
+                    "path": root_path,
+                }],
+            }), encoding="utf-8")
+            return run_search("--registry", str(registry), "--query", "ORCHID-404")
+    
+        proc, body = run_custom("../outside", "traversal")
+        assert proc.returncode == 0
+        assert body["ledger"]["roots"][0]["outcome"] == "ACCESS_DENIED"
+        assert "TRAVERSAL-SECRET" not in json.dumps(body, ensure_ascii=False)
+    
+        preset = os.environ.get("CKRS_REPARSE_FIXTURE")
+        if preset and Path(preset).exists():
+            preset_path = Path(os.path.abspath(preset))
+            proc, body = run_custom(preset_path.name, "reparse-root",
+                                    base=preset_path.parent)
+            assert proc.returncode == 0
+            assert body["ledger"]["roots"][0]["outcome"] == "ACCESS_DENIED"
+            assert "SECRET" not in json.dumps(body, ensure_ascii=False)
+        else:
+            try:
+>               _make_junction(allowed / "linked", outside)
+
+tests\knowledge-search\test_c02.py:308: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+link = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/tmp/pt-temp/pytest-of-user/pytest-6/test_unauthorized_root_travers0/allowed/linked')
+target = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/tmp/pt-temp/pytest-of-user/pytest-6/test_unauthorized_root_travers0/outside')
+
+    def _make_junction(link: Path, target: Path) -> None:
+        if os.name == "nt":
+            proc = subprocess.run(
+                ["cmd", "/c", "mklink", "/J", str(link), str(target)],
+                capture_output=True, text=True, encoding="utf-8",
+                errors="replace", check=False)
+            if proc.returncode != 0:
+>               os.symlink(target, link, target_is_directory=True)
+E               OSError: [WinError 1314] 用戶端沒有這項特殊權限。: 'C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\pt-temp\\pytest-of-user\\pytest-6\\test_unauthorized_root_travers0\\outside' -> 'C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\pt-temp\\pytest-of-user\\pytest-6\\test_unauthorized_root_travers0\\allowed\\linked'
+
+tests\knowledge-search\test_c02.py:266: OSError
+_________ test_r17_knowledge_v1_runtime_and_handoff_version_contract __________
+
+    def test_r17_knowledge_v1_runtime_and_handoff_version_contract():
+        """R17: CKRS 0.8.1 owns an executable knowledge_v1 evidence consumer."""
+        import sys
+    
+        plugin = PLUGIN
+        assert json.loads((plugin / "plugin.json").read_text(encoding="utf-8"))["version"] == "0.8.1"
+        sys.path.insert(0, str(plugin / "scripts"))
+        try:
+            from ckrs_runtime import __version__ as runtime_version
+            from ckrs_runtime import knowledge_v1 as kv
+        finally:
+            sys.path.pop(0)
+        assert runtime_version == "0.8.1"
+        for name in ("EvidenceSpan", "KnowledgeStore", "validate_intent_ledger",
+                     "verify_evidence_span", "span_from_lines"):
+            assert hasattr(kv, name), name
+        handoff = (plugin / "skills" / "research" / "references" / "handoff"
+                   / "ckrs_module.py").read_text(encoding="utf-8")
+>       assert '"0.8.1"' in handoff
+E       assert '"0.8.1"' in '"""Read-only AES research handoff exporter for CKRS v0.5 candidate branch.\n\nAdditive extension only; research core,...   api.command("tree-pin-verify", cmd_tree_pin_verify,\n                "驗證 plugin tree SHA-256 與已登錄/提供 pin（前綴或完整）")\n'
+
+plugin-dist\ckrs\tests\test_aes_r7_candidate.py:66: AssertionError
+_________ test_aes_handoff_valid_run_and_binding_backward_compatible __________
+
+tmp_path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/tmp/pt-temp/pytest-of-user/pytest-6/test_aes_handoff_valid_run_and0')
+
+    def test_aes_handoff_valid_run_and_binding_backward_compatible(tmp_path):
+        run = build_run(tmp_path)
+        proc, body = run_cli("aes-handoff", "--run-dir", str(run))
+>       assert proc.returncode == 0, (proc.stdout, proc.stderr)
+E       AssertionError: ('{
+E           "ok": false,
+E           "error": {
+E             "code": "CKRS_VERSION_UNSUPPORTED",
+E             "message": "只支援獨立 ckrs@0.5.2/0.6.0/0.7.0/0.8.0"
+E           }
+E         }
+E         ', '')
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe', '-B', 'C:\\Projects... {\n    "code": "CKRS_VERSION_UNSUPPORTED",\n    "message": "只支援獨立 ckrs@0.5.2/0.6.0/0.7.0/0.8.0"\n  }\n}\n', stderr='').returncode
+
+plugin-dist\ckrs\tests\test_r2p8_strict_handoff.py:253: AssertionError
+___ test_aes_handoff_rejects_tamper_rows_duplicate_json_unlisted_extension ____
+
+tmp_path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/tmp/pt-temp/pytest-of-user/pytest-6/test_aes_handoff_rejects_tampe0')
+
+    def test_aes_handoff_rejects_tamper_rows_duplicate_json_unlisted_extension(
+            tmp_path):
+        # Tampered manifest member hash.
+        run = build_run(tmp_path, name="tamper-hash")
+        mp = run / "delivery-manifest.json"
+        manifest = json.loads(mp.read_text(encoding="utf-8"))
+        for row in manifest["files"]:
+            if row["path"] == "research-report.md":
+                row["sha256"] = "0" * 64
+        write_json(mp, manifest)
+>       _handoff_reject(run, "MEMBER_SHA256_MISMATCH", "CKRS_STRICT_GUARD")
+
+plugin-dist\ckrs\tests\test_r2p8_strict_handoff.py:338: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+run = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/tmp/pt-temp/pytest-of-user/pytest-6/test_aes_handoff_rejects_tampe0/tamper-hash')
+expected_guard_code = 'MEMBER_SHA256_MISMATCH'
+expected_error = 'CKRS_STRICT_GUARD'
+
+    def _handoff_reject(run: Path, expected_guard_code: str,
+                        expected_error: str | None = None):
+        proc, body = run_cli("aes-handoff", "--run-dir", str(run))
+        assert proc.returncode != 0, proc.stdout
+        assert body["ok"] is False
+        if expected_error:
+>           assert body["error"]["code"] == expected_error
+E           AssertionError: assert 'CKRS_VERSION_UNSUPPORTED' == 'CKRS_STRICT_GUARD'
+E             
+E             - CKRS_STRICT_GUARD
+E             + CKRS_VERSION_UNSUPPORTED
+
+plugin-dist\ckrs\tests\test_r2p8_strict_handoff.py:324: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/integration/test_release_identity.py::test_committed_release_artifacts_extract_and_identity
+FAILED tests/integration/test_release_identity.py::test_rebuild_is_deterministic_and_matches_committed
+FAILED tests/knowledge-search/test_c02.py::test_unauthorized_root_traversal_and_reparse_are_rejected
+FAILED plugin-dist/ckrs/tests/test_aes_r7_candidate.py::test_r17_knowledge_v1_runtime_and_handoff_version_contract
+FAILED plugin-dist/ckrs/tests/test_r2p8_strict_handoff.py::test_aes_handoff_valid_run_and_binding_backward_compatible
+FAILED plugin-dist/ckrs/tests/test_r2p8_strict_handoff.py::test_aes_handoff_rejects_tamper_rows_duplicate_json_unlisted_extension
+6 failed, 146 passed in 240.79s (0:04:00)

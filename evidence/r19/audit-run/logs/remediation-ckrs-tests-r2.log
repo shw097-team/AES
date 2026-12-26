@@ -1,0 +1,59 @@
+..............................FF........................................ [ 47%]
+........................................................................ [ 94%]
+.........                                                                [100%]
+================================== FAILURES ===================================
+____________ test_committed_release_artifacts_extract_and_identity ____________
+
+tmp_path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/tmp/pt-temp/pytest-of-user/pytest-15/test_committed_release_artifac0')
+
+    def test_committed_release_artifacts_extract_and_identity(tmp_path):
+        builder = load_builder()
+        for path in (ZIP_PATH, MANIFEST_PATH, REPORT_PATH, RECEIPT_PATH,
+                     PYTEST_RAW_PATH, PYTEST_RECEIPT_PATH, PROBE_PATH):
+>           assert path.is_file(), path
+E           AssertionError: WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/AES-CKRS/releases/ckrs-0.8.1-pytest.txt')
+E           assert False
+E            +  where False = is_file()
+E            +    where is_file = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/AES-CKRS/releases/ckrs-0.8.1-pytest.txt').is_file
+
+tests\integration\test_release_identity.py:84: AssertionError
+_____________ test_rebuild_is_deterministic_and_matches_committed _____________
+
+tmp_path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/tmp/pt-temp/pytest-of-user/pytest-15/test_rebuild_is_deterministic_0')
+
+    def test_rebuild_is_deterministic_and_matches_committed(tmp_path):
+        builder = load_builder()
+        receipt = load_json(RECEIPT_PATH)
+>       pytest_receipt = load_json(PYTEST_RECEIPT_PATH)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\test_release_identity.py:215: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\integration\test_release_identity.py:56: in load_json
+    return json.loads(path.read_text(encoding="utf-8"))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/AES-CKRS/releases/ckrs-0.8.1-pytest-receipt.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-CKRS\\releases\\ckrs-0.8.1-pytest-receipt.json'
+
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+=========================== short test summary info ===========================
+FAILED tests/integration/test_release_identity.py::test_committed_release_artifacts_extract_and_identity
+FAILED tests/integration/test_release_identity.py::test_rebuild_is_deterministic_and_matches_committed
+2 failed, 151 passed in 200.77s (0:03:20)

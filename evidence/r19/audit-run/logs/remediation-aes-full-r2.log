@@ -1,0 +1,255 @@
+........................................................................ [ 12%]
+........................................................................ [ 25%]
+........................................................................ [ 38%]
+...........................................FF.F..F....................F. [ 51%]
+..............F.....................ss.ssF.............................. [ 64%]
+........................................................................ [ 77%]
+........s..............................................s................ [ 90%]
+...................................................                      [100%]
+================================== FAILURES ===================================
+_______________________ test_r10_loop_audit_integrated ________________________
+
+    def test_r10_loop_audit_integrated():
+        if not _has_external_anchor():
+            pytest.skip("external detached trust anchor is not provisioned in this environment")
+        r14_ev = ROOT / "evidence" / "r19"
+>       audit = json.loads(_text(r14_ev / "loop-audit.json"))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_ambp_r10_upgrade.py:254: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\test_ambp_r10_upgrade.py:38: in _text
+    return p.read_text(encoding="utf-8")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1058: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/AES/evidence/r19/loop-audit.json')
+mode = 'r', buffering = -1, encoding = 'utf-8', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES\\evidence\\r19\\loop-audit.json'
+
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_______________________ test_r10_loop_audit_fail_closed _______________________
+
+tmp_path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/tmp/pa-acl-clean3/aes-pt/test_r10_loop_audit_fail_close0')
+
+    def test_r10_loop_audit_fail_closed(tmp_path):
+        if not _has_external_anchor():
+            pytest.skip("external detached trust anchor is not provisioned in this environment")
+        base = loop_audit.audit_loop(ROOT)
+>       assert base["ok"] is True
+E       assert False is True
+
+tests\test_ambp_r10_upgrade.py:301: AssertionError
+__________________________ test_r10_dop_and_no_hold ___________________________
+
+    def test_r10_dop_and_no_hold():
+        if not _has_external_anchor():
+            pytest.skip("external detached trust anchor is not provisioned in this environment")
+        forbidden = ("CANDIDATE", "UNVERIFIED", "PLANNED", "HOLD")
+        current_docs = [ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "RELEASE-v1.0.0.md",
+                        AMBP / "GOAL.md", AMBP / "README.md", AMBP / "MASTER-BLUEPRINT.md",
+                        ROOT / "core" / "profiles" / "aes-joint.json",
+                        ROOT / "core" / "toolchains" / "r14-toolchain.json",
+                        EV / "capability-routing-decisions.json"]
+        r10 = AMBP / "r10"
+        current_docs += sorted(p for p in r10.rglob("*") if p.is_file())
+        for p in current_docs:
+            t = _text(p)
+            for token in forbidden:
+                assert not re.search(r"\b" + token + r"\b", t), f"{token} found in {p}"
+        prof = load_profile(ROOT)
+        assert prof["purpose"]["id"] == "PERSONAL_PRIVATE_COMMUNITY"
+        assert prof["toolchain"]["all_required"] == "QUALIFIED_ACTIVE_CONSUMED"
+        assert prof["toolchain"]["registry"] == "core/toolchains/r14-toolchain.json"
+        rows = closure.read_cases(AMBP / "acceptance" / "cases.tsv")[0]
+        assert len(rows) == 228
+        assert all(r["status"] in ("PASS_TESTED", "DOC_CONTRACT_TESTED") for r in rows)
+        # DOP optional items are never blocking/decisions
+>       r = _cli("loop", "status")
+            ^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_ambp_r10_upgrade.py:399: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+expect = 0, args = ('loop', 'status')
+
+    def _cli(*args, expect=0):
+        env = dict(os.environ)
+        env["PYTHONPATH"] = str(ROOT / "src")
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
+        env["PYTHONUTF8"] = "1"
+        proc = subprocess.run([sys.executable, "-B", "-m", "aes", *args], cwd=str(ROOT),
+                              capture_output=True, text=True, encoding="utf-8", env=env, timeout=90)
+>       assert proc.returncode == expect, f"rc={proc.returncode} out={proc.stdout} err={proc.stderr}"
+E       AssertionError: rc=1 out={
+E           "ok": false,
+E           "status": "FAIL_CLOSED",
+E           "kind": "AES_LOOP_AUDIT_RECEIPT",
+E           "checks": {
+E             "dop": true,
+E             "rcc": true,
+E             "trc": true,
+E             "jit": true,
+E             "edl": true,
+E             "fsoc": false
+E           },
+E           "errors": [
+E             "FSOC:TRUST_ANCHOR_MISSING"
+E           ],
+E           "purpose": "PERSONAL_PRIVATE_COMMUNITY",
+E           "owner_decision_required": []
+E         }
+E          err=
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe', '-B', '-m', 'aes', ...ST_ANCHOR_MISSING"\n  ],\n  "purpose": "PERSONAL_PRIVATE_COMMUNITY",\n  "owner_decision_required": []\n}\n', stderr='').returncode
+
+tests\test_ambp_r10_upgrade.py:48: AssertionError
+_____________________ test_r10_release_sync_and_evidence ______________________
+
+    def test_r10_release_sync_and_evidence():
+        plugin = ROOT / "plugin-dist" / "aes"
+        man = json.loads(_text(plugin / "plugin.json"))
+        overlay = json.loads(_text(plugin / ".codex-plugin" / "plugin.json"))
+        assert man["version"] == "1.1.1" and overlay["version"] == "1.1.1"
+        rt = plugin / "runtime"
+        assert "1.0.0" in _text(rt / "src" / "aes" / "__init__.py")
+        assert "2026.12.23-r14" in _text(rt / "src" / "aes" / "__init__.py")
+        for name in ("closure.py", "tool_realization.py", "capability_routing.py", "purpose.py",
+                     "loop_audit.py", "orchestration.py", "cli.py", "paases_bridge.py",
+                     "research_adapter.py"):
+>           assert (rt / "src" / "aes" / name).read_bytes() == (ROOT / "src" / "aes" / name).read_bytes(), name
+E           AssertionError: loop_audit.py
+E           assert b'"""Integrat...lse,\n    }\n' == b'"""Integrat...lse,\n    }\n'
+E             
+E             At index 12815 diff: b'a' != b'#'
+E             Use -v to get more diff
+
+tests\test_ambp_r10_upgrade.py:508: AssertionError
+_____________________ test_loop_audit_is_structural_only ______________________
+
+    def test_loop_audit_is_structural_only():
+        from aes import trust_anchors
+        if not trust_anchors.anchor_path().is_file():
+            pytest.skip("external detached trust anchor is not provisioned in this environment")
+        r = loop_audit.audit_loop(ROOT)
+>       assert r["ok"] is True and r["status"] == "STRUCTURAL_PASS_ONLY"
+E       assert (False is True)
+
+tests\test_ambp_r11_upgrade.py:511: AssertionError
+___________________ test_ci_workflow_and_readback_contract ____________________
+
+    def test_ci_workflow_and_readback_contract():
+        wf = (ROOT / ".github/workflows/validate.yml").read_text(encoding="utf-8")
+        assert "AES_CKRS_TEST_ROOT" in wf and "validate-manifest" not in wf or "verify-manifest" in wf
+        assert "persist-credentials: false" in wf
+        assert wf.index("verify-manifest") < wf.index(".deps/AES-CKRS")
+        receipt = json.loads((ROOT / "evidence/r11/RELEASE-RECEIPT.json").read_text(encoding="utf-8"))
+        assert receipt["claim_ceiling"] == "TEST_ENV_ONLY"
+        assert receipt["host_authenticity_verified"] is False
+        assert receipt["install_probe"] == "PASS_TREE_MATCH_LKG_PRESENT"
+        assert receipt["manifest_verification"] == "BUILT_LAST_THEN_VERIFIED_BY_CLI"
+        probe = json.loads((ROOT / "evidence/r11/install-probe.json").read_text(encoding="utf-8"))
+        assert probe["tree_match"] is True and probe["lkg_present"] is True
+        manifest = json.loads((ROOT / "DELIVERY-MANIFEST.json").read_text(encoding="utf-8"))
+        for row in manifest["files"]:
+            if row["path"].startswith(("evidence/r11/full-scope/", "evidence/r14/full-scope/")) or row["path"] in (
+                    "evidence/r11/pytest-aes.txt", "evidence/r11/loop-audit.json",
+                    "evidence/r12/pytest-aes.txt", "evidence/r12/loop-audit.json"):
+                assert (ROOT / row["path"]).is_file(), row["path"]
+                continue  # mutable test outputs refreshed after the final run
+            p = ROOT / row["path"]
+>           assert p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest() == row["sha256"], row["path"]
+E           AssertionError: AGENTS.md
+E           assert (True and 'e25717a40d0a...51812bfb278f9' == 'dd9630d79710...ecd834bcbbec2'
+E            +  where True = is_file()
+E            +    where is_file = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/AES/AGENTS.md').is_file
+E             
+E             - dd9630d797100175cbcb8b2ab60e943f41a32171521777c0d27ecd834bcbbec2
+E             + e25717a40d0adb17043d916015fafff8424df42a6ffe6b6008251812bfb278f9)
+
+tests\test_ambp_r11_upgrade.py:735: AssertionError
+_________ test_r12_pytest_summary_pin_rejects_forged_failure_summary __________
+
+tamper_copy = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/r12cand_1wjpv9rk/c')
+
+    def test_r12_pytest_summary_pin_rejects_forged_failure_summary(tamper_copy):
+        """FSAR round18 BF-01: a failing/error pytest summary anywhere must be rejected."""
+        from aes import trust_anchors
+        allowed = ["275 passed, 2 skipped", "274 passed, 3 skipped", "276 passed, 3 skipped"]
+        assert trust_anchors.pytest_summary_allowed(
+            "274 passed, 3 skipped in 1.20s (0:00:01)\n", allowed) is True
+        assert not trust_anchors.pytest_summary_allowed(
+            "275 passed, 2 skipped in 0.50s\n1 failed, 274 passed, 2 skipped in 0.60s\n", allowed)
+        assert not trust_anchors.pytest_summary_allowed(
+            "1 failed, 274 passed, 2 skipped in 0.60s\n", allowed)
+        assert not trust_anchors.pytest_summary_allowed(
+            "275 passed, 2 skipped, 1 error in 0.60s\n", allowed)
+        assert not trust_anchors.pytest_summary_allowed("1 error in 0.01s\n", allowed)
+        assert not trust_anchors.pytest_summary_allowed(
+            "275 passed, 2 skipped in 0.5s\n275 passed, 2 skipped in 0.6s\n", allowed)
+        assert not trust_anchors.pytest_summary_allowed(
+            "276 passed, 3 skipped in 0.50s\n"
+            "1 failed, 275 passed, 3 skipped, 2 deselected in 0.60s\n", allowed)
+        assert not trust_anchors.pytest_summary_allowed(
+            "1 error, 275 passed, 3 skipped, 1 deselected in 0.60s\n", allowed)
+        assert not trust_anchors.pytest_summary_allowed(
+            "1 rerun, 276 passed, 3 skipped in 0.60s\n", allowed)
+        assert not trust_anchors.pytest_summary_allowed(
+            "\x1b[31m1 failed\x1b[0m, 275 passed, 3 skipped in 0.60s\n", allowed)
+        assert not trust_anchors.pytest_summary_allowed(
+            "276 passed, 3 skipped in 0.60s\nFAILED tests/test_x.py::test_y\n", allowed)
+        assert not trust_anchors.pytest_summary_allowed(
+            "276 passed, 3 skipped in 0.60s\n==== short test summary info ====\n", allowed)
+        assert trust_anchors.pytest_summary_allowed(
+            "\x1b[32m276 passed, 3 skipped in 0.60s\x1b[0m\n", allowed) is True
+        ap = trust_anchors.anchor_path()
+        if not ap.is_file():
+            pytest.skip("external trust anchor is not provisioned in this environment")
+        anchor_doc = json.loads(ap.read_text(encoding="utf-8"))
+        if anchor_doc.get("root_mode") == "repo":
+            (tamper_copy / ".git").mkdir(exist_ok=True)
+        ev = tamper_copy / "evidence/r12/pytest-aes.txt"
+        orig = ev.read_bytes()
+        ev.write_text("275 passed, 2 skipped in 0.50s\n"
+                      "1 failed, 274 passed, 2 skipped in 0.60s\n", encoding="utf-8")
+        try:
+            scope = json.loads((ROOT / "AMBP/full_scope/scope.json").read_text(encoding="utf-8"))
+            oracle = json.loads((ROOT / "AMBP/full_scope/oracle-lock.json").read_text(encoding="utf-8"))
+            ledger = json.loads((ROOT / "evidence/r14/full-scope/ledger.json").read_text(encoding="utf-8"))
+            binding = json.loads((ROOT / "evidence/r14/full-scope/binding.json").read_text(encoding="utf-8"))
+            res = full_scope.evaluate_execution(scope, oracle, ledger, None, binding,
+                                                root=tamper_copy, require_review=False)
+            assert res["ok"] is False
+            assert any("ANCHOR_EVIDENCE_MISMATCH:evidence/r12/pytest-aes.txt" in e
+                       for e in res["errors"]), res["errors"]
+            la = loop_audit.audit_loop(tamper_copy)
+            assert la["ok"] is False
+>           assert any("ANCHOR_EVIDENCE_MISMATCH:evidence/r12/pytest-aes.txt" in e
+                       for e in la["errors"]), la["errors"]
+E                      AssertionError: ['FSOC:TRUST_ANCHOR_MISSING']
+E                      assert False
+E                       +  where False = any(<generator object test_r12_pytest_summary_pin_rejects_forged_failure_summary.<locals>.<genexpr> at 0x000001F4B6F542B0>)
+
+tests\test_ambp_r12_upgrade.py:1183: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_ambp_r10_upgrade.py::test_r10_loop_audit_integrated - FileN...
+FAILED tests/test_ambp_r10_upgrade.py::test_r10_loop_audit_fail_closed - asse...
+FAILED tests/test_ambp_r10_upgrade.py::test_r10_dop_and_no_hold - AssertionEr...
+FAILED tests/test_ambp_r10_upgrade.py::test_r10_release_sync_and_evidence - A...
+FAILED tests/test_ambp_r11_upgrade.py::test_loop_audit_is_structural_only - a...
+FAILED tests/test_ambp_r11_upgrade.py::test_ci_workflow_and_readback_contract
+FAILED tests/test_ambp_r12_upgrade.py::test_r12_pytest_summary_pin_rejects_forged_failure_summary

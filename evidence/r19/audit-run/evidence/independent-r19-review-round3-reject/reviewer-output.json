@@ -1,0 +1,157 @@
+{
+  "reviewer_context_id": "fresh-fsar-r19-audit-20261226-03",
+  "maker_context_id": "main-aes-v1",
+  "verdict": "REJECT",
+  "subject_digest": "024ef73da9f902a0ec612a12e87aa0362d82a0cdbecb2d179d150a67dbe4926b",
+  "plan_digest": "3e402c89c57aaa606b47a8f4bbb0a59867b7efe59275ce81fa686f68fefdc024",
+  "oracle_digest": "575eeb0d98f805402dbd9362f8d7365c3808fd0dc1d26f1912912763ee388902",
+  "raw_sha256": "2db194a7b99a80d46188eb024789c02b504cbbd10e76ba4895e7e9dec77e3db0",
+  "blocking_findings": [
+    "B-01 [BF-02 residual / intent_fidelity / source_authority] PA never verifies the intent ledger canonical digest: AES-PA-ASES/src/pa_ases/intent_projection_v1.py:268-274 returns stored ledger_digest verbatim, and lines 244-253 accept a lossy projection based only on a verified anchor-ID prefix and nonempty semantic_review_ref. In a temp r19 bundle, changing P-R19-GOAL to NARROWED with forged text, owner_authority_ref='O-R19-01#forged', and semantic_review_ref='forged:review', appending text to PACK01/02 and updating bundle hashes/digests, makes compiler_v1.validate_bundle_v1(require_intent=True) return ok=true/intent_status=VERIFIED_INTENT_BOUND for both stale ledger_digest 7adf... and freshly recomputed digest 26be65...; pa_ases_cli.py compiler-v1 exits 0 with VERIFIED_INTENT_BOUND. The narrow path/zero-hash reproduction now rejects, but the PA bundle trust gate remains forgeable. Recompute/enforce canonical ledger digest in PA and require real verified Owner/semantic authorization for non-PRESERVED projections.",
+    "B-02 [BF-03 residual / native_host_honesty / requirements_traceability] AES/scripts/r16_installed_only_e2e.py:107-118 and AES/v1/tests/intent_fidelity_e2e_support.py:114-124,161-165 inject PYTHONPATH to installed roots even though REQ-AES-139/154 and AC-AES-253/298 require no PYTHONPATH; executed command lists omit PA assure and delivery paths. Those ACs remain PASS_TESTED, and L2-02/RV-02/RV-03 are marked remediated while L2-02 remediation text itself says no-PYTHONPATH/official-install drill is only partially covered. Run a genuinely no-PYTHONPATH installed-only E2E including PA assure/delivery, or downgrade the residual statuses; align the stale L2-08 text and register closure."
+  ],
+  "advisory_findings": [
+    "A-06: AES/scripts/full_scope_gate.py:118,230 default --fs-dir to root/AMBP/full_scope (scope_revision 13) even though AMBP_REVISION is r19; a bare run/finalize fails with PLAN_REVISION_SCOPE_MISMATCH/r14-r19 mismatches. The documented README r19 commands explicitly pass --fs-dir AMBP/r19/full_scope, so this is non-blocking; default to AMBP/r19/full_scope or require explicit --fs-dir.",
+    "A-07: extracted aes/scripts/r16_installed_only_e2e.py works with --workspace (rc 0), but duplicate aes/runtime/scripts/r16_installed_only_e2e.py fails because ROOT resolves to aes/runtime without plugin.json. Keep only the runnable top-level copy or add plugin-root fallback."
+  ],
+  "covered_outcomes": [
+    "OUT-REQ-AES-131",
+    "OUT-REQ-AES-132",
+    "OUT-REQ-AES-133",
+    "OUT-REQ-AES-134",
+    "OUT-REQ-AES-135",
+    "OUT-REQ-AES-136",
+    "OUT-REQ-AES-137",
+    "OUT-REQ-AES-138",
+    "OUT-REQ-AES-139",
+    "OUT-REQ-AES-140",
+    "OUT-REQ-AES-141",
+    "OUT-REQ-AES-142",
+    "OUT-REQ-AES-143",
+    "OUT-REQ-AES-144",
+    "OUT-REQ-AES-145",
+    "OUT-REQ-AES-146",
+    "OUT-REQ-AES-147",
+    "OUT-REQ-AES-148",
+    "OUT-REQ-AES-149",
+    "OUT-REQ-AES-150",
+    "OUT-REQ-AES-151",
+    "OUT-REQ-AES-152",
+    "OUT-REQ-AES-153",
+    "OUT-REQ-AES-154",
+    "OUT-REQ-AES-155",
+    "OUT-REQ-AES-156",
+    "OUT-REQ-AES-157",
+    "OUT-REQ-AES-158",
+    "OUT-REQ-AES-159"
+  ],
+  "axes": [
+    {
+      "axis": "intent_fidelity",
+      "status": "FAIL",
+      "semantic_alignment": {
+        "status": "FAIL",
+        "basis": "Actual O-R19-01 raw turn hash, A-R19-1 quote, and P-R19-GOAL projection text reconcile exactly, but PA still accepts forged NARROWED projection bundles as VERIFIED_INTENT_BOUND (B-01)."
+      },
+      "atom_to_projection": {
+        "A-R19-1": "P-R19-GOAL"
+      },
+      "basis": "Actual anchor/atom/projection text is aligned; enforcement of ledger digest and lossy Owner authority remains bypassable in PA."
+    },
+    {
+      "axis": "source_authority",
+      "status": "FAIL",
+      "basis": "PA validate_intent_ledger trusts stored ledger_digest without recomputation and accepts spoofable owner_authority_ref/semantic_review_ref on NARROWED projections."
+    },
+    {
+      "axis": "scope_completeness",
+      "status": "PASS",
+      "basis": "159 REQ / 238 DAG / 315 AC, 29 outcomes / 87 cases, and 62 findings are present."
+    },
+    {
+      "axis": "requirements_traceability",
+      "status": "FAIL",
+      "basis": "REQ-AES-148 digest consistency is not enforced by PA bundle validation; AC-AES-253/298 are PASS_TESTED despite missing no-PYTHONPATH and PA assure/delivery execution."
+    },
+    {
+      "axis": "dag_integrity",
+      "status": "PASS",
+      "basis": "validate_r19.py accepts 238 DAG rows without cycle/dependency/ownership errors; loop audit RCC bundle passes."
+    },
+    {
+      "axis": "acceptance_oracle",
+      "status": "PASS",
+      "basis": "87 unique exact pytest function nodes across 54 files; all raw receipts exist, hash-match the ledger, and exit 0."
+    },
+    {
+      "axis": "architecture_contracts",
+      "status": "FAIL",
+      "basis": "PA-to-AES bundle intent contract remains forgeable via missing canonical digest check and weak lossy projection authority; BF-01 intent ledger loading fixed."
+    },
+    {
+      "axis": "tool_realization",
+      "status": "PASS",
+      "basis": "All 29 REQ-AES-131..159 map to named existing tools; 229 tools retained; r14 registry/coverage bytes unchanged; anti-degradation section present."
+    },
+    {
+      "axis": "jit_context",
+      "status": "PASS",
+      "basis": "Recomputed loop audit: 8/8 active tools; T118 considered 14, invoked 9, not_triggered 5, blocked 0; structural-only ceiling honored."
+    },
+    {
+      "axis": "governance_cr",
+      "status": "FAIL",
+      "basis": "62-entry register is complete, but L2-02/RV-02/RV-03 statuses overstate closure and contradict remediation text/current reproducible blockers."
+    },
+    {
+      "axis": "security_secrets",
+      "status": "PASS",
+      "basis": "Post-mount secret scan findings=[] with 7439 files and 4359 ZIP members scanned; exact token check CHECKED."
+    },
+    {
+      "axis": "native_host_honesty",
+      "status": "FAIL",
+      "basis": "Installed E2E injects PYTHONPATH and omits PA assure/delivery despite REQ-AES-139/154 and AC-AES-253/298 requiring no PYTHONPATH and those paths."
+    },
+    {
+      "axis": "delivery_release",
+      "status": "PASS",
+      "basis": "Release ZIP pin/members/plugin-dist parity verified; final manifest 3156 files clean; release notes do not preclaim ACCEPT; closeout points to r19 review paths."
+    },
+    {
+      "axis": "full_scope",
+      "status": "PASS",
+      "basis": "Independent r19 evaluate_execution returns ok=true with no INTENT_LEDGER_MISSING/PLAN_REVISION errors; documented run command updated. Bare finalize default fs-dir advisory A-06."
+    },
+    {
+      "axis": "upgrade_preservation",
+      "status": "PASS",
+      "basis": "r14/r16/r17/r18 tree digests match sealed MIRROR-SYNC values; no historical path modifications."
+    },
+    {
+      "axis": "source_reverse",
+      "status": "PASS",
+      "basis": "Plan/snapshot/oracle/ledger/raw receipt hashes and source links resolve; r19 validator and r17 historical replay behave as expected."
+    },
+    {
+      "axis": "drift",
+      "status": "PASS",
+      "basis": "BF-06 targeted drift fixed: no ACCEPT preclaim, closeout uses r19 paths and marks r18 historical, AMBP README states 15-class."
+    },
+    {
+      "axis": "feasibility",
+      "status": "PASS",
+      "basis": "Documented r19 commands and packaged top-level installed E2E script reproduce; advisory defaults/duplicate runtime copy remain non-blocking."
+    },
+    {
+      "axis": "single_owner",
+      "status": "PASS",
+      "basis": "r19 ownership/DAG/CR rows expose one writer per repo/task; no composite owner found."
+    },
+    {
+      "axis": "residual_gaps",
+      "status": "FAIL",
+      "basis": "L2-02 no-PYTHONPATH/official-install residual remains and is mislabeled REMEDIATED_REGRESSION_TESTED; related AC and RV statuses overclaim closure."
+    }
+  ]
+}

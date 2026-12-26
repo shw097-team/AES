@@ -1,0 +1,164 @@
+{
+  "reviewer_context_id": "fresh-fsar-r19-audit-20261226-02",
+  "maker_context_id": "main-aes-v1",
+  "verdict": "REJECT",
+  "subject_digest": "fc774971e94427e174479663b3b0a634c6a56a95944eea67cc1036919c4dc2ee",
+  "plan_digest": "3e402c89c57aaa606b47a8f4bbb0a59867b7efe59275ce81fa686f68fefdc024",
+  "oracle_digest": "575eeb0d98f805402dbd9362f8d7365c3808fd0dc1d26f1912912763ee388902",
+  "raw_sha256": "a0e70ffb3fb3e93c4996d06cfe0cf6e91f01e04d14c63439625eb2aa0cbf4736",
+  "blocking_findings": [
+    "BF-01 [full_scope/R19-01] AES/src/aes/full_scope.py:1621-1625 evaluate_mission_files() calls evaluate_execution() without loading or passing the r19 intent ledger. Because AES/AMBP/r19/full_scope/scope.json:1808 sets intent_binding_required=true, calling full_scope.evaluate_execution(..., require_review=False) or evaluate_mission_files(...) against the actual r19 scope/oracle/ledger/binding returns ok=false with INTENT_LEDGER_MISSING; no r19 fsar-review or acceptance-result exists. Additionally AES/scripts/full_scope_gate.py:260 defaults --plan-revision to 13 while AES/README.md:31 documents the run command without --plan-revision 19, so following the documented command produces a plan_revision incompatible with scope_revision 19.",
+    "BF-02 [intent_fidelity/source_authority] AES/src/aes/intent_binding_v1.py:111-153 and AES-PA-ASES/src/pa_ases/intent_projection_v1.py:83-123 accept a self-asserted verified_owner_explicit=true marker plus syntactically valid evidence fields without re-checking trusted pins or raw bytes. Reproduced in memory by taking AES/AMBP/r19/evidence/INTENT-LEDGER.json, changing evidence.path to NO-SUCH-FILE-FORGED.txt and evidence.sha256 to 64 zeros, and recomputing ledger_digest: AES validate_intent_ledger accepted, doctor reports intent_fidelity VALID, validate_goal_card returns VERIFIED_INTENT_BOUND, handoff capsule create/verify returns ok=true, PA validate_intent_ledger accepts, and a temp r19 bundle with the forged instruction in PACK01/PACK02 is accepted by compiler_v1.validate_bundle_v1(require_intent=True) as VERIFIED_INTENT_BOUND. This defeats REQ-AES-147/148/150/151 and the claimed L1-02/L1-03 remediation.",
+    "BF-03 [native_host_honesty/requirements_traceability] AES/scripts/r16_installed_only_e2e.py:134-165 records only aes version, pa_ases --help, ckrs.py version, and a module import/path probe; it does not execute PA compile/validate/assure/delivery, CKRS knowledge validation, or the required full intent/scope/oracle/handoff roundtrip. AES/v1/tests/intent_fidelity_e2e_support.py:131-184 builds make_ledger() from AES/tests/intent_fidelity_fixtures.py:22-35 with nonexistent evidence paths and literal a*64/b*64 hashes, runs aes intent-verify on prebuilt JSON, and then creates/verifies a handoff capsule in one probe without trusted-pin ingest or new-session readback. Nevertheless AC-AES-253/254/255 and AC-AES-298/299/300 are PASS_TESTED and placed in full-scope raw/oracle evidence; known finding L2-02 (PARTIAL_RESIDUAL) was omitted from R19-GAP-REGISTER.json.",
+    "BF-04 [tool_realization] AES/AMBP/r19/TOOLCHAIN-REGISTRY.json and AES/AMBP/r19/TOOL-COVERAGE.md are byte-identical to r14 (SHA-256 defff740ac3d173c46bafb03a02e4efaefe2fff8bf41b0384697ab658555d5bc and 031e4b70febed0edca7d681df80c130254af10d44c4b37152d4f70558ecd6b4e). The 229 tools have required_by mappings for only 24 legacy requirements (107..130) and zero requirements in 131..159. Known finding L4-M3 (PARTIAL_RESIDUAL) was omitted from R19-GAP-REGISTER.json, so tool/technology/open-source coverage was not refreshed for the remediation.",
+    "BF-05 [governance_cr/scope_completeness] research/aes-v1.1.0-fullstack-audit-2026-12-26/evidence/FINDINGS.json has 55 findings, but AES/AMBP/r19/evidence/R19-GAP-REGISTER.json has 47 entries and AES/AMBP/r19/evidence/R19-AUDIT-REPORT.md has 47 bullets while AES/RELEASE-v1.1.1.md:33 claims all 55 are recorded. Missing IDs are L2-02, L2-08, L2-10, L2-11, L3-14, L3-15, L4-L3, and L4-M3; FINDINGS.json marks L2-02/L2-08/L4-M3 PARTIAL_RESIDUAL, L2-11 EXTERNAL_ENV_BLOCKER, L3-15 RESIDUAL_ADVISORY, and L3-14/L4-L3 FIXED_PENDING_FINAL_REGRESSION.",
+    "BF-06 [delivery_release/drift] AES/RELEASE-v1.1.1.md:53 asserts 'Fresh independent FSAR reviewer ACCEPT with zero blocking' and AES/CLOSEOUT.md:38 points to evidence/v1/review/, whose reviewer-output.json is the r18 review for subject_digest 20adc8551d2ae978859dfb8c28f02ba5e33dd34dd5c727b2da772b00d6413c02 (723 files), not r19 subject_digest fc774971e94427e174479663b3b0a634c6a56a95944eea67cc1036919c4dc2ee (848 files). No AES/evidence/r19/full-scope/fsar-review.json, fsar-review-raw.md, or acceptance-result.json exists, and this fresh review verdict is REJECT.",
+    "BF-07 [delivery_release] Current AES/DELIVERY-MANIFEST.json fails verification: calling aes.evidence.verify_manifest(AES/DELIVERY-MANIFEST.json, AES) returns ok=false, files_verified=3155, unlisted=['evidence/r19/mounted-plugin-readback.json'], with no missing/hash/bytes errors. That file was written at 2026-12-26 12:37 local after the manifest at 12:34; the claimed clean 3155-file verification is therefore false for the reviewed tree."
+  ],
+  "advisory_findings": [
+    "A-01: Running AES/v1/tests/test_r19_audit_remediation.py::test_readback_verifier_allows_only_evidence_followup_commits with the default deep Codex sandbox TEMP path fails because git diff <base>..<head> in scripts/verify_release_readback.py returns 'Filename too long'; the same helper succeeds in a short temp path. Harden Windows long-path handling or test temp selection.",
+    "A-02: AES/AMBP/r19/README.md:24 says '13-class/r19 closure' while R19-AUDIT-REPORT.md:53 and the required final audit specify 15 classes.",
+    "A-03: scripts/verify_release_readback.py only compares the tag target when git rev-parse v1.1.1^{} succeeds (`if tag_ref and ...`); a missing local release tag does not itself fail a RELEASED readback. Require tag existence after publication.",
+    "A-04: release_gate_r16.evaluate_release_gate currently reports only DIRTY_WIP:AES before the final commit; this pre-commit condition is expected and was not counted as a standalone review blocker.",
+    "A-05: Stored AES/evidence/r19/security/secret-scan.json was written before evidence/r19/mounted-plugin-readback.json; the new file contains no credential material on inspection, but scan coverage predates it."
+  ],
+  "covered_outcomes": [
+    "OUT-REQ-AES-131",
+    "OUT-REQ-AES-132",
+    "OUT-REQ-AES-133",
+    "OUT-REQ-AES-134",
+    "OUT-REQ-AES-135",
+    "OUT-REQ-AES-136",
+    "OUT-REQ-AES-137",
+    "OUT-REQ-AES-138",
+    "OUT-REQ-AES-139",
+    "OUT-REQ-AES-140",
+    "OUT-REQ-AES-141",
+    "OUT-REQ-AES-142",
+    "OUT-REQ-AES-143",
+    "OUT-REQ-AES-144",
+    "OUT-REQ-AES-145",
+    "OUT-REQ-AES-146",
+    "OUT-REQ-AES-147",
+    "OUT-REQ-AES-148",
+    "OUT-REQ-AES-149",
+    "OUT-REQ-AES-150",
+    "OUT-REQ-AES-151",
+    "OUT-REQ-AES-152",
+    "OUT-REQ-AES-153",
+    "OUT-REQ-AES-154",
+    "OUT-REQ-AES-155",
+    "OUT-REQ-AES-156",
+    "OUT-REQ-AES-157",
+    "OUT-REQ-AES-158",
+    "OUT-REQ-AES-159"
+  ],
+  "axes": [
+    {
+      "axis": "intent_fidelity",
+      "status": "FAIL",
+      "semantic_alignment": {
+        "status": "FAIL",
+        "basis": "The actual O-R19-01 raw turn hash, A-R19-1 quote, and P-R19-GOAL projection text reconcile exactly, but the explicit-anchor verification consumed by AES/PA is forgeable and the r19 finalize wrapper cannot load the intent ledger."
+      },
+      "atom_to_projection": {
+        "A-R19-1": "P-R19-GOAL"
+      }
+    },
+    {
+      "axis": "source_authority",
+      "status": "FAIL",
+      "basis": "verified_owner_explicit=true is an unauthenticated ledger boolean; ledger validators do not verify a host/config trusted pin or raw evidence bytes."
+    },
+    {
+      "axis": "scope_completeness",
+      "status": "FAIL",
+      "basis": "159 REQ / 238 DAG / 315 AC and 29 outcomes / 87 cases are present, but 8 known findings were dropped from the final r19 register and active tool mappings are absent."
+    },
+    {
+      "axis": "requirements_traceability",
+      "status": "FAIL",
+      "basis": "Structural trace rows exist and validate, but AC-AES-253/254/255 and 298/299/300 are marked PASS_TESTED while their tests do not cover the full requirements."
+    },
+    {
+      "axis": "dag_integrity",
+      "status": "PASS",
+      "basis": "validate_r19.py reports 238 DAG rows with no cycle/dependency/ownership errors; loop audit bundle and RCC checks pass."
+    },
+    {
+      "axis": "acceptance_oracle",
+      "status": "PASS",
+      "basis": "87 unique exact pytest function nodes across 54 files cover all 29 active outcomes at 3 cases each; raw receipts exist, hash-match the ledger, and record exit 0."
+    },
+    {
+      "axis": "architecture_contracts",
+      "status": "FAIL",
+      "basis": "PA-to-AES trusted intent verification relies on a forgeable boolean, and full_scope.evaluate_mission_files lacks intent-ledger plumbing required by the r19 scope contract."
+    },
+    {
+      "axis": "tool_realization",
+      "status": "FAIL",
+      "basis": "TOOLCHAIN-REGISTRY.json and TOOL-COVERAGE.md are byte-identical to r14 and no REQ-AES-131..159 appears in required_by."
+    },
+    {
+      "axis": "jit_context",
+      "status": "PASS",
+      "basis": "Recomputed loop audit: 8/8 active tools; T118 JIT considered 14, invoked 9, not_triggered 5, blocked 0; EDL IMPROVED; structural-only ceiling honored."
+    },
+    {
+      "axis": "governance_cr",
+      "status": "FAIL",
+      "basis": "Final register has 47 findings versus 55 in FINDINGS.json and the release note; 8 known findings, including partial residuals, were dropped."
+    },
+    {
+      "axis": "security_secrets",
+      "status": "PASS",
+      "basis": "Stored secret scan findings=[] (7438 files, 4359 zip members); newly added mounted-plugin-readback.json was inspected and has no credential material, though scan coverage predates it."
+    },
+    {
+      "axis": "native_host_honesty",
+      "status": "FAIL",
+      "basis": "Receipted installed E2E runs only version/help/import probes; the intent E2E helper uses fabricated a*64/b*64 fixture hashes and omits the claimed trust/roundtrip chain."
+    },
+    {
+      "axis": "delivery_release",
+      "status": "FAIL",
+      "basis": "Current manifest verification fails on unlisted evidence/r19/mounted-plugin-readback.json; release notes preclaim an ACCEPT that does not exist and CLOSEOUT links the old r18 review."
+    },
+    {
+      "axis": "full_scope",
+      "status": "FAIL",
+      "basis": "evaluate_mission_files returns INTENT_LEDGER_MISSING for the actual r19 full-scope inputs; no r19 fsar-review or acceptance-result exists; documented run command defaults plan_revision to 13."
+    },
+    {
+      "axis": "upgrade_preservation",
+      "status": "PASS",
+      "basis": "r14/r16/r17/r18 tree digests reproduce their sealed values; v1.1.0 and v1.0.0-loop1 ZIP hashes match previous receipts; no historical files are modified."
+    },
+    {
+      "axis": "source_reverse",
+      "status": "PASS",
+      "basis": "r19 source manifest 12/12 hashes, r19 validator, outcome/raw links, and historical tree pins resolve; omissions in the audit register are classified under governance_cr."
+    },
+    {
+      "axis": "drift",
+      "status": "FAIL",
+      "basis": "CLOSEOUT.md:38 points to the r18 review; AMBP/r19/README.md:24 says 13-class instead of 15-class; release notes state 55 findings and a nonexistent ACCEPT."
+    },
+    {
+      "axis": "feasibility",
+      "status": "FAIL",
+      "basis": "Documented full-scope command omits --plan-revision 19 and regenerates 13; official finalize is guaranteed to return INTENT_LEDGER_MISSING; current manifest verification fails."
+    },
+    {
+      "axis": "single_owner",
+      "status": "PASS",
+      "basis": "r19 ownership map, CR rows, and additive DAG rows expose a single writer per repo/task; no composite owner found in r19 additions."
+    },
+    {
+      "axis": "residual_gaps",
+      "status": "FAIL",
+      "basis": "Known L2-02, L2-08, L2-11, L3-15, L4-M3 and other findings were omitted from the final gap register or left unclassified."
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "reviewer_context_id": "fresh-fsar-r19-audit-20261226-04",
+  "maker_context_id": "main-aes-v1",
+  "verdict": "ACCEPT",
+  "subject_digest": "8a37c8b0c05f15430f8552cbe92f4a101ba566d18271cba40184019abc92f3df",
+  "plan_digest": "3e402c89c57aaa606b47a8f4bbb0a59867b7efe59275ce81fa686f68fefdc024",
+  "oracle_digest": "575eeb0d98f805402dbd9362f8d7365c3808fd0dc1d26f1912912763ee388902",
+  "raw_sha256": "8e5dd463558f4f2b634b197c93896cfb6215179842da79a158cbd14785bc9609",
+  "blocking_findings": [],
+  "advisory_findings": [
+    "ADV-01 [PA trust-root boundary] The semantic-review receipt is an unsigned JSON file under evidence/reviews/ and trusted pins/raw evidence are auto-discovered relative to the bundle ledger. In a temp copy, adding a matching reviews/<id>.json plus an Owner-text fragment lets a fresh forged lossy bundle pass validate_bundle_v1/CLI. Not blocking for r19 (actual ledger has only one PRESERVED projection and no reviews dependency; sealed evidence is manifest/subject bound; the exact stale/fresh forged reproductions reject). Recommend authenticated reviewer identity/signature or caller-supplied trusted pins/evidence root for future lossy projections.",
+    "ADV-02 [A-06 persists] AES/scripts/full_scope_gate.py:118,230 still default --fs-dir to root/AMBP/full_scope (scope_revision 13) while AMBP_REVISION is r19; bare run/finalize fails while the documented README command explicitly passes --fs-dir AMBP/r19/full_scope --plan-revision 19. Default to r19 or require explicit --fs-dir.",
+    "ADV-03 [A-07 persists] Duplicate packaged plugin-dist/aes/runtime/scripts/r16_installed_only_e2e.py resolves ROOT to aes/runtime and fails FileNotFoundError runtime/plugin.json; the top-level aes/scripts/r16_installed_only_e2e.py extracted from the official ZIP runs with --workspace to rc 0/ok=true. Remove the duplicate or resolve plugin root.",
+    "ADV-04 [stale register wording] L2-05 remediation says 'rebuild equality test pending', L4-H1 says 'final ledger pending', and RV-05 says '(all 55 + 7 review findings = 62)' while FINDINGS/R19-GAP-REGISTER/R19-AUDIT-REPORT/RELEASE consistently have 64 entries and final build/ledger evidence exists. Statuses are REMEDIATED_REGRESSION_TESTED; wording-only sync.",
+    "ADV-05 [assure-v1 scope] Installed E2E pa-assure-v1-installed consumes a harness-written summary file ('7 passed, 1 skipped in 0.12s'), so it proves the installed PA assure-v1 parser CLI path rather than assurance over an installed full-test-suite run; command execution/receipt are genuine and acceptable for AC CLI-path coverage.",
+    "ADV-06 [PA r4 log] logs/remediation-pa-tests-r4.log contains only progress blocks (344 dots + 1 s, 0 F/E, all 100%) without a final pytest summary line; count matches r3 344 passed/1 skipped and targeted PA tests pass independently. Prefer capturing the summary line/exit status in the log.",
+    "ADV-07 [expected pre-commit state] evaluate_release_gate(AES, WS) currently returns only DIRTY_WIP:AES because the frozen candidate is uncommitted WIP; after final commit/push, re-run release gate and remote readback before sealing/publishing."
+  ],
+  "covered_outcomes": [
+    "OUT-REQ-AES-131",
+    "OUT-REQ-AES-132",
+    "OUT-REQ-AES-133",
+    "OUT-REQ-AES-134",
+    "OUT-REQ-AES-135",
+    "OUT-REQ-AES-136",
+    "OUT-REQ-AES-137",
+    "OUT-REQ-AES-138",
+    "OUT-REQ-AES-139",
+    "OUT-REQ-AES-140",
+    "OUT-REQ-AES-141",
+    "OUT-REQ-AES-142",
+    "OUT-REQ-AES-143",
+    "OUT-REQ-AES-144",
+    "OUT-REQ-AES-145",
+    "OUT-REQ-AES-146",
+    "OUT-REQ-AES-147",
+    "OUT-REQ-AES-148",
+    "OUT-REQ-AES-149",
+    "OUT-REQ-AES-150",
+    "OUT-REQ-AES-151",
+    "OUT-REQ-AES-152",
+    "OUT-REQ-AES-153",
+    "OUT-REQ-AES-154",
+    "OUT-REQ-AES-155",
+    "OUT-REQ-AES-156",
+    "OUT-REQ-AES-157",
+    "OUT-REQ-AES-158",
+    "OUT-REQ-AES-159"
+  ],
+  "axes": [
+    {
+      "axis": "intent_fidelity",
+      "status": "PASS",
+      "semantic_alignment": {
+        "status": "PASS",
+        "basis": "Actual O-R19-01 raw turn SHA-256 93f33ffdde133ceed50374edeee05903d669d77b5510da23831f110e8c626431 and anchor verbatim text SHA-256 cf15d58d2e24dfb16e25ddab14557b9c6d78fe548fc18411b7f771e41540e795 match TRUSTED-PINS; A-R19-1 quote equals anchor verbatim text equals P-R19-GOAL PRESERVED projection text; projection source_atom_ids is [A-R19-1]."
+      },
+      "atom_to_projection": {
+        "A-R19-1": "P-R19-GOAL"
+      },
+      "basis": "Anchor/atom/projection text reconciles exactly to Owner raw turn; PA recomputes ledger digest and enforces lossy Owner-fragment + semantic-review receipt; stale-digest and fresh-digest forged narrowed bundles both fail validate_bundle_v1 and CLI."
+    },
+    {
+      "axis": "source_authority",
+      "status": "PASS",
+      "basis": "PA validate_intent_ledger requires/recomputes canonical ledger_digest and rejects mismatch; verified explicit anchors checked against trusted pins/raw bytes; lossy projections require fragment in verified Owner raw text and matching semantic review receipt binding projection_id, actual ledger_digest and verdict."
+    },
+    {
+      "axis": "scope_completeness",
+      "status": "PASS",
+      "basis": "159 REQ / 238 DAG / 315 AC / 159 trace; 29 outcomes / 87 cases; 64 findings present and synchronized across FINDINGS.json, R19-GAP-REGISTER.json and R19-AUDIT-REPORT.md."
+    },
+    {
+      "axis": "requirements_traceability",
+      "status": "PASS",
+      "basis": "REQ-AES-148 digest/lossy authority enforced by PA; AC-AES-253/298 now supported by no-PYTHONPATH installed E2E with PA compiler-v1/assure-v1/delivery-v1 install+verify-install plus AES doctor/closure and CKRS intent; 87-case oracle receipts valid."
+    },
+    {
+      "axis": "dag_integrity",
+      "status": "PASS",
+      "basis": "validate_r19.py ok=true with 238 DAG rows, no cycle/dependency/ownership errors; loop audit RCC checks pass."
+    },
+    {
+      "axis": "acceptance_oracle",
+      "status": "PASS",
+      "basis": "87 unique exact pytest function nodes across 54 existing files covering 29 outcomes; all 87 raw receipts exist, hash-match ledger, exit 0, match oracle nodes/binding digests."
+    },
+    {
+      "axis": "architecture_contracts",
+      "status": "PASS",
+      "basis": "PA-to-AES bundle intent gate fails closed on stale digest and forgeable lossy projection; r19 full-scope evaluator accepts r19 ledger inputs and fails closed without review/pins."
+    },
+    {
+      "axis": "tool_realization",
+      "status": "PASS",
+      "basis": "229 named tools retained (229 unique ids); all 29 REQ-AES-131..159 map to existing tool ids (35 tools updated vs r14); r14 registry/coverage bytes unchanged; r19 TOOL-COVERAGE.md includes additive mapping and Anti-degradation section."
+    },
+    {
+      "axis": "jit_context",
+      "status": "PASS",
+      "basis": "Recomputed loop audit: 8/8 active tools; T118 considered 14, invoked 9, not_triggered 5, blocked 0; EDL IMPROVED; structural-only ceiling honored (can_accept_mission=false)."
+    },
+    {
+      "axis": "governance_cr",
+      "status": "PASS",
+      "basis": "64-entry register complete and synchronized; L2-02/L2-08/RV-02/RV-03 statuses align with verified evidence; non-remediated entries explicitly classified; external host blocker documented; no open code blockers. Minor stale wording advisory only."
+    },
+    {
+      "axis": "security_secrets",
+      "status": "PASS",
+      "basis": "Post-mount secret scan findings=[] findings_count=0, 7439 files and 4359 zip members scanned, exact_token_check=CHECKED."
+    },
+    {
+      "axis": "native_host_honesty",
+      "status": "PASS",
+      "basis": "Both E2E harnesses genuinely unset PYTHONPATH, use packaged AES/PA/CKRS CLI wrappers, and execute PA assure-v1 plus delivery-v1 install/verify-install; both independently re-ran ok=true with escape=[] and CKRS intent ok/semantic_pass false; summary.json ok=true, pythonpath=null, pythonpath_unset=true, six chain true."
+    },
+    {
+      "axis": "delivery_release",
+      "status": "PASS",
+      "basis": "Release ZIP SHA-256 785332ec..., 5435285 bytes, 704 members, 704/704 parity with plugin-dist and release-pin; 4/4 upgrade SHA256SUMS verify; manifest 3156 files clean; mount readback 704/58/60/62 exact; release notes no ACCEPT preclaim."
+    },
+    {
+      "axis": "full_scope",
+      "status": "PASS",
+      "basis": "evaluate_execution(scope, oracle, ledger, {}, binding, root=AES, require_review=False) -> ok=true FULL_SCOPE_ACCEPTED errors=[] remaining_outcomes=[]; all digests recomputed and match binding; empty review fails closed pending sealed review."
+    },
+    {
+      "axis": "upgrade_preservation",
+      "status": "PASS",
+      "basis": "r14/r16/r17/r18 tree digests reproduce sealed MIRROR-SYNC values (34/84/102/110 files); git status clean under all four historical paths."
+    },
+    {
+      "axis": "source_reverse",
+      "status": "PASS",
+      "basis": "Plan/snapshot/oracle/ledger/binding/ZIP/mirror hashes and 87 raw receipts resolve and match; r19 validator ok; r17 historical replay error_count=78 as expected."
+    },
+    {
+      "axis": "drift",
+      "status": "PASS",
+      "basis": "Release notes no ACCEPT preclaim; CLOSEOUT references r19 review paths and marks evidence/v1/review historical; AMBP r19 README states 15-class; plugin-dist runtime matches current src/scripts/AMBP byte-for-byte."
+    },
+    {
+      "axis": "feasibility",
+      "status": "PASS",
+      "basis": "Documented r19 commands reproduce; both installed E2E harnesses rerun ok=true; packaged extracted ZIP script rc 0/ok=true; temp/short-path and long-path delivery work; bare gate default and duplicate runtime copy remain advisories."
+    },
+    {
+      "axis": "single_owner",
+      "status": "PASS",
+      "basis": "r19 ownership/DAG validation green; one documented writer per repo; no open ownerless conflict found."
+    },
+    {
+      "axis": "residual_gaps",
+      "status": "PASS",
+      "basis": "L2-02/L2-08/RV-02/RV-03 verified fixed with reproducible evidence; remaining items are explicitly mitigated/documented/advisory and not mislabeled blocking residuals."
+    }
+  ]
+}

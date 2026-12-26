@@ -1,0 +1,658 @@
+...............................FF...FF.F...F.F.......................... [ 13%]
+........................................................................ [ 26%]
+..FFFF.................................................................. [ 39%]
+.....FFFFFF............................................................. [ 52%]
+.........F.............................................................. [ 65%]
+........................................................................ [ 78%]
+...s..............................................s..................... [ 91%]
+..............................................                           [100%]
+================================== FAILURES ===================================
+____________________________ test_req_157_positive ____________________________
+
+    def test_req_157_positive():
+        rec = _module().validate(root=REPO)
+>       _assert_r17_historical_superseded(rec)
+
+v1\tests\test_ambp_r17_validation.py:54: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+rec = {'schema_version': 1, 'kind': 'AES_AMBP_R17_SELF_CHECK', 'ok': False, 'status': 'FAIL_CLOSED', ...}
+
+    def _assert_r17_historical_superseded(rec):
+        """r17's immutable baseline stays PLANNED; r18 closes the 78 ACs.
+    
+        Once the owner-repo tests exist, the historical r17 validator is expected
+        to report exactly the 78 PLANNED_TEST_ALREADY_EXISTS items.  All other
+        r17 checks and the additive r18 closure receipt must still be green.
+        """
+        errs = _errors(rec)
+>       assert rec["ok"] is False and len(errs) == 78
+E       AssertionError: assert (False is False and 136 == 78)
+E        +  where 136 = len(['conflict_blocker_workstream:WORKSTREAM_EVIDENCE_REF_MISSING:R0-01:evidence_ref:research/aes-v1.0.0-fullstack-microre...E_REF_MISSING:R0-03:implementation_ref:research/aes-v1.0.0-fullstack-microrefactor-2026-12-23/research-report.md', ...])
+
+v1\tests\test_ambp_r17_validation.py:41: AssertionError
+____________________________ test_req_157_negative ____________________________
+
+    def test_req_157_negative():
+        mod = _module()
+        with tempfile.TemporaryDirectory(prefix="r17-neg-main-") as td:
+            root = Path(td)
+            for name, fn, expected in [
+                ("bundle_metadata_redigest", mod._mutate_bundle_metadata_redigest, "BUNDLE_METADATA_DRIFT"),
+                ("evidence_payload_tamper", mod._mutate_evidence_payload_tamper, "SOURCE_MANIFEST_HASH_MISMATCH"),
+                ("anchor_provenance", mod._mutate_anchor_provenance_consistent, "OWNER_ANCHORS_TRUSTED_PIN_MISMATCH"),
+                ("attachment", mod._mutate_attachment_hash, "ATTACHMENT_HASH_MISMATCH"),
+                ("oracle", mod._mutate_oracle_testnode, "ORACLE_CASE_FIELD_DRIFT"),
+                ("source_manifest", mod._mutate_source_manifest_entry, "SOURCE_MANIFEST_HASH_MISMATCH"),
+                ("trace_swap", mod._mutate_r14_trace_swap, "TRACE_AC_MAPPING_MISMATCH"),
+            ]:
+                d = _copy_r17(root / name)
+                fn(d)
+                rec = mod.validate(root=REPO, r17_dir=d)
+                assert rec["ok"] is False, name
+>               assert any(expected in e for e in _errors(rec)), (name, _errors(rec)[:6])
+E               AssertionError: ('attachment', ['conflict_blocker_workstream:WORKSTREAM_EVIDENCE_REF_MISSING:R0-01:evidence_ref:research/aes-v1.0.0-fu...DENCE_REF_MISSING:R0-03:implementation_ref:research/aes-v1.0.0-fullstack-microrefactor-2026-12-23/research-report.md'])
+E               assert False
+E                +  where False = any(<generator object test_req_157_negative.<locals>.<genexpr> at 0x000002BAA3956960>)
+
+v1\tests\test_ambp_r17_validation.py:82: AssertionError
+_____________________________ test_req_158_audit ______________________________
+
+    def test_req_158_audit():
+        mod = _module()
+        rec = mod.validate(root=REPO)
+>       _assert_r17_historical_superseded(rec)
+
+v1\tests\test_ambp_r17_validation.py:157: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+rec = {'schema_version': 1, 'kind': 'AES_AMBP_R17_SELF_CHECK', 'ok': False, 'status': 'FAIL_CLOSED', ...}
+
+    def _assert_r17_historical_superseded(rec):
+        """r17's immutable baseline stays PLANNED; r18 closes the 78 ACs.
+    
+        Once the owner-repo tests exist, the historical r17 validator is expected
+        to report exactly the 78 PLANNED_TEST_ALREADY_EXISTS items.  All other
+        r17 checks and the additive r18 closure receipt must still be green.
+        """
+        errs = _errors(rec)
+>       assert rec["ok"] is False and len(errs) == 78
+E       AssertionError: assert (False is False and 136 == 78)
+E        +  where 136 = len(['conflict_blocker_workstream:WORKSTREAM_EVIDENCE_REF_MISSING:R0-01:evidence_ref:research/aes-v1.0.0-fullstack-microre...E_REF_MISSING:R0-03:implementation_ref:research/aes-v1.0.0-fullstack-microrefactor-2026-12-23/research-report.md', ...])
+
+v1\tests\test_ambp_r17_validation.py:41: AssertionError
+____________________________ test_req_159_positive ____________________________
+
+    def test_req_159_positive():
+        mod = _module()
+        rec = mod.validate(root=REPO)
+>       _assert_r17_historical_superseded(rec)
+
+v1\tests\test_ambp_r17_validation.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+rec = {'schema_version': 1, 'kind': 'AES_AMBP_R17_SELF_CHECK', 'ok': False, 'status': 'FAIL_CLOSED', ...}
+
+    def _assert_r17_historical_superseded(rec):
+        """r17's immutable baseline stays PLANNED; r18 closes the 78 ACs.
+    
+        Once the owner-repo tests exist, the historical r17 validator is expected
+        to report exactly the 78 PLANNED_TEST_ALREADY_EXISTS items.  All other
+        r17 checks and the additive r18 closure receipt must still be green.
+        """
+        errs = _errors(rec)
+>       assert rec["ok"] is False and len(errs) == 78
+E       AssertionError: assert (False is False and 136 == 78)
+E        +  where 136 = len(['conflict_blocker_workstream:WORKSTREAM_EVIDENCE_REF_MISSING:R0-01:evidence_ref:research/aes-v1.0.0-fullstack-microre...E_REF_MISSING:R0-03:implementation_ref:research/aes-v1.0.0-fullstack-microrefactor-2026-12-23/research-report.md', ...])
+
+v1\tests\test_ambp_r17_validation.py:41: AssertionError
+_____________________________ test_req_159_audit ______________________________
+
+    def test_req_159_audit():
+        mod = _module()
+        rec = mod.validate(root=REPO)
+>       _assert_r17_historical_superseded(rec)
+
+v1\tests\test_ambp_r17_validation.py:215: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+rec = {'schema_version': 1, 'kind': 'AES_AMBP_R17_SELF_CHECK', 'ok': False, 'status': 'FAIL_CLOSED', ...}
+
+    def _assert_r17_historical_superseded(rec):
+        """r17's immutable baseline stays PLANNED; r18 closes the 78 ACs.
+    
+        Once the owner-repo tests exist, the historical r17 validator is expected
+        to report exactly the 78 PLANNED_TEST_ALREADY_EXISTS items.  All other
+        r17 checks and the additive r18 closure receipt must still be green.
+        """
+        errs = _errors(rec)
+>       assert rec["ok"] is False and len(errs) == 78
+E       AssertionError: assert (False is False and 136 == 78)
+E        +  where 136 = len(['conflict_blocker_workstream:WORKSTREAM_EVIDENCE_REF_MISSING:R0-01:evidence_ref:research/aes-v1.0.0-fullstack-microre...E_REF_MISSING:R0-03:implementation_ref:research/aes-v1.0.0-fullstack-microrefactor-2026-12-23/research-report.md', ...])
+
+v1\tests\test_ambp_r17_validation.py:41: AssertionError
+________ test_installed_cache_selects_pinned_ckrs_and_rejects_old_tree ________
+
+tmp_path = WindowsPath('C:/Users/user/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{dffb6ba3-0027-4b74-8afa-41ee64f59d26}/Temp/pytest-of-user/pytest-0/test_installed_cache_selects_p0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002BAA27A6C50>
+
+    def test_installed_cache_selects_pinned_ckrs_and_rejects_old_tree(tmp_path, monkeypatch):
+        versions = _lock_versions()
+        home = _pin_home(tmp_path, monkeypatch)
+        cache = home / ".codex" / "plugins" / "cache"
+>       old = _make_ckrs(cache / "ckrs-local" / "ckrs" / "0.6.0", "0.6.0")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+v1\tests\test_inner_chain_runtime_resolution.py:109: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v1\tests\test_inner_chain_runtime_resolution.py:46: in _make_ckrs
+    _write(scripts / "knowledge_v1.py", f"# {marker}\n")
+v1\tests\test_inner_chain_runtime_resolution.py:32: in _write
+    path.write_text(text, encoding="utf-8", newline="\n")
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1078: in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/user/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{dffb6ba3-0027-4b74-8afa-41e.../test_installed_cache_selects_p0/home/.codex/plugins/cache/ckrs-local/ckrs/0.6.0/scripts/ckrs_runtime/knowledge_v1.py')
+mode = 'w', buffering = -1, encoding = 'utf-8', errors = None, newline = '\n'
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\user\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{dffb6ba3-0027-4b74-8afa-41ee64f59d26}\\Temp\\pytest-of-user\\pytest-0\\test_installed_cache_selects_p0\\home\\.codex\\plugins\\cache\\ckrs-local\\ckrs\\0.6.0\\scripts\\ckrs_runtime\\knowledge_v1.py'
+
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_______________ test_installed_cache_finds_packaged_pa_runtime ________________
+
+self = WindowsPath('C:/Users/user/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{dffb6ba3-0027-4b74-8afa-41e...ser/pytest-0/test_installed_cache_finds_pac0/home/.codex/plugins/cache/pa-ases-local/pa-ases-blueprint-compiler/0.3.0')
+mode = 511, parents = True, exist_ok = True
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [WinError 206] 檔名或副檔名太長。: 'C:\\Users\\user\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{dffb6ba3-0027-4b74-8afa-41ee64f59d26}\\Temp\\pytest-of-user\\pytest-0\\test_installed_cache_finds_pac0\\home\\.codex\\plugins\\cache\\pa-ases-local\\pa-ases-blueprint-compiler\\0.3.0'
+
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1116: FileNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = WindowsPath('C:/Users/user/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{dffb6ba3-0027-4b74-8afa-41ee64f59d26}/Temp/pytest-of-user/pytest-0/test_installed_cache_finds_pac0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002BAA3F33B50>
+
+    def test_installed_cache_finds_packaged_pa_runtime(tmp_path, monkeypatch):
+        versions = _lock_versions()
+        home = _pin_home(tmp_path, monkeypatch)
+        cache = home / ".codex" / "plugins" / "cache"
+>       _make_pa_plugin(
+            cache / "pa-ases-local" / "pa-ases-blueprint-compiler" / "0.3.0",
+            "0.3.0",
+            marker="stale",
+        )
+
+v1\tests\test_inner_chain_runtime_resolution.py:133: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v1\tests\test_inner_chain_runtime_resolution.py:51: in _make_pa_plugin
+    _write(
+v1\tests\test_inner_chain_runtime_resolution.py:31: in _write
+    path.parent.mkdir(parents=True, exist_ok=True)
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1121: in mkdir
+    self.mkdir(mode, parents=False, exist_ok=exist_ok)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/user/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{dffb6ba3-0027-4b74-8afa-41e...ser/pytest-0/test_installed_cache_finds_pac0/home/.codex/plugins/cache/pa-ases-local/pa-ases-blueprint-compiler/0.3.0')
+mode = 511, parents = False, exist_ok = True
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           FileNotFoundError: [WinError 206] 檔名或副檔名太長。: 'C:\\Users\\user\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{dffb6ba3-0027-4b74-8afa-41ee64f59d26}\\Temp\\pytest-of-user\\pytest-0\\test_installed_cache_finds_pac0\\home\\.codex\\plugins\\cache\\pa-ases-local\\pa-ases-blueprint-compiler\\0.3.0'
+
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1116: FileNotFoundError
+__________ test_req_139_negative_missing_and_workspace_path_rejected __________
+
+tmp_path = WindowsPath('C:/Users/user/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{dffb6ba3-0027-4b74-8afa-41ee64f59d26}/Temp/pytest-of-user/pytest-0/test_req_139_negative_missing_0')
+
+    def test_req_139_negative_missing_and_workspace_path_rejected(tmp_path):
+>       installed = e2e.prepare_installed_root(tmp_path)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+v1\tests\test_req_139_negative.py:16: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v1\tests\intent_fidelity_e2e_support.py:70: in prepare_installed_root
+    aes_meta = _safe_extract(zips["aes"], installed)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+v1\tests\intent_fidelity_e2e_support.py:33: in _safe_extract
+    target.write_bytes(zf.read(info))
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1067: in write_bytes
+    with self.open(mode='wb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/user/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{dffb6ba3-0027-4b74-8afa-41e...test_req_139_negative_missing_0/installed/aes/runtime/AMBP/r12/history/bundle/packs/04-implementation-verification.md')
+mode = 'wb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\user\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{dffb6ba3-0027-4b74-8afa-41ee64f59d26}\\Temp\\pytest-of-user\\pytest-0\\test_req_139_negative_missing_0\\installed\\aes\\runtime\\AMBP\\r12\\history\\bundle\\packs\\04-implementation-verification.md'
+
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+____________________________ test_req_139_negative ____________________________
+
+tmp_path = WindowsPath('C:/Users/user/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{dffb6ba3-0027-4b74-8afa-41ee64f59d26}/Temp/pytest-of-user/pytest-0/test_req_139_negative0')
+
+    def test_req_139_negative(tmp_path):
+>       test_req_139_negative_missing_and_workspace_path_rejected(tmp_path)
+
+v1\tests\test_req_139_negative.py:34: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v1\tests\test_req_139_negative.py:16: in test_req_139_negative_missing_and_workspace_path_rejected
+    installed = e2e.prepare_installed_root(tmp_path)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+v1\tests\intent_fidelity_e2e_support.py:70: in prepare_installed_root
+    aes_meta = _safe_extract(zips["aes"], installed)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+v1\tests\intent_fidelity_e2e_support.py:33: in _safe_extract
+    target.write_bytes(zf.read(info))
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1067: in write_bytes
+    with self.open(mode='wb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/user/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{dffb6ba3-0027-4b74-8afa-41e...0/test_req_139_negative0/installed/aes/runtime/AMBP/r16/evidence/research-run/lanes/push/readback-followup-stdout.txt')
+mode = 'wb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\user\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{dffb6ba3-0027-4b74-8afa-41ee64f59d26}\\Temp\\pytest-of-user\\pytest-0\\test_req_139_negative0\\installed\\aes\\runtime\\AMBP\\r16\\evidence\\research-run\\lanes\\push\\readback-followup-stdout.txt'
+
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_____________ test_req_139_positive_installed_only_four_artifacts _____________
+
+tmp_path = WindowsPath('C:/Users/user/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{dffb6ba3-0027-4b74-8afa-41ee64f59d26}/Temp/pytest-of-user/pytest-0/test_req_139_positive_installe0')
+
+    def test_req_139_positive_installed_only_four_artifacts(tmp_path):
+>       rec = e2e.run_installed_e2e(tmp_path)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+v1\tests\test_req_139_positive.py:15: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v1\tests\intent_fidelity_e2e_support.py:142: in run_installed_e2e
+    installed = Path(override_root).resolve() if override_root else prepare_installed_root(tmp_path)
+                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+v1\tests\intent_fidelity_e2e_support.py:70: in prepare_installed_root
+    aes_meta = _safe_extract(zips["aes"], installed)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+v1\tests\intent_fidelity_e2e_support.py:33: in _safe_extract
+    target.write_bytes(zf.read(info))
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1067: in write_bytes
+    with self.open(mode='wb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/user/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{dffb6ba3-0027-4b74-8afa-41e...test_req_139_positive_installe0/installed/aes/runtime/AMBP/r12/history/bundle/packs/04-implementation-verification.md')
+mode = 'wb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\user\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{dffb6ba3-0027-4b74-8afa-41ee64f59d26}\\Temp\\pytest-of-user\\pytest-0\\test_req_139_positive_installe0\\installed\\aes\\runtime\\AMBP\\r12\\history\\bundle\\packs\\04-implementation-verification.md'
+
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+____________________________ test_req_139_positive ____________________________
+
+tmp_path = WindowsPath('C:/Users/user/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{dffb6ba3-0027-4b74-8afa-41ee64f59d26}/Temp/pytest-of-user/pytest-0/test_req_139_positive0')
+
+    def test_req_139_positive(tmp_path):
+>       test_req_139_positive_installed_only_four_artifacts(tmp_path)
+
+v1\tests\test_req_139_positive.py:25: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v1\tests\test_req_139_positive.py:15: in test_req_139_positive_installed_only_four_artifacts
+    rec = e2e.run_installed_e2e(tmp_path)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+v1\tests\intent_fidelity_e2e_support.py:142: in run_installed_e2e
+    installed = Path(override_root).resolve() if override_root else prepare_installed_root(tmp_path)
+                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+v1\tests\intent_fidelity_e2e_support.py:70: in prepare_installed_root
+    aes_meta = _safe_extract(zips["aes"], installed)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+v1\tests\intent_fidelity_e2e_support.py:33: in _safe_extract
+    target.write_bytes(zf.read(info))
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1067: in write_bytes
+    with self.open(mode='wb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/user/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{dffb6ba3-0027-4b74-8afa-41e...0/test_req_139_positive0/installed/aes/runtime/AMBP/r16/evidence/research-run/lanes/push/readback-followup-stdout.txt')
+mode = 'wb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\user\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{dffb6ba3-0027-4b74-8afa-41ee64f59d26}\\Temp\\pytest-of-user\\pytest-0\\test_req_139_positive0\\installed\\aes\\runtime\\AMBP\\r16\\evidence\\research-run\\lanes\\push\\readback-followup-stdout.txt'
+
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+________ test_req_154_negative_missing_or_tampered_installed_artifact _________
+
+tmp_path = WindowsPath('C:/Users/user/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{dffb6ba3-0027-4b74-8afa-41ee64f59d26}/Temp/pytest-of-user/pytest-0/test_req_154_negative_missing_0')
+
+    def test_req_154_negative_missing_or_tampered_installed_artifact(tmp_path):
+>       installed = e2e.prepare_installed_root(tmp_path)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+v1\tests\test_req_154_negative.py:16: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v1\tests\intent_fidelity_e2e_support.py:70: in prepare_installed_root
+    aes_meta = _safe_extract(zips["aes"], installed)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+v1\tests\intent_fidelity_e2e_support.py:33: in _safe_extract
+    target.write_bytes(zf.read(info))
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1067: in write_bytes
+    with self.open(mode='wb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/user/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{dffb6ba3-0027-4b74-8afa-41e...test_req_154_negative_missing_0/installed/aes/runtime/AMBP/r12/history/bundle/packs/04-implementation-verification.md')
+mode = 'wb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\user\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{dffb6ba3-0027-4b74-8afa-41ee64f59d26}\\Temp\\pytest-of-user\\pytest-0\\test_req_154_negative_missing_0\\installed\\aes\\runtime\\AMBP\\r12\\history\\bundle\\packs\\04-implementation-verification.md'
+
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+__________ test_req_154_negative_symlink_workspace_fallback_rejected __________
+
+tmp_path = WindowsPath('C:/Users/user/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{dffb6ba3-0027-4b74-8afa-41ee64f59d26}/Temp/pytest-of-user/pytest-0/test_req_154_negative_symlink_0')
+
+    def test_req_154_negative_symlink_workspace_fallback_rejected(tmp_path):
+>       installed = e2e.prepare_installed_root(tmp_path)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+v1\tests\test_req_154_negative.py:25: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v1\tests\intent_fidelity_e2e_support.py:70: in prepare_installed_root
+    aes_meta = _safe_extract(zips["aes"], installed)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+v1\tests\intent_fidelity_e2e_support.py:33: in _safe_extract
+    target.write_bytes(zf.read(info))
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1067: in write_bytes
+    with self.open(mode='wb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/user/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{dffb6ba3-0027-4b74-8afa-41e...test_req_154_negative_symlink_0/installed/aes/runtime/AMBP/r12/history/bundle/packs/04-implementation-verification.md')
+mode = 'wb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\user\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{dffb6ba3-0027-4b74-8afa-41ee64f59d26}\\Temp\\pytest-of-user\\pytest-0\\test_req_154_negative_symlink_0\\installed\\aes\\runtime\\AMBP\\r12\\history\\bundle\\packs\\04-implementation-verification.md'
+
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+____________ test_req_154_negative_no_grant_never_claims_published ____________
+
+tmp_path = WindowsPath('C:/Users/user/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{dffb6ba3-0027-4b74-8afa-41ee64f59d26}/Temp/pytest-of-user/pytest-0/test_req_154_negative_no_grant0')
+
+    def test_req_154_negative_no_grant_never_claims_published(tmp_path):
+>       rec = e2e.run_installed_e2e(tmp_path)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+v1\tests\test_req_154_negative.py:41: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v1\tests\intent_fidelity_e2e_support.py:142: in run_installed_e2e
+    installed = Path(override_root).resolve() if override_root else prepare_installed_root(tmp_path)
+                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+v1\tests\intent_fidelity_e2e_support.py:70: in prepare_installed_root
+    aes_meta = _safe_extract(zips["aes"], installed)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+v1\tests\intent_fidelity_e2e_support.py:33: in _safe_extract
+    target.write_bytes(zf.read(info))
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1067: in write_bytes
+    with self.open(mode='wb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/user/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{dffb6ba3-0027-4b74-8afa-41e...test_req_154_negative_no_grant0/installed/aes/runtime/AMBP/r12/history/bundle/packs/04-implementation-verification.md')
+mode = 'wb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\user\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{dffb6ba3-0027-4b74-8afa-41ee64f59d26}\\Temp\\pytest-of-user\\pytest-0\\test_req_154_negative_no_grant0\\installed\\aes\\runtime\\AMBP\\r12\\history\\bundle\\packs\\04-implementation-verification.md'
+
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+____________________________ test_req_154_negative ____________________________
+
+tmp_path = WindowsPath('C:/Users/user/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{dffb6ba3-0027-4b74-8afa-41ee64f59d26}/Temp/pytest-of-user/pytest-0/test_req_154_negative0')
+
+    def test_req_154_negative(tmp_path):
+>       test_req_154_negative_missing_or_tampered_installed_artifact(tmp_path)
+
+v1\tests\test_req_154_negative.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v1\tests\test_req_154_negative.py:16: in test_req_154_negative_missing_or_tampered_installed_artifact
+    installed = e2e.prepare_installed_root(tmp_path)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+v1\tests\intent_fidelity_e2e_support.py:70: in prepare_installed_root
+    aes_meta = _safe_extract(zips["aes"], installed)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+v1\tests\intent_fidelity_e2e_support.py:33: in _safe_extract
+    target.write_bytes(zf.read(info))
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1067: in write_bytes
+    with self.open(mode='wb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/user/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{dffb6ba3-0027-4b74-8afa-41e...0/test_req_154_negative0/installed/aes/runtime/AMBP/r16/evidence/research-run/lanes/push/readback-followup-stdout.txt')
+mode = 'wb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\user\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{dffb6ba3-0027-4b74-8afa-41ee64f59d26}\\Temp\\pytest-of-user\\pytest-0\\test_req_154_negative0\\installed\\aes\\runtime\\AMBP\\r16\\evidence\\research-run\\lanes\\push\\readback-followup-stdout.txt'
+
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+_______________ test_req_154_positive_installed_only_roundtrip ________________
+
+tmp_path = WindowsPath('C:/Users/user/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{dffb6ba3-0027-4b74-8afa-41ee64f59d26}/Temp/pytest-of-user/pytest-0/test_req_154_positive_installe0')
+
+    def test_req_154_positive_installed_only_roundtrip(tmp_path):
+>       rec = e2e.run_installed_e2e(tmp_path)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+v1\tests\test_req_154_positive.py:15: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v1\tests\intent_fidelity_e2e_support.py:142: in run_installed_e2e
+    installed = Path(override_root).resolve() if override_root else prepare_installed_root(tmp_path)
+                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+v1\tests\intent_fidelity_e2e_support.py:70: in prepare_installed_root
+    aes_meta = _safe_extract(zips["aes"], installed)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+v1\tests\intent_fidelity_e2e_support.py:33: in _safe_extract
+    target.write_bytes(zf.read(info))
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1067: in write_bytes
+    with self.open(mode='wb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/user/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{dffb6ba3-0027-4b74-8afa-41e...test_req_154_positive_installe0/installed/aes/runtime/AMBP/r12/history/bundle/packs/04-implementation-verification.md')
+mode = 'wb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\user\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{dffb6ba3-0027-4b74-8afa-41ee64f59d26}\\Temp\\pytest-of-user\\pytest-0\\test_req_154_positive_installe0\\installed\\aes\\runtime\\AMBP\\r12\\history\\bundle\\packs\\04-implementation-verification.md'
+
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+____________________________ test_req_154_positive ____________________________
+
+tmp_path = WindowsPath('C:/Users/user/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{dffb6ba3-0027-4b74-8afa-41ee64f59d26}/Temp/pytest-of-user/pytest-0/test_req_154_positive0')
+
+    def test_req_154_positive(tmp_path):
+>       test_req_154_positive_installed_only_roundtrip(tmp_path)
+
+v1\tests\test_req_154_positive.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+v1\tests\test_req_154_positive.py:15: in test_req_154_positive_installed_only_roundtrip
+    rec = e2e.run_installed_e2e(tmp_path)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+v1\tests\intent_fidelity_e2e_support.py:142: in run_installed_e2e
+    installed = Path(override_root).resolve() if override_root else prepare_installed_root(tmp_path)
+                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+v1\tests\intent_fidelity_e2e_support.py:70: in prepare_installed_root
+    aes_meta = _safe_extract(zips["aes"], installed)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+v1\tests\intent_fidelity_e2e_support.py:33: in _safe_extract
+    target.write_bytes(zf.read(info))
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1067: in write_bytes
+    with self.open(mode='wb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('C:/Users/user/AppData/Local/Packages/OpenAI.Codex_2p2nqsd0c76g0/AC/#!sandbox.{dffb6ba3-0027-4b74-8afa-41e...0/test_req_154_positive0/installed/aes/runtime/AMBP/r16/evidence/research-run/lanes/push/readback-followup-stdout.txt')
+mode = 'wb', buffering = -1, encoding = None, errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\user\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\AC\\#!sandbox.{dffb6ba3-0027-4b74-8afa-41ee64f59d26}\\Temp\\pytest-of-user\\pytest-0\\test_req_154_positive0\\installed\\aes\\runtime\\AMBP\\r16\\evidence\\research-run\\lanes\\push\\readback-followup-stdout.txt'
+
+C:\Users\user\AppData\Local\Programs\Python\Python311\Lib\pathlib.py:1044: FileNotFoundError
+___________________ test_ci_workflow_and_readback_contract ____________________
+
+    def test_ci_workflow_and_readback_contract():
+        wf = (ROOT / ".github/workflows/validate.yml").read_text(encoding="utf-8")
+        assert "AES_CKRS_TEST_ROOT" in wf and "validate-manifest" not in wf or "verify-manifest" in wf
+        assert "persist-credentials: false" in wf
+        assert wf.index("verify-manifest") < wf.index(".deps/AES-CKRS")
+        receipt = json.loads((ROOT / "evidence/r11/RELEASE-RECEIPT.json").read_text(encoding="utf-8"))
+        assert receipt["claim_ceiling"] == "TEST_ENV_ONLY"
+        assert receipt["host_authenticity_verified"] is False
+        assert receipt["install_probe"] == "PASS_TREE_MATCH_LKG_PRESENT"
+        assert receipt["manifest_verification"] == "BUILT_LAST_THEN_VERIFIED_BY_CLI"
+        probe = json.loads((ROOT / "evidence/r11/install-probe.json").read_text(encoding="utf-8"))
+        assert probe["tree_match"] is True and probe["lkg_present"] is True
+        manifest = json.loads((ROOT / "DELIVERY-MANIFEST.json").read_text(encoding="utf-8"))
+        for row in manifest["files"]:
+            if row["path"].startswith(("evidence/r11/full-scope/", "evidence/r14/full-scope/")) or row["path"] in (
+                    "evidence/r11/pytest-aes.txt", "evidence/r11/loop-audit.json",
+                    "evidence/r12/pytest-aes.txt", "evidence/r12/loop-audit.json"):
+                assert (ROOT / row["path"]).is_file(), row["path"]
+                continue  # mutable test outputs refreshed after the final run
+            p = ROOT / row["path"]
+>           assert p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest() == row["sha256"], row["path"]
+E           AssertionError: evidence/v1/audits/drift.json
+E           assert (True and '58e4947884f7...eb7a031a8f2d6' == '0a72b71d3eca...aee086874e09f'
+E            +  where True = is_file()
+E            +    where is_file = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/AES/evidence/v1/audits/drift.json').is_file
+E             
+E             - 0a72b71d3eca900760ce505e1387f41c7f47ce1cf2cfea4343aaee086874e09f
+E             + 58e4947884f70a6aeacf7c7aec00541e7d5a20ca0dfaadfc733eb7a031a8f2d6)
+
+tests\test_ambp_r11_upgrade.py:734: AssertionError
+=========================== short test summary info ===========================
+FAILED v1/tests/test_ambp_r17_validation.py::test_req_157_positive - Assertio...
+FAILED v1/tests/test_ambp_r17_validation.py::test_req_157_negative - Assertio...
+FAILED v1/tests/test_ambp_r17_validation.py::test_req_158_audit - AssertionEr...
+FAILED v1/tests/test_ambp_r17_validation.py::test_req_159_positive - Assertio...
+FAILED v1/tests/test_ambp_r17_validation.py::test_req_159_audit - AssertionEr...
+FAILED v1/tests/test_inner_chain_runtime_resolution.py::test_installed_cache_selects_pinned_ckrs_and_rejects_old_tree
+FAILED v1/tests/test_inner_chain_runtime_resolution.py::test_installed_cache_finds_packaged_pa_runtime
+FAILED v1/tests/test_req_139_negative.py::test_req_139_negative_missing_and_workspace_path_rejected
+FAILED v1/tests/test_req_139_negative.py::test_req_139_negative - FileNotFoun...
+FAILED v1/tests/test_req_139_positive.py::test_req_139_positive_installed_only_four_artifacts
+FAILED v1/tests/test_req_139_positive.py::test_req_139_positive - FileNotFoun...
+FAILED v1/tests/test_req_154_negative.py::test_req_154_negative_missing_or_tampered_installed_artifact
+FAILED v1/tests/test_req_154_negative.py::test_req_154_negative_symlink_workspace_fallback_rejected
+FAILED v1/tests/test_req_154_negative.py::test_req_154_negative_no_grant_never_claims_published
+FAILED v1/tests/test_req_154_negative.py::test_req_154_negative - FileNotFoun...
+FAILED v1/tests/test_req_154_positive.py::test_req_154_positive_installed_only_roundtrip
+FAILED v1/tests/test_req_154_positive.py::test_req_154_positive - FileNotFoun...
+FAILED tests/test_ambp_r11_upgrade.py::test_ci_workflow_and_readback_contract

@@ -1,0 +1,344 @@
+........................................................................ [ 12%]
+........................................................................ [ 25%]
+........................................................................ [ 38%]
+............................................FF.F.......................F [ 51%]
+...............F.....................sF.FF.............................. [ 64%]
+........................................................................ [ 77%]
+.........s..............................................s............... [ 90%]
+....................................................                     [100%]
+================================== FAILURES ===================================
+_______________________ test_r10_loop_audit_integrated ________________________
+
+    def test_r10_loop_audit_integrated():
+        if not _has_external_anchor():
+            pytest.skip("external detached trust anchor is not provisioned in this environment")
+        r14_ev = ROOT / "evidence" / "r19"
+        audit = json.loads(_text(r14_ev / "loop-audit.json"))
+        assert audit["kind"] == "AES_LOOP_AUDIT_RECEIPT"
+        assert audit["ok"] is True and audit["status"] == "STRUCTURAL_PASS_ONLY"
+        assert audit["errors"] == [] and audit["revision"] == AMBP_REVISION
+        assert audit["version"] == __version__
+        assert set(audit["checks"]) == {"dop", "rcc", "trc", "jit", "edl", "fsoc"}
+        assert all(v["ok"] is True for v in audit["checks"].values())
+        assert audit["purpose"] == "PERSONAL_PRIVATE_COMMUNITY"
+        assert audit["owner_decision_required"] == []
+        assert audit["checks"]["rcc"]["requirements"] == 159
+        assert audit["checks"]["rcc"]["tasks"] == 238 and audit["checks"]["rcc"]["cases"] == 315
+        assert audit["checks"]["trc"]["tools"] == 8 and audit["checks"]["trc"]["active"] == 8
+        # live CLI
+>       r = _cli("loop", "status")
+            ^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_ambp_r10_upgrade.py:267: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+expect = 0, args = ('loop', 'status')
+
+    def _cli(*args, expect=0):
+        env = dict(os.environ)
+        env["PYTHONPATH"] = str(ROOT / "src")
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
+        env["PYTHONUTF8"] = "1"
+        proc = subprocess.run([sys.executable, "-B", "-m", "aes", *args], cwd=str(ROOT),
+                              capture_output=True, text=True, encoding="utf-8", env=env, timeout=90)
+>       assert proc.returncode == expect, f"rc={proc.returncode} out={proc.stdout} err={proc.stderr}"
+E       AssertionError: rc=1 out={
+E           "ok": false,
+E           "status": "FAIL_CLOSED",
+E           "kind": "AES_LOOP_AUDIT_RECEIPT",
+E           "checks": {
+E             "dop": true,
+E             "rcc": true,
+E             "trc": true,
+E             "jit": true,
+E             "edl": true,
+E             "fsoc": false
+E           },
+E           "errors": [
+E             "FSOC:ANCHOR:ANCHOR_CANDIDATE_MISMATCH",
+E             "FSOC:ANCHOR:ANCHOR_PLUGIN_TREE_MISMATCH",
+E             "FSOC:ANCHOR:ANCHOR_RAW_SET_MISMATCH",
+E             "FSOC:ANCHOR:ANCHOR_RELEASE_MISMATCH",
+E             "FSOC:ANCHOR:ANCHOR_TCB_MISMATCH:scripts/r16_installed_only_e2e.py",
+E             "FSOC:ANCHOR:ANCHOR_TCB_MISMATCH:scripts/verify_release_readback.py",
+E             "FSOC:ANCHOR:ANCHOR_TCB_MISMATCH:src/aes/full_scope.py",
+E             "FSOC:ANCHOR:ANCHOR_ZIP_TREE_MISMATCH",
+E             "FSOC:SUBJECT_TREE_DIGEST_MISMATCH"
+E           ],
+E           "purpose": "PERSONAL_PRIVATE_COMMUNITY",
+E           "owner_decision_required": []
+E         }
+E          err=
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe', '-B', '-m', 'aes', ...E_DIGEST_MISMATCH"\n  ],\n  "purpose": "PERSONAL_PRIVATE_COMMUNITY",\n  "owner_decision_required": []\n}\n', stderr='').returncode
+
+tests\test_ambp_r10_upgrade.py:48: AssertionError
+_______________________ test_r10_loop_audit_fail_closed _______________________
+
+tmp_path = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/tmp/pa-acl-clean3/aes-pt3/test_r10_loop_audit_fail_close0')
+
+    def test_r10_loop_audit_fail_closed(tmp_path):
+        if not _has_external_anchor():
+            pytest.skip("external detached trust anchor is not provisioned in this environment")
+        base = loop_audit.audit_loop(ROOT)
+>       assert base["ok"] is True
+E       assert False is True
+
+tests\test_ambp_r10_upgrade.py:301: AssertionError
+__________________________ test_r10_dop_and_no_hold ___________________________
+
+    def test_r10_dop_and_no_hold():
+        if not _has_external_anchor():
+            pytest.skip("external detached trust anchor is not provisioned in this environment")
+        forbidden = ("CANDIDATE", "UNVERIFIED", "PLANNED", "HOLD")
+        current_docs = [ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "RELEASE-v1.0.0.md",
+                        AMBP / "GOAL.md", AMBP / "README.md", AMBP / "MASTER-BLUEPRINT.md",
+                        ROOT / "core" / "profiles" / "aes-joint.json",
+                        ROOT / "core" / "toolchains" / "r14-toolchain.json",
+                        EV / "capability-routing-decisions.json"]
+        r10 = AMBP / "r10"
+        current_docs += sorted(p for p in r10.rglob("*") if p.is_file())
+        for p in current_docs:
+            t = _text(p)
+            for token in forbidden:
+                assert not re.search(r"\b" + token + r"\b", t), f"{token} found in {p}"
+        prof = load_profile(ROOT)
+        assert prof["purpose"]["id"] == "PERSONAL_PRIVATE_COMMUNITY"
+        assert prof["toolchain"]["all_required"] == "QUALIFIED_ACTIVE_CONSUMED"
+        assert prof["toolchain"]["registry"] == "core/toolchains/r14-toolchain.json"
+        rows = closure.read_cases(AMBP / "acceptance" / "cases.tsv")[0]
+        assert len(rows) == 228
+        assert all(r["status"] in ("PASS_TESTED", "DOC_CONTRACT_TESTED") for r in rows)
+        # DOP optional items are never blocking/decisions
+>       r = _cli("loop", "status")
+            ^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_ambp_r10_upgrade.py:399: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+expect = 0, args = ('loop', 'status')
+
+    def _cli(*args, expect=0):
+        env = dict(os.environ)
+        env["PYTHONPATH"] = str(ROOT / "src")
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
+        env["PYTHONUTF8"] = "1"
+        proc = subprocess.run([sys.executable, "-B", "-m", "aes", *args], cwd=str(ROOT),
+                              capture_output=True, text=True, encoding="utf-8", env=env, timeout=90)
+>       assert proc.returncode == expect, f"rc={proc.returncode} out={proc.stdout} err={proc.stderr}"
+E       AssertionError: rc=1 out={
+E           "ok": false,
+E           "status": "FAIL_CLOSED",
+E           "kind": "AES_LOOP_AUDIT_RECEIPT",
+E           "checks": {
+E             "dop": true,
+E             "rcc": true,
+E             "trc": true,
+E             "jit": true,
+E             "edl": true,
+E             "fsoc": false
+E           },
+E           "errors": [
+E             "FSOC:ANCHOR:ANCHOR_CANDIDATE_MISMATCH",
+E             "FSOC:ANCHOR:ANCHOR_PLUGIN_TREE_MISMATCH",
+E             "FSOC:ANCHOR:ANCHOR_RAW_SET_MISMATCH",
+E             "FSOC:ANCHOR:ANCHOR_RELEASE_MISMATCH",
+E             "FSOC:ANCHOR:ANCHOR_TCB_MISMATCH:scripts/r16_installed_only_e2e.py",
+E             "FSOC:ANCHOR:ANCHOR_TCB_MISMATCH:scripts/verify_release_readback.py",
+E             "FSOC:ANCHOR:ANCHOR_TCB_MISMATCH:src/aes/full_scope.py",
+E             "FSOC:ANCHOR:ANCHOR_ZIP_TREE_MISMATCH",
+E             "FSOC:SUBJECT_TREE_DIGEST_MISMATCH"
+E           ],
+E           "purpose": "PERSONAL_PRIVATE_COMMUNITY",
+E           "owner_decision_required": []
+E         }
+E          err=
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe', '-B', '-m', 'aes', ...E_DIGEST_MISMATCH"\n  ],\n  "purpose": "PERSONAL_PRIVATE_COMMUNITY",\n  "owner_decision_required": []\n}\n', stderr='').returncode
+
+tests\test_ambp_r10_upgrade.py:48: AssertionError
+_____________________ test_loop_audit_is_structural_only ______________________
+
+    def test_loop_audit_is_structural_only():
+        from aes import trust_anchors
+        if not trust_anchors.anchor_path().is_file():
+            pytest.skip("external detached trust anchor is not provisioned in this environment")
+        r = loop_audit.audit_loop(ROOT)
+>       assert r["ok"] is True and r["status"] == "STRUCTURAL_PASS_ONLY"
+E       assert (False is True)
+
+tests\test_ambp_r11_upgrade.py:511: AssertionError
+___________________ test_ci_workflow_and_readback_contract ____________________
+
+    def test_ci_workflow_and_readback_contract():
+        wf = (ROOT / ".github/workflows/validate.yml").read_text(encoding="utf-8")
+        assert "AES_CKRS_TEST_ROOT" in wf and "validate-manifest" not in wf or "verify-manifest" in wf
+        assert "persist-credentials: false" in wf
+        assert wf.index("verify-manifest") < wf.index(".deps/AES-CKRS")
+        receipt = json.loads((ROOT / "evidence/r11/RELEASE-RECEIPT.json").read_text(encoding="utf-8"))
+        assert receipt["claim_ceiling"] == "TEST_ENV_ONLY"
+        assert receipt["host_authenticity_verified"] is False
+        assert receipt["install_probe"] == "PASS_TREE_MATCH_LKG_PRESENT"
+        assert receipt["manifest_verification"] == "BUILT_LAST_THEN_VERIFIED_BY_CLI"
+        probe = json.loads((ROOT / "evidence/r11/install-probe.json").read_text(encoding="utf-8"))
+        assert probe["tree_match"] is True and probe["lkg_present"] is True
+        manifest = json.loads((ROOT / "DELIVERY-MANIFEST.json").read_text(encoding="utf-8"))
+        for row in manifest["files"]:
+            if row["path"].startswith(("evidence/r11/full-scope/", "evidence/r14/full-scope/")) or row["path"] in (
+                    "evidence/r11/pytest-aes.txt", "evidence/r11/loop-audit.json",
+                    "evidence/r12/pytest-aes.txt", "evidence/r12/loop-audit.json"):
+                assert (ROOT / row["path"]).is_file(), row["path"]
+                continue  # mutable test outputs refreshed after the final run
+            p = ROOT / row["path"]
+>           assert p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest() == row["sha256"], row["path"]
+E           AssertionError: scripts/r16_installed_only_e2e.py
+E           assert (True and 'b58b8c77a1f4...229e48b6fdec4' == 'bfa21ecf70b6...624f4abf1c589'
+E            +  where True = is_file()
+E            +    where is_file = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/AES/scripts/r16_installed_only_e2e.py').is_file
+E             
+E             - bfa21ecf70b69fef3962c6abf4a9b41c730dfcd3fc4e01ee925624f4abf1c589
+E             + b58b8c77a1f487d51c75a3bc9bb7655150a1ef85e52c6cb77be229e48b6fdec4)
+
+tests\test_ambp_r11_upgrade.py:735: AssertionError
+____________ test_r12_external_trust_anchor_rejects_reseal_tamper _____________
+
+    def test_r12_external_trust_anchor_rejects_reseal_tamper():
+        from aes import trust_anchors
+        ap = trust_anchors.anchor_path()
+        if not ap.is_file():
+            pytest.skip("external trust anchor is provisioned after the oracle run")
+        anchor = json.loads(ap.read_text(encoding="utf-8"))
+        if anchor.get("revision") != AMBP_REVISION or anchor.get("product_version") != __version__:
+            pytest.skip("historical sealed anchor is preserved; current r19 anchor is covered by r19 evidence")
+        scope = json.loads((ROOT / "AMBP/full_scope/scope.json").read_text(encoding="utf-8"))
+        oracle = json.loads((ROOT / "AMBP/full_scope/oracle-lock.json").read_text(encoding="utf-8"))
+        ledger = json.loads((ROOT / "evidence/r14/full-scope/ledger.json").read_text(encoding="utf-8"))
+        binding = json.loads((ROOT / "evidence/r14/full-scope/binding.json").read_text(encoding="utf-8"))
+        kw = dict(scope_digest=full_scope.scope_digest(scope),
+                  oracle_digest=full_scope.oracle_digest(oracle), ledger=ledger,
+                  ledger_digest_val=full_scope.ledger_digest(ledger), binding=binding,
+                  review=None, require_review=False,
+                  subject_digest=binding["subject_digest"],
+                  cases_sha256=_sha(ROOT / "AMBP/acceptance/cases.tsv"),
+                  sources_sha256=scope["source_manifest_sha256"])
+>       assert trust_anchors.verify(anchor, ROOT, **kw) == []
+E       AssertionError: assert ['ANCHOR_CAND..._sha256', ...] == []
+E         
+E         Left contains 14 more items, first extra item: 'ANCHOR_CANDIDATE_MISMATCH'
+E         Use -v to get more diff
+
+tests\test_ambp_r12_upgrade.py:922: AssertionError
+__________ test_r12_anchor_root_mode_explicit_and_no_marker_fallback __________
+
+tamper_copy = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/r12cand_og6tunkp/c')
+
+    def test_r12_anchor_root_mode_explicit_and_no_marker_fallback(tamper_copy):
+        """FSAR-R12-50: snapshot/repo layout is declared in the anchor, never
+        inferred from deletable markers or .git; deleting harness files cannot
+        switch to a weaker fallback."""
+        from aes import trust_anchors
+        ap = trust_anchors.anchor_path()
+        if not ap.is_file():
+            pytest.skip("external trust anchor is provisioned after the oracle run")
+        anchor = json.loads(ap.read_text(encoding="utf-8"))
+        if anchor.get("revision") != AMBP_REVISION or anchor.get("product_version") != __version__:
+            pytest.skip("historical sealed anchor is preserved; current r19 anchor is covered by r19 evidence")
+        mode = anchor.get("root_mode")
+        assert mode in ("snapshot", "repo")
+        dst = tamper_copy
+        scope = json.loads((ROOT / "AMBP/full_scope/scope.json").read_text(encoding="utf-8"))
+        oracle = json.loads((ROOT / "AMBP/full_scope/oracle-lock.json").read_text(encoding="utf-8"))
+        ledger = json.loads((ROOT / "evidence/r14/full-scope/ledger.json").read_text(encoding="utf-8"))
+        binding = json.loads((ROOT / "evidence/r14/full-scope/binding.json").read_text(encoding="utf-8"))
+        scope_d = full_scope.scope_digest(scope)
+        oracle_d = full_scope.oracle_digest(oracle)
+        if mode == "snapshot":
+            # FSAR-R12-50 composite: delete all three root harness files, create
+            # .git, copy MANIFEST bytes to the evidence fallback path.
+            man_bytes = (dst / "MANIFEST.json").read_bytes()
+            for name in ("MANIFEST.json", "snapshot-MANIFEST.json", "REVIEW-BRIEF.json"):
+                p = dst / name
+                if p.exists():
+                    p.unlink()
+            (dst / ".git").mkdir()
+            fb = dst / "evidence/r14/full-scope/snapshot-MANIFEST.json"
+            fb.parent.mkdir(parents=True, exist_ok=True)
+            fb.write_bytes(man_bytes)
+            ev = full_scope.evaluate_execution(scope, oracle, ledger, None, binding,
+                                               root=dst, require_review=False)
+            assert ev["ok"] is False and ev["status"] == "FAIL_CLOSED"
+            for code in ("SNAPSHOT_MANIFEST_MISSING",
+                         "ANCHOR_SNAPSHOT_HARNESS_MISSING:MANIFEST.json",
+                         "ANCHOR_SNAPSHOT_HARNESS_MISSING:snapshot-MANIFEST.json",
+                         "ANCHOR_SNAPSHOT_HARNESS_MISSING:REVIEW-BRIEF.json"):
+                assert code in ev["errors"], (code, ev["errors"])
+            # Even with require_review=True AND a test-only anchor review pin that
+            # matches a supplied review, the deleted harness still fails closed.
+            pinned = copy.deepcopy(anchor)
+            pinned["review"] = {"review_digest": "a" * 64, "raw_sha256": "b" * 64,
+                                "reviewer_context_id": "fsar-test-only"}
+            fake_review = {"review_digest": "a" * 64, "raw_sha256": "b" * 64,
+                           "reviewer_context_id": "fsar-test-only",
+                           "snapshot_digest": anchor["snapshot"]["snapshot_digest"]}
+            a_errs = trust_anchors.verify(
+                pinned, dst, scope_digest=scope_d, oracle_digest=oracle_d,
+                ledger=ledger, ledger_digest_val=full_scope.ledger_digest(ledger),
+                binding=binding, review=fake_review, require_review=True,
+                subject_digest=binding["subject_digest"],
+                cases_sha256=_sha(ROOT / "AMBP/acceptance/cases.tsv"),
+                sources_sha256=scope["source_manifest_sha256"])
+            for code in ("ANCHOR_SNAPSHOT_HARNESS_MISSING:MANIFEST.json",
+                         "ANCHOR_SNAPSHOT_HARNESS_MISSING:snapshot-MANIFEST.json",
+                         "ANCHOR_SNAPSHOT_HARNESS_MISSING:REVIEW-BRIEF.json"):
+                assert code in a_errs, (code, a_errs)
+            ev2 = full_scope.evaluate_execution(scope, oracle, ledger, None, binding,
+                                                root=dst, require_review=True)
+            assert ev2["ok"] is False
+            la = loop_audit.audit_loop(dst)
+            assert la["ok"] is False and la["status"] == "FAIL_CLOSED"
+            assert "FSOC:SNAPSHOT_MANIFEST_MISSING" in la["errors"], la["errors"]
+            assert any("ANCHOR_SNAPSHOT_HARNESS_MISSING" in e for e in la["errors"])
+        else:
+            # repo layout: requires real .git and forbids root-level snapshot
+            # harness files so the repo cannot impersonate a frozen snapshot.
+            (dst / ".git").mkdir()
+            base = full_scope.evaluate_execution(scope, oracle, ledger, None, binding,
+                                                 root=dst, require_review=False)
+>           assert base["ok"] is True and base["status"] == "FULL_SCOPE_ACCEPTED", base.get("errors")
+E           AssertionError: ['ANCHOR_CANDIDATE_MISMATCH', 'ANCHOR_PLUGIN_TREE_MISMATCH', 'ANCHOR_RELEASE_MISMATCH', 'ANCHOR_TCB_MISMATCH:scripts/full_scope_gate.py', 'ANCHOR_TCB_MISMATCH:src/aes/__init__.py', 'ANCHOR_TCB_MISMATCH:src/aes/binding_v1.py', ...]
+E           assert (False is True)
+
+tests\test_ambp_r12_upgrade.py:1063: AssertionError
+__________ test_r12_loop_audit_recomputes_subject_and_snapshot_rows ___________
+
+tamper_copy = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/r12cand_hcksip_o/c')
+
+    def test_r12_loop_audit_recomputes_subject_and_snapshot_rows(tamper_copy):
+        """FSAR-R12-51: loop_audit must recompute the candidate subject tree and
+        validate snapshot MANIFEST rows/coverage, not trust binding self-reports."""
+        from aes import trust_anchors
+        ap = trust_anchors.anchor_path()
+        if not ap.is_file():
+            pytest.skip("external trust anchor is provisioned after the oracle run")
+        anchor = json.loads(ap.read_text(encoding="utf-8"))
+        if anchor.get("revision") != AMBP_REVISION or anchor.get("product_version") != __version__:
+            pytest.skip("historical sealed anchor is preserved; current r19 anchor is covered by r19 evidence")
+        mode = anchor.get("root_mode")
+        assert mode in ("snapshot", "repo")
+        dst = tamper_copy
+        if mode == "repo":
+            (dst / ".git").mkdir()
+        base = loop_audit.audit_loop(dst)
+>       assert base["ok"] is True and base["status"] == "STRUCTURAL_PASS_ONLY"
+E       assert (False is True)
+
+tests\test_ambp_r12_upgrade.py:1090: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_ambp_r10_upgrade.py::test_r10_loop_audit_integrated - Asser...
+FAILED tests/test_ambp_r10_upgrade.py::test_r10_loop_audit_fail_closed - asse...
+FAILED tests/test_ambp_r10_upgrade.py::test_r10_dop_and_no_hold - AssertionEr...
+FAILED tests/test_ambp_r11_upgrade.py::test_loop_audit_is_structural_only - a...
+FAILED tests/test_ambp_r11_upgrade.py::test_ci_workflow_and_readback_contract
+FAILED tests/test_ambp_r12_upgrade.py::test_r12_external_trust_anchor_rejects_reseal_tamper
+FAILED tests/test_ambp_r12_upgrade.py::test_r12_anchor_root_mode_explicit_and_no_marker_fallback
+FAILED tests/test_ambp_r12_upgrade.py::test_r12_loop_audit_recomputes_subject_and_snapshot_rows

@@ -1,0 +1,91 @@
+{
+  "artifacts": [
+    {
+      "bytes": 5407645,
+      "file": "aes-1.1.1-plugin.zip",
+      "name": "aes",
+      "sha256": "582d0e6578cf91f1893228a1d546d0b80fb4f4d587bcb0dad6563e7a86aa5fd2"
+    },
+    {
+      "bytes": 168727,
+      "file": "pa-ases-blueprint-compiler-0.6.1-r19-20261226.zip",
+      "name": "pa-ases-blueprint-compiler",
+      "sha256": "10c830e72f806c95f613c66eeeb7da011dc1df6c2381f5f697475f7308b75df7"
+    },
+    {
+      "bytes": 170132,
+      "file": "pa-ases-fde-stack-0.5.1-r19-20261226.zip",
+      "name": "pa-ases-fde-stack",
+      "sha256": "625cb95415c25a41205a1e80c425d703a6fed2a2356a3fc622181b4ed1155693"
+    },
+    {
+      "bytes": 281009,
+      "file": "ckrs-0.8.1-skills-plugin.zip",
+      "name": "ckrs",
+      "sha256": "566e693e5da2931e2c302888614ba48292cf8cb83d10b8316651379eccc76322"
+    }
+  ],
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "commands": [
+    {
+      "argv": [
+        "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-B",
+        "-m",
+        "aes",
+        "version"
+      ],
+      "exit": 0,
+      "label": "aes-version",
+      "stderr": "",
+      "stdout": "{\n  \"ok\": true,\n  \"product\": \"AES\",\n  \"version\": \"1.1.1\",\n  \"ambp_revision\": \"2026.12.26-r19-fullstack-audit-remediation\",\n  \"profile\": \"aes-joint\",\n  \"python\": \"3.11.9\"\n}\n"
+    },
+    {
+      "argv": [
+        "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-B",
+        "-m",
+        "pa_ases",
+        "--help"
+      ],
+      "exit": 0,
+      "label": "pa-help",
+      "stderr": "",
+      "stdout": "usage: pa-ases [-h] [--version]\n               {compile,revise,import,execute,status,bundle-info,assure-readiness,assure-run,assure-consume,poc0-accept,poc0,deliver,chain,case,adapter,doctor,oirp-discover,oirp-check,rca-record,rca-handoff,reconcile,oirp-v1,compiler-v1,sbb-v1,fde-v1,delivery-v1,assure-v1}\n               ...\n\nPA-ASES GPT 首版私人工具\n\npositional arguments:\n  {compile,revise,import,execute,status,bundle-info,assure-readiness,assure-run,assure-consume,poc0-accept,poc0,deliver,chain,case,adapter,doctor,oirp-discover,oirp-check,rca-record,rca-handoff,reconcile,oirp-v1,compiler-v1,sbb-v1,fde-v1,delivery-v1,assure-v1}\n    compile             DISCOVERY + COMPILE 產生四 PACK 與 bundle\n    revise              以 vN 產生 vN+1 候選\n    import              驗證並匯入 bundle\n    execute             執行原生 DAG 切片\n    status              讀回 checkpoints\n    bundle-info         讀回 bundle 摘要\n    assure-readiness    切片開工前的 readiness 檢查\n    assure-run          在本地執行 thin exact set（TEST_ENV_ONLY）\n    assure-consume      消費者獨立重判 receipt\n    poc0-accept         跑 PoC0 P0-01..50 全部案例（本機）\n    poc0                PoC0 文件庫\n    deliver             私人發行、安裝與回復\n    chain               跑最薄 B3 真鏈\n    case                執行單一 thin case\n    adapter             宿主能力探針\n    doctor              唯讀檢查 handoff 狀態\n    oirp-discover       OIRP DISCOVERY preview（嚴格 role、可 partial）\n    oirp-check          OIRP 反向閉合與 admission 檢查\n    rca-record          記錄 RCA failure evidence 與分診\n    rca-handoff         產生最小 RCA fix handoff（不改 oracle）\n    reconcile           對帳 UNKNOWN 任務並記錄依據\n    oirp-v1             canonical OIRP v1 ingest and digest\n    compiler-v1         canonical six-payload bundle and compile-path receipt\n    sbb-v1              canonical shared SBB decision validation\n    fde-v1              canonical bounded RCA or nine-gate receipt\n    delivery-v1         canonical SHA256SUMS/ZIP install/readback/LKG\n    assure-v1           canonical A1/A2 pytest summary parser\n\noptions:\n  -h, --help            show this help message and exit\n  --version             show program's version number and exit\n"
+    },
+    {
+      "argv": [
+        "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-B",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\r19-e2e\\installed\\ckrs\\scripts\\ckrs.py",
+        "version"
+      ],
+      "exit": 0,
+      "label": "ckrs-version",
+      "stderr": "",
+      "stdout": "{\n  \"ok\": true,\n  \"schema_version\": 1,\n  \"name\": \"ckrs\",\n  \"version\": \"0.8.1\",\n  \"runtime_version\": \"0.8.1\",\n  \"manifest_version\": \"0.8.1\",\n  \"runtime_module_version\": \"0.8.1\",\n  \"runtime_module_sha256\": \"c9cb109121e72a29bab909f0048716bd79a0ca2d2ba6fe405480ce66c74b2311\",\n  \"plugin_root\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\tmp\\\\r19-e2e\\\\installed\\\\ckrs\",\n  \"plugin_manifest_sha256\": \"b6fbc4e89e7ee55b08ed67074fd9a7133d1161848d4657f3d87feab28ecfd0cf\",\n  \"plugin_tree_sha256\": \"cd1d4a52d7493ac8b0e4ebe34bcddcb49e9fcfa37df15fb7f30358a8f558aca1\",\n  \"plugin_identity\": {\n    \"name\": \"ckrs\",\n    \"version\": \"0.8.1\",\n    \"tree_sha256\": \"cd1d4a52d7493ac8b0e4ebe34bcddcb49e9fcfa37df15fb7f30358a8f558aca1\",\n    \"identity_basis\": \"VERSION_AND_CONTENT_TREE_NOT_CACHE_PATH\"\n  },\n  \"schema\": \"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json\",\n  \"entries\": [\n    \"research\",\n    \"knowledge-search\",\n    \"technical-investigation\"\n  ],\n  \"runtime_dependency_on_pa_ases\": false,\n  \"dependency_metadata_source\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\tmp\\\\r19-e2e\\\\installed\\\\ckrs\\\\dependencies.json\",\n  \"release_class\": \"local_construction\",\n  \"foundation_level\": \"CONSTRUCTION_VERIFIED_HOLD_NO_RELEASE\",\n  \"release_status\": \"HOLD_NO_RELEASE\",\n  \"claim_ceiling\": \"TEST_ENV_ONLY\",\n  \"host_authenticity_verified\": false\n}\n"
+    }
+  ],
+  "host_authenticity_verified": false,
+  "installed_root": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\r19-e2e\\installed",
+  "kind": "AES_R16_INSTALLED_ONLY_E2E",
+  "loaded_modules": [
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\r19-e2e\\installed\\aes\\runtime\\src\\aes\\__init__.py",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\r19-e2e\\installed\\pa-ases-fde-stack\\src\\pa_ases\\__init__.py",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\r19-e2e\\installed\\ckrs\\scripts\\ckrs_runtime\\__init__.py",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\r19-e2e\\installed\\aes\\runtime\\src\\aes\\cli.py",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\r19-e2e\\installed\\aes\\runtime\\src\\aes\\intent_binding_v1.py",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\r19-e2e\\installed\\aes\\runtime\\src\\aes\\intent_handoff_v1.py",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\r19-e2e\\installed\\pa-ases-fde-stack\\src\\pa_ases\\oirp_v1.py",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\r19-e2e\\installed\\pa-ases-fde-stack\\src\\pa_ases\\compiler_v1.py",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\r19-e2e\\installed\\ckrs\\scripts\\ckrs_runtime\\knowledge_v1.py"
+  ],
+  "loaded_path_escape": [],
+  "non_workspace_cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\r19-e2e\\non-workspace-cwd",
+  "ok": true,
+  "pythonpath": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\r19-e2e\\installed\\aes\\runtime\\src;C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\r19-e2e\\installed\\pa-ases-fde-stack\\src;C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\r19-e2e\\installed\\ckrs\\scripts",
+  "receipt_digest": "7aa5ace6ddc8160751b9bd5d6c129511e425845c4985d6ac549f5ecfa0dd6ceb",
+  "release_status": "RELEASED_V1_1_1_AMBP_R19_MAIN_LOCAL_TEST_ENV_ONLY",
+  "schema_version": 1,
+  "temp_home": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tmp\\r19-e2e\\home"
+}

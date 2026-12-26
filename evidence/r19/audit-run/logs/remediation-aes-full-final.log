@@ -1,0 +1,124 @@
+........................................................................ [ 12%]
+........................................................................ [ 25%]
+........................................................................ [ 38%]
+........................................................................ [ 51%]
+.....................................sF.F............................... [ 64%]
+........................................................................ [ 77%]
+.........s..............................................s............... [ 90%]
+....................................................                     [100%]
+================================== FAILURES ===================================
+____________ test_r12_external_trust_anchor_rejects_reseal_tamper _____________
+
+    def test_r12_external_trust_anchor_rejects_reseal_tamper():
+        from aes import trust_anchors
+        ap = trust_anchors.anchor_path()
+        if not ap.is_file():
+            pytest.skip("external trust anchor is provisioned after the oracle run")
+        anchor = json.loads(ap.read_text(encoding="utf-8"))
+        if anchor.get("revision") != AMBP_REVISION or anchor.get("product_version") != __version__:
+            pytest.skip("historical sealed anchor is preserved; current r19 anchor is covered by r19 evidence")
+        r19_anchor = "-r19-" in str(anchor.get("revision") or "")
+        scope = json.loads((ROOT / ("AMBP/r19/full_scope/scope.json" if r19_anchor
+                                    else "AMBP/full_scope/scope.json")).read_text(encoding="utf-8"))
+        oracle = json.loads((ROOT / ("AMBP/r19/full_scope/oracle-lock.json" if r19_anchor
+                                     else "AMBP/full_scope/oracle-lock.json")).read_text(encoding="utf-8"))
+        ev_round = "r19" if r19_anchor else "r14"
+        ledger = json.loads((ROOT / f"evidence/{ev_round}/full-scope/ledger.json").read_text(encoding="utf-8"))
+        binding = json.loads((ROOT / f"evidence/{ev_round}/full-scope/binding.json").read_text(encoding="utf-8"))
+        kw = dict(scope_digest=full_scope.scope_digest(scope),
+                  oracle_digest=full_scope.oracle_digest(oracle), ledger=ledger,
+                  ledger_digest_val=full_scope.ledger_digest(ledger), binding=binding,
+                  review=None, require_review=False,
+                  subject_digest=binding["subject_digest"],
+                  cases_sha256=_sha(ROOT / "AMBP/acceptance/cases.tsv"),
+                  sources_sha256=scope["source_manifest_sha256"])
+>       assert trust_anchors.verify(anchor, ROOT, **kw) == []
+E       AssertionError: assert ['ANCHOR_CONT...cases_sha256'] == []
+E         
+E         Left contains one more item: 'ANCHOR_CONTRACT_MISMATCH:cases_sha256'
+E         Use -v to get more diff
+
+tests\test_ambp_r12_upgrade.py:926: AssertionError
+__________ test_r12_anchor_root_mode_explicit_and_no_marker_fallback __________
+
+tamper_copy = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/r12cand_7vt2kwoc/c')
+
+    def test_r12_anchor_root_mode_explicit_and_no_marker_fallback(tamper_copy):
+        """FSAR-R12-50: snapshot/repo layout is declared in the anchor, never
+        inferred from deletable markers or .git; deleting harness files cannot
+        switch to a weaker fallback."""
+        from aes import trust_anchors
+        ap = trust_anchors.anchor_path()
+        if not ap.is_file():
+            pytest.skip("external trust anchor is provisioned after the oracle run")
+        anchor = json.loads(ap.read_text(encoding="utf-8"))
+        if anchor.get("revision") != AMBP_REVISION or anchor.get("product_version") != __version__:
+            pytest.skip("historical sealed anchor is preserved; current r19 anchor is covered by r19 evidence")
+        mode = anchor.get("root_mode")
+        assert mode in ("snapshot", "repo")
+        dst = tamper_copy
+        scope = json.loads((ROOT / "AMBP/full_scope/scope.json").read_text(encoding="utf-8"))
+        oracle = json.loads((ROOT / "AMBP/full_scope/oracle-lock.json").read_text(encoding="utf-8"))
+        ledger = json.loads((ROOT / "evidence/r14/full-scope/ledger.json").read_text(encoding="utf-8"))
+        binding = json.loads((ROOT / "evidence/r14/full-scope/binding.json").read_text(encoding="utf-8"))
+        scope_d = full_scope.scope_digest(scope)
+        oracle_d = full_scope.oracle_digest(oracle)
+        if mode == "snapshot":
+            # FSAR-R12-50 composite: delete all three root harness files, create
+            # .git, copy MANIFEST bytes to the evidence fallback path.
+            man_bytes = (dst / "MANIFEST.json").read_bytes()
+            for name in ("MANIFEST.json", "snapshot-MANIFEST.json", "REVIEW-BRIEF.json"):
+                p = dst / name
+                if p.exists():
+                    p.unlink()
+            (dst / ".git").mkdir()
+            fb = dst / "evidence/r14/full-scope/snapshot-MANIFEST.json"
+            fb.parent.mkdir(parents=True, exist_ok=True)
+            fb.write_bytes(man_bytes)
+            ev = full_scope.evaluate_execution(scope, oracle, ledger, None, binding,
+                                               root=dst, require_review=False)
+            assert ev["ok"] is False and ev["status"] == "FAIL_CLOSED"
+            for code in ("SNAPSHOT_MANIFEST_MISSING",
+                         "ANCHOR_SNAPSHOT_HARNESS_MISSING:MANIFEST.json",
+                         "ANCHOR_SNAPSHOT_HARNESS_MISSING:snapshot-MANIFEST.json",
+                         "ANCHOR_SNAPSHOT_HARNESS_MISSING:REVIEW-BRIEF.json"):
+                assert code in ev["errors"], (code, ev["errors"])
+            # Even with require_review=True AND a test-only anchor review pin that
+            # matches a supplied review, the deleted harness still fails closed.
+            pinned = copy.deepcopy(anchor)
+            pinned["review"] = {"review_digest": "a" * 64, "raw_sha256": "b" * 64,
+                                "reviewer_context_id": "fsar-test-only"}
+            fake_review = {"review_digest": "a" * 64, "raw_sha256": "b" * 64,
+                           "reviewer_context_id": "fsar-test-only",
+                           "snapshot_digest": anchor["snapshot"]["snapshot_digest"]}
+            a_errs = trust_anchors.verify(
+                pinned, dst, scope_digest=scope_d, oracle_digest=oracle_d,
+                ledger=ledger, ledger_digest_val=full_scope.ledger_digest(ledger),
+                binding=binding, review=fake_review, require_review=True,
+                subject_digest=binding["subject_digest"],
+                cases_sha256=_sha(ROOT / "AMBP/acceptance/cases.tsv"),
+                sources_sha256=scope["source_manifest_sha256"])
+            for code in ("ANCHOR_SNAPSHOT_HARNESS_MISSING:MANIFEST.json",
+                         "ANCHOR_SNAPSHOT_HARNESS_MISSING:snapshot-MANIFEST.json",
+                         "ANCHOR_SNAPSHOT_HARNESS_MISSING:REVIEW-BRIEF.json"):
+                assert code in a_errs, (code, a_errs)
+            ev2 = full_scope.evaluate_execution(scope, oracle, ledger, None, binding,
+                                                root=dst, require_review=True)
+            assert ev2["ok"] is False
+            la = loop_audit.audit_loop(dst)
+            assert la["ok"] is False and la["status"] == "FAIL_CLOSED"
+            assert "FSOC:SNAPSHOT_MANIFEST_MISSING" in la["errors"], la["errors"]
+            assert any("ANCHOR_SNAPSHOT_HARNESS_MISSING" in e for e in la["errors"])
+        else:
+            # repo layout: requires real .git and forbids root-level snapshot
+            # harness files so the repo cannot impersonate a frozen snapshot.
+            (dst / ".git").mkdir()
+            intent_ledger = None
+>           if r19_anchor:
+               ^^^^^^^^^^
+E           NameError: name 'r19_anchor' is not defined
+
+tests\test_ambp_r12_upgrade.py:1066: NameError
+=========================== short test summary info ===========================
+FAILED tests/test_ambp_r12_upgrade.py::test_r12_external_trust_anchor_rejects_reseal_tamper
+FAILED tests/test_ambp_r12_upgrade.py::test_r12_anchor_root_mode_explicit_and_no_marker_fallback

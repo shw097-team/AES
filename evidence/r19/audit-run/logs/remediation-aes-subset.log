@@ -1,0 +1,73 @@
+................................F....................................... [ 53%]
+........................................F......................          [100%]
+================================== FAILURES ===================================
+__________ test_v070_release_metadata_and_historical_bytes_preserved __________
+
+    def test_v070_release_metadata_and_historical_bytes_preserved():
+        assert __version__ == "1.1.1"
+        assert AMBP_REVISION == "2026.12.26-r19-fullstack-audit-remediation"
+        profile = load_profile(ROOT)
+        assert profile["release_status"] == "RELEASED_V1_1_1_AMBP_R19_MAIN_LOCAL_TEST_ENV_ONLY"
+        assert profile["release_tag"] == "v1.1.1"
+        assert profile["claim_status"]["formal_release"] == "RELEASED_V1_1_1_AMBP_R19_MAIN_LOCAL_TEST_ENV_ONLY"
+        assert profile["r2_p8_status"] == "IMPLEMENTED_LOCAL_TESTED"
+        lock = json.loads((ROOT / "core" / "AES.lock.json").read_text(encoding="utf-8"))
+        assert lock["status"] == "RELEASED_V1_1_1_AMBP_R19_MAIN_LOCAL_TEST_ENV_ONLY"
+        aes = lock["components"]["AES"]
+        assert aes["governance_status"] == "AMBP_R19_OWNER_AUTHORIZED"
+        assert aes["release_status"] == "RELEASED_V1_1_1_AMBP_R19_MAIN_LOCAL_TEST_ENV_ONLY"
+        assert aes["release_tag"] == "v1.1.1"
+        assert lock["claim_boundaries"]["formal_release"] == "RELEASED_V1_1_1_AMBP_R19_MAIN_LOCAL_TEST_ENV_ONLY"
+        assert (ROOT / "AMBP" / "OWNER-AUTHORIZATION-2026-12-21-r10.md").is_file()
+        cr = (ROOT / "AMBP" / "governance" / "CR-REGISTER.md").read_text(encoding="utf-8")
+        assert "CR-AES-025" in cr and "R2-P8" in cr
+        assert (ROOT / "RELEASE-v1.0.0.md").is_file()
+        # Historical published ZIP bytes remain immutable.
+        old50 = ROOT / "release" / "aes-0.5.0-plugin.zip"
+        assert old50.stat().st_size == 147580
+        assert hashlib.sha256(old50.read_bytes()).hexdigest() == (
+            "a55bdf8e3a6d1df89b2cdcc6fd2e65b26e627addb1838def474e32ecae17d674"
+        )
+        old60 = ROOT / "release" / "aes-0.6.1-plugin.zip"
+>       assert old60.stat().st_size == 158028
+E       AssertionError: assert 158725 == 158028
+E        +  where 158725 = os.stat_result(st_mode=33206, st_ino=4503599630781698, st_dev=840324663, st_nlink=1, st_uid=0, st_gid=0, st_size=158725, st_atime=1798253011, st_mtime=1797840510, st_ctime=1797840176).st_size
+E        +    where os.stat_result(st_mode=33206, st_ino=4503599630781698, st_dev=840324663, st_nlink=1, st_uid=0, st_gid=0, st_size=158725, st_atime=1798253011, st_mtime=1797840510, st_ctime=1797840176) = stat()
+E        +      where stat = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/AES/release/aes-0.6.1-plugin.zip').stat
+
+tests\test_release_v070.py:38: AssertionError
+___________________ test_ci_workflow_and_readback_contract ____________________
+
+    def test_ci_workflow_and_readback_contract():
+        wf = (ROOT / ".github/workflows/validate.yml").read_text(encoding="utf-8")
+        assert "AES_CKRS_TEST_ROOT" in wf and "validate-manifest" not in wf or "verify-manifest" in wf
+        assert "persist-credentials: false" in wf
+        assert wf.index("verify-manifest") < wf.index(".deps/AES-CKRS")
+        receipt = json.loads((ROOT / "evidence/r11/RELEASE-RECEIPT.json").read_text(encoding="utf-8"))
+        assert receipt["claim_ceiling"] == "TEST_ENV_ONLY"
+        assert receipt["host_authenticity_verified"] is False
+        assert receipt["install_probe"] == "PASS_TREE_MATCH_LKG_PRESENT"
+        assert receipt["manifest_verification"] == "BUILT_LAST_THEN_VERIFIED_BY_CLI"
+        probe = json.loads((ROOT / "evidence/r11/install-probe.json").read_text(encoding="utf-8"))
+        assert probe["tree_match"] is True and probe["lkg_present"] is True
+        manifest = json.loads((ROOT / "DELIVERY-MANIFEST.json").read_text(encoding="utf-8"))
+        for row in manifest["files"]:
+            if row["path"].startswith(("evidence/r11/full-scope/", "evidence/r14/full-scope/")) or row["path"] in (
+                    "evidence/r11/pytest-aes.txt", "evidence/r11/loop-audit.json",
+                    "evidence/r12/pytest-aes.txt", "evidence/r12/loop-audit.json"):
+                assert (ROOT / row["path"]).is_file(), row["path"]
+                continue  # mutable test outputs refreshed after the final run
+            p = ROOT / row["path"]
+>           assert p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest() == row["sha256"], row["path"]
+E           AssertionError: AGENTS.md
+E           assert (True and 'e25717a40d0a...51812bfb278f9' == 'dd9630d79710...ecd834bcbbec2'
+E            +  where True = is_file()
+E            +    where is_file = WindowsPath('C:/Projects/Agent_Workspace/AES_Workspace/AES/AGENTS.md').is_file
+E             
+E             - dd9630d797100175cbcb8b2ab60e943f41a32171521777c0d27ecd834bcbbec2
+E             + e25717a40d0adb17043d916015fafff8424df42a6ffe6b6008251812bfb278f9)
+
+tests\test_ambp_r11_upgrade.py:735: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_release_v070.py::test_v070_release_metadata_and_historical_bytes_preserved
+FAILED tests/test_ambp_r11_upgrade.py::test_ci_workflow_and_readback_contract

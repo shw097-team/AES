@@ -1,0 +1,268 @@
+{
+  "generated_at": "2026-12-26 (Asia/Taipei)",
+  "method": "Read-only static inspection of AES 1.1.2 / AMBP r20 / CKRS 0.9.0 code and contracts with rg -n and line-numbered reads; no code executed, no tests, no git writes. Every anchor is a file:line printed by rg -n or Get-Content during this session. Status vocabulary: EXISTS | PARTIAL | ABSENT | UNKNOWN. Policy pack = per-step PEP/PDP with verdicts auto/escalate/forbid, obligations, budget, receipts (decision_id + policy_digest + rule_id + verdict + prev hash), contract-bound grants, amendment process.",
+  "sources_read": [
+    "AES/src/aes/orchestrator.py",
+    "AES/src/aes/orchestration.py",
+    "AES/src/aes/control_ledger.py",
+    "AES/src/aes/round_guard.py",
+    "AES/src/aes/effects_v2.py",
+    "AES/src/aes/jit_v1.py",
+    "AES/src/aes/research_adapter.py",
+    "AES/src/aes/governance_v1.py",
+    "AES/src/aes/purpose.py",
+    "AES/src/aes/security_v1.py",
+    "AES/src/aes/capability_routing.py",
+    "AES/src/aes/scope_v1.py",
+    "AES/src/aes/host_v1.py",
+    "AES/src/aes/host_adapter.py",
+    "AES/src/aes/full_scope.py",
+    "AES/src/aes/release_gate_r16.py",
+    "AES/src/aes/loop_audit.py",
+    "AES/src/aes/evidence.py",
+    "AES/src/aes/evidence_v1.py",
+    "AES/src/aes/intent_governance_v1.py",
+    "AES/src/aes/trust_anchors.py",
+    "AES/src/aes/v1_audit.py",
+    "AES/src/aes/cli.py",
+    "AES/src/aes/__init__.py",
+    "AES/scripts/full_scope_gate.py",
+    "AES/scripts/release_gate_r16.py",
+    "AES/scripts/secret_scan.py",
+    "AES/core/profiles/aes-joint.json",
+    "AES/core/AES.lock.json",
+    "AES/core/policies/authority.md",
+    "AES/core/policies/effects.md",
+    "AES/core/policies/qualification.md",
+    "AES/core/contracts/aes-vnext.schema.json",
+    "AES/core/contracts/aes-orchestration.schema.json",
+    "AES/plugin-dist/aes/plugin.json",
+    "AES-PA-ASES/plugin-dist/pa-ases-fde-stack/src/pa_ases/gate.py",
+    "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/jit.py",
+    "C:/Users/user/.codex/plugins/cache/aes-fullstack-v112-20261226 (listing + hook grep only)",
+    "research/aes-convergence-ambp-r21-promotion-2026-12-26/candidate/r21-not-admitted (listing + grep only)"
+  ],
+  "grep_terms": [
+    "decision_id", "policy_digest", "policy_ref", "verdict", "escalat", "forbid", "obligation",
+    "pre-tool", "pretool", "pre_tool", "PreToolUse", "hook", "\\bPEP\\b", "\\bPDP\\b", "policy engine",
+    "policy-as-code", "trust_root", "trust.anchor", "hash.chain", "hash_chain", "prev_receipt",
+    "previous_digest", "decision_receipt", "DecisionReceipt", "merkle", "prev_hash", "prev_digest",
+    "budget", "receipt", "lease", "protection_domain", "AES_TASK_RESULT", "verify-grant", "jit-advance",
+    "tasks_max", "wall_seconds_max", "policy pack", "政策包", "policy_pack"
+  ],
+  "grep_counts_src_plus_scripts": {
+    "decision_id": {"hits": 5, "files": 2},
+    "policy_digest": {"hits": 0, "files": 0},
+    "policy_ref": {"hits": 5, "files": 1},
+    "verdict": {"hits": 63, "files": 17},
+    "escalat": {"hits": 0, "files": 0},
+    "forbid": {"hits": 39, "files": 10},
+    "obligation": {"hits": 75, "files": 13},
+    "pre-tool/pretool/pre_tool": {"hits": 0, "files": 0},
+    "hook": {"hits": 0, "files": 0},
+    "PEP/PDP": {"hits": 0, "files": 0},
+    "trust_root": {"hits": 0, "files": 0},
+    "hash.chain": {"hits": 0, "files": 0},
+    "prev_receipt": {"hits": 0, "files": 0},
+    "budget": {"hits": 50, "files": 9},
+    "receipt": {"hits": 935, "files": 47}
+  },
+  "affordances": [
+    {
+      "surface": "orchestrate activate (orchestrator.activate)",
+      "status": "EXISTS",
+      "anchors": ["AES/src/aes/orchestrator.py:111", "AES/src/aes/orchestrator.py:121", "AES/src/aes/orchestrator.py:158", "AES/src/aes/orchestrator.py:172", "AES/src/aes/orchestrator.py:191", "AES/src/aes/orchestrator.py:204", "AES/src/aes/orchestrator.py:228", "AES/src/aes/orchestrator.py:260", "AES/src/aes/orchestrator.py:95"],
+      "existing": ["AES_ACTIVATION_RECEIPT_V2 with canonical digest", "mode/lanes/host_receipt/ckrs_binding validation", "single ACTIVE activation; stale activation superseded and old grants/leases revoked (228-259)", "STOPPED mission rejects activation (222-223)"],
+      "gap": ["no policy_digest or decision receipt in activation", "no rule evaluation; policy pack could only be attached as a new activation-time input"]
+    },
+    {
+      "surface": "orchestrate next / issue_ticket (orchestrator.issue_ticket)",
+      "status": "EXISTS",
+      "anchors": ["AES/src/aes/cli.py:289", "AES/src/aes/cli.py:868", "AES/src/aes/orchestrator.py:367", "AES/src/aes/orchestrator.py:430", "AES/src/aes/orchestrator.py:443", "AES/src/aes/orchestrator.py:447", "AES/src/aes/orchestrator.py:452"],
+      "existing": ["picks first ready task by depends_on/terminal status (407-417)", "DISPATCH_TICKET with single_use_nonce, write_scope, base_commit, expires_at=now+expires_seconds (default 300)", "digest = canonical_digest(ticket_base)"],
+      "gap": ["no policy_digest/decision_id/obligations/allowed_tools in ticket", "no evaluate step before ticket issuance"]
+    },
+    {
+      "surface": "verify_ticket / issue_grant / lane lease TTL",
+      "status": "EXISTS",
+      "anchors": ["AES/src/aes/orchestrator.py:469", "AES/src/aes/orchestrator.py:481", "AES/src/aes/orchestrator.py:507", "AES/src/aes/orchestrator.py:512", "AES/src/aes/orchestrator.py:526", "AES/src/aes/orchestrator.py:549", "AES/src/aes/orchestrator.py:569", "AES/src/aes/orchestrator.py:579"],
+      "existing": ["EXECUTION_GRANT fields: activation/plan/task/lane/role/write_scope/profile/mode/ticket/attempt/issuer/lease/fencing_token/aes_state_db/expires_at", "expires_at = min(ticket.expires_at, now + ttl_seconds default 300)", "LANE_LEASE expiry = grant expires_at, fencing token, heartbeat_at written once", "one active lease per lane and shared_max_active_children cap"],
+      "gap": ["no policy/decision/tool-allowlist/obligation fields on grant or lease", "heartbeat_at never refreshed (no renew API)", "no budget charge attached"]
+    },
+    {
+      "surface": "verify_grant (fresh per-call verification receipt)",
+      "status": "PARTIAL",
+      "anchors": ["AES/src/aes/orchestrator.py:597", "AES/src/aes/orchestrator.py:669", "AES/src/aes/orchestrator.py:670", "AES/src/aes/orchestrator.py:679", "AES/src/aes/orchestrator.py:701", "AES/src/aes/orchestrator.py:708", "AES/src/aes/cli.py:307", "AES/src/aes/cli.py:885", "AES/src/aes/control_ledger.py:174"],
+      "existing": ["re-derives ALLOW/DENY from stored grant/lease/plan/activation/mission state", "writes GRANT_VERIFICATION_RECEIPT (verification_id gv-<hex>, inputs_digest, state_revision, reasons) to grant_verifications", "returns exit_code 0/2; CLI maps exit_code to process exit (cli.py:1101-1106)"],
+      "gap": ["binary ALLOW/DENY only: no auto/escalate/forbid", "no policy_digest, rule_id, obligations, decision_id, prev-hash", "inputs_digest covers only grant_digest/task_id/lane_id/write_scope/state_revision", "AES effect path does not call it (effects_v2 re-implements checks)"]
+    },
+    {
+      "surface": "PA-ASES strict gate invoking AES verify-grant per phase",
+      "status": "EXISTS",
+      "anchors": ["AES-PA-ASES/plugin-dist/pa-ases-fde-stack/src/pa_ases/gate.py:7", "AES-PA-ASES/plugin-dist/pa-ases-fde-stack/src/pa_ases/gate.py:361", "AES-PA-ASES/plugin-dist/pa-ases-fde-stack/src/pa_ases/gate.py:387", "AES-PA-ASES/plugin-dist/pa-ases-fde-stack/src/pa_ases/gate.py:394", "AES-PA-ASES/plugin-dist/pa-ases-fde-stack/src/pa_ases/gate.py:399", "AES-PA-ASES/plugin-dist/pa-ases-fde-stack/src/pa_ases/gate.py:441", "AES-PA-ASES/plugin-dist/pa-ases-fde-stack/src/pa_ases/gate.py:454", "AES-PA-ASES/plugin-dist/pa-ases-fde-stack/src/pa_ases/gate.py:464"],
+      "existing": ["invokes python -B -m aes orchestrate verify-grant at startup/task/effect", "verifies receipt kind+digest and grant/scope/fencing binding", "saves raw receipts under strict/<grant>/<lease>/<attempt>/"],
+      "gap": ["only 3 PA strict phases; not per tool call", "any non-ALLOW or missing field -> AES_VERIFY_GRANT_DENIED, so escalate verdict needs PA contract change", "no policy fields checked"]
+    },
+    {
+      "surface": "orchestrate record-event (orchestrator.record_event)",
+      "status": "EXISTS",
+      "anchors": ["AES/src/aes/orchestrator.py:33", "AES/src/aes/orchestrator.py:711", "AES/src/aes/orchestrator.py:735", "AES/src/aes/orchestrator.py:776", "AES/src/aes/orchestrator.py:784", "AES/src/aes/orchestrator.py:794"],
+      "existing": ["ALLOWED_EVENT_TYPES set; envelope validation", "requires ticket state GRANTED/RESULT_RECORDED and active grant+lease", "HOST_EVENT_VERIFICATION_RECEIPT; HOST_RAW_VERIFIED_LOCAL only under AES_HOST_RAW_ROOT"],
+      "gap": ["no policy verdict/decision receipt associated with events"]
+    },
+    {
+      "surface": "orchestrate record-result (orchestrator.record_result)",
+      "status": "EXISTS",
+      "anchors": ["AES/src/aes/orchestrator.py:831", "AES/src/aes/orchestrator.py:849", "AES/src/aes/orchestrator.py:870", "AES/src/aes/orchestrator.py:873", "AES/src/aes/orchestrator.py:882", "AES/src/aes/orchestrator.py:894", "AES/src/aes/orchestrator.py:443"],
+      "existing": ["requires non-empty JSON object result and sha256 digest", "requires ticket state GRANTED and active grant/lease", "writes task_results + AES_RESULT_RECEIPT"],
+      "gap": ["expected_output_schema AES_TASK_RESULT_V1 is declarative only", "no artifact manifest, no verifier PASS, no decision receipt or obligation evidence required"]
+    },
+    {
+      "surface": "verify_reviewer_receipt / verify_accept",
+      "status": "EXISTS",
+      "anchors": ["AES/src/aes/orchestrator.py:1015", "AES/src/aes/orchestrator.py:1039", "AES/src/aes/orchestrator.py:1048", "AES/src/aes/orchestrator.py:1080", "AES/src/aes/orchestrator.py:1082", "AES/src/aes/orchestrator.py:1090", "AES/src/aes/orchestrator.py:1120", "AES/src/aes/orchestrator.py:1165"],
+      "existing": ["ACCEPTANCE_RECEIPT with verdict ACCEPTED, round_no 1..3, exact_cases, test_raw sha256", "fresh independent reviewer receipt verdict in ACCEPT/ACCEPTED/PASS, read_only/no_repair/fresh_context", "MISSION scope requires full_scope bundle evaluation and registered full_scope_evidence + runner sha256"],
+      "gap": ["acceptance is domain verdict; no policy decision receipt or per-step obligations trail required"]
+    },
+    {
+      "surface": "merge / stop / record_delegation",
+      "status": "EXISTS",
+      "anchors": ["AES/src/aes/orchestrator.py:927", "AES/src/aes/orchestrator.py:932", "AES/src/aes/orchestrator.py:949", "AES/src/aes/orchestrator.py:1311", "AES/src/aes/orchestrator.py:1336"],
+      "existing": ["merge requires delegation evidence_class HOST_RAW_VERIFIED_LOCAL and existing task result; consumes grant and releases lease", "stop sets mission STOPPED and revokes grants/tickets/activation"],
+      "gap": ["no policy check or decision receipt on merge/stop"]
+    },
+    {
+      "surface": "orchestration.py validators and load_profile",
+      "status": "EXISTS",
+      "anchors": ["AES/src/aes/orchestration.py:243", "AES/src/aes/orchestration.py:254", "AES/src/aes/orchestration.py:297", "AES/src/aes/orchestration.py:341", "AES/src/aes/orchestration.py:344", "AES/src/aes/orchestration.py:356", "AES/src/aes/orchestration.py:372", "AES/src/aes/orchestration.py:382", "AES/src/aes/orchestration.py:403", "AES/src/aes/orchestration.py:445", "AES/src/aes/orchestration.py:528", "AES/src/aes/orchestration.py:668", "AES/src/aes/orchestration.py:737", "AES/src/aes/orchestration.py:785", "AES/src/aes/orchestration.py:840", "AES/src/aes/orchestration.py:943"],
+      "existing": ["profile contract with required keys and exact pinned values", "budget tasks_max/wall_seconds_max validated as positive numbers only; tokens literal pinned", "route_mode pure decision helper (not consumed by activation)"],
+      "gap": ["no runtime enforcement of budget.tasks_max/wall_seconds_max", "no policy section/digest; extra profile keys tolerated but unread; claim_status keyset exact"]
+    },
+    {
+      "surface": "round_guard.py (mission/round/strategy/effect state machine)",
+      "status": "EXISTS",
+      "anchors": ["AES/src/aes/round_guard.py:1", "AES/src/aes/round_guard.py:57", "AES/src/aes/round_guard.py:66", "AES/src/aes/round_guard.py:111", "AES/src/aes/round_guard.py:213", "AES/src/aes/round_guard.py:226", "AES/src/aes/round_guard.py:314", "AES/src/aes/round_guard.py:322", "AES/src/aes/round_guard.py:339", "AES/src/aes/round_guard.py:375", "AES/src/aes/round_guard.py:422", "AES/src/aes/round_guard.py:431", "AES/src/aes/round_guard.py:447", "AES/src/aes/round_guard.py:464", "AES/src/aes/round_guard.py:509"],
+      "existing": ["max_rounds 1..3, deadline, goal_key binding", "ACCEPTED requires orchestrator acceptance binding with same digest", "per root_cause strategy cap 2", "effect UNKNOWN blocks, NOT_APPLIED retry max 1, reconcile requires evidence"],
+      "gap": ["no policy evaluation or escalation receipt", "no family/severity notion", "budget only mentioned in docstring line 9"]
+    },
+    {
+      "surface": "effects_v2.py (effect attempts / UNKNOWN / reconcile)",
+      "status": "EXISTS",
+      "anchors": ["AES/src/aes/effects_v2.py:16", "AES/src/aes/effects_v2.py:31", "AES/src/aes/effects_v2.py:48", "AES/src/aes/effects_v2.py:84", "AES/src/aes/effects_v2.py:125", "AES/src/aes/effects_v2.py:159", "AES/src/aes/effects_v2.py:163", "AES/src/aes/effects_v2.py:206", "AES/src/aes/effects_v2.py:225", "AES/src/aes/effects_v2.py:241", "AES/src/aes/effects_v2.py:299"],
+      "existing": ["deterministic effect_id and attempt_id", "grant+lease+activation+current plan validation; round_no must be 1", "UNKNOWN blocks progress; one retry after NOT_APPLIED; reconcile requires evidence_ref", "no_progress_guard pure helper"],
+      "gap": ["no policy verdict/decision receipt/budget charge on begin/complete", "own grant validation path does not emit GRANT_VERIFICATION_RECEIPT"]
+    },
+    {
+      "surface": "jit_v1.py seven-duty routing & policy_ref",
+      "status": "PARTIAL",
+      "anchors": ["AES/src/aes/jit_v1.py:30", "AES/src/aes/jit_v1.py:39", "AES/src/aes/jit_v1.py:49", "AES/src/aes/jit_v1.py:60", "AES/src/aes/jit_v1.py:96", "AES/src/aes/jit_v1.py:102", "AES/src/aes/jit_v1.py:149", "AES/src/aes/jit_v1.py:267", "AES/src/aes/jit_v1.py:277", "AES/src/aes/jit_v1.py:295", "AES/src/aes/jit_v1.py:343", "AES/src/aes/jit_v1.py:744", "AES/src/aes/jit_v1.py:749"],
+      "existing": ["exact-set routing over 7 duties with statuses INVOKED/NOT_TRIGGERED/BLOCKED/SKIPPED_BY_POLICY", "policy_ref free-form string emitted on non-invoked decisions and required non-empty for SKIPPED_BY_POLICY (749)", "budget is only a Context projection field (343-361)", "sealed decision digest"],
+      "gap": ["policy_ref is an opaque label, never resolved to or hashed against a policy document", "offline evaluator, not called by runtime transitions"]
+    },
+    {
+      "surface": "research_adapter.py and CKRS bridges (jit-init; jit-advance)",
+      "status": "EXISTS",
+      "anchors": ["AES/src/aes/research_adapter.py:19", "AES/src/aes/research_adapter.py:38", "AES/src/aes/research_adapter.py:77", "AES/src/aes/research_adapter.py:99", "AES/src/aes/research_adapter.py:106", "AES/src/aes/research_adapter.py:133", "AES/src/aes/ckrs_v050_bridge.py:401", "AES/src/aes/ckrs_v050_bridge.py:484", "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/jit.py:306", "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/jit.py:318"],
+      "existing": ["ckrs_identity verifies version 0.9.0 and plugin tree pin", "spawns ckrs.py brief and ckrs.py jit-init", "policy_binding field equals CKRS identity (not an owner policy)", "CKRS jit-advance supports budget charging flags"],
+      "gap": ["jit-advance never invoked from AES src/scripts", "CKRS plugin-dist has 0 hits for policy_ref/decision_id/policy_digest", "no policy evaluation before research or jit calls"]
+    },
+    {
+      "surface": "governance_v1.py (CR register / CEE / claims / exceptions)",
+      "status": "EXISTS",
+      "anchors": ["AES/src/aes/governance_v1.py:21", "AES/src/aes/governance_v1.py:36", "AES/src/aes/governance_v1.py:42", "AES/src/aes/governance_v1.py:208", "AES/src/aes/governance_v1.py:369", "AES/src/aes/governance_v1.py:525", "AES/src/aes/governance_v1.py:582", "AES/src/aes/governance_v1.py:683", "AES/src/aes/governance_v1.py:710", "AES/src/aes/governance_v1.py:723", "AES/src/aes/governance_v1.py:765", "AES/src/aes/governance_v1.py:850", "AES/src/aes/governance_v1.py:912", "AES/src/aes/governance_v1.py:948"],
+      "existing": ["CR-V1 namespace/count checks, Owner-decision record validation, CEE fixed DESCRIPTIVE_ONLY, forbidden-claim scan, exception expiry validation (cr_id/scope/rollback/expires_at)", "ownership matrix and write-scope exclusivity checks"],
+      "gap": ["document/artifact validators only, not runtime policy control points", "exceptions are validated offline, not enforced at loop steps"]
+    },
+    {
+      "surface": "purpose.py DOP governance route",
+      "status": "EXISTS",
+      "anchors": ["AES/src/aes/purpose.py:5", "AES/src/aes/purpose.py:14", "AES/src/aes/purpose.py:25", "AES/src/aes/purpose.py:28", "AES/src/aes/purpose.py:32", "AES/src/aes/purpose.py:41", "AES/src/aes/purpose.py:45"],
+      "existing": ["pure governance_route(item) -> disposition incl. ADVISORY_NONBLOCKING, BLOCK_AFFECTED_SCOPE, OWNER_DECISION_IF_SCOPE_CHANGES", "owner_decisions filters non-blocking items"],
+      "gap": ["item-dict helper only (CLI purpose check), not invoked by orchestrator/round_guard/effects", "no policy_digest/decision receipt; blocks list not enforced"]
+    },
+    {
+      "surface": "security_v1.py",
+      "status": "EXISTS",
+      "anchors": ["AES/src/aes/security_v1.py:15", "AES/src/aes/security_v1.py:39", "AES/src/aes/security_v1.py:121", "AES/src/aes/security_v1.py:129", "AES/src/aes/security_v1.py:141", "AES/src/aes/security_v1.py:164", "AES/src/aes/security_v1.py:183"],
+      "existing": ["secret scan, argv scan, TLS host allowlist, dependency inventory digest, readback guard, release-grant shape check"],
+      "gap": ["standalone utility checks; no runtime decision point or obligation tracking"]
+    },
+    {
+      "surface": "capability_routing.py 14-capability routing",
+      "status": "EXISTS",
+      "anchors": ["AES/src/aes/capability_routing.py:17", "AES/src/aes/capability_routing.py:19", "AES/src/aes/capability_routing.py:50", "AES/src/aes/capability_routing.py:78", "AES/src/aes/capability_routing.py:134", "AES/src/aes/capability_routing.py:171", "AES/src/aes/capability_routing.py:196"],
+      "existing": ["exact-set decisions over 14 capabilities with statuses incl. SKIPPED_BY_POLICY", "SKIPPED_BY_POLICY needs only reason and non-trigger (no policy_ref)", "verifies raw + consumption receipts and orphan output"],
+      "gap": ["offline verifier not consumed by ticket/grant or any loop step", "no decision digest consumed by runtime"]
+    },
+    {
+      "surface": "scope_v1.py full-scope invariants",
+      "status": "EXISTS",
+      "anchors": ["AES/src/aes/scope_v1.py:11", "AES/src/aes/scope_v1.py:28", "AES/src/aes/scope_v1.py:85", "AES/src/aes/scope_v1.py:118", "AES/src/aes/scope_v1.py:125"],
+      "existing": ["AMBP count no-shrink checks, lineage preservation, thin-control-plane check (owner_count 1, active children 3)"],
+      "gap": ["static document assertions only"]
+    },
+    {
+      "surface": "host_v1.py / host_adapter.py raw evidence trust root and binding",
+      "status": "EXISTS",
+      "anchors": ["AES/src/aes/host_adapter.py:19", "AES/src/aes/host_adapter.py:31", "AES/src/aes/host_adapter.py:34", "AES/src/aes/host_adapter.py:45", "AES/src/aes/host_adapter.py:80", "AES/src/aes/host_adapter.py:114", "AES/src/aes/host_adapter.py:221", "AES/src/aes/host_v1.py:12", "AES/src/aes/host_v1.py:15", "AES/src/aes/host_v1.py:24", "AES/src/aes/host_v1.py:41", "AES/src/aes/host_v1.py:85", "AES/src/aes/host_v1.py:128"],
+      "existing": ["AES_HOST_RAW_ROOT env gates HOST_RAW_VERIFIED_LOCAL", "raw export parsing and native binding receipt", "host matrix observed/unknown, failure routes, resume_budget refuses reset"],
+      "gap": ["trust anchor is an evidence path root, not a policy signing root", "host_authenticity_verified fixed false; no per-call interception"]
+    },
+    {
+      "surface": "full_scope.py / scripts/full_scope_gate.py / release_gate_r16.py",
+      "status": "EXISTS",
+      "anchors": ["AES/src/aes/full_scope.py:353", "AES/src/aes/full_scope.py:906", "AES/src/aes/full_scope.py:1470", "AES/src/aes/full_scope.py:1755", "AES/scripts/full_scope_gate.py:117", "AES/scripts/full_scope_gate.py:228", "AES/scripts/full_scope_gate.py:248", "AES/src/aes/release_gate_r16.py:109", "AES/src/aes/release_gate_r16.py:284", "AES/src/aes/release_gate_r16.py:431"],
+      "existing": ["FSAR review verdict must be ACCEPT/ACCEPTED/PASS (1470)", "register_evidence persists bundle digests + runner_sha256 into full_scope_evidence", "release gate decision RELEASE_GRANTED_LOCAL_TEST_ENV_ONLY / HOLD_NO_RELEASE / BLOCK with Owner release grant validation"],
+      "gap": ["final/offline gates only; no per-step policy verdicts or prev-hash receipts"]
+    },
+    {
+      "surface": "loop_audit.py / evidence.py / evidence_v1.py",
+      "status": "EXISTS",
+      "anchors": ["AES/src/aes/loop_audit.py:4", "AES/src/aes/loop_audit.py:62", "AES/src/aes/loop_audit.py:253", "AES/src/aes/evidence.py:98", "AES/src/aes/evidence.py:139", "AES/src/aes/evidence.py:278", "AES/src/aes/evidence_v1.py:12", "AES/src/aes/evidence_v1.py:65"],
+      "existing": ["audit_loop integrated structural receipt (states it adds no new runtime or scheduler)", "sha256 file manifest build/verify; evidence statuses PASS_TESTED/FAIL/LIMITED/NOT_RUN; reject structure-only pass"],
+      "gap": ["structural/offline only; no runtime enforcement, no policy receipts"]
+    },
+    {
+      "surface": "control_ledger.py SQLite schema and receipts",
+      "status": "EXISTS",
+      "anchors": ["AES/src/aes/control_ledger.py:26", "AES/src/aes/control_ledger.py:30", "AES/src/aes/control_ledger.py:50", "AES/src/aes/control_ledger.py:109", "AES/src/aes/control_ledger.py:148", "AES/src/aes/control_ledger.py:174", "AES/src/aes/control_ledger.py:185", "AES/src/aes/control_ledger.py:212", "AES/src/aes/control_ledger.py:239", "AES/src/aes/control_ledger.py:278", "AES/src/aes/control_ledger.py:298", "AES/src/aes/control_ledger.py:324", "AES/src/aes/control_ledger.py:349", "AES/src/aes/control_ledger.py:380", "AES/src/aes/control_ledger.py:392"],
+      "existing": ["single additive SQLite schema (CREATE TABLE IF NOT EXISTS) with per-row digest columns and grant_verifications", "tx() BEGIN IMMEDIATE helper; ledger_meta.state_revision monotonic integer counter"],
+      "gap": ["no prev-hash chain field anywhere (0 hits for prev_digest/prev_hash/prev_receipt/hash chain)", "no policy_decisions/obligations/budget-charge tables"]
+    },
+    {
+      "surface": "intent_governance_v1.py decision records",
+      "status": "PARTIAL",
+      "anchors": ["AES/src/aes/intent_governance_v1.py:16", "AES/src/aes/intent_governance_v1.py:23", "AES/src/aes/intent_governance_v1.py:90", "AES/src/aes/intent_governance_v1.py:97", "AES/src/aes/intent_governance_v1.py:146", "AES/src/aes/intent_governance_v1.py:158"],
+      "existing": ["validates Owner/governance decision records with decision_id, authority, change_kind, anchors; emits AES_INTENT_GOVERNANCE_RECEIPT PASS/HOLD; duplicate id check"],
+      "gap": ["static document provenance validation, not a runtime PDP", "decision_id namespace unrelated to policy verdicts"]
+    },
+    {
+      "surface": "trust_anchors.py detached trust anchor",
+      "status": "EXISTS",
+      "anchors": ["AES/src/aes/trust_anchors.py:22", "AES/src/aes/trust_anchors.py:31", "AES/src/aes/trust_anchors.py:160"],
+      "existing": ["AES_TRUST_ANCHOR env resolves detached anchor pinning TCB hashes and contract/evidence identities"],
+      "gap": ["protects release evidence from self-resealing; not a runtime policy trust root"]
+    },
+    {
+      "surface": "profile aes-joint.json policy-adjacent fields",
+      "status": "EXISTS",
+      "anchors": ["AES/core/profiles/aes-joint.json:18", "AES/core/profiles/aes-joint.json:21", "AES/core/profiles/aes-joint.json:22", "AES/core/profiles/aes-joint.json:36", "AES/core/profiles/aes-joint.json:68", "AES/core/profiles/aes-joint.json:69", "AES/core/profiles/aes-joint.json:70", "AES/core/profiles/aes-joint.json:75", "AES/core/profiles/aes-joint.json:77", "AES/core/profiles/aes-joint.json:78", "AES/core/profiles/aes-joint.json:105", "AES/core/profiles/aes-joint.json:120", "AES/core/profiles/aes-joint.json:123", "AES/core/profiles/aes-joint.json:125", "AES/core/profiles/aes-joint.json:130"],
+      "existing": ["budget {tasks_max 12, wall_seconds_max 3600, tokens NOT_MEASURED_UNLESS_HOST_RECEIPT, missing_telemetry_value null, ckrs_hard_caps_scope CLI_CALL_COUNTERS_ONLY}", "modes M0-M4, claim_status 2 keys, purpose.governance ADVISORY_NONBLOCKING_UNLESS_SAFETY_OR_SCOPE_CHANGE, nonblocking 3 items, capability_routing block", "release_separate true, allow_unapproved_effects false, unknown_effect_policy BLOCK_RECONCILE"],
+      "gap": ["no policy/policy_digest section", "budget tasks_max/wall_seconds_max not enforced at runtime", "values pinned by Python literals rather than profile self-digest"]
+    },
+    {
+      "surface": "Codex/plugin host hook or pre-tool interception",
+      "status": "ABSENT",
+      "anchors": ["AES/core/policies/authority.md:11", "AES/core/policies/authority.md:12", "AES/plugin-dist/aes/plugin.json:1", "AES/src/aes/host_adapter.py:114"],
+      "existing": ["no hook/PreToolUse/pre-tool code in AES src+scripts (0 hits)", "no hooks.json in AES plugin-dist or plugin cache aes-fullstack-v112-20261226", "policy doc: native direct/shell is UNENFORCED_NATIVE_DIRECT; new host hook needs Owner CR"],
+      "gap": ["no host-level interception exists to attach a PEP; Codex host hook capability itself UNKNOWN (not inspected)"]
+    },
+    {
+      "surface": "r21 candidate draft (r21-not-admitted) mentions",
+      "status": "PARTIAL",
+      "anchors": ["research/aes-convergence-ambp-r21-promotion-2026-12-26/candidate/r21-not-admitted/CANDIDATE-STATUS.md:1", "research/aes-convergence-ambp-r21-promotion-2026-12-26/candidate/r21-not-admitted/AMBP-r21-CANDIDATE-NOT-ADMITTED/admission/jit-convergence-addendum.md:28", "research/aes-convergence-ambp-r21-promotion-2026-12-26/candidate/r21-not-admitted/AMBP-r21-CANDIDATE-NOT-ADMITTED/admission/jit-convergence-addendum.md:35", "research/aes-convergence-ambp-r21-promotion-2026-12-26/candidate/r21-not-admitted/AMBP-r21-CANDIDATE-NOT-ADMITTED/admission/jit-convergence-addendum.md:103", "research/aes-convergence-ambp-r21-promotion-2026-12-26/candidate/r21-not-admitted/AMBP-r21-CANDIDATE-NOT-ADMITTED/admission/jit-convergence-addendum.md:106", "research/aes-convergence-ambp-r21-promotion-2026-12-26/candidate/r21-not-admitted/AMBP-r21-CANDIDATE-NOT-ADMITTED/admission/architecture-contract.md:62"],
+      "existing": ["candidate only, NOT ADMITTED; mentions PolicyBundleV1, RuntimePolicyEnvelopeV1, AES_LOOP_POLICY_V1, policy_digest (6 grep hits), pre-tool (14 grep hits incl. citations)", "explicitly states ticket/grant lack allowed_tools/allowed_skills/tool_schema_digest/policy_digest (addendum:35)"],
+      "gap": ["literal 'policy pack'/'政策包'/policy_pack = 0 hits; decision_id = 0 hits; policy_ref = 0 hits", "not implemented, not admitted; needs separate Owner authorization per CANDIDATE-STATUS.md"]
+    }
+  ]
+}

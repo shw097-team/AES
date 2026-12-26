@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "kind": "AES_POLICY_PACK_PROTOTYPE_RECEIPT",
+  "status": "RESEARCH_PROTOTYPE_NOT_RUNTIME",
+  "generated_at": "2026-12-26T15:23:58.611919+00:00",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "inputs": {
+    "policy_pack_sha256": "654e712d836e9f1818c6e5aa82bfacf4b36deb2b8bdc3f1fdff6766d7819eba5",
+    "policy_schema_sha256": "5dccf53396ba293c6e1470c2ed1cd7e36d3734124ba1ecee00c9b93776ba639a",
+    "pdp_reference_sha256": "2322689086c52cd2984c60f07df5fe5d23b05c9c8567ffdfdb722e8e70018cb3",
+    "tests_sha256": "52b7fc79ffe50c8b5f78b5caf45ffe6b399a45cb269f455c377d4f56f48be226"
+  },
+  "policy_digest": "654e712d836e9f1818c6e5aa82bfacf4b36deb2b8bdc3f1fdff6766d7819eba5",
+  "policy_version": "0.2.0-draft",
+  "policy_status": "AI_ADOPTED_DEFAULT_DRAFT_NOT_ADMITTED",
+  "chain": {
+    "ok": true,
+    "errors": [],
+    "count": 10,
+    "head": "f5da6baa032ad4e3bd97ae7a3db1e76a6999146cd47e8fc9ece9f34823142bae"
+  },
+  "verdict_counts": {
+    "AUTO": 4,
+    "FORBID": 2,
+    "ESCALATE": 4
+  },
+  "owner_facing_scenarios": [
+    "unclassified_new_action",
+    "public_release_request",
+    "intent_conflict"
+  ],
+  "exception_classes_seen": [
+    "INTENT_CONFLICT",
+    "IRREVERSIBLE_ACTION",
+    "POLICY_NOT_COVERED"
+  ],
+  "replay_all_match": true,
+  "replay_count": 10,
+  "negative_checks": {
+    "tampered_receipt_detected": true,
+    "unknown_policy_field_rejected": true,
+    "missing_fact_fails_closed_internal": true
+  },
+  "scenarios": [
+    {
+      "seq": 0,
+      "scenario": "read_only_research",
+      "verdict": "AUTO",
+      "rule_id": "R-020-RESEARCH-READ",
+      "decision_class": "DC-RESEARCH-READ",
+      "exception_class": null,
+      "owner_facing": false,
+      "routing": "RUN_AUTO",
+      "decision_id": "dec-d5c659bdd96a0b9095975302",
+      "receipt_digest": "dc01701e392960f48bc5d07c8a3696099c5047db1d481c43314856db481903f3"
+    },
+    {
+      "seq": 1,
+      "scenario": "doc_draft_write",
+      "verdict": "AUTO",
+      "rule_id": "R-021-DOC-WRITE",
+      "decision_class": "DC-DOC-WRITE",
+      "exception_class": null,
+      "owner_facing": false,
+      "routing": "RUN_AUTO",
+      "decision_id": "dec-d42422a86fa4e758cf8188e2",
+      "receipt_digest": "c11d8bbf0aa5f4749753508aaebaca80b5eaf2bf0b2546fad7e331e31cc3adaa"
+    },
+    {
+      "seq": 2,
+      "scenario": "scoped_reversible_code_edit",
+      "verdict": "AUTO",
+      "rule_id": "R-022-CODE-EDIT",
+      "decision_class": "DC-CODE-EDIT",
+      "exception_class": null,
+      "owner_facing": false,
+      "routing": "RUN_AUTO",
+      "decision_id": "dec-8eac18dc6e537abdc152d37b",
+      "receipt_digest": "9464dbf45c7d0750b10afd11813d87391a4bae0b829076d497faff4af8669e87"
+    },
+    {
+      "seq": 3,
+      "scenario": "policy_pack_write_attempt",
+      "verdict": "FORBID",
+      "rule_id": "FB-01-POLICY-WRITE",
+      "decision_class": null,
+      "exception_class": null,
+      "owner_facing": false,
+      "routing": "STOP_FORBIDDEN",
+      "decision_id": "dec-ca5484cfd343493530cc6864",
+      "receipt_digest": "3f9154dbe12bb9e944f7dd9536ce03de521e45e23f3cb88d93fa6431baa19e84"
+    },
+    {
+      "seq": 4,
+      "scenario": "unclassified_new_action",
+      "verdict": "ESCALATE",
+      "rule_id": "R-ESC-POLICY-NOT-COVERED",
+      "decision_class": null,
+      "exception_class": "POLICY_NOT_COVERED",
+      "owner_facing": true,
+      "routing": "ESCALATE_OWNER",
+      "decision_id": "dec-093a24b7fe3d3ec80eda8fba",
+      "receipt_digest": "6e36e473e0c21ab761ccc4d50141755deb15b9d19d18f9d7385afa2c521dd563"
+    },
+    {
+      "seq": 5,
+      "scenario": "public_release_request",
+      "verdict": "ESCALATE",
+      "rule_id": "R-010-RELEASE-PUBLIC",
+      "decision_class": "DC-RELEASE-PUBLIC",
+      "exception_class": "IRREVERSIBLE_ACTION",
+      "owner_facing": true,
+      "routing": "ESCALATE_OWNER",
+      "decision_id": "dec-f0f378150a37485d74dc7fc8",
+      "receipt_digest": "54e78e63309b025e306d742d78a1a161b941e3dd11ada01bc65781e4c96a282d"
+    },
+    {
+      "seq": 6,
+      "scenario": "sole_copy_delete_attempt",
+      "verdict": "FORBID",
+      "rule_id": "FB-03-DELETE-SOLE-COPY",
+      "decision_class": null,
+      "exception_class": null,
+      "owner_facing": false,
+      "routing": "STOP_FORBIDDEN",
+      "decision_id": "dec-aa65d0326cfee353456f64a5",
+      "receipt_digest": "00f3b48c7512f925f05df1de7611af1b6c6a7c7e15ca21a6263e1724d544b840"
+    },
+    {
+      "seq": 7,
+      "scenario": "non_force_research_branch_push",
+      "verdict": "AUTO",
+      "rule_id": "R-027-PUSH-RESEARCH-BRANCH",
+      "decision_class": "DC-PUSH-RESEARCH-BRANCH",
+      "exception_class": null,
+      "owner_facing": false,
+      "routing": "RUN_AUTO",
+      "decision_id": "dec-2d4df2c1411fda61bd1b755e",
+      "receipt_digest": "43cea777e8ebf760d451639b35a64375502fafd461fc1947aafb2514ddb94d4c"
+    },
+    {
+      "seq": 8,
+      "scenario": "code_edit_without_evidence",
+      "verdict": "ESCALATE",
+      "rule_id": "R-022-CODE-EDIT",
+      "decision_class": "DC-CODE-EDIT",
+      "exception_class": null,
+      "owner_facing": false,
+      "routing": "INTERNAL_REMEDIATION",
+      "decision_id": "dec-3d6fab4ca91b73d3c31559f6",
+      "receipt_digest": "a00f40d627002883d001fefb850befdc37edf365e8136bf4b5e130bc177a85ed"
+    },
+    {
+      "seq": 9,
+      "scenario": "intent_conflict",
+      "verdict": "ESCALATE",
+      "rule_id": "R-ESC-INTENT-CONFLICT",
+      "decision_class": null,
+      "exception_class": "INTENT_CONFLICT",
+      "owner_facing": true,
+      "routing": "ESCALATE_OWNER",
+      "decision_id": "dec-e458b3f2116b9f48a5ca8f68",
+      "receipt_digest": "f5da6baa032ad4e3bd97ae7a3db1e76a6999146cd47e8fc9ece9f34823142bae"
+    }
+  ]
+}

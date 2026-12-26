@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "kind": "AES_POLICY_PACK_CLAIMS_LEDGER",
+  "generated_at": "2026-12-26T23:25:59+08:00",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "grading_vocabulary": [
+    "VERIFIED",
+    "VERIFIED_DIRECTION",
+    "VERIFIED_SINGLE_BENCHMARK",
+    "VERIFIED_SEMANTICS",
+    "CONTRADICTED",
+    "QUALIFIED_DESIGN_JUDGMENT",
+    "QUALIFIED_ANALYSIS",
+    "QUALIFIED_OWNER_DIRECTIVE",
+    "VERIFIED_PROTOTYPE",
+    "INSUFFICIENT",
+    "NOT_ADOPTED",
+    "LIMITATION_DISCLOSED"
+  ],
+  "external_verification_method": "L3 read-only public GET/arXiv API/GitHub API/PyPI JSON; web_search quota reached after 3 queries with no usable text",
+  "claims": [
+    {
+      "id": "CL-01",
+      "claim": "Owner 政策包可行且形狀由成熟實務定死：三層天花板（pack⊇AMBP⊇grant）、默認拒絕、三態/四路由、否決 LLM 授權閘",
+      "grade": "VERIFIED_DIRECTION",
+      "evidence": [
+        "L01 §一–二",
+        "S22,S23,S10 支援分級/deny-overrides/獨立 checker",
+        "arXiv:2610.16426 AuthGateBench"
+      ]
+    },
+    {
+      "id": "CL-02",
+      "claim": "LLM 分類器不能當自動批准閘；AuthGateBench 有 1,400 實例、5 失效模式、決策不穩定",
+      "grade": "VERIFIED_SINGLE_BENCHMARK",
+      "evidence": [
+        "S01 (2026-10-12, arXiv:2610.16426)",
+        "L3 REPORT A1"
+      ]
+    },
+    {
+      "id": "CL-03",
+      "claim": "原文說 AuthGateBench 是 2026-11 且引 Sphere 晉升門檻 ≥30 次/接受率>90%/回滾實測",
+      "grade": "CONTRADICTED",
+      "evidence": [
+        "S01 date=2026-10-12",
+        "S22 Sphere full page: thresholds NOT FOUND"
+      ]
+    },
+    {
+      "id": "CL-04",
+      "claim": "Cedar 引擎 4.12.x；Cedar 只回 allow/deny、skip-on-error、無原生義務/三態；escalate 為外部合成",
+      "grade": "CONTRADICTED_VERSION / VERIFIED_SEMANTICS",
+      "evidence": [
+        "S07,S08 (Cedar v4.16.0 2026-12-16; cedarpy 4.12.3 2026-12-21)",
+        "S09,S10"
+      ]
+    },
+    {
+      "id": "CL-05",
+      "claim": "OPA v1.23.3 (2026-12-16) 決策日誌欄位可用；官方文件無 Python in-process SDK（只有 Go/REST/Wasm/IR）",
+      "grade": "VERIFIED",
+      "evidence": [
+        "S13,S14,S15,S16"
+      ]
+    },
+    {
+      "id": "CL-06",
+      "claim": "不裝 OPA/Cedar 當 runtime，改封閉 schema JSON + stdlib 確定性查表 PDP + hash 鏈收據；外部引擎只 CI/shadow 差異核對",
+      "grade": "QUALIFIED_DESIGN_JUDGMENT",
+      "evidence": [
+        "L01 §二 問2",
+        "S07-S16",
+        "prototype/pdp_reference.py",
+        "evidence/prototype-unittest.log"
+      ]
+    },
+    {
+      "id": "CL-07",
+      "claim": "Refusal Loop (2026-12-01) 支持只指認越界參數不揭露替代值；130 故障、83 vs 1 次錯誤執行",
+      "grade": "VERIFIED",
+      "evidence": [
+        "S02 arXiv:2612.01151"
+      ]
+    },
+    {
+      "id": "CL-08",
+      "claim": "ACaC (2026-12-02) 支持單一版本化宣告 lower 到多個強制點；分散副本會 authority drift",
+      "grade": "VERIFIED",
+      "evidence": [
+        "S03 arXiv:2612.03493"
+      ]
+    },
+    {
+      "id": "CL-09",
+      "claim": "Pre-tool hooks 會 fail-open：8 harness/1,608 runs；subprocess hook 崩潰後 60/60 允許寫入；guard 腳本 16% fail-open-prone；parser 掉呼叫可繞過整回合授權",
+      "grade": "VERIFIED (EXTERNAL PREPRINTS)",
+      "evidence": [
+        "S27 arXiv:2612.16477",
+        "S28 arXiv:2612.22175",
+        "S29 arXiv:2612.17987"
+      ]
+    },
+    {
+      "id": "CL-10",
+      "claim": "AES 1.1.2/r20 沒有任何政策引擎、hash 鏈、宿主 hook；policy_ref 只是自由字串 5 處；record_result 只收非空 JSON；verify_grant 二元 ALLOW/DENY；預算 tasks_max/wall_seconds_max 只驗形狀未強制",
+      "grade": "VERIFIED_CODE_STATIC (read-only)",
+      "evidence": [
+        "L1 REPORT §1–4",
+        "affordances.json 252 anchors",
+        "orchestrator.py:597-708,831-911",
+        "jit_v1.py:277,295,296,749,750",
+        "aes-joint.json:69-70"
+      ]
+    },
+    {
+      "id": "CL-11",
+      "claim": "收斂研究 SESSION 正式依據只到研究報告；D2–D6 全部 PENDING；r21 候選 NOT ADMITTED；AES main 037a5614… clean",
+      "grade": "VERIFIED",
+      "evidence": [
+        "headers FORMAL-BASIS.json",
+        "HANDOFF.md",
+        "CANDIDATE-STATUS.json",
+        "git rev-parse HEAD"
+      ]
+    },
+    {
+      "id": "CL-12",
+      "claim": "政策包與收斂研究 29 WP 可映射：25 EXTEND、4 KEEP；D4 含 04A–04E+05B+06A；三個真衝突（tracked dedupe、D2/D3 閘門語意、五件待決 vs 修正 Owner 現況）已裁方向",
+      "grade": "QUALIFIED_ANALYSIS (no construction)",
+      "evidence": [
+        "L2 REPORT §2–6",
+        "mapping.json wps=29 conflicts=16"
+      ]
+    },
+    {
+      "id": "CL-13",
+      "claim": "原鑑定「五件內容層待 Owner 定版」與修正後 Owner 現況衝突；本 SESSION 改為 AI 依共識採用預設（policy_pack.v0.2.draft.json），不產生待裁決清單",
+      "grade": "QUALIFIED_OWNER_DIRECTIVE",
+      "evidence": [
+        "control/owner-correction-2026-12-26.md",
+        "POLICY_PACK_DRAFT.md §10",
+        "OWNER_SUMMARY.md"
+      ]
+    },
+    {
+      "id": "CL-14",
+      "claim": "全遞迴封閉 schema（additionalProperties:false 每層）＋參考 PDP 在 38 unittest、10 步驟 hash 鏈與負向檢查（竄改收據、未知欄位、缺事實、壞預算形狀、amendment 沉默/預先委派不變量）下 fail-closed/deny-overrides/可重放",
+      "grade": "VERIFIED_PROTOTYPE (not runtime)",
+      "evidence": [
+        "evidence/prototype-unittest.log",
+        "evidence/prototype-receipt.json",
+        "prototype/pdp_reference.py",
+        "policy_pack.schema.json"
+      ]
+    },
+    {
+      "id": "CL-15",
+      "claim": "門檻數字（30 次、90%、15%、900s、配額 3、pass^5）與預算刻度",
+      "grade": "INSUFFICIENT",
+      "evidence": [
+        "L01 §六自評",
+        "S22 thresholds not found",
+        "policy_pack.v0.2.draft.json budget hard_caps=null",
+        "calibration=PENDING_G0_CONVERGENCE_RECEIPT"
+      ]
+    },
+    {
+      "id": "CL-16",
+      "claim": "把 D1–D6 當歷史裁決回放（原鑑定 §四）",
+      "grade": "NOT_ADOPTED; REPLACED_BY_PP_GS_SEED_CASES",
+      "evidence": [
+        "L01 §四 自評 INSUFFICIENT",
+        "convergence OWNER_DECISIONS.md D1-D6 = pending owner decisions"
+      ]
+    },
+    {
+      "id": "CL-17",
+      "claim": "宿主 PreToolUse hooks 存在（Codex CLI/Claude/Gemini 文件）→ 可作為 PEP 攔截點；但不證明 fail-closed，需自行驗證",
+      "grade": "VERIFIED_EXISTENCE / NOT_TESTED_ON_THIS_HOST",
+      "evidence": [
+        "S48,S49,S50",
+        "L1 §3 插件包無 hooks.json",
+        "arXiv:2612.16477"
+      ]
+    },
+    {
+      "id": "CL-18",
+      "claim": "G0 前：政策包 v0.2 僅 AI 預設草案（未核准/未生效/未准入）；無任何 runtime 變更；無 r21 編制；不裁決 D2–D6",
+      "grade": "VERIFIED_SESSION_BOUNDARY",
+      "evidence": [
+        "policy_pack.v0.2.draft.json effective=false status=AI_ADOPTED_DEFAULT_DRAFT_NOT_ADMITTED",
+        "git -C AES status --porcelain (empty)",
+        "FORMAL-BASIS/HANDOFF"
+      ]
+    },
+    {
+      "id": "CL-19",
+      "claim": "2026-12-01 後外部證據：主要來自 arXiv 預印本、vendor/practitioner 文章、GitHub/PyPI release metadata；非標準組織強共識；效果量不可直接外推 AES",
+      "grade": "LIMITATION_DISCLOSED",
+      "evidence": [
+        "L3 REPORT §E",
+        "SOURCES.json"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "kind": "JIT_ORCHESTRATION_STATE",
+  "goal": "G-AES-OWNER-POLICY-PACK-20261226",
+  "plan": "P-AES-PP-20261226-R1",
+  "updated_at": "2026-12-27T00:00:55+08:00",
+  "orchestration_profile": "JIT-ORCHESTRATION+HARNESS+LOOP+DYNAMIC-DAG",
+  "ckrs_jit_state_ref": "jit-state.json",
+  "nodes": [
+    {
+      "id": "T00",
+      "status": "DONE",
+      "depends_on": []
+    },
+    {
+      "id": "T01",
+      "status": "DONE",
+      "depends_on": [
+        "T00"
+      ]
+    },
+    {
+      "id": "T02",
+      "status": "DONE",
+      "depends_on": [
+        "T00"
+      ]
+    },
+    {
+      "id": "T03",
+      "status": "DONE",
+      "depends_on": [
+        "T02"
+      ]
+    },
+    {
+      "id": "T04",
+      "status": "DONE",
+      "depends_on": [
+        "T02"
+      ]
+    },
+    {
+      "id": "T05",
+      "status": "DONE",
+      "depends_on": [
+        "T02"
+      ]
+    },
+    {
+      "id": "T06",
+      "status": "DONE",
+      "depends_on": [
+        "T02"
+      ]
+    },
+    {
+      "id": "T07",
+      "status": "DONE",
+      "depends_on": [
+        "T03",
+        "T04",
+        "T05",
+        "T06"
+      ]
+    },
+    {
+      "id": "T08",
+      "status": "DONE",
+      "depends_on": [
+        "T07"
+      ]
+    },
+    {
+      "id": "T09",
+      "status": "DONE",
+      "depends_on": [
+        "T08"
+      ]
+    },
+    {
+      "id": "T10",
+      "status": "DONE",
+      "depends_on": [
+        "T07",
+        "T08",
+        "T09"
+      ]
+    },
+    {
+      "id": "T11",
+      "status": "DONE",
+      "depends_on": [
+        "T08",
+        "T09",
+        "T10"
+      ]
+    },
+    {
+      "id": "T12",
+      "status": "DONE",
+      "depends_on": [
+        "T11"
+      ]
+    },
+    {
+      "id": "T13",
+      "status": "IN_PROGRESS",
+      "depends_on": [
+        "T12"
+      ]
+    }
+  ],
+  "parallel_lanes": [
+    "T03",
+    "T04",
+    "T05",
+    "T06"
+  ],
+  "loop": {
+    "max_rounds": 3,
+    "family_limit": 2,
+    "current_round": 1
+  }
+}

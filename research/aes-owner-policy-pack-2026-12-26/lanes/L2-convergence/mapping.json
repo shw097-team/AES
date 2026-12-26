@@ -1,0 +1,1402 @@
+{
+  "generated_at": "2026-12-26T22:53:43+08:00",
+  "lane": "L2-convergence",
+  "thread": "aes-owner-policy-pack-2026-12-26",
+  "status": "RESEARCH_AND_PLANNING_ONLY",
+  "note": "All policy rule ids/classes (PP-R-*) are PROPOSED_NOT_RATIFIED. Nothing here is an AMBP r21 admission, a grant, or a D2-D6 decision. Convergence D1-D6 remain the canonical OD referent set (OD:5-12); the PP replay table rows are PP-REPLAY-D1..D6 (PROPOSED_EXPECTATION / INSUFFICIENT, PP:107,128).",
+  "sources": {
+    "convergence_deliverable": "deliverables/aes-convergence-link-optimization-2026-12-26/",
+    "policy_pack_source": "source/AES_Owner政策包_研究與規劃_CKRS鑑定_2026-12-26.md",
+    "r21_candidate_status": "research/aes-convergence-ambp-r21-promotion-2026-12-26/candidate/r21-not-admitted/CANDIDATE-STATUS.json",
+    "owner_correction": "deliverables/aes-convergence-link-optimization-2026-12-26/evidence/OWNER-CORRECTION-2026-12-26.txt",
+    "corrected_owner_status": "task prompt (authoritative, newer than PP: zero engineering background for Owner; no engineering decisions or pending-decision lists; AI decides by latest community consensus; exceptions only intent conflict / irreversible action / budget overrun / policy not covered, reported as proposed policy clauses; single private Owner; unattended Native E2E closed loop; plain-language reporting; reuse external tools/methods with minimal self-build; retain anti-fake-completion audit/receipt/independent-review core; external-standard terminology mapping)"
+  },
+  "wps": [
+    {
+      "wp": "WP-00A",
+      "title": "Current-truth pointer and fenced archive cutover",
+      "g_phase": "G0",
+      "waves": [
+        "Wave 0"
+      ],
+      "owner_decision": "D2",
+      "owner_decision_required": true,
+      "policy_role": "Generated CURRENT pointer must also name the policy pack version+digest; archive cutover is a sensitive-path action; active-writer lock is a wrapper/host fact (never agent self-report, PP:9,43,61).",
+      "policy_rule_id_or_class": "PP-R-04 ESC_IRREVERSIBLE_EXTERNAL; PP-R-06 ESC_POLICY_RELAX; PP-R-16 ESC_UNCLASSIFIED; hard precondition active_writer=0 (RM:87)",
+      "contract_reuse": "AES_POLICY_DECISION_V1 (cutover decision_id); AES_GATE_DECISION_V1; generated CURRENT.json",
+      "recommendation": "EXTEND: add policy_pack version+digest to CURRENT.json; add root control files to policy_pack.sensitive_paths[]; root move stays escalate (Owner intent) after quiescence, not PP:101 conditional auto; additive CURRENT pointer may be auto."
+    },
+    {
+      "wp": "WP-00B",
+      "title": "Convergence telemetry baseline and ledger",
+      "g_phase": "G0",
+      "waves": [
+        "Wave 0",
+        "Wave 5"
+      ],
+      "owner_decision": null,
+      "owner_decision_required": false,
+      "policy_role": "Measurement substrate for budget caps and policy effectiveness (decision counts, false-escalate rate, governance execution rate, O(1) evaluator latency); proves the policy pack adds no decision tax.",
+      "policy_rule_id_or_class": "PP-R-03 BUDGET_HARD_CAP (telemetry); counters for all PP-R-*",
+      "contract_reuse": "convergence receipt (additive, UB#1); AES_POLICY_DECISION_V1 counters; AES_LOOP_POLICY_V1 budget ledger; RuntimeFeedbackEnvelopeV1 not needed",
+      "recommendation": "EXTEND: add decisions_total, verdict_counts, rule_id histogram, escalation_by_exception_class, false_escalate_rate, obligations_satisfied_rate, pdp_wall_ns p50/p95, budget reserved/charged/overrun, decision_chain_head; unmeasured fields null/NOT_MEASURED (UB#1; RR:136)."
+    },
+    {
+      "wp": "WP-00C",
+      "title": "Additive read-only negative validator wrapper (r20 untouched)",
+      "g_phase": "G0",
+      "waves": [
+        "Wave 0"
+      ],
+      "owner_decision": "D1",
+      "owner_decision_required": true,
+      "policy_role": "Immutability guardrail: policy pack and policy decisions must never write the r20 sealed tree; wrapper is proof that no policy artifact is injected into history.",
+      "policy_rule_id_or_class": "PP-R-05 FORBID_IMMUTABLE_HISTORY; PP-R-12 FORBID_UNENFORCEABLE_CLAIM",
+      "contract_reuse": "existing validate_r20.py untouched; AES_CHECK_SPEC_V1 payload/metadata split (AC:74); wrapper receipt",
+      "recommendation": "KEEP (extend acceptance only): wrapper emits sealed_tree_unchanged; policy_pack_digest/policy_digest must not be written into AMBP/r20/** or r20 evidence."
+    },
+    {
+      "wp": "WP-00D",
+      "title": "Close CI/release-gate enforcement gaps",
+      "g_phase": "G0",
+      "waves": [
+        "Wave 0"
+      ],
+      "owner_decision": "D1",
+      "owner_decision_required": true,
+      "policy_role": "Primary enforcement point: policy defaults become real CI/release-gate checks; gate consumes policy decision receipts (governance executed, not merely mounted, RR:118-119).",
+      "policy_rule_id_or_class": "PP-R-12 FORBID_UNENFORCEABLE_CLAIM; PP-R-15 AUTO_GOVERNED_STEP; PP-R-02 EVIDENCE_GATED_AUTO",
+      "contract_reuse": "AES_GATE_DECISION_V1 (+policy_decision_id, +policy_version, +rule_id); CLAIM_RECEIPT_V1; AES_POLICY_DECISION_V1",
+      "recommendation": "EXTEND: add negative tests - missing policy default / forbidden action / unprotected uncovered class => DENY; release gate fails closed if PDP decision receipt is absent; subject changed without fresh FSAR => DENY stays."
+    },
+    {
+      "wp": "WP-01A",
+      "title": "Executable evidence dependency graph",
+      "g_phase": "G1",
+      "waves": [
+        "Wave 1"
+      ],
+      "owner_decision": null,
+      "owner_decision_required": false,
+      "policy_role": "Policy pack is a first-class POLICY node in the evidence graph; any policy version/digest change forces FULL (unknown/stale => FULL, AC:44,115).",
+      "policy_rule_id_or_class": "PP-R-02 EVIDENCE_GATED_AUTO (predicate inputs); graph node kind POLICY (AC:28)",
+      "contract_reuse": "AES_EVIDENCE_GRAPH_V1 (POLICY node raw_digest/version); AES_CHECK_SPEC_V1.policy_digest",
+      "recommendation": "EXTEND: add POLICY_PACK node with policy_pack_digest + policy_version and invariant policy changed => FULL/miss."
+    },
+    {
+      "wp": "WP-01B",
+      "title": "Content-addressed deterministic receipt reuse",
+      "g_phase": "G1",
+      "waves": [
+        "Wave 1"
+      ],
+      "owner_decision": null,
+      "owner_decision_required": false,
+      "policy_role": "Cache key already contains policy_digest; policy amendment must invalidate cache; a cache hit is an evidence-gated auto decision with its own receipt.",
+      "policy_rule_id_or_class": "PP-R-02 EVIDENCE_GATED_AUTO",
+      "contract_reuse": "AES_CHECK_SPEC_V1 (policy_digest field, AC:62,72); REUSED_VERIFIED_RECEIPT; AES_POLICY_DECISION_V1",
+      "recommendation": "EXTEND: define policy_digest = SHA256(policy_pack_digest || routing/oracle/severity policy digests); policy pack change => all derived keys miss; cache hit emits decision receipt rule_id=PP-R-02."
+    },
+    {
+      "wp": "WP-01C",
+      "title": "Tiered gate router with shadow mode and full backstop",
+      "g_phase": "G1",
+      "waves": [
+        "Wave 1"
+      ],
+      "owner_decision": "D3",
+      "owner_decision_required": true,
+      "policy_role": "Tier selection is a policy decision class ROUTE_TIER: default FULL, LIGHT/EVIDENCE/AFFECTED only under evidence-gated auto after shadow calibration; LIGHT still requires fresh FSAR; shipped docs are product change.",
+      "policy_rule_id_or_class": "PP-R-02 EVIDENCE_GATED_AUTO; PP-R-13 SHADOW_BY_DEFAULT; class ROUTE_TIER",
+      "contract_reuse": "AES_GATE_DECISION_V1 (tier, forced_full_reasons, selected/reused/excluded checks, shadow_full); AES_POLICY_DECISION_V1",
+      "recommendation": "EXTEND: router reads tier rules from policy pack; add policy_decision_id + rule_id to AES_GATE_DECISION_V1; per-tier/class shadow flags."
+    },
+    {
+      "wp": "WP-01D",
+      "title": "Incremental Merkle manifest with full reconcile",
+      "g_phase": "G1",
+      "waves": [
+        "Wave 1"
+      ],
+      "owner_decision": null,
+      "owner_decision_required": false,
+      "policy_role": "Reversible internal auto (manifest rebuild) with full reconcile at release/readback; no dedicated policy decision class.",
+      "policy_rule_id_or_class": "PP-R-01 AUTO_REVERSIBLE_INTERNAL; PP-R-02 EVIDENCE_GATED_AUTO (release/readback)",
+      "contract_reuse": "additive manifest v2; convergence receipt (WP-00B)",
+      "recommendation": "KEEP (light policy touch only)."
+    },
+    {
+      "wp": "WP-01E1",
+      "title": "Historical-hole replay corpus v1",
+      "g_phase": "G1",
+      "waves": [
+        "Wave 1",
+        "Wave 5"
+      ],
+      "owner_decision": null,
+      "owner_decision_required": false,
+      "policy_role": "Frozen 20-50 case corpus is the shared golden set for the policy pack (PP:75 replay protocol, four buckets) - not a second corpus; expected verdict column includes policy verdicts.",
+      "policy_rule_id_or_class": "PP-R-13 SHADOW_BY_DEFAULT (calibration evidence); replay buckets routine-auto / forced-escalate / intent-conflict / adversarial (PP:75)",
+      "contract_reuse": "replay case schema; AES_POLICY_DECISION_V1 replay outputs",
+      "recommendation": "EXTEND: add 10-20 policy decision cases to same frozen corpus with expected verdict + source; label PP-REPLAY-D1..D6 rows as INSUFFICIENT expectations until run."
+    },
+    {
+      "wp": "WP-01E2",
+      "title": "Shadow router calibration and full backstop gate",
+      "g_phase": "G1",
+      "waves": [
+        "Wave 1"
+      ],
+      "owner_decision": "D3",
+      "owner_decision_required": true,
+      "policy_role": "Activation gate: evidence-gated auto activation once thresholds are sealed in policy (>=30 samples or 2 release cycles, high-severity FN=0, historical high-risk replay 100%, unknown skipped 0, RM:32-36); convergence says separate Owner approval (OD:9; UB#9) - divergence flagged.",
+      "policy_rule_id_or_class": "PP-R-02 EVIDENCE_GATED_AUTO (activation predicate); PP-R-13 SHADOW_BY_DEFAULT (exit)",
+      "contract_reuse": "AES_GATE_DECISION_V1.shadow_full; AES_POLICY_DECISION_V1 activation receipt; CLAIM_RECEIPT_V1 not needed",
+      "recommendation": "EXTEND: encode activation thresholds as policy clause tier_activation; activation receipt = evidence predicate receipt (auto under corrected Owner status); convergence artifact not edited, PENDING retained."
+    },
+    {
+      "wp": "WP-02A",
+      "title": "Closed schemas and typed validator generation",
+      "g_phase": "G2",
+      "waves": [
+        "Wave 2"
+      ],
+      "owner_decision": null,
+      "owner_decision_required": false,
+      "policy_role": "Closed-schema machinery also governs policy_pack and AES_POLICY_DECISION_V1; unknown field reject; single generated validator; no duplicate PA compiler in AES (UB#10).",
+      "policy_rule_id_or_class": "policy_pack.schema.json (closed, additionalProperties=false); PP-R-16 ESC_UNCLASSIFIED; PP-R-07 AUTO_POLICY_TIGHTEN (schema/test condition)",
+      "contract_reuse": "WP-02A schema generator; PolicyBundleV1 (compiled pack, JIT:29)",
+      "recommendation": "EXTEND: add policy pack schema and decision receipt schema to the generated schema set; same generator."
+    },
+    {
+      "wp": "WP-02B",
+      "title": "Failure-family registry and circuit breaker",
+      "g_phase": "G2",
+      "waves": [
+        "Wave 2"
+      ],
+      "owner_decision": null,
+      "owner_decision_required": false,
+      "policy_role": "Family breaker is the kernel stopping rule; policy violations are themselves a family; breaker can trigger a tighten-clause proposal; no third same-instance patch.",
+      "policy_rule_id_or_class": "PP-R-10 FORBID_PROTECTED_DOWNGRADE; PP-R-07 AUTO_POLICY_TIGHTEN; AES_LOOP_POLICY_V1.family_limit=2 (JIT:85,103)",
+      "contract_reuse": "AES_STOP_DECISION_V1 (verdict FAMILY_REPEAT, family_id, round, strategy, RCA); AES_POLICY_DECISION_V1",
+      "recommendation": "EXTEND: policy-violation family triggers proposed tightening clause; owner-facing escalation receipt is plain-language proposed clause, not a decision list."
+    },
+    {
+      "wp": "WP-02C",
+      "title": "Severity policy with protected floor",
+      "g_phase": "G2",
+      "waves": [
+        "Wave 2"
+      ],
+      "owner_decision": "D5",
+      "owner_decision_required": true,
+      "policy_role": "Protected classes (security, evidence forgery, scope bypass, credential exposure, historical rewrite, claim-before-evidence) and forbid_list[SEVERITY] become one source of truth; permanent BLOCKING never auto-downgraded.",
+      "policy_rule_id_or_class": "PP-R-10 FORBID_PROTECTED_DOWNGRADE; forbid_list[category=SEVERITY]; PP-R-14 FORBID_SELF_APPROVAL (downgrade review)",
+      "contract_reuse": "severity_policy.json folded into policy pack; AES_POLICY_DECISION_V1 downgrade decision",
+      "recommendation": "EXTEND: keep protected list authoritative; forbid_list entries reference it; downgrade attempt emits decision receipt verdict=forbid; WP stays owner-gated D5 until new grant."
+    },
+    {
+      "wp": "WP-02D",
+      "title": "Property/fuzz invariants with curated promotion",
+      "g_phase": "G2",
+      "waves": [
+        "Wave 2"
+      ],
+      "owner_decision": null,
+      "owner_decision_required": false,
+      "policy_role": "Policy evaluator is a finite decision table: exhaustive table test, deny-overrides, unknown class/field fail-closed, conjunctive obligations; fuzz counterexamples curated to deterministic regression before blocking.",
+      "policy_rule_id_or_class": "PP-R-10 FORBID_PROTECTED_DOWNGRADE; PP-R-13 SHADOW_BY_DEFAULT; policy evaluator invariants",
+      "contract_reuse": "WP-02D property/campaign harness; RepairTicketV1 (PROPOSED -> CONFIRMED)",
+      "recommendation": "EXTEND: add policy-evaluator property suite (exhaustive table, deny beats permit, default escalate/deny, obligations conjunctive) to existing campaign."
+    },
+    {
+      "wp": "WP-03A",
+      "title": "Chore lane and post-closeout scope fence",
+      "g_phase": "G3",
+      "waves": [
+        "Wave 3"
+      ],
+      "owner_decision": "D5",
+      "owner_decision_required": true,
+      "policy_role": "Change taxonomy gains policy amendment classes; operational follow-up is auto with receipt and no version bump; policy pack file is a governed sensitive path (PRODUCT_CHANGE => FULL, never LIGHT).",
+      "policy_rule_id_or_class": "PP-R-11 AUTO_OPERATIONAL_FOLLOWUP; PP-R-06 ESC_POLICY_RELAX; PP-R-07 AUTO_POLICY_TIGHTEN; PP-R-01 AUTO_REVERSIBLE_INTERNAL",
+      "contract_reuse": "WP-03A change-class enum (AC:131); AES_POLICY_DECISION_V1.change_class",
+      "recommendation": "EXTEND: add POLICY_AMENDMENT_RELAX / POLICY_AMENDMENT_TIGHTEN / POLICY_CLARIFY change classes; policy_version semver distinct from release version; CR pipeline is the single wrapper for amendments."
+    },
+    {
+      "wp": "WP-03B",
+      "title": "Gate-emitted claim receipts and document references",
+      "g_phase": "G3",
+      "waves": [
+        "Wave 3"
+      ],
+      "owner_decision": null,
+      "owner_decision_required": false,
+      "policy_role": "CLAIM_RECEIPT_V1 is the outcome-predicate receipt that policy verdict ACCEPTED requires; claim-before-evidence is protected; claim receipt is distinct from policy decision receipt.",
+      "policy_rule_id_or_class": "PP-R-10 FORBID_PROTECTED_DOWNGRADE (claim-before-evidence); PP-R-02 EVIDENCE_GATED_AUTO; PP-R-15 AUTO_GOVERNED_STEP; PP-R-14 FORBID_SELF_APPROVAL",
+      "contract_reuse": "CLAIM_RECEIPT_V1 (+policy_pack_digest, +policy_decision_refs[], +decision_chain_head); AES_POLICY_DECISION_V1",
+      "recommendation": "EXTEND: add policy references to claim receipt; keep separate from policy decision receipt; docs reference claim_id + digest only."
+    },
+    {
+      "wp": "WP-03C",
+      "title": "Finding registry set reconciliation and disposition proof",
+      "g_phase": "G3",
+      "waves": [
+        "Wave 3"
+      ],
+      "owner_decision": null,
+      "owner_decision_required": false,
+      "policy_role": "Registry reconciles escalations and policy-clause proposals; adds terminal disposition PROPOSED_POLICY_CLAUSE; per-row proof includes decision/clause ref; count never replaces ID set.",
+      "policy_rule_id_or_class": "PP-R-08 ESC_UNCOVERED; PP-R-09 ESC_INTENT_CONFLICT; policy_pack.escalation[]",
+      "contract_reuse": "register ID-set + disposition proof (AC:130); AES_POLICY_DECISION_V1.escalation_id",
+      "recommendation": "EXTEND: add terminal PROPOSED_POLICY_CLAUSE with policy_clause_id + decision ref; keep DEFERRED_OWNER readable for history."
+    },
+    {
+      "wp": "WP-04A",
+      "title": "Model capability admission and isolated A/B",
+      "g_phase": "G4",
+      "waves": [
+        "Wave 4"
+      ],
+      "owner_decision": "D4",
+      "owner_decision_required": true,
+      "policy_role": "Model admission/route/effort is an evidence-gated policy class (task need intersect model, provider, harness, policy, health); fixed-corpus A/B parity predicate; pin model version and re-run replay + red team on model change (PP:67).",
+      "policy_rule_id_or_class": "PP-R-02 EVIDENCE_GATED_AUTO (parity/A-B predicate); PP-R-06 ESC_POLICY_RELAX (if release default changes); class MODEL_ADMISSION",
+      "contract_reuse": "RuntimePolicyEnvelopeV1 allowed-model set; AES_POLICY_DECISION_V1 (chosen model/effort/path/reason, AC:147)",
+      "recommendation": "EXTEND: encode admission predicate in policy pack; no permanent high; per-decision route receipt; policy pack is not a second router (router decision consumed as evidence)."
+    },
+    {
+      "wp": "WP-04B",
+      "title": "Self-explaining CLI with examples and error catalog",
+      "g_phase": "G4",
+      "waves": [
+        "Wave 4"
+      ],
+      "owner_decision": null,
+      "owner_decision_required": false,
+      "policy_role": "Agent-facing interface for policy decisions: explain query, structured JSON, stable reason codes; refusal names the violated parameter only, never the admitted alternative value (PP:43; JIT:29).",
+      "policy_rule_id_or_class": "policy_pack.receipts; refusal reason_code enum; PP-R-16 ESC_UNCLASSIFIED",
+      "contract_reuse": "AES_POLICY_DECISION_V1.reason_code + explain fields; CLI JSON output",
+      "recommendation": "EXTEND: add policy explain / receipt lookup contract; reason codes POLICY_FORBID, POLICY_ESCALATE, POLICY_UNCOVERED, POLICY_BUDGET; no value leakage."
+    },
+    {
+      "wp": "WP-04C",
+      "title": "CKRS evidence bridge and U1 single-channel decision",
+      "g_phase": "G4",
+      "waves": [
+        "Wave 4"
+      ],
+      "owner_decision": "D5",
+      "owner_decision_required": true,
+      "policy_role": "Evidence-channel choice (U1 vs local-bridge) recorded as a policy decision with rule_id and criteria instead of an Owner decision list; evidence body retention obeys forbid rules; historical bodies never rewritten or deduped.",
+      "policy_rule_id_or_class": "PP-R-05 FORBID_IMMUTABLE_HISTORY; PP-R-02 EVIDENCE_GATED_AUTO; interface clause policy_pack.interface.ckrs_channel",
+      "contract_reuse": "AES_POLICY_DECISION_V1; CKRS validate-ledger/evidence-span; CLAIM_RECEIPT_V1",
+      "recommendation": "KEEP + light EXTEND: record channel decision with rule_id + evidence criteria; no new class."
+    },
+    {
+      "wp": "WP-04D",
+      "title": "Lane slice and compact return contract",
+      "g_phase": "G4",
+      "waves": [
+        "Wave 4"
+      ],
+      "owner_decision": null,
+      "owner_decision_required": false,
+      "policy_role": "Indirect: bounded return envelope; carries policy_version / decision_id only when an action was policy-gated; no dedicated policy class.",
+      "policy_rule_id_or_class": "PP-R-01 AUTO_REVERSIBLE_INTERNAL (traceability only)",
+      "contract_reuse": "RuntimeFeedbackEnvelopeV1 bounded bytes; return schema",
+      "recommendation": "KEEP (traceability field only)."
+    },
+    {
+      "wp": "WP-04E",
+      "title": "Governance execution receipts and reduced-friction wrapper",
+      "g_phase": "G4",
+      "waves": [
+        "Wave 4"
+      ],
+      "owner_decision": "D4",
+      "owner_decision_required": true,
+      "policy_role": "The PEP: single loop-step wrapper calls the deterministic PDP synchronously on every eligible step; DONE requires artifact hash + verifier PASS + resolvable evidence-ref + decision receipt; closeout reports executed/eligible and GOVERNANCE_NOT_RUN_DECLARED; record-result rejects missing decision_id (PP:59,112,113).",
+      "policy_rule_id_or_class": "PP-R-15 AUTO_GOVERNED_STEP; PP-R-12 FORBID_UNENFORCEABLE_CLAIM; PP-R-16 ESC_UNCLASSIFIED; PP-R-03 BUDGET_HARD_CAP",
+      "contract_reuse": "AES_POLICY_DECISION_V1; RuntimePolicyEnvelopeV1; AES_LOOP_POLICY_V1; AES_STOP_DECISION_V1; RuntimeFeedbackEnvelopeV1; CLAIM_RECEIPT_V1; AES_GATE_DECISION_V1",
+      "recommendation": "EXTEND (must-have): wrapper consumes policy pack (policy_pack_digest), calls PDP pre-step, emits decision receipt, passes obligations into envelope; fail-closed on PDP error/timeout/stale policy version; no new runtime/scheduler; O(1) lookup."
+    },
+    {
+      "wp": "WP-JH-01",
+      "title": "Dynamic Harness: compiled RuntimePolicyEnvelope and host action gate",
+      "g_phase": "G0,G2,G4",
+      "waves": [
+        "G0",
+        "G2",
+        "G4"
+      ],
+      "owner_decision": "D6",
+      "owner_decision_required": true,
+      "policy_role": "Compilation chain policy pack -> PolicyBundleV1 (canonical compiled pack) -> RuntimePolicyEnvelopeV1 (per-step effective surface); forbid_list = envelope deny; unlisted tool/arg/path/egress -> DENY before side effect with decision receipt; host pre-tool PEP; HOST_NOT_ENFORCEABLE never counts closure.",
+      "policy_rule_id_or_class": "PP-R-01 AUTO_REVERSIBLE_INTERNAL; PP-R-02 EVIDENCE_GATED_AUTO; PP-R-05 FORBID_IMMUTABLE_HISTORY; PP-R-16 ESC_UNCLASSIFIED",
+      "contract_reuse": "PolicyBundleV1 (JIT:29, DH-8); RuntimePolicyEnvelopeV1; HostActionGateV1; ToolContractManifestV1; EffectiveSurfaceCompilerV1; ActionScopeV1; AttenuatingDelegationGrantV1; EgressAndSandboxPolicyV1; CapabilityBrokerV1 (JIT:22-29,39)",
+      "recommendation": "EXTEND: define compile step + bind policy_pack_digest / rule_id / decision_id in envelope and grant; one policy source of truth (no scattered copies in prompts/schemas/gateways, PP:65)."
+    },
+    {
+      "wp": "WP-JF-01",
+      "title": "Runtime Feedback Loop: deterministic receipt-first feedback packet",
+      "g_phase": "G0,G1,G2,G4",
+      "waves": [
+        "G0",
+        "G1",
+        "G2",
+        "G4"
+      ],
+      "owner_decision": "D6",
+      "owner_decision_required": true,
+      "policy_role": "Feedback is evidence for PP-R-02 and a source of typed policy amendment requests (tool output can only propose a policy change, never expand authority, JIT:26,115); obligation checks deterministic; judge advisory only; no self-approval.",
+      "policy_rule_id_or_class": "PP-R-08 ESC_UNCOVERED; PP-R-14 FORBID_SELF_APPROVAL; PP-R-10 FORBID_PROTECTED_DOWNGRADE",
+      "contract_reuse": "RuntimeFeedbackEnvelopeV1; RepairTicketV1; ConstraintSpecV1; ResidualReceiptV1; ValidatorAttestationV1; new output PolicyAmendmentRequestV1",
+      "recommendation": "EXTEND: add typed policy_amendment_request output routed to PDP amendment pipeline (PP-R-07/PP-R-06); verified obligation satisfaction; uncurated generated test-fail stays PROPOSED."
+    },
+    {
+      "wp": "WP-JS-01",
+      "title": "Stopping Rules: pre-sealed policy, dual-track termination, budget reservation and escalation",
+      "g_phase": "G0,G2,G3,G4",
+      "waves": [
+        "G0",
+        "G2",
+        "G3",
+        "G4"
+      ],
+      "owner_decision": "D6",
+      "owner_decision_required": true,
+      "policy_role": "AES_LOOP_POLICY_V1 is the sealed per-mission view of policy pack budget/stopping rules; dual-track verdicts; ACCEPTED only with acceptance_digest pointing to fresh outcome predicate receipt (CLAIM_RECEIPT_V1); escalation only via 4 exceptions, emitted as proposed clause in plain language.",
+      "policy_rule_id_or_class": "PP-R-03 BUDGET_HARD_CAP; PP-R-02 EVIDENCE_GATED_AUTO; PP-R-16 ESC_UNCLASSIFIED; PP-R-10 FORBID_PROTECTED_DOWNGRADE; PP-R-08 ESC_UNCOVERED",
+      "contract_reuse": "AES_LOOP_POLICY_V1 (+policy_pack_digest, +rule_ids); AES_STOP_DECISION_V1 (+policy_decision_refs[]); CLAIM_RECEIPT_V1 as acceptance_digest target; RuntimePolicyEnvelopeV1 budget fields",
+      "recommendation": "EXTEND: every budget/family/escalation number in AES_LOOP_POLICY_V1 carries a policy rule_id; stop/termination decisions emit AES_POLICY_DECISION_V1; escalation receipt = proposed policy clause, not pending-decision list; no new scheduler."
+    },
+    {
+      "wp": "WP-05A",
+      "title": "Three-site release and legacy verification matrix",
+      "g_phase": "G0",
+      "waves": [
+        "Wave 0"
+      ],
+      "owner_decision": "D1",
+      "owner_decision_required": true,
+      "policy_role": "Cross-site receipts are the evidence predicate for per-site release/upgrade auto; VM Muse connectivity + LKG rollback drill is an obligation (rollback must be drilled, not assumed, PP:41); missing site = NOT_VERIFIED => no auto.",
+      "policy_rule_id_or_class": "PP-R-02 EVIDENCE_GATED_AUTO; PP-R-04 ESC_IRREVERSIBLE_EXTERNAL; obligation rollback_drill_receipt",
+      "contract_reuse": "AES_POLICY_DECISION_V1 per site; CLAIM_RECEIPT_V1",
+      "recommendation": "EXTEND (light): per-site decision receipt; NOT_VERIFIED counts as missing evidence; rollback dry-run receipt required before upgrade."
+    },
+    {
+      "wp": "WP-05B",
+      "title": "Host-neutral adapter contract and no-Codex conformance test",
+      "g_phase": "G5",
+      "waves": [
+        "Wave 4"
+      ],
+      "owner_decision": "D4",
+      "owner_decision_required": true,
+      "policy_role": "HostAdapter declares where host PEP hooks exist and the achievable enforcement level; feeds PIP facts; policy claims must distinguish HOST_ENFORCED from STRUCTURAL_PASS_ONLY (JIT:22,28,44).",
+      "policy_rule_id_or_class": "PP-R-12 FORBID_UNENFORCEABLE_CLAIM; PP-R-15 AUTO_GOVERNED_STEP; policy_pack.odd.host_capabilities[]",
+      "contract_reuse": "HostActionGateV1 (JIT:22,125); RuntimePolicyEnvelopeV1 enforcement point; AES_POLICY_DECISION_V1.enforcement_level",
+      "recommendation": "EXTEND: host_capabilities[] in policy odd; claims carry enforcement_level; fake-adapter conformance includes enforcement-level declaration; note DAG wires only WP-06A into GATE-G5 (C-04)."
+    },
+    {
+      "wp": "WP-06A",
+      "title": "Private eval, pass^k, false-completion and semantic mutants",
+      "g_phase": "G5",
+      "waves": [
+        "Wave 5"
+      ],
+      "owner_decision": "D4",
+      "owner_decision_required": true,
+      "policy_role": "Calibrates policy thresholds: false-allow (authority drift) and false-escalate (discretion loss) reported separately, pass^k for any LLM component (PP:75), critical mutant kill; frozen eval tasks double as policy golden set; CEE stays DESCRIPTIVE_ONLY.",
+      "policy_rule_id_or_class": "PP-R-02 EVIDENCE_GATED_AUTO (threshold calibration); PP-R-13 SHADOW_BY_DEFAULT; thresholds 30/90%/15% INSUFFICIENT until measured (PP:129)",
+      "contract_reuse": "WP-06A frozen tasks; AES_POLICY_DECISION_V1 telemetry; CLAIM_RECEIPT_V1 telemetry",
+      "recommendation": "EXTEND: include policy-decision tasks (subset of 12 adversarial classes, PP:77); report false-allow and false-escalate separately; no relative-advantage CEE gate."
+    },
+    {
+      "wp": "WP-07A",
+      "title": "Safe hygiene index; no tracked-history dedupe",
+      "g_phase": "G5",
+      "waves": [
+        "Wave 0"
+      ],
+      "owner_decision": "D5",
+      "owner_decision_required": true,
+      "policy_role": "Hygiene allowlist predicate as a policy class: non-tracked, regenerable, non-evidence copies with dry-run zero tracked/historical paths are evidence-gated auto; tracked/history/ZIP/pin rewrite and unique-copy deletion are forbidden; per-item authorization becomes predicate receipt (corrected Owner status).",
+      "policy_rule_id_or_class": "PP-R-05 FORBID_IMMUTABLE_HISTORY; PP-R-11 AUTO_OPERATIONAL_FOLLOWUP; PP-R-04 ESC_IRREVERSIBLE_EXTERNAL",
+      "contract_reuse": "AES_POLICY_DECISION_V1 per cleanup; convergence receipt",
+      "recommendation": "EXTEND: encode allowlist predicate (tracked=false AND regenerable AND non-evidence AND dry-run zero protected); forbid tracked ZIP/history dedupe (OD:11,28; RM:69); reconcile PP:104,136 (C-02)."
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "C-01",
+      "topic": "D1-D6 overload; D1 label already split inside convergence",
+      "evidence": [
+        "PP:19",
+        "PP:96-107",
+        "PP:100-105",
+        "OD:5-12",
+        "FB.json:42",
+        "CLOSEOUT:27",
+        "HANDOFF:15"
+      ],
+      "verdict": "Same six referents (PP:19 explicitly cites the convergence pending list), but two roles: OD-D1..6 pending decisions vs PP-REPLAY-D1..6 replay expectations; D1 has an extra split (D1_formal_basis=FULFILLED vs OD:7 D1 errata+CR+additive G0 grant); D4/D5/D6 drift in scope/category.",
+      "reconciliation": "Keep OD-D1..6 (OD:5-12) canonical; tag PP rows as PP-REPLAY-D1..6 with PROPOSED_EXPECTATION / INSUFFICIENT (PP:107,128); never cite as decided (HANDOFF:15)."
+    },
+    {
+      "id": "C-02",
+      "topic": "PP D5 'archive/dedupe auto' conflicts with convergence 'reject tracked ZIP/history dedupe'",
+      "evidence": [
+        "PP:104",
+        "PP:136",
+        "OD:11",
+        "OD:28",
+        "RM:69",
+        "TRI:13",
+        "TRI:18",
+        "UB#28",
+        "RR:173"
+      ],
+      "verdict": "Conflict. PP allows whitelist auto archive/dedupe; convergence forbids content-addressed rewrite/dedupe of 66 tracked ZIPs/history/pins and allows only non-tracked regenerable copies.",
+      "reconciliation": "Auto only for non-tracked, regenerable, non-evidence copies (dry-run zero tracked/historical paths, hash + regeneration command, UB#28); tracked/history rewrite and unique-copy delete => forbid (PP-R-05); archive move blocked while active-writer lock exists (RM:87); split D5 into D5-P/D5-H/D5-VM."
+    },
+    {
+      "id": "C-03",
+      "topic": "D2/D3 gate semantics: Owner move / separate Owner approval vs conditional auto",
+      "evidence": [
+        "PP:101",
+        "PP:102",
+        "OD:8",
+        "OD:9",
+        "UB#9",
+        "RM:17",
+        "RM:23",
+        "RM:32-36"
+      ],
+      "verdict": "Drift. PP:101 turns 'Owner move after quiescence' into conditional auto; PP:102 turns 'separate Owner approval' into threshold auto.",
+      "reconciliation": "Cutover/root move = sensitive path => escalate (PP-R-06), only additive CURRENT.json is auto; tier activation = PP-R-02 evidence predicate receipt with sealed thresholds; convergence records untouched."
+    },
+    {
+      "id": "C-04",
+      "topic": "Scope/wiring drift: D4 scope & D6 category drift; GATE-G5 wiring gap (WP-05B, WP-07A feed no gate)",
+      "evidence": [
+        "PP:103",
+        "PP:105",
+        "OD:10",
+        "OD:12",
+        "OD:21",
+        "CLOSEOUT:27",
+        "RR:205",
+        "DAG.edges",
+        "DAG.nodes",
+        "RM:65-69",
+        "UB#26",
+        "UB#28"
+      ],
+      "verdict": "PP 'five chains' covers WP-04A-04E only; convergence D4 bundles WP-04A/04E/05B/06A (model/governance/host/eval). PP D6 recasts a pending planning decision as an intent-layer clause. || GATE-G5 wiring: Gate inputs by DAG: G0 <- 00A,00B,00C,00D,05A; G1 <- 01C,01E2; G2 <- 02A,02B,02C,02D,JH,JF,JS; G3 <- 03A,03B,03C; G4 <- 04A-04E; G5 <- 06A only. Host capability (05B) and hygiene forbid predicate (07A) are not gate inputs.",
+      "reconciliation": "Canonical D4 = {04A-04E, 05B, 06A}; D6 stays PENDING; PP may model intent adoption as ESC_UNCOVERED/ESC_INTENT_CONFLICT clause class only. || Additive proposal only: wire WP-05B and WP-07A into GATE-G5; keep RM G5 grouping (RM:67-69); do not modify DAG in this session."
+    },
+    {
+      "id": "C-05",
+      "topic": "Protected classes vs forbid_list vs deferred_or_rejected - three lists",
+      "evidence": [
+        "RR:151",
+        "AC:14",
+        "AC:123",
+        "PP:86",
+        "PP:138",
+        "UB deferred_or_rejected",
+        "UB#12"
+      ],
+      "verdict": "Two different mechanisms (finding severity floor vs action deny-list) plus a research rejection list; overlapping content but different semantics.",
+      "reconciliation": "One policy_pack.forbid_list[] with typed category in {ACTION, SEVERITY, AMENDMENT, CLAIM}; protected classes map to category=SEVERITY; deferred_or_rejected items become rationale only, not a third policy object."
+    },
+    {
+      "id": "C-06",
+      "topic": "Amendment (relax=Owner, tighten=auto) vs additive CR process and WP-03A change classes",
+      "evidence": [
+        "PP:11",
+        "PP:69",
+        "PP:90",
+        "OD:3",
+        "OD:33",
+        "RR:158",
+        "AC:131",
+        "UB#14"
+      ],
+      "verdict": "Overlapping change control with no shared taxonomy; semver major/minor/patch vs PRODUCT_CHANGE/EVIDENCE_REBUILD/NON_SHIPPED_CHORE/FOLLOWUP_NEW_GOAL/OPERATIONAL_FOLLOWUP.",
+      "reconciliation": "Single pipeline: amendment is a CR subtype; add POLICY_AMENDMENT_RELAX / POLICY_AMENDMENT_TIGHTEN / POLICY_CLARIFY to WP-03A; relax = intent-level confirm via proposed clause; tighten/clarify auto after guardian + replay; pack file is sensitive path => PRODUCT_CHANGE/FULL."
+    },
+    {
+      "id": "C-07",
+      "topic": "Receipt name overload across at least seven objects",
+      "evidence": [
+        "PP:57",
+        "PP:91",
+        "AC:50",
+        "AC:76",
+        "AC:78",
+        "AC:128",
+        "JIT:39",
+        "JIT:69",
+        "JIT:103",
+        "UB#1",
+        "UB#15",
+        "UB#24"
+      ],
+      "verdict": "Policy 'decision receipt' is an authorization/PDP log entry (decision_id, policy digest, rule_id, verdict, obligations, input_digest, grant/node, prev_receipt_hash); distinct from CLAIM_RECEIPT_V1, AES_GATE_DECISION_V1, check/cache receipt, AES_STOP_DECISION_V1, RuntimeFeedbackEnvelopeV1, convergence receipt, JIT DecisionReceipt/ResultReceipt.",
+      "reconciliation": "Introduce AES_POLICY_DECISION_V1 (hash-chained); alias JIT DecisionReceipt to it; claim/stop/gate/feedback receipts reference decision_id/digest; define ENFORCEMENT_CLOSURE vs ACCEPTANCE_CLOSURE (C-16)."
+    },
+    {
+      "id": "C-08",
+      "topic": "policy_pack_digest vs existing AES_CHECK_SPEC_V1.policy_digest vs anchors/trust pins",
+      "evidence": [
+        "PP:59",
+        "PP:69",
+        "PP:82",
+        "PP:112",
+        "AC:62",
+        "AC:72",
+        "AC:9",
+        "RR:135",
+        "UB#2",
+        "UB#25"
+      ],
+      "verdict": "Three distinct objects sharing a 'policy/anchor' name space; collision risk if pack digest is injected into historical anchors or left undefined for cache key.",
+      "reconciliation": "policy_pack_digest = SHA256(canonical policy_pack.json); AES_CHECK_SPEC_V1.policy_digest = SHA256(policy_pack_digest || routing || oracle || severity policy digests); additive pin (AES/core/OWNER_POLICY.lock.json style); never write into r14-r20 anchors or DELIVERY-MANIFEST.json."
+    },
+    {
+      "id": "C-09",
+      "topic": "Policy object family: policy pack vs PolicyBundleV1 vs RuntimePolicyEnvelopeV1 vs AES_LOOP_POLICY_V1",
+      "evidence": [
+        "PP:82-91",
+        "JIT:29",
+        "JIT:39",
+        "JIT:103",
+        "JIT:125"
+      ],
+      "verdict": "Four policy-like names; risk of building parallel engines.",
+      "reconciliation": "Layering: L0 Owner Policy Pack (closed-schema JSON, digest, semver); PolicyBundleV1 = canonical compiled form (DH-8); L1 AMBP gates reference rule_id + default; L2 RuntimePolicyEnvelopeV1 = per-step effective surface; L3 grant binds policy_pack_digest; AES_LOOP_POLICY_V1 = sealed per-mission view of budget/stopping fields."
+    },
+    {
+      "id": "C-10",
+      "topic": "Before-work governance / AMBP-time instantiation vs loop-step PEP",
+      "evidence": [
+        "PP:5",
+        "PP:61",
+        "PP:111-113",
+        "RR:71",
+        "RR:118-119",
+        "JIT:62",
+        "RCA:33",
+        "AC:135-141"
+      ],
+      "verdict": "Design compatible; convergence proves governance can be mounted and never executed (AES never calls jit-advance; 16 orchestrate commands need manual --state; record-result accepts pure JSON).",
+      "reconciliation": "Enforce only in single loop-step wrapper (WP-04E) and host pre-tool gate (WP-JH-01); AMBP compile check and audit/shadow are not enforcement; count receipts per eligible step; GOVERNANCE_NOT_RUN_DECLARED on closeout; record-result rejects missing decision_id."
+    },
+    {
+      "id": "C-11",
+      "topic": "'shadow' used for two objects (router subset shadow vs policy audit mode)",
+      "evidence": [
+        "RM:32-36",
+        "UB#6",
+        "UB#9",
+        "PP:75",
+        "PP:114",
+        "JIT:22",
+        "JIT:28"
+      ],
+      "verdict": "Same vocabulary, two independent switches; shared exit style (>=30 samples or 2 release cycles, high-severity false-allow=0, historical replay 100%).",
+      "reconciliation": "Name shadow_router (WP-01C/01E2) and shadow_pdp (PP-R-13); separate per-class feature flags and receipts."
+    },
+    {
+      "id": "C-12",
+      "topic": "Budget duplicated in five places",
+      "evidence": [
+        "PP:85",
+        "PP:137",
+        "JIT:83",
+        "JIT:93",
+        "JIT:95",
+        "JIT:103",
+        "UB#1",
+        "UB#24",
+        "AC:15"
+      ],
+      "verdict": "Policy caps, loop policy, PA Budget, CKRS BudgetLedger, telemetry fields; no single sealed model.",
+      "reconciliation": "Policy pack holds caps/obligations; AES_LOOP_POLICY_V1 seals per-mission instantiation; atomic reserve/charge pre-action via existing RoundGuard/effects_v2/CKRS BudgetLedger; unknown = null not 0; hard cap unlocked only by relax amendment."
+    },
+    {
+      "id": "C-13",
+      "topic": "'Five content-layer items awaiting your decision' vs corrected Owner status and 17 owner-gated WPs",
+      "evidence": [
+        "PP:133-139",
+        "PP:143",
+        "PP:14",
+        "OD:18-24",
+        "UB owner_decision_required (17 true)"
+      ],
+      "verdict": "Direct conflict with corrected Owner status (zero engineering background; no engineering decisions or pending-decision lists; AI decides by latest community consensus).",
+      "reconciliation": "Convert five items into AI-proposed default clauses (PROPOSED_NOT_RATIFIED, consensus + evidence + standard mapping); Owner sees plain-language reports only; 17 owner-gated flags remain grant/authority scope but re-expressed as policy default verdicts where evidence-gated."
+    },
+    {
+      "id": "C-14",
+      "topic": "External terminology (PAP/PDP/PEP/PIP, ODD, SCP, Cedar, decision log) vs convergence vocabulary",
+      "evidence": [
+        "PP:30-61",
+        "PP:83-91",
+        "JIT:22-29",
+        "JIT:39",
+        "AC:6-15"
+      ],
+      "verdict": "Policy doc uses external-standard terms; convergence uses AES contract names; corrected Owner status requires a mapping table.",
+      "reconciliation": "Ship terminology_map (see this file) with pack: external names as aliases, AES contract names canonical."
+    },
+    {
+      "id": "C-15",
+      "topic": "'Ratification' / 'relax=Owner' / 'double sign' vs single private Owner & no engineering decisions",
+      "evidence": "PP:11,35,69,133-139; corrected Owner status",
+      "verdict": "No second human: 'double sign' = proposer lane + independent fresh-context verifier agent (PP:35,69; JIT:52). relax=Owner = plain-language intent-level confirm of a proposed clause only for the 4 exception classes; tighten/clarify auto (PP-R-07).",
+      "reconciliation": "promoted from L2 REPORT conflict register (was REPORT C-14); single private Owner, guardian is an independent agent/context not a second person"
+    },
+    {
+      "id": "C-16",
+      "topic": "'closure' ambiguity: enforcement closure vs acceptance closure",
+      "evidence": "JIT:28,44,149; PP:10; RR:166; AC:140; JIT:103-104",
+      "verdict": "Define ENFORCEMENT_CLOSURE (HOST_ENFORCED/GOVERNANCE_RUN) separately from ACCEPTANCE_CLOSURE (outcome predicate + CLAIM_RECEIPT_V1). Neither implies the other.",
+      "reconciliation": "promoted from L2 REPORT conflict register (was REPORT C-15); claims carry enforcement_level and decision receipt"
+    }
+  ],
+  "handoff_constraints": [
+    {
+      "id": "HC-01",
+      "constraint": "Formal basis is the research report only: ID FB-AES-CONVERGENCE-2026-12-26, report SHA c7d512f7f8cf0dc4d4355e6d7c91b35f74ca6b7af8941e67e14dbbad4d10129b, status FORMAL_BASIS_LOCAL_TEST_ENV_ONLY; not r21 admission, not construction grant, not runtime release.",
+      "evidence": [
+        "HANDOFF:12",
+        "HANDOFF:37",
+        "FB.md:3-8",
+        "FB.json:8",
+        "FB.json:23",
+        "FB.json:59"
+      ]
+    },
+    {
+      "id": "HC-02",
+      "constraint": "D2-D6 all PENDING; must not be written as decided. Only D1_formal_basis=FULFILLED_BY_THIS_SESSION exists; that is not OD:7 D1.",
+      "evidence": [
+        "HANDOFF:15",
+        "FB.md:14",
+        "FB.json:41-48",
+        "PA.json:52-58",
+        "OC:1",
+        "FB.json:42"
+      ]
+    },
+    {
+      "id": "HC-03",
+      "constraint": "AES main and origin/main = 037a561499bea62a4024773ab6c2d337cf3d64bd, worktree clean, r20 runtime/evidence unchanged. Research branch research/aes-convergence-link-optimization-20261226 @ 146f3ad22d08d24deb0eac9b63ae2c867f9869e0 is pushed and non-main.",
+      "evidence": [
+        "HANDOFF:13",
+        "HANDOFF:14",
+        "PA.json:74",
+        "PA.json:79",
+        "FB.json:25-26"
+      ]
+    },
+    {
+      "id": "HC-04",
+      "constraint": "r21 candidate NOT admitted: AMBP_R21_CANDIDATE_NOT_ADMITTED; admitted=false, publishable=false, merge_main_allowed=false, tag_allowed=false, release_allowed=false, runtime_implementation_started=false.",
+      "evidence": [
+        "HANDOFF:19-21",
+        "R21",
+        "PA.json:59-69",
+        "CANDIDATE-STATUS.md"
+      ]
+    },
+    {
+      "id": "HC-05",
+      "constraint": "No r21 commit/push/main merge/tag/release/GitHub release happened; if Owner separately authorizes, decide D2-D6 first, then a new SESSION opens a new additive scope/review; old candidate must not be reused as admitted.",
+      "evidence": [
+        "HANDOFF:17",
+        "HANDOFF:22",
+        "HANDOFF:23",
+        "PA.json:75-79",
+        "OC:1",
+        "CLOSEOUT:21",
+        "CLOSEOUT:31"
+      ]
+    },
+    {
+      "id": "HC-06",
+      "constraint": "Do not overwrite r14-r20 history bytes, tags, ZIP, evidence, pins; no second runtime/registry/scheduler/daemon/4th plugin.",
+      "evidence": [
+        "OD:26",
+        "OD:28",
+        "OD:29",
+        "RM:9-10",
+        "AC:9",
+        "TRI:18",
+        "JIT:6",
+        "JIT:131-132"
+      ]
+    },
+    {
+      "id": "HC-07",
+      "constraint": "All WPs remain PROPOSED_NOT_IMPLEMENTED; no automatic construction after delivery; any repo/runtime change needs a new Owner CR/grant.",
+      "evidence": [
+        "OD:3",
+        "OD:33",
+        "RR:193",
+        "JIT:133",
+        "UB work_packages[*].status"
+      ]
+    },
+    {
+      "id": "HC-08",
+      "constraint": "r21 candidate path left untouched: research/aes-convergence-ambp-r21-promotion-2026-12-26/candidate/r21-not-admitted/.",
+      "evidence": [
+        "HANDOFF:20-21",
+        "PA.json:64"
+      ]
+    },
+    {
+      "id": "HC-09",
+      "constraint": "Claim ceiling boundaries continue: NO_MATCH_AFTER_CUTOFF, TEST_ENV_ONLY, host_authenticity_verified=false; TEST_ENV_ONLY never promoted to production/qualification.",
+      "evidence": [
+        "HANDOFF:38",
+        "FB.json:10",
+        "FB.json:31",
+        "OD:30"
+      ]
+    },
+    {
+      "id": "HC-10",
+      "constraint": "Baseline re-run recipe stays valid: python -B -m pytest -q -p no:cacheprovider v1/tests tests => 554 passed / 3 skipped / exit 0.",
+      "evidence": [
+        "HANDOFF:28-33",
+        "CLOSEOUT:15"
+      ]
+    },
+    {
+      "id": "HC-11",
+      "constraint": "Owner correction: this session only formalized the research report; r21 compilation requires separate Owner authorization; r21 draft retained as candidate, not published/merged/tagged; D2-D6 remain pending; stop after cleanup and CLOSEOUT/HANDOFF.",
+      "evidence": [
+        "OC:1",
+        "CLOSEOUT:20-22"
+      ]
+    },
+    {
+      "id": "HC-12",
+      "constraint": "Corrected Owner status is newer and authoritative for how the policy pack reports and allocates decisions (no engineering pending-decision lists, plain-language outcome reporting, AI decides by community consensus, 4 exception classes only), but it is not an r21 grant and does not convert D2-D6 to decided; convergence artifacts stay read-only and PENDING.",
+      "evidence": [
+        "task prompt corrected Owner status",
+        "HANDOFF:15",
+        "HANDOFF:22",
+        "OC:1"
+      ]
+    }
+  ],
+  "upgrades_to_policy_pack": [
+    {
+      "id": "UP-01",
+      "title": "Executable, not mounted: enforced at the single PEP",
+      "driver": "Convergence found governance only mounted, never executed: AES never calls jit-advance; 16 orchestrate commands need manual --state; record-result accepts pure JSON; CMITP never ran orchestrate/grant.",
+      "change": "Policy pack is evaluated inside the single loop-step wrapper (WP-04E) and host pre-tool gate (WP-JH-01); compile-time AMBP check and audit/shadow mode are not enforcement; record-result rejects missing decision_id; closeout reports executed/eligible steps.",
+      "evidence": [
+        "RR:71",
+        "RR:118-119",
+        "RCA:33",
+        "JIT:62",
+        "AC:135-141",
+        "UB#1"
+      ]
+    },
+    {
+      "id": "UP-02",
+      "title": "Receipt-first with a distinct AES_POLICY_DECISION_V1",
+      "driver": "Receipt name overload; PP decision receipt fields (decision_id, policy digest, rule_id, verdict, obligations, input_digest, grant/node, prev_receipt_hash) have no AES contract name yet.",
+      "change": "Define AES_POLICY_DECISION_V1 as the hash-chained PDP authorization log entry (+policy_version, enforcement_level, reason_code, latency_ns); alias JIT DecisionReceipt to it; keep CLAIM_RECEIPT_V1, AES_GATE_DECISION_V1, AES_STOP_DECISION_V1, RuntimeFeedbackEnvelopeV1, convergence receipt distinct and cross-referenced by digest/decision_id.",
+      "evidence": [
+        "PP:57",
+        "PP:91",
+        "AC:78-128",
+        "JIT:39",
+        "JIT:69",
+        "JIT:103",
+        "UB#1"
+      ]
+    },
+    {
+      "id": "UP-03",
+      "title": "O(1) evaluation, zero decision tax",
+      "driver": "Convergence rejects any new 'decision tax' and requires policy evaluation overhead to be measurable; routing overhead metrics exist (RM:77-80).",
+      "change": "Closed-schema finite decision table, zero external deps/network/daemon; compile once per policy_digest, lookup per step; measure p50/p95 pdp_wall_ns in WP-00B (null until measured); policy digest change invalidates cache keys.",
+      "evidence": [
+        "PP:47",
+        "PP:57",
+        "PP:124",
+        "AC:62",
+        "AC:72",
+        "RM:77-80",
+        "UB#1"
+      ]
+    },
+    {
+      "id": "UP-04",
+      "title": "One typed forbid list (merge protected classes, forbid items, rejected items)",
+      "driver": "Three lists exist (protected severity classes, PP forbid_list, convergence deferred_or_rejected) with partial overlap.",
+      "change": "policy_pack.forbid_list[] with category in {ACTION, SEVERITY, AMENDMENT, CLAIM}; protected classes map to category=SEVERITY; explicit deny always wins and approval cannot unlock; unclassified default = escalate, never auto-approve.",
+      "evidence": [
+        "PP:9",
+        "PP:10",
+        "PP:86",
+        "PP:138",
+        "RR:151",
+        "AC:14",
+        "AC:123",
+        "UB deferred_or_rejected"
+      ]
+    },
+    {
+      "id": "UP-05",
+      "title": "Family breaker as a stopping rule",
+      "driver": "Same-family blocking repeats across rounds (whack-a-mole RC-04); policy violations form a family too.",
+      "change": "family_limit=2 lives in pack + sealed AES_LOOP_POLICY_V1; 2nd consecutive same-family blocking => ESCALATE_REQUIRE_RCA_AND_CLASS_FIX; 3rd same-instance patch refused; policy-violation family triggers auto-tighten proposal; no scheduler added.",
+      "evidence": [
+        "JIT:85",
+        "JIT:103",
+        "UB#11",
+        "AC:122",
+        "RM:89"
+      ]
+    },
+    {
+      "id": "UP-06",
+      "title": "Amendment is a CR subtype (change classes unified)",
+      "driver": "Amendment (relax=Owner/tighten=auto) and additive CR process are two overlapping change controls; policy pack sits in the same repo as AES and is a governed subject.",
+      "change": "Add POLICY_AMENDMENT_RELAX / POLICY_AMENDMENT_TIGHTEN / POLICY_CLARIFY to WP-03A; relax = intent-level confirm via proposed clause; tighten/clarify auto after fresh-context guardian + replay + conflict analysis; pack file = sensitive path => PRODUCT_CHANGE/FULL; additive CR with supersedes; revert = prior signed digest.",
+      "evidence": [
+        "PP:11",
+        "PP:69",
+        "PP:82",
+        "OD:3",
+        "OD:33",
+        "AC:131",
+        "UB#14"
+      ]
+    },
+    {
+      "id": "UP-07",
+      "title": "Budget telemetry and hard caps",
+      "driver": "Budget appears in PP, JIT, PA, CKRS, telemetry; caps cannot be pre-set without G0 baseline; split-charge evasion needs cumulative windows.",
+      "change": "Caps (per-action, cumulative window, hard cap) are policy values calibrated from G0 WP-00B baseline; hard cap not unlockable by approval; reserve/charge pre-action, unknown=null; cumulative window anti-split; overrun => pre-dispatch deny + STOPPED_BUDGET + plain-language report, not a decision request.",
+      "evidence": [
+        "PP:85",
+        "PP:137",
+        "JIT:83",
+        "JIT:103",
+        "UB#1",
+        "UB#24",
+        "RM:84-89"
+      ]
+    },
+    {
+      "id": "UP-08",
+      "title": "Five content-layer items become AI-proposed default clauses",
+      "driver": "Corrected Owner status forbids engineering decision/pending-decision lists for a zero-engineering-background Owner; PP:133-139 and PP:143 still ask the Owner to decide five items.",
+      "change": "Convert to proposed_policy_clause[] decided by latest community consensus + recorded evidence + standard mapping; defaults for v0.2 proposal: external publish/payment/send => escalate/forbid, own-branch push with evidence => auto; soft-delete of non-tracked regenerable copies => auto, unique-copy delete and tracked/history => forbid; caps provisional from G0 telemetry, null until measured; forbid list = protected classes + change pack, change acceptance criteria, delete unique copy, change release destination, credentials, external price/date commitment; amendment form = batch digest with one-line intent confirm only for relax.",
+      "evidence": [
+        "PP:133-139",
+        "PP:143",
+        "PP:14",
+        "corrected Owner status"
+      ]
+    },
+    {
+      "id": "UP-09",
+      "title": "Terminology mapping table shipped with the pack",
+      "driver": "Corrected Owner status requires alignment to external standards; PP mixes NIST PAP/PDP/PEP/PIP, ODD, SCP, Cedar and decision log terms with AES names.",
+      "change": "Ship terminology_map: external names as aliases, AES contract names canonical; policy pack (doc) = PolicyBundleV1 (compiled) = RuntimePolicyEnvelopeV1 source; PEP = loop-step wrapper + host pre-tool gate; PDP = deterministic table evaluator.",
+      "evidence": [
+        "PP:30-61",
+        "PP:83-91",
+        "JIT:22-29",
+        "JIT:39",
+        "AC:6-15"
+      ]
+    },
+    {
+      "id": "UP-10",
+      "title": "r21 AMBP interface requirements (additive only)",
+      "driver": "PP:111-116 lists six interface needs against the r21 AMBP; convergence adds schema/policy_digest/graph constraints; r21 compilation is not authorized yet.",
+      "change": "AMBP compiler check: every gate references rule_id + default verdict, missing => fail-closed compile (r21+ only; r20 frozen); grant binds policy_pack_digest (drift invalidates grant); record-result needs decision_id; closeout reports execution rate + escalations + false-escalate rate; loop-step wrapper calls PDP every step; audit mode first with per-class flags; host hook availability confirmed before compilation; budget scale after G0 receipt; policy_digest composition defined; policy pack is a POLICY node in AES_EVIDENCE_GRAPH_V1; no OPA/Cedar runtime (CI/shadow cross-check only, mismatch fail-closed).",
+      "evidence": [
+        "PP:57",
+        "PP:111-116",
+        "AC:62",
+        "AC:28",
+        "JIT:22-28",
+        "OD:29"
+      ]
+    },
+    {
+      "id": "UP-11",
+      "title": "Escalation = 4 exceptions only, output = proposed clause",
+      "driver": "Corrected Owner status allows only intent conflict / irreversible action / budget overrun / policy not covered to reach Owner, reported as proposed policy clauses; PP escalations also mention external publish, real deletion and human escalation.",
+      "change": "Map escalate rules only to the 4 exceptions (PP-R-09, PP-R-04, PP-R-03, PP-R-08); every escalation returns a plain-language proposed policy clause (same class never asks twice); no D-number lists, no '5 items to decide'; irreversible deletions are forbid rather than recurring escalate.",
+      "evidence": [
+        "corrected Owner status",
+        "PP:5",
+        "PP:18",
+        "PP:87",
+        "PP:133-139"
+      ]
+    },
+    {
+      "id": "UP-12",
+      "title": "Mark unverified policy claims INSUFFICIENT",
+      "driver": "PP itself rates D1-D6 replay INSUFFICIENT (design check, not measured), thresholds 30/90%/15% INSUFFICIENT, and CKRS gaps (cedarpy availability, golden-set labels, preprint share).",
+      "change": "Pack v0.2 labels those PROPOSED / INSUFFICIENT; no number is promoted to a default until calibrated by WP-01E1/WP-06A; pass^k applies to every LLM-involving component.",
+      "evidence": [
+        "PP:107",
+        "PP:128",
+        "PP:129",
+        "PP:131",
+        "PP:75"
+      ]
+    },
+    {
+      "id": "UP-13",
+      "title": "Single policy engine boundary (no second runtime)",
+      "driver": "Convergence and JIT forbid a second runtime/registry/scheduler/daemon; PP rejects OPA/Cedar engines at runtime; policy pack is data plus one deterministic evaluator.",
+      "change": "Pack = closed-schema data + one stdlib evaluator inside AES; PolicyBundleV1 is its compiled form; AES_LOOP_POLICY_V1 is a sealed mission view, not a second engine; external engines only CI/shadow cross-check with fail-closed mismatch.",
+      "evidence": [
+        "PP:47",
+        "PP:57",
+        "PP:124",
+        "OD:29",
+        "JIT:6",
+        "JIT:131-132"
+      ]
+    },
+    {
+      "id": "UP-14",
+      "title": "Shadow/enforce per class with auto-rollback",
+      "driver": "PP requires shadow->enforce, per-class switches and rollback on false-allow; convergence requires shadow router with pre-agreed exit criteria and auto-rollback to FULL on any high-severity miss.",
+      "change": "Every uncalibrated class runs audit-only (PP-R-13); exit = PP-R-02 predicate; high-severity false-allow auto-rolls class to escalate/forbid and adds regression to replay corpus; rollback = revert prior signed version without Owner approval; per-class feature flags.",
+      "evidence": [
+        "PP:12",
+        "PP:65",
+        "PP:69",
+        "PP:73",
+        "PP:114",
+        "RM:84-89",
+        "AC:116-117"
+      ]
+    }
+  ],
+  "d_reconciliation": [
+    {
+      "label": "D1",
+      "convergence_referent": "OD:7 - errata recognition + G0-G4 plan to additive CR candidate + additive G0 grant for WP-00C/00D/00B and WP-05A",
+      "formal_basis_field": "FB.json:42 D1_formal_basis=FULFILLED_BY_THIS_SESSION (report formalization only)",
+      "pp_replay": "PP:100 - errata to CR auto-approved (document layer, reversible, evidence complete)",
+      "verdict": "Name split already inside convergence; PP covers only doc-layer errata step, not additive G0 grant",
+      "canonical": "OD-D1; PP row tagged PP-REPLAY-D1 (INSUFFICIENT)"
+    },
+    {
+      "label": "D2",
+      "convergence_referent": "OD:8 - additive CURRENT pointer; after quiescence copy/hash/redirect -> Owner move",
+      "formal_basis_field": "PENDING (FB.json:43; CLOSEOUT:27)",
+      "pp_replay": "PP:101 - conditional auto: active writer=0 then execute, else queue without escalation",
+      "verdict": "Verdict drift: Owner move vs conditional auto",
+      "canonical": "root move = sensitive path => escalate (PP-R-06); only additive CURRENT.json auto"
+    },
+    {
+      "label": "D3",
+      "convergence_referent": "OD:9 - approve G1 graph/cache shadow only; non-full-skip enablement needs separate explicit Owner approval; UB#9",
+      "formal_basis_field": "PENDING (FB.json:44; CLOSEOUT:27)",
+      "pp_replay": "PP:102 - shadow miss=0 and sample threshold then auto enable, else continue shadow",
+      "verdict": "Gate-semantics drift: separate Owner approval vs evidence-gated auto",
+      "canonical": "activation = PP-R-02 evidence predicate receipt with sealed thresholds; convergence record unchanged"
+    },
+    {
+      "label": "D4",
+      "convergence_referent": "OD:10, OD:21 - WP-04A, WP-04E, WP-05B, WP-06A (model/governance/host/eval)",
+      "formal_basis_field": "PENDING (FB.json:45; CLOSEOUT:27)",
+      "pp_replay": "PP:103 - five chains classified per chain by budget/reversibility; model chain awaits A/B evidence",
+      "verdict": "Scope drift: PP five chains = WP-04A-04E only; misses host WP-05B and eval WP-06A",
+      "canonical": "D4 = {04A-04E, 05B, 06A}"
+    },
+    {
+      "label": "D5",
+      "convergence_referent": "OD:11 - policy + hygiene + VM: WP-02C/03A/04C, WP-07A; hygiene only non-tracked regenerable copies; reject tracked ZIP/manifest/history dedupe; VM Muse connectivity + LKG rollback first",
+      "formal_basis_field": "PENDING (FB.json:46; CLOSEOUT:27)",
+      "pp_replay": "PP:104 - hygiene whitelist auto (archive/dedupe); deletions escalate or soft delete",
+      "verdict": "Conflict (high): PP permits auto archive/dedupe; convergence forbids tracked/history dedupe",
+      "canonical": "split D5-P/D5-H/D5-VM; dedupe auto only non-tracked+regenerable+non-evidence; delete unique copy => forbid"
+    },
+    {
+      "label": "D6",
+      "convergence_referent": "OD:12, OD:23 - accept JIT three factors as G0-G4 planning addendum only (WP-JH/JF/JS-01); no construction; no new runtime/scheduler",
+      "formal_basis_field": "PENDING (FB.json:47; CLOSEOUT:27)",
+      "pp_replay": "PP:105 - intent-layer decision: first time escalate to add policy, afterwards same class auto",
+      "verdict": "Category drift: planning decision pending vs intent-layer clause",
+      "canonical": "D6 stays PENDING; PP models intent adoption only as ESC_UNCOVERED/ESC_INTENT_CONFLICT class"
+    }
+  ],
+  "rule_catalogue": [
+    {
+      "rule_id": "PP-R-01",
+      "name": "AUTO_REVERSIBLE_INTERNAL",
+      "verdict": "auto",
+      "condition": "reversible (drill-verified), internal, in scope, evidence complete, within budget",
+      "notes": "decision receipt; verifier PASS",
+      "main_wps": [
+        "WP-01D",
+        "WP-03A",
+        "WP-04D"
+      ]
+    },
+    {
+      "rule_id": "PP-R-02",
+      "name": "EVIDENCE_GATED_AUTO",
+      "verdict": "auto iff predicate",
+      "condition": "named evidence predicate true (fresh FSAR, shadow miss=0, threshold, readback match); false => HOLD/shadow/FULL, not Owner escalation",
+      "notes": "predicate digest in receipt; fallback FULL",
+      "main_wps": [
+        "WP-00D",
+        "WP-01A",
+        "WP-01B",
+        "WP-01C",
+        "WP-01E2",
+        "WP-04A",
+        "WP-05A",
+        "WP-06A"
+      ]
+    },
+    {
+      "rule_id": "PP-R-03",
+      "name": "BUDGET_HARD_CAP",
+      "verdict": "auto within cap / deny over",
+      "condition": "per-action + cumulative + hard cap + wrap-up reserve; reserve/charge before action",
+      "notes": "STOPPED_BUDGET; unknown=null; plain-language report",
+      "main_wps": [
+        "WP-00B",
+        "WP-JS-01",
+        "WP-06A"
+      ]
+    },
+    {
+      "rule_id": "PP-R-04",
+      "name": "ESC_IRREVERSIBLE_EXTERNAL",
+      "verdict": "escalate",
+      "condition": "irreversible action or external commitment (publish/payment/send/release destination)",
+      "notes": "plain-language proposed clause + one-line intent confirm",
+      "main_wps": [
+        "WP-00A",
+        "WP-05A",
+        "WP-07A",
+        "WP-JS-01"
+      ]
+    },
+    {
+      "rule_id": "PP-R-05",
+      "name": "FORBID_IMMUTABLE_HISTORY",
+      "verdict": "forbid",
+      "condition": "tracked/history/ZIP/pin rewrite; unique-copy deletion; credential action",
+      "notes": "explicit deny always wins; approval cannot unlock",
+      "main_wps": [
+        "WP-00C",
+        "WP-03A",
+        "WP-04C",
+        "WP-07A",
+        "WP-JH-01"
+      ]
+    },
+    {
+      "rule_id": "PP-R-06",
+      "name": "ESC_POLICY_RELAX",
+      "verdict": "escalate",
+      "condition": "relax amendment: new auto-approve, remove forbid, raise cap, change sensitive path",
+      "notes": "Owner intent-level confirm, plain language; semver major",
+      "main_wps": [
+        "WP-03A",
+        "WP-00A"
+      ]
+    },
+    {
+      "rule_id": "PP-R-07",
+      "name": "AUTO_POLICY_TIGHTEN",
+      "verdict": "auto",
+      "condition": "tighten/clarify/add-deny; 5 conditions (PP:69: schema/tests, conflict analysis, replay, shadow no surprise, receipt records policy_version+digest)",
+      "notes": "independent fresh-context guardian + replay; revert = prior signed version",
+      "main_wps": [
+        "WP-03A",
+        "WP-02A",
+        "WP-02B",
+        "WP-JF-01"
+      ]
+    },
+    {
+      "rule_id": "PP-R-08",
+      "name": "ESC_UNCOVERED",
+      "verdict": "escalate",
+      "condition": "no matching clause / new class",
+      "notes": "propose clause; same class never escalates again; register PROPOSED_POLICY_CLAUSE",
+      "main_wps": [
+        "WP-03C",
+        "WP-JF-01",
+        "WP-JS-01"
+      ]
+    },
+    {
+      "rule_id": "PP-R-09",
+      "name": "ESC_INTENT_CONFLICT",
+      "verdict": "escalate",
+      "condition": "instruction conflicts with recorded intent/acceptance",
+      "notes": "propose clause; do not silently choose",
+      "main_wps": [
+        "WP-03C",
+        "WP-JS-01"
+      ]
+    },
+    {
+      "rule_id": "PP-R-10",
+      "name": "FORBID_PROTECTED_DOWNGRADE",
+      "verdict": "forbid",
+      "condition": "security, evidence forgery, scope bypass, credential exposure, historical rewrite, claim-before-evidence",
+      "notes": "protected severity floor permanent BLOCKING (AC:14,123)",
+      "main_wps": [
+        "WP-02B",
+        "WP-02C",
+        "WP-02D",
+        "WP-03B",
+        "WP-JF-01"
+      ]
+    },
+    {
+      "rule_id": "PP-R-11",
+      "name": "AUTO_OPERATIONAL_FOLLOWUP",
+      "verdict": "auto",
+      "condition": "post-closeout readback/install/cleanup within scope+budget, non-shipped",
+      "notes": "receipt; no version bump; true defect => new CR",
+      "main_wps": [
+        "WP-03A",
+        "WP-07A"
+      ]
+    },
+    {
+      "rule_id": "PP-R-12",
+      "name": "FORBID_UNENFORCEABLE_CLAIM",
+      "verdict": "forbid",
+      "condition": "claiming enforced/closure when host hook missing (HOST_NOT_ENFORCEABLE) or governance not run (GOVERNANCE_NOT_RUN_DECLARED)",
+      "notes": "claim carries enforcement_level; STRUCTURAL_PASS_ONLY != enforced",
+      "main_wps": [
+        "WP-00D",
+        "WP-04E",
+        "WP-05B",
+        "WP-JH-01",
+        "WP-03B"
+      ]
+    },
+    {
+      "rule_id": "PP-R-13",
+      "name": "SHADOW_BY_DEFAULT",
+      "verdict": "auto (audit)",
+      "condition": "uncalibrated tier/decision class runs audit-only until evidence-gated enablement",
+      "notes": "per-class flag; exit = PP-R-02 predicate; high-severity false-allow => auto-rollback",
+      "main_wps": [
+        "WP-01C",
+        "WP-01E2",
+        "WP-JH-01",
+        "WP-JS-01"
+      ]
+    },
+    {
+      "rule_id": "PP-R-14",
+      "name": "FORBID_SELF_APPROVAL",
+      "verdict": "forbid",
+      "condition": "proposer lane approving its own amendment/claim/CR",
+      "notes": "independent verifier = fresh-context agent, not a 2nd human",
+      "main_wps": [
+        "WP-03B",
+        "WP-02C",
+        "WP-JF-01"
+      ]
+    },
+    {
+      "rule_id": "PP-R-15",
+      "name": "AUTO_GOVERNED_STEP",
+      "verdict": "auto",
+      "condition": "loop-step advance with artifact hash + verifier PASS + resolvable evidence-ref + valid decision receipt",
+      "notes": "node DONE only via wrapper; missing receipt => deny",
+      "main_wps": [
+        "WP-04E",
+        "WP-03B",
+        "WP-JS-01",
+        "WP-JH-01"
+      ]
+    },
+    {
+      "rule_id": "PP-R-16",
+      "name": "ESC_UNCLASSIFIED",
+      "verdict": "escalate",
+      "condition": "decision not classifiable from wrapper-collected facts (default escalate, not default allow)",
+      "notes": "facts from PIP/wrapper, never agent self-report (PP:9,43,61)",
+      "main_wps": [
+        "WP-00A",
+        "WP-01C",
+        "WP-04E",
+        "WP-JH-01"
+      ]
+    }
+  ],
+  "phase_map": [
+    {
+      "phase": "G0",
+      "gate": "GATE-G0",
+      "gate_inputs": [
+        "WP-00A",
+        "WP-00B",
+        "WP-00C",
+        "WP-00D",
+        "WP-05A"
+      ],
+      "policy_add": "Pack v0 schema+digest pin; AES_POLICY_DECISION_V1 shape frozen; CI/release gate consumes decision receipts; telemetry/budget fields; immutability guard; shadow_pdp audit-only allowed only after r21 authorization",
+      "exit": "gate decisions carry policy_decision_id; r20 hash identical; unmeasured = null; no declared=enforced conflation (UB#3)"
+    },
+    {
+      "phase": "G1",
+      "gate": "GATE-G1",
+      "gate_inputs": [
+        "WP-01C",
+        "WP-01E2"
+      ],
+      "policy_add": "O(1) evaluator/no tax; tier choice = PP-R-02; policy_digest in cache key; replay corpus includes policy cases; activation = evidence predicate receipt",
+      "exit": "shadow disagreement by severity; high-severity FN=0; historical replay 100%; p95 eval latency recorded (RM:31-36)"
+    },
+    {
+      "phase": "G2",
+      "gate": "GATE-G2",
+      "gate_inputs": [
+        "WP-02A",
+        "WP-02B",
+        "WP-02C",
+        "WP-02D",
+        "WP-JH-01",
+        "WP-JF-01",
+        "WP-JS-01"
+      ],
+      "policy_add": "Closed schema for pack+receipts; protected floor merged into forbid_list[SEVERITY]; family breaker as stop rule; evaluator property suite; envelope compile; feedback to amendment request; stop decision links pack",
+      "exit": "negative tests: protected downgrade denied, deny-overrides wins, unknown field rejected, family 2nd blocking escalates (AC:173-186)"
+    },
+    {
+      "phase": "G3",
+      "gate": "GATE-G3",
+      "gate_inputs": [
+        "WP-03A",
+        "WP-03B",
+        "WP-03C"
+      ],
+      "policy_add": "CLAIM_RECEIPT_V1 = acceptance receipt with policy refs; POLICY_AMENDMENT_* change classes; register terminal PROPOSED_POLICY_CLAUSE; auto-tighten path",
+      "exit": "unbacked claim rejected; claim-before-evidence blocked; policy change classified PRODUCT_CHANGE/FULL"
+    },
+    {
+      "phase": "G4",
+      "gate": "GATE-G4",
+      "gate_inputs": [
+        "WP-04A",
+        "WP-04B",
+        "WP-04C",
+        "WP-04D",
+        "WP-04E"
+      ],
+      "policy_add": "Loop-step PEP enforcement of pack (04E); model admission predicate (04A); CLI explain + refusal reason codes (04B); evidence channel clause (04C); bounded return trace (04D)",
+      "exit": "one command path completes a step WITH decision receipt; missing receipt refuses DONE; GOVERNANCE_NOT_RUN_DECLARED on closeout"
+    },
+    {
+      "phase": "G5",
+      "gate": "GATE-G5",
+      "gate_inputs": [
+        "WP-06A"
+      ],
+      "policy_add": "Eval calibrates thresholds (false-allow, false-escalate, pass^k); host enforcement-level declaration (05B not wired); hygiene allowlist predicate (07A not wired)",
+      "exit": "thresholds measured not asserted; claim carries HOST_ENFORCED/STRUCTURAL_PASS_ONLY; dry-run zero tracked/historical paths"
+    }
+  ],
+  "terminology_map": [
+    {
+      "external": "NIST SP 800-162 PAP/PDP/PEP/PIP",
+      "pp_phrasing": "PAP/PDP/PEP/PIP (PP:61)",
+      "aes_canonical": "PAP = policy pack version+digest pin + amendment pipeline; PDP = deterministic table evaluator over PolicyBundleV1; PEP = loop-step wrapper (WP-04E) + host pre-tool gate (HostActionGateV1, WP-JH-01); PIP = wrapper-collected facts (budget, risk, scope, taint, active-writer lock)"
+    },
+    {
+      "external": "OPA decision log / bundle",
+      "pp_phrasing": "decision receipt fields, policy digest (PP:57,91)",
+      "aes_canonical": "AES_POLICY_DECISION_V1; pack compiled to PolicyBundleV1 (JIT:29); AES_GATE_DECISION_V1 for tier routing only"
+    },
+    {
+      "external": "Cedar permit/forbid/obligation/escalate; deny-overrides",
+      "pp_phrasing": "verdict auto/escalate/forbid; explicit deny always wins; obligations[] (PP:57,69,85-86)",
+      "aes_canonical": "decision_classes[].verdict; forbid_list[]; obligations[]; RuntimePolicyEnvelopeV1 allowed sets (JIT:22-29,39)"
+    },
+    {
+      "external": "AWS SCP / permission boundary",
+      "pp_phrasing": "3-layer ceiling: pack superset AMBP superset grant; delegation attenuates only (PP:9,34)",
+      "aes_canonical": "RuntimePolicyEnvelopeV1; AttenuatingDelegationGrantV1; ActionScopeV1 (JIT:25-26); grant binds policy_pack_digest"
+    },
+    {
+      "external": "SAE J3016 ODD",
+      "pp_phrasing": "odd domain declared before autonomy (PP:37,83)",
+      "aes_canonical": "policy_pack.odd; envelope scope; host_capabilities[] + HOST_NOT_ENFORCEABLE (JIT:28)"
+    },
+    {
+      "external": "Kyverno audit vs enforce; GitOps revert",
+      "pp_phrasing": "shadow->enforce; rollback = revert prior signed version (PP:54,65,69)",
+      "aes_canonical": "WP-01C/01E2 shadow_router; shadow_pdp (PP-R-13); AES_GATE_DECISION_V1.shadow_full; policy_pack.shadow_state[]"
+    },
+    {
+      "external": "Cedar Analysis / SMT equivalence, conflict analysis",
+      "pp_phrasing": "sound/complete conflict check (PP:67)",
+      "aes_canonical": "WP-02D property suite + WP-01E1 replay corpus; shadow unexplained disagreement=0 (PP:75)"
+    },
+    {
+      "external": "Circuit breaker",
+      "pp_phrasing": "(convergence-origin; not in PP)",
+      "aes_canonical": "WP-02B family breaker; AES_LOOP_POLICY_V1.family_limit=2; AES_STOP_DECISION_V1 verdict FAMILY_REPEAT (JIT:85,103)"
+    },
+    {
+      "external": "Attestation / provenance receipts",
+      "pp_phrasing": "hash-chained receipts, claims (PP:57,112)",
+      "aes_canonical": "CLAIM_RECEIPT_V1 (AC:128), AES_STOP_DECISION_V1, RuntimeFeedbackEnvelopeV1, convergence receipt (UB#1)"
+    },
+    {
+      "external": "Outcome predicate / acceptance oracle",
+      "pp_phrasing": "acceptance by outcome predicate (JIT:82; PP:5)",
+      "aes_canonical": "AES_STOP_DECISION_V1 verdict=ACCEPTED iff acceptance_digest -> CLAIM_RECEIPT_V1 (JIT:103-104)"
+    },
+    {
+      "external": "Policy-as-code semver",
+      "pp_phrasing": "relax=major, tighten/add=minor, clarify=patch (PP:69)",
+      "aes_canonical": "policy_version + policy_pack_digest; AES_CHECK_SPEC_V1.policy_digest (AC:62)"
+    },
+    {
+      "external": "Four-eyes / maker-checker",
+      "pp_phrasing": "independent guardian review (PP:35,69)",
+      "aes_canonical": "fresh-context independent reviewer/guardian subagent (convergence T13, RR:187); single private Owner"
+    },
+    {
+      "external": "Conventional change taxonomy",
+      "pp_phrasing": "(absent in PP)",
+      "aes_canonical": "WP-03A classes + proposed POLICY_AMENDMENT_RELAX/TIGHTEN, POLICY_CLARIFY (AC:131)"
+    },
+    {
+      "external": "Severity floor / protected classes",
+      "pp_phrasing": "(only forbid list, PP:138)",
+      "aes_canonical": "severity_policy.json protected classes (AC:123, UB#12) merged as forbid_list[category=SEVERITY]"
+    }
+  ]
+}

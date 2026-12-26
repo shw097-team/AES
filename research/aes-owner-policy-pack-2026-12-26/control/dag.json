@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "kind": "RESEARCH_EXECUTION_DAG",
+  "goal": "G-AES-OWNER-POLICY-PACK-20261226",
+  "plan": "P-AES-PP-20261226-R1",
+  "updated_at": "2026-12-27T00:00:55+08:00",
+  "nodes": [
+    {
+      "id": "T00",
+      "task": "Goal/PLAN/TASKS + authorized scope + DAG",
+      "depends_on": [],
+      "status": "DONE",
+      "evidence": "GOAL.md,PLAN.md,TASKS.md,control/authorized-scope.json,control/dag.json"
+    },
+    {
+      "id": "T01",
+      "task": "Mount and run AES 1.1.2 / CKRS 0.9.0 toolchain",
+      "depends_on": [
+        "T00"
+      ],
+      "status": "DONE",
+      "evidence": "evidence/toolchain/*.json"
+    },
+    {
+      "id": "T02",
+      "task": "Snapshot input digests, git heads, convergence session status",
+      "depends_on": [
+        "T00"
+      ],
+      "status": "DONE",
+      "evidence": "evidence/snapshot/inputs.json"
+    },
+    {
+      "id": "T03",
+      "task": "L1 codebase policy-surface map (parallel lane)",
+      "depends_on": [
+        "T02"
+      ],
+      "status": "DONE",
+      "evidence": "lanes/L1-codebase/{REPORT.md,affordances.json}"
+    },
+    {
+      "id": "T04",
+      "task": "L2 convergence research integration & conflict analysis (parallel lane)",
+      "depends_on": [
+        "T02"
+      ],
+      "status": "DONE",
+      "evidence": "lanes/L2-convergence/{REPORT.md,mapping.json}"
+    },
+    {
+      "id": "T05",
+      "task": "L3 post-2026-12-01 external research & claim verification (parallel lane)",
+      "depends_on": [
+        "T02"
+      ],
+      "status": "DONE",
+      "evidence": "lanes/L3-external/{REPORT.md,sources.json}"
+    },
+    {
+      "id": "T06",
+      "task": "L4 owner-facing content layer defaults (parallel lane)",
+      "depends_on": [
+        "T02"
+      ],
+      "status": "DONE",
+      "evidence": "lanes/L4-owner-policy/{REPORT.md,decision_classes.draft.json}"
+    },
+    {
+      "id": "T07",
+      "task": "Main-agent cross-check, grading, claim ledger",
+      "depends_on": [
+        "T03",
+        "T04",
+        "T05",
+        "T06"
+      ],
+      "status": "DONE",
+      "evidence": "evidence/verification/claims.json, SOURCES.json"
+    },
+    {
+      "id": "T08",
+      "task": "Policy pack v0.2 draft (JSON + schema + human-readable)",
+      "depends_on": [
+        "T07"
+      ],
+      "status": "DONE",
+      "evidence": "deliverables/.../policy_pack.v0.2.draft.json, policy_pack.schema.json, POLICY_PACK_DRAFT.md"
+    },
+    {
+      "id": "T09",
+      "task": "Reference PDP prototype + tests + scenario chain",
+      "depends_on": [
+        "T08"
+      ],
+      "status": "DONE",
+      "evidence": "prototype/*, evidence/prototype-unittest.log, evidence/prototype-receipt.json"
+    },
+    {
+      "id": "T10",
+      "task": "Integration blueprint (AES surfaces, r21 interface, WP mapping, backlog)",
+      "depends_on": [
+        "T07",
+        "T08",
+        "T09"
+      ],
+      "status": "DONE",
+      "evidence": "INTEGRATION_MAP.md, UPGRADE_BACKLOG.json"
+    },
+    {
+      "id": "T11",
+      "task": "Main report, plain-language Owner summary, sources, limitations",
+      "depends_on": [
+        "T08",
+        "T09",
+        "T10"
+      ],
+      "status": "DONE",
+      "evidence": "research-report.md, OWNER_SUMMARY.md, SOURCES.json"
+    },
+    {
+      "id": "T12",
+      "task": "Fresh independent reviewer + blocking remediation",
+      "depends_on": [
+        "T11"
+      ],
+      "status": "DONE",
+      "evidence": "deliverable evidence/review/round-4-final/verdict.json (ACCEPT, 0 blocking) + rounds 1-3 retained"
+    },
+    {
+      "id": "T13",
+      "task": "Manifest, secret scan, non-force push, remote readback, closeout/handoff",
+      "depends_on": [
+        "T12"
+      ],
+      "status": "IN_PROGRESS",
+      "evidence": "MANIFEST.json, SECRET-SCAN.json, REMOTE-READBACK.json, CLOSEOUT.md, HANDOFF.md"
+    }
+  ]
+}

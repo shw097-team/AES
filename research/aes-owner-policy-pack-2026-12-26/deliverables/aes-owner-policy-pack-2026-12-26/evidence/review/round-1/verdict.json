@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "kind": "AES_POLICY_PACK_INDEPENDENT_REVIEW",
+  "reviewed_subject_digest": "bb8555c0417a194a6ef8706309e3e283764bc7494af1ed1c251eb827373bdc0e",
+  "verdict": "REJECT",
+  "blocking": [
+    {
+      "id": "B-01",
+      "title": "Canonical policy JSON contradicts human draft and main report on RELAX / amendment pre-delegation",
+      "evidence": [
+        "policy_pack.v0.2.draft.json amendment.classes.RELAX: requires_owner_visible_plain_language_approval=true, version_bump=major, reason_zh says plain-language batch report + Owner can veto; no pre-delegation field anywhere in JSON; 'silence_is_consent' absent from JSON.",
+        "POLICY_PACK_DRAFT.md §7 and §10.5 state RELAX includes limited pre-delegation: safe internal AUTO additions inside existing ODD (no forbid/cap/external effect, no obligation reduction) are auto-adopted after guardian review + replay with batch notice; only high-impact relax needs one explicit Owner confirmation; silence_is_consent=false.",
+        "research-report.md lines 66, 199 (section 6.1 item 7), 290 (section 9 row 5) attribute the limited pre-delegation rule to v0.2 amendment.",
+        "POLICY_PACK_DRAFT.md header declares policy_pack.v0.2.draft.json the canonical source (正本). JSON requires Owner-visible approval for ALL RELAX; prose says only high-impact RELAX."
+      ],
+      "required_fix": "Encode the limited pre-delegation carve-out and silence_is_consent=false in policy_pack.v0.2.draft.json amendment.classes.RELAX (with schema/tests), OR align POLICY_PACK_DRAFT.md §7/§10.5 and research-report.md lines 66/199/290 to the JSON; then regenerate dependent digests, prototype receipt and SUBJECT digest."
+    }
+  ],
+  "advisory": [
+    {
+      "id": "A-01",
+      "title": "Closed-schema claim only partial at nested levels",
+      "evidence": "jsonschema mutations escalation.extra, escalation.package.extra, amendment.extra, amendment.classes.RELAX.extra, receipt_model.extra, terminology_map[0].extra, provenance.extra => 0 schema errors and pdp.validate_policy accepts; owner_model.extra/odd.extra/facts_model.extra/budget_model.extra => 1 schema error but pdp.validate_policy accepts. validate_policy docstring 'Any unknown field is rejected' is overbroad.",
+      "recommendation": "Add additionalProperties:false recursively in policy_pack.schema.json and validator parity, or scope the closed-schema wording (schema title already limits to machine-evaluated fields)."
+    },
+    {
+      "id": "A-02",
+      "title": "Terminology naming drift",
+      "evidence": "JSON versioning_convention 'AUTHORITY_SCOPED_SEMVER' and terminology_map 'authority-scoped semver' vs POLICY_PACK_DRAFT.md §7/§11 and report 'authority-monotonic-policy-semver'; terminology_map break-glass entry omits the 'must not bypass forbid/hard cap' caveat present in §6 and report §8.",
+      "recommendation": "Pick one versioning-convention name across JSON/MD/report and add the break-glass caveat to terminology_map."
+    },
+    {
+      "id": "A-03",
+      "title": "Run-dir bookkeeping stale at review time",
+      "evidence": "TASKS.md shows T03-T06 IN_PROGRESS and T07-T13 PENDING while control/dag.json and evidence/jit-orchestration-state.json show T00-T11 DONE (T12/T13 PENDING); TASKS T11 and PLAN O7 cite OWNER_DECISION_CARD.md (actual OWNER_SUMMARY.md); PLAN O9 cites REMOTE_READBACK.json vs dag T13 REMOTE-READBACK.json.",
+      "recommendation": "Reconcile TASKS/PLAN with control/dag.json and the actual deliverable filenames during T13 closeout."
+    },
+    {
+      "id": "A-04",
+      "title": "Minor anchor/evidence mismatches",
+      "evidence": "research-report.md line 54 cites FORMAL-BASIS.json:59-69 but the file has 60 lines (facts are at 41-57, 59); lanes/L3-external/sources.json S27 note says '1,571 valid runs' vs L3 REPORT and main report '1,608 scheduled runs'; report-audit.json ok=true with warnings LOCATOR_COUNT_BELOW_MIN 9<12, SOURCE_COVERAGE_BELOW_MIN 0.0014<0.25, SOURCE_SCAN_INCOMPLETE 1.",
+      "recommendation": "Fix the out-of-range line anchor, reconcile the S27 run-count wording (cite both counts if both appear in the abstract), and disclose or resolve report-audit warnings."
+    },
+    {
+      "id": "A-05",
+      "title": "Prototype hardening",
+      "evidence": "facts_problems only checks budget is a dict; budget_overruns silently ignores malformed/non-numeric usage values instead of fail-closed internal hold; validate_policy does not enforce status/policy_version pattern like schema; run_prototype.py docstring says writes evidence/prototype/receipt.json but writes evidence/prototype-receipt.json.",
+      "recommendation": "Validate budget payload shape fail-closed, align validate_policy with schema constants, and correct the docstring."
+    }
+  ],
+  "checks": [
+    {"name": "subject_digest_and_file_hashes", "result": "PASS"},
+    {"name": "json_parse_all", "result": "PASS"},
+    {"name": "json_schema_validate_and_reject_unknown_top_level", "result": "PASS"},
+    {"name": "draft_effective_false_and_status", "result": "PASS"},
+    {"name": "counts_match_prose", "result": "PASS"},
+    {"name": "prototype_unittest_35_pass_no_pycache", "result": "PASS"},
+    {"name": "prototype_fail_closed_deny_overrides_tamper_replay_coverage", "result": "PASS"},
+    {"name": "prototype_receipt_rederivation", "result": "PASS"},
+    {"name": "status_honesty_and_boundary_labels", "result": "PASS"},
+    {"name": "five_items_as_ai_defaults_not_owner_questions", "result": "PASS"},
+    {"name": "lane_evidence_consistency_L1_anchors_git", "result": "PASS"},
+    {"name": "lane_evidence_consistency_L2_counts", "result": "PASS"},
+    {"name": "lane_evidence_consistency_L3_sources_62_quota_disclosure", "result": "PASS"},
+    {"name": "canonical_json_vs_prose_consistency", "result": "FAIL"},
+    {"name": "security_hygiene_scan", "result": "PASS"},
+    {"name": "completeness_goal_plan_tasks_lanes_integration", "result": "PASS_WITH_ADVISORY"}
+  ],
+  "reviewer_context": "FRESH_SUBAGENT_READ_ONLY",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false
+}

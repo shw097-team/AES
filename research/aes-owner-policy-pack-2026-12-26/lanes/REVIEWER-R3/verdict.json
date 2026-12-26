@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "kind": "AES_POLICY_PACK_INDEPENDENT_REVIEW",
+  "round": 3,
+  "reviewed_subject_digest": "11ea6ee18cdc63689248f9bdf2a66c561963cf985694aea3e4d2b2f319fe563b",
+  "verdict": "REJECT",
+  "blocking": [
+    {
+      "id": "B-01",
+      "title": "Stale C-ID cross-references remain in L2 lane artifacts after conflict renumbering",
+      "evidence": [
+        "lanes/L2-convergence/mapping.json:401 (WP-05B recommendation): 'note DAG wires only WP-06A into GATE-G5 (C-16)' — DAG wiring is canonical C-04; C-16 is closure ambiguity (the exact 'C-16 for DAG wiring' misuse).",
+        "lanes/L2-convergence/mapping.json:550 (conflicts[C-07].reconciliation) and lanes/L2-convergence/REPORT.md:57 (§3 C-07 row): 'define ENFORCEMENT_CLOSURE vs ACCEPTANCE_CLOSURE (C-15)' — closure is C-16; C-15 is double-sign; error sits inside the register itself.",
+        "lanes/L2-convergence/REPORT.md:98 (WP-01B): 'define policy_digest composition (§3 C-07)' — composition is C-08; C-07 is receipt naming.",
+        "lanes/L2-convergence/REPORT.md:108 (WP-03B): 'keep receipts separate (C-06)' — receipt naming is C-07; C-06 is amendment/CR.",
+        "mapping.json WP-05B still cites an old conflict ID while the L2 REPORT §5 WP-05B row omits it, so the two L2 files disagree at WP-05B; Round-2 B-02 required 'update every C-ID cross-reference'. Lane files are outside the 16-file SUBJECT digest, so the subject digest is unaffected."
+      ],
+      "required_fix": "Change the five references to C-04 (DAG wiring), C-16 (closure, two places), C-08 (policy_digest composition), C-07 (receipt separation); re-run a C-ID grep over lanes/L2-convergence to confirm zero stale references. No deliverable rewrite or SUBJECT regeneration needed."
+    }
+  ],
+  "advisory": [
+    {
+      "id": "A-01",
+      "title": "INTEGRATION_MAP.md:70 '25 EXTEND' sample enumeration includes WP-04C, which is also listed under '4 KEEP'",
+      "evidence": "INTEGRATION_MAP.md:70 lists '04A/04B/04C(light)/04E' in the EXTEND parenthetical and 'WP-04C 輕量' in the KEEP list; mapping.json classifies WP-04C as KEEP ('KEEP + light EXTEND') and research-report.md:179 lists it under 4 KEEP. The 25/4 totals are correct; the sample enumeration is off by WP-04C.",
+      "recommendation": "Remove 04C(light) from the EXTEND sample (or annotate 'KEEP+light')."
+    },
+    {
+      "id": "A-02",
+      "title": "GOAL.md criterion 6 names a draft status label not used anywhere",
+      "evidence": "research/aes-owner-policy-pack-2026-12-26/GOAL.md:20 says status `PROPOSED_NOT_RATIFIED_NOT_ADMITTED`; actual status in JSON, POLICY_PACK_DRAFT.md, research-report.md, claims.json is `AI_ADOPTED_DEFAULT_DRAFT_NOT_ADMITTED`.",
+      "recommendation": "Align GOAL.md wording with the actual status label."
+    },
+    {
+      "id": "A-03",
+      "title": "T12/T13 status differs between TASKS.md and machine DAG/JIT state during the live review",
+      "evidence": "TASKS.md marks T12 IN_PROGRESS; control/dag.json lists T12 and T13 PENDING; evidence/jit-orchestration-state.json still reflects the earlier completed wave.",
+      "recommendation": "Reconcile TASKS, control/dag.json and jit-orchestration-state.json when the round completes and before T13 closeout."
+    },
+    {
+      "id": "A-04",
+      "title": "L4 design draft retains superseded counts",
+      "evidence": "lanes/L4-owner-policy/REPORT.md:109,166 and decision_classes.draft.json still show 13 forbid rules, 3 budget units and DC-01..14 draft IDs, whereas the final pack has 14 forbid rules, 4 budget units and DC-NAME IDs; the deliverable never cites the L4 counts.",
+      "recommendation": "Mark the L4 draft explicitly as superseded input revised by the main agent."
+    },
+    {
+      "id": "A-05",
+      "title": "Historical numbering notes in C-15/C-16 rows are confusing against the current register",
+      "evidence": "mapping.json:662,669 and L2 REPORT.md:65,66 carry 'promoted from L2 REPORT conflict register (was REPORT C-14/C-15)'; under the current register C-14 is terminology and C-15 is double-sign.",
+      "recommendation": "Reword to 'old numbering' when fixing B-01."
+    },
+    {
+      "id": "A-06",
+      "title": "Prose summary of escalation package fields omits requested_at",
+      "evidence": "JSON escalation.package.required_fields has 14 fields including requested_at; POLICY_PACK_DRAFT.md §6 and research-report.md §6.1 item 6 list 11-12 summarized entries and omit requested_at.",
+      "recommendation": "Add requested_at to the prose field summaries."
+    }
+  ],
+  "checks": [
+    {
+      "name": "subject_hashes_bytes_and_aggregate_digest",
+      "result": "PASS: 16/16 SHA-256 and byte sizes match SUBJECT.json; aggregate 11ea6ee18cdc63689248f9bdf2a66c561963cf985694aea3e4d2b2f319fe563b matches; deliverable has exactly the 16 listed files + SUBJECT.json"
+    },
+    {
+      "name": "json_parse_all",
+      "result": "PASS: 23/23 JSON files in deliverable + run dir (excluding review lanes) parse; deliverable and run-dir research-report.md byte-identical (eee4018c...ae62); report-audit.json ok=true, locator_count=53, missing_dimensions=[]"
+    },
+    {
+      "name": "schema_draft202012_validation",
+      "result": "PASS: Draft202012Validator.check_schema OK; policy_pack.v0.2.draft.json validates with 0 errors"
+    },
+    {
+      "name": "schema_unknown_key_rejection",
+      "result": "PASS: injected unknown key rejected 14/14 at top level, decision_classes[0], amendment, classes.RELAX, classes.TIGHTEN, escalation.package, receipt_model, provenance, terminology_map[0], hard_caps.wall_seconds, forbid_list[0], facts_model.enums, escalation.exception_classes.BUDGET_OVERRUN, authority"
+    },
+    {
+      "name": "stale_ref_and_current_ref_grep",
+      "result": "PASS: 0 hits for 35 tests/35 個/35 OK/35 項/a4c62592/80ef81e1/6467d7c0 in deliverables (excl. *.log) and run TASKS/PLAN/README/GOAL/control; current 38 tests/654e712d/5dccf533/f5da6baa present where cited; no C-ID misuse in deliverables"
+    },
+    {
+      "name": "prototype_unittest",
+      "result": "PASS: python -B -m unittest discover -s tests -t . -> Ran 38 tests, OK, exit 0; no __pycache__ created"
+    },
+    {
+      "name": "prototype_receipts_recompute",
+      "result": "PASS: verify_chain ok=true count=10 head=f5da6baa032ad4e3bd97ae7a3db1e76a6999146cd47e8fc9ece9f34823142bae; AUTO 4/FORBID 2/ESCALATE 4; owner_facing 3; replays 10/10; fresh re-evaluation reproduces all 10 digests; policy_digest == sha256(policy_pack.v0.2.draft.json) == 654e712d...; receipt input hashes 4/4 match; stored log 38 tests OK"
+    },
+    {
+      "name": "canonical_json_vs_prose",
+      "result": "PASS: RELAX limited_pre_delegation/silence_is_consent=false/HIGH_IMPACT_ONLY + 4 high-impact items, authority-monotonic-policy-semver, 14 forbid rules, 14 classes (11 AUTO/3 ESCALATE), 18 terminology entries, 4 exception classes, hard_caps all null, status AI_ADOPTED_DEFAULT_DRAFT_NOT_ADMITTED + effective=false agree across JSON, POLICY_PACK_DRAFT.md, research-report.md"
+    },
+    {
+      "name": "conflict_register_entries_and_downstream",
+      "result": "PASS: mapping.json conflicts 16 entries (C-01..C-16) with IDs/topics identical to L2 REPORT.md section 3 (16 rows); downstream citations in research-report.md 5.2-5.3/5.5 and INTEGRATION_MAP.md 3-4 correct (C-02 dedupe, C-03 D2/D3, C-13 five items, C-04 DAG wiring/D4-D6, C-15 double-sign, C-16 closure); L2 counts 29 WPs=25 EXTEND/4 KEEP, 12 handoff_constraints, 14 upgrades, 16 rule_catalogue, 6 d_reconciliation, 17 owner_decision_required=true"
+    },
+    {
+      "name": "conflict_register_inline_crossrefs",
+      "result": "FAIL: 5 stale C-IDs remain in L2 lane files: mapping.json:401 C-16 for DAG wiring; mapping.json:550 and L2 REPORT.md:57 C-15 for closure; L2 REPORT.md:98 C-07 for policy_digest composition; L2 REPORT.md:108 C-06 for receipt separation (B-01)"
+    },
+    {
+      "name": "status_honesty_and_boundaries",
+      "result": "PASS: no overclaim; pack draft not effective/admitted/ratified; r21 NOT_ADMITTED; D2-D6 PENDING; TEST_ENV_ONLY; host_authenticity_verified=false; production_release=false; RESEARCH_PROTOTYPE_NOT_RUNTIME; no runtime change; report-audit warnings disclosed"
+    },
+    {
+      "name": "five_content_items_and_owner_surface",
+      "result": "PASS: five content-layer items reframed as AI-adopted defaults; OWNER_SUMMARY.md has no pending-decision list or engineering questions; only four exception classes owner-facing"
+    },
+    {
+      "name": "lane_L1_anchors",
+      "result": "PASS: orchestrator.py:597-708 verify_grant (ALLOW/DENY :669, inputs_digest :670-676, insert :701-707), :367-466, :481-594, :831-911, :1048-1308; jit_v1.py:277,295,296,749-750 policy_ref (5 occurrences); gate.py:333-428/:361/:394-404/:442/:460/:470; effects_v2.py:84-86/:125-194/:157-165; control_ledger.py:50/:324/:380-394; authority.md:11-12; aes-joint.json budget tasks_max=12, wall_seconds_max=3600; AES/src+scripts policy_digest/escalat*/hook/PEP/PDP 0 hits"
+    },
+    {
+      "name": "lane_L3_sources_and_quota",
+      "result": "PASS: 62 sources S01-S62 in L3 sources.json; IDs/URLs identical in SOURCES.json external_sources (external_count=62, local_sources=12); quota limitation disclosed in L3 REPORT and main report sections 1.2/13"
+    },
+    {
+      "name": "security_hygiene_scan",
+      "result": "PASS: 0 real credential patterns (github_pat_/ghp_/gho_/private key/AKIA/sk-/slack/npm); only control/secret_scan.py regex definitions and benign 'bearer credential' prose in L3/SOURCES"
+    },
+    {
+      "name": "completeness",
+      "result": "PASS_WITH_ADVISORY: GOAL/PLAN/TASKS, DAG/JIT state, lanes L1-L4, HANDOFF integration (D1-D6, 3 conflicts, 29 WP, JIT WP-JH-01/JF-01/JS-01), 14 WP-PP PROPOSED_NOT_IMPLEMENTED, post-cutoff external research present; T13 push/readback/manifest pending as expected"
+    }
+  ],
+  "reviewer_context": "FRESH_SUBAGENT_READ_ONLY",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false
+}

@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "kind": "AES_POLICY_PACK_INDEPENDENT_REVIEW",
+  "round": 2,
+  "reviewed_subject_digest": "715fc6db455a128b881d06176930fd6823b2e0a78b7eb5a56f78e4cf753c7c3a",
+  "verdict": "REJECT",
+  "blocking": [
+    {
+      "id": "B-01",
+      "title": "Stale 35-test count remains in three current files, including the canonical report",
+      "evidence": [
+        "deliverables/aes-owner-policy-pack-2026-12-26/research-report.md:338 says '固定場景鏈與 35 測試' while lines 23 and 216 say 38 tests; the verified current run is 38 tests OK.",
+        "deliverables/aes-owner-policy-pack-2026-12-26/UPGRADE_BACKLOG.json:21 WP-PP-02 acceptance says 'prototype 35 tests ported and green'.",
+        "research/aes-owner-policy-pack-2026-12-26/TASKS.md:16 T09 evidence says 'evidence/prototype-unittest.log (35 OK)'.",
+        "Only historical lanes/REVIEWER/REPORT.md should retain the round-1 35-test observation; the three current references above are stale."
+      ],
+      "required_fix": "Change all current 35-test references to 38 in research-report.md (both copies), UPGRADE_BACKLOG.json, and TASKS.md; then regenerate report-audit.json digest/bytes and SUBJECT.json file hashes plus aggregate digest."
+    },
+    {
+      "id": "B-02",
+      "title": "L2 conflict IDs in mapping.json disagree with the prose conflict register and downstream citations",
+      "evidence": [
+        "lanes/L2-convergence/mapping.json:443-444 defines C-12 as 'Budget duplicated in five places' and :450-451 defines C-13 as the five content-layer items vs corrected Owner status.",
+        "lanes/L2-convergence/REPORT.md:61-64 defines C-11=budget, C-12=five content-layer items, C-13=external terminology, and C-14=ratification/double-sign.",
+        "Because the numbering shift starts at C-04, 11 of 16 C-IDs describe different topics between mapping.json and L2 REPORT.md; mapping.json also lacks the double-sign entry while L2 REPORT.md lacks the D4-scope-drift entry as a separate row.",
+        "research-report.md:155 and INTEGRATION_MAP.md:78 cite C-12 for the five-item conflict, whereas mapping.json assigns that conflict C-13."
+      ],
+      "required_fix": "Reconcile mapping.json and L2 REPORT.md into one 16-entry conflict register with identical IDs/topics (including the D4-scope-drift and double-sign issues), update all C-ID citations in the report/INTEGRATION_MAP, and regenerate any affected report/SOURCES/SUBJECT digests."
+    }
+  ],
+  "advisory": [
+    {
+      "id": "A-01",
+      "title": "T12 status differs between TASKS.md and machine DAG/JIT state during the live review",
+      "evidence": "TASKS.md marks T12 IN_PROGRESS, while control/dag.json and evidence/jit-orchestration-state.json mark T12 and T13 PENDING.",
+      "recommendation": "Reconcile TASKS, control/dag.json, and jit-orchestration-state.json when this review completes and before T13 closeout."
+    }
+  ],
+  "checks": [
+    {
+      "name": "subject_hashes_bytes_and_aggregate_digest",
+      "result": "PASS: 16/16 SHA-256 and byte sizes match; aggregate 715fc6db455a128b881d06176930fd6823b2e0a78b7eb5a56f78e4cf753c7c3a matches"
+    },
+    {
+      "name": "json_parse_all",
+      "result": "PASS: 24/24 JSON files parsed in deliverable and run dir"
+    },
+    {
+      "name": "schema_draft202012_validation",
+      "result": "PASS: check_schema OK; policy pack validates with 0 errors"
+    },
+    {
+      "name": "schema_recursive_closure",
+      "result": "PASS: 30/30 explicit object schemas have additionalProperties:false; 31/31 author test paths and 162/162 policy dict-instance probes reject unknown keys"
+    },
+    {
+      "name": "validator_schema_constant_alignment",
+      "result": "PASS: 11/11 checked constant sets match schema; validator docstring no longer overbroad"
+    },
+    {
+      "name": "prototype_unittest",
+      "result": "PASS: Ran 38 tests in 0.558s, OK, exit 0; no __pycache__ created"
+    },
+    {
+      "name": "prototype_receipts_rederivation",
+      "result": "PASS: 10-receipt chain ok, head f5da6baa...42bae; counts AUTO 4/FORBID 2/ESCALATE 4; owner_facing 3; replays 10/10; input hashes 4/4; negative checks true"
+    },
+    {
+      "name": "canonical_json_vs_prose",
+      "result": "PASS: RELAX/pre-delegation/silence fields, authority-monotonic-policy-semver, 14 classes (11 AUTO/3 ESCALATE), 14 forbid rules, 18 terminology entries, 4 exceptions, and null hard caps agree"
+    },
+    {
+      "name": "status_honesty_and_boundary_labels",
+      "result": "PASS: no effective/admitted/ratified/r21-admitted/D2-D6-decided/runtime-modified/host-hook-enforced/Cedar-OPA-tested/threshold-verified overclaim found"
+    },
+    {
+      "name": "five_items_and_owner_summary",
+      "result": "PASS: five content-layer items remain AI defaults; OWNER_SUMMARY.md has no pending-decision list or questions to Owner"
+    },
+    {
+      "name": "lane_L1_anchors_and_repo_state",
+      "result": "PASS: orchestrator.py:597-708, jit_v1.py:277/295/296/749-750, aes-joint.json:68-70, authority.md:11-12 verified; AES/CKRS/PA heads match and worktrees are clean; r21 not admitted"
+    },
+    {
+      "name": "lane_L2_counts",
+      "result": "PASS: 29 WPs = 25 EXTEND/4 KEEP; 16 conflicts; rule_catalogue 16; upgrades 14; handoff constraints 12; D reconciliation 6; 17 owner_decision_required=true"
+    },
+    {
+      "name": "lane_L2_conflict_id_crossrefs",
+      "result": "FAIL: 11/16 IDs describe different topics between mapping.json and L2 REPORT.md; C-12 is budget in JSON but five items in prose"
+    },
+    {
+      "name": "lane_L3_sources_and_quota_disclosure",
+      "result": "PASS: 62 contiguous unique S01-S62 sources, copied into SOURCES.json; quota limitation disclosed in L3 REPORT and main report"
+    },
+    {
+      "name": "round1_A03_A04_remediation",
+      "result": "PASS with residual B-01: obsolete filenames gone; FORMAL-BASIS anchor is in range; S27 cites 1,608 scheduled/1,571 valid; report-audit warnings disclosed at report section 13 item 9"
+    },
+    {
+      "name": "stale_hashes_and_counts",
+      "result": "FAIL: current hashes/head are fresh, but current 35-test count remains in report, UPGRADE_BACKLOG, and TASKS (B-01)"
+    },
+    {
+      "name": "security_hygiene_scan",
+      "result": "PASS: 47 text files scanned excluding this lane; 0 actual credential patterns; only scanner regex definitions and historical reviewer prose matched pattern names; known benign API key phrase in L4 lane"
+    },
+    {
+      "name": "completeness_DAG_JIT_lanes_integration",
+      "result": "PASS_WITH_ADVISORY: GOAL/PLAN/TASKS, DAG/JIT/state, L1-L4 lanes, D1-D6 reconciliation, 29-WP map, JIT three factors, 14 policy WPs, and external research are present; T12 review and T13 push/readback remain pending as expected"
+    }
+  ],
+  "reviewer_context": "FRESH_SUBAGENT_READ_ONLY",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false
+}

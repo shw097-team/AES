@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "reviewer": "R2-final-adversarial",
+  "verdict": "REJECT",
+  "reviewed_subject_digest": "936bac522cfb909c0d2d9de3f066ebfd97c9622aaf2e0fc67ba4eebe024df6dc",
+  "reviewed_subject_ref": "AES/evidence/r21/AMBP/r21",
+  "reviewed_tree_counted_files": 87,
+  "reviewed_tree_present_files": 90,
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "blocking_findings": [
+    {
+      "id": "R2-B01",
+      "severity": "BLOCKING",
+      "title": "來源報告的實質 WP acceptance/invariant/metrics 未完整落入 REQ/AC/oracle",
+      "evidence_refs": [
+        "AES/evidence/r21/AMBP/r21/evidence/sources/02-AES工程收斂與鏈路優化_CKRS鑑定_2026-12-26.md:40,58,65,74,89",
+        "AES/evidence/r21/AMBP/r21/evidence/sources/26-UPGRADE_BACKLOG.json#work_packages[WP-05A,WP-06A,WP-00D]",
+        "AES/evidence/r21/AMBP/r21/evidence/sources/15-UPGRADE_BACKLOG.json#work_packages[WP-PP-13]",
+        "AES/evidence/r21/AMBP/r21/governance/WP-ACCEPTANCE-MATRIX.tsv#WP-05A,WP-06A,WP-00D,WP-PP-13",
+        "AES/evidence/r21/AMBP/r21/sources.json#acceptance_cases[AC-AES-413,AC-AES-415,AC-AES-391,AC-AES-430]",
+        "AES/evidence/r21/AMBP/r21/governance/R21-DECISION-RECORDS.json#d1_d6.D5"
+      ],
+      "finding": "來源 WP-05A summary/metrics 明定 scope 大小寫、route M1/M2、bind-goal/import-native、binding_v1 LF、anchor shipped bytes、task_id、post-closeout install/readback、VM Muse 連線/版本/LKG 與 legacy_defects_with_dedicated_receipt，但 r21 AC-AES-413 只寫未定義的 same matrix。WP-06A 來源要求 20–50 個真實失敗任務（含 2026-12-26 事件）、wall/calls、凍結 critical mutant，專屬 AC-AES-415 沒有這些條件。WP-00D 來源 invariant 要求 CI 收集 ≥557 tests 或 explicit pinned collection，AC-AES-391/332 只要求兩目錄出現及列 counts。WP-PP-13 來源列 12 類 red-team，AC-AES-430 只要求 cases recorded。",
+      "impact": "全量施工仍可在不做 VM Muse/六項 legacy 複測、以單一合成 private-eval task、繼續漏收 v1/tests 測試或只跑單一 red-team case 的情況下讓 43 個 dedicated AC 全綠，來源保真與 43/43 驗收宣稱過強。",
+      "required_fix": "把上述來源條文與 metrics 寫入對應 dedicated/control AC expected text 與 oracle；若刻意不採納，須記錄 Owner 預授權依據、non-goal 與替代條件；同步重編 counts/digests/receipts 並補 negative coverage。"
+    },
+    {
+      "id": "R2-B02",
+      "severity": "BLOCKING",
+      "title": "工程收斂報告明列的成效驗收門檻完全未進 r21 REQ/AC/oracle",
+      "evidence_refs": [
+        "AES/evidence/r21/AMBP/r21/evidence/sources/02-AES工程收斂與鏈路優化_CKRS鑑定_2026-12-26.md:58,65",
+        "AES/evidence/r21/AMBP/r21/sources.json#requirements[REQ-AES-160..183]",
+        "AES/evidence/r21/AMBP/r21/sources.json#acceptance_cases[AC-AES-316..441]",
+        "AES/evidence/r21/AMBP/r21/full_scope/oracle-lock.json#cases"
+      ],
+      "finding": "來源報告 Wave 1 驗收明定重封 wall time 與 zero-change re-seal count 對 baseline 下降 ≥50%，且 FSAR blocking 抓取率不降；Wave 2 明定 blocking 軌跡單調遞減、輪數 ≤6。r21 的 24 條新 REQ、126 條新 AC 與 oracle 均沒有 50%/≥50%/≤6、成本下降、零修復重封次數或 round bound；只有 WP-00B baseline 欄位與一般 shadow/family 不變量。",
+      "impact": "全部機制施工完成即可全綠，但可能完全沒有達成研究要求的成本下降或收斂輪數結果；full-stack convergence 只驗能力、不驗結果，來源的明確驗收目標被靜默丟棄。",
+      "required_fix": "把 baseline delta/round-bound 指標落入可重算 receipt schema 與 G0–G5 控制 AC，明定公式、baseline/後測與不達標 FAIL/HOLD；或以有據的 Owner 決策列明不採納，不得靜默省略。"
+    },
+    {
+      "id": "R2-B03",
+      "severity": "BLOCKING",
+      "title": "AC-AES-371 要求的 owner/acceptance 欄位在 234/234 registry 均不存在，且負責 task T240 無 write scope 可修正",
+      "evidence_refs": [
+        "AES/evidence/r21/AMBP/r21/sources.json#acceptance_cases[AC-AES-371]",
+        "AES/evidence/r21/AMBP/r21/sources.json#requirements[REQ-AES-178]",
+        "AES/evidence/r21/AMBP/r21/TOOLCHAIN-REGISTRY.json#tools",
+        "AES/evidence/r21/AMBP/r21/TOOL-COVERAGE.md",
+        "AES/evidence/r21/AMBP/r21/dag.tsv#T240",
+        "AES/evidence/r21/AMBP/r21/governance/WP-COVERAGE.tsv#WP-00B",
+        "AES/evidence/r21/AMBP/r21/full_scope/oracle-lock.json#cases[AC-AES-371]"
+      ],
+      "finding": "AC-AES-371 明確要求所有 ACTIVE_REQUIRED/ACTIVE_REQUIRED_CONSUMED 與新增工具填 owner/consumer/acceptance/rollback/source_refs；實際 TOOLCHAIN-REGISTRY.json 234 筆全部沒有 owner 鍵，也全部沒有 acceptance 鍵，TOOL-COVERAGE.md 亦無該欄。DAG T240 acceptance 包含 AC-371，oracle test node 也由 tests/test_convergence_receipt.py 擁有，但 T240 write_scope 僅 convergence_receipt.py/convergence_collect.py/test_convergence_receipt.py；所有 288 task 均沒有擁有 TOOLCHAIN-REGISTRY.json 或 TOOL-COVERAGE.md 的 write scope。另 WP-COVERAGE WP-00B 未列 AC-370/371/372，DAG T240 卻列，validator 未偵測此 WP/DAG acceptance 投影不一致。",
+      "impact": "T240/G0 對現有 sealed registry 無法通過 AC-AES-371；若修 registry 則超出 write scope 且改變 sealed r21 digest。全量施工只能在放寬 AC 語意、超 scope 改檔或 G0 FAIL 間三選一，不能宣稱可直接全量施工。",
+      "required_fix": "在封存前補齊 234 筆 owner/acceptance（同步 coverage/docs/digests/receipts），或把 AC-AES-371 精確改為既有 schema 的 consumer/consumer_receipt/required_by/probe_receipt/rollback/source_refs；同步 WP/DAG/gate acceptance 投影並加入 validator/negative 檢查。"
+    }
+  ],
+  "non_blocking_findings": [
+    {
+      "id": "R2-N01",
+      "severity": "NON_BLOCKING",
+      "title": "93-mutant 類別有覆蓋，但 policy facts/forbid category 的欄位級覆蓋偏窄",
+      "evidence_refs": [
+        "AES/evidence/r21/AMBP/r21/validation/validate_r21.py:716-727",
+        "AES/evidence/r21/AMBP/r21/validation/validate_r21_negative.py:442-459",
+        "AES/evidence/r21/AMBP/r21/policy/policy_pack.schema.json"
+      ],
+      "finding": "Negative harness 確有 phase/gate、WP AC、policy facts/forbid category、null threshold/hard cap、receipt families、PolicyBundleV1、gate binding、errata/RC、scope ref 等 mutant；但 facts 只測移除 egress_class，category 只測刪第一條 category。validator 只硬查 egress_class/audit_core_bypass，schema 的 required_fields enum 也不要求所有 predicate 欄位皆出現；記憶體內 jsonschema 測試顯示移除 action_kind 仍 PASS，全部 14 條 category 改 ACTION 仍 PASS。目前交付 pack 本身正確，尚非現行主體阻斷。",
+      "recommendation": "由 decision_classes/forbid_list predicates 自動導出欄位集合做 set equality；加欄位移除與 category 分佈 mutant；validator 檢查事實宣告完整與 typed category 語意覆蓋。"
+    },
+    {
+      "id": "R2-N02",
+      "severity": "NON_BLOCKING",
+      "title": "Research evidence 目錄保留名為 latest 的舊 snapshot，與最終收據矛盾",
+      "evidence_refs": [
+        "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/build-r21-latest.json",
+        "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/r21-self-check-latest.json",
+        "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/compile-r21.stdout.txt",
+        "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/delivery/delivery-manifest.json"
+      ],
+      "finding": "build-r21-latest.json 與 r21-self-check-latest.json 記載舊 82-file/387-AC snapshot（tree 8d6470fa...、bundle d5206c...）；compile-r21.stdout.txt 記舊 bundle 280a92...，不同於最終 87/441/936bac.../86c0c3...。正式 EVIDENCE-RECEIPTS 只釘最終 uppercase 收據，但 delivery manifest 仍列上述舊檔。",
+      "recommendation": "將舊迭代檔移入 archive 或改名 superseded，避免 latest 名稱誤導；重建 delivery manifest/secret-scan。"
+    },
+    {
+      "id": "R2-N03",
+      "severity": "NON_BLOCKING",
+      "title": "MASTER-BLUEPRINT 對五個新增工具的 disposition 摘要與實際 registry 不一致",
+      "evidence_refs": [
+        "AES/evidence/r21/AMBP/r21/MASTER-BLUEPRINT.md:34",
+        "AES/evidence/r21/AMBP/r21/TOOLCHAIN-REGISTRY.json#r21_added_tool_ids",
+        "AES/evidence/r21/AMBP/r21/sources.json#acceptance_cases[AC-AES-368]"
+      ],
+      "finding": "MASTER-BLUEPRINT.md §6 寫後五項為 SUPPORT_ONLY 或 CANDIDATE_EVAL，實際為 3 SUPPORT_ONLY（OPA/Cedar/cedarpy）+ 2 REJECTED（OpenFGA/Gatekeeper），沒有任何新增 CANDIDATE_EVAL；registry、REQ-177、AC-368 與 gap register 均正確。",
+      "recommendation": "把 MASTER-BLUEPRINT 改為 3 SUPPORT_ONLY + 2 REJECTED，維持單一 disposition 真相。"
+    },
+    {
+      "id": "R2-N04",
+      "severity": "NON_BLOCKING",
+      "title": "全量 pytest 證據為 compact progress 而非所稱 raw log",
+      "evidence_refs": [
+        "AES/evidence/r21/AMBP/r21/evidence/R21-AUDIT-REPORT.md:13",
+        "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/pytest-aes-full.txt",
+        "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/pytest-receipts.json"
+      ],
+      "finding": "R21-AUDIT-REPORT 稱 raw log，但 pytest-aes-full.txt 實為 554 個 '.' + 3 個 's' 的 compact progress（exit file=0，receipt/hash 一致），未含命令列、環境、時間與完整 stdout。本次依指示未重跑完整 suite，不能另外認證 host 執行真實性。",
+      "recommendation": "改稱 compact progress receipt，或附完整 raw stdout/stderr、命令、時間與 exit code；維持 TEST_ENV_ONLY/host_authenticity_verified=false 邊界。"
+    }
+  ],
+  "commands_run": [
+    {
+      "cmd": "python -B evidence\\r21\\AMBP\\r21\\validation\\validate_r21.py --root .",
+      "cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES",
+      "exit_code": 0,
+      "result": "ok=true, status=PASS, errors=[], receipt_digest=76c42d34672af978cbfaed208e39839ad43b3dc87f2648dd6c6bd9724255bdc9"
+    },
+    {
+      "cmd": "python -B -m pytest -q -p no:cacheprovider evidence\\r21\\tests\\test_ambp_r21_upgrade.py",
+      "cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES",
+      "exit_code": 0,
+      "result": "6 passed (progress markers)"
+    },
+    {
+      "cmd": "independent Python rehash of AMBP/r21 tree with validator exclusion set",
+      "cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES",
+      "exit_code": 0,
+      "result": "present_files=90, counted_files=87, digest=936bac522cfb909c0d2d9de3f066ebfd97c9622aaf2e0fc67ba4eebe024df6dc"
+    },
+    {
+      "cmd": "read-only Python audits (source manifest hashes/original refs, 43-WP acceptance parity, policy schema completeness, tool registry equality, oracle/gate/traceability coverage, receipts hashes, decision-record referential integrity)",
+      "cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES",
+      "exit_code": 0,
+      "result": "source manifest 31/31 exact; 43/43 source WP acceptance raw exact; r20 229 tools unchanged; policy schema PASS; EVIDENCE-RECEIPTS 5/5 hash match; delivery 126/126 hash match; decision references 45/45 valid"
+    }
+  ],
+  "evidence_refs": [
+    "AES/evidence/r21/AMBP/r21/R21-SELF-CHECK.json",
+    "AES/evidence/r21/AMBP/r21/R21-NEGATIVE-TESTS.json",
+    "AES/evidence/r21/AMBP/r21/MIRROR-SYNC.json",
+    "AES/evidence/r21/AMBP/r21/evidence/R21-SOURCE-MANIFEST.json",
+    "AES/evidence/r21/AMBP/r21/evidence/R21-GAP-REGISTER.json",
+    "AES/evidence/r21/AMBP/r21/evidence/R21-POLICY-ADMISSION.json",
+    "AES/evidence/r21/AMBP/r21/governance/WP-COVERAGE.tsv",
+    "AES/evidence/r21/AMBP/r21/governance/CR-REGISTER.tsv",
+    "AES/evidence/r21/AMBP/r21/governance/WP-ACCEPTANCE-MATRIX.tsv",
+    "AES/evidence/r21/AMBP/r21/governance/R21-DECISION-RECORDS.json",
+    "AES/evidence/r21/AMBP/r21/full_scope/FULL-IMPLEMENTATION-CONTRACT.json",
+    "AES/evidence/r21/AMBP/r21/full_scope/oracle-lock.json",
+    "AES/evidence/r21/AMBP/r21/policy/policy_pack.v1.0.admitted.json",
+    "AES/evidence/r21/AMBP/r21/policy/POLICY-BUNDLE-V1.json",
+    "AES/evidence/r21/AMBP/r21/policy/GATE-POLICY-BINDINGS.json",
+    "AES/evidence/r21/AMBP/r21/TOOLCHAIN-REGISTRY.json",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/EVIDENCE-RECEIPTS.json",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/pytest-receipts.json",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/delivery/delivery-manifest.json"
+  ]
+}

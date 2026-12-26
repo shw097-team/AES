@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "review_role": "R1 final structural / fresh-context independent reviewer",
+  "verdict": "ACCEPT",
+  "blocking_findings": [],
+  "non_blocking_findings": [
+    {
+      "id": "NB-R2-01",
+      "severity": "non_blocking",
+      "title": "Delivery manifest contains stale pre-review references outside the subject tree",
+      "finding": "delivery-manifest.json and SHA256SUMS.txt list 139 files; 135 exist and match their hashes. The four remaining entries are the current review/R1-final-structural and review/R2-final-adversarial REPORT/verdict paths, currently absent, whose listed hashes/bytes equal the rejected round-1 review files preserved under review/round1-rejected. Regenerate or exclude live review paths after fresh reviews; subject digest, strict bundle, and subject receipts are unaffected.",
+      "files": [
+        "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/delivery/delivery-manifest.json",
+        "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/delivery/SHA256SUMS.txt",
+        "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/review/round1-rejected"
+      ]
+    },
+    {
+      "id": "NB-R2-02",
+      "severity": "non_blocking",
+      "title": "T240 write scope still names sealed r21 artifacts",
+      "finding": "dag.tsv#T240.write_scope includes AES/evidence/r21/AMBP/r21/TOOLCHAIN-REGISTRY.json and TOOL-COVERAGE.md while IMPLEMENTATION-ENTRY.md says not to edit the sealed r21 baseline. AC-370/371/372 only require validation/readback; no subject defect is present but the scope wording remains potentially confusing.",
+      "files": [
+        "AES/evidence/r21/AMBP/r21/dag.tsv",
+        "AES/evidence/r21/AMBP/r21/IMPLEMENTATION-ENTRY.md"
+      ]
+    },
+    {
+      "id": "NB-R2-03",
+      "severity": "non_blocking",
+      "title": "Negative harness lacks a dedicated literal-900 active-spec mutant",
+      "finding": "The validator implements a hardcoded_30_or_900 active-spec pattern and the current subject cleanly passes it, but the 113-mutant catalog does not include a separate mutant inserting literal active 900. Existing mutants cover 24h title, 30-sample/2-cycle reactivation, provenance removal, and category swap. Test-hardening suggestion only.",
+      "files": [
+        "AES/evidence/r21/AMBP/r21/validation/validate_r21.py",
+        "AES/evidence/r21/AMBP/r21/validation/validate_r21_negative.py",
+        "AES/evidence/r21/AMBP/r21/R21-NEGATIVE-TESTS.json"
+      ]
+    }
+  ],
+  "reviewed_subject_digest": "cfe3464897bee77bbf07ea894baf4f30dfc0f0152fda12c13f5b81002bfd5f2a",
+  "reviewed_subject_ref": "AES/evidence/r21/AMBP/r21",
+  "reviewed_revision": "2026.12.27-r21-fullstack-convergence-owner-policy-construction",
+  "reviewed_tree_file_count": 89,
+  "reviewed_present_file_count": 92,
+  "receipts": {
+    "self_check_receipt_digest": "e543bf2d8f6094532ff477a6b9ab8148c0ef3418abd8119f5fd85adedbc2136f",
+    "negative_receipt_digest": "d4c0e561daefe5d68b33aa66030079bc4d0b82581ec1ceec0854fceb2d54e1dd",
+    "negative_mutants": 113,
+    "negative_rejected": 113,
+    "bundle_digest": "117e39b2b7912ef2600a054373d01665c271b4c44024e11d465f2e8f81739159",
+    "policy_pack_digest": "95f3faf4ea033a4fbb82faba74609aec6f221aba6f4fbe52be9195f7ed015938",
+    "intent_ledger_digest": "023ac76a663611ea43dd0233b0d1b56390831c0d1a4ff725f1e0e53ab596a1bf",
+    "scope_digest": "1b3ba8fbb6ae41345e94ec5eaf05910ab3ddae6cfd44fd0f5e16f2a240555b8e",
+    "oracle_digest": "c9ce13da3f7353a59c4dc3007cda614e071e2035e8dc67a2aa0a95c9acba062d",
+    "r20_tree_digest": "988ba7e40ba3a9d359763beaa1c21c3f71498945f89e5f665888bdfd28f0a053",
+    "r20_sources_sha256": "2cba42baae6034b10ed6c1d4b30266b963f9ba7d6bcba6a7fd1d784ea1d10e2a",
+    "r21_tree_digest": "cfe3464897bee77bbf07ea894baf4f30dfc0f0152fda12c13f5b81002bfd5f2a"
+  },
+  "verified_summary": {
+    "validator": {
+      "ok": true,
+      "status": "PASS",
+      "errors": [],
+      "runtime_scope_validation_ok": false,
+      "runtime_scope_disposition": "AUTHORITY_PATH_NOT_APPROVED_SCHEDULED_IN_WP-00D_NOT_A_RUNTIME_PASS"
+    },
+    "counts": {
+      "requirements": 183,
+      "dag": 288,
+      "acceptance": 441,
+      "trace": 183,
+      "source_wps": 43,
+      "convergence_wps": 29,
+      "policy_wps": 14,
+      "new_requirements": 24,
+      "new_dag": 50,
+      "new_acceptance": 126,
+      "oracle_cases": 126,
+      "tools": 234
+    },
+    "acceptance_split": {
+      "base_requirement_ac": 72,
+      "dedicated_wp_ac": 43,
+      "control_ac": 11
+    },
+    "wp_statuses": {
+      "admitted_for_construction": 43,
+      "not_started": 43,
+      "owner_decision_required": 0
+    },
+    "policy": {
+      "decision_classes": 14,
+      "forbid_rules": 14,
+      "exception_classes": 4,
+      "terminology_entries": 18,
+      "forbid_category_distribution": {
+        "ACTION": 8,
+        "SEVERITY": 4,
+        "AMENDMENT": 1,
+        "CLAIM": 1
+      },
+      "predicate_undeclared_fields": 0,
+      "jsonschema_errors": 0
+    },
+    "source_obligations": {
+      "partially_superseded_wps": 5,
+      "superseded_clauses": 8,
+      "raw_clause_active_leakage": 0
+    },
+    "pytest": {
+      "targeted_passed": 7,
+      "targeted_skipped": 0,
+      "full_receipt_passed": 554,
+      "full_receipt_skipped": 3,
+      "full_receipt_failed": 0,
+      "full_receipt_errors": 0,
+      "full_receipt_exit_code": 0,
+      "targeted_rerun_exit_code": 0
+    },
+    "claim_boundaries": {
+      "claim_ceiling": "TEST_ENV_ONLY",
+      "host_authenticity_verified": false,
+      "runtime_version_carried": "1.1.2",
+      "runtime_version_bumped": false,
+      "product_wps_implemented": 0
+    }
+  },
+  "commands_run": [
+    "powershell cwd=AES: $env:PYTHONPATH='src'; $env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONUTF8='1'; python -B evidence\\r21\\AMBP\\r21\\validation\\validate_r21.py --root .",
+    "powershell cwd=AES: $env:PYTHONPATH='src'; $env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONUTF8='1'; python -B AMBP\\r20\\validation\\validate_r20.py --root .",
+    "powershell cwd=AES: $env:PYTHONPATH=\"C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES\\src\"; $env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONUTF8='1'; python -B -m pytest -q -o addopts=\"\" -p no:cacheprovider evidence\\r21\\tests\\test_ambp_r21_upgrade.py",
+    "python -B read-only inline scripts: recompute subject/r20 tree digests and receipt digests; check counts/prefix/parity/status/oracle/DAG/phases; run strict verify_bundle and compiler_v1 intent-bound validation; validate policy schema/digest/facts/forbid categories and policy bundle; verify source manifest and source obligations; verify outcome metrics and contract binding; audit decisions/tools/claims/mirror/delivery manifest/raw pytest logs.",
+    "not run: validate_r21_negative.py full harness (would materialize temporary skeleton writes; catalog/receipt/digest independently verified instead)."
+  ],
+  "evidence_refs": [
+    "AES/evidence/r21/AMBP/r21/R21-SELF-CHECK.json",
+    "AES/evidence/r21/AMBP/r21/R21-NEGATIVE-TESTS.json",
+    "AES/evidence/r21/AMBP/r21/MIRROR-SYNC.json",
+    "AES/evidence/r21/AMBP/r21/sources.json",
+    "AES/evidence/r21/AMBP/r21/acceptance/cases.tsv",
+    "AES/evidence/r21/AMBP/r21/dag.tsv",
+    "AES/evidence/r21/AMBP/r21/governance/WP-COVERAGE.tsv",
+    "AES/evidence/r21/AMBP/r21/governance/CR-REGISTER.tsv",
+    "AES/evidence/r21/AMBP/r21/governance/WP-ACCEPTANCE-MATRIX.tsv",
+    "AES/evidence/r21/AMBP/r21/governance/WP-PHASE-PROJECTION.json",
+    "AES/evidence/r21/AMBP/r21/governance/GATE-TASKS.tsv",
+    "AES/evidence/r21/AMBP/r21/governance/R21-DECISION-RECORDS.json",
+    "AES/evidence/r21/AMBP/r21/evidence/R21-SOURCE-OBLIGATIONS.json",
+    "AES/evidence/r21/AMBP/r21/evidence/R21-SOURCE-MANIFEST.json",
+    "AES/evidence/r21/AMBP/r21/evidence/R21-CLOSURE-RECEIPT.json",
+    "AES/evidence/r21/AMBP/r21/evidence/R21-GAP-REGISTER.json",
+    "AES/evidence/r21/AMBP/r21/evidence/R21-AUDIT-REPORT.md",
+    "AES/evidence/r21/AMBP/r21/evidence/INTENT-LEDGER.json",
+    "AES/evidence/r21/AMBP/r21/policy/policy_pack.v1.0.admitted.json",
+    "AES/evidence/r21/AMBP/r21/policy/policy_pack.schema.json",
+    "AES/evidence/r21/AMBP/r21/policy/POLICY-BUNDLE-V1.json",
+    "AES/evidence/r21/AMBP/r21/policy/GATE-POLICY-BINDINGS.json",
+    "AES/evidence/r21/AMBP/r21/full_scope/CONVERGENCE-OUTCOME-METRICS.json",
+    "AES/evidence/r21/AMBP/r21/full_scope/FULL-IMPLEMENTATION-CONTRACT.json",
+    "AES/evidence/r21/AMBP/r21/full_scope/oracle-lock.json",
+    "AES/evidence/r21/AMBP/r21/TOOLCHAIN-REGISTRY.json",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/pytest-receipts.json",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/pytest-run-meta.json",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/EVIDENCE-RECEIPTS.json",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/pytest-aes-full.txt",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/pytest-r21.txt",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/delivery/delivery-manifest.json"
+  ]
+}

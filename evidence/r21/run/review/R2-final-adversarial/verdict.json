@@ -1,0 +1,132 @@
+{
+  "blocking_findings": [],
+  "commands_run": [
+    {
+      "cmd": "inline python -B SHA-256 tree/receipt digest audit over AES/evidence/r21/AMBP/r21",
+      "cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace",
+      "exit_code": 0,
+      "result": "present=92; digest_scoped=89; tree_digest=cfe3464897bee77bbf07ea894baf4f30dfc0f0152fda12c13f5b81002bfd5f2a; self_check_receipt=e543bf2d8f6094532ff477a6b9ab8148c0ef3418abd8119f5fd85adedbc2136f (matched); negative_receipt=d4c0e561daefe5d68b33aa66030079bc4d0b82581ec1ceec0854fceb2d54e1dd (matched, 113/113)"
+    },
+    {
+      "cmd": "$env:PYTHONPATH='src'; $env:PYTHONDONTWRITEBYTECODE='1'; python -B evidence\\r21\\AMBP\\r21\\validation\\validate_r21.py --root .",
+      "cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES",
+      "exit_code": 0,
+      "result": "ok=true; status=PASS; errors=[]; counts 183 REQ / 288 DAG / 441 AC / 183 trace / 43 source WPs / 234 tools / 126 oracle cases; receipt_digest matches; runtime_scope_validation.ok=false with disclosed AUTHORITY_PATH_NOT_APPROVED_SCHEDULED_IN_WP-00D_NOT_A_RUNTIME_PASS"
+    },
+    {
+      "cmd": "$env:PYTHONPATH='src'; $env:PYTHONDONTWRITEBYTECODE='1'; python -B -m pytest -v -o addopts=\"\" -p no:cacheprovider evidence\\r21\\tests\\test_ambp_r21_upgrade.py",
+      "cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES",
+      "exit_code": 0,
+      "result": "7 passed in 1.00s"
+    },
+    {
+      "cmd": "inline python -B source-obligation/provenance and raw-source equality audit",
+      "cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace",
+      "exit_code": 0,
+      "result": "43/43 WPs; raw fields match source snapshots; exactly WP-01C, WP-01E2, WP-07A, WP-PP-06, WP-PP-10 use NON_NORMATIVE_PROVENANCE superseded clauses; zero forbidden superseded patterns in active fields or dedicated AC expected text"
+    },
+    {
+      "cmd": "inline python -B title, acceptance, DAG, matrix, policy-crosswalk, and phase-projection audit",
+      "cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace",
+      "exit_code": 0,
+      "result": "0 projection/title/status discrepancies across 43 WPs; T274 uses corrected rolling window null/G0 title; policy crosswalk titles match; acceptance sets equal across WP/CR/matrix/DAG"
+    },
+    {
+      "cmd": "inline python -B policy pack/schema, facts/categories, tool registry, outcome metrics, and gate-binding audit",
+      "cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace",
+      "exit_code": 0,
+      "result": "14 decision classes, 14 forbid rules exact mapping ACTION 8 / SEVERITY 4 / AMENDMENT 1 / CLAIM 1; 11 required + 2 optional facts cover all predicates; 234/234 complete tools; 229 old tools preserve all fields; 7/7 gate bindings match; 5/5 outcome metrics thresholds/formulas/FAIL_HOLD and AC coverage"
+    },
+    {
+      "cmd": "inline python -B full/raw pytest logs, exit files, receipts, and EVIDENCE-RECEIPTS audit",
+      "cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace",
+      "exit_code": 0,
+      "result": "full log 557 unique nodes = 554 PASSED + 3 SKIPPED, 0 FAILED, 0 ERROR; exit 0; log SHA-256 matches receipt; raw summary 554 passed, 3 skipped in 287.42s; targeted raw log 7 PASSED"
+    },
+    {
+      "cmd": "inline python -B negative-harness AST catalog and receipt audit",
+      "cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace",
+      "exit_code": 0,
+      "result": "113 AST mutations match 113 receipt rows in order/expected error; all 113 rejected; zero validator exceptions; receipt digest matches"
+    },
+    {
+      "cmd": "inline python -B source manifest, original-ref, deliverable mirror, delivery manifest, SHA256SUMS, and EVIDENCE-RECEIPTS audit",
+      "cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace",
+      "exit_code": 0,
+      "result": "31/31 source copies and original refs match; deliverable mirror 92/92 byte-identical; delivery-manifest 139 listed with 135 existing matches and 4 stale/missing current-review entries whose hashes equal round1-rejected files; SHA256SUMS has same stale rows"
+    },
+    {
+      "cmd": "inline python -B stale-latest digest/reference scan",
+      "cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace",
+      "exit_code": 0,
+      "result": "all active latest/build/self-check/negative files carry final cfe... / 441 / 89-file / 113-mutant state; old values only in rejected or archived historical material"
+    }
+  ],
+  "evidence_refs": [
+    "AES/evidence/r21/AMBP/r21/R21-SELF-CHECK.json",
+    "AES/evidence/r21/AMBP/r21/R21-NEGATIVE-TESTS.json",
+    "AES/evidence/r21/AMBP/r21/MIRROR-SYNC.json",
+    "AES/evidence/r21/AMBP/r21/evidence/R21-SOURCE-OBLIGATIONS.json",
+    "AES/evidence/r21/AMBP/r21/evidence/R21-SOURCE-MANIFEST.json",
+    "AES/evidence/r21/AMBP/r21/sources.json",
+    "AES/evidence/r21/AMBP/r21/acceptance/cases.tsv",
+    "AES/evidence/r21/AMBP/r21/dag.tsv",
+    "AES/evidence/r21/AMBP/r21/governance/WP-COVERAGE.tsv",
+    "AES/evidence/r21/AMBP/r21/governance/CR-REGISTER.tsv",
+    "AES/evidence/r21/AMBP/r21/governance/WP-ACCEPTANCE-MATRIX.tsv",
+    "AES/evidence/r21/AMBP/r21/governance/WP-PHASE-PROJECTION.json",
+    "AES/evidence/r21/AMBP/r21/governance/WP-PHASE-PROJECTION.tsv",
+    "AES/evidence/r21/AMBP/r21/governance/R21-DECISION-RECORDS.json",
+    "AES/evidence/r21/AMBP/r21/governance/R21-DECISION-RECORDS.tsv",
+    "AES/evidence/r21/AMBP/r21/governance/GATE-TASKS.tsv",
+    "AES/evidence/r21/AMBP/r21/policy/policy_pack.v1.0.admitted.json",
+    "AES/evidence/r21/AMBP/r21/policy/policy_pack.schema.json",
+    "AES/evidence/r21/AMBP/r21/policy/POLICY-BUNDLE-V1.json",
+    "AES/evidence/r21/AMBP/r21/policy/POLICY-CROSSWALK.tsv",
+    "AES/evidence/r21/AMBP/r21/policy/GATE-POLICY-BINDINGS.json",
+    "AES/evidence/r21/AMBP/r21/full_scope/CONVERGENCE-OUTCOME-METRICS.json",
+    "AES/evidence/r21/AMBP/r21/full_scope/FULL-IMPLEMENTATION-CONTRACT.json",
+    "AES/evidence/r21/AMBP/r21/full_scope/oracle-lock.json",
+    "AES/evidence/r21/AMBP/r21/TOOLCHAIN-REGISTRY.json",
+    "AES/evidence/r21/AMBP/r21/TOOL-COVERAGE.md",
+    "AES/evidence/r21/AMBP/r21/MASTER-BLUEPRINT.md",
+    "AES/evidence/r21/AMBP/r21/validation/validate_r21.py",
+    "AES/evidence/r21/AMBP/r21/validation/validate_r21_negative.py",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/pytest-aes-full.txt",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/pytest-aes-full.exit.txt",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/pytest-r21.txt",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/pytest-r21.exit.txt",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/pytest-receipts.json",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/pytest-run-meta.json",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/EVIDENCE-RECEIPTS.json",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/build-r21-latest.json",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/r21-build-summary.json",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/r21-self-check-latest.json",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/r21-negative-latest.json",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/deliverable/SUBJECT.json",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/delivery/delivery-manifest.json",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/delivery/SHA256SUMS.txt",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/delivery/secret-scan.json"
+  ],
+  "non_blocking_findings": [
+    {
+      "evidence_refs": [
+        "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/delivery/delivery-manifest.json",
+        "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/delivery/SHA256SUMS.txt",
+        "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/review/round1-rejected/R1-final-structural/REPORT.md",
+        "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/review/round1-rejected/R1-final-structural/verdict.json",
+        "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/review/round1-rejected/R2-final-adversarial/REPORT.md",
+        "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/review/round1-rejected/R2-final-adversarial/verdict.json"
+      ],
+      "finding": "delivery-manifest.json (file_count=139) and SHA256SUMS.txt contain four entries under review/R1-final-structural and review/R2-final-adversarial that do not exist; their recorded sizes/SHA-256 values exactly match the four files under review/round1-rejected. Only 135/139 manifest rows currently resolve, and the four actual round1-rejected files are not listed under their real paths. The sealed subject digest is unaffected.",
+      "id": "R4-NB-01",
+      "recommendation": "After final reviews/finalization create the definitive review/closeout files, rerun the final packaging step (package_delivery.py or equivalent) to rebuild delivery-manifest.json, SHA256SUMS.txt, and related receipts from the actual tree; verify 100% resolution/hash matches before push/readback. Do not publish the current stale manifest.",
+      "severity": "NON_BLOCKING",
+      "title": "Delivery manifest and SHA256SUMS retain four stale round-1 review entries pending post-review repackaging"
+    }
+  ],
+  "reviewed_subject_digest": "cfe3464897bee77bbf07ea894baf4f30dfc0f0152fda12c13f5b81002bfd5f2a",
+  "reviewed_subject_ref": "AES/evidence/r21/AMBP/r21",
+  "reviewed_subject_file_count": 89,
+  "verdict": "ACCEPT"
+}

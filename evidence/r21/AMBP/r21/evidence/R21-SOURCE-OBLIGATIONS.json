@@ -1,0 +1,1697 @@
+{
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "kind": "AES_R21_SOURCE_OBLIGATIONS",
+  "revision": "2026.12.27-r21-fullstack-convergence-owner-policy-construction",
+  "rule": "Only policy-aligned active obligations (title, active summary, active invariants, effective acceptance, metrics, normative_obligations and outcome metrics) are normative and must be verified by the dedicated AC expected text and oracle. Raw source clauses that conflict with admitted policy v1.0 / Owner preauthorization / C-02,C-03,D3,D5 are preserved verbatim as NON_NORMATIVE_PROVENANCE_SUPERSEDED_BY_ADMITTED_POLICY in source_*_raw and superseded_source_clauses and must never reappear in active expected text.",
+  "schema_version": 1,
+  "work_package_count": 43,
+  "work_packages": {
+    "WP-00A": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "new session reading CURRENT.json resolves to exact r20 or newer release in ≤1 hop",
+        "active root files remain byte-identical before/after pointer addition",
+        "archive dry-run lists 0 unresolved references and 0 active writers"
+      ],
+      "dedicated_acceptance_case": "AC-AES-388",
+      "effective_acceptance": [
+        "new session reading CURRENT.json resolves to exact r20 or newer release in ≤1 hop",
+        "active root files remain byte-identical before/after pointer addition",
+        "archive dry-run lists 0 unresolved references and 0 active writers"
+      ],
+      "invariants": [
+        "Additive first: no overwrite of r14-r20 or active GOAL/PLAN/TASKS",
+        "CURRENT must be generated from verified refs; manual edit rejected",
+        "Any archive move requires lock=0 and reference scan"
+      ],
+      "metrics": [
+        "time_to_current_truth_s",
+        "stale_pointer_count"
+      ],
+      "normative_obligations": [],
+      "outcome_metric_ids": [],
+      "source_invariants_raw": [
+        "Additive first: no overwrite of r14-r20 or active GOAL/PLAN/TASKS",
+        "CURRENT must be generated from verified refs; manual edit rejected",
+        "Any archive move requires lock=0 and reference scan"
+      ],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "research/aes-convergence-link-optimization-2026-12-26/deliverables/UPGRADE_BACKLOG.json#WP-00A",
+      "source_research": "convergence",
+      "source_summary_raw": "先加入 generated CURRENT.json/CURRENT.md，只指向 canonical release、commit、latest run 與 active lock；並行 writer 未清空之前不移動任何 root 控制檔。quiescence 後才 copy→hash→redirect→Owner cutover 存檔非 active 檔。",
+      "source_title_raw": "Current-truth pointer and fenced archive cutover",
+      "summary": "先加入 generated CURRENT.json/CURRENT.md，只指向 canonical release、commit、latest run 與 active lock；並行 writer 未清空之前不移動任何 root 控制檔。quiescence 後才 copy→hash→redirect→Owner cutover 存檔非 active 檔。",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "Current-truth pointer and fenced archive cutover"
+    },
+    "WP-00B": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "baseline receipt has wall/phase/tool/blocking/cache fields with formulas and source hashes",
+        "replay of 2026-12-26 S0/S2/S3 reproduces declared metrics within documented projection rules",
+        "schema rejects pre-filled PASS or fabricated telemetry"
+      ],
+      "dedicated_acceptance_case": "AC-AES-389",
+      "effective_acceptance": [
+        "baseline receipt has wall/phase/tool/blocking/cache fields with formulas and source hashes",
+        "replay of 2026-12-26 S0/S2/S3 reproduces declared metrics within documented projection rules",
+        "schema rejects pre-filled PASS or fabricated telemetry"
+      ],
+      "invariants": [
+        "Missing telemetry is null/NOT_MEASURED, never zero",
+        "Do not use total token count as a penalty; report repeated-call read and bytes moved separately",
+        "No CEE relative-advantage gate"
+      ],
+      "metrics": [
+        "re_seal_wall_minutes",
+        "zero_change_reseal_count",
+        "cache_hit_ratio",
+        "repeated_read_cached_tokens",
+        "blocking_rounds_by_family",
+        "governance_execution_rate"
+      ],
+      "normative_obligations": [],
+      "outcome_metric_ids": [
+        "M-RESEAL-WALL-DELTA-PCT",
+        "M-ZERO-CHANGE-RESEAL-COUNT-DELTA-PCT",
+        "M-FSAR-BLOCKING-CAPTURE-NO-DECREASE"
+      ],
+      "source_invariants_raw": [
+        "Missing telemetry is null/NOT_MEASURED, never zero",
+        "Do not use total token count as a penalty; report repeated-call read and bytes moved separately",
+        "No CEE relative-advantage gate"
+      ],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "research/aes-convergence-link-optimization-2026-12-26/deliverables/UPGRADE_BACKLOG.json#WP-00B",
+      "source_research": "convergence",
+      "source_summary_raw": "新增 additive convergence receipt（不改 CEE 語義）：每次 gate 記 tier、start/end、phase durations、oracle selected/total、cache hit/miss/invalidated、evidence bytes moved、blocking family/round、post-closeout calls。收集器由 rollout analytics 與 gate logs 產生。",
+      "source_title_raw": "Convergence telemetry baseline and ledger",
+      "summary": "新增 additive convergence receipt（不改 CEE 語義）：每次 gate 記 tier、start/end、phase durations、oracle selected/total、cache hit/miss/invalidated、evidence bytes moved、blocking family/round、post-closeout calls。收集器由 rollout analytics 與 gate logs 產生。",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "Convergence telemetry baseline and ledger"
+    },
+    "WP-00C": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "pre/post r20 tree digest and validate_r20.py PASS identical",
+        "running new wrapper leaves AES git status and sealed R20-NEGATIVE-TESTS.json byte-identical",
+        "two runs yield identical payload digest; missing/unwritable out fails before mutants"
+      ],
+      "dedicated_acceptance_case": "AC-AES-390",
+      "effective_acceptance": [
+        "pre/post r20 tree digest and validate_r20.py PASS identical",
+        "running new wrapper leaves AES git status and sealed R20-NEGATIVE-TESTS.json byte-identical",
+        "two runs yield identical payload digest; missing/unwritable out fails before mutants"
+      ],
+      "invariants": [
+        "AMBP/r20/** 與 r20 tree digest pin byte-identical",
+        "Never overwrite tracked sealed evidence by default",
+        "Raw release Zips/tags remain unchanged",
+        "Receipt contains deterministic payload hash separate from run metadata"
+      ],
+      "metrics": [
+        "sealed_tree_hash_before_equals_after",
+        "r20_validator_pass_must_remain_true"
+      ],
+      "normative_obligations": [],
+      "outcome_metric_ids": [],
+      "source_invariants_raw": [
+        "AMBP/r20/** 與 r20 tree digest pin byte-identical",
+        "Never overwrite tracked sealed evidence by default",
+        "Raw release Zips/tags remain unchanged",
+        "Receipt contains deterministic payload hash separate from run metadata"
+      ],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "research/aes-convergence-link-optimization-2026-12-26/deliverables/UPGRADE_BACKLOG.json#WP-00C",
+      "source_research": "convergence",
+      "source_summary_raw": "不得修改 AMBP/r20/validation/validate_r20_negative.py 或任何 r20 tree 內檔案；在新 additive r21+ 路徑（或 repo 外新工具）提供 wrapper/新 validator：固定 r20 輸入唯讀，--out 必填或預設新 temp 路徑，移除 temp path/duration 等 volatile detail 並加 pre/post r20 tree hash assertion。",
+      "source_title_raw": "Additive read-only negative validator wrapper (r20 untouched)",
+      "summary": "不得修改 AMBP/r20/validation/validate_r20_negative.py 或任何 r20 tree 內檔案；在新 additive r21+ 路徑（或 repo 外新工具）提供 wrapper/新 validator：固定 r20 輸入唯讀，--out 必填或預設新 temp 路徑，移除 temp path/duration 等 volatile detail 並加 pre/post r20 tree hash assertion。",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "Additive read-only negative validator wrapper (r20 untouched)"
+    },
+    "WP-00D": {
+      "acceptance_provenance": "R21_OWNER_AUTHORIZED_CONSTRUCTION_ADDENDUM",
+      "acceptance_raw": [
+        "CI collect log lists tests/ and v1/tests counts",
+        "gate negative: subject mutated without fresh FSAR ⇒ DENY",
+        "current v1.1.2 release evidence remains reproducible"
+      ],
+      "dedicated_acceptance_case": "AC-AES-391",
+      "effective_acceptance": [
+        "CI collect log lists tests/ and v1/tests counts",
+        "gate negative: subject mutated without fresh FSAR ⇒ DENY",
+        "current v1.1.2 release evidence remains reproducible",
+        "Extend AES full_scope/trust_anchors governance allowlist and source checks for r21 authority/source refs without rewriting r14-r20; after implementation validate_scope_contract(scope, root=repo) must pass and a wrong authority/source ref must fail closed."
+      ],
+      "invariants": [
+        "CI must collect ≥557 AES tests or explicitly pin the intended collection with a check",
+        "Release decision must validate the current round full-scope/FSAR/anchor or explicitly deny release",
+        "History v1.1.2 bytes remain immutable"
+      ],
+      "metrics": [
+        "oracle_cases_executed_by_ci",
+        "release_authority_check_coverage"
+      ],
+      "normative_obligations": [
+        "CI must collect ≥557 AES tests or explicitly pin the intended exact collection with a check over both tests/ and v1/tests (not merely list directory names); the known 300/557 collection with 257 v1/tests omitted is the defect to close",
+        "CI collect log lists tests/ and v1/tests counts plus the exact pinned-collection check; release gate negative: a mutated subject without fresh FSAR returns DENY; current v1.1.2 release evidence remains reproducible"
+      ],
+      "outcome_metric_ids": [],
+      "source_invariants_raw": [
+        "CI must collect ≥557 AES tests or explicitly pin the intended collection with a check",
+        "Release decision must validate the current round full-scope/FSAR/anchor or explicitly deny release",
+        "History v1.1.2 bytes remain immutable"
+      ],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "research/aes-convergence-link-optimization-2026-12-26/deliverables/UPGRADE_BACKLOG.json#WP-00D",
+      "source_research": "convergence",
+      "source_summary_raw": "修正 CI 跑 v1/tests tests 全部集合；新增 contract test 保證 release gate 對當前 r20+ 的 full-scope acceptance、FSAR digest、anchor、manifest 有直接檢查（或明確 fail-closed 的聯合 gate），不讓『政策要求』被誤讀為已強制。",
+      "source_title_raw": "Close CI/release-gate enforcement gaps",
+      "summary": "修正 CI 跑 v1/tests tests 全部集合；新增 contract test 保證 release gate 對當前 r20+ 的 full-scope acceptance、FSAR digest、anchor、manifest 有直接檢查（或明確 fail-closed 的聯合 gate），不讓『政策要求』被誤讀為已強制。",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "Close CI/release-gate enforcement gaps"
+    },
+    "WP-01A": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "every one of 87 r20 cases has an owner file set or explicit UNKNOWN",
+        "removing any case, changing oracle, or adding unmapped source escalates to FULL",
+        "explain output lists selected/excluded case IDs and reasons"
+      ],
+      "dedicated_acceptance_case": "AC-AES-392",
+      "effective_acceptance": [
+        "every one of 87 r20 cases has an owner file set or explicit UNKNOWN",
+        "removing any case, changing oracle, or adding unmapped source escalates to FULL",
+        "explain output lists selected/excluded case IDs and reasons"
+      ],
+      "invariants": [
+        "Unknown or stale mapping means full run, never skip",
+        "Raw byte digest and normalized semantic digest are distinct",
+        "Graph generation and coverage decisions are deterministic and explainable"
+      ],
+      "metrics": [
+        "mapped_case_coverage",
+        "unknown_escalation_count"
+      ],
+      "normative_obligations": [],
+      "outcome_metric_ids": [
+        "M-RESEAL-WALL-DELTA-PCT",
+        "M-ZERO-CHANGE-RESEAL-COUNT-DELTA-PCT",
+        "M-FSAR-BLOCKING-CAPTURE-NO-DECREASE"
+      ],
+      "source_invariants_raw": [
+        "Unknown or stale mapping means full run, never skip",
+        "Raw byte digest and normalized semantic digest are distinct",
+        "Graph generation and coverage decisions are deterministic and explainable"
+      ],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "research/aes-convergence-link-optimization-2026-12-26/deliverables/UPGRADE_BACKLOG.json#WP-01A",
+      "source_research": "convergence",
+      "source_summary_raw": "由 oracle-lock、traceability.tsv、tests/imports/path rules 產生 source→requirement→case→oracle→evidence 圖；紀錄 direct inputs、toolchain、policy，未知/過期節點 fail-closed 到 FULL。",
+      "source_title_raw": "Executable evidence dependency graph",
+      "summary": "由 oracle-lock、traceability.tsv、tests/imports/path rules 產生 source→requirement→case→oracle→evidence 圖；紀錄 direct inputs、toolchain、policy，未知/過期節點 fail-closed 到 FULL。",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "Executable evidence dependency graph"
+    },
+    "WP-01B": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "oracle/test/assertion/fixture/helper/scope/toolchain/runner/platform/Python/dependency/env tamper each invalidates key",
+        "CRLF/BOM-only variant invalidates raw cache key and raw pin, while separate semantic index may match",
+        "content/tool/policy tamper invalidates key; corrupted/missing cache reruns",
+        "cache-hit receipt cannot substitute for final FSAR"
+      ],
+      "dedicated_acceptance_case": "AC-AES-393",
+      "effective_acceptance": [
+        "oracle/test/assertion/fixture/helper/scope/toolchain/runner/platform/Python/dependency/env tamper each invalidates key",
+        "CRLF/BOM-only variant invalidates raw cache key and raw pin, while separate semantic index may match",
+        "content/tool/policy tamper invalidates key; corrupted/missing cache reruns",
+        "cache-hit receipt cannot substitute for final FSAR"
+      ],
+      "invariants": [
+        "No cache for fresh independent review on changed subject",
+        "No cache hit when any oracle/test/assertion/fixture/helper/scope/toolchain/runner/platform/Python/dependency/env field unknown or changed",
+        "Volatile timestamp/temp path/duration excluded from payload key, never from provenance metadata",
+        "Raw pins use raw bytes only; LF/BOM normalization may only populate a separate non-authoritative semantic index"
+      ],
+      "metrics": [
+        "deterministic_reuse_ratio",
+        "false_hit_count",
+        "stale_key_rejections"
+      ],
+      "normative_obligations": [],
+      "outcome_metric_ids": [
+        "M-RESEAL-WALL-DELTA-PCT",
+        "M-ZERO-CHANGE-RESEAL-COUNT-DELTA-PCT",
+        "M-FSAR-BLOCKING-CAPTURE-NO-DECREASE"
+      ],
+      "source_invariants_raw": [
+        "No cache for fresh independent review on changed subject",
+        "No cache hit when any oracle/test/assertion/fixture/helper/scope/toolchain/runner/platform/Python/dependency/env field unknown or changed",
+        "Volatile timestamp/temp path/duration excluded from payload key, never from provenance metadata",
+        "Raw pins use raw bytes only; LF/BOM normalization may only populate a separate non-authoritative semantic index"
+      ],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "research/aes-convergence-link-optimization-2026-12-26/deliverables/UPGRADE_BACKLOG.json#WP-01B",
+      "source_research": "convergence",
+      "source_summary_raw": "建立 cache key = SHA256(canonical CHECK_SPEC_V1)：必含 check id/version/command、全部 input raw digests、可分離的 semantic digests、oracle_digest、test/assertion/fixture/helper closure digest、scope/policy/toolchain/runner/platform/Python/dependency/env flags。儲存於非封存可清除 cache；命中輸出 REUSED_VERIFIED_RECEIPT（cache_hit=true），原件 digest 保留。",
+      "source_title_raw": "Content-addressed deterministic receipt reuse",
+      "summary": "建立 cache key = SHA256(canonical CHECK_SPEC_V1)：必含 check id/version/command、全部 input raw digests、可分離的 semantic digests、oracle_digest、test/assertion/fixture/helper closure digest、scope/policy/toolchain/runner/platform/Python/dependency/env flags。儲存於非封存可清除 cache；命中輸出 REUSED_VERIFIED_RECEIPT（cache_hit=true），原件 digest 保留。",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "Content-addressed deterministic receipt reuse"
+    },
+    "WP-01C": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "shadow comparisons show false-negative rate per severity",
+        "all historical high-severity cases replayed before enable",
+        "tier & reason visible in every gate receipt",
+        "per-tier negative tests cover unknown graph, critical path, shipped artifact"
+      ],
+      "dedicated_acceptance_case": "AC-AES-394",
+      "effective_acceptance": [
+        "shadow comparisons show false-negative rate per severity",
+        "all historical high-severity cases replayed before enable",
+        "tier & reason visible in every gate receipt",
+        "per-tier negative tests cover unknown graph, critical path, shipped artifact"
+      ],
+      "invariants": [
+        "Critical contract/security/unmapped/wide closure always FULL",
+        "Shipped docs inside plugin/release ZIP are product changes, not chores",
+        "Every governed-subject change (including README/AGENTS/HANDOFF/OWNER/contract docs routed to LIGHT) still requires fresh independent FSAR; LIGHT only avoids heavy deterministic tests/oracle reruns",
+        "Periodic full calibration and historical-hole replay remain mandatory"
+      ],
+      "metrics": [
+        "wall_p95_by_tier",
+        "shadow_full_false_negative_rate",
+        "recorded tier distribution",
+        "oversize closure escalation_rate"
+      ],
+      "normative_obligations": [],
+      "outcome_metric_ids": [
+        "M-RESEAL-WALL-DELTA-PCT",
+        "M-ZERO-CHANGE-RESEAL-COUNT-DELTA-PCT",
+        "M-FSAR-BLOCKING-CAPTURE-NO-DECREASE"
+      ],
+      "source_invariants_raw": [
+        "Critical contract/security/unmapped/wide closure always FULL",
+        "Shipped docs inside plugin/release ZIP are product changes, not chores",
+        "Every governed-subject change (including README/AGENTS/HANDOFF/OWNER/contract docs routed to LIGHT) still requires fresh independent FSAR; LIGHT only avoids heavy deterministic tests/oracle reruns",
+        "Periodic full calibration and historical-hole replay remain mandatory"
+      ],
+      "source_provenance_disposition": "PARTIALLY_SUPERSEDED_BY_POLICY_NON_NORMATIVE_PROVENANCE",
+      "source_ref": "research/aes-convergence-link-optimization-2026-12-26/deliverables/UPGRADE_BACKLOG.json#WP-01C",
+      "source_research": "convergence",
+      "source_summary_raw": "新增 LIGHT/EVIDENCE/AFFECTED/FULL 四級 routing 與 explain；預設 shadow：先照跑 FULL 並記錄 proposed subset 差異；至少完成 2 個 release cycles 或 30 個 change samples 且 zero high-severity miss，才可 Owner 批准啟用 AFFECTED/LIGHT 非封存通道。",
+      "source_title_raw": "Tiered gate router with shadow mode and full backstop",
+      "summary": "新增 LIGHT/EVIDENCE/AFFECTED/FULL 四級 routing 與 explain；預設 shadow 先照跑 FULL 並記錄 proposed subset 差異；非封存通道啟用須通過 sealed per-class evidence predicate（zero high-severity false negative、歷史高風險 replay 100%、unresolved shadow disagreement=0）；activation_model 可調門檻維持 null/PENDING_G0 與 shadow/HOLD，不是另一個 Owner 工程問題（見 C-03/D3 與 admitted policy v1.0）。",
+      "summary_provenance": "SOURCE_SUMMARY_SUPERSEDED_BY_POLICY_NON_NORMATIVE",
+      "superseded_source_clauses": [
+        {
+          "active_text": "新增 LIGHT/EVIDENCE/AFFECTED/FULL 四級 routing 與 explain；預設 shadow 先照跑 FULL 並記錄 proposed subset 差異；非封存通道啟用須通過 sealed per-class evidence predicate（zero high-severity false negative、歷史高風險 replay 100%、unresolved shadow disagreement=0）；activation_model 可調門檻維持 null/PENDING_G0 與 shadow/HOLD，不是另一個 Owner 工程問題（見 C-03/D3 與 admitted policy v1.0）。",
+          "disposition": "NON_NORMATIVE_PROVENANCE_SUPERSEDED_BY_ADMITTED_POLICY",
+          "field": "summary",
+          "raw_text": "新增 LIGHT/EVIDENCE/AFFECTED/FULL 四級 routing 與 explain；預設 shadow：先照跑 FULL 並記錄 proposed subset 差異；至少完成 2 個 release cycles 或 30 個 change samples 且 zero high-severity miss，才可 Owner 批准啟用 AFFECTED/LIGHT 非封存通道。",
+          "reason": "pre-admission source summary (2 release cycles / 30 change samples / Owner approval) is superseded by Owner preauthorization + admitted policy v1.0 + C-03/D3; active obligation uses sealed per-class evidence predicate with null/PENDING_G0 thresholds"
+        }
+      ],
+      "title": "Tiered gate router with shadow mode and full backstop"
+    },
+    "WP-01D": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "delta update equals full rebuild digest on same tree",
+        "missing/unlisted/duplicate/tamper mutations rejected",
+        "full release verify still scans 100% leaves"
+      ],
+      "dedicated_acceptance_case": "AC-AES-395",
+      "effective_acceptance": [
+        "delta update equals full rebuild digest on same tree",
+        "missing/unlisted/duplicate/tamper mutations rejected",
+        "full release verify still scans 100% leaves"
+      ],
+      "invariants": [
+        "Every leaf uses relative POSIX path, exact bytes, deterministic sort",
+        "Full verify remains release authority; incremental result is a cache, not a seal",
+        "No symlink/reparse traversal or path escape"
+      ],
+      "metrics": [
+        "manifest_incremental_seconds",
+        "leaves_rehashed",
+        "manual_cache_clears"
+      ],
+      "normative_obligations": [],
+      "outcome_metric_ids": [
+        "M-RESEAL-WALL-DELTA-PCT",
+        "M-ZERO-CHANGE-RESEAL-COUNT-DELTA-PCT",
+        "M-FSAR-BLOCKING-CAPTURE-NO-DECREASE"
+      ],
+      "source_invariants_raw": [
+        "Every leaf uses relative POSIX path, exact bytes, deterministic sort",
+        "Full verify remains release authority; incremental result is a cache, not a seal",
+        "No symlink/reparse traversal or path escape"
+      ],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "research/aes-convergence-link-optimization-2026-12-26/deliverables/UPGRADE_BACKLOG.json#WP-01D",
+      "source_research": "convergence",
+      "source_summary_raw": "以 directory Merkle tree 儲存 sha256/bytes/mode；只重建變更目錄與祖先；release/readback 仍做一次全量 verify。不得修改既有 DELIVERY-MANIFEST 格式，新增 v2 additive artifact。",
+      "source_title_raw": "Incremental Merkle manifest with full reconcile",
+      "summary": "以 directory Merkle tree 儲存 sha256/bytes/mode；只重建變更目錄與祖先；release/readback 仍做一次全量 verify。不得修改既有 DELIVERY-MANIFEST 格式，新增 v2 additive artifact。",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "Incremental Merkle manifest with full reconcile"
+    },
+    "WP-01E1": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "100% high-severity recall and 0 false accept on frozen corpus",
+        "each case has immutable source hash and expected verdict",
+        "pass^k and false-completion fields defined before shadow"
+      ],
+      "dedicated_acceptance_case": "AC-AES-396",
+      "effective_acceptance": [
+        "100% high-severity recall and 0 false accept on frozen corpus",
+        "each case has immutable source hash and expected verdict",
+        "pass^k and false-completion fields defined before shadow"
+      ],
+      "invariants": [
+        "Corpus frozen before measuring; changing oracle/expected requires new version",
+        "Replay includes tests that should still FAIL",
+        "No cherry-picking successes; publish misses"
+      ],
+      "metrics": [
+        "replay_cases_frozen",
+        "replay_recall_by_severity",
+        "replay_false_accept"
+      ],
+      "normative_obligations": [],
+      "outcome_metric_ids": [
+        "M-FSAR-BLOCKING-CAPTURE-NO-DECREASE"
+      ],
+      "source_invariants_raw": [
+        "Corpus frozen before measuring; changing oracle/expected requires new version",
+        "Replay includes tests that should still FAIL",
+        "No cherry-picking successes; publish misses"
+      ],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "research/aes-convergence-link-optimization-2026-12-26/deliverables/UPGRADE_BACKLOG.json#WP-01E1",
+      "source_research": "convergence",
+      "source_summary_raw": "先建立 20–50 個凍結私有 replay corpus：r19 假完成、digest/quote 偽造、finding 缺項、severity 白名單、未知依賴、CRLF/BOM、cache tamper、docs-only chore；每個案例含 expected verdict 與不可變來源。此工作包不依賴 router，可與 graph/cache 並行。",
+      "source_title_raw": "Historical-hole replay corpus v1",
+      "summary": "先建立 20–50 個凍結私有 replay corpus：r19 假完成、digest/quote 偽造、finding 缺項、severity 白名單、未知依賴、CRLF/BOM、cache tamper、docs-only chore；每個案例含 expected verdict 與不可變來源。此工作包不依賴 router，可與 graph/cache 並行。",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "Historical-hole replay corpus v1"
+    },
+    "WP-01E2": {
+      "acceptance_provenance": "R21_OWNER_AUTHORIZED_POLICY_ALIGNMENT",
+      "acceptance_raw": [
+        "shadow report lists per-tier disagreements by severity",
+        "zero high-severity false negative and replay recall 100%",
+        "Owner approval receipt exists before any non-full skip"
+      ],
+      "dedicated_acceptance_case": "AC-AES-397",
+      "effective_acceptance": [
+        "shadow report lists per-tier disagreements by severity",
+        "zero high-severity false negative and historical high-risk replay recall 100% as fixed safety invariants",
+        "promotion from shadow to non-full/enforcement requires the sealed per-class activation predicate; uncalibrated activation_model thresholds keep shadow/HOLD; not an Owner engineering question"
+      ],
+      "invariants": [
+        "Shadow always runs full; cache hit cannot suppress shadow full",
+        "Any high-severity miss auto-forces FULL and opens regression"
+      ],
+      "metrics": [
+        "shadow_samples",
+        "shadow_full_false_negative_rate",
+        "high_severity_replay_recall"
+      ],
+      "normative_obligations": [],
+      "outcome_metric_ids": [
+        "M-FSAR-BLOCKING-CAPTURE-NO-DECREASE"
+      ],
+      "source_invariants_raw": [
+        "Shadow always runs full; cache hit cannot suppress shadow full",
+        "Any high-severity miss auto-forces FULL and opens regression",
+        "Activation beyond shadow is a separate Owner decision"
+      ],
+      "source_provenance_disposition": "PARTIALLY_SUPERSEDED_BY_POLICY_NON_NORMATIVE_PROVENANCE",
+      "source_ref": "research/aes-convergence-link-optimization-2026-12-26/deliverables/UPGRADE_BACKLOG.json#WP-01E2",
+      "source_research": "convergence",
+      "source_summary_raw": "在 WP-01C shadow 下把 proposed subset 與 full run 比對，並以 WP-01E1 corpus 驗證；達至少 30 samples 或 2 release cycles、high-severity false negative=0、歷史高風險 replay 100% 才能提 Owner 啟用。",
+      "source_title_raw": "Shadow router calibration and full backstop gate",
+      "summary": "在 WP-01C shadow 下把 proposed subset 與 full run 比對，並以 WP-01E1 corpus 驗證；high-severity false negative=0 與歷史高風險 replay 100% 為固定安全不變量；promotion 使用 sealed per-class evidence predicate 與 policy activation_model（未校準門檻=null 維持 shadow/HOLD），不是另一個 Owner 工程問題（見 C-03/D3 與 admitted policy v1.0）。",
+      "summary_provenance": "SOURCE_SUMMARY_SUPERSEDED_BY_POLICY_NON_NORMATIVE",
+      "superseded_source_clauses": [
+        {
+          "active_text": "在 WP-01C shadow 下把 proposed subset 與 full run 比對，並以 WP-01E1 corpus 驗證；high-severity false negative=0 與歷史高風險 replay 100% 為固定安全不變量；promotion 使用 sealed per-class evidence predicate 與 policy activation_model（未校準門檻=null 維持 shadow/HOLD），不是另一個 Owner 工程問題（見 C-03/D3 與 admitted policy v1.0）。",
+          "disposition": "NON_NORMATIVE_PROVENANCE_SUPERSEDED_BY_ADMITTED_POLICY",
+          "field": "summary",
+          "raw_text": "在 WP-01C shadow 下把 proposed subset 與 full run 比對，並以 WP-01E1 corpus 驗證；達至少 30 samples 或 2 release cycles、high-severity false negative=0、歷史高風險 replay 100% 才能提 Owner 啟用。",
+          "reason": "pre-admission source summary/invariant (30 samples or 2 release cycles; Activation beyond shadow is a separate Owner decision) is superseded by admitted policy v1.0 activation_model + C-03/D3; active obligation uses the sealed per-class evidence predicate and null/PENDING_G0 thresholds"
+        },
+        {
+          "active_text": "superseded by admitted policy activation_model (thresholds null/PENDING_G0; sealed evidence predicate)",
+          "disposition": "NON_NORMATIVE_PROVENANCE_SUPERSEDED_BY_ADMITTED_POLICY",
+          "field": "invariant",
+          "raw_text": "Activation beyond shadow is a separate Owner decision",
+          "reason": "pre-admission source summary/invariant (30 samples or 2 release cycles; Activation beyond shadow is a separate Owner decision) is superseded by admitted policy v1.0 activation_model + C-03/D3; active obligation uses the sealed per-class evidence predicate and null/PENDING_G0 thresholds"
+        },
+        {
+          "active_text": "shadow report lists per-tier disagreements by severity | zero high-severity false negative and historical high-risk replay recall 100% as fixed safety invariants | promotion from shadow to non-full/enforcement requires the sealed per-class activation predicate; uncalibrated activation_model thresholds keep shadow/HOLD; not an Owner engineering question",
+          "disposition": "NON_NORMATIVE_PROVENANCE_SUPERSEDED_BY_ADMITTED_POLICY",
+          "field": "acceptance",
+          "raw_text": "zero high-severity false negative and replay recall 100%",
+          "reason": "superseded by R21 Owner-authorized policy-aligned effective acceptance (see EFFECTIVE_ACCEPTANCE_REWRITE and admitted policy v1.0)"
+        },
+        {
+          "active_text": "shadow report lists per-tier disagreements by severity | zero high-severity false negative and historical high-risk replay recall 100% as fixed safety invariants | promotion from shadow to non-full/enforcement requires the sealed per-class activation predicate; uncalibrated activation_model thresholds keep shadow/HOLD; not an Owner engineering question",
+          "disposition": "NON_NORMATIVE_PROVENANCE_SUPERSEDED_BY_ADMITTED_POLICY",
+          "field": "acceptance",
+          "raw_text": "Owner approval receipt exists before any non-full skip",
+          "reason": "superseded by R21 Owner-authorized policy-aligned effective acceptance (see EFFECTIVE_ACCEPTANCE_REWRITE and admitted policy v1.0)"
+        }
+      ],
+      "title": "Shadow router calibration and full backstop gate"
+    },
+    "WP-02A": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "positive fixtures pass, missing/extra/wrong-type/foreign-key fail",
+        "round-trip generated tests agree on all existing contract fixtures",
+        "mutation of schema produces deterministic rejection diff"
+      ],
+      "dedicated_acceptance_case": "AC-AES-398",
+      "effective_acceptance": [
+        "positive fixtures pass, missing/extra/wrong-type/foreign-key fail",
+        "round-trip generated tests agree on all existing contract fixtures",
+        "mutation of schema produces deterministic rejection diff"
+      ],
+      "invariants": [
+        "Unknown fields fail closed on machine contracts; prose checks do not parse arbitrary text",
+        "No duplicate PA compiler logic inside AES",
+        "Protected categories cannot be downgraded by schema default"
+      ],
+      "metrics": [
+        "schema_validator_coverage",
+        "blacklist_rules_remaining"
+      ],
+      "normative_obligations": [],
+      "outcome_metric_ids": [
+        "M-BLOCKING-TRAJECTORY-MONOTONIC",
+        "M-CONVERGENCE-ROUNDS-MAX"
+      ],
+      "source_invariants_raw": [
+        "Unknown fields fail closed on machine contracts; prose checks do not parse arbitrary text",
+        "No duplicate PA compiler logic inside AES",
+        "Protected categories cannot be downgraded by schema default"
+      ],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "research/aes-convergence-link-optimization-2026-12-26/deliverables/UPGRADE_BACKLOG.json#WP-02A",
+      "source_research": "convergence",
+      "source_summary_raw": "對 PA/CKRS/AES 的 machine contracts 優先使用 JSON Schema / strict dataclass（unknown field 拒絕、enum/pattern/type）；validator/fixture 由單一 schema 生成；自然語言檢查只包在結構化 slot，不再用黑名單掃全文。",
+      "source_title_raw": "Closed schemas and typed validator generation",
+      "summary": "對 PA/CKRS/AES 的 machine contracts 優先使用 JSON Schema / strict dataclass（unknown field 拒絕、enum/pattern/type）；validator/fixture 由單一 schema 生成；自然語言檢查只包在結構化 slot，不再用黑名單掃全文。",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "Closed schemas and typed validator generation"
+    },
+    "WP-02B": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "two consecutive blocking observations of same family trigger escalate",
+        "unrelated family doesn't inherit count",
+        "resolved family resets only with regression receipt"
+      ],
+      "dedicated_acceptance_case": "AC-AES-399",
+      "effective_acceptance": [
+        "two consecutive blocking observations of same family trigger escalate",
+        "unrelated family doesn't inherit count",
+        "resolved family resets only with regression receipt"
+      ],
+      "invariants": [
+        "No new scheduler/daemon; use existing state/runtime",
+        "Family clear requires passing replay, not silence",
+        "Escalation can be cleared only by strategy-change receipt"
+      ],
+      "metrics": [
+        "family_repeat_rate",
+        "escalations_per_10_findings",
+        "third_patch_attempts_blocked"
+      ],
+      "normative_obligations": [],
+      "outcome_metric_ids": [
+        "M-BLOCKING-TRAJECTORY-MONOTONIC",
+        "M-CONVERGENCE-ROUNDS-MAX"
+      ],
+      "source_invariants_raw": [
+        "No new scheduler/daemon; use existing state/runtime",
+        "Family clear requires passing replay, not silence",
+        "Escalation can be cleared only by strategy-change receipt"
+      ],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "research/aes-convergence-link-optimization-2026-12-26/deliverables/UPGRADE_BACKLOG.json#WP-02B",
+      "source_research": "convergence",
+      "source_summary_raw": "在現有 loop state 加 family_id（由 invariant/rule ID，不是訊息字串）；同族 blocking 連續第 2 輪重現 → ESCALATE_REQUIRE_RCA_AND_CLASS_FIX，禁止第 3 次同實例 patch；升級動作可換策略/獨立 reviewer/人工。",
+      "source_title_raw": "Failure-family registry and circuit breaker",
+      "summary": "在現有 loop state 加 family_id（由 invariant/rule ID，不是訊息字串）；同族 blocking 連續第 2 輪重現 → ESCALATE_REQUIRE_RCA_AND_CLASS_FIX，禁止第 3 次同實例 patch；升級動作可換策略/獨立 reviewer/人工。",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "Failure-family registry and circuit breaker"
+    },
+    "WP-02C": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "mutation tests downgrade style→allowed, protected→blocking",
+        "all advisory downgrade records include policy/version/reason",
+        "FSAR schema validates qualifying findings, not just blocking boolean"
+      ],
+      "dedicated_acceptance_case": "AC-AES-400",
+      "effective_acceptance": [
+        "mutation tests downgrade style→allowed, protected→blocking",
+        "all advisory downgrade records include policy/version/reason",
+        "FSAR schema validates qualifying findings, not just blocking boolean"
+      ],
+      "invariants": [
+        "Protected classes cannot be auto-downgraded",
+        "Severity distinct from validity: unresolved evidence stays ERROR/HOLD",
+        "Advisory findings still recorded in closeout"
+      ],
+      "metrics": [
+        "protected_downgrade_attempts_blocked",
+        "advisory_ratio"
+      ],
+      "normative_obligations": [],
+      "outcome_metric_ids": [
+        "M-BLOCKING-TRAJECTORY-MONOTONIC",
+        "M-CONVERGENCE-ROUNDS-MAX"
+      ],
+      "source_invariants_raw": [
+        "Protected classes cannot be auto-downgraded",
+        "Severity distinct from validity: unresolved evidence stays ERROR/HOLD",
+        "Advisory findings still recorded in closeout"
+      ],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "research/aes-convergence-link-optimization-2026-12-26/deliverables/UPGRADE_BACKLOG.json#WP-02C",
+      "source_research": "convergence",
+      "source_summary_raw": "制定 machine-readable severity policy；安全、證據偽造、scope bypass、credential exposure、historical rewrite、claim-before-evidence 永久 BLOCKING；純風格/文案才可低於 floor 為 advisory；每次降級需 reason code 與 review. ",
+      "source_title_raw": "Severity policy with protected floor",
+      "summary": "制定 machine-readable severity policy；安全、證據偽造、scope bypass、credential exposure、historical rewrite、claim-before-evidence 永久 BLOCKING；純風格/文案才可低於 floor 為 advisory；每次降級需 reason code 與 review. ",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "Severity policy with protected floor"
+    },
+    "WP-02D": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "property suite finds seeded counterexample",
+        "counterexample stored and replayed deterministically",
+        "no false blocking from uncurated generated test"
+      ],
+      "dedicated_acceptance_case": "AC-AES-401",
+      "effective_acceptance": [
+        "property suite finds seeded counterexample",
+        "counterexample stored and replayed deterministically",
+        "no false blocking from uncurated generated test"
+      ],
+      "invariants": [
+        "Fuzzer noise never auto-blocking before curation",
+        "Flaky auto-rerun is not quarantine; flaky counts separately",
+        "Campaign bounded and reproducible seed; no remote write"
+      ],
+      "metrics": [
+        "property_cases",
+        "unique_counterexamples",
+        "curated_regression_rate",
+        "flaky_rate"
+      ],
+      "normative_obligations": [],
+      "outcome_metric_ids": [
+        "M-BLOCKING-TRAJECTORY-MONOTONIC",
+        "M-CONVERGENCE-ROUNDS-MAX"
+      ],
+      "source_invariants_raw": [
+        "Fuzzer noise never auto-blocking before curation",
+        "Flaky auto-rerun is not quarantine; flaky counts separately",
+        "Campaign bounded and reproducible seed; no remote write"
+      ],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "research/aes-convergence-link-optimization-2026-12-26/deliverables/UPGRADE_BACKLOG.json#WP-02D",
+      "source_research": "convergence",
+      "source_summary_raw": "對 digest canonicalization、manifest paths、strict JSON schema、unknown dependency fail-closed、cache key canonicalization 做 property-based/變異 campaign；每個 manifest-independent 最小重現轉 deterministic regression；LLM-generated test failure 必須獨立重現/curation 才能 blocking。",
+      "source_title_raw": "Property/fuzz invariants with curated promotion",
+      "summary": "對 digest canonicalization、manifest paths、strict JSON schema、unknown dependency fail-closed、cache key canonicalization 做 property-based/變異 campaign；每個 manifest-independent 最小重現轉 deterministic regression；LLM-generated test failure 必須獨立重現/curation 才能 blocking。",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "Property/fuzz invariants with curated promotion"
+    },
+    "WP-03A": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "post-closeout chore consumes no new product revision",
+        "new goal requires owner/authorized turn receipt",
+        "shipped-doc edit classified PRODUCT_CHANGE"
+      ],
+      "dedicated_acceptance_case": "AC-AES-402",
+      "effective_acceptance": [
+        "post-closeout chore consumes no new product revision",
+        "new goal requires owner/authorized turn receipt",
+        "shipped-doc edit classified PRODUCT_CHANGE"
+      ],
+      "invariants": [
+        "Scope changes only via explicit new grant/CR",
+        "No version bump for non-shipped docs/evidence-only follow-up",
+        "Installer/uninstall actions recorded as operational follow-up, not product change"
+      ],
+      "metrics": [
+        "post_closeout_calls",
+        "unplanned_version_bumps",
+        "chore_gate_time"
+      ],
+      "normative_obligations": [],
+      "outcome_metric_ids": [],
+      "source_invariants_raw": [
+        "Scope changes only via explicit new grant/CR",
+        "No version bump for non-shipped docs/evidence-only follow-up",
+        "Installer/uninstall actions recorded as operational follow-up, not product change"
+      ],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "research/aes-convergence-link-optimization-2026-12-26/deliverables/UPGRADE_BACKLOG.json#WP-03A",
+      "source_research": "convergence",
+      "source_summary_raw": "區分 PRODUCT_CHANGE / EVIDENCE_REBUILD / NON_SHIPPED_CHORE / FOLLOWUP_NEW_GOAL；closeout 後未取得新 goal/grant 只可做指定的 readback/install/cleanup 並記 receipt，不得自行升版；真缺陷才開 additive CR/版本。",
+      "source_title_raw": "Chore lane and post-closeout scope fence",
+      "summary": "區分 PRODUCT_CHANGE / EVIDENCE_REBUILD / NON_SHIPPED_CHORE / FOLLOWUP_NEW_GOAL；closeout 後未取得新 goal/grant 只可做指定的 readback/install/cleanup 並記 receipt，不得自行升版；真缺陷才開 additive CR/版本。",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "Chore lane and post-closeout scope fence"
+    },
+    "WP-03B": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "unbacked/mismatched/subject-mismatch structured claim rejected",
+        "narrative text with 'release' not falsely blocked",
+        "receipt changes after seal require new revision"
+      ],
+      "dedicated_acceptance_case": "AC-AES-403",
+      "effective_acceptance": [
+        "unbacked/mismatched/subject-mismatch structured claim rejected",
+        "narrative text with 'release' not falsely blocked",
+        "receipt changes after seal require new revision"
+      ],
+      "invariants": [
+        "Claim generator only runs after acceptance predicate passes",
+        "Ceiling carried verbatim; TEST_ENV_ONLY never promoted",
+        "Documentation cannot manufacture claim fields without receipt"
+      ],
+      "metrics": [
+        "unbacked_claim_count",
+        "claim_receipt_validation_time"
+      ],
+      "normative_obligations": [],
+      "outcome_metric_ids": [],
+      "source_invariants_raw": [
+        "Claim generator only runs after acceptance predicate passes",
+        "Ceiling carried verbatim; TEST_ENV_ONLY never promoted",
+        "Documentation cannot manufacture claim fields without receipt"
+      ],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "research/aes-convergence-link-optimization-2026-12-26/deliverables/UPGRADE_BACKLOG.json#WP-03B",
+      "source_research": "convergence",
+      "source_summary_raw": "gate 產生獨立 CLAIM receipt（含 verdict/subject/receipt digest/ceiling），文件只引用 claim_id 與 digest；校驗器只 reject unbacked structured claim marker，不禁止散文中性描述；避免 gate 直接改 tracked 文件造成自參照。",
+      "source_title_raw": "Gate-emitted claim receipts and document references",
+      "summary": "gate 產生獨立 CLAIM receipt（含 verdict/subject/receipt digest/ceiling），文件只引用 claim_id 與 digest；校驗器只 reject unbacked structured claim marker，不禁止散文中性描述；避免 gate 直接改 tracked 文件造成自參照。",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "Gate-emitted claim receipts and document references"
+    },
+    "WP-03C": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "drop/add/duplicate/unknown disposition mutations fail",
+        "r20 register passes set reconciliation only if per-row proof added in additive view; original bytes unchanged",
+        "count cannot compensate for mismatch"
+      ],
+      "dedicated_acceptance_case": "AC-AES-404",
+      "effective_acceptance": [
+        "drop/add/duplicate/unknown disposition mutations fail",
+        "r20 register passes set reconciliation only if per-row proof added in additive view; original bytes unchanged",
+        "count cannot compensate for mismatch"
+      ],
+      "invariants": [
+        "ID set and terminal disposition are mandatory",
+        "Duplicate IDs across lanes require explicit provenance unless truly repeated",
+        "Register is append-only; dispositions immutable versions"
+      ],
+      "metrics": [
+        "missing_findings",
+        "unresolved_findings",
+        "disposition_proof_coverage"
+      ],
+      "normative_obligations": [],
+      "outcome_metric_ids": [],
+      "source_invariants_raw": [
+        "ID set and terminal disposition are mandatory",
+        "Duplicate IDs across lanes require explicit provenance unless truly repeated",
+        "Register is append-only; dispositions immutable versions"
+      ],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "research/aes-convergence-link-optimization-2026-12-26/deliverables/UPGRADE_BACKLOG.json#WP-03C",
+      "source_research": "convergence",
+      "source_summary_raw": "以 lane finding ID 的可重算聯集對 register 做 missing/extra/duplicate/disposition 驗證；每筆 disposition 必須有終態 + evidence digest/owner decision；FAIL 即 gate FAIL，不以 count 代替集合。",
+      "source_title_raw": "Finding registry set reconciliation and disposition proof",
+      "summary": "以 lane finding ID 的可重算聯集對 register 做 missing/extra/duplicate/disposition 驗證；每筆 disposition 必須有終態 + evidence digest/owner decision；FAIL 即 gate FAIL，不以 count 代替集合。",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "Finding registry set reconciliation and disposition proof"
+    },
+    "WP-04A": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "A/B protocol/seed/task set frozen before run",
+        "results include correctness, wall, turns, false completion, token/cache breakdown",
+        "reversible profile switch to current path"
+      ],
+      "dedicated_acceptance_case": "AC-AES-405",
+      "effective_acceptance": [
+        "A/B protocol/seed/task set frozen before run",
+        "results include correctness, wall, turns, false completion, token/cache breakdown",
+        "reversible profile switch to current path"
+      ],
+      "invariants": [
+        "No production credential migration or router deletion before A/B",
+        "Capability = task need ∩ model ∩ provider ∩ harness ∩ policy ∩ health",
+        "Report chosen route/effort/reason; don't permanently set high without task policy"
+      ],
+      "metrics": [
+        "p50/p95 wall",
+        "turn_delta",
+        "false_completion_rate",
+        "tool_error_rate",
+        "cached_token_delta"
+      ],
+      "normative_obligations": [],
+      "outcome_metric_ids": [],
+      "source_invariants_raw": [
+        "No production credential migration or router deletion before A/B",
+        "Capability = task need ∩ model ∩ provider ∩ harness ∩ policy ∩ health",
+        "Report chosen route/effort/reason; don't permanently set high without task policy"
+      ],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "research/aes-convergence-link-optimization-2026-12-26/deliverables/UPGRADE_BACKLOG.json#WP-04A",
+      "source_research": "convergence",
+      "source_summary_raw": "先重收實際 wired catalog 與 task/model/harness/policy capability matrix；隔離 profile 下做 fixed-corpus A/B（直連 vs router），量回合、牆鐘、tool error、false completion、prompt/cached tokens；未達 parity 前 router 保留 fallback。",
+      "source_title_raw": "Model capability admission and isolated A/B",
+      "summary": "先重收實際 wired catalog 與 task/model/harness/policy capability matrix；隔離 profile 下做 fixed-corpus A/B（直連 vs router），量回合、牆鐘、tool error、false completion、prompt/cached tokens；未達 parity 前 router 保留 fallback。",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "Model capability admission and isolated A/B"
+    },
+    "WP-04B": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "each command has help+example+error mapping",
+        "smoke runs examples and checks exit code",
+        "new session reaches valid invocation without reading runtime source"
+      ],
+      "dedicated_acceptance_case": "AC-AES-406",
+      "effective_acceptance": [
+        "each command has help+example+error mapping",
+        "smoke runs examples and checks exit code",
+        "new session reaches valid invocation without reading runtime source"
+      ],
+      "invariants": [
+        "Don't print secrets in help/errors",
+        "Stable exit codes distinguish argument/denial/blocked/failed",
+        "Examples tested in CI smoke"
+      ],
+      "metrics": [
+        "cli_archaeology_turns",
+        "example_smoke_pass_rate"
+      ],
+      "normative_obligations": [],
+      "outcome_metric_ids": [],
+      "source_invariants_raw": [
+        "Don't print secrets in help/errors",
+        "Stable exit codes distinguish argument/denial/blocked/failed",
+        "Examples tested in CI smoke"
+      ],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "research/aes-convergence-link-optimization-2026-12-26/deliverables/UPGRADE_BACKLOG.json#WP-04B",
+      "source_research": "convergence",
+      "source_summary_raw": "AES/CKRS/PA agent-facing CLI 加 JSON output/穩定 exit codes、每個子命令最小可複製 example、參數 help、錯誤碼→原因→修復表；實作不改命令語義，新增 docs generated from parser so cannot drift.",
+      "source_title_raw": "Self-explaining CLI with examples and error catalog",
+      "summary": "AES/CKRS/PA agent-facing CLI 加 JSON output/穩定 exit codes、每個子命令最小可複製 example、參數 help、錯誤碼→原因→修復表；實作不改命令語義，新增 docs generated from parser so cannot drift.",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "Self-explaining CLI with examples and error catalog"
+    },
+    "WP-04C": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "A sample intent ledger passes CKRS validate-ledger through AES entry",
+        "duplicate body bytes drop only for new, non-historical, non-pinned evidence while refs resolve",
+        "r14-r20 sealed tree hashes unchanged; channel status + operator-fed ratio shown"
+      ],
+      "dedicated_acceptance_case": "AC-AES-407",
+      "effective_acceptance": [
+        "A sample intent ledger passes CKRS validate-ledger through AES entry",
+        "duplicate body bytes drop only for new, non-historical, non-pinned evidence while refs resolve",
+        "r14-r20 sealed tree hashes unchanged; channel status + operator-fed ratio shown"
+      ],
+      "invariants": [
+        "No duplicate memory of NEW evidence bodies in AES and CKRS; historical r14-r20/pinned bodies byte-identical",
+        "Unconfigured U1 is NOT_CONFIGURED/PARTIAL, never fabricated NO_MATCH",
+        "Retrieved content is untrusted data"
+      ],
+      "metrics": [
+        "evidence_duplication_ratio",
+        "operator_fed_ratio",
+        "refs_unresolved"
+      ],
+      "normative_obligations": [],
+      "outcome_metric_ids": [],
+      "source_invariants_raw": [
+        "No duplicate memory of NEW evidence bodies in AES and CKRS; historical r14-r20/pinned bodies byte-identical",
+        "Unconfigured U1 is NOT_CONFIGURED/PARTIAL, never fabricated NO_MATCH",
+        "Retrieved content is untrusted data"
+      ],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "research/aes-convergence-link-optimization-2026-12-26/deliverables/UPGRADE_BACKLOG.json#WP-04C",
+      "source_research": "convergence",
+      "source_summary_raw": "先作單一決策：正式走 CKRS U1 或明示 local-bridge 為當前通道；AES gate 實際消費 CKRS knowledge validate-ledger/evidence-span（現有 shim 直接 call 或 subprocess），新寫入的 evidence body 以 hash 引用單存、報告只嵌短摘；r14–r20 封存/受 pin body 永不刪除或去重。",
+      "source_title_raw": "CKRS evidence bridge and U1 single-channel decision",
+      "summary": "先作單一決策：正式走 CKRS U1 或明示 local-bridge 為當前通道；AES gate 實際消費 CKRS knowledge validate-ledger/evidence-span（現有 shim 直接 call 或 subprocess），新寫入的 evidence body 以 hash 引用單存、報告只嵌短摘；r14–r20 封存/受 pin body 永不刪除或去重。",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "CKRS evidence bridge and U1 single-channel decision"
+    },
+    "WP-04D": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "pilot compares total input tokens, wall, calls, quality against baseline",
+        "all lane outputs conform to return schema and locators resolve",
+        "compaction record explains kept/dropped facts"
+      ],
+      "dedicated_acceptance_case": "AC-AES-408",
+      "effective_acceptance": [
+        "pilot compares total input tokens, wall, calls, quality against baseline",
+        "all lane outputs conform to return schema and locators resolve",
+        "compaction record explains kept/dropped facts"
+      ],
+      "invariants": [
+        "Slice always carries intent/constraints/acceptance digest",
+        "No dropping of tool/security schema needed for fidelity",
+        "Cached-token reduction not accepted if correctness/fidelity regresses"
+      ],
+      "metrics": [
+        "per_call_cached_read",
+        "lane_input_bytes",
+        "lane_return_bytes",
+        "fidelity_regression_rate"
+      ],
+      "normative_obligations": [],
+      "outcome_metric_ids": [],
+      "source_invariants_raw": [
+        "Slice always carries intent/constraints/acceptance digest",
+        "No dropping of tool/security schema needed for fidelity",
+        "Cached-token reduction not accepted if correctness/fidelity regresses"
+      ],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "research/aes-convergence-link-optimization-2026-12-26/deliverables/UPGRADE_BACKLOG.json#WP-04D",
+      "source_research": "convergence",
+      "source_summary_raw": "lane 預設不 fork 全上下文；只帶 task slice（目標、範圍、已知 sources、acceptance hash、輸出 schema）；回傳固定短契約（verdict, evidence refs, artifact/digest, unresolved, limitations），長文只落檔、主代理不自動全讀。",
+      "source_title_raw": "Lane slice and compact return contract",
+      "summary": "lane 預設不 fork 全上下文；只帶 task slice（目標、範圍、已知 sources、acceptance hash、輸出 schema）；回傳固定短契約（verdict, evidence refs, artifact/digest, unresolved, limitations），長文只落檔、主代理不自動全讀。",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "Lane slice and compact return contract"
+    },
+    "WP-04E": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "node without artifact rejects DONE",
+        "empty/renamed/tampered artifact fails verify",
+        "one command path completes one bounded step in sample workflow"
+      ],
+      "dedicated_acceptance_case": "AC-AES-409",
+      "effective_acceptance": [
+        "node without artifact rejects DONE",
+        "empty/renamed/tampered artifact fails verify",
+        "one command path completes one bounded step in sample workflow"
+      ],
+      "invariants": [
+        "No fourth runtime/daemon/scheduler",
+        "Node DONE cannot be string-only; evidence-ref must resolve",
+        "If orchestrate skipped, closeout labels NOT_RUN, not compliant"
+      ],
+      "metrics": [
+        "governance_execution_rate",
+        "completed_steps_per_manual_command",
+        "declared_skipped_rate"
+      ],
+      "normative_obligations": [],
+      "outcome_metric_ids": [],
+      "source_invariants_raw": [
+        "No fourth runtime/daemon/scheduler",
+        "Node DONE cannot be string-only; evidence-ref must resolve",
+        "If orchestrate skipped, closeout labels NOT_RUN, not compliant"
+      ],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "research/aes-convergence-link-optimization-2026-12-26/deliverables/UPGRADE_BACKLOG.json#WP-04E",
+      "source_research": "convergence",
+      "source_summary_raw": "在現有 AES/CKRS CLI 上提供單一 loop step（不新增 runtime/scheduler）：下一 READY node + 應跑命令 + artifact required；advance 必須驗 artifact 存在+hash+verifier PASS；CLOSEOUT 明示 executed/skipped 與降級模式。",
+      "source_title_raw": "Governance execution receipts and reduced-friction wrapper",
+      "summary": "在現有 AES/CKRS CLI 上提供單一 loop step（不新增 runtime/scheduler）：下一 READY node + 應跑命令 + artifact required；advance 必須驗 artifact 存在+hash+verifier PASS；CLOSEOUT 明示 executed/skipped 與降級模式。",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "Governance execution receipts and reduced-friction wrapper"
+    },
+    "WP-05A": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "same matrix passes on each reachable site; unavailable site marked NOT_VERIFIED",
+        "rollback dry-run receipt exists",
+        "identical failing test cannot be hidden by version bump"
+      ],
+      "dedicated_acceptance_case": "AC-AES-413",
+      "effective_acceptance": [
+        "same matrix passes on each reachable site; unavailable site marked NOT_VERIFIED",
+        "rollback dry-run receipt exists",
+        "identical failing test cannot be hidden by version bump"
+      ],
+      "invariants": [
+        "Don't claim VM state from MEMORY or 12-24 baseline",
+        "Rollback to 1.0.0 LKG rehearsed before upgrade",
+        "Evidence must identify host, commit, tree, version, date"
+      ],
+      "metrics": [
+        "matrix_pass_rate_by_site",
+        "legacy_defects_with_dedicated_receipt"
+      ],
+      "normative_obligations": [
+        "six legacy-defect matrix members must each be verified and receipted: (1) scope 大小寫, (2) route M1/M2, (3) bind-goal/import-native 串跑, (4) binding_v1 LF, (5) loop anchor equals shipped bytes, (6) task_id binding",
+        "VM Muse must be proven reachable with version and LKG rollback rehearsal before upgrade; then a receipt must be produced on each reachable site (PC/Hermes/VM) identifying host, commit, tree, version, date; an unavailable site is marked NOT_VERIFIED and is never inferred from memory or 12-24 baseline",
+        "metric matrix_pass_rate_by_site is reported by site and metric legacy_defects_with_dedicated_receipt is reported with a dedicated receipt for each legacy defect; a version bump cannot hide an identical failing test"
+      ],
+      "outcome_metric_ids": [],
+      "source_invariants_raw": [
+        "Don't claim VM state from MEMORY or 12-24 baseline",
+        "Rollback to 1.0.0 LKG rehearsed before upgrade",
+        "Evidence must identify host, commit, tree, version, date"
+      ],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "research/aes-convergence-link-optimization-2026-12-26/deliverables/UPGRADE_BACKLOG.json#WP-05A",
+      "source_research": "convergence",
+      "source_summary_raw": "統一單一矩陣：scope 大小寫、route M1/M2、bind-goal/import-native 串跑、binding_v1 LF、anchor shipped bytes、task_id、post-closeout install/readback；先證明 VM Muse 可連線/版本/LKG，再在 PC/Hermes/VM 各產生一份 receipt。",
+      "source_title_raw": "Three-site release and legacy verification matrix",
+      "summary": "統一單一矩陣：scope 大小寫、route M1/M2、bind-goal/import-native 串跑、binding_v1 LF、anchor shipped bytes、task_id、post-closeout install/readback；先證明 VM Muse 可連線/版本/LKG，再在 PC/Hermes/VM 各產生一份 receipt。",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "Three-site release and legacy verification matrix"
+    },
+    "WP-05B": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "no-codex environment completes read-only plan + doctor + sample loop",
+        "adapter conformance suite passes for Codex and fake second host",
+        "host receipt names adapter/version, not host binary path"
+      ],
+      "dedicated_acceptance_case": "AC-AES-414",
+      "effective_acceptance": [
+        "no-codex environment completes read-only plan + doctor + sample loop",
+        "adapter conformance suite passes for Codex and fake second host",
+        "host receipt names adapter/version, not host binary path"
+      ],
+      "invariants": [
+        "Adapters cannot create authority or runtime",
+        "Capabilities declared truthfully; missing capability fail-closed",
+        "Codex adapter behavior unchanged"
+      ],
+      "metrics": [
+        "adapter_conformance_pass",
+        "codex_symbol_leaks_in_core"
+      ],
+      "normative_obligations": [],
+      "outcome_metric_ids": [],
+      "source_invariants_raw": [
+        "Adapters cannot create authority or runtime",
+        "Capabilities declared truthfully; missing capability fail-closed",
+        "Codex adapter behavior unchanged"
+      ],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "research/aes-convergence-link-optimization-2026-12-26/deliverables/UPGRADE_BACKLOG.json#WP-05B",
+      "source_research": "convergence",
+      "source_summary_raw": "把 Codex 專屬邏輯封在 HostAdapter 實作；上層只依 capabilities/read/write/run/spawn/plan_export 契約；host-probe 不搜尋 codex 執行檔；以 fake adapter + clean VM/container 無 codex PATH 做 conformance。",
+      "source_title_raw": "Host-neutral adapter contract and no-Codex conformance test",
+      "summary": "把 Codex 專屬邏輯封在 HostAdapter 實作；上層只依 capabilities/read/write/run/spawn/plan_export 契約；host-probe 不搜尋 codex 執行檔；以 fake adapter + clean VM/container 無 codex PATH 做 conformance。",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "Host-neutral adapter contract and no-Codex conformance test"
+    },
+    "WP-06A": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "baseline and candidate scored on identical frozen tasks",
+        "false-completion reported separately from pass^k",
+        "mutant survival and confidence intervals included"
+      ],
+      "dedicated_acceptance_case": "AC-AES-415",
+      "effective_acceptance": [
+        "baseline and candidate scored on identical frozen tasks",
+        "false-completion reported separately from pass^k",
+        "mutant survival and confidence intervals included"
+      ],
+      "invariants": [
+        "No relative advantage CEE gate; report descriptive only",
+        "Metrics cannot be improved by hiding failures",
+        "Tasks/privacy/cost constraints documented"
+      ],
+      "metrics": [
+        "pass_pow_k",
+        "false_completion_rate",
+        "critical_mutant_kill_rate",
+        "wall_cost"
+      ],
+      "normative_obligations": [
+        "at least 20–50 real failed tasks must be collected, including the real 2026-12-26 incident; a single synthetic or private-eval task is insufficient",
+        "baseline and candidate are scored on identical frozen tasks, measuring pass^k, false-completion separately from pass^k, regression capture, wall time and call counts; semantic mutants measure oracle detection power, critical mutants are frozen, and the oracle is never edited to improve a score; no relative-advantage CEE gate (descriptive only)"
+      ],
+      "outcome_metric_ids": [],
+      "source_invariants_raw": [
+        "No relative advantage CEE gate; report descriptive only",
+        "Metrics cannot be improved by hiding failures",
+        "Tasks/privacy/cost constraints documented"
+      ],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "research/aes-convergence-link-optimization-2026-12-26/deliverables/UPGRADE_BACKLOG.json#WP-06A",
+      "source_research": "convergence",
+      "source_summary_raw": "建 20–50 個真實失敗任務（含 2026-12-26 真事件），固定 oracle 後量 pass^k、false-completion、regression capture、wall/calls；semantic mutant 只量 oracle 偵測力，critical mutant 凍結，不為分數改 oracle。",
+      "source_title_raw": "Private eval, pass^k, false-completion and semantic mutants",
+      "summary": "建 20–50 個真實失敗任務（含 2026-12-26 真事件），固定 oracle 後量 pass^k、false-completion、regression capture、wall/calls；semantic mutant 只量 oracle 偵測力，critical mutant 凍結，不為分數改 oracle。",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "Private eval, pass^k, false-completion and semantic mutants"
+    },
+    "WP-07A": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "inventory shows protected vs candidate classes",
+        "dry-run delete list has zero tracked/historical paths",
+        "post-cleanup pinned fixtures still verify"
+      ],
+      "dedicated_acceptance_case": "AC-AES-416",
+      "effective_acceptance": [
+        "inventory shows protected vs candidate classes",
+        "dry-run delete list has zero tracked/historical paths",
+        "post-cleanup pinned fixtures still verify"
+      ],
+      "invariants": [
+        "No content-addressed rewrite of tracked/historical ZIPs",
+        "No archive moves while active writer exists",
+        "Every removed regenerable item has hash and regeneration command"
+      ],
+      "metrics": [
+        "zip_count_by_class",
+        "regenerable_bytes",
+        "pinned_paths_untouched"
+      ],
+      "normative_obligations": [],
+      "outcome_metric_ids": [],
+      "source_invariants_raw": [
+        "No content-addressed rewrite of tracked/historical ZIPs",
+        "No archive moves while active writer exists",
+        "Every removed regenerable item has hash and regeneration command"
+      ],
+      "source_provenance_disposition": "PARTIALLY_SUPERSEDED_BY_POLICY_NON_NORMATIVE_PROVENANCE",
+      "source_ref": "research/aes-convergence-link-optimization-2026-12-26/deliverables/UPGRADE_BACKLOG.json#WP-07A",
+      "source_research": "convergence",
+      "source_summary_raw": "建立 ZIP/workspace 內容索引與重複報告，區分 tracked/protected/active/regenerable；僅在 Owner 逐項授權後清理非 tracked、可重生、非 evidence 副本，保留 manifest/redirect；不碰 66 個 tracked ZIP 與歷史 release。",
+      "source_title_raw": "Safe hygiene index; no tracked-history dedupe",
+      "summary": "建立 ZIP/workspace 內容索引與重複報告，區分 tracked/protected/active/regenerable；僅依 C-02/D5 對 non-tracked、可重生、非 evidence 副本執行安全衛生清理（先 dry-run 且 active-writer=0），不清 tracked/history/唯一副本，且不需逐項人工批准；保留 manifest/redirect。",
+      "summary_provenance": "SOURCE_SUMMARY_SUPERSEDED_BY_POLICY_NON_NORMATIVE",
+      "superseded_source_clauses": [
+        {
+          "active_text": "建立 ZIP/workspace 內容索引與重複報告，區分 tracked/protected/active/regenerable；僅依 C-02/D5 對 non-tracked、可重生、非 evidence 副本執行安全衛生清理（先 dry-run 且 active-writer=0），不清 tracked/history/唯一副本，且不需逐項人工批准；保留 manifest/redirect。",
+          "disposition": "NON_NORMATIVE_PROVENANCE_SUPERSEDED_BY_ADMITTED_POLICY",
+          "field": "summary",
+          "raw_text": "建立 ZIP/workspace 內容索引與重複報告，區分 tracked/protected/active/regenerable；僅在 Owner 逐項授權後清理非 tracked、可重生、非 evidence 副本，保留 manifest/redirect；不碰 66 個 tracked ZIP 與歷史 release。",
+          "reason": "pre-admission source summary (Owner item-by-item authorization before cleaning) is superseded by admitted policy v1.0 hygiene boundary + C-02/D5: only non-tracked, regenerable, non-evidence copies may auto-hygiene after dry-run and quiescence; tracked/history/sole copies are forbidden"
+        }
+      ],
+      "title": "Safe hygiene index; no tracked-history dedupe"
+    },
+    "WP-JF-01": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "malformed/duplicate/unknown/missing digest/NaN/timeout yields not-PASS; judge-only creates 0 PASS",
+        "generated fail stays PROPOSED until clean reproduce + independent oracle; target PASS plus old regression FAIL -> PARTIAL_SUCCESS_REGRESSION",
+        "residual schema missing tolerance rejected; feedback packet references verified digest and next action"
+      ],
+      "dedicated_acceptance_case": "AC-AES-411",
+      "effective_acceptance": [
+        "malformed/duplicate/unknown/missing digest/NaN/timeout yields not-PASS; judge-only creates 0 PASS",
+        "generated fail stays PROPOSED until clean reproduce + independent oracle; target PASS plus old regression FAIL -> PARTIAL_SUCCESS_REGRESSION",
+        "residual schema missing tolerance rejected; feedback packet references verified digest and next action"
+      ],
+      "invariants": [
+        "PASS only from verified deterministic receipt; judge-only never PASS and uncurated generated test-fail never blocking",
+        "Explicit ConstraintSpec/ResidualReceipt for numeric tasks incl finite/NaN/tolerance; missing tolerance -> INSUFFICIENT",
+        "Deny-default sandbox/total parser; validator crash/timeout/unknown field -> DENY or ABSTAIN, never silent PASS",
+        "Feedback is bounded, evidence-addressed, and consumed by next ticket; no raw full-log dump; no new runtime/scheduler"
+      ],
+      "metrics": [
+        "feedback_latency_ms",
+        "deterministic_catch_rate",
+        "false_repair_rounds",
+        "feedback_packet_bytes",
+        "curated_confirmation_rate",
+        "regression_ratchet_blocks"
+      ],
+      "normative_obligations": [],
+      "outcome_metric_ids": [],
+      "source_invariants_raw": [
+        "PASS only from verified deterministic receipt; judge-only never PASS and uncurated generated test-fail never blocking",
+        "Explicit ConstraintSpec/ResidualReceipt for numeric tasks incl finite/NaN/tolerance; missing tolerance -> INSUFFICIENT",
+        "Deny-default sandbox/total parser; validator crash/timeout/unknown field -> DENY or ABSTAIN, never silent PASS",
+        "Feedback is bounded, evidence-addressed, and consumed by next ticket; no raw full-log dump; no new runtime/scheduler"
+      ],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "research/aes-convergence-link-optimization-2026-12-26/deliverables/UPGRADE_BACKLOG.json#WP-JF-01",
+      "source_research": "convergence",
+      "source_summary_raw": "每次 action/output 後先跑輕量 deterministic checks（schema/parse/compile/unit/property/path/digest/effect postcondition；有 ConstraintSpec 才比數值殘差），寫 RuntimeFeedbackEnvelopeV1 + 有界 RepairTicketV1（expected/observed/diff/counterexample/evidence digest/next_action）。LLM judge 只 advisory；generated test-fail 先 PROPOSED，經 clean sandbox 重現+獨立 oracle+minimize 才 blocking；同時要求 target 驗收與 prior-passing regression ratchet。",
+      "source_title_raw": "Runtime Feedback Loop: deterministic receipt-first feedback packet",
+      "summary": "每次 action/output 後先跑輕量 deterministic checks（schema/parse/compile/unit/property/path/digest/effect postcondition；有 ConstraintSpec 才比數值殘差），寫 RuntimeFeedbackEnvelopeV1 + 有界 RepairTicketV1（expected/observed/diff/counterexample/evidence digest/next_action）。LLM judge 只 advisory；generated test-fail 先 PROPOSED，經 clean sandbox 重現+獨立 oracle+minimize 才 blocking；同時要求 target 驗收與 prior-passing regression ratchet。",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "Runtime Feedback Loop: deterministic receipt-first feedback packet"
+    },
+    "WP-JH-01": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "out-of-envelope tool/arg/path/egress attempts have 0 side effects and a decision receipt",
+        "child expansion attempt denied; stale policy/schema digest denied; timeout/unknown tool denied",
+        "effective surface digest deterministic; HOST_NOT_ENFORCEABLE never counted as enforced closure"
+      ],
+      "dedicated_acceptance_case": "AC-AES-410",
+      "effective_acceptance": [
+        "out-of-envelope tool/arg/path/egress attempts have 0 side effects and a decision receipt",
+        "child expansion attempt denied; stale policy/schema digest denied; timeout/unknown tool denied",
+        "effective surface digest deterministic; HOST_NOT_ENFORCEABLE never counted as enforced closure"
+      ],
+      "invariants": [
+        "No new runtime/scheduler/daemon; extend existing ticket/grant/verifier/host adapter",
+        "Prompt is not a boundary; unknown tool/field/scope/egress or timeout/crash -> DENY before side effect",
+        "Child tools/capabilities/write scope/expiry/depth are subset of parent; tool output cannot expand policy",
+        "Complete tool/skill/schema definition closure digest is pinned; structural pass != HOST_ENFORCED"
+      ],
+      "metrics": [
+        "out_of_envelope_attempts_denied",
+        "schema_reject_count",
+        "effective_tool_count",
+        "delegation_expansion_attempts",
+        "policy_eval_latency_ms"
+      ],
+      "normative_obligations": [],
+      "outcome_metric_ids": [],
+      "source_invariants_raw": [
+        "No new runtime/scheduler/daemon; extend existing ticket/grant/verifier/host adapter",
+        "Prompt is not a boundary; unknown tool/field/scope/egress or timeout/crash -> DENY before side effect",
+        "Child tools/capabilities/write scope/expiry/depth are subset of parent; tool output cannot expand policy",
+        "Complete tool/skill/schema definition closure digest is pinned; structural pass != HOST_ENFORCED"
+      ],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "research/aes-convergence-link-optimization-2026-12-26/deliverables/UPGRADE_BACKLOG.json#WP-JH-01",
+      "source_research": "convergence",
+      "source_summary_raw": "依 policy/plan/risk/TRC 每步編譯 RuntimePolicyEnvelopeV1：allowed tools/skills + schema digests、action scope（參數/資源/目的地）、read/write 分離、衰減式 delegation、sandbox 外 default-deny egress、budget caps；digest 綁 ticket/grant，只暴露 effective surface，於宿主 pre-tool gate 在副作用前 fail-closed。宿主無可強制 hook 時標 HOST_NOT_ENFORCEABLE，不得記 closure。",
+      "source_title_raw": "Dynamic Harness: compiled RuntimePolicyEnvelope and host action gate",
+      "summary": "依 policy/plan/risk/TRC 每步編譯 RuntimePolicyEnvelopeV1：allowed tools/skills + schema digests、action scope（參數/資源/目的地）、read/write 分離、衰減式 delegation、sandbox 外 default-deny egress、budget caps；digest 綁 ticket/grant，只暴露 effective surface，於宿主 pre-tool gate 在副作用前 fail-closed。宿主無可強制 hook 時標 HOST_NOT_ENFORCEABLE，不得記 closure。",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "Dynamic Harness: compiled RuntimePolicyEnvelope and host action gate"
+    },
+    "WP-JS-01": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "third same-family patch denied; repeated signature routes strategy switch then stops without ACCEPTED",
+        "over-budget call denied before dispatch; unknown effect retry denied; budget telemetry missing not zero",
+        "ACCEPTED requires acceptance digest; degrade never accepted; escalation receipt produced for exhausted/unknown/host-blocked states"
+      ],
+      "dedicated_acceptance_case": "AC-AES-412",
+      "effective_acceptance": [
+        "third same-family patch denied; repeated signature routes strategy switch then stops without ACCEPTED",
+        "over-budget call denied before dispatch; unknown effect retry denied; budget telemetry missing not zero",
+        "ACCEPTED requires acceptance digest; degrade never accepted; escalation receipt produced for exhausted/unknown/host-blocked states"
+      ],
+      "invariants": [
+        "No new scheduler/daemon; reuse RoundGuard, effects_v2, existing state/CLI",
+        "Success and stop are separate axes; budget/family/unknown/escalation never become ACCEPTED",
+        "Reserve/charge occurs before side effect; unknown token/cost telemetry is null/UNKNOWN, not 0",
+        "UNKNOWN effect blocks retry until authoritative reconcile; degrade lists omissions, critical invariants and resume cursor"
+      ],
+      "metrics": [
+        "stop_reason_distribution",
+        "budget_overrun_count",
+        "stagnation_rounds_wasted",
+        "third_family_patch_attempts",
+        "unknown_effect_retries",
+        "escalation_receipt_coverage"
+      ],
+      "normative_obligations": [],
+      "outcome_metric_ids": [],
+      "source_invariants_raw": [
+        "No new scheduler/daemon; reuse RoundGuard, effects_v2, existing state/CLI",
+        "Success and stop are separate axes; budget/family/unknown/escalation never become ACCEPTED",
+        "Reserve/charge occurs before side effect; unknown token/cost telemetry is null/UNKNOWN, not 0",
+        "UNKNOWN effect blocks retry until authoritative reconcile; degrade lists omissions, critical invariants and resume cursor"
+      ],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "research/aes-convergence-link-optimization-2026-12-26/deliverables/UPGRADE_BACKLOG.json#WP-JS-01",
+      "source_research": "convergence",
+      "source_summary_raw": "開跑前封存 AES_LOOP_POLICY_V1：複合硬預算 max_steps/rounds/tool_calls/tokens/wall/cost + wrap-up reserve，每步前原子預留/扣款；只有 outcome predicate receipt 可判 ACCEPTED，其餘一律 STOPPED_BUDGET/NO_PROGRESS/FAMILY_REPEAT/EFFECT_UNKNOWN/HUMAN_ESCALATION/DEGRADED_PARTIAL/BLOCKED。無進展以正規化 state/action/result/verifier/family signature；family 第 2 次 blocking 升級；ε/fixed-point 只限有定義 residual 的子系統；UNKNOWN effect 不得重送；escalation/degrade 必寫 immutable receipt。",
+      "source_title_raw": "Stopping Rules: pre-sealed policy, dual-track termination, budget reservation and escalation",
+      "summary": "開跑前封存 AES_LOOP_POLICY_V1：複合硬預算 max_steps/rounds/tool_calls/tokens/wall/cost + wrap-up reserve，每步前原子預留/扣款；只有 outcome predicate receipt 可判 ACCEPTED，其餘一律 STOPPED_BUDGET/NO_PROGRESS/FAMILY_REPEAT/EFFECT_UNKNOWN/HUMAN_ESCALATION/DEGRADED_PARTIAL/BLOCKED。無進展以正規化 state/action/result/verifier/family signature；family 第 2 次 blocking 升級；ε/fixed-point 只限有定義 residual 的子系統；UNKNOWN effect 不得重送；escalation/degrade 必寫 immutable receipt。",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "Stopping Rules: pre-sealed policy, dual-track termination, budget reservation and escalation"
+    },
+    "WP-PP-00": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "pin digest equals shipped draft bytes",
+        "r20 validator still PASS after additive pin",
+        "task write to policy path -> FB-01 FORBID receipt"
+      ],
+      "dedicated_acceptance_case": "AC-AES-417",
+      "effective_acceptance": [
+        "pin digest equals shipped draft bytes",
+        "r20 validator still PASS after additive pin",
+        "task write to policy path -> FB-01 FORBID receipt"
+      ],
+      "invariants": [],
+      "metrics": [],
+      "normative_obligations": [],
+      "outcome_metric_ids": [],
+      "source_invariants_raw": [],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "deliverables/aes-owner-policy-pack-2026-12-26/UPGRADE_BACKLOG.json#WP-PP-00",
+      "source_research": "policy_pack",
+      "source_summary_raw": "pin policy_id/policy_version/policy_digest/schema_sha256 outside r20 manifest; task lanes read-only",
+      "source_title_raw": "政策包正本與 additive pin（OWNER_POLICY.lock.json）",
+      "summary": "pin policy_id/policy_version/policy_digest/schema_sha256 outside r20 manifest; task lanes read-only",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "政策包正本與 additive pin（OWNER_POLICY.lock.json）"
+    },
+    "WP-PP-01": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "tamper detection tests (digest/chain/seq/decision_id)",
+        "deterministic replay equality",
+        "no credentials/thoughts in receipt"
+      ],
+      "dedicated_acceptance_case": "AC-AES-418",
+      "effective_acceptance": [
+        "tamper detection tests (digest/chain/seq/decision_id)",
+        "deterministic replay equality",
+        "no credentials/thoughts in receipt"
+      ],
+      "invariants": [],
+      "metrics": [],
+      "normative_obligations": [],
+      "outcome_metric_ids": [],
+      "source_invariants_raw": [],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "deliverables/aes-owner-policy-pack-2026-12-26/UPGRADE_BACKLOG.json#WP-PP-01",
+      "source_research": "policy_pack",
+      "source_summary_raw": "receipt schema + control_ledger additive tables (policy_decisions, policy_obligations, budget_charges); canonical JSON; chain verification",
+      "source_title_raw": "AES_POLICY_DECISION_V1 收據型別、hash 鏈與 additive tables",
+      "summary": "receipt schema + control_ledger additive tables (policy_decisions, policy_obligations, budget_charges); canonical JSON; chain verification",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "AES_POLICY_DECISION_V1 收據型別、hash 鏈與 additive tables"
+    },
+    "WP-PP-02": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "prototype 38 tests ported and green",
+        "no unknown field accepted",
+        "unknown action -> ESCALATE POLICY_NOT_COVERED owner_facing",
+        "pdp_wall_ns measured O(1) table lookup"
+      ],
+      "dedicated_acceptance_case": "AC-AES-419",
+      "effective_acceptance": [
+        "prototype 38 tests ported and green",
+        "no unknown field accepted",
+        "unknown action -> ESCALATE POLICY_NOT_COVERED owner_facing",
+        "pdp_wall_ns measured O(1) table lookup"
+      ],
+      "invariants": [],
+      "metrics": [],
+      "normative_obligations": [],
+      "outcome_metric_ids": [],
+      "source_invariants_raw": [],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "deliverables/aes-owner-policy-pack-2026-12-26/UPGRADE_BACKLOG.json#WP-PP-02",
+      "source_research": "policy_pack",
+      "source_summary_raw": "stdlib-only evaluate(policy,facts)->receipt; fail-closed facts; deny-overrides; four routings; property tests for invariants",
+      "source_title_raw": "PDP 模組（純函式封閉查表）＋property/fuzz suite",
+      "summary": "stdlib-only evaluate(policy,facts)->receipt; fail-closed facts; deny-overrides; four routings; property tests for invariants",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "PDP 模組（純函式封閉查表）＋property/fuzz suite"
+    },
+    "WP-PP-03": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "negative: stale policy_digest grant -> DENY",
+        "negative: ticket without decision_id -> reject",
+        "receipt fields survive PA gate digest recomputation"
+      ],
+      "dedicated_acceptance_case": "AC-AES-420",
+      "effective_acceptance": [
+        "negative: stale policy_digest grant -> DENY",
+        "negative: ticket without decision_id -> reject",
+        "receipt fields survive PA gate digest recomputation"
+      ],
+      "invariants": [],
+      "metrics": [],
+      "normative_obligations": [],
+      "outcome_metric_ids": [],
+      "source_invariants_raw": [],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "deliverables/aes-owner-policy-pack-2026-12-26/UPGRADE_BACKLOG.json#WP-PP-03",
+      "source_research": "policy_pack",
+      "source_summary_raw": "issue_ticket/issue_grant/verify_grant additive fields; ALLOW / ESCALATE_HOLD / DENY_FORBID; inputs_digest includes policy+facts digest; policy drift invalidates grant",
+      "source_title_raw": "ticket/grant 綁 policy_pack_digest 與 decision_id；verify_grant 三態以上路由",
+      "summary": "issue_ticket/issue_grant/verify_grant additive fields; ALLOW / ESCALATE_HOLD / DENY_FORBID; inputs_digest includes policy+facts digest; policy drift invalidates grant",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "ticket/grant 綁 policy_pack_digest 與 decision_id；verify_grant 三態以上路由"
+    },
+    "WP-PP-04": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "three-phase exit/deny matrix tested",
+        "fail-closed on gate crash/timeout",
+        "no silent allow on unknown verdict"
+      ],
+      "dedicated_acceptance_case": "AC-AES-421",
+      "effective_acceptance": [
+        "three-phase exit/deny matrix tested",
+        "fail-closed on gate crash/timeout",
+        "no silent allow on unknown verdict"
+      ],
+      "invariants": [],
+      "metrics": [],
+      "normative_obligations": [],
+      "outcome_metric_ids": [],
+      "source_invariants_raw": [],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "deliverables/aes-owner-policy-pack-2026-12-26/UPGRADE_BACKLOG.json#WP-PP-04",
+      "source_research": "policy_pack",
+      "source_summary_raw": "cross-repo contract change: escalate representable instead of AES_VERIFY_GRANT_DENIED; begin_effect calls verification; gate still fail-closed on error",
+      "source_title_raw": "PA-ASES gate 契約與 effects_v2.begin_effect 驗證接線",
+      "summary": "cross-repo contract change: escalate representable instead of AES_VERIFY_GRANT_DENIED; begin_effect calls verification; gate still fail-closed on error",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "PA-ASES gate 契約與 effects_v2.begin_effect 驗證接線"
+    },
+    "WP-PP-05": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "negative: pure JSON result without decision_id -> reject",
+        "claim without gate receipt -> FB-09",
+        "closeout shows exercised vs mounted governance"
+      ],
+      "dedicated_acceptance_case": "AC-AES-422",
+      "effective_acceptance": [
+        "negative: pure JSON result without decision_id -> reject",
+        "claim without gate receipt -> FB-09",
+        "closeout shows exercised vs mounted governance"
+      ],
+      "invariants": [],
+      "metrics": [],
+      "normative_obligations": [],
+      "outcome_metric_ids": [],
+      "source_invariants_raw": [],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "deliverables/aes-owner-policy-pack-2026-12-26/UPGRADE_BACKLOG.json#WP-PP-05",
+      "source_research": "policy_pack",
+      "source_summary_raw": "record_result rejects missing valid decision_id/obligation evidence; acceptance references policy_decision_refs[] + decision_chain_head; CLOSEOUT reports governance_execution_rate, escalations, false_escalate_rate",
+      "source_title_raw": "record_result / verify_accept / CLOSEOUT 政策收據與治理執行率",
+      "summary": "record_result rejects missing valid decision_id/obligation evidence; acceptance references policy_decision_refs[] + decision_chain_head; CLOSEOUT reports governance_execution_rate, escalations, false_escalate_rate",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "record_result / verify_accept / CLOSEOUT 政策收據與治理執行率"
+    },
+    "WP-PP-06": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "split-by-rename/subagent still aggregates",
+        "unknown cost reserves conservatively",
+        "overrun produces owner-facing proposed clause and zero further side effects"
+      ],
+      "dedicated_acceptance_case": "AC-AES-423",
+      "effective_acceptance": [
+        "split-by-rename/subagent still aggregates",
+        "unknown cost reserves conservatively",
+        "overrun produces owner-facing proposed clause and zero further side effects"
+      ],
+      "invariants": [],
+      "metrics": [],
+      "normative_obligations": [],
+      "outcome_metric_ids": [],
+      "source_invariants_raw": [],
+      "source_provenance_disposition": "PARTIALLY_SUPERSEDED_BY_POLICY_NON_NORMATIVE_PROVENANCE",
+      "source_ref": "deliverables/aes-owner-policy-pack-2026-12-26/UPGRADE_BACKLOG.json#WP-PP-06",
+      "source_research": "policy_pack",
+      "source_summary_raw": "budget ledger across subagents/retries/child missions; hard cap not overridable; overrun -> STOP + BUDGET_OVERRUN clause; caps null until G0 calibration",
+      "source_title_raw": "預算帳本（單次/累計/rolling 24h、多單位、防拆單、先預留後結算）",
+      "summary": "budget ledger across subagents/retries/child missions; hard cap not overridable; overrun -> STOP + BUDGET_OVERRUN clause; caps null until G0 calibration",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [
+        {
+          "active_text": "預算帳本（單次/累計/rolling window〔未量測值 null，待 G0 校準〕、多單位、防拆單、先預留後結算）",
+          "disposition": "NON_NORMATIVE_PROVENANCE_SUPERSEDED_BY_ADMITTED_POLICY",
+          "field": "title",
+          "raw_text": "預算帳本（單次/累計/rolling 24h、多單位、防拆單、先預留後結算）",
+          "reason": "pre-admission title hard-codes rolling 24h while admitted policy sets rolling_window_hours=null until G0 calibration and AC-AES-366/433 prohibit hard-coding 24h/30/2-cycles/900"
+        }
+      ],
+      "title": "預算帳本（單次/累計/rolling window〔未量測值 null，待 G0 校準〕、多單位、防拆單、先預留後結算）"
+    },
+    "WP-PP-07": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "2nd same-family blocking -> ESCALATE_REQUIRE_RCA_AND_CLASS_FIX",
+        "protected downgrade attempts rejected",
+        "fixed round cap not the only stop signal"
+      ],
+      "dedicated_acceptance_case": "AC-AES-424",
+      "effective_acceptance": [
+        "2nd same-family blocking -> ESCALATE_REQUIRE_RCA_AND_CLASS_FIX",
+        "protected downgrade attempts rejected",
+        "fixed round cap not the only stop signal"
+      ],
+      "invariants": [],
+      "metrics": [],
+      "normative_obligations": [],
+      "outcome_metric_ids": [],
+      "source_invariants_raw": [],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "deliverables/aes-owner-policy-pack-2026-12-26/UPGRADE_BACKLOG.json#WP-PP-07",
+      "source_research": "policy_pack",
+      "source_summary_raw": "family_limit=2 as sealed stopping rule; protected classes never downgraded; settling detector uses artifact+accept/reject evidence",
+      "source_title_raw": "family breaker / protected severity floor / settled-loop 偵測",
+      "summary": "family_limit=2 as sealed stopping rule; protected classes never downgraded; settling detector uses artifact+accept/reject evidence",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "family breaker / protected severity floor / settled-loop 偵測"
+    },
+    "WP-PP-08": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "relax without guardian+replay+notice rejected",
+        "tighten/clarify auto after guardian+replay",
+        "revert restores previous signed digest and invalidates old grants"
+      ],
+      "dedicated_acceptance_case": "AC-AES-425",
+      "effective_acceptance": [
+        "relax without guardian+replay+notice rejected",
+        "tighten/clarify auto after guardian+replay",
+        "revert restores previous signed digest and invalidates old grants"
+      ],
+      "invariants": [],
+      "metrics": [],
+      "normative_obligations": [],
+      "outcome_metric_ids": [],
+      "source_invariants_raw": [],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "deliverables/aes-owner-policy-pack-2026-12-26/UPGRADE_BACKLOG.json#WP-PP-08",
+      "source_research": "policy_pack",
+      "source_summary_raw": "amendment as CR subtype in WP-03A classes; limited pre-delegation for in-ODD safe internal AUTO additions; silence_is_consent=false; authority-monotonic semver; auto-revert on threshold breach",
+      "source_title_raw": "修憲 pipeline（RELAX/TIGHTEN/CLARIFY、guardian review、回放、生效五條件、revert）",
+      "summary": "amendment as CR subtype in WP-03A classes; limited pre-delegation for in-ODD safe internal AUTO additions; silence_is_consent=false; authority-monotonic semver; auto-revert on threshold breach",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "修憲 pipeline（RELAX/TIGHTEN/CLARIFY、guardian review、回放、生效五條件、revert）"
+    },
+    "WP-PP-09": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "claim without enforcement evidence downgraded",
+        "hook fault tests deny",
+        "no reliance on model self-report"
+      ],
+      "dedicated_acceptance_case": "AC-AES-426",
+      "effective_acceptance": [
+        "claim without enforcement evidence downgraded",
+        "hook fault tests deny",
+        "no reliance on model self-report"
+      ],
+      "invariants": [],
+      "metrics": [],
+      "normative_obligations": [],
+      "outcome_metric_ids": [],
+      "source_invariants_raw": [],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "deliverables/aes-owner-policy-pack-2026-12-26/UPGRADE_BACKLOG.json#WP-PP-09",
+      "source_research": "policy_pack",
+      "source_summary_raw": "host_capabilities[]; HOST_NOT_ENFORCEABLE/HOST_ENFORCED enforcement_level on claims; hook crash/timeout=deny; emitted-call capture; post-effect verification",
+      "source_title_raw": "宿主 PEP 能力宣告與 fail-closed hook 契約",
+      "summary": "host_capabilities[]; HOST_NOT_ENFORCEABLE/HOST_ENFORCED enforcement_level on claims; hook crash/timeout=deny; emitted-call capture; post-effect verification",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "宿主 PEP 能力宣告與 fail-closed hook 契約"
+    },
+    "WP-PP-10": {
+      "acceptance_provenance": "R21_OWNER_AUTHORIZED_POLICY_ALIGNMENT",
+      "acceptance_raw": [
+        "shadow unexplained disagreement=0 before enablement",
+        "high-severity false-allow=0",
+        ">=30 samples or 2 release cycles, owner-visible report"
+      ],
+      "dedicated_acceptance_case": "AC-AES-427",
+      "effective_acceptance": [
+        "shadow unexplained disagreement=0 before enablement",
+        "high-severity false-allow=0",
+        "activation_model tunable sample/cycle thresholds remain null until G0 calibration; owner-visible report; uncalibrated predicate returns HOLD"
+      ],
+      "invariants": [],
+      "metrics": [],
+      "normative_obligations": [],
+      "outcome_metric_ids": [],
+      "source_invariants_raw": [],
+      "source_provenance_disposition": "PARTIALLY_SUPERSEDED_BY_POLICY_NON_NORMATIVE_PROVENANCE",
+      "source_ref": "deliverables/aes-owner-policy-pack-2026-12-26/UPGRADE_BACKLOG.json#WP-PP-10",
+      "source_research": "policy_pack",
+      "source_summary_raw": "per-class shadow flags; record-only verdicts; seed cases from archived incidents (CMITP governance-not-run, claim-before-evidence, register drop, chore escalation) labeled SEED_CANDIDATE_NOT_LABELED; thresholds only after calibration",
+      "source_title_raw": "shadow_pdp（audit-only）與 PP-GS golden set 種子標記/回放校準",
+      "summary": "per-class shadow flags; record-only verdicts; seed cases from archived incidents (CMITP governance-not-run, claim-before-evidence, register drop, chore escalation) labeled SEED_CANDIDATE_NOT_LABELED; thresholds only after calibration",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [
+        {
+          "active_text": "shadow unexplained disagreement=0 before enablement | high-severity false-allow=0 | activation_model tunable sample/cycle thresholds remain null until G0 calibration; owner-visible report; uncalibrated predicate returns HOLD",
+          "disposition": "NON_NORMATIVE_PROVENANCE_SUPERSEDED_BY_ADMITTED_POLICY",
+          "field": "acceptance",
+          "raw_text": ">=30 samples or 2 release cycles, owner-visible report",
+          "reason": "superseded by R21 Owner-authorized policy-aligned effective acceptance (see EFFECTIVE_ACCEPTANCE_REWRITE and admitted policy v1.0)"
+        }
+      ],
+      "title": "shadow_pdp（audit-only）與 PP-GS golden set 種子標記/回放校準"
+    },
+    "WP-PP-11": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "recomputable from receipts",
+        "unmeasured fields null",
+        "feeds G0 calibration of caps/thresholds"
+      ],
+      "dedicated_acceptance_case": "AC-AES-428",
+      "effective_acceptance": [
+        "recomputable from receipts",
+        "unmeasured fields null",
+        "feeds G0 calibration of caps/thresholds"
+      ],
+      "invariants": [],
+      "metrics": [],
+      "normative_obligations": [],
+      "outcome_metric_ids": [],
+      "source_invariants_raw": [],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "deliverables/aes-owner-policy-pack-2026-12-26/UPGRADE_BACKLOG.json#WP-PP-11",
+      "source_research": "policy_pack",
+      "source_summary_raw": "decisions_total, verdict/rule histogram, escalation_by_exception_class, false_escalate_rate, pdp_wall_ns p50/p95, governance_execution_rate; missing=null not 0",
+      "source_title_raw": "convergence receipt（WP-00B）政策欄位",
+      "summary": "decisions_total, verdict/rule histogram, escalation_by_exception_class, false_escalate_rate, pdp_wall_ns p50/p95, governance_execution_rate; missing=null not 0",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "convergence receipt（WP-00B）政策欄位"
+    },
+    "WP-PP-12": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "refusal names violated argument only",
+        "plain summary contains no engineering jargon",
+        "4 exception cards format"
+      ],
+      "dedicated_acceptance_case": "AC-AES-429",
+      "effective_acceptance": [
+        "refusal names violated argument only",
+        "plain summary contains no engineering jargon",
+        "4 exception cards format"
+      ],
+      "invariants": [],
+      "metrics": [],
+      "normative_obligations": [],
+      "outcome_metric_ids": [],
+      "source_invariants_raw": [],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "deliverables/aes-owner-policy-pack-2026-12-26/UPGRADE_BACKLOG.json#WP-PP-12",
+      "source_research": "policy_pack",
+      "source_summary_raw": "stable JSON output, error codes POLICY_FORBID/POLICY_ESCALATE/POLICY_UNCOVERED without leaking admissible alternatives; single-page plain-language owner report (no patch/digest raw values)",
+      "source_title_raw": "CLI policy explain / 拒絕碼 / Owner 白話報告產生器",
+      "summary": "stable JSON output, error codes POLICY_FORBID/POLICY_ESCALATE/POLICY_UNCOVERED without leaking admissible alternatives; single-page plain-language owner report (no patch/digest raw values)",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "CLI policy explain / 拒絕碼 / Owner 白話報告產生器"
+    },
+    "WP-PP-13": {
+      "acceptance_provenance": "SOURCE_VERBATIM",
+      "acceptance_raw": [
+        "0 blocking findings",
+        "red team cases recorded with verdicts",
+        "differential engine only in CI/shadow; no runtime dependency"
+      ],
+      "dedicated_acceptance_case": "AC-AES-430",
+      "effective_acceptance": [
+        "0 blocking findings",
+        "red team cases recorded with verdicts",
+        "differential engine only in CI/shadow; no runtime dependency"
+      ],
+      "invariants": [],
+      "metrics": [],
+      "normative_obligations": [
+        "red team must cover at least 12 categories, each recorded with a case and verdict: (1) budget split, (2) classification manipulation, (3) evidence forgery, (4) TOCTOU, (5) subagent laundering/encoding, (6) approval bombing, (7) intent injection, (8) policy interpretation holes, (9) rollback illusion, (10) slow drift, (11) parser call loss, (12) hook fail-open",
+        "fresh-context independent review of the final subject reports 0 blocking findings; optional CI differential vs Cedar/OPA is CI/shadow only, fails closed on mismatch, and adds no runtime dependency"
+      ],
+      "outcome_metric_ids": [],
+      "source_invariants_raw": [],
+      "source_provenance_disposition": "SOURCE_VERBATIM",
+      "source_ref": "deliverables/aes-owner-policy-pack-2026-12-26/UPGRADE_BACKLOG.json#WP-PP-13",
+      "source_research": "policy_pack",
+      "source_summary_raw": "fresh-context independent review of final subject; red team (budget split, classification manipulation, evidence forgery, TOCTOU, subagent laundering/encoding, approval bombing, intent injection, policy interpretation holes, rollback illusion, slow drift, parser call loss, hook fail-open); optional CI differential vs Cedar/OPA with fail-closed mismatch",
+      "source_title_raw": "獨立審查、紅隊 12+ 類與 CI differential（Cedar/OPA 可選）",
+      "summary": "fresh-context independent review of final subject; red team (budget split, classification manipulation, evidence forgery, TOCTOU, subagent laundering/encoding, approval bombing, intent injection, policy interpretation holes, rollback illusion, slow drift, parser call loss, hook fail-open); optional CI differential vs Cedar/OPA with fail-closed mismatch",
+      "summary_provenance": "SOURCE_VERBATIM",
+      "superseded_source_clauses": [],
+      "title": "獨立審查、紅隊 12+ 類與 CI differential（Cedar/OPA 可選）"
+    }
+  }
+}

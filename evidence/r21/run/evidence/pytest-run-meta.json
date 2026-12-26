@@ -1,0 +1,26 @@
+{
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "kind": "AES_R21_PYTEST_RUN_META",
+  "note": "Raw verbose pytest output captured to the named log files; exit files hold actual process exit codes. Full baseline run used a clean short C:\\Temp dir with ACL restricted to current user/SYSTEM/Administrators because the managed workspace sandbox ACL is correctly rejected by the PA approved-root trust boundary.",
+  "runs": {
+    "pytest-aes-full.txt": {
+      "command": "python -B -m pytest -v -o addopts=\"\" -p no:cacheprovider --basetemp C:\\Temp\\a21-r6\\bt v1/tests tests",
+      "cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES",
+      "environment": "TMP/TEMP=C:\\Temp\\a21-r6 with ACL current-user/SYSTEM/Administrators only (no inherited group/world write); CLEAN_SHORT_TEMP",
+      "exit_code": 0,
+      "finished_utc": "2026-12-26T18:36:59Z",
+      "started_utc": "2026-12-26T18:32:11Z",
+      "summary": "554 passed, 3 skipped in 287.42s"
+    },
+    "pytest-r21.txt": {
+      "command": "python -B -m pytest -v -o addopts=\"\" -p no:cacheprovider evidence\\r21\\tests\\test_ambp_r21_upgrade.py",
+      "cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES",
+      "exit_code": 0,
+      "finished_utc": "2026-12-26T19:00:35Z",
+      "started_utc": "2026-12-26T19:00:33Z",
+      "summary": "7 passed in 0.90s"
+    }
+  },
+  "schema_version": 1
+}

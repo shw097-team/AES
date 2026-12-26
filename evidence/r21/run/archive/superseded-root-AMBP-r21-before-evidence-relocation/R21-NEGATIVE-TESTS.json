@@ -1,0 +1,477 @@
+{
+  "all_rejected": true,
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "kind": "AES_AMBP_R21_NEGATIVE_TESTS",
+  "mutant_count": 66,
+  "ok": true,
+  "receipt_digest": "9b3f36e2369dad9baa8f31cc750a467be7b6f4280f8b7d84f9fd631a7bad2290",
+  "rejected_count": 66,
+  "results": [
+    {
+      "detail": "R21_CLOSURE_MISMATCH:sources_sha256;R21_MIRROR_TREE_MISMATCH;R21_REVISION_OR_MISSION_MISMATCH;R21_SCOPE_SOURCE_SHA_MISMATCH",
+      "expected_error": "R21_REVISION_OR_MISSION_MISMATCH",
+      "index": 1,
+      "mutation": "revision_mismatch",
+      "rejected": true
+    },
+    {
+      "detail": "R21_CLOSURE_MISMATCH:status;R21_MIRROR_TREE_MISMATCH",
+      "expected_error": "R21_CLOSURE_MISMATCH:status",
+      "index": 2,
+      "mutation": "closure_status",
+      "rejected": true
+    },
+    {
+      "detail": "R21_CLOSURE_MISMATCH:sources_sha256;R21_MIRROR_TREE_MISMATCH;R21_REQUIREMENT_IDS_INVALID;R21_SCOPE_SOURCE_SHA_MISMATCH;R21_SOURCE_COUNT_MISMATCH",
+      "expected_error": "R21_SOURCE_COUNT_MISMATCH",
+      "index": 3,
+      "mutation": "requirement_drop",
+      "rejected": true
+    },
+    {
+      "detail": "R21_CLOSURE_MISMATCH:sources_sha256;R21_MIRROR_TREE_MISMATCH;R21_NEW_AC_NOT_ADMITTED_FOR_CONSTRUCTION;R21_REQUIREMENT_AC_STATUS_INVALID:REQ-AES-160;R21_SCOPE_SOURCE_SHA_MISMATCH",
+      "expected_error": "R21_NEW_AC_NOT_ADMITTED_FOR_CONSTRUCTION",
+      "index": 4,
+      "mutation": "new_ac_pass_claim",
+      "rejected": true
+    },
+    {
+      "detail": "R21_CLOSURE_MISMATCH:sources_sha256;R21_DAG_SOURCE_MISMATCH:T288:task_id;R21_MIRROR_TREE_MISMATCH;R21_SCOPE_SOURCE_SHA_MISMATCH;R21_SOURCE_COUNT_MISMATCH;R21_SOURCE_DAG_IDS_INVALID",
+      "expected_error": "R21_SOURCE_COUNT_MISMATCH",
+      "index": 5,
+      "mutation": "source_dag_drop",
+      "rejected": true
+    },
+    {
+      "detail": "R21_BASE_REF_MISMATCH;R21_CLOSURE_MISMATCH:sources_sha256;R21_MIRROR_TREE_MISMATCH;R21_SCOPE_SOURCE_SHA_MISMATCH",
+      "expected_error": "R21_BASE_REF_MISMATCH",
+      "index": 6,
+      "mutation": "base_ref",
+      "rejected": true
+    },
+    {
+      "detail": "R21_R20_SOURCES_MUTATED;R21_R20_TREE_MUTATED;R21_R20_VALIDATOR:R20_CLOSURE_SOURCES_SHA_MISMATCH;R21_R20_VALIDATOR:R20_MIRROR_TREE_DIGEST_MISMATCH;R21_R20_VALIDATOR:R20_SCOPE:AUTHORITY_SHA_MISMATCH;R21_R20_VALIDATOR:R20_SCOPE_SOURCE_SHA_MISMATCH",
+      "expected_error": "R21_R20_SOURCES_MUTATED",
+      "index": 7,
+      "mutation": "r20_sources_history",
+      "rejected": true
+    },
+    {
+      "detail": "R21_R20_TREE_MUTATED;R21_R20_VALIDATOR:R20_MIRROR_TREE_DIGEST_MISMATCH",
+      "expected_error": "R21_R20_TREE_MUTATED",
+      "index": 8,
+      "mutation": "r20_tree_history",
+      "rejected": true
+    },
+    {
+      "detail": "R21_R20_VALIDATOR:R20_R19_TREE_MUTATED",
+      "expected_error": "R21_R20_VALIDATOR",
+      "index": 9,
+      "mutation": "r19_tree_history",
+      "rejected": true
+    },
+    {
+      "detail": "R21_DAG_TSV_COUNT_OR_IDS_INVALID;R21_FINAL_TASK_GATE_DEPENDENCY_INVALID;R21_MIRROR_TREE_MISMATCH",
+      "expected_error": "R21_DAG_TSV_COUNT_OR_IDS_INVALID",
+      "index": 10,
+      "mutation": "dag_drop",
+      "rejected": true
+    },
+    {
+      "detail": "R21_DAG_CYCLE;R21_DAG_SOURCE_MISMATCH:T239:depends_on;R21_MIRROR_TREE_MISMATCH",
+      "expected_error": "R21_DAG_CYCLE",
+      "index": 11,
+      "mutation": "dag_cycle",
+      "rejected": true
+    },
+    {
+      "detail": "R21_DAG_SOURCE_MISMATCH:T239:depends_on;R21_DAG_UNKNOWN_DEP:T239;R21_MIRROR_TREE_MISMATCH",
+      "expected_error": "R21_DAG_UNKNOWN_DEP",
+      "index": 12,
+      "mutation": "dag_unknown_dep",
+      "rejected": true
+    },
+    {
+      "detail": "R21_DAG_SOURCE_MISMATCH:T288:depends_on;R21_FINAL_TASK_GATE_DEPENDENCY_INVALID;R21_MIRROR_TREE_MISMATCH",
+      "expected_error": "R21_FINAL_TASK_GATE_DEPENDENCY_INVALID",
+      "index": 13,
+      "mutation": "final_missing_gate",
+      "rejected": true
+    },
+    {
+      "detail": "R21_DAG_SOURCE_MISMATCH:T282:depends_on;R21_MIRROR_TREE_MISMATCH;R21_NOT_ALL_WPS_GATED",
+      "expected_error": "R21_NOT_ALL_WPS_GATED",
+      "index": 14,
+      "mutation": "gate_missing_wp",
+      "rejected": true
+    },
+    {
+      "detail": "R21_GATE_TASK_STATUS_INVALID;R21_MIRROR_TREE_MISMATCH",
+      "expected_error": "R21_GATE_TASK_STATUS_INVALID",
+      "index": 15,
+      "mutation": "gate_done_claim",
+      "rejected": true
+    },
+    {
+      "detail": "R21_CASES_TSV_INVALID;R21_MIRROR_TREE_MISMATCH",
+      "expected_error": "R21_CASES_TSV_INVALID",
+      "index": 16,
+      "mutation": "case_drop",
+      "rejected": true
+    },
+    {
+      "detail": "R21_CASES_NEW_STATUS_INVALID;R21_MIRROR_TREE_MISMATCH",
+      "expected_error": "R21_CASES_NEW_STATUS_INVALID",
+      "index": 17,
+      "mutation": "new_case_pass_claim",
+      "rejected": true
+    },
+    {
+      "detail": "R21_CASES_INHERITED_STATUS_INVALID;R21_MIRROR_TREE_MISMATCH",
+      "expected_error": "R21_CASES_INHERITED_STATUS_INVALID",
+      "index": 18,
+      "mutation": "old_case_planned",
+      "rejected": true
+    },
+    {
+      "detail": "R21_MIRROR_TREE_MISMATCH;R21_TRACEABILITY_INVALID",
+      "expected_error": "R21_TRACEABILITY_INVALID",
+      "index": 19,
+      "mutation": "trace_drop",
+      "rejected": true
+    },
+    {
+      "detail": "R21_MIRROR_TREE_MISMATCH;R21_TRACEABILITY_INVALID;R21_TRACE_AC_MISMATCH:REQ-AES-999",
+      "expected_error": "R21_TRACEABILITY_INVALID",
+      "index": 20,
+      "mutation": "trace_fake",
+      "rejected": true
+    },
+    {
+      "detail": "R21_MIRROR_TREE_MISMATCH;R21_SOURCE_REVERSE_WP_MAP_INVALID;R21_WP_COVERAGE_INVALID;R21_WP_TASK_MAPPING_INVALID",
+      "expected_error": "R21_WP_COVERAGE_INVALID",
+      "index": 21,
+      "mutation": "wp_drop",
+      "rejected": true
+    },
+    {
+      "detail": "R21_MIRROR_TREE_MISMATCH;R21_WP_STATUS_OR_DECISION_INVALID:WP-00A",
+      "expected_error": "R21_WP_STATUS_OR_DECISION_INVALID",
+      "index": 22,
+      "mutation": "wp_done_claim",
+      "rejected": true
+    },
+    {
+      "detail": "R21_CR_COVERAGE_INVALID;R21_CR_IDS_INVALID;R21_MIRROR_TREE_MISMATCH",
+      "expected_error": "R21_CR_COVERAGE_INVALID",
+      "index": 23,
+      "mutation": "cr_drop",
+      "rejected": true
+    },
+    {
+      "detail": "R21_CR_STATUS_OR_DECISION_INVALID:CR-R21-001;R21_MIRROR_TREE_MISMATCH",
+      "expected_error": "R21_CR_STATUS_OR_DECISION_INVALID",
+      "index": 24,
+      "mutation": "cr_owner_decision",
+      "rejected": true
+    },
+    {
+      "detail": "R21_MIRROR_TREE_MISMATCH;R21_POLICY_CROSSWALK_INVALID",
+      "expected_error": "R21_POLICY_CROSSWALK_INVALID",
+      "index": 25,
+      "mutation": "policy_crosswalk_drop",
+      "rejected": true
+    },
+    {
+      "detail": "R21_MIRROR_TREE_MISMATCH;R21_POLICY_CROSSWALK_UNKNOWN_CONVERGENCE:WP-PP-00",
+      "expected_error": "R21_POLICY_CROSSWALK_UNKNOWN_CONVERGENCE",
+      "index": 26,
+      "mutation": "policy_crosswalk_unknown_wp",
+      "rejected": true
+    },
+    {
+      "detail": "R21_MIRROR_TREE_MISMATCH;R21_POLICY_CROSSWALK_TASK_INVALID:WP-PP-00",
+      "expected_error": "R21_POLICY_CROSSWALK_TASK_INVALID",
+      "index": 27,
+      "mutation": "policy_crosswalk_bad_task",
+      "rejected": true
+    },
+    {
+      "detail": "R21_FULL_IMPLEMENTATION_FLAGS_INVALID;R21_MIRROR_TREE_MISMATCH",
+      "expected_error": "R21_FULL_IMPLEMENTATION_FLAGS_INVALID",
+      "index": 28,
+      "mutation": "scope_reduction_allowed",
+      "rejected": true
+    },
+    {
+      "detail": "R21_FULL_IMPLEMENTATION_WP_SET_INVALID;R21_MIRROR_TREE_MISMATCH",
+      "expected_error": "R21_FULL_IMPLEMENTATION_WP_SET_INVALID",
+      "index": 29,
+      "mutation": "contract_drop_wp",
+      "rejected": true
+    },
+    {
+      "detail": "R21_FULL_IMPLEMENTATION_FLAGS_INVALID;R21_MIRROR_TREE_MISMATCH",
+      "expected_error": "R21_FULL_IMPLEMENTATION_FLAGS_INVALID",
+      "index": 30,
+      "mutation": "partial_acceptance_allowed",
+      "rejected": true
+    },
+    {
+      "detail": "R21_FULL_IMPLEMENTATION_GATE_SET_INVALID;R21_MIRROR_TREE_MISMATCH",
+      "expected_error": "R21_FULL_IMPLEMENTATION_GATE_SET_INVALID",
+      "index": 31,
+      "mutation": "contract_drop_gate",
+      "rejected": true
+    },
+    {
+      "detail": "R21_DECISION_PENDING_OWNER_INVALID;R21_MIRROR_TREE_MISMATCH",
+      "expected_error": "R21_DECISION_PENDING_OWNER_INVALID",
+      "index": 32,
+      "mutation": "pending_owner_added",
+      "rejected": true
+    },
+    {
+      "detail": "R21_CONFLICT_SET_INVALID;R21_MIRROR_TREE_MISMATCH",
+      "expected_error": "R21_CONFLICT_SET_INVALID",
+      "index": 33,
+      "mutation": "conflict_c16_drop",
+      "rejected": true
+    },
+    {
+      "detail": "R21_D1_D6_NOT_ADOPTED;R21_MIRROR_TREE_MISMATCH",
+      "expected_error": "R21_D1_D6_NOT_ADOPTED",
+      "index": 34,
+      "mutation": "d2_pending",
+      "rejected": true
+    },
+    {
+      "detail": "R21_CLOSURE_MISMATCH:policy_pack_digest;R21_MIRROR_DIGEST_BINDING_MISMATCH;R21_MIRROR_TREE_MISMATCH;R21_POLICY_ADMISSION_DIGEST_MISMATCH;R21_POLICY_SCHEMA_INVALID:ValidationError;R21_POLICY_STATUS_OR_VERSION_INVALID",
+      "expected_error": "R21_POLICY_STATUS_OR_VERSION_INVALID",
+      "index": 35,
+      "mutation": "policy_not_effective",
+      "rejected": true
+    },
+    {
+      "detail": "R21_CLOSURE_MISMATCH:policy_pack_digest;R21_MIRROR_DIGEST_BINDING_MISMATCH;R21_MIRROR_TREE_MISMATCH;R21_POLICY_ADMISSION_DIGEST_MISMATCH;R21_POLICY_COUNTS_INVALID",
+      "expected_error": "R21_POLICY_COUNTS_INVALID",
+      "index": 36,
+      "mutation": "policy_forbid_drop",
+      "rejected": true
+    },
+    {
+      "detail": "R21_CLOSURE_MISMATCH:policy_pack_digest;R21_MIRROR_DIGEST_BINDING_MISMATCH;R21_MIRROR_TREE_MISMATCH;R21_POLICY_ADMISSION_DIGEST_MISMATCH;R21_POLICY_HARD_CAPS_NOT_NULL",
+      "expected_error": "R21_POLICY_HARD_CAPS_NOT_NULL",
+      "index": 37,
+      "mutation": "policy_invented_hardcap",
+      "rejected": true
+    },
+    {
+      "detail": "R21_CLOSURE_MISMATCH:policy_pack_digest;R21_MIRROR_DIGEST_BINDING_MISMATCH;R21_MIRROR_TREE_MISMATCH;R21_POLICY_ADMISSION_DIGEST_MISMATCH;R21_POLICY_SCHEMA_INVALID:ValidationError",
+      "expected_error": "R21_POLICY_SCHEMA_INVALID",
+      "index": 38,
+      "mutation": "policy_unknown_field",
+      "rejected": true
+    },
+    {
+      "detail": "R21_MIRROR_TREE_MISMATCH;R21_POLICY_ADMISSION_DIGEST_MISMATCH",
+      "expected_error": "R21_POLICY_ADMISSION_DIGEST_MISMATCH",
+      "index": 39,
+      "mutation": "policy_admission_digest",
+      "rejected": true
+    },
+    {
+      "detail": "R21_CLOSURE_MISMATCH:policy_pack_digest;R21_MIRROR_DIGEST_BINDING_MISMATCH;R21_MIRROR_TREE_MISMATCH;R21_POLICY_ADMISSION_DIGEST_MISMATCH;R21_POLICY_OWNER_COUNT_INVALID;R21_POLICY_SCHEMA_INVALID:ValidationError",
+      "expected_error": "R21_POLICY_OWNER_COUNT_INVALID",
+      "index": 40,
+      "mutation": "policy_owner_count_two",
+      "rejected": true
+    },
+    {
+      "detail": "R21_CLOSURE_MISMATCH:policy_pack_digest;R21_MIRROR_DIGEST_BINDING_MISMATCH;R21_MIRROR_TREE_MISMATCH;R21_POLICY_ADMISSION_DIGEST_MISMATCH;R21_POLICY_CALIBRATION_OVERCLAIM;R21_POLICY_SCHEMA_INVALID:ValidationError",
+      "expected_error": "R21_POLICY_CALIBRATION_OVERCLAIM",
+      "index": 41,
+      "mutation": "policy_calibration_claim",
+      "rejected": true
+    },
+    {
+      "detail": "R21_CLOSURE_MISMATCH:tool_count;R21_MIRROR_TREE_MISMATCH;R21_TOOL_COUNT_INVALID;R21_TOOL_REMOVED:codex-native",
+      "expected_error": "R21_TOOL_COUNT_INVALID",
+      "index": 42,
+      "mutation": "tool_removed",
+      "rejected": true
+    },
+    {
+      "detail": "R21_MIRROR_TREE_MISMATCH;R21_TOOL_DOWNGRADED_OR_CHANGED:codex-native",
+      "expected_error": "R21_TOOL_DOWNGRADED_OR_CHANGED",
+      "index": 43,
+      "mutation": "r20_tool_downgraded",
+      "rejected": true
+    },
+    {
+      "detail": "R21_MIRROR_TREE_MISMATCH;R21_POLICY_TOOL_DISPOSITION_INVALID",
+      "expected_error": "R21_POLICY_TOOL_DISPOSITION_INVALID",
+      "index": 44,
+      "mutation": "opa_made_required",
+      "rejected": true
+    },
+    {
+      "detail": "R21_MIRROR_TREE_MISMATCH;R21_TOOL_FIELD_MISSING:policy-opa:anti_degradation_rule",
+      "expected_error": "R21_TOOL_FIELD_MISSING",
+      "index": 45,
+      "mutation": "tool_rule_blank",
+      "rejected": true
+    },
+    {
+      "detail": "R21_BUNDLE_OR_INTENT_EXCEPTION:AESError:BUNDLE_DIGEST_MISMATCH: 成員 hash 不符：packs/01-intent-outcomes.md;R21_CLOSURE_MISMATCH:r21_bundle_digest;R21_MIRROR_DIGEST_BINDING_MISMATCH;R21_MIRROR_TREE_MISMATCH",
+      "expected_error": "R21_BUNDLE_OR_INTENT_EXCEPTION",
+      "index": 46,
+      "mutation": "bundle_pack_tamper",
+      "rejected": true
+    },
+    {
+      "detail": "R21_BUNDLE_OR_INTENT_EXCEPTION:AESError:BUNDLE_UNEXPECTED_MEMBER: 未申報成員：extra.txt;R21_CLOSURE_MISMATCH:r21_bundle_digest;R21_MIRROR_DIGEST_BINDING_MISMATCH;R21_MIRROR_TREE_MISMATCH",
+      "expected_error": "R21_BUNDLE_OR_INTENT_EXCEPTION",
+      "index": 47,
+      "mutation": "bundle_extra_member",
+      "rejected": true
+    },
+    {
+      "detail": "R21_BUNDLE_OR_INTENT_EXCEPTION:AESError:BUNDLE_DIGEST_MISMATCH: bundle_digest 不符;R21_CLOSURE_MISMATCH:r21_bundle_digest;R21_MIRROR_DIGEST_BINDING_MISMATCH;R21_MIRROR_TREE_MISMATCH",
+      "expected_error": "R21_BUNDLE_OR_INTENT_EXCEPTION",
+      "index": 48,
+      "mutation": "bundle_digest_tamper",
+      "rejected": true
+    },
+    {
+      "detail": "R21_BUNDLE_OR_INTENT_EXCEPTION:AESError:INTENT_LEDGER_DIGEST_MISMATCH: intent ledger digest 不符;R21_CLOSURE_MISMATCH:intent_ledger_digest;R21_CLOSURE_MISMATCH:r21_bundle_digest;R21_MIRROR_DIGEST_BINDING_MISMATCH;R21_MIRROR_TREE_MISMATCH;R21_SCOPE_INTENT_LEDGER_MISMATCH",
+      "expected_error": "R21_BUNDLE_OR_INTENT_EXCEPTION",
+      "index": 49,
+      "mutation": "intent_quote_tamper",
+      "rejected": true
+    },
+    {
+      "detail": "R21_BUNDLE_OR_INTENT_EXCEPTION:AESError:INTENT_LEDGER_DIGEST_MISMATCH: intent ledger digest 不符;R21_CLOSURE_MISMATCH:intent_ledger_digest;R21_CLOSURE_MISMATCH:r21_bundle_digest;R21_MIRROR_DIGEST_BINDING_MISMATCH;R21_MIRROR_TREE_MISMATCH;R21_SCOPE_INTENT_LEDGER_MISMATCH",
+      "expected_error": "R21_BUNDLE_OR_INTENT_EXCEPTION",
+      "index": 50,
+      "mutation": "intent_projection_removed",
+      "rejected": true
+    },
+    {
+      "detail": "R21_BUNDLE_OR_INTENT_EXCEPTION:AESError:INTENT_EVIDENCE_DIGEST_MISMATCH: anchor O-R21-01 trusted pin text digest 不符;R21_CLOSURE_MISMATCH:intent_ledger_digest;R21_CLOSURE_MISMATCH:r21_bundle_digest;R21_MIRROR_DIGEST_BINDING_MISMATCH;R21_MIRROR_TREE_MISMATCH;R21_SCOPE_INTENT_LEDGER_MISMATCH",
+      "expected_error": "R21_BUNDLE_OR_INTENT_EXCEPTION",
+      "index": 51,
+      "mutation": "trusted_pin_tamper",
+      "rejected": true
+    },
+    {
+      "detail": "R21_BUNDLE_OR_INTENT_EXCEPTION:AESError:INTENT_EVIDENCE_DIGEST_MISMATCH: anchor O-R21-01 raw evidence sha 不符;R21_CLOSURE_MISMATCH:intent_ledger_digest;R21_CLOSURE_MISMATCH:r21_bundle_digest;R21_MIRROR_DIGEST_BINDING_MISMATCH;R21_MIRROR_TREE_MISMATCH;R21_SCOPE_INTENT_LEDGER_MISMATCH",
+      "expected_error": "R21_BUNDLE_OR_INTENT_EXCEPTION",
+      "index": 52,
+      "mutation": "raw_owner_turn_tamper",
+      "rejected": true
+    },
+    {
+      "detail": "R21_CLOSURE_MISMATCH:scope_digest;R21_MIRROR_DIGEST_BINDING_MISMATCH;R21_MIRROR_TREE_MISMATCH;R21_ORACLE:COMMITTED_OUTCOME_COUNT_MISMATCH;R21_ORACLE:ORACLE_CASE_SET_EXTRA:AC-AES-385;R21_ORACLE:ORACLE_OUTCOME_UNKNOWN:AC-AES-385;R21_ORACLE:ORACLE_OUTCOME_UNKNOWN:AC-AES-386;R21_ORACLE:ORACLE_OUTCOME_UNKNOWN:AC-AES-387;R21_ORACLE:ORACLE_SCOPE_MISMATCH;R21_ORACLE:SCOPE_CONTRACT_DIGEST_MISMATCH;R21_SCOPE:COMMITTED_OUTCOME_COUNT_MISMATCH;R21_SCOPE:SCOPE_CONTRACT_DIGEST_MISMATCH;R21_SCOPE_OUTCOME_SPLIT_INVALID",
+      "expected_error": "R21_SCOPE:",
+      "index": 53,
+      "mutation": "scope_outcome_removed",
+      "rejected": true
+    },
+    {
+      "detail": "R21_CLOSURE_MISMATCH:scope_digest;R21_MIRROR_DIGEST_BINDING_MISMATCH;R21_MIRROR_TREE_MISMATCH;R21_ORACLE:ORACLE_SCOPE_MISMATCH;R21_ORACLE:SCOPE_CONTRACT_DIGEST_MISMATCH;R21_SCOPE:SCOPE_CONTRACT_DIGEST_MISMATCH;R21_SCOPE_INTENT_LEDGER_MISMATCH",
+      "expected_error": "R21_SCOPE_INTENT_LEDGER_MISMATCH",
+      "index": 54,
+      "mutation": "scope_intent_digest",
+      "rejected": true
+    },
+    {
+      "detail": "R21_CLOSURE_MISMATCH:oracle_digest;R21_MIRROR_DIGEST_BINDING_MISMATCH;R21_MIRROR_TREE_MISMATCH;R21_ORACLE:ORACLE_CASE_SET_MISSING:AC-AES-387;R21_ORACLE:ORACLE_CONTRACT_DIGEST_MISMATCH;R21_ORACLE_CASE_COUNT_INVALID;R21_ORACLE_CASE_SET_INVALID",
+      "expected_error": "R21_ORACLE:",
+      "index": 55,
+      "mutation": "oracle_case_removed",
+      "rejected": true
+    },
+    {
+      "detail": "R21_CLOSURE_MISMATCH:r21_bundle_digest;R21_MIRROR_TREE_MISMATCH",
+      "expected_error": "R21_CLOSURE_MISMATCH:r21_bundle_digest",
+      "index": 56,
+      "mutation": "closure_bundle_digest",
+      "rejected": true
+    },
+    {
+      "detail": "R21_CLOSURE_MISMATCH:tool_count;R21_MIRROR_TREE_MISMATCH",
+      "expected_error": "R21_CLOSURE_MISMATCH:tool_count",
+      "index": 57,
+      "mutation": "closure_tool_count",
+      "rejected": true
+    },
+    {
+      "detail": "R21_CLOSURE_MISMATCH:pending_owner_decisions;R21_MIRROR_TREE_MISMATCH",
+      "expected_error": "R21_CLOSURE_MISMATCH:pending_owner_decisions",
+      "index": 58,
+      "mutation": "closure_pending_owner",
+      "rejected": true
+    },
+    {
+      "detail": "R21_MIRROR_TREE_MISMATCH",
+      "expected_error": "R21_MIRROR_TREE_MISMATCH",
+      "index": 59,
+      "mutation": "mirror_digest",
+      "rejected": true
+    },
+    {
+      "detail": "R21_MIRROR_TREE_MISMATCH;R21_SOURCE_MANIFEST_ROW_INVALID:AMBP/r21/evidence/sources/01-AES_Owner政策包_研究與規劃_CKRS鑑定_2026-12-26.md",
+      "expected_error": "R21_SOURCE_MANIFEST_ROW_INVALID",
+      "index": 60,
+      "mutation": "source_manifest_sha",
+      "rejected": true
+    },
+    {
+      "detail": "R21_MIRROR_TREE_MISMATCH;R21_SOURCE_MANIFEST_ROW_INVALID:AMBP/r21/evidence/sources/01-AES_Owner政策包_研究與規劃_CKRS鑑定_2026-12-26.md",
+      "expected_error": "R21_SOURCE_MANIFEST_ROW_INVALID",
+      "index": 61,
+      "mutation": "source_manifest_original_ref",
+      "rejected": true
+    },
+    {
+      "detail": "R21_MIRROR_TREE_MISMATCH;R21_SOURCE_MANIFEST_COUNT_INVALID",
+      "expected_error": "R21_SOURCE_MANIFEST_COUNT_INVALID",
+      "index": 62,
+      "mutation": "source_manifest_count",
+      "rejected": true
+    },
+    {
+      "detail": "R21_AUDIT_AXIS_MISSING:治理過重;R21_MIRROR_TREE_MISMATCH",
+      "expected_error": "R21_AUDIT_AXIS_MISSING:治理過重",
+      "index": 63,
+      "mutation": "audit_axis_removed",
+      "rejected": true
+    },
+    {
+      "detail": "R21_GAP_BLOCKING_AMBP;R21_MIRROR_TREE_MISMATCH",
+      "expected_error": "R21_GAP_BLOCKING_AMBP",
+      "index": 64,
+      "mutation": "gap_blocking_added",
+      "rejected": true
+    },
+    {
+      "detail": "R21_RUNTIME_VERSION_OR_AMBP_REVISION_BUMPED",
+      "expected_error": "R21_RUNTIME_VERSION_OR_AMBP_REVISION_BUMPED",
+      "index": 65,
+      "mutation": "runtime_version_bumped",
+      "rejected": true
+    },
+    {
+      "detail": "R21_AUTHORITY_TOKEN_MISSING:不建立待 Owner 裁決清單;R21_MIRROR_TREE_MISMATCH;R21_SCOPE_AUTHORITY_SHA_MISMATCH",
+      "expected_error": "R21_AUTHORITY_TOKEN_MISSING",
+      "index": 66,
+      "mutation": "authority_pending_owner",
+      "rejected": true
+    }
+  ],
+  "schema_version": 1,
+  "status": "PASS",
+  "temp_only": true
+}

@@ -1,0 +1,166 @@
+{
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "contract_digest": "14161be9de35062d26d62a5854abfe44bca75a9fbfb1efe4ba4a6d0a58bdff22",
+  "failing_rule": "Any metric missing/null/non-recomputable or failing its comparator => G1/G2/G5 FAIL/HOLD and T288 may not close.",
+  "kind": "AES_R21_CONVERGENCE_OUTCOME_METRICS",
+  "measurement_stage": "baseline recorded in G0; post measured in G1/G2; all validated at G5 and FINAL-FULL-CLOSE",
+  "metric_wp_bindings": {
+    "WP-00B": [
+      "M-RESEAL-WALL-DELTA-PCT",
+      "M-ZERO-CHANGE-RESEAL-COUNT-DELTA-PCT",
+      "M-FSAR-BLOCKING-CAPTURE-NO-DECREASE"
+    ],
+    "WP-01A": [
+      "M-RESEAL-WALL-DELTA-PCT",
+      "M-ZERO-CHANGE-RESEAL-COUNT-DELTA-PCT",
+      "M-FSAR-BLOCKING-CAPTURE-NO-DECREASE"
+    ],
+    "WP-01B": [
+      "M-RESEAL-WALL-DELTA-PCT",
+      "M-ZERO-CHANGE-RESEAL-COUNT-DELTA-PCT",
+      "M-FSAR-BLOCKING-CAPTURE-NO-DECREASE"
+    ],
+    "WP-01C": [
+      "M-RESEAL-WALL-DELTA-PCT",
+      "M-ZERO-CHANGE-RESEAL-COUNT-DELTA-PCT",
+      "M-FSAR-BLOCKING-CAPTURE-NO-DECREASE"
+    ],
+    "WP-01D": [
+      "M-RESEAL-WALL-DELTA-PCT",
+      "M-ZERO-CHANGE-RESEAL-COUNT-DELTA-PCT",
+      "M-FSAR-BLOCKING-CAPTURE-NO-DECREASE"
+    ],
+    "WP-01E1": [
+      "M-FSAR-BLOCKING-CAPTURE-NO-DECREASE"
+    ],
+    "WP-01E2": [
+      "M-FSAR-BLOCKING-CAPTURE-NO-DECREASE"
+    ],
+    "WP-02A": [
+      "M-BLOCKING-TRAJECTORY-MONOTONIC",
+      "M-CONVERGENCE-ROUNDS-MAX"
+    ],
+    "WP-02B": [
+      "M-BLOCKING-TRAJECTORY-MONOTONIC",
+      "M-CONVERGENCE-ROUNDS-MAX"
+    ],
+    "WP-02C": [
+      "M-BLOCKING-TRAJECTORY-MONOTONIC",
+      "M-CONVERGENCE-ROUNDS-MAX"
+    ],
+    "WP-02D": [
+      "M-BLOCKING-TRAJECTORY-MONOTONIC",
+      "M-CONVERGENCE-ROUNDS-MAX"
+    ]
+  },
+  "metrics": [
+    {
+      "baseline_field": "baseline_reseal_wall_seconds",
+      "comparator": ">=",
+      "formula": "((baseline_reseal_wall_seconds - post_reseal_wall_seconds) / baseline_reseal_wall_seconds) * 100",
+      "id": "M-RESEAL-WALL-DELTA-PCT",
+      "normative_clause": "convergence outcome threshold: reseal wall time (重封圈時長) post vs baseline must be >=50% lower; formula ((baseline_reseal_wall_seconds - post_reseal_wall_seconds) / baseline_reseal_wall_seconds) * 100; baseline and post receipts required; unmeasured=null FAIL_HOLD",
+      "on_fail": "FAIL_HOLD",
+      "phase": "G1",
+      "post_field": "post_reseal_wall_seconds",
+      "source_ref": "source/AUDIT/AES工程收斂與鏈路優化_CKRS鑑定_2026-12-26.md#L58",
+      "statement": "重封圈 wall time 對 baseline 下降 ≥50%",
+      "threshold": 50,
+      "unit": "percent",
+      "unmeasured_policy": "NULL_NOT_MEASURED_FAIL_HOLD",
+      "wave": "Wave 1"
+    },
+    {
+      "baseline_field": "baseline_zero_change_reseal_count",
+      "comparator": ">=",
+      "formula": "((baseline_zero_change_reseal_count - post_zero_change_reseal_count) / baseline_zero_change_reseal_count) * 100",
+      "id": "M-ZERO-CHANGE-RESEAL-COUNT-DELTA-PCT",
+      "normative_clause": "convergence outcome threshold: zero-change re-seal count (修零洞重封次數) post vs baseline must be >=50% lower; formula ((baseline_zero_change_reseal_count - post_zero_change_reseal_count) / baseline_zero_change_reseal_count) * 100; baseline and post receipts required; unmeasured=null FAIL_HOLD",
+      "on_fail": "FAIL_HOLD",
+      "phase": "G1",
+      "post_field": "post_zero_change_reseal_count",
+      "source_ref": "source/AUDIT/AES工程收斂與鏈路優化_CKRS鑑定_2026-12-26.md#L58",
+      "statement": "『修零洞重封』次數對 baseline 下降 ≥50%",
+      "threshold": 50,
+      "unit": "percent",
+      "unmeasured_policy": "NULL_NOT_MEASURED_FAIL_HOLD",
+      "wave": "Wave 1"
+    },
+    {
+      "baseline_field": "baseline_fsar_blocking_capture_rate",
+      "comparator": ">=",
+      "formula": "post_fsar_blocking_capture_rate - baseline_fsar_blocking_capture_rate",
+      "historical_hole_replay_required": true,
+      "id": "M-FSAR-BLOCKING-CAPTURE-NO-DECREASE",
+      "normative_clause": "convergence outcome invariant: FSAR blocking capture rate must not decrease vs baseline (post_fsar_blocking_capture_rate >= baseline_fsar_blocking_capture_rate) and must be validated by historical-hole replay; unmeasured=null FAIL_HOLD",
+      "on_fail": "FAIL_HOLD",
+      "phase": "G1",
+      "post_field": "post_fsar_blocking_capture_rate",
+      "source_ref": "source/AUDIT/AES工程收斂與鏈路優化_CKRS鑑定_2026-12-26.md#L58",
+      "statement": "FSAR blocking 抓取率不降（以歷史洞回放驗證）",
+      "threshold": 0,
+      "unit": "rate_delta",
+      "unmeasured_policy": "NULL_NOT_MEASURED_FAIL_HOLD",
+      "wave": "Wave 1"
+    },
+    {
+      "baseline_field": "blocking_count_series_before",
+      "comparator": "==",
+      "formula": "all(blocking_count[r+1] <= blocking_count[r] for r in range(len(blocking_count)-1))",
+      "id": "M-BLOCKING-TRAJECTORY-MONOTONIC",
+      "normative_clause": "convergence outcome threshold: blocking-finding trajectory must be monotonically non-increasing across successive convergence rounds (blocking_count[r+1] <= blocking_count[r]); violation or unmeasured=null FAIL_HOLD",
+      "on_fail": "FAIL_HOLD",
+      "phase": "G2",
+      "post_field": "blocking_count_series_after",
+      "source_ref": "source/AUDIT/AES工程收斂與鏈路優化_CKRS鑑定_2026-12-26.md#L65",
+      "statement": "blocking 軌跡單調遞減",
+      "threshold": true,
+      "unit": "boolean_monotonic",
+      "unmeasured_policy": "NULL_NOT_MEASURED_FAIL_HOLD",
+      "wave": "Wave 2"
+    },
+    {
+      "baseline_field": "baseline_rounds_to_close",
+      "comparator": "<=",
+      "formula": "rounds_to_close",
+      "id": "M-CONVERGENCE-ROUNDS-MAX",
+      "normative_clause": "convergence outcome threshold: convergence rounds to close must be <=6; exceeding 6 or unmeasured=null FAIL_HOLD",
+      "on_fail": "FAIL_HOLD",
+      "phase": "G2",
+      "post_field": "rounds_to_close",
+      "source_ref": "source/AUDIT/AES工程收斂與鏈路優化_CKRS鑑定_2026-12-26.md#L65",
+      "statement": "收斂輪數 ≤6",
+      "threshold": 6,
+      "unit": "rounds",
+      "unmeasured_policy": "NULL_NOT_MEASURED_FAIL_HOLD",
+      "wave": "Wave 2"
+    }
+  ],
+  "receipt_schema": {
+    "recomputable": true,
+    "required_fields": [
+      "metric_id",
+      "phase",
+      "baseline_value",
+      "post_value",
+      "formula",
+      "computed_delta",
+      "threshold",
+      "comparator",
+      "verdict",
+      "baseline_receipt_digest",
+      "post_receipt_digest"
+    ],
+    "unmeasured_value": null,
+    "unmeasured_verdict": "NOT_MEASURED_FAIL_HOLD"
+  },
+  "revision": "2026.12.27-r21-fullstack-convergence-owner-policy-construction",
+  "rule": "Every metric is re-computed from baseline and post receipts by the G1/G2/G5 control ACs; missing, null or non-recomputable values are NOT_MEASURED and FAIL/HOLD, never PASS; all metrics must pass before FINAL-FULL-CLOSE T288.",
+  "schema_version": 1,
+  "source_refs": [
+    "source/AUDIT/AES工程收斂與鏈路優化_CKRS鑑定_2026-12-26.md#L58",
+    "source/AUDIT/AES工程收斂與鏈路優化_CKRS鑑定_2026-12-26.md#L65",
+    "source/AUDIT/AES工程收斂與鏈路優化_CKRS鑑定_2026-12-26.md#L74"
+  ],
+  "status": "SCHEDULED_FOR_CONSTRUCTION_NOT_MEASURED"
+}

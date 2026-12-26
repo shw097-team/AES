@@ -1,0 +1,512 @@
+{
+  "schema": "aes.convergence.rca_matrix.v1",
+  "generated_at": "2026-12-26T21:25:29+08:00",
+  "goal_id": "G-AES-CONVERGENCE-LINK-OPT-20261226",
+  "claim_ceiling": "RESEARCH_AND_PLANNING_ONLY",
+  "subject_baseline": {
+    "aes_version": "1.1.2",
+    "ambp_revision": "2026.12.26-r20-ckrs-0.9.0-fullstack-promotion",
+    "aes_head": "037a561499bea62a4024773ab6c2d337cf3d64bd",
+    "ckrs_version": "0.9.0",
+    "pa_compiler": "0.6.1",
+    "pa_fde": "0.5.1"
+  },
+  "issues": [
+    {
+      "id": "ISS-01",
+      "title": "全量失效重封稅",
+      "audit_claim": "改一點、87 驗收、全套測試、3577 檔 manifest、密鑰掃描全重跑；R2 重封 41 分零修復。",
+      "verdict": "QUALIFIED",
+      "what_is_verified": "政策與實作入口確實是整包失效：AGENTS.md:25、HANDOFF-AMBP-R20:83-85；full_scope_gate.py:151-195 無條件跑 87 case；manifest/secret scan 全樹。",
+      "limits_or_counterevidence": "41 分/6h16/1h 缺原始 timing ledger；而且 release_gate/CI 不強制 full-scope，故是政策成本，不是自動硬 gate。",
+      "evidence": [
+        "AES/AGENTS.md:25",
+        "AES/HANDOFF.md:39-41",
+        "AES/scripts/full_scope_gate.py:151-195",
+        "AES/src/aes/evidence.py:98-136"
+      ],
+      "rc_ids": [
+        "RC-01",
+        "RC-02",
+        "RC-03"
+      ],
+      "wave": "Wave 0/1"
+    },
+    {
+      "id": "ISS-02",
+      "title": "單位成本尾巴上漲 2–3 倍",
+      "audit_claim": "R1 2.3 分/3.3k tok → R4 5.3 分/10.7k tok；每呼叫重讀約 44 萬 cached tokens。",
+      "verdict": "QUALIFIED",
+      "what_is_verified": "rollout 顯示大量 cached 重讀（L3 約 53 萬/呼叫、99.38% cached）；成本尾巴方向可由長 session、3 compaction、1,819 calls 支持。",
+      "limits_or_counterevidence": "R1/R4 per-item 分母與原始 timing 不存在，2–3 倍不能重算；cached tokens 不等於浪費，需與 repeated evidence movement、turns、wall-time 分開。",
+      "evidence": [
+        "lanes/L1-session/REPORT.md",
+        "lanes/L3-audit-recheck/REPORT.md"
+      ],
+      "rc_ids": [
+        "RC-02",
+        "RC-08",
+        "RC-11"
+      ],
+      "wave": "Wave 1/5"
+    },
+    {
+      "id": "ISS-03",
+      "title": "打地鼠：黑名單驗證器／無同族熔斷／無分級／無 fuzz",
+      "audit_claim": "blocking 非單調七輪；無同族熔斷、嚴重度地板、fuzz/property；低階格式邊界也 blocking。",
+      "verdict": "QUALIFIED",
+      "what_is_verified": "AES 1.1.2 無 family breaker、無 randomly/property fuzz、無 severity policy；FSAR 只看 blocking_findings 真值；雙 AMBP 到 20:33 快照已有 R1–R20 reject 線索、R21 才啟動且未判。",
+      "limits_or_counterevidence": "目前被審 AMBP harness 已有 deterministic property/fuzz-parity test；不能說 property 概念完全不存在。歸因比例（專案 vs AES）仍 INSUFFICIENT。",
+      "evidence": [
+        "AES/src/aes/full_scope.py:1478-1479",
+        "AES/pyproject.toml:10",
+        "lanes/L1-session/REPORT.md:§5",
+        "lanes/L3-audit-recheck/REPORT.md:§4"
+      ],
+      "rc_ids": [
+        "RC-04"
+      ],
+      "wave": "Wave 2"
+    },
+    {
+      "id": "ISS-04",
+      "title": "結案後雜務自動升格全量 LOOP",
+      "audit_claim": "15:04 收尾膨脹成 r20；14:58 後 +346 calls、約 4.8h。",
+      "verdict": "QUALIFIED",
+      "what_is_verified": "08:39 session 14:58:35 首次完成到 19:45:06 實為 +564 calls（1,202→1,766）；19:45 第二次結案後至 20:05 仍有 +53 calls（查安裝/安裝/解除舊版）。CMITP 18:38 首次完成後仍有 179 calls。",
+      "limits_or_counterevidence": "其中部分後續是新的使用者回合與真缺陷（CKRS 版本不一致），不能全歸因於 scope drift；但缺少 scope fence 與 change-class 治理是事實。",
+      "evidence": [
+        "lanes/L1-session/REPORT.md:§4",
+        "lanes/L3-audit-recheck/REPORT.md:§2",
+        "AES/AGENTS.md:25"
+      ],
+      "rc_ids": [
+        "RC-07",
+        "RC-11"
+      ],
+      "wave": "Wave 3"
+    },
+    {
+      "id": "ISS-05",
+      "title": "完成宣稱跑在證據前面（同族重複）",
+      "audit_claim": "09:43 文件先宣告 RELEASED，11:56 測試仍 FAIL；靠 FSAR REJECT 兜回。",
+      "verdict": "VERIFIED",
+      "what_is_verified": "09:42–09:43 文件 patch 已寫 RELEASED；11:56 測試 log 8 failed；round1 FSAR 12:50 REJECT 7 blocking。r20 的 RELEASED status 仍是常數/人工模板；只有 FULL_SCOPE_ACCEPTED 由 finalize 產生。",
+      "limits_or_counterevidence": "human narrative 不能被完全禁止；可控的是結構化 claim token 與 CLOSEOUT 欄位。",
+      "evidence": [
+        "AES/src/aes/__init__.py:16",
+        "AES/scripts/build_gpt_release.py:125-178",
+        "AES/src/aes/release_gate_r16.py:431-438",
+        "lanes/L3-audit-recheck/REPORT.md:§4"
+      ],
+      "rc_ids": [
+        "RC-06"
+      ],
+      "wave": "Wave 3"
+    },
+    {
+      "id": "ISS-06",
+      "title": "finding 登記冊丟項",
+      "audit_claim": "53 lane findings、register 47、9 項消失，後補 62。",
+      "verdict": "QUALIFIED",
+      "what_is_verified": "r19 round1 原始 review 是 55 findings vs 47、缺 8 個 ID，round3 補到 62。r20 register 37 筆與 10+15+12 lanes 集合手動相等，但 status 全為同一字串、無逐筆處置憑證，且無 gate 讀取。",
+      "limits_or_counterevidence": "『9 項』數字錯；r20 當下沒有丟項，但『不丟項無處置』沒有制度化。",
+      "evidence": [
+        "AES/AMBP/r20/evidence/R20-GAP-REGISTER.json",
+        "AES/AMBP/r20/validation/validate_r20.py",
+        "AES/src/aes/intent_audit_v1.py:242-245,316-400",
+        "lanes/L2-codebase/REPORT.md:§2.4"
+      ],
+      "rc_ids": [
+        "RC-06"
+      ],
+      "wave": "Wave 3"
+    },
+    {
+      "id": "ISS-07",
+      "title": "治理掛載 ≠ 治理執行",
+      "audit_claim": "CMITP 全程 orchestrate/grant/jit-claims/jit-deliver 未跑；節點先 DONE 後交貨。",
+      "verdict": "QUALIFIED",
+      "what_is_verified": "CMITP R1/R2/R3 工具記錄未見 orchestrate/grant 等實際 CLI；AES 程式不呼叫 jit-advance；16 個 orchestrate 子命令皆要 --state；AES record-result 可接受純記憶體 JSON。",
+      "limits_or_counterevidence": "『節點先 DONE 後交貨』與繞過細節無可重讀 receipt；不能宣稱全部已證。",
+      "evidence": [
+        "AES/src/aes/research_adapter.py:98-113",
+        "AES/src/aes/orchestrator.py:831-911",
+        "AES/src/aes/cli.py:275-367",
+        "lanes/L3-audit-recheck/REPORT.md:§2.4"
+      ],
+      "rc_ids": [
+        "RC-05"
+      ],
+      "wave": "鏈路 5"
+    },
+    {
+      "id": "ISS-08",
+      "title": "模型鏈路能力宣告與 router 因果",
+      "audit_claim": "catalog parallel=False、無 Code Mode、僅 text；router 翻譯；變慢因果不足。",
+      "verdict": "CONTRADICTED_AS_STATED",
+      "what_is_verified": "A/B 與 direct capability 收據仍不足；AES 原文亦未證明 router 是變慢原因。",
+      "limits_or_counterevidence": "L3 所查 wired catalog 的 9 個模型皆 supports_parallel_tool_calls=true、input_modalities 含 text/image；未找到 code_mode=false。原報告沒有檔案/模型 locator。",
+      "evidence": [
+        "lanes/L3-audit-recheck/REPORT.md:§4",
+        "lanes/L4-external/REPORT.md:§3.7"
+      ],
+      "rc_ids": [
+        "RC-10",
+        "RC-11"
+      ],
+      "wave": "Wave 4/鏈路 1"
+    },
+    {
+      "id": "ISS-09",
+      "title": "上下文／證據重複搬運與工具考古",
+      "audit_claim": "lane fork 全上下文、子代理 rollout 每檔 2–5MB；CMITP 239 檔重複；主代理翻源碼猜參數。",
+      "verdict": "QUALIFIED",
+      "what_is_verified": "子代理 rollout 常為 1–2MB 級、主 session 每次帶數十萬 cached；主代理確實多次讀原始碼/CLI，CLI 288 個參數只有 3 個 help。",
+      "limits_or_counterevidence": "『每檔 2–5MB』與『239 檔 body/txt』未重現；重複是成本，但不能把 cached token 全當浪費。",
+      "evidence": [
+        "lanes/L1-session/metrics.json",
+        "AES/src/aes/cli.py:152-153",
+        "lanes/L2-codebase/REPORT.md:§2.10"
+      ],
+      "rc_ids": [
+        "RC-08"
+      ],
+      "wave": "鏈路 2/3/4"
+    },
+    {
+      "id": "ISS-10",
+      "title": "入口真相分叉與 workspace 衛生累積",
+      "audit_claim": "頂層 91 項、56,771 entries、372 zip、4 棵 workstreams 複本、research 66 目錄；README/CLOSEOUT/HANDOFF 停 r17。",
+      "verdict": "QUALIFIED",
+      "what_is_verified": "README/CLOSEOUT/HANDOFF 確停 r17，AES/ 是 r20；372 zip；live top-level 隨並行 writer 在 103→90 間變動；workstreams 是 4 目錄、3 非空。",
+      "limits_or_counterevidence": "全樹計數口徑未重現；research 66 是即時項目非 66 dirs；ZIP 有 66 個 tracked release/檔位，不能做內容去重。",
+      "evidence": [
+        "README.md:1",
+        "CLOSEOUT.md:1",
+        "HANDOFF.md:1",
+        "lanes/L3-audit-recheck/REPORT.md:§3",
+        "lanes/L3-audit-recheck/REPORT.md:§6.5"
+      ],
+      "rc_ids": [
+        "RC-09"
+      ],
+      "wave": "Wave 0/P3 衛生"
+    },
+    {
+      "id": "ISS-11",
+      "title": "舊缺陷尾巴是否未複測",
+      "audit_claim": "scope 大小寫、route、bind-goal/import-native、binding_v1 LF、anchor、task_id 在 12-24 後從未複測。",
+      "verdict": "CONTRADICTED_AS_STATED",
+      "what_is_verified": "明顯缺少的是逐項 legacy-defect receipt 與跨三地矩陣；個別測試存在且被本地全套覆蓋。",
+      "limits_or_counterevidence": "已有 test_anchor_shipped_bytes_lf.py、test_binding_ckrs_archive_pin.py、test_vnext_control_seams.py、test_state_machine_scope_lease_deadlock.py；r20 全套 554 passed/3 skipped。VM Muse 現況仍缺可重現證據。",
+      "evidence": [
+        "lanes/L3-audit-recheck/REPORT.md:§4",
+        "AES/evidence/r20/tests/pytest-aes-full.txt",
+        "lanes/L2-codebase/REPORT.md:§2.11"
+      ],
+      "rc_ids": [
+        "RC-03",
+        "RC-11"
+      ],
+      "wave": "鏈路 6"
+    },
+    {
+      "id": "ISS-12",
+      "title": "宿主抽象仍 Codex 形狀；validator 原地覆寫",
+      "audit_claim": "Hermes 靠 alias；bind-native 只認 Codex；host-probe 探 codex；negative validator 覆寫封存證據。",
+      "verdict": "VERIFIED",
+      "what_is_verified": "orchestration.py 探 codex --version 並要求 command_paths.codex；host_adapter 只收 codex；jit_v1 要 NATIVE_CODEX；validate_r20_negative.py:16,228 固定 OUT 覆寫。",
+      "limits_or_counterevidence": "只有負向 validator 有原地覆寫，validate_r20.py 預設 stdout；修補範圍應收斂到負向 harness 與 host adapter 契約。",
+      "evidence": [
+        "AES/src/aes/orchestration.py:142-203",
+        "AES/src/aes/host_adapter.py:104-105,157-158",
+        "AES/AMBP/r20/validation/validate_r20_negative.py:16,228",
+        "lanes/L2-codebase/REPORT.md:§2.3,§2.9"
+      ],
+      "rc_ids": [
+        "RC-10",
+        "RC-02"
+      ],
+      "wave": "Wave 0/鏈路 7"
+    }
+  ],
+  "root_causes": [
+    {
+      "id": "RC-01",
+      "title": "Coarse subject-level invalidation boundary",
+      "confidence": "HIGH",
+      "mechanism": "驗證身分與失效單位是整棵 subject tree；任一 byte 變更使 review/full-scope/anchor/manifest 整體失效，沒有更細的 evidence unit。",
+      "evidence": [
+        "AES/AGENTS.md:25",
+        "AES/HANDOFF.md:39-41",
+        "AES/scripts/full_scope_gate.py:46-68",
+        "AES/src/aes/full_scope.py:1459-1469"
+      ],
+      "why_controls_failed": "Diff 被視為單一布林 dirty bit；為安全寧可全重跑，成本沒有分級出口。",
+      "issues": [
+        "ISS-01"
+      ]
+    },
+    {
+      "id": "RC-02",
+      "title": "No executable impact graph or receipt cache",
+      "confidence": "HIGH",
+      "mechanism": "只有 plan task 級 BFS（_invalidated_tasks），input 是 task definition/depends_on，不接 source→oracle/test/evidence；receipt 是同 digest 重放，不是內容定址重用。",
+      "evidence": [
+        "AES/src/aes/plan_registry.py:321-339",
+        "AES/src/aes/full_scope_gate.py:151-195",
+        "AES/src/aes/evidence.py:98-136",
+        "AES/src/aes/orchestrator.py:227,942"
+      ],
+      "why_controls_failed": "現有 trace/oracle 資料未抽成 runner 可消費的依賴圖；volatile timestamp/temp path 未分離。",
+      "issues": [
+        "ISS-01",
+        "ISS-02",
+        "ISS-12"
+      ]
+    },
+    {
+      "id": "RC-03",
+      "title": "Acceptance oracle is narrower than the stated obligation",
+      "confidence": "HIGH",
+      "mechanism": "AC-AES-196 驗的是 plan revision task 級 invalidation；AC-AES-206 的 overhead 是 (REQ+CR)/workstreams 比率，不是 wall-clock/calls。release_gate 不直接驗 r20 full-scope，CI 不跑 v1/tests 257 項。",
+      "evidence": [
+        "AES/v1/tests/test_req_116_positive.py:1-36",
+        "AES/src/aes/plan_registry.py:321-339",
+        "AES/src/aes/governance_v1.py:765-820",
+        "AES/src/aes/release_gate_r16.py:397-430",
+        "AES/.github/workflows/validate.yml:43",
+        "AES/pyproject.toml:19"
+      ],
+      "why_controls_failed": "PASS_TESTED 被當成完整語義已落地；結構代理指標使真缺口不可見。",
+      "issues": [
+        "ISS-01",
+        "ISS-11"
+      ]
+    },
+    {
+      "id": "RC-04",
+      "title": "Open-world validation without family breaker, severity policy, and curated fuzz",
+      "confidence": "HIGH for gap / MEDIUM for causal share",
+      "mechanism": "自然語言/格式規則靠黑名單式 regex 和逐實例 patch；blocking 是布林；沒有 family key、連續重現策略升級、severity floor 或 property campaign。",
+      "evidence": [
+        "AES/src/aes/full_scope.py:1478-1479",
+        "AES/src/aes/full_scope.py:1755-1789",
+        "AES/src/aes/round_guard.py:213-227,328",
+        "AES/pyproject.toml:10"
+      ],
+      "why_controls_failed": "每個新輸入都是新 valid input class；round_guard 只計總輪數，不辨識同根因；未接線的 validate_fsar_findings 使 finding schema 無強制力。",
+      "issues": [
+        "ISS-03"
+      ]
+    },
+    {
+      "id": "RC-05",
+      "title": "Governance is optional side-channel and node completion is string-based",
+      "confidence": "HIGH",
+      "mechanism": "AES 只呼叫 CKRS brief/jit-init；不呼叫 jit-advance；orchestrate 16 子命令全要手動 --state；record-result 不要求 artifact；JIT DONE 不必有 artifact。",
+      "evidence": [
+        "AES/src/aes/research_adapter.py:98-113",
+        "AES/src/aes/cli.py:275-367",
+        "AES/src/aes/orchestrator.py:831-911",
+        "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/jit.py:356-414"
+      ],
+      "why_controls_failed": "主流程沒有單一 entrypoint 強制治理；摩擦高時 agent 以自然語言/手改狀態完成，證據不會自動綁產物。",
+      "issues": [
+        "ISS-07"
+      ]
+    },
+    {
+      "id": "RC-06",
+      "title": "Claims authored outside gate and registry not reconciled",
+      "confidence": "HIGH",
+      "mechanism": "RELEASED 常數/模板與文件由施工方寫；只有 FULL_SCOPE_ACCEPTED 由 finalize 產生。register 不進 validator，status 可為單一泛用字串。",
+      "evidence": [
+        "AES/src/aes/__init__.py:16",
+        "AES/scripts/build_gpt_release.py:125-178",
+        "AES/scripts/full_scope_gate.py:235-252",
+        "AES/AMBP/r20/evidence/R20-GAP-REGISTER.json",
+        "AES/AMBP/r20/validation/validate_r20.py"
+      ],
+      "why_controls_failed": "FSAR 能事後抓假完成，但太晚；結構化 claim 與 register 對帳不是 gate 不變量。",
+      "issues": [
+        "ISS-05",
+        "ISS-06"
+      ]
+    },
+    {
+      "id": "RC-07",
+      "title": "No change-class router or post-close scope fence",
+      "confidence": "HIGH",
+      "mechanism": "每個新 user message/ghost 可長出新 goal；version 並不區分 product subject、derived evidence、non-shipped docs；closeout 後 installer/cleanup 仍算同一 thread。",
+      "evidence": [
+        "lanes/L1-session/REPORT.md:§4",
+        "lanes/L3-audit-recheck/REPORT.md:§6.1",
+        "AES/AGENTS.md:25"
+      ],
+      "why_controls_failed": "安全策略沒有代價模型；『true defect found』與『chore』無 routing 契約。",
+      "issues": [
+        "ISS-04"
+      ]
+    },
+    {
+      "id": "RC-08",
+      "title": "Context/evidence duplication and CLI friction",
+      "confidence": "MEDIUM-HIGH",
+      "mechanism": "子代理帶全 context，回傳長文，主代理再讀檔；evidence 同時存 body/report，CLI 缺 examples/help，agent 需讀原始碼或 help 猜。",
+      "evidence": [
+        "lanes/L1-session/metrics.json",
+        "AES/src/aes/cli.py:152-153",
+        "lanes/L2-codebase/REPORT.md:§2.10",
+        "lanes/L4-external/REPORT.md:§3.7"
+      ],
+      "why_controls_failed": "沒有 slice/return schema；cached tokens 當免費；工具契約不被當介面設計。",
+      "issues": [
+        "ISS-02",
+        "ISS-09"
+      ]
+    },
+    {
+      "id": "RC-09",
+      "title": "Layered workspace without generated current-truth pointer and writer fence",
+      "confidence": "HIGH",
+      "mechanism": "r17 README/HANDOFF、r20 closeout、active GOAL/PLAN/TASKS 共存；additive history 不改舊檔，無 generated CURRENT；並行 writer 可同時改 root。",
+      "evidence": [
+        "README.md:1",
+        "GOAL.md:1-17",
+        "TASKS.md:13",
+        "lanes/L3-audit-recheck/REPORT.md:§3",
+        "evidence/toolchain/toolchain-and-snapshot.json"
+      ],
+      "why_controls_failed": "Additive immutability 正確，但 discovery layer 未跟版本生成；清理工具只清理當次 run。",
+      "issues": [
+        "ISS-10"
+      ]
+    },
+    {
+      "id": "RC-10",
+      "title": "Host/model link abstraction is incomplete",
+      "confidence": "HIGH for code shape / LOW for performance causation",
+      "mechanism": "host-probe 檢 codex 執行檔，host_family 只收 codex，cache path 硬寫 ~/.codex；model routing 缺 capability intersection + isolated A/B。",
+      "evidence": [
+        "AES/src/aes/orchestration.py:142-203",
+        "AES/src/aes/host_adapter.py:104-105",
+        "AES/src/aes/jit_v1.py:40",
+        "AES/src/aes/binding_v1.py:134",
+        "lanes/L3-audit-recheck/REPORT.md:§4",
+        "lanes/L4-external/REPORT.md:§3.7"
+      ],
+      "why_controls_failed": "以單一宿主實作當抽象；測試用 fake codex shim 產生假通用；router 因果未做同任務對照。",
+      "issues": [
+        "ISS-08",
+        "ISS-12"
+      ]
+    },
+    {
+      "id": "RC-11",
+      "title": "Operational value and cost telemetry are not on the acceptance path",
+      "confidence": "HIGH",
+      "mechanism": "loop_audit EDL ok 只看 status=IMPROVED/same_oracle/repaired>=1，不要求 cost/tokens measured；CEE 固定 DESCRIPTIVE_ONLY；無私有 eval、pass^k、false-completion 或 convergence ledger。",
+      "evidence": [
+        "AES/src/aes/loop_audit.py:212-230",
+        "AES/evidence/r20/dogfood/edl-r20-report.json",
+        "AES/AMBP/r20/blueprint/02-domain-requirements.md:128"
+      ],
+      "why_controls_failed": "結構 gate 綠燈被誤讀成收斂結果；沒有 baseline 與成對 A/B，因此改善既不能證真也不能證假。",
+      "issues": [
+        "ISS-02",
+        "ISS-04",
+        "ISS-08"
+      ]
+    }
+  ],
+  "errata": [
+    {
+      "id": "ERR-01",
+      "claimed": "14:58 首次完成後 +346 calls / 約4.8h",
+      "correction": "到 19:45 為 +564 calls（1,202→1,766；以 14:58:35 anchor 重數）；19:45 第二次 goal complete 後至 20:05 仍有 +53 calls。",
+      "evidence": "lanes/L1-session/REPORT.md:§4; independent reviewer recount of S0 rollout"
+    },
+    {
+      "id": "ERR-02",
+      "claimed": "r20 subject 910 files",
+      "correction": "911 files；digest 220d2ac4…。",
+      "evidence": "AES/evidence/r20/full-scope/snapshot-MANIFEST.json; lanes/L3-audit-recheck/REPORT.md:§1"
+    },
+    {
+      "id": "ERR-03",
+      "claimed": "53 lane findings / 47 register / 9 missing",
+      "correction": "r19 round1 為 55 / 47 / 8 missing（8 IDs），round3 補到 62；r20 register 37 與 lanes 10+15+12 手動相等。",
+      "evidence": "lanes/L2-codebase/REPORT.md:§2.4; lanes/L3-audit-recheck/REPORT.md:§4"
+    },
+    {
+      "id": "ERR-04",
+      "claimed": "workstreams 4 棵整樹複本 / research 66 目錄",
+      "correction": "workstreams 是 4 目錄、3 非空；research 66 是即時項目（非 66 dirs），且 live counts 隨並行 writer 變動。",
+      "evidence": "lanes/L3-audit-recheck/REPORT.md:§3.2"
+    },
+    {
+      "id": "ERR-05",
+      "claimed": "雙 AMBP R14 仍 REJECT、14+輪",
+      "correction": "19:36 已有 v18 receipt，後續 v20 仍 REJECT；20:33 rollout 快照有 R1–R20 通知線索，R21 已啟動未判。",
+      "evidence": "lanes/L1-session/REPORT.md:§5; lanes/L3-audit-recheck/REPORT.md:§2.3"
+    },
+    {
+      "id": "ERR-06",
+      "claimed": "每改動自動強制 full-scope gate",
+      "correction": "是 AGENTS/HANDOFF 政策指令；release_gate_r16.py 不直接驗 r20 full-scope/FSAR/anchor，CI 只驗 manifest + 預設 tests。",
+      "evidence": "AES/src/aes/release_gate_r16.py:397-430; AES/.github/workflows/validate.yml:26-45; lanes/L3-audit-recheck/REPORT.md:§5.1"
+    },
+    {
+      "id": "ERR-07",
+      "claimed": "舊缺陷從未複測",
+      "correction": "多個測試已存在並由 r20 本地全套覆蓋；缺口是缺少逐缺陷 receipt 與三地矩陣。",
+      "evidence": "lanes/L3-audit-recheck/REPORT.md:§4"
+    },
+    {
+      "id": "ERR-08",
+      "claimed": "模型 catalog parallel=False / 無 Code Mode / 僅 text",
+      "correction": "L3 所讀 wired catalog 9 模型 supports_parallel_tool_calls=true、含 image；原報告未附 model/file locator。",
+      "evidence": "lanes/L3-audit-recheck/REPORT.md:§7"
+    },
+    {
+      "id": "ERR-09",
+      "claimed": "外部依據為 2026-12-01 後",
+      "correction": "主報告錨點為 2016–2021 或 2026-11-18；本次 L4 已另補 33 篇窗口內來源。",
+      "evidence": "lanes/L3-audit-recheck/REPORT.md:§7; lanes/L4-external/REPORT.md"
+    },
+    {
+      "id": "ERR-10",
+      "claimed": "372 ZIP 內容定址去重（P3 家務）",
+      "correction": "含 66 個 tracked ZIP 路徑；去重會改 release pins/manifests/history，只能在新版本做非 tracked 可重生副本清理。",
+      "evidence": "lanes/L3-audit-recheck/REPORT.md:§6.5"
+    },
+    {
+      "id": "ERR-11",
+      "claimed": "validator 全部會覆寫封存證據",
+      "correction": "只有 validate_r20_negative.py 固定 OUT 覆寫；validate_r20.py 預設 stdout。",
+      "evidence": "lanes/L2-codebase/REPORT.md:§2.3"
+    },
+    {
+      "id": "ERR-12",
+      "claimed": "CI 綠燈等於完整 suite",
+      "correction": "pyproject testpaths=[\"tests\"]；CI 不帶路徑只收 300/557，漏 v1/tests 257 項。r20 完整 554 pass/3 skip 來自本地指定 v1/tests tests 的 log。",
+      "evidence": "AES/.github/workflows/validate.yml:43; AES/pyproject.toml:19; lanes/L2-codebase/REPORT.md:§2.11; AES/evidence/r20/tests/pytest-aes-full.txt"
+    }
+  ],
+  "audit_claim_counts": {
+    "total": 108,
+    "VERIFIED": 18,
+    "QUALIFIED": 59,
+    "INSUFFICIENT": 14,
+    "NOT_VERIFIED": 3,
+    "CONTRADICTED": 14
+  },
+  "limitations": [
+    "No AES subject files changed; AES r20 receipts were not re-run end-to-end.",
+    "Wall-clock and call counts include waits/tool time and are lower bounds for active sessions.",
+    "External post-cutoff evidence supports mechanisms/risks, not AES-specific savings or causality.",
+    "Scores in the original audit are narrative prioritization, not calibrated measurements."
+  ]
+}

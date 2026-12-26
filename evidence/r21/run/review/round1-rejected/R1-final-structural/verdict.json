@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "review_role": "R1 final structural / fresh-context independent reviewer",
+  "verdict": "REJECT",
+  "blocking_findings": [
+    {
+      "id": "R1-FINAL-BLK-01",
+      "severity": "blocking",
+      "title": "AC-AES-397 makes superseded 30/2-cycle and separate-Owner-decision source clauses normative alongside the overriding policy-aligned acceptance clause",
+      "files": [
+        "AES/evidence/r21/AMBP/r21/sources.json#acceptance_cases[AC-AES-397]",
+        "AES/evidence/r21/AMBP/r21/acceptance/cases.tsv#AC-AES-397",
+        "AES/evidence/r21/AMBP/r21/bundle/packs/04-implementation-verification.md",
+        "AES/evidence/r21/AMBP/r21/evidence/R21-SOURCE-OBLIGATIONS.json",
+        "AES/evidence/r21/AMBP/r21/governance/R21-DECISION-RECORDS.json#d1_d6.D3",
+        "AES/evidence/r21/AMBP/r21/policy/policy_pack.v1.0.admitted.json"
+      ],
+      "finding": "AC-AES-397 requires both 'uncalibrated activation_model thresholds keep shadow/HOLD; not an Owner engineering question' and source-summary/source-invariant obligations requiring 'at least 30 samples or 2 release cycles' and 'Activation beyond shadow is a separate Owner decision'. R21-SOURCE-OBLIGATIONS.rule declares every source summary/scope, invariant, metric, and acceptance clause normative; therefore the clauses cannot be dismissed as non-normative provenance. The validator only checks presence of the strings and does not detect the conflict.",
+      "impact": "The oracle test_wp_wp_01e2 cannot simultaneously satisfy mutually exclusive threshold and Owner-decision instructions. AC-AES-397 is one of the 126 new ACs required by the completion predicate, so the blueprint is not executable as a single consistent construction contract.",
+      "required_fix": "Move superseded WP-01E2 source clauses to clearly labeled non-normative provenance (source_acceptance_raw/source_summary_raw with SUPERSEDED_BY_POLICY), remove them from the normative dedicated AC expected text, and update the source-obligations rule/validator so policy-aligned effective clauses are not required to preserve superseded clauses as active obligations. Add a negative mutant for superseded 30/2 or separate-Owner-decision language in active AC expected text; reseal all affected digests."
+    },
+    {
+      "id": "R1-FINAL-BLK-02",
+      "severity": "blocking",
+      "title": "T274 and WP-PP-06 active title prescribe rolling 24h while policy and AC-366/AC-433 require the window to be null and prohibit hard-coding 24h",
+      "files": [
+        "AES/evidence/r21/AMBP/r21/dag.tsv#T274.expected",
+        "AES/evidence/r21/AMBP/r21/bundle/dag.tsv#T274.expected",
+        "AES/evidence/r21/AMBP/r21/governance/WP-COVERAGE.tsv#WP-PP-06",
+        "AES/evidence/r21/AMBP/r21/governance/CR-REGISTER.tsv#CR-R21-036",
+        "AES/evidence/r21/AMBP/r21/policy/POLICY-CROSSWALK.tsv#WP-PP-06",
+        "AES/evidence/r21/AMBP/r21/sources.json#acceptance_cases[AC-AES-366]",
+        "AES/evidence/r21/AMBP/r21/sources.json#acceptance_cases[AC-AES-433]",
+        "AES/evidence/r21/AMBP/r21/policy/policy_pack.v1.0.admitted.json"
+      ],
+      "finding": "T274's active expected text and the WP-PP-06/CR-R21-036 title contain 'rolling 24h'. Policy budget_model.scope.rolling_window_hours is null; AC-AES-366 requires the rolling-window value to remain null until G0; AC-AES-433 explicitly prohibits hard-coding 30/2-cycles/900/3/24h in generated specifications; and T274's own acceptance includes AC-AES-366 and AC-AES-433.",
+      "impact": "A construction agent following T274's expected text must implement a hard-coded 24h window, while the same task's acceptance and admitted policy require it to be unmeasured/null. This is an active DAG/policy contradiction that can silently reintroduce a prohibited unmeasured threshold.",
+      "required_fix": "Change the active WP-PP-06 title and T274 expected text to a neutral rolling-window description with the window value null pending G0, preserve the original source title only as labeled provenance, add a negative mutant rejecting hard-coded 24h/30/2-cycle/900 values in active generated specifications, and reseal all affected digests."
+    }
+  ],
+  "non_blocking_findings": [
+    {
+      "id": "NB-R1-01",
+      "severity": "non_blocking",
+      "title": "R21-AUDIT-REPORT AC decomposition arithmetic is incomplete",
+      "finding": "The audit report says '24 base req ACs + 43 dedicated WP ACs + 11 control ACs' (=78), but the actual split is 72 base-requirement ACs + 43 dedicated + 11 control = 126. The closure receipt and machine artifacts correctly record base_requirement_acceptance=72 and new_acceptance=126.",
+      "files": [
+        "AES/evidence/r21/AMBP/r21/evidence/R21-AUDIT-REPORT.md",
+        "AES/evidence/r21/AMBP/r21/evidence/R21-CLOSURE-RECEIPT.json"
+      ]
+    },
+    {
+      "id": "NB-R1-02",
+      "severity": "non_blocking",
+      "title": "Policy admission Markdown has a WP identifier typo",
+      "finding": "policy/POLICY-PACK-ADMITTED.md says 'WP-09' for the host pre-tool gate; the actual WP is WP-PP-09. The policy crosswalk and machine acceptance bindings use WP-PP-09.",
+      "files": [
+        "AES/evidence/r21/AMBP/r21/policy/POLICY-PACK-ADMITTED.md"
+      ]
+    },
+    {
+      "id": "NB-R1-03",
+      "severity": "non_blocking",
+      "title": "T240 write scope names sealed r21 artifacts while the runbook forbids editing the sealed baseline",
+      "finding": "T240 write_scope includes the sealed r21 TOOLCHAIN-REGISTRY.json and TOOL-COVERAGE.md paths, while IMPLEMENTATION-ENTRY.md says not to edit the sealed r21 baseline. Current AC-370/371/372 require only validation/readback of the already complete fields, so no write is actually required, but the scope grant is ambiguous.",
+      "files": [
+        "AES/evidence/r21/AMBP/r21/dag.tsv#T240",
+        "AES/evidence/r21/AMBP/r21/IMPLEMENTATION-ENTRY.md"
+      ]
+    }
+  ],
+  "reviewed_subject_digest": "370a177520cf5fc9390909c7a3f6722497425b7c6e3b1479025f57a25c5804a1",
+  "reviewed_subject_ref": "AES/evidence/r21/AMBP/r21",
+  "reviewed_revision": "2026.12.27-r21-fullstack-convergence-owner-policy-construction",
+  "reviewed_tree_file_count": 89,
+  "reviewed_present_file_count": 92,
+  "receipts": {
+    "self_check_receipt_digest": "0f8c2eeea31ea3d215600505b484aee38c15386f9c1722f2e399f9d61ebfc934",
+    "negative_receipt_digest": "e572f48eb8b29d415a02ac78e6ae1286e3d878f0a1ca241a282cecf73009417e",
+    "negative_mutants": 109,
+    "negative_rejected": 109,
+    "bundle_digest": "ed6bfeed71a2924585ad1745787013b3c2062905ce14091de75ad682457e54bb",
+    "policy_pack_digest": "95f3faf4ea033a4fbb82faba74609aec6f221aba6f4fbe52be9195f7ed015938",
+    "intent_ledger_digest": "023ac76a663611ea43dd0233b0d1b56390831c0d1a4ff725f1e0e53ab596a1bf",
+    "scope_digest": "874e331a483c163f405a0f0a3bdfdfc2b9eb0261f5faddfa55f9361810d703a7",
+    "oracle_digest": "56e05f465ba096a5b35d90a67a16c937ca7d81174eda79b1800980f22f7301d7",
+    "r20_tree_digest": "988ba7e40ba3a9d359763beaa1c21c3f71498945f89e5f665888bdfd28f0a053",
+    "r20_sources_sha256": "2cba42baae6034b10ed6c1d4b30266b963f9ba7d6bcba6a7fd1d784ea1d10e2a",
+    "r21_tree_digest": "370a177520cf5fc9390909c7a3f6722497425b7c6e3b1479025f57a25c5804a1"
+  },
+  "verified_summary": {
+    "validator": {
+      "ok": true,
+      "status": "PASS",
+      "errors": [],
+      "runtime_scope_validation_ok": false,
+      "runtime_scope_disposition": "AUTHORITY_PATH_NOT_APPROVED_SCHEDULED_IN_WP-00D_NOT_A_RUNTIME_PASS"
+    },
+    "counts": {
+      "requirements": 183,
+      "dag": 288,
+      "acceptance": 441,
+      "trace": 183,
+      "source_wps": 43,
+      "convergence_wps": 29,
+      "policy_wps": 14,
+      "new_requirements": 24,
+      "new_dag": 50,
+      "new_acceptance": 126,
+      "oracle_cases": 126,
+      "tools": 234
+    },
+    "wp_statuses": {
+      "admitted_for_construction": 43,
+      "not_started": 43,
+      "owner_decision_required": 0
+    },
+    "policy": {
+      "decision_classes": 14,
+      "forbid_rules": 14,
+      "exception_classes": 4,
+      "terminology_entries": 18,
+      "forbid_category_distribution": {
+        "ACTION": 8,
+        "SEVERITY": 4,
+        "AMENDMENT": 1,
+        "CLAIM": 1
+      },
+      "predicate_undeclared_fields": 0,
+      "jsonschema_errors": 0
+    },
+    "pytest": {
+      "targeted_passed": 7,
+      "targeted_skipped": 0,
+      "full_receipt_passed": 554,
+      "full_receipt_skipped": 3,
+      "full_receipt_failed": 0,
+      "full_receipt_errors": 0,
+      "full_receipt_exit_code": 0,
+      "targeted_rerun_exit_code": 0
+    },
+    "claim_boundaries": {
+      "claim_ceiling": "TEST_ENV_ONLY",
+      "host_authenticity_verified": false,
+      "runtime_version_carried": "1.1.2",
+      "runtime_version_bumped": false,
+      "product_wps_implemented": 0
+    }
+  },
+  "commands_run": [
+    "powershell cwd=AES: $env:PYTHONPATH='src'; $env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONUTF8='1'; python -B evidence\\r21\\AMBP\\r21\\validation\\validate_r21.py --root .",
+    "python -B read-only inline scripts: recompute r21/r20 tree digests and counts; validate receipt digests; check source/count/status/parity; check policy schema/digest/facts/null values; check bundle/intent/gate bindings; check source obligations; check negative catalog/receipt; check delivery manifest and mirror; parse raw pytest logs.",
+    "powershell cwd=AES: $env:PYTHONDONTWRITEBYTECODE='1'; $env:PYTHONUTF8='1'; $env:PYTHONPATH=\"$PWD\\src\"; python -B -m pytest -q -o addopts=\"\" -p no:cacheprovider evidence\\r21\\tests\\test_ambp_r21_upgrade.py",
+    "not run: validate_r21_negative.py full harness (writes/mutates a temporary copy; task limited writes to the two review files)."
+  ],
+  "evidence_refs": [
+    "AES/evidence/r21/AMBP/r21/R21-SELF-CHECK.json",
+    "AES/evidence/r21/AMBP/r21/R21-NEGATIVE-TESTS.json",
+    "AES/evidence/r21/AMBP/r21/MIRROR-SYNC.json",
+    "AES/evidence/r21/AMBP/r21/sources.json",
+    "AES/evidence/r21/AMBP/r21/acceptance/cases.tsv",
+    "AES/evidence/r21/AMBP/r21/dag.tsv",
+    "AES/evidence/r21/AMBP/r21/governance/WP-COVERAGE.tsv",
+    "AES/evidence/r21/AMBP/r21/governance/CR-REGISTER.tsv",
+    "AES/evidence/r21/AMBP/r21/governance/GATE-TASKS.tsv",
+    "AES/evidence/r21/AMBP/r21/governance/WP-ACCEPTANCE-MATRIX.tsv",
+    "AES/evidence/r21/AMBP/r21/governance/WP-PHASE-PROJECTION.json",
+    "AES/evidence/r21/AMBP/r21/governance/R21-DECISION-RECORDS.json",
+    "AES/evidence/r21/AMBP/r21/evidence/R21-SOURCE-OBLIGATIONS.json",
+    "AES/evidence/r21/AMBP/r21/evidence/R21-SOURCE-MANIFEST.json",
+    "AES/evidence/r21/AMBP/r21/evidence/R21-CLOSURE-RECEIPT.json",
+    "AES/evidence/r21/AMBP/r21/evidence/R21-GAP-REGISTER.json",
+    "AES/evidence/r21/AMBP/r21/evidence/R21-AUDIT-REPORT.md",
+    "AES/evidence/r21/AMBP/r21/policy/policy_pack.v1.0.admitted.json",
+    "AES/evidence/r21/AMBP/r21/policy/policy_pack.schema.json",
+    "AES/evidence/r21/AMBP/r21/policy/POLICY-BUNDLE-V1.json",
+    "AES/evidence/r21/AMBP/r21/policy/GATE-POLICY-BINDINGS.json",
+    "AES/evidence/r21/AMBP/r21/full_scope/CONVERGENCE-OUTCOME-METRICS.json",
+    "AES/evidence/r21/AMBP/r21/full_scope/FULL-IMPLEMENTATION-CONTRACT.json",
+    "AES/evidence/r21/AMBP/r21/full_scope/oracle-lock.json",
+    "AES/evidence/r21/AMBP/r21/TOOLCHAIN-REGISTRY.json",
+    "AES/evidence/r21/AMBP/r21/TOOL-COVERAGE.md",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/EVIDENCE-RECEIPTS.json",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/pytest-aes-full.txt",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/pytest-r21.txt",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/pytest-receipts.json",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/pytest-run-meta.json",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/delivery/delivery-manifest.json"
+  ]
+}

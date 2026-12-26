@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "kind": "AES_AMBP_R21_INDEPENDENT_REVIEW_LANE_VERDICT",
+  "lane": "L2-policy-tools",
+  "reviewer": "independent-read-only-subagent",
+  "reviewed_at_local": "2026-12-27T00:31:00+08:00/2026-12-27T00:43:00+08:00",
+  "target_root": "C:/Projects/Agent_Workspace/AES_Workspace/AES/AMBP/r21",
+  "target_revision": "2026.12.27-r21-fullstack-convergence-owner-policy-construction",
+  "reviewed_snapshot": {
+    "r21_build_time_local": "2026-12-27T00:35:19-00:35:20+08:00",
+    "r21_tree_digest": "8d6470fa15d183165caaa44b5f5192bc356ba89a2882da373911d94e4b72558b",
+    "r21_tree_file_count": 82,
+    "r21_bundle_digest": "d5206c7ce606bb7753e2a77eb54c6ac3a28d2f7cb94973f9d888e927e17c5eed",
+    "scope_digest": "e8d721c376d74358857d3565ade85bb94250006c717287870649f448ed6c0a2d",
+    "oracle_digest": "96dcda41c9d766d2044b9db0bd422fa83bc8a2d4ce68b980a3b78e91d88fc7dd",
+    "policy_pack_digest": "955e3523714be7fa0e71dc2e88788d93983e42a5cbb3c3c7f95bab55e81df07e",
+    "policy_pack_raw_sha256": "f8e4f6e4f03f29a09d2df3ef70165c4532737c5af53bb638b88ba0ce813e4234",
+    "policy_schema_sha256": "bd7fbae34271dd163100551b0f3e401a08723afce075cdee4e35dca6fc63e608",
+    "draft_pack_sha256": "654e712d836e9f1818c6e5aa82bfacf4b36deb2b8bdc3f1fdff6766d7819eba5",
+    "draft_schema_sha256": "5dccf53396ba293c6e1470c2ed1cd7e36d3734124ba1ecee00c9b93776ba639a",
+    "validator_sha256": "555ac88cda6fd373",
+    "validator_receipt_digest": "4962a64e35e48f4d7b7aed0b699253876fe6fe3677071e73da12758a0507d6b7",
+    "validator_result": "PASS (ok=true, errors=[])",
+    "upgrade_test_result": "pytest tests/test_ambp_r21_upgrade.py -> 6 passed (reviewer read-only rerun)",
+    "negative_harness_receipt_digest": "9b3f36e2369dad9baa8f31cc750a467be7b6f4280f8b7d84f9fd631a7bad2290",
+    "negative_harness_result": "66/66 mutants rejected (carried evidence; not rerun by this lane)",
+    "snapshot_note": "r21 was rebuilt at 00:33-00:35 during the review; earlier snapshot had GATE-TASKS.tsv G1 missing T246 and missing validation/test files; all findings in this verdict were re-verified against the final 00:35:20 snapshot."
+  },
+  "verdict": "REJECT",
+  "blocking_findings": [
+    {
+      "id": "BLK-L2-01",
+      "severity": "BLOCKING",
+      "title": "政策包 forbid 規則引用未宣告事實欄位 egress_class / audit_core_bypass；MISSING fail-closed 宣稱與封閉查表語意不符",
+      "evidence": [
+        "policy/policy_pack.v1.0.admitted.json FB-08-DISABLE-AUDIT-CORE when.any contains {field: audit_core_bypass, op: truthy}; FB-13-PRIVATE-OR-UNKNOWN-EGRESS when.any contains {field: egress_class, op: in, value: [PRIVATE, UNKNOWN]}",
+        "facts_model.required_fields = action_kind,target_scope,change_class,reversibility,externality,target_paths,sole_copy,evidence,budget; optional_fields = intent_conflict,note; neither egress_class nor audit_core_bypass is declared; both strings appear only once in non-source r21 files (the pack itself)",
+        "policy/PDP-CONTRACT.md input list and all new REQ/AC texts do not mention egress_class or audit_core_bypass",
+        "facts_model.unknown_value_policy = MISSING_OR_UNKNOWN_FAILS_CLOSED_TO_ESCALATE",
+        "reference prototype pdp_reference.py facts_problems() checks only FACTS_REQUIRED (L264-266); _cond() returns False for missing fields under in/truthy (L333-334, L337-338); prototype tests pass egress_class='PUBLIC'/'UNKNOWN' and audit_core_bypass=True (tests L248, L264, L269)"
+      ],
+      "impact": "A PIP built from the declared facts model never supplies these two fields; FB-13 egress_class branch and FB-08 audit_core_bypass branch are inert. Missing egress_class is treated as non-match, not fail-closed; any-typed forbid is fail-open, contradicting the declared unknown_value_policy and the forbid-always-wins guarantee.",
+      "expectation": "All fields referenced by decision_classes.match and forbid_list.when are declared in facts_model/PDP-CONTRACT; any missing referenced field fails closed (internal hold), never silently evaluates false.",
+      "recommendation": "Add egress_class (PUBLIC/PRIVATE/UNKNOWN) and audit_core_bypass (boolean) to facts_model + PIP inputs; require PDP evaluation to derive all predicate-referenced field paths and hold on any missing path; add AC/negative tests exercising FB-08/FB-13 with only declared fields supplied; rebuild pack/schema/admission/mirror/closure digests."
+    },
+    {
+      "id": "BLK-L2-02",
+      "severity": "BLOCKING",
+      "title": "14 個政策 WP 的來源 WP-specific acceptance 未被 72 條新 AC/oracle 覆蓋；10 個 WP 共用同一組 3 條 AC",
+      "evidence": [
+        "governance/WP-COVERAGE.tsv: WP-PP-00,01,02,03,04,05,06,07,08,09,12 all map to primary_requirement=REQ-AES-176 and acceptance_cases=AC-AES-364;AC-AES-365;AC-AES-366; full_scope/oracle-lock.json has only 72 new cases each bound to tests/test_ambp_r21_construction.py::test_ac_aes_N",
+        "governance/CR-REGISTER.tsv acceptance column (carried verbatim from deliverables/aes-owner-policy-pack-2026-12-26/UPGRADE_BACKLOG.json) contains WP-specific clauses absent from all 72 new AC expected texts and 24 new REQ texts",
+        "missing examples: FB-01 forbid receipt (PP-00); prototype 38 tests green + pdp_wall_ns O(1) (PP-02); BUDGET_OVERRUN owner-facing proposed clause with zero further side effects (PP-06); fixed round cap not the only stop signal (PP-07); amendment 5 effective conditions and revert invalidating old grants (PP-08); owner-visible shadow report and PP-GS golden set (PP-10); policy telemetry fields decisions_total/verdict histogram/escalation_by_exception_class/false_escalate_rate/pdp_wall_ns p50,p95 (PP-11); CLI policy explain/refusal codes/plain-language owner report/4 exception cards (PP-12); red-team 12+ classes with recorded verdicts and differential mismatch fail-closed (PP-13); C-08 check-spec policy_digest composition (conflict resolution)",
+        "IMPLEMENTATION-ENTRY.md per-WP loop step 1 tells builders to read only primary_requirement + three ACs and write RED tests for each AC",
+        "validator and 66 negative mutants do not check CR.acceptance-to-AC mapping or these semantic clauses"
+      ],
+      "impact": "WP-specific source acceptance is not part of the acceptance oracle; a construction loop following the entry document could mark all 14 policy WPs IMPLEMENTED_TESTED without ever proving forbid-always-wins, budget-overrun owner clause, red-team suite, CLI explain/plain report, or policy telemetry fields. The self-audit claim of requirement coverage and destructive-gap testing is overstated.",
+      "expectation": "Every source acceptance clause of 43/43 WPs is machine-traceable to at least one AC/oracle case (or an explicit clause within AC expected text); AC text is the verifiable oracle.",
+      "recommendation": "Add ACs or extend existing AC expected texts (syncing counts/digests) for all missing clauses listed; change IMPLEMENTATION-ENTRY per-WP loop to require CR.acceptance too; add validator/negative check rejecting any CR acceptance clause without AC mapping."
+    },
+    {
+      "id": "BLK-L2-03",
+      "severity": "BLOCKING",
+      "title": "「未量測預算/門檻保持 null、不編造」宣稱與 r21 硬編門檻/常數自相矛盾",
+      "evidence": [
+        "evidence/R21-GAP-REGISTER.json GAP-R21-003: Budget caps and shadow thresholds are intentionally null until measured by WP-00B/PP-11 G0 convergence receipt",
+        "policy/POLICY-PACK-ADMITTED.md: BUDGET/THRESHOLD values remain null until G0 convergence receipt; never invented, never zero-filled; README/MASTER say null thresholds",
+        "sources.json REQ-AES-167 and AC-AES-338 hard-code 'at least 30 samples or 2 release cycles' plus zero-miss / 100% replay / zero unexplained disagreement; policy/PDP-CONTRACT.md Activation repeats >=30 samples or 2 release cycles numerically",
+        "AC-AES-362 requires all unmeasured thresholds remain null/NOT_MEASURED, conflicting with REQ-167/AC-338",
+        "policy pack numeric leaves: budget_model.scope.rolling_window_hours=24, escalation.package.approval_ttl_seconds_max=900, anti_bombing.max_pending_per_mission=3 (hard caps are null)",
+        "policy research report L64/L67/L80/L99 labels 30-samples/90%/15% thresholds INSUFFICIENT and says v0.2 keeps them as G0-calibrated parameters, not hard-coded; TTL 900 is called provisional"
+      ],
+      "impact": "Implementers cannot tell whether the authoritative activation predicate is null-pending-calibration or the hard-coded 30/2-cycles value; writing 30/2-cycles as normative violates the no-fabricated-numbers/G0-calibration rule, while keeping null makes AC-338 unimplementable. Claim that THRESHOLD values remain null is literally false for 900/3/24h.",
+      "expectation": "Single source of truth for all unmeasured caps and tunable thresholds (null + PENDING_G0_CALIBRATION) with other documents referencing it; fixed safety invariants (false-allow=0, replay=100%, unexplained disagreement=0) stated separately from tunable numbers.",
+      "recommendation": "Either add explicit activation_model/calibration_pending null fields (with schema version sync) and replace hard-coded 30/2-cycles in REQ-167/AC-338/PDP-CONTRACT by references, or explicitly admit 30/2-cycles as policy defaults in the pack and fix GAP-R21-003, AC-362, POLICY-PACK-ADMITTED, README and MASTER; mark 900s/3/24h provisional or null; add an AC enforcing G0-calibrated activation only."
+    }
+  ],
+  "non_blocking_findings": [
+    {
+      "id": "NB-L2-01",
+      "severity": "NON_BLOCKING",
+      "title": "v1.0 升格 schema 仍以 v0.2-draft 自我識別且與 draft schema 共用同一 $id",
+      "evidence": "policy_pack.schema.json $id=urn:aes:owner-policy-pack:v0.2-draft:schema and title='AES Owner Policy Pack v0.2 draft — fully closed schema...' identical to preserved draft schema; leaf diff vs draft schema is only 3 constraints (status enum, effective const, policy_version pattern)",
+      "expectation": "Each distinct schema document has a unique $id/title reflecting v1.0 admitted status",
+      "recommendation": "Re-id/title for v1.0 schema, keep draft schema and evidence/sources copy unchanged, update R21-POLICY-ADMISSION.schema_sha256 and digests."
+    },
+    {
+      "id": "NB-L2-02",
+      "severity": "NON_BLOCKING",
+      "title": "新增 5 工具：OpenFGA/Gatekeeper 的 CANDIDATE_EVAL 與來源排除不一致；aliases 與 required_by 有誤",
+      "evidence": "tools[0:229] identical to r20 (0 field diffs, canonical hash equal), +5 named; policy-opa/cedar/cedarpy SUPPORT_ONLY (reasonable, not installed, NOT_RUN); policy-openfga/policy-gatekeeper CANDIDATE_EVAL despite source research decision excluding OpenFGA/Cerbos (resident service violates no-daemon boundary) and Gatekeeper (K8s admission only) — source L47,L53,L54, research-report L98; aliases policy-opa=['Open'] and policy-gatekeeper=['OPA']; all five required_by=REQ-AES-175..178 though REQ-175/176 do not require them and REQ-177 forbids runtime dependency",
+      "expectation": "Disposition and metadata faithfully reflect source decision; no implied adoption or required_by overstatement",
+      "recommendation": "Mark OpenFGA/Gatekeeper REJECTED or NOT_APPLICABLE for AES runtime with recorded reasons and update REQ-177/178/AC-368/test/docs; or if keeping CANDIDATE_EVAL, record SBB basis and r20-style candidate fields. Fix aliases and required_by."
+    },
+    {
+      "id": "NB-L2-03",
+      "severity": "NON_BLOCKING",
+      "title": "43 WP 的 write_scope 有 9 檔重疊；5 組重疊對在 DAG 中無依賴順序",
+      "evidence": "host_action_gate.py shared by WP-JH-01(T261) and WP-PP-09(T277); host_adapter.py shared by WP-05B(T265) and WP-PP-09; cli.py shared by WP-04B(T257), WP-PP-05(T273), WP-PP-12(T280); failure_family.py and round_guard.py shared by WP-02B(T250) and WP-PP-07(T275); convergence_receipt.py shared by WP-00B(T240) and WP-PP-11(T279); none of these pairs has a dependency ordering in dag.tsv",
+      "expectation": "Parallel execution cannot write the same file from two WPs concurrently",
+      "recommendation": "Add depends_on ordering edges for overlapping scopes or enforce write-scope mutex in dispatcher and validator; at minimum serialize JH-01/PP-09 and 05B/PP-09."
+    },
+    {
+      "id": "NB-L2-04",
+      "severity": "NON_BLOCKING",
+      "title": "AC-AES-349 預算超限寫 DENY，與 BUDGET_OVERRUN→ESCALATE_OWNER/HOLD 及 owner-facing clause 不一致；四路由→三態 grant 映射未明定",
+      "evidence": "AC-AES-349: dispatch 前 DENY; policy pack BUDGET_OVERRUN owner_facing=true safe_default STOP_AND_HOLD_FAIL_CLOSED; CR-R21-036 acceptance overrun produces owner-facing proposed clause; AC-AES-365 three states ALLOW/ESCALATE_HOLD/DENY_FORBID; PDP-CONTRACT lists 4 routings without mapping table",
+      "expectation": "Budget overrun routes to ESCALATE_HOLD (Owner exception) not DENY_FORBID; routing-to-grant mapping explicit",
+      "recommendation": "Reword AC-349 to HOLD/ESCALATE_HOLD; add mapping table to PDP-CONTRACT."
+    },
+    {
+      "id": "NB-L2-05",
+      "severity": "NON_BLOCKING",
+      "title": "PDP-CONTRACT Activation 措辭把 shadow 本身置於門檻之後，與 shadow-first/REQ-167 相反",
+      "evidence": "PDP-CONTRACT: Activation: enforcement/shadow per-class only after sealed evidence predicate >=30 samples... vs REQ-167/AC-338 shadow is default and activation predicate returns HOLD; research report L252 shadow-first",
+      "expectation": "Shadow always starts first (audit-only); only promotion to enforcement requires evidence threshold",
+      "recommendation": "Reword activation as enforcement activation (promotion out of shadow); document shadow default state and per-class flags/receipts."
+    },
+    {
+      "id": "NB-L2-06",
+      "severity": "NON_BLOCKING",
+      "title": "『5 件內容層預設』不是封閉 schema 欄位，AC-362 的 count 5 無法機械驗證",
+      "evidence": "schema has no content_defaults field; five items only in research-report section 9 mapped across classes/forbid/budget/amendment; validator and tests check only 14/14/4/18",
+      "expectation": "AC clauses are mechanically verifiable from artifacts",
+      "recommendation": "Reword AC-362 to reference concrete structures/citations, or add explicit content_defaults_adopted[] in a later schema revision."
+    },
+    {
+      "id": "NB-L2-07",
+      "severity": "NON_BLOCKING",
+      "title": "FULL-IMPLEMENTATION-CONTRACT completion predicate 有未定義的 all_131_r21_dag_tasks_or_wp_gates_done",
+      "evidence": "full_scope/FULL-IMPLEMENTATION-CONTRACT.json completion_predicate key all_131_r21_dag_tasks_or_wp_gates_done:true; actual r21 new DAG tasks = 50 (43 WP + 6 gate + FINAL T288), total 288; 131 undefined anywhere; builder line 1443 hard-codes; validator does not check this key",
+      "expectation": "Completion predicate names match actual countable task sets",
+      "recommendation": "Rename to explicit countable key and have validator check it against dag.tsv."
+    },
+    {
+      "id": "NB-L2-08",
+      "severity": "NON_BLOCKING",
+      "title": "自審 15/15 軸 covered 的表述超出 validator/66 負向突變的實際檢查範圍",
+      "evidence": "R21-NEGATIVE-TESTS.json 66 structural mutants (revision/source/scope/dag/case/wp/cr/policy-counts/schema/tools/digest/closure); none tests forbid predicate field completeness, WP-specific acceptance mapping, null-vs-hardcoded thresholds, write_scope overlap, or CANDIDATE_EVAL fidelity; R21-AUDIT-REPORT cites planned/NOT_STARTED ACs as evidence for feasibility/governance-overhead axes",
+      "expectation": "Audit wording distinguishes documented/planned coverage from behavior-verified coverage",
+      "recommendation": "Add limitation wording to R21-AUDIT-REPORT and add semantic mutators for the three blocking findings."
+    }
+  ],
+  "check_results": {
+    "a_policy_pack_v1_promotion": {
+      "schema_derived_from_closed_v02": "PASS_WITH_DRIFT_NOTE",
+      "schema_diff_leaf_count": 3,
+      "all_objects_closed": true,
+      "admitted_pack_valid_against_v1_schema": true,
+      "draft_pack_changed_values": 6,
+      "digest_recomputable": true,
+      "decision_classes": 14,
+      "auto_classes": 11,
+      "escalate_classes": 3,
+      "forbid_rules": 14,
+      "exception_classes": 4,
+      "terminology_entries": 18,
+      "content_defaults_countable_field": false,
+      "amendment_complete": true,
+      "hard_caps_all_null": true,
+      "non_null_numeric_thresholds_in_pack": ["rolling_window_hours=24", "approval_ttl_seconds_max=900", "max_pending_per_mission=3"],
+      "result": "PARTIAL_FAIL (BLK-L2-03; NB-L2-01,NB-L2-06)"
+    },
+    "b_policy_runtime_boundaries": {
+      "no_second_runtime_claim_honest": true,
+      "facts_predicate_closure": "FAIL (BLK-L2-01)",
+      "three_state_grant_mapping_defined": false,
+      "budget_overrun_owner_facing_consistent": false,
+      "shadow_pdp_separate_audit_only": "documented; wording defect (NB-L2-05)",
+      "host_enforcement_honest": true,
+      "opa_cedar_boundary_no_runtime_dependency": true,
+      "result": "FAIL (BLK-L2-01; NB-L2-04,NB-L2-05)"
+    },
+    "c_tools_234": {
+      "tool_count": 234,
+      "unique_ids": 234,
+      "r20_preserved_229_identical_all_fields": true,
+      "r20_dispositions_unchanged": true,
+      "new_tool_ids": ["policy-opa", "policy-cedar", "policy-cedarpy", "policy-openfga", "policy-gatekeeper"],
+      "md_rows": 234,
+      "md_vs_registry_disposition_mismatch": 0,
+      "version_pins_match_source_research": true,
+      "installed_claims_overstated": false,
+      "disposition_judgment": "3 SUPPORT_ONLY reasonable; 2 CANDIDATE_EVAL (OpenFGA, Gatekeeper) inconsistent with source exclusion; metadata defects (NB-L2-02)",
+      "result": "PASS_WITH_FINDINGS"
+    },
+    "d_owner_unattended_e2e_governance": {
+      "owner_count": 1,
+      "single_canonical_writer": "Main",
+      "owner_pending_decisions": 0,
+      "four_exceptions_consistent": "mostly; high-impact RELAX owner confirmation not assigned to one of four classes in pack (advisory)",
+      "unattended_autonomy_feasible": "design plausible; not verified; all 43 WPs NOT_STARTED",
+      "native_e2e_feasible": "plausible on existing seams; pending actual construction; budget caps null during G0 bootstrap is a risk",
+      "over_governance_finding": "no blocking over-governance; recommends not expanding gate rerun frequency pre-calibration",
+      "claim_boundaries_honest": true,
+      "write_scope_conflicts": "9 files overlap across WPs; 5 pairs unordered (NB-L2-03)",
+      "result": "PASS_WITH_FINDINGS"
+    }
+  },
+  "counts": {
+    "blocking": 3,
+    "non_blocking": 8
+  },
+  "subject_to_change_note": "r21 tree was rebuilt during this review (00:33-00:35, evidence files 00:40:58). Findings apply to snapshot r21_tree_digest=8d6470fa15d183165caaa44b5f5192bc356ba89a2882da373911d94e4b72558b. If r21 changes, re-run this lane.",
+  "review_actions": {
+    "modified_files": [
+      "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/lanes/L2-policy-tools/REPORT.md",
+      "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/lanes/L2-policy-tools/verdict.json"
+    ],
+    "ran_readonly": [
+      "python -B AMBP/r21/validation/validate_r21.py --root . -> PASS errors=[]",
+      "python -B -m pytest -q -p no:cacheprovider tests/test_ambp_r21_upgrade.py -> 6 passed",
+      "python -B json/jsonschema analysis scripts (no file writes) to check policy schema/pack diff, digest recomputation, tool registry preservation, DAG/gate closure, AC coverage keyword checks"
+    ],
+    "git_used": false,
+    "other_files_modified": false
+  }
+}

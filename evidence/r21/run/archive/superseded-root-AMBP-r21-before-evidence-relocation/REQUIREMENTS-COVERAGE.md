@@ -1,0 +1,28 @@
+# REQUIREMENTS COVERAGE — AMBP r21
+
+| Requirement | Priority | Phase | ACs | Tasks | WP/CR |
+|---|---|---|---|---|---|
+| REQ-AES-160 | P0 | R21 | AC-AES-316, AC-AES-317, AC-AES-318 | T239, T288 | 2 linked tasks |
+| REQ-AES-161 | P0 | R21 | AC-AES-319, AC-AES-320, AC-AES-321 | T239, T240 | 2 linked tasks |
+| REQ-AES-162 | P0 | R21 | AC-AES-322, AC-AES-323, AC-AES-324 | T239, T242 | 2 linked tasks |
+| REQ-AES-163 | P0 | R21 | AC-AES-325, AC-AES-326, AC-AES-327 | T288 | 1 linked tasks |
+| REQ-AES-164 | P0 | G0 | AC-AES-328, AC-AES-329, AC-AES-330 | T268, T288 | 2 linked tasks |
+| REQ-AES-165 | P0 | G0 | AC-AES-331, AC-AES-332, AC-AES-333 | T239, T240, T241, T242, T253, T264, T267, T279, T282 | 9 linked tasks |
+| REQ-AES-166 | P1 | G1 | AC-AES-334, AC-AES-335, AC-AES-336 | T243, T244, T245, T246, T283 | 5 linked tasks |
+| REQ-AES-167 | P1 | G1 | AC-AES-337, AC-AES-338, AC-AES-339 | T247, T248, T278, T283, T287 | 5 linked tasks |
+| REQ-AES-168 | P1 | G2 | AC-AES-340, AC-AES-341, AC-AES-342 | T249, T250, T251, T252, T284 | 5 linked tasks |
+| REQ-AES-169 | P1 | G0-G4 | AC-AES-343, AC-AES-344, AC-AES-345 | T262, T284, T286 | 3 linked tasks |
+| REQ-AES-170 | P1 | G0/G2/G4 | AC-AES-346, AC-AES-347, AC-AES-348 | T261, T284, T286 | 3 linked tasks |
+| REQ-AES-171 | P1 | G0/G2/G3/G4 | AC-AES-349, AC-AES-350, AC-AES-351 | T263, T284, T285, T286 | 4 linked tasks |
+| REQ-AES-172 | P2 | G3-G4 | AC-AES-352, AC-AES-353, AC-AES-354 | T260, T285, T286 | 3 linked tasks |
+| REQ-AES-173 | P2 | G3 | AC-AES-355, AC-AES-356, AC-AES-357 | T254, T255, T285 | 3 linked tasks |
+| REQ-AES-174 | P2 | G4-G5 | AC-AES-358, AC-AES-359, AC-AES-360 | T256, T257, T258, T259, T265, T286 | 6 linked tasks |
+| REQ-AES-175 | P0 | G0 | AC-AES-361, AC-AES-362, AC-AES-363 | T268, T269, T270, T271, T279 | 5 linked tasks |
+| REQ-AES-176 | P1 | G0-G4 | AC-AES-364, AC-AES-365, AC-AES-366 | T268, T269, T270, T271, T272, T273, T274, T275, T276, T277, T280 | 11 linked tasks |
+| REQ-AES-177 | P1 | G1/G4/G5 | AC-AES-367, AC-AES-368, AC-AES-369 | T278, T287 | 2 linked tasks |
+| REQ-AES-178 | P0 | G0 | AC-AES-370, AC-AES-371, AC-AES-372 | T240, T264, T279 | 3 linked tasks |
+| REQ-AES-179 | P0 | G0 | AC-AES-373, AC-AES-374, AC-AES-375 | T239, T260 | 2 linked tasks |
+| REQ-AES-180 | P1 | G0-G5 | AC-AES-376, AC-AES-377, AC-AES-378 | T239, T261, T262, T263, T288 | 5 linked tasks |
+| REQ-AES-181 | P0 | G0 | AC-AES-379, AC-AES-380, AC-AES-381 | T239, T269, T282 | 3 linked tasks |
+| REQ-AES-182 | P0 | G5 | AC-AES-382, AC-AES-383, AC-AES-384 | T266, T281, T288 | 3 linked tasks |
+| REQ-AES-183 | P0 | G5 | AC-AES-385, AC-AES-386, AC-AES-387 | T280, T288 | 2 linked tasks |

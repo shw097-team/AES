@@ -1,0 +1,12 @@
+# PDP / PEP CONTRACT — pushed by AMBP r21
+
+- **Policy evaluator:** pure deterministic lookup with closed schemas; no network, no LLM verdict authority, no second runtime.
+- **Inputs (facts):** supplied by wrapper/PIP and closed in facts_model: action_kind, target_scope, change_class, reversibility, externality, target_paths, sole_copy, evidence, budget, egress_class (PUBLIC/PRIVATE/UNKNOWN), audit_core_bypass (boolean), optional intent_conflict/note. Missing any predicate-referenced field is INTERNAL_REMEDIATION/HOLD, never silent false.
+- **Outputs:** `RUN_AUTO`, `STOP_FORBIDDEN`, `ESCALATE_OWNER` (only four exception classes), `INTERNAL_REMEDIATION` (missing facts/evidence; owner_facing=false); every decision emits `AES_POLICY_DECISION_V1` fields: decision_id, seq, mission/task/lane/step, policy id/version/digest, class/rule, verdict, exception class, owner_facing, obligations, input_digest, prev_receipt_hash, reason, digest.
+- **Chain:** genesis prev hash 64 zeros; next prev = previous receipt_digest; tamper/seq gap/invalid digest/unknown field fails closed.
+- **Enforcement boundary:** CLI-governed loop-step wrapper + host pre-tool gate if available; missing host hook => `HOST_NOT_ENFORCEABLE`; never claim unbypassable.
+- **Routing map:** RUN_AUTO -> ALLOW; STOP_FORBIDDEN -> DENY_FORBID; ESCALATE_OWNER -> ESCALATE_HOLD; INTERNAL_REMEDIATION -> ESCALATE_HOLD/internal hold. BUDGET_OVERRUN is owner-facing ESCALATE_HOLD, not DENY_FORBID, with zero further side effects.
+- **Shadow-first activation:** shadow_router and shadow_pdp always start audit-only. Promotion to enforcement reads policy `activation_model`; tunable sample/cycle thresholds are null + PENDING_G0. Fixed safety invariants are high-severity false-allow/false-negative=0, historical high-risk replay 100%, unexplained disagreement=0.
+- **Receipt families:** AES_POLICY_DECISION_V1, CLAIM_RECEIPT_V1, AES_GATE_DECISION_V1, AES_STOP_DECISION_V1, RuntimeFeedbackEnvelopeV1, CONVERGENCE_RECEIPT_V1 are distinct and digest-linked.
+- **Closure definitions:** ENFORCEMENT_CLOSURE = wrapper/host actually executed eligible steps with receipts; ACCEPTANCE_CLOSURE = outcome predicate + claim receipt + fresh FSAR; neither implies the other.
+- **Policy digest:** `policy_pack_digest = SHA256(canonical policy pack)` = `95f3faf4ea033a4fbb82faba74609aec6f221aba6f4fbe52be9195f7ed015938`; AES_CHECK_SPEC_V1 `policy_digest = SHA256(policy_pack_digest||routing_digest||oracle_digest||severity_policy_digest)`, kept separate from historical anchors.

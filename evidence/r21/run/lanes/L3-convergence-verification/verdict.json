@@ -1,0 +1,173 @@
+{
+  "lane": "L3-convergence-verification",
+  "role": "read-only parallel review",
+  "revision_reviewed": "2026.12.27-r21-fullstack-convergence-owner-policy-construction",
+  "verdict": "REJECT",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "reviewed_snapshot": {
+    "r21_tree_digest": "8d6470fa15d183165caaa44b5f5192bc356ba89a2882da373911d94e4b72558b",
+    "r21_tree_file_count": 82,
+    "self_check_receipt_digest": "4962a64e35e48f4d7b7aed0b699253876fe6fe3677071e73da12758a0507d6b7",
+    "workspace": "C:\\Projects\\Agent_Workspace\\AES_Workspace",
+    "reviewed_path": "AES/AMBP/r21",
+    "note": "Concurrent main-agent writes were observed during review; findings apply to this snapshot. REPORT.md and verdict.json are the only files written by this lane."
+  },
+  "summary": "來源 WP 骨架（29 convergence + 14 policy）、r20 保留、policy schema、bundle strict、intent ledger 與 31 個來源原檔 hash 檢查通過；但 G0-G5 排序/phase、72 個 oracle test 擁有權、WP-specific acceptance 綁定、full-scope machine predicate、scope validator、negative runbook、full pytest 與 gate-level policy binding 共有 8 個 blocking findings，不能 ACCEPT 為最終可執行施工定案。",
+  "counts_checked": {
+    "requirements": 183,
+    "dag_tasks": 288,
+    "acceptance_cases": 387,
+    "r21_new_requirements": 24,
+    "r21_new_dag": 50,
+    "r21_new_acceptance": 72,
+    "convergence_wps": 29,
+    "policy_wps": 14,
+    "total_wps": 43,
+    "tools": 234,
+    "source_manifest_files": 31,
+    "negative_mutants_receipted": 66
+  },
+  "blocking_findings": [
+    {
+      "id": "BLK-01",
+      "title": "G0–G5 未形成順序 DAG，WP-03A 同時被要求 G0/G3，WP-05B phase 與 gate 不一致",
+      "evidence": [
+        "governance/GATE-TASKS.tsv: T283–T287 均無前一 GATE-Gn 依賴；只有 T288 依賴六個 gate",
+        "sources.json#REQ-AES-165 / WORKSTREAMS.tsv#R21-06 / IMPLEMENTATION-ENTRY.md G0 列要求 WP-03A(T253) 在 G0，但 WP-COVERAGE.tsv 為 G3、T253 依賴 T245(G1)、GATE-G0 不依賴 T253",
+        "WP-05B(T265) g_phase=G4 但只在 GATE-G5；IMPLEMENTATION-ENTRY G4 列漏 T263"
+      ],
+      "required_fix": "釐清 WP-03A 階段並修正全部投影；加入 gate-to-gate 順序依賴或 validator phase predicate；統一 WP-05B phase 與 gate 歸屬"
+    },
+    {
+      "id": "BLK-02",
+      "title": "全部 72 個新 AC 的 oracle test node 指向不存在的 tests/test_ambp_r21_construction.py，且無 WP write scope 擁有",
+      "evidence": [
+        "full_scope/oracle-lock.json 72/72 test_node = tests/test_ambp_r21_construction.py::test_ac_aes_*",
+        "acceptance/cases.tsv 與 sources.json 72 個新 AC verification 全部指向同一不存在檔案",
+        "T239–T281 的 122 個 write_scope 條目中沒有任何一項包含 tests/test_ambp_r21_construction.py；現有 tests/test_ambp_r21_upgrade.py 不是這些 oracle nodes"
+      ],
+      "required_fix": "把 oracle test 檔指派給具名 WP/task write_scope，或把 72 個 test nodes 分派並同步重生成 oracle-lock/sources/acceptance/traceability"
+    },
+    {
+      "id": "BLK-03",
+      "title": "43 WP 共用 13 組 AC triplet，多個 WP 核心來源驗收未被 AC/oracle 涵蓋，WP-05B 驗收被弱化",
+      "evidence": [
+        "WP-03A chore lane、WP-05A 三地矩陣只綁 AC-331/332/333，三 AC 不含其核心驗收",
+        "WP-06A private eval 與 WP-PP-13 red-team 只綁 AC-382/383/384，不含 pass^k/false-completion/private eval/red-team 驗收",
+        "WP-PP-09 host PEP、WP-PP-12 CLI explain/plain language 只綁 AC-364/365/366，不含其核心驗收",
+        "WP-05B CR-REGISTER acceptance 要求 no-Codex 下完成 read-only plan+doctor+sample loop，但 AC-360 只要求回報 UNKNOWN/HOST_NOT_ENFORCEABLE",
+        "WP-04A/04C/04D/00B/00C 多項來源 acceptance 未完整出現在 assigned AC"
+      ],
+      "required_fix": "為每個 WP 來源 acceptance 綁定可執行 AC/test node，補回被弱化/漏接條文並加 negative check"
+    },
+    {
+      "id": "BLK-04",
+      "title": "FULL-IMPLEMENTATION-CONTRACT completion_predicate 含與 50 個 r21 tasks 矛盾的 131",
+      "evidence": [
+        "full_scope/FULL-IMPLEMENTATION-CONTRACT.json: all_131_r21_dag_tasks_or_wp_gates_done",
+        "同檔 required_r21_task_ids=43、required_gate_task_ids=6、final_task_id=1，合計 50",
+        "R21-CLOSURE-RECEIPT.json#new_dag=50；validator 未檢查該 predicate key"
+      ],
+      "required_fix": "移除 131，改為可由 43 WP tasks + 6 gates + T288 推導的機器 predicate，並加入 validator/negative test"
+    },
+    {
+      "id": "BLK-05",
+      "title": "r21 scope validator PASS 繞過 runtime authority-path 檢查；GAP-004 的修復無 WP write scope",
+      "evidence": [
+        "validate_r21.py 呼叫 full_scope.validate_scope_contract(scope) 未傳 root=repo",
+        "以 root=repo 實測回傳 AUTHORITY_PATH_NOT_APPROVED（現行 _is_governance_ref allowlist 無 AMBP/r21/OWNER-AUTHORIZATION-2026-12-27.md）",
+        "無 root 模式不解析 owner_authority_ref/source_manifest_ref；validator 亦未檢查這兩個 ref 欄位，negative harness 無此 mutation",
+        "GAP-R21-004 說 WP-00D/WP-05A 必須加 r21 support，但 T242/T264 write_scope 均不含 AES/src/aes/full_scope.py 或 authority allowlist"
+      ],
+      "required_fix": "以 root=repo 真正驗證 scope/authority，指派 full_scope/allowlist 的 additive 修復給具名 WP write scope 與 AC，不將 pending 狀態記為 scope/oracle PASS，並補 ref-path negative mutant"
+    },
+    {
+      "id": "BLK-06",
+      "title": "IMPLEMENTATION-ENTRY negative harness 自檢命令無法執行",
+      "evidence": [
+        "IMPLEMENTATION-ENTRY.md: python -B AMBP\\r21\\validation\\validate_r21_negative.py --root .",
+        "實際執行 exit 2: validate_r21_negative.py: error: unrecognized arguments: --root .（腳本只接受 --out）"
+      ],
+      "required_fix": "移除 --root . 或給 negative harness 加 --root，並重跑保存 raw receipt"
+    },
+    {
+      "id": "BLK-07",
+      "title": "full pytest 不是全綠，audit report 的 full pytest 宣稱過度",
+      "evidence": [
+        "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/pytest-aes-full.txt 完成至 100%，short summary 有 9 個 FAILED",
+        "6 個 r10/r11/r12 loop-audit/trust-anchor failures 顯示 ANCHOR_CANDIDATE_MISMATCH / SUBJECT_TREE_DIGEST_MISMATCH；另 1 個 ANCHOR_PYCACHE_PRESENT（可能由測試/審查環境 __pycache__ 觸發，不列核心產品證據）；2 個 PA ACL AES_VERIFY_GRANT_UNTRUSTED",
+        "R21-AUDIT-REPORT.md 整合/升級回歸列宣稱 full pytest suite，但未內嵌 pytest raw receipt，且 r21 tree 無該 log",
+        "targeted tests/test_ambp_r21_upgrade.py 為 6 passed，但不能替代 full suite"
+      ],
+      "required_fix": "處理 additive r21 tree 與 r20 anchor subject digest 的整合回歸、清理 pycache/ACL 環境問題，取得真正 full pytest green 並保存 raw receipt；在此之前不得宣稱 full suite PASS"
+    },
+    {
+      "id": "BLK-08",
+      "title": "policy integration map 的 gate-level rule_id/class_id/default_verdict 綁定缺失，AES_CHECK_SPEC_V1.policy_digest/PolicyBundleV1 未綁 WP/AC",
+      "evidence": [
+        "來源 INTEGRATION_MAP.md §6.1：每道 AMBP gate 必須引用 rule_id + 預設答案(class_id/verdict)，缺失 fail-closed 不編入",
+        "GATE-TASKS.tsv、dag.tsv 的 T282–T288 無任何 rule_id/class_id/default_verdict/policy_ref 欄位或驗收",
+        "POLICY-CROSSWALK.tsv 與 WP coverage 亦無 gate-level policy binding；AES_CHECK_SPEC_V1.policy_digest 與 PolicyBundleV1 只出現於衝突決議/來源文字，未出現在任何 WP acceptance_cases/oracle"
+      ],
+      "required_fix": "在 gate contract 加必填 policy_rule_id/decision_class_id/default_verdict 與 digest binding，fail-closed validator；把 AES_CHECK_SPEC_V1.policy_digest 合成與 PolicyBundleV1 schema 指派到具體 WP/AC/test node"
+    }
+  ],
+  "non_blocking_findings": [
+    {
+      "id": "NB-01",
+      "title": "R21-DECISION-RECORDS 只有 errata_count/root_cause_count，無 12 errata/11 root causes 逐條明細與採納位置",
+      "evidence": "governance/R21-DECISION-RECORDS.json 沒有 errata/root_causes 陣列；AC-AES-328 要求逐條列出；validator 只比對兩個 count"
+    },
+    {
+      "id": "NB-02",
+      "title": "validator/negative harness 未覆蓋 gate table divergence、scope ref path、131 predicate、oracle test 存在性與 WP AC 對應等盲點",
+      "evidence": "validate_r21.py 不比較 GATE-TASKS.tsv depends_on 與 dag.tsv；validate_scope_contract 無 root；validator 未檢查 completion_predicate 的 131 key、WP acceptance_cases 對應與 oracle test node 存在性"
+    },
+    {
+      "id": "NB-03",
+      "title": "24 條新 REQ 共用同一組泛用 source_refs；WORKSTREAMS.tsv R21 rows 與 TRACEABILITY task 集合不一致（代表 task 單列）",
+      "evidence": "TRACEABILITY.tsv 新 REQ source_refs 皆為同 5 個 HANDOFF/UPGRADE_BACKLOG/OWNER-AUTHORIZATION 路徑；WORKSTREAMS.tsv R21-06=T239，requirement 165 tasks=T239,T240,T241,T242,T253,T264,T267,T279,T282"
+    },
+    {
+      "id": "NB-04",
+      "title": "18 個新 AC 未出現在任何 gate/final 的 acceptance 欄位，只存在於 dependency task acceptance；驗收遞迴契約未明定",
+      "evidence": "AC-319..324, AC-361..366, AC-370..375 不在 GATE-G0..G5/T288 acceptance 欄位；validator 未檢查 gate acceptance 與 dependency task acceptance 聯集"
+    },
+    {
+      "id": "NB-05",
+      "title": "R21-AUDIT-REPORT 證據多為泛稱，缺少 r21 內 receipt 路徑/SHA-256",
+      "evidence": "R21-AUDIT-REPORT.md 整合/升級回歸列只寫 r20 pin receipt, pytest log；r21 evidence 目錄無 pytest raw log"
+    },
+    {
+      "id": "NB-06",
+      "title": "Policy schema title 宣稱所有 object level 封閉，但 decision_class allOf[0].if 子 schema 未設 additionalProperties:false",
+      "evidence": "policy_pack.schema.json $defs.decision_class.allOf[0].if 無 additionalProperties:false；pack 仍通過 JSON Schema 0 errors，屬描述/結構衛生"
+    },
+    {
+      "id": "NB-07",
+      "title": "R21-SELF-CHECK 是 baseline admission 自檢，不代表 43 WP 的實作/驗收測試已存在",
+      "evidence": "R21-SELF-CHECK.json 僅驗 metadata/digests 與 6 個 baseline tests；all 43 WP 仍 NOT_STARTED，GAP-R21-001 已記錄，但需避免摘要誤讀為產品已測試"
+    }
+  ],
+  "positive_checks": [
+    "29 convergence + 14 policy WP 的 ID/title/depends_on_wp/g_phase 對來源 UPGRADE_BACKLOG 差異 0；CR-REGISTER acceptance 文字對來源差異 0",
+    "288 DAG task IDs 唯一、T239–T288 無缺口、無 unknown dependency、無 cycle；43 WP tasks 均在 T288 祖先集合；GATE-TASKS 與 dag 依賴目前一致",
+    "r20 validator PASS；r20 tree/sources/bundle pins 保持不變；r21 目標 snapshot 的 r21_tree_digest 與 MIRROR-SYNC 一致",
+    "validate_r21.py --root . 於快照回傳 PASS / errors=[]（但 scope 檢查有 BLK-05 bypass）",
+    "policy_pack.v1.0.admitted.json 通過封閉 JSON Schema（jsonschema 0 errors）、14 classes / 14 forbids / 4 exception classes / 18 terminology；hard caps 全 null、values_adopted=false；v0.2 draft 到 admitted 僅 status/version/effective/authority 文字變更",
+    "bundle strict compiler validate_bundle_v1(require_intent=True) PASS（6 members、288 DAG tasks、VERIFIED_INTENT_BOUND）；verify_bundle PASS",
+    "intent ledger / TRUSTED-PINS 驗證 PASS（ledger_digest=023ac76a663611ea43dd0233b0d1b56390831c0d1a4ff725f1e0e53ab596a1bf）",
+    "R21-NEGATIVE-TESTS.json 收據記錄 66/66 mutants rejected，腳本 catalog 含 66 個唯一 mutant；本 lane 抽核邏輯但未重跑全部 66 個 mutant",
+    "targeted tests/test_ambp_r21_upgrade.py 實跑 6 passed",
+    "R21-SOURCE-MANIFEST 31 個來源原檔存在且 bytes/SHA-256 與 manifest 0 missing / 0 mismatch；r21_tools=234 = r20 229 保留 + 5 policy differential/candidate"
+  ],
+  "checks_failed": [
+    "full pytest raw log 9 FAILED（6 anchor/subject-digest regression、2 PA ACL environment；另 1 個 pycache hygiene 可環境觸發、不作核心證據）",
+    "IMPLEMENTATION-ENTRY negative harness command --root . exit 2 unrecognized arguments",
+    "full_scope.validate_scope_contract(scope, root=AES) 回傳 AUTHORITY_PATH_NOT_APPROVED",
+    "oracle-lock 72 test_node 指向不存在的 tests/test_ambp_r21_construction.py，無 WP write_scope owner",
+    "FULL-IMPLEMENTATION-CONTRACT completion_predicate 的 all_131_r21_dag_tasks_or_wp_gates_done 與 50 個 r21 tasks 矛盾"
+  ],
+  "report_path": "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/lanes/L3-convergence-verification/REPORT.md"
+}

@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "kind": "AES_R21_SESSION_DAG",
+  "goal_id": "G-AES-AMBP-R21-FULLSTACK-UPGRADE-20261227",
+  "nodes": [
+    {
+      "id": "P00",
+      "depends_on": [],
+      "status": "DONE"
+    },
+    {
+      "id": "P01",
+      "depends_on": [
+        "P00"
+      ],
+      "status": "DONE"
+    },
+    {
+      "id": "P02",
+      "depends_on": [
+        "P01"
+      ],
+      "status": "DONE"
+    },
+    {
+      "id": "P03",
+      "depends_on": [
+        "P02"
+      ],
+      "status": "DONE"
+    },
+    {
+      "id": "P04",
+      "depends_on": [
+        "P03"
+      ],
+      "status": "DONE"
+    },
+    {
+      "id": "P05",
+      "depends_on": [
+        "P04"
+      ],
+      "status": "DONE"
+    },
+    {
+      "id": "P06",
+      "depends_on": [
+        "P05"
+      ],
+      "status": "DONE"
+    },
+    {
+      "id": "P07",
+      "depends_on": [
+        "P06"
+      ],
+      "status": "DONE"
+    },
+    {
+      "id": "P08",
+      "depends_on": [
+        "P07"
+      ],
+      "status": "IN_PROGRESS"
+    },
+    {
+      "id": "P09",
+      "depends_on": [
+        "P08"
+      ],
+      "status": "IN_PROGRESS"
+    }
+  ],
+  "edges": [
+    {
+      "from": "P00",
+      "to": "P01"
+    },
+    {
+      "from": "P01",
+      "to": "P02"
+    },
+    {
+      "from": "P02",
+      "to": "P03"
+    },
+    {
+      "from": "P03",
+      "to": "P04"
+    },
+    {
+      "from": "P04",
+      "to": "P05"
+    },
+    {
+      "from": "P05",
+      "to": "P06"
+    },
+    {
+      "from": "P06",
+      "to": "P07"
+    },
+    {
+      "from": "P07",
+      "to": "P08"
+    },
+    {
+      "from": "P08",
+      "to": "P09"
+    }
+  ],
+  "stop_rules": {
+    "max_review_rounds": 3,
+    "same_family_blocking_escalate_at": 2,
+    "unknown_or_blocked_fail_closed": true
+  },
+  "status": "IN_PROGRESS",
+  "claim_ceiling": "TEST_ENV_ONLY"
+}

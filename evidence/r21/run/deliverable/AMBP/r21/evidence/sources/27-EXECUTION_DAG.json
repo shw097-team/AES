@@ -1,0 +1,820 @@
+{
+  "schema": "aes.convergence.execution_dag.v1",
+  "generated_at": "2026-12-26T21:25:29+08:00",
+  "goal_id": "G-AES-CONVERGENCE-LINK-OPT-20261226",
+  "note": "Planning DAG only; not an execution grant. Runtime admission remains Owner-gated.",
+  "nodes": [
+    {
+      "id": "WP-00A",
+      "priority": "P0",
+      "phase": [
+        "Wave 0"
+      ],
+      "depends_on": [],
+      "status": "PROPOSED",
+      "acceptance_count": 3,
+      "owner_decision_required": true
+    },
+    {
+      "id": "WP-00B",
+      "priority": "P0",
+      "phase": [
+        "Wave 0",
+        "Wave 5"
+      ],
+      "depends_on": [
+        "WP-00A"
+      ],
+      "status": "PROPOSED",
+      "acceptance_count": 3,
+      "owner_decision_required": false
+    },
+    {
+      "id": "WP-00C",
+      "priority": "P0",
+      "phase": [
+        "Wave 0"
+      ],
+      "depends_on": [],
+      "status": "PROPOSED",
+      "acceptance_count": 3,
+      "owner_decision_required": true
+    },
+    {
+      "id": "WP-00D",
+      "priority": "P0",
+      "phase": [
+        "Wave 0"
+      ],
+      "depends_on": [],
+      "status": "PROPOSED",
+      "acceptance_count": 3,
+      "owner_decision_required": true
+    },
+    {
+      "id": "WP-01A",
+      "priority": "P1",
+      "phase": [
+        "Wave 1"
+      ],
+      "depends_on": [
+        "WP-00B"
+      ],
+      "status": "PROPOSED",
+      "acceptance_count": 3,
+      "owner_decision_required": false
+    },
+    {
+      "id": "WP-01B",
+      "priority": "P1",
+      "phase": [
+        "Wave 1"
+      ],
+      "depends_on": [
+        "WP-01A"
+      ],
+      "status": "PROPOSED",
+      "acceptance_count": 4,
+      "owner_decision_required": false
+    },
+    {
+      "id": "WP-01C",
+      "priority": "P1",
+      "phase": [
+        "Wave 1"
+      ],
+      "depends_on": [
+        "WP-01A",
+        "WP-01B",
+        "WP-00D"
+      ],
+      "status": "PROPOSED",
+      "acceptance_count": 4,
+      "owner_decision_required": true
+    },
+    {
+      "id": "WP-01D",
+      "priority": "P1",
+      "phase": [
+        "Wave 1"
+      ],
+      "depends_on": [
+        "WP-01B"
+      ],
+      "status": "PROPOSED",
+      "acceptance_count": 3,
+      "owner_decision_required": false
+    },
+    {
+      "id": "WP-01E1",
+      "priority": "P1",
+      "phase": [
+        "Wave 1",
+        "Wave 5"
+      ],
+      "depends_on": [
+        "WP-00B"
+      ],
+      "status": "PROPOSED",
+      "acceptance_count": 3,
+      "owner_decision_required": false
+    },
+    {
+      "id": "WP-01E2",
+      "priority": "P1",
+      "phase": [
+        "Wave 1"
+      ],
+      "depends_on": [
+        "WP-01C",
+        "WP-01E1"
+      ],
+      "status": "PROPOSED",
+      "acceptance_count": 3,
+      "owner_decision_required": true
+    },
+    {
+      "id": "WP-02A",
+      "priority": "P1",
+      "phase": [
+        "Wave 2"
+      ],
+      "depends_on": [
+        "WP-01A"
+      ],
+      "status": "PROPOSED",
+      "acceptance_count": 3,
+      "owner_decision_required": false
+    },
+    {
+      "id": "WP-02B",
+      "priority": "P1",
+      "phase": [
+        "Wave 2"
+      ],
+      "depends_on": [
+        "WP-00B",
+        "WP-02A"
+      ],
+      "status": "PROPOSED",
+      "acceptance_count": 3,
+      "owner_decision_required": false
+    },
+    {
+      "id": "WP-02C",
+      "priority": "P1",
+      "phase": [
+        "Wave 2"
+      ],
+      "depends_on": [
+        "WP-02A"
+      ],
+      "status": "PROPOSED",
+      "acceptance_count": 3,
+      "owner_decision_required": true
+    },
+    {
+      "id": "WP-02D",
+      "priority": "P1",
+      "phase": [
+        "Wave 2"
+      ],
+      "depends_on": [
+        "WP-02A",
+        "WP-01E1"
+      ],
+      "status": "PROPOSED",
+      "acceptance_count": 3,
+      "owner_decision_required": false
+    },
+    {
+      "id": "WP-03A",
+      "priority": "P2",
+      "phase": [
+        "Wave 3"
+      ],
+      "depends_on": [
+        "WP-01C",
+        "WP-00B"
+      ],
+      "status": "PROPOSED",
+      "acceptance_count": 3,
+      "owner_decision_required": true
+    },
+    {
+      "id": "WP-03B",
+      "priority": "P2",
+      "phase": [
+        "Wave 3"
+      ],
+      "depends_on": [
+        "WP-00D",
+        "WP-03A"
+      ],
+      "status": "PROPOSED",
+      "acceptance_count": 3,
+      "owner_decision_required": false
+    },
+    {
+      "id": "WP-03C",
+      "priority": "P2",
+      "phase": [
+        "Wave 3"
+      ],
+      "depends_on": [
+        "WP-00D"
+      ],
+      "status": "PROPOSED",
+      "acceptance_count": 3,
+      "owner_decision_required": false
+    },
+    {
+      "id": "WP-04A",
+      "priority": "P2",
+      "phase": [
+        "Wave 4"
+      ],
+      "depends_on": [
+        "WP-00B"
+      ],
+      "status": "PROPOSED",
+      "acceptance_count": 3,
+      "owner_decision_required": true
+    },
+    {
+      "id": "WP-04B",
+      "priority": "P2",
+      "phase": [
+        "Wave 4"
+      ],
+      "depends_on": [
+        "WP-00B"
+      ],
+      "status": "PROPOSED",
+      "acceptance_count": 3,
+      "owner_decision_required": false
+    },
+    {
+      "id": "WP-04C",
+      "priority": "P2",
+      "phase": [
+        "Wave 4"
+      ],
+      "depends_on": [
+        "WP-00B"
+      ],
+      "status": "PROPOSED",
+      "acceptance_count": 3,
+      "owner_decision_required": true
+    },
+    {
+      "id": "WP-04D",
+      "priority": "P2",
+      "phase": [
+        "Wave 4"
+      ],
+      "depends_on": [
+        "WP-00B"
+      ],
+      "status": "PROPOSED",
+      "acceptance_count": 3,
+      "owner_decision_required": false
+    },
+    {
+      "id": "WP-04E",
+      "priority": "P2",
+      "phase": [
+        "Wave 4"
+      ],
+      "depends_on": [
+        "WP-00D",
+        "WP-03C"
+      ],
+      "status": "PROPOSED",
+      "acceptance_count": 3,
+      "owner_decision_required": true
+    },
+    {
+      "id": "WP-JH-01",
+      "priority": "P1",
+      "phase": [
+        "G0",
+        "G2",
+        "G4"
+      ],
+      "depends_on": [
+        "WP-00B",
+        "WP-02A"
+      ],
+      "status": "PROPOSED",
+      "acceptance_count": 3,
+      "owner_decision_required": true
+    },
+    {
+      "id": "WP-JF-01",
+      "priority": "P1",
+      "phase": [
+        "G0",
+        "G1",
+        "G2",
+        "G4"
+      ],
+      "depends_on": [
+        "WP-00B",
+        "WP-02A",
+        "WP-02D"
+      ],
+      "status": "PROPOSED",
+      "acceptance_count": 3,
+      "owner_decision_required": true
+    },
+    {
+      "id": "WP-JS-01",
+      "priority": "P1",
+      "phase": [
+        "G0",
+        "G2",
+        "G3",
+        "G4"
+      ],
+      "depends_on": [
+        "WP-00B",
+        "WP-02B"
+      ],
+      "status": "PROPOSED",
+      "acceptance_count": 3,
+      "owner_decision_required": true
+    },
+    {
+      "id": "WP-05A",
+      "priority": "P0",
+      "phase": [
+        "Wave 0"
+      ],
+      "depends_on": [
+        "WP-00D"
+      ],
+      "status": "PROPOSED",
+      "acceptance_count": 3,
+      "owner_decision_required": true
+    },
+    {
+      "id": "WP-05B",
+      "priority": "P3",
+      "phase": [
+        "Wave 4"
+      ],
+      "depends_on": [
+        "WP-00D"
+      ],
+      "status": "PROPOSED",
+      "acceptance_count": 3,
+      "owner_decision_required": true
+    },
+    {
+      "id": "WP-06A",
+      "priority": "P3",
+      "phase": [
+        "Wave 5"
+      ],
+      "depends_on": [
+        "WP-01E1",
+        "WP-04A"
+      ],
+      "status": "PROPOSED",
+      "acceptance_count": 3,
+      "owner_decision_required": true
+    },
+    {
+      "id": "WP-07A",
+      "priority": "P3",
+      "phase": [
+        "Wave 0"
+      ],
+      "depends_on": [
+        "WP-00A"
+      ],
+      "status": "PROPOSED",
+      "acceptance_count": 3,
+      "owner_decision_required": true
+    },
+    {
+      "id": "GATE-G0",
+      "priority": "GATE",
+      "phase": "gate",
+      "depends_on": [
+        "WP-00A",
+        "WP-00B",
+        "WP-00C",
+        "WP-00D",
+        "WP-05A"
+      ],
+      "status": "PROPOSED",
+      "purpose": "CURRENT baseline, additive read-only wrapper, CI/release enforcement, telemetry and verification matrix verified"
+    },
+    {
+      "id": "GATE-G1",
+      "priority": "GATE",
+      "phase": "gate",
+      "depends_on": [
+        "WP-01C",
+        "WP-01E2"
+      ],
+      "status": "PROPOSED",
+      "purpose": "shadow router calibrated, false negatives per severity approved"
+    },
+    {
+      "id": "GATE-G2",
+      "priority": "GATE",
+      "phase": "gate",
+      "depends_on": [
+        "WP-02A",
+        "WP-02B",
+        "WP-02C",
+        "WP-02D",
+        "WP-JH-01",
+        "WP-JF-01",
+        "WP-JS-01"
+      ],
+      "status": "PROPOSED",
+      "purpose": "closed schema, family/severity/property plus Dynamic Harness, Runtime Feedback and Stopping Rules contracts verified; no new runtime"
+    },
+    {
+      "id": "GATE-G3",
+      "priority": "GATE",
+      "phase": "gate",
+      "depends_on": [
+        "WP-03A",
+        "WP-03B",
+        "WP-03C"
+      ],
+      "status": "PROPOSED",
+      "purpose": "claims/registry/chore policy enforced"
+    },
+    {
+      "id": "GATE-G4",
+      "priority": "GATE",
+      "phase": "gate",
+      "depends_on": [
+        "WP-04A",
+        "WP-04B",
+        "WP-04C",
+        "WP-04D",
+        "WP-04E"
+      ],
+      "status": "PROPOSED",
+      "purpose": "links measured and improved without correctness regression"
+    },
+    {
+      "id": "GATE-G5",
+      "priority": "GATE",
+      "phase": "gate",
+      "depends_on": [
+        "WP-06A"
+      ],
+      "status": "PROPOSED",
+      "purpose": "private eval baseline recorded; descriptive only"
+    }
+  ],
+  "edges": [
+    {
+      "from": "WP-00A",
+      "to": "WP-00B",
+      "type": "requires"
+    },
+    {
+      "from": "WP-00B",
+      "to": "WP-01A",
+      "type": "requires"
+    },
+    {
+      "from": "WP-01A",
+      "to": "WP-01B",
+      "type": "requires"
+    },
+    {
+      "from": "WP-01A",
+      "to": "WP-01C",
+      "type": "requires"
+    },
+    {
+      "from": "WP-01B",
+      "to": "WP-01C",
+      "type": "requires"
+    },
+    {
+      "from": "WP-00D",
+      "to": "WP-01C",
+      "type": "requires"
+    },
+    {
+      "from": "WP-01B",
+      "to": "WP-01D",
+      "type": "requires"
+    },
+    {
+      "from": "WP-00B",
+      "to": "WP-01E1",
+      "type": "requires"
+    },
+    {
+      "from": "WP-01C",
+      "to": "WP-01E2",
+      "type": "requires"
+    },
+    {
+      "from": "WP-01E1",
+      "to": "WP-01E2",
+      "type": "requires"
+    },
+    {
+      "from": "WP-01A",
+      "to": "WP-02A",
+      "type": "requires"
+    },
+    {
+      "from": "WP-00B",
+      "to": "WP-02B",
+      "type": "requires"
+    },
+    {
+      "from": "WP-02A",
+      "to": "WP-02B",
+      "type": "requires"
+    },
+    {
+      "from": "WP-02A",
+      "to": "WP-02C",
+      "type": "requires"
+    },
+    {
+      "from": "WP-02A",
+      "to": "WP-02D",
+      "type": "requires"
+    },
+    {
+      "from": "WP-01E1",
+      "to": "WP-02D",
+      "type": "requires"
+    },
+    {
+      "from": "WP-01C",
+      "to": "WP-03A",
+      "type": "requires"
+    },
+    {
+      "from": "WP-00B",
+      "to": "WP-03A",
+      "type": "requires"
+    },
+    {
+      "from": "WP-00D",
+      "to": "WP-03B",
+      "type": "requires"
+    },
+    {
+      "from": "WP-03A",
+      "to": "WP-03B",
+      "type": "requires"
+    },
+    {
+      "from": "WP-00D",
+      "to": "WP-03C",
+      "type": "requires"
+    },
+    {
+      "from": "WP-00B",
+      "to": "WP-04A",
+      "type": "requires"
+    },
+    {
+      "from": "WP-00B",
+      "to": "WP-04B",
+      "type": "requires"
+    },
+    {
+      "from": "WP-00B",
+      "to": "WP-04C",
+      "type": "requires"
+    },
+    {
+      "from": "WP-00B",
+      "to": "WP-04D",
+      "type": "requires"
+    },
+    {
+      "from": "WP-00D",
+      "to": "WP-04E",
+      "type": "requires"
+    },
+    {
+      "from": "WP-03C",
+      "to": "WP-04E",
+      "type": "requires"
+    },
+    {
+      "from": "WP-00B",
+      "to": "WP-JH-01",
+      "type": "requires"
+    },
+    {
+      "from": "WP-02A",
+      "to": "WP-JH-01",
+      "type": "requires"
+    },
+    {
+      "from": "WP-00B",
+      "to": "WP-JF-01",
+      "type": "requires"
+    },
+    {
+      "from": "WP-02A",
+      "to": "WP-JF-01",
+      "type": "requires"
+    },
+    {
+      "from": "WP-02D",
+      "to": "WP-JF-01",
+      "type": "requires"
+    },
+    {
+      "from": "WP-00B",
+      "to": "WP-JS-01",
+      "type": "requires"
+    },
+    {
+      "from": "WP-02B",
+      "to": "WP-JS-01",
+      "type": "requires"
+    },
+    {
+      "from": "WP-00D",
+      "to": "WP-05A",
+      "type": "requires"
+    },
+    {
+      "from": "WP-00D",
+      "to": "WP-05B",
+      "type": "requires"
+    },
+    {
+      "from": "WP-01E1",
+      "to": "WP-06A",
+      "type": "requires"
+    },
+    {
+      "from": "WP-04A",
+      "to": "WP-06A",
+      "type": "requires"
+    },
+    {
+      "from": "WP-00A",
+      "to": "WP-07A",
+      "type": "requires"
+    },
+    {
+      "from": "WP-00A",
+      "to": "GATE-G0",
+      "type": "requires"
+    },
+    {
+      "from": "WP-00B",
+      "to": "GATE-G0",
+      "type": "requires"
+    },
+    {
+      "from": "WP-00C",
+      "to": "GATE-G0",
+      "type": "requires"
+    },
+    {
+      "from": "WP-00D",
+      "to": "GATE-G0",
+      "type": "requires"
+    },
+    {
+      "from": "WP-05A",
+      "to": "GATE-G0",
+      "type": "requires"
+    },
+    {
+      "from": "WP-01C",
+      "to": "GATE-G1",
+      "type": "requires"
+    },
+    {
+      "from": "WP-01E2",
+      "to": "GATE-G1",
+      "type": "requires"
+    },
+    {
+      "from": "WP-02A",
+      "to": "GATE-G2",
+      "type": "requires"
+    },
+    {
+      "from": "WP-02B",
+      "to": "GATE-G2",
+      "type": "requires"
+    },
+    {
+      "from": "WP-02C",
+      "to": "GATE-G2",
+      "type": "requires"
+    },
+    {
+      "from": "WP-02D",
+      "to": "GATE-G2",
+      "type": "requires"
+    },
+    {
+      "from": "WP-JH-01",
+      "to": "GATE-G2",
+      "type": "requires"
+    },
+    {
+      "from": "WP-JF-01",
+      "to": "GATE-G2",
+      "type": "requires"
+    },
+    {
+      "from": "WP-JS-01",
+      "to": "GATE-G2",
+      "type": "requires"
+    },
+    {
+      "from": "WP-03A",
+      "to": "GATE-G3",
+      "type": "requires"
+    },
+    {
+      "from": "WP-03B",
+      "to": "GATE-G3",
+      "type": "requires"
+    },
+    {
+      "from": "WP-03C",
+      "to": "GATE-G3",
+      "type": "requires"
+    },
+    {
+      "from": "WP-04A",
+      "to": "GATE-G4",
+      "type": "requires"
+    },
+    {
+      "from": "WP-04B",
+      "to": "GATE-G4",
+      "type": "requires"
+    },
+    {
+      "from": "WP-04C",
+      "to": "GATE-G4",
+      "type": "requires"
+    },
+    {
+      "from": "WP-04D",
+      "to": "GATE-G4",
+      "type": "requires"
+    },
+    {
+      "from": "WP-04E",
+      "to": "GATE-G4",
+      "type": "requires"
+    },
+    {
+      "from": "WP-06A",
+      "to": "GATE-G5",
+      "type": "requires"
+    }
+  ],
+  "critical_path": [
+    "WP-00A",
+    "WP-00B",
+    "WP-01A",
+    "WP-01B",
+    "WP-01C",
+    "WP-03A",
+    "WP-03B",
+    "GATE-G3"
+  ],
+  "next_decision_sequence": [
+    "WP-00C",
+    "WP-00D",
+    "WP-00A",
+    "WP-00B",
+    "WP-05A",
+    "WP-01A",
+    "WP-01B",
+    "WP-01C",
+    "WP-01E1",
+    "WP-01E2",
+    "WP-02A",
+    "WP-02B",
+    "WP-02C",
+    "WP-JH-01",
+    "WP-JS-01",
+    "WP-02D",
+    "WP-JF-01"
+  ]
+}

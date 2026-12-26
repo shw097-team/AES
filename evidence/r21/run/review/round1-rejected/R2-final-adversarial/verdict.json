@@ -1,0 +1,93 @@
+{
+  "verdict": "REJECT",
+  "blocking_findings": [
+    {
+      "id": "R3-B01",
+      "severity": "BLOCKING",
+      "title": "Normative source-summary/invariant obligations in dedicated ACs contradict the admitted Owner-policy model and decision records",
+      "evidence": [
+        "AES/evidence/r21/AMBP/r21/evidence/R21-SOURCE-OBLIGATIONS.json:5 declares every source WP summary/scope, invariant, metric and acceptance clause normative and mandatory in its dedicated AC expected text and oracle.",
+        "AES/evidence/r21/AMBP/r21/sources.json#acceptance_cases[AC-AES-394] (and acceptance/cases.tsv#AC-AES-394) requires as a normative source-summary obligation: at least 2 release cycles or 30 change samples and Owner approval before enabling AFFECTED/LIGHT.",
+        "AES/evidence/r21/AMBP/r21/sources.json#acceptance_cases[AC-AES-397] contains both 'uncalibrated activation_model thresholds keep shadow/HOLD; not an Owner engineering question' and normative source statements '30 samples or 2 release cycles ... can propose Owner activation' and 'Activation beyond shadow is a separate Owner decision'.",
+        "AES/evidence/r21/AMBP/r21/sources.json#acceptance_cases[AC-AES-416] requires item-by-item Owner authorization before cleaning non-tracked regenerable non-evidence copies.",
+        "AES/evidence/r21/AMBP/r21/policy/policy_pack.v1.0.admitted.json sets activation_model.tunable_thresholds.release_cycles/sample_count to null, states Owner is not asked engineering questions, and allows Owner contact only for the four exception classes.",
+        "AES/evidence/r21/AMBP/r21/governance/R21-DECISION-RECORDS.json#D3 says promotion uses the sealed evidence predicate and policy activation_model, not a separate Owner decision; C-03 says tier activation uses the sealed evidence predicate, not an Owner question; C-02/D5 permits auto-hygiene only for non-tracked regenerable non-evidence copies.",
+        "AES/evidence/r21/AMBP/r21/acceptance/cases.tsv#AC-AES-339 requires rejecting unmeasured activation parameters hardcoded as 30/2."
+      ],
+      "impact": "A future oracle cannot enforce one normative clause without violating another: enforcing Owner approval conflicts with the admitted policy, Owner model, C-03 and D3; omitting it violates the embedded source obligations and R21-SOURCE-OBLIGATIONS.json. The acceptance text is therefore contradictory and not directly constructible.",
+      "required_fix": "Mark superseded source summary/invariant clauses explicitly non-normative provenance (or remove them from operative dedicated expected/oracle text) while retaining raw source strings for provenance; alternatively amend policy/decisions (requiring re-admission). Add validator and negative coverage that rejects normative source obligations conflicting with admitted Owner authority, then regenerate all scope/oracle/bundle/mirror/self-check/negative/delivery digests and receipts."
+    }
+  ],
+  "non_blocking_findings": [
+    {
+      "id": "N-R3-01",
+      "severity": "NON_BLOCKING",
+      "title": "Process TASKS.md statuses are stale",
+      "evidence": "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/TASKS.md still shows M02=IN_PROGRESS and M03..M11=PENDING despite completed delivery/evidence receipts.",
+      "recommendation": "Update the process task ledger before closeout; this is outside the sealed subject."
+    },
+    {
+      "id": "N-R3-02",
+      "severity": "NON_BLOCKING",
+      "title": "Forbid category validator still does not pin every rule's category",
+      "evidence": "AES/evidence/r21/AMBP/r21/validation/validate_r21.py enforces allowed membership, distribution and exact mappings for FB-01/FB-08/FB-09, with all-ACTION and FB-08 negative mutants, but does not prohibit a distribution-preserving swap among the other rules. The current pack is correct: ACTION 8, SEVERITY 4, AMENDMENT 1, CLAIM 1.",
+      "recommendation": "Pin every forbid rule to its expected category and add permutation mutants as validator hardening."
+    }
+  ],
+  "reviewed_subject_digest": "370a177520cf5fc9390909c7a3f6722497425b7c6e3b1479025f57a25c5804a1",
+  "reviewed_subject_ref": "AES/evidence/r21/AMBP/r21",
+  "commands_run": [
+    {
+      "cmd": "python -B evidence\\r21\\AMBP\\r21\\validation\\validate_r21.py --root .",
+      "cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES",
+      "exit_code": 0,
+      "result": "ok=true, status=PASS, errors=[], counts 183 REQ/288 DAG/441 AC/183 trace/43 WPs/234 tools/126 oracle cases, receipt_digest=0f8c2eeea31ea3d215600505b484aee38c15386f9c1722f2e399f9d61ebfc934"
+    },
+    {
+      "cmd": "python -B -m pytest -v -o addopts=\"\" -p no:cacheprovider evidence\\r21\\tests\\test_ambp_r21_upgrade.py",
+      "cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES",
+      "exit_code": 0,
+      "result": "7 passed in 0.88s"
+    },
+    {
+      "cmd": "inline python -B SHA-256/tree-digest audit of AES/evidence/r21/AMBP/r21",
+      "cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace",
+      "exit_code": 0,
+      "result": "present=92, counted=89, digest=370a177520cf5fc9390909c7a3f6722497425b7c6e3b1479025f57a25c5804a1"
+    },
+    {
+      "cmd": "inline python -B source-obligation, decision-record, tool-registry, projection, policy-schema, receipt, manifest and delivery-manifest audits",
+      "cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace",
+      "exit_code": 0,
+      "result": "all mechanical hashes/counts matched; blocking contradiction found in embedded source summary/invariant obligations versus admitted Owner policy"
+    }
+  ],
+  "evidence_refs": [
+    "AES/evidence/r21/AMBP/r21/R21-SELF-CHECK.json",
+    "AES/evidence/r21/AMBP/r21/R21-NEGATIVE-TESTS.json",
+    "AES/evidence/r21/AMBP/r21/MIRROR-SYNC.json",
+    "AES/evidence/r21/AMBP/r21/evidence/R21-SOURCE-OBLIGATIONS.json",
+    "AES/evidence/r21/AMBP/r21/evidence/R21-GAP-REGISTER.json",
+    "AES/evidence/r21/AMBP/r21/evidence/R21-CLOSURE-RECEIPT.json",
+    "AES/evidence/r21/AMBP/r21/evidence/R21-SOURCE-MANIFEST.json",
+    "AES/evidence/r21/AMBP/r21/sources.json",
+    "AES/evidence/r21/AMBP/r21/acceptance/cases.tsv",
+    "AES/evidence/r21/AMBP/r21/governance/WP-ACCEPTANCE-MATRIX.tsv",
+    "AES/evidence/r21/AMBP/r21/governance/WP-COVERAGE.tsv",
+    "AES/evidence/r21/AMBP/r21/governance/R21-DECISION-RECORDS.json",
+    "AES/evidence/r21/AMBP/r21/governance/R21-DECISION-RECORDS.tsv",
+    "AES/evidence/r21/AMBP/r21/policy/policy_pack.v1.0.admitted.json",
+    "AES/evidence/r21/AMBP/r21/policy/POLICY-BUNDLE-V1.json",
+    "AES/evidence/r21/AMBP/r21/policy/GATE-POLICY-BINDINGS.json",
+    "AES/evidence/r21/AMBP/r21/TOOLCHAIN-REGISTRY.json",
+    "AES/evidence/r21/AMBP/r21/full_scope/FULL-IMPLEMENTATION-CONTRACT.json",
+    "AES/evidence/r21/AMBP/r21/full_scope/CONVERGENCE-OUTCOME-METRICS.json",
+    "AES/evidence/r21/AMBP/r21/full_scope/oracle-lock.json",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/EVIDENCE-RECEIPTS.json",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/pytest-receipts.json",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/pytest-aes-full.txt",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/pytest-r21.txt",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/delivery/delivery-manifest.json",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/delivery/SHA256SUMS.txt"
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "verdict": "REJECT",
+  "blocking_findings": [
+    {
+      "id": "R1-BLK-01",
+      "severity": "BLOCKING",
+      "title": "AC-AES-329 的決策狀態封閉集合與 D1–D6 實際 status 矛盾，且 validator 以較弱的 startswith 檢查掩蓋",
+      "evidence": [
+        "AES/evidence/r21/AMBP/r21/acceptance/cases.tsv#AC-AES-329 與 sources.json 同名 AC 要求：所有 decision 狀態為 ADOPTED_BY_AI_UNDER_OWNER_AUTHORIZATION 或 ADOPTED_BY_POLICY。",
+        "AC-AES-329 的 oracle node 為 tests/test_policy_pin.py::test_ac_aes_329，已列入 full_scope/oracle-lock.json，且屬 FULL-IMPLEMENTATION-CONTRACT.json 的 all_126_new_acceptance_cases_pass 必過集合。",
+        "governance/R21-DECISION-RECORDS.json#d1_d6 的 status 實為 ADOPTED_D_ERRATA_AND_CG_CR_PLAN、ADOPTED_CURRENT_FENCE_DECISION、ADOPTED_POLICY_PREDICATE、ADOPTED_FULL_LINK_IMPLEMENTATION、ADOPTED_POLICY_HYGIENE_SAFETY、ADOPTED_JIT_WP_SCOPE；R21-DECISION-RECORDS.tsv 同樣保留。",
+        "validation/validate_r21.py:629-631 只檢查 status.startswith('ADOPTED_')，故 errors=[]；negative mutants 只把 D2 改成 PENDING，未檢查封閉狀態集合。",
+        "受審樹內除 decision JSON/TSV 本身外，無任何文件宣告這 6 個主題化 status 是 AC-329 的合法例外。"
+      ],
+      "impact": "未來若忠實依 AC-329 建立必過 oracle，D1–D6 會使測試失敗；若測試放寬，則是弱化已准入 acceptance。由於 all_126_new_acceptance_cases_pass=true 是 FINAL-FULL-CLOSE 硬條件，驗收閉環目前不可達。",
+      "required_fix": "以新 additive revision 統一契約：建議將 D1–D6 status 正規化為 ADOPTED_BY_AI_UNDER_OWNER_AUTHORIZATION，另存主題化 resolution_code/topic；同步 JSON/TSV、sources/cases、scope/oracle、bundle/mirror/closure digests，並新增非法 status 的 negative mutant。若改 AC-329，必須明示變更已准入 acceptance、完整重封並重新獨立審查。"
+    }
+  ],
+  "non_blocking_findings": [
+    {
+      "id": "R1-NB-01",
+      "severity": "NON_BLOCKING",
+      "title": "研究 evidence 目錄保留舊版 build-r21-latest.json 與 r21-self-check-latest.json",
+      "evidence": "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/build-r21-latest.json 與 r21-self-check-latest.json 仍載舊 387 AC/82 files 與舊 digest；但 EVIDENCE-RECEIPTS.json 指向最終 441 AC/87 files 的 subject receipt，最終 R21-SELF-CHECK.json、R21-NEGATIVE-TESTS.json、r21-negative-latest.json 與本次重跑/重算一致。",
+      "recommendation": "移到 archive 或標 SUPERSEDED，避免與最終自檢混淆。"
+    },
+    {
+      "id": "R1-NB-02",
+      "severity": "NON_BLOCKING",
+      "title": "GATE-POLICY-BINDINGS.json 的 policy_bundle_ref 指向 policy pack 而非 PolicyBundleV1",
+      "evidence": "7 筆 gate_bindings 的 policy_bundle_ref 均為 evidence/r21/AMBP/r21/policy/policy_pack.v1.0.admitted.json；實際存在 policy/POLICY-BUNDLE-V1.json。必要之 rule_id/class_id/default_verdict/policy_digest/formula 均已存在並由 validator 檢查，PolicyBundleV1 另由 AC-441 綁定 WP-JH-01。",
+      "recommendation": "將欄位更名為 policy_pack_ref，或改指 PolicyBundleV1 並加入 validator 檢查。"
+    }
+  ],
+  "reviewed_subject_digest": "936bac522cfb909c0d2d9de3f066ebfd97c9622aaf2e0fc67ba4eebe024df6dc",
+  "commands_run": [
+    "cwd=C:/Projects/Agent_Workspace/AES_Workspace/AES; python -B evidence\\r21\\AMBP\\r21\\validation\\validate_r21.py --root . -> exit 0; ok=true, status=PASS, errors=[], receipt_digest=76c42d34672af978cbfaed208e39839ad43b3dc87f2648dd6c6bd9724255bdc9",
+    "read-only Python: recompute r21 tree over EXCLUDED_TREE {MIRROR-SYNC.json,R21-SELF-CHECK.json,R21-NEGATIVE-TESTS.json,R21-INDEPENDENT-REVIEW.json} -> 87 files, digest=936bac522cfb909c0d2d9de3f066ebfd97c9622aaf2e0fc67ba4eebe024df6dc; physical files=90",
+    "read-only Python: load validate_r21.py via importlib, call validate(AES) and compare object to R21-SELF-CHECK.json -> equal=true; runtime_scope_validation.ok=false, errors=[AUTHORITY_PATH_NOT_APPROVED]",
+    "read-only Python: recompute r20 tree/sources pins and compare sources prefix -> r20 tree digest=988ba7e40ba3a9d359763beaa1c21c3f71498945f89e5f665888bdfd28f0a053 (59 digest-scoped files); r20 sources SHA-256=2cba42baae6034b10ed6c1d4b30266b963f9ba7d6bcba6a7fd1d784ea1d10e2a; r20 prefix preserved=true",
+    "read-only Python: parse acceptance/cases.tsv, sources.json, oracle-lock.json, WP-COVERAGE.tsv, WP-ACCEPTANCE-MATRIX.tsv, CR-REGISTER.tsv, dag.tsv, WP-PHASE-PROJECTION.json -> 183 REQ/288 DAG/441 AC; 43 WPs; 126 oracle nodes owned; 43 dedicated AC clauses covered; 3 write-scope overlaps ordered",
+    "read-only Python: validate policy_pack.v1.0.admitted.json with jsonschema Draft202012Validator and schema self-check -> 0 errors; all object schemas additionalProperties=false; pack digest=95f3faf4ea033a4fbb82faba74609aec6f221aba6f4fbe52be9195f7ed015938",
+    "read-only Python: compare R21-DECISION-RECORDS.json/TSV and source 23-RCA_MATRIX.json -> 16 conflicts, 6 D decisions, 12 errata, 11 root causes, 45 TSV rows; all reason/scope/rollback/adopted refs present; D1-D6 status set mismatch AC-AES-329 found",
+    "read-only Python: count raw pytest logs and SHA-256 -> pytest-aes-full.txt dot=554, s=3, F/E/x/X=0, exit_file=0, sha256=443222906cebad05adb0828ff9c5359ad0ef4185074d1aea236fa5e57775290b; pytest-r21.txt dot=6, s=0, exit_file=0, sha256=45bfa02eb2bcc205181c91eac5bc5d585a911d72bcfda4459f29db25af6b48c9",
+    "read-only Python: compare R21-NEGATIVE-TESTS.json with research/evidence/r21-negative-latest.json and validate_r21_negative.py MUTATIONS -> 93/93 unique mutation names and expected errors match; receipt_digest=141214da62416c8404f317b84f99c1ca54deed57192f92dca4c64f17033b8ed6",
+    "cwd=C:/Projects/Agent_Workspace/AES_Workspace/AES; python -B evidence\\r21\\AMBP\\r21\\validation\\validate_r21_negative.py --help -> exit 0; usage only accepts [-h] [--out OUT]",
+    "read-only Python: compare evidence subject and research deliverable mirror -> 90/90 files byte-identical"
+  ],
+  "evidence_refs": [
+    "AES/evidence/r21/AMBP/r21/validation/validate_r21.py",
+    "AES/evidence/r21/AMBP/r21/R21-SELF-CHECK.json",
+    "AES/evidence/r21/AMBP/r21/R21-NEGATIVE-TESTS.json",
+    "AES/evidence/r21/AMBP/r21/MIRROR-SYNC.json",
+    "AES/evidence/r21/AMBP/r21/sources.json",
+    "AES/evidence/r21/AMBP/r21/dag.tsv",
+    "AES/evidence/r21/AMBP/r21/TRACEABILITY.tsv",
+    "AES/evidence/r21/AMBP/r21/acceptance/cases.tsv",
+    "AES/evidence/r21/AMBP/r21/governance/WP-COVERAGE.tsv",
+    "AES/evidence/r21/AMBP/r21/governance/CR-REGISTER.tsv",
+    "AES/evidence/r21/AMBP/r21/governance/GATE-TASKS.tsv",
+    "AES/evidence/r21/AMBP/r21/governance/WP-PHASE-PROJECTION.json",
+    "AES/evidence/r21/AMBP/r21/governance/WP-ACCEPTANCE-MATRIX.tsv",
+    "AES/evidence/r21/AMBP/r21/governance/R21-DECISION-RECORDS.json",
+    "AES/evidence/r21/AMBP/r21/governance/R21-DECISION-RECORDS.tsv",
+    "AES/evidence/r21/AMBP/r21/full_scope/FULL-IMPLEMENTATION-CONTRACT.json",
+    "AES/evidence/r21/AMBP/r21/full_scope/oracle-lock.json",
+    "AES/evidence/r21/AMBP/r21/full_scope/scope.json",
+    "AES/evidence/r21/AMBP/r21/policy/policy_pack.v1.0.admitted.json",
+    "AES/evidence/r21/AMBP/r21/policy/policy_pack.schema.json",
+    "AES/evidence/r21/AMBP/r21/policy/POLICY-BUNDLE-V1.json",
+    "AES/evidence/r21/AMBP/r21/policy/GATE-POLICY-BINDINGS.json",
+    "AES/evidence/r21/AMBP/r21/policy/PDP-CONTRACT.md",
+    "AES/evidence/r21/AMBP/r21/evidence/R21-GAP-REGISTER.json",
+    "AES/evidence/r21/AMBP/r21/evidence/R21-AUDIT-REPORT.md",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/pytest-aes-full.txt",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/pytest-r21.txt",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/pytest-receipts.json",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/r21-negative-latest.json",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/pytest-aes-full.exit.txt",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/evidence/pytest-r21.exit.txt",
+    "research/aes-owner-policy-pack-2026-12-26/HANDOFF.md",
+    "research/aes-convergence-link-optimization-2026-12-26/HANDOFF.md",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/lanes/L1-source-intent/REPORT.md",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/lanes/L2-policy-tools/REPORT.md",
+    "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/lanes/L3-convergence-verification/REPORT.md"
+  ]
+}

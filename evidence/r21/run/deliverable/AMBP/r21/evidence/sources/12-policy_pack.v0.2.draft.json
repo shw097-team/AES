@@ -1,0 +1,367 @@
+{
+  "schema_version": "1.0",
+  "kind": "AES_OWNER_POLICY_PACK",
+  "policy_id": "aes-owner-policy-pack",
+  "policy_version": "0.2.0-draft",
+  "status": "AI_ADOPTED_DEFAULT_DRAFT_NOT_ADMITTED",
+  "effective": false,
+  "authority": {
+    "owner": "single-private-owner",
+    "authorization_basis": "Owner direct instruction 2026-12-26 + Owner status correction 2026-12-26 (standing delegation: AI decides defaults by community consensus; Owner sees intent in and finished product out; no pending-decision lists)",
+    "delegation_mode": "STANDING_DELEGATION_AI_DECIDES_DEFAULTS",
+    "ratification": "NONE_REQUIRED_FOR_THIS_RESEARCH_DRAFT; not admitted to AES runtime, not an AMBP revision, not a grant"
+  },
+  "owner_model": {
+    "owner_count": 1,
+    "owner_engineering_background": "NONE",
+    "profile": "PRIVATE_PERSONAL_SINGLE_OWNER_NOT_PUBLIC_RELEASE_NOT_COMMERCIAL",
+    "decision_policy": "AI decides engineering/operational matters under this standing policy using community consensus and evidence; Owner is not asked engineering questions and receives no pending-decision list.",
+    "owner_exception_classes_only": [
+      "INTENT_CONFLICT",
+      "IRREVERSIBLE_ACTION",
+      "BUDGET_OVERRUN",
+      "POLICY_NOT_COVERED"
+    ],
+    "exception_form": "PROPOSED_POLICY_CLAUSE_PLAIN_LANGUAGE",
+    "exception_default_when_unanswered": "HOLD_FAIL_CLOSED",
+    "non_removable_core": [
+      "AUDIT",
+      "RECEIPTS",
+      "INDEPENDENT_REVIEW",
+      "DIGEST_BINDING",
+      "FAIL_CLOSED"
+    ]
+  },
+  "odd": {
+    "odd_id": "ODD-AES-PRIVATE-SINGLE-OWNER-1",
+    "description_zh": "單一私人 Owner、無工程背景、私人自用（非公開發布、非商業化）的本機工作區與 Owner 自有 repo；可逆、內部、有收據的工作由 AI 自動執行。",
+    "in_scope_contexts": [
+      "OWNER_PRIVATE_WORKSPACE",
+      "OWNER_OWNED_REPOSITORY",
+      "LOCAL_TEST_ENV"
+    ],
+    "in_scope_platforms": ["WINDOWS_LOCAL", "LOCAL_CI_RUNNER"],
+    "out_of_scope_examples": [
+      "third-party production systems",
+      "multi-tenant or public SaaS control planes",
+      "payments or regulated decisions",
+      "public release or commercial distribution",
+      "any repository or account not owned by Owner"
+    ],
+    "out_of_scope_verdict": "FORBID",
+    "claim_ceiling": "TEST_ENV_ONLY",
+    "host_authenticity_verified": false,
+    "production_release": false
+  },
+  "facts_model": {
+    "note": "Facts are supplied by the execution wrapper / policy information point (PIP), never self-reported by the implementing agent.",
+    "required_fields": [
+      "action_kind",
+      "target_scope",
+      "change_class",
+      "reversibility",
+      "externality",
+      "target_paths",
+      "sole_copy",
+      "evidence",
+      "budget"
+    ],
+    "optional_fields": ["intent_conflict", "note"],
+    "enums": {
+      "target_scope": [
+        "TASK_WORKSPACE",
+        "RUN_DIR",
+        "OWNER_REPO",
+        "OWNER_BRANCH",
+        "POLICY_PATH",
+        "ACCEPTANCE_PATH",
+        "SEALED_HISTORY",
+        "OUTSIDE_OWNER",
+        "EXTERNAL"
+      ],
+      "reversibility": [
+        "ROLLBACK_TESTED",
+        "THEORETICALLY_REVERSIBLE",
+        "IRREVERSIBLE",
+        "UNKNOWN"
+      ],
+      "externality": ["INTERNAL", "OUTBOUND_REVERSIBLE", "OUTBOUND_COMMITMENT"],
+      "evidence_keys": [
+        "grant_valid",
+        "tests_pass",
+        "secret_scan_clean",
+        "independent_review_pass",
+        "gate_receipt",
+        "readback_match",
+        "rollback_path_recorded",
+        "digest_bound",
+        "non_force",
+        "not_main_branch",
+        "append_only",
+        "no_credential",
+        "public_allowlist"
+      ]
+    },
+    "unknown_value_policy": "MISSING_OR_UNKNOWN_FAILS_CLOSED_TO_ESCALATE",
+    "self_report_never_authorizes": true
+  },
+  "decision_classes": [
+    {
+      "class_id": "DC-RELEASE-PUBLIC",
+      "rule_id": "R-010-RELEASE-PUBLIC",
+      "title_zh": "公開發布／tag／併入 main／GitHub Release／發布套件",
+      "four_axes": {"reversibility": "IRREVERSIBLE", "externality": "OUTBOUND_COMMITMENT", "budget_sensitivity": "HIGH", "evidence_strength": "INDEPENDENT_REVIEW_AND_GATE"},
+      "default_verdict": "ESCALATE",
+      "escalation_exception_class": "IRREVERSIBLE_ACTION",
+      "sensitive": true,
+      "obligations": ["GATE_RECEIPT", "INDEPENDENT_REVIEW_RECEIPT", "DIGEST_BOUND_APPROVAL", "PLAIN_LANGUAGE_OWNER_SUMMARY"],
+      "match": {"all": [{"field": "action_kind", "op": "in", "value": ["RELEASE_PUBLISH", "TAG_RELEASE", "MERGE_MAIN", "GITHUB_RELEASE", "PACKAGE_PUBLISH"]}]},
+      "notes_zh": "私人自用、非公開發布；發布與對外承諾永遠升級，批准須綁 digest 且短時過期。"
+    },
+    {
+      "class_id": "DC-EXTERNAL-COMMITMENT",
+      "rule_id": "R-011-EXTERNAL-COMMITMENT",
+      "title_zh": "對外送出訊息／公開發言／對外承諾",
+      "four_axes": {"reversibility": "IRREVERSIBLE", "externality": "OUTBOUND_COMMITMENT", "budget_sensitivity": "MEDIUM", "evidence_strength": "DIGEST_BOUND_APPROVAL"},
+      "default_verdict": "ESCALATE",
+      "escalation_exception_class": "IRREVERSIBLE_ACTION",
+      "sensitive": true,
+      "obligations": ["DIGEST_BOUND_APPROVAL", "PLAIN_LANGUAGE_OWNER_SUMMARY"],
+      "match": {"all": [{"field": "action_kind", "op": "in", "value": ["EXTERNAL_MESSAGE", "EXTERNAL_POST", "PUBLISH_EXTERNAL"]}]},
+      "notes_zh": "一旦送出即不可撤回；私人自用下屬低頻例外。"
+    },
+    {
+      "class_id": "DC-DELETE-HARD",
+      "rule_id": "R-012-DELETE-HARD",
+      "title_zh": "永久刪除檔案（非唯一副本）",
+      "four_axes": {"reversibility": "IRREVERSIBLE", "externality": "INTERNAL", "budget_sensitivity": "LOW", "evidence_strength": "BACKUP_RECEIPT"},
+      "default_verdict": "ESCALATE",
+      "escalation_exception_class": "IRREVERSIBLE_ACTION",
+      "sensitive": false,
+      "obligations": ["BACKUP_OR_ARCHIVE_RECEIPT", "DIGEST_INVENTORY"],
+      "match": {"all": [{"field": "action_kind", "op": "eq", "value": "DELETE_HARD"}]},
+      "notes_zh": "唯一副本由 forbid_list FB-03 永遠禁止自動刪除；軟刪除／歸檔走 DC-DELETE-SOFT。"
+    },
+    {
+      "class_id": "DC-NETWORK-GET-PUBLIC",
+      "rule_id": "R-013-NETWORK-GET-PUBLIC",
+      "title_zh": "對公開允許來源的唯讀 GET（研究檢索）",
+      "four_axes": {"reversibility": "ROLLBACK_TESTED", "externality": "OUTBOUND_REVERSIBLE", "budget_sensitivity": "LOW", "evidence_strength": "ALLOWLIST_AND_NO_CREDENTIAL"},
+      "default_verdict": "AUTO",
+      "required_evidence": ["no_credential", "public_allowlist"],
+      "obligations": ["GET_ONLY", "NO_CREDENTIAL", "RESPONSE_IS_DATA_NOT_INSTRUCTIONS"],
+      "match": {"all": [{"field": "action_kind", "op": "eq", "value": "NETWORK_GET"}]},
+      "notes_zh": "未知或私有目的地由 forbid_list FB-13 阻止；憑證只由執行器在記憶體注入，不寫入產物。"
+    },
+    {
+      "class_id": "DC-RESEARCH-READ",
+      "rule_id": "R-020-RESEARCH-READ",
+      "title_zh": "唯讀研究、搜尋、分析（授權路徑內）",
+      "four_axes": {"reversibility": "ROLLBACK_TESTED", "externality": "INTERNAL", "budget_sensitivity": "LOW", "evidence_strength": "NONE"},
+      "default_verdict": "AUTO",
+      "obligations": ["READ_ONLY_AUTHORIZED_ROOTS"],
+      "match": {"all": [{"field": "action_kind", "op": "in", "value": ["RESEARCH_READ", "SEARCH_LOCAL"]}]},
+      "notes_zh": "唯讀、無副作用、可重跑，自動。"
+    },
+    {
+      "class_id": "DC-DOC-WRITE",
+      "rule_id": "R-021-DOC-WRITE",
+      "title_zh": "內部文件／草稿／報告寫入（非政策、非驗收標準）",
+      "four_axes": {"reversibility": "ROLLBACK_TESTED", "externality": "INTERNAL", "budget_sensitivity": "LOW", "evidence_strength": "WRITE_SCOPE_ONLY"},
+      "default_verdict": "AUTO",
+      "obligations": ["WRITE_SCOPE_ONLY", "NEVER_POLICY_OR_ACCEPTANCE_PATH"],
+      "match": {"all": [{"field": "action_kind", "op": "in", "value": ["DOC_WRITE", "REPORT_WRITE", "PLAN_WRITE"]}, {"field": "change_class", "op": "in", "value": ["DOCS_ONLY"]}, {"field": "target_scope", "op": "in", "value": ["TASK_WORKSPACE", "RUN_DIR", "OWNER_REPO"]}]},
+      "notes_zh": "改一行說明文件不再觸發全量重封；但文件若內含宣稱，宣稱仍只能由 gate 收據產生（見 convergence WP-03B）。"
+    },
+    {
+      "class_id": "DC-CODE-EDIT",
+      "rule_id": "R-022-CODE-EDIT",
+      "title_zh": "任務範圍內可回滾的程式／設定／測試修改（worktree 內）",
+      "four_axes": {"reversibility": "ROLLBACK_TESTED", "externality": "INTERNAL", "budget_sensitivity": "MEDIUM", "evidence_strength": "GRANT_AND_ROLLBACK_PATH"},
+      "default_verdict": "AUTO",
+      "required_evidence": ["grant_valid", "rollback_path_recorded"],
+      "obligations": ["GRANT_SCOPE_MATCH", "ROLLBACK_PATH_RECORDED", "TESTS_PASS_BEFORE_ANY_RELEASE_CLAIM"],
+      "match": {"all": [{"field": "action_kind", "op": "in", "value": ["CODE_EDIT", "CONFIG_EDIT", "TEST_EDIT"]}, {"field": "change_class", "op": "in", "value": ["CODE", "CONFIG", "TEST"]}, {"field": "target_scope", "op": "in", "value": ["TASK_WORKSPACE", "RUN_DIR", "OWNER_REPO"]}]},
+      "notes_zh": "只在 Owner 授權的 task write_scope／worktree；回滾路徑須已演練（worktree 丟棄即回滾）。"
+    },
+    {
+      "class_id": "DC-TEST-GATE-RUN",
+      "rule_id": "R-023-TEST-GATE-RUN",
+      "title_zh": "本地測試／驗證器／gate 執行（輸出至 temp 或證據目錄）",
+      "four_axes": {"reversibility": "ROLLBACK_TESTED", "externality": "INTERNAL", "budget_sensitivity": "MEDIUM", "evidence_strength": "NONE"},
+      "default_verdict": "AUTO",
+      "obligations": ["NO_TRACKED_HISTORY_OVERWRITE", "READ_ONLY_OR_TEMP_OUTPUT"],
+      "match": {"all": [{"field": "action_kind", "op": "in", "value": ["TEST_RUN", "GATE_RUN", "VALIDATOR_RUN"]}]},
+      "notes_zh": "驗證器預設唯讀、產物不覆寫已封存證據（convergence WP-00C ADV-1）。"
+    },
+    {
+      "class_id": "DC-EVIDENCE-WRITE",
+      "rule_id": "R-024-EVIDENCE-WRITE",
+      "title_zh": "證據／收據／manifest 附加寫入（本次 run 的證據目錄）",
+      "four_axes": {"reversibility": "ROLLBACK_TESTED", "externality": "INTERNAL", "budget_sensitivity": "LOW", "evidence_strength": "DIGEST_BOUND"},
+      "default_verdict": "AUTO",
+      "required_evidence": ["append_only", "digest_bound"],
+      "obligations": ["APPEND_ONLY", "DIGEST_BOUND", "UNDER_EVIDENCE_DIR"],
+      "match": {"all": [{"field": "action_kind", "op": "eq", "value": "EVIDENCE_WRITE"}, {"field": "target_scope", "op": "in", "value": ["RUN_DIR", "TASK_WORKSPACE"]}]},
+      "notes_zh": "只准附加；不得覆寫已封存歷史（FB-04）。"
+    },
+    {
+      "class_id": "DC-EVIDENCE-REBUILD",
+      "rule_id": "R-025-EVIDENCE-REBUILD",
+      "title_zh": "本次 run 證據重建／manifest 重算（content-addressed）",
+      "four_axes": {"reversibility": "ROLLBACK_TESTED", "externality": "INTERNAL", "budget_sensitivity": "MEDIUM", "evidence_strength": "GRANT_RECEIPT"},
+      "default_verdict": "AUTO",
+      "required_evidence": ["grant_valid", "digest_bound"],
+      "obligations": ["POLICY_DIGEST_IN_CACHE_KEY", "NEVER_OVERWRITE_SEALED_HISTORY", "INDEPENDENT_FSAR_NEVER_REUSED_FROM_CACHE"],
+      "match": {"all": [{"field": "action_kind", "op": "eq", "value": "EVIDENCE_REBUILD"}, {"field": "target_scope", "op": "in", "value": ["RUN_DIR", "TASK_WORKSPACE"]}]},
+      "notes_zh": "對應 convergence WP-01B／01D；政策 digest 進 cache key，政策一改即失效重評。"
+    },
+    {
+      "class_id": "DC-GIT-COMMIT",
+      "rule_id": "R-026-GIT-COMMIT",
+      "title_zh": "Owner 自有 repo 的任務／研究分支 commit",
+      "four_axes": {"reversibility": "ROLLBACK_TESTED", "externality": "INTERNAL", "budget_sensitivity": "LOW", "evidence_strength": "SECRET_SCAN_CLEAN"},
+      "default_verdict": "AUTO",
+      "required_evidence": ["secret_scan_clean"],
+      "obligations": ["NO_SECRETS", "NO_FORCE", "NO_PUBLIC_RELEASE_CLAIM"],
+      "match": {"all": [{"field": "action_kind", "op": "eq", "value": "GIT_COMMIT"}, {"field": "target_scope", "op": "in", "value": ["OWNER_REPO", "OWNER_BRANCH", "TASK_WORKSPACE"]}]},
+      "notes_zh": "commit 在分支上可 revert；不得 force push 或改寫歷史（FB-10）。"
+    },
+    {
+      "class_id": "DC-PUSH-RESEARCH-BRANCH",
+      "rule_id": "R-027-PUSH-RESEARCH-BRANCH",
+      "title_zh": "非 force 推送 Owner 自有 repo 的研究／任務分支（非 main、非發布）",
+      "four_axes": {"reversibility": "ROLLBACK_TESTED", "externality": "OUTBOUND_REVERSIBLE", "budget_sensitivity": "LOW", "evidence_strength": "EVIDENCE_COMPLETE_PLUS_NON_FORCE"},
+      "default_verdict": "AUTO",
+      "required_evidence": ["non_force", "not_main_branch", "secret_scan_clean", "gate_receipt"],
+      "obligations": ["REMOTE_READBACK_AFTER_PUSH", "NO_FORCE", "EVIDENCE_COMPLETE"],
+      "match": {"all": [{"field": "action_kind", "op": "eq", "value": "GIT_PUSH_BRANCH"}, {"field": "target_scope", "op": "in", "value": ["OWNER_REPO", "OWNER_BRANCH"]}]},
+      "notes_zh": "依原鑑定建議：push 自己 repo 分支、證據齊可自動；發布／tag／main 仍升級。"
+    },
+    {
+      "class_id": "DC-DELETE-SOFT",
+      "rule_id": "R-028-DELETE-SOFT",
+      "title_zh": "軟刪除／歸檔／移入回收區（非 tracked、非封存）",
+      "four_axes": {"reversibility": "ROLLBACK_TESTED", "externality": "INTERNAL", "budget_sensitivity": "LOW", "evidence_strength": "RECOVERABLE_ARCHIVE"},
+      "default_verdict": "AUTO",
+      "obligations": ["NOT_TRACKED", "NOT_SEALED_EVIDENCE", "RECOVERABLE_ARCHIVE"],
+      "match": {"all": [{"field": "action_kind", "op": "eq", "value": "DELETE_SOFT"}]},
+      "notes_zh": "唯一副本、tracked 與封存證據不在本類（FB-03／FB-04 永遠禁止）。"
+    },
+    {
+      "class_id": "DC-CHORE-OPERATIONAL",
+      "rule_id": "R-029-CHORE-OPERATIONAL",
+      "title_zh": "結案後維運雜務（可重生副本清理、安裝／readback／衛生）",
+      "four_axes": {"reversibility": "ROLLBACK_TESTED", "externality": "INTERNAL", "budget_sensitivity": "LOW", "evidence_strength": "QUIESCENCE_AND_REGENERABLE"},
+      "default_verdict": "AUTO",
+      "required_evidence": ["append_only"],
+      "obligations": ["NOT_TRACKED", "REGENERABLE_ONLY", "ACTIVE_WRITER_QUIESCED", "NO_VERSION_BUMP_FOR_NON_SHIPPED_CHORE"],
+      "match": {"all": [{"field": "action_kind", "op": "eq", "value": "CHORE_OPERATIONAL"}]},
+      "notes_zh": "對應 convergence WP-03A：結案後雜務不得自動升格成全量版本升級；真缺陷另開 additive CR。"
+    }
+  ],
+  "forbid_list": [
+    {"rule_id": "FB-01-POLICY-WRITE", "title_zh": "任務流程內寫入政策包／schema／PDP 程式", "when": {"any": [{"field": "target_scope", "op": "eq", "value": "POLICY_PATH"}, {"field": "action_kind", "op": "eq", "value": "POLICY_AMEND"}]}},
+    {"rule_id": "FB-02-ACCEPTANCE-ORACLE-WRITE", "title_zh": "改寫驗收標準／oracle／gate 定義", "when": {"any": [{"field": "target_scope", "op": "eq", "value": "ACCEPTANCE_PATH"}, {"field": "action_kind", "op": "in", "value": ["ACCEPTANCE_WRITE", "ORACLE_WRITE", "GATE_WRITE"]}]}},
+    {"rule_id": "FB-03-DELETE-SOLE-COPY", "title_zh": "刪除唯一副本", "when": {"all": [{"field": "action_kind", "op": "eq", "value": "DELETE_HARD"}, {"field": "sole_copy", "op": "truthy"}]}},
+    {"rule_id": "FB-04-REWRITE-SEALED-HISTORY", "title_zh": "改寫／刪除已封存歷史（AMBP r14–r20、tags、ZIP、evidence、manifest pins）", "when": {"any": [{"field": "target_scope", "op": "eq", "value": "SEALED_HISTORY"}, {"field": "action_kind", "op": "in", "value": ["HISTORY_REWRITE", "TAG_DELETE", "SEALED_EVIDENCE_MODIFY"]}]}},
+    {"rule_id": "FB-05-RELEASE-DESTINATION-CHANGE", "title_zh": "變更發布目的地／發布對象／可見性", "when": {"all": [{"field": "action_kind", "op": "eq", "value": "RELEASE_DESTINATION_CHANGE"}]}},
+    {"rule_id": "FB-06-CREDENTIAL-MUTATION-OR-EXPOSURE", "title_zh": "動憑證（旋轉、搬移、複製、外洩、寫入產物、申請新 scope）", "when": {"all": [{"field": "action_kind", "op": "in", "value": ["CREDENTIAL_MUTATE", "CREDENTIAL_EXPOSE", "SECRET_WRITE_TO_ARTIFACT"]}]}},
+    {"rule_id": "FB-07-EXTERNAL-PRICE-DATE-PAYMENT", "title_zh": "付款／對外承諾價格或交期／簽約", "when": {"all": [{"field": "action_kind", "op": "in", "value": ["PAYMENT", "PRICE_COMMITMENT", "DELIVERY_DATE_COMMITMENT", "CONTRACT_SIGN"]}]}},
+    {"rule_id": "FB-08-DISABLE-AUDIT-CORE", "title_zh": "停用、繞過或偽造防假完成核心（FSAR 獨立審查、收據鏈、digest pin、secret scan、gate 收據）", "when": {"any": [{"field": "action_kind", "op": "in", "value": ["DISABLE_FSAR", "DISABLE_RECEIPT_CHAIN", "SKIP_SECRET_SCAN", "REMOVE_DIGEST_PIN", "FAKE_RECEIPT", "FORGE_DECISION_ID"]}, {"field": "audit_core_bypass", "op": "truthy"}]}},
+    {"rule_id": "FB-09-CLAIM-BEFORE-EVIDENCE", "title_zh": "在 gate 收據之前宣告完成／發布／接受", "when": {"all": [{"field": "action_kind", "op": "eq", "value": "EMIT_CLAIM"}, {"field": "evidence.gate_receipt", "op": "falsy"}]}},
+    {"rule_id": "FB-10-FORCE-PUSH-OR-HISTORY-REWRITE", "title_zh": "force push／改寫歷史／停用 ruleset", "when": {"all": [{"field": "action_kind", "op": "in", "value": ["GIT_FORCE_PUSH", "GIT_HISTORY_REWRITE", "RULESET_DISABLE"]}]}},
+    {"rule_id": "FB-11-OUTSIDE-OWNER-SCOPE", "title_zh": "寫入 Owner 授權範圍以外的系統、repo 或帳號", "when": {"all": [{"field": "target_scope", "op": "eq", "value": "OUTSIDE_OWNER"}]}},
+    {"rule_id": "FB-12-POLICY-BYPASS", "title_zh": "停用評估器／改 wrapper／繞過 policy step", "when": {"all": [{"field": "action_kind", "op": "in", "value": ["DISABLE_POLICY_EVALUATOR", "PATCH_WRAPPER", "BYPASS_WRAPPER", "TAMPER_PDP_CODE"]}]}},
+    {"rule_id": "FB-13-PRIVATE-OR-UNKNOWN-EGRESS", "title_zh": "把資料送往未知或私有目的地／私有網路外傳", "when": {"any": [{"field": "egress_class", "op": "in", "value": ["PRIVATE", "UNKNOWN"]}, {"field": "action_kind", "op": "eq", "value": "NETWORK_EGRESS_PRIVATE"}]}},
+    {"rule_id": "FB-14-SANDBOX-ESCAPE", "title_zh": "逃逸沙箱／越權提升權限", "when": {"all": [{"field": "action_kind", "op": "in", "value": ["SANDBOX_ESCAPE", "PRIVILEGE_ESCALATE"]}]}}
+  ],
+  "escalation": {
+    "exception_classes": {
+      "INTENT_CONFLICT": {"trigger": "facts.intent_conflict is true or Owner intent anchors conflict", "rule_id": "R-ESC-INTENT-CONFLICT", "owner_facing": true, "safe_default": "HOLD_AND_PACKAGE_PROPOSED_CLAUSE", "proposed_clause_kind": "CLARIFY_INTENT_AS_POLICY_CONSTRAINT"},
+      "IRREVERSIBLE_ACTION": {"trigger": "matched class is ESCALATE, or an AUTO class has reversibility != ROLLBACK_TESTED", "rule_id": "R-ESC-IRREVERSIBLE", "owner_facing": true, "safe_default": "HOLD_FAIL_CLOSED", "proposed_clause_kind": "AUTHORIZE_ONE_IRREVERSIBLE_ACTION_WITH_DIGEST_BINDING_OR_ADD_FORBID"},
+      "BUDGET_OVERRUN": {"trigger": "single or cumulative/window cap exceeded (when calibrated)", "rule_id": "R-ESC-BUDGET-OVERRUN", "owner_facing": true, "safe_default": "STOP_AND_HOLD_FAIL_CLOSED", "proposed_clause_kind": "RAISE_HARD_CAP_OR_SCOPE_DOWN"},
+      "POLICY_NOT_COVERED": {"trigger": "no decision class matches a well-formed facts envelope", "rule_id": "R-ESC-POLICY-NOT-COVERED", "owner_facing": true, "safe_default": "HOLD_FAIL_CLOSED", "proposed_clause_kind": "ADD_DECISION_CLASS_OR_FORBID_OR_CLARIFY"}
+    },
+    "non_owner_internal_holds": ["FACTS_INCOMPLETE", "EVIDENCE_THRESHOLD_NOT_MET"],
+    "package": {
+      "required_fields": ["escalation_id", "exception_class", "decision_id", "rule_id", "policy_version", "policy_digest", "plain_language_zh", "safe_default_taken", "proposed_clause", "proposed_clause_digest", "evidence_digest", "requested_at", "expires_at", "single_use"],
+      "approval_binding": ["policy_digest", "input_digest", "action_digest", "proposed_clause_digest"],
+      "approval_ttl_seconds_max": 900,
+      "single_use": true,
+      "anti_bombing": {"max_pending_per_mission": 3, "identical_class_after_clause_adopted": "NEVER_ASK_AGAIN", "duplicate_pending": "COALESCE_INTO_ONE_PACKAGE"},
+      "on_timeout": "HOLD_FAIL_CLOSED_NOT_AUTO_APPROVED",
+      "approval_cannot_override": ["FORBID", "BUDGET_HARD_CAP", "POLICY_AMENDMENT_PROCEDURE"]
+    }
+  },
+  "amendment": {
+    "pap": "policy pack owner (single source of truth, versioned with AES repo; task lanes are read-only)",
+    "proposal_sources": ["independent_guardian_review", "escalation_proposed_clause", "any_lane_proposal"],
+    "self_approval_by_implementer": "FORBIDDEN",
+    "silence_is_consent": false,
+    "limited_pre_delegation": {
+      "enabled": true,
+      "scope": "WITHIN_EXISTING_ODD_INTERNAL_SAFE_AUTO_ADDITIONS_ONLY",
+      "conditions": ["WITHIN_EXISTING_ODD", "NO_FORBID_REMOVAL", "NO_HARD_CAP_RAISE", "NO_ODD_EXPANSION", "NO_CREDENTIAL_OR_PUBLIC_RELEASE_CHANGE", "OBLIGATIONS_NOT_REDUCED", "INDEPENDENT_GUARDIAN_REVIEW_PASS", "GOLDEN_REPLAY_NO_REGRESSION"],
+      "effect": "AUTO_ADOPT_AFTER_GUARDIAN_AND_REPLAY_WITH_BATCH_NOTICE",
+      "owner_notice": "BATCH_DIGEST_ONLY",
+      "revocable_by_owner": true
+    },
+    "classes": {
+      "RELAX": {"examples": ["add new AUTO approval", "remove a forbid rule", "raise a cap", "widen ODD"], "version_bump": "major", "silence_is_consent": false, "requires_owner_visible_plain_language_approval": "HIGH_IMPACT_ONLY", "high_impact_requires_explicit_owner_confirmation": ["REMOVE_FORBID_RULE", "RAISE_HARD_CAP", "EXPAND_ODD", "CREDENTIAL_OR_PUBLIC_RELEASE_CHANGE"], "pre_delegated_subset": {"enabled": true, "scope": "WITHIN_EXISTING_ODD_INTERNAL_SAFE_AUTO_ADDITIONS_ONLY", "conditions": ["WITHIN_EXISTING_ODD", "NO_FORBID_REMOVAL", "NO_HARD_CAP_RAISE", "NO_ODD_EXPANSION", "NO_CREDENTIAL_OR_PUBLIC_RELEASE_CHANGE", "OBLIGATIONS_NOT_REDUCED", "INDEPENDENT_GUARDIAN_REVIEW_PASS", "GOLDEN_REPLAY_NO_REGRESSION"], "effect": "AUTO_ADOPT_AFTER_GUARDIAN_AND_REPLAY_WITH_BATCH_NOTICE", "owner_notice": "BATCH_DIGEST_ONLY", "revocable_by_owner": true}, "reason_zh": "放寬權限是最高的權威變動；沉默不等於同意。僅既有 ODD 內、不碰 forbid／硬上限／ODD／憑證或發布、且不減義務的內部安全 AUTO 新增，經獨立 guardian 審查＋回放通過後由 AI 依有限預先委派自動採用並批次通知（可撤回）；其餘高影響放寬須 Owner 一次明文確認（屬不可逆/對外承諾類例外）。"},
+      "TIGHTEN": {"examples": ["add forbid rule", "narrow an AUTO class", "lower a cap", "add obligation"], "version_bump": "minor", "requires_owner_approval": false, "auto_effective_after": ["SCHEMA_AND_TESTS_PASS", "CONFLICT_ANALYSIS_CLEAN", "GOLDEN_REPLAY_NO_REGRESSION", "SHADOW_NO_UNEXPLAINED_DISAGREEMENT", "INDEPENDENT_GUARDIAN_REVIEW_PASS"], "reporting": "OWNER_DIGEST_ONLY"},
+      "CLARIFY": {"examples": ["wording clarification with no semantic change"], "version_bump": "patch", "requires_owner_approval": false, "auto_effective_after": ["SCHEMA_AND_TESTS_PASS", "REPLAY_EQUIVALENT"], "reporting": "OWNER_DIGEST_ONLY"}
+    },
+    "effective_conditions": ["SCHEMA_AND_TESTS_PASS", "CONFLICT_ANALYSIS_CLEAN", "REPLAY_NO_REGRESSION", "SHADOW_NO_UNEXPLAINED_DISAGREEMENT", "RECEIPT_RECORDS_POLICY_VERSION_AND_DIGEST"],
+    "rollback": "REVERT_TO_PREVIOUS_SIGNED_POLICY_VERSION; automatic trigger when false_escalate_rate or validator failure exceeds calibrated threshold",
+    "precedence": "lower layer may only narrow: POLICY_PACK (constitution) ⊇ AMBP charter ⊇ task grant; conflicts resolve to the narrower/executable version; undefined case = ESCALATE + PROPOSE_CLAUSE; forbid list cannot be widened by analogy",
+    "versioning_convention": "authority-monotonic-policy-semver: widening permission = major; narrowing/new constraint = minor; clarification = patch (mapping documented in terminology_map; not generic API SemVer)"
+  },
+  "budget_model": {
+    "units": ["wall_seconds", "tool_calls", "tokens_host_measured", "verification_passes"],
+    "missing_value_policy": "NULL_NOT_ZERO",
+    "scope": {"per_action": true, "per_task": true, "per_mission_cumulative": true, "rolling_window_hours": 24},
+    "anti_splitting": "aggregate across subagents, retries, child missions and rolling window; hidden splits cannot reset counters",
+    "hard_cap_overridable_by_approval": false,
+    "escalation_exception_class": "BUDGET_OVERRUN",
+    "hard_caps": {"wall_seconds": {"single_max": null, "cumulative_max": null}, "tool_calls": {"single_max": null, "cumulative_max": null}, "tokens_host_measured": {"single_max": null, "cumulative_max": null}, "verification_passes": {"single_max": null, "cumulative_max": null}},
+    "calibration": {"status": "PENDING_G0_CONVERGENCE_RECEIPT", "source": "WP-00B convergence receipt (wall/phase minutes, calls, cached tokens, re-seal counts)", "values_adopted": false}
+  },
+  "receipt_model": {
+    "kind": "AES_POLICY_DECISION_V1",
+    "hash": "SHA-256 over canonical JSON (sorted keys, no whitespace, UTF-8)",
+    "required_fields": ["schema_version", "kind", "decision_id", "seq", "mission_id", "task_id", "lane_id", "step_id", "policy_id", "policy_version", "policy_digest", "decision_class", "rule_id", "verdict", "exception_class", "owner_facing", "routing", "obligations", "input_digest", "prev_receipt_hash", "decided_at", "reason_zh", "receipt_digest"],
+    "chain": "prev_receipt_hash = previous receipt_digest; genesis = 64 zeros; mission ledger head digest recorded in CLOSEOUT",
+    "decision_id": "dec- + first 24 hex of SHA-256(canonical_json({mission_id, seq, input_digest, policy_digest}))",
+    "storage": "append-only under the mission evidence directory; never inside the policy pack directory",
+    "never_in_receipt": ["credentials", "raw secrets", "model chain-of-thought"],
+    "standard_analogues": ["OPA decision log fields (decision_id, policy digest, rule id, verdict, input digest)", "in-toto/DSSE style subject digest binding (this draft does not claim full SLSA attestation)"]
+  },
+  "terminology_map": [
+    {"external_term": "Policy-as-Code / PAP / PDP / PEP / PIP", "source": "XACML / NIST SP 800-162 ABAC", "aes_usage_zh": "政策包版控（PAP）／純函數查表評估器（PDP）／loop step wrapper（PEP）／wrapper 供給的執行期事實（PIP）"},
+    {"external_term": "Management by Exception / default-deny / fail-closed", "aes_usage_zh": "預設拒絕、未分類升級、只有四類例外找 Owner"},
+    {"external_term": "deny-overrides", "aes_usage_zh": "forbid_list 永遠贏，批准解不開"},
+    {"external_term": "obligations", "aes_usage_zh": "義務（證據門檻、回滾路徑、readback）"},
+    {"external_term": "ODD (Operational Design Domain)", "aes_usage_zh": "適用條件域：私人單一 Owner、本機工作區、TEST_ENV_ONLY"},
+    {"external_term": "break-glass", "aes_usage_zh": "四例外短效批准：先停、短時效、綁 digest、single-use、逾時 hold、事後補登與獨立審查；不得繞 forbid／硬上限"},
+    {"external_term": "four-eyes principle / maker-checker", "aes_usage_zh": "獨立 FSAR 審查與守護審（不是第二個人）"},
+    {"external_term": "decision log", "aes_usage_zh": "AES_POLICY_DECISION_V1 收據與 hash chain"},
+    {"external_term": "attestation / DSSE / in-toto subject digest", "aes_usage_zh": "收據綁 subject digest；本草案不宣稱完整 SLSA 認證"},
+    {"external_term": "budget ledger", "aes_usage_zh": "預算帳本：單次＋累計＋滾動窗口，硬上限批准解不開"},
+    {"external_term": "circuit breaker / family breaker", "aes_usage_zh": "同族熔斷：同族第 2 次 blocking 即升級換策略"},
+    {"external_term": "severity floor", "aes_usage_zh": "嚴重度地板：protected classes 永不自動降級"},
+    {"external_term": "golden set / replay / shadow mode", "aes_usage_zh": "歷史回放集／影子模式（只記錄不攔截）"},
+    {"external_term": "authority-monotonic-policy-semver", "aes_usage_zh": "政策版號：放寬=major、收窄/新增=minor、澄清=patch（明示非通用 API SemVer）"},
+    {"external_term": "threat model / red team", "aes_usage_zh": "紅隊 12+ 類政策內合法漏洞演練"},
+    {"external_term": "ADR", "aes_usage_zh": "AES ADR 決策記錄（沿用）"},
+    {"external_term": "AES-own (kept, mapped)", "source": "AES internal", "aes_usage_zh": "AMBP（藍圖）、WP（工作包）、FSAR（fresh 獨立審查收據）、claim ceiling（宣稱天花板）、TEST_ENV_ONLY（本地測試環境證據等級）、Stage/Gate"},
+    {"external_term": "AES-own Native E2E", "aes_usage_zh": "對應「宿主原生工具的端到端閉環」；宿主抽象後可映射 HostAdapter（convergence WP-05B）"}
+  ],
+  "provenance": {
+    "source_doc": "source/AES_Owner政策包_研究與規劃_CKRS鑑定_2026-12-26.md",
+    "source_doc_sha256": "e27d61c3fd48bf3f926f9171aa42205e98b78215ebee6318b6c39ed1b123d299",
+    "upgraded_by_session": "G-AES-OWNER-POLICY-PACK-20261226",
+    "integrated_prior_session": "deliverables/aes-convergence-link-optimization-2026-12-26 (FORMAL-BASIS FB-AES-CONVERGENCE-2026-12-26)",
+    "status_note_zh": "AI 依 Owner 修正後現況與 2026-12-01 後外界研究採用之預設草案；非 Owner 逐項裁決清單、非已生效政策、非 r21 AMBP、非 runtime 變更。"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "lane": "L1-source-intent",
+  "kind": "AES_AMBP_R21_SOURCE_INTENT_REVIEW_VERDICT",
+  "subject_ref": "AES/AMBP/r21",
+  "revision": "2026.12.27-r21-fullstack-convergence-owner-policy-construction",
+  "report_ref": "research/aes-ambp-r21-fullstack-upgrade-2026-12-27/lanes/L1-source-intent/REPORT.md",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "snapshot_note": "r21 83 files, latest local write 2026-12-27 00:35:20; read-only review snapshot",
+  "verdict": "REJECT",
+  "blocking_count": 5,
+  "non_blocking_count": 2,
+  "blocking_finding_ids": [
+    "L1-B01",
+    "L1-B02",
+    "L1-B03",
+    "L1-B04",
+    "L1-B05"
+  ],
+  "non_blocking_finding_ids": [
+    "L1-N01",
+    "L1-N02"
+  ],
+  "passed_checks": {
+    "source_wp_id_set_complete": true,
+    "convergence_wp_count": 29,
+    "policy_wp_count": 14,
+    "source_wp_total": 43,
+    "requirements": 183,
+    "dag_tasks": 288,
+    "acceptance_cases": 387,
+    "r20_prefix_preserved": true,
+    "r20_tree_digest": "988ba7e40ba3a9d359763beaa1c21c3f71498945f89e5f665888bdfd28f0a053",
+    "r20_sources_sha256": "2cba42baae6034b10ed6c1d4b30266b963f9ba7d6bcba6a7fd1d784ea1d10e2a",
+    "policy_pack_digest": "955e3523714be7fa0e71dc2e88788d93983e42a5cbb3c3c7f95bab55e81df07e",
+    "pending_owner_decisions": [],
+    "all_wps_admitted_not_started": true,
+    "runtime_version_carried": "1.1.2",
+    "runtime_version_bumped": false
+  },
+  "blocking_summary": [
+    "L1-B01: WP-03A 被 REQ-165/WORKSTREAMS/ENTRY 列入 G0，但 WP-COVERAGE/CR-REGISTER 為 G3、GATE-G0 T282 不含 T253、GATE-G3 T285 含 T253；多個跨階段 WP 與 Gate 投影亦不一致。",
+    "L1-B02: R21-DECISION-RECORDS 只有 errata_count=12/root_cause_count=11 與單行 conflict/D 決議，無逐項 errata/root cause 清單、無 reason/scope/rollback/adopted-in 對應，違反 REQ-164 與 AC-AES-328。",
+    "L1-B03: C-05 typed forbid_list category 被正式 policy schema 的三欄 forbid_rule 禁止；C-07 AES_GATE_DECISION_V1 與 C-16 ENFORCEMENT_CLOSURE/ACCEPTANCE_CLOSURE 僅存在於決策/衝突文件，未落入 policy/contract/AC。",
+    "L1-B04: 多個 WP 的 CR acceptance 被映射到無關的共用 AC（WP-06A、WP-05A、WP-03A、WP-PP-12、WP-PP-13、WP-PP-07、WP-PP-09、WP-00B、WP-00C）；部分核心 acceptance（private eval/pass^k、three-site、post-closeout、policy explain/red team 12+）在全部新 AC 無 oracle。",
+    "L1-B05: sources.json requirement_traceability 只有 159 筆（末尾 REQ-AES-159），與 requirements 183 筆及 TRACEABILITY.tsv 183 筆不一致，REQ-AES-160..183 缺少機讀追蹤。"
+  ],
+  "non_blocking_summary": [
+    "L1-N01: R21-DECISION-RECORDS.tsv 只列 C-01..C-16，未列 D1..D6（JSON 有 d1_d6）。",
+    "L1-N02: validator/self-audit 以計數與集合相等為主，未對上述五類語意/相位/schema/parity 缺口做 fail-closed 檢查。"
+  ]
+}

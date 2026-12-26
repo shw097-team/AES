@@ -1,0 +1,1171 @@
+{
+  "$defs": {
+    "amendment": {
+      "additionalProperties": false,
+      "properties": {
+        "classes": {
+          "additionalProperties": false,
+          "properties": {
+            "CLARIFY": {
+              "additionalProperties": false,
+              "properties": {
+                "auto_effective_after": {
+                  "items": {
+                    "enum": [
+                      "SCHEMA_AND_TESTS_PASS",
+                      "REPLAY_EQUIVALENT"
+                    ]
+                  },
+                  "type": "array"
+                },
+                "examples": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "reporting": {
+                  "const": "OWNER_DIGEST_ONLY"
+                },
+                "requires_owner_approval": {
+                  "const": false
+                },
+                "version_bump": {
+                  "const": "patch"
+                }
+              },
+              "required": [
+                "examples",
+                "version_bump",
+                "requires_owner_approval",
+                "auto_effective_after",
+                "reporting"
+              ],
+              "type": "object"
+            },
+            "RELAX": {
+              "additionalProperties": false,
+              "properties": {
+                "examples": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "high_impact_requires_explicit_owner_confirmation": {
+                  "items": {
+                    "enum": [
+                      "REMOVE_FORBID_RULE",
+                      "RAISE_HARD_CAP",
+                      "EXPAND_ODD",
+                      "CREDENTIAL_OR_PUBLIC_RELEASE_CHANGE"
+                    ]
+                  },
+                  "type": "array"
+                },
+                "pre_delegated_subset": {
+                  "$ref": "#/$defs/pre_delegation"
+                },
+                "reason_zh": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "requires_owner_visible_plain_language_approval": {
+                  "const": "HIGH_IMPACT_ONLY"
+                },
+                "silence_is_consent": {
+                  "const": false
+                },
+                "version_bump": {
+                  "const": "major"
+                }
+              },
+              "required": [
+                "examples",
+                "version_bump",
+                "silence_is_consent",
+                "requires_owner_visible_plain_language_approval",
+                "high_impact_requires_explicit_owner_confirmation",
+                "pre_delegated_subset",
+                "reason_zh"
+              ],
+              "type": "object"
+            },
+            "TIGHTEN": {
+              "additionalProperties": false,
+              "properties": {
+                "auto_effective_after": {
+                  "items": {
+                    "enum": [
+                      "SCHEMA_AND_TESTS_PASS",
+                      "CONFLICT_ANALYSIS_CLEAN",
+                      "GOLDEN_REPLAY_NO_REGRESSION",
+                      "SHADOW_NO_UNEXPLAINED_DISAGREEMENT",
+                      "INDEPENDENT_GUARDIAN_REVIEW_PASS"
+                    ]
+                  },
+                  "type": "array"
+                },
+                "examples": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "reporting": {
+                  "const": "OWNER_DIGEST_ONLY"
+                },
+                "requires_owner_approval": {
+                  "const": false
+                },
+                "version_bump": {
+                  "const": "minor"
+                }
+              },
+              "required": [
+                "examples",
+                "version_bump",
+                "requires_owner_approval",
+                "auto_effective_after",
+                "reporting"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "RELAX",
+            "TIGHTEN",
+            "CLARIFY"
+          ],
+          "type": "object"
+        },
+        "effective_conditions": {
+          "items": {
+            "enum": [
+              "SCHEMA_AND_TESTS_PASS",
+              "CONFLICT_ANALYSIS_CLEAN",
+              "REPLAY_NO_REGRESSION",
+              "SHADOW_NO_UNEXPLAINED_DISAGREEMENT",
+              "RECEIPT_RECORDS_POLICY_VERSION_AND_DIGEST"
+            ]
+          },
+          "type": "array"
+        },
+        "limited_pre_delegation": {
+          "$ref": "#/$defs/pre_delegation"
+        },
+        "pap": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "precedence": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "proposal_sources": {
+          "items": {
+            "enum": [
+              "independent_guardian_review",
+              "escalation_proposed_clause",
+              "any_lane_proposal"
+            ]
+          },
+          "type": "array"
+        },
+        "rollback": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "self_approval_by_implementer": {
+          "const": "FORBIDDEN"
+        },
+        "silence_is_consent": {
+          "const": false
+        },
+        "versioning_convention": {
+          "pattern": "^authority-monotonic-policy-semver:",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pap",
+        "proposal_sources",
+        "self_approval_by_implementer",
+        "silence_is_consent",
+        "limited_pre_delegation",
+        "classes",
+        "effective_conditions",
+        "rollback",
+        "precedence",
+        "versioning_convention"
+      ],
+      "type": "object"
+    },
+    "budget_cap": {
+      "additionalProperties": false,
+      "properties": {
+        "cumulative_max": {
+          "minimum": 0,
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "single_max": {
+          "minimum": 0,
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "single_max",
+        "cumulative_max"
+      ],
+      "type": "object"
+    },
+    "condition": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "op": {
+          "enum": [
+            "eq",
+            "ne",
+            "in",
+            "not_in",
+            "truthy",
+            "falsy",
+            "prefix",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "value": {}
+      },
+      "required": [
+        "field",
+        "op"
+      ],
+      "type": "object"
+    },
+    "decision_class": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "default_verdict": {
+                "const": "ESCALATE"
+              }
+            },
+            "required": [
+              "default_verdict"
+            ]
+          },
+          "then": {
+            "required": [
+              "escalation_exception_class"
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "class_id": {
+          "pattern": "^DC-[A-Z0-9-]+$",
+          "type": "string"
+        },
+        "default_verdict": {
+          "enum": [
+            "AUTO",
+            "ESCALATE",
+            "FORBID"
+          ]
+        },
+        "escalation_exception_class": {
+          "enum": [
+            "INTENT_CONFLICT",
+            "IRREVERSIBLE_ACTION",
+            "BUDGET_OVERRUN",
+            "POLICY_NOT_COVERED"
+          ]
+        },
+        "four_axes": {
+          "additionalProperties": false,
+          "properties": {
+            "budget_sensitivity": {
+              "enum": [
+                "LOW",
+                "MEDIUM",
+                "HIGH"
+              ]
+            },
+            "evidence_strength": {
+              "type": "string"
+            },
+            "externality": {
+              "type": "string"
+            },
+            "reversibility": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "reversibility",
+            "externality",
+            "budget_sensitivity",
+            "evidence_strength"
+          ],
+          "type": "object"
+        },
+        "match": {
+          "$ref": "#/$defs/predicate"
+        },
+        "notes_zh": {
+          "type": "string"
+        },
+        "obligations": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "required_evidence": {
+          "items": {
+            "$ref": "#/$defs/evidence_key"
+          },
+          "type": "array"
+        },
+        "rule_id": {
+          "pattern": "^R-[0-9A-Z-]+$",
+          "type": "string"
+        },
+        "sensitive": {
+          "type": "boolean"
+        },
+        "title_zh": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "class_id",
+        "rule_id",
+        "title_zh",
+        "four_axes",
+        "default_verdict",
+        "obligations",
+        "match"
+      ],
+      "type": "object"
+    },
+    "escalation": {
+      "additionalProperties": false,
+      "properties": {
+        "exception_classes": {
+          "additionalProperties": false,
+          "properties": {
+            "BUDGET_OVERRUN": {
+              "$ref": "#/$defs/exception_spec"
+            },
+            "INTENT_CONFLICT": {
+              "$ref": "#/$defs/exception_spec"
+            },
+            "IRREVERSIBLE_ACTION": {
+              "$ref": "#/$defs/exception_spec"
+            },
+            "POLICY_NOT_COVERED": {
+              "$ref": "#/$defs/exception_spec"
+            }
+          },
+          "required": [
+            "INTENT_CONFLICT",
+            "IRREVERSIBLE_ACTION",
+            "BUDGET_OVERRUN",
+            "POLICY_NOT_COVERED"
+          ],
+          "type": "object"
+        },
+        "non_owner_internal_holds": {
+          "items": {
+            "enum": [
+              "FACTS_INCOMPLETE",
+              "EVIDENCE_THRESHOLD_NOT_MET"
+            ]
+          },
+          "type": "array"
+        },
+        "package": {
+          "$ref": "#/$defs/escalation_package"
+        }
+      },
+      "required": [
+        "exception_classes",
+        "non_owner_internal_holds",
+        "package"
+      ],
+      "type": "object"
+    },
+    "escalation_package": {
+      "additionalProperties": false,
+      "properties": {
+        "anti_bombing": {
+          "additionalProperties": false,
+          "properties": {
+            "duplicate_pending": {
+              "const": "COALESCE_INTO_ONE_PACKAGE"
+            },
+            "identical_class_after_clause_adopted": {
+              "const": "NEVER_ASK_AGAIN"
+            },
+            "max_pending_per_mission": {
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "max_pending_per_mission",
+            "identical_class_after_clause_adopted",
+            "duplicate_pending"
+          ],
+          "type": "object"
+        },
+        "approval_binding": {
+          "items": {
+            "enum": [
+              "policy_digest",
+              "input_digest",
+              "action_digest",
+              "proposed_clause_digest"
+            ]
+          },
+          "type": "array"
+        },
+        "approval_cannot_override": {
+          "items": {
+            "enum": [
+              "FORBID",
+              "BUDGET_HARD_CAP",
+              "POLICY_AMENDMENT_PROCEDURE"
+            ]
+          },
+          "type": "array"
+        },
+        "approval_ttl_seconds_max": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "on_timeout": {
+          "const": "HOLD_FAIL_CLOSED_NOT_AUTO_APPROVED"
+        },
+        "required_fields": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "single_use": {
+          "const": true
+        }
+      },
+      "required": [
+        "required_fields",
+        "approval_binding",
+        "approval_ttl_seconds_max",
+        "single_use",
+        "anti_bombing",
+        "on_timeout",
+        "approval_cannot_override"
+      ],
+      "type": "object"
+    },
+    "evidence_key": {
+      "enum": [
+        "grant_valid",
+        "tests_pass",
+        "secret_scan_clean",
+        "independent_review_pass",
+        "gate_receipt",
+        "readback_match",
+        "rollback_path_recorded",
+        "digest_bound",
+        "non_force",
+        "not_main_branch",
+        "append_only",
+        "no_credential",
+        "public_allowlist"
+      ]
+    },
+    "exception_spec": {
+      "additionalProperties": false,
+      "properties": {
+        "owner_facing": {
+          "const": true
+        },
+        "proposed_clause_kind": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "rule_id": {
+          "pattern": "^R-ESC-[A-Z-]+$",
+          "type": "string"
+        },
+        "safe_default": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "trigger": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "trigger",
+        "rule_id",
+        "owner_facing",
+        "safe_default",
+        "proposed_clause_kind"
+      ],
+      "type": "object"
+    },
+    "forbid_rule": {
+      "additionalProperties": false,
+      "properties": {
+        "rule_id": {
+          "pattern": "^FB-[0-9]+[A-Z0-9-]+$",
+          "type": "string"
+        },
+        "title_zh": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "when": {
+          "$ref": "#/$defs/predicate"
+        }
+      },
+      "required": [
+        "rule_id",
+        "title_zh",
+        "when"
+      ],
+      "type": "object"
+    },
+    "pre_delegation": {
+      "additionalProperties": false,
+      "properties": {
+        "conditions": {
+          "items": {
+            "enum": [
+              "WITHIN_EXISTING_ODD",
+              "NO_FORBID_REMOVAL",
+              "NO_HARD_CAP_RAISE",
+              "NO_ODD_EXPANSION",
+              "NO_CREDENTIAL_OR_PUBLIC_RELEASE_CHANGE",
+              "OBLIGATIONS_NOT_REDUCED",
+              "INDEPENDENT_GUARDIAN_REVIEW_PASS",
+              "GOLDEN_REPLAY_NO_REGRESSION"
+            ]
+          },
+          "type": "array"
+        },
+        "effect": {
+          "const": "AUTO_ADOPT_AFTER_GUARDIAN_AND_REPLAY_WITH_BATCH_NOTICE"
+        },
+        "enabled": {
+          "const": true
+        },
+        "owner_notice": {
+          "const": "BATCH_DIGEST_ONLY"
+        },
+        "revocable_by_owner": {
+          "const": true
+        },
+        "scope": {
+          "const": "WITHIN_EXISTING_ODD_INTERNAL_SAFE_AUTO_ADDITIONS_ONLY"
+        }
+      },
+      "required": [
+        "enabled",
+        "scope",
+        "conditions",
+        "effect",
+        "owner_notice",
+        "revocable_by_owner"
+      ],
+      "type": "object"
+    },
+    "predicate": {
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "all": {
+          "items": {
+            "$ref": "#/$defs/condition"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "any": {
+          "items": {
+            "$ref": "#/$defs/condition"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "integrated_prior_session": {
+          "type": "string"
+        },
+        "source_doc": {
+          "type": "string"
+        },
+        "source_doc_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "status_note_zh": {
+          "type": "string"
+        },
+        "upgraded_by_session": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_doc",
+        "source_doc_sha256",
+        "upgraded_by_session",
+        "integrated_prior_session",
+        "status_note_zh"
+      ],
+      "type": "object"
+    },
+    "receipt_model": {
+      "additionalProperties": false,
+      "properties": {
+        "chain": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "decision_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "hash": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "kind": {
+          "const": "AES_POLICY_DECISION_V1"
+        },
+        "never_in_receipt": {
+          "items": {
+            "enum": [
+              "credentials",
+              "raw secrets",
+              "model chain-of-thought"
+            ]
+          },
+          "type": "array"
+        },
+        "required_fields": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "standard_analogues": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "storage": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "hash",
+        "required_fields",
+        "chain",
+        "decision_id",
+        "storage",
+        "never_in_receipt",
+        "standard_analogues"
+      ],
+      "type": "object"
+    },
+    "terminology_entry": {
+      "additionalProperties": false,
+      "properties": {
+        "aes_usage_zh": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "external_term": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "external_term",
+        "aes_usage_zh"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "urn:aes:owner-policy-pack:v0.2-draft:schema",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "amendment": {
+      "$ref": "#/$defs/amendment"
+    },
+    "authority": {
+      "additionalProperties": false,
+      "properties": {
+        "authorization_basis": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "delegation_mode": {
+          "const": "STANDING_DELEGATION_AI_DECIDES_DEFAULTS"
+        },
+        "owner": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "ratification": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "owner",
+        "authorization_basis",
+        "delegation_mode",
+        "ratification"
+      ],
+      "type": "object"
+    },
+    "budget_model": {
+      "additionalProperties": false,
+      "properties": {
+        "anti_splitting": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "calibration": {
+          "additionalProperties": false,
+          "properties": {
+            "source": {
+              "type": "string"
+            },
+            "status": {
+              "const": "PENDING_G0_CONVERGENCE_RECEIPT"
+            },
+            "values_adopted": {
+              "const": false
+            }
+          },
+          "required": [
+            "status",
+            "source",
+            "values_adopted"
+          ],
+          "type": "object"
+        },
+        "escalation_exception_class": {
+          "const": "BUDGET_OVERRUN"
+        },
+        "hard_cap_overridable_by_approval": {
+          "const": false
+        },
+        "hard_caps": {
+          "additionalProperties": false,
+          "properties": {
+            "tokens_host_measured": {
+              "$ref": "#/$defs/budget_cap"
+            },
+            "tool_calls": {
+              "$ref": "#/$defs/budget_cap"
+            },
+            "verification_passes": {
+              "$ref": "#/$defs/budget_cap"
+            },
+            "wall_seconds": {
+              "$ref": "#/$defs/budget_cap"
+            }
+          },
+          "required": [
+            "wall_seconds",
+            "tool_calls",
+            "tokens_host_measured",
+            "verification_passes"
+          ],
+          "type": "object"
+        },
+        "missing_value_policy": {
+          "const": "NULL_NOT_ZERO"
+        },
+        "scope": {
+          "additionalProperties": false,
+          "properties": {
+            "per_action": {
+              "const": true
+            },
+            "per_mission_cumulative": {
+              "const": true
+            },
+            "per_task": {
+              "const": true
+            },
+            "rolling_window_hours": {
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "per_action",
+            "per_task",
+            "per_mission_cumulative",
+            "rolling_window_hours"
+          ],
+          "type": "object"
+        },
+        "units": {
+          "items": {
+            "enum": [
+              "wall_seconds",
+              "tool_calls",
+              "tokens_host_measured",
+              "verification_passes"
+            ]
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "units",
+        "missing_value_policy",
+        "scope",
+        "anti_splitting",
+        "hard_cap_overridable_by_approval",
+        "escalation_exception_class",
+        "hard_caps",
+        "calibration"
+      ],
+      "type": "object"
+    },
+    "decision_classes": {
+      "items": {
+        "$ref": "#/$defs/decision_class"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "effective": {
+      "const": true
+    },
+    "escalation": {
+      "$ref": "#/$defs/escalation"
+    },
+    "facts_model": {
+      "additionalProperties": false,
+      "properties": {
+        "enums": {
+          "additionalProperties": false,
+          "properties": {
+            "evidence_keys": {
+              "items": {
+                "$ref": "#/$defs/evidence_key"
+              },
+              "type": "array"
+            },
+            "externality": {
+              "items": {
+                "enum": [
+                  "INTERNAL",
+                  "OUTBOUND_REVERSIBLE",
+                  "OUTBOUND_COMMITMENT"
+                ]
+              },
+              "type": "array"
+            },
+            "reversibility": {
+              "items": {
+                "enum": [
+                  "ROLLBACK_TESTED",
+                  "THEORETICALLY_REVERSIBLE",
+                  "IRREVERSIBLE",
+                  "UNKNOWN"
+                ]
+              },
+              "type": "array"
+            },
+            "target_scope": {
+              "items": {
+                "enum": [
+                  "TASK_WORKSPACE",
+                  "RUN_DIR",
+                  "OWNER_REPO",
+                  "OWNER_BRANCH",
+                  "POLICY_PATH",
+                  "ACCEPTANCE_PATH",
+                  "SEALED_HISTORY",
+                  "OUTSIDE_OWNER",
+                  "EXTERNAL"
+                ]
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "target_scope",
+            "reversibility",
+            "externality",
+            "evidence_keys"
+          ],
+          "type": "object"
+        },
+        "note": {
+          "type": "string"
+        },
+        "optional_fields": {
+          "items": {
+            "enum": [
+              "intent_conflict",
+              "note"
+            ]
+          },
+          "type": "array"
+        },
+        "required_fields": {
+          "items": {
+            "enum": [
+              "action_kind",
+              "target_scope",
+              "change_class",
+              "reversibility",
+              "externality",
+              "target_paths",
+              "sole_copy",
+              "evidence",
+              "budget"
+            ]
+          },
+          "type": "array"
+        },
+        "self_report_never_authorizes": {
+          "const": true
+        },
+        "unknown_value_policy": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "note",
+        "required_fields",
+        "optional_fields",
+        "enums",
+        "unknown_value_policy",
+        "self_report_never_authorizes"
+      ],
+      "type": "object"
+    },
+    "forbid_list": {
+      "items": {
+        "$ref": "#/$defs/forbid_rule"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "kind": {
+      "const": "AES_OWNER_POLICY_PACK"
+    },
+    "odd": {
+      "additionalProperties": false,
+      "properties": {
+        "claim_ceiling": {
+          "const": "TEST_ENV_ONLY"
+        },
+        "description_zh": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "host_authenticity_verified": {
+          "const": false
+        },
+        "in_scope_contexts": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "in_scope_platforms": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "odd_id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "out_of_scope_examples": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "out_of_scope_verdict": {
+          "const": "FORBID"
+        },
+        "production_release": {
+          "const": false
+        }
+      },
+      "required": [
+        "odd_id",
+        "description_zh",
+        "in_scope_contexts",
+        "in_scope_platforms",
+        "out_of_scope_examples",
+        "out_of_scope_verdict",
+        "claim_ceiling",
+        "host_authenticity_verified",
+        "production_release"
+      ],
+      "type": "object"
+    },
+    "owner_model": {
+      "additionalProperties": false,
+      "properties": {
+        "decision_policy": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "exception_default_when_unanswered": {
+          "const": "HOLD_FAIL_CLOSED"
+        },
+        "exception_form": {
+          "const": "PROPOSED_POLICY_CLAUSE_PLAIN_LANGUAGE"
+        },
+        "non_removable_core": {
+          "items": {
+            "enum": [
+              "AUDIT",
+              "RECEIPTS",
+              "INDEPENDENT_REVIEW",
+              "DIGEST_BINDING",
+              "FAIL_CLOSED"
+            ]
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "owner_count": {
+          "const": 1
+        },
+        "owner_engineering_background": {
+          "const": "NONE"
+        },
+        "owner_exception_classes_only": {
+          "const": [
+            "INTENT_CONFLICT",
+            "IRREVERSIBLE_ACTION",
+            "BUDGET_OVERRUN",
+            "POLICY_NOT_COVERED"
+          ]
+        },
+        "profile": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "owner_count",
+        "owner_engineering_background",
+        "profile",
+        "decision_policy",
+        "owner_exception_classes_only",
+        "exception_form",
+        "exception_default_when_unanswered",
+        "non_removable_core"
+      ],
+      "type": "object"
+    },
+    "policy_id": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "policy_version": {
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "type": "string"
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    },
+    "receipt_model": {
+      "$ref": "#/$defs/receipt_model"
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "status": {
+      "enum": [
+        "ADMITTED_PRIMARY_POLICY_PACK_R21"
+      ]
+    },
+    "terminology_map": {
+      "items": {
+        "$ref": "#/$defs/terminology_entry"
+      },
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "kind",
+    "policy_id",
+    "policy_version",
+    "status",
+    "effective",
+    "authority",
+    "owner_model",
+    "odd",
+    "facts_model",
+    "decision_classes",
+    "forbid_list",
+    "escalation",
+    "amendment",
+    "budget_model",
+    "receipt_model",
+    "terminology_map",
+    "provenance"
+  ],
+  "title": "AES Owner Policy Pack v0.2 draft — fully closed schema (additionalProperties:false at every object level)",
+  "type": "object"
+}

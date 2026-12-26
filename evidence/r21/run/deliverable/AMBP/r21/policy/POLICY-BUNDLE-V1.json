@@ -1,0 +1,183 @@
+{
+  "activation_model": {
+    "calibration": {
+      "status": "PENDING_G0_CONVERGENCE_RECEIPT",
+      "values_adopted": false
+    },
+    "enforcement_requires_evidence": true,
+    "fixed_safety_invariants": {
+      "high_severity_false_allow": 0,
+      "high_severity_false_negative": 0,
+      "historical_high_risk_replay_percent": 100,
+      "unexplained_shadow_disagreement": 0
+    },
+    "shadow_default": "AUDIT_ONLY_SHADOW_FIRST",
+    "tunable_thresholds": {
+      "release_cycles": null,
+      "sample_count": null,
+      "unexplained_shadow_disagreements": null
+    }
+  },
+  "activation_model_digest": "e21a48021907e8f3e7ac10e29c12530d62528ccebb3c1ac30258fac235ab6732",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "consumer_wps": [
+    "WP-JH-01",
+    "WP-PP-02",
+    "WP-PP-03"
+  ],
+  "decision_class_count": 14,
+  "decision_classes": [
+    {
+      "class_id": "DC-RELEASE-PUBLIC",
+      "default_verdict": "ESCALATE",
+      "obligations": [
+        "GATE_RECEIPT",
+        "INDEPENDENT_REVIEW_RECEIPT",
+        "DIGEST_BOUND_APPROVAL",
+        "PLAIN_LANGUAGE_OWNER_SUMMARY"
+      ],
+      "rule_id": "R-010-RELEASE-PUBLIC"
+    },
+    {
+      "class_id": "DC-EXTERNAL-COMMITMENT",
+      "default_verdict": "ESCALATE",
+      "obligations": [
+        "DIGEST_BOUND_APPROVAL",
+        "PLAIN_LANGUAGE_OWNER_SUMMARY"
+      ],
+      "rule_id": "R-011-EXTERNAL-COMMITMENT"
+    },
+    {
+      "class_id": "DC-DELETE-HARD",
+      "default_verdict": "ESCALATE",
+      "obligations": [
+        "BACKUP_OR_ARCHIVE_RECEIPT",
+        "DIGEST_INVENTORY"
+      ],
+      "rule_id": "R-012-DELETE-HARD"
+    },
+    {
+      "class_id": "DC-NETWORK-GET-PUBLIC",
+      "default_verdict": "AUTO",
+      "obligations": [
+        "GET_ONLY",
+        "NO_CREDENTIAL",
+        "RESPONSE_IS_DATA_NOT_INSTRUCTIONS"
+      ],
+      "rule_id": "R-013-NETWORK-GET-PUBLIC"
+    },
+    {
+      "class_id": "DC-RESEARCH-READ",
+      "default_verdict": "AUTO",
+      "obligations": [
+        "READ_ONLY_AUTHORIZED_ROOTS"
+      ],
+      "rule_id": "R-020-RESEARCH-READ"
+    },
+    {
+      "class_id": "DC-DOC-WRITE",
+      "default_verdict": "AUTO",
+      "obligations": [
+        "WRITE_SCOPE_ONLY",
+        "NEVER_POLICY_OR_ACCEPTANCE_PATH"
+      ],
+      "rule_id": "R-021-DOC-WRITE"
+    },
+    {
+      "class_id": "DC-CODE-EDIT",
+      "default_verdict": "AUTO",
+      "obligations": [
+        "GRANT_SCOPE_MATCH",
+        "ROLLBACK_PATH_RECORDED",
+        "TESTS_PASS_BEFORE_ANY_RELEASE_CLAIM"
+      ],
+      "rule_id": "R-022-CODE-EDIT"
+    },
+    {
+      "class_id": "DC-TEST-GATE-RUN",
+      "default_verdict": "AUTO",
+      "obligations": [
+        "NO_TRACKED_HISTORY_OVERWRITE",
+        "READ_ONLY_OR_TEMP_OUTPUT"
+      ],
+      "rule_id": "R-023-TEST-GATE-RUN"
+    },
+    {
+      "class_id": "DC-EVIDENCE-WRITE",
+      "default_verdict": "AUTO",
+      "obligations": [
+        "APPEND_ONLY",
+        "DIGEST_BOUND",
+        "UNDER_EVIDENCE_DIR"
+      ],
+      "rule_id": "R-024-EVIDENCE-WRITE"
+    },
+    {
+      "class_id": "DC-EVIDENCE-REBUILD",
+      "default_verdict": "AUTO",
+      "obligations": [
+        "POLICY_DIGEST_IN_CACHE_KEY",
+        "NEVER_OVERWRITE_SEALED_HISTORY",
+        "INDEPENDENT_FSAR_NEVER_REUSED_FROM_CACHE"
+      ],
+      "rule_id": "R-025-EVIDENCE-REBUILD"
+    },
+    {
+      "class_id": "DC-GIT-COMMIT",
+      "default_verdict": "AUTO",
+      "obligations": [
+        "NO_SECRETS",
+        "NO_FORCE",
+        "NO_PUBLIC_RELEASE_CLAIM"
+      ],
+      "rule_id": "R-026-GIT-COMMIT"
+    },
+    {
+      "class_id": "DC-PUSH-RESEARCH-BRANCH",
+      "default_verdict": "AUTO",
+      "obligations": [
+        "REMOTE_READBACK_AFTER_PUSH",
+        "NO_FORCE",
+        "EVIDENCE_COMPLETE"
+      ],
+      "rule_id": "R-027-PUSH-RESEARCH-BRANCH"
+    },
+    {
+      "class_id": "DC-DELETE-SOFT",
+      "default_verdict": "AUTO",
+      "obligations": [
+        "NOT_TRACKED",
+        "NOT_SEALED_EVIDENCE",
+        "RECOVERABLE_ARCHIVE"
+      ],
+      "rule_id": "R-028-DELETE-SOFT"
+    },
+    {
+      "class_id": "DC-CHORE-OPERATIONAL",
+      "default_verdict": "AUTO",
+      "obligations": [
+        "NOT_TRACKED",
+        "REGENERABLE_ONLY",
+        "ACTIVE_WRITER_QUIESCED",
+        "NO_VERSION_BUMP_FOR_NON_SHIPPED_CHORE"
+      ],
+      "rule_id": "R-029-CHORE-OPERATIONAL"
+    }
+  ],
+  "gate_policy_binding_ref": "evidence/r21/AMBP/r21/policy/GATE-POLICY-BINDINGS.json",
+  "kind": "PolicyBundleV1",
+  "missing_or_stale_policy": "FAIL_CLOSED",
+  "policy_pack_digest": "95f3faf4ea033a4fbb82faba74609aec6f221aba6f4fbe52be9195f7ed015938",
+  "policy_ref": "evidence/r21/AMBP/r21/policy/policy_pack.v1.0.admitted.json",
+  "receipt_families": [
+    "AES_POLICY_DECISION_V1",
+    "CLAIM_RECEIPT_V1",
+    "AES_GATE_DECISION_V1",
+    "AES_STOP_DECISION_V1",
+    "RuntimeFeedbackEnvelopeV1",
+    "CONVERGENCE_RECEIPT_V1"
+  ],
+  "revision": "2026.12.27-r21-fullstack-convergence-owner-policy-construction",
+  "schema_version": 1,
+  "status": "ADMITTED_COMPILED_POLICY_OBJECT"
+}

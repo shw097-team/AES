@@ -156,6 +156,41 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("version", help="版本、AMBP revision、profile")
 
+    # AMBP r21 construction commands (WP-04B / WP-PP-12): one stable,
+    # self-explaining entry point backed by the registry in r21.cli_contract.
+    r21p = sub.add_parser("r21", help="AMBP r21 施工命令（help/example/錯誤目錄/治理控制面）")
+    r21p.add_argument("--workspace", default=".", help="命令工作區（預設目前目錄）")
+    r21p.add_argument(
+        "r21_command",
+        choices=[
+            "help", "claim-verify", "finding-reconcile", "loop-step",
+            "hygiene-plan", "governance-classify",
+        ],
+        help="r21 子命令；每個子命令均有 --help 與可複製 example",
+    )
+    r21p.add_argument("r21_args", nargs=argparse.REMAINDER,
+                      help="傳給 r21 子命令的參數")
+
+    pol = sub.add_parser("policy", help="Owner Policy Pack v1.0（PDP explain / Owner 白話報告）")
+    polsub = pol.add_subparsers(dest="policy_cmd", required=True)
+    pex = polsub.add_parser("explain", help="以 pinned policy 評估 facts 並輸出穩定 JSON explain")
+    pex.add_argument("--facts", required=True, help="facts JSON 檔路徑")
+    pex.add_argument("--policy", default=None,
+                     help="可選：policy JSON；省略時載入 core/OWNER_POLICY.lock.json 指向的釘選正本")
+    pex.add_argument("--mission-id", default="M-POLICY-CLI")
+    pex.add_argument("--task-id", default="")
+    pex.add_argument("--lane-id", default="")
+    pex.add_argument("--step-id", default="")
+    pex.add_argument("--seq", type=int, default=0)
+    pex.add_argument("--prev-receipt-hash", default="0" * 64)
+    pex.add_argument("--out", default=None)
+    preport = polsub.add_parser("owner-report", help="輸出四類 Owner 例外卡片的單頁白話報告")
+    preport.add_argument("--receipts", default=None,
+                         help="可選：AES_POLICY_DECISION_V1 receipt JSON（單筆或陣列）")
+    preport.add_argument("--closeout", default=None,
+                         help="可選：policy closeout receipt JSON")
+    preport.add_argument("--out", default=None)
+
     ps = sub.add_parser("profile", help="profile 查詢")
     psub = ps.add_subparsers(dest="profile_cmd", required=True)
     pshow = psub.add_parser("show", help="讀回 aes-joint profile")
@@ -588,6 +623,55 @@ def build_parser() -> argparse.ArgumentParser:
 
 def _dispatch(args) -> dict:
     cmd = args.cmd
+    if cmd == "r21":
+        from .r21 import cli_contract
+        if args.r21_command == "help":
+            reg = cli_contract.registry()
+            return {
+                "ok": True,
+                "kind": "AES_R21_CLI_HELP_INDEX",
+                "commands": {
+                    name: cli_contract.help_for(name) for name in sorted(reg)
+                },
+                "exit_code": 0,
+            }
+        code, payload = cli_contract.run_command(
+            args.r21_command, list(args.r21_args or []), workspace=args.workspace)
+        out = dict(payload)
+        out["exit_code"] = code
+        return out
+    if cmd == "policy":
+        from .r21 import policy_runtime as pr
+        if args.policy_cmd == "explain":
+            facts = _read_json(args.facts)
+            if args.policy:
+                policy, policy_digest = pr.load_policy(args.policy) if hasattr(pr, "load_policy") else (None, None)
+                if policy is None:
+                    from .r21.policy_engine import load_policy
+                    policy, policy_digest = load_policy(args.policy)
+            else:
+                policy, policy_digest, _pin = pr.load_pinned_policy(aes_root=_repo_root())
+            res = pr.explain(
+                policy, facts, policy_digest=policy_digest,
+                mission_id=args.mission_id, task_id=args.task_id,
+                lane_id=args.lane_id, step_id=args.step_id,
+                seq=args.seq, prev_receipt_hash=args.prev_receipt_hash,
+            )
+            res["exit_code"] = 0 if res.get("allowed") is True else 3
+            _write_out(res, args.out)
+            return res
+        if args.policy_cmd == "owner-report":
+            receipts = None
+            closeout = None
+            if args.receipts:
+                loaded = _read_json(args.receipts)
+                receipts = loaded if isinstance(loaded, list) else [loaded]
+            if args.closeout:
+                closeout = _read_json(args.closeout)
+            res = pr.owner_plain_report(receipts, closeout=closeout)
+            res["exit_code"] = 0
+            _write_out(res, args.out)
+            return res
     if cmd == "version":
         return {"ok": True, "product": PRODUCT_NAME, "version": __version__,
                 "ambp_revision": AMBP_REVISION, "profile": PROFILE_NAME,

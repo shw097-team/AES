@@ -13,6 +13,96 @@ from .host_adapter import CLAIM_CEILING
 from .orchestration import AESError, _normalize_scope
 
 
+def _raise_for_policy_decision(decision, *, label: str = "policy gate") -> None:
+    """Fail closed on any non-ALLOW policy gate result."""
+    if isinstance(decision, dict) and decision.get("ok") is True:
+        return
+    code = "POLICY_GATE_DENIED"
+    message = f"{label} denied or held before effect"
+    if isinstance(decision, dict):
+        code = str(decision.get("error_code") or decision.get("outcome")
+                   or decision.get("reason") or code)
+        message = str(decision.get("message") or decision.get("reason") or message)
+    raise AESError(code, message)
+
+
+def _effect_target_scope(target: str) -> str:
+    t = str(target or "").replace("\\", "/").strip().lower()
+    t = t.lstrip("./")
+    if t.startswith("/") or t.startswith("../") or ":" in t:
+        return "OUTSIDE_OWNER"
+    if ("core/policies/" in t or "owner_policy" in t
+            or "policy_pack" in t or t.startswith("policy/")):
+        return "POLICY_PATH"
+    if t.startswith("acceptance/") or "/acceptance/" in t:
+        return "ACCEPTANCE_PATH"
+    if t.startswith("evidence/") or t.startswith("ambp/") or "/evidence/" in t:
+        return "SEALED_HISTORY"
+    return "TASK_WORKSPACE"
+
+
+def _evaluate_effect_policy_receipt(
+    *,
+    mission_id: str,
+    lane_id: str,
+    logical_operation: str,
+    target: str,
+) -> tuple[dict, str]:
+    """Return a real AES_POLICY_DECISION_V1 receipt for an effect request."""
+    from .r21 import policy_engine, policy_runtime
+
+    policy, policy_digest, _pin = policy_runtime.load_pinned_policy()
+    facts = policy_engine.make_facts(
+        action_kind="CODE_EDIT",
+        change_class="CODE",
+        target_scope=_effect_target_scope(target),
+        target_paths=[str(target)],
+        sole_copy=False,
+        evidence={"grant_valid": True, "rollback_path_recorded": True},
+    )
+    facts["budget"] = {}
+    receipt = policy_engine.evaluate(
+        policy,
+        facts,
+        policy_digest=policy_digest,
+        mission_id=mission_id,
+        task_id="",
+        lane_id=lane_id,
+        step_id=logical_operation,
+        seq=0,
+        prev_receipt_hash=policy_engine.GENESIS_HASH,
+        decided_at=utcnow(),
+    )
+    return receipt, policy_digest
+
+
+def _default_policy_decision(
+    *,
+    mission_id: str,
+    lane_id: str,
+    logical_operation: str,
+    target: str,
+    effect_id: str,
+) -> tuple[dict, dict]:
+    """Evaluate the pinned AES Owner policy and verify it through the PA gate."""
+    from .r21 import pa_gate_bridge
+
+    receipt, policy_digest = _evaluate_effect_policy_receipt(
+        mission_id=mission_id, lane_id=lane_id,
+        logical_operation=logical_operation, target=target,
+    )
+    decision = pa_gate_bridge.pre_effect_verify(
+        mission_id=mission_id,
+        expected_policy_pack_digest=policy_digest,
+        expected_input_digest=receipt["input_digest"],
+        effect_id=effect_id,
+        receipt=receipt,
+        require_ticket=False,
+        require_grant=False,
+    )
+    return decision, receipt
+
+
 def effect_id_for(scope: str, goal_digest: str, logical_operation: str,
                   target: str, semantic_input_digest: str) -> str:
     require_hex64(goal_digest, "EFFECT_INVALID", "goal_digest")
@@ -126,11 +216,73 @@ def begin_effect(state_path: str | Path, mission_id: str, *, scope: str,
                  goal_digest: str, logical_operation: str, target: str,
                  semantic_input_digest: str, plan_revision: int, round_no: int,
                  lane_id: str, nonce: str, grant_id: str | None = None,
-                 lease_id: str | None = None) -> dict:
+                 lease_id: str | None = None,
+                 policy_verifier=None, policy_context: dict | None = None) -> dict:
     mission_id = require_str(mission_id, "INVALID_SCOPE", "mission_id")
     effect_id = effect_id_for(scope, goal_digest, logical_operation, target,
                               semantic_input_digest)
     attempt_id = attempt_id_for(plan_revision, round_no, lane_id, nonce)
+    # AMBP r21 WP-PP-04: optional pre-effect policy gate.  The hook is
+    # fail-closed and runs before any ledger transaction/side effect.  Callers
+    # that do not opt in retain the historical r20 behavior verbatim.
+    if policy_verifier is not None and policy_context is not None:
+        raise AESError("POLICY_GATE_INVALID", "policy_verifier 與 policy_context 只能擇一")
+    if policy_verifier is not None:
+        if not callable(policy_verifier):
+            raise AESError("POLICY_GATE_INVALID", "policy_verifier 必須可呼叫")
+        request = {
+            "mission_id": mission_id,
+            "effect_id": effect_id,
+            "attempt_id": attempt_id,
+            "goal_digest": goal_digest,
+            "plan_revision": plan_revision,
+            "round_no": round_no,
+            "lane_id": lane_id,
+            "scope": scope,
+            "target": target,
+            "logical_operation": logical_operation,
+            "semantic_input_digest": semantic_input_digest,
+            "grant_id": grant_id,
+            "lease_id": lease_id,
+        }
+        try:
+            decision = policy_verifier(request)
+        except Exception as exc:  # noqa: BLE001 - never fail open
+            raise AESError("POLICY_GATE_CRASH", f"policy gate crashed: {exc}") from exc
+        _raise_for_policy_decision(decision, label="policy_verifier")
+    elif policy_context is not None:
+        if not isinstance(policy_context, dict):
+            raise AESError("POLICY_GATE_INVALID", "policy_context 必須是 object")
+        try:
+            from .r21 import pa_gate_bridge
+            kwargs = dict(policy_context)
+            kwargs.setdefault("mission_id", mission_id)
+            kwargs.setdefault("effect_id", effect_id)
+            if "receipt" not in kwargs and "receipt_loader" not in kwargs:
+                receipt, policy_digest = _evaluate_effect_policy_receipt(
+                    mission_id=mission_id, lane_id=lane_id,
+                    logical_operation=logical_operation, target=target,
+                )
+                kwargs.update({
+                    "receipt": receipt,
+                    "expected_policy_pack_digest": policy_digest,
+                    "expected_input_digest": receipt["input_digest"],
+                })
+            decision = pa_gate_bridge.pre_effect_verify(**kwargs)
+        except Exception as exc:  # noqa: BLE001 - never fail open
+            raise AESError("POLICY_GATE_CRASH", f"PA policy gate unavailable: {exc}") from exc
+        _raise_for_policy_decision(decision, label="policy_context")
+    policy_hook_supplied = policy_verifier is not None or policy_context is not None
+    # The default policy gate is mandatory and runs before the ledger
+    # transaction is opened.  A forbidden effect therefore cannot create or
+    # mutate the SQLite state file as a side effect of being denied.
+    if not policy_hook_supplied:
+        default_decision, _default_receipt = _default_policy_decision(
+            mission_id=mission_id, lane_id=lane_id,
+            logical_operation=logical_operation, target=target,
+            effect_id=effect_id,
+        )
+        _raise_for_policy_decision(default_decision, label="default policy gate")
     with tx(state_path) as con:
         ms = con.execute("SELECT state FROM mission_states WHERE mission_id=?", (mission_id,)).fetchone()
         if ms is not None and ms["state"] == "STOPPED":

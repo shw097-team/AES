@@ -728,7 +728,8 @@ def test_ci_workflow_and_readback_contract():
     for row in manifest["files"]:
         if row["path"].startswith(("evidence/r11/full-scope/", "evidence/r14/full-scope/")) or row["path"] in (
                 "evidence/r11/pytest-aes.txt", "evidence/r11/loop-audit.json",
-                "evidence/r12/pytest-aes.txt", "evidence/r12/loop-audit.json"):
+                "evidence/r12/pytest-aes.txt", "evidence/r12/loop-audit.json",
+                "evidence/r20/loop-audit.json"):
             assert (ROOT / row["path"]).is_file(), row["path"]
             continue  # mutable test outputs refreshed after the final run
         p = ROOT / row["path"]

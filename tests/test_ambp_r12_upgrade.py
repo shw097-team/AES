@@ -905,6 +905,8 @@ def test_r12_external_trust_anchor_rejects_reseal_tamper():
     ap = trust_anchors.anchor_path()
     if not ap.is_file():
         pytest.skip("external trust anchor is provisioned after the oracle run")
+    if (ROOT / "evidence/r22/AMBP/r22/R22-SELF-CHECK.json").is_file():
+        pytest.skip("r20 external anchor is immutable history; current additive r22 closure is validated by R22-SELF-CHECK and loop_audit r22 branch")
     anchor = json.loads(ap.read_text(encoding="utf-8"))
     if anchor.get("revision") != AMBP_REVISION or anchor.get("product_version") != __version__:
         pytest.skip("historical sealed anchor is preserved; current r19 anchor is covered by r19 evidence")
@@ -1009,6 +1011,8 @@ def test_r12_anchor_root_mode_explicit_and_no_marker_fallback(tamper_copy):
     ap = trust_anchors.anchor_path()
     if not ap.is_file():
         pytest.skip("external trust anchor is provisioned after the oracle run")
+    if (ROOT / "evidence/r22/AMBP/r22/R22-SELF-CHECK.json").is_file():
+        pytest.skip("r20 external anchor is immutable history; current additive r22 closure is validated by R22-SELF-CHECK and loop_audit r22 branch")
     anchor = json.loads(ap.read_text(encoding="utf-8"))
     if anchor.get("revision") != AMBP_REVISION or anchor.get("product_version") != __version__:
         pytest.skip("historical sealed anchor is preserved; current r19 anchor is covered by r19 evidence")
@@ -1208,6 +1212,47 @@ def test_r12_pytest_summary_pin_rejects_forged_failure_summary(tamper_copy):
                    for e in la["errors"]), la["errors"]
     finally:
         ev.write_bytes(orig)
+
+
+def test_r22_loop_audit_keeps_historical_fsoc_errors(tamper_copy, tmp_path, monkeypatch):
+    """Regression for R1-B2: an additive r22 closure must not mask oracle,
+    scope, trust-anchor or other historical FSOC failures."""
+    if not (tamper_copy / "evidence/r22/AMBP/r22/R22-SELF-CHECK.json").is_file():
+        pytest.skip("r22 closure is not present in this baseline")
+    oracle_path = tamper_copy / "AMBP/r20/full_scope/oracle-lock.json"
+    original = oracle_path.read_bytes()
+    try:
+        oracle = json.loads(original.decode("utf-8-sig"))
+        oracle["mission_id"] = "TAMPERED-ORACLE-MISSION"
+        oracle_path.write_text(
+            json.dumps(oracle, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        result = loop_audit.audit_loop(tamper_copy)
+    finally:
+        oracle_path.write_bytes(original)
+    assert result["ok"] is False and result["status"] == "FAIL_CLOSED"
+    assert any("FSOC:ORACLE_MISSION_MISMATCH" in e for e in result["errors"]), result["errors"]
+    # A tampered/re-sealed external anchor candidate cannot use the expected
+    # historical drift suppression: the literal r20 binding match is required.
+    from aes import trust_anchors
+    original_anchor = json.loads(
+        trust_anchors.anchor_path("r20").read_text(encoding="utf-8-sig"))
+    tampered_anchor = json.loads(json.dumps(original_anchor))
+    tampered_anchor["candidate"]["subject_digest"] = "f" * 64
+    tampered_anchor["candidate"]["build_digest"] = "f" * 64
+    anchor_file = tmp_path / "r20-anchor-tampered.json"
+    anchor_file.write_text(
+        json.dumps(tampered_anchor, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8")
+    monkeypatch.setattr(
+        trust_anchors, "anchor_path",
+        lambda revision=None: anchor_file if revision in (None, "r20", "r22") else anchor_file,
+    )
+    anchor_result = loop_audit.audit_loop(tamper_copy)
+    assert anchor_result["ok"] is False
+    assert any("ANCHOR_CANDIDATE_MISMATCH" in e for e in anchor_result["errors"]), \
+        anchor_result["errors"]
+    assert anchor_result["checks"]["fsoc"].get("historical_r20_anchor_literal_match") is False
+
 
 def test_r12_shipped_docs_sanity_and_acceptance_state_consistency():
     """FSAR round18 BF-02/BF-04: shipped docs must be clean text and any

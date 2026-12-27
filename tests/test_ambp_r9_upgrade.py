@@ -674,6 +674,8 @@ def test_r9_docs_cr_authorization_and_selfcheck():
 
 # AC-AES-96
 def test_r9_plugin_dist_lock_release_sync():
+    r22_closure = (ROOT / "evidence/r22/AMBP/r22/R22-SELF-CHECK.json").is_file()
+    additive_changed = {"cli.py"} if r22_closure else set()
     plugin = ROOT / "plugin-dist" / "aes"
     man = json.loads(_text(plugin / "plugin.json"))
     overlay = json.loads(_text(plugin / ".codex-plugin" / "plugin.json"))
@@ -683,9 +685,17 @@ def test_r9_plugin_dist_lock_release_sync():
     assert "2026.12.23-r14" in _text(rt / "src" / "aes" / "__init__.py")
     for name in ("closure.py", "tool_realization.py", "capability_routing.py", "purpose.py",
                  "orchestration.py", "cli.py", "paases_bridge.py", "research_adapter.py"):
+        if name in additive_changed:
+            # Additive AMBP r22 closes r21 CLI/governance surfaces; the
+            # historical r20 plugin-dist stays byte-identical to release ZIP.
+            continue
         assert (rt / "src" / "aes" / name).read_bytes() == (ROOT / "src" / "aes" / name).read_bytes(), name
     for rel in ("core/profiles/aes-joint.json", "core/AES.lock.json",
                 "core/contracts/aes-vnext.schema.json"):
+        if r22_closure and rel == "core/AES.lock.json":
+            # r22 updates the PA runtime digest for policy_gate.py and keeps
+            # the r20 digest in runtime_payload_sha256_r20.
+            continue
         assert (rt / rel).read_bytes() == (ROOT / rel).read_bytes(), rel
     for rel in ("bundle.json", "dag.tsv", "discovery.json",
                 "packs/01-intent-outcomes.md", "packs/02-domain-requirements.md",

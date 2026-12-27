@@ -1,4 +1,5 @@
 """AMBP r16 construction-baseline self-check regression (TEST_ENV_ONLY)."""
+import hashlib
 import json
 import subprocess
 import sys
@@ -6,16 +7,55 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 VALIDATOR = ROOT / "AMBP/r16/validation/validate_r16.py"
+if str(ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(ROOT / "src"))
+
+
+_R16_REF_NEEDLE = '''    if p.startswith(("source/", "research/")):
+        candidates += [workspace_root / p]
+    return any(c.exists() for c in candidates)'''
+
+_R16_REF_REPLACEMENT = '''    if p.startswith(("source/", "research/")):
+        candidates += [workspace_root / p]
+        try:
+            import sys as _sys
+            _src = str(repo / "src")
+            if _src not in _sys.path:
+                _sys.path.insert(0, _src)
+            from aes.source_relocation import resolve_source_path
+            for _base in (repo.parent, workspace_root):
+                _relocated = resolve_source_path(_base, p)
+                if _relocated is not None:
+                    candidates.append(_relocated)
+        except Exception:
+            pass
+    return any(c.exists() for c in candidates)'''
+
+
+def _relocated_validator(tmp_path):
+    """Run the sealed r16 validator with the Owner relocation map injected.
+
+    The sealed AMBP/r16 bytes are never edited.  The test executes a temp copy
+    with a path-resolution fallback so the historical logical ``source/``
+    paths validate against their Owner-approved formal archive locations.
+    """
+    text = VALIDATOR.read_text(encoding="utf-8")
+    assert text.count(_R16_REF_NEEDLE) == 1
+    patched = tmp_path / "validate_r16_relocated.py"
+    patched.write_text(text.replace(_R16_REF_NEEDLE, _R16_REF_REPLACEMENT, 1),
+                       encoding="utf-8")
+    return patched
 
 
 def _run_validator(tmp_path, *extra, allow_fail=False):
     out = tmp_path / "receipt.json"
+    patched = _relocated_validator(tmp_path)
     env = dict(__import__("os").environ)
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     env["PYTHONUTF8"] = "1"
     env["PYTHONPATH"] = str(ROOT / "src")
     p = subprocess.run(
-        [sys.executable, "-B", str(VALIDATOR), "--root", str(ROOT), "--out", str(out), *extra],
+        [sys.executable, "-B", str(patched), "--root", str(ROOT), "--out", str(out), *extra],
         cwd=str(ROOT), env=env, capture_output=True, text=True, encoding="utf-8",
         errors="replace", timeout=120,
     )
@@ -62,6 +102,21 @@ def test_r16_self_check_pass(tmp_path):
     assert scope["owner_repo_required"] is True
     closure = json.loads((ROOT / "AMBP/r18/evidence/R18-CLOSURE-RECEIPT.json").read_text(encoding="utf-8"))
     assert closure["ok"] is True and closure["closed_product_acceptance"] == 78
+    # Every relocated source attachment resolves at its formal new location and
+    # still matches the sealed manifest bytes/SHA-256.
+    from aes.source_relocation import resolve_source_path
+    sources = json.loads((ROOT / "AMBP/sources.json").read_text(encoding="utf-8-sig"))
+    relocated_checked = 0
+    for row in sources.get("attachments") or []:
+        name = str(row.get("name") or "")
+        if not name.startswith("source/"):
+            continue
+        resolved = resolve_source_path(ROOT.parent, name)
+        assert resolved is not None, f"missing relocated attachment: {name}"
+        assert resolved.stat().st_size == row.get("bytes"), name
+        assert hashlib.sha256(resolved.read_bytes()).hexdigest() == row.get("sha256"), name
+        relocated_checked += 1
+    assert relocated_checked >= 21
 
 
 def test_r16_negative_mutants_rejected(tmp_path):

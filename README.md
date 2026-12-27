@@ -81,3 +81,22 @@ rejects 34 tamper mutations.
   / PA Compiler `0.5.0` / FDE `0.4.0` remains the sealed historical baseline.
 - No second scheduler, daemon, writable goal/plan or fourth runtime was added.
 
+## AMBP r22 construction closure (additive)
+
+- **Status:** `AMBP_R22_R21_CONSTRUCTION_CLOSURE_LOCAL_TEST_ENV_ONLY`
+- **Closure evidence:** `evidence/r22/AMBP/r22/` (43/43 admitted r21 WPs implemented;
+  126/126 new r21 ACs PASS; carried universe remains 183 REQ / 288 DAG / 441 AC).
+- **Runtime modules:** additive `src/aes/r21/` control-plane package, policy pin
+  `core/OWNER_POLICY.lock.json`, PA-ASES `policy_gate.py`, and thin seam wiring in
+  `effects_v2.begin_effect`, `control_ledger`, `full_scope` and `loop_audit`.
+- **Enforcement defaults:** effect policy/PA gate runs before the ledger
+  transaction; Dynamic Harness host enforcement and lease validity require real
+  registered callbacks (otherwise `HOST_NOT_ENFORCEABLE`/fail-closed).
+- **Executed evaluation evidence:** `evidence/r22/AMBP/r22/evidence/` persists the
+  real private-evaluation receipt (measured attempts + executed semantic mutants)
+  and the validator binds every semantic closure artifact and replay hash.
+- **Verify:** `python -B evidence\r22\AMBP\r22\validation\validate_r22.py --root .`
+  and `python -B -m aes r21 --help` / `python -B -m aes policy explain --facts ...`.
+- **Boundary:** local `TEST_ENV_ONLY`; `host_authenticity_verified=false`; historical
+  r14–r21 bytes, tags and release ZIPs remain immutable.
+

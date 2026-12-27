@@ -55,3 +55,19 @@ python -B scripts\verify_release_readback.py --root . --readback evidence\r20\re
 - Closeout/handoff: `CLOSEOUT.md`, `HANDOFF.md`; current evidence under `evidence/r20/` and `AMBP/r20/evidence/`.
 
 Historical baseline: **v1.0.0** / AMBP `2026.12.23-r14` / PA Compiler `0.5.0` / FDE `0.4.0` / CKRS `0.7.0` / `core/toolchains/r14-toolchain.json` (immutable). Prior release **v1.1.1** / AMBP `r19` remains preserved as rollback LKG.
+
+## AMBP r22 construction closure addendum
+
+- Effective additive closure: `evidence/r22/AMBP/r22/` with status
+  `AMBP_R22_R21_CONSTRUCTION_CLOSURE_LOCAL_TEST_ENV_ONLY`.
+- All 43 r21 construction WPs are implemented under `src/aes/r21/` (policy engine/
+  runtime, convergence/evidence graph/gate router/manifest v2/replay, controls,
+  governance, runtime loops, evaluation, host adapters, CLI contract) with 43 WP
+  nodes and 126 new AC nodes executed by pytest.
+- PA-ASES policy gate contract lives at `../AES-PA-ASES/src/pa_ases/policy_gate.py`;
+  AES pins its updated runtime digest in `core/AES.lock.json`
+  (`runtime_payload_sha256_r20` retains the historical value).
+- Commands: `python -B evidence\r22\AMBP\r22\validation\validate_r22.py --root .`;
+  `python -B -m aes r21 <command>`; `python -B -m aes policy explain --facts FILE`.
+- Boundary unchanged: `TEST_ENV_ONLY`; `host_authenticity_verified=false`; no
+  product release/qualification; no mutation of historical r14–r21 bytes.

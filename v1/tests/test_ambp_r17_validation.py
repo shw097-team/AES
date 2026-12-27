@@ -5,18 +5,68 @@ import csv
 import importlib.util
 import json
 import shutil
+import sys
 import tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 VAL = REPO / "AMBP/r19/validation/validate_r17.py"
 
+_REF_NEEDLE = '''    elif base.startswith(("source/", "research/")):
+        p = workspace_root / base
+    else:
+        p = repo / base
+    if not p.is_file():
+        return False'''
+
+_REF_REPLACEMENT = '''    elif base.startswith(("source/", "research/")):
+        p = workspace_root / base
+        if not p.is_file():
+            _src = str(repo / "src")
+            if _src not in sys.path:
+                sys.path.insert(0, _src)
+            from aes.source_relocation import resolve_source_path
+            _relocated = resolve_source_path(workspace_root, base)
+            if _relocated is not None:
+                p = _relocated
+    else:
+        p = repo / base
+    if not p.is_file():
+        return False'''
+
+_ATTACHMENT_NEEDLE = '''        else:
+            p = (repo / name[len("AES/"):]) if name.startswith("AES/") else (workspace_root / name)
+            if not p.is_file():
+                unresolved_attachments += 1'''
+
+_ATTACHMENT_REPLACEMENT = '''        else:
+            p = (repo / name[len("AES/"):]) if name.startswith("AES/") else (workspace_root / name)
+            if not p.is_file() and not name.startswith("AES/"):
+                _src = str(repo / "src")
+                if _src not in sys.path:
+                    sys.path.insert(0, _src)
+                from aes.source_relocation import resolve_source_path
+                _relocated = resolve_source_path(workspace_root, name)
+                if _relocated is not None:
+                    p = _relocated
+            if not p.is_file():
+                unresolved_attachments += 1'''
+
 
 def _module():
-    spec = importlib.util.spec_from_file_location("validate_r17_testmod", VAL)
+    # Sealed AMBP/r19 validator bytes stay untouched.  Load a temp-memory copy
+    # with the Owner relocation map injected so historical logical source
+    # paths resolve to the formal archive location and still hash-check.
+    source = VAL.read_text(encoding="utf-8")
+    assert source.count(_REF_NEEDLE) == 1
+    assert source.count(_ATTACHMENT_NEEDLE) == 1
+    source = source.replace(_REF_NEEDLE, _REF_REPLACEMENT, 1)
+    source = source.replace(_ATTACHMENT_NEEDLE, _ATTACHMENT_REPLACEMENT, 1)
+    spec = importlib.util.spec_from_loader(
+        "validate_r17_testmod", loader=None, origin=str(VAL))
     mod = importlib.util.module_from_spec(spec)
-    assert spec and spec.loader
-    spec.loader.exec_module(mod)
+    mod.__file__ = str(VAL)
+    exec(compile(source, str(VAL), "exec"), mod.__dict__)
     return mod
 
 

@@ -1,0 +1,200 @@
+{
+  "requirements": [
+    {
+      "id": "REQ-AES-147",
+      "priority": "P0",
+      "owner_repo": "AES-PA-ASES",
+      "text": "Owner 原意權威與 trusted evidence pin：每一 OWNER_EXPLICIT anchor 必須來自可定位的真實 Owner-authored transcript（session_id、ordinal/line、timestamp、raw_text_sha256、redacted_text_sha256、locator、redaction policy）；validator 只接受 host/config/不可變 importer 提供的 trusted evidence pin，不得由 ledger 自帶或自證。模型／子代理任務提示、摘要、研究報告只能標 AGENT_PROMPT/SYNTHESIZED/INFERRED，不得冒充 Owner；O-R15 型假 explicit 必須 fail-closed。當前 SESSION Owner 指令與中途 correction 必須入帳，缺任一 required locator 回 CURRENT_OWNER_INTENT_MISSING。"
+    },
+    {
+      "id": "REQ-AES-148",
+      "priority": "P0",
+      "owner_repo": "AES-PA-ASES",
+      "text": "逐字義務原子與有損投影帳本：每個 Active IntentAtom 必須以精確連續 quote 綁定 verified anchor，保存 modality（MUST/MUST_NOT/SHOULD/MAY）、priority、authority、obligation_type、status/supersedes/exclusion；每個下游 Goal objective、REQ、AC、Plan task、handoff 必須有 IntentProjection。PRESERVED 僅允許等於有序 verbatim quote(s)，不得保留 quote 同時外加矛盾句；任何 paraphrase、narrow/broaden、strengthen、weaken、defer、omit 必須有 loss_descriptor、實際偵測 drift_codes 完整聲明、semantic_review_ref，凡 modality/polarity/strength drift 或省略必須 Owner authority，否則 fail-closed。"
+    },
+    {
+      "id": "REQ-AES-149",
+      "priority": "P0",
+      "owner_repo": "AES-PA-ASES",
+      "text": "SemanticDelta 與修訂失效：新增 semantic_delta(base,new_sources,change)，不得只依 caller 枚舉 requirement IDs；必須偵測 same-ID requirement text、AC expected、turns、non_goals，以及 production atoms/projections 之 quote/modality/priority/disposition 變更。任一語意變更 requires_recompile=true；每個 changed requirement 必須映射 task 與 acceptance case，否則 INTENT_DELTA_TASK_UNMAPPED/INTENT_DELTA_CASE_UNMAPPED/INTENT_DELTA_CASE_SET_EMPTY fail；空 REVISE/no-op change 不得回可接受，所有受影響 task/AC/review/acceptance 必須 stale/invalidate，舊 ID-only delta 只作相容 wrapper 不得作唯一閘門。"
+    },
+    {
+      "id": "REQ-AES-150",
+      "priority": "P0",
+      "owner_repo": "AES",
+      "text": "GoalCard、PlanRevision 與 ResearchRequest 原意綁定：GoalCard 必須帶 intent_ledger_digest 與 intent_projection_id，objective 必須精確等於 ledger projection；PlanRevision/TaskSpec 必須綁定該 ledger/projection 並在修訂時保存 semantic_delta_digest；ResearchRequest question 必須是 Owner anchor 的 ledger projection 或明示 derived_from＋loss。不得以任意非空 objective、任意 goal_digest、stale SUPERSEDED plan revision、或 caller 摘要文字取得驗證通過；缺 binding、stale ledger、projection text 不一致均 fail-closed。"
+    },
+    {
+      "id": "REQ-AES-151",
+      "priority": "P0",
+      "owner_repo": "AES",
+      "text": "Full-scope、review、doctor 與 HandoffIntentCapsule 原意閘門：AMBP/full_scope scope、oracle、ledger、review 必須綁 intent_ledger_digest 並驗所有 Active atoms 覆蓋；evaluation 不得只對自填 sources.json 做字串相等；任何 missing current Owner anchor、or NO_EXPLICIT_EVIDENCE、unowned lossy projection、active atom orphan 均不可 ACCEPT。review 必須有 intent_fidelity 軸，未做語義檢查只能 NOT_PERFORMED/INSUFFICIENT；doctor 對 legacy 只回 UNVERIFIED_LEGACY；HANDOFF 必須含自足 HandoffIntentCapsule（active MUST/MUST_NOT、freeze/pending decisions、anchor/projection digests），link-only handoff fail-closed。"
+    },
+    {
+      "id": "REQ-AES-152",
+      "priority": "P1",
+      "owner_repo": "AES-CKRS",
+      "text": "CKRS EvidenceSpan 持久化與語義邊界：KnowledgeStore 與 semantic ledger 必須以 content-addressed/append-only 方式保留 raw bytes 或多版本，同一 source_id 不同 bytes 不得靜默覆寫；EvidenceSpan（locator、start/end line、quote、sha256）必須可對 raw archive 解析並重放，不得只驗 quote 自洽或虛構 row。quote-bound semantic_alignment 只能標 caller-declared structural status 或 NOT_PERFORMED/INSUFFICIENT；semantic_pass 不得被測試或 structural gate 強制 true，與 PA IntentAnchor/IntentAtom schema 共用 JSON 契約但不跨 runtime import。"
+    },
+    {
+      "id": "REQ-AES-153",
+      "priority": "P1",
+      "owner_repo": "AES",
+      "text": "Legacy AMBP 遷移與 UNVERIFIED_LEGACY ceiling：r14/r15 及任何缺 trusted anchor、locator、sha 或 raw evidence 的舊 turns/requirements 只能標 UNVERIFIED_LEGACY，不得追溯補造 Owner explicit、quote 或 approval；migration 必須以 additive command/receipt 產生候選 ledger 並標 CANDIDATE_MIGRATED_NEEDS_OWNER，舊 reader 只能 legacy 投影且降 claim ceiling。AMBP/r14 全部檔案 bytes 與歷史 tags/ZIP/receipts 不可改；root/r16 mirror 共用檔 byte-identical，mirror drift fail-closed。"
+    },
+    {
+      "id": "REQ-AES-154",
+      "priority": "P0",
+      "owner_repo": "AES",
+      "text": "原意保真 required regression suite：required tests 必須產品化 baseline false-green probes（矛盾 GoalCard、合成 Owner explicit、same-ID semantic edit、resealed semantic bundle、r15 O-R15 假 explicit、REQ 無 quote）與 positive/negative/extras。至少覆蓋 trusted pin、self-consistent forged evidence、quote-preserving contradiction、OBLIGATION_STRENGTHENED、空/錯 drift_codes、current Owner prompt missing、authorized lossy positive control、legacy UNVERIFIED_LEGACY、same-ID semantic delta、cross-repo installed-only E2E、handoff roundtrip；baseline RED→candidate GREEN，negative mutants 全抓、0 skip、不得改 Oracle/expected/exact-set 變綠。"
+    },
+    {
+      "id": "REQ-AES-155",
+      "priority": "P1",
+      "owner_repo": "AES",
+      "text": "多代理權限邊界與 Main 唯一 canonical writer：trusted evidence pin、required_locators 與 scope 必須由 host/controller/Main 提供，不由 ledger/candidate 自證；Main 是唯一 canonical AMBP/DB/merge/terminal writer。read_only lane 不得取得寫入 grant；worktree 隔離必須驗真實 filesystem/process/git worktree，不接受 caller 自報 true 或不存在路徑；actor/role 必須在寫入 API 驗證或 fail-closed；fresh reviewer context/independence/authority 不得只靠自填 flag，host authenticity 未證時保持 TEST_ENV_ONLY。"
+    },
+    {
+      "id": "REQ-AES-156",
+      "priority": "P1",
+      "owner_repo": "AES",
+      "text": "DecisionRecord 與反 AI 提案升格：所有 AI 提議的 SemVer／版本列車、gate、配額、baseline、owner boundary、scope change 必須進 DecisionRecord（proposed_by、authority、rationale、state=PROPOSED|OWNER_APPROVED|FROZEN_CANDIDATE|REJECTED、approved_by/approved_at）；未經 Owner decision 不得寫入 mandatory expected/Oracle/REQ 義務。Owner explicit、Owner delegated、historical、AI_PROPOSAL、inferred、analyst severity 必須分欄；conflict/supersession 與撤回必須保留且不可靜默 active；release grant 與 construction authorization 分離，無 grant 只能 sealed HOLD_NO_RELEASE。"
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "T226",
+      "depends_on": "T212",
+      "write_scope": "AES-PA-ASES/src/pa_ases/oirp_v1.py;AES-PA-ASES/src/pa_ases/cli.py;AES-PA-ASES/tests/test_intent_authority_v1.py",
+      "expected": "Owner-intent authority/trusted pin：verify anchors、session_id/turn_index/quote/raw+redacted sha、external pin、CURRENT_OWNER_INTENT_MISSING；偽 explicit/O-R15/self-consistent evidence fail-closed [REQ:147]",
+      "owner": "PA-ASES Owner",
+      "acceptance": "AC-AES-277,AC-AES-278,AC-AES-279",
+      "rollback": "revert PA r16 commit；保留 legacy 唯讀 ceiling；不改 r14/r15 歷史或舊 ZIP/tag。"
+    },
+    {
+      "task_id": "T227",
+      "depends_on": "T226",
+      "write_scope": "AES-PA-ASES/src/pa_ases/oirp_v1.py;AES-PA-ASES/src/pa_ases/compiler_v1.py;AES-PA-ASES/src/pa_ases/compiler.py;AES-PA-ASES/tests/test_intent_projection_v1.py",
+      "expected": "IntentAtom/IntentProjection/loss ledger：verbatim quote、modality/priority/authority、PRESERVED exact quote、loss drift_codes/owner authority、coverage fail-closed；positive authorized-loss control [REQ:148]",
+      "owner": "PA-ASES Owner",
+      "acceptance": "AC-AES-280,AC-AES-281,AC-AES-282",
+      "rollback": "revert projection validator/compiler wrapper；舊 bundle 只可 legacy read；不改歷史 bytes。"
+    },
+    {
+      "task_id": "T228",
+      "depends_on": "T227",
+      "write_scope": "AES-PA-ASES/src/pa_ases/oirp_v1.py;AES-PA-ASES/src/pa_ases/compiler.py;AES-PA-ASES/src/pa_ases/compiler_v1.py;AES-PA-ASES/tests/test_intent_semantic_delta_v1.py",
+      "expected": "semantic_delta + REVISE guard：same-ID text/AC/turn/non_goal/atom/projection changes auto-detect、affected task/case closure、empty/ unmapped change fail；old delta compatibility wrapper only [REQ:149]",
+      "owner": "PA-ASES Owner",
+      "acceptance": "AC-AES-283,AC-AES-284,AC-AES-285",
+      "rollback": "revert semantic delta/REVISE guard；舊 ID-only delta 只回 legacy ceiling；保留 RED raw。"
+    },
+    {
+      "task_id": "T229",
+      "depends_on": "T140,T197,T227,T228",
+      "write_scope": "src/aes/orchestration.py;src/aes/plan_registry.py;src/aes/research_adapter.py;v1/tests/test_r16_goal_intent_binding.py",
+      "expected": "GoalCard/PlanRevision/ResearchRequest 綁 ledger/projection/digest；拒任意 goal digest/stale SUPERSEDED revision/projection drift；CAS 保存 semantic_delta_digest [REQ:150]",
+      "owner": "AES Control Owner",
+      "acceptance": "AC-AES-286,AC-AES-287,AC-AES-288",
+      "rollback": "revert AES binding commit；舊資料只 legacy diagnostic，不寫 ACCEPTED；不動 r14 evidence 歷史。"
+    },
+    {
+      "task_id": "T230",
+      "depends_on": "T197,T208,T229",
+      "write_scope": "src/aes/full_scope.py;src/aes/stages_v1.py;src/aes/cli.py;v1/tests/test_r16_intent_gate_handoff.py",
+      "expected": "Full-scope/doctor/review/handoff intent gates：ledger binding、active atom coverage、intent_fidelity axis、UNVERIFIED_LEGACY、self-contained HandoffIntentCapsule；link-only fail [REQ:151]",
+      "owner": "AES Control Owner",
+      "acceptance": "AC-AES-289,AC-AES-290,AC-AES-291",
+      "rollback": "revert gate wiring；舊 receipt 只能 legacy viewer；不得降低任何 gate 回 PASS。"
+    },
+    {
+      "task_id": "T231",
+      "depends_on": "T214,T227",
+      "write_scope": "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py;AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_cli.py;AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/r5_contracts.py;AES-CKRS/plugin-dist/ckrs/tests/test_knowledge_store_immutable.py;AES-CKRS/plugin-dist/ckrs/tests/test_semantic_alignment_boundary.py",
+      "expected": "CKRS persistent EvidenceSpan/content-addressed raw/append-only；same-id conflict、raw replay、semantic_alignment declared-only/NOT_PERFORMED/INSUFFICIENT；不跨 runtime import [REQ:152]",
+      "owner": "CKRS Owner",
+      "acceptance": "AC-AES-292,AC-AES-293,AC-AES-294",
+      "rollback": "revert CKRS r16 commit；保留既有 evidence-verify 行為；不改 canonical knowledge/歷史 ZIP。"
+    },
+    {
+      "task_id": "T232",
+      "depends_on": "T186,T220,T231,T197",
+      "write_scope": "src/aes/governance_v1.py;src/aes/oirp_v1.py;v1/tests/test_r16_legacy_intent_migration.py",
+      "expected": "legacy migration command/receipt：UNVERIFIED_LEGACY/CANDIDATE_MIGRATED_NEEDS_OWNER、r14 immutability、mirror sync、old reader 降 ceiling；不得 retroactive 假 explicit [REQ:153]",
+      "owner": "AES Governance Owner",
+      "acceptance": "AC-AES-295,AC-AES-296,AC-AES-297",
+      "rollback": "revert migration adapter；不做歷史回填；保留 legacy 唯讀。"
+    },
+    {
+      "task_id": "T233",
+      "depends_on": "T226,T227,T228,T229,T230,T231,T232",
+      "write_scope": "v1/tests/test_r16_intent_fidelity_required.py;v1/tests/test_r16_intent_fidelity_negative.py;tests/test_r16_intent_fidelity_e2e.py;scripts/r16_intent_fidelity_gate.py",
+      "expected": "Product required suite：baseline RED/fixed GREEN、trusted pin/contradiction/strengthening/drift/current-missing/authorized-loss/legacy/same-id/E2E/handoff；0 skip；Oracle 不改 [REQ:154]",
+      "owner": "AES Validation Owner",
+      "acceptance": "AC-AES-298,AC-AES-299,AC-AES-300",
+      "rollback": "revert new tests only；保留 baseline RED raw、exact-set、舊 Oracle。"
+    },
+    {
+      "task_id": "T234",
+      "depends_on": "T209,T226,T230",
+      "write_scope": "src/aes/authority_boundary_v1.py;v1/tests/test_r16_authority_boundary.py",
+      "expected": "多代理 authority boundary：trusted config/required locators host-supplied、read_only grant deny、real worktree/process check、actor/role auth、reviewer independence fail-closed [REQ:155]",
+      "owner": "AES Control Owner",
+      "acceptance": "AC-AES-301,AC-AES-302,AC-AES-303",
+      "rollback": "remove new boundary validator/tests；保留既有 grant/lease/receipt integrity；不更改 trust policy 繞過 ACL。"
+    },
+    {
+      "task_id": "T235",
+      "depends_on": "T197,T220,T232,T234",
+      "write_scope": "src/aes/governance_v1.py;src/aes/v1_audit.py;v1/tests/test_r16_decision_records.py",
+      "expected": "DecisionRecord/anti-proposal elevation：AI versions/gates/quotas/baselines 只能 PROPOSED，mandatory expected/Oracle 必先 Owner approval；authority/severity 分欄、conflict/supersession、release grant 分離 [REQ:156]",
+      "owner": "AES Governance Owner",
+      "acceptance": "AC-AES-304,AC-AES-305,AC-AES-306",
+      "rollback": "revert decision record validator；恢復舊治理只讀；不刪歷史決策，不假造 Owner approval。"
+    }
+  ],
+  "acceptance_cases": [
+    {"id":"AC-AES-277","requirement":"REQ-AES-147","kind":"positive","expected":"REQ-AES-147 positive: verified Owner anchors（原始 locator/raw/redacted sha/trusted pin）通過；required current Owner turns 全覆蓋；CURRENT_OWNER_INTENT_MISSING 不出現。","verification":"planned:v1/tests/test_req_147_positive.py::test_req_147_positive"},
+    {"id":"AC-AES-278","requirement":"REQ-AES-147","kind":"negative","expected":"REQ-AES-147 negative: synthesized/subagent prompt 冒充 Owner explicit、O-R15 型文字、缺 raw/sha/locator、self-consistent evidence 不在 trusted pin、缺 current Owner turn → FAIL_CLOSED。","verification":"planned:v1/tests/test_req_147_negative.py::test_req_147_negative"},
+    {"id":"AC-AES-279","requirement":"REQ-AES-147","kind":"audit","expected":"REQ-AES-147 audit: anchor file/session/ordinal/raw-redacted hash/trusted pin/current anchors 與 sources turns 交叉一致；無假 Owner evidence。","verification":"planned:v1/tests/test_ambp_r16_final_audit.py::test_req_aes_147_audit"},
+    {"id":"AC-AES-280","requirement":"REQ-AES-148","kind":"positive","expected":"REQ-AES-148 positive: atoms exact quote、PRESERVED quote(s)、authorized lossy projection 與 active coverage 全數通過。","verification":"planned:v1/tests/test_req_148_positive.py::test_req_148_positive"},
+    {"id":"AC-AES-281","requirement":"REQ-AES-148","kind":"negative","expected":"REQ-AES-148 negative: quote 外加矛盾、paraphrase、unowned strengthening/weakening、空或錯 drift_codes、未聲明 loss descriptor、orphan active atom → FAIL_CLOSED。","verification":"planned:v1/tests/test_req_148_negative.py::test_req_148_negative"},
+    {"id":"AC-AES-282","requirement":"REQ-AES-148","kind":"audit","expected":"REQ-AES-148 audit: PACK01/02、REQ/AC/Goal projection 與 atom loss ledger 一致，drift/owner authority 可重算，無 silent loss。","verification":"planned:v1/tests/test_ambp_r16_final_audit.py::test_req_aes_148_audit"},
+    {"id":"AC-AES-283","requirement":"REQ-AES-149","kind":"positive","expected":"REQ-AES-149 positive: semantic_delta 偵測 requirement text/AC expected/turn/non_goal/atom/projection 變更；affected task/case closure 與重新編譯正確。","verification":"planned:v1/tests/test_req_149_positive.py::test_req_149_positive"},
+    {"id":"AC-AES-284","requirement":"REQ-AES-149","kind":"negative","expected":"REQ-AES-149 negative: same-ID 語意反轉不帶 ID 枚舉、空 REVISE、unmapped requirement、舊 task/AC/review 未 stale → FAIL_CLOSED。","verification":"planned:v1/tests/test_req_149_negative.py::test_req_149_negative"},
+    {"id":"AC-AES-285","requirement":"REQ-AES-149","kind":"audit","expected":"REQ-AES-149 audit: semantic delta receipts、affected closure、PlanRevision stale、old delta compatibility ceiling 全部一致且可重放。","verification":"planned:v1/tests/test_ambp_r16_final_audit.py::test_req_aes_149_audit"},
+    {"id":"AC-AES-286","requirement":"REQ-AES-150","kind":"positive","expected":"REQ-AES-150 positive: GoalCard objective、PlanRevision/TaskSpec、ResearchRequest question 全部精確綁 ledger/projection/digest；CAS 修訂保存 semantic delta。","verification":"planned:v1/tests/test_req_150_positive.py::test_req_150_positive"},
+    {"id":"AC-AES-287","requirement":"REQ-AES-150","kind":"negative","expected":"REQ-AES-150 negative: 任意 objective、任意 goal_digest、缺少 ledger/projection、stale SUPERSEDED revision、question 非 projection → FAIL_CLOSED。","verification":"planned:v1/tests/test_req_150_negative.py::test_req_150_negative"},
+    {"id":"AC-AES-288","requirement":"REQ-AES-150","kind":"audit","expected":"REQ-AES-150 audit: GoalBinding/PlanRevision/ResearchRequest DB rows 與 ledger/projection digest 交叉重查；無任意 digest 或 stale handoff。","verification":"planned:v1/tests/test_ambp_r16_final_audit.py::test_req_aes_150_audit"},
+    {"id":"AC-AES-289","requirement":"REQ-AES-151","kind":"positive","expected":"REQ-AES-151 positive: scope/oracle/ledger/review/doctor/handoff 全綁 ledger；intent_fidelity axis 有值；HandoffIntentCapsule 自足且可回放。","verification":"planned:v1/tests/test_req_151_positive.py::test_req_151_positive"},
+    {"id":"AC-AES-290","requirement":"REQ-AES-151","kind":"negative","expected":"REQ-AES-151 negative: 缺 current anchor/active coverage、loss 無 owner、review 無 intent axis、link-only handoff、legacy 假 ACK → FAIL_CLOSED。","verification":"planned:v1/tests/test_req_151_negative.py::test_req_151_negative"},
+    {"id":"AC-AES-291","requirement":"REQ-AES-151","kind":"audit","expected":"REQ-AES-151 audit: stale review/plan/ledger、doctor 狀態、handoff capsule digest 與 active atoms 完整對齊，無語義宣稱越界。","verification":"planned:v1/tests/test_ambp_r16_final_audit.py::test_req_aes_151_audit"},
+    {"id":"AC-AES-292","requirement":"REQ-AES-152","kind":"positive","expected":"REQ-AES-152 positive: raw content-addressed/append-only 多版本可重放；EvidenceSpan 對 raw bytes/line range 命中；semantic status NOT_PERFORMED/INSUFFICIENT 保留。","verification":"planned:v1/tests/test_req_152_positive.py::test_req_152_positive"},
+    {"id":"AC-AES-293","requirement":"REQ-AES-152","kind":"negative","expected":"REQ-AES-152 negative: 同 source_id 不同 bytes 覆寫、虛構 quote/locator、quote sha 自洽但 raw 不存在、semantic_pass forced true、跨 runtime import → FAIL_CLOSED。","verification":"planned:v1/tests/test_req_152_negative.py::test_req_152_negative"},
+    {"id":"AC-AES-294","requirement":"REQ-AES-152","kind":"audit","expected":"REQ-AES-152 audit: CKRS store/ledger/CLI receipts 與 PA JSON contract 一致；span/hash/semantic ceiling 可追溯且不冒充 truth。","verification":"planned:v1/tests/test_ambp_r16_final_audit.py::test_req_aes_152_audit"},
+    {"id":"AC-AES-295","requirement":"REQ-AES-153","kind":"positive","expected":"REQ-AES-153 positive: legacy r14/r15 輸入可讀取為 UNVERIFIED_LEGACY，遷移只產出 CANDIDATE_MIGRATED_NEEDS_OWNER；r14/history mirror 不變。","verification":"planned:v1/tests/test_req_153_positive.py::test_req_153_positive"},
+    {"id":"AC-AES-296","requirement":"REQ-AES-153","kind":"negative","expected":"REQ-AES-153 negative: retroactive 假 Owner explicit/quote、舊 reader 未降 ceiling、改 r14 bytes/tags/ZIP、mirror drift → FAIL_CLOSED。","verification":"planned:v1/tests/test_req_153_negative.py::test_req_153_negative"},
+    {"id":"AC-AES-297","requirement":"REQ-AES-153","kind":"audit","expected":"REQ-AES-153 audit: r14 baseline hashes、legacy migration receipts、ceiling 與歷史 lineage 交叉一致；無未宣告鏡像差異。","verification":"planned:v1/tests/test_ambp_r16_final_audit.py::test_req_aes_153_audit"},
+    {"id":"AC-AES-298","requirement":"REQ-AES-154","kind":"positive","expected":"REQ-AES-154 positive: baseline RED、fixed GREEN、positive authorized-loss control、installed-only E2E、handoff roundtrip 全通過且 0 skip。","verification":"planned:v1/tests/test_req_154_positive.py::test_req_154_positive"},
+    {"id":"AC-AES-299","requirement":"REQ-AES-154","kind":"negative","expected":"REQ-AES-154 negative: trusted pin forgery、quote contradiction、strengthening、wrong drift_codes、current-missing、legacy backfill、same-ID delta、Oracle/exact-set tamper 全 FAIL。","verification":"planned:v1/tests/test_req_154_negative.py::test_req_154_negative"},
+    {"id":"AC-AES-300","requirement":"REQ-AES-154","kind":"audit","expected":"REQ-AES-154 audit: exact-set/raw/negative-mutant counts、skip=0、pinned baseline、receipt digest 與 claim ceiling 完整。","verification":"planned:v1/tests/test_ambp_r16_final_audit.py::test_req_aes_154_audit"},
+    {"id":"AC-AES-301","requirement":"REQ-AES-155","kind":"positive","expected":"REQ-AES-155 positive: host/controller 提供 trusted pin/required locators；Main 唯一寫；read_only grant deny；真實 worktree/process probe 與 fresh reviewer authority 可證。","verification":"planned:v1/tests/test_req_155_positive.py::test_req_155_positive"},
+    {"id":"AC-AES-302","requirement":"REQ-AES-155","kind":"negative","expected":"REQ-AES-155 negative: ledger 自帶 trust、caller required locators 空、child actor revise、read_only grant、假 worktree path、self-asserted reviewer flags → FAIL_CLOSED。","verification":"planned:v1/tests/test_req_155_negative.py::test_req_155_negative"},
+    {"id":"AC-AES-303","requirement":"REQ-AES-155","kind":"audit","expected":"REQ-AES-155 audit: auth matrix、grant/lease、worktree digests、review context 與 Main writer 證據一致；無 host attestation overclaim。","verification":"planned:v1/tests/test_ambp_r16_final_audit.py::test_req_aes_155_audit"},
+    {"id":"AC-AES-304","requirement":"REQ-AES-156","kind":"positive","expected":"REQ-AES-156 positive: DecisionRecord 分開 OWNER/AI，AI 版本/gate/quota/baseline 只 PROPOSED；Owner 核准才可進 mandatory expected；conflict supersession 保留。","verification":"planned:v1/tests/test_req_156_positive.py::test_req_156_positive"},
+    {"id":"AC-AES-305","requirement":"REQ-AES-156","kind":"negative","expected":"REQ-AES-156 negative: AI proposal 無 Owner decision 寫入 mandatory expected/Oracle、authority/severity 混用、隱藏撤回、release grant=施工授權 → FAIL_CLOSED。","verification":"planned:v1/tests/test_req_156_negative.py::test_req_156_negative"},
+    {"id":"AC-AES-306","requirement":"REQ-AES-156","kind":"audit","expected":"REQ-AES-156 audit: 所有 r16 additive REQ 的 decision/authority/owner/priority/state 與 register 一致；未核准版本只列提案。","verification":"planned:v1/tests/test_ambp_r16_final_audit.py::test_req_aes_156_audit"}
+  ],
+  "traceability": [
+    {"requirement":"REQ-AES-147","tasks":"T226","workstreams":"BC01,BC02,E09,CORE-01","acceptance_cases":"AC-AES-277,AC-AES-278,AC-AES-279"},
+    {"requirement":"REQ-AES-148","tasks":"T227","workstreams":"BC01,BC05,E09,CORE-04","acceptance_cases":"AC-AES-280,AC-AES-281,AC-AES-282"},
+    {"requirement":"REQ-AES-149","tasks":"T228","workstreams":"BC06,BC08,E08,CORE-09","acceptance_cases":"AC-AES-283,AC-AES-284,AC-AES-285"},
+    {"requirement":"REQ-AES-150","tasks":"T229","workstreams":"CORE-04,CORE-07,E02,E09","acceptance_cases":"AC-AES-286,AC-AES-287,AC-AES-288"},
+    {"requirement":"REQ-AES-151","tasks":"T230","workstreams":"CORE-06,CORE-12,FDE-08,E12","acceptance_cases":"AC-AES-289,AC-AES-290,AC-AES-291"},
+    {"requirement":"REQ-AES-152","tasks":"T231","workstreams":"K03,K04,K05,K06,E10","acceptance_cases":"AC-AES-292,AC-AES-293,AC-AES-294"},
+    {"requirement":"REQ-AES-153","tasks":"T232","workstreams":"R0-01,R0-03,G03,CORE-07","acceptance_cases":"AC-AES-295,AC-AES-296,AC-AES-297"},
+    {"requirement":"REQ-AES-154","tasks":"T233","workstreams":"FDE-08,FDE-09,E11,CORE-12","acceptance_cases":"AC-AES-298,AC-AES-299,AC-AES-300"},
+    {"requirement":"REQ-AES-155","tasks":"T234","workstreams":"CORE-01,CORE-04,CORE-08,E11","acceptance_cases":"AC-AES-301,AC-AES-302,AC-AES-303"},
+    {"requirement":"REQ-AES-156","tasks":"T235","workstreams":"R0-01,G02,G04,CORE-01","acceptance_cases":"AC-AES-304,AC-AES-305,AC-AES-306"}
+  ]
+}

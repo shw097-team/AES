@@ -1,0 +1,1595 @@
+{
+  "schema_version": 1,
+  "kind": "AES_AMBP_R16_AUDIT_INTEGRITY_FINDINGS",
+  "generated_at_utc": "2026-12-25T04:28:28Z",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "target": {
+    "workspace_repo": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\workstreams\\r17ws\\AES",
+    "branch": "ambp-r17-20261225",
+    "head_commit": "60b2c77ecf85f073ab040874a1aa57e198419e95",
+    "r16_path": "AMBP/r16",
+    "validator": "AMBP/r16/validation/validate_r16.py",
+    "validator_sha256": "c331f47de90ad679bbf30ab5ca717efee7a8d8c65df0fcacbcc7d786174672a3",
+    "baseline_control_receipt_digest": "65f015f362903f1fd18ddc67baa4f40b6791780c14ba9203805416fd254be024"
+  },
+  "audit_boundary": {
+    "read_only_canonical": true,
+    "writable_dir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-ambp-r17-upgrade-2026-12-25\\lanes\\audit-integrity",
+    "canonical_target_hashes_unchanged": true,
+    "canonical_concurrent_note": "審查期間觀察到 Main 併行新增 AMBP/r17 與 src/aes/full_scope.py governance allowlist WIP；本 lane 未寫入 canonical，12 個 r16 target 檔 SHA 前後完全一致，r16 baseline validator 重跑 exit 0 且 receipt_digest 不變。",
+    "temp_strategy": "每個 mutation 先複製完整 temp workspace（含 sibling AES-PA-ASES/AES-CKRS 必要檔與 workspace source/research 參照），避免 --r16-dir cross-tree authority artifact；探針寫入僅在 audit-integrity/_work 下。"
+  },
+  "summary": {
+    "verdict": "REJECT_WITH_BLOCKERS",
+    "blocking_count": 15,
+    "non_blocking_count": 5,
+    "finding_count": 20,
+    "novel_mutation_probes_executed": 23,
+    "novel_mutation_probes_false_green": 22,
+    "novel_mutation_probes_rejected": 1,
+    "controls": {
+      "unmodified_temp_baseline": "PASS exit 0 (receipt 65f015...)",
+      "bundle_drop_member_control": "REJECT exit 1 (BUNDLE_MEMBER_MISSING / BUNDLE_UNEXPECTED_OR_MISSING_FILE)",
+      "built_in_negative_tests": "21/21 rejected, exit 0 (receipt 899c6f...)",
+      "source_manifest_row_sha_only_control": "REJECT exit 1 (AUTHORITY_SHA_MISMATCH)"
+    }
+  },
+  "main_findings_reproduction": [
+    {
+      "main_claim": "bundle target_ref/scope_ref 注入並重算 digest",
+      "independently_reproduced": true,
+      "result": "CONFIRMED false-green; exit 0, error_count 0",
+      "probe": "bundle_target_scope_ref_inject_reseal",
+      "finding": "R16-AUD-01"
+    },
+    {
+      "main_claim": "source manifest 有列的 evidence 檔改內容",
+      "independently_reproduced": true,
+      "result": "CONFIRMED false-green; exit 0, error_count 0",
+      "probe": "source_manifest_listed_evidence_tamper",
+      "finding": "R16-AUD-03"
+    },
+    {
+      "main_claim": "anchor provenance 與 source turn 同步改且更新 ledger sha",
+      "independently_reproduced": true,
+      "result": "CONFIRMED false-green; exit 0, error_count 0; required_locators 仍保留舊值亦未被抓",
+      "probe": "anchor_forged_quote_turn_ledger_sync",
+      "finding": "R16-AUD-04"
+    },
+    {
+      "main_claim": "attachments sha/bytes 改",
+      "independently_reproduced": true,
+      "result": "CONFIRMED false-green; exit 0, error_count 0",
+      "probe": "attachments_sha_bytes_tamper",
+      "finding": "R16-AUD-05"
+    },
+    {
+      "main_claim": "oracle-lock 的 test_node 改並重算 digest",
+      "independently_reproduced": true,
+      "result": "CONFIRMED false-green; exit 0, error_count 0",
+      "probe": "oracle_test_node_change_reseal",
+      "finding": "R16-AUD-06"
+    },
+    {
+      "main_claim": "source manifest 條目 sha 改",
+      "independently_reproduced": "conditional",
+      "result": "NUANCED: 單改 manifest 條目 SHA、未重封 scope.source_manifest_sha256 會被拒（exit 1, AUTHORITY_SHA_MISMATCH）；條目 SHA 本身未被逐檔驗，連同 scope/oracle contract digest 重封後 exit 0 PASS",
+      "probes": [
+        "source_manifest_row_sha_only_no_reseal",
+        "source_manifest_row_sha_reseal"
+      ],
+      "finding": "R16-AUD-03"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R16-AUD-01",
+      "severity": "blocking",
+      "title": "bundle 身分／參照欄位未與 sources 綁定；注入 target_ref/scope_ref/mission_id/base_ref/acceptance_ref 後重算 digest 仍 PASS",
+      "categories": [
+        "destructive_gap",
+        "integration_regression",
+        "drift",
+        "governance"
+      ],
+      "affected_code": "_bundle_check lines 110-120 (presence only; revision compared); bundle_digest/content_digest lines 154-159",
+      "root_cause": "validator 僅檢查欄位非空、schema_version、scope_state 與 revision，未把 mission_id/base_ref/target_ref/acceptance_ref/scope_ref 與 sources.json 及 lineage 對齊；重算未簽章 digest 即可自洽。",
+      "probes": [
+        {
+          "probe": "bundle_target_scope_ref_inject_reseal",
+          "exit_code": 0,
+          "observed_ok": true,
+          "observed_status": "PASS",
+          "error_count": 0,
+          "errors": [],
+          "details": {
+            "old": {
+              "target_ref": "refs/heads/ambp-r16-20261224",
+              "scope_ref": "scope:aes-fullstack-r16-intent-fidelity-construction"
+            },
+            "new": {
+              "target_ref": "refs/heads/FORGED-TARGET",
+              "scope_ref": "scope:forged-scope"
+            },
+            "resealed": true
+          }
+        },
+        {
+          "probe": "bundle_other_metadata_reseal",
+          "exit_code": 0,
+          "observed_ok": true,
+          "observed_status": "PASS",
+          "error_count": 0,
+          "errors": [],
+          "details": {
+            "mission_id": "EVIL",
+            "base_ref": "bundle-digest:0000000000000000000000000000000000000000000000000000000000000000",
+            "acceptance_ref": "FORGED/acceptance/cases.tsv",
+            "resealed": true
+          }
+        }
+      ],
+      "named_errors_to_add": [
+        "BUNDLE_MISSION_ID_MISMATCH",
+        "BUNDLE_BASE_REF_MISMATCH",
+        "BUNDLE_TARGET_REF_MISMATCH",
+        "BUNDLE_ACCEPTANCE_REF_MISMATCH",
+        "BUNDLE_SCOPE_REF_MISMATCH",
+        "BUNDLE_DIGEST_NOT_ANCHORED"
+      ],
+      "remediation": "逐欄與 sources.json/lineage 及 expected 值比對；另把 bundle 身分 digest 釘在外部可信根（Owner pin／manifest／git base），不可只驗 manifest 自報 digest。加入對應 negative mutants。"
+    },
+    {
+      "id": "R16-AUD-02",
+      "severity": "blocking",
+      "title": "bundle 六 payload 只驗自報 SHA；替換 pack01 內容並重算 member SHA 與 bundle digest 仍 PASS",
+      "categories": [
+        "destructive_gap",
+        "integration_regression",
+        "drift",
+        "governance"
+      ],
+      "affected_code": "_bundle_check lines 121-159 (hashes from mutable bundle.json only; no blueprint/roots binding)",
+      "root_cause": "member sha 只和同目錄可改寫的 bundle.json 比對；未和 r16/blueprint/01..04 或外部釘選 digest 比對，也未驗 pack payload 與 root blueprint 同步。",
+      "probes": [
+        {
+          "probe": "bundle_payload_replace_reseal",
+          "exit_code": 0,
+          "observed_ok": true,
+          "observed_status": "PASS",
+          "error_count": 0,
+          "errors": [],
+          "details": {
+            "role": "pack01",
+            "old_payload_sha": "027ea65ae27b3e8185e8deff4542717799ac5289e6a3776707bb8590a06f14e0",
+            "new_payload_sha": "956162599bf26cb9d379816ca89424266556dd7e2ee9d5341da030649863380e",
+            "root_blueprint_sha_unchanged": "027ea65ae27b3e8185e8deff4542717799ac5289e6a3776707bb8590a06f14e0",
+            "payload_now_equals_root_blueprint": false,
+            "manifest_member_sha_updated": true,
+            "bundle_resealed": true
+          }
+        }
+      ],
+      "named_errors_to_add": [
+        "BUNDLE_PAYLOAD_BLUEPRINT_MISMATCH:<role>:<path>",
+        "BUNDLE_MEMBER_ROOT_SHA_MISMATCH:<role>",
+        "BUNDLE_TRUSTED_DIGEST_MISMATCH",
+        "BUNDLE_FILES_NOT_SIX_PAYLOAD"
+      ],
+      "remediation": "把 role→root blueprint canonical path 明確對應並比對 bytes/SHA；verify `content_digest`/`bundle_digest` 對照外部 base/pin；negative mutant：只改 pack + bundle.json + 重算 digest 必拒。"
+    },
+    {
+      "id": "R16-AUD-03",
+      "severity": "blocking",
+      "title": "R16-SOURCE-MANIFEST 條目與 listed evidence 未被驗證；改 evidence 內容 PASS，設法重封 manifest/scope/oracle 後改條目 SHA 亦 PASS",
+      "categories": [
+        "destructive_gap",
+        "source_reverse",
+        "drift",
+        "intent_fidelity",
+        "governance"
+      ],
+      "affected_code": "line 37 SOURCE_MANIFEST constant unused; _scope_oracle lines 684-715 only hashes manifest file via scope contract; no member-row verification",
+      "root_cause": "SOURCE_MANIFEST 定義但從未讀取；scope.source_manifest_sha256 只綁 manifest 檔本身。listed evidence 的 sha256/path/role/覆蓋集合沒有逐一重算；manifest 可與 scope/oracle 一起重封。",
+      "probes": [
+        {
+          "probe": "source_manifest_listed_evidence_tamper",
+          "exit_code": 0,
+          "observed_ok": true,
+          "observed_status": "PASS",
+          "error_count": 0,
+          "errors": [],
+          "details": {
+            "path": "AMBP/r16/evidence/INTENT-RCA-REPORT.md",
+            "old_sha256": "ff8dfdad6abfa4e9ce87ca0e5e55df4ee321164d77f69672f024a6908a437ce8",
+            "new_sha256": "1986fcd40019a761ec50ed42195dd27178c31ac9dd84cd0fb54a4ecef48d5de4",
+            "manifest_declared_sha256": "ff8dfdad6abfa4e9ce87ca0e5e55df4ee321164d77f69672f024a6908a437ce8",
+            "manifest_row_matches_now": false
+          }
+        },
+        {
+          "probe": "source_manifest_row_sha_reseal",
+          "exit_code": 0,
+          "observed_ok": true,
+          "observed_status": "PASS",
+          "error_count": 0,
+          "errors": [],
+          "details": {
+            "path": "AMBP/r16/evidence/OWNER-INTENT-ANCHORS.json",
+            "old_sha256": "5ccaf639aa11767a80717df6c8dce85e9cabdd81e25af283e518a94d4907a1ec",
+            "new_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "manifest_file_new_sha": "b408fb622649a5d78b7ba3759cea46ea1266fffef90d5f35f06805a8b1f103b3",
+            "scope_and_oracle_resealed": true
+          }
+        },
+        {
+          "probe": "source_manifest_row_sha_only_no_reseal",
+          "exit_code": 1,
+          "observed_ok": false,
+          "observed_status": "FAIL_CLOSED",
+          "error_count": 1,
+          "errors": [
+            "scope_oracle_contract:full_scope.validate_scope_contract(root=repo)AUTHORITY_SHA_MISMATCH"
+          ],
+          "details": {
+            "path": "AMBP/r16/evidence/OWNER-INTENT-ANCHORS.json",
+            "old_sha256": "5ccaf639aa11767a80717df6c8dce85e9cabdd81e25af283e518a94d4907a1ec",
+            "new_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+            "scope_resealed": false
+          }
+        }
+      ],
+      "main_reproduction_note": "Main 說法的獨立重現需加限定：只改 manifest 條目 SHA、不更新 scope.source_manifest_sha256，會被 AUTHORITY_SHA_MISMATCH 拒絕（exit 1）；但條目 SHA 從未被逐檔驗證，連同 scope/oracle 重封後即 PASS（exit 0）。",
+      "named_errors_to_add": [
+        "SOURCE_MANIFEST_UNREADABLE",
+        "SOURCE_MANIFEST_DUPLICATE:<path>",
+        "SOURCE_MANIFEST_MEMBER_MISSING:<path>",
+        "SOURCE_MANIFEST_MEMBER_HASH_MISMATCH:<path>",
+        "SOURCE_MANIFEST_ROLE_SET_MISMATCH",
+        "SOURCE_MANIFEST_MEMBER_EXTRA:<path>"
+      ],
+      "remediation": "在 `_scope_oracle` 或獨立 `_source_manifest_check` 重算每個 listed file 的 bytes/SHA，驗角色集合、路徑安全、重複/額外條目；manifest file digest 需有外部可信釘選，否則重封仍可繞過。"
+    },
+    {
+      "id": "R16-AUD-04",
+      "severity": "blocking",
+      "title": "Owner intent anchor 可內部自洽偽造：改 quote／provenance／source turn 並同步 ledger SHA 仍 PASS；required_locators 未比對",
+      "categories": [
+        "destructive_gap",
+        "intent_fidelity",
+        "governance"
+      ],
+      "affected_code": "_intent_check lines 553-629; provenance fields only non-empty lines 582-585; turn/anchor self-consistency lines 591-604; required_anchor_ids lines 615-619",
+      "root_cause": "anchor、source turn、intent_ledger 全部位於可變的 r16 檔案中；validator 只驗彼此 sha 相等，未對外部 raw rollout/line 或獨立 pinned anchor digest 驗證；required_locators、source_raw_text_bytes、source_line_sha256/rollout_file_sha256 與 source_evidence_ref 無完整 cross-check。",
+      "probes": [
+        {
+          "probe": "anchor_forged_quote_turn_ledger_sync",
+          "exit_code": 0,
+          "observed_ok": true,
+          "observed_status": "PASS",
+          "error_count": 0,
+          "errors": [],
+          "details": {
+            "anchor": "O-CUR-01",
+            "old_redacted_sha": "f20b1c227430342d8d945465294a81725ed44ea848974bfdd989b2f7ee410b6d",
+            "new_redacted_sha": "328dba86162270ec139dd135f3fc0484ede7ef46794496d68463ae0ee9369d36",
+            "anchor_file_new_sha": "22fbf1ea3431bcae4dc09993f493354120b2ebf114258b20304ea63642090206",
+            "ledger_evidence_sha_updated": true,
+            "required_locators_still_old": true,
+            "new_locator": "session:01a2a774-4b45-7ec1-a860-ef85989263eb/2099-01-01T00:00:00.000Z/line:9999"
+          }
+        }
+      ],
+      "named_errors_to_add": [
+        "INTENT_LEDGER_REQUIRED_LOCATORS_MISMATCH",
+        "OWNER_ANCHOR_REQUIRED_LOCATOR_MISSING:<anchor_id>:<locator>",
+        "OWNER_ANCHOR_LOCATOR_NOT_REQUIRED:<anchor_id>",
+        "OWNER_ANCHOR_SIZE_MISMATCH:<anchor_id>",
+        "OWNER_ANCHOR_SOURCE_EVIDENCE_REF_MISMATCH:<anchor_id>",
+        "OWNER_ANCHOR_RAW_LINE_SHA_MISMATCH:<anchor_id>",
+        "OWNER_ANCHOR_EXTERNAL_PROVENANCE_MISMATCH:<anchor_id>",
+        "OWNER_ANCHOR_FILE_DIGEST_UNPINNED"
+      ],
+      "remediation": "required_locators 必須與 anchors 精確集合相等並逐 locator 驗證；source_raw_text_bytes 驗等於 UTF-8 長度；驗 source_evidence_ref 的 line/turn/session/role 對應，能讀 raw snapshot 時重算 line hash；anchor file sha 要釘在可信 manifest/pin。negative mutant 必須模擬同步改 quote+turn+ledger。"
+    },
+    {
+      "id": "R16-AUD-05",
+      "severity": "blocking",
+      "title": "sources.attachments 的 sha256/bytes 完全未檢查；改為零 SHA／1 byte 仍 PASS",
+      "categories": [
+        "destructive_gap",
+        "source_reverse",
+        "drift",
+        "governance"
+      ],
+      "affected_code": "validate_r16.py never reads `attachments`; sources.json attachments metadata has no consumer",
+      "root_cause": "attachments 未進入任何 check；無路徑、存在、bytes、sha 或以 canonical resolved path 對照原始 source 檔的驗證。",
+      "probes": [
+        {
+          "probe": "attachments_sha_bytes_tamper",
+          "exit_code": 0,
+          "observed_ok": true,
+          "observed_status": "PASS",
+          "error_count": 0,
+          "errors": [],
+          "details": {
+            "name": "source/AES v1.0.0 全棧全域面微重構升級/AES v1.0.0 全棧全域面微重構升級_討論.md",
+            "old": {
+              "bytes": 818769,
+              "name": "source/AES v1.0.0 全棧全域面微重構升級/AES v1.0.0 全棧全域面微重構升級_討論.md",
+              "sha256": "0be509cbe8787d4468c6e881bff71f1e831ac73bb7c7dbd118a75e0831547728"
+            },
+            "new": {
+              "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+              "bytes": 1
+            }
+          }
+        }
+      ],
+      "named_errors_to_add": [
+        "ATTACHMENT_PATH_UNSAFE:<name>",
+        "ATTACHMENT_MISSING:<name>",
+        "ATTACHMENT_BYTES_MISMATCH:<name>:<got>!=<want>",
+        "ATTACHMENT_SHA_MISMATCH:<name>",
+        "ATTACHMENT_DUPLICATE:<name>"
+      ],
+      "remediation": "建立 attachment resolver（workspace source/ 與 repo-relative AMBP/...），正規化安全路徑，逐一讀檔比 bytes/SHA；legacy 10 筆 AI 教程路徑需先以明示 alias／r17 修正（見 R16-AUD-N05）。"
+    },
+    {
+      "id": "R16-AUD-06",
+      "severity": "blocking",
+      "title": "oracle-lock 的 test_node 未驗證；改成 forged 路徑並重算 contract_digest 仍 PASS",
+      "categories": [
+        "destructive_gap",
+        "full_scope",
+        "status_honesty",
+        "drift"
+      ],
+      "affected_code": "full_scope.validate_oracle_lock lines 515-576; _scope_oracle lines 674-721 (does not compare oracle test_node to source acceptance verification)",
+      "root_cause": "oracle-lock schema 只驗 kind/outcome_id/assertion_id 非空/metrics/case set/digest，test_node 與 acceptance source 的 `planned:v1/tests/...` 無綁定；重算 contract_digest 即自洽。",
+      "probes": [
+        {
+          "probe": "oracle_test_node_change_reseal",
+          "exit_code": 0,
+          "observed_ok": true,
+          "observed_status": "PASS",
+          "error_count": 0,
+          "errors": [],
+          "details": {
+            "case_id": "AC-AES-229",
+            "old_test_node": "v1/tests/test_req_131_positive.py",
+            "new_test_node": "v1/tests/test_totally_forged_oracle.py",
+            "resealed": true
+          }
+        }
+      ],
+      "named_errors_to_add": [
+        "ORACLE_TEST_NODE_MISSING:<case_id>",
+        "ORACLE_TEST_NODE_MISMATCH:<case_id>:<got>!=<want>",
+        "ORACLE_ASSERTION_NOT_BOUND:<case_id>",
+        "ORACLE_VERIFICATION_DRIFT:<case_id>"
+      ],
+      "remediation": "由 sources acceptance verification 導出 expected test_node/assertion_id，對每個 oracle case 檢查相等且仍為 planned 合法 node；驗證 oracle digest 錨在 scope/root pin。"
+    },
+    {
+      "id": "R16-AUD-07",
+      "severity": "blocking",
+      "title": "scope outcome ↔ oracle case 的對應未對照 source traceability；把 AC-AES-229/232 對調並重封仍 PASS",
+      "categories": [
+        "destructive_gap",
+        "full_scope",
+        "requirements_coverage",
+        "intent_fidelity"
+      ],
+      "affected_code": "_scope_oracle lines 704-715 checks statement/task_ids only; no `outcome.cases == trace.acceptance_cases`; validate_oracle_lock only checks internal scope/oracle consistency",
+      "root_cause": "scope/oracle 可共同改寫 case→outcome 對應並重封 contract/scope digest；source requirement_traceability 仍把 AC229 綁 REQ131、AC232 綁 REQ132，但 validator 不會跨比對。",
+      "probes": [
+        {
+          "probe": "scope_oracle_case_misbinding_reseal",
+          "exit_code": 0,
+          "observed_ok": true,
+          "observed_status": "PASS",
+          "error_count": 0,
+          "errors": [],
+          "details": {
+            "swapped_cases": [
+              "AC-AES-229",
+              "AC-AES-232"
+            ],
+            "swapped_outcomes": [
+              "OUT-REQ-AES-131",
+              "OUT-REQ-AES-132"
+            ],
+            "scope_and_oracle_resealed": true
+          }
+        }
+      ],
+      "named_errors_to_add": [
+        "SCOPE_OUTCOME_CASES_MISMATCH:<rid>:<got>!=<want>",
+        "ORACLE_CASE_REQUIREMENT_MISMATCH:<case_id>:<got>!=<want>",
+        "SCOPE_ORACLE_TRACE_BINDING_MISSING:<rid>"
+      ],
+      "remediation": "以 sources requirement_traceability 的 acceptance_cases（或 acceptance source requirement 反查）逐 outcome 比對 scope.cases 集合與 oracle outcome_id；重建 digest 也必須對到外部 pin。"
+    },
+    {
+      "id": "R16-AUD-08",
+      "severity": "blocking",
+      "title": "TRACEABILITY.tsv 只驗列數；tasks/workstreams/AC/source_refs 全改 forged 仍 PASS",
+      "categories": [
+        "destructive_gap",
+        "source_reverse",
+        "requirements_coverage"
+      ],
+      "affected_code": "_source_reverse line 309 uses `len(trace_rows) != len(reqs)`; lines 345-355 only compare acceptance IDs/requirement; TSV content never compared to src requirement_traceability",
+      "root_cause": "trace_rows 逐列內容被忽略；只拿來源 dict 做覆蓋集合檢查。TSV 與 sources.requirement_traceability 可有任意欄位漂移。",
+      "probes": [
+        {
+          "probe": "trace_tsv_drift",
+          "exit_code": 0,
+          "observed_ok": true,
+          "observed_status": "PASS",
+          "error_count": 0,
+          "errors": [],
+          "details": {
+            "old": {
+              "requirement": "REQ-AES-131",
+              "tasks": "T210,T212,T222",
+              "workstreams": "E08,E09,E12,FDE-08,FDE-09,FDE-10",
+              "acceptance_cases": "AC-AES-229,AC-AES-230,AC-AES-231",
+              "source_refs": "AMBP/r16/evidence/OWNER-INTENT-ANCHORS.json#O-PREV-05;AMBP/r16/evidence/OWNER-INTENT-ANCHORS.json#O-PREV-06;AMBP/r16/evidence/OWNER-INTENT-ANCHORS.json#O-PREV-07;AMBP/r16/evidence/INNER-CHAIN-REMEDIATION-PLAN.md;AMBP/r16/evidence/INTENT-RCA-REPORT.md;AMBP/r16/evidence/INTENT-FIDELITY-UPGRADE-PLAN.md"
+            },
+            "new": {
+              "requirement": "REQ-AES-131",
+              "tasks": "T999",
+              "workstreams": "NONEXISTENT-WORKSTREAM",
+              "acceptance_cases": "AC-AES-999",
+              "source_refs": "FORGED-SOURCE-REF"
+            }
+          }
+        }
+      ],
+      "named_errors_to_add": [
+        "TRACE_TSV_ROWS_SOURCE_MISMATCH:<rid>",
+        "TRACE_TSV_FIELD_MISMATCH:<rid>:<field>",
+        "TRACE_TSV_DUPLICATE:<rid>",
+        "TRACE_TSV_SOURCE_REFS_UNRESOLVED:<rid>"
+      ],
+      "remediation": "逐 rid 比對 TSV 與 sources.requirement_traceability 正規化欄位（tasks/workstreams/acceptance_cases/source_refs 集合與文字），拒絕缺列、重複、額外列；同時驗 source_refs。"
+    },
+    {
+      "id": "R16-AUD-09",
+      "severity": "blocking",
+      "title": "acceptance contract 三處未閉合：TSV expected/verification 可漂移，sources acceptance expected/verification 可改成非 planned 仍 PASS",
+      "categories": [
+        "destructive_gap",
+        "source_reverse",
+        "status_honesty",
+        "requirements_coverage",
+        "full_scope"
+      ],
+      "affected_code": "_status_honesty lines 632-671 (TSV status/node format only; source status only); _source_reverse lines 345-355 (only requirement field checked)",
+      "root_cause": "acceptance_cases source 與 cases.tsv 只對 id/requirement/status；expected、verification、phase、kind 未 cross-check；TSV verification 改成 forged planned 節點不會被 planned-path ownership 檢查（該檢查讀 sources）。",
+      "probes": [
+        {
+          "probe": "acceptance_tsv_contract_drift",
+          "exit_code": 0,
+          "observed_ok": true,
+          "observed_status": "PASS",
+          "error_count": 0,
+          "errors": [],
+          "details": {
+            "old": {
+              "case_id": "AC-AES-229",
+              "phase": "R15",
+              "requirement": "REQ-AES-131",
+              "expected": "REQ-AES-131 positive: Compiler/FDE plugin-dist 與新 ZIP 均含 src/pa_ases、runtime.json 與六個 v1 runtime；clean temp HOME/non-workspace 載入全部 module 成功，ZIP 可重現且不覆寫舊檔。",
+              "verification": "planned:v1/tests/test_req_131_positive.py::test_req_131_positive",
+              "status": "PLANNED_FOR_CONSTRUCTION"
+            },
+            "new": {
+              "case_id": "AC-AES-229",
+              "phase": "R15",
+              "requirement": "REQ-AES-131",
+              "expected": "TAMPERED EXPECTED CONTRACT",
+              "verification": "planned:v1/tests/test_forged_unowned_acceptance.py::test_forged",
+              "status": "PLANNED_FOR_CONSTRUCTION"
+            },
+            "source_expected": "REQ-AES-131 positive: Compiler/FDE plugin-dist 與新 ZIP 均含 src/pa_ases、runtime.json 與六個 v1 runtime；clean temp HOME/non-workspace 載入全部 module 成功，ZIP 可重現且不覆寫舊檔。",
+            "source_verification": "planned:v1/tests/test_req_131_positive.py::test_req_131_positive"
+          }
+        },
+        {
+          "probe": "source_acceptance_contract_drift",
+          "exit_code": 0,
+          "observed_ok": true,
+          "observed_status": "PASS",
+          "error_count": 0,
+          "errors": [],
+          "details": {
+            "case_id": "AC-AES-229",
+            "old_expected": "REQ-AES-131 positive: Compiler/FDE plugin-dist 與新 ZIP 均含 src/pa_ases、runtime.json 與六個 v1 runtime；clean temp HOME/non-workspace 載入全部 module 成功，ZIP 可重現且不覆寫舊檔。",
+            "new_expected": "TAMPERED SOURCE EXPECTED CONTRACT",
+            "old_verification": "planned:v1/tests/test_req_131_positive.py::test_req_131_positive",
+            "new_verification": "tests/forged.py::test_not_planned"
+          }
+        }
+      ],
+      "named_errors_to_add": [
+        "ACCEPTANCE_TSV_EXPECTED_MISMATCH:<case_id>",
+        "ACCEPTANCE_TSV_VERIFICATION_MISMATCH:<case_id>",
+        "ACCEPTANCE_TSV_PHASE_MISMATCH:<case_id>",
+        "ACCEPTANCE_TSV_KIND_MISMATCH:<case_id>",
+        "SOURCE_ACCEPTANCE_VERIFICATION_INVALID:<case_id>",
+        "UNOWNED_PLANNED_TEST_PATH:<case_id>:<path>"
+      ],
+      "remediation": "以 canonical acceptance_cases source 為單一真相，逐欄比對 TSV；所有 new AC（來源與 TSV、oracle）都必須是合法 planned node 且檔案不存在、path 被唯一 owner claim；三 AC/req 的 positive/negative/audit kind 要一致。"
+    },
+    {
+      "id": "R16-AUD-10",
+      "severity": "blocking",
+      "title": "source_refs 驗證 fail-open：anchor fragment 不解析、目錄／絕對路徑可過、legacy 可清空 source_refs；additive 只查子字串",
+      "categories": [
+        "destructive_gap",
+        "source_reverse",
+        "intent_fidelity",
+        "governance"
+      ],
+      "affected_code": "_ref_exists lines 288-300 uses `Path.exists()` with no file/relative containment check; _source_reverse lines 324-340; additive checks substring only",
+      "root_cause": "`_ref_exists` 接受目錄（exists）與 absolute path（repo / absolute 覆寫）；#fragment 只被丟掉；additive requirement 僅要求字串含 `OWNER-INTENT-ANCHORS.json#O-` 與 `AMBP/r16/evidence/`，不檢查 anchor id 或至少一筆真 evidence；legacy 可完全空陣列通過。",
+      "probes": [
+        {
+          "probe": "additive_source_refs_bogus_fragment_abs",
+          "exit_code": 0,
+          "observed_ok": true,
+          "observed_status": "PASS",
+          "error_count": 0,
+          "errors": [],
+          "details": {
+            "requirement": "REQ-AES-147",
+            "old_source_refs": "AMBP/r16/evidence/OWNER-INTENT-ANCHORS.json#O-CUR-01;AMBP/r16/evidence/OWNER-INTENT-ANCHORS.json#O-CUR-02;AMBP/r16/evidence/INTENT-RCA-REPORT.md;AMBP/r16/evidence/INTENT-FIDELITY-UPGRADE-PLAN.md;AMBP/r16/evidence/INTENT-GAP-REGISTER.json;AMBP/r16/evidence/R16-ADDITIVE-DESIGN.json",
+            "new_source_refs": "AMBP/r16/evidence/OWNER-INTENT-ANCHORS.json#O-CUR-0-NO-SUCH-ANCHOR;AMBP/r16/evidence/;C:/Projects/Agent_Workspace/AES_Workspace/research/aes-ambp-r17-upgrade-2026-12-25/lanes/audit-integrity/_work/p/p15/workspace/workstreams/r17ws/AES/AMBP/r16/README.md",
+            "anchor_exists": false,
+            "directory_ref": "AMBP/r16/evidence/",
+            "absolute_ref": "C:/Projects/Agent_Workspace/AES_Workspace/research/aes-ambp-r17-upgrade-2026-12-25/lanes/audit-integrity/_work/p/p15/workspace/workstreams/r17ws/AES/AMBP/r16/README.md"
+          }
+        },
+        {
+          "probe": "legacy_empty_source_refs",
+          "exit_code": 0,
+          "observed_ok": true,
+          "observed_status": "PASS",
+          "error_count": 0,
+          "errors": [],
+          "details": {
+            "requirement": "REQ-AES-001",
+            "old_source_refs": "AES/AMBP/r7/BLUEPRINT-TRACEABILITY.tsv; AES/AMBP/r8/BLUEPRINT-TRACEABILITY.tsv; AES/AMBP/r9/BLUEPRINT-TRACEABILITY.tsv; AES/AMBP/r10/BLUEPRINT-TRACEABILITY.tsv; AES/AMBP/r11/BLUEPRINT-TRACEABILITY.tsv; AES/AMBP/r12/BLUEPRINT-TRACEABILITY.tsv; AES/AMBP/acceptance/cases.tsv",
+            "new_source_refs": ""
+          }
+        }
+      ],
+      "named_errors_to_add": [
+        "TRACE_SOURCE_REFS_EMPTY:<rid>",
+        "SOURCE_REF_NOT_REGULAR_FILE:<ref>",
+        "SOURCE_REF_ABSOLUTE_OR_ESCAPE:<ref>",
+        "SOURCE_REF_FRAGMENT_UNKNOWN:<ref>",
+        "ADDITIVE_REQUIREMENT_ANCHOR_INVALID:<rid>:<ref>",
+        "ADDITIVE_EVIDENCE_REF_REQUIRED:<rid>",
+        "ADDITIVE_EVIDENCE_REF_NOT_IN_MANIFEST:<rid>:<ref>"
+      ],
+      "remediation": "_ref_exists 改為安全相對路徑 + regular file + resolve containment；解析 fragment 並對照實際 anchor id／scope digest；legacy 至少要求非空且每筆存在；additive 要求至少一筆真實 current anchor + 已列 manifest 的 evidence。"
+    },
+    {
+      "id": "R16-AUD-11",
+      "severity": "blocking",
+      "title": "status honesty 未檢查 additive requirements.status；REQ-AES-131 改成 PASS_TESTED 仍 PASS",
+      "categories": [
+        "destructive_gap",
+        "status_honesty",
+        "requirements_coverage",
+        "governance"
+      ],
+      "affected_code": "_status_honesty lines 632-671 checks acceptance_cases only; requirements objects never status-validated",
+      "root_cause": "sources.requirements 131-156 的 status=PLANNED_FOR_CONSTRUCTION 沒有任何 assert；false-pass 可只在 requirement 層出現。",
+      "probes": [
+        {
+          "probe": "requirement_status_overclaim",
+          "exit_code": 0,
+          "observed_ok": true,
+          "observed_status": "PASS",
+          "error_count": 0,
+          "errors": [],
+          "details": {
+            "requirement": "REQ-AES-131",
+            "old_status": "PLANNED_FOR_CONSTRUCTION",
+            "new_status": "PASS_TESTED"
+          }
+        }
+      ],
+      "named_errors_to_add": [
+        "ADDITIVE_REQUIREMENT_FALSE_PASS:<rid>:<status>",
+        "REQUIREMENT_STATUS_INVALID:<rid>:<status>"
+      ],
+      "remediation": "強制 new REQ 131-156 status==PLANNED_FOR_CONSTRUCTION（或經 Owner 明確實作 receipt 才可升級），並禁止 legacy req status 漂移；列入 status honesty negative mutant。"
+    },
+    {
+      "id": "R16-AUD-12",
+      "severity": "blocking",
+      "title": "legacy r14 immutability 只信共模 manifest；改 r14 檔＋同步 manifest SHA 仍 PASS，且 manifest bytes 欄位被忽略",
+      "categories": [
+        "destructive_gap",
+        "drift",
+        "governance"
+      ],
+      "affected_code": "_lineage_and_counts lines 232-248 compares r14 files against r16/evidence/R14-BASELINE-MANIFEST (only sha, not bytes); manifest itself unpinned because source-manifest rows unchecked",
+      "root_cause": "R14 baseline manifest 可和 r14 snapshot 一起改寫；validator 只算 got sha vs want sha，未驗 bytes 欄位，也未將 R14 manifest digest 釘在外層 manifest／Owner pin／git baseline。",
+      "probes": [
+        {
+          "probe": "r14_snapshot_manifest_cosync",
+          "exit_code": 0,
+          "observed_ok": true,
+          "observed_status": "PASS",
+          "error_count": 0,
+          "errors": [],
+          "details": {
+            "path": "AMBP/r14/README.md",
+            "old_sha256": "cfab8d5d76152a97c5b5f428f3067addb6f73c6a69c1c7a8955b0a5f68b3ea5c",
+            "new_sha256": "53a08e479c7fd8c009ce2d61ed6690564ca74e97557ddcf6de91a8b8f73c3803",
+            "manifest_sha_updated": true,
+            "manifest_bytes_left_stale": true,
+            "old_manifest_row_bytes": 5253,
+            "actual_new_bytes": 5306
+          }
+        }
+      ],
+      "named_errors_to_add": [
+        "R14_BASELINE_MANIFEST_PIN_MISMATCH",
+        "R14_BASELINE_BYTES_MISMATCH:<path>:<got>!=<want>",
+        "R14_BASELINE_MANIFEST_ROW_COVERAGE_MISMATCH",
+        "R14_BASELINE_SNAPSHOT_TAMPERED:<path>"
+      ],
+      "remediation": "R14-BASELINE-MANIFEST 檔本身需外部 pin（可放 source manifest 且 source manifest 真驗；或 Owner pin／git base tree SHA）；同時驗 bytes 與 sha、檔案集合無多無少；負測需同步改 snapshot+manifest 也拒。"
+    },
+    {
+      "id": "R16-AUD-13",
+      "severity": "blocking",
+      "title": "conflict 軸缺檢：刪除 sources.turns 的 conflict C01（含 supersedes）仍 PASS",
+      "categories": [
+        "destructive_gap",
+        "conflict",
+        "intent_fidelity",
+        "governance"
+      ],
+      "affected_code": "validate() lines 839-887 never calls v1_audit.audit_internal_conflict; _intent_check checks anchors only, no conflict-log check",
+      "root_cause": "source 有 C01 conflict turn（supersedes R02），但 validator 無 conflict 集合／supersedes 檢查，也不呼叫既有 audit_internal_conflict。",
+      "probes": [
+        {
+          "probe": "conflict_turn_C01_deleted",
+          "exit_code": 0,
+          "observed_ok": true,
+          "observed_status": "PASS",
+          "error_count": 0,
+          "errors": [],
+          "details": {
+            "removed": [
+              {
+                "conflict_id": "ckrs-baseline-2026-12-20",
+                "id": "C01",
+                "role": "conflict",
+                "speaker": "Owner decision",
+                "supersedes": [
+                  "R02"
+                ],
+                "text": "2026-12-19 藍圖/舊計畫的 CKRS 0.6.1 基線已被 Owner 2026-12-20 決策取代：CKRS v0.5.0 唯一基線，0.6.1/0.6.2 僅失敗反例；任何舊 0.6.1 pin、bridge 或部署建議不得再生效。"
+              }
+            ]
+          }
+        }
+      ],
+      "named_errors_to_add": [
+        "CONFLICT_TURN_REQUIRED_MISSING:C01",
+        "CONFLICT_SUPERSEDES_MISSING:<turn_id>",
+        "CONFLICT_TURN_DELETED:<turn_id>",
+        "CONFLICT_LOG_INVALID"
+      ],
+      "remediation": "呼叫或吸收 v1_audit.audit_internal_conflict；要求 conflict turns 存在、含有效 supersedes 目標 turn、truncated/hidden conflicts 不得被靜默移除；列入 15 類 receipt。"
+    },
+    {
+      "id": "R16-AUD-14",
+      "severity": "blocking",
+      "title": "blocker 軸缺檢：legacy CR linked_reqs 改為未知 9999 仍 PASS（validate_cr_register 未傳 known_req_ids，且未呼叫 audit_blocker_linkage）",
+      "categories": [
+        "destructive_gap",
+        "blocker",
+        "requirements_coverage",
+        "governance"
+      ],
+      "affected_code": "_tool_governance_check lines 793-795; calls validate_cr_register without known_req_ids; no audit_blocker_linkage call",
+      "root_cause": "governance_v1.validate_cr_register 支援 known_req_ids，但 r16 傳參未提供；既有 audit_blocker_linkage 會查 linked_reqs 對 req universe，但 validate_r16 未呼叫。",
+      "probes": [
+        {
+          "probe": "legacy_cr_unknown_req_link",
+          "exit_code": 0,
+          "observed_ok": true,
+          "observed_status": "PASS",
+          "error_count": 0,
+          "errors": [],
+          "details": {
+            "cr_id": "CR-V1-01",
+            "old_linked_reqs": "107,110,125",
+            "new_linked_reqs": "9999"
+          }
+        }
+      ],
+      "named_errors_to_add": [
+        "CR_LINKED_REQ_UNKNOWN:<cr_id>:<req_id>",
+        "BLOCKER_LINKAGE_INVALID",
+        "BLOCKER_CLOSURE_GATE_MISSING:<cr_id>"
+      ],
+      "remediation": "validate_cr_register(..., known_req_ids=set(req_ids))；呼叫 audit_blocker_linkage 並輸出 blocker receipt；驗 linked req 均在 156 universe、closure gate/owner/evidence 完整。"
+    },
+    {
+      "id": "R16-AUD-15",
+      "severity": "blocking",
+      "title": "workstreams 覆蓋未驗：WORKSTREAMS.tsv 截成 0 列仍 PASS；WORKSTREAMS-EVIDENCE owner_refs/test_node/evidence_ref 改 forged 仍 PASS",
+      "categories": [
+        "destructive_gap",
+        "requirements_coverage",
+        "single_owner",
+        "governance"
+      ],
+      "affected_code": "_status_honesty lines 666-669 checks only len(WE)==89 and all status; _tool_governance_check line 811 uses EXPECTED constant not WORKSTREAMS.tsv; trace workstreams never validated",
+      "root_cause": "WORKSTREAMS.tsv 從未讀取；workstream evidence 只驗列數與 status；未驗 owner_repo/ref 存在/task id/req mapping；governance overhead 使用常數 78，不反映檔案。",
+      "probes": [
+        {
+          "probe": "workstreams_tsv_truncate",
+          "exit_code": 0,
+          "observed_ok": true,
+          "observed_status": "PASS",
+          "error_count": 0,
+          "errors": [],
+          "details": {
+            "old_rows": 89,
+            "new_rows": 0,
+            "header": [
+              "id",
+              "family",
+              "task_id",
+              "depends_on",
+              "wave",
+              "required_reqs",
+              "expected"
+            ]
+          }
+        },
+        {
+          "probe": "workstreams_evidence_refs_tamper",
+          "exit_code": 0,
+          "observed_ok": true,
+          "observed_status": "PASS",
+          "error_count": 0,
+          "errors": [],
+          "details": {
+            "old": {
+              "workstream_id": "R0-01",
+              "family": "R0",
+              "task_id": "T120",
+              "owner_repo": "AES;AES-CKRS;AES-PA-ASES",
+              "implementation_ref": "research/aes-v1.0.0-fullstack-microrefactor-2026-12-23/research-report.md",
+              "test_node": "v1/tests/test_req_109_positive.py::test_req_109_positive;v1/tests/test_req_109_negative.py::test_req_109_negative;v1/tests/test_req_125_positive.py::test_req_125_positive;v1/tests/test_req_125_negative.py::test_req_125_negative",
+              "evidence_ref": "research/aes-v1.0.0-fullstack-microrefactor-2026-12-23/research-report.md",
+              "status": "IMPLEMENTED_LOCAL_TESTED",
+              "claim_ceiling": "TEST_ENV_ONLY"
+            },
+            "new": {
+              "workstream_id": "R0-01",
+              "family": "R0",
+              "task_id": "T120",
+              "owner_repo": "EVIL-REPO",
+              "implementation_ref": "MISSING/implementation.md",
+              "test_node": "forged::test",
+              "evidence_ref": "MISSING/evidence.json",
+              "status": "IMPLEMENTED_LOCAL_TESTED",
+              "claim_ceiling": "TEST_ENV_ONLY"
+            }
+          }
+        }
+      ],
+      "named_errors_to_add": [
+        "WORKSTREAMS_FILE_MISSING",
+        "WORKSTREAMS_COUNT_MISMATCH:<got>!=<want>",
+        "WORKSTREAM_REQUIRED_REQ_MAPPING_INVALID:<workstream_id>",
+        "WORKSTREAM_EVIDENCE_REF_MISSING:<workstream_id>:<field>",
+        "WORKSTREAM_OWNER_REPO_INVALID:<workstream_id>",
+        "TRACE_WORKSTREAM_UNKNOWN:<rid>:<workstream_id>",
+        "WORKSTREAMS_EVIDENCE_ROW_MISMATCH:<workstream_id>"
+      ],
+      "remediation": "解析並驗 WORKSTREAMS.tsv（89 筆、task_id 存在、required_reqs 在 1..156、depends_on DAG 合法），對照 TRACEABILITY workstreams；WORKSTREAMS-EVIDENCE 逐列驗 ref 檔案／test node/owner_repo/claim_ceiling；governance weight 用實測列數。"
+    },
+    {
+      "id": "R16-AUD-N01",
+      "severity": "non-blocking",
+      "title": "full_scope_spec.json 內容未驗：只查 scope_revision 與 cases 長度；改 outcome statement/test_node 仍 PASS",
+      "categories": [
+        "drift",
+        "full_scope"
+      ],
+      "affected_code": "_scope_oracle lines 691-700 only reads spec.scope_revision and len(spec.cases)",
+      "root_cause": "full_scope_spec.json 是 deliverable 的鏡像，但 validator 未把 spec.cases/outcomes 與 scope/oracle/source 對齊，亦未驗 spec digest。",
+      "probes": [
+        {
+          "probe": "full_scope_spec_drift",
+          "exit_code": 0,
+          "observed_ok": true,
+          "observed_status": "PASS",
+          "error_count": 0,
+          "errors": [],
+          "details": {
+            "outcome_id": "OUT-REQ-AES-131",
+            "old_statement": "PA runtime 可安裝化：PA-ASES Blueprint Compiler 0.6.0 與 FDE Stack 0.5.0（或後續新 SemVer；不得重用或覆寫歷史版本） 的每個可發布 plugin 套件（plugin-dist 與 release bundle/可安裝 ZIP/distribution）必須內含 canonical `src/pa_ases` runtime（或等價已核准 `runtime/pa_ases` / wheel payload）、`runtime.json` 必含 `kind=PA_ASES_PLUGIN_RUNTIME`、`plugin_version`、`build_revision`、`runtime_root`、`runtime_digest`（canonical runtime tree digest；不得用不相容的 runtime_tree_sha256-only schema）、完整 CLI entrypoint 與必要檔案；不得只含 plugin.json/skills/references。canonical plugin-dist 輸出固定 `plugin-dist/<plugin_id>.zip`（新 commit 取代 current pointer；歷史 git bytes/tags 不改），release bundle 可另存版本限定副本。乾淨暫存 HOME、非 workspace cwd、無 PYTHONPATH 或 sibling repo 時，從安裝 artifact 載入 pa_ases.{oirp_v1,compiler_v1,sbb_v1,fde_v1,assure_v1,delivery_v1} 必須成功；建置必須 deterministic、LF 正規化、固定 ZIP timestamp，且不得覆寫已發布歷史 ZIP。Owner=PA-ASES；AES 只消費。",
+            "new_statement": "FORGED FULL-SCOPE SPEC STATEMENT",
+            "case_id": "AC-AES-229",
+            "old_test_node": "v1/tests/test_req_131_positive.py",
+            "new_test_node": "forged_spec_test.py",
+            "case_count": 78
+          }
+        }
+      ],
+      "named_errors_to_add": [
+        "FULL_SCOPE_SPEC_DIGEST_MISMATCH",
+        "FULL_SCOPE_SPEC_OUTCOME_DRIFT:<outcome_id>",
+        "FULL_SCOPE_SPEC_CASE_DRIFT:<case_id>"
+      ],
+      "remediation": "建立 spec↔scope↔oracle↔sources 的 canonical 對照與 digest；spec 只能由 scope/oracle 派生或需相符。列非阻塞契約同步缺陷（scope/oracle 本身另有 R16-AUD-06/07 blocking）。"
+    },
+    {
+      "id": "R16-AUD-N02",
+      "severity": "non-blocking",
+      "title": "root dag.tsv acceptance/rollback 欄位漂移未被 parity 檢查；T226 acceptance=AC-AES-999／rollback 篡改仍 PASS",
+      "categories": [
+        "drift",
+        "requirements_coverage"
+      ],
+      "affected_code": "_bundle_check sig lines 165-170 only 4 fields; _scope_check lines 440-454 checks root owner/owner_repo/scope only; root acceptance/rollback not checked",
+      "root_cause": "root dag 有 8 欄，但 bundle/source parity signature 只含 task_id/depends_on/write_scope/expected；scope_check 未比對 root/bundle 的 acceptance、rollback、owner for all fields。",
+      "probes": [
+        {
+          "probe": "dag_extra_field_drift",
+          "exit_code": 0,
+          "observed_ok": true,
+          "observed_status": "PASS",
+          "error_count": 0,
+          "errors": [],
+          "details": {
+            "root_old": {
+              "acceptance": "AC-AES-277,AC-AES-278,AC-AES-279",
+              "rollback": "以單一 additive commit revert oirp_v1.py、intent_anchor_v1.py、cli.py 與 PA 新增 tests；保留失敗 raw 與 legacy reader，只降回 LEGACY_UNVERIFIED ceiling，不改 r14/r15 或歷史 ZIP/tag。"
+            },
+            "root_new": {
+              "acceptance": "AC-AES-999",
+              "rollback": "ROOT TAMPERED ROLLBACK"
+            }
+          }
+        }
+      ],
+      "named_errors_to_add": [
+        "DAG_ROOT_ACCEPTANCE_MISMATCH:<task_id>",
+        "DAG_ROOT_ROLLBACK_MISSING_OR_DRIFT:<task_id>",
+        "DAG_ROOT_OWNER_DRIFT:<task_id>",
+        "DAG_EXTRA_FIELD_DRIFT:<task_id>:<field>"
+      ],
+      "remediation": "DAG parity signature 改納入 8 欄；逐 task 比對 root/bundle/sources 的 acceptance/rollback/owner/owner_repo；對 acceptance 指向 AC id 做存在性檢查。"
+    },
+    {
+      "id": "R16-AUD-N03",
+      "severity": "non-blocking",
+      "title": "self-check 與 15 類 receipt 不完整；validate_r16 只輸出 8 個 checks，未直接呼叫 conflict/blocker/feasibility/單一 owner 等 audit；README 稱 12 negative 與碼內 21 不一致",
+      "categories": [
+        "destructive_gap",
+        "feasibility",
+        "governance"
+      ],
+      "affected_code": "validate lines 856-886 emits 8 checks; imported v1_audit calls only validate_v1_write_scopes/validate_ownership_map/audit_native_e2e_autonomy/audit_unattended_resume; README says 12 negative mutants while NEGATIVE_MUTANTS has 21",
+      "root_cause": "r16 self-check output 沒有 15 類各自 receipt 或所有 audit 呼叫；僅部分透過自訂 check 或外部腳本補足，容易把 8/15 通過誤讀成 15 類全數 PASS。",
+      "probes": [],
+      "named_errors_to_add": [
+        "CHECK_MATRIX_RECEIPT_MISSING:<axis>",
+        "AUDIT_AXIS_NOT_EXECUTED:<axis>",
+        "DOC_NEGATIVE_MUTANT_COUNT_DRIFT:<doc>!=<code>"
+      ],
+      "remediation": "在 self-check 輸出 15 類 explicit receipts（或 15 類 mapping table 指到實際 receipt），每類都有 programmatic check 與 negative mutant；修正 README 12→21 或擴充為新 suite。"
+    },
+    {
+      "id": "R16-AUD-N04",
+      "severity": "non-blocking",
+      "title": "--r16-dir 驗證副本時，scope authority 仍以 --root repo 解析，負測 authority 類突變可能看不到 mutated r16 檔",
+      "categories": [
+        "destructive_gap",
+        "governance"
+      ],
+      "affected_code": "validate lines 841-844; _scope_oracle calls validate_scope_contract(root=repo); run_negative_tests lines 1117-1122 passes canonical repo2 + temp d2",
+      "root_cause": "scope.json/owner authorization/source manifest 的 `_authority_file` 相對 root=repo 而非 effective r16_dir；本 lane 為避免 cross-tree artifact，全部改用完整 temp workspace 副本執行。",
+      "probes": [],
+      "named_errors_to_add": [
+        "R16_DIR_OUTSIDE_REPO_UNSUPPORTED",
+        "AUTHORITY_ROOT_R16_MISMATCH"
+      ],
+      "remediation": "正式驗證強制 r16_dir==repo/AMBP/r16；或將所有 authority/r14/source 參照相對於 effective r16/repo bundle 解析，負測也複製完整 authority 樹。非 production false-green（本 lane 用完整副本已避開），但會弱化內建 negative suite 覆蓋。"
+    },
+    {
+      "id": "R16-AUD-N05",
+      "severity": "non-blocking",
+      "title": "baseline attachment 名稱漂移：31 筆中 10 筆 AI 教程 literal path 少『資料庫/』前綴；實際檔案存在且 bytes/SHA 相符",
+      "categories": [
+        "drift",
+        "source_reverse"
+      ],
+      "affected_code": "sources.json attachments names; validator never resolves them",
+      "root_cause": "attachments 名稱 `source/AI教程_1208/AI教程_1208_vol-*.md` 解不到檔案；實際檔案在 `source/資料庫/AI教程_1208/`，10/10 bytes 與 SHA 與 metadata 相符。其餘 21/31 literal 解到且相符。",
+      "probes": [],
+      "named_errors_to_add": [
+        "ATTACHMENT_PATH_ALIAS_AMBIGUOUS:<name>",
+        "ATTACHMENT_LEGACY_PATH_DRIFT:<name>"
+      ],
+      "remediation": "r17 修復／明示 alias 這 10 筆（或記錄 relocation evidence），再啟動嚴格 ATTACHMENT_MISSING 檢查；勿直接把 baseline 10 筆變成新 blocker 前先補資料。"
+    }
+  ],
+  "check_matrix_15": [
+    {
+      "axis": "destructive_gap",
+      "verdict": "blocking",
+      "finding_ids": [
+        "R16-AUD-01",
+        "R16-AUD-02",
+        "R16-AUD-03",
+        "R16-AUD-04",
+        "R16-AUD-05",
+        "R16-AUD-06",
+        "R16-AUD-07",
+        "R16-AUD-08",
+        "R16-AUD-09",
+        "R16-AUD-10",
+        "R16-AUD-11",
+        "R16-AUD-12",
+        "R16-AUD-13",
+        "R16-AUD-14",
+        "R16-AUD-15",
+        "R16-AUD-N03",
+        "R16-AUD-N04"
+      ],
+      "summary": "23 個新突變中 22 個被 validator 接受為 PASS；核心 trust chain（bundle/source-manifest/anchor/attachments/oracle/status/legacy）多處可重封繞過。"
+    },
+    {
+      "axis": "source_reverse",
+      "verdict": "blocking",
+      "finding_ids": [
+        "R16-AUD-03",
+        "R16-AUD-08",
+        "R16-AUD-09",
+        "R16-AUD-10",
+        "R16-AUD-05",
+        "R16-AUD-N05"
+      ],
+      "summary": "trace TSV 內容未比對、acceptance contract 三處未閉合、source_refs 接受目錄/absolute/假 fragment/空集合；manifest evidence 亦未逐檔驗 SHA。"
+    },
+    {
+      "axis": "integration_regression",
+      "verdict": "blocking",
+      "finding_ids": [
+        "R16-AUD-01",
+        "R16-AUD-02",
+        "R16-AUD-03",
+        "R16-AUD-06",
+        "R16-AUD-07"
+      ],
+      "summary": "bundle identity/payload、manifest evidence、oracle test_node、scope↔oracle↔sources case mapping 可在重封後漂移仍 PASS。"
+    },
+    {
+      "axis": "drift",
+      "verdict": "blocking",
+      "finding_ids": [
+        "R16-AUD-02",
+        "R16-AUD-03",
+        "R16-AUD-06",
+        "R16-AUD-09",
+        "R16-AUD-12",
+        "R16-AUD-N01",
+        "R16-AUD-N02",
+        "R16-AUD-N05"
+      ],
+      "summary": "bundle payload/evidence/oracle/acceptance/r14 spec 與 DAG extra fields 均有未綁定 drift；其中多個為 blocking。"
+    },
+    {
+      "axis": "requirements_coverage",
+      "verdict": "blocking",
+      "finding_ids": [
+        "R16-AUD-07",
+        "R16-AUD-09",
+        "R16-AUD-11",
+        "R16-AUD-15",
+        "R16-AUD-14",
+        "R16-AUD-08"
+      ],
+      "summary": "156/235/306 counts 與 26 reqs×3 AC triplet 有基礎檢查（positive），但 workstream 表可清空、AC mapping/status 可漂移、TRACEABILITY.tsv 可整列改寫。"
+    },
+    {
+      "axis": "intent_fidelity",
+      "verdict": "blocking",
+      "finding_ids": [
+        "R16-AUD-03",
+        "R16-AUD-04",
+        "R16-AUD-10",
+        "R16-AUD-13"
+      ],
+      "summary": "Owner anchor quote/provenance/source turn/ledger 可同步偽造並 PASS；required_locators 未比對；source_refs 可指假 anchor；C01 conflict 可刪。"
+    },
+    {
+      "axis": "tool_coverage",
+      "verdict": "non-blocking",
+      "finding_ids": [],
+      "summary": "本 lane 未在 tool coverage 找到新 false-green：validate_r16 呼叫 tools_v1.validate_registry/build_coverage_receipt，baseline 229 tools/30 ADR/8 mandatory consumed 全過；此軸未做新 mutation（殘餘風險）。"
+    },
+    {
+      "axis": "feasibility",
+      "verdict": "non-blocking",
+      "finding_ids": [
+        "R16-AUD-N03"
+      ],
+      "summary": "construction baseline 之 planned tests 故意不存在且格式受檢；但 validate_r16 未直接產出 audit_feasibility receipt（併入 N03）。本 lane 未發現獨立 feasibility blocker。"
+    },
+    {
+      "axis": "single_owner",
+      "verdict": "blocking",
+      "finding_ids": [
+        "R16-AUD-15"
+      ],
+      "summary": "核心 scope ownership/composite owner/owner_repo/multi-owner planned test 檢查有效（baseline 與內建 negative PASS）；但 WORKSTREAMS-EVIDENCE.owner_repo 可改成 EVIL-REPO 仍 PASS，ownership evidence 未閉合。"
+    },
+    {
+      "axis": "native_e2e",
+      "verdict": "non-blocking",
+      "finding_ids": [],
+      "summary": "validate_r16 呼叫 v1_audit.audit_native_e2e_autonomy；baseline native_e2e_ok=true，未發現新 blocker。此 lane 未對 host profile 做額外 mutation（殘餘風險）。"
+    },
+    {
+      "axis": "unattended",
+      "verdict": "non-blocking",
+      "finding_ids": [],
+      "summary": "validate_r16 呼叫 v1_audit.audit_unattended_resume；baseline unattended_ok=true，未發現新 blocker。此 lane 未做此軸新 mutation（殘餘風險）。"
+    },
+    {
+      "axis": "conflict",
+      "verdict": "blocking",
+      "finding_ids": [
+        "R16-AUD-13"
+      ],
+      "summary": "validator 未呼叫 audit_internal_conflict；刪除 C01 conflict turn／supersedes 仍 PASS（exit 0）。"
+    },
+    {
+      "axis": "blocker",
+      "verdict": "blocking",
+      "finding_ids": [
+        "R16-AUD-14"
+      ],
+      "summary": "legacy CR linked_reqs 改未知 9999 仍 PASS；validate_cr_register 未傳 known_req_ids，亦未呼叫 audit_blocker_linkage。"
+    },
+    {
+      "axis": "governance",
+      "verdict": "blocking",
+      "finding_ids": [
+        "R16-AUD-03",
+        "R16-AUD-04",
+        "R16-AUD-11",
+        "R16-AUD-12",
+        "R16-AUD-13",
+        "R16-AUD-14",
+        "R16-AUD-15"
+      ],
+      "summary": "治理欄位有基礎驗證（ownership map、CR status、decision state、weight threshold），但 manifest/anchor pin、legacy pin、conflict/blocker/requirement status/workstream evidence 可漂移；governance weight 用常數非實測。"
+    },
+    {
+      "axis": "full_scope",
+      "verdict": "blocking",
+      "finding_ids": [
+        "R16-AUD-06",
+        "R16-AUD-07",
+        "R16-AUD-N01"
+      ],
+      "summary": "scope contract 結構與 re-seal 有驗，但 oracle test_node、scope↔oracle↔source case mapping 可 false-green；full_scope_spec 內容亦未對齊（non-blocking）。"
+    }
+  ],
+  "probe_catalog": [
+    {
+      "id": "P01",
+      "name": "baseline_control_unmodified",
+      "novel_mutation": false,
+      "exit_code": 0,
+      "observed_ok": true,
+      "error_count": 0,
+      "errors": [],
+      "details": {
+        "note": "unmodified full temp workspace"
+      }
+    },
+    {
+      "id": "P02",
+      "name": "bundle_drop_member_control",
+      "novel_mutation": false,
+      "exit_code": 1,
+      "observed_ok": false,
+      "error_count": 2,
+      "errors": [
+        "bundle:BUNDLE_MEMBER_MISSING:packs/03-architecture-contracts.md",
+        "bundle:BUNDLE_UNEXPECTED_OR_MISSING_FILE"
+      ],
+      "details": {
+        "deleted": "AMBP/r16/bundle/packs/03-architecture-contracts.md"
+      }
+    },
+    {
+      "id": "P03",
+      "name": "bundle_target_scope_ref_inject_reseal",
+      "novel_mutation": true,
+      "exit_code": 0,
+      "observed_ok": true,
+      "error_count": 0,
+      "errors": [],
+      "details": {
+        "old": {
+          "target_ref": "refs/heads/ambp-r16-20261224",
+          "scope_ref": "scope:aes-fullstack-r16-intent-fidelity-construction"
+        },
+        "new": {
+          "target_ref": "refs/heads/FORGED-TARGET",
+          "scope_ref": "scope:forged-scope"
+        },
+        "resealed": true
+      }
+    },
+    {
+      "id": "P04",
+      "name": "source_manifest_listed_evidence_tamper",
+      "novel_mutation": true,
+      "exit_code": 0,
+      "observed_ok": true,
+      "error_count": 0,
+      "errors": [],
+      "details": {
+        "path": "AMBP/r16/evidence/INTENT-RCA-REPORT.md",
+        "old_sha256": "ff8dfdad6abfa4e9ce87ca0e5e55df4ee321164d77f69672f024a6908a437ce8",
+        "new_sha256": "1986fcd40019a761ec50ed42195dd27178c31ac9dd84cd0fb54a4ecef48d5de4",
+        "manifest_declared_sha256": "ff8dfdad6abfa4e9ce87ca0e5e55df4ee321164d77f69672f024a6908a437ce8",
+        "manifest_row_matches_now": false
+      }
+    },
+    {
+      "id": "P05",
+      "name": "anchor_forged_quote_turn_ledger_sync",
+      "novel_mutation": true,
+      "exit_code": 0,
+      "observed_ok": true,
+      "error_count": 0,
+      "errors": [],
+      "details": {
+        "anchor": "O-CUR-01",
+        "old_redacted_sha": "f20b1c227430342d8d945465294a81725ed44ea848974bfdd989b2f7ee410b6d",
+        "new_redacted_sha": "328dba86162270ec139dd135f3fc0484ede7ef46794496d68463ae0ee9369d36",
+        "anchor_file_new_sha": "22fbf1ea3431bcae4dc09993f493354120b2ebf114258b20304ea63642090206",
+        "ledger_evidence_sha_updated": true,
+        "required_locators_still_old": true,
+        "new_locator": "session:01a2a774-4b45-7ec1-a860-ef85989263eb/2099-01-01T00:00:00.000Z/line:9999"
+      }
+    },
+    {
+      "id": "P06",
+      "name": "attachments_sha_bytes_tamper",
+      "novel_mutation": true,
+      "exit_code": 0,
+      "observed_ok": true,
+      "error_count": 0,
+      "errors": [],
+      "details": {
+        "name": "source/AES v1.0.0 全棧全域面微重構升級/AES v1.0.0 全棧全域面微重構升級_討論.md",
+        "old": {
+          "bytes": 818769,
+          "name": "source/AES v1.0.0 全棧全域面微重構升級/AES v1.0.0 全棧全域面微重構升級_討論.md",
+          "sha256": "0be509cbe8787d4468c6e881bff71f1e831ac73bb7c7dbd118a75e0831547728"
+        },
+        "new": {
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "bytes": 1
+        }
+      }
+    },
+    {
+      "id": "P07",
+      "name": "oracle_test_node_change_reseal",
+      "novel_mutation": true,
+      "exit_code": 0,
+      "observed_ok": true,
+      "error_count": 0,
+      "errors": [],
+      "details": {
+        "case_id": "AC-AES-229",
+        "old_test_node": "v1/tests/test_req_131_positive.py",
+        "new_test_node": "v1/tests/test_totally_forged_oracle.py",
+        "resealed": true
+      }
+    },
+    {
+      "id": "P08",
+      "name": "source_manifest_row_sha_reseal",
+      "novel_mutation": true,
+      "exit_code": 0,
+      "observed_ok": true,
+      "error_count": 0,
+      "errors": [],
+      "details": {
+        "path": "AMBP/r16/evidence/OWNER-INTENT-ANCHORS.json",
+        "old_sha256": "5ccaf639aa11767a80717df6c8dce85e9cabdd81e25af283e518a94d4907a1ec",
+        "new_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "manifest_file_new_sha": "b408fb622649a5d78b7ba3759cea46ea1266fffef90d5f35f06805a8b1f103b3",
+        "scope_and_oracle_resealed": true
+      }
+    },
+    {
+      "id": "P09",
+      "name": "source_manifest_row_sha_only_no_reseal",
+      "novel_mutation": true,
+      "exit_code": 1,
+      "observed_ok": false,
+      "error_count": 1,
+      "errors": [
+        "scope_oracle_contract:full_scope.validate_scope_contract(root=repo)AUTHORITY_SHA_MISMATCH"
+      ],
+      "details": {
+        "path": "AMBP/r16/evidence/OWNER-INTENT-ANCHORS.json",
+        "old_sha256": "5ccaf639aa11767a80717df6c8dce85e9cabdd81e25af283e518a94d4907a1ec",
+        "new_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "scope_resealed": false
+      }
+    },
+    {
+      "id": "P10",
+      "name": "bundle_payload_replace_reseal",
+      "novel_mutation": true,
+      "exit_code": 0,
+      "observed_ok": true,
+      "error_count": 0,
+      "errors": [],
+      "details": {
+        "role": "pack01",
+        "old_payload_sha": "027ea65ae27b3e8185e8deff4542717799ac5289e6a3776707bb8590a06f14e0",
+        "new_payload_sha": "956162599bf26cb9d379816ca89424266556dd7e2ee9d5341da030649863380e",
+        "root_blueprint_sha_unchanged": "027ea65ae27b3e8185e8deff4542717799ac5289e6a3776707bb8590a06f14e0",
+        "payload_now_equals_root_blueprint": false,
+        "manifest_member_sha_updated": true,
+        "bundle_resealed": true
+      }
+    },
+    {
+      "id": "P11",
+      "name": "bundle_other_metadata_reseal",
+      "novel_mutation": true,
+      "exit_code": 0,
+      "observed_ok": true,
+      "error_count": 0,
+      "errors": [],
+      "details": {
+        "mission_id": "EVIL",
+        "base_ref": "bundle-digest:0000000000000000000000000000000000000000000000000000000000000000",
+        "acceptance_ref": "FORGED/acceptance/cases.tsv",
+        "resealed": true
+      }
+    },
+    {
+      "id": "P12",
+      "name": "trace_tsv_drift",
+      "novel_mutation": true,
+      "exit_code": 0,
+      "observed_ok": true,
+      "error_count": 0,
+      "errors": [],
+      "details": {
+        "old": {
+          "requirement": "REQ-AES-131",
+          "tasks": "T210,T212,T222",
+          "workstreams": "E08,E09,E12,FDE-08,FDE-09,FDE-10",
+          "acceptance_cases": "AC-AES-229,AC-AES-230,AC-AES-231",
+          "source_refs": "AMBP/r16/evidence/OWNER-INTENT-ANCHORS.json#O-PREV-05;AMBP/r16/evidence/OWNER-INTENT-ANCHORS.json#O-PREV-06;AMBP/r16/evidence/OWNER-INTENT-ANCHORS.json#O-PREV-07;AMBP/r16/evidence/INNER-CHAIN-REMEDIATION-PLAN.md;AMBP/r16/evidence/INTENT-RCA-REPORT.md;AMBP/r16/evidence/INTENT-FIDELITY-UPGRADE-PLAN.md"
+        },
+        "new": {
+          "requirement": "REQ-AES-131",
+          "tasks": "T999",
+          "workstreams": "NONEXISTENT-WORKSTREAM",
+          "acceptance_cases": "AC-AES-999",
+          "source_refs": "FORGED-SOURCE-REF"
+        }
+      }
+    },
+    {
+      "id": "P13",
+      "name": "acceptance_tsv_contract_drift",
+      "novel_mutation": true,
+      "exit_code": 0,
+      "observed_ok": true,
+      "error_count": 0,
+      "errors": [],
+      "details": {
+        "old": {
+          "case_id": "AC-AES-229",
+          "phase": "R15",
+          "requirement": "REQ-AES-131",
+          "expected": "REQ-AES-131 positive: Compiler/FDE plugin-dist 與新 ZIP 均含 src/pa_ases、runtime.json 與六個 v1 runtime；clean temp HOME/non-workspace 載入全部 module 成功，ZIP 可重現且不覆寫舊檔。",
+          "verification": "planned:v1/tests/test_req_131_positive.py::test_req_131_positive",
+          "status": "PLANNED_FOR_CONSTRUCTION"
+        },
+        "new": {
+          "case_id": "AC-AES-229",
+          "phase": "R15",
+          "requirement": "REQ-AES-131",
+          "expected": "TAMPERED EXPECTED CONTRACT",
+          "verification": "planned:v1/tests/test_forged_unowned_acceptance.py::test_forged",
+          "status": "PLANNED_FOR_CONSTRUCTION"
+        },
+        "source_expected": "REQ-AES-131 positive: Compiler/FDE plugin-dist 與新 ZIP 均含 src/pa_ases、runtime.json 與六個 v1 runtime；clean temp HOME/non-workspace 載入全部 module 成功，ZIP 可重現且不覆寫舊檔。",
+        "source_verification": "planned:v1/tests/test_req_131_positive.py::test_req_131_positive"
+      }
+    },
+    {
+      "id": "P14",
+      "name": "source_acceptance_contract_drift",
+      "novel_mutation": true,
+      "exit_code": 0,
+      "observed_ok": true,
+      "error_count": 0,
+      "errors": [],
+      "details": {
+        "case_id": "AC-AES-229",
+        "old_expected": "REQ-AES-131 positive: Compiler/FDE plugin-dist 與新 ZIP 均含 src/pa_ases、runtime.json 與六個 v1 runtime；clean temp HOME/non-workspace 載入全部 module 成功，ZIP 可重現且不覆寫舊檔。",
+        "new_expected": "TAMPERED SOURCE EXPECTED CONTRACT",
+        "old_verification": "planned:v1/tests/test_req_131_positive.py::test_req_131_positive",
+        "new_verification": "tests/forged.py::test_not_planned"
+      }
+    },
+    {
+      "id": "P15",
+      "name": "additive_source_refs_bogus_fragment_abs",
+      "novel_mutation": true,
+      "exit_code": 0,
+      "observed_ok": true,
+      "error_count": 0,
+      "errors": [],
+      "details": {
+        "requirement": "REQ-AES-147",
+        "old_source_refs": "AMBP/r16/evidence/OWNER-INTENT-ANCHORS.json#O-CUR-01;AMBP/r16/evidence/OWNER-INTENT-ANCHORS.json#O-CUR-02;AMBP/r16/evidence/INTENT-RCA-REPORT.md;AMBP/r16/evidence/INTENT-FIDELITY-UPGRADE-PLAN.md;AMBP/r16/evidence/INTENT-GAP-REGISTER.json;AMBP/r16/evidence/R16-ADDITIVE-DESIGN.json",
+        "new_source_refs": "AMBP/r16/evidence/OWNER-INTENT-ANCHORS.json#O-CUR-0-NO-SUCH-ANCHOR;AMBP/r16/evidence/;C:/Projects/Agent_Workspace/AES_Workspace/research/aes-ambp-r17-upgrade-2026-12-25/lanes/audit-integrity/_work/p/p15/workspace/workstreams/r17ws/AES/AMBP/r16/README.md",
+        "anchor_exists": false,
+        "directory_ref": "AMBP/r16/evidence/",
+        "absolute_ref": "C:/Projects/Agent_Workspace/AES_Workspace/research/aes-ambp-r17-upgrade-2026-12-25/lanes/audit-integrity/_work/p/p15/workspace/workstreams/r17ws/AES/AMBP/r16/README.md"
+      }
+    },
+    {
+      "id": "P16",
+      "name": "legacy_empty_source_refs",
+      "novel_mutation": true,
+      "exit_code": 0,
+      "observed_ok": true,
+      "error_count": 0,
+      "errors": [],
+      "details": {
+        "requirement": "REQ-AES-001",
+        "old_source_refs": "AES/AMBP/r7/BLUEPRINT-TRACEABILITY.tsv; AES/AMBP/r8/BLUEPRINT-TRACEABILITY.tsv; AES/AMBP/r9/BLUEPRINT-TRACEABILITY.tsv; AES/AMBP/r10/BLUEPRINT-TRACEABILITY.tsv; AES/AMBP/r11/BLUEPRINT-TRACEABILITY.tsv; AES/AMBP/r12/BLUEPRINT-TRACEABILITY.tsv; AES/AMBP/acceptance/cases.tsv",
+        "new_source_refs": ""
+      }
+    },
+    {
+      "id": "P17",
+      "name": "requirement_status_overclaim",
+      "novel_mutation": true,
+      "exit_code": 0,
+      "observed_ok": true,
+      "error_count": 0,
+      "errors": [],
+      "details": {
+        "requirement": "REQ-AES-131",
+        "old_status": "PLANNED_FOR_CONSTRUCTION",
+        "new_status": "PASS_TESTED"
+      }
+    },
+    {
+      "id": "P18",
+      "name": "r14_snapshot_manifest_cosync",
+      "novel_mutation": true,
+      "exit_code": 0,
+      "observed_ok": true,
+      "error_count": 0,
+      "errors": [],
+      "details": {
+        "path": "AMBP/r14/README.md",
+        "old_sha256": "cfab8d5d76152a97c5b5f428f3067addb6f73c6a69c1c7a8955b0a5f68b3ea5c",
+        "new_sha256": "53a08e479c7fd8c009ce2d61ed6690564ca74e97557ddcf6de91a8b8f73c3803",
+        "manifest_sha_updated": true,
+        "manifest_bytes_left_stale": true,
+        "old_manifest_row_bytes": 5253,
+        "actual_new_bytes": 5306
+      }
+    },
+    {
+      "id": "P19",
+      "name": "scope_oracle_case_misbinding_reseal",
+      "novel_mutation": true,
+      "exit_code": 0,
+      "observed_ok": true,
+      "error_count": 0,
+      "errors": [],
+      "details": {
+        "swapped_cases": [
+          "AC-AES-229",
+          "AC-AES-232"
+        ],
+        "swapped_outcomes": [
+          "OUT-REQ-AES-131",
+          "OUT-REQ-AES-132"
+        ],
+        "scope_and_oracle_resealed": true
+      }
+    },
+    {
+      "id": "P20",
+      "name": "full_scope_spec_drift",
+      "novel_mutation": true,
+      "exit_code": 0,
+      "observed_ok": true,
+      "error_count": 0,
+      "errors": [],
+      "details": {
+        "outcome_id": "OUT-REQ-AES-131",
+        "old_statement": "PA runtime 可安裝化：PA-ASES Blueprint Compiler 0.6.0 與 FDE Stack 0.5.0（或後續新 SemVer；不得重用或覆寫歷史版本） 的每個可發布 plugin 套件（plugin-dist 與 release bundle/可安裝 ZIP/distribution）必須內含 canonical `src/pa_ases` runtime（或等價已核准 `runtime/pa_ases` / wheel payload）、`runtime.json` 必含 `kind=PA_ASES_PLUGIN_RUNTIME`、`plugin_version`、`build_revision`、`runtime_root`、`runtime_digest`（canonical runtime tree digest；不得用不相容的 runtime_tree_sha256-only schema）、完整 CLI entrypoint 與必要檔案；不得只含 plugin.json/skills/references。canonical plugin-dist 輸出固定 `plugin-dist/<plugin_id>.zip`（新 commit 取代 current pointer；歷史 git bytes/tags 不改），release bundle 可另存版本限定副本。乾淨暫存 HOME、非 workspace cwd、無 PYTHONPATH 或 sibling repo 時，從安裝 artifact 載入 pa_ases.{oirp_v1,compiler_v1,sbb_v1,fde_v1,assure_v1,delivery_v1} 必須成功；建置必須 deterministic、LF 正規化、固定 ZIP timestamp，且不得覆寫已發布歷史 ZIP。Owner=PA-ASES；AES 只消費。",
+        "new_statement": "FORGED FULL-SCOPE SPEC STATEMENT",
+        "case_id": "AC-AES-229",
+        "old_test_node": "v1/tests/test_req_131_positive.py",
+        "new_test_node": "forged_spec_test.py",
+        "case_count": 78
+      }
+    },
+    {
+      "id": "P21",
+      "name": "dag_extra_field_drift",
+      "novel_mutation": true,
+      "exit_code": 0,
+      "observed_ok": true,
+      "error_count": 0,
+      "errors": [],
+      "details": {
+        "root_old": {
+          "acceptance": "AC-AES-277,AC-AES-278,AC-AES-279",
+          "rollback": "以單一 additive commit revert oirp_v1.py、intent_anchor_v1.py、cli.py 與 PA 新增 tests；保留失敗 raw 與 legacy reader，只降回 LEGACY_UNVERIFIED ceiling，不改 r14/r15 或歷史 ZIP/tag。"
+        },
+        "root_new": {
+          "acceptance": "AC-AES-999",
+          "rollback": "ROOT TAMPERED ROLLBACK"
+        }
+      }
+    },
+    {
+      "id": "P22",
+      "name": "workstreams_tsv_truncate",
+      "novel_mutation": true,
+      "exit_code": 0,
+      "observed_ok": true,
+      "error_count": 0,
+      "errors": [],
+      "details": {
+        "old_rows": 89,
+        "new_rows": 0,
+        "header": [
+          "id",
+          "family",
+          "task_id",
+          "depends_on",
+          "wave",
+          "required_reqs",
+          "expected"
+        ]
+      }
+    },
+    {
+      "id": "P23",
+      "name": "workstreams_evidence_refs_tamper",
+      "novel_mutation": true,
+      "exit_code": 0,
+      "observed_ok": true,
+      "error_count": 0,
+      "errors": [],
+      "details": {
+        "old": {
+          "workstream_id": "R0-01",
+          "family": "R0",
+          "task_id": "T120",
+          "owner_repo": "AES;AES-CKRS;AES-PA-ASES",
+          "implementation_ref": "research/aes-v1.0.0-fullstack-microrefactor-2026-12-23/research-report.md",
+          "test_node": "v1/tests/test_req_109_positive.py::test_req_109_positive;v1/tests/test_req_109_negative.py::test_req_109_negative;v1/tests/test_req_125_positive.py::test_req_125_positive;v1/tests/test_req_125_negative.py::test_req_125_negative",
+          "evidence_ref": "research/aes-v1.0.0-fullstack-microrefactor-2026-12-23/research-report.md",
+          "status": "IMPLEMENTED_LOCAL_TESTED",
+          "claim_ceiling": "TEST_ENV_ONLY"
+        },
+        "new": {
+          "workstream_id": "R0-01",
+          "family": "R0",
+          "task_id": "T120",
+          "owner_repo": "EVIL-REPO",
+          "implementation_ref": "MISSING/implementation.md",
+          "test_node": "forged::test",
+          "evidence_ref": "MISSING/evidence.json",
+          "status": "IMPLEMENTED_LOCAL_TESTED",
+          "claim_ceiling": "TEST_ENV_ONLY"
+        }
+      }
+    },
+    {
+      "id": "P24",
+      "name": "conflict_turn_C01_deleted",
+      "novel_mutation": true,
+      "exit_code": 0,
+      "observed_ok": true,
+      "error_count": 0,
+      "errors": [],
+      "details": {
+        "removed": [
+          {
+            "conflict_id": "ckrs-baseline-2026-12-20",
+            "id": "C01",
+            "role": "conflict",
+            "speaker": "Owner decision",
+            "supersedes": [
+              "R02"
+            ],
+            "text": "2026-12-19 藍圖/舊計畫的 CKRS 0.6.1 基線已被 Owner 2026-12-20 決策取代：CKRS v0.5.0 唯一基線，0.6.1/0.6.2 僅失敗反例；任何舊 0.6.1 pin、bridge 或部署建議不得再生效。"
+          }
+        ]
+      }
+    },
+    {
+      "id": "P25",
+      "name": "legacy_cr_unknown_req_link",
+      "novel_mutation": true,
+      "exit_code": 0,
+      "observed_ok": true,
+      "error_count": 0,
+      "errors": [],
+      "details": {
+        "cr_id": "CR-V1-01",
+        "old_linked_reqs": "107,110,125",
+        "new_linked_reqs": "9999"
+      }
+    }
+  ],
+  "positive_evidence": [
+    "Canonical baseline validate_r16.py exit 0, status PASS, 0 errors, receipt_digest 65f015f3...; temp full-copy baseline same receipt.",
+    "Built-in --negative-tests exit 0; 21/21 existing mutants rejected; receipt 899c6f...; code NEGATIVE_MUTANTS count 21 (README stale 12).",
+    "bundle_drop_member_control exit 1 rejected with bundle:BUNDLE_MEMBER_MISSING:packs/03-architecture-contracts.md + BUNDLE_UNEXPECTED_OR_MISSING_FILE.",
+    "source_manifest_row_sha_only_no_reseal exit 1 rejected with scope_oracle_contract:...AUTHORITY_SHA_MISMATCH.",
+    "Canonical r16 target 12-file SHA before/after identical; canonical git worktree concurrent WIP belongs to Main (not modified by this lane).",
+    "Baseline structural positives: 156 REQ / 235 DAG / 306 AC / 156 trace; 78 new AC PLANNED_FOR_CONSTRUCTION; 26 outcomes +130 inherited; 78 oracle cases; bundle 6 roles; tools 229/ADR 30/mandatory 8; core scope ownership negative controls (composite owner, missing owner_repo, mixed child, broad scope, multi-owner planned) rejected by built-in suite.",
+    "Baseline pack01..04 equal blueprint 01..04 by SHA (positive), but B02 shows equality is not enforced after mutation.",
+    "Attachment audit: 21/31 literal resolve & match metadata; remaining 10 AI tutorial names fail literal resolution but actual files exist under source/資料庫/AI教程_1208 with matching bytes/SHA (10/10 relocated matches), documented as N05."
+  ],
+  "residual_risks": [
+    "tool_coverage、native_e2e、unattended 三軸未做本 lane 新 mutation；僅確認 baseline 呼叫與 PASS，不能當作無漏洞證明。",
+    "feasibility 無獨立 validate_r16 receipt；本 lane 只確認 planned AC 格式/不存在檢查。",
+    "未驗外部 raw rollout 的完整歷史 SHA（rollout 檔可能持續 append）；但原 anchor source_line_sha256 對 canonical raw line 存在且相符，足以要求更強 provenance pin。",
+    "審查期間 Main 併行建立 AMBP/r17；任何 r17 對 r16 的引用需以本次 r16 hashes 為準重新核對。",
+    "所有 digest 重封探針代表『可自洽重算但缺外部可信根』；修補時除 named mismatch 外需一併建立 trusted root pin，否則 attacker 可同時改來源與衍生檔。"
+  ],
+  "artifacts": {
+    "report": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-ambp-r17-upgrade-2026-12-25\\lanes\\audit-integrity\\report.md",
+    "findings": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-ambp-r17-upgrade-2026-12-25\\lanes\\audit-integrity\\findings.json",
+    "probe_results": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-ambp-r17-upgrade-2026-12-25\\lanes\\audit-integrity\\probe_results.json",
+    "conflict_probe": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-ambp-r17-upgrade-2026-12-25\\lanes\\audit-integrity\\conflict_probe.json",
+    "blocker_probe": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-ambp-r17-upgrade-2026-12-25\\lanes\\audit-integrity\\blocker_probe.json",
+    "probe_runner": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-ambp-r17-upgrade-2026-12-25\\lanes\\audit-integrity\\run_probes.py",
+    "canonical_hashes_before": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-ambp-r17-upgrade-2026-12-25\\lanes\\audit-integrity\\_work\\canonical_before_hashes.json",
+    "canonical_hashes_after": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\research\\aes-ambp-r17-upgrade-2026-12-25\\lanes\\audit-integrity\\_work\\canonical_after_hashes.json"
+  }
+}

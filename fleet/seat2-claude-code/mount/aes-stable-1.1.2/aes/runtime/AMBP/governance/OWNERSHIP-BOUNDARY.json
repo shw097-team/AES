@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "kind": "AES_SHARED_OWNER_BOUNDARY",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "single_owner_policy": true,
+  "canonical_writer": "Main",
+  "shared_owner": "AES",
+  "child_replication_forbidden": true,
+  "capabilities": [
+    {"capability": "cee_v1", "owner": "AES", "owner_repo": "AES", "canonical_path": "src/aes/cee_v1.py", "consumers": ["AES:stages_v1", "AES:governance_v1"], "import_boundary": {"child_may_import_aes": false, "child_may_copy_aes": false}},
+    {"capability": "jit_v1", "owner": "AES", "owner_repo": "AES", "canonical_path": "src/aes/jit_v1.py", "consumers": ["AES:stages_v1", "AES:prefab_v1"], "import_boundary": {"child_may_import_aes": false, "child_may_copy_aes": false}},
+    {"capability": "prefab_v1", "owner": "AES", "owner_repo": "AES", "canonical_path": "src/aes/prefab_v1.py", "consumers": ["AES:jit_v1"], "import_boundary": {"child_may_import_aes": false, "child_may_copy_aes": false}},
+    {"capability": "oirp_v1", "owner": "PA-ASES Owner", "owner_repo": "AES-PA-ASES", "canonical_path": "../AES-PA-ASES/src/pa_ases/oirp_v1.py", "consumers": ["AES:intent_binding_v1", "AES-CKRS:knowledge_v1"], "import_boundary": {"child_may_import_aes": false, "child_may_copy_aes": false}},
+    {"capability": "compiler_v1", "owner": "PA-ASES Owner", "owner_repo": "AES-PA-ASES", "canonical_path": "../AES-PA-ASES/src/pa_ases/compiler_v1.py", "consumers": ["AES:compiler_v1", "AES:full_scope"], "import_boundary": {"child_may_import_aes": false, "child_may_copy_aes": false}},
+    {"capability": "sbb_v1", "owner": "PA-ASES Owner", "owner_repo": "AES-PA-ASES", "canonical_path": "../AES-PA-ASES/src/pa_ases/sbb_v1.py", "consumers": ["AES:sbb_v1", "AES:v1_audit"], "import_boundary": {"child_may_import_aes": false, "child_may_copy_aes": false}},
+    {"capability": "fde_v1", "owner": "PA-ASES Owner", "owner_repo": "AES-PA-ASES", "canonical_path": "../AES-PA-ASES/src/pa_ases/fde_v1.py", "consumers": ["AES:fde_v1", "AES:stages_v1"], "import_boundary": {"child_may_import_aes": false, "child_may_copy_aes": false}},
+    {"capability": "assure_v1", "owner": "PA-ASES Owner", "owner_repo": "AES-PA-ASES", "canonical_path": "../AES-PA-ASES/src/pa_ases/assure_v1.py", "consumers": ["AES:trust_anchors", "AES:evidence_v1"], "import_boundary": {"child_may_import_aes": false, "child_may_copy_aes": false}},
+    {"capability": "delivery_v1", "owner": "PA-ASES Owner", "owner_repo": "AES-PA-ASES", "canonical_path": "../AES-PA-ASES/src/pa_ases/delivery_v1.py", "consumers": ["AES:delivery_v1", "AES:cli"], "import_boundary": {"child_may_import_aes": false, "child_may_copy_aes": false}},
+    {"capability": "knowledge_v1", "owner": "CKRS Owner", "owner_repo": "AES-CKRS", "canonical_path": "../AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py", "consumers": ["AES:knowledge_v1", "CKRS:knowledge_cli"], "import_boundary": {"child_may_import_aes": false, "child_may_copy_aes": false}}
+  ]
+}

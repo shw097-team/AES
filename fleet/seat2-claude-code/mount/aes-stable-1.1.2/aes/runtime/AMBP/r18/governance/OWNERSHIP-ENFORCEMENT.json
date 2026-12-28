@@ -1,0 +1,191 @@
+{
+  "aes_adapters": {
+    "compiler_v1": {
+      "forbidden_tokens": [
+        "def validate_bundle_v1",
+        "def compile_path_receipt"
+      ],
+      "path": "src/aes/compiler_v1.py"
+    },
+    "delivery_v1": {
+      "forbidden_tokens": [
+        "def build_sha256sums",
+        "def install_plugin"
+      ],
+      "path": "src/aes/delivery_v1.py"
+    },
+    "fde_v1": {
+      "forbidden_tokens": [
+        "def validate_rca",
+        "def nine_gate_receipt"
+      ],
+      "path": "src/aes/fde_v1.py"
+    },
+    "knowledge_v1": {
+      "forbidden_tokens": [
+        "class KnowledgeStore",
+        "def validate_rrr"
+      ],
+      "path": "src/aes/knowledge_v1.py"
+    },
+    "oirp_v1": {
+      "forbidden_tokens": [
+        "def ingest_sources",
+        "def delta_impact"
+      ],
+      "path": "src/aes/oirp_v1.py"
+    },
+    "sbb_v1": {
+      "forbidden_tokens": [
+        "def validate_registry_collection",
+        "def verify_dual_consumption"
+      ],
+      "path": "src/aes/sbb_v1.py"
+    }
+  },
+  "authority_order": [
+    "Owner (final authority)",
+    "Main (single canonical state/control-plane writer)",
+    "AES-CKRS / AES-PA-ASES (delegated child implementation owners)"
+  ],
+  "authority_owner": "Owner",
+  "canonical_state_writer": "Main",
+  "capability_owners": {
+    "ambp_r17_blueprint_audit_v1": "AES",
+    "ambp_r17_validator_v1": "AES",
+    "assure_v1": "AES-PA-ASES",
+    "binding_v1": "AES",
+    "cee_v1": "AES",
+    "compiler_v1": "AES-PA-ASES",
+    "delivery_v1": "AES-PA-ASES",
+    "evidence_v1": "AES",
+    "fde_v1": "AES-PA-ASES",
+    "governance_v1": "AES",
+    "host_v1": "AES",
+    "intent_binding_gate_v1": "AES",
+    "intent_evidence_store_v1": "AES-CKRS",
+    "intent_fidelity_v1": "AES-PA-ASES",
+    "jit_v1": "AES",
+    "knowledge_cli": "AES-CKRS",
+    "knowledge_v1": "AES-CKRS",
+    "oirp_v1": "AES-PA-ASES",
+    "orchestrator": "AES",
+    "plan_registry": "AES",
+    "prefab_v1": "AES",
+    "round_guard": "AES",
+    "sbb_v1": "AES-PA-ASES",
+    "scope_v1": "AES",
+    "security_v1": "AES",
+    "stages_v1": "AES"
+  },
+  "child_domain_crs": {
+    "CR-V1-07": "../AES-PA-ASES/src/pa_ases/sbb_v1.py",
+    "CR-V1-08": "../AES-PA-ASES/src/pa_ases/compiler_v1.py",
+    "CR-V1-09": "../AES-PA-ASES/src/pa_ases/assure_v1.py",
+    "CR-V1-10": "../AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py",
+    "CR-V1-11": "../AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py",
+    "CR-V1-12": "../AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_cli.py",
+    "CR-V1-15": "../AES-PA-ASES/src/pa_ases/delivery_v1.py"
+  },
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "effective_scope_policy": {
+    "aes_domain_implementation_in_child_required": true,
+    "broad_child_scope_forbidden": "A single task may not simultaneously authorize AES src/aes, AES-PA-ASES, and AES-CKRS child implementation roots.",
+    "broad_v1_scope_tokens_forbidden": [
+      "AMBP",
+      "core",
+      "tests",
+      "v1/tests",
+      "scripts",
+      "release",
+      "plugin-dist",
+      "AES-CKRS",
+      "AES-PA-ASES",
+      "evidence",
+      "evidence/v1",
+      "checks",
+      "delivery",
+      "input corpus"
+    ],
+    "dag_base": "AMBP/r17/dag.tsv",
+    "dag_sources_mirror_must_match": true,
+    "duplicate_or_malformed_task_ids_forbidden": true,
+    "mandatory_sections_enforced": [
+      "owners",
+      "capability_owners",
+      "aes_adapters",
+      "child_domain_crs",
+      "shared_harness",
+      "effective_scope_policy"
+    ],
+    "note": "Every DAG row and v1 write_scope token is validated fail-closed: duplicate/malformed task IDs and path aliases are rejected; each task includes an exact existing v1 test file and its canonical child/control owner; ownership map sections are mandatory and non-empty; root, bundle, r14 and sources.json DAG views must match.",
+    "path_aliases_forbidden": "backslash, trailing slash/dot/space, double slash, ./ or .. segments, absolute/drive paths",
+    "r16_planned_tasks_may_name_future_paths": true,
+    "r16_tasks_single_owner_repo": true,
+    "r17_additive_tasks_may_name_r17_paths": true,
+    "scope_tokens_must_resolve": true,
+    "v1_tasks_require_tests_scope": "exact v1/tests/... path token(s) per task"
+  },
+  "host_authenticity_verified": false,
+  "kind": "AES_OWNERSHIP_ENFORCEMENT",
+  "owners": {
+    "AES": {
+      "allowed_prefixes": [
+        "src/aes/",
+        "core/",
+        "scripts/",
+        "tests/",
+        "v1/tests/",
+        "AMBP/",
+        "evidence/",
+        "release/",
+        "plugin-dist/aes/"
+      ],
+      "role": "thin control plane, adapters, gates, evidence, governance, shared JIT/prefab harness",
+      "root": "."
+    },
+    "AES-CKRS": {
+      "canonical_modules": {
+        "knowledge_cli": "../AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_cli.py",
+        "knowledge_v1": "../AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py"
+      },
+      "role": "knowledge, research, AIKD, evidence and RRR canonical runtime",
+      "root": "../AES-CKRS",
+      "runtime_root": "../AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime"
+    },
+    "AES-PA-ASES": {
+      "canonical_modules": {
+        "assure_v1": "../AES-PA-ASES/src/pa_ases/assure_v1.py",
+        "compiler_v1": "../AES-PA-ASES/src/pa_ases/compiler_v1.py",
+        "delivery_v1": "../AES-PA-ASES/src/pa_ases/delivery_v1.py",
+        "fde_v1": "../AES-PA-ASES/src/pa_ases/fde_v1.py",
+        "oirp_v1": "../AES-PA-ASES/src/pa_ases/oirp_v1.py",
+        "sbb_v1": "../AES-PA-ASES/src/pa_ases/sbb_v1.py"
+      },
+      "role": "OIRP, compiler, SBB, bounded RCA, FDE execute/assure/deliver canonical runtime",
+      "root": "../AES-PA-ASES",
+      "runtime_root": "../AES-PA-ASES/src/pa_ases"
+    }
+  },
+  "r16_intent_boundary": {
+    "forbidden": [
+      "AES must not reimplement PA OIRP/compiler intent parsing",
+      "CKRS/PA must not import AES",
+      "no fourth runtime/plugin/scheduler/daemon/planner",
+      "no second canonical intent ledger"
+    ],
+    "owner_canonical": {
+      "evidence_span_store_semantic_boundary": "AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py + r5_contracts.py (T230)",
+      "intent_anchor_atom_projection_semantic_delta": "AES-PA-ASES/src/pa_ases/oirp_v1.py + compiler_v1.py (planned additive modules T226-T228/T234)",
+      "intent_binding_full_scope_review_handoff": "AES/src/aes/orchestration.py, plan_registry.py, research_adapter.py, full_scope.py, stages_v1.py, cli.py (T229/T231)"
+    },
+    "planned_status": "PLANNED_FOR_CONSTRUCTION"
+  },
+  "revision": "2026.12.25-r17-audit-remediated",
+  "schema_version": 1,
+  "shared_harness": {
+    "jit_v1": "AES shared control-plane harness; not claimed as child execution evidence without child consumer receipt",
+    "prefab_v1": "AES shared lifecycle harness; not claimed as child execution evidence without consumer receipt"
+  },
+  "single_owner_scope": "AES mission and repository control plane"
+}

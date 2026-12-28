@@ -1,0 +1,56 @@
+name	version	disposition	state	wiring
+OpenSpec	2.4.1	BEFORE_USE	QUALIFIED_ACTIVE	AMBP/OpenSpec projection/validate
+mise	2026.12.14	BEFORE_USE	QUALIFIED_ACTIVE	locked runtime inventory
+REA	7.2.0	CONDITIONAL_JIT	QUALIFIED_ACTIVE	authorized SBB reverse analysis; NOT_TRIGGERED when no gap
+zizmor	1.33.1	BEFORE_USE	QUALIFIED_ACTIVE	actual .github/workflows scan
+Node	24.24.0	REQUIRED_BOOTSTRAP	QUALIFIED_ACTIVE	JS toolchain runtime
+Python	3.11.9	REQUIRED_BOOTSTRAP	QUALIFIED_ACTIVE	AES/PA/CKRS runtime
+pytest	9.1.1	REQUIRED_BOOTSTRAP	QUALIFIED_ACTIVE	real per-case execution
+Git	2.53.0	REQUIRED_BOOTSTRAP	QUALIFIED_ACTIVE	tree integrity/history
+Native Codex	mounted host	NATIVE_REQUIRED	REUSE_NATIVE	Goal/Plan/subagents/worktrees/resume
+CKRS	0.6.0 product / 0.7.0 mounted	CONDITIONAL_JIT	REUSE_NATIVE	research/evidence/RCA receipts; product pin preserved
+QMD	2.9.0 candidate	JIT_ON_DEMAND	JIT_ON_DEMAND	large corpus hybrid only with fresh index
+rg	15.x	NATIVE	REUSE_NATIVE	local exact search
+Docling / mature parsers	candidate / installed	JIT_ON_DEMAND	JIT_ON_DEMAND	preserve locators; lexical fallback LIMITED
+Playwright / MCP / Dev Container	existing adapters	JIT_ON_DEMAND	JIT_ON_DEMAND	triggered UI/legal API/repro env only
+Spec Kit	1.5.1 method	REFERENCE_ONLY	METHOD_ONLY	borrow Analyze/Converge; no second task truth
+Superpowers / Matt Pocock	method	REFERENCE_ONLY	METHOD_ONLY	TDD/spec/feedback only
+Promptfoo / Inspect / Ragas / TruLens / DeepEval	external suites	OPTIONAL	NONBLOCKING_OPTIONAL_ONLY	external evaluation not blocking
+Temporal	external	REJECT	REJECTED_DUPLICATE_CORE	duplicates native control plane
+LangGraph	external	REJECT	REJECTED_DUPLICATE_CORE	duplicates native state graph
+CEE	internal	METHOD	DESCRIPTIVE_ONLY	no comparative gate or relative advantage claim
+# invariants
+FOURTH_RUNTIME=0
+NEW_SCHEDULERS=0
+NEW_RUNTIMES=0
+RULESET_CHANGE=0
+HOST_AUTHENTICITY_VERIFIED=false
+CLAIM_CEILING=TEST_ENV_ONLY
+Scope authority CR-sha validator	local	BEFORE_MISSION	QUALIFIED_ACTIVE	trusted CR file + digest
+Trusted full-scope evidence table	local SQLite	BEFORE_MISSION	QUALIFIED_ACTIVE	registered bundle + runner sha
+
+# Full named r10 coverage matrix retained (tools, parsers, research specialists, workflow/rejections)
+category	item	disposition	policy	evidence_or_obligation
+tooling	OpenSpec 2.4.1	QUALIFIED_ACTIVE	BEFORE_USE	npm @fission-ai/openspec@2.4.1 MIT；probe evidence/r10/toolchain/openspec-probe.json；rollback npm install -g @fission-ai/openspec@2.0.0
+tooling	mise 2026.12.14	QUALIFIED_ACTIVE	BEFORE_USE	jdx/mise official github windows-x64 zip MIT；tools/mise/bin/mise.exe；probe evidence/r10/toolchain/mise-probe.json
+tooling	REA 7.2.0	QUALIFIED_ACTIVE	CONDITIONAL_JIT	npm rea-agents@7.2.0 MIT + Node 24.24.0；rea --version 7.2.0；ARM provider 排除於 allowlist；probe evidence/r10/toolchain/rea-probe.json
+tooling	zizmor 1.33.1	QUALIFIED_ACTIVE	BEFORE_USE	pypi zizmor==1.33.1 win_amd64 wheel MIT；probe evidence/r10/toolchain/zizmor-probe.json
+tooling	Node.js 24.24.0 portable	QUALIFIED_ACTIVE	REQUIRED_BOOTSTRAP	official nodejs.org v24.24.0 win-x64 zip MIT；tools/node-v24.24.0-win-x64
+tooling	Python 3.11.9	QUALIFIED_ACTIVE	REQUIRED_BOOTSTRAP	系統 Python 3.11.9 PSF
+tooling	pytest 9.1.1 local / 9.2.0 CI lock	QUALIFIED_ACTIVE	REQUIRED_BOOTSTRAP	local probe evidence/r10/toolchain/pytest-probe.json；CI requirements-aes-ci.lock --require-hashes
+tooling	Git 2.53.0	QUALIFIED_ACTIVE	REQUIRED_BOOTSTRAP	system git；probe evidence/r10/toolchain/git-probe.json
+tooling	Native Codex Goal/Plan/subagent/worktree/sandbox/auto-review 0.164.0	REUSE_NATIVE	NATIVE_PROVIDED	主宿主能力；contract tests deterministic probe；非 attestation
+tooling	AES / AES-CKRS 0.6.0 / PA Blueprint Compiler 0.4.0 / FDE Stack 0.2.0	REUSE_NATIVE	REQUIRED_BOOTSTRAP	既有三 plugin＋aes-joint profile；tree 6ec12a4d
+tooling	QMD 2.9.0 / rg 15.x	REUSE_NATIVE	NATIVE_PROVIDED	lexical 優先；hybrid 才 QMD
+tooling	pdfplumber/pypdfium2/python-docx/openpyxl/python-pptx/Pillow/HTTPX	REUSE_NATIVE	REQUIRED_BOOTSTRAP	既有文件解析與 HTTP
+tooling	CKRS seven specialists	REUSE_NATIVE	NATIVE_PROVIDED	按 trigger 取用
+tooling	Docling / MarkItDown	JIT_ON_DEMAND	CONDITIONAL_JIT	TRC trigger 成立時才由 Execute 在授權下安裝；目前 scope 無 trigger
+tooling	Playwright / MCP APIs / Dev Container	JIT_ON_DEMAND	CONDITIONAL_JIT	取得授權且目標 UI/API/環境需要時才安裝
+tooling	Promptfoo / Inspect AI / Ragas / TruLens / DeepEval / external benchmark suites / Scorecard scoring	NONBLOCKING_OPTIONAL_ONLY	SKIPPED_BY_OWNER	Owner 裁定外部獨立評測不執行；不列必要義務、不下載、不阻斷、不提醒
+tooling	Beads / Ralph / HarnessFlow / EvoAudit / Harness-of-Harness / Symphony / ARIS / RLM / Superpowers / Spec-Kit	METHOD_ONLY	METHOD_ONLY	方法參考；不新增 runtime
+tooling	Temporal / LangGraph / LlamaIndex / GraphRAG / RAPTOR / CRAG / Haystack / LangChain / Dify / OpenClaw / DSPy / Phoenix/OTel	REJECTED_DUPLICATE_CORE	REJECT	與既有 AES 控制面/Native runtime 重複
+tooling	uv / npm ci / official plugin installer	REUSE_NATIVE	REQUIRED_BOOTSTRAP	由 Execute 在授權下執行；SBB 零副作用
+tooling	gh CLI / GitHub connector	NONBLOCKING_OPTIONAL_ONLY	OPTIONAL	現有 helper/connector 足夠
+STATUS	FOURTH_RUNTIME=0	NEW_SCHEDULERS=0	NEW_RUNTIMES=0	RUNTIME_GAP=0
+STATUS	CEE=DESCRIPTIVE_ONLY	RULESET_CHANGE=0	REAL_DEFECT_EDL=IMPROVED	QUALIFICATION=EXTERNAL_OPTIONAL_NONBLOCKING
+STATUS	SOURCE_R10=AES-FSC-2026.12.21-r1	VERSION=AES-0.9.0	AMBP=2026.12.21-r10	ALL_REQUIRED_TOOLS=QUALIFIED_ACTIVE

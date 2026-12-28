@@ -1,0 +1,67 @@
+{
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "decisions": [
+    {
+      "approved_at": "2026-12-24T11:21:49Z",
+      "approved_by": "Owner",
+      "authority": "OWNER",
+      "chosen": "Owner 授權建立 additive AMBP/r16 construction baseline，整合 r15 remediation 與原意保存 RCA；不覆寫 r14。",
+      "decision_id": "DR-R16-001",
+      "proposed_by": "Owner",
+      "question": "是否升級目前 AMBP r14？",
+      "rationale": "Owner 本回合訊息要求完整升級、自檢、fresh review、push；見 O-CUR-01/02。",
+      "source_anchor_ids": [
+        "O-CUR-01",
+        "O-CUR-02"
+      ],
+      "state": "OWNER_APPROVED"
+    },
+    {
+      "approved_at": "2026-12-24T11:21:49Z",
+      "approved_by": "Owner",
+      "authority": "HISTORICAL",
+      "chosen": "保留 r14 130/208/228 與歷史 bytes 不變；現行 installed runtime 仍 r14；r16 只作下一個 construction baseline。",
+      "decision_id": "DR-R16-002",
+      "proposed_by": "Main",
+      "question": "r14 歷史與現行 runtime 如何處理？",
+      "rationale": "Owner 不可縮小施工範圍與保留歷史要求；r16 不宣稱 runtime 升格。",
+      "state": "OWNER_APPROVED"
+    },
+    {
+      "approved_at": "2026-12-24T11:21:49Z",
+      "approved_by": "Owner",
+      "authority": "OWNER_DELEGATED",
+      "chosen": "否；PA OIRP/Compiler 唯一 intent ledger owner；AES 只綁 receipt/gate；CKRS 只消費 JSON 契約。",
+      "decision_id": "DR-R16-003",
+      "proposed_by": "Main",
+      "question": "是否新增第四 runtime/第二 intent ledger？",
+      "rationale": "沿用既有 AES 全棧邊界與 Owner 外掛要求。",
+      "state": "OWNER_APPROVED"
+    },
+    {
+      "approved_at": null,
+      "approved_by": null,
+      "authority": "AI_PROPOSAL",
+      "chosen": "不固定；列為 AI_PROPOSAL/PROPOSED，待 Owner DecisionRecord 另核准；r16 僅保留 planning label 與 semver 候選。",
+      "decision_id": "DR-R16-004",
+      "proposed_by": "AI",
+      "question": "是否固定目標版本列車（0.8.0/0.6.0/0.5.0 或 1.1.0）？",
+      "rationale": "RCA 證明重視版本號不等於實質升級原意；Owner 本回合未指定 SemVer。",
+      "state": "PROPOSED"
+    },
+    {
+      "approved_at": "2026-12-24T11:21:49Z",
+      "approved_by": "Owner",
+      "authority": "OWNER",
+      "chosen": "Owner 授權 AMBP r16 研究工作產物 push/readback；不代表產品 runtime release 已批准；無另行 release grant 只能 HOLD_NO_RELEASE。",
+      "decision_id": "DR-R16-005",
+      "proposed_by": "Owner",
+      "question": "遠端 push 與 release grant 是否同一授權？",
+      "rationale": "Owner 訊息授權上傳工作產物；AMBP r16 仍是 construction baseline。",
+      "state": "OWNER_APPROVED"
+    }
+  ],
+  "kind": "AES_R16_DECISION_RECORDS",
+  "revision": "2026.12.24-r16-fullstack-intent-fidelity-construction",
+  "schema_version": 1
+}

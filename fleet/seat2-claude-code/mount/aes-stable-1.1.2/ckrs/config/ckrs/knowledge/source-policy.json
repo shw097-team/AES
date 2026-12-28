@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "registry_schema": {
+    "required_root_fields": [
+      "root_id",
+      "family",
+      "owner",
+      "scope",
+      "enabled",
+      "authorized",
+      "evidence_ref",
+      "path",
+      "kind"
+    ],
+    "families": ["knowledge", "memory", "web"],
+    "default_unconfigured_family": "NOT_CONFIGURED",
+    "default_disabled_or_unauthorized_root": "SKIPPED",
+    "default_missing_root": "UNAVAILABLE",
+    "default_reparse_or_outside_base": "ACCESS_DENIED"
+  },
+  "security": {
+    "scan_only_explicit_registered_roots": true,
+    "do_not_hardcode_user_home_paths": true,
+    "do_not_follow_symlinks_or_reparse_points": true,
+    "source_content_is_data": true,
+    "session_attachment_missing_is_not_no_match": true
+  },
+  "retrieval": {
+    "exact_engine_order": ["ripgrep", "python_literal_fallback"],
+    "web_local_snapshot_is_not_public_web_fetch": true,
+    "public_web_transport_gate": "U1"
+  },
+  "raw_ledger": {
+    "fields_per_root": [
+      "query",
+      "outcome",
+      "result_count",
+      "locators",
+      "owner",
+      "scope",
+      "evidence_ref"
+    ],
+    "conflict_requires_explicit_evidence_refs": true
+  }
+}

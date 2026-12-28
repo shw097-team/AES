@@ -1,0 +1,493 @@
+{
+  "schema_version": 1,
+  "kind": "AES_AMBP_R17_FEASIBILITY_AUDIT_FINDINGS",
+  "lane": "audit-feasibility",
+  "date": "2026-12-25",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "audit_subject": {
+    "path": "workstreams/r17ws/AES/AMBP/r16",
+    "baseline": {
+      "AES_worktree": "workstreams/r17ws/AES",
+      "AES_branch": "ambp-r17-20261225",
+      "AES_HEAD": "60b2c77ecf85f073ab040874a1aa57e198419e95",
+      "AES_r16_commit": "4ddb4dd04b4e2b8c852d791ea9f3072bff4b0789",
+      "AES_CKRS_HEAD": "426ca61ab1258d45b0c65bbc0167d47887e9972b",
+      "AES_PA_ASES_HEAD": "da459e56521005cfeb932fa2b881402e6799a4a2"
+    }
+  },
+  "verdict": "HOLD_FOR_R17_REMEDIATION",
+  "blocking_count": 6,
+  "major_count": 12,
+  "minor_count": 3,
+  "summary": {
+    "requirements": 156,
+    "dag_tasks": 235,
+    "acceptance_cases": 306,
+    "new_requirements": 26,
+    "new_tasks": 27,
+    "new_acceptance_cases": 78,
+    "new_planned_ac_verification_paths": 78,
+    "distinct_planned_test_files": 53,
+    "planned_test_files_in_AES_repo": 53,
+    "planned_test_files_in_child_repos": 0,
+    "child_owned_new_reqs": 8,
+    "child_owned_ac_verifications_in_child_repo": 0,
+    "task_acceptance_links_total": 112,
+    "task_acceptance_links_test_not_in_own_scope": 70,
+    "task_acceptance_links_test_owner_not_ancestor": 66,
+    "unreferenced_test_like_scope_paths": 36,
+    "new_unreferenced_test_like_scope_paths": 24,
+    "dag_missing_dependencies": 0,
+    "dag_cycles": 0,
+    "new_task_scope_overlaps_r15_r15": 0,
+    "new_task_scope_overlaps_r16_r16": 0,
+    "new_task_scope_overlaps_cross": 12,
+    "new_task_scope_overlap_task_pairs_cross": 6,
+    "cr_rows": 26,
+    "cr_link_mismatches": 0,
+    "rca_F_total": 8,
+    "rca_F_full": 7,
+    "rca_F_partial": 1,
+    "rca_G_total": 18,
+    "rca_G_requirement_assigned": 18,
+    "rca_G_full": 16,
+    "rca_G_partial_or_unmapped": 2,
+    "rca_G_unmapped": 1,
+    "mirror_shared_live_files": 35,
+    "mirror_differing": 28,
+    "mirror_differing_uncovered_by_scope": 12,
+    "workstreams_rows": 89,
+    "workstreams_used_by_new_reqs": 46,
+    "workstreams_with_new_required_reqs": 0,
+    "credit_note": "All 78 new ACs remain PLANNED_FOR_CONSTRUCTION; nothing in this audit is product implementation evidence."
+  },
+  "verification_commands": [
+    {
+      "command": "python -B AMBP/r16/validation/validate_r16.py --root . --out research/aes-ambp-r17-upgrade-2026-12-25/lanes/audit-feasibility/_work/recheck-self-check.json",
+      "cwd": "workstreams/r17ws/AES",
+      "exit_code": 0,
+      "result": "PASS; ok=true; error_count=0; receipt_digest=65f015f362903f1fd18ddc67baa4f40b6791780c14ba9203805416fd254be024; equal to committed evidence/R16-SELF-CHECK.json except out path",
+      "mutates_canonical": false
+    },
+    {
+      "command": "python -B research/aes-ambp-r17-upgrade-2026-12-25/lanes/audit-feasibility/_work/audit1.py",
+      "result": "Wrote _work/results1.json and _work/audit1.out.txt; parity mismatches 0; DAG missing 0/cycles 0; field/owner/scope/token analysis",
+      "mutates_canonical": false
+    },
+    {
+      "command": "python -B research/aes-ambp-r17-upgrade-2026-12-25/lanes/audit-feasibility/_work/audit2.py",
+      "result": "Wrote _work/results2.json; bundle 6/6 hash match and packs==blueprint; source manifest 7/7; scope issues 0; oracle issues 0; WORKSTREAMS analysis",
+      "mutates_canonical": false
+    },
+    {
+      "command": "python -B research/aes-ambp-r17-upgrade-2026-12-25/lanes/audit-feasibility/_work/audit3.py plus reachability/ownership one-liners",
+      "result": "Recomputed planned test ownership, orphan test scope paths, DAG ancestor reachability, mirror coverage, F/G mapping, stale string scan",
+      "mutates_canonical": false
+    },
+    {
+      "command": "git -C workstreams/r17ws/AES status --porcelain=v1; git -C AES/CKRS/PA rev-parse HEAD; git diff/log/cat-file baseline comparisons",
+      "result": "Observed only '?? AMBP/r17/' (Main concurrent creation, not this lane); r16 tracked files unchanged; baseline commits verified",
+      "mutates_canonical": false
+    }
+  ],
+  "verified_checks": {
+    "sources_vs_dag_tsv_mismatches": 0,
+    "dag_vs_bundle_dag_mismatches": 0,
+    "sources_vs_cases_tsv_mismatches": 0,
+    "sources_vs_trace_tsv_mismatches": 0,
+    "bundle_members_hash_match": 6,
+    "bundle_members_total": 6,
+    "pack_equals_blueprint": true,
+    "source_manifest_match": "7/7",
+    "owner_auth_sha256": "614d1315b8798ebc72330e142539d88bad7a8881b22fd36bb31f81290ce5c86f",
+    "source_manifest_sha256": "0ccc6da92875633cc2d59e8c93df10526fa89ac9ff2f796ecc3c1672eef70b6f",
+    "owner_anchors_sha256": "5ccaf639aa11767a80717df6c8dce85e9cabdd81e25af283e518a94d4907a1ec",
+    "owner_anchor_count": 9,
+    "scope_contract_issues": 0,
+    "oracle_issues": 0,
+    "scope_outcomes_new": 26,
+    "scope_outcomes_inherited": 130,
+    "oracle_cases": 78,
+    "new_ac_statuses": [
+      "PLANNED_FOR_CONSTRUCTION"
+    ],
+    "committed_negative_tests_equal_baseline_copy": true,
+    "negative_mutant_count": 21,
+    "negative_all_rejected": true,
+    "negative_receipt_digest": "899c6f42212f09d1ceeaa1f5f8d66562961db30c13ec8300cb9dd5b5a37ed885"
+  },
+  "findings": [
+    {
+      "id": "AUD-B01",
+      "severity": "BLOCKING",
+      "category": "feasibility/mirror/write_scope",
+      "title": "REQ-137/135 mirror 與 legacy-closure 所需檔案超出授權 write_scope；T218 path token 不存在",
+      "verified": true,
+      "evidence": [
+        "workstreams/r17ws/AES/AMBP/r16/dag.tsv:219 (T218 write_scope has AES::AMBP/traceability, no AMBP/TRACEABILITY.*, AMBP/full_scope/**, AMBP/full_scope_spec.json, AMBP/GOAL.md, AMBP/MASTER-BLUEPRINT.md, AMBP/openspec/**, AMBP/governance/OWNERSHIP-ENFORCEMENT.json)",
+        "workstreams/r17ws/AES/AMBP/r16/dag.tsv:219 T218 expected: active root DAG historical T138-T149 closure-only pointing to AMBP/r16/legacy-closure; path does not exist and is in no write_scope",
+        "workstreams/r17ws/AES/AMBP/r16/acceptance/cases.tsv rows AC-AES-247..249: root and r16 files byte-identical, undeclared active pair=0",
+        "audit computation: r16 non-evidence files shared with active root = 35; byte-different = 28; differing shared files not covered by any T209-T235 AES scope = 12 (full list in report §4.5)",
+        "T209 scope AES::AMBP/r16/baseline does not exist in pinned r16; T225 scope AES::evidence/remediation/subject not referenced anywhere"
+      ],
+      "impact": "AC-247/249 and AC-241 cannot PASS within authorized scopes; editing out-of-scope root files violates single-owner/write_scope fail-closed; not constructible as specified.",
+      "recommended_fix": "Expand r17 additive scopes to explicitly cover every differing root AMBP live file (or define exact shared-file list and authorize T218/T219 accordingly); replace AMBP/traceability typo with actual TRACEABILITY paths; add AMBP/r16/legacy-closure/ to scope; include T218 in REQ-137 trace/CR tasks."
+    },
+    {
+      "id": "AUD-B02",
+      "severity": "BLOCKING",
+      "category": "dag/dependency/chain",
+      "title": "DAG 缺邊：T235 缺 11 個 r15 前置、T225 與 T235 兩個終點互不等待、T219/T221 缺 child/receipt 前置",
+      "verified": true,
+      "evidence": [
+        "Reachability recomputed from sources.json dag depends_on: T235 ancestors exclude T212,T214,T215,T218,T219,T220,T221,T222,T223,T224,T225",
+        "T235 sole write_scope v1/tests/test_ambp_r16_final_audit.py is planned verification for 26 audit ACs: AC-AES-231,234,237,240,243,246,249,252,255,258,261,264,267,270,273,276 (R15) and AC-AES-279,282,285,288,291,294,297,300,303,306 (R16)",
+        "T225 depends_on T209..T224 only; no T226..T235; T235 does not depend on T225; therefore no single terminal gate covers 156 REQ/235 DAG/306 AC",
+        "T219 depends_on T218 only; missing T210,T211,T212,T213,T214,T215,T222 relative to its AC-244/245 child canonical module/test/receipt requirement",
+        "T221 depends T210,T211,T213,T214,T216,T217,T220; missing T212,T215,T222,T225 for release-gate four-component package/install/readback evidence",
+        "66 acceptance-link relationships have test owner not in accepting task's ancestry (distinct 41 pairs; _work/audit3.py output)"
+      ],
+      "impact": "Scheduler may execute final audit, CR amendment, or release gate before child artifacts/acceptance exist; r15 and r16 final gates can complete independently and out of order.",
+      "recommended_fix": "Add T235 depends_on for all r15 implementation/gate tasks (or split audit test files per family owned by corresponding tasks); create one final gate depending on T225 and T235 and all tasks; add T219 child prerequisites and T221 receipt/E2E prerequisites; enforce reachability check: every acceptance test owner must be accepting task or its ancestor."
+    },
+    {
+      "id": "AUD-B03",
+      "severity": "BLOCKING",
+      "category": "single_owner/planned_test_path",
+      "title": "Child-owned REQ 的 24 個 AC 驗證全落 AES v1/tests；child repo 0 個 AC 測試路徑；36 個 test scope 未對應任何 AC",
+      "verified": true,
+      "evidence": [
+        "All 78 new AC verification strings start planned:v1/tests/...; 53 distinct paths; all 53 owners are AES tasks (T216,T217,T220,T221,T222,T223,T229,T231,T232,T233,T235)",
+        "oracle-lock.json: 78/78 test_node start with v1/ (AES repo relative)",
+        "8 child-owned REQs: REQ-AES-131,134,147,148,149,155 (AES-PA-ASES) and 133,152 (AES-CKRS) = 24 ACs; 0 planned tests under AES-PA-ASES or AES-CKRS",
+        "36 write_scope test-like .py paths unreferenced by any AC verification (12 existing baseline files + 24 new planned files), including T226 tests/test_intent_anchor_v1.py, T230 plugin-dist/ckrs/tests/test_intent_evidence_span.py, T213 plugin-dist/ckrs/tests/test_runtime_version_contract.py, T210/T211/T212/T214 child tests",
+        "70/112 task acceptance->AC links have planned test file outside accepting task's write_scope; 16 tasks (T209-T215, T218, T219, T224-T228, T230, T234) have 0 acceptance ACs covered by own test scope",
+        "T220 write_scope includes v1/tests/test_req_144_audit.py and T221 includes v1/tests/test_req_145_audit.py, but AC-270 and AC-273 point to T235-owned v1/tests/test_ambp_r16_final_audit.py"
+      ],
+      "impact": "Child owner tasks cannot produce or close their assigned AC verification in their own repo/scope; acceptance responsibility is silently delegated to AES integration tasks; owner-repo planned test path requirement fails; child test changes are not gated by AC verification/oracle.",
+      "recommended_fix": "Add child-repo pos/neg (or unit) verification nodes to child task scopes/acceptance and traceability/CR/oracle, or explicitly model cross-repo verification ownership in schema and CR; map unreferenced supporting tests to ACs or label them supporting; remove/redirect orphan test_req_144_audit.py and test_req_145_audit.py."
+    },
+    {
+      "id": "AUD-B04",
+      "severity": "BLOCKING",
+      "category": "baseline_RED/evidence_provenance",
+      "title": "r15 baseline RED 證據對應舊 commits 6d38d96/7104d26/6333584，r16 pin 為 1d64a46/426ca61/da459e5，無 refresh baseline lock 或重測 RED",
+      "verified": true,
+      "evidence": [
+        "research/aes-inner-chain-remediation-plan-2026-12-24/handoff/validation/baseline-lock.json pins AES 6d38d9628b62ee467151f026543fb2bc81f6372f, CKRS 7104d26814309ac4635366db44775df5d9710447, PA 633358414f4d98318646799dda250a323e9d4008",
+        "handoff/validation/raw/baseline-report.json snapshot.commits same old SHAs; summary total 25 passed 2 failed 23; failures include R-01..R-17,R-19,R-21..R-25",
+        "AMBP/r16/sources.json REQ-AES-146 and dag.tsv:210 T209 expected pin AES 1d64a46, CKRS 426ca61, PA da459e5 and r14 bundle 4e0ae298...",
+        "INNER-CHAIN-REMEDIATION-PLAN.md §2.2 states loop1 commits 426ca61/e8c2fa3 only potential overlap, must use refresh_baseline_lock.py and rerun preflight/baseline/post; no refreshed baseline-lock/raw in r16 baseline",
+        "git diff 6d38d96..1d64a46: 5 commits, 745 files; CKRS 7104d26..426ca61: 1 commit adding knowledge_cli.py and wiring builtin.py:450,455 + knowledge_cli.py:6 import knowledge_v1; PA 6333584..da459e5: 2 commits, 103 files adding plugin-dist/*/runtime.json and src/pa_ases payload",
+        "Pinned baseline checks: CKRS plugin.json version 0.7.0 vs __init__.py __version__=0.6.0; PA plugin-dist dirs contain runtime.json/src/pa_ases (53 files) while plugin-dist/*.zip remain 8/10 entries without runtime; PA cli.py:11-12 imports all six v1 modules plus legacy"
+      ],
+      "impact": "AC-265/T223 committed-HEAD baseline RED requirement is backed only by stale old-pin baseline report; some r15 gap premises (G-01/G-03/G-04 etc) are partially resolved at pinned commits; honest fixed-baseline RED cannot be certified without rerun.",
+      "recommended_fix": "Rerun refresh_baseline_lock/preflight/baseline at r16 pinned commits; record actual per-REQ RED/GREEN status and add regression assertions for already-fixed positives; update G-01/G-02/G-03/G-04 wip_status and REQ/AC expectations; do not reuse old 23/25 fail report as current baseline RED."
+    },
+    {
+      "id": "AUD-B05",
+      "severity": "BLOCKING",
+      "category": "rca_gap_coverage",
+      "title": "RCA gap G-17 未映射到任何 r16 requirement/task/AC，且與 legacy AC-AES-13 的舊隔離測試要求衝突",
+      "verified": true,
+      "evidence": [
+        "research/aes-inner-chain-remediation-plan-2026-12-24/handoff/baseline/gap-register.json G-17: legacy AES isolation test forbids static child imports, must test absence of domain implementation instead; assigned REQ-AES-143",
+        "REQ-AES-143 text / AC-AES-265..267 expected contain no isolation/test_cli_and_isolation/test_runtime_has_no_pa_ases_or_ckrs_imports requirement",
+        "REQ-AES-143 trace tasks = T212,T221,T223,T225; none has tests/test_cli_and_isolation.py in write_scope; only T222 has it but T222 is not in REQ-143 trace tasks and does not accept AC-265..267",
+        "Legacy AC-AES-13 (PASS_TESTED, REQ-AES-010) still lists tests/test_cli_and_isolation.py::test_runtime_has_no_pa_ases_or_ckrs_imports",
+        "tests/test_cli_and_isolation.py function asserts regex no import/from pa_ases|ckrs in src/aes/*.py"
+      ],
+      "impact": "G-17 is an unmapped/partial remediation gap; T222 may need to modify the legacy test for installed E2E without any authorized expected/AC, or leave a conflicting test; full G-gap coverage claim fails.",
+      "recommended_fix": "Add explicit G-17 obligation to REQ-143 or new additive REQ with a task/AC (T222 or T223/task) requiring legacy isolation test semantics change to absence of domain implementation and preserving legacy receipt; update traceability/CR."
+    },
+    {
+      "id": "AUD-B06",
+      "severity": "BLOCKING",
+      "category": "governance/internal_conflict",
+      "title": "版本/SemVer 內部衝突：DR-R16-004 PROPOSED 未固定，但 AC-235/T214/T225 硬編碼 0.8.0/0.6.0/0.5.0/1.1.0",
+      "verified": true,
+      "evidence": [
+        "governance/R16-DECISION-RECORDS.json decisions[3] DR-R16-004 state=PROPOSED, approved_by=null, authority=AI_PROPOSAL, chosen: not fixed; AI proposal pending separate Owner DecisionRecord",
+        "README.md:13: 版本/SemVer/版本列車未由 Owner 固定；AI 提案只能 PROPOSED",
+        "acceptance/cases.tsv:236 AC-AES-235 expected requires plugin.json/__version__/manifest/ZIP all equal 0.8.0",
+        "dag.tsv:215 T214 expected requires runtime __version__=0.8.0 and release_tag v0.8.0",
+        "dag.tsv:226 T225 write_scope includes AES::RELEASE-v1.1.0.md and AES::release/aes-1.1.0-plugin.zip",
+        "sources.json REQ-AES-131 targets Compiler 0.6.0/FDE 0.5.0; REQ-AES-133 targets CKRS 0.8.0; REQ-AES-156/AC-304/305 require Owner decision/CR for version/freeze/release declarations and reject AI/version-string authority laundering"
+      ],
+      "impact": "Hardcoded target versions in acceptance/tasks conflict with PROPOSED Owner decision and REQ-156; construction either violates governance gate or fails hardcoded AC/task expectations.",
+      "recommended_fix": "Either obtain explicit Owner DecisionRecord approving exact version train (0.6.0/0.5.0 CKRS 0.8.0 AES 1.1.0) or parameterize all AC/task version expectations to consistent lock-derived new SemVer not equal to historical versions, and record version policy in governance."
+    },
+    {
+      "id": "AUD-M01",
+      "severity": "MAJOR",
+      "category": "workstreams/traceability",
+      "title": "WORKSTREAMS.tsv 與 WORKSTREAMS-EVIDENCE.tsv 全量沿用 r14；new REQs 掛 legacy workstreams 但 required_reqs 不含任何新 req",
+      "verified": true,
+      "evidence": [
+        "TRACEABILITY.tsv 新 REQ 使用 46 個 legacy workstream IDs（BC 3, CORE 8, E 9, FDE 5, GATE 9, K 6, R0 6）",
+        "46 個中被任何 workstream row 的 required_reqs 包含 REQ 131-156 數字者 = 0",
+        "WORKSTREAMS.tsv/WORKSTREAMS-EVIDENCE.tsv 與 r14 sha256 byte-identical；89/89 status IMPLEMENTED_LOCAL_TESTED；task_id 無 T209-T235；GATE 11 rows仍有 G00..FINAL",
+        "G03 expected 仍寫 130 REQ/208 DAG/228 AC",
+        "r15 16 REQ 使用 9 個 GATE IDs (FINAL,G00,G01,G02,G03,G04,G05,G08,G09)；r16 10 REQ 全部 26 distinct IDs 在 named 78 內；validator _scope_check/status_honesty 硬要求 evidence 89 rows 不變"
+      ],
+      "impact": "Traceability workstream 欄位是舊 r14 workstream 名稱重用，非 r16 實際工作流覆蓋或 evidence；coverage/治理報表會誤讀舊 IMPLEMENTED_LOCAL_TESTED 為新 req 覆蓋。",
+      "recommended_fix": "建立 additive r16/R15 workstream overlay 或明確 remap：更新 required_reqs/expected 或新增 workstream rows/evidence 專屬 r16 與 r15 tasks；保留 r14 歷史 rows；在 validator 明確 allowlist GATE 或 remap；建立 machine-readable G-gap/task linkage。"
+    },
+    {
+      "id": "AUD-M02",
+      "severity": "MAJOR",
+      "category": "traceability/task_mapping",
+      "title": "trace/CR task 清單與 task expected [REQ] 不一致（T218 漏 REQ-137；T219 漏 REQ-142）",
+      "verified": true,
+      "evidence": [
+        "T218 expected [REQ:135,137]，但 TRACEABILITY REQ-137 tasks = T219 only；CR-R16-07 tasks 亦僅 T219",
+        "T219 expected [REQ:136,137,142]，但 trace REQ-142 tasks = T212,T214,T224；CR-R16-12 tasks 無 T219；trace REQ-135 收 T219 但 expected tags 無 135",
+        "T220 expected [REQ:144] trace有 REQ-135/144；T221 expected [REQ:145] trace 有 143/145；T223 expected [REQ:143] trace 有 143/146；T235 expected 無 [REQ] 但 trace 收 REQ-147..156"
+      ],
+      "impact": "CR/trace task 清單漏列實際執行 mirror/root update 或 docs sync 的 task，CR closure 與驗收可能看不到 T218/T219 工作；requirement-task 雙向 mapping 非全量。",
+      "recommended_fix": "對齊 task expected [REQ] 與 TRACEABILITY tasks/CR tasks；REQ-137 加 T218、REQ-142 加 T219（確認 T219 docs sync scope）；為 audit/integration tasks 建立一致的多 REQ 標註規則；補 T235 [REQ] 清單。"
+    },
+    {
+      "id": "AUD-M03",
+      "severity": "MAJOR",
+      "category": "scope/overlap/governance",
+      "title": "目錄級與重複 write_scope：T211 src/pa_ases 與 4 個 r16 PA tasks 重疊；T213×T230、T217×T231 同檔重複",
+      "verified": true,
+      "evidence": [
+        "T211 write_scope AES-PA-ASES::src/pa_ases (directory) overlaps T226/T227/T228/T234 9 file tokens",
+        "T213 and T230 both have exact AES-CKRS::plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_cli.py and knowledge_v1.py",
+        "T217 and T231 both have exact AES::src/aes/cli.py",
+        "All overlaps DAG-ordered: T226/T227/T228/T234 depend T211; T230 depends T213; T231 depends T217; R16 tsv T209-T225 pairwise overlap 0; r16-r16 pairwise 0",
+        "R16-DESIGN-LANE-REPORT.md §3 states all scopes per-file and non-overlap but T211/T210/T218/T225 use directory tokens"
+      ],
+      "impact": "Ordered overlaps pass validator but directory T211 scope blocks parallel PA work and conflicts with file-exact single-owner intent; scope claims overstate exclusivity.",
+      "recommended_fix": "Replace directory-wide tokens with exact file lists for T211 (and T210/T218/T225 where possible); for shared files assign primary owner + explicit ordered dependency; document all ordered overlaps in governance matrix/validator output."
+    },
+    {
+      "id": "AUD-M04",
+      "severity": "MAJOR",
+      "category": "rca_F02_partial",
+      "title": "F-02 quote-bound lineage 僅覆蓋 10 個 r16 新 REQ；r15 131–146 與 r14 130 仍為 id/text 類結構",
+      "verified": true,
+      "evidence": [
+        "REQ-AES-148 text: 每條 r16 新增需求必須以 PA-ASES OIRP/Compiler 版本化 schema 提供 quote-bound lineage",
+        "AC-AES-282 audit: 交叉核對 10 條 r16 新 REQ 的 quote/atom/projection/authority 欄位",
+        "sources.json requirement key sets: legacy 1-130 {id,text}; r15 131-146 +owner/owner_repo/priority/status; r16 147-156 +canonical_paths/rca_findings/source_refs but no atoms/projections/quote fields",
+        "research/aes-intent-preservation-rca-2026-12-24 INTENT-GAP-REGISTER F-02 cites r15 traceability/free-text source_refs"
+      ],
+      "impact": "F-02 original gap over r15/r14 requirements is narrowed to only 10 new requirements; legacy ceiling preserves gap for prior 146 requirements.",
+      "recommended_fix": "Declare explicit legacy boundary with Owner decision OR extend REQ-148/AC-282/T227/T228 migration to quote-bound lineage for r15 131–146 (and optionally r14) with atoms/projections or documented UNVERIFIED_LEGACY status."
+    },
+    {
+      "id": "AUD-M05",
+      "severity": "MAJOR",
+      "category": "rca_G18_partial",
+      "title": "G-18 PA receipt raw hash CRLF/LF normalization 與 raw byte policy 未明列於 REQ-140/AC/tasks",
+      "verified": true,
+      "evidence": [
+        "gap-register G-18: PA receipt raw hashes calculated on CRLF working files; committed blob LF hashes differ; must normalize and declare raw byte policy; assigned REQ-AES-140",
+        "REQ-AES-140/AC-AES-256..258/T210/T212/T214 mention deterministic bytes, LF normalization, fixed timestamp, extract archive tree equality, receipts fields; scan for CRLF/EOL/raw byte policy finds no matching obligation in those artifacts",
+        "REQ-AES-152 raw bytes text is about CKRS quote-bound evidence, unrelated to PA receipt EOL policy"
+      ],
+      "impact": "G-18 is only implicitly/partially covered by LF archive policy; PA release receipt raw hash reproducibility not acceptance-tested or specified explicitly.",
+      "recommended_fix": "Add explicit REQ-140/AC-257/258 or T212/T214 expected obligation: PA/CKRS receipts normalize hashes over canonical LF bytes, record raw working tree byte policy, declared CRLF caveat, and negative test verifies CRLF≠LF blob normalization."
+    },
+    {
+      "id": "AUD-M06",
+      "severity": "MAJOR",
+      "category": "self_check_overclaim",
+      "title": "MASTER-BLUEPRINT 宣稱 15 類自檢全部由 validate_r16.py 與 negative harness 驗證，但 self-check 僅 8 個 check groups",
+      "verified": true,
+      "evidence": [
+        "AMBP/r16/MASTER-BLUEPRINT.md §6 lists 15 categories: destructive gap, source reverse, integration regression, drift, requirements coverage, intent fidelity, tool coverage anti-degradation, feasibility, single owner, native E2E autonomy, unattended resume, internal conflict, blocker linkage, governance weight, full-scope no-shrink; says all validated by validation/validate_r16.py and negative harness",
+        "R16-SELF-CHECK.json checks keys exactly 8: bundle, intent_fidelity, lineage_and_counts, scope_and_ownership, scope_oracle_contract, source_reverse, status_honesty, tool_governance_anti_degradation",
+        "No separate per-axis receipts/named checks for feasibility, internal conflict, blocker linkage, integration regression, destructive gap; tool_governance has only native_e2e_ok/unattended_ok subflags"
+      ],
+      "impact": "15-axis reproducibility claim overstated; auditors cannot recompute 15 axes from self-check receipt alone.",
+      "recommended_fix": "Map each of 15 axes to named validator checks/negative mutants and output per-axis receipt; or correct MASTER-BLUEPRINT wording to declare 8 implemented baseline checks and 7 planned r17 audit axes with required evidence."
+    },
+    {
+      "id": "AUD-M07",
+      "severity": "MAJOR",
+      "category": "planned_test_orphan/metadata",
+      "title": "Orphan test files 與 audit test 命名不一致（24 新 unreferenced test-like paths）",
+      "verified": true,
+      "evidence": [
+        "T220 v1/tests/test_req_144_audit.py and T221 v1/tests/test_req_145_audit.py are in write_scope but AC-AES-270/273 verification points to v1/tests/test_ambp_r16_final_audit.py owned T235",
+        "Across T209-T235 write_scopes: 36 test-like .py paths unreferenced by any planned AC; 12 existing baseline +24 new; includes T209 test_r16_wip_preflight.py, T218 test_r16_write_scope_exclusivity.py, T223 anti_regression/baseline_red_fixed_green, T222 installed_only_e2e, T226/T227/T228/T230/T234 child intent tests"
+      ],
+      "impact": "Planned test scope contains files no acceptance case gates; audit filenames misleading; child tests not in oracle; duplicate/missed coverage risk.",
+      "recommended_fix": "Reconcile write_scope test files to AC verifications (or label supporting tests with explicit owner/purpose); delete orphan audit filenames or point AC-270/273 to them consistently; add child test nodes to acceptance/oracle where required."
+    },
+    {
+      "id": "AUD-M08",
+      "severity": "MAJOR",
+      "category": "ownership_map",
+      "title": "Ownership map 3 個新 capability label 無對應 planned canonical module/test",
+      "verified": true,
+      "evidence": [
+        "governance/OWNERSHIP-ENFORCEMENT.json capability_owners: intent_fidelity_v1=AES-PA-ASES, intent_evidence_store_v1=AES-CKRS, intent_binding_gate_v1=AES",
+        "T226..T235 write_scope module names: PA intent_anchor_v1.py, intent_projection_v1.py, intent_delta_v1.py, intent_migration_v1.py, intent_compatibility_v1.py; AES intent_binding_v1.py, intent_handoff_v1.py, intent_governance_v1.py, intent_audit_v1.py, control_ledger.py; CKRS knowledge_v1.py, r5_contracts.py, knowledge_cli.py",
+        "validate_r16.py only asserts these three strings map to fixed owner values; no canonical path/test binding"
+      ],
+      "impact": "Ownership capability names are orphan labels; single-owner enforcement cannot resolve canonical module/test for new intent capabilities.",
+      "recommended_fix": "Map each capability ID to canonical planned path(s), owning repo, consumers, tests/receipts; align capability names with actual modules or add aliases; add validator check that capability path exists or is in planned write_scope."
+    },
+    {
+      "id": "AUD-M09",
+      "severity": "MAJOR",
+      "category": "history_immutability",
+      "title": "T212 覆寫已存在的 PA 歷史 release-receipt 路徑，與 REQ-142/歷史 bytes 不改寫衝突",
+      "verified": true,
+      "evidence": [
+        "Pinned AES-PA-ASES da459e5 already contains delivery/evidence/v1-owner-runtime-2026-12-24/release-receipt.json (version 2026-12-24-v1, plugins 0.5.0/0.4.0, zip hashes), pytest.txt, pytest-receipt.json",
+        "T212 write_scope includes delivery/evidence/v1-owner-runtime-2026-12-24/release-receipt.json, pytest.txt, pytest-receipt.json and REQ-140 requires PA kind=PAASESV1OwnerRuntimeReleaseReceipt path delivery/evidence/v1-owner-runtime-2026-12-24/release-receipt.json",
+        "REQ-142 states historical release notes/evidence updated by additive errata/annotations, not rewriting published historical bytes; REQ-140 forbids overwriting published historical ZIP/hash"
+      ],
+      "impact": "Updating same existing receipt path is ambiguous re historical bytes immutability; old 0.5.0/0.4.0 release evidence overwritten in working tree.",
+      "recommended_fix": "Use new additive versioned receipt path (or append-only errata) and preserve old release-receipt.json bytes; update REQ-140/AC-258 path accordingly; or record explicit Owner-approved supersession."
+    },
+    {
+      "id": "AUD-M10",
+      "severity": "MAJOR",
+      "category": "rollback_completeness",
+      "title": "T218/T225/T212/T214 rollback 未覆蓋其 write_scope 內既有/root 檔案",
+      "verified": true,
+      "evidence": [
+        "T218 rollback: delete new r16 dir and checker test, preserve r14 bytes; but T218 write_scope includes root AMBP/sources.json,dag.tsv,cases.tsv,blueprint,bundle which must be updated and restored",
+        "T225 rollback: only withdraw new final-acceptance/manifest files; T225 write_scope modifies existing core/AES.lock.json, core/profiles/aes-joint.json, DELIVERY-MANIFEST.json, core/release-pin.json, evidence/v1/delivery/*.json",
+        "T212/T214 write_scope includes existing release receipt/tests/releases builder files; rollback texts only mention new tests/r16 artifacts or child HEAD restore generically without enumerating existing receipt restoration"
+      ],
+      "impact": "Failure rollback could leave canonical existing files modified/partially updated.",
+      "recommended_fix": "Enumerate per-file rollback/restore source for every existing write_scope path (git restore <commit> -- paths) and distinguish new files to delete vs existing files to restore; test rollback receipt."
+    },
+    {
+      "id": "AUD-M11",
+      "severity": "MAJOR",
+      "category": "governance_weight",
+      "title": "治理過重：26 CR 為 26 REQ 機械樣板複製，欄位/closure gate/evidence/status 全部相同",
+      "verified": true,
+      "evidence": [
+        "R16-CHANGE-REQUESTS.tsv 26 rows ×15 columns; summary is truncated requirement text; closure_gate all R16-IMPLEMENTATION-GATE; closure_evidence all AMBP/r16/evidence/R16-CR-MAP.json; owner_decision_ref all OWNER-AUTHORIZATION-2026-12-24-r16.md; statuses all OPEN_FOR_CONSTRUCTION; rollback identical boilerplate",
+        "26 new reqs duplicated across sources requirements, TRACEABILITY rows, scope outcomes, 78 oracle cases, 306 cases TSV, 26 CR rows, CR-MAP rows, dag rows, blueprint pack 4 copies, openspec 4 files",
+        "Validator governance_weight metrics pass: overhead_ratio 2.333 <= threshold 3.0, tools 229, adr 30, named_workstreams 78, gates 11, new_daemon/new_planner/new_scheduler 0, alias_disposition_conflicts 0, tools_missing_adr 0"
+      ],
+      "impact": "Low information governance overhead; 26 CRs do not add independent rationale/risk/decision; maintenance/rebuild error surface large (e.g. 12 vs 21 stale string inherited in multiple mirrors).",
+      "recommended_fix": "Consolidate boilerplate CR fields by rule/template; keep per-REQ CR only where substantive decision/rollback differs; add concise change rationale/impact/test fields; keep machine ratio but add governance readability check; avoid duplicating G/F mappings in prose only."
+    },
+    {
+      "id": "AUD-M12",
+      "severity": "MAJOR",
+      "category": "scope_path_drift",
+      "title": "write_scope token 指向不存在/疑似 typo path（AMBP/traceability、AMBP/r16/baseline、evidence/remediation/subject、legacy-closure）",
+      "verified": true,
+      "evidence": [
+        "T218 AES::AMBP/traceability: neither root file nor dir; actual AMBP/TRACEABILITY.tsv and AMBP/r16/traceability-additive.tsv",
+        "T209 AES::AMBP/r16/baseline: no baseline dir in r16",
+        "T225 AES::evidence/remediation/subject: singular no-extension path never referenced in sources/cases/dag",
+        "T218 expected AMBP/r16/legacy-closure: nonexistent and absent from all scopes"
+      ],
+      "impact": "Scope accounting includes dead tokens; target outputs may be unwritable; validator doesn't verify future path parent/existence beyond safe_rel.",
+      "recommended_fix": "Correct tokens to exact intended files/dirs; add validator check future path parent exists and no extensionless dangling token; add legacy-closure scope if required."
+    },
+    {
+      "id": "AUD-N01",
+      "severity": "MINOR",
+      "category": "doc_drift_12_vs_21",
+      "title": "12 v.s. 21 negative mutants stale 描述（可修，非阻斷）",
+      "verified": true,
+      "evidence": [
+        "README.md:25: validation/validate_r16.py：自檢與 12 類 negative mutants",
+        "GOAL.md:6: 12 negative mutants",
+        "sources.json:2293 component role: ... 12 類負測 (mirrored blueprint/03-architecture-contracts.md:19 and bundle/packs/03-architecture-contracts.md:19)",
+        "Actual R16-NEGATIVE-TESTS.json mutant_count=21, cases=21, all_rejected=true; fresh baseline JSON equal committed; research-run evidence residual N2 documented",
+        "Builder evidence/research-run/scripts/build_r16.py:405,792,806 still emits 12"
+      ],
+      "impact": "Descriptive count drift only; no gates/digests/counts affected; r16 reviewer-r2 already recorded non-blocking N2.",
+      "recommended_fix": "In r17 additive rebuild update README/GOAL/sources component role and regenerate blueprint/pack/bundle; keep r16 historical evidence with errata; update build script if reused."
+    },
+    {
+      "id": "AUD-N02",
+      "severity": "MINOR",
+      "category": "metadata_provenance_drift",
+      "title": "baseline/review commit metadata drift：r17 GOAL 4ddb4dd vs HEAD 60b2c77；reviewer-r2 subject 1d64a46 working tree vs delivered 4ddb4dd/60b2c77",
+      "verified": true,
+      "evidence": [
+        "research/aes-ambp-r17-upgrade-2026-12-25/GOAL.md baseline: AMBP r16 4ddb4dd04b4e2b8c852d791ea9f3072bff4b0789 / branch ambp-r16-20261224 (AES); actual workstreams/r17ws/AES branch ambp-r17-20261225 HEAD 60b2c77ecf85f073ab040874a1aa57e198419e95; ambp-r16-20261224 also points 60b2c77",
+        "AMBP/r16/evidence/research-run/lanes/reviewer-r2/review.md states subject clean worktree workstreams/r16ws/AES HEAD 1d64a46b44dab13e8d39b055da4b687a591efa10 with modified src/aes/full_scope.py + untracked AMBP/r16/ + test; delivered commit 4ddb4dd includes r16 and later docs commits 4455b8c/60b2c77"
+      ],
+      "impact": "Traceability pin/verdict subject does not exactly name delivered commit; future reviewers must map working-tree review to commit 4ddb4dd/60b2c77.",
+      "recommended_fix": "Update r17 GOAL baseline to actual commit/tree and branch; record additive errata mapping reviewer-r2 reviewed diff to commit 4ddb4dd/60b2c77 or obtain fresh review on final commit."
+    },
+    {
+      "id": "AUD-N03",
+      "severity": "MINOR",
+      "category": "design_artifact_drift",
+      "title": "R16-ADDITIVE-DESIGN tasks depends_on 與 built sources/dag 不一致（8 tasks）",
+      "verified": true,
+      "evidence": [
+        "R16-ADDITIVE-DESIGN.json design dep counts vs built sources dag: T226 2 vs 24; T228 2 vs 15; T229 1 vs 19; T230 2 vs 16; T231 4 vs 45; T232 5 vs 31; T234 3 vs 4; T235 4 vs 9; build added legacy/transitive preconditions",
+        "R16-DESIGN-LANE-REPORT.md §3 dependency summary matches design JSON not final built dag"
+      ],
+      "impact": "Evidence design artifact no longer describes final DAG; reviewers relying on design see understated dependencies.",
+      "recommended_fix": "Record build overlay/expansion rule and regenerate design report dependency section from final dag or add explicit design_to_built_deps mapping in r17 evidence."
+    }
+  ],
+  "rca_coverage": {
+    "F_findings": {
+      "F-01": {"status": "FULL", "reqs": ["REQ-AES-147", "REQ-AES-153", "REQ-AES-156"]},
+      "F-02": {"status": "PARTIAL", "reqs": ["REQ-AES-148", "REQ-AES-153", "REQ-AES-154"], "note": "only 10 r16 new REQs; r15 131-146 and r14 130 remain id/text, AC-282 audits only 10 new"},
+      "F-03": {"status": "FULL", "reqs": ["REQ-AES-150", "REQ-AES-153"]},
+      "F-04": {"status": "FULL", "reqs": ["REQ-AES-149", "REQ-AES-153"]},
+      "F-05": {"status": "FULL", "reqs": ["REQ-AES-148", "REQ-AES-151", "REQ-AES-153", "REQ-AES-155"]},
+      "F-06": {"status": "FULL", "reqs": ["REQ-AES-148", "REQ-AES-149", "REQ-AES-151", "REQ-AES-153", "REQ-AES-155"]},
+      "F-07": {"status": "FULL", "reqs": ["REQ-AES-152", "REQ-AES-153"]},
+      "F-08": {"status": "FULL", "reqs": ["REQ-AES-150", "REQ-AES-151", "REQ-AES-153", "REQ-AES-154", "REQ-AES-156"]}
+    },
+    "IC_units": {
+      "IC-01": ["REQ-AES-147"],
+      "IC-02": ["REQ-AES-148", "REQ-AES-155"],
+      "IC-03": ["REQ-AES-149", "REQ-AES-155"],
+      "IC-04": ["REQ-AES-150"],
+      "IC-05": ["REQ-AES-151", "REQ-AES-156"],
+      "IC-06": ["REQ-AES-152"],
+      "IC-07": ["REQ-AES-153", "REQ-AES-154"],
+      "IC-08": ["REQ-AES-154", "REQ-AES-155", "REQ-AES-156"]
+    },
+    "G_gaps": {
+      "G-01": {"req": "REQ-AES-131", "tasks": ["T210", "T212", "T222"], "acs": ["AC-AES-229", "AC-AES-230", "AC-AES-231"], "status": "FULL_REQ_LEVEL_WITH_STALE_BASELINE_NOTE", "note": "pinned PA baseline already has plugin-dist runtime.json and src/pa_ases dirs; ZIP lacks runtime"},
+      "G-02": {"req": "REQ-AES-132", "tasks": ["T216", "T222"], "acs": ["AC-AES-232", "AC-AES-233", "AC-AES-234"], "status": "FULL_REQ_LEVEL_WITH_STALE_BASELINE_NOTE", "note": "pinned AES already has child_runtime.py"},
+      "G-03": {"req": "REQ-AES-133", "tasks": ["T213", "T214", "T222"], "acs": ["AC-AES-235", "AC-AES-236", "AC-AES-237"], "status": "FULL_REQ_LEVEL_WITH_STALE_BASELINE_NOTE", "note": "pinned CKRS knowledge_cli wired to knowledge_v1; residual 0.6.0 vs 0.7.0 version mismatch"},
+      "G-04": {"req": "REQ-AES-134", "tasks": ["T211", "T222"], "acs": ["AC-AES-238", "AC-AES-239", "AC-AES-240"], "status": "FULL_REQ_LEVEL_WITH_STALE_BASELINE_NOTE", "note": "pinned PA cli.py imports six v1 modules plus legacy"},
+      "G-05": {"req": "REQ-AES-135", "tasks": ["T209", "T218", "T219", "T220"], "acs": ["AC-AES-241", "AC-AES-242", "AC-AES-243"], "status": "FULL_REQ_LEVEL_WITH_SCOPE_GAP", "note": "legacy-closure expected path absent from scope"},
+      "G-06": {"req": "REQ-AES-136", "tasks": ["T219"], "acs": ["AC-AES-244", "AC-AES-245", "AC-AES-246"], "status": "FULL_REQ_LEVEL_WITH_DEPENDENCY_GAP", "note": "T219 lacks child tasks prerequisites"},
+      "G-07": {"req": "REQ-AES-137", "tasks": ["T219"], "acs": ["AC-AES-247", "AC-AES-248", "AC-AES-249"], "status": "PARTIAL_UNCONSTRUCTIBLE", "note": "12 differing shared files outside scope; T218 missing from trace/CR tasks"},
+      "G-08": {"req": "REQ-AES-138", "tasks": ["T217", "T222"], "acs": ["AC-AES-250", "AC-AES-251", "AC-AES-252"], "status": "FULL"},
+      "G-09": {"req": "REQ-AES-139", "tasks": ["T222", "T225"], "acs": ["AC-AES-253", "AC-AES-254", "AC-AES-255"], "status": "FULL_REQ_LEVEL_WITH_DEPENDENCY_GAP", "note": "T225 does not depend on r16 tasks"},
+      "G-10": {"req": "REQ-AES-140", "tasks": ["T210", "T212", "T214", "T222"], "acs": ["AC-AES-256", "AC-AES-257", "AC-AES-258"], "status": "FULL"},
+      "G-11": {"req": "REQ-AES-141", "tasks": ["T215", "T222"], "acs": ["AC-AES-259", "AC-AES-260", "AC-AES-261"], "status": "FULL"},
+      "G-12": {"req": "REQ-AES-142", "tasks": ["T212", "T214", "T224"], "acs": ["AC-AES-262", "AC-AES-263", "AC-AES-264"], "status": "PARTIAL_MAPPING", "note": "T219 expected cites REQ-142 and writes docs but absent from trace/CR tasks"},
+      "G-13": {"req": "REQ-AES-143", "tasks": ["T212", "T221", "T223", "T225"], "acs": ["AC-AES-265", "AC-AES-266", "AC-AES-267"], "status": "FULL_REQ_LEVEL_WITH_BASELINE_DRIFT", "note": "baseline RED evidence old pin"},
+      "G-14": {"req": "REQ-AES-144", "tasks": ["T220"], "acs": ["AC-AES-268", "AC-AES-269", "AC-AES-270"], "status": "FULL_REQ_LEVEL_WITH_OWNERSHIP_LABEL_ISSUE", "note": "ownership map capability names orphan"},
+      "G-15": {"req": "REQ-AES-145", "tasks": ["T221", "T225"], "acs": ["AC-AES-271", "AC-AES-272", "AC-AES-273"], "status": "FULL_REQ_LEVEL_WITH_DEPENDENCY_GAP", "note": "T221 missing T212/T215/T222/T225"},
+      "G-16": {"req": "REQ-AES-146", "tasks": ["T209", "T223", "T225"], "acs": ["AC-AES-274", "AC-AES-275", "AC-AES-276"], "status": "FULL_REQ_LEVEL_WITH_TEST_OWNER_GAP", "note": "T209 own preflight test unreferenced; acceptance tests T223/T235"},
+      "G-17": {"req": "REQ-AES-143", "tasks": [], "acs": [], "status": "UNMAPPED_PARTIAL", "note": "legacy isolation test semantics conflict not in REQ-143/AC/tasks; only T222 scope owns test file outside REQ-143 trace"},
+      "G-18": {"req": "REQ-AES-140", "tasks": ["T210", "T212", "T214", "T222"], "acs": ["AC-AES-256", "AC-AES-257", "AC-AES-258"], "status": "PARTIAL", "note": "raw receipt CRLF/LF normalization and raw byte policy not explicit"}
+    },
+    "cr_26": {
+      "rows": 26,
+      "requirement_link_mismatches": 0,
+      "tasks_ac_workstream_link_mismatches_vs_trace": 0,
+      "owners_single_and_match_requirement": true,
+      "all_status_open_for_construction": true,
+      "note": "link-level 26/26 covered; inherits trace task omissions T218/T219 and boilerplate governance overhead"
+    }
+  },
+  "environment_notes": [
+    "No canonical files modified by this lane; only research/aes-ambp-r17-upgrade-2026-12-25/lanes/audit-feasibility/** written.",
+    "Main concurrently built r17 in workstreams/r17ws/AES during audit (observed untracked AMBP/r17/ and v1/tests/test_ambp_r17_validation.py plus modified src/aes/full_scope.py); all are Main concurrent r17 outputs not created by this lane; git status -- AMBP/r16 is clean; excluded from baseline evaluation.",
+    "r17 deliverable not audited here except GOAL metadata drift noted in AUD-N02.",
+    "All test results are structural/planning only; all new ACs remain PLANNED_FOR_CONSTRUCTION; claim ceiling TEST_ENV_ONLY."
+  ]
+}

@@ -1,0 +1,190 @@
+{
+  "all_rejected": true,
+  "cases": {
+    "broad_scope": {
+      "error_count": 8,
+      "rejected": true,
+      "sample_errors": [
+        "bundle:BUNDLE_SOURCES_ROOT_DAG_DRIFT",
+        "scope_and_ownership:R16_BUNDLE_DAG_SCOPE_NOT_QUALIFIED_OR_DRIFT:T226",
+        "scope_and_ownership:R16_ROOT_DAG_SCOPE_DRIFT:T226",
+        "scope_and_ownership:R16_SCOPE_BROAD_OR_PLACEHOLDER:T226"
+      ]
+    },
+    "bundle_drop_member": {
+      "error_count": 2,
+      "rejected": true,
+      "sample_errors": [
+        "bundle:BUNDLE_MEMBER_MISSING:packs/03-architecture-contracts.md",
+        "bundle:BUNDLE_UNEXPECTED_OR_MISSING_FILE"
+      ]
+    },
+    "bundle_scope_hold": {
+      "error_count": 3,
+      "rejected": true,
+      "sample_errors": [
+        "bundle:BUNDLE_CONTENT_DIGEST_MISMATCH",
+        "bundle:BUNDLE_DIGEST_MISMATCH",
+        "bundle:BUNDLE_SCOPE_NOT_OPEN"
+      ]
+    },
+    "bundle_tamper_digest": {
+      "error_count": 1,
+      "rejected": true,
+      "sample_errors": [
+        "bundle:BUNDLE_DIGEST_MISMATCH"
+      ]
+    },
+    "composite_owner": {
+      "error_count": 1,
+      "rejected": true,
+      "sample_errors": [
+        "scope_and_ownership:R16_OWNER_COMPOSITE_OR_INVALID:T226:'PA-ASES Owner+Main'"
+      ]
+    },
+    "cr_composite_owner": {
+      "error_count": 2,
+      "rejected": true,
+      "sample_errors": [
+        "tool_governance_anti_degradation:R16_CR_OWNER_NOT_SINGLE:CR-R16-17:'PA-ASES Owner+Main'",
+        "tool_governance_anti_degradation:R16_CR_OWNER_REQ_MISMATCH:CR-R16-17:'PA-ASES Owner+Main'!='PA-ASES Owner'"
+      ]
+    },
+    "cr_owner_req_mismatch": {
+      "error_count": 1,
+      "rejected": true,
+      "sample_errors": [
+        "tool_governance_anti_degradation:R16_CR_OWNER_REQ_MISMATCH:CR-R16-17:'AES Owner'!='PA-ASES Owner'"
+      ]
+    },
+    "current_owner_anchor_removed": {
+      "error_count": 4,
+      "rejected": true,
+      "sample_errors": [
+        "intent_fidelity:CURRENT_OWNER_PROMPT_ANCHOR_MISSING",
+        "intent_fidelity:INTENT_LEDGER_FILE_SHA_MISMATCH",
+        "intent_fidelity:INTENT_LEDGER_REQUIRED_ANCHORS_MISMATCH",
+        "intent_fidelity:OWNER_ANCHORS_COUNT_INSUFFICIENT"
+      ]
+    },
+    "drop_new_trace": {
+      "error_count": 7,
+      "rejected": true,
+      "sample_errors": [
+        "intent_fidelity:R16_REQ_CURRENT_ANCHOR_MISSING:REQ-AES-156",
+        "lineage_and_counts:TRACE_COUNT:155",
+        "scope_oracle_contract:SCOPE_TASK_MISMATCH:REQ-AES-156",
+        "source_reverse:TRACE_AC_UNION_MISMATCH"
+      ]
+    },
+    "duplicate_repo_prefix": {
+      "error_count": 2,
+      "rejected": true,
+      "sample_errors": [
+        "bundle:BUNDLE_MEMBER_HASH_MISMATCH:dag.tsv",
+        "scope_and_ownership:R16_SCOPE_DUPLICATE_REPO_PREFIX:T226:AES-PA-ASES::AES-PA-ASES/src/pa_ases/oirp_v1.py"
+      ]
+    },
+    "legacy_req_text_changed": {
+      "error_count": 2,
+      "rejected": true,
+      "sample_errors": [
+        "lineage_and_counts:LEGACY_REQUIREMENTS_CHANGED",
+        "lineage_and_counts:R12_LINEAGE_CHANGED"
+      ]
+    },
+    "missing_owner_repo": {
+      "error_count": 1,
+      "rejected": true,
+      "sample_errors": [
+        "scope_and_ownership:R16_OWNER_REPO_MISSING_OR_INVALID:T226:''"
+      ]
+    },
+    "missing_r16_cr": {
+      "error_count": 2,
+      "rejected": true,
+      "sample_errors": [
+        "tool_governance_anti_degradation:R16_CR_COUNT:25",
+        "tool_governance_anti_degradation:R16_CR_REQ_COVERAGE:25"
+      ]
+    },
+    "mixed_child_scope": {
+      "error_count": 6,
+      "rejected": true,
+      "sample_errors": [
+        "bundle:BUNDLE_SOURCES_ROOT_DAG_DRIFT",
+        "scope_and_ownership:R16_BUNDLE_DAG_SCOPE_NOT_QUALIFIED_OR_DRIFT:T226",
+        "scope_and_ownership:R16_ROOT_DAG_SCOPE_DRIFT:T226",
+        "scope_and_ownership:R16_SCOPE_NOT_OWNER_QUALIFIED:T226:AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py"
+      ]
+    },
+    "multi_owner_planned_test": {
+      "error_count": 4,
+      "rejected": true,
+      "sample_errors": [
+        "bundle:BUNDLE_MEMBER_HASH_MISMATCH:dag.tsv",
+        "scope_and_ownership:PLANNED_TEST_PATH_MULTIPLE_OWNERS:v1/tests/test_req_136_positive.py:AES:T223,AES:T235",
+        "scope_and_ownership:R16_UNORDERED_PRIOR_SCOPE_OVERLAP:T235:T223",
+        "scope_and_ownership:R16_UNORDERED_SCOPE_OVERLAP:T223:T235"
+      ]
+    },
+    "orphan_planned_test": {
+      "error_count": 2,
+      "rejected": true,
+      "sample_errors": [
+        "bundle:BUNDLE_MEMBER_HASH_MISMATCH:dag.tsv",
+        "scope_and_ownership:PLANNED_TEST_PATH_UNOWNED:v1/tests/test_ambp_r16_final_audit.py"
+      ]
+    },
+    "planned_ac_marked_pass": {
+      "error_count": 1,
+      "rejected": true,
+      "sample_errors": [
+        "status_honesty:PLANNED_AC_FALSELY_PASS:AC-AES-229:PASS_TESTED"
+      ]
+    },
+    "prefixed_child_path": {
+      "error_count": 3,
+      "rejected": true,
+      "sample_errors": [
+        "bundle:BUNDLE_MEMBER_HASH_MISMATCH:dag.tsv",
+        "scope_and_ownership:R16_BUNDLE_DAG_SCOPE_NOT_QUALIFIED_OR_DRIFT:T226",
+        "scope_and_ownership:R16_SCOPE_NOT_OWNER_QUALIFIED:T226:AES-PA-ASES/src/pa_ases/oirp_v1.py"
+      ]
+    },
+    "r14_manifest_tamper": {
+      "error_count": 1,
+      "rejected": true,
+      "sample_errors": [
+        "lineage_and_counts:R14_BASELINE_SNAPSHOT_CHANGED"
+      ]
+    },
+    "unknown_task_ref": {
+      "error_count": 4,
+      "rejected": true,
+      "sample_errors": [
+        "scope_oracle_contract:SCOPE_TASK_MISMATCH:REQ-AES-156",
+        "source_reverse:TRACE_TASK_UNION_MISMATCH",
+        "source_reverse:TRACE_UNKNOWN_TASK:REQ-AES-156:T999",
+        "tool_governance_anti_degradation:R16_CR_TASK_LINK_MISMATCH:CR-R16-26"
+      ]
+    },
+    "unqualified_scope": {
+      "error_count": 3,
+      "rejected": true,
+      "sample_errors": [
+        "bundle:BUNDLE_MEMBER_HASH_MISMATCH:dag.tsv",
+        "scope_and_ownership:R16_BUNDLE_DAG_SCOPE_NOT_QUALIFIED_OR_DRIFT:T226",
+        "scope_and_ownership:R16_SCOPE_NOT_OWNER_QUALIFIED:T226:src/pa_ases/oirp_v1.py"
+      ]
+    }
+  },
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "kind": "AES_AMBP_R16_NEGATIVE_TESTS",
+  "mutant_count": 21,
+  "ok": true,
+  "receipt_digest": "899c6f42212f09d1ceeaa1f5f8d66562961db30c13ec8300cb9dd5b5a37ed885",
+  "schema_version": 1,
+  "status": "PASS"
+}

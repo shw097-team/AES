@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "kind": "AES_SBB_DECISIONS",
+  "decisions": [
+    {
+      "kind": "SBB_DECISION_RECORD",
+      "schema_version": 1,
+      "decision_id": "DSBB-R12-01",
+      "mission_id": "AES",
+      "outcome_id": "OUT-REQ-AES-096",
+      "trigger_basis": "architecture_change/new_capability",
+      "source_refs": [
+        "owner:U30",
+        "AMBP/OWNER-AUTHORIZATION-2026-12-22-r14.md",
+        "AMBP/MASTER-BLUEPRINT.md"
+      ],
+      "candidates": [
+        {
+          "name": "existing AES control-plane components",
+          "disposition": "REUSE_WITH_ADAPTER",
+          "fit_gap": "Reuse existing orchestrator SQLite ledger; add full_scope_evidence trust anchor table.",
+          "why_or_reject": "reuses native/Main control plane without fourth runtime"
+        },
+        {
+          "name": "new external scheduler/runtime",
+          "disposition": "REJECT",
+          "fit_gap": "duplicates Goal/Plan/EffectLedger and adds second state",
+          "why_or_reject": "rejected by single-core/no-fourth-runtime architecture"
+        }
+      ],
+      "decision": "REUSE_WITH_ADAPTER",
+      "fit_gap": "Reuse existing orchestrator SQLite ledger; add full_scope_evidence trust anchor table.",
+      "evidence_kind": "DESIGN_CONTRACT_TESTED",
+      "pin": "AES 0.11.0 / AMBP 2026.12.22-r12",
+      "authority": "AMBP/OWNER-AUTHORIZATION-2026-12-22-r14.md",
+      "consumer_phase": "DESIGN_COMPILE",
+      "consumer_task_id": "T107",
+      "required_tool_ids": [
+        "openspec",
+        "python",
+        "pytest"
+      ],
+      "rollback": "git revert r12 delta; r11 evidence/bundle preserved",
+      "supersedes": [],
+      "authority_ref": "AMBP/OWNER-AUTHORIZATION-2026-12-22-r14.md",
+      "output_digest": "e1b3273356224fec3699a9e0d25473b5cb6d64491fc08b9e03ae7a56639a3991",
+      "source_sha256": {
+        "AMBP/OWNER-AUTHORIZATION-2026-12-22-r14.md": "422e7e18e49f0a580011fad544261705ebadfb82df78b8b0b104ad7033e7f7c7",
+        "AMBP/MASTER-BLUEPRINT.md": "e988d3f7af55861db62db8aad9981b1e4d39de7b6db1ff628e4dc3f13a9ce65a"
+      }
+    },
+    {
+      "kind": "SBB_DECISION_RECORD",
+      "schema_version": 1,
+      "decision_id": "DSBB-R12-02",
+      "mission_id": "AES",
+      "outcome_id": "OUT-REQ-AES-098",
+      "trigger_basis": "architecture_change/new_capability",
+      "source_refs": [
+        "owner:U30",
+        "AMBP/OWNER-AUTHORIZATION-2026-12-22-r14.md",
+        "AMBP/MASTER-BLUEPRINT.md"
+      ],
+      "candidates": [
+        {
+          "name": "existing AES control-plane components",
+          "disposition": "REUSE",
+          "fit_gap": "Reuse existing PlanRevision/EffectLedger; add same-transaction revocation/invalidation.",
+          "why_or_reject": "reuses native/Main control plane without fourth runtime"
+        },
+        {
+          "name": "new external scheduler/runtime",
+          "disposition": "REJECT",
+          "fit_gap": "duplicates Goal/Plan/EffectLedger and adds second state",
+          "why_or_reject": "rejected by single-core/no-fourth-runtime architecture"
+        }
+      ],
+      "decision": "REUSE_AS_IS",
+      "fit_gap": "Reuse existing PlanRevision/EffectLedger; add same-transaction revocation/invalidation.",
+      "evidence_kind": "DESIGN_CONTRACT_TESTED",
+      "pin": "AES 0.11.0 / AMBP 2026.12.22-r12",
+      "authority": "AMBP/OWNER-AUTHORIZATION-2026-12-22-r14.md",
+      "consumer_phase": "DESIGN_COMPILE",
+      "consumer_task_id": "T109",
+      "required_tool_ids": [
+        "openspec",
+        "python",
+        "pytest"
+      ],
+      "rollback": "git revert r12 delta; r11 evidence/bundle preserved",
+      "supersedes": [],
+      "authority_ref": "AMBP/OWNER-AUTHORIZATION-2026-12-22-r14.md",
+      "output_digest": "4fd8e08eb18d34296d707ea7c1ec718c62812d66997d223c2b92f73863238f15",
+      "source_sha256": {
+        "AMBP/OWNER-AUTHORIZATION-2026-12-22-r14.md": "422e7e18e49f0a580011fad544261705ebadfb82df78b8b0b104ad7033e7f7c7",
+        "AMBP/MASTER-BLUEPRINT.md": "e988d3f7af55861db62db8aad9981b1e4d39de7b6db1ff628e4dc3f13a9ce65a"
+      }
+    },
+    {
+      "kind": "SBB_DECISION_RECORD",
+      "schema_version": 1,
+      "decision_id": "DSBB-R12-03",
+      "mission_id": "AES",
+      "outcome_id": "OUT-REQ-AES-102",
+      "trigger_basis": "architecture_change/new_capability",
+      "source_refs": [
+        "owner:U30",
+        "AMBP/OWNER-AUTHORIZATION-2026-12-22-r14.md",
+        "AMBP/MASTER-BLUEPRINT.md"
+      ],
+      "candidates": [
+        {
+          "name": "existing AES control-plane components",
+          "disposition": "REUSE_WITH_ADAPTER",
+          "fit_gap": "Reuse existing EDL script and oracle fixtures; replace copied oracle with paired run manifests.",
+          "why_or_reject": "reuses native/Main control plane without fourth runtime"
+        },
+        {
+          "name": "new external scheduler/runtime",
+          "disposition": "REJECT",
+          "fit_gap": "duplicates Goal/Plan/EffectLedger and adds second state",
+          "why_or_reject": "rejected by single-core/no-fourth-runtime architecture"
+        }
+      ],
+      "decision": "REUSE_WITH_ADAPTER",
+      "fit_gap": "Reuse existing EDL script and oracle fixtures; replace copied oracle with paired run manifests.",
+      "evidence_kind": "DESIGN_CONTRACT_TESTED",
+      "pin": "AES 0.11.0 / AMBP 2026.12.22-r12",
+      "authority": "AMBP/OWNER-AUTHORIZATION-2026-12-22-r14.md",
+      "consumer_phase": "DESIGN_COMPILE",
+      "consumer_task_id": "T113",
+      "required_tool_ids": [
+        "openspec",
+        "python",
+        "pytest"
+      ],
+      "rollback": "git revert r12 delta; r11 evidence/bundle preserved",
+      "supersedes": [],
+      "authority_ref": "AMBP/OWNER-AUTHORIZATION-2026-12-22-r14.md",
+      "output_digest": "3b94539bfc3bf2022ed09c7f1df0dbe1f48077e65d5ed03f32ded3550ea33e94",
+      "source_sha256": {
+        "AMBP/OWNER-AUTHORIZATION-2026-12-22-r14.md": "422e7e18e49f0a580011fad544261705ebadfb82df78b8b0b104ad7033e7f7c7",
+        "AMBP/MASTER-BLUEPRINT.md": "e988d3f7af55861db62db8aad9981b1e4d39de7b6db1ff628e4dc3f13a9ce65a"
+      }
+    }
+  ]
+}

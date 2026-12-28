@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "kind": "AES_THIN_ADAPTER_PINS",
+  "adapter": "aes_thin_adapter",
+  "adapter_version": "1.0.0",
+  "seat_id": "seat2-claude-code",
+  "mode": "STABLE_THIN_ADAPTER_READ_ONLY_MOUNT",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "stable_release": "1.1.2",
+  "ambp_revision": "2026.12.26-r20-ckrs-0.9.0-fullstack-promotion",
+  "release_status": "RELEASED_V1_1_2_AMBP_R20_MAIN_LOCAL_TEST_ENV_ONLY",
+  "stable_pin_rule": "Only the sealed local upgrade bundle AES/gpt-upgrade-2026-12-26-v112 (AES 1.1.2 / AMBP r20, release status RELEASED_V1_1_2_AMBP_R20_MAIN_LOCAL_TEST_ENV_ONLY) may be mounted. The four tree_canonical_sha256 values and file counts in this file are the pin; any extra, missing or modified file fails closed. The global Codex plugin cache (C:/Users/user/.codex/plugins/cache) is read-only observation only and is never used as a runtime source because it has drifted. Candidate/r23 artifacts (e.g. AES/release/aes-1.1.2-r23-20261227-plugin.zip) are excluded and must never be mounted by this adapter.",
+  "source_bundle": {
+    "relative_to_workspace": "AES/gpt-upgrade-2026-12-26-v112",
+    "absolute_reference": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES\\gpt-upgrade-2026-12-26-v112"
+  },
+  "excluded_sources": [
+    {
+      "path": "C:\\Users\\user\\.codex\\plugins\\cache",
+      "reason": "Global Codex plugin cache has drifted (extra files); read-only observation only, never a runtime source for this seat."
+    },
+    {
+      "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES\\release\\aes-1.1.2-r23-20261227-plugin.zip",
+      "reason": "Candidate/r23 build; excluded by the stable-only pin rule."
+    }
+  ],
+  "mount": {
+    "root_relative_to_seat": "mount/aes-stable-1.1.2",
+    "aes_cli_relpath": "aes/scripts/aes_cli.py",
+    "aes_runtime_root_relpath": "aes/runtime",
+    "ckrs_root_relpath": "ckrs",
+    "pa_ases_root_relpath": "pa-ases-blueprint-compiler/src",
+    "pa_ases_root_verified_present": true
+  },
+  "tree_hash_algorithm": {
+    "mapping": "relative POSIX path (relative to the component root) -> sha256 hex of raw file bytes, for every file in the component tree",
+    "digest": "sha256(json.dumps(mapping, sort_keys=True, separators=(\",\", \":\")).encode())",
+    "reference": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/scripts/install_codex_aes112.py"
+  },
+  "components": [
+    {
+      "name": "aes",
+      "version": "1.1.2",
+      "files": 766,
+      "tree_canonical_sha256": "ef84538f0221c81da28f1a47d428695dbae007b61964df5853a52ed3065b474c",
+      "source_zip": "aes-1.1.2-plugin.zip",
+      "source_zip_sha256": "6961af1ff6d0babb8630a1d8bb09758768236dbeecd159888fada42dbdc49ae5",
+      "zip_layout": "top_dir",
+      "mount_relpath": "aes",
+      "plugin_json_relpath": "plugin.json"
+    },
+    {
+      "name": "ckrs",
+      "version": "0.9.0",
+      "files": 58,
+      "tree_canonical_sha256": "c706764ea6d972299a78c26dbc660e1d621074568295a43642af4edfa97ab072",
+      "source_zip": "ckrs-0.9.0-skills-plugin.zip",
+      "source_zip_sha256": "72b71c89099efd509ce9dae0b5df08479fba44d8a6d09b00c1661059a1a77692",
+      "zip_layout": "flat",
+      "mount_relpath": "ckrs",
+      "plugin_json_relpath": "plugin.json"
+    },
+    {
+      "name": "pa-ases-blueprint-compiler",
+      "version": "0.6.1",
+      "files": 60,
+      "tree_canonical_sha256": "058dedbff0067ac82be0086b857e8a5f86902056060e532e4b73190dca004119",
+      "source_zip": "pa-ases-blueprint-compiler-0.6.1-r19-20261226.zip",
+      "source_zip_sha256": "23e808fccfa84e38dcce9b092a6f86fb4adff9b6d29c7b6b033403a8d776fb5f",
+      "zip_layout": "top_dir",
+      "mount_relpath": "pa-ases-blueprint-compiler",
+      "plugin_json_relpath": "plugin.json"
+    },
+    {
+      "name": "pa-ases-fde-stack",
+      "version": "0.5.1",
+      "files": 62,
+      "tree_canonical_sha256": "00312fa878ffe767e8f3094e6295ce5919db20211d6669889d1a64af33bb850b",
+      "source_zip": "pa-ases-fde-stack-0.5.1-r19-20261226.zip",
+      "source_zip_sha256": "4a42a18adde7b6c401cfcc09d63e79f52eba0eec474df7132c0f2f46efdf8b0d",
+      "zip_layout": "top_dir",
+      "mount_relpath": "pa-ases-fde-stack",
+      "plugin_json_relpath": "plugin.json"
+    }
+  ]
+}

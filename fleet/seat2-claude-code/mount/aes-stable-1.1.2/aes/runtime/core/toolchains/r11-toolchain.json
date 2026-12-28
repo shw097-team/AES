@@ -1,0 +1,579 @@
+{
+  "schema_version": 1,
+  "kind": "AES_TOOLCHAIN_REALIZATION",
+  "product": "AES",
+  "version": "0.10.0",
+  "ambp_revision": "2026.12.22-r11",
+  "as_of": "2026-12-22T01:09:30Z",
+  "obligations": {
+    "openspec": {
+      "tool_id": "openspec",
+      "source_requirement": "REQ-AES-077",
+      "selected_version": "2.4.1",
+      "selection": "Selected",
+      "realization_policy": "BEFORE_USE",
+      "target_environment": "Windows x64 authorized local host",
+      "install_provider": "npm @fission-ai/openspec",
+      "install_task_id": "T84",
+      "required_before": [
+        "T86"
+      ],
+      "consumer_tasks": [
+        "T86"
+      ],
+      "qualification_command": [
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tools\\node-v24.24.0-win-x64\\node.exe",
+        "C:\\Users\\user\\AppData\\Roaming\\npm\\node_modules\\@fission-ai\\openspec\\bin\\openspec.js",
+        "--version"
+      ],
+      "capability_probe": [
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tools\\node-v24.24.0-win-x64\\node.exe",
+        "C:\\Users\\user\\AppData\\Roaming\\npm\\node_modules\\@fission-ai\\openspec\\bin\\openspec.js",
+        "list",
+        "--json"
+      ],
+      "authorization_ref": "OWNER-AUTHORIZATION-2026-12-22-r13.md",
+      "fallback_policy": "scoped block; no silent replacement",
+      "rollback_ref": "npm install -g @fission-ai/openspec@2.0.0"
+    },
+    "mise": {
+      "tool_id": "mise",
+      "source_requirement": "REQ-AES-077",
+      "selected_version": "2026.12.14",
+      "selection": "Selected",
+      "realization_policy": "BEFORE_USE",
+      "target_environment": "Windows x64 authorized local host",
+      "install_provider": "github jdx/mise release zip",
+      "install_task_id": "T84",
+      "required_before": [
+        "T86"
+      ],
+      "consumer_tasks": [
+        "T86"
+      ],
+      "qualification_command": [
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tools\\mise\\bin\\mise.exe",
+        "--version"
+      ],
+      "capability_probe": [
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tools\\mise\\bin\\mise.exe",
+        "ls",
+        "--json"
+      ],
+      "authorization_ref": "OWNER-AUTHORIZATION-2026-12-22-r13.md",
+      "fallback_policy": "scoped block; no silent replacement",
+      "rollback_ref": "remove tools/mise"
+    },
+    "rea": {
+      "tool_id": "rea",
+      "source_requirement": "REQ-AES-077",
+      "selected_version": "7.2.0",
+      "selection": "Selected",
+      "realization_policy": "CONDITIONAL_JIT",
+      "target_environment": "Windows x64 authorized local host",
+      "install_provider": "npm rea-agents",
+      "install_task_id": "T84",
+      "required_before": [
+        "T86"
+      ],
+      "consumer_tasks": [
+        "T86"
+      ],
+      "qualification_command": [
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tools\\node-v24.24.0-win-x64\\node.exe",
+        "C:\\Users\\user\\AppData\\Roaming\\npm\\node_modules\\rea-agents\\scripts\\rea.mjs",
+        "--version"
+      ],
+      "capability_probe": [
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tools\\node-v24.24.0-win-x64\\node.exe",
+        "C:\\Users\\user\\AppData\\Roaming\\npm\\node_modules\\rea-agents\\scripts\\rea.mjs",
+        "capabilities"
+      ],
+      "authorization_ref": "OWNER-AUTHORIZATION-2026-12-22-r13.md",
+      "fallback_policy": "scoped block; no silent replacement",
+      "rollback_ref": "npm uninstall -g rea-agents"
+    },
+    "zizmor": {
+      "tool_id": "zizmor",
+      "source_requirement": "REQ-AES-077",
+      "selected_version": "1.33.1",
+      "selection": "Selected",
+      "realization_policy": "BEFORE_USE",
+      "target_environment": "Windows x64 authorized local host",
+      "install_provider": "pypi zizmor wheel",
+      "install_task_id": "T84",
+      "required_before": [
+        "T86"
+      ],
+      "consumer_tasks": [
+        "T86"
+      ],
+      "qualification_command": [
+        "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\Scripts\\zizmor.exe",
+        "--version"
+      ],
+      "capability_probe": [
+        "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\Scripts\\zizmor.exe",
+        ".github/workflows"
+      ],
+      "authorization_ref": "OWNER-AUTHORIZATION-2026-12-22-r13.md",
+      "fallback_policy": "scoped block; no silent replacement",
+      "rollback_ref": "python -m pip uninstall -y zizmor"
+    },
+    "node": {
+      "tool_id": "node",
+      "source_requirement": "REQ-AES-077",
+      "selected_version": "24.24.0",
+      "selection": "Selected",
+      "realization_policy": "REQUIRED_BOOTSTRAP",
+      "target_environment": "Windows x64 authorized local host",
+      "install_provider": "nodejs.org official zip",
+      "install_task_id": "T84",
+      "required_before": [
+        "T86"
+      ],
+      "consumer_tasks": [
+        "T86"
+      ],
+      "qualification_command": [
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tools\\node-v24.24.0-win-x64\\node.exe",
+        "--version"
+      ],
+      "capability_probe": [
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tools\\node-v24.24.0-win-x64\\node.exe",
+        "-e",
+        "process.stdout.write(process.version)"
+      ],
+      "authorization_ref": "OWNER-AUTHORIZATION-2026-12-22-r13.md",
+      "fallback_policy": "scoped block; no silent replacement",
+      "rollback_ref": "remove tools/node-v24.24.0"
+    },
+    "python": {
+      "tool_id": "python",
+      "source_requirement": "REQ-AES-077",
+      "selected_version": "3.11.9",
+      "selection": "Selected",
+      "realization_policy": "REQUIRED_BOOTSTRAP",
+      "target_environment": "Windows x64 authorized local host",
+      "install_provider": "system python",
+      "install_task_id": "T84",
+      "required_before": [
+        "T86"
+      ],
+      "consumer_tasks": [
+        "T86"
+      ],
+      "qualification_command": [
+        "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "--version"
+      ],
+      "capability_probe": [
+        "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-B",
+        "-c",
+        "import aes; print(aes.__version__, aes.AMBP_REVISION)"
+      ],
+      "authorization_ref": "OWNER-AUTHORIZATION-2026-12-22-r13.md",
+      "fallback_policy": "scoped block; no silent replacement",
+      "rollback_ref": "existing system runtime (no change)"
+    },
+    "pytest": {
+      "tool_id": "pytest",
+      "source_requirement": "REQ-AES-077",
+      "selected_version": "9.1.1",
+      "selection": "Selected",
+      "realization_policy": "REQUIRED_BOOTSTRAP",
+      "target_environment": "Windows x64 authorized local host",
+      "install_provider": "pypi pytest",
+      "install_task_id": "T84",
+      "required_before": [
+        "T86"
+      ],
+      "consumer_tasks": [
+        "T86"
+      ],
+      "qualification_command": [
+        "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-m",
+        "pytest",
+        "--version"
+      ],
+      "capability_probe": [
+        "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+        "-B",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/test_ambp_r11_upgrade.py::test_scope_contract_generic_ids_and_lineage"
+      ],
+      "authorization_ref": "OWNER-AUTHORIZATION-2026-12-22-r13.md",
+      "fallback_policy": "scoped block; no silent replacement",
+      "rollback_ref": "python -m pip uninstall pytest"
+    },
+    "git": {
+      "tool_id": "git",
+      "source_requirement": "REQ-AES-077",
+      "selected_version": "2.53.0",
+      "selection": "Selected",
+      "realization_policy": "REQUIRED_BOOTSTRAP",
+      "target_environment": "Windows x64 authorized local host",
+      "install_provider": "system git",
+      "install_task_id": "T84",
+      "required_before": [
+        "T86"
+      ],
+      "consumer_tasks": [
+        "T86"
+      ],
+      "qualification_command": [
+        "git",
+        "--version"
+      ],
+      "capability_probe": [
+        "git",
+        "status",
+        "--short"
+      ],
+      "authorization_ref": "OWNER-AUTHORIZATION-2026-12-22-r13.md",
+      "fallback_policy": "scoped block; no silent replacement",
+      "rollback_ref": "existing system runtime (no change)"
+    }
+  },
+  "realizations": {
+    "openspec": {
+      "tool_id": "openspec",
+      "state": "ACTIVE",
+      "pin": "2.4.1",
+      "probe_ref": "evidence/r11/toolchain/openspec-probe.json",
+      "authorization_ref": "OWNER-AUTHORIZATION-2026-12-22-r13.md",
+      "readback_ref": "command:C:\\Projects\\Agent_Workspace\\AES_Workspace\\tools\\node-v24.24.0-win-x64\\node.exe C:\\Users\\user\\AppData\\Roaming\\npm\\node_modules\\@fission-ai\\openspec\\bin\\openspec.js --version",
+      "install_ref": "npm:@fission-ai/openspec@2.4.1",
+      "consumed_by": [
+        "T86"
+      ],
+      "observed_version": "2.4.1",
+      "resolved_executable": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tools\\node-v24.24.0-win-x64\\node.exe",
+      "executable_sha256": "48d1892809ac34d21aed7b21b3fbf6d6a4273b34a6637215e02f2d8fcefcb38e",
+      "output_sha256": "6d850e3ac42d0dd06bfdcce9151c1e6b40f4cf5272778f63eececea27c78f0b6",
+      "returncode": 0,
+      "rollback_ref": "npm install -g @fission-ai/openspec@2.0.0",
+      "consumption_ref": "evidence/r11/toolchain/openspec-consumer.json",
+      "consumer_receipts": [
+        {
+          "tool_id": "openspec",
+          "pin": "2.4.1",
+          "task_id": "T86",
+          "effect": "AMBP r11 design/scope change inventory consumed by Compiler task",
+          "input_digest": "6d850e3ac42d0dd06bfdcce9151c1e6b40f4cf5272778f63eececea27c78f0b6",
+          "output_digest": "ad3522a051a54617ddb544ebef3b2a197e5660a2171be2a6e968a5cc110f8d3a",
+          "receipt_ref": "evidence/r11/toolchain/openspec-consumer.json"
+        }
+      ],
+      "env_path_prefix": [
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tools\\node-v24.24.0-win-x64"
+      ],
+      "claim_ceiling": "TEST_ENV_ONLY",
+      "host_authenticity_verified": false,
+      "license": "MIT",
+      "probe_path": "evidence/r11/toolchain/openspec-probe.json"
+    },
+    "mise": {
+      "tool_id": "mise",
+      "state": "ACTIVE",
+      "pin": "2026.12.14",
+      "probe_ref": "evidence/r11/toolchain/mise-probe.json",
+      "authorization_ref": "OWNER-AUTHORIZATION-2026-12-22-r13.md",
+      "readback_ref": "command:C:\\Projects\\Agent_Workspace\\AES_Workspace\\tools\\mise\\bin\\mise.exe --version",
+      "install_ref": "github:jdx/mise v2026.12.14 windows-x64 zip",
+      "consumed_by": [
+        "T86"
+      ],
+      "observed_version": "2026.12.14",
+      "resolved_executable": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tools\\mise\\bin\\mise.exe",
+      "executable_sha256": "d7f543f4e81e0e9eb1005ee196013663e12236841cc2fe4b2fb0ce43b7f474d6",
+      "output_sha256": "69811bf343ab6b5fc9fb408c590c5891741b7a49dc68db41a132f9439398b73c",
+      "returncode": 0,
+      "rollback_ref": "remove tools/mise",
+      "consumption_ref": "evidence/r11/toolchain/mise-consumer.json",
+      "consumer_receipts": [
+        {
+          "tool_id": "mise",
+          "pin": "2026.12.14",
+          "task_id": "T86",
+          "effect": "locked local runtime inventory consumed by tool realization rehearsal",
+          "input_digest": "69811bf343ab6b5fc9fb408c590c5891741b7a49dc68db41a132f9439398b73c",
+          "output_digest": "53c5cd1121a8e3bc8b9191654ab7b7062479099fb2867196dccfa72128946373",
+          "receipt_ref": "evidence/r11/toolchain/mise-consumer.json"
+        }
+      ],
+      "env_path_prefix": [
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tools\\mise\\bin"
+      ],
+      "claim_ceiling": "TEST_ENV_ONLY",
+      "host_authenticity_verified": false,
+      "license": "MIT",
+      "probe_path": "evidence/r11/toolchain/mise-probe.json"
+    },
+    "rea": {
+      "tool_id": "rea",
+      "state": "ACTIVE",
+      "pin": "7.2.0",
+      "probe_ref": "evidence/r11/toolchain/rea-probe.json",
+      "authorization_ref": "OWNER-AUTHORIZATION-2026-12-22-r13.md",
+      "readback_ref": "command:C:\\Projects\\Agent_Workspace\\AES_Workspace\\tools\\node-v24.24.0-win-x64\\node.exe C:\\Users\\user\\AppData\\Roaming\\npm\\node_modules\\rea-agents\\scripts\\rea.mjs --version",
+      "install_ref": "npm:rea-agents@7.2.0 + node 24.24.0",
+      "consumed_by": [
+        "T86"
+      ],
+      "observed_version": "7.2.0",
+      "resolved_executable": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tools\\node-v24.24.0-win-x64\\node.exe",
+      "executable_sha256": "48d1892809ac34d21aed7b21b3fbf6d6a4273b34a6637215e02f2d8fcefcb38e",
+      "output_sha256": "ad3c32dcfae0ee254ef41e998442869bcf8342caf425113a377b642a80d38398",
+      "returncode": 0,
+      "rollback_ref": "npm uninstall -g rea-agents",
+      "consumption_ref": "evidence/r11/toolchain/rea-consumer.json",
+      "consumer_receipts": [
+        {
+          "tool_id": "rea",
+          "pin": "7.2.0",
+          "task_id": "T86",
+          "effect": "authorized local reverse-analysis capabilities consumed by SBB-LI decision review",
+          "input_digest": "ad3c32dcfae0ee254ef41e998442869bcf8342caf425113a377b642a80d38398",
+          "output_digest": "1458b7d173378f21fe1dfbe4657dc331180410a53f21cc3291cfde41993b0b17",
+          "receipt_ref": "evidence/r11/toolchain/rea-consumer.json"
+        }
+      ],
+      "env_path_prefix": [
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tools\\node-v24.24.0-win-x64"
+      ],
+      "claim_ceiling": "TEST_ENV_ONLY",
+      "host_authenticity_verified": false,
+      "license": "MIT",
+      "probe_path": "evidence/r11/toolchain/rea-probe.json"
+    },
+    "zizmor": {
+      "tool_id": "zizmor",
+      "state": "ACTIVE",
+      "pin": "1.33.1",
+      "probe_ref": "evidence/r11/toolchain/zizmor-probe.json",
+      "authorization_ref": "OWNER-AUTHORIZATION-2026-12-22-r13.md",
+      "readback_ref": "command:C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\Scripts\\zizmor.exe --version",
+      "install_ref": "pypi:zizmor==1.33.1",
+      "consumed_by": [
+        "T86"
+      ],
+      "observed_version": "1.33.1",
+      "resolved_executable": "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\Scripts\\zizmor.exe",
+      "executable_sha256": "05216eb5936cd97e336b058af82459abf7696114f931960a189a8a9b4afa500e",
+      "output_sha256": "f90e9866cbe3fdafd6dee92280000496d6dea468f15df395f34014acc849ee1e",
+      "returncode": 0,
+      "rollback_ref": "python -m pip uninstall -y zizmor",
+      "consumption_ref": "evidence/r11/toolchain/zizmor-consumer.json",
+      "consumer_receipts": [
+        {
+          "tool_id": "zizmor",
+          "pin": "1.33.1",
+          "task_id": "T86",
+          "effect": "actual CI workflow security scan consumed by release gate",
+          "input_digest": "f90e9866cbe3fdafd6dee92280000496d6dea468f15df395f34014acc849ee1e",
+          "output_digest": "f30b42379fa363aae06d40122c961e3cf3e173cf225bd58287df09abd962584f",
+          "receipt_ref": "evidence/r11/toolchain/zizmor-consumer.json"
+        }
+      ],
+      "env_path_prefix": [],
+      "claim_ceiling": "TEST_ENV_ONLY",
+      "host_authenticity_verified": false,
+      "license": "MIT",
+      "probe_path": "evidence/r11/toolchain/zizmor-probe.json"
+    },
+    "node": {
+      "tool_id": "node",
+      "state": "ACTIVE",
+      "pin": "24.24.0",
+      "probe_ref": "evidence/r11/toolchain/node-probe.json",
+      "authorization_ref": "OWNER-AUTHORIZATION-2026-12-22-r13.md",
+      "readback_ref": "command:C:\\Projects\\Agent_Workspace\\AES_Workspace\\tools\\node-v24.24.0-win-x64\\node.exe --version",
+      "install_ref": "nodejs.org v24.24.0 win-x64 zip",
+      "consumed_by": [
+        "T86"
+      ],
+      "observed_version": "24.24.0",
+      "resolved_executable": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tools\\node-v24.24.0-win-x64\\node.exe",
+      "executable_sha256": "48d1892809ac34d21aed7b21b3fbf6d6a4273b34a6637215e02f2d8fcefcb38e",
+      "output_sha256": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
+      "returncode": 0,
+      "rollback_ref": "remove tools/node-v24.24.0",
+      "consumption_ref": "evidence/r11/toolchain/node-consumer.json",
+      "consumer_receipts": [
+        {
+          "tool_id": "node",
+          "pin": "24.24.0",
+          "task_id": "T86",
+          "effect": "Node runtime consumed by executable JS toolchain bridge",
+          "input_digest": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
+          "output_digest": "1f77799e47cdb90afd6d1e9c6e19875277b7697f045899702895b708c24cc621",
+          "receipt_ref": "evidence/r11/toolchain/node-consumer.json"
+        }
+      ],
+      "env_path_prefix": [
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\tools\\node-v24.24.0-win-x64"
+      ],
+      "claim_ceiling": "TEST_ENV_ONLY",
+      "host_authenticity_verified": false,
+      "license": "MIT",
+      "probe_path": "evidence/r11/toolchain/node-probe.json"
+    },
+    "python": {
+      "tool_id": "python",
+      "state": "ACTIVE",
+      "pin": "3.11.9",
+      "probe_ref": "evidence/r11/toolchain/python-probe.json",
+      "authorization_ref": "OWNER-AUTHORIZATION-2026-12-22-r13.md",
+      "readback_ref": "command:C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe --version",
+      "install_ref": "existing system python 3.11.9",
+      "consumed_by": [
+        "T86"
+      ],
+      "observed_version": "3.11.9",
+      "resolved_executable": "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+      "executable_sha256": "205f8cea948de2e4bd39bce7e15433c27bf7b2c95de4f9af6f09bad4c37f74c5",
+      "output_sha256": "bc470e08cfeae31ebc8be9f6a8b9e86e415842ad13f9afb19828ca2ac42e81b5",
+      "returncode": 0,
+      "rollback_ref": "existing system runtime (no change)",
+      "consumption_ref": "evidence/r11/toolchain/python-consumer.json",
+      "consumer_receipts": [
+        {
+          "tool_id": "python",
+          "pin": "3.11.9",
+          "task_id": "T86",
+          "effect": "AES r11 runtime imported and version read through qualified Python",
+          "input_digest": "bc470e08cfeae31ebc8be9f6a8b9e86e415842ad13f9afb19828ca2ac42e81b5",
+          "output_digest": "5111d980c798c75962d46f7f57eded609234161e86e2da5bbb423928bd189735",
+          "receipt_ref": "evidence/r11/toolchain/python-consumer.json"
+        }
+      ],
+      "env_path_prefix": [],
+      "claim_ceiling": "TEST_ENV_ONLY",
+      "host_authenticity_verified": false,
+      "license": "PSF-2.0",
+      "probe_path": "evidence/r11/toolchain/python-probe.json"
+    },
+    "pytest": {
+      "tool_id": "pytest",
+      "state": "ACTIVE",
+      "pin": "9.1.1",
+      "probe_ref": "evidence/r11/toolchain/pytest-probe.json",
+      "authorization_ref": "OWNER-AUTHORIZATION-2026-12-22-r13.md",
+      "readback_ref": "command:C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe -m pytest --version",
+      "install_ref": "pypi pytest 9.1.1",
+      "consumed_by": [
+        "T86"
+      ],
+      "observed_version": "9.1.1",
+      "resolved_executable": "C:\\Users\\user\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+      "executable_sha256": "205f8cea948de2e4bd39bce7e15433c27bf7b2c95de4f9af6f09bad4c37f74c5",
+      "output_sha256": "ef5a4d39b097310ed885c4a4dc78e963c7ef42c92ed56ab09571200962f53779",
+      "returncode": 0,
+      "rollback_ref": "python -m pip uninstall pytest",
+      "consumption_ref": "evidence/r11/toolchain/pytest-consumer.json",
+      "consumer_receipts": [
+        {
+          "tool_id": "pytest",
+          "pin": "9.1.1",
+          "task_id": "T86",
+          "effect": "r11 FSOC/lineage regression actually executed by pytest",
+          "input_digest": "ef5a4d39b097310ed885c4a4dc78e963c7ef42c92ed56ab09571200962f53779",
+          "output_digest": "423b1d0e014eb1eab96f4420f7b344c2615be505dd574b756ac884826ca74f2d",
+          "receipt_ref": "evidence/r11/toolchain/pytest-consumer.json"
+        }
+      ],
+      "env_path_prefix": [],
+      "claim_ceiling": "TEST_ENV_ONLY",
+      "host_authenticity_verified": false,
+      "license": "MIT",
+      "probe_path": "evidence/r11/toolchain/pytest-probe.json"
+    },
+    "git": {
+      "tool_id": "git",
+      "state": "ACTIVE",
+      "pin": "2.53.0",
+      "probe_ref": "evidence/r11/toolchain/git-probe.json",
+      "authorization_ref": "OWNER-AUTHORIZATION-2026-12-22-r13.md",
+      "readback_ref": "command:git --version",
+      "install_ref": "existing system git",
+      "consumed_by": [
+        "T86"
+      ],
+      "observed_version": "2.53.0",
+      "resolved_executable": "C:\\Program Files\\Git\\cmd\\git.EXE",
+      "executable_sha256": "da240fe9bc24895b3e04150a4990b8a6ff329ecabcd8f19684c2cc310da5ef3f",
+      "output_sha256": "2bfdb478bf1093a587b8e6306b25f57e6b8aed47bffe7e885f7b279768af4c42",
+      "returncode": 0,
+      "rollback_ref": "existing system runtime (no change)",
+      "consumption_ref": "evidence/r11/toolchain/git-consumer.json",
+      "consumer_receipts": [
+        {
+          "tool_id": "git",
+          "pin": "2.53.0",
+          "task_id": "T86",
+          "effect": "r11 working-tree inventory consumed by release gate",
+          "input_digest": "2bfdb478bf1093a587b8e6306b25f57e6b8aed47bffe7e885f7b279768af4c42",
+          "output_digest": "a52303953de16561859d9deb6c4532554dd581d3c1721de1a968c72ea84cdc82",
+          "receipt_ref": "evidence/r11/toolchain/git-consumer.json"
+        }
+      ],
+      "env_path_prefix": [],
+      "claim_ceiling": "TEST_ENV_ONLY",
+      "host_authenticity_verified": false,
+      "license": "GPL-2.0-only",
+      "probe_path": "evidence/r11/toolchain/git-probe.json"
+    }
+  },
+  "raw_index": {
+    "openspec": {
+      "probe_ref": "evidence/r11/toolchain/openspec-probe.json",
+      "output_sha256": "6d850e3ac42d0dd06bfdcce9151c1e6b40f4cf5272778f63eececea27c78f0b6",
+      "executable_sha256": "48d1892809ac34d21aed7b21b3fbf6d6a4273b34a6637215e02f2d8fcefcb38e"
+    },
+    "mise": {
+      "probe_ref": "evidence/r11/toolchain/mise-probe.json",
+      "output_sha256": "69811bf343ab6b5fc9fb408c590c5891741b7a49dc68db41a132f9439398b73c",
+      "executable_sha256": "d7f543f4e81e0e9eb1005ee196013663e12236841cc2fe4b2fb0ce43b7f474d6"
+    },
+    "rea": {
+      "probe_ref": "evidence/r11/toolchain/rea-probe.json",
+      "output_sha256": "ad3c32dcfae0ee254ef41e998442869bcf8342caf425113a377b642a80d38398",
+      "executable_sha256": "48d1892809ac34d21aed7b21b3fbf6d6a4273b34a6637215e02f2d8fcefcb38e"
+    },
+    "zizmor": {
+      "probe_ref": "evidence/r11/toolchain/zizmor-probe.json",
+      "output_sha256": "f90e9866cbe3fdafd6dee92280000496d6dea468f15df395f34014acc849ee1e",
+      "executable_sha256": "05216eb5936cd97e336b058af82459abf7696114f931960a189a8a9b4afa500e"
+    },
+    "node": {
+      "probe_ref": "evidence/r11/toolchain/node-probe.json",
+      "output_sha256": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
+      "executable_sha256": "48d1892809ac34d21aed7b21b3fbf6d6a4273b34a6637215e02f2d8fcefcb38e"
+    },
+    "python": {
+      "probe_ref": "evidence/r11/toolchain/python-probe.json",
+      "output_sha256": "bc470e08cfeae31ebc8be9f6a8b9e86e415842ad13f9afb19828ca2ac42e81b5",
+      "executable_sha256": "205f8cea948de2e4bd39bce7e15433c27bf7b2c95de4f9af6f09bad4c37f74c5"
+    },
+    "pytest": {
+      "probe_ref": "evidence/r11/toolchain/pytest-probe.json",
+      "output_sha256": "ef5a4d39b097310ed885c4a4dc78e963c7ef42c92ed56ab09571200962f53779",
+      "executable_sha256": "205f8cea948de2e4bd39bce7e15433c27bf7b2c95de4f9af6f09bad4c37f74c5"
+    },
+    "git": {
+      "probe_ref": "evidence/r11/toolchain/git-probe.json",
+      "output_sha256": "2bfdb478bf1093a587b8e6306b25f57e6b8aed47bffe7e885f7b279768af4c42",
+      "executable_sha256": "da240fe9bc24895b3e04150a4990b8a6ff329ecabcd8f19684c2cc310da5ef3f"
+    }
+  },
+  "errors": [],
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false
+}

@@ -1,0 +1,242 @@
+{
+  "schema_version": 1,
+  "kind": "AES_JOINT_PROFILE",
+  "profile": "aes-joint",
+  "status": "ACTIVE",
+  "product_version": "1.1.2",
+  "ambp_revision": "2026.12.26-r20-ckrs-0.9.0-fullstack-promotion",
+  "runtime": "V112_FULLSTACK_R20_CKRS_0_9_0_PROMOTION_LOCAL_TESTED",
+  "canonical_task_source": "existing-openspec-working-change",
+  "canonical_writer": "main",
+  "plugin_bindings": {
+    "pa-ases-blueprint-compiler": "0.6.1",
+    "pa-ases-fde-stack": "0.5.1",
+    "ckrs": "0.9.0"
+  },
+  "ckrs_plugin_tree_sha256": "7ed12f868107d82673d44a333c0cb4d9a499a3e1efd0271f8bdeaf365e2236aa",
+  "ckrs_plugin_tree_lf_sha256": "7ed12f868107d82673d44a333c0cb4d9a499a3e1efd0271f8bdeaf365e2236aa",
+  "max_delivery_rounds": 3,
+  "early_stop_on_acceptance": true,
+  "reset_rounds_on_resume": false,
+  "max_same_root_cause_strategies": 2,
+  "lanes": {
+    "shared_max_active_children": 3,
+    "ckrs_full_min_readonly_lanes": 2,
+    "ckrs_full_max_readonly_lanes": 4,
+    "require_disjoint_write_scope": true,
+    "require_worktree_isolation_for_multi_lane": true,
+    "python_threads_never_count_as_lanes": true,
+    "allowed_roles": [
+      "researcher",
+      "implementer",
+      "reviewer",
+      "verifier_readonly"
+    ]
+  },
+  "activation": {
+    "require_goal_card_for_modes": [
+      "M2",
+      "M3",
+      "M4"
+    ],
+    "require_execplan_for_modes": [
+      "M1",
+      "M2",
+      "M3",
+      "M4"
+    ],
+    "require_host_receipt_for_modes": [
+      "M2",
+      "M3",
+      "M4"
+    ],
+    "require_ckrs_gate_when_ckrs_full": true,
+    "require_single_lane_reason": true,
+    "allow_portable_execplan_fallback": true,
+    "portable_fallback_blocks_mode": [
+      "M3_strict_native_claim"
+    ],
+    "missing_subagent_or_isolation": "BLOCKED_HOST_CAPABILITY",
+    "missing_native_plan": "PORTABLE_EXECPLAN_FALLBACK_LIMITED",
+    "require_lane_matrix_for_modes": [
+      "M1",
+      "M2",
+      "M3",
+      "M4"
+    ]
+  },
+  "budget": {
+    "tasks_max": 12,
+    "wall_seconds_max": 3600,
+    "tokens": "NOT_MEASURED_UNLESS_HOST_RECEIPT",
+    "missing_telemetry_value": null,
+    "ckrs_hard_caps_scope": "CLI_CALL_COUNTERS_ONLY"
+  },
+  "release_separate": true,
+  "allow_unapproved_effects": false,
+  "unknown_effect_policy": "BLOCK_RECONCILE",
+  "modes": {
+    "M0": {
+      "description": "native direct / atomic (no PA-ASES required)",
+      "pa_ases_required": false,
+      "ckrs_full_allowed": false
+    },
+    "M1": {
+      "description": "thin single-lane posthoc",
+      "pa_ases_required": true,
+      "ckrs_full_allowed": false
+    },
+    "M2": {
+      "description": "adaptive cross-core disjoint slices",
+      "pa_ases_required": true,
+      "ckrs_full_allowed": true
+    },
+    "M3": {
+      "description": "assured strict high-risk / cross-file / full",
+      "pa_ases_required": true,
+      "ckrs_full_allowed": true
+    },
+    "M4": {
+      "description": "isolated CEE evaluation",
+      "pa_ases_required": false,
+      "ckrs_full_allowed": true
+    }
+  },
+  "claim_status": {
+    "native_plan_e2e": "LIMITED_LOCAL_RAW_WITHOUT_HOST_ATTESTATION",
+    "formal_release": "RELEASED_V1_1_2_AMBP_R20_MAIN_LOCAL_TEST_ENV_ONLY"
+  },
+  "vnext_runtime": {
+    "schema_version": 1,
+    "enabled": true,
+    "engine": "thin-control-plane-v1.1.2-r20",
+    "contract_schema": "core/contracts/aes-vnext.schema.json",
+    "runtime_status": "V112_FULLSTACK_R20_CKRS_0_9_0_PROMOTION_LOCAL_TESTED"
+  },
+  "release_status": "RELEASED_V1_1_2_AMBP_R20_MAIN_LOCAL_TEST_ENV_ONLY",
+  "release_tag": "v1.1.2",
+  "ambp_status": "AMBP_R20_CKRS_090_FULLSTACK_PROMOTION",
+  "r2_p8_status": "IMPLEMENTED_LOCAL_TESTED",
+  "purpose": {
+    "id": "PERSONAL_PRIVATE_COMMUNITY",
+    "label_zh": "單一非工程背景 Owner、個人及經授權私人社群",
+    "governance": "ADVISORY_NONBLOCKING_UNLESS_SAFETY_OR_SCOPE_CHANGE"
+  },
+  "nonblocking": [
+    "OWNER_WORK_LICENSE_SELECTION",
+    "EXTERNAL_INDEPENDENT_EVALUATION",
+    "J5_HOST_SIGNATURE"
+  ],
+  "capability_routing": {
+    "enabled": true,
+    "require_all_considered": true,
+    "statuses": [
+      "INVOKED",
+      "NOT_TRIGGERED",
+      "BLOCKED",
+      "SKIPPED_BY_POLICY"
+    ],
+    "registry_size": 14,
+    "orphan_output_is_defect": true,
+    "triggered_authorized_must_invoke": true
+  },
+  "tool_realization": {
+    "policies": [
+      "REQUIRED_BOOTSTRAP",
+      "BEFORE_USE",
+      "CONDITIONAL_JIT",
+      "OPTIONAL",
+      "NATIVE_PROVIDED",
+      "METHOD_ONLY",
+      "EXTERNAL_HOLD"
+    ],
+    "states": [
+      "RESOLVED",
+      "INSTALLED",
+      "WIRED",
+      "QUALIFIED",
+      "INTEGRATED",
+      "ACTIVE",
+      "CONSUMED"
+    ],
+    "require_dag_deadline": true,
+    "sbb_side_effect_free": true
+  },
+  "closure": {
+    "contract": "AES_RCC_CLOSURE_CONTRACT",
+    "r8_baseline_requirements": 48,
+    "r9_cohort": [
+      "REQ-AES-049",
+      "REQ-AES-060"
+    ],
+    "require_task_and_case": true,
+    "claim_ceiling": "STRUCTURAL_PASS_ONLY",
+    "r10_cohort": [
+      "REQ-AES-061",
+      "REQ-AES-072"
+    ],
+    "r11_cohort": [
+      "REQ-AES-073",
+      "REQ-AES-092"
+    ],
+    "r12_cohort": [
+      "REQ-AES-093",
+      "REQ-AES-106"
+    ],
+    "r14_cohort": [
+      "REQ-AES-107",
+      "REQ-AES-130"
+    ]
+  },
+  "toolchain": {
+    "registry": "core/toolchains/r14-toolchain.json",
+    "required_tools": [
+      "openspec",
+      "mise",
+      "rea",
+      "zizmor",
+      "node",
+      "python",
+      "pytest",
+      "git"
+    ],
+    "all_required": "QUALIFIED_ACTIVE_CONSUMED"
+  },
+  "real_defect_edl": {
+    "baseline_commit": "ac2994816846746378360077c1d4344172d4bd86",
+    "report": "evidence/r14/dogfood/edl-r14-report.json",
+    "status": "IMPROVED",
+    "defects": [
+      "D7",
+      "D8"
+    ]
+  },
+  "ckrs_product_pin": {
+    "version": "0.9.0",
+    "tree_sha256": "7ed12f868107d82673d44a333c0cb4d9a499a3e1efd0271f8bdeaf365e2236aa"
+  },
+  "ckrs_mounted_plugin_tree_sha256": "7ed12f868107d82673d44a333c0cb4d9a499a3e1efd0271f8bdeaf365e2236aa",
+  "cee_claim": "DESCRIPTIVE_ONLY",
+  "full_scope": {
+    "fsoc": "AMBP/r20/full_scope/scope.json",
+    "oracle_lock": "AMBP/r20/full_scope/oracle-lock.json",
+    "ledger": "evidence/r20/full-scope/ledger.json",
+    "fsar_review": "evidence/r20/full-scope/fsar-review.json",
+    "acceptance_result": "evidence/r20/full-scope/acceptance-result.json",
+    "authority": "AMBP/r20/OWNER-AUTHORIZATION-2026-12-26.md",
+    "claim_ceiling": "TEST_ENV_ONLY"
+  },
+  "historical_baseline": {
+    "product_version": "1.0.0",
+    "ambp_revision": "2026.12.23-r14",
+    "plugin_bindings": {
+      "pa-ases-blueprint-compiler": "0.5.0",
+      "pa-ases-fde-stack": "0.4.0",
+      "ckrs": "0.7.0"
+    },
+    "ckrs_plugin_tree_sha256": "266f35a8d579ba48bb667f7e7101d6f627ef1852d0e895259edb031995924f7b",
+    "ckrs_plugin_tree_lf_sha256": "4d208cb9c9727dde6f000047b45cd070e6734855ac3a8ed510937aa536aaa2bb",
+    "r14_toolchain": "core/toolchains/r14-toolchain.json",
+    "immutable": true
+  }
+}

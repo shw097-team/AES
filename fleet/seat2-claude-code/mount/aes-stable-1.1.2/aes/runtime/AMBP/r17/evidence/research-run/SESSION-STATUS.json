@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "kind": "AES_AMBP_R16_SESSION_STATUS",
+  "status": "COMPLETE",
+  "revision": "2026.12.24-r16-fullstack-intent-fidelity-construction",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "generated_at_utc": "2026-12-24T12:27:10.902564+00:00",
+  "counts": {
+    "requirements": 156,
+    "dag": 235,
+    "acceptance": 306,
+    "legacy": [
+      130,
+      208,
+      228
+    ],
+    "r15": [
+      16,
+      17,
+      48
+    ],
+    "r16_rca": [
+      10,
+      10,
+      30
+    ],
+    "new_acceptance_planned": 78,
+    "oracle_cases": 78,
+    "construction_crs": 26,
+    "tools": 229,
+    "adr": 30
+  },
+  "digests": {
+    "bundle": "b4a59d9a30fbee5350e31cd1520eb36202068e0f693c3e6b8582017bd5a55235",
+    "content": "9b52043b4ee376b143cc1b38de8412970cb0aaf1f38852877c994299e187fb72",
+    "scope": "39bd0ee8f1169251ab8c1bbee0d49d84b9bdf39fee8959aa05b6f3425b3a33fe",
+    "oracle": "804980a41ca6b304abf8b0568aa1f77bb9aca4999716c9656022863e79da8de9",
+    "self_check_receipt": "65f015f362903f1fd18ddc67baa4f40b6791780c14ba9203805416fd254be024",
+    "negative_receipt": "899c6f42212f09d1ceeaa1f5f8d66562961db30c13ec8300cb9dd5b5a37ed885",
+    "owner_anchors": "5ccaf639aa11767a80717df6c8dce85e9cabdd81e25af283e518a94d4907a1ec"
+  },
+  "checks": {
+    "self_check_8_of_8": "PASS",
+    "negative_mutants": "21/21 rejected",
+    "pytest": "3 passed",
+    "full_scope_build": "exit 0",
+    "secret_scan": {
+      "files_scanned": 75,
+      "credential_value_hits": 0,
+      "credential_pattern_hits": 0
+    }
+  },
+  "review": {
+    "r1": {
+      "path": "lanes/reviewer/review.json",
+      "verdict": "REJECT",
+      "blocking": 3,
+      "nonblocking": 1
+    },
+    "r2": {
+      "path": "lanes/reviewer-r2/review.json",
+      "reviewer": "Carver (fresh independent)",
+      "verdict": "ACCEPT",
+      "blocking": 0,
+      "nonblocking": 1,
+      "resolved": [
+        "B1",
+        "B2",
+        "B3",
+        "N1"
+      ],
+      "residual": [
+        "N2: descriptive text still says 12 negative mutants (actual 21); doc-only, fix at next rebuild"
+      ]
+    }
+  },
+  "git": {
+    "repo": "workstreams/r16ws/AES",
+    "branch": "ambp-r16-20261224",
+    "base_commit": "1d64a46b44dab13e8d39b055da4b687a591efa10",
+    "commit": "4ddb4dd04b4e2b8c852d791ea9f3072bff4b0789",
+    "tree": "c0ce6be566a4ddabb8d07962b1b65bd1f880ab72",
+    "remote": "https://github.com/shw097-team/AES.git",
+    "remote_branch_head": "4ddb4dd04b4e2b8c852d791ea9f3072bff4b0789",
+    "remote_main_observed": "e1b0f5642c3e38be654b698c833f970c558f44f8",
+    "pushed_refspecs": [
+      "HEAD:refs/heads/ambp-r16-20261224"
+    ],
+    "push_main": false
+  },
+  "push": {
+    "ok": true,
+    "exit_code": 0,
+    "push_result": "lanes/push/push-result.json"
+  },
+  "readback": {
+    "ok": true,
+    "branch_matches": true,
+    "main_matches": false,
+    "observed_at_utc": "2026-12-24T12:25:30.684657+00:00",
+    "path": "lanes/push/remote-readback.json"
+  },
+  "tasks": {
+    "T01": "DONE",
+    "T02": "DONE",
+    "T03": "DONE",
+    "T04": "DONE",
+    "T05": "DONE",
+    "T06": "DONE",
+    "T07": "DONE",
+    "T08": "DONE",
+    "T09": "DONE"
+  },
+  "artifacts": [
+    "AMBP/r16/",
+    "research/aes-ambp-r16-upgrade-2026-12-24/CLOSEOUT.md",
+    "research/aes-ambp-r16-upgrade-2026-12-24/HANDOFF.md",
+    "research/aes-ambp-r16-upgrade-2026-12-24/delivery-manifest.json"
+  ],
+  "promotion_audit": {
+    "status": "COMPLETE",
+    "reviewed_core_commit": "4ddb4dd04b4e2b8c852d791ea9f3072bff4b0789",
+    "construction_baseline_ready": true,
+    "pushed_branch": "ambp-r16-20261224",
+    "merged_to_main": false,
+    "main_head_observed": "e1b0f5642c3e38be654b698c833f970c558f44f8",
+    "main_not_merged_reason": "Owner authorization covers additive AMBP r16 construction baseline + push/readback only; merging main would alter sealed v1.0.0 loop1 r2 subject/DELIVERY-MANIFEST/final-gate/release evidence and is outside scope.",
+    "canonical_local_deliverable": "research/aes-ambp-r16-upgrade-2026-12-24/deliverable/AMBP/r16/",
+    "support_files": [
+      "deliverable/support/src/aes/full_scope.py",
+      "deliverable/support/v1/tests/test_ambp_r16_upgrade.py"
+    ],
+    "layers": {
+      "canonical_deliverable": "deliverable/AMBP/r16 + deliverable/support",
+      "evidence": "lanes/, reviewer/, reviewer-r2/, lanes/push/ (retained)",
+      "archive_or_candidate": "none for r16; archive/session-closeout-2026-12-24-loop1-r2 only preserves prior session docs"
+    },
+    "final_evidence_commit": "branch head after T09 evidence-only follow-up; see delivery/remote-readback.json and workspace-root FINAL-REMOTE-READBACK-2026-12-24-r16.json"
+  },
+  "hygiene": {
+    "tmp_removed": [
+      "tmp/r16-pytest (2 files, 10193 bytes)",
+      "tmp/r16-pytest-recheck (removed after recheck)"
+    ],
+    "retained_validation_worktrees": [
+      "workstreams/r16ws/AES (branch ambp-r16-20261224)",
+      "workstreams/r16ws/AES-CKRS (detached 426ca61 snapshot required by r16 validator sibling-scope check)",
+      "workstreams/r16ws/AES-PA-ASES (detached da459e5 snapshot required by r16 validator sibling-scope check)"
+    ],
+    "note": "Detached child snapshots were initially removed then restored because aes.v1_audit.validate_v1_write_scopes resolves sibling child repos relative to repo parent; they are retained required validation fixtures, clean and at pinned commits.",
+    "no_pycache_or_pyc_in_r16_paths": true,
+    "previous_top_level_docs_archived_to": "archive/session-closeout-2026-12-24-loop1-r2"
+  },
+  "updated_at_utc": "2026-12-24T12:41:10.053820+00:00"
+}

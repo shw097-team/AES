@@ -1,0 +1,325 @@
+exit=3
+stdout={
+  "ok": false,
+  "static_ok": true,
+  "live_ready": false,
+  "live_status": "BLOCKED_OWNER_MUST_OPEN",
+  "checks": [
+    {
+      "id": "observed_orca_cli_version",
+      "ok": true,
+      "severity": "required",
+      "detail": "evidence/sources/observed-orca-cli-version.txt -> '1.4.321' (expected '1.4.321')"
+    },
+    {
+      "id": "observed_orca_status_parsed",
+      "ok": true,
+      "severity": "required",
+      "detail": "evidence/sources/observed-orca-status.json ok=True, id='local-status'"
+    },
+    {
+      "id": "observed_orca_app_running",
+      "ok": true,
+      "severity": "informational",
+      "detail": "observed app.running=False, runtime.state='not_running', runtime.reachable=False -> live_status=BLOCKED_OWNER_MUST_OPEN"
+    },
+    {
+      "id": "observed_tooling_orca_version_info",
+      "ok": true,
+      "severity": "informational",
+      "detail": "evidence/sources/observed-tooling.json orca_cli_version='1.4.321'; cli version file='1.4.321'"
+    },
+    {
+      "id": "profile_json_loaded",
+      "ok": true,
+      "severity": "required",
+      "detail": "parsed seat2-readonly.profile.json as a JSON object"
+    },
+    {
+      "id": "schema_version",
+      "ok": true,
+      "severity": "required",
+      "detail": "schema_version='1.0.0' (expected a semver string such as '1.0.0')"
+    },
+    {
+      "id": "kind",
+      "ok": true,
+      "severity": "required",
+      "detail": "kind='ORCA_SEAT2_READONLY_WORKER_PROFILE' (expected 'ORCA_SEAT2_READONLY_WORKER_PROFILE')"
+    },
+    {
+      "id": "seat_id",
+      "ok": true,
+      "severity": "required",
+      "detail": "seat_id='seat2-claude-code' (expected 'seat2-claude-code')"
+    },
+    {
+      "id": "target_agent_id",
+      "ok": true,
+      "severity": "required",
+      "detail": "target_agent_id='claude' (expected 'claude')"
+    },
+    {
+      "id": "orca_version_pinned",
+      "ok": true,
+      "severity": "required",
+      "detail": "orca_version_pinned='1.4.321' (expected '1.4.321')"
+    },
+    {
+      "id": "orca_version_pinned_matches_observed_cli",
+      "ok": true,
+      "severity": "required",
+      "detail": "profile pin='1.4.321'; observed CLI evidence='1.4.321'; expected='1.4.321'"
+    },
+    {
+      "id": "pinned_model_id",
+      "ok": true,
+      "severity": "required",
+      "detail": "pinned_model.id='deepseek-v4.1-flash' (expected 'deepseek-v4.1-flash')"
+    },
+    {
+      "id": "pinned_model_canonical_id",
+      "ok": true,
+      "severity": "required",
+      "detail": "pinned_model.canonical_id='deepseek/deepseek-v4.1-flash-1214' (expected 'deepseek/deepseek-v4.1-flash-1214')"
+    },
+    {
+      "id": "permissions_present",
+      "ok": true,
+      "severity": "required",
+      "detail": "permissions object present"
+    },
+    {
+      "id": "permissions_manual_default",
+      "ok": true,
+      "severity": "required",
+      "detail": "permissions.agent_permission_default='Manual' (expected exact 'Manual')"
+    },
+    {
+      "id": "permissions_allow_yolo_false",
+      "ok": true,
+      "severity": "required",
+      "detail": "permissions.allow_yolo=False (must be false)"
+    },
+    {
+      "id": "permissions_allow_auto_permission_false",
+      "ok": true,
+      "severity": "required",
+      "detail": "permissions.allow_auto_permission=False (must be false)"
+    },
+    {
+      "id": "permissions_allow_permission_bypass_flags_false",
+      "ok": true,
+      "severity": "required",
+      "detail": "permissions.allow_permission_bypass_flags=False (must be false)"
+    },
+    {
+      "id": "permissions_let_coordinators_approve_false",
+      "ok": true,
+      "severity": "required",
+      "detail": "permissions.let_coordinators_approve=False (must be false)"
+    },
+    {
+      "id": "permissions_coordinator_approval_false",
+      "ok": true,
+      "severity": "required",
+      "detail": "permissions.coordinator_approval=False (must be false)"
+    },
+    {
+      "id": "permissions_nested_worker_max_depth_le_1",
+      "ok": true,
+      "severity": "required",
+      "detail": "permissions.nested_worker_max_depth=1 (integer <= 1 required; profile pins 1)"
+    },
+    {
+      "id": "permissions_requires_owner_open_true",
+      "ok": true,
+      "severity": "required",
+      "detail": "permissions.requires_owner_open=True (must be true)"
+    },
+    {
+      "id": "telemetry_env_DO_NOT_TRACK",
+      "ok": true,
+      "severity": "required",
+      "detail": "telemetry.env.DO_NOT_TRACK='1' (expected '1')"
+    },
+    {
+      "id": "telemetry_env_ORCA_TELEMETRY_DISABLED",
+      "ok": true,
+      "severity": "required",
+      "detail": "telemetry.env.ORCA_TELEMETRY_DISABLED='1' (expected '1')"
+    },
+    {
+      "id": "telemetry_opt_out_true",
+      "ok": true,
+      "severity": "required",
+      "detail": "telemetry.opt_out=True (must be true)"
+    },
+    {
+      "id": "launch_present",
+      "ok": true,
+      "severity": "required",
+      "detail": "launch object present"
+    },
+    {
+      "id": "launch_command_relative_to_seat",
+      "ok": true,
+      "severity": "required",
+      "detail": "launch.command='..\\\\claude\\\\claude-seat2.ps1' resolves to 'c:\\\\projects\\\\agent_workspace\\\\aes_workspace\\\\fleet\\\\seat2-claude-code\\\\claude\\\\claude-seat2.ps1'; expected seat wrapper 'c:\\\\projects\\\\agent_workspace\\\\aes_workspace\\\\fleet\\\\seat2-claude-code\\\\claude\\\\claude-seat2.ps1'"
+    },
+    {
+      "id": "launch_readonly_flag_present",
+      "ok": true,
+      "severity": "required",
+      "detail": "launch.arguments=['-ReadOnly', '--tools', 'Read'] (must include '-ReadOnly' for the read-only Claude profile)"
+    },
+    {
+      "id": "launch_arguments_allowlist",
+      "ok": true,
+      "severity": "required",
+      "detail": "launch.arguments=['-ReadOnly', '--tools', 'Read']; allowed tokens=['--tools', '-ReadOnly', 'Read']; unexpected=[]; structural=[]"
+    },
+    {
+      "id": "launch_tools_flag_read_only",
+      "ok": true,
+      "severity": "required",
+      "detail": "launch.arguments=['-ReadOnly', '--tools', 'Read'] must contain '--tools Read' so Claude Code's built-in tool surface is narrowed to Read only (the claude-seat2 wrapper forwards it unchanged)"
+    },
+    {
+      "id": "launch_env_present",
+      "ok": true,
+      "severity": "required",
+      "detail": "launch.env keys=['DO_NOT_TRACK', 'ORCA_TELEMETRY_DISABLED']"
+    },
+    {
+      "id": "launch_env_keys_allowlist",
+      "ok": true,
+      "severity": "required",
+      "detail": "launch.env allowed non-secret keys=['DO_NOT_TRACK', 'ORCA_TELEMETRY_DISABLED']; unexpected=[]"
+    },
+    {
+      "id": "launch_env_has_no_secret_key",
+      "ok": true,
+      "severity": "required",
+      "detail": "launch.env must not define OPENCODE_API_KEY; it is inherited by name only, never stored"
+    },
+    {
+      "id": "launch_env_DO_NOT_TRACK",
+      "ok": true,
+      "severity": "required",
+      "detail": "launch.env.DO_NOT_TRACK='1' (expected '1')"
+    },
+    {
+      "id": "launch_env_ORCA_TELEMETRY_DISABLED",
+      "ok": true,
+      "severity": "required",
+      "detail": "launch.env.ORCA_TELEMETRY_DISABLED='1' (expected '1')"
+    },
+    {
+      "id": "launch_env_inherit_names_only",
+      "ok": true,
+      "severity": "required",
+      "detail": "launch.env_inherit_from_host=['OPENCODE_API_KEY']; names only, must include 'OPENCODE_API_KEY' and nothing else"
+    },
+    {
+      "id": "launch_secret_source_env_only",
+      "ok": true,
+      "severity": "required",
+      "detail": "launch.secret_source='env:OPENCODE_API_KEY'; must be an env-only reference equal to 'env:OPENCODE_API_KEY' (file/plaintext/command sources are rejected)"
+    },
+    {
+      "id": "launch_permission_bypass_args_empty",
+      "ok": true,
+      "severity": "required",
+      "detail": "launch.permission_bypass_args=[] (must be an empty list)"
+    },
+    {
+      "id": "launch_no_yolo_or_bypass_flags",
+      "ok": true,
+      "severity": "required",
+      "detail": "scanned every string under $.launch (command, arguments, env keys/values, notes) for yolo/bypass/auto-approval markers; hits: none"
+    },
+    {
+      "id": "tools_allowed_subset_readonly",
+      "ok": true,
+      "severity": "required",
+      "detail": "launch.allowed_tools=['Read']; must be a non-empty subset of ['Read']"
+    },
+    {
+      "id": "tools_denied_required_present",
+      "ok": true,
+      "severity": "required",
+      "detail": "launch.denied_tools=['Edit', 'Write', 'NotebookEdit', 'MultiEdit', 'Bash', 'BashOutput', 'KillShell', 'WebFetch', 'WebSearch', 'Task', 'Agent']; missing required=[]"
+    },
+    {
+      "id": "tools_allowed_denied_disjoint",
+      "ok": true,
+      "severity": "required",
+      "detail": "allowed/denied overlap=[] (must be empty)"
+    },
+    {
+      "id": "launch_isolated_worktree_true",
+      "ok": true,
+      "severity": "required",
+      "detail": "launch.isolated_worktree=True (must be true)"
+    },
+    {
+      "id": "launch_write_scope_none",
+      "ok": true,
+      "severity": "required",
+      "detail": "launch.write_scope='none', write_scope_paths=[] (expected 'none' and [])"
+    },
+    {
+      "id": "live_status_matches_observation",
+      "ok": true,
+      "severity": "required",
+      "detail": "profile.live_status.status='BLOCKED_OWNER_MUST_OPEN'; computed from evidence='BLOCKED_OWNER_MUST_OPEN'"
+    },
+    {
+      "id": "live_status_reason_present",
+      "ok": true,
+      "severity": "required",
+      "detail": "profile.live_status.reason present"
+    },
+    {
+      "id": "live_status_not_claimed_applied",
+      "ok": true,
+      "severity": "required",
+      "detail": "profile.live_status.applied_to_orca=False, live_ready=False (both must be false)"
+    },
+    {
+      "id": "live_status_observed_values_match_evidence",
+      "ok": true,
+      "severity": "required",
+      "detail": "profile observed_app_running=False, observed_runtime_state='not_running', observed_runtime_reachable=False; evidence app.running=False, state='not_running', reachable=False"
+    },
+    {
+      "id": "cited_evidence_sources_exist",
+      "ok": true,
+      "severity": "required",
+      "detail": "checked 8 seat-relative evidence references; missing/invalid=[]"
+    },
+    {
+      "id": "profile_no_secret_like_values",
+      "ok": true,
+      "severity": "required",
+      "detail": "scanned 146 strings for oc_sk_ keys, bearer tokens and sk- API keys; hits: none"
+    },
+    {
+      "id": "wrapper_script_present_info",
+      "ok": true,
+      "severity": "informational",
+      "detail": "claude/claude-seat2.ps1 present=True (sibling T1 deliverable; absence does not invalidate the static profile)"
+    },
+    {
+      "id": "require_live_gate",
+      "ok": false,
+      "severity": "gate",
+      "detail": "BLOCKED_OWNER_MUST_OPEN: Orca desktop app is not running (observed result.app.running=false; runtime.state='not_running', runtime.reachable=False). Owner must open Orca before the profile can be applied and worker-start verified; this validator does not launch, focus or modify Orca."
+    }
+  ],
+  "errors": []
+}
+
+stderr=BLOCKED (BLOCKED_OWNER_MUST_OPEN): Orca desktop app is not running (observed result.app.running=false; runtime.state='not_running', runtime.reachable=False). Owner must open Orca before the profile can be applied and worker-start verified; this validator does not launch, focus or modify Orca.
+

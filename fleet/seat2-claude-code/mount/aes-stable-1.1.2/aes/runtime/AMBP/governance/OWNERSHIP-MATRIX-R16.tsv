@@ -1,0 +1,11 @@
+capability	owner	owner_repo	canonical_path	consumers	import_boundary
+cee_v1	AES	AES	src/aes/cee_v1.py	AES:stages_v1;AES:governance_v1	child_may_import_aes=false
+jit_v1	AES	AES	src/aes/jit_v1.py	AES:stages_v1;AES:prefab_v1	child_may_import_aes=false
+prefab_v1	AES	AES	src/aes/prefab_v1.py	AES:jit_v1	child_may_import_aes=false
+oirp_v1	PA-ASES Owner	AES-PA-ASES	../AES-PA-ASES/src/pa_ases/oirp_v1.py	AES:intent_binding_v1;AES-CKRS:knowledge_v1	child_may_import_aes=false
+compiler_v1	PA-ASES Owner	AES-PA-ASES	../AES-PA-ASES/src/pa_ases/compiler_v1.py	AES:compiler_v1;AES:full_scope	child_may_import_aes=false
+sbb_v1	PA-ASES Owner	AES-PA-ASES	../AES-PA-ASES/src/pa_ases/sbb_v1.py	AES:sbb_v1;AES:v1_audit	child_may_import_aes=false
+fde_v1	PA-ASES Owner	AES-PA-ASES	../AES-PA-ASES/src/pa_ases/fde_v1.py	AES:fde_v1;AES:stages_v1	child_may_import_aes=false
+assure_v1	PA-ASES Owner	AES-PA-ASES	../AES-PA-ASES/src/pa_ases/assure_v1.py	AES:trust_anchors;AES:evidence_v1	child_may_import_aes=false
+delivery_v1	PA-ASES Owner	AES-PA-ASES	../AES-PA-ASES/src/pa_ases/delivery_v1.py	AES:delivery_v1;AES:cli	child_may_import_aes=false
+knowledge_v1	CKRS Owner	AES-CKRS	../AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/knowledge_v1.py	AES:knowledge_v1;CKRS:knowledge_cli	child_may_import_aes=false

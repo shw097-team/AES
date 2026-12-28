@@ -1,0 +1,652 @@
+{
+  "schema_version": 1,
+  "kind": "AMBP_R20_GAP_REGISTER",
+  "revision": "2026.12.26-r20-ckrs-0.9.0-fullstack-promotion",
+  "ok": true,
+  "finding_count": 37,
+  "findings": [
+    {
+      "id": "LA-001",
+      "severity": "critical",
+      "title": "Accepted cache 0.9.0 fails the runtime version contract",
+      "evidence": [
+        "Cache plugin.json:4 has version 0.9.0",
+        "Cache scripts/ckrs_runtime/__init__.py:3 has __version__ = 0.8.1",
+        "Canonical plugin-dist/ckrs/scripts/ckrs_runtime/builtin.py:67-81 enforces runtime __version__ == plugin.json version and raises RUNTIME_VERSION_MISMATCH",
+        "Observed read-only CLI run: python -B cache/scripts/ckrs.py version -> exit 2, ok=false, code=RUNTIME_VERSION_MISMATCH, runtime_version=0.8.1, manifest_version=0.9.0",
+        "Observed cache capabilities command fails with the same RUNTIME_VERSION_MISMATCH"
+      ],
+      "expected": "For 0.9.0, runtime __version__, plugin.json version, CLI version/capabilities outputs and package identity must all agree on 0.9.0.",
+      "observed": "The cache reports manifest version 0.9.0 but runtime version 0.8.1 and fails closed; the cache cannot run its version/capabilities entrypoints.",
+      "recommendation": "Do not promote or package the cache as-is. Set canonical plugin-dist/ckrs/scripts/ckrs_runtime/__init__.py to 0.9.0 (the concurrent Main edit has begun this), rebuild the canonical package, verify extracted CLI version/capabilities exit 0 with 0.9.0, and reinstall via official CLI from the new package; do not hand-edit the cache.",
+      "lane": "lane_a_ckrs",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_a_ckrs/Lane_A_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LA-002",
+      "severity": "high",
+      "title": "Cache 0.9.0 is a metadata-only, internally stale variant of canonical 0.8.1",
+      "evidence": [
+        "Comparison of C:\\Users\\user\\.codex\\plugins\\cache\\created-by-me-remote\\ckrs\\0.9.0 against AES-CKRS/plugin-dist/ckrs: 57 identical non-test files, 1 modified file, 1 cache-only file, 11 dist-only test/fixture files",
+        "Only modified path: plugin.json (cache version 0.9.0/displayName CKRS_0.8.1 vs dist 0.8.1/displayName CKRS; buildRevision r19-20261226 in both)",
+        "Cache-only .codex-plugin/plugin.json (1153 bytes, SHA-256 d4d5e2e1...) is a generated wrapper; displayName CKRS_0.8.1, version 0.9.0",
+        "Cache README.md is byte-identical to plugin-dist/ckrs/README.md (SHA-256 b23b7de5...) and still declares Version 0.8.1 / HOLD_NO_RELEASE at lines 3-10 and receipts at 117-121",
+        "Cache has 0 tests; plugin-dist has 11 test/fixture files",
+        "Cache skills/research/references/handoff/ckrs_module.py:220,225 still allows only 0.5.2/0.6.0/0.7.0/0.8.0/0.8.1, so 0.9.0 aes-handoff would fail with CKRS_VERSION_UNSUPPORTED"
+      ],
+      "expected": "A canonical 0.9.0 package must have consistent version/displayName/docs, runtime allowlist support, no generated .codex-plugin inside plugin-dist, and a documented substantive delta.",
+      "observed": "No runtime/code behavior differs between cache 0.9.0 and canonical 0.8.1; displayName, README, package identity and handoff allowlist are stale; cache contains a generated host projection and no tests.",
+      "recommendation": "Treat 0.9.0 as the promotion of the accepted r19 runtime over main 0.8.0/last tagged 0.7.0, not as a new runtime feature over 0.8.1. Reconcile from AES-CKRS/plugin-dist/ckrs, set displayName to CKRS (not CKRS_0.8.1), update runtime __version__, README and handoff allowlist, never copy .codex-plugin, and document the honest delta.",
+      "lane": "lane_a_ckrs",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_a_ckrs/Lane_A_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LA-003",
+      "severity": "high",
+      "title": "No canonical CKRS 0.9.0 commit/ref/tag/release exists; 0.8.1 is only an unmerged branch and there is no Git remote",
+      "evidence": [
+        "AES-CKRS HEAD 796fb8a on ambp-r19-audit-remediation-20261226; main d67f214 contains 0.8.0 (plugin.json version 0.8.0, buildRevision r17-20261225)",
+        "git merge-base --is-ancestor HEAD main exits 1; branch containing HEAD is only ambp-r19-audit-remediation-20261226",
+        "No refs/tags v0.8.0, v0.8.1 or v0.9.0 exist; last CKRS tags are v0.7.0 and v0.7.0-loop1-20261224 plus older tags",
+        "git remote -v is empty; no stash; rev-list --all grep for 0.9.0 returned no matches; unreachable commits inspected are older 0.2-0.5 work",
+        "Workspace search found no other CKRS 0.9.0 plugin tree/ZIP; created-by-me-remote/ckrs contains only cache version 0.9.0"
+      ],
+      "expected": "Promotion requires canonical 0.9.0 source commit, local main pointing at release commit, annotated v0.9.0 tag, release artifacts and remote readback when a remote is configured.",
+      "observed": "0.9.0 exists only as read-only cache metadata plus uncommitted partial Main edits; 0.8.1 is unmerged/untagged; no remote exists in AES-CKRS so remote publication cannot currently occur.",
+      "recommendation": "Commit canonical 0.9.0 source C1, build/commit artifacts C2, fast-forward main to C2 and create annotated v0.9.0 on the release commit. Main must configure/use the authorized GitHub remote in memory or record the remote blocker; do not claim remote publication/readback until actually performed.",
+      "lane": "lane_a_ckrs",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_a_ckrs/Lane_A_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LA-004",
+      "severity": "high",
+      "title": "Release builder and verifier force HOLD_NO_RELEASE/NONE while Owner authorizes promotion; concurrent edit now prematurely claims MAIN/tag publication",
+      "evidence": [
+        "Baseline scripts/build_release.py:14-15,41,251,277,312-314,338,368 hardcode RELEASE_STATUS=HOLD_NO_RELEASE, release_grant=NONE, release_tag_published=false, remote_published=false",
+        "Baseline scripts/build_release.py:540-547 verify_receipt rejects any release_status other than HOLD_NO_RELEASE and rejects remote_published != false",
+        "Baseline tests/integration/test_release_identity.py:97-99,177,201,320-323 assert HOLD/NONE/remote false",
+        "Current uncommitted diff sets RELEASE_STATUS=RELEASED_CKRS_0_9_0_MAIN_LOCAL_TEST_ENV_ONLY and release_grant=OWNER_AUTHORIZED_2026-12-26, but at 15:19:26+08 HEAD is still on ambp-r19-audit-remediation-20261226, main is d67f214, no v0.9.0 tag exists, and build_release.py:314 sets release_tag_published=True"
+      ],
+      "expected": "Owner-authorized promotion must be representable honestly while retaining claim_ceiling TEST_ENV_ONLY and host_authenticity_verified=false; publication claims must match actual local tag/main and remote readback state.",
+      "observed": "Baseline forces HOLD and blocks legitimate release status; concurrent edit claims MAIN and tag published before actual main merge/tag/remote exists, and remote_published remains false.",
+      "recommendation": "Use explicit truthful release state (e.g. FORMAL_RELEASED_PRIMARY or documented Owner-authorized label) with an authorization reference; keep pre-push receipt release_tag_published=false and remote_published=false until actual events, then produce a separate post-push publication/readback receipt. Update verify_receipt and tests to enforce truthful combinations and keep claim ceiling/host-authenticity false.",
+      "lane": "lane_a_ckrs",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_a_ckrs/Lane_A_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LA-005",
+      "severity": "high",
+      "title": "Builder defaults, protections, notes and exclusion rules are incomplete for a clean 0.9.0 deterministic build",
+      "evidence": [
+        "Baseline scripts/build_release.py:36,180 default RECEIPT_TIME=2026-12-25T00:00:00+00:00 (stale for 2026-12-26)",
+        "Baseline scripts/build_release.py:190 falls back to buildRevision r19-20261226 if manifest omits it",
+        "Baseline scripts/build_release.py:46-54 protected versions include 0.8.0 but not 0.8.1; protected archive hashes only 0.6.0 and 0.7.0",
+        "Baseline scripts/build_release.py:37 EXCLUDED_TOP omits .codex-plugin; copying cache wholesale would package generated .codex-plugin/plugin.json",
+        "Baseline scripts/build_release.py:228-229,325-327 declares release_notes path but never writes notes; releases/ckrs-0.8.1-release-notes.md is missing",
+        "Concurrent edit adds 0.8.1 protection/hash and notes generation, but still has RECEIPT_TIME 2026-12-25, buildRevision fallback r19, no .codex-plugin exclusion, notes template hardcodes CKRS 0.9.0, and 0.8.0 archive hash is not pinned"
+      ],
+      "expected": "Builder must be deterministic with explicit current metadata, fail closed on missing identity fields, exclude/forbid .codex-plugin, protect every historical archive hash, generate real notes, and not claim stale r19/time defaults.",
+      "observed": "Missing/partial protections and stale defaults remain; baseline notes path dangles; current partial edit addresses some but not all.",
+      "recommendation": "Set explicit 0.9.0 buildRevision (recommend r20-20261226, or documented Owner decision), pass/update 2026-12-26 created_at consistently, add 0.8.0/0.8.1 (and loop1) archive hash protection, add .codex-plugin to excluded/forbidden paths, make notes version-generic and require it, and verify deterministic rebuild equality.",
+      "lane": "lane_a_ckrs",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_a_ckrs/Lane_A_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LA-006",
+      "severity": "high",
+      "title": "Root README, AGENTS, RELEASE-STATUS and plugin README contain contradictory stale versions/claims",
+      "evidence": [
+        "README.md:1,3-5 says CKRS 0.8.1 current local/HOLD and wrong tree d793fa13... (actually 0.8.0; 0.8.1 tree is cd1d4a52...)",
+        "README.md:9,16-41 still says Current primary 0.7.0, tag v0.7.0, rollback LKG v0.6.0 and current release table 0.7.0; lines 73-74 point at 0.7.0 receipts",
+        "AGENTS.md:3-4 says 0.8.1 and HOLD_NO_RELEASE; lines 6,10-30 say guide 0.7.0/current release 0.7.0/tag v0.7.0/LKG v0.6.0 and old artifact; line 67 says deterministic 0.7.0 builder",
+        "RELEASE-STATUS.md:1-5 says 0.8.1/HOLD; lines 7,9,11 still say current primary for v0.7.0/v0.6.0/v0.5.1; line 19 heading v0.5.0; lines 26-37 heading Current release 0.6.0; line 9 vs 33 give conflicting 0.6.0 ZIP hashes/bytes",
+        "plugin-dist/ckrs/README.md baseline lines 3-30,23-24,117-121 say 0.8.1/HOLD and list 0.8.1 receipts; cache README is identical",
+        "Concurrent edit updates plugin-dist/ckrs/README.md but root README/AGENTS/RELEASE-STATUS remained unchanged at 15:19:26+08"
+      ],
+      "expected": "All current-facing docs must state CKRS 0.9.0, actual artifact/tree/manifest/test/install values and final honest authorization status; old versions must be clearly historical.",
+      "observed": "Multiple competing current-version claims (0.8.1, 0.7.0, 0.6.0, 0.5.1) and wrong tree hash; root docs not yet updated.",
+      "recommendation": "Rewrite README.md, AGENTS.md, RELEASE-STATUS.md and plugin-dist/ckrs/README.md for 0.9.0 using generated evidence; move prior claims to clearly labeled Historical sections; correct d793fa13 -> actual 0.9.0 tree digest; preserve immutable historical tag/ZIP references and do not silently rewrite historical facts.",
+      "lane": "lane_a_ckrs",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_a_ckrs/Lane_A_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LA-007",
+      "severity": "high",
+      "title": "VERSION.json has contradictory product status and a stale 0.7.0 current_release/current_checkout block",
+      "evidence": [
+        "VERSION.json:4 mission CKRS-V0.8.1-V1-INTENT-OWNERSHIP; line 6 product_status FORMAL_RELEASED_PRIMARY; line 7 plugin_version 0.8.1; line 8 as_of 2026-12-25",
+        "VERSION.json:196 release says PRIMARY v0.7.0",
+        "VERSION.json:400-505 current_release is entirely 0.7.0 (version/date/status/tag/tree/artifact/tests/install; lines 468-471 github_release tag aes-ckrs/v0.6.0)",
+        "VERSION.json:507-515 current_checkout says 0.7.0/main/v0.7.0",
+        "VERSION.json:582 rollback_decision.current_primary 0.5.0; line 590 updated_at 2026-12-24",
+        "VERSION.json line 6 FORMAL_RELEASED_PRIMARY contradicts baseline README/receipts HOLD_NO_RELEASE"
+      ],
+      "expected": "VERSION.json must state 0.9.0 current product/release truth consistent with actual Owner authorization and release receipts, with old blocks clearly historical.",
+      "observed": "Top-level fields mix 0.8.1/HOLD-era product status with 0.7.0 current_release/current_checkout, and product_status already claims formal released primary despite HOLD artifacts.",
+      "recommendation": "Update mission/plugin_version/as_of/product_status for 0.9.0 after promotion state is real; replace current_release/current_checkout with 0.9.0 evidence (or move old blocks under historical) and update updated_at; keep prior release/history records preserved.",
+      "lane": "lane_a_ckrs",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_a_ckrs/Lane_A_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LA-008",
+      "severity": "high",
+      "title": "GitHub Actions static validation still asserts plugin version 0.5.2",
+      "evidence": [
+        ".github/workflows/validate.yml:33: assert plugin[\"name\"] == \"ckrs\" and plugin[\"version\"] == \"0.5.2\"",
+        "At 15:19:26+08 this file was unmodified (mtime 2026-12-21)"
+      ],
+      "expected": "CI validation must accept the final canonical plugin version 0.9.0 (or read expected version dynamically from the release truth) and pass.",
+      "observed": "Any 0.9.0 build will fail the static validation job at line 33.",
+      "recommendation": "Update validate.yml:33 to 0.9.0 (or dynamic expected version), run the CI static validation locally and include its output in final evidence; also ensure shortDescription length check passes.",
+      "lane": "lane_a_ckrs",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_a_ckrs/Lane_A_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LA-009",
+      "severity": "high",
+      "title": "Runtime handoff allowlist and six test files pin 0.8.1/HOLD; r19 pytest evidence omitted release identity test",
+      "evidence": [
+        "Baseline plugin-dist/ckrs/skills/research/references/handoff/ckrs_module.py:220,225 supports only through 0.8.1; cache identical",
+        "plugin-dist/ckrs/tests/test_c01.py:34,120-125; test_runtime_version_contract.py:42,49,56-59,64,72-74,118,148; test_aes_r7_candidate.py:49,53,60,66; test_intent_evidence_span.py:133; test_r2p8_strict_handoff.py:259 all assert 0.8.1 and/or HOLD",
+        "tests/integration/test_release_identity.py:1,25,94-101,174-201 asserts 0.8.1/HOLD and historical hashes only 0.7.0/0.6.0/0.5.0",
+        "releases/ckrs-0.8.1-pytest-receipt.json:6 command explicitly --ignore=tests/integration/test_release_identity.py"
+      ],
+      "expected": "All version/status/allowlist assertions and tests must target 0.9.0/final honest release state; complete regression must include release identity test and historical immutability checks for 0.8.0/0.8.1.",
+      "observed": "Baseline pins 0.8.1 and HOLD throughout; cache handoff rejects 0.9.0; r19 release receipt's 150-pass test run excluded release identity test. Concurrent edits update many literals but not historical-hash coverage or full-gate receipt.",
+      "recommendation": "Update all listed source/test assertions for 0.9.0 and final status; add 0.9.0 positive/negative aes-handoff tests; expand HISTORICAL_HASHES and protected-version tests for 0.8.0/0.8.1; run full suite including tests/integration/test_release_identity.py and record raw log/receipt from actual run.",
+      "lane": "lane_a_ckrs",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_a_ckrs/Lane_A_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LA-010",
+      "severity": "medium",
+      "title": "Historical release/evidence hygiene gaps for 0.8.0/0.8.1 and r19 artifacts",
+      "evidence": [
+        "releases/ckrs-0.8.1-release-receipt.json:24 references releases/ckrs-0.8.1-release-notes.md, which does not exist",
+        "No tags v0.8.0 or v0.8.1; 0.8.1 only on branch 796fb8a; main has 0.8.0 artifacts",
+        "Baseline scripts/build_release.py:46-54 lacked 0.8.1 protection and 0.8.0/0.8.1 archive hash pins",
+        "r19 0.8.1 pytest receipt excluded release identity test; 0.8.1 tree digest cd1d4a52... matches current plugin-dist, while README falsely cites d793fa13..."
+      ],
+      "expected": "All prior release bytes/tags must remain immutable and verifiable; every receipt-referenced artifact should exist; rollback LKG and historical hash checks should be explicit.",
+      "observed": "0.8.1 receipt references missing notes; historical hash tests/protection omit 0.8.0/0.8.1; old docs misstate 0.8.1 tree; no retro tags for 0.8.0/0.8.1.",
+      "recommendation": "Preserve 0.8.0/0.8.1 ZIPs and receipts byte-for-byte; add 0.8.0 and 0.8.1 hashes to protected builder/tests; document 0.8.1 missing notes as historical gap rather than rewriting old receipt; do not retro-tag 0.8.x unless Owner explicitly directs. Use v0.7.0 as rollback LKG and verify rollback drill.",
+      "lane": "lane_a_ckrs",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_a_ckrs/Lane_A_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LB-01",
+      "severity": "critical",
+      "evidence": [
+        "AES/src/aes/full_scope.py:397-403,754-884,904-924,971-1048,1490-1653",
+        "AES/src/aes/trust_anchors.py:30-46,157-166,307,381",
+        "AES/src/aes/full_scope.py:186-193"
+      ],
+      "expected": "AMBP r20 scope with scope_revision 20, AMBP/r20 sources, r20 evidence/ledger/anchor/snapshot and parent r19 baseline can be validated while preserving exact r19 historical verification.",
+      "observed": "Full-scope and trust-anchor code detects only AMBP/r19 (or legacy r14). r20 references follow the legacy r14 branch; intent path/evidence root/anchor selection is hardcoded to r19; governance whitelist lacks r20 paths. r20 would fail closed rather than validate the new subject.",
+      "recommendation": "Introduce round-aware additive scope handling (r19 and r20) in full_scope.py and trust_anchors.py; add AMBP/r20 governance refs, r20 evidence/intent paths, r20 anchor resolution, and r20 snapshot/raw/source checks. Keep r19/r14 verification paths intact.",
+      "lane": "lane_b_aes",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_b_aes/Lane_B_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LB-02",
+      "severity": "high",
+      "evidence": [
+        "AES/src/aes/release_gate_r16.py:214-278",
+        "AES/src/aes/release_gate_r16.py:399-404",
+        "AES/core/AES.lock.json:7-10",
+        "r19 gate currently stops at first existing baseline/receipt (r19)"
+      ],
+      "expected": "A 1.1.2 / r20 claim-release gate validates the current r20 baseline, r20 CR/acceptance/closure receipts, and r20 installed-E2E evidence, not an older r19 receipt.",
+      "observed": "CR/acceptance and closure checks iterate only r19/r18 and break at the first match; installed-E2E selection checks r19 before r18/r16. A 1.1.2 tree can therefore pass by revalidating old r19 evidence without checking r20 evidence.",
+      "recommendation": "Derive the current AMBP round from core/AES.lock.json/profile (or explicitly search r20 first), fail if current evidence is missing, and add r20 closure/status handling. Add a negative test proving an r20 claim cannot pass using r19 receipts.",
+      "lane": "lane_b_aes",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_b_aes/Lane_B_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LB-03",
+      "severity": "high",
+      "evidence": [
+        "AES HEAD f908724c993a5ea487ed45dbb010e96de1061a2c on ambp-r19-audit-remediation-20261226",
+        "AES refs/remotes/origin/main f908724c993a5ea487ed45dbb010e96de1061a2c",
+        "AES refs/heads/main 7b5450869267e0dfe5aa24da755e5c7184d3993a",
+        "git rev-list --left-right --count main...origin/main = 0 4",
+        "12 sampled r19 release/acceptance/evidence paths: 12 present in origin/main, 12 missing in local main"
+      ],
+      "expected": "The accepted r19 release/evidence is on local and remote main, and the canonical checkout used for promotion work starts from that main state.",
+      "observed": "origin/main and the current feature checkout contain r19; local main remains four commits behind and contains none of the sampled r19 artifacts. The checkout is on an r19 feature branch rather than main.",
+      "recommendation": "Fast-forward local AES main to origin/main or create the r20 branch from origin/main f908724 before edits; after r20 publication verify local and remote main plus tag target and readback.",
+      "lane": "lane_b_aes",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_b_aes/Lane_B_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LB-04",
+      "severity": "high",
+      "evidence": [
+        "AES-CKRS main d67f21476e5c14e0ef04847e1c6074e135581f5e; HEAD 796fb8aa8912f2d13f5f2c13584c868932a9b99b; main...HEAD = 0 2",
+        "AES-CKRS has no v0.8.1 tag and no configured remote",
+        "AES-PA-ASES main 690cf85112939ffa497c9a0481d1ad0d393e4ad3; HEAD fa3b4639fa5e8c3c11da0d9e24f5ee2f2ddbafe2; main...HEAD = 0 4",
+        "AES-PA-ASES has no r19 release tag and no configured remote",
+        "AES/core/AES.lock.json:78-106 records AES-CKRS release_tag empty"
+      ],
+      "expected": "AES 1.1.2 pins CKRS 0.9.0 at a canonical commit contained in CKRS main with a real release tag and artifacts; any retained PA pin is either on PA main or explicitly accepted as an off-main boundary.",
+      "observed": "AES 1.1.1 pins CKRS 0.8.1 and PA 0.6.1/0.5.1 to branch commits not contained in their local main refs. CKRS 0.8.1 has no release tag and CKRS 0.9.0 was absent from canonical refs at the initial snapshot.",
+      "recommendation": "Promote CKRS 0.9.0 on AES-CKRS main with v0.9.0/tag/artifacts/receipts and pin that exact commit/tree/archive in AES. Reconcile PA main (fast-forward to the pinned commit or record an explicit accepted boundary) and verify child main ancestry in the promotion audit.",
+      "lane": "lane_b_aes",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_b_aes/Lane_B_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LB-05",
+      "severity": "high",
+      "evidence": [
+        "AES/src/aes/ckrs_v050_bridge.py:21-22 sets CKRS_PLUGIN_TREE=d793fa13f4194564b182e7b8cc41d26418d9a31d992ab5e80ac2aaa94347fa52",
+        "AES/src/aes/orchestration.py:30-31 and AES/core/profiles/aes-joint.json:16-17 use cd1d4a52d7493ac8b0e4ebe34bcddcb49e9fcfa37df15fb7f30358a8f558aca1",
+        "Read-only AES doctor reports observed CKRS 0.8.1 tree cd1d4a52...",
+        "AES/evidence/r19/audit-run/evidence/baseline-installed-e2e.json:66 shows d793fa13... is CKRS 0.8.0"
+      ],
+      "expected": "Every AES CKRS identity constant agrees with the exact pinned CKRS release identity and is sourced from the accepted CKRS version/tree output.",
+      "observed": "The bridge constant is stale and internally inconsistent with the actual 0.8.1 plugin tree; tests compare against the constant rather than the canonical CKRS value. Multiple duplicated constants exist across orchestration, bridge, research_adapter, profile, and lock.",
+      "recommendation": "Set all CKRS 0.9.0 version/tree pins from canonical CKRS 0.9.0 output and tests; preferably centralize the pin or assert cross-module consistency so stale drift cannot recur. Add a regression test that checks doctor/lock/profile/bridge agree with CKRS CLI identity.",
+      "lane": "lane_b_aes",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_b_aes/Lane_B_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LB-06",
+      "severity": "high",
+      "evidence": [
+        "AES/.github/workflows/validate.yml:27-38",
+        "AES/.github/workflows/aes-global-p8-candidate.yml:27-38",
+        "1323841667cacc78aa30caf397e5c3415c32b1af verified locally as CKRS v0.6.0 tag commit",
+        "AES/tests/test_ambp_r9_upgrade.py:442,449",
+        "AES/tests/test_ambp_r10_upgrade.py:555"
+      ],
+      "expected": "CI checks out and verifies the canonical CKRS 0.9.0 commit for AES 1.1.2, and tests assert the new pin.",
+      "observed": "Both workflows checkout repository shw097-team/AES into .deps/AES-CKRS at the old CKRS v0.6.0 commit 1323841667...; two current tests enforce that stale token.",
+      "recommendation": "Update both workflows repository/ref/verification to the exact CKRS 0.9.0 canonical commit and update the two tests. Verify whether the dependency repository should be shw097-team/AES or the actual CKRS repo before publishing.",
+      "lane": "lane_b_aes",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_b_aes/Lane_B_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LB-07",
+      "severity": "high",
+      "evidence": [
+        "AES/scripts/build_gpt_release.py:19-22,125,137-159",
+        "AES/scripts/r16_installed_only_e2e.py:148-176",
+        "AES/scripts/full_scope_gate.py:119,228-230"
+      ],
+      "expected": "The release builder and installed-only E2E emit and validate an additive AES 1.1.2 / r20 package with CKRS 0.9.0, and full-scope defaults resolve the r20 evidence tag correctly.",
+      "observed": "Builder constants/status/paths and CKRS archive name are hardcoded to 1.1.1/r19/CKRS 0.8.1 and v111; E2E hardcodes r19 paths, aes-closure-r19, and 1.1.1; full-scope gate derives default evidence tag as remediation/promotion via rsplit. Existing r19 directories must not be overwritten.",
+      "recommendation": "Update builder to release/aes-1.1.2-plugin.zip and gpt-upgrade-2026-12-26-v112 using canonical CKRS 0.9.0 artifact; update E2E to r20/1.1.2 dynamically; fix or require explicit revision/evidence args in full_scope_gate. Verify old r19 ZIP/upgrade bytes remain unchanged.",
+      "lane": "lane_b_aes",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_b_aes/Lane_B_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LB-08",
+      "severity": "high",
+      "evidence": [
+        "AES/src/aes/intent_binding_v1.py:106-144",
+        "AES/src/aes/intent_audit_v1.py:132-170,253-337",
+        "AES/src/aes/loop_audit.py:89-108,182-213,230-295"
+      ],
+      "expected": "Current intent/loop audits select r20's evidence/ledger/bundle and enforce r20 closure while retaining r19 historical checks.",
+      "observed": "Default trust context looks for r19/r18/legacy pins; audit status/evidence names, case path, bundle, ledger and 15-class evidence map are r19-only; loop audit selects r19 by directory presence and defaults to evidence/r19, so it will audit stale r19 or fail after r20 is added.",
+      "recommendation": "Add a shared current-round resolver from the lock/current baseline, parameterize intent and loop audits with r20 paths/status names, and keep r19 historical branches intact. Add tests for both r19 historical mode and r20 current mode.",
+      "lane": "lane_b_aes",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_b_aes/Lane_B_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LB-09",
+      "severity": "medium",
+      "evidence": [
+        "AES/core/AES.lock.json:123 full_scope_acceptance = SEE_AMBP_R14_FULL_SCOPE_ACCEPTANCE_JSON",
+        "AES/core/profiles/aes-joint.json:220-227 full_scope paths point to AMBP/full_scope and evidence/r14/full-scope",
+        "AES/core/profiles/aes-joint.json:229-240 contains the separate immutable historical baseline field"
+      ],
+      "expected": "Current lock/profile metadata points to the current additive r20 full-scope contract/evidence; historical r14 fields remain confined to historical projections.",
+      "observed": "Current-looking profile full_scope metadata still points to legacy r14 paths, and lock claim boundary still references r14 full-scope acceptance. This was already stale at 1.1.1 and would become more misleading at r20.",
+      "recommendation": "Update current full_scope pointers in r20 lock/profile to AMBP/r20 and evidence/r20; leave r14 projections/historical_baseline and historical pinned digests untouched.",
+      "lane": "lane_b_aes",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_b_aes/Lane_B_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LB-10",
+      "severity": "medium",
+      "evidence": [
+        "AES/scripts/full_scope_gate.py:119",
+        "AES/scripts/full_scope_gate.py:228-230",
+        "AMBP_REVISION=2026.12.26-r19-fullstack-audit-remediation yields default rev_tag remediation; proposed r20 revision yields promotion"
+      ],
+      "expected": "Default evidence/tag resolution for a revision string yields r19/r20, or the CLI requires an explicit evidence directory and never silently targets a wrong path.",
+      "observed": "Using rsplit('-', 1)[-1] produces remediation/promotion, which is not the evidence directory segment.",
+      "recommendation": "Parse the explicit -rNN- revision token (or derive from scope_revision/current lock) and add a test; continue passing explicit --fs-dir/--evidence-dir/--plan-revision for r20.",
+      "lane": "lane_b_aes",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_b_aes/Lane_B_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LB-11",
+      "severity": "medium",
+      "evidence": [
+        "AES/README.md:1-19,42-52",
+        "AES/AGENTS.md:1-14,19,27-60",
+        "AES/CLOSEOUT.md:1-40",
+        "AES/HANDOFF.md:1-39"
+      ],
+      "expected": "AES current docs describe 1.1.2 / AMBP r20 / CKRS 0.9.0, exact current commands and r14/r16/r17/r18/r19 immutability.",
+      "observed": "Docs describe 1.1.1/r19/0.8.1 and r19 commands; README line 46 and AGENTS line 19 list r14/r16/r17/r18 as immutable but omit r19 even though r19 is now a released historical baseline. CLOSEOUT/HANDOFF are current-state documents still at r19.",
+      "recommendation": "Rebuild README.md and AGENTS.md after implementation, update CLOSEOUT/HANDOFF, add RELEASE-v1.1.2.md, and preserve RELEASE-v1.1.1.md as historical.",
+      "lane": "lane_b_aes",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_b_aes/Lane_B_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LB-12",
+      "severity": "medium",
+      "evidence": [
+        "AES-CKRS/README.md:1-28 (0.8.1 header/tree d793... vs 0.7.0 current-primary body and archive)",
+        "AES-CKRS/AGENTS.md:1-31 (0.8.1 header vs 0.7.0 current release/commands)",
+        "AES-CKRS/RELEASE-STATUS.md:1-7 (0.8.1 top section vs 0.7.0 statement)",
+        "AES-CKRS/VERSION.json: plugin_version 0.8.1 vs release PRIMARY v0.7.0",
+        "AES-CKRS/plugin-dist/ckrs/plugin.json:4 actual 0.8.1 tree is cd1d4a52..., while README line 3 says d793fa13..."
+      ],
+      "expected": "CKRS root README.md, AGENTS.md, RELEASE-STATUS.md, VERSION.json and plugin README consistently describe accepted 0.9.0, exact identity/tree/archive, commands and release status.",
+      "observed": "CKRS docs contain multiple contradictory current-version claims and a wrong plugin tree hash. The root README/AGENTS were not modified in Main's concurrent WIP snapshot and still require full rebuild.",
+      "recommendation": "Perform a complete CKRS docs rebuild for 0.9.0 (not just text replacement): README, AGENTS, RELEASE-STATUS, VERSION, plugin-dist/ckrs/README and tests that assert docs/status consistency. Use canonical CKRS 0.9.0 identity outputs.",
+      "lane": "lane_b_aes",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_b_aes/Lane_B_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LB-13",
+      "severity": "medium",
+      "evidence": [
+        "AES/v1/tests/test_req_133_positive.py:27-32",
+        "AES/v1/tests/test_ambp_r16_final_audit.py:67-68",
+        "AES/v1/tests/test_req_140_positive.py:35-40",
+        "AES/v1/tests/test_req_142_positive.py:24-30",
+        "AES/v1/tests/test_req_142_negative.py:7"
+      ],
+      "expected": "AES tests reflect the accepted CKRS 0.9.0 release contract and the AES 1.1.2 documented status without claiming unsupported HOLD or released states.",
+      "observed": "Several AES current tests hardcode CKRS 0.8.1 and release_status HOLD_NO_RELEASE in CKRS CLI/status/docs. Once CKRS 0.9.0 is promoted, these assumptions may become false; blindly changing version strings could mask release-state errors.",
+      "recommendation": "After Lane A/Main fixes CKRS 0.9.0 release truth, update these tests with the exact CKRS 0.9.0 status/identity contract and add an AES test that verifies CKRS CLI, CKRS archive, lock, profile and doctor all agree.",
+      "lane": "lane_b_aes",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_b_aes/Lane_B_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LB-14",
+      "severity": "medium",
+      "evidence": [
+        "AES/docs/PLUGIN-INSTALL.md:1-32 (v0.6.1/r7 install instructions)",
+        "AES/docs/EVIDENCE-MAP.md:1-31 (v0.5.0/r7 current-sounding map)",
+        "AES/docs/REUSE-DECISIONS.md:1-45 (v0.5.0/r7 current baseline)"
+      ],
+      "expected": "Current documentation paths either match 1.1.2/r20 or are explicitly marked historical/redirected to current release docs.",
+      "observed": "These non-historical-looking docs still instruct or describe old 0.6.1/0.5.0 releases. They do not affect the release gate but can mislead installers/auditors.",
+      "recommendation": "Refresh docs/PLUGIN-INSTALL.md to the current release and add historical banners or current-release references to EVIDENCE-MAP/REUSE-DECISIONS. Do not modify docs/prior-research or historical loop reports.",
+      "lane": "lane_b_aes",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_b_aes/Lane_B_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LB-15",
+      "severity": "low",
+      "evidence": [
+        "AES/core/ledger-pin.json:1-6 (digest 806348c7...)",
+        "AES/evidence/r14/full-scope/acceptance-result.json contains the same legacy ledger digest",
+        "AES/src/aes/full_scope.py:1573-1597 skips ledger-pin for additive r19 scopes"
+      ],
+      "expected": "Legacy r14 ledger pin remains immutable and is not mistaken for the r20/r19 verification root.",
+      "observed": "core/ledger-pin.json is a legacy r14/r18 pin, while additive r19/r20 verification relies on external anchor raw/ledger digests instead. It can be misread as current release state.",
+      "recommendation": "Do not rewrite the legacy pin as part of r20; document its historical scope or keep tests asserting it is skipped for additive revisions, and ensure r20 verification uses the new external anchor.",
+      "lane": "lane_b_aes",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_b_aes/Lane_B_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LC-01",
+      "severity": "HIGH",
+      "category": "promotion_placement",
+      "title": "AES v1.1.1 release/tag/evidence is on branch/tag but local main remains r17-era",
+      "evidence": [
+        "AES HEAD f908724c993a5ea487ed45dbb010e96de1061a2c on ambp-r19-audit-remediation-20261226",
+        "AES local main 7b5450869267e0dfe5aa24da755e5c7184d3993a",
+        "tag v1.1.1 target c37961bbd54da26c23dd78a6f6535dce9f1fe386 is not an ancestor of local main",
+        "AES/release/aes-1.1.1-plugin.zip, AES/gpt-upgrade-2026-12-26-v111/README.md, and AES/evidence/r19/full-scope/acceptance-result.json are present at HEAD but absent from local main",
+        "local main lock reports AES 1.1.0 / CKRS 0.8.0 / build r17-20261225",
+        "local origin/main ref is f908724c... and local readback JSON claims final_remote_main f908724c..."
+      ],
+      "expected": "Local main should contain the accepted release commit/tag and release/ZIP/evidence placement, and local main/HEAD/origin-main alignment should be explicit.",
+      "observed": "Only local main is stale; release/evidence are branch/tag-only locally. Remote state was not independently contacted.",
+      "recommendation": "After Main freezes and validates current r20 work, fast-forward local main to the final verified commit (no history rewrite), confirm historical v1.1.1 tag ancestry and r20 tag placement, and reconcile origin/main alignment.",
+      "lane": "lane_c_hygiene",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_c_hygiene/Lane_C_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LC-02",
+      "severity": "HIGH",
+      "category": "ckrs_090_promotion",
+      "title": "Accepted CKRS 0.9.0 was cache-only at baseline and remains non-main after concurrent Main work",
+      "evidence": [
+        "C:/Users/user/.codex/plugins/cache/created-by-me-remote/ckrs/0.9.0 exists; directory mtime 2026-12-26T10:34:24+08:00; 59 files/967398 bytes; extracted files show 1970-01-01T08:00:01+08:00 mtimes",
+        "Initial AES-CKRS HEAD 796fb8aa8912f2d13f5f2c13584c868932a9b99b on ambp-r19-audit-remediation-20261226; local main d67f21476e5c14e0ef04847e1c6074e135581f5e (0.8.0); no tracked 0.9.0 paths; no v0.9.0 tag",
+        "Late snapshot: AES-CKRS HEAD advanced to 6a468f96b1c90dade7a762f05bc71023f4c26370 on branch; eight untracked releases/ckrs-0.9.0-* files; local main unchanged",
+        "AES-CKRS v0.8.1 tag and v0.9.0 tag are absent"
+      ],
+      "expected": "Accepted CKRS 0.9.0 source, deterministic ZIP, receipts, tag, and main must be canonical in AES-CKRS before promotion.",
+      "observed": "0.9.0 exists only in external plugin cache at baseline; in-progress branch/untracked release artifacts appeared during audit, still not on main or tagged.",
+      "recommendation": "Do not claim CKRS 0.9.0 main promotion yet. Main must finalize canonical 0.9.0 source, commit all release files including untracked artifacts, tag v0.9.0, fast-forward main, and re-run acceptance; never hand-edit the cache.",
+      "lane": "lane_c_hygiene",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_c_hygiene/Lane_C_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LC-03",
+      "severity": "HIGH",
+      "category": "ckrs_090_substance",
+      "title": "Cached CKRS 0.9.0 is a metadata relabel of 0.8.1, not a substantive runtime upgrade",
+      "evidence": [
+        "cache 0.9.0: 59 files/967398 bytes; cache 0.8.1: 58 files/966239 bytes",
+        "57 shared non-manifest runtime/skill/config files are byte-identical",
+        "plugin.json differs only by metadata: version 0.9.0, buildRevision r19-20261226, displayName CKRS_0.8.1; sha256 18c2fb15975fdd8fa53b2f0a32146d4d3632729b767ba7d1ad8ee2af63bad2fc",
+        "cache 0.9.0 adds .codex-plugin/plugin.json (1153 bytes, sha256 d4d5e2e1e868a32811d39332d08d3280a077a8c5fbfe45ad9704d4d5533eae20), also displayName CKRS_0.8.1",
+        "Late Main commit 6a468f9 vs 796fb8a changes 13 files (100 insertions/74 deletions), mostly version/release-status/docs/tests; runtime changes are version and release_class/release_status strings, not new functional logic"
+      ],
+      "expected": "A versioned 0.9.0 promotion should carry a documented substantive source delta and consistent metadata/display name, or explicitly record that it is a release-policy/metadata-only revision.",
+      "observed": "The accepted cache package is metadata-only relative to 0.8.1 and carries stale displayName CKRS_0.8.1; late repo preparation is also predominantly version/release-status metadata.",
+      "recommendation": "Main must reconcile 0.9.0 scope and acceptance explicitly (add substantive changes or document metadata-only scope), fix displayName consistency, and re-seal full acceptance. Do not present version surface changes as a substantive upgrade without that record.",
+      "lane": "lane_c_hygiene",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_c_hygiene/Lane_C_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LC-04",
+      "severity": "HIGH",
+      "category": "promotion_placement",
+      "title": "Accepted CKRS 0.8.1 artifacts are branch-only and absent from local main",
+      "evidence": [
+        "Initial/primary r19 CKRS HEAD 796fb8a; AES-CKRS local main d67f214 (plugin version 0.8.0/r17)",
+        "AES-CKRS/releases/ckrs-0.8.1-skills-plugin.zip exists at HEAD, 281009 bytes, sha256 566e693e5da2931e2c302888614ba48292cf8cb83d10b8316651379eccc76322; duplicate in AES/gpt-upgrade-2026-12-26-v111/",
+        "git ls-tree local main has no releases/ckrs-0.8.1-skills-plugin.zip or release receipt",
+        "no v0.8.1 tag in AES-CKRS",
+        "git rev-list --left-right --count main...HEAD at initial snapshot = 0 behind / 2 ahead"
+      ],
+      "expected": "Accepted 0.8.1 release and subsequent 0.9.0 promotion should be on canonical main with tag/receipts.",
+      "observed": "0.8.1 is branch-only; local main is 0.8.0. Concurrent Main commit 6a468f9 moved HEAD further ahead of main.",
+      "recommendation": "Fast-forward local main only after finalizing accepted 0.9.0/current scope; preserve 0.8.1 historical ZIP/receipts and ensure tag/evidence placement.",
+      "lane": "lane_c_hygiene",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_c_hygiene/Lane_C_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LC-05",
+      "severity": "MEDIUM",
+      "category": "promotion_placement",
+      "title": "Accepted PA r19 commits and plugin archives are branch-only, not on local main",
+      "evidence": [
+        "AES-PA-ASES HEAD fa3b4639fa5e8c3c11da0d9e24f5ee2f2ddbafe2 on ambp-r19-audit-remediation-20261226",
+        "AES-PA-ASES local main 690cf85112939ffa497c9a0481d1ad0d393e4ad3",
+        "git rev-list main...HEAD count = 0 behind / 4 ahead",
+        "plugin-dist/pa-ases-blueprint-compiler-0.6.1-r19-20261226.zip and pa-ases-fde-stack-0.5.1-r19-20261226.zip are in HEAD but absent from local main",
+        "no origin/main local tracking ref in AES-PA-ASES"
+      ],
+      "expected": "Accepted PA pins should be explicitly main-promoted/tagged or explicitly declared branch-only with a documented boundary.",
+      "observed": "Pins exist in branch HEAD and AES lock but not local main; no r19 tag verified.",
+      "recommendation": "Fast-forward PA main to accepted commit (or final r20 commit), add required tag, and re-verify AES lock/source-tree digest; otherwise record branch-only boundary.",
+      "lane": "lane_c_hygiene",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_c_hygiene/Lane_C_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LC-06",
+      "severity": "MEDIUM",
+      "category": "evidence_placement",
+      "title": "r19 final 3326-file manifest verification proof exists only in research logs; sealed final4 logs are stale 3162-file evidence",
+      "evidence": [
+        "AES/DELIVERY-MANIFEST.json: 3326 files, 87422817 bytes, sha256 40746fc5fdac4d407d52853c39b89fbbceff51c8bfca29d6736b5b3aa58ae6b5",
+        "research/aes-v1.1.0-fullstack-audit-2026-12-26/logs/aes-manifest-H4.json (247 bytes, sha256 30929e87...) records manifest_sha256 40746f... and file_count 3326",
+        "research/.../logs/aes-manifest-H4-verify.log (226 bytes, sha256 584b00bd...) records files_verified 3326, all mismatch lists empty",
+        "No exact copies of either H4 file found in AES repo",
+        "AES/evidence/r19/audit-run/logs/aes-manifest-final4.json records file_count 3162, total_bytes 86537595, manifest_sha256 a2b48d11...; verify-final4 also 3162"
+      ],
+      "expected": "The final manifest verification proof matching the sealed manifest should be inside the sealed AES evidence tree or explicitly bound by an immutable additive evidence record.",
+      "observed": "The in-repo sealed logs attest the older 3162-file manifest; the 3326-file final proof is stranded in research. Other three extra research logs duplicate existing sealed/H4-equivalent files under different names.",
+      "recommendation": "Preserve r19 immutable bytes/tags. Pin the two H4 files by hash in the additive r20 evidence/traceability package (or immutable archive referenced by r20) and ensure r20's manifest verification is sealed inside the r20 evidence tree.",
+      "lane": "lane_c_hygiene",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_c_hygiene/Lane_C_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LC-07",
+      "severity": "MEDIUM",
+      "category": "hygiene_tmp",
+      "title": "tmp/ contains 4.50 GB of regenerable E2E/test copies including a 3.42 GB copied tree",
+      "evidence": [
+        "tmp/: 300916 files, 113857 dirs, 4495660786 bytes; mtime range through 2026-12-26 14:43:28",
+        "tmp/pa-acl-clean3: 188663 files, 49563 dirs, 3417837080 bytes",
+        "tmp/pt-temp: 21678 files, 6514 dirs, 535320829 bytes",
+        "16 tmp/e2e* dirs: 18276 files, 4417 dirs, 458792698 bytes",
+        "tmp/installed-script-test 19564122 B; tmp/r19-e2e 21548044 B; tmp/r19-e2e-baseline 17969033 B",
+        "tmp/r16tests: 70725 files, 52968 dirs, 42561607 bytes; 443 w* child dirs",
+        "tmp/pa-acl-clean and tmp/pa-acl-clean2 are empty"
+      ],
+      "expected": "Only canonical receipts/evidence should remain; regenerable test copies should be removed after freeze and manifesting.",
+      "observed": "All temp trees are under tmp and not referenced as canonical release artifacts; two small JSON outputs have no exact duplicate in AES evidence.",
+      "recommendation": "Move tmp/installed-e2e-test.json and tmp/installed-script-out.json to archive/r19-tmp-evidence-2026-12-26, then delete the remaining literal tmp trees after tests stop. Do not archive or inspect copied env data from pa-acl-clean3.",
+      "lane": "lane_c_hygiene",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_c_hygiene/Lane_C_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LC-08",
+      "severity": "LOW",
+      "category": "hygiene_cache",
+      "title": "Ignored pycache and top-level temporary unit logs remain; cleanup will not dirty tracked worktrees",
+      "evidence": [
+        "Late snapshot caches: 14 __pycache__ dirs, 53 files, 1895792 bytes (AES-CKRS 10/24/1154815; AES-PA-ASES 2/27/541697; harness 1/1/156326; research aes-v1.0.0-fullstack-construction-2026-12-23 1/1/42954)",
+        "Initial baseline caches: 4 dirs, 29 files, 740977 bytes",
+        "No .pytest_cache dirs found in scanned roots; no loose .pyc outside __pycache__; zero tracked cache files in all three repos",
+        "Top-level _tmp_unit_r11.txt 10961 bytes sha256 2683bcfb...; _tmp_unit_r11b.txt 8355 bytes sha256 4515c74f...",
+        "lanes/L3_structural_reliability/_tmp is empty; research/aes-ambp-r17-upgrade-2026-12-25/lanes/audit-intent-tools/tmp-pytest is 10193 bytes/2 files"
+      ],
+      "expected": "Ignored cache and scratch outputs should not remain after final tests/manifesting; tracked tree cleanliness must be preserved.",
+      "observed": "Caches are ignored/untracked; no tracked caches. Concurrent Main tests created new AES-CKRS caches during audit.",
+      "recommendation": "After tests stop, delete targeted __pycache__ directories and the named scratch files/folders; do not use git clean -fdx. Verify git status afterward remains as expected.",
+      "lane": "lane_c_hygiene",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_c_hygiene/Lane_C_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LC-09",
+      "severity": "LOW",
+      "category": "duplicate_staging",
+      "title": "Workspace-root gpt-upgrade-2026-12-22-v0110 is an exact redundant copy of a tracked AES dir",
+      "evidence": [
+        "root gpt-upgrade-2026-12-22-v0110: 6 files, 783108 bytes, mtime 2026-12-23T01:48:38+08:00",
+        "all 6 root files match AES/gpt-upgrade-2026-12-22-v0110 byte-for-byte (no name or hash differences)",
+        "AES/gpt-upgrade-2026-12-22-v0110 is tracked in both HEAD and main (6 files)"
+      ],
+      "expected": "Only the tracked AES copy should remain; root duplicate is staging residue.",
+      "observed": "Root directory is an exact duplicate and outside the repo.",
+      "recommendation": "After literal-path reference check, DELETE the root copy; preserve the tracked AES copy.",
+      "lane": "lane_c_hygiene",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_c_hygiene/Lane_C_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LC-10",
+      "severity": "MEDIUM",
+      "category": "historical_staging",
+      "title": "Large APGGE source/simulation artifacts and six legacy upgrade staging dirs sit at workspace root without canonical promotion placement",
+      "evidence": [
+        "apgge-committed-source.zip 1487184 B sha256 11d808f5...; apgge-head.zip 101776092 B sha256 11e39134...",
+        "apgge-linux-sim/ 761 files/113 dirs/115644959 B; apgge-linux-sim2/ 461 files/58 dirs/29688626 B",
+        "six upgrade-2026.* dirs total 1497 files/353 dirs/13668896 B",
+        "top-level GOAL.md belongs to a separate AMBP re-audit goal; no AES/CKRS promotion reference discovered for these paths"
+      ],
+      "expected": "Historical source/simulation artifacts should be archived as preserved inputs; old staging dirs should not remain as ambiguous root clutter.",
+      "observed": "Artifacts are intact but at root; deleting would lose source/evidence; moving without reference check could break old docs/scripts.",
+      "recommendation": "MOVE as units to archive/apgge-2026-12-23/ and archive/legacy-upgrades-2026-12/ after reference check and hash verification; never DELETE.",
+      "lane": "lane_c_hygiene",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_c_hygiene/Lane_C_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LC-11",
+      "severity": "INFO",
+      "category": "active_other_goal",
+      "title": "Top-level AMBP deliverables/bundle/control/assurance/evidence/acceptance/sources are active work of a separate goal and must be preserved",
+      "evidence": [
+        "Top-level GOAL.md/PLAN.md/TASKS.md describe goal G-AMBP-REAUDIT-UPGRADE-20261226 and plan P-AMBP-REAUDIT-R1, distinct from current CKRS 0.9.0 x AES promotion",
+        "deliverables/ 29 files 2782969 B; bundle/ 14 files 127159 B; acceptance/ 168 files 646983 B; control/ 8 files 626336 B; assurance/ 13 files 32029 B; evidence/ 4 files 10534 B; sources/ 1 file 17926 B; harness/ 18 files 441932 B including 1 pycache file",
+        "E12 & SUNF-VNMCE_Workspace/ currently contains only one historical assurance doc and empty dirs; those root artifacts are not yet relocated there"
+      ],
+      "expected": "Do not disturb active other-goal outputs during CKRS/AES hygiene; after that goal closes, relocate them to its declared workspace.",
+      "observed": "Files are active/staged at AES_Workspace root and have timestamps 2026-12-26 10:51-11:57; top-level TASKS shows IN_PROGRESS/PENDING stages.",
+      "recommendation": "PRESERVE now; revisit relocation only by the owning goal after completion. Only harness/__pycache__ is a safe cache delete after tests stop.",
+      "lane": "lane_c_hygiene",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_c_hygiene/Lane_C_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    },
+    {
+      "id": "LC-12",
+      "severity": "INFO",
+      "category": "concurrency",
+      "title": "Concurrent Main writes were observed during the audit window; findings are snapshot-bound",
+      "evidence": [
+        "Initial snapshot AES-CKRS clean at HEAD 796fb8a and main d67f214",
+        "Late snapshot 15:28:40: AES-CKRS HEAD 6a468f96...; 8 untracked releases/ckrs-0.9.0-* files; 10 ignored __pycache__ dirs",
+        "Late snapshot AES: 15 modified tracked files; HEAD/main unchanged",
+        "AES-PA-ASES remained clean"
+      ],
+      "expected": "Cleanup/promotion decisions should use a frozen Main snapshot.",
+      "observed": "Main was actively writing source and release artifacts while Lane C audited read-only.",
+      "recommendation": "Re-run final ref/status and hash checks at Main freeze. Never run git clean while these untracked 0.9.0 artifacts exist.",
+      "lane": "lane_c_hygiene",
+      "source_report": "research/ckrs-0.9.0-aes-fullstack-promotion-2026-12-26/lanes/lane_c_hygiene/Lane_C_Findings.json",
+      "status": "REMEDIATED_OR_DISPOSITIONED_R20"
+    }
+  ],
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "note": "Independent read-only lanes A/B/C audit findings consolidated; remediation and dispositions are tracked by r20 evidence and closeout."
+}

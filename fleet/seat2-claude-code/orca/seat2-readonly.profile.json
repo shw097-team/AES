@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.0.0",
+  "kind": "ORCA_SEAT2_READONLY_WORKER_PROFILE",
+  "profile_id": "seat2-claude-code-orca-readonly-v1",
+  "seat_id": "seat2-claude-code",
+  "seat_label": "Seat 2 (Claude Code) - L3 fleet",
+  "target_agent_id": "claude",
+  "target_agent_display_name": "Claude Code",
+  "orca_version_pinned": "1.4.321",
+  "orca_cli_install_path_observed": "C:\\Users\\user\\AppData\\Local\\Programs\\orca\\resources\\bin\\orca.exe",
+  "orca_cli_install_path_note": "Observed read-only from evidence; never executed, launched or modified by this profile, its validator or its helper script.",
+  "generated_on": "2026-12-28",
+  "generated_by": "subagent C (Orca static profile)",
+  "static_only": true,
+  "pinned_model": {
+    "id": "deepseek-v4.1-flash",
+    "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+    "display_name": "DeepSeek V4.1 Flash 1214",
+    "pin_policy": "Every Claude Code model slot (main, opus, sonnet, haiku, subagent) is pinned to 1214 by the claude-seat2 wrapper; no fallback to other models or un-pinned aliases.",
+    "observed_from": "evidence/sources/observed-go-model-deepseek-v4.1-flash.json"
+  },
+  "permissions": {
+    "ui_path": "Settings -> Agents -> Agent Permissions",
+    "agent_permission_default": "Manual",
+    "allow_yolo": false,
+    "allow_auto_permission": false,
+    "allow_permission_bypass_flags": false,
+    "let_coordinators_approve": false,
+    "coordinator_approval": false,
+    "nested_worker_max_depth": 1,
+    "nested_worker_depth_meaning": "Coordinator (depth 0) may start seat workers at depth 1; a depth-1 worker must not start further workers or sub-coordinators.",
+    "requires_owner_open": true,
+    "machine_local_note": "Agent permissions, launch commands, environment variables and per-agent launch defaults are machine-local in Orca and are not read from ~/.orca/settings.json; the Owner applies them in the Orca UI (see orca/ORCA-OWNER-OPEN.md)."
+  },
+  "telemetry": {
+    "opt_out": true,
+    "env": {
+      "DO_NOT_TRACK": "1",
+      "ORCA_TELEMETRY_DISABLED": "1"
+    },
+    "owner_ui_path": "Settings -> Privacy -> Share anonymous usage data = off",
+    "helper_script": "orca/enable-telemetry-optout.ps1",
+    "helper_script_note": "Owner-run only; sets the two user-scope env vars. Not executed by the validator, by the profile or by subagent C.",
+    "env_scope_note": "Orca's own process needs these values (user-scope env var or launching shell) for the launch-level opt-out; the per-agent launch Environment below repeats them for the Claude Code child process."
+  },
+  "launch": {
+    "ui_path": "Settings -> Agents -> Claude Code -> Command / Arguments / Environment",
+    "command": "..\\claude\\claude-seat2.ps1",
+    "command_relative_to": "orca/seat2-readonly.profile.json",
+    "command_seat_relative": "claude/claude-seat2.ps1",
+    "command_owner_note": "Orca starts agents in the worktree directory, so the Owner enters the resolved absolute path to fleet/seat2-claude-code/claude/claude-seat2.ps1 (or an explicit pwsh -NoProfile -File invocation of that script) in the Command field; no permission-bypass flags may be added.",
+    "arguments": [
+      "-ReadOnly",
+      "--tools",
+      "Read"
+    ],
+    "readonly_profile_flag": "-ReadOnly",
+    "arguments_note": "Orca passes Arguments to claude-seat2.ps1. '-ReadOnly' selects claude/profile-readonly (defaultMode=plan, deny list). '--tools Read' is forwarded unchanged by the wrapper to Claude Code 2.1.314 and narrows the built-in tool surface to Read only, which also covers tools that are not named in the profile deny list.",
+    "permission_bypass_args": [],
+    "env": {
+      "DO_NOT_TRACK": "1",
+      "ORCA_TELEMETRY_DISABLED": "1"
+    },
+    "env_inherit_from_host": [
+      "OPENCODE_API_KEY"
+    ],
+    "env_secret_policy": "OPENCODE_API_KEY is referenced by name only and inherited from the host/user environment at process start; its value is never stored in this profile, in Orca launch Environment, in command/arguments, in logs or in receipts.",
+    "secret_source": "env:OPENCODE_API_KEY",
+    "allowed_tools": [
+      "Read"
+    ],
+    "denied_tools": [
+      "Edit",
+      "Write",
+      "NotebookEdit",
+      "MultiEdit",
+      "Bash",
+      "BashOutput",
+      "KillShell",
+      "WebFetch",
+      "WebSearch",
+      "Task",
+      "Agent"
+    ],
+    "tool_policy_enforced_by": "claude/claude-seat2.ps1 -ReadOnly (read-only Claude profile: defaultMode=plan, deny list) plus Claude Code --tools Read forwarded by the wrapper",
+    "denied_tools_note": "The eight required tools (Edit, Write, NotebookEdit, Bash, WebFetch, WebSearch, Task, Agent) are denied in claude/profile-readonly/settings.json; MultiEdit, BashOutput and KillShell are additionally denied here and are unavailable anyway once --tools Read narrows the built-in tool surface to Read only.",
+    "isolated_worktree": true,
+    "working_directory": "isolated_worktree",
+    "write_scope": "none",
+    "write_scope_paths": []
+  },
+  "live_status": {
+    "status": "BLOCKED_OWNER_MUST_OPEN",
+    "live_ready": false,
+    "applied_to_orca": false,
+    "reason": "Orca desktop app is not running (observed result.app.running=false) and the local runtime is unreachable (runtime.state=not_running, runtime.reachable=false). Per-agent launch defaults, agent permissions and telemetry preferences are machine-local; applying them and verifying worker-start requires the running Orca runtime opened by the Owner. This seat did not launch, focus or modify Orca.",
+    "observed_from": "evidence/sources/observed-orca-status.json",
+    "observed_app_running": false,
+    "observed_runtime_state": "not_running",
+    "observed_runtime_reachable": false,
+    "owner_action": "orca/ORCA-OWNER-OPEN.md"
+  },
+  "evidence_sources": [
+    "evidence/sources/observed-orca-status.json",
+    "evidence/sources/observed-orca-cli-version.txt",
+    "evidence/sources/observed-tooling.json",
+    "evidence/sources/orca-settings-excerpt-2026-12-28.md",
+    "evidence/sources/orca-telemetry-excerpt-2026-12-28.md",
+    "evidence/sources/orca-supported-agents-excerpt-2026-12-28.md",
+    "evidence/sources/orca-claude-code-2026-12-28.md",
+    "evidence/sources/observed-go-model-deepseek-v4.1-flash.json"
+  ]
+}

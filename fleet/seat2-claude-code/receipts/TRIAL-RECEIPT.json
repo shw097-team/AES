@@ -1,0 +1,684 @@
+{
+  "schema_version": 1,
+  "kind": "SEAT2_TRIAL_RECEIPT",
+  "created_at_utc": "2026-12-28T12:42:57Z",
+  "run_id": "seat2-20261228T124249Z",
+  "seat_id": "seat2-claude-code",
+  "goal_id": "seat2-claude-code-basic-2026-12-28",
+  "overall_status": "SEAT2_READY_EXCEPT_ORCA_OWNER_OPEN",
+  "summary_zh": "第二席簡易基礎已就緒：Claude Code 2.1.314 經 OpenCode Go anthropic 端點跑 DeepSeek V4.1 Flash 1214（所有模型槽全釘 deepseek-v4.1-flash；金鑰僅自使用者環境變數 OPENCODE_API_KEY 於執行時注入、未落檔），穩定版 AES 1.1.2 四組 tree 指紋全數相符並以唯讀薄適配掛載（掛載收據已落盤），隔離 headless 唯讀試跑成功回傳探針且未改檔；目前唯一卡點是 Orca 桌面 App 尚未開啟，依邊界本席未啟動也未搶前景，Manual＋唯讀 profile 已備妥靜態驗證通過，待 Owner 開啟 Orca 後按 orca/ORCA-OWNER-OPEN.md 套用並做 live 派工驗證；試跑收據落盤即停，未擴張艦隊、未接 GENIE、未結 P0 案。",
+  "critical_failures": [],
+  "owner_blockers": [
+    "V5_ORCA_PROFILE"
+  ],
+  "versions": {
+    "claude_code": "2.1.314",
+    "node": "v24.19.0",
+    "npm": "11.17.0",
+    "python": "3.12.16",
+    "aes_product": "1.1.2",
+    "ambp_revision": "2026.12.26-r20-ckrs-0.9.0-fullstack-promotion",
+    "aes_profile": "aes-joint",
+    "orca_cli": "1.4.321",
+    "orca_app_observed": "not_running"
+  },
+  "models": {
+    "primary_model_id": "deepseek-v4.1-flash",
+    "display_name": "DeepSeek V4.1 Flash 1214",
+    "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+    "all_alias_pins": {
+      "ANTHROPIC_MODEL": "deepseek-v4.1-flash",
+      "ANTHROPIC_DEFAULT_OPUS_MODEL": "deepseek-v4.1-flash",
+      "ANTHROPIC_DEFAULT_SONNET_MODEL": "deepseek-v4.1-flash",
+      "ANTHROPIC_DEFAULT_HAIKU_MODEL": "deepseek-v4.1-flash",
+      "CLAUDE_CODE_SUBAGENT_MODEL": "deepseek-v4.1-flash",
+      "ANTHROPIC_SMALL_FAST_MODEL": "deepseek-v4.1-flash"
+    },
+    "claude_code_model_usage_keys": [
+      "deepseek-v4.1-flash"
+    ],
+    "go_catalog_entry": {
+      "id": "deepseek-v4.1-flash",
+      "name": "DeepSeek V4.1 Flash 1214",
+      "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+      "release_date": "2026-12-14",
+      "last_updated": "2026-12-14",
+      "limit": {
+        "context": 1000000,
+        "output": 384000
+      },
+      "go_monthly_usage": {
+        "go": 100,
+        "go-plus": 200,
+        "go-teams": 105
+      }
+    },
+    "go_usage_snapshot_at_trial": {
+      "rolling": {
+        "status": "ok",
+        "percent": 8,
+        "resetsAt": "2026-12-28T16:49:55.000Z"
+      },
+      "weekly": {
+        "status": "ok",
+        "percent": 36,
+        "resetsAt": "2027-01-04T00:00:00.000Z"
+      },
+      "monthly": {
+        "status": "ok",
+        "percent": 61,
+        "resetsAt": "2027-01-25T17:44:04.000Z"
+      }
+    }
+  },
+  "fingerprints": {
+    "aes_adapter_sha256": "10efa3da8f128035a2996f50f587d14e4c7842a402b68de81ca6cc4559c40ce2",
+    "aes_pins_sha256": "58693b25dcbcddd2fabdefac78f394147a8ef2d87c2efc55bf666a4b556b2309",
+    "mount_receipt_sha256": "b060945d988b11b74a3676638bac053276137924e6a9830a3b6cc82ee1191d1d",
+    "components": [
+      {
+        "name": "aes",
+        "version": "1.1.2",
+        "files": 766,
+        "expected_tree_canonical_sha256": "ef84538f0221c81da28f1a47d428695dbae007b61964df5853a52ed3065b474c",
+        "observed_tree_canonical_sha256": "ef84538f0221c81da28f1a47d428695dbae007b61964df5853a52ed3065b474c",
+        "match": true,
+        "mount_path": "mount/aes-stable-1.1.2/aes"
+      },
+      {
+        "name": "ckrs",
+        "version": "0.9.0",
+        "files": 58,
+        "expected_tree_canonical_sha256": "c706764ea6d972299a78c26dbc660e1d621074568295a43642af4edfa97ab072",
+        "observed_tree_canonical_sha256": "c706764ea6d972299a78c26dbc660e1d621074568295a43642af4edfa97ab072",
+        "match": true,
+        "mount_path": "mount/aes-stable-1.1.2/ckrs"
+      },
+      {
+        "name": "pa-ases-blueprint-compiler",
+        "version": "0.6.1",
+        "files": 60,
+        "expected_tree_canonical_sha256": "058dedbff0067ac82be0086b857e8a5f86902056060e532e4b73190dca004119",
+        "observed_tree_canonical_sha256": "058dedbff0067ac82be0086b857e8a5f86902056060e532e4b73190dca004119",
+        "match": true,
+        "mount_path": "mount/aes-stable-1.1.2/pa-ases-blueprint-compiler"
+      },
+      {
+        "name": "pa-ases-fde-stack",
+        "version": "0.5.1",
+        "files": 62,
+        "expected_tree_canonical_sha256": "00312fa878ffe767e8f3094e6295ce5919db20211d6669889d1a64af33bb850b",
+        "observed_tree_canonical_sha256": "00312fa878ffe767e8f3094e6295ce5919db20211d6669889d1a64af33bb850b",
+        "match": true,
+        "mount_path": "mount/aes-stable-1.1.2/pa-ases-fde-stack"
+      }
+    ],
+    "stable_only": true,
+    "candidate_used": false,
+    "global_codex_cache_used": false
+  },
+  "auth": {
+    "env_var": "OPENCODE_API_KEY",
+    "present": true,
+    "user_scope_persisted": true,
+    "value_recorded_in_artifacts": false,
+    "secret_scan_ok": true,
+    "secret_scan_files_scanned": 1019
+  },
+  "spec_pack": {
+    "path_expected": "~/workspace/your_files/L3艦隊簡易基礎_Orca-ClaudeCode-AES預做包_2026-12-28/",
+    "present": false,
+    "note": "規格包實體未在本次環境找到；六項由 Owner 任務原文＋研究 29 號＋官方文件重建，詳見 specs/SPEC-PACK-STATUS.md。"
+  },
+  "items": [
+    {
+      "id": "V1_TOOLCHAIN",
+      "title": "工具鏈版本（Claude Code CLI / Node / npm / Python）",
+      "result": "PASS",
+      "checks": [
+        {
+          "id": "claude_cli_executable",
+          "ok": true,
+          "detail": "exit=0 version=2.1.314"
+        },
+        {
+          "id": "node_executable",
+          "ok": true,
+          "detail": "v24.19.0"
+        },
+        {
+          "id": "npm_executable",
+          "ok": true,
+          "detail": "11.17.0"
+        },
+        {
+          "id": "python_executable",
+          "ok": true,
+          "detail": "3.12.16"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "trial/raw/V1-claude-version.txt",
+          "sha256": "98ea02e3ea52927d0669cb016517cc61efc9239e063140afe0ea8309ea6e71f0",
+          "bytes": 45
+        },
+        {
+          "path": "trial/raw/V1-node-version.txt",
+          "sha256": "74ab402f476e17ca094d87e92e2ddfab59d208b5a5ecde6fdb96a006bbc33ca3",
+          "bytes": 33
+        },
+        {
+          "path": "trial/raw/V1-npm-version.txt",
+          "sha256": "5f35c83d29d197689fa090c0120b0e32b8ebcf81195a7ed67755321686c97f63",
+          "bytes": 31
+        },
+        {
+          "path": "trial/raw/V1-python-version.txt",
+          "sha256": "4145ccd2b6af78fe95ea038053f9bea606c0d6254b58ed131d3a1e24a7d03a35",
+          "bytes": 163
+        }
+      ],
+      "declarations": {
+        "claude_code_version": "2.1.314",
+        "node_version": "v24.19.0",
+        "npm_version": "11.17.0",
+        "python_version": "3.12.16"
+      }
+    },
+    {
+      "id": "V2_GO_ENDPOINT_1214",
+      "title": "OpenCode Go 端點、1214 模型目錄與 usage（金鑰僅環境變數）",
+      "result": "PASS",
+      "transient": false,
+      "checks": [
+        {
+          "id": "opencode_api_key_present_in_process_env",
+          "ok": true,
+          "detail": "presence only; value not recorded"
+        },
+        {
+          "id": "opencode_api_key_is_user_env_var",
+          "ok": true,
+          "detail": "HKCU\\Environment value equals process env (value not recorded)"
+        },
+        {
+          "id": "go_models_http_200",
+          "ok": true,
+          "detail": "status=200"
+        },
+        {
+          "id": "model_id_present",
+          "ok": true,
+          "detail": "deepseek-v4.1-flash"
+        },
+        {
+          "id": "model_display_name_1214",
+          "ok": true,
+          "detail": "DeepSeek V4.1 Flash 1214"
+        },
+        {
+          "id": "model_canonical_id_1214",
+          "ok": true,
+          "detail": "deepseek/deepseek-v4.1-flash-1214"
+        },
+        {
+          "id": "model_limits_declared",
+          "ok": true,
+          "detail": "context=1000000 output=384000"
+        },
+        {
+          "id": "go_usage_http_200",
+          "ok": true,
+          "detail": "status=200"
+        },
+        {
+          "id": "usage_three_meters_present",
+          "ok": true,
+          "detail": "rolling=8%/ok, weekly=36%/ok, monthly=61%/ok"
+        },
+        {
+          "id": "v2_outputs_no_secret",
+          "ok": true,
+          "detail": "leaks=0"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "trial/raw/V2-go-models-http.json",
+          "sha256": "4781b9ba6eb82542c1850fcaa9f2c969bc2d029844b807c2e2df8c73e2ba978f",
+          "bytes": 32
+        },
+        {
+          "path": "trial/raw/V2-go-model-1214.json",
+          "sha256": "ff2acf2c177caf15c4cb87c57e6aa3eee6843859b9237e977f6e9681e04e1d27",
+          "bytes": 3020
+        },
+        {
+          "path": "trial/raw/V2-go-usage.json",
+          "sha256": "bff0a23dbdaa00d659eca897fcbdab5791b9fbe464580951b8027539545e808c",
+          "bytes": 240
+        }
+      ],
+      "declarations": {
+        "usage_snapshot": {
+          "rolling": {
+            "status": "ok",
+            "percent": 8,
+            "resetsAt": "2026-12-28T16:49:55.000Z"
+          },
+          "weekly": {
+            "status": "ok",
+            "percent": 36,
+            "resetsAt": "2027-01-04T00:00:00.000Z"
+          },
+          "monthly": {
+            "status": "ok",
+            "percent": 61,
+            "resetsAt": "2027-01-25T17:44:04.000Z"
+          }
+        },
+        "model_entry": {
+          "id": "deepseek-v4.1-flash",
+          "name": "DeepSeek V4.1 Flash 1214",
+          "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+          "release_date": "2026-12-14",
+          "last_updated": "2026-12-14",
+          "limit": {
+            "context": 1000000,
+            "output": 384000
+          },
+          "go_monthly_usage": {
+            "go": 100,
+            "go-plus": 200,
+            "go-teams": 105
+          }
+        }
+      }
+    },
+    {
+      "id": "V3_CLAUDE_CONFIG",
+      "title": "Claude Code 設定不變量（Go 端點、1214 全釘、env-only 金鑰、唯讀 profile）",
+      "result": "PASS",
+      "checks": [
+        {
+          "id": "static_validator_pass",
+          "ok": true,
+          "detail": "exit=0 ok=True checks=83"
+        },
+        {
+          "id": "wrapper_showconfig_main",
+          "ok": true,
+          "detail": "exit=0 ok=True model=deepseek-v4.1-flash profile=profile token_source=env:OPENCODE_API_KEY"
+        },
+        {
+          "id": "wrapper_showconfig_readonly",
+          "ok": true,
+          "detail": "exit=0 ok=True model=deepseek-v4.1-flash profile=profile-readonly token_source=env:OPENCODE_API_KEY"
+        },
+        {
+          "id": "templates_enforce_go_endpoint_and_all_1214_pins",
+          "ok": true,
+          "detail": "model=deepseek-v4.1-flash base=https://opencode.ai/inference/go/anthropic pins_ok=True"
+        },
+        {
+          "id": "templates_byte_equal_profiles",
+          "ok": true,
+          "detail": "profile and profile-readonly copied from templates"
+        },
+        {
+          "id": "readonly_profile_denies_write_and_shell",
+          "ok": true,
+          "detail": "defaultMode=plan allow=['Glob', 'Grep', 'Read'] deny_count=8"
+        },
+        {
+          "id": "wrapper_maps_env_key_in_process_only",
+          "ok": true,
+          "detail": "wrapper references OPENCODE_API_KEY and maps to process env only"
+        },
+        {
+          "id": "claude_dir_no_secret_value",
+          "ok": true,
+          "detail": "matches=0"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "trial/raw/V3-claude-config-validator.json",
+          "sha256": "15972dd7762ca73737a02dadfd140ea2873df03ad170e1b89028e48d3869343a",
+          "bytes": 13089
+        },
+        {
+          "path": "trial/raw/V3-showconfig-main.json",
+          "sha256": "5a13a7b0c3372d27915ad5b9941946925693ca918bd0a83aec9e10f01a65badc",
+          "bytes": 2212
+        },
+        {
+          "path": "trial/raw/V3-showconfig-readonly.json",
+          "sha256": "2d53efd5148b062d972814aedb2499bda42cf46274f6a69d30ccae7068b78154",
+          "bytes": 2247
+        },
+        {
+          "path": "trial/raw/V3-claude-secret-scan.json",
+          "sha256": "2ba7ede41801967034c7f5c664f12133ae1f35898d30c7a4953ee07d926499c9",
+          "bytes": 42
+        }
+      ]
+    },
+    {
+      "id": "V4_AES_MOUNT",
+      "title": "AES 1.1.2 穩定版薄適配、四組指紋與掛載收據",
+      "result": "PASS",
+      "checks": [
+        {
+          "id": "verify_before_ok",
+          "ok": true,
+          "detail": "exit=0 ok=True files=946"
+        },
+        {
+          "id": "fingerprint_aes",
+          "ok": true,
+          "detail": "files=766 sha=ef84538f0221c81da28f1a47d428695dbae007b61964df5853a52ed3065b474c"
+        },
+        {
+          "id": "fingerprint_ckrs",
+          "ok": true,
+          "detail": "files=58 sha=c706764ea6d972299a78c26dbc660e1d621074568295a43642af4edfa97ab072"
+        },
+        {
+          "id": "fingerprint_pa-ases-blueprint-compiler",
+          "ok": true,
+          "detail": "files=60 sha=058dedbff0067ac82be0086b857e8a5f86902056060e532e4b73190dca004119"
+        },
+        {
+          "id": "fingerprint_pa-ases-fde-stack",
+          "ok": true,
+          "detail": "files=62 sha=00312fa878ffe767e8f3094e6295ce5919db20211d6669889d1a64af33bb850b"
+        },
+        {
+          "id": "verify_after_ok_mount_unchanged",
+          "ok": true,
+          "detail": "exit=0 files_before=946 files_after=946"
+        },
+        {
+          "id": "aes_version_1_1_2",
+          "ok": true,
+          "detail": "version=1.1.2 ambp=2026.12.26-r20-ckrs-0.9.0-fullstack-promotion"
+        },
+        {
+          "id": "doctor_ok_and_stable_mount_resolution",
+          "ok": true,
+          "detail": "doctor_ok=True ckrs_root=C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\mount\\aes-stable-1.1.2\\ckrs pa_root=C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\mount\\aes-stable-1.1.2\\pa-ases-blueprint-compiler\\src"
+        },
+        {
+          "id": "mount_receipt_present_and_valid",
+          "ok": true,
+          "detail": "status=STABLE_THIN_ADAPTER_MOUNT_VERIFIED components=4"
+        },
+        {
+          "id": "pins_json_matches_expected_four",
+          "ok": true,
+          "detail": "pins_sha256=58693b25dcbcddd2fabdefac78f394147a8ef2d87c2efc55bf666a4b556b2309"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "trial/raw/V4-adapter-verify-before.json",
+          "sha256": "1f8b4ac0e742684866d0799f27a29bd3cda6dc53a4f469c4b34d7ddc29f0789a",
+          "bytes": 3947
+        },
+        {
+          "path": "trial/raw/V4-adapter-version.json",
+          "sha256": "9a8bf9da31366b534cb70b977da4da5116078fefefaab5fbcfb1a2a1fb95719f",
+          "bytes": 184
+        },
+        {
+          "path": "trial/raw/V4-adapter-doctor.json",
+          "sha256": "2709ef4ddad219d500beb83ce77a68105dc7bd98a091f4f7109a58a672edebe1",
+          "bytes": 1819
+        },
+        {
+          "path": "trial/raw/V4-adapter-verify-after.json",
+          "sha256": "5d948efc797ead950c4cd54fdcc25900535595a5e5a984207f2863becf18e0b4",
+          "bytes": 3947
+        },
+        {
+          "path": "trial/raw/V4-mount-receipt-check.json",
+          "sha256": "c8e3b7b2cc6a6eed819aa98a2a5bc81fe6ec8a37b2e083e6d6be02c6fd50524d",
+          "bytes": 197
+        }
+      ],
+      "declarations": {
+        "aes_product_version": "1.1.2",
+        "ambp_revision": "2026.12.26-r20-ckrs-0.9.0-fullstack-promotion",
+        "profile": "aes-joint",
+        "adapter_sha256": "10efa3da8f128035a2996f50f587d14e4c7842a402b68de81ca6cc4559c40ce2",
+        "pins_sha256": "58693b25dcbcddd2fabdefac78f394147a8ef2d87c2efc55bf666a4b556b2309",
+        "mount_receipt_sha256": "b060945d988b11b74a3676638bac053276137924e6a9830a3b6cc82ee1191d1d",
+        "components": [
+          {
+            "name": "aes",
+            "version": "1.1.2",
+            "files": 766,
+            "expected_tree_canonical_sha256": "ef84538f0221c81da28f1a47d428695dbae007b61964df5853a52ed3065b474c",
+            "observed_tree_canonical_sha256": "ef84538f0221c81da28f1a47d428695dbae007b61964df5853a52ed3065b474c",
+            "match": true,
+            "mount_path": "mount/aes-stable-1.1.2/aes"
+          },
+          {
+            "name": "ckrs",
+            "version": "0.9.0",
+            "files": 58,
+            "expected_tree_canonical_sha256": "c706764ea6d972299a78c26dbc660e1d621074568295a43642af4edfa97ab072",
+            "observed_tree_canonical_sha256": "c706764ea6d972299a78c26dbc660e1d621074568295a43642af4edfa97ab072",
+            "match": true,
+            "mount_path": "mount/aes-stable-1.1.2/ckrs"
+          },
+          {
+            "name": "pa-ases-blueprint-compiler",
+            "version": "0.6.1",
+            "files": 60,
+            "expected_tree_canonical_sha256": "058dedbff0067ac82be0086b857e8a5f86902056060e532e4b73190dca004119",
+            "observed_tree_canonical_sha256": "058dedbff0067ac82be0086b857e8a5f86902056060e532e4b73190dca004119",
+            "match": true,
+            "mount_path": "mount/aes-stable-1.1.2/pa-ases-blueprint-compiler"
+          },
+          {
+            "name": "pa-ases-fde-stack",
+            "version": "0.5.1",
+            "files": 62,
+            "expected_tree_canonical_sha256": "00312fa878ffe767e8f3094e6295ce5919db20211d6669889d1a64af33bb850b",
+            "observed_tree_canonical_sha256": "00312fa878ffe767e8f3094e6295ce5919db20211d6669889d1a64af33bb850b",
+            "match": true,
+            "mount_path": "mount/aes-stable-1.1.2/pa-ases-fde-stack"
+          }
+        ]
+      }
+    },
+    {
+      "id": "V5_ORCA_PROFILE",
+      "title": "Orca Manual＋唯讀 profile（靜態；live 待 Owner 開啟）",
+      "result": "BLOCKED_OWNER_MUST_OPEN",
+      "checks": [
+        {
+          "id": "orca_static_validator_pass",
+          "ok": true,
+          "detail": "exit=0 static_ok=True checks=51"
+        },
+        {
+          "id": "orca_live_status_blocked_owner_must_open",
+          "ok": true,
+          "detail": "live_ready=False live_status=BLOCKED_OWNER_MUST_OPEN"
+        },
+        {
+          "id": "orca_require_live_gate_exits_3",
+          "ok": true,
+          "detail": "exit=3"
+        },
+        {
+          "id": "orca_profile_static_invariants",
+          "ok": true,
+          "detail": "Manual=Manual yolo=False args=['-ReadOnly', '--tools', 'Read'] allowed_tools=['Read']"
+        },
+        {
+          "id": "observed_orca_app_not_running",
+          "ok": true,
+          "detail": "app.running=False runtime.state=not_running"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "trial/raw/V5-orca-validator.json",
+          "sha256": "8337fe4e73236a41ab0f58796f14ee61d1cff8060dd717156126b1e67370266e",
+          "bytes": 10941
+        },
+        {
+          "path": "trial/raw/V5-orca-require-live.txt",
+          "sha256": "aff59855eea1dfed85c314a1e42b6ec4ce098732c58d923228a27545de9bcb4c",
+          "bytes": 11659
+        }
+      ],
+      "declarations": {
+        "orca_cli_version": "1.4.321",
+        "live_status": "BLOCKED_OWNER_MUST_OPEN",
+        "blocking_reason": "Orca desktop app/runtime not running; Owner must open Orca and apply Manual permissions / launch defaults / telemetry off. Seat did not open or focus Orca.",
+        "owner_checklist": "orca/ORCA-OWNER-OPEN.md",
+        "static_checks_passed": 5,
+        "static_checks_total": 5
+      }
+    },
+    {
+      "id": "V6_ISOLATED_TRIAL",
+      "title": "隔離試跑：Claude Code headless 經 Go 1214（唯讀＋隔離目錄）",
+      "result": "PASS",
+      "checks": [
+        {
+          "id": "claude_headless_exit_0",
+          "ok": true,
+          "detail": "exit=0 timed_out=False duration_s=4.871"
+        },
+        {
+          "id": "claude_json_result_success",
+          "ok": true,
+          "detail": "is_error=False subtype=success turns=2"
+        },
+        {
+          "id": "claude_returned_exact_probe_token",
+          "ok": true,
+          "detail": "result_len=29 matches=True"
+        },
+        {
+          "id": "claude_model_usage_is_1214_only",
+          "ok": true,
+          "detail": "modelUsage_keys=['deepseek-v4.1-flash']"
+        },
+        {
+          "id": "claude_permission_denials_none",
+          "ok": true,
+          "detail": "permission_denials=0"
+        },
+        {
+          "id": "isolated_workspace_unchanged",
+          "ok": true,
+          "detail": "before=['probe.txt'] after=['probe.txt']"
+        },
+        {
+          "id": "seat_profile_readonly_not_mutated_by_trial",
+          "ok": true,
+          "detail": "entries=['settings.json']"
+        },
+        {
+          "id": "trial_outputs_no_secret",
+          "ok": true,
+          "detail": "leaks=0"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "trial/raw/V6-claude-stdout.txt",
+          "sha256": "dfceca10b640886f91180863276c7fe67d66a4869fcf277553b0e673772e491f",
+          "bytes": 1706
+        },
+        {
+          "path": "trial/raw/V6-claude-stderr.txt",
+          "sha256": "7fdc371839949a10dcae1ef95f47ff07e76643d05b75b60617dd1163e9730c8c",
+          "bytes": 529
+        },
+        {
+          "path": "trial/raw/V6-trial-command.json",
+          "sha256": "64413d88ef882844f01879a71bcaa427c5c0e9a540c83b1121aec8818c244656",
+          "bytes": 810
+        },
+        {
+          "path": "trial/raw/V6-claude-result-summary.json",
+          "sha256": "6e5a589a072453ff4eabe1e1c21b263a9d2a04396e53393cd7ace68d2bb13413",
+          "bytes": 855
+        }
+      ],
+      "declarations": {
+        "model_reported": "deepseek-v4.1-flash",
+        "model_usage_keys": [
+          "deepseek-v4.1-flash"
+        ],
+        "canonical_model_reported": "deepseek-v4.1-flash",
+        "usage": {
+          "input_tokens": 1323,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 5632,
+          "output_tokens": 185,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "server_tool_use": {
+            "web_search_requests": 0,
+            "web_fetch_requests": 0
+          },
+          "service_tier": "standard",
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "inference_geo": "",
+          "iterations": [],
+          "speed": "standard",
+          "fallback_credit": null
+        },
+        "total_cost_usd": 0.014056,
+        "num_turns": 2,
+        "duration_ms": 3383,
+        "session_id": "4a523612-f4bc-4259-a999-348b31d7b571",
+        "stderr_warning_known": true
+      }
+    }
+  ],
+  "secret_scan": {
+    "evidence": {
+      "path": "trial/raw/TRIAL-secret-scan.json",
+      "sha256": "e59a0461fe48f1d979bde628ecaa86cc758968c67af08c56160cbd3854669e45",
+      "bytes": 130
+    },
+    "result": {
+      "exact_secret_matches": [],
+      "oc_sk_pattern_matches": [],
+      "files_scanned": 1019,
+      "ok": true,
+      "value_recorded": false
+    }
+  },
+  "jit_state_path": "harness/jit-state.json",
+  "stop_point": {
+    "reached": true,
+    "statement": "試跑收據落盤即停；不擴張艦隊、不接 GENIE、不結 P0 案；後續待 Owner 授權。"
+  },
+  "boundaries": {
+    "p0_untouched": true,
+    "frozen_evidence_untouched": true,
+    "fleet_not_expanded": true,
+    "genie_not_connected": true,
+    "p0_case_not_closed": true,
+    "orca_gui_not_opened_or_focused": true,
+    "global_codex_cache_not_modified": true
+  },
+  "claim_ceiling": "LOCAL_TRIAL_EVIDENCE_ONLY",
+  "host_authenticity_verified": false
+}

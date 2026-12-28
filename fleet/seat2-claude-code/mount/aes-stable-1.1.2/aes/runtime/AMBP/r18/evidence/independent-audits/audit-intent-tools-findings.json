@@ -1,0 +1,744 @@
+{
+  "schema_version": 1,
+  "kind": "AES_AMBP_R17_AUDIT_INTENT_TOOLS_FINDINGS",
+  "lane": "audit-intent-tools",
+  "mission_id": "aes-ambp-r17-upgrade-2026-12-25",
+  "audited_at_utc": "2026-12-25T04:22:29Z",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "scope": {
+    "target": "workstreams/r17ws/AES/AMBP/r16 (r16 construction baseline)",
+    "write_scope": "research/aes-ambp-r17-upgrade-2026-12-25/lanes/audit-intent-tools/ only",
+    "canonical_writes": false,
+    "axes": [
+      "owner_intent_authenticity_and_projection",
+      "tool_technology_selection_workflow_open_source_named_anti_degradation",
+      "adr_and_ownership_boundaries",
+      "cee_jit_prefab_owner",
+      "native_e2e_and_unattended_resume",
+      "governance_burden",
+      "blocker_linkage",
+      "authority_conflicts_and_duplication",
+      "planned_vs_implemented_distinction"
+    ]
+  },
+  "baseline": {
+    "workspace": "C:/Projects/Agent_Workspace/AES_Workspace",
+    "workstream": "workstreams/r17ws/AES",
+    "branch": "ambp-r17-20261225",
+    "head_commit": "60b2c77ecf85f073ab040874a1aa57e198419e95",
+    "r16_baseline_commit": "4ddb4dd04b4e2b8c852d791ea9f3072bff4b0789",
+    "r16_core_files_equal_4ddb4dd": true,
+    "r16_files_unchanged_from_60b2c77_during_audit": true,
+    "concurrent_work_excluded": [
+      "workstreams/r17ws/AES/AMBP/r17/ (untracked, WIP)",
+      "workstreams/r17ws/AES/src/aes/full_scope.py (modified by Main after audit snapshot)",
+      "workstreams/r17ws/AES/v1/tests/test_ambp_r17_validation.py (untracked, WIP)"
+    ],
+    "r16_file_sha256": {
+      "AMBP/r16/evidence/OWNER-INTENT-ANCHORS.json": "5ccaf639aa11767a80717df6c8dce85e9cabdd81e25af283e518a94d4907a1ec",
+      "AMBP/r16/sources.json": "a00e931c978641809693f4fbae8ec8dbe583432fce2fb05cfa54fb18057bbc51",
+      "AMBP/r16/validation/validate_r16.py": "c331f47de90ad679bbf30ab5ca717efee7a8d8c65df0fcacbcc7d786174672a3",
+      "AMBP/r16/TOOLCHAIN-REGISTRY.json": "defff740ac3d173c46bafb03a02e4efaefe2fff8bf41b0384697ab658555d5bc",
+      "AMBP/r16/TOOL-COVERAGE.md": "031e4b70febed0edca7d681df80c130254af10d44c4b37152d4f70558ecd6b4e",
+      "AMBP/r16/governance/OWNERSHIP-ENFORCEMENT.json": "435f5d100715de9eb2db188a9f36eec88a7f34bf936b33b0c0a07b68633a6bed",
+      "AMBP/r16/governance/R16-DECISION-RECORDS.json": "975b7a915ad54251ddd0561347d0c492a8f4ecf48b44077c37a76dfbcf0d0e43",
+      "AMBP/r16/MASTER-BLUEPRINT.md": "b68d1e66c5f147c4da85e8a0aa1c7995156c786067bac0d83ac8ba01b8728b12",
+      "src/aes/v1_audit.py": "690610bf58de87f499108e98109b1c63b713f7735ffe11bff8c371125326d5cf"
+    }
+  },
+  "summary": {
+    "vector": "r16 self-check is deterministic and the existing 9 anchors are authentic, but r17 must not treat r16 as closure-ready.",
+    "blocking": 5,
+    "non_blocking": 5,
+    "positive": 7,
+    "limitation": 4,
+    "total_findings": 21
+  },
+  "owner_intent_checks": {
+    "existing_anchor_count": 9,
+    "existing_anchor_ids": [
+      "O-PREV-01",
+      "O-PREV-02",
+      "O-PREV-03",
+      "O-PREV-04",
+      "O-PREV-05",
+      "O-PREV-06",
+      "O-PREV-07",
+      "O-CUR-01",
+      "O-CUR-02"
+    ],
+    "raw_rollout_line_hash_pass": 9,
+    "raw_text_sha_and_bytes_pass": 9,
+    "redacted_text_sha_pass": 9,
+    "locator_timestamp_ordinal_pass": 9,
+    "source_turn_text_sha_locator_raw_sha_equal_pass": 9,
+    "evidence_file_sha_matches_sources_intent_ledger": true,
+    "required_anchor_ids_and_locators_match": true,
+    "redacted_anchor_count": 4,
+    "redacted_anchor_ids": [
+      "O-PREV-01",
+      "O-PREV-02",
+      "O-PREV-05",
+      "O-CUR-02"
+    ],
+    "r15_synthetic_o_r15_in_anchor_ids": 0,
+    "r15_synthetic_o_r15_in_sources_turns": 0,
+    "legacy_turns": {
+      "total": 32,
+      "role_explicit_speaker_owner": 28,
+      "with_verified_raw_provenance": 0,
+      "policy_ref": "workstreams/r17ws/AES/AMBP/r16/sources.json:4354"
+    },
+    "quote_bound_atoms_projections_implemented": false,
+    "planned_dependency": "REQ-AES-148/149, T227/T228 (PLANNED_FOR_CONSTRUCTION)"
+  },
+  "missing_owner_prompts": [
+    {
+      "id": "r16-session-follow-up",
+      "owner_authored": true,
+      "session_id": "01a2a774-4b45-7ec1-a860-ef85989263eb",
+      "line_no": 3045,
+      "ordinal": 3044,
+      "timestamp_utc": "2026-12-24T12:31:35.342Z",
+      "locator": "session:01a2a774-4b45-7ec1-a860-ef85989263eb/2026-12-24T12:31:35.342Z/line:3045",
+      "source_json_path": "response_item.payload.content[0].text",
+      "raw_bytes": 540,
+      "source_raw_text_sha256": "1c0d6fe4afa917009d70f25fee7ecd3384caf6704ac8314c5228810041770f26",
+      "redacted_text_sha256": "1c0d6fe4afa917009d70f25fee7ecd3384caf6704ac8314c5228810041770f26",
+      "source_line_sha256": "ade9d7c43c4aa4941f0ca0c0604a76c048f9b0459265c7af0b6788dbd65cce86",
+      "redaction_rules": [],
+      "meaning_summary": "要求檢查成果是否已由候選升格可施工/上推/併入主 MANI 與本地指定資料夾、是否誤置可棄/候選層；要求工程衛生整理與 CLOSEOUT/HANDOFF。",
+      "present_in_r16_anchor_ids": false,
+      "present_in_r16_sources_turns": false,
+      "should_be_added_in_r17": true
+    },
+    {
+      "id": "r17-current-owner-prompt",
+      "owner_authored": true,
+      "session_id": "01a2ab5a-0587-7e03-a7d0-236a772c1fe0",
+      "line_no": 8,
+      "ordinal": 7,
+      "timestamp_utc": "2026-12-25T04:01:10.171Z",
+      "locator": "session:01a2ab5a-0587-7e03-a7d0-236a772c1fe0/2026-12-25T04:01:10.171Z/line:8",
+      "source_json_path": "response_item.payload.content[0].text",
+      "raw_bytes": 2282,
+      "source_raw_text_sha256": "cb66463f0ff49b72d091f7a8bba6752bebc56942658897beec2fe016289fb3de",
+      "redacted_text_bytes": 2253,
+      "redacted_text_sha256": "09d37939e597375ed5c3c28ff60bed3d78d00f4589d22889dd861a6245e2d844",
+      "source_line_sha256": "ba0197cb533f0c128db2b350ec79307b9d952914a21da7456eee51595d9a1624",
+      "redaction_rules": [
+        {
+          "rule": "windows_credential_file_path",
+          "replacement": "<REDACTED_CREDENTIAL_FILE_PATH>",
+          "occurrences": 1
+        }
+      ],
+      "meaning_summary": "要求整合 AMBP/r16 RCA 報告與修復方案，對最新 AMBP 完整審查/檢查/檢測/修補；goal/PLAN/tasks、全量不切片、三外掛+完整工具鏈、JIT/HARNESS/LOOP/動態 DAG、15 類審查、fresh independent review、授權上推/readback。",
+      "present_in_r16_anchor_ids": false,
+      "present_in_r16_sources_turns": false,
+      "should_be_added_in_r17": true,
+      "note": "r16 evidence snapshot was 2026-12-24T11:32Z; this prompt postdates r16; GOAL.md:12-18 is only a six-point paraphrase, not a quote."
+    }
+  ],
+  "tool_coverage_checks": {
+    "registry_tool_count": 229,
+    "coverage_md_row_count": 229,
+    "registry_md_row_mismatch_count": 0,
+    "registry_sha256_equals_r14": true,
+    "coverage_sha256_equals_r14": true,
+    "adr_rule_definitions": 30,
+    "adr_references_without_definition": 0,
+    "alias_collisions": 0,
+    "disposition_counts": {
+      "ACTIVE_REQUIRED": 82,
+      "JIT_ON_DEMAND": 53,
+      "SUPPORT_ONLY": 37,
+      "CANDIDATE_EVAL": 29,
+      "REJECTED": 25,
+      "NOT_APPLICABLE": 3
+    },
+    "required_by_distinct_requirement_ids": 24,
+    "required_by_min_requirement": 107,
+    "required_by_max_requirement": 130,
+    "required_by_refs_in_req_131_156": 0,
+    "mandatory_tool_count": 8,
+    "mandatory_consumed_from_r14_receipts": 8,
+    "placeholders_counted_as_receipts": false,
+    "not_covered_rows": 10,
+    "cee_jit_prefab_existing_capability_owners": {
+      "cee_v1": "AES",
+      "jit_v1": "AES",
+      "prefab_v1": "AES"
+    },
+    "cee_in_shared_harness_map": false,
+    "formal_r16_ownership_files_present": false,
+    "formal_r16_ownership_files": [
+      "AMBP/governance/OWNERSHIP-BOUNDARY.json",
+      "AMBP/governance/capability-placement.json",
+      "AMBP/governance/ADR-R16-SHARED-OWNER.md",
+      "AMBP/governance/OWNERSHIP-MATRIX-R16.tsv"
+    ],
+    "child_cee_jit_prefab_duplicates_found": false,
+    "child_import_aes_found": false,
+    "planned_formalization": "REQ-AES-144, T220, AC-AES-268..270 (PLANNED_FOR_CONSTRUCTION)"
+  },
+  "e2e_governance_checks": {
+    "self_check_receipt_check_buckets": 8,
+    "new_requirement_count": 26,
+    "new_requirement_statuses": {
+      "PLANNED_FOR_CONSTRUCTION": 26
+    },
+    "new_acceptance_count": 78,
+    "new_acceptance_statuses": {
+      "PLANNED_FOR_CONSTRUCTION": 78
+    },
+    "new_cr_count": 26,
+    "new_cr_statuses": {
+      "OPEN_FOR_CONSTRUCTION": 26
+    },
+    "new_task_count_t209_t235": 27,
+    "new_task_single_owner_scope_pass": true,
+    "planned_test_paths_checked": 53,
+    "planned_test_paths_orphan": 0,
+    "planned_test_paths_multi_owner": 0,
+    "legacy_dag_rows": 208,
+    "legacy_dag_blank_owner_fields": 208,
+    "legacy_dag_mixed_repo_write_scopes": 44,
+    "native_e2e_executed": false,
+    "native_e2e_self_check_value": true,
+    "unattended_resume_executed": false,
+    "unattended_resume_self_check_value": true,
+    "final_15_axis_audit_present": false,
+    "governance_weight": {
+      "formula": "(requirements + cr_count) / named_workstreams",
+      "value": 2.333,
+      "threshold": 3.0,
+      "case_study_notes": "uses static EXPECTED requirements count; excludes 235 tasks, 306 AC, 30 ADR, 229 tools, 11 gates; compute_governance_overhead docstring calls itself a descriptive heuristic, not proof",
+      "cr_template_uniques": {
+        "closure_gate": 1,
+        "closure_required": 1,
+        "closure_evidence": 1,
+        "owner_decision_ref": 1,
+        "status": 1
+      }
+    }
+  },
+  "command_results": [
+    {
+      "name": "r16_self_check_rerun",
+      "exit_code": 0,
+      "status": "PASS",
+      "receipt_digest": "65f015f362903f1fd18ddc67baa4f40b6791780c14ba9203805416fd254be024",
+      "equals_committed_r16_self_check": true,
+      "artifact": "research/aes-ambp-r17-upgrade-2026-12-25/lanes/audit-intent-tools/evidence/r16-self-check-rerun.json"
+    },
+    {
+      "name": "r16_negative_mutants_rerun",
+      "exit_code": 0,
+      "status": "PASS",
+      "mutant_count": 21,
+      "all_rejected": true,
+      "equals_committed_r16_negative": true,
+      "artifact": "research/aes-ambp-r17-upgrade-2026-12-25/lanes/audit-intent-tools/evidence/r16-negative-rerun.json"
+    },
+    {
+      "name": "r16_upgrade_pytest",
+      "exit_code": 0,
+      "result": "3 passed",
+      "tests": [
+        "test_r16_self_check_pass",
+        "test_r16_negative_mutants_rejected",
+        "test_r16_files_and_lineage_preserved"
+      ],
+      "artifact": "research/aes-ambp-r17-upgrade-2026-12-25/lanes/audit-intent-tools/evidence/r16-pytest-rerun.txt"
+    },
+    {
+      "name": "independent_anchor_raw_recompute",
+      "exit_code": 0,
+      "result": "9/9 anchors passed raw line sha256, raw text sha256/bytes, redacted sha256, ordinal/timestamp/locator, source turn equality"
+    },
+    {
+      "name": "registry_and_ownership_scan",
+      "exit_code": 0,
+      "result": "r16 registry/coverage byte-identical to r14; 229 rows, 0 required_by refs in REQ-AES-131..156; no child cee/jit/prefab copy or aes import"
+    }
+  ],
+  "findings": [
+    {
+      "id": "AIT-B01",
+      "severity": "blocking",
+      "axis": "owner_intent_authenticity_and_projection",
+      "title": "Owner anchor 集少 2 則現行 Owner prompts；r16 validator 不讀 raw rollout，抓不到 current-owner prompt 缺漏",
+      "claim": "r16 既有 9 anchors 在 2026-12-24T11:32Z 快照有效，但此後 Owner-authored 的 r16 session L3045 follow-up 與 2026-12-25 r17 主 session L8 prompt 都不在 anchors/sources turns；GOAL.md 六點摘要是衍生摘要，不是 Owner 引文。r16 的 current-anchor 檢核硬編碼舊 O-CUR-01/02，不能證明 current Owner prompt 已覆蓋。",
+      "evidence": [
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/evidence/OWNER-INTENT-ANCHORS.json",
+          "observed": "9 anchors, 2 sessions; aggregate_counts.extracted_owner_message_count=9; O-CUR-01/02 only from r16 session"
+        },
+        {
+          "ref": "session:01a2a774-4b45-7ec1-a860-ef85989263eb/2026-12-24T12:31:35.342Z/line:3045",
+          "observed": "Owner-authored response_item message; 540 bytes; raw=redacted sha256 1c0d6fe4…1770f26; not in anchors or sources turns"
+        },
+        {
+          "ref": "session:01a2ab5a-0587-7e03-a7d0-236a772c1fe0/2026-12-25T04:01:10.171Z/line:8",
+          "observed": "r17 Owner prompt; raw 2282 bytes sha256 cb66463f…9fb3de; redacted 2253 bytes sha256 09d37939…2d844; one windows_credential_file_path redaction; not in r16"
+        },
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/validation/validate_r16.py:575-604",
+          "observed": "checks locator starts with session: and nonempty provenance fields/internal sha; never opens raw rollout files or recomputes source_line_sha256/source_raw_text_sha256"
+        },
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/validation/validate_r16.py:607-619",
+          "observed": "current owner is hardcoded to old r16 session id and requires O-CUR-01 with len(cur_ids)>=2; required anchor ids must only equal the 9 in the file"
+        },
+        {
+          "ref": "research/aes-ambp-r17-upgrade-2026-12-25/GOAL.md:12-18",
+          "observed": "six Owner-intent bullets are a paraphrase/synthesis with no locator, quote, or digest; cannot serve as verified anchor"
+        }
+      ],
+      "why_it_matters": "r17 would pass its inherited current-owner check while missing the actual r17 Owner prompt and post-snapshot r16 instruction; its self-check also cannot detect forged self-consistent anchors.",
+      "required_action_r17": "Add two additive Owner anchors for the two missing locators with exact raw/redacted hashes, line hashes, timestamps, ordinals, session ids and verbatim_text; update required_anchor_ids/required_locators/current_owner_anchor_ids. Strengthen r17 validator to read pinned raw snapshots and recompute hashes/locators/roles, and add negative mutants for missing current prompt and forged anchor. Do NOT add audit-lane/subagent prompts as Owner; treat GOAL bullets only as derived projections."
+    },
+    {
+      "id": "AIT-B02",
+      "severity": "blocking",
+      "axis": "owner_intent_authenticity_and_projection",
+      "title": "28 筆 legacy U* 仍以 [explicit] / role=explicit 印入 r16 sources 與 PACK01，與 legacy_turn_policy 的 UNVERIFIED_LEGACY 相反",
+      "claim": "sources.json 的 legacy_turn_policy 說 32 筆 legacy turns 沒有可信 raw provenance、不得回填 OWNER_EXPLICIT、未另行舉證即 UNVERIFIED_LEGACY；但 28 筆 legacy U* 仍帶 role=explicit, speaker=Owner，PACK01 與 PA receipt 都直接印 [explicit]。這使 r16 的權威投影仍可能被下游視為 Owner 原話。",
+      "evidence": [
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/sources.json:6516-6712",
+          "observed": "41 turns total; 37 role=explicit/speaker=Owner = 9 verified anchors + 28 legacy U* without sha/locator/raw provenance"
+        },
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/sources.json:4354",
+          "observed": "legacy_turn_policy explicitly says not backfilled to OWNER_EXPLICIT; treated UNVERIFIED_LEGACY unless separately evidenced"
+        },
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/blueprint/01-intent-outcomes.md:4-145",
+          "observed": "all 28 legacy U* rendered as [explicit]; only R*/C01 differ; O-PREV anchors start at line 146"
+        },
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/validation/validate_r16.py:590-604",
+          "observed": "for retained anchor ids only; no check that legacy unverified turns are not declared explicit"
+        },
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/evidence/R16-NEGATIVE-TESTS.json",
+          "observed": "21 structural mutants include legacy text mutation but no mutant for unverified legacy printed as OWNER_EXPLICIT"
+        }
+      ],
+      "why_it_matters": "Recreates the original intent-laundering defect in the authoritative bundle; r16's PASS cannot prove that Owner-explicit count comes only from verified anchors.",
+      "required_action_r17": "Overlay an explicit authority/provenance_status field on every legacy turn (UNVERIFIED_LEGACY unless independently evidenced), change PACK01 renderer to print that status rather than [explicit], preserve historical r14/r16 bytes read-only, add validator and negative mutant rejecting unverified legacy as OWNER_EXPLICIT, and count only verified anchors toward owner_explicit."
+    },
+    {
+      "id": "AIT-B03",
+      "severity": "blocking",
+      "axis": "native_e2e_and_unattended_resume",
+      "title": "15 類／Native E2E／無人值守 self-check overclaim：8 check buckets 的兩個 true 來自靜態 helper，沒有執行 E2E 或中斷復原",
+      "claim": "MASTER-BLUEPRINT 說 15 類都由 validate_r16.py 與 negative harness 驗證；R16-SELF-CHECK 只有 8 個 check buckets，且 native_e2e_ok/unattended_ok=true 只來自 v1_audit 的靜態 host matrix/profile 與一次 in-memory resume_budget 呼叫。r16 新 installed-only E2E 與 final audit 任務/AC 均 absent/planned；21 negative mutants 也沒有偽造 E2E/unattended receipt 的負例。",
+      "evidence": [
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/MASTER-BLUEPRINT.md:35-37",
+          "observed": "claims all 15 self-check classes are verified by validation/validate_r16.py and negative harness"
+        },
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/evidence/R16-SELF-CHECK.json:94,98",
+          "observed": "native_e2e_ok=true and unattended_ok=true; check keys total 8 not 15"
+        },
+        {
+          "ref": "workstreams/r17ws/AES/src/aes/v1_audit.py:669-687",
+          "observed": "audit_native_e2e_autonomy only checks build_host_matrix(), host_authenticity false, required capability names, lock bounds 3/3, and route_failure automatic flags; executes no mission/install/child CLI/host raw/E2E"
+        },
+        {
+          "ref": "workstreams/r17ws/AES/src/aes/v1_audit.py:690-711",
+          "observed": "audit_unattended_resume only checks profile constants and one dict call to resume_budget(); no restart, durable replay, checkpoint, or unattended loop execution"
+        },
+        {
+          "ref": "workstreams/r17ws/AES/v1/tests/test_req_122_positive.py",
+          "observed": "legacy PASS_TESTED REQ-122 test repeats the same static helper assertions; not an E2E execution"
+        },
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/dag.tsv:236",
+          "observed": "T235 final audit planned only; AC-AES-306 at acceptance/cases.tsv:307 is PLANNED_FOR_CONSTRUCTION; scripts/r16_installed_only_e2e.py, v1/tests/test_req_139_positive.py, v1/tests/test_req_154_positive.py, evidence/r16/installed-e2e and final-acceptance absent"
+        }
+      ],
+      "why_it_matters": "A consumer of the self-check can wrongly conclude that Native E2E and unattended resume were tested and passed; they were not run and new E2E requirements are unimplemented.",
+      "required_action_r17": "Split plan-consistency from execution evidence; replace native_e2e_ok/unattended_ok with explicit executed/not_run/static_helper_only enums and separate assertions. Implement T222/T233 installed-only E2E and real resume/UNKNOWN reconciliation or keep them PLANNED and rewrite MASTER §6. Add negative mutants for forged E2E/unattended receipts and forbid PASS without raw receipt."
+    },
+    {
+      "id": "AIT-B04",
+      "severity": "blocking",
+      "axis": "tool_technology_selection_workflow_open_source_named_anti_degradation",
+      "title": "r16 TOOLCHAIN-REGISTRY/TOOL-COVERAGE 與 r14 byte-identical，REQ 131–156 零映射；CEE/JIT/prefab 正式 boundary 尚未實作",
+      "claim": "r16 工具 registry 與覆蓋 MD 完全沿用 r14；229 個具名條目的 required_by 只到 REQ-130，r16 新 26 REQ 無任何工具/技術/工作流 required_by 映射。validator 不傳 required_req_ids，也不測 r16 新增 skills/ownership boundary。既有 ownership map 雖把 cee_v1/jit_v1/prefab_v1 指 AES 且 child 無複本，但 T220 的正式 boundary/ADR/matrix/tests 仍 absent/planned。",
+      "evidence": [
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/TOOLCHAIN-REGISTRY.json",
+          "observed": "sha256 defff740… equals AMBP/r14/TOOLCHAIN-REGISTRY.json; 229 tools; required_by distinct REQ ids=24, range REQ-AES-107..130; refs to REQ-AES-131..156 = 0"
+        },
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/TOOL-COVERAGE.md",
+          "observed": "sha256 031e4b70… equals r14; 229 rows match registry; header current receipts 8/8 refer to r14"
+        },
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/validation/validate_r16.py:728-744",
+          "observed": "validate_registry/build_coverage_receipt without required_req_ids; checks only legacy counts 229/30/8, alias collisions, old named union"
+        },
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/governance/OWNERSHIP-ENFORCEMENT.json:56,66,72,116,183",
+          "observed": "capability_owners cee_v1/jit_v1/prefab_v1 = AES; shared_harness only lists jit_v1/prefab_v1"
+        },
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/dag.tsv:221",
+          "observed": "T220 and AC-AES-268..270 planned; OWNERSHIP-BOUNDARY.json, capability-placement.json, ADR-R16-SHARED-OWNER.md, OWNERSHIP-MATRIX-R16.tsv absent"
+        },
+        {
+          "ref": "workstreams/r17ws/AES",
+          "observed": "no cee_v1/jit_v1/prefab_v1 under AES-PA-ASES or AES-CKRS source; no child source import aes found"
+        }
+      ],
+      "why_it_matters": "r16's tool-governance PASS proves only unchanged r14 inventory, not coverage of r16's 26 new requirements; the required named/anti-degradation matrix is stale for the current baseline.",
+      "required_action_r17": "Update registry and coverage receipt with all r16 (and r17) technologies/workflows/selections/open-source items, explicit disposition/ADR/consumer/required_by mappings and tests; pass required_req_ids or equivalent coverage check. Implement T220 ADR/ownership matrix/capability boundary and import-graph tests for CEE/JIT/prefab, including whether CEE belongs in shared_harness."
+    },
+    {
+      "id": "AIT-B05",
+      "severity": "blocking",
+      "axis": "authority_conflicts_and_duplication",
+      "title": "R16-DECISION-RECORDS 5 筆中 4 筆無 Owner anchor/decision_ref，DR-002/003/005 卻標 OWNER_APPROVED/by Owner",
+      "claim": "只有 DR-R16-001 附 source_anchor_ids（O-CUR-01/02）。DR-R16-002 (HISTORICAL), DR-R16-003 (OWNER_DELEGATED), DR-R16-005 (OWNER) 都以 approved_by=Owner、state=OWNER_APPROVED 記在 O-CUR-02 同一秒，但沒有 anchor/quote/locator/decision_ref；validator 只檢查 enum，不檢查授權來源。",
+      "evidence": [
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/governance/R16-DECISION-RECORDS.json",
+          "observed": "DR-001 has source_anchor_ids=[O-CUR-01,O-CUR-02]; DR-002/003/005 have no source_anchor_ids/decision_ref; all approved_at=2026-12-24T11:21:49Z; DR-004 AI_PROPOSAL/PROPOSED is correct"
+        },
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/validation/validate_r16.py:819-832",
+          "observed": "only verifies decision_id/question/chosen nonempty, state/authority enum membership; no anchor join or quote verification"
+        },
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/sources.json (REQ-AES-156 text)",
+          "observed": "r16 plans traceable Owner decision/CR refs and forbids laundering model prompts/research suggestions into Owner decisions; this is planned, not yet enforced"
+        }
+      ],
+      "why_it_matters": "Carrying DR-002/003/005 forward as OWNER_APPROVED can launder Main's design interpretations (e.g., PA as sole intent ledger owner; push vs release split) into Owner decision authority without an auditable Owner quote.",
+      "required_action_r17": "For every OWNER_APPROVED record, add an explicit Owner anchor/quote or downgrade to within-scope delegated/main design choice with rationale and authority limit. R17 validator must fail OWNER_APPROVED without resolvable anchor/hash/locator and test negative forged approvals."
+    },
+    {
+      "id": "AIT-N01",
+      "severity": "non_blocking",
+      "axis": "ownership_boundaries_and_blocker_linkage",
+      "title": "208/235 DAG rows 的 owner/owner_repo/acceptance/rollback 空白、44 rows 跨 repo scope；enforcement 文字超過實際檢查範圍",
+      "claim": "r16 只對 T209–T235 27 列做 owner/repo/scope 強制；208 筆 legacy 列為空欄位，44 筆 legacy write_scope 同時跨 AES-CKRS/AES-PA-ASES/AES。OWNERSHIP-ENFORCEMENT.json 的 note 卻說 every DAG row 被 fail-closed 驗證；active root 與 r16 ownership map 也仍是不同版本。",
+      "evidence": [
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/dag.tsv",
+          "observed": "235 rows; 208 blank owner/owner_repo/acceptance/rollback (T01..T208); 27 T209..T235 complete; 44 blank rows have mixed repo write_scope"
+        },
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/validation/validate_r16.py:376,391-439",
+          "observed": "owner/repo/acceptance-style checks iterate new_rows only"
+        },
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/governance/OWNERSHIP-ENFORCEMENT.json:119",
+          "observed": "note says Every DAG row and v1 write_scope token validated fail-closed and each task includes owner; not true for 208 legacy rows"
+        },
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/governance/OWNERSHIP-ENFORCEMENT.json vs AMBP/r16/governance/OWNERSHIP-ENFORCEMENT.json",
+          "observed": "root retains r14-loop1 (21 capability owners); r16 has 24 + r16_intent_boundary; mirror/sync is planned T218/T219"
+        }
+      ],
+      "why_it_matters": "The new scope is single-owner, but claims about whole 235-row AMBP enforcement are overstated and could mislead r17 audits.",
+      "required_action_r17": "Scope every claim precisely to enforced rows; execute T218/T219 mirror/scope normalization; mark remaining legacy rows as historical/non-executable or assign owner; add an ownership-mirror check and update the enforcement note to match actual checks."
+    },
+    {
+      "id": "AIT-N02",
+      "severity": "non_blocking",
+      "axis": "governance_burden",
+      "title": "治理負擔只以 (REQ+CR)/78 的 2.333 heuristic 表示；26 份新 CR 是 1:1 同模板重複",
+      "claim": "compute_governance_overhead 的 formula 是 (156+26)/78 = 2.333 < 3.0，docstring 說 descriptive heuristic not proof；inputs requirements/named_workstreams 來自寫死 EXPECTED，不計 235 tasks/306 AC/30 ADR/229 tools/11 gates。26 份 CR 的 closure_gate/closure_required/closure_evidence/owner_decision_ref/status 各只有 1 個唯一值，summary 複製 REQ 文字。",
+      "evidence": [
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/validation/validate_r16.py:809-817",
+          "observed": "passes EXPECTED requirements and named_workstreams; gap 0 heuristic pass"
+        },
+        {
+          "ref": "workstreams/r17ws/AES/src/aes/governance_v1.py compute_governance_overhead",
+          "observed": "ratio=(REQ+CR)/named_workstreams; docstring calls it descriptive heuristic, not proof"
+        },
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/evidence/R16-SELF-CHECK.json:86",
+          "observed": "overhead_ratio=2.333, threshold=3.0"
+        },
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/governance/R16-CHANGE-REQUESTS.tsv",
+          "observed": "26 CRs = 26 new REQs; 5 closure fields each have exactly 1 unique value across 26 rows"
+        }
+      ],
+      "why_it_matters": "The metric undercounts governance work and does not demonstrate governance is not overweight; 1:1 templated CRs add traceability but also duplication.",
+      "required_action_r17": "Measure actual governance effort from receipts (gates/reviews/interventions/rounds), consider consolidating templated CRs into a program CR plus per-REQ acceptance map, and remove any claim that 2.333 proves non-excess governance."
+    },
+    {
+      "id": "AIT-N03",
+      "severity": "non_blocking",
+      "axis": "tool_technology_selection_workflow_open_source_named_anti_degradation",
+      "title": "W-JITOrch 與 W-Reviewer 的 registry 條目過度空泛",
+      "claim": "兩項 ACTIVE_REQUIRED workflow 的 purpose 只有一行，source_refs 只到檔名無行號；W-JITOrch 的 purpose 僅「無人值守自動化閉環」、consumer AES/Main，缺少可操作 stage/trigger/consumer/acceptance 細節。",
+      "evidence": [
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/TOOLCHAIN-REGISTRY.json id=W-JITOrch",
+          "observed": "purpose=無人值守自動化閉環; consumer=AES/Main; source_refs=[source/AES v1.0.0 …藍圖.md] only"
+        },
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/TOOLCHAIN-REGISTRY.json id=W-Reviewer",
+          "observed": "purpose=fresh/read-only/no repair/no terminal; source_refs file-only"
+        }
+      ],
+      "why_it_matters": "mandatory workflows lack actionable named criteria, weakening anti-degradation evidence even though ADR refs exist.",
+      "required_action_r17": "Expand both entries with named stage/trigger/owner/consumer/receipt/negative criteria and line-specific source refs; tie them to the corresponding E2E/unattended acceptance."
+    },
+    {
+      "id": "AIT-N04",
+      "severity": "non_blocking",
+      "axis": "owner_intent_authenticity_and_projection",
+      "title": "rollout_file_sha256 是快照值，live JSONL 已 append 而 hash 不同；重驗須依 snapshot/prefix 規則",
+      "claim": "O-CUR-01/02 記錄 rollout_file_sha256=41ef8c…，但 live r16 rollout 現在為 f119f4…（3581 lines, 已 append）；該兩行的 source_line_sha256 與 raw/redacted sha 仍全對。r17-current rollout 也在增長中。",
+      "evidence": [
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/evidence/OWNER-INTENT-ANCHORS.json source_rollouts[1]",
+          "observed": "rollout_file_sha256 41ef8c330c36c1fca966bbc214ad2eae8af0567342de0fa010c6edf65e2095fe; snapshot lines=1713, captured_at=2026-12-24T11:32:17Z"
+        },
+        {
+          "ref": "C:/Users/user/.codex/sessions/2026/12/24/rollout-2026-12-24T17-49-06-01a2a774-4b45-7ec1-a860-ef85989263eb.jsonl",
+          "observed": "at audit time 3581 lines, whole-file sha256 f119f4935a0766d3e4850347e58ab2e54fcebee3f6143c1b1d9784242d16a2ef; line hashes for O-CUR-01/02 match"
+        }
+      ],
+      "why_it_matters": "Whole-file hash cannot be reproduced from live mutable session; only line hashes currently are reproducible.",
+      "required_action_r17": "Store a frozen raw snapshot (or append-only prefix hash/line-range snapshot with captured_at) for every anchor; validator should verify against the frozen snapshot, not the live rollout file."
+    },
+    {
+      "id": "AIT-N05",
+      "severity": "non_blocking",
+      "axis": "owner_intent_authenticity_and_projection",
+      "title": "legacy PACK01/U06 仍含 credential-file 絕對路徑，與新 anchor redaction policy 不一致",
+      "claim": "新 anchors 會把 windows credential file path 換成 <REDACTED_CREDENTIAL_FILE_PATH>，但 PACK01 的 legacy U06 行（第 9 行）仍直接包含 credential-file 絕對路徑；本報告不重錄該路徑。",
+      "evidence": [
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/blueprint/01-intent-outcomes.md:9",
+          "observed": "legacy U06 displays an absolute credential-file path"
+        },
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/evidence/OWNER-INTENT-ANCHORS.json redaction_policy",
+          "observed": "new anchors redact credential-file paths; no credential values or original credential paths stored in anchor verbatim_text"
+        }
+      ],
+      "why_it_matters": "Publishing r16 bundle or sharing PACK01 exposes local credential path hygiene risk; history bytes must not be rewritten, so presentation needs explicit policy.",
+      "required_action_r17": "Keep historical bytes immutable but add a redacted presentation/errata projection for legacy PACK01 or explicit access boundary; run secret/path scan before push; document that anchors are redacted while legacy text is not."
+    },
+    {
+      "id": "AIT-P01",
+      "severity": "positive",
+      "axis": "owner_intent_authenticity_and_projection",
+      "title": "既有 9 anchors 的 raw/redacted/line/ordinal/locator 全部可獨立重算",
+      "claim": "9/9 anchors 的 rollout 行、raw sha/bytes、redacted sha、ordinal/timestamp/locator、sources turn equality 全數通過；未見 quote 漂移或偽造。",
+      "evidence": [
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/evidence/OWNER-INTENT-ANCHORS.json + raw rollouts",
+          "observed": "9/9 pass line sha, raw text sha/bytes, redacted sha, role/type, ordinal, timestamp, locator, source turn equality"
+        }
+      ],
+      "why_it_matters": "r16 evidence snapshot is sound for its 9 included anchors; defects are omissions/authority projection, not fabrication of these 9.",
+      "required_action_r17": null
+    },
+    {
+      "id": "AIT-P02",
+      "severity": "positive",
+      "axis": "owner_intent_authenticity_and_projection",
+      "title": "O-R15 沒有被升格進 r16 anchors/sources turns",
+      "claim": "r16 anchors/sources turns 無 O-R15-*；O-R15 只出現在拒絕/負向 retro-audit 文字，且其來源是 spawn_agent 子代理 prompt/AI 摘要，不是 Owner 訊息。",
+      "evidence": [
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/sources.json intent_ledger.rejected_synthetic_owner_ids",
+          "observed": "O-R15-01..03 explicitly rejected; turns contain no O-R15 id"
+        },
+        {
+          "ref": "C:/Users/user/.codex/sessions/2026/12/24/rollout-2026-12-24T09-09-27-01a2a598-8c8b-7962-a368-3ea4ab0cd0a3.jsonl:2486",
+          "observed": "record is response_item function_call name=spawn_agent, not a role=user Owner message"
+        }
+      ],
+      "why_it_matters": "The r15 synthetic-owner defect was correctly quarantined in r16.",
+      "required_action_r17": null
+    },
+    {
+      "id": "AIT-P03",
+      "severity": "positive",
+      "axis": "owner_intent_authenticity_and_projection",
+      "title": "Digest 鏈、bundle/PA receipt 與 validator/negative 重跑可重現",
+      "claim": "anchors file sha = intent_ledger evidence_sha; required ids/locators = anchors; stored PA compile/validate receipts show exit 0 with matching digests (PA CLI not rerun in this audit; bundle digest independently checked by self-check rerun); self-check and negative rerun hashes byte-identical to committed; 21/21 mutants rejected; pytest 3 passed.",
+      "evidence": [
+        {
+          "ref": "research/aes-ambp-r17-upgrade-2026-12-25/lanes/audit-intent-tools/evidence/*",
+          "observed": "rerun self-check 56f1f496… equals committed R16-SELF-CHECK; negative 1e7f5a99… equals committed R16-NEGATIVE-TESTS; pytest 3 passed"
+        },
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/evidence/R16-PA-COMPILE-RECEIPT.json + R16-PA-BUNDLE-VALIDATION.json",
+          "observed": "compile/validate exit_code 0; bundle_digest b4a59d9a…; content_digest 9b52043b…"
+        }
+      ],
+      "why_it_matters": "The baseline is deterministic and suitable as a reviewed specification, once blocking authority/E2E/tool-coverage gaps are fixed in r17.",
+      "required_action_r17": null
+    },
+    {
+      "id": "AIT-P04",
+      "severity": "positive",
+      "axis": "planned_vs_implemented_distinction",
+      "title": "r16 新增 26 REQ/78 AC 全 PLANNED、26 CR 全 OPEN_FOR_CONSTRUCTION；README 明示 runtime 仍 r14",
+      "claim": "r16 沒有把新需求冒充已實作；26 新 REQ 全 PLANNED_FOR_CONSTRUCTION，78 新 AC 全 PLANNED_FOR_CONSTRUCTION，26 新 CR 全 OPEN_FOR_CONSTRUCTION；README/IMPLEMENTATION-ENTRY 說 r16 是 construction baseline，現行 runtime 仍 r14。",
+      "evidence": [
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/acceptance/cases.tsv + sources.json + R16-CHANGE-REQUESTS.tsv",
+          "observed": "26/26 new REQ planned; 78/78 new AC planned; 26/26 new CR OPEN_FOR_CONSTRUCTION"
+        },
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/README.md + IMPLEMENTATION-ENTRY.md",
+          "observed": "construction baseline, runtime still r14, no release claim"
+        }
+      ],
+      "why_it_matters": "Status honesty at the data layer is a real positive; the remaining problem is self-check/blueprint overclaim about 15 axes, not mislabeled AC status.",
+      "required_action_r17": null
+    },
+    {
+      "id": "AIT-P05",
+      "severity": "positive",
+      "axis": "tool_technology_selection_workflow_open_source_named_anti_degradation",
+      "title": "r14-scope registry 結構完整：229 具名、30 ADR 全定義、alias 0、8/8 mandatory 有真實 r14 receipts、placeholders 不計 receipt",
+      "claim": "既有 229 項 registry 的結構/防降級設計良好（對 r14 範圍）；8 mandatory 版本明確且由 r14 probe/consumer receipts 支持，not_covered 10 項公開列界，rejected duplicate core 保留。",
+      "evidence": [
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/TOOLCHAIN-REGISTRY.json",
+          "observed": "229 named; 30 ADR defs; all ADR refs resolved; disposition counts 82/53/37/29/25/3; 10 not_covered"
+        },
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/evidence/R16-SELF-CHECK.json tool_governance_anti_degradation",
+          "observed": "tool_count=229; mandatory_consumed=8; alias_disposition_conflicts=0; tools_missing_adr=0"
+        }
+      ],
+      "why_it_matters": "The inherited r14 tool registry is a credible base; r17 should extend it rather than replace it.",
+      "required_action_r17": null
+    },
+    {
+      "id": "AIT-P06",
+      "severity": "positive",
+      "axis": "cee_jit_prefab_owner",
+      "title": "CEE/JIT/prefab 目前單一 AES owner、CEE DESCRIPTIVE_ONLY、child 無複本亦無 import AES",
+      "claim": "既有 ownership map 已指派 cee_v1/jit_v1/prefab_v1 為 AES；AES-PA-ASES/AES-CKRS source 未發現 cee/jit/prefab 複本或 import aes；registry 的 CEE 條目與 ADR-18/20/27 限制 descriptive-only 與 bounded prefab lifecycle。",
+      "evidence": [
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/governance/OWNERSHIP-ENFORCEMENT.json",
+          "observed": "capability_owners cee_v1=AES, jit_v1=AES, prefab_v1=AES"
+        },
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/TOOLCHAIN-REGISTRY.json ids=cee, jit-capability-routing, verified-prefab-lifecycle, ADR-18/20/27",
+          "observed": "CEE DESCRIPTIVE_ONLY, no superiority gate; JIT/prefab bounded consumer/design"
+        },
+        {
+          "ref": "workstreams/r17ws/AES (source scan)",
+          "observed": "cee_v1.py/jit_v1.py/prefab_v1.py only under AES src/installed copies; zero child import aes regex matches in PA/CKRS source"
+        }
+      ],
+      "why_it_matters": "Current ownership is not duplicated; the missing piece is formal r16 boundary files/tests, not an existing ownership conflict.",
+      "required_action_r17": null
+    },
+    {
+      "id": "AIT-P07",
+      "severity": "positive",
+      "axis": "ownership_boundaries_and_blocker_linkage",
+      "title": "T209–T235 新 tasks 單一 owner/repo、無 scope overlap；26 CR 與 REQ/task/AC 結構連結完整；AI 版本提案保持 PROPOSED",
+      "claim": "27 個新增 tasks 均有完整 owner/owner_repo/scope，無跨 child/AES 混寫或 scope overlap；26/26 新 CR 在 owner/tasks/AC 與 traceability 一致；53 個 planned test paths 各有且只有 1 個 owner；DR-R16-004 的 SemVer 版本列車維持 AI_PROPOSAL/PROPOSED。",
+      "evidence": [
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/evidence/R16-SELF-CHECK.json scope_and_ownership",
+          "observed": "planned_test_paths_orphan=[], multi_owner=[], exactly_one_owner=true, composite_owner_rejected=true, owner_repo_required=true"
+        },
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/governance/R16-CHANGE-REQUESTS.tsv + R16-CR-MAP.json",
+          "observed": "26 CRs link 26 REQs/tasks/AC; all owner/closure/rollback fields present"
+        },
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/governance/R16-DECISION-RECORDS.json:46-50",
+          "observed": "DR-R16-004 state=PROPOSED, authority=AI_PROPOSAL, approved_at=null"
+        }
+      ],
+      "why_it_matters": "The new construction scope and blocker linkage are structurally strong; preserve this while fixing the blocking authority and evidence gaps.",
+      "required_action_r17": null
+    },
+    {
+      "id": "AIT-L01",
+      "severity": "limitation",
+      "axis": "audit_scope",
+      "title": "審查期間 r17 建置中，r17 最終品質未評估",
+      "claim": "審查期間觀察到 Main 正在產生 untracked AMBP/r17、修改 src/aes/full_scope.py 與新增 r17 validation test；本 lane 未讀取/判定那些 WIP 為最終交付。",
+      "evidence": [
+        {
+          "ref": "git status --short workstreams/r17ws/AES (audit window)",
+          "observed": "before/after: AMBP/r17/ untracked and later src/aes/full_scope.py modified, v1/tests/test_ambp_r17_validation.py untracked; r16 files unchanged from 60b2c77"
+        }
+      ],
+      "why_it_matters": "r17 最終交付前需 fresh review 對固定 r17 commit/receipt；本報告是 r16 baseline 審查與 r17 修補輸入，不是 r17 驗收。",
+      "required_action_r17": "Freeze r17 bytes/commit after construction and rerun fresh independent review against that exact subject."
+    },
+    {
+      "id": "AIT-L02",
+      "severity": "limitation",
+      "axis": "test_environment",
+      "title": "全部結果為本機 TEST_ENV_ONLY，未重 probe 外部工具、未跑真 host/provider E2E、未 push",
+      "claim": "本次只重跑本機 r16 validator/negative/pytest 與靜態查核；mandatory 8 receipts 取自 r14 既有檔案；無 host authenticity、無 JAI/J5、無真 provider E2E，也未執行 remote readback。",
+      "evidence": [
+        {
+          "ref": "evidence/r16-self-check-rerun.json + r16-negative-rerun.json + r16-pytest-rerun.txt",
+          "observed": "all receipts claim TEST_ENV_ONLY, host_authenticity_verified=false"
+        }
+      ],
+      "why_it_matters": "不得把本報告或 r16 artifacts 宣稱 host-attested、release-ready 或外部評測完成。",
+      "required_action_r17": "如日後要升 claim，另行執行授權的 installed-only E2E、host raw 擷取與 fresh independent review，並保留 TEST_ENV_ONLY 邊界。"
+    },
+    {
+      "id": "AIT-L03",
+      "severity": "limitation",
+      "axis": "owner_intent_authenticity_and_projection",
+      "title": "O-R15 的 origin_evidence 只列代表性 spawn_agent 行，非逐字 provenance",
+      "claim": "anchors 的 r15_synthetic_owner_marker_check 指到 r16 前一支 rollout L2486 spawn_agent；該行確實是子代理 function_call，不是 Owner 訊息，但本 lane 找不到 3 則 O-R15 字符串逐字子串，只能確認是任務/AI 摘要衍生。",
+      "evidence": [
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/evidence/OWNER-INTENT-ANCHORS.json r15_synthetic_owner_marker_check",
+          "observed": "origin_evidence record_type=function_call, payload_type=function_call, tool_name=spawn_agent, line 2486"
+        },
+        {
+          "ref": "C:/Users/user/.codex/sessions/2026/12/24/rollout-2026-12-24T09-09-27-01a2a598-8c8b-7962-a368-3ea4ab0cd0a3.jsonl:2486",
+          "observed": "spawn_agent arguments.message exists (2700 bytes); O-R15-01..03 not exact substrings"
+        }
+      ],
+      "why_it_matters": "Rejecting O-R15 is justified, but its origin audit trail is representative rather than per-quote; do not cite this evidence as exact textual provenance.",
+      "required_action_r17": "If O-R15 retrospective provenance must be cited, map each O-R15 fragment to its actual source (spawn_agent prompt/summary) or label as AI_SUMMARY_DERIVED; keep it excluded from Owner ledger."
+    },
+    {
+      "id": "AIT-L04",
+      "severity": "limitation",
+      "axis": "owner_intent_authenticity_and_projection",
+      "title": "r16 尚無 quote-bound atoms/projections/semantic_delta，現況只有檔案級 source_refs",
+      "claim": "26 新 REQ 只有 {id,text} 與 source_refs 字串（131–146 引 O-PREV-05/06/07；147–156 引 O-CUR-01/02）；尚無 atoms[]/projections[]、modality/authority/loss_descriptor 或 semantic delta；這些是 REQ-148/149/T227/T228 planned。",
+      "evidence": [
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/sources.json requirements[130..155]",
+          "observed": "new REQ objects only id/status/owner/owner_repo/priority/text; traceability rows only source_refs/tasks/ACs"
+        },
+        {
+          "ref": "workstreams/r17ws/AES/AMBP/r16/dag.tsv T227/T228 + acceptance/cases.tsv AC-AES-280..285",
+          "observed": "all planned; no intent_projection_v1.py/intent_delta_v1.py in repo"
+        }
+      ],
+      "why_it_matters": "No claim should be made that r16 already preserves every Owner obligation through quote-bound projections; that remains construction work.",
+      "required_action_r17": "Implement or explicitly version the atom/projection/semantic_delta schema and populate r17 requirements from verified anchors; keep unverified legacy/derived material separate and do not claim semantic PASS without receipts."
+    }
+  ]
+}

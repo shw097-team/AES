@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "kind": "L3_SEAT2_CONTENT_SEAL",
+  "seat_id": "seat2-claude-code",
+  "sealed_at_utc": "2026-12-28T13:08:17Z",
+  "path_in_repo": "fleet/seat2-claude-code",
+  "manifest_path": "MANIFEST.sha256",
+  "manifest_sha256": "40bd1e76709b55b3a426f4df4c0b90e93dc25d10c8f5ddc0d9d67376fe47be2a",
+  "manifest_entries": 1028,
+  "sealed_bytes": 24589064,
+  "sealed_tree_canonical_sha256": "53a5e79c7a3c212c7216d4a41f78c901d1dff36a6e0722050f2171a5e42c7b18",
+  "excluded_from_manifest": [
+    "MANIFEST.sha256",
+    "seal/**"
+  ],
+  "exclusion_note": "seal/** holds post-seal evidence receipts (CONTENT-SEAL.json, REMOTE-READBACK.json) that record the manifest digest and cannot be included in it without circularity; the remote branch commit/tree binds them.",
+  "trial_receipt": {
+    "path": "receipts/TRIAL-RECEIPT.json",
+    "sha256": "5805ac349bf5a7aab9ef335a32a57bd4d176f276f1fc6691b991ed2bd7f42352",
+    "run_id": "seat2-20261228T124249Z",
+    "overall_status": "SEAT2_READY_EXCEPT_ORCA_OWNER_OPEN",
+    "items": [
+      {
+        "id": "V1_TOOLCHAIN",
+        "result": "PASS"
+      },
+      {
+        "id": "V2_GO_ENDPOINT_1214",
+        "result": "PASS"
+      },
+      {
+        "id": "V3_CLAUDE_CONFIG",
+        "result": "PASS"
+      },
+      {
+        "id": "V4_AES_MOUNT",
+        "result": "PASS"
+      },
+      {
+        "id": "V5_ORCA_PROFILE",
+        "result": "BLOCKED_OWNER_MUST_OPEN"
+      },
+      {
+        "id": "V6_ISOLATED_TRIAL",
+        "result": "PASS"
+      }
+    ],
+    "owner_blockers": [
+      "V5_ORCA_PROFILE"
+    ],
+    "critical_failures": []
+  },
+  "mount_receipt": {
+    "path": "receipts/MOUNT-RECEIPT.json",
+    "sha256": "b060945d988b11b74a3676638bac053276137924e6a9830a3b6cc82ee1191d1d",
+    "overall_status": "STABLE_THIN_ADAPTER_MOUNT_VERIFIED",
+    "ok": true,
+    "components": [
+      {
+        "name": "aes",
+        "version": "1.1.2",
+        "files": 766,
+        "tree_canonical_sha256": "ef84538f0221c81da28f1a47d428695dbae007b61964df5853a52ed3065b474c",
+        "match": true
+      },
+      {
+        "name": "ckrs",
+        "version": "0.9.0",
+        "files": 58,
+        "tree_canonical_sha256": "c706764ea6d972299a78c26dbc660e1d621074568295a43642af4edfa97ab072",
+        "match": true
+      },
+      {
+        "name": "pa-ases-blueprint-compiler",
+        "version": "0.6.1",
+        "files": 60,
+        "tree_canonical_sha256": "058dedbff0067ac82be0086b857e8a5f86902056060e532e4b73190dca004119",
+        "match": true
+      },
+      {
+        "name": "pa-ases-fde-stack",
+        "version": "0.5.1",
+        "files": 62,
+        "tree_canonical_sha256": "00312fa878ffe767e8f3094e6295ce5919db20211d6669889d1a64af33bb850b",
+        "match": true
+      }
+    ]
+  },
+  "handoff": {
+    "path": "HANDOFF.md",
+    "sha256": "582d47a355db4c59bc176764564a775ef9ebb74e004bad1f5b6382129bdec317"
+  },
+  "model": {
+    "primary_id": "deepseek-v4.1-flash",
+    "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+    "display_name": "DeepSeek V4.1 Flash 1214",
+    "claude_code_effective_context_window": 200000,
+    "claude_code_max_output_tokens": 32000
+  },
+  "auth": {
+    "env_var": "OPENCODE_API_KEY",
+    "value_recorded": false
+  },
+  "claim_ceiling": "LOCAL_TRIAL_EVIDENCE_ONLY",
+  "host_authenticity_verified": false,
+  "boundaries": {
+    "p0_untouched": true,
+    "frozen_evidence_untouched": true,
+    "fleet_not_expanded": true,
+    "genie_not_connected": true,
+    "p0_case_not_closed": true,
+    "orca_gui_not_opened_or_focused": true,
+    "global_codex_cache_not_modified": true
+  }
+}

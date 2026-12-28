@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "kind": "SEAT2_INDEPENDENT_REVIEW",
+  "reviewer": "subagent-E",
+  "created_at_utc": "2026-12-28T12:55:15Z",
+  "ok": true,
+  "severity": "PASS_WITH_NOTES",
+  "checks": [
+    {
+      "id": "DEL-01-deliverables-present",
+      "ok": true,
+      "detail": "All required deliverables are present: receipts/MOUNT-RECEIPT.json and .md, receipts/TRIAL-RECEIPT.json and .md, README.md, GOAL.md, PLAN.md, TASKS.md, TASK-LIST.md, harness/jit-state.json, harness/seat2_harness.py, specs/SPEC-PACK-STATUS.md, and specs/TRIAL-CHECKLIST.md. MANIFEST.sha256 is also present."
+    },
+    {
+      "id": "REC-01-status-and-six-items",
+      "ok": true,
+      "detail": "TRIAL-RECEIPT overall_status=SEAT2_READY_EXCEPT_ORCA_OWNER_OPEN; V1/V2/V3/V4/V6=PASS; V5_ORCA_PROFILE=BLOCKED_OWNER_MUST_OPEN; critical_failures=[]; owner_blockers=['V5_ORCA_PROFILE']; no item has result FAIL."
+    },
+    {
+      "id": "REC-02-versions-models-auth",
+      "ok": true,
+      "detail": "Receipt versions: Claude Code 2.1.314, Node v24.19.0, npm 11.17.0, Python 3.12.16, AES 1.1.2, AMBP 2026.12.26-r20-ckrs-0.9.0-fullstack-promotion, aes-joint, Orca CLI 1.4.321, Orca observed not_running. Model id=deepseek-v4.1-flash, display=DeepSeek V4.1 Flash 1214, canonical=deepseek/deepseek-v4.1-flash-1214, Claude modelUsage keys=['deepseek-v4.1-flash']. Auth block declares OPENCODE_API_KEY, present=true, user_scope_persisted=true, value_recorded_in_artifacts=false, secret_scan_ok=true."
+    },
+    {
+      "id": "REC-03-readme-and-markdown-mirror",
+      "ok": true,
+      "detail": "README run_id, status, timestamp, version/model/auth rows, four component fingerprint rows, and all six item results and check counts match TRIAL-RECEIPT.json. TRIAL-RECEIPT.md contains every JSON check id/detail and all fingerprint values. README mirrors the requested fields; the mount-receipt SHA is carried in TRIAL-RECEIPT.json/.md."
+    },
+    {
+      "id": "AES-01-tree-fingerprints",
+      "ok": true,
+      "detail": "Independent mapping rel POSIX path -> sha256(raw bytes), then sha256(json.dumps(mapping, sort_keys=True, separators=(',',':')).encode()) produced: aes 766/ef84538f0221c81da28f1a47d428695dbae007b61964df5853a52ed3065b474c; ckrs 58/c706764ea6d972299a78c26dbc660e1d621074568295a43642af4edfa97ab072; pa-ases-blueprint-compiler 60/058dedbff0067ac82be0086b857e8a5f86902056060e532e4b73190dca004119; pa-ases-fde-stack 62/00312fa878ffe767e8f3094e6295ce5919db20211d6669889d1a64af33bb850b. All match the pin exactly."
+    },
+    {
+      "id": "AES-02-mount-cleanliness",
+      "ok": true,
+      "detail": "mount/aes-stable-1.1.2 has exactly four top-level entries: aes, ckrs, pa-ases-blueprint-compiler, pa-ases-fde-stack. Zero symlinks, zero __pycache__ directories, and zero .pyc files were found. Each plugin.json name/version matches its component pin."
+    },
+    {
+      "id": "AES-03-sealed-zip-provenance",
+      "ok": true,
+      "detail": "All four sealed ZIPs in AES/gpt-upgrade-2026-12-26-v112 exist with the receipt SHA-256 values. After normalizing the single top-level directory where present, ZIP member path+byte hashes exactly equal the mount contents for all four components (766/58/60/62 files)."
+    },
+    {
+      "id": "AES-04-adapter-pins-exclusions-and-cache",
+      "ok": true,
+      "detail": "Current SHA-256 matches receipt: aes-adapter/aes_thin_adapter.py=10efa3da8f128035a2996f50f587d14e4c7842a402b68de81ca6cc4559c40ce2; aes-adapter/pins.json=58693b25dcbcddd2fabdefac78f394147a8ef2d87c2efc55bf666a4b556b2309; receipts/MOUNT-RECEIPT.json=b060945d988b11b74a3676638bac053276137924e6a9830a3b6cc82ee1191d1d. global_codex_cache.used=false and candidate_exclusion.candidate_used=false. The global cache currently equals the recorded drift (824/71/62/64 files; hashes b60f.../3cda.../d5b9.../43b7...), differs from the stable pins, and the r23 candidate ZIP exists but was not used as mount provenance."
+    },
+    {
+      "id": "CLAUDE-01-config-endpoint-and-model-pins",
+      "ok": true,
+      "detail": "All four JSON files (two templates and two profiles) use https://opencode.ai/inference/go/anthropic. Top-level model plus ANTHROPIC_MODEL, ANTHROPIC_DEFAULT_OPUS_MODEL, ANTHROPIC_DEFAULT_SONNET_MODEL, ANTHROPIC_DEFAULT_HAIKU_MODEL, CLAUDE_CODE_SUBAGENT_MODEL, and ANTHROPIC_SMALL_FAST_MODEL are all deepseek-v4.1-flash. No credential/token fields or values exist in the JSON."
+    },
+    {
+      "id": "CLAUDE-02-readonly-profile-and-templates",
+      "ok": true,
+      "detail": "settings.template.json is byte-equal to profile/settings.json; settings.readonly.template.json is byte-equal to profile-readonly/settings.json (SHA-256 ff544f338110ece459a58fd1c1698640e021b006c05988ed949617b14f270d3c). profile-readonly contains only settings.json. permissions.defaultMode=plan; allow=[Read,Glob,Grep]; deny contains all eight required tools: Edit, Write, NotebookEdit, Bash, WebFetch, WebSearch, Task, Agent."
+    },
+    {
+      "id": "CLAUDE-03-wrapper-fail-closed-and-env-only",
+      "ok": true,
+      "detail": "Static review confirms the wrapper reads OPENCODE_API_KEY, maps it to ANTHROPIC_AUTH_TOKEN only in-process, clears ANTHROPIC_API_KEY and CLAUDE_CODE_OAUTH_TOKEN, and clears the mapped token in finally. Independent -ShowConfig with the reviewer process key exited 0, reported token_source=env:OPENCODE_API_KEY, and did not contain the key value. With OPENCODE_API_KEY cleared in a child process, -ShowConfig exited 2, ok=false, token_exported=false, and reported that the key is not set."
+    },
+    {
+      "id": "CLAUDE-04-static-validator",
+      "ok": true,
+      "detail": "Independent run of claude/validate_claude_config.py exited 0 with ok=true, 83 checks, and 0 errors."
+    },
+    {
+      "id": "TRIAL-01-stdout-probe-and-model",
+      "ok": true,
+      "detail": "V6 command exit_code=0 and timed_out=false. Parsed V6-claude-stdout.txt has is_error=false and subtype=success. result=SEAT2_READONLY_PROBE_7F3A9C21 equals the stripped probe.txt token. modelUsage keys are exactly ['deepseek-v4.1-flash']; permission_denials=[]. isolated-workspace contains only probe.txt (30 bytes; sha256 01d10e33630cdb682211369b16474f72dfd3509622061df2516cbfd6dba275da)."
+    },
+    {
+      "id": "TRIAL-02-stderr-warning-and-summary",
+      "ok": true,
+      "detail": "V6-claude-stderr.txt contains the expected non-blocking [claude-code:unrecognized_model] warning plus an auto-mode billing notice; the command still exited 0 with success JSON. V6-claude-result-summary.json matches stdout for model, modelUsage keys, canonicalModel, usage, cost, turns, duration, session_id, and the warning flag."
+    },
+    {
+      "id": "TRIAL-03-isolation-and-profile-integrity",
+      "ok": true,
+      "detail": "trial/isolated-claude-config/settings.json is byte-equal to claude/profile-readonly/settings.json and the read-only template. claude/profile-readonly still contains only settings.json. The trial command used -ReadOnly, an isolated config directory, --tools Read, and read-only permissions with defaultMode=plan."
+    },
+    {
+      "id": "ORCA-01-static-profile-invariants",
+      "ok": true,
+      "detail": "orca/seat2-readonly.profile.json declares Manual; allow_yolo=false; allow_auto_permission=false; allow_permission_bypass_flags=false; let_coordinators_approve=false; coordinator_approval=false; nested_worker_max_depth=1; telemetry DO_NOT_TRACK=1 and ORCA_TELEMETRY_DISABLED=1 in both telemetry and launch env; allowed_tools=['Read']; write_scope='none' with empty write_scope_paths; secret_source='env:OPENCODE_API_KEY' with env_inherit_from_host=['OPENCODE_API_KEY'] only; launch arguments=['-ReadOnly','--tools','Read']; permission_bypass_args=[]."
+    },
+    {
+      "id": "ORCA-02-observed-status-validator-and-no-launch",
+      "ok": true,
+      "detail": "observed-orca-status.json has ok=true, app.running=false, runtime.state=not_running, runtime.reachable=false. Profile live_status=BLOCKED_OWNER_MUST_OPEN, applied_to_orca=false, live_ready=false. Independent validate_orca_profile.py run exited 0 with 51 checks and 0 errors; --require-live exited 3 and reported BLOCKED_OWNER_MUST_OPEN. No Orca process was present during review; no Seat2 code path invokes orca.exe or 'orca open'; ORCA-OWNER-OPEN.md directs the Owner to open Orca and apply settings."
+    },
+    {
+      "id": "SEC-01-secret-and-leak-audit",
+      "ok": true,
+      "detail": "Scanned all 1023 pre-review files in memory. Zero matches for oc_sk_ token pattern, zero sk-ant- matches, zero exact matches of the OPENCODE_API_KEY process value, zero bearer-token hits, and zero literal credential fields in JSON. No secret value was printed or copied into this review. The harness recorded 1019 files at scan time; the four files created after that count are TRIAL-secret-scan.json itself, harness/write_readme.py, harness/build_manifest.py, and MANIFEST.sha256, all covered by this independent rescan."
+    },
+    {
+      "id": "BOUND-01-p0-frozen-paths-and-global-cache",
+      "ok": true,
+      "detail": "No P0 artifacts were found in the seat directory. Root-level files and freeze-manifests, control, deliverables, and acceptance have zero files modified after 2026-12-28T12:20:00Z. construction has only four unrelated P1 planning files modified during that window (see F-04), not P0/frozen paths. The global cache has 1021 files, newest mtime 2026-12-28T10:08:15Z, counts 824/71/62/64 matching the drift note, and is not the mount source."
+    },
+    {
+      "id": "SPEC-01-spec-pack-gap-and-six-item-list",
+      "ok": true,
+      "detail": "The expected path C:/Users/user/workspace/your_files/L3艦隊簡易基礎_Orca-ClaudeCode-AES預做包_2026-12-28 is absent; no matching pack name was found under the workspace. specs/SPEC-PACK-STATUS.md states the absence and lists six replacement authorities. specs/TRIAL-CHECKLIST.md, TASKS.md, TASK-LIST.md, and SPEC-PACK-STATUS.md explicitly enumerate V1 through V6."
+    },
+    {
+      "id": "JIT-01-dag-schedule-rca-and-loop-history",
+      "ok": true,
+      "detail": "harness/jit-state.json run_id=seat2-20261228T124249Z matches the receipt. schedule_order records V1-V5 at 2026-12-28T12:42:49Z and V6 at 2026-12-28T12:42:52Z. DAG.json shows V6 depends on V1, V2, V3, and V4. No node or item result is FAIL; rca=[]; attempt_history contains two loop runs with the same non-FAIL item results."
+    },
+    {
+      "id": "EVID-01-evidence-digests-and-manifest",
+      "ok": true,
+      "detail": "All 26 evidence references in TRIAL-RECEIPT (including the secret-scan evidence) and the JIT artifact SHA-256 entries match actual file bytes and sizes. MANIFEST.sha256 contains 1022 valid entries covering every pre-review seat file except itself and review/, with zero path-format or hash mismatches."
+    },
+    {
+      "id": "VER-01-installed-versions",
+      "ok": true,
+      "detail": "Installed Claude package version reads 2.1.314; Node v24.19.0, npm 11.17.0, and Python 3.12.16 independently match the receipt. Orca CLI 1.4.321 is verified from evidence/sources/observed-orca-cli-version.txt and observed-tooling.json; direct orca.exe metadata access was denied by the sandbox."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-01",
+      "severity": "INFO",
+      "description": "Independent re-check of HKCU\\Environment equality for OPENCODE_API_KEY could not be performed because the reviewer process runs as DESKTOP-57EO414\\CodexSandboxOffline, whose HKCU hive has no OPENCODE_API_KEY. Seat2 harness evidence was produced under DESKTOP-57EO414\\user (confirmed by file ownership) and records the HKCU equality check as true. The reviewer process env has OPENCODE_API_KEY, and its exact value appears in zero seat files. This is a verification-account limitation, not an observed deliverable mismatch.",
+      "file": "receipts/TRIAL-RECEIPT.json",
+      "recommendation": "If strict independent confirmation is required, re-check HKCU\\Environment in the user's own logon session; no Seat2 file change is needed."
+    },
+    {
+      "id": "F-02",
+      "severity": "INFO",
+      "description": "The V6 isolation command included --allowedTools Read in addition to --tools Read, while specs/READONLY-PROFILE.md advises read-only callers not to pass --allowedTools. The supplied allowlist contains only Read, and --tools Read plus the read-only profile remain in force, so this did not broaden the tool surface or create a safety regression.",
+      "file": "trial/raw/V6-trial-command.json",
+      "recommendation": "Omit the redundant --allowedTools Read from future trial invocations to align the command text with the documentation caution; accept the current evidence as safe."
+    },
+    {
+      "id": "F-03",
+      "severity": "INFO",
+      "description": "Harness secret scan recorded 1019 files, while the final pre-review seat contains 1023 files. The four later-created files are TRIAL-secret-scan.json itself, harness/write_readme.py, harness/build_manifest.py, and MANIFEST.sha256. Independent scanning of all 1023 files found zero secret-pattern or exact-env-value hits.",
+      "file": "trial/raw/TRIAL-secret-scan.json",
+      "recommendation": "On future reruns, emit the secret-scan evidence and helper outputs before the final count or rescan afterward; current state is clean."
+    },
+    {
+      "id": "F-04",
+      "severity": "INFO",
+      "description": "Four unrelated P1 planning files under AES_Workspace/construction/AES-P1-UPGRADE-2026-12-28-01 were modified at 2026-12-28T12:38:48Z through 12:38:51Z during the Seat2 work window. They are P1 files, not P0/frozen files, and no Seat2 artifact references that path; attribution to Seat2 is not supported.",
+      "file": "construction/AES-P1-UPGRADE-2026-12-28-01",
+      "recommendation": "Workspace owner should confirm that the concurrent P1 planning writes belong to the expected separate workstream; no Seat2 action is indicated."
+    }
+  ]
+}

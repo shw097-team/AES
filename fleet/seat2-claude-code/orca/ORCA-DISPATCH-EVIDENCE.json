@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "kind": "ORCA_SEAT2_DISPATCH_EVIDENCE",
+  "seat_id": "seat2-claude-code",
+  "recorded_at_utc": "2026-12-28T12:59:18Z",
+  "orca_cli_version": "1.4.321",
+  "observed_status": {
+    "ok": true,
+    "app_running": false,
+    "runtime_state": "not_running",
+    "runtime_reachable": false,
+    "source_evidence": "evidence/sources/observed-orca-status.json"
+  },
+  "dispatch_executed": false,
+  "live_dispatch_status": "BLOCKED_OWNER_MUST_OPEN",
+  "live_dispatch_evidence": [],
+  "static_profile": "orca/seat2-readonly.profile.json",
+  "static_validator": "orca/validate_orca_profile.py",
+  "static_validator_evidence": "trial/raw/V5-orca-validator.json",
+  "owner_open_checklist": "orca/ORCA-OWNER-OPEN.md",
+  "reason": "Orca desktop app/runtime is not running. Per Owner boundary this seat did not run `orca open`, did not launch or focus the GUI, and did not attempt worker-start. Static Manual + read-only profile is prepared and verified; live apply/dispatch remains an Owner-authorized follow-up.",
+  "claims": {
+    "orca_gui_launched": false,
+    "orca_focused": false,
+    "orca_state_modified": false,
+    "orca_live_dispatch_verified": false,
+    "orca_dispatch_evidence_status": "NO_LIVE_EVIDENCE_OWNER_MUST_OPEN"
+  },
+  "residual": "Owner opens Orca -> apply ORCA-OWNER-OPEN.md -> re-check orca status -> run authorized worker-start -> record new live evidence; do not backfill this file as if live dispatch occurred."
+}

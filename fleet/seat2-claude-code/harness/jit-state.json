@@ -1,0 +1,371 @@
+{
+  "schema_version": 1,
+  "kind": "SEAT2_JIT_STATE",
+  "run_id": "seat2-20261228T124249Z",
+  "started_at": "2026-12-28T12:42:49Z",
+  "finished_at": "2026-12-28T12:42:57Z",
+  "seat_id": "seat2-claude-code",
+  "orchestration": "JIT dynamic DAG (ready-set scheduling); HARNESS+LOOP with fail -> RCA -> retry policy",
+  "loop_index": 2,
+  "attempt_history": [
+    {
+      "run_id": "seat2-20261228T124115Z",
+      "started_at": "2026-12-28T12:41:15Z",
+      "finished_at": "2026-12-28T12:41:27Z",
+      "overall_status": "SEAT2_READY_EXCEPT_ORCA_OWNER_OPEN",
+      "items": [
+        {
+          "id": "V1_TOOLCHAIN",
+          "result": "PASS",
+          "title": "工具鏈版本（Claude Code CLI / Node / npm / Python）"
+        },
+        {
+          "id": "V2_GO_ENDPOINT_1214",
+          "result": "PASS",
+          "title": "OpenCode Go 端點、1214 模型目錄與 usage（金鑰僅環境變數）"
+        },
+        {
+          "id": "V3_CLAUDE_CONFIG",
+          "result": "PASS",
+          "title": "Claude Code 設定不變量（Go 端點、1214 全釘、env-only 金鑰、唯讀 profile）"
+        },
+        {
+          "id": "V4_AES_MOUNT",
+          "result": "PASS",
+          "title": "AES 1.1.2 穩定版薄適配、四組指紋與掛載收據"
+        },
+        {
+          "id": "V5_ORCA_PROFILE",
+          "result": "BLOCKED_OWNER_MUST_OPEN",
+          "title": "Orca Manual＋唯讀 profile（靜態；live 待 Owner 開啟）"
+        },
+        {
+          "id": "V6_ISOLATED_TRIAL",
+          "result": "PASS",
+          "title": "隔離試跑：Claude Code headless 經 Go 1214（唯讀＋隔離目錄）"
+        }
+      ]
+    },
+    {
+      "run_id": "seat2-20261228T124249Z",
+      "started_at": "2026-12-28T12:42:49Z",
+      "finished_at": "2026-12-28T12:42:57Z",
+      "overall_status": "SEAT2_READY_EXCEPT_ORCA_OWNER_OPEN",
+      "items": [
+        {
+          "id": "V1_TOOLCHAIN",
+          "result": "PASS",
+          "title": "工具鏈版本（Claude Code CLI / Node / npm / Python）"
+        },
+        {
+          "id": "V2_GO_ENDPOINT_1214",
+          "result": "PASS",
+          "title": "OpenCode Go 端點、1214 模型目錄與 usage（金鑰僅環境變數）"
+        },
+        {
+          "id": "V3_CLAUDE_CONFIG",
+          "result": "PASS",
+          "title": "Claude Code 設定不變量（Go 端點、1214 全釘、env-only 金鑰、唯讀 profile）"
+        },
+        {
+          "id": "V4_AES_MOUNT",
+          "result": "PASS",
+          "title": "AES 1.1.2 穩定版薄適配、四組指紋與掛載收據"
+        },
+        {
+          "id": "V5_ORCA_PROFILE",
+          "result": "BLOCKED_OWNER_MUST_OPEN",
+          "title": "Orca Manual＋唯讀 profile（靜態；live 待 Owner 開啟）"
+        },
+        {
+          "id": "V6_ISOLATED_TRIAL",
+          "result": "PASS",
+          "title": "隔離試跑：Claude Code headless 經 Go 1214（唯讀＋隔離目錄）"
+        }
+      ]
+    }
+  ],
+  "nodes": {
+    "V1_TOOLCHAIN": {
+      "id": "V1_TOOLCHAIN",
+      "title": "V1 工具鏈版本",
+      "deps": [],
+      "status": "DONE",
+      "attempts": 1,
+      "result": "PASS",
+      "started_at": "2026-12-28T12:42:49Z",
+      "finished_at": "2026-12-28T12:42:49Z",
+      "checks_passed": 4,
+      "checks_total": 4,
+      "evidence": [
+        {
+          "path": "trial/raw/V1-claude-version.txt",
+          "sha256": "98ea02e3ea52927d0669cb016517cc61efc9239e063140afe0ea8309ea6e71f0",
+          "bytes": 45
+        },
+        {
+          "path": "trial/raw/V1-node-version.txt",
+          "sha256": "74ab402f476e17ca094d87e92e2ddfab59d208b5a5ecde6fdb96a006bbc33ca3",
+          "bytes": 33
+        },
+        {
+          "path": "trial/raw/V1-npm-version.txt",
+          "sha256": "5f35c83d29d197689fa090c0120b0e32b8ebcf81195a7ed67755321686c97f63",
+          "bytes": 31
+        },
+        {
+          "path": "trial/raw/V1-python-version.txt",
+          "sha256": "4145ccd2b6af78fe95ea038053f9bea606c0d6254b58ed131d3a1e24a7d03a35",
+          "bytes": 163
+        }
+      ]
+    },
+    "V2_GO_ENDPOINT_1214": {
+      "id": "V2_GO_ENDPOINT_1214",
+      "title": "V2 Go 端點／1214 目錄與 usage",
+      "deps": [],
+      "status": "DONE",
+      "attempts": 1,
+      "result": "PASS",
+      "started_at": "2026-12-28T12:42:49Z",
+      "finished_at": "2026-12-28T12:42:50Z",
+      "checks_passed": 10,
+      "checks_total": 10,
+      "evidence": [
+        {
+          "path": "trial/raw/V2-go-models-http.json",
+          "sha256": "4781b9ba6eb82542c1850fcaa9f2c969bc2d029844b807c2e2df8c73e2ba978f",
+          "bytes": 32
+        },
+        {
+          "path": "trial/raw/V2-go-model-1214.json",
+          "sha256": "ff2acf2c177caf15c4cb87c57e6aa3eee6843859b9237e977f6e9681e04e1d27",
+          "bytes": 3020
+        },
+        {
+          "path": "trial/raw/V2-go-usage.json",
+          "sha256": "bff0a23dbdaa00d659eca897fcbdab5791b9fbe464580951b8027539545e808c",
+          "bytes": 240
+        }
+      ]
+    },
+    "V3_CLAUDE_CONFIG": {
+      "id": "V3_CLAUDE_CONFIG",
+      "title": "V3 Claude Code 設定不變量",
+      "deps": [],
+      "status": "DONE",
+      "attempts": 1,
+      "result": "PASS",
+      "started_at": "2026-12-28T12:42:49Z",
+      "finished_at": "2026-12-28T12:42:50Z",
+      "checks_passed": 8,
+      "checks_total": 8,
+      "evidence": [
+        {
+          "path": "trial/raw/V3-claude-config-validator.json",
+          "sha256": "15972dd7762ca73737a02dadfd140ea2873df03ad170e1b89028e48d3869343a",
+          "bytes": 13089
+        },
+        {
+          "path": "trial/raw/V3-showconfig-main.json",
+          "sha256": "5a13a7b0c3372d27915ad5b9941946925693ca918bd0a83aec9e10f01a65badc",
+          "bytes": 2212
+        },
+        {
+          "path": "trial/raw/V3-showconfig-readonly.json",
+          "sha256": "2d53efd5148b062d972814aedb2499bda42cf46274f6a69d30ccae7068b78154",
+          "bytes": 2247
+        },
+        {
+          "path": "trial/raw/V3-claude-secret-scan.json",
+          "sha256": "2ba7ede41801967034c7f5c664f12133ae1f35898d30c7a4953ee07d926499c9",
+          "bytes": 42
+        }
+      ]
+    },
+    "V4_AES_MOUNT": {
+      "id": "V4_AES_MOUNT",
+      "title": "V4 AES 1.1.2 穩定版薄適配與掛載",
+      "deps": [],
+      "status": "DONE",
+      "attempts": 1,
+      "result": "PASS",
+      "started_at": "2026-12-28T12:42:49Z",
+      "finished_at": "2026-12-28T12:42:52Z",
+      "checks_passed": 10,
+      "checks_total": 10,
+      "evidence": [
+        {
+          "path": "trial/raw/V4-adapter-verify-before.json",
+          "sha256": "1f8b4ac0e742684866d0799f27a29bd3cda6dc53a4f469c4b34d7ddc29f0789a",
+          "bytes": 3947
+        },
+        {
+          "path": "trial/raw/V4-adapter-version.json",
+          "sha256": "9a8bf9da31366b534cb70b977da4da5116078fefefaab5fbcfb1a2a1fb95719f",
+          "bytes": 184
+        },
+        {
+          "path": "trial/raw/V4-adapter-doctor.json",
+          "sha256": "2709ef4ddad219d500beb83ce77a68105dc7bd98a091f4f7109a58a672edebe1",
+          "bytes": 1819
+        },
+        {
+          "path": "trial/raw/V4-adapter-verify-after.json",
+          "sha256": "5d948efc797ead950c4cd54fdcc25900535595a5e5a984207f2863becf18e0b4",
+          "bytes": 3947
+        },
+        {
+          "path": "trial/raw/V4-mount-receipt-check.json",
+          "sha256": "c8e3b7b2cc6a6eed819aa98a2a5bc81fe6ec8a37b2e083e6d6be02c6fd50524d",
+          "bytes": 197
+        }
+      ]
+    },
+    "V5_ORCA_PROFILE": {
+      "id": "V5_ORCA_PROFILE",
+      "title": "V5 Orca Manual＋唯讀 profile",
+      "deps": [],
+      "status": "DONE",
+      "attempts": 1,
+      "result": "BLOCKED_OWNER_MUST_OPEN",
+      "started_at": "2026-12-28T12:42:49Z",
+      "finished_at": "2026-12-28T12:42:49Z",
+      "checks_passed": 5,
+      "checks_total": 5,
+      "evidence": [
+        {
+          "path": "trial/raw/V5-orca-validator.json",
+          "sha256": "8337fe4e73236a41ab0f58796f14ee61d1cff8060dd717156126b1e67370266e",
+          "bytes": 10941
+        },
+        {
+          "path": "trial/raw/V5-orca-require-live.txt",
+          "sha256": "aff59855eea1dfed85c314a1e42b6ec4ce098732c58d923228a27545de9bcb4c",
+          "bytes": 11659
+        }
+      ]
+    },
+    "V6_ISOLATED_TRIAL": {
+      "id": "V6_ISOLATED_TRIAL",
+      "title": "V6 隔離 headless 試跑（Go 1214）",
+      "deps": [
+        "V1_TOOLCHAIN",
+        "V2_GO_ENDPOINT_1214",
+        "V3_CLAUDE_CONFIG",
+        "V4_AES_MOUNT"
+      ],
+      "status": "DONE",
+      "attempts": 1,
+      "result": "PASS",
+      "started_at": "2026-12-28T12:42:52Z",
+      "finished_at": "2026-12-28T12:42:57Z",
+      "checks_passed": 8,
+      "checks_total": 8,
+      "evidence": [
+        {
+          "path": "trial/raw/V6-claude-stdout.txt",
+          "sha256": "dfceca10b640886f91180863276c7fe67d66a4869fcf277553b0e673772e491f",
+          "bytes": 1706
+        },
+        {
+          "path": "trial/raw/V6-claude-stderr.txt",
+          "sha256": "7fdc371839949a10dcae1ef95f47ff07e76643d05b75b60617dd1163e9730c8c",
+          "bytes": 529
+        },
+        {
+          "path": "trial/raw/V6-trial-command.json",
+          "sha256": "64413d88ef882844f01879a71bcaa427c5c0e9a540c83b1121aec8818c244656",
+          "bytes": 810
+        },
+        {
+          "path": "trial/raw/V6-claude-result-summary.json",
+          "sha256": "6e5a589a072453ff4eabe1e1c21b263a9d2a04396e53393cd7ace68d2bb13413",
+          "bytes": 855
+        }
+      ]
+    }
+  },
+  "schedule_order": [
+    {
+      "task": "V1_TOOLCHAIN",
+      "scheduled_at": "2026-12-28T12:42:49Z",
+      "loop": 2
+    },
+    {
+      "task": "V2_GO_ENDPOINT_1214",
+      "scheduled_at": "2026-12-28T12:42:49Z",
+      "loop": 2
+    },
+    {
+      "task": "V3_CLAUDE_CONFIG",
+      "scheduled_at": "2026-12-28T12:42:49Z",
+      "loop": 2
+    },
+    {
+      "task": "V4_AES_MOUNT",
+      "scheduled_at": "2026-12-28T12:42:49Z",
+      "loop": 2
+    },
+    {
+      "task": "V5_ORCA_PROFILE",
+      "scheduled_at": "2026-12-28T12:42:49Z",
+      "loop": 2
+    },
+    {
+      "task": "V6_ISOLATED_TRIAL",
+      "scheduled_at": "2026-12-28T12:42:52Z",
+      "loop": 2
+    }
+  ],
+  "rca": [],
+  "artifacts": {
+    "trial_receipt_json": {
+      "path": "receipts/TRIAL-RECEIPT.json",
+      "sha256": "5805ac349bf5a7aab9ef335a32a57bd4d176f276f1fc6691b991ed2bd7f42352"
+    },
+    "trial_receipt_md": {
+      "path": "receipts/TRIAL-RECEIPT.md",
+      "sha256": "8091e4e1057ccd2eabdbd6be5c68c7ff44db518b875aa4f4b883267a5778c32b"
+    },
+    "secret_scan": {
+      "path": "trial/raw/TRIAL-secret-scan.json",
+      "sha256": "e59a0461fe48f1d979bde628ecaa86cc758968c67af08c56160cbd3854669e45",
+      "bytes": 130
+    }
+  },
+  "last_batch_started_at": "2026-12-28T12:42:52Z",
+  "overall_status": "SEAT2_READY_EXCEPT_ORCA_OWNER_OPEN",
+  "items": [
+    {
+      "id": "V1_TOOLCHAIN",
+      "result": "PASS",
+      "title": "工具鏈版本（Claude Code CLI / Node / npm / Python）"
+    },
+    {
+      "id": "V2_GO_ENDPOINT_1214",
+      "result": "PASS",
+      "title": "OpenCode Go 端點、1214 模型目錄與 usage（金鑰僅環境變數）"
+    },
+    {
+      "id": "V3_CLAUDE_CONFIG",
+      "result": "PASS",
+      "title": "Claude Code 設定不變量（Go 端點、1214 全釘、env-only 金鑰、唯讀 profile）"
+    },
+    {
+      "id": "V4_AES_MOUNT",
+      "result": "PASS",
+      "title": "AES 1.1.2 穩定版薄適配、四組指紋與掛載收據"
+    },
+    {
+      "id": "V5_ORCA_PROFILE",
+      "result": "BLOCKED_OWNER_MUST_OPEN",
+      "title": "Orca Manual＋唯讀 profile（靜態；live 待 Owner 開啟）"
+    },
+    {
+      "id": "V6_ISOLATED_TRIAL",
+      "result": "PASS",
+      "title": "隔離試跑：Claude Code headless 經 Go 1214（唯讀＋隔離目錄）"
+    }
+  ]
+}

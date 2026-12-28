@@ -1,0 +1,135 @@
+{
+  "schema": "SWNF_L3_CHECKER_DECISION_ENVELOPE_V1",
+  "created_at_utc": "2026-12-28T15:54:03Z",
+  "ticket_id": "WO-AES-L3-CHECK-001",
+  "seat_id": "seat2-claude-code",
+  "route": "orca_terminal",
+  "status": "VALID",
+  "errors": [],
+  "decision": {
+    "schema": "L3_CHECKER_DECISION_V1",
+    "ticket_id": "WO-AES-L3-CHECK-001",
+    "seat_id": "seat2-claude-code",
+    "model": "deepseek-v4.1-flash",
+    "model_mismatch": false,
+    "standard_version": "PRIVATE-ENOUGH-STANDARD-v3",
+    "standard_sha256": "3f1abb48267978863c60d8bc82511255822b2cd17b4cc55744a7969e9941d05e",
+    "subject_sha256": "97fb77fb6e2f4c2b3581e55e83d3a88f0cfc3b28d313b58b5b6632790e739a1f",
+    "prior_classification_present": true,
+    "prior_classification_content_used": false,
+    "same_model_bounded": true,
+    "read_only": true,
+    "claims": [
+      {
+        "claim_id": "C1",
+        "verdict": "SUPPORTED",
+        "reason": "The excerpt's trial_items array contains exactly the six claimed IDs with the claimed results; each matches the corresponding item in the source TRIAL-RECEIPT.json items list.",
+        "evidence_refs": [
+          "subject/C1_TRIAL-EXCERPT.json#lines 4-35: V1_TOOLCHAIN=PASS, V2_GO_ENDPOINT_1214=PASS, V3_CLAUDE_CONFIG=PASS, V4_AES_MOUNT=PASS, V5_ORCA_PROFILE=BLOCKED_OWNER_MUST_OPEN, V6_ISOLATED_TRIAL=PASS",
+          "fleet/seat2-claude-code/receipts/TRIAL-RECEIPT.json#lines 133-653: same six item results (e.g. line 501 \"result\": \"BLOCKED_OWNER_MUST_OPEN\")"
+        ]
+      },
+      {
+        "claim_id": "C2",
+        "verdict": "SUPPORTED",
+        "reason": "Grep of the target MANIFEST.sha256 (not inferred from disk) returned entries for both required relative paths.",
+        "evidence_refs": [
+          "fleet/seat2-claude-code/MANIFEST.sha256#line 33: f76a52834d70940d5d4d343f62b57387dea1c2224bf696e37aea829c752b3330  first-show-2026-12-28/FOUR-TESTS-RECEIPT.json",
+          "fleet/seat2-claude-code/MANIFEST.sha256#line 20: c54f5ce4a31bec832241e806c9a20f3197b58b88c31731a4dd2709018e549235  countersigns/P0-R7-R2-COUNTERSIGN-2026-12-28.json"
+        ]
+      },
+      {
+        "claim_id": "C3",
+        "verdict": "SUPPORTED",
+        "reason": "The excerpt records four components with the stated file counts and tree hashes, stable_only=true and candidate_used=false; the source receipt additionally shows expected=observed and match=true for all four.",
+        "evidence_refs": [
+          "subject/C3_AES-PINS-EXCERPT.json#lines 7-8: \"stable_only\": true, \"candidate_used\": false",
+          "subject/C3_AES-PINS-EXCERPT.json#lines 10-33: aes 766/ef84538f...; ckrs 58/c706764e...; pa-ases-blueprint-compiler 60/058dedbf...; pa-ases-fde-stack 62/00312fa8...",
+          "fleet/seat2-claude-code/receipts/TRIAL-RECEIPT.json#lines 78-115: components with match=true and stable_only=true / candidate_used=false"
+        ]
+      }
+    ],
+    "overall_verdict": "SUPPORTED",
+    "notes": [
+      "Model gate assessed from the harness environment statement identifying the running model as deepseek-v4.1-flash; no model-mismatch indicator observed.",
+      "Read-only gate: accessible tool surface was Read, Grep, and Glob only; no write, edit, or shell actions were attempted.",
+      "A prior classification exists per the brief; its content was not provided, not searched for, and not used.",
+      "Model-dependence note: V6 declaration reports canonical_model_reported as deepseek-v4.1-flash (not the canonical 1214 id), but this does not affect any of the three checked claims."
+    ]
+  },
+  "decision_digest": "sha256:0eb02d333340d3acff683dcde480f5f39553ee79bc685beecbaac097ada4bba2",
+  "binding": {
+    "ticket_id": "WO-AES-L3-CHECK-001",
+    "seat_id": "seat2-claude-code",
+    "standard_version": "PRIVATE-ENOUGH-STANDARD-v3",
+    "standard_sha256": "3f1abb48267978863c60d8bc82511255822b2cd17b4cc55744a7969e9941d05e",
+    "subject_id": "checker-subject-2026-12-28-v1",
+    "subject_sha256": "97fb77fb6e2f4c2b3581e55e83d3a88f0cfc3b28d313b58b5b6632790e739a1f",
+    "brief_sha256": "484f1b0c25381fb89038aec72ded2e507d74d6c1f9b574d3a15fa2e90060a4be",
+    "model_expected": "deepseek-v4.1-flash",
+    "model_canonical_expected": "deepseek/deepseek-v4.1-flash-1214",
+    "model_usage_keys": [
+      "deepseek-v4.1-flash"
+    ],
+    "model_gate_pass": true,
+    "same_model_bounded": true,
+    "prior_classification_present": true,
+    "prior_classification_content_used": false,
+    "read_only_evidence": {
+      "mode": "Orca terminal dispatched command uses claude-seat2.ps1 -ReadOnly --tools Read,Glob,Grep + profile defaultMode=plan",
+      "profile_checks": {
+        "default_mode_plan": true,
+        "allow_read_only": true,
+        "deny_write_shell_net_agents": true,
+        "settings_sha256": "ff544f338110ece459a58fd1c1698640e021b006c05988ed949617b14f270d3c"
+      },
+      "run_dir_tree_unchanged": true,
+      "run_dir_file_count_before": 8,
+      "run_dir_file_count_after": 8,
+      "not_prompt_only": true,
+      "orca_role": "presentation_and_dispatch_only"
+    }
+  },
+  "raw": {
+    "stdout_path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T02\\seat2-orca\\stdout.txt",
+    "stdout_sha256": "835c7b54a29b8dbf6c83384b496486863be6910b8917550a09aadac131570640",
+    "stderr_path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T02\\seat2-orca\\stderr.txt",
+    "stderr_sha256": "7fdc371839949a10dcae1ef95f47ff07e76643d05b75b60617dd1163e9730c8c",
+    "exit_code": 0,
+    "cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T02\\dual-run\\run",
+    "route_via": "orca-managed terminal (presentation/dispatch desk) executing the Seat 2 read-only CLI wrapper",
+    "orca_terminal_handle": "term_28a5cf77-5a09-4711-8d36-8e9bf341823b",
+    "claude_outer_is_error": false,
+    "claude_subtype": "success",
+    "claude_num_turns": 10,
+    "claude_duration_ms": 19409,
+    "claude_total_cost_usd": 0.17499199999999998,
+    "claude_usage": {
+      "input_tokens": 17997,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 30464,
+      "output_tokens": 2791,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "claude_model_usage_keys": [
+      "deepseek-v4.1-flash"
+    ]
+  },
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false
+}

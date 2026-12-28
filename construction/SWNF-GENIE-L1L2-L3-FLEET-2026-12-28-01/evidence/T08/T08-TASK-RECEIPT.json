@@ -1,0 +1,150 @@
+{
+  "schema": "SWNF_T08_TASK_RECEIPT_V1",
+  "task_id": "T08",
+  "grade": "S",
+  "created_at_utc": "2026-12-28T17:59:33Z",
+  "status": "PACKAGE_READY_EXECUTION_GATED_ON_P1_CLEAN_HANDOFF",
+  "ok": true,
+  "checks_passed": 10,
+  "checks_total": 10,
+  "checks": [
+    {
+      "id": "packet_pinned_and_valid",
+      "ok": true,
+      "detail": {
+        "path": "fleet/l1l2-lite/residual-append/PACKET.json",
+        "sha256": "daf257f14b20e819afc9fda21c6cb1df707e2486cdcb5477a834508c85d63ec1",
+        "pin_sha256": "daf257f14b20e819afc9fda21c6cb1df707e2486cdcb5477a834508c85d63ec1"
+      }
+    },
+    {
+      "id": "six_residuals_four_columns",
+      "ok": true,
+      "detail": [
+        "R-FLEET-01",
+        "R-FLEET-02",
+        "R-FLEET-03",
+        "R-FLEET-04",
+        "R-FLEET-05",
+        "R-FLEET-06"
+      ]
+    },
+    {
+      "id": "preflight_fail_closed_on_current_p1",
+      "ok": true,
+      "detail": {
+        "status": "BLOCKED_P1_NOT_CLEAN",
+        "false_gates": [
+          "G4_recon_binds_current_closure",
+          "G5_all_five_and_technical_pass",
+          "G6_ambp_gate_a_pass",
+          "G7_external_review_clean",
+          "G8_no_open_holds_or_hold_tokens",
+          "G10_aes_worktree_clean"
+        ]
+      }
+    },
+    {
+      "id": "execute_blocked_without_aes_write",
+      "ok": true,
+      "detail": {
+        "ledger_unchanged": true
+      }
+    },
+    {
+      "id": "negative_tests_green",
+      "ok": true,
+      "detail": {
+        "exit_code": 0,
+        "expected": 10
+      }
+    },
+    {
+      "id": "idempotent_plan_ready",
+      "ok": true,
+      "detail": [
+        {
+          "residual_id": "R-FLEET-01",
+          "action": "RESOLVED_BY_P1_CLEAN_HANDOFF_NOT_PROPOSED"
+        },
+        {
+          "residual_id": "R-FLEET-02",
+          "action": "PROPOSE"
+        },
+        {
+          "residual_id": "R-FLEET-03",
+          "action": "PROPOSE"
+        },
+        {
+          "residual_id": "R-FLEET-04",
+          "action": "PROPOSE"
+        },
+        {
+          "residual_id": "R-FLEET-05",
+          "action": "PROPOSE"
+        },
+        {
+          "residual_id": "R-FLEET-06",
+          "action": "PROPOSE"
+        }
+      ]
+    },
+    {
+      "id": "signer_policy_no_secret_material_logged",
+      "ok": true,
+      "detail": {
+        "required_for_execute": true,
+        "available": false,
+        "matches_pinned_public_key": false,
+        "material_logged": false,
+        "source": "env_or_cli_pointer_only"
+      }
+    },
+    {
+      "id": "shared_segment_healthy",
+      "ok": true,
+      "detail": {
+        "schema": "SWNF_SHARED_SEGMENT_VERIFY_V1",
+        "ok": true,
+        "event_count": 50,
+        "head_digest": "sha256:2fdccb374bd345060173065997a29bb831eb10c67b2d43932d5a615cfe6f27fd",
+        "errors": []
+      }
+    },
+    {
+      "id": "append_package_files_present",
+      "ok": true,
+      "detail": {
+        "package": "fleet/l1l2-lite/residual-append"
+      }
+    },
+    {
+      "id": "trigger_policy_documented",
+      "ok": true,
+      "detail": "R-FLEET-01 resolved by clean P1; five M proposals execute only when P1 clean and pinned signer supplied"
+    }
+  ],
+  "packet_ref": {
+    "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\residual-append\\PACKET.json",
+    "bytes": 12609,
+    "sha256": "daf257f14b20e819afc9fda21c6cb1df707e2486cdcb5477a834508c85d63ec1"
+  },
+  "preflight_ref": {
+    "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T08\\preflight\\PREFLIGHT-LATEST.json",
+    "bytes": 24156,
+    "sha256": "3be9859637a83060148bed6bfbbe90ca7f66c5831d721afd6c3ff72ca128f254"
+  },
+  "readiness_ref": {
+    "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T08\\PACKAGE-READINESS.json",
+    "bytes": 3534,
+    "sha256": "5f8f1ae10ebacf9949870c3e41380969e2b6f9edcfc431e01e46769eafd3ad87"
+  },
+  "execution_state": {
+    "executed": false,
+    "reason": "P1 clean handoff gate is not met; AES residual ledger unchanged",
+    "trigger": "P1 clean handoff + pinned event signer key supplied out-of-band",
+    "acceptance": "PENDING_INDEPENDENT_ACCEPTOR"
+  },
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false
+}

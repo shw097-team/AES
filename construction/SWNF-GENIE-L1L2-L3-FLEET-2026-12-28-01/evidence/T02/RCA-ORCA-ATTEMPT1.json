@@ -1,0 +1,10 @@
+{
+  "schema": "SWNF_RCA_ORCA_ATTEMPT1_V1",
+  "finding": "Orca route attempt 1 returned Claude Code subtype error_max_turns at max-turns=8 before final JSON; direct CLI official route succeeded with the same brief/subject and model gate.",
+  "rca_root_cause": "Turn budget too low for Orca-managed terminal route: Claude reported num_turns=9 and stop_reason/terminal_reason max_turns (Reached maximum number of turns (8)). Direct route completed with num_turns=11 but no error under the same cap; path-specific overhead/behavior made 8 insufficient for Orca.",
+  "fix": "Increase Orca route --max-turns to 20 and rerun only the failed route against the same brief and subject; keep the valid direct CLI decision as official.",
+  "invalid_attempt_dir": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T02/seat2-orca-attempt1-invalid",
+  "model_gate_observed": "deepseek-v4.1-flash",
+  "read_only_observed": true,
+  "claim_ceiling": "TEST_ENV_ONLY"
+}

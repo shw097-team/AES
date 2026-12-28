@@ -1,0 +1,75 @@
+{
+  "schema": "SWNF_T09_TASK_RECEIPT_V1",
+  "task_id": "T09",
+  "grade": "S",
+  "created_at_utc": "2026-12-28T17:59:33Z",
+  "status": "RECHECK_LOOP_EXECUTED_READ_ONLY",
+  "ok": true,
+  "checks_passed": 6,
+  "checks_total": 6,
+  "checks": [
+    {
+      "id": "recheck_log_has_multiple_timepoints",
+      "ok": true,
+      "detail": {
+        "entries": 4
+      }
+    },
+    {
+      "id": "recheck_read_only_claims",
+      "ok": true,
+      "detail": "all entries read_only=true"
+    },
+    {
+      "id": "recheck_claim_ceiling_and_host_flag",
+      "ok": true,
+      "detail": {
+        "claim_ceiling": "TEST_ENV_ONLY"
+      }
+    },
+    {
+      "id": "observed_p1_state_changed_across_checks",
+      "ok": true,
+      "detail": {
+        "distinct_observed_subjects": 4
+      }
+    },
+    {
+      "id": "latest_p1_clean_basis_truthfully_false",
+      "ok": true,
+      "detail": {
+        "latest_checked_at": "2026-12-28T17:59:33Z",
+        "holds": [
+          "HOLD_PARTIAL_CONVERGENCE_DELIVERY"
+        ],
+        "observed_subject": "1549c1f5677a9d05873ed9aadfec043afcc2c68ee2723fc9e921292dd0ff0baa"
+      }
+    },
+    {
+      "id": "p1_recheck_script_has_no_aes_write_paths",
+      "ok": true,
+      "detail": "T09 implementation writes only evidence/T09 log/latest; p1_state is read-only"
+    }
+  ],
+  "entry_count": 4,
+  "first_checked_at_utc": "2026-12-28T16:47:22Z",
+  "latest_checked_at_utc": "2026-12-28T17:59:33Z",
+  "latest_p1_clean": false,
+  "latest_p1_holds": [
+    "HOLD_PARTIAL_CONVERGENCE_DELIVERY"
+  ],
+  "latest_observed_subject": "1549c1f5677a9d05873ed9aadfec043afcc2c68ee2723fc9e921292dd0ff0baa",
+  "log_ref": {
+    "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T09\\P1-RECHECK-LOG.jsonl",
+    "bytes": 14296,
+    "sha256": "ede958d4783fea559bf09d76404397a4906a4b4fd604b08861b71697bd14577d"
+  },
+  "latest_ref": {
+    "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T09\\P1-RECHECK-LATEST.json",
+    "bytes": 4326,
+    "sha256": "958a56159d004929dc3074913cd3af03759b925673cbe151263a8dbd775bdc99"
+  },
+  "note": "P1 recheck is a read-only loop input; not a stop reason. Append package remains ready and execution is P1-clean gated.",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false
+}

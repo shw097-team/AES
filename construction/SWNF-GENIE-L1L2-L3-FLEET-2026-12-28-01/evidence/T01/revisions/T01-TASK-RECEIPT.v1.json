@@ -1,0 +1,120 @@
+{
+  "schema": "SWNF_TASK_RECEIPT_V1",
+  "task_id": "T01",
+  "grade": "S",
+  "status": "DONE",
+  "completed_at_utc": "2026-12-28T15:58:01Z",
+  "title": "Third seat seat3-opencode formation: OpenCode pinned build, read-only model gate, standby rules, T6 real takeover trial",
+  "checks": [
+    {
+      "id": "seat3_effective_config_validation",
+      "ok": true,
+      "detail": {
+        "passed": 27,
+        "total": 27
+      }
+    },
+    {
+      "id": "t6_takeover_receipt_pass",
+      "ok": true,
+      "detail": {
+        "status": "PASS_BOUNDED_T6_TAKEOVER",
+        "checks": [
+          7,
+          7
+        ]
+      }
+    },
+    {
+      "id": "t6_decision_valid_and_bound",
+      "ok": true,
+      "detail": {
+        "status": "VALID",
+        "subject_sha256": "97fb77fb6e2f4c2b3581e55e83d3a88f0cfc3b28d313b58b5b6632790e739a1f"
+      }
+    },
+    {
+      "id": "t6_controlled_fault_injection_disclosed",
+      "ok": true,
+      "detail": {
+        "controlled_fault_injection": true
+      }
+    },
+    {
+      "id": "standby_rules_present",
+      "ok": true,
+      "detail": {
+        "schema": "SWNF_SEAT3_STANDBY_POLICY_V1",
+        "seat_id": "seat3-opencode",
+        "default_state": "STANDBY_NO_DISPATCH",
+        "routine_dispatch_allowed": false,
+        "daemon_or_polling": false,
+        "allowed_activation_reasons": [
+          "PRIMARY_FAILED",
+          "OWNER_AUTHORIZED"
+        ],
+        "requires_failure_receipt": true,
+        "max_concurrent_takeovers": 1,
+        "read_only_surface": true,
+        "write_to_three_tracks_allowed": false,
+        "go_queue_priority": "LAST",
+        "claim_ceiling": "TEST_ENV_ONLY",
+        "same_model_bounded": true
+      }
+    },
+    {
+      "id": "wrapper_one_shot_no_background_daemon",
+      "ok": true,
+      "detail": {
+        "wrapper": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat3-opencode\\seat3-opencode.ps1"
+      }
+    },
+    {
+      "id": "seat3_vendor_pinned",
+      "ok": true,
+      "detail": {
+        "opencode_version": "1.19.6"
+      }
+    },
+    {
+      "id": "t6_same_format_decision_schema",
+      "ok": true,
+      "detail": "L3_CHECKER_DECISION_V1"
+    }
+  ],
+  "checks_passed": 8,
+  "checks_total": 8,
+  "evidence": {
+    "config_validation": {
+      "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T01\\SEAT3-CONFIG-VALIDATION.json",
+      "bytes": 6247,
+      "sha256": "d8a0cd2ce42ff7d95c3210144f998e24c573d2bb2b3bd958eb638e22c6be7790"
+    },
+    "t6_receipt": {
+      "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T01\\t6-takeover\\T6-TAKEOVER-RECEIPT.json",
+      "bytes": 4254,
+      "sha256": "2ba570e2f2688375190eab6e183c261ad9c792af31c339e69403d5fb44e8777c"
+    },
+    "t6_envelope": {
+      "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T01\\t6-takeover\\decision-envelope.json",
+      "bytes": 7611,
+      "sha256": "bd82b94406b127a24c05d388384b56d2971b5b642bc761d94a3e1a5481fe7f57"
+    },
+    "standby_policy": {
+      "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat3-opencode\\standby-policy.json",
+      "bytes": 508,
+      "sha256": "fddf803409c4a88c84b8e476d5d4f4484926c4687b6801d21297d3aa6640171d"
+    },
+    "wrapper": {
+      "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat3-opencode\\seat3-opencode.ps1",
+      "bytes": 9124,
+      "sha256": "c661d532205c549aff65ead2c3768b35619750f4cf646381f1581dba79c8432f"
+    }
+  },
+  "t6_decision_digest": "sha256:8c198dc03d4d5a8bd6ffbd8983bfb54b5f36a447367ba0351b72c9644b8b133b",
+  "t6_subject_sha256": "97fb77fb6e2f4c2b3581e55e83d3a88f0cfc3b28d313b58b5b6632790e739a1f",
+  "standby_default": "STANDBY_NO_DISPATCH",
+  "trial_pass_does_not_enable_formal_dispatch": true,
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false
+}

@@ -1,0 +1,77 @@
+{
+  "schema": "SWNF_T11_TASK_RECEIPT_V1",
+  "task_id": "T11",
+  "grade": "S",
+  "created_at_utc": "2026-12-28T18:12:25Z",
+  "status": "FINAL_SEAL_READY_AND_EXECUTED",
+  "ok": true,
+  "checks_passed": 8,
+  "checks_total": 8,
+  "checks": [
+    {
+      "id": "pre_final_seal_s3_passed",
+      "ok": true,
+      "detail": {
+        "checks": 18
+      }
+    },
+    {
+      "id": "restore_drill_includes_manifest_binding_test",
+      "ok": true,
+      "detail": [
+        [
+          "fleet/l1l2-lite/tests/test_l1l2.py",
+          14,
+          true
+        ],
+        [
+          "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/tests/test_checker_common.py",
+          9,
+          true
+        ],
+        [
+          "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/tests/test_seal_manifest_binding.py",
+          2,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "t07_review_blocking_zero",
+      "ok": true,
+      "detail": "REVIEWED_BLOCKING_ZERO"
+    },
+    {
+      "id": "t08_append_package_ready",
+      "ok": true,
+      "detail": "PACKAGE_READY_EXECUTION_GATED_ON_P1_CLEAN_HANDOFF"
+    },
+    {
+      "id": "t09_p1_readonly_loop_has_entries",
+      "ok": true,
+      "detail": 4
+    },
+    {
+      "id": "t10_public_repo_readback_ok",
+      "ok": true,
+      "detail": {
+        "status": "PUBLIC_REPO_PUSHED_AND_READBACK_VERIFIED",
+        "commit": "fcd8ed10dfb864d72789961e585bce0f5367dbb0"
+      }
+    },
+    {
+      "id": "closing_docs_present",
+      "ok": true,
+      "detail": "final closing docs"
+    },
+    {
+      "id": "no_owner_acceptance_self_signed",
+      "ok": true,
+      "detail": "claim_ceiling TEST_ENV_ONLY; owner_acceptance PENDING_OWNER"
+    }
+  ],
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "owner_acceptance": "PENDING_OWNER",
+  "note": "Final seal execution after this receipt; final post-seal attestation in seal/T11-FINAL-ATTESTATION.json."
+}

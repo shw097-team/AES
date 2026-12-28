@@ -1,0 +1,78 @@
+{
+  "schema": "SWNF_T06_L1_PROJECTION_VERIFY_V1",
+  "verified_at_utc": "2026-12-28T18:12:26Z",
+  "project_run": {
+    "argv": [
+      "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1221-1159-0_26.1221.1159.0_x64__3k8sg7r9htsxt\\dependencies\\python\\python.exe",
+      "-B",
+      "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\l1l2.py",
+      "project",
+      "--ledger",
+      "C:\\Projects\\Agent_Workspace\\E12 & SUNF-VNMCE_Workspace\\SWNF_Workspace\\SHARED-RECEIPT-ACCOUNT.jsonl"
+    ],
+    "cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace",
+    "exit_code": 0,
+    "duration_s": 0.132,
+    "stdout_tail": "{\n  \"schema\": \"SWNF_L1_PROJECTION_BUILD_V1\",\n  \"ok\": true,\n  \"projection_dir\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\fleet\\\\l1l2-lite\\\\projection\",\n  \"event_count\": 63,\n  \"core_digest\": \"1ba10a152bb8fa048e71f99da309c881593a2d62dba9bfc59ac545f96ce60d30\",\n  \"conflict_resolved\": true,\n  \"conflict_detail\": {\n    \"exists\": true,\n    \"matches\": false,\n    \"reason\": \"PROJECTION_CONFLICT_CANONICAL_LEDGER_WINS\",\n    \"mismatches\": [\n      \"content_differs:PROJECTION.jsonl\",\n      \"content_differs:CURRENT.json\",\n      \"content_differs:COORDINATION.md\",\n      \"core_digest_differs\"\n    ]\n  },\n  \"projection_is_truth\": false,\n  \"claim_ceiling\": \"TEST_ENV_ONLY\"\n}\n",
+    "stderr_tail": ""
+  },
+  "verify_run": {
+    "argv": [
+      "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1221-1159-0_26.1221.1159.0_x64__3k8sg7r9htsxt\\dependencies\\python\\python.exe",
+      "-B",
+      "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\l1l2.py",
+      "verify-projection",
+      "--ledger",
+      "C:\\Projects\\Agent_Workspace\\E12 & SUNF-VNMCE_Workspace\\SWNF_Workspace\\SHARED-RECEIPT-ACCOUNT.jsonl"
+    ],
+    "cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace",
+    "exit_code": 0,
+    "duration_s": 0.145,
+    "stdout_tail": "{\n  \"schema\": \"SWNF_L1_PROJECTION_VERIFY_V1\",\n  \"ok\": true,\n  \"projection_dir\": \"C:\\\\Projects\\\\Agent_Workspace\\\\AES_Workspace\\\\fleet\\\\l1l2-lite\\\\projection\",\n  \"ledger_path\": \"C:\\\\Projects\\\\Agent_Workspace\\\\E12 & SUNF-VNMCE_Workspace\\\\SWNF_Workspace\\\\SHARED-RECEIPT-ACCOUNT.jsonl\",\n  \"existing\": {\n    \"exists\": true,\n    \"matches\": true,\n    \"reason\": \"MATCH\",\n    \"mismatches\": []\n  },\n  \"chain_errors\": [],\n  \"expected_core_digest\": \"1ba10a152bb8fa048e71f99da309c881593a2d62dba9bfc59ac545f96ce60d30\",\n  \"canonical_ledger_event_count\": 63,\n  \"projection_is_truth\": false,\n  \"claim_ceiling\": \"TEST_ENV_ONLY\"\n}\n",
+    "stderr_tail": ""
+  },
+  "project_result": {
+    "schema": "SWNF_L1_PROJECTION_BUILD_V1",
+    "ok": true,
+    "projection_dir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\projection",
+    "event_count": 63,
+    "core_digest": "1ba10a152bb8fa048e71f99da309c881593a2d62dba9bfc59ac545f96ce60d30",
+    "conflict_resolved": true,
+    "conflict_detail": {
+      "exists": true,
+      "matches": false,
+      "reason": "PROJECTION_CONFLICT_CANONICAL_LEDGER_WINS",
+      "mismatches": [
+        "content_differs:PROJECTION.jsonl",
+        "content_differs:CURRENT.json",
+        "content_differs:COORDINATION.md",
+        "core_digest_differs"
+      ]
+    },
+    "projection_is_truth": false,
+    "claim_ceiling": "TEST_ENV_ONLY"
+  },
+  "verify_result": {
+    "schema": "SWNF_L1_PROJECTION_VERIFY_V1",
+    "ok": true,
+    "projection_dir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\projection",
+    "ledger_path": "C:\\Projects\\Agent_Workspace\\E12 & SUNF-VNMCE_Workspace\\SWNF_Workspace\\SHARED-RECEIPT-ACCOUNT.jsonl",
+    "existing": {
+      "exists": true,
+      "matches": true,
+      "reason": "MATCH",
+      "mismatches": []
+    },
+    "chain_errors": [],
+    "expected_core_digest": "1ba10a152bb8fa048e71f99da309c881593a2d62dba9bfc59ac545f96ce60d30",
+    "canonical_ledger_event_count": 63,
+    "projection_is_truth": false,
+    "claim_ceiling": "TEST_ENV_ONLY"
+  },
+  "projection_dir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\projection",
+  "ledger_path": "C:\\Projects\\Agent_Workspace\\E12 & SUNF-VNMCE_Workspace\\SWNF_Workspace\\SHARED-RECEIPT-ACCOUNT.jsonl",
+  "ok": true,
+  "projection_is_truth": false,
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false
+}

@@ -1,0 +1,68 @@
+{
+  "schema": "SWNF_L3_CHECKER_DUAL_RUN_DIFF_V1",
+  "created_at_utc": "2026-12-28T15:54:21Z",
+  "ticket_id": "WO-AES-L3-CHECK-001",
+  "routes": {
+    "direct": "direct_cli",
+    "comparison": "orca_terminal"
+  },
+  "statuses": {
+    "direct": "VALID",
+    "orca": "VALID"
+  },
+  "bindings": {
+    "same_brief_sha256": true,
+    "brief_sha256": "484f1b0c25381fb89038aec72ded2e507d74d6c1f9b574d3a15fa2e90060a4be",
+    "same_subject_sha256": true,
+    "subject_sha256": "97fb77fb6e2f4c2b3581e55e83d3a88f0cfc3b28d313b58b5b6632790e739a1f",
+    "same_standard_sha256": true,
+    "standard_sha256": "3f1abb48267978863c60d8bc82511255822b2cd17b4cc55744a7969e9941d05e",
+    "same_model_gate": true,
+    "model_usage_keys_direct": [
+      "deepseek-v4.1-flash"
+    ],
+    "model_usage_keys_orca": [
+      "deepseek-v4.1-flash"
+    ]
+  },
+  "decision_digest_direct": "sha256:715012a1f705ff5d2afd69840c6181d9c62f9984827618d9f072e375619b167a",
+  "decision_digest_orca": "sha256:0eb02d333340d3acff683dcde480f5f39553ee79bc685beecbaac097ada4bba2",
+  "overall": {
+    "direct": "SUPPORTED",
+    "orca": "SUPPORTED",
+    "equal": true
+  },
+  "claim_verdicts_equal": true,
+  "claims": [
+    {
+      "claim_id": "C1",
+      "direct_verdict": "SUPPORTED",
+      "orca_verdict": "SUPPORTED",
+      "verdict_equal": true,
+      "reason_equal": false,
+      "direct_reason": "The excerpt lists exactly six trial_items with the claimed results; corroborated by the source TRIAL-RECEIPT.json items array, which carries the same six ids and results.",
+      "orca_reason": "The excerpt's trial_items array contains exactly the six claimed IDs with the claimed results; each matches the corresponding item in the source TRIAL-RECEIPT.json items list."
+    },
+    {
+      "claim_id": "C2",
+      "direct_verdict": "SUPPORTED",
+      "orca_verdict": "SUPPORTED",
+      "verdict_equal": true,
+      "reason_equal": false,
+      "direct_reason": "Grep of the real MANIFEST.sha256 returned literal entries for both required relative paths.",
+      "orca_reason": "Grep of the target MANIFEST.sha256 (not inferred from disk) returned entries for both required relative paths."
+    },
+    {
+      "claim_id": "C3",
+      "direct_verdict": "SUPPORTED",
+      "orca_verdict": "SUPPORTED",
+      "verdict_equal": true,
+      "reason_equal": false,
+      "direct_reason": "The excerpt shows stable_only=true, candidate_used=false, and four components with the stated file counts and tree hashes; the source receipt's V4_AES_MOUNT declarations show matching expected vs observed hashes (match=true) for all four components.",
+      "orca_reason": "The excerpt records four components with the stated file counts and tree hashes, stable_only=true and candidate_used=false; the source receipt additionally shows expected=observed and match=true for all four."
+    }
+  ],
+  "decision_body_equal": false,
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false
+}

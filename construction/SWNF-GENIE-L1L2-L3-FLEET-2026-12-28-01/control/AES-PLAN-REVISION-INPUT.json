@@ -1,0 +1,129 @@
+{
+  "plan_id": "P-SWNF-GENIE-L1L2-L3-FLEET-R2",
+  "plan_version": 1,
+  "goal_id": "SWNF-GENIE-L1L2-L3-FLEET-2026-12-28",
+  "status": "ACTIVE",
+  "base_digest": null,
+  "change_reason": "Initial full-scope plan with Owner R2 addendum incorporated in-session (L2 default-on for AES tickets; OMP isolated trial; stop at six task receipts).",
+  "tasks": [
+    {
+      "task_id": "T00",
+      "lane_id": "main",
+      "depends_on": [],
+      "write_scope": [
+        "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T00/",
+        "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/control/P1-BASELINE.json"
+      ],
+      "expected": "T00 readback receipt with per-item trial/countersign/four-tests hashes, claim downgrades, AES pin verification and P1 pre/post seal delta status",
+      "input_digest": "f3e71d36a4d6261db38992a18d830c03790087117b872b7dfe34c04af11b6d37",
+      "acceptance_ref": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/TASKS.tsv#T00",
+      "rollback_ref": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/PLAN.md#boundary-T00"
+    },
+    {
+      "task_id": "T01",
+      "lane_id": "main",
+      "depends_on": [
+        "T00"
+      ],
+      "write_scope": [
+        "fleet/seat3-opencode/",
+        "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T01/"
+      ],
+      "expected": "Pinned OpenCode 1.19.6 seat with read-only agent validation, standby rules, and a valid T6 takeover decision bound to subject fingerprint",
+      "input_digest": "ad73ebf7b767df2c25b881032ddbd58ea72169524a606624c6455798a99f10cf",
+      "acceptance_ref": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/TASKS.tsv#T01",
+      "rollback_ref": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/PLAN.md#boundary-T01"
+    },
+    {
+      "task_id": "T02",
+      "lane_id": "main",
+      "depends_on": [
+        "T00"
+      ],
+      "write_scope": [
+        "fleet/l1l2-lite/templates/",
+        "fleet/l1l2-lite/L3-CHECKER-CONTRACT.md",
+        "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T02/"
+      ],
+      "expected": "Same-brief/same-subject Seat 2 direct CLI and Orca terminal decisions with model gate, read-only evidence, dual-fingerprint binding and diff receipt",
+      "input_digest": "2c06e4fb34262629ecad6e07eee563ce75beffc7930d300d4622789c6711d693",
+      "acceptance_ref": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/TASKS.tsv#T02",
+      "rollback_ref": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/PLAN.md#boundary-T02"
+    },
+    {
+      "task_id": "T03",
+      "lane_id": "main",
+      "depends_on": [
+        "T01",
+        "T02"
+      ],
+      "write_scope": [
+        "fleet/l1l2-lite/L2-DISPATCH-RULES.md",
+        "fleet/l1l2-lite/l1l2.py",
+        "fleet/l1l2-lite/dispatches/",
+        "fleet/l1l2-lite/state/",
+        "fleet/l1l2-lite/dogfood/",
+        "fleet/l1l2-lite/tests/",
+        "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T03/"
+      ],
+      "expected": "L2 defaults on for AES tickets, validates labels, dispatches a real AES work order, records touches/cost evidence and returns decision to AES ledger + Seat 2",
+      "input_digest": "a25cbe6b49aa96038b78e28cbbf1bead665b9500ca7c08b71fb7fe1d06272edb",
+      "acceptance_ref": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/TASKS.tsv#T03",
+      "rollback_ref": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/PLAN.md#boundary-T03"
+    },
+    {
+      "task_id": "T04",
+      "lane_id": "main",
+      "depends_on": [
+        "T03"
+      ],
+      "write_scope": [
+        "fleet/l1l2-lite/L1-MAIN-ENTRY.md",
+        "fleet/l1l2-lite/projection/",
+        "fleet/l1l2-lite/l1l2.py",
+        "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T04/"
+      ],
+      "expected": "L1 thin append-only coordination projection; AES ledger wins on conflict; projection deletion then rebuild is byte-identical with zero truth loss",
+      "input_digest": "c92bdb5f4f233afac50dc136ee31ae7bbd7cdcc3838bb9581e62d87690571555",
+      "acceptance_ref": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/TASKS.tsv#T04",
+      "rollback_ref": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/PLAN.md#boundary-T04"
+    },
+    {
+      "task_id": "T05",
+      "lane_id": "main",
+      "depends_on": [
+        "T04"
+      ],
+      "write_scope": [
+        "fleet/l1l2-lite/omp-isolated-trial/",
+        "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T05/"
+      ],
+      "expected": "Pinned omp isolated trial: headless invocation, fake contract + thin projection loaded, typed HANDOFF written, clean process exit, receipt with success/failure and duration; trial != enablement",
+      "input_digest": "5a7910606eef80b4a262ad5ff121ee7abec386012c1cbb16d2ea1acc5a13182f",
+      "acceptance_ref": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/TASKS.tsv#T05",
+      "rollback_ref": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/PLAN.md#boundary-T05"
+    },
+    {
+      "task_id": "T06",
+      "lane_id": "main",
+      "depends_on": [
+        "T00",
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05"
+      ],
+      "write_scope": [
+        "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/seal/",
+        "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T06/",
+        "fleet/l1l2-lite/",
+        "fleet/seat3-opencode/"
+      ],
+      "expected": "Six task receipts reconciled; residual four-field entries proposed to global ledger; seal, non-force push, remote readback and restore drill receipts; HANDOFF and plain closeout",
+      "input_digest": "0d85e8c424ae004a22fdd7c165f39d32cf5ac0b27e3a1b257eace95bd4834f43",
+      "acceptance_ref": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/TASKS.tsv#T06",
+      "rollback_ref": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/PLAN.md#boundary-T06"
+    }
+  ]
+}

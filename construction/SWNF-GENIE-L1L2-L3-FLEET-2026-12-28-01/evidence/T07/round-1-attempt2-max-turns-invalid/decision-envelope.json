@@ -1,0 +1,130 @@
+{
+  "schema": "SWNF_SEAT2_REVIEW_ENVELOPE_V1",
+  "created_at_utc": "2026-12-28T17:03:42Z",
+  "ticket_id": "WO-AES-L3-FLEET-REVIEW-001",
+  "seat_id": "seat2-claude-code",
+  "route": "direct_cli",
+  "review_round": "round-1",
+  "status": "INVALID",
+  "errors": [
+    "wrapper_exit_1",
+    "claude_is_error_not_false",
+    "claude_subtype_not_success",
+    "decision_json_missing:result_not_text",
+    "decision_not_object"
+  ],
+  "decision": null,
+  "decision_digest": null,
+  "normalized": null,
+  "binding": {
+    "ticket_id": "WO-AES-L3-FLEET-REVIEW-001",
+    "seat_id": "seat2-claude-code",
+    "standard_version": "PRIVATE-ENOUGH-STANDARD-v3",
+    "standard_sha256": "3f1abb48267978863c60d8bc82511255822b2cd17b4cc55744a7969e9941d05e",
+    "subject_id": "swnf-genie-l3-independent-review-2026-12-29-round-1",
+    "subject_sha256": "7c5857e47d96f22edcc20298be58fb5186648d9ede83fce46a0a516472570399",
+    "brief_sha256": "516e5b2a8fc6cc45c9731fbfdf37b94d5cb2be25250cdb5cc163063fe2b25141",
+    "model_expected": "deepseek-v4.1-flash",
+    "model_canonical_expected": "deepseek/deepseek-v4.1-flash-1214",
+    "model_usage_keys": [
+      "deepseek-v4.1-flash"
+    ],
+    "model_gate_pass": true,
+    "same_model_bounded": true,
+    "prior_classification_present": true,
+    "prior_classification_content_used": false,
+    "read_only_evidence": {
+      "mode": "claude-seat2.ps1 -ReadOnly + profile defaultMode=plan + --tools Read,Glob,Grep",
+      "profile_checks": {
+        "default_mode_plan": true,
+        "allow_read_only": true,
+        "deny_write_shell_net_agents": true,
+        "settings_path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T07\\round-1\\claude-config\\settings.json",
+        "settings_sha256": "ff544f338110ece459a58fd1c1698640e021b006c05988ed949617b14f270d3c"
+      },
+      "run_dir_tree_unchanged": true,
+      "run_dir_file_count_before": 207,
+      "run_dir_file_count_after": 207,
+      "subject_control_unchanged": true,
+      "not_prompt_only": true
+    }
+  },
+  "raw": {
+    "stdout_path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T07\\round-1\\seat2-review.stdout.txt",
+    "stdout_sha256": "8e3ebe12c001fcedbfdc233e0c76c639a07be18c8429933d7899a9485ce06992",
+    "stderr_path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T07\\round-1\\seat2-review.stderr.txt",
+    "stderr_sha256": "7fdc371839949a10dcae1ef95f47ff07e76643d05b75b60617dd1163e9730c8c",
+    "duration_s": 293.306,
+    "exit_code": 1,
+    "argv": [
+      "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "-NoProfile",
+      "-ExecutionPolicy",
+      "Bypass",
+      "-File",
+      "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\claude\\claude-seat2.ps1",
+      "-ReadOnly",
+      "-ConfigDir",
+      "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T07\\round-1\\claude-config",
+      "--print",
+      "--output-format",
+      "json",
+      "--model",
+      "deepseek-v4.1-flash",
+      "--max-turns",
+      "40",
+      "--tools",
+      "Read,Glob,Grep",
+      "--append-system-prompt-file",
+      "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T07\\round-1\\run\\brief.md",
+      "--no-session-persistence",
+      "--strict-mcp-config",
+      "Follow the independent review brief appended to your system prompt. Inspect the supplied subject using only read-only tools and return only the required JSON object."
+    ],
+    "cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T07\\round-1\\run",
+    "claude_outer_is_error": true,
+    "claude_subtype": "error_max_turns",
+    "claude_num_turns": 41,
+    "claude_duration_ms": 292133,
+    "claude_total_cost_usd": 3.3327250000000004,
+    "claude_usage": {
+      "input_tokens": 192460,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 2520576,
+      "output_tokens": 33527,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "claude_model_usage_keys": [
+      "deepseek-v4.1-flash"
+    ],
+    "claude_permission_denials_count": 0,
+    "result_text_sha256": null
+  },
+  "subject_meta": {
+    "subject_dir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T07\\round-1\\run\\subject",
+    "subject_id": "swnf-genie-l3-independent-review-2026-12-29-round-1",
+    "subject_sha256": "7c5857e47d96f22edcc20298be58fb5186648d9ede83fce46a0a516472570399",
+    "file_count": 202,
+    "receipt_count": 6,
+    "seal_file_count": 7,
+    "manifest_sha256": "f39ec22a263a46d411ec5fb62331ffae2ddcaa240bc22b296ae026437ccf80cf",
+    "copied_file_count": 128
+  },
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false
+}

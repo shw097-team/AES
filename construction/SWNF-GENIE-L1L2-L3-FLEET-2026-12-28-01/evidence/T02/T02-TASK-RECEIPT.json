@@ -1,0 +1,184 @@
+{
+  "schema": "SWNF_TASK_RECEIPT_V1",
+  "task_id": "T02",
+  "grade": "S",
+  "status": "DONE",
+  "completed_at_utc": "2026-12-28T15:58:01Z",
+  "title": "Checker definitive: Seat 2 direct CLI (official) vs Orca terminal (presentation/dispatch desk); same brief/subject dual run; dual-fingerprint brief; read-only and model gates",
+  "checks": [
+    {
+      "id": "direct_cli_envelope_valid",
+      "ok": true,
+      "detail": {
+        "status": "VALID",
+        "errors": []
+      }
+    },
+    {
+      "id": "orca_terminal_envelope_valid",
+      "ok": true,
+      "detail": {
+        "status": "VALID",
+        "errors": []
+      }
+    },
+    {
+      "id": "same_brief_for_both_routes",
+      "ok": true,
+      "detail": {
+        "direct": "484f1b0c25381fb89038aec72ded2e507d74d6c1f9b574d3a15fa2e90060a4be",
+        "orca": "484f1b0c25381fb89038aec72ded2e507d74d6c1f9b574d3a15fa2e90060a4be"
+      }
+    },
+    {
+      "id": "same_subject_for_both_routes",
+      "ok": true,
+      "detail": "97fb77fb6e2f4c2b3581e55e83d3a88f0cfc3b28d313b58b5b6632790e739a1f"
+    },
+    {
+      "id": "standard_dual_fingerprint_bound",
+      "ok": true,
+      "detail": {
+        "version": "PRIVATE-ENOUGH-STANDARD-v3",
+        "sha256": "3f1abb48267978863c60d8bc82511255822b2cd17b4cc55744a7969e9941d05e"
+      }
+    },
+    {
+      "id": "model_hard_gate_both_routes",
+      "ok": true,
+      "detail": {
+        "direct_keys": [
+          "deepseek-v4.1-flash"
+        ],
+        "orca_keys": [
+          "deepseek-v4.1-flash"
+        ]
+      }
+    },
+    {
+      "id": "read_only_enforced_by_tools_not_prompt",
+      "ok": true,
+      "detail": {
+        "direct": {
+          "mode": "claude-seat2.ps1 -ReadOnly + profile defaultMode=plan + --tools Read,Glob,Grep",
+          "profile_checks": {
+            "default_mode_plan": true,
+            "allow_read_only": true,
+            "deny_write_shell_net_agents": true,
+            "settings_path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T02\\seat2-cli\\claude-config\\settings.json",
+            "settings_sha256": "ff544f338110ece459a58fd1c1698640e021b006c05988ed949617b14f270d3c"
+          },
+          "run_dir_tree_unchanged": true,
+          "run_dir_file_count_before": 8,
+          "run_dir_file_count_after": 8,
+          "subject_control_unchanged": true,
+          "not_prompt_only": true
+        },
+        "orca": {
+          "mode": "Orca terminal dispatched command uses claude-seat2.ps1 -ReadOnly --tools Read,Glob,Grep + profile defaultMode=plan",
+          "profile_checks": {
+            "default_mode_plan": true,
+            "allow_read_only": true,
+            "deny_write_shell_net_agents": true,
+            "settings_sha256": "ff544f338110ece459a58fd1c1698640e021b006c05988ed949617b14f270d3c"
+          },
+          "run_dir_tree_unchanged": true,
+          "run_dir_file_count_before": 8,
+          "run_dir_file_count_after": 8,
+          "not_prompt_only": true,
+          "orca_role": "presentation_and_dispatch_only"
+        }
+      }
+    },
+    {
+      "id": "dual_run_diff_recorded",
+      "ok": true,
+      "detail": {
+        "diff_sha256": "2bcf8661299b847b18b875d1fbe7f9940c80bdfe62f982d30bc68fba82e58dee",
+        "claim_verdicts_equal": true
+      }
+    },
+    {
+      "id": "brief_template_has_standard_and_subject_fields",
+      "ok": true,
+      "detail": {
+        "template": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\templates\\CHECKER-BRIEF.template.md",
+        "sha256": "3017f699dba6e03ba4e8af344d2eb72a373be4e596b6f9ac4dd72a8d1d4a7225"
+      }
+    },
+    {
+      "id": "brief_template_blind_prior_classification_notice",
+      "ok": true,
+      "detail": "prior class present / content withheld"
+    },
+    {
+      "id": "contract_direct_cli_official_orca_presentation",
+      "ok": true,
+      "detail": {
+        "contract_sha256": "347fb41a289e814ac6d259af38a1383fab63ddd61bfeff158defd29e50599db4"
+      }
+    },
+    {
+      "id": "decisions_and_diff_in_shared_ledger",
+      "ok": true,
+      "detail": {
+        "decision_events": 5,
+        "diff_event": true
+      }
+    },
+    {
+      "id": "verdict_sanity_ground_truth",
+      "ok": true,
+      "detail": {
+        "expected_overall": "SUPPORTED",
+        "observed": {
+          "direct": "SUPPORTED",
+          "orca": "SUPPORTED",
+          "equal": true
+        },
+        "c2_expected_supported": true
+      }
+    }
+  ],
+  "checks_passed": 13,
+  "checks_total": 13,
+  "evidence": {
+    "direct_envelope": {
+      "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T02\\seat2-cli\\decision-envelope.json",
+      "bytes": 8335,
+      "sha256": "19df5627f441dc70b90087fa3ea152a95db0f97170b3e3ea6c2757ba16fcbb30"
+    },
+    "orca_envelope": {
+      "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T02\\seat2-orca\\decision-envelope.json",
+      "bytes": 6810,
+      "sha256": "91a4813b5f9a6d7435b88dfc6cd31d483f0cf501f8dc8fabaa4f611c3078a37f"
+    },
+    "diff": {
+      "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T02\\DUAL-RUN-DIFF.json",
+      "bytes": 2936,
+      "sha256": "2bcf8661299b847b18b875d1fbe7f9940c80bdfe62f982d30bc68fba82e58dee"
+    },
+    "brief_template": {
+      "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\templates\\CHECKER-BRIEF.template.md",
+      "bytes": 3448,
+      "sha256": "3017f699dba6e03ba4e8af344d2eb72a373be4e596b6f9ac4dd72a8d1d4a7225"
+    },
+    "checker_contract": {
+      "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\L3-CHECKER-CONTRACT.md",
+      "bytes": 2814,
+      "sha256": "347fb41a289e814ac6d259af38a1383fab63ddd61bfeff158defd29e50599db4"
+    }
+  },
+  "official_route": "direct_cli",
+  "orca_role": "presentation_and_dispatch_only",
+  "brief_sha256": "484f1b0c25381fb89038aec72ded2e507d74d6c1f9b574d3a15fa2e90060a4be",
+  "subject_sha256": "97fb77fb6e2f4c2b3581e55e83d3a88f0cfc3b28d313b58b5b6632790e739a1f",
+  "standard_version": "PRIVATE-ENOUGH-STANDARD-v3",
+  "standard_sha256": "3f1abb48267978863c60d8bc82511255822b2cd17b4cc55744a7969e9941d05e",
+  "direct_decision_digest": "sha256:715012a1f705ff5d2afd69840c6181d9c62f9984827618d9f072e375619b167a",
+  "orca_decision_digest": "sha256:0eb02d333340d3acff683dcde480f5f39553ee79bc685beecbaac097ada4bba2",
+  "claim_verdicts_equal": true,
+  "same_model_bounded": true,
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false
+}

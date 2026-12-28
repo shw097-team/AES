@@ -1,0 +1,130 @@
+{
+  "schema": "SWNF_T08_PACKAGE_READINESS_V1",
+  "created_at_utc": "2026-12-28T17:49:41Z",
+  "status": "PACKAGE_READY_PENDING_P1_CLEAN_HANDOFF",
+  "ok": true,
+  "checks_passed": 9,
+  "checks_total": 9,
+  "checks": [
+    {
+      "id": "packet_pin_and_schema",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "id": "six_records_four_columns_and_existing_refs",
+      "ok": true,
+      "detail": [
+        "R-FLEET-01",
+        "R-FLEET-02",
+        "R-FLEET-03",
+        "R-FLEET-04",
+        "R-FLEET-05",
+        "R-FLEET-06"
+      ]
+    },
+    {
+      "id": "preauth_load_and_chain_check",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "errors": [],
+        "event_count": 8,
+        "head_hash": "19536359da872e285101a29a0ad9c9030fd4bb76c5dc2dc57444912f1a3a46b0"
+      }
+    },
+    {
+      "id": "p1_clean_handoff_gate_is_fail_closed_now",
+      "ok": true,
+      "detail": [
+        "G4_recon_binds_current_closure",
+        "G5_all_five_and_technical_pass",
+        "G6_ambp_gate_a_pass",
+        "G7_external_review_clean",
+        "G8_no_open_holds_or_hold_tokens",
+        "G10_aes_worktree_clean"
+      ]
+    },
+    {
+      "id": "blocked_execute_does_not_write_aes",
+      "ok": true,
+      "detail": {
+        "ledger_unchanged": true,
+        "exit_code": 2
+      }
+    },
+    {
+      "id": "negative_unit_tests_green",
+      "ok": true,
+      "detail": {
+        "expected": 10,
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "idempotent_plan_skips_existing_and_resolves_r_fleet_01",
+      "ok": true,
+      "detail": [
+        {
+          "residual_id": "R-FLEET-01",
+          "action": "RESOLVED_BY_P1_CLEAN_HANDOFF_NOT_PROPOSED"
+        },
+        {
+          "residual_id": "R-FLEET-02",
+          "action": "PROPOSE"
+        },
+        {
+          "residual_id": "R-FLEET-03",
+          "action": "PROPOSE"
+        },
+        {
+          "residual_id": "R-FLEET-04",
+          "action": "PROPOSE"
+        },
+        {
+          "residual_id": "R-FLEET-05",
+          "action": "PROPOSE"
+        },
+        {
+          "residual_id": "R-FLEET-06",
+          "action": "PROPOSE"
+        }
+      ]
+    },
+    {
+      "id": "signer_is_not_stored_and_execute_requires_env_pointer",
+      "ok": true,
+      "detail": {
+        "required_for_execute": true,
+        "available": false,
+        "matches_pinned_public_key": false,
+        "material_logged": false,
+        "source": "env_or_cli_pointer_only"
+      }
+    },
+    {
+      "id": "shared_segment_healthy",
+      "ok": true,
+      "detail": {
+        "schema": "SWNF_SHARED_SEGMENT_VERIFY_V1",
+        "ok": true,
+        "event_count": 50,
+        "head_digest": "sha256:2fdccb374bd345060173065997a29bb831eb10c67b2d43932d5a615cfe6f27fd",
+        "errors": []
+      }
+    }
+  ],
+  "packet": {
+    "path": "fleet/l1l2-lite/residual-append/PACKET.json",
+    "sha256": "daf257f14b20e819afc9fda21c6cb1df707e2486cdcb5477a834508c85d63ec1",
+    "pin_sha256": "daf257f14b20e819afc9fda21c6cb1df707e2486cdcb5477a834508c85d63ec1"
+  },
+  "p1_gate_clean": false,
+  "preflight_status": "BLOCKED_P1_NOT_CLEAN",
+  "preflight_receipt": "evidence/T08/preflight/PREFLIGHT-LATEST.json",
+  "execution_status": "NOT_EXECUTED_P1_GATE_BLOCKED",
+  "acceptance": "PENDING_INDEPENDENT_ACCEPTOR_WHEN_EXECUTED",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "note": "Readiness package complete; actual AES residual append is executable only after clean P1 handoff and a preauth-pinned event signer is supplied out of band."
+}

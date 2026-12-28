@@ -1,0 +1,208 @@
+{
+  "schema": "SWNF_L2_DOGFOOD_RECEIPT_V1",
+  "ticket_id": "WO-AES-L3-CHECK-001",
+  "created_at_utc": "2026-12-28T15:59:45Z",
+  "status": "DOGFOOD_FLOW_COMPLETED",
+  "ok": true,
+  "work_order_ref": {
+    "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\dogfood\\WO-AES-L3-CHECK-001.json",
+    "bytes": 1385,
+    "sha256": "061961e13310c31cd7a3ca2a542adef2e86986a401e687dc9cf38c39755f11de"
+  },
+  "label_ref": {
+    "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\dogfood\\WO-AES-L3-CHECK-001.label.json",
+    "bytes": 789,
+    "sha256": "e80ec1138250ba8236b41c318f381041a997814a166bfc7739576ed525d4143b"
+  },
+  "dispatch_record_ref": {
+    "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\dispatches\\WO-AES-L3-CHECK-001.json",
+    "bytes": 1689,
+    "sha256": "af53d2aeb9e1c8b7aec881c87668839bff312696fed959ecc3e1c144c7806a58"
+  },
+  "dispatch_id": "L2-982f1783d7d914b7",
+  "routing_decision": "L2_GM_DISPATCH",
+  "l2_authority": "DISPATCH_ONLY",
+  "l2_judges_completion": false,
+  "decision_return": {
+    "authority": "AES_LEDGER_PLUS_SEAT2",
+    "ledger_ref": "SWNF_Workspace/SHARED-RECEIPT-ACCOUNT.jsonl#segment=SWNF-GENIE-L1L2-L3-FLEET-2026-12-28",
+    "checker_seat": "seat2-claude-code"
+  },
+  "checker_decisions": {
+    "seat2_direct_official": {
+      "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T02\\seat2-cli\\decision-envelope.json",
+      "sha256": "19df5627f441dc70b90087fa3ea152a95db0f97170b3e3ea6c2757ba16fcbb30",
+      "status": "VALID",
+      "decision_digest": "sha256:715012a1f705ff5d2afd69840c6181d9c62f9984827618d9f072e375619b167a",
+      "ticket_id": "WO-AES-L3-CHECK-001",
+      "seat_id": "seat2-claude-code",
+      "route": "direct_cli"
+    },
+    "seat2_orca_comparison": {
+      "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T02\\seat2-orca\\decision-envelope.json",
+      "sha256": "91a4813b5f9a6d7435b88dfc6cd31d483f0cf501f8dc8fabaa4f611c3078a37f",
+      "status": "VALID",
+      "decision_digest": "sha256:0eb02d333340d3acff683dcde480f5f39553ee79bc685beecbaac097ada4bba2",
+      "ticket_id": "WO-AES-L3-CHECK-001",
+      "seat_id": "seat2-claude-code",
+      "route": "orca_terminal"
+    },
+    "seat3_t6_takeover": {
+      "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T01\\t6-takeover\\decision-envelope.json",
+      "sha256": "bd82b94406b127a24c05d388384b56d2971b5b642bc761d94a3e1a5481fe7f57",
+      "status": "VALID",
+      "decision_digest": "sha256:8c198dc03d4d5a8bd6ffbd8983bfb54b5f36a447367ba0351b72c9644b8b133b",
+      "ticket_id": "WO-AES-L3-CHECK-001",
+      "seat_id": "seat3-opencode",
+      "route": "opencode_takeover"
+    }
+  },
+  "touch_log_ref": {
+    "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\dogfood\\TOUCH-LOG.json",
+    "bytes": 1671,
+    "sha256": "23b97c4557e1ef9ea0dc525967a88e533095830121c1be25270c69f9dd3a4cb1"
+  },
+  "manual_touch_count": 5,
+  "l2_cli_call_count": 2,
+  "measured_l2_cli_seconds": 0.223,
+  "l2_tests": {
+    "exit_code": 0,
+    "duration_s": 0.473,
+    "stdout_path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T03\\l2-tests.out.txt",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_note": "l2-tests.out.txt is empty; unittest writes summary to stderr.",
+    "stderr_path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T03\\l2-tests.err.txt",
+    "stderr_bytes": 2259,
+    "stderr_sha256": "c62b0587d2b681d6073bd06740707c544d8c3669b1a9f2edfcdb5c2419a1cf9d",
+    "result_source": "stderr"
+  },
+  "checks": [
+    {
+      "id": "real_aes_work_order",
+      "ok": true,
+      "detail": {
+        "work_order_id": "WO-AES-L3-CHECK-001",
+        "ticket_kind": "AES"
+      }
+    },
+    {
+      "id": "dispatch_record_present_and_l2_dispatch_only",
+      "ok": true,
+      "detail": {
+        "dispatch_id": "L2-982f1783d7d914b7",
+        "routing_decision": "L2_GM_DISPATCH"
+      }
+    },
+    {
+      "id": "decision_return_is_aes_ledger_plus_seat2",
+      "ok": true,
+      "detail": {
+        "authority": "AES_LEDGER_PLUS_SEAT2",
+        "ledger_ref": "SWNF_Workspace/SHARED-RECEIPT-ACCOUNT.jsonl#segment=SWNF-GENIE-L1L2-L3-FLEET-2026-12-28",
+        "checker_seat": "seat2-claude-code"
+      }
+    },
+    {
+      "id": "validate_label_ok",
+      "ok": true,
+      "detail": {
+        "schema": "SWNF_L2_LABEL_VALIDATION_V1",
+        "validated_at_utc": "2026-12-28T15:59:45Z",
+        "label_path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\dogfood\\WO-AES-L3-CHECK-001.label.json",
+        "ok": true,
+        "routing_decision": "L2_GM_DISPATCH",
+        "errors": [],
+        "l2_judges_completion": false,
+        "claim_ceiling": "TEST_ENV_ONLY"
+      }
+    },
+    {
+      "id": "dispatch_idempotent_or_new_ok",
+      "ok": true,
+      "detail": {
+        "schema": "SWNF_L2_DISPATCH_RESULT_V1",
+        "ok": true,
+        "idempotent": true,
+        "dispatch_id": "L2-982f1783d7d914b7",
+        "ticket_id": "WO-AES-L3-CHECK-001",
+        "routing_decision": "L2_GM_DISPATCH",
+        "dispatch_record_path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\dispatches\\WO-AES-L3-CHECK-001.json"
+      }
+    },
+    {
+      "id": "l2_unit_tests_green",
+      "ok": true,
+      "detail": {
+        "exit_code": 0,
+        "duration_s": 0.473,
+        "stderr_path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T03\\l2-tests.err.txt",
+        "stderr_sha256": "c62b0587d2b681d6073bd06740707c544d8c3669b1a9f2edfcdb5c2419a1cf9d",
+        "stdout_empty": true
+      }
+    },
+    {
+      "id": "official_direct_cli_decision_valid",
+      "ok": true,
+      "detail": {
+        "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T02\\seat2-cli\\decision-envelope.json",
+        "sha256": "19df5627f441dc70b90087fa3ea152a95db0f97170b3e3ea6c2757ba16fcbb30",
+        "status": "VALID",
+        "decision_digest": "sha256:715012a1f705ff5d2afd69840c6181d9c62f9984827618d9f072e375619b167a",
+        "ticket_id": "WO-AES-L3-CHECK-001",
+        "seat_id": "seat2-claude-code",
+        "route": "direct_cli"
+      }
+    },
+    {
+      "id": "orca_comparison_decision_valid",
+      "ok": true,
+      "detail": {
+        "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T02\\seat2-orca\\decision-envelope.json",
+        "sha256": "91a4813b5f9a6d7435b88dfc6cd31d483f0cf501f8dc8fabaa4f611c3078a37f",
+        "status": "VALID",
+        "decision_digest": "sha256:0eb02d333340d3acff683dcde480f5f39553ee79bc685beecbaac097ada4bba2",
+        "ticket_id": "WO-AES-L3-CHECK-001",
+        "seat_id": "seat2-claude-code",
+        "route": "orca_terminal"
+      }
+    },
+    {
+      "id": "t6_takeover_decision_valid",
+      "ok": true,
+      "detail": {
+        "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T01\\t6-takeover\\decision-envelope.json",
+        "sha256": "bd82b94406b127a24c05d388384b56d2971b5b642bc761d94a3e1a5481fe7f57",
+        "status": "VALID",
+        "decision_digest": "sha256:8c198dc03d4d5a8bd6ffbd8983bfb54b5f36a447367ba0351b72c9644b8b133b",
+        "ticket_id": "WO-AES-L3-CHECK-001",
+        "seat_id": "seat3-opencode",
+        "route": "opencode_takeover"
+      }
+    },
+    {
+      "id": "l2_dispatch_event_in_shared_ledger",
+      "ok": true,
+      "detail": "sha256:98dc9ad7b1d5c8850892ac059c2a357e53278396ffc899c5bd5133930708c65e"
+    }
+  ],
+  "checks_passed": 10,
+  "checks_total": 10,
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "notes": [
+    "L2 only dispatched; completion judgement remains with AES ledger + Seat 2 checker.",
+    "The work order is a real AES fleet work order whose checker result is in the official direct-CLI envelope.",
+    "No new Owner acceptance gate/UAC was created."
+  ],
+  "revision_history": [
+    {
+      "revision": "v1",
+      "sha256": "8204a9001eeeb9229a56895cb183543daadf5b4a1eddfefb0b152970a206699c",
+      "archive": "evidence/T03/revisions/T03-TASK-RECEIPT.v1.json"
+    }
+  ],
+  "revision": "R1",
+  "revised_at_utc": "2026-12-28T17:15:03Z",
+  "supersedes_receipt_sha256": "8204a9001eeeb9229a56895cb183543daadf5b4a1eddfefb0b152970a206699c",
+  "revision_reason": "Resolve Seat2 T07 F-02: bind actual unittest stderr output/hash and annotate empty stdout."
+}

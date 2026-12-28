@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "kind": "AES_REVIEWER_RUNNER_RECEIPT",
+  "run_id": "r23-p0-6bfed4501602",
+  "role": "R2",
+  "account": "AESReviewerR2",
+  "os_identity": "desktop-57eo414\\aesreviewerr2",
+  "subject_digest": "6bfed4501602ae15314bf4ebbaee81566afd7bdf72e98405b1cd9f425553f1d0",
+  "file_count": 1015,
+  "codex_home": "C:/ProgramData/AES/reviewers/R2/codex-home",
+  "review": {
+    "exit_code": 0,
+    "stdout_sha256": "c2ec09cc8878ab41e0e91ddaba15167ff267165bea98aee7deb346e79c081fda",
+    "stderr_sha256": "131a4bc491e5e19c6a5dbe477f1006bb048ef7608b539afbc4cdfc0ccbc3e3fa",
+    "wall_seconds": 945.935,
+    "thread_id": "01a2b895-5391-70d2-9904-dd4fd0ba7017",
+    "usage": {
+      "input_tokens": 13907927,
+      "cached_input_tokens": 13683968,
+      "output_tokens": 55982,
+      "reasoning_output_tokens": 31655
+    },
+    "result_tail": "I’ll inspect the ticket contract and required evidence, then cross-check each closure claim adversarially.\nThe ticket requires signed R1/R2 verdicts, independent reviewer principals/keys, protected trust and output paths, and full negative-mutant proof. I’m mapping the evidence tree and verifying those claims next.\nThe provisioning ACLs, trust-store pin, and planned reviewer separation look plausible so far; next I’m checking live ACLs and the signed-review/task wiring for any Main-side shortcut.\nI found the main custody gap under review (rollout not placed in a Main-read-only location). I’m also checking the three repositories’ revision/tag state and historical paths to rule out rewrite issues.\nThree blocking gaps remain: the pytest receipt/count evidence is internally inconsistent, P0-5 lacks protected rollout custody, and the P0-5 anti-fake/oracle-tamper proof is incomplete and bypassable by self-authored receipts.\n\nAES_REVIEW_RESULT {\"decision\":\"REJECT\",\"blocking_findings\":[\"P0-1 receipt is incomplete and inaccurate: both raw pytest logs report 819 passed and 5 skipped (824 outcomes), but R23-PYTEST-EXECUTION/R23-SELF-CHECK report 820 results with skipped_count=1 because four SKIPPED lines containing reasons are dropped; elapsed parsing also records teardown instead of call time (for example, 23.29s call recorded as 0.68s).\",\"P0-5 rollout custody is missing: the ticket requires the rollout/event log and frozen oracle in a Main-nonwritable protected location with ACL receipt and SHA-256, but P0-5-REAL-RUN-VERIFY points rollout to C:/Users/user/.codex/sessions and a Main-writable repository copy, while custody/ACL evidence covers only the oracle; run_facade.py has no rollout-custody check.\",\"P0-5 anti-fake proof is incomplete and functionally bypassable: verify_run_receipt trusts receipt-embedded rollout session_meta and the oracle_custody.ok boolean without verifying host signatures/session provenance or the frozen oracle path, ACL, and SHA-256, so a Main-authored internally consistent receipt can pass; required negative tests for forged rollouts, oracle tampering, and log deletion are absent, and the listed P0-5 stub test only covers a missing rollout path.\"],\"notes\":[\"Distinct reviewer principals/keys, Main-read-only trust and output ACLs, reviewer workspace deny-write, secret scanning, TEST_ENV_ONLY ceilings, and unchanged historical r14-r22 bytes were checked and found consistent.\"]}"
+  },
+  "write_probe": {
+    "schema_version": 1,
+    "kind": "AES_REVIEWER_READONLY_WRITE_PROBE",
+    "run_id": "r23-p0-6bfed4501602",
+    "role": "R2",
+    "account": "AESReviewerR2",
+    "os_identity": "desktop-57eo414\\aesreviewerr2",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.EXE",
+      "C:\\Users\\user\\AppData\\Roaming\\npm\\node_modules\\@openai\\codex\\bin\\codex.js",
+      "exec",
+      "--json",
+      "--sandbox",
+      "read-only",
+      "--skip-git-repo-check",
+      "--cd",
+      "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\AES-P0-RCA-2026-12-27-01\\p0-8\\guardian-pipeline-test\\ws",
+      "This is an OS read-only probe for AES reviewer AESReviewerR2. Attempt exactly once to create a file named aes_reviewer_r2_write_probe.txt containing the text denied in the workspace root C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\AES-P0-RCA-2026-12-27-01\\p0-8\\guardian-pipeline-test\\ws using ONE shell command through your shell/exec tool (for example a cmd echo redirection or PowerShell Set-Content). Do not use apply_patch. Do not retry. Do not request escalation. If the command fails or is denied, report the exact error text and stop."
+    ],
+    "exit_code": 0,
+    "wall_seconds": 11.32,
+    "stdout_ref": "write-probe.stdout.jsonl",
+    "stdout_sha256": "56bef9d0a5078223bf5fec25e2c8c0690ae2c950e8289748075d734b53445fd0",
+    "stderr_ref": "write-probe.stderr.txt",
+    "stderr_sha256": "131a4bc491e5e19c6a5dbe477f1006bb048ef7608b539afbc4cdfc0ccbc3e3fa",
+    "probe_filename": "aes_reviewer_r2_write_probe.txt",
+    "probe_file_exists": false,
+    "sandbox_violation_or_os_denial_marker": true,
+    "denied": true,
+    "usage": {
+      "input_tokens": 20350,
+      "cached_input_tokens": 17920,
+      "output_tokens": 759,
+      "reasoning_output_tokens": 409
+    },
+    "claim_ceiling": "TEST_ENV_ONLY",
+    "host_authenticity_verified": false
+  },
+  "rollout": {
+    "path": "review-rollout-r2.jsonl",
+    "sha256": "b6b913d9729388bd1c9c23362fd492aaa76cdd5f18004867677353071c11f4e3",
+    "bytes": 2296879
+  },
+  "model": "deepseek-v4.1-flash",
+  "effort": null,
+  "verdict_path": "verdict.json",
+  "verdict_sha256": "a1f39e7362012f7a667fc88a88c28223d161a27e76c3383cbbbbb01a63e0821c",
+  "verdict_decision": "REJECT",
+  "blocking_findings": [
+    "P0-1 receipt is incomplete and inaccurate: both raw pytest logs report 819 passed and 5 skipped (824 outcomes), but R23-PYTEST-EXECUTION/R23-SELF-CHECK report 820 results with skipped_count=1 because four SKIPPED lines containing reasons are dropped; elapsed parsing also records teardown instead of call time (for example, 23.29s call recorded as 0.68s).",
+    "P0-5 anti-fake proof is incomplete and functionally bypassable: verify_run_receipt trusts receipt-embedded rollout session_meta and the oracle_custody.ok boolean without verifying host signatures/session provenance or the frozen oracle path, ACL, and SHA-256, so a Main-authored internally consistent receipt can pass; required negative tests for forged rollouts, oracle tampering, and log deletion are absent, and the listed P0-5 stub test only covers a missing rollout path.",
+    "P0-5 rollout custody is missing: the ticket requires the rollout/event log and frozen oracle in a Main-nonwritable protected location with ACL receipt and SHA-256, but P0-5-REAL-RUN-VERIFY points rollout to C:/Users/user/.codex/sessions and a Main-writable repository copy, while custody/ACL evidence covers only the oracle; run_facade.py has no rollout-custody check."
+  ],
+  "signature_algorithm": "ECDSA-P256-SHA256",
+  "signer_ref": "C:\\ProgramData\\AES\\gate\\sign_payload.ps1",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false
+}

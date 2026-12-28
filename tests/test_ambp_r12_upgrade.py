@@ -435,7 +435,10 @@ def test_r12_mission_e2e_tampered_bundle_replay_rejected(tmp_path):
 def test_r12_release_package_manifest_binding():
     import zipfile
     plugin = ROOT / "plugin-dist/aes"
-    pin = json.loads((ROOT / "core/release-pin.json").read_text(encoding="utf-8"))
+    pin_path = (ROOT / "core/r23-delivery-pin.json"
+                if (ROOT / "core/r23-delivery-pin.json").is_file()
+                else ROOT / "core/release-pin.json")
+    pin = json.loads(pin_path.read_text(encoding="utf-8"))
     archive = ROOT / pin["release_zip"]
     assert archive.is_file()
     manifest = json.loads((ROOT / "DELIVERY-MANIFEST.json").read_text(encoding="utf-8"))

@@ -56,7 +56,10 @@ def test_wp_wp_01b(tmp_path):
     assert C.cache_key(vol) == base_key
     # every closure/content/tool/policy field tamper invalidates the key
     mutations = {
-        "content": _spec(input_raw_digests={"AES/src/aes/full_scope.py": _h("e")}),
+        "content": _spec(
+            input_raw_digests={"AES/src/aes/full_scope.py": _h("e")},
+            input_semantic_digests={"AES/src/aes/full_scope.py": _h("e")},
+        ),
         "oracle": _spec(oracle_digest=_h("e")),
         "test": _spec(test_digest=_h("e")),
         "assertion": _spec(assertion_digest=_h("e")),
@@ -78,10 +81,16 @@ def test_wp_wp_01b(tmp_path):
     bad["oracle_digest"] = "UNKNOWN"
     with pytest.raises(C.CheckSpecError):
         C.cache_key(bad)
-    # CRLF/BOM-only variant: raw key invalid, semantic index may match, never authoritative
+    # CRLF/BOM-only variant normalizes to the same authoritative cache key;
+    # a tamper that also changes semantic content still misses.
     variant = _spec(input_raw_digests={"AES/src/aes/full_scope.py": _h("f")})
-    assert C.cache_key(variant) != base_key
+    assert C.cache_key(variant) == base_key
     assert C.semantic_index_key(variant) == C.semantic_index_key(base)
+    tampered = _spec(
+        input_raw_digests={"AES/src/aes/full_scope.py": _h("f")},
+        input_semantic_digests={"AES/src/aes/full_scope.py": _h("f")},
+    )
+    assert C.cache_key(tampered) != base_key
     cache = C.ReceiptCache(tmp_path / "cache")
     orig = _receipt()
     key = cache.put(vol, orig)
@@ -90,9 +99,11 @@ def test_wp_wp_01b(tmp_path):
     assert hit["hit"] is True and hit["cache_hit"] is True
     assert hit["status"] == "REUSED_VERIFIED_RECEIPT"
     assert hit["original_receipt_digest"] == orig["receipt_digest"]
-    # variant raw lookup misses while semantic index only hints (not usable)
-    miss = cache.get(variant)
-    assert miss["hit"] is False and miss["reason"] == "CACHE_MISS"
+    # LF/CRLF-only raw variant hits through normalized key; legacy index
+    # helper remains only a hint and never substitutes the authoritative key.
+    hit_variant = cache.get(variant)
+    assert hit_variant["hit"] is True and hit_variant["cache_hit"] is True
+    assert cache.get(tampered)["hit"] is False
     sem = cache.lookup_semantic(variant)
     assert sem["semantic_match"] is True
     assert sem["authoritative"] is False and sem["usable_for_cache"] is False
@@ -171,9 +182,14 @@ def test_ac_aes_393(tmp_path):
     assert cache.get(tool_mut)["hit"] is False
     policy_mut = _spec(policy_digest=_h("0"))
     assert cache.get(policy_mut)["hit"] is False
-    # CRLF/BOM-only: raw miss, semantic hint only
+    # CRLF/BOM-only normalized hit; semantic tamper miss
     crlf = _spec(input_raw_digests={"AES/src/aes/full_scope.py": _h("9")})
-    assert cache.get(crlf)["hit"] is False
+    assert cache.get(crlf)["hit"] is True
+    tampered_crlf = _spec(
+        input_raw_digests={"AES/src/aes/full_scope.py": _h("9")},
+        input_semantic_digests={"AES/src/aes/full_scope.py": _h("9")},
+    )
+    assert cache.get(tampered_crlf)["hit"] is False
     assert cache.lookup_semantic(crlf)["semantic_match"] is True
     assert cache.lookup_semantic(crlf)["usable_for_cache"] is False
     # corrupted + missing rerun

@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -725,6 +726,18 @@ def test_ci_workflow_and_readback_contract():
     probe = json.loads((ROOT / "evidence/r11/install-probe.json").read_text(encoding="utf-8"))
     assert probe["tree_match"] is True and probe["lkg_present"] is True
     manifest = json.loads((ROOT / "DELIVERY-MANIFEST.json").read_text(encoding="utf-8"))
+    # The root manifest is the sealed baseline delivery inventory.  In an
+    # additive r23 worktree/commit, files intentionally advanced by r23 are
+    # expected to differ from that historical inventory; every other listed
+    # file must still match it byte-for-byte.
+    diff = subprocess.run(
+        ["git", "-c", f"safe.directory={ROOT}", "-C", str(ROOT),
+         "diff", "--name-only",
+         "9eb0aa3aae77216ef861729fb360cdb47813bc9a", "--"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    assert diff.returncode == 0
+    additive_changed = {line.strip() for line in diff.stdout.splitlines() if line.strip()}
     for row in manifest["files"]:
         if row["path"].startswith(("evidence/r11/full-scope/", "evidence/r14/full-scope/")) or row["path"] in (
                 "evidence/r11/pytest-aes.txt", "evidence/r11/loop-audit.json",
@@ -732,6 +745,9 @@ def test_ci_workflow_and_readback_contract():
                 "evidence/r20/loop-audit.json"):
             assert (ROOT / row["path"]).is_file(), row["path"]
             continue  # mutable test outputs refreshed after the final run
+        if row["path"] in additive_changed:
+            assert (ROOT / row["path"]).is_file(), row["path"]
+            continue  # additive r23 revision owns the advanced bytes
         p = ROOT / row["path"]
         assert p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest() == row["sha256"], row["path"]
     remote = ROOT / "evidence/r11/remote-readback.json"

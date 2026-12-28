@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "kind": "AES_R23_P0_8_DOCTOR_REVIEWER_GATE",
+  "created_at": "2026-12-28T10:43:15Z",
+  "doctor_exit_ok": true,
+  "reviewer_gate": {
+    "schema_version": 1,
+    "kind": "AES_REVIEWER_GATE_READINESS_CHECK",
+    "ok": true,
+    "status": "READY",
+    "errors": [],
+    "remediation": [],
+    "program_root": "C:\\ProgramData\\AES",
+    "checks": {
+      "bootstrap_config": {
+        "ok": true,
+        "path": "C:\\ProgramData\\AES\\trust\\reviewers\\bootstrap-config.json",
+        "credential_mode": "Password",
+        "schema_version": 2,
+        "runtime_kind": "APPX_CODEX_EXE",
+        "codex_exe": "C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1218.6710.0_x64__2p2nqsd0c76g0\\app\\resources\\codex.exe",
+        "codex_exe_sha256": "354298e06c4272b6e5413bfd0554bc8f35e7862bc0dabe432909948964751beb"
+      },
+      "trust_pin": {
+        "ok": true,
+        "trust_store_path": "C:\\ProgramData\\AES\\trust\\reviewers\\trust-store.json",
+        "trust_store_canonical_digest": "19909d2022ec2514fe8086244fbd5f176e3bf2f82fcacbd5c09d994544620333",
+        "trust_store_file_sha256": "75a51b17be401bd363be1b55c4c16d19b62f1b9093a70149913ad9bacf105f78",
+        "pin_digest": "19909d2022ec2514fe8086244fbd5f176e3bf2f82fcacbd5c09d994544620333",
+        "pin_sha256": "75a51b17be401bd363be1b55c4c16d19b62f1b9093a70149913ad9bacf105f78",
+        "trust_store_errors": []
+      },
+      "public_keys": {
+        "ok": true
+      },
+      "readiness_receipt": {
+        "ok": true,
+        "path": "C:\\ProgramData\\AES\\audit\\readiness-receipt.json",
+        "created_at": "2026-12-28T10:15:07Z",
+        "receipt_digest": "3b9346b903e42cdbcef03be9d0ccacb52be019abd7155613a9e5d366c0d15ad1",
+        "elevated_identity": "DESKTOP-57EO414\\user",
+        "errors": []
+      },
+      "identity": "desktop-57eo414\\user",
+      "accounts_live": {
+        "ok": true,
+        "errors": [],
+        "probe": {
+          "AESReviewerR1": {
+            "exists": true,
+            "sid": "S-1-5-21-2687334950-3868438633-1592137926-1009",
+            "enabled": true,
+            "groups": [
+              "AESReviewers",
+              "Users"
+            ],
+            "flags": 66081,
+            "probe": "WIN32_LOOKUP_ACCOUNT"
+          },
+          "AESReviewerR2": {
+            "exists": true,
+            "sid": "S-1-5-21-2687334950-3868438633-1592137926-1010",
+            "enabled": true,
+            "groups": [
+              "AESReviewers",
+              "Users"
+            ],
+            "flags": 66081,
+            "probe": "WIN32_LOOKUP_ACCOUNT"
+          }
+        }
+      },
+      "tasks_live": {
+        "ok": true,
+        "probe_mode": "USER_IDENTITY_LIVE",
+        "errors": [],
+        "tasks": {
+          "AES-Reviewer-R1-Keygen": {
+            "exit_code": 1,
+            "classification": "ACCESS_DENIED",
+            "output_tail": "ERROR: Access is denied."
+          },
+          "AES-Reviewer-R2-Keygen": {
+            "exit_code": 1,
+            "classification": "ACCESS_DENIED",
+            "output_tail": "ERROR: Access is denied."
+          },
+          "AES-Reviewer-R1-Review": {
+            "exit_code": 1,
+            "classification": "ACCESS_DENIED",
+            "output_tail": "ERROR: Access is denied."
+          },
+          "AES-Reviewer-R2-Review": {
+            "exit_code": 1,
+            "classification": "ACCESS_DENIED",
+            "output_tail": "ERROR: Access is denied."
+          }
+        }
+      },
+      "isolation_live": {
+        "ok": true,
+        "errors": [],
+        "probes": {
+          "identity": "user",
+          "writes": {
+            "trust_store_dir": {
+              "path": "C:\\ProgramData\\AES\\trust\\reviewers",
+              "write_allowed": false,
+              "error": "PermissionError: [Errno 13] Permission denied: 'C:\\\\ProgramData\\\\AES\\\\trust\\\\reviewers\\\\.aes_readiness_probe_37536_05fbcf2a'"
+            },
+            "review_output_R1": {
+              "path": "C:\\ProgramData\\AES\\review-output\\R1",
+              "write_allowed": false,
+              "error": "PermissionError: [Errno 13] Permission denied: 'C:\\\\ProgramData\\\\AES\\\\review-output\\\\R1\\\\.aes_readiness_probe_37536_1e51fe8a'"
+            },
+            "review_output_R2": {
+              "path": "C:\\ProgramData\\AES\\review-output\\R2",
+              "write_allowed": false,
+              "error": "PermissionError: [Errno 13] Permission denied: 'C:\\\\ProgramData\\\\AES\\\\review-output\\\\R2\\\\.aes_readiness_probe_37536_c784264f'"
+            },
+            "gate_dir": {
+              "path": "C:\\ProgramData\\AES\\gate",
+              "write_allowed": false,
+              "error": "PermissionError: [Errno 13] Permission denied: 'C:\\\\ProgramData\\\\AES\\\\gate\\\\.aes_readiness_probe_37536_1fe3f686'"
+            }
+          },
+          "read_gate_signer": {
+            "path": "C:\\ProgramData\\AES\\gate\\sign_payload.ps1",
+            "read_allowed": false,
+            "error": "PermissionError: [Errno 13] Permission denied: 'C:\\\\ProgramData\\\\AES\\\\gate\\\\sign_payload.ps1'"
+          },
+          "read_reviewer_private_area": {
+            "path": "C:\\Users\\AESReviewerR1",
+            "read_allowed": false,
+            "error": "PermissionError: [WinError 5] 存取被拒。: 'C:\\\\Users\\\\AESReviewerR1'"
+          },
+          "cng_open": {
+            "R1": {
+              "key_name": "AESReviewerR1-r23-20261227",
+              "opened": false,
+              "output_tail": "DENIED:Exception calling \"Open\" with \"2\" argument(s): \"Keyset does not exist\n\"",
+              "exit_code": 0
+            },
+            "R2": {
+              "key_name": "AESReviewerR2-r23-20261227",
+              "opened": false,
+              "output_tail": "DENIED:Exception calling \"Open\" with \"2\" argument(s): \"Keyset does not exist\n\"",
+              "exit_code": 0
+            }
+          },
+          "writes_all_denied": true,
+          "gate_signer_not_readable": true,
+          "reviewer_private_area_not_readable": true,
+          "cng_keys_not_openable": true
+        }
+      }
+    },
+    "claim_ceiling": "TEST_ENV_ONLY",
+    "host_authenticity_verified": false
+  },
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false
+}

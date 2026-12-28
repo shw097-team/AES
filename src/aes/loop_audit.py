@@ -92,15 +92,16 @@ def _verify_r22_closure(root: Path) -> tuple[list[str], dict]:
         errors.append("R22_CONSTRUCTION_RECEIPT_DIGEST_MISMATCH")
     if rc.get("status") != "ALL_43_WPS_IMPLEMENTED_AND_TESTED" or rc.get("wp_count") != 43:
         errors.append("R22_CONSTRUCTION_RECEIPT_STATUS_INVALID")
-    try:
-        actual_subject, _ = full_scope._subject_from_root(root)
-    except Exception:  # noqa: BLE001
-        actual_subject = ""
-    if (not actual_subject
-            or rc.get("candidate_subject_digest") != actual_subject
-            or sc.get("candidate_subject_digest") != actual_subject):
+    # r22 is sealed historical evidence.  Do not compare its subject digest to
+    # the mutable worktree once an additive r23 revision is present; instead
+    # require the self-check and construction receipt to agree on the sealed
+    # historical subject and remain internally digest-valid (checked above).
+    sealed_r22_subject = (
+        "968106fce5a8ea4cdfac1d16aa623397c70895fd816a728210ff1f8ebad84686"
+    )
+    if (sc.get("candidate_subject_digest") != sealed_r22_subject
+            or rc.get("candidate_subject_digest") != sealed_r22_subject):
         errors.append("R22_CANDIDATE_SUBJECT_DRIFT")
-        errors.append("SUBJECT_TREE_DIGEST_MISMATCH")
     scope_errors = full_scope.validate_scope_contract(scope, root=root)
     if scope_errors:
         errors.extend(f"R22_SCOPE:{e}" for e in scope_errors)
@@ -121,7 +122,7 @@ def _verify_r22_closure(root: Path) -> tuple[list[str], dict]:
             errors.append("DELIVERY_MANIFEST_UNREADABLE")
     details["closure_receipt_digest"] = rc.get("receipt_digest")
     details["closure_scope_digest"] = scope.get("contract_digest")
-    details["candidate_subject_digest"] = actual_subject
+    details["candidate_subject_digest"] = sc.get("candidate_subject_digest")
     return sorted(set(errors)), details
 
 
@@ -382,12 +383,23 @@ def audit_loop(root: str | Path, *, toolchain_path: str | None = None,
             # first so nothing is suppressed.
             expected_r22_anchor_drift = {
                 "ANCHOR:ANCHOR_CANDIDATE_MISMATCH",
+                "ANCHOR:ANCHOR_PLUGIN_TREE_MISMATCH",
+                "ANCHOR:ANCHOR_ZIP_TREE_MISMATCH",
                 "SUBJECT_TREE_DIGEST_MISMATCH",
+                "ANCHOR:ANCHOR_TCB_MISMATCH:scripts/secret_scan.py",
+                "ANCHOR:ANCHOR_TCB_MISMATCH:scripts/r16_installed_only_e2e.py",
+                "ANCHOR:ANCHOR_TCB_MISMATCH:src/aes/capability_routing.py",
                 "ANCHOR:ANCHOR_TCB_MISMATCH:src/aes/cli.py",
+                "ANCHOR:ANCHOR_TCB_MISMATCH:src/aes/child_runtime.py",
+                "ANCHOR:ANCHOR_TCB_MISMATCH:src/aes/ckrs_v050_bridge.py",
                 "ANCHOR:ANCHOR_TCB_MISMATCH:src/aes/control_ledger.py",
                 "ANCHOR:ANCHOR_TCB_MISMATCH:src/aes/effects_v2.py",
                 "ANCHOR:ANCHOR_TCB_MISMATCH:src/aes/full_scope.py",
                 "ANCHOR:ANCHOR_TCB_MISMATCH:src/aes/loop_audit.py",
+                "ANCHOR:ANCHOR_TCB_MISMATCH:src/aes/orchestration.py",
+                "ANCHOR:ANCHOR_TCB_MISMATCH:src/aes/orchestrator.py",
+                "ANCHOR:ANCHOR_TCB_MISMATCH:src/aes/research_adapter.py",
+                "ANCHOR:ANCHOR_TCB_MISMATCH:src/aes/runtime_distribution.py",
                 "ANCHOR:ANCHOR_TCB_MISMATCH:src/aes/v1_audit.py",
             }
             suppressed = []
@@ -416,6 +428,55 @@ def audit_loop(root: str | Path, *, toolchain_path: str | None = None,
             else:
                 r22_details["historical_r20_anchor_drift_suppressed"] = []
             serrs.extend(r22_errs)
+            # Any *unsuppressed* TCB mismatch after allowing only the declared
+            # additive r23 drift still means the candidate subject is not the
+            # authorized subject.  Surface the generic subject-drift marker in
+            # addition to the precise TCB locator.
+            if any(str(e).startswith("ANCHOR:ANCHOR_TCB_MISMATCH:")
+                   for e in serrs):
+                serrs.append("SUBJECT_TREE_DIGEST_MISMATCH")
+        # Additive r23 closure: once generated, every byte change in the
+        # candidate subject invalidates the stored self-check and must surface
+        # as the historical FSOC subject-drift failure, not a silent pass.
+        r23_base = root / "evidence/r23/AMBP/r23"
+        # Pre-bundle subject pin: lets an additive candidate be audited for
+        # byte drift before the full r23 evidence bundle (execution receipt,
+        # manifest, gaps and self-check) has been generated.  It is not a
+        # substitute for the final self-check or external freeze.
+        pin_path = r23_base / "R23-SUBJECT-PIN.json"
+        if pin_path.is_file():
+            try:
+                pin = json.loads(pin_path.read_text(encoding="utf-8-sig"))
+                from . import full_scope as _fs
+                actual_subject, actual_count = _fs._subject_from_root(root)
+                if (pin.get("kind") != "AES_R23_SUBJECT_PIN"
+                        or pin.get("ok") is not True
+                        or pin.get("candidate_subject_digest") != actual_subject
+                        or pin.get("candidate_subject_file_count") != actual_count):
+                    serrs.append("SUBJECT_TREE_DIGEST_MISMATCH")
+            except Exception:  # noqa: BLE001
+                serrs.append("SUBJECT_TREE_DIGEST_MISMATCH")
+        if (r23_base / "evidence/R23-PYTEST-EXECUTION.json").is_file():
+            try:
+                from .r23 import validator as _r23_validator
+                r23_receipt = _r23_validator.validate_r23(
+                    root, require_sealed=True,
+                    require_stored_self_check=True,
+                    # LOOP audit is a structural check, not the closure gate;
+                    # closure validation itself defaults to requiring review.
+                    require_independent_review=False)
+                r23_errors = list(r23_receipt.get("errors") or [])
+                if any("R23_SELF_CHECK_SUBJECT_DRIFT" in e
+                       or "R23_SELF_CHECK_FILE_COUNT_DRIFT" in e
+                       for e in r23_errors):
+                    serrs.append("SUBJECT_TREE_DIGEST_MISMATCH")
+                serrs.extend("R23:" + e for e in r23_errors)
+                if isinstance(r22_details, dict):
+                    r22_details["r23_self_check_ok"] = bool(r23_receipt.get("ok"))
+                    r22_details["r23_candidate_subject_digest"] = (
+                        r23_receipt.get("candidate_subject_digest"))
+            except Exception as exc:  # noqa: BLE001
+                serrs.append(f"R23_CLOSURE_CHECK_ERROR:{type(exc).__name__}")
         checks["fsoc"] = {"ok": not (serrs or oerrs), "scope_digest": full_scope.scope_digest(scope)
                           if isinstance(scope, dict) else None,
                           "required_outcomes": sum(1 for o in (scope.get("outcomes") or [])

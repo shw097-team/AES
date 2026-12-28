@@ -9,6 +9,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CKRS = ROOT.parent / "AES-CKRS"
+TEXT_SUFFIXES = {".md", ".json", ".py", ".txt", ".yaml", ".yml", ".ps1", ".toml"}
+
+
+def _member_bytes(data: bytes, rel: str) -> bytes:
+    """CKRS r23 archives LF-normalize text members (L10 policy)."""
+    if Path(rel).suffix.lower() in TEXT_SUFFIXES:
+        return data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    return data
 
 
 def _check_archive(plugin_dir: Path, archive: Path, manifest: dict, receipt: dict) -> list[str]:
@@ -36,16 +44,22 @@ def _check_archive(plugin_dir: Path, archive: Path, manifest: dict, receipt: dic
             src = plugin_dir / rel
             if not src.is_file():
                 errors.append(f"EXTRACT_TREE_FILE_MISSING:{rel}")
-            elif zf.read(name) != src.read_bytes():
+            elif _member_bytes(zf.read(name), rel) != _member_bytes(
+                    src.read_bytes(), rel):
                 errors.append(f"EXTRACT_TREE_BYTE_MISMATCH:{rel}")
     return errors
 
 
 def test_req_140_negative_tamper_and_wrong_extract_tree(tmp_path):
     plugin = CKRS / "plugin-dist/ckrs"
-    archive = CKRS / "releases/ckrs-0.9.0-skills-plugin.zip"
-    manifest = json.loads((CKRS / "releases/ckrs-0.9.0-package-manifest.json").read_text(encoding="utf-8"))
-    receipt = json.loads((CKRS / "releases/ckrs-0.9.0-release-receipt.json").read_text(encoding="utf-8"))
+    ck_meta = json.loads((plugin / "plugin.json").read_text(encoding="utf-8"))
+    rel_dir = CKRS / "releases" / str(ck_meta.get("buildRevision") or "")
+    if not rel_dir.is_dir():
+        rel_dir = CKRS / "releases"
+    version = ck_meta["version"]
+    archive = rel_dir / f"ckrs-{version}-skills-plugin.zip"
+    manifest = json.loads((rel_dir / f"ckrs-{version}-package-manifest.json").read_text(encoding="utf-8"))
+    receipt = json.loads((rel_dir / f"ckrs-{version}-release-receipt.json").read_text(encoding="utf-8"))
     assert _check_archive(plugin, archive, manifest, receipt) == []
     badzip = tmp_path / "bad.zip"
     data = bytearray(archive.read_bytes())

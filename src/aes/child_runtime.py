@@ -32,6 +32,8 @@ _PA_REQUIRED = (
     "fde_v1.py",
     "delivery_v1.py",
     "assure_v1.py",
+    "policy_gate.py",
+    "chain_gates.py",
 )
 
 

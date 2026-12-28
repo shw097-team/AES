@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "kind": "AES_PROTECTED_COMPONENTS_CONSOLIDATED_ADMIN_PLAN",
+  "mode": "SINGLE_UAC_CONSOLIDATED",
+  "created_at": "2026-12-27T18:11:18Z",
+  "based_on_reconciliation": {
+    "path": "C:/Projects/Agent_Workspace/AES_Workspace/construction/AES-P0-RCA-2026-12-27-01/p0-8/guardian-provisioning/PROTECTED-COMPONENT-RECONCILIATION.json",
+    "sha256": "7b6aac7ee5542d88323b0fce0f86dede6bb40dfa0c55006515afbe64964053a8",
+    "pending_count": 1
+  },
+  "admin_script": {
+    "path": "C:/Projects/Agent_Workspace/AES_Workspace/construction/AES-P0-RCA-2026-12-27-01/scripts/apply_protected_components_admin.ps1",
+    "sha256": "100af90be65f7a3b7adf3e91275af937571060b656ae4ca87e1c87c6d9a7becc"
+  },
+  "pending_items": [
+    {
+      "type": "FIX_PROTECTED_FILE_ACL",
+      "component": "sign_payload.ps1",
+      "target": "C:/ProgramData/AES/gate/sign_payload.ps1",
+      "expected_sha256": "d2a7a7490af52a1765345e4fb83330b53eac13eefd911c4728c37c5615f1e5df",
+      "deny_main_read": true,
+      "desired_grants": [
+        "NT AUTHORITY\\SYSTEM:F",
+        "BUILTIN\\Administrators:F",
+        "DESKTOP-57EO414\\AESReviewers:R"
+      ],
+      "reason": "GATE_SIGNER_READABLE"
+    }
+  ],
+  "no_other_changes": {
+    "reviewer_passwords_reset": false,
+    "reviewer_keys_regenerated": false,
+    "scheduled_tasks_modified": false,
+    "trust_store_modified": false,
+    "api_key_written_to_disk": false,
+    "api_key_written_to_machine_env": false
+  },
+  "expected_post_admin": {
+    "pending_admin_fixes": [],
+    "main_can_write_protected_components": false
+  },
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "plan_digest": "be3e878ed92e798099e347112ef8f29474ddb6a3e743fd2d5d83a2b40825c314"
+}

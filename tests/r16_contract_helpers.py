@@ -65,6 +65,9 @@ def make_release_workspace(tmp_path: Path, *, aes_version: str = "1.1.2",
     write(aes_plugin / "runtime/src/aes/__init__.py", f'__version__ = "{aes_version}"\n')
     write(aes_plugin / "runtime/src/aes/orchestration.py", "# fixture\n")
     write(aes_plugin / "runtime/src/aes/cli.py", "# fixture\n")
+    for rel in ("__init__.py", "effect_policy.py", "component_registry.py",
+                "run_facade.py", "readiness.py", "bootstrap_control.py"):
+        write(aes_plugin / f"runtime/src/aes/r23/{rel}", "# fixture r23\n")
     write(aes / "src/aes/__init__.py", f'__version__ = "{aes_version}"\n')
     # PA plugins
     for plugin, version in (("pa-ases-blueprint-compiler", pa_bc_version),
@@ -76,7 +79,8 @@ def make_release_workspace(tmp_path: Path, *, aes_version: str = "1.1.2",
         pkg = p / "src/pa_ases"
         write(pkg / "__init__.py", "# fixture\n")
         for mod in ("v1_common", "oirp_v1", "compiler_v1", "sbb_v1",
-                    "fde_v1", "delivery_v1", "assure_v1"):
+                    "fde_v1", "delivery_v1", "assure_v1", "policy_gate",
+                    "chain_gates"):
             write(pkg / f"{mod}.py", f"# fixture {mod}\n")
         write_json(p / "runtime.json", {
             "schema_version": 1, "kind": "PA_ASES_PLUGIN_RUNTIME",

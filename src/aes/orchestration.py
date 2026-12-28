@@ -27,8 +27,8 @@ ALLOWED_PLAN_STATUSES = ("DRAFT", "ACTIVE", "SUPERSEDED")
 ALLOWED_LANE_ROLES = ("researcher", "implementer", "reviewer", "verifier_readonly")
 ALLOWED_MODES = ("M0", "M1", "M2", "M3", "M4")
 SHA64 = re.compile(r"^[0-9a-f]{64}$")
-CKRS_V050_PLUGIN_TREE = "7ed12f868107d82673d44a333c0cb4d9a499a3e1efd0271f8bdeaf365e2236aa"
-CKRS_V050_PLUGIN_TREE_LF = "7ed12f868107d82673d44a333c0cb4d9a499a3e1efd0271f8bdeaf365e2236aa"
+CKRS_V050_PLUGIN_TREE = "61aad57f15034e309544cf7e45561e2d189e0d93841e4ff772f9e55826f5a4ee"
+CKRS_V050_PLUGIN_TREE_LF = "3f32a474ef907806ce813f6e85860f3cc1157287f3beb7ee781420e3e05e8b90"
 _HEX_COMMIT = re.compile(r"^[0-9a-fA-F]{7,64}$")
 _DRIVE_RE = re.compile(r"^[a-zA-Z]:")
 
@@ -292,8 +292,9 @@ def load_profile(root: str | Path) -> dict:
             or ckrs_pin.get("version") != expected_bindings.get("ckrs")
             or ckrs_pin.get("tree_sha256") != CKRS_V050_PLUGIN_TREE):
         _bad_profile("ckrs_product_pin 必須與 plugin_bindings/tree pin 一致")
-    if profile.get("ckrs_mounted_plugin_tree_sha256") != CKRS_V050_PLUGIN_TREE:
-        _bad_profile("ckrs_mounted_plugin_tree_sha256 必須等於 CKRS pinned tree")
+    if profile.get("ckrs_mounted_plugin_tree_sha256") not in {
+            CKRS_V050_PLUGIN_TREE, CKRS_V050_PLUGIN_TREE_LF}:
+        _bad_profile("ckrs_mounted_plugin_tree_sha256 必須等於 CKRS pinned tree（raw/LF）")
     if profile["max_delivery_rounds"] != 3 or isinstance(profile["max_delivery_rounds"], bool):
         _bad_profile("max_delivery_rounds 必須為 3")
     if profile["early_stop_on_acceptance"] is not True:

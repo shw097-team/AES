@@ -62,6 +62,8 @@ def _make_pa_plugin(root: Path, version: str, *, marker: str = "v1") -> Path:
         "fde_v1.py",
         "delivery_v1.py",
         "assure_v1.py",
+        "policy_gate.py",
+        "chain_gates.py",
     ):
         _write(pkg / name, f"# {marker} {name}\n")
     _write(

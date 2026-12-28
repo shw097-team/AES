@@ -18,6 +18,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import control_ledger as ledger
+from . import effects_v2
 from . import full_scope
 from .control_ledger import (bump_revision, canonical_digest, canonical_json,
                              current_revision, is_hex64, read_connection,
@@ -828,8 +829,233 @@ def record_event(state_path: str | Path, ticket, event, raw_path: str | Path | N
     return {"ok": True, "verification": verification, "reused": False}
 
 
+def _ticket_effect_context(state_path: str | Path, ticket) -> dict:
+    """Resolve effect context only from the persisted ticket/grant/lease rows."""
+    t = verify_ticket(_load_obj(ticket, "TICKET_INVALID"))
+    with tx(state_path) as con:
+        trow = con.execute(
+            "SELECT * FROM dispatch_tickets WHERE ticket_id=?",
+            (t["ticket_id"],),
+        ).fetchone()
+        if trow is None or trow["digest"] != t["digest"]:
+            raise AESError("TICKET_INVALID", "ticket 未由 AES 發行")
+        if trow["state"] != "GRANTED":
+            raise AESError("TICKET_NOT_GRANTED",
+                           f"effect 需要 GRANTED ticket，目前 {trow['state']}")
+        _require_mission_open(con, t["mission_id"])
+        grow = con.execute(
+            "SELECT * FROM execution_grants WHERE ticket_id=? AND state='ACTIVE' "
+            "ORDER BY rowid DESC LIMIT 1",
+            (t["ticket_id"],),
+        ).fetchone()
+        if grow is None:
+            raise AESError("GRANT_REQUIRED", "ticket 沒有 active execution grant")
+        lease = con.execute(
+            "SELECT * FROM lane_leases WHERE lease_id=?",
+            (grow["lease_id"],),
+        ).fetchone()
+        if lease is None or lease["state"] != "ACTIVE":
+            raise AESError("LEASE_REQUIRED", "grant 沒有 active lane lease")
+        if (lease["grant_id"] != grow["grant_id"]
+                or lease["mission_id"] != grow["mission_id"]):
+            raise AESError("LEASE_GRANT_MISMATCH", "lease 與 grant 不屬於同一 mission")
+        grant = json.loads(grow["grant_json"])
+        return {
+            "ticket": t,
+            "grant": grant,
+            "lease_id": grow["lease_id"],
+            "grant_id": grow["grant_id"],
+            "mission_id": grow["mission_id"],
+            "goal_digest": grow["goal_digest"],
+            "plan_revision": int(grow["plan_revision"]),
+            "lane_id": grow["lane_id"],
+            "nonce": t["single_use_nonce"],
+        }
+
+
+def _invoke_effective_begin_effect(*args, **kwargs) -> dict:
+    """The single orchestrator gateway to effects_v2.begin_effect.
+
+    Production code must call :func:`begin_effect` instead of reaching into
+    ``effects_v2`` directly.  This helper is intentionally private so the
+    wrapper remains the one stable entry point.
+    """
+    return effects_v2.begin_effect(*args, **kwargs)
+
+
+def begin_effect(
+    state_path: str | Path,
+    ticket=None,
+    *,
+    mission_id: str | None = None,
+    scope: str | None = None,
+    goal_digest: str | None = None,
+    logical_operation: str,
+    target: str,
+    semantic_input_digest: str,
+    plan_revision: int | None = None,
+    round_no: int = 1,
+    lane_id: str | None = None,
+    nonce: str | None = None,
+    grant_id: str | None = None,
+    lease_id: str | None = None,
+    action_kind: str | None = None,
+    change_class: str | None = None,
+    evidence: dict | None = None,
+    budget: dict | None = None,
+    reversibility: str | None = None,
+    externality: str | None = None,
+    egress_class: str | None = None,
+    sole_copy: bool | None = None,
+    audit_core_bypass: bool = False,
+    intent_conflict: bool | None = None,
+    rollback_path_recorded: bool | None = None,
+) -> dict:
+    """Canonical orchestrator effect gate.
+
+    In the main control-plane path (activate -> next -> grant -> verify ->
+    effect -> record-result -> verify-accept), callers pass the persisted
+    dispatch ticket.  The wrapper resolves the active grant/lease, verifies
+    the grant freshly, chooses the matching write scope, and invokes the
+    pinned policy gate through ``effects_v2.begin_effect``.
+
+    Explicit legacy-shaped arguments are accepted only when no ticket is
+    supplied; they still travel through this same wrapper and pinned gate.
+    """
+    t = None
+    verification = None
+    if ticket is not None:
+        ctx = _ticket_effect_context(state_path, ticket)
+        t = ctx["ticket"]
+        if mission_id is not None and mission_id != ctx["mission_id"]:
+            raise AESError("TICKET_MISSION_MISMATCH", "mission_id 與 ticket 不符")
+        if grant_id is not None and grant_id != ctx["grant_id"]:
+            raise AESError("GRANT_MISMATCH", "grant_id 與 ticket 的 active grant 不符")
+        if lease_id is not None and lease_id != ctx["lease_id"]:
+            raise AESError("LEASE_MISMATCH", "lease_id 與 ticket 的 active lease 不符")
+        mission_id = ctx["mission_id"]
+        goal_digest = ctx["goal_digest"]
+        plan_revision = ctx["plan_revision"]
+        lane_id = ctx["lane_id"]
+        nonce = ctx["nonce"]
+        grant_id = ctx["grant_id"]
+        lease_id = ctx["lease_id"]
+        round_no = 1
+        target_norm = str(target or "").replace("\\", "/").casefold()
+        scopes = [str(s).replace("\\", "/").strip("/").casefold()
+                  for s in (ctx["grant"].get("write_scope") or [])]
+        matching = [s for s in scopes
+                    if s == "*" or target_norm == s or target_norm.startswith(s + "/")]
+        if not matching:
+            raise AESError("EFFECT_GRANT_SCOPE_MISMATCH",
+                           "effect target 不在 ticket/grant write_scope 內")
+        if scope is None:
+            scope = sorted(matching, key=len, reverse=True)[0]
+        verification = verify_grant(
+            state_path, ctx["grant"], t["task_id"], t["lane_id"],
+            t["write_scope"],
+        )
+        if verification.get("decision") != "ALLOW":
+            raise AESError(
+                "EFFECT_GRANT_DENY",
+                f"grant verification denied: {verification.get('reasons')}",
+            )
+    else:
+        for name, value in (("mission_id", mission_id), ("goal_digest", goal_digest),
+                            ("lane_id", lane_id), ("nonce", nonce),
+                            ("scope", scope), ("grant_id", grant_id),
+                            ("lease_id", lease_id)):
+            if not isinstance(value, str) or not value.strip():
+                raise AESError("EFFECT_CONTEXT_REQUIRED",
+                               f"無 ticket 時必須提供 {name}")
+        if not isinstance(plan_revision, int) or isinstance(plan_revision, bool):
+            raise AESError("EFFECT_CONTEXT_REQUIRED", "plan_revision 必須整數")
+    result = _invoke_effective_begin_effect(
+        state_path, mission_id,
+        scope=scope, goal_digest=goal_digest,
+        logical_operation=logical_operation, target=target,
+        semantic_input_digest=semantic_input_digest,
+        plan_revision=int(plan_revision), round_no=round_no,
+        lane_id=lane_id, nonce=nonce, grant_id=grant_id, lease_id=lease_id,
+        action_kind=action_kind, change_class=change_class,
+        evidence=evidence, budget=budget, reversibility=reversibility,
+        externality=externality, egress_class=egress_class,
+        sole_copy=sole_copy, audit_core_bypass=audit_core_bypass,
+        intent_conflict=intent_conflict,
+        rollback_path_recorded=rollback_path_recorded,
+    )
+    return {
+        **result,
+        "orchestrator_wrapper": "aes.orchestrator.begin_effect",
+        "ticket_id": t["ticket_id"] if t is not None else None,
+        "grant_verification_digest": (
+            verification.get("digest") if verification else None
+        ),
+    }
+
+
+def execute_effect(state_path: str | Path, ticket, *, action=None,
+                   **effect_kwargs) -> dict:
+    """Run one policy-gated effect: begin -> action -> complete.
+
+    If ``begin_effect`` reports an already-APPLIED effect, the action is not
+    replayed.  Action exceptions mark the effect UNKNOWN before propagating so
+    an UNKNOWN attempt can never be silently retried as a new effect.
+    """
+    started = begin_effect(state_path, ticket, **effect_kwargs)
+    if started.get("reused") is True and started.get("state") == "APPLIED":
+        return {"ok": True, "effect": started, "action_executed": False,
+                "action_result": None}
+    action_result = None
+    if callable(action):
+        try:
+            action_result = action()
+        except Exception:
+            mark_unknown_effect(
+                state_path, started["effect_id"], started["attempt_id"],
+                started["mission_id"] if "mission_id" in started
+                else _ticket_effect_context(state_path, ticket)["mission_id"],
+                "effect_action_raised",
+            )
+            raise
+    completed = complete_effect(
+        state_path, started["effect_id"], started["attempt_id"],
+        _ticket_effect_context(state_path, ticket)["mission_id"],
+    )
+    return {
+        "ok": True,
+        "effect": {**started, **completed},
+        "action_executed": callable(action),
+        "action_result": action_result,
+    }
+
+
+def complete_effect(state_path: str | Path, effect_id: str, attempt_id: str,
+                    mission_id: str) -> dict:
+    return effects_v2.complete_effect(state_path, effect_id, attempt_id, mission_id)
+
+
+def mark_unknown_effect(state_path: str | Path, effect_id: str,
+                        attempt_id: str, mission_id: str,
+                        reason: str = "crash") -> dict:
+    return effects_v2.mark_unknown_effect(
+        state_path, effect_id, attempt_id, mission_id, reason)
+
+
+def reconcile_effect(state_path: str | Path, effect_id: str, outcome: str,
+                     evidence_ref: str, mission_id: str) -> dict:
+    return effects_v2.reconcile_effect(
+        state_path, effect_id, outcome, evidence_ref, mission_id)
+
+
+def effect_status(state_path: str | Path, effect_id: str,
+                  mission_id: str) -> dict:
+    return effects_v2.effect_status(state_path, effect_id, mission_id)
+
+
 def record_result(state_path: str | Path, ticket, raw_result, *,
-                  actor: str = "main") -> dict:
+                  actor: str = "main", effect_id: str | None = None,
+                  attempt_id: str | None = None) -> dict:
     t = verify_ticket(_load_obj(ticket, "TICKET_INVALID"))
     raw_ref = None
     if isinstance(raw_result, (str, Path)):
@@ -877,6 +1103,45 @@ def record_result(state_path: str | Path, ticket, raw_result, *,
         grant_id = grows[0]["grant_id"] if grows else None
         if grant_id is None:
             raise AESError("GRANT_REQUIRED", "找不到 ticket 的 active grant")
+        # Every ticket result in the orchestrator main path must be backed by
+        # an APPLIED effect that was begun through begin_effect and persisted
+        # with a matching policy decision.  Legacy callers cannot bypass it.
+        tables = {r[0] for r in con.execute(
+            "SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
+        effect_row = None
+        if {"policy_effect_facts", "policy_decisions"} <= tables:
+            effect_row = con.execute(
+                "SELECT ea.effect_id, ea.attempt_id, ea.state,"
+                " pf.decision_id AS policy_decision_id,"
+                " pd.receipt_digest AS policy_receipt_digest,"
+                " pd.verdict AS policy_verdict"
+                " FROM effect_attempts ea"
+                " JOIN policy_effect_facts pf"
+                "   ON pf.effect_id=ea.effect_id AND pf.mission_id=ea.mission_id"
+                " JOIN policy_decisions pd"
+                "   ON pd.decision_id=pf.decision_id AND pd.mission_id=ea.mission_id"
+                " WHERE ea.mission_id=? AND ea.grant_id=? AND ea.state='APPLIED'"
+                " ORDER BY ea.rowid DESC LIMIT 1",
+                (t["mission_id"], grant_id),
+            ).fetchone()
+        if effect_row is None:
+            raise AESError(
+                "RESULT_EFFECT_REQUIRED",
+                "record-result 需要先完成 policy-gated APPLIED effect",
+            )
+        if effect_id is not None and effect_id != effect_row["effect_id"]:
+            raise AESError("RESULT_EFFECT_MISMATCH", "effect_id 與 ticket 記錄不符")
+        if attempt_id is not None and attempt_id != effect_row["attempt_id"]:
+            raise AESError("RESULT_ATTEMPT_MISMATCH", "attempt_id 與 ticket 記錄不符")
+        if str(effect_row["policy_verdict"] or "").upper() != "AUTO":
+            raise AESError("RESULT_EFFECT_POLICY_INVALID",
+                           "持久化 policy decision 非 AUTO ALLOW")
+        effect_meta = {
+            "effect_id": effect_row["effect_id"],
+            "attempt_id": effect_row["attempt_id"],
+            "policy_decision_id": effect_row["policy_decision_id"],
+            "policy_receipt_digest": effect_row["policy_receipt_digest"],
+        }
         now_iso = utcnow()
         con.execute(
             "INSERT INTO task_results(plan_id,plan_revision,task_id,mission_id,ticket_id,"
@@ -901,6 +1166,7 @@ def record_result(state_path: str | Path, ticket, raw_result, *,
         "grant_id": grant_id,
         "result_digest": digest,
         "raw_result_ref": raw_ref,
+        **effect_meta,
         "reused": False,
         "recorded_by": actor,
         "recorded_at": utcnow(),

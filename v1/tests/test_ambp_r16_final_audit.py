@@ -54,7 +54,7 @@ def test_req_aes_132_audit():
     expected = child_runtime.expected_bindings()
     assert expected["ckrs_version"] == "0.9.0"
     assert expected["pa_versions"] == ("0.5.1", "0.6.1")
-    assert expected["ckrs_tree"] == "7ed12f868107d82673d44a333c0cb4d9a499a3e1efd0271f8bdeaf365e2236aa"
+    assert expected["ckrs_tree"] == "3f32a474ef907806ce813f6e85860f3cc1157287f3beb7ee781420e3e05e8b90"
 
 
 def test_req_aes_133_audit():

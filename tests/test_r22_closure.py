@@ -18,7 +18,13 @@ def _canonical_digest(obj) -> str:
     ).hexdigest()
 
 
-def test_r22_self_check_matches_current_subject():
+def test_r22_self_check_preserves_historical_subject_and_receipt_digest():
+    """r22 is sealed historical evidence; r23 is an additive revision.
+
+    The r22 receipt must keep its historical subject/PA-gate pins and remain
+    internally digest-valid.  It is intentionally no longer compared to the
+    mutable r23 worktree, whose current closure is owned by the r23 validator.
+    """
     sc = json.loads((R22 / "R22-SELF-CHECK.json").read_text(encoding="utf-8"))
     assert sc["kind"] == "AES_AMBP_R22_SELF_CHECK"
     assert sc["ok"] is True and sc["errors"] == []
@@ -32,19 +38,21 @@ def test_r22_self_check_matches_current_subject():
     assert sc["implementation_map_digest"]
     assert sc["private_eval_receipt_digest"] == json.loads(
         (R22 / "evidence/R22-PRIVATE-EVAL-RECEIPT.json").read_text(encoding="utf-8"))["digest"]
-    pa_gate = ROOT.parent / "AES-PA-ASES/src/pa_ases/policy_gate.py"
-    assert sc["pa_policy_gate_sha256"] == hashlib.sha256(pa_gate.read_bytes()).hexdigest()
+    assert sc["pa_policy_gate_sha256"] == (
+        "deb49dde189d1c2b69ae1a9440cef364fc5bae96d7692f2abb83aaa1fdae14ba"
+    )
     body = {k: v for k, v in sc.items() if k != "receipt_digest"}
     assert sc["receipt_digest"] == _canonical_digest(body)
-    actual_subject, actual_count = full_scope._subject_from_root(ROOT)
-    assert sc["candidate_subject_digest"] == actual_subject
-    assert sc["candidate_subject_file_count"] == actual_count
+    assert sc["candidate_subject_digest"] == (
+        "968106fce5a8ea4cdfac1d16aa623397c70895fd816a728210ff1f8ebad84686"
+    )
+    assert sc["candidate_subject_file_count"] == 976
 
     rc = json.loads((R22 / "evidence/R22-CONSTRUCTION-RECEIPT.json").read_text(encoding="utf-8"))
     rc_body = {k: v for k, v in rc.items() if k != "receipt_digest"}
     assert rc["receipt_digest"] == _canonical_digest(rc_body)
     assert rc["status"] == "ALL_43_WPS_IMPLEMENTED_AND_TESTED"
-    assert rc["candidate_subject_digest"] == actual_subject
+    assert rc["candidate_subject_digest"] == sc["candidate_subject_digest"]
     assert rc["claim_ceiling"] == "TEST_ENV_ONLY"
     assert rc["host_authenticity_verified"] is False
 

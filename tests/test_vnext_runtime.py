@@ -265,6 +265,12 @@ def test_orchestrator_grant_events_delegation_result_merge_accept(tmp_path):
         orchestrator.record_event(state, ticket, write_json(tmp_path / "bad-ev.json", bad_ev),
                                   write_json(tmp_path / "raw-bad-ev.json", raw_event(bad_ev)))
     assert e.value.code == "EVENT_DIGEST_CONFLICT"
+    effect = orchestrator.execute_effect(
+        state, ticket,
+        logical_operation="write-task-result", target="src/a/file.py",
+        semantic_input_digest="2" * 64, action_kind="DOC_WRITE",
+    )
+    assert effect["ok"] and effect["effect"]["state"] == "APPLIED"
     result_file = write_json(tmp_path / "result-t1.json", {"ok": True, "task": "t1"})
     rr = orchestrator.record_result(state, ticket, result_file)
     assert rr["ok"] and rr["kind"] == "AES_RESULT_RECEIPT"

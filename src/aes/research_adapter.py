@@ -18,7 +18,7 @@ from .host_adapter import CLAIM_CEILING
 
 CKRS_VERSION = "0.9.0"
 CKRS_BASELINE_TREE = "7ed12f868107d82673d44a333c0cb4d9a499a3e1efd0271f8bdeaf365e2236aa"
-CKRS_CANDIDATE_TREE = "7ed12f868107d82673d44a333c0cb4d9a499a3e1efd0271f8bdeaf365e2236aa"
+CKRS_CANDIDATE_TREE = "61aad57f15034e309544cf7e45561e2d189e0d93841e4ff772f9e55826f5a4ee"
 LEGACY_NAMES = (
     "research-gate.json", "goal-card.json", "execplan.json",
     "host-activation.json", "host-activation-probe.json", "host-completion.json",

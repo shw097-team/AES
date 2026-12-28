@@ -51,7 +51,9 @@ def _safe_extract(zip_path: Path, dest: Path) -> dict:
 
 
 def artifact_zips(workspace: Path) -> dict:
-    pin_path = ROOT / "core/release-pin.json"
+    pin_path = ROOT / "core/r23-delivery-pin.json"
+    if not pin_path.is_file():
+        pin_path = ROOT / "core/release-pin.json"
     if pin_path.is_file():
         pin = json.loads(pin_path.read_text(encoding="utf-8"))
         aes_zip = (ROOT / pin["release_zip"]).resolve()
@@ -68,7 +70,9 @@ def artifact_zips(workspace: Path) -> dict:
         out[plugin] = pa_root / f"{plugin}-{meta['version']}-{meta.get('buildRevision', 'r17-20261225')}.zip"
     ckrs_root = workspace / "AES-CKRS"
     ck_meta = json.loads((ckrs_root / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))
-    out["ckrs"] = ckrs_root / "releases" / f"ckrs-{ck_meta['version']}-skills-plugin.zip"
+    build_rev = str(ck_meta.get("buildRevision") or "")
+    ckrs_release_dir = ckrs_root / "releases" / build_rev if build_rev else ckrs_root / "releases"
+    out["ckrs"] = ckrs_release_dir / f"ckrs-{ck_meta['version']}-skills-plugin.zip"
     for name, path in out.items():
         if not path.is_file():
             raise FileNotFoundError(f"release artifact missing: {name}: {path}")

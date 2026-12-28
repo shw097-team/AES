@@ -156,6 +156,115 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("version", help="版本、AMBP revision、profile")
 
+    runp = sub.add_parser("run", help="r23 單一 goal→成品入口（真宿主 rollout、oracle、diff）")
+    runp.add_argument("--goal", required=True,
+                      help="自然語言 goal 或 @檔路徑")
+    runp.add_argument("--workspace", default=None,
+                      help="被操作的暫存工作區（預設目前目錄）")
+    runp.add_argument("--out", default=None,
+                      help="本次 run 輸出目錄（預設 AES/construction/runs/<timestamp>）")
+    runp.add_argument("--oracle", required=True,
+                      help="施工前凍結的 oracle JSON 檔")
+    runp.add_argument("--protected-root", default=None,
+                      help="Main 無寫權的受保護 oracle/rollout 儲存根")
+    runp.add_argument("--timeout", type=float, default=900.0)
+
+    r23p = sub.add_parser("r23", help="r23 P0 closure 指令")
+    r23sub = r23p.add_subparsers(dest="r23_cmd", required=True)
+    for name in ("registry", "validate", "intent-constitution",
+                 "effect-chain-verify", "run-verify", "role-audit",
+                 "delivery-manifest"):
+        sp = r23sub.add_parser(name)
+        if name == "registry":
+            sp.add_argument("--out", default=None)
+        elif name == "validate":
+            sp.add_argument("--require-review", action="store_true",
+                            help="compatibility flag; closure validation requires signed review by default")
+            sp.add_argument("--structural-only", action="store_true",
+                            help="explicit non-closure structural check")
+        elif name == "intent-constitution":
+            sp.add_argument("--out", default=None)
+        elif name == "effect-chain-verify":
+            sp.add_argument("--state", required=True)
+            sp.add_argument("--mission", required=True)
+        elif name == "run-verify":
+            sp.add_argument("--run", required=True)
+        elif name == "role-audit":
+            sp.add_argument("--agents-dir", default=None)
+        elif name == "delivery-manifest":
+            sp.add_argument("--out", default=None)
+            sp.add_argument("--verify", default=None)
+            sp.add_argument("--workspace", default=None)
+    rv = r23sub.add_parser("review-verify")
+    rv.add_argument("--r1", required=True)
+    rv.add_argument("--r2", required=True)
+    rv.add_argument("--trust-store", required=True)
+    rv.add_argument("--pinned-digest", required=True)
+    rv.add_argument("--subject-digest", required=True)
+    rv.add_argument("--tree-digest", default=None)
+    rv.add_argument("--file-count", type=int, default=None)
+    rv.add_argument("--allow-unprotected-test-store", action="store_true")
+
+    bsp = sub.add_parser(
+        "bootstrap-reviewers",
+        help="P0-8 reviewer 閘門本機佈建（單次 UAC 提權；冪等；--remove 列出/移除）")
+    bsp.add_argument("--workspace", default=None,
+                     help="reviewer 唯讀的工作區路徑（預設自動偵測 AES workspace）")
+    bsp.add_argument("--program-root", default=None,
+                     help="受保護狀態根目錄（預設 %%ProgramData%%\\AES）")
+    bsp.add_argument("--python", dest="python_exe", default=None,
+                     help="reviewer 執行 review_runner 的 Python（預設自動偵測）")
+    bsp.add_argument("--codex-exe", default=None,
+                     help="受保護 Appx codex.exe 路徑（預設自動偵測）")
+    bsp.add_argument("--codex-exe-sha256", default=None,
+                     help="codex.exe 釘選 SHA-256（預設由所選檔案計算）")
+    bsp.add_argument("--out", default=None, help="結果 JSON 路徑（預設 ProgramData 受保護 audit 目錄）")
+    bsp.add_argument("--dry-run", action="store_true",
+                     help="只解析參數並輸出冪等計畫，不提權、不改 OS 狀態")
+    bsp.add_argument("--remove", action="store_true",
+                     help="移除模式：先列出將刪除的帳號/排程/信任目錄（不提權刪除）")
+    bsp.add_argument("--confirm-remove", action="store_true",
+                     help="與 --remove 併用且經 Owner 核准：提權執行移除")
+    bsp.add_argument("--timeout", type=float, default=1800.0)
+
+    regp = sub.add_parser("registry", help="由程式生成 component registry 與孤兒數")
+    regp.add_argument("--out", default=None)
+
+    # AMBP r21 construction commands (WP-04B / WP-PP-12): one stable,
+    # self-explaining entry point backed by the registry in r21.cli_contract.
+    r21p = sub.add_parser("r21", help="AMBP r21 施工命令（help/example/錯誤目錄/治理控制面）")
+    r21p.add_argument("--workspace", default=".", help="命令工作區（預設目前目錄）")
+    r21p.add_argument(
+        "r21_command",
+        choices=[
+            "help", "claim-verify", "finding-reconcile", "loop-step",
+            "hygiene-plan", "governance-classify",
+        ],
+        help="r21 子命令；每個子命令均有 --help 與可複製 example",
+    )
+    r21p.add_argument("r21_args", nargs=argparse.REMAINDER,
+                      help="傳給 r21 子命令的參數")
+
+    pol = sub.add_parser("policy", help="Owner Policy Pack v1.0（PDP explain / Owner 白話報告）")
+    polsub = pol.add_subparsers(dest="policy_cmd", required=True)
+    pex = polsub.add_parser("explain", help="以 pinned policy 評估 facts 並輸出穩定 JSON explain")
+    pex.add_argument("--facts", required=True, help="facts JSON 檔路徑")
+    pex.add_argument("--policy", default=None,
+                     help="可選：policy JSON；省略時載入 core/OWNER_POLICY.lock.json 指向的釘選正本")
+    pex.add_argument("--mission-id", default="M-POLICY-CLI")
+    pex.add_argument("--task-id", default="")
+    pex.add_argument("--lane-id", default="")
+    pex.add_argument("--step-id", default="")
+    pex.add_argument("--seq", type=int, default=0)
+    pex.add_argument("--prev-receipt-hash", default="0" * 64)
+    pex.add_argument("--out", default=None)
+    preport = polsub.add_parser("owner-report", help="輸出四類 Owner 例外卡片的單頁白話報告")
+    preport.add_argument("--receipts", default=None,
+                         help="可選：AES_POLICY_DECISION_V1 receipt JSON（單筆或陣列）")
+    preport.add_argument("--closeout", default=None,
+                         help="可選：policy closeout receipt JSON")
+    preport.add_argument("--out", default=None)
+
     ps = sub.add_parser("profile", help="profile 查詢")
     psub = ps.add_subparsers(dest="profile_cmd", required=True)
     pshow = psub.add_parser("show", help="讀回 aes-joint profile")
@@ -167,6 +276,8 @@ def build_parser() -> argparse.ArgumentParser:
                     help="可選：CKRS plugin 根目錄；唯讀跑 version 核對 lock-pinned version/tree")
     pd.add_argument("--intent-ledger", default=None,
                     help="可選：PA intent ledger JSON；驗證 intent_fidelity")
+    pd.add_argument("--skip-reviewer-gate", action="store_true",
+                    help="僅測試/實驗室：略過 P0-8 reviewer gate readiness 檢查（預設 fail-closed）")
 
     iv = sub.add_parser("intent-verify", help="驗證 PA intent ledger 與 Goal/Plan/Request 綁定")
     iv.add_argument("--ledger", required=True)
@@ -316,6 +427,8 @@ def build_parser() -> argparse.ArgumentParser:
     orr.add_argument("--state", required=True)
     orr.add_argument("--ticket", required=True)
     orr.add_argument("--raw-result", required=True)
+    orr.add_argument("--effect-id", default=None)
+    orr.add_argument("--attempt-id", default=None)
     orr.add_argument("--out", default=None)
     od = orcsub.add_parser("record-delegation")
     od.add_argument("--state", required=True)
@@ -339,19 +452,22 @@ def build_parser() -> argparse.ArgumentParser:
                  "effect-reconcile", "effect-status"):
         epar = orcsub.add_parser(name)
         epar.add_argument("--state", required=True)
-        epar.add_argument("--mission", required=True)
+        epar.add_argument("--mission", default=None)
         if name == "effect-begin":
-            epar.add_argument("--scope", required=True)
-            epar.add_argument("--goal-digest", required=True)
+            epar.add_argument("--ticket", default=None)
+            epar.add_argument("--scope", default=None)
+            epar.add_argument("--goal-digest", default=None)
             epar.add_argument("--operation", required=True)
             epar.add_argument("--target", required=True)
             epar.add_argument("--semantic-input-digest", required=True)
-            epar.add_argument("--plan-revision", type=int, required=True)
-            epar.add_argument("--round", type=int, required=True, dest="round_no")
-            epar.add_argument("--lane", required=True)
-            epar.add_argument("--nonce", required=True)
+            epar.add_argument("--plan-revision", type=int, default=None)
+            epar.add_argument("--round", type=int, default=1, dest="round_no")
+            epar.add_argument("--lane", default=None)
+            epar.add_argument("--nonce", default=None)
             epar.add_argument("--grant", default=None)
             epar.add_argument("--lease", default=None)
+            epar.add_argument("--action-kind", default=None)
+            epar.add_argument("--change-class", default=None)
             epar.add_argument("--out", default=None)
         elif name in ("effect-complete", "effect-unknown"):
             epar.add_argument("--effect-id", required=True)
@@ -588,13 +704,169 @@ def build_parser() -> argparse.ArgumentParser:
 
 def _dispatch(args) -> dict:
     cmd = args.cmd
+    if cmd == "r21":
+        from .r21 import cli_contract
+        if args.r21_command == "help":
+            reg = cli_contract.registry()
+            return {
+                "ok": True,
+                "kind": "AES_R21_CLI_HELP_INDEX",
+                "commands": {
+                    name: cli_contract.help_for(name) for name in sorted(reg)
+                },
+                "exit_code": 0,
+            }
+        code, payload = cli_contract.run_command(
+            args.r21_command, list(args.r21_args or []), workspace=args.workspace)
+        out = dict(payload)
+        out["exit_code"] = code
+        return out
+    if cmd == "policy":
+        from .r21 import policy_runtime as pr
+        if args.policy_cmd == "explain":
+            facts = _read_json(args.facts)
+            if args.policy:
+                policy, policy_digest = pr.load_policy(args.policy) if hasattr(pr, "load_policy") else (None, None)
+                if policy is None:
+                    from .r21.policy_engine import load_policy
+                    policy, policy_digest = load_policy(args.policy)
+            else:
+                policy, policy_digest, _pin = pr.load_pinned_policy(aes_root=_repo_root())
+            res = pr.explain(
+                policy, facts, policy_digest=policy_digest,
+                mission_id=args.mission_id, task_id=args.task_id,
+                lane_id=args.lane_id, step_id=args.step_id,
+                seq=args.seq, prev_receipt_hash=args.prev_receipt_hash,
+            )
+            res["exit_code"] = 0 if res.get("allowed") is True else 3
+            _write_out(res, args.out)
+            return res
+        if args.policy_cmd == "owner-report":
+            receipts = None
+            closeout = None
+            if args.receipts:
+                loaded = _read_json(args.receipts)
+                receipts = loaded if isinstance(loaded, list) else [loaded]
+            if args.closeout:
+                closeout = _read_json(args.closeout)
+            res = pr.owner_plain_report(receipts, closeout=closeout)
+            res["exit_code"] = 0
+            _write_out(res, args.out)
+            return res
     if cmd == "version":
         return {"ok": True, "product": PRODUCT_NAME, "version": __version__,
                 "ambp_revision": AMBP_REVISION, "profile": PROFILE_NAME,
-                "python": sys.version.split()[0]}
+                "python": sys.version.split()[0],
+                "construction_revision": "2026.12.27-r23-p0-rca-closure",
+                "release_status": "PRIVATE_DELIVERABLE_R23_TEST_ENV_ONLY",
+                "claim_ceiling": "TEST_ENV_ONLY",
+                "host_authenticity_verified": False}
+    if cmd == "run":
+        from .r23.run_facade import run_goal
+        workspace = Path(args.workspace).resolve() if args.workspace else Path.cwd()
+        if args.out:
+            out = Path(args.out).resolve()
+        else:
+            stamp = datetime.now().strftime("%Y%m%dT%H%M%SZ")
+            out = _repo_root() / "construction" / "runs" / stamp
+        res = run_goal(
+            args.goal, workspace=workspace, out_dir=out,
+            oracle_path=args.oracle, protected_root=args.protected_root,
+            timeout_seconds=float(args.timeout),
+        )
+        res["exit_code"] = 0 if res.get("private_deliverable_accepted") is True else 3
+        return res
+    if cmd == "registry":
+        from .r23.component_registry import build_registry, render_markdown
+        reg = build_registry(_repo_root().parent)
+        if args.out:
+            _write_out(reg, args.out)
+        return {"ok": not reg["summary"]["unresolved_orphans"],
+                "registry_digest": reg["registry_digest"],
+                "summary": reg["summary"],
+                "markdown": render_markdown(reg),
+                **({"out": args.out} if args.out else {})}
+    if cmd == "r23":
+        from .r23 import validator as rv
+        c = args.r23_cmd
+        if c == "registry":
+            from .r23.component_registry import build_registry, render_markdown
+            reg = build_registry(_repo_root().parent)
+            if args.out:
+                _write_out(reg, args.out)
+            return {"ok": not reg["summary"]["unresolved_orphans"],
+                    "registry_digest": reg["registry_digest"],
+                    "summary": reg["summary"],
+                    "markdown": render_markdown(reg)}
+        if c == "validate":
+            require_review = not bool(getattr(args, "structural_only", False))
+            return rv.validate_r23(
+                _repo_root(),
+                require_independent_review=require_review,
+            )
+        if c == "intent-constitution":
+            from .r23.intent_constitution import build_source_manifest, build_intent_ledger
+            manifest = build_source_manifest(_repo_root().parent)
+            ledger = build_intent_ledger(manifest)
+            out_doc = {"manifest": manifest, "ledger": ledger}
+            if args.out:
+                _write_out(out_doc, args.out)
+            return {"ok": True, **out_doc}
+        if c == "effect-chain-verify":
+            from .r23.effect_policy import verify_effect_policy_chain
+            return verify_effect_policy_chain(args.state, args.mission)
+        if c == "run-verify":
+            from .r23.run_facade import verify_run_receipt
+            return verify_run_receipt(args.run)
+        if c == "role-audit":
+            from .r23.role_routing import audit_agents_load_chain, validate_role_tomls
+            agents_dir = (Path(args.agents_dir) if args.agents_dir
+                          else _repo_root() / ".codex" / "agents")
+            roles = validate_role_tomls(agents_dir)
+            chain = audit_agents_load_chain(_repo_root().parent)
+            return {"ok": roles["ok"] and chain["ok"], "roles": roles, "agents_chain": chain}
+        if c == "delivery-manifest":
+            from .r23.delivery_manifest import (build_delivery_manifest,
+                                                verify_delivery_manifest)
+            ws = Path(args.workspace).resolve() if args.workspace else _repo_root().parent
+            if args.verify:
+                return verify_delivery_manifest(args.verify, ws)
+            manifest = build_delivery_manifest(ws)
+            if args.out:
+                _write_out(manifest, args.out)
+            return {"ok": True, "manifest": manifest}
+        if c == "review-verify":
+            from .r23.review_gate import validate_review_bundle
+            return validate_review_bundle(
+                args.r1, args.r2, trust_store_path=args.trust_store,
+                pinned_trust_digest=args.pinned_digest,
+                subject_digest=args.subject_digest,
+                expected_tree_digest=args.tree_digest,
+                expected_file_count=args.file_count,
+                require_protected_path=not args.allow_unprotected_test_store,
+            )
+        raise AESError("UNKNOWN_COMMAND", f"r23 {c}")
     if cmd == "profile":
         root = args.root or _repo_root()
         return {"ok": True, "profile": orchestration.load_profile(root)}
+    if cmd == "bootstrap-reviewers":
+        from .r23 import bootstrap_control as bc
+        cfg = bc.resolve_bootstrap_config(
+            workspace=args.workspace, program_root=args.program_root,
+            python_exe=args.python_exe, codex_exe=args.codex_exe,
+            codex_exe_sha256=args.codex_exe_sha256)
+        plan = bc.bootstrap_plan(cfg)
+        if args.dry_run:
+            return {"ok": True, "dry_run": True, "config": cfg, "plan": plan,
+                    "note": "parameter resolution + idempotent plan only; no elevation, no OS changes"}
+        if args.remove and not args.confirm_remove:
+            return {"ok": True, "remove_listing_only": True, "config": cfg,
+                    "plan": bc.remove_plan(cfg),
+                    "note": "nothing deleted; re-run with --confirm-remove after Owner approval"}
+        res = bc.run_bootstrap(
+            cfg, remove=bool(args.remove), confirm_remove=bool(args.confirm_remove),
+            timeout=float(args.timeout), result_path=args.out)
+        return {"ok": bool(res.get("ok")), "config": cfg, "plan": plan, "result": res}
     if cmd == "doctor":
         root = Path(args.root or _repo_root()).resolve()
         checks = {}
@@ -671,7 +943,45 @@ def _dispatch(args) -> dict:
                     "error": str(exc),
                 }
                 ok = False
-        checks["version"] = {"ok": True, "version": __version__, "ambp_revision": AMBP_REVISION}
+        try:
+            from . import runtime_distribution as _rd
+            rd = _rd.inspect_four_artifacts(root, workspace)
+            checks["runtime_distribution"] = {
+                "ok": rd["ok"],
+                "artifact_count": rd["artifact_count"],
+                "errors": rd["errors"],
+            }
+            if not rd["ok"]:
+                ok = False
+        except Exception as exc:  # noqa: BLE001
+            checks["runtime_distribution"] = {
+                "ok": False, "error": "RUNTIME_DISTRIBUTION_CHECK_FAILED",
+                "message": str(exc),
+            }
+            ok = False
+        if getattr(args, "skip_reviewer_gate", False):
+            checks["reviewer_gate"] = {
+                "ok": None, "status": "SKIPPED_BY_EXPLICIT_TEST_FLAG",
+                "note": "default doctor is fail-closed; this flag is for lab/test only",
+            }
+        else:
+            try:
+                from .r23 import readiness as _rg
+                gate = _rg.check_reviewer_gate(live=True)
+                checks["reviewer_gate"] = gate
+                if gate.get("ok") is not True:
+                    ok = False
+            except Exception as exc:  # noqa: BLE001
+                checks["reviewer_gate"] = {
+                    "ok": False, "status": "NOT_READY",
+                    "errors": ["REVIEWER_GATE_CHECK_FAILED"],
+                    "remediation": ["aes bootstrap-reviewers"],
+                    "message": str(exc),
+                }
+                ok = False
+        checks["version"] = {"ok": True, "version": __version__,
+                             "ambp_revision": AMBP_REVISION,
+                             "construction_revision": "2026.12.27-r23-p0-rca-closure"}
         if getattr(args, "intent_ledger", None):
             try:
                 from .intent_binding_v1 import (load_intent_ledger,
@@ -844,17 +1154,17 @@ def _dispatch(args) -> dict:
     if cmd == "strategy":
         return RoundGuard(args.state).record_strategy(args.mission, args.root_cause, args.strategy, args.round_no)
     if cmd == "effect":
-        g = RoundGuard(args.state)
-        c = args.effect_cmd
-        if c == "begin":
-            return g.effect_begin(args.effect_id, args.mission, args.attempt_id)
-        if c == "complete":
-            return g.effect_complete(args.effect_id, args.attempt_id, args.mission)
-        if c == "unknown":
-            return g.effect_unknown(args.effect_id, args.attempt_id, args.reason, args.mission)
-        if c == "reconcile":
-            return g.effect_reconcile(args.effect_id, args.outcome, args.evidence, args.mission)
-        return g.effect_status(args.effect_id, args.mission)
+        if args.effect_cmd == "begin":
+            raise AESError(
+                "LEGACY_EFFECT_BEGIN_DENIED",
+                "舊 aes effect begin 已停用；所有 effect 必走 orchestrate 的 "
+                "單一 pinned policy gate 與受管 effect_attempts",
+            )
+        raise AESError(
+            "LEGACY_EFFECT_DENIED",
+            "舊 aes effect 子命令已停用；所有 effect 必走 orchestrate 的 "
+            "單一 pinned policy gate 與受管 effect_attempts",
+        )
     if cmd == "orchestrate":
         c = args.orchestrate_cmd
         if c == "activate":
@@ -890,7 +1200,9 @@ def _dispatch(args) -> dict:
             _write_out(res, args.out)
             return res
         if c == "record-result":
-            res = orchestrator.record_result(args.state, args.ticket, args.raw_result)
+            res = orchestrator.record_result(
+                args.state, args.ticket, args.raw_result,
+                effect_id=args.effect_id, attempt_id=args.attempt_id)
             _write_out(res, args.out)
             return res
         if c == "record-delegation":
@@ -918,26 +1230,30 @@ def _dispatch(args) -> dict:
                 need_full_research=args.need_full_research, multi_slice=args.multi_slice,
                 evaluation=args.evaluation, host_receipt=hr)
         if c == "effect-begin":
-            res = effects_v2.begin_effect(
-                args.state, args.mission, scope=args.scope, goal_digest=args.goal_digest,
+            res = orchestrator.begin_effect(
+                args.state, args.ticket, mission_id=args.mission,
+                scope=args.scope, goal_digest=args.goal_digest,
                 logical_operation=args.operation, target=args.target,
                 semantic_input_digest=args.semantic_input_digest,
                 plan_revision=args.plan_revision, round_no=args.round_no,
                 lane_id=args.lane, nonce=args.nonce, grant_id=args.grant,
-                lease_id=args.lease)
+                lease_id=args.lease, action_kind=args.action_kind,
+                change_class=args.change_class)
             _write_out(res, getattr(args, "out", None))
             return res
         if c == "effect-complete":
-            return effects_v2.complete_effect(args.state, args.effect_id, args.attempt_id,
-                                              args.mission)
+            return orchestrator.complete_effect(
+                args.state, args.effect_id, args.attempt_id, args.mission)
         if c == "effect-unknown":
-            return effects_v2.mark_unknown_effect(args.state, args.effect_id,
-                                                  args.attempt_id, args.mission, args.reason)
+            return orchestrator.mark_unknown_effect(
+                args.state, args.effect_id, args.attempt_id,
+                args.mission, args.reason)
         if c == "effect-reconcile":
-            return effects_v2.reconcile_effect(args.state, args.effect_id, args.outcome,
-                                               args.evidence_ref, args.mission)
+            return orchestrator.reconcile_effect(
+                args.state, args.effect_id, args.outcome,
+                args.evidence_ref, args.mission)
         if c == "effect-status":
-            return effects_v2.effect_status(args.state, args.effect_id, args.mission)
+            return orchestrator.effect_status(args.state, args.effect_id, args.mission)
         raise AESError("UNKNOWN_COMMAND", f"orchestrate {c}")
     if cmd == "research":
         if args.research_cmd == "request":

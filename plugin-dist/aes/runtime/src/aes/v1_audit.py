@@ -13,6 +13,7 @@ from pathlib import Path
 from . import (binding_v1, compiler_v1, full_scope, governance_v1, host_v1,
                oirp_v1, scope_v1, security_v1, stages_v1, tools_v1, trust_anchors)
 from .control_ledger import canonical_digest
+from .source_relocation import resolve_source_path
 
 CLAIM_CEILING = "TEST_ENV_ONLY"
 REQUIRED_AUDITS = (
@@ -149,6 +150,11 @@ def audit_source_reverse(root: Path) -> dict:
     task_union = set()
     missing_cases = []
     unresolved_refs = []
+    attachments = {
+        str(row.get("name")): row
+        for row in (src.get("attachments") or [])
+        if isinstance(row, dict) and row.get("name")
+    }
     for row in traces:
         for tid in str(row.get("tasks") or "").split(","):
             if tid.strip():
@@ -160,8 +166,17 @@ def audit_source_reverse(root: Path) -> dict:
             p = ref.strip().split("#")[0]
             if not p or not p.startswith(("AMBP/", "source/", "research/", "AES/")):
                 continue
-            if not ((root / p).exists() or (root.parent / p).exists()):
+            if (root / p).exists() or (root.parent / p).exists():
+                continue
+            resolved = resolve_source_path(root.parent, p)
+            if resolved is None:
                 unresolved_refs.append(p)
+                continue
+            pin = attachments.get(p)
+            if pin is not None and (
+                    resolved.stat().st_size != pin.get("bytes")
+                    or hashlib.sha256(resolved.read_bytes()).hexdigest() != pin.get("sha256")):
+                errors.append(f"RELOCATED_SOURCE_HASH_MISMATCH:{p}")
     if task_union != {d["task_id"] for d in src["dag"]}:
         errors.append("TRACE_TASK_COVERAGE_MISMATCH")
     if missing_cases:

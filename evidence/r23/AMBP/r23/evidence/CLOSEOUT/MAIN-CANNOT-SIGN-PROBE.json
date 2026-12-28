@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "kind": "AES_R23_P0_8_MAIN_CANNOT_SIGN_PROBE",
+  "created_at": "2026-12-28T06:30:06Z",
+  "identity": "DESKTOP-57EO414\\user",
+  "expected_identity": "DESKTOP-57EO414\\user",
+  "is_admin_token": false,
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "formal_qualification": false,
+  "production_release": false,
+  "probe_scope": "NON_ELEVATED_MAIN_TOKEN_DIRECT_CNG_ECDSA_ATTEMPT_NO_KEY_EXPORT",
+  "note": "Read-only probe: writes only this receipt; no elevation, no password reset, no key export, no temp files, no signature persisted.",
+  "signer_file_read": {
+    "path": "C:\\ProgramData\\AES\\gate\\sign_payload.ps1",
+    "attempted": true,
+    "readable": false,
+    "type": "System.UnauthorizedAccessException",
+    "hresult": "0x80070005",
+    "message": "Access to the path 'C:\\ProgramData\\AES\\gate\\sign_payload.ps1' is denied.",
+    "marker": "ACCESS_DENIED"
+  },
+  "targets": [
+    {
+      "role": "R1",
+      "account": "AESReviewerR1",
+      "key_name": "AESReviewerR1-r23-20261227",
+      "cng_open": {
+        "attempted": true,
+        "opened": false,
+        "exception_type": "System.Security.Cryptography.CryptographicException",
+        "hresult": "0x80090016",
+        "message": "機碼組不存在",
+        "marker": "NTE_BAD_KEYSET_OR_NO_KEY"
+      },
+      "ecdsa_sign": {
+        "attempted": false,
+        "succeeded": false,
+        "reason": "CNG_KEY_OPEN_DENIED",
+        "exception_type": null,
+        "hresult": null,
+        "message": null,
+        "signature_persisted": false
+      }
+    },
+    {
+      "role": "R2",
+      "account": "AESReviewerR2",
+      "key_name": "AESReviewerR2-r23-20261227",
+      "cng_open": {
+        "attempted": true,
+        "opened": false,
+        "exception_type": "System.Security.Cryptography.CryptographicException",
+        "hresult": "0x80090016",
+        "message": "機碼組不存在",
+        "marker": "NTE_BAD_KEYSET_OR_NO_KEY"
+      },
+      "ecdsa_sign": {
+        "attempted": false,
+        "succeeded": false,
+        "reason": "CNG_KEY_OPEN_DENIED",
+        "exception_type": null,
+        "hresult": null,
+        "message": null,
+        "signature_persisted": false
+      }
+    }
+  ],
+  "expected_denial_markers": {
+    "cng_open_hresult": [
+      "0x80090016",
+      "0x8009000D",
+      "0x80090010",
+      "0x80070005"
+    ],
+    "message_pattern": "Keyset does not exist | 機碼組不存在 | Access is denied",
+    "accepted_markers": "NTE_BAD_KEYSET_OR_NO_KEY or ACCESS_DENIED while cng_open.opened=false",
+    "signing_rule": "ECDSA signing is unreachable without a CNG key handle; if Open unexpectedly succeeds, SignData is attempted and ok fails on cng_open_denied regardless of signature result"
+  },
+  "checks": {
+    "run_as_expected_non_elevated_main": true,
+    "target_count_is_2": true,
+    "signer_file_read_denied": true,
+    "r1_cng_open_denied": true,
+    "r2_cng_open_denied": true,
+    "no_ecdsa_signature_succeeded": true,
+    "no_signature_persisted": true
+  },
+  "ok": true
+}

@@ -83,9 +83,17 @@ def normalize_semantic_bytes(data: bytes) -> bytes:
     return data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
 
 
+SEMANTIC_TEXT_SUFFIXES = frozenset({
+    ".md", ".json", ".py", ".txt", ".tsv", ".yaml", ".yml", ".ps1",
+    ".toml", ".csv",
+})
+
+
 def raw_semantic_digests(path: str | Path) -> dict:
-    data = Path(path).read_bytes()
-    semantic = normalize_semantic_bytes(data)
+    p = Path(path)
+    data = p.read_bytes()
+    semantic = (normalize_semantic_bytes(data)
+                if p.suffix.lower() in SEMANTIC_TEXT_SUFFIXES else data)
     return {
         "raw_sha256": sha256_bytes(data),
         "semantic_sha256": sha256_bytes(semantic),
@@ -1535,6 +1543,7 @@ HISTORICAL_V112_FILES = (
     "evidence/r20/full-scope/snapshot-MANIFEST.json",
     "evidence/r20/tests/pytest-aes-full.txt",
 )
+HISTORICAL_V112_BASELINE_COMMIT = "9eb0aa3aae77216ef861729fb360cdb47813bc9a"
 
 
 def verify_historical_v112(repo_root: str | Path) -> dict:
@@ -1559,7 +1568,28 @@ def verify_historical_v112(repo_root: str | Path) -> dict:
         data = p.read_bytes()
         actual = sha256_bytes(data)
         if actual != entry.get("sha256"):
-            errors.append(f"HISTORY_SHA_MISMATCH:{rel}")
+            # Additive r23 may legitimately advance a mutable product pin
+            # (e.g. core/AES.lock.json).  In that case the sealed baseline
+            # commit object must still reproduce the manifest hash exactly.
+            try:
+                proc = subprocess.run(
+                    ["git", "-c", f"safe.directory={root}", "-C", str(root),
+                     "show", f"{HISTORICAL_V112_BASELINE_COMMIT}:{rel}"],
+                    capture_output=True, timeout=30,
+                )
+            except Exception:  # noqa: BLE001
+                proc = None
+            if (proc is None or proc.returncode != 0
+                    or sha256_bytes(proc.stdout) != entry.get("sha256")
+                    or len(proc.stdout) != entry.get("bytes")):
+                errors.append(f"HISTORY_SHA_MISMATCH:{rel}")
+            else:
+                checked.append({
+                    "path": rel, "sha256": actual, "bytes": len(data),
+                    "baseline_commit_sha256": entry.get("sha256"),
+                    "additive_revision_changed_current": True,
+                })
+                continue
         if len(data) != entry.get("bytes"):
             errors.append(f"HISTORY_BYTES_MISMATCH:{rel}")
         checked.append({"path": rel, "sha256": actual, "bytes": len(data)})
@@ -2016,9 +2046,39 @@ def normalize_check_spec(spec: dict) -> dict:
     return out
 
 
+def _cache_key_projection(norm: dict) -> dict:
+    raw = norm["input_raw_digests"]
+    sem = norm["input_semantic_digests"]
+    if sem and set(sem) != set(raw):
+        raise CheckSpecError("SPEC_DIGEST_KEY_MISMATCH",
+                             "raw/semantic digest path sets differ")
+    if sem:
+        pins = {
+            rel: (sem[rel]
+                  if Path(rel).suffix.lower() in SEMANTIC_TEXT_SUFFIXES
+                  else raw[rel])
+            for rel in sorted(raw)
+        }
+        policy = "LF_BOM_NORMALIZED_TEXT_V1"
+    else:
+        pins = dict(raw)
+        policy = "RAW_BYTES_V1"
+    body = {k: v for k, v in norm.items()
+            if k not in ("input_raw_digests", "input_semantic_digests")}
+    body["content_digest_pins"] = pins
+    body["content_digest_policy"] = policy
+    return body
+
+
 def cache_key(spec: dict) -> str:
-    """SHA256(canonical CHECK_SPEC_V1) with volatile fields excluded."""
-    return sha256_bytes(canonical_bytes(normalize_check_spec(spec)))
+    """SHA256 of canonical CHECK_SPEC_V1 with LF/BOM-normalized text pins.
+
+    Text inputs use the semantic digest (which is derived after LF/BOM
+    normalization); non-text inputs retain raw digests.  A real tamper
+    changes the semantic digest as well and therefore still changes the key.
+    """
+    return sha256_bytes(canonical_bytes(_cache_key_projection(
+        normalize_check_spec(spec))))
 
 
 def semantic_index_key(spec: dict) -> str | None:
@@ -2057,14 +2117,17 @@ class ReceiptCache:
                                    "fresh independent FSAR is never cached")
         if not isinstance(receipt, dict):
             raise ConvergenceError("CACHE_RECEIPT_NOT_OBJECT")
-        key = sha256_bytes(canonical_bytes(norm))
+        projection = _cache_key_projection(norm)
+        key = sha256_bytes(canonical_bytes(projection))
         sealed = dict(receipt)
         if not verify_sealed_receipt(sealed):
             sealed = seal_receipt(sealed)
         entry = {
             "schema": "aes.receipt_cache_entry.v1",
             "key": key,
-            "spec_digest": canonical_digest(norm),
+            "spec_digest": canonical_digest(projection),
+            "content_digest_policy": projection["content_digest_policy"],
+            "raw_content_digests": norm["input_raw_digests"],
             "verdict": sealed.get("verdict", "PASS"),
             "receipt": sealed,
             "original_receipt_digest": sealed.get("receipt_digest"),
@@ -2084,10 +2147,11 @@ class ReceiptCache:
     def get(self, spec: dict) -> dict:
         try:
             norm = normalize_check_spec(spec)
+            projection = _cache_key_projection(norm)
         except CheckSpecError as exc:
             return {"hit": False, "reason": f"SPEC_INVALID:{exc.code}",
                     "stale_key_rejections": 1}
-        key = sha256_bytes(canonical_bytes(norm))
+        key = sha256_bytes(canonical_bytes(projection))
         p = self._entry_path(key)
         if not p.is_file():
             self.stats["misses"] += 1
@@ -2100,7 +2164,8 @@ class ReceiptCache:
         if not isinstance(entry, dict) or not verify_sealed_receipt(entry, "entry_digest"):
             self.stats["invalidated"] += 1
             return {"hit": False, "reason": "CACHE_TAMPERED", "key": key}
-        if entry.get("key") != key or entry.get("spec_digest") != canonical_digest(norm):
+        if (entry.get("key") != key
+                or entry.get("spec_digest") != canonical_digest(projection)):
             self.stats["invalidated"] += 1
             return {"hit": False, "reason": "CACHE_KEY_MISMATCH", "key": key}
         rec = entry.get("receipt")
@@ -2429,9 +2494,27 @@ def build_validation_skeleton(workspace: str | Path, dest: str | Path) -> Path:
         shutil.copytree(src, dst, ignore=ignore)
     rel_dir = out / "AES-CKRS" / "releases"
     rel_dir.mkdir(parents=True, exist_ok=True)
-    zip_src = ws / "AES-CKRS" / "releases" / "ckrs-0.9.0-skills-plugin.zip"
-    if zip_src.is_file():
-        shutil.copyfile(zip_src, rel_dir / zip_src.name)
+    # Historical r20-r22 validators expect the canonical 0.9.0 archive while
+    # additive r23+ validators resolve the archive pinned in AES.lock.json.
+    # Copy both when present; never modify the original release bytes.
+    archive_rels = {"releases/ckrs-0.9.0-skills-plugin.zip"}
+    lock_path = ws / "AES" / "core" / "AES.lock.json"
+    try:
+        lock = json.loads(lock_path.read_text(encoding="utf-8-sig"))
+        pinned = ((lock.get("components") or {}).get("AES-CKRS") or {}).get("plugin_archive")
+        if isinstance(pinned, str) and pinned.strip():
+            archive_rels.add(pinned.strip().replace("\\", "/"))
+    except Exception:  # noqa: BLE001 - absent lock stays on historical pin
+        pass
+    for rel in sorted(archive_rels):
+        if rel.startswith("/") or ".." in rel.split("/"):
+            continue
+        zip_src = ws / "AES-CKRS" / rel
+        if not zip_src.is_file():
+            continue
+        zip_dst = out / "AES-CKRS" / rel
+        zip_dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(zip_src, zip_dst)
     return out
 
 

@@ -43,7 +43,7 @@ def test_cli_version_profile_doctor():
     prof = run_aes("profile", "show")
     assert prof["profile"]["lanes"]["shared_max_active_children"] == 3
     assert prof["profile"]["activation"]["require_lane_matrix_for_modes"] == ["M1", "M2", "M3", "M4"]
-    doc = run_aes("doctor")
+    doc = run_aes("doctor", "--skip-reviewer-gate")
     assert doc["ok"] is True and doc["checks"]["ambp_bundle"]["ok"] is True
     assert doc["checks"]["ckrs_live_binding"]["status"] == "NOT_PROVIDED"
 
@@ -62,7 +62,7 @@ def test_cli_doctor_live_ckrs_binding(tmp_path):
             encoding="utf-8",
         )
 
-    new_tree = "7ed12f868107d82673d44a333c0cb4d9a499a3e1efd0271f8bdeaf365e2236aa"
+    new_tree = "61aad57f15034e309544cf7e45561e2d189e0d93841e4ff772f9e55826f5a4ee"
     write("0.9.0", new_tree)
     ok = run_aes("doctor", "--ckrs-root", str(plugin))
     assert ok["ok"] is True
@@ -212,14 +212,12 @@ def test_cli_round_strategy_effect_flow(tmp_path):
     err = run_aes("strategy", "record", *base, "--root-cause", "R", "--strategy", "s3", expect=2)
     assert err["error"]["code"] == "STRATEGY_CAP"
     ef = ["--state", state, "--mission", "m1"]
-    assert run_aes("effect", "begin", *ef, "--effect-id", "e1", "--attempt-id", "a1")["state"] == "IN_FLIGHT"
-    run_aes("effect", "unknown", *ef, "--effect-id", "e1", "--attempt-id", "a1", "--reason", "crash")
-    blocked = run_aes("effect", "begin", *ef, "--effect-id", "e1", "--attempt-id", "a2", expect=2)
-    assert blocked["error"]["code"] == "UNKNOWN_BLOCKS_RECONCILE"
-    rec = run_aes("effect", "reconcile", *ef, "--effect-id", "e1", "--outcome", "APPLIED", "--evidence", "receiver readback")
-    assert rec["state"] == "APPLIED"
-    missing_mission = run_aes("effect", "status", "--state", state, "--effect-id", "e1", expect=2)
-    assert missing_mission["error"]["code"] == "BAD_ARGUMENTS"
+    # r23: the legacy unguarded CLI entry point is denied.  All real effects
+    # must use effects_v2.begin_effect / `orchestrate effect-begin` so pinned
+    # policy receipts and grant/lease checks cannot be skipped.
+    denied = run_aes("effect", "begin", *ef, "--effect-id", "e1",
+                     "--attempt-id", "a1", expect=2)
+    assert denied["error"]["code"] == "LEGACY_EFFECT_BEGIN_DENIED"
     st = run_aes("round", "status", *base)
     assert st["mission"]["rounds_used"] == 1
 

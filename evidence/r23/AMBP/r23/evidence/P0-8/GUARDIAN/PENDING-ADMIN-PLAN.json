@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "kind": "AES_PROTECTED_COMPONENTS_CONSOLIDATED_ADMIN_PLAN",
+  "mode": "SINGLE_UAC_CONSOLIDATED",
+  "created_at": "2026-12-28T10:14:58Z",
+  "based_on_reconciliation": {
+    "path": "C:/Projects/Agent_Workspace/AES_Workspace/construction/AES-P0-RCA-2026-12-27-01/p0-8/guardian-provisioning/PROTECTED-COMPONENT-RECONCILIATION.json",
+    "sha256": "63476147fbcebb536f46eba919c254beb0270b461fb7d20aa787013c95182c01",
+    "pending_count": 3
+  },
+  "admin_script": {
+    "path": "C:/Projects/Agent_Workspace/AES_Workspace/construction/AES-P0-RCA-2026-12-27-01/scripts/apply_protected_components_admin.ps1",
+    "sha256": "8d49bd67b63d8fb6746f3e96da5681e1bce50ce6e2cf984438bae7f3be2c8f07"
+  },
+  "pending_items": [
+    {
+      "type": "SYNC_PROTECTED_FILE",
+      "component": "run_custody_worker.py",
+      "source": "C:/Projects/Agent_Workspace/AES_Workspace/AES/bootstrap/run_custody_worker.py",
+      "target": "C:/ProgramData/AES/gate/run_custody_worker.py",
+      "expected_sha256": "5e3fdb9c2bbd0b3c53c2398f5725a95bd30cd82ee0f300fe2ef105c2e4da9718",
+      "old_sha256_if_known": "ab8a57de3e7968026548a4454bc2cefb01b025397317ccc71d70132cca4a3d9a"
+    },
+    {
+      "type": "PROVISION_ROUND7_CUSTODY",
+      "component": "round7_appx_and_custody",
+      "payload": {
+        "program_root": "C:\\ProgramData\\AES",
+        "workspace_root": "C:\\Projects\\Agent_Workspace\\AES_Workspace",
+        "python_exe": "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1221-1159-0_26.1221.1159.0_x64__3k8sg7r9htsxt\\dependencies\\python\\python.exe",
+        "codex_exe": "C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1218.6710.0_x64__2p2nqsd0c76g0\\app\\resources\\codex.exe",
+        "codex_exe_sha256": "354298e06c4272b6e5413bfd0554bc8f35e7862bc0dabe432909948964751beb",
+        "codex_version": "codex-cli 0.180.0-alpha.5.1",
+        "domain": "DESKTOP-57EO414",
+        "main_principal": "DESKTOP-57EO414\\user",
+        "main_sid": "S-1-5-21-2687334950-3868438633-1592137926-1000",
+        "writer_account": "AESRunWriter",
+        "worker_task": "AES-Rollout-Custody-Worker",
+        "writer_task": "AES-Rollout-Custody-Writer",
+        "source_sha256": {
+          "gate_verify.py": "ab376da0e53763afb55ea7da371bb5caa172eb91206d90331e5f365f4e5c7218",
+          "gate_identity.py": "07e883dfffa6ff995e84b944c4510758742c23dac8805b7ac0baca586bd788ac",
+          "run_custody_worker.py": "5e3fdb9c2bbd0b3c53c2398f5725a95bd30cd82ee0f300fe2ef105c2e4da9718",
+          "review_runner.py": "616477b394b070f76affc137ca650c4b564ff8d824a09f552aabb2253b552dfc",
+          "reviewer_task.ps1": "7c58cf0643b87b1bd89880579e8111cda416b5a81be51a89e765582534dd0a22",
+          "run_review_gate.ps1": "7ee93375a504a00bcc8d8361c3771ae32bfad13683e8c9222e3452a7dfb51484",
+          "review_gate_guardian.ps1": "133cd4991b6b698c056ce2ca6b42028525c1767d1609c1876f27cf9bf8f24d7c",
+          "review_gate_trigger.ps1": "9921f901ee4a59d227d1f35e78bd32dd968dc989af2f8ad7465688c68d888efe",
+          "common.ps1": "bea55791378fd0921c2f5cb812c1b64db369a2a48091a2998b23aab4f9c5d4cd",
+          "readiness_tool.py": "49d8d1470158cdd29c5cc4902ef0c1cfc75d5e014be181f345acc9bbf70ec131"
+        },
+        "reason": "Appx codex.exe reviewer runtime migration and P0-5 protected SYSTEM/AESRunWriter custody execution worker provisioning",
+        "requires_uac": true
+      }
+    },
+    {
+      "type": "WRITE_BOOTSTRAP_CONFIG_V2"
+    },
+    {
+      "type": "REGISTER_CUSTODY_TASKS"
+    },
+    {
+      "type": "UPDATE_CUSTODY_PIN"
+    },
+    {
+      "type": "UPDATE_GUARDIAN_PIN",
+      "script_sha256": {
+        "run_custody_worker.py": "5e3fdb9c2bbd0b3c53c2398f5725a95bd30cd82ee0f300fe2ef105c2e4da9718"
+      },
+      "updated_at": "2026-12-28T10:14:58Z",
+      "correction": "Round7 protected script sync (fail-closed review gate + Appx reviewer runtime + P0-5 custody worker), guardian pin update, single consolidated custody task/ACL provisioning; reviewer passwords and trust store unchanged"
+    }
+  ],
+  "no_other_changes": {
+    "reviewer_passwords_reset": false,
+    "reviewer_keys_regenerated": false,
+    "scheduled_tasks_modified": true,
+    "trust_store_modified": false,
+    "api_key_written_to_disk": false,
+    "api_key_written_to_machine_env": false
+  },
+  "expected_post_admin": {
+    "pending_admin_fixes": [],
+    "main_can_write_protected_components": false
+  },
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "plan_digest": "43a17aaeb6ee6f69be67f71ba3af720f80e0faf5e9c89b70b7d26defe513309c"
+}

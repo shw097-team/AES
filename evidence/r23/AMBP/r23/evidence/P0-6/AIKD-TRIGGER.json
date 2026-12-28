@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "kind": "AIKD_TRIGGER_RECEIPT",
+  "created_at": "2026-12-28T10:43:56Z",
+  "status": "INVOKED",
+  "task_id": "P0-6-AIKD-E2E",
+  "trigger_condition": "full_heterogeneous_corpus_body_compilation",
+  "trigger_basis": [
+    "full_heterogeneous_body_compilation"
+  ],
+  "skill": {
+    "name": "research",
+    "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-CKRS\\plugin-dist\\ckrs\\skills\\research\\SKILL.md",
+    "sha256": "d5bf51ae3d71be20fcf085f090a7fd81dfd40cf5bf15fbcbf2fcd125b05b8132"
+  },
+  "command": [
+    "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1221-1159-0_26.1221.1159.0_x64__3k8sg7r9htsxt\\dependencies\\python\\python.exe",
+    "-B",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-CKRS\\plugin-dist\\ckrs\\scripts\\ckrs.py",
+    "aikd-preview",
+    "--input",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-CKRS\\evidence\\r23\\fixture-corpus.json",
+    "--denominator-manifest",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-CKRS\\evidence\\r23\\AIKD-DENOMINATOR-MANIFEST.json",
+    "--nrtv-verdict",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-CKRS\\evidence\\r23\\fixture-verdict.json",
+    "--nrtv-signature",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES-CKRS\\evidence\\r23\\fixture-signature.json",
+    "--out",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES\\evidence\\r23\\AMBP\\r23\\evidence\\P0-6\\aikd-e2e"
+  ],
+  "exit_code": 0,
+  "consumed_cli_receipt_ref": "evidence/r23/AMBP/r23/evidence/P0-6/AIKD-CLI-RECEIPT.json",
+  "consumed_cli_receipt_digest": "e5e5e1500b0a82bbf31a0e1a46f786c67f42e420a659d02780428626512e6c7a",
+  "input_digest": "e2831a67137a2d590c77490503f75dd9c29d60657be7ff3b4532a0b645f9145f",
+  "denominator_manifest_digest": "25ed05f25c92c02ea61135923dabc6507ed1cb97a44dd92f9fd44b5f7314f79a",
+  "denominator_locked": true,
+  "result_ref": "evidence/r23/AMBP/r23/evidence/P0-6/aikd-e2e/AIKD-RESULT.json",
+  "result_sha256": "799e11e3db1fa6f1414f631cfba048556160c3f4e82f5577c1f0fefbdc0cafa3",
+  "result_status": "PASS_STRUCTURAL_CONTRACT",
+  "replacement_claim_allowed": false,
+  "artifacts": [
+    {
+      "ref": "evidence/r23/AMBP/r23/evidence/P0-6/aikd-e2e/AIKD-RESULT.json",
+      "name": "AIKD-RESULT.json",
+      "sha256": "799e11e3db1fa6f1414f631cfba048556160c3f4e82f5577c1f0fefbdc0cafa3",
+      "bytes": 19582
+    },
+    {
+      "ref": "evidence/r23/AMBP/r23/evidence/P0-6/aikd-e2e/AIKD-COVERAGE.json",
+      "name": "AIKD-COVERAGE.json",
+      "sha256": "52a2155416d1f1ae269c528c09e9346baf4efd1f730a367470ac4f473bb4ae13",
+      "bytes": 1091
+    },
+    {
+      "ref": "evidence/r23/AMBP/r23/evidence/P0-6/aikd-e2e/AIKD-OPEN.md",
+      "name": "AIKD-OPEN.md",
+      "sha256": "2cc25e2bd46167ef3ffe8ef3705bd6f4241dbcf17f07314b54d82bef67bf9335",
+      "bytes": 192
+    }
+  ],
+  "semantic_pass": false,
+  "claim_ceiling": "LOCAL_STRUCTURAL_CONTRACT_ONLY_NOT_REPLACEMENT_OR_QUALIFICATION",
+  "host_authenticity_verified": false,
+  "receipt_digest": "1c7fedf2b8b6b877c776ebf21ee153bc31c8d1bb9244e948e306bf75ba3f6b6b"
+}

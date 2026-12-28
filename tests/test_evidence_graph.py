@@ -178,13 +178,13 @@ def test_ac_aes_335(tmp_path):
         ("env_flags", ["X=1"]),
     ]:
         assert C.cache_key(_spec(**{field: value})) != key, field
-    # raw vs LF/BOM semantic index separation
+    # LF/CRLF-only raw variant shares the normalized authoritative cache key
     crlf = _spec(input_raw_digests={"AES/src/aes/full_scope.py": "f" * 64})
-    assert C.cache_key(crlf) != key
+    assert C.cache_key(crlf) == key
     assert C.semantic_index_key(crlf) == C.semantic_index_key(base)
     cache = C.ReceiptCache(tmp_path / "cache")
     cache.put(base, C.seal_receipt({"kind": "AES_CHECK_RECEIPT", "verdict": "PASS"}))
-    assert cache.get(crlf)["hit"] is False
+    assert cache.get(crlf)["hit"] is True
     sem = cache.lookup_semantic(crlf)
     assert sem["semantic_match"] is True
     assert sem["authoritative"] is False and sem["usable_for_cache"] is False

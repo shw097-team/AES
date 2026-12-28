@@ -25,7 +25,8 @@ def _pa(root: Path, version: str) -> Path:
     pkg = root / "src/pa_ases"
     _write(pkg / "__init__.py", "# fixture\n")
     for name in ("v1_common.py", "oirp_v1.py", "compiler_v1.py", "sbb_v1.py",
-                 "fde_v1.py", "delivery_v1.py", "assure_v1.py"):
+                 "fde_v1.py", "delivery_v1.py", "assure_v1.py",
+                 "policy_gate.py", "chain_gates.py"):
         _write(pkg / name, "# fixture\n")
     _write(root / "runtime.json", json.dumps({
         "schema_version": 1, "kind": "PA_ASES_PLUGIN_RUNTIME",

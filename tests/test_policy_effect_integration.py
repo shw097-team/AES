@@ -154,6 +154,7 @@ def test_pa_bridge_accepts_real_aes_receipt_and_effect_request_shape(tmp_path):
     receipt, digest = effects_v2._evaluate_effect_policy_receipt(
         mission_id="m-bridge", lane_id="lane-1",
         logical_operation="write-file", target="src/a/file.py",
+        evidence={"grant_valid": True, "rollback_path_recorded": True},
     )
     verifier = pa_gate_bridge.make_pre_effect_verifier(
         receipt=receipt,
@@ -195,6 +196,7 @@ def test_policy_context_with_real_receipt_allows_effect(tmp_path):
     receipt, digest = effects_v2._evaluate_effect_policy_receipt(
         mission_id="m-effect-context", lane_id="lane-1",
         logical_operation="write-file", target="src/a/file.py",
+        evidence={"grant_valid": True, "rollback_path_recorded": True},
     )
     res = effects_v2.begin_effect(
         state, **_effect_kwargs(

@@ -1,0 +1,287 @@
+{
+  "schema_version": 1,
+  "kind": "AES_R23_P0_8_PROVISIONING_RECEIPT",
+  "created_at": "2026-12-28T10:43:15Z",
+  "review_round": "r23-p0-e087072ecafb",
+  "owner_approval": {
+    "approved_at_local": "2026-12-27T20:54+08:00",
+    "supplement_at_local": "2026-12-27T21:05+08:00",
+    "credential_mode_chosen": "Password",
+    "conditions": [
+      "Password scheduler custody; no S4U",
+      "After key generation no reviewer password reset; rotation means new key + new trust pin rebuild",
+      "No API key in machine env or reviewer files; gate-process named-pipe injection in memory",
+      "No P0-8 PASS or sealing/push until validate --require-review is green",
+      "Expiry 2027-01-15; cleanup requires separate Owner approval"
+    ]
+  },
+  "accounts": [
+    {
+      "sid": "S-1-5-21-2687334950-3868438633-1592137926-1009",
+      "groups": [
+        "AESReviewers",
+        "Users"
+      ],
+      "name": "AESReviewerR1",
+      "logon_rights": [
+        "SeBatchLogonRight",
+        "SeDenyInteractiveLogonRight",
+        "SeDenyNetworkLogonRight",
+        "SeDenyRemoteInteractiveLogonRight"
+      ],
+      "enabled": true
+    },
+    {
+      "sid": "S-1-5-21-2687334950-3868438633-1592137926-1010",
+      "groups": [
+        "AESReviewers",
+        "Users"
+      ],
+      "name": "AESReviewerR2",
+      "logon_rights": [
+        "SeBatchLogonRight",
+        "SeDenyInteractiveLogonRight",
+        "SeDenyNetworkLogonRight",
+        "SeDenyRemoteInteractiveLogonRight"
+      ],
+      "enabled": true
+    }
+  ],
+  "reviewer_group": "AESReviewers",
+  "reviewer_group_source": "Created by the first elevated P0-8 provisioning attempt at 2026-12-27T21:00:53+08:00 (this same ticket), before the second script run observed it as existing.",
+  "credential_mode": "Password",
+  "tasks": [
+    {
+      "action": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"C:\\ProgramData\\AES\\gate\\keygen_reviewer.ps1\" -Role R1 -Account AESReviewerR1 -KeyName AESReviewerR1-r23-20261227",
+      "task_name": "AES-Reviewer-R1-Keygen",
+      "run_level": "Limited",
+      "state": "Ready",
+      "logon_type": "Password",
+      "user_id": "AESReviewerR1"
+    },
+    {
+      "action": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"C:\\ProgramData\\AES\\gate\\keygen_reviewer.ps1\" -Role R2 -Account AESReviewerR2 -KeyName AESReviewerR2-r23-20261227",
+      "task_name": "AES-Reviewer-R2-Keygen",
+      "run_level": "Limited",
+      "state": "Ready",
+      "logon_type": "Password",
+      "user_id": "AESReviewerR2"
+    },
+    {
+      "action": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"C:\\ProgramData\\AES\\gate\\reviewer_task.ps1\" -Role R1",
+      "task_name": "AES-Reviewer-R1-Review",
+      "run_level": "Limited",
+      "state": "Ready",
+      "logon_type": "Password",
+      "user_id": "AESReviewerR1"
+    },
+    {
+      "action": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"C:\\ProgramData\\AES\\gate\\reviewer_task.ps1\" -Role R2",
+      "task_name": "AES-Reviewer-R2-Review",
+      "run_level": "Limited",
+      "state": "Ready",
+      "logon_type": "Password",
+      "user_id": "AESReviewerR2"
+    }
+  ],
+  "task_security_descriptors": {
+    "AES-Reviewer-R1-Keygen": "O:BAG:S-1-5-21-2687334950-3868438633-1592137926-513D:(A;ID;0x1f019f;;;BA)(A;ID;0x1f019f;;;SY)(A;ID;FA;;;BA)(A;;FR;;;S-1-5-21-2687334950-3868438633-1592137926-1009)",
+    "AES-Reviewer-R2-Keygen": "O:BAG:S-1-5-21-2687334950-3868438633-1592137926-513D:(A;ID;0x1f019f;;;BA)(A;ID;0x1f019f;;;SY)(A;ID;FA;;;BA)(A;;FR;;;S-1-5-21-2687334950-3868438633-1592137926-1010)",
+    "AES-Reviewer-R1-Review": "O:BAG:S-1-5-21-2687334950-3868438633-1592137926-513D:(A;ID;0x1f019f;;;BA)(A;ID;0x1f019f;;;SY)(A;ID;FA;;;BA)(A;;FR;;;S-1-5-21-2687334950-3868438633-1592137926-1009)",
+    "AES-Reviewer-R2-Review": "O:BAG:S-1-5-21-2687334950-3868438633-1592137926-513D:(A;ID;0x1f019f;;;BA)(A;ID;0x1f019f;;;SY)(A;ID;FA;;;BA)(A;;FR;;;S-1-5-21-2687334950-3868438633-1592137926-1010)"
+  },
+  "gate_acl": "C:\\ProgramData\\AES\\gate DESKTOP-57EO414\\AESReviewerR2:(OI)(CI)(RX)\r\n                        DESKTOP-57EO414\\AESReviewerR1:(OI)(CI)(RX)\r\n                        BUILTIN\\Administrators:(OI)(CI)(F)\r\n                        NT AUTHORITY\\SYSTEM:(OI)(CI)(F)\r\n\r\n已順利處理 1 個檔案; 0 個檔案處理失敗\r\n",
+  "signer_acl": "C:\\ProgramData\\AES\\gate\\sign_payload.ps1 DESKTOP-57EO414\\AESReviewerR2:(I)(RX)\r\n                                         DESKTOP-57EO414\\AESReviewerR1:(I)(RX)\r\n                                         BUILTIN\\Administrators:(I)(F)\r\n                                         NT AUTHORITY\\SYSTEM:(I)(F)\r\n\r\n已順利處理 1 個檔案; 0 個檔案處理失敗\r\n",
+  "trust_acl": "C:\\ProgramData\\AES\\trust\\reviewers DESKTOP-57EO414\\CodexSandboxOffline:(OI)(CI)(RX)\r\n                                   DESKTOP-57EO414\\user:(OI)(CI)(RX)\r\n                                   DESKTOP-57EO414\\AESReviewerR2:(OI)(CI)(RX)\r\n                                   DESKTOP-57EO414\\AESReviewerR1:(OI)(CI)(RX)\r\n                                   BUILTIN\\Administrators:(OI)(CI)(F)\r\n                                   NT AUTHORITY\\SYSTEM:(OI)(CI)(F)\r\n\r\n已順利處理 1 個檔案; 0 個檔案處理失敗\r\n",
+  "workspace_deny_acl": "C:\\Projects\\Agent_Workspace\\AES_Workspace DESKTOP-57EO414\\AESReviewers:(OI)(CI)(DENY)(DE,WDAC,WO,WD,AD,WEA,DC,WA)\r\n                                          S-1-5-21-3914406737-2456202589-3100039639-3474500743:(OI)(CI)(M)\r\n                                          S-1-5-21-3471830647-910537443-2304078335-3618342853:(OI)(CI)(M)\r\n                                          DESKTOP-57EO414\\CodexSandboxUsers:(I)(OI)(CI)(M)\r\n                                          S-1-5-21-2939360458-3831534895-2828434169-1755235887:(I)(OI)(CI)(M)\r\n                                          BUILTIN\\Administrators:(I)(OI)(CI)(F)\r\n                                          NT AUTHORITY\\SYSTEM:(I)(OI)(CI)(F)\r\n                                          BUILTIN\\Users:(I)(OI)(CI)(RX)\r\n                                          NT AUTHORITY\\Authenticated Users:(I)(M)\r\n                                          NT AUTHORITY\\Authenticated Users:(I)(OI)(CI)(IO)(M)\r\n\r\n已順利處理 1 個檔案; 0 個檔案處理失敗\r\n",
+  "output_r1_acl": "C:\\ProgramData\\AES\\review-output\\R1 DESKTOP-57EO414\\CodexSandboxOffline:(OI)(CI)(RX)\r\n                                    DESKTOP-57EO414\\user:(OI)(CI)(RX)\r\n                                    DESKTOP-57EO414\\AESReviewerR1:(OI)(CI)(F)\r\n                                    BUILTIN\\Administrators:(OI)(CI)(F)\r\n                                    NT AUTHORITY\\SYSTEM:(OI)(CI)(F)\r\n\r\n已順利處理 1 個檔案; 0 個檔案處理失敗\r\n",
+  "output_r2_acl": "C:\\ProgramData\\AES\\review-output\\R2 DESKTOP-57EO414\\CodexSandboxOffline:(OI)(CI)(RX)\r\n                                    DESKTOP-57EO414\\user:(OI)(CI)(RX)\r\n                                    DESKTOP-57EO414\\AESReviewerR2:(OI)(CI)(F)\r\n                                    BUILTIN\\Administrators:(OI)(CI)(F)\r\n                                    NT AUTHORITY\\SYSTEM:(OI)(CI)(F)\r\n\r\n已順利處理 1 個檔案; 0 個檔案處理失敗\r\n",
+  "npm_acl": "C:\\Users\\user\\AppData\\Roaming\\npm DESKTOP-57EO414\\AESReviewers:(OI)(CI)(RX)\r\n                                  DESKTOP-57EO414\\CodexSandboxUsers:(I)(OI)(CI)(RX)\r\n                                  NT AUTHORITY\\SYSTEM:(I)(OI)(CI)(F)\r\n                                  BUILTIN\\Administrators:(I)(OI)(CI)(F)\r\n                                  DESKTOP-57EO414\\user:(I)(OI)(CI)(F)\r\n                                  BUILTIN\\Users:(I)(RX)\r\n                                  BUILTIN\\Users:(I)(OI)(CI)(IO)(GR,GE)\r\n                                  Everyone:(I)(RX)\r\n                                  Everyone:(I)(OI)(CI)(IO)(GR,GE)\r\n\r\n已順利處理 1 個檔案; 0 個檔案處理失敗\r\n",
+  "public_keys": {
+    "R1": {
+      "thumbprint": "217db004bf7699bbbefdfef1ebbcf098742c135c8a660a369c926390e7ffd2b8",
+      "account": "AESReviewerR1",
+      "os_identity": "DESKTOP-57EO414\\AESReviewerR1",
+      "os_sid": "S-1-5-21-2687334950-3868438633-1592137926-1009",
+      "key_name": "AESReviewerR1-r23-20261227",
+      "non_exportable": true,
+      "private_export_denied": true,
+      "export_policy": "None"
+    },
+    "R2": {
+      "thumbprint": "dfd15908c03e24e1462e45abd43222c0725047adaca5c9c6fd374deadbf0c846",
+      "account": "AESReviewerR2",
+      "os_identity": "DESKTOP-57EO414\\AESReviewerR2",
+      "os_sid": "S-1-5-21-2687334950-3868438633-1592137926-1010",
+      "key_name": "AESReviewerR2-r23-20261227",
+      "non_exportable": true,
+      "private_export_denied": true,
+      "export_policy": "None"
+    }
+  },
+  "trust_store": {
+    "path": "C:\\ProgramData\\AES\\trust\\reviewers\\trust-store.json",
+    "canonical_digest": "19909d2022ec2514fe8086244fbd5f176e3bf2f82fcacbd5c09d994544620333",
+    "file_sha256": "75a51b17be401bd363be1b55c4c16d19b62f1b9093a70149913ad9bacf105f78",
+    "pin_path": "C:\\ProgramData\\AES\\trust\\reviewers\\trust-store.pin.json",
+    "public_copy": "C:/Projects/Agent_Workspace/AES_Workspace/AES/evidence/r23/AMBP/r23/evidence/P0-8/TRUST-STORE-PUBLIC.json"
+  },
+  "main_negative_access_probes": {
+    "sandbox_identity": "desktop-57eo414\\codexsandboxoffline",
+    "user_identity": "desktop-57eo414\\user",
+    "writes_all_denied": true,
+    "cng_keys_not_openable": true,
+    "reviewer_private_area_not_readable": true,
+    "gate_signer_not_readable": true,
+    "schtasks_run_denied": {
+      "schema_version": 1,
+      "is_admin": false,
+      "claim_ceiling": "TEST_ENV_ONLY",
+      "host_authenticity_verified": false,
+      "results": [
+        {
+          "exit_code": 1,
+          "output": "ERROR: Access is denied.",
+          "task": "AES-Reviewer-R1-Keygen"
+        },
+        {
+          "exit_code": 1,
+          "output": "ERROR: Access is denied.",
+          "task": "AES-Reviewer-R2-Keygen"
+        },
+        {
+          "exit_code": 1,
+          "output": "ERROR: Access is denied.",
+          "task": "AES-Reviewer-R1-Review"
+        },
+        {
+          "exit_code": 1,
+          "output": "ERROR: Access is denied.",
+          "task": "AES-Reviewer-R2-Review"
+        }
+      ],
+      "kind": "AES_R23_P0_8_MAIN_SCHTASKS_DENIED",
+      "identity": "DESKTOP-57EO414\\user",
+      "created_at": "2026-12-27T13:30:13Z",
+      "ok": true
+    }
+  },
+  "password_plaintext_in_evidence": false,
+  "api_key_in_evidence_or_files": false,
+  "api_key_supply": "GATE_PROCESS_MEMORY_TO_REVIEWER_NAMED_PIPE_ONLY",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "status": "PROVISIONED_PENDING_FRESH_SIGNED_VERDICTS",
+  "bootstrap_package": {
+    "ref": "evidence/P0-8/BOOTSTRAP-PACKAGE.json",
+    "repo_tree_sha256": "f452223a7560afb3fb87a7ace709bfc5e67c8bf4477f9173226c680dbd502649",
+    "file_count": 16
+  },
+  "bootstrap_idempotent_rerun": {
+    "run1_receipt": {
+      "path": "C:/Projects/Agent_Workspace/AES_Workspace/AES/evidence/r23/AMBP/r23/evidence/P0-8/bootstrap-result-run1.json",
+      "sha256": "458d47a009019ff3c6e816581ca3c7ed8b0dcf8757e4047f448ec195dc4ba824",
+      "bytes": 11975,
+      "source": "C:/Projects/Agent_Workspace/AES_Workspace/construction/AES-P0-RCA-2026-12-27-01/staging/bootstrap-result-run1.json"
+    },
+    "run2_receipt": {
+      "path": "C:/Projects/Agent_Workspace/AES_Workspace/AES/evidence/r23/AMBP/r23/evidence/P0-8/bootstrap-result-run2.json",
+      "sha256": "96ecdc7219495f3b36727907f8cbc9560596e647b78bd467af34ae18d837ecdc",
+      "bytes": 12070,
+      "source": "C:/Projects/Agent_Workspace/AES_Workspace/construction/AES-P0-RCA-2026-12-27-01/staging/bootstrap-result-run2.json"
+    },
+    "run2_ok": true,
+    "run2_uac_elevations": 1,
+    "stage_results": {
+      "03_readiness_and_isolation": "ok",
+      "01_accounts_acls": "ok",
+      "02_scheduler_keys_trust": "reused_existing_trust_and_keys"
+    },
+    "key_reused_R1": true,
+    "key_reused_R2": true,
+    "thumbprint_unchanged_R1": "217db004bf7699bbbefdfef1ebbcf098742c135c8a660a369c926390e7ffd2b8",
+    "thumbprint_unchanged_R2": "dfd15908c03e24e1462e45abd43222c0725047adaca5c9c6fd374deadbf0c846",
+    "trust_store_reused_verify_only": true,
+    "tasks_verified_existing": true,
+    "password_or_key_regenerated": false,
+    "scope_note": "Idempotent rerun receipts are from the Owner-approved provisioning run on 2026-12-27. The current bootstrap package matches AES/bootstrap and AES/plugin-dist byte-for-byte. After that run, run_review_gate.ps1 and reviewer_task.ps1 were parameterized for ProgramRoot/Workspace defaults; installer flow, trust store, reviewer keys, passwords and scheduled tasks were not regenerated, and no reviewer password was reset."
+  },
+  "doctor_reviewer_gate": {
+    "ok": true,
+    "status": "READY",
+    "errors": [],
+    "task_probe_mode": "USER_IDENTITY_LIVE",
+    "isolation_live_ok": true
+  },
+  "readiness_receipt": {
+    "path": "C:/Projects/Agent_Workspace/AES_Workspace/AES/evidence/r23/AMBP/r23/evidence/P0-8/READINESS-RECEIPT.json",
+    "sha256": "b8bfb38889024f27f9528f9cb5adf39a6d97d44dd99302515d3d6974c1a8d0a8",
+    "bytes": 8775,
+    "source": "C:/ProgramData/AES/audit/readiness-receipt.json"
+  },
+  "expiry": "2027-01-15",
+  "round7_appx_and_custody": {
+    "bootstrap_config_schema_version": 2,
+    "runtime_kind": "APPX_CODEX_EXE",
+    "codex_exe": "C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1218.6710.0_x64__2p2nqsd0c76g0\\app\\resources\\codex.exe",
+    "codex_exe_sha256": "354298e06c4272b6e5413bfd0554bc8f35e7862bc0dabe432909948964751beb",
+    "custody_config_sha256": "a2aa85ef2dc5cda872f0cbb6db73b60fc10daa51bc7f3864b89709ac4224ee7b",
+    "custody_pin_sha256": "2d9a09ef6baabc09083ec062fe6a22d9f2ebdb1f89a03b65448f2e883e84b8d2",
+    "worker_task": "AES-Rollout-Custody-Worker",
+    "writer_task": "AES-Rollout-Custody-Writer",
+    "writer_account": "AESRunWriter",
+    "copied_admin_plan": false,
+    "round7_admin_receipt": {
+      "kind": "AES_PROTECTED_COMPONENTS_CONSOLIDATED_ADMIN_RECEIPT",
+      "pending_items_executed": 3,
+      "round7_custody": {
+        "readiness_receipt_path": "C:\\ProgramData\\AES\\audit\\readiness-receipt.json",
+        "custody_pin_sha256": "2d9a09ef6baabc09083ec062fe6a22d9f2ebdb1f89a03b65448f2e883e84b8d2",
+        "custody_config_path": "C:\\ProgramData\\AES\\rollout-custody\\custody-config.json",
+        "reviewer_read_existing_runs": [
+          {
+            "path": "C:\\ProgramData\\AES\\rollout-custody\\runs\\run-20261228T051022Z-37a6058b",
+            "reviewers_read_ace": "DESKTOP-57EO414\\AESReviewers:(OI)(CI)(RX)"
+          },
+          {
+            "path": "C:\\ProgramData\\AES\\rollout-custody\\runs\\run-20261228T051527Z-9f396e7f",
+            "reviewers_read_ace": "DESKTOP-57EO414\\AESReviewers:(OI)(CI)(RX)"
+          },
+          {
+            "path": "C:\\ProgramData\\AES\\rollout-custody\\runs\\run-20261228T051842Z-d1675a0b",
+            "reviewers_read_ace": "DESKTOP-57EO414\\AESReviewers:(OI)(CI)(RX)"
+          }
+        ],
+        "main_sid": "S-1-5-21-2687334950-3868438633-1592137926-1000",
+        "writer_password_reset_in_memory_only": true,
+        "bootstrap_config_path": "C:\\ProgramData\\AES\\trust\\reviewers\\bootstrap-config.json",
+        "worker_task": "AES-Rollout-Custody-Worker",
+        "readiness_receipt_sha256": "b8bfb38889024f27f9528f9cb5adf39a6d97d44dd99302515d3d6974c1a8d0a8",
+        "reviewer_password_reset": false,
+        "tasks": {
+          "AES-Rollout-Custody-Writer": {
+            "sddl": "O:BAG:S-1-5-21-2687334950-3868438633-1592137926-513D:(A;ID;0x1f019f;;;BA)(A;ID;0x1f019f;;;SY)(A;ID;FA;;;BA)(A;;FR;;;S-1-5-21-2687334950-3868438633-1592137926-1011)",
+            "xml_sha256": "7911d3434761c3e01957f9547780ce7381b10d69d28e65e76ae31989879d7293",
+            "sddl_sha256": "4acab546e32d7b928ec90648b02fae5940ddd95ef37928451d17d20b302e0c00"
+          },
+          "AES-Rollout-Custody-Worker": {
+            "sddl": "O:BAG:S-1-5-21-2687334950-3868438633-1592137926-513D:AI(A;;FR;;;SY)(A;;0x1200a9;;;S-1-5-21-2687334950-3868438633-1592137926-1000)(A;ID;0x1f019f;;;BA)(A;ID;0x1f019f;;;SY)(A;ID;FA;;;BA)",
+            "xml_sha256": "0eb7eb4e7a937cf631649b47212d629007c6f560e543aaab6907c6736ae973ea",
+            "sddl_sha256": "405918de7a3c1c636c58631caf7695aacbad151bb52351cdd5ec463e88601343"
+          }
+        },
+        "runtime_kind": "APPX_CODEX_EXE",
+        "custody_pin_path": "C:\\ProgramData\\AES\\gate\\custody-pin.json",
+        "bootstrap_config_schema_version": 2,
+        "codex_exe_sha256": "354298e06c4272b6e5413bfd0554bc8f35e7862bc0dabe432909948964751beb",
+        "writer_task": "AES-Rollout-Custody-Writer",
+        "codex_exe": "C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1218.6710.0_x64__2p2nqsd0c76g0\\app\\resources\\codex.exe",
+        "custody_config_sha256": "a2aa85ef2dc5cda872f0cbb6db73b60fc10daa51bc7f3864b89709ac4224ee7b",
+        "writer_account": "AESRunWriter",
+        "writer_sid": "S-1-5-21-2687334950-3868438633-1592137926-1011",
+        "npm_codex_js_no_longer_used": true
+      }
+    },
+    "note": "Reviewer launch migrated from Main-writable npm codex.js to pinned protected Appx codex.exe; P0-5 execution moved to SYSTEM orchestrator + low-privilege AESRunWriter task."
+  }
+}

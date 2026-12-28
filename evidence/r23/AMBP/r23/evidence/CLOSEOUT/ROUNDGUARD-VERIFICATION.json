@@ -1,0 +1,351 @@
+{
+  "schema_version": 1,
+  "kind": "AES_ROUNDGUARD_VERIFICATION",
+  "ticket": "AES-P0-RCA-2026-12-27-01",
+  "task_id": "A-03",
+  "generated_at": "2026-12-28T06:26:31Z",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "production_state_modified": false,
+  "conclusion": {
+    "status": "VERIFIED_NO_CONSUMPTION",
+    "review_execution_consumes_delivery_round": false,
+    "reason_codes": [
+      "NO_SCANNED_REVIEW_OR_GATE_PATH_REFERENCES_ROUNDGUARD_OR_ROUNDS_USED",
+      "ONLY_ROUNDGUARD_WRITES_ROUNDS_USED_AND_ROUNDS_ROWS",
+      "ISOLATED_PROBE_BEGIN_INCREMENTED_0_TO_1_FINISH_AND_REINIT_DID_NOT_INCREMENT",
+      "CURRENT_REVIEW_RECEIPTS_HAVE_NO_ROUND_ACCOUNTING_KEYS",
+      "UNUSED_DB_READONLY_QUERY_ZERO_ROUNDS_USED_AND_ZERO_ROUND_ROWS"
+    ],
+    "adapter_or_event_mapping_fix_required": false,
+    "adapter_or_event_mapping_fix_location": null,
+    "new_mission_id_required": false,
+    "current_receipts_show_consumed_round": false
+  },
+  "static_source_evidence": [
+    {
+      "path": "AES/src/aes/round_guard.py",
+      "sha256": "a4ceb27b97cdd457c2f8c028e32d32aa98fe92b9b022c660b8d907394a3258dd",
+      "matches": [
+        {
+          "line": 170,
+          "text": "class RoundGuard:"
+        },
+        {
+          "line": 314,
+          "text": "def begin(self, mission_id: str, binding: str, activation_receipt: dict | None = None) -> dict:"
+        },
+        {
+          "line": 332,
+          "text": "con.execute(\"UPDATE missions SET rounds_used=?,state='IN_FLIGHT',updated_at=? WHERE mission_id=?\","
+        },
+        {
+          "line": 334,
+          "text": "con.execute(\"INSERT INTO rounds(mission_id,round_no,state,started_at) VALUES(?,?,?,?)\","
+        },
+        {
+          "line": 339,
+          "text": "def finish(self, mission_id: str, binding: str, round_no: int, candidate: str, outcome: str,"
+        }
+      ]
+    },
+    {
+      "path": "AES/src/aes/cli.py",
+      "sha256": "5e7d2b84c323a3ebf04b765e5ef38079efd64dc5b05b2dd0ac8da35bcda558e9",
+      "matches": [
+        {
+          "line": 1143,
+          "text": "registered = RoundGuard(args.state).register_activation(receipt[\"mission_id\"], receipt)"
+        },
+        {
+          "line": 1146,
+          "text": "if cmd == \"round\":"
+        },
+        {
+          "line": 1147,
+          "text": "g = RoundGuard(args.state)"
+        },
+        {
+          "line": 1151,
+          "text": "if args.round_cmd == \"begin\":"
+        },
+        {
+          "line": 1153,
+          "text": "return g.begin(args.mission, args.binding, act_receipt)"
+        },
+        {
+          "line": 1159,
+          "text": "return RoundGuard(args.state).record_strategy(args.mission, args.root_cause, args.strategy, args.round_no)"
+        }
+      ]
+    },
+    {
+      "path": "AES/src/aes/orchestrator.py",
+      "sha256": "846c6c90385a293ecf41126a72d762d4d5d4e2a4d8b0e16df7980321d03a3bd2",
+      "matches": [
+        {
+          "line": 34,
+          "text": "ALLOWED_EVENT_TYPES = {"
+        },
+        {
+          "line": 1314,
+          "text": "def verify_accept(state_path: str | Path, acceptance,"
+        },
+        {
+          "line": 1348,
+          "text": "round_no = acc.get(\"round_no\")"
+        }
+      ]
+    },
+    {
+      "path": "AES/src/aes/orchestration.py",
+      "sha256": "17ce04bcf29eec01585e9a7619e0b5df47d00a07f422305554e647bf40cec0e0",
+      "matches": [
+        {
+          "line": 257,
+          "text": "\"plugin_bindings\", \"max_delivery_rounds\", \"early_stop_on_acceptance\","
+        },
+        {
+          "line": 258,
+          "text": "\"reset_rounds_on_resume\", \"max_same_root_cause_strategies\", \"lanes\","
+        },
+        {
+          "line": 298,
+          "text": "if profile[\"max_delivery_rounds\"] != 3 or isinstance(profile[\"max_delivery_rounds\"], bool):"
+        },
+        {
+          "line": 299,
+          "text": "_bad_profile(\"max_delivery_rounds 必須為 3\")"
+        },
+        {
+          "line": 302,
+          "text": "if profile[\"reset_rounds_on_resume\"] is not False:"
+        },
+        {
+          "line": 303,
+          "text": "_bad_profile(\"reset_rounds_on_resume 必須為 false\")"
+        }
+      ]
+    }
+  ],
+  "round_accounting_write_sites_in_aes_src": [
+    {
+      "path": "AES/src/aes/round_guard.py",
+      "line": 332,
+      "text": "con.execute(\"UPDATE missions SET rounds_used=?,state='IN_FLIGHT',updated_at=? WHERE mission_id=?\","
+    },
+    {
+      "path": "AES/src/aes/round_guard.py",
+      "line": 334,
+      "text": "con.execute(\"INSERT INTO rounds(mission_id,round_no,state,started_at) VALUES(?,?,?,?)\","
+    }
+  ],
+  "review_and_gate_roundguard_scan": {
+    "forbidden_patterns": [
+      "\\bRoundGuard\\b",
+      "\\bround_guard\\b",
+      "\\brounds_used\\b",
+      "round\\s+begin",
+      "INSERT\\s+INTO\\s+rounds",
+      "UPDATE\\s+missions\\s+SET\\s+rounds_used"
+    ],
+    "files": [
+      {
+        "path": "C:/Projects/Agent_Workspace/AES_Workspace/AES/src/aes/r23/review_gate.py",
+        "exists": true,
+        "sha256": "9cd8c35defceab6c1629add5a078fdf0a03e097a8ec9be8d7728b7209ea131a0",
+        "forbidden_round_accounting_hits": []
+      },
+      {
+        "path": "C:/Projects/Agent_Workspace/AES_Workspace/AES/src/aes/r23/validator.py",
+        "exists": true,
+        "sha256": "31cf45e1935793e008d4e3ce7a1dbd7b45c589aae67c932bc3b6f4372c424caf",
+        "forbidden_round_accounting_hits": []
+      },
+      {
+        "path": "C:/Projects/Agent_Workspace/AES_Workspace/AES/src/aes/r23/run_facade.py",
+        "exists": true,
+        "sha256": "e84fb7d7a812c5531546335536a3ef1e0fbdce57cbb691dc52d6aff76dc93c11",
+        "forbidden_round_accounting_hits": []
+      },
+      {
+        "path": "C:/Projects/Agent_Workspace/AES_Workspace/AES/bootstrap/review_runner.py",
+        "exists": true,
+        "sha256": "616477b394b070f76affc137ca650c4b564ff8d824a09f552aabb2253b552dfc",
+        "forbidden_round_accounting_hits": []
+      },
+      {
+        "path": "C:/Projects/Agent_Workspace/AES_Workspace/AES/bootstrap/run_review_gate.ps1",
+        "exists": true,
+        "sha256": "7ee93375a504a00bcc8d8361c3771ae32bfad13683e8c9222e3452a7dfb51484",
+        "forbidden_round_accounting_hits": []
+      },
+      {
+        "path": "C:/Projects/Agent_Workspace/AES_Workspace/AES/bootstrap/reviewer_task.ps1",
+        "exists": true,
+        "sha256": "7c58cf0643b87b1bd89880579e8111cda416b5a81be51a89e765582534dd0a22",
+        "forbidden_round_accounting_hits": []
+      },
+      {
+        "path": "C:/Projects/Agent_Workspace/AES_Workspace/AES/bootstrap/gate_verify.py",
+        "exists": true,
+        "sha256": "ab376da0e53763afb55ea7da371bb5caa172eb91206d90331e5f365f4e5c7218",
+        "forbidden_round_accounting_hits": []
+      },
+      {
+        "path": "C:/ProgramData/AES/gate/review_runner.py",
+        "exists": true,
+        "sha256": "616477b394b070f76affc137ca650c4b564ff8d824a09f552aabb2253b552dfc",
+        "forbidden_round_accounting_hits": []
+      },
+      {
+        "path": "C:/ProgramData/AES/gate/run_review_gate.ps1",
+        "exists": true,
+        "sha256": "7ee93375a504a00bcc8d8361c3771ae32bfad13683e8c9222e3452a7dfb51484",
+        "forbidden_round_accounting_hits": []
+      },
+      {
+        "path": "C:/ProgramData/AES/gate/reviewer_task.ps1",
+        "exists": true,
+        "sha256": "7c58cf0643b87b1bd89880579e8111cda416b5a81be51a89e765582534dd0a22",
+        "forbidden_round_accounting_hits": []
+      },
+      {
+        "path": "C:/ProgramData/AES/gate/review_gate_guardian.ps1",
+        "exists": true,
+        "sha256": "4504d444a9805182d47f88d04cff10c9c73228607210e02addf9877b549ede60",
+        "forbidden_round_accounting_hits": []
+      }
+    ],
+    "total_forbidden_hits": 0
+  },
+  "dynamic_roundguard_probe": {
+    "isolated_temp_sqlite_only": true,
+    "production_state_untouched": true,
+    "mission_id_reused_from_ticket": "AES-P0-RCA-2026-12-27-01",
+    "activation_registration": {
+      "ok": true,
+      "mission_id": "AES-P0-RCA-2026-12-27-01",
+      "activation_id": "act-fea40dd40e935dfe",
+      "mode": "M0",
+      "receipt_digest": "292d43211678fd1e9a3b0dfe800d72c58f99e559d1e3a9b5341286ecd1e1ab59",
+      "reused": false
+    },
+    "rounds_used_before_begin": 0,
+    "begin_result": {
+      "ok": true,
+      "mission_id": "AES-P0-RCA-2026-12-27-01",
+      "round": 1,
+      "state": "IN_FLIGHT",
+      "max_rounds": 3,
+      "activation_id": "act-fea40dd40e935dfe"
+    },
+    "rounds_used_after_begin": 1,
+    "finish_result": {
+      "ok": true,
+      "mission_id": "AES-P0-RCA-2026-12-27-01",
+      "round": 1,
+      "outcome": "FAILED",
+      "state": "READY",
+      "candidate": "roundguard-verification-probe-candidate",
+      "acceptance_digest": null,
+      "evidence_ref": null,
+      "acceptance_bound": false,
+      "acceptance_scope": null,
+      "mission_terminal": false,
+      "round_state_only": true
+    },
+    "rounds_used_after_finish": 1,
+    "rounds_used_after_resume": 1,
+    "rounds_rows_after_probe": [
+      {
+        "round_no": 1,
+        "state": "FAILED",
+        "started_at": "2026-12-28T06:26:31Z",
+        "finished_at": "2026-12-28T06:26:31Z",
+        "candidate": "roundguard-verification-probe-candidate",
+        "outcome": "FAILED",
+        "acceptance_digest": null,
+        "evidence_ref": null
+      }
+    ],
+    "assertions_ok": true
+  },
+  "temp_db_removed": false,
+  "current_receipts_scan": {
+    "roots": [
+      "C:/ProgramData/AES/audit",
+      "C:/ProgramData/AES/gate/state",
+      "C:/ProgramData/AES/review-output",
+      "C:/Projects/Agent_Workspace/AES_Workspace/construction/AES-P0-RCA-2026-12-27-01/exceptions"
+    ],
+    "json_file_count": 48,
+    "parse_errors": [],
+    "round_accounting_key_hits": [],
+    "mission_id_key_hits": [],
+    "review_output": [
+      {
+        "path": "C:/ProgramData/AES/review-output/R1/verdict.json",
+        "sha256": "37171b769ac3a38abaf0d39a8c18e51e315eb2e5cc59eae05bdc0edfc875dd04",
+        "kind": "AES_FRESH_REVIEW_VERDICT_V1",
+        "run_id": "r23-p0-f1c4159049d5",
+        "role": "R1_STRUCTURAL",
+        "verdict": "ACCEPT",
+        "subject_digest": "f1c4159049d50287dfd4f556727b59c782bf64f5ebca266286991843e96a052e",
+        "round_keys": [],
+        "mission_id_present": false
+      },
+      {
+        "path": "C:/ProgramData/AES/review-output/R1/runner-receipt.json",
+        "sha256": "9d810cb8def667ecb831547a5500c0a65aed69714e91e08c3f76649b0b827f8a",
+        "kind": "AES_REVIEWER_RUNNER_RECEIPT",
+        "run_id": "r23-p0-f1c4159049d5",
+        "role": "R1",
+        "verdict": null,
+        "subject_digest": "f1c4159049d50287dfd4f556727b59c782bf64f5ebca266286991843e96a052e",
+        "round_keys": [],
+        "mission_id_present": false
+      },
+      {
+        "path": "C:/ProgramData/AES/review-output/R2/verdict.json",
+        "sha256": "401f5aa30bcd459c18ccf2100bc813470d9ca32712170870c340537aff259aae",
+        "kind": "AES_FRESH_REVIEW_VERDICT_V1",
+        "run_id": "r23-p0-f1c4159049d5",
+        "role": "R2_ADVERSARIAL",
+        "verdict": "REJECT",
+        "subject_digest": "f1c4159049d50287dfd4f556727b59c782bf64f5ebca266286991843e96a052e",
+        "round_keys": [],
+        "mission_id_present": false
+      },
+      {
+        "path": "C:/ProgramData/AES/review-output/R2/runner-receipt.json",
+        "sha256": "49cd67043aa7944e58a4dc0a2d5bf3e9a8675d9835a5a69cf288304926c10508",
+        "kind": "AES_REVIEWER_RUNNER_RECEIPT",
+        "run_id": "r23-p0-f1c4159049d5",
+        "role": "R2",
+        "verdict": null,
+        "subject_digest": "f1c4159049d50287dfd4f556727b59c782bf64f5ebca266286991843e96a052e",
+        "round_keys": [],
+        "mission_id_present": false
+      }
+    ],
+    "current_receipts_show_consumed_round": false
+  },
+  "workspace_root_roundguard_db_probe": {
+    "path": "C:/Projects/Agent_Workspace/AES_Workspace/unused.db",
+    "exists": true,
+    "tables": [
+      "activations",
+      "effects",
+      "goal_bindings",
+      "missions",
+      "rounds",
+      "strategies"
+    ],
+    "mission_count": 0,
+    "rounds_used_sum": 0,
+    "rounds_row_count": 0
+  },
+  "receipt_digest_algorithm": "SHA-256(canonical_json(payload_without_receipt_digest))",
+  "receipt_digest": "8e884f95ef64e542a38f29e2ae4db7a6eb8d0967c95ee1f536aa92a5cb29dd81"
+}

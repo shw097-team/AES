@@ -32,9 +32,14 @@ def test_req_140_positive_deterministic_pa_zip_and_ckrs_manifest(tmp_path):
     for name, spec in builder.PLUGINS.items():
         fname = builder.archive_name(name, spec)
         assert (out1 / fname).read_bytes() == (out2 / fname).read_bytes()
-    manifest = json.loads((CKRS / "releases/ckrs-0.9.0-package-manifest.json").read_text(encoding="utf-8"))
-    receipt = json.loads((CKRS / "releases/ckrs-0.9.0-release-receipt.json").read_text(encoding="utf-8"))
-    archive = CKRS / "releases/ckrs-0.9.0-skills-plugin.zip"
+    ck_meta = json.loads((CKRS / "plugin-dist/ckrs/plugin.json").read_text(encoding="utf-8"))
+    rel_dir = CKRS / "releases" / str(ck_meta.get("buildRevision") or "")
+    if not rel_dir.is_dir():
+        rel_dir = CKRS / "releases"
+    version = ck_meta["version"]
+    manifest = json.loads((rel_dir / f"ckrs-{version}-package-manifest.json").read_text(encoding="utf-8"))
+    receipt = json.loads((rel_dir / f"ckrs-{version}-release-receipt.json").read_text(encoding="utf-8"))
+    archive = rel_dir / f"ckrs-{version}-skills-plugin.zip"
     assert manifest["version"] == "0.9.0"
     assert receipt["version"] == "0.9.0"
     assert receipt["release_status"] == "RELEASED_CKRS_0_9_0_MAIN_LOCAL_TEST_ENV_ONLY"

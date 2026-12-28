@@ -204,6 +204,10 @@ def _is_governance_ref(ref: str) -> bool:
         "AMBP/r17/OWNER-AUTHORIZATION-2026-12-25-r17.md",
         "AMBP/r19/OWNER-AUTHORIZATION-2026-12-26.md",
         "AMBP/r20/OWNER-AUTHORIZATION-2026-12-26.md",
+        "evidence/r21/AMBP/r21/OWNER-AUTHORIZATION-2026-12-27.md",
+        "evidence/r22/AMBP/r22/OWNER-AUTHORIZATION-2026-12-27.md",
+        "evidence/r21/AMBP/r21/governance/CR-REGISTER.tsv",
+        "evidence/r22/AMBP/r22/governance/CR-REGISTER.tsv",
         "AMBP/governance/CR-REGISTER.md",
         "AMBP/governance/CR-REGISTER.tsv",
         "AMBP/r16/governance/CR-REGISTER.md",
@@ -216,7 +220,9 @@ def _is_governance_ref(ref: str) -> bool:
 
 _GOV_CONTENT = re.compile(
     r"CR-AES-029|CR-V1-|OWNER-AUTHORIZATION-2026-12-2[23]-r14|"
-    r"OWNER-AUTHORIZATION-2026-12-25-r17|OWNER-AUTHORIZATION-2026-12-26|Owner\s*授權|Authority class:\s*OWNER"
+    r"OWNER-AUTHORIZATION-2026-12-25-r17|OWNER-AUTHORIZATION-2026-12-26|"
+    r"OWNER-AUTHORIZATION-2026-12-27|OWNER_DIRECT_INSTRUCTION|Owner\s*授權|"
+    r"Owner\s+direct\s+instruction|Authority\s+class:\s*\**\s*OWNER"
 )
 
 

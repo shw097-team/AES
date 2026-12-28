@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "kind": "AES_REVIEW_GATE_GUARDIAN_PROVISIONING_PLAN",
+  "created_at": "2026-12-27T16:53:34Z",
+  "requires_uac": true,
+  "elevation_count": 1,
+  "source_files": {
+    "run_review_gate.ps1": {
+      "source": "C:/Projects/Agent_Workspace/AES_Workspace/construction/AES-P0-RCA-2026-12-27-01/p0-8/run_review_gate.ps1",
+      "target": "C:\\ProgramData\\AES\\gate\\run_review_gate.ps1",
+      "sha256": "7a80174c1d8f2f51971874f1dce9954ce4fc4a2118a0346418da5981edce3a16",
+      "bytes": 7204
+    },
+    "reviewer_task.ps1": {
+      "source": "C:/Projects/Agent_Workspace/AES_Workspace/construction/AES-P0-RCA-2026-12-27-01/p0-8/reviewer_task.ps1",
+      "target": "C:\\ProgramData\\AES\\gate\\reviewer_task.ps1",
+      "sha256": "41b9e8ac435619e3aad1aa02c829e01a40c92335dc4fee9bd531bf42b13f7f83",
+      "bytes": 3436
+    },
+    "review_gate_guardian.ps1": {
+      "source": "C:/Projects/Agent_Workspace/AES_Workspace/construction/AES-P0-RCA-2026-12-27-01/p0-8/review_gate_guardian.ps1",
+      "target": "C:\\ProgramData\\AES\\gate\\review_gate_guardian.ps1",
+      "sha256": "ebe288a00e2e0d803d4cb862f5a50a5dd1888869d727e9d4b1cfd2726760cae4",
+      "bytes": 16391
+    },
+    "review_gate_trigger.ps1": {
+      "source": "C:/Projects/Agent_Workspace/AES_Workspace/construction/AES-P0-RCA-2026-12-27-01/p0-8/review_gate_trigger.ps1",
+      "target": "C:\\ProgramData\\AES\\gate\\review_gate_trigger.ps1",
+      "sha256": "3bef658b7b916cf6f244ad602b584e06fb78833361b8e19a28103a4cf4a9c629",
+      "bytes": 3527
+    }
+  },
+  "task": {
+    "name": "AES-ReviewGate-Guardian",
+    "principal": "NT AUTHORITY\\SYSTEM",
+    "run_level": "Highest",
+    "action": "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1221-1159-0_26.1221.1159.0_x64__3k8sg7r9htsxt\\dependencies\\native\\powershell\\pwsh.exe -NoProfile -ExecutionPolicy Bypass -File C:\\ProgramData\\AES\\gate\\review_gate_guardian.ps1",
+    "trigger": "MANUAL_SCHTASKS_RUN_ONLY"
+  },
+  "acl_targets": {
+    "gate": "SYSTEM/Administrators F; Main(user) RX; CodexSandboxOffline RX; AESReviewers RX; no Main write",
+    "state": "SYSTEM/Administrators F; Main RX; CodexSandboxOffline RX",
+    "review_archive": "SYSTEM/Administrators F; Main RX; CodexSandboxOffline RX"
+  },
+  "pipeline_test_once": {
+    "mode": "PIPELINE_TEST_ONCE",
+    "freeze_file": "C:/Projects/Agent_Workspace/AES_Workspace/construction/AES-P0-RCA-2026-12-27-01/p0-8/guardian-pipeline-test/ws/AES/evidence/r23/AMBP/r23/R23-FREEZE.json",
+    "freeze_sha256": "4ca8d415ae52121c66578123f71794b723a844cac1124810c2b34997d0f636a4",
+    "workspace": "C:/Projects/Agent_Workspace/AES_Workspace/construction/AES-P0-RCA-2026-12-27-01/p0-8/guardian-pipeline-test/ws",
+    "subject_digest": "6bfed4501602ae15314bf4ebbaee81566afd7bdf72e98405b1cd9f425553f1d0",
+    "ledger_path": "C:\\ProgramData\\AES\\gate\\state\\pipeline-test-reviewed-subjects.json"
+  },
+  "archive_previous_review_output": true,
+  "no_reviewer_password_reset": true,
+  "no_api_key_written_to_disk": true,
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "expected_diff_summary": [
+    "Create/install four protected gate scripts and pin their SHA-256.",
+    "Set gate/state/archive ACLs so Main is read-only and cannot modify.",
+    "Register SYSTEM Highest task AES-ReviewGate-Guardian with no UAC trigger.",
+    "Archive prior review-output round into review-archive before test.",
+    "Create one-shot protected pipeline test config for previous-subject snapshot.",
+    "Do not reset reviewer passwords or write API keys to disk."
+  ],
+  "plan_digest": "45b1c0ae6cd1e35ab733ea17b4496895bfda8d9d49d60c604081451ee0adbf74"
+}

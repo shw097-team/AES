@@ -311,6 +311,52 @@ CREATE TABLE IF NOT EXISTS full_scope_evidence (
   created_at TEXT NOT NULL,
   PRIMARY KEY (mission_id, bundle_digest)
 );
+-- AMBP r21 WP-PP-01 additive policy receipt tables.  Existing r14-r20 tables
+-- and routes are unchanged; policy receipts are digest-chained append-only.
+CREATE TABLE IF NOT EXISTS policy_decisions (
+  decision_id TEXT PRIMARY KEY,
+  mission_id TEXT NOT NULL,
+  seq INTEGER NOT NULL,
+  policy_digest TEXT NOT NULL,
+  decision_class TEXT,
+  rule_id TEXT NOT NULL,
+  verdict TEXT NOT NULL,
+  exception_class TEXT,
+  owner_facing INTEGER NOT NULL DEFAULT 0,
+  routing TEXT NOT NULL,
+  prev_receipt_hash TEXT NOT NULL,
+  receipt_digest TEXT NOT NULL,
+  input_digest TEXT NOT NULL,
+  receipt_json TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  UNIQUE(mission_id, seq)
+);
+CREATE INDEX IF NOT EXISTS ix_policy_decisions_mission_seq
+  ON policy_decisions(mission_id, seq);
+CREATE TABLE IF NOT EXISTS policy_obligations (
+  decision_id TEXT NOT NULL,
+  obligation TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'OPEN',
+  evidence_digest TEXT,
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (decision_id, obligation)
+);
+CREATE TABLE IF NOT EXISTS budget_charges (
+  charge_id TEXT PRIMARY KEY,
+  mission_id TEXT NOT NULL,
+  decision_id TEXT,
+  lane_id TEXT,
+  subagent_id TEXT,
+  unit TEXT NOT NULL,
+  amount REAL,
+  reservation_state TEXT NOT NULL,
+  parent_charge_id TEXT,
+  created_at TEXT NOT NULL,
+  settled_at TEXT,
+  charge_json TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_budget_charges_mission_unit
+  ON budget_charges(mission_id, unit);
 """
 
 

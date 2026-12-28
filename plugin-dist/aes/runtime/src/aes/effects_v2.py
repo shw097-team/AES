@@ -13,6 +13,146 @@ from .host_adapter import CLAIM_CEILING
 from .orchestration import AESError, _normalize_scope
 
 
+def _raise_for_policy_decision(decision, *, label: str = "policy gate") -> None:
+    """Fail closed on any non-ALLOW policy gate result."""
+    if isinstance(decision, dict) and decision.get("ok") is True:
+        return
+    code = "POLICY_GATE_DENIED"
+    message = f"{label} denied or held before effect"
+    if isinstance(decision, dict):
+        code = str(decision.get("error_code") or decision.get("outcome")
+                   or decision.get("reason") or code)
+        message = str(decision.get("message") or decision.get("reason") or message)
+    raise AESError(code, message)
+
+
+def _effect_target_scope(target: str) -> str:
+    from .r23.effect_policy import effect_target_scope
+    return effect_target_scope(target)
+
+
+def _evaluate_effect_policy_receipt(
+    *,
+    mission_id: str,
+    lane_id: str,
+    logical_operation: str,
+    target: str,
+    task_id: str = "",
+    state_path: str | Path | None = None,
+    seq: int | None = None,
+    prev_receipt_hash: str | None = None,
+    action_kind: str | None = None,
+    change_class: str | None = None,
+    evidence: dict | None = None,
+    budget: dict | None = None,
+    reversibility: str | None = None,
+    externality: str | None = None,
+    egress_class: str | None = None,
+    sole_copy: bool | None = None,
+    audit_core_bypass: bool = False,
+    intent_conflict: bool | None = None,
+    grant_valid: bool = False,
+    rollback_path_recorded: bool = False,
+) -> tuple[dict, str]:
+    """Return a real AES_POLICY_DECISION_V1 receipt from request facts.
+
+    No grant/rollback evidence is hardcoded: callers either supply real facts
+    or a state DB whose persisted grant/lease/plan rows are probed by
+    ``begin_effect``.  Direct unit callers can pass explicit facts.
+    """
+    from .r23.effect_policy import evaluate_effect_policy
+
+    receipt, policy_digest, _facts, _head = evaluate_effect_policy(
+        mission_id=mission_id,
+        lane_id=lane_id,
+        logical_operation=logical_operation,
+        target=target,
+        task_id=task_id,
+        state_path=state_path,
+        seq=seq,
+        prev_receipt_hash=prev_receipt_hash,
+        action_kind=action_kind,
+        change_class=change_class,
+        evidence=evidence,
+        budget=budget,
+        reversibility=reversibility,
+        externality=externality,
+        egress_class=egress_class,
+        sole_copy=sole_copy,
+        audit_core_bypass=audit_core_bypass,
+        intent_conflict=intent_conflict,
+        grant_valid=grant_valid,
+        rollback_path_recorded=rollback_path_recorded,
+    )
+    return receipt, policy_digest
+
+
+def _default_policy_decision(
+    *,
+    mission_id: str,
+    lane_id: str,
+    logical_operation: str,
+    target: str,
+    effect_id: str,
+    state_path: str | Path | None = None,
+    grant_id: str | None = None,
+    lease_id: str | None = None,
+    action_kind: str | None = None,
+    change_class: str | None = None,
+    evidence: dict | None = None,
+    budget: dict | None = None,
+    reversibility: str | None = None,
+    externality: str | None = None,
+    egress_class: str | None = None,
+    sole_copy: bool | None = None,
+    audit_core_bypass: bool = False,
+    intent_conflict: bool | None = None,
+    rollback_path_recorded: bool | None = None,
+) -> tuple[dict, dict]:
+    """Evaluate pinned policy from real facts and verify through PA."""
+    from .r21 import pa_gate_bridge
+    from .r23.effect_policy import (evaluate_effect_policy,
+                                     probe_effect_context)
+
+    probe = (probe_effect_context(state_path, mission_id=mission_id,
+                                  grant_id=grant_id, lease_id=lease_id)
+             if state_path is not None else
+             {"grant_valid": False, "rollback_path_recorded": False})
+    grant_valid = bool(probe.get("grant_valid"))
+    rollback_recorded = (bool(probe.get("rollback_path_recorded"))
+                         if rollback_path_recorded is None
+                         else bool(rollback_path_recorded))
+    receipt, policy_digest, facts, _head = evaluate_effect_policy(
+        mission_id=mission_id,
+        lane_id=lane_id,
+        logical_operation=logical_operation,
+        target=target,
+        state_path=state_path,
+        action_kind=action_kind,
+        change_class=change_class,
+        evidence=evidence,
+        budget=budget,
+        reversibility=reversibility,
+        externality=externality,
+        egress_class=egress_class,
+        sole_copy=sole_copy,
+        audit_core_bypass=audit_core_bypass,
+        intent_conflict=intent_conflict,
+        grant_valid=grant_valid,
+        rollback_path_recorded=rollback_recorded,
+    )
+    decision = pa_gate_bridge.pre_effect_verify(
+        mission_id=mission_id,
+        expected_policy_pack_digest=policy_digest,
+        expected_input_digest=receipt["input_digest"],
+        effect_id=effect_id,
+        receipt=receipt,
+        require_ticket=False,
+        require_grant=False,
+    )
+    return {**decision, "_facts": facts}, receipt
+
+
 def effect_id_for(scope: str, goal_digest: str, logical_operation: str,
                   target: str, semantic_input_digest: str) -> str:
     require_hex64(goal_digest, "EFFECT_INVALID", "goal_digest")
@@ -22,8 +162,17 @@ def effect_id_for(scope: str, goal_digest: str, logical_operation: str,
     target = require_str(target, "EFFECT_INVALID", "target")
     # Effect identity is filesystem-scope identity: apply the same canonical
     # casefold/slash/relative normalization used by grant/lease verification.
-    norm_scope = _normalize_scope(scope)
-    norm_target = _normalize_scope(target)
+    # Stable identity must still be derivable for unsafe/escaped targets so
+    # the policy gate can classify and deny them (rather than failing in the
+    # identity helper before the gate observes the request).
+    try:
+        norm_scope = _normalize_scope(scope)
+    except AESError:
+        norm_scope = str(scope).replace("\\", "/").strip().rstrip("/").lower()
+    try:
+        norm_target = _normalize_scope(target)
+    except AESError:
+        norm_target = str(target).replace("\\", "/").strip().lower()
     raw = f"{norm_scope}|{goal_digest}|{op}|{norm_target}|{semantic_input_digest}"
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
@@ -126,11 +275,163 @@ def begin_effect(state_path: str | Path, mission_id: str, *, scope: str,
                  goal_digest: str, logical_operation: str, target: str,
                  semantic_input_digest: str, plan_revision: int, round_no: int,
                  lane_id: str, nonce: str, grant_id: str | None = None,
-                 lease_id: str | None = None) -> dict:
+                 lease_id: str | None = None,
+                 policy_verifier=None, policy_context: dict | None = None,
+                 action_kind: str | None = None,
+                 change_class: str | None = None,
+                 evidence: dict | None = None,
+                 budget: dict | None = None,
+                 reversibility: str | None = None,
+                 externality: str | None = None,
+                 egress_class: str | None = None,
+                 sole_copy: bool | None = None,
+                 audit_core_bypass: bool = False,
+                 intent_conflict: bool | None = None,
+                 rollback_path_recorded: bool | None = None) -> dict:
     mission_id = require_str(mission_id, "INVALID_SCOPE", "mission_id")
     effect_id = effect_id_for(scope, goal_digest, logical_operation, target,
                               semantic_input_digest)
     attempt_id = attempt_id_for(plan_revision, round_no, lane_id, nonce)
+    if not isinstance(grant_id, str) or not grant_id.strip() \
+            or not isinstance(lease_id, str) or not lease_id.strip():
+        raise AESError("GRANT_REQUIRED", "effect 需要 mission 內有效 grant/lease")
+    # Pinned policy is mandatory and always evaluates first.  Optional hooks
+    # are strictly additive: they may deny, but cannot replace or weaken the
+    # pinned evaluation.  All policy work happens before any state DB write.
+    if policy_verifier is not None and policy_context is not None:
+        raise AESError("POLICY_GATE_INVALID", "policy_verifier 與 policy_context 只能擇一")
+    from .r23.effect_policy import (append_decision_with_facts,
+                                     evaluate_effect_policy,
+                                     probe_effect_context)
+
+    if policy_verifier is not None and not callable(policy_verifier):
+        raise AESError("POLICY_GATE_INVALID", "policy_verifier 必須可呼叫")
+    if policy_context is not None and not isinstance(policy_context, dict):
+        raise AESError("POLICY_GATE_INVALID", "policy_context 必須是 object")
+
+    probe = probe_effect_context(
+        state_path, mission_id=mission_id, grant_id=grant_id, lease_id=lease_id,
+    )
+    effective_rollback = (bool(probe.get("rollback_path_recorded"))
+                          if rollback_path_recorded is None
+                          else bool(rollback_path_recorded))
+    pinned_receipt, policy_digest, facts, _head = evaluate_effect_policy(
+        mission_id=mission_id,
+        lane_id=lane_id,
+        logical_operation=logical_operation,
+        target=target,
+        state_path=state_path,
+        action_kind=action_kind,
+        change_class=change_class,
+        evidence=evidence,
+        budget=budget,
+        reversibility=reversibility,
+        externality=externality,
+        egress_class=egress_class,
+        sole_copy=sole_copy,
+        audit_core_bypass=audit_core_bypass,
+        intent_conflict=intent_conflict,
+        grant_valid=bool(probe.get("grant_valid")),
+        rollback_path_recorded=effective_rollback,
+    )
+    chain_arg = (None if _head.get("genesis")
+                 else {"head": _head.get("chain_head"),
+                       "seq": _head.get("last_seq")})
+    from .r21 import pa_gate_bridge
+    pinned_decision = pa_gate_bridge.pre_effect_verify(
+        mission_id=mission_id,
+        expected_policy_pack_digest=policy_digest,
+        expected_input_digest=pinned_receipt["input_digest"],
+        effect_id=effect_id,
+        receipt=pinned_receipt,
+        chain=chain_arg,
+        require_ticket=False,
+        require_grant=False,
+    )
+    _raise_for_policy_decision(pinned_decision, label="pinned policy gate")
+
+    if policy_verifier is not None:
+        request = {
+            "mission_id": mission_id,
+            "effect_id": effect_id,
+            "attempt_id": attempt_id,
+            "goal_digest": goal_digest,
+            "plan_revision": plan_revision,
+            "round_no": round_no,
+            "lane_id": lane_id,
+            "scope": scope,
+            "target": target,
+            "logical_operation": logical_operation,
+            "semantic_input_digest": semantic_input_digest,
+            "grant_id": grant_id,
+            "lease_id": lease_id,
+            "pinned_receipt": pinned_receipt,
+            "pinned_decision": pinned_decision,
+        }
+        try:
+            decision = policy_verifier(request)
+        except Exception as exc:  # noqa: BLE001 - never fail open
+            raise AESError("POLICY_GATE_CRASH", f"policy gate crashed: {exc}") from exc
+        _raise_for_policy_decision(decision, label="policy_verifier")
+
+    if policy_context is not None:
+        kwargs = dict(policy_context)
+        kwargs.setdefault("mission_id", mission_id)
+        kwargs.setdefault("effect_id", effect_id)
+        supplied_receipt = None
+        if "receipt" in kwargs and kwargs.get("receipt") is not None:
+            supplied_receipt = kwargs.get("receipt")
+        if "receipt_loader" in kwargs and kwargs.get("receipt_loader") is not None:
+            loader = kwargs["receipt_loader"]
+            if not callable(loader):
+                raise AESError("POLICY_GATE_INVALID",
+                               "policy_context.receipt_loader 必須可呼叫")
+            try:
+                supplied_receipt = loader()
+            except Exception as exc:  # noqa: BLE001
+                raise AESError("POLICY_GATE_CRASH",
+                               f"policy_context receipt_loader failed: {exc}") from exc
+        if supplied_receipt is not None:
+            if not isinstance(supplied_receipt, dict):
+                raise AESError("POLICY_CONTEXT_MISMATCH",
+                               "policy_context 提供的 receipt 非物件")
+            for key in ("decision_id", "receipt_digest", "input_digest",
+                        "policy_digest", "verdict", "seq", "prev_receipt_hash"):
+                if supplied_receipt.get(key) != pinned_receipt.get(key):
+                    raise AESError(
+                        "POLICY_CONTEXT_MISMATCH",
+                        f"policy_context 自造/過期 receipt 與 pinned policy 不符：{key}",
+                    )
+        # PA verification always binds the recomputed pinned receipt, never
+        # the caller-supplied receipt.  Other context keys (ticket/grant/chain)
+        # can only make the gate stricter.
+        kwargs["receipt"] = pinned_receipt
+        kwargs["expected_policy_pack_digest"] = policy_digest
+        kwargs["expected_input_digest"] = pinned_receipt["input_digest"]
+        kwargs["chain"] = chain_arg
+        kwargs.pop("receipt_loader", None)
+        try:
+            decision = pa_gate_bridge.pre_effect_verify(**kwargs)
+        except Exception as exc:  # noqa: BLE001 - never fail open
+            raise AESError("POLICY_GATE_CRASH", f"PA policy gate unavailable: {exc}") from exc
+        _raise_for_policy_decision(decision, label="policy_context")
+
+    if not Path(state_path).is_file():
+        raise AESError("GRANT_REQUIRED", "ALLOW effect requires existing state DB")
+    if not isinstance(grant_id, str) or not grant_id or not isinstance(lease_id, str) or not lease_id:
+        raise AESError("GRANT_REQUIRED", "effect 需要 mission 內有效 grant/lease")
+
+    # Persist the exact receipt the PA gate validated before applying the
+    # effect transaction.  Replaying the DB facts must reproduce every hash.
+    append_decision_with_facts(
+        state_path, pinned_receipt, facts, effect_id=effect_id,
+    )
+    policy_meta = {
+        "policy_decision_id": pinned_receipt["decision_id"],
+        "policy_receipt_digest": pinned_receipt["receipt_digest"],
+        "policy_chain_head": pinned_receipt["receipt_digest"],
+        "policy_receipt": pinned_receipt,
+    }
     with tx(state_path) as con:
         ms = con.execute("SELECT state FROM mission_states WHERE mission_id=?", (mission_id,)).fetchone()
         if ms is not None and ms["state"] == "STOPPED":
@@ -155,7 +456,8 @@ def begin_effect(state_path: str | Path, mission_id: str, *, scope: str,
         if last is not None:
             if last["state"] == "APPLIED":
                 return {"ok": True, "effect_id": effect_id, "attempt_id": last["attempt_id"],
-                        "state": "APPLIED", "reused": True, "retried": False}
+                        "state": "APPLIED", "reused": True, "retried": False,
+                        **policy_meta}
             if last["state"] == "UNKNOWN":
                 raise AESError("UNKNOWN_BLOCKS_RECONCILE", "effect UNKNOWN；先 reconcile 才可續行")
             if last["state"] in ("IN_FLIGHT", "AUTHORIZED"):
@@ -191,7 +493,8 @@ def begin_effect(state_path: str | Path, mission_id: str, *, scope: str,
         )
         bump_revision(con)
     return {"ok": True, "effect_id": effect_id, "attempt_id": attempt_id,
-            "state": "IN_FLIGHT", "reused": False, "retried": count > 0}
+            "state": "IN_FLIGHT", "reused": False, "retried": count > 0,
+            **policy_meta}
 
 
 def _get_attempt(con, effect_id: str, attempt_id: str):

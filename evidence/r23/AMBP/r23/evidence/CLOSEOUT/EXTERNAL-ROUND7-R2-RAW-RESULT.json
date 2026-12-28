@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "kind": "AES_EXTERNAL_ROUND7_R2_RAW_STREAM",
+  "run_id": "r23-p0-e087072ecafb",
+  "role": "R2",
+  "source_raw_path": "C:\\ProgramData\\AES\\review-output\\R2\\review.stdout.jsonl",
+  "raw_sha256": "971bba72ba5cd000d454fa0d23bb8b6a9c57561b1cdeb8daedca07061a03f95a",
+  "raw_bytes": 3501015,
+  "raw_copy_path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\AES-P0-RCA-2026-12-27-01\\round3\\EXTERNAL-ROUND7-R2-RAW.stdout.jsonl",
+  "agent_message": "Adversarial review confirms a P0-6 closure gap: the required historical 56-capsule template-duplication regression negative case is absent, and the delivered exact-full-fingerprint clone test does not exercise the recorded D-03b near-template failure mode.\n\nAES_REVIEW_RESULT {\"decision\":\"REJECT\",\"blocking_findings\":[\"P0-6 item 3 explicitly requires an anti-template duplication-degree check with a regression negative case reproducing the historical 56-capsule corpus with ~10 kinds of content, but the delivered proof is only a 2-cluster fixture plus one verbatim clone (c3==c1) in AES-CKRS/evidence/r23/duplicate-template.json and test_r23_aikd.py::test_p0_06_duplicate_template_capsule_is_blocked. No 56-capsule/~10-variant fixture, test, or receipt exists in CKRS or AES r23 evidence; P0-6-CKRS-EVIDENCE-SUMMARY.json only records duplicate_template_status FAIL_REPLACEMENT from that 3-cluster clone.\",\"The anti-template implementation in AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/aikd.py (lines 600-633) only computes a single SHA-256 over all 8 capsule fields plus 12 prose slots and flags exact full-fingerprint duplicates (plus placeholder/single-character checks). It has no duplicate-degree or near-template logic, so the recorded historical defect (AIKD-DISPOSITION.md D-03b: 56/56 capsules had only 10 kinds of definition/mechanism) would not be detected whenever any other field differs; the clone-only test cannot falsify closure of that defect.\",\"AES R23-ACCEPTANCE-MATRIX.json AIKD_WIRING marks PASS_TEST_ENV_ONLY using only cross-repo true-fixture/fake-x, consumer receipt, and validator-missing-receipt nodes, and R23-NEGATIVE-MUTANTS.json contains no duplicate-template or historical-regression negative case, while R23-GAP-CLOSURE.json marks GAP-R23-006 CLOSED.\"],\"notes\":[\"Other reviewed areas checked in prior read-only inspection: baseline/seals and test stability, P0-4/P0-5/P0-7 evidence, P0-8 distinct R1/R2 principals and keys, trust-store/output ACL denials, and P0-9 cache/secret checks appear consistent at TEST_ENV_ONLY.\",\"No repository files were modified; review was read-only.\"]}",
+  "parsed_final_result": {
+    "decision": "REJECT",
+    "blocking_findings": [
+      "P0-6 item 3 explicitly requires an anti-template duplication-degree check with a regression negative case reproducing the historical 56-capsule corpus with ~10 kinds of content, but the delivered proof is only a 2-cluster fixture plus one verbatim clone (c3==c1) in AES-CKRS/evidence/r23/duplicate-template.json and test_r23_aikd.py::test_p0_06_duplicate_template_capsule_is_blocked. No 56-capsule/~10-variant fixture, test, or receipt exists in CKRS or AES r23 evidence; P0-6-CKRS-EVIDENCE-SUMMARY.json only records duplicate_template_status FAIL_REPLACEMENT from that 3-cluster clone.",
+      "The anti-template implementation in AES-CKRS/plugin-dist/ckrs/scripts/ckrs_runtime/aikd.py (lines 600-633) only computes a single SHA-256 over all 8 capsule fields plus 12 prose slots and flags exact full-fingerprint duplicates (plus placeholder/single-character checks). It has no duplicate-degree or near-template logic, so the recorded historical defect (AIKD-DISPOSITION.md D-03b: 56/56 capsules had only 10 kinds of definition/mechanism) would not be detected whenever any other field differs; the clone-only test cannot falsify closure of that defect.",
+      "AES R23-ACCEPTANCE-MATRIX.json AIKD_WIRING marks PASS_TEST_ENV_ONLY using only cross-repo true-fixture/fake-x, consumer receipt, and validator-missing-receipt nodes, and R23-NEGATIVE-MUTANTS.json contains no duplicate-template or historical-regression negative case, while R23-GAP-CLOSURE.json marks GAP-R23-006 CLOSED."
+    ],
+    "notes": [
+      "Other reviewed areas checked in prior read-only inspection: baseline/seals and test stability, P0-4/P0-5/P0-7 evidence, P0-8 distinct R1/R2 principals and keys, trust-store/output ACL denials, and P0-9 cache/secret checks appear consistent at TEST_ENV_ONLY.",
+      "No repository files were modified; review was read-only."
+    ]
+  },
+  "signed_verdict_captured": false,
+  "note": "Captured from ProgramData reviewer raw stdout after guardian task hit 45-minute execution limit; unsigned raw stream only, not a formal signed verdict."
+}

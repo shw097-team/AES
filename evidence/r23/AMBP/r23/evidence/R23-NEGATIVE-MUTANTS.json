@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "kind": "AES_R23_NEGATIVE_MUTANTS",
+  "created_at": "2026-12-28T10:45:14Z",
+  "revision": "2026.12.27-r23-p0-rca-closure",
+  "cases": [
+    {
+      "case": "tamper_node_elapsed_digest_delete_test_forged_receipt",
+      "test_node": "tests/test_r23_p0.py::test_p0_01_validator_accepts_real_receipt_and_rejects_mutations",
+      "outcome": "PASSED"
+    },
+    {
+      "case": "open_gap",
+      "test_node": "tests/test_r23_p0.py::test_p0_01_gaps_must_all_be_closed_with_evidence",
+      "outcome": "PASSED"
+    },
+    {
+      "case": "test_file_body_rewrite_same_nodeid",
+      "test_node": "tests/test_r23_p0.py::test_p0_01_test_file_body_rewrite_same_nodeid_rejected",
+      "outcome": "PASSED"
+    },
+    {
+      "case": "orphan_and_false_complete",
+      "test_node": "tests/test_r23_p0.py::test_p0_02_registry_and_orphan_detection",
+      "outcome": "PASSED"
+    },
+    {
+      "case": "missing_trigger_evidence",
+      "test_node": "tests/test_r23_p0.py::test_p0_02_registry_gate_rejects_false_complete_and_missing_trigger_evidence",
+      "outcome": "PASSED"
+    },
+    {
+      "case": "14_forbid_3_escalate_path_escape_policy_context_and_legacy",
+      "test_node": "tests/test_r23_p0.py::test_p0_03_all_14_forbid_rules_deny_with_zero_effect_attempts",
+      "outcome": "PASSED"
+    },
+    {
+      "case": "hooks_cannot_replace_pinned_policy",
+      "test_node": "tests/test_r23_p0.py::test_p0_03_hooks_cannot_replace_pinned_policy_and_forged_context_denied",
+      "outcome": "PASSED"
+    },
+    {
+      "case": "zero_effect_attempts_on_deny",
+      "test_node": "tests/test_r23_p0.py::test_p0_03_all_14_forbid_rules_deny_with_zero_effect_attempts",
+      "outcome": "PASSED"
+    },
+    {
+      "case": "pa_gate_tamper_digest",
+      "test_node": "tests/test_r23_cross_repo.py::test_p0_04_cross_repo_pa_chain_gates_real_and_tampered",
+      "outcome": "PASSED"
+    },
+    {
+      "case": "fake_host_or_unprotected_oracle",
+      "test_node": "tests/test_r23_p0.py::test_p0_05_run_facade_rejects_unprotected_oracle_and_fake_host",
+      "outcome": "PASSED"
+    },
+    {
+      "case": "rollout_main_writable_custody",
+      "test_node": "tests/test_r23_p0.py::test_p0_05_rollout_custody_rejects_main_writable_and_hash_mismatch",
+      "outcome": "PASSED"
+    },
+    {
+      "case": "oracle_custody_tamper_forged_receipt",
+      "test_node": "tests/test_r23_p0.py::test_p0_05_oracle_custody_rejects_main_writable_and_tamper",
+      "outcome": "PASSED"
+    },
+    {
+      "case": "run_log_deletion_and_forged_receipt",
+      "test_node": "tests/test_r23_p0.py::test_p0_05_forged_receipt_and_log_deletion_rejected",
+      "outcome": "PASSED"
+    },
+    {
+      "case": "must_atom_drop",
+      "test_node": "tests/test_r23_p0.py::test_p0_05_intent_constitution_32_sources_and_must_mutation",
+      "outcome": "PASSED"
+    },
+    {
+      "case": "budget_cap_overrun",
+      "test_node": "tests/test_r23_p0.py::test_p0_05_g0_budget_calibration_and_overrun_negative",
+      "outcome": "PASSED"
+    },
+    {
+      "case": "aikd_fake_x_and_true_fixture",
+      "test_node": "tests/test_r23_cross_repo.py::test_p0_06_cross_repo_aikd_true_fixture_and_fake_x_negative",
+      "outcome": "PASSED"
+    },
+    {
+      "case": "aikd_trigger_consumer_tamper",
+      "test_node": "tests/test_r23_cross_repo.py::test_p0_06_aes_consumer_real_ckrs_call_and_consumption_receipt",
+      "outcome": "PASSED"
+    },
+    {
+      "case": "aikd_validator_missing_receipts",
+      "test_node": "tests/test_r23_p0.py::test_p0_06_validator_gate_rejects_missing_generated_receipts",
+      "outcome": "PASSED"
+    },
+    {
+      "case": "orchestrator_effect_gate_required",
+      "test_node": "tests/test_r23_p0.py::test_p0_03_record_result_requires_applied_policy_gated_effect",
+      "outcome": "PASSED"
+    },
+    {
+      "case": "readonly_probe_receipt_tamper",
+      "test_node": "tests/test_r23_p0.py::test_p0_07_readonly_probe_receipt_requires_real_denial",
+      "outcome": "PASSED"
+    },
+    {
+      "case": "p0_7_validator_missing_probe",
+      "test_node": "tests/test_r23_p0.py::test_p0_07_validator_gate_rejects_missing_probe_evidence",
+      "outcome": "PASSED"
+    },
+    {
+      "case": "review_forged_reject_duplicate_replay_unprotected",
+      "test_node": "tests/test_r23_p0.py::test_p0_08_review_gate_accepts_distinct_signed_roles_and_rejects_attacks",
+      "outcome": "PASSED"
+    },
+    {
+      "case": "review_missing_expired_wrong_key_pin_acl",
+      "test_node": "tests/test_r23_p0.py::test_p0_08_review_gate_raw_cng_negative_matrix",
+      "outcome": "PASSED"
+    },
+    {
+      "case": "closure_validate_without_review_not_pass",
+      "test_node": "tests/test_r23_p0.py::test_p0_08_validate_requires_independent_review_and_null_gate_not_pass",
+      "outcome": "PASSED"
+    },
+    {
+      "case": "review_timeout_covers_full_review",
+      "test_node": "tests/test_r23_p0.py::test_p0_08_review_runner_timeout_covers_full_review",
+      "outcome": "PASSED"
+    },
+    {
+      "case": "bootstrap_trust_pin_tamper_and_receipt_tamper_red",
+      "test_node": "tests/test_r23_bootstrap.py::test_p0_08_readiness_green_then_tamper_red",
+      "outcome": "PASSED"
+    },
+    {
+      "case": "bootstrap_logon_rights_and_task_sddl_tamper_red",
+      "test_node": "tests/test_r23_bootstrap.py::test_p0_08_logon_rights_and_task_acl_tamper_are_red",
+      "outcome": "PASSED"
+    },
+    {
+      "case": "doctor_reviewer_gate_tamper_red_fail_closed",
+      "test_node": "tests/test_r23_bootstrap.py::test_p0_08_doctor_reviewer_gate_fails_closed_on_tamper",
+      "outcome": "PASSED"
+    },
+    {
+      "case": "synthetic_secret_key_red_green",
+      "test_node": "tests/test_r23_p0.py::test_p0_09_secret_scanner_red_green_and_no_hardcoded_credential_path",
+      "outcome": "PASSED"
+    },
+    {
+      "case": "doctor_git_error_dirty_tree",
+      "test_node": "tests/test_r23_p0.py::test_p0_09_doctor_git_error_semantics_and_release_gate_dirty",
+      "outcome": "PASSED"
+    },
+    {
+      "case": "tag_mismatch_release_gate",
+      "test_node": "tests/test_r23_p0.py::test_p0_09_release_gate_blocks_tag_mismatch",
+      "outcome": "PASSED"
+    }
+  ],
+  "ok": true,
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false
+}

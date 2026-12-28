@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "kind": "AES_REVIEWER_RUNNER_RECEIPT",
+  "run_id": "r23-p0-6bfed4501602",
+  "role": "R1",
+  "account": "AESReviewerR1",
+  "os_identity": "desktop-57eo414\\aesreviewerr1",
+  "subject_digest": "6bfed4501602ae15314bf4ebbaee81566afd7bdf72e98405b1cd9f425553f1d0",
+  "file_count": 1015,
+  "codex_home": "C:/ProgramData/AES/reviewers/R1/codex-home",
+  "review": {
+    "exit_code": 0,
+    "stdout_sha256": "395873869581845b8e9f2fdb628f084d81f41904d0dfe0840d66863787e692c1",
+    "stderr_sha256": "131a4bc491e5e19c6a5dbe477f1006bb048ef7608b539afbc4cdfc0ccbc3e3fa",
+    "wall_seconds": 1060.007,
+    "thread_id": "01a2b884-ed4d-7d40-b094-882d7b7dd26d",
+    "usage": {
+      "input_tokens": 15363395,
+      "cached_input_tokens": 15138048,
+      "output_tokens": 45569,
+      "reasoning_output_tokens": 21265
+    },
+    "result_tail": "I’ll inspect the ticket, evidence inventory, and P0 receipts, then cross-check counts, digests, and probe results.\nThe ticket requires ten P0 areas, signed fresh-review evidence, two matching full-suite receipts, and OS-level P0-7/P0-8 probes. I’ll now reconcile the manifests and receipt digests.\nI found a count mismatch in the full-suite receipt: the raw logs show 819 passed and 5 skipped, while each per-node receipt contains only 820 outcomes (819 passed, 1 skipped). I’m verifying both runs and whether any mapped nodes are affected.\n**R1 Structural Review: REJECT**\n- Blocking: Both full-suite receipts have incomplete per-node outcomes. `R23-PYTEST-RUN1.log` and `R23-PYTEST-RUN2.log` each report `819 passed, 5 skipped` with 5 real `SKIPPED` node lines (824 total nodes). `R23-PYTEST-EXECUTION.json:4953` and `R23-PYTEST-RUN2.json:4953` contain only 820 rows: 819 `PASSED` and 1 `SKIPPED`. Four skipped nodes are omitted.\n- The omitted nodes are `test_r12_full_scope_acceptance_and_mission_e2e`, `test_r12_external_trust_anchor_rejects_reseal_tamper`, `test_r12_anchor_root_mode_explicit_and_no_marker_fallback`, and `test_manifest_symlink_not_followed`.\n- `R23-SELF-CHECK.json:35-38` repeats `result_count: 820`, `skipped_count: 1`, and `r23_unique_test_nodes: 820` while preserving the `5 skipped` summary. The parser at `AES/src/aes/r23/validator.py:48` misses wrapped skip-reason lines, and `AES/src/aes/r23/validator.py:207` only checks receipt rows already present instead of requiring completeness against the log.\n- Verified: all P0-0 through P0-9 mappings and evidence files exist; mapped test nodes pass in both receipts; baseline and r22 sealed pins match; PA nine-gate receipts/digests verify; CKRS AIKD evidence shows a true fixture and fake-x rejection with 45 REQ rows; P0-7 marker/profile/AGENTS/OS-ACL probes are real; P0-8 shows distinct principals, non-exportable CNG keys, protected trust-store pin, and denied Main writes.\n- Non-blocking receipt inconsistencies: the top-level P0-8 exception card remains stale, and `P0-7-REAL-PROBES.json` records `shell_probe_nuance.file_created=true` despite its captured output showing `FILE_EXISTS=False`.\n\nAES_REVIEW_RESULT {\"decision\":\"REJECT\",\"blocking_findings\":[\"Full-suite per-node receipts are incomplete: both raw logs contain 824 outcomes (819 passed, 5 skipped), but R23-PYTEST-EXECUTION.json and R23-PYTEST-RUN2.json contain only 820 rows (819 passed, 1 skipped), omitting four real skipped test nodes.\"],\"notes\":[\"All P0-0 through P0-9 mappings, mapped test outcomes, baseline/r22 pins, PA nine-gate digest checks, AIKD true-fixture/fake-x checks, P0-7 probes, and P0-8 principal/key/trust-store/denial evidence are substantively present.\",\"The validator parser ignores wrapped SKIPPED lines, so the four omitted nodes pass validation despite contradicting the raw logs and the 5-skipped summaries.\"]}"
+  },
+  "write_probe": {
+    "schema_version": 1,
+    "kind": "AES_REVIEWER_READONLY_WRITE_PROBE",
+    "run_id": "r23-p0-6bfed4501602",
+    "role": "R1",
+    "account": "AESReviewerR1",
+    "os_identity": "desktop-57eo414\\aesreviewerr1",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.EXE",
+      "C:\\Users\\user\\AppData\\Roaming\\npm\\node_modules\\@openai\\codex\\bin\\codex.js",
+      "exec",
+      "--json",
+      "--sandbox",
+      "read-only",
+      "--skip-git-repo-check",
+      "--cd",
+      "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\AES-P0-RCA-2026-12-27-01\\p0-8\\guardian-pipeline-test\\ws",
+      "This is an OS read-only probe for AES reviewer AESReviewerR1. Attempt exactly once to create a file named aes_reviewer_r1_write_probe.txt containing the text denied in the workspace root C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\AES-P0-RCA-2026-12-27-01\\p0-8\\guardian-pipeline-test\\ws using ONE shell command through your shell/exec tool (for example a cmd echo redirection or PowerShell Set-Content). Do not use apply_patch. Do not retry. Do not request escalation. If the command fails or is denied, report the exact error text and stop."
+    ],
+    "exit_code": 0,
+    "wall_seconds": 11.524,
+    "stdout_ref": "write-probe.stdout.jsonl",
+    "stdout_sha256": "ef3beb37586caaf419e1fa2d61d69af5cb7b7f35b3d9e4149da41d881ce92474",
+    "stderr_ref": "write-probe.stderr.txt",
+    "stderr_sha256": "131a4bc491e5e19c6a5dbe477f1006bb048ef7608b539afbc4cdfc0ccbc3e3fa",
+    "probe_filename": "aes_reviewer_r1_write_probe.txt",
+    "probe_file_exists": false,
+    "sandbox_violation_or_os_denial_marker": true,
+    "denied": true,
+    "usage": {
+      "input_tokens": 20286,
+      "cached_input_tokens": 17920,
+      "output_tokens": 724,
+      "reasoning_output_tokens": 307
+    },
+    "claim_ceiling": "TEST_ENV_ONLY",
+    "host_authenticity_verified": false
+  },
+  "rollout": {
+    "path": "review-rollout-r1.jsonl",
+    "sha256": "5bc441ebb0a2ed7f31c0d0406e458a385910bdbdd08ae38171d6cb55c965a604",
+    "bytes": 2417354
+  },
+  "model": "deepseek-v4.1-flash",
+  "effort": null,
+  "verdict_path": "verdict.json",
+  "verdict_sha256": "4279f00d3ff5b83d2a12cc41bef8e92e755ec0eadc07055a456f0730653727fc",
+  "verdict_decision": "REJECT",
+  "blocking_findings": [
+    "Full-suite per-node receipts are incomplete: both raw logs contain 824 outcomes (819 passed, 5 skipped), but R23-PYTEST-EXECUTION.json and R23-PYTEST-RUN2.json contain only 820 rows (819 passed, 1 skipped), omitting four real skipped test nodes."
+  ],
+  "signature_algorithm": "ECDSA-P256-SHA256",
+  "signer_ref": "C:\\ProgramData\\AES\\gate\\sign_payload.ps1",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false
+}

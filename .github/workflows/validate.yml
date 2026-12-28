@@ -20,7 +20,10 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.11"
-      - name: Verify delivery manifest before dependency checkout
+      # Historical r20 CKRS archive pin remains sealed at
+      # 72b71c89099efd509ce9dae0b5df08479fba44d8a6d09b00c1661059a1a77692;
+      # the additive r23 dependency below carries its own hash pin.
+      - name: Verify delivery manifest (r23) before dependency checkout
         env:
           PYTHONPATH: src
         run: python -B -m aes verify-manifest --manifest DELIVERY-MANIFEST.json --run-dir .
@@ -30,8 +33,8 @@ jobs:
           set -euo pipefail
           mkdir -p .deps/AES-CKRS/plugin-dist/ckrs
           curl -fsSL -o .deps/ckrs-0.9.0-skills-plugin.zip \
-            https://github.com/shw097-team/AES/releases/download/v1.1.2/ckrs-0.9.0-skills-plugin.zip
-          echo "72b71c89099efd509ce9dae0b5df08479fba44d8a6d09b00c1661059a1a77692  .deps/ckrs-0.9.0-skills-plugin.zip" | sha256sum -c -
+            https://raw.githubusercontent.com/shw097-team/AES/main/AES-CKRS/releases/r23-20261227/ckrs-0.9.0-skills-plugin.zip
+          echo "29ae437a0634428d787e2643b34a2f364892e894908d8846dd502dca8ec10c36  .deps/ckrs-0.9.0-skills-plugin.zip" | sha256sum -c -
           unzip -q -o .deps/ckrs-0.9.0-skills-plugin.zip -d .deps/AES-CKRS/plugin-dist/ckrs
       - name: Install hash-locked test runner
         run: python -m pip install --require-hashes -r requirements-aes-ci.lock
@@ -43,6 +46,11 @@ jobs:
           python -B -m pytest -q -p no:cacheprovider
           python -B -m aes version
           python -B -m aes doctor --ckrs-root "$AES_CKRS_TEST_ROOT/plugin-dist/ckrs"
+          python -B -m aes r23 validate
+      - name: Secret scan gate
+        env:
+          PYTHONPATH: src
+        run: python -B scripts/secret_scan.py --root . --out evidence/r23/security/secret-scan.json
       - name: Evidence scope
         if: always()
         run: echo "TEST_ENV_ONLY contract/repo integration; not native attestation or J5"

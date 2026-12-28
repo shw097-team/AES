@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "kind": "AES_R23_LOCAL_RUNTIME_REQUIREMENTS",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "single_runtime": {
+    "python_executable": "C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1221-1159-0_26.1221.1159.0_x64__3k8sg7r9htsxt\\dependencies\\python\\python.exe",
+    "python_version": "3.12.16",
+    "python_requirement": ">=3.11",
+    "pytest_version": "9.1.1",
+    "jsonschema_version": "4.26.0",
+    "jsonschema_dependency_path": "construction/AES-P0-RCA-2026-12-27-01/deps",
+    "cryptography_version": "51.0.1",
+    "path_python_assumed": false,
+    "note": "Scripts use the declared runtime executable or $AES_PYTHON; bootstrap docs do not assume python is on PATH."
+  },
+  "ci_lock": "requirements-aes-ci.lock",
+  "pyproject": "pyproject.toml",
+  "runtime_bindings": "core/runtime-bindings.json",
+  "reviewer_gate_bootstrap": {
+    "entry": "aes bootstrap-reviewers",
+    "package_dir": "runtime/bootstrap",
+    "doctor_check": "reviewer_gate",
+    "doctor_required_paths": [
+      "bootstrap/common.ps1",
+      "bootstrap/01_accounts_acls.ps1",
+      "bootstrap/02_scheduler_keys_trust.ps1",
+      "bootstrap/03_readiness_and_isolation.ps1",
+      "bootstrap/04_remove_reviewers.ps1",
+      "bootstrap/bootstrap-reviewers.ps1",
+      "bootstrap/keygen_reviewer.ps1",
+      "bootstrap/sign_payload.ps1",
+      "bootstrap/reviewer_task.ps1",
+      "bootstrap/run_review_gate.ps1",
+      "bootstrap/review_runner.py",
+      "bootstrap/build_trust_store.py",
+      "bootstrap/readiness_tool.py"
+    ],
+    "single_uac_elevation": true,
+    "idempotent": true,
+    "credential_mode": "Password",
+    "password_plaintext_written_to_disk": false,
+    "account_and_key_material": "LOCAL_MACHINE_ONLY_NOT_COPYABLE",
+    "remove_entry": "aes bootstrap-reviewers --remove (--confirm-remove after Owner approval)"
+  }
+}

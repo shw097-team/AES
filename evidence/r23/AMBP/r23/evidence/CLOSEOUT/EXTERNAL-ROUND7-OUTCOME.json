@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "kind": "AES_EXTERNAL_ROUND_OUTCOME_TIMEOUT_PARTIAL",
+  "run_id": "r23-p0-e087072ecafb",
+  "subject_digest": "e087072ecafb4285c9ac5a385cbf395512979b7dff0a9a2f72d95a938ce0caf4",
+  "frozen_file_count": 1020,
+  "trigger_started_at": "2026-12-28T11:01:14Z",
+  "guardian_started_at": "2026-12-28T11:01:15Z",
+  "gate_started_at": "2026-12-28T11:01:17Z",
+  "guardian_task_execution_limit_minutes": 45,
+  "gate_per_role_timeout_seconds": 1800,
+  "guardian_result_path": "C:/ProgramData/AES/audit/guardian-result-r23-p0-e087072ecafb.json",
+  "guardian_result_present": false,
+  "gate_receipt_path": "C:/ProgramData/AES/audit/review-gate-r23-p0-e087072ecafb.json",
+  "gate_receipt_present": false,
+  "gate_log_path": "C:/ProgramData/AES/audit/review-gate-r23-p0-e087072ecafb.log",
+  "gate_log_tail": [
+    "[2026-12-28T11:01:17.0399551Z] GATE_BEGIN run_id=r23-p0-e087072ecafb subject=e087072ecafb4285c9ac5a385cbf395512979b7dff0a9a2f72d95a938ce0caf4",
+    "[2026-12-28T11:01:17.0814104Z] TRIGGER_BEGIN role=R1",
+    "[2026-12-28T11:01:17.5277570Z] PIPE_CONNECTED role=R1",
+    "[2026-12-28T11:01:17.5431870Z] API_KEY_INJECTED role=R1",
+    "[2026-12-28T11:31:19.3392900Z] ROLE_INVALID role=R1 error=RUNNER_RECEIPT_MISSING_OR_TIMEOUT",
+    "[2026-12-28T11:31:19.3645414Z] TRIGGER_BEGIN role=R2",
+    "[2026-12-28T11:31:19.8424963Z] PIPE_CONNECTED role=R2",
+    "[2026-12-28T11:31:19.8507465Z] API_KEY_INJECTED role=R2"
+  ],
+  "r1": {
+    "gate_status": "ROLE_INVALID",
+    "error": "RUNNER_RECEIPT_MISSING_OR_TIMEOUT",
+    "gate_timeout_seconds": 1800,
+    "signed_verdict_captured": false
+  },
+  "r2": {
+    "gate_started_at": "2026-12-28T11:31:19Z",
+    "raw_stream_completed_at": "2026-12-28T11:46:36Z",
+    "raw_stream_copy": "construction/AES-P0-RCA-2026-12-27-01/round3/EXTERNAL-ROUND7-R2-RAW.stdout.jsonl",
+    "raw_stream_sha256": "971bba72ba5cd000d454fa0d23bb8b6a9c57561b1cdeb8daedca07061a03f95a",
+    "raw_stream_bytes": 3501015,
+    "raw_result_copy": "construction/AES-P0-RCA-2026-12-27-01/round3/EXTERNAL-ROUND7-R2-RAW-RESULT.json",
+    "raw_decision": "REJECT",
+    "raw_blocking_findings_count": 3,
+    "raw_reviewer_notes": [
+      "Other reviewed areas checked in prior read-only inspection: baseline/seals and test stability, P0-4/P0-5/P0-7 evidence, P0-8 distinct R1/R2 principals and keys, trust-store/output ACL denials, and P0-9 cache/secret checks appear consistent at TEST_ENV_ONLY.",
+      "No repository files were modified; review was read-only."
+    ],
+    "signed_verdict_captured": false,
+    "raw_stream_usage": {
+      "input_tokens": 5237605,
+      "cached_input_tokens": 4688640,
+      "output_tokens": 58378,
+      "reasoning_output_tokens": 28159,
+      "review_tokens": 5295983
+    }
+  },
+  "mechanism": "SYSTEM guardian task was terminated at its PT45M execution limit before sequential R1 (30m gate timeout) + R2 completed; R2 reviewer raw stream nevertheless completed and returned REJECT on P0-6 anti-template coverage. This is recorded as mechanism timeout + unsigned external finding, not a formal signed ACCEPT/REJECT gate verdict.",
+  "classification": {
+    "label": "PROOF_STRICTNESS_RESIDUAL",
+    "reason": "R2 finding concerns P0-6 anti-template duplication-degree coverage and missing historical 56-capsule regression negative; it alleges no forged ACCEPT, no identity forgery, no reviewed-ledger rewrite, no trust-root compromise, and no closure-gate fail-open. Recorded verbatim as residual under Owner convergence/private-enough standard; no re-freeze or new full run under the Owner directive.",
+    "classification_authority_note": "R2 raw stream did not provide a formal classification field; this label is a transparent operational recording, not a self-granted waiver of trust-root defects."
+  },
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false
+}

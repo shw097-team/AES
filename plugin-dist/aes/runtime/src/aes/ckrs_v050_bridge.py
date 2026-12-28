@@ -19,7 +19,7 @@ from .orchestration import AESError, SHA64, canonical_digest, utcnow
 
 
 CKRS_VERSION = "0.9.0"
-CKRS_PLUGIN_TREE = "7ed12f868107d82673d44a333c0cb4d9a499a3e1efd0271f8bdeaf365e2236aa"
+CKRS_PLUGIN_TREE = "61aad57f15034e309544cf7e45561e2d189e0d93841e4ff772f9e55826f5a4ee"
 REQUIRED_DONE_NODES = ("O0", "O1", "O2", "O3", "O4", "O5", "O7", "O8")
 
 

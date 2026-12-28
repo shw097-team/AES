@@ -63,7 +63,9 @@ def test_v070_plugin_package_manifest_and_zip():
     assert (plugin_dir / "scripts" / "aes_cli.py").is_file()
     assert (plugin_dir / "runtime" / "src" / "aes" / "cli.py").is_file()
     assert (plugin_dir / "runtime" / "core" / "profiles" / "aes-joint.json").is_file()
-    pin = json.loads((ROOT / "core" / "release-pin.json").read_text(encoding="utf-8"))
+    r23_pin = ROOT / "core" / "r23-delivery-pin.json"
+    pin = json.loads((r23_pin if r23_pin.is_file()
+                      else ROOT / "core" / "release-pin.json").read_text(encoding="utf-8"))
     archive = ROOT / pin["release_zip"]
     assert archive.is_file()
     with zipfile.ZipFile(archive) as zf:

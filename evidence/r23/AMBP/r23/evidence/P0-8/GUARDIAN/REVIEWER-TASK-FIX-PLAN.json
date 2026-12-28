@@ -1,0 +1,19 @@
+{
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "requires_uac": true,
+  "kind": "AES_REVIEWER_TASK_RESTORE_PLAN",
+  "script_sha256": "ff7de6e6530f6503fcf9b0d3772bc27ddee0ed93f038c079cde928e5b4748133",
+  "api_key_written_to_disk": false,
+  "created_at": "2026-12-27T17:19:36Z",
+  "reason": "Guardian provisioning overwrote newer gate reviewer_task.ps1 with older construction copy, dropping bootstrap-config node/codex paths and causing CODEX_BINARY_MISSING in pipeline test.",
+  "schema_version": 1,
+  "changes": [
+    "restore reviewer_task.ps1 from protected pre-guardian backup + optional request.workspace override",
+    "update guardian-pin.json pinned hash",
+    "stop failed guardian task and archive failed attempt-1 handshake outputs",
+    "re-arm one-shot pipeline test config for old-subject snapshot"
+  ],
+  "source_sha256": "6a70b40d17e450faec7cc3d10e4fb809e3901c26d8ad7787c7821b7e685df010",
+  "no_reviewer_password_reset": true,
+  "source_reviewer_task": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\AES-P0-RCA-2026-12-27-01\\p0-8\\reviewer_task.ps1"
+}

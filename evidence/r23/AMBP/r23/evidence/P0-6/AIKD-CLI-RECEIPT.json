@@ -1,0 +1,704 @@
+{
+  "ok": true,
+  "kind": "AIKDPreviewReceipt",
+  "result": {
+    "schema_version": 1,
+    "kind": "AIKDRuntimeResult",
+    "command": "aikd-preview",
+    "runtime_version": "r2p8-aikd-1",
+    "deterministic": true,
+    "input_digest": "e2831a67137a2d590c77490503f75dd9c29d60657be7ff3b4532a0b645f9145f",
+    "domain": "open-protocol-spec",
+    "status": "PASS_STRUCTURAL_CONTRACT",
+    "partial_preview": false,
+    "structural_contract_passed": true,
+    "replacement_claim_allowed": false,
+    "claim_ceiling": "LOCAL_STRUCTURAL_CONTRACT_ONLY_NOT_REPLACEMENT_OR_QUALIFICATION",
+    "denominator_manifest_digest": "25ed05f25c92c02ea61135923dabc6507ed1cb97a44dd92f9fd44b5f7314f79a",
+    "denominator_locked": true,
+    "replacement": {
+      "status": "PASS_STRUCTURAL_CONTRACT",
+      "decision": "PASS_STRUCTURAL_CONTRACT",
+      "allowed": true,
+      "structural_contract_passed": true,
+      "replacement_claim_allowed": false,
+      "formal_replacement_claim_allowed": false,
+      "threshold": 0.9,
+      "threshold_basis": "HISTORICAL_CANDIDATE_NOT_OWNER_APPROVED_FOR_NEW_SCOPE",
+      "gates": {
+        "sources_complete": true,
+        "semantic_coverage_complete": true,
+        "body_coverage_complete": true,
+        "doc00_complete": true,
+        "eee_boundary_protected": true,
+        "routes_valid": true,
+        "capsules_and_prose_complete": true,
+        "evidence_bound": true,
+        "model_persona_boundary_ok": true,
+        "nrtv_signed_threshold_met": true,
+        "capsules_non_template": true,
+        "denominator_locked": true
+      },
+      "failed_gates": [],
+      "blocking_reasons": [],
+      "hard_violations": [],
+      "claim_ceiling": "LOCAL_STRUCTURAL_CONTRACT_ONLY_NOT_REPLACEMENT_OR_QUALIFICATION",
+      "independent_evaluator_required": true
+    },
+    "doc00": {
+      "status": "COMPLETE",
+      "terms_count": 2,
+      "complete_count": 2,
+      "adjudicated_count": 2,
+      "conflicts": [],
+      "rename_map": {
+        "alpha-token": "token-7319",
+        "beta-key": "key-8420"
+      },
+      "terms": [
+        {
+          "term": "token-7319",
+          "original_design_motivation": "freshness vs identity",
+          "source_semantic_axis": "short-lived credential",
+          "engineering_projection": "opaque validated value",
+          "anti_flattening_rule": "do not reduce to password",
+          "non_definition": "not persistent identity",
+          "locator": "file:a.md:1",
+          "version": "v1",
+          "owner_adjudication": "Owner adjudicated",
+          "aliases": [
+            "alpha-token"
+          ],
+          "renamed_from": [],
+          "adjudicated": true,
+          "missing_fields": [],
+          "status": "COMPLETE"
+        },
+        {
+          "term": "key-8420",
+          "original_design_motivation": "one-time use",
+          "source_semantic_axis": "single-use capability",
+          "engineering_projection": "expiring key",
+          "anti_flattening_rule": "do not treat as reusable token",
+          "non_definition": "not a password",
+          "locator": "file:b.md:1",
+          "version": "v1",
+          "owner_adjudication": "Owner adjudicated",
+          "aliases": [
+            "beta-key"
+          ],
+          "renamed_from": [],
+          "adjudicated": true,
+          "missing_fields": [],
+          "status": "COMPLETE"
+        }
+      ]
+    },
+    "eee_boundary": {
+      "status": "PROTECTED",
+      "count": 2,
+      "protected_count": 2,
+      "violations": [],
+      "entries": [
+        {
+          "id": "EEE-1",
+          "title": "Token validation",
+          "level": "EEE",
+          "protected": true,
+          "locator": "file:a.md:1",
+          "components": {
+            "definition": "token definition",
+            "mechanism": "validation mechanism",
+            "workflow": "check then accept",
+            "example": "valid token",
+            "risk": "stale token"
+          },
+          "missing_components": [],
+          "violations": [],
+          "status": "PROTECTED"
+        },
+        {
+          "id": "EEE-2",
+          "title": "Key expiry",
+          "level": "EEE",
+          "protected": true,
+          "locator": "file:b.md:1",
+          "components": {
+            "definition": "key expiry definition",
+            "mechanism": "expiry mechanism",
+            "workflow": "expire after one use",
+            "example": "expired key rejected",
+            "risk": "reused key"
+          },
+          "missing_components": [],
+          "violations": [],
+          "status": "PROTECTED"
+        }
+      ]
+    },
+    "routes": [
+      {
+        "route": "DESIGN",
+        "count": 1,
+        "cluster_ids": [
+          "c1"
+        ],
+        "purpose": "terminology/DOC-00 and master blueprint"
+      },
+      {
+        "route": "IMPORT",
+        "count": 0,
+        "cluster_ids": [],
+        "purpose": "source batch import/sanitization"
+      },
+      {
+        "route": "SEARCH_ONLY",
+        "count": 1,
+        "cluster_ids": [
+          "c2"
+        ],
+        "purpose": "query/readback only, no rewrite"
+      },
+      {
+        "route": "EVAL",
+        "count": 0,
+        "cluster_ids": [],
+        "purpose": "independent evaluation only"
+      },
+      {
+        "route": "DRIFT_PROBE",
+        "count": 0,
+        "cluster_ids": [],
+        "purpose": "cross-generation semantic drift probe"
+      }
+    ],
+    "clusters": [
+      {
+        "cluster_id": "c1",
+        "route": "DESIGN",
+        "route_ok": true,
+        "adopted": true,
+        "capsule": {
+          "definition": "token validation definition",
+          "mechanism": "cryptographic check",
+          "workflow": "validate then accept",
+          "example": "valid token",
+          "risk": "replay",
+          "route_out": "none",
+          "interface": "validator",
+          "evolution": "v1"
+        },
+        "capsule_missing_fields": [],
+        "capsule_complete": true,
+        "prose_slots": [
+          {
+            "slot": "source_scope",
+            "status": "PRESENT",
+            "text": "section one",
+            "missing_reason": null
+          },
+          {
+            "slot": "concepts",
+            "status": "PRESENT",
+            "text": "concept-one",
+            "missing_reason": null
+          },
+          {
+            "slot": "motivation",
+            "status": "PRESENT",
+            "text": "prevent replay-one",
+            "missing_reason": null
+          },
+          {
+            "slot": "mechanism",
+            "status": "PRESENT",
+            "text": "validation gate-one",
+            "missing_reason": null
+          },
+          {
+            "slot": "module",
+            "status": "PRESENT",
+            "text": "validator-one",
+            "missing_reason": null
+          },
+          {
+            "slot": "sop",
+            "status": "PRESENT",
+            "text": "check then accept-one",
+            "missing_reason": null
+          },
+          {
+            "slot": "technology",
+            "status": "PRESENT",
+            "text": "protocol-one",
+            "missing_reason": null
+          },
+          {
+            "slot": "cases",
+            "status": "PRESENT",
+            "text": "valid case-one",
+            "missing_reason": null
+          },
+          {
+            "slot": "counter_cases",
+            "status": "PRESENT",
+            "text": "reject replay-one",
+            "missing_reason": null
+          },
+          {
+            "slot": "risks",
+            "status": "PRESENT",
+            "text": "replay risk-one",
+            "missing_reason": null
+          },
+          {
+            "slot": "interfaces",
+            "status": "PRESENT",
+            "text": "validator interface-one",
+            "missing_reason": null
+          },
+          {
+            "slot": "ai_summary",
+            "status": "PRESENT",
+            "text": "summary one",
+            "missing_reason": null
+          }
+        ],
+        "slots_present": 12,
+        "slots_missing_count": 0,
+        "slots_missing": [],
+        "evidence": [
+          {
+            "source_id": "s1",
+            "locator": "file:a.md:1",
+            "quote": "ALPHA token 7319 MUST be validated before use.",
+            "quote_sha256": "3d73a8feb81d2f966aaa99672fe49d1581b8a88ca4696fd8f746e269e29b79e5",
+            "confidence": 0.9,
+            "status": "VALID",
+            "errors": []
+          }
+        ],
+        "evidence_errors": [],
+        "evidence_ok": true,
+        "template_fingerprint": "80d0f58e65473a51f32006c3659de00dc6baa6adaaa00bc89cc07d02f12e2784",
+        "template_violations": [],
+        "status": "COMPLETE",
+        "complete": true
+      },
+      {
+        "cluster_id": "c2",
+        "route": "SEARCH_ONLY",
+        "route_ok": true,
+        "adopted": true,
+        "capsule": {
+          "definition": "key expiry definition",
+          "mechanism": "single-use expiry",
+          "workflow": "use once then expire",
+          "example": "valid key",
+          "risk": "reused key",
+          "route_out": "none",
+          "interface": "expiry gate",
+          "evolution": "v1"
+        },
+        "capsule_missing_fields": [],
+        "capsule_complete": true,
+        "prose_slots": [
+          {
+            "slot": "source_scope",
+            "status": "PRESENT",
+            "text": "section two",
+            "missing_reason": null
+          },
+          {
+            "slot": "concepts",
+            "status": "PRESENT",
+            "text": "concept-two",
+            "missing_reason": null
+          },
+          {
+            "slot": "motivation",
+            "status": "PRESENT",
+            "text": "prevent replay-two",
+            "missing_reason": null
+          },
+          {
+            "slot": "mechanism",
+            "status": "PRESENT",
+            "text": "validation gate-two",
+            "missing_reason": null
+          },
+          {
+            "slot": "module",
+            "status": "PRESENT",
+            "text": "validator-two",
+            "missing_reason": null
+          },
+          {
+            "slot": "sop",
+            "status": "PRESENT",
+            "text": "check then accept-two",
+            "missing_reason": null
+          },
+          {
+            "slot": "technology",
+            "status": "PRESENT",
+            "text": "protocol-two",
+            "missing_reason": null
+          },
+          {
+            "slot": "cases",
+            "status": "PRESENT",
+            "text": "valid case-two",
+            "missing_reason": null
+          },
+          {
+            "slot": "counter_cases",
+            "status": "PRESENT",
+            "text": "reject replay-two",
+            "missing_reason": null
+          },
+          {
+            "slot": "risks",
+            "status": "PRESENT",
+            "text": "replay risk-two",
+            "missing_reason": null
+          },
+          {
+            "slot": "interfaces",
+            "status": "PRESENT",
+            "text": "validator interface-two",
+            "missing_reason": null
+          },
+          {
+            "slot": "ai_summary",
+            "status": "PRESENT",
+            "text": "summary two",
+            "missing_reason": null
+          }
+        ],
+        "slots_present": 12,
+        "slots_missing_count": 0,
+        "slots_missing": [],
+        "evidence": [
+          {
+            "source_id": "s2",
+            "locator": "file:b.md:1",
+            "quote": "BETA key 8420 MUST expire after one use.",
+            "quote_sha256": "26b8fbfeface41fb91a41972edf090b3ca8794da4ecda22265bf3382f8add77d",
+            "confidence": 0.9,
+            "status": "VALID",
+            "errors": []
+          }
+        ],
+        "evidence_errors": [],
+        "evidence_ok": true,
+        "template_fingerprint": "9a37d9c07665e5bebc066ea0a4d31387ead778d3f91c7bc1e7b26bdb80f62516",
+        "template_violations": [],
+        "status": "COMPLETE",
+        "complete": true
+      }
+    ],
+    "capsules_and_prose": [
+      {
+        "cluster_id": "c1",
+        "route": "DESIGN",
+        "adopted": true,
+        "capsule": {
+          "definition": "token validation definition",
+          "mechanism": "cryptographic check",
+          "workflow": "validate then accept",
+          "example": "valid token",
+          "risk": "replay",
+          "route_out": "none",
+          "interface": "validator",
+          "evolution": "v1"
+        },
+        "capsule_complete": true,
+        "prose_slots": [
+          {
+            "slot": "source_scope",
+            "status": "PRESENT",
+            "text": "section one",
+            "missing_reason": null
+          },
+          {
+            "slot": "concepts",
+            "status": "PRESENT",
+            "text": "concept-one",
+            "missing_reason": null
+          },
+          {
+            "slot": "motivation",
+            "status": "PRESENT",
+            "text": "prevent replay-one",
+            "missing_reason": null
+          },
+          {
+            "slot": "mechanism",
+            "status": "PRESENT",
+            "text": "validation gate-one",
+            "missing_reason": null
+          },
+          {
+            "slot": "module",
+            "status": "PRESENT",
+            "text": "validator-one",
+            "missing_reason": null
+          },
+          {
+            "slot": "sop",
+            "status": "PRESENT",
+            "text": "check then accept-one",
+            "missing_reason": null
+          },
+          {
+            "slot": "technology",
+            "status": "PRESENT",
+            "text": "protocol-one",
+            "missing_reason": null
+          },
+          {
+            "slot": "cases",
+            "status": "PRESENT",
+            "text": "valid case-one",
+            "missing_reason": null
+          },
+          {
+            "slot": "counter_cases",
+            "status": "PRESENT",
+            "text": "reject replay-one",
+            "missing_reason": null
+          },
+          {
+            "slot": "risks",
+            "status": "PRESENT",
+            "text": "replay risk-one",
+            "missing_reason": null
+          },
+          {
+            "slot": "interfaces",
+            "status": "PRESENT",
+            "text": "validator interface-one",
+            "missing_reason": null
+          },
+          {
+            "slot": "ai_summary",
+            "status": "PRESENT",
+            "text": "summary one",
+            "missing_reason": null
+          }
+        ],
+        "slots_missing_count": 0,
+        "evidence": [
+          {
+            "source_id": "s1",
+            "locator": "file:a.md:1",
+            "quote": "ALPHA token 7319 MUST be validated before use.",
+            "quote_sha256": "3d73a8feb81d2f966aaa99672fe49d1581b8a88ca4696fd8f746e269e29b79e5",
+            "confidence": 0.9,
+            "status": "VALID",
+            "errors": []
+          }
+        ],
+        "evidence_ok": true,
+        "status": "COMPLETE"
+      },
+      {
+        "cluster_id": "c2",
+        "route": "SEARCH_ONLY",
+        "adopted": true,
+        "capsule": {
+          "definition": "key expiry definition",
+          "mechanism": "single-use expiry",
+          "workflow": "use once then expire",
+          "example": "valid key",
+          "risk": "reused key",
+          "route_out": "none",
+          "interface": "expiry gate",
+          "evolution": "v1"
+        },
+        "capsule_complete": true,
+        "prose_slots": [
+          {
+            "slot": "source_scope",
+            "status": "PRESENT",
+            "text": "section two",
+            "missing_reason": null
+          },
+          {
+            "slot": "concepts",
+            "status": "PRESENT",
+            "text": "concept-two",
+            "missing_reason": null
+          },
+          {
+            "slot": "motivation",
+            "status": "PRESENT",
+            "text": "prevent replay-two",
+            "missing_reason": null
+          },
+          {
+            "slot": "mechanism",
+            "status": "PRESENT",
+            "text": "validation gate-two",
+            "missing_reason": null
+          },
+          {
+            "slot": "module",
+            "status": "PRESENT",
+            "text": "validator-two",
+            "missing_reason": null
+          },
+          {
+            "slot": "sop",
+            "status": "PRESENT",
+            "text": "check then accept-two",
+            "missing_reason": null
+          },
+          {
+            "slot": "technology",
+            "status": "PRESENT",
+            "text": "protocol-two",
+            "missing_reason": null
+          },
+          {
+            "slot": "cases",
+            "status": "PRESENT",
+            "text": "valid case-two",
+            "missing_reason": null
+          },
+          {
+            "slot": "counter_cases",
+            "status": "PRESENT",
+            "text": "reject replay-two",
+            "missing_reason": null
+          },
+          {
+            "slot": "risks",
+            "status": "PRESENT",
+            "text": "replay risk-two",
+            "missing_reason": null
+          },
+          {
+            "slot": "interfaces",
+            "status": "PRESENT",
+            "text": "validator interface-two",
+            "missing_reason": null
+          },
+          {
+            "slot": "ai_summary",
+            "status": "PRESENT",
+            "text": "summary two",
+            "missing_reason": null
+          }
+        ],
+        "slots_missing_count": 0,
+        "evidence": [
+          {
+            "source_id": "s2",
+            "locator": "file:b.md:1",
+            "quote": "BETA key 8420 MUST expire after one use.",
+            "quote_sha256": "26b8fbfeface41fb91a41972edf090b3ca8794da4ecda22265bf3382f8add77d",
+            "confidence": 0.9,
+            "status": "VALID",
+            "errors": []
+          }
+        ],
+        "evidence_ok": true,
+        "status": "COMPLETE"
+      }
+    ],
+    "template_violations": [],
+    "denominator_issues": [],
+    "coverage": {
+      "source": {
+        "numerator": 2,
+        "denominator": 2,
+        "ratio": 1.0,
+        "denominator_zero": false,
+        "complete": true,
+        "incomplete_source_ids": []
+      },
+      "semantic": {
+        "numerator": 2,
+        "denominator": 2,
+        "ratio": 1.0,
+        "denominator_zero": false,
+        "complete": true,
+        "missing_cluster_ids": []
+      },
+      "body": {
+        "numerator": 24,
+        "denominator": 24,
+        "ratio": 1.0,
+        "denominator_zero": false,
+        "complete": true,
+        "missing_slots_sample": []
+      },
+      "denominator_notes": {
+        "source": "one row per declared source record",
+        "semantic": "one row per adopted cluster capsule+evidence pair",
+        "body": "12 slots per adopted cluster",
+        "separate_denominators": true
+      }
+    },
+    "model_persona_boundary": {
+      "uses_model_distillation": false,
+      "uses_persona_distillation": false,
+      "status": "NOT_APPLICABLE",
+      "consent": null,
+      "violations": [],
+      "training_performed": false,
+      "model_training_performed": false,
+      "persona_mimicry_performed": false,
+      "historical_boundary": "Model/persona distillation remains a historical first-class concern retained as a boundary; runtime performs no training or mimicry and requires explicit consent fields if declared."
+    },
+    "nrtv": {
+      "status": "EXTERNAL_VERDICT_BOUND_THRESHOLD_MET",
+      "verdict_present": true,
+      "signature_present": true,
+      "signature_status": "EXTERNAL_SIGNATURE_BOUND_UNVERIFIED_LOCALLY",
+      "local_unverified": false,
+      "cryptographic_verification": "NOT_PERFORMED_LOCAL_NO_TRUST_ROOT",
+      "verdict_digest": "a7b4ec8a8b32d4fc475525dbe6ecff93f4c768d23faf1d51dc67e04e161007f1",
+      "signature_subject_sha256": "a7b4ec8a8b32d4fc475525dbe6ecff93f4c768d23faf1d51dc67e04e161007f1",
+      "signature_binding_ok": true,
+      "closed_book_correct_rate": 0.95,
+      "score_basis": "DECLARED_RATE",
+      "critical_omissions": 0,
+      "blinded": true,
+      "closed_book": true,
+      "frozen_target": true,
+      "evaluator": "independent-eval-evidence",
+      "threshold": 0.9,
+      "gate_pass": true,
+      "gate_reasons": [],
+      "blocks_runtime": false
+    },
+    "issues": [],
+    "issues_truncated": false,
+    "limitations": [
+      "Deterministic structural contract runtime; not external semantic truth or formal qualification.",
+      "NRTV verdict/score is caller-supplied only; runtime never fabricates model scores and cannot cryptographically verify external signatures without a configured trust root.",
+      "Unsigned NRTV is explicitly local-unverified and is never sufficient for replacement.",
+      "Historical model/persona distillation boundary retained; runtime performs no model training or persona mimicry.",
+      "Replacement threshold 0.9 is a historical candidate; formal scope approval remains with independent/Owner process.",
+      "Non-AIKD corpora are supported without injecting AIKD-specific vocabulary."
+    ]
+  },
+  "artifacts": [
+    {
+      "name": "AIKD-RESULT.json",
+      "sha256": "799e11e3db1fa6f1414f631cfba048556160c3f4e82f5577c1f0fefbdc0cafa3"
+    },
+    {
+      "name": "AIKD-COVERAGE.json",
+      "sha256": "52a2155416d1f1ae269c528c09e9346baf4efd1f730a367470ac4f473bb4ae13"
+    },
+    {
+      "name": "AIKD-OPEN.md",
+      "sha256": "2cc25e2bd46167ef3ffe8ef3705bd6f4241dbcf17f07314b54d82bef67bf9335"
+    }
+  ],
+  "claim_ceiling": "LOCAL_STRUCTURAL_CONTRACT_ONLY_NOT_REPLACEMENT_OR_QUALIFICATION"
+}

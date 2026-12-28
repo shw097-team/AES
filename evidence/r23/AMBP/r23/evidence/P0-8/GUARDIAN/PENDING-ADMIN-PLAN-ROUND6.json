@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "kind": "AES_PROTECTED_COMPONENTS_CONSOLIDATED_ADMIN_PLAN",
+  "mode": "SINGLE_UAC_CONSOLIDATED",
+  "created_at": "2026-12-28T03:01:31Z",
+  "based_on_reconciliation": {
+    "path": "C:/Projects/Agent_Workspace/AES_Workspace/construction/AES-P0-RCA-2026-12-27-01/p0-8/guardian-provisioning/PROTECTED-COMPONENT-RECONCILIATION.json",
+    "sha256": "fe9265a22c2f0afcf563e9264334dd9e23f4f18623b9ad8de62af2813ca9105a",
+    "pending_count": 2
+  },
+  "admin_script": {
+    "path": "C:/Projects/Agent_Workspace/AES_Workspace/construction/AES-P0-RCA-2026-12-27-01/scripts/apply_protected_components_admin.ps1",
+    "sha256": "8585e0cb481f956e65ac9bf14db73f3eb439a5dd066ac140c024055bc814c7ff"
+  },
+  "pending_items": [
+    {
+      "type": "SYNC_PROTECTED_FILE",
+      "component": "review_runner.py",
+      "source": "C:/Projects/Agent_Workspace/AES_Workspace/AES/bootstrap/review_runner.py",
+      "target": "C:/ProgramData/AES/gate/review_runner.py",
+      "expected_sha256": "17effedc08c704d1d8dea708c2d4375bc483a3bed5bc22e3477a9cadc7797926",
+      "old_sha256_if_known": "a905590d1226065ccd312ae52be5a9cf466681b490d0cba7915011591a696128"
+    },
+    {
+      "type": "UPDATE_GUARDIAN_PIN",
+      "script_sha256": {
+        "review_runner.py": "17effedc08c704d1d8dea708c2d4375bc483a3bed5bc22e3477a9cadc7797926"
+      },
+      "updated_at": "2026-12-28T03:01:31Z",
+      "correction": "Protected script synchronization (canonical/bootstrap and reviewer mechanism timeout fixes) with guardian pin update; no credential, task, ACL or trust-store changes"
+    }
+  ],
+  "no_other_changes": {
+    "reviewer_passwords_reset": false,
+    "reviewer_keys_regenerated": false,
+    "scheduled_tasks_modified": false,
+    "trust_store_modified": false,
+    "api_key_written_to_disk": false,
+    "api_key_written_to_machine_env": false
+  },
+  "expected_post_admin": {
+    "pending_admin_fixes": [],
+    "main_can_write_protected_components": false
+  },
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "plan_digest": "b4b0532834ea3ba04c748ab6a46280e92cd281872626086567813e2909dfbfb1"
+}

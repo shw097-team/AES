@@ -247,7 +247,7 @@ def test_r10_tools_project_sources_dag(tmp_path):
 
 
 # AC-AES-104 / AC-AES-106 / AC-AES-110
-def test_r10_loop_audit_integrated():
+def test_r10_loop_audit_integrated(tmp_path):
     if not _has_external_anchor():
         pytest.skip("external detached trust anchor is not provisioned in this environment")
     r14_ev = ROOT / "evidence" / "r20"
@@ -268,8 +268,11 @@ def test_r10_loop_audit_integrated():
     assert r["ok"] is True and r["owner_decision_required"] == []
     assert r["checks"] == {"dop": True, "rcc": True, "trc": True, "jit": True,
                            "edl": True, "fsoc": True}
-    r2 = _cli("loop", "audit", "--out", str(r14_ev / "loop-audit.json"))
+    # Never write into sealed historical evidence (evidence/r14-r22).
+    audit_out = tmp_path / "r10-loop-audit.json"
+    r2 = _cli("loop", "audit", "--out", str(audit_out))
     assert r2["ok"] is True and r2["status"] == "STRUCTURAL_PASS_ONLY"
+    assert audit_out.is_file()
     # capability decisions: per-task exact-set of 14
     payload = json.loads(_text(r14_ev / "capability-routing-decisions.json"))
     assert isinstance(payload.get("tasks"), dict) and payload["tasks"]

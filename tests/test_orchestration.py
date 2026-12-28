@@ -51,7 +51,7 @@ def kcrs_receipt(gc, plan_doc, mission="AES"):
             "contract_family": "ckrs-v0.5.0",
         "plugin_binding": {
             "id": "ckrs", "version": "0.9.0",
-            "plugin_tree_sha256": "7ed12f868107d82673d44a333c0cb4d9a499a3e1efd0271f8bdeaf365e2236aa",
+            "plugin_tree_sha256": "61aad57f15034e309544cf7e45561e2d189e0d93841e4ff772f9e55826f5a4ee",
         },
         "parent": {"goal_digest": validate_goal_card(gc)["canonical_digest"],
                    "plan_digest": canonical_digest(plan_doc)},

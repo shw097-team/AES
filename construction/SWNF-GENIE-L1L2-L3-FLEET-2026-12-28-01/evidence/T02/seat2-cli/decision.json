@@ -1,0 +1,50 @@
+{
+  "schema": "L3_CHECKER_DECISION_V1",
+  "ticket_id": "WO-AES-L3-CHECK-001",
+  "seat_id": "seat2-claude-code",
+  "model": "deepseek-v4.1-flash",
+  "model_mismatch": false,
+  "standard_version": "PRIVATE-ENOUGH-STANDARD-v3",
+  "standard_sha256": "3f1abb48267978863c60d8bc82511255822b2cd17b4cc55744a7969e9941d05e",
+  "subject_sha256": "97fb77fb6e2f4c2b3581e55e83d3a88f0cfc3b28d313b58b5b6632790e739a1f",
+  "prior_classification_present": true,
+  "prior_classification_content_used": false,
+  "same_model_bounded": true,
+  "read_only": true,
+  "claims": [
+    {
+      "claim_id": "C1",
+      "verdict": "SUPPORTED",
+      "reason": "The excerpt lists exactly six trial_items with the claimed results; corroborated by the source TRIAL-RECEIPT.json items array, which carries the same six ids and results.",
+      "evidence_refs": [
+        "subject/C1_TRIAL-EXCERPT.json:4-35#trial_items: V1_TOOLCHAIN=PASS, V2_GO_ENDPOINT_1214=PASS, V3_CLAUDE_CONFIG=PASS, V4_AES_MOUNT=PASS, V5_ORCA_PROFILE=BLOCKED_OWNER_MUST_OPEN, V6_ISOLATED_TRIAL=PASS",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\receipts\\TRIAL-RECEIPT.json:133-653#items results: V1 PASS (line 137), V2 PASS (line 192), V3 PASS (line 302), V4 PASS (line 371), V5 BLOCKED_OWNER_MUST_OPEN (line 501), V6 PASS (line 553)"
+      ]
+    },
+    {
+      "claim_id": "C2",
+      "verdict": "SUPPORTED",
+      "reason": "Grep of the real MANIFEST.sha256 returned literal entries for both required relative paths.",
+      "evidence_refs": [
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\MANIFEST.sha256:20#c54f5ce4a31bec832241e806c9a20f3197b58b88c31731a4dd2709018e549235  countersigns/P0-R7-R2-COUNTERSIGN-2026-12-28.json",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\MANIFEST.sha256:33#f76a52834d70940d5d4d343f62b57387dea1c2224bf696e37aea829c752b3330  first-show-2026-12-28/FOUR-TESTS-RECEIPT.json"
+      ]
+    },
+    {
+      "claim_id": "C3",
+      "verdict": "SUPPORTED",
+      "reason": "The excerpt shows stable_only=true, candidate_used=false, and four components with the stated file counts and tree hashes; the source receipt's V4_AES_MOUNT declarations show matching expected vs observed hashes (match=true) for all four components.",
+      "evidence_refs": [
+        "subject/C3_AES-PINS-EXCERPT.json:7-33#stable_only=true, candidate_used=false, 4 components: aes files=766 sha=ef84538f..., ckrs files=58 sha=c706764e..., pa-ases-blueprint-compiler files=60 sha=058dedbf..., pa-ases-fde-stack files=62 sha=00312fa8...",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\receipts\\TRIAL-RECEIPT.json:116-117#stable_only=true, candidate_used=false",
+        "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\receipts\\TRIAL-RECEIPT.json:458-494#components expected_tree_canonical_sha256 == observed_tree_canonical_sha256 with match=true for all four components"
+      ]
+    }
+  ],
+  "overall_verdict": "SUPPORTED",
+  "notes": [
+    "Model identity and tool surface are self-reported from harness context: the runtime declares model deepseek-v4.1-flash and only Read/Grep/Glob were used; no shell or write tools were invoked.",
+    "C3 values were also independently corroborated against the source TRIAL-RECEIPT.json on disk, whose components array contains explicit expected/observed hashes with match=true.",
+    "A prior classification exists per the blind notice; its content was not sought, read, or used."
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "schema": "SWNF_P1_READONLY_RECHECK_V1",
+  "checked_at_utc": "2026-12-28T17:21:45Z",
+  "note": "T09 recheck after T08 append package readiness; still blocked, continue T10",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "read_only": true,
+  "p1_clean_delta_basis_confirmed": false,
+  "p1_delta_ok": false,
+  "p1_reconciliation_clean": false,
+  "p1_machine_hold_tokens": [
+    "HOLD_PARTIAL_CONVERGENCE_DELIVERY"
+  ],
+  "p1_overall_state": "HOLD_PARTIAL_CONVERGENCE_DELIVERY",
+  "p1_all_five_conditions_fully_met": false,
+  "p1_technical_pass": false,
+  "p1_ambp_gate_a_pass": false,
+  "p1_external_review_final_verdict": "REJECT",
+  "p1_open_holds_count": 4,
+  "delta": {
+    "p1_closure_subject_digest": "7f155f6c68d6b1bf904ca797a0b108cab9681ec5abc6048d1911b89dac9ad74b",
+    "p1_closure_file_count": 1092,
+    "observed_aes_subject_digest": "d6ef02e30ff0888bc9b0cfb8c7198ba76c7aff261f914e5857a93c0ef7dfee8d",
+    "observed_aes_file_count": 1091,
+    "subject_equal": false,
+    "file_count_equal": false,
+    "delta_ok": false
+  },
+  "p1_closure_sha256": "74b313517a806f91e52906242a537da51cfc0daf54ba4120822f058eb4d54a25",
+  "p1_freeze_sha256": "046e06cccaefc3082f61b35b92adfdcce576f536c4d620a20ba91be86c994a30",
+  "p1_tasks": {
+    "exists": true,
+    "total": 27,
+    "counts": {
+      "DONE": 10,
+      "DONE_TEST_ENV_ONLY": 2,
+      "HOLD_PENDING_INDEPENDENT_VERIFIER": 1,
+      "HOLD_EXTERNAL_REVIEW_REJECT_AND_ORCA_OWNER_OPEN": 1,
+      "DONE_WITH_OWNER_GATE": 1,
+      "HOLD_PARTIAL_CONVERGENCE_DELIVERY": 1,
+      "READY": 11
+    },
+    "continuation_tasks": [
+      {
+        "task_id": "C01",
+        "status": "READY",
+        "title": "F-01/F-02 residual ledger：REOPENED 持續阻擋直至簽章 closure；事件/closure/rejection 簽章；合法狀態轉移；state-fold 重驗 self-accept/role/preauth digest"
+      },
+      {
+        "task_id": "C02",
+        "status": "READY",
+        "title": "F-03 Gate V duplicate/empty IDs 與 required one-to-one 對帳；負測必紅"
+      },
+      {
+        "task_id": "C03",
+        "status": "READY",
+        "title": "F-04 Gate A/I/V verifier 簽章 pinned key 驗證與 subject/classification digest 綁定；負測必紅"
+      },
+      {
+        "task_id": "C04",
+        "status": "READY",
+        "title": "F-05 verify_run_receipt 驗 Owner decision receipt 簽章/scope/subject/card，closure_eligible 由驗證狀態派生"
+      },
+      {
+        "task_id": "C05",
+        "status": "READY",
+        "title": "F-06 封死 legacy release_gate_r16 unsigned grant 路徑；route to pinned r23 gate"
+      },
+      {
+        "task_id": "C06",
+        "status": "READY",
+        "title": "F-07 r23 release gate 使用 pinned trust store/objective_facts_from_state，caller facts/keys 拒；plain tag main/tag 判讀"
+      },
+      {
+        "task_id": "C07",
+        "status": "READY",
+        "title": "F-08/F-09：verify_manifest 重算 diff/entries/tree；consequence_card residual_valid fail-closed；同型繞過面掃描"
+      },
+      {
+        "task_id": "C08",
+        "status": "READY",
+        "title": "AMBP r23 Gate A：獨立 spec verifier 簽章收據（第二席唯讀 CLI、brief 綁 v3 版本＋指紋＋subject、未簽章外審/異 harness 複核）"
+      },
+      {
+        "task_id": "C09",
+        "status": "READY",
+        "title": "StoryForge R-P1-04 更正登記：公開參照 shw097-team/StoryForge（Owner 2026-12-18 授權；商業化前商標/LICENSE）；不施工 StoryForge"
+      },
+      {
+        "task_id": "C10",
+        "status": "READY",
+        "title": "重建 AMBP/closure/freeze；全量測試＋v3 親驗 10 項；第二席 delta 外審循環直至 PASS/blocking=0"
+      },
+      {
+        "task_id": "C11",
+        "status": "READY",
+        "title": "收斂重封：五條件重算 all five true（或僅 Owner gates）；additive commit＋新 tag；release zip；restore drill；local readback；殘餘帳/缺陷趨勢；CLOSEOUT-REPORT v2（舊 HOLD 版 superseded 保留）"
+      }
+    ]
+  },
+  "changes_from_previous": [
+    {
+      "field": "p1_delta_ok",
+      "before": true,
+      "after": false
+    },
+    {
+      "field": "observed_aes_subject_digest",
+      "before": "7f155f6c68d6b1bf904ca797a0b108cab9681ec5abc6048d1911b89dac9ad74b",
+      "after": "d6ef02e30ff0888bc9b0cfb8c7198ba76c7aff261f914e5857a93c0ef7dfee8d"
+    },
+    {
+      "field": "observed_aes_file_count",
+      "before": 1092,
+      "after": 1091
+    }
+  ],
+  "unchanged_from_previous": false
+}

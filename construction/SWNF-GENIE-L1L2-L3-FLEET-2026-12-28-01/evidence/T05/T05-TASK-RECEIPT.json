@@ -1,0 +1,92 @@
+{
+  "schema": "SWNF_TASK_RECEIPT_V1",
+  "task_id": "T05",
+  "grade": "M",
+  "status": "DONE",
+  "completed_at_utc": "2026-12-28T16:00:32Z",
+  "title": "OMP (Oh My Pi) isolated headless wiring trial: pinned install, fake contract + thin projection, typed HANDOFF, clean process exit, no enablement",
+  "checks": [
+    {
+      "id": "omp_isolated_trial_pass_wiring_only",
+      "ok": true,
+      "detail": {
+        "status": "PASS_WIRING_ONLY",
+        "failure_reason": null
+      }
+    },
+    {
+      "id": "omp_trial_checks",
+      "ok": true,
+      "detail": {
+        "passed": 18,
+        "total": 18
+      }
+    },
+    {
+      "id": "omp_pinned_versions",
+      "ok": true,
+      "detail": {
+        "omp": "19.8.15",
+        "bun": "1.5.0"
+      }
+    },
+    {
+      "id": "omp_no_go_or_checker_queue",
+      "ok": true,
+      "detail": {
+        "go": false,
+        "checker": false,
+        "external_model": false
+      }
+    },
+    {
+      "id": "omp_handoff_typed_written",
+      "ok": true,
+      "detail": {
+        "handoff_sha256": "909e38a1ccb7fcda0f3b10b599fbd214fd455d20d8c3e6c5a410f272891fb4d8",
+        "steps": [
+          "read",
+          "read",
+          "write"
+        ]
+      }
+    },
+    {
+      "id": "omp_trial_not_enabled",
+      "ok": true,
+      "detail": {
+        "enabled": false
+      }
+    },
+    {
+      "id": "omp_scope_limited",
+      "ok": true,
+      "detail": {
+        "tools": [
+          "read",
+          "write"
+        ],
+        "approval": "write",
+        "concurrency": 1
+      }
+    }
+  ],
+  "checks_passed": 7,
+  "checks_total": 7,
+  "evidence": {
+    "omp_trial_receipt": {
+      "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T05\\OMP-ISOLATED-TRIAL-RECEIPT.json",
+      "bytes": 5287,
+      "sha256": "2c8ca20abce20b7ef855139f5aa5bc09dc6a009cd2a4898f1f14766dd3881002"
+    }
+  },
+  "omp_version": "19.8.15",
+  "bun_version": "1.5.0",
+  "duration_s": 1.723,
+  "handoff_sha256": "909e38a1ccb7fcda0f3b10b599fbd214fd455d20d8c3e6c5a410f272891fb4d8",
+  "trial_pass_does_not_enable_omp": true,
+  "formal_l2_use_enabled": false,
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "residual_if_failed": null
+}

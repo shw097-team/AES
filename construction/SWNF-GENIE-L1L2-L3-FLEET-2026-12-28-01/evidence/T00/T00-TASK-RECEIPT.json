@@ -1,0 +1,145 @@
+{
+  "schema": "SWNF_TASK_RECEIPT_V1",
+  "task_id": "T00",
+  "grade": "S",
+  "status": "DONE",
+  "completed_at_utc": "2026-12-28T15:39:22Z",
+  "title": "Second-seat HANDOFF/six-item trial/first-show countersign + four tests readback; AES pin and P1 baseline",
+  "checks": [
+    {
+      "id": "readback_completed",
+      "ok": true
+    },
+    {
+      "id": "claim_consistency_final_true",
+      "ok": true
+    },
+    {
+      "id": "six_trial_items_read",
+      "ok": true
+    },
+    {
+      "id": "countersign_read",
+      "ok": true
+    },
+    {
+      "id": "four_tests_read",
+      "ok": true
+    },
+    {
+      "id": "first_show_seal_coverage_ok",
+      "ok": true
+    },
+    {
+      "id": "aes_stable_pin_ok",
+      "ok": true
+    },
+    {
+      "id": "p1_pre_state_observed",
+      "ok": true
+    },
+    {
+      "id": "readback_supersession_negative_test_green",
+      "ok": true,
+      "detail": {
+        "test": "tests/test_t00_readback_consistency.py",
+        "tests_ran": 3,
+        "result": "OK",
+        "supersession_ref": {
+          "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T00\\READBACK-SUPERSESSION-R1.json",
+          "bytes": 2489,
+          "sha256": "c520ec7043a881646ba9f0d88aa2c4a72a5c20f03042542d5de3c33fd1135714"
+        }
+      }
+    }
+  ],
+  "checks_passed": 9,
+  "checks_total": 9,
+  "readback_ref": {
+    "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T00\\READBACK.json",
+    "bytes": 29288,
+    "sha256": "742e591501bd096073bdcf048b83f0d9377005b678a29e6842fe0681c9b94bd9"
+  },
+  "readback_timeline": [
+    {
+      "segment_seq": 1,
+      "ts_utc": "2026-12-28T14:42:56Z",
+      "ok": false,
+      "claim_consistency_ok": null,
+      "seal_remediation_required": null,
+      "readback_verdict": null,
+      "event_digest": "sha256:5e890040cdcc21f3c55388f3b1ed38207db201231cf131adb7fb896fa89bcfa5"
+    },
+    {
+      "segment_seq": 2,
+      "ts_utc": "2026-12-28T14:49:05Z",
+      "ok": true,
+      "claim_consistency_ok": true,
+      "seal_remediation_required": false,
+      "readback_verdict": "READBACK_COMPLETE_CLAIMS_CONSISTENT",
+      "event_digest": "sha256:02d050657df5547f584a3fe8b16f7b8c08caff9a95086a2fff3b6a914849e259"
+    }
+  ],
+  "transient_unsealed_gap_observed": true,
+  "transient_gap_resolution": "Observed at first readback (segment seq 1, 21/24; first-show and countersigns were not yet in the Seat 2 manifest); resolved by the concurrent Seat 2 additive reseal and fresh remote readback at segment seq 2 (24/24; first_show_in_manifest=true).",
+  "observed_current_seal": {
+    "manifest_sha256": "552eacdc59fd57f6a9606a113af9e8e11d6f220c6a7cf4d9acba87bb34514b51",
+    "content_seal_sha256": "9f3bf1c16f29fa80f26e404775e94a3d9d3ce62397f921570f64b93fc1991a9b",
+    "remote_readback_sha256": "14f57674f0c28833aac5c1ace7562f40b26b6b21e0ea66c321b27d0a750baf78",
+    "first_show_seal_coverage": {
+      "first_show_in_manifest": true,
+      "countersigns_in_manifest": true,
+      "handoff_seal_match": true,
+      "requires_additive_reseal": false
+    }
+  },
+  "p1_delta_recheck": {
+    "status": "PENDING_P1_SEAL_AT_T06",
+    "baseline_snapshot": {
+      "root": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\AES-P1-UPGRADE-2026-12-28-01",
+      "exists": true,
+      "file_count": 59,
+      "latest_mtime_utc": "2026-12-28T14:43:18Z",
+      "seal_present": false,
+      "handoff_present": false,
+      "closeout_present": false,
+      "snapshot_at_utc": "2026-12-28T14:49:05Z",
+      "latest_file": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\AES-P1-UPGRADE-2026-12-28-01\\evidence\\T15\\PYTEST-FULL.exit.txt"
+    },
+    "required_after_p1_seal": "recompute P1/AES delta, invalidate pre-P1 judgments, segment data; record residual if still unsealed at stop"
+  },
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "notes": [
+    "TRIAL-RECEIPT V5 remains the historical BLOCKED_OWNER_MUST_OPEN value; first-show live Orca evidence was recorded later and does not rewrite the sealed V5 value.",
+    "Seat 2 current tree and first-show are verified via the updated seal and remote-readback receipt; original seal history is not modified."
+  ],
+  "revision": "R3",
+  "revised_at_utc": "2026-12-28T17:20:58Z",
+  "supersedes_receipt_sha256": "1ecab7cbd4f9bac83d7110c8e7b2946ca2c3fb8b0b1179968c67b65d01d7542a",
+  "revision_reason": "Resolve Seat2 T07 round-2 F-09: label original archive v1, intermediate R1, current R2; issue R3 with corrected revision labels only.",
+  "revision_history": [
+    {
+      "revision": "v1",
+      "sha256": "de449532159931057ec7c708120bf077c8041e66cb743b411806886b76047595",
+      "archive": "evidence/T00/revisions/T00-TASK-RECEIPT.v1.json",
+      "archive_exists": true
+    },
+    {
+      "revision": "R1",
+      "sha256": "ee8696142213ec20cb93afdbf49b6a89e30376affa2018652f42c89b2ee0a213",
+      "archive": "evidence/T00/revisions/T00-TASK-RECEIPT.r1.json"
+    },
+    {
+      "revision": "R2",
+      "sha256": "1ecab7cbd4f9bac83d7110c8e7b2946ca2c3fb8b0b1179968c67b65d01d7542a",
+      "archive": "evidence/T00/revisions/T00-TASK-RECEIPT.r2.json"
+    }
+  ],
+  "readback_supersession_ref": {
+    "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T00\\READBACK-SUPERSESSION-R1.json",
+    "bytes": 2489,
+    "sha256": "c520ec7043a881646ba9f0d88aa2c4a72a5c20f03042542d5de3c33fd1135714"
+  },
+  "readback_supersession_note": "F-01 additive fix: segment seq 1 (21/24) and seq 2 (24/24) recorded in READBACK-SUPERSESSION-R1.json; stale D-T00-03/D-T00-04 marked superseded; failed-check names were lost when original readback was overwritten and are left null."
+}

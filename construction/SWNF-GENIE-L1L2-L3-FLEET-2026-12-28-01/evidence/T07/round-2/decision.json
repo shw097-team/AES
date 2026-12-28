@@ -1,0 +1,49 @@
+{
+  "schema": "L3_CHECKER_REVIEW_DECISION_V1",
+  "ticket_id": "WO-AES-L3-FLEET-REVIEW-001",
+  "seat_id": "seat2-claude-code",
+  "model": "deepseek-v4.1-flash",
+  "model_mismatch": false,
+  "standard_version": "PRIVATE-ENOUGH-STANDARD-v3",
+  "standard_sha256": "3f1abb48267978863c60d8bc82511255822b2cd17b4cc55744a7969e9941d05e",
+  "subject_sha256": "8bdf26df78c402bf1e26aa73c34229328456a6501a9b9205955f4583f56446ab",
+  "prior_classification_present": true,
+  "prior_classification_content_used": false,
+  "same_model_bounded": true,
+  "read_only": true,
+  "findings": [
+    {
+      "id": "F-07",
+      "severity": "blocking",
+      "target": "seal/REMOTE-MANIFEST.sha256 vs evidence/T00/T00-TASK-RECEIPT.json, evidence/T01/T01-TASK-RECEIPT.json, evidence/T03/T03-TASK-RECEIPT.json, evidence/T06/T06-TASK-RECEIPT.json",
+      "issue": "The seal/push/readback/attestation chain (SEAL-BUILD-RESULT.json, CONTENT-SEAL.json, REMOTE-READBACK.json, POST-PUSH-ATTESTATION.json: manifest c4776634..., 169 entries, tree 22c9dd49..., commit d99887e9..., remote_readback_ok=true, main_unchanged=true) certifies a pre-round-2 snapshot and does not cover the delivered receipts. Manifest entries vs delivered files: evidence/T00/T00-TASK-RECEIPT.json = ee869614... (T00 R1) vs current 1ecab7cb... (R2); evidence/T01/T01-TASK-RECEIPT.json = 54e1c1e2... (R1) vs e6f88918... (R2); evidence/T03/T03-TASK-RECEIPT.json = 8204a900... (v1) vs 4fd0f192... (R1); evidence/T06/T06-TASK-RECEIPT.json = 4fdbe535... vs b74bc253...; evidence/T06/SIX-RECEIPTS-AUDIT.json = 4a7f3361... vs 37ef7a55...; evidence/T06/REGRESSION-TESTS.json = 907ae9a4... vs 9e670063...; evidence/T06/L1-PROJECTION-VERIFY.json = 3962a32e... vs 2d5e280a.... The manifest also omits evidence/T00/READBACK-SUPERSESSION-R1.json, tests/test_t00_readback_consistency.py, tests/test_residual_append_package.py and prior-review/**. All round-1 resolution artifacts (T00/T01 R2 receipts, T03 R1 receipt, supersession record, negative test, prior-review) postdate the 16:31-16:33Z seal/push/readback, so the pushed commit and remote readback verify an older tree, not the subject being re-reviewed.",
+      "required_fix": "After freezing the receipts, rebuild the seal, restore drill, additive non-force push, fresh remote readback and POST-PUSH-ATTESTATION so the manifest binds the delivered receipts and includes the new evidence files; or explicitly mark the seal/push as a superseded pre-revision snapshot and remove every claim that it is the final result for the current receipts. Add a negative check asserting each delivered receipt/evidence file hash equals its REMOTE-MANIFEST.sha256 entry."
+    },
+    {
+      "id": "F-08",
+      "severity": "major",
+      "target": "evidence/T06/T06-TASK-RECEIPT.json post_receipt_seal_outputs",
+      "issue": "post_receipt_seal_outputs.generated_after_this_receipt=true is contradicted by the record's own timestamps: the receipt has created_at_utc=2026-12-28T17:15:15Z (ledger event segment_seq=42 at 17:15:14Z), while SECRET-SCAN 16:31:52Z, RESTORE-DRILL 16:31:54Z, CONTENT-SEAL 16:31:55Z, REMOTE-READBACK 16:33:18Z and POST-PUSH-ATTESTATION 16:33:50Z; the sealed manifest itself carries an earlier T06 receipt hash 4fdbe535... rather than the delivered b74bc253.... The note directing readers to 'read these outputs for the final non-force push/readback/restore result' therefore points at outputs generated before this receipt and covering a different receipt.",
+      "required_fix": "Correct the chronology (or regenerate the seal after the final receipt) so the field and note match timestamps, reissue the T06 receipt, and add an assertion that receipt created_at precedes any claimed post-receipt seal output."
+    },
+    {
+      "id": "F-09",
+      "severity": "minor",
+      "target": "receipts/T00-TASK-RECEIPT.json revision_history[0]; receipts/T01-TASK-RECEIPT.json revision_history[0]",
+      "issue": "Both R2 receipts label the original v1 archive (T00 de449532..., T01 f36fcde1...) as revision \"R1\" and also label the intermediate .r1.json copy (T00 ee869614..., T01 54e1c1e2...) as \"R1\"; T03 correctly labels its original archive \"v1\". The labels conflict with the archive filenames (.v1.json) and with the current revision value \"R2\".",
+      "required_fix": "Label the original archives \"v1\" consistently, keep \"R1\" for the .r1.json copies, and reissue the receipts (subject to re-sealing)."
+    }
+  ],
+  "blocking_count": 1,
+  "major_count": 1,
+  "minor_count": 1,
+  "overall_verdict": "FINDINGS_PRESENT",
+  "notes": [
+    "Prior-round F-01..F-06 resolutions are present in the delivered subject files: READBACK-SUPERSESSION-R1.json records seq1 21/24 -> seq2 24/24, supersedes D-T00-03/D-T00-04 and binds failed_check_list=null as not retained; T00 R2 binds it (sha256 c520ec70...) with check readback_supersession_negative_test_green (3 tests, OK) and tests/test_t00_readback_consistency.py contains the three named tests; T03 R1 binds evidence/T03/l2-tests.err.txt (sha256 c62b0587...); evidence/T06/REGRESSION-TESTS.json is present; receipts exist at both receipts/ and evidence/Txx/ with equal declared sha256; T01 R2 exposes t6_claim_verdicts (C1 SUPPORTED, C2 UNVERIFIED, C3 SUPPORTED) and t6_overall_verdict=FINDINGS_PRESENT; control/AES-IMPORT-NATIVE.json is present. These artifacts are post-seal (see F-07/F-08).",
+    "T02: direct_cli and orca_terminal envelopes both bind brief 484f1b0c..., subject 97fb77fb..., standard 3f1abb48.../PRIVATE-ENOUGH-STANDARD-v3, model deepseek-v4.1-flash, same_model_bounded=true, read_only=true; L3-CHECKER-CONTRACT.md and T02 receipt make direct CLI official and Orca presentation/dispatch only; DUAL-RUN-DIFF records equal claim verdicts. Orca attempt-1 error_max_turns (max_turns=8) failure and RCA are disclosed in docs/HANDOFF.md, docs/CLOSEOUT.md, evidence/T06/EVIDENCE-RIGOR-NOTES.json, evidence/T02/RCA-ORCA-ATTEMPT1.json and the invalid-attempt envelope; the T02 receipt itself does not bind the RCA file.",
+    "T01/T03/T04/T05 substance checks pass: SEAT3-CONFIG-VALIDATION 27/27 (artifact 59836d93...), OpenCode pin 1.19.6; T6 controlled_fault_injection=true and organic_outage=false with FAULT-INJECTION-RECEIPT; standby-policy.json STANDBY_NO_DISPATCH/requires_failure_receipt=true/read_only_surface=true; WO-AES-L3-CHECK-001 ticket_kind=AES, L2 authority DISPATCH_ONLY and l2_judges_completion=false, manual_touch_count=5, measured_l2_cli_seconds=0.223; T04 core digest 4dd85266... identical before/after delete-rebuild, projection_is_truth=false, ledger_wins_on_conflict=true; T05 omp 19.8.15/bun 1.5.0, tools read+write, exit_code 0, timed_out false, formal_l2_use_enabled=false.",
+    "T06 honestly reports status STOP_POINT_REACHED_WITH_UNVERIFIED_RESIDUALS, ok=false, 9/11 checks, p1_clean_delta_basis_confirmed=false (P1 HOLD_PARTIAL_CONVERGENCE_DELIVERY, external review REJECT, Gate A false), global residual append BLOCKED (attempted=false, 0 accepted, R-FLEET-01 S-level open blocker); no ticket-level PASS/CLOSED or Owner acceptance; T04/T05 PASS_* tokens are labelled local predicates in SIX-RECEIPTS-AUDIT.json, EVIDENCE-RIGOR-NOTES.json and CLOSEOUT.md.",
+    "T03 receipt references evidence/T03/l2-tests.out.txt (sha256 e3b0c4..., empty); that empty file is not in the review allowlist but the receipt explains unittest writes to stderr and binds the stderr file. T04 projection files are declared by hash only and are not in the review subject.",
+    "Read-only limits: remote branch contents, test execution and live ledger state were not independently verifiable; FILE-HASHES.json was used only to compare declared hashes against other declarations."
+  ]
+}

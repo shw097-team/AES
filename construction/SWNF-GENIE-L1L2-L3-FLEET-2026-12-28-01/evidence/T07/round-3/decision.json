@@ -1,0 +1,44 @@
+{
+  "schema": "L3_CHECKER_REVIEW_DECISION_V1",
+  "ticket_id": "WO-AES-L3-FLEET-REVIEW-001",
+  "seat_id": "seat2-claude-code",
+  "model": "deepseek-v4.1-flash",
+  "model_mismatch": false,
+  "standard_version": "PRIVATE-ENOUGH-STANDARD-v3",
+  "standard_sha256": "3f1abb48267978863c60d8bc82511255822b2cd17b4cc55744a7969e9941d05e",
+  "subject_sha256": "ab008a6b714fafe7b62bdb152285b6d6b4829e34caacd75f2e74a8e5bc42c4a6",
+  "prior_classification_present": true,
+  "prior_classification_content_used": false,
+  "same_model_bounded": true,
+  "read_only": true,
+  "findings": [
+    {
+      "id": "F-07",
+      "severity": "major",
+      "target": "seal/ (subject/seal) vs SUBJECT.md:7; prior-review/finding-resolution.json F-07",
+      "issue": "Residual part of round-2 blocking finding F-07 is not delivered. subject/seal contains only CONTENT-SEAL.json, REMOTE-MANIFEST.sha256, REMOTE-READBACK.json, RESTORE-DRILL.json, SEAL-BUILD-RESULT.json and SECRET-SCAN.json; there is no POST-PUSH-ATTESTATION.json anywhere in the subject, and FILE-HASHES.json also lists only those six seal files. SUBJECT.md:7 nevertheless states that seal/ contains the 'post-push attestation', and the round-2 F-07 required_fix explicitly asked to rebuild 'POST-PUSH-ATTESTATION' together with the seal/readback. The receipt-binding half of F-07 is fixed: REMOTE-MANIFEST.sha256 (sha256 d1dbbca5..., 250 entries) now carries the current receipts and evidence, e.g. evidence/T00/T00-TASK-RECEIPT.json 47e24603..., evidence/T01/T01-TASK-RECEIPT.json e864e43a..., evidence/T03/T03-TASK-RECEIPT.json 4fd0f192..., evidence/T06/T06-TASK-RECEIPT.json 47fbc45b..., evidence/T00/READBACK-SUPERSESSION-R1.json c520ec70..., tests/test_t00_readback_consistency.py b05838d0..., tests/test_residual_append_package.py 4b48a0eb... and evidence/T07/prior-review/**, and REMOTE-READBACK.json reports the same manifest sha256 d1dbbca5..., manifest_entries 250, missing/mismatched [], commit 547391cf..., tree 5487bdb4..., main_unchanged=true, remote_readback_ok=true. However, the attestation artifact required by F-07's required_fix is absent, so the R8 CONTENT-SEAL-vs-POST-PUSH-ATTESTATION consistency check cannot be performed. In addition, the other explicit F-07 required_fix item, a negative check asserting each delivered receipt/evidence file hash equals its REMOTE-MANIFEST.sha256 entry, is not present in the delivered tests (subject/tests has only test_checker_common.py, test_public_export_scanner.py, test_residual_append_package.py and test_t00_readback_consistency.py; none references REMOTE-MANIFEST).",
+      "required_fix": "Deliver POST-PUSH-ATTESTATION.json for the final push (commit 547391cf..., tree 5487bdb4..., manifest d1dbbca5...) and bind it consistently with CONTENT-SEAL.json, or correct SUBJECT.md and the F-07 resolution to state explicitly that the attestation was dropped and why REMOTE-READBACK/SEAL-BUILD-RESULT are the intended substitute; add the requested negative test that fails when any delivered receipt/evidence hash differs from its REMOTE-MANIFEST.sha256 entry or when an entry is missing."
+    },
+    {
+      "id": "F-01",
+      "severity": "minor",
+      "target": "evidence/T06/RESIDUALS-FOUR-COLUMNS.md (R-FLEET-05 compensation path)",
+      "issue": "The R-FLEET-05 row cites construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T01/t6-takeover/FAULT-INJECTION-RECEIPT.json, but the delivered file is at evidence/T01/t6-takeover/fault-injection/FAULT-INJECTION-RECEIPT.json (the fault-injection/ subdirectory is omitted).",
+      "required_fix": "Correct the cited path in the residual table to include the fault-injection/ segment."
+    }
+  ],
+  "blocking_count": 0,
+  "major_count": 1,
+  "minor_count": 1,
+  "overall_verdict": "FINDINGS_PRESENT",
+  "notes": [
+    "R1: T00-T05 receipts are present at both receipts/ and evidence/Txx/ with identical declared hashes. All checks are true (9/9, 8/8, 13/13, 10/10, 11/11, 7/7 = 58/58); every receipt sets claim_ceiling=TEST_ENV_ONLY and host_authenticity_verified=false; none claims ticket-level PASS/CLOSED or Owner acceptance. T06 receipt is honestly UNVERIFIED: status=STOP_POINT_REACHED_WITH_UNVERIFIED_RESIDUALS, ok=false, 9/11 checks, p1_clean_delta_basis_confirmed=false, global_residual_append_completed=false (BLOCKED_P1_SEAL_OR_DELTA_NOT_CONFIRMED), owner_acceptance=PENDING_OWNER. T04 PASS_DELETE_REBUILD_ZERO_TRUTH_LOSS, T05 PASS_WIRING_ONLY and T01 PASS_BOUNDED_T6_TAKEOVER are labelled local predicate tokens in SIX-RECEIPTS-AUDIT.json, EVIDENCE-RIGOR-NOTES.json and CLOSEOUT.md.",
+    "R1/F-09: T00 R3 and T01 R3 revision_history now label the original archive v1 (T00 de449532..., T01 f36fcde1...), the intermediate copy R1 (T00 ee869614..., T01 54e1c1e2...) and the superseded version R2 (T00 1ecab7cb..., T01 e6f88918...), matching the archive filenames, the archives' own revision/supersedes fields, FILE-HASHES.json and the REMOTE-MANIFEST entries; T03 labels its archive v1.",
+    "R2: evidence/T00/READBACK-SUPERSESSION-R1.json records segment seq 1 at 14:42:56Z (ok=false, 21/24, first_show_in_manifest=false, requires_additive_reseal=true) and segment seq 2 at 14:49:05Z (ok=true, 24/24, first_show_in_manifest=true), with the failed-check names explicitly nulled as not retained. T00 R3's readback_timeline and transient_gap_resolution match, and READBACK.json's sha256 742e5915... matches the supersession record's subject_readback sha256.",
+    "R3: T01 binds SEAT3-CONFIG-VALIDATION.json sha256 59836d93... (27/27), OpenCode 1.19.6, T6-TAKEOVER-RECEIPT.json (status PASS_BOUNDED_T6_TAKEOVER, controlled_fault_injection=true, organic_outage=false), standby STANDBY_NO_DISPATCH/routine_dispatch_allowed=false/requires_failure_receipt=true/read_only_surface=true, and discloses T6 decisions C1 SUPPORTED, C2 UNVERIFIED, C3 SUPPORTED, overall FINDINGS_PRESENT.",
+    "R4: T02 makes direct_cli the official route and Orca presentation_and_dispatch_only; both envelopes share brief 484f1b0c..., subject 97fb77fb..., standard 3f1abb48...; model gate key deepseek-v4.1-flash on both; read-only enforced via -ReadOnly, defaultMode=plan and --tools Read,Glob,Grep with unchanged run-dir file counts; Orca attempt-1 error_max_turns failure and RCA are disclosed (RCA-ORCA-ATTEMPT1.json, invalid-attempt envelope, EVIDENCE-RIGOR-NOTES.json); SAME_MODEL_BOUNDED explicit. As in round 2, the T02 receipt does not itself bind the RCA file path, but the failure is disclosed elsewhere.",
+    "R5/R6/R7: WO-AES-L3-CHECK-001 is an AES work order routed L2_GM_DISPATCH with l2_authority=DISPATCH_ONLY and l2_judges_completion=false; manual_touch_count=5, l2_cli_call_count=2, measured_l2_cli_seconds=0.223; L2 unit tests exit 0 with stderr hash c62b0587... and empty stdout explained. T04 shows projection built from the AES ledger, projection_is_truth=false, ledger_wins_on_conflict=true, delete->verify fails PROJECTION_DIR_MISSING, rebuild core digest 4dd85266... identical before/after with byte-identical files and unchanged canonical ledger; main-chat single-entry rule recorded in fleet/l1l2-lite/L1-MAIN-ENTRY.md and docs. T05 pins omp 19.8.15 and bun 1.5.0, isolated wiring-only trial 18/18, typed HANDOFF write, tools read+write, and formal_l2_use_enabled=false.",
+    "R8 except F-07: SEAL-BUILD-RESULT.json has ok=true and no failing check; SECRET-SCAN.json scanned 250 files with 0 hits and 0 skips; CONTENT-SEAL.json, SEAL-BUILD-RESULT.json and REMOTE-READBACK.json all carry manifest sha256 d1dbbca5... with 250 entries; REMOTE-READBACK.json and the embedded copy report commit 547391cf..., tree 5487bdb4..., remote_readback_ok=true, main_unchanged=true; RESTORE-DRILL.json has 250/250 members matching the manifest, restored tree digest f6e09edd... equal to expected, and runs tests 14/14 and 9/9 green. Round-2 F-08 is resolved: T06 receipt created_at 17:28:27Z precedes SECRET-SCAN 17:29:22Z, RESTORE-DRILL 17:29:24Z, CONTENT-SEAL 17:29:26Z and REMOTE-READBACK 17:30:51Z, and the manifest's T06 receipt hash 47fbc45b... matches the delivered receipt. P1/residual status is reported as open/blocked, not closed.",
+    "Limits: content hashes were not recomputed with read-only tools; FILE-HASHES.json was used only to compare declared hashes against other declarations (receipts, manifest, audit). Remote branch contents and test execution were not independently re-run. No harness/ directory is present in the subject, so any manifest-coverage check implemented only there could not be verified."
+  ]
+}

@@ -1,0 +1,254 @@
+{
+  "schema": "SWNF_SEAT3_CONFIG_VALIDATION_V1",
+  "validated_at_utc": "2026-12-28T16:05:34Z",
+  "seat_id": "seat3-opencode",
+  "ok": true,
+  "checks_passed": 27,
+  "checks_total": 27,
+  "checks": [
+    {
+      "id": "config_exists",
+      "ok": true,
+      "detail": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat3-opencode\\opencode.json"
+    },
+    {
+      "id": "config_is_v1_shape",
+      "ok": true,
+      "detail": {
+        "v1_keys_present": [
+          "provider",
+          "permission",
+          "agent"
+        ]
+      }
+    },
+    {
+      "id": "model_pinned",
+      "ok": true,
+      "detail": {
+        "model": "opencode-go/deepseek-v4.1-flash",
+        "small_model": "opencode-go/deepseek-v4.1-flash",
+        "default_agent": "seat3-readonly"
+      }
+    },
+    {
+      "id": "provider_go_endpoint",
+      "ok": true,
+      "detail": "https://opencode.ai/inference/go/openai/v1"
+    },
+    {
+      "id": "provider_npm_openai_compatible",
+      "ok": true,
+      "detail": "@ai-sdk/openai-compatible"
+    },
+    {
+      "id": "provider_apikey_env_only",
+      "ok": true,
+      "detail": "template"
+    },
+    {
+      "id": "provider_single_pinned_model",
+      "ok": true,
+      "detail": [
+        "deepseek-v4.1-flash"
+      ]
+    },
+    {
+      "id": "share_disabled",
+      "ok": true,
+      "detail": "disabled"
+    },
+    {
+      "id": "autoupdate_off",
+      "ok": true,
+      "detail": false
+    },
+    {
+      "id": "top_permissions_deny_dangerous",
+      "ok": true,
+      "detail": {
+        "edit": "deny",
+        "bash": "deny",
+        "task": "deny",
+        "webfetch": "deny",
+        "websearch": "deny",
+        "external_directory": "deny",
+        "doom_loop": "deny",
+        "skill": "deny",
+        "question": "deny",
+        "todowrite": "deny"
+      }
+    },
+    {
+      "id": "top_permissions_allow_read_only",
+      "ok": true,
+      "detail": {
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "list": "allow"
+      }
+    },
+    {
+      "id": "agent_model_pinned",
+      "ok": true,
+      "detail": "opencode-go/deepseek-v4.1-flash"
+    },
+    {
+      "id": "agent_permissions_deny_dangerous",
+      "ok": true,
+      "detail": {
+        "edit": "deny",
+        "bash": "deny",
+        "task": "deny",
+        "webfetch": "deny",
+        "websearch": "deny",
+        "external_directory": "deny",
+        "doom_loop": "deny",
+        "skill": "deny",
+        "question": "deny",
+        "todowrite": "deny",
+        "invalid": "deny",
+        "apply_patch": "deny"
+      }
+    },
+    {
+      "id": "agent_permissions_allow_read_only",
+      "ok": true,
+      "detail": {
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "list": "allow"
+      }
+    },
+    {
+      "id": "agent_tools_disable_write_and_shell",
+      "ok": true,
+      "detail": {
+        "invalid": false,
+        "question": false,
+        "bash": false,
+        "task": false,
+        "webfetch": false,
+        "todowrite": false,
+        "websearch": false,
+        "skill": false,
+        "apply_patch": false
+      }
+    },
+    {
+      "id": "config_contains_no_literal_api_key",
+      "ok": true,
+      "detail": "no literal env value found"
+    },
+    {
+      "id": "api_key_env_present",
+      "ok": true,
+      "detail": "presence only; value never recorded"
+    },
+    {
+      "id": "binary_exists",
+      "ok": true,
+      "detail": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat3-opencode\\vendor\\opencode\\node_modules\\opencode-windows-x64\\bin\\opencode.exe"
+    },
+    {
+      "id": "package_version_pinned",
+      "ok": true,
+      "detail": "1.19.6"
+    },
+    {
+      "id": "isolated_config_synced",
+      "ok": true,
+      "detail": "byte-identical copy"
+    },
+    {
+      "id": "binary_version_pinned",
+      "ok": true,
+      "detail": "1.19.6"
+    },
+    {
+      "id": "effective_config_parses",
+      "ok": true,
+      "detail": {
+        "exit": 0,
+        "stderr_tail": ""
+      }
+    },
+    {
+      "id": "effective_provider_pinned",
+      "ok": true,
+      "detail": {
+        "baseURL": "https://opencode.ai/inference/go/openai/v1",
+        "apiKey": "***",
+        "models": [
+          "deepseek-v4.1-flash"
+        ]
+      }
+    },
+    {
+      "id": "effective_agent_parses",
+      "ok": true,
+      "detail": {
+        "exit": 0,
+        "stderr_tail": ""
+      }
+    },
+    {
+      "id": "effective_agent_tools_read_only",
+      "ok": true,
+      "detail": {
+        "invalid": false,
+        "question": false,
+        "bash": false,
+        "read": true,
+        "glob": true,
+        "grep": true,
+        "edit": false,
+        "write": false,
+        "task": false,
+        "webfetch": false,
+        "todowrite": false,
+        "websearch": false,
+        "skill": false
+      }
+    },
+    {
+      "id": "effective_agent_permissions_deny_dangerous",
+      "ok": true,
+      "detail": [
+        "apply_patch",
+        "bash",
+        "doom_loop",
+        "edit",
+        "external_directory",
+        "invalid",
+        "plan_enter",
+        "plan_exit",
+        "question",
+        "skill",
+        "task",
+        "todowrite",
+        "webfetch",
+        "websearch"
+      ]
+    },
+    {
+      "id": "effective_agent_model_pinned",
+      "ok": true,
+      "detail": {
+        "providerID": "opencode-go",
+        "modelID": "deepseek-v4.1-flash"
+      }
+    }
+  ],
+  "config_path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat3-opencode\\opencode.json",
+  "config_sha256": "632d032019b70fc562b4bee2393b0bb7b9ce6aa4851a32381d76fa793d4d0154",
+  "binary_path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat3-opencode\\vendor\\opencode\\node_modules\\opencode-windows-x64\\bin\\opencode.exe",
+  "binary_version": "1.19.6",
+  "model": "deepseek-v4.1-flash",
+  "model_ref": "opencode-go/deepseek-v4.1-flash",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "secret_value_recorded": false
+}

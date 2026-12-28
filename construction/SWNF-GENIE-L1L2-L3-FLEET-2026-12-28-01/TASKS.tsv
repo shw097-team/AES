@@ -1,0 +1,13 @@
+task_id	title	grade	depends_on	owner_lane	status	evidence	exit_condition
+T00	現況讀回：Seat2 HANDOFF、六項試跑、首演 countersign＋四項實測；AES 1.1.2/P1 基線；必要時 P1 後補首演封存	S	-	main	DONE	evidence/T00/**；control/P1-BASELINE.json	逐項 hash/claim 對帳；不符照實降級；首演封存狀態明列
+T01	第三席 seat3-opencode 成軍：OpenCode 釘版＋Go 模型釘版＋T6 真接手＋待命規則	S	T00	main	DONE	fleet/seat3-opencode/**；evidence/T01/**	validate 綠；T6 真跑決策綁 subject 指紋；待命規則落盤
+T02	checker 定版：Seat2 直跑 CLI 與 Orca 同任務雙路對跑；diff 入帳；模板加標準/指紋欄；CLI 正式、Orca 降呈現	S	T00	main	DONE	fleet/l1l2-lite/templates/**；evidence/T02/**	同 brief/subject；雙指紋綁定；模型硬門與唯讀工具面；diff 判定
+T03	L2 簡易：AES 票必過 L2、票級/席位級派工標籤、真 AES 工單 dogfood、碰觸次數成本證據	M	T01,T02	main	DONE	fleet/l1l2-lite/**；evidence/T03/**	可執行 dispatcher/template 測試綠；真 AES 工單走完派工→執行→判定→帳本
+T04	L1 簡易：主聊天單一入口規則＋append-only 薄協調投影；衝突 AES 帳本贏；刪投影重建一致	M	T03	main	DONE	fleet/l1l2-lite/**；evidence/T04/**	刪投影重建 digest 相同；零真相損失負測紅
+T05	OMP 隔離試跑：釘版 omp、假契約＋薄投影、headless、typed HANDOFF、程序乾淨退出、限制入帳	M	T04	main	DONE	fleet/l1l2-lite/omp-isolated-trial/**；evidence/T05/**	試跑收據（成功/失敗原因/耗時）；不常駐；試跑通≠啟用
+T06	收尾：六件收據核對、殘餘四欄位入全域殘餘帳、封存＋非 force 上推＋遠端讀回＋還原演練、HANDOFF、白話 closeout	S	T00,T01,T02,T03,T04,T05	main	IN_PROGRESS	evidence/T06/**；seal/**；HANDOFF.md；CLOSEOUT.md	六收據＋封存讀回＋殘餘 append 包；P1 乾淨後全域入帳；結案版封存完成；UNVERIFIED/HOLD 非合法出口
+T07	第二席獨立複核六收據＋封存（唯讀、brief 綁標準/指紋、直落盤）；finding 修補＋負測＋再複核至 blocking=0	S	T00,T01,T02,T03,T04,T05	seat2-review	IN_PROGRESS	evidence/T07/**;seat2-decision/**	Seat2 直接落盤複核；blocking=0；修補負測與再複核收據
+T08	T06 殘餘補送包：六筆四欄位可執行 append（腳本＋預檢＋冪等＋負測）；P1 乾淨交接即執行 delta/分段/入帳	S	T06	main	IN_PROGRESS	evidence/T08/**;fleet/l1l2-lite/residual-append/**	append 腳本/預檢/冪等/負測全綠；P1 未交接時保留預檢收據；P1 乾淨後執行入帳
+T09	P1 封存/交接狀態唯讀重查迴圈（不寫 P1/AES 本體）	S	-	main	IN_PROGRESS	evidence/T09/**	重查 log 有時點、subject、HOLD/clean 判定；P1 clean 後觸發 T08
+T10	公開 repo SWNF-GENIE：去識別打包＋全量 secret scan＋建公開 repo＋上推＋fresh clone 讀回/測試/收據	S	T07,T08	main	READY	evidence/T10/**;publish/SWNF-GENIE/**	repo URL 回報；secret scan 0 命中/0 絕對路徑；fresh clone 檔案/指紋/測試通過
+T11	結案封存：最終非 force 上推＋遠端讀回＋還原演練＋HANDOFF/CLOSEOUT 結案版＋五條件機械核對	S	T07,T08,T09,T10	main	READY	evidence/T11/**;seal-final/**;HANDOFF.md;CLOSEOUT.md	五條件全達；封存/讀回/還原綠；不標 PASS/CLOSED、不代簽 Owner

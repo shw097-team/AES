@@ -1,0 +1,69 @@
+{
+  "schema": "L3_CHECKER_REVIEW_DECISION_V1",
+  "ticket_id": "WO-AES-L3-FLEET-REVIEW-001",
+  "seat_id": "seat2-claude-code",
+  "model": "deepseek-v4.1-flash",
+  "model_mismatch": false,
+  "standard_version": "PRIVATE-ENOUGH-STANDARD-v3",
+  "standard_sha256": "3f1abb48267978863c60d8bc82511255822b2cd17b4cc55744a7969e9941d05e",
+  "subject_sha256": "1473734249ec7b8002c3b2171b8eb36e1ac4d1956f58e5c393c972fc03aec163",
+  "prior_classification_present": true,
+  "prior_classification_content_used": false,
+  "same_model_bounded": true,
+  "read_only": true,
+  "findings": [
+    {
+      "id": "F-01",
+      "severity": "major",
+      "target": "evidence/T00/READBACK.json (and receipts/T00-TASK-RECEIPT.json readback_timeline/transient_gap_resolution)",
+      "issue": "READBACK.json is only the final 24/24 readback (created_at_utc 14:49:05Z) and contains no first-segment 21/24 record or per-segment counts; the 21/24 history exists only as prose in the revised T00 receipt, EVIDENCE-RIGOR-NOTES and docs, with no bound first-segment artifact. READBACK.json also still asserts stale current-status entries that contradict its own top-level results: D-T00-03 claims 'MANIFEST.sha256 has 1028 entries, none under first-show-2026-12-28/ or countersigns/' with status UNSEALED_FIRST_SHOW_GAP, while the same file's checks report manifest entries observed=2067/sealed=2067 and first_show_in_manifest=true; D-T00-04 has status CURRENT_HANDOFF_NOT_COVERED_BY_SEAL while its own detail says observed sha == sealed sha (match=True) and handoff_seal_match=true. The supersession is only stated in a separate T06 note, not marked in READBACK.json, so the primary readback artifact remains internally inconsistent.",
+      "required_fix": "Add an additive, versioned readback supplement or supersession record (do not rewrite historical bytes) that explicitly records segment_seq 1 (21/24 and its failed-check list/digest) and segment_seq 2 (24/24), and marks D-T00-03/D-T00-04 with superseded_by/status fields pointing to the final 24/24 readback. Add a negative consistency check that fails if any disagreement entry marked UNSEALED_* or NOT_COVERED remains un-superseded beside a first_show_in_manifest=true final result."
+    },
+    {
+      "id": "F-02",
+      "severity": "minor",
+      "target": "receipts/T03-TASK-RECEIPT.json#l2_tests",
+      "issue": "The l2_tests binding points to evidence/T03/l2-tests.out.txt (not present in the subject) with stdout_sha256 e3b0c442... (the empty-string hash), and records no stderr path/hash even though EVIDENCE-RIGOR-NOTES states the unittest output is on stderr. The 'l2_unit_tests_green' check therefore rests on exit_code=0 and duration only in its bound artifact.",
+      "required_fix": "Bind the actual stderr output (path plus sha256) or cite the later RESTORE-DRILL test output in the receipt, and remove or annotate the empty stdout binding."
+    },
+    {
+      "id": "F-03",
+      "severity": "minor",
+      "target": "evidence/T06/T06-TASK-RECEIPT.json#evidence.regression_tests",
+      "issue": "The T06 receipt binds evidence.regression_tests to evidence/T06/REGRESSION-TESTS.json (sha256 907ae9a4...), which is absent from the review subject, so the regression_tests_green check cannot be verified from its bound artifact. The RESTORE-DRILL record separately shows 14+9 tests green, so the outcome is corroborated but the cited artifact is missing.",
+      "required_fix": "Include evidence/T06/REGRESSION-TESTS.json in the subject or rebind the check to the present seal/RESTORE-DRILL.json test evidence."
+    },
+    {
+      "id": "F-04",
+      "severity": "minor",
+      "target": "evidence/T06/SIX-RECEIPTS-AUDIT.json#receipts[].path / relpath",
+      "issue": "The audit records receipt locations as evidence/T00/T00-TASK-RECEIPT.json through evidence/T05/T05-TASK-RECEIPT.json, but those paths do not exist in the review subject; the receipts are at receipts/T00-TASK-RECEIPT.json through receipts/T05-TASK-RECEIPT.json. The recorded sha256 values and sizes match the actual receipts, so the binding is content-consistent but path-stale.",
+      "required_fix": "Update the path/relpath fields to the receipts/ layout (or note the original layout mapping) and re-run the presence audit against the paths as delivered."
+    },
+    {
+      "id": "F-05",
+      "severity": "minor",
+      "target": "receipts/T01-TASK-RECEIPT.json#checks",
+      "issue": "The T01 receipt records only t6_decision_valid_and_bound status VALID and t6_takeover_receipt_pass PASS_BOUNDED_T6_TAKEOVER; it does not carry the T6 decision's actual result (C2 UNVERIFIED, overall_verdict FINDINGS_PRESENT). That disclosure exists only in EVIDENCE-RIGOR-NOTES.json, docs/HANDOFF.md, docs/CLOSEOUT.md and the decision file, so the receipt alone can be read as a fully clean T6 result.",
+      "required_fix": "Add explicit t6_claim_verdicts and t6_overall_verdict fields (C2=UNVERIFIED, overall=FINDINGS_PRESENT) to the T01 receipt check detail."
+    },
+    {
+      "id": "F-06",
+      "severity": "minor",
+      "target": "control/RESIDUALS-PROPOSED.json (R-FLEET-02 compensation_ref)",
+      "issue": "R-FLEET-02's compensation_ref points to control/AES-IMPORT-NATIVE.json, which is absent from the review subject, so that compensation artifact cannot be verified.",
+      "required_fix": "Include control/AES-IMPORT-NATIVE.json in the subject or label the compensation reference as not present in the review snapshot."
+    }
+  ],
+  "blocking_count": 0,
+  "major_count": 1,
+  "minor_count": 5,
+  "overall_verdict": "FINDINGS_PRESENT",
+  "notes": [
+    "No prior-review/ directory exists in the subject, so no prior finding IDs were available to re-check; revision markers and archived v1 receipts are consistent with the declared hashes (T00 supersedes de449532..., T01 supersedes f36fcde1..., matching SUBJECT-MANIFEST/FILE-HASHES and the v1 files).",
+    "All six receipts (T00-T05) have all checks true, claim_ceiling TEST_ENV_ONLY, host_authenticity_verified false, and none claims ticket-level PASS/CLOSED or Owner acceptance.",
+    "R3-R7 core evidence is present: OpenCode 1.19.6 pin and 27/27 config validation; controlled-fault T6 trigger with organic_outage=false; standby-only policy; direct_cli official vs Orca presentation/dispatch; same brief/subject/standard bindings; model hard gate and read-only tool evidence; Orca attempt-1 invalid envelope plus RCA; L2 DISPATCH_ONLY with dogfood WO-AES-L3-CHECK-001 and 5-touch/0.223s cost log; L1 main-entry rule, projection_is_truth=false, canonical-ledger-wins conflict, identical delete/rebuild hashes; OMP 19.8.15/Bun 1.5.0 with 18/18 wiring checks, typed HANDOFF, clean exit and formal_l2_use_enabled=false.",
+    "Seal records are mutually consistent on the key values: secret scan 0 hits/skips over 169 files; CONTENT-SEAL/SEAL-BUILD/RESTORE-DRILL/REMOTE-READBACK all use manifest_sha256 c4776634... with 169 entries and tree 22c9dd49...; remote commit d99887e9... and tree 1af4b235... match content/readback heads; main stays at bf10f1a0... with main_unchanged=true; REMOTE-MANIFEST.sha256 has 169 lines; restore drill ran 14/14 and 9/9 tests green.",
+    "T06 residual/P1 status is honestly reported: T06 is STOP_POINT_REACHED_WITH_UNVERIFIED_RESIDUALS (9/11), P1 delta_ok=false with HOLD_PARTIAL_CONVERGENCE_DELIVERY / external review REJECT / Gate A false, and global residual append is BLOCKED_P1_SEAL_OR_DELTA_NOT_CONFIRMED rather than falsely closed."
+  ]
+}

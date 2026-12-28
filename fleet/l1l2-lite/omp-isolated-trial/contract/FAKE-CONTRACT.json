@@ -1,0 +1,19 @@
+{
+  "schema": "SWNF_OMP_FAKE_CONTRACT_V1",
+  "contract_id": "FAKE-CONTRACT-OMP-001",
+  "ticket_id": "WO-AES-L3-CHECK-001",
+  "purpose": "Wiring-only fake contract for the isolated OMP headless trial. Not a real work order and not a scheduler contract.",
+  "input_projection_ref": "THIN-PROJECTION.json",
+  "handoff_schema_ref": "HANDOFF.schema.json",
+  "handoff_required_schema": "SWNF_OMP_TYPED_HANDOFF_V1",
+  "allowed_writes": [
+    "HANDOFF.typed.json"
+  ],
+  "non_goals": [
+    "no daemon or runtime",
+    "no tri-track dispatch",
+    "no Go or checker queue use",
+    "not enabled as L2 scheduler"
+  ],
+  "claim_ceiling": "TEST_ENV_ONLY"
+}

@@ -1,0 +1,140 @@
+{
+  "schema": "SWNF_L1L2_L3_FLEET_DAG_V1",
+  "goal_id": "SWNF-GENIE-L1L2-L3-FLEET-2026-12-28",
+  "plan_id": "P-SWNF-GENIE-L1L2-L3-FLEET-R2",
+  "nodes": [
+    {
+      "id": "T00",
+      "grade": "S",
+      "depends_on": [],
+      "status": "DONE",
+      "lane": "main"
+    },
+    {
+      "id": "T01",
+      "grade": "S",
+      "depends_on": [
+        "T00"
+      ],
+      "status": "DONE",
+      "lane": "main"
+    },
+    {
+      "id": "T02",
+      "grade": "S",
+      "depends_on": [
+        "T00"
+      ],
+      "status": "DONE",
+      "lane": "main"
+    },
+    {
+      "id": "T03",
+      "grade": "M",
+      "depends_on": [
+        "T01",
+        "T02"
+      ],
+      "status": "DONE",
+      "lane": "main"
+    },
+    {
+      "id": "T04",
+      "grade": "M",
+      "depends_on": [
+        "T03"
+      ],
+      "status": "DONE",
+      "lane": "main"
+    },
+    {
+      "id": "T05",
+      "grade": "M",
+      "depends_on": [
+        "T04"
+      ],
+      "status": "DONE",
+      "lane": "main"
+    },
+    {
+      "id": "T06",
+      "grade": "S",
+      "depends_on": [
+        "T00",
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05"
+      ],
+      "status": "IN_PROGRESS",
+      "lane": "main"
+    },
+    {
+      "id": "T07",
+      "grade": "S",
+      "depends_on": [
+        "T00",
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05"
+      ],
+      "status": "IN_PROGRESS",
+      "lane": "seat2-review"
+    },
+    {
+      "id": "T08",
+      "grade": "S",
+      "depends_on": [
+        "T06"
+      ],
+      "status": "IN_PROGRESS",
+      "lane": "main"
+    },
+    {
+      "id": "T09",
+      "grade": "S",
+      "depends_on": [],
+      "status": "IN_PROGRESS",
+      "lane": "main"
+    },
+    {
+      "id": "T10",
+      "grade": "S",
+      "depends_on": [
+        "T07",
+        "T08"
+      ],
+      "status": "READY",
+      "lane": "main"
+    },
+    {
+      "id": "T11",
+      "grade": "S",
+      "depends_on": [
+        "T07",
+        "T08",
+        "T09",
+        "T10"
+      ],
+      "status": "READY",
+      "lane": "main"
+    }
+  ],
+  "stop_point": {
+    "closure_conditions": [
+      "seat2_independent_readonly_review_blocking_zero",
+      "residual_append_package_ready_and_triggered_when_p1_clean",
+      "p1_readonly_recheck_loop",
+      "public_repo_SWNF-GENIE_pushed_readback_tests_receipt",
+      "final_seal_nonforce_push_readback_restore_handoff_closeout"
+    ],
+    "unverified_or_hold_is_valid_exit": false,
+    "claim_ceiling": "TEST_ENV_ONLY",
+    "owner_acceptance": "PENDING_OWNER"
+  },
+  "updated_at_utc": "2026-12-28T16:47:23Z",
+  "continuation": "OWNER-2026-12-29"
+}

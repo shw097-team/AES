@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "kind": "SEAT2_ORCA_LIVE_CONFIG_SNAPSHOT",
+  "observed_at_utc": "2026-12-28T14:09:10Z",
+  "orca_version": "1.4.321",
+  "source_db_read_only": "C:\\Users\\user\\AppData\\Roaming\\orca\\profiles\\local-default\\profile-state.db",
+  "source_domain": "settings",
+  "source_document_revision": 56,
+  "source_document_updated_at": 1798465363573,
+  "source_document_sha256_of_full_payload": "5f05edfc649f885d1019ff51bbafe341530fad18bfa234967a51c35fee854d60",
+  "filtered_projection_reason": "Only non-secret fields relevant to the Seat 2 dispatch are projected; telemetry, account, preference, and unrelated fields are excluded.",
+  "settings_projection": {
+    "disabledTuiAgents": [],
+    "agentCmdOverrides": {
+      "claude": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\first-show-2026-12-28\\harness\\seat2-orca-launcher.ps1"
+    },
+    "agentDefaultArgs": {
+      "claude": "-ReadOnly --tools Read,Glob,Grep"
+    },
+    "agentDefaultEnv": {
+      "claude": {
+        "DO_NOT_TRACK": "1",
+        "ORCA_TELEMETRY_DISABLED": "1"
+      }
+    },
+    "agentPermissionDefault": "own",
+    "agentPermissionOverrides": {
+      "claude": "own"
+    },
+    "agentDefaultSurface": "terminal",
+    "orchestrationWorkerAutoReleaseEnabled": true,
+    "orchestrationCoordinatorApprovalsEnabled": false,
+    "nestedWorkerMaxDepth": 4
+  },
+  "notes": [
+    "claude is not disabled (disabledTuiAgents does not include claude).",
+    "Manual-equivalent aggregate permission: agentPermissionDefault=own and agentPermissionOverrides.claude=own; no bypass permissions flag applied.",
+    "Read-only launch defaults: agentDefaultArgs.claude=-ReadOnly --tools Read,Glob,Grep.",
+    "Seat wrapper injects OPENCODE_API_KEY from process environment only; no key value is stored here."
+  ],
+  "claim_ceiling": "LOCAL_TRIAL_EVIDENCE_ONLY",
+  "host_authenticity_verified": false
+}

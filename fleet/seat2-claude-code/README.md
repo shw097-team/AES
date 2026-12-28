@@ -1,5 +1,9 @@
 # L3 第二席（Claude Code）— 簡易基礎落地
 
+> **交付標籤：第二席簡易基礎收斂交付（2026-12-28 收尾增補）**  
+> **宣稱上限：`TEST_ENV_ONLY`**（不高於 AES 元件；`host_authenticity_verified=false`；首演判定為 advisory、未簽章）。  
+> 以下六項隔離基線保留原文（撰寫時 Orca 尚未開啟）。首演四項實測、分類 countersign、與 Owner 20:10 定案不一致之事實、brief 綁標準版本教訓及更新後已知限制，見 [`HANDOFF.md`](HANDOFF.md) §9、[`first-show-2026-12-28/`](first-show-2026-12-28/) 與 [`countersigns/`](countersigns/)。
+
 - 狀態：`SEAT2_READY_EXCEPT_ORCA_OWNER_OPEN`（run_id `seat2-20261228T124249Z`，`2026-12-28T12:42:57Z`）
 - 白話結論：第二席簡易基礎已就緒：Claude Code 2.1.314 經 OpenCode Go anthropic 端點跑 DeepSeek V4.1 Flash 1214（所有模型槽全釘 deepseek-v4.1-flash；金鑰僅自使用者環境變數 OPENCODE_API_KEY 於執行時注入、未落檔），穩定版 AES 1.1.2 四組 tree 指紋全數相符並以唯讀薄適配掛載（掛載收據已落盤），隔離 headless 唯讀試跑成功回傳探針且未改檔；目前唯一卡點是 Orca 桌面 App 尚未開啟，依邊界本席未啟動也未搶前景，Manual＋唯讀 profile 已備妥靜態驗證通過，待 Owner 開啟 Orca 後按 orca/ORCA-OWNER-OPEN.md 套用並做 live 派工驗證；試跑收據落盤即停，未擴張艦隊、未接 GENIE、未結 P0 案。
 - 邊界：只做第二席基礎設施；未干預 P0、未動凍結證據、未擴張艦隊、未接 GENIE、未結 P0 案。

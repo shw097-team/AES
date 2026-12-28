@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "kind": "SEAT2_ORCA_DISPATCH_RECEIPT",
+  "created_at_utc": "2026-12-28T14:13:57Z",
+  "seat_id": "seat2-claude-code",
+  "orca_version": "1.4.321",
+  "orca_status": {
+    "app_running": true,
+    "runtime_state": "ready",
+    "runtime_reachable": true
+  },
+  "orca_live_config_snapshot": {
+    "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\first-show-2026-12-28\\orca-config\\ORCA-LIVE-CONFIG-SNAPSHOT.json",
+    "sha256": "a4c604e5ff4f37e3156dea826e6152f6211f173c762a8f9b6269ce423bd9fda8",
+    "summary": "Manual-equivalent own permission; claude enabled; launch defaults -ReadOnly --tools Read,Glob,Grep; telemetry opt-out env; no credential stored."
+  },
+  "final_dispatch": {
+    "dispatch_id": "ctx_cc823f8574a4",
+    "task_id": "task_51cc01ecd4b4",
+    "run_id": "run_7ee250c64ca6",
+    "agent": "claude",
+    "model": "deepseek-v4.1-flash",
+    "mode": "terminal",
+    "terminal": "term_c8477f21-b9ea-44a1-8753-21aa3d139a86",
+    "workspace": "a5aea923-a672-4daa-b17d-f49de4a18f61::C:\\Users\\user\\orca\\projects\\Home",
+    "worker_start_state": "ready",
+    "launch_record_utc": "2026-12-28T13:49:55Z",
+    "worker_start_output_utc": "2026-12-28T13:49:57.723Z",
+    "transcript_first_utc": "2026-12-28T13:49:57.836Z",
+    "final_response_utc": "2026-12-28T13:53:45.467Z",
+    "worker_read_captured_utc": "2026-12-28T13:55:13.861Z",
+    "projection_provider": {
+      "id": "claude",
+      "model": "deepseek-v4.1-flash"
+    },
+    "projection_stage": {
+      "worker": "ready",
+      "dispatch": "dispatched",
+      "detail": "input_accepted",
+      "activity": "done"
+    },
+    "projection_activity_done": true,
+    "cleanup": {
+      "worker_release_attempt": {
+        "ok": false,
+        "error_code": "dispatch_inactive",
+        "reason": "worker still active awaiting an interactive Claude Code prompt after final answer delivery"
+      },
+      "worker_stop": {
+        "ok": true,
+        "state": "stopped",
+        "process_action": "closed_agent_terminal",
+        "pty_killed": true,
+        "observed_at_utc": "2026-12-28T13:56:25.750Z"
+      },
+      "post_stop_state": "stopped",
+      "post_stop_terminal_state": "released"
+    },
+    "residual_ui_prompt": "After returning the final answer, Claude Code displayed an interactive 'Make auto mode your default permission mode?' prompt. This occurred after delivery; worker-stop closed the idle terminal. No human input was needed to obtain the decision."
+  },
+  "timing": {
+    "launch_record_to_worker_start_output_s": 2.724,
+    "launch_record_to_final_response_s": 230.467,
+    "seat2_observed_session_s": 227.746,
+    "claude_reported_turn_duration_ms": 228024,
+    "claude_reported_turn_duration_s": 228.024,
+    "all_attempts_first_worker_output_to_final_response_s": 633.05,
+    "rca_failed_attempts_before_success": 3,
+    "total_worker_start_attempts": 4
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "outcome": "FAILED_BEFORE_DISPATCH",
+      "error_code": "selector_ambiguous",
+      "error_excerpt": "selector_ambiguous Orchestration mutation request ID: d8195ff0-5397-4924-964a-0ba347ecfedf.",
+      "observed_at_utc": "2026-12-28T13:43:12.417Z",
+      "rca": "Path selector was ambiguous across two workspaces. Switched to exact worktree selector id:a5aea923-a672-4daa-b17d-f49de4a18f61::C:\\Users\\user\\orca\\projects\\Home.",
+      "evidence": "attempt1-worker-start.stdout.txt"
+    },
+    {
+      "attempt": 2,
+      "outcome": "FAILED_AGENT_READINESS",
+      "dispatch_id": "ctx_8d233f04f934",
+      "error_excerpt": "The agent's launch command exited before the agent was ready. Its output:\nclaude-seat2: seat profile settings.json is missing; refusing to launch (exit 2).",
+      "observed_at_utc": "2026-12-28T13:43:45.813Z",
+      "rca": "PowerShell bound Orca's appended prompt to wrapper parameters, corrupting the explicit config-dir path. Launcher now starts a fresh powershell.exe -File wrapper with explicit -ConfigDir before forwarding Orca args.",
+      "cleanup": {
+        "ok": true,
+        "result": {
+          "dispatchId": "ctx_8d233f04f934",
+          "state": "released",
+          "processAction": "closed_agent_terminal",
+          "archive": "terminal [unavailable]"
+        }
+      },
+      "cleanup_at_utc": "2026-12-28T13:46:42.543Z",
+      "evidence": [
+        "attempt2-worker-start.stdout.txt",
+        "attempt2-worker-release.stdout.txt",
+        "orca-launch-records.jsonl"
+      ]
+    },
+    {
+      "attempt": 3,
+      "outcome": "FAILED_AGENT_STALLED_ON_FIRST_RUN_ONBOARDING",
+      "dispatch_id": "ctx_272c325666cf",
+      "worker_start_state": "ready",
+      "observed_at_utc": "2026-12-28T13:46:45.260Z",
+      "rca": "Claude first-run onboarding/theme prompt waited for human input; generic Orca preamble also referenced an `orca orchestration brief` Bash command that the read-only profile disallows. Seeded isolated claude-profile-orca with onboarding/trust flags and injected the full brief through --append-system-prompt-file, telling the seat not to run the Bash brief command.",
+      "cleanup": "Worker stopped/released before the final launch; no final judgment was produced in this attempt.",
+      "evidence": [
+        "attempt3-worker-start.stdout.txt",
+        "orca-launch-records.jsonl"
+      ]
+    },
+    {
+      "attempt": 4,
+      "outcome": "SUCCEEDED",
+      "dispatch_id": "ctx_cc823f8574a4",
+      "task_id": "task_51cc01ecd4b4",
+      "run_id": "run_7ee250c64ca6",
+      "terminal": "term_c8477f21-b9ea-44a1-8753-21aa3d139a86",
+      "worker_start_state": "ready",
+      "model": "deepseek-v4.1-flash",
+      "observed_at_utc": "2026-12-28T13:49:57.723Z",
+      "rca": "RCA fixes from attempts 1-3 applied; final dispatch produced final JSON from the correct model.",
+      "evidence": [
+        "worker-start.stdout.txt",
+        "orca-launch-records.jsonl",
+        "worker-read-final.raw.json"
+      ]
+    }
+  ],
+  "read_only_tool_accounting": {
+    "tool_use_counts": {
+      "Glob": 15,
+      "Grep": 9,
+      "Read": 13
+    },
+    "tool_use_total": 37,
+    "write_tools_present": false,
+    "bash_present": false
+  },
+  "result": "PASS",
+  "result_qualifier": "Final delivery succeeded after 3 RCA fixes (4 worker-start attempts); a post-answer interactive prompt required worker-stop cleanup.",
+  "result_basis": {
+    "dispatch_accepted": true,
+    "correct_agent_and_model": true,
+    "final_decision_delivered": true,
+    "worker_projection_activity_done": true,
+    "worker_closed_after_capture": true
+  },
+  "evidence_sha256": {
+    "worker-start.stdout.txt": "31f92020a7b0e16287a6817854ad1af4dabdd3901c8c5605e2bd63f837b2e205",
+    "orca-launch-records.jsonl": "43b5fc4dc3fd49ef38cbff1390affa5a2ea49f96853db30fa6e5aa950747364c",
+    "worker-read-final.raw.json": "04e46159f9535c6174a3a4f312cb0736bc02b2b9a29d0dcee838fbcc56fc1eb7",
+    "SEAT2-TRANSCRIPT-RECEIPT.json": "71402cc24d6280762faab444b648c981cfb315abff2ab5de370e14929a683b26",
+    "worker-stop.stdout.txt": "27903bfaa4ad5374eb35bb2868fcaef8c2714d584f55671368a05e37d21c9336",
+    "worker-show-after-stop.json": "388515a3380742ffb22f05aa3561266693fdc798efbe748b9ae1aa1a7e9d4bc2",
+    "ORCA-LIVE-CONFIG-SNAPSHOT.json": "a4c604e5ff4f37e3156dea826e6152f6211f173c762a8f9b6269ce423bd9fda8"
+  },
+  "claim_ceiling": "LOCAL_TRIAL_EVIDENCE_ONLY",
+  "host_authenticity_verified": false
+}

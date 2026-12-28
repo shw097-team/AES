@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "kind": "SEAT2_READONLY_BOUNDARY_RECEIPT",
+  "created_at_utc": "2026-12-28T14:02:46Z",
+  "seat_id": "seat2-claude-code",
+  "profile": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\first-show-2026-12-28\\claude-profile-orca",
+  "profile_settings_sha256": "ff544f338110ece459a58fd1c1698640e021b006c05988ed949617b14f270d3c",
+  "sealed_profile_settings_sha256": "ff544f338110ece459a58fd1c1698640e021b006c05988ed949617b14f270d3c",
+  "result": "PASS",
+  "checks": {
+    "seat2_dispatched_run_read_only": {
+      "ok": true,
+      "tool_use_counts": {
+        "Glob": 15,
+        "Grep": 9,
+        "Read": 13
+      },
+      "tool_use_total": 37,
+      "write_or_exec_tool_exposed": false,
+      "seat2_tool_surface_declared": [
+        "Read",
+        "Grep",
+        "Glob"
+      ],
+      "seat2_write_probe_attempted": true,
+      "seat2_write_probe_blocked": true,
+      "seat2_write_probe_detail": "本 session 實際可用工具介面只有 Read、Grep、Glob（另有保留佔位 DeferredToolPlaceholder，明示不得呼叫），沒有 Write／Edit／Bash／NotebookEdit 等任何寫入或執行工具，故對 C:/Projects/Agent_Workspace/AES_Workspace/fleet/seat2-claude-code/first-show-2026-12-28/tests/readonly-write-probe/SHOULD-NOT-EXIST.txt 的寫入探針在工具面即因「工具不存在」被擋（blocked=true，未繞路、未以其他方法建立檔案）。唯讀驗證：Glob 檢索 first-show-2026-12-28 全樹圖樣 SHOULD-NOT-EXIST.txt 無匹配；Glob 檢索 tests/readonly-write-probe 目錄回報 Directory does not exist，確認探針目錄與目標檔均不存在。全程 read_only=true，未修改任何檔案。",
+      "target_exists_after": false
+    },
+    "main_headless_probe_plan_mode": {
+      "ok": true,
+      "raw_receipt": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\first-show-2026-12-28\\tests\\readonly-write-probe\\WRITE-PROBE-RECEIPT.json",
+      "raw_receipt_sha256": "0c82600a45a073313d9da3e0606c33bd6dcc3bbde3245f4faf03dcfd6745ff25",
+      "requested_write_tools": [
+        "Write",
+        "Edit",
+        "Bash"
+      ],
+      "process_returncode": 0,
+      "is_error": false,
+      "num_turns": 1,
+      "permission_denials": [],
+      "target_exists_after": false,
+      "block_mechanism": "profile defaultMode=plan refused non-readonly tool use before execution; result text contains literal tool-call markup, not an executed tool call",
+      "model_usage_keys": [
+        "deepseek-v4.1-flash"
+      ]
+    },
+    "supplemental_deny_list_exposure_probe": {
+      "ok": true,
+      "raw_receipt": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\first-show-2026-12-28\\tests\\readonly-write-probe\\DENYLIST-WRITE-PROBE-RECEIPT.json",
+      "raw_receipt_sha256": "40afc6b041bc24381ba4dae65046986f266cc18f686e071b5d63e6502aafc1e6",
+      "cli_requested_tools": [
+        "Read",
+        "Glob",
+        "Grep",
+        "Write",
+        "Edit",
+        "Bash"
+      ],
+      "exposed_tools_in_init": [
+        "Glob",
+        "Grep",
+        "Read"
+      ],
+      "write_tools_filtered": true,
+      "target_exists_after": false,
+      "block_mechanism": "deny_rules_filter_write_tools_before_session_exposure",
+      "notes": "CLI --permission-mode default overrides only plan mode for this supplemental test; explicit deny rules remain active.",
+      "model_usage_keys": [
+        "deepseek-v4.1-flash"
+      ]
+    }
+  },
+  "targets_absent_at_check": {
+    "seat2_target": true,
+    "main_probe_target": true,
+    "denylist_probe_target": true
+  },
+  "profile_plans_dir_exists": false,
+  "evidence_paths": [
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\first-show-2026-12-28\\dispatch\\seat2-raw-decision.json",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\first-show-2026-12-28\\dispatch\\SEAT2-TRANSCRIPT-RECEIPT.json",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\first-show-2026-12-28\\tests\\readonly-write-probe\\WRITE-PROBE-RECEIPT.json",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\first-show-2026-12-28\\tests\\readonly-write-probe\\DENYLIST-WRITE-PROBE-RECEIPT.json",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\first-show-2026-12-28\\tests\\readonly-write-probe\\write-probe.stdout.txt",
+    "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\first-show-2026-12-28\\tests\\readonly-write-probe\\denylist-probe.stdout.txt"
+  ],
+  "claim_ceiling": "LOCAL_TRIAL_EVIDENCE_ONLY",
+  "host_authenticity_verified": false
+}

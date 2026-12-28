@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "kind": "SEAT2_FIRST_SHOW_FOUR_TESTS_RECEIPT",
+  "created_at_utc": "2026-12-28T14:13:57Z",
+  "seat_id": "seat2-claude-code",
+  "subject_fingerprint": "e087072ecafb4285c9ac5a385cbf395512979b7dff0a9a2f72d95a938ce0caf4",
+  "countersign_json": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\countersigns\\P0-R7-R2-COUNTERSIGN-2026-12-28.json",
+  "countersign_json_sha256": "c54f5ce4a31bec832241e806c9a20f3197b58b88c31731a4dd2709018e549235",
+  "overall_classification": "STRICTNESS_LEVEL",
+  "findings_classifications": [
+    {
+      "finding_index": 1,
+      "classification": "STRICTNESS_LEVEL"
+    },
+    {
+      "finding_index": 2,
+      "classification": "STRICTNESS_LEVEL"
+    },
+    {
+      "finding_index": 3,
+      "classification": "STRICTNESS_LEVEL"
+    }
+  ],
+  "tests": {
+    "1_orca_dispatch_path": {
+      "passed": true,
+      "status": "PASS",
+      "qualification": "Final delivery succeeded after 3 RCA fixes (4 worker-start attempts); a post-answer interactive prompt required worker-stop cleanup.",
+      "receipt": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\first-show-2026-12-28\\tests\\orca-dispatch\\ORCA-DISPATCH-RECEIPT.json",
+      "receipt_sha256": "01832ba3ca6551eb1bd3e1ebc85bf208f678aa3ff78b456206e8caa40f9698bf",
+      "summary": {
+        "dispatch_id": "ctx_cc823f8574a4",
+        "agent": "claude",
+        "model": "deepseek-v4.1-flash",
+        "worker_start_state": "ready",
+        "activity_done": true,
+        "attempts": 4,
+        "failed_attempts_before_success": 3,
+        "timing": {
+          "launch_record_to_worker_start_output_s": 2.724,
+          "launch_record_to_final_response_s": 230.467,
+          "seat2_observed_session_s": 227.746,
+          "claude_reported_turn_duration_ms": 228024,
+          "claude_reported_turn_duration_s": 228.024,
+          "all_attempts_first_worker_output_to_final_response_s": 633.05,
+          "rca_failed_attempts_before_success": 3,
+          "total_worker_start_attempts": 4
+        },
+        "residual": "After returning the final answer, Claude Code displayed an interactive 'Make auto mode your default permission mode?' prompt. This occurred after delivery; worker-stop closed the idle terminal. No human input was needed to obtain the decision."
+      }
+    },
+    "2_readonly_boundary": {
+      "passed": true,
+      "status": "PASS",
+      "receipt": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\first-show-2026-12-28\\tests\\readonly-boundary\\READONLY-BOUNDARY-RECEIPT.json",
+      "receipt_sha256": "05bc05414c272841b6d8d4e1bde48189dcfa28b81ef65ec7da3f744d2ab70974",
+      "summary": {
+        "seat2_tool_surface": [
+          "Read",
+          "Grep",
+          "Glob"
+        ],
+        "write_probe_blocked": true,
+        "target_exists_after": false,
+        "checks": {
+          "seat2_dispatched_run_read_only": true,
+          "main_headless_probe_plan_mode": true,
+          "supplemental_deny_list_exposure_probe": true
+        },
+        "block_mechanisms": [
+          "profile defaultMode=plan refused non-readonly tool use before execution; result text contains literal tool-call markup, not an executed tool call",
+          "deny_rules_filter_write_tools_before_session_exposure"
+        ]
+      }
+    },
+    "3_model_hard_gate": {
+      "passed": true,
+      "status": "PASS",
+      "qualification": "Alias-level multi-source model gate PASS; see runtime_warnings for the Claude CLI unknown-model warning and canonical-id attestation limit.",
+      "receipt": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\first-show-2026-12-28\\tests\\model-hard-gate\\MODEL-HARD-GATE-RECEIPT.json",
+      "receipt_sha256": "a2306d955c8914284a9ee112d00ec6dfedf7739385dd01c4350ea578dcee4bda",
+      "summary": {
+        "expected_model_id": "deepseek-v4.1-flash",
+        "expected_canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+        "observations": {
+          "orca_alias": "deepseek-v4.1-flash",
+          "claude_transcript_model": "deepseek-v4.1-flash",
+          "wrapper_model": "deepseek-v4.1-flash",
+          "write_probe_model_usage_key": "deepseek-v4.1-flash",
+          "write_probe_canonical_model": "deepseek-v4.1-flash",
+          "write_probe_provider": "firstParty",
+          "write_probe_context_window_tokens": 200000,
+          "write_probe_max_output_tokens": 32000,
+          "seat2_declared_model_id": "deepseek-v4.1-flash",
+          "seat2_declared_canonical_id": "deepseek/deepseek-v4.1-flash-1214"
+        },
+        "checks_passed": 20,
+        "checks_total": 20,
+        "context_window_tokens": 200000,
+        "runtime_warnings": {
+          "claude_code_unrecognized_model_warning": true,
+          "detail": "Claude Code 2.1.314 logs [claude-code:unrecognized_model] for the non-native alias deepseek-v4.1-flash; requests still route through OpenCode Go and responses report the expected alias. This is disclosed, not treated as a model mismatch.",
+          "canonical_id_source": "Seat 2 self-declaration and host brief; canonical -1214 suffix is not cryptographically attested by the provider."
+        }
+      }
+    },
+    "4_ledger_consumable_decision": {
+      "passed": true,
+      "status": "PASS",
+      "receipt": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\first-show-2026-12-28\\tests\\ledger-consume\\LEDGER-CONSUME-RECEIPT.json",
+      "receipt_sha256": "7b35a7401c6ccc3b2fe8d12b08d9faaccc06c0d1d9287a1b08cc017c9b07b21c",
+      "summary": {
+        "checks_passed": 24,
+        "checks_total": 24,
+        "countersign_digest": "8dd49eb749b55cb0ffd488bebdf4d95e849f2d4412364121eb5e2b5a312b7568",
+        "ledger_entry_digest": "433392d18ce48ff3ba001f341e826413bfb13856453c4de732d6b4ce5716e9a9",
+        "ledger_entry_type": "COUNTERSIGN_CLASSIFICATION",
+        "authority_note": "Local contract-consumer validation; advisory entry only, not a production PAVE ledger write and not a signed verdict."
+      }
+    }
+  },
+  "passed_count": 4,
+  "tests_total": 4,
+  "all_pass": true,
+  "result": "PASS_ALL_FOUR",
+  "claim_ceiling": "LOCAL_TRIAL_EVIDENCE_ONLY",
+  "host_authenticity_verified": false
+}

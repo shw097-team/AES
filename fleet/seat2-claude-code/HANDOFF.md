@@ -1,11 +1,14 @@
 # HANDOFF — L3 艦隊第二席（Claude Code）簡易基礎
 
+- **交付標籤**：`第二席簡易基礎收斂交付`（2026-12-28 收尾增補）
 - **Seat ID**：`seat2-claude-code`
-- **收據狀態**：`SEAT2_READY_EXCEPT_ORCA_OWNER_OPEN`（`receipts/TRIAL-RECEIPT.json`，run_id `seat2-20261228T124249Z`）
-- **宣稱上限**：`LOCAL_TRIAL_EVIDENCE_ONLY`；AES 元件維持 `TEST_ENV_ONLY`、`host_authenticity_verified=false`
-- **停點**：本次只交付第二席基礎與隔離試跑收據；未擴張艦隊、未接 GENIE、未結 P0 案、未產出 P0 判定；下一階段待 Owner 授權。
+- **收據狀態**：基線 `SEAT2_READY_EXCEPT_ORCA_OWNER_OPEN`（`receipts/TRIAL-RECEIPT.json`，run_id `seat2-20261228T124249Z`，首演前原文保留）；首演已以 Orca CLI live 派工完成並落盤 `first-show-2026-12-28/`（詳見 §9）
+- **宣稱上限**：`TEST_ENV_ONLY`（不高於 AES 元件上限；`host_authenticity_verified=false`；首演判定為 advisory、未簽章、其自身證據標示更低的 `LOCAL_TRIAL_EVIDENCE_ONLY`）
+- **停點**：第二席簡易基礎收斂交付；未擴張艦隊、未接 GENIE、未結 P0 案；首演成果已增補封存上推並遠端讀回；下一階段待 Owner 授權。
 
-## 0. 一眼看懂（現況／唯一卡點）
+> 2026-12-28 收尾增補：本檔 §0–§8 保留首演前基線原文（其中「Orca 未開啟／live 未驗證」為當時狀態）。首演四項實測、分類 countersign、與 Owner 20:10 定案不一致之事實、brief 綁標準版本教訓及更新後已知限制，全部見 §9。
+
+## 0. 一眼看懂（首演前基線；現況見 §9）
 
 第二席的 Claude Code 設定、OpenCode Go Anthropic 端點、DeepSeek V4.1 Flash 1214 模型硬釘、穩定版 AES 1.1.2 薄適配掛載、唯讀 profile、隔離 headless 試跑均已完成並有 raw evidence。**唯一卡點是 Orca 桌面 App 未開啟**：`orca status --json` 回 `app.running=false`、`runtime.state=not_running`；依 Owner 邊界本席未執行 `orca open`、未啟動或聚焦 GUI，所以 Orca 的 machine-local 設定套用與 `worker-start` live 派工仍為 `BLOCKED_OWNER_MUST_OPEN`（試跑 V5，未改綠）。
 
@@ -36,7 +39,7 @@ Copy-Item -LiteralPath "$seat\claude\profile-readonly\settings.json" -Destinatio
 - 結果只是 advisory evidence；完成判定仍歸 PAVE／帳本／Owner，不由第二席宣告完成。
 - 產出解析：JSON stdout 的 `is_error=false`、`result`、`modelUsage` 鍵集合必須為 `["deepseek-v4.1-flash"]`、`usage`、`total_cost_usd`；`[claude-code:unrecognized_model]` 警告為已知非阻斷現象。
 
-### 1.2 Orca 派工（待 Owner 開啟 Orca 後；目前 `BLOCKED_OWNER_MUST_OPEN`）
+### 1.2 Orca 派工（首演前基線：待 Owner 開啟 Orca 後；目前 `BLOCKED_OWNER_MUST_OPEN`；首演後見 §9）
 
 1. Owner 自行開啟 Orca（本席不執行 `orca open`、不搶前景）。
 2. 依 `orca/ORCA-OWNER-OPEN.md` 在 **Settings → Agents** 套用 machine-local 設定：
@@ -81,7 +84,7 @@ orca orchestration worker-start --environment local --worktree <selector|current
 
 快速自檢（不呼叫模型）：`python -B claude/validate_claude_config.py`、`powershell -File claude/claude-seat2.ps1 -ShowConfig -ReadOnly`（不印 key）、`python -B aes-adapter/aes_thin_adapter.py verify`。
 
-## 4. 已知限制（含 context 200K）
+## 4. 已知限制（首演前基線；首演後更新見 §9.5）
 
 1. **Claude Code 有效 context = 200,000 tokens，max output = 32,000 tokens**：V6 真正回應的 `modelUsage["deepseek-v4.1-flash"]` 回報 `contextWindow=200000`、`maxOutputTokens=32000`；Go `/v1/models` 目錄雖宣告模型上游 limit 為 `context=1,000,000`、`output=384,000`，在 Claude Code 2.1.314 harness 內**不可假設 1M context**。派工須控制在 200K 內、切分證據／使用 checkpoint，並注意 auto-compact 可能截斷長證據。
 2. **Orca 未開啟**：V5 = `BLOCKED_OWNER_MUST_OPEN`；machine-local 的 Manual 權限、launch defaults、Privacy 設定尚未套用；`worker-start` live 派工未執行、無 live 派工證據；Owner 開啟並套用後才能把 V5 另案驗收。
@@ -127,7 +130,7 @@ orca orchestration worker-start --environment local --worktree <selector|current
    - 產出只作 advisory evidence 進 PAVE/CAME 記憶入帳；不繞過 Maker≠Checker，不擴編，不寫回 P0。
 4. **不要做的事**：本階段不接 GENIE、不新增第三席、不把 `seat2` 升為正式常駐席；等 Owner 下一階段授權（Orca 開啟、live 驗證、寫入 profile 或 GENIE 接線）。
 
-## 7. 殘餘清單（Owner 待辦／後續授權）
+## 7. 殘餘清單（首演前待辦；首演後限制見 §9.5）
 
 - [ ] **Owner 開啟 Orca** → 依 `orca/ORCA-OWNER-OPEN.md` 套用 Manual、launch defaults、telemetry off；另案驗收 V5 live 派工並保留證據。
 - [ ] 若要提升 V5 為 PASS：需要 Owner 明確授權的 Orca live `worker-start` 試跑與收據；本席目前未執行。
@@ -146,4 +149,73 @@ $py = '<bundled python 3.12>'
 # 需要網路與 OPENCODE_API_KEY 的完整六項重跑（會實際呼叫模型）：
 & $py -B -X utf8 fleet\seat2-claude-code\harness\seat2_harness.py
 ```
+
+## 9. 首演節（2026-12-28 收尾增補）— 第二席簡易基礎收斂交付
+
+> **交付標籤**：`第二席簡易基礎收斂交付`。**宣稱上限**：`TEST_ENV_ONLY`（不高於 AES 元件；`host_authenticity_verified=false`；首演判定為 advisory、未簽章；首演自身證據標示更低的 `LOCAL_TRIAL_EVIDENCE_ONLY`）。本節為首演後補記；§0–§8 為首演前基線，舊「Orca 未開啟／live 未驗證」文字保留，現況以本節為準。
+
+### 9.1 四項實測結果
+
+| 實測 | 結果 | 摘要 |
+|---|---|---|
+| 1. Orca 派工全程通暢 | **PASS（經 3 次 RCA 後成功；非一次直通）** | 4 次 `worker-start`；前 3 次分別修 worktree selector ambiguous、PowerShell 參數吞掉 Orca prompt、首次 onboarding／Orca brief 需 Bash。最終 dispatch `ctx_cc823f8574a4`／task `task_51cc01ecd4b4`／run `run_7ee250c64ca6`／terminal `term_c8477f21-b9ea-44a1-8753-21aa3d139a86`，`state=ready`、`agent=claude`、`model=deepseek-v4.1-flash`；第二席回覆時間 `2026-12-28T13:53:45.467Z`，projection `stage.activity=done`。Claude transcript 53/53 assistant rows 皆 `deepseek-v4.1-flash`，工具呼叫 Read 13／Grep 9／Glob 15。答案交付後出現 interactive auto-mode prompt，`worker-release` 被拒，最後以 `worker-stop` 關閉 terminal（`state=stopped, terminalState=released`）。 |
+| 2. 唯讀邊界（試寫被拒） | **PASS** | Seat 2 工具面只有 `Read,Glob,Grep`（無 Write/Edit/Bash）；主探針 `defaultMode=plan` 在執行前拒絕；補充探針以 CLI 要求 `Write,Edit,Bash`，但 `init.tools` 只暴露 `Glob,Grep,Read`；所有試寫目標檔皆不存在。屬 pre-call／tool-exposure 阻擋，未觀察到 runtime permission-denial 陣列（`permission_denials=[]`）。 |
+| 3. 模型硬門 | **PASS（20/20）** | Orca worker-start、configured model、launch args、wrapper 七槽 pin、transcript 53/53 rows、最終回覆、兩個 headless probe 全為 `deepseek-v4.1-flash`；Seat 2 自報 canonical `deepseek/deepseek-v4.1-flash-1214`、`model_mismatch=false`。Claude Code 2.1.314 stderr 記 `[claude-code:unrecognized_model]`；canonical 尾碼 `…-1214` 為自報／host brief，非 provider 簽章證明。實測 context window 200,000 tokens、max output 32,000 tokens。 |
+| 4. 判定落盤格式可被帳本消費 | **PASS（24/24）** | 本地契約消費器 `first-show-2026-12-28/harness/ledger_consumer.py` 驗 countersign JSON、verbatim raw 欄位未改、subject／AES／model 綁定與試寫收據 24/24 accepted；countersign canonical digest `8dd49eb749b55cb0ffd488bebdf4d95e849f2d4412364121eb5e2b5a312b7568`；ledger entry digest `433392d18ce48ff3ba001f341e826413bfb13856453c4de732d6b4ce5716e9a9`。此為本地契約與 advisory JSONL，**不是 production PAVE/AES ledger 寫入，也不是 signed verdict**。 |
+
+- 總表：`first-show-2026-12-28/FOUR-TESTS-RECEIPT.json`（SHA-256 `f76a52834d70940d5d4d343f62b57387dea1c2224bf696e37aea829c752b3330`）
+- Orca 耗時：最終 launch record → 最終判定回覆 230.467 秒（約 3 分 50 秒）；Claude 自報 turn 228.024 秒（3 分 48 秒）；最終 launch record → `worker-start.stdout` 落檔 2.724 秒；首次派工輸出 → 最終判定回覆（含 3 次 RCA）633.05 秒（約 10 分 33 秒）。
+- 首演封存指紋：`first-show-2026-12-28/MANIFEST.sha256` 共 1,038 條目；首演目錄＋`countersigns/` 以 `first-show/MANIFEST.sha256` 與本目錄頂層 `MANIFEST.sha256` 雙重綁定。
+
+### 9.2 分類判定（Seat 2 countersign）
+
+- **判定**：三條 R2 finding 逐條皆 `STRICTNESS_LEVEL`；合併整體 `STRICTNESS_LEVEL`。
+- **理由摘要**：
+  1. Finding 1：缺歷史 56-capsule／約 10 變體回歸負例 fixture／test／receipt，只有 2-cluster＋verbatim clone；屬證明覆蓋與紀錄完整度不足。
+  2. Finding 2：`aikd.py` 只算全欄位單一 SHA-256、只擋完全 clone，無 duplication-degree／near-template 偵測；屬偵測能力與證明強度不足，未建立假完成通道。
+  3. Finding 3：`AIKD_WIRING` 只標 `PASS_TEST_ENV_ONLY`、負例突變無 duplicate-template，但 `GAP-R23-006` 標 `CLOSED`；屬紀錄與缺口標籤過寬，未涉受保護已審帳或 review gate fail-open。
+- **綁定**：subject `e087072ecafb4285c9ac5a385cbf395512979b7dff0a9a2f72d95a938ce0caf4`；AES 穩定版 1.1.2（946 檔；aes `ef84538f…b474c`、ckrs `c706764e…b072`、blueprint `058dedbf…4119`、fde `00312fa8…850b`）；模型申報 `deepseek-v4.1-flash`。
+- **原文**：[`countersigns/P0-R7-R2-COUNTERSIGN-2026-12-28.json`](countersigns/P0-R7-R2-COUNTERSIGN-2026-12-28.json)（SHA-256 `c54f5ce4a31bec832241e806c9a20f3197b58b88c31731a4dd2709018e549235`）／[`.md`](countersigns/P0-R7-R2-COUNTERSIGN-2026-12-28.md)；Seat 2 raw 回覆：[`first-show-2026-12-28/dispatch/seat2-raw-decision.json`](first-show-2026-12-28/dispatch/seat2-raw-decision.json)（SHA-256 `917ab9055f8b5501647b8e2647f79a3aed4af789ac24b8219a3cf53002957bcd`）。判定內容逐字保留，未經本 HANDOFF 改寫。
+
+### 9.3 與 Owner 20:10 定案不一致之事實（不改判定、不改定案）
+
+**事實**：Owner 指示所稱「20:10 定案」（其機器落盤原文以「Owner 2026-12-28 定案」記之）將 **R-01 改列假完成級**，並將舊標籤「嚴密度（R2 raw REJECT）」標為 superseded、原文保留；本席首演 countersign 則依 P0 既有的 `PRIVATE-ENOUGH-STANDARD.md`（v1）獨立判定三條 R2 finding 與整體皆為 **`STRICTNESS_LEVEL`（嚴密度級）**。兩者在同一 R2／P0-6 事項上的分類**明確不一致**：Owner 定案為 `FAKE_COMPLETION_LEVEL`，Seat 2 countersign 為 `STRICTNESS_LEVEL`。
+
+- 本 HANDOFF **只記錄不一致事實**，不修改、不撤回、不合併、不覆蓋任何一方的判定／定案。
+- 原文（Owner 20:10／2026-12-28 定案，機器落盤於 P1 工作樹；截至本節撰寫時未 commit 進本封存分支）：
+  - `AES/AMBP/r23/intent/OWNER-INTENT-ANCHOR.md` L5（SHA-256 `9984538a038880b45ec833b2f2a1ec3f5073557dc156717ebfc080fa6997b093`）：
+    > R-01 依我 2026-12-28 定案改假完成級（舊標籤 superseded，不改原文）。
+  - `AES/AMBP/r23/intent/INTENT-LEDGER.json` L27 `quote`（SHA-256 `72e80b6c6341cf46b0321f1f8b90e51cf7c9709afbf530d363736afa80adefc0`）同文。
+  - `AES/AMBP/governance/R-01..R-14-DISPOSITION.tsv` L2（SHA-256 `368d4e6234f1ec59d5a3f4c7e01f6cd064063064f78b5278451203292693d660`）：`p0_original_label=嚴密度（R2 raw REJECT）` → `v3_class=假完成級（Owner 2026-12-28 定案）`，註記「舊標籤 superseded、原文不动」。
+  - `AES/AMBP/governance/P1-BACKLOG.tsv` L13（SHA-256 `66af3c9ce5c2107bff42d320a83c8925f5b239dcbc4181721577540aa229d78c`）：風險級「假完成級（Owner 2026-12-28 定案）」、標題仍保留「嚴密度（R2 raw REJECT）」。
+  - `AES/evidence/p1-pev3/P0-6-RECLASSIFICATION.json` L32（SHA-256 `00d00694d1ba2aad1794b78cc9e57bc3bb6d63d1b789c643ea7543036cb97536`）：`owner_ruling = "R-01 reclassified fake-completion grade (Owner 2026-12-28); old proof-strictness label superseded, original text preserved"`。
+- Seat 2 原文（本分支）：見 §9.2 的 `countersigns/P0-R7-R2-COUNTERSIGN-2026-12-28.json`（overall `STRICTNESS_LEVEL`）及 raw decision；其產出時間晚於 Owner 定案，且該次 brief 未包含 Owner 定案（見 §9.4）。
+- **消費紀律**：後續 AES P1／GENIE Gen1 必須同時看見兩個原始紀錄；不得把 countersign 當成覆蓋 Owner 定案的裁定，也不得用 Owner 定案回寫 countersign。本席不在此裁決，只如實保留衝突。P1 之 `R-01..R-14-DISPOSITION.tsv` 既有處置（`FIXED_VERIFIED` 等）與其歸屬不因本節改動。
+
+### 9.4 brief 綁標準版本教訓
+
+- 首演 brief [`brief/seat2-r2-countersign-brief.md`](first-show-2026-12-28/brief/seat2-r2-countersign-brief.md)（SHA-256 `0e2c3bc7bd8d4da1a7eda449451d760a85e1d7924781574ff242223ab4279649`）綁定的是 P0 當時路徑下的 `construction/AES-P0-RCA-2026-12-27-01/PRIVATE-ENOUGH-STANDARD.md`（v1，SHA-256 `41310165423281b251742584df33bede7ccc9df05b41108f07406dc25e72955a`），未寫明檔案 SHA-256，也未提及 Owner 20:10 定案或 v3；Seat 2 據此作出的分類即為 `STRICTNESS_LEVEL`。
+- 這是**派工 brief 綁定缺口**，不是 Seat 2 越權或工具錯誤。教訓：
+  1. 此後所有審查 brief 必須以「精確路徑＋SHA-256＋版本／日期」綁標準與規則，不得只寫裸檔名或「目前版本」。
+  2. 派工前須檢查是否存在較新的 Owner 定案／覆寫／補強，並把決策原文、落盤路徑、SHA-256 一併注入 brief；若刻意要讓模型獨立分類，也要明確標示「已知另有 Owner 定案，兩者不一致時照實記錄」。
+  3. 標準或定案更新後，作廢舊 brief、重簽新 brief 重派；不得改寫已落盤的舊判定。
+  4. 將「依綁定標準獨立分類」與「Owner 最終處置」分欄記錄，並要求輸出 `standard_binding` 欄位（本次 countersign 未含，屬已封存缺口）。
+
+### 9.5 已知限制（首演後更新）
+
+- **模型**：硬門為 alias 級多源一致（`deepseek-v4.1-flash`）；canonical `deepseek/deepseek-v4.1-flash-1214` 僅自報／host brief，無 provider 簽章；stderr 有 `[claude-code:unrecognized_model]`。**Context window 實測 200,000 tokens、max output 32,000 tokens**；大型 raw（3.5MB）以 Grep／Read 分段核對，不可假設 1M context。
+- **Orca 派工**：首演經 3 次 RCA 才成功，且答案後 interactive prompt 需 `worker-stop` 收尾；尚未無人值守自動批次化。`worker-release` 對仍 ready 的 worker 會回 `dispatch_inactive`。
+- **唯讀邊界**：本次證據是工具面縮減＋plan mode／deny-list 在呼叫前阻擋，不是 runtime 出現 `permission_denials` 錯誤；未來宣稱 OS 級 audit 證據前須另驗。
+- **帳本**：24/24 僅本地契約消費器，不是 production PAVE/AES ledger 寫入；countersign 為 advisory、未簽章，`claim_ceiling=LOCAL_TRIAL_EVIDENCE_ONLY`（不超過本交付外層 `TEST_ENV_ONLY`）。
+- **分類衝突未解**：Seat 2 countersign（`STRICTNESS_LEVEL`）與 Owner 20:10 定案（R-01 `FAKE_COMPLETION_LEVEL`）不一致仍存在，見 §9.3；未由本席裁決。
+- **未改動證據範圍**：`SOURCE-UNCHANGED-RECEIPT` 只重 hash 11 個捕獲源檔，不是全 construction tree 證明；本次增補亦未修改 P0／P1 或 construction 任何檔案。
+- **封存體積**：首演目錄含隔離 Claude runtime profile／插件快取（合計 `first-show` 1,036 檔＋`countersigns` 3 檔，約 21.6MB；secret scan 0 finding，未含憑證）；此為忠實保留執行現場，不是最小化封包。
+- **封存／發布**：增補上推僅至既有的 Seat 2 研究分支並做遠端讀回；未 push `main`、未對外發布。
+
+### 9.6 給 AES P1／SWNF GENIE Gen1 的首演消費入口
+
+- 先驗：`first-show-2026-12-28/MANIFEST.sha256`（1,038 條目）＋本目錄頂層 `MANIFEST.sha256`（增補後全量）＋`seal/CONTENT-SEAL.json`＋`seal/REMOTE-READBACK.json`。
+- 首演四項實測：`first-show-2026-12-28/FOUR-TESTS-RECEIPT.json`、`tests/orca-dispatch/ORCA-DISPATCH-RECEIPT.json`、`tests/readonly-boundary/READONLY-BOUNDARY-RECEIPT.json`、`tests/model-hard-gate/MODEL-HARD-GATE-RECEIPT.json`、`tests/ledger-consume/LEDGER-CONSUME-RECEIPT.json`。
+- 判定與衝突：`countersigns/P0-R7-R2-COUNTERSIGN-2026-12-28.json`／`.md`（Seat 2）與 §9.3 所列 Owner 20:10 定案落盤原文；**兩者並列，不互相覆寫**。
+- 獨立審查：`first-show-2026-12-28/review/INDEPENDENT-REVIEW-2026-12-28.md`；首演自檢：`first-show-2026-12-28/tests/FIRST-SHOW-VALIDATION.json`。
 

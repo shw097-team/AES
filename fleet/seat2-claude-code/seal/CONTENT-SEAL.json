@@ -2,18 +2,18 @@
   "schema_version": 1,
   "kind": "L3_SEAT2_CONTENT_SEAL",
   "seat_id": "seat2-claude-code",
-  "sealed_at_utc": "2026-12-28T13:08:17Z",
+  "sealed_at_utc": "2026-12-28T14:38:10Z",
   "path_in_repo": "fleet/seat2-claude-code",
   "manifest_path": "MANIFEST.sha256",
-  "manifest_sha256": "40bd1e76709b55b3a426f4df4c0b90e93dc25d10c8f5ddc0d9d67376fe47be2a",
-  "manifest_entries": 1028,
-  "sealed_bytes": 24589064,
-  "sealed_tree_canonical_sha256": "53a5e79c7a3c212c7216d4a41f78c901d1dff36a6e0722050f2171a5e42c7b18",
+  "manifest_sha256": "552eacdc59fd57f6a9606a113af9e8e11d6f220c6a7cf4d9acba87bb34514b51",
+  "manifest_entries": 2067,
+  "sealed_bytes": 46285162,
+  "sealed_tree_canonical_sha256": "a583c0dc73a3a81c84e64dad5afc1c1ac67111a312997eb56d192c8df822b08a",
   "excluded_from_manifest": [
     "MANIFEST.sha256",
     "seal/**"
   ],
-  "exclusion_note": "seal/** holds post-seal evidence receipts (CONTENT-SEAL.json, REMOTE-READBACK.json) that record the manifest digest and cannot be included in it without circularity; the remote branch commit/tree binds them.",
+  "exclusion_note": "MANIFEST.sha256 is the manifest itself; seal/** holds post-seal evidence receipts (CONTENT-SEAL.json, REMOTE-READBACK.json) and is excluded to avoid circularity; git commits bind them.",
   "trial_receipt": {
     "path": "receipts/TRIAL-RECEIPT.json",
     "sha256": "5805ac349bf5a7aab9ef335a32a57bd4d176f276f1fc6691b991ed2bd7f42352",
@@ -88,7 +88,7 @@
   },
   "handoff": {
     "path": "HANDOFF.md",
-    "sha256": "582d47a355db4c59bc176764564a775ef9ebb74e004bad1f5b6382129bdec317"
+    "sha256": "e99e2b32413bd318d06d6fd67dcfcefe3f214f2a9bce7c0a09a3863eb1a68652"
   },
   "model": {
     "primary_id": "deepseek-v4.1-flash",
@@ -101,7 +101,7 @@
     "env_var": "OPENCODE_API_KEY",
     "value_recorded": false
   },
-  "claim_ceiling": "LOCAL_TRIAL_EVIDENCE_ONLY",
+  "claim_ceiling": "TEST_ENV_ONLY",
   "host_authenticity_verified": false,
   "boundaries": {
     "p0_untouched": true,
@@ -110,6 +110,67 @@
     "genie_not_connected": true,
     "p0_case_not_closed": true,
     "orca_gui_not_opened_or_focused": true,
-    "global_codex_cache_not_modified": true
-  }
+    "global_codex_cache_not_modified": true,
+    "first_show_additive_only": true,
+    "p0_p1_files_not_modified_by_addendum": true
+  },
+  "seal_revision": 2,
+  "delivery_label": "第二席簡易基礎收斂交付",
+  "previous_seal": {
+    "seal_revision": 1,
+    "sealed_at_utc": "2026-12-28T13:08:17Z",
+    "manifest_sha256": "40bd1e76709b55b3a426f4df4c0b90e93dc25d10c8f5ddc0d9d67376fe47be2a",
+    "manifest_entries": 1028,
+    "sealed_bytes": 24589064,
+    "sealed_tree_canonical_sha256": "53a5e79c7a3c212c7216d4a41f78c901d1dff36a6e0722050f2171a5e42c7b18",
+    "baseline_commit": "30c1247f57a223a189ebe58df7b55df94511f7b0",
+    "content_commit": "8d6af22249214f7eb490d537c33c2418f1166318",
+    "preserved_in_git_history": true,
+    "note": "Revision 1 remains in git history; revision 2 is additive for the 2026-12-28 first-show archive."
+  },
+  "first_show_addendum": {
+    "delivery_label": "第二席簡易基礎收斂交付",
+    "claim_ceiling": "TEST_ENV_ONLY",
+    "first_show_dir": "first-show-2026-12-28",
+    "first_show_manifest_path": "first-show-2026-12-28/MANIFEST.sha256",
+    "first_show_manifest_sha256": "3780882b99f3d5dfa5914234d52abf649b648d098f87d32112ab8de1c47e29ef",
+    "first_show_manifest_entries": 1038,
+    "countersigns": {
+      "json_path": "countersigns/P0-R7-R2-COUNTERSIGN-2026-12-28.json",
+      "json_sha256": "c54f5ce4a31bec832241e806c9a20f3197b58b88c31731a4dd2709018e549235",
+      "json_canonical_sha256": "8dd49eb749b55cb0ffd488bebdf4d95e849f2d4412364121eb5e2b5a312b7568",
+      "md_path": "countersigns/P0-R7-R2-COUNTERSIGN-2026-12-28.md",
+      "md_sha256": "00be6f2ec8632e90e56028c750cc3c39fad648d6d48b9754a258cd2aa40599b7",
+      "subject_fingerprint": "e087072ecafb4285c9ac5a385cbf395512979b7dff0a9a2f72d95a938ce0caf4",
+      "overall_classification": "STRICTNESS_LEVEL",
+      "findings": [
+        {
+          "finding_index": 1,
+          "classification": "STRICTNESS_LEVEL"
+        },
+        {
+          "finding_index": 2,
+          "classification": "STRICTNESS_LEVEL"
+        },
+        {
+          "finding_index": 3,
+          "classification": "STRICTNESS_LEVEL"
+        }
+      ]
+    },
+    "four_tests_receipt": {
+      "path": "first-show-2026-12-28/FOUR-TESTS-RECEIPT.json",
+      "sha256": "f76a52834d70940d5d4d343f62b57387dea1c2224bf696e37aea829c752b3330",
+      "result": "PASS_ALL_FOUR",
+      "passed_count": 4,
+      "tests_total": 4
+    },
+    "classification_conflict_notice": {
+      "seat2_countersign_overall": "STRICTNESS_LEVEL",
+      "owner_decision_2026_12_28_2010": "R-01 改列假完成級（FAKE_COMPLETION_LEVEL）；舊標籤嚴密度 superseded、原文保留",
+      "reconciled": false,
+      "handling": "Both original records preserved unmodified; see HANDOFF.md §9.3. No reconciliation or precedence ruling is authored by the Seat 2 archive."
+    }
+  },
+  "claim_ceiling_note": "Delivery claim ceiling is capped at TEST_ENV_ONLY and does not exceed AES component ceiling; first-show artifacts self-label LOCAL_TRIAL_EVIDENCE_ONLY and are advisory/unsigned; host_authenticity_verified=false."
 }

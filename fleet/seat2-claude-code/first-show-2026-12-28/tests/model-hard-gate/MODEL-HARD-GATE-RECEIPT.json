@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "kind": "SEAT2_MODEL_HARD_GATE_RECEIPT",
+  "created_at_utc": "2026-12-28T14:13:57Z",
+  "seat_id": "seat2-claude-code",
+  "expected_model_id": "deepseek-v4.1-flash",
+  "expected_canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+  "observations": {
+    "orca_alias": "deepseek-v4.1-flash",
+    "claude_transcript_model": "deepseek-v4.1-flash",
+    "wrapper_model": "deepseek-v4.1-flash",
+    "write_probe_model_usage_key": "deepseek-v4.1-flash",
+    "write_probe_canonical_model": "deepseek-v4.1-flash",
+    "write_probe_provider": "firstParty",
+    "write_probe_context_window_tokens": 200000,
+    "write_probe_max_output_tokens": 32000,
+    "seat2_declared_model_id": "deepseek-v4.1-flash",
+    "seat2_declared_canonical_id": "deepseek/deepseek-v4.1-flash-1214"
+  },
+  "runtime_warnings": {
+    "claude_code_unrecognized_model_warning": true,
+    "detail": "Claude Code 2.1.314 logs [claude-code:unrecognized_model] for the non-native alias deepseek-v4.1-flash; requests still route through OpenCode Go and responses report the expected alias. This is disclosed, not treated as a model mismatch.",
+    "canonical_id_source": "Seat 2 self-declaration and host brief; canonical -1214 suffix is not cryptographically attested by the provider."
+  },
+  "checks": [
+    {
+      "id": "orca_worker_start_model",
+      "ok": true,
+      "detail": "deepseek-v4.1-flash"
+    },
+    {
+      "id": "orca_worker_start_agent",
+      "ok": true,
+      "detail": "claude"
+    },
+    {
+      "id": "orca_configured_model",
+      "ok": true,
+      "detail": "deepseek-v4.1-flash"
+    },
+    {
+      "id": "transcript_model_gate",
+      "ok": true,
+      "detail": "{'deepseek-v4.1-flash': 53}"
+    },
+    {
+      "id": "transcript_models_only_expected",
+      "ok": true,
+      "detail": "{'deepseek-v4.1-flash': 53}"
+    },
+    {
+      "id": "transcript_final_model",
+      "ok": true,
+      "detail": "deepseek-v4.1-flash"
+    },
+    {
+      "id": "wrapper_model",
+      "ok": true,
+      "detail": "deepseek-v4.1-flash"
+    },
+    {
+      "id": "wrapper_all_pins",
+      "ok": true,
+      "detail": "{\"model\": \"deepseek-v4.1-flash\", \"ANTHROPIC_MODEL\": \"deepseek-v4.1-flash\", \"ANTHROPIC_DEFAULT_OPUS_MODEL\": \"deepseek-v4.1-flash\", \"ANTHROPIC_DEFAULT_SONNET_MODEL\": \"deepseek-v4.1-flash\", \"ANTHROPIC_DEFAULT_HAIKU_MODEL\": \"deepseek-v4.1-flash\", \"CLAUDE_CODE_SUBAGENT_MODEL\": \"deepseek-v4.1-flash\", \"ANTHROPIC_SMALL_FAST_MODEL\": \"deepseek-v4.1-flash\"}"
+    },
+    {
+      "id": "wrapper_env_pinned",
+      "ok": true,
+      "detail": "deepseek-v4.1-flash"
+    },
+    {
+      "id": "wrapper_endpoint",
+      "ok": true,
+      "detail": "https://opencode.ai/inference/go/anthropic"
+    },
+    {
+      "id": "wrapper_read_only",
+      "ok": true,
+      "detail": "profile-readonly"
+    },
+    {
+      "id": "wrapper_token_source_only",
+      "ok": true,
+      "detail": "env:OPENCODE_API_KEY"
+    },
+    {
+      "id": "profile_model_pinned",
+      "ok": true,
+      "detail": "deepseek-v4.1-flash"
+    },
+    {
+      "id": "final_orca_launch_record_present",
+      "ok": true,
+      "detail": "2026-12-28T13:49:55Z"
+    },
+    {
+      "id": "final_orca_launch_model_arg",
+      "ok": true,
+      "detail": "['-ReadOnly', '--tools', 'Read,Glob,Grep', '--model', 'deepseek-v4.1-flash', 'You are a worker started by Orca, the multi-agent IDE you are running in. Get your task from Orca by running `orca orchestration brief --dispatch ctx_cc823f8574a4`, then follow it.']"
+    },
+    {
+      "id": "final_orca_launch_readonly_arg",
+      "ok": true,
+      "detail": "True"
+    },
+    {
+      "id": "final_orca_launch_tools_arg",
+      "ok": true,
+      "detail": "['-ReadOnly', '--tools', 'Read,Glob,Grep', '--model', 'deepseek-v4.1-flash', 'You are a worker started by Orca, the multi-agent IDE you are running in. Get your task from Orca by running `orca orchestration brief --dispatch ctx_cc823f8574a4`, then follow it.']"
+    },
+    {
+      "id": "main_probe_model",
+      "ok": true,
+      "detail": "['deepseek-v4.1-flash']"
+    },
+    {
+      "id": "supplemental_probe_model",
+      "ok": true,
+      "detail": "['deepseek-v4.1-flash']"
+    },
+    {
+      "id": "seat2_self_declaration",
+      "ok": true,
+      "detail": "{\"model_id\": \"deepseek-v4.1-flash\", \"canonical_id\": \"deepseek/deepseek-v4.1-flash-1214\", \"display_name\": \"DeepSeek V4.1 Flash 1214\", \"model_mismatch\": false}"
+    }
+  ],
+  "checks_passed": 20,
+  "checks_total": 20,
+  "gate_result": "PASS",
+  "gate_result_qualifier": "Alias-level multi-source model gate PASS; see runtime_warnings for the Claude CLI unknown-model warning and canonical-id attestation limit.",
+  "fail_policy": "If any observed model differs, stop and invalidate that countersign run; never rewrite the decision to fit the tool.",
+  "known_limit_context_window_tokens": 200000,
+  "evidence_files": {
+    "worker_start": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\first-show-2026-12-28\\dispatch\\worker-start.stdout.txt",
+    "worker_start_sha256": "31f92020a7b0e16287a6817854ad1af4dabdd3901c8c5605e2bd63f837b2e205",
+    "wrapper_showconfig": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\first-show-2026-12-28\\tests\\model-hard-gate\\wrapper-showconfig.json",
+    "wrapper_showconfig_sha256": "9e0316f5373a8cd1ba988f3efb7cc9076195b300f8c4ca2ef60f216353bd10e5",
+    "transcript_receipt": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\first-show-2026-12-28\\dispatch\\SEAT2-TRANSCRIPT-RECEIPT.json",
+    "transcript_receipt_sha256": "71402cc24d6280762faab444b648c981cfb315abff2ab5de370e14929a683b26",
+    "probing_stdout": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\first-show-2026-12-28\\tests\\readonly-write-probe\\write-probe.stdout.txt",
+    "probing_stdout_sha256": "8e3937732acb4ce10e187b73e85ca0a51049032c9d5d9beaf5ff2cb48bd648be"
+  },
+  "claim_ceiling": "LOCAL_TRIAL_EVIDENCE_ONLY",
+  "host_authenticity_verified": false
+}

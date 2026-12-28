@@ -1,0 +1,23 @@
+{
+  "schema": "SWNF_T07_PRIOR_FINDING_RESOLUTION_V1",
+  "created_at_utc": "2026-12-28T18:26:14Z",
+  "prior_round": "round-6",
+  "prior_decision_digest": "sha256:d66888827af7a8e1b7d230c5642805672ba67da2ab6aab07c2a052dbcf5a5f23",
+  "prior_envelope_sha256": "aa3cd63146f00a0b050b2dc2ae7c7dbd10196d8de8894bdd8228e9ad092d11fe",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "resolutions": [
+    {
+      "finding_id": "F-01",
+      "severity": "minor",
+      "status": "FIXED_IN_ROUND7_SUBJECT",
+      "fix": "harness/seat2_review.py build_subject now includes every zero-byte evidence file (skipping only _mocktest state and prior run/subject snapshots) in the review subject and therefore in FILE-HASHES.json/SUBJECT-MANIFEST.json. All seven empty artifacts named in round-6 F-01 (evidence/T03/l2-tests.out.txt, evidence/T01/t6-takeover/fault-injection/fault.stdout.txt, evidence/T01/t6-takeover/out/launcher.stderr.txt, evidence/T02/orca-wiring-probe/serve.stderr.log, serve.stdout.log, evidence/T02/seat2-orca/orca-terminal-create.stderr.txt, orca-terminal-wait.stderr.txt) are now present with the empty-file sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.",
+      "regression_test": "tests/test_review_subject_zero_byte.py",
+      "files_changed": {
+        "harness/seat2_review.py": "3e20dd47c9cc1dda3527804593c2eebea2b3185f678c0b5840c5d6946c5ab3af",
+        "tests/test_review_subject_zero_byte.py": "288cbb0b1170ded719f890dc92d21444c2007bc0acb5741e6e6d31ff398d3018"
+      }
+    }
+  ],
+  "note": "Round-6 overall SUPPORTED, blocking=0, major=0, minor=1 (zero-byte artifacts absent from review subject/FILE-HASHES). Fix applied; round-7 re-review verifies."
+}

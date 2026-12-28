@@ -1,0 +1,29 @@
+{
+  "schema": "SWNF_T11_SEAL_ATTEMPT_RCA_V1",
+  "created_at_utc": "2026-12-28T18:33:58Z",
+  "attempt": "final-r2",
+  "branch": "research/swnf-genie-l1l2-l3-fleet-2026-12-29-final-r2",
+  "content_commit": "c8cc30f9c8e625d87a1c3c826bba1ac975d33e00",
+  "content_tree": "49b2e42e61cffe691bfc0bfc1495eee6797efc99",
+  "result": "INVALID_NOT_ACCEPTED_AS_FINAL_SEAL",
+  "checks": "17/18 (remote_readback_ok=false)",
+  "finding": "remote readback found exactly 2 mismatched files: harness/build_public_repo.py and harness/refresh_public_repo.py",
+  "root_cause": "Constructor edited those two harness files at 2026-12-28T18:32:30Z-18:32:31Z while seal_remote.py was already past manifest hashing (manifest created 18:31:58Z) and staging the git commit. The manifest therefore carried pre-edit hashes while the committed branch carried post-edit bytes.",
+  "mismatch_detail": [
+    {
+      "path": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/harness/build_public_repo.py",
+      "manifest_sha256_at_seal_start": "1129e43ed241813a186c5ddcbeb606e146a7fe5519e63535424053aff884a19b",
+      "current_bytes_sha256_after_edit": "31bf775db61fa9f5d6b255f4273a18bdc3ce424c9ed53476a0e9ec0d90c6177f"
+    },
+    {
+      "path": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/harness/refresh_public_repo.py",
+      "manifest_sha256_at_seal_start": "f54b7ce0389022d70bb84fb39db1ebfe9259cd9b9e95479704cf4df89a58a107",
+      "current_bytes_sha256_after_edit": "f902bd4ab68e1ab5de547c18eba76f414c27923cea823d058ebad016356e2918"
+    }
+  ],
+  "impact": "No third-track/P1/AES/seat2 file touched; main unchanged (main_unchanged=true). The r2 research branch exists on the private AES remote but is explicitly INVALID and must not be used as a seal reference. No force push or branch deletion was performed.",
+  "fix": "Archived the failed attempt outputs under evidence/T11/attempt-r2-invalid-concurrent-edit/; froze all owned files; re-ran seal_remote.py on a NEW non-force branch research/swnf-genie-l1l2-l3-fleet-2026-12-29-final-r3 with no concurrent edits.",
+  "rule_added": "Do not edit any owned file while seal_remote.py is running; all edits must precede manifest creation.",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false
+}

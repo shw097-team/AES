@@ -1,0 +1,89 @@
+{
+  "schema": "SWNF_T07_PRIOR_FINDING_RESOLUTION_V1",
+  "created_at_utc": "2026-12-28T17:16:23Z",
+  "prior_round": "round-1",
+  "prior_decision_digest": "sha256:52560c063a5116923ac2322e5825970f7d66f7cdc2a674ee1b67f612d7bee6fc",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "resolutions": [
+    {
+      "finding_id": "F-01",
+      "severity": "major",
+      "status": "FIXED_ADDITIVE",
+      "fix": "Added READBACK-SUPERSESSION-R1.json recording segment seq1 21/24 -> seq2 24/24, superseded D-T00-03/D-T00-04, and bound it + negative test in T00 receipt R2. Original READBACK bytes were not rewritten.",
+      "limitation": "The 3 failed-check names from the overwritten first readback are not recoverable; failed_check_list is null and explicitly marked NOT_RETAINED, not fabricated. Segment totals, event digests and readback_sha256 are retained.",
+      "evidence": [
+        "evidence/T00/READBACK-SUPERSESSION-R1.json",
+        "evidence/T00/T00-TASK-RECEIPT.json",
+        "tests/test_t00_readback_consistency.py"
+      ],
+      "negative_tests": {
+        "tests": [
+          "test_negative_uncovered_stale_disagreement_is_rejected",
+          "test_negative_missing_superseded_by_field_is_rejected",
+          "test_real_readback_has_supersession_for_every_stale_disagreement"
+        ],
+        "result": "3/3 OK"
+      }
+    },
+    {
+      "finding_id": "F-02",
+      "severity": "minor",
+      "status": "FIXED",
+      "fix": "T03 receipt R1 binds evidence/T03/l2-tests.err.txt with sha256 and notes l2-tests.out.txt is empty because unittest writes to stderr.",
+      "evidence": [
+        "evidence/T03/T03-TASK-RECEIPT.json",
+        "evidence/T03/l2-tests.err.txt"
+      ]
+    },
+    {
+      "finding_id": "F-03",
+      "severity": "minor",
+      "status": "FIXED",
+      "fix": "Review subject allowlist now includes evidence/T06/REGRESSION-TESTS.json.",
+      "evidence": [
+        "evidence/T06/REGRESSION-TESTS.json"
+      ]
+    },
+    {
+      "finding_id": "F-04",
+      "severity": "minor",
+      "status": "FIXED",
+      "fix": "Review subject now carries receipts both at receipts/ and at their original evidence/Txx/ paths matching SIX-RECEIPTS-AUDIT relpaths.",
+      "evidence": [
+        "evidence/T00/T00-TASK-RECEIPT.json",
+        "evidence/T01/T01-TASK-RECEIPT.json",
+        "evidence/T02/T02-TASK-RECEIPT.json",
+        "evidence/T03/T03-TASK-RECEIPT.json",
+        "evidence/T04/T04-TASK-RECEIPT.json",
+        "evidence/T05/T05-TASK-RECEIPT.json"
+      ]
+    },
+    {
+      "finding_id": "F-05",
+      "severity": "minor",
+      "status": "FIXED",
+      "fix": "T01 receipt R2 exposes t6_claim_verdicts C1/C2/C3 and t6_overall_verdict=FINDINGS_PRESENT, with C2=UNVERIFIED.",
+      "evidence": [
+        "evidence/T01/T01-TASK-RECEIPT.json",
+        "evidence/T01/t6-takeover/decision.json"
+      ]
+    },
+    {
+      "finding_id": "F-06",
+      "severity": "minor",
+      "status": "FIXED",
+      "fix": "Review subject allowlist now includes control/AES-IMPORT-NATIVE.json so R-FLEET-02 compensation ref is inspectable.",
+      "evidence": [
+        "control/AES-IMPORT-NATIVE.json",
+        "control/RESIDUALS-PROPOSED.json"
+      ]
+    }
+  ],
+  "receipt_revision_sha256": {
+    "T00": "1ecab7cbd4f9bac83d7110c8e7b2946ca2c3fb8b0b1179968c67b65d01d7542a",
+    "T01": "e6f88918d80fc26d6592387969a28dbce66a6d5a6c80c42d2331a70cc8666276",
+    "T03": "4fd0f19215c9a74acf1a4abaac4d0a26f5f71b6e7f040398514e4a9e14e2a319"
+  },
+  "note": "For round-2 independent re-review."
+}

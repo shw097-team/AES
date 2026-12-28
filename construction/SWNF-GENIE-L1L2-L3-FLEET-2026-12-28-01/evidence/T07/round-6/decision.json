@@ -1,0 +1,39 @@
+{
+  "schema": "L3_CHECKER_REVIEW_DECISION_V1",
+  "ticket_id": "WO-AES-L3-FLEET-REVIEW-001",
+  "seat_id": "seat2-claude-code",
+  "model": "deepseek-v4.1-flash",
+  "model_mismatch": false,
+  "standard_version": "PRIVATE-ENOUGH-STANDARD-v3",
+  "standard_sha256": "3f1abb48267978863c60d8bc82511255822b2cd17b4cc55744a7969e9941d05e",
+  "subject_sha256": "6e4a272b0a28029d7c6f2660bb64e3f7dd4c2790e12cbf807ec7a4e5e1de43f9",
+  "prior_classification_present": true,
+  "prior_classification_content_used": false,
+  "same_model_bounded": true,
+  "read_only": true,
+  "findings": [
+    {
+      "id": "F-01",
+      "severity": "minor",
+      "target": "evidence/T03/l2-tests.out.txt (and subject pack vs seal/REMOTE-MANIFEST.sha256)",
+      "issue": "receipts/T03-TASK-RECEIPT.json and evidence/T03/T03-TASK-RECEIPT.json declare l2_tests.stdout_path = ...\\evidence\\T03\\l2-tests.out.txt with stdout_sha256 e3b0c442... (empty-file hash), and seal/REMOTE-MANIFEST.sha256 line 96 lists that file, but the file is absent from the supplied subject and from the subject's FILE-HASHES.json. The same omission applies to the other zero-byte sealed artifacts (evidence/T01/t6-takeover/fault-injection/fault.stdout.txt, evidence/T01/t6-takeover/out/launcher.stderr.txt, evidence/T02/orca-wiring-probe/serve.stderr.log, serve.stdout.log, evidence/T02/seat2-orca/orca-terminal-create.stderr.txt, orca-terminal-wait.stderr.txt). No material evidence is lost because the files are empty and the actual T03 test result is bound via the present stderr file (c62b0587...), but the declared stdout_path cannot be opened/verified from the subject.",
+      "required_fix": "Include the zero-byte artifacts in the review subject pack and its FILE-HASHES.json (they are already in the sealed manifest), or stop declaring a filesystem stdout_path for empty outputs and retain only the declared empty-file hash plus the inline note that unittest writes to stderr."
+    }
+  ],
+  "blocking_count": 0,
+  "major_count": 0,
+  "minor_count": 1,
+  "overall_verdict": "SUPPORTED",
+  "notes": [
+    "R1: receipts/T00..T05 are present; all checks are ok=true (9+8+13+10+11+7 = 58/58), each carries claim_ceiling=TEST_ENV_ONLY and host_authenticity_verified=false, and none claims ticket-level PASS/CLOSED or Owner acceptance. T00/T01 R3 revision chains are self-consistent (v1 -> R1 -> R2 -> R3) and the declared archive hashes for v1/r1/r2 in evidence/*/revisions and receipts/revisions match the values in FILE-HASHES.json; T03 R1 supersedes the archived v1 (8204a900...).",
+    "R2: evidence/T00/READBACK.json is the final 24/24 readback (sha 742e5915... per FILE-HASHES), READBACK-SUPERSESSION-R1.json records segment seq 1 as 21/24 with first_show_in_manifest=false and seq 2 as 24/24 with first_show_in_manifest=true, honestly marks the three lost failed-check names as null, and supersedes stale D-T00-03/D-T00-04; T00 receipt timeline and resolution match.",
+    "R3: seat3 opencode pin is 1.19.6 (vendor/opencode/package.json), SEAT3-CONFIG-VALIDATION.json is 27/27, T6 takeover receipt/FAULT-INJECTION-RECEIPT state controlled_fault_injection=true and organic_outage/not_organic=true, T6 decision has C1 SUPPORTED / C2 UNVERIFIED / C3 SUPPORTED and overall FINDINGS_PRESENT (disclosed in T01 receipt), and stand-by-policy.json is STANDBY_NO_DISPATCH with PRIMARY_FAILED/OWNER_AUTHORIZED only.",
+    "R4: T02 designates official_route=direct_cli and orca_role=presentation_and_dispatch_only; direct and Orca envelopes share brief 484f1b0c..., subject 97fb77fb..., standard 3f1abb48..., model gate deepseek-v4.1-flash, and read-only profile checks; the invalid Orca attempt-1 (status INVALID, error_max_turns) and RCA-ORCA-ATTEMPT1.json are preserved and summarized in EVIDENCE-RIGOR-NOTES.json; SAME_MODEL_BOUNDED is explicit.",
+    "R5: WO-AES-L3-CHECK-001 is ticket_kind=AES; dispatch record and dogfood receipt state l2_authority=DISPATCH_ONLY and l2_judges_completion=false with decision_return AES_LEDGER_PLUS_SEAT2; TOUCH-LOG.json records 5 control touches, 2 L2 CLI calls, 0.223 s; l2 unit tests 14/14 green (stderr bound).",
+    "R6: L1-MAIN-ENTRY.md encodes the main-chat single-entry rule and append-only, non-truth projection; T04 rebuild shows core digest 4dd85266... identical before delete and after rebuild with byte-identical files, conflict resolution PROJECTION_CONFLICT_CANONICAL_LEDGER_WINS, and projection_is_truth=false throughout; the PASS_DELETE_REBUILD_ZERO_TRUTH_LOSS token is identified as a local test label in SIX-RECEIPTS-AUDIT.json, EVIDENCE-RIGOR-NOTES.json and CLOSEOUT.md.",
+    "R7: OMP trial receipt binds OMP 19.8.15 and Bun 1.5.0 (vendor/omp/package.json matches), localhost mock headless run exit_code=0, read/write-only tool surface, typed SWNF_OMP_TYPED_HANDOFF_V1 written, no go/checker/external-model use, formal_l2_use_enabled=false and trial_pass_does_not_enable_omp=true.",
+    "R8: SEAL-BUILD-RESULT.json has 18/18 checks ok=true (no ok=false anywhere under seal/); SECRET-SCAN.json reports 323 files scanned, hits=[], files_skipped=[]; REMOTE-READBACK.json reports commit 560ec8b9..., tree bb3e717b..., manifest 435b61db..., remote_readback_ok=true and main_unchanged=true; RESTORE-DRILL.json matches 323 manifest members and runs restored tests 14/9/2 green; CONTENT-SEAL.json, POST-PUSH-ATTESTATION.json and T11-FINAL-ATTESTATION.json agree on manifest 435b61db..., 323 entries, tree e79ec12f..., and T06 receipt sha 90146ee2...; P1 HOLD/reconciliation status and 0 residuals appended are honestly reported, not marked closed.",
+    "No prior-review/ directory exists in the subject. A prior-round review artifact is present under seal/ (and summarized in seal/T11-FINAL-ATTESTATION.json); I did not open the prior-round decision file or rely on its verdicts, and this decision is based only on the subject files inspected.",
+    "Hashes were compared only as declared values (FILE-HASHES.json, REMOTE-MANIFEST.sha256, receipt bindings); no hash was recomputed and declared hash presence was not treated as proof that a test ran."
+  ]
+}

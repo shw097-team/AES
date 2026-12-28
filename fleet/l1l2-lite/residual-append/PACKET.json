@@ -1,0 +1,225 @@
+{
+  "schema": "SWNF_RESIDUAL_APPEND_PACKET_V1",
+  "packet_id": "SWNF-FLEET-RESIDUALS-2026-12-29-V1",
+  "created_at_utc": "2026-12-28T17:00:00Z",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "standard_version": "PRIVATE-ENOUGH-STANDARD-v3",
+  "standard_sha256": "3f1abb48267978863c60d8bc82511255822b2cd17b4cc55744a7969e9941d05e",
+  "proposer_principal": "codex-main",
+  "proposer_key_id": "main-key",
+  "source_proposals_path": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/control/RESIDUALS-PROPOSED.json",
+  "source_proposals_sha256": "af3349b4e119d9ef0fa1cddce94b960ebd8f91bac2d92a0ba3d5094c82eedcf5",
+  "subject_digest_policy": "use_clean_observed_aes_subject_at_execution_time",
+  "actor": "codex-main",
+  "records": [
+    {
+      "residual_id": "R-FLEET-01",
+      "level": "S",
+      "residual_class": "post_p1_delta_unverified",
+      "reason": "P1 clean sealed handoff is not confirmed: delta may match, but P1 still carries unresolved HOLD/review/Gate-A/owner gates; post-P1 clean basis and data segmentation remain unverified for this ticket.",
+      "impact_ceiling_quantity": 1,
+      "impact_ceiling_unit": "AES subject basis",
+      "impact_ceiling_worst": "This ticket's TEST_ENV_ONLY evidence may be evaluated on an unconfirmed post-P1 basis while P1 is still under HOLD.",
+      "reversibility_window": "reversible by recomputing P1 delta/clean basis and re-segmenting evidence",
+      "trigger_condition": "P1 clean sealed handoff becomes available or the AES subject changes",
+      "deadline_absolute": "2027-01-15T00:00:00Z",
+      "owner_ticket": "AES-P1-UPGRADE-2026-12-28-01 / future AES ledger integration",
+      "compensation_ref": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T06/P1-DELTA.json",
+      "compensation_verified": false,
+      "evidence_refs": [
+        "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T06/P1-DELTA.json"
+      ],
+      "open_blocker": true,
+      "global_ledger_admissible": false,
+      "p1_clean_action": "SKIP_RESOLVED_BY_P1_CLEAN_HANDOFF",
+      "four_columns": {
+        "impact": {
+          "quantity": 1,
+          "unit": "AES subject basis",
+          "worst": "This ticket's TEST_ENV_ONLY evidence may be evaluated on an unconfirmed post-P1 basis while P1 is still under HOLD."
+        },
+        "deadline_or_trigger": {
+          "deadline_absolute": "2027-01-15T00:00:00Z",
+          "trigger_condition": "P1 clean sealed handoff becomes available or the AES subject changes"
+        },
+        "owner_ticket": "AES-P1-UPGRADE-2026-12-28-01 / future AES ledger integration",
+        "compensation": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T06/P1-DELTA.json"
+      }
+    },
+    {
+      "residual_id": "R-FLEET-02",
+      "level": "M",
+      "residual_class": "local_only_ledger_integration",
+      "reason": "Decisions are returned to this ticket's AES-oriented shared-ledger segment and Seat 2, with AES vNext GoalBinding/PlanRevision state; production PAVE/AES central ledger ingestion is not claimed.",
+      "impact_ceiling_quantity": 1,
+      "impact_ceiling_unit": "ledger integration path",
+      "impact_ceiling_worst": "A downstream consumer expecting a production PAVE ledger entry will not find it without reading the ticket segment/envelopes.",
+      "reversibility_window": "reversible; add a PAVE ingestion adapter later",
+      "trigger_condition": "before any cross-ticket or production ledger-authority claim",
+      "deadline_absolute": "2027-01-31T00:00:00Z",
+      "owner_ticket": "future AES PAVE ledger integration work order",
+      "compensation_ref": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/control/AES-IMPORT-NATIVE.json",
+      "compensation_verified": false,
+      "evidence_refs": [
+        "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/control/AES-IMPORT-NATIVE.json",
+        "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T02/T02-TASK-RECEIPT.json"
+      ],
+      "open_blocker": false,
+      "global_ledger_admissible": true,
+      "p1_clean_action": "PROPOSE",
+      "four_columns": {
+        "impact": {
+          "quantity": 1,
+          "unit": "ledger integration path",
+          "worst": "A downstream consumer expecting a production PAVE ledger entry will not find it without reading the ticket segment/envelopes."
+        },
+        "deadline_or_trigger": {
+          "deadline_absolute": "2027-01-31T00:00:00Z",
+          "trigger_condition": "before any cross-ticket or production ledger-authority claim"
+        },
+        "owner_ticket": "future AES PAVE ledger integration work order",
+        "compensation": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/control/AES-IMPORT-NATIVE.json"
+      }
+    },
+    {
+      "residual_id": "R-FLEET-03",
+      "level": "M",
+      "residual_class": "vendor_restore_dependency",
+      "reason": "Third-party vendor node_modules/binaries for OpenCode 1.19.6 and OMP 19.8.15 are excluded from git/archive due size; restore drill covers source/config/evidence and pinned lockfiles, not offline reinstall of vendor binaries.",
+      "impact_ceiling_quantity": 2,
+      "impact_ceiling_unit": "vendor toolchains",
+      "impact_ceiling_worst": "On an air-gapped machine, Seat 3 and OMP trial cannot run until pinned npm packages are re-fetched from the registry.",
+      "reversibility_window": "reversible with network or a separately archived vendor cache",
+      "trigger_condition": "before offline/air-gapped restore of Seat 3 or OMP, or if npm registry availability changes",
+      "deadline_absolute": "2027-01-31T00:00:00Z",
+      "owner_ticket": "future fleet offline-restore work order",
+      "compensation_ref": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/seal/CONTENT-SEAL.json#vendor_pins",
+      "compensation_verified": false,
+      "evidence_refs": [
+        "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/seal/CONTENT-SEAL.json"
+      ],
+      "open_blocker": false,
+      "global_ledger_admissible": true,
+      "p1_clean_action": "PROPOSE",
+      "four_columns": {
+        "impact": {
+          "quantity": 2,
+          "unit": "vendor toolchains",
+          "worst": "On an air-gapped machine, Seat 3 and OMP trial cannot run until pinned npm packages are re-fetched from the registry."
+        },
+        "deadline_or_trigger": {
+          "deadline_absolute": "2027-01-31T00:00:00Z",
+          "trigger_condition": "before offline/air-gapped restore of Seat 3 or OMP, or if npm registry availability changes"
+        },
+        "owner_ticket": "future fleet offline-restore work order",
+        "compensation": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/seal/CONTENT-SEAL.json#vendor_pins"
+      }
+    },
+    {
+      "residual_id": "R-FLEET-04",
+      "level": "M",
+      "residual_class": "same_model_boundary",
+      "reason": "Seat 2/Seat 3 checker decisions share the same DeepSeek V4.1 Flash 1214 model family and OMP trial uses a localhost mock; they are SAME_MODEL_BOUNDED, not cross-family independent review.",
+      "impact_ceiling_quantity": 1,
+      "impact_ceiling_unit": "checker independence axis",
+      "impact_ceiling_worst": "Correlated model-family blind spots may pass both harnesses without detection.",
+      "reversibility_window": "reversible by adding a cross-family checker",
+      "trigger_condition": "before claiming cross-family independent verification or high-assurance acceptance",
+      "deadline_absolute": "2027-01-31T00:00:00Z",
+      "owner_ticket": "future cross-family checker work order",
+      "compensation_ref": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T02/DUAL-RUN-DIFF.json",
+      "compensation_verified": false,
+      "evidence_refs": [
+        "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T02/DUAL-RUN-DIFF.json",
+        "fleet/l1l2-lite/L3-CHECKER-CONTRACT.md"
+      ],
+      "open_blocker": false,
+      "global_ledger_admissible": true,
+      "p1_clean_action": "PROPOSE",
+      "four_columns": {
+        "impact": {
+          "quantity": 1,
+          "unit": "checker independence axis",
+          "worst": "Correlated model-family blind spots may pass both harnesses without detection."
+        },
+        "deadline_or_trigger": {
+          "deadline_absolute": "2027-01-31T00:00:00Z",
+          "trigger_condition": "before claiming cross-family independent verification or high-assurance acceptance"
+        },
+        "owner_ticket": "future cross-family checker work order",
+        "compensation": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T02/DUAL-RUN-DIFF.json"
+      }
+    },
+    {
+      "residual_id": "R-FLEET-05",
+      "level": "M",
+      "residual_class": "controlled_fault_trial",
+      "reason": "T6 Seat 3 takeover was triggered by a recorded controlled fault injection (missing Seat 2 isolated profile), not an organic outage.",
+      "impact_ceiling_quantity": 1,
+      "impact_ceiling_unit": "failover assurance case",
+      "impact_ceiling_worst": "Organic Seat 2 failure behavior may differ from the injected failure path until a real failure is observed.",
+      "reversibility_window": "reversible; observe a real failover in a later authorized window",
+      "trigger_condition": "before relying on automatic Seat 3 failover for production work",
+      "deadline_absolute": "2027-01-31T00:00:00Z",
+      "owner_ticket": "future Seat 3 standby/failover validation work order",
+      "compensation_ref": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T01/t6-takeover/fault-injection/FAULT-INJECTION-RECEIPT.json",
+      "compensation_verified": false,
+      "evidence_refs": [
+        "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T01/t6-takeover/T6-TAKEOVER-RECEIPT.json",
+        "fleet/seat3-opencode/STANDBY-RULES.md"
+      ],
+      "open_blocker": false,
+      "global_ledger_admissible": true,
+      "p1_clean_action": "PROPOSE",
+      "four_columns": {
+        "impact": {
+          "quantity": 1,
+          "unit": "failover assurance case",
+          "worst": "Organic Seat 2 failure behavior may differ from the injected failure path until a real failure is observed."
+        },
+        "deadline_or_trigger": {
+          "deadline_absolute": "2027-01-31T00:00:00Z",
+          "trigger_condition": "before relying on automatic Seat 3 failover for production work"
+        },
+        "owner_ticket": "future Seat 3 standby/failover validation work order",
+        "compensation": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T01/t6-takeover/fault-injection/FAULT-INJECTION-RECEIPT.json"
+      }
+    },
+    {
+      "residual_id": "R-FLEET-06",
+      "level": "M",
+      "residual_class": "trial_only_not_enabled",
+      "reason": "OMP isolated trial passed wiring-only with a localhost mock provider; it is not enabled as an L2 scheduler and is not evidence of real-model OMP operation.",
+      "impact_ceiling_quantity": 1,
+      "impact_ceiling_unit": "L2 scheduler path",
+      "impact_ceiling_worst": "OMP cannot yet be used for real L2 dispatch until a real provider/policy trial is separately authorized.",
+      "reversibility_window": "reversible; enable only after separate Owner authorization and real-provider trial",
+      "trigger_condition": "before using OMP to schedule or dispatch real work",
+      "deadline_absolute": "2027-01-31T00:00:00Z",
+      "owner_ticket": "future OMP L2 scheduler enablement work order",
+      "compensation_ref": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T05/OMP-ISOLATED-TRIAL-RECEIPT.json",
+      "compensation_verified": false,
+      "evidence_refs": [
+        "fleet/l1l2-lite/omp-isolated-trial/README.md"
+      ],
+      "open_blocker": false,
+      "global_ledger_admissible": true,
+      "p1_clean_action": "PROPOSE",
+      "four_columns": {
+        "impact": {
+          "quantity": 1,
+          "unit": "L2 scheduler path",
+          "worst": "OMP cannot yet be used for real L2 dispatch until a real provider/policy trial is separately authorized."
+        },
+        "deadline_or_trigger": {
+          "deadline_absolute": "2027-01-31T00:00:00Z",
+          "trigger_condition": "before using OMP to schedule or dispatch real work"
+        },
+        "owner_ticket": "future OMP L2 scheduler enablement work order",
+        "compensation": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T05/OMP-ISOLATED-TRIAL-RECEIPT.json"
+      }
+    }
+  ],
+  "note": "Staged; executable only after P1 clean handoff. R-FLEET-01 is an S-level open blocker skipped on clean P1; five M records are proposed."
+}

@@ -1,0 +1,60 @@
+{
+  "schema": "SWNF_T00_READBACK_SUPERSESSION_V1",
+  "created_at_utc": "2026-12-28T17:13:44Z",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "subject_readback": {
+    "path": "evidence/T00/READBACK.json",
+    "sha256": "742e591501bd096073bdcf048b83f0d9377005b678a29e6842fe0681c9b94bd9",
+    "created_at_utc": "2026-12-28T14:49:05Z",
+    "ok": true,
+    "checks_passed": 24,
+    "checks_total": 24
+  },
+  "segments": [
+    {
+      "segment_seq": 1,
+      "ts_utc": "2026-12-28T14:42:56Z",
+      "ok": false,
+      "checks_passed": 21,
+      "checks_total": 24,
+      "failed_check_count": 3,
+      "failed_check_list_status": "NOT_RETAINED_ORIGINAL_READBACK_OVERWRITTEN_BEFORE_ADDITIVE_SUPERSESSION",
+      "failed_check_list": null,
+      "first_show_in_manifest": false,
+      "requires_additive_reseal": true,
+      "event_digest": "sha256:5e890040cdcc21f3c55388f3b1ed38207db201231cf131adb7fb896fa89bcfa5",
+      "readback_sha256": "60d936bc54c286dfa2e62792eac78201f7ffa94a550a540f763ba004bd421042"
+    },
+    {
+      "segment_seq": 2,
+      "ts_utc": "2026-12-28T14:49:05Z",
+      "ok": true,
+      "checks_passed": 24,
+      "checks_total": 24,
+      "failed_check_count": 0,
+      "first_show_in_manifest": true,
+      "requires_additive_reseal": false,
+      "event_digest": "sha256:02d050657df5547f584a3fe8b16f7b8c08caff9a95086a2fff3b6a914849e259",
+      "readback_sha256": "742e591501bd096073bdcf048b83f0d9377005b678a29e6842fe0681c9b94bd9"
+    }
+  ],
+  "stale_disagreement_supersession": [
+    {
+      "id": "D-T00-03",
+      "historical_status": "UNSEALED_FIRST_SHOW_GAP",
+      "superseded": true,
+      "superseded_by": "segment_seq=2 final 24/24 readback; first_show_in_manifest=true; final manifest entries observed=2067",
+      "historical_detail_remains_as_initial_observation": true
+    },
+    {
+      "id": "D-T00-04",
+      "historical_status": "CURRENT_HANDOFF_NOT_COVERED_BY_SEAL",
+      "superseded": true,
+      "superseded_by": "segment_seq=2 final 24/24 readback; handoff_seal_match=true; current sha == sealed sha",
+      "historical_detail_remains_as_initial_observation": true
+    }
+  ],
+  "rca": "First READBACK file was overwritten before additive preservation; only ledger segment seq 1 summary and readback_sha256 survive. The 3 failed check names are not recoverable and are explicitly left null rather than fabricated.",
+  "note": "Additive supersession only; historical READBACK.json and ledger events are not rewritten."
+}

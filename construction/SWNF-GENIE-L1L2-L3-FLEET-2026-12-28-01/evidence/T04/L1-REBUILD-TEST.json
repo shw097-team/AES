@@ -1,0 +1,418 @@
+{
+  "schema": "SWNF_L1_REBUILD_TEST_RECEIPT_V1",
+  "task_id": "T04",
+  "created_at_utc": "2026-12-28T16:00:04Z",
+  "status": "PASS_DELETE_REBUILD_ZERO_TRUTH_LOSS",
+  "ok": true,
+  "checks_passed": 11,
+  "checks_total": 11,
+  "checks": [
+    {
+      "id": "projection_built_from_ledger",
+      "ok": true,
+      "detail": {
+        "schema": "SWNF_L1_PROJECTION_BUILD_V1",
+        "ok": true,
+        "projection_dir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\projection",
+        "event_count": 18,
+        "core_digest": "4dd852667399fe496e7e92e44b14d793b10d16b24bb7079f5f4447d1454024ca",
+        "conflict_resolved": true,
+        "conflict_detail": {
+          "exists": true,
+          "matches": false,
+          "reason": "PROJECTION_CONFLICT_CANONICAL_LEDGER_WINS",
+          "mismatches": [
+            "content_differs:PROJECTION.jsonl",
+            "content_differs:CURRENT.json",
+            "content_differs:COORDINATION.md",
+            "core_digest_differs"
+          ]
+        },
+        "projection_is_truth": false,
+        "claim_ceiling": "TEST_ENV_ONLY"
+      }
+    },
+    {
+      "id": "projection_verifies_before_delete",
+      "ok": true,
+      "detail": {
+        "schema": "SWNF_L1_PROJECTION_VERIFY_V1",
+        "ok": true,
+        "projection_dir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\projection",
+        "ledger_path": "C:\\Projects\\Agent_Workspace\\E12 & SUNF-VNMCE_Workspace\\SWNF_Workspace\\SHARED-RECEIPT-ACCOUNT.jsonl",
+        "existing": {
+          "exists": true,
+          "matches": true,
+          "reason": "MATCH",
+          "mismatches": []
+        },
+        "chain_errors": [],
+        "expected_core_digest": "4dd852667399fe496e7e92e44b14d793b10d16b24bb7079f5f4447d1454024ca",
+        "canonical_ledger_event_count": 18,
+        "projection_is_truth": false,
+        "claim_ceiling": "TEST_ENV_ONLY"
+      }
+    },
+    {
+      "id": "projection_deleted",
+      "ok": true,
+      "detail": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\projection"
+    },
+    {
+      "id": "verify_fails_when_projection_deleted",
+      "ok": true,
+      "detail": {
+        "schema": "SWNF_L1_PROJECTION_VERIFY_V1",
+        "ok": false,
+        "projection_dir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\projection",
+        "ledger_path": "C:\\Projects\\Agent_Workspace\\E12 & SUNF-VNMCE_Workspace\\SWNF_Workspace\\SHARED-RECEIPT-ACCOUNT.jsonl",
+        "existing": {
+          "exists": false,
+          "matches": false,
+          "reason": "PROJECTION_DIR_MISSING",
+          "mismatches": []
+        },
+        "chain_errors": [],
+        "expected_core_digest": "4dd852667399fe496e7e92e44b14d793b10d16b24bb7079f5f4447d1454024ca",
+        "canonical_ledger_event_count": 18,
+        "projection_is_truth": false,
+        "claim_ceiling": "TEST_ENV_ONLY"
+      }
+    },
+    {
+      "id": "projection_rebuilt",
+      "ok": true,
+      "detail": {
+        "schema": "SWNF_L1_PROJECTION_BUILD_V1",
+        "ok": true,
+        "projection_dir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\projection",
+        "event_count": 18,
+        "core_digest": "4dd852667399fe496e7e92e44b14d793b10d16b24bb7079f5f4447d1454024ca",
+        "conflict_resolved": false,
+        "conflict_detail": null,
+        "projection_is_truth": false,
+        "claim_ceiling": "TEST_ENV_ONLY"
+      }
+    },
+    {
+      "id": "rebuilt_projection_verifies",
+      "ok": true,
+      "detail": {
+        "schema": "SWNF_L1_PROJECTION_VERIFY_V1",
+        "ok": true,
+        "projection_dir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\projection",
+        "ledger_path": "C:\\Projects\\Agent_Workspace\\E12 & SUNF-VNMCE_Workspace\\SWNF_Workspace\\SHARED-RECEIPT-ACCOUNT.jsonl",
+        "existing": {
+          "exists": true,
+          "matches": true,
+          "reason": "MATCH",
+          "mismatches": []
+        },
+        "chain_errors": [],
+        "expected_core_digest": "4dd852667399fe496e7e92e44b14d793b10d16b24bb7079f5f4447d1454024ca",
+        "canonical_ledger_event_count": 18,
+        "projection_is_truth": false,
+        "claim_ceiling": "TEST_ENV_ONLY"
+      }
+    },
+    {
+      "id": "core_digest_identical_after_delete_rebuild",
+      "ok": true,
+      "detail": {
+        "before": "4dd852667399fe496e7e92e44b14d793b10d16b24bb7079f5f4447d1454024ca",
+        "after": "4dd852667399fe496e7e92e44b14d793b10d16b24bb7079f5f4447d1454024ca"
+      }
+    },
+    {
+      "id": "projection_files_byte_identical",
+      "ok": true,
+      "detail": {
+        "before": {
+          "COORDINATION.md": "d8da4f2ab14bf108d027e397c5b2c6c553f7e5e1a246b83d1acbf2672134bca5",
+          "CURRENT.json": "0ab3c4b7fe67f541880888e2bb91e1c03f45da67e532925bb27da2ee2b9bf1a7",
+          "PROJECTION.digest.json": "74d12ad1f2903f075ae4f719df48ae7e157b90b1218b2e367dd04dfe912830de",
+          "PROJECTION.jsonl": "eb639c292c6046a83550b7c448ee70f14e7f72c182ba2dec4c68d4132e371f5c"
+        },
+        "after": {
+          "COORDINATION.md": "d8da4f2ab14bf108d027e397c5b2c6c553f7e5e1a246b83d1acbf2672134bca5",
+          "CURRENT.json": "0ab3c4b7fe67f541880888e2bb91e1c03f45da67e532925bb27da2ee2b9bf1a7",
+          "PROJECTION.digest.json": "74d12ad1f2903f075ae4f719df48ae7e157b90b1218b2e367dd04dfe912830de",
+          "PROJECTION.jsonl": "eb639c292c6046a83550b7c448ee70f14e7f72c182ba2dec4c68d4132e371f5c"
+        }
+      }
+    },
+    {
+      "id": "canonical_ledger_unchanged_by_projection_ops",
+      "ok": true,
+      "detail": {
+        "before": {
+          "shared_ledger_path": "C:\\Projects\\Agent_Workspace\\E12 & SUNF-VNMCE_Workspace\\SWNF_Workspace\\SHARED-RECEIPT-ACCOUNT.jsonl",
+          "shared_ledger_sha256": "6fad6de2c996fd10d15915859c5945d6193e1a577feed381d0a01fd0b11bfd80",
+          "own_segment_event_count": 18,
+          "own_segment_head_digest": "sha256:1ad3caa9534606d0d995b397ccd4407e8da2ffabcb785cf71e3f9a86fb69b160",
+          "segment_verify_ok": true
+        },
+        "after": {
+          "shared_ledger_path": "C:\\Projects\\Agent_Workspace\\E12 & SUNF-VNMCE_Workspace\\SWNF_Workspace\\SHARED-RECEIPT-ACCOUNT.jsonl",
+          "shared_ledger_sha256": "6fad6de2c996fd10d15915859c5945d6193e1a577feed381d0a01fd0b11bfd80",
+          "own_segment_event_count": 18,
+          "own_segment_head_digest": "sha256:1ad3caa9534606d0d995b397ccd4407e8da2ffabcb785cf71e3f9a86fb69b160",
+          "segment_verify_ok": true
+        }
+      }
+    },
+    {
+      "id": "zero_truth_loss_probe",
+      "ok": true,
+      "detail": {
+        "shared_ledger_path": "C:\\Projects\\Agent_Workspace\\E12 & SUNF-VNMCE_Workspace\\SWNF_Workspace\\SHARED-RECEIPT-ACCOUNT.jsonl",
+        "shared_ledger_sha256": "6fad6de2c996fd10d15915859c5945d6193e1a577feed381d0a01fd0b11bfd80",
+        "own_segment_event_count": 18,
+        "own_segment_head_digest": "sha256:1ad3caa9534606d0d995b397ccd4407e8da2ffabcb785cf71e3f9a86fb69b160",
+        "segment_verify_ok": true
+      }
+    },
+    {
+      "id": "projection_resynced_after_t04_event",
+      "ok": true,
+      "detail": {
+        "final_core_digest": "257d83c4d0ffcd69d667d49f396795e806cc879334751cee4399b6e7b41978d9"
+      }
+    }
+  ],
+  "projection_dir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\projection",
+  "core_digest_before_delete": "4dd852667399fe496e7e92e44b14d793b10d16b24bb7079f5f4447d1454024ca",
+  "core_digest_after_rebuild": "4dd852667399fe496e7e92e44b14d793b10d16b24bb7079f5f4447d1454024ca",
+  "final_core_digest_after_t04_event": "257d83c4d0ffcd69d667d49f396795e806cc879334751cee4399b6e7b41978d9",
+  "projection_files_before": {
+    "COORDINATION.md": "d8da4f2ab14bf108d027e397c5b2c6c553f7e5e1a246b83d1acbf2672134bca5",
+    "CURRENT.json": "0ab3c4b7fe67f541880888e2bb91e1c03f45da67e532925bb27da2ee2b9bf1a7",
+    "PROJECTION.digest.json": "74d12ad1f2903f075ae4f719df48ae7e157b90b1218b2e367dd04dfe912830de",
+    "PROJECTION.jsonl": "eb639c292c6046a83550b7c448ee70f14e7f72c182ba2dec4c68d4132e371f5c"
+  },
+  "projection_files_after": {
+    "COORDINATION.md": "d8da4f2ab14bf108d027e397c5b2c6c553f7e5e1a246b83d1acbf2672134bca5",
+    "CURRENT.json": "0ab3c4b7fe67f541880888e2bb91e1c03f45da67e532925bb27da2ee2b9bf1a7",
+    "PROJECTION.digest.json": "74d12ad1f2903f075ae4f719df48ae7e157b90b1218b2e367dd04dfe912830de",
+    "PROJECTION.jsonl": "eb639c292c6046a83550b7c448ee70f14e7f72c182ba2dec4c68d4132e371f5c"
+  },
+  "truth_probe_before": {
+    "shared_ledger_path": "C:\\Projects\\Agent_Workspace\\E12 & SUNF-VNMCE_Workspace\\SWNF_Workspace\\SHARED-RECEIPT-ACCOUNT.jsonl",
+    "shared_ledger_sha256": "6fad6de2c996fd10d15915859c5945d6193e1a577feed381d0a01fd0b11bfd80",
+    "own_segment_event_count": 18,
+    "own_segment_head_digest": "sha256:1ad3caa9534606d0d995b397ccd4407e8da2ffabcb785cf71e3f9a86fb69b160",
+    "segment_verify_ok": true
+  },
+  "truth_probe_after": {
+    "shared_ledger_path": "C:\\Projects\\Agent_Workspace\\E12 & SUNF-VNMCE_Workspace\\SWNF_Workspace\\SHARED-RECEIPT-ACCOUNT.jsonl",
+    "shared_ledger_sha256": "6fad6de2c996fd10d15915859c5945d6193e1a577feed381d0a01fd0b11bfd80",
+    "own_segment_event_count": 18,
+    "own_segment_head_digest": "sha256:1ad3caa9534606d0d995b397ccd4407e8da2ffabcb785cf71e3f9a86fb69b160",
+    "segment_verify_ok": true
+  },
+  "test_runs": {
+    "build_before": {
+      "args": [
+        "project",
+        "--ledger",
+        "C:\\Projects\\Agent_Workspace\\E12 & SUNF-VNMCE_Workspace\\SWNF_Workspace\\SHARED-RECEIPT-ACCOUNT.jsonl"
+      ],
+      "exit_code": 0,
+      "duration_s": 0.143,
+      "parsed": {
+        "schema": "SWNF_L1_PROJECTION_BUILD_V1",
+        "ok": true,
+        "projection_dir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\projection",
+        "event_count": 18,
+        "core_digest": "4dd852667399fe496e7e92e44b14d793b10d16b24bb7079f5f4447d1454024ca",
+        "conflict_resolved": true,
+        "conflict_detail": {
+          "exists": true,
+          "matches": false,
+          "reason": "PROJECTION_CONFLICT_CANONICAL_LEDGER_WINS",
+          "mismatches": [
+            "content_differs:PROJECTION.jsonl",
+            "content_differs:CURRENT.json",
+            "content_differs:COORDINATION.md",
+            "core_digest_differs"
+          ]
+        },
+        "projection_is_truth": false,
+        "claim_ceiling": "TEST_ENV_ONLY"
+      },
+      "stdout_sha256": "2ddf473c951c5332de09f4a940094b9837e44d67fbd297ec3366e6f6a6ffd0f1",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verify_before": {
+      "args": [
+        "verify-projection",
+        "--ledger",
+        "C:\\Projects\\Agent_Workspace\\E12 & SUNF-VNMCE_Workspace\\SWNF_Workspace\\SHARED-RECEIPT-ACCOUNT.jsonl"
+      ],
+      "exit_code": 0,
+      "duration_s": 0.153,
+      "parsed": {
+        "schema": "SWNF_L1_PROJECTION_VERIFY_V1",
+        "ok": true,
+        "projection_dir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\projection",
+        "ledger_path": "C:\\Projects\\Agent_Workspace\\E12 & SUNF-VNMCE_Workspace\\SWNF_Workspace\\SHARED-RECEIPT-ACCOUNT.jsonl",
+        "existing": {
+          "exists": true,
+          "matches": true,
+          "reason": "MATCH",
+          "mismatches": []
+        },
+        "chain_errors": [],
+        "expected_core_digest": "4dd852667399fe496e7e92e44b14d793b10d16b24bb7079f5f4447d1454024ca",
+        "canonical_ledger_event_count": 18,
+        "projection_is_truth": false,
+        "claim_ceiling": "TEST_ENV_ONLY"
+      },
+      "stdout_sha256": "4e9c73214c601de76bc1d2e25baa5d50e7868921d7ee061abbc5eea0d7ee6786",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verify_after_delete": {
+      "args": [
+        "verify-projection",
+        "--ledger",
+        "C:\\Projects\\Agent_Workspace\\E12 & SUNF-VNMCE_Workspace\\SWNF_Workspace\\SHARED-RECEIPT-ACCOUNT.jsonl"
+      ],
+      "exit_code": 1,
+      "duration_s": 0.128,
+      "parsed": {
+        "schema": "SWNF_L1_PROJECTION_VERIFY_V1",
+        "ok": false,
+        "projection_dir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\projection",
+        "ledger_path": "C:\\Projects\\Agent_Workspace\\E12 & SUNF-VNMCE_Workspace\\SWNF_Workspace\\SHARED-RECEIPT-ACCOUNT.jsonl",
+        "existing": {
+          "exists": false,
+          "matches": false,
+          "reason": "PROJECTION_DIR_MISSING",
+          "mismatches": []
+        },
+        "chain_errors": [],
+        "expected_core_digest": "4dd852667399fe496e7e92e44b14d793b10d16b24bb7079f5f4447d1454024ca",
+        "canonical_ledger_event_count": 18,
+        "projection_is_truth": false,
+        "claim_ceiling": "TEST_ENV_ONLY"
+      },
+      "stdout_sha256": "8efe1277b54c7c590f373ea3268313af95e0bbb7f64222fde7079a716865c5b2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "rebuild": {
+      "args": [
+        "project",
+        "--ledger",
+        "C:\\Projects\\Agent_Workspace\\E12 & SUNF-VNMCE_Workspace\\SWNF_Workspace\\SHARED-RECEIPT-ACCOUNT.jsonl"
+      ],
+      "exit_code": 0,
+      "duration_s": 0.126,
+      "parsed": {
+        "schema": "SWNF_L1_PROJECTION_BUILD_V1",
+        "ok": true,
+        "projection_dir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\projection",
+        "event_count": 18,
+        "core_digest": "4dd852667399fe496e7e92e44b14d793b10d16b24bb7079f5f4447d1454024ca",
+        "conflict_resolved": false,
+        "conflict_detail": null,
+        "projection_is_truth": false,
+        "claim_ceiling": "TEST_ENV_ONLY"
+      },
+      "stdout_sha256": "fa1457b4d441d699e9499ca996dd9feb8c9bce891826889c6ca1f9e2f3dc7b9e",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verify_rebuilt": {
+      "args": [
+        "verify-projection",
+        "--ledger",
+        "C:\\Projects\\Agent_Workspace\\E12 & SUNF-VNMCE_Workspace\\SWNF_Workspace\\SHARED-RECEIPT-ACCOUNT.jsonl"
+      ],
+      "exit_code": 0,
+      "duration_s": 0.122,
+      "parsed": {
+        "schema": "SWNF_L1_PROJECTION_VERIFY_V1",
+        "ok": true,
+        "projection_dir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\projection",
+        "ledger_path": "C:\\Projects\\Agent_Workspace\\E12 & SUNF-VNMCE_Workspace\\SWNF_Workspace\\SHARED-RECEIPT-ACCOUNT.jsonl",
+        "existing": {
+          "exists": true,
+          "matches": true,
+          "reason": "MATCH",
+          "mismatches": []
+        },
+        "chain_errors": [],
+        "expected_core_digest": "4dd852667399fe496e7e92e44b14d793b10d16b24bb7079f5f4447d1454024ca",
+        "canonical_ledger_event_count": 18,
+        "projection_is_truth": false,
+        "claim_ceiling": "TEST_ENV_ONLY"
+      },
+      "stdout_sha256": "4e9c73214c601de76bc1d2e25baa5d50e7868921d7ee061abbc5eea0d7ee6786",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final_project": {
+      "args": [
+        "project",
+        "--ledger",
+        "C:\\Projects\\Agent_Workspace\\E12 & SUNF-VNMCE_Workspace\\SWNF_Workspace\\SHARED-RECEIPT-ACCOUNT.jsonl"
+      ],
+      "exit_code": 0,
+      "duration_s": 0.123,
+      "parsed": {
+        "schema": "SWNF_L1_PROJECTION_BUILD_V1",
+        "ok": true,
+        "projection_dir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\projection",
+        "event_count": 19,
+        "core_digest": "257d83c4d0ffcd69d667d49f396795e806cc879334751cee4399b6e7b41978d9",
+        "conflict_resolved": true,
+        "conflict_detail": {
+          "exists": true,
+          "matches": false,
+          "reason": "PROJECTION_CONFLICT_CANONICAL_LEDGER_WINS",
+          "mismatches": [
+            "content_differs:PROJECTION.jsonl",
+            "content_differs:CURRENT.json",
+            "content_differs:COORDINATION.md",
+            "core_digest_differs"
+          ]
+        },
+        "projection_is_truth": false,
+        "claim_ceiling": "TEST_ENV_ONLY"
+      },
+      "stdout_sha256": "dbe55e16dd971dccc2a76e8817e5de1c2432f4584d046453aafb87949afb707b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final_verify": {
+      "args": [
+        "verify-projection",
+        "--ledger",
+        "C:\\Projects\\Agent_Workspace\\E12 & SUNF-VNMCE_Workspace\\SWNF_Workspace\\SHARED-RECEIPT-ACCOUNT.jsonl"
+      ],
+      "exit_code": 0,
+      "duration_s": 0.144,
+      "parsed": {
+        "schema": "SWNF_L1_PROJECTION_VERIFY_V1",
+        "ok": true,
+        "projection_dir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\projection",
+        "ledger_path": "C:\\Projects\\Agent_Workspace\\E12 & SUNF-VNMCE_Workspace\\SWNF_Workspace\\SHARED-RECEIPT-ACCOUNT.jsonl",
+        "existing": {
+          "exists": true,
+          "matches": true,
+          "reason": "MATCH",
+          "mismatches": []
+        },
+        "chain_errors": [],
+        "expected_core_digest": "257d83c4d0ffcd69d667d49f396795e806cc879334751cee4399b6e7b41978d9",
+        "canonical_ledger_event_count": 19,
+        "projection_is_truth": false,
+        "claim_ceiling": "TEST_ENV_ONLY"
+      },
+      "stdout_sha256": "eb01a5972d35c040fdb9568bb82e5d72732ec9df3d7d026a9a18e2c7257cab73",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "projection_is_truth": false,
+  "ledger_wins_on_conflict": true,
+  "deleting_projection_loses_zero_truth": true,
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false
+}

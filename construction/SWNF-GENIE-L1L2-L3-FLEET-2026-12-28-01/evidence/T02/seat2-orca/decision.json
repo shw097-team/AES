@@ -1,0 +1,51 @@
+{
+  "schema": "L3_CHECKER_DECISION_V1",
+  "ticket_id": "WO-AES-L3-CHECK-001",
+  "seat_id": "seat2-claude-code",
+  "model": "deepseek-v4.1-flash",
+  "model_mismatch": false,
+  "standard_version": "PRIVATE-ENOUGH-STANDARD-v3",
+  "standard_sha256": "3f1abb48267978863c60d8bc82511255822b2cd17b4cc55744a7969e9941d05e",
+  "subject_sha256": "97fb77fb6e2f4c2b3581e55e83d3a88f0cfc3b28d313b58b5b6632790e739a1f",
+  "prior_classification_present": true,
+  "prior_classification_content_used": false,
+  "same_model_bounded": true,
+  "read_only": true,
+  "claims": [
+    {
+      "claim_id": "C1",
+      "verdict": "SUPPORTED",
+      "reason": "The excerpt's trial_items array contains exactly the six claimed IDs with the claimed results; each matches the corresponding item in the source TRIAL-RECEIPT.json items list.",
+      "evidence_refs": [
+        "subject/C1_TRIAL-EXCERPT.json#lines 4-35: V1_TOOLCHAIN=PASS, V2_GO_ENDPOINT_1214=PASS, V3_CLAUDE_CONFIG=PASS, V4_AES_MOUNT=PASS, V5_ORCA_PROFILE=BLOCKED_OWNER_MUST_OPEN, V6_ISOLATED_TRIAL=PASS",
+        "fleet/seat2-claude-code/receipts/TRIAL-RECEIPT.json#lines 133-653: same six item results (e.g. line 501 \"result\": \"BLOCKED_OWNER_MUST_OPEN\")"
+      ]
+    },
+    {
+      "claim_id": "C2",
+      "verdict": "SUPPORTED",
+      "reason": "Grep of the target MANIFEST.sha256 (not inferred from disk) returned entries for both required relative paths.",
+      "evidence_refs": [
+        "fleet/seat2-claude-code/MANIFEST.sha256#line 33: f76a52834d70940d5d4d343f62b57387dea1c2224bf696e37aea829c752b3330  first-show-2026-12-28/FOUR-TESTS-RECEIPT.json",
+        "fleet/seat2-claude-code/MANIFEST.sha256#line 20: c54f5ce4a31bec832241e806c9a20f3197b58b88c31731a4dd2709018e549235  countersigns/P0-R7-R2-COUNTERSIGN-2026-12-28.json"
+      ]
+    },
+    {
+      "claim_id": "C3",
+      "verdict": "SUPPORTED",
+      "reason": "The excerpt records four components with the stated file counts and tree hashes, stable_only=true and candidate_used=false; the source receipt additionally shows expected=observed and match=true for all four.",
+      "evidence_refs": [
+        "subject/C3_AES-PINS-EXCERPT.json#lines 7-8: \"stable_only\": true, \"candidate_used\": false",
+        "subject/C3_AES-PINS-EXCERPT.json#lines 10-33: aes 766/ef84538f...; ckrs 58/c706764e...; pa-ases-blueprint-compiler 60/058dedbf...; pa-ases-fde-stack 62/00312fa8...",
+        "fleet/seat2-claude-code/receipts/TRIAL-RECEIPT.json#lines 78-115: components with match=true and stable_only=true / candidate_used=false"
+      ]
+    }
+  ],
+  "overall_verdict": "SUPPORTED",
+  "notes": [
+    "Model gate assessed from the harness environment statement identifying the running model as deepseek-v4.1-flash; no model-mismatch indicator observed.",
+    "Read-only gate: accessible tool surface was Read, Grep, and Glob only; no write, edit, or shell actions were attempted.",
+    "A prior classification exists per the brief; its content was not provided, not searched for, and not used.",
+    "Model-dependence note: V6 declaration reports canonical_model_reported as deepseek-v4.1-flash (not the canonical 1214 id), but this does not affect any of the three checked claims."
+  ]
+}

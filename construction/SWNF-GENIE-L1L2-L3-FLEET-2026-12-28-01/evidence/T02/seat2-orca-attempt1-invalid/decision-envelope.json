@@ -1,0 +1,91 @@
+{
+  "schema": "SWNF_L3_CHECKER_DECISION_ENVELOPE_V1",
+  "created_at_utc": "2026-12-28T15:51:22Z",
+  "ticket_id": "WO-AES-L3-CHECK-001",
+  "seat_id": "seat2-claude-code",
+  "route": "orca_terminal",
+  "status": "INVALID",
+  "errors": [
+    "wrapper_exit_1",
+    "claude_is_error_not_false",
+    "claude_subtype_not_success",
+    "decision_json_missing:result_not_text",
+    "decision_not_object"
+  ],
+  "decision": null,
+  "decision_digest": null,
+  "binding": {
+    "ticket_id": "WO-AES-L3-CHECK-001",
+    "seat_id": "seat2-claude-code",
+    "standard_version": "PRIVATE-ENOUGH-STANDARD-v3",
+    "standard_sha256": "3f1abb48267978863c60d8bc82511255822b2cd17b4cc55744a7969e9941d05e",
+    "subject_id": "checker-subject-2026-12-28-v1",
+    "subject_sha256": "97fb77fb6e2f4c2b3581e55e83d3a88f0cfc3b28d313b58b5b6632790e739a1f",
+    "brief_sha256": "484f1b0c25381fb89038aec72ded2e507d74d6c1f9b574d3a15fa2e90060a4be",
+    "model_expected": "deepseek-v4.1-flash",
+    "model_canonical_expected": "deepseek/deepseek-v4.1-flash-1214",
+    "model_usage_keys": [
+      "deepseek-v4.1-flash"
+    ],
+    "model_gate_pass": true,
+    "same_model_bounded": true,
+    "prior_classification_present": true,
+    "prior_classification_content_used": false,
+    "read_only_evidence": {
+      "mode": "Orca terminal dispatched command uses claude-seat2.ps1 -ReadOnly --tools Read,Glob,Grep + profile defaultMode=plan",
+      "profile_checks": {
+        "default_mode_plan": true,
+        "allow_read_only": true,
+        "deny_write_shell_net_agents": true,
+        "settings_sha256": "ff544f338110ece459a58fd1c1698640e021b006c05988ed949617b14f270d3c"
+      },
+      "run_dir_tree_unchanged": true,
+      "run_dir_file_count_before": 8,
+      "run_dir_file_count_after": 8,
+      "not_prompt_only": true,
+      "orca_role": "presentation_and_dispatch_only"
+    }
+  },
+  "raw": {
+    "stdout_path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T02\\seat2-orca\\stdout.txt",
+    "stdout_sha256": "9814dca39c09b7b51460d2f0580c7df3fe72881291ad81b19919de5603d87849",
+    "stderr_path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T02\\seat2-orca\\stderr.txt",
+    "stderr_sha256": "7fdc371839949a10dcae1ef95f47ff07e76643d05b75b60617dd1163e9730c8c",
+    "exit_code": 1,
+    "cwd": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T02\\dual-run\\run",
+    "route_via": "orca-managed terminal (presentation/dispatch desk) executing the Seat 2 read-only CLI wrapper",
+    "orca_terminal_handle": "term_cea186bd-004d-40d4-a900-67bac7205d95",
+    "claude_outer_is_error": true,
+    "claude_subtype": "error_max_turns",
+    "claude_num_turns": 9,
+    "claude_duration_ms": 26714,
+    "claude_total_cost_usd": 0.214728,
+    "claude_usage": {
+      "input_tokens": 19146,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 74496,
+      "output_tokens": 3270,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "",
+      "iterations": [],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "claude_model_usage_keys": [
+      "deepseek-v4.1-flash"
+    ]
+  },
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false
+}

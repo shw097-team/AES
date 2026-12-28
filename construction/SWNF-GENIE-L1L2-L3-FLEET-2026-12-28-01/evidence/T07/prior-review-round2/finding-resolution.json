@@ -1,0 +1,39 @@
+{
+  "schema": "SWNF_T07_PRIOR_FINDING_RESOLUTION_V1",
+  "created_at_utc": "2026-12-28T17:28:16Z",
+  "prior_round": "round-2",
+  "prior_decision_digest": "sha256:e5b7a55234fc04e498a30506c339ec536c8837441b16cca6e6a8bffd73733171",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "resolutions": [
+    {
+      "finding_id": "F-07",
+      "severity": "blocking",
+      "status": "FIXED_BY_FINAL_RESEAL",
+      "fix": "Receipts and evidence frozen; final seal/push/readback/restore rebuilt after the freeze so REMOTE-MANIFEST binds all delivered receipts and new evidence. Reviewer must verify manifest entries against current files."
+    },
+    {
+      "finding_id": "F-08",
+      "severity": "major",
+      "status": "FIXED_BY_CHRONOLOGY",
+      "fix": "T06 receipt regenerated after receipt revisions and before the rebuilt seal; post_receipt_seal_outputs now postdate this receipt. Reviewer must verify timestamps."
+    },
+    {
+      "finding_id": "F-09",
+      "severity": "minor",
+      "status": "FIXED",
+      "fix": "T00 and T01 R3 revision_history labels corrected: original archive=v1, intermediate archive=R1, superseding R2, current R3.",
+      "evidence": [
+        "receipts/T00-TASK-RECEIPT.json",
+        "receipts/T01-TASK-RECEIPT.json",
+        "receipts/revisions/T00-TASK-RECEIPT.v1.json",
+        "receipts/revisions/T00-TASK-RECEIPT.r1.json",
+        "receipts/revisions/T00-TASK-RECEIPT.r2.json",
+        "receipts/revisions/T01-TASK-RECEIPT.v1.json",
+        "receipts/revisions/T01-TASK-RECEIPT.r1.json",
+        "receipts/revisions/T01-TASK-RECEIPT.r2.json"
+      ]
+    }
+  ],
+  "note": "Round-1 F-01..F-06 were independently rechecked and accepted in round-2 notes; round-2 findings are the above."
+}

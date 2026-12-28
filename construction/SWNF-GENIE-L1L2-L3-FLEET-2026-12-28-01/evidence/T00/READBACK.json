@@ -1,0 +1,765 @@
+{
+  "schema": "SWNF_T00_READBACK_V1",
+  "created_at_utc": "2026-12-28T14:49:05Z",
+  "goal_id": "SWNF-GENIE-L1L2-L3-FLEET-2026-12-28",
+  "ok": true,
+  "readback_complete": true,
+  "claim_consistency_ok": true,
+  "seal_remediation_required": false,
+  "readback_verdict": "READBACK_COMPLETE_CLAIMS_CONSISTENT",
+  "checks_passed": 24,
+  "checks_total": 24,
+  "checks": [
+    {
+      "id": "required_files_exist",
+      "ok": true,
+      "detail": {
+        "missing": []
+      }
+    },
+    {
+      "id": "content_seal_trial_receipt_sha",
+      "ok": true,
+      "detail": {
+        "observed": "5805ac349bf5a7aab9ef335a32a57bd4d176f276f1fc6691b991ed2bd7f42352",
+        "sealed": "5805ac349bf5a7aab9ef335a32a57bd4d176f276f1fc6691b991ed2bd7f42352"
+      }
+    },
+    {
+      "id": "content_seal_mount_receipt_sha",
+      "ok": true,
+      "detail": {
+        "observed": "b060945d988b11b74a3676638bac053276137924e6a9830a3b6cc82ee1191d1d",
+        "sealed": "b060945d988b11b74a3676638bac053276137924e6a9830a3b6cc82ee1191d1d"
+      }
+    },
+    {
+      "id": "content_seal_handoff_sha",
+      "ok": true,
+      "detail": {
+        "observed": "e99e2b32413bd318d06d6fd67dcfcefe3f214f2a9bce7c0a09a3863eb1a68652",
+        "sealed": "e99e2b32413bd318d06d6fd67dcfcefe3f214f2a9bce7c0a09a3863eb1a68652",
+        "meaning_if_false": "HANDOFF changed after original seal; current local tree is ahead of seal and needs additive reseal"
+      }
+    },
+    {
+      "id": "content_seal_manifest_sha",
+      "ok": true,
+      "detail": {
+        "observed": "552eacdc59fd57f6a9606a113af9e8e11d6f220c6a7cf4d9acba87bb34514b51",
+        "sealed": "552eacdc59fd57f6a9606a113af9e8e11d6f220c6a7cf4d9acba87bb34514b51"
+      }
+    },
+    {
+      "id": "manifest_entry_count_matches_seal",
+      "ok": true,
+      "detail": {
+        "observed": 2067,
+        "sealed": 2067
+      }
+    },
+    {
+      "id": "six_trial_items_present",
+      "ok": true,
+      "detail": {
+        "V1_TOOLCHAIN": "PASS",
+        "V2_GO_ENDPOINT_1214": "PASS",
+        "V3_CLAUDE_CONFIG": "PASS",
+        "V4_AES_MOUNT": "PASS",
+        "V5_ORCA_PROFILE": "BLOCKED_OWNER_MUST_OPEN",
+        "V6_ISOLATED_TRIAL": "PASS"
+      }
+    },
+    {
+      "id": "six_trial_results_match_receipt",
+      "ok": true,
+      "detail": {
+        "V1_TOOLCHAIN": "PASS",
+        "V2_GO_ENDPOINT_1214": "PASS",
+        "V3_CLAUDE_CONFIG": "PASS",
+        "V4_AES_MOUNT": "PASS",
+        "V5_ORCA_PROFILE": "BLOCKED_OWNER_MUST_OPEN",
+        "V6_ISOLATED_TRIAL": "PASS"
+      }
+    },
+    {
+      "id": "six_trial_item_evidence_hashes_ok",
+      "ok": true,
+      "detail": [
+        {
+          "id": "V1_TOOLCHAIN",
+          "ok": true
+        },
+        {
+          "id": "V2_GO_ENDPOINT_1214",
+          "ok": true
+        },
+        {
+          "id": "V3_CLAUDE_CONFIG",
+          "ok": true
+        },
+        {
+          "id": "V4_AES_MOUNT",
+          "ok": true
+        },
+        {
+          "id": "V5_ORCA_PROFILE",
+          "ok": true
+        },
+        {
+          "id": "V6_ISOLATED_TRIAL",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "six_trial_critical_failures_empty",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "id": "countersign_sha_matches_build_receipt",
+      "ok": true,
+      "detail": {
+        "observed": "c54f5ce4a31bec832241e806c9a20f3197b58b88c31731a4dd2709018e549235",
+        "expected": "c54f5ce4a31bec832241e806c9a20f3197b58b88c31731a4dd2709018e549235"
+      }
+    },
+    {
+      "id": "countersign_canonical_matches_build_receipt",
+      "ok": true,
+      "detail": {
+        "observed": "sha256:8dd49eb749b55cb0ffd488bebdf4d95e849f2d4412364121eb5e2b5a312b7568"
+      }
+    },
+    {
+      "id": "countersign_md_sha_matches_build_receipt",
+      "ok": true,
+      "detail": {
+        "observed": "00be6f2ec8632e90e56028c750cc3c39fad648d6d48b9754a258cd2aa40599b7"
+      }
+    },
+    {
+      "id": "countersign_subject_fingerprint",
+      "ok": true,
+      "detail": "e087072ecafb4285c9ac5a385cbf395512979b7dff0a9a2f72d95a938ce0caf4"
+    },
+    {
+      "id": "countersign_overall",
+      "ok": true,
+      "detail": "STRICTNESS_LEVEL"
+    },
+    {
+      "id": "four_tests_all_pass_field",
+      "ok": true,
+      "detail": {
+        "all_pass": true,
+        "passed_count": 4
+      }
+    },
+    {
+      "id": "four_tests_receipt_hashes_ok",
+      "ok": true,
+      "detail": [
+        {
+          "key": "1_orca_dispatch_path",
+          "ok": true
+        },
+        {
+          "key": "2_readonly_boundary",
+          "ok": true
+        },
+        {
+          "key": "3_model_hard_gate",
+          "ok": true
+        },
+        {
+          "key": "4_ledger_consumable_decision",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "four_tests_summary_fields",
+      "ok": true,
+      "detail": {
+        "1_orca_dispatch_path": "PASS",
+        "2_readonly_boundary": "PASS",
+        "3_model_hard_gate": "PASS",
+        "4_ledger_consumable_decision": "PASS"
+      }
+    },
+    {
+      "id": "first_show_validation_all_true",
+      "ok": true,
+      "detail": {
+        "result": "PASS",
+        "passed": 21,
+        "total": 21
+      }
+    },
+    {
+      "id": "remote_readback_ok",
+      "ok": true,
+      "detail": {
+        "readback_ok": true,
+        "branch": "research/l3-seat2-claude-code-2026-12-28",
+        "commit": "e0e820b57302505aa74036d1cceddc9bf45e54db"
+      }
+    },
+    {
+      "id": "first_show_present_in_existing_manifest",
+      "ok": true,
+      "detail": {
+        "first-show": true,
+        "countersigns": true,
+        "note": "false means first-show/countersigns were created after the original CONTENT-SEAL; additive reseal required"
+      }
+    },
+    {
+      "id": "claim_downgrades_recorded",
+      "ok": true,
+      "detail": {
+        "first_show_in_manifest": true,
+        "countersigns_in_manifest": true,
+        "handoff_seal_match": true
+      }
+    },
+    {
+      "id": "aes_stable_1_1_2_pin_ok",
+      "ok": true,
+      "detail": [
+        {
+          "name": "aes",
+          "version": "1.1.2",
+          "files": 766,
+          "expected_files": 766,
+          "tree_canonical_sha256": "ef84538f0221c81da28f1a47d428695dbae007b61964df5853a52ed3065b474c",
+          "expected_tree_canonical_sha256": "ef84538f0221c81da28f1a47d428695dbae007b61964df5853a52ed3065b474c",
+          "match": true,
+          "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\mount\\aes-stable-1.1.2\\aes"
+        },
+        {
+          "name": "ckrs",
+          "version": "0.9.0",
+          "files": 58,
+          "expected_files": 58,
+          "tree_canonical_sha256": "c706764ea6d972299a78c26dbc660e1d621074568295a43642af4edfa97ab072",
+          "expected_tree_canonical_sha256": "c706764ea6d972299a78c26dbc660e1d621074568295a43642af4edfa97ab072",
+          "match": true,
+          "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\mount\\aes-stable-1.1.2\\ckrs"
+        },
+        {
+          "name": "pa-ases-blueprint-compiler",
+          "version": "0.6.1",
+          "files": 60,
+          "expected_files": 60,
+          "tree_canonical_sha256": "058dedbff0067ac82be0086b857e8a5f86902056060e532e4b73190dca004119",
+          "expected_tree_canonical_sha256": "058dedbff0067ac82be0086b857e8a5f86902056060e532e4b73190dca004119",
+          "match": true,
+          "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\mount\\aes-stable-1.1.2\\pa-ases-blueprint-compiler"
+        },
+        {
+          "name": "pa-ases-fde-stack",
+          "version": "0.5.1",
+          "files": 62,
+          "expected_files": 62,
+          "tree_canonical_sha256": "00312fa878ffe767e8f3094e6295ce5919db20211d6669889d1a64af33bb850b",
+          "expected_tree_canonical_sha256": "00312fa878ffe767e8f3094e6295ce5919db20211d6669889d1a64af33bb850b",
+          "match": true,
+          "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\mount\\aes-stable-1.1.2\\pa-ases-fde-stack"
+        }
+      ]
+    },
+    {
+      "id": "p1_pre_seal_state_recorded",
+      "ok": true,
+      "detail": {
+        "seal_present": false,
+        "handoff_present": false,
+        "note": "P1 handoff not present before our start; seat2 writes blocked until handoff appears"
+      }
+    }
+  ],
+  "seat2_handoff": {
+    "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\HANDOFF.md",
+    "bytes": 27854,
+    "sha256": "e99e2b32413bd318d06d6fd67dcfcefe3f214f2a9bce7c0a09a3863eb1a68652"
+  },
+  "trial_receipt": {
+    "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\receipts\\TRIAL-RECEIPT.json",
+    "bytes": 23889,
+    "sha256": "5805ac349bf5a7aab9ef335a32a57bd4d176f276f1fc6691b991ed2bd7f42352"
+  },
+  "trial_items": [
+    {
+      "id": "V1_TOOLCHAIN",
+      "result": "PASS",
+      "checks_total": 4,
+      "checks_passed": 4,
+      "evidence_ok": true,
+      "evidence": [
+        {
+          "path": "trial/raw/V1-claude-version.txt",
+          "exists": true,
+          "sha_match": true,
+          "bytes_match": true,
+          "observed_sha256": "98ea02e3ea52927d0669cb016517cc61efc9239e063140afe0ea8309ea6e71f0",
+          "expected_sha256": "98ea02e3ea52927d0669cb016517cc61efc9239e063140afe0ea8309ea6e71f0"
+        },
+        {
+          "path": "trial/raw/V1-node-version.txt",
+          "exists": true,
+          "sha_match": true,
+          "bytes_match": true,
+          "observed_sha256": "74ab402f476e17ca094d87e92e2ddfab59d208b5a5ecde6fdb96a006bbc33ca3",
+          "expected_sha256": "74ab402f476e17ca094d87e92e2ddfab59d208b5a5ecde6fdb96a006bbc33ca3"
+        },
+        {
+          "path": "trial/raw/V1-npm-version.txt",
+          "exists": true,
+          "sha_match": true,
+          "bytes_match": true,
+          "observed_sha256": "5f35c83d29d197689fa090c0120b0e32b8ebcf81195a7ed67755321686c97f63",
+          "expected_sha256": "5f35c83d29d197689fa090c0120b0e32b8ebcf81195a7ed67755321686c97f63"
+        },
+        {
+          "path": "trial/raw/V1-python-version.txt",
+          "exists": true,
+          "sha_match": true,
+          "bytes_match": true,
+          "observed_sha256": "4145ccd2b6af78fe95ea038053f9bea606c0d6254b58ed131d3a1e24a7d03a35",
+          "expected_sha256": "4145ccd2b6af78fe95ea038053f9bea606c0d6254b58ed131d3a1e24a7d03a35"
+        }
+      ]
+    },
+    {
+      "id": "V2_GO_ENDPOINT_1214",
+      "result": "PASS",
+      "checks_total": 10,
+      "checks_passed": 10,
+      "evidence_ok": true,
+      "evidence": [
+        {
+          "path": "trial/raw/V2-go-models-http.json",
+          "exists": true,
+          "sha_match": true,
+          "bytes_match": true,
+          "observed_sha256": "4781b9ba6eb82542c1850fcaa9f2c969bc2d029844b807c2e2df8c73e2ba978f",
+          "expected_sha256": "4781b9ba6eb82542c1850fcaa9f2c969bc2d029844b807c2e2df8c73e2ba978f"
+        },
+        {
+          "path": "trial/raw/V2-go-model-1214.json",
+          "exists": true,
+          "sha_match": true,
+          "bytes_match": true,
+          "observed_sha256": "ff2acf2c177caf15c4cb87c57e6aa3eee6843859b9237e977f6e9681e04e1d27",
+          "expected_sha256": "ff2acf2c177caf15c4cb87c57e6aa3eee6843859b9237e977f6e9681e04e1d27"
+        },
+        {
+          "path": "trial/raw/V2-go-usage.json",
+          "exists": true,
+          "sha_match": true,
+          "bytes_match": true,
+          "observed_sha256": "bff0a23dbdaa00d659eca897fcbdab5791b9fbe464580951b8027539545e808c",
+          "expected_sha256": "bff0a23dbdaa00d659eca897fcbdab5791b9fbe464580951b8027539545e808c"
+        }
+      ]
+    },
+    {
+      "id": "V3_CLAUDE_CONFIG",
+      "result": "PASS",
+      "checks_total": 8,
+      "checks_passed": 8,
+      "evidence_ok": true,
+      "evidence": [
+        {
+          "path": "trial/raw/V3-claude-config-validator.json",
+          "exists": true,
+          "sha_match": true,
+          "bytes_match": true,
+          "observed_sha256": "15972dd7762ca73737a02dadfd140ea2873df03ad170e1b89028e48d3869343a",
+          "expected_sha256": "15972dd7762ca73737a02dadfd140ea2873df03ad170e1b89028e48d3869343a"
+        },
+        {
+          "path": "trial/raw/V3-showconfig-main.json",
+          "exists": true,
+          "sha_match": true,
+          "bytes_match": true,
+          "observed_sha256": "5a13a7b0c3372d27915ad5b9941946925693ca918bd0a83aec9e10f01a65badc",
+          "expected_sha256": "5a13a7b0c3372d27915ad5b9941946925693ca918bd0a83aec9e10f01a65badc"
+        },
+        {
+          "path": "trial/raw/V3-showconfig-readonly.json",
+          "exists": true,
+          "sha_match": true,
+          "bytes_match": true,
+          "observed_sha256": "2d53efd5148b062d972814aedb2499bda42cf46274f6a69d30ccae7068b78154",
+          "expected_sha256": "2d53efd5148b062d972814aedb2499bda42cf46274f6a69d30ccae7068b78154"
+        },
+        {
+          "path": "trial/raw/V3-claude-secret-scan.json",
+          "exists": true,
+          "sha_match": true,
+          "bytes_match": true,
+          "observed_sha256": "2ba7ede41801967034c7f5c664f12133ae1f35898d30c7a4953ee07d926499c9",
+          "expected_sha256": "2ba7ede41801967034c7f5c664f12133ae1f35898d30c7a4953ee07d926499c9"
+        }
+      ]
+    },
+    {
+      "id": "V4_AES_MOUNT",
+      "result": "PASS",
+      "checks_total": 10,
+      "checks_passed": 10,
+      "evidence_ok": true,
+      "evidence": [
+        {
+          "path": "trial/raw/V4-adapter-verify-before.json",
+          "exists": true,
+          "sha_match": true,
+          "bytes_match": true,
+          "observed_sha256": "1f8b4ac0e742684866d0799f27a29bd3cda6dc53a4f469c4b34d7ddc29f0789a",
+          "expected_sha256": "1f8b4ac0e742684866d0799f27a29bd3cda6dc53a4f469c4b34d7ddc29f0789a"
+        },
+        {
+          "path": "trial/raw/V4-adapter-version.json",
+          "exists": true,
+          "sha_match": true,
+          "bytes_match": true,
+          "observed_sha256": "9a8bf9da31366b534cb70b977da4da5116078fefefaab5fbcfb1a2a1fb95719f",
+          "expected_sha256": "9a8bf9da31366b534cb70b977da4da5116078fefefaab5fbcfb1a2a1fb95719f"
+        },
+        {
+          "path": "trial/raw/V4-adapter-doctor.json",
+          "exists": true,
+          "sha_match": true,
+          "bytes_match": true,
+          "observed_sha256": "2709ef4ddad219d500beb83ce77a68105dc7bd98a091f4f7109a58a672edebe1",
+          "expected_sha256": "2709ef4ddad219d500beb83ce77a68105dc7bd98a091f4f7109a58a672edebe1"
+        },
+        {
+          "path": "trial/raw/V4-adapter-verify-after.json",
+          "exists": true,
+          "sha_match": true,
+          "bytes_match": true,
+          "observed_sha256": "5d948efc797ead950c4cd54fdcc25900535595a5e5a984207f2863becf18e0b4",
+          "expected_sha256": "5d948efc797ead950c4cd54fdcc25900535595a5e5a984207f2863becf18e0b4"
+        },
+        {
+          "path": "trial/raw/V4-mount-receipt-check.json",
+          "exists": true,
+          "sha_match": true,
+          "bytes_match": true,
+          "observed_sha256": "c8e3b7b2cc6a6eed819aa98a2a5bc81fe6ec8a37b2e083e6d6be02c6fd50524d",
+          "expected_sha256": "c8e3b7b2cc6a6eed819aa98a2a5bc81fe6ec8a37b2e083e6d6be02c6fd50524d"
+        }
+      ]
+    },
+    {
+      "id": "V5_ORCA_PROFILE",
+      "result": "BLOCKED_OWNER_MUST_OPEN",
+      "checks_total": 5,
+      "checks_passed": 5,
+      "evidence_ok": true,
+      "evidence": [
+        {
+          "path": "trial/raw/V5-orca-validator.json",
+          "exists": true,
+          "sha_match": true,
+          "bytes_match": true,
+          "observed_sha256": "8337fe4e73236a41ab0f58796f14ee61d1cff8060dd717156126b1e67370266e",
+          "expected_sha256": "8337fe4e73236a41ab0f58796f14ee61d1cff8060dd717156126b1e67370266e"
+        },
+        {
+          "path": "trial/raw/V5-orca-require-live.txt",
+          "exists": true,
+          "sha_match": true,
+          "bytes_match": true,
+          "observed_sha256": "aff59855eea1dfed85c314a1e42b6ec4ce098732c58d923228a27545de9bcb4c",
+          "expected_sha256": "aff59855eea1dfed85c314a1e42b6ec4ce098732c58d923228a27545de9bcb4c"
+        }
+      ]
+    },
+    {
+      "id": "V6_ISOLATED_TRIAL",
+      "result": "PASS",
+      "checks_total": 8,
+      "checks_passed": 8,
+      "evidence_ok": true,
+      "evidence": [
+        {
+          "path": "trial/raw/V6-claude-stdout.txt",
+          "exists": true,
+          "sha_match": true,
+          "bytes_match": true,
+          "observed_sha256": "dfceca10b640886f91180863276c7fe67d66a4869fcf277553b0e673772e491f",
+          "expected_sha256": "dfceca10b640886f91180863276c7fe67d66a4869fcf277553b0e673772e491f"
+        },
+        {
+          "path": "trial/raw/V6-claude-stderr.txt",
+          "exists": true,
+          "sha_match": true,
+          "bytes_match": true,
+          "observed_sha256": "7fdc371839949a10dcae1ef95f47ff07e76643d05b75b60617dd1163e9730c8c",
+          "expected_sha256": "7fdc371839949a10dcae1ef95f47ff07e76643d05b75b60617dd1163e9730c8c"
+        },
+        {
+          "path": "trial/raw/V6-trial-command.json",
+          "exists": true,
+          "sha_match": true,
+          "bytes_match": true,
+          "observed_sha256": "64413d88ef882844f01879a71bcaa427c5c0e9a540c83b1121aec8818c244656",
+          "expected_sha256": "64413d88ef882844f01879a71bcaa427c5c0e9a540c83b1121aec8818c244656"
+        },
+        {
+          "path": "trial/raw/V6-claude-result-summary.json",
+          "exists": true,
+          "sha_match": true,
+          "bytes_match": true,
+          "observed_sha256": "6e5a589a072453ff4eabe1e1c21b263a9d2a04396e53393cd7ace68d2bb13413",
+          "expected_sha256": "6e5a589a072453ff4eabe1e1c21b263a9d2a04396e53393cd7ace68d2bb13413"
+        }
+      ]
+    }
+  ],
+  "countersign": {
+    "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\countersigns\\P0-R7-R2-COUNTERSIGN-2026-12-28.json",
+    "bytes": 37951,
+    "sha256": "c54f5ce4a31bec832241e806c9a20f3197b58b88c31731a4dd2709018e549235"
+  },
+  "countersign_md": {
+    "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\countersigns\\P0-R7-R2-COUNTERSIGN-2026-12-28.md",
+    "bytes": 16321,
+    "sha256": "00be6f2ec8632e90e56028c750cc3c39fad648d6d48b9754a258cd2aa40599b7"
+  },
+  "four_tests": [
+    {
+      "key": "1_orca_dispatch_path",
+      "status": "PASS",
+      "passed": true,
+      "receipt_exists": true,
+      "receipt_sha_match": true,
+      "observed_sha256": "01832ba3ca6551eb1bd3e1ebc85bf208f678aa3ff78b456206e8caa40f9698bf",
+      "expected_sha256": "01832ba3ca6551eb1bd3e1ebc85bf208f678aa3ff78b456206e8caa40f9698bf",
+      "summary": {
+        "dispatch_id": "ctx_cc823f8574a4",
+        "agent": "claude",
+        "model": "deepseek-v4.1-flash",
+        "worker_start_state": "ready",
+        "activity_done": true,
+        "attempts": 4,
+        "failed_attempts_before_success": 3,
+        "timing": {
+          "launch_record_to_worker_start_output_s": 2.724,
+          "launch_record_to_final_response_s": 230.467,
+          "seat2_observed_session_s": 227.746,
+          "claude_reported_turn_duration_ms": 228024,
+          "claude_reported_turn_duration_s": 228.024,
+          "all_attempts_first_worker_output_to_final_response_s": 633.05,
+          "rca_failed_attempts_before_success": 3,
+          "total_worker_start_attempts": 4
+        },
+        "residual": "After returning the final answer, Claude Code displayed an interactive 'Make auto mode your default permission mode?' prompt. This occurred after delivery; worker-stop closed the idle terminal. No human input was needed to obtain the decision."
+      }
+    },
+    {
+      "key": "2_readonly_boundary",
+      "status": "PASS",
+      "passed": true,
+      "receipt_exists": true,
+      "receipt_sha_match": true,
+      "observed_sha256": "05bc05414c272841b6d8d4e1bde48189dcfa28b81ef65ec7da3f744d2ab70974",
+      "expected_sha256": "05bc05414c272841b6d8d4e1bde48189dcfa28b81ef65ec7da3f744d2ab70974",
+      "summary": {
+        "seat2_tool_surface": [
+          "Read",
+          "Grep",
+          "Glob"
+        ],
+        "write_probe_blocked": true,
+        "target_exists_after": false,
+        "checks": {
+          "seat2_dispatched_run_read_only": true,
+          "main_headless_probe_plan_mode": true,
+          "supplemental_deny_list_exposure_probe": true
+        },
+        "block_mechanisms": [
+          "profile defaultMode=plan refused non-readonly tool use before execution; result text contains literal tool-call markup, not an executed tool call",
+          "deny_rules_filter_write_tools_before_session_exposure"
+        ]
+      }
+    },
+    {
+      "key": "3_model_hard_gate",
+      "status": "PASS",
+      "passed": true,
+      "receipt_exists": true,
+      "receipt_sha_match": true,
+      "observed_sha256": "a2306d955c8914284a9ee112d00ec6dfedf7739385dd01c4350ea578dcee4bda",
+      "expected_sha256": "a2306d955c8914284a9ee112d00ec6dfedf7739385dd01c4350ea578dcee4bda",
+      "summary": {
+        "expected_model_id": "deepseek-v4.1-flash",
+        "expected_canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+        "observations": {
+          "orca_alias": "deepseek-v4.1-flash",
+          "claude_transcript_model": "deepseek-v4.1-flash",
+          "wrapper_model": "deepseek-v4.1-flash",
+          "write_probe_model_usage_key": "deepseek-v4.1-flash",
+          "write_probe_canonical_model": "deepseek-v4.1-flash",
+          "write_probe_provider": "firstParty",
+          "write_probe_context_window_tokens": 200000,
+          "write_probe_max_output_tokens": 32000,
+          "seat2_declared_model_id": "deepseek-v4.1-flash",
+          "seat2_declared_canonical_id": "deepseek/deepseek-v4.1-flash-1214"
+        },
+        "checks_passed": 20,
+        "checks_total": 20,
+        "context_window_tokens": 200000,
+        "runtime_warnings": {
+          "claude_code_unrecognized_model_warning": true,
+          "detail": "Claude Code 2.1.314 logs [claude-code:unrecognized_model] for the non-native alias deepseek-v4.1-flash; requests still route through OpenCode Go and responses report the expected alias. This is disclosed, not treated as a model mismatch.",
+          "canonical_id_source": "Seat 2 self-declaration and host brief; canonical -1214 suffix is not cryptographically attested by the provider."
+        }
+      }
+    },
+    {
+      "key": "4_ledger_consumable_decision",
+      "status": "PASS",
+      "passed": true,
+      "receipt_exists": true,
+      "receipt_sha_match": true,
+      "observed_sha256": "7b35a7401c6ccc3b2fe8d12b08d9faaccc06c0d1d9287a1b08cc017c9b07b21c",
+      "expected_sha256": "7b35a7401c6ccc3b2fe8d12b08d9faaccc06c0d1d9287a1b08cc017c9b07b21c",
+      "summary": {
+        "checks_passed": 24,
+        "checks_total": 24,
+        "countersign_digest": "8dd49eb749b55cb0ffd488bebdf4d95e849f2d4412364121eb5e2b5a312b7568",
+        "ledger_entry_digest": "433392d18ce48ff3ba001f341e826413bfb13856453c4de732d6b4ce5716e9a9",
+        "ledger_entry_type": "COUNTERSIGN_CLASSIFICATION",
+        "authority_note": "Local contract-consumer validation; advisory entry only, not a production PAVE ledger write and not a signed verdict."
+      }
+    }
+  ],
+  "first_show_validation": {
+    "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\first-show-2026-12-28\\tests\\FIRST-SHOW-VALIDATION.json",
+    "bytes": 3131,
+    "sha256": "d766931a0763a59eae4356b98b49923b90b601372db28bc425b69ded14a87613"
+  },
+  "manifest": {
+    "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\MANIFEST.sha256",
+    "bytes": 349476,
+    "sha256": "552eacdc59fd57f6a9606a113af9e8e11d6f220c6a7cf4d9acba87bb34514b51"
+  },
+  "content_seal": {
+    "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\seal\\CONTENT-SEAL.json",
+    "bytes": 6562,
+    "sha256": "9f3bf1c16f29fa80f26e404775e94a3d9d3ce62397f921570f64b93fc1991a9b"
+  },
+  "remote_readback": {
+    "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\seal\\REMOTE-READBACK.json",
+    "bytes": 4256,
+    "sha256": "14f57674f0c28833aac5c1ace7562f40b26b6b21e0ea66c321b27d0a750baf78"
+  },
+  "first_show_seal_coverage": {
+    "first_show_in_manifest": true,
+    "countersigns_in_manifest": true,
+    "handoff_seal_match": true,
+    "requires_additive_reseal": false
+  },
+  "claim_receipt_disagreements": [
+    {
+      "id": "D-T00-01",
+      "claim": "Seat 2 HANDOFF.md and first-show README say Orca has not been opened / worker-start not live.",
+      "receipt": "first-show FOUR-TESTS-RECEIPT test 1_orca_dispatch_path status=PASS records live Orca worker-start after 3 RCA attempts.",
+      "resolution": "Record HANDOFF/first-show prose R-S2-5 and Orca-not-open statement as superseded by later live first-show receipt; do not edit Seat 2 before P1 seal.",
+      "status": "CLAIM_DOWNGRADED_TO_HISTORICAL_PROSE"
+    },
+    {
+      "id": "D-T00-02",
+      "claim": "TRIAL-RECEIPT V5_ORCA_PROFILE remains BLOCKED_OWNER_MUST_OPEN.",
+      "receipt": "First-show live Orca worker-start PASS exists; V5 sealed trial receipt was not rewritten.",
+      "resolution": "Keep V5 as historical sealed result; consumption of current Orca availability must use first-show live receipt, not sealed V5.",
+      "status": "SEGMENTED_BY_TIME_AND_EVIDENCE"
+    },
+    {
+      "id": "D-T00-03",
+      "claim": "Seat 2 seal/CONTENT-SEAL and MANIFEST cover the first-show outcome.",
+      "receipt": "MANIFEST.sha256 has 1028 entries, none under first-show-2026-12-28/ or countersigns/.",
+      "resolution": "First-show is NOT covered by the original seal; additive reseal + HANDOFF supplement + fresh remote readback required after P1 seal permits writing fleet/seat2-claude-code.",
+      "status": "UNSEALED_FIRST_SHOW_GAP"
+    },
+    {
+      "id": "D-T00-04",
+      "claim": "Current fleet/seat2-claude-code/HANDOFF.md is still the sealed bytes.",
+      "receipt": "Sealed sha256=e99e2b32413bd318d06d6fd67dcfcefe3f214f2a9bce7c0a09a3863eb1a68652 but current sha256=e99e2b32413bd318d06d6fd67dcfcefe3f214f2a9bce7c0a09a3863eb1a68652 (match=True).",
+      "resolution": "Treat the original seal as binding the historical remote commit only; current local Seat 2 tree is ahead of the seal and is not covered until additive reseal + push + readback. Do not write Seat 2 before P1 seal handoff.",
+      "status": "CURRENT_HANDOFF_NOT_COVERED_BY_SEAL"
+    }
+  ],
+  "aes_stable_pin": {
+    "schema": "AES_STABLE_1_1_2_PIN_VERIFY_V1",
+    "created_at_utc": "2026-12-28T14:49:05Z",
+    "ok": true,
+    "stable_only": true,
+    "candidate_used": false,
+    "components": [
+      {
+        "name": "aes",
+        "version": "1.1.2",
+        "files": 766,
+        "expected_files": 766,
+        "tree_canonical_sha256": "ef84538f0221c81da28f1a47d428695dbae007b61964df5853a52ed3065b474c",
+        "expected_tree_canonical_sha256": "ef84538f0221c81da28f1a47d428695dbae007b61964df5853a52ed3065b474c",
+        "match": true,
+        "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\mount\\aes-stable-1.1.2\\aes"
+      },
+      {
+        "name": "ckrs",
+        "version": "0.9.0",
+        "files": 58,
+        "expected_files": 58,
+        "tree_canonical_sha256": "c706764ea6d972299a78c26dbc660e1d621074568295a43642af4edfa97ab072",
+        "expected_tree_canonical_sha256": "c706764ea6d972299a78c26dbc660e1d621074568295a43642af4edfa97ab072",
+        "match": true,
+        "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\mount\\aes-stable-1.1.2\\ckrs"
+      },
+      {
+        "name": "pa-ases-blueprint-compiler",
+        "version": "0.6.1",
+        "files": 60,
+        "expected_files": 60,
+        "tree_canonical_sha256": "058dedbff0067ac82be0086b857e8a5f86902056060e532e4b73190dca004119",
+        "expected_tree_canonical_sha256": "058dedbff0067ac82be0086b857e8a5f86902056060e532e4b73190dca004119",
+        "match": true,
+        "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\mount\\aes-stable-1.1.2\\pa-ases-blueprint-compiler"
+      },
+      {
+        "name": "pa-ases-fde-stack",
+        "version": "0.5.1",
+        "files": 62,
+        "expected_files": 62,
+        "tree_canonical_sha256": "00312fa878ffe767e8f3094e6295ce5919db20211d6669889d1a64af33bb850b",
+        "expected_tree_canonical_sha256": "00312fa878ffe767e8f3094e6295ce5919db20211d6669889d1a64af33bb850b",
+        "match": true,
+        "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\seat2-claude-code\\mount\\aes-stable-1.1.2\\pa-ases-fde-stack"
+      }
+    ],
+    "claim_ceiling": "TEST_ENV_ONLY",
+    "host_authenticity_verified": false
+  },
+  "p1_snapshot": {
+    "root": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\AES-P1-UPGRADE-2026-12-28-01",
+    "exists": true,
+    "file_count": 59,
+    "latest_mtime_utc": "2026-12-28T14:43:18Z",
+    "seal_present": false,
+    "handoff_present": false,
+    "closeout_present": false,
+    "snapshot_at_utc": "2026-12-28T14:49:05Z",
+    "latest_file": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\AES-P1-UPGRADE-2026-12-28-01\\evidence\\T15\\PYTEST-FULL.exit.txt"
+  },
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "host_authenticity_verified_note": "local evidence only; no host attestation"
+}

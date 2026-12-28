@@ -1,0 +1,87 @@
+{
+  "schema": "SWNF_L1L2_L3_FLEET_DAG_V1",
+  "goal_id": "SWNF-GENIE-L1L2-L3-FLEET-2026-12-28",
+  "plan_id": "P-SWNF-GENIE-L1L2-L3-FLEET-R2",
+  "nodes": [
+    {
+      "id": "T00",
+      "grade": "S",
+      "depends_on": [],
+      "status": "DONE",
+      "lane": "main"
+    },
+    {
+      "id": "T01",
+      "grade": "S",
+      "depends_on": [
+        "T00"
+      ],
+      "status": "DONE",
+      "lane": "main"
+    },
+    {
+      "id": "T02",
+      "grade": "S",
+      "depends_on": [
+        "T00"
+      ],
+      "status": "DONE",
+      "lane": "main"
+    },
+    {
+      "id": "T03",
+      "grade": "M",
+      "depends_on": [
+        "T01",
+        "T02"
+      ],
+      "status": "DONE",
+      "lane": "main"
+    },
+    {
+      "id": "T04",
+      "grade": "M",
+      "depends_on": [
+        "T03"
+      ],
+      "status": "DONE",
+      "lane": "main"
+    },
+    {
+      "id": "T05",
+      "grade": "M",
+      "depends_on": [
+        "T04"
+      ],
+      "status": "DONE",
+      "lane": "main"
+    },
+    {
+      "id": "T06",
+      "grade": "S",
+      "depends_on": [
+        "T00",
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05"
+      ],
+      "status": "UNVERIFIED",
+      "lane": "main"
+    }
+  ],
+  "stop_point": {
+    "requires_task_receipts": [
+      "T00",
+      "T01",
+      "T02",
+      "T03",
+      "T04",
+      "T05"
+    ],
+    "requires_closeout": "T06",
+    "claim_ceiling": "TEST_ENV_ONLY"
+  },
+  "updated_at_utc": "2026-12-28T16:09:44Z"
+}

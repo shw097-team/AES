@@ -1,0 +1,173 @@
+{
+  "schema": "SWNF_OMP_ISOLATED_TRIAL_RECEIPT_V1",
+  "trial_id": "omp-isolated-trial-20261228T160029Z",
+  "created_at_utc": "2026-12-28T16:00:31Z",
+  "started_at_utc": "2026-12-28T16:00:29Z",
+  "duration_s": 1.723,
+  "status": "PASS_WIRING_ONLY",
+  "exit_code": 0,
+  "timed_out": false,
+  "checks_passed": 18,
+  "checks_total": 18,
+  "checks": [
+    {
+      "id": "omp_package_pinned",
+      "ok": true,
+      "detail": "19.8.15"
+    },
+    {
+      "id": "bun_package_pinned",
+      "ok": true,
+      "detail": "1.5.0"
+    },
+    {
+      "id": "bun_binary_present",
+      "ok": true,
+      "detail": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\omp-isolated-trial\\vendor\\omp\\node_modules\\bun\\bin\\bun.exe"
+    },
+    {
+      "id": "omp_cli_present",
+      "ok": true,
+      "detail": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\omp-isolated-trial\\vendor\\omp\\node_modules\\@oh-my-pi\\pi-coding-agent\\dist\\cli.js"
+    },
+    {
+      "id": "package_lock_present",
+      "ok": true,
+      "detail": "333baa992e1779823224c1d1fcff70a205a0284b87250dde8af50c9f73d3224b"
+    },
+    {
+      "id": "process_exit_zero",
+      "ok": true,
+      "detail": {
+        "exit_code": 0,
+        "timed_out": false
+      }
+    },
+    {
+      "id": "handoff_file_written",
+      "ok": true,
+      "detail": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\omp-isolated-trial\\runtime\\omp-isolated-trial-20261228T160029Z\\run\\HANDOFF.typed.json"
+    },
+    {
+      "id": "handoff_schema_valid",
+      "ok": true,
+      "detail": {
+        "schema": "SWNF_OMP_TYPED_HANDOFF_V1",
+        "handoff_id": "HANDOFF-omp-isolated-trial-20261228T160029Z",
+        "contract_id": "FAKE-CONTRACT-OMP-001",
+        "ticket_id": "WO-AES-L3-CHECK-001",
+        "projection_core_digest": "1a6c4c3e1b494a8c8e3103681878d77a2db1d8fac9d6daf877ad0d064654851d",
+        "status": "WIRING_ONLY_COMPLETE",
+        "wrote_at_utc": "2026-12-28T16:00:29Z",
+        "source_projection_event_count": 20,
+        "notes": [
+          "OMP isolated headless wiring trial only; trial pass does not enable OMP as L2 scheduler.",
+          "Local mock provider; no Go/checker queue or external model API call."
+        ]
+      }
+    },
+    {
+      "id": "inputs_read_only_unchanged",
+      "ok": true,
+      "detail": {
+        "expected": [
+          "FAKE-CONTRACT.json",
+          "HANDOFF.schema.json",
+          "THIN-PROJECTION.json"
+        ]
+      }
+    },
+    {
+      "id": "only_allowed_handoff_created",
+      "ok": true,
+      "detail": [
+        "HANDOFF.typed.json"
+      ]
+    },
+    {
+      "id": "actual_prompt_seen",
+      "ok": true,
+      "detail": true
+    },
+    {
+      "id": "mock_read_contract_called",
+      "ok": true,
+      "detail": [
+        "read",
+        "read",
+        "write"
+      ]
+    },
+    {
+      "id": "mock_write_handoff_called",
+      "ok": true,
+      "detail": [
+        "read",
+        "read",
+        "write"
+      ]
+    },
+    {
+      "id": "mock_request_count_recorded",
+      "ok": true,
+      "detail": 11
+    },
+    {
+      "id": "go_or_external_model_keys_removed",
+      "ok": true,
+      "detail": "removed from child env"
+    },
+    {
+      "id": "yolo_off",
+      "ok": true,
+      "detail": "tools:\n  approvalMode: write\ntask:\n  maxConcurrency: 1\n"
+    },
+    {
+      "id": "task_concurrency_lowered",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "id": "tool_surface_read_write_only",
+      "ok": true,
+      "detail": "read,write"
+    }
+  ],
+  "failure_reason": null,
+  "omp_version": "19.8.15",
+  "bun_version": "1.5.0",
+  "package_lock_sha256": "333baa992e1779823224c1d1fcff70a205a0284b87250dde8af50c9f73d3224b",
+  "provider_mode": "LOCAL_MOCK_OPENAI_COMPATIBLE_127_0_0_1",
+  "external_model_api_called": false,
+  "go_quota_used": false,
+  "checker_queue_used": false,
+  "daemon_left_running": false,
+  "settings_scope": "trial_dir_only",
+  "tools_allowlist": [
+    "read",
+    "write"
+  ],
+  "approval_mode": "write",
+  "task_max_concurrency": 1,
+  "fake_contract_sha256": "7e0a53ca688f8adaaddb686faaad09b68a755c828b9fe1d10b0a6d09911082a2",
+  "thin_projection_source": "fleet\\l1l2-lite\\projection\\CURRENT.json",
+  "thin_projection_sha256": "b3dcc44c95f61bb2cfdd33ead63ce30e9ac3c7f155e365889352d26cb13d9b9f",
+  "handoff_sha256": "909e38a1ccb7fcda0f3b10b599fbd214fd455d20d8c3e6c5a410f272891fb4d8",
+  "run_dir": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\omp-isolated-trial\\runtime\\omp-isolated-trial-20261228T160029Z\\run",
+  "mock_probe_request_count": 7,
+  "mock_tool_steps": [
+    "read",
+    "read",
+    "write"
+  ],
+  "trial_pass_does_not_enable_omp": true,
+  "formal_l2_use_enabled": false,
+  "awaiting_owner_authorization_for_l2_scheduler": true,
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "notes": [
+    "This is a wiring-only isolated trial of the real OMP CLI. The model provider is a localhost mock; no external model API or Go/checker quota was used.",
+    "OMP startup may fetch its public model catalog; no task data leaves localhost and no external model API key was present in the child environment.",
+    "Trial pass is not enablement. Formal use of omp as L2 scheduler requires separate Owner authorization."
+  ]
+}

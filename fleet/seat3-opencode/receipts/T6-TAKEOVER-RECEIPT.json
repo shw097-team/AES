@@ -1,0 +1,117 @@
+{
+  "schema": "SWNF_SEAT3_T6_TAKEOVER_TRIAL_RECEIPT_V1",
+  "task_id": "T01",
+  "ticket_id": "WO-AES-L3-CHECK-001",
+  "created_at_utc": "2026-12-28T15:57:45Z",
+  "status": "PASS_BOUNDED_T6_TAKEOVER",
+  "checks_passed": 7,
+  "checks_total": 7,
+  "checks": [
+    {
+      "id": "brief_rendered",
+      "ok": true,
+      "detail": "7867ab0272f47266096b8cac5851944cbe33c5353342a1eb189c65f9dac237d0"
+    },
+    {
+      "id": "primary_fail_closed_observed",
+      "ok": true,
+      "detail": {
+        "exit_code": 2,
+        "stderr_excerpt": "claude-seat2: seat profile settings.json is missing; refusing to launch (exit 2).\r\n"
+      }
+    },
+    {
+      "id": "standby_gate_allows_only_failure_takeover",
+      "ok": true,
+      "detail": {
+        "reason": "PRIMARY_WRAPPER_EXIT_NONZERO"
+      }
+    },
+    {
+      "id": "seat3_envelope_valid",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "id": "model_hard_gate_pass",
+      "ok": true,
+      "detail": {
+        "log": {
+          "ok": true,
+          "verified": true,
+          "providers": [
+            "opencode-go"
+          ],
+          "models": [
+            "deepseek-v4.1-flash"
+          ],
+          "pair_count": 9,
+          "model_usage_keys": [
+            "deepseek-v4.1-flash"
+          ]
+        },
+        "wrapper": true
+      }
+    },
+    {
+      "id": "read_only_run_dir_unchanged",
+      "ok": true,
+      "detail": {
+        "before": 8,
+        "after": 8
+      }
+    },
+    {
+      "id": "decision_bound_subject_and_standard",
+      "ok": true,
+      "detail": {
+        "ticket_id": "WO-AES-L3-CHECK-001",
+        "seat_id": "seat3-opencode",
+        "standard_version": "PRIVATE-ENOUGH-STANDARD-v3",
+        "standard_sha256": "3f1abb48267978863c60d8bc82511255822b2cd17b4cc55744a7969e9941d05e",
+        "subject_id": "checker-subject-2026-12-28-v1",
+        "subject_sha256": "97fb77fb6e2f4c2b3581e55e83d3a88f0cfc3b28d313b58b5b6632790e739a1f",
+        "brief_sha256": "7867ab0272f47266096b8cac5851944cbe33c5353342a1eb189c65f9dac237d0",
+        "model_expected": "deepseek-v4.1-flash",
+        "model_canonical_expected": "deepseek/deepseek-v4.1-flash-1214",
+        "model_usage_keys": [
+          "deepseek-v4.1-flash"
+        ],
+        "model_gate_pass": true,
+        "same_model_bounded": true,
+        "prior_classification_present": true,
+        "prior_classification_content_used": false,
+        "read_only_evidence": {
+          "mode": "seat3-opencode wrapper + OpenCode effective agent seat3-readonly (tools read/glob/grep only; edit/write/bash/apply_patch/task/webfetch/websearch/skill/todowrite denied)",
+          "run_dir_tree_unchanged": true,
+          "run_dir_file_count_before": 8,
+          "run_dir_file_count_after": 8,
+          "validator_receipt": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T01\\SEAT3-CONFIG-VALIDATION.json",
+          "validator_receipt_exists": true,
+          "not_prompt_only": true,
+          "wrapper_showconfig_or_static_validation": true
+        }
+      }
+    }
+  ],
+  "duration_s": 42.805,
+  "launch_exit_code": 0,
+  "seat_id": "seat3-opencode",
+  "model": "deepseek-v4.1-flash",
+  "model_gate_pass": true,
+  "subject_sha256": "97fb77fb6e2f4c2b3581e55e83d3a88f0cfc3b28d313b58b5b6632790e739a1f",
+  "standard_version": "PRIVATE-ENOUGH-STANDARD-v3",
+  "standard_sha256": "3f1abb48267978863c60d8bc82511255822b2cd17b4cc55744a7969e9941d05e",
+  "brief_sha256": "7867ab0272f47266096b8cac5851944cbe33c5353342a1eb189c65f9dac237d0",
+  "decision_digest": "sha256:8c198dc03d4d5a8bd6ffbd8983bfb54b5f36a447367ba0351b72c9644b8b133b",
+  "decision_envelope_sha256": "bd82b94406b127a24c05d388384b56d2971b5b642bc761d94a3e1a5481fe7f57",
+  "trigger_sha256": "5dd89661e3e2ba855640f9d47e38fdfcdcf883329969444363b49da78cb50332",
+  "fault_injection_receipt_sha256": "5538d82591e38613e2220850ee95a3587d20ea4e70634f861d1a2fd69e400556",
+  "controlled_fault_injection": true,
+  "organic_outage": false,
+  "standby_rule": "third seat normally idle; only a recorded primary failure triggers a takeover",
+  "same_model_bounded": true,
+  "trial_pass_does_not_enable_formal_seat3_dispatch": true,
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false
+}

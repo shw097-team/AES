@@ -1,0 +1,155 @@
+{
+  "schema": "SWNF_T11_TASK_RECEIPT_V1",
+  "task_id": "T11",
+  "grade": "S",
+  "created_at_utc": "2026-12-29T00:33:23Z",
+  "status": "FINAL_SEAL_READY_PRE_SEAL_CHECKS_GREEN",
+  "ok": true,
+  "checks_passed": 10,
+  "checks_total": 10,
+  "checks": [
+    {
+      "id": "t07_independent_review_blocking_zero",
+      "ok": true,
+      "detail": {
+        "status": "REVIEWED_BLOCKING_ZERO",
+        "checks": "12/12",
+        "final_round": "round-7",
+        "decision_digest": "sha256:5c5e983b843707705d2e6f4f42857668f8d1091465a87680143d6c922864350a",
+        "round7": {
+          "round": "round-7",
+          "envelope_path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T07\\round-7\\decision-envelope.json",
+          "envelope_sha256": "bdeccd38b1968f9e48278b1707d15b3c8f9e5bd70844f6448eae15542666976f",
+          "status": "VALID",
+          "model_gate_pass": true,
+          "read_only": true,
+          "overall_verdict": "SUPPORTED",
+          "blocking_count": 0,
+          "major_count": 0,
+          "minor_count": 0,
+          "decision_digest": "sha256:5c5e983b843707705d2e6f4f42857668f8d1091465a87680143d6c922864350a"
+        }
+      }
+    },
+    {
+      "id": "t08_residual_append_package_ready_execution_gated",
+      "ok": true,
+      "detail": {
+        "status": "PACKAGE_READY_EXECUTION_GATED_ON_P1_CLEAN_HANDOFF",
+        "checks": "10/10"
+      }
+    },
+    {
+      "id": "t09_p1_readonly_recheck_loop_has_entries",
+      "ok": true,
+      "detail": {
+        "status": "RECHECK_LOOP_EXECUTED_READ_ONLY",
+        "entry_count": 5,
+        "latest_checked_at_utc": "2026-12-28T18:29:02Z",
+        "latest_p1_clean": false
+      }
+    },
+    {
+      "id": "t10_public_repo_pushed_and_readback_verified",
+      "ok": true,
+      "detail": {
+        "status": "PUBLIC_REPO_PUSHED_AND_READBACK_VERIFIED",
+        "checks": "9/9"
+      }
+    },
+    {
+      "id": "t06_closeout_receipt_ok",
+      "ok": true,
+      "detail": {
+        "status": "DONE_WITH_P1_GATED_RESIDUAL_APPEND_PACKAGE_READY",
+        "checks": "11/11",
+        "sha256": "e9740a69dee055364b0a038db82aaff942d382e161c146f31c21f4b8cba9c2a2"
+      }
+    },
+    {
+      "id": "closing_docs_present",
+      "ok": true,
+      "detail": {
+        "GOAL.md": "ed4eaf98a78b2522f3d6221e48ca346c255394b5c26eddad926e94801781bdef",
+        "PLAN.md": "27c2d7231c6192aa5fb952f4e60342efe22d5cc6471c057b5fad0066e1317409",
+        "TASKS.tsv": "c17b5b032f949351276876f5cecce5bb46141110ed67253835ed994f5564e397",
+        "TASK-LIST.md": "fbb091a019558fc3101f0eed16dd16a817e55c452af7ec551530251ef53292b3",
+        "HANDOFF.md": "85eda31515e74e59152ef98ba765e2ae8debd096500cbccaaecf76f742e239e1",
+        "CLOSEOUT.md": "29159f85de3297adae6afdd2214390db0ec6ff4d3b03dc41f84de419e8a3ab33"
+      }
+    },
+    {
+      "id": "p1_gate_truthfully_open_not_a_stop_reason",
+      "ok": true,
+      "detail": {
+        "latest_p1_holds": [
+          "HOLD_PARTIAL_CONVERGENCE_DELIVERY"
+        ],
+        "latest_observed_subject": "06206a3fb2adc85476ef2ba438b4a667e569777a8409c3948d2f14476596faf0",
+        "t08_append_status": "BLOCKED_P1_SEAL_OR_DELTA_NOT_CONFIRMED",
+        "note": "P1 HOLD is loop input; T08 package ready; global residual append 0 emitted; not a stop reason."
+      }
+    },
+    {
+      "id": "ledger_segment_chain_valid_and_projection_current",
+      "ok": true,
+      "detail": {
+        "segment_event_count": 69,
+        "head_digest": "sha256:f04964f668c522af5d57ed2aedaa52745862eb29693836dc5eea44c245799268",
+        "projection": {
+          "project_exit": 0,
+          "verify_exit": 0,
+          "project_ok": true,
+          "verify_ok": true,
+          "expected_core_digest": "62f83ee8656b50d4778616ea6421ed7a04f3e55dbc687422d279e2542523ec88",
+          "canonical_ledger_event_count": 69
+        }
+      }
+    },
+    {
+      "id": "owner_budget_correction_recorded_no_budget_fields",
+      "ok": true,
+      "detail": {
+        "recheck_ref": "control/GOAL-BUDGET-CLEARANCE-RECHECK.json",
+        "tokenBudget_present": false,
+        "remainingTokens": null
+      }
+    },
+    {
+      "id": "claim_ceiling_test_env_only_owner_acceptance_recorded",
+      "ok": true,
+      "detail": {
+        "claim_ceiling": "TEST_ENV_ONLY",
+        "owner_acceptance": "ACCEPTED_BY_OWNER_2026-12-29",
+        "owner_acceptance_date": "2026-12-29",
+        "record": "control/OWNER-ACCEPTANCE-2026-12-29.json"
+      }
+    }
+  ],
+  "ledger_event": {
+    "event_type": "T11_FINAL_SEAL_READY_S6_OWNER_ACCEPTED",
+    "event_digest": "sha256:f04964f668c522af5d57ed2aedaa52745862eb29693836dc5eea44c245799268",
+    "segment_seq": 69
+  },
+  "projection_verify": {
+    "project_exit": 0,
+    "verify_exit": 0,
+    "project_ok": true,
+    "verify_ok": true,
+    "expected_core_digest": "62f83ee8656b50d4778616ea6421ed7a04f3e55dbc687422d279e2542523ec88",
+    "canonical_ledger_event_count": 69
+  },
+  "seal_alignment": {
+    "pre_seal": true,
+    "note": "Final non-force seal/push/readback/restore outputs are written after this receipt under seal/ (excluded from the sealed manifest). See seal/SEAL-BUILD-RESULT.json, seal/REMOTE-READBACK.json, seal/RESTORE-DRILL.json, seal/POST-PUSH-ATTESTATION.json and seal/T11-FINAL-ATTESTATION.json."
+  },
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "formal_qualification": false,
+  "production_release": false,
+  "owner_acceptance": "ACCEPTED_BY_OWNER_2026-12-29",
+  "owner_acceptance_date": "2026-12-29",
+  "owner_acceptance_record": "control/OWNER-ACCEPTANCE-2026-12-29.json",
+  "not_pass_or_closed": true,
+  "note": "Pre-supplemental-seal T11 receipt. Owner accepted closure on 2026-12-29 (TEST_ENV_ONLY); the seal outputs that follow prove the supplemental seal."
+}

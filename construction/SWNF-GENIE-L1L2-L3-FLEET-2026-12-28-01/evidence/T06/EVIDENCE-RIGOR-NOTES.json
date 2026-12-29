@@ -1,0 +1,50 @@
+{
+  "schema": "SWNF_T06_EVIDENCE_RIGOR_NOTES_V1",
+  "created_at_utc": "2026-12-28T17:49:33Z",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "disclosures": [
+    {
+      "task_id": "T00",
+      "issue": "T00 v1 receipt said transient_unsealed_gap_observed=false although shared-ledger seq 1 recorded 21/24 and first_show_in_manifest=false.",
+      "resolution": "Additive R1 receipt correction plus archived v1; final readback remains 24/24. Historical disagreement entries in READBACK.json are superseded by top-level final fields and seq 2."
+    },
+    {
+      "task_id": "T01",
+      "issue": "SEAT3-CONFIG-VALIDATION.json was revalidated after T01 receipt completion, drifting its hash from the v1 receipt binding.",
+      "resolution": "Rebound hash in R1 receipt to current 27/27 validation artifact; archived v1; config hash unchanged. T6 C2 remained UNVERIFIED because the external MANIFEST path was outside the permitted read surface; overall verdict was FINDINGS_PRESENT (C1/C3 SUPPORTED).",
+      "t6_c2_verdict": "UNVERIFIED",
+      "t6_overall_verdict": "FINDINGS_PRESENT"
+    },
+    {
+      "task_id": "T02",
+      "issue": "Orca comparison first attempt returned error_max_turns with max_turns=8.",
+      "resolution": "Invalid attempt preserved under evidence/T02/seat2-orca-attempt1-invalid with RCA; rerun at max_turns=20 was VALID and is the final receipt binding."
+    },
+    {
+      "task_id": "T03",
+      "issue": "Earlier dogfood ledger attempts seq 14 and 16 were UNVERIFIED_OR_FAILED before final seq 18; L2 unittest output is on stderr while l2-tests.out.txt is empty.",
+      "resolution": "Final state is DOGFOOD_FLOW_COMPLETED; T06 regression re-ran 14/14 L1/L2 tests green. Historical retries remain in the append-only ledger."
+    },
+    {
+      "task_id": "T04",
+      "issue": "Legacy local predicate token PASS_DELETE_REBUILD_ZERO_TRUTH_LOSS contains the literal PASS_ prefix.",
+      "resolution": "Treat as a local test label only; it is not a ticket-level PASS/CLOSED claim. T06 closeout remains UNVERIFIED."
+    },
+    {
+      "task_id": "T05",
+      "issue": "Local predicate token PASS_WIRING_ONLY and an earlier runtime trial at 151925Z exist; the receipt binds the 160029Z trial.",
+      "resolution": "Wiring-only trial remains not enabled (formal_l2_use_enabled=false); earlier trial is not evidence of enablement. PASS_WIRING_ONLY is a local predicate, not ticket-level PASS/CLOSED."
+    },
+    {
+      "task_id": "T06",
+      "issue": "P1 clean handoff is still absent (latest P1-DELTA may have delta_ok=true, but P1 retains HOLD_PARTIAL_CONVERGENCE_DELIVERY, R5 REJECT and Gate A fail) and AES global residual append is boundary-blocked.",
+      "resolution": "T06 remains UNVERIFIED; R-FLEET-01 is an S-level open blocker. No AES body or Seat 2 writes were performed."
+    },
+    {
+      "task_id": "T06",
+      "issue": "Seal --push attempts hit four non-destructive failures before remote push: (1) Windows MAX_PATH copying deep evidence/T01/_mocktest locks into seal/git-stage; (2) leftover git-stage contained read-only Git pack files; (3) clone commit lacked Git author identity; (4) GitHub push auth was absent in the sandbox (`unable to get password from user`). No remote branch or main change occurred in any failed attempt.",
+      "resolution": "RCA/fixes: excluded ephemeral _mocktest and claude-config* runtime profiles (longest staged path 230 chars); added onexc chmod-then-retry cleanup; added per-command commit identity codex-main <codex-main@local.invalid> without changing global Git config. The auth block was reported as an Owner gate; after Owner authorization, the supplied token file is read only into child env SWNF_GIT_TOKEN and injected via an inline Git credential helper, never printed or written into repo/evidence. Re-ran local seal and restore drill before retrying non-force push."
+    }
+  ]
+}

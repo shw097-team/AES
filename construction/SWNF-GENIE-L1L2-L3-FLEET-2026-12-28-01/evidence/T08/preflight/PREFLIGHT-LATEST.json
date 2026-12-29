@@ -1,0 +1,530 @@
+{
+  "schema": "SWNF_T08_PREFLIGHT_RECEIPT_V1",
+  "created_at_utc": "2026-12-28T17:49:35Z",
+  "packet_id": "SWNF-FLEET-RESIDUALS-2026-12-29-V1",
+  "packet_path": "fleet/l1l2-lite/residual-append/PACKET.json",
+  "packet_sha256": "daf257f14b20e819afc9fda21c6cb1df707e2486cdcb5477a834508c85d63ec1",
+  "packet_pin_sha256": "daf257f14b20e819afc9fda21c6cb1df707e2486cdcb5477a834508c85d63ec1",
+  "packet_check": {
+    "ok": true,
+    "errors": [],
+    "checks": [
+      {
+        "id": "packet_sha_pin_matches",
+        "ok": true,
+        "detail": null
+      },
+      {
+        "id": "packet_schema",
+        "ok": true,
+        "detail": null
+      },
+      {
+        "id": "packet_id",
+        "ok": true,
+        "detail": null
+      },
+      {
+        "id": "packet_claim_ceiling",
+        "ok": true,
+        "detail": null
+      },
+      {
+        "id": "packet_standard_version",
+        "ok": true,
+        "detail": null
+      },
+      {
+        "id": "packet_standard_sha256",
+        "ok": true,
+        "detail": null
+      },
+      {
+        "id": "six_records",
+        "ok": true,
+        "detail": null
+      },
+      {
+        "id": "record_ids_exact_six_unique",
+        "ok": true,
+        "detail": [
+          "R-FLEET-01",
+          "R-FLEET-02",
+          "R-FLEET-03",
+          "R-FLEET-04",
+          "R-FLEET-05",
+          "R-FLEET-06"
+        ]
+      },
+      {
+        "id": "record_field_and_ref_validation",
+        "ok": true,
+        "detail": {
+          "record_errors": [],
+          "ref_errors": []
+        }
+      }
+    ],
+    "records": [
+      {
+        "residual_id": "R-FLEET-01",
+        "level": "S",
+        "residual_class": "post_p1_delta_unverified",
+        "reason": "P1 clean sealed handoff is not confirmed: delta may match, but P1 still carries unresolved HOLD/review/Gate-A/owner gates; post-P1 clean basis and data segmentation remain unverified for this ticket.",
+        "impact_ceiling_quantity": 1,
+        "impact_ceiling_unit": "AES subject basis",
+        "impact_ceiling_worst": "This ticket's TEST_ENV_ONLY evidence may be evaluated on an unconfirmed post-P1 basis while P1 is still under HOLD.",
+        "reversibility_window": "reversible by recomputing P1 delta/clean basis and re-segmenting evidence",
+        "trigger_condition": "P1 clean sealed handoff becomes available or the AES subject changes",
+        "deadline_absolute": "2027-01-15T00:00:00Z",
+        "owner_ticket": "AES-P1-UPGRADE-2026-12-28-01 / future AES ledger integration",
+        "compensation_ref": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T06/P1-DELTA.json",
+        "compensation_verified": false,
+        "evidence_refs": [
+          "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T06/P1-DELTA.json"
+        ],
+        "open_blocker": true,
+        "global_ledger_admissible": false,
+        "p1_clean_action": "SKIP_RESOLVED_BY_P1_CLEAN_HANDOFF",
+        "four_columns": {
+          "impact": {
+            "quantity": 1,
+            "unit": "AES subject basis",
+            "worst": "This ticket's TEST_ENV_ONLY evidence may be evaluated on an unconfirmed post-P1 basis while P1 is still under HOLD."
+          },
+          "deadline_or_trigger": {
+            "deadline_absolute": "2027-01-15T00:00:00Z",
+            "trigger_condition": "P1 clean sealed handoff becomes available or the AES subject changes"
+          },
+          "owner_ticket": "AES-P1-UPGRADE-2026-12-28-01 / future AES ledger integration",
+          "compensation": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T06/P1-DELTA.json"
+        }
+      },
+      {
+        "residual_id": "R-FLEET-02",
+        "level": "M",
+        "residual_class": "local_only_ledger_integration",
+        "reason": "Decisions are returned to this ticket's AES-oriented shared-ledger segment and Seat 2, with AES vNext GoalBinding/PlanRevision state; production PAVE/AES central ledger ingestion is not claimed.",
+        "impact_ceiling_quantity": 1,
+        "impact_ceiling_unit": "ledger integration path",
+        "impact_ceiling_worst": "A downstream consumer expecting a production PAVE ledger entry will not find it without reading the ticket segment/envelopes.",
+        "reversibility_window": "reversible; add a PAVE ingestion adapter later",
+        "trigger_condition": "before any cross-ticket or production ledger-authority claim",
+        "deadline_absolute": "2027-01-31T00:00:00Z",
+        "owner_ticket": "future AES PAVE ledger integration work order",
+        "compensation_ref": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/control/AES-IMPORT-NATIVE.json",
+        "compensation_verified": false,
+        "evidence_refs": [
+          "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/control/AES-IMPORT-NATIVE.json",
+          "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T02/T02-TASK-RECEIPT.json"
+        ],
+        "open_blocker": false,
+        "global_ledger_admissible": true,
+        "p1_clean_action": "PROPOSE",
+        "four_columns": {
+          "impact": {
+            "quantity": 1,
+            "unit": "ledger integration path",
+            "worst": "A downstream consumer expecting a production PAVE ledger entry will not find it without reading the ticket segment/envelopes."
+          },
+          "deadline_or_trigger": {
+            "deadline_absolute": "2027-01-31T00:00:00Z",
+            "trigger_condition": "before any cross-ticket or production ledger-authority claim"
+          },
+          "owner_ticket": "future AES PAVE ledger integration work order",
+          "compensation": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/control/AES-IMPORT-NATIVE.json"
+        }
+      },
+      {
+        "residual_id": "R-FLEET-03",
+        "level": "M",
+        "residual_class": "vendor_restore_dependency",
+        "reason": "Third-party vendor node_modules/binaries for OpenCode 1.19.6 and OMP 19.8.15 are excluded from git/archive due size; restore drill covers source/config/evidence and pinned lockfiles, not offline reinstall of vendor binaries.",
+        "impact_ceiling_quantity": 2,
+        "impact_ceiling_unit": "vendor toolchains",
+        "impact_ceiling_worst": "On an air-gapped machine, Seat 3 and OMP trial cannot run until pinned npm packages are re-fetched from the registry.",
+        "reversibility_window": "reversible with network or a separately archived vendor cache",
+        "trigger_condition": "before offline/air-gapped restore of Seat 3 or OMP, or if npm registry availability changes",
+        "deadline_absolute": "2027-01-31T00:00:00Z",
+        "owner_ticket": "future fleet offline-restore work order",
+        "compensation_ref": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/seal/CONTENT-SEAL.json#vendor_pins",
+        "compensation_verified": false,
+        "evidence_refs": [
+          "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/seal/CONTENT-SEAL.json"
+        ],
+        "open_blocker": false,
+        "global_ledger_admissible": true,
+        "p1_clean_action": "PROPOSE",
+        "four_columns": {
+          "impact": {
+            "quantity": 2,
+            "unit": "vendor toolchains",
+            "worst": "On an air-gapped machine, Seat 3 and OMP trial cannot run until pinned npm packages are re-fetched from the registry."
+          },
+          "deadline_or_trigger": {
+            "deadline_absolute": "2027-01-31T00:00:00Z",
+            "trigger_condition": "before offline/air-gapped restore of Seat 3 or OMP, or if npm registry availability changes"
+          },
+          "owner_ticket": "future fleet offline-restore work order",
+          "compensation": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/seal/CONTENT-SEAL.json#vendor_pins"
+        }
+      },
+      {
+        "residual_id": "R-FLEET-04",
+        "level": "M",
+        "residual_class": "same_model_boundary",
+        "reason": "Seat 2/Seat 3 checker decisions share the same DeepSeek V4.1 Flash 1214 model family and OMP trial uses a localhost mock; they are SAME_MODEL_BOUNDED, not cross-family independent review.",
+        "impact_ceiling_quantity": 1,
+        "impact_ceiling_unit": "checker independence axis",
+        "impact_ceiling_worst": "Correlated model-family blind spots may pass both harnesses without detection.",
+        "reversibility_window": "reversible by adding a cross-family checker",
+        "trigger_condition": "before claiming cross-family independent verification or high-assurance acceptance",
+        "deadline_absolute": "2027-01-31T00:00:00Z",
+        "owner_ticket": "future cross-family checker work order",
+        "compensation_ref": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T02/DUAL-RUN-DIFF.json",
+        "compensation_verified": false,
+        "evidence_refs": [
+          "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T02/DUAL-RUN-DIFF.json",
+          "fleet/l1l2-lite/L3-CHECKER-CONTRACT.md"
+        ],
+        "open_blocker": false,
+        "global_ledger_admissible": true,
+        "p1_clean_action": "PROPOSE",
+        "four_columns": {
+          "impact": {
+            "quantity": 1,
+            "unit": "checker independence axis",
+            "worst": "Correlated model-family blind spots may pass both harnesses without detection."
+          },
+          "deadline_or_trigger": {
+            "deadline_absolute": "2027-01-31T00:00:00Z",
+            "trigger_condition": "before claiming cross-family independent verification or high-assurance acceptance"
+          },
+          "owner_ticket": "future cross-family checker work order",
+          "compensation": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T02/DUAL-RUN-DIFF.json"
+        }
+      },
+      {
+        "residual_id": "R-FLEET-05",
+        "level": "M",
+        "residual_class": "controlled_fault_trial",
+        "reason": "T6 Seat 3 takeover was triggered by a recorded controlled fault injection (missing Seat 2 isolated profile), not an organic outage.",
+        "impact_ceiling_quantity": 1,
+        "impact_ceiling_unit": "failover assurance case",
+        "impact_ceiling_worst": "Organic Seat 2 failure behavior may differ from the injected failure path until a real failure is observed.",
+        "reversibility_window": "reversible; observe a real failover in a later authorized window",
+        "trigger_condition": "before relying on automatic Seat 3 failover for production work",
+        "deadline_absolute": "2027-01-31T00:00:00Z",
+        "owner_ticket": "future Seat 3 standby/failover validation work order",
+        "compensation_ref": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T01/t6-takeover/fault-injection/FAULT-INJECTION-RECEIPT.json",
+        "compensation_verified": false,
+        "evidence_refs": [
+          "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T01/t6-takeover/T6-TAKEOVER-RECEIPT.json",
+          "fleet/seat3-opencode/STANDBY-RULES.md"
+        ],
+        "open_blocker": false,
+        "global_ledger_admissible": true,
+        "p1_clean_action": "PROPOSE",
+        "four_columns": {
+          "impact": {
+            "quantity": 1,
+            "unit": "failover assurance case",
+            "worst": "Organic Seat 2 failure behavior may differ from the injected failure path until a real failure is observed."
+          },
+          "deadline_or_trigger": {
+            "deadline_absolute": "2027-01-31T00:00:00Z",
+            "trigger_condition": "before relying on automatic Seat 3 failover for production work"
+          },
+          "owner_ticket": "future Seat 3 standby/failover validation work order",
+          "compensation": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T01/t6-takeover/fault-injection/FAULT-INJECTION-RECEIPT.json"
+        }
+      },
+      {
+        "residual_id": "R-FLEET-06",
+        "level": "M",
+        "residual_class": "trial_only_not_enabled",
+        "reason": "OMP isolated trial passed wiring-only with a localhost mock provider; it is not enabled as an L2 scheduler and is not evidence of real-model OMP operation.",
+        "impact_ceiling_quantity": 1,
+        "impact_ceiling_unit": "L2 scheduler path",
+        "impact_ceiling_worst": "OMP cannot yet be used for real L2 dispatch until a real provider/policy trial is separately authorized.",
+        "reversibility_window": "reversible; enable only after separate Owner authorization and real-provider trial",
+        "trigger_condition": "before using OMP to schedule or dispatch real work",
+        "deadline_absolute": "2027-01-31T00:00:00Z",
+        "owner_ticket": "future OMP L2 scheduler enablement work order",
+        "compensation_ref": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T05/OMP-ISOLATED-TRIAL-RECEIPT.json",
+        "compensation_verified": false,
+        "evidence_refs": [
+          "fleet/l1l2-lite/omp-isolated-trial/README.md"
+        ],
+        "open_blocker": false,
+        "global_ledger_admissible": true,
+        "p1_clean_action": "PROPOSE",
+        "four_columns": {
+          "impact": {
+            "quantity": 1,
+            "unit": "L2 scheduler path",
+            "worst": "OMP cannot yet be used for real L2 dispatch until a real provider/policy trial is separately authorized."
+          },
+          "deadline_or_trigger": {
+            "deadline_absolute": "2027-01-31T00:00:00Z",
+            "trigger_condition": "before using OMP to schedule or dispatch real work"
+          },
+          "owner_ticket": "future OMP L2 scheduler enablement work order",
+          "compensation": "construction/SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01/evidence/T05/OMP-ISOLATED-TRIAL-RECEIPT.json"
+        }
+      }
+    ],
+    "record_errors": [],
+    "ref_errors": []
+  },
+  "preauth_check": {
+    "ok": true,
+    "errors": [],
+    "checks": [
+      {
+        "id": "R-FLEET-01_skipped_by_policy",
+        "ok": true,
+        "detail": "SKIP_RESOLVED_BY_P1_CLEAN_HANDOFF"
+      },
+      {
+        "id": "R-FLEET-02_preauth_deadline",
+        "ok": true,
+        "detail": {
+          "level": "M",
+          "deadline": "2027-01-31T00:00:00Z"
+        }
+      },
+      {
+        "id": "R-FLEET-03_preauth_deadline",
+        "ok": true,
+        "detail": {
+          "level": "M",
+          "deadline": "2027-01-31T00:00:00Z"
+        }
+      },
+      {
+        "id": "R-FLEET-04_preauth_deadline",
+        "ok": true,
+        "detail": {
+          "level": "M",
+          "deadline": "2027-01-31T00:00:00Z"
+        }
+      },
+      {
+        "id": "R-FLEET-05_preauth_deadline",
+        "ok": true,
+        "detail": {
+          "level": "M",
+          "deadline": "2027-01-31T00:00:00Z"
+        }
+      },
+      {
+        "id": "R-FLEET-06_preauth_deadline",
+        "ok": true,
+        "detail": {
+          "level": "M",
+          "deadline": "2027-01-31T00:00:00Z"
+        }
+      }
+    ]
+  },
+  "preauth_policy_digest": "e4549169c8092a77d98f2faf5e81d473ad7ce104a1d9d005058df5f9cf7f8f92",
+  "ledger_path": "AES/AMBP/governance/RESIDUAL-LEDGER.jsonl",
+  "ledger_chain": {
+    "ok": true,
+    "errors": [],
+    "event_count": 8,
+    "head_hash": "19536359da872e285101a29a0ad9c9030fd4bb76c5dc2dc57444912f1a3a46b0"
+  },
+  "ledger_chain_ok": true,
+  "aes_module_error": null,
+  "p1_gate": {
+    "checked_at_utc": "2026-12-28T17:49:36Z",
+    "observed": {
+      "subject_digest": "201765816bde2547f5436ed2e322df30788a24db8454970031964f79c0b18134",
+      "file_count": 1092,
+      "computed_at_utc": "2026-12-28T17:49:36Z"
+    },
+    "git": {
+      "available": true,
+      "clean": false,
+      "head": "ae66dd99e181f4125212d5f59c8d8b0e482c05d7",
+      "dirty": [
+        " M AMBP/governance/P1-BACKLOG.json",
+        " M AMBP/governance/P1-BACKLOG.tsv",
+        " M AMBP/governance/P1-RESIDUAL-LEDGER-SUMMARY.json",
+        " M AMBP/governance/RESIDUAL-LEDGER.jsonl",
+        " M AMBP/governance/RESIDUAL-PREAUTH.json",
+        " M AMBP/governance/RESIDUAL-PREAUTH.json.pin",
+        " M AMBP/r23/manifest.json",
+        " M core/p1-delivery-pin.json",
+        " M core/r23-delivery-pin.json",
+        " M evidence/p1-pev3/AMBP-VALIDATION.json",
+        " M evidence/p1-pev3/P1-CLOSURE.json",
+        " M evidence/p1-pev3/P1-FREEZE-BEFORE-REVIEW.json",
+        " M evidence/p1-pev3/P1-RESIDUAL-LEDGER-SUMMARY.json",
+        " M evidence/p1-pev3/STORYFORGE-BOUNDARY-QUALIFICATION.json",
+        " M evidence/p1-pev3/TEST-RESULT-SUMMARY.json",
+        " M evidence/p1-pev3/V3-SELFCHECK-RESULTS.json",
+        " M plugin-dist/aes/runtime/AMBP/governance/P1-BACKLOG.json",
+        " M plugin-dist/aes/runtime/AMBP/governance/P1-BACKLOG.tsv",
+        " M plugin-dist/aes/runtime/AMBP/governance/P1-RESIDUAL-LEDGER-SUMMARY.json",
+        " M plugin-dist/aes/runtime/AMBP/governance/RESIDUAL-LEDGER.jsonl",
+        " M plugin-dist/aes/runtime/AMBP/governance/RESIDUAL-PREAUTH.json",
+        " M plugin-dist/aes/runtime/AMBP/governance/RESIDUAL-PREAUTH.json.pin",
+        " M plugin-dist/aes/runtime/AMBP/r23/manifest.json",
+        " M plugin-dist/aes/runtime/src/aes/cli.py",
+        " M plugin-dist/aes/runtime/src/aes/loop_audit.py",
+        " M plugin-dist/aes/runtime/src/aes/r23/ambp_r23.py",
+        " M plugin-dist/aes/runtime/src/aes/r23/consequence_card.py",
+        " M plugin-dist/aes/runtime/src/aes/r23/four_gates.py",
+        " M plugin-dist/aes/runtime/src/aes/r23/release_gate_pev3.py",
+        " M plugin-dist/aes/runtime/src/aes/r23/residual_ledger.py",
+        " M plugin-dist/aes/runtime/src/aes/r23/run_facade.py",
+        " M plugin-dist/aes/runtime/src/aes/r23/touch_surface.py",
+        " M plugin-dist/aes/runtime/src/aes/release_gate_r16.py",
+        " M release/aes-1.1.2-p1-20261228-plugin.zip",
+        " M src/aes/cli.py",
+        " M src/aes/loop_audit.py",
+        " M src/aes/r23/ambp_r23.py",
+        " M src/aes/r23/consequence_card.py",
+        " M src/aes/r23/four_gates.py",
+        " M src/aes/r23/release_gate_pev3.py",
+        " M src/aes/r23/residual_ledger.py",
+        " M src/aes/r23/run_facade.py",
+        " M src/aes/r23/touch_surface.py",
+        " M src/aes/release_gate_r16.py",
+        " M tests/test_pev3_ambp_r23.py",
+        " M tests/test_pev3_countersign_sampling.py",
+        " M tests/test_pev3_e2e.py",
+        " M tests/test_pev3_facts_probe.py",
+        " M tests/test_pev3_gate_antiritual.py",
+        " M tests/test_pev3_owner_split.py",
+        " M tests/test_pev3_release_gate.py",
+        " M tests/test_pev3_residual_ledger.py",
+        " M tests/test_pev3_touch_surface.py",
+        " M tests/test_pev3_v3_selfcheck.py",
+        " M v1/tests/test_ambp_r16_final_audit.py",
+        "?? AMBP/governance/RELEASE-TRUST-STORE.json",
+        "?? AMBP/governance/RELEASE-TRUST-STORE.json.pin",
+        "?? AMBP/governance/RESIDUAL-ACTIVE-TRIGGERS.json",
+        "?? AMBP/governance/VERIFIER-TRUST-STORE.json",
+        "?? AMBP/governance/VERIFIER-TRUST-STORE.json.pin",
+        "?? AMBP/r23/review/",
+        "?? evidence/p1-pev3/AMBP-GATE-A-REVIEW-R1.exit.txt",
+        "?? evidence/p1-pev3/AMBP-GATE-A-REVIEW-R1.stderr.txt",
+        "?? evidence/p1-pev3/AMBP-GATE-A-REVIEW-R1.stdout.json",
+        "?? evidence/p1-pev3/AMBP-GATE-A-REVIEW.exit.txt",
+        "?? evidence/p1-pev3/AMBP-GATE-A-REVIEW.stderr.txt",
+        "?? evidence/p1-pev3/AMBP-GATE-A-REVIEW.stdout.json",
+        "?? evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND6.exit.txt",
+        "?? evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND6.stderr.txt",
+        "?? evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND6.stdout.json",
+        "?? evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND7.exit.txt",
+        "?? evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND7.stderr.txt",
+        "?? evidence/p1-pev3/EXTERNAL-REVIEW-DELTA-ROUND7.stdout.json",
+        "?? plugin-dist/aes/runtime/AMBP/governance/RELEASE-TRUST-STORE.json",
+        "?? plugin-dist/aes/runtime/AMBP/governance/RELEASE-TRUST-STORE.json.pin",
+        "?? plugin-dist/aes/runtime/AMBP/governance/RESIDUAL-ACTIVE-TRIGGERS.json",
+        "?? plugin-dist/aes/runtime/AMBP/governance/VERIFIER-TRUST-STORE.json",
+        "?? plugin-dist/aes/runtime/AMBP/governance/VERIFIER-TRUST-STORE.json.pin",
+        "?? plugin-dist/aes/runtime/AMBP/r23/review/",
+        "?? plugin-dist/aes/runtime/src/aes/r23/trust_anchors.py",
+        "?? src/aes/r23/trust_anchors.py"
+      ],
+      "dirty_count": 81,
+      "error": null
+    },
+    "closure_sha256": "e51505157104927de802af4a3e23ca60a47d05364dbf49a51c26a36e8bcd77b3",
+    "freeze_sha256": "ee5ec7e267f2be0d34a3ceccd33b146cbb65571544c0151554145edd2a653a9a",
+    "recon_sha256": "f1b095f57f375995a527728a8ad8bcc796f9ee15cc3874042812dc2342fe4c2f",
+    "gates": {
+      "G1_closure_valid": true,
+      "G2_delta_subject_and_count": true,
+      "G3_freeze_binds_closure": true,
+      "G4_recon_binds_current_closure": false,
+      "G5_all_five_and_technical_pass": false,
+      "G6_ambp_gate_a_pass": false,
+      "G7_external_review_clean": false,
+      "G8_no_open_holds_or_hold_tokens": false,
+      "G10_aes_worktree_clean": false,
+      "G11_two_reads_stable": true
+    },
+    "clean": false,
+    "closure_digest": "b3d8ab3730548de4a77db0f3c3827069cf35fad537da9e9bd7a59643194880fd",
+    "closure_subject": "201765816bde2547f5436ed2e322df30788a24db8454970031964f79c0b18134",
+    "closure_file_count": 1092,
+    "observed_subject": "201765816bde2547f5436ed2e322df30788a24db8454970031964f79c0b18134",
+    "observed_file_count": 1092,
+    "recon_closure_digest": "38a3c05113ed99d2c2ca4fa50249830122c3c49914b0b87507d9fbb1cd76d355",
+    "recon_state": "HOLD_PARTIAL_CONVERGENCE_DELIVERY",
+    "recon_open_holds_count": 4,
+    "external_review_verdict": "REJECT",
+    "ambp_gate_a_pass": false,
+    "hold_token_in_closeout_text": true,
+    "second_read": {
+      "checked_at_utc": "2026-12-28T17:49:38Z",
+      "closure_sha256": "e51505157104927de802af4a3e23ca60a47d05364dbf49a51c26a36e8bcd77b3",
+      "observed": {
+        "subject_digest": "201765816bde2547f5436ed2e322df30788a24db8454970031964f79c0b18134",
+        "file_count": 1092,
+        "computed_at_utc": "2026-12-28T17:49:38Z"
+      }
+    },
+    "schema": "SWNF_P1_CLEAN_HANDOFF_GATE_V1",
+    "claim_ceiling": "TEST_ENV_ONLY",
+    "host_authenticity_verified": false,
+    "aes_root": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\AES",
+    "p1_root": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\AES-P1-UPGRADE-2026-12-28-01"
+  },
+  "signer": {
+    "required_for_execute": true,
+    "available": false,
+    "matches_pinned_public_key": false,
+    "material_logged": false,
+    "source": "env_or_cli_pointer_only"
+  },
+  "planned_actions": [
+    {
+      "residual_id": "R-FLEET-01",
+      "action": "RESOLVED_BY_P1_CLEAN_HANDOFF_NOT_PROPOSED"
+    },
+    {
+      "residual_id": "R-FLEET-02",
+      "action": "PROPOSE"
+    },
+    {
+      "residual_id": "R-FLEET-03",
+      "action": "PROPOSE"
+    },
+    {
+      "residual_id": "R-FLEET-04",
+      "action": "PROPOSE"
+    },
+    {
+      "residual_id": "R-FLEET-05",
+      "action": "PROPOSE"
+    },
+    {
+      "residual_id": "R-FLEET-06",
+      "action": "PROPOSE"
+    }
+  ],
+  "shared_segment_verify": {
+    "schema": "SWNF_SHARED_SEGMENT_VERIFY_V1",
+    "ok": true,
+    "event_count": 50,
+    "head_digest": "sha256:2fdccb374bd345060173065997a29bb831eb10c67b2d43932d5a615cfe6f27fd",
+    "errors": []
+  },
+  "status": "BLOCKED_P1_NOT_CLEAN",
+  "exit_code": 2,
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "duration_s": 3.064,
+  "shared_ledger_event": {
+    "appended": true,
+    "reason": "APPENDED",
+    "event_digest": "sha256:eb022dfeb0d5b7a2ca81db5b7a5fb85e3fd5a61e83dc76b2a5336092d7cc15c3"
+  }
+}

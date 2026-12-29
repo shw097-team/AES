@@ -1,0 +1,358 @@
+{
+  "schema": "SWNF_T06_CLOSEOUT_RECEIPT_V1",
+  "task_id": "T06",
+  "grade": "S",
+  "created_at_utc": "2026-12-29T00:33:15Z",
+  "title": "T06 closeout: six receipts audit, four-column residuals, seal/readback/restore drill, HANDOFF, plain closeout",
+  "status": "DONE_WITH_P1_GATED_RESIDUAL_APPEND_PACKAGE_READY",
+  "ok": true,
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "formal_qualification": false,
+  "production_release": false,
+  "owner_acceptance": "ACCEPTED_BY_OWNER_2026-12-29",
+  "owner_acceptance_date": "2026-12-29",
+  "owner_acceptance_record": "control/OWNER-ACCEPTANCE-2026-12-29.json",
+  "not_pass_or_closed": true,
+  "status_reasons": [],
+  "open_external_conditions": [
+    {
+      "id": "P1_CLEAN_HANDOFF_TRIGGER",
+      "current": [
+        "HOLD_PARTIAL_CONVERGENCE_DELIVERY"
+      ],
+      "append_package_ready": true,
+      "global_append_status": "BLOCKED_P1_SEAL_OR_DELTA_NOT_CONFIRMED",
+      "note": "External P1 gate remains 4-holds/HOLD; T08 package is preflighted and tested; execute only after clean P1 handoff."
+    }
+  ],
+  "checks_passed": 11,
+  "checks_total": 11,
+  "checks": [
+    {
+      "id": "six_task_receipts_present_and_checks_green",
+      "ok": true,
+      "detail": {
+        "receipts": 6,
+        "checks_passed": 58,
+        "checks_total": 58
+      }
+    },
+    {
+      "id": "all_receipts_claim_ceiling_test_env_only",
+      "ok": true,
+      "detail": "TEST_ENV_ONLY"
+    },
+    {
+      "id": "all_receipts_host_authenticity_false",
+      "ok": true,
+      "detail": "host_authenticity_verified=false"
+    },
+    {
+      "id": "regression_tests_green",
+      "ok": true,
+      "detail": [
+        {
+          "name": "l1l2",
+          "exit_code": 0,
+          "ok": true
+        },
+        {
+          "name": "checker_common",
+          "exit_code": 0,
+          "ok": true
+        },
+        {
+          "name": "t00_readback_consistency",
+          "exit_code": 0,
+          "ok": true
+        },
+        {
+          "name": "residual_append_package",
+          "exit_code": 0,
+          "ok": true
+        },
+        {
+          "name": "public_export_scanner",
+          "exit_code": 0,
+          "ok": true
+        },
+        {
+          "name": "review_subject_zero_byte",
+          "exit_code": 0,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "residual_four_columns_recorded",
+      "ok": true,
+      "detail": {
+        "four_columns": [
+          "impact",
+          "deadline_or_trigger",
+          "owner_ticket",
+          "compensation"
+        ],
+        "residual_ids": [
+          "R-FLEET-01",
+          "R-FLEET-02",
+          "R-FLEET-03",
+          "R-FLEET-04",
+          "R-FLEET-05",
+          "R-FLEET-06"
+        ]
+      }
+    },
+    {
+      "id": "p1_delta_recheck_recorded",
+      "ok": true,
+      "detail": {
+        "delta": {
+          "p1_closure_subject_digest": "201765816bde2547f5436ed2e322df30788a24db8454970031964f79c0b18134",
+          "p1_closure_file_count": 1092,
+          "observed_aes_subject_digest": "201765816bde2547f5436ed2e322df30788a24db8454970031964f79c0b18134",
+          "observed_aes_file_count": 1092,
+          "subject_equal": true,
+          "file_count_equal": true,
+          "delta_ok": true
+        },
+        "p1_machine_hold_tokens": [
+          "HOLD_PARTIAL_CONVERGENCE_DELIVERY"
+        ],
+        "p1_reconciliation_clean": false,
+        "p1_external_review_final_verdict": "REJECT"
+      }
+    },
+    {
+      "id": "p1_clean_basis_truthfully_rechecked",
+      "ok": true,
+      "detail": {
+        "delta_ok": true,
+        "p1_clean_delta_basis_confirmed": false,
+        "p1_machine_hold_tokens": [
+          "HOLD_PARTIAL_CONVERGENCE_DELIVERY"
+        ],
+        "external_review": "REJECT",
+        "gate_a_pass": false
+      }
+    },
+    {
+      "id": "residual_append_package_ready_and_execution_truthfully_gated",
+      "ok": true,
+      "detail": {
+        "t08_receipt": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T08\\T08-TASK-RECEIPT.json",
+        "t08_status": "PACKAGE_READY_EXECUTION_GATED_ON_P1_CLEAN_HANDOFF",
+        "t08_ok": true,
+        "status": "BLOCKED_P1_SEAL_OR_DELTA_NOT_CONFIRMED",
+        "attempted": false,
+        "reason": "P1 clean sealed handoff is not confirmed: closure/subject match alone is insufficient; P1 must not carry HOLD tokens, unresolved external-review/Gate-A/owner gates, or a subject mismatch. AES body write boundary forbids append before clean P1 handoff and delta reconciliation."
+      }
+    },
+    {
+      "id": "l1_projection_verified_current",
+      "ok": true,
+      "detail": {
+        "core_digest": "307cf933903478b3e5429d8bfb8384f6fd21f22c3a4143ea4e77ac3aefce8598",
+        "canonical_ledger_event_count": 68
+      }
+    },
+    {
+      "id": "handoff_closeout_and_residual_docs_present",
+      "ok": true,
+      "detail": {
+        "HANDOFF.md": "85eda31515e74e59152ef98ba765e2ae8debd096500cbccaaecf76f742e239e1",
+        "CLOSEOUT.md": "29159f85de3297adae6afdd2214390db0ec6ff4d3b03dc41f84de419e8a3ab33",
+        "RESIDUALS-FOUR-COLUMNS.md": "96d957e2a742ae658e6261bb96f863e5dabf64c7cd403f5d12108647be82b489"
+      }
+    },
+    {
+      "id": "no_ticket_level_pass_or_closed_claim",
+      "ok": true,
+      "detail": {
+        "status": "DONE_WITH_P1_GATED_RESIDUAL_APPEND_PACKAGE_READY",
+        "claim_ceiling": "TEST_ENV_ONLY",
+        "owner_acceptance": "ACCEPTED_BY_OWNER_2026-12-29",
+        "local_predicate_tokens_note": "T01/T04/T05 local PASS_* tokens are test labels, not ticket-level PASS/CLOSED; see EVIDENCE-RIGOR-NOTES.json."
+      }
+    }
+  ],
+  "residual_ids": [
+    "R-FLEET-01",
+    "R-FLEET-02",
+    "R-FLEET-03",
+    "R-FLEET-04",
+    "R-FLEET-05",
+    "R-FLEET-06"
+  ],
+  "p1_clean_delta_basis_confirmed": false,
+  "p1_delta_ok": true,
+  "p1_reconciliation_clean": false,
+  "p1_machine_hold_tokens": [
+    "HOLD_PARTIAL_CONVERGENCE_DELIVERY"
+  ],
+  "global_residual_append_status": "BLOCKED_P1_SEAL_OR_DELTA_NOT_CONFIRMED",
+  "evidence": {
+    "six_receipts_audit": {
+      "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T06\\SIX-RECEIPTS-AUDIT.json",
+      "bytes": 5069,
+      "sha256": "b99bea33075d030574bc7c97575b390057cab30a034081a1758846a1844c957e"
+    },
+    "regression_tests": {
+      "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T06\\REGRESSION-TESTS.json",
+      "bytes": 12003,
+      "sha256": "c3396ddb6e0f13d25c23e88fefed2bb49d1ae8319a90aae8e43de23e74263fff"
+    },
+    "p1_delta": {
+      "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T06\\P1-DELTA.json",
+      "bytes": 4491,
+      "sha256": "d8facf203ac03df49b4e31da4bfc55d50eb79a992a7469ddf98458ce5127caed"
+    },
+    "global_residual_append": {
+      "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T06\\GLOBAL-RESIDUAL-APPEND.json",
+      "bytes": 708,
+      "sha256": "366d002d0e5d302101a8dc4a2cf05c19b03b0a78abb98630aadc9006672c8475"
+    },
+    "residuals_proposed": {
+      "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\control\\RESIDUALS-PROPOSED.json",
+      "bytes": 15345,
+      "sha256": "af3349b4e119d9ef0fa1cddce94b960ebd8f91bac2d92a0ba3d5094c82eedcf5"
+    },
+    "residuals_four_columns": {
+      "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T06\\RESIDUALS-FOUR-COLUMNS.md",
+      "bytes": 2878,
+      "sha256": "96d957e2a742ae658e6261bb96f863e5dabf64c7cd403f5d12108647be82b489"
+    },
+    "evidence_rigor_notes": {
+      "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T06\\EVIDENCE-RIGOR-NOTES.json",
+      "bytes": 3907,
+      "sha256": "fea71dc7743140bf7be2bfa798ca8a721467c06ccd8592aff86042313c54a8e1"
+    },
+    "projection_verify": {
+      "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T06\\L1-PROJECTION-VERIFY.json",
+      "bytes": 3841,
+      "sha256": "e5617711350ee02981557de8c9ba0efe678fa140e791f7845cde9aeab3510bdf"
+    },
+    "handoff": {
+      "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\HANDOFF.md",
+      "bytes": 8784,
+      "sha256": "85eda31515e74e59152ef98ba765e2ae8debd096500cbccaaecf76f742e239e1"
+    },
+    "closeout": {
+      "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\CLOSEOUT.md",
+      "bytes": 8425,
+      "sha256": "29159f85de3297adae6afdd2214390db0ec6ff4d3b03dc41f84de419e8a3ab33"
+    },
+    "ledger_event": {
+      "appended": false,
+      "reason": "T06_PRE_SEAL_CLOSEOUT_CURRENT_PAYLOAD_ALREADY_PRESENT",
+      "event_digest": "sha256:2bc5a91dc85dce479672e16835e9065547cbf2e25f2b7b84e7d5bb9c58d69089",
+      "segment_seq": 59,
+      "payload_matches_current": true,
+      "event_type": "T06_PRE_SEAL_CLOSEOUT_CORRECTION",
+      "event": {
+        "actor": "codex-main",
+        "claim_ceiling": "TEST_ENV_ONLY",
+        "event_digest": "sha256:2bc5a91dc85dce479672e16835e9065547cbf2e25f2b7b84e7d5bb9c58d69089",
+        "event_type": "T06_PRE_SEAL_CLOSEOUT_CORRECTION",
+        "host_authenticity_verified": false,
+        "payload": {
+          "corrected_payload": {
+            "all_claim_ceilings_test_env_only": true,
+            "claim_ceiling": "TEST_ENV_ONLY",
+            "evidence_rigor_notes_sha256": "fea71dc7743140bf7be2bfa798ca8a721467c06ccd8592aff86042313c54a8e1",
+            "global_residual_append_status": "BLOCKED_P1_SEAL_OR_DELTA_NOT_CONFIRMED",
+            "not_pass_or_closed": true,
+            "p1_clean_delta_basis_confirmed": false,
+            "p1_delta_ok": true,
+            "p1_delta_recheck_sha256": "d8facf203ac03df49b4e31da4bfc55d50eb79a992a7469ddf98458ce5127caed",
+            "p1_machine_hold_tokens": [
+              "HOLD_PARTIAL_CONVERGENCE_DELIVERY"
+            ],
+            "p1_reconciliation_clean": false,
+            "receipts": [
+              {
+                "checks_passed": 9,
+                "checks_total": 9,
+                "sha256": "47e24603b3115e56464e8a5fd6c5386b3c107994ff2568ad9d272f50630ea9f4",
+                "status": "DONE",
+                "task_id": "T00"
+              },
+              {
+                "checks_passed": 8,
+                "checks_total": 8,
+                "sha256": "e864e43aa130bc00503b702e8c554317fcc48729200a39dec7141abd53fa3e58",
+                "status": "DONE",
+                "task_id": "T01"
+              },
+              {
+                "checks_passed": 13,
+                "checks_total": 13,
+                "sha256": "3f79874d54b94464baa252cda90d82abc17d598f63b54a245399c45d75261fa5",
+                "status": "DONE",
+                "task_id": "T02"
+              },
+              {
+                "checks_passed": 10,
+                "checks_total": 10,
+                "sha256": "4fd0f19215c9a74acf1a4abaac4d0a26f5f71b6e7f040398514e4a9e14e2a319",
+                "status": "DOGFOOD_FLOW_COMPLETED",
+                "task_id": "T03"
+              },
+              {
+                "checks_passed": 11,
+                "checks_total": 11,
+                "sha256": "d0eb5ed2bff0c8b1530f3faeabb368c62f256aa1c61362fb9df7e7e3db73a9a1",
+                "status": "PASS_DELETE_REBUILD_ZERO_TRUTH_LOSS",
+                "task_id": "T04"
+              },
+              {
+                "checks_passed": 7,
+                "checks_total": 7,
+                "sha256": "cf1bfa1b172ff42186d49a3b23df5a899ba5de2d03c19eedc887b8e718e3a62a",
+                "status": "DONE",
+                "task_id": "T05"
+              }
+            ],
+            "regression_tests_ok": true,
+            "residual_count": 6,
+            "residual_four_columns_recorded": true,
+            "six_task_receipts_checks_green": true,
+            "six_task_receipts_present": true,
+            "status": "DONE_WITH_P1_GATED_RESIDUAL_APPEND_PACKAGE_READY"
+          },
+          "fix": "finalize_t06.py run_regressions checks stdout+stderr and write both tails",
+          "rca": "Python unittest writes its summary to stderr; the initial T06 harness only inspected stdout and therefore recorded regression_tests_ok=false despite both child processes returning exit_code=0. The harness now checks combined stdout+stderr and preserves both tails.",
+          "reason": "RCA_HARNESS_CAPTURED_UNITTEST_STDERR_AS_EMPTY_STDOUT",
+          "supersedes_event_digest": "sha256:bfea79255ca275512316a7ffba2f6c04c14e0615fe2819ac9fe85836f0afbf85"
+        },
+        "schema": "SWNF_SHARED_RECEIPT_EVENT_V1",
+        "segment_id": "SWNF-GENIE-L1L2-L3-FLEET-2026-12-28",
+        "segment_prev_digest": "sha256:5cc99c2328eef44e8594226992303f9149c8c59ec4b74c79b02e974f21aea480",
+        "segment_seq": 59,
+        "task_id": "T06",
+        "ticket_id": "SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01",
+        "track_id": "fleet-l1l2-l3",
+        "ts_local": "2026-12-29T01:58:38+08:00",
+        "ts_utc": "2026-12-28T17:58:38Z"
+      },
+      "segment_event_count": 68
+    },
+    "residual_append_package": {
+      "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T08\\T08-TASK-RECEIPT.json",
+      "bytes": 4298,
+      "sha256": "002c4838975fb07e387f1eb5848d95b177e6a8257b9141281a611650a7232374"
+    }
+  },
+  "post_receipt_seal_outputs": {
+    "generated_after_this_receipt": true,
+    "paths": [
+      "seal/SEAL-BUILD-RESULT.json",
+      "seal/RESTORE-DRILL.json",
+      "seal/REMOTE-READBACK.json",
+      "seal/CONTENT-SEAL.json"
+    ],
+    "note": "seal/** is excluded from the sealed remote manifest to avoid self-reference; read these outputs for the final non-force push/readback/restore result."
+  },
+  "note": "T00-T05 six receipts are present. T08 residual-append package is ready/tested but not executed while P1 clean handoff remains gated. Owner accepted closure on 2026-12-29 (TEST_ENV_ONLY); the constructor does not self-sign PASS/CLOSED, formal qualification, or production release."
+}

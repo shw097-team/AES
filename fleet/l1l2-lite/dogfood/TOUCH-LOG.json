@@ -1,0 +1,48 @@
+{
+  "schema": "SWNF_L2_DOGFOOD_TOUCH_LOG_V1",
+  "ticket_id": "WO-AES-L3-CHECK-001",
+  "work_order_path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\dogfood\\WO-AES-L3-CHECK-001.json",
+  "work_order_sha256": "061961e13310c31cd7a3ca2a542adef2e86986a401e687dc9cf38c39755f11de",
+  "label_path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\fleet\\l1l2-lite\\dogfood\\WO-AES-L3-CHECK-001.label.json",
+  "label_sha256": "e80ec1138250ba8236b41c318f381041a997814a166bfc7739576ed525d4143b",
+  "manual_control_touches": [
+    {
+      "n": 1,
+      "action": "author real AES work order + dispatch label JSON",
+      "actor": "codex-main",
+      "nature": "manual"
+    },
+    {
+      "n": 2,
+      "action": "run l1l2.py validate-label",
+      "actor": "codex-main",
+      "nature": "l2_cli",
+      "measured_duration_s": 0.119
+    },
+    {
+      "n": 3,
+      "action": "run l1l2.py dispatch",
+      "actor": "codex-main",
+      "nature": "l2_cli",
+      "measured_duration_s": 0.104
+    },
+    {
+      "n": 4,
+      "action": "attach official checker decision to AES ledger event return",
+      "actor": "codex-main",
+      "nature": "ledger_return"
+    },
+    {
+      "n": 5,
+      "action": "write dogfood receipt + task receipt",
+      "actor": "codex-main",
+      "nature": "receipt"
+    }
+  ],
+  "manual_touch_count": 5,
+  "l2_cli_call_count": 2,
+  "measured_l2_cli_seconds": 0.223,
+  "measurement_note": "Timed validation/dispatch rerun is idempotent after the original dispatch; manual touch count is the observed control-action count, not an owner burden estimate.",
+  "created_at_utc": "2026-12-28T15:59:45Z",
+  "claim_ceiling": "TEST_ENV_ONLY"
+}

@@ -1,0 +1,80 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "opencode-go/deepseek-v4.1-flash",
+  "small_model": "opencode-go/deepseek-v4.1-flash",
+  "default_agent": "seat3-readonly",
+  "share": "disabled",
+  "autoupdate": false,
+  "provider": {
+    "opencode-go": {
+      "name": "OpenCode Go",
+      "npm": "@ai-sdk/openai-compatible",
+      "options": {
+        "baseURL": "https://opencode.ai/inference/go/openai/v1",
+        "apiKey": "{env:OPENCODE_API_KEY}",
+        "timeout": 600000
+      },
+      "models": {
+        "deepseek-v4.1-flash": {
+          "name": "DeepSeek V4.1 Flash 1214",
+          "limit": {
+            "context": 1000000,
+            "output": 384000
+          }
+        }
+      }
+    }
+  },
+  "permission": {
+    "read": "allow",
+    "glob": "allow",
+    "grep": "allow",
+    "list": "allow",
+    "edit": "deny",
+    "bash": "deny",
+    "task": "deny",
+    "webfetch": "deny",
+    "websearch": "deny",
+    "external_directory": "deny",
+    "doom_loop": "deny",
+    "skill": "deny",
+    "question": "deny",
+    "todowrite": "deny"
+  },
+  "agent": {
+    "seat3-readonly": {
+      "description": "Seat 3 OpenCode read-only decision worker; no edit, shell, network or subagent tools.",
+      "mode": "primary",
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "permission": {
+        "invalid": "deny",
+        "apply_patch": "deny",
+        "read": "allow",
+        "glob": "allow",
+        "grep": "allow",
+        "list": "allow",
+        "edit": "deny",
+        "bash": "deny",
+        "task": "deny",
+        "webfetch": "deny",
+        "websearch": "deny",
+        "external_directory": "deny",
+        "doom_loop": "deny",
+        "skill": "deny",
+        "question": "deny",
+        "todowrite": "deny"
+      },
+      "tools": {
+        "invalid": false,
+        "question": false,
+        "bash": false,
+        "task": false,
+        "webfetch": false,
+        "todowrite": false,
+        "websearch": false,
+        "skill": false,
+        "apply_patch": false
+      }
+    }
+  }
+}

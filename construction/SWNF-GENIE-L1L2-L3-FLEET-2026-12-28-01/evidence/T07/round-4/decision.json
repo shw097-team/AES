@@ -1,0 +1,51 @@
+{
+  "schema": "L3_CHECKER_REVIEW_DECISION_V1",
+  "ticket_id": "WO-AES-L3-FLEET-REVIEW-001",
+  "seat_id": "seat2-claude-code",
+  "model": "deepseek-v4.1-flash",
+  "model_mismatch": false,
+  "standard_version": "PRIVATE-ENOUGH-STANDARD-v3",
+  "standard_sha256": "3f1abb48267978863c60d8bc82511255822b2cd17b4cc55744a7969e9941d05e",
+  "subject_sha256": "4e569e13c4e413c2bcb884bca83027a8f0ae0844fed3b33e6f460e41c05588c8",
+  "prior_classification_present": true,
+  "prior_classification_content_used": false,
+  "same_model_bounded": true,
+  "read_only": true,
+  "findings": [
+    {
+      "id": "F-01",
+      "severity": "minor",
+      "target": "docs/CLOSEOUT.md:36 (mirrored residual table)",
+      "issue": "The CLOSEOUT residual table still cites `evidence/T01/t6-takeover/FAULT-INJECTION-RECEIPT.json`, omitting the `fault-injection/` segment. The round-3 F-01 typo was fixed in evidence/T06/RESIDUALS-FOUR-COLUMNS.md:9, control/RESIDUALS-PROPOSED.json:143/266 and fleet/l1l2-lite/residual-append/PACKET.json:166/186, but this sealed human-facing copy of the same table was not regenerated and still carries the broken path.",
+      "required_fix": "Correct the R-FLEET-05 reference in docs/CLOSEOUT.md to `evidence/T01/t6-takeover/fault-injection/FAULT-INJECTION-RECEIPT.json` (or state that only the T06 residual table is authoritative) and re-seal, or annotate the closeout as stale."
+    },
+    {
+      "id": "F-02",
+      "severity": "minor",
+      "target": "docs/HANDOFF.md:35; docs/CLOSEOUT.md:39; evidence/T06/EVIDENCE-RIGOR-NOTES.json T06 disclosure",
+      "issue": "These sealed narrative records state that the P1-CLOSURE subject is `e5d4e75c...` and that the observed AES subject differs at check time with `delta_ok=false` (EVIDENCE-RIGOR-NOTES says 'subject mismatch'). The authoritative evidence/T06/P1-DELTA.json (checked 17:35:41Z) and the T06 receipt record the opposite: P1 closure subject digest and observed AES subject digest are both 20176581..., subject_equal=true, file_count_equal=true, delta_ok=true. The blocked conclusion is still correct for separate reasons (p1_clean_delta_basis_confirmed=false because of HOLD_PARTIAL_CONVERGENCE_DELIVERY, R5 external-review REJECT, Gate A fail), so this is stale text contradicting its own receipt rather than a false closure claim.",
+      "required_fix": "Update the P1 paragraph in HANDOFF.md, CLOSEOUT.md and EVIDENCE-RIGOR-NOTES.json to the current P1-DELTA values (subject equal, delta_ok=true, clean basis still false due to HOLD/review/Gate-A gates) or explicitly label the older wording as pre-recheck, then re-seal."
+    },
+    {
+      "id": "F-07",
+      "severity": "minor",
+      "target": "tests/test_seal_manifest_binding.py; evidence/T06/REGRESSION-TESTS.json; seal/RESTORE-DRILL.json; seal/SEAL-BUILD-RESULT.json",
+      "issue": "The residual requirement of round-3 F-07 is delivered in file form: tests/test_seal_manifest_binding.py exists (positive binding against REMOTE-MANIFEST.sha256/PUBLIC-MANIFEST and a synthetic missing/mismatch negative test) and is listed in REMOTE-MANIFEST.sha256 (263552a7...). However, no delivered run record executes it: REGRESSION-TESTS.json (17:35:42Z) and RESTORE-DRILL.json (17:39:52Z), including the restore_drill block embedded in SEAL-BUILD-RESULT.json, run only fleet/l1l2-lite/tests/test_l1l2.py (14/14) and tests/test_checker_common.py (9/9). Nothing demonstrates that the new binding test passes against the 264-entry manifest.",
+      "required_fix": "Add tests/test_seal_manifest_binding.py to the post-restore (and regression) test run and record its exit code and test counts in RESTORE-DRILL.json/REGRESSION-TESTS.json, or otherwise record an executed run in the evidence; re-seal if the manifest changes."
+    }
+  ],
+  "blocking_count": 0,
+  "major_count": 0,
+  "minor_count": 3,
+  "overall_verdict": "SUPPORTED",
+  "notes": [
+    "Gates: harness model is deepseek-v4.1-flash; only Read/Grep/Glob were used; prior-classification content was not used. prior-review/** was read only as the sanctioned prior-finding record.",
+    "R1: receipts/T00..T05 and evidence/Txx receipts carry identical declared hashes (T00 47e24603, T01 e864e43a, T02 3f79874d, T03 4fd0f192, T04 d0eb5ed2, T05 cf1bfa1b); all checks true (9/9, 8/8, 13/13, 10/10, 11/11, 7/7 = 58/58); every receipt has claim_ceiling=TEST_ENV_ONLY and host_authenticity_verified=false; none claims ticket PASS/CLOSED or Owner acceptance. T00/T01 R3 revision_history v1/R1/R2 hashes (de449532/ee869614/1ecab7cb; f36fcde1/54e1c1e2/e6f88918) match the archive filenames, receipts/revisions and REMOTE-MANIFEST; T03 v1 8204a900 matches. T06 receipt stays UNVERIFIED (9/11, STOP_POINT_REACHED_WITH_UNVERIFIED_RESIDUALS, owner_acceptance=PENDING_OWNER); T04/T01/T05 PASS_* tokens are explicitly disclosed as local labels.",
+    "R2: evidence/T00/READBACK-SUPERSESSION-R1.json (c520ec70...) records segment seq 1 at 14:42:56Z ok=false 21/24 (first_show_in_manifest=false) and seq 2 at 14:49:05Z ok=true 24/24 (first_show_in_manifest=true); T00 receipt readback_timeline and transient_gap_resolution match; READBACK.json 742e5915... equals the seq 2 readback sha.",
+    "R3: T01 binds SEAT3-CONFIG-VALIDATION.json 59836d93... (27/27), OpenCode pin 1.19.6 (vendor package.json), T6 takeover receipt 2ba570e2... (PASS_BOUNDED_T6_TAKEOVER, controlled_fault_injection=true, organic_outage=false), C1 SUPPORTED/C2 UNVERIFIED/C3 SUPPORTED, overall FINDINGS_PRESENT, standby STANDBY_NO_DISPATCH/routine_dispatch_allowed=false/requires_failure_receipt=true/read_only_surface=true.",
+    "R4: T02 official_route=direct_cli, orca_role=presentation_and_dispatch_only; both envelopes share brief 484f1b0c..., subject 97fb77fb..., standard 3f1abb48...; model keys deepseek-v4.1-flash on both; read-only enforced via tools with unchanged run-dir counts; Orca attempt-1 error_max_turns failure and RCA-ORCA-ATTEMPT1.json + invalid-attempt dir disclosed; SAME_MODEL_BOUNDED explicit; DUAL-RUN-DIFF claim verdicts equal (reasons differ, decision_body_equal=false).",
+    "R5/R6/R7: T03 10/10, real AES work order WO-AES-L3-CHECK-001, l2_authority=DISPATCH_ONLY, l2_judges_completion=false, manual_touch_count=5, l2_cli_call_count=2, measured_l2_cli_seconds=0.223, tests exit 0 with stderr hash c62b0587 and empty stdout explained. T04 11/11, projection_is_truth=false, ledger_wins_on_conflict=true, delete->verify PROJECTION_DIR_MISSING, delete/rebuild core digest 4dd85266... identical with byte-identical files and unchanged ledger. T05 7/7, omp 19.8.15 / bun 1.5.0, 18/18 wiring-only, typed HANDOFF 909e38a1..., tools read/write, clean exit, formal_l2_use_enabled=false.",
+    "R8 / prior F-07: POST-PUSH-ATTESTATION.json is now delivered (FILE-HASHES c380cd54...) and mutually consistent with CONTENT-SEAL.json (manifest b2f81154..., 264 entries, tree 7c1667..., created 17:39:53Z), SEAL-BUILD-RESULT.json (18/18 checks true, commit 76b5b60..., tree 59d43f6..., archive 78b29920...), REMOTE-READBACK.json (content_commit/readback_head/remote_branch_head 76b5b60..., tree 59d43f6..., manifest b2f81154..., 264 entries, remote_readback_ok=true, main_unchanged=true, base head bf10f1a0...), RESTORE-DRILL.json (264/264 members, restored tree 7c1667... equals expected, tests 14/14 and 9/9 green) and SECRET-SCAN.json (264 scanned, 0 hits, 0 skips). REMOTE-MANIFEST.sha256 has 264 lines, excludes seal/**, and carries the current receipts/evidence including T06 receipt 92fb30c7... and test_seal_manifest_binding 263552a7.... Round-3 F-01's named targets are fixed and PACKET.sha256 matches PACKET.json (2ee05c25...). Residuals and P1 remain open/blocked (BLOCKED_P1_SEAL_OR_DELTA_NOT_CONFIRMED), not closed.",
+    "Limits: content hashes were only compared as declared across receipts, FILE-HASHES.json, REMOTE-MANIFEST.sha256, SIX-RECEIPTS-AUDIT.json and the seal records; no sha256 was recomputed with read-only tools, the remote branch was not re-cloned and tests were not re-executed."
+  ]
+}

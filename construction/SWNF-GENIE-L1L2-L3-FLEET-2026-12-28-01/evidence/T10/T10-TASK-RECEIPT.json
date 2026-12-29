@@ -1,0 +1,128 @@
+{
+  "schema": "SWNF_T10_TASK_RECEIPT_V1",
+  "task_id": "T10",
+  "grade": "S",
+  "created_at_utc": "2026-12-28T17:54:52Z",
+  "status": "PUBLIC_REPO_PUSHED_AND_READBACK_VERIFIED",
+  "ok": true,
+  "checks_passed": 9,
+  "checks_total": 9,
+  "checks": [
+    {
+      "id": "sanitized_export_built_and_secret_scan_clean",
+      "ok": true,
+      "detail": {
+        "files": 295,
+        "hits": 0
+      }
+    },
+    {
+      "id": "repo_is_public",
+      "ok": true,
+      "detail": "REPO_ALREADY_PUBLIC_REUSED"
+    },
+    {
+      "id": "non_force_push_completed",
+      "ok": true,
+      "detail": {
+        "exit_code": 0
+      }
+    },
+    {
+      "id": "fresh_clone_commit_tree_match",
+      "ok": true,
+      "detail": {
+        "commit": "fcd8ed10dfb864d72789961e585bce0f5367dbb0",
+        "tree": "7fc643152ca6e2b66bace2db7c1ebcb8dcc0a8db"
+      }
+    },
+    {
+      "id": "public_manifest_binding_ok",
+      "ok": true,
+      "detail": {
+        "pin_ok": true,
+        "manifest_entries": 295,
+        "missing": [],
+        "mismatched": [],
+        "extra": [],
+        "ok": true
+      }
+    },
+    {
+      "id": "readback_secret_scan_clean",
+      "ok": true,
+      "detail": {
+        "hits": 0,
+        "exclusion_hits": 0
+      }
+    },
+    {
+      "id": "portable_tests_green",
+      "ok": true,
+      "detail": [
+        [
+          "l1l2_tests",
+          14,
+          true
+        ],
+        [
+          "checker_common",
+          9,
+          true
+        ],
+        [
+          "residual_append",
+          10,
+          true
+        ],
+        [
+          "t00_readback",
+          3,
+          true
+        ],
+        [
+          "public_scanner",
+          4,
+          true
+        ],
+        [
+          "seal_manifest_binding",
+          2,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "vendor_not_falsely_claimed",
+      "ok": true,
+      "detail": [
+        "fleet/seat3-opencode/validate_seat3_config.py (OPENCODE vendor binaries/node_modules excluded from public repo)",
+        "fleet/l1l2-lite/omp-isolated-trial/omp_headless_trial.py (OMP/Bun node_modules excluded from public repo)"
+      ]
+    },
+    {
+      "id": "no_owner_acceptance_or_pass_claim",
+      "ok": true,
+      "detail": {
+        "claim_ceiling": "TEST_ENV_ONLY",
+        "owner_acceptance": "PENDING_OWNER"
+      }
+    }
+  ],
+  "repo_url": "https://github.com/shw097-team/SWNF-GENIE",
+  "commit": "fcd8ed10dfb864d72789961e585bce0f5367dbb0",
+  "tree": "7fc643152ca6e2b66bace2db7c1ebcb8dcc0a8db",
+  "readback_ref": {
+    "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T10\\PUBLIC-REPO-READBACK.json",
+    "bytes": 8338,
+    "sha256": "1362aed1af3c6caff3e800a46d5bb7a68509fadb97cb34f55792a6f0f03b0952"
+  },
+  "secret_scan_ref": {
+    "path": "C:\\Projects\\Agent_Workspace\\AES_Workspace\\construction\\SWNF-GENIE-L1L2-L3-FLEET-2026-12-28-01\\evidence\\T10\\PUBLIC-EXPORT-SCAN-FINAL.json",
+    "bytes": 1005,
+    "sha256": "aee8cd4ac3598ba94e3848708d55eef5d2ccd239fe9a716ae76fedae89c683f9"
+  },
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "owner_acceptance": "PENDING_OWNER"
+}

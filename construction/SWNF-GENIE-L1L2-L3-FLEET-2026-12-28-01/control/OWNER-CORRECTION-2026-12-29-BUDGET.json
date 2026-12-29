@@ -1,0 +1,39 @@
+{
+  "schema": "SWNF_OWNER_BUDGET_CORRECTION_V1",
+  "created_at_utc": "2026-12-28T16:53:14Z",
+  "owner_decision": "2026-12-29: no token/time/work-unit budget; cost reporting only; do not reduce scope or stop for cost.",
+  "control_files_scanned": [
+    "GOAL.md",
+    "PLAN.md",
+    "TASKS.tsv",
+    "TASK-LIST.md",
+    "control/*.json"
+  ],
+  "control_budget_fields_found": [
+    {
+      "file": "GOAL.md",
+      "line": 58,
+      "text": "- 控制檔掃描：GOAL/PLAN/TASKS/TASK-LIST/control JSON 無 token/time/work-unit budget 欄位；`GOAL-CARD.json` 內「Go quota」字樣改為「Go usage」並明示非額度。"
+    }
+  ],
+  "control_budget_fields_cleared": [],
+  "goal_card_wording_change": {
+    "from": "Go quota and Seat 2 checker queue last; Seat 3 standby except failure takeover",
+    "to": "Go usage and Seat 2 checker queue last; Seat 3 standby except failure takeover"
+  },
+  "codex_goal_token_budget": {
+    "initial_tokenBudget": 1000000,
+    "initial_tokensUsed_at_check": 409514,
+    "cleared": true,
+    "cleared_how": "Owner cleared the budgeted goal and set a new active goal in the same thread without a token budget field (remainingTokens=null).",
+    "new_goal_tokenBudget_present": false,
+    "new_goal_remainingTokens": null,
+    "scope_not_reduced": true,
+    "cost_tracking_only": true
+  },
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false,
+  "note": "Any remaining Codex-internal goal tokenBudget is telemetry tool state, not a work-unit cap in GOAL/PLAN/TASKS/control files; task scope is not reduced.",
+  "corrected_at_utc": "2026-12-28T16:59:53Z",
+  "control_budget_fields_found_after_correction": []
+}

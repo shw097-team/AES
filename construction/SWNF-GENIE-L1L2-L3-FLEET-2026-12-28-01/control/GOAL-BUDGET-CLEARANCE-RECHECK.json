@@ -1,0 +1,92 @@
+{
+  "schema": "SWNF_GOAL_BUDGET_CLEARANCE_RECHECK_V1",
+  "checked_at_utc": "2026-12-28T18:30:09Z",
+  "owner_decision": "2026-12-29: no token/time/work-unit budget anywhere; cost is bookkeeping only; do not reduce scope, slice, or stop for cost.",
+  "codex_goal_observed": {
+    "goal_id": "SWNF-GENIE-L1L2-L3-FLEET-2026-12-28",
+    "thread_id": "01a2bd09-82bc-71b3-81ff-08018c8f39fe",
+    "status": "active",
+    "tokenBudget_present": false,
+    "remainingTokens": null,
+    "completionBudgetReport": null,
+    "tokensUsed_telemetry_only": 1215576,
+    "timeUsedSeconds_telemetry_only": 5295,
+    "note": "Observed via Codex native goal read; tokensUsed/timeUsedSeconds are telemetry/cost bookkeeping only, not a cap. No tokenBudget field is set; nothing to clear by the constructor (Owner already reset it)."
+  },
+  "control_files_scanned": [
+    "GOAL.md",
+    "PLAN.md",
+    "TASKS.tsv",
+    "TASK-LIST.md",
+    "control/*.json"
+  ],
+  "json_key_hits": [
+    {
+      "file": "control/OWNER-CORRECTION-2026-12-29-BUDGET.json",
+      "key_path": "/codex_goal_token_budget",
+      "value": "<dict>"
+    },
+    {
+      "file": "control/OWNER-CORRECTION-2026-12-29-BUDGET.json",
+      "key_path": "/codex_goal_token_budget/initial_tokenBudget",
+      "value": 1000000
+    },
+    {
+      "file": "control/OWNER-CORRECTION-2026-12-29-BUDGET.json",
+      "key_path": "/codex_goal_token_budget/new_goal_tokenBudget_present",
+      "value": false
+    },
+    {
+      "file": "control/OWNER-CORRECTION-2026-12-29-BUDGET.json",
+      "key_path": "/control_budget_fields_cleared",
+      "value": "<list>"
+    },
+    {
+      "file": "control/OWNER-CORRECTION-2026-12-29-BUDGET.json",
+      "key_path": "/control_budget_fields_found",
+      "value": "<list>"
+    },
+    {
+      "file": "control/OWNER-CORRECTION-2026-12-29-BUDGET.json",
+      "key_path": "/control_budget_fields_found_after_correction",
+      "value": "<list>"
+    }
+  ],
+  "doc_keyword_hits_count": 6,
+  "doc_keyword_hits": [
+    {
+      "file": "GOAL.md",
+      "line": 55,
+      "text": "## Owner 2026-12-29 定案更正：不設額度"
+    },
+    {
+      "file": "GOAL.md",
+      "line": 57,
+      "text": "- 本票**不設 token、時間或工作單位額度**；任何控制檔若有預算／額度／上限欄位一律清除，成本只記帳回報，不因成本縮小範圍、切片或停工。"
+    },
+    {
+      "file": "GOAL.md",
+      "line": 58,
+      "text": "- 控制檔掃描：GOAL/PLAN/TASKS/TASK-LIST/control JSON 無 token/time/work-unit budget 欄位；`GOAL-CARD.json` 內「Go quota」字樣改為「Go usage」並明示非額度。"
+    },
+    {
+      "file": "GOAL.md",
+      "line": 59,
+      "text": "- Codex 原生 goal 的 `tokenBudget` 欄位：Owner 已清除有額度的 goal 並在同一 thread 以無 `tokenBudget` 欄位重建（`remainingTokens=null`）；結案前再次讀回目前 goal：`status=active`、`remainingTokens=null`、無 tokenBudget 欄位（`control/OWNER-CORRECTION-2026-12-29-"
+    },
+    {
+      "file": "PLAN.md",
+      "line": 72,
+      "text": "### Owner 2026-12-29 額度更正"
+    },
+    {
+      "file": "PLAN.md",
+      "line": 74,
+      "text": "- **不設 token／時間／工作單位額度**；成本只記帳回報，不因成本縮小範圍、切片或停工。控制檔無預算／額度／上限欄位；更正紀錄見 `control/OWNER-CORRECTION-2026-12-29-BUDGET.json`。"
+    }
+  ],
+  "fields_cleared_this_pass": [],
+  "reason_no_clearing_action_needed": "No budget/quota/limit field is set in Codex goal state or in any control file. The only matching control-file keys are explicit correction records (OWNER-CORRECTION-2026-12-29-BUDGET.json: codex_goal_token_budget.initial_tokenBudget=1000000 documenting the already-removed Owner budget; new_goal_tokenBudget_present=false).",
+  "claim_ceiling": "TEST_ENV_ONLY",
+  "host_authenticity_verified": false
+}

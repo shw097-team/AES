@@ -1,0 +1,24 @@
+{
+  "schema": "L3_CHECKER_REVIEW_DECISION_V1",
+  "ticket_id": "WO-AES-L3-FLEET-REVIEW-001",
+  "seat_id": "seat2-claude-code",
+  "model": "deepseek-v4.1-flash",
+  "model_mismatch": false,
+  "standard_version": "PRIVATE-ENOUGH-STANDARD-v3",
+  "standard_sha256": "3f1abb48267978863c60d8bc82511255822b2cd17b4cc55744a7969e9941d05e",
+  "subject_sha256": "e4be684e847a7251c164231cc3017c604a31957d50a4ddbfa9e882a27b5f4757",
+  "prior_classification_present": true,
+  "prior_classification_content_used": false,
+  "same_model_bounded": true,
+  "read_only": true,
+  "findings": [],
+  "blocking_count": 0,
+  "major_count": 0,
+  "minor_count": 0,
+  "overall_verdict": "SUPPORTED",
+  "notes": [
+    "Prior round-6 F-01 is resolved: all seven zero-byte artifacts identified in the prior finding are present in FILE-HASHES.json with the empty-file SHA-256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.",
+    "T00 records both the 21/24 transient readback gap and the later 24/24 resolution in the receipt timeline and READBACK-SUPERSESSION-R1.json; final READBACK.json is 24/24.",
+    "Seal evidence is internally consistent: 18/18 seal checks true, zero secret-scan hits/skips, 323 manifest entries, matching remote commit/tree and manifest readback, matching restore-drill member set and tests, and consistent CONTENT-SEAL/POST-PUSH-ATTESTATION fields. Residual R-FLEET-01 and the P1 HOLD gate are honestly reported as open."
+  ]
+}
